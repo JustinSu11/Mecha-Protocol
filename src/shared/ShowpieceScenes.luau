@@ -16,8 +16,18 @@ for _, scene in
 do
 	scenes[scene.ID] = scene
 end
-for _, scene in require("./CalmScenes") do
-	scenes[scene.ID] = scene
+for _, list in
+	{
+		require("./CalmScenes"),
+		require("./RemakeScenes"),
+		require("./RemakeGuns"),
+		require("./RemakeSpecials"),
+		require("./RemakeDefense"),
+	}
+do
+	for _, scene in list do
+		scenes[scene.ID] = scene
+	end
 end
 
 return scenes

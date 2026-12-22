@@ -65,6 +65,9 @@ def build():
         band(p, "Hardware" if k % 2 else "Detail", 1.25 + k * 0.34, 1.44 + k * 0.34, 3.0, 3.85 - 0.04 * k, 40, 0.05)
     disc(p, "Hardware", [(1.0, 1.5), (-0.4, 1.5)], 20)
 
+    # a black baffle plate inside the duct, above the fan: the bright blades stand out against it
+    band(p, "Hardware", 0.2, 0.45, 2.4, 7.1, 72, 0.06)
+
     # the duct: four armored walls between the towers, a lip below and a rim above
     band(p, "Hardware", -3.0, 0.55, 7.0, 7.45, 72, 0.08)
     band(p, "Accent", 0.45, 0.95, 6.95, 7.95, 72, 0.14)
@@ -132,12 +135,10 @@ def build():
         disc(p, "Accent", [(2.8, 0.55), (2.95, 0.85), (3.4, 0.82), (3.75, 0.45), (3.85, 0.1)], 20, at)
         lamp = b.node(f"crown{i}", (0, 0, 0), None, 0)
         band(lamp, "Glow", 0.3, 0.52, 1.2, 1.78, 28, 0.04, at)
-        # the lower electrode, a knob that leans in under the duct
-        o = Vector((at[0], at[1], -3.3))
-        tip = o - e * 2.0 + Vector((0, 0, -0.25))
-        pipe(p, "Detail", [o, o - e * 1.0 + Vector((0, 0, -0.2)), tip], 0.28, 10, 3)
-        p.ball("Accent", tip - e * 0.25, 0.45, 14)
-        b.spots[f"knob{i}"] = list(tip - e * 0.5)
+        # the underside of the foot: a brass plate in a ring of bolts and an earthing stud
+        disc(p, "Accent", [(-3.72, 0.55), (-3.62, 1.05), (-3.5, 1.05)], 24, at)
+        boltring(p, (at[0], at[1], -3.52), X, -Vector(Y), 1.45, 8, 0.17)
+        disc(p, "Copper", [(-3.98, 0.18), (-3.9, 0.36), (-3.68, 0.42)], 16, at)
         # a thick cable over the top to the motor
         braid(
             p,
@@ -167,21 +168,21 @@ def build():
         p.bent(
             "Secondary",
             [e * 1.3 + Vector((0, 0, -2.3)), e * 4 + Vector((0, 0, -2.75)), e * 7.1 + Vector((0, 0, -2.75))],
-            [0.55, 0.38, 0.6],
-            0.22,
+            [0.34, 0.24, 0.36],
+            0.2,
             t,
         )
-    band(p, "Accent", -2.55, -1.95, 0.6, 1.55, 28, 0.12)
+    band(p, "Accent", -2.55, -1.95, 0.55, 1.25, 28, 0.12)
     disc(p, "Ivory", [(-2.0, 0.75), (-3.3, 0.75)], 16)
-    coil(p, "Copper", (0, 0, -3.2), (0, 0, -2.55), 0.95, 4, 0.13, 6, 20)
-    torus(p, "Detail", -3.45, 1.55, 0.42, 40, 12)
+    coil(p, "Copper", (0, 0, -3.2), (0, 0, -2.55), 0.82, 4, 0.12, 6, 20)
+    torus(p, "Accent", -3.45, 1.2, 0.3, 40, 12)
     disc(p, "Hardware", [(-3.1, 0.85), (-3.6, 0.7), (-3.95, 0.2)], 20)
     core = b.node("core", (0, 0, 0), None, 0)
-    band(core, "Glow", -3.62, -3.42, 0.7, 1.22, 40, 0.04)
+    band(core, "Glow", -3.62, -3.42, 0.55, 0.88, 40, 0.04)
     disc(core, "Glow", [(-3.93, 0.1), (-3.96, 0.45), (-3.75, 0.55)], 20)
     for i in range(3):
         a = TAU * i / 3
-        pipe(p, "Detail", [around(a, 0.8, -3.2), around(a, 1.55, -3.45)], 0.12, 8, 1)
+        pipe(p, "Detail", [around(a, 0.8, -3.2), around(a, 1.2, -3.45)], 0.12, 8, 1)
 
     # the fan: nine broad swept blades on a big hub with a tail cone
     f = b.node("fan", (0, 0, 0), None, 0.04)
@@ -199,12 +200,12 @@ def build():
             pitch = math.radians(34 - 12 * u)
             t = around(a + math.pi / 2, 1)
             wd.append(t * math.cos(pitch) + Vector(Z) * math.sin(pitch))
-        f.bent("Detail", pts, [1.35, 2.0, 2.55, 2.85, 2.8, 2.2], 0.24, wd, 0.08)
+        f.bent("Ivory", pts, [1.25, 1.75, 2.15, 2.45, 2.45, 1.95], 0.24, wd, 0.08)
         # a brass leading edge and two rivets at the root
         f.bent(
-            "Copper", [q + w * (s / 2 - 0.12) for q, w, s in zip(pts, wd, [1.35, 2.0, 2.55, 2.85, 2.8, 2.2])], [0.28] * 6, 0.34, wd, 0.08
+            "Copper", [q + w * (s / 2 - 0.12) for q, w, s in zip(pts, wd, [1.25, 1.75, 2.15, 2.45, 2.45, 1.95])], [0.3] * 6, 0.34, wd, 0.08
         )
-        f.bent("Primary", [pts[4] + (pts[5] - pts[4]) * 0.15, pts[5]], [2.72, 2.2], 0.32, [wd[4], wd[5]], 0.08)
+        f.bent("Red", [pts[4] + (pts[5] - pts[4]) * 0.15, pts[5]], [2.4, 1.95], 0.32, [wd[4], wd[5]], 0.08)
         disc(f, "Hardware", [(FAN_Z - 0.35, 0.3), (FAN_Z + 0.35, 0.3)], 8, (around(a0, 2.75).x, around(a0, 2.75).y))
     chips(p, 26, 5, "Primary")
     chips(p, 12, 8, "Secondary", 0.7)
@@ -216,6 +217,6 @@ def build():
         Hardware=(0.6, 0.42),
         Copper=(0.95, 0.28),
         Red=(0.4, 0.3),
-        Ivory=(0.1, 0.25),
+        Ivory=(0.1, 0.55),
     )
     return b

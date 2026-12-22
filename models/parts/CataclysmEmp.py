@@ -15,7 +15,7 @@ PAINTS = dict(
     Ivory="#d9d2cc",
 )
 MESHES = {
-    "Secondary.HaloA": [("tile*", ("Primary", "Secondary", "Hardware", "Detail"))],
+    "Secondary.HaloA": [("tile*", ("Primary", "Secondary", "Hardware", "Copper"))],
     "Primary": [("*", ("Primary",))],
     "Secondary": [("*", ("Secondary", "Ivory", "Detail"))],
     "Accent": [("*", ("Accent", "Gold", "Copper"))],
@@ -23,9 +23,22 @@ MESHES = {
     "Glow": [("*", ("Glow",))],
 }
 # Roblox draws Neon with much more contrast by day, so a glow starts out paler than it should look.
-GLOW = "#ff7a5c"
+GLOW = "#ff908a"
 # How many triangles the model has that every mech carries. The whole one shows up close.
 PLAIN = 9000
+
+
+def fire(point, _facing):
+    """The face of the sun: pale clouds with darker red lanes and a few spots between them. Everything else glows evenly."""
+    if point.length > 3.2:
+        return 1.0
+    cloud = 0.5 + 0.5 * noise.noise(point * 0.95 + noise.noise_vector(point * 0.6) * 1.3)
+    cloud = 0.65 * cloud + 0.35 * (0.5 + 0.5 * noise.noise(point * 2.6))
+    hot = min(1, max(0, (cloud - 0.34) / 0.3))
+    return (0.72 + 0.28 * hot, 0.3 + 0.7 * hot, 0.3 + 0.7 * hot)
+
+
+SHADES = {"Glow": fire}
 
 
 def build():
@@ -199,14 +212,17 @@ def build():
     rr = random.Random(5)
     N = 11
     for i in range(N):
-        q = b.node(f"tile{i}", (0, 0, 0), None, 0.05)
-        r = 7.2
+        # They hang in front of the four edges of the block, where there is room, and circle from there.
+        a = math.pi / 4 + math.pi / 2 * (i % 4) + rr.uniform(-0.14, 0.14)
+        r = 7.3 + 0.5 * rr.random()
+        high = -4.6 + 9.2 * i / (N - 1)
+        q = b.node(f"tile{i}", (math.cos(a) * r, math.sin(a) * r, high), (rr.uniform(0.9, 2.2), rr.uniform(-0.5, 0.5), a + math.pi / 2), 0.05)
         w = rr.uniform(0.5, 0.95)
         h = rr.uniform(0.5, 1.0)
         o = [(-w, -h), (w * 0.8, -h), (w, -h * 0.5), (w * 0.9, h), (-w * 0.4, h * rr.uniform(0.7, 1.1)), (-w, h * 0.4)]
         q.slab("Primary" if i % 3 else "Secondary", frame((0, 0, -0.12), X, Y), o, 0.34, 0.08)
         q.slab("Hardware", frame((0, 0, -0.3), X, Y), [(x * 0.8, y * 0.8) for x, y in o], 0.22, 0.05)
-        q.slab("Glow", frame((0, 0, -0.16), X, Y), [(x * 1.07, y * 1.07) for x, y in o], 0.10, 0.02)
+        q.slab("Copper", frame((0, 0, -0.16), X, Y), [(x * 1.07, y * 1.07) for x, y in o], 0.10, 0.02)
     b.spots["tiles"] = N
     chips(p, 9, 3, "Primary", 0.8)
     return b

@@ -27,6 +27,16 @@ GLOW = "#ff9676"
 PLAIN = 9000
 
 
+def sunlight(point, _facing):
+    """Pale gold at the hub, deep gold at the rim."""
+    far = math.hypot(point.y, point.z)
+    hot = min(1, max(0, (7 - far) / 4)) if far < 7.2 else 0.6
+    return (0.8 + 0.2 * hot, 0.72 + 0.28 * hot, 0.6 + 0.4 * hot)
+
+
+SHADES = {"Glow": sunlight}
+
+
 def build():
     b = Remake("GodWheel", (10, 24, 24), PAINTS, MESHES)
     p = b.main
@@ -37,6 +47,7 @@ def build():
         q.loft(ch, FLAT, [[(x, math.cos(TAU * i / n) * r, math.sin(TAU * i / n) * r) for i in range(n)] for x, r in prof + prof[:1]], False)
 
     w = b.node("wheel", (0, 0, 0), None, 0.05)
+    fine = b.node("fine", (0, 0, 0), None, 0.05, ornament=True)
     # the drive hub: dark, with a ring of light that the rays come out of
     rx(w, "Hardware", [(-2.6, 0.3), (-2.6, 2.9), (-2.2, 3.3), (2.0, 3.3), (2.4, 2.9), (2.4, 0.3)])
     rx(w, "Hardware", [(-2.9, 6.6), (-2.9, 7.5), (-2.5, 7.9), (2.5, 7.9), (2.9, 7.5), (2.9, 6.6), (2.4, 6.3), (-2.4, 6.3)])
@@ -48,7 +59,7 @@ def build():
     rx(
         sun,
         "Glow",
-        [(-1.7, 3.2), (-1.7, 6.35), (1.7, 6.35), (1.7, 3.2)] if False else [(-0.55, 3.2), (-0.35, 6.4), (0.35, 6.4), (0.55, 3.2)],
+        [(-0.55, 3.2), (-0.35, 6.4), (0.35, 6.4), (0.55, 3.2)],
     )
     # sixteen rays as spokes on each side: big ones are double-edged blades, the small ones between them wave like flames, as on old sun reliefs
     for s in (1, -1):
@@ -59,13 +70,25 @@ def build():
             if i % 2 == 0:
                 w.horn(
                     "Accent",
-                    [e * 3.1 + Vector((s * 2.35, 0, 0)), e * 4.6 + Vector((s * 2.45, 0, 0)), e * 6.0 + Vector((s * 2.4, 0, 0)), e * 6.9 + Vector((s * 2.35, 0, 0))],
+                    [
+                        e * 3.1 + Vector((s * 2.35, 0, 0)),
+                        e * 4.6 + Vector((s * 2.45, 0, 0)),
+                        e * 6.0 + Vector((s * 2.4, 0, 0)),
+                        e * 6.9 + Vector((s * 2.35, 0, 0)),
+                    ],
                     [0.62, 0.78, 0.5, 0.28],
                     4,
                     0.42,
                     t,
                 )
-                w.horn("Primary", [e * 3.4 + Vector((s * 2.62, 0, 0)), e * 4.6 + Vector((s * 2.76, 0, 0)), e * 5.7 + Vector((s * 2.62, 0, 0))], [0.2, 0.32, 0.06], 4, 0.5, t)
+                w.horn(
+                    "Primary",
+                    [e * 3.4 + Vector((s * 2.62, 0, 0)), e * 4.6 + Vector((s * 2.76, 0, 0)), e * 5.7 + Vector((s * 2.62, 0, 0))],
+                    [0.2, 0.32, 0.06],
+                    4,
+                    0.5,
+                    t,
+                )
             else:
                 w.horn(
                     "Accent",
@@ -101,21 +124,21 @@ def build():
         )
         for i in range(16):
             c = W(TAU * i / 16, 2.13, s * 2.88)
-            spun(w, "Detail", c, c + Vector((s * 0.22, 0, 0)), [(0, 0.2), (0.5, 0.2), (1, 0.09)], 10)
+            spun(fine, "Detail", c, c + Vector((s * 0.22, 0, 0)), [(0, 0.2), (0.5, 0.2), (1, 0.09)], 10)
         for i in range(24):
             c = W(TAU * i / 24, 7.1, s * 3.05)
-            arc(w, "Detail", frame(c, Y, Z) if s > 0 else frame(c, Z, Y), 0.16, 0.33, 0, TAU, 0, 0.16, 0.04, 10)
+            arc(fine, "Detail", frame(c, Y, Z) if s > 0 else frame(c, Z, Y), 0.16, 0.33, 0, TAU, 0, 0.16, 0.04, 10)
         # the zigzag band and the rings of small suns, as on the Trundholm disc, with rubies between the rays
-        pipe(w, "Gold", [W(TAU * i / 96, 7.52 if i % 2 else 6.72, s * 3.10) for i in range(97)], 0.085, 6, 1)
-        pipe(w, "Gold", [W(TAU * i / 48, 6.52, s * 2.98) for i in range(49)], 0.11, 6, 1)
-        pipe(w, "Gold", [W(TAU * i / 48, 3.62, s * 2.52) for i in range(49)], 0.13, 6, 1)
+        pipe(fine, "Gold", [W(TAU * i / 96, 7.52 if i % 2 else 6.72, s * 3.10) for i in range(97)], 0.085, 6, 1)
+        pipe(fine, "Gold", [W(TAU * i / 48, 6.52, s * 2.98) for i in range(49)], 0.11, 6, 1)
+        pipe(fine, "Gold", [W(TAU * i / 48, 3.62, s * 2.52) for i in range(49)], 0.13, 6, 1)
         for i in range(16):
             c = W(TAU * (i + 0.5) / 16, 6.15, s * 2.42)
-            spun(w, "Red" if i % 2 else "Gold", c, c + Vector((s * 0.42, 0, 0)), [(0, 0.3), (0.5, 0.28), (1, 0.1)], 8)
+            spun(fine, "Red" if i % 2 else "Gold", c, c + Vector((s * 0.42, 0, 0)), [(0, 0.3), (0.5, 0.28), (1, 0.1)], 8)
         for i in range(12):
             a = TAU * i / 12
             f = face(W(a, 1.0, s * 3.18), W(a + math.pi / 2, 1), (W(a, 1) + Vector((-s * 0.28, 0, 0))).normalized(), Vector((s, 0, 0)))
-            scale(w, "Gold" if i % 2 else "Accent", f, 0.52, 0.95, 0.12, None, False)
+            scale(fine, "Gold" if i % 2 else "Accent", f, 0.52, 0.95, 0.12, None, False)
         spun(w, "Red", Vector((s * 3.55, 0, 0)), Vector((s * 3.95, 0, 0)), [(0, 0.5), (0.5, 0.42), (1, 0.16)], 12)
     # the tire: twelve white stones, each cut like a keystone, with a black tread block set into it and gold on its shoulders
     N = 12
@@ -166,7 +189,7 @@ def build():
             q.band("Gold", f, [(-1.75, -0.8), (1.75, -0.8), (2.0, 0.95), (-2.0, 0.95)], 0, 0.2, 0, 0.24)
             spun(q, "Red", f @ Vector((0, 0.02, 0.3)), f @ Vector((0, 0.02, 0.75)), [(0, 0.34), (0.5, 0.30), (1, 0.14)], 6)
             [
-                q.horn(
+                fine.horn(
                     "Gold",
                     [f @ Vector((x * 1.1, -0.35, 0.1)), f @ Vector((x * 1.35, 0.1, 0.16)), f @ Vector((x * 1.15, 0.55, 0.1))],
                     [0.05, 0.12, 0.04],
@@ -176,7 +199,7 @@ def build():
             ]
             for u in (-0.78, 0.78):
                 pipe(
-                    q,
+                    fine,
                     "Gold",
                     [W(a + u * hw, 11.22 - 0.0, s * 0.5), W(a + u * hw, 11.12, s * 2.2), W(a + u * hw * 0.97, 10.62, s * 3.6)],
                     0.13,
@@ -184,7 +207,11 @@ def build():
                     2,
                 )
         q.slab(
-            "Accent", face(W(a, 11.25), W(a + math.pi / 2, 1), Vector((1, 0, 0)), W(a, 1)), [(-0.42, 0), (0, -0.75), (0.42, 0), (0, 0.75)], 0.2, 0.05
+            "Accent",
+            face(W(a, 11.25), W(a + math.pi / 2, 1), Vector((1, 0, 0)), W(a, 1)),
+            [(-0.42, 0), (0, -0.75), (0.42, 0), (0, 0.75)],
+            0.2,
+            0.05,
         )
         q.slab("Hardware", face(W(a, 8.45), W(a + math.pi / 2, 1), Vector((1, 0, 0)), -W(a, 1)), box(-1.3, -2.6, 1.3, 2.6, 0.4), 0.35, 0.1)
     # what floats outside the wheel and doesn't turn: a thin gold halo with small rays, on the outer side
@@ -207,8 +234,20 @@ def build():
         e, t = W(a, 1), W(a + math.pi / 2, 1)
         q = b.node(f"kite{i}", (0, 0, 0), None, 0.03)
         for x in (4.75,):
-            q.slab("Gold", face(e * 9.6 + Vector((x, 0, 0)), t, e, Vector((1, 0, 0))), [(0, -1.5), (0.42, -0.2), (0, 1.55), (-0.42, -0.2)], 0.26, 0.09)
-            q.slab("Red", face(e * 9.45 + Vector((x + 0.2, 0, 0)), t, e, Vector((1, 0, 0))), [(0, -0.4), (0.16, 0), (0, 0.4), (-0.16, 0)], 0.16, 0.04)
+            q.slab(
+                "Gold",
+                face(e * 9.6 + Vector((x, 0, 0)), t, e, Vector((1, 0, 0))),
+                [(0, -1.5), (0.42, -0.2), (0, 1.55), (-0.42, -0.2)],
+                0.26,
+                0.09,
+            )
+            q.slab(
+                "Red",
+                face(e * 9.45 + Vector((x + 0.2, 0, 0)), t, e, Vector((1, 0, 0))),
+                [(0, -0.4), (0.16, 0), (0, 0.4), (-0.16, 0)],
+                0.16,
+                0.04,
+            )
     # the arm on the inner side, from the axle up to the mech: a black forging under two white shells
     spun(p, "Hardware", (-6.0, 0, 0), (-2.8, 0, 0), [(0, 2.0), (0.1, 2.6), (0.5, 2.7), (0.55, 2.2), (1, 2.0)], 36)
     spun(p, "Accent", (-8.1, 0, 0.3), (-7.2, 0, 0.3), [(0, 0.8), (0.25, 1.35), (0.45, 1.4), (0.5, 1.75), (1, 1.95)], 32)
@@ -264,6 +303,19 @@ def build():
         Copper=(0.95, 0.3),
         Detail=(0.9, 0.35),
     )
-    p.slab("Hardware", frame((0, 0, 11.45), X, Y), box(-4.6, -3.2, 3.6, 3.2, 0.9), 0.75, 0.15)
-    [p.bolt(frame((x, y, 11.45), Y, X), 0, 0, 0, 0.3) for x in (-3.4, 2.6) for y in (-2.3, 2.3)]
+    p.slab("Hardware", frame((0, 0, 11.4), X, Y), box(-4.6, -3.2, 3.6, 3.2, 0.9), 0.55, 0.12)
+    # The block is only 10 wide. The parts above are as deep as they were drawn first, so this makes the wheel narrower and moves it
+    # to the outer side, and lays the arm flat against its inner side. From the side it stays the same.
+    for name, node, at, _ in b.nodes:
+        for mesh in node.mesh.values():
+            for v in mesh.verts:
+                x = v.co.x + at.x
+                if name == "main":
+                    v.co.z = min(v.co.z, 12)
+                    x = -1.85 + (x + 2.8) * (0.55 if x < -2.8 else 0.85)
+                elif name == "halo" or name.startswith("kite"):
+                    x = 4.6 + (x - 5.6) * 0.9 if name == "halo" else 4.45 + (x - 4.75) * 0.8
+                else:
+                    x = 0.85 + x * 0.73
+                v.co.x = x - at.x
     return b

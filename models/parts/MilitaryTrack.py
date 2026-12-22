@@ -218,18 +218,65 @@ def skirts(p):
                 3,
             )
         # lighter plates behind, hanging on hinges
-        for i, y in enumerate((-16.2, -11.1, -6.0, -0.9)):
+        for i, y in ((0, -16.2), (2, -6.0), (3, -0.9)):  # the second plate is off, for work on the suspension
             plate = [(y, -1.3), (y + 1.0, -2.5), (y + 3.9, -2.5), (y + 4.9, -1.3), (y + 4.9, 1.6), (y, 1.6)]
             side(p, "Secondary" if i == 2 else "Primary", s * 5.7, s, plate, 0.45, 0.13)
             side(p, "Hardware", s * 6.12, s, [(y + 0.5, -0.7), (y + 4.4, -0.7), (y + 4.4, -0.2), (y + 0.5, -0.2)], 0.14, 0.04)
             for yy in (y + 1.1, y + 3.8):
                 cyl(p, "Detail", s * 5.9, s * 6.45, yy, 1.45, 0.3, 8, 0.05)
                 hexes(p, s * 6.1, s, yy, -1.6, 0.01, 1, 0.22)
-        label(p, wall(s, 6.12, -13.7, 0.55), 2.4, 1.2, "Ivory", 2, 3)
+        suspension(p, s)
+        stowage_box(p, s)
+        spare_links(p, s)
         stripes(p, wall(s, 7.0, 16.6, -1.2), 2.8, 1.2, 5, "Accent")
         # front and rear mud guards
         prism(p, "Primary", s * 1.6, s * 6.3, [(19.2, 2.3), (21.6, 1.7), (23.3, -0.2), (22.8, -0.4), (21.2, 1.0), (19.2, 1.5)])
         prism(p, "Hardware", s * 2.0, s * 6.0, [(-19.0, 2.2), (-22.6, 1.4), (-23.7, -1.8), (-23.3, -1.9), (-22.2, 0.8), (-19.0, 1.5)])
+
+
+def suspension(p, s):
+    """What shows where a skirt plate is off: two coil springs on their dampers, from the hull rail down to the swing arms."""
+    for y, lean in ((-9.9, -0.5), (-7.4, 0.5)):
+        top, foot = Vector((s * 6.0, y, 1.55)), Vector((s * 5.75, y + lean, -3.0))
+        coil(p, "Red", foot.lerp(top, 0.14), foot.lerp(top, 0.86), 0.78, 5, 0.22, 8, 14)
+        pipe(p, "Detail", [foot, top], 0.3, 10, 1)
+        for c in (top, foot):
+            spun(
+                p,
+                "Secondary",
+                c - Vector((s * 0.6, 0, 0)),
+                c + Vector((s * 0.55, 0, 0)),
+                [(0, 0.55), (0.3, 0.75), (0.8, 0.7), (1, 0.4)],
+                14,
+            )
+            hexes(p, c.x + s * 0.55, s, c.y, c.z, 0.01, 1, 0.28)
+    # the empty hinges of the plate that is off
+    for y in (-10.0, -7.3):
+        cyl(p, "Detail", s * 5.8, s * 6.4, y, 1.95, 0.3, 8, 0.05)
+
+
+def stowage_box(p, s):
+    """A bin on the skirt, with its lid, two latches and a strap."""
+    side(p, "Secondary", s * 6.1, s, [(-5.5, -2.1), (-1.7, -2.1), (-1.7, 0.5), (-5.5, 0.5)], 0.75, 0.2)
+    side(p, "Primary", s * 6.1, s, [(-5.7, 0.4), (-1.5, 0.4), (-1.7, 1.05), (-5.5, 1.05)], 0.9, 0.16)
+    for y in (-4.7, -2.5):
+        side(p, "Detail", s * 6.85, s, [(y - 0.25, -0.1), (y + 0.25, -0.1), (y + 0.25, 0.75), (y - 0.25, 0.75)], 0.3, 0.07)
+        hexes(p, s * 7.0, s, y, 0.05, 0.01, 1, 0.14, ch="Hardware")
+    side(p, "Hardware", s * 6.85, s, [(-3.85, -2.15), (-3.35, -2.15), (-3.35, 0.45), (-3.85, 0.45)], 0.12, 0.03)
+
+
+def spare_links(p, s):
+    """Three spare track links hung on the rear plate under a clamp bar."""
+    for y in (-15.3, -13.8, -12.3):
+        side(p, "Hardware", s * 6.15, s, [(y, -2.0), (y + 1.2, -2.0), (y + 1.2, 0.7), (y, 0.7)], 0.4, 0.14)
+        for z in (-1.5, 0.2):
+            side(
+                p, "Detail", s * 6.55, s, [(y + 0.2, z - 0.28), (y + 1.0, z - 0.28), (y + 0.85, z + 0.28), (y + 0.35, z + 0.28)], 0.28, 0.08
+            )
+        side(p, "Hardware", s * 6.55, s, [(y + 0.45, -1.0), (y + 0.75, -1.0), (y + 0.6, -0.25)], 0.4, 0.06)
+    side(p, "Accent", s * 6.5, s, [(-15.6, -0.75), (-10.8, -0.75), (-10.8, -0.4), (-15.6, -0.4)], 0.45, 0.1)
+    for y in (-15.4, -11.0):
+        hexes(p, s * 6.95, s, y, -0.57, 0.01, 1, 0.24)
 
 
 def hull(p, b):
@@ -244,22 +291,16 @@ def hull(p, b):
             for y in (y0 + 0.7, y1 - 0.7):
                 for z in (3.4, 5.0):
                     hexes(p, s * 5.93, s, y, z, 0.01, 1, 0.25)
-        # tow cable along the lower edge
-        pipe(
-            p,
-            "Detail",
-            [
-                (s * 6.0, -17.5, 3.4),
-                (s * 6.35, -14.0, 2.45),
-                (s * 6.4, -4.0, 2.2),
-                (s * 6.4, 8.0, 2.25),
-                (s * 6.35, 14.5, 2.5),
-                (s * 6.0, 17.5, 3.2),
-            ],
-            0.24,
-            8,
-            4,
-        )
+        # the tow cable: thick, sagging between its clamps, with an eye at each end
+        clamps = (-16.5, -9.0, -1.0, 7.0, 15.5)
+        way = [(s * 6.0, -17.5, 3.4)]
+        for y0, y1 in zip(clamps, clamps[1:]):
+            way += [(s * 6.45, y0, 2.75), (s * 6.6, (y0 + y1) / 2, 1.75)]
+        way += [(s * 6.45, clamps[-1], 2.75), (s * 6.0, 17.5, 3.2)]
+        pipe(p, "Detail", way, 0.34, 8, 5)
+        for y in clamps:
+            side(p, "Hardware", s * 6.0, s, [(y - 0.35, 2.25), (y + 0.35, 2.25), (y + 0.35, 3.3), (y - 0.35, 3.3)], 0.95, 0.12)
+            hexes(p, s * 6.95, s, y, 2.8, 0.01, 1, 0.2)
         for y, z, d in ((-17.5, 3.4, -1), (17.5, 3.2, 1)):
             rim(p, "Accent", s * 5.6, s * 6.4, 0.35, 0.8, y + d * 0.5, z, 14, 0.1)
     # the turbine port on each side: a heavy bolted ring, the fire behind it, and three louvre bars over it
@@ -268,25 +309,12 @@ def hull(p, b):
         rim(p, "Hardware", s * 5.35, s * 6.85, PORT_R - 0.5, PORT_R, PORT_Y, PORT_Z, 40, 0.15)
         hexes(p, s * 6.55, s, PORT_Y, PORT_Z, PORT_R + 0.3, 12, 0.19)
         xs(p, "Glow", s * 5.45, s * 5.62, PORT_Y, PORT_Z, [(0, PORT_R - 0.45), (1, PORT_R - 0.45)], 32)
-        for i in range(9):  # turbine blades over the fire, standing still in the model
-            a = TAU * i / 9
+        for i in range(11):  # turbine blades over the fire, standing still in the model
+            a = TAU * i / 11
             d, t = Vector((0, math.sin(a), math.cos(a))), Vector((0, math.cos(a), -math.sin(a)))
-            pts = [d * 0.55 - t * 0.12, d * (PORT_R - 0.5) - t * 0.05, d * (PORT_R - 0.5) + t * 0.55, d * 0.55 + t * 0.2]
-            p.loft("Hardware", FLAT, [[tuple(v + Vector((s * x, PORT_Y, PORT_Z))) for v in pts] for x in (5.7, 5.95)])
-        xs(p, "Detail", s * 5.6, s * 6.7, PORT_Y, PORT_Z, [(0, 0.85), (0.6, 0.7), (1, 0.15)], 18)
-        for dz in (-1.15, 1.15):
-            prism(
-                p,
-                "Hardware",
-                s * 6.55,
-                s * 6.95,
-                [
-                    (PORT_Y - 2.0, PORT_Z + dz - 0.14),
-                    (PORT_Y + 2.0, PORT_Z + dz - 0.14),
-                    (PORT_Y + 2.0, PORT_Z + dz + 0.14),
-                    (PORT_Y - 2.0, PORT_Z + dz + 0.14),
-                ],
-            )
+            pts = [d * 0.6 - t * 0.12, d * (PORT_R - 0.45) - t * 0.2, d * (PORT_R - 0.45) + t * 0.55, d * 0.6 + t * 0.22]
+            p.loft("Detail", FLAT, [[tuple(v + Vector((s * x, PORT_Y, PORT_Z))) for v in pts] for x in (5.95, 6.3)])
+        xs(p, "Secondary", s * 5.6, s * 6.75, PORT_Y, PORT_Z, [(0, 0.9), (0.7, 0.75), (1, 0.2)], 18)
         stripes(p, wall(s, 5.55, 2.2, 2.55), 1.8, 0.55, 4, "Accent")
     b.spots["port"] = [6.0, PORT_Y, PORT_Z, PORT_R]
     # engine deck: louvred hatches

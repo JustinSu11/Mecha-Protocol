@@ -29,6 +29,15 @@ GLOW = "#ff8a4a"
 PLAIN = 9000
 
 
+def heat(point, _facing):
+    """The lining glows bright deep inside and dark red at its lip."""
+    hot = min(1, max(0, (point.y + 9.6) / 2.2))
+    return (0.42 + 0.58 * hot, 0.16 + 0.84 * hot, 0.1 + 0.9 * hot**2)
+
+
+SHADES = {"Glow": heat}
+
+
 def build():
     b = Remake("JunkThruster", (12, 20, 12), PAINTS, MESHES)
     p = b.main

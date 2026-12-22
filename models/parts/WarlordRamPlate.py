@@ -22,9 +22,18 @@ MESHES = {
     "Glow": [("*", ("Glow",))],
 }
 # Roblox draws Neon with much more contrast by day, so a glow starts out paler than it should look.
-GLOW = "#ff6a30"
+GLOW = "#ff7a4c"
 # How many triangles the model has that every mech carries. The whole one shows up close.
 PLAIN = 9000
+
+
+def heat(point, _facing):
+    """The cracks are almost white at the spot that hits, and orange far away from it."""
+    hot = max(0, 1 - (point - Vector((1.32, 3.31, 0.85))).length / 5.5) ** 1.3
+    return (0.85 + 0.15 * hot, 0.7 + 0.3 * hot, 0.6 + 0.4 * hot)
+
+
+SHADES = {"Glow": heat}
 
 
 def build():

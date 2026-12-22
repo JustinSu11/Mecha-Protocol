@@ -71,16 +71,23 @@ class Remake:
         self.shine, self.spots = {}, {}
         # How much the game model is smaller than the preview, along each axis.
         self.squeezed = [1, 1, 1]
+        # Axes that get squeezed by the same share. A wheel that turns has to stay round, so its two axes go in here.
+        self.round = ()
+        # Nodes with ornaments that are too fine for the plain model.
+        self.ornaments = set()
         self.nodes = []
         self.main = self.node("main")
 
-    def node(self, name, at=(0, 0, 0), turn=None, soft=0.07):
-        """A piece with an origin of its own, `at`, where it can turn."""
+    def node(self, name, at=(0, 0, 0), turn=None, soft=0.07, ornament=False):
+        """A piece with an origin of its own, `at`, where it can turn. An `ornament` only shows close up. Without that, small pieces
+        use up the few triangles of the plain model, and its big shapes fall apart."""
         made = Part(self.name, (99, 99, 99), seed=len(self.nodes) + 1)
         made.bevel = soft
         for color in MORE:
             made.mesh[color] = bmesh.new()
         self.nodes.append((name, made, Vector(at), turn))
+        if ornament:
+            self.ornaments.add(name)
         return made
 
     def loose(self, _without_detail):
@@ -139,6 +146,8 @@ class Remake:
             most = max(abs(v.co[i]) for o in objects for v in o.data.vertices)
             if most > self.size[i] / 2:
                 self.squeezed[i] = round(self.size[i] / 2 / most, 3)
+        for i in self.round:
+            self.squeezed[i] = min(self.squeezed[k] for k in self.round)
         for o in objects:
             o.data.transform(Matrix.Diagonal((*self.squeezed, 1)))
         print("KIT squeezed", self.name, self.squeezed)
@@ -155,6 +164,9 @@ class Remake:
             part.used = [o.name.split(".")[0] for o in made]
             for o, color in zip(made, part.used, strict=True):
                 o.data.transform(place)
+                if name in self.ornaments:
+                    marks = o.data.attributes.new("ornament", "INT", "FACE")
+                    marks.data.foreach_set("value", [1] * len(o.data.polygons))
                 found.setdefault(self._mesh_of(name, color), []).append((o, color))
         paints, objects = self.look(), []
         for mesh, pieces in found.items():

@@ -61,23 +61,33 @@ def lame(p, ch, a0, a1, y0, y1, r0, r1, n=20):
 
 
 def horse_head(p, f, s, mirrored):
-    """A horse's head and neck in profile, looking to the front: the badge on each flank."""
+    """A horse's head in gold relief, like a chess knight that looks to the front: the badge on each flank."""
 
     def shape(points):
         out = [(-x * s if mirrored else x * s, y * s) for x, y in points]
         return out[::-1] if mirrored else out
 
-    head = [(-1.25, -1.65), (0.15, -1.65), (0.2, -0.95), (0.5, -0.4), (1.3, -0.85), (1.75, -0.55), (1.72, -0.1), (0.95, 0.7), (0.62, 1.2),
-            (0.55, 1.9), (0.18, 1.45), (-0.2, 1.85), (-0.35, 1.25), (-0.95, 0.85), (-1.4, 0.05), (-1.55, -0.85)]  # fmt: skip
-    p.slab("Hardware", f, shape(head), 0.34, 0.05)
-    # bridle straps, eye and nostril in gold, and the flying mane in red
-    p.slab("Gold", f @ Matrix.Translation((0, 0, 0.3)), shape([(0.45, 1.1), (0.7, 0.98), (1.35, -0.62), (1.12, -0.74)]), 0.12, 0.03)
-    p.slab("Gold", f @ Matrix.Translation((0, 0, 0.3)), shape([(-0.15, 0.1), (1.6, -0.15), (1.57, -0.38), (-0.18, -0.15)]), 0.1, 0.02)
-    p.slab("Glow", f @ Matrix.Translation((0, 0, 0.3)), shape([(0.25, 0.75), (0.55, 0.62), (0.3, 0.52)]), 0.12, 0.02)
-    for k in range(5):
-        y = 1.2 - k * 0.55
-        x = -0.55 - k * 0.22
-        p.slab("Primary", f @ Matrix.Translation((0, 0, 0.2)), shape([(x, y), (x - 0.95, y - 0.05), (x - 0.15, y - 0.45)]), 0.16, 0.04)
+    def layer(ch, lift, depth, points, bevel=0.08):
+        p.slab(ch, f @ Matrix.Translation((0, 0, lift)), shape(points), depth, bevel)
+
+    # neck and head in one bold outline
+    layer("Gold", 0.0, 0.5, [(-0.95, -2.05), (1.2, -2.05), (1.2, -1.15), (0.5, -0.3), (0.6, 0.05), (1.6, -0.45), (2.15, -0.2),
+                             (2.15, 0.4), (1.15, 1.35), (0.7, 1.7), (0.6, 2.4), (0.2, 1.9), (-0.25, 2.35), (-0.45, 1.65),
+                             (-0.9, 1.0), (-1.1, -0.2)], 0.14)  # fmt: skip
+    # the round jaw, the bone of the nose and the arch of the neck stand higher
+    layer("Gold", 0.45, 0.2, [(-0.5, 0.2), (0.0, -0.2), (0.6, 0.05), (0.75, 0.6), (0.3, 1.0), (-0.3, 0.8)])
+    layer("Gold", 0.45, 0.2, [(0.75, 1.15), (1.05, 1.25), (1.95, 0.4), (1.75, 0.2)])
+    layer("Gold", 0.45, 0.16, [(-0.5, -1.95), (0.1, -1.95), (-0.05, -0.7), (0.25, -0.1), (-0.55, -0.5)])
+    # eye, nostril and mouth, dark
+    layer("Hardware", 0.5, 0.24, [(0.2, 1.3), (0.55, 1.5), (0.9, 1.2), (0.5, 1.08)], 0.04)
+    layer("Hardware", 0.45, 0.14, [(1.75, 0.05), (1.95, 0.2), (2.05, -0.02), (1.85, -0.08)], 0.02)
+    layer("Hardware", 0.45, 0.1, [(1.2, -0.12), (2.05, -0.2), (2.0, -0.32), (1.25, -0.24)], 0.02)
+    # the mane: four heavy locks that fly back, with the red field between them
+    for k in range(4):
+        x, y = -0.85 - 0.16 * k + (0.07 * k * k if k > 1 else 0), 1.35 - 0.8 * k
+        layer(
+            "Gold", 0.0, 0.34, [(x + 0.05, y + 0.1), (x - 0.55, y + 0.15), (x - 1.15, y - 0.5), (x - 0.45, y - 0.3), (x - 0.15, y - 0.45)]
+        )
 
 
 def build():
@@ -157,19 +167,20 @@ def build():
                 n.horn("Hardware", pts, [0.55, 0.38, 0.05], 6, 0.4, (0, 1, 0))
                 n.horn("Gold", [q + yv(-0.05) + across(mid)[0] * 0.1 for q in pts[1:]], [0.15, 0.03], 6)
 
-    # The medallions on the flanks: a gold rimmed shield over a lit window, with the horse's head on it
+    # The medallions on the flanks: a gold rimmed shield of red enamel with the horse's head on it, ringed with light
     for a in (0.0, math.pi):
         e, t = across(a)
         c = e * 3.0 + yv(1.4)
-        spun(p, "Secondary", c, c + e * 1.0, [(0, 2.75), (0.7, 2.75), (1, 2.55)], 32)
-        spun(p, "Gold", c + e * 0.95, c + e * 1.4, [(0, 2.62), (0.5, 2.68), (1, 2.42), (0.99, 2.25), (0.2, 2.15)], 40)
+        spun(p, "Secondary", c, c + e * 1.0, [(0, 2.9), (0.7, 2.9), (1, 2.7)], 32)
+        spun(p, "Primary", c + e * 0.9, c + e * 1.2, [(0, 2.45), (1, 2.45)], 40)
+        spun(p, "Gold", c + e * 0.95, c + e * 1.45, [(0, 2.78), (0.5, 2.85), (1, 2.68), (0.99, 2.55), (0.2, 2.5)], 40)
         g = b.node(f"badge{0 if a == 0 else 1}")
-        spun(g, "Glow", c + e * 0.9, c + e * 1.06, [(0, 2.2), (1, 2.15)], 40)
-        f = face(c + e * 1.12, yv(1), (0, 0, 1), e)
-        horse_head(p, f, 1.08, a != 0.0)
+        spun(g, "Glow", c + e * 1.15, c + e * 1.28, [(0, 2.52), (1, 2.5), (0.99, 2.3), (0.01, 2.3)], 40)
+        f = face(c + e * 1.2, yv(1), (0, 0, 1), e)
+        horse_head(p, f, 0.95, a != 0.0)
         for i in range(12):
             u = TAU * i / 12
-            p.rivet(face(c + e * 1.4 + yv(math.cos(u) * 2.45) + Vector((0, 0, math.sin(u) * 2.45)), yv(1), (0, 0, 1), e), 0, 0, 0, 0.17)
+            p.rivet(face(c + e * 1.4 + yv(math.cos(u) * 2.68) + Vector((0, 0, math.sin(u) * 2.68)), yv(1), (0, 0, 1), e), 0, 0, 0, 0.17)
         # reins: two straps from the medallion to the collar
         for z in (1.6, -1.6):
             p.bent(

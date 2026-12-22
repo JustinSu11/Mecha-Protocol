@@ -402,4 +402,8 @@ def build():
     )
     chips(p, 20, 3, "Primary")
     chips(p, 14, 6, "Accent", 0.7)
+    # The snail is longer on one side, so it moves over as far as the block needs. Its wheel spins, so it stays round.
+    b.round = (0, 1)
+    for _, _, at, _ in b.nodes:
+        at.x -= 0.88
     return b

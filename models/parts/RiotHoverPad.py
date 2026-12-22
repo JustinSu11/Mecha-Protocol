@@ -1,5 +1,5 @@
-"""Riot hover pad, "Downwash". A police helicopter's lift deck slung under the mech: a four-blade rotor in a guard ring, the gearbox and two
-turboshafts that drive it, and the searchlight that hangs through the hub. The mech is at +z"""
+"""Riot hover pad, "Downwash". A police helicopter's lift deck slung under the mech: a four-blade rotor in an open guard ring, the gearbox and two
+turboshafts that drive it, the searchlight that hangs through the hub, and red and blue beacons. The mech is at +z"""
 
 from kit.remake import *  # noqa: F403
 
@@ -132,13 +132,13 @@ def build():
         for r in (4.2, 6.4):
             p.bolt(frame(e * r + Vector((0, 0, 0.66)), X, Y), 0, 0, 0, 0.2)
 
-    # the guard ring: two rails all round, four riot panels, and open barred bays between them so that the rotor shows from the side
+    # the guard ring: two rails all round, four short riot panels, and wide open bays between them so that the rotor shows from the side
     band(p, "Hardware", -0.15, 0.4, 8.95, 9.75)
     band(p, "Hardware", -3.45, -2.9, 8.95, 9.75)
     band(p, "Accent", -3.7, -3.45, 9.1, 9.65)
     for i in range(4):
         a = TAU * i / 4
-        half = 0.50
+        half = 0.25
         arc(p, "Primary", FLAT, 9.25, 9.85, a - half, a + half, -3.1, 0.15, 0.16, 16)
         arc(p, "Secondary", FLAT, 9.6, 9.97, a - half + 0.05, a + half - 0.05, -1.75, -1.0, 0.08, 16)
         # a lattice window in each panel, a yellow trim above and below
@@ -150,24 +150,25 @@ def build():
             for z in (-2.9, -1.35, 0.1):
                 e = around(aa, 1)
                 p.bolt(face(e * 9.98 + Vector((0, 0, z)), around(aa + math.pi / 2, 1), Z, e), 0, 0, 0, 0.2)
-        for k in (-0.3, -0.1, 0.1, 0.3):
+        for k in (-0.11, 0.0, 0.11):
             e, t = around(a + k, 1), around(a + k + math.pi / 2, 1)
-            p.slab("Hardware", face(e * 9.93 + Vector((0, 0, -1.375)), t, Z, e), box(-0.16, -0.38, 0.16, 0.38, 0.12), 0.1, 0.03)
+            p.slab("Hardware", face(e * 9.93 + Vector((0, 0, -1.375)), t, Z, e), box(-0.14, -0.38, 0.14, 0.38, 0.1), 0.1, 0.03)
     for i in range(4):
         a0 = TAU * (i + 0.5) / 4
-        for k in (-0.17, 0.0, 0.17):
+        for k in (0.0,):  # one stay in the middle of each bay
             e = around(a0 + k, 9.35)
             pipe(p, "Detail", [e + Vector((0, 0, -3.0)), e + Vector((0, 0, 0.0))], 0.17, 8, 1)
             disc(p, "Accent", [(-1.75, 0.2), (-1.65, 0.32), (-1.35, 0.32), (-1.25, 0.2)], 10, (e.x, e.y))
-    # beacons on the front and back panel: a black foot, a red lens in a wire cage
-    for i, y in enumerate((8.75, -8.75)):
-        disc(p, "Hardware", [(0.3, 0.9), (0.75, 0.9), (0.85, 0.7)], 20, (0, y))
+    # a beacon on each panel, red in front and behind, blue at the sides: a black foot and a lens in a wire cage
+    for i in range(4):
+        x, y = around(TAU * (i + 1) / 4, 8.9).x, around(TAU * (i + 1) / 4, 8.9).y
+        disc(p, "Hardware", [(0.3, 0.9), (0.75, 0.9), (0.85, 0.7)], 20, (x, y))
         lamp = b.node(f"beacon{i}", (0, 0, 0), None, 0)
-        disc(lamp, "Glow", [(0.8, 0.62), (1.25, 0.66), (1.6, 0.45), (1.75, 0.15)], 18, (0, y))
+        disc(lamp, "Glow", [(0.8, 0.62), (1.25, 0.66), (1.6, 0.45), (1.75, 0.15)], 18, (x, y))
         for k in range(4):
             u = around(TAU * k / 4 + 0.4, 0.72)
-            pipe(p, "Detail", [(u.x, y + u.y, 0.75), (u.x, y + u.y, 1.45), (0, y, 1.9)], 0.08, 6, 4)
-        b.spots[f"beacon{i}"] = [0, y, 1.3]
+            pipe(p, "Detail", [(x + u.x, y + u.y, 0.75), (x + u.x, y + u.y, 1.45), (x, y, 1.9)], 0.08, 6, 4)
+        b.spots[f"beacon{i}"] = [x, y, 1.3]
 
     # the mast runs down through the hub and carries the searchlight
     disc(p, "Detail", [(-0.5, 0.8), (-2.9, 0.8)], 20)
@@ -206,7 +207,7 @@ def build():
         pipe(f, "Secondary", [at(2.3, 1.1), at(1.9, 0.9, -0.75)], 0.17, 8, 1)
         pipe(f, "Accent", [at(3.0, -0.5), e.lerp(-t, 0.6).normalized() * 1.9 + Vector((0, 0, ROTOR_Z))], 0.26, 10, 1)
         # the blade: black root, white aerofoil with a steel leading edge, a yellow and red tip
-        pitch = math.radians(17)
+        pitch = math.radians(25)
         wide = t * math.cos(pitch) + Vector(Z) * math.sin(pitch)
         up = e.cross(wide).normalized()
         if up.z < 0:
@@ -232,6 +233,6 @@ def build():
         Hardware=(0.6, 0.42),
         Copper=(0.95, 0.3),
         Red=(0.4, 0.3),
-        Ivory=(0.3, 0.36),
+        Ivory=(0.1, 0.55),
     )
     return b

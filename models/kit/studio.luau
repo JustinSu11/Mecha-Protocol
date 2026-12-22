@@ -180,6 +180,10 @@ local function build(spec): Model
 			-- src/shared/Fork.luau keeps it still while the wheel rolls.
 			part:SetAttribute("Fork", true)
 		end
+		if string.match(mesh.c, "%.Fan$") then
+			-- src/shared/PartBlock.luau gives it a joint of its own, and src/client/Walk.luau spins it.
+			part:SetAttribute("Fan", true)
+		end
 		if string.match(mesh.c, "%.Scene$") then
 			-- src/shared/Upright.luau turns it on walls and underneath.
 			part:SetAttribute("InScene", true)

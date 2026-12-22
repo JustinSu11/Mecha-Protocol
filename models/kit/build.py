@@ -211,12 +211,16 @@ def export(out, folder, name):
 
 
 def without_bits(data):
-    """The same mesh without its tiniest loose bits. One made of nothing else keeps them."""
+    """The same mesh without its tiniest loose bits and without what is marked as an ornament. One made of nothing else keeps them."""
     # Only there after bpy, when Blender runs as a Python module.
     import bmesh
 
     mesh = bmesh.new()
     mesh.from_mesh(data)
+    marks = mesh.faces.layers.int.get("ornament")
+    extra = [f for f in mesh.faces if marks and f[marks]]
+    if len(extra) < len(mesh.faces):
+        bmesh.ops.delete(mesh, geom=extra, context="FACES")
     left, tiny = set(mesh.verts), []
     while left:
         bit, new = set(), [left.pop()]
@@ -249,6 +253,7 @@ def thinner(objects, limit):
         own = o.modifiers.new("thinner", "DECIMATE")
         own.ratio = max(share, SMALL / count)
         bpy.ops.object.modifier_apply(modifier=own.name)
+        o.data.validate()
         # Flat plates stay flat.
         o.data.set_sharp_from_angle(angle=math.radians(35))
 
@@ -313,7 +318,7 @@ def main():
         shades = getattr(module, "SHADES", {})
         shade = shades.get(o.name) or shades.get(o.name.split(".")[0])
         if shade:
-            layer = o.data.color_attributes.new("Color", "BYTE_COLOR", "CORNER")
+            layer = o.data.color_attributes.get("Color") or o.data.color_attributes.new("Color", "BYTE_COLOR", "CORNER")
             for corner in o.data.loops:
                 v = o.data.vertices[corner.vertex_index]
                 much = shade(v.co, v.normal)

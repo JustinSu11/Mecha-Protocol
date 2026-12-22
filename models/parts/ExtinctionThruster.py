@@ -6,19 +6,19 @@ from kit.remake import *  # noqa: F403
 GRADE = "Extinction"
 PAINTS = dict(
     Primary="#eee6d4",
-    Secondary="#2746a8",
+    Secondary="#2f5fe0",
     Accent="#d9561c",
     Hardware="#201d22",
     Detail="#a9adb8",
     Gold="#f0b22c",
     Copper="#b8612e",
-    Rock="#3a2820",
+    Rock="#57423a",
 )
 MESHES = {
     "Primary": [("*", ("Primary",))],
-    "Secondary": [("*", ("Secondary", "Rock"))],
+    "Secondary": [("*", ("Secondary",))],
     "Accent": [("*", ("Accent", "Gold", "Copper"))],
-    "Hardware": [("*", ("Hardware",))],
+    "Hardware": [("*", ("Hardware", "Rock"))],
     "Detail": [("*", ("Detail",))],
     "Glow": [("*", ("Glow",))],
 }
@@ -26,7 +26,7 @@ GLOW = "#ffd2aa"
 PLAIN = 9000
 
 # Where the meteorite hangs, and how big it is.
-STAR, ROCK = 0.6, 3.5
+STAR, ROCK = 0.6, 4.0
 
 
 def radial(a, r, y):
@@ -53,13 +53,13 @@ def meteorite(p, seed=5):
 
     ico = bmesh.new()
     bmesh.ops.create_icosphere(ico, subdivisions=4, radius=1)
-    plates = [way() for _ in range(17)]
+    plates = [way() for _ in range(20)]
     pits = [(way(), d.uniform(0.18, 0.34)) for _ in range(34)]
 
     def height(v):
-        r = ROCK * (1 + 0.17 * noise.noise(v * 1.5) + 0.07 * noise.noise(v * 4.0))
+        r = ROCK * (1 + 0.1 * noise.noise(v * 1.8) + 0.09 * noise.noise(v * 4.5))
         for c, size in pits:
-            r -= 0.32 * math.exp(-(((v - c).length / size) ** 2))
+            r -= 0.34 * math.exp(-(((v - c).length / size) ** 2))
         return r
 
     owner = {}
@@ -73,14 +73,14 @@ def meteorite(p, seed=5):
         verts = {v for f in faces for v in f.verts}
         middle = sum((v.co for v in verts), Vector()).normalized()
         rim = {v for f in faces for e in f.edges if sum(1 for g in e.link_faces if g in faces) == 1 for v in e.verts}
-        lift = d.uniform(-0.1, 0.14)
+        lift = d.uniform(-0.14, 0.2)
         bm = p.mesh["Rock"]
         out, inn = {}, {}
         for v in verts:
             u = v.co.normalized()
-            shrink = 0.11 if v in rim else 0.0
+            shrink = 0.12 if v in rim else 0.0
             u2 = u.lerp(middle, shrink).normalized()
-            out[v] = bm.verts.new(u2 * (height(u) + lift - (0.22 if v in rim else 0)))
+            out[v] = bm.verts.new(u2 * (height(u) + lift - (0.3 if v in rim else 0)))
             inn[v] = bm.verts.new(u2 * (ROCK * 0.8))
         for f in faces:
             bm.faces.new([out[v] for v in f.verts])
@@ -164,24 +164,25 @@ def build():
         for u in (-0.3, 0.3):  # the posts of light's sockets, on the drum
             spun(p, "Detail", radial(a + u, 3.0, 6.9), radial(a + u, 3.75, 6.9), [(0, 0.45), (0.6, 0.38), (1, 0.22)], 10)
 
-    # The claw: four iron arms that bow round the rock, each with a gold piston and ceramic tiles down its back
+    # The claw: four strong iron fingers that hold the meteorite, open windows between them
     for a in corners:
         e, t = across(a)
         at = lambda r, y: e * r + yv(y)
-        arm = [at(3.0, 5.4), at(4.65, 3.7), at(5.2, 0.9), at(4.75, -1.9), at(3.35, -3.9)]
-        p.horn("Hardware", arm, [0.62, 0.7, 0.55, 0.55, 0.45], 8, 0.8, t)
-        p.horn("Secondary", [at(4.1, 2.9), at(5.25, 1.6), at(5.3, -0.3), at(4.6, -2.0)], [0.5, 0.72, 0.72, 0.45], 6, 0.55, t)
-        for y, r in ((1.95, 5.42), (0.35, 5.55), (-1.15, 5.3)):
+        root, knuckle, joint, tip = at(3.1, 5.3), at(5.35, 3.4), at(5.45, 0.5), at(3.55, -1.9)
+        # three bones, each thick in the middle, and a hooked talon that bites into the rock
+        p.horn("Detail", [root, at(4.5, 4.7), knuckle], [0.75, 0.88, 0.75], 8, 0.85, t)
+        p.horn("Detail", [knuckle, at(5.85, 2.0), joint], [0.72, 0.85, 0.66], 8, 0.85, t)
+        p.horn("Detail", [joint, at(5.1, -0.9), at(4.4, -1.75), tip], [0.66, 0.66, 0.42, 0.08], 8, 0.85, t)
+        for c, r in ((knuckle, 0.95), (joint, 0.85)):
+            spun(p, "Gold", c - t * 0.8, c + t * 0.8, [(0, r * 0.7), (0.15, r), (0.85, r), (1, r * 0.7)], 14)
+            spun(p, "Hardware", c - t * 0.95, c + t * 0.95, [(0, 0.3), (1, 0.3)], 8)
+        # a navy guard over the first two bones
+        p.horn("Secondary", [at(4.5, 5.1), at(5.95, 3.9), at(6.4, 2.1), at(6.15, 0.9)], [0.6, 0.95, 0.95, 0.55], 6, 0.6, t)
+        for r, y in ((6.45, 3.0), (6.75, 2.0)):
             f = face(at(r, y), t, yv(1), e)
-            p.slab("Primary", f, box(-0.55, -0.66, 0.55, 0.66, 0.2), 0.3, 0.09)
-            p.rivet(f, 0, 0.36, 0.3, 0.13)
-            p.rivet(f, 0, -0.36, 0.3, 0.13)
-        lug(p, at(3.0, 5.4) - t * 0.75, at(3.0, 5.4) + t * 0.75, 0.7)
-        lug(p, at(5.0, 2.5) - t * 0.65, at(5.0, 2.5) + t * 0.65, 0.55)
-        # the grip: a gold toe that points at the rock
-        p.horn("Gold", [at(4.85, 1.0), at(4.25, 0.55), at(3.9, -0.15)], [0.42, 0.3, 0.12], 8)
-        p.piston(at(3.55, 5.0), at(4.7, 3.0), 0.34, 0.4)
-        p.hose([at(3.1, 5.5) + t * 0.9, at(4.4, 4.4) + t * 1.0, at(4.95, 2.6) + t * 0.85, at(5.0, 1.0) + t * 0.45], 0.17, "Copper")
+            p.rivet(f, 0, 0, 0, 0.22)
+        lug(p, root - t * 0.85, root + t * 0.85, 0.75)
+        p.piston(at(3.4, 5.6), at(4.8, 4.2), 0.34, 0.4)
 
     # The throat: a heavy ring behind the rock that the claws close on, wound with copper
     hoop(p, "Hardware", -4.5, -3.55, 2.55, 3.55, 0.2, 56)
@@ -205,7 +206,7 @@ def build():
         for k, (s0, s1) in enumerate(((0, 1), (1, 2), (2, 3))):  # three ceramic tiles down the outside
             (y0, r0), (y1, r1) = path[s0], path[s1]
             tile = [(y0 + (y1 - y0) * q, r0 + (r1 - r0) * q + 0.24) for q in (0.07, 0.5, 0.93)]
-            curved(n, "Primary", a, tile, 0.3, 0.26)
+            curved(n, "Primary" if k == 2 else "Secondary", a, tile, 0.3, 0.26)
             for side in (-1, 1):
                 y, r = tile[1]
                 ee, tt = across(a + side * 0.22)
@@ -227,14 +228,18 @@ def build():
         pipe(n, "Gold", [radial(a + 0.355 * (k / 4 - 1), 5.55, -9.95) for k in range(9)], 0.2, 8, 1)
         n.horn("Accent", [o(3.6, -5.5), o(4.25, -6.6), o(4.9, -7.7)], [0.16, 0.24, 0.1], 6)
         spun(n, "Detail", o(2.9, -5.3), o(3.6, -5.3), [(0, 0.3), (0.5, 0.42), (1, 0.3)], 10)
+        for u in (-0.22, 0.0, 0.22):  # cooling pipes down the inside
+            pipe(n, "Copper", [radial(a + u, r - 0.2, y) for y, r in path], 0.17, 8, 4)
+        for y, r in path[1:]:  # and the ribs that hold them
+            pipe(n, "Gold" if y < -9 else "Detail", [radial(a + 0.355 * (k / 4 - 1), r - 0.34, y) for k in range(9)], 0.15, 8, 1)
         g = b.node(f"inner{i}")
-        g.bent("Glow", [o(r - 0.19, y) for y, r in path[:3]], [0.35, 0.4, 0.25], 0.08, t, 0.02)
+        g.bent("Glow", [o(r - 0.19, y) for y, r in path[:2]], [0.14, 0.14], 0.06, t, 0.02)
 
     # The meteorite, and the white heart that shows in its cracks
     rock = b.node("rock", (0, STAR, 0))
     meteorite(rock)
     heart = b.node("heart", (0, STAR, 0))
-    heart.ball("Glow", (0, 0, 0), ROCK * 0.88, 40)
+    heart.ball("Glow", (0, 0, 0), ROCK * 0.82, 40)
     b.spots["star"] = [0, STAR, 0]
 
     b.shine = dict(
@@ -245,7 +250,7 @@ def build():
         Gold=(0.95, 0.27),
         Copper=(0.95, 0.3),
         Hardware=(0.65, 0.42),
-        Rock=(0.25, 0.75),
+        Rock=(0.15, 0.7),
     )
     chips(p, 40, 3, "Hardware", 0.8)
     return b

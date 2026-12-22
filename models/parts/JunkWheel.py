@@ -6,14 +6,14 @@ from kit.remake import *  # noqa: F403
 GRADE = "Junk"
 PAINTS = dict(
     Primary="#e8a516",
-    Secondary="#178a8c",
+    Secondary="#6d716c",
     Accent="#c4481a",
     Hardware="#201d1d",
     Detail="#a8a49c",
     Copper="#d98a3e",
-    Red="#c22a1e",
+    Red="#c4481a",
     Gold="#f2b416",
-    Ivory="#e6dfcb",
+    Ivory="#bfb6a2",
 )
 MESHES = {
     "Detail.Fork": [("main", None)],
@@ -77,13 +77,9 @@ def build():
                 W(a, 10.75, s * 2.75), W(a + math.pi / 2, 1), Vector((-s * 0.75, 0, 0)) + W(a, 0.65), W(a, 0.75) + Vector((s * 0.66, 0, 0))
             )
             w.slab("Hardware", f, [(-0.72, -0.55), (0.72, -0.55), (0.55, 0.62), (-0.55, 0.62)], h, 0.1)
-        # what is left of a whitewall: flaked off in pieces, with a few crumbs beside it
-        for a0, a1 in ((0.75, 1.3), (2.1, 3.15), (5.35, 6.05)):
-            jag = [
-                (a0 + (a1 - a0) * i / 18, 8.45 + d.uniform(0, 0.1), 9.15 + d.uniform(-0.1, 0.08) - (0.45 if i in (0, 7, 18) else 0))
-                for i in range(19)
-            ]
-            w.loft("Ivory", FLAT, [[tuple(W(a, r, s * x)) for r, x in ((r0, 3.3), (r0, 3.43), (r1, 3.43), (r1, 3.3))] for a, r0, r1 in jag])
+        # what is left of a whitewall: one thin line, worn away here and there
+        for a0, a1 in ((0.2, 1.55), (1.75, 3.05), (3.25, 3.75), (4.15, 4.3), (4.75, 6.1)):
+            lathe(w, "Ivory", [(s * 3.3, 8.72), (s * 3.45, 8.76), (s * 3.45, 8.96), (s * 3.3, 9.0)], 24, a0, a1)
     # the rubber is worn right through in two places: it wraps over both shoulders and shows the woven steel cords
     crown = [(-3.2, 10.35), (-2.75, 10.95), (-2.0, 11.2), (0, 11.24), (2.0, 11.2), (2.75, 10.95), (3.2, 10.35)]
     at_x = lambda x: next(r0 + (r1 - r0) * (x - x0) / (x1 - x0) for (x0, r0), (x1, r1) in zip(crown, crown[1:]) if x0 <= x <= x1)
@@ -127,7 +123,7 @@ def build():
                     5,
                 )
     # repairs: steel boots bolted across the tread, plugs of orange rope, a cut sewn up with wire
-    for a, ch in ((0.4, "Accent"), (3.5, "Gold")):
+    for a, ch in ((0.4, "Accent"), (3.5, "Detail")):
         lathe(
             w,
             ch,
@@ -190,7 +186,7 @@ def build():
         72,
     )
     for s in (1, -1):
-        lathe(w, "Gold", [(s * 2.85, 6.45), (s * 3.25, 6.55), (s * 3.3, 6.95), (s * 2.9, 7.05)], 40, 0.9 * s, 0.9 * s + 5.9)
+        lathe(w, "Detail", [(s * 2.85, 6.45), (s * 3.25, 6.55), (s * 3.3, 6.95), (s * 2.9, 7.05)], 40, 0.9 * s, 0.9 * s + 5.9)
         for e in (0.9 * s + 0.02, 0.9 * s + 5.88):
             w.bolt(on_side(e, 6.75, s * 3.22, s), 0, 0, 0, 0.3)
         for i in range(18):
@@ -226,7 +222,7 @@ def build():
         )
         boltring(w, Vector((s * 2.55, 0, 0)), (0, s, 0), (0, 0, 1), 1.78, 8, 0.22)
         spun(w, "Detail", (s * 3.15, 0, 0), (s * 3.75, 0, 0), [(0, 0.95), (0.3, 0.95), (0.35, 0.7), (0.8, 0.65), (1, 0.35)], 6)
-        spun(w, "Gold", (s * 3.3, 0.9, 0.3), (s * 3.7, 0.9, 0.3), [(0, 0.2), (0.5, 0.2), (0.55, 0.12), (1, 0.14)], 8)
+        spun(w, "Detail", (s * 3.3, 0.9, 0.3), (s * 3.7, 0.9, 0.3), [(0, 0.2), (0.5, 0.2), (0.55, 0.12), (1, 0.14)], 8)
     # the brake drum between the two spiders: finned, its lining red hot and in plain view through the spokes
     lathe(w, "Hardware", [(-0.75, 2.0), (-0.75, 5.35), (-0.45, 5.65), (0.45, 5.65), (0.75, 5.35), (0.75, 2.0)], 56)
     for i in range(36):

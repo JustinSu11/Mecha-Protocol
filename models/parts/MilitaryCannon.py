@@ -199,6 +199,13 @@ def build():
         )
         hooks.append(list(c))
     b.spots["hooks"] = hooks
+    # the strings: three from each hook to the drum at the tip of its bow. The barrel only slides half a stud, mostly along them, so in
+    # the game they slide with it and their ends stay on the drums
+    for tip, hook in zip(tips, hooks, strict=True):
+        way = (Vector(tip) - Vector(hook)).normalized()
+        for x in (-0.6, 0, 0.6):
+            off = Vector((x, 0, 0))
+            pipe(q, "Detail", [Vector(hook) + off, Vector(tip) + way * 0.3 + off], 0.15, 8, 1)
     # the sight on the cheek: a hooded box with one amber lens, the only light on it
     s0 = (3.0, 4.6, 0)
     p.slab("Hardware", frame((3.0, 2.4, 0), Z, X), box(-1.05, -0.9, 1.05, 1.15, 0.3), 3.6, 0.15)

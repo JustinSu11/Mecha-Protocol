@@ -35,12 +35,8 @@ PITCH, LINKS, R, Y0, ZC = 2.6, 39, 6.207, 15.6, -2.59
 ROAD_R, ROAD_Y = 2.4, 6.7
 ROAD_Z = ZC - R + 0.6 + ROAD_R
 HEART = (0.0, 0.0, 0.05)
-# the head is drawn small and then made bigger from the neck on
-NECK = Vector((0, 11.4, 5.2))
-GROW = Matrix.Translation((0, 9.6, 5.2)) @ Matrix.Diagonal((1.2, 1.2, 1.12, 1)) @ Matrix.Translation(-NECK)
-# the hinge of the lower jaw, before and after that
-JAW = Vector((0.0, 14.6, 5.9))
-HINGE = tuple(GROW @ JAW)
+# the boar's lower jaw turns on this hinge
+JAW = Vector((0.0, 12.2, 5.2))
 
 
 def side(p, ch, x, out, pts, depth, chamfer=0.12):
@@ -132,7 +128,7 @@ def beast_wheel(q, teeth):
         hexes(q, s * 3.95, s, 0, 0, 1.6, 8, 0.2, ch="Gold")
         xs(q, "Gold", s * 4.4, s * 5.35, 0, 0, [(0, 0.75), (0.35, 0.65), (0.7, 0.3), (1, 0.06)], 14)
         if teeth:
-            for i in range(round(TAU * R / PITCH)):
+            for i in range(round(TAU * R / PITCH)):  # one tooth for each link that lies on the wheel
                 a = TAU * i / round(TAU * R / PITCH)
                 d, t = Vector((0, math.sin(a), math.cos(a))), Vector((0, math.cos(a), -math.sin(a)))
                 pts = [d * 5.45 - t * 0.5, d * (R - 0.08) - t * 0.14, d * (R - 0.08) + t * 0.14, d * 5.45 + t * 0.5]
@@ -249,17 +245,18 @@ def ribcage(p, b):
 
 def armor(p):
     """The lamellar armor over the belt: a deck, a row of green scales with gold rims along each flank, and scale plates on top."""
-    deck = [(-17.0, 4.95), (11.0, 4.95), (14.0, 5.0), (13.6, 5.7), (-16.6, 5.7)]
+    deck = [(-17.0, 4.95), (8.0, 4.95), (9.0, 5.0), (8.6, 5.7), (-16.6, 5.7)]
     prism(p, "Hardware", -5.6, 5.6, deck)
     for s in (-1, 1):
-        for i in range(10):  # hanging scales, pointed down, each over the last
+        for i in range(8):  # hanging scales, pointed down, each over the last
             y = -15.6 + i * 3.05
             f = frame((s * (5.55 + 0.04 * (i % 2)), y, 6.0), (0, -s, 0), (0, 0, -1))
-            scale(p, "Primary", f, 2.95, 3.5 if i % 3 != 1 else 2.9, 0.42, "Gold")
+            drop = 1.9 if abs(y) < 5.5 else 3.5 if i % 3 != 1 else 2.9  # short over the heart
+            scale(p, "Primary", f, 2.95, drop, 0.42, "Gold")
             hexes(p, s * 5.95, s, y, 5.35, 0.01, 1, 0.26, ch="Gold")
-        pipe(p, "Secondary", [(s * 5.85, -17.2, 5.9), (s * 5.85, 12.8, 5.9)], 0.42, 10, 1)
-        for i in range(6):  # scales on the deck, tips to the back
-            y = 9.4 - i * 4.4
+        pipe(p, "Secondary", [(s * 5.85, -17.2, 5.9), (s * 5.85, 7.4, 5.9)], 0.42, 10, 1)
+        for i in range(5):  # scales on the deck, tips to the back
+            y = 5.6 - i * 4.4
             f = frame((s * 3.9, y + 2.0, 5.75 + 0.06 * (i % 2)), (s, 0, 0), (0, -1, 0))
             if (f.to_3x3() @ Vector(Z)).z < 0:
                 f = frame((s * 3.9, y + 2.0, 5.75 + 0.06 * (i % 2)), (-s, 0, 0), (0, -1, 0))
@@ -287,74 +284,67 @@ def armor(p):
 
 
 def head(p, b):
-    with p.placed(GROW):
-        skull(p)
-    j = b.node("jaw", HINGE, soft=0)
-    with j.placed(Matrix.Diagonal((1.2, 1.2, 1.12, 1))):
-        jaw(j)
+    """The bronze boar at the front, in a few big shapes: brow, snout, two great tusks and one green eye on each side."""
 
+    def ring_at(y, w, lo, hi):
+        return [(x, y, z) for x, z in box(-w, lo, w, hi, min(w, (hi - lo) / 2) * 0.6)]
 
-def skull(p):
-    """The bone boar at the front: skull, snout, tusks, ears, a mane of blades and burning eyes."""
-
-    def ring_at(y, w, lo, hi, c=0.35):
-        return [(x, y, z) for x, z in box(-w, lo, w, hi, min(w, (hi - lo) / 2) * c * 1.6)]
-
-    p.loft(
-        "Ivory",
-        FLAT,
-        [
-            ring_at(*v)
-            for v in ((11.4, 2.3, 5.2, 7.9), (13.4, 3.0, 5.5, 8.9), (16.0, 2.7, 6.1, 9.0), (18.0, 1.65, 6.1, 8.0), (21.6, 1.3, 6.2, 7.5))
-        ],
-    )
-    # the snout disc with its two nostrils
-    spun(p, "Secondary", (0, 21.4, 6.85), (0, 22.6, 6.95), [(0, 1.3), (0.4, 1.65), (0.8, 1.6), (1, 1.3)], 16)
+    # the middle of the skull, above the belt: high brow, a step down, the long snout
+    p.loft("Secondary", FLAT, [ring_at(*v) for v in ((8.0, 3.4, 5.1, 8.4), (12.4, 4.2, 5.0, 9.9), (15.2, 4.0, 5.0, 9.6))])
+    p.loft("Secondary", FLAT, [ring_at(*v) for v in ((14.9, 3.0, 4.9, 7.6), (18.4, 2.6, 4.6, 7.0), (21.8, 2.6, 4.2, 6.9))])
+    # the snout: a broad flat disc with two dark nostrils, which stands up above the snout
+    spun(p, "Secondary", (0, 21.5, 5.9), (0, 23.2, 5.85), [(0, 2.4), (0.45, 2.95), (0.85, 2.95), (1, 2.55)], 18)
+    spun(p, "Gold", (0, 21.95, 5.9), (0, 22.55, 5.88), [(0, 2.85), (0.5, 3.2), (1, 2.85)], 18)
     for s in (-1, 1):
-        rim_at = (s * 0.6, 22.55, 6.95)
-        spun(p, "Gold", rim_at, (rim_at[0], 22.95, 6.95), [(0, 0.55), (0.6, 0.55), (1, 0.42)], 12)
-        spun(p, "Glow", (rim_at[0], 22.9, 6.95), (rim_at[0], 23.02, 6.95), [(0, 0.3), (1, 0.25)], 10)
-        # ridges down the nose and the armor on the cheek
-        pipe(
-            p,
-            "Gold",
-            [(s * 0.9, 21.4, 7.55), (s * 1.2, 18.0, 8.05), (s * 2.0, 16.4, 8.95), (s * 2.3, 13.6, 8.95), (s * 1.6, 11.6, 8.0)],
-            0.24,
-            8,
-            4,
+        spun(p, "Hardware", (s * 1.1, 23.05, 5.9), (s * 1.1, 23.45, 5.9), [(0, 0.95), (0.7, 0.9), (1, 0.6)], 12)
+        # the side of the head comes down outside the belt: one deep cheek with the whole profile of a boar
+        rings = [
+            [(s * x, y, z) for x, z in ((5.45, lo + 0.4), (5.9, lo), (6.45, lo + 0.5), (6.45, hi - 0.6), (5.9, hi), (5.45, hi - 0.3))]
+            for y, lo, hi in ((8.2, 5.0, 7.6), (11.0, 2.6, 9.3), (13.6, 2.3, 9.9), (16.0, 2.9, 7.6), (19.4, 3.4, 6.9), (21.6, 3.8, 6.8))
+        ]
+        p.loft("Secondary", FLAT, rings)
+        for y in (9.6, 15.0):  # the bridges that carry the cheek over the belt
+            cyl(p, "Hardware", s * 2.8, s * 5.6, y, 6.4, 0.6, 10)
+        # the heavy brow: one dark ridge that overhangs the eye
+        brow = [(s * 6.35, 9.8, 8.7), (s * 6.5, 12.8, 9.45), (s * 6.45, 15.0, 8.7), (s * 6.0, 16.6, 7.2)]
+        pipe(p, "Hardware", brow, lambda t: 0.6 - 0.2 * t, 8, 4)
+        # one green eye in a gold socket under it
+        spun(p, "Hardware", (s * 6.1, 13.4, 7.25), (s * 6.65, 13.4, 7.25), [(0, 1.55), (0.8, 1.5), (1, 1.3)], 16)
+        rim(p, "Gold", s * 6.45, s * 6.85, 1.05, 1.45, 13.4, 7.25, 16, 0.1)
+        spun(p, "Glow", (s * 6.55, 13.4, 7.25), (s * 6.9, 13.4, 7.25), [(0, 1.1), (0.6, 0.8), (1, 0.25)], 14)
+        # a round plate over the hinge of the jaw
+        spun(p, "Gold", (s * 6.2, 11.3, 4.4), (s * 6.8, 11.3, 4.4), [(0, 1.5), (0.6, 1.4), (1, 1.0)], 8)
+        # the tusk: out of the lip, down past the snout, then up in a full curve
+        tusk = [(s * 5.8, 17.8, 4.0), (s * 6.0, 20.4, 2.4), (s * 6.0, 22.9, 2.8), (s * 5.7, 23.38, 6.2), (s * 4.6, 22.0, 9.4)]
+        pipe(p, "Ivory", tusk, lambda t: 1.0 * (1 - t**2) ** 0.8 + 0.07, 12, 6)
+        spun(p, "Gold", (s * 5.8, 17.5, 4.2), (s * 5.95, 19.3, 3.1), [(0, 1.0), (0.5, 1.2), (1, 1.05)], 14)
+        # one broad ear, swept back
+        p.bent(
+            "Secondary",
+            [Vector((s * 4.6, 11.4, 9.0)), Vector((s * 5.6, 9.4, 9.5)), Vector((s * 6.4, 6.6, 9.6))],
+            [1.1, 0.95, 0.1],
+            0.4,
+            (s * 0.4, 0, 1),
         )
-        for i, (y, z, w) in enumerate(((14.4, 6.9, 2.3), (12.4, 6.7, 2.0))):
-            x = 2.9 - 0.12 * i
-            f = frame((s * x, y + 1.0, z), (0, 0, -s), (0, -1, 0))
-            if (f.to_3x3() @ Vector(Z)).x * s < 0:
-                f = frame((s * x, y + 1.0, z), (0, 0, s), (0, -1, 0))
-            scale(p, "Primary", f, w, 3.0, 0.4, "Gold")
-        # the eye under a heavy brow
-        spun(p, "Hardware", (s * 2.0, 16.4, 7.85), (s * 2.85, 16.55, 7.9), [(0, 1.0), (0.7, 0.95), (1, 0.75)], 14)
-        spun(p, "Glow", (s * 2.8, 16.55, 7.9), (s * 3.05, 16.6, 7.9), [(0, 0.6), (0.6, 0.45), (1, 0.15)], 12)
-        pipe(p, "Primary", [(s * 2.5, 18.0, 7.9), (s * 3.05, 16.8, 8.75), (s * 3.0, 15.2, 9.0)], lambda t: 0.3 + 0.2 * t, 8, 4)
-        # tusks: out of the lip, forward, up and back
-        tusk = [(s * 1.4, 18.4, 6.0), (s * 3.2, 20.6, 5.2), (s * 4.6, 22.6, 6.3), (s * 4.9, 22.9, 8.2), (s * 4.3, 21.8, 9.7)]
-        pipe(p, "Ivory", tusk, lambda t: 0.85 * (1 - t) ** 0.8 + 0.05, 10, 5)
-        spun(p, "Gold", (s * 1.6, 18.7, 5.9), (s * 2.3, 19.55, 5.55), [(0, 1.0), (0.5, 1.12), (1, 0.9)], 12)
-        # small second tusk
-        pipe(p, "Ivory", [(s * 1.2, 20.6, 6.4), (s * 2.1, 21.8, 6.3), (s * 2.5, 22.3, 7.5)], lambda t: 0.4 * (1 - t) + 0.04, 8, 4)
-        # ears like blades, swept back
-        pipe(p, "Ivory", [(s * 2.2, 13.8, 8.5), (s * 3.3, 12.6, 9.2), (s * 4.0, 10.4, 9.55)], lambda t: 0.75 * (1 - t) + 0.05, 6, 4)
-        pipe(p, "Red", [(s * 2.5, 13.7, 8.8), (s * 3.4, 12.6, 9.4), (s * 3.9, 11.0, 9.65)], lambda t: 0.3 * (1 - t) + 0.02, 6, 4)
-    for i in range(6):  # the mane
-        y = 16.8 - i * 1.15
-        prism(p, "Red" if i % 2 else "Gold", -0.22, 0.22, [(y, 8.7), (y - 1.0, 8.7), (y - 2.1, 9.9 - 0.04 * i), (y - 0.5, 9.45)])
-    # the neck: bronze bands where the head joins the deck
-    for y, w in ((11.6, 2.75), (10.4, 2.5)):
-        p.loft("Gold" if y > 11 else "Primary", FLAT, [ring_at(yy, w, 5.0, 8.1 if y > 11 else 7.4) for yy in (y - 0.45, y + 0.45)])
-    # the upper teeth
-    for s in (-1, 1):
-        for i in range(5):
-            y = 17.4 + i * 0.9
-            spun(p, "Ivory", (s * (1.35 - i * 0.07), y, 6.25), (s * (1.4 - i * 0.07), y + 0.1, 5.55), [(0, 0.26), (1, 0.03)], 8)
+    # the bristles: one red crest with a saw edge
+    crest = [
+        (7.6, 8.2),
+        (13.0, 9.6),
+        (15.0, 9.3),
+        (14.0, 9.98),
+        (13.0, 9.7),
+        (11.8, 10.0),
+        (11.0, 9.6),
+        (9.8, 9.98),
+        (9.0, 9.3),
+        (6.6, 9.9),
+    ]
+    prism(p, "Red", -0.3, 0.3, crest)
+    # the neck band where the head meets the deck
+    p.loft("Gold", FLAT, [ring_at(y, 3.7, 5.0, 8.7) for y in (7.8, 9.0)])
     # the glow deep in the throat
-    spun(p, "Glow", (0, 14.6, 5.85), (0, 17.6, 5.75), [(0, 0.9), (1, 0.45)], 12)
+    spun(p, "Glow", (0, 13.0, 4.8), (0, 19.4, 4.2), [(0, 1.0), (1, 0.45)], 12)
+    jaw(b.node("jaw", tuple(JAW), soft=0))
 
 
 def jaw(j):
@@ -363,14 +353,13 @@ def jaw(j):
     def jaw_ring(y, w, lo, hi):
         return [(x, y - JAW.y, z - JAW.z) for x, z in box(-w, lo, w, hi, (hi - lo) * 0.3)]
 
-    j.loft("Ivory", FLAT, [jaw_ring(*v) for v in ((14.4, 2.1, 4.95, 5.85), (17.0, 1.7, 4.7, 5.4), (21.2, 1.0, 4.9, 5.45))])
+    j.loft("Secondary", FLAT, [jaw_ring(*v) for v in ((11.4, 2.7, 4.3, 5.2), (16.8, 2.2, 3.9, 4.7), (21.0, 1.6, 2.5, 3.4))])
     for s in (-1, 1):
-        pipe(j, "Gold", [(s * 2.15, 0.0, -0.3), (s * 1.8, 2.4, -0.65), (s * 1.05, 6.6, -0.45), (0, 7.1, -0.45)], 0.22, 8, 3)
-        cyl(j, "Hardware", s * 1.9, s * 2.75, 0, 0, 0.62, 12)
-        hexes(j, s * 2.72, s, 0, 0, 0.01, 1, 0.35, ch="Gold")
-        for i in range(4):
-            y = 3.3 + i * 0.95
-            spun(j, "Ivory", (s * (1.3 - i * 0.1), y, -0.55), (s * (1.33 - i * 0.1), y + 0.05, 0.2), [(0, 0.24), (1, 0.03)], 8)
+        cyl(j, "Hardware", s * 2.2, s * 3.8, 0, 0, 1.05, 14)
+        hexes(j, s * 3.75, s, 0, 0, 0.01, 1, 0.6, ch="Gold")
+        for i in range(2):  # two big teeth
+            y, z = 5.4 + i * 2.1, -0.75 - i * 0.95
+            spun(j, "Ivory", (s * (1.5 - i * 0.2), y, z), (s * (1.6 - i * 0.2), y + 0.1, z + 1.15), [(0, 0.48), (1, 0.05)], 8)
 
 
 def standards(p, b):
@@ -417,8 +406,8 @@ def build():
     b.spots["belt"] = [LINKS, Y0, ZC, R]
     b.spots["wheels"] = [[name, r] for name, _, _, r in wheels]
     b.spots["heart"] = list(HEART)
-    b.spots["mouth"] = list(GROW @ Vector((0, 21.8, 5.8)))
-    b.spots["eyes"] = [list(GROW @ Vector((s * 3.1, 16.6, 7.9))) for s in (-1, 1)]
+    b.spots["mouth"] = [0.0, 22.4, 3.6]
+    b.spots["eyes"] = [[s * 6.95, 13.4, 7.25] for s in (-1, 1)]
     b.shine = dict(
         Primary=(0.4, 0.34),
         Secondary=(0.8, 0.34),

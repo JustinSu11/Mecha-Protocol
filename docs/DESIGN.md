@@ -1430,7 +1430,7 @@ Justin asked for this on 2026-12-22: "Design the parts with their vfx so I can s
 - The effect comes out of the model. Cover the glow, and the theme can still be read.
 - All of a part's effect colors come from one main color, so players can recolor it.
 - Two sets differ in how they move, not only in color. Parts of one set share the idea of their effect.
-- In the game, such a part plays its own effect instead of its set's. It needs no bones, so the closest 8 play at once, and 3 on a phone. [How they work](models/from-scratch.md#their-effects-in-the-game).
+- In the game, such a part plays its own effect instead of its set's. It needs no bones, so the closest 8 play at once, and 3 on a phone. [How they work](models/from-scratch.md#their-effects-in-the-game). The current parts get remade the same way: [remakes](models/remakes.md).
 - The shape stays readable on a mech full of rare parts.
 - The game version keeps to the limits on meshes, bones and particles in this chapter, and is compared with the approved preview from the same camera.
 
