@@ -66,6 +66,16 @@ local SHOP_FADE = 0.75
 -- The room inside the shop's list and around the panel of a page.
 local SHOP_INSET, PAGE_GAP = 14, 10
 
+-- Puts each window in the part of the screen that is free, in pixels from the bottom.
+local fitWindows: { (foot: number) -> () } = {}
+
+-- Keeps this many pixels at the bottom of the screen free of windows, for a bar that has to stay in view.
+function HangarMenu.setFoot(pixels: number)
+	for _, fit in fitWindows do
+		fit(pixels)
+	end
+end
+
 -- Closes whichever window is open.
 function HangarMenu.close()
 	local hide = hideOpened
@@ -327,8 +337,12 @@ function HangarMenu.create(
 	local window = ShopUi.window(gui, name)
 	local frame = window.frame
 	frame.AnchorPoint = Vector2.new(0.5, 0.5)
-	frame.Position = UDim2.fromScale(0.5, 0.5)
-	frame.Size = if shop then UDim2.fromScale(1, 1) else UDim2.new(1, -20, 1, -20)
+	local function fitWindow(foot: number)
+		frame.Position = UDim2.new(0.5, 0, 0.5, -foot / 2)
+		frame.Size = if shop then UDim2.new(1, 0, 1, -foot) else UDim2.new(1, -20, 1, -20 - foot)
+	end
+	fitWindow(0)
+	table.insert(fitWindows, fitWindow)
 	frame.Visible = false
 	if shop then
 		-- The shop is a bar across the top with its cards over the hangar, not a box.

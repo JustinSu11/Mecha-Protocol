@@ -22,6 +22,8 @@ local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local ClanScreen = {}
 
+-- Seconds a press can hold back a new drawing, in case its end never arrives.
+local LONGEST_PRESS = 1
 local REFRESH_EVERY = 0.2
 local TABS = { "My clan", "Top clans", "Invites" }
 local TAB_KEYS = { Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three }
@@ -148,6 +150,8 @@ function ClanScreen.start()
 	-- Texts that count down, and what they say.
 	local clocks: { [TextLabel]: () -> string } = {}
 	local render: () -> ()
+	-- When the press began that is still held, and whether a new drawing waits for its end.
+	local pressedAt, isLate = -math.huge, false
 
 	local function isSmall(): boolean
 		local size = body.AbsoluteSize
@@ -886,6 +890,11 @@ function ClanScreen.start()
 		if not menu.isShown() then
 			return
 		end
+		-- Drawing replaces the buttons, and a press only counts if it ends on the button it began on.
+		isLate = os.clock() - pressedAt < LONGEST_PRESS
+		if isLate then
+			return
+		end
 		local list = panel:FindFirstChild("List")
 		local scrolled = if list and list:IsA("ScrollingFrame") then list.CanvasPosition else Vector2.zero
 		local wasOn = panel:GetAttribute("Page")
@@ -968,6 +977,23 @@ function ClanScreen.start()
 		local at = table.find(TAB_KEYS, input.KeyCode)
 		if at and not taken and menu.isShown() then
 			go(TABS[at])
+		end
+	end)
+	local function isPress(input: InputObject): boolean
+		return input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch
+	end
+	UserInputService.InputBegan:Connect(function(input)
+		if isPress(input) then
+			pressedAt = os.clock()
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(input)
+		if isPress(input) then
+			pressedAt = -math.huge
+			if isLate then
+				-- After the button has had its press.
+				task.defer(render)
+			end
 		end
 	end)
 	menu.toggle.Activated:Connect(open)
@@ -1118,6 +1144,7 @@ function ClanScreen.start()
 				or isWaiting ~= wasSure
 				or invites ~= invitesShown
 				or others ~= othersShown
+				or isLate
 			if hasChanged and not isTyping then
 				wasNoted, wasSure, invitesShown, othersShown = isNoted, isWaiting, invites, others
 				render()

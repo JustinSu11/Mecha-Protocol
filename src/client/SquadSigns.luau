@@ -8,6 +8,7 @@ local GuiService = game:GetService("GuiService")
 local RunService = game:GetService("RunService")
 local Emotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Emotes"))
 local SignPlace = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SignPlace"))
+local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local PlayerMenu = require(script.Parent:WaitForChild("PlayerMenu"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
@@ -16,9 +17,10 @@ local SquadSigns = {}
 
 -- Screens lower than this get the phone's sizes, in pixels.
 local PHONE_HEIGHT = 500
--- The sign, in pixels on a PC and on a phone, and how many studs over the head its spot is, like the name tag's.
+-- The sign, in pixels on a PC and on a phone, and how many studs over the middle of the
+-- head the name tag starts and the head ends.
 local PC_SIGN, PHONE_SIGN = Vector2.new(270, 74), Vector2.new(172, 50)
-local OVER_HEAD = 3
+local OVER_HEAD, HEAD_TOP = 3, 1
 -- How far away the sign can be read, in studs. The name tag stops at 100.
 local FAR = 160
 -- Seconds a message stays, such as why a ride was called off.
@@ -96,8 +98,6 @@ local function makeSign(have: number, places: number, isPhone: boolean): Billboa
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "SquadSign"
 	gui.Size = UDim2.fromOffset(size.X, size.Y)
-	-- Starts at the same spot as the name tag and sits on top of it. See PilotTag and SignPlace.
-	gui.StudsOffset = Vector3.yAxis * OVER_HEAD
 	gui.MaxDistance = FAR
 	gui.LightInfluence = 0
 	gui.ResetOnSpawn = false
@@ -134,12 +134,27 @@ local function makeSign(have: number, places: number, isPhone: boolean): Billboa
 	return gui
 end
 
+-- Where the match lines at the top of the screen end, or Roblox's bar if there are none. They would cover the sign.
+local function belowHud(playerGui: Instance): number
+	local inset = GuiService:GetGuiInset().Y
+	local lowest = inset
+	local hud = playerGui:FindFirstChild("MatchHud")
+	for _, name in { "MatchPlate", "NextMatch" } do
+		local piece = hud and hud:FindFirstChild(name, true)
+		if piece and piece:IsA("GuiObject") and piece.Visible then
+			lowest = math.max(lowest, inset + piece.AbsolutePosition.Y + piece.AbsoluteSize.Y)
+		end
+	end
+	return lowest
+end
+
 -- The bar at the bottom: a countdown with a button to stay, or only a message. Returns what to call to change it.
 local function makeBar(playerGui: Instance): (name: string?, ends: number?, message: string?) -> ()
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "SquadRide"
 	gui.ResetOnSpawn = false
-	gui.DisplayOrder = 4
+	-- In front of an open wheel, which catches every click below it. Nobody could press Stay otherwise.
+	gui.DisplayOrder = 6
 	local bar = Ui.panel(gui)
 	bar.AnchorPoint = Vector2.new(0.5, 1)
 	bar.Visible = false
@@ -177,8 +192,11 @@ local function makeBar(playerGui: Instance): (name: string?, ends: number?, mess
 		local round, edge = if isPhone then 40 else 54, if isPhone then 8 else 14
 		local left = if isRide then edge * 2 + round else edge
 		local right = if isRide then (if isPhone then 76 else 92) + edge * 2 else edge
-		bar.Position = UDim2.new(0.5, 0, 1, if isPhone then -8 else -18)
-		bar.Size = UDim2.fromOffset(if isPhone then 360 else 520, if isRide then round + edge * 2 else 48)
+		local below, tall = if isPhone then 8 else 18, if isRide then round + edge * 2 else 48
+		bar.Position = UDim2.new(0.5, 0, 1, -below)
+		bar.Size = UDim2.fromOffset(if isPhone then 360 else 520, tall)
+		-- An open window ends above the countdown. A message goes away by itself.
+		HangarMenu.setFoot(if isRide then below + tall else 0)
 		ring.Visible, detail.Visible, stay.Visible = isRide, isRide, isRide
 		ring.Position, ring.Size = UDim2.new(0, edge, 0.5, 0), UDim2.fromOffset(round, round)
 		count.TextSize = if isPhone then 17 else 24
@@ -291,9 +309,18 @@ function SquadSigns.start()
 			end
 			-- Roblox swaps the head when the avatar loads.
 			sign.gui.Adornee = head
-			local spot = camera:WorldToViewportPoint(head.Position + camera.CFrame.UpVector * OVER_HEAD)
+			local up = camera.CFrame.UpVector
+			local spot = camera:WorldToViewportPoint(head.Position + up * OVER_HEAD)
+			-- Players see their own pilot from behind, in the middle of the screen, so their own sign may cover the hair
+			-- and has to clear the match lines.
+			local isOwn = other == player
+			local low = if isOwn then 0 else HEAD_TOP
+			local lowest = camera:WorldToViewportPoint(head.Position + up * low)
+			local top = if isOwn then belowHud(playerGui) else GuiService:GetGuiInset().Y
 			local height = sign.gui.Size.Y.Offset
-			local above = SignPlace.above(spot.Y, GuiService:GetGuiInset().Y, height)
+			local above = SignPlace.above(spot.Y, lowest.Y, top, height)
+			-- Hangs on the head, which is on screen even with the camera close.
+			sign.gui.StudsOffset = Vector3.yAxis * low
 			sign.gui.SizeOffset = Vector2.new(0, above / height + 0.5)
 		end
 	end)
