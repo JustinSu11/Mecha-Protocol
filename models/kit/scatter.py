@@ -8,11 +8,7 @@ It is 12 wide, 24 long and 10 high, with the pivot at the origin and the muzzle 
 
 import math
 
-<<<<<<< HEAD
-from mathutils import Matrix, Vector
-=======
 from mathutils import Matrix
->>>>>>> e4f6765925e5208d16c95f5b0362e71e8251f361
 
 from kit.kit import Part, box, frame
 from kit.shell import CUTS, chips, state
@@ -61,30 +57,11 @@ def barrel(p, y1, r, x=0.0, x1=None, z=BORE, channel="Hardware", floor=0.82):
     pipe(p, channel, 1.0, y1, [(0, r), (0.985, r), (1, r - 0.15), (1, r * 0.76), (0.985, r * 0.72), (floor, r * 0.72), (floor, 0.03)], x, z, x1)
 
 
-<<<<<<< HEAD
-def mount(p, kind="plate"):
-    """What bolts the gun to the mech, on both sides: a big plate with four bolts, a round bearing, or a fork with two pins."""
-    for s in (1, -1):
-        if kind == "round":
-            p.turned("Hardware", (s * 3.4, -1.6, 0), (s * 5.75, -1.6, 0), [(0, 2.8), (0.45, 2.8), (0.5, 3.4), (0.93, 3.4), (1, 3.15)], 28)
-            p.turned("Accent", (s * 5.6, -1.6, 0), (s * 6, -1.6, 0), [(0, 1.8), (0.6, 1.8), (1, 1.5)], 6)
-            continue
-        side = frame((s * 3.6, -1.6, 0), (0, s, 0), (0, 0, 1))
-        p.slab("Hardware", side, box(-2.6, -2.5, 2.6, 2.5, 0.9), 1.5, 0.15)
-        if kind == "fork":
-            for z in (-1.7, 1.7):
-                side = frame((s * 4.8, -1.6, z), (0, s, 0), (0, 0, 1))
-                p.slab("Hardware", side, box(-3.6, -1.25, 3.6, 1.25, 0.6), 0.95, 0.18)
-                for y in (-2.4, 2.4):
-                    p.turned("Accent", (s * 5.65, -1.6 + y, z), (s * 6, -1.6 + y, z), [(0, 0.55), (0.6, 0.55), (1, 0.42)], 12)
-            continue
-=======
 def mount(p):
     """The big plate on both sides that bolts the gun to the mech."""
     for s in (1, -1):
         side = frame((s * 3.6, -1.6, 0), (0, s, 0), (0, 0, 1))
         p.slab("Hardware", side, box(-2.6, -2.5, 2.6, 2.5, 0.9), 1.5, 0.15)
->>>>>>> e4f6765925e5208d16c95f5b0362e71e8251f361
         side = frame((s * 5.0, -1.6, 0), (0, s, 0), (0, 0, 1))
         p.slab("Hardware", side, box(-3.1, -3.0, 3.1, 3.0, 1.1), 0.8, 0.18)
         for y, z in ((-2.1, -2.0), (-2.1, 2.0), (2.1, -2.0), (2.1, 2.0)):
@@ -141,38 +118,12 @@ def duct(p, channel, stations, wall=0.5, deep=3.0, corner=0.4):
     p.loft(channel, FLAT, rings)
 
 
-<<<<<<< HEAD
-def drum(p, channel, a, b, r, cap="Accent", grooves=2, sides=28):
-    """A drum magazine from a to b, with a bolt in the middle of both ends."""
-    steps = [(0, r * 0.62), (0.03, r * 0.9), (0.08, r)]
-    for i in range(grooves):
-        t = 0.08 + 0.84 * (i + 1) / (grooves + 1)
-        steps += [(t - 0.05, r), (t - 0.03, r * 0.9), (t + 0.03, r * 0.9), (t + 0.05, r)]
-    p.turned(channel, a, b, [*steps, (0.92, r), (0.97, r * 0.9), (1, r * 0.62)], sides)
-    a, b = Vector(a), Vector(b)
-    out = (b - a).normalized() * 0.4
-    p.turned(cap, a + out / 2, a - out, [(0, r * 0.42), (0.7, r * 0.42), (1, r * 0.34)], 6)
-    p.turned(cap, b - out / 2, b + out, [(0, r * 0.42), (0.7, r * 0.42), (1, r * 0.34)], 6)
-
-
-def ring(p, channel, y0, y1, r, hole, x=0.0, z=BORE, sides=28, less=0.25):
-    """A round collar with a hole, so it never closes a barrel that runs through it."""
-    n = min(less / (y1 - y0), 0.4)
-    pipe(p, channel, y0, y1, [(0, r - less), (n, r), (1 - n, r), (1, r - less), (1, hole), (0, hole)], x, z, sides=sides)
-
-
-=======
->>>>>>> e4f6765925e5208d16c95f5b0362e71e8251f361
 def band(p, y0, y1, w, low, high, channel="Accent", corner=0.55):
     """A flat-sided collar around everything inside it."""
     case(p, channel, [(y0, w, low, high), (y1, w, low, high)], corner=corner)
 
 
-<<<<<<< HEAD
-def start(name, grade, body, corner=0.55, clips=True, hold="plate"):
-=======
 def start(name, grade, body, corner=0.55, clips=True):
->>>>>>> e4f6765925e5208d16c95f5b0362e71e8251f361
     """The back of a shotgun: black frame, mount and an armored housing cut the way its grade is. The housing is a list of
     (y, half width, low side, high side) from the back to the collar."""
     p = Part(name, SIZE, 7)
@@ -185,11 +136,7 @@ def start(name, grade, body, corner=0.55, clips=True):
         band(p, y - 1.5, y + 0.6, w - 0.5, low + 0.4, high - 0.4, "Hardware", corner)
         band(p, -12, -11, 2.3, -1.4, 1.4, "Hardware")
     with p.group("Mount"):
-<<<<<<< HEAD
-        mount(p, hold)
-=======
         mount(p)
->>>>>>> e4f6765925e5208d16c95f5b0362e71e8251f361
     with p.group("Housing"):
         for i, (first, last) in enumerate(CUTS[kind]):
             channel = "Secondary" if kind == "patched" and i == 1 else "Primary"
