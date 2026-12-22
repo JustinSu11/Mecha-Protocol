@@ -7,4 +7,4 @@ COLORS = ("#c2beb4", "#6d7884", "#c8552a", "#17191c", "#55524d")
 
 
 def build():
-    return quadleg.fit(quadleg.leg("RiotQuadLeg", 4))
+    return quadleg.leg("RiotQuadLeg", 4)

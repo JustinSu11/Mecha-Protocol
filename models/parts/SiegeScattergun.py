@@ -1,33 +1,35 @@
-"""Grapeshot: a stubby siege gun. Its barrel steps down in rings, and two thick recoil tubes sit on its shoulders."""
+"""Grapeshot: four heavy barrels in a square, held by two thick steel plates."""
 
-from kit.kit import box
-from kit.scatter import case, flank, pipe, start
+from kit.scatter import pipe, ring
+from kit.shotgun import bar, bearings, bore, clamp, receiver, saddle, start, wear
 
 GRADE = "Siege"
-MUZZLE = (0, 11.9, -0.3)
-COLORS = ("#56636f", "#6a5646", "#9a3328", "#17191c", "#4b5056")
+MUZZLE = (0, 11.9, 0.6)
+COLORS = ("#56636f", "#9a3328", "#6a5646", "#17191c", "#4b5056")
 GLOW = "#ffb445"
 
 
 def build():
-    p = start("SiegeScattergun", 6, [(-11.9, 3.6, -4.0, 0.6), (-8.6, 4.4, -4.7, 3.0), (-2.4, 4.7, -4.7, 4.6), (1.0, 4.7, -4.4, 3.4)], 0.35, clips=False)
-    z = -0.3
-    with p.group("Long shells"):
-        for s in (1, -1):
-            for z in (-2.3, 0.0):
-                pipe(p, "Secondary", -11.0, -6.8, [(0, 0.85), (0.04, 1.0), (1, 1.0)], s * 4.6, z, sides=16)
-                pipe(p, "Accent", -11.6, -10.4, [(0, 0.95), (0.1, 1.15), (0.8, 1.15), (0.85, 1.05), (1, 1.05)], s * 4.6, z, sides=16)
-            p.slab("Hardware", flank(s, 4.0, -8.4, -1.15), box(-0.5, -2.7, 0.5, 2.7, 0.3), 1.95, 0.12)
-            p.slab("Glow", flank(s, 5.75, -8.4, -1.15), box(-0.15, -2.0, 0.15, 2.0), 0.24, 0.03)
-    with p.group("Stepped barrel"):
-        pipe(p, "Primary", 1.0, 11.9, [(0, 3.9), (0.03, 4.1), (0.24, 4.1), (0.27, 3.75), (0.3, 3.55), (0.52, 3.45), (0.55, 3.2), (0.86, 3.05), (0.87, 3.4), (0.9, 3.6), (0.98, 3.6), (1, 3.4), (1, 2.35), (0.8, 2.25), (0.8, 0.03)], z=z, sides=32)
-    with p.group("Rings"):
-        for y, r in ((3.9, 3.8), (6.8, 3.5)):
-            pipe(p, "Accent", y, y + 0.9, [(0, r), (0.2, r + 0.25), (0.8, r + 0.25), (1, r)], z=z, sides=32)
-    with p.group("Recoil tubes"):
-        for s in (1, -1):
-            pipe(p, "Hardware", -1.0, 6.4, [(0, 1.05), (0.72, 1.05), (0.74, 0.65), (0.9, 0.65), (0.91, 1.0), (1, 0.85)], s * 2.7, 3.5, sides=16)
-            pipe(p, "Secondary", 0.9, 3.4, [(0, 1.2), (0.06, 1.35), (0.94, 1.35), (1, 1.2)], s * 2.7, 3.5, sides=16)
-    with p.group("Bracket"):
-        case(p, "Hardware", [(5.4, 3.3, 1.8, 4.3), (6.3, 3.3, 1.8, 4.3)])
+    p = start("SiegeScattergun")
+    m, o = 0.6, 1.5
+    with p.group("Receiver"):
+        receiver(p, 6, [(-11.8, 2.2, -1.8, 2.8), (-9.8, 3.0, -3.0, 4.0), (-3.6, 3.2, -3.0, 4.2), (-1.8, 3.0, -2.6, 3.8)], 0.35)
+    wear(p, 6)
+    with p.group("Four barrels"):
+        for x in (-o, o):
+            for z in (m - o, m + o):
+                bore(p, "Hardware", -2.4, 11.95, 1.32, x, z)
+                ring(p, "Accent", 9.6, 10.4, 1.5, 1.0, x, z, less=0.1)
+    with p.group("Plates"):
+        for y, t in ((-1.2, 1.2), (4.8, 1.4)):
+            clamp(p, y, 3.4, m - 3.3, m + 3.3, "Primary", t, 0.35)
+            for x in (-2.75, 2.75):
+                for z in (m - 2.4, m + 2.4):
+                    pipe(p, "Accent", y + t - 0.1, y + t + 0.35, [(0, 0.4), (0.6, 0.4), (1, 0.28)], x, z, sides=6)
+        bar(p, "Primary", 3.1, -0.6, 5.4, m, 1.2, 0.5, 0.1)
+        bar(p, "Glow", 3.4, 0.6, 4.2, m, 0.35, 0.15, 0.02)
+    with p.group("Bearings"):
+        bearings(p, -3.4, 0.4, 2.9)
+    with p.group("Shells"):
+        saddle(p, 2.95, -10.0, 4, 0.2, 1.4, 6)
     return p

@@ -538,7 +538,7 @@ Every part has a Power value. A mech's Power is the total of its parts and shows
 
 Medium keeps what a cube had before. The others stand to it as they do in Robocraft, where the four have 2000, 2800, 1500 and 4500 health, weigh 10, 70, 0.8 and 2.5, and only compact takes 3 CPU instead of 1 ([Chassis](https://wikiwiki.jp/robocraftjp/Chassis), Japanese Robocraft wiki). Rounding them is Claude's choice. CPU was Robocraft's build limit. Ours is the part limit, so a compact block counts as three of the 400 parts (Justin agreed on 2026-12-22 that it uses more of the build limit, and three is Robocraft's number).
 
-**Each kind has its own surface**, so players see on any mech what it is made of. Justin approved the four on 2026-12-22, after asking for softer lines on light and compact. A medium block is plain, and a compact one has circuit lines, as in Robocraft. A heavy one shows bolted plates and a light one crossed ribs, which is Claude's design. Unpainted, heavy is dark, light is pale and compact is blue-green. Paint changes the color and keeps the pattern, and a finish the player picks covers it (Claude's choice). `models/kit/surfaces.py` makes the pictures. Each pattern also comes moved by half a tile, for shapes with a mesh of one cell, so that a tile always covers a cell from edge to edge.
+**Each kind has its own surface**, so players see on any mech what it is made of. Justin approved the four on 2026-12-22, after asking for softer lines on light and compact. A medium block is plain steel with a thin line around each cell, and a compact one has circuit lines, as in Robocraft. A heavy one shows bolted plates and a light one crossed ribs, which is Claude's design. Unpainted, heavy is dark, light is pale and compact is blue-green. Paint changes the color and keeps the pattern, and a finish the player picks covers it (Claude's choice). `models/kit/surfaces.py` makes the pictures. Each pattern also comes moved by half a tile, for shapes with a mesh of one cell, so that a tile always covers a cell from edge to edge.
 
 **The shapes.** The cube is one cell. **Shaped cubes** come with it, as Justin chose on 2026-12-21, like Robocraft's corners, inners and pyramids. As in Robocraft, every side holds other parts except the slanted ones ([Chassis](https://wikiwiki.jp/robocraftjp/Chassis)): a slope its bottom, back, left and right, a corner its bottom, back and right, an inner corner all but its top, and a pyramid only its bottom. The scroll wheel turns them like any part. Each still takes hits as a whole cell (Claude's choice).
 
@@ -706,7 +706,7 @@ These rules are Claude's choices, to tune in playtests. The game has no recoil a
 Justin's breakdown says what they are for. The numbers below are Claude's choices, to tune in playtests.
 
 - **Reverse-joint legs** stand under the mech like plain legs, with a knee that points backward. The jump key makes the mech jump about 35 studs high without any thrusters, more than twice as high as a Spring. A thruster on the back turns that into a leap.
-- **Quadruped legs** go on the sides like spider legs, but a short thigh goes up to a high knee, and from there one long blade slants down and out to a foot with claws. Justin approved this shape on 2026-12-22 ([the row](references/mech-look/README.md)). The jump key makes the mech jump about 18 studs. Holding it then keeps it in the air for 4 seconds, where it can still steer and shoot. It gets that time back by landing. Pressing the key again in the air continues the hover, and doesn't make the mech jump by itself when it lands.
+- **Quadruped legs** go on the sides like spider legs, but a short thigh goes up to a high knee, and from there one long blade slants down and out to one sharp point. Justin approved this shape on 2026-12-22 ([the row](references/mech-look/README.md)), and later that day asked for a pointed foot like the spider legs' instead of the broad one. The jump key makes the mech jump about 18 studs. Holding it then keeps it in the air for 4 seconds, where it can still steer and shoot. It gets that time back by landing. Pressing the key again in the air continues the hover, and doesn't make the mech jump by itself when it lands.
 - A push moves a mech on quadruped legs 20% less. Guns have no recoil in this game, so that is what "steady" means here.
 - **Roller-skating legs** stand under the mech like plain legs and have wheels in their feet. The F key, ButtonB on a gamepad or a Skate button on phones switches between walking and skating. On foot the mech is slow, at 45 studs a second, but has full grip and stands firm. Skating takes it to 100, with half the grip, so it drifts through turns, brakes late and is easier to push. Skating up a steep heap leaves 30% of its speed, and walking 70%.
 - **How skating looks:** the mech crouches a little and glides. The legs push off to the side in turn, the wheels roll and the feet point where the mech goes. There are no stomps.
@@ -718,7 +718,7 @@ Justin's breakdown says what they are for. The numbers below are Claude's choice
 
 Justin showed this with three pictures on 2026-12-18, because the first Crawler models looked "just like a regular leg". One part is one leg, and a spider mech is a body with several of them all around it.
 
-- **Mech Revolution's spider legs are the base.** Justin said so on 2026-12-22, and that replaces Arc Raiders from 2026-12-19. [What they look like](references/mech-look/README.md#spider-legs): a short thigh up to one knee, and one long curved blade that rises above the knee and drops far outside to a black ankle. The foot is one sharp tip, so nobody takes it for a quadruped leg with its three claws (Claude's choice).
+- **Mech Revolution's spider legs are the base.** Justin said so on 2026-12-22, and that replaces Arc Raiders from 2026-12-19. [What they look like](references/mech-look/README.md#spider-legs): a short thigh up to one knee, and one long curved blade that rises above the knee and drops far outside to a black ankle. The foot is one sharp tip. Since 2026-12-22 quadruped legs have one too, because Justin asked for it, so what tells them apart is the heavy straight shin of the quadruped leg.
 - **There are two shapes, and both come in every grade.** Justin saw both on 2026-12-22 and wants them all in the game. The **spider leg** is the hooked one, closest to Mech Revolution. The **arched spider leg** is a thin, high arch: a long thigh that overhangs a high knee, and one scythe below it. Both have the same stats and styles, so players pick the one they like. They are parts of their own, so crates have 12 more parts in them.
 - **Both bend at the knee and the ankle when they walk.** Justin said "make them bend" on 2026-12-19. The tip keeps pointing down while the shin above it swings.
 - It sits on the **side** of the mech, goes out and up to a knee above the hip, and drops from there to one sharp tip on the ground, well away from the body. The body hangs low between the knees.
@@ -882,6 +882,7 @@ Damage is per part: each part has its own HP, and a destroyed part breaks off al
 
 Justin asked on 2026-12-21 for animation on the parts that sat still, and for hit and death reactions. Robocraft is the reference for the feel. These are looks only: aim, damage and movement don't change, and the camera never shakes for them. The numbers are Claude's choice, to tune in playtests.
 
+- **Shotguns, railguns and splash launchers stand upright on every side of a mech,** as in Robocraft (Claude's choice). Every gun is mounted by its left side, so before this they hung upside down on the left of a mech and lay on their side on the roof. Only the model turns around its barrel: the block that gets hit, the aim and the snap stay as they are. Other guns follow when their models are held on both sides.
 - **A gun kicks back when it fires.** Its model slides back along its barrel and its muzzle tips up, then it springs back into place as it turns. A heavy shot such as a Junk-Grade Rebar Rifle's (300 damage) slides it back 15% of its length and tips it up about 5 degrees. Lighter shots kick less, but always at least 3% of the length, and no gun kicks further than 15%. All pellets of a scattergun count as one shot. Fists punch instead, and repair beams don't kick.
 - **A heavy shot rocks its own mech back,** 1.5 degrees for a 300-damage shot.
 - **A mech that a shot hits rocks away from it,** 2.5 degrees for a 300-damage hit. Lighter hits rock it less, a mech with more heft rocks less, and nothing rocks further than 4 degrees. Repair beams don't rock anyone.
@@ -953,7 +954,7 @@ Only one kind of weapon fires at a time, as in Robocraft. Justin chose this on 2
 
 - **Kinds come in build order.** The first kind built is 1, the next 2, and so on, so the keys stay the same from fight to fight. A fresh mech fires its first kind.
 - **Picking:** keys 1 to 9 on a keyboard, left and right on a gamepad's D-pad, or a tap on a tile on a phone. The mouse wheel stays on zoom, and the bumpers are taken by the ability and boost. There is no delay for switching.
-- **The HUD** shows a tile for each kind, with its name, how many the mech carries and its key: a row at the bottom middle on a PC, and at the top on a phone held sideways, to the left of the fire button. The picked kind is gold and raised, the others dark. It only shows with two kinds or more. When they don't all fit, they move closer together, shrink if they have to, and only the picked kind shows its name (Claude's choice). See the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e).
+- **The HUD** shows a tile for each kind, with its name, how many the mech carries and its key: a row at the bottom middle on a PC, and at the top on a phone held sideways, to the left of the fire button. It also goes to the top on a tablet, and in a PC window with no room between the Power at the left and the round dials at the right (Claude's choice). The picked kind is gold and raised, the others dark. It only shows with two kinds or more. When they don't all fit, they move closer together, shrink if they have to, and only the picked kind shows its name (Claude's choice). See the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e).
 - **A mech that loses every gun of its picked kind** fires its first kind left.
 - **Fists, blades and repair beams:** fists and repair beams are kinds like any gun. Blades and rams always work, since they hit by touch.
 - The crosshair and the energy arcs only count the picked kind. Bots pick the first kind that reaches their target.
@@ -1137,7 +1138,7 @@ A row of rewards for playing more matches in a day, so there is always a reason 
 
 Some parts have a passive: a small effect that works on its own. For example, a cloaked blink drive turns the mech invisible for 2 seconds after one of its parts breaks off.
 
-- **The same passive never stacks.** A mech with ten cloaked frames gets the effect once, at the strength of one, with one shared cooldown. Different passives work side by side.
+- **The same passive never stacks.** A mech with ten cloaked parts gets the effect once, at the strength of one, with one shared cooldown. Different passives work side by side.
 - **A passive has to make sense for its part.** Armor protects, movement parts help the mech move, and weapons change how they hit.
 - **A part has one passive at most,** and most parts have none.
 - A passive works only while a part that has it is still attached.
@@ -1174,7 +1175,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 | Reverse-joint legs | Leaper | Jumps 40% higher | Carries 20% less | Two long springs, light foot | Barricade Jumper (Riot), Canyon Leaper (Colossus), Gravity's End (Forbidden) |
 | Reverse-joint legs | Strider | 20% faster | 15% less health | Thin shin, narrow foot with two toes | Curb Hopper (Street), Recon Strider (Military), Raptor Leg (Extinction) |
 | Reverse-joint legs | Packer | Carries 25% more | 15% slower | Double piston at the knee, wide foot | Car Jack (Salvage), Raider's Haul (Warlord), Tremor Talon (Cataclysm) |
-| Quadruped legs | Stander | Nothing special | Nothing | None of its own: all quadruped legs share the approved shape | Sawhorse (Junk), Siege Tower (Siege), Fifth Horseman (Forbidden) |
+| Quadruped legs | Stander | Nothing special | Nothing | Each of the twelve has [its own design](models/quadlegs.md) | Sawhorse (Junk), Siege Tower (Siege), Fifth Horseman (Forbidden) |
 | Quadruped legs | Hauler | Carries 30% more | 15% slower | The same | Scaffold Leg (Salvage), War Elephant (Warlord), Mammoth Leg (Extinction) |
 | Quadruped legs | Floater | Hovers twice as long | 15% less health | The same | Fire Hydrant (Street), Hanging Mountain (Colossus), Floating Temple (God) |
 | Quadruped legs | Bulwark | Pushed around 40% less instead of 20% | 15% slower | The same | Roadblock (Riot), Gun Emplacement (Military), Tectonic Leg (Cataclysm) |
@@ -1703,7 +1704,7 @@ Justin agreed on 2026-12-20 to a pass with a free track for everyone and a paid 
 | 30 | 1 Military shield |
 | 35 | 2 Riot blades |
 | 40 | 1 Military missile launcher |
-| 45 | 2 Riot frames |
+| 45 | 2 Riot beams |
 | 50 | 1 Siege cannon |
 
 - **Premium track:** parts, palettes, finishes, emotes, kill banners and pilot outfits of the season's theme. The shop never sells them. Justin decided on 2026-12-20 that the pass includes parts. They are [paid-only parts](#paid-only-parts): each one has a normal version that every player can earn, and is at most 5% better in a stat.

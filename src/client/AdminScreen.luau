@@ -1249,6 +1249,8 @@ function AdminScreen.start()
 		for _, name in { "MatchPlate", "SquadScores", "NextMatch" } do
 			avoid(hud and hud:FindFirstChild(name, true))
 		end
+		local weapons = playerGui:FindFirstChild("WeaponBar")
+		avoid(weapons and weapons:FindFirstChild("Kinds"))
 		for _, control in CollectionService:GetTagged(Ui.CONTROL) do
 			avoid(control)
 		end

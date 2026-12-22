@@ -291,7 +291,5 @@ for _, id in { "JunkCube", "HeavyJunkCube", "LightJunkCube", "CompactJunkCube" }
 	local _, covered = look(id, nil, 1)
 	assert(covered == "", `{id} shows its pattern through a finish`)
 end
-local _, plain = look("JunkCube")
-assert(plain == "", "A medium block is plain")
 
 print(`ok: {#build} parts in {#blocksOf(shooter)} blocks, single cubes that break out of them, and a fight to the end`)

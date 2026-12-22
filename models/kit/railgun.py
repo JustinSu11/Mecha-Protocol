@@ -27,9 +27,20 @@ WEAR = [110, 85, 65, 50, 40, 32, 16, 14, 12, 0, 0, 0]
 SCOPE = [(0, 0.5), (0.02, 0.62), (0.2, 0.62), (0.23, 0.45), (0.66, 0.45), (0.7, 0.7), (0.97, 0.7), (1, 0.62), (1, 0.5), (0.95, 0.48), (0.95, 0.06)]
 
 
-def hub(p):
-    """The black hub that the gun turns on, on both sides, like the knee of the legs."""
+def hub(p, kind="round"):
+    """The black hub that the gun turns on, on both sides, like the knee of the legs. It is round, or a six-sided block, or a
+    long plate with two pins."""
     for s in (1, -1):
+        if kind == "hex":
+            p.turned("Hardware", (0, 0, 0), (s * 5, 0, 0), [(0, 3.1), (0.7, 3.3), (0.74, 3.6), (0.95, 3.6), (1, 3.2)], 6)
+            p.turned("Accent", (s * 4.6, 0, 0), (s * 5, 0, 0), [(0, 2.0), (0.6, 2.0), (1, 1.7), (1, 1.0), (0.4, 0.9), (0.4, 0.03)], 24)
+            continue
+        if kind == "plate":
+            p.turned("Hardware", (0, 0, 0), (s * 4, 0, 0), [(0, 2.8), (1, 2.8)], 28)
+            p.slab("Hardware", frame((s * 3.7, 0, 0), (0, s, 0), (0, 0, 1)), box(-4.4, -2.0, 4.4, 2.0, 1.0), 1.0, 0.2)
+            for y in (-2.6, 2.6):
+                p.turned("Accent", (s * 4.4, y, 0), (s * 5, y, 0), [(0, 1.2), (0.7, 1.2), (1, 0.95)], 16)
+            continue
         p.turned("Hardware", (0, 0, 0), (s * 5, 0, 0), [(0, 3.1), (0.68, 3.1), (0.71, 2.7), (0.8, 2.7), (0.83, 3.0), (0.96, 3.0), (1, 2.7), (1, 1.75), (0.93, 1.7), (0.93, 0.7), (1, 0.6)], 28)
         p.ring_of_bolts(frame((s * 4.7, 0, 0), (0, s, 0), (0, 0, 1)), 2.2, 6, 0.05, 0.25)
         p.turned("Accent", (s * 4.45, 0, 0), (s * 4.85, 0, 0), [(0, 1.45), (0.7, 1.45), (1, 1.2)], 20)
@@ -71,11 +82,11 @@ class Railgun(Part):
         self.widths, self.low_widths = [(a, b * thin) for a, b in widths], [(a, b * thin) for a, b in low_widths]
         self.ends = [(s, line[-1][1], abs(line[-1][2]), *sizes[-1]) for s, line, sizes in ((1, self.top, self.widths), (-1, self.low, self.low_widths))]
 
-    def frame(self, back=-17.5):
+    def frame(self, back=-17.5, hold="round"):
         with self.group("Black frame"):
             self.loft("Hardware", FLAT, [[(a, y, b) for a, b in box(-w, -h, w, h, 0.45)] for y, w, h in ((back, 0.9, 0.9), (back + 1, 1.3, 1.4), (4.5, 1.6, 1.6), (5.5, 1.1, 1.4))])
         with self.group("Hubs"):
-            hub(self)
+            hub(self, hold)
 
     def pistons(self):
         with self.group("Pistons and hose"):
@@ -134,3 +145,24 @@ def round_piece(p, channel, y0, y1, steps, x=0.0, z=0.0, sides=20):
 def side(s, x, y, z):
     """A plane on the right (1) or left (-1) side of the gun: v is up."""
     return frame((s * x, y, z), (0, s, 0), (0, 0, 1))
+
+
+def crystal(p, channel, a, b, r, sides=6):
+    """A flat-sided spike from a to b, thickest near its foot."""
+    p.turned(channel, a, b, [(0, r * 0.55), (0.18, r), (0.62, r * 0.72), (1, 0.05)], sides)
+
+
+def cell(p, a, b, r):
+    """One energy cell from a to b: a black can with a glowing waist. Below grade 4 the waist is bare metal."""
+    p.turned("Hardware", a, b, [(0, r * 0.8), (0.06, r), (0.3, r), (0.35, r * 0.82), (0.65, r * 0.82), (0.7, r), (0.94, r), (1, r * 0.8)], 16)
+    a, b = Vector(a), Vector(b)
+    p.turned(p.strip, a.lerp(b, 0.38), a.lerp(b, 0.62), [(0, r * 0.9), (1, r * 0.9)], 16)
+
+
+def scope(p, y0, y1, x, z, foot, r=1.0, posts=2):
+    """A long sight with a lit lens, on posts that stand on the gun at height `foot`."""
+    round_piece(p, "Hardware", y0, y1, [(t, q * r) for t, q in SCOPE], x, z)
+    round_piece(p, p.strip, y1 - 0.7, y1 - 0.4, [(0, 0.48 * r), (1, 0.48 * r)], x, z, 16)
+    for i in range(posts):
+        y = y0 + (y1 - y0) * (0.2 + 0.45 * i / max(posts - 1, 1))
+        block(p, "Hardware", [(y, 0.35, min(foot, z), max(foot, z)), (y + 1.8, 0.35, min(foot, z), max(foot, z))], x=x)

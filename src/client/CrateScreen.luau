@@ -167,7 +167,7 @@ function CrateScreen.start()
 		end
 		local main, extra = Crates.chances(crate, choice)
 		addChances(`The exact chance of every {string.lower(choice)} part`, main)
-		addChances("And three structure parts, each one", extra)
+		addChances("And three smaller parts, each one", extra)
 	end
 
 	local function refresh()
@@ -275,7 +275,7 @@ function CrateScreen.start()
 			hadBefore = have
 			local forbiddenWithin = player:GetAttribute("ForbiddenWithin")
 			info.Text = `<font size="24"><b>{UiText.colored(crate.name, hex)}</b></font>\n`
-				.. `<b>You have {have} to open.</b> Each one holds 1 {string.lower(choice)} part and 3 structure parts.\n`
+				.. `<b>You have {have} to open.</b> Each one holds 1 {string.lower(choice)} part and 3 smaller parts.\n`
 				.. (if crate.guarantee
 					then `At least every {crate.guarantee}th {crate.name} holds a Forbidden part. `
 						.. `Yours comes within the next {forbiddenWithin or crate.guarantee}.\n`

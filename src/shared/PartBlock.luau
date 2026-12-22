@@ -1,6 +1,7 @@
 --!strict
 -- Makes one part as it looks in the world and in the builder: a block from the part list, with its model on top.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Barrel = require("./Barrel")
 local Chassis = require("./Chassis")
 local LegSkin = require("./LegSkin")
 local MechLayout = require("./MechLayout")
@@ -58,9 +59,15 @@ end
 -- How dark the second color of an unpainted body block is, next to its first.
 local SHADE = 0.8
 
--- The color of a heavy, light or compact block before it is painted.
-local function bareColor(id: string, channel: number): Color3?
+-- The kind whose color and pattern a body block shows. The big medium block shows its look instead.
+local function shownKind(id: string): Chassis.Kind?
 	local kind = Chassis.kind(Parts.block[id] or "")
+	return if kind and (kind.prefix ~= "" or Parts.list[id].size[1] == MechLayout.CELL) then kind else nil
+end
+
+-- The color of a body block before it is painted.
+local function bareColor(id: string, channel: number): Color3?
+	local kind = shownKind(id)
 	local rgb = kind and kind.color
 	if not rgb or channel > 2 then
 		return nil
@@ -71,7 +78,7 @@ end
 
 -- The pattern of a block's kind goes on metal. A finish the player picked goes over it.
 local function surfaceOf(id: string, finish: number?): string?
-	local kind = Chassis.kind(Parts.block[id] or "")
+	local kind = shownKind(id)
 	return if kind and not materialOf(finish) then kind.surface else nil
 end
 
@@ -333,6 +340,11 @@ local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: n
 	joint.Name = "SkinJoint"
 	joint.Part0 = block
 	joint.Part1 = root
+	local roll = block:GetAttribute("Roll")
+	if typeof(roll) == "number" then
+		joint.C0 = CFrame.Angles(0, 0, math.rad(roll))
+		skin:PivotTo(block.CFrame * joint.C0)
+	end
 	joint.Parent = block
 	if LegSkin.JOBS[Parts.jobs[id]] then
 		LegSkin.split(block, skin, root, Parts.jobs[id])
@@ -366,12 +378,20 @@ function PartBlock.create(id: string, index: number, frame: CFrame, coat: Paint.
 	end
 	local block = Instance.new("Part")
 	block.Name = id
+	if Parts.jobs[id] == "Wheel" then
+		-- Round like the wheel. The corners of a box would catch on the ground and hold a leaning car upright.
+		block.Shape = Enum.PartType.Cylinder
+	end
 	block.Size = size
 	block.CFrame = frame
 	block.Color = colorOf(coat, 1) or bareColor(id, 1) or COLORS[part.kind]
 	block.Material = materialOf(finish) or Enum.Material.Metal
 	block.MaterialVariant = surfaceOf(id, finish) or ""
 	block:SetAttribute("Index", index)
+	local roll = Barrel.roll(id, frame)
+	if roll > 0 then
+		block:SetAttribute("Roll", roll)
+	end
 	addSkin(id, block, coat, finish)
 	return block
 end
