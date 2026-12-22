@@ -39,7 +39,7 @@ for index, grade in GRADES do
 end
 local count = 0
 for id in RailFx.looks do
-	count += 1
+	count += if Parts.first[id] == id then 1 else 0
 	assert(Parts.jobs[id] == "Railgun", `{id} is no railgun`)
 end
 assert(count == #GRADES, "Every railgun has its effects, and nothing else")

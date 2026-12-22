@@ -3,6 +3,7 @@
 -- effect and different sets have different ones, and picked named sets, several in each grade. Which part belongs where, the
 -- names, the colors and the movement are Claude's choices. docs/references/effects/sets.md shows them as a table.
 -- `Auras.luau` puts the effect on the parts.
+local Designs = require("./Designs")
 local Parts = require("./Parts")
 
 local Sets = {}
@@ -25,7 +26,7 @@ export type Move = {
 export type Set = {
 	name: string,
 	grade: number,
-	-- What kinds of parts it has, one of each.
+	-- What kinds of parts it has, one of each. Second and third designs name their set in `Designs.luau` instead.
 	kinds: { string },
 	color: { number },
 	spark: { number },
@@ -381,8 +382,18 @@ Sets.list = {
 Sets.of = {} :: { [string]: Set }
 for _, set in Sets.list do
 	for id, part in Parts.list do
-		if part.grade == set.grade and table.find(set.kinds, Parts.jobs[id]) then
+		local isFirst = Parts.first[id] == id
+		if isFirst and part.grade == set.grade and table.find(set.kinds, Parts.jobs[id]) then
 			Sets.of[id] = set
+		end
+	end
+end
+for first, more in Designs.list do
+	for index, design in more do
+		for _, set in Sets.list do
+			if set.name == design.set then
+				Sets.of[Parts.designs[first][index + 1]] = set
+			end
 		end
 	end
 end

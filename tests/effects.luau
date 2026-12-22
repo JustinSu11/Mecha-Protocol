@@ -10,8 +10,9 @@ local MOST_ALIKE = 0.5
 
 local names: { [string]: boolean } = {}
 local shooters: { [string]: boolean } = {}
-for _, part in Parts.list do
-	if part.grade >= 7 then
+-- Second and third designs take the effect of their set, see tests/designs.luau.
+for id, part in Parts.list do
+	if part.grade >= 7 and Parts.first[id] == id then
 		names[part.name] = true
 		shooters[part.name] = if part.grade >= 10 and part.gun then true else nil
 	end

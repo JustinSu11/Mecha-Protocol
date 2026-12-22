@@ -1,7 +1,9 @@
 --!strict
 -- The squads of bots. During the break they come out of free docks and walk to free airlocks, like players do. Those
 -- that the match has room for ride up with everyone else.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
+local Parts = require(ReplicatedStorage.Shared.Parts)
 local ArenaLaunch = require(script.Parent.ArenaLaunch)
 local BotBrain = require(script.Parent.BotBrain)
 local BotBuilds = require(script.Parent.BotBuilds)
@@ -222,7 +224,9 @@ local function add(hangar: Hangar, now: number?)
 	lastNumber += 1
 	local squad: Squad = { number = lastNumber, airlock = airlock, exit = nil, members = {} }
 	for lane = 1, hangar.size do
-		local build = BotBuilds.list[random:NextInteger(1, #BotBuilds.list)]
+		local build = BotBuilds.varied(BotBuilds.list[random:NextInteger(1, #BotBuilds.list)], Parts.designs, function()
+			return random:NextNumber()
+		end)
 		local coat = BotBuilds.COATS[random:NextInteger(1, #BotBuilds.COATS)]
 		local painted = BotBuilds.painted(build, coat)
 		local loan = loans[lane]
