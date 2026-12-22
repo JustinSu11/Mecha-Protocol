@@ -6,7 +6,7 @@ import random
 
 import bmesh
 import bpy
-from mathutils import Vector, noise
+from mathutils import Matrix, Vector, noise
 
 X = (1, 0, 0)
 
@@ -16,6 +16,18 @@ def rim(inner, outer, high, cut=0.18):
     low, top = cut / high, 1 - cut / high
     a, b, c, d = inner + cut, outer - cut, outer, inner
     return [(0, a), (0, b), (low, c), (top, c), (1, b), (1, a), (top, d), (low, d), (0, a)]
+
+
+def arc(p, channel, inner, outer, start, end, low, high, cut=0.2, steps=10):
+    """A thick piece of a ring around z with cut edges, or the whole ring if it goes once around."""
+    rings = []
+    for k in range(steps + 1):
+        a = start + (end - start) * k / steps
+        c = min(cut, (outer - inner) * 0.4, (high - low) * 0.4)
+        corners = [(inner + c, low), (outer - c, low), (outer, low + c), (outer, high - c)]
+        corners += [(outer - c, high), (inner + c, high), (inner, high - c), (inner, low + c)]
+        rings.append([(math.cos(a) * r, math.sin(a) * r, z) for r, z in corners])
+    p.loft(channel, Matrix.Identity(4), rings)
 
 
 def rock_points(size, seed, detail):
@@ -68,12 +80,12 @@ def rock(p, channel, place, size, seed, detail=2):
     add(p, channel, [[points[i] for i in face] for face in faces])
 
 
-def split(triangle, values):
-    """Cuts a triangle where the value of its corners goes through 0. Gives the piece above 0 and the piece below it."""
+def split(corners, values):
+    """Cuts a flat piece where the value of its corners goes through 0. Gives the piece above 0 and the piece below it."""
     above, below = [], []
-    for i in range(3):
-        a, b = triangle[i], triangle[(i + 1) % 3]
-        u, v = values[i], values[(i + 1) % 3]
+    for i in range(len(corners)):
+        a, b = corners[i], corners[(i + 1) % len(corners)]
+        u, v = values[i], values[(i + 1) % len(corners)]
         (above if u > 0 else below).append(a)
         if (u > 0) != (v > 0):
             cut = a.lerp(b, u / (u - v))
@@ -82,20 +94,29 @@ def split(triangle, values):
     return above, below
 
 
+def veins(corners, light):
+    """Splits a flat piece into the vein that crosses it and what is left. `light` gives two numbers for a point, how far it is
+    inside each edge of the vein. So a vein stays whole even where it is thinner than the piece."""
+    hot, cold = corners, []
+    for edge in (0, 1):
+        if len(hot) > 2:
+            hot, left = split(hot, [light(point)[edge] for point in hot])
+            if len(left) > 2:
+                cold.append(left)
+    return ([hot] if len(hot) > 2 else []), cold
+
+
 def glowing_rock(p, stone, glow, place, size, seed, detail, light, sink=0.12):
-    """A rock whose cracks are meshes of their own, so that they can be Neon. `light` says for a point where it glows: above 0.
+    """A rock whose cracks are meshes of their own, so that they can be Neon. `light` is the one of `veins`.
     The cracks lie a little deeper than the stone."""
     points, faces = rock_points(size, seed, detail)
     at = [place @ point for point in points]
-    values = [light(point) for point in at]
     middle = place.translation
     cold, hot = [], []
     for face in faces:
-        above, below = split([at[i] for i in face], [values[i] for i in face])
-        if len(below) > 2:
-            cold.append(below)
-        if len(above) > 2:
-            hot.append([point - (point - middle).normalized() * sink for point in above])
+        glows, left = veins([at[i] for i in face], light)
+        cold += left
+        hot += [[point - (point - middle).normalized() * sink for point in piece] for piece in glows]
     add(p, stone, cold)
     add(p, glow, hot)
 
@@ -120,11 +141,9 @@ def burn(p, channels, glow, light, warm, fine=0.6):
         cold, hot = [], []
         for face in bm.faces:
             for piece in cut([v.co.copy() for v in face.verts]):
-                above, below = split(piece, [light(point) for point in piece])
-                if len(below) > 2:
-                    cold.append(below)
-                if len(above) > 2:
-                    hot.append(above)
+                glows, left = veins(piece, light)
+                cold += left
+                hot += glows
         bm.clear()
         add(p, channel, cold)
         add(p, glow, hot)

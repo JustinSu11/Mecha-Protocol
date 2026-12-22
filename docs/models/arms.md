@@ -39,7 +39,7 @@ Claude built these on 2026-12-22, three designs in each grade. They take the pla
 | Earthshaker, `CataclysmFist` | Hammer | Earthquake | Two huge halves with a glowing crack between them, over a sledgehammer. | 11,168 |
 | Fire Whip, `CataclysmFist2` | Hammer | Firestorm | Rows of vents shaped like flames, blown back to the elbow. | 15,692 |
 | Hurricane Hook, `CataclysmFist3` | Hammer | Hurricane | Three bands of armor that wind around the light. | 10,230 |
-| Impact Event, `ExtinctionFist` | Long reach | Meteor | **New, approved by Justin on 2026-12-22:** iron fingers clenched around a meteorite, white-hot in front. The picture still shows the old one. | 47,365 |
+| Impact Event, `ExtinctionFist` | Long reach | Meteor | **New, approved by Justin on 2026-12-22:** iron fingers clenched around a meteorite, white-hot in front. The picture still shows the old one. | 58,908 |
 | Rib Breaker, `ExtinctionFist2` | Long reach | Fossil | A spine with pairs of ribs that close around the light. | 29,494 |
 | Harvest, `ExtinctionFist3` | Long reach | Reaper | Bone-thin, with one huge scythe that curves back over the elbow. | 15,148 |
 | Smite, `GodFist` | Jab | Final Judgment | Ivory plates that hang free around a golden core. | 17,944 |
