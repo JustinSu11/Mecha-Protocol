@@ -823,6 +823,57 @@ for name, ahead in { ["uphill at an angle"] = 0.5, ["downhill at an angle"] = -0
 	end
 	assert(highest < 1.5, `All four feet hung {highest} studs over the ground {name}`)
 end
+-- On a 20 degree hill the low feet of a mech on four legs stand up to 40 studs under the ground it rides over. They
+-- still reach it, whichever side is downhill. Danny's agent saw two feet hang 38 studs over it in Studio.
+for degrees = 0, 315, 45 do
+	local down = Vector3.new(math.cos(math.rad(degrees)), 0, math.sin(math.rad(degrees))) * math.tan(math.rad(20))
+	local normal = (Vector3.yAxis + down).Unit
+	local function height(x: number, z: number): number
+		return -(x * down.X + z * down.Z)
+	end
+	hill = function(from, _way)
+		return { Position = Vector3.new(from.X, height(from.X, from.Z), from.Z), Normal = normal }
+	end
+	for pace, speed in { walking = 43, standing = 0 } do
+		local crawler, body, crawlLegs, shape, tall = bentWith("QuadLeg")
+		local stood: { [number]: any } = {}
+		local highest, gap, count = 0, 0, 0
+		for frame = 1, 300 do
+			local z = -speed * frame * FRAME
+			-- It rides over the highest ground under the box around its feet.
+			local top = -math.huge
+			for _, x in { -50, 50 } do
+				for _, along in { -29, 29 } do
+					top = math.max(top, height(x, z + along))
+				end
+			end
+			body.CFrame = CFrame.new(0, top + CLEARANCE + tall, z)
+			body.Position = body.CFrame.Position
+			body.AssemblyLinearVelocity = Vector3.new(0, 0, -speed)
+			for _, block in crawlLegs do
+				block.CFrame = body.CFrame * block.offset
+			end
+			animate(crawler, body, FRAME)
+			for index, block in crawlLegs do
+				local thigh, shin, foot = frames(block)
+				local tip = block.CFrame * (foot * at(shape.tip))
+				local last = stood[index]
+				stood[index] = tip
+				if frame > 90 then
+					gap = math.max(gap, (thigh * at(shape.knee) - shin * at(shape.knee)).Magnitude)
+					-- A foot that stands doesn't move over the ground. One that swings goes further than this in a frame.
+					if last and ((tip - last) * Vector3.new(1, 0, 1)).Magnitude < 0.1 then
+						count += 1
+						highest = math.max(highest, math.abs(tip.Y - height(tip.X, tip.Z)))
+					end
+				end
+			end
+		end
+		assert(count > 200, `The feet only stood in {count} frames {pace}, downhill at {degrees} degrees`)
+		assert(highest < 1, `A foot hung {highest} studs off the hill {pace}, downhill at {degrees} degrees`)
+		assert(gap < 1.5, `A leg came {gap} studs apart {pace}, downhill at {degrees} degrees`)
+	end
+end
 hill = nil
 
 -- Skating legs glide without a stomp. The legs stay whole, the soles stay on the ground and the feet point where the

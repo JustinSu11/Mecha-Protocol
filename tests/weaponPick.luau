@@ -3,7 +3,7 @@
 local Parts = require("../src/shared/Parts")
 local WeaponPick = require("../src/shared/WeaponPick")
 
-local build = { "JunkCpu", "JunkFrame", "JunkMachineGun", "JunkLeg", "JunkCannon", "JunkMachineGun", "JunkFlak" }
+local build = { "JunkFrame", "JunkFrame", "JunkMachineGun", "JunkLeg", "JunkCannon", "JunkMachineGun", "JunkFlak" }
 local kinds = WeaponPick.kinds(build)
 assert(#kinds == 3, "Three kinds of weapon: machine guns, cannons and flak")
 assert(kinds[1] == "MachineGun" and kinds[2] == "Cannon" and kinds[3] == "Flak", "In the order they were built")

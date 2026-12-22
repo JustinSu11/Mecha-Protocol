@@ -47,9 +47,9 @@ assert(table.concat(joined, " ") == "2 7" and Damage.powerLeft(state) == 1)
 
 -- An exploded mech can't be repaired.
 state = Damage.new({
-	{ id = "JunkCpu" },
+	{ id = "JunkFrame" },
+	{ id = "JunkCannon", parent = 1, snap = 2 },
 	{ id = "JunkCannon", parent = 1, snap = 3 },
-	{ id = "JunkCannon", parent = 1, snap = 4 },
 	{ id = "JunkCannon", parent = 1, snap = 1 },
 })
 Damage.hit(state, 2, 1000)

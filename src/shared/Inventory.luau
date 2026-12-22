@@ -8,8 +8,8 @@ local Sets = require("./Sets")
 
 local Inventory = {}
 
--- The tabs, in order. The CPU has none, because every build already has its one.
-Inventory.KINDS = { "Structure", "Movement", "Joint", "Arm", "Weapon", "Utility" } :: { Parts.Kind }
+-- The tabs, in order.
+Inventory.KINDS = { "Structure", "Movement", "Weapon", "Utility" } :: { Parts.Kind }
 -- How many quick slots there are, one for each number key.
 Inventory.SLOTS = 9
 
@@ -69,7 +69,7 @@ function Inventory.entries(
 	end
 	for id, count in all do
 		local part = Parts.list[id]
-		if part and count > 0 and part.kind ~= "Cpu" and (not kind or part.kind == kind) then
+		if part and count > 0 and (not kind or part.kind == kind) then
 			local isShown = not block or not Parts.block[id] or Parts.block[id] == block
 			if isShown and (not search or search == "" or matches(id, search)) then
 				table.insert(entries, { id = id, left = math.max(0, BuildRules.have(owned, id) - (used[id] or 0)) })
@@ -103,7 +103,6 @@ function Inventory.entries(
 end
 
 -- Every part a player owns, for the inventory window: best grade first, then by name. `kind` keeps one type.
--- Unlike the builder's list, this one has the CPUs too.
 function Inventory.stock(owned: { [string]: number }, kind: Parts.Kind?): { string }
 	local ids: { string } = {}
 	for id, count in owned do
