@@ -17,8 +17,9 @@ local function loaded(name: string)
 					return storage
 				end,
 			},
+			-- Only `Barrel` needs the stand-ins too. The rest loads as it is.
 			require = function(path: string)
-				return assert(modules[path], path)
+				return modules[path] or (require)(string.gsub(path, "^%./", "../src/shared/"))
 			end,
 			Instance = roblox.Instance,
 			Enum = roblox.Enum,
@@ -28,17 +29,12 @@ local function loaded(name: string)
 		},
 	})()
 end
-for _, name in
-	{ "Aim", "Chassis", "Drift", "Styles", "LegSkin", "MechLayout", "Paint", "Parts", "Passives", "ShapePieces" }
-do
-	modules[`./{name}`] = (require)(`../src/shared/{name}`)
-end
 modules["./Barrel"] = loaded("Barrel")
 local PartBlock = loaded("PartBlock")
 
 -- A wheel is round where it touches the ground, so its corners don't hold a leaning car upright. It rolls around its left
 -- to right line, which is also the long way of Roblox's cylinder.
-local Parts = modules["./Parts"]
+local Parts = require("../src/shared/Parts")
 local wheels = 0
 for id, job in Parts.jobs do
 	if job == "Wheel" and Parts.list[id] then
@@ -50,3 +46,4 @@ for id, job in Parts.jobs do
 end
 assert(PartBlock.create("JunkTrack", 1, roblox.CFrame.new()).Shape == roblox.Enum.PartType.Block, "A track is a box")
 assert(wheels > 0, "No wheel was checked")
+print("ok: round wheel blocks")
