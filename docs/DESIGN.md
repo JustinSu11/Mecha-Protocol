@@ -1360,6 +1360,7 @@ The words are Claude's reading of Justin's verdicts. Use them in feedback, criti
 | Word | Not there yet | Right | Too far |
 | --- | --- | --- | --- |
 | Idea | Weak | Clear in one sentence, and the part still reads | Hides the part |
+| Job | Wrong object, such as a cannon barrel made of a column | Could really do what the part does | Not for a mech: handheld or decoration |
 | One piece | Stuck on | The effect grows out of the model | Covers it |
 | Core | Dull | Alive | Blinding |
 | Movement | Frozen | Calm, one slow loop | Cutscene |
