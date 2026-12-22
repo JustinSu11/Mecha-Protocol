@@ -554,5 +554,5 @@ A lesson has a heading with the next free number and these lines:
 - **Sure:** yes
 - **Do:** Plan the controller's buttons and the size on a TV together with the PC and phone version, and try both before a screen counts as done.
 - **From:** Justin, 2026-12-22
-- **Check:** `tests/padMenus.luau`, `tests/padBuild.luau` and `tests/tvFit.luau`
+- **Check:** `tests/padMenus.luau`
 - **Repeats:** 0
