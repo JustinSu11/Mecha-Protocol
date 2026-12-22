@@ -87,7 +87,7 @@ local NUMBER_KEYS = {
 
 -- What the builder keeps between visits: the mirror, the quick slots and the open tab.
 local mirror = false
--- Where the mirror runs, in half cells right of the CPU's middle. [ and ] move it, as in Robocraft.
+-- Where the mirror runs, in half cells right of the middle of the grid. [ and ] move it, as in Robocraft.
 local mirrorLine = 0
 local slots: { string } = {}
 local tab: Parts.Kind? = nil
@@ -187,17 +187,9 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	local copied = Draft.take()
 	local progress = readProgress()
 	local owned: { [string]: number } = rawOwned
-	-- A build from before the grid that couldn't move onto it whole is kept as it was. The builder moves it, and the
-	-- player sees what changed before saving.
-	local lostOnGrid = 0
-	local function gridded(raw: BuildRules.Build): BuildRules.Build
-		local moved, dropped = MechLayout.toGrid(raw)
-		lostOnGrid += dropped
-		return moved
-	end
-	local history = BuildHistory.new(gridded(firstBuild))
+	local history = BuildHistory.new(firstBuild)
 	if copied then
-		BuildHistory.push(history, ColorLocks.strip(gridded(copied), progress))
+		BuildHistory.push(history, ColorLocks.strip(copied, progress))
 	end
 	local build = history.now
 	local spots = MechLayout.place(build)
@@ -225,11 +217,6 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	-- When the held right button takes off the next part. Nothing while it is up.
 	local nextStrike: number? = nil
 	local message, isWarning = if copied then COPIED else "", false
-	if lostOnGrid > 0 then
-		message, isWarning =
-			`{lostOnGrid} part{if lostOnGrid == 1 then "" else "s"} didn't fit the new grid. Save to keep it this way.`,
-			true
-	end
 
 	local pointer: Vector2? = nil
 	-- The snap the picked part would go on, and what adding it there would do.
@@ -388,13 +375,18 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		stage.frame({ x = corner.X + free.x, y = corner.Y + free.y, w = free.w, h = free.h })
 	end
 
-	-- How many parts nothing joins to the CPU, in words. Nothing if every part is joined.
+	-- How many parts nothing joins to the rest of the mech, in words. Nothing if every part is joined.
 	local function looseText(): string?
-		local count = #build - #BuildEdit.joined(build)
+		local count = 0
+		for _ in BuildEdit.loose(build) do
+			count += 1
+		end
 		if count == 0 then
 			return nil
 		end
-		return if count == 1 then "1 part isn't joined to the CPU" else `{count} parts aren't joined to the CPU`
+		return if count == 1
+			then "1 part isn't joined to the rest of the mech"
+			else `{count} parts aren't joined to the rest of the mech`
 	end
 
 	function refresh()
@@ -403,7 +395,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		local whole = BuildEdit.joined(build)
 		stage.show(build, spots, Archive.ghosts(build, owned), loose)
 		stage.mirror(mirror, mirrorLine * MechLayout.CELL / 2)
-		-- Every side of a frame or the CPU takes a part, so no side needs a light.
+		-- Every side of a frame takes a part, so no side needs a light.
 		stage.mark({})
 
 		local left: { [string]: number } = {}
@@ -480,11 +472,13 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	end
 
 	local function removeAt(index: number)
-		if index == 1 then
-			say("The CPU stays. Every other part hangs from it.", true)
+		local twin = if mirror then BuildEdit.twin(build, spots, index, mirrorLine) else nil
+		local changed = BuildEdit.remove(build, index, twin)
+		if changed == build then
+			say("The last block stays, so there is something to build on.", true)
 			return
 		end
-		change(BuildEdit.remove(build, index, if mirror then BuildEdit.twin(build, spots, index, mirrorLine) else nil))
+		change(changed)
 	end
 
 	local function setTool(wanted: BuilderUi.Tool)
@@ -534,7 +528,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		local limit = 2 * BuildRules.MAX_CELL
 		mirrorLine = math.clamp(mirrorLine + by, -limit, limit)
 		mirror = true
-		say(if mirrorLine == 0 then "The mirror runs through the middle of the CPU." else "The mirror moved.")
+		say(if mirrorLine == 0 then "The mirror runs through the middle." else "The mirror moved.")
 		refresh()
 	end
 
@@ -626,7 +620,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		end
 		local hit = hitAt(crosshair())
 		local index = hit and hit.index
-		if index and index ~= 1 then
+		if index and #build > 1 then
 			removeAt(index)
 			nextStrike = os.clock() + STRIKE_EVERY
 		end
@@ -641,7 +635,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		end
 		if tool == "Paint" then
 			painter.sample(build[index].paint)
-		elseif index ~= 1 then
+		else
 			turn = build[index].turn or 0
 			picked = nil
 			pick(build[index].id)

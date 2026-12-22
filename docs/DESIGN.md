@@ -462,7 +462,7 @@ The first fight is in the code too. Claude chose these details:
 
 ### Piloting
 
-Pilots don't sit inside their mech. Each hangar dock has a piloting rig: the pilot steps in, is wired up, and controls the mech through its CPU. The rig is where the story's danger comes from, because what kills the mech kills the pilot.
+Pilots don't sit inside their mech. Each hangar dock has a piloting rig: the pilot steps in, is wired up, and controls the mech from there. The rig is where the story's danger comes from, because what kills the mech kills the pilot.
 
 - **Plugging in:** the pilot uses the rig at their own dock. Its prompt uses E, and the builder's prompt next to it uses B, so both always show and neither hides the other (Claude's choice, after a playtest on 2026-12-20 couldn't open the builder). The camera switches to the mech, and controls work as described in [Movement and controls](#movement-and-controls).
 - **In sync:** the pilot's body in the rig acts out what the mech does, such as stepping, aiming and punching. This is animation only and never affects the fight. Pilots step at the pace of their mech, raise their arms toward what they shoot at, and take turns with their fists. It works on R15 avatars. When they plug in, the rig wires them up with a small blue flash and they brace into it over 0.8 seconds. Each hit on their mech throws their upper body and head back, fast, and they recover within half a second. While they boost, they lean 15 degrees into it. The dock answers too: when they plug in, its clamp lights come on in pairs around the turntable, starting from the way out, and the rig's two cables pull in toward them; when the mech leaves, the rig's light pulses amber twice. Danny's agent picked those as art director (HANDOFF D96). The pilot's moves are Claude's choice, after the pilots who feel every blow in Pacific Rim, when Justin asked for pilot animations on 2026-12-21.
@@ -503,21 +503,27 @@ Pacific Rim, Power Rangers, Mickey 17 and Gachiakuta are inspirations only. Neve
 
 ## Builder and validity rules
 
-The builder is free-form, with no body template. **Mechs are built from cubes on a grid, like Robocraft's** (Justin chose this on 2026-12-21). The grid is 10 studs a cell (Justin chose 10-stud cells on 2026-12-21, so bodies can take finer shapes, closer to Robocraft's). The CPU fills two cells each way, a frame two and a cube one. Cubes and frames are what the body is built from, and any part goes on any free side of a cube, a frame or the CPU ([Garage](https://robocraft.fandom.com/wiki/Garage), Robocraft wiki). A mech can be saved and leave its hangar dock only if it passes three checks, uses only parts the player owns and stays within the size and part limits.
+The builder is free-form, with no body template. **Mechs are built from cubes on a grid, like Robocraft's** (Justin chose this on 2026-12-21). The grid is 10 studs a cell (Justin chose 10-stud cells on 2026-12-21, so bodies can take finer shapes, closer to Robocraft's). A frame fills two cells each way and a cube one. Cubes and frames are what the body is built from, and any part goes on any free side of one ([Garage](https://robocraft.fandom.com/wiki/Garage), Robocraft wiki). A mech can be saved and leave its hangar dock only if it passes three checks, uses only parts the player owns and stays within the size and part limits.
 
 | Part type | What it does                                 | Examples                            |
 | --------- | -------------------------------------------- | ----------------------------------- |
-| CPU | The mech's brain. Every build needs one to be valid. In a fight it is a part like any other | Core, armored core |
 | Structure | Body and armor; adds HP and weight           | Cube, frame, ram plate              |
 | Movement | Moves the mech. Comes ready-made, so there is nothing to assemble | Leg, reverse-joint leg, quadruped leg, roller-skating leg, spider leg in two shapes, wheel, track, hover pad |
-| Joint | Connects two parts and lets one of them move | Hinge, ball joint, piston |
-| Arm | Sits on the far side of a joint and holds weapons or hits things | Arm, tail |
+| Joint | Connects two parts and lets the gun on it turn further | Ball joint |
 | Weapon    | Deals damage on purpose                      | Cannon, blade, fist, drone          |
 | Utility | Everything else | Thruster, hover stabilizer, shield, power core |
 
+**No CPU, beams, hinges, arms or tails.** Justin removed the CPU on 2026-12-22, because Robocraft has none and ours had no purpose any more. Beams and hinges went the same day, because Robocraft's bodies are blocks alone, and arms and tails with them, because the arms couldn't hit anything. What this means for the rest is Claude's choice:
+
+- A new build starts from one free frame, which can be removed like any other block. Only the last block that others can go on stays, so there is something to build on.
+- If a mech in the builder is in several pieces, the one with the most Power counts, as in a fight. The others are loose.
+- Older builds keep their shape: a CPU becomes a frame, and the other four become cubes in the cells they filled, with their paint. The spare copies are gone, and nobody gets anything for them, because the game isn't public yet.
+- The bonuses they carried moved: Overclock and Balance to hover stabilizers, Follow-through to thrusters.
+- The models stay stored, so a part can come back, such as an arm that hits.
+
 **The three checks**
 
-1. **CPU:** exactly one, and every other part connects back to it. No loose parts. A [drone](#combat-and-damage) floats beside the mech, but it still belongs to the side it was put on.
+1. **One piece:** every part is joined to the rest. No loose parts. A [drone](#combat-and-damage) floats beside the mech, but it still belongs to the side it was put on.
 2. **Movement:** at least one movement part, placed so it can reach the ground. Hover pads count wherever they sit, because they float on air (Justin, 2026-12-21). Thrusters and stabilizers only support movement, so they don't count on their own.
 3. **Damage:** at least one weapon part. Ramming alone does not count.
 
@@ -556,9 +562,9 @@ Medium keeps what a cube had before. The others stand to it as they do in Robocr
 
 **The grid** (how it works is Claude's choice):
 
-- The CPU fills the eight cells around the middle of the mech. A part takes every cell it fills by more than half, at least one each way: a cube takes one, a frame two each way, a 36-stud cannon four. Across the side it sits on, a longer part reaches toward its own front, so a gun sticks out forward.
+- A mech is built around the point where the eight middle cells meet, and turns around it. If all eight are empty when it is saved, the whole mech moves by full cells until it sits around that point again. A part takes every cell it fills by more than half, at least one each way: a cube takes one, a frame two each way, a 36-stud cannon four. Across the side it sits on, a longer part reaches toward its own front, so a gun sticks out forward.
 - With the mirror on, the twin of a part wider than one cell moves along the side it sits on until it covers the mirror image of the first part's cells, since a part can't be flipped inside out.
-- Only parts that hold others have sides to build on: the CPU, frames, beams, arms, joints and tails. Weapons, legs, ram plates and the like hold nothing.
+- Only parts that hold others have sides to build on: cubes, frames, their shapes, rods and joints. Weapons, legs, ram plates and the like hold nothing.
 - Two cubes that touch hold each other, so a ring of frames stays up when one breaks, as in Robocraft.
 - Builds saved before the grid are moved onto it when they load, each part by at most 10 studs. A part that would land in a taken cell, or on nothing, is left off. Builds saved on the 20-stud grid move onto the 10-stud grid the same way: cubes stay put, and a narrower part goes to the nearest fine cell, the one further out from the middle when two are as near, so mirrored pairs stay mirrored.
 
@@ -620,12 +626,12 @@ Justin asked on 2026-12-18 for a build mode that works like Robocraft's: pick a 
 
 - Pick a part and point at the mech. A see-through copy of the part shows where it would go, on the side of the cube under the crosshair or pointer: green if it fits, red with the reason if it doesn't. A click adds it. The part stays picked, so the next click adds another copy.
 - **Turning.** A part can sit on its side in four ways, a quarter turn apart. This is how a cannon points forward, up, back or down from the same spot. Parts made before this keep their old direction.
-- **Mirror.** With the mirror on, a part placed on one side also goes on the matching spot on the other side, turned to match. A thin wall of light shows the middle of the mech. Removing a part with the mirror on also removes its twin. A part in the middle has no twin and goes on alone. On a computer, [ and ] move the mirror half a cell left or right and turn it on, as in Robocraft, so a mech that isn't centered on its CPU can still be built evenly. Phones keep the mirror through the CPU (Claude's choice, to keep their buttons as they are).
+- **Mirror.** With the mirror on, a part placed on one side also goes on the matching spot on the other side, turned to match. A thin wall of light shows the middle of the mech. Removing a part with the mirror on also removes its twin. A part in the middle has no twin and goes on alone. On a computer, [ and ] move the mirror half a cell left or right and turn it on, as in Robocraft, so a mech that isn't centered can still be built evenly. Phones keep the mirror in the middle (Claude's choice, to keep their buttons as they are).
 - **Sweeping a row.** On a computer, holding the button down while looking through the crosshair adds the picked part on every new side the crosshair sweeps over, as Robocraft did. It never adds a part on top of the one it just added, so holding still doesn't stack parts toward the camera (Claude's choice).
-- **No nudge for the whole mech.** Robocraft's arrow keys moved the whole robot because its garage bay had fixed walls. Our grid grows from the CPU with no walls, so nothing needs room made (Claude's reading). The arrow keys fly the camera instead.
+- **No nudge for the whole mech.** Robocraft's arrow keys moved the whole robot because its garage bay had fixed walls. Our grid grows from the middle with no walls, so nothing needs room made (Claude's reading). The arrow keys fly the camera instead.
 - **One part to a cell.** The builder refuses a part that needs a cell another part fills.
 - **Removing many.** On a computer, holding the right button takes off one part after another under the crosshair, as Robocraft did ([players on Steam](https://steamcommunity.com/app/301520/discussions/0/35220315971101065/)). A short click takes off one. The pace, eight parts a second after a third of a second, is Claude's choice.
-- **Removing a part leaves what it held in place.** A part that nothing joins to the CPU any more turns red and stays, so a player can swap a cube in the middle without losing the arm behind it. It joins again once parts lead back to the CPU. The numbers on the screen leave loose parts out, the mech isn't ready while it has any, and saving takes them off after a question. Robocraft worked the same way: unconnected cubes stayed in the garage and came off after a warning on the way to a fight ([players on Steam](https://steamcommunity.com/app/301520/discussions/0/43099721556034236)). Justin asked on 2026-12-21 for build mode to work exactly like Robocraft's. The red color is Claude's choice. The CPU can't be removed.
+- **Removing a part leaves what it held in place.** A part that nothing joins to the rest of the mech any more turns red and stays, so a player can swap a cube in the middle without losing what is behind it. It joins again once parts lead back to the rest. The numbers on the screen leave loose parts out, the mech isn't ready while it has any, and saving takes them off after a question. Robocraft worked the same way: unconnected cubes stayed in the garage and came off after a warning on the way to a fight ([players on Steam](https://steamcommunity.com/app/301520/discussions/0/43099721556034236)). Justin asked on 2026-12-21 for build mode to work exactly like Robocraft's. The red color is Claude's choice.
 - Undo and redo cover every change: adding, removing, painting and copying a build from the archive. The last 100 changes are kept until the builder closes.
 
 | Action | Mouse and keyboard | Phone |
@@ -653,7 +659,7 @@ Justin asked on 2026-12-18 for a build mode that works like Robocraft's: pick a 
 - It follows [its frames](screens/README.md#the-other-screens-robocraft-look), in Robocraft's look.
 - **Parts** are put away until PARTS or Q brings them out: a column with the kinds of parts, a search box, and a card for each part the player owns, filled with its grade's color, with how many copies are left. The free blocks come first. A row above the cards picks their kind (medium, heavy, light or compact), as in [its frame](screens/robocraft/builder-blocks.jpg), and a block in hand changes along. The picked part shows its picture, numbers and passive in plain words.
 - **Quick slots** along the bottom hold the last nine parts picked.
-- **The mech** on the right: a small panel says READY or NOT READY with its main numbers. Clicking it opens all of them: six checks (CPU, movement, weapon, size, parts and owned copies) and the mech's health, shield, weight, how much its movement parts carry, speed, turning and firepower. The weight turns red when it is more than they carry, because the mech is slower then (Claude's choice). Everything updates with each change, and a failed check says exactly what is missing.
+- **The mech** on the right: a small panel says READY or NOT READY with its main numbers. Clicking it opens all of them: five checks (movement, weapon, size, parts and owned copies) and the mech's health, shield, weight, how much its movement parts carry, speed, turning and firepower. The weight turns red when it is more than they carry, because the mech is slower then (Claude's choice). Everything updates with each change, and a failed check says exactly what is missing.
 - **The bar** along the top: build, parts, paint, mirror, undo, how much Power the mech uses out of its bracket's limit, the time left in the match, exit and save. Remove, rotate, redo, center and archive have smaller buttons next to it. The match's other lines stay hidden while building.
 - On a phone, the parts and the mech's numbers open over the build and close again. The camera keeps the whole mech in the room the panels leave, so it stays in view. Every tool is a button.
 - Leaving with unsaved changes asks first: save and leave, leave without saving, or keep building.
@@ -736,7 +742,7 @@ Starting values for drift: a mech on nothing but hover pads speeds up, stops and
 
 A thruster pushes from the spot it is attached to, so an off-center one turns the mech. Forward thrusters on only the left side spin it clockwise, seen from above. The further out they sit, the stronger the turn.
 
-- This lets players build spinners: hover pads, thrusters on an extended arm, and blades around the edge.
+- This lets players build spinners: hover pads, thrusters at the end of long rods, and blades around the edge.
 - Spin builds up over time, and heavier mechs take longer. Hover pads let a mech spin freely, while legs, wheels and tracks grip the ground and resist it.
 - The camera doesn't spin with the mech, and steering follows the camera. A spinning mech can still be driven toward a target.
 - The builder shows which way the thrusters will push and turn the mech, so nobody spins by accident.
@@ -800,7 +806,7 @@ Justin asked on 2026-12-20 for a boost that works like a sprint for every mech, 
 - Players can mix types. The mech moves at the speed of its slowest type. Types can differ in height, so the builder says when a leg, wheel or track hangs more than 2 studs above the ground. The mech can still leave the dock. That note is Claude's choice.
 - Climbing slows a mech down. Starting values for the speed left on a 45 degree slope: wheels 40%, legs, reverse-joint legs and roller-skating legs on foot 70%, tracks and quadruped legs 80%. Hover pads and spider legs lose nothing. A mix climbs like its worst type, unless it has a spider leg.
 - Losing a movement part in a fight lowers speed. Losing all of them leaves the mech stuck but still able to shoot.
-- Arms and turrets on joints aim at the crosshair on their own, within the joint's range of motion. Starting values: a weapon fixed to the body reaches 45 degrees from straight ahead, one behind a hinge 90, and one behind a ball joint 135. The best joint counts, and joints don't add up. Past 45 degrees, a gun doesn't fire while its barrel would end inside another part of its own mech.
+- Guns on joints aim at the crosshair on their own, within the joint's range of motion. Starting values: a weapon fixed to the body reaches 45 degrees from straight ahead, and one behind a ball joint 135. Joints don't add up. Past 45 degrees, a gun doesn't fire while its barrel would end inside another part of its own mech.
 - Parts of the player's own mech turn see-through on their own screen while they hide the crosshair. Cubes that share a block fade together, and faint lines along the block's edges stay, so the pilot can still judge how much room the mech needs. Danny's agent asked for the lines, and how thick and faint they are is Claude's choice.
 - Controls are the same for every mech and every device: move, aim, fire, pick a weapon, repair, and one [ability](#combat-and-damage) if the mech carries a part for it.
 
@@ -821,7 +827,7 @@ Justin said on 2026-12-18 that the game should feel like Robocraft, and to use i
 Legs take quick, springy steps with the weight of a giant machine behind them. This is looks only: it never changes speed, hits or balance.
 
 - **A foot stays where it lands.** It stands still on the ground while it carries the mech, whichever way the mech walks, strafes or turns. A mech that turns on the spot stomps around in place.
-- **Feet stand on the ground under them.** On a slope or a heap, each foot goes up to its own ground by up to 40% of the leg's length or down to it by up to 70%, and tilts to lie flat on it, by up to 35 degrees. The body settles by up to 40% of a leg so the lower foot gets there, and at least one foot always stands on the ground while a mech walks. Only the models do this: the blocks that get hit ride level, as before. The numbers are Claude's choice. Justin decided on 2026-12-22 that this goes into the game.
+- **Feet stand on the ground under them.** On a slope or a heap, each foot goes up to its own ground by up to 40% of the leg's length or down to it by up to 70%, or 110% for legs that go out to the side, and tilts to lie flat on it, by up to 35 degrees. The body settles by up to 50% of a leg so the lower foot gets there, and at least one foot always stands on the ground while a mech walks. Only the models do this: the blocks that get hit ride level, as before. The numbers are Claude's choice. Justin decided on 2026-12-22 that this goes into the game.
 - **Each step has weight.** The heel lands first and the foot slaps flat. It rolls onto its toes, lifts off slowly with the knee coming up and forward, swings ahead and comes down fast. One foot is always on the ground. On a mech with more legs, two legs next to each other never lift together.
 - **Legs never walk through each other.** When two feet would meet, such as on a two-legged mech that walks sideways, the steps get shorter and quicker, and land softer. They never get shorter than 40% of a full step. Legs on the long side of a spider mech also fan out while it walks: the front ones reach further forward and the back ones further back, by 40% of how far they sit from the middle. These details are Claude's choice.
 - **The body takes every step.** When a foot lands, the body drops, leans toward that foot and swings back up, so a mech never glides along with its legs moving below it. Justin asked for this on 2026-12-18. A mech on one leg bounces the same way. Only the models move: the camera and the shapes that take hits stay where they are, so this is not camera shake.
@@ -844,7 +850,7 @@ Justin asked for animation on everything that moves on 2026-12-21, after Robocra
 - **Hover pads spin their fans.** Pieces marked `Fan` spin about the pad's up line, 12 radians a second while the mech stands and faster as it goes.
 - Only the models move, never the camera or the blocks that take hits.
 
-Roblox has the pieces for arms and turrets: a [HingeConstraint](https://create.roblox.com/docs/physics/mechanical-constraints) can run as a motor or servo. Legs use a small solver of their own instead of [IKControl](https://create.roblox.com/docs/animation/inverse-kinematics), which is built for character rigs.
+Roblox has the pieces for turrets: a [HingeConstraint](https://create.roblox.com/docs/physics/mechanical-constraints) can run as a motor or servo. Legs use a small solver of their own instead of [IKControl](https://create.roblox.com/docs/animation/inverse-kinematics), which is built for character rigs.
 
 ## Combat and damage
 
@@ -853,8 +859,8 @@ Damage is per part: each part has its own HP, and a destroyed part breaks off al
 - **Damage is never permanent.** It only affects the copy of the mech in the current fight. Saved builds and owned parts never lose HP, break or disappear, and nothing has to be repaired between fights. Every match and practice fight starts from the saved build at full health.
 - Weapons damage the part they hit.
 - **A mech explodes when 25% or less of its Power is left.** That is the Power of the parts still attached, compared with the full build at the start of the match. Its pilot dies in the rig.
-- **The CPU is not a weak point.** It can be shot and destroyed like any other part, but losing it doesn't end the fight. It only matters for build validity.
-- **When a mech is cut in two,** the piece with the most Power stays in the fight and the rest falls off as lost parts. This is also how a mech holds together after its CPU is gone.
+- **No part is a weak point** that ends the fight on its own.
+- **When a mech is cut in two,** the piece with the most Power stays in the fight and the rest falls off as lost parts.
 - **Blades damage the part they touch, like any other weapon.** Each hit takes HP off that part, and the part only breaks off when its HP runs out. Blade hits use the collision formula below with a high impact rating, and the speed that counts is the speed of the blade where it hits. A blade far out on a spinning mech therefore hits much harder than one standing still. A blade takes only 10% of the damage it deals.
 - Collisions damage both parts: the struck part takes the full hit and the striking part takes a share of it.
 - **Fists punch.** The fire button also throws punches. A fist only swings when an enemy or squadmate is within 70 studs of it and within its aim, so it never wastes a punch on thin air. A Junk-Grade punch deals 120 damage, once a second. That is more than any gun of the same grade, because it has to get so close. Joints let a fist reach further around, as they do for guns.
@@ -1035,7 +1041,7 @@ Claude's choices: the button's place, the amounts the panel can give at once (10
 
 | Source         | What it gives                                                                                   | Costs             |
 | -------------- | ----------------------------------------------------------------------------------------------- | ----------------- |
-| Starter kit    | 1 CPU, 2 legs, 1 cannon, 1 beam. Body blocks are free                                       | Nothing           |
+| Starter kit    | 2 legs, 1 cannon. Body blocks are free                                                      | Nothing           |
 | Account levels | A fixed part at each level, shown ahead of time                                                 | XP from matches   |
 | Match rewards  | Scrap every match, plus the Scrap you looted and still hold at the end, plus a chance at a part | Nothing           |
 | Achievements   | A specific part for a feat, such as 100 ram kills                                               | Nothing           |
@@ -1051,7 +1057,7 @@ Claude's choices: the button's place, the amounts the panel can give at once (10
 | Achievement | Feat | Reward |
 | --- | --- | --- |
 | First Blood | Destroy 1 mech | Salvage blade |
-| Yard Boss | Destroy 100 mechs | Military beam |
+| Yard Boss | Destroy 100 mechs | Military machine gun |
 | Reaper of the Yard | Destroy 1,000 mechs | Doomsday Crate |
 | Sharpshooter | Destroy 100 mechs with guns | Military cannon |
 | Fender Bender | Destroy 10 mechs by ramming | Street ram plate |
@@ -1059,10 +1065,10 @@ Claude's choices: the button's place, the amounts the panel can give at once (10
 | Chop Shop | Destroy 100 mechs with blades | Military blade |
 | Knuckle Sandwich | Destroy 10 mechs with fists | Street fist |
 | Giant Slayer | Destroy 10 mechs with at least twice your Power | Military thruster |
-| Last One Standing | Win 1 match | Street CPU |
-| Cell Block Champion | Win 10 matches | Military CPU |
+| Last One Standing | Win 1 match | Street shield |
+| Cell Block Champion | Win 10 matches | Military shield |
 | King of the Junkyard | Win 100 matches | Doomsday Crate |
-| Lifer | Deal damage in 100 matches | Riot beam |
+| Lifer | Deal damage in 100 matches | Riot cannon |
 | Wrecking Crew | Deal 100,000 damage | Riot machine gun |
 
 - **Levels are the main path.** Fixed unlocks let players plan a build. Boxes are a bonus on top.
@@ -1244,16 +1250,12 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 | Fists | Jab | Punches every 0.6 seconds | 35% less damage | Small, with a fast piston | Knuckle Duster (Street), Warlord's Fist (Warlord), Smite (God) |
 | Fists | Long reach | Reaches 100 studs instead of 70 | 25% less damage | Telescoping rod behind it | Hard Hat (Riot), Battering Fist (Military), Impact Event (Extinction) |
 
-**Structure and CPU**
+**Structure**
 
 The body blocks are listed once, as medium. The other kinds have the numbers in [the table of blocks](#builder-and-validity-rules).
 
 | Type | Style | Gains | Pays with | Shows it with | Parts |
 | --- | --- | --- | --- | --- | --- |
-| CPUs | Core | Nothing special | Nothing | Block with a visible core | Rattlebrain (Junk), War Room (Military), Oracle (God) |
-| CPUs | Armored | 30% more health | 50% heavier | Thick shell with a narrow window | Ringleader (Riot), Titan Mind (Colossus), The Unthinkable (Forbidden) |
-| CPUs | Light | 40% lighter | 25% less health | Open cage around the core | Secondhand Brain (Salvage), Overlord Core (Warlord), Last Thought (Extinction) |
-| CPUs | Overclocked | **Overclock:** all weapons reload 5% faster | 25% less health | Cooling fins and pipes | Backseat Driver (Street), Mastermind (Siege), Doom Engine (Cataclysm) |
 | Cubes | Cube | Nothing special | Nothing | Small plain block | Medium Cube (Junk) |
 | Slopes | Slope | Nothing special | Nothing | A cube cut on the slant from its back to its front | Medium Slope (Junk) |
 | Corners | Corner | Nothing special | Nothing | A cube cut down to one tall edge at its back right | Medium Corner (Junk) |
@@ -1278,31 +1280,15 @@ The body blocks are listed once, as medium. The other kinds have the numbers in 
 | Ram plates | Spiked | 25% more collision damage | 25% less health | Spikes or teeth | Crowd Breaker (Riot), Skullcracker (Warlord), Meteor Plow (Extinction) |
 | Ram plates | Crumple | **Crumple zone:** 10% less collision damage taken | 40% heavier | Deep solid wedge | Road Grader (Street), Gate Crusher (Siege), Landslide (Cataclysm) |
 | Ram plates | Braced | **Brace:** 20% less collision damage taken while charging forward | 10% less collision damage dealt | Big shock absorbers behind it | Bull Bar (Salvage), Mine Plow (Military), Continent Splitter (Forbidden) |
-| Beams | Beam | Nothing special | Nothing | Plain girder | Axle Beam (Junk), Gun Carriage (Military), Broken Axis (Forbidden) |
-| Beams | Reinforced | 30% more health | 40% heavier | Double girder | Barrier Beam (Riot), Bridge Girder (Siege), Pillar of Heaven (God) |
-| Beams | Light | 35% lighter | 25% less health | Open truss | Mended Axle (Salvage), Atlas Beam (Colossus), Faultline Beam (Cataclysm) |
-| Beams | Balanced | **Balance:** the mech turns 10% faster | 10% less health | Weights at both ends | Truck Axle (Street), Warlord's Yoke (Warlord), Spine of the Last (Extinction) |
 
-**Joints, arms and utility**
+**Joints and utility**
 
 | Type | Style | Gains | Pays with | Shows it with | Parts |
 | --- | --- | --- | --- | --- | --- |
-| Hinges | Hinge | Nothing special | Nothing | One pin | Door Hinge (Junk), Titan Knuckle (Colossus), Gate of Heaven (God) |
-| Hinges | Tough | 40% more health | 40% heavier | Armored on both sides | Vault Hinge (Riot), Drawbridge (Siege), Amber Joint (Extinction) |
-| Hinges | Light | 40% lighter | 25% less health | Thin, open pin | Trunk Hinge (Street), Warlord's Wrist (Warlord), Fracture Hinge (Cataclysm) |
-| Hinges | Wide | Guns behind it reach 20 degrees further | 25% less health | Large ring gear | Gate Hinge (Salvage), Turret Ring (Military), Hinge of Fate (Forbidden) |
 | Ball joints | Ball joint | Nothing special | Nothing | Ball in a cup | Tow Hitch (Junk), Warlord's Shoulder (Warlord), Celestial Sphere (God) |
 | Ball joints | Tough | 40% more health | 40% heavier | Deep armored cup | Trailer Ball (Salvage), Titan Socket (Siege), Black Pearl (Forbidden) |
 | Ball joints | Light | 40% lighter | 25% less health | Small ball, open claws | Steering Knuckle (Street), Planet Socket (Colossus), Rupture Socket (Cataclysm) |
 | Ball joints | Wide | Guns behind it reach 15 degrees further | 25% less health | Shallow cup, most of the ball shows | Swivel Guard (Riot), Gimbal Mount (Military), Orbit Socket (Extinction) |
-| Arms | Arm | Nothing special | Nothing | Inner frame, one piston | Digger Arm (Junk), Loader Arm (Military), Hand of God (God) |
-| Arms | Tough | 35% more health | 40% heavier | Armor all around | Engine Hoist (Salvage), Titan Arm (Colossus), Forbidden Reach (Forbidden) |
-| Arms | Light | 40% lighter | 25% less health | Open truss, cables | Tow Arm (Street), Conqueror Arm (Warlord), Reaper Arm (Extinction) |
-| Arms | Swinger | **Follow-through:** all punches deal 10% more damage | 15% less health | Big piston along the arm | Barricade Arm (Riot), Wrecking Arm (Siege), Cataclysm Arm (Cataclysm) |
-| Tails | Tail | Nothing special | Nothing | Simple links | Chain Tail (Junk), Leviathan Tail (Colossus), Serpent of Heaven (God) |
-| Tails | Tough | 35% more health | 40% heavier | Armored links | Lockdown Tail (Riot), Anchor Chain (Siege), Ouroboros (Forbidden) |
-| Tails | Light | 40% lighter | 25% less health | Thin cable and rings | Cable Tail (Salvage), Tether Tail (Military), Meteor Trail (Extinction) |
-| Tails | Spiked | Deals three times the collision damage of a plain tail | 20% less health | Spikes along the links | Bike Chain (Street), Warlord's Whip (Warlord), Aftershock (Cataclysm) |
 | Blinks | Blink | Nothing special | Nothing | Ring of coils around an empty middle | Fuse Box (Junk), Ambush (Warlord), Vanishing Point (Extinction) |
 | Blinks | Long jump | Jumps 40% further | Takes 30% longer to work again | Tall stack of coils | Slingshot (Salvage), Seven-League Boot (Colossus), Rift Jumper (Cataclysm) |
 | Blinks | Quick charge | Works again 30% sooner | Jumps 25% less far | Small coil, big cooling fins | Shortcut (Street), Quickstep (Military), Elsewhere (Forbidden) |
@@ -1313,12 +1299,12 @@ The body blocks are listed once, as medium. The other kinds have the numbers in 
 | EMPs | Fast cycle | Works again 30% sooner | Reaches 25% less far | Small dome, capacitors around it | Stun Baton (Riot), Bell Ringer (Siege), Solar Flare (Cataclysm) |
 | Thrusters | Thruster | Nothing special | Nothing | One nozzle | Water Heater (Junk), Warhorse (Warlord), Starburner (Forbidden) |
 | Thrusters | Burner | 30% more thrust | 40% less health | Wide nozzle, open fuel lines | Nitro Bottle (Street), Afterburner (Military), Eruption (Cataclysm) |
-| Thrusters | Light | 40% lighter | 15% less thrust | Slim, no casing | Welding Tank (Salvage), Volcano Vent (Colossus), Wings of Light (God) |
+| Thrusters | Rocket fist | **Follow-through:** all punches deal 10% more damage | 15% less thrust | Slim, no casing | Welding Tank (Salvage), Volcano Vent (Colossus), Wings of Light (God) |
 | Thrusters | Ramjet | **Ramjet:** collisions deal 10% more damage while boosting | 15% less thrust | Intake in front, long body | Sprint Burner (Riot), Siege Rocket (Siege), Falling Star (Extinction) |
 | Hover stabilizers | Stabilizer | Leaves 25% of a spin | Nothing | One spinning drum | Washing Drum (Junk), Counterweight (Siege), Divine Balance (God) |
 | Hover stabilizers | Strong | Leaves 10% of a spin | 60% heavier | Two heavy rings | Disc Brake (Street), Gyroscope (Military), Still Point (Extinction) |
-| Hover stabilizers | Light | 40% lighter | Leaves 35% of a spin | Thin open ring | Steady Hand (Riot), War Compass (Warlord), Dead Center (Forbidden) |
-| Hover stabilizers | Loose | Leaves half of a spin, for builds that want to spin a little. 40% more health | Holds the mech steady the least | Ring that hangs loose in its frame | Flywheel (Salvage), Keystone (Colossus), Eye of the Storm (Cataclysm) |
+| Hover stabilizers | Overclocked | **Overclock:** all weapons reload 5% faster | Leaves 35% of a spin | Thin open ring | Steady Hand (Riot), War Compass (Warlord), Dead Center (Forbidden) |
+| Hover stabilizers | Balanced | **Balance:** the mech turns 10% faster | Leaves half of a spin | Ring that hangs loose in its frame | Flywheel (Salvage), Keystone (Colossus), Eye of the Storm (Cataclysm) |
 | Shields | Shield | Nothing special | Nothing | Emitter on a base | Microwave (Junk), Mountain Heart (Colossus), Sanctuary (God) |
 | Shields | Big | 30% stronger | 60% heavier | Large dish | Riot Screen (Riot), Rampart (Siege), Stormwall (Cataclysm) |
 | Shields | Light | 40% lighter | 20% weaker | Small open emitter | Satellite Dish (Salvage), Radar Dome (Military), Untouchable (Forbidden) |
@@ -1442,7 +1428,7 @@ Robocraft moved its progression to loot crates in 2016 and [removed them all in 
 
 **The four free crates**
 
-Each crate holds one main part, rolled from the table, and three smaller parts of the crate's lowest grade. Each of the three is a beam, a ram plate, a hinge, a ball joint, an arm or a tail, all equally likely. Until 2026-12-22 they were structure parts, but body blocks left the crates when they became free. The new list is Claude's choice. The chance of each grade stays the same.
+Each crate holds one main part, rolled from the table, and three smaller parts of the crate's lowest grade. Each of the three is a ram plate, a ball joint, a thruster or a hover stabilizer, all equally likely. Until 2026-12-22 they were structure parts, but body blocks left the crates when they became free, and beams, hinges, arms and tails left the game. The new list is Claude's choice. The chance of each grade stays the same.
 
 | Grade | Rustbox | Lockbox | Warden Crate | Doomsday Crate |
 | --- | --- | --- | --- | --- |
@@ -1495,7 +1481,7 @@ There is no Doomsday guarantee for free crates since 2026-12-21: it counted the 
 - **Pictures of a crate come from its model.** Where the screen needs an image, it is a render of the model, not a separate drawing. Scrap isn't a crate and keeps its icon.
 - Claude's choices, not Justin's: that a better crate looks more valuable, and that the opening shows the model.
 
-**Choosing a type:** before opening a crate, the player picks weapon, movement, structure or utility, and the main part is of that type. CPUs count as structure, and joints and arms count as utility. Every kind of part within the type is just as likely, and so is every [design](#several-designs-in-each-grade) of that kind.
+**Choosing a type:** before opening a crate, the player picks weapon, movement or utility, and the main part is of that type. Ram plates and joints count as utility, because only ram plates were left of the structure parts that crates give (Claude's choice). Every kind of part within the type is just as likely, and so is every [design](#several-designs-in-each-grade) of that kind.
 
 **What free players can expect from crates,** from a simulation of 4,000 players for each row. It leaves out achievements, daily contracts, levels, the Scrap store and crates bought with Scrap:
 
@@ -1637,7 +1623,7 @@ Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and lef
 | 5 Military | 9,600 | 6 |
 | 6 Siege | 24,000 | 15 |
 
-- Structure parts, joints, arms and tails cost half, because every crate comes with three of them. Joints, arms and tails cost the full price until 2026-12-22. They joined the smaller parts in crates that day, and at the full price a Lockbox would give back over half of its price in spare parts (Claude's choice).
+- Ram plates, ball joints, thrusters and hover stabilizers cost half, because every crate comes with three of them. At the full price a crate could give back too much of its price in spare parts (Claude's choice).
 - A spare part sells for a quarter of its price. Parts that a saved build needs can't be sold, and parts of grade 7 and up have no Scrap price, so they can't be sold either.
 - These are starting values. Justin asked on 2026-12-18 to scale them up with the bigger fight payouts.
 
@@ -1688,7 +1674,7 @@ Justin agreed on 2026-12-20 to a pass with a free track for everyone and a paid 
 | 30 | 1 Military shield |
 | 35 | 2 Riot blades |
 | 40 | 1 Military missile launcher |
-| 45 | 2 Riot beams |
+| 45 | 2 Riot ram plates |
 | 50 | 1 Siege cannon |
 
 - **Premium track:** parts, palettes, finishes, emotes, kill banners and pilot outfits of the season's theme. The shop never sells them. Justin decided on 2026-12-20 that the pass includes parts. They are [paid-only parts](#paid-only-parts): each one has a normal version that every player can earn, and is at most 5% better in a stat.
@@ -1989,7 +1975,7 @@ Robocraft, the main inspiration, tried loot crates as its part source and remove
 | Game                                                                                                    | What its makers did                                                                                                                                                                                                                                                                        | My read for this game                                                                                                        |
 | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
 | [Robocraft](https://en.wikipedia.org/wiki/Robocraft)                                                     | Removed loot crates on June 19, 2018 and brought back a tech tree where players choose their unlocks. Freejam's CEO wrote that the studio had been too slow to hear how much players disliked crates ([Freejam, April 2018](https://www.moddb.com/news/no-more-crates-community-feedback)). | Level unlocks and the store are the main path. Boxes are a bonus.                                                            |
-| [Robocraft](https://en.wikipedia.org/wiki/Robocraft)                                                     | Gave every robot a fixed CPU budget. Later removed pilot seats and destroyed a robot once 75% of its CPU was gone.                                                                                                                                                                         | Use Power as a measure with brackets instead of a fixed budget (decision 5). Use the same 75% rule (decision 4). Robocraft's "CPU" was a build budget; in this game the CPU is a part.                                                    |
+| [Robocraft](https://en.wikipedia.org/wiki/Robocraft)                                                     | Gave every robot a fixed CPU budget. Later removed pilot seats and destroyed a robot once 75% of its CPU was gone.                                                                                                                                                                         | Use Power as a measure with brackets instead of a fixed budget (decision 5). Use the same 75% rule (decision 4). Robocraft's "CPU" was a build budget, not a part.                                                    |
 | [League of Legends](https://gamegene.app/en/library/records/claims/0950d0a3-1b4f-431e-b6de-9245ced8f766) | Riot's Marc Merrill said in 2009 that power would not be sold directly, because the biggest wallet would get an edge.                                                                                                                                                                      | This game allows a small edge, so the cap on paid-only parts has to hold (decision 1).                                       |
 | [Clash Royale](https://gamegene.app/en/library/records/claims/f9875841-885c-472a-830f-98867f8cce12)      | Supercell's Stefan Engblom gives every card a counter, and every counter its own counter, so no deck stays on top.                                                                                                                                                                         | Free-form builders drift toward one best build. Justin chose soft counters instead on 2026-12-19: [range, speed and a few weapons with a job](#combat-and-damage). |
 
@@ -2020,7 +2006,7 @@ The MVP answers one question: is it fun to build an odd mech and smash it into s
 
 The MVP is a test build, so it doesn't need every grade. Before the game opens to the public, every kind of part it launches with needs all 12.
 
-The 20 MVP parts: 1 CPU, 4 structure, 5 movement (one of each type), 2 joints, 2 arms, 4 weapons, 2 utility (thruster and hover stabilizer).
+The MVP was planned with 20 parts. The CPU, the beam, the hinge, the arm and the tail among them left the game on 2026-12-22. What is left: 3 structure, 5 movement (one of each type), 1 joint, 4 weapons, 2 utility (thruster and hover stabilizer).
 
 Power brackets come right after the MVP and before the game opens to the public.
 
@@ -2039,7 +2025,7 @@ Justin settled every row on 2026-12-18. To change one, tell your agent and updat
 | 1 | Can paid-only parts have their own stats? | Yes, with a small capped advantage: any number of stats, each 5% better at most.                 | Justin wants paid-only parts to be worth buying without letting money decide fights. The risk is that players call the game pay-to-win, so the cap must hold and be shown openly. | Decided 2026-12-18: 5% at most per stat, with no limit on how many stats. Parts can have passives, and the same passive never stacks |
 | 2 | How do mechs move? | With ready-made movement parts that animate themselves, while the game moves the body as one object. | Building is simpler, any shape stays drivable, and it is the lightest option for the server. | Decided 2026-12-17: ready-made movement parts |
 | 3 | One life or respawns?                     | One life per match. A dead pilot is cloned and waits in the hangar until the next match. | It follows from Justin's hangar and airlock design. The risk is a long wait after an early loss, which the practice arena and spectating soften.                                                | Decided 2026-12-17: one life                                                |
-| 4 | What destroys a mech? | Losing 75% of its Power in parts. It explodes at 25% or less. | Robocraft moved to the same rule. If one part decided the fight, everyone would aim only at that part. | Decided 2026-12-17: 75% of Power lost. The CPU can be destroyed without ending the fight |
+| 4 | What destroys a mech? | Losing 75% of its Power in parts. It explodes at 25% or less. | Robocraft moved to the same rule. If one part decided the fight, everyone would aim only at that part. | Decided 2026-12-17: 75% of Power lost. There is no CPU since 2026-12-22 |
 | 5 | Is there a build budget? | No. Power measures a mech and sorts it into a bracket. Only size and part limits stop a build. | Justin wants players to build with whatever parts they own. Brackets keep new players away from mega mechs. The risk is splitting the players too thin. | Decided 2026-12-18: no cap, Power brackets instead. Destroying a weaker mech pays less and a stronger one pays more |
 | 6 | Does copying a build give its parts? | No. Copied builds use owned parts, with missing ones shown as ghosts to unlock. | Giving parts would skip levels, the store and paid parts, and make the archive a free way around progression. | Decided 2026-12-18: no, unowned parts are ghosts |
 | 7 | What ranks the leaderboard? | Each player's own match score, on one board for all levels, reset weekly. | A weekly reset gives new players a chance at the top, and match score already rewards fighting rather than hiding. | Decided 2026-12-18: weekly match score on one board for everyone, with rewards for the top players |

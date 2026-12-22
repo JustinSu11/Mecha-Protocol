@@ -15,11 +15,9 @@ local PartBlock = {}
 
 -- Block colors for parts that have no model yet.
 local COLORS: { [Parts.Kind]: Color3 } = {
-	Cpu = Color3.fromRGB(230, 190, 60),
 	Structure = Color3.fromRGB(130, 130, 135),
 	Movement = Color3.fromRGB(70, 110, 170),
 	Joint = Color3.fromRGB(170, 120, 70),
-	Arm = Color3.fromRGB(150, 95, 60),
 	Weapon = Color3.fromRGB(180, 60, 50),
 	Utility = Color3.fromRGB(80, 150, 90),
 }
@@ -372,7 +370,7 @@ local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: n
 	block.Transparency = 1
 end
 
--- Where a part sits in its mech, measured from the CPU.
+-- Where a part sits in its mech, measured from the middle of the mech.
 function PartBlock.frame(spot: MechLayout.Spot): CFrame
 	local p, r, u, b = spot.position, spot.right, spot.up, spot.back
 	return CFrame.new(p.x, p.y, p.z, r.x, u.x, b.x, r.y, u.y, b.y, r.z, u.z, b.z)

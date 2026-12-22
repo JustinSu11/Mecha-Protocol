@@ -24,7 +24,7 @@ local wrong: { unknown } =
 	{ 5, {}, { 1, 2 }, { 1, 2, 999 }, { 1, 2, -1 }, { 1, 2, 1.5 }, { 1, 2, "3" }, { 1, 2, 3, 999 }, { 1, 2, 3, 4, 5 } }
 for _, bad in wrong do
 	assert(Paint.read(bad) == nil, "Read a bad coat")
-	assert(BuildRules.read({ { id = "JunkCpu", paint = bad } }) == nil, "Read a build with a bad coat")
+	assert(BuildRules.read({ { id = "JunkFrame", paint = bad } }) == nil, "Read a build with a bad coat")
 end
 
 -- One part, one channel. Everything else stays as it was.
@@ -99,8 +99,8 @@ local readBack = BuildRules.read(glowing)
 assert(readBack and readBack[3].finish == 3 and readBack[4].finish == nil)
 local badFinishes: { unknown } = { -1, 8, 1.5, "1", {}, true }
 for _, bad in badFinishes do
-	assert(BuildRules.read({ { id = "JunkCpu", finish = bad } }) == nil, "Read a build with a bad finish")
+	assert(BuildRules.read({ { id = "JunkFrame", finish = bad } }) == nil, "Read a build with a bad finish")
 end
-assert(BuildRules.read({ { id = "JunkCpu", finish = 0 } }))
+assert(BuildRules.read({ { id = "JunkFrame", finish = 0 } }))
 
 print("ok: the palette, bad coats, painting one part or all, coats, saved schemes, finishes and keeping paint")
