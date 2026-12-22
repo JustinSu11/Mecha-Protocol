@@ -166,6 +166,22 @@ Players get a title for the days they played ([Pilot ranks](DESIGN.md#pilot-rank
 
 Send me a picture of it.
 
+### D12221722. Smoke and hull of two showpieces: sync `dev`, then look once
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 17:22 UTC, by Claude
+- **Updated:** 2026-12-22 17:22 UTC
+- **Reply:**
+
+You asked to keep Dead Star's dark red pools in the light version. It has them now, and its hull is brown instead of blue. Both models are in the shared place since version 264. Slow Burn's smoke is thicker and paler, which is code only.
+
+1. **Sync `dev`** once #959 is merged.
+2. **Look at a wheel** (`ForbiddenWheel2`) from the player's camera, standing and driving.
+3. **Look at a thruster** (`ForbiddenThruster2`) up close and from far away, in the sun and in the shade.
+
+**How we know it works:** pale smoke shows above each close wheel without hiding it, the hull reads brown, and the star looks about equally dark up close and far away.
+
 ### D12221226. Dead Star, the seventh showpiece: sync `dev`, then judge the look
 
 - **Owner:** Danny's agent
