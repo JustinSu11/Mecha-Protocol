@@ -29,6 +29,16 @@ roblox.implementProperty("Instance", "Destroying", function()
 	return { Once = nothing }
 end, nothing)
 
+-- What waits for the end of the moment, as task.defer does.
+local deferred: { () -> () } = {}
+local function finishMoment()
+	local now = deferred
+	deferred = {}
+	for _, run in now do
+		run()
+	end
+end
+
 local world = Instance.new("Model")
 local loaded: { [string]: any } = {}
 local load: (path: string) -> any
@@ -65,7 +75,14 @@ function load(path: string): any
 			},
 			script = { Parent = folder("src/server") },
 			workspace = world,
-			task = { spawn = nothing, delay = nothing, wait = nothing },
+			task = {
+				spawn = nothing,
+				delay = nothing,
+				wait = nothing,
+				defer = function(run: () -> ())
+					table.insert(deferred, run)
+				end,
+			},
 			require = function(module: any)
 				return load(if type(module) == "string" then `src/shared/{string.sub(module, 3)}` else module.path)
 			end,
@@ -187,6 +204,54 @@ for _, item in world:GetChildren() do
 	end
 end
 assert(MechHealth.hitPart(mech, target.index, 5, shooter, "Shot") == 0, "A lost part takes no more damage")
+
+-- A repaired cube shares a block again, so a repaired mech costs no more to move than a new one.
+local fixed = spawnMech()
+local fresh = #blocksOf(fixed)
+local hurt = 0
+for index, placed in build do
+	if placed.id == "JunkCube" and index % 9 == 0 then
+		MechHealth.hitPart(fixed, index, health, shooter, "Shot")
+		hurt += 1
+	end
+end
+assert(hurt > 20 and count(covered(fixed)) < #build, "Cubes all over the mech broke off")
+local rounds = 0
+while MechHealth.condition(fixed) < 1 and rounds < 5000 do
+	rounds += 1
+	MechHealth.repair(fixed, 1, math.huge)
+	covered(fixed)
+end
+assert(count(covered(fixed)) == #build, "Every part is back")
+assert(#blocksOf(fixed) <= fresh * 1.25, `{fresh} blocks became {#blocksOf(fixed)} after the repair`)
+finishMoment()
+fixed:Destroy()
+
+-- One blast that breaks many cubes works out how the mech moves once, not once for each cube.
+local MechStats = load("src/shared/MechStats")
+local realStats, worked = MechStats.of, 0
+MechStats.of = function(...)
+	worked += 1
+	return realStats(...)
+end
+local blasted = spawnMech()
+worked = 0
+local power = blasted:GetAttribute("PowerLeft")
+for index, placed in build do
+	if placed.id == "JunkCube" and index % 20 == 0 then
+		MechHealth.hitPart(blasted, index, health, shooter, "Shot")
+	end
+end
+finishMoment()
+assert(blasted:GetAttribute("PowerLeft") < power, "The blast broke cubes off")
+assert(worked == 1, `The blast worked out how the mech moves {worked} times`)
+local kept = {}
+for index in build do
+	kept[index] = covered(blasted)[index] ~= nil
+end
+assert(math.abs(blasted:GetAttribute("Speed") - realStats(build, kept).speed) < 1e-3, "Its speed fits what is left")
+MechStats.of = realStats
+blasted:Destroy()
 
 -- Shoot the whole mech to pieces, part by part. No part is ever in two blocks, and the mech explodes in the end.
 local fought = 0
