@@ -21,7 +21,8 @@ local TOP_SPEED = 300
 
 -- How each mech moved before the latest physics step. A hit has already slowed it down by the time Touched runs.
 local before: { [Model]: Motion } = {}
-local lastHit: { [BasePart]: { [BasePart]: number } } = {}
+-- By the two mechs and the places of the two parts in their builds, because a cube's block changes when others break.
+local lastHit: { [Model]: { [Model]: { [string]: number } } } = {}
 
 -- Tells every device where two parts hurt each other and how hard, for the sparks. One that gets lost doesn't matter.
 local clashes = Instance.new("UnreliableRemoteEvent")
@@ -79,6 +80,24 @@ local function shreds(striker: BasePart): boolean
 	return passive ~= nil and passive.name == "Shred"
 end
 
+type Clash = { mech: Model, index: number, damage: number, by: Model, with: BasePart }
+
+-- Whether these two parts haven't traded damage a moment ago. Touched runs once for each side, so both remember it.
+local function isNew(mech: Model, index: number, otherMech: Model, otherIndex: number, now: number): boolean
+	local hits, otherHits = lastHit[mech], lastHit[otherMech]
+	if not hits or not otherHits then
+		return false
+	end
+	local on, otherOn = hits[otherMech] or {}, otherHits[mech] or {}
+	hits[otherMech], otherHits[mech] = on, otherOn
+	local key = `{index} {otherIndex}`
+	if now - (on[key] or 0) < REPEAT_AFTER then
+		return false
+	end
+	on[key], otherOn[`{otherIndex} {index}`] = now, now
+	return true
+end
+
 local function touched(mech: Model, block: BasePart, other: BasePart)
 	local otherMech = other.Parent
 	if not otherMech or not otherMech:IsA("Model") or otherMech == mech then
@@ -96,46 +115,47 @@ local function touched(mech: Model, block: BasePart, other: BasePart)
 		return
 	end
 	local part, otherPart = Parts.list[block.Name], Parts.list[other.Name]
-	local line = other.Position - block.Position
-	if not part or not otherPart or line.Magnitude < 0.01 then
+	if not part or not otherPart then
 		return
 	end
+	-- Both sides are worked out for every two parts that touch before any gets damaged, because a hit can destroy a mech.
+	local hits: { Clash } = {}
+	local hardest, spot = 0, block.Position
 	local now = os.clock()
-	local hits, otherHits = lastHit[block], lastHit[other]
-	if not hits or not otherHits or now - (hits[other] or 0) < REPEAT_AFTER then
-		return
-	end
-	-- Touched runs once for each side, so both remember the hit.
-	hits[other] = now
-	otherHits[block] = now
-
-	local toward = line.Unit
-	local at = Contact.between(block.CFrame, block.Size, other.CFrame, other.Size)
-	local damage, otherDamage = Damage.clash(
-		part,
-		otherPart,
-		approach(mech, at, toward),
-		approach(otherMech, at, -toward),
-		shareDealt(mech),
-		shareDealt(otherMech)
-	)
-	-- Both are worked out first, because a hit can destroy a mech.
-	damage *= shareTaken(mech)
-	otherDamage *= shareTaken(otherMech)
-	local hardest = math.max(damage, otherDamage)
-	if hardest > 0 then
-		clashes:FireAllClients(at, hardest)
-	end
-	if damage > 0 then
-		MechHealth.hit(block, damage, otherMech, meansOf(other))
-		if shreds(other) then
-			MechHealth.shred(block)
+	for _, pair in Contact.pairs(MechHealth.boxes(block), MechHealth.boxes(other)) do
+		local line = pair.other.frame.Position - pair.one.frame.Position
+		if line.Magnitude < 0.01 or not isNew(mech, pair.one.index, otherMech, pair.other.index, now) then
+			continue
 		end
+		local toward = line.Unit
+		local damage, otherDamage = Damage.clash(
+			part,
+			otherPart,
+			approach(mech, pair.at, toward),
+			approach(otherMech, pair.at, -toward),
+			shareDealt(mech),
+			shareDealt(otherMech)
+		)
+		damage *= shareTaken(mech)
+		otherDamage *= shareTaken(otherMech)
+		if math.max(damage, otherDamage) > hardest then
+			hardest, spot = math.max(damage, otherDamage), pair.at
+		end
+		table.insert(hits, { mech = mech, index = pair.one.index, damage = damage, by = otherMech, with = other })
+		table.insert(
+			hits,
+			{ mech = otherMech, index = pair.other.index, damage = otherDamage, by = mech, with = block }
+		)
 	end
-	if otherDamage > 0 then
-		MechHealth.hit(other, otherDamage, mech, meansOf(block))
-		if shreds(block) then
-			MechHealth.shred(other)
+	if hardest > 0 then
+		clashes:FireAllClients(spot, hardest)
+	end
+	for _, hit in hits do
+		if hit.damage > 0 then
+			MechHealth.hitPart(hit.mech, hit.index, hit.damage, hit.by, meansOf(hit.with))
+			if shreds(hit.with) then
+				MechHealth.shred(hit.mech, hit.index)
+			end
 		end
 	end
 end
@@ -143,19 +163,21 @@ end
 -- Call once for every mech that can fight, after MechHealth.add.
 function Collisions.add(mech: Model)
 	before[mech] = { position = mech:GetPivot().Position, velocity = Vector3.zero, spin = Vector3.zero }
+	lastHit[mech] = {}
 	mech.Destroying:Once(function()
-		before[mech] = nil
+		before[mech], lastHit[mech] = nil, nil
+		for _, hits in lastHit do
+			hits[mech] = nil
+		end
 	end)
 	local function watch(block: Instance)
 		if block:IsA("BasePart") and block:GetAttribute("Index") ~= nil then
-			lastHit[block] = {}
 			local touching = block.Touched:Connect(function(other)
 				touched(mech, block, other)
 			end)
 			-- Broken parts leave the mech, and they can't hurt anyone.
 			block:GetPropertyChangedSignal("Parent"):Once(function()
 				touching:Disconnect()
-				lastHit[block] = nil
 			end)
 		end
 	end

@@ -82,7 +82,11 @@ local function anyPart(target: Model): BasePart?
 	local parts: { BasePart } = {}
 	for _, block in target:GetChildren() do
 		if block:IsA("BasePart") and block:GetAttribute("Index") ~= nil then
-			table.insert(parts, block)
+			-- Cubes can share a block, and each of them counts.
+			local cubes = block:GetAttribute("Cubes")
+			for _ = 1, if typeof(cubes) == "number" then cubes else 1 do
+				table.insert(parts, block)
+			end
 		end
 	end
 	return if #parts > 0 then parts[random:NextInteger(1, #parts)] else nil
