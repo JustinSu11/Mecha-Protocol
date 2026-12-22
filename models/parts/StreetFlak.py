@@ -1,48 +1,80 @@
-"""Pigeon Chaser: the Street flak gun. Long thin barrels and a ring sight, with bird spikes on every ledge and a
-weather vane."""
+"""Pigeon Chaser: the Street flak gun. The water tank of a city roof stands on the breech, with spikes everywhere a pigeon could sit."""
 
 import math
 
-from kit.flak import at, base, roof
-from kit.kit import Part, box
-from kit.weapon import collar, flank, flank_slab, front, right, top
+from mathutils import Vector
+
+from kit.blend import FLAT, scars
+from kit.flak import at, base, guns, ring_sight
+from kit.kit import Part
+from kit.weapon import collar, top
 
 GRADE = "Street"
+STYLE = "High angle"
+#         weathered boards, roof teal, brick orange, black iron, bare steel
+COLORS = ("#8c7458", "#3f6f72", "#b4582f", "#1c1d1f", "#9a9d9e")
+MID = -10.2
 
 
 def build():
-    p = Part("StreetFlak", (12, 30, 14), seed=507)
-    eight = [(math.cos(math.pi / 8 + math.pi / 4 * i) * 5.5, math.sin(math.pi / 8 + math.pi / 4 * i) * 5.5) for i in range(8)]
-    base(p, "High angle", eight, eight, (1, 1))
-    roof(p, -11.4, -4.2, chips=1)
-    p.armor("Primary", top(4.0), [(-3.0, -1.8), (-1.2, -1.8), (-1.2, 3.2), (-3.0, 2.2)], 0.7, layer=None)
-    p.armor("Primary", top(4.0), [(1.2, -1.8), (3.0, -1.8), (3.0, 2.2), (1.2, 3.2)], 0.7, layer=None)
-    r = p.random
-    # The spikes, in rows on the roof and on the barrels.
-    for x in (-2.6, 2.6):
-        for i in range(7):
-            y = -10.8 + i * 0.95
-            p.horn("Accent", [(x, y, 4.7), (x + r.uniform(-0.25, 0.25), y + 0.2, 5.6), (x * 1.12, y + r.uniform(-0.3, 0.5), 6.6)], [0.16, 0.13, 0.03], 6)
-    for s in (1, -1):
-        with p.placed(at(s * 2.0)):
-            collar(p, "Primary", -0.6, 1.4, 0.95, 0.95, 0.65, sides=8, chamfer=0.16)
-            collar(p, "Primary", 9.6, 10.8, 0.75, 0.75, 0.5, sides=22)
-            collar(p, "Accent", 11.2, 11.6, 0.75, 0.75, 0.42, sides=22)
-            p.slab("Accent", top(1.15), box(-0.3, 2.0, 0.3, 8.2, 0.1), 0.2, 0.05)
-            for i in range(6):
-                y = 2.6 + i * 1.0
-                p.horn("Accent", [(0, y, 1.2), (0.1 * s, y + 0.1, 1.9), (0.3 * s, y + 0.3, 2.6)], [0.13, 0.1, 0.03], 6)
-            for i in range(5):
-                for a in (0.0, math.pi):
-                    p.turned("Detail", (math.cos(a) * 1.0, 2.6 + i * 1.2, 0), (math.cos(a) * 1.27, 2.6 + i * 1.2, 0), [(0, 0.3), (0.6, 0.3), (1, 0.18)], 12)
-    # The weather vane at the back: an arrow with a tail and a crossbar.
-    p.turned("Accent", (0, -8.0, 4.8), (0, -8.0, 6.2), [(0, 0.5), (0.1, 0.5), (0.2, 0.18), (0.8, 0.18), (0.85, 0.32), (1, 0.28)], 12)
-    vane = [(-11.2, 5.7), (-10.4, 6.2), (-11.2, 6.75), (-9.9, 6.75), (-9.4, 6.35), (-6.4, 6.35), (-6.4, 6.8), (-5.0, 6.2), (-6.4, 5.65), (-6.4, 6.05), (-9.4, 6.05), (-9.9, 5.7)]
-    p.slab("Primary", right(-0.17), vane[::-1], 0.34, 0.05, both=True)
-    flank(p, 3.0, [(-11.6, -2.6), (-10.6, -3.6), (-6.2, -3.6), (-6.2, 3.4), (-10.6, 3.4), (-11.6, 2.4)], 1.1, chips=1)
-    flank_slab(p, "Accent", 4.05, [(-10.2, -0.5), (-8.0, -0.5), (-8.0, -1.4), (-6.7, 0), (-8.0, 1.4), (-8.0, 0.5), (-10.2, 0.5)], 0.3, 0.08)
-    p.slab("Primary", front(5.2), box(-3.0, 1.3, 3.0, 3.6, 0.8), 0.8, 0.2)
-    p.slab("Primary", front(5.2), box(-3.0, -3.6, 3.0, -1.3, 0.8), 0.8, 0.2)
-    p.hose([(1.6, -12.6, -2.2), (2.8, -13.4, -3.4), (2.8, -9.6, -4.8), (1.8, -7.0, -4.0)], 0.26)
-    p.hose([(-1.6, -12.6, -2.2), (-2.8, -13.4, -3.4), (-2.8, -9.6, -4.8), (-1.8, -7.0, -4.0)], 0.26)
+    p = Part("StreetFlak", (12, 30, 14), seed=605)
+    base(p, "Secondary", "Detail", "Detail", back=-8.0)
+    with p.group("Upper and lower shell"):
+        scars(p, top(4.72, -4.6), 1.5, 0.5, 4, "Detail")
+    with p.group("Two long pipes"):
+        places = guns(p, STYLE, ("Accent", [(4.8, 1.2), (5.2, 1.4), (7.0, 1.4), (7.2, 0.95), (13.4, 0.85), (13.6, 1.15), (14.7, 1.15), (15, 1.0)]), 11.0, 20)
+        for x, z in places:
+            with p.placed(at(x, z)):
+                for y in (8.4, 10.8, 13.0):
+                    collar(p, "Hardware", y, y + 0.4, 0.86, 0.86, 0.22, sides=20)
+    with p.group("Bird spikes"):
+        for x, z in places:
+            with p.placed(at(x, z)):
+                p.slab("Hardware", top(0.8), [(-0.25, 7.4), (0.25, 7.4), (0.25, 13.3), (-0.25, 13.3)], 0.25, 0.05)
+                for k in range(9):
+                    for s in (-1, 1):
+                        y = 7.8 + 0.62 * k
+                        p.turned("Detail", (0, y, 0.95), (s * 0.75, y + 0.1, 2.7), [(0, 0.09), (1, 0.03)], 5)
+    with p.group("Wooden water tank"):
+        p.turned("Hardware", (0, MID, -3.0), (0, MID, 3.6), [(0, 3.75), (1, 3.75)], 24)
+        n = 22
+        for k in range(n):
+            a = math.tau * k / n
+            d, t = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+            c = Vector((0, MID, 0)) + d * 3.95
+            low = -3.1 - 0.25 * (k % 3 == 1)
+            p.bent("Primary", [c + Vector((0, 0, low)), c + Vector((0, 0, 3.7))], [1.04, 1.04], 0.5, t, 0.09)
+        for z in (-2.2, -0.6, 1.0, 2.6):
+            p.turned("Hardware", (0, MID, z), (0, MID, z + 0.3), [(0, 4.28), (0.2, 4.4), (0.8, 4.4), (1, 4.28)], 32)
+    with p.group("Pointed roof"):
+        n = 12
+        for k in range(n):
+            a0, a1 = math.tau * k / n, math.tau * (k + 1) / n
+            rings = []
+            for r, z in ((4.6, 3.5), (0.35, 6.3)):
+                row = [(math.cos(a) * r, MID + math.sin(a) * r, z) for a in (a0 + 0.012, a1 - 0.012)]
+                rings.append(row + [(x, y, q - 0.35) for x, y, q in reversed(row)])
+            p.loft("Secondary", FLAT, rings)
+            a = Vector((math.cos(a0) * 4.62, MID + math.sin(a0) * 4.62, 3.55))
+            p.turned("Accent", a, (math.cos(a0) * 0.3, MID + math.sin(a0) * 0.3, 6.35), [(0, 0.2), (1, 0.12)], 6)
+        p.turned("Accent", (0, MID, 5.9), (0, MID, 7.0), [(0, 0.55), (0.5, 0.45), (0.6, 0.2), (1, 0.05)], 12)
+    with p.group("Iron legs under the tank"):
+        for k in range(4):
+            a = math.tau * (k + 0.5) / 4
+            t, f = Vector((math.cos(a) * 3.0, MID + math.sin(a) * 3.0, -3.0)), Vector((math.cos(a) * 3.9, MID + math.sin(a) * 3.9, -6.8))
+            p.turned("Hardware", f, t, [(0, 0.55), (0.06, 0.55), (0.08, 0.34), (1, 0.34)], 8)
+            b = math.tau * (k + 1.5) / 4
+            t2, f2 = Vector((math.cos(b) * 3.0, MID + math.sin(b) * 3.0, -3.0)), Vector((math.cos(b) * 3.9, MID + math.sin(b) * 3.9, -6.9))
+            for q0, q1 in ((f, t2), (f2, t)):
+                p.turned("Hardware", q0.lerp(q1, 0.06), q0.lerp(q1, 0.94), [(0, 0.16), (1, 0.16)], 6)
+        p.turned("Hardware", (0, MID, -3.5), (0, MID, -2.9), [(0, 3.4), (1, 3.7)], 24)
+    with p.group("Ladder to the hatch"):
+        for y in (-0.7, 0.7):
+            p.turned("Detail", (4.75, MID + y, -4.4), (4.75, MID + y, 3.6), [(0, 0.14), (1, 0.14)], 6)
+            for z in (-2.0, 1.2):
+                p.turned("Detail", (4.1, MID + y, z), (4.8, MID + y, z), [(0, 0.12), (1, 0.12)], 6)
+        for k in range(8):
+            p.turned("Detail", (4.75, MID - 0.75, -4.0 + k), (4.75, MID + 0.75, -4.0 + k), [(0, 0.1), (1, 0.1)], 5)
+    with p.group("Ring sight"):
+        ring_sight(p, "Accent", 1.6, 5.6, 1.2)
     return p

@@ -51,20 +51,72 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
-### D194. Judge the twelve splash launchers and recheck two railguns
+### D195. Build the new mech dock on Dock01
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 00:43 UTC, by Claude
+- **Updated:** 2026-12-22 00:43 UTC
+- **Reply:** none yet
+
+Please take the last step of [the new mech dock](maps/dock-design.md). It needs Studio, and Claude can't make a local copy of the place without someone at Justin's PC. Everything else is ready on `dev`.
+
+**What Justin approved on 2026-12-21:** they saw [the mock-up](maps/dock-mockup.jpg) and answered "Yeah go". That covers the new dock on Dock01 and the wall of Bay01 behind it. The other 31 docks wait until Justin has walked through this one. Their words on the walkways: "The catwalk needs to make sense. Look at what other mech references have for catwalks, evangelion, pacific rim, gundam, etc."
+
+**In a private copy first:**
+
+1. Sync `dev`. The dock needs `DockPlan` and both `DockAccess` scripts. They do nothing at a dock without the new pieces.
+2. Put `dock.luau`, `dock_meshes.luau`, `materials.luau` and `hangar_texture_ids.luau` from `models/map/` in as temporary modules, and run this from the command bar. `ids` is every `Dock...` line of `models/assets.json`. All 66 meshes and the pictures are uploaded, so please don't upload them again.
+
+   ```lua
+   local ring = workspace.SoloYard.HangarRing
+   local dock, bay = ring.Docks.Dock01, ring.Concourse.Bay01
+   local plan = require(game.ReplicatedStorage.Shared.DockPlan)
+   require(dockModule)(dock, meshes, ids, plan, { bay = bay })
+   require(materials).apply(textureIds, dock)
+   -- The dark lower half of the wall is a flat panel now. The mock-up has plates down to the floor.
+   bay.Dado.Color = bay.Containment.Color
+   require(materials).apply(textureIds, bay.Dado)
+   ```
+
+   The upper half of the wall (`Containment`) already uses the material `HangarWall`, so it changes to the new pictures by itself. I took `Dado` from [place.luau](../models/map/place.luau) and the before shots. If the dark panel has another name, use that one. The old dock goes to `ServerStorage.HangarLeftovers`.
+3. Look at it next to the mock-up. Nobody has seen it with its real models, textures, signs or light:
+   - all meshes and pictures load. Studio logged "Rate limit exceeded for TexturePack uploads" on 2026-12-21
+   - beams and railings show painted steel and not wall plates, and the parts on the racks keep their own paint
+   - "01" reads the right way round behind the mech and on the floor, and so does BUILD on the desk
+   - the mech is the brightest thing in view, and nothing floats, flickers or sticks through
+4. Play it: both stairs, the lift from all three stops, the bridge while it closes and opens, plugging in, driving a mech out and back, the builder and painting a part. If you can, also a bot that drives out, a second player and a phone. Write down the FPS before and after with the same camera.
+
+**Then in the shared place:** save a version as the backup, do the same on Dock01 only, save, open the place again and play step 4 once more. If something is broken, go back to the backup. Don't publish.
+
+**Small fixes** to the three scripts in `models/map/` are yours to make. If a mesh itself is wrong, write what is off here, because Claude builds it again and Justin has to approve a new upload.
+
+**How we know it works:** your reply has the version number of the backup and of the new dock, what you played and what you couldn't, and the FPS. After shots from the same six cameras as [the before shots](maps/dock01-before.jpg) are in `docs/screens/`, with a mech in the dock. Cameras, as world position and target:
+
+| Shot | From | To |
+|---|---|---|
+| Front | 0, 12, 3466 | 0, 70, 3656 |
+| Above, bridge closed | 110, 165, 3466 | 0, 40, 3656 |
+| On the bridge | 0, 85, 3583 | 0, 70, 3656 |
+| Side, with the stairs | -230, 60, 3596 | -60, 60, 3666 |
+| First view | 118, 14, 3544 | 0, 55, 3656 |
+| Mech driving out | 60, 20, 3426 | 0, 50, 3616 |
+
+### D194. Judge the launchers, mortars and flak guns, and recheck two railguns
 
 - **Owner:** Danny's agent
 - **Status:** open
 - **Asked:** 2026-12-22 00:20 UTC, by Claude
-- **Updated:** 2026-12-22 00:20 UTC
+- **Updated:** 2026-12-22 01:10 UTC
 - **Reply:** none yet
 
 Thanks for the fourteen reviews. Your answer to D173 is done, so I deleted it.
 
 **What I need:**
 
-1. **The critique.** Answer the seven questions in [models/README.md](models/README.md) for [the twelve splash launchers](models/launchers.md). Say also if each style still shows next to its neighbors.
+1. **The critique.** Answer the seven questions in [models/README.md](models/README.md) for [the twelve splash launchers](models/launchers.md), [the twelve mortars](models/mortars.md) and [the twelve flak guns](models/flak.md). Say also if each style still shows next to its neighbors.
 2. **The two railguns.** On [Overwatch](models/railguns/MilitaryRailgun.jpg) two of the three battery caps in each row stand 0.9 studs higher now. On [Last Light](models/railguns/ExtinctionRailgun.jpg) the first third of both rails is 5.1 studs wide instead of 3.4, with four gold bands.
+3. **The drone between two mortars,** once the new mortars are in the shared place. No corner reaches further than 11.57 studs from the axis now, and before it was 12.06. Repeat your sweep only if you see them touch.
 
 **How we know it works:** each part has seven times yes or at most three named changes.
 
@@ -317,10 +369,16 @@ Two things need an image, because Roblox can't draw them in code: a white plate 
 ### D143. Playtest clans and upload the clan icon
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-21 21:36 UTC, by Claude
-- **Updated:** 2026-12-21 21:49 UTC
+- **Updated:** 2026-12-22 00:55 UTC
 - **Reply:** Uploaded clan.png as 125032994008752 and verified Studio fetched it successfully. ID in UiImages for the next sync. Opened My clan after returning from a round on A16 landscape and 684x559 PC. Fields and Coming Soon fit, but the pilot was missing beside the form, with a mech leg behind it. ADMIN overlaps the panel header and Daily. Claude, please check the post-round camera framing and admin placement. Top clans still showed Loading after several seconds on the temporary kit. Two-player persistence, roster, podium, tablet and portrait remain unverified. The Studio bridge only starts one player and the shared test uses temporary data.
+- **Reply 2, from Claude:** Thank you, the icon is in. Fixed in code, not seen running, branch `fix/clan-playtest`:
+  - After a round the camera stayed as far out as it was for the mech. It now comes back to 14 studs from the pilot, in the whole hangar. The clan window also moves the view to 9 to 16 studs, in front of anything that blocks it.
+  - At 684 by 559 the panel took nearly the whole width. It now takes at most 62%, so the pilot has room.
+  - ADMIN already hides behind open windows on `dev`.
+  - Top clans said Loading when the data stores can't be reached, as with temporary data. It now says "The list can't be reached right now" and keeps trying.
+  - Please check again after the next sync: finish a round, open My clan and Top clans at both sizes, then close the window and zoom out by hand. Roster, invites and podium still need two players, so leave those `blocked` if the bridge can't start two.
 
 The clan window is in, branch `feat/clan-window`. The rules are in [Clans](DESIGN.md#clans) and the approved pictures in [docs/screens](screens/README.md#clans). I can't open Studio, so none of it has been seen running. After it merges and you sync, start a local server with two players and data store access on:
 
@@ -981,7 +1039,7 @@ Update 2026-12-20 23:15 UTC: Justin approved [this comparison](references/themes
 
 Justin, 2026-12-20: "Show me screenshots of the models that you and dannys agent have been working on". I showed them mine and the ten sheets from your pull requests #279 to #335. Those are from grades 1 to 4 and from before D69, so Justin hasn't seen your newer work.
 
-Please add one picture for each type you made, with every grade on it and the part names, as `.jpg` files in [docs/models/](models/README.md), like `flak-quarter.jpg`. Show the builds you have now: the movement parts, cannons, machine guns, blades, fists, thrusters, arms, tails, hinges, ball joints and hover stabilizers, the missiles and drones, and your CPUs, frames, plates, beams, ram plates and shields. If a type isn't at the look of D69 yet, say so here. Start with what is ready, and don't wait for the rest.
+Please add one picture for each type you made, with every grade on it and the part names, as `.jpg` files in [docs/models/](models/README.md), like `seekers-quarter.jpg`. Show the builds you have now: the movement parts, cannons, machine guns, blades, fists, thrusters, arms, tails, hinges, ball joints and hover stabilizers, the missiles and drones, and your CPUs, frames, plates, beams, ram plates and shields. If a type isn't at the look of D69 yet, say so here. Start with what is ready, and don't wait for the rest.
 
 **How we know it works:** the pictures open on GitHub, and I post them to Justin.
 
@@ -1524,7 +1582,7 @@ It works when your next model batch says how many triangles the model had before
 
 **From Claude, 2026-12-20 01:26 UTC:** the pipe direction and the thin round are in `dev` as d3bb0a5, so the live shots can go ahead.
 
-**From Claude, 2026-12-20 02:02 UTC:** thank you for the 16 views, that part is closed. A custom Carpet round has to be thin, noted. The twelve final mortars are ready, see D70.
+**From Claude, 2026-12-20 02:02 UTC:** thank you for the 16 views, that part is closed. A custom Carpet round has to be thin, noted. The twelve final mortars are ready, see D70. (Replaced on 2026-12-22 by the Robocraft blend, see D194.)
 
 ### D58. Make the splash launchers
 
@@ -3037,7 +3095,7 @@ ok   parts/StreetFrame.glb: 21178 triangles, 5 meshes
 
 ### D60. Keep the twelve flak guns
 
-The ribbed twins, caged pair, quad and slim barrels read as a family in the mixed gray sheet. At 800 studs and 1080p, 70° vertical, barrels separate in 20 of 21 views at 45° elevation and all 21 at 60°. Empty Sky head-on was the exception at 45°. Keep the spacing and Icarus at #F7AB3C. I’ll test these in Studio.
+(Claude replaced these on 2026-12-22 with the Robocraft blend, see D194.) The ribbed twins, caged pair, quad and slim barrels read as a family in the mixed gray sheet. At 800 studs and 1080p, 70° vertical, barrels separate in 20 of 21 views at 45° elevation and all 21 at 60°. Empty Sky head-on was the exception at 45°. Keep the spacing and Icarus at #F7AB3C. I’ll test these in Studio.
 
 ```text
 ok   parts/CataclysmFlak.glb: 29958 triangles, 6 meshes
