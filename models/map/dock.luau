@@ -33,6 +33,9 @@ local PLATED =
 	{ DockDecks = true, DockBridge = true, DockStairs = true, DockLift = true, DockLiftCar = true, DockRack = true }
 -- Pieces that a pilot sees up close, so they get the finer steel.
 local CLOSE = { DockRig = true, DockDesk = true, DockProps = true, DockClamp = true, DockGate = true }
+-- dock.py drew each half of the bridge this long, which left 4 studs open in the middle. The meshes are stretched by 3% from
+-- the walkway, so the halves meet.
+local BRIDGE_DRAWN = 62
 local LAMP = Color3.fromHex("#FFF1DC")
 local COOL = Color3.fromHex("#DFE7EA")
 -- Parts on the shelves, by their name in ReplicatedStorage.PartModels.
@@ -121,13 +124,19 @@ return function(dock, meshes, ids, plan, options)
 		return made
 	end
 
-	-- Every mesh of a piece, moved by `by` from where dock.py drew it.
-	local function piece(name, parent, by)
+	-- Every mesh of a piece, moved by `by` from where dock.py drew it. `longer` stretches it along x, away from the right
+	-- walkway.
+	local function piece(name, parent, by, longer)
 		local parts = {}
 		for channel, mesh in meshes[name] do
 			local part = template(ids, `{name}.{channel}`):Clone()
 			part.Name = `{name} {channel}`
-			part.CFrame = ground * (by or CFrame.identity) * CFrame.new(mesh.at)
+			local at = mesh.at
+			if longer then
+				at = Vector3.new(plan.IN - (plan.IN - at.X) * longer, at.Y, at.Z)
+				part.Size *= Vector3.new(longer, 1, 1)
+			end
+			part.CFrame = ground * (by or CFrame.identity) * CFrame.new(at)
 			part.Color = Color3.fromHex(mesh.color)
 			part.Material = if channel == "Glow"
 				then Enum.Material.Neon
@@ -170,7 +179,8 @@ return function(dock, meshes, ids, plan, options)
 	for _, name in { "DockFrame", "DockStrips", "DockDecks", "DockStairs", "DockLift", "DockSpine", "DockFloor" } do
 		piece(name, frame)
 	end
-	piece("DockProps", frame, CFrame.new(-104, 0, -66))
+	-- Between the stairs and the front column, clear of the floor number and the signpost of the bay.
+	piece("DockProps", frame, CFrame.new(-124, 0, -36))
 
 	local solids = group("Solids")
 	local LOW, HIGH, IN, OUT = plan.LOW, plan.HIGH, plan.IN, plan.OUT
@@ -243,7 +253,8 @@ return function(dock, meshes, ids, plan, options)
 	end
 	local stops, gates = group("LiftStops"), group("LiftGates")
 	for stop, height in plan.STOPS do
-		local post = solid(stops, V(X - 11, height + 5, Z - 6), V(1, 1, 1), tostring(stop))
+		-- On the back wall of the shaft, so its buttons are in view from the gate and from inside the car.
+		local post = solid(stops, V(X + 9, height + 5, Z), V(1, 1, 1), tostring(stop))
 		post.CanCollide, post.CanQuery = false, false
 		local gate = group(tostring(stop), gates)
 		piece("DockGate", gate, CFrame.new(0, height, 0))
@@ -260,7 +271,7 @@ return function(dock, meshes, ids, plan, options)
 	local around = MIDDLE * CFrame.Angles(0, math.pi, 0) * MIDDLE:Inverse()
 	for name, s in { BridgeRight = 1, BridgeLeft = -1 } do
 		local half = group(name)
-		piece("DockBridge", half, if s == 1 then nil else around)
+		piece("DockBridge", half, if s == 1 then nil else around, plan.IN / BRIDGE_DRAWN)
 		floor(half, 0, FRONT, s * IN, FRONT + 18, HIGH)
 		rail(half, 0, FRONT + 0.6, s * IN, FRONT + 0.6, HIGH)
 		rail(half, 0, FRONT + 17.4, s * IN, FRONT + 17.4, HIGH)
@@ -360,7 +371,7 @@ return function(dock, meshes, ids, plan, options)
 	sign("Bay number", CFrame.new(0, 157, 77.2), V(70, 30, 0.2), number, Enum.NormalId.Front, COOL)
 	sign(
 		"Floor number",
-		CFrame.new(-118, 0.15, -92) * CFrame.Angles(0, math.pi / 2, 0),
+		CFrame.new(-126, 0.15, -92) * CFrame.Angles(0, math.pi / 2, 0),
 		V(56, 0.2, 36),
 		number,
 		Enum.NormalId.Top,
@@ -376,7 +387,7 @@ return function(dock, meshes, ids, plan, options)
 			local light = Instance.new("SpotLight")
 			light.Face = Enum.NormalId.Front
 			light.Color = LAMP
-			light.Brightness = 10
+			light.Brightness = 7
 			light.Range = 120
 			light.Angle = 70
 			light.Shadows = index == 1

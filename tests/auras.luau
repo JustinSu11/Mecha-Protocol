@@ -16,7 +16,7 @@ end
 
 local weakest, strongest = math.huge, 0
 for _, grade in GRADES do
-	for _, kind in { "Leg", "QuadLeg", "Railgun" } do
+	for _, kind in { "Leg", "QuadLeg", "Railgun", "Scattergun" } do
 		local id = `{grade}{kind}`
 		assert(Auras.list[id], `{id} has no aura`)
 	end
@@ -146,4 +146,6 @@ for _, each in crowd do
 	each.isLight = true
 end
 assert(#Auras.pick(crowd) == Auras.MOST_LIGHT)
-print("ok: the auras of twelve legs and six railguns, their layers, limits and sets, and which parts show one")
+print(
+	"ok: the auras of twelve legs, six railguns and six shotguns, their layers, limits and sets, and which parts show one"
+)

@@ -9,6 +9,41 @@ local BuildEdit = {}
 -- Where a part goes on the grid: a cell, and the side of the part that sits on what is below it.
 export type Snap = MechLayout.Target
 
+-- Puts a build in order from the CPU outward. Parts that no longer lead back to the CPU stay where they are, at the end
+-- of the list and without a parent, as Robocraft's garage kept cubes that weren't connected.
+local function arrange(build: BuildRules.Build): BuildRules.Build
+	local arranged, left = MechLayout.tidy(build)
+	if left == 0 then
+		return arranged
+	end
+	local _, taken = MechLayout.cells(arranged)
+	for index, placed in build do
+		if index > 1 and placed.cell and not taken[MechLayout.cellKey(placed.cell)] then
+			local alone = table.clone(placed)
+			alone.parent = nil
+			table.insert(arranged, alone)
+		end
+	end
+	return arranged
+end
+
+-- The parts that nothing joins to the CPU, by their places in the build. They have to be joined again before the mech
+-- can use them, and saving leaves them out.
+function BuildEdit.loose(build: BuildRules.Build): { [number]: boolean }
+	local loose: { [number]: boolean } = {}
+	for index, placed in build do
+		if index > 1 and not placed.parent then
+			loose[index] = true
+		end
+	end
+	return loose
+end
+
+-- The build without its loose parts, which is what gets saved. The same build if it has none.
+function BuildEdit.joined(build: BuildRules.Build): BuildRules.Build
+	return if next(BuildEdit.loose(build)) then (MechLayout.tidy(build)) else build
+end
+
 -- Adds part `id` at `at`, spun `turn` quarter turns around the side it sits on.
 function BuildEdit.add(build: BuildRules.Build, id: string, at: Snap, turn: number?): BuildRules.Build
 	local changed = table.clone(build)
@@ -19,10 +54,10 @@ function BuildEdit.add(build: BuildRules.Build, id: string, at: Snap, turn: numb
 		face = at.face,
 		turn = if turns ~= 0 then turns else nil,
 	})
-	return (MechLayout.tidy(changed))
+	return arrange(changed)
 end
 
--- Removes a part, and every part that nothing holds any more. The CPU stays, because every build starts from it.
+-- Removes one part. What it held stays in place, loose. The CPU stays, because every build starts from it.
 -- `also` is a second part to take off at the same time, such as its mirror image.
 function BuildEdit.remove(build: BuildRules.Build, index: number, also: number?): BuildRules.Build
 	if index == 1 then
@@ -34,7 +69,7 @@ function BuildEdit.remove(build: BuildRules.Build, index: number, also: number?)
 			table.insert(changed, placed)
 		end
 	end
-	return (MechLayout.tidy(changed))
+	return arrange(changed)
 end
 
 -- Colors one channel of one part.
@@ -116,7 +151,7 @@ local function dot(a: MechLayout.Vec, b: MechLayout.Vec): number
 end
 
 -- Where a part goes when the player points at `point` on part `index`, on the side whose outward direction is
--- `normal`: the cell next to that side, like a new cube in Robocraft. A thin part such as a plate fills only part of
+-- `normal`: the cell next to that side, like a new cube in Robocraft. A thin part such as a ram plate fills only part of
 -- its cell, so the new part goes past the whole cell, never into it. Nothing for the CPU's own cell or off the grid.
 function BuildEdit.targetAt(
 	build: BuildRules.Build,

@@ -7,7 +7,10 @@ local StarterKit = require("../src/shared/StarterKit")
 -- Every starter part is on the starter mech, and the CPU is never listed.
 -- The spare beam is left over, and the free cubes, shaped cubes and Scrap Frames never run out.
 local starter = Inventory.entries(StarterKit.owned, StarterKit.build)
-assert(#starter == 10, "Five kinds of starter part besides the CPU, the free Scrap Cube and its four shapes")
+assert(
+	#starter == 14,
+	"Four kinds of starter part besides the CPU, the free Scrap Cube, its four shapes and five kinds of rod"
+)
 for _, entry in starter do
 	local expected = if entry.id == "JunkBeam" then 1 elseif BuildRules.FREE[entry.id] then math.huge else 0
 	assert(entry.left == expected and Parts.list[entry.id].kind ~= "Cpu", `{entry.id} has {entry.left} left`)
@@ -31,13 +34,14 @@ for _, entry in frames do
 	table.insert(free, entry.id)
 end
 assert(
-	table.concat(free, " ") == "JunkCube JunkSlope JunkCorner JunkInnerCorner JunkPyramid JunkFrame",
+	table.concat(free, " ")
+		== "JunkCube JunkSlope JunkCorner JunkInnerCorner JunkPyramid JunkFrame JunkShortRod JunkRod JunkLongRod JunkRodElbow JunkRodHub",
 	table.concat(free, " ")
 )
 
 -- Tabs go in order, types stay together, and the best grade of a type comes first.
 local owned =
-	{ JunkCannon = 2, ForbiddenCannon = 1, RiotCannon = 1, JunkLeg = 4, GodLeg = 1, JunkPlate = 0, JunkCpu = 1 }
+	{ JunkCannon = 2, ForbiddenCannon = 1, RiotCannon = 1, JunkLeg = 4, GodLeg = 1, JunkRamPlate = 0, JunkCpu = 1 }
 owned.Nonsense = 3
 local sorted = Inventory.entries(owned, { { id = "JunkCpu" } })
 local order: { string } = {}
@@ -47,7 +51,7 @@ end
 -- The free chassis pieces are in the Structure tab, which comes first.
 assert(
 	table.concat(order, " ")
-		== "JunkCube JunkSlope JunkCorner JunkInnerCorner JunkPyramid JunkFrame GodLeg JunkLeg ForbiddenCannon RiotCannon JunkCannon",
+		== "JunkCube JunkSlope JunkCorner JunkInnerCorner JunkPyramid JunkFrame JunkShortRod JunkRod JunkLongRod JunkRodElbow JunkRodHub GodLeg JunkLeg ForbiddenCannon RiotCannon JunkCannon",
 	table.concat(order, " ")
 )
 
@@ -67,7 +71,7 @@ assert(found("world") == "ForbiddenCannon", "World-Breaker by name")
 assert(
 	found("LEG") == "GodLeg JunkLeg"
 		and found("junk")
-			== "JunkCube JunkSlope JunkCorner JunkInnerCorner JunkPyramid JunkFrame JunkLeg JunkCannon"
+			== "JunkCube JunkSlope JunkCorner JunkInnerCorner JunkPyramid JunkFrame JunkShortRod JunkRod JunkLongRod JunkRodElbow JunkRodHub JunkLeg JunkCannon"
 )
 assert(found("weapon") == "ForbiddenCannon RiotCannon JunkCannon" and found("zzz") == "")
 assert(found("") == table.concat(order, " "), "An empty search shows everything")
@@ -93,7 +97,7 @@ assert(not table.find(slots, "JunkLeg"))
 local stock = Inventory.stock(owned)
 assert(stock[1] == "ForbiddenCannon" and stock[2] == "GodLeg", table.concat(stock, " "))
 assert(#stock == 6, "Six kinds of part are owned, without the one at zero and the one that doesn't exist")
-assert(table.find(stock, "JunkCpu") ~= nil and table.find(stock, "JunkPlate") == nil)
+assert(table.find(stock, "JunkCpu") ~= nil and table.find(stock, "JunkRamPlate") == nil)
 for at = 2, #stock do
 	assert(Parts.list[stock[at - 1]].grade >= Parts.list[stock[at]].grade, "Grades only go down the list")
 end

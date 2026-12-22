@@ -27,4 +27,8 @@ Together 214,859 triangles, with 14 or 15 meshes each. The colors and the design
 
 **Checked:** `lune run models` passes all twelve. Every leg stays in its block of 12 x 50 x 16 studs, and no piece hangs loose. The name of each mesh says whether it belongs to the thigh, the shin or the foot, and the game cuts the leg by that.
 
-**Not done:** nobody has seen them in Studio yet.
+**In the game:** in the shared place since version 159, 2026-12-22 (backup 156). In a local copy, mechs on the Junk, Siege, Warlord, Extinction, God and Forbidden legs stood and walked. The knees stay closed and the shapes and colors match the picture, at a steady 60 FPS with six mechs on Justin's PC.
+
+**Still to fix:** while a mech walks, the flames stay behind it. The God leg shows thin streaks instead of soft flames.
+
+**Not tested:** a phone, and a match with 32 mechs.
