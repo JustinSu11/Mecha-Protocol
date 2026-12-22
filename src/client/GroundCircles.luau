@@ -65,7 +65,8 @@ end
 
 local function refresh(mechs: Instance, parent: Instance, params: RaycastParams)
 	local camera = workspace.CurrentCamera
-	local near: { { block: BasePart, distance: number } } = {}
+	type Near = { block: BasePart, distance: number }
+	local near: { Near } = {}
 	for _, mech in if camera then mechs:GetChildren() else {} do
 		if not mech:IsA("Model") or mech:GetAttribute("Cloaked") == true then
 			continue
@@ -80,7 +81,7 @@ local function refresh(mechs: Instance, parent: Instance, params: RaycastParams)
 			end
 		end
 	end
-	table.sort(near, function(a, b): boolean
+	table.sort(near, function(a: Near, b: Near): boolean
 		return a.distance < b.distance
 	end)
 	local most = if UserInputService.PreferredInput == Enum.PreferredInput.Touch then MOST_PHONE else MOST

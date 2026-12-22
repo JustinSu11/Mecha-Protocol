@@ -79,11 +79,12 @@ end
 -- middle of each side. These meshes get the same pattern moved by half a tile.
 local HALF = "Half"
 
--- The glowing seams of a model keep their own color until the player picks one for the effects.
+-- The glowing pieces of a model keep their own color until the player picks one for the effects. Newer models have them in
+-- a folder Glow, and older ones among the hardware, so this goes by their material.
 local function paintGlow(skin: Model, coat: Paint.Coat?)
-	local color, folder = EffectColor.of(coat and coat[EffectColor.CHANNEL]), skin:FindFirstChild("Glow")
-	for _, item in if color and folder then folder:GetDescendants() else {} do
-		if item:IsA("BasePart") and color then
+	local color = EffectColor.of(coat and coat[EffectColor.CHANNEL])
+	for _, item in if color then skin:GetDescendants() else {} do
+		if item:IsA("BasePart") and item.Material == Enum.Material.Neon and color then
 			item.Color = Color3.fromRGB(color[1], color[2], color[3])
 		end
 	end
