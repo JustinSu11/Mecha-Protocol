@@ -1,14 +1,16 @@
 --!strict
 -- The ADMIN button never covers the match lines, the clock, a squad or a button at the edge. Playtests found it on the
--- clock on a PC, on the friendly squad on a phone (HANDOFF D144), and on Daily on a phone (HANDOFF D147).
+-- clock on a PC, on the friendly squad on a phone (HANDOFF D144), on Daily on a phone (HANDOFF D147), and on the
+-- hamburger button and Leave on a phone (HANDOFF D210).
+local EdgeColumn = require("../src/shared/EdgeColumn")
 local ScreenFit = require("../src/shared/ScreenFit")
 
 type Box = ScreenFit.Box
-local admin: Box = { x = 12, y = 12, width = 96, height = 44 }
-
 local function check(name: string, blockers: { Box }, width: number, height: number): (number, number)
 	-- The left thumb steers in the lowest 96 pixels of a phone.
-	local x, y = ScreenFit.free(admin, blockers, height - 96, 8)
+	local corner = EdgeColumn.admin(width, height)
+	local admin: Box = { x = corner.x, y = corner.y, width = 96, height = 44 }
+	local x, y = ScreenFit.free(admin, blockers, width, height - 96, 8)
 	assert(x >= 0 and x + admin.width <= width and y >= 0 and y + admin.height <= height - 96, `{name}: on the screen`)
 	for at, blocker in blockers do
 		local apart = x >= blocker.x + blocker.width
@@ -39,10 +41,36 @@ for at = 0, 3 do
 end
 local x, y = check("the hangar on a PC", pc, 1280, 720)
 assert(x == 12 and y == 12, `in the corner: got {x}, {y}`)
-x, y = check("nothing in the way", {}, 750, 338)
+x, y = check("nothing in the way", {}, 1280, 720)
 assert(x == 12 and y == 12, "in the corner without anything")
 
--- Lines under squads nearly as wide as the screen, in either order.
-local wide, under = { x = 10, y = 8, width = 700, height = 40 }, { x = 10, y = 60, width = 172, height = 60 }
-check("wide squads", { wide, under }, 750, 338)
-check("wide squads, listed the other way around", { under, wide }, 750, 338)
+-- A phone with the menu folded: its hamburger button, all nine buttons on foot or Shop and Invite in a mech with Leave
+-- above, and the next match in the middle.
+local function menu(width: number, height: number, isPiloting: boolean, isOpen: boolean): { Box }
+	local half = EdgeColumn.HEIGHT / 2
+	local boxes: { Box } = {
+		{ x = width / 2 - 52, y = 0, width = 105, height = 28 },
+		{ x = width / 2 - 75, y = 28, width = 150, height = 66 },
+	}
+	local burger = EdgeColumn.burger(height, isPiloting)
+	table.insert(boxes, { x = burger.x, y = burger.y - half, width = EdgeColumn.HEIGHT, height = EdgeColumn.HEIGHT })
+	if isPiloting then
+		local leave = EdgeColumn.middle(0, height, true)
+		table.insert(boxes, { x = 10, y = leave - half, width = 150, height = EdgeColumn.HEIGHT })
+	end
+	for at = 1, if not isOpen then 0 elseif isPiloting then 2 else 9 do
+		local spot = EdgeColumn.folded(at, width, height, isPiloting)
+		table.insert(boxes, { x = spot.x, y = spot.y - half, width = EdgeColumn.WIDTH, height = EdgeColumn.HEIGHT })
+	end
+	return boxes
+end
+for _, screen in { { 668, 280 }, { 668, 308 }, { 684, 280 }, { 750, 323 }, { 844, 390 }, { 360, 640 }, { 390, 750 } } do
+	local width, height = screen[1], screen[2]
+	for _, isPiloting in { false, true } do
+		for _, isOpen in { false, true } do
+			local name = `{width} by {height}{if isPiloting then ", docked" else ""}{if isOpen then ", open" else ""}`
+			check(name, menu(width, height, isPiloting, isOpen), width, height)
+		end
+	end
+end
+print("ok: ADMIN covers nothing")

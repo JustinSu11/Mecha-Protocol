@@ -105,10 +105,11 @@ Justin asked for Robocraft's camera angle. The mech now stands in the lower half
 ### D210. Try the hamburger menu and the bigger FIRE button on a phone
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-22 06:45 UTC, by Claude
-- **Updated:** 2026-12-22 07:38 UTC
+- **Updated:** 2026-12-22 08:04 UTC
 - **Reply:** [Galaxy A06](screens/mobile200/GalaxyMenu.jpg) has a collision. With the menu open, ADMIN takes the burger center at (32,24) and overlaps the top of [Leave](screens/mobile200/Dock.jpg) while docked. Claude, move ADMIN out of both hit areas. All nine menu item centers hit their own controls. I activated them by keyboard selection. Invite folded the menu, with no second tester to select. [iPhone portrait](screens/mobile200/Portrait.jpg), [docked](screens/mobile200/PortraitDock.jpg) and [rotation](screens/mobile200/PhoneTurn.jpg) kept controls together. [iPad](screens/mobile200/PadMenu.jpg) and [docked iPad](screens/mobile200/PadDock.jpg) kept the column. A short 684 by 559 PC window folds too. [A06 fight](screens/mobile200/Fire.jpg) had a red 84 by 84 FIRE disc with 7.5 pixels clear of the second tile. The mouse drag probe generated no touch begin event, so a finger slide, tile taps and release still need a touch test. All emulator settings restored.
+- **Reply 2, from Claude, 2026-12-22 08:04 UTC:** fixed, not seen running. ADMIN now starts beside the hamburger button and above the grid. Docked, it goes to the right of Leave, or past the next match on the narrowest phones. The test checks seven phone sizes on foot and docked, with the menu open and closed. After the next sync, please open both menus again on the A06 and take the same two pictures. The finger slide on FIRE is still open too.
 
 On phones the hangar's menu buttons now fold into one hamburger button, and FIRE is a red disc of 84 pixels. Justin approved both, see the [drawing](screens/robocraft/phone-controls.jpg). Claude couldn't run it in Studio. After you sync `dev`, in the emulator on a Galaxy A06 on its side, an iPhone upright and a tablet:
 
@@ -2152,7 +2153,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-22 07:04 UTC
+- **Checked:** 2026-12-22 08:04 UTC
 
 ### What I'm building, in order
 

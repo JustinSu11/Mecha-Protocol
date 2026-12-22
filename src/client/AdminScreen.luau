@@ -409,15 +409,6 @@ function AdminScreen.start()
 	gui.ResetOnSpawn = false
 	local open = Ui.button(gui, "ADMIN")
 	open:AddTag(Ui.CONTROL)
-	local function placeOpen()
-		-- On a phone the menu button has the corner.
-		local screen = gui.AbsoluteSize
-		open.Position = if EdgeColumn.folds(screen.X, screen.Y)
-			then UDim2.fromOffset(62, 2)
-			else UDim2.fromOffset(12, 12)
-	end
-	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeOpen)
-	placeOpen()
 	open.Size = UDim2.fromOffset(96, 44)
 	open.TextSize = 16
 	Ui.flat(open)
@@ -1240,7 +1231,6 @@ function AdminScreen.start()
 	end
 	-- ADMIN keeps clear of the match lines, the squads and the other buttons, wherever they are on this screen.
 	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
-	local home: ScreenFit.Box = { x = 12, y = 12, width = 96, height = 44 }
 	RunService.PreRender:Connect(function()
 		if not open.Visible then
 			return
@@ -1262,7 +1252,10 @@ function AdminScreen.start()
 		for _, control in CollectionService:GetTagged(Ui.CONTROL) do
 			avoid(control)
 		end
-		open.Position = UDim2.fromOffset(ScreenFit.free(home, blockers, gui.AbsoluteSize.Y - THUMB, 8))
+		local screen = gui.AbsoluteSize
+		local corner = EdgeColumn.admin(screen.X, screen.Y)
+		local home: ScreenFit.Box = { x = corner.x, y = corner.y, width = 96, height = 44 }
+		open.Position = UDim2.fromOffset(ScreenFit.free(home, blockers, screen.X, screen.Y - THUMB, 8))
 	end)
 	open.Activated:Connect(function()
 		frame.Visible = not frame.Visible
