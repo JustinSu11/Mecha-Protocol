@@ -1,41 +1,33 @@
-"""Shrapnel Storm: a giant revolver. Its six chambers turn under a finned barrel."""
+"""Shrapnel Storm: a revolver shotgun. A cylinder of eight shells turns behind one long barrel with fins."""
 
-import math
-
-from kit.scatter import band, barrel, case, pipe, start
+from kit.scatter import case, pipe, ring
+from kit.shotgun import bar, bearings, bore, clamp, cylinder, fins, receiver, start, wear
 
 GRADE = "Cataclysm"
 MUZZLE = (0, 11.9, 2.4)
-COLORS = ("#24474a", "#4a4c50", "#a8482f", "#17191c", "#4b5056")
+COLORS = ("#24474a", "#a8482f", "#c79a4a", "#17191c", "#4b5056")
 GLOW = "#5fe6ff"
 
 
 def build():
-    p = start("CataclysmScattergun", 9, [(-11.9, 3.0, -3.4, 2.0), (-10.0, 3.9, -4.4, 4.2), (-3.0, 4.2, -4.6, 4.8), (0.2, 3.6, -4.4, 4.8)], 0.8, clips=False)
-    z, low = 2.4, -1.55
-    with p.group("Intake"):
-        pipe(p, "Hardware", -11.95, -9.6, [(0, 2.5), (0.1, 2.8), (0.5, 2.8), (0.6, 2.5), (1, 2.5)], z=0, sides=28)
-        for s in (1, -1):
-            p.turned("Hardware", (s * 3.0, -7.4, 0.2), (s * 4.7, -7.4, 0.2), [(0, 2.1), (0.7, 2.1), (0.8, 1.9), (1, 1.9), (1, 1.5), (0.8, 1.4), (0.8, 0.03)], 24)
-            p.turned("Accent", (s * 4.2, -7.4, 0.2), (s * 4.95, -7.4, 0.2), [(0, 0.8), (0.8, 0.8), (1, 0.6)], 6)
+    p = start("CataclysmScattergun")
+    z, axis = 2.4, 0.0
     with p.group("Barrel"):
-        barrel(p, 11.9, 1.85, z=z)
-    with p.group("Fins"):
-        steps = [(0, 1.8)]
-        for i in range(5):
-            steps += [(0.02 + i * 0.2, 1.8), (0.03 + i * 0.2, 2.45), (0.13 + i * 0.2, 2.45), (0.14 + i * 0.2, 1.8)]
-        pipe(p, "Primary", 7.4, 11.2, [*steps, (1, 1.8), (0, 1.8)], z=z)
+        bore(p, "Hardware", -3.0, 11.95, 1.25, 0, z)
+        fins(p, "Primary", 0.2, 6.2, 8, 1.85, 0, z, 0.4)
+        ring(p, "Accent", 10.6, 11.6, 1.55, 1.0, 0, z, less=0.12)
     with p.group("Cylinder"):
-        pipe(p, "Primary", 0.9, 7.0, [(0, 2.2), (0.02, 2.9), (0.07, 3.2), (0.9, 3.2), (0.96, 3.0), (1, 2.6)], z=low, sides=36)
-        for i in range(6):
-            a = math.tau * i / 6
-            x, up = math.cos(a) * 2.0, math.sin(a) * 2.0 + low
-            pipe(p, "Accent", 6.7, 7.45, [(0, 0.82), (0.7, 0.82), (1, 0.7), (1, 0.5), (0.5, 0.5), (0.5, 0.03)], x, up, sides=16)
-            x, up = math.cos(a) * 3.12, math.sin(a) * 3.12 + low
-            pipe(p, "Glow", 2.0, 5.9, [(0, 0.28), (1, 0.28)], x, up, sides=8)
-    with p.group("Axle"):
-        pipe(p, "Hardware", 0.2, 8.6, [(0, 0.9), (0.93, 0.9), (1, 0.6)], z=low, sides=12)
-        band(p, 7.5, 8.3, 1.0, low - 0.9, z, "Hardware")
-    with p.group("Bridge"):
-        case(p, "Accent", [(-0.2, 2.6, 2.6, 4.98), (6.8, 2.1, 2.4, 4.8)], corner=0.6)
+        cylinder(p, -8.6, -3.6, axis, 3.7, 8, 9, size=1.02)
+    with p.group("Frame"):
+        receiver(p, 9, [(-11.8, 1.5, -1.8, 2.8), (-10.4, 2.0, -3.2, 4.4), (-9.2, 2.0, -3.4, 4.8), (-8.8, 1.9, -3.2, 4.8)], 0.35)
+        case(p, "Primary", [(-9.6, 1.1, 3.7, 4.9), (-0.6, 1.1, 3.6, 4.8)], corner=0.4)
+        case(p, "Hardware", [(-3.3, 1.9, -4.4, 4.0), (-1.8, 1.8, -3.4, 4.0)], corner=0.4)
+        case(p, "Hardware", [(-10.6, 1.0, -4.8, -3.7), (-1.9, 1.0, -4.8, -3.7)], corner=0.3)
+        bar(p, "Glow", 1.1, -8.4, -1.6, 4.3, 0.3, 0.2, 0.02)
+    wear(p, 9)
+    with p.group("Ejector rod"):
+        pipe(p, "Hardware", -2.0, 7.4, [(0, 0.75), (0.9, 0.75), (0.92, 1.0), (1, 0.8)], 0, z - 2.4)
+        clamp(p, 5.4, 0.95, z - 3.2, z + 0.4, "Accent", 1.0, 0.4)
+    with p.group("Bearings"):
+        bearings(p, -1.4, 0.8, 1.8)
     return p

@@ -5,7 +5,7 @@ import math
 from mathutils import Vector
 
 from kit.shell import shell
-from kit.railgun import SCOPE, UP, Railgun, block, round_piece
+from kit.railgun import UP, Railgun, round_piece, scope
 
 GRADE = "Cataclysm"
 MUZZLE = (0, 23.4, 0)
@@ -14,7 +14,7 @@ GLOW = "#5fe6ff"
 
 
 def build():
-    p = Railgun("CataclysmRailgun", 9, [(-7, 1.9), (3, 3.2), (12, 3.1), (22.8, 1.8)], [(1.6, 1.3), (2.5, 1.8), (2.3, 1.6), (1.5, 1.4), (1.0, 0.9)], [(-7, -1.9), (3, -3.2), (12, -3.1), (22.8, -1.8)], [(1.6, 1.3), (2.5, 1.8), (2.3, 1.6), (1.5, 1.4), (1.0, 0.9)])
+    p = Railgun("CataclysmRailgun", 9, [(-7, 1.5), (3, 1.9), (13, 2.9), (22.8, 1.8)], [(1.5, 1.0), (2.2, 1.1), (2.4, 1.5), (1.6, 1.4), (1.0, 0.9)], [(-7, -1.9), (3, -3.2), (12, -3.1), (22.8, -1.8)], [(1.6, 1.3), (2.5, 1.8), (2.3, 1.6), (1.5, 1.4), (1.0, 0.9)])
     p.frame(-23)
     p.shells()
     p.rails()
@@ -34,10 +34,8 @@ def build():
             x, z = math.cos(math.radians(a)) * 4.3, math.sin(math.radians(a)) * 4.3
             p.horn("Secondary", [(x, -21.8, z), (x, -15, z), (x * 0.85, -9, z * 0.8), (x * 0.5, -4.5, z * 0.65)], [0.55, 0.7, 0.75, 0.6], 6)
     with p.group("Scope"):
-        round_piece(p, "Hardware", -9.5, 5.5, SCOPE, z=4.25)
-        round_piece(p, p.strip, 4.85, 5.1, [(0, 0.48), (1, 0.48)], z=4.25, sides=16)
-        for y in (-7.5, -1.5):
-            block(p, "Hardware", [(y, 0.35, 1.2, 4.0), (y + 2, 0.35, 1.2, 4.0)])
+        # Clear of the spine, so its style shows: Danny's agent asked for that in D204.
+        scope(p, -11.5, 4.5, 0, 4.3, 1.4, 0.8)
     with p.group("Red darts"):
         for s in (1, -1):
             shell(p, "Accent", [(s * 1.6, 3, 3.3), (s * 2.4, 9, 3.1), (s * 1.5, 17, 2.7)], [(0.42, 0.5), (0.5, 1.2), (0.42, 0.5)], UP, side=(1, 0, 0))

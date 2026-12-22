@@ -1,29 +1,32 @@
-"""Hail Mary: one huge bell on a low box, held by two straps, with its shells lying across the roof."""
+"""Hail Mary: a lever gun with one flared barrel. A big steel loop hangs under it, and its shells lie across the roof."""
 
-from kit.kit import box
-from kit.scatter import pipe, roof, start
+from kit.scatter import case, ring
+from kit.shotgun import bearings, bore, clamp, receiver, roofshells, start, tubemag, wear
 
 GRADE = "Salvage"
-MUZZLE = (0, 11.9, 0.2)
-COLORS = ("#a5642f", "#4d5f6e", "#c9c6bd", "#17191c", "#4b5056")
+MUZZLE = (0, 11.9, 1.2)
+COLORS = ("#a5642f", "#8f3528", "#c9c6bd", "#17191c", "#6d6a66")
 
 
 def build():
-    p = start("SalvageScattergun", 2, [(-11.9, 3.9, -3.6, 1.2), (-10.9, 4.4, -4.2, 2.4), (-2.0, 4.4, -4.2, 2.6), (0.6, 3.9, -3.6, 2.2)], 0.3, clips=False)
-    z = 0.2
-    with p.group("Bell"):
-        pipe(p, "Primary", 1.0, 11.9, [(0, 2.6), (0.04, 2.9), (0.3, 2.95), (0.55, 3.25), (0.78, 3.85), (0.93, 4.55), (0.96, 4.7), (0.99, 4.7), (1, 4.5), (1, 4.2), (0.8, 3.3), (0.55, 2.4), (0.4, 2.2), (0.4, 0.03)], z=z, sides=32)
-    with p.group("Straps"):
-        for y in (1.0, 4.4):
-            pipe(p, "Accent", y, y + 1.3, [(0, 3.15), (0.12, 3.35), (0.88, 3.35), (1, 3.15)], z=z, sides=32)
-    with p.group("Brace rods"):
-        for x in (-3.3, 3.3):
-            pipe(p, "Hardware", -0.5, 6.6, [(0, 0.55), (0.9, 0.55), (0.91, 0.8), (1, 0.7)], x, -2.4, x * 0.92, 12)
+    p = start("SalvageScattergun")
+    z = 1.2
+    with p.group("Receiver"):
+        receiver(p, 2, [(-11.6, 1.6, -1.2, 1.9), (-10.2, 2.1, -2.2, 2.7), (-3.4, 2.2, -2.2, 2.9), (-2.0, 1.9, -1.6, 2.7)], 0.25)
+    wear(p, 2, 50)
+    with p.group("Barrel"):
+        bore(p, "Hardware", -2.4, 11.95, 1.35, 0, z, 1.85)
+        for y in (3.2, 7.4):
+            ring(p, "Accent", y, y + 0.7, 1.75, 1.2, 0, z, less=0.12)
+        ring(p, "Accent", 11.2, 11.95, 2.0, 1.35, 0, z, less=0.12)
+    with p.group("Tube magazine"):
+        tubemag(p, 6.6, -1.15, r=0.85, cap="Accent")
+        case(p, "Primary", [(-1.8, 1.6, -2.3, 0.6), (2.8, 1.45, -2.2, 0.5)], corner=0.4)
+        clamp(p, 5.0, 1.2, -2.0, 1.4, corner=0.4)
+    with p.group("Lever loop"):
+        p.horn("Accent", [(0, -5.4, -2.0), (0, -4.6, -3.6), (0, -6.0, -4.55), (0, -8.8, -4.5), (0, -10.0, -3.4), (0, -9.2, -2.0)], [0.36, 0.36, 0.36, 0.36, 0.36, 0.36], 8, wide=(1, 0, 0))
+    with p.group("Bearings"):
+        bearings(p, -2.8, 0.3, 1.9)
     with p.group("Shells on the roof"):
-        for i in range(4):
-            y = -9.4 + i * 1.9
-            p.turned("Secondary", (-2.4, y, 3.2), (1.0, y, 3.2), [(0, 0.7), (0.05, 0.85), (1, 0.85)], 14)
-            p.turned("Accent", (0.95, y, 3.2), (2.4, y, 3.2), [(0, 0.88), (0.7, 0.88), (0.72, 1.0), (0.95, 1.0), (1, 0.9)], 14)
-        for x in (-1.5, 0.3):
-            p.slab("Hardware", roof(x, 0, 0), box(-10.7, 2.0, -2.4, 4.3, 0.5), 0.5, 0.1)
+        roofshells(p, -10.0, 4, 3.3)
     return p

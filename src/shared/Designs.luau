@@ -99,6 +99,150 @@ Designs.list = {
 	ExtinctionLeg = { { name = "Permafrost", set = "Ice Age" }, { name = "Bare Bones", set = "Reaper" } },
 	GodLeg = { { name = "Pillar of Law", set = "Sunrise" }, { name = "Gatekeeper", set = "Heaven's Gate" } },
 	ForbiddenLeg = { { name = "Last Second", set = "Zero Hour" }, { name = "Collapsed Star", set = "Event Horizon" } },
+	JunkScattergun = {
+		{ name = "Boiler Pump" },
+		{ name = "Four Drainpipes" },
+	},
+	SalvageScattergun = {
+		{ name = "Twin Horns" },
+		{ name = "Duck Bill" },
+	},
+	StreetScattergun = {
+		{ name = "Rail Rider" },
+		{ name = "Alley Twins" },
+	},
+	RiotScattergun = {
+		{ name = "Pan Breaker" },
+		{ name = "Last Warning" },
+	},
+	MilitaryScattergun = {
+		{ name = "Wedge Gun" },
+		{ name = "Cage Gun" },
+	},
+	SiegeScattergun = {
+		{ name = "Door Knocker" },
+		{ name = "Shield Pump" },
+	},
+	WarlordScattergun = {
+		{ name = "Tusk Drums", set = "Elephant Guard" },
+		{ name = "Midnight Drum", set = "Night Raid" },
+	},
+	ColossusScattergun = {
+		{ name = "Titan's Trumpet", set = "Titan" },
+		{ name = "Icebreaker", set = "Glacier" },
+	},
+	CataclysmScattergun = {
+		{ name = "Fire Cage", set = "Firestorm" },
+		{ name = "Fallout Saucer", set = "Doomsday" },
+	},
+	ExtinctionScattergun = {
+		{ name = "Skystone", set = "Meteor" },
+		{ name = "Harvest Hook", set = "Reaper" },
+	},
+	GodScattergun = {
+		{ name = "Six Petals", set = "Seraph" },
+		{ name = "Three Halos", set = "Pilgrim" },
+	},
+	ForbiddenScattergun = {
+		{ name = "Second Beak", set = "Nightmare" },
+		{ name = "Broken Orbit", set = "World's End" },
+	},
+	JunkRailgun = {
+		{ name = "Tank Shocker" },
+		{ name = "Four Pipe" },
+	},
+	SalvageRailgun = {
+		{ name = "Twin Cell" },
+		{ name = "Lattice Rail" },
+	},
+	StreetRailgun = {
+		{ name = "Long Fingers" },
+		{ name = "Bow Runner" },
+	},
+	RiotRailgun = {
+		{ name = "Flat Edge" },
+		{ name = "Star Vane" },
+	},
+	MilitaryRailgun = {
+		{ name = "Revolver Rail" },
+		{ name = "Tray Rail" },
+	},
+	SiegeRailgun = {
+		{ name = "Telescope Rail" },
+		{ name = "Bridge Rail" },
+	},
+	WarlordRailgun = {
+		{ name = "Hook Pincer", set = "Beastmaster" },
+		{ name = "Hooded Tusk", set = "Elephant Guard" },
+	},
+	ColossusRailgun = {
+		{ name = "Storm Column", set = "Thunderhead" },
+		{ name = "Four Towers", set = "Titan" },
+	},
+	CataclysmRailgun = {
+		{ name = "Cracked Rail", set = "Faultline" },
+		{ name = "Quake Screw", set = "Earthquake" },
+	},
+	ExtinctionRailgun = {
+		{ name = "Ice Needles", set = "Ice Age" },
+		{ name = "Comet Trail", set = "Meteor" },
+	},
+	GodRailgun = {
+		{ name = "Eight Rays", set = "Sunrise" },
+		{ name = "Verdict Blade", set = "Final Judgment" },
+	},
+	ForbiddenRailgun = {
+		{ name = "Missing Pieces", set = "Forbidden Knowledge" },
+		{ name = "Stopped Clock", set = "Zero Hour" },
+	},
+	JunkLauncher = {
+		{ name = "Oil Drums" },
+		{ name = "Sewer Pipe" },
+	},
+	SalvageLauncher = {
+		{ name = "Coil Drum" },
+		{ name = "Three Pipes" },
+	},
+	StreetLauncher = {
+		{ name = "Door Buster" },
+		{ name = "Eight Corners" },
+	},
+	RiotLauncher = {
+		{ name = "Slide Gasser" },
+		{ name = "See-Through" },
+	},
+	MilitaryLauncher = {
+		{ name = "Snail Drum" },
+		{ name = "Field Clip" },
+	},
+	SiegeLauncher = {
+		{ name = "Steel Block" },
+		{ name = "Three Rods" },
+	},
+	WarlordLauncher = {
+		{ name = "Throne Bombard", set = "Blood Throne" },
+		{ name = "Beast Drums", set = "Beastmaster" },
+	},
+	ColossusLauncher = {
+		{ name = "Pillar Drum", set = "Titan" },
+		{ name = "Frost Wheel", set = "Glacier" },
+	},
+	CataclysmLauncher = {
+		{ name = "Burning Cracks", set = "Faultline" },
+		{ name = "Doomsday Wheel", set = "Doomsday" },
+	},
+	ExtinctionLauncher = {
+		{ name = "Ice Shards", set = "Ice Age" },
+		{ name = "Six Scythes", set = "Reaper" },
+	},
+	GodLauncher = {
+		{ name = "White Gates", set = "Heaven's Gate" },
+		{ name = "Feather Ring", set = "Seraph" },
+	},
+	ForbiddenLauncher = {
+		{ name = "Green Jaws", set = "Nightmare" },
+		{ name = "Splinter Sun", set = "World's End" },
+	},
 } :: { [string]: { Design } }
 
 return Designs
