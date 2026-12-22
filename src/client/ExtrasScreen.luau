@@ -1,6 +1,6 @@
 --!strict
--- The shop's Extras tab: boosts for the whole server, and the limited palettes with how many copies are left. Built to
--- the frames in docs/screens/extras.
+-- The shop's Extras tab: the starter pack until it is bought, boosts for the whole server, and the limited palettes with
+-- how many copies are left. Built to the frames in docs/screens/extras.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -14,6 +14,7 @@ local BuyButton = require(script.Parent:WaitForChild("BuyButton"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local OfferCard = require(script.Parent:WaitForChild("OfferCard"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
+local StarterCard = require(script.Parent:WaitForChild("StarterCard"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local ExtrasScreen = {}
@@ -119,8 +120,14 @@ function ExtrasScreen.start()
 		return robux ~= nil
 	end
 
-	Ui.section(panel, "Server boosts: double match rewards for everyone here", 1)
-	local boostRow = addRow(panel, 2)
+	local starterTitle = Ui.section(panel, "Starter pack: once for each pilot", 1)
+	local starterRow, starter = StarterCard.create(panel, 2)
+	starter.button.Activated:Connect(function()
+		ask("StarterPack", "")
+	end)
+
+	Ui.section(panel, "Server boosts: double match rewards for everyone here", 3)
+	local boostRow = addRow(panel, 4)
 	local boosts: { [ServerBoost.Kind]: OfferCard.Offer } = {}
 	for order, kind in ServerBoost.KINDS do
 		local card = OfferCard.create(boostRow, order)
@@ -139,9 +146,9 @@ function ExtrasScreen.start()
 	Ui.section(
 		panel,
 		`Limited palettes: {LimitedStock.COPIES} numbered copies of each, one per player, never sold again`,
-		3
+		5
 	)
-	local paletteRow = addRow(panel, 4)
+	local paletteRow = addRow(panel, 6)
 	local palettes: { [string]: OfferCard.Offer } = {}
 	local limited: { Paint.Pack } = {}
 	for order, pack in Paint.packs do
@@ -166,6 +173,10 @@ function ExtrasScreen.start()
 	local function refresh()
 		if menu.isShown() then
 			local now = os.time()
+			local hasPack = player:GetAttribute("StarterPack") ~= nil
+			starterTitle.Visible = not hasPack
+			starterRow.Visible = not hasPack
+			showPrice(starter, "StarterPack", "")
 			for kind, card in boosts do
 				local ends = ReplicatedStorage:GetAttribute(ServerBoost.attribute(kind))
 				local left = ServerBoost.left(if type(ends) == "number" then ends else nil, now)
