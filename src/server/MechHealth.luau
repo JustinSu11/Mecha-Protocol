@@ -95,9 +95,10 @@ end
 function MechHealth.add(mech: Model, build: BuildRules.Build, exploded: () -> ())
 	local blocks: { BasePart } = {}
 	for _, block in mech:GetChildren() do
-		local index = block:GetAttribute("Index")
-		if block:IsA("BasePart") and typeof(index) == "number" then
-			blocks[index] = block
+		if block:IsA("BasePart") then
+			for _, index in MechAssembly.partsOf(block) do
+				blocks[index] = block
+			end
 		end
 	end
 	local state = Damage.new(build)
@@ -145,19 +146,45 @@ local function breakOff(block: BasePart)
 	Debris:AddItem(block, WRECK_TIME)
 end
 
+-- Breaks parts off. A cube that shares its block with others gets one of its own first.
+local function breakParts(mech: Model, entry: Entry, lost: { number })
+	local shared: { [BasePart]: { number } } = {}
+	for _, index in lost do
+		local block = entry.blocks[index]
+		if #MechAssembly.partsOf(block) > 1 then
+			shared[block] = shared[block] or {}
+			table.insert(shared[block], index)
+		else
+			breakOff(block)
+		end
+	end
+	for block, out in shared do
+		local loose, left = MechAssembly.split(mech, entry.state.build, block, out)
+		for index, cube in loose do
+			entry.blocks[index] = cube
+			breakOff(cube)
+		end
+		for index, rest in left do
+			entry.blocks[index] = rest
+		end
+	end
+end
+
 -- An exploding mech blows apart: every part it still had flies off and lies on the ground for a while, like a part
 -- that broke off. `lost` are the parts that the lethal hit broke off a moment before: they already lie loose, with their
--- own time to go, and fly off with the rest.
+-- own time to go, and fly off with the rest. Cubes that share a block fly off as one chunk.
 local function blowApart(mech: Model, entry: Entry, lost: { number })
 	local root = mech.PrimaryPart
 	local middle = mech:GetPivot().Position
 	local carried = if root then root.AssemblyLinearVelocity else Vector3.zero
 	local random = Random.new()
+	local thrown: { [BasePart]: boolean } = {}
 	for index, isAttached in Recoil.flying(entry.state.attached, lost) do
 		local block = entry.blocks[index]
-		if not block or not block.Parent then
+		if not block or not block.Parent or thrown[block] then
 			continue
 		end
+		thrown[block] = true
 		local from = block.Position - middle
 		local x, y, z = Recoil.scatter(from.X, from.Z, random:NextNumber())
 		if isAttached then
@@ -267,22 +294,54 @@ function MechHealth.hitSince(mech: Model, time: number): boolean
 end
 
 -- Call after a blade with Shred hit a part. Another hit only starts the time again.
-function MechHealth.shred(target: BasePart)
-	local mech, index = target.Parent, target:GetAttribute("Index")
-	local entry = if mech and mech:IsA("Model") then entries[mech] else nil
-	if entry and typeof(index) == "number" then
+function MechHealth.shred(mech: Model, index: number)
+	local entry = entries[mech]
+	if entry then
 		entry.shreddedUntil[index] = os.clock() + Passives.SHRED_TIME
 	end
 end
 
--- Damages whatever was hit, and counts it for the attacker. Anything that isn't a part of a living mech is ignored.
--- Returns what it dealt, and how much of that the shield took.
-function MechHealth.hit(target: Instance, amount: number, attacker: Model, means: Achievements.Means): (number, number)
+-- The parts of a living mech that this block stands for, each with the box it fills. Several cubes can share a block.
+function MechHealth.boxes(block: BasePart): { { index: number, frame: CFrame, size: Vector3 } }
+	local mech = block.Parent
+	local entry = if mech and mech:IsA("Model") then entries[mech] else nil
+	local boxes = {}
+	for _, index in if entry then MechAssembly.partsOf(block) else {} do
+		local frame, size = MechAssembly.boxOf((entry :: Entry).state.build, block, index)
+		table.insert(boxes, { index = index, frame = frame, size = size })
+	end
+	return boxes
+end
+
+-- Damages the part that was hit at the spot `at`. The rest is like `hitPart`.
+function MechHealth.hit(
+	target: Instance,
+	at: Vector3,
+	amount: number,
+	attacker: Model,
+	means: Achievements.Means
+): (number, number)
 	local mech = target.Parent
-	local index = target:GetAttribute("Index")
-	if not mech or not mech:IsA("Model") or typeof(index) ~= "number" then
+	local entry = if mech and mech:IsA("Model") then entries[mech] else nil
+	if not mech or not mech:IsA("Model") or not entry or not target:IsA("BasePart") then
 		return 0, 0
 	end
+	local index = MechAssembly.partAt(entry.state.build, target, at)
+	if not index then
+		return 0, 0
+	end
+	return MechHealth.hitPart(mech, index, amount, attacker, means)
+end
+
+-- Damages one part, and counts it for the attacker. Anything that isn't a part of a living mech is ignored.
+-- Returns what it dealt, and how much of that the shield took.
+function MechHealth.hitPart(
+	mech: Model,
+	index: number,
+	amount: number,
+	attacker: Model,
+	means: Achievements.Means
+): (number, number)
 	-- A stray shot from the arena can't hurt a mech in the hangar.
 	if mech:GetAttribute("Armed") ~= true then
 		return 0, 0
@@ -306,6 +365,11 @@ function MechHealth.hit(target: Instance, amount: number, attacker: Model, means
 		return 0, 0
 	end
 	local state = entry.state
+	-- An earlier hit of the same blast may have broken it off.
+	if not state.attached[index] then
+		return 0, 0
+	end
+	local target = entry.blocks[index]
 	if MechHealth.hasPassive(mech, "Dig in") then
 		amount *= Passives.digIn(os.clock() - entry.movedAt)
 	end
@@ -318,7 +382,7 @@ function MechHealth.hit(target: Instance, amount: number, attacker: Model, means
 		-- Counts the hits, so its pilot flinches in the rig. Looks only.
 		local hits = mech:GetAttribute("Hits")
 		mech:SetAttribute("Hits", (if typeof(hits) == "number" then hits else 0) + 1)
-		if not result.exploded and target:IsA("BasePart") then
+		if not result.exploded then
 			push(mech, target, attacker, result.dealt, entry.wholeHealth, owner)
 		end
 	end
@@ -327,9 +391,7 @@ function MechHealth.hit(target: Instance, amount: number, attacker: Model, means
 		awaitSecondWind(mech, entry)
 	end
 	Fights.record(attacker, mech, result.dealt, means, if result.exploded then state.power else nil)
-	for _, lost in result.lost do
-		breakOff(entry.blocks[lost])
-	end
+	breakParts(mech, entry, result.lost)
 	if result.exploded then
 		entries[mech] = nil
 		local blast = Instance.new("Explosion")

@@ -4,6 +4,7 @@ local PhysicsService = game:GetService("PhysicsService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Aim = require(Shared.Aim)
+local ChassisBoxes = require(Shared.ChassisBoxes)
 local BuildRules = require(Shared.BuildRules)
 local MechLayout = require(Shared.MechLayout)
 local MechStats = require(Shared.MechStats)
@@ -22,6 +23,11 @@ local MASS = 200
 -- The size of the hidden parts that hold models in place, in studs.
 local HIDDEN_SIZE = 0.05
 local ROOT_SIZE = 16
+
+-- The free cube. Those that look the same share one block, see `join`.
+local CUBE = "JunkCube"
+-- The parts that a block with more than one stands for, by their places in the build.
+local joined: { [BasePart]: { number } } = setmetatable({}, { __mode = "k" }) :: any
 
 local function toVector(v: MechLayout.Vec): Vector3
 	return Vector3.new(v.x, v.y, v.z)
@@ -139,6 +145,107 @@ function MechAssembly.attach(mech: Model, build: BuildRules.Build, index: number
 	return block
 end
 
+-- Whether this part can share a block with others. A cube with a model of its own can't.
+local function joins(id: string): boolean
+	local models = ReplicatedStorage:FindFirstChild("PartModels")
+	return id == CUBE and not (models and models:FindFirstChild(CUBE))
+end
+
+-- The parts that a block stands for, by their places in the build. Most blocks are one part.
+function MechAssembly.partsOf(block: BasePart): { number }
+	local index = block:GetAttribute("Index")
+	return joined[block] or (if typeof(index) == "number" then { index } else {})
+end
+
+-- Where a part of a shared block is now, and how big it is.
+function MechAssembly.boxOf(build: BuildRules.Build, block: BasePart, index: number): (CFrame, Vector3)
+	local mech, cell = block.Parent, build[index].cell
+	local root = if mech and mech:IsA("Model") then mech.PrimaryPart else nil
+	if not joined[block] or not root or not cell then
+		return block.CFrame, block.Size
+	end
+	return root.CFrame * CFrame.new(toVector(MechLayout.cellMiddle(cell))), Vector3.one * MechLayout.CELL
+end
+
+-- Which part of a block is at this spot in the world.
+function MechAssembly.partAt(build: BuildRules.Build, block: BasePart, at: Vector3): number?
+	local parts, mech = MechAssembly.partsOf(block), block.Parent
+	local root = if mech and mech:IsA("Model") then mech.PrimaryPart else nil
+	if #parts < 2 or not root then
+		return parts[1]
+	end
+	local cells: { ChassisBoxes.Cell } = {}
+	for place, index in parts do
+		cells[place] = assert(build[index].cell)
+	end
+	local spot = root.CFrame:PointToObjectSpace(at) / MechLayout.CELL
+	return parts[ChassisBoxes.nearest(cells, spot.X, spot.Y, spot.Z)]
+end
+
+-- Adds plain cubes to a mech, with one block for each box of cubes that look the same. Returns the block of each.
+function MechAssembly.join(mech: Model, build: BuildRules.Build, indices: { number }): { [number]: BasePart }
+	local root = mech.PrimaryPart
+	assert(root, "The mech has no root")
+	local cubes: { ChassisBoxes.Cube } = {}
+	for place, index in indices do
+		local placed = build[index]
+		-- Only the first color shows on a cube without a model.
+		local color = placed.paint and placed.paint[1]
+		cubes[place] = { cell = assert(placed.cell), look = `{color} {placed.finish}` }
+	end
+	local blocks: { [number]: BasePart } = {}
+	for _, box in ChassisBoxes.of(cubes) do
+		local low, high = MechLayout.cellMiddle(box.low), MechLayout.cellMiddle(box.high)
+		local from, to = toVector(low), toVector(high)
+		local parts: { number } = {}
+		for place, member in box.members do
+			parts[place] = indices[member]
+		end
+		local placed = build[parts[1]]
+		local frame = root.CFrame * CFrame.new((from + to) / 2)
+		local block = PartBlock.create(placed.id, parts[1], frame, placed.paint, placed.finish)
+		block.Size = to - from + Vector3.one * MechLayout.CELL
+		block:SetAttribute("Cubes", #parts)
+		block.Massless = true
+		block.CollisionGroup = "Mechs"
+		PartBlock.weld(root, block)
+		if #parts > 1 then
+			joined[block] = parts
+		end
+		for _, index in parts do
+			blocks[index] = block
+		end
+		block.Parent = mech
+	end
+	return blocks
+end
+
+-- Takes some cubes out of a shared block. Returns a loose block for each of them, not in the world yet, and the blocks
+-- of the cubes that stay.
+function MechAssembly.split(
+	mech: Model,
+	build: BuildRules.Build,
+	block: BasePart,
+	out: { number }
+): ({ [number]: BasePart }, { [number]: BasePart })
+	local loose: { [number]: BasePart } = {}
+	for _, index in out do
+		local placed = build[index]
+		local frame = MechAssembly.boxOf(build, block, index)
+		local cube = PartBlock.create(placed.id, index, frame, placed.paint, placed.finish)
+		cube.AssemblyLinearVelocity = block:GetVelocityAtPosition(frame.Position)
+		loose[index] = cube
+	end
+	local left: { number } = {}
+	for _, index in MechAssembly.partsOf(block) do
+		if not loose[index] then
+			table.insert(left, index)
+		end
+	end
+	block:Destroy()
+	return loose, MechAssembly.join(mech, build, left)
+end
+
 -- The caller checks the build first. The CPU ends up `height` studs above `ground`, facing the same way.
 -- Set the mech's Parent to put it in the world.
 function MechAssembly.create(build: BuildRules.Build, ground: CFrame): Model
@@ -191,9 +298,16 @@ function MechAssembly.create(build: BuildRules.Build, ground: CFrame): Model
 	bounce.Parent = root
 	body.Parent = root
 
+	local cubes: { number } = {}
+	local onGrid = BuildRules.onGrid(build)
 	for index, spot in MechLayout.place(build) do
-		MechAssembly.attach(mech, build, index, spot)
+		if onGrid and joins(build[index].id) then
+			table.insert(cubes, index)
+		else
+			MechAssembly.attach(mech, build, index, spot)
+		end
 	end
+	MechAssembly.join(mech, build, cubes)
 	mech:PivotTo(ground * CFrame.new(0, stats.height + 2, 0))
 	return mech
 end

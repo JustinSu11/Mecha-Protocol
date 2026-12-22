@@ -34,7 +34,7 @@ local function fire(away: any, velocity: any, each: ((number, any) -> ())?): (an
 	function mech.IsA()
 		return true
 	end
-	local block: any = { Position = away, Parent = mech }
+	local block: any = { Position = away, Parent = mech, GetAttribute = function() end }
 	local flight = Homing.launch(Vector3.zero, away, range, speed, block)
 	local time = 0
 	while true do

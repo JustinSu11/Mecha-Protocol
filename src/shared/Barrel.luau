@@ -430,7 +430,7 @@ function Barrel.muzzle(mech: Model, gun: BasePart, target: Vector3): Vector3?
 		local part = Parts.list[block.Name]
 		if part and block ~= gun and block:IsA("BasePart") then
 			local at = block.CFrame:PointToObjectSpace(muzzle)
-			if Aim.inside(at.X, at.Y, at.Z, part.size, floats) then
+			if Aim.inside(at.X, at.Y, at.Z, { block.Size.X, block.Size.Y, block.Size.Z }, floats) then
 				return nil
 			end
 		end
