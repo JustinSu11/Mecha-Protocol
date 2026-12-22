@@ -1,4 +1,4 @@
-"""Grave Strider: charcoal plates that float around a dying ember."""
+"""Grave Strider: charcoal and bone plates that float around a ghostly green core."""
 
 from kit import spiderleg
 
