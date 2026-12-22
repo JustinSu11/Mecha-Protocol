@@ -35,7 +35,8 @@ type Bolt = { pieces: { Part }, at: number }
 export type Burst = { update: (now: number) -> (), destroy: () -> () }
 
 -- `root` is the deck under the crate, with +Z toward the player. `mouth` is how high above it the crate opens.
-function CrateBurst.build(root: CFrame, mouth: number, grade: number, color: Color3): Burst
+-- `lightShare` comes from `Celebration.lightShare`.
+function CrateBurst.build(root: CFrame, mouth: number, grade: number, color: Color3, lightShare: number): Burst
 	local look = Celebration.look(grade)
 	local strength = math.ceil(grade / 3)
 	local isStill = GuiService.ReducedMotionEnabled
@@ -232,13 +233,13 @@ function CrateBurst.build(root: CFrame, mouth: number, grade: number, color: Col
 		if since >= 0 and not hasBurst then
 			hasBurst = true
 			local tint = { color.R * 255, color.G * 255, color.B * 255 }
-			Bursts.show(Celebration.burst(grade, tint), top.CFrame, 1, { floor = floor })
+			Bursts.show(Celebration.burst(grade, tint, lightShare), top.CFrame, 1, { floor = floor })
 			-- A rarer part sounds deeper and louder.
 			play("CrateBurst", 0.8 + 0.3 * strength, 0.45 - 0.07 * strength)
 		end
 		local charge, glow = Celebration.charge(now), Celebration.glow(now)
 		local flicker = if isStill then 1 else 0.88 + 0.12 * math.sin(now * 37) * math.sin(now * 23)
-		lamp.Brightness = look.light * (if since < 0 then charge * 0.3 else glow) * flicker
+		lamp.Brightness = look.light * lightShare * (if since < 0 then charge * 0.3 else glow) * flicker
 		for _, strip in rim do
 			strip.Color = color:Lerp(Color3.new(), 0.6 * (1 - math.max(charge, glow)))
 		end
