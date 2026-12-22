@@ -1,0 +1,22 @@
+CataclysmSkateLeg 15 meshes: Accent.Thigh, Detail.Thigh, Glow.Shin, Glow.Thigh, Glow.Wheels1, Glow.Wheels2, Hardware.Foot, Hardware.Shin, Hardware.Thigh, Primary.Shin, Primary.Thigh, Secondary.Shin, Secondary.Thigh, Secondary.Wheels1, Secondary.Wheels2
+CataclysmSkateLegFull 15 meshes: Accent.Thigh, Detail.Thigh, Glow.Shin, Glow.Thigh, Glow.Wheels1, Glow.Wheels2, Hardware.Foot, Hardware.Shin, Hardware.Thigh, Primary.Shin, Primary.Thigh, Secondary.Shin, Secondary.Thigh, Secondary.Wheels1, Secondary.Wheels2
+ColossusFlak 6 meshes: Accent, Detail, Glow, Hardware, Primary, Secondary
+ColossusQuadLeg 13 meshes: Accent.Shin, Accent.Thigh, Detail.Shin, Detail.Thigh, Glow.Shin, Hardware.Foot, Hardware.Shin, Hardware.Thigh, Primary.Foot, Primary.Thigh, Secondary.Foot, Secondary.Shin, Secondary.Thigh
+ColossusQuadLegFull 13 meshes: Accent.Shin, Accent.Thigh, Detail.Shin, Detail.Thigh, Glow.Shin, Hardware.Foot, Hardware.Shin, Hardware.Thigh, Primary.Foot, Primary.Thigh, Secondary.Foot, Secondary.Shin, Secondary.Thigh
+ForbiddenRailgun 6 meshes: Accent.Scene, Detail.Scene, Glow.Scene, Hardware.Scene, Primary.Scene, Secondary.Scene
+ForbiddenRailgunFull 6 meshes: Accent, Detail, Glow, Hardware, Primary, Secondary
+ForbiddenSpiderLeg2 14 meshes: Accent.Shin, Accent.Thigh, Detail.Foot, Detail.Shin, Detail.Thigh, Glow.Shin, Glow.Thigh, Hardware.Foot, Hardware.Shin, Hardware.Thigh, Primary.Foot, Primary.Shin, Primary.Thigh, Secondary.Thigh
+ForbiddenSpiderLeg2Full 14 meshes: Accent.Shin, Accent.Thigh, Detail.Foot, Detail.Shin, Detail.Thigh, Glow.Shin, Glow.Thigh, Hardware.Foot, Hardware.Shin, Hardware.Thigh, Primary.Foot, Primary.Shin, Primary.Thigh, Secondary.Thigh
+GodArchSpiderLeg 14 meshes: Accent.Shin, Accent.Thigh, Detail.Shin, Detail.Thigh, Glow.Foot, Glow.Shin, Glow.Thigh, Hardware.Shin, Hardware.Thigh, Primary.Foot, Primary.Shin, Primary.Thigh, Secondary.Shin, Secondary.Thigh
+GodArchSpiderLegFull 14 meshes: Accent.Shin, Accent.Thigh, Detail.Shin, Detail.Thigh, Glow.Foot, Glow.Shin, Glow.Thigh, Hardware.Shin, Hardware.Thigh, Primary.Foot, Primary.Shin, Primary.Thigh, Secondary.Shin, Secondary.Thigh
+GodCannon 6 meshes: Accent, Glow.LawA, Glow.LawB, Hardware, Primary, Secondary
+GodCannonFull 6 meshes: Accent, Glow.LawA, Glow.LawB, Hardware, Primary, Secondary
+GodShield 6 meshes: Accent, Glow, Primary, Primary.HaloA, Primary.HaloB, Secondary
+WarlordLauncher 5 meshes: Accent, Glow, Hardware, Primary, Secondary
+WarlordReverseLeg2 15 meshes: Accent.Foot, Accent.LampA, Accent.LampB, Accent.Shin, Accent.Thigh, Detail.Thigh, Glow.Thigh, Hardware.Foot, Hardware.Shin, Hardware.Thigh, Primary.Foot, Primary.Shin, Primary.Thigh, Secondary.Shin, Secondary.Thigh
+WarlordReverseLeg2Full 15 meshes: Accent.Foot, Accent.LampA, Accent.LampB, Accent.Shin, Accent.Thigh, Detail.Thigh, Glow.Thigh, Hardware.Foot, Hardware.Shin, Hardware.Thigh, Primary.Foot, Primary.Shin, Primary.Thigh, Secondary.Shin, Secondary.Thigh
+HoleRubble 1 meshes: Primary
+WarBanner 2 meshes: Hardware, Primary
+WorldRing 1 meshes: Secondary
+WorldTrail 1 meshes: Secondary
+Total 188
