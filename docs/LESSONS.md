@@ -449,3 +449,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-22
 - **Check:** by eye: the four kinds side by side on a body, as in docs/screens/robocraft/block-kinds.jpg, and once more in Studio, which shows the lines about twice as dark as the picture
 - **Repeats:** 0
+
+### L49. A launcher is one wide open barrel, a shotgun is slim
+
+- **Meant:** Justin turned down launchers that looked like gun turrets, one with two long thin tubes that read as autocannons, and two where a warhead plugged the mouth. Shotguns with fat barrels read as cannons to him.
+- **Sure:** my reading
+- **Do:** Give a grenade launcher one fat barrel with a mouth you can look into, and grenades that are clearly big. Give a shotgun slim barrels, a flat receiver and shells you can see. Build the theme into the barrel instead of hanging it beside it. When a redo misses once, show three clearly different takes.
+- **From:** Justin, 2026-12-22
+- **Check:** by eye: cover the name and ask which weapon it is
+- **Repeats:** 0
