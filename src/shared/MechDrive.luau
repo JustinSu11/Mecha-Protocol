@@ -320,12 +320,11 @@ function MechDrive.forget(mech: Model)
 	headings[mech] = nil
 end
 
--- A hit pushed the mech `way`, and took `share` of its whole health. Call it where the mech is simulated: on its
--- pilot's device, or on the server for a bot.
-function MechDrive.tip(mech: Model, way: Vector3, share: number)
-	local balance = mech:GetAttribute("Balance")
+-- A hit pushed the mech `way`, as strong as `share` of its whole health. A `light` one only rocks it. Call it where the
+-- mech is simulated: on its pilot's device, or on the server for a bot.
+function MechDrive.tip(mech: Model, way: Vector3, share: number, light: boolean)
 	local state = tips[mech] or Tipping.new()
-	Tipping.push(state, way, share, if typeof(balance) == "number" then balance else 1)
+	Tipping.push(state, way, share, number(mech, "Stance"), light)
 	if not Tipping.isSettled(state) then
 		tips[mech] = state
 	end
