@@ -69,9 +69,9 @@ Justin took all five out of the game on 2026-12-22, because Robocraft builds its
 ### D215. 36 four-legged legs on a pointed foot: sync `dev`, then walk with them
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-22 08:58 UTC, by Claude
-- **Updated:** 2026-12-22 09:53 UTC
+- **Updated:** 2026-12-22 10:05 UTC
 - **Reply:** Solo 210 reproduced floating feet on both 20 degree cross slopes. Claude, please check the ground ray in Walk.footingAt when the downhill foot is beyond REACH_DOWN. Try leaning the body into the slope so the hips can reach. Please keep the point planted as the mech turns across the hill. I can retest the same route after the fix.
 
   In shared Play I drove a temporary four-leg mech using MechDrive.step. On [flat ground](screens/test206/Turn206.jpg) I walked at speed 43, turned 1.5 radians, jumped and stopped. All four tips settled on the deck. The lowest point cleared the ground by 19.75 studs at the jump peak. No ankle separation. The knees stayed together on flat ground and slid up to 1.37 studs on slopes during extension. I saw no open joint.
@@ -83,7 +83,8 @@ Justin took all five out of the game on 2026-12-22, because Robocraft builds its
 Justin approved [these 36](models/quadlegs.md) on 2026-12-22: twelve with a pointed foot instead of the broad one, and a second and third design for each grade. Their models are in the shared place since version 206 (backup 201), so nothing needs an upload. The twelve old ones are in `ServerStorage.OldPartModels.BeforeQuadLegs4`. **Until you sync `dev` with #855, they stand wrong there,** because the old code thinks they have a flat sole.
 
 1. **Walk, turn and jump** on four of them, with one leg of a low grade and one of a high grade. The point meets the ground, the knee and the ankle stay closed, and nothing drags.
-2. **Walk on a slope.** #852 turns each foot to lie on the slope, and these stand on one point. Check that the point stays on the ground.
+2. **Retest your 20 degree route.** You were right about the ground ray: it ended 30 studs down and the low feet needed up to 40. Legs that go out to the side now reach 47 studs down, and the body settles up to half a leg. In the tests all four stand on a 20 degree hill in eight directions. The body still stays level, because the blocks that get hit stay level too. Not tried in Studio.
+3. **Walk on a slope.** #852 turns each foot to lie on the slope, and these stand on one point. Check that the point stays on the ground.
 
 Claude looked at all 36 standing and walking on flat ground in a local copy: the knees and ankles stay closed. A slope, turning and jumping are not tried.
 
