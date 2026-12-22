@@ -21,6 +21,8 @@ BlackHoleGun.SECONDS = 120
 BlackHoleGun.HOLE = { 0, 0, 8.5 }
 BlackHoleGun.RADIUS = 3
 BlackHoleGun.LEAN = { 0.12, 0.3 }
+-- The way straight up from the disc.
+local UP = { -math.sin(0.3), math.cos(0.3) * math.cos(0.12), math.cos(0.3) * math.sin(0.12) }
 -- How many pieces the ring of armor has, and how many plates hang on the barrel and on the tail.
 BlackHoleGun.RING, BlackHoleGun.PLATES, BlackHoleGun.TAILS = 14, 14, 4
 -- How far the loose pieces float out and back.
@@ -47,8 +49,10 @@ for i = 1, BlackHoleGun.PLATES do
 	local isOver = k < 4
 	local far = if isOver then 3 + 0.03 * k else 2.9 + 0.1 * (k - 4)
 	local front = if isOver then ({ 4.3, 10.6, 16, 20.8 })[k + 1] else ({ 5, 10.4, 15.2 })[k - 3]
-	BlackHoleGun.bones[`Plate{i}`] = { at = { if isOver then 0 else side * far, if isOver then side * far else 0, -front } }
-	floats[`Plate{i}`] = { if isOver then 0 else side, if isOver then side else 0, 0, BlackHoleGun.PLATE_FLOATS, -0.6 * k }
+	BlackHoleGun.bones[`Plate{i}`] =
+		{ at = { if isOver then 0 else side * far, if isOver then side * far else 0, -front } }
+	floats[`Plate{i}`] =
+		{ if isOver then 0 else side, if isOver then side else 0, 0, BlackHoleGun.PLATE_FLOATS, -0.6 * k }
 end
 for i = 1, BlackHoleGun.TAILS do
 	local a = math.pi * (i - 0.5) / 2
@@ -67,9 +71,13 @@ end
 
 function BlackHoleGun.move(name: string, now: number): (number, number, number, number, number, number)
 	if name == "Disc" then
-		-- It turns around its own axis, which leans.
-		local tilt = CFrame.Angles(BlackHoleGun.LEAN[1], 0, 0) * CFrame.Angles(0, 0, BlackHoleGun.LEAN[2])
-		local turnX, turnY, turnZ = (tilt * CFrame.Angles(0, -turns(now, 7), 0) * tilt:Inverse()):ToEulerAnglesXYZ()
+		-- A turn around its own leaning axis, as the turns around x, y and z that make it.
+		local x, y, z = UP[1], UP[2], UP[3]
+		local turn = -turns(now, 7)
+		local c, s = math.cos(turn), math.sin(turn)
+		local turnX = math.atan2(x * s - y * z * (1 - c), c + z * z * (1 - c))
+		local turnY = math.asin(math.clamp(y * s + x * z * (1 - c), -1, 1))
+		local turnZ = math.atan2(z * s - x * y * (1 - c), c + x * x * (1 - c))
 		return 0, 0, 0, turnX, turnY, turnZ
 	elseif name == "Flow" then
 		-- The light in the barrel winds around the axis, so turning it makes it run into the hole.
@@ -84,7 +92,16 @@ function BlackHoleGun.move(name: string, now: number): (number, number, number, 
 	return way[1] * out, way[2] * out, way[3] * out, 0, 0, 0
 end
 
-local function ring(color: string, radius: number, wide: number, streaks: number, turning: number, bright: number, clear: number, isLight: boolean?): ShowpieceKit.Ring
+local function ring(
+	color: string,
+	radius: number,
+	wide: number,
+	streaks: number,
+	turning: number,
+	bright: number,
+	clear: number,
+	isLight: boolean?
+): ShowpieceKit.Ring
 	return {
 		at = HOLE,
 		lean = BlackHoleGun.LEAN,
@@ -100,16 +117,15 @@ local function ring(color: string, radius: number, wide: number, streaks: number
 end
 -- Faster and hotter toward the hole. The outer ones have no edge, so they may reach into the mech.
 BlackHoleGun.rings = {
-	ring("hot", 3.7, 1.2, 4, -0.16, 1.5, 0.1, true),
-	ring("warm", 4.6, 1.8, 5, -0.12, 1.2, 0.25),
-	ring("core", 5.8, 2.4, 6, -0.09, 1.2, 0.35, true),
-	ring("deep", 7.3, 3, 7, -0.06, 0.9, 0.5),
+	ring("hot", 3.7, 2.4, 4, -0.16, 1.5, 0.1, true),
+	ring("warm", 4.6, 3.6, 5, -0.12, 1.2, 0.25),
+	ring("core", 5.8, 4.8, 6, -0.09, 1.2, 0.35, true),
+	ring("deep", 7.3, 6, 7, -0.06, 0.9, 0.5),
 }
 -- Thin light straight up and down from the disc, and the soft light in the barrel, which runs into the hole.
-local up = { -math.sin(0.3), math.cos(0.3) * math.cos(0.12), math.cos(0.3) * math.sin(0.12) }
 local function jet(way: number): ShowpieceKit.Line
 	local function at(far: number): { number }
-		return { HOLE[1] + way * far * up[1], HOLE[2] + way * far * up[2], HOLE[3] + way * far * up[3] }
+		return { HOLE[1] + way * far * UP[1], HOLE[2] + way * far * UP[2], HOLE[3] + way * far * UP[3] }
 	end
 	return {
 		from = at(BlackHoleGun.RADIUS * 0.95),
@@ -125,7 +141,16 @@ end
 BlackHoleGun.lines = {
 	jet(1),
 	jet(-1),
-	{ from = { 0, 0, -23.5 }, to = { 0, 0, 1.6 }, color = "warm", wide = 1.9, bright = 1.2, clear = { 0.55, 0.3 }, streaks = 4, speed = 5 },
+	{
+		from = { 0, 0, -23.5 },
+		to = { 0, 0, 1.6 },
+		color = "warm",
+		wide = 1.9,
+		bright = 1.2,
+		clear = { 0.55, 0.3 },
+		streaks = 4,
+		speed = 5,
+	},
 } :: { ShowpieceKit.Line }
 BlackHoleGun.air = {
 	-- The glow around the hole. Each fades in while another fades out, so it stays the same.
