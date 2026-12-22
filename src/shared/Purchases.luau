@@ -53,7 +53,7 @@ local function give(
 		giveCrates(save, product.id, count, isRestricted)
 	elseif kind == "Part" then
 		save.owned[product.id] = (save.owned[product.id] or 0) + count
-	elseif kind == "Palette" or kind == "Finish" or kind == "Look" then
+	elseif kind == "Palette" or kind == "Finish" or kind == "Look" or kind == "Banner" then
 		giveOnce(save, Products.key(product), number)
 	elseif kind == "MechSlot" then
 		for _ = 1, count do

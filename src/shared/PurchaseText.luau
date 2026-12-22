@@ -1,5 +1,6 @@
 --!strict
 -- What the thanks after a Robux purchase says, and how big it is.
+local Banners = require("./Banners")
 local Crates = require("./Crates")
 local Looks = require("./Looks")
 local Overtime = require("./Overtime")
@@ -28,6 +29,8 @@ function PurchaseText.name(product: Products.Product): string
 		return "Palette"
 	elseif kind == "Finish" then
 		return `{id} finish`
+	elseif kind == "Banner" then
+		return Banners.byId[id].name
 	elseif kind == "Look" then
 		return `{Looks.byId[id].name} mech look`
 	elseif kind == "ServerBoost" then
