@@ -2,6 +2,7 @@
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
+local Fork = require("../src/shared/Fork")
 local Gait = require("../src/shared/Gait")
 local LegSkin = require("../src/shared/LegSkin")
 local Parts = require("../src/shared/Parts")
@@ -17,6 +18,7 @@ local stomps: { Stomp } = {}
 local animate: (mech: any, root: any, seconds: number) -> ()
 -- CameraShake is left out on purpose: walking must never shake the view, so asking for it fails this test.
 local modules: { [string]: any } = {
+	Fork = Fork,
 	Gait = Gait,
 	LegSkin = LegSkin,
 	Parts = Parts,
@@ -1330,6 +1332,113 @@ assert(banked < -3 and banked > -7, `A hover mech banked {banked} degrees into a
 pads[2].Name = "JunkTrack"
 run(floater, floatRoot, pads, 4, Vector3.zero, 0)
 assert(floatRoot.bounce.Transform == CFrame.identity, "A mech with tracks too shouldn't hover")
+
+-- Wheels and tracks stand on the ground, although the blocks of the mech ride 1 stud over the highest ground under it.
+-- `name` is the part, and `long` and `tall` its size next to a width of 10.
+local function carWith(name: string, long: number, tall: number)
+	local car, base = mechWith(3, {})
+	local blocks = {}
+	for _, spot in { { -20, -25 }, { 20, -25 }, { -20, 25 }, { 20, 25 } } do
+		local drop, axle: any = weld(), {}
+		axle.IsA = function(_, class: string)
+			return class == "BasePart"
+		end
+		axle.FindFirstChild = function(_, child: string)
+			return if child == "Drop" then drop else nil
+		end
+		table.insert(blocks, {
+			Name = name,
+			Size = Vector3.new(10, tall, long),
+			offset = CFrame.new(spot[1], tall / 2 - HEIGHT, spot[2]),
+			drop = drop,
+			IsA = axle.IsA,
+			FindFirstChild = function(_, child: string)
+				return if child == "Axle" then axle else nil
+			end,
+		})
+	end
+	car.GetChildren = function()
+		return blocks
+	end
+	return car, base, blocks
+end
+local grounds: { [string]: (x: number, z: number) -> number } = {
+	["flat ground"] = function()
+		return 0
+	end,
+	["a slope"] = function(_, z)
+		return -0.1 * z
+	end,
+	["a side slope"] = function(x)
+		return 0.1 * x
+	end,
+	["bumps"] = function(x, z)
+		return 1.5 * math.sin(z / 20) * math.cos(x / 17)
+	end,
+}
+local looks = 0
+for name, height in grounds do
+	hill = function(from, way)
+		looks += 1
+		local y = height(from.X, from.Z)
+		return if from.Y >= y and from.Y + way.Y <= y
+			then { Position = Vector3.new(from.X, y, from.Z), Normal = Vector3.yAxis }
+			else nil
+	end
+	for _, kind in { { "JunkWheel", 24, 24 }, { "JunkTrack", 48, 20 } } do
+		local isWheel = kind[1] == "JunkWheel"
+		local car, base, blocks = carWith(kind[1] :: string, kind[2] :: number, kind[3] :: number)
+		local widest, deepest = 0, 0
+		for frame = 1, 240 do
+			-- It stands for a second, then drives at 60 studs a second.
+			local speed = if frame > 60 then 60 else 0
+			local at, top = base.Position, -math.huge
+			for x = -31, 31 do
+				for z = -31 - (kind[2] :: number) / 2, 31 + (kind[2] :: number) / 2 do
+					top = math.max(top, height(at.X + x, at.Z - speed * FRAME + z))
+				end
+			end
+			base.CFrame = CFrame.new(at.X, top + CLEARANCE + HEIGHT, at.Z)
+			run(car, base, blocks, FRAME, Vector3.new(0, 0, -speed), 0)
+			for _, block in if frame > 30 then blocks else {} do
+				local model, half = block.CFrame * block.drop.C0, block.Size / 2
+				local gap = math.huge
+				for step = 0, 71 do
+					local angle = step / 36 * math.pi
+					local y, z = math.sin(angle), math.cos(angle)
+					if not isWheel then
+						local stretch = 1 / math.max(math.abs(y), math.abs(z))
+						y, z = y * stretch, z * stretch
+					end
+					for x = -1, 1 do
+						local rim = model * Vector3.new(x * half.X, y * half.Y, z * half.Z)
+						gap = math.min(gap, rim.Y - height(rim.X, rim.Z))
+					end
+				end
+				widest, deepest = math.max(widest, gap), math.max(deepest, -gap)
+			end
+		end
+		local what = `A {kind[1]} on {name}`
+		assert(widest < 0.25, `{what} hung {widest} studs over the ground`)
+		-- A long track lies over the top of a bump.
+		assert(deepest < 0.6, `{what} went {deepest} studs into the ground`)
+		if name == "flat ground" then
+			-- The body comes down with its wheels, and a mech that stands still stops looking for the ground.
+			run(car, base, blocks, 3, Vector3.zero, 0)
+			local body = base.bounce.Transform.Position
+			assert(near(body.Y, -CLEARANCE, 0.01), `{what} left the body {body.Y} studs from where it should be`)
+			looks = 0
+			run(car, base, blocks, 1, Vector3.zero, 0)
+			assert(looks == 0, `{what} looked for the ground {looks} times while it stood still`)
+			-- In the air they go back up to the body.
+			grounded = false
+			run(car, base, blocks, 1, Vector3.new(0, -60, 0), 0)
+			grounded = true
+			assert(blocks[1].drop.C0.Position.Magnitude < 0.01, `{what} hung down in the air`)
+		end
+	end
+end
+hill = nil
 
 -- Marked road wheels of a track roll with the ground under that track: forward when the mech drives ahead, and the
 -- other way on each side when it turns on the spot. Marked fans of a hover pad keep spinning.
