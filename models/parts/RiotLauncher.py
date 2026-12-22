@@ -1,63 +1,76 @@
-"""Tear Gasser: the Riot splash launcher. A long tube with a sight, fed by gas canisters and breathing through two filters."""
+"""Tear Gasser: the Riot splash launcher. A gas mask with two lit lenses looks over a long ribbed hose, which ends in the filter can."""
 
 import math
 
-from mathutils import Matrix, Vector
+from mathutils import Vector
 
-from kit.kit import Part, box
-from kit.launcher import fat_tube, pivot, plug, spine
-from kit.weapon import around, bottom, collar, cross, flank, left, right, top
+from kit.blend import FLAT, scars
+from kit.kit import Part, box, frame
+from kit.launcher import barrel, base, plate, shell
+from kit.weapon import SIDES, collar, top
 
 GRADE = "Riot"
+MUZZLE = (0, 14, -1.0)
+GLOW = "#c8f04a"
+#         mask rubber green, bare steel, filter red, black, canvas strap
+COLORS = ("#4b5f56", "#a7adb0", "#b5382c", "#191b1c", "#a08a62")
 
 
 def build():
-    p = Part("RiotLauncher", (14, 28, 14), seed=223)
-    spine(p, [(-12.0, -3.2), (-5.0, -5.0), (4.4, -5.0), (4.4, 4.6), (-12.0, 4.0)])
-    pivot(p, box(-5.5, -6.1, 5.5, 6.0, 1.9), box(-5.5, -6.1, 5.5, 6.0, 1.9), chips=(1, 1))
-    p.armor("Primary", top(4.5), box(-4.2, -10.6, 4.2, 4.0, 1.2), 1.1, layer="Primary", chips=1)
-    p.armor("Primary", bottom(-4.8), box(-4.2, -4.8, 4.2, 4.0, 1.2), 1.1, chips=1)
+    p = Part("RiotLauncher", (14, 28, 14), seed=407)
+    base(p)
+    with p.group("Upper and lower shell"):
+        scars(p, top(5.72, 1.6), 1.6, 1.8, 6)
+    with p.group("Mask with two lenses"):
+        def face(y, w, lo, hi):
+            return [(-w * 0.5, y, lo), (w * 0.5, y, lo), (w * 0.92, y, lo + 2.6), (w, y, 1.6), (w * 0.86, y, hi - 1.5), (w * 0.45, y, hi), (-w * 0.45, y, hi), (-w * 0.86, y, hi - 1.5), (-w, y, 1.6), (-w * 0.92, y, lo + 2.6)]
 
-    # A slimmer, longer tube than on any other launcher, in a jacket with slots.
-    fat_tube(p, "Secondary", 3.6, 14.0, 3.5, 0.7)
-    collar(p, "Primary", 3.8, 6.4, 3.5, 3.5, 1.1, sides=8, chamfer=0.3)
-    for i in range(8):
-        a = math.pi * 2 * (i + 0.5) / 8
-        p.slab("Primary", around(a, 3.45, 9.2), box(-2.5, -0.95, 2.5, 0.95, 0.4), 0.75, 0.16)
-    for y in (6.4, 11.4):
-        collar(p, "Accent", y, y + 0.7, 3.5, 3.5, 1.0, sides=8)
-
-    # The gas canisters hang in a row under the tube.
-    can = [(0, 0.8), (0.04, 1.05), (0.12, 1.05), (0.15, 0.95), (0.75, 0.95), (0.85, 0.7), (0.87, 0.45), (0.94, 0.5), (1, 0.35)]
-    for x in (-3.4, -1.15, 1.15, 3.4):
-        p.turned("Hardware" if abs(x) > 2 else "Accent", (x, 3.9, -5.3), (x, 7.6, -5.3), can, 20)
-    for y in (4.7, 5.9):
-        p.slab("Primary", cross(y + 0.4, 0, -5.3), box(-4.7, -1.25, 4.7, 1.25, 0.6), 0.55, 0.14, both=True)
-    for x in (-2.3, 2.3):
-        p.slab("Hardware", right(x - 0.35), [(4.4, -4.4), (6.8, -4.4), (6.4, -2.6), (4.8, -2.6)], 0.7, 0.12, both=True)
-
-    # The sight on its rail.
-    p.slab("Hardware", top(4.2), box(-0.8, 3.0, 0.8, 11.8, 0.3), 0.7, 0.14)
-    p.slab("Hardware", right(-0.5), [(5.6, 4.6), (7.0, 4.6), (7.0, 5.6), (5.6, 5.6)], 1.0, 0.12, both=True)
-    p.turned("Primary", (0, 4.2, 5.95), (0, 9.0, 5.95), [(0, 0.75), (0.05, 0.95), (0.2, 0.95), (0.25, 0.7), (0.7, 0.7), (0.78, 1.0), (1, 1.0), (1, 0.75), (0.9, 0.7), (0.9, 0.05)], 24)
-    p.slab("Accent", right(-0.3), [(10.4, 4.8), (11.6, 4.8), (11.2, 6.2), (10.8, 6.2)], 0.6, 0.1, both=True)
-
-    # Two filters like on a gas mask, and the lights behind bars.
-    flank(p, 3.6, [(-11.8, -2.4), (-10.2, -4.4), (-5.8, -4.4), (-5.8, 3.4), (-10.2, 3.4), (-11.8, 1.8)], 1.1, chips=1)
-    disk = [(0, 1.9), (0.2, 2.1), (0.45, 2.1), (0.5, 1.85), (0.6, 1.85), (0.65, 2.05), (0.9, 2.05), (1, 1.8), (1, 1.45), (0.85, 1.4)]
-    for x in (-1, 1):
-        p.turned("Hardware", (x * 4.5, -8.4, -1.6), (x * 6.6, -8.4, -1.6), disk, 32)
-        place = right(6.35, -8.4, -1.6) if x > 0 else left(-6.35, -8.4, -1.6)
-        for k in range(6):
-            p.slab("Accent", place @ Matrix.Rotation(math.pi / 3 * k, 4, "Z"), box(0.35, -0.16, 1.5, 0.16, 0.08), 0.28, 0.05)
-        p.turned("Accent", place @ Vector((0, 0, -0.1)), place @ Vector((0, 0, 0.4)), [(0, 0.5), (0.6, 0.5), (1, 0.3)], 12)
-        side = right(4.65) if x > 0 else left(-4.65)
-        mid = -8.4 * x
-        p.slab("Glow", side, box(mid - 1.6, 1.7, mid + 1.6, 2.1), 0.25, 0.04)
-        for k in range(7):
-            at = mid - 1.5 + k * 0.5
-            p.slab("Hardware", side, box(at - 0.1, 1.4, at + 0.1, 2.4), 0.4, 0.04)
-        p.hose([(x * 5.4, -6.6, -2.6), (x * 5.8, -4.8, -5.2), (x * 5.0, 0.0, -6.4), (x * 4.0, 4.4, -5.6)], 0.34)
-    p.slab("Primary", cross(-11.4), box(-3.6, -3.2, 3.6, 3.6, 1.2), 1.3, 0.35, both=True)
-    plug(p, -12.5, 2.0, 2.7, 8)
+        p.loft("Primary", FLAT, [face(3.6, 5.6, -6.0, 6.3), face(4.4, 6.2, -6.4, 6.8), face(6.2, 6.0, -6.2, 6.4), face(7.4, 4.7, -5.4, 5.2), face(7.8, 3.6, -4.6, 4.4)])
+        for s in (-1, 1):
+            c, way = Vector((s * 3.2, 7.05, 2.85)), Vector((s * 0.34, 1, 0.24)).normalized()
+            p.turned("Secondary", c - way * 1.2, c + way * 1.15, [(0, 2.35), (0.7, 2.35), (0.77, 2.15), (0.95, 2.05), (1, 1.75), (0.8, 1.7)], 32)
+            p.turned("Glow", c, c + way * 1.1, [(0, 1.72), (0.82, 1.72), (1, 1.3)], 28)
+            for k in range(4):
+                a = math.tau * k / 4 + 0.6
+                u = way.cross(Vector((0, 0, 1))).normalized()
+                v = u.cross(way)
+                q = c + (u * math.cos(a) + v * math.sin(a)) * 2.25 + way * 0.25
+                p.turned("Hardware", q, q + way * 0.35, [(0, 0.26), (1, 0.2)], 6)
+        p.bent("Primary", [(0, 6.6, 6.0), (0, 8.1, 4.3), (0, 8.5, 2.4)], [1.1, 0.9, 1.4], 0.5, (1, 0, 0), 0.12)
+    with p.group("Mask straps"):
+        for z in (2.6, -3.4):
+            for s in (-1, 1):
+                p.bent("Detail", [(s * 6.0, 5.2, z), (s * 6.25, 3.4, z), (s * 4.4, 1.0, z * 1.02 + (1.0 if z > 0 else -0.4)), (s * 4.0, -5.6, z * 1.02 + (1.0 if z > 0 else -0.4))], [1.0] * 4, 0.26, (0, 0, 1), 0.06)
+                p.slab("Secondary", frame((s * 5.5, 4.3, z), (0, s, 0), (0, 0, 1)), box(-0.6, -0.8, 0.6, 0.8, 0.15), 1.0, 0.08)
+    with p.group("Ribbed hose barrel"):
+        steps = [(6.6, 3.3)]
+        y = 7.3
+        while y < 11.0:
+            steps += [(y, 2.75), (y + 0.2, 3.2), (y + 0.42, 3.2), (y + 0.62, 2.75)]
+            y += 0.78
+        barrel(p, "Hardware", steps + [(11.4, 2.9)], 0.9, 8.0, 32, -1.0)
+    with p.group("Filter can at the mouth"):
+        cans = [(10.9, 3.4), (11.1, 3.75), (11.6, 3.75), (11.75, 3.55), (13.3, 3.55), (13.4, 3.8), (13.85, 3.8), (14, 3.6)]
+        barrel(p, "Accent", cans, 1.0, 11.2, 40, -1.0)
+        collar(p, "Secondary", 12.2, 12.8, 3.53, 3.53, 0.2, sides=40, z=-1.0, chamfer=0.06)
+        for k in range(12):
+            a = math.tau * k / 12
+            p.turned("Hardware", (math.cos(a) * 3.2, 13.85, math.sin(a) * 3.2 - 1.0), (math.cos(a) * 3.2, 14.0, math.sin(a) * 3.2 - 1.0), [(0, 0.22), (1, 0.22)], 8)
+    with p.group("Loaded round shell"):
+        shell(p, "Secondary", (0, 11.2, -1.0), 2.2)
+    with p.group("Sight"):
+        p.turned("Secondary", (0, 0.4, 6.35), (0, 5.4, 6.35), [(0, 0.45), (0.05, 0.6), (0.7, 0.55), (0.75, 0.65), (1, 0.62), (1, 0.4), (0.9, 0.05)], 16)
+    with p.group("Two filter cans at the back"):
+        plate(p, "Primary", -11.0, -6.2, 4.6, 5.0, 1.3, 0.5)
+        for side, s in SIDES:
+            a, b = (s * 2.4, -9.4, -0.4), (s * 6.7, -9.4, -0.4)
+            p.turned("Accent", a, b, [(0, 3.2), (0.72, 3.2), (0.76, 3.4), (0.95, 3.4), (1, 3.1), (1, 2.7), (0.94, 2.6), (0.94, 0.05)], 36)
+            p.turned("Secondary", (s * 4.7, -9.4, -0.4), (s * 5.2, -9.4, -0.4), [(0, 3.2), (0.1, 3.38), (0.9, 3.38), (1, 3.2)], 36)
+            for ring, n in ((0.0, 1), (1.1, 6), (2.05, 12)):
+                for k in range(n):
+                    t = math.tau * k / n
+                    q = Vector((s * 6.35, -9.4 + math.cos(t) * ring, -0.4 + math.sin(t) * ring))
+                    p.turned("Hardware", q, q + Vector((s * 0.2, 0, 0)), [(0, 0.3), (1, 0.3)], 8)
+        p.turned("Hardware", (0, -10.6, 0), (0, -14, 0), [(0, 3.6), (0.3, 3.6), (0.4, 3.0), (0.75, 3.0), (0.85, 2.3), (1, 2.1)], 28)
+        p.turned("Glow", (0, -13.3, 0), (0, -14.0, 0), [(0, 1.0), (0.98, 1.0)], 20)
     return p
