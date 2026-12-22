@@ -8,10 +8,10 @@ A dying star in a cage of plates, like a Dyson sphere. Its fire is drawn off int
 
 | Channel | What it is | Color | Full | Light |
 | --- | --- | --- | --- | --- |
-| `Primary` | The dish behind the star, the collar and ribs of the nozzle, the shells on the spars | `#241a1c` | 2,434 | 1,500 |
-| `Secondary` | The plates of the cage and the bands on the nozzle | `#3a2a32` | 2,386 | 1,500 |
+| `Primary` | The dish behind the star, the collar and ribs of the nozzle, the shells on the spars | `#38200f` | 2,434 | 1,500 |
+| `Secondary` | The plates of the cage and the bands on the nozzle | `#44281a` | 2,386 | 1,500 |
 | `Accent` | Gold rims, clamps, and the middle of each plate | `#eaa860` | 2,200 | 1,500 |
-| `Hardware` | The foot, the bell of the nozzle and the spars | `#3a3542` | 1,602 | 900 |
+| `Hardware` | The foot, the bell of the nozzle and the spars | `#462814` | 1,602 | 900 |
 | `Detail` | Bolts | `#8d86a0` | 1,152 | 200 |
 | `Glow` | The star, its arcs, the streams, the lights and the flame in the nozzle. Darker fire is a shade of the brightest | `#ffb056` | 19,240 | 4,199 |
 
@@ -27,6 +27,6 @@ A dying star in a cage of plates, like a Dyson sphere. Its fire is drawn off int
 
 **Checked by machine:** `lune run models` (both models have 6 meshes), the build script for the size, and `tests/dyingStar.luau` (little movement, nothing jumps, everything runs towards the nozzle, the light has no gap between the star and the nozzle, the flame leaves at the back and reaches out of the bell).
 
-**Seen in Studio** on 2026-12-22, in a local copy with 32 mechs at about 60 FPS on a PC: the light runs from the star into the nozzle, the calm flame points out on every side, and the boost flame covers it. The hull looked blue under the sky, so its paints are warmer now. The light model's star has less dark red than the full one.
+**Seen in Studio** on 2026-12-22, in a local copy with 32 mechs at about 60 FPS on a PC: the light runs from the star into the nozzle, the calm flame points out on every side, and the boost flame covers it. The hull looked blue under the sky, so it is plain plastic in a warmer brown now, and measures more red than blue in the sun and in the shade, except for one narrow strip under the nozzle. The light model's star had less dark red than the full one, so it gets the full one's shades and more of the dark ones (Claude's choice). On a mech the two look about equally dark. Both are in the shared place since version 264 (backup 263).
 
 **Not checked:** a phone, and the wireframe view.
