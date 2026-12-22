@@ -35,7 +35,7 @@ Together 214,859 triangles, with 14 or 15 meshes each. The colors and the design
 
 ## The second and third design in every rarity
 
-Justin asked for several designs in each rarity on 2026-12-22. These 24 come next to the twelve above, with the same stats, joints and block. Justin hasn't said yes to them yet, so they aren't in the game.
+Justin asked for several designs in each rarity on 2026-12-22. These 24 come next to the twelve above, with the same stats, joints and block. Justin approved them the same day. They aren't uploaded yet.
 
 ![Design 2 and 3 of every rarity](plainlegs-2-3.jpg)
 
