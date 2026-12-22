@@ -21,7 +21,7 @@ A round, cracked mirror in a wreath of thorns shows a moon over northern lights 
 
 **Compared again on 2026-12-22,** after Justin said that parts lost detail on the way into the game: the thorns had become thin and black, the claws round, and the seams, stars and northern lights dull. The wreath and the claws are cut steel plates again.
 
-**No eclipse,** since 2026-12-22. Justin didn't like the black disc in the broken shards, which looked like a black hole. Those shards show northern lights up close instead, like the ones in the whole mirror: tall green rays, a [pink lower edge](https://www.skyatnightmagazine.com/space-science/what-causes-different-shapes-colours-aurora) and violet at the top (Claude's choice). The approved preview at the left still has the eclipse.
+**No eclipse,** since 2026-12-22. Justin didn't like the black disc in the broken shards, which looked like a black hole. Those shards show northern lights up close instead, like the ones in the whole mirror: tall green rays, a [pink lower edge](https://www.skyatnightmagazine.com/space-science/what-causes-different-shapes-colours-aurora) and violet at the top (Claude's choice). The approved preview at the left still has the eclipse. Justin approved the change, and it is in the shared place since version 280 (backup 279).
 
 **Bones:** 25 that move: 19 shards and six pieces of the wreath. `src/shared/OtherMirror.luau` has how each one moves and all colors of the effect. `src/client/ShowpiecePlayer.luau` plays it.
 
