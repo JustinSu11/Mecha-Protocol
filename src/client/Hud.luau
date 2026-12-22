@@ -6,6 +6,7 @@ local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local AbilityDials = require(script.Parent:WaitForChild("AbilityDials"))
+local AfterDeath = require(script.Parent:WaitForChild("AfterDeath"))
 local AlertBanner = require(script.Parent:WaitForChild("AlertBanner"))
 local Builder = require(script.Parent:WaitForChild("Builder"))
 local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
@@ -494,6 +495,7 @@ function Hud.start()
 	local levelRow = HangarHead.level(gui)
 	local resultsBand = ResultsBand.create(gui)
 	local teams = createTeams(gui)
+	local updateAfterDeath = AfterDeath.create(gui)
 	-- Alerts stand in the top right corner, clear of the middle of the screen.
 	local playerGui = player:WaitForChild("PlayerGui")
 	local alertGui = Instance.new("ScreenGui")
@@ -525,6 +527,8 @@ function Hud.start()
 		end
 		return {
 			scrap = number(player, "EarnedScrap"),
+			overtime = number(player, "EarnedOvertime"),
+			friends = number(player, "EarnedFriends"),
 			xp = number(player, "EarnedXP"),
 			crates = if crates == "" then {} else string.split(crates, " "),
 			feats = if typeof(feats) == "string" and feats ~= "" then string.split(feats, " ") else {},
@@ -589,7 +593,7 @@ function Hud.start()
 		local isCompact = isTight or ((isNarrow or isShort) and hasNews)
 		local lines = if isCompact then HudText.compactLines(shown) else HudText.lines(shown)
 		if step then
-			lines = HudText.guideLines(shown, prompt, step == "Airlock")
+			lines = HudText.guideLines(shown, prompt)
 		end
 		-- Prompts are off in scenes and the builder. The first line has the time. The rest would be in the way.
 		if (not ProximityPromptService.Enabled or inElevator) and #lines > 1 then
@@ -626,7 +630,7 @@ function Hud.start()
 		end
 		-- The band takes the place of the results lines. Windows and crate openings cover it, like the plate.
 		local results = HudText.results(shown)
-		local hasCard = results ~= nil and step == nil and not isOpening and #lines > 0
+		local hasCard = results ~= nil and not isOpening and #lines > 0
 		local scoreText = state:GetAttribute("Scoreboard")
 		local board = Scoreboard.decode(if typeof(scoreText) == "string" then scoreText else "")
 		local ownSquad = Scoreboard.squadOf(board, player.UserId)
@@ -676,7 +680,7 @@ function Hud.start()
 		end
 		skip.Visible = step ~= nil and #lines > 0
 		skip.Position = UDim2.new(0.5, 0, 0.02, below)
-		skip.Text = if step == "Crate" or step == "Airlock" then "HIDE" else "SKIP (NO FREE RUSTBOX)"
+		skip.Text = if step == "Crate" or step == "Airlock" then "HIDE" else "SKIP"
 		if skip.Visible then
 			local at, size = plate.frame.AbsolutePosition, plate.frame.AbsoluteSize
 			local button = skip.AbsolutePosition
@@ -697,6 +701,8 @@ function Hud.start()
 			local inviteGui = playerGui:FindFirstChild(name)
 			invite = math.max(invite, if inviteGui then number(inviteGui, "Bottom") else 0)
 		end
+		local isCovered = isBusy or Wheel.isOpen() or not ProximityPromptService.Enabled
+		updateAfterDeath(shown.phase, shown.earned, isCovered, screen)
 		updateAlert(fighter ~= nil, mustWait, screen, screen.Y * 0.02 + below, invite)
 	end
 	gui.Parent = playerGui

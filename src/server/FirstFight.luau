@@ -8,6 +8,7 @@ local Steps = require(ReplicatedStorage.Shared.FirstFight)
 local BotBrain = require(script.Parent.BotBrain)
 local BotBuilds = require(script.Parent.BotBuilds)
 local Bots = require(script.Parent.Bots)
+local ClearSpot = require(script.Parent.ClearSpot)
 local Collisions = require(script.Parent.Collisions)
 local Docks = require(script.Parent.Docks)
 local MechAssembly = require(script.Parent.MechAssembly)
@@ -28,56 +29,22 @@ type Visit = {
 	isDestroyed: boolean,
 	-- How many Rustboxes they had right after getting the free one.
 	rustboxes: number,
-	-- The body that was plugged in already, so a player who leaves their mech stays out of it.
+	-- The body that was plugged in already.
 	seated: Model?,
+	-- Whether they left their mech. From then on they get in by themselves.
+	isFree: boolean,
 }
 
 local TICK = 0.2
 -- More than a full repair of a starter mech costs. What is left over is taken back.
 local REPAIR_SCRAP = 5000
--- Where a target may stand, as shares of the practice arena's size from its middle, and the room it needs.
-local SHARES = { 0, 0.25, -0.25 }
-local ROOM = Vector3.new(80, 90, 80)
--- How far above the ground that room starts, and how uneven the ground may be.
-local CLEARANCE, UNEVEN = 5, 5
 
 local visits: { [Player]: Visit } = {}
-
--- The first spot on the floor with nothing in the way, such as scrap or another player's target.
-local function findSpot(zone: BasePart): Vector3
-	local mechs = workspace:FindFirstChild("Mechs")
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = if mechs then { mechs } else {}
-	params.RespectCanCollide = true
-	params.CollisionGroup = "Mechs"
-	local spots: { Vector3 } = {}
-	local lowest = math.huge
-	for _, x in SHARES do
-		for _, z in SHARES do
-			local from = (zone.CFrame * CFrame.new(x * zone.Size.X, 0, z * zone.Size.Z)).Position
-			local hit = workspace:Raycast(from, Vector3.yAxis * -zone.Size.Y, params)
-			if hit then
-				table.insert(spots, hit.Position)
-				lowest = math.min(lowest, hit.Position.Y)
-			end
-		end
-	end
-	local overlap = OverlapParams.new()
-	overlap.RespectCanCollide = true
-	for _, spot in spots do
-		local middle = zone.CFrame.Rotation + spot + Vector3.yAxis * (CLEARANCE + ROOM.Y / 2)
-		if spot.Y < lowest + UNEVEN and #workspace:GetPartBoundsInBox(middle, ROOM, overlap) == 0 then
-			return spot
-		end
-	end
-	return spots[1] or zone.Position - Vector3.yAxis * (zone.Size.Y / 2)
-end
 
 -- A copy of the starter mech that stands its ground and shoots back, badly.
 local function addTarget(player: Player, visit: Visit, home: Vector3)
 	local zone, arena = Practice.nearest(home)
-	local spot = findSpot(zone)
+	local spot = ClearSpot.find(zone)
 	local build = BotBuilds.painted(StarterKit.build, BotBuilds.COATS[1])
 	local mech = MechAssembly.create(build, CFrame.lookAt(spot, Vector3.new(home.X, spot.Y, home.Z)))
 	mech.Name = `Target{player.UserId}`
@@ -139,10 +106,11 @@ end
 local function step(yard: Model, player: Player, visit: Visit): boolean
 	local mech = Docks.piloted(player)
 	if mech and mech:GetAttribute("InMatch") == true then
-		-- The first fight goes on after the match.
-		show(player, nil, nil)
-		return visit.stage ~= "Airlock"
+		-- Whoever is in a real match needs no guide anymore. If they have no Rustbox yet, the match brings it.
+		return false
 	end
+	-- A crate from a match counts too, so opening any of them ends that step.
+	visit.rustboxes = math.max(visit.rustboxes, rustboxes(player))
 	local target = visit.target
 	local stage = Steps.next(visit.stage, {
 		inArena = mech ~= nil and target ~= nil and mech:GetAttribute("Practice") == target:GetAttribute("Practice"),
@@ -167,12 +135,20 @@ local function step(yard: Model, player: Player, visit: Visit): boolean
 	visit.stage = stage
 
 	local character = player.Character
-	if Steps.isFight(stage) and Docks.isDocked(player) and character ~= visit.seated and Docks.board(player) then
+	if character and character == visit.seated and Docks.isDocked(player) then
+		visit.isFree = true
+	end
+	if Steps.isFight(stage) and not visit.isFree and Docks.isDocked(player) and Docks.board(player) then
 		visit.seated = character
 	end
 	mech = Docks.piloted(player)
+	if mech and player:GetAttribute("Ready") == true then
+		-- They walked past the first fight into an airlock. The way to the target would lead them out again.
+		show(player, nil, nil)
+		return true
+	end
 	local isDocked = Docks.isDocked(player)
-	if Steps.isFight(stage) and not mech and (not isDocked or not character or character ~= visit.seated) then
+	if Steps.isFight(stage) and not mech and not (isDocked and visit.isFree) then
 		-- They are still loading, about to be plugged in, or their mech just exploded. There is nothing for them to do.
 		show(player, nil, nil)
 		return true
@@ -190,6 +166,9 @@ local function step(yard: Model, player: Player, visit: Visit): boolean
 			at = PracticeRoute.next(mech:GetPivot().Position, zone.CFrame, yard:GetPivot().Position)
 		end
 		at = at or target:GetPivot().Position
+	elseif isDocked and stage ~= "Crate" then
+		-- The way back to their mech.
+		at = Docks.rigPosition(player)
 	end
 	show(player, stage, at)
 	return true
@@ -208,7 +187,8 @@ local function run(yard: Model, player: Player)
 	if not home or not player.Parent then
 		return
 	end
-	local visit: Visit = { stage = "Walk", target = nil, zone = nil, isDestroyed = false, rustboxes = 0, seated = nil }
+	local visit: Visit =
+		{ stage = "Walk", target = nil, zone = nil, isDestroyed = false, rustboxes = 0, seated = nil, isFree = false }
 	visits[player] = visit
 	addTarget(player, visit, home)
 	while player.Parent and visits[player] == visit and step(yard, player, visit) do
@@ -225,7 +205,7 @@ local function run(yard: Model, player: Player)
 	end
 end
 
--- Ends the first fight for good. Skipping it before the target is beaten gives no Rustbox.
+-- Ends the first fight for good. Skipping it before the target is beaten moves the Rustbox to after their first match.
 function FirstFight.skip(player: Player)
 	local visit = visits[player]
 	if visit then

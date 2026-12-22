@@ -183,6 +183,7 @@ local function play(save: any, isLoading: boolean?): World
 				mech.enemies = targets
 			end,
 		},
+		ClearSpot = nil :: any,
 		Collisions = { add = function() end },
 		Funnels = {
 			firstFight = function(_, stage, inMech)
@@ -207,6 +208,9 @@ local function play(save: any, isLoading: boolean?): World
 			end,
 			homeOf = function()
 				return Vector3.zero
+			end,
+			rigPosition = function()
+				return Vector3.new(4, 5, 6)
 			end,
 		},
 		MechAssembly = {
@@ -270,7 +274,7 @@ local function play(save: any, isLoading: boolean?): World
 			end,
 		},
 	}
-	local FirstFight = luau.load(fs.readFile("src/server/FirstFight.luau"), {
+	local options = {
 		environment = {
 			game = {
 				GetService = function(_, name)
@@ -318,7 +322,9 @@ local function play(save: any, isLoading: boolean?): World
 				wait = coroutine.yield,
 			},
 		},
-	})()
+	}
+	modules.ClearSpot = luau.load(fs.readFile("src/server/ClearSpot.luau"), options)()
+	local FirstFight = luau.load(fs.readFile("src/server/FirstFight.luau"), options)()
 	function world.tick()
 		if coroutine.status(thread) == "dead" then
 			return false
@@ -336,6 +342,7 @@ local function play(save: any, isLoading: boolean?): World
 	return world
 end
 
+local rig = Vector3.new(4, 5, 6)
 local function newSave(): any
 	return { firstFightDone = false, crates = {} }
 end
@@ -358,19 +365,32 @@ assert(world.tick() and world.guide() == "Break")
 -- Leaving the mech shows the way back, without putting them in again.
 world.docked = true
 assert(world.tick() and world.guide() == "Walk" and world.boards == 1 and world.docked)
-assert(world.player:GetAttribute("GuideAt") == nil and world.player:GetAttribute("GuideOnFoot"))
--- Between the explosion and waking up there is nothing to do, so nothing tells them to get in.
-world.isDead = true
+assert(world.player:GetAttribute("GuideAt") == rig and world.player:GetAttribute("GuideOnFoot"), "No way back")
+-- They stay out until they get in by themselves, also as a new clone.
+world.player.Character = "body 2"
+assert(world.tick() and world.boards == 1 and world.docked, "It puts a player back in who left their mech")
+
+-- Being destroyed in the practice arena is different: they never left. Between the explosion and waking up there is nothing to do, so nothing tells them to get in.
+world = play(newSave())
+target = world.targets[1]
+world.mech:SetAttribute("Practice", "Practice02")
+assert(world.tick() and world.guide() == "Aim")
+world.hit = true
+assert(world.tick() and world.guide() == "Break")
+world.mech:SetAttribute("Practice", nil)
+world.docked, world.isDead = true, true
 assert(world.tick() and world.guide() == nil, "It tells a dead pilot to get in their mech")
 world.isDead = false
 -- Waking up as a new clone does.
 world.player.Character = "body 2"
 assert(world.tick() and world.boards == 2 and world.guide() == "Walk")
 assert(not world.player:GetAttribute("GuideOnFoot"))
--- A match in between hides it.
-world.mech:SetAttribute("InMatch", true)
-assert(world.tick() and world.guide() == nil)
-world.mech:SetAttribute("InMatch", nil)
+-- Someone who walks past the target into an airlock isn't sent out of it again.
+world.player:SetAttribute("Ready", true)
+assert(world.tick() and world.guide() == nil, "The prompt leads a ready player out of the airlock")
+assert(world.player:GetAttribute("GuideAt") == nil, "The marker leads a ready player out of the airlock")
+world.player:SetAttribute("Ready", false)
+assert(world.tick() and world.guide() == "Walk", "The prompt is gone after stepping out of the airlock")
 world.condition = 0.5
 world.destroyTarget()
 assert(world.tick() and world.guide() == "Repair" and world.lent, "No Scrap for the repair")
@@ -378,17 +398,24 @@ assert(world.save.crates.Rustbox == nil and not world.save.firstFightDone)
 world.condition = 1
 assert(world.tick() and world.guide() == "Crate" and not world.lent, "The Scrap wasn't taken back")
 assert(world.save.crates.Rustbox == 1 and world.save.firstFightDone)
-assert(world.tick() and world.guide() == "Crate" and world.save.crates.Rustbox == 1, "The Rustbox came twice")
+-- Two more from matches. Opening any of the three will do.
+world.save.crates.Rustbox = 3
+assert(world.tick() and world.guide() == "Crate" and world.save.crates.Rustbox == 3, "The Rustbox came twice")
 world.docked = true
 assert(world.tick() and world.boards == 2, "The player was put back in before opening the Rustbox")
-world.save.crates.Rustbox = 0
-assert(world.tick() and world.guide() == "Airlock")
+world.save.crates.Rustbox = 2
+assert(world.tick() and world.guide() == "Airlock", "The prompt stays after opening a crate")
 world.docked = false
 assert(world.tick() and world.player:GetAttribute("GuideAt").X == 100)
 world.other = newThing("8", Vector3.new(110, 0, 500))
 assert(world.tick() and world.player:GetAttribute("GuideAt").X == 900, "It leads to someone else's airlock")
 world.player:SetAttribute("Ready", true)
 assert(not world.tick() and world.guide() == nil and target.gone, "The first fight left something behind")
+-- A real match ends it, and nothing puts them back in their mech afterwards.
+local fought = play(newSave())
+fought.mech:SetAttribute("InMatch", true)
+assert(not fought.tick() and fought.guide() == nil and fought.targets[1].gone, "The guide goes on after a real match")
+assert(fought.boards == 1)
 -- The onboarding funnel hears every step in the order the design doc gives, and that the player was in their mech.
 local inMech: { string } = {}
 for _, step in world.reported do
@@ -406,7 +433,7 @@ world.player.Character = "body 1"
 assert(world.tick() and world.boards == 1 and world.guide() == "Walk")
 assert(not world.player:GetAttribute("GuideOnFoot"))
 
--- Skipping ends it for good, without a Rustbox.
+-- Skipping ends it for good. The Rustbox comes after their first match, which tests/freeRustbox.luau checks.
 world = play(newSave())
 world.skip()
 assert(not world.tick() and world.guide() == nil and world.targets[1].gone)

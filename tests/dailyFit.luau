@@ -28,4 +28,12 @@ for width = 280, 440 do
 	assert(used <= width, `The cards use {used} of {width} pixels`)
 	assert(card >= 40, `A card is only {card} wide at {width}`)
 end
+
+-- The six for time played stand on one line or on two of three.
+for width = 280, 1300 do
+	local perLine = if DailyFit.lines(width, 10) == 1 then 6 else 3
+	local card, gap = DailyFit.cards(width, 1000, perLine)
+	local used = (perLine - 1) * (card + 8) + math.floor(card * 1.17) + 8 + (perLine - 1) * gap
+	assert(used <= width and card >= 70, `The time cards use {used} of {width} pixels, each {card}`)
+end
 print("ok: Daily window")

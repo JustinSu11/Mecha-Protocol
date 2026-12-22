@@ -64,6 +64,28 @@ do
 	check(TrackingPlan.levelBand(level) == band, `Level {level} should be in {band}`)
 end
 
+-- Roblox's bounce rate has two groups, up to 60 seconds and 61 to 180. It counts an hour a day at most.
+for seconds, group in
+	{
+		[5] = "0-60 s",
+		[60] = "0-60 s",
+		[61] = "61-180 s",
+		[180] = "61-180 s",
+		[181] = "3-10 min",
+		[1200] = "10-30 min",
+		[3600] = "30-60 min",
+		[3601] = "Over 60 min",
+	}
+do
+	check(TrackingPlan.stay(seconds) == group, `{seconds} seconds should be in {group}`)
+end
+-- The starter pack is on Extras and the shop opens on Featured, so those count as the shop too.
+for _, name in { "Shop", "Crates", "Black Market", "Featured", "Extras", "Season" } do
+	check(TrackingPlan.isShopScreen(name), `{name} sells something`)
+	check(table.find(TrackingPlan.screens, name) ~= nil, `{name} isn't a tracked screen`)
+end
+check(not TrackingPlan.isShopScreen("Inventory"), "The inventory sells nothing for Robux")
+
 -- The design doc's funnel table. Its funnels and their steps, in order, are the plan's.
 local doc = string.gsub(fs.readFile("docs/DESIGN.md"), "\r", "")
 local section = string.match(doc, "\n## Tracking\n(.-)\n## ") or ""

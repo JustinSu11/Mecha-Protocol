@@ -8,7 +8,8 @@ local Achievements = {}
 -- How a mech dealt the last hit. Blades count apart from other rams.
 export type Means = "Shot" | "Ram" | "Blade" | "Punch"
 export type Kill = { targetPower: number, means: Means }
-export type Match = { power: number, damage: number, kills: { Kill }, won: boolean }
+-- `isCounted` is whether the match counted before, when the player's mech was destroyed. Then only the win is new.
+export type Match = { power: number, damage: number, kills: { Kill }, won: boolean, isCounted: boolean? }
 -- `feat` is what is counted. `part` and `crate` hold IDs, and each achievement has one of them.
 export type Achievement = { id: string, name: string, feat: string, goal: number, part: string?, crate: string? }
 -- The part of a save that achievements change. `feats` counts everything so far, and `achieved` has what was given.
@@ -69,11 +70,14 @@ function Achievements.count(counts: { [string]: number }, match: Match)
 	local function add(feat: string, amount: number)
 		counts[feat] = (counts[feat] or 0) + amount
 	end
-	add("Fights", 1)
-	add("Damage", math.floor(match.damage))
 	if match.won then
 		add("Wins", 1)
 	end
+	if match.isCounted then
+		return
+	end
+	add("Fights", 1)
+	add("Damage", math.floor(match.damage))
 	for _, kill in match.kills do
 		add("Kills", 1)
 		add(`{kill.means}Kills`, 1)

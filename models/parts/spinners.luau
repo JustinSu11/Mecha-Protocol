@@ -35,6 +35,15 @@ local vents = {
 	ForbiddenHoverPad = "Eye",
 	GodHoverPad = "Heart",
 }
+-- These pads have fan blades only on top, and the block above hides those. The disc underneath gets blades as well, because Danny's
+-- agent saw a solid disc from below (D94).
+local undersides = {
+	JunkHoverPad = "Blower",
+	SalvageHoverPad = "Blower",
+	StreetHoverPad = "Well",
+	MilitaryHoverPad = "Exhaust",
+	SiegeHoverPad = "Exhaust",
+}
 
 -- Where the belt goes: around two wheels `y` up and `z` from the middle, `r` from there to the outside of the still belt. The
 -- moving links lie half a stud higher, `wide` studs across, and `over` studs where they run under the armor on top. They get the
@@ -43,7 +52,7 @@ local belts = {
 	JunkTrack = { y = 0, z = 14.5, r = 9.5, wide = 13.4, over = 12.4, like = "IdlerShoe1", gone = { "%a+Shoe%d" } },
 	SalvageTrack = { y = 0, z = 14.5, r = 9.5, wide = 13.4, over = 12.4, like = "IdlerShoe1", gone = { "%a+Shoe%d" } },
 	StreetTrack = { y = 0, z = 14, r = 10, wide = 13.9, over = 12.6, like = "Skirt", gone = { "Shoe" } },
-	RiotTrack = { y = -1, z = 15, r = 9, wide = 14, over = 12.6, like = "Plate", gone = {} },
+	RiotTrack = { y = -1, z = 15, r = 9, wide = 14, over = 12.6, like = "SteppedHub", gone = {} },
 	SiegeTrack = { y = -0.69, z = 15.47, r = 8.8, wide = 13.9, over = 12.4, like = "Plate", gone = { "Plate" } },
 	WarlordTrack = {
 		y = 0,
@@ -205,6 +214,27 @@ local function centerBlade(model, p)
 	p:SetAttribute("Fan", true)
 end
 
+-- Five blades at an angle around a small hub, `drop` studs under the disc `p`.
+local function addExhaust(model, p, drop)
+	local at = model.PrimaryPart.CFrame:PointToObjectSpace(p.CFrame.Position)
+	local bottom = math.min(at.Y - p.Size.X / 2, -4)
+	local reach = p.Size.Y / 2 * 0.94
+	-- Wide blades lie flatter, so they don't hang down far.
+	local tilt = math.min(0.3, 1.5 / reach)
+	for i = 1, 5 do
+		local pose = CFrame.new(at.X, bottom - drop, at.Z)
+			* CFrame.Angles(0, math.pi * 2 * i / 5, 0)
+			* CFrame.Angles(tilt, 0, 0)
+		local fan = detail(model, p, "ExhaustBlade", Vector3.new(reach * 0.84, 0.12, reach * 0.5), pose)
+		local mesh = Instance.new("BlockMesh")
+		mesh.Offset = Vector3.new(reach * 0.58, 0, 0)
+		mesh.Parent = fan
+		fan:SetAttribute("Fan", true)
+	end
+	local hub = CFrame.new(at.X, bottom - drop - 0.1, at.Z) * CFrame.Angles(0, 0, math.pi / 2)
+	detail(model, p, "ExhaustHub", Vector3.new(0.7, reach * 0.45, reach * 0.45), hub, Enum.PartType.Cylinder)
+end
+
 local function has(model, ...)
 	for _, item in model:GetDescendants() do
 		for _, mark in { ... } do
@@ -350,30 +380,13 @@ local function build(source, templates)
 						end
 					end
 				elseif map == vents and p.Name == names then
-					local at = m.PrimaryPart.CFrame:PointToObjectSpace(p.CFrame.Position)
-					-- Five blades at an angle around a small hub.
-					local bottom = math.min(at.Y - p.Size.X / 2, -4)
-					local reach = p.Size.Y / 2 * 0.94
-					for i = 1, 5 do
-						local pose = CFrame.new(at.X, bottom - 0.1, at.Z)
-							* CFrame.Angles(0, math.pi * 2 * i / 5, 0)
-							* CFrame.Angles(0.3, 0, 0)
-						local fan = detail(m, p, "ExhaustBlade", Vector3.new(reach * 0.84, 0.12, reach * 0.5), pose)
-						local mesh = Instance.new("BlockMesh")
-						mesh.Offset = Vector3.new(reach * 0.58, 0, 0)
-						mesh.Parent = fan
-						fan:SetAttribute("Fan", true)
-					end
-					local hub = CFrame.new(at.X, bottom - 0.2, at.Z) * CFrame.Angles(0, 0, math.pi / 2)
-					detail(
-						m,
-						p,
-						"ExhaustHub",
-						Vector3.new(0.7, reach * 0.45, reach * 0.45),
-						hub,
-						Enum.PartType.Cylinder
-					)
+					addExhaust(m, p, 0.1)
 					count += 1
+				end
+			end
+			for _, p in m:GetDescendants() do
+				if map == blades and p:IsA("BasePart") and p.Name == undersides[id] then
+					addExhaust(m, p, 0.4)
 				end
 			end
 			assert(count > 0, id)

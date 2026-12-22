@@ -21,6 +21,8 @@ for _ = 1, 40 do
 end
 assert(table.concat(given, " ") == "Warden", `40 fights gave {table.concat(given, " ")}`)
 assert(busy.weekFights == 40)
+assert(CrateDrops.FIGHTS_FOR_WARDEN == 15 and CrateDrops.fightsThisWeek(busy, MONDAY + 6 * DAY) == 40)
+assert(CrateDrops.fightsThisWeek(busy, MONDAY + 7 * DAY) == 0, "Last week's fights still count")
 
 -- Sunday night and Monday are different weeks.
 CrateDrops.finishFight(busy, MONDAY + 7 * DAY - 1)

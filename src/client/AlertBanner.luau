@@ -1,15 +1,18 @@
 --!strict
 -- The small alerts in the top right corner of the hangar: someone pulled or fused a rare part, or paid for a boost for
--- the whole server. Above them stand the boosts that are on, with the time left. They make no sound. Built to the
+-- the whole server, or the player earned a reward for the time they played. Above them stand the boosts that are on, with the time left. They make no sound. Built to the
 -- "Hangar" frames under "Alerts and boosts" in docs/screens.
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AlertLayout = require(Shared:WaitForChild("AlertLayout"))
 local Crates = require(Shared:WaitForChild("Crates"))
 local Grades = require(Shared:WaitForChild("Grades"))
+local MatchRewards = require(Shared:WaitForChild("MatchRewards"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local ServerBoost = require(Shared:WaitForChild("ServerBoost"))
+local TimeRewards = require(Shared:WaitForChild("TimeRewards"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
@@ -175,6 +178,17 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 		})
 	end)
 
+	-- The player's own rewards wait for the end of a match, unlike other people's news.
+	local player = Players.LocalPlayer
+	local timeRewards: { TimeRewards.Reward } = {}
+	player:GetAttributeChangedSignal("EarnedTimeReward"):Connect(function()
+		local minutes = player:GetAttribute("EarnedTimeReward")
+		local reward = if type(minutes) == "number" then TimeRewards.at(minutes) else nil
+		if reward then
+			table.insert(timeRewards, reward)
+		end
+	end)
+
 	return function(inMatch: boolean, mustWait: boolean, screen: Vector2, textEnds: number, cornerEnds: number)
 		local now = os.clock()
 		local passed = now - lastCall
@@ -195,6 +209,16 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 			end
 			return
 		end
+		for _, reward in timeRewards do
+			add({
+				text = `{reward.minutes} minutes played`,
+				detail = `You got {if reward.crate then "a " else ""}{MatchRewards.describe(reward)}`,
+				color = if reward.crate then Ui.colors.rust else Ui.colors.scrap,
+				mark = tostring(reward.minutes),
+				lasts = SHOWN_FOR,
+			})
+		end
+		table.clear(timeRewards)
 		local layout = AlertLayout.of(screen.X, screen.Y)
 		local top = math.max(BUTTONS_END, if layout.isBelow then textEnds else 0, cornerEnds)
 		corner.Position = UDim2.new(1, -layout.right, 0, top + GAP * 2)

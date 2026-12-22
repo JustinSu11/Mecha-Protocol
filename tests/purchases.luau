@@ -1,6 +1,8 @@
 -- Robux purchases: each one is handed out once, and Roblox only hears about it after it was saved.
+local Banners = require("../src/shared/Banners")
 local Crates = require("../src/shared/Crates")
 local Looks = require("../src/shared/Looks")
+local Packs = require("../src/shared/Packs")
 local Paint = require("../src/shared/Paint")
 local Parts = require("../src/shared/Parts")
 local Products = require("../src/shared/Products")
@@ -34,6 +36,10 @@ for id, product in Products.list do
 		assert(not (isLimited and product.gift), `Limited palette {id} can be gifted`)
 	elseif product.kind == "Finish" then
 		assert(SOLD_FINISHES[product.id] and count == 1, `Product {id} isn't a finish from the shop`)
+	elseif product.kind == "Banner" then
+		assert(Banners.byId[product.id] and count == 1, `Product {id} isn't a kill banner`)
+	elseif product.kind == "Pack" then
+		assert(Packs.byId[product.id] and count == 1, `Product {id} isn't a pack`)
 	elseif product.kind == "Look" then
 		assert(Looks.byId[product.id] and count == 1, `Product {id} isn't a mech look`)
 	elseif product.kind == "SeasonSkip" then

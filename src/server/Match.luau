@@ -10,18 +10,16 @@ local ArenaLaunch = require(script.Parent.ArenaLaunch)
 local ArenaRotation = require(script.Parent.ArenaRotation)
 local BotPlan = require(script.Parent.BotPlan)
 local BotSquads = require(script.Parent.BotSquads)
-local ClanHall = require(script.Parent.ClanHall)
 local Docks = require(script.Parent.Docks)
 local Fights = require(script.Parent.Fights)
 local Funnels = require(script.Parent.Funnels)
 local MatchClock = require(script.Parent.MatchClock)
+local MatchPay = require(script.Parent.MatchPay)
 local MechHealth = require(script.Parent.MechHealth)
 local MoveGuard = require(script.Parent.MoveGuard)
 local PlayerData = require(script.Parent.PlayerData)
 local ReadyCheck = require(script.Parent.ReadyCheck)
 local Scavenging = require(script.Parent.Scavenging)
-local ServerBoosts = require(script.Parent.ServerBoosts)
-local Showcase = require(script.Parent.Showcase)
 local Squads = require(script.Parent.Squads)
 local Standings = require(script.Parent.Standings)
 
@@ -48,21 +46,21 @@ local pending: MatchClock.Step? = nil
 -- How many squads of bots an admin wants in each match. Nothing leaves it to the bracket.
 local adminBots: number? = nil
 
--- How many squads of bots join these players. Only the Rookie bracket has any, unless an admin asked for some.
-local function countBots(players: { Player }, squads: number, airlocks: number): number
+-- How many squads of bots join these players: enough for a match, and more for rookies, unless an admin picked a number.
+local function countBots(players: { Player }, squads: number, airlocks: number, needed: number): number
 	if adminBots and squads > 0 then
 		return math.clamp(airlocks - math.max(Squads.count(), squads), 0, adminBots)
 	end
-	if workspace:GetAttribute("Bracket") ~= "Rookie" or squads == 0 then
-		return 0
+	if workspace:GetAttribute("Bracket") ~= "Rookie" then
+		return BotPlan.count(squads, Squads.count(), nil, airlocks, needed)
 	end
-	-- Players whose save is still loading don't count, and without anyone there are no bots.
+	-- Players whose save is still loading don't count.
 	local lowest = math.huge
 	for _, player in players do
 		local save = PlayerData.get(player)
 		lowest = math.min(lowest, if save then Levels.at(save.xp) else math.huge)
 	end
-	return BotPlan.count(squads, Squads.count(), lowest, airlocks)
+	return BotPlan.count(squads, Squads.count(), lowest, airlocks, needed)
 end
 
 local function isTooStrong(mech: Model, limit: number): boolean
@@ -168,6 +166,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		table.clear(launchedWith)
 		BotSquads.clear()
 		Fights.clear()
+		MatchPay.clear()
 		Funnels.newRound()
 		ArenaRotation.prepareBreak(yard)
 		published:SetAttribute("Scoreboard", "")
@@ -189,13 +188,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			local save = PlayerData.get(player)
 			launchedWith[player] = if save then save.builds[save.selected] else nil
 			mech:SetAttribute("InMatch", true)
-			player:SetAttribute("EarnedScrap", nil)
-			player:SetAttribute("EarnedXP", nil)
-			player:SetAttribute("EarnedCrates", nil)
-			player:SetAttribute("EarnedFeats", nil)
-			player:SetAttribute("EarnedContracts", nil)
-			player:SetAttribute("EarnedMatchRewards", nil)
-			player:SetAttribute("Won", nil)
+			MatchPay.forget(player)
 			MoveGuard.pause(mech)
 			local together = riders[entry.airlock]
 			if not together then
@@ -211,7 +204,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		for player in fighters do
 			table.insert(players, player)
 		end
-		for _, squad in BotSquads.board(countBots(players, #squads, #airlocks), hangar()) do
+		for _, squad in BotSquads.board(countBots(players, #squads, #airlocks, needed), hangar()) do
 			local together: { ArenaLaunch.Rider } = {}
 			for _, mech in squad.mechs do
 				table.insert(together, { model = mech })
@@ -277,42 +270,22 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		BotSquads.start(enemiesOf)
 	end
 
+	-- In Solo a pilot who is out can't win anymore. In a squad the others may still win for them.
+	local isAlone = squadSize == 1
+
+	-- Pays the fighters whose mech is gone, so they can leave without losing anything.
+	local function payTheDestroyed()
+		for player, mech in fighters do
+			if player.Parent and Docks.piloted(player) ~= mech then
+				MatchPay.out(player, mech, launchedWith[player], isAlone)
+			end
+		end
+	end
+
 	local function payEveryone(winner: number?)
 		for player, mech in fighters do
 			if player.Parent then
-				-- Server boosts double the normal pay, never the Scrap still held from the arena.
-				local payout = ServerBoosts.apply(Fights.payout(mech, squadOf[player] == winner))
-				local scrap = payout.scrap + Scavenging.held(mech)
-				PlayerData.earn(player, scrap, payout.xp)
-				player:SetAttribute("EarnedScrap", scrap)
-				player:SetAttribute("EarnedXP", payout.xp)
-				-- Only for the results card. The server already paid the win out.
-				player:SetAttribute("Won", squadOf[player] == winner)
-				local feats = Fights.feats(mech, squadOf[player] == winner)
-				local achieved = if feats then PlayerData.recordFeats(player, feats) else {}
-				player:SetAttribute("EarnedFeats", table.concat(achieved, " "))
-				local contracts = if feats then PlayerData.recordContracts(player, feats) else {}
-				player:SetAttribute("EarnedContracts", table.concat(contracts, " "))
-				local rewards = if feats then PlayerData.recordMatchRewards(player, feats) else {}
-				player:SetAttribute("EarnedMatchRewards", table.concat(rewards, " "))
-				-- As with crates, only a match with damage dealt counts as a day played.
-				player:SetAttribute("EarnedRank", if Fights.dealtDamage(mech) then PlayerData.countDay(player) else "")
-				Funnels.finished(player, feats, squadOf[player] == winner, scrap)
-				local crates = if Fights.dealtDamage(mech) then PlayerData.finishFight(player) else {}
-				player:SetAttribute("EarnedCrates", table.concat(crates, " "))
-				local score, build = Fights.rankedScore(mech), launchedWith[player]
-				if score > 0 and build then
-					task.spawn(function()
-						local ok, problem = pcall(Showcase.record, player, score, build)
-						if not ok then
-							warn(`The leaderboard missed {player.UserId}'s score: {problem}`)
-						end
-						ok, problem = pcall(ClanHall.addScore, player, score)
-						if not ok then
-							warn(`The clan board missed {player.UserId}'s score: {problem}`)
-						end
-					end)
-				end
+				MatchPay.finish(player, mech, launchedWith[player], squadOf[player] == winner, isAlone)
 			end
 		end
 	end
@@ -428,12 +401,13 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			ready += 1
 			isReady[squad] = true
 		end
-		local bots = countBots(waiting, ready, #airlocks)
+		local bots = countBots(waiting, ready, #airlocks, needed)
 		local shown = ready + bots
 		if collecting then
-			-- Enough bots for one more squad of players, so they are there by the time it gets ready.
+			-- Enough bots for now and for one more squad of players, so they are there by the time it gets ready.
 			local squads = math.min(ready + 1, Squads.count())
-			BotSquads.gather(countBots(Players:GetPlayers(), squads, #airlocks), hangar(), os.clock())
+			local later = countBots(Players:GetPlayers(), squads, #airlocks, needed)
+			BotSquads.gather(math.max(bots, later), hangar(), os.clock())
 			shown = BotPlan.shown(ready, bots, BotSquads.arrived(), needed)
 		end
 		local alive = 0
@@ -446,6 +420,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		end
 		if clock.phase == "Fight" then
 			published:SetAttribute("Scoreboard", Scoreboard.encode(board()))
+			payTheDestroyed()
 		end
 
 		if failed then

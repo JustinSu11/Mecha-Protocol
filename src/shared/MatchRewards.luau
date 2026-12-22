@@ -68,7 +68,7 @@ function MatchRewards.nextOne(played: number): Reward?
 end
 
 -- What a reward gives, in words.
-function MatchRewards.describe(reward: Reward): string
+function MatchRewards.describe(reward: { scrap: number?, crate: string? }): string
 	if reward.crate then
 		return Crates.list[reward.crate].name
 	end
