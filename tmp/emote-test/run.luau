@@ -160,6 +160,7 @@ local function run()
 			return false
 		end
 		local teamed = step(two, "T, then Team up", "teamUp", one.UserId)
+		step(two, "Player 2's camera is free again", "camera")
 		step(one, "The ride to Duo counts down for player 1", "ride", two.DisplayName)
 		step(two, "And for player 2", "ride", one.DisplayName)
 		if teamed then
@@ -368,11 +369,11 @@ local function pick(gui, words, isShown)
 	local label = find(gui, words, "TextLabel")
 	assert(label, `no slice {words}`)
 	local number = tonumber(string.match(plain(label.Text), "^(%d)"))
-	assert(number, `{words} has no number`)
 	local function isShut()
 		return not isShown()
 	end
-	return (number > 1 and key(Enum.KeyCode[CODES[number]], isShut)) or click(label, isShut)
+	-- The phone wheel has no numbers.
+	return (number and number > 1 and key(Enum.KeyCode[CODES[number]], isShut)) or click(label, isShut)
 end
 local function characterOf(user)
 	local other = Players:GetPlayerByUserId(user)
@@ -448,6 +449,9 @@ function steps.names()
 				table.insert(found, string.format("%s by %.1f px", item.Text, 2.5 - least))
 			end
 		end
+	end
+	if checked == 0 and ring.AbsoluteSize.Y < 400 then
+		return "skipped, the phone wheel has no numbers"
 	end
 	assert(checked == 8, `found {checked} names`)
 	assert(#found == 0, table.concat(found, "; "))
@@ -559,6 +563,14 @@ function steps.sign(user, zoom)
 				assert(isBeside, `{name} covers it`)
 			end
 		end
+		for _, control in game:GetService("CollectionService"):GetTagged("Control") do
+			if control:IsA("GuiObject") and isSeen(control) and control:IsDescendantOf(playerGui) then
+				local at, ends = control.AbsolutePosition, control.AbsolutePosition + control.AbsoluteSize
+				local isBeside = to.X <= at.X or from.X >= ends.X or to.Y <= at.Y or from.Y >= ends.Y
+				assert(isBeside, `the button {control:GetFullName()} covers it`)
+			end
+		end
+		assert(user == player.UserId or sign.AlwaysOnTop, "the rig or a wall can hide it")
 		assert(character.RightHand.Position.Y > character.Head.Position.Y, "the arm is down")
 	end)
 	-- The camera stays like this for the picture.
@@ -578,6 +590,12 @@ function steps.noSign(user)
 end
 function steps.teamUp(user)
 	closeWheel("PilotWheel", pilotShown)
+	-- Roblox only shows a prompt that is on the screen, so look over the own shoulder at the other pilot.
+	local camera, other = workspace.CurrentCamera, characterOf(user).Head.Position
+	local own = player.Character.Head.Position
+	local away = ((own - other) * Vector3.new(1, 0, 1)).Unit
+	camera.CameraType = Enum.CameraType.Scriptable
+	camera.CFrame = CFrame.lookAt(own + away * 6 + Vector3.yAxis * 3, other)
 	assert(within(8, function()
 		return playerGui:FindFirstChild("InteractPrompt")
 	end), "no prompt to press")
