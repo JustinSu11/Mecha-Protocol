@@ -5,7 +5,7 @@ from mathutils import Vector
 
 GRADE = "God"
 COLORS = ("#dcd8cc", "#b48a35", "#5fa79b", "#17191c", "#55524d")
-GLOW = "#fff050"
+GLOW = "#fff0d2"
 CUT = 2.32 * OUT
 
 

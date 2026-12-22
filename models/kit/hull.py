@@ -72,7 +72,6 @@ def block(name, grade, core=8.9, cut=1.6):
     """A body block with its black core. From Warlord up, the core inside the seams glows."""
     p = Part(name, (SIZE,) * 3, seed=grade)
     p.bevel = 0.34
-    p.keeps = 1e9
     channel = "Hardware" if grade < 7 else "Glow"
     piece(p, channel, [(a, core) for a in AXES] + [(n, d - 2 * (OUT - core)) for n, d in corners(cut)])
     return p
@@ -82,3 +81,15 @@ def worn(p, grade):
     for channel in ("Primary", "Secondary"):
         chips(p, CHIPS[grade - 1], grade, channel)
     return p
+
+
+def sides(ways=AXES):
+    """The faces of the block as (out, right, up), where all three are axes."""
+    for a in ways:
+        up = Vector((0, 0, 1)) if a.z == 0 else Vector((0, 1, 0))
+        yield a, up.cross(a), up
+
+
+def wedge(a, b, c, gap=SEAM):
+    """Planes for the sixth of the block that belongs to the face `a`, a pyramid with its tip in the middle."""
+    return [(way - a, -gap / 2) for way in (b, -b, c, -c)]
