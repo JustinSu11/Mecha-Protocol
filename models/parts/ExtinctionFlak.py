@@ -37,6 +37,8 @@ def build():
         t = k / 14
         q = Vector((end.x * (1 - t) + 0.9 * math.sin(math.tau * t) * 1.2, end.y + (6.4 - end.y) * t, end.z * (1 - t) + 5.55 * t + 1.1 * math.sin(math.pi * t) * (1 - t)))
         q.z = max(q.z, 5.2) if t > 0.25 else q.z
+        if q.y > 4.0:  # the neck bends down, so the ring sight stands free above it
+            q.z = 5.2 - (q.y - 4.0) * 0.92
         path.append(q)
     with p.group("Spine of the snake"):
         out = [Vector((q.x, 0, q.z)).normalized() for q in path]
@@ -65,12 +67,12 @@ def build():
             p.bent("Accent", [(s * 0.95, c.y + 0.6, c.z - 0.1), (s * 0.9, c.y + 1.6, c.z - 1.15), (s * 0.6, c.y + 3.0, c.z - 1.55), (s * 0.15, c.y + 4.1, c.z - 1.6)], [0.5, 0.42, 0.36, 0.26], 0.3, (0, 0.6, 1), 0.06)
             p.horn("Accent", [(s * 0.5, c.y + 3.9, c.z - 0.1), (s * 0.52, c.y + 4.1, c.z - 0.7), (s * 0.5, c.y + 3.8, c.z - 1.15)], [0.17, 0.12, 0.02], 7)
     with p.group("Two long thin barrels"):
-        places = guns(p, STYLE, ("Primary", [(4.8, 1.3), (5.2, 1.5), (7.0, 1.5), (7.3, 0.95), (13.0, 0.85), (13.3, 1.25), (14.5, 1.25), (15, 0.95)]), 11.0, 20)
+        places = guns(p, STYLE, ("Primary", [(4.8, 1.3), (5.2, 1.5), (6.0, 1.5), (6.3, 0.9), (13.6, 0.82), (13.8, 1.15), (14.6, 1.15), (15, 0.9)]), 11.0, 20)
         for x, z in places:
             with p.placed(at(x, z)):
-                for y in (8.2, 9.6, 11.0):
-                    collar(p, "Accent", y, y + 0.55, 0.88, 0.88, 0.24, sides=20, chamfer=0.1)
-                scars_on(p, round_face([(5.2, 1.52), (7.0, 1.52)]), (0, math.tau), (5.5, 6.8), 4, "Detail")
+                for y in (8.0, 9.8, 11.6):
+                    collar(p, "Accent", y, y + 0.55, 0.8, 0.8, 0.32, sides=20, chamfer=0.1)
+                scars_on(p, round_face([(5.2, 1.52), (6.0, 1.52)]), (0, math.tau), (5.3, 5.9), 4, "Detail")
     with p.group("Ring sight"):
-        ring_sight(p, "Hardware", 3.4, 5.6, 1.25)
+        ring_sight(p, "Detail", 6.0, 5.52, 1.33)
     return p

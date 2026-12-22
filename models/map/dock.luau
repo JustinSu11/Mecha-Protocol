@@ -344,7 +344,7 @@ return function(dock, meshes, ids, plan, options)
 		local gui = Instance.new("SurfaceGui")
 		gui.Face = face
 		gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-		gui.PixelsPerStud = if size.X > 30 then 12 else 40
+		gui.PixelsPerStud = if size.X > 30 then 4 else 40
 		gui.LightInfluence = if face == Enum.NormalId.Top then 1 else 0
 		gui.MaxDistance = 1500
 		local label = Instance.new("TextLabel")
@@ -360,7 +360,7 @@ return function(dock, meshes, ids, plan, options)
 	sign("Bay number", CFrame.new(0, 157, 77.2), V(70, 30, 0.2), number, Enum.NormalId.Front, COOL)
 	sign(
 		"Floor number",
-		CFrame.new(-118, 0.15, -92) * CFrame.Angles(0, math.pi, 0),
+		CFrame.new(-118, 0.15, -92) * CFrame.Angles(0, math.pi / 2, 0),
 		V(56, 0.2, 36),
 		number,
 		Enum.NormalId.Top,
