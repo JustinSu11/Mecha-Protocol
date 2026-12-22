@@ -75,7 +75,7 @@ function ChassisSkins.start()
 	-- The mechs whose cubes changed since they were drawn.
 	local changed: { [Model]: boolean } = {}
 	local function watch(mech: Instance)
-		if not mech:IsA("Model") or mech.Name == own then
+		if not mech:IsA("Model") or mech.Name == own or workspace:GetAttribute("CrowdSkins") == false then
 			return
 		end
 		mech.ChildAdded:Connect(function(item)
