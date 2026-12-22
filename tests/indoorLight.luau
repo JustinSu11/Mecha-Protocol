@@ -56,3 +56,8 @@ end
 assert(blend == 0, "Outside, the sky's own light is back")
 assert(IndoorLight.step(0.99, true, 1) == 1, "A slow frame doesn't overshoot")
 print("ok: the hangar keeps its light on every sky")
+
+-- Build mode stands in a closed gray bay. Roblox cuts every part off at 2,048 studs a side, and the sky showed through the
+-- gaps when the walls were meant to be longer.
+local bay = tonumber(fs.readFile("src/client/BuilderStage.luau"):match("local BAY, WALL = (%d+)"))
+assert(bay and bay <= 2048, "The walls of the build bay are longer than Roblox allows, so they leave gaps")

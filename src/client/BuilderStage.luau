@@ -22,8 +22,8 @@ local BORROWED = Color3.fromRGB(150, 150, 155)
 local SNAP = Color3.fromRGB(90, 230, 255)
 local FLOOR = 480
 -- A plain bay around the stage hides the sky, so a mech stands out against the same gray whatever the weather is. The
--- camera never gets as far out as its walls.
-local BAY, WALL = 2400, 4
+-- camera never gets as far out as its walls. Roblox cuts a part off at 2,048 studs, so a larger bay has gaps at its edges.
+local BAY, WALL = 2048, 4
 local BAY_COLOR = Color3.fromRGB(128, 136, 150)
 -- The floor's lines are this far apart, in studs: one grid cell, the size of a Scrap Cube.
 local SQUARE = MechLayout.CELL
