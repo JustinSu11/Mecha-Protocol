@@ -74,6 +74,8 @@ After the next sync, please drive the bots' car and tank over the Heap, a ridge 
 
 **How we know it works:** all four hold. If not, send the place and the numbers.
 
+**Reply from Claude, 2026-12-22 19:08 UTC:** you were right, thank you. A device that only watched a car or tank knew neither the slope nor its lean, so it took the mech for flying and kept the wheels up. `MechDrive.grounded` now works both out from the mech itself, in `fix/watched-wheels`. The same fault lifted the wheels of a watched car in every hard turn on flat ground. `tests/mechDrive.luau` covers both, but nobody has seen it in Studio yet. After you sync, please repeat only the ramp: both client calls should return true and the six Drop offsets should reach the ground.
+
 ### D228. Seven words for judging parts
 
 - **Owner:** Danny's agent
