@@ -66,4 +66,38 @@ function Contact.between(frame: CFrame, size: Vector3, otherFrame: CFrame, other
 	return (one + settle(otherFrame, otherSize, frame, size)) / 2
 end
 
+export type Box = { index: number, frame: CFrame, size: Vector3 }
+export type Pair = { one: Box, other: Box, at: Vector3 }
+
+-- How far apart two boxes can be and still touch, in studs. Mechs move on a little before Roblox says they hit.
+local SLACK = 0.5
+
+local function gapBetween(one: Box, other: Box): number
+	local point = settle(one.frame, one.size, other.frame, other.size)
+	return (point - nearest(one.frame, one.size, point)).Magnitude
+end
+
+-- Two blocks touched that can each stand for several cubes. Returns every two parts of them that touch and where, or
+-- only the closest two if none quite do.
+function Contact.pairs(ones: { Box }, others: { Box }): { Pair }
+	local found: { Pair } = {}
+	local best: Pair?, closest = nil, math.huge
+	for _, one in ones do
+		for _, other in others do
+			local gap = if #ones * #others == 1 then 0 else gapBetween(one, other)
+			if gap <= SLACK or gap < closest then
+				local at = Contact.between(one.frame, one.size, other.frame, other.size)
+				local pair = { one = one, other = other, at = at }
+				if gap <= SLACK then
+					table.insert(found, pair)
+				end
+				if gap < closest then
+					best, closest = pair, gap
+				end
+			end
+		end
+	end
+	return if #found == 0 and best then { best } else found
+end
+
 return Contact
