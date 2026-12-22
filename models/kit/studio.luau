@@ -118,7 +118,7 @@ local function build(spec): Model
 		part.Material = if mesh.m == "Neon" then Enum.Material.Neon else Enum.Material.Metal
 		part.Anchored = true
 		part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
-		part.CastShadow = mesh.c ~= "Detail" and mesh.c ~= "Glow"
+		part.CastShadow = channel ~= "Detail" and channel ~= "Glow"
 		local folder = model:FindFirstChild(channel) or Instance.new("Folder")
 		folder.Name = channel
 		folder.Parent = model

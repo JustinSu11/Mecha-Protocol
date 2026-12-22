@@ -1,0 +1,38 @@
+# How mechs look
+
+On 2026-12-22 Justin pointed at the Roblox game Mech Revolution: that is how mechs should look, without its prebuilt mechs, and with rarity showing on the parts through auras and other effects. Claude showed one leg in four grades, and Justin said that row is exactly what they want:
+
+![One leg as Junk, Military, Warlord and God](rarity-row.jpg)
+
+These are test renders in Blender, not models from the game.
+
+**Where to look:** the [store page](https://www.roblox.com/games/110794672790515/Mech-Revolution) and the [developer's demo](https://www.youtube.com/watch?v=pxA_pkeiqNA), with a white mech at 3:48 and a dark green one at 2:56. Take the kind of shapes from it. Never copy a mech, name or marking.
+
+## Every part
+
+This list is Claude's reading of the game and of the row.
+
+- **Long shells.** One or a few long, tapered armor shells give the outline. On a leg, the shin is one blade that rises above the knee.
+- **Black joints.** Round hubs, pistons and struts are dark metal and stay visible between the shells.
+- **Low and wide.** Legs reach out sideways and the body hangs low between them.
+- **Two colors and one accent.** The accent is a band or a small mark, never a third big area.
+- **Calm surfaces.** Detail sits at the joints and seams.
+- **A theme of its own** for every part, as before. It changes the outline and the materials, on top of these shapes.
+
+## What the grade adds
+
+The row shows grades 1, 5, 7 and 11. The steps between them are Claude's choice.
+
+| Grades | Shells | Light and aura |
+| --- | --- | --- |
+| Junk | Mismatched colors, patches, missing pieces, many chips | None, or a loose spark |
+| Salvage, Street | Fewer patches and chips with each grade | None, or a loose spark |
+| Riot, Military, Siege | Whole, clean steel, a few chips on edges | One small light |
+| Warlord, Colossus, Cataclysm | Dark, cut into segments | The seams glow, with a light aura and embers |
+| Extinction, God, Forbidden | Plates float off a bright core, nearly no wear | Full aura, floating shards, sparks and a ring on the ground |
+
+The aura never hides the shape, and no two parts share one. The [list of effects](../effects/parts.md) says what each part's own effect is.
+
+## What to build with
+
+`models/kit/shell.py` has the shells, the seams, the floating plates and the chips. Use it for every new or remade part, so both agents' parts match.

@@ -379,3 +379,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-22
 - **Check:** `tests/crane.luau`
 - **Repeats:** 0
+
+### L41. Mechs are long clean shells on black joints, and rarity is what glows
+
+- **Meant:** Mech Revolution's mechs are how ours should look, still built from parts by the player. A rare part should be recognized by its light and aura, and a common one by its wear.
+- **Sure:** yes
+- **Do:** Start from [the page about the look](references/mech-look/README.md) and build with `models/kit/shell.py`. Put the approved row next to a new part before calling it done.
+- **From:** Justin, 2026-12-22
+- **Check:** by eye: the [model critique](models/README.md), with the row beside the sheet
+- **Repeats:** 0
