@@ -3,6 +3,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local BodyBench = require(ReplicatedStorage.Shared.BodyBench)
+local Chassis = require(ReplicatedStorage.Shared.Chassis)
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
 local Collisions = require(script.Parent.Collisions)
 local MechAssembly = require(script.Parent.MechAssembly)
@@ -14,15 +15,15 @@ local COUNT, COLUMNS, GAP = 32, 8, 150
 local PAD = CFrame.new(0, 3000, 0)
 local SETTLE, SAMPLE = 14, 10
 
-type Setup = { name: string, kind: string, parts: number, still: boolean? }
+type Setup = { name: string, kind: string, parts: number, mixed: boolean? }
 local SETUPS: { Setup } = {
 	{ name = "empty", kind = "cubes", parts = 0 },
 	{ name = "400 cubes", kind = "cubes", parts = 400 },
 	{ name = "shapes A", kind = "shapes", parts = 400 },
-	{ name = "shapes A, no bounce", kind = "shapes", parts = 400, still = true },
+	{ name = "shapes A, four kinds", kind = "shapes", parts = 400, mixed = true },
 	{ name = "mostly shapes B", kind = "mostly shapes", parts = 400 },
 	{ name = "70 body blocks", kind = "frames", parts = 78 },
-	{ name = "70 body blocks, no bounce", kind = "frames", parts = 78, still = true },
+	{ name = "70 body blocks, four kinds", kind = "frames", parts = 78, mixed = true },
 }
 
 function CrowdBench.start(folder: Folder)
@@ -60,15 +61,23 @@ function CrowdBench.start(folder: Folder)
 		show.Name = "ShowMech"
 		show.Parent = folder
 		assert(show.PrimaryPart).Anchored = true
+		for at, kind in Chassis.KINDS do
+			local body = MechAssembly.create(BodyBench.kind(kind.name), PAD * CFrame.new((at - 2.5) * 180, 0, 900))
+			body.Name = `Show{kind.name}`
+			body.Parent = folder
+			assert(body.PrimaryPart).Anchored = true
+		end
 		for round = 1, 2 do
 			for at = 1, #SETUPS do
 				-- The second round goes backward, so a slow drift doesn't favor one setup.
 				local now = SETUPS[if round == 1 then at else #SETUPS + 1 - at]
 				task.wait(1)
 				local made: { Model } = {}
-				workspace:SetAttribute("BenchStill", now.still == true)
 				if now.parts > 0 then
 					local build = BodyBench.build(now.kind, now.parts)
+					if now.mixed then
+						build = BodyBench.mixed(build)
+					end
 					for index = 1, COUNT do
 						local column, row = (index - 1) % COLUMNS, (index - 1) // COLUMNS
 						local spot = CFrame.new((column - (COLUMNS - 1) / 2) * GAP, 0, (row - 1.5) * GAP)

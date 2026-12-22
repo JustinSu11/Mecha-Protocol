@@ -2,6 +2,8 @@
 -- MEASUREMENT BRANCH ONLY, never merged. Mechs from the new body blocks, shapes and rods.
 local BuildRules = require("./BuildRules")
 local MechLayout = require("./MechLayout")
+local Chassis = require("./Chassis")
+local Parts = require("./Parts")
 local StarterKit = require("./StarterKit")
 
 local BodyBench = {}
@@ -129,6 +131,39 @@ function BodyBench.show(): BuildRules.Build
 		return BodyBench.RODS[count - rods + 1]
 	end)
 	return (MechLayout.tidy(build))
+end
+
+-- The same mech with its blocks in all four kinds: cubes by floor, so they still join, and the rest in turn.
+function BodyBench.mixed(build: BuildRules.Build): BuildRules.Build
+	local mixed = table.clone(build)
+	for index, placed in build do
+		local cell = placed.cell
+		local turn = if placed.id == "JunkCube" and cell then cell.y else index
+		local id = Parts.inKind(placed.id, Chassis.KINDS[turn % #Chassis.KINDS + 1].name)
+		if id then
+			local copy = table.clone(placed)
+			copy.id = id
+			mixed[index] = copy
+		end
+	end
+	return mixed
+end
+
+-- A small body in one kind, with its top floor painted, to compare with docs/screens/robocraft/block-kinds.jpg.
+function BodyBench.kind(name: string): BuildRules.Build
+	local build = BodyBench.build("shapes", 90)
+	for index, placed in build do
+		local id = Parts.inKind(placed.id, name)
+		if id then
+			local copy = table.clone(placed)
+			copy.id = id
+			if copy.cell and copy.cell.y >= 1 then
+				copy.paint = { 4, 4, 4 }
+			end
+			build[index] = copy
+		end
+	end
+	return build
 end
 
 return BodyBench
