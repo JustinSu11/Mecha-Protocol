@@ -574,7 +574,7 @@ local function touchDown(pace: Pace, block: BasePart, isTrack: boolean, grounded
 	local frame, size = block.CFrame, block.Size
 	local right = frame.RightVector
 	-- The way it rolls, over the ground. One that lies on its side doesn't roll.
-	local flat = Vector3.yAxis:Cross(right)
+	local flat = -right:Cross(Vector3.yAxis)
 	local goal = 0
 	local tip: number? = nil
 	local drop, pitch = pace.drops[block] or 0, pace.pitches[block] or 0
