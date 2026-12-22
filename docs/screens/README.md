@@ -147,7 +147,10 @@ Redesigned by Claude on 2026-12-21 with the roblox-ui-creation skill, in the sho
 | --- | --- |
 | Match rewards tab | [match-rewards](daily/match-rewards.jpg) |
 | Contracts tab | [contracts](daily/contracts.jpg) |
+| Both tabs on an upright phone | [upright](daily/upright.jpg) |
 | Reward at match end (PC left, phone right) | [reward-at-match-end](daily/reward-at-match-end.jpg) |
+
+The upright phone was drawn by Claude on 2026-12-22 in the Robocraft look, because the ten cards got too narrow there and their names broke over several lines. The cards stand on two lines of five and the contracts below each other. That is Claude's choice, not approved by Justin yet. The coins and crates in it are stand-ins.
 
 ## Admin panel
 

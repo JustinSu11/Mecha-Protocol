@@ -24,8 +24,13 @@ local CARD_FILL = { Color3.fromHex("#46586c"), Color3.fromHex("#364759") }
 local EARNED_FILL = { Color3.fromHex("#364759"), Color3.fromHex("#263444") }
 local TOP_HEIGHT, LABEL_HEIGHT, RULE_HEIGHT, FOOT_HEIGHT = 56, 26, 22, 30
 local LEAST_TEXT = 10
+-- The room at the sides of a page, and on an upright phone. There the rule under the cards takes two lines.
+local PAGE_SIDES, PAGE_SIDES_SLIM, RULE_HEIGHT_SLIM = 20, 10, 40
+-- A shorter progress bar than this says nothing, so it hides.
+local LEAST_BAR = 60
 -- Where the middle of a reward's picture is on its card. On a card narrower than SMALL_CARD it moves up for the text.
-local ICON_Y, ICON_Y_SMALL, SMALL_CARD = 0.4, 0.32, 64
+-- Its tick is smaller too, as in the phone frame.
+local ICON_Y, ICON_Y_SMALL, SMALL_CARD, SMALL_TICK = 0.4, 0.32, 64, 0.7
 
 local function fill(item: GuiObject, pair: { Color3 })
 	local found = item:FindFirstChild("Fill")
@@ -120,6 +125,7 @@ type Card = {
 	icon: GuiObject,
 	stroke: UIStroke,
 	tick: Frame,
+	tickScale: UIScale,
 	more: TextLabel,
 	best: TextLabel?,
 	match: TextLabel,
@@ -177,12 +183,16 @@ local function rewardCard(parent: Instance, reward: MatchRewards.Reward, isBest:
 	match.Size = UDim2.new(1, 0, 0, LABEL_HEIGHT - 4)
 	match.TextXAlignment = Enum.TextXAlignment.Center
 	shrink(match)
+	local disc = tick(card)
+	local tickScale = Instance.new("UIScale")
+	tickScale.Parent = disc
 	return {
 		holder = holder,
 		card = card,
 		icon = picture,
 		stroke = stroke,
-		tick = tick(card),
+		tick = disc,
+		tickScale = tickScale,
 		more = more,
 		best = best,
 		match = match,
@@ -229,7 +239,7 @@ function ContractScreen.start()
 	subtitle.TextTruncate = Enum.TextTruncate.AtEnd
 
 	-- Each tab is one page that fills the window. It only scrolls on a short screen.
-	local function page(): (ScrollingFrame, Frame)
+	local function page(): (ScrollingFrame, Frame, UIPadding)
 		local scroll = Instance.new("ScrollingFrame")
 		scroll.BackgroundTransparency = 1
 		scroll.BorderSizePixel = 0
@@ -242,30 +252,36 @@ function ContractScreen.start()
 		scroll.Parent = menu.window.body
 		local frame = Instance.new("Frame")
 		frame.BackgroundTransparency = 1
-		ShopUi.pad(frame, 20, 6)
+		local sides = Instance.new("UIPadding")
+		sides.PaddingTop, sides.PaddingBottom = UDim.new(0, 6), UDim.new(0, 6)
+		sides.Parent = frame
 		frame.Parent = scroll
-		return scroll, frame
+		return scroll, frame, sides
 	end
 	menu.panel.Visible = false
-	local rewardsScroll, rewardsPage = page()
-	local contractsScroll, contractsPage = page()
+	local rewardsScroll, rewardsPage, rewardsSides = page()
+	local contractsScroll, contractsPage, contractsSides = page()
 
 	-- Match rewards.
 	local played, playedWords, rewardsTop, rewardsTimer = topLine(rewardsPage)
 	local progress = ShopUi.bar(rewardsTop, colors.rust)
 	progress.frame.AnchorPoint = Vector2.new(0, 0.5)
 	progress.frame.Position = UDim2.new(0, 260, 0.5, 0)
-	local row = Instance.new("Frame")
-	row.BackgroundTransparency = 1
-	row.Position = UDim2.fromOffset(0, TOP_HEIGHT)
-	row.Parent = rewardsPage
-	local rowLayout = ShopUi.list(row, 12, true)
-	rowLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	rowLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
+	-- The second line is only for upright phones.
+	local rows: { Frame }, rowLayouts: { UIListLayout } = {}, {}
+	for line = 1, 2 do
+		local row = Instance.new("Frame")
+		row.BackgroundTransparency = 1
+		row.Parent = rewardsPage
+		local rowLayout = ShopUi.list(row, 12, true)
+		rowLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+		rowLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
+		rows[line], rowLayouts[line] = row, rowLayout
+	end
 	local last = MatchRewards.list[#MatchRewards.list]
 	local cards: { Card } = {}
 	for order, reward in MatchRewards.list do
-		cards[order] = rewardCard(row, reward, reward == last)
+		cards[order] = rewardCard(rows[1], reward, reward == last)
 	end
 	local rule = ShopUi.label(
 		rewardsPage,
@@ -287,10 +303,8 @@ function ContractScreen.start()
 	local contractRow = Instance.new("Frame")
 	contractRow.BackgroundTransparency = 1
 	contractRow.Position = UDim2.fromOffset(0, TOP_HEIGHT + 6)
-	contractRow.Size = UDim2.new(1, 0, 1, -(TOP_HEIGHT + 6 + RULE_HEIGHT + 8))
 	contractRow.Parent = contractsPage
 	local contractLayout = Instance.new("UIGridLayout")
-	contractLayout.CellPadding = UDim2.fromOffset(16, 0)
 	contractLayout.SortOrder = Enum.SortOrder.LayoutOrder
 	contractLayout.Parent = contractRow
 	type ContractCard = { tier: TextLabel, name: TextLabel, bar: ShopUi.Bar, count: TextLabel, tick: Frame }
@@ -330,7 +344,6 @@ function ContractScreen.start()
 	)
 	contractRule.AnchorPoint = Vector2.new(0, 1)
 	contractRule.Position = UDim2.fromScale(0, 1)
-	contractRule.Size = UDim2.new(1, 0, 0, RULE_HEIGHT)
 	contractRule.TextXAlignment = Enum.TextXAlignment.Center
 	contractRule.TextColor3 = colors.dim
 	shrink(contractRule)
@@ -355,37 +368,60 @@ function ContractScreen.start()
 
 	-- Sizes both pages and the reward cards to the window.
 	local function layOut()
-		local width, height = rewardsScroll.AbsoluteSize.X - 40, DailyFit.height(rewardsScroll.AbsoluteSize.Y - 12)
-		for _, item in { rewardsPage, contractsPage } do
-			item.Size = UDim2.new(1, 0, 0, height + 12)
+		local outside, room = rewardsScroll.AbsoluteSize.X, rewardsScroll.AbsoluteSize.Y - 12
+		local count = #MatchRewards.list
+		local lines = DailyFit.lines(outside - 2 * PAGE_SIDES, count)
+		local isSlim = lines > 1
+		local sides = if isSlim then PAGE_SIDES_SLIM else PAGE_SIDES
+		for _, item in { rewardsSides, contractsSides } do
+			item.PaddingLeft, item.PaddingRight = UDim.new(0, sides), UDim.new(0, sides)
 		end
-		rewardsScroll.CanvasSize = UDim2.fromOffset(0, height + 12)
-		contractsScroll.CanvasSize = UDim2.fromOffset(0, height + 12)
-		local room = height - TOP_HEIGHT - RULE_HEIGHT - FOOT_HEIGHT - 16
-		local cardWidth, gap = DailyFit.cards(width, room - LABEL_HEIGHT - 18, #MatchRewards.list)
-		rowLayout.Padding = UDim.new(0, gap)
+		local width = outside - 2 * sides
+		local ruleHeight = if isSlim then RULE_HEIGHT_SLIM else RULE_HEIGHT
+		local height = math.max(room, if isSlim then DailyFit.LEAST_REWARDS else DailyFit.LEAST_HEIGHT)
+		local tall = math.max(room, if isSlim then DailyFit.LEAST_CONTRACTS else DailyFit.LEAST_HEIGHT)
+		rewardsPage.Size, rewardsScroll.CanvasSize = UDim2.new(1, 0, 0, height + 12), UDim2.fromOffset(0, height + 12)
+		contractsPage.Size, contractsScroll.CanvasSize = UDim2.new(1, 0, 0, tall + 12), UDim2.fromOffset(0, tall + 12)
+
+		local free = height - TOP_HEIGHT - ruleHeight - FOOT_HEIGHT - 16
+		local perLine = math.ceil(count / lines)
+		local cardWidth, gap = DailyFit.cards(width, free / lines - LABEL_HEIGHT - 18, perLine)
 		local cardHeight = math.floor(cardWidth * DailyFit.TALL)
-		local iconY = if cardWidth < SMALL_CARD then ICON_Y_SMALL else ICON_Y
-		for _, item in cards do
+		local isSmall = cardWidth < SMALL_CARD
+		for order, item in cards do
 			local scale = if item.best then DailyFit.BEST else 1
 			local w, h = math.floor(cardWidth * scale), math.floor(cardHeight * scale)
 			item.holder.Size = UDim2.fromOffset(w + DailyFit.EDGE, h + LABEL_HEIGHT + 14)
+			item.holder.Parent = rows[math.ceil(order / perLine)]
 			item.card.Size = UDim2.fromOffset(w, h)
-			item.icon.Position = UDim2.fromScale(0.5, iconY)
+			item.tickScale.Scale = if isSmall then SMALL_TICK else 1
+			item.icon.Position = UDim2.fromScale(0.5, if isSmall then ICON_Y_SMALL else ICON_Y)
 		end
 		local rowHeight = math.floor(cardHeight * DailyFit.BEST) + LABEL_HEIGHT + 14
-		local top = TOP_HEIGHT + math.max(4, (room - rowHeight) // 2)
-		row.Position = UDim2.fromOffset(0, top)
-		row.Size = UDim2.new(1, 0, 0, rowHeight)
-		rule.Position = UDim2.fromOffset(0, top + rowHeight + 6)
-		rule.Size = UDim2.new(1, 0, 0, RULE_HEIGHT)
+		local top = TOP_HEIGHT + math.max(4, (free - lines * rowHeight) // 2)
+		for line, row in rows do
+			row.Visible = line <= lines
+			row.Position = UDim2.fromOffset(0, top + (line - 1) * rowHeight)
+			row.Size = UDim2.new(1, 0, 0, rowHeight)
+			rowLayouts[line].Padding = UDim.new(0, gap)
+		end
+		rule.Position = UDim2.fromOffset(0, top + lines * rowHeight + 6)
+		rule.Size = UDim2.new(1, 0, 0, ruleHeight)
+		contractRule.Size = UDim2.new(1, 0, 0, ruleHeight)
+
 		local small = width < 700
 		local barLeft = if small then 180 else 260
 		played.TextSize, playedWords.TextSize = if small then 28 else 44, if small then 13 else 18
 		playedWords.Position = UDim2.fromOffset(if small then 34 else 52, if small then 4 else 6)
+		local barWidth = width - barLeft - rewardsTimer.AbsoluteSize.X - 16
+		progress.frame.Visible = barWidth >= LEAST_BAR
 		progress.frame.Position = UDim2.new(0, barLeft, 0.5, 0)
-		progress.frame.Size = UDim2.new(1, -barLeft - rewardsTimer.AbsoluteSize.X - 16, 0, if small then 12 else 18)
-		contractLayout.CellSize = UDim2.new(1 / 3, -11, 1, 0)
+		progress.frame.Size = UDim2.fromOffset(barWidth, if small then 12 else 18)
+		-- The Scrap takes that place in the heading of an upright phone.
+		subtitle.Visible = not isSlim
+		contractRow.Size = UDim2.new(1, 0, 1, -(TOP_HEIGHT + 6 + ruleHeight + 8))
+		contractLayout.CellPadding = if isSlim then UDim2.fromOffset(0, 10) else UDim2.fromOffset(16, 0)
+		contractLayout.CellSize = if isSlim then UDim2.new(1, 0, 1 / 3, -7) else UDim2.new(1 / 3, -11, 1, 0)
 	end
 	rewardsScroll:GetPropertyChangedSignal("AbsoluteSize"):Connect(layOut)
 	rewardsTimer:GetPropertyChangedSignal("AbsoluteSize"):Connect(layOut)
