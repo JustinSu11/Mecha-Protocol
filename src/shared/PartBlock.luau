@@ -58,9 +58,15 @@ end
 -- How dark the second color of an unpainted body block is, next to its first.
 local SHADE = 0.8
 
--- The color of a heavy, light or compact block before it is painted.
-local function bareColor(id: string, channel: number): Color3?
+-- The kind whose color and pattern a body block shows. The big medium block shows its look instead.
+local function shownKind(id: string): Chassis.Kind?
 	local kind = Chassis.kind(Parts.block[id] or "")
+	return if kind and (kind.prefix ~= "" or Parts.list[id].size[1] == MechLayout.CELL) then kind else nil
+end
+
+-- The color of a body block before it is painted.
+local function bareColor(id: string, channel: number): Color3?
+	local kind = shownKind(id)
 	local rgb = kind and kind.color
 	if not rgb or channel > 2 then
 		return nil
@@ -71,7 +77,7 @@ end
 
 -- The pattern of a block's kind goes on metal. A finish the player picked goes over it.
 local function surfaceOf(id: string, finish: number?): string?
-	local kind = Chassis.kind(Parts.block[id] or "")
+	local kind = shownKind(id)
 	return if kind and not materialOf(finish) then kind.surface else nil
 end
 
