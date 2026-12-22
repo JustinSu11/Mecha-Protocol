@@ -28,6 +28,8 @@ def build():
     with p.group("Latches"):
         for s in (1, -1):
             p.slab("Accent", frame((s * 4.2 - 0.35, 0, z + 2.2), (0, 1, 0), (0, 0, 1)), [(-9.4, 0), (-3.0, 0.4), (-1.6, -0.4), (-1.6, 1.0), (-3.0, 1.6), (-8.8, 1.4)], 0.6, 0.12)
+            for y in (-8.4, -5.2):
+                p.turned("Hardware", (s * 2.8, y, z + 2.9), (s * 4.75, y, z + 2.9), [(0, 0.5), (0.85, 0.5), (1, 0.35)], 6)
     with p.group("Bearings"):
         saddle(p, 1.2, z, 4.3, 2.4)
     with p.group("Grenades"):
