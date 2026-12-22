@@ -1,0 +1,6 @@
+Color pictures
+LightBlock 75137851473612
+LightBlockHalf 106424295676584
+CompactBlock 97112719475431
+CompactBlockHalf 78790172104987
+Shared place: backup version 190, saved with the new pictures as version 191
