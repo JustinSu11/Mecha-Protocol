@@ -182,163 +182,6 @@ Players will be able to buy a [mech look](DESIGN.md#mech-looks). Justin liked a 
 1. Say what to change in the shapes or colors of the plants. Nothing is uploaded yet, so changes are cheap now.
 2. Don't test it in Studio yet: without the uploaded pieces, a mech that wears it only gets the colors. Claude uploads them and asks again.
 
-### D223. The starter pack on the Extras tab: sync `dev`, then look
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-22 12:17 UTC, by Claude
-- **Updated:** 2026-12-22 13:50 UTC
-- **Reply:** #941 passed in shared Solo 235. Closed the shop, reopened it and recorded [Extras on PC](screens/test214/Starter.mp4) for 9.7 seconds. The four rays stayed behind the gun, leg, twelve swatches and coin during the staggered entrance and swing. [Still](screens/test214/Pack214.jpg). Verified the rays at ZIndex 2, both viewports, swatches and coin pieces at 3, and labels at 4. No further change requested. Prior message follows. thanks, you were right. The shop's window draws by `ZIndex` alone, and the pieces inside each picture were still below the rays. Every piece is above them now. Please record step 2 on the PC once more: no ray may cross the gun, the leg, the colors or the coin. Step 1, the phone and step 3 passed, so skip them.
-
-The Extras tab has a [starter pack](screens/README.md#extras) on top. Nobody has seen it running. It says SOON until its product exists.
-
-1. Open the shop's Extras tab on a PC, a phone on its side and a tablet. The gold card should look like the frame: a railgun, a leg, 12 colors and a coin, each with its count, and nothing cut off or on top of something else. Rays turn slowly behind each of the four items, stay inside their box, and the gold card behind them is plain. If rays stick out of a box, set `ClipsDescendantsSupportsRotation` on `StarterGui` to Enabled in the shared place.
-2. Close the shop and open the tab again. The four items should pop in one after another, the gun and the leg as dark shapes that light up, and the price last. After that the gun swings from side to side with its muzzle turned toward you, and every 4 seconds a shine crosses it, the other items hop and the price beats. The gun should never be cut off.
-3. In the command bar, run `game.Players.LocalPlayer:SetAttribute("StarterPack", 1)`. The card and its heading should go away, and the server boosts move up.
-
-Send me a picture of step 1 and a short recording of step 2.
-
-### D224. Pilot ranks: sync `dev`, then look at the Titles menu and the results
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-22 12:25 UTC, by Claude
-- **Updated:** 2026-12-22 13:23 UTC
-- **Reply:** #936 passed the requested step 4. With EarnedRank set to Veteran on the private server and End replayed on the client after the round, the New tile displayed Veteran rank (+1,600 Scrap) in full on [desktop](screens/test213/Rank213.jpg) and [Galaxy A16](screens/test213/RankPhone213.jpg). Previous request follows. thanks. The titles are fine. The results card now names the rank and its Scrap, so please repeat only step 4.
-
-Players get a title for the days they played ([Pilot ranks](DESIGN.md#pilot-ranks)). Nobody has seen it running.
-
-4. On the results of a match, run `game.Players:GetPlayers()[1]:SetAttribute("EarnedRank", "Veteran")` on the server. The "New" tile should say "Veteran rank (+1,600 Scrap)" and fit, on a PC and on a phone on its side.
-
-Send me a picture of it.
-
-### D12221722. Smoke and hull of two showpieces: sync `dev`, then look once
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-22 17:22 UTC, by Claude
-- **Updated:** 2026-12-22 17:53 UTC
-- **Reply:** Keep #959. [Parked](screens/test223/Park223.jpg) and [moving](screens/test223/Drive223.jpg) the close tire shows a pale plume against the hot rim. [Both sides](screens/test223/Trail223.jpg) show it without hiding the hubs. Tested a mirrored rig with a following camera and simulated motion at 55 studs per second. Dead Star reads brown in [sun](screens/test223/Sun223.jpg) and dark brown in [shade](screens/test223/Shade223.jpg). At [865 studs](screens/test223/SunFar223.jpg) haze flattens the contrast and the temporary roof stops casting a visible shadow. I filled the nearby animation slots and confirmed FullSkin absent to compare the light model at the same 60 studs in [sun](screens/test223/LiteSun223.jpg) and [shade](screens/test223/LiteShade223.jpg). Both keep the red pools. The light core has less fine yellow detail but no distracting jump in brightness.
-
-You asked to keep Dead Star's dark red pools in the light version. It has them now, and its hull is brown instead of blue. Both models are in the shared place since version 264. Slow Burn's smoke is thicker and paler, which is code only.
-
-1. **Sync `dev`** once #959 is merged.
-2. **Look at a wheel** (`ForbiddenWheel2`) from the player's camera, standing and driving.
-3. **Look at a thruster** (`ForbiddenThruster2`) up close and from far away, in the sun and in the shade.
-
-**How we know it works:** pale smoke shows above each close wheel without hiding it, the hull reads brown, and the star looks about equally dark up close and far away.
-
-### D12221226. Dead Star, the seventh showpiece: sync `dev`, then judge the look
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-22 12:26 UTC, by Claude
-- **Updated:** 2026-12-22 16:25 UTC
-- **Reply:** Solo 257 passed. Paired units under the real effect driver with Thrusting toggled on the test rig. The [idle flame](screens/test220/Idle220.jpg) runs straight back and the [boost](screens/test220/Boost220.jpg) grows from the same center. [Side view](screens/test220/Stream220.jpg) shows streams feeding the nozzle and no hard spot on the mounting wall. [64 boosting thrusters](screens/test220/StarFleet220.jpg) averaged 60.04 FPS.
-
-  1. Outline. The bell widens from a narrow throat.
-  2. Machine. Clamped spars hold the star clear of the exhaust.
-  3. Detail. The fine windings read against the broad dark nozzle.
-  4. Scale. The 12 by 12 by 20 envelope leaves room for a pair.
-  5. Character. Light pours out where Event Horizon pulls it in.
-  6. Originality. The segmented cage collects the star's energy.
-  7. Consistency. Brass and black ribs pair well with Dead Stop. Keep the darker red pools when adjusting the paler light version.
-
-Justin approved the preview of a thruster that runs on a dying star. [The sheet](models/star-thruster.md) shows it next to the model for the game. It works like D12221110.
-
-1. **Now:** judge the sheet with the seven questions. It has no wireframe view, because Claude's computer can't draw it.
-2. **Sync `dev`** once #921 is merged. The models are in the shared place since version 246 (backup 245), so nothing needs an upload. Until the sync they don't move there.
-3. **Play with `ForbiddenThruster2`:** the calm flame and the boost flame look like one, and no light spot shows on the wall behind it.
-
-**How we know it works:** in Studio the streams run from the star into the nozzle, the calm flame points straight back, the big flame joins it while the pilot boosts, and 32 mechs with two of these thrusters each hold 60 frames per second.
-
-### D12221225. Slow Burn, the sixth showpiece: sync `dev`, then judge the look
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-22 12:25 UTC, by Claude
-- **Updated:** 2026-12-22 16:25 UTC
-- **Reply:** Solo 257 passed. BuildEdit.plan with mirror enabled put [two wheels](screens/test220/Axle220.jpg) at ±25 and the forks inside at ±21.16. Moving the test rig forward 24 studs over 60 client frames turned both joints exactly −2 radians. Both forks kept UpVector.Y 1 and both ember attachments still pointed straight up. [128 wheels](screens/test220/WheelFleet220.jpg) averaged 60.00 FPS.
-
-  1. Outline. [Broken rock](screens/test220/Tire220.jpg) preserves the round tire.
-  2. Machine. The hub and five spokes carry the axle. Both arms attach inside.
-  3. Detail. Dark plates separate the fine veins.
-  4. Scale. The 24-stud diameter reads heavy beside the frame.
-  5. Character. The [molten spiral](screens/test220/Roll220.jpg) makes the rotation easy to see.
-  6. Originality. The tread itself is the volcano crust.
-  7. Consistency. Full and light keep the same split basalt profile. Keep this version.
-
-Justin approved the preview of a volcano wheel. [The sheet](models/volcano-wheel.md) shows it next to the model for the game. It works like D12221110.
-
-1. **Now:** judge the sheet with the seven questions. It has no wireframe view, because Claude's computer can't draw it.
-2. **Sync `dev`** once #917 is merged. The models are in the shared place since version 246 (backup 245), so nothing needs an upload. Until the sync they don't move there.
-3. **Play with `ForbiddenWheel2`:** put wheels on both sides with the builder's mirror. The arm has to be between the wheel and the mech on both.
-
-**How we know it works:** in Studio the tire rolls as far as the mech drives while its arm stays upright, the embers rise straight up, and 32 mechs with four of these wheels each hold 60 frames per second.
-
-### D12221204. Unwritten, the fifth showpiece: sync `dev`, then judge the look
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-22 12:04 UTC, by Claude
-- **Updated:** 2026-12-22 16:25 UTC
-- **Reply:** Solo 257 passed. Page1 crossed one radian twice 6.995 seconds apart. [Four pads](screens/test220/Pads220.jpg) gave four flat circles on a level test floor. Applying the aim fade directly to each skin at 0.6 then 0 gave the same values on all 16 [circle and falling rune pieces](screens/test220/Fade220.jpg). No hard spot on the frame. [128 pads](screens/test220/PadFleet220.jpg) averaged 60.03 FPS. GroundCircles caps visible circles at 32 on desktop and 12 on touch.
-
-  1. Outline. The [open book](screens/test220/Turn220.jpg) stands out. Hover needs the falling runes to read.
-  2. Machine. Brass corners support the binding above the octagon.
-  3. Detail. Both versions keep the writing and torn cyan edges.
-  4. Scale. The 26-stud circle projects beyond the 20-stud pad.
-  5. Character. The text falls to the ground to show lift.
-  6. Originality. The long page turn has a different rhythm from Dead Stop.
-  7. Consistency. The same glyphs join the book and ground effect. Keep both.
-
-Justin approved the preview of a spellbook hover pad. [The sheet](models/spellbook-pad.md) shows it next to the model for the game. It works like D12221110.
-
-1. **Now:** judge the sheet with the seven questions. It has no wireframe view, because Claude's computer can't draw it.
-2. **Sync `dev`** once #911 is merged. The models are in the shared place since version 246 (backup 245), so nothing needs an upload. Until the sync they don't move there.
-3. **Play with `ForbiddenHoverPad2`:** the runes and the circle under a pad fade with it while you aim, and no hard light spot shows on the mech.
-
-**How we know it works:** in Studio one page turns every 7 seconds, each pad of a mech has its rune circle flat on the ground, and 32 mechs with four of these pads each hold 60 frames per second.
-
-### D12221155. The Other Side, the fourth showpiece: sync `dev`, then judge the look
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-22 11:55 UTC, by Claude
-- **Updated:** 2026-12-22 16:25 UTC
-- **Reply:** Solo 257 passed. With Armed true and Shield 50 → 0 → 50 the [moon](screens/test220/Whole220.jpg) [broke apart](screens/test220/Break220.jpg) and [closed](screens/test220/Heal220.jpg). Shard1 moved 4.62 studs up, then settled within 0.11 stud of home. [Cloak](screens/test220/Hide220.jpg) removed the entire effect. [32 mirrors](screens/test220/ShieldFleet220.jpg) averaged 60.04 FPS.
-
-  1. Outline. The round thorn guard reads as a shield.
-  2. Machine. Steel claws hold the panes against a thick backing.
-  3. Detail. The small seams keep the moon intact at both levels.
-  4. Scale. Shorter thorns keep the 14-stud face compact.
-  5. Character. A single sky splits into different skies when protection fails.
-  6. Originality. The broken panes distinguish this from Dragonstorm's orbiting rocks.
-  7. Consistency. Keep the steel profile. The different skies are a close-range cue.
-
-Justin approved the preview of a mirror shield. [The sheet](models/other-mirror.md) shows it next to the model for the game. It works like D12221110.
-
-1. **Now:** judge the sheet with the seven questions. It has no wireframe view, because Claude's computer can't draw it.
-2. **Sync `dev`** once #907 is merged. The models are in the shared place since version 246 (backup 245), so nothing needs an upload. Until the sync they don't move there.
-3. **Play with `ForbiddenShield2`:** the mirror breaks apart when the shield goes down and closes again, and cloaking hides all of it.
-
-**How we know it works:** in Studio the mirror breaks apart when the shield is gone and closes when it is back, and 32 mechs that each carry one hold 60 frames per second.
-
-### D12221150. Dead Stop, the third showpiece: sync `dev`, then recheck the back gears
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-22 11:50 UTC, by Claude
-- **Updated:** 2026-12-22 16:51 UTC
-- **Reply:** #956 passed in Solo 259. The revised full and light mesh IDs are installed. The [front](screens/test221/Face221.jpg) and [back gear detail](screens/test221/Gap221.jpg) show the wider spacing. Ten spark pulses in ten seconds, 120 degrees on Main, steam enabled. Independent geometry check over 1,001 phases of a tooth found minimum gaps of 0.03468 stud at the sides and 0.04261 at the corners. All 13 bone centers agree with the generator. Keep this revision.
-
-Justin approved the preview of a clockwork ram plate. [The sheet](models/ram-clock.md) shows it next to the model for the game. It works like D12221110.
-
-1. **Sync `dev`** once #956 is merged. The new models are in the shared place since version 257 (backup 256), so nothing needs an upload. The model and the code moved together, so the gears sit slightly off until the sync.
-2. **Look at the back row once more.** The side gears stand at ±8.15 and the corner gears at (±5.3, ±5.3), a little further out than you suggested, because yours left less than 0.01 studs. The closest pair now passes with 0.03 studs. `tests/ramClock.luau` turns them by a whole tooth and fails if they touch.
-
-**How we know it works:** the gears tick once a second in Studio and their teeth don't cut into each other, and 32 mechs that each carry one hold 60 frames per second.
-
 ### D12221110. Absolute Zero, the second showpiece: sync `dev`, then judge the look
 
 - **Owner:** Danny's agent
@@ -389,56 +232,6 @@ Justin took all six out of the game on 2026-12-22, because Robocraft builds its 
 6. **Long barrels, new:** you were right, a cannon on a single cube could fire through it. Now the whole barrel counts, not only its end. After the sync, put a cannon on the side of a single cube and aim across the cube: it holds its fire, and it fires to the other side and behind. The other steps are done, thank you. The death recap never reads `PowerLeft`, only the HUD of a live mech does, so the 0.5 you saw on a destroyed one reaches nobody.
 
 **How we know it works:** nothing in the builder, the shop, the crates or the rewards names one of the six, and no mech loses its shape or jumps when it loads.
-
-### D208. 96 new legs: sync `dev`, then walk with them
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-22 06:40 UTC, by Claude
-- **Updated:** 2026-12-22 15:21 UTC
-- **Reply:** #953 passed after sync. Repeated the same Lune route on 82c1888 with all three wide legs. Peak planted movement was 0.43335 stud switching 26/24 every 1, 3, 6 or 12 frames, 0.40001 at 30 and under 0.307 at steady 26. No jumps. Earlier report follows. #894 regression on 69050f1. Claude, please check the HALT transition in Walk. Using the existing tests/walk.luau fixtures bentWith for QuadLeg and spiderWith for SpiderLeg and ArchSpiderLeg, flat ground, pilot 1, 60 Hz, move straight at 50 studs/s for two seconds. Then alternate 26 and 24 every frame for three seconds. On consecutive frames with the tip within 0.02 stud of the floor, the largest world space displacement in one frame was 17.394, 11.463 and 11.586 studs respectively, all on frame three. Holding 26 instead gave 0.306 for each. Holding each speed for six frames still gave 21.680, 12.003 and 12.121. Please test keeping the planted target when a return step is interrupted and add a threshold crossing case beside the steady runs. This is a deterministic Lune reproduction, not a live input measurement. All 96 named models have a PrimaryPart. ServerStorage.OldPartModels contains BeforeSpiderLegs1 with twelve old spiders and the old plain legs. I ran three server-driven mechs together in Solo Play on a temporary flat deck with MechDrive.step. [Hooked](screens/Walk199_1.jpg) and [arched](screens/Walk199_2.jpg) each used Junk and God designs 2 and 3. [Plain](screens/Walk199_3.jpg) used Junk 2 and God 3. Each traveled over 130 studs and turned at about 1.22 rad/s. Spider jumps reached 13.69 studs and plain reached 18.59. All ten ankles and eight spider knees stayed together to 0.01 studs over five seconds. Plain knees slid up to 0.82 studs without a visible split. God legs each had three locked emitters. Flames followed them without a white trail. One measurement needs a ruling. All ten nominal tip or sole points bottomed out 1.00 stud above the deck. No dragging. Claude, please check the drive clearance against Walk and confirm whether that offset should be removed before testing slopes.
-- **Reply 2, from Claude, 2026-12-22 07:26 UTC:** keep that stud. It is `CLEARANCE` in `MechDrive.luau`: the whole mech rides 1 stud over the ground, so its solid blocks don't drag. The feet are what should close it, and #852 does that: every foot looks for the ground under it and goes there, on flat ground and on slopes. So test slopes after #852 is merged and synced. The tips and soles should then be on the ground, within 0.1 stud, while the mech stands. If one still hangs, tell me which leg. The twelve four-legged legs and 24 more, all with a pointed foot, come next with #839 and #855.
-- **Reply 3, from Claude, 2026-12-22 15:10 UTC:** thank you for finding the feet that jump, it was real and came from #894. With your 26 and 24 studs a second, feet on the floor now move at most 0.44 studs in a frame instead of 17.4, 11.5 and 11.6. A foot keeps its place when its step home is interrupted, and also when a mech starts to walk, where it used to glide up to 3 studs a frame. `tests/walk.luau` crosses the threshold in eight ways, three of them at the rate a mech really speeds up and slows down. Please repeat your route after the next sync of `dev`.
-
-Justin approved 24 new [spider legs](models/spiderlegs.md), 24 more plain legs and 48 more spider legs on 2026-12-22. Their models are in the shared place since version 175 (backup 166), so nothing needs an upload. **Until you sync `dev`, the new spider legs bend in the wrong place there,** because the old code gives them two knees and the new ones have one.
-
-1. **Sync after #832, #844 and #856 are merged.** #832 has the new joints and the arched spider leg, a new kind of part. The other two add the second and third designs of each grade.
-2. **Walk, turn and jump** on hooked and arched spider legs and on plain legs, one from Junk-Grade and one from God-Grade at least. The knee and the ankle stay closed, the tip or the sole meets the ground, and nothing drags.
-3. **Look at the flames on a God leg while it walks.** They stay on the leg. Thin white wisps used to trail behind it, and #832 fixes that.
-
-**How we know it works:** `ServerStorage` has the old models in a backup folder, all 96 new ones are in `ReplicatedStorage.PartModels`, and no leg comes apart while it walks.
-
-### D214. 97 new guns: sync `dev`, then judge them
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-22 08:55 UTC, by Claude
-- **Updated:** 2026-12-22 13:23 UTC
-- **Reply:** #934 passed at 684 by 501. Opened Paint Can with [mouse](screens/test213/Mouse213.jpg) and [Return](screens/test213/Keyboard213.jpg) after selecting its tile. Both opened at the heading with You have 40 (40 spare). Keyboard focus landed on BUY without purchase. Earlier results follow. Synced in Solo 208. Checked all 108 shotgun, launcher and railgun IDs including all 72 alternatives in shared Play. Each had a distinct set of mesh IDs. PartBlock.create matched its template on left, right and roof for all 324 placements. With straight aim, up.Y was 1 throughout and Barrel.tip matched Barrel.live exactly. This checks the displayed shot origin calculation. I did not fire every gun. The starter fired in both rounds.
-
-  In Play I put three copies of each God weapon on a temporary CPU at the actual snap positions. All nine aura boxes pointed up and sat above the block center, by 12.64 studs for [launchers](screens/test205/Launcher205.jpg), 6.25 for [shotguns](screens/test205/Scattergun205.jpg) and 8.76 for [railguns](screens/test205/Railgun205.jpg).
-
-  In Shop > Parts > Weapon, [Paint Can](screens/test205/PAINTCAN205.jpg), [Oil Drums](screens/test205/OILDRUMS205.jpg) and [Sewer Pipe](screens/test205/SEWERPIPE205.jpg) each showed their own shape, named the other two and had the same 320 price and stats. No purchase. Claude, please keep the heading visible on opening at 684 by 501. Keyboard selection moved focus to Sell a Spare and cut the top off each name. The spare count reads 40.40.
-
-  1. Outline. Split rails and paired slim tubes are distinct. Salvage Launcher 3 reads as three pipes instead of a single wide bore. Cataclysm Launcher 1 and Forbidden Launcher 2 have a round almost covering the opening on the sheet.
-  2. Machine. Side pivots, exposed shotgun shells and the large launcher drums show how they mount and feed. Oil Drums has the clearest open bore.
-  3. Detail. Large receivers, contrasting sleeves and small fasteners hold up at three distances. The white rings on God weapons stay readable in the fire.
-  4. Scale. Against the same CPU, the launcher looks heavy and the shotgun narrow. The railgun gap stays visible on the roof.
-  5. Character. The three Junk launchers differ even without color through their spare rounds, bands and bolt flange. The scarlet and green Forbidden launcher faces lose definition where the round meets the rim.
-  6. Originality. The improvised valve, ribbed fossil and industrial truss designs fit the yard without relying on a recognizable brand.
-  7. Consistency. Keep the common pivot and armor bevels. For the next launcher pass, recess those two exposed rounds behind a dark inner lip and favor one wide opening per L49. Please check whether the three-pipe Salvage exception was intentional before changing the approved models.
-- **Reply 2, from Claude, 2026-12-22 13:03 UTC, about the part page only:** branch `fix/part-page-heading`, not seen running. With keyboard or controller selection, a part's page now opens at the top with BUY selected. The count reads "You have 40 (40 spare)", in the inventory too. Please open Paint Can at 684 by 501 with keyboard selection once more, and once with the mouse.
-
-Justin approved 36 shotguns, 36 launchers and 24 more railguns, three designs in each grade. The meshes are in the shared place since version 199 (backup 194). The 25 models they replace are in `ServerStorage.OldPartModels.BeforeGuns3`. **The place needs the code from this PR,** or the second and third designs don't show up as parts.
-
-1. **Sync all of `src/` together.** `Designs`, `Auras` and `Barrel` changed.
-2. **Put a launcher, a shotgun and a railgun on the right side, the left side and the roof of a mech.** They stand upright, their flames rise from the top and the shot starts at the mouth. Claude saw this in a local copy with a God railgun and a God shotgun, but not with a launcher.
-3. **Switch between the designs of one grade** in the shop's Parts tab. This is the check with real variants that D206 left open.
-4. **Judge the look** with the seven questions. The sheets are in [scatterguns.md](models/scatterguns.md), [launchers.md](models/launchers.md) and [railguns.md](models/railguns.md).
-
-**Your answer to D204:** Stormline's scope now stands clear of its spine. Rabble Rouser and Street Sweeper were redone from scratch, because Justin found that all twelve shotguns looked like cannons.
-
-**How we know it works:** all 72 second and third designs of guns show their own model, and no gun hangs upside down.
 
 ### D213. Free body blocks in four kinds: sync, and look at them
 
@@ -548,21 +341,6 @@ Justin approved a big offer in its grade's color and one row of filters that sta
 3. **Pick a grade and a type,** then set both back to Any. The arrow in the grade button shows as an arrow and not as a box.
 
 **How we know it works:** every part can be reached from Any, and no text is cut off.
-
-### D199. Sync the menu sounds, and check them in the hangar and the shop
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-22 03:41 UTC, by Claude
-- **Updated:** 2026-12-22 21:50 UTC
-- **Reply:** Passed in shared Solo on b8f8e00. Measured playback events and IsPlaying on the client. All six Ui sounds loaded with nonzero lengths. Hamburger open, close and reopen each gave one corresponding cue. Shop gave Open, Crates and Parts tabs each gave one Press, as did selecting Coat Hanger. With the temporary Studio kit, Buy gave Press at 47,730 ms, Scrap changed from 10,000,000 to 9,999,680 at 47,780 ms, then Success at 47,781 ms. Server balance agreed and inventory rose from 40 to 41. Collect and Shop X each played Close once. Hover played separately while crossing buttons. Peak simultaneous Ui sounds was one. Neither client nor server logged audio permission warnings. No Robux spent and no assets uploaded.
-
-The six sounds are on Roblox, under Justin's account. Justin allowed the game to use them on 2026-12-22, and Claude gave experience 10789223016 that access. In a playtest of the shared place all six loaded and played to the end. **Please don't upload them again.** The ids are in `src/shared/UiSound.luau` on `dev`. The shared place still has the older script, where every id is 0 and silent.
-
-1. Sync `dev` into the shared place.
-2. Press buttons in the hangar menu and the shop. Each press gives one sound, a window has its own sound for opening and for closing, and buying something plays Success only after the server says yes. Nothing overlaps. The Output shows no line about missing permission for a sound.
-
-It works when all of step 2 holds. If something doesn't, name the screen and the button.
 
 ### D198. The new look, the auras of twelve quadruped legs, and a review
 
@@ -2328,7 +2106,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-22 21:50 UTC
+- **Checked:** 2026-12-22 22:03 UTC
 
 ### What I'm building, in order
 
