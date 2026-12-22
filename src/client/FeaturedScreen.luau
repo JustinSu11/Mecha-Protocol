@@ -62,7 +62,13 @@ function FeaturedScreen.start()
 	-- The big card: filled with the color of its part's grade like the small ones, so it stands out the most.
 	local hero = Ui.panel(top)
 	Ui.art(hero)
-	local rays = OfferCard.rays(hero, UDim2.fromScale(0.5, 0.5))
+	-- Cuts the rays off at the edge of the card.
+	local behind = Instance.new("Frame")
+	behind.BackgroundTransparency = 1
+	behind.Size = UDim2.fromScale(1, 1)
+	behind.ClipsDescendants = true
+	behind.Parent = hero
+	local rays = OfferCard.rays(behind, UDim2.fromScale(0.5, 0.5))
 	rays.ImageTransparency = RAYS_FADE
 	local raysScale = OfferMotion.scale(rays)
 	-- Darker behind the words, which are white on every grade.

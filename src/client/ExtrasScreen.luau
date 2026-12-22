@@ -26,6 +26,9 @@ local REFRESH_EVERY = 0.2
 local TALL, WIDEST, GAP = 1.42, 230, 22
 -- The narrowest a card may get before the row breaks into two.
 local NARROWEST = 130
+-- A card and the title above it, this many pixels with its gaps, always fit on the screen, so its price shows without
+-- scrolling. On a phone on its side a card gets wider for its height, up to a square. It never gets lower than LOWEST.
+local TITLE, LOWEST = 46, 130
 -- Fewer copies than this get a red card that says how many are left.
 local FEW = 50
 local INK = Color3.fromHex("#07090c")
@@ -49,7 +52,7 @@ local function addRow(panel: Instance, order: number): Frame
 	return row
 end
 
-local function fitRow(row: Frame, count: number)
+local function fitRow(row: Frame, count: number, visible: number)
 	local grid = row:FindFirstChildOfClass("UIGridLayout")
 	if not grid then
 		return
@@ -58,7 +61,8 @@ local function fitRow(row: Frame, count: number)
 	local room = row.AbsoluteSize.X - GAP
 	local columns = math.clamp((room + GAP) // (NARROWEST + GAP), 1, math.max(count, 1))
 	local width = math.floor(math.clamp(room / columns - GAP, 1, WIDEST))
-	local height = math.floor(width * TALL)
+	local height = math.min(math.floor(width * TALL), math.max(math.floor(visible) - TITLE, LOWEST))
+	width = math.min(width, height)
 	grid.CellSize = UDim2.fromOffset(width, height)
 	grid.FillDirectionMaxCells = columns
 	local rows = math.ceil(count / columns)
@@ -111,7 +115,7 @@ local function animatePalettes(row: Frame, panel: ScrollingFrame, sheets: { Shee
 			at = OfferMotion.PRICE_AT,
 			run = function()
 				OfferMotion.pop(sheet.card.footScale)
-				OfferMotion.stamp(sheet.card.starScale)
+				OfferMotion.stamp(sheet.card.starScale, true)
 			end,
 		})
 		local turn = (order - 1) / #sheets * MotionSteps.WAVE
@@ -330,8 +334,8 @@ function ExtrasScreen.start()
 					)
 				end
 			end
-			fitRow(boostRow, #ServerBoost.KINDS)
-			fitRow(paletteRow, #limited)
+			fitRow(boostRow, #ServerBoost.KINDS, panel.AbsoluteWindowSize.Y)
+			fitRow(paletteRow, #limited, panel.AbsoluteWindowSize.Y)
 		end
 		menu.update(true, true)
 	end

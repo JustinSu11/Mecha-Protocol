@@ -24,14 +24,17 @@ local SeasonScreen = {}
 
 local REFRESH_EVERY = 0.2
 -- The room around the tab and between its pieces, and how tall the level bar and the buttons are.
-local EDGE, GAP, TOP, FOOT = 12, 6, 52, 48
+local EDGE, LOW_EDGE, GAP, TOP, FOOT = 12, 6, 6, 52, 48
 -- A level's column: how wide, and how tall the strip with its number is. The names of the tracks stand to the left.
 local COLUMN, STRIP, NAMES = 118, 24, 84
 -- Below this height, such as on a phone, everything is smaller.
 local SHORT = 420
--- Both tracks together are at least this tall, or their rewards would be cut off. A smaller screen scrolls down to them.
-local LEAST_TRACKS = 270
+-- With less room than this for both tracks, such as on a phone, the rewards leave out their second line, so both tracks
+-- still show without scrolling. Below the last number they do scroll. The strip with a level's number is lower there too.
+local ROOMY_TRACKS, LEAST_TRACKS, LOW_STRIP = 270, 112, 18
 local SKIPS = { 1, 10 }
+-- How much of the buttons' room each skip takes, and how much of the width that room and the note take.
+local SKIP_SHARES, BUTTONS, LOW_BUTTONS, NOTE = { 0.25, 0.29 }, 0.62, 0.72, 0.36
 -- How many of a palette's colors its picture shows.
 local SWATCHES = 4
 -- The premium row lights up level by level, this many seconds apart, for at most this many levels, and how see-through
@@ -39,7 +42,7 @@ local SWATCHES = 4
 local LEVEL_AFTER, MOST_LIT = 0.07, 24
 local OPEN_LIGHT = 0.1
 -- The rays behind the next premium reward that was made for the season.
-local RAYS_FADE, RAYS_SIZE = 0.45, 1.6
+local RAYS_FADE, RAYS_SIZE = 0.68, 1.6
 
 -- What a cell shows, the lights over it, and the place for rays behind it.
 type Cell = { mark: TextLabel, scale: UIScale, light: Frame, shine: () -> (), back: Frame }
@@ -60,11 +63,18 @@ local function centered(parent: Instance, text: string, size: number, height: nu
 	return label
 end
 
+-- A dark edge, so the words stay readable on the light rays.
+local function outlined(label: TextLabel): TextLabel
+	label.TextStrokeColor3 = Ui.colors.ink
+	label.TextStrokeTransparency = 0
+	return label
+end
+
 -- A palette's first colors as a row of squares.
-local function swatches(parent: Instance, pack: Paint.Pack)
+local function swatches(parent: Instance, pack: Paint.Pack, size: number)
 	local row = Instance.new("Frame")
 	row.BackgroundTransparency = 1
-	row.Size = UDim2.new(1, 0, 0, 20)
+	row.Size = UDim2.new(1, 0, 0, size)
 	row.LayoutOrder = 1
 	row.Parent = parent
 	Ui.list(row, 2, true).HorizontalAlignment = Enum.HorizontalAlignment.Center
@@ -72,7 +82,7 @@ local function swatches(parent: Instance, pack: Paint.Pack)
 		local color = pack.colors[at]
 		if color then
 			local square = Instance.new("Frame")
-			square.Size = UDim2.fromOffset(20, 20)
+			square.Size = UDim2.fromOffset(size, size)
 			square.BackgroundColor3 = Color3.fromRGB(color.rgb[1], color.rgb[2], color.rgb[3])
 			square.BorderSizePixel = 0
 			square.LayoutOrder = at
@@ -81,11 +91,12 @@ local function swatches(parent: Instance, pack: Paint.Pack)
 	end
 end
 
--- Fills a cell with what a level gives. Its `mark` is the text in its corner, a tick or a lock.
-local function cell(column: Frame, reward: Season.Reward?, isPremium: boolean): Cell
+-- Fills a cell with what a level gives. Its `mark` is the text in its corner, a tick or a lock. A low one says less.
+local function cell(column: Frame, reward: Season.Reward?, isPremium: boolean, isLow: boolean): Cell
 	local box = Ui.panel(column)
-	box.Size = UDim2.new(1, 0, 0.5, -(STRIP / 2 + GAP))
-	box.Position = if isPremium then UDim2.new(0, 0, 0.5, STRIP / 2 + GAP) else UDim2.fromOffset(0, STRIP + GAP)
+	local strip, gap = if isLow then LOW_STRIP else STRIP, if isLow then GAP / 2 else GAP
+	box.Size = UDim2.new(1, 0, 0.5, -(strip / 2 + gap))
+	box.Position = if isPremium then UDim2.new(0, 0, 0.5, strip / 2 + gap) else UDim2.fromOffset(0, strip + gap)
 	-- What was made for the season stands out from the Scrap.
 	if isPremium and reward and not reward.scrap then
 		box.BackgroundColor3 = Ui.colors.picked
@@ -95,6 +106,8 @@ local function cell(column: Frame, reward: Season.Reward?, isPremium: boolean): 
 	back.Size = UDim2.fromScale(1, 1)
 	back.ClipsDescendants = true
 	back.Parent = box
+	-- Behind the words, so a light that passes never covers them.
+	local shine = OfferMotion.shine(back, 0, true)
 	local inside = Instance.new("Frame")
 	inside.AnchorPoint = Vector2.new(0.5, 0.5)
 	inside.BackgroundTransparency = 1
@@ -107,11 +120,14 @@ local function cell(column: Frame, reward: Season.Reward?, isPremium: boolean): 
 	if reward and reward.part then
 		local part = Parts.list[reward.part]
 		local view = Ui.view(inside)
-		view.Size = UDim2.new(1, 0, 1, -44)
+		view.Size = UDim2.new(1, 0, 1, if isLow then -18 else -44)
 		view.LayoutOrder = 1
 		PartPreview.part(view, reward.part)
 		local count = reward.count or 1
-		local name = centered(inside, if count > 1 then `{count} x {part.name}` else part.name, 13, 32, 2)
+		local name =
+			centered(inside, if count > 1 then `{count} x {part.name}` else part.name, 13, if isLow then 15 else 32, 2)
+		name.TextWrapped = not isLow
+		name.TextTruncate = Enum.TextTruncate.AtEnd
 		name.TextColor3 = Ui.gradeColor(part.grade)
 	end
 	if reward and reward.scrap then
@@ -124,15 +140,17 @@ local function cell(column: Frame, reward: Season.Reward?, isPremium: boolean): 
 	if extra then
 		for _, title in Titles.list do
 			if Titles.key(title.id) == extra then
-				centered(inside, "Title", 13, 16, 3).TextColor3 = Ui.colors.dim
-				centered(inside, title.name, 14, 34, 4).TextColor3 = Ui.colors.rust
+				centered(inside, "Title", 13, 16, 3).TextColor3 = Ui.colors.bone
+				outlined(centered(inside, title.name, 14, if isLow then 16 else 34, 4)).TextColor3 = Ui.colors.rust
 			end
 		end
 		for _, pack in Paint.packs do
 			if `Palette{pack.id}` == extra then
-				swatches(inside, pack)
-				centered(inside, "Palette", 13, 16, 3).TextColor3 = Ui.colors.dim
-				centered(inside, pack.name, 14, 34, 4)
+				swatches(inside, pack, if isLow then 16 else 20)
+				if not isLow then
+					outlined(centered(inside, "Palette", 13, 16, 3))
+				end
+				outlined(centered(inside, pack.name, 14, if isLow then 16 else 34, 4))
 			end
 		end
 	end
@@ -155,7 +173,7 @@ local function cell(column: Frame, reward: Season.Reward?, isPremium: boolean): 
 		mark = mark,
 		scale = OfferMotion.scale(inside),
 		light = light,
-		shine = OfferMotion.shine(box, 0),
+		shine = shine,
 		back = back,
 	}
 end
@@ -171,8 +189,6 @@ function SeasonScreen.start()
 	menu.panel.Visible = false
 	local page = Instance.new("Frame")
 	page.BackgroundTransparency = 1
-	page.Position = UDim2.fromOffset(EDGE, EDGE)
-	page.Size = UDim2.new(1, -2 * EDGE, 1, -2 * EDGE)
 	page.Parent = menu.window.body
 
 	local top = Ui.panel(page)
@@ -224,11 +240,10 @@ function SeasonScreen.start()
 	track.CanvasSize = UDim2.fromOffset(Season.LEVELS * (COLUMN + GAP) + GAP, 0)
 	track.Parent = tracks
 	Ui.list(track, GAP, true)
+	local rows: { TextLabel } = {}
 	for at, text in { "Free", "Premium" } do
-		local label = Ui.label(names, string.upper(text), 17, Ui.fonts.title)
-		label.Position = UDim2.new(0, 0, (at - 1) / 2, if at == 1 then STRIP else STRIP / 2)
-		label.Size = UDim2.new(1, 0, 0.5, -STRIP / 2)
-		label.TextColor3 = if at == 1 then Ui.colors.bone else Ui.colors.rust
+		rows[at] = Ui.label(names, string.upper(text), 17, Ui.fonts.title)
+		rows[at].TextColor3 = if at == 1 then Ui.colors.bone else Ui.colors.rust
 	end
 
 	local columns: { Column } = {}
@@ -237,12 +252,13 @@ function SeasonScreen.start()
 	rays.ImageTransparency = RAYS_FADE
 	rays.Parent = nil
 	-- Made the first time the tab opens, because its 3D windows take a moment. `number` is the season they are for.
-	local madeFor = 0
+	local madeFor, madeLow = 0, false
+	local isLow = false
 	local function build(number: number)
-		if madeFor == number then
+		if madeFor == number and madeLow == isLow then
 			return
 		end
-		madeFor = number
+		madeFor, madeLow = number, isLow
 		rays.Parent = nil
 		for _, column in columns do
 			column.frame:Destroy()
@@ -255,7 +271,7 @@ function SeasonScreen.start()
 			frame.LayoutOrder = at
 			frame.Parent = track
 			local strip = Ui.label(frame, tostring(at), 15, Ui.fonts.title)
-			strip.Size = UDim2.new(1, 0, 0, STRIP)
+			strip.Size = UDim2.new(1, 0, 0, if isLow then LOW_STRIP else STRIP)
 			strip.BackgroundTransparency = 0
 			strip.TextXAlignment = Enum.TextXAlignment.Center
 			local edge = Ui.stroke(frame, Ui.colors.rust, 2)
@@ -264,8 +280,8 @@ function SeasonScreen.start()
 				frame = frame,
 				number = strip,
 				edge = edge,
-				free = cell(frame, Season.freeReward(at), false),
-				premium = cell(frame, Season.premiumReward(number, at), true),
+				free = cell(frame, Season.freeReward(at), false, isLow),
+				premium = cell(frame, Season.premiumReward(number, at), true, isLow),
 			}
 		end
 	end
@@ -276,15 +292,15 @@ function SeasonScreen.start()
 	foot.BackgroundTransparency = 1
 	foot.Parent = page
 	local note = Ui.label(foot, "", 14)
-	note.Size = UDim2.fromScale(0.36, 1)
+	note.TextTruncate = Enum.TextTruncate.AtEnd
 	note.TextColor3 = Ui.colors.dim
 	local buttons = Instance.new("Frame")
 	buttons.AnchorPoint = Vector2.new(1, 0)
 	buttons.Position = UDim2.fromScale(1, 0)
-	buttons.Size = UDim2.fromScale(0.62, 1)
 	buttons.BackgroundTransparency = 1
 	buttons.Parent = foot
 	Ui.list(buttons, 8, true).HorizontalAlignment = Enum.HorizontalAlignment.Right
+	-- The more words a button has, the wider it is.
 	local function button(order: number, share: number): TextButton
 		local made = Ui.button(buttons, "", order)
 		made.Size = UDim2.new(share, -6, 1, 0)
@@ -292,9 +308,9 @@ function SeasonScreen.start()
 	end
 	local skips: { TextButton } = {}
 	for at in SKIPS do
-		skips[at] = button(at, 0.25)
+		skips[at] = button(at, SKIP_SHARES[at])
 	end
-	local pass = button(#SKIPS + 1, 0.5)
+	local pass = button(#SKIPS + 1, 1 - SKIP_SHARES[1] - SKIP_SHARES[2])
 
 	-- The product of a pass, or of `count` levels, once Roblox has told its price.
 	local function offer(kind: Products.Kind, count: number): (number?, number?)
@@ -307,13 +323,28 @@ function SeasonScreen.start()
 	end
 
 	local function place()
-		local isShort = page.AbsoluteSize.Y < SHORT
-		local above = if isShort then 40 else TOP
+		local whole = menu.window.body.AbsoluteSize.Y
+		local isShort = whole < SHORT
+		local around = if isShort then LOW_EDGE else EDGE
+		page.Position = UDim2.fromOffset(EDGE, around)
+		page.Size = UDim2.new(1, -2 * EDGE, 1, -2 * around)
+		local above = if isShort then 36 else TOP
 		local below = if isShort then 38 else FOOT
+		local gap = if isShort then GAP / 2 else GAP
 		top.Size = UDim2.new(1, 0, 0, above)
-		tracks.Position = UDim2.fromOffset(0, above + GAP)
-		tracks.Size = UDim2.new(1, 0, 1, -above - below - 2 * GAP)
-		local tall = math.max(LEAST_TRACKS, page.AbsoluteSize.Y - above - below - 2 * GAP)
+		tracks.Position = UDim2.fromOffset(0, above + gap)
+		tracks.Size = UDim2.new(1, 0, 1, -above - below - 2 * gap)
+		local room = whole - 2 * around - above - below - 2 * gap
+		isLow = room < ROOMY_TRACKS
+		local tall = math.max(LEAST_TRACKS, room)
+		local strip = if isLow then LOW_STRIP else STRIP
+		for at, label in rows do
+			label.Position = UDim2.new(0, 0, (at - 1) / 2, if at == 1 then strip else strip / 2)
+			label.Size = UDim2.new(1, 0, 0.5, -strip / 2)
+		end
+		buttons.Size = UDim2.fromScale(if isShort then LOW_BUTTONS else BUTTONS, 1)
+		note.Size = UDim2.fromScale(if isShort then 1 - LOW_BUTTONS - 0.02 else NOTE, 1)
+		note.TextSize = if isShort then 12 else 14
 		tracks.CanvasSize = UDim2.fromOffset(0, tall)
 		names.Size = UDim2.fromOffset(NAMES, tall)
 		track.Position = UDim2.fromOffset(NAMES, 0)
@@ -321,7 +352,7 @@ function SeasonScreen.start()
 		track.Size = UDim2.new(1, -NAMES - 8, 0, tall)
 		foot.Size = UDim2.new(1, 0, 0, below)
 	end
-	page:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
+	menu.window.body:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
 	place()
 
 	local function refresh()

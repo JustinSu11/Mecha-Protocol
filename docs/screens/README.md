@@ -89,6 +89,8 @@ Justin asked on 2026-12-22 for new animations on everything players can buy, aft
 | Limited palettes | Each palette is painted on square by square | A light runs over the squares, one card at a time |
 | Server boosts | The "2x" slams down | The "2x" of each card beats twice, in turns |
 
+Nothing that moves may cover a word: lights cross behind the text, and stars and ribbons come down small beside it. On a phone on its side, the season's two rows, the offers and their prices show without scrolling up or down.
+
 A row further down the page waits until the player scrolls to it. The durations are in `src/client/OfferMotion.luau`: 0.3 seconds to land, 0.15 to light up, 0.32 for a beat and 0.64 for a shine.
 
 ## Extras

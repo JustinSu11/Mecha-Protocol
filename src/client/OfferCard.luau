@@ -58,8 +58,8 @@ local FOOT = 0.235
 local HOVER, HOVER_TIME = 1.03, 0.09
 -- Where the picture belongs on the card.
 OfferCard.VIEW = UDim2.fromScale(0.5, 0.17)
--- The star is this wide, as a share of the card's width.
-local STAR = 0.36
+-- The star is this wide, as a share of the card's width, and its middle is here, so the next card never covers it.
+local STAR, STAR_AT = 0.36, 0.82
 -- How see-through the rays are, and how many seconds one turn takes. They fade out before the edge of the card.
 local RAYS_FADE, RAYS_TIME = 0.72, 24
 local BEST_RAYS_FADE = 0.35
@@ -161,7 +161,7 @@ function OfferCard.create(parent: Instance, order: number): Offer
 	-- Three squares turned against each other make a star with twelve points.
 	local star = box(plate, "Star")
 	star.AnchorPoint = Vector2.new(0.5, 0.5)
-	star.Position = UDim2.fromScale(0.9, 0.33)
+	star.Position = UDim2.fromScale(STAR_AT, 0.33)
 	star.Size = UDim2.fromScale(STAR, STAR)
 	star.SizeConstraint = Enum.SizeConstraint.RelativeXX
 	star.BackgroundTransparency = 1

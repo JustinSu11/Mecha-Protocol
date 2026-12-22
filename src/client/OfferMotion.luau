@@ -35,8 +35,9 @@ local THERE_AND_BACK = TweenInfo.new(0.16, Enum.EasingStyle.Sine, Enum.EasingDir
 local TWICE = TweenInfo.new(0.16, Enum.EasingStyle.Sine, Enum.EasingDirection.Out, 1, true)
 local SHINE = TweenInfo.new(0.64, Enum.EasingStyle.Linear)
 local RATTLE = TweenInfo.new(0.64, Enum.EasingStyle.Elastic, Enum.EasingDirection.Out)
--- A stamp comes down from this size, and a rattle starts at this angle.
-local STAMP_FROM, RATTLE_FROM = 2.4, 7
+-- A stamp comes down from this size, or a small one if it lands beside words that have to stay readable, and a rattle
+-- starts at this angle.
+local STAMP_FROM, SMALL_STAMP_FROM, RATTLE_FROM = 2.4, 1.3, 7
 -- A glow is this many discs on top of each other, so it is brightest in its middle.
 local GLOW_COLOR, GLOW_FADE, GLOW_RINGS = Color3.fromHex("#fff0a8"), 0.72, 5
 -- The hero of a screen swings this far to both sides of `SWING_MIDDLE`, in this many seconds for there and back.
@@ -98,8 +99,8 @@ function OfferMotion.pop(scale: UIScale)
 end
 
 -- Comes down onto the card like a rubber stamp.
-function OfferMotion.stamp(scale: UIScale)
-	scale.Scale = STAMP_FROM
+function OfferMotion.stamp(scale: UIScale, isSmall: boolean?)
+	scale.Scale = if isSmall then SMALL_STAMP_FROM else STAMP_FROM
 	TweenService:Create(scale, DROP, { Scale = 1 }):Play()
 end
 
@@ -220,8 +221,9 @@ function OfferMotion.band(item: GuiObject): () -> ()
 	end
 end
 
-function OfferMotion.shine(parent: Instance, radius: number): () -> ()
-	local shine = layer(parent, 5)
+-- With `isBehind` it crosses behind the words and pictures that were added after it.
+function OfferMotion.shine(parent: Instance, radius: number, isBehind: boolean?): () -> ()
+	local shine = layer(parent, if isBehind then 1 else 5)
 	round(shine, UDim.new(0, radius))
 	return OfferMotion.band(shine)
 end

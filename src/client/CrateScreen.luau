@@ -440,8 +440,8 @@ function CrateScreen.start()
 			at = OfferMotion.PRICE_AT,
 			run = function()
 				OfferMotion.pop(card.footScale)
-				OfferMotion.stamp(card.starScale)
-				OfferMotion.stamp(card.ribbonScale)
+				OfferMotion.stamp(card.starScale, true)
+				OfferMotion.stamp(card.ribbonScale, true)
 			end,
 		})
 	end
