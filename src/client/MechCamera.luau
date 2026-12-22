@@ -115,8 +115,9 @@ local function guard()
 	local subject: BasePart? = nil
 	-- How far out the player zoomed, and how far out the camera was in the last frame.
 	local wanted, length = 0, 0
-	-- How high the mech reaches, when that was measured, and how high above its middle the camera turns.
-	local top, measuredAt, lift = 0, 0, 0
+	-- How high the mech reaches, what the camera makes of that so far, when it was measured, and how high above its middle
+	-- the camera turns.
+	local reaches, top, measuredAt, lift = 0, 0, 0, 0
 	RunService:BindToRenderStep("MechCameraWalls", Enum.RenderPriority.Camera.Value + 1, function(step: number)
 		local camera, root = workspace.CurrentCamera, followed
 		if not camera or not root or not root.Parent or camera.CameraSubject ~= root then
@@ -145,12 +146,14 @@ local function guard()
 		if subject ~= root then
 			subject, wanted, length = root, distance, distance
 			-- The first frame starts as high as there is room.
-			top, lift = measure(root), math.huge
+			reaches, lift = measure(root), math.huge
+			top = reaches
 			measuredAt = os.clock()
 		elseif os.clock() - measuredAt > MEASURE_EVERY then
-			top = measure(root)
+			reaches = measure(root)
 			measuredAt = os.clock()
 		end
+		top = CameraBoom.settle(top, reaches, step)
 		-- Right after it starts to follow a mech, the camera can still be far away.
 		wanted = math.min(math.max(wanted, distance), FARTHEST)
 		local line, params = way * wanted, wallParams()
