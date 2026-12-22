@@ -126,19 +126,24 @@ local function slopeStep(mech: Model, root: BasePart, seconds: number): Vector3
 	local params = groundParams(mech)
 	local frame = CFrame.new(root.Position) * slopeTurn(last) * flatFacing(root)
 	local bottom, count = -number(mech, "Height"), 0
-	local function corner(x: number, z: number): Vector3
+	local function corner(x: number, z: number): Vector3?
 		local spot = frame * Vector3.new(x, bottom, z)
 		local down = Vector3.yAxis * -(SWEEP_FROM + SLOPE_REACH)
 		local hit = workspace:Raycast(spot + Vector3.yAxis * SWEEP_FROM, down, params)
 		count += if hit then 1 else 0
-		return if hit then hit.Position else spot
+		return if hit then hit.Position else nil
 	end
 	local one, two = corner(low.X, low.Z), corner(high.X, low.Z)
 	local three, four = corner(low.X, high.Z), corner(high.X, high.Z)
 	-- Over an edge it keeps the way it lies, and in the air it levels out.
 	local goal = if count == 0 then Vector3.yAxis else last
-	if count == 4 then
-		goal = (three + four - one - two):Cross(two + four - one - three).Unit
+	if count >= 3 then
+		-- On a steep hill the lowest corner can be out of reach. The other three say where the ground would be there.
+		local a = one or (two :: Vector3) + (three :: Vector3) - (four :: Vector3)
+		local b = two or a + (four :: Vector3) - (three :: Vector3)
+		local c = three or a + (four :: Vector3) - b
+		local d = four or b + c - a
+		goal = (c + d - a - b):Cross(b + d - a - c).Unit
 		local flat = goal * Vector3.new(1, 0, 1)
 		if goal.Y < math.cos(MOST_SLOPE) then
 			goal = flat.Unit * math.sin(MOST_SLOPE) + Vector3.yAxis * math.cos(MOST_SLOPE)

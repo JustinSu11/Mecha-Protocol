@@ -53,9 +53,10 @@ local environment = {
 			end
 			return if start.Position.Y + way.Y <= 0 then { Position = Vector3.zero } else nil
 		end,
-		Raycast = function(_, from)
+		Raycast = function(_, from, way)
 			if land then
-				return { Position = Vector3.new(from.X, land(from.X, from.Z), from.Z) }
+				local y = land(from.X, from.Z)
+				return if from.Y + way.Y <= y then { Position = Vector3.new(from.X, y, from.Z) } else nil
 			end
 			return { Position = Vector3.new(from.X, from.X * slopeX + from.Z * slopeZ, from.Z) }
 		end,
@@ -432,6 +433,11 @@ local lands: { [string]: (x: number, z: number) -> number } = {
 	["a side slope of 30%"] = function(x)
 		return 0.3 * x
 	end,
+	-- So steep both ways that the lowest corner of a level car is out of reach. In Studio, on 2026-12-22, a car that
+	-- started on such a hill stayed level, with wheels up to 25 studs up.
+	["a steep corner"] = function(x, z)
+		return 0.3 * x - 0.3 * z
+	end,
 	["rolling hills"] = function(x, z)
 		return 38 * (ease(60, 270, -z) - ease(330, 540, -z)) + 3 * math.sin(z / 40) * math.cos(x / 30)
 	end,
@@ -449,7 +455,14 @@ for name, height in lands do
 		riderStats.Steer, riderStats.Speed, riderStats.TurnRate = numbers.steer, numbers.speed, numbers.turnRate
 		riderStats.Height = numbers.height
 		riderStats.FeetLow, riderStats.FeetHigh = Vector3.new(low.x, low.y, low.z), Vector3.new(high.x, high.y, high.z)
-		riderRoot.Position = Vector3.new(0, height(0, 0) + numbers.height + 8, 0)
+		-- It starts level over the highest ground under it, as in the game.
+		local top = -math.huge
+		for x = -40, 40, 5 do
+			for z = -40, 40, 5 do
+				top = math.max(top, height(x, z))
+			end
+		end
+		riderRoot.Position = Vector3.new(0, top + numbers.height + 1, 0)
 		riderRoot.CFrame = CFrame.new(riderRoot.Position)
 		local least, most = math.huge, 0
 		for frame = 1, 420 do
