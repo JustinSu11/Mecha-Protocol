@@ -1,4 +1,4 @@
-"""Last Minute. A round clock face of rounds behind two fat black barrels. Red light shows between its teeth."""
+"""Midnight Minute. A round clock face of rounds behind two fat black barrels. Red light shows between its teeth."""
 
 import math
 

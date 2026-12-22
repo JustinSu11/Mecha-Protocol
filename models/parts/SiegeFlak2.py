@@ -1,4 +1,4 @@
-"""Drawbridge. Four barrels under a thick armored roof that slopes to the front, with belts on both sides."""
+"""Hook and Chain. Four barrels under a thick armored roof that slopes to the front, with belts on both sides."""
 
 import math
 

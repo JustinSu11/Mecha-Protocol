@@ -1,4 +1,4 @@
-"""Crowd Breaker. An eight-sided barrel as wide as a car on a low sled, with a shell on a loading arm."""
+"""Crowd Drummer. An eight-sided barrel as wide as a car on a low sled, with a shell on a loading arm."""
 
 from kit.siege import arm, barrel, box, frame, hoop, hub, leaning, plate, sector, start, wear
 

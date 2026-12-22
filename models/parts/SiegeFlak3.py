@@ -1,4 +1,4 @@
-"""Rampart. A low wide gun behind a wall of three thick plates. Four barrels stick out of two square ports."""
+"""Bulkhead Four. A low wide gun behind a wall of three thick plates. Four barrels stick out of two square ports."""
 
 from kit.antiair import barrel, bearings, box, boxes, frame, receiver, shield, start, wear
 

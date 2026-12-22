@@ -113,7 +113,7 @@ function InventoryScreen.start()
 	local kind: Parts.Kind? = nil
 	local picked: string? = nil
 	local pickKind: (Parts.Kind?) -> ()
-	local kinds = KindColumn.create(list, nil, function(wanted: Parts.Kind?)
+	local kinds = KindColumn.create(list, function(wanted: Parts.Kind?)
 		pickKind(wanted)
 	end)
 	local shelf = Instance.new("ScrollingFrame")
@@ -450,6 +450,16 @@ function InventoryScreen.start()
 		sellOne.Text = `SELL · {UiText.number(price or 0)}`
 	end
 
+	local function countParts(): number
+		local count = 0
+		for id, have in owned do
+			if Parts.list[id] then
+				count += have
+			end
+		end
+		return count
+	end
+
 	local function refreshList()
 		local ids = Inventory.stock(owned, kind)
 		if picked and not table.find(ids, picked) then
@@ -460,13 +470,6 @@ function InventoryScreen.start()
 			picked = ids[1]
 		end
 		arrange()
-		local count = 0
-		for id, have in owned do
-			if Parts.list[id] then
-				count += have
-			end
-		end
-		partCount.Text = `{UiText.number(count)} parts`
 		kinds.pick(kind)
 		local pick = picked
 		side.Visible = pick ~= nil
@@ -476,7 +479,7 @@ function InventoryScreen.start()
 		empty.Visible = #ids == 0
 		empty.Text = if loadFailed
 			then "Your parts didn't load. Close this and try again."
-			elseif kind and count > 0 then "You own no parts of this type"
+			elseif kind and countParts() > 0 then "You own no parts of this type"
 			else "Loading your parts..."
 		if menu.isShown() then
 			kinds.draw()
@@ -516,6 +519,7 @@ function InventoryScreen.start()
 		for name, button in tabButtons do
 			Ui.tint(button, if name == tab then "Picked" else "Plain")
 		end
+		partCount.Text = `{UiText.number(countParts())} parts`
 		list.Visible = tab == "Parts"
 		panel.Visible = tab == "Fuse"
 		if tab == "Parts" then

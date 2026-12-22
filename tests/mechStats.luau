@@ -13,7 +13,7 @@ end
 
 local starter = MechStats.of(StarterKit.build)
 assert(
-	starter.speed == 60 and starter.weight == 175 and starter.height == 60,
+	starter.speed == 60 and starter.weight == 16 * 6 + 25 * 2 + 25 and starter.height == 60,
 	"The starter mech isn't the sum of its parts"
 )
 assert(starter.turnRate == 2, "Legs close together turn at the fastest rate")
@@ -45,7 +45,7 @@ local mixed = with(function(build)
 end)
 assert(mixed.speed == 45)
 -- No movement parts left: stuck.
-local stuck = MechStats.of({ { id = "JunkCpu" }, { id = "JunkCannon", parent = 1, snap = 4 } })
+local stuck = MechStats.of({ { id = "JunkFrame" }, { id = "JunkCannon", parent = 1, snap = 3 } })
 assert(stuck.speed == 0 and stuck.turnRate == 0)
 
 local heavy = LoadTestBuild()
@@ -62,12 +62,12 @@ local loaded = MechStats.of(heavy)
 assert(loaded.weight > math.sqrt(10) * loaded.carry, "The load test mech is lighter than this test needs")
 assert(loaded.speed == 60 * 0.1, "Weight never stops a mech completely")
 
--- Thrusters. One on the back of the CPU pushes forward without turning the mech.
+-- Thrusters. One on the back of a frame pushes forward without turning the mech.
 assert(starter.push.x == 0 and starter.push.z == 0 and starter.spin == 0)
 local boosted = MechStats.of({
-	{ id = "JunkCpu" },
-	{ id = "JunkLeg", parent = 1, snap = 2 },
-	{ id = "JunkThruster", parent = 1, snap = 6 },
+	{ id = "JunkFrame" },
+	{ id = "JunkLeg", parent = 1, snap = 6 },
+	{ id = "JunkThruster", parent = 1, snap = 5 },
 })
 assert(
 	boosted.push.z < -20 and math.abs(boosted.push.x) < 1e-6 and boosted.spin == 0,
@@ -78,9 +78,9 @@ assert(
 assert(math.abs(starter.jump - math.sqrt(2 * 196.2 * 20)) < 1e-6, "The starter mech's legs jump 20 studs")
 assert(boosted.jump > 0, "A thruster on the back doesn't stop the legs jumping")
 -- Without legs, only thrusters that push up make it jump. One on top pushes down.
-local jumper = MechStats.of({ { id = "JunkCpu" }, { id = "JunkThruster", parent = 1, snap = 2 } })
+local jumper = MechStats.of({ { id = "JunkFrame" }, { id = "JunkThruster", parent = 1, snap = 6 } })
 assert(jumper.jump == 140 and math.abs(jumper.push.z) < 1e-6, "A light mech jumps at the limit")
-local pressed = MechStats.of({ { id = "JunkCpu" }, { id = "JunkThruster", parent = 1, snap = 1 } })
+local pressed = MechStats.of({ { id = "JunkFrame" }, { id = "JunkThruster", parent = 1, snap = 1 } })
 assert(pressed.jump == 0, "Pushing down isn't a jump")
 
 -- The same thrusters carry it for as long as they fire. A heavier mech rises more slowly.
@@ -94,12 +94,12 @@ local flyer = with(function(build)
 end)
 assert(flyer.fly > 0 and flyer.fly < 60, "Any thruster that pushes up lifts a mech")
 
--- A hover mech with a beam out to the sides and one thruster on the left end.
+-- A hover mech with a frame on the left and a thruster behind that.
 local function spinner(movement: string, extra: string?): BuildRules.Build
 	local made: BuildRules.Build = {
-		{ id = "JunkCpu" },
-		{ id = movement, parent = 1, snap = 2 },
-		{ id = "JunkFrame", parent = 1, snap = 3 },
+		{ id = "JunkFrame" },
+		{ id = movement, parent = 1, snap = 6 },
+		{ id = "JunkFrame", parent = 1, snap = 2 },
 		{ id = "JunkThruster", parent = 3, snap = 5 },
 	}
 	if extra then
@@ -121,19 +121,19 @@ local steadied = MechStats.of(spinner("JunkHoverPad", "JunkHoverStabilizer")).ho
 assert(drifting < steadied and steadied < 1 and starter.hold == 1 and stuck.hold == 1)
 assert(MechStats.of(spinner("JunkLeg", "JunkHoverStabilizer")).hold == 1, "Legs don't drift")
 local pads: BuildRules.Build = {
-	{ id = "JunkCpu" },
+	{ id = "JunkFrame" },
+	{ id = "JunkHoverPad", parent = 1, snap = 6 },
 	{ id = "JunkHoverPad", parent = 1, snap = 2 },
-	{ id = "JunkHoverPad", parent = 1, snap = 3 },
-	{ id = "JunkLeg", parent = 1, snap = 4 },
+	{ id = "JunkLeg", parent = 1, snap = 3 },
 }
 assert(MechStats.of(pads).hold == 1 and MechStats.of(pads, { true, true, true, false }).hold == drifting)
 
 -- Tracks are 20% harder to push, and 30% more with Anchor. A second one with it adds nothing, and losing the last one
 -- ends it.
 local tracks: BuildRules.Build = {
-	{ id = "JunkCpu" },
+	{ id = "JunkFrame" },
+	{ id = "JunkTrack", parent = 1, snap = 6 },
 	{ id = "JunkTrack", parent = 1, snap = 2 },
-	{ id = "JunkTrack", parent = 1, snap = 3 },
 }
 assert(math.abs(1 / MechStats.of(tracks).hold - 0.56) < 1e-6)
 assert(MechStats.of(tracks, { true, true, false }).hold == MechStats.of(tracks).hold)
@@ -141,10 +141,10 @@ assert(MechStats.of(tracks, { true, false, false }).hold == 1)
 
 -- A spring hops about 15 studs without thrusters, but doesn't fly.
 local springs: BuildRules.Build = {
-	{ id = "JunkCpu" },
-	{ id = "StreetLeg", parent = 1, snap = 2 },
-	{ id = "JunkLeg", parent = 1, snap = 3 },
-	{ id = "StreetBeam", parent = 1, snap = 4 },
+	{ id = "JunkFrame" },
+	{ id = "StreetLeg", parent = 1, snap = 6 },
+	{ id = "JunkLeg", parent = 1, snap = 2 },
+	{ id = "SalvageHoverStabilizer", parent = 1, snap = 3 },
 }
 local springy = MechStats.of(springs)
 -- Legs now jump 20 studs on their own, as Robocraft's do, which is higher than a Spring's hop.
@@ -152,21 +152,20 @@ assert(math.abs(springy.jump ^ 2 / (2 * 196.2) - 20) < 0.5 and springy.fly == 0)
 local lost = MechStats.of(springs, { true, false, true, true }).jump
 assert(math.abs(lost ^ 2 / (2 * 196.2) - 20) < 0.5, "The leg that is left still jumps")
 
--- A balanced beam turns the mech 10% faster while it is on.
+-- A balanced stabilizer turns the mech 10% faster while it is on.
 local unbalanced = MechStats.of(springs, { true, true, true, false })
 local plain = table.clone(springs)
-plain[4] = { id = "JunkBeam", parent = 1, snap = 4 }
+plain[4] = { id = "JunkHoverStabilizer", parent = 1, snap = 3 }
 assert(math.abs(springy.turnRate / MechStats.of(plain).turnRate - 1.1) < 1e-6 and unbalanced.turnRate > 0)
 -- Reverse-joint legs jump highest, and lower with other movement parts or too much weight.
 local function onLegs(left: string, right: string, load: number?): MechStats.Stats
 	local legged: BuildRules.Build = {
-		{ id = "JunkCpu" },
-		{ id = "JunkBeam", parent = 1, snap = 2 },
-		{ id = left, parent = 2, snap = 1 },
-		{ id = right, parent = 2, snap = 2 },
+		{ id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1 },
+		{ id = left, cell = { x = -1, y = -2, z = 0 }, face = 2 },
+		{ id = right, cell = { x = 0, y = -2, z = 0 }, face = 2 },
 	}
 	for _ = 1, load or 0 do
-		table.insert(legged, { id = "JunkRamPlate", parent = 1, snap = 5 })
+		table.insert(legged, { id = "JunkRamPlate", cell = { x = 0, y = 0, z = -2 }, face = 5 })
 	end
 	return MechStats.of(legged)
 end
@@ -183,7 +182,7 @@ assert(onLegs("JunkTrack", "JunkTrack").jump == 0 and onLegs("JunkWheel", "JunkW
 
 -- Quadruped legs hover after a jump and hold their ground, as long as they are at least half of what carries the mech.
 local function standing(...: string): MechStats.Stats
-	local stand: BuildRules.Build = { { id = "JunkCpu" } }
+	local stand: BuildRules.Build = { { id = "JunkFrame" } }
 	for index, id in { ... } do
 		table.insert(stand, { id = id, parent = 1, snap = index + 1 })
 	end
@@ -207,22 +206,22 @@ assert(rolled.speed == 100 and rolled.hold == 0.75)
 -- Tracks keep a mech on the ground: no jump from legs or a Spring, only from thrusters.
 assert(onLegs("JunkReverseLeg", "JunkTrack").jump == 0 and onLegs("StreetLeg", "JunkTrack").jump == 0)
 local lifted = MechStats.of({
-	{ id = "JunkCpu" },
-	{ id = "JunkTrack", parent = 1, snap = 3 },
-	{ id = "JunkThruster", parent = 1, snap = 2 },
+	{ id = "JunkFrame" },
+	{ id = "JunkTrack", parent = 1, snap = 2 },
+	{ id = "JunkThruster", parent = 1, snap = 6 },
 })
 assert(lifted.jump > 0 and lifted.fly > 0, "Thrusters should lift tracks")
 
 -- A spider mech keeps its full speed until more than half of its legs are gone. Plain legs slow down with the first one.
 local function losing(id: string, lost: number): (number, number)
-	local crawler: BuildRules.Build = { { id = "JunkCpu" } }
+	local crawler: BuildRules.Build = { { id = "JunkFrame" } }
 	local left = { true }
 	for index = 1, 4 do
 		table.insert(crawler, { id = id, parent = 1, snap = index + 1 })
 		table.insert(left, index > lost)
 	end
 	for _ = 1, 9 do
-		table.insert(crawler, { id = "JunkRamPlate", parent = 1, snap = 6 })
+		table.insert(crawler, { id = "JunkRamPlate", parent = 1, snap = 5 })
 		table.insert(left, true)
 	end
 	return MechStats.of(crawler).speed, MechStats.of(crawler, left).speed
@@ -235,18 +234,15 @@ assert(after < whole, "One spider leg of four can't carry it all")
 -- A tall mech on a narrow stance is top-heavy. The same one on a wide stance isn't.
 local function tower(ahead: boolean): MechStats.Stats
 	local tall: BuildRules.Build = {
-		{ id = "JunkCpu" },
-		{ id = "JunkBeam", parent = 1, snap = 2 },
-		{ id = "JunkLeg", parent = 2, snap = 1 },
-		{ id = "JunkLeg", parent = 2, snap = 2 },
+		{ id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1 },
+		{ id = "JunkLeg", cell = { x = -1, y = -2, z = 0 }, face = 2 },
+		{ id = "JunkLeg", cell = { x = 0, y = -2, z = 0 }, face = 2 },
 	}
-	local on = 1
-	for _ = 1, 8 do
-		table.insert(tall, { id = "JunkFrame", parent = on, snap = 1 })
-		on = #tall
+	for height = 1, 8 do
+		table.insert(tall, { id = "JunkFrame", cell = { x = -1, y = 2 * height - 1, z = 0 }, face = 1 })
 	end
 	if ahead then
-		table.insert(tall, { id = "JunkQuadLeg", parent = 1, snap = 5 })
+		table.insert(tall, { id = "JunkQuadLeg", cell = { x = 0, y = 0, z = -2 }, face = 5 })
 	end
 	return MechStats.of(tall)
 end
@@ -255,25 +251,25 @@ assert(shaky.balance < 1 and shaky.balance >= 0.6 and shaky.hold == shaky.balanc
 assert(tower(true).balance > shaky.balance and starter.balance == 1 and stuck.balance == 1)
 -- Hover pads hold the whole mech 8 studs up wherever they sit. Legs, or legs mixed with pads, stand on the ground.
 local padsOnTop = MechStats.of({
-	{ id = "JunkCpu" },
-	{ id = "JunkBeam", parent = 1, snap = 2 },
+	{ id = "JunkFrame" },
+	{ id = "JunkFrame", parent = 1, snap = 6 },
 	{ id = "JunkFrame", parent = 1, snap = 1 },
 	{ id = "JunkHoverPad", parent = 3, snap = 1 },
-	{ id = "JunkHoverPad", parent = 2, snap = 1 },
-	{ id = "JunkCannon", parent = 1, snap = 4 },
+	{ id = "JunkHoverPad", parent = 2, snap = 2 },
+	{ id = "JunkCannon", parent = 1, snap = 3 },
 })
 assert(padsOnTop.weight <= padsOnTop.carry, "Two pads carry this mech")
 assert(padsOnTop.hoverGap == 8, `Pads on top hold the mech {padsOnTop.hoverGap} studs up`)
 -- Pads that carry less than the mech weighs sink to the ground, as Robocraft's hover blades stop hovering when overloaded.
 local sunk = {
-	{ id = "JunkCpu" },
-	{ id = "JunkBeam", parent = 1, snap = 2 },
+	{ id = "JunkFrame" },
+	{ id = "JunkFrame", parent = 1, snap = 6 },
 	{ id = "JunkFrame", parent = 1, snap = 1 },
 	{ id = "JunkHoverPad", parent = 3, snap = 1 },
-	{ id = "JunkCannon", parent = 1, snap = 4 },
+	{ id = "JunkCannon", parent = 1, snap = 3 },
 }
 for _ = 1, 12 do
-	table.insert(sunk, { id = "JunkRamPlate", parent = 1, snap = 5 })
+	table.insert(sunk, { id = "JunkRamPlate", parent = 1, snap = 4 })
 end
 local overloaded = MechStats.of(sunk)
 assert(overloaded.weight > overloaded.carry and overloaded.hoverGap == 0, "Overloaded pads sit on the ground")
@@ -299,6 +295,16 @@ assert(tank.steer == "tank", "Tracks turn like a tank")
 assert(stuck.steer == "strafe")
 -- Only a mech on nothing but legs crouches.
 assert(starter.crouch and not mixed.crouch and not car.crouch and not stuck.crouch)
+
+-- Stance: a walker's feet are close together for how high its weight is, and a car's are far apart. A taller walker has
+-- less, and one with its feet further apart has more.
+local BotBuilds = require("../src/server/BotBuilds")
+assert(MechStats.of(BotBuilds.list[1]).stance < 0.5, "A walker is easy to knock over")
+assert(MechStats.of(BotBuilds.list[3]).stance > 1.5, "A car is hard to knock over")
+local taller = with(function(build)
+	table.insert(build, { id = "JunkFrame", parent = 4, cell = { x = -1, y = 3, z = 0 }, face = 1 })
+end)
+assert(taller.stance < starter.stance, `A taller mech is easier to knock over: {taller.stance}, {starter.stance}`)
 
 print(
 	"ok: steering, drift, anchor, thrusters, spinning, speed, weight, turning, lost movement parts and the load test mech"

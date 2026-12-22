@@ -40,6 +40,7 @@ function MechAssembly.setStats(mech: Model, stats: MechStats.Stats)
 	mech:SetAttribute("Hold", stats.hold)
 	mech:SetAttribute("Heft", stats.heft)
 	mech:SetAttribute("Balance", stats.balance)
+	mech:SetAttribute("Stance", stats.stance)
 	mech:SetAttribute("TurnRate", stats.turnRate)
 	mech:SetAttribute("Steer", stats.steer)
 	mech:SetAttribute("CanCrouch", stats.crouch)
@@ -137,7 +138,7 @@ function MechAssembly.attach(mech: Model, build: BuildRules.Build, index: number
 	else
 		rideSleeve(root, block)
 	end
-	block:SetAttribute("Reach", Aim.reach(build, index))
+	block:SetAttribute("Reach", Aim.reach(placed.id))
 	block.Massless = true
 	block.CollisionGroup = "Mechs"
 	local body = root:FindFirstChild("Body")
@@ -299,7 +300,7 @@ function MechAssembly.split(
 	return loose, MechAssembly.join(mech, build, left)
 end
 
--- The caller checks the build first. The CPU ends up `height` studs above `ground`, facing the same way.
+-- The caller checks the build first. The middle of the grid ends up `height` studs above `ground`, facing the same way.
 -- Set the mech's Parent to put it in the world.
 function MechAssembly.create(build: BuildRules.Build, ground: CFrame): Model
 	local stats = MechStats.of(build)

@@ -290,8 +290,9 @@ function ShopUi.section(parent: Instance, text: string, order: number): TextLabe
 	local label = ShopUi.label(parent, text, 18, ShopUi.fonts.title)
 	label.TextColor3 = ShopUi.colors.rust
 	capitals(label)
+	-- One line high at least. A long heading takes more lines on a narrow phone.
 	label.Size = UDim2.new(1, 0, 0, 28)
-	label.TextTruncate = Enum.TextTruncate.AtEnd
+	label.AutomaticSize = Enum.AutomaticSize.Y
 	label.LayoutOrder = order
 	-- Some headings float over the hangar, where orange letters need a plate behind them. Inside a panel it blends in.
 	label.BackgroundColor3 = ShopUi.colors.steel
@@ -682,7 +683,7 @@ function ShopUi.item(parent: Instance, order: number): Item
 	stripe.BorderSizePixel = 0
 	stripe.Parent = button
 	ShopUi.art(stripe)
-	-- Bigger than the picture, so the model fills it. The card cuts off what sticks out.
+	-- Bigger than the picture, so the model fills it. The card cuts off what sticks out, so a tall part grows less.
 	local view = ShopUi.view(stripe)
 	view.AnchorPoint = Vector2.new(0.5, 0.5)
 	view.Position = UDim2.fromScale(0.5, 0.5)
@@ -691,7 +692,11 @@ function ShopUi.item(parent: Instance, order: number): Item
 	view:GetAttributeChangedSignal("Shows"):Connect(function()
 		local shows = view:GetAttribute("Shows")
 		local part = typeof(shows) == "string" and Parts.list[shows]
-		view.Rotation = if part and part.kind == "Weapon" then WEAPON_TILT else 0
+		local isWeapon = part and part.kind == "Weapon"
+		view.Rotation = if isWeapon then WEAPON_TILT else 0
+		local most = 1 + VIEW_GROW
+		local grow = if part and not isWeapon and typeof(shows) == "string" then PartPreview.grow(shows, most) else most
+		view.Size = UDim2.fromScale(grow, grow)
 	end)
 	local corner = tag(button)
 	local below = ITEM_STRIP + ITEM_ART

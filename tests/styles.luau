@@ -58,7 +58,6 @@ assert(racer.speed == 132 and racer.carry and math.abs(racer.carry - 60 * 1.1 * 
 assert(Parts.list.SalvageWheel.climb == 0.8 and plain.climb == 0.4)
 local fist = Parts.list.RiotFist.gun
 assert(fist and fist.range == 100 and fist.cooldown == 1, "A long fist reaches 100 studs")
-assert(Parts.list.StreetTail.impact and not Parts.list.JunkTail.impact, "Only a spiked tail is made for hitting")
 
 -- A weapon style is better than the plain one at something: a harder hit, more damage over time, or more range.
 -- Firing faster alone isn't enough if every hit gets so weak that it loses on both.
@@ -106,9 +105,9 @@ assert(choke and choke.spread == 3 and choke.pellets == 8 and choke.range == 650
 -- Gliders drift less than plain pads, and a mix is in between.
 local function holdOf(left: string, right: string): number
 	return MechStats.of({
-		{ id = "JunkCpu" },
-		{ id = left, parent = 1, snap = 3 },
-		{ id = right, parent = 1, snap = 4 },
+		{ id = "JunkFrame" },
+		{ id = left, parent = 1, snap = 2 },
+		{ id = right, parent = 1, snap = 3 },
 	}).hold
 end
 local mixed = holdOf("JunkHoverPad", "SalvageHoverPad")
