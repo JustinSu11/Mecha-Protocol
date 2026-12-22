@@ -14,6 +14,103 @@ local Designs = {}
 export type Design = { name: string, set: string? }
 
 -- For example: ColossusCannon = { { name = "Second Cannon", set = "Titan" }, { name = "Third Cannon", set = "Glacier" } },
-Designs.list = {} :: { [string]: { Design } }
+Designs.list = {
+	JunkScattergun = {
+		{ name = "Boiler Trio" },
+		{ name = "Box Blaster" },
+	},
+	SalvageScattergun = {
+		{ name = "Twin Horns" },
+		{ name = "Crank Funnel" },
+	},
+	StreetScattergun = {
+		{ name = "Step Cone" },
+		{ name = "Alley Twins" },
+	},
+	RiotScattergun = {
+		{ name = "Pan Breaker" },
+		{ name = "Triple Warning" },
+	},
+	MilitaryScattergun = {
+		{ name = "Wedge Gun" },
+		{ name = "Cage Gun" },
+	},
+	SiegeScattergun = {
+		{ name = "Ram Barrels" },
+		{ name = "Shield Howitzer" },
+	},
+	WarlordScattergun = {
+		{ name = "Tusk Drum", set = "Elephant Guard" },
+		{ name = "Midnight Drum", set = "Night Raid" },
+	},
+	ColossusScattergun = {
+		{ name = "Titan's Trumpet", set = "Titan" },
+		{ name = "Icebreaker", set = "Glacier" },
+	},
+	CataclysmScattergun = {
+		{ name = "Fire Cage", set = "Firestorm" },
+		{ name = "Fallout Saucer", set = "Doomsday" },
+	},
+	ExtinctionScattergun = {
+		{ name = "Skystone", set = "Meteor" },
+		{ name = "Harvest Hook", set = "Reaper" },
+	},
+	GodScattergun = {
+		{ name = "Six Petals", set = "Seraph" },
+		{ name = "Four Halos", set = "Pilgrim" },
+	},
+	ForbiddenScattergun = {
+		{ name = "Second Beak", set = "Nightmare" },
+		{ name = "Broken Orbit", set = "World's End" },
+	},
+	JunkRailgun = {
+		{ name = "Tank Shocker" },
+		{ name = "Four Pipe" },
+	},
+	SalvageRailgun = {
+		{ name = "Twin Cell" },
+		{ name = "Lattice Rail" },
+	},
+	StreetRailgun = {
+		{ name = "Open Hand" },
+		{ name = "Bow Runner" },
+	},
+	RiotRailgun = {
+		{ name = "Flat Edge" },
+		{ name = "Star Vane" },
+	},
+	MilitaryRailgun = {
+		{ name = "Revolver Rail" },
+		{ name = "Tray Rail" },
+	},
+	SiegeRailgun = {
+		{ name = "Telescope Rail" },
+		{ name = "Bridge Rail" },
+	},
+	WarlordRailgun = {
+		{ name = "Hook Pincer", set = "Beastmaster" },
+		{ name = "Hooded Tusk", set = "Elephant Guard" },
+	},
+	ColossusRailgun = {
+		{ name = "Storm Column", set = "Thunderhead" },
+		{ name = "Four Towers", set = "Titan" },
+	},
+	CataclysmRailgun = {
+		{ name = "Cracked Rail", set = "Faultline" },
+		{ name = "Quake Screw", set = "Earthquake" },
+	},
+	ExtinctionRailgun = {
+		{ name = "Ice Needles", set = "Ice Age" },
+		{ name = "Comet Trail", set = "Meteor" },
+	},
+	GodRailgun = {
+		{ name = "Eight Rays", set = "Sunrise" },
+		{ name = "Verdict Blade", set = "Final Judgment" },
+	},
+	ForbiddenRailgun = {
+		{ name = "Missing Pieces", set = "Forbidden Knowledge" },
+		{ name = "Stopped Clock", set = "Zero Hour" },
+	},
+} :: { [string]: { Design } }
 
 return Designs
