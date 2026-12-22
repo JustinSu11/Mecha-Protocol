@@ -300,6 +300,9 @@ def main():
         # A part with a theme of its own brings its own starting colors: Primary, Secondary, Accent, Hardware and Detail.
         channels = ("Primary", "Secondary", "Accent", "Hardware", "Detail")
         look = {**look, **{channel: (color, "Metal") for channel, color in zip(channels, module.COLORS, strict=True)}}
+    if hasattr(part, "paints"):
+        # A remade part has more colors than channels. Its points say which color goes where, so its paint is worked out from them.
+        look = {**look, **{channel: (color, "Metal") for channel, color in part.paints.items()}}
     for channel, material in getattr(module, "MATERIALS", {}).items():
         look = {**look, channel: (look[channel][0], material)}
     if hasattr(module, "GLOW"):
