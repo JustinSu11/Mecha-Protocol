@@ -676,7 +676,7 @@ function Hud.start()
 		end
 		skip.Visible = step ~= nil and #lines > 0
 		skip.Position = UDim2.new(0.5, 0, 0.02, below)
-		skip.Text = if step == "Crate" or step == "Airlock" then "HIDE" else "SKIP (NO FREE RUSTBOX)"
+		skip.Text = if step == "Crate" or step == "Airlock" then "HIDE" else "SKIP"
 		if skip.Visible then
 			local at, size = plate.frame.AbsolutePosition, plate.frame.AbsoluteSize
 			local button = skip.AbsolutePosition

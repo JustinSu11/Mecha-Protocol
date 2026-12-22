@@ -27,6 +27,7 @@ local WeeklyRewards = require(ReplicatedStorage.Shared.WeeklyRewards)
 local TrackingPlan = require(ReplicatedStorage.Shared.TrackingPlan)
 local Admins = require(script.Parent.Admins)
 local CrateDrops = require(script.Parent.CrateDrops)
+local FreeRustbox = require(script.Parent.FreeRustbox)
 local Tracking = require(script.Parent.Tracking)
 
 local PlayerData = {}
@@ -390,19 +391,32 @@ function PlayerData.payWeek(player: Player, week: number, reward: WeeklyRewards.
 	return true
 end
 
--- Ends the first fight for good, with a free Rustbox if the player finished it. Safe to call twice.
+-- Ends the new player's first fight for good. Winning it brings their free Rustbox now, skipping it after a match.
 function PlayerData.finishFirstFight(player: Player, won: boolean)
 	local save = saves[player]
-	if not save or save.firstFightDone then
+	if not save then
 		return
 	end
-	save.firstFightDone = true
-	if won then
-		local before = totals(save)
-		save.crates.Rustbox = (save.crates.Rustbox or 0) + 1
+	local before = totals(save)
+	if FreeRustbox.finishFight(save, won) then
 		report(player, save, before, "Onboarding", "First fight")
 		publish(player, save)
 	end
+end
+
+-- Call after every match, also without damage. Returns the free Rustbox if the player skipped or ignored the first fight.
+function PlayerData.finishFirstMatch(player: Player): { string }
+	local save = saves[player]
+	if not save then
+		return {}
+	end
+	local before = totals(save)
+	if not FreeRustbox.finishMatch(save) then
+		return {}
+	end
+	report(player, save, before, "Onboarding", "First match")
+	publish(player, save)
+	return { "Rustbox" }
 end
 
 -- Maps each part that no saved build needs to how many the player could give up.
