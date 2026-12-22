@@ -89,7 +89,7 @@ function Looks.painted(build: BuildRules.Build, look: Look): BuildRules.Build
 end
 
 type Cell = MechLayout.Cell
-type Piece = "Top1" | "Top2" | "Edge" | "Vine"
+type Piece = "Top1" | "Top2" | "Edge" | "Spray" | "Vine"
 -- One piece on a cube: the cell of the cube, the number of the side it sits on, and how many quarter turns it has. One on a
 -- slope lies on the slanted side, and `face` is the side the slope falls to.
 export type Plant = { piece: Piece, cell: Cell, face: number, turns: number, onSlope: boolean }
@@ -98,8 +98,15 @@ export type Slope = { cell: Cell, face: number }
 
 -- The most pieces on one mech: close by, and on phones or further away.
 Looks.MOST, Looks.MOST_LIGHT = 48, 16
--- The share of the free tops, of the edges around them, and of the sides below those edges that get a plant.
-local TOPS, EDGES, VINES = 0.85, 0.75, 0.6
+-- Plants grow in one drift, not evenly: Danny's agent asked for a heavy corner, a loose diagonal up to the guns, and open
+-- steel beside it. The drift runs along a line through the mech's middle, this many cells sideways for each one forward.
+-- It never depends on what is left of a mech, so plants stay where they are when a block breaks off.
+local LEAN = -0.6
+-- How many cells from that line the drift is thick, and where it has thinned out.
+local THICK, THIN = 0.7, 2.2
+-- The share of the free tops, of the edges around them, and of the sides below those edges that get a plant: in the
+-- drift, and away from it.
+local TOPS, EDGES, VINES = { 1, 0.3 }, { 1, 0.3 }, { 0.85, 0 }
 -- Side numbers, as in BuildRules.FACES.
 local TOP = 1
 
@@ -109,13 +116,15 @@ local function chance(cell: Cell, salt: number): number
 	return mixed - math.floor(mixed)
 end
 
--- Whether plants hang over this side of a cube. Along an edge at most every second cube is bare, or a whole side of a
--- mech could be.
-local function hangs(cell: Cell, face: number): boolean
-	local along = if face <= 4
-		then { x = cell.x, y = cell.y, z = cell.z - 1 }
-		else { x = cell.x - 1, y = cell.y, z = cell.z }
-	return chance(cell, 10 + face) < EDGES or chance(along, 10 + face) >= EDGES
+-- How many cells a cube is from the line of the drift.
+local function fromDrift(cell: Cell): number
+	return math.abs((cell.x + 0.5) + (cell.z + 0.5) * LEAN) / math.sqrt(1 + LEAN * LEAN)
+end
+
+-- Whether something grows at a cube, from its shares in the drift and away from it.
+local function grows(cell: Cell, salt: number, shares: { number }): boolean
+	local out = math.clamp((fromDrift(cell) - THICK) / (THIN - THICK), 0, 1)
+	return chance(cell, salt) < shares[1] + (shares[2] - shares[1]) * out
 end
 
 local function beside(cell: Cell, way: MechLayout.Vec): Cell
@@ -123,8 +132,8 @@ local function beside(cell: Cell, way: MechLayout.Vec): Cell
 end
 
 -- Where plants grow. `cubes` are the cells of the body cubes, `slopes` the upright slopes, and `taken` has the key of
--- every cell with any part in it, so nothing grows into a gun or a leg. They come in a random order that is always the
--- same, so a shorter list is still spread over the mech.
+-- every cell with any part in it, so nothing grows into a gun or a leg. Those in the drift come first, so a shorter list is
+-- still the same drift.
 function Looks.plants(cubes: { Cell }, slopes: { Slope }, taken: { [string]: boolean }, most: number): { Plant }
 	local isCube: { [string]: boolean } = {}
 	for _, cell in cubes do
@@ -143,36 +152,40 @@ function Looks.plants(cubes: { Cell }, slopes: { Slope }, taken: { [string]: boo
 		local plant = { piece = piece, cell = cell, face = face, turns = turns, onSlope = onSlope == true }
 		table.insert(found, { plant = plant, order = order })
 	end
+	local function orderOf(cell: Cell, salt: number): number
+		return fromDrift(cell) + chance(cell, salt)
+	end
 	local function moss(cell: Cell): Piece
 		return if chance(cell, 2) < 0.5 then "Top1" else "Top2"
 	end
 	local up, down = MechLayout.faceOut(TOP), { x = 0, y = -1, z = 0 }
 	for _, slope in slopes do
-		if chance(slope.cell, 1) < TOPS and isFree(beside(slope.cell, up)) then
-			add(moss(slope.cell), slope.cell, slope.face, 0, chance(slope.cell, 4), true)
+		if grows(slope.cell, 1, TOPS) and isFree(beside(slope.cell, up)) then
+			add(moss(slope.cell), slope.cell, slope.face, 0, orderOf(slope.cell, 4), true)
 		end
 	end
 	for _, cell in cubes do
 		local above = beside(cell, up)
 		local isOpen = isFree(above)
-		if isOpen and chance(cell, 1) < TOPS then
-			add(moss(cell), cell, TOP, math.floor(chance(cell, 3) * 4), chance(cell, 4))
+		if isOpen and grows(cell, 1, TOPS) then
+			add(moss(cell), cell, TOP, math.floor(chance(cell, 3) * 4), orderOf(cell, 4))
 		end
 		for face = 3, 6 do
 			-- Plants hang over the edge of a free top, and from the foot of a slope.
 			local out = MechLayout.faceOut(face)
 			local hasEdge = isOpen or falls[MechLayout.cellKey(above)] == face
-			if not hasEdge or not isFree(beside(cell, out)) or not hangs(cell, face) then
+			if not hasEdge or not isFree(beside(cell, out)) or not grows(cell, 10 + face, EDGES) then
 				continue
 			end
-			local order = chance(cell, 20 + face)
+			local order = orderOf(cell, 20 + face)
+			-- Away from the drift only a few leaves reach over the edge, and nothing hangs below them.
+			if fromDrift(cell) > (THICK + THIN) / 2 then
+				add("Spray", cell, face, 0, order)
+				continue
+			end
 			add("Edge", cell, face, 0, order)
 			local below = beside(cell, down)
-			while
-				isCube[MechLayout.cellKey(below)]
-				and isFree(beside(below, out))
-				and chance(below, 30 + face) < VINES
-			do
+			while isCube[MechLayout.cellKey(below)] and isFree(beside(below, out)) and grows(below, 30 + face, VINES) do
 				-- Right after what it hangs from.
 				order += 0.0001
 				add("Vine", below, face, 0, order)

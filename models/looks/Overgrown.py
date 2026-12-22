@@ -5,6 +5,7 @@ piece called `<Name>Glow` is the lit hearts of the flowers of `<Name>`. src/shar
 - Top1, Top2: on top of a cube. The origin is the middle of that side, and up is away from the cube.
 - Edge: over the front edge of a top and down the side below it. The origin is the middle of the edge, and the front (-Z in the
   game) points away from the cube.
+- Spray: a few leaves over an edge, away from where the plants are thick. Same origin as Edge.
 - Vine: goes on where Edge ends, down one more cube. The origin is the middle of its top end.
 - Bloom: one flower, for the burst when a mech is destroyed.
 - Cage: the vines that close over a mech when it arrives. Tree and Crown: what grows where it fell. The origin of all three
@@ -141,12 +142,12 @@ def top(seed, leaves, flowers):
     return plants, glow
 
 
-def hang(seed, high, start, low, stems, flowers):
-    """Stems down a side that faces +Y, from `high` to about `low`."""
+def hang(seed, high, start, lows, flowers=(), size=1):
+    """Stems down a side that faces +Y, from `high` to each of `lows`. `flowers` are (x, height, size) of each one."""
     plants, glow = Piece(seed), Piece(seed)
     r = plants.random
-    for k in range(stems):
-        x, wave, end = (k + 0.5) / stems * 9 - 4.5 + r.uniform(-0.7, 0.7), r.uniform(0, 6), low + r.uniform(0, 3.5)
+    for k, end in enumerate(lows):
+        x, wave = (k + 0.5) / len(lows) * 9 - 4.5 + r.uniform(-0.7, 0.7), r.uniform(0, 6)
         path = [Vector((x, y, z)) for y, z in start]
         z = high
         while z > end:
@@ -154,10 +155,10 @@ def hang(seed, high, start, low, stems, flowers):
             z -= 1.3
         plants.tube(path, 0.3, VINE, 4)
         for p in path[1:]:
-            if r.random() < 0.8:
-                plants.leaves(p, (r.uniform(-0.6, 0.6), 1, 0.35), r.uniform(1, 1.9), 4)
-    for _ in range(flowers):
-        plants.flower((r.uniform(-3.8, 3.8), 0.9, r.uniform(low + 4, high)), (r.uniform(-0.4, 0.4), 1, 0.4), r.uniform(1.7, 2.6), glow)
+            if r.random() < 0.85:
+                plants.leaves(p, (r.uniform(-0.6, 0.6), 1, 0.35), r.uniform(1, 1.9) * size, 4)
+    for x, z, wide in flowers:
+        plants.flower((x, 0.9, z), (x * 0.06, 1, 0.4), wide, glow)
     return plants, glow
 
 
@@ -218,8 +219,11 @@ def build():
     pieces = {}
     pieces["Top1"], pieces["Top1Glow"] = top(1, 15, 3)
     pieces["Top2"], pieces["Top2Glow"] = top(2, 19, 2)
-    pieces["Edge"], pieces["EdgeGlow"] = hang(3, -0.6, [(-3.2, 0.5), (-1.2, 0.8), (0.3, 0.4)], -9.5, 3, 1)
-    pieces["Vine"], pieces["VineGlow"] = hang(4, 0, [(0.35, 1)], -9, 2, 1)
+    over = [(-3.2, 0.5), (-1.2, 0.8), (0.3, 0.4)]
+    # The flowers sit together at one end, and no two stems are the same length.
+    pieces["Edge"], pieces["EdgeGlow"] = hang(3, -0.6, over, (-9.5, -7, -3), [(-2.6, -1, 2.7), (-0.2, -2.6, 2), (-3.4, -4.2, 1.6)])
+    pieces["Spray"], _ = hang(8, -0.6, over, (-1.5, -3.4), size=1.15)
+    pieces["Vine"], pieces["VineGlow"] = hang(4, 0, [(0.35, 1)], (-8.5, -3.5), [(-2.2, -5.4, 2.4)])
     pieces["Bloom"] = Piece(7)
     pieces["Bloom"].flower((0, 0, 0), UP, 3)
     pieces["Cage"] = cage()
