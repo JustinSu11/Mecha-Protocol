@@ -201,14 +201,14 @@ function Archive.ghosts(build: BuildRules.Build, owned: { [string]: number }): {
 	return ghosts
 end
 
--- The ways to move that the archive can be filtered by. Each is how the IDs of its parts end.
+-- The ways to move that the archive can be filtered by. Each is how the types of its parts end.
 Archive.MOVEMENT = { "Leg", "Wheel", "Track", "HoverPad" }
 
 -- Whether a build has a movement part of that type. Mechs can mix several.
 function Archive.movesBy(build: BuildRules.Build, movement: string): boolean
 	for _, placed in build do
 		local part = Parts.list[placed.id]
-		if part and part.kind == "Movement" and string.sub(placed.id, -#movement) == movement then
+		if part and part.kind == "Movement" and string.sub(Parts.jobs[placed.id], -#movement) == movement then
 			return true
 		end
 	end

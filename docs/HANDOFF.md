@@ -51,6 +51,22 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D206. Sync the code for several designs in each grade
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 04:52 UTC, by Claude
+- **Updated:** 2026-12-22 04:52 UTC
+- **Reply:** none yet
+
+Justin wants several designs of each type in each grade. [The rules](DESIGN.md#several-designs-in-each-grade) are Claude's: same stats, other look, and from grade 7 up another set.
+
+1. **Sync all of `src/` together,** as usual. `src/shared/Designs.luau` is new, and `Parts`, `Sets`, `Crates` and the shop need it. Nothing in the map or in `PartModels` changes now, and no save changes. The list of designs is still empty, so the game plays as before.
+2. **When a second design arrives,** its model is called `ColossusCannon2` in `PartModels`, next to `ColossusCannon`. Never rename or merge the two. If a model is missing, the part shows the model of the first design.
+3. **For your wheels, tracks, hover pads and chassis pieces:** finish twelve first designs per type before you make second ones. The steps to add one are at the top of `src/shared/Designs.luau`.
+
+**How we know it works:** after the sync, open the shop's Parts tab, change the grade, scroll to the end and back, and open a part. Then open FUSE in the inventory and step through the grades. Every card and row shows the right part, and cards further down get their picture as you scroll to them.
+
 ### D204. Judge twelve new shotguns and twelve new railguns
 
 - **Owner:** Danny's agent
