@@ -780,12 +780,12 @@ How many of its lives a walker falls in at least once, against one enemy of its 
 
 | Grade | Railgun | Missile | Mortar | Cannon | Launcher | Scattergun | Fist |
 |---|---|---|---|---|---|---|---|
-| 1 to 3 | 8% | 14% | 10% | 14% | 13% | 10% | 21% |
-| 4 to 6 | 23% | 31% | 25% | 20% | 16% | 29% | 23% |
-| 7 to 9 | 43% | 39% | 42% | 35% | 28% | 44% | 31% |
-| 10 to 12 | 37% | 39% | 43% | 34% | 31% | 28% | 40% |
+| 1 to 3 | 8% | 14% | 11% | 15% | 13% | 11% | 20% |
+| 4 to 6 | 30% | 34% | 38% | 27% | 23% | 36% | 28% |
+| 7 to 9 | 48% | 45% | 46% | 42% | 35% | 49% | 33% |
+| 10 to 12 | 51% | 55% | 54% | 45% | 43% | 38% | 49% |
 
-A narrow tank falls in under 1% of its lives and a car in none, even against two enemies. Against machine guns nothing falls.
+Against two enemies it is 36% to 77%. A narrow tank falls in up to 2% of its lives and a car in none, even against two enemies. Against machine guns nothing falls.
 
 - The model is BattleTech, where [20 or more damage in one turn](https://lehi-innovation.github.io/boardgame-rules/rules/battletech/) can make a mech fall, and Armored Core 6, where [heavy weapons fill the stagger meter much faster than fast ones, and it drains after a few seconds without a hit](https://www.escapistmagazine.com/how-stagger-meter-work-armored-core-6/). All the numbers above are Claude's choice.
 - **Fast wheels lean out of hard turns,** as Robocraft's wheels are "prone to tipping over" at their high speeds. A mech that drives like a car, on nothing but wheels, leans away from the middle of a turn as hard as the turn pulls it sideways: a steady one leans about 25 degrees in its hardest turn at full speed and stays up with its outer wheels on the ground, and the most top-heavy one rolls over. Legs, tracks and hover pads don't. The amount is Claude's choice.
