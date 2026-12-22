@@ -80,6 +80,9 @@ TrackingPlan.transactionTypes = {
 
 -- Custom events. Each one says what its value counts, or that it is only counted.
 TrackingPlan.events = {
+	SessionEnd = "seconds in the game, with new, returning or unknown, how long, and the last place they went",
+	NewcomerStep = "counted, with the step of the onboarding funnel a new player really did",
+	PlayedWithFriend = "counted for each match a player starts with a friend they came for or who came for them",
 	SkippedFirstFight = "counted, with the step they skipped at",
 	SecondsToFirstMatch = "seconds from joining to the first launch",
 	LeftMidMatch = "counted, with the match phase",
@@ -144,6 +147,30 @@ function TrackingPlan.levelBand(level: number): string
 		return "Level 15-24"
 	end
 	return "Level 25+"
+end
+
+-- The screens where something can be bought. Each visit to one starts the Shop funnel.
+local SHOP_SCREENS = { "Shop", "Crates", "Black Market", "Featured", "Extras", "Season" }
+
+function TrackingPlan.isShopScreen(name: string): boolean
+	return table.find(SHOP_SCREENS, name) ~= nil
+end
+
+-- How long a visit was. The first two are Roblox's own groups for its first play bounce rate, so ours can explain it.
+function TrackingPlan.stay(seconds: number): string
+	if seconds <= 60 then
+		return "0-60 s"
+	elseif seconds <= 180 then
+		return "61-180 s"
+	elseif seconds <= 600 then
+		return "3-10 min"
+	elseif seconds <= 1800 then
+		return "10-30 min"
+	elseif seconds <= 3600 then
+		return "30-60 min"
+	end
+	-- Roblox counts at most an hour a day for each player.
+	return "Over 60 min"
 end
 
 -- Whether a name may go to Roblox. It refuses commas, quotes and line breaks in names.

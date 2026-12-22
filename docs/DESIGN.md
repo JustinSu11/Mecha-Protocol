@@ -2113,7 +2113,7 @@ Justin asked on 2026-12-21 for a statistics page, and for a way to inspect other
 
 **Justin, 2026-12-20: "we need extensive funnel tracking so we know where we are lacking to improve this game and future games."** The game reports each step a player takes to Roblox's own analytics, so the Creator Hub shows where players stop. Research behind it: [Roblox player funnels](https://claude.ai/artifact/PZoG8ut4mrDsxTN1qiVFCc). Which steps, events and names are tracked is Claude's choice.
 
-Roblox only takes these events from the server and in a published game, so nothing shows from Studio. Set the Workspace attribute `PrintTracking` to true in Studio to see every event in the output instead. Roblox allows 10 funnels, 100 custom events, 5 currencies and 20 kinds of transaction per game. This plan uses 8, 16, 3 and 8, leaving room.
+Roblox only takes these events from the server and in a published game, so nothing shows from Studio. Set the Workspace attribute `PrintTracking` to true in Studio to see every event in the output instead. Roblox allows 10 funnels, 100 custom events, 5 currencies and 20 kinds of transaction per game. This plan uses 8, 18, 3 and 8, leaving room.
 
 **For future games:** `src/server/Tracking.luau` knows nothing about this game. A new game copies it with `src/shared/TrackingPlan.luau`, writes its own plan, and calls it from its own code. `src/server/Funnels.luau` is this game's part.
 
@@ -2132,9 +2132,12 @@ A funnel is a row of steps in order. Roblox counts how many players reach each s
 | Social | each time the Invite window opens | Opened invite, Friend joined, Played a match together |
 | Season | each season | Earned season XP, Season level 5, Season level 20, Last season level |
 
-- A new player is one with no XP who hasn't done the first fight. Players who skip the first fight still reach the match steps.
+- A new player is one with no XP, so someone who leaves before their first match still counts as new when they come back. Players who skip the first fight still reach the match steps.
+- Roblox counts the steps before the one a player reached as done too. So a player who walks past the first fight looks as if they finished it. The event `NewcomerStep` holds only the steps they really did.
+- The Shop funnel starts on every screen that sells something: Featured, Parts, Crates, Black Market, Extras and Season.
+- In Solo, two friends played a match together when both went up in the same one, because every squad there is one pilot.
 - "First match today" counts matches with damage dealt, like the [match rewards](#match-rewards).
-- The Shop funnel's first step names the tab (Parts, Crates or Black Market), so each tab's sales can be compared.
+- The Shop funnel's first step names the tab, so each tab's sales can be compared.
 
 ### Economy
 
@@ -2146,9 +2149,24 @@ Every change to Scrap, crates and parts is reported with what caused it, so the 
 | Crates | match drops, contracts, match rewards, weekly rewards, the first fight, Scrap, Robux | opening them |
 | Parts | crates, levels, achievements, the season pass, the store, fusing | selling, fusing |
 
+### The signals behind Roblox's recommendations
+
+Roblox publishes [the eight signals](https://create.roblox.com/docs/discovery#key-signals) that decide which games its home page recommends (read on 2026-12-22). It measures them itself, only for players who came from there, and shows them on the Creator Hub under Analytics, Acquisition, Home Recommendations. Our events can't replace them. They say why a signal is low:
+
+| Roblox's signal | Weight | What in our tracking explains it |
+|---|---|---|
+| Play through rate | Most important | Nothing: it happens before a player joins. The icon, thumbnail and title decide it |
+| First play bounce rate, under 60 seconds and 61 to 180 seconds | Most important | `SessionEnd` in the same two groups, with the last place the player went |
+| Play days per user | Most important | The Daily funnel |
+| Playtime per user, at most 60 minutes a day | Most important | `SessionEnd`, its value in seconds |
+| Intentional co-play days per user | Important | `PlayedWithFriend`, `FriendJoined` and the Social funnel |
+| Qualified play sessions per user | Important | `SessionEnd`, by how long |
+| Spend days per user | Important | The players behind `RobuxSpent` each day |
+| Robux spent per user | Important | `RobuxSpent` |
+
 ### Events and the player's path
 
-- **Custom events:** dying, damage, kills and Scrap per match, won or lost, leaving during a match, seconds from joining to the first match, skipping the first fight, each screen opened, crates opened, parts fused, gifts sent, Robux spent, friends who joined, and finishing the day's match rewards.
+- **Custom events:** the end of each visit (how long, new or returning, and the last place they went), each step a new player really did, each match with a friend, dying, damage, kills and Scrap per match, won or lost, leaving during a match, seconds from joining to the first match, skipping the first fight, each screen opened, crates opened, parts fused, gifts sent, Robux spent, friends who joined, and finishing the day's match rewards.
 - **Levels:** each account level reached.
 - **The player's path:** where each player goes next (hangar, a screen, the builder, a practice arena, an airlock, a match, leaving the game). Roblox draws it as a flow chart.
 - Every event carries the player's level group (1-4, 5-9, 10-14, 15-24, 25+) and the place (Solo, Duo or Trio), so any chart can be split by them.

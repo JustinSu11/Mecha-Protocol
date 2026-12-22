@@ -111,9 +111,14 @@ local function report(player: Player, save: SaveRecord.Save, before: Totals, tra
 	end
 end
 
--- Whether the player had never played before this visit.
+-- Whether the player had never finished a match before this visit.
 function PlayerData.isNewcomer(player: Player): boolean
 	return newcomers[player] == true
+end
+
+-- Whether the player's save has loaded, also while they are leaving.
+function PlayerData.hasLoaded(player: Player): boolean
+	return newcomers[player] ~= nil
 end
 
 -- Names the level this server runs, such as Solo, for the tracked events.
@@ -721,7 +726,8 @@ function PlayerData.start()
 		Levels.claim(save)
 		Achievements.claim(save)
 		saves[player] = save
-		newcomers[player] = save.xp == 0 and not save.firstFightDone
+		-- Someone who left before their first match is still new. Only matches give XP.
+		newcomers[player] = save.xp == 0
 		Tracking.setFields(player, TrackingPlan.levelBand(save.level), place)
 		if newcomers[player] then
 			Tracking.step(player, TrackingPlan.ONBOARDING, "Joined")
@@ -743,7 +749,10 @@ function PlayerData.start()
 		write(store, player, true)
 		saves[player] = nil
 		writable[player] = nil
-		newcomers[player] = nil
+		-- The tracking still asks while the player leaves.
+		task.defer(function()
+			newcomers[player] = nil
+		end)
 	end)
 
 	task.spawn(function()
