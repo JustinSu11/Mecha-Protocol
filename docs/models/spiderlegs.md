@@ -48,4 +48,6 @@ Together 361,222 triangles, with 11 to 15 meshes each. The designs, the colors a
 
 **Checked:** `lune run models` passes all 24. Every leg stays in its block of 30 x 40 x 12 studs, and no piece hangs loose. The name of each mesh says whether it belongs to the thigh, the shin or the foot.
 
-**Not done:** nobody has seen them in Studio yet.
+**In the game:** all 24 are in the shared place since version 175 (backup 166). They bend in the right place there only after `dev` is synced.
+
+**Not done:** nobody has looked at them on a phone or in a full match.
