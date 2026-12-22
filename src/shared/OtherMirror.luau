@@ -128,20 +128,7 @@ function OtherMirror.glow(now: number, down: number): number
 	return 0.86 + 0.14 * wave(now, 4, 0) + 0.2 * down
 end
 
-OtherMirror.air = {
-	-- Dark smoke that creeps out from under the wreath.
-	{
-		name = "Smoke",
-		picture = "Puff",
-		color = "smoke",
-		clear = 0.72,
-		at = { 0, -5.4, 0 },
-		rate = 6,
-		lasts = { 2, 2.6 },
-		size = { 2.4, 5 },
-		speed = { 2.4, 3 },
-		spread = 180,
-	},
+local air: { ShowpieceKit.Air } = {
 	{
 		name = "Motes",
 		picture = "Dot",
@@ -150,13 +137,30 @@ OtherMirror.air = {
 		at = { 0, -4, 0 },
 		rate = 10,
 		lasts = { 1.8, 2.4 },
-		size = { 0.25, 0.05 },
+		size = { 0.5, 0.12 },
 		speed = { 2, 3.4 },
 		spread = 80,
 		to = "Top",
 		shines = true,
 	},
-} :: { ShowpieceKit.Air }
+}
+-- Dark smoke that creeps out from under the wreath, all the way around. It starts at the edge, or the part would cover it.
+for i = 1, 5 do
+	local a = i * 2 * math.pi / 5
+	table.insert(air, {
+		name = "Smoke",
+		picture = "Puff",
+		color = "smoke",
+		clear = 0.4,
+		at = { 6.2 * math.cos(a), -5, 6.2 * math.sin(a) },
+		rate = 2,
+		lasts = { 2, 2.6 },
+		size = { 2.4, 5 },
+		speed = { 0.8, 1.6 },
+		spread = 180,
+	})
+end
+OtherMirror.air = air
 OtherMirror.lamps = {
 	-- Away from the mech, or it mirrors there as a bright spot.
 	{ at = { 0, -4.8, 0 }, color = "core", reach = 11, bright = 1.2, beats = true, to = "Top" },
