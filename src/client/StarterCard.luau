@@ -1,6 +1,7 @@
 --!strict
 -- The starter pack in the shop's Extras tab: one wide offer that shows everything in it with its count. Built to the
--- frames in docs/screens/extras, after Brawl Stars' packs.
+-- frames in docs/screens/extras, after Brawl Stars' packs. Rays turn behind each item, and the card itself is plain:
+-- Justin asked for that on 2026-12-22.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Paint = require(Shared:WaitForChild("Paint"))
@@ -22,6 +23,8 @@ local TOP, TALL, GAP = 0.175, 0.57, 0.01
 -- The gun is longer than the rest, so its box is this much wider.
 local WIDE_SHARE = 1.5
 local COLUMNS = 4
+-- The rays in a box: their color, how see-through they are, and how large, in shares of the box's height.
+local RAYS_COLOR, RAYS_FADE, RAYS_SIZE = Color3.fromHex("#fff0b4"), 0.5, 1.7
 
 -- One item's dark box, with its picture above its count and name.
 local function addBox(row: Frame, order: number, share: number, text: string): Frame
@@ -31,8 +34,14 @@ local function addBox(row: Frame, order: number, share: number, text: string): F
 	box.BorderSizePixel = 0
 	box.LayoutOrder = order
 	box.Size = UDim2.fromScale(share, 1)
+	box.ClipsDescendants = true
 	BuyButton.corner(box, 8)
 	box.Parent = row
+	local rays = OfferCard.rays(box, UDim2.fromScale(0.5, 0.4))
+	rays.ImageColor3 = RAYS_COLOR
+	rays.ImageTransparency = RAYS_FADE
+	rays.Size = UDim2.fromScale(RAYS_SIZE, RAYS_SIZE)
+	rays.SizeConstraint = Enum.SizeConstraint.RelativeYY
 	local name = BuyButton.letters(box, 18, INK)
 	name.AnchorPoint = Vector2.new(0.5, 1)
 	name.Position = UDim2.fromScale(0.5, 0.97)
@@ -111,6 +120,7 @@ function StarterCard.create(panel: Instance, order: number): (Frame, OfferCard.O
 	card.name.Text = "STARTER PACK"
 	-- Four pictures take the place of the one an offer usually has.
 	card.view.Visible = false
+	card.rays:Destroy()
 	card.button.AnchorPoint = Vector2.new(0.5, 0)
 	card.button.Position = UDim2.fromScale(0.5, 0)
 

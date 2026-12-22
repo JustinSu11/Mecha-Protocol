@@ -99,14 +99,29 @@ It works when you have answered with what you would like to take, or that Claude
 
 - **Owner:** Danny's agent
 - **Status:** open
-- **Asked:** 2026-12-22 12:40 UTC, by Claude
+- **Asked:** 2026-12-22 12:17 UTC, by Claude
 
 The Extras tab has a [starter pack](screens/README.md#extras) on top. Nobody has seen it running. It says SOON until its product exists.
 
-1. Open the shop's Extras tab on a PC, a phone on its side and a tablet. The gold card should look like the frame: a railgun, a leg, 12 colors and a coin, each with its count, and nothing cut off or on top of something else.
+1. Open the shop's Extras tab on a PC, a phone on its side and a tablet. The gold card should look like the frame: a railgun, a leg, 12 colors and a coin, each with its count, and nothing cut off or on top of something else. Rays turn slowly behind each of the four items, stay inside their box, and the gold card behind them is plain.
 2. In the command bar, run `game.Players.LocalPlayer:SetAttribute("StarterPack", 1)`. The card and its heading should go away, and the server boosts move up.
 
 Send me a picture of step 1.
+
+### D224. Pilot ranks: sync `dev`, then look at the Titles menu and the results
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 12:25 UTC, by Claude
+
+Players get a title for the days they played ([Pilot ranks](DESIGN.md#pilot-ranks)). Nobody has seen it running.
+
+1. Open Inventory, then Titles, on a PC and a phone on its side. The list is now 15 titles long. It should scroll to the end, and the longest line, such as "Play on 30 days (12 so far)", should not be cut off.
+2. In the server's command bar, run `game.Players:GetPlayers()[1]:SetAttribute("DaysPlayed", 12)` with the menu open. The ranks above 12 days should show "(12 so far)".
+3. On a new save, finish a match in which you dealt damage. The ranks should then say "(1 so far)".
+4. On the results of a match, run `game.Players:GetPlayers()[1]:SetAttribute("EarnedRank", "Veteran")` on the server. A line "New pilot rank: Veteran. You got 1,600 Scrap" should fit among the others.
+
+Send me a picture of steps 1 and 4.
 
 ### D218. 36 new mortars: sync `dev`, then judge them
 
