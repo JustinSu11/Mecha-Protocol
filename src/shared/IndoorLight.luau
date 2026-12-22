@@ -35,6 +35,12 @@ function IndoorLight.isInside(offset: Vector3, apothem: number): boolean
 	return offset.Y < IndoorLight.ROOF and math.sqrt(offset.X ^ 2 + offset.Z ^ 2) > apothem + IndoorLight.DOORS
 end
 
+-- Whether the view gets the hangar's light. `focus` is what the camera looks at, such as the mech. A mech that waits in an
+-- airlock has its camera still behind the hangar door, but the pilot already looks out at the arena.
+function IndoorLight.isIndoorView(camera: Vector3, focus: Vector3, apothem: number): boolean
+	return IndoorLight.isInside(camera, apothem) and IndoorLight.isInside(focus, apothem)
+end
+
 -- Moves `blend` (0 outside, 1 inside) toward where the camera is now.
 function IndoorLight.step(blend: number, inside: boolean, seconds: number): number
 	local change = seconds / IndoorLight.FADE
