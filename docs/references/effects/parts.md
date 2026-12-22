@@ -35,12 +35,12 @@ So each of the 210 parts of grades 7 to 12 has its own effect here, built from w
 
 | Part | The glow | The movement |
 | --- | --- | --- |
-| War Elephant | Burning orange seams between dark shells | A light flame along the blade, with embers |
-| Hanging Mountain | Teal seams between green shells | A light flame along the blade, with embers |
-| Tectonic Leg | Lava red seams between black shells | A light flame along the blade, with embers |
-| Mammoth Leg | A core of pale ice between floating bone plates | A full flame along the blade, sparks, three floating shards and a double ring around the foot |
-| Floating Temple | A bright blue core between floating white plates | A full flame along the blade, sparks, three floating shards and a double ring around the foot |
-| Fifth Horseman | A sick pale green core between floating black plates | A full flame along the blade, sparks, three floating shards and a double ring around the foot |
+| War Elephant | Burning orange seams across a near black leg | A small orange flame licks up the back of the blade, with embers |
+| Hanging Mountain | Teal light in the joints of green armor | Turquoise fire and pale sparks trail off the raised tip |
+| Tectonic Leg | Lava red cracks around black shells | Red heat flares over the shin and throws off cinders |
+| Mammoth Leg | A column of pale ice inside floating bone plates | Frosty blue-white blaze, snow-white sparks, bone shards hanging above, icy double ring at the foot |
+| Floating Temple | Bright blue core behind white and gold plates | Deep blue fire with golden sparks, white shards in the air, two shining circles on the ground |
+| Fifth Horseman | Sick pale green light between black pieces | Ghostly green burning, black splinters adrift, corpse-pale rings under the claws |
 
 ## Spider legs
 
