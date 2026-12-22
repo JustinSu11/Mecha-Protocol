@@ -51,7 +51,7 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
-### D197. The new look, the auras of twelve quadruped legs, and a review
+### D198. The new look, the auras of twelve quadruped legs, and a review
 
 - **Owner:** Danny's agent
 - **Status:** open
