@@ -35,7 +35,7 @@ Together 214,859 triangles, with 14 or 15 meshes each. The colors and the design
 
 ## The second and third design in every rarity
 
-Justin asked for several designs in each rarity on 2026-12-22. These 24 come next to the twelve above, with the same stats, joints and block. Justin approved them the same day. They aren't uploaded yet.
+Justin asked for several designs in each rarity on 2026-12-22. These 24 come next to the twelve above, with the same stats, joints and block. Justin approved them the same day. They are in the shared place since version 175 (backup 166).
 
 ![Design 2 and 3 of every rarity](plainlegs-2-3.jpg)
 
@@ -68,4 +68,4 @@ Justin asked for several designs in each rarity on 2026-12-22. These 24 come nex
 | Last Second, `ForbiddenLeg2` | Wide under the knee, almost nothing in the middle, and wide again at the ankle | Black glass with a blood red edge | Zero Hour | 16,483 | 15 |
 | Collapsed Star, `ForbiddenLeg3` | A bright core between two broken shells that turn around it | Broken black shells around a violet core | Event Horizon | 27,875 | 15 |
 
-Together 441,735 triangles in 348 meshes. `lune run models` passes all 24, every leg stays in its block and nothing is loose. Nobody has seen them in Studio, on a phone or next to 31 other mechs yet.
+Together 441,735 triangles in 348 meshes. `lune run models` passes all 24, every leg stays in its block and nothing is loose. Nobody has looked at them on a phone or next to 31 other mechs yet.

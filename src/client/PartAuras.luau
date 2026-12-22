@@ -63,6 +63,8 @@ local function emitter(stream: Auras.Stream, isLight: boolean): ParticleEmitter
 	made.Speed = NumberRange.new(0)
 	-- Straight up in the world, however the leg turns.
 	made.Acceleration = Vector3.new(0, stream.rise / stream.lasts * 2 - stream.fall, 0)
+	-- Flames move with the part, or a walking mech leaves them behind as white wisps. Sparks and smoke trail.
+	made.LockedToPart = stream.layer <= 3 or stream.puff == "Fire"
 	made.VelocityInheritance = 0
 	made.Rotation = NumberRange.new(-12, 12)
 	local spin = stream.spin or 0

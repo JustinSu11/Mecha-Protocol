@@ -39,6 +39,8 @@ Claude's sample has these, with one sharp tip as the foot, so its outline differ
 
 ![Claude's sample as Junk, Military, Warlord and God](spider-sample.jpg)
 
+[All 24 of them](../../models/spiderlegs.md), twelve of each shape, have a design of their own.
+
 ## Twelve different designs in every type
 
 Justin said on 2026-12-22 that the legs of one type need a lot of different designs, so they don't look copied and pasted. Then Claude showed twelve plain legs, and Justin said **yes, all the parts should follow this direction**. So this goes for every type of part:
