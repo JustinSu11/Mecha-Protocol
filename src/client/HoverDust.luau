@@ -17,12 +17,14 @@ local WorkingParts = require(script.Parent:WaitForChild("WorkingParts"))
 local HoverDust = {}
 
 -- Puffs a second for a whole mech, however many pads it has, so 32 mechs stay smooth. Phones and distant mechs get fewer.
-local PUFFS: { [string]: number } = { Full = 40, Light = 18 }
+local PUFFS: { [string]: number } = { Full = 55, Light = 24 }
 -- Bits of dirt that fly out with each puff. Only up close, never on phones.
 local BITS = 1
--- The dust of a step, and spray over water. The ground's own color is mixed with it, so dust is lighter than the ground.
+-- The dust of a step, and spray over water. The ground's own color is mixed with it.
 local DUST, SPRAY = Color3.fromRGB(150, 135, 115), Color3.fromRGB(205, 218, 225)
 local MIXED = 0.35
+-- How much lighter than the ground dust is. In the ground's own color it can't be seen, as in Studio on 2026-12-22.
+local PALER = 0.25
 -- How much of a new color each puff takes on, so a patch of rock doesn't make the whole cloud flicker.
 local BLEND = 0.15
 -- How far above the ground a puff starts, and how far it points up from the ground, in studs and radians.
@@ -63,13 +65,13 @@ local function cloudOf(mech: Model, root: BasePart): Cloud
 	spot.Name = "HoverDust"
 	-- Fast at the pad, then slower and wider until it is gone.
 	local puffs = emitter("Puffs", "rbxasset://textures/particles/smoke_main.dds")
-	puffs.Transparency = NumberSequence.new({ point(0, 0.75), point(0.12, 0.45), point(0.6, 0.75), point(1, 1) })
-	puffs.Size = NumberSequence.new({ point(0, 4), point(0.3, 13), point(1, 26) })
+	puffs.Transparency = NumberSequence.new({ point(0, 0.6), point(0.1, 0.2), point(0.5, 0.55), point(1, 1) })
+	puffs.Size = NumberSequence.new({ point(0, 5), point(0.3, 18), point(1, 38) })
 	puffs.Lifetime = NumberRange.new(0.9, 1.7)
-	puffs.Speed = NumberRange.new(45, 75)
+	puffs.Speed = NumberRange.new(70, 110)
 	puffs.SpreadAngle = Vector2.new(12, 8)
 	puffs.Drag = 2.5
-	puffs.Acceleration = Vector3.new(0, 3, 0)
+	puffs.Acceleration = Vector3.new(0, 6, 0)
 	puffs.RotSpeed = NumberRange.new(-40, 40)
 	puffs.Parent = spot
 	local bits = emitter("Bits", "rbxasset://textures/particles/sparkles_main.dds")
@@ -97,7 +99,7 @@ local function colorOf(hit: RaycastResult): Color3
 	local ground = if hit.Instance:IsA("Terrain")
 		then hit.Instance:GetMaterialColor(hit.Material)
 		else (hit.Instance :: BasePart).Color
-	return ground:Lerp(DUST, MIXED)
+	return ground:Lerp(DUST, MIXED):Lerp(Color3.new(1, 1, 1), PALER)
 end
 
 -- One puff from the ground at the edge of a pad, out along the ground.

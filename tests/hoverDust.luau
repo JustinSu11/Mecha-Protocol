@@ -14,7 +14,7 @@ end
 assert(HoverAir.strength(8, 0) == 0.5, "A mech that floats on the spot blows half as much")
 assert(HoverAir.strength(8, 95) > HoverAir.strength(8, 10), "A moving mech blows more")
 
--- 40 puffs, one second of dust, leave no side of the pad without any.
+-- 40 puffs, less than one second of dust, leave no side of the pad without any.
 local width = Parts.list.JunkHoverPad.size[1]
 local sides: { [number]: number } = {}
 for index = 1, 40 do
