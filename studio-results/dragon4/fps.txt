@@ -1,0 +1,17 @@
+FPS with 32 bunched mechs, 20 s each, fixed camera, Roblox Studio playtest on Justin's PC, 2026-12-22
+Code: feat/lightning-dragon-emp at b6d3ed3. Same spot, camera and timing as the first test.
+
+run                               avg fps  median ms  p99 ms  worst ms  frames
+as it is, 1                         58.7     16.61     31.04    42.0     1174
+without LightningDragon.start       59.9     16.71     20.55    29.6     1199
+with the 32 parts removed           60.0     16.70     21.26    25.4     1200
+as it is, 2 (31 parts left)         56.8     16.74     34.43    56.0     1137
+as it is, 3                         57.8     16.76     31.33    40.1     1157
+as it is, 4                         59.2     16.55     31.64    43.7     1185
+as it is, average of the four       58.2
+First test: 51.7 / 54.3 / 60.0. Target 60, limit for saving 58.
+
+- The runs are in the order they were made. "As it is" was repeated because the first result was so close to the limit.
+- 10-part starter mechs, not 400-part mechs. No phone was tested.
+- Mechs walk and some fall over, so the view is not identical in every run.
+- Studio seems capped at 60. The Roblox player was open on the same PC.
