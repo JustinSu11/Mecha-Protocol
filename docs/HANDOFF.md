@@ -92,6 +92,7 @@ Justin approved a [plan for the shop](DESIGN.md#shop-plan). Nothing to build yet
 - Season 1 needs more things in the "Welcome to the Mechyard" theme for the premium track.
 
 It works when you have answered with what you would like to take, or that Claude should do it all.
+
 ### D223. The starter pack on the Extras tab: sync `dev`, then look
 
 - **Owner:** Danny's agent
