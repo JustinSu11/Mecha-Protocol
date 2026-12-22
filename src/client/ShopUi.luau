@@ -682,7 +682,7 @@ function ShopUi.item(parent: Instance, order: number): Item
 	stripe.BorderSizePixel = 0
 	stripe.Parent = button
 	ShopUi.art(stripe)
-	-- Bigger than the picture, so the model fills it. The card cuts off what sticks out.
+	-- Bigger than the picture, so the model fills it. The card cuts off what sticks out, so a tall part grows less.
 	local view = ShopUi.view(stripe)
 	view.AnchorPoint = Vector2.new(0.5, 0.5)
 	view.Position = UDim2.fromScale(0.5, 0.5)
@@ -691,7 +691,11 @@ function ShopUi.item(parent: Instance, order: number): Item
 	view:GetAttributeChangedSignal("Shows"):Connect(function()
 		local shows = view:GetAttribute("Shows")
 		local part = typeof(shows) == "string" and Parts.list[shows]
-		view.Rotation = if part and part.kind == "Weapon" then WEAPON_TILT else 0
+		local isWeapon = part and part.kind == "Weapon"
+		view.Rotation = if isWeapon then WEAPON_TILT else 0
+		local most = 1 + VIEW_GROW
+		local grow = if part and not isWeapon and typeof(shows) == "string" then PartPreview.grow(shows, most) else most
+		view.Size = UDim2.fromScale(grow, grow)
 	end)
 	local corner = tag(button)
 	local below = ITEM_STRIP + ITEM_ART
