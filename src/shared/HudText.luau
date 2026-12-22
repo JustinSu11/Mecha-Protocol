@@ -52,6 +52,8 @@ export type State = {
 	needed: number,
 	alive: number,
 	isReady: boolean,
+	-- Whether they stand in an airlock that another squad was in first.
+	airlockTaken: boolean?,
 	-- The highest Power allowed here, if the player's mech is above it. 0 otherwise.
 	powerLimit: number,
 	-- The names of the player's squadmates. Empty if they have none.
@@ -154,6 +156,8 @@ local function addSquads(lines: { Line }, state: State)
 	add(lines, `{state.ready} ready, {state.needed} needed`)
 	if state.isReady then
 		add(lines, "Your squad is ready", "Good")
+	elseif state.airlockTaken then
+		add(lines, "Airlock taken, use another", "Warn")
 	else
 		add(lines, "Your squad is not ready", "Warn")
 	end
