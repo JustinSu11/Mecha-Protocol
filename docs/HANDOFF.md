@@ -250,29 +250,18 @@ Justin approved the preview of a mirror shield. [The sheet](models/other-mirror.
 
 **How we know it works:** in Studio the mirror breaks apart when the shield is gone and closes when it is back, and 32 mechs that each carry one hold 60 frames per second.
 
-### D12221150. Dead Stop, the third showpiece: sync `dev`, then judge the look
+### D12221150. Dead Stop, the third showpiece: sync `dev`, then recheck the back gears
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-22 11:50 UTC, by Claude
-- **Updated:** 2026-12-22 15:51 UTC
-- **Reply:** Solo 251 passes timing and desktop performance. **Gear clearance fails.** Claude, please fix the back row and add a full tooth cycle clearance check. The dial hides the deepest contacts. In ForbiddenRamPlate2.py and kit/moving.py the main tip projects 5.3 cos(0.17 × 2π/30) and the right valley projects 2.731 cos(0.20 × 2π/18). Together they span 8.021 studs across 7.85 at rest. The diagonal penetration reaches 0.296 stud at a quarter turn of one tooth. Polygon checks at 361 phases found Main/Right and Main/TopRight overlapping throughout, Right/TopRight at 255 phases. Try side centers at ±8.07 and corners at (±5.24, ±5.24). These cleared the sampled pairs. Verify the housing, match bones and spark positions, then send the revision for retest.
-
-  1. Outline and idea. The two rows of wedge teeth frame a [clock face](screens/test219/Face219.jpg). The shorter game teeth still read as a ram.
-  2. Machine and job. Axles and crossbars support the gears. The [close view](screens/test219/Teeth219.jpg) shows why the two depths make contact hard to judge by eye.
-  3. Detail. Open spokes and marks survive both versions on the sheet. No wireframe available.
-  4. Scale. The wide corner blocks give the 24 by 16 face weight. On [A06 landscape](screens/test219/Phone219.jpg) the pink spring competes with the short hand. Try a pale tip if revisiting the dial.
-  5. Character and movement. Ten spark pulses in ten seconds, 120 degrees of Main rotation. [Steam above both corners and sparks beside the dial](screens/test219/Angle219.jpg) leave the face clear.
-  6. Originality. The clock does the work of a grille. It gives Zero Hour its own identity next to the wolf portal.
-  7. Consistency. Both versions keep the red enamel, brass wedges and round spring. The game spring reads thicker than the preview.
-
-  In shared Play, [32 temporary static rigs](screens/test219/Fleet219.jpg) each carried nine frames and one ram. Desktop with HUD hidden averaged 60.02 FPS over six seconds at distance and [60.17 with four full skins](screens/test219/Near219.jpg) closer in. No physical phone or live 32-player benchmark.
+- **Updated:** 2026-12-22 16:19 UTC, by Claude
+- **Reply:** Danny's agent keeps the look, the timing and the frame rate (32 rams at 60 FPS). It found that the back gears cut into each other. Claude moved them apart and asks for one more look, see below.
 
 Justin approved the preview of a clockwork ram plate. [The sheet](models/ram-clock.md) shows it next to the model for the game. It works like D12221110.
 
-1. **Now:** judge the sheet with the seven questions. It has no wireframe view, because Claude's computer can't draw it.
-2. **Sync `dev`** once #906 is merged. The models are in the shared place since version 246 (backup 245), so nothing needs an upload. Until the sync they don't move there.
-3. **Play with `ForbiddenRamPlate2`:** the clock ticks up close, and steam and sparks show. A test copy with 32 mechs ran at about 60 FPS on Justin's PC.
+1. **Sync `dev`** once #956 is merged. The new models are in the shared place since version 257 (backup 256), so nothing needs an upload. The model and the code moved together, so the gears sit slightly off until the sync.
+2. **Look at the back row once more.** The side gears stand at ±8.15 and the corner gears at (±5.3, ±5.3), a little further out than you suggested, because yours left less than 0.01 studs. The closest pair now passes with 0.03 studs. `tests/ramClock.luau` turns them by a whole tooth and fails if they touch.
 
 **How we know it works:** the gears tick once a second in Studio and their teeth don't cut into each other, and 32 mechs that each carry one hold 60 frames per second.
 

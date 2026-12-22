@@ -33,6 +33,63 @@ for name, teeth in Motion.TEETH do
 	end
 end
 
+-- No tooth ever cuts into another gear, over the way of a whole tooth. Danny's agent found three pairs that did.
+-- The outline of a gear is the one of `gear` in models/kit/moving.py: the root and the tip of each tooth.
+local RADIUS = { Main = 5.3, Left = 3.3, Right = 3.3, TopLeft = 2.55, TopRight = 2.55, LowLeft = 2.55, LowRight = 2.55 }
+local TOOTH = { { -0.30, 0 }, { -0.17, 1 }, { 0.17, 1 }, { 0.30, 0 } }
+assert(script:find("BACK_ROW, 5.3, 30", 1, true) and script:find("BACK_ROW, 3.3, 18", 1, true))
+assert(script:find("BACK_ROW, 2.55, 14", 1, true), "The gears of the model have another size")
+for name, bone in Motion.bones do
+	if RADIUS[name] and name ~= "Main" then
+		local x, y = -bone.at[1], bone.at[2]
+		local isThere = script:find(`("{name}", {x}, {y},`, 1, true) or script:find(`"{name}": ({x}, {y})`, 1, true)
+		assert(isThere, `{name} sits somewhere else in the model`)
+	end
+end
+local function outline(name: string, moved: number): { { number } }
+	local radius, teeth, at = RADIUS[name], Motion.TEETH[name], Motion.bones[name].at
+	local x, y = -at[1], at[2]
+	-- As in the model, seen from the front: the teeth of the outer gears start in the gaps of the big one.
+	local way = math.atan2(y, x)
+	local start = if name == "Main" then 0 else way + math.pi + way * 30 / teeth + math.pi / teeth
+	local turn = start + moved * 2 * math.pi / teeth * (if name == "Main" then -1 else 1)
+	local points = {}
+	for i = 0, teeth - 1 do
+		for _, corner in TOOTH do
+			local a = turn + (i + corner[1]) * 2 * math.pi / teeth
+			local far = radius - (1 - corner[2]) * (radius * 0.13 + 0.14)
+			table.insert(points, { x + far * math.cos(a), y + far * math.sin(a) })
+		end
+	end
+	return points
+end
+local function isInside(point: { number }, shape: { { number } }): boolean
+	local inside = false
+	for i, a in shape do
+		local b = shape[i % #shape + 1]
+		if
+			(a[2] > point[2]) ~= (b[2] > point[2])
+			and point[1] < (b[1] - a[1]) * (point[2] - a[2]) / (b[2] - a[2]) + a[1]
+		then
+			inside = not inside
+		end
+	end
+	return inside
+end
+for step = 0, 40 do
+	local shapes = {}
+	for name in RADIUS do
+		shapes[name] = outline(name, step / 40)
+	end
+	for name, shape in shapes do
+		for other, second in shapes do
+			for _, point in if name == other then {} else shape do
+				assert(not isInside(point, second), `The teeth of {name} cut into {other}`)
+			end
+		end
+	end
+end
+
 -- It ticks once a second, and rests in between.
 for second = 0, 4 do
 	local before, after = turned("Main", second + 0.999), turned("Main", second + 1.5)
