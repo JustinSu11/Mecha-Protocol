@@ -1,6 +1,7 @@
 --!strict
 -- Every mech part and its stats. Sizes are in studs: width, height, depth.
 -- A part joins its parent at its mount, and other parts join it at its snaps.
+local Designs = require("./Designs")
 local Grades = require("./Grades")
 local Styles = require("./Styles")
 
@@ -878,7 +879,46 @@ jobs.JunkLongRod = "LongRod"
 jobs.JunkRodElbow = "RodElbow"
 jobs.JunkRodHub = "RodHub"
 
+-- All designs of a part by the ID of the first one, and the first one of each. Most parts have only one.
+local designs: { [string]: { string } } = {}
+local first: { [string]: string } = {}
+for id in list do
+	designs[id] = { id }
+	first[id] = id
+end
+for id, more in Designs.list do
+	local base = assert(list[id], `There is no part {id}, so it can't have more designs`)
+	for index, design in more do
+		local again = `{id}{index + 1}`
+		local part = table.clone(base)
+		part.name = design.name
+		list[again] = part
+		jobs[again] = jobs[id]
+		first[again] = id
+		table.insert(designs[id], again)
+	end
+end
+
 Parts.list = list
 Parts.jobs = jobs
+Parts.designs = designs
+Parts.first = first
+
+-- Every part of a grade in the order of the shop: by type, with the designs of a type side by side. The free chassis
+-- pieces aren't in it, only the types that have all grades.
+function Parts.ofGrade(grade: number): { string }
+	local types: { string } = {}
+	for job in Grades.parts do
+		table.insert(types, job)
+	end
+	table.sort(types)
+	local ids: { string } = {}
+	for _, job in types do
+		for _, id in designs[Grades.names[grade] .. job] do
+			table.insert(ids, id)
+		end
+	end
+	return ids
+end
 
 return Parts

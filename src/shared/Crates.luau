@@ -152,12 +152,17 @@ local function lowestGrade(crate: Crate): number
 	return lowest
 end
 
--- Splits a chance evenly, in ten-thousandths of a percent, so that the shown numbers add up to it exactly.
+-- Splits a chance evenly over the types, and that of a type evenly over its designs. It counts in ten-thousandths of a
+-- percent, so that the shown numbers add up to it exactly.
 local function split(chances: { Chance }, jobs: { string }, grade: number, percent: number)
 	local units = math.round(percent * 10000)
 	for index, job in jobs do
 		local share = units // #jobs + (if index <= units % #jobs then 1 else 0)
-		table.insert(chances, { id = Grades.names[grade] .. job, percent = share / 10000 })
+		local designs = Parts.designs[Grades.names[grade] .. job]
+		for number, id in designs do
+			local part = share // #designs + (if number <= share % #designs then 1 else 0)
+			table.insert(chances, { id = id, percent = part / 10000 })
+		end
 	end
 end
 
@@ -174,8 +179,10 @@ function Crates.chances(crate: Crate, choice: string): ({ Chance }, { Chance })
 	return main, extra
 end
 
+-- First the type and then the design, so a type with more designs doesn't come up more often.
 local function anyOf(jobs: { string }, grade: number, random: () -> number): string
-	return Grades.names[grade] .. jobs[math.floor(random() * #jobs) + 1]
+	local designs = Parts.designs[Grades.names[grade] .. jobs[math.floor(random() * #jobs) + 1]]
+	return designs[math.floor(random() * #designs) + 1]
 end
 
 -- The parts in a crate, with the main one first. `random` returns numbers from 0 up to but not including 1.

@@ -2,6 +2,7 @@
 -- Picks the discounted parts of the day.
 local Grades = require("./Grades")
 local PartPrices = require("./PartPrices")
+local Parts = require("./Parts")
 local Products = require("./Products")
 
 local BlackMarket = {}
@@ -29,11 +30,13 @@ function BlackMarket.stock(roll: () -> number): { Offer }
 	local taken: { [string]: boolean } = {}
 	while #offers < BlackMarket.SCRAP_OFFERS do
 		local grade = 1 + math.floor(roll() * HIGHEST_SCRAP_GRADE)
-		local id = Grades.names[grade] .. jobs[1 + math.floor(roll() * #jobs)]
+		local first = Grades.names[grade] .. jobs[1 + math.floor(roll() * #jobs)]
+		local designs = Parts.designs[first]
+		local id = designs[1 + math.floor(roll() * #designs)]
 		local discount = DISCOUNTS[1 + math.floor(roll() * #DISCOUNTS)]
 		local normal = PartPrices.buy(id)
-		if normal and not taken[id] then
-			taken[id] = true
+		if normal and not taken[first] then
+			taken[first] = true
 			table.insert(offers, { id = id, price = math.floor(normal * (100 - discount) / 100), normal = normal })
 		end
 	end

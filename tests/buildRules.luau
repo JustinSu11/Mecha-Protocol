@@ -9,7 +9,7 @@ local kinds: { [string]: number } = {}
 local names: { [string]: boolean } = {}
 for id, part in Parts.list do
 	plenty[id] = 100
-	if part.grade == 1 then
+	if part.grade == 1 and Parts.first[id] == id then
 		kinds[part.kind] = (kinds[part.kind] or 0) + 1
 	end
 	assert(not names[part.name], `Two parts are called {part.name}`)

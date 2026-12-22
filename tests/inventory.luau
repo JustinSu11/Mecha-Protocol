@@ -7,8 +7,12 @@ local StarterKit = require("../src/shared/StarterKit")
 -- Every starter part is on the starter mech, and the CPU is never listed.
 -- The spare beam is left over, and the free cubes, shaped cubes and Scrap Frames never run out.
 local starter = Inventory.entries(StarterKit.owned, StarterKit.build)
+local types = 0
+for _, entry in starter do
+	types += if Parts.first[entry.id] == entry.id then 1 else 0
+end
 assert(
-	#starter == 23,
+	types == 23,
 	"Four kinds of starter part besides the CPU, the free Scrap Cube, its thirteen shapes and five kinds of rod"
 )
 for _, entry in starter do
@@ -31,7 +35,9 @@ local frames = Inventory.entries({}, { { id = "JunkCpu" } })
 local free: { string } = {}
 for _, entry in frames do
 	assert(entry.left == math.huge, `{entry.id} runs out`)
-	table.insert(free, entry.id)
+	if Parts.first[entry.id] == entry.id then
+		table.insert(free, entry.id)
+	end
 end
 assert(
 	table.concat(free, " ")
@@ -46,7 +52,9 @@ owned.Nonsense = 3
 local sorted = Inventory.entries(owned, { { id = "JunkCpu" } })
 local order: { string } = {}
 for _, entry in sorted do
-	table.insert(order, entry.id)
+	if Parts.first[entry.id] == entry.id then
+		table.insert(order, entry.id)
+	end
 end
 -- The free chassis pieces are in the Structure tab, which comes first.
 assert(
@@ -63,7 +71,9 @@ assert(#Inventory.entries(owned, { { id = "JunkCpu" } }, "Joint") == 0)
 local function found(search: string): string
 	local ids: { string } = {}
 	for _, entry in Inventory.entries(owned, { { id = "JunkCpu" } }, nil, search) do
-		table.insert(ids, entry.id)
+		if Parts.first[entry.id] == entry.id then
+			table.insert(ids, entry.id)
+		end
 	end
 	return table.concat(ids, " ")
 end
