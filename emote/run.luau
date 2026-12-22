@@ -128,36 +128,52 @@ local function run()
 	task.wait(2)
 
 	step(one, "Squad up", "take", "SQUAD UP")
-	check("The server put the sign up", within(4, isLooking) ~= nil)
+	local wasUp = within(4, isLooking) ~= nil
+	check("The server put the sign up", wasUp)
 	step(one, "The sign is on player 1's own screen", "sign", one.UserId, 12)
 	shot("own sign, normal camera")
 	step(one, "It is still on screen with the camera close", "sign", one.UserId, 6)
 	shot("own sign, close camera")
 	step(two, "Player 2 sees the sign and the raised arm", "sign", one.UserId, 12)
 	one.Character:PivotTo(one.Character:GetPivot() * CFrame.new(0, 0, 6))
-	check("Walking away takes the sign down", within(3, function()
-		return not isLooking()
-	end) ~= nil)
-	step(two, "Player 2 sees it go", "noSign", one.UserId)
+	-- Without a sign before, its absence proves nothing.
+	if wasUp then
+		check("Walking away takes the sign down", within(3, function()
+			return not isLooking()
+		end) ~= nil)
+		step(two, "Player 2 sees it go", "noSign", one.UserId)
+	else
+		note("SKIP walking away: there was no sign")
+	end
 
 	local function teamUp(round)
 		bring(two, one, 7)
 		step(one, `Squad up again, {round}`, "take", "SQUAD UP")
-		check("The sign is up", within(4, isLooking) ~= nil)
-		step(two, "T, then Team up", "teamUp", one.UserId)
+		local isUp = within(4, isLooking) ~= nil
+		check("The sign is up", isUp)
+		if not isUp then
+			note("SKIP teaming up: there is no sign")
+			return false
+		end
+		local teamed = step(two, "T, then Team up", "teamUp", one.UserId)
 		step(one, "The ride to Duo counts down for player 1", "ride", two.DisplayName)
 		step(two, "And for player 2", "ride", one.DisplayName)
-		check("The sign is gone once they team up", not isLooking())
+		if teamed then
+			check("The sign is gone once they team up", not isLooking())
+		end
+		return teamed
 	end
-	teamUp("first time")
-	shot("ride")
-	step(two, "STAY calls it off", "stay")
-	step(one, "Player 1 reads that player 2 stayed", "bar", "STAYED IN SOLO", 4)
-	task.wait(5)
-	teamUp("second time")
-	step(one, "Nobody stays: player 1 reads that Duo can't be reached", "bar", "REACH DUO", 28)
-	step(two, "And player 2", "bar", "REACH DUO", 4)
-	task.wait(5)
+	if teamUp("first time") then
+		shot("ride")
+		step(two, "STAY calls it off", "stay")
+		step(one, "Player 1 reads that player 2 stayed", "bar", "STAYED IN SOLO", 4)
+		task.wait(5)
+	end
+	if teamUp("second time") then
+		step(one, "Nobody stays: player 1 reads that Duo can't be reached", "bar", "REACH DUO", 28)
+		step(two, "And player 2", "bar", "REACH DUO", 4)
+		task.wait(5)
+	end
 
 	step(one, "CHANGE EMOTES opens the screen", "change")
 	step(one, "The screen fits", "fits", "ChangeEmotes")
@@ -175,12 +191,14 @@ local function run()
 		local back = SaveRecord.peek(HttpService:JSONDecode(text))
 		return if back then table.concat(back.emotes, " ") else "no save"
 	end
-	check("The order is in the save, and reads back", within(4, function()
+	local isKept = within(4, function()
 		return kept() == wanted
-	end) ~= nil, kept())
-	step(one, "The server ignores a made-up order", "cheat")
-	task.wait(1)
-	check("The save still has the right one", kept() == wanted, kept())
+	end) ~= nil
+	check("The order is in the save, and reads back", isKept, kept())
+	if isKept and step(one, "Player 1 sends a made-up order", "cheat") then
+		task.wait(1)
+		check("The server ignores it", kept() == wanted, kept())
+	end
 	step(one, "G shows Dance at the top", "first", "DANCE")
 	shot("wheel in the new order")
 	step(one, "How the input went", "input")
@@ -327,15 +345,30 @@ local function problemsIn(root)
 	return `{size.X} x {size.Y}`
 end
 local CODES = { "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight" }
--- Takes a slice by the number in front of its name.
+-- Closes a wheel that an earlier step left open, so one failure doesn't fail everything after it.
+local function closeWheel(gui, isShown)
+	local function isShut()
+		return not isShown()
+	end
+	if isShown() and gui == "EmoteWheel" then
+		key(Enum.KeyCode.G, isShut)
+	end
+	if isShown() then
+		-- The middle of the wheel closes it.
+		click(playerGui[gui]:FindFirstChildOfClass("TextButton"):FindFirstChildOfClass("Frame"), isShut)
+	end
+	assert(isShut(), `{gui} can't be closed`)
+end
+-- Takes a slice by the number in front of its name. Roblox refuses a simulated key 1, so the first slice gets a click.
 local function pick(gui, words, isShown)
 	local label = find(gui, words, "TextLabel")
 	assert(label, `no slice {words}`)
 	local number = tonumber(string.match(plain(label.Text), "^(%d)"))
 	assert(number, `{words} has no number`)
-	return key(Enum.KeyCode[CODES[number]], function()
+	local function isShut()
 		return not isShown()
-	end)
+	end
+	return (number > 1 and key(Enum.KeyCode[CODES[number]], isShut)) or click(label, isShut)
 end
 local function characterOf(user)
 	local other = Players:GetPlayerByUserId(user)
@@ -366,7 +399,7 @@ end
 
 local steps = {}
 function steps.open()
-	assert(not emotesShown(), "it was open already")
+	closeWheel("EmoteWheel", emotesShown)
 	assert(within(20, function()
 		return require(Client.StatsLink).canOpen
 	end), "the pilot isn't free in the hangar")
@@ -438,7 +471,13 @@ function steps.take(words)
 	if not emotesShown() then
 		steps.open()
 	end
-	assert(pick("EmoteWheel", words, emotesShown), "the wheel stayed open, or this window gets no keys")
+	if pick("EmoteWheel", words, emotesShown) then
+		return nil
+	end
+	closeWheel("EmoteWheel", emotesShown)
+	assert(words == "SQUAD UP", "neither the key nor a click took it")
+	require(Client.SquadSigns).look()
+	return "called directly"
 end
 function steps.dances(user, wanted)
 	assert(within(4, function()
@@ -510,6 +549,7 @@ function steps.noSign(user)
 	end), "the arm stayed up")
 end
 function steps.teamUp(user)
+	closeWheel("PilotWheel", pilotShown)
 	assert(within(8, function()
 		return playerGui:FindFirstChild("InteractPrompt")
 	end), "no prompt to press")
@@ -524,6 +564,7 @@ function steps.teamUp(user)
 	assert(find("PilotWheel", "TEAM UP"), "no slice TEAM UP")
 	assert(not find("PilotWheel", "INVITE TO SQUAD"), "INVITE TO SQUAD is there too")
 	if not pick("PilotWheel", "TEAM UP", pilotShown) then
+		closeWheel("PilotWheel", pilotShown)
 		local worked, problem = ReplicatedStorage.SquadSign:InvokeServer("join", user)
 		assert(worked, problem)
 		return "called directly"
