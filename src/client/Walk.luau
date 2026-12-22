@@ -286,6 +286,20 @@ local function bounce(pace: Pace, hips: number, seconds: number, heft: number): 
 	return CFrame.new(0, pace.dip + hips, 0) * tip * CFrame.new(0, -hips, 0)
 end
 
+-- Raises a body that would dip or lean below the soles of its mech. Its blocks are solid, so on a mech that rides low
+-- they would hit the ground with every step and stop it.
+local function offGround(mech: Model, moved: CFrame): CFrame
+	local low, high = mech:GetAttribute("BodyLow"), mech:GetAttribute("BodyHigh")
+	local height, gap = mech:GetAttribute("Height"), mech:GetAttribute("HoverGap")
+	if typeof(low) ~= "Vector3" or typeof(high) ~= "Vector3" or typeof(height) ~= "number" then
+		return moved
+	end
+	local down = extent((high - low) / 2, moved:VectorToObjectSpace(Vector3.yAxis))
+	local lowest = (moved * ((low + high) / 2)).Y - down
+	local ground = -height - (if typeof(gap) == "number" then gap else 0)
+	return if lowest < ground then CFrame.new(0, ground - lowest, 0) * moved else moved
+end
+
 -- Where a foot stands, seen from the mech and measured from where it rests, when it is `reach` studs ahead on its way
 -- over the ground. `sole` is where it rests and `flow` is how the ground moves under it. A turning mech carries its
 -- feet around the point it turns about, so their way is an arc.
@@ -549,6 +563,7 @@ local function ride(mech: Model, root: BasePart, pace: Pace, body: Motor6D?, sec
 			* CFrame.new(0, -ground, 0)
 			* placed
 	end
+	placed = offGround(mech, placed)
 	if body.Transform ~= placed then
 		body.Transform = placed
 	end
@@ -771,6 +786,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	if pace.sag ~= 0 then
 		bounced = CFrame.new(0, pace.sag, 0) * bounced
 	end
+	bounced = offGround(mech, bounced)
 	if body and body.Transform ~= bounced then
 		body.Transform = bounced
 	end

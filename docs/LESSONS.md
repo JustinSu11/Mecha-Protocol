@@ -476,7 +476,16 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** `tests/paint.luau`
 - **Repeats:** 0
 
-### L52. The middle of an effect is its best part
+### L52. A rare part is calm, and fits every side of a mech
+
+- **Meant:** Justin loved the designs of three Forbidden showpieces, but their animations were scenes. Justin wants the level of the lightning EMP: breathing, slight floating, small lightning. A shield that looked like a hat was wrong too, because it only made sense on top of a mech.
+- **Sure:** yes
+- **Do:** Give a part one slow loop. When it has to look rarer, change its design, layers and light, not its movement. Put it on the top, the side and underneath before you show it.
+- **From:** Justin, 2026-12-22
+- **Check:** by eye: play the video without sound and ask if anything builds up and bursts
+- **Repeats:** 0
+
+### L53. The middle of an effect is its best part
 
 - **Meant:** Justin called the plain black ball in the middle of the lightning dragon's part very dull, although they liked the dragon and the rocks around it.
 - **Sure:** my reading
