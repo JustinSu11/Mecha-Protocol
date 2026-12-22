@@ -1,43 +1,53 @@
-"""Chorus of Suns: a revolving cylinder with six suns in its chambers, turning under one short, wide barrel."""
+"""Judgment: two great cannons side by side out of one breech, fed by a round drum on top. The armor floats over the light."""
 
 import math
 
-from kit.scatter import around, case, pipe
-from kit.splash import ball, cone, start, tube, yoke
+from kit.kit import box, frame
+from kit.scatter import case, pipe
+from kit.splash import grenade, jacket, recoil, start, tube, yoke
 
 GRADE = "God"
-MUZZLE = (0, 13.9, 2.7)
-COLORS = ("#dcd8cc", "#5fa79b", "#b48a35", "#17191c", "#4b5056")
-GLOW = "#fff050"
+MUZZLE = (0, 13.9, -0.6)
+COLORS = ("#ece6d6", "#3a3f4a", "#d2a03c", "#17191c", "#4b5056")
+GLOW = "#ffb02e"
 
 
 def build():
     p = start("GodLauncher", 11)
-    z, up = -0.6, 2.7
-    with p.group("Barrel"):
-        tube(p, "Hardware", 3.0, 13.9, 2.7, 2.2, up, lip=0.5)
-        for y0, y1, r in ((4.6, 7.0, 3.6), (7.5, 9.7, 3.5), (10.2, 12.2, 3.45)):
-            pipe(p, "Primary", y0, y1, [(0, r - 0.3), (0.08, r), (0.92, r), (1, r - 0.3), (1, 2.95), (0, 2.95)], z=up, sides=28)
-        pipe(p, "Glow", 4.4, 12.0, [(0, 3.05), (1, 3.05)], z=up, sides=28)
-        pipe(p, "Accent", 12.5, 13.5, [(0, 3.2), (0.2, 3.7), (0.8, 3.7), (1, 3.4), (1, 2.9), (0, 2.9)], z=up, sides=28)
-    with p.group("Cylinder"):
-        pipe(p, "Hardware", -5.6, 3.6, [(0, 4.6), (0.05, 5.0), (0.95, 5.0), (1, 4.7)], z=z, sides=36)
-        for i in range(6):
-            with p.placed(around(60 * i, z)):
-                pipe(p, "Accent", 3.0, 4.3, [(0, 1.75), (0.8, 1.75), (1, 1.6), (1, 1.3), (0.2, 1.3), (0.2, 0.03)], 0, 3.25, sides=20)
-                if i:
-                    ball(p, "Glow", 0, 3.9, 3.25, 1.2)
-    with p.group("Marble plates"):
-        for i in range(6):
-            with p.placed(around(60 * i + 30, z)):
-                for y0, y1 in ((-5.4, -1.3), (-0.8, 3.0)):
-                    case(p, "Primary", [(y0, 2.5, 5.05, 6.0), (y1, 2.3, 5.05, 5.9)], corner=0.45)
-                pipe(p, "Glow", -5.0, 2.6, [(0, 0.45), (1, 0.45)], 2.9, 4.75, sides=8)
-    with p.group("Back plate"):
-        pipe(p, "Accent", -7.0, -5.4, [(0, 4.2), (0.2, 5.3), (0.8, 5.3), (1, 4.8)], z=z, sides=12)
-        case(p, "Primary", [(-10.6, 2.6, z - 2.6, z + 2.6), (-8.8, 3.8, z - 3.8, z + 3.8), (-6.8, 4.2, z - 4.2, z + 4.2)], corner=0.58)
-    with p.group("Yoke"):
-        yoke(p, 5.0, z, -1.2)
-    with p.group("Blast cone"):
-        cone(p, "Accent", -13.9, -10.0, 3.0, 2.0, z, 0, "Glow")
+    z = -0.6
+    with p.group("Breech"):
+        jacket(p, 11, [(-13.7, 2.8, z - 2.8, z + 2.6), (-11.4, 4.1, z - 4.6, z + 3.6), (-3.6, 4.4, z - 4.8, z + 3.8), (-2.4, 4.2, z - 4.4, z + 3.6)], 0.4)
+    with p.group("Front plate"):
+        case(p, "Hardware", [(-2.8, 5.6, z - 3.4, z + 3.4), (-1.8, 5.6, z - 3.4, z + 3.4)], corner=0.4)
+        for s in (1, -1):
+            p.slab("Primary", frame((0, -2.0, z), (1, 0, 0), (0, 0, 1)), [(s * a, b) for a, b in ((0.4, -4.4), (4.4, -4.4), (6.5, -2.2), (6.5, 2.2), (4.4, 4.4), (0.4, 4.4))[::s]], 1.4, 0.3)
+    for s in (1, -1):
+        x = s * 3.35
+        with p.group("Right cannon" if s > 0 else "Left cannon"):
+            tube(p, "Hardware", -3.2, 13.9, 2.1, 1.7, z, x, deep=7.0)
+            pipe(p, "Glow", -0.6, 9.4, [(0, 2.45), (1, 2.45)], x, z, sides=24)
+            for y0, y1, r in ((-0.2, 3.6, 3.15), (4.2, 7.0, 2.95), (7.6, 9.6, 2.75)):
+                pipe(p, "Primary", y0, y1, [(0, r - 0.2), (0.06, r), (0.94, r - 0.1), (1, r - 0.3), (1, 2.35), (0, 2.35)], x, z, sides=8)
+            for y0, y1 in ((10.2, 11.3), (11.8, 12.7), (13.1, 13.95)):
+                pipe(p, "Accent", y0, y1, [(0, 2.7), (0.15, 3.0), (0.85, 3.0), (1, 2.75), (1, 2.0), (0, 2.0)], x, z, sides=28)
+            for a in (45, 135, 225, 315):
+                c, d = math.cos(math.radians(a)) * 2.45, math.sin(math.radians(a)) * 2.45
+                pipe(p, "Hardware", 10.0, 13.8, [(0, 0.35), (1, 0.35)], x + c, z + d, sides=8)
+    with p.group("Recoil cylinders"):
+        recoil(p, 0, z + 2.7, -2.6, 9.0, 0.8)
+        recoil(p, 0, z - 2.7, -2.6, 9.0, 0.8)
+    with p.group("Bearings"):
+        yoke(p, 4.0, z - 0.4, -7.2)
+    with p.group("Drum"):
+        p.turned("Hardware", (0, -7.6, z + 3.0), (0, -7.6, z + 7.2), [(0, 2.2), (0.2, 2.2), (0.22, 1.8), (1, 1.8)], 28)
+        for i in range(8):
+            a = math.radians(45 * i + 22.5)
+            c, d = math.cos(a), math.sin(a)
+            grenade(p, (c * 1.2, -7.6 + d * 1.2, z + 5.5), (c * 5.0, -7.6 + d * 5.0, z + 5.5), 1.05, 11)
+        for low, high in ((3.9, 4.6), (6.5, 7.2)):
+            p.turned("Accent", (0, -7.6, z + low), (0, -7.6, z + high), [(0, 3.9), (0.25, 4.3), (0.75, 4.3), (1, 3.9)], 36)
+        p.turned("Primary", (0, -7.6, z + 7.0), (0, -7.6, z + 7.6), [(0, 2.8), (0.6, 2.8), (1, 2.4)], 8)
+    with p.group("Back light"):
+        case(p, "Glow", [(-13.95, 1.6, z - 1.6, z + 1.4), (-13.0, 1.6, z - 1.6, z + 1.4)], corner=0.4)
+    p.slab("Secondary", frame((-1.5, -13.4, z + 1.6), (0, 1, 0), (0, 0, 1)), box(0, 0, 3.0, 1.0, 0.2), 3.0, 0.1)
     return p

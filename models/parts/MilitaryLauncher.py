@@ -1,47 +1,46 @@
-"""Grenadier: a long slim tube out of a square breech, with a curved magazine on top and a long sight beside it."""
+"""Grenadier: a sloped turret with a long stepped barrel, a heavy muzzle brake and a box magazine that leans back on top."""
 
-import math
-
-from kit.kit import box
-from kit.scatter import flank, pipe
-from kit.splash import cone, jacket, shot, start, tube, wear, yoke
+from kit.kit import box, frame
+from kit.scatter import case, flank, pipe
+from kit.splash import grenade, jacket, recoil, start, tube, wear, yoke
 
 GRADE = "Military"
-MUZZLE = (0, 13.9, -1.0)
-COLORS = ("#59633f", "#8a8d86", "#cfc8ae", "#17191c", "#4b5056")
+MUZZLE = (0, 13.9, -1.2)
+COLORS = ("#59633f", "#8a8d86", "#c9a552", "#17191c", "#4b5056")
 GLOW = "#ffe27a"
 
 
 def build():
     p = start("MilitaryLauncher", 5)
-    z = -1.0
-    with p.group("Long tube"):
-        tube(p, "Hardware", -2.0, 13.9, 2.7, 2.1, z)
-        pipe(p, "Accent", 2.6, 4.6, [(0, 3.6), (0.1, 3.8), (0.6, 3.8), (0.7, 3.2), (1, 2.9)], z=z)
-    with p.group("Muzzle brake"):
-        pipe(p, "Primary", 9.6, 13.4, [(0, 2.9), (0.08, 3.5), (0.28, 3.5), (0.32, 3.0), (0.42, 3.0), (0.46, 3.5), (0.62, 3.5), (0.66, 3.0), (0.76, 3.0), (0.8, 3.5), (0.95, 3.5), (1, 3.3), (1, 2.6), (0, 2.6)], z=z, sides=28)
-    with p.group("Breech"):
-        jacket(p, 5, [(-10.4, 3.6, z - 3.4, z + 3.0), (-8.6, 4.5, z - 4.4, z + 3.6), (1.0, 4.5, z - 4.4, z + 3.6), (2.8, 3.7, z - 3.5, z + 3.2)], 0.35)
+    z = -1.2
+    with p.group("Turret"):
+        jacket(p, 5, [(-13.6, 3.0, z - 2.4, z + 2.4), (-10.6, 4.5, z - 4.4, z + 3.9), (-1.0, 4.7, z - 4.6, z + 4.1), (4.4, 3.1, z - 3.0, z + 2.9)], 0.34)
     wear(p, 5)
-    with p.group("Yoke"):
-        yoke(p, 4.3, z, -2.6)
-    with p.group("Blast cone"):
-        cone(p, "Hardware", -14, -9.8, 3.5, 2.3, z)
+    with p.group("Barrel"):
+        tube(p, "Hardware", 2.0, 13.9, 2.35, 1.85, z, deep=6.0)
+        pipe(p, "Primary", 3.8, 8.0, [(0, 2.9), (0.9, 2.9), (1, 2.6)], z=z, sides=8)
+        pipe(p, "Accent", 8.2, 9.0, [(0, 2.6), (0.2, 2.8), (0.8, 2.8), (1, 2.6)], z=z, sides=28)
+    with p.group("Muzzle brake"):
+        for y0, y1 in ((9.9, 11.1), (11.7, 12.6), (13.1, 13.95)):
+            pipe(p, "Secondary", y0, y1, [(0, 3.2), (0.15, 3.6), (0.85, 3.6), (1, 3.3), (1, 2.2), (0, 2.2)], z=z, sides=8)
+        for s in (1, -1):
+            p.slab("Secondary", frame((0, 11.9, z + s * 2.75), (0, 1, 0), (0, 0, 1)), box(-1.9, -0.45, 1.9, 0.45, 0.1), 2.6, 0.08)
+    with p.group("Recoil cylinders"):
+        for s in (1, -1):
+            recoil(p, s * 2.3, z + 2.9, 1.0, 8.6, 0.72)
+    with p.group("Bearings"):
+        yoke(p, 4.4, z, -2.4)
     with p.group("Magazine"):
-        for i in range(5):
-            a = math.radians(14 + 27 * i)
-            shot(p, 0, -8.6 + 4.9 * (1 - math.cos(a)), 1.5 + 4.05 * math.sin(a), 1.35, 5)
-        arc = [math.radians(8 + 13.2 * i) for i in range(11)]
+        side = frame((-2.3, 0, z), (0, 1, 0), (0, 0, 1))
+        p.slab("Primary", side, [(-8.8, 3.4), (-3.2, 3.4), (-4.4, 7.4), (-10.0, 7.4)], 4.6, 0.3)
+        p.slab("Hardware", frame((-2.55, 0, z), (0, 1, 0), (0, 0, 1)), [(-9.2, 4.6), (-3.4, 4.6), (-3.7, 5.5), (-9.5, 5.5)], 5.1, 0.12)
+        for x in (-1.1, 1.1):
+            grenade(p, (x, -9.6, z + 7.1), (x, -4.6, z + 7.1), 1.0, 5)
+    with p.group("Side plates"):
         for s in (1, -1):
-            for a, b in zip(arc, arc[1:]):
-                q = [(-8.6 + 4.9 - r * math.cos(t), 1.5 + r * 0.83 * math.sin(t)) for r, t in ((4.45, a), (4.45, b), (5.35, b), (5.35, a))]
-                p.slab("Hardware", flank(s, 1.05, 0, 0), [(s * y, u) for y, u in (q if s < 0 else reversed(q))], 0.5, 0.04)
-    with p.group("Sight"):
-        pipe(p, "Hardware", -6.0, 6.4, [(0, 0.95), (0.06, 1.15), (0.3, 1.15), (0.34, 0.8), (0.7, 0.8), (0.76, 1.25), (0.99, 1.25), (1, 1.1)], 3.3, 4.6, sides=18)
-        pipe(p, "Glow", 6.2, 6.5, [(0, 0.95), (1, 0.95)], 3.3, 4.6, sides=18)
-        for y in (-3.6, 0.0):
-            p.slab("Hardware", flank(1, 3.0, y, 3.1), box(-0.6, -1.1, 0.6, 1.1, 0.15), 0.6, 0.06)
-    with p.group("Light"):
-        for s in (1, -1):
-            p.slab("Glow", flank(s, 4.3, -7.6, z + 0.4), box(-1.3, -0.2, 1.3, 0.2), 0.35, 0.04)
+            p.slab("Secondary", flank(s, 4.4, -8.4, z - 0.4), [(s * y, u) for y, u in ((-1.9, -2.4), (2.0, -2.4), (2.4, 1.0), (1.4, 2.6), (-1.6, 2.6))[::s]], 0.7, 0.15)
+            p.slab("Glow", flank(s, 5.0, -8.3, z + 1.2), box(-1.2, -0.18, 1.2, 0.18), 0.3, 0.03)
+    with p.group("Back vents"):
+        for i in range(3):
+            case(p, "Hardware", [(-13.95, 2.2, z - 1.7 + i * 1.3, z - 0.9 + i * 1.3), (-12.6, 2.2, z - 1.7 + i * 1.3, z - 0.9 + i * 1.3)], corner=0.2)
     return p

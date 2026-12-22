@@ -1,36 +1,43 @@
-"""Paint Can: a fat dented tube with three round shells in a rack on its back."""
+"""Scrap Lobber: a square breech with a short ribbed barrel, and a belt of fat grenades that climbs out of an ammo can."""
 
-from kit.kit import box
-from kit.scatter import band, case, flank, pipe
-from kit.splash import cone, jacket, shot, start, tube, wear, yoke
+from kit.kit import box, frame
+from kit.scatter import case, flank, pipe
+from kit.splash import grenade, jacket, start, tube, wear, yoke
 
 GRADE = "Junk"
-MUZZLE = (0, 13.8, -1.6)
-COLORS = ("#7d4327", "#46606c", "#c2963a", "#17191c", "#4b5056")
+MUZZLE = (0, 13.9, -0.6)
+COLORS = ("#7f8f6a", "#a4532f", "#c49a45", "#17191c", "#4b5056")
 
 
 def build():
     p = start("JunkLauncher", 1)
-    z = -1.6
-    with p.group("Tube"):
-        tube(p, "Hardware", -8.0, 13.8, 4.1, 3.4, z)
-    with p.group("Jacket"):
-        jacket(p, 1, [(-8.6, 4.2, z - 4.2, z + 4.2), (-7.0, 4.8, z - 4.8, z + 4.8), (7.0, 4.8, z - 4.8, z + 4.8), (8.4, 4.5, z - 4.5, z + 4.5)])
+    z = -0.6
+    with p.group("Breech"):
+        jacket(p, 1, [(-13.4, 3.0, z - 3.0, z + 2.6), (-12.4, 3.6, z - 3.7, z + 3.2), (-0.4, 3.6, z - 3.7, z + 3.2), (0.6, 3.2, z - 3.3, z + 2.8)], 0.22)
+    with p.group("Front plate"):
+        case(p, "Primary", [(0.2, 4.9, z - 4.9, z + 4.7), (1.5, 4.9, z - 4.9, z + 4.7), (4.2, 3.2, z - 3.2, z + 3.2)], corner=0.4)
     wear(p, 1)
-    with p.group("Mouth ring"):
-        pipe(p, "Accent", 10.6, 12.8, [(0, 4.2), (0.1, 4.9), (0.45, 4.9), (0.5, 4.6), (0.6, 4.6), (0.65, 4.9), (0.9, 4.9), (1, 4.6), (1, 4.0), (0, 4.0)], z=z, sides=32)
-    with p.group("Yoke"):
-        yoke(p, 4.6, z)
-    with p.group("Blast cone"):
-        cone(p, "Hardware", -13.9, -7.6, 4.6, 2.9, z)
-        pipe(p, "Secondary", -10.2, -8.6, [(0, 3.2), (0.1, 3.6), (0.9, 3.6), (1, 3.2)], z=z)
-    with p.group("Rack"):
-        case(p, "Hardware", [(-7.4, 2.3, 2.6, 4.0), (3.8, 2.3, 2.6, 4.0)], corner=0.2)
-        for s in (1, -1):
-            p.slab("Accent", flank(s, 2.05, -1.8, 4.6), box(-5.5, -0.45, 5.5, 0.45, 0.2), 0.45, 0.08)
-        for y in (-7.4, 3.4):
-            band(p, y, y + 0.7, 2.5, 2.8, 5.6, "Accent", 0.2)
-    with p.group("Round shells"):
-        for y in (-5.1, -1.8, 1.5):
-            shot(p, 0, y, 5.2, 1.65, 1)
+    with p.group("Barrel"):
+        tube(p, "Hardware", 3.0, 13.9, 2.6, 2.05, z, deep=5.0)
+        pipe(p, "Secondary", 11.4, 13.7, [(0, 2.7), (0.06, 3.35), (0.9, 3.35), (1, 3.1), (1, 2.5), (0, 2.5)], z=z, sides=28)
+    with p.group("Cooling ribs"):
+        for i in range(5):
+            y = 4.9 + i * 1.2
+            pipe(p, "Detail", y, y + 0.6, [(0, 2.9), (0.15, 3.25), (0.85, 3.25), (1, 2.9)], z=z, sides=28)
+    with p.group("Bearings"):
+        yoke(p, 3.4, z)
+    with p.group("Ammo can"):
+        p.slab("Secondary", flank(-1, 3.4, -8.9, z - 2.2), box(-3.5, -3.0, 3.5, 2.4, 0.35), 3.4, 0.2)
+        for y in (-11.2, -6.6):
+            p.slab("Hardware", flank(-1, 6.5, y, z - 2.2), box(-0.4, -3.1, 0.4, 2.5, 0.1), 0.5, 0.06)
+    with p.group("Belt"):
+        for x, up in ((-5.3, 0.3), (-5.2, 2.9), (-3.4, 4.7), (-0.8, 4.55)):
+            grenade(p, (x, -12.0, z + up), (x, -5.0, z + up), 1.22, 1)
+        for y in (-10.6, -8.8):
+            p.hose([(-5.3, y, z - 0.6), (-6.2, y, z + 2.0), (-4.7, y, z + 5.6), (-1.6, y, z + 5.9), (1.0, y, z + 4.4)], 0.32, "Hardware")
+    with p.group("Feed cover"):
+        p.slab("Primary", frame((1.9, -8.5, z + 2.9), (0, 1, 0), (0, 0, 1)), box(-4.4, 0, 4.4, 2.7, 0.6), 3.0, 0.2)
+        p.slab("Hardware", frame((1.9, -8.5, z + 5.4), (0, 1, 0), (0, 0, 1)), box(-1.6, 0, 1.6, 0.8, 0.25), 0.9, 0.1)
+    with p.group("Back plate"):
+        p.slab("Hardware", frame((0, -12.9, z - 0.2), (1, 0, 0), (0, 0, 1)), box(-2.2, -2.0, 2.2, 2.0, 0.4), 1.0, 0.15)
     return p
