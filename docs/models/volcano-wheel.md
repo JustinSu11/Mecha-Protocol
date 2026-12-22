@@ -27,6 +27,6 @@ A tire of volcanic rock that floats on molten lava, around a whirlpool of it (`F
 
 **Checked by machine:** `lune run models` (both models have 6 meshes), the build script for the size, `tests/volcanoWheel.luau` (small movement, nothing jumps, the effect doesn't roll) and `tests/showpieces.luau` (the arm stays still).
 
-**Seen in Studio** on 2026-12-22, in a local copy with 32 mechs at about 60 FPS on a PC: it rolls as far as the mech drives, and the arm stays upright between the wheel and the mech on both sides. The smoke was too dark and thin to notice in daylight, so it is now pale and thicker, like in the approved preview. That change has not been seen in Studio yet.
+**Seen in Studio** on 2026-12-22, in a local copy with 32 mechs at about 60 FPS on a PC: it rolls as far as the mech drives, and the arm stays upright between the wheel and the mech on both sides. The smoke was too dark and thin to notice in daylight, so it is now pale and thicker, like in the approved preview. It shows up close and from the player's camera, standing and driving, and 32 mechs with four of these wheels stay at about 60 FPS.
 
 **Not checked:** a phone, and the wireframe view.

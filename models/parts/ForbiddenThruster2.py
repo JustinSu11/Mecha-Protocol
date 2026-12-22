@@ -18,7 +18,7 @@ from kit.skies import clouds
 GRADE = "Forbidden"
 # Nearly black steel, dark steel, pale gold, the steel of the nozzle, and pale steel for small pieces.
 # The steel is brown and dull, because shiny metal mirrors the blue sky of the arena and turned blue there.
-COLORS = ("#3a2a22", "#4a342a", "#eaa860", "#40332e", "#8d86a0")
+COLORS = ("#38200f", "#44281a", "#eaa860", "#462814", "#8d86a0")
 MATERIALS = {"Primary": "SmoothPlastic", "Secondary": "SmoothPlastic", "Hardware": "SmoothPlastic"}
 # The brightest fire. Darker fire is redder too.
 GLOW = "#ffb056"
