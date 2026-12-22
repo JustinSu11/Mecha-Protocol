@@ -123,7 +123,7 @@ local list: { [string]: Part } = {
 	-- The body blocks. Chassis has their Power, health and weight, which are filled in below for each kind of block.
 	-- This one is two cells each way.
 	JunkFrame = {
-		name = "Scrap Frame",
+		name = "Big Cube",
 		kind = "Structure",
 		grade = 1,
 		power = 0,
@@ -841,7 +841,7 @@ end
 for id, more in Designs.list do
 	local base = assert(list[id], `There is no part {id}, so it can't have more designs`)
 	for index, design in more do
-		local again = design.id or `{id}{index + 1}`
+		local again = `{id}{index + 1}`
 		local part = table.clone(base)
 		part.name = design.name
 		list[again] = part
@@ -862,7 +862,7 @@ for _, base in Chassis.SHAPES do
 		for _, kind in Chassis.KINDS do
 			local id = kind.prefix .. look
 			local part = table.clone(plain)
-			-- The big medium blocks go by the name of their look alone, such as Steel Core.
+			-- The big medium blocks go by the name of their look alone, such as Big Cube.
 			part.name = if base.cells > 1 and kind.prefix == "" then plain.name else `{kind.name} {plain.name}`
 			part.power = kind.power * base.cells
 			part.health = kind.health * base.cells

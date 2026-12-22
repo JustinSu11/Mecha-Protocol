@@ -69,10 +69,10 @@ for _, grade in Grades.names do
 	OldParts.list[`{grade}Tail`] = TAIL
 end
 
--- The big block that takes the place of a CPU, in the look of the same grade. Nothing for any other part.
+-- The big block that takes the place of a CPU. Nothing for any other part.
 local function frame(id: string): string?
 	local grade = string.match(id, "^(%a+)Cpu$")
-	return if grade and table.find(Grades.names, grade) then `{grade}Frame` else nil
+	return if grade and table.find(Grades.names, grade) then "JunkFrame" else nil
 end
 
 -- Whether this was the ID of a part that left the game.

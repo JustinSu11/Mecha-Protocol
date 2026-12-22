@@ -57,26 +57,19 @@ end
 -- How dark the second color of an unpainted body block is, next to its first.
 local SHADE = 0.8
 
--- The kind whose color and pattern a body block shows. The big medium block shows its look instead.
-local function shownKind(id: string): Chassis.Kind?
-	local kind = Chassis.kind(Parts.block[id] or "")
-	return if kind and (kind.prefix ~= "" or Parts.list[id].size[1] == MechLayout.CELL) then kind else nil
-end
-
 -- The color of a body block before it is painted.
 local function bareColor(id: string, channel: number): Color3?
-	local kind = shownKind(id)
-	local rgb = kind and kind.color
-	if not rgb or channel > 2 then
+	local kind = Chassis.kind(Parts.block[id] or "")
+	if not kind or channel > 2 then
 		return nil
 	end
-	local color = Color3.fromRGB(rgb[1], rgb[2], rgb[3])
+	local color = Color3.fromRGB(kind.color[1], kind.color[2], kind.color[3])
 	return if channel == 1 then color else color:Lerp(Color3.new(), 1 - SHADE)
 end
 
 -- The pattern of a block's kind goes on metal. A finish the player picked goes over it.
 local function surfaceOf(id: string, finish: number?): string?
-	local kind = shownKind(id)
+	local kind = Chassis.kind(Parts.block[id] or "")
 	return if kind and not materialOf(finish) then kind.surface else nil
 end
 
@@ -106,8 +99,7 @@ local function paintSkin(id: string, skin: Model, coat: Paint.Coat?, finish: num
 			if item:IsA("BasePart") then
 				item.Color = color or item.Color
 				item.Material = material or item.Material
-				-- The accent stays plain, so that a look keeps its own details.
-				if surface and channel <= 2 then
+				if surface then
 					item.Material = Enum.Material.Metal
 					item.MaterialVariant = if centered and item:IsA("MeshPart") then surface .. HALF else surface
 				end
@@ -236,6 +228,10 @@ end
 
 -- A part without its own model yet borrows the one of its first design, or else the Junk one.
 local function templateOf(id: string): Model?
+	-- Cubes stay plain blocks, so that they can be joined and the pattern starts at their edge.
+	if Parts.block[id] and (Parts.shape[id] == "JunkCube" or Parts.shape[id] == "JunkFrame") then
+		return nil
+	end
 	local models = ReplicatedStorage:FindFirstChild("PartModels")
 	local template = models
 		and (
