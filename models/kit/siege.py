@@ -14,11 +14,16 @@ from kit.bazooka import hoop, tube
 from kit.blend import FLAT
 from kit.kit import Part, along, box, frame
 from kit.mortar import STYLES, pipe as leaning
-from kit.scatter import pipe as ring
+from kit.scatter import pipe as round_piece
 from kit.shell import chips
 
 SIZE = (16, 20, 20)
 FLOOR = -8.5  # the top of the turntable
+
+
+def ring(p, channel, y0, y1, steps, x=0.0, z=0.0, sides=24):
+    """Something round along the pipe. Steps are (share of the length, radius)."""
+    round_piece(p, channel, y0, y1, steps, x, z, sides=sides)
 
 
 def start(name, seed=11):
