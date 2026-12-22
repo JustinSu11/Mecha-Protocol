@@ -27,6 +27,8 @@ CRATES = {
     "Kingpin": "KingpinCrate",
 }
 TYPES = {5126: "f", 5125: "I", 5123: "H", 5121: "B"}
+# The pieces of a leg, as in kit.py. They bend, but they don't roll.
+LEG = ("Thigh", "Shin", "Foot")
 WIDTH = {"SCALAR": 1, "VEC2": 2, "VEC3": 3}
 
 
@@ -103,7 +105,7 @@ def meshes_of(path):
                 "f": corners,
             }
         )
-        if "." in channel:
+        if "." in channel and channel.split(".")[1] not in LEG:
             # A piece that turns, such as Primary.Wheels1. This is how far across it is from its axle's end.
             found[-1]["roller"] = round(max(high[1] - low[1], high[2] - low[2]), 3)
     return found

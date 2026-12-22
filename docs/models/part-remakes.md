@@ -1,5 +1,7 @@
 # Remaking the part models as a Robocraft blend
 
+**Replaced on 2026-12-22.** New and remade parts follow [the new look](../references/mech-look/README.md) instead, and nothing new starts in this blend. The parts below still go into the game, and get remade one type at a time.
+
 Justin asked on 2026-12-21 to make the part models again with Claude Opus 5.6, and then what it would look like to blend Robocraft's parts with our systems. He saw [three samples side by side](part-remakes.jpg) and said "Looks good".
 
 **From Robocraft:** big plain shells over a black core, one long light strip, and one clear job for each part. **From us:** a theme of its own for every part, wear, damage, and the finish of its grade. Never copy Robocraft's models. The pictures on the left are its [official screenshots](https://store.steampowered.com/app/301520).
@@ -15,6 +17,7 @@ Justin asked on 2026-12-21 to make the part models again with Claude Opus 5.6, a
 | 5 | [The twelve flak guns](flak.md) | Built, not in the shared place yet |
 | 6 | [Seven plates](plates.md), [eight ram plates](rams.md) and [eight shields](shields.md) | Built, not in the shared place yet |
 | 7 | [Eight seekers](seekers.md) and [eight repair beams](repair-beams.md) | Built, not in the shared place yet |
+| New look | [The twelve quadruped legs](quadlegs.md) | Built on 2026-12-22, not in the shared place yet |
 | Samples | [Crowd Shield](RiotPlate-blend.jpg) | In the shared place since version 124. The old one is in `ServerStorage.OldPartModels` |
 | Samples | [Glacier Tread](ColossusTrack-blend.jpg) | In the shared place since version 125, and version 124 is the backup. Danny's agent likes the look. Wheels and drum teeth turn in Studio: driving 68.4 studs rolled the wheels 68.1 and 68.4. Not tried: rough ground, phones and 32 mechs |
 

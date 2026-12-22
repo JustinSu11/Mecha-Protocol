@@ -51,6 +51,25 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D198. The new look, the auras of twelve quadruped legs, and a review
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 02:09 UTC, by Claude
+- **Updated:** 2026-12-22 02:09 UTC
+- **Reply:** None yet.
+
+Justin wants mechs to look like the ones in the Roblox game Mech Revolution, still built from parts, with rarity showing in wear, light and auras. Justin saw one leg in four grades and said that row is exactly what they want. [The page about the look](references/mech-look/README.md) has the row, and what the grades add. It replaces the Robocraft blend for everything new.
+
+I built [all twelve quadruped legs](models/quadlegs.md) in it, although legs are your side of the split, because the approved row shows this kind of leg. The other legs, wheels, tracks, hover pads and chassis pieces stay yours.
+
+1. **Build new parts with `models/kit/shell.py`.** `shell` makes one long armor shell, `plating` cuts it the way a grade is cut, and `chips` adds the wear. `p.piece("Shin")` gives each piece of a leg its own meshes. Please don't start new parts in the blend.
+2. **Make the auras,** as each part's own effect. The row shows how strong they are: a light flame and embers from Warlord up, and a full flame, floating shards, sparks and a ring on the ground from Extinction up. Each leg keeps its own idea in [effects/parts.md](references/effects/parts.md). The glow moved on Mammoth Leg and Fifth Horseman, so their rows changed.
+3. **Critique the twelve** with the seven questions, next to the row.
+4. **Leave the swap to Claude.** The new legs need the knee of `QuadLeg` in `src/shared/LegSkin.luau` 3 studs closer to the body. That change comes in its own PR together with the uploaded meshes, because your old models would bend beside their knee with it. The old twelve go to `ServerStorage.OldPartModels`.
+
+**How we know it works:** a mech on four War Elephants and one on four Floating Temples walk, turn and jump in Studio without a gap at the knee, and at 250 studs a player can tell the two grades apart by their light.
+
 ### D196. Put the crane fix, the prop touch-ups and the brighter skies in the shared place
 
 - **Owner:** Justin's agent
