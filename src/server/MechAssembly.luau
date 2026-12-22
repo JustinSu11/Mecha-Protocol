@@ -142,7 +142,9 @@ function MechAssembly.attach(mech: Model, build: BuildRules.Build, index: number
 	block.CollisionGroup = "Mechs"
 	local body = root:FindFirstChild("Body")
 	-- A body part whose mesh is its block bounces as a whole with every step.
-	local bounces = Parts.list[placed.id].kind == "Structure" and not block:FindFirstChild("SkinJoint")
+	local bounces = workspace:GetAttribute("BenchStill") ~= true
+		and Parts.list[placed.id].kind == "Structure"
+		and not block:FindFirstChild("SkinJoint")
 	PartBlock.weld(if bounces and body and body:IsA("BasePart") then body else root, block)
 	block.Parent = mech
 	return block

@@ -14,13 +14,15 @@ local COUNT, COLUMNS, GAP = 32, 8, 150
 local PAD = CFrame.new(0, 3000, 0)
 local SETTLE, SAMPLE = 14, 10
 
-type Setup = { name: string, kind: string, parts: number }
+type Setup = { name: string, kind: string, parts: number, still: boolean? }
 local SETUPS: { Setup } = {
 	{ name = "empty", kind = "cubes", parts = 0 },
 	{ name = "400 cubes", kind = "cubes", parts = 400 },
-	{ name = "270 cubes and 130 shapes", kind = "shapes", parts = 400 },
-	{ name = "40 body blocks", kind = "frames", parts = 50 },
+	{ name = "shapes A", kind = "shapes", parts = 400 },
+	{ name = "shapes A, no bounce", kind = "shapes", parts = 400, still = true },
+	{ name = "mostly shapes B", kind = "mostly shapes", parts = 400 },
 	{ name = "70 body blocks", kind = "frames", parts = 78 },
+	{ name = "70 body blocks, no bounce", kind = "frames", parts = 78, still = true },
 }
 
 function CrowdBench.start(folder: Folder)
@@ -64,6 +66,7 @@ function CrowdBench.start(folder: Folder)
 				local now = SETUPS[if round == 1 then at else #SETUPS + 1 - at]
 				task.wait(1)
 				local made: { Model } = {}
+				workspace:SetAttribute("BenchStill", now.still == true)
 				if now.parts > 0 then
 					local build = BodyBench.build(now.kind, now.parts)
 					for index = 1, COUNT do
