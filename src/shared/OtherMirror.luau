@@ -158,7 +158,8 @@ OtherMirror.air = {
 	},
 } :: { ShowpieceKit.Air }
 OtherMirror.lamps = {
-	{ at = { 0, -4.8, 0 }, color = "core", reach = 11, bright = 1.2, beats = true },
+	-- Away from the mech, or it mirrors there as a bright spot.
+	{ at = { 0, -4.8, 0 }, color = "core", reach = 11, bright = 1.2, beats = true, to = "Top" },
 	-- Moonlight on the glass, so that it also shows underneath a mech.
 	{ at = { 0, 6.8, 0 }, color = "moon", reach = 14, bright = 0.9 },
 } :: { ShowpieceKit.Lamp }
