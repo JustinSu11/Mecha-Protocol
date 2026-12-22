@@ -103,6 +103,14 @@ The lobby is one giant connected mech hangar, built as a ring around the arena. 
 - Their character stays in the seat with the headset on, where others in the hangar can see it.
 - The HUD timer stays visible, so nobody misses the next match.
 
+**Dying isn't dead time.** Justin approved this on 2026-12-22. As soon as the new clone is awake, a small card at the bottom says what the match paid and offers three things, each at once:
+
+- **Watch** puts them in a free spectator seat. They go back to their dock when they take the headset off or the fight ends (Claude's choice).
+- **Practice** plugs them into their mech in the nearest practice arena.
+- **Hangar** closes the card. The plan called this one Leave, but there is nothing left to leave by then (Claude's choice).
+
+The card only comes once for each destroyed mech, and never covers the middle of the screen. A match reward that came with the pay is on it, instead of on a card of its own.
+
 **Building only works while the mech is docked.** Each player has their own hangar dock. Adding, removing, moving or painting parts is only possible while the mech is parked there. Once it leaves, the builder is locked until the mech comes back. Repairing in a match is not building: it only restores parts the mech started the match with.
 
 **A mech can't leave its dock unless it's valid.** The dock stays locked until the mech passes the three validity checks, uses only parts the player owns and is within the size and part limits, and the builder shows what is missing. The server runs the check, so every mech walking around the hangar, practice arena or airlocks is already valid. Pilots can always unplug from the rig and leave the dock on foot, except during a match. Unplugging sends the mech back to its dock.

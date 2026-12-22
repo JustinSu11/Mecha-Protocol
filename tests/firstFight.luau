@@ -183,6 +183,7 @@ local function play(save: any, isLoading: boolean?): World
 				mech.enemies = targets
 			end,
 		},
+		ClearSpot = nil :: any,
 		Collisions = { add = function() end },
 		Funnels = {
 			firstFight = function(_, stage, inMech)
@@ -273,7 +274,7 @@ local function play(save: any, isLoading: boolean?): World
 			end,
 		},
 	}
-	local FirstFight = luau.load(fs.readFile("src/server/FirstFight.luau"), {
+	local options = {
 		environment = {
 			game = {
 				GetService = function(_, name)
@@ -321,7 +322,9 @@ local function play(save: any, isLoading: boolean?): World
 				wait = coroutine.yield,
 			},
 		},
-	})()
+	}
+	modules.ClearSpot = luau.load(fs.readFile("src/server/ClearSpot.luau"), options)()
+	local FirstFight = luau.load(fs.readFile("src/server/FirstFight.luau"), options)()
 	function world.tick()
 		if coroutine.status(thread) == "dead" then
 			return false
