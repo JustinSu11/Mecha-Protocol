@@ -25,6 +25,8 @@ export type Slice = {
 	look: Wheel.Look?,
 	order: number,
 	wanted: (Player) -> boolean,
+	-- Shows it in grey, where it leads nowhere.
+	isOff: (() -> boolean)?,
 	act: (Player) -> string?,
 }
 
@@ -85,6 +87,10 @@ local function addOwn()
 		wanted = function(target)
 			-- Someone looking for a group gets "Team up" in this place.
 			return target:GetAttribute("LookingForGroup") ~= true
+		end,
+		isOff = function()
+			-- Solo has no squads, so there the two ride to Duo, once it is open. See SquadFinder.
+			return ReplicatedStorage:GetAttribute("SquadUpOpen") ~= true
 		end,
 		act = function(target)
 			local sent, worked, problem = pcall(function(): (boolean, string?)
@@ -260,6 +266,7 @@ function PlayerMenu.start()
 					label = slice.label,
 					icon = slice.icon,
 					look = slice.look,
+					isOff = slice.isOff ~= nil and slice.isOff(),
 					act = function()
 						local note = slice.act(pilot)
 						if note then
