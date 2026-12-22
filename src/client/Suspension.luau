@@ -1,55 +1,78 @@
 --!strict
--- Draws what holds a wheel or track that went down to the ground: a rod in a sleeve, from the top of its block, where the
--- mech is, to its middle. Without it the wheel would hang loose under the body.
+-- The struts that hold a wheel or track that Walk puts down on the ground, so it never looks loose under the body. They
+-- are built like the shock struts of a landing gear: a sleeve that stays with the body, and a piston that slides out of
+-- it with the wheel. They stand on the side toward the middle of the mech, where the axle comes out.
+-- https://www.aircraftsystemstech.com/p/there-are-many-different-designsof.html
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Fork = require(Shared:WaitForChild("Fork"))
+
 local Suspension = {}
 
--- How thick they are and how far the sleeve reaches down, as a share of how high the wheel or track is.
-local ROD, SLEEVE, SLEEVE_LONG = 0.14, 0.24, 0.3
--- With a smaller gap than this between the body and the wheel, in studs, there is nothing to hold.
-local GAP = 0.5
+-- How long they are, as a share of the height of the wheel. Together they reach as far as Walk lets a wheel go down.
+Suspension.SLEEVE, Suspension.PISTON = 0.6, 0.5
+-- Half as thick as this share of the width of the wheel.
+local THICK = 0.2
+-- A track has two, this share of its length in front of its middle and behind it.
+local APART = 0.27
+-- Dark, as every joint in the approved look. The piston is a little brighter, so its movement shows.
+local DARK, BRIGHT = Color3.fromRGB(28, 29, 32), Color3.fromRGB(95, 97, 102)
 
-local function piece(block: BasePart, name: string, color: Color3): Part
+-- A cylinder is long along its X.
+local function piece(block: BasePart, name: string, color: Color3, holder: BasePart, long: number, wide: number): Weld
 	local part = Instance.new("Part")
 	part.Name = name
 	part.Shape = Enum.PartType.Cylinder
 	part.Material = Enum.Material.Metal
 	part.Color = color
+	part.Size = Vector3.new(long, wide, wide)
 	part.Massless = true
 	part.CanCollide = false
 	part.CanTouch = false
 	part.CanQuery = false
 	local hold = Instance.new("Weld")
 	hold.Name = "Hold"
-	hold.Part0, hold.Part1 = block, part
+	hold.Part0, hold.Part1 = holder, part
 	hold.Parent = part
 	part.Parent = block
-	return part
+	return hold
 end
 
--- Puts a piece between two spots, seen from the block. A cylinder is long along its X.
-local function span(part: Instance?, from: Vector3, to: Vector3, thick: number)
+local function put(block: BasePart, name: string, at: CFrame)
+	local part = block:FindFirstChild(name)
 	local hold = part and part:FindFirstChild("Hold")
-	if part and part:IsA("BasePart") and hold and hold:IsA("Weld") then
-		local way = to - from
-		part.Size = Vector3.new(way.Magnitude, thick, thick)
-		hold.C0 = CFrame.lookAlong((from + to) / 2, way) * CFrame.Angles(0, math.pi / 2, 0)
+	if hold and hold:IsA("Weld") then
+		hold.C0 = at
 	end
 end
 
--- `up` is the way from the block to its top and `middle` where the middle of the wheel or track is now, both seen from
--- the block. `gap` is how far it went away from the body, and `tall` how high it is.
-function Suspension.hold(block: BasePart, up: Vector3, middle: Vector3, gap: number, tall: number)
-	local rod, sleeve = block:FindFirstChild("SuspensionRod"), block:FindFirstChild("SuspensionSleeve")
-	if gap < GAP then
-		for _, part in { rod, sleeve } do
-			part:Destroy()
+-- Puts the struts between the top of the block, where the mech holds it, and the axle. `moved` is how far the wheel went
+-- from its block, and `isInward` whether the right side of the block looks to the middle of the mech.
+function Suspension.hold(block: BasePart, moved: CFrame, isInward: boolean, isTrack: boolean)
+	local size = block.Size
+	local half = size.X * THICK
+	local aside = (size.X / 2 + half) * (if isInward then 1 else -1)
+	local sleeve, piston = size.Y * Suspension.SLEEVE, size.Y * Suspension.PISTON
+	for index = 1, if isTrack then 2 else 1 do
+		local along = if isTrack then size.Z * APART * (if index == 1 then -1 else 1) else 0
+		local top, hub = Vector3.new(aside, size.Y / 2, along), Vector3.new(aside, 0, along)
+		if not block:FindFirstChild(`Sleeve{index}`) then
+			local axle = Fork.carrier(block)
+			piece(block, `Sleeve{index}`, DARK, block, sleeve, half * 2)
+			piece(block, `Collar{index}`, DARK, block, half * 0.8, half * 2.6)
+			piece(block, `Piston{index}`, BRIGHT, block, piston, half * 1.3)
+			-- What joins them to the body above the wheel, and to the wheel.
+			local inside = Vector3.new(aside / 2, 0, 0)
+			piece(block, `Yoke{index}`, DARK, block, math.abs(aside) + half, half * 2.2).C0 = CFrame.new(top - inside)
+			piece(block, `Axle{index}`, DARK, axle, math.abs(aside) + half, half * 2.2).C0 = CFrame.new(hub - inside)
 		end
-		return
+		local low = moved * hub
+		local way = (low - top).Unit
+		local turn = CFrame.lookAlong(Vector3.zero, way, Vector3.xAxis) * CFrame.Angles(0, math.pi / 2, 0)
+		put(block, `Sleeve{index}`, CFrame.new(top + way * sleeve / 2) * turn)
+		put(block, `Collar{index}`, CFrame.new(top + way * sleeve) * turn)
+		put(block, `Piston{index}`, CFrame.new(low - way * piston / 2) * turn)
 	end
-	local top = up * tall / 2
-	span(rod or piece(block, "SuspensionRod", Color3.fromRGB(150, 150, 155)), top, middle, tall * ROD)
-	local down = (middle - top).Unit * tall * SLEEVE_LONG
-	span(sleeve or piece(block, "SuspensionSleeve", Color3.fromRGB(45, 45, 50)), top, top + down, tall * SLEEVE)
 end
 
 return Suspension

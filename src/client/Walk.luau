@@ -631,9 +631,8 @@ local function touchDown(
 		pace.drops[block], pace.pitches[block] = drop, pitch
 		local below: Vector3 = frame:VectorToObjectSpace(Vector3.yAxis * -drop)
 		joint.C0 = CFrame.new(below) * CFrame.Angles(pitch, 0, 0)
+		Suspension.hold(block, joint.C0, Fork.isInward(root.CFrame:ToObjectSpace(frame)), isTrack)
 	end
-	local up = frame:VectorToObjectSpace(root.CFrame.UpVector)
-	Suspension.hold(block, up, joint.C0.Position, drop - pace.sag, extent(size, up))
 	pace.level = pace.level and drop == goal and pitch == (tip or 0)
 	pace.least = math.min(pace.least, drop)
 end

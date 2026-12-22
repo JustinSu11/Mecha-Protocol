@@ -71,15 +71,6 @@ local modules: { [string]: any } = {
 			return mech:GetChildren()
 		end,
 	},
-	Suspension = luau.load(fs.readFile("src/client/Suspension.luau"), {
-		environment = {
-			Instance = { new = newPart },
-			Enum = { PartType = {}, Material = {} },
-			Color3 = roblox.Color3,
-			Vector3 = Vector3,
-			CFrame = CFrame,
-		},
-	})(),
 	Stomp = {
 		land = function(position, force: number, block)
 			table.insert(stomps, { position = position, force = force, block = block })
@@ -130,6 +121,23 @@ local environment = {
 	Vector3 = Vector3,
 	CFrame = CFrame,
 }
+modules.Suspension = luau.load(fs.readFile("src/client/Suspension.luau"), {
+	environment = {
+		game = {
+			GetService = function()
+				return folder
+			end,
+		},
+		require = function()
+			return Fork
+		end,
+		Instance = { new = newPart },
+		Enum = { PartType = {}, Material = {} },
+		Color3 = roblox.Color3,
+		Vector3 = Vector3,
+		CFrame = CFrame,
+	},
+})()
 local Walk = luau.load(fs.readFile("src/client/Walk.luau"), { environment = environment })()
 Walk.start()
 
@@ -1412,7 +1420,7 @@ local grounds: { [string]: (x: number, z: number) -> number } = {
 		return 1.5 * math.sin(z / 20) * math.cos(x / 17)
 	end,
 }
-local looks, rods = 0, 0
+local looks = 0
 for name, height in grounds do
 	hill = function(from, way)
 		looks += 1
@@ -1438,21 +1446,21 @@ for name, height in grounds do
 			run(car, base, blocks, FRAME, Vector3.new(0, 0, -speed), 0)
 			for _, block in if frame > 30 then blocks else {} do
 				local model, half = block.CFrame * block.drop.C0, block.Size / 2
-				-- The body has come down by `sag`. A wheel further down than that has a rod up to where the body was.
-				local sag = -base.bounce.Transform.Position.Y
-				local rod = block.children.SuspensionRod
-				if model.Position.Y < block.CFrame.Position.Y - sag - 1 then
-					assert(rod, `A {kind[1]} on {name} hung loose under the body`)
-					local frame = block.CFrame * rod.children.Hold.C0
-					local one, two =
-						frame * Vector3.new(rod.Size.X / 2, 0, 0), frame * Vector3.new(-rod.Size.X / 2, 0, 0)
-					local top, low = if one.Y > two.Y then one else two, if one.Y > two.Y then two else one
-					assert(
-						near(top.Y, block.CFrame.Position.Y + half.Y, 0.01),
-						`A rod ends {top.Y} high, not at the body`
-					)
-					assert((low - model.Position).Magnitude < 0.01, "A rod should end in the middle of its wheel")
-					rods += 1
+				-- Each has struts from the top of its block, where the mech is, to its axle, and no gap opens in them.
+				for index = 1, if isWheel then 1 else 2 do
+					local sleeve, piston = block.children[`Sleeve{index}`], block.children[`Piston{index}`]
+					assert(sleeve and piston, `A {kind[1]} on {name} hangs loose under the body`)
+					local one, two = block.CFrame * sleeve.children.Hold.C0, block.CFrame * piston.children.Hold.C0
+					local down = one.RightVector * (if one.RightVector.Y < 0 then 1 else -1)
+					local top, mouth = one.Position - down * sleeve.Size.X / 2, one.Position + down * sleeve.Size.X / 2
+					local upper, lower =
+						two.Position - down * piston.Size.X / 2, two.Position + down * piston.Size.X / 2
+					local mount, hub = block.CFrame:PointToObjectSpace(top), model:PointToObjectSpace(lower)
+					assert(near(mount.Y, half.Y, 0.01), `A strut starts {mount.Y} high, not at the body`)
+					assert(near(hub.Y, 0, 0.01), `A strut ends {hub.Y} from the axle`)
+					assert((mouth - upper):Dot(down) > -0.01, "The piston came out of its sleeve")
+					assert(math.abs(mount.X) > half.X, "A strut goes through its wheel")
+					assert(mount.X * block.offset.Position.X < 0, "A strut stands on the outer side")
 				end
 				local gap = math.huge
 				for step = 0, 71 do
@@ -1478,7 +1486,6 @@ for name, height in grounds do
 			-- The body comes down with its wheels, and a mech that stands still stops looking for the ground.
 			run(car, base, blocks, 3, Vector3.zero, 0)
 			local body = base.bounce.Transform.Position
-			assert(not blocks[1].children.SuspensionRod, `{what} showed a rod on even ground`)
 			assert(near(body.Y, -CLEARANCE, 0.01), `{what} left the body {body.Y} studs from where it should be`)
 			looks = 0
 			run(car, base, blocks, 1, Vector3.zero, 0)
@@ -1492,7 +1499,6 @@ for name, height in grounds do
 	end
 end
 hill = nil
-assert(rods > 0, "No wheel went far enough down to need a rod")
 
 -- Marked road wheels of a track roll with the ground under that track: forward when the mech drives ahead, and the
 -- other way on each side when it turns on the spot. Marked fans of a hover pad keep spinning.
