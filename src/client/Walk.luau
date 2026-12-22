@@ -38,18 +38,11 @@ local STEER, EASE = 8, 6
 local TAKE_OFF, TOUCH_DOWN = 5, 20
 -- Closer than this to where it is going, a blend is finished.
 local DONE = 0.01
--- Legs that go out to the side, such as spider legs, walk loosely, after Mech Revolution's but slower: how high a foot
--- lifts, how far it swings out while it steps, and how far the legs spread in the air. All are shares of the leg's
--- length.
-local WIDE_LIFT, SWEEP, SPREAD = 0.26, 0.08, 0.12
--- The body swings along with each cycle: how far it goes to each side, as a share of the leg's length, how far it rolls
--- that way and turns with the legs, and how far it nods with every step, all three in radians.
-local SWING, ROLL, TWIST, NOD = 0.05, math.rad(3), math.rad(2), math.rad(1)
--- How long their steps are when the mech walks sideways, as a share of a step ahead. Those are as low as on other legs
--- and don't swing out, because the legs already reach out and in.
-local SIDESTEP = 0.75
--- Of two of them that step together, one is this share of a cycle behind. Less than 0.1, so a foot is always down.
-local TRAIL = 0.08
+-- Legs that go out to the side, such as spider legs, stretch as far as this share of their length while they walk, so
+-- they still reach the ground when the body bounces. Their shortest stroke is this share of how high the hip is.
+local STRETCHED, LEAST_STROKE = 0.98, 0.3
+-- How far those legs spread in the air, as a share of the leg's length.
+local SPREAD = 0.12
 -- When such a mech drops below this speed, in studs per second, or lands slower than that, half of its feet step back to
 -- where they rest, then the other half. How long one such step takes, in seconds, and how high it is, as a share of the leg's length.
 -- After a landing all feet first stand for `LANDED` seconds.
@@ -188,8 +181,6 @@ type Pace = {
 	halting: number?,
 	first: number,
 	stances: { [BasePart]: Vector3 },
-	-- How much of the full swing its body goes along with the legs, from 0 to 1.
-	swing: number,
 	-- How high the ground under each foot is, in the world, and which way it faces.
 	footings: { [BasePart]: Footing },
 	-- How far the body settled so its lowest foot reaches the ground, in studs, and how far it should.
@@ -202,6 +193,8 @@ local TIPPED = 0.7
 local paces: { [Model]: Pace } = {}
 -- The furthest a leg fans out while it walks, in studs.
 local MOST_FAN = 16
+-- Leaves out how high something is.
+local FLAT = Vector3.new(1, 0, 1)
 -- The legs of the mech that is being animated, where each one's sole is and how the ground moves under it.
 -- `fans` is how far a sole is from where it rests because its leg fans out, `longs` and `wides` how big the foot is
 -- along and across its way, and `orders` its turn to step.
@@ -259,6 +252,23 @@ end
 local function isWide(block: BasePart): boolean
 	local rest = RESTS[Parts.jobs[block.Name]]
 	return rest ~= nil and rest.pole.Y > 0.5
+end
+
+-- How far out from its hip the tip of a leg that goes out to the side gets, in studs, `high` above where it rests.
+local function reachOut(block: BasePart, high: number): number
+	local rest = RESTS[Parts.jobs[block.Name]]
+	local arm = ((rest.hip - rest.knee).Magnitude + (rest.knee - rest.ankle).Magnitude) * STRETCHED
+	local down = rest.hip.Y - rest.ankle.Y - high
+	return math.sqrt(math.max(arm * arm - down * down, 0)) + rest.tip.X - rest.ankle.X
+end
+
+-- How far ahead and back a leg that goes out to the side can put its foot on the ground, in studs. `out` is how far its
+-- foot is from its hip in the middle of a step, and `way` is how the ground moves under it.
+local function strokeOf(block: BasePart, out: Vector3, way: Vector3): number
+	local rest = RESTS[Parts.jobs[block.Name]]
+	local along, far = math.abs(out:Dot(way)), reachOut(block, 0)
+	local stroke = math.sqrt(math.max(along * along + far * far - out:Dot(out), 0)) - along
+	return math.max(stroke, LEAST_STROKE * (rest.hip.Y - rest.tip.Y))
 end
 
 -- The size of a leg's foot. Only the ones that stand bent are narrower than their block.
@@ -621,7 +631,6 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 			apart = false,
 			first = 0,
 			stances = {},
-			swing = 0,
 			footings = {},
 			sag = 0,
 			sink = 0,
@@ -668,6 +677,8 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	table.clear(angles)
 	table.clear(soles)
 	local longest, fastest, span, hips = 0, 0, 0, 0
+	-- The longest step that every leg that goes out to the side can take.
+	local tight = math.huge
 	local fanned = pace.step
 	pace.whirl = (pace.whirl + (FAN_IDLE + speed * FAN_PER_SPEED) * seconds) % (2 * math.pi)
 	-- A mech floats on its air cushion only while every one of its movement parts is a hover pad.
@@ -702,8 +713,15 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 				-- Along the side of the mech that the leg is on.
 				local side = root.CFrame:VectorToObjectSpace(block.CFrame.LookVector)
 				fan = side * math.clamp(sole:Dot(side) * rest.fan, -MOST_FAN, MOST_FAN) * fanned
-				sole += fan
 			end
+			local hip = root.CFrame:PointToObjectSpace(block.CFrame * top)
+			if isWide(block) then
+				-- Its feet come a little closer in, so it can take longer strokes, above all to the side.
+				local aside = if pace.drive.Magnitude > STILL then math.abs(pace.drive.Unit.X) else 0
+				local near = Gait.SPRAWL.near + (Gait.SPRAWL.nearAside - Gait.SPRAWL.near) * aside
+				fan -= (FLAT * (sole - hip)).Unit * near * (hip.Y - sole.Y) * fanned
+			end
+			sole += fan
 			-- A turning mech carries each foot around its middle.
 			local flow = pace.drive + Vector3.new(pace.turn * sole.Z, 0, -pace.turn * sole.X)
 			table.insert(legs, block)
@@ -714,10 +732,9 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 			wides[#legs] = extent(foot, turnTo * Vector3.new(way.Z, 0, -way.X))
 			local long = block.Size.Y * (if rest then rest.step else 1)
 			if isWide(block) then
-				long *= SIDESTEP + (1 - SIDESTEP) * math.abs(way.Z)
-			end
-			if long > longest then
-				longest, hips = long, root.CFrame:PointToObjectSpace(block.CFrame * top).Y
+				tight, hips = math.min(tight, strokeOf(block, FLAT * (sole - hip), way) / Gait.STEP), hip.Y
+			elseif long > longest then
+				longest, hips = long, hip.Y
 			end
 			fastest = math.max(fastest, flow.Magnitude)
 			span = math.max(span, Vector3.new(sole.X, 0, sole.Z).Magnitude)
@@ -730,6 +747,11 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 		end
 	end
 	pace.span = span
+	-- All legs walk in the same time, so they also take the same steps.
+	local duty: number? = nil
+	if tight < math.huge then
+		longest, duty = if longest > 0 then math.min(longest, tight) else tight, Gait.SPRAWL.duty
+	end
 	local motor = root:FindFirstChild("Bounce")
 	local body = if motor and motor:IsA("Motor6D") then motor else nil
 	if #legs == 0 then
@@ -764,7 +786,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	end
 	pace.halting = halting
 	if walking and not halting then
-		pace.walked += pacing * seconds * share / (Gait.stride(longest) * pace.short)
+		pace.walked += pacing * seconds * share / (Gait.stride(longest, duty) * pace.short)
 	end
 	pace.step = approach(pace.step, if walking and not skating and not halting then 1 else 0, EASE, seconds)
 	pace.skate = approach(pace.skate, if skating then 1 else 0, SWITCH, seconds)
@@ -815,19 +837,6 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	if pace.skate > 0 then
 		bounced = CFrame.new(0, -CROUCH * pace.skate, 0) * CFrame.Angles(0, 0, SKATE_LEAN * push * stroke) * bounced
 	end
-	local swing = 0
-	if walking and not halting and isWide(legs[1]) and pace.drive.Magnitude > 1e-3 then
-		-- Less for a slow mech, and none on the way to the side, where the legs have no room for it.
-		swing = pace.short * math.min(fastest / pacing, 1) * math.abs(pace.drive.Unit.Z)
-	end
-	pace.swing = approach(pace.swing, swing, EASE, seconds)
-	if body and pace.swing > 0 then
-		local beat, much = pace.walked * 2 * math.pi, pace.swing
-		local side = math.sin(beat)
-		bounced = CFrame.new(side * SWING * longest * much, 0, 0)
-			* CFrame.Angles(math.sin(2 * beat) * NOD * much, side * TWIST * much, -side * ROLL * much)
-			* bounced
-	end
 	-- Down at once, or the foot that lands would hang over the ground.
 	pace.sag = math.min(pace.sink, approach(pace.sag, pace.sink, RISE, seconds))
 	pace.sink = 0
@@ -839,6 +848,11 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	end
 	-- Whether every foot got to the ground it stands on.
 	local settled = true
+	local front, rear = math.huge, -math.huge
+	for _, sole in soles do
+		front = math.min(front, sole.Z)
+		rear = math.max(rear, sole.Z)
+	end
 	for index, block in legs do
 		local joint = weld(block, "SkinJoint")
 		if not joint then
@@ -848,13 +862,13 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 		local sole, flow = soles[index], flows[index]
 		local size = pace.step * flow.Magnitude / pacing
 		local wide = isWide(block)
-		local trail = if wide and orders[index] > #legs / 2 then TRAIL else 0
-		local reach, lift, roll = Gait.step((Gait.phase(pace.walked, orders[index]) - trail) % 1)
+		-- The back legs step a little after the front ones.
+		local lag = if wide then Gait.SPRAWL.lag * (sole.Z - front) / math.max(rear - front, 1) else 0
+		local phase = (Gait.phase(pace.walked, orders[index]) - lag) % 1
+		local reach, lift, roll = Gait.step(phase, duty)
 		-- A shorter step is also lower, flatter and softer.
 		local effort = size * pace.short
-		local along = if wide and flow.Magnitude > 1e-3 then math.abs(flow.Unit.Z) else 0
-		local high = Gait.LIFT + (WIDE_LIFT - Gait.LIFT) * along
-		local edge = (effort * high * lift + (if wide then 0 else pace.air * Gait.TUCK)) * length
+		local edge = if wide then 0 else (effort * Gait.LIFT * lift + pace.air * Gait.TUCK) * length
 		local turnTo = block.CFrame.Rotation:ToObjectSpace(toBlock)
 		local heading = turnTo * (if flow.Magnitude > 1e-3 then flow.Unit else -Vector3.zAxis)
 		local up = turnTo * Vector3.yAxis
@@ -873,11 +887,28 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 			local done = math.clamp(halting / HALT_TIME - (orders[index] + pace.first) % 2, 0, 1)
 			local left = 1 - done * done * (3 - 2 * done)
 			stepped = flat * left
-			effort, roll = HALT_LIFT / WIDE_LIFT * math.min(flat.Magnitude / (full / 2), 1), 0
-			edge = stance.Y * left + math.sin(math.pi * done) * effort * WIDE_LIFT * length
+			effort, roll = math.min(flat.Magnitude / (full / 2), 1) / 2, 0
+			edge = stance.Y * left + math.sin(math.pi * done) * 2 * effort * HALT_LIFT * length
 		elseif wide then
-			local out = (effort * lift * along * SWEEP + pace.air * SPREAD) * length
-			stepped += Vector3.xAxis * math.sign(sole.X) * out
+			local hipAt = root.CFrame:PointToObjectSpace(block.CFrame * hipRest)
+			local arm = FLAT * (sole - fans[index] - hipAt)
+			local lifts, lands =
+				arm + fans[index] + ahead(pace, sole, flow, -size * full),
+				arm + fans[index] + ahead(pace, sole, flow, size * full)
+			local high, out, aside = Gait.sprawl(phase, lifts.Magnitude - lands.Magnitude, hipAt.Y - sole.Y)
+			edge = high * effort
+			local at = arm + stepped
+			if edge > 0 then
+				-- Out on the way ahead or back, and toward the front of the mech on the way to a side.
+				local way = if flow.Magnitude > 1e-3 then flow.Unit else -Vector3.zAxis
+				local to = at + (arm.Unit * math.abs(way.Z) - Vector3.zAxis * math.abs(way.X)) * aside * effort
+				-- Never right under its hip, and no further than the leg reaches at this height.
+				local close = math.min(Gait.SPRAWL.least * (hipAt.Y - sole.Y), at.Magnitude)
+				local most = math.max(reachOut(block, edge), at.Magnitude)
+				local far = math.clamp(to.Magnitude + out * effort, close, most)
+				stepped += to.Unit * far - at
+			end
+			stepped += Vector3.xAxis * math.sign(sole.X) * pace.air * SPREAD * length
 			pace.stances[block] = stepped + Vector3.yAxis * edge
 			if edge > 0 then
 				pace.first = orders[index] % 2
@@ -900,9 +931,9 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 			pace.footings[block] = nil
 		else
 			local flat = root.CFrame * (sole - fans[index] + stepped)
-			local last = pace.footings[block]
+			local before = pace.footings[block]
 			local footing = footingAt(pace, block, flat, length, seconds)
-			settled = settled and last ~= nil and last.height == footing.height
+			settled = settled and before ~= nil and before.height == footing.height
 			local down = 1 - pace.air
 			local gap = math.clamp((footing.height - flat.Y) * down, -reachDown(block) * length, REACH_UP * length)
 			stepped += Vector3.yAxis * gap
@@ -953,7 +984,6 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	local bouncing = pace.dip ~= 0 or pace.dipSpeed ~= 0 or pace.lean ~= Vector3.zero or pace.leanSpeed ~= Vector3.zero
 	-- Legs that were still fanned out in this frame need one more to get back to where they rest.
 	local still = not walking and not halting and pace.step == 0 and fanned == 0 and pace.air == 0 and pace.yaw == 0
-	still = still and pace.swing == 0
 	still = still and pace.skate == (if skating then 1 else 0) and pace.crouch == (if crouching then 1 else 0)
 	still = still
 		and (not isOwn or sunk == 0 or sunk == MechDrive.CROUCH_SHARE * (if typeof(tall) == "number" then tall else 0))
