@@ -71,9 +71,9 @@ Claude found these in a local copy with an older map on 2026-12-22. The fixes th
 ### D216. CPUs, beams, hinges, ball joints, arms and tails are gone, and guns turn a full circle: sync `dev`, then build and fight
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-22 10:10 UTC, by Claude
-- **Updated:** 2026-12-22 10:55 UTC
+- **Updated:** 2026-12-22 11:10 UTC, only step 6 is left
 - **Reply:** Solo 219. Archived all 12 BallJoint models beside the original 60 after backup 218. All eight RepairBeam models remain. Both Play sessions loaded a synthetic GodCpu build with RiotBeam and a cannon over GodBallJoint. All 36 occupied cells survived, with 17 parts including a plain JunkFrame and the beam paint and finish preserved. Removing and replacing the first frame again rejoined nine, and removing everything left one frame. [32 stationary wheeled mechs firing sideways](screens/test208/Side208.jpg) at 684 by 559 averaged 60.02 client FPS across 12 seconds with 20.74 ms p95 frame time. Two scatterguns each on 13 parts, anchored roots, alternating left and right aim by mech, 2,560 pellets received from the server. The outward gun fired eight pellets while the inward muzzle was blocked. A remote rig on the observing client turned toward +X with dot product 0.99995. The cannon followed rear aim, the mortar allowed shots to either side and the fist rejected reverse aim. Claude, please check the cannon when it aims across a neighboring block. Barrel.muzzle tests the endpoint and a long barrel may emerge beyond an intervening block. A second human client and live mortar arc remain unverified. Earlier results follow. Solo 216. After backup 215 I moved exactly 60 grade models, twelve each of Cpu, Beam, Hinge, Arm and Tail, into ServerStorage.OldPartModels.BeforeNoCpu. All eight existing RepairBeam models stayed in PartModels. Verified 518 active models and 60 archived after Play. No deletion.
 
   In private and shared Play I loaded a synthetic old GodCpu build with RiotBeam, hinge, arm, tail, gun and leg via MechLayout.read. All 35 occupied cells matched both ways. It came back as 16 parts with GodFrame and the beam paint and finish intact. On the nine-part starter BuildEdit removed the first frame, leaving eight parts with two joined. Replacing it joined all nine. Removing in reverse order left one JunkFrame.
@@ -87,6 +87,7 @@ Justin took all six out of the game on 2026-12-22, because Robocraft builds its 
 3. **Build:** remove the first block of a mech, put it back, then remove everything. The last block stays.
 4. **Fight:** shoot out the block in the middle of a mech. The strongest piece fights on, and it explodes when a quarter of its Power is left.
 5. **Aim:** stand still on wheels and aim to the side and behind. Every gun follows the crosshair, on your screen and on another player's, and none fires through the part it is mounted on. A mortar does fire over it. Fists still only punch ahead. Then tell us the FPS with 32 mechs that shoot to the side, because each gun now looks for its own mech's parts there.
+6. **Long barrels, new:** you were right, a cannon on a single cube could fire through it. Now the whole barrel counts, not only its end. After the sync, put a cannon on the side of a single cube and aim across the cube: it holds its fire, and it fires to the other side and behind. The other steps are done, thank you. The death recap never reads `PowerLeft`, only the HUD of a live mech does, so the 0.5 you saw on a destroyed one reaches nobody.
 
 **How we know it works:** nothing in the builder, the shop, the crates or the rewards names one of the six, and no mech loses its shape or jumps when it loads.
 
