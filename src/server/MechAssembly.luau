@@ -24,7 +24,7 @@ local MASS = 200
 local HIDDEN_SIZE = 0.05
 local ROOT_SIZE = 16
 
--- The free cube. Those that look the same share one block, see `join`.
+-- The cube, of any kind of block. Those that look the same share one block, see `join`.
 local CUBE = "JunkCube"
 -- The parts that a block with more than one stands for, by their places in the build.
 local joined: { [BasePart]: { number } } = {}
@@ -151,7 +151,7 @@ end
 -- Whether this part can share a block with others. A cube with a model of its own can't.
 local function joins(id: string): boolean
 	local models = ReplicatedStorage:FindFirstChild("PartModels")
-	return id == CUBE and not (models and models:FindFirstChild(CUBE))
+	return Parts.shape[id] == CUBE and not (models and models:FindFirstChild(CUBE))
 end
 
 -- The parts that a block stands for, by their places in the build. Most blocks are one part.
@@ -194,7 +194,8 @@ function MechAssembly.join(mech: Model, build: BuildRules.Build, indices: { numb
 		local placed = build[index]
 		-- Only the first color shows on a cube without a model.
 		local color = placed.paint and placed.paint[1]
-		cubes[place] = { cell = assert(placed.cell, "A cube to join has no cell"), look = `{color} {placed.finish}` }
+		cubes[place] =
+			{ cell = assert(placed.cell, "A cube to join has no cell"), look = `{placed.id} {color} {placed.finish}` }
 	end
 	local blocks: { [number]: BasePart } = {}
 	for _, box in ChassisBoxes.of(cubes) do

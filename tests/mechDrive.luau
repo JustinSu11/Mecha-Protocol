@@ -271,6 +271,39 @@ end
 local leaned = fallFace(racer).UpVector
 -- Turning left (counterclockwise from above) while going north, the middle of the turn is to the west: it leans east.
 assert(leaned.X > 0.1, `A fast car leans out of a hard turn, up is {leaned}`)
+-- The body really leans that far while it turns. Danny's agent measured 5.9 degrees in Studio where 14.9 were asked for,
+-- and leaning and turning shared one speed limit. Here a wheeled mech at 110 studs a second turns as hard as it can,
+-- 2 radians a second. The design asks for about 25 degrees. `Face` turns the body as Roblox does: along the shortest
+-- way, slower as it gets close, and never faster than its limit.
+local RESPONSE = 15
+local turner, turnerRoot, _, turnerStats = mechWith(0, 0)
+turnerStats.Steer, turnerStats.Speed, turnerStats.TurnRate = "car", 110, 2
+local mostLean, mostLate, turned, before = 0, 0, 0, turnerRoot.CFrame.LookVector
+for frame = 1, 180 do
+	local look = turnerRoot.CFrame.LookVector * Vector3.new(1, 0, 1)
+	turnerRoot.AssemblyLinearVelocity = look.Unit * 110
+	-- Its pilot keeps looking 90 degrees to the left of where it points.
+	local left = Vector3.new(look.Z, 0, -look.X).Unit
+	MechDrive.step(turner, left, FRAME, false, left)
+	local face = turnerRoot:FindFirstChild("Face")
+	local axis, angle = (face.CFrame.Rotation * turnerRoot.CFrame.Rotation:Inverse()):ToAxisAngle()
+	local speed = math.min(angle * RESPONSE, face.MaxAngularVelocity)
+	turnerRoot.AssemblyAngularVelocity = axis * speed
+	turnerRoot.CFrame = CFrame.new(turnerRoot.Position)
+		* CFrame.fromAxisAngle(axis, speed * FRAME)
+		* turnerRoot.CFrame.Rotation
+	mostLean = math.max(mostLean, math.deg(math.acos(math.clamp(turnerRoot.CFrame.UpVector.Y, -1, 1))))
+	local missing = face.CFrame.UpVector:Dot(turnerRoot.CFrame.UpVector)
+	mostLate = math.max(mostLate, math.deg(math.acos(math.clamp(missing, -1, 1))))
+	local now = turnerRoot.CFrame.LookVector * Vector3.new(1, 0, 1)
+	if frame > 60 then
+		turned += math.acos(math.clamp(now.Unit:Dot(before.Unit), -1, 1))
+	end
+	before = now
+end
+assert(math.abs(mostLean - 25) < 6, `A steady car leans about 25 degrees in its hardest turn, not {mostLean}`)
+assert(mostLate < 5, `The body leans along with what is asked, not {mostLate} degrees behind`)
+assert(math.abs(turned / 2 - 2) < 0.2, `It still turns at 2 radians a second, not {turned / 2}`)
 local walker, walkerRoot = mechWith(0, 0)
 walkerRoot.AssemblyLinearVelocity = Vector3.new(0, 0, -110)
 walkerRoot.AssemblyAngularVelocity = Vector3.new(0, 2, 0)
