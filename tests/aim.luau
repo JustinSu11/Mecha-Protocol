@@ -5,20 +5,20 @@ local StarterKit = require("../src/shared/StarterKit")
 
 assert(Aim.reach(StarterKit.build, 8) == 45, "A cannon fixed to the body")
 local build: BuildRules.Build = {
-	{ id = "JunkCpu" },
-	{ id = "JunkHinge", parent = 1, snap = 1 },
-	{ id = "JunkArm", parent = 2, snap = 1 },
+	{ id = "JunkFrame" },
+	{ id = "JunkBallJoint", parent = 1, snap = 1 },
+	{ id = "JunkFrame", parent = 2, snap = 1 },
 	{ id = "JunkBallJoint", parent = 3, snap = 1 },
 	{ id = "JunkCannon", parent = 4, snap = 1 },
 	{ id = "JunkMachineGun", parent = 3, snap = 2 },
-	{ id = "JunkCannon", parent = 1, snap = 4 },
+	{ id = "JunkCannon", parent = 1, snap = 3 },
 }
-assert(Aim.reach(build, 6) == 90, "The hinge helps through the arm")
-assert(Aim.reach(build, 5) == 135, "The best joint counts, and they don't add up")
+assert(Aim.reach(build, 6) == 135, "The joint helps through the frame on it")
+assert(Aim.reach(build, 5) == 135, "Two joints don't add up")
 assert(Aim.reach(build, 7) == 45, "A joint elsewhere on the mech doesn't help")
 
 -- Both sides of each limit. The exact limit counts, even when rounding lands a hair past it.
-for _, reach in { 45, 90, 135 } do
+for _, reach in { 45, 135 } do
 	for _, side in { -1, 1 } do
 		assert(Aim.within(math.cos(math.rad(side * reach)), reach), `Exactly {reach} degrees`)
 		assert(Aim.within(math.cos(math.rad(side * reach)) - 1e-6, reach), `{reach} degrees with rounding`)

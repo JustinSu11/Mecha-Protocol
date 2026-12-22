@@ -31,7 +31,7 @@ export type Summary = {
 	ready: boolean,
 }
 
--- Only call this with a build whose parts all hang from the CPU, as every build in the builder does.
+-- Only call this with a build whose parts are all joined, as every build in the builder does.
 function BuildSummary.of(build: BuildRules.Build, owned: { [string]: number }): Summary
 	local spots = MechLayout.place(build)
 	local low, high = MechLayout.bounds(build, spots)
@@ -79,7 +79,6 @@ function BuildSummary.of(build: BuildRules.Build, owned: { [string]: number }): 
 	local weapons = kinds.Weapon or 0
 	local partCount = BuildRules.partCount(build)
 	local checks: { Check } = {
-		{ name = "CPU", ok = kinds.Cpu == 1, text = if kinds.Cpu == 1 then "Online" else "Needs exactly one" },
 		{
 			name = "Movement",
 			ok = moves and grounded,

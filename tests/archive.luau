@@ -172,9 +172,9 @@ ghosts = Archive.ghosts(build, oneLeg)
 assert(build[7].id == "JunkLeg" and build[8].id == "JunkLeg")
 assert(ghosts[8] and not ghosts[7], "Only the second leg is a ghost")
 ghosts = Archive.ghosts(build, {})
-assert(ghosts[1] and ghosts[#build], "With nothing owned, every part is a ghost")
+assert(ghosts[7] and ghosts[8] and ghosts[#build], "With nothing owned, every part is a ghost")
 -- Except the Scrap Frames bodies are built from, which every player has as many of as they like.
-assert(build[2].id == "JunkFrame" and not ghosts[2], "A free frame is a ghost")
+assert(build[1].id == "JunkFrame" and not ghosts[1] and not ghosts[2], "A free frame is a ghost")
 -- A build with ghosts can't be saved.
 assert(#BuildRules.problems(build, oneLeg) > 0)
 
