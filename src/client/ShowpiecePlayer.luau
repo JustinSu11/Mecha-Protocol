@@ -40,7 +40,7 @@ type Shown = {
 	fading: { BasePart },
 	down: number,
 	air: { Placed<ShowpieceKit.Air, ParticleEmitter> },
-	lamps: { Placed<ShowpieceKit.Lamp, PointLight> },
+	lamps: { Placed<ShowpieceKit.Lamp, Light> },
 	colors: ShowpieceKit.Colors,
 	drawn: number,
 	-- How see-through the part is on this device, from 0 to 1.
@@ -90,9 +90,18 @@ local function airOf(look: ShowpieceKit.Air, colors: ShowpieceKit.Colors, spot: 
 	return made
 end
 
-local function lampOf(look: ShowpieceKit.Lamp, colors: ShowpieceKit.Colors, spot: Attachment): PointLight
-	local made = Instance.new("PointLight")
-	made.Color, made.Range, made.Brightness = rgb(colors[look.color]), look.reach, look.bright
+local function lampOf(look: ShowpieceKit.Lamp, colors: ShowpieceKit.Colors, spot: Attachment): Light
+	local made: Light
+	if look.to then
+		local cone = Instance.new("SpotLight")
+		cone.Face, cone.Angle, cone.Range = SIDES[look.to], 150, look.reach
+		made = cone
+	else
+		local bulb = Instance.new("PointLight")
+		bulb.Range = look.reach
+		made = bulb
+	end
+	made.Color, made.Brightness = rgb(colors[look.color]), look.bright
 	made.Parent = spot
 	return made
 end
@@ -156,7 +165,7 @@ local function add(block: BasePart, near: Showpieces.Near, scene: ShowpieceKit.S
 			table.insert(air, { look = look, made = airOf(look, colors, spot), spot = spot })
 		end
 	end
-	local lamps: { Placed<ShowpieceKit.Lamp, PointLight> } = {}
+	local lamps: { Placed<ShowpieceKit.Lamp, Light> } = {}
 	for _, look in if near.isLight then {} else scene.lamps do
 		local spot = spotAt(look.at, holder)
 		table.insert(lamps, { look = look, made = lampOf(look, colors, spot), spot = spot })

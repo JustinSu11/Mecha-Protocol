@@ -30,8 +30,9 @@ export type Air = {
 	isOut: ((number) -> boolean)?,
 	light: boolean?,
 }
--- `beats` makes it follow the glow.
-export type Lamp = { at: { number }, color: string, reach: number, bright: number, beats: boolean? }
+-- `beats` makes it follow the glow. With `to` it only shines toward that side of the part. A lamp that shines on the mech right next
+-- to it mirrors as a white spot there, however weak it is.
+export type Lamp = { at: { number }, color: string, reach: number, bright: number, beats: boolean?, to: string? }
 export type Scene = {
 	ID: string,
 	-- Everything starts over after this long.
