@@ -458,6 +458,8 @@ local function click(button)
 	if pressed then
 		real += 1
 	else
+		-- The window may have drawn the button again: then the new one got the click.
+		assert(button.Parent, `the button "{plain(button.Text)}" was replaced during the click`)
 		direct += 1
 		why = if ok then "the click didn't arrive" else tostring(problem)
 		button.TestPress:Fire()
