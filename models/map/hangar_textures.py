@@ -2,8 +2,11 @@
 
 deck: floor slabs, 64 studs per tile. wall: bolted armor plates, 96 studs. steel: painted metal for beams, posts and
 props, 48 studs. The scale is for a 100-stud mech: Roblox's own materials repeat every few studs, which reads as noise
-from a cockpit. Alpha is the tint mask of the Overlay mode, as in textures.py: 0 shows the color of the part, 1 shows
-the dirt, rust and bare steel drawn here. References: docs/maps/hangar.md.
+from a cockpit. References: docs/maps/hangar.md.
+
+Every color map is solid and light, because Roblox multiplies it by the color of the part, so walls and beams keep their
+colors. Never draw see-through places: they need the Overlay mode of a MaterialVariant, which was a Studio beta in 2026.
+Where it is ignored, the dark dirt under those places shows and the walls turn nearly black.
 """
 
 import sys
@@ -12,7 +15,8 @@ import numpy as np
 from textures import N, color, mix, noise, normals, save, step
 
 y, x = np.mgrid[0:N, 0:N].astype(float)
-STEEL, RUST, GRIME = color("8b8d8c"), color("6e4126"), color("1c1a18")
+# Bare is what the color of the part tints. Worn steel is white, so it stays a little brighter than the part.
+BARE, STEEL, GRIME = color("f6f5f2"), color("ffffff"), color("1c1a18")
 
 
 def seam(at, every):
@@ -25,14 +29,11 @@ def flat(c):
 
 
 def finish(folder, name, height, strength, layers, rough, metal):
-    """layers: (color, how much of it shows), painted over each other on top of the part's own color."""
-    base, alpha = flat(layers[0][0]), np.zeros((N, N))
+    """layers: (color, how much of it shows), painted over each other on top of BARE."""
+    picture = flat(BARE)
     for c, amount in layers:
-        amount = np.clip(amount, 0, 1)
-        out = amount + alpha * (1 - amount)
-        base = mix(base, flat(c), np.where(out > 0, amount / np.maximum(out, 1e-6), 0))
-        alpha = out
-    save(folder, name + "_color", np.dstack([base, alpha]))
+        picture = mix(picture, flat(c), np.clip(amount, 0, 1))
+    save(folder, name + "_color", picture)
     save(folder, name + "_normal", normals(height, strength))
     save(folder, name + "_rough", rough)
     save(folder, name + "_metal", metal)

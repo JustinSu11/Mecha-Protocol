@@ -61,7 +61,7 @@ function FirstFight.prompt(stage: Stage, view: View): string
 	if stage == "Crate" then
 		if view.isPiloting then
 			return if isTouch
-				then "Tap Leave mech for your Rustbox"
+				then "Tap Leave for your Rustbox"
 				else `Press {pick(input, "X", "", "Y")} to go open your free Rustbox`
 		end
 		return if isTouch then "Free Rustbox: Shop, then Crates" else "Open your free Rustbox: Shop, then Crates"
