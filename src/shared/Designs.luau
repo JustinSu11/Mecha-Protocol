@@ -59,7 +59,7 @@ Designs.list = {
 	ForbiddenLeg = { { name = "Last Second", set = "Zero Hour" }, { name = "Collapsed Star", set = "Event Horizon" } },
 	JunkLauncher = {
 		{ name = "Oil Drums" },
-		{ name = "Overstuffed" },
+		{ name = "Sewer Pipe" },
 	},
 	SalvageLauncher = {
 		{ name = "Coil Drum" },
@@ -95,7 +95,7 @@ Designs.list = {
 	},
 	ExtinctionLauncher = {
 		{ name = "Ice Shards", set = "Ice Age" },
-		{ name = "Last Round", set = "Reaper" },
+		{ name = "Twin Scythes", set = "Reaper" },
 	},
 	GodLauncher = {
 		{ name = "White Gates", set = "Heaven's Gate" },
