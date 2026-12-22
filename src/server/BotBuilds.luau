@@ -104,12 +104,12 @@ BotBuilds.list = {
 		{ id = "JunkHoverPad", parent = 9, cell = { x = 1, y = -2, z = 2 }, face = 2 },
 		{ id = "JunkHoverPad", parent = 10, cell = { x = -3, y = -2, z = 2 }, face = 2 },
 	},
-	-- A car that rams, with a blade above its plow.
+	-- A car that rams, with a blade above its plow. Its top block is a light one, so the wheels can carry it all.
 	{
 		{ id = "JunkCpu", grid = 10 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 0, z = -2 }, face = 5 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = -1, z = 1 }, face = 6 },
-		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 1, z = 0 }, face = 1 },
+		{ id = "LightJunkFrame", parent = 1, cell = { x = -1, y = 1, z = 0 }, face = 1 },
 		{ id = "JunkFrame", parent = 2, cell = { x = 1, y = 0, z = -2 }, face = 4 },
 		{ id = "JunkFrame", parent = 2, cell = { x = -2, y = -1, z = -2 }, face = 3 },
 		{ id = "JunkRamPlate", parent = 2, cell = { x = -1, y = -1, z = -4 }, face = 5 },

@@ -34,7 +34,7 @@ local PARTS = {
 	[30] = { "MilitaryShield", 1 },
 	[35] = { "RiotBlade", 2 },
 	[40] = { "MilitaryMissile", 1 },
-	[45] = { "RiotFrame", 2 },
+	[45] = { "RiotBeam", 2 },
 	[50] = { "SiegeCannon", 1 },
 } :: { [number]: { any } }
 for level = 1, 50 do

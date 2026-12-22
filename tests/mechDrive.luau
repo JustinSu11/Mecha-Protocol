@@ -274,10 +274,24 @@ assert(leaned.X > 0.1, `A fast car leans out of a hard turn, up is {leaned}`)
 -- The body really leans that far while it turns. Danny's agent measured 5.9 degrees in Studio where 14.9 were asked for,
 -- and leaning and turning shared one speed limit. Here a wheeled mech at 110 studs a second turns as hard as it can,
 -- 2 radians a second. The design asks for about 25 degrees. `Face` turns the body as Roblox does: along the shortest
--- way, slower as it gets close, and never faster than its limit.
+-- way, slower as it gets close, and never faster than its limit. The wheels can't go into the ground: in Studio, on
+-- 2026-12-22, a car that rode 1 stud up leaned 3 degrees and then stood on its outer wheels.
 local RESPONSE = 15
 local turner, turnerRoot, _, turnerStats = mechWith(0, 0)
 turnerStats.Steer, turnerStats.Speed, turnerStats.TurnRate = "car", 110, 2
+turnerStats.FeetLow, turnerStats.FeetHigh = Vector3.new(-30, -HEIGHT, -30), Vector3.new(30, 0, 30)
+local turnerMove = turnerRoot:FindFirstChild("Move")
+-- How far the lowest wheel of a body turned like this is over the ground.
+local function clear(turned: any): number
+	local lowest = math.huge
+	for _, x in { -30, 30 } do
+		for _, z in { -30, 30 } do
+			lowest = math.min(lowest, (turned * Vector3.new(x, -HEIGHT, z)).Y)
+		end
+	end
+	return turnerRoot.Position.Y + lowest
+end
+local highestWheel = 0
 local mostLean, mostLate, turned, before = 0, 0, 0, turnerRoot.CFrame.LookVector
 for frame = 1, 180 do
 	local look = turnerRoot.CFrame.LookVector * Vector3.new(1, 0, 1)
@@ -289,9 +303,14 @@ for frame = 1, 180 do
 	local axis, angle = (face.CFrame.Rotation * turnerRoot.CFrame.Rotation:Inverse()):ToAxisAngle()
 	local speed = math.min(angle * RESPONSE, face.MaxAngularVelocity)
 	turnerRoot.AssemblyAngularVelocity = axis * speed
-	turnerRoot.CFrame = CFrame.new(turnerRoot.Position)
-		* CFrame.fromAxisAngle(axis, speed * FRAME)
-		* turnerRoot.CFrame.Rotation
+	turnerRoot.Position += Vector3.yAxis * turnerMove.VectorVelocity.Y * FRAME
+	local next = CFrame.fromAxisAngle(axis, speed * FRAME) * turnerRoot.CFrame.Rotation
+	if clear(next) < 0 and clear(next) < clear(turnerRoot.CFrame.Rotation) then
+		-- The ground holds the low wheels up, so it only turns.
+		next = CFrame.Angles(0, axis.Y * speed * FRAME, 0) * turnerRoot.CFrame.Rotation
+	end
+	turnerRoot.CFrame = CFrame.new(turnerRoot.Position) * next
+	highestWheel = math.max(highestWheel, clear(next))
 	mostLean = math.max(mostLean, math.deg(math.acos(math.clamp(turnerRoot.CFrame.UpVector.Y, -1, 1))))
 	local missing = face.CFrame.UpVector:Dot(turnerRoot.CFrame.UpVector)
 	mostLate = math.max(mostLate, math.deg(math.acos(math.clamp(missing, -1, 1))))
@@ -302,6 +321,7 @@ for frame = 1, 180 do
 	before = now
 end
 assert(math.abs(mostLean - 25) < 6, `A steady car leans about 25 degrees in its hardest turn, not {mostLean}`)
+assert(highestWheel < 4, `Its outer wheels stay near the ground, not {highestWheel} studs up`)
 assert(mostLate < 5, `The body leans along with what is asked, not {mostLate} degrees behind`)
 assert(math.abs(turned / 2 - 2) < 0.2, `It still turns at 2 radians a second, not {turned / 2}`)
 local walker, walkerRoot = mechWith(0, 0)

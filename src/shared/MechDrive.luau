@@ -75,6 +75,12 @@ local function number(mech: Model, name: string): number
 	return value
 end
 
+-- The way `root` points, flat.
+local function flatFacing(root: BasePart): CFrame
+	local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
+	return if look.Magnitude > 1e-3 then CFrame.lookAlong(Vector3.zero, look) else root.CFrame.Rotation
+end
+
 -- How far the ground is below the root, measured at the highest point under the feet.
 local function groundBelow(mech: Model, root: BasePart, height: number): number?
 	local low, high = mech:GetAttribute("FeetLow"), mech:GetAttribute("FeetHigh")
@@ -85,15 +91,38 @@ local function groundBelow(mech: Model, root: BasePart, height: number): number?
 	params.RespectCanCollide = true
 	params.CollisionGroup = "Mechs"
 	local middle = (low + high) / 2
-	local start = CFrame.new(0, SWEEP_FROM - height, 0) * root.CFrame * CFrame.new(middle.X, 0, middle.Z)
+	-- The box stays level while the mech leans.
+	local start = CFrame.new(root.Position + Vector3.yAxis * (SWEEP_FROM - height))
+		* flatFacing(root)
+		* CFrame.new(middle.X, 0, middle.Z)
 	local size = Vector3.new(high.X - low.X + LOOK_AHEAD * 2, 1, high.Z - low.Z + LOOK_AHEAD * 2)
 	local hit = workspace:Blockcast(start, size, Vector3.yAxis * -(SWEEP_FROM + REACH), params)
 	return if hit then root.Position.Y - hit.Position.Y else nil
 end
 
+-- How much higher a mech has to ride while it leans, in studs. It turns around its middle, so without this the feet on
+-- the low side press into the ground, and the ground keeps it upright.
+local function leanLift(mech: Model, root: BasePart): number
+	local tip = tips[mech]
+	if not tip or Tipping.isSettled(tip) then
+		return 0
+	end
+	local low, high = mech:GetAttribute("FeetLow"), mech:GetAttribute("FeetHigh")
+	assert(typeof(low) == "Vector3" and typeof(high) == "Vector3", "Missing mech feet")
+	local turned = Tipping.rotation(tip.lean) * flatFacing(root)
+	local lowest = low.Y
+	for _, x in { low.X, high.X } do
+		for _, z in { low.Z, high.Z } do
+			lowest = math.min(lowest, (turned * Vector3.new(x, low.Y, z)).Y)
+		end
+	end
+	return low.Y - lowest
+end
+
 -- Whether a mech has ground under its feet. Its legs use this to know when to step and when it lands.
 function MechDrive.grounded(mech: Model, root: BasePart): boolean
-	return groundBelow(mech, root, number(mech, "Height") + CLEARANCE + MechDrive.hoverGap(mech)) ~= nil
+	local height = number(mech, "Height") + CLEARANCE + MechDrive.hoverGap(mech) + leanLift(mech, root)
+	return groundBelow(mech, root, height) ~= nil
 end
 
 -- How high a mech on nothing but hover pads floats over the ground now. 0 for anything else.
@@ -132,12 +161,6 @@ end
 -- Whether a mech skates now. Its pilot switches with a key, and it walks again when it loses its skating legs.
 function MechDrive.isSkating(mech: Model): boolean
 	return mech:GetAttribute("Skating") == true and number(mech, "SkateSpeed") > 0
-end
-
--- The way `root` points, flat.
-local function flatFacing(root: BasePart): CFrame
-	local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
-	return if look.Magnitude > 1e-3 then CFrame.lookAlong(Vector3.zero, look) else root.CFrame.Rotation
 end
 
 -- Turns `heading` toward `toward`, by at most `most` radians.
@@ -327,7 +350,11 @@ function MechDrive.step(
 
 	liftStep(mech, seconds, up, down)
 	crouchStep(mech, seconds, down)
-	local height = number(mech, "Height") + CLEARANCE + MechDrive.hoverGap(mech) - MechDrive.crouchDepth(mech)
+	local height = number(mech, "Height")
+		+ CLEARANCE
+		+ MechDrive.hoverGap(mech)
+		- MechDrive.crouchDepth(mech)
+		+ leanLift(mech, root)
 	local ground = groundBelow(mech, root, height)
 
 	-- Wheels and tracks only drive the way the body points. In the air nothing grips, so they keep what they had.

@@ -94,6 +94,11 @@ function Gait.step(phase: number): (number, number, number)
 	return reach, math.sin(math.pi * square), ROLL * (2 * ease(done) - 1)
 end
 
+-- How far from its hip a leg can put its ankle when it slides all the way out.
+function Gait.longest(thigh: number, shin: number): number
+	return (thigh + shin) * (1 + STRETCH)
+end
+
 -- How a leg folds to put its ankle `distance` from its hip. Returns the angle between the thigh and the line from hip
 -- to ankle, in radians, and how far the leg has to slide out like a piston when the ankle is out of reach.
 function Gait.bend(distance: number, thigh: number, shin: number): (number, number)

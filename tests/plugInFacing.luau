@@ -1,10 +1,9 @@
 -- After plugging in, the mech keeps facing the way out, which is where the camera looks, until its pilot aims. In a
--- playtest it turned 56 degrees away before anyone steered: it already followed the mouse, which was still wherever the
--- pilot had left it on foot. Here the real client code pilots a mech, with stand-ins for the game around it.
+-- playtest it turned 56 degrees away before anyone steered: it already followed the pilot's aim, which was still wherever
+-- they had left it on foot. Here the real client code pilots a mech, with stand-ins for the game around it.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
-local Aim = require("../src/shared/Aim")
 local Boost = require("../src/shared/Boost")
 
 local Enum, CFrame, Vector3 = roblox.Enum, roblox.CFrame, roblox.Vector3
@@ -58,8 +57,10 @@ local function item(fields: { [string]: any }): any
 	return self
 end
 
--- Pilots a new mech that faces AHEAD, with the pointer on something at its right.
+-- Pilots a new mech that faces AHEAD, while the camera still looks to its right and a little down.
 local function plugIn(device: string)
+	local isHeld = device == Mouse
+	local camera = { CFrame = CFrame.lookAlong(Vector3.zero, Vector3.new(1, -0.5, 0)) }
 	local root = item({ class = "BasePart", Anchored = false, Position = Vector3.zero, CFrame = CFrame.new() })
 	local mech = item({ class = "Model", Name = "7", attributes = { Piloted = true } })
 	function mech:WaitForChild()
@@ -71,7 +72,6 @@ local function plugIn(device: string)
 	local nothing = function() end
 	local modules: { [string]: any } = {
 		Ability = { of = nothing, LABELS = {} },
-		Aim = Aim,
 		Boost = Boost,
 		EdgeColumn = {
 			middle = function()
@@ -85,10 +85,10 @@ local function plugIn(device: string)
 			end,
 		},
 		TouchButtons = { bind = nothing, unbind = nothing },
-		Trigger = {
-			arm = nothing,
-			aimPoint = function()
-				return BESIDE * 200
+		Trigger = { arm = nothing },
+		MouseLock = {
+			isHeld = function()
+				return isHeld
 			end,
 		},
 		MechCamera = {
@@ -175,6 +175,7 @@ local function plugIn(device: string)
 			},
 			typeof = roblox.typeof or typeof,
 			workspace = {
+				CurrentCamera = camera,
 				WaitForChild = function()
 					return mechs
 				end,
@@ -189,8 +190,14 @@ local function plugIn(device: string)
 			steps.fire(1 / 60)
 			return faced
 		end,
-		move = function(onMenu: boolean)
-			changed.fire({ UserInputType = Enum.UserInputType.MouseMovement }, onMenu)
+		look = function(way: any)
+			camera.CFrame = CFrame.lookAlong(Vector3.zero, way)
+		end,
+		hold = function(on: boolean)
+			isHeld = on
+		end,
+		move = function()
+			changed.fire({ UserInputType = Enum.UserInputType.MouseMovement }, false)
 		end,
 		click = function(onMenu: boolean)
 			began.fire({ UserInputType = Enum.UserInputType.MouseButton1 }, onMenu)
@@ -208,8 +215,15 @@ for _ = 1, 120 do
 end
 still.click(true)
 assert(same(still.facing(), AHEAD), "a click on a button turns the mech")
-still.move(false)
-assert(same(still.facing(), BESIDE), "the mech doesn't follow the mouse once it moves")
+still.hold(false)
+still.move()
+assert(same(still.facing(), AHEAD), "a free cursor turns the mech")
+still.hold(true)
+still.move()
+assert(same(still.facing(), BESIDE), "the mech doesn't follow the view once the mouse turns it")
+-- It faces wherever the pilot looks, also with the crosshair on the ground close to the mech.
+still.look(Vector3.new(0, -3, 1))
+assert(same(still.facing(), BACK), "the mech doesn't face the crosshair when that is close to it")
 
 local shooting = plugIn(Mouse)
 shooting.facing()
