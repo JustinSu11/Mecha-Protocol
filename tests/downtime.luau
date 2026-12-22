@@ -31,6 +31,8 @@ local function load(name: string, modules: any, services: any, more: any): any
 end
 
 -- Practice: the mech goes to the clear spot, as high above the ground as in its dock.
+local waited, dockedAfter = 0, math.huge
+local pat: any = { Parent = "Players" }
 local canTravel, boards, handedOver, sat = true, 0, 0, 0
 local mech = { frame = CFrame.new(10, 57, 20) }
 function mech:GetPivot()
@@ -77,14 +79,26 @@ local Downtime = load("Downtime", {
 			sat += 1
 		end,
 	},
-}, {}, {})
+}, {}, {
+	task = {
+		wait = function(seconds)
+			waited += seconds
+			if waited >= dockedAfter then
+				canTravel = true
+			end
+			return seconds
+		end,
+	},
+})
 canTravel = false
-Downtime.practice("Pat")
-Downtime.watch("Pat")
+Downtime.practice(pat)
+Downtime.watch(pat)
 assert(boards == 0 and sat == 0, "Someone in a match or a seat can't be moved")
-canTravel = true
-Downtime.watch("Pat")
-Downtime.practice("Pat")
+-- The card can show a few seconds before the new clone is back at its dock, and that tap still has to work.
+waited, dockedAfter = 0, 3
+Downtime.watch(pat)
+assert(sat == 1, "The first tap on Watch did nothing")
+Downtime.practice(pat)
 assert(sat == 1 and handedOver == 1)
 assert(mech.frame.Position == Vector3.new(500, 55, 600), `The mech stands at {mech.frame.Position}`)
 
