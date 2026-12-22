@@ -55,4 +55,38 @@ for degrees = -10, 50, 5 do
 	-- With a wall close behind the camera, the tag still shows.
 	assert(at(4.5, 5) - 99 >= 401 - 0.01, `{degrees} degrees down, by a wall: the card covers the tag`)
 end
+
+-- Next to a rig the wall was so close behind the camera that the head and feet were below the screen (HANDOFF D143). The
+-- view turns to the nearest side with enough room. These walls are planes, at an angle from the view and studs away.
+local function between(walls: { { angle: number, studs: number } }): (number) -> number
+	return function(turn: number): number
+		local least = 100
+		for _, wall in walls do
+			local toward = math.cos(turn - math.rad(wall.angle))
+			if toward > 0.01 then
+				least = math.min(least, wall.studs / toward)
+			end
+		end
+		return least
+	end
+end
+local needed = PilotFrame.away(free, 798, slope, math.rad(10), 1.5, 9, 24)
+local behind = between({ { angle = 0, studs = 5 } })
+local turn = PilotFrame.aside(needed, behind, 0)
+assert(behind(turn) >= needed, "a wall behind: the camera still has no room")
+assert(math.abs(turn) <= math.rad(90), "a wall behind: the view turns further than it has to")
+assert(PilotFrame.aside(needed, behind, turn) == turn, "the view keeps turning once it has room")
+local corner = between({ { angle = 0, studs = 5 }, { angle = 90, studs = 5 } })
+turn = PilotFrame.aside(needed, corner, 0)
+assert(corner(turn) >= needed and turn < 0, "a corner: the view doesn't turn away from both walls")
+assert(PilotFrame.aside(needed, between({}), 0) == 0, "with room behind the camera the view turns anyway")
+local tight = between({
+	{ angle = 0, studs = 5 },
+	{ angle = 90, studs = 5 },
+	{ angle = 180, studs = 9 },
+	{ angle = -90, studs = 5 },
+})
+turn = PilotFrame.aside(needed, tight, 0)
+assert(tight(turn) > 9, "a tight room: the view doesn't use the widest side")
+assert(PilotFrame.aside(needed, tight, turn) == turn, "a tight room: the view jumps between sides")
 print("ok: the pilot stands in the free part of the screen")

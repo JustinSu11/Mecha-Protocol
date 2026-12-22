@@ -37,10 +37,10 @@ local GRID = "BlueprintGrid"
 local SWELL = 0.7
 -- The band of light on the walls: how many studs of a wall it covers, and how many studs before the end of a wall it
 -- starts to go out.
-local BAND, BAND_ENDS = 11, 3
+local BAND, BAND_ENDS = 5, 2
 -- The soft glow where the climbing light crosses a gun or a leg: its color, its size in studs, and how far it is moved
 -- toward the camera so the part doesn't hide it.
-local GLOW, GLOW_WIDE, GLOW_NEAR = Color3.fromRGB(143, 212, 255), 15, 6
+local GLOW, GLOW_WIDE, GLOW_NEAR = Color3.fromRGB(143, 212, 255), 7, 6
 local SOFT = "rbxasset://textures/particles/sparkles_main.dds"
 
 type Strength = "Full" | "Light"

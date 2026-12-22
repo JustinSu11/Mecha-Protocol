@@ -19,6 +19,8 @@ export type Moment = "Fight" | "Arrival" | "Destroyed"
 export type Stage = {
 	-- Puts a build in the window that wears a look.
 	show: (build: BuildRules.Build, look: Looks.Look) -> (),
+	-- Empties the window until the next `show`.
+	clear: () -> (),
 	-- Starts one of the three moments.
 	play: (moment: Moment) -> (),
 	-- Call every frame while the window shows, with the seconds since the last one.
@@ -193,6 +195,13 @@ function LookStage.create(view: ViewportFrame): Stage
 			end
 			play(moment)
 			PartPreview.aim(view, PartPreview.TURN)
+		end,
+		clear = function()
+			mech:ClearAllChildren()
+			scene:ClearAllChildren()
+			worn, blocks, pieces, move = {}, {}, nil, nil
+			box.Parent = nil
+			PartPreview.clear(view)
 		end,
 		play = play,
 		step = function(passed)
