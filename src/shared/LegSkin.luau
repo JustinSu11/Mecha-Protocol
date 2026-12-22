@@ -58,10 +58,10 @@ LegSkin.SHAPES = {
 		width = 12,
 		fan = 0,
 	},
-	-- A thick thigh that goes out almost level from the side of the mech, then a shin like a column on a broad foot.
+	-- A thick thigh that goes out almost level from the side of the mech, then a long shin that leans outward to its foot.
 	QuadLeg = {
 		hip = point(-13, 11, 0),
-		knee = point(2, 15, 0),
+		knee = point(-1, 15, 0),
 		ankle = point(7, -14, 0),
 		tip = point(7, -22, 0),
 		pole = point(0, 1, 0),
