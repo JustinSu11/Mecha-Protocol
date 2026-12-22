@@ -304,6 +304,22 @@ local list: { [string]: Part } = {
 		mount = "Left",
 		snaps = {},
 	},
+	-- The other shape of spider leg. Justin wants the same stats for both, so the choice is only about looks.
+	JunkArchSpiderLeg = {
+		name = "Coat Hanger",
+		kind = "Movement",
+		grade = 1,
+		power = 70,
+		health = 200,
+		weight = 15,
+		size = { 30, 40, 12 },
+		speed = 55,
+		carry = 80,
+		jump = 15,
+		shares = true,
+		mount = "Left",
+		snaps = {},
+	},
 	JunkReverseLeg = {
 		name = "Pogo Stick",
 		kind = "Movement",

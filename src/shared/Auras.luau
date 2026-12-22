@@ -58,12 +58,16 @@ Auras.MOST_ON_MECH_LIGHT, Auras.MOST_LIGHT = 2, 10
 Auras.LIGHT_RATE = 0.5
 Auras.MOST_PUFFS, Auras.MOST_LIGHT_PUFFS = 90, 16
 
--- They get smaller along the line of the blade, as in the approved row.
-local SHARDS: { Shard } = {
-	{ middle = { -10.4, 22.9, 0 }, size = { 3, 5.4, 2.6 }, lean = 44 },
-	{ middle = { -12.2, 25.7, 0 }, size = { 2.2, 4, 1.9 }, lean = 44 },
-	{ middle = { -14.1, 28.4, 0 }, size = { 1.4, 2.6, 1.2 }, lean = 44 },
-}
+-- Shards that go on from the tip of a blade and get smaller, as in the approved row.
+local function shardsFrom(x: number, y: number, lean: number): { Shard }
+	local angle, shards = math.rad(lean), {}
+	for index, size in { { 3, 5.4, 2.6 }, { 2.2, 4, 1.9 }, { 1.4, 2.6, 1.2 } } do
+		local away = (index - 1) * 3.3
+		local middle = { x - math.sin(angle) * away, y + math.cos(angle) * away, 0 }
+		table.insert(shards, { middle = middle, size = size, lean = lean })
+	end
+	return shards
+end
 
 type Colors = { body: { number }, hot: { number } }
 
@@ -125,19 +129,47 @@ local function housing(colors: Colors, streams: { Stream }, isFull: boolean): Au
 	}
 end
 
--- The aura of a quadruped leg: flames along the back of the long shin.
-local function leg(colors: Colors, streams: { Stream }, ring: boolean): Aura
-	return {
-		follow = "Shin",
-		middle = { 7.5, 6.5, 0 },
-		size = { 5, 34, 6 },
-		lean = 35,
-		streams = streams,
-		glow = { color = colors.body, reach = if ring then 40 else 24, bright = if ring then 3 else 1.5 },
-		ring = if ring then { color = mix(colors.body, WHITE, 0.4), wide = 22, middle = { 15.8, -21, 0 } } else nil,
-		shards = if ring then SHARDS else {},
-	}
+-- The aura of a leg that goes on the side of a mech: flames along the back of its longest blade, and a ring around its foot.
+type Blade = { follow: string, middle: { number }, size: { number }, lean: number, shards: { Shard }, ring: number }
+local function legWith(foot: { number }, blade: Blade): (Colors, { Stream }, boolean) -> Aura
+	return function(colors: Colors, streams: { Stream }, isFull: boolean): Aura
+		return {
+			follow = blade.follow,
+			middle = blade.middle,
+			size = blade.size,
+			lean = blade.lean,
+			streams = streams,
+			glow = { color = colors.body, reach = if isFull then 40 else 24, bright = if isFull then 3 else 1.5 },
+			ring = if isFull then { color = mix(colors.body, WHITE, 0.4), wide = blade.ring, middle = foot } else nil,
+			shards = if isFull then blade.shards else {},
+		}
+	end
 end
+local quadLeg = legWith({ 15.8, -21, 0 }, {
+	follow = "Shin",
+	middle = { 7.5, 6.5, 0 },
+	size = { 5, 34, 6 },
+	lean = 35,
+	shards = shardsFrom(-10.4, 22.9, 44),
+	ring = 22,
+})
+local hookedLeg = legWith({ 14, -19.5, 0 }, {
+	follow = "Shin",
+	middle = { 7.5, 6.5, 0 },
+	size = { 4, 33, 5 },
+	lean = 32,
+	shards = shardsFrom(-8.8, 22.6, 44),
+	ring = 16,
+})
+-- The arched leg burns over the whole top of its arch, which moves with its thigh.
+local archedLeg = legWith({ 14.2, -19.5, 0 }, {
+	follow = "Thigh",
+	middle = { 0, 12, 0 },
+	size = { 22, 9, 5 },
+	lean = 0,
+	shards = shardsFrom(9.8, 19.6, -56),
+	ring = 16,
+})
 
 -- In front of the thigh of a plain leg, smaller toward the top.
 local WALK_SHARDS: { Shard } = {
@@ -225,7 +257,9 @@ end
 -- how big its flames are next to those of a leg.
 local SHAPES: { [string]: { fit: (Colors, { Stream }, boolean) -> Aura, scale: number } } = {
 	Leg = { fit = walkLeg, scale = 0.9 },
-	QuadLeg = { fit = leg, scale = 1 },
+	QuadLeg = { fit = quadLeg, scale = 1 },
+	SpiderLeg = { fit = hookedLeg, scale = 0.85 },
+	ArchSpiderLeg = { fit = archedLeg, scale = 0.85 },
 	Railgun = { fit = gun, scale = 0.72 },
 	Scattergun = { fit = housing, scale = 0.6 },
 }

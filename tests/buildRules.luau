@@ -26,11 +26,11 @@ for id, part in Parts.list do
 		assert(snap.face ~= part.mount, `{id} has a snap where it joins its parent`)
 	end
 end
--- The Junk-Grade parts: the 20 MVP ones in the design doc without the plate, the shield, the three newer kinds of legs, and the
+-- The Junk-Grade parts: the 20 MVP ones in the design doc without the plate, the shield, the arched spider leg, the three newer kinds of legs, and the
 -- railgun, scattergun, splash launcher, mortar, flak, missile and seeker, the repair beam, the two ability
 -- parts, the drone, and the free Scrap Cube with its four shapes and
 -- five kinds of rod.
-for kind, count in { Cpu = 1, Structure = 13, Movement = 8, Joint = 2, Arm = 2, Weapon = 12, Utility = 6 } do
+for kind, count in { Cpu = 1, Structure = 13, Movement = 9, Joint = 2, Arm = 2, Weapon = 12, Utility = 6 } do
 	assert(kinds[kind] == count, `Expected {count} {kind} parts, got {kinds[kind]}`)
 end
 
