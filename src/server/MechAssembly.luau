@@ -131,6 +131,7 @@ function MechAssembly.attach(mech: Model, build: BuildRules.Build, index: number
 	local placed = build[index]
 	local frame = root.CFrame * PartBlock.frame(spot)
 	local block = PartBlock.create(placed.id, index, frame, placed.paint, placed.finish)
+	PartBlock.texture(block, root.CFrame, placed.finish)
 	-- Legs, wheels and the like stand on the ground. Walk moves the top of a leg along with the body.
 	if Parts.list[placed.id].kind ~= "Movement" then
 		ride(root, block)
@@ -209,6 +210,7 @@ function MechAssembly.join(mech: Model, build: BuildRules.Build, indices: { numb
 		local frame = root.CFrame * CFrame.new((from + to) / 2)
 		local block = PartBlock.create(placed.id, parts[1], frame, placed.paint, placed.finish)
 		block.Size = to - from + Vector3.one * MechLayout.CELL
+		PartBlock.texture(block, root.CFrame, placed.finish)
 		block:SetAttribute("Cubes", #parts)
 		block.Massless = true
 		block.CollisionGroup = "Mechs"
@@ -281,11 +283,14 @@ function MechAssembly.split(
 	block: BasePart,
 	out: { number }
 ): ({ [number]: BasePart }, { [number]: BasePart })
+	local root = mech.PrimaryPart
+	assert(root, "The mech has no root")
 	local loose: { [number]: BasePart } = {}
 	for _, index in out do
 		local placed = build[index]
 		local frame = MechAssembly.boxOf(build, block, index)
 		local cube = PartBlock.create(placed.id, index, frame, placed.paint, placed.finish)
+		PartBlock.texture(cube, root.CFrame, placed.finish)
 		cube.AssemblyLinearVelocity = block:GetVelocityAtPosition(frame.Position)
 		loose[index] = cube
 	end

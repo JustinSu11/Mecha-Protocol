@@ -542,7 +542,7 @@ Medium keeps what a cube had before. The others stand to it as they do in Robocr
 
 **The shapes.** The cube is one cell. **Shaped cubes** come with it, as Justin chose on 2026-12-21, like Robocraft's corners, inners and pyramids. As in Robocraft, every side holds other parts except the slanted ones ([Chassis](https://wikiwiki.jp/robocraftjp/Chassis)): a slope its bottom, back, left and right, a corner its bottom, back and right, an inner corner all but its top, and a pyramid only its bottom. The scroll wheel turns them like any part. Each still takes hits as a whole cell (Claude's choice).
 
-**The big block and its looks.** A frame is two cells each way, so it has the numbers of eight cubes. It comes in many looks, which players pick freely and which never change its numbers. They are the designs Justin approved on 2026-12-22, which were parts with a rarity until then. Only the big block has them, because plain cubes have to look alike to be joined into fewer moving blocks (Claude's choice). Saved mechs from before keep their looks, as medium blocks.
+**The big cube** is two cells each way, so it has the numbers of eight cubes. It had 36 looks with models of their own for a few hours on 2026-12-22. Justin replaced them with [textures](#textures) that go on any part, because the only building blocks are the four kinds. A mech saved with a look opens with the plain big cube of the same kind.
 
 **The rest of Robocraft's shapes** came on 2026-12-22, because Justin asked for its build system: a point, a cut corner, a cone, and a round and a hollow version of the slope, the corner and the inner corner. They are highest at their back right. A slope kind holds on its bottom, back, left and right, a corner kind, the point and the cone on their bottom, back and right, and an inner corner kind and the cut corner on all six sides, as in Robocraft. Their names are Claude's choice.
 
@@ -657,7 +657,7 @@ Justin asked on 2026-12-18 for a build mode that works like Robocraft's: pick a 
 - **The bar** along the top: build, parts, paint, mirror, undo, how much Power the mech uses out of its bracket's limit, the time left in the match, exit and save. Remove, rotate, redo, center and archive have smaller buttons next to it. The match's other lines stay hidden while building.
 - On a phone, the parts and the mech's numbers open over the build and close again. The camera keeps the whole mech in the room the panels leave, so it stays in view. Every tool is a button.
 - Leaving with unsaved changes asks first: save and leave, leave without saving, or keep building.
-- Painting works as before, inside the same screen: pick a piece, a color and a finish, then click parts, or paint every part at once.
+- Painting works as before, inside the same screen: pick a piece, a color and a finish, then click parts, or paint every part at once. A second tab has the [textures](#textures).
 
 ## Movement and controls
 
@@ -1273,7 +1273,7 @@ The body blocks are listed once, as medium. The other kinds have the numbers in 
 | Long rods | Long rod | Nothing special | Nothing | A thin bar, 5 cells long | Scrap Long Rod (Junk) |
 | Rod elbows | Rod elbow | Nothing special | Nothing | A bar that bends from its bottom to its back | Scrap Rod Elbow (Junk) |
 | Rod hubs | Rod hub | Nothing special | Nothing | A joint with an arm to every side | Scrap Rod Hub (Junk) |
-| Frames | Frame | Nothing special | Nothing | Plain machine block, two cells each way | Scrap Frame (Junk) |
+| Frames | Frame | Nothing special | Nothing | Plain machine block, two cells each way | Big Cube (Junk) |
 | Ram plates | Plow | Nothing special | Nothing | Plain wedge | Snowplow (Junk), Avalanche (Colossus), Judgment (God) |
 | Ram plates | Spiked | 25% more collision damage | 25% less health | Spikes or teeth | Crowd Breaker (Riot), Skullcracker (Warlord), Meteor Plow (Extinction) |
 | Ram plates | Crumple | **Crumple zone:** 10% less collision damage taken | 40% heavier | Deep solid wedge | Road Grader (Street), Gate Crusher (Siege), Landslide (Cataclysm) |
@@ -1360,7 +1360,6 @@ Justin asked for more designs on 2026-12-22 and chose several for each rarity ov
 - **From grade 7 up, each design belongs to a [named set](references/effects/sets.md)** and has its effect. The designs of one part are in different sets, so a set has at most one of each type. With three designs of everything, a set has about 20 types, enough for a whole mech in one effect. The part's text names its set, and the builder's search finds parts by it.
 - **Crates:** the chance of each grade doesn't change, and neither does the chance of a type, such as a cannon. The designs of a type share its chance evenly. The odds page lists each design with its own chance.
 - **Other ways to get one:** the shop sells each design, with its own card, for the same Scrap. The player picks the design when fusing, and parts of any design can go in. The Black Market can offer any design, but never two of one part on one day. Levels, achievements and the season pass give the first design. In grades 7 to 10 each design needs a Robux product of its own, and says COMING SOON until it has one.
-- **Body blocks have designs too,** but no grade and no set. All of them are free, see [the big block](#builder-and-validity-rules).
 - **Bots use the designs too,** with one design for each type on a mech, so its legs match.
 - **What players own stays:** it is the first design. A saved mech keeps the exact designs it was built with.
 - **A type with other joints or another place on the mech is a type of its own,** not a design, like the two shapes of spider legs. Designs share the size and the joints, so one fits where the other was.
@@ -1405,7 +1404,7 @@ Justin asked for more designs on 2026-12-22 and chose several for each rarity ov
 | Triangles | No limit. Justin decided this on 2026-12-19. Report the count of each model, of the heaviest mech of 400 parts, and of a normal big fight with 8 mechs within 250 studs and 24 farther away |
 | Meshes in a model | At most 6: one for each paint channel, one for bare hardware, one for glow and one for small detail. Legs may have 15, because they bend. Tracks may have 12, because each axle turns on its own. Justin decided that on 2026-12-21 |
 | Different meshes in the whole game | No limit. Justin decided this on 2026-12-20. Report the count with each batch. Every part of grades 7 to 12 has a glow mesh that no other part uses |
-| Custom textures | None for now. Color and Roblox's own materials do the work, which also keeps painting simple. A shared detail texture was tested on 2026-12-18 and dropped, because it spoiled the Metal and Glow finishes |
+| Custom textures | None in a model. Color and Roblox's own materials do the work, which also keeps painting simple. The [textures](#textures) a player picks are laid over the finished model by the code. A shared detail texture was tested on 2026-12-18 and dropped, because it spoiled the Metal and Glow finishes |
 
 These are our own starting numbers, to adjust after the load test. Roblox gives no fixed budget for a scene. Its example for one game is [under 1,000 draw calls and 1,000,000 triangles](https://create.roblox.com/docs/performance-optimization/design), and the arena, effects and screens need a share of that too. Roblox's hard limit of [20,000 triangles for one mesh](https://create.roblox.com/docs/art/modeling/specifications) still applies, because a mesh over it can't be uploaded as it is.
 
@@ -1742,7 +1741,7 @@ Justin agreed on 2026-12-20 to sell these for 100 Robux or less. The prices are 
 
 - The starter pack holds crates, so its page shows the odds of a Rustbox before the purchase.
 - What emotes and banners look like, and which ones there are, is open. They aren't in the code yet.
-- Camouflage isn't in the list of finishes, because it needs a texture and [part models have none](#part-grades).
+- Camouflage isn't for sale as a finish, because it is a free [texture](#textures).
 
 ### Limited palettes
 
@@ -1829,8 +1828,20 @@ Each part has three color channels (Primary, Secondary, Accent) and one finish. 
 - **Palettes:** a starter palette of 16 colors for everyone. Levels 5, 12 and 20 each unlock 4 more, and 4 achievements unlock one each. The builder shows locked colors with how to get them. The store sells 12 palettes of 12 more colors each, because Justin wants a lot of them, like Warframe. Season palettes come from the [season pass](#season-pass). The builder only lists those once the player has them. A copied build leaves off colors the player doesn't have.
 - **Finishes:** Matte, Metal and Glow, free for everyone. The store sells Rust, Tread, Foil and Concrete. A part has one finish for all its paint channels, and without one it keeps its own materials. Bare hardware, such as bolts and lights, is never painted.
 - **Speed tools:** paint every part at once, copy colors from one part to another, and save up to 8 schemes. A scheme is one set of three colors, for single parts or the whole mech.
-- **How parts are made:** each part model keeps its pieces in one folder per channel. Painting sets the color and material of that piece, so no custom textures are needed.
+- **How parts are made:** each part model keeps its pieces in one folder per channel. Painting sets the color and material of that piece, so a model needs no textures of its own.
 - **Friend or foe:** paint never shows whose side a mech is on. Highlights do. See [Friendly and hostile mechs](#friendly-and-hostile-mechs).
+
+### Textures
+
+Justin decided on 2026-12-22 that textures work like palettes and that a player can put one on whatever piece they want: a block, a leg, a weapon or the whole mech. A part with a texture shows all of it, and the others stay plain.
+
+- **The 14 textures,** each approved by Justin: Splinter Camo, Worn Paint, Rust, Armor Panels, Folded Steel, Ember Cracks, Digital Camo, Field Camo, Ice, Old Bronze, Power Lines, Forged Carbon, Gold Cracks and Welded Scrap. He turned down Dazzle, Combed Paste, Burnt Steel and Blast Marks.
+- **Free, and only for looks.** A texture never changes a number.
+- **Color comes from the paint.** Without paint, a texture has its own colors. On a painted part it lies over the paint, and things with a color of their own keep it, such as rust and gold (Claude's choice).
+- **A part still shows what it is.** A texture covers the two main colors. The accent, the black joints, the glow and the aura stay, so its grade and set still show, and the pattern of a block's kind shows through (Claude's reading, shown to Justin on [a whole mech](references/textures/every-part.jpg)).
+- **One picture is 60 studs wide and lies over the whole mech,** so its shapes run on from block to block instead of starting again on each one (Claude's choice).
+- **A texture takes the place of a finish.** A part has one or the other (Claude's choice), and the save stores it in the same place.
+- **Where they come from:** `models/kit/textures.py` draws them. The references are [Space Engineers' armor skins](https://spaceengineers.wiki.gg/wiki/Armor_Skin), [MARPAT](https://en.wikipedia.org/wiki/MARPAT) for Digital Camo and [kintsugi](https://mymodernmet.com/kintsugi) for Gold Cracks. The [picker](screens/README.md) is a tab beside the colors.
 
 ### Friendly and hostile mechs
 

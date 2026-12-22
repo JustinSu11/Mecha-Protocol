@@ -9,6 +9,8 @@ local Paint = require("./Paint")
 local Parts = require("./Parts")
 local Passives = require("./Passives")
 local ShapePieces = require("./ShapePieces")
+local TextureSkin = require("./TextureSkin")
+local Textures = require("./Textures")
 
 local PartBlock = {}
 
@@ -80,6 +82,14 @@ end
 -- middle of each side. These meshes get the same pattern moved by half a tile.
 local HALF = "Half"
 
+-- How a texture covers the pieces of one channel, or nothing for the ones it leaves alone. See TextureSkin.
+local function markOf(coat: Paint.Coat?, channel: number, finish: number?): string?
+	if channel > 2 or not Textures.get(finish) then
+		return nil
+	end
+	return if colorOf(coat, channel) then "Paint" elseif channel == 2 then "Dark" else "Color"
+end
+
 -- Part models keep the pieces of each channel in a folder with its name.
 local function paintSkin(id: string, skin: Model, coat: Paint.Coat?, finish: number?)
 	local surface = surfaceOf(id, finish)
@@ -91,6 +101,7 @@ local function paintSkin(id: string, skin: Model, coat: Paint.Coat?, finish: num
 			if item:IsA("BasePart") then
 				item.Color = color or item.Color
 				item.Material = material or item.Material
+				item:SetAttribute(TextureSkin.MARK, markOf(coat, channel, finish))
 				if surface then
 					item.Material = Enum.Material.Metal
 					item.MaterialVariant = if centered and item:IsA("MeshPart") then surface .. HALF else surface
@@ -203,6 +214,7 @@ local function addShape(block: BasePart, pieces: { ShapePieces.Piece })
 		item.Color = block.Color
 		item.Material = block.Material
 		item.MaterialVariant = block.MaterialVariant
+		item:SetAttribute(TextureSkin.MARK, block:GetAttribute(TextureSkin.MARK))
 		item.Massless = true
 		item.CanCollide = false
 		item.CanTouch = false
@@ -215,6 +227,7 @@ local function addShape(block: BasePart, pieces: { ShapePieces.Piece })
 		item.Parent = skin
 	end
 	skin.Parent = block
+	block:SetAttribute(TextureSkin.MARK, nil)
 	block.Transparency = 1
 end
 
@@ -310,6 +323,7 @@ end
 local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: number?)
 	local template = templateOf(id)
 	if not template then
+		block:SetAttribute(TextureSkin.MARK, markOf(coat, 1, finish))
 		local shape = Parts.list[id].shape
 		local pieces = shape and ShapePieces.of(shape)
 		if pieces then
@@ -387,6 +401,15 @@ function PartBlock.create(id: string, index: number, frame: CFrame, coat: Paint.
 	end
 	addSkin(id, block, coat, finish)
 	return block
+end
+
+-- Lays the texture of a part over it, if it has one. Call it once the block has its size and place. `origin` is where the
+-- mech's CPU is, and `scale` how big the mech is shown, if it isn't its real size.
+function PartBlock.texture(block: BasePart, origin: CFrame, finish: number?, scale: number?)
+	local texture = Textures.get(finish)
+	if texture then
+		TextureSkin.lay(block, origin, texture, scale or 1)
+	end
 end
 
 return PartBlock

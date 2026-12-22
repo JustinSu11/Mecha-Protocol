@@ -286,6 +286,8 @@ function BuilderStage.new(camera: Camera): Stage
 						piece.Color, piece.Material, piece.Transparency = color, Enum.Material.SmoothPlastic, 0.6
 					end
 				end
+			else
+				PartBlock.texture(block, CFrame.new(ORIGIN), part.finish, SCALE)
 			end
 			block.Parent = blocks
 			placed[index] = block
