@@ -18,7 +18,7 @@ Claude rebuilt these on 2026-12-22 with Claude Opus 5.6, in the look that Justin
 | Part, with its sheet | Style | Theme | Reference | Glow | Triangles | Before |
 | --- | --- | --- | --- | --- | --- | --- |
 | [Bottle Rocket](flak/JunkFlak.jpg), `JunkFlak` | Plain | Two glass bottles dug out of a tip are the barrels, and a bottle crate holds the rounds | [Antique bottles we dug!](https://www.flickr.com/photos/witcheemumbles/11340044266) | None | 11,834 | 25,362 |
-| [Fireworks Stand](flak/SalvageFlak.jpg), `SalvageFlak` | Airburst | A fairground carousel, and fat fireworks ride on it instead of horses | [Hotel De Ville Merry-Go-Round](https://www.flickr.com/photos/jasoncartwright/16225613) | None | 13,686 | 17,056 |
+| [Fireworks Stand](flak/SalvageFlak.jpg), `SalvageFlak` | Airburst | A round fairground stall, with three fat fireworks in a row and the tallest in the middle | [Hotel De Ville Merry-Go-Round](https://www.flickr.com/photos/jasoncartwright/16225613) | None | 14,912 | 17,056 |
 | [Pigeon Chaser](flak/StreetFlak.jpg), `StreetFlak` | High angle | The water tank of a city roof, with spikes everywhere a pigeon could sit | [Lucky Strike Water Tower](https://www.flickr.com/photos/yeungb/9593621535) | None | 14,310 | 20,070 |
 | [Flare Gun](flak/RiotFlak.jpg), `RiotFlak` | Pom-pom | A traffic signal with four lamps, and every lamp is a barrel. It is always red | [Traffic Light in Jersey City, NJ](https://www.flickr.com/photos/rainrannu/953301179) | Strip, lenses, button, rear light | 16,416 | 25,374 |
 | [Skywatch](flak/MilitaryFlak.jpg), `MilitaryFlak` | High angle | The back half of an old bomber: a riveted hull, a tail, and a glass turret that looks up | [B17 Flying Fortress](https://www.flickr.com/photos/tolomea/4858047935) | Strip, turret | 15,974 | 17,600 |
@@ -26,16 +26,16 @@ Claude rebuilt these on 2026-12-22 with Claude Opus 5.6, in the look that Justin
 | [Vulture's Bane](flak/WarlordFlak.jpg), `WarlordFlak` | Airburst | A longship carries the gun: lapped planks, a row of shields, and a serpent for a prow | [Viking ship](https://www.flickr.com/photos/luigi_and_linda/5404794736) | Strip, eyes, stern | 15,314 | 20,660 |
 | [Cloudbreaker](flak/ColossusFlak.jpg), `ColossusFlak` | Plain | A suspension bridge spans the gun, and the rounds drive over it | [Golden Gate Bridge](https://www.flickr.com/photos/75960772@N03/6969066731) | Strip, tower lamps | 16,302 | 21,754 |
 | [Meteor Shower](flak/CataclysmFlak.jpg), `CataclysmFlak` | Pom-pom | Lava cooled into six-sided columns around four barrels, and it is still hot between them | [Lava columns and sea stacks](https://www.flickr.com/photos/benhusmann/4619654631) | Strip, cracks, rings on the barrels | 14,932 | 30,576 |
-| [Empty Sky](flak/ExtinctionFlak.jpg), `ExtinctionFlak` | High angle | The skeleton of a snake is wound around the breech and still looks up along the barrels | [Snake Skeleton, San Diego Zoo](https://www.flickr.com/photos/raybouk/8342413274) | Strip, eyes, rear light | 25,718 | 21,786 |
+| [Empty Sky](flak/ExtinctionFlak.jpg), `ExtinctionFlak` | High angle | The skeleton of a snake is wound around the breech and still looks up along the barrels | [Snake Skeleton, San Diego Zoo](https://www.flickr.com/photos/raybouk/8342413274) | Strip, eyes, rear light | 26,100 | 21,786 |
 | [Lightkeeper](flak/GodFlak.jpg), `GodFlak` | Plain | A lighthouse stands on its rock behind the barrels, and its lamp never goes out | [Kinnaird Head Old Lighthouse](https://www.flickr.com/photos/davidcjones/15934796930) | Strip, lens, windows | 17,079 | 33,880 |
 | [Icarus](flak/ForbiddenFlak.jpg), `ForbiddenFlak` | Airburst | A raven with its wings folded back, and the sun has set its feathers on fire | [Raven](https://www.flickr.com/photos/sektordua/226227989) | Strip, feather tips, eyes, rings on the barrels | 16,056 | 24,792 |
 
-Together 194,347 triangles instead of 282,750. Empty Sky is the only one that has more than before, because of its ribs.
+Together 195,955 triangles instead of 282,750. Empty Sky is the only one that has more than before, because of its ribs.
 
 **Counts and joints:**
 
 - **Bottle Rocket:** 2 big bottles, 2 paper labels, 2 wire ties, 1 crate with 3 boards on each side, 6 small bottles. The bottles are tied to the front of the core. The crate hangs on its back.
-- **Fireworks Stand:** 2 barrels with 3 spiral stripes each, 1 canopy of 16 strips, 1 column, 6 fireworks on poles, 1 deck. The carousel stands on the back of the core.
+- **Fireworks Stand:** 2 barrels with 3 spiral stripes each, 1 round deck with a skirt of 24 strips, 3 steps, 3 big fireworks, 4 small rockets on sticks. The deck hangs under the back of the core, and the fireworks stand on the steps.
 - **Pigeon Chaser:** 1 tank of 22 boards and 4 hoops, 1 roof of 12 sheets, 4 legs, 1 ladder, 36 spikes, 1 ring sight. The tank stands on its legs behind the core.
 - **Flare Gun:** 4 lenses with hoods, 1 black board, 1 switch box, 2 belts of 7 flares, 1 push button. The signal head sits on the front of the core, and the switch box on its back.
 - **Skywatch:** 1 hull with 4 ribs, 1 fin, 2 tail wings, 1 turret with 8 bars, 2 cooling jackets with 24 holes each, 1 ring sight. The hull closes the back of the core. The turret sits on top.
@@ -43,7 +43,7 @@ Together 194,347 triangles instead of 282,750. Empty Sky is the only one that ha
 - **Vulture's Bane:** 5 planks on each side, 6 shields, 1 curled stern, 1 prow, 3 fat rounds on deck, 2 barrels. The hull closes the back of the core. The prow stands between the barrels.
 - **Cloudbreaker:** 2 towers on 4 piers, 2 main cables, 1 road deck, 4 rounds, 2 anchors in front, 1 anchor block behind. The towers stand around the core and carry the deck above it.
 - **Meteor Shower:** 74 columns, 4 barrels, 3 loose rocks, 2 belts of 6 rounds. The columns grow out of the core at both ends.
-- **Empty Sky:** 1 spine of about 90 vertebrae, about 170 ribs, 1 skull with 2 jaws, 1 drum, 1 ring sight, 2 barrels. The coils lie on the drum. The neck runs over the top and through the ring sight.
+- **Empty Sky:** 1 spine of about 90 vertebrae, about 170 ribs, 1 skull with 2 jaws, 1 drum, 1 ring sight, 2 barrels. The coils lie on the drum. The neck runs over the top and bends down to the front, and the ring sight stands free above it.
 - **Lightkeeper:** 1 tower with 4 round windows, 9 rocks, 1 gallery with 16 posts, 1 lens, 1 dome with 8 ribs, 4 rounds, 2 barrels. The tower stands behind the core. The rounds lie on top.
 - **Icarus:** 2 wings of 17 feathers, 1 tail of 5, 1 head with an open beak, 6 claws, 2 fat rounds, 2 barrels. The body lies over the back of the core, and the claws hold the barrels.
 
