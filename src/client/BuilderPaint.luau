@@ -8,6 +8,7 @@ local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local ColorLocks = require(Shared:WaitForChild("ColorLocks"))
 local Paint = require(Shared:WaitForChild("Paint"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local BuilderPaint = {}
 
@@ -230,6 +231,7 @@ function BuilderPaint.new(
 			return
 		end
 		if sent and worked == true then
+			UiSounds.play("Success")
 			schemes = changed
 			dropBrush()
 			if pick then

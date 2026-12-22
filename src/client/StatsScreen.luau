@@ -20,6 +20,7 @@ local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 local StatsLink = require(script.Parent:WaitForChild("StatsLink"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
+local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local StatsScreen = {}
 
@@ -574,6 +575,7 @@ function StatsScreen.start()
 			local row = Instance.new("TextButton")
 			row.Text = ""
 			row.AutoButtonColor = false
+			row:AddTag(UiSounds.PRESSABLE)
 			row.BorderSizePixel = 0
 			row.Position, row.Size = UDim2.fromOffset(0, (at - 1) * rowTall), UDim2.new(1, 0, 0, rowTall)
 			row.BackgroundColor3 = if isMe then colors.bone else colors.rust

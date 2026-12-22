@@ -60,9 +60,9 @@ Auras.MOST_PUFFS, Auras.MOST_LIGHT_PUFFS = 90, 16
 
 -- They get smaller along the line of the blade, as in the approved row.
 local SHARDS: { Shard } = {
-	{ middle = { -9.4, 24.4, 0 }, size = { 3, 5, 1.6 }, lean = 38 },
-	{ middle = { -11.6, 28.6, 0.4 }, size = { 2.3, 3.8, 1.2 }, lean = 30 },
-	{ middle = { -13, 32.2, -0.3 }, size = { 1.5, 2.8, 0.8 }, lean = 24 },
+	{ middle = { -10.4, 22.9, 0 }, size = { 3, 5.4, 2.6 }, lean = 44 },
+	{ middle = { -12.2, 25.7, 0 }, size = { 2.2, 4, 1.9 }, lean = 44 },
+	{ middle = { -14.1, 28.4, 0 }, size = { 1.4, 2.6, 1.2 }, lean = 44 },
 }
 
 type Colors = { body: { number }, hot: { number } }
@@ -92,12 +92,12 @@ end
 local function leg(colors: Colors, streams: { Stream }, ring: boolean): Aura
 	return {
 		follow = "Shin",
-		middle = { 2, 6, 0 },
-		size = { 5, 27, 5 },
-		lean = 15,
+		middle = { 5, 4.5, 0 },
+		size = { 5, 34, 6 },
+		lean = 35,
 		streams = streams,
 		glow = { color = colors.body, reach = if ring then 40 else 24, bright = if ring then 3 else 1.5 },
-		ring = if ring then { color = colors.hot, wide = 24, middle = { 7, -21.4, 0 } } else nil,
+		ring = if ring then { color = colors.hot, wide = 22, middle = { 15.8, -21, 0 } } else nil,
 		shards = if ring then SHARDS else {},
 	}
 end

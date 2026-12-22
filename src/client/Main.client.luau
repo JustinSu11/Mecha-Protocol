@@ -5,6 +5,7 @@ local GameConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild
 print(`{GameConfig.GameName} client started`)
 
 -- Each one waits for something the server may never make, so they can't wait for each other.
+task.spawn(require(script.Parent:WaitForChild("UiSounds")).start)
 task.spawn(require(script.Parent:WaitForChild("Hud")).start)
 task.spawn(require(script.Parent:WaitForChild("Guide")).start)
 task.spawn(require(script.Parent:WaitForChild("ElevatorLabels")).start)
