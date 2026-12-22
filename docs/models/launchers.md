@@ -16,16 +16,16 @@ Claude rebuilt these on 2026-12-21 with Claude Opus 5.6, in the look that Justin
 | [Popcorn Maker](launchers/SalvageLauncher.jpg), `SalvageLauncher` | Rapid | A washing machine whose drum is the revolving cylinder | [Washing Machine](https://www.flickr.com/photos/stradablog/14394943525) | None | 13,514 | 16,546 |
 | [Party Popper](launchers/StreetLauncher.jpg), `StreetLauncher` | Wide burst | A gumball machine: a globe full of gumballs, a wide mouth and a coin knob | [Gumballs](https://www.flickr.com/photos/spcummings/2119205660) | None | 15,886 | 22,914 |
 | [Tear Gasser](launchers/RiotLauncher.jpg), `RiotLauncher` | Long tube | A gas mask with two lit lenses, a ribbed hose and a filter can at the mouth | [Tear Gas Masks](https://www.flickr.com/photos/ramyraoof/6410781177) | Strip, lenses, rear light | 13,404 | 17,944 |
-| [Grenadier](launchers/MilitaryLauncher.jpg), `MilitaryLauncher` | Long tube | A wartime submarine that fires from one big torpedo tube | [USS Diablo (SS-479) Submarine](https://www.flickr.com/photos/bantam10/18131930233/) | Strip, periscopes, slots | 10,916 | 23,272 |
+| [Grenadier](launchers/MilitaryLauncher.jpg), `MilitaryLauncher` | Long tube | A wartime submarine that fires from one big torpedo tube | [USS Diablo (SS-479) Submarine](https://www.flickr.com/photos/bantam10/18131930233/) | Strip, periscopes, slots | 10,880 | 23,272 |
 | [Powder Keg](launchers/SiegeLauncher.jpg), `SiegeLauncher` | Wide burst | An oak wine barrel with iron hoops, and two powder kegs with a burning fuse | [Wine Barrels](https://www.flickr.com/photos/feserc/3072090527) | Strip, spark on the fuse | 14,182 | 22,954 |
 | [Warlord's Welcome](launchers/WarlordLauncher.jpg), `WarlordLauncher` | Launcher | A knight's armor: the shot leaves through the open visor of the helmet | [One of many suits of armour](https://www.flickr.com/photos/candy-s/9902379945) | Strip, visor slits, breech | 14,172 | 20,102 |
 | [Eruptor](launchers/ColossusLauncher.jpg), `ColossusLauncher` | Rapid | The drum of a concrete mixer, loaded with molten rock | [Cement Mixer](https://www.flickr.com/photos/manuuuuuu/5890890015) | Strip, chambers, hopper, rear light | 12,052 | 16,829 |
-| [Firebloom](launchers/CataclysmLauncher.jpg), `CataclysmLauncher` | Wide burst | A burnt log, charred into blocks, that burst open like a flower | [Burned tree](https://www.flickr.com/photos/pruzicka/523644279) | Strip, cracks, petals, shell | 13,194 | 19,884 |
+| [Firebloom](launchers/CataclysmLauncher.jpg), `CataclysmLauncher` | Wide burst | A burnt log, charred into blocks, that burst open like a flower | [Burned tree](https://www.flickr.com/photos/pruzicka/523644279) | Strip, cracks, petals, shell | 13,134 | 19,884 |
 | [Ashfall](launchers/ExtinctionLauncher.jpg), `ExtinctionLauncher` | Long tube | A fossil trilobite lies along the tube and looks down it with two lit eyes | [Trilobites](https://www.flickr.com/photos/dalbera/14942564599) | Strip, eyes, rear light | 16,720 | 19,720 |
 | [Chorus of Suns](launchers/GodLauncher.jpg), `GodLauncher` | Rapid | The rose window of a cathedral is the wheel, with six suns in its panes | [Rose Window, Basilica de Sagrada Familia](https://www.flickr.com/photos/karnad/8403100049) | Strip, suns, 2 windows, rear window | 15,186 | 26,472 |
 | [Singularity Seed](launchers/ForbiddenLauncher.jpg), `ForbiddenLauncher` | Launcher | A bank vault that has to keep a black ball from getting out | [Antique bank vault](https://www.flickr.com/photos/citizenhelder/2043768402) | Strip, ring around the ball, slots | 17,972 | 23,684 |
 
-Together 171,600 triangles instead of 252,549.
+Together 171,504 triangles instead of 252,549.
 
 **Counts and joints:**
 
