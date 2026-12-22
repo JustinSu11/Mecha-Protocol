@@ -61,6 +61,11 @@ class Car(Piece):
         for extra in ("Bone", "DeskGlow"):
             self.mesh[extra] = bmesh.new()
 
+    def slab(self, channel, place, outline, depth, *args, **kwargs):
+        """The kit's chamfers only go inward on an outline that runs counterclockwise."""
+        area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(outline, outline[1:] + outline[:1]))
+        super().slab(channel, place, outline if area > 0 else outline[::-1], depth, *args, **kwargs)
+
     @contextmanager
     def brass(self):
         """Rivets and bolts of the armor are brass, as in the approved picture."""
@@ -394,7 +399,7 @@ class Car(Piece):
         for s in (-1, 1):
             outer = G((s * 7.65, 0, 0), (0, 0, -s), (0, 1, 0))
             plate = [(-s * z, y) for z, y in ((20.9, 22.7), (21.6, 23.5), (23.5, 23.5), (23.5, 22.5), (22.6, 21.4), (21.6, 21.4))]
-            self.slab("Primary", outer, plate if s < 0 else plate[::-1], 0.22, 0.07)
+            self.slab("Primary", outer, plate, 0.22, 0.07)
             self.slab("DeskGlow", outer, box(min(-s * 21.7, -s * 23.0), 22.3, max(-s * 21.7, -s * 23.0), 22.65), 0.33, 0.05)
             for z, y in ((21.6, 23.05), (23.0, 23.05), (22.6, 21.8)):
                 self.bolt(outer, -s * z, y, 0.2, 0.18, "Accent")
@@ -420,7 +425,7 @@ class Car(Piece):
             self.spin("Hardware", (x, 23.6, 22.6), (x, 23.86, 22.6), [(0, 1.05), (1, 1.0)], 28)
             self.loop("DeskGlow", [R(x + math.cos(t) * 1.18, 23.77, 22.6 + math.sin(t) * 1.18) for t in [math.tau * i / 28 for i in range(28)]], 0.07, 6)
             self.spin("Accent", (x, 23.8, 22.6), (x, 24.0, 22.6), [(0, 0.3), (0.6, 0.3), (1, 0.18)], 14)
-            self.cable("Secondary", [(x + 1.5, 23.45, 23.4), (x + 1.2, 23.9, 22.9), (x + 0.4, 23.86, 22.4)], 0.09, 6)
+            self.cable("Secondary", [(x + 1.5, 23.45, 23.4), (x + 1.2, 23.84, 22.9), (x + 0.4, 23.86, 22.4)], 0.09, 6)
         self.block("Secondary", -2.6, 23.2, 21.5, 2.6, 23.6, 23.8, 0.3, 0.12)
         for i in range(5):
             x = -2.0 + i
