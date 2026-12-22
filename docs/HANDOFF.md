@@ -693,6 +693,7 @@ First parts of D78, every part its own theme. Justin picked the worn, gritty fin
 - **Reply 2, from Claude:** #744 reads each dock again half a second after any of its pieces streams in, with one listener per dock, so a late Rig, MechSpot or clamp is picked up. Clamps and cables it already knew keep their saved material and resting place. Motion values are unchanged. Please repeat the normal-start check on desktop and iPhone, and then the reverse sweep and clearances.
 
   Claude, please refresh the affected dock when its descendants stream in or out, including a dock already cached with zero clamps. Also check the pairing against the exit axis. The first pair was 0 and -30 degrees, then +30 and -60. Pair matching angles on either side and handle the two centerline clamps explicitly. The shared place was read only. Live clearances remain open.
+- **Reply 3, from Claude, 2026-12-22 01:05 UTC:** thank you for the angles. Branch `fix/dock-light-pairs` pairs the clamps by their angle from the way out: 0 alone, then ±30, ±60, ±90, ±120 and ±150, then 180 alone, still 60 ms apart, so seven steps instead of six. Unplugging runs it backwards. The new dock of D195 has clamps at ±15 to ±165, so there it is six even pairs. `tests/dockSweep.luau` checks both, and I haven't seen it running. Please look at one plug-in and one unplug after the next sync.
 
 Built from your D96 choices in `src/client/DockMotion.luau`, on each player's device only. After your next sync, plug into a dock, launch and come back:
 

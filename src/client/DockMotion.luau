@@ -1,14 +1,18 @@
 --!strict
 -- Moves the hangar docks on this player's device, as the art director chose in HANDOFF D96. Looks only: collisions and
 -- the pilot prompt stay as they are.
--- - The 12 clamp lights around the turntable light up in opposed pairs when the dock's pilot plugs in, starting from
---   the way out, one pair every 60 ms. They go out in the opposite order when the mech comes back.
+-- - The 12 clamp lights around the turntable light up in mirrored pairs when the dock's pilot plugs in, starting from
+--   the way out, one step every 60 ms. A clamp right on the line of the way out lights up alone. They go out in the
+--   opposite order when the mech comes back.
 -- - The rig's two umbilicals pull their free ends 0.35 studs toward the harness in 0.18 seconds when the pilot plugs
 --   in, holding their gantry ends, and ease back in 0.32 seconds when they unplug.
 -- - The rig's emitter light pulses amber twice when the mech leaves the dock, then goes back to how it was.
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+
+local DockSweep = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("DockSweep"))
 
 local DockMotion = {}
 
@@ -64,32 +68,25 @@ local function light(clamp: Clamp, on: boolean)
 	end
 end
 
--- The clamps in opposed pairs, the pair nearest the way out first. The way out is where the dock's floor faces.
+-- The clamps in the order they light up, the step nearest the way out first. The way out is where the dock's floor
+-- faces.
 local function pairsOf(model: Instance, spot: BasePart): { { Clamp } }
-	type Placed = { clamp: Clamp, angle: number, side: number }
-	local clamps: { Placed } = {}
+	local clamps: { Clamp }, angles: { number } = {}, {}
 	for _, tick in model:GetDescendants() do
 		local part = if tick.Name == "Tick" then tick:FindFirstChild("Clamp") else nil
 		if part and part:IsA("BasePart") then
 			local at = spot.CFrame:PointToObjectSpace(part.Position)
-			local angle = math.atan2(at.X, -at.Z)
-			table.insert(clamps, {
-				clamp = { part = part, lights = lightsOf(part), material = part.Material },
-				angle = math.abs(angle),
-				side = math.sign(angle),
-			})
+			table.insert(clamps, { part = part, lights = lightsOf(part), material = part.Material })
+			table.insert(angles, math.atan2(at.X, -at.Z))
 		end
 	end
-	table.sort(clamps, function(a: Placed, b: Placed): boolean
-		return if math.abs(a.angle - b.angle) > 1e-3 then a.angle < b.angle else a.side < b.side
-	end)
 	local list: { { Clamp } } = {}
-	for index = 1, #clamps, 2 do
-		local pair = { clamps[index].clamp }
-		if clamps[index + 1] then
-			table.insert(pair, clamps[index + 1].clamp)
+	for _, step in DockSweep.steps(angles) do
+		local lit: { Clamp } = {}
+		for _, index in step do
+			table.insert(lit, clamps[index])
 		end
-		table.insert(list, pair)
+		table.insert(list, lit)
 	end
 	return list
 end
