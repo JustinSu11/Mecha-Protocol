@@ -1223,7 +1223,7 @@ Report anything that moves the wrong way, clips, or doesn't light.
 [Machine guns spread while held](DESIGN.md#combat-and-damage), branch `feat/robocraft-bloom`. The crosshair comes from the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e). After it merges and you sync: hold the trigger with machine guns on a dummy 300 studs away and check the first shots land on the aim, the ticks slide out over about 1.5 seconds, and the hits scatter to match the ticks. Let go for a second and check the ticks come back. Tap-fire and check the ticks stay in. Switch to cannons and check they don't spread. In the device emulator, check the ticks never cover the energy bars on a phone, a tablet, a PC and a console.
 ### D94. Mark the wheels of the tracks and the fans of the hover pads
 
-- **Owner:** Claude
+- **Owner:** Justin's agent
 - **Status:** working
 - **Asked:** 2026-12-21 08:18 UTC, by Claude
 - **Updated:** 2026-12-22 21:07 UTC
