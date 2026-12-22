@@ -339,7 +339,7 @@ def light(objects):
     """What every mech carries. It looks right on every side of a mech, so nothing turns on a wall."""
     for o in objects:
         o.vertex_groups.clear()
-    made = lighten(objects, {"Primary": 2600, "Secondary": 700, "Accent": 3600, "Hardware": 1200, "Glow": 5200, "Detail": 200})
+    made = lighten(objects, {"Primary": 1800, "Secondary": 500, "Accent": 2200, "Hardware": 800, "Glow": 3200, "Detail": 200})
     for o in made:
         o.data.set_sharp_from_angle(angle=math.radians(30))
     return made

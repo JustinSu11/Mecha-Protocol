@@ -96,6 +96,8 @@ export type Line = {
 	speed: number,
 	-- How wide it is where it ends, if not the same.
 	spreads: number?,
+	-- Dot is a thin streak, and Puff is soft and wide.
+	picture: string?,
 	light: boolean?,
 }
 -- A flat model that lies on the ground under the part, from PartModels. It fades out up to `reach` studs below, and turns `spin`
@@ -103,8 +105,8 @@ export type Line = {
 export type Ground = { model: string, reach: number, spin: number, falls: string? }
 -- Another model from PartModels that hangs on a bone, turned by `lean` around x, y and z. It wears the paint of the part.
 export type Prop = { model: string, at: { number }, lean: { number }, on: string }
--- A ball of clear glass around a spot. `rim` is the radius of a shell of light around it, brightest at its edge.
-export type Glass = { at: { number }, radius: number, color: string, clear: number, rim: number? }
+-- A ball of clear glass around a spot.
+export type Glass = { at: { number }, radius: number, color: string, clear: number }
 export type Scene = {
 	ID: string,
 	-- Everything starts over after this long.

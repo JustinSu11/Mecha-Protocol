@@ -18,7 +18,7 @@ from kit.shell import KEEL, SQUARE, shell
 
 GRADE = "Colossus"
 # How many triangles the model has that every mech carries. The whole one shows up close.
-PLAIN = 14000
+PLAIN = 9000
 # Weathered steel, the snow on the rock, brass, black steel and pine green. The rock is a darker share of the snow.
 COLORS = ("#5a5a55", "#dfe6ea", "#9a7b45", "#16171a", "#2f4a2c")
 GLOW = "#c2e2e8"
@@ -26,7 +26,7 @@ GLOW = "#c2e2e8"
 MATERIALS = {"Secondary": "Slate", "Detail": "SmoothPlastic"}
 
 # Browner than it should look, because daylight in Roblox turns brown rock gray.
-ROCK = (0.34, 0.2, 0.11)
+ROCK = (0.62, 0.28, 0.13)
 
 TAU = math.tau
 X, Y = Vector((1, 0, 0)), Vector((0, 1, 0))
@@ -62,7 +62,7 @@ def stone(point, facing):
     band = 0.6 * wander(Vector((layer * 1.3, 1, 2)), 1) + 0.4 * wander(Vector((layer * 3.7, 5, 2)), 1)
     grain = wander(point, 3)
     look = tuple(c * (0.42 + 0.83 * band) * (0.8 + 0.4 * grain) for c in ROCK)
-    moss = (facing.z - 0.35) / 0.45 * 0.85 * max(0, min(1, (12 - point.z - 3 * wander(point, 1)) / 4))
+    moss = (facing.z - 0.35) / 0.45 * 0.55 * max(0, min(1, (12 - point.z - 3 * wander(point, 1)) / 4))
     look = mix(look, (0.075, 0.11, 0.05), moss)
     high = max(0, min(1, (point.z + 3.5 * wander(point, 0.8) - 9.5) / 3.5))
     return mix(look, (1, 1, 1), high * max(0, min(1, (facing.z + 0.3 * grain + 0.1) / 0.45)))
@@ -72,7 +72,8 @@ def falls(point, _facing):
     """White streaks in the water."""
     streak = wander(Vector((point.x * 3.1 - point.z * 0.9, point.z * 0.55, point.y * 2)), 1)
     much = max(0.12, min(1, (streak - 0.25) / 0.5))
-    return much**1.7, much**1.05, much
+    # Close together, because Roblox draws Neon with much more contrast by day.
+    return 0.32 + 0.24 * much, 0.29 + 0.13 * much, 0.31 + 0.07 * much
 
 
 SHADES = {"Secondary": stone, "Glow": falls}
@@ -88,7 +89,7 @@ def fine_stone(points, facing, base):
     band = 0.6 * line(layer * 1.3, 1, 2) + 0.4 * line(layer * 3.7, 5, 2)
     rough = 0.5 * grain(points, 3) + 0.5 * grain(points, 9)
     found = np.array(ROCK) * ((0.42 + 0.83 * band) * (0.8 + 0.4 * rough))[:, None]
-    moss = between(0.35, 0.8, facing[:, 2]) * between(12, 8, points[:, 2] + 3 * grain(points)) * 0.85
+    moss = between(0.35, 0.8, facing[:, 2]) * between(12, 8, points[:, 2] + 3 * grain(points)) * 0.55
     found = blend(found, np.array([0.13, 0.19, 0.085]) * (0.7 + 0.7 * rough)[:, None], moss)
     snow = between(9.5, 13, points[:, 2] + 3.5 * grain(points, 0.8)) * between(-0.1, 0.35, facing[:, 2] + 0.3 * rough)
     found = blend(found, (0.7, 0.72, 0.74), snow * 0.9)
@@ -99,7 +100,7 @@ def fine_stone(points, facing, base):
 def fine_falls(points, _facing, _base):
     x, y, z = points.T
     streak = 0.55 * grain(np.stack([x * 3.1 - z * 0.9, z * 0.55, y * 2], 1)) + 0.45 * grain(np.stack([x * 7, z * 1.4, y * 5], 1))
-    return blend((0.05, 0.3, 0.36), (1, 1, 1), between(0.36, 0.72, streak))
+    return blend((0.32, 0.29, 0.31), (0.56, 0.42, 0.38), between(0.36, 0.72, streak))
 
 
 FINE = {"Secondary.Shin": (fine_stone, 19500, True), "Secondary.Foot": (fine_stone, 5000, True), "Glow": (fine_falls, 9000)}

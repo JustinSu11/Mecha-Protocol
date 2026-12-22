@@ -13,7 +13,7 @@ from kit.scratch import arc, lug, share, wander
 
 GRADE = "God"
 # How many triangles the model has that every mech carries. The whole one shows up close.
-PLAIN = 14000
+PLAIN = 9000
 # Pale stone, weathered stone, gold and black steel.
 COLORS = ("#a9a294", "#8d867a", "#b98d3c", "#1b1b20", "#6d675d")
 GLOW = "#e6d9c4"

@@ -116,7 +116,7 @@ local function puffs(
 	}
 end
 
--- A soft ray that gets wider and fades out. It runs from its far end back to the light, because the picture of the dot is brightest
+-- A soft ray that gets wider and fades out. It runs from its far end back to the light, because the picture of the puff is thickest
 -- in its middle, and only the first half of it is on the ray.
 local function ray(from: { number }, to: { number }, color: string, wide: number, clear: number): ShowpieceKit.Line
 	return {
@@ -129,6 +129,7 @@ local function ray(from: { number }, to: { number }, color: string, wide: number
 		clear = { clear, clear },
 		streaks = 0.5,
 		speed = 0,
+		picture = "Puff",
 	}
 end
 
@@ -270,7 +271,8 @@ law.air = {
 	halo({ 0, 0, -14.7 }, "core", 7, 0.86),
 	motes({ 0, 0, -0.8 }, "warm", 4, { 0.9, 1.6 }, 180, "Top"),
 }
-law.lamps = { { at = { 0, 0, -0.8 }, color = "core", reach = 10, bright = 3, beats = true } }
+-- It ends before the mech, which is 6 studs away.
+law.lamps = { { at = { 0, 0, -0.8 }, color = "core", reach = 6, bright = 4, beats = true } }
 
 -- Red Banner launcher: four torn banners stream back from the poles around the breech and sway a little.
 local banner = scene(
@@ -314,7 +316,7 @@ local elephant = scene(
 elephant.bones = { LampA = { at = { 5, 11.4, -5.7 } }, LampB = { at = { -5, 11.4, -5.7 } } }
 elephant.meshes = { ["Body_Accent.LampA"] = "LampA", ["Body_Accent.LampB"] = "LampB" }
 elephant.air = { halo({ 5, 7.5, -5.7 }, "core", 4.6, 0.4, "LampA"), halo({ -5, 7.5, -5.7 }, "core", 4.6, 0.4, "LampB") }
-elephant.lamps = { { at = { 7, 8, -6.5 }, color = "warm", reach = 18, bright = 1.6, beats = true } }
+elephant.lamps = { { at = { 7, 8, -6.5 }, color = "warm", reach = 13, bright = 1.2, beats = true } }
 
 -- Living Mountain leg: water runs down both sides of the rock, and mist stands where it lands.
 local falls = scene(
@@ -353,12 +355,12 @@ for _, side in { 1, -1 } do
 			out = pull,
 			into = pull,
 			wide = { a[4], b[4] },
-			clear = { 0.35, 0.35 },
+			clear = { 0.6, 0.6 },
 			dots = long / 2.2,
 			-- Six studs a second everywhere.
 			runs = 6 / 2.2,
-			bright = 1.2,
-			shines = 0.5,
+			bright = 1,
+			shines = 0.1,
 			light = i == 2 or i == 4,
 		})
 	end
@@ -501,8 +503,8 @@ for i, radius in { 7.5, 8.6, 9.6 } do
 		light = i == 2,
 	})
 end
--- The air around the world, and two veils of dust that follow the pieces down the blade.
-world.glass = { at = WORLD, radius = 6.6, color = "core", clear = 0.94, rim = 7.4 }
+-- The glass over the world, and two veils of dust that follow the pieces down the blade.
+world.glass = { at = WORLD, radius = 6.6, color = "core", clear = 0.94 }
 local veils: { ShowpieceKit.Band } = {}
 world.bands = veils
 for i, out in { 14.6, 16.4 } do
@@ -518,10 +520,26 @@ for i, out in { 14.6, 16.4 } do
 		dots = 1,
 		runs = 0,
 		bright = 1,
-		shines = 0.4,
+		shines = 0.1,
 	})
 end
 world.air = {
+	-- The haze around the world. Its middle is behind the world, so only the soft edge shows.
+	{
+		name = "Haze",
+		picture = "Puff",
+		color = "core",
+		clear = 0.72,
+		at = WORLD,
+		rate = 4,
+		lasts = { 2, 2 },
+		size = { 19, 19 },
+		speed = { 0, 0 },
+		spread = 0,
+		shines = true,
+		covers = true,
+		light = true,
+	},
 	-- Embers that sink along the blade.
 	motes({ 7.5, 6.5, 0 }, "warm", 5, { 0.4, 1.2 }, 70, "Bottom", { 0.9, -1.6, 0 }),
 }

@@ -111,6 +111,7 @@ function FullSkin.lay(block: BasePart, skin: Model): Cover
 		local place = plainRoot.CFrame:ToObjectSpace(like.CFrame)
 		local off = place:ToObjectSpace(fullRoot.CFrame:ToObjectSpace(fine.CFrame))
 		made.Color, made.Material, made.MaterialVariant = under.Color, under.Material, under.MaterialVariant
+		made.CastShadow = under.CastShadow
 		made.Anchored, made.Massless = false, true
 		made.CanCollide, made.CanTouch, made.CanQuery = false, false, false
 		made.CFrame = under.CFrame * off

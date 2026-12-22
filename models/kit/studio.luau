@@ -199,7 +199,8 @@ local function build(spec): Model
 		end
 		part.Anchored = true
 		part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
-		part.CastShadow = channel ~= "Detail" and channel ~= "Glow"
+		-- models/kit/build.py marks the meshes that a shadow doesn't need.
+		part.CastShadow = channel ~= "Detail" and channel ~= "Glow" and not mesh.flat
 		local folder = model:FindFirstChild(channel) or Instance.new("Folder")
 		folder.Name = channel
 		folder.Parent = model
