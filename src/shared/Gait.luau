@@ -2,27 +2,27 @@
 -- How legs step and wheels turn as a mech moves. Looks only: it never changes speed, hits or balance.
 local Gait = {}
 
--- How far a foot lands in front of its hip, how high it lifts, and how far it tucks up in the air.
--- All three are shares of the leg's length.
+-- How far a foot lands in front of its hip and how high it lifts. Both are shares of the leg's length.
 Gait.STEP = 0.36
-Gait.LIFT = 0.18
-Gait.TUCK = 0.12
+Gait.LIFT = 0.26
 -- How far a mech's body drops when a foot lands, as a share of the leg's length, and how far it leans toward that
--- foot, in radians. Both are for a walking step.
-Gait.DIP = 0.07
-Gait.LEAN = math.rad(2)
+-- foot, in radians. Both are for a walking step. The body stays level, and only a landing after a jump, `LANDING`,
+-- drops it far.
+Gait.DIP = 0.01
+Gait.LEAN = math.rad(0.3)
+Gait.LANDING = 0.07
 -- The body also lags behind when its mech speeds up, stops or gets shoved, like a load on springs. This is how far it
 -- would lean, in radians, if the mech changed its speed by 1 stud a second all at once, and the most it ever leans.
-Gait.SWAY = math.rad(9) / 60
+Gait.SWAY = math.rad(3) / 60
 Gait.MOST_LEAN = math.rad(8)
 -- The body bounces like a weight on a spring: how fast it swings, in radians per second, and how quickly that dies
 -- down, where 1 would stop it without a single swing back. A mech with a `heft` over 1 swings slower, as a heavier
 -- weight on the same spring would.
 local BOUNCE, DAMPING = 12, 0.5
--- The share of a step that a foot spends on the ground. Over half, so a mech always has a foot down.
-local DUTY = 0.6
+-- The share of a step that a foot spends on the ground. A foot holds still for most of it and then whips forward.
+local DUTY = 0.8
 -- How far a foot tips, in radians: toes up when the heel lands and heel up when it pushes off.
-local ROLL = math.rad(25)
+local ROLL = math.rad(14)
 -- The foot is flat between these shares of its time on the ground.
 local FLAT_FROM, FLAT_UNTIL = 0.25, 0.7
 -- The most a leg slides out, as a share of its length, to keep a foot planted at the end of a long step.
@@ -91,7 +91,7 @@ function Gait.step(phase: number): (number, number, number)
 	local slope = -2 * (1 - DUTY) / DUTY
 	local square, cube = done * done, done * done * done
 	local reach = 6 * square - 4 * cube - 1 + (2 * cube - 3 * square + done) * slope
-	return reach, math.sin(math.pi * square), ROLL * (2 * ease(done) - 1)
+	return reach, math.sin(math.pi * done), ROLL * (2 * ease(done) - 1)
 end
 
 -- How far from its hip a leg can put its ankle when it slides all the way out.
