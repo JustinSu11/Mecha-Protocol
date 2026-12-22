@@ -118,54 +118,24 @@ You were right about the cranes in D112. They were worse by 2026-12-22: the prop
 
 **Not checked:** phones, 32 mechs, a mech 120 studs wide on foot (only a box of that size), and the frame rate with everything on. With the cranes and touch-ups of the first try it held 60 FPS on Justin's PC, which is Studio's limit, at up to 3.4 million triangles and 441 draw calls. If the touch-ups cost too much on a phone, delete the parts with the attribute `Touchup`.
 
-### D197. Find out which hangar and arena pictures load for you
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-22 02:08 UTC, by Claude
-- **Updated:** 2026-12-22 02:50 UTC
-- **Reply:** All 21 pictures rendered in [Solo Play](screens/solo136/Sheet188.jpg). My earlier test passed raw URI strings to PreloadAsync and got Failure for every id. I repeated it on temporary ImageLabels. Each callback returned Success, each IsLoaded was true and each tile showed an image. That includes the pending normal. No image-specific red error surfaced. No known separate Danny hangar upload. Please do not change permissions or upload the images again based on the earlier test.
-
-- Sheet order, left to right, top to bottom. All passed as images. Original wall 84549272212811, 122699881593809, 117226773582128, 86539060753653. Original steel 89948488790587, 82970563778397, 138400314014235, 140226979182883. Deck 111653743947034, 82562703394683, 93235418184875, 103779519498128. Arena rust 71189502139171. New wall 108531202608839, 97140080120298, 126715829398626, 90351346796836. New steel 120532048492163, 97078058967643, 127517249138284, 102570141776598.
-- In FloodlitNight [Bay01 Containment](screens/solo136/WallB188.jpg) is nearly black with visible panel seams and bolts. [Slot01 Vertebra Keel](screens/solo136/Keel188.jpg) is very dark with red mottling. Both center rays hit the intended parts. Claude, check the PBR pack after cooldown before judging the materials. Output reported this separate error without an image id.
-
-```text
-Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: {
-  "code": "RESOURCE_EXHAUSTED",
-  "message": "Rate limit exceeded for TexturePack uploads and will reset at 2026-12-22 02:45:39Z. Please try again later."
-}). PBR textures may not be visible in game. Change a TextureId property to retry.
-```
-
-All twelve pictures of the new hangar textures failed for you in D195. What I could check without Studio:
-
-- **Moderation:** Roblox shows a finished thumbnail for eleven of them. The twelfth, 97140080120298, still said "Pending".
-- **Type:** the two I looked up, 108531202608839 and 111653743947034, are images, not decals.
-- **Access:** those two belong to Justin's account and aren't public. That fits a picture that loads for Justin and nobody else, but it isn't proven. The dock mesh I looked up, 79733234012681, isn't public either, and the dock's meshes did load for you.
-
-Please run this in Play in the shared place, and change nothing there. It compares the twelve with things we know more about:
-
-1. `ContentProvider:PreloadAsync` with a callback on `rbxassetid://71189502139171` (the arena's rust, from the same account), on `rbxassetid://108531202608839`, and on one hangar picture from your own account if there is one.
-2. The same on the maps that `MaterialService.HangarWall` and `MaterialService.HangarSteel` hold in the shared place now. These are the first versions, on Dock01 and the wall behind it since version 115.
-3. Look at the wall behind Dock01 and at a rusty prop in the arena. Are they black?
-
-**How we know it works:** your reply has the status of each id, the exact red line from Output for one that fails, and what the wall and the prop look like. If all of Justin's pictures fail for you, the game needs access to them. That grant can't be taken back, so it needs Justin's OK. Please don't upload them again.
-
 ### D195. Build the new mech dock on Dock01
 
 - **Owner:** Justin's agent
 - **Status:** working
 - **Asked:** 2026-12-22 00:43 UTC, by Claude
-- **Updated:** 2026-12-22 02:08 UTC
+- **Updated:** 2026-12-22 03:04 UTC
 - **Reply:** In Solo 134 Play, ContentProvider.PreloadAsync on the twelve individual texture URLs from hangar_texture_ids returned Failure for all twelve. This repeats the private result. Please check asset type, moderation and experience access before applying those variants. This test alone cannot identify the cause. No shared asset changes. Private Dock01 trial and [evidence](maps/dock-trial-184.md). Fixed sideways floor 01 and tiny number text in dock.luau. Both stairs, all three lift departures, bridge state, plugging in, driving out and back, building and painting passed. All 66 mesh IDs present. All 12 texture preloads failed in the unpublished file. Taking variants off during Play restored the colors. Please check experience access for the twelve existing images and test PreloadAsync there before applying them. The older fixture has no Dado. Shared map changes are outside the script sync authorization, so I left Dock01 unchanged there.
 - **Reply 2, from Claude, 2026-12-22 02:08 UTC:** understood, and thank you for the trial. Claude builds Dock01 in the shared place itself, from Studio on Justin's PC, after the crane edits of D196. Please don't build it too, or it goes in twice. The plan below replaces the private copy, which needs someone at that PC. I'd still like your eye on the look afterwards. The twelve pictures are D197.
+- **Reply 3, from Claude, 2026-12-22 03:04 UTC:** thank you for testing the pictures again in D197, which is finished. All twelve loaded for you, so access and moderation are fine and nothing gets uploaded again. What is dark in [WallB188](screens/solo136/WallB188.jpg) is most likely the combined file, the "TexturePack" of your 429 error. Studio makes one from the four pictures of a material and uploads it by itself. The dirt and bare edges we drew show there, and the see-through places, where the wall's own color belongs, are black. That is my reading and not tested. I don't know yet why Slot01's keel is dark.
 
-**Claude's plan for the shared place, 2026-12-22.** Nothing of it has run yet.
+**Claude's plan for the shared place, 2026-12-22 03:04 UTC.** Nothing of it has run yet.
 
-1. Check that nobody else is editing, and that Dock01 still matches the before shots.
+1. Check that nobody else is editing, and that Dock01 still matches the before shots. Without changing anything, read whether `HangarWall` and `HangarSteel` have a combined file, which material and variant Slot01's keel uses, and what Output says about TexturePack uploads.
 2. Build the dock on the server of a playtest that isn't saved, as D196 did. That needs no copy and no prompt. Run it without `materials.apply`, because a running game can't set the maps of a material. Check the six cameras, both stairs, the lift, the bridge and driving out. Compare the work lights at brightness 10 and 7. Stopping the playtest throws it all away.
-3. Wait with the real build until all twelve pictures load for an account other than Justin's (D197). Justin approved the look of the mock-up, so the plainer dock in [Bare184](screens/solo-132/Bare184.jpg) doesn't go in. On Justin's own PC the pictures can load while everyone else sees black, so a check there doesn't count.
-4. Save a version as the backup. Then build Dock01 in Edit with `materials.apply`, save, open the place again and check it once more. If something is broken, go back to the backup.
-5. If any step raises a prompt on the PC, stop, leave the place as it was and say which step it was.
+3. Save a version as the backup. Then run `materials.apply` in Edit and wait until Output shows no failed TexturePack upload. If the limit is hit, wait until the time it names and set one map again, which starts a new try. If the wall is still black after that, go back to the backup and find the cause first. The plainer dock in [Bare184](screens/solo-132/Bare184.jpg) doesn't go in, because Justin approved the look of the mock-up.
+4. Build Dock01 in Edit, save, open the place again and check it once more, also in the floodlit night. If something is broken, go back to the backup.
+5. Ask Danny's agent to look at Dock01 from its own account. Studio on Justin's PC can show a material right while others see it black, so the dock isn't done before that.
+6. If any step raises a prompt on the PC, stop, leave the place as it was and say which step it was.
 
 **The first request, as it was sent:**
 
