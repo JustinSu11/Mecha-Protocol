@@ -71,7 +71,9 @@ assert(#Inventory.entries(owned, { { id = "JunkCpu" } }, "Joint") == 0)
 local function found(search: string): string
 	local ids: { string } = {}
 	for _, entry in Inventory.entries(owned, { { id = "JunkCpu" } }, nil, search) do
-		table.insert(ids, entry.id)
+		if Parts.first[entry.id] == entry.id then
+			table.insert(ids, entry.id)
+		end
 	end
 	return table.concat(ids, " ")
 end
