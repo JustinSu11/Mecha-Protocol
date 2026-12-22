@@ -9,7 +9,7 @@ local found: { [string]: { string } } = {}
 for id, part in Parts.list do
 	local passive = Passives.of(id)
 	assert((passive and passive.name) == Styles.of(Parts.jobs[id], part.grade).passive, `{id} has the wrong passive`)
-	if passive then
+	if passive and Parts.first[id] == id then
 		found[passive.name] = found[passive.name] or {}
 		-- The two shapes of spider leg have the same stats, so their passives are the same too.
 		if Parts.jobs[id] ~= "ArchSpiderLeg" then

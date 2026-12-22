@@ -53,11 +53,12 @@ function StoreScreen.start()
 	local menu = HangarMenu.create("Shop", 0, true, true)
 	local panel = menu.panel
 
-	local jobs: { string } = {}
-	for job in Grades.parts do
-		table.insert(jobs, job)
+	-- The parts of the grade on the screen. One card shows each, so the grade with the most parts needs the most cards.
+	local ids = Parts.ofGrade(1)
+	local mostCards = 0
+	for at = 1, HIGHEST_GRADE do
+		mostCards = math.max(mostCards, #Parts.ofGrade(at))
 	end
-	table.sort(jobs)
 
 	local grade = 1
 	local kind: Parts.Kind? = nil
@@ -86,7 +87,14 @@ function StoreScreen.start()
 	local kindChips: { [string]: TextButton } = {}
 	local partsTitle = Ui.section(panel, "Parts", 34)
 	local cardGrid = Ui.cards(panel, 35)
-	local cards: { [string]: Ui.Item } = {}
+	local cards: { Ui.Item } = {}
+
+	-- Whether a card is on the screen, or less than a screen away from it. Only those build their 3D windows, because a
+	-- grade can have a hundred parts.
+	local function isNear(item: GuiObject): boolean
+		local top, room = item.AbsolutePosition.Y - panel.AbsolutePosition.Y, panel.AbsoluteSize.Y
+		return top < room * 2 and top + item.AbsoluteSize.Y > -room
+	end
 
 	local function refresh()
 		local id = picked
@@ -141,12 +149,15 @@ function StoreScreen.start()
 			Ui.tint(chip, if name == (kind or "All") then "Picked" else "Plain")
 		end
 		local held = Ui.scrap()
-		for job, card in cards do
-			local cardId = Grades.names[grade] .. job
-			local listed = Parts.list[cardId]
-			card.button.Visible = not kind or listed.kind == kind
+		for at, card in cards do
+			local cardId = ids[at]
+			local listed = cardId and Parts.list[cardId]
+			card.button.Visible = listed ~= nil and (not kind or listed.kind == kind)
+			if not listed then
+				continue
+			end
 			-- A hidden page doesn't build its 3D windows.
-			if isHome and card.button.Visible and menu.isShown() then
+			if isHome and card.button.Visible and menu.isShown() and isNear(card.button) then
 				PartPreview.part(card.view, cardId)
 			end
 			Ui.grade(card, listed.grade)
@@ -202,6 +213,7 @@ function StoreScreen.start()
 		gradeButtons[at] = chip
 		chip.Activated:Connect(function()
 			grade = at
+			ids = Parts.ofGrade(at)
 			refresh()
 		end)
 	end
@@ -218,11 +230,11 @@ function StoreScreen.start()
 	for order, name in KINDS do
 		addChip(name, order, name)
 	end
-	for order, job in jobs do
-		local card = Ui.item(cardGrid, order)
-		cards[job] = card
+	for at = 1, mostCards do
+		local card = Ui.item(cardGrid, at)
+		cards[at] = card
 		card.button.Activated:Connect(function()
-			local id = Grades.names[grade] .. job
+			local id = ids[at]
 			picked = id
 			have, spare, message = 0, 0, ""
 			panel.CanvasPosition = Vector2.zero

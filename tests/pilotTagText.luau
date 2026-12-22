@@ -26,3 +26,8 @@ assert(looking[1] == "Moth" and looking[2] == "Clone #204 · Level 17 · 3,340 P
 local sneaky = PilotTagText.write("<b>A&B</b>", 1, nil, "<i>")
 assert(string.find(sneaky, "&lt;b&gt;A&amp;B&lt;/b&gt;", 1, true), "a name is shown as it was typed")
 assert(string.find(sneaky, "[&lt;i&gt;]", 1, true), "a clan tag is shown as it was typed")
+
+-- Danny's agent measured a name of twenty W and the tag RUST in Studio, 2026-12-21: 378 pixels wide and 44 high with a
+-- title and a clone number. A tag of four W is up to 30 pixels wider than RUST. None of it may be cut off.
+assert(PilotTagText.WIDTH >= 378 + 30, "the longest name and tag fit on their line")
+assert(PilotTagText.HEIGHT >= 44, "all three lines fit")
