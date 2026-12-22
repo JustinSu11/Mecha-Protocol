@@ -20,7 +20,7 @@ PLAIN = 9000
 # Thick grey-brown hide, ivory, brass, black steel and red cloth. The steel of the tiles is a darker share of the ivory.
 COLORS = ("#5a4e42", "#d9c9a3", "#8f6526", "#17171a", "#5a1519")
 # Roblox draws Neon with much more contrast by day, so a warm flame starts out pink.
-GLOW = "#ff9272"
+GLOW = "#f2704a"
 # Hide, ivory and cloth don't shine like metal.
 MATERIALS = {"Primary": "SmoothPlastic", "Secondary": "SmoothPlastic", "Detail": "Fabric"}
 
