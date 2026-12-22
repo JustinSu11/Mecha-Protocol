@@ -16,10 +16,11 @@ from kit.shell import KEEL, SQUARE, shell
 
 GRADE = "God"
 # How many triangles the model has that every mech carries. The whole one shows up close.
-PLAIN = 14000
+PLAIN = 7500
 # White paint, bright steel, gold and black steel.
 COLORS = ("#d8d2c4", "#b9b3a5", "#b98a37", "#17181b", "#5a564c")
-GLOW = "#ffc256"
+# Roblox draws Neon with much more contrast by day, so a warm gold starts out pink.
+GLOW = "#ff9676"
 
 TAU = math.tau
 Y = Vector((0, 1, 0))

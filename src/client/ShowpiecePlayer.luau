@@ -25,8 +25,9 @@ local PICTURES: { [string]: string } = {
 }
 -- A bent beam that is this much longer than its radius at both ends draws half a circle.
 local HALF_CIRCLE = 4 / 3
--- How much of a soft light adds up. The rest covers what is behind it, so that it also shows in front of a bright sky.
-local COVERS = 0.4
+-- How much of a soft light adds up. The rest covers what is behind it, so that it also shows in front of a bright sky. At 0.4, red
+-- light in front of the sky was still a pale pink.
+local COVERS = 0.1
 local SIDES: { [string]: Enum.NormalId } = {
 	Front = Enum.NormalId.Front,
 	Back = Enum.NormalId.Back,
@@ -222,6 +223,7 @@ local function addLine(look: ShowpieceKit.Line, colors: ShowpieceKit.Colors, hol
 	made.Segments = 1
 	made.Width1 = look.spreads or look.wide
 	made.Transparency = NumberSequence.new(look.clear[1], look.clear[2])
+	made.Texture = PICTURES[look.picture or "Dot"]
 	made.TextureMode = Enum.TextureMode.Wrap
 	made.TextureLength = (to - from).Magnitude / look.streaks
 	made.TextureSpeed = look.speed / made.TextureLength
@@ -299,12 +301,14 @@ local function addProp(prop: ShowpieceKit.Prop, skin: Model, holder: Part, loose
 	made.Parent = holder
 end
 
-local function ballOf(look: ShowpieceKit.Glass, radius: number, colors: ShowpieceKit.Colors, holder: Part): Part
+local function addGlass(look: ShowpieceKit.Glass, colors: ShowpieceKit.Colors, holder: Part)
 	local made = Instance.new("Part")
 	made.Name = "Glass"
 	made.Shape = Enum.PartType.Ball
-	made.Size = Vector3.one * 2 * radius
+	made.Size = Vector3.one * 2 * look.radius
 	made.Color = rgb(colors[look.color])
+	-- Roblox doesn't draw see-through things behind its own Glass, and the effect is inside this one.
+	made.Material, made.Transparency, made.Reflectance = Enum.Material.SmoothPlastic, look.clear, 0.2
 	made.Massless, made.CastShadow = true, false
 	made.CanCollide, made.CanTouch, made.CanQuery = false, false, false
 	made.CFrame = holder.CFrame * CFrame.new(vector(look.at))
@@ -312,16 +316,6 @@ local function ballOf(look: ShowpieceKit.Glass, radius: number, colors: Showpiec
 	joint.Part0, joint.Part1, joint.C0 = holder, made, CFrame.new(vector(look.at))
 	joint.Parent = made
 	made.Parent = holder
-	return made
-end
-
-local function addGlass(look: ShowpieceKit.Glass, colors: ShowpieceKit.Colors, holder: Part)
-	local made = ballOf(look, look.radius, colors, holder)
-	-- Roblox doesn't draw see-through things behind its own Glass, and the effect is inside this one.
-	made.Material, made.Transparency, made.Reflectance = Enum.Material.SmoothPlastic, look.clear, 0.2
-	if look.rim then
-		ballOf(look, look.rim, colors, holder).Material = Enum.Material.ForceField
-	end
 end
 
 -- Puts the scene on a part. It moves only while it is in `shown`.

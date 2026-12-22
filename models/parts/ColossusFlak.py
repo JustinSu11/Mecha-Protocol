@@ -14,7 +14,7 @@ from kit.shell import KEEL, SQUARE, shell
 
 GRADE = "Colossus"
 # How many triangles the model has that every mech carries. The whole one shows up close.
-PLAIN = 13000
+PLAIN = 7500
 # Storm grey steel, pale steel, copper, black steel and old copper.
 COLORS = ("#3a4048", "#7f868d", "#b06a3a", "#15171b", "#7d5a40")
 # The brightest lightning. The clouds are darker and bluer.

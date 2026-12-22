@@ -15,7 +15,7 @@ from kit.scratch import lug, share, wander
 
 GRADE = "Cataclysm"
 # How many triangles the model has that every mech carries. The whole one shows up close.
-PLAIN = 12000
+PLAIN = 9000
 SAND = "#b39a78"
 STEEL = "#5d6157"
 COLORS = (SAND, SAND, STEEL, STEEL, "#8a5a3c")

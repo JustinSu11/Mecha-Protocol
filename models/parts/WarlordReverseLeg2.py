@@ -16,10 +16,11 @@ from kit.shell import KEEL, SQUARE, shell
 
 GRADE = "Warlord"
 # How many triangles the model has that every mech carries. The whole one shows up close.
-PLAIN = 15000
+PLAIN = 9000
 # Thick grey-brown hide, ivory, brass, black steel and red cloth. The steel of the tiles is a darker share of the ivory.
 COLORS = ("#5a4e42", "#d9c9a3", "#8f6526", "#17171a", "#5a1519")
-GLOW = "#ff8f2e"
+# Roblox draws Neon with much more contrast by day, so a warm flame starts out pink.
+GLOW = "#ff9272"
 # Hide, ivory and cloth don't shine like metal.
 MATERIALS = {"Primary": "SmoothPlastic", "Secondary": "SmoothPlastic", "Detail": "Fabric"}
 

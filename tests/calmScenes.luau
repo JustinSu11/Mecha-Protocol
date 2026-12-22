@@ -196,6 +196,11 @@ stage.run(0.5)
 local weld = falls.block:FindFirstChild("Showpiece"):FindFirstChildWhichIsA("Weld")
 assert(weld.Part0 == shin, "The water stays behind when the leg bends")
 
+-- The light in the cannon ends before the mech, on whatever side it hangs. In Studio it left an orange spot there.
+for _, lamp in ShowpieceScenes.GodCannon.lamps do
+	assert(lamp.to or lamp.reach <= Parts.list.GodCannon.size[1] / 2, "The cannon lights up the mech behind it")
+end
+
 -- Only the closest eight play, and three on a phone.
 local crowd = {}
 for i = 1, 20 do

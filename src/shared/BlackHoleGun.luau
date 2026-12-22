@@ -197,7 +197,7 @@ BlackHoleGun.air = {
 	},
 } :: { ShowpieceKit.Air }
 BlackHoleGun.lamps = {
-	{ at = { 0, 5, 8.5 }, color = "core", reach = 12, bright = 3, beats = true },
+	{ at = { 0, 5, 8.5 }, color = "core", reach = 8, bright = 3, beats = true },
 } :: { ShowpieceKit.Lamp }
 
 return BlackHoleGun

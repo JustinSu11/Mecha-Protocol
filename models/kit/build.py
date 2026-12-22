@@ -30,7 +30,11 @@ VIEWS = {
 
 WIDE, HIGH = 1400, 800
 # A mesh with fewer triangles than this keeps them all.
-SMALL = 500
+SMALL = 300
+# A loose bit smaller than this many studs, such as a rivet, is under two pixels wide from where a player sees another mech.
+TINY = 0.6
+# The meshes that throw a part's shadow cover this share of its outline together. The others only cost time.
+SHADOW = 0.9
 # How many pixels a stud is wide at 250 and at 800 studs, on a screen 1080 high with Roblox's usual 70 degree view.
 FAR = {distance: 1080 / (2 * distance * math.tan(math.radians(35))) for distance in (250, 800)}
 
@@ -206,19 +210,78 @@ def export(out, folder, name):
     )
 
 
+def without_bits(data):
+    """The same mesh without its tiniest loose bits. One made of nothing else keeps them."""
+    # Only there after bpy, when Blender runs as a Python module.
+    import bmesh
+
+    mesh = bmesh.new()
+    mesh.from_mesh(data)
+    left, tiny = set(mesh.verts), []
+    while left:
+        bit, new = set(), [left.pop()]
+        while new:
+            point = new.pop()
+            bit.add(point)
+            near = {e.other_vert(point) for e in point.link_edges} & left
+            left -= near
+            new += near
+        if max(max(v.co[i] for v in bit) - min(v.co[i] for v in bit) for i in range(3)) < TINY:
+            tiny += bit
+    if len(tiny) < len(mesh.verts):
+        bmesh.ops.delete(mesh, geom=tiny, context="VERTS")
+    made = data.copy()
+    mesh.to_mesh(made)
+    mesh.free()
+    return made
+
+
 def thinner(objects, limit):
-    """Takes points out of the meshes until the whole model has about `limit` triangles. Small meshes stay as they are."""
+    """Takes the tiniest bits off, then points out of the meshes, until the whole model has about `limit` triangles. Small meshes
+    stay as they are."""
+    for o in objects:
+        o.data = without_bits(o.data)
     counts = {o: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objects}
     big = {o: count for o, count in counts.items() if count > SMALL}
     share = (limit - sum(counts.values()) + sum(big.values())) / max(1, sum(big.values()))
     for o, count in big.items() if share < 1 else ():
-        o.data = o.data.copy()
         bpy.context.view_layer.objects.active = o
         own = o.modifiers.new("thinner", "DECIMATE")
         own.ratio = max(share, SMALL / count)
         bpy.ops.object.modifier_apply(modifier=own.name)
         # Flat plates stay flat.
         o.data.set_sharp_from_angle(angle=math.radians(35))
+
+
+def outline(o, axis):
+    """Which spots of a grid this mesh covers, seen along an axis. Three spots a stud."""
+    mesh = o.data
+    mesh.calc_loop_triangles()
+    points = np.array([v.co for v in mesh.vertices])[np.array([t.vertices for t in mesh.loop_triangles])]
+    a, b, c = np.delete(points, axis, 2).transpose(1, 0, 2)
+    seen, steps = np.zeros((180, 180), bool), 24
+    for i in range(steps + 1):
+        for j in range(steps + 1 - i):
+            spots = ((a + (b - a) * i / steps + (c - a) * j / steps) * 3 + 90).astype(int).clip(0, 179)
+            seen[spots[:, 0], spots[:, 1]] = True
+    return seen
+
+
+def shadows(objects):
+    """Picks the few meshes that throw the shadow, for each stiff piece of the part. studio.py passes it on."""
+    pieces = {}
+    for o in objects:
+        name = o.name.split(".")[-1]
+        pieces.setdefault(name if name in ("Thigh", "Shin", "Foot") else "", []).append(o)
+    for piece in pieces.values():
+        seen = {o: np.stack([outline(o, axis) for axis in range(3)]) for o in piece}
+        whole, have = np.any(list(seen.values()), axis=0), np.zeros((3, 180, 180), bool)
+        for o in piece:
+            o["shadow"] = False
+        while have.sum() < SHADOW * whole.sum():
+            most = max(piece, key=lambda o: (seen[o] & ~have).sum())
+            most["shadow"] = True
+            have |= seen[most]
 
 
 def main():
@@ -269,6 +332,8 @@ def main():
         counts = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objects}
         print("KIT", name, "light", sum(counts.values()), counts)
     whole = [o.data for o in objects]
+    if hasattr(module, "PLAIN") or hasattr(module, "light"):
+        shadows(objects)
     if hasattr(module, "PLAIN"):
         # Every mech carries this one, so a crowd has to stay cheap. The whole model is the one for close up.
         thinner(objects, module.PLAIN)
