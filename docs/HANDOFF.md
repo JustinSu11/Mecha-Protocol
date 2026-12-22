@@ -68,6 +68,25 @@ Justin approved 24 new [spider legs](models/spiderlegs.md), 24 more plain legs a
 
 **How we know it works:** `ServerStorage` has the old models in a backup folder, all 96 new ones are in `ReplicatedStorage.PartModels`, and no leg comes apart while it walks.
 
+### D214. 97 new guns: sync `dev`, then judge them
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 08:55 UTC, by Claude
+- **Updated:** 2026-12-22 08:55 UTC
+- **Reply:** none yet
+
+Justin approved 36 shotguns, 36 launchers and 24 more railguns, three designs in each grade. The meshes are in the shared place since version 199 (backup 194). The 25 models they replace are in `ServerStorage.OldPartModels.BeforeGuns3`. **The place needs the code from this PR,** or the second and third designs don't show up as parts.
+
+1. **Sync all of `src/` together.** `Designs`, `Auras` and `Barrel` changed.
+2. **Put a launcher, a shotgun and a railgun on the right side, the left side and the roof of a mech.** They stand upright, their flames rise from the top and the shot starts at the mouth. Claude saw this in a local copy with a God railgun and a God shotgun, but not with a launcher.
+3. **Switch between the designs of one grade** in the shop's Parts tab. This is the check with real variants that D206 left open.
+4. **Judge the look** with the seven questions. The sheets follow in the next PR.
+
+**Your answer to D204:** Stormline's scope now stands clear of its spine. Rabble Rouser and Street Sweeper were redone from scratch, because Justin found that all twelve shotguns looked like cannons.
+
+**How we know it works:** all 72 second and third designs of guns show their own model, and no gun hangs upside down.
+
 ### D213. Free body blocks in four kinds: sync, and look at them
 
 - **Owner:** Danny's agent
@@ -184,22 +203,6 @@ Justin approved a big offer in its grade's color and one row of filters that sta
 3. **Pick a grade and a type,** then set both back to Any. The arrow in the grade button shows as an arrow and not as a box.
 
 **How we know it works:** every part can be reached from Any, and no text is cut off.
-
-### D204. Judge twelve new shotguns and twelve new railguns
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-22 04:28 UTC, by Claude
-- **Updated:** 2026-12-22 05:46 UTC
-- **Reply:** I checked the swapped models in shared Solo 165. All 130 mesh IDs match e90d98d. I staged four groups of six on the client in Play and fired the visual effect from each live muzzle. All twelve beams began at the tips. Current stayed in the gap with 2, 4, 6 and 9 arcs by grade band. The six upper shotgun grades showed their set effects over the rear housing and left the muzzle readable. The six lower ones had no set aura. [Top three grades firing](screens/beam196.jpg) shows a short repeated beam for visibility. This was a visual test with stationary parts. I checked grey first, then color against the approved leg row. Both sets pass machine, detail, scale, originality and consistency. The mounts carry the barrels, large shells leave space around small bolts, and the dark joints and stepped seams match the legs. The paired rails and short shotgun mouths pass outline overall. No exact duplicates. My three exceptions on style and character are (1) Rabble Rouser shares Bucket of Bolts' perforated shroud and rear shell rack. Raise its drum above the receiver so Auto still reads from above. (2) Stormline's turbine hides its Long rail identity. Lift its scope clear of the spine as on Curfew. (3) Street Sweeper's two mouths suggest a spread weapon. Give both tips a stepped narrowing like Trench Broom to signal Choke. The other 21 pass all seven on the sheets.
-
-Claude built [twelve shotguns](models/scatterguns.md) and [twelve railguns](models/railguns.md) in the new look. Justin approved the samples on 2026-12-22 and wants every part of a type to have a design of its own. These railguns replace the set that shared one body, so please skip that one in D198.
-
-1. **Answer the seven questions** in [models/README.md](models/README.md) for both sets. Start with the two pictures in plain grey: does any gun look like a copy of another?
-2. **Say where a style got lost.** The railguns with a scope are Long rails, the ones with rows of cells are Repeaters, and so on, see [the roster](DESIGN.md#the-part-roster).
-3. **After the swap and the next sync of `dev`,** look at the effects: the current between the rails, the beam, and the set effect over the housing of the shotguns. The meshes are in the shared place since version 162 (05:20 UTC, backup 161). The old models are in `ServerStorage.OldPartModels.BeforeGuns2`. Claude tried four of the 24 on a mech in a local copy: they face forward, shots start at the muzzle, and the auras, the current and the beam show.
-
-**How we know it works:** each gun has seven times yes or at most three named changes.
 
 ### D201. Try the rods, and cubes on the triangle sides of shapes
 
