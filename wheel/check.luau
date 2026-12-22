@@ -143,10 +143,9 @@ local function run()
 	step(one, "JOIN SQUAD is pressed", "answer", "JOIN SQUAD", two.UserId)
 	step(one, "The ride to Duo counts down for player 1", "ride", two.DisplayName)
 	step(two, "And for player 2", "ride", one.DisplayName)
-	shot("ride")
+	step(one, "See stats during the countdown", "take", "SEE STATS", two.UserId)
+	step(one, "The Stats window ends above the countdown", "clear")
 	step(two, "STAY calls it off", "stay")
-
-	step(one, "See stats", "take", "SEE STATS", two.UserId)
 	step(one, "Player 2's page shows with the mech", "page", two.DisplayName)
 	step(one, "The page fits the screen", "fits", "Stats")
 	shot("page")
@@ -256,6 +255,26 @@ local function wheelShown()
 	local cover = gui and gui:FindFirstChildOfClass("TextButton")
 	return cover ~= nil and cover.Visible
 end
+-- Every number key this window gets, and whether something took it first.
+local seenKeys = {}
+UserInputService.InputBegan:Connect(function(input, taken)
+	if input.UserInputType == Enum.UserInputType.Keyboard then
+		table.insert(seenKeys, `{input.KeyCode.Name}{if taken then " (taken)" else ""}`)
+	end
+end)
+-- Why a number key may have done nothing: what arrived, what is bound to it, and how the slice looks.
+local function whyNot(code, label)
+	local bound = {}
+	for name, info in game:GetService("ContextActionService"):GetAllBoundActionInfo() do
+		if table.find(info.inputTypes, code) then
+			table.insert(bound, `{name} at {info.priorityLevel}`)
+		end
+	end
+	local color = label.TextColor3
+	return `keys seen: {table.concat(seenKeys, " ")}; {code.Name} bound to: {table.concat(bound, ", ")}; `
+		.. `SquadUpOpen {ReplicatedStorage:GetAttribute("SquadUpOpen")}; slice text color {color:ToHex()}; `
+		.. `focus {UserInputService:GetFocusedTextBox()}; wheel shown {wheelShown()}`
+end
 local function promptPart()
 	for _, other in Players:GetPlayers() do
 		local root = other ~= player and other.Character and other.Character:FindFirstChild("HumanoidRootPart")
@@ -275,6 +294,11 @@ local function problemsIn(root)
 		end
 		local words = if item:IsA("TextLabel") or item:IsA("TextButton") then plain(item.Text) else ""
 		local at, big = item.AbsolutePosition - root.AbsolutePosition, item.AbsoluteSize
+		if words ~= "" and item.TextXAlignment == Enum.TextXAlignment.Center then
+			-- Only the words count, not the empty room beside them.
+			at += Vector2.new((big.X - item.TextBounds.X) / 2, 0)
+			big = Vector2.new(item.TextBounds.X, big.Y)
+		end
 		if words ~= "" then
 			if at.X < -1 or at.Y < -1 or at.X + big.X > size.X + 1 or at.Y + big.Y > size.Y + 1 then
 				table.insert(found, `"{words}" is off the screen`)
@@ -372,6 +396,13 @@ function steps.take(words, user)
 		return said or "taken"
 	end
 	assert(words == "INVITE TO SQUAD", "this window gets no keys")
+	print("WHEELTEST KEY " .. whyNot(Enum.KeyCode[codes[tonumber(number)]], label))
+	-- The same slice by mouse, which goes another way than the key.
+	if click(label, function()
+		return not wheelShown()
+	end) then
+		return "by mouse, after the key did nothing"
+	end
 	local worked, problem = ReplicatedStorage.SquadInvite:InvokeServer("invite", user)
 	return `called directly: {worked}, {problem}`
 end
@@ -459,6 +490,18 @@ function steps.here(...)
 		assert(within(8, function()
 			return find("Stats", name)
 		end), `{name} isn't listed`)
+	end
+end
+-- The countdown stays clear of the open Stats window.
+function steps.clear()
+	local bar = find("SquadRide", "GOING TO DUO")
+	assert(bar, "no countdown on the screen")
+	local top = bar.Parent.AbsolutePosition.Y
+	for _, item in playerGui.Stats:GetDescendants() do
+		if item:IsA("GuiObject") and isSeen(item) and not item:FindFirstAncestorOfClass("ScrollingFrame") then
+			local ends = item.AbsolutePosition.Y + item.AbsoluteSize.Y
+			assert(ends <= top + 1, `{item:GetFullName()} reaches {ends}, the countdown starts at {top}`)
+		end
 	end
 end
 function steps.fits(name)
