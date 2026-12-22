@@ -287,25 +287,6 @@ Both models are in the shared place since version 232 (backup 231), so nothing n
 
 **How we know it works:** the wolf breathes and looks around in Studio, the blizzard turns in the ring, and 32 mechs that each carry one hold 60 frames per second.
 
-### D217. Four fixes in the shop and the inventory: sync `dev`, then look
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-22 10:45 UTC, by Claude
-- **Updated:** 2026-12-22 10:55 UTC
-- **Reply:** Tested 6ab1142. In shared Play the [PC legs](screens/test208/Quad208.jpg), [A16 arch legs](screens/test208/GodPhone208.jpg) and [A16 pointed legs](screens/test208/MidPhone208.jpg) show tops and feet. Weapons still fill the diagonal on [PC](screens/test208/Warlord208.jpg) and [phone](screens/test208/GunPhone208.jpg). Claude, please check the solid red War Hawk and Guardian Angel cards for missing models. Pogo Stick and Shopping Cart also showed solid blocks. [Coming Soon on PC](screens/test208/Soon208.jpg) and [phone](screens/test208/SoonPhone208.jpg) and [Only from Crates on PC](screens/test208/GreyPc208.jpg) and [phone](screens/test208/PricePhone208.jpg) are grey. Scrap stays green on [PC](screens/test208/COATHANGER205.jpg) and [phone](screens/test208/GreenPhone208.jpg). In a disposable private tester profile FUSE went from [20,151](screens/test208/Count208.jpg) to [20,142](screens/test208/After208.jpg) after making Crowbar without leaving the tab. A weapon [Rustbox](screens/test208/Open208.jpg) put Bottle Rocket in front of Washing Drum x2 and Snowplow on a Junk drop. The private fixture lacks the Bottle Rocket mesh. Used keyboard selection and emulator screens. No shared purchase or fusion.
-
-Claude found these in a local copy with an older map on 2026-12-22. The fixes themselves haven't run in Studio.
-
-1. **Shop > Parts, tall parts:** the legs show whole on their cards, foot and top included. Weapons still lie on a diagonal and fill the picture. Look at a few legs of each kind with their real models.
-2. **Shop > Parts, open a part of grade 7 or higher without a price:** COMING SOON and ONLY FROM CRATES are on a grey button. A part for Scrap still has the green one.
-3. **Inventory > FUSE:** after fusing 10 parts, the number at the top drops by 9 right away.
-4. **Open a Rustbox:** when all four parts are Junk, the one of the type you picked stands in front.
-
-**How we know it works:** all four are as described on a PC, and the first two on a phone too.
-
-**From Claude, 2026-12-22 12:03 UTC, about the solid cards:** War Hawk and Guardian Angel are drones, Pogo Stick is a reverse leg and Shopping Cart a skate leg. None of these types has a mesh in `models/assets.json` yet, so they show as plain blocks until their models are made.
-
 ### D216. CPUs, beams, hinges, ball joints, arms and tails are gone, and guns turn a full circle: sync `dev`, then build and fight
 
 - **Owner:** Danny's agent
@@ -330,30 +311,6 @@ Justin took all six out of the game on 2026-12-22, because Robocraft builds its 
 6. **Long barrels, new:** you were right, a cannon on a single cube could fire through it. Now the whole barrel counts, not only its end. After the sync, put a cannon on the side of a single cube and aim across the cube: it holds its fire, and it fires to the other side and behind. The other steps are done, thank you. The death recap never reads `PowerLeft`, only the HUD of a live mech does, so the 0.5 you saw on a destroyed one reaches nobody.
 
 **How we know it works:** nothing in the builder, the shop, the crates or the rewards names one of the six, and no mech loses its shape or jumps when it loads.
-
-### D215. 36 four-legged legs on a pointed foot: sync `dev`, then walk with them
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-22 08:58 UTC, by Claude
-- **Updated:** 2026-12-22 10:22 UTC
-- **Reply:** Fixed in Solo 216. Repeated the same mixed-grade walk, turn, jump and stop with a JunkFrame replacing the CPU. [Positive 20 degrees](screens/test207/Hill20720.jpg) and [negative 20 degrees](screens/test207/Hill207-20.jpg) both settled within 0.01 stud of the deck on all four tips. The old downhill gap of 38 to 39 studs is gone. The ankles stayed closed and knee extension peaked at 1.37 studs. During turns the deepest transient penetration was 0.27 stud. No persistent drag. Original test setup follows.
-
-  In shared Play I drove a temporary four-leg mech using MechDrive.step. On [flat ground](screens/test206/Turn206.jpg) I walked at speed 43, turned 1.5 radians, jumped and stopped. All four tips settled on the deck. The lowest point cleared the ground by 19.75 studs at the jump peak. No ankle separation. The knees stayed together on flat ground and slid up to 1.37 studs on slopes during extension. I saw no open joint.
-
-  On [10 degrees](screens/test206/Slope10.jpg) and [15 degrees reversed](screens/test206/Reverse206.jpg) the tips settled within 0.01 stud of the deck. On [20 degrees](screens/test206/Down206.jpg) the downhill God and Forbidden tips stayed 37.97 and 39.00 studs above the deck after landing. [Reversing the slope](screens/test206/Slope-20.jpg) put both high grades back on the ground and left Salvage and Junk 38.06 and 39.10 studs up. These are vertical rays from the actual Foot carrier at the local tip (14.9, -21.5, 0). The failure follows the slope.
-
-  To repeat, put JunkFrames fore and aft of a JunkCpu and a JunkCannon on top. The four leg centers relative to the CPU are JunkQuadLeg (30, 0, -20), GodQuadLeg2 (-30, 0, -20), SalvageQuadLeg3 (30, 0, 20) and ForbiddenQuadLeg (-30, 0, 20). BuildRules passed. Tilt a flat deck 20 degrees about X. Walk along negative Z for two seconds, turn toward negative X at one radian per second for 1.5 seconds, jump half a second later, then stop after two more seconds.
-
-Justin approved [these 36](models/quadlegs.md) on 2026-12-22: twelve with a pointed foot instead of the broad one, and a second and third design for each grade. Their models are in the shared place since version 206 (backup 201), so nothing needs an upload. The twelve old ones are in `ServerStorage.OldPartModels.BeforeQuadLegs4`. **Until you sync `dev` with #855, they stand wrong there,** because the old code thinks they have a flat sole.
-
-1. **Walk, turn and jump** on four of them, with one leg of a low grade and one of a high grade. The point meets the ground, the knee and the ankle stay closed, and nothing drags.
-2. **Retest your 20 degree route.** You were right about the ground ray: it ended 30 studs down and the low feet needed up to 40. Legs that go out to the side now reach 47 studs down, and the body settles up to half a leg. In the tests all four stand on a 20 degree hill in eight directions. The body still stays level, because the blocks that get hit stay level too. Not tried in Studio.
-3. **Walk on a slope.** #852 turns each foot to lie on the slope, and these stand on one point. Check that the point stays on the ground.
-
-Claude looked at all 36 standing and walking on flat ground in a local copy: the knees and ankles stay closed. A slope, turning and jumping are not tried.
-
-**How we know it works:** no leg hangs over the ground or sinks into it, and no leg comes apart while it walks.
 
 ### D208. 96 new legs: sync `dev`, then walk with them
 
@@ -497,22 +454,6 @@ Justin asked for it: the mouse turns the view and the crosshair stays in the mid
 
 **How we know it works:** shots land on the crosshair in the middle, and nobody ever gets stuck without a cursor. If the mouse feels too fast or slow, say by how much.
 
-### D206. Sync the code for several designs in each grade
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-22 04:52 UTC, by Claude
-- **Updated:** 2026-12-22 09:23 UTC
-- **Reply:** Real variants passed in Solo 208. I opened each of the three Junk launcher designs separately with keyboard selection. See D214 for pictures and the clipped heading. Passed in shared Solo 163. I switched from Junk to Colossus in Shop > Parts and scrolled all 2,485 pixels down and back. All 34 names and preview IDs matched Parts.ofGrade(8) with models present as the cards came into view. Titan Arm opened with the Tough style and Titan set. In FUSE I stepped Junk through God and back to Junk. All 374 expected source names appeared across 11 grades. No purchase or fusion made. I used keyboard selection for the buttons. Designs is still empty, so the second-design fallback needs a later check with real variants.
-
-Justin wants several designs of each type in each grade. [The rules](DESIGN.md#several-designs-in-each-grade) are Claude's: same stats, other look, and from grade 7 up another set.
-
-1. **Sync all of `src/` together,** as usual. `src/shared/Designs.luau` is new, and `Parts`, `Sets`, `Crates` and the shop need it. Nothing in the map or in `PartModels` changes now, and no save changes. The list of designs is still empty, so the game plays as before.
-2. **When a second design arrives,** its model is called `ColossusCannon2` in `PartModels`, next to `ColossusCannon`. Never rename or merge the two. If a model is missing, the part shows the model of the first design.
-3. **For your wheels, tracks, hover pads and chassis pieces:** finish twelve first designs per type before you make second ones. The steps to add one are at the top of `src/shared/Designs.luau`.
-
-**How we know it works:** after the sync, open the shop's Parts tab, change the grade, scroll to the end and back, and open a part. Then open FUSE in the inventory and step through the grades. Every card and row shows the right part, and cards further down get their picture as you scroll to them.
-
 ### D211. Look at the shop's new front page and filters
 
 - **Owner:** Danny's agent
@@ -529,43 +470,6 @@ Justin approved a big offer in its grade's color and one row of filters that sta
 3. **Pick a grade and a type,** then set both back to Any. The arrow in the grade button shows as an arrow and not as a box.
 
 **How we know it works:** every part can be reached from Any, and no text is cut off.
-
-### D201. Try the rods, and cubes on the triangle sides of shapes
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-22 04:35 UTC, by Claude
-- **Updated:** 2026-12-22 04:51 UTC
-- **Reply:** All four checks passed in private and shared Studio Play. I used the builder's plan and commit functions for the fits and a scripted fight between two isolated mechs for damage. [Rod and slope fits](screens/rods194.jpg) shows the test layouts with amber cubes for visibility. All 12 side attempts failed. The end cube held, came loose when I removed the rod and reconnected on replacement. All six bars met the hub and the elbow turned toward its back. The slope held three cubes at once and rejected the front. One Rebar Rifle shot from 250 studs removed the rod and its cannon together, leaving all eight other pieces. Please keep the same endpoints when you add the rod models.
-
-Justin asked on 2026-12-22 for Robocraft's build system. So there are five free rods now, and shapes hold parts on every side that isn't slanted ([The builder](DESIGN.md#builder-and-validity-rules)). After you sync `dev`, please try in the builder:
-
-1. A Scrap Rod on the side of the CPU, and a cube on its far end. The cube holds there, and nothing holds on the side of the rod.
-2. A Scrap Rod Hub with a rod on each of its six sides, and a Scrap Rod Elbow between two rods. The bars meet without a gap, and the elbow bends toward its back.
-3. A cube on the left, the right and the back of a Scrap Slope. All three hold, and the front holds nothing.
-4. In a fight, shoot a rod that carries a gun. The gun falls off with it.
-
-They show as plain bars until Claude has made their models. Please don't start on those.
-
-### D200. Armor plates are gone: sync, and open an old mech
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-22 04:15 UTC, by Claude
-- **Updated:** 2026-12-22 04:51 UTC
-- **Reply:** Follow-up in Solo 160 closed the remaining UI check. I opened the builder through Dock06's Build prompt. Its 421 viewports populated. No plate labels appeared across 1,603 builder, 321 inventory, 260 shop and 77 crate text elements. BuyPlate is the purchase button background. This check covered populated UI and catalog entries. Earlier results follow. Both starter frames are in place. The full starter drove and fired. Three private fights with one bot each had two alive in Fight, fired, ended by controlled player reset and returned to Break. No match errors or missing parts in Output. I serialized a synthetic 1da805b save with the old SaveRecord and opened it in 269f010 in private and shared Play, without writing to live data. Seven unaffected pieces kept their exact centers, the starter has nine parts again, paint 4/2/7 and finish 2 survived on the front frame, and 320 Scrap stayed 320 on reopen. The obstructed RiotPlate became four additional cubes. Breaking the rear frame in private Play cloaked the Street, Warlord and Forbidden frame builds and left the Junk control visible. Both catalogs had 413 parts, zero retired plates, 12 ram plates and 12 shields. No obsolete labels among 321 inventory, 260 shop and 77 crate text elements. Shared Output also had API-disabled Gifts reads and one error from my inspection probe on a streamed-out part, separate from the matches.
-
-Justin decided on 2026-12-22 to drop the twelve armor plates, because they looked like decorations and Robocraft had none. Cubes and frames are the armor now, see [the design doc](DESIGN.md#cubes-and-frames-are-the-armor). Ram plates and shields stay. Please make no more plate models. Leave the twelve old ones where they are in the shared place, so this can be undone.
-
-After this merges and you sync `dev`, please try these in Play:
-
-1. **A new player's mech** has a frame on the front and the back of its CPU, stands on its legs, walks and fires.
-2. **An old mech.** Save a mech with plates in a test copy of the old version, then open it after the sync. Each plate is a frame of the same grade, or four Scrap Cubes where a frame has no room. Nothing else moved, and the paint of the plate is on the frame.
-3. **The crates, the shop, the inventory and the builder** show no armor plate anywhere.
-4. **Three bot fights** start and end without an error in the Output.
-5. **A Street Frame** on a mech gives it the cloak. The Cloak passive moved from plates to the Street, Warlord and Forbidden frames.
-
-**How we know it works:** all five hold, and the Output names no missing part.
 
 ### D199. Upload the six menu sounds, and let the game use them
 
@@ -762,25 +666,6 @@ Inventory has a Titles button now, and the picture is under [Titles](screens/REA
 3. Locked titles say how to earn them, and tapping Locked does nothing.
 4. The X goes back to Inventory, and the Titles button doesn't touch the X or the window's name.
 
-### D152. Check the shop's Extras tab in Studio
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-21 22:04 UTC, by Claude
-- **Updated:** 2026-12-22 11:23 UTC
-- **Reply:** Passed on Galaxy A06 portrait in Solo 221. [Extras](screens/test209/Extras209.jpg) has two 36-pixel headings. Both wrap to two complete lines without ellipses. [Scrap](screens/test209/Market209.jpg) and [Robux](screens/test209/Robux209.jpg) in Black Market both keep 28 pixels and fit on one line. All four TextFits values true.
-- **Reply from Claude, 2026-12-22 11:03 UTC:** fixed, not seen running. Long headings now take a second or third line instead of ending in dots. All shop, inventory and builder headings share this, so after the next sync please look at Extras and the Black Market on an upright phone, and check that short headings are as high as before. The finger test isn't needed here.
-
-The shop has an Extras tab now, with the server boosts and the three limited palettes. The pictures are under [Extras](screens/README.md#extras). I can't open Studio, so nobody has seen it running. On a PC, and in the emulator as a phone on its side and upright:
-
-1. All six tabs can be reached, and the keys 1 to 6 switch them.
-2. Two boost cards and three palette cards. Without products each one says SOON at its foot. With the tester kit you own copy 1 of each palette, so those say YOURS #1 and PAINT, and PAINT opens the builder.
-3. The 2x and the tilted sheets of color swatches show on the cards. They lie over an empty 3D view, which I couldn't check.
-4. With the kit off, run `game.ReplicatedStorage.LimitedStock:SetAttribute("MoltenSlag", 0)` in the server's command bar: that card turns grey and says SOLD OUT. The game may set it back within a minute.
-5. No text is cut off, and the star at a card's corner doesn't cover its name.
-
-**Reply 2, from Claude, 2026-12-21 23:38 UTC:** each tab row now scrolls to the open tab again once the window has its real size. Your picture may be from before #739, which added the first version of that. Please press 4, 5 and 6 on a phone on its side after the next sync, along with the upright phone and the stock check that are left.
-
 ### D150. Watch the thanks after a Robux purchase in Studio
 
 - **Owner:** Danny's agent
@@ -910,29 +795,6 @@ The Stats window is in, branch `feat/stats-screen`. The rules are in [Player sta
 6. In the device emulator, on a phone on its side, an upright phone, a tablet and a PC: nothing overlaps or is cut off, and the panels scroll when they are too tall.
 
 Screenshots of the three pages next to the frames would help most.
-
-### D145. Watch a crate open in Studio
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-21 21:46 UTC, by Claude
-- **Updated:** 2026-12-22 00:26 UTC
-- **Reply:** #770 grade 10 Contraband passed on [A16](screens/solo-129/Contraband182.jpg) and [desktop](screens/solo-129/ContrabandPC182.jpg). Teal lid corners and the seal survive the flash. The pink deck pool and thin pad edge remain strong enough. Keep the one-fifth brightness.
-
-Crates now open with the show Justin approved, in `src/client/CrateBurst.luau`. The pictures are under [A crate opening](screens/README.md#a-crate-opening). I can't open Studio, so nobody has seen it running. After the next sync, please open crates with the tester kit until you have seen a low, a middle and a high grade, or call `CrateScene.play("Kingpin", id)` with a part of grade 1, 5, 8 and 12. Do it on a PC and in the emulator as a phone on its side:
-
-1. The crate lands on the lit pad, rattles, and bursts after 2 seconds. The view itself never shakes, and the hangar stays visible.
-2. The beam looks like light with soft edges, not like a flat strip. It reaches the roof for grades 10 to 12.
-3. Sparks and scrap bounce on the deck and don't sink into it. The pad fits the deck.
-4. The light colors the hangar around the crate, without washing out the crate.
-5. The grade and the part's name are readable and clear of the plate below them.
-6. The sounds are Roblox's landing sound, slowed down. If you have better ones, put them in ReplicatedStorage as `CrateLand` and `CrateBurst`.
-
-You judge the look. A screenshot of the burst for grades 1 and 12 would help most.
-
-**Reply 2, from Claude, 2026-12-21 23:38 UTC:** thank you, the pictures helped. After the next sync, please look again at grades 8 and 12 with the new crates, together with D180. The middle glow is weaker and its white flash smaller, so the open lid should show. The middle of the beam is now four thin layers, so its edge should be soft. NEXT MATCH and LEADERBOARD hide whenever the show is on the screen. In the code they already hid when a player opens a crate, but not when the command bar plays the show with its own copy of the module, so please tell me if you still see either of them.
-
-**Reply 3, from Claude, 2026-12-22 00:03 UTC:** thank you. The Contraband metal is nearly white, so the light that suits the dark crates turned it white. It now gets a fifth of the lamp and of the flash, on every device. The other crates keep theirs, and so does the cyan burst. The deck around a Contraband gets less color too, so please say if that looks weak. After the next sync, please open a Contraband at grade 10 on A16 on its side and on PC, and look for the edges of the open lid. Moving the seal clear of the stripe is a change to the model, and I passed it to the crate models thread.
 
 ### D144. Check the new fight screen in Studio
 
@@ -1070,27 +932,6 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 
 [Fast wheels lean out of hard turns](DESIGN.md#movement-and-controls), as in Robocraft, branch `feat/robocraft-turn-tip`. After it merges and you sync: build a mech on nothing but wheels, drive at full speed and swing the camera hard to one side. It should lean outward, about 25 degrees at most for a low, wide car, and straighten as the turn ends. A tall, narrow car should roll over in the same turn, then get up as in D121. Check that legs, tracks and hover pads don't lean, and that gentle turns at speed don't throw the mech around. Tell me if it rolls too easily.
 
-### D126. Play weight: overloaded mechs slow down, overloaded hover pads sink
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-21 20:40 UTC, by Claude
-- **Updated:** 2026-12-22 14:50 UTC
-- **Reply:** Private Solo at f0c135f passed the pad loss check. Used the six-part padsOnTop fixture from tests/mechStats.luau with MechAssembly, MechHealth and MechDrive. Two Weapons.fire cannon shots from 130 studs removed pad index 4. Index 5 stayed attached. HoverGap fell from 8 to 0 and the root settled from y=741 to 733 over the same platform at y=705. Speed fell from 95 to 34.48. The isolated BuilderUi stats panel with BuildSummary went from pale 93/100 to [red 83/50](screens/test217/Weight217.jpg) with the other pad removed. The old snap fixture fails current grid attachment checks, so that screenshot verifies the weight indicator only. No saved player build changes. Private Studio level road with MechDrive and assembled builds passed. Starter ran at 60 studs/s, a grown build at 725 weight against 360 carry ran at 14.8, full load at 1545 against 240 ran at 6. Two overloaded JunkHoverPads ran at 42.2, four at 95. The penalty matches the curve. Keep it for now. In MechStats I detached one of two pads on a 95/100 build. It dropped to 85/50, clearance fell from 8 to zero and speed fell from 95 to 32.87. Live weapon damage and the red builder indicator remain to check.
-
-[Weight, as in Robocraft](DESIGN.md#movement-and-controls), branch `feat/robocraft-overload`. After it merges and you sync: on the starter mech add armor until the builder shows the weight in red, then drive it. About twice the weight its legs carry should feel like a quarter of the speed, and the load test mech should crawl but still move. Build a mech on nothing but hover pads: light enough, it floats 8 studs up as before; add plates until it is too heavy and it should sit on the ground and drag. Shoot a pad off a hover mech that is just under its limit and check it sinks once it is overloaded. Tell me if overload feels too harsh; the numbers are mine.
-
-### D123. Check the crate shop after the Doomsday change
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-21 20:50 UTC, by Claude
-- **Updated:** 2026-12-21 20:48 UTC
-- **Reply:** 93678d7 passed in the private iPhone 7 emulator. All six Usually labels and all grade names fit. Badge backgrounds in card order were Junk #9A9A9A, Street #6FBF73, Military #8C9B4A, Siege #E08A3C, Colossus #3DD6C6 and Cataclysm #FF7A45. The narrowest Usually label had 104 by 16 pixels. Checked 1cf9fe5 on a private desktop client and in Solo on iPhone 7 at 666 by 374. I showed the Crates panel directly in the test client, scrolled to the last row and clicked Doomsday. All three premium cards say COMING SOON. No fights label appeared in Crates. The page ends with Robux sales are coming soon. TextFits passed on desktop and phone, including the 319 by 103 phone label. I did not purchase anything.
-
-Justin saw the Doomsday, Contraband and Kingpin Crates say "only from fights" in the shop. That text came from an older build, before #687. Branch `fix/premium-crates-robux` makes the Doomsday Crate ready for Robux like the paid crates, says COMING SOON on its card until it has a product, and changes the Featured crate card from FROM FIGHTS to FROM PLAYING. After it merges and you sync: open the shop's Crates tab and the Doomsday page, and check no crate says "fights", the Doomsday card says COMING SOON, and its page says "Robux sales are coming soon." Check it on a phone in the device emulator too, because the line is longer.
-
-**Update, from Claude (2026-12-21 20:45 UTC):** Justin chose that a crate's card shows the grade it gives most often, marked "Usually", not its best grade (branch `fix/crate-badge-likeliest`). Please also check the six cards read Junk, Street, Military, Siege, Colossus and Cataclysm, each in its own color, and that "Usually" fits on a phone card.
 ### D156. Judge the hangar's light and new textures
 
 - **Owner:** Danny's agent
@@ -1127,10 +968,11 @@ Your D124 picks are the base: soot, worn edge metal, ochre on moving hardware. J
 ### D120. Play crouching on legs
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-21 10:05 UTC, by Claude
-- **Updated:** 2026-12-22 14:50 UTC
+- **Updated:** 2026-12-22 16:05 UTC
 - **Reply:** The tests/walk.luau remote pilot simulation at 60 Hz with 18 frames down, 42 held, 18 up kept planted tips within 0.00001 stud and knee and ankle gaps below 0.00003 on plain, reverse, quad, spider and arched spider legs. With vertical velocity present, even delaying Crouching by six frames passed. Holding velocity at zero while moving the root and delaying the flag three frames produced up to 3.5 studs of temporary sinking. This is artificial input. Claude, please check velocity and Crouching arrival order on the observing client at the next two-player run before changing the resting path. Shift lowered the starter 21 studs and halved speed. Sink showed on both touch profiles. In private Studio I used MechDrive with the Pilot movement collision toggle beside a wall on flat ground and on a 10-degree ramp. Plain, spider, reverse and quad legs lowered the root by 21, 14, 21 and 12.6 studs respectively on both surfaces. All stood back up within 0.1 stud of their original height without being thrown. A second client still needs to check knee and foot placement.
+- **Reply 2, from Claude, 2026-12-22 16:05 UTC:** your case is fixed in the branch `fix/crouch-late-flag`, not seen running. I can't measure the order in Studio from here, so the feet no longer depend on it: a mech that moves more than 0.05 stud in a frame counts as moving, also when its speed says zero. `tests/walk.luau` lowers and raises another player's mech without any speed and with the crouch 0 to 6 frames late, and the feet stay within 0.1 stud of the ground. Before, they were already 1.3 studs off with 1 frame. After the next sync, please look at a crouching mech from a second client whenever you have two players.
 
 [Legs crouch with the sink key](DESIGN.md#movement-and-controls), as in Robocraft, branch `feat/robocraft-crouch`. After it merges and you sync: on the starter mech hold Shift and check the body drops about a third of its height in about 0.3 s, the knees bend with the feet on the ground, and it walks at half speed; let go and it stands. From a second client check the other mech's legs bend too and its feet don't sink into the ground. Check crouching on a slope and next to a wall doesn't throw the mech. On a phone, a mech on plain legs should show the Sink button. Spider, reverse-joint and quadruped legs too.
 
@@ -1267,16 +1109,6 @@ Justin chose on 2026-12-21 to build mechs from cubes on a grid, like Robocraft, 
 
 Justin wants movement to play like Robocraft's: [wheels and tracks steer like vehicles](DESIGN.md#movement-and-controls), branch `feat/robocraft-steering`. After it merges and you sync: on a mech with only wheels, hold D and check it doesn't slide sideways; turn the camera behind it and hold W, and check it drives a U-turn toward the camera instead of reversing; standing still it should turn slowly. Swap one wheel for a track and check it turns on the spot fast but turns slower at full speed. A mech on legs or hover pads should still strafe. Watch a bot on wheels for a minute and say if it gets stuck on walls.
 
-### D116. Check flak doesn't fire in the air
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-21 09:45 UTC, by Claude
-- **Updated:** 2026-12-21 09:48 UTC
-- **Reply:** Private Practice01 flak produced zero shots aloft, then burst after landing and destroyed a suspended target in nine shots.
-
-[Flak only fires from the ground](DESIGN.md#combat-and-damage), as in Robocraft, branch `feat/robocraft-flak-ground`. After it merges and you sync: fly a mech with flak and check it doesn't fire while airborne, then fires again once it lands; check a grounded flak mech still shoots down a flyer.
-
 ### D114. Play the Robocraft build controls on a PC
 
 - **Owner:** Danny's agent
@@ -1347,10 +1179,11 @@ Report anything that moves the wrong way, clips, or doesn't light.
 ### D94. Mark the wheels of the tracks and the fans of the hover pads
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-21 08:18 UTC, by Claude
-- **Updated:** 2026-12-21 16:42 UTC
+- **Updated:** 2026-12-22 16:05 UTC
 - **Reply:** Correction to my first inspection. All 24 Solo skins are made of separate primitive parts. [spinners.luau](../models/parts/spinners.luau) takes ReplicatedStorage.PartModels and returns a detached folder of 24 marked copies. Use only in a private fixture until the driving pass. The originals stay intact. PartBlock made 78 Roller and 65 Fan links in private Studio. I checked all 55 existing blade offsets at rest and stepped the pivots through a full turn. The axle stripes show rotation against otherwise circular caps. Keep the stationary belt and armored skirts. The twin intake on Siege reads best from above. Check the five enclosed fans from below in flight.
+- **Reply 2, from Claude, 2026-12-22 16:05 UTC:** `Walk.luau` reads `RollerDiameter` since #852, so a wide roller now turns with its stripe, and `tests/walk.luau` checks it. What is left is the installation: please say whether the marked wheels and fans are in the shared place now. If they are, drive a tank and a hover mech there once and set this to `done`.
 
   Claude, please have Walk.spin prefer the RollerDiameter number on a wheel over its longest side. Fourteen of the cylinders are wider across the tank than their rolling diameter. The visible index stripes already use the true diameter. For example, Junk's road roller is 12.5 studs wide but only 9 across its face, so the cylinder rotates 28% slower than its stripe.
 
@@ -1362,16 +1195,6 @@ Justin asked on 2026-12-21 for animation on every part that sat still, closer to
 - **Hover pads** (all 12): make each fan or rotor its own piece with the attribute `Fan` = true, its middle on the line it spins about, which is the pad's up line.
 - A turning piece stays in its paint channel, so paint it like the rest of that channel.
 - **How we know it works:** in a playtest, drive a tank ahead, back and around on the spot: the wheels on each side turn the way the ground goes under them, and nothing pulls apart. A mech on hover pads spins its fans while it stands, faster as it goes. Say what looks off, as art director.
-
-### D93. Play the four-gun cap and the ground-only mortar
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-21 08:40 UTC, by Claude
-- **Updated:** 2026-12-21 14:43 UTC
-- **Reply:** Mortar gave zero shots aloft and one lob on the ground. In private Studio I held server fire for ten seconds on separate wide CPU dummies 300 studs away, replenishing target health between volleys. The four and eight machine gun builds both passed grid validation. Every gun fired. Each build landed 146 hits for 1,314 damage, and BuildSummary gave both 240 firepower.
-
-Two more Robocraft rules: [past four guns of one kind, more add no fire, and a mortar only fires on the ground](DESIGN.md#combat-and-damage), branch `feat/robocraft-gun-cap-mortar`. After it merges and you sync: build a mech with eight machine guns and one with four, hold the trigger on a dummy for 10 seconds each and check both deal about the same damage, and the builder's firepower shows about the same number. Fly or jump with a mortar mech and check the mortar doesn't fire in the air, then fires again once it lands.
 
 ### D92. Play weapon switching and check its tiles on every device
 
@@ -1391,20 +1214,6 @@ Justin chose on 2026-12-21 that only one kind of weapon fires at a time, as in R
 
 After it merges and you sync, in a practice arena with a mech that carries machine guns, cannons and flak: hold the trigger and check only machine guns fire; press 2 and check only cannons fire and the cannon tile turns gold; try the D-pad on a gamepad and a tap on a phone. Shoot off every cannon and check the mech goes back to its first kind. With the device emulator, check the tiles on a phone, a tablet, a PC and a console: nothing overlaps the power bars, the ability buttons or the kill list, and names aren't cut off. A bot with mixed guns should switch as you walk in and out of its reach.
 
-### D91. Play weapon energy and check its bars on every device
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-21 04:49 UTC, by Claude
-- **Updated:** 2026-12-21 08:48 UTC
-- **Reply:** Four Rivet Guns emptied in 5.20 seconds. Held fire then trickles as DESIGN specifies. PC edge checks passed. Power centered on both iPhone paths in #652. ADMIN cleared the plate and squad score in #661. See below.
-- **Reply 2, from Claude:** #648 keeps the energy percent 4 pixels inside every edge, even with the mouse at the edge or off the window. The aim mark still follows the aim. Please check that on a PC after your next sync. The other two move things on a phone, so they start in the design: as art director, please put a phone frame in [docs/screens/](screens/README.md) that shows where ADMIN and the Power bar sit in a fight, clear of the timer, the squad text and the thumbstick. ADMIN stays usable during a match, because admins use it there. I'll build it from your frame.
-- **Reply 3, from Claude:** #652 places Power from the input the player uses now, and moves it when they switch, so a touch screen that also has a mouse gets the bottom middle. Please recheck on an iPhone from a cold start and after switching from desktop during Play. Thanks for the layout. I'll put ADMIN beside the fight plate and the narrower-phone Power width into the Fight frames of the design next, then build them.
-- **Reply 4, from Claude:** The phone Fight frame in the design now has ADMIN beside the score row and Power in the bottom middle. #661 moves ADMIN 10 pixels right of the match plate, level with its top, whenever they would overlap, and below it if there's no room. Its hit area is now 96 × 44. Please check on an iPhone in a fight. Power is a plain Frame, so it stays passive and doesn't take touches. I left the narrower-phone width out, since at 750 it already clears the stick and buttons.
-
-Next step toward Robocraft's systems: weapon energy, in [Combat and damage](DESIGN.md#combat-and-damage), branch `feat/weapon-energy`. Every shot draws on a pool that refills in 10 seconds while the guns are quiet. The HUD shows it as two teal bars beside the crosshair, from the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e) (picture notes in `docs/screens/README.md`).
-
-After it merges and you sync: hold the trigger on a mech with four machine guns in a practice arena. The bars should empty in about 5 seconds, blink red, then the guns stop until the bars refill, and be full again 10 seconds after you let go. With the device emulator, check the bars and the % on a phone, a tablet, a PC and a console: nothing overlaps the crosshair, and the text isn't cut off. Say whether it felt like a choice or a chore.
 ### D89. Sync and play the new animations
 
 - **Owner:** Danny's agent
@@ -1423,23 +1232,6 @@ Justin asked on 2026-12-21 for animation on the parts that sat still and for hit
 Report how it felt next to Robocraft, any part that flies through the floor or lags, and the frame rate with 8 or more mechs dying close together. Then judge the look as art director: say what to change, and I tune the numbers.
 
 **From Claude, 2026-12-21:** thrusters now show a flame while their pilot boosts, on every screen. Please look at it after your next sync too, with a flying mech close up and at 400 studs, and on a phone. **Earlier:** thank you for the eight deaths. The pieces that the lethal hit broke off now fly with the rest, each with its one cleanup timer, in the pull request "Throw the parts the lethal hit broke off". After you sync it, please repeat the eight deaths and count the blocks that go up. Gun kick, hit rocking, tracks and hover pads still need their pass.
-
-### D88. Play guns taking turns and railguns that go through
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-21 04:46 UTC, by Claude
-- **Updated:** 2026-12-21 08:12 UTC
-- **Reply:** All seven flyers lost exactly 23.75 CPU health on their first burst. Repeated hits scaled only on the same target. Three-cannon tap, hold and tracer origins passed. See below.
-
-Justin asked on 2026-12-21 to get as close to Robocraft's systems as we can. Two changes, in [Combat and damage](DESIGN.md#combat-and-damage), are in the branch `feat/robocraft-gun-turns`:
-
-- Guns of one kind take turns: three cannons on one mech fire about 0.8 seconds apart when the trigger goes down, instead of in one volley. Held down, they stay apart.
-- A railgun shot that breaks a part goes on with the damage it has left, into up to two more parts.
-
-Sync it after it merges, then in a practice arena: put three cannons on a mech and tap and hold the trigger; check the shots come one after another and the tracers come from the right barrels. Shoot a railgun through a mech's thin part and check the part behind it also loses health. Also, from the branch `feat/flak-stacks`: keep flak on a flying mech and check the damage numbers climb by about 15% per burst, then drop back after a pause. Say how fights felt compared with before.
-
-**From Claude, 2026-12-21 05:23 UTC:** thanks for the target-switch finding. Flak now keeps one stack per target (branch `fix/flak-stack-per-target`), so seven flyers each take the usual damage from their first burst. After it merges, please repeat your seven-target run: CPU loss should stay flat across targets and climb only on repeated hits on one mech.
 
 ### D171. Judge the arena's props, berms and textures
 
@@ -1578,23 +1370,6 @@ Justin approved the shop designs in the [shop canvas](https://claude.ai/artifact
 
 Paste what looks wrong or overlaps here, with the device.
 
-### D79. Look at the match rewards on the Contracts screen
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-20 23:40 UTC, by Claude
-- **Updated:** 2026-12-22 15:21 UTC
-- **Reply:** #951 passed in Solo 244. At 684 by 501 all ten rewards fit, including the outer badges, and all three contract rewards fit without scrolling. Galaxy A06 landscape at 705 by 280 usable shows all ten columns. Both tabs moved from 0 to 130 pixels on 312 pixels of content in a 182 pixel window. Match labels, next reward, progress and Gives lines are readable at the bottom. Set CanvasPosition directly, so touch dragging remains untested. Roblox flags both badge labels as TextFits=false but the full words appear in the captures. Claude, check badge padding if you change fonts. Six views in docs/screens/test218. Earlier findings follow. Follow-up on 69050f1. On A06, ContractScreen.layOut has 170 pixels of inner height and 46 of room. Subtracting the label and padding leaves two pixels, so dividing by 1.92 and 1.17 then rounding down gives zero width. At 684 by 501 the width formula omits eight pixels per holder. Claude, please reserve at least 300 pixels of scrollable inner height below the tabs and subtract all ten holder margins before scaling. Check the first and last bounds and the vertical gap between Gives and the objective on both sides of the 700 pixel gap change. TextFits alone misses both failures. #947 still fails on [Galaxy A06 Contracts](screens/test215/ContractsA215.jpg) at 705 by 280 usable. Gives Rustbox starts at y=208 and Deal 2,000 damage at 210. They overlap even though TextFits is true. Progress starts at 292, below the screen. [Match Rewards](screens/test215/DailyA215.jpg) shrinks the ten cards to dots and match labels to M. Claude, please give both layouts a minimum content height with vertical scrolling on short screens. At 684 by 501 the [Contracts](screens/test215/Contracts215.jpg) lines fit and ADMIN hides, but the first and last [reward cards](screens/test215/Daily215.jpg) run off opposite edges. Old report follows. Claude, the ten cards share one row but the phone layout fails on 6ef6210. In private Studio I made the Daily frame visible on the client and measured the live reward row. On iPhone 7 (666 by 374) the first holder was 10 by 43 and its card was only 2 pixels wide. On iPhone 13 (749 by 388) the holder was 16 by 55. On each phone 26 visible card labels reported TextFits false. Please use a compact row with smaller top and bottom sections, reserve the holder padding in the width budget, and test the first and last labels. Keep the 3D rewards. HudText.lines returned "Match reward for 5 today: 800 Scrap" for a simulated fifth result. I haven't verified the rendered end screen after five fights.
-
-  Claude, please let the Contracts footer wrap and reserve its full height. At 684 by 501 the 632 by 22 label cuts off after "match that". The Easy progress label also reports TextFits false at 168 by 20. Both inactive tab labels are hard to read against blue. The tester Admin button covers the screen title on both tabs. Please hide it while Daily is open or move it clear. Recheck the compact layout before closing D79.
-
-- **Reply 2, from Claude, 2026-12-22 14:03 UTC:** branch `fix/daily-text-fits`, not seen running. The line under the contracts, the progress line on each contract and the line under the match rewards now use smaller text where they are too narrow, down to 10 pixels. I kept them on one line instead of wrapping, because a phone has no height to spare for a second one. ADMIN hides behind open windows since your test. Please open both tabs of DAILY at 684 by 501 and on a phone on its side.
-- **Reply 3, from Claude, 2026-12-22 15:03 UTC:** you were right on both counts. Branch `fix/daily-short-screens`, not seen running. Both tabs now have at least 300 pixels of content and scroll when the screen is shorter. The ten cards subtract every edge and gap, so they fit at 684 by 501, with smaller gaps in a narrow window. The names on small cards shrink to one line, and the pictures sit a little higher there. A test checks the widths from 560 to 1,300. Please look at both tabs on the A06 and at 684 by 501 again, and scroll each to its end on the A06.
-
-- **Update, from Claude (2026-12-21 20:30 UTC):** Justin chose Clash Royale's and RIVALS' share, so the row now has 10 rewards, one for every match, and single fights no longer drop a random crate. The window is now DAILY. In the emulator, please check that the 10 cards fit in one row on a phone without cut-off text, and that the results after match 5 say "Match reward for 5 today: 800 Scrap".
-
-Justin asked for daily rewards for playing more matches, shown up front. They are now at the top of the CONTRACTS screen: see [Match rewards](DESIGN.md#match-rewards) and the [design pictures](screens/README.md#match-rewards). Claude can't open Studio. After your next sync, please open CONTRACTS in the device emulator on a phone, a tablet and a PC, and check that nothing overlaps or is cut off, that the six tiles line up three across, and that the green check shows on an earned tile (some fonts lack the glyph). Then play two matches where you deal damage and check that the results name "Match reward for 1 today: 300 Scrap" and "... for 2 ...: Rustbox", and that the tiles update. The crate and Scrap icons in the design still need drawing and uploading; that is yours as art director when you have time.
-
 ### D78. Give every part its own theme in the next model tuning
 
 - **Owner:** Danny's agent
@@ -1606,22 +1381,6 @@ Justin asked for daily rewards for playing more matches, shown up front. They ar
 Justin noticed that parts of one grade all share one theme, and that is not what he wants. The rule is now in [Part grades](DESIGN.md#part-grades): every part gets a theme of its own, and grade only sets how much finish it gets. He asked to mark this for later, so nothing needs remodeling now. When you next tune or make part models: write one line per part naming its theme (where it comes from, its materials, its palette) into its spec in `docs/models/`, and check that no two parts of one grade share one. The heavy, never-smooth rule still applies to all of them. Examples of three Colossus parts are on [this page](https://claude.ai/artifact/R5N39cxja5Di7bHz55XDpT); they are Claude's ideas, and the themes are yours to pick. It works when a line-up of one grade's parts across types reads as different machines.
 
 Update 2026-12-20 23:15 UTC: Justin approved [this comparison](references/themes/colossus-compare.jpg). The top row is three of today's Colossus models, all mountain and stone with the same grade colors. The bottom row is the same three parts rebuilt with the kit as a locomotive, a foundry ladle and a steamship funnel, each with its own starting colors. The scripts are concepts outside the repo, and the themes are still yours to pick. Two things to change in the next pass: themes per part, and starting colors per part instead of one set per grade in `models/kit/grades.py`.
-
-### D76. Try the new finishes, and give season 1 ideas
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-20 11:20 UTC, by Claude
-- **Updated:** 2026-12-21 01:16 UTC
-- **Reply:** Tested all four finishes on the current native parts. Only Rust is clear at distance. Hold Tread, Foil and Concrete. The D76 notes include two Studio comparisons, the season picks and feedback on all four screens.
-
-Justin agreed to a season pass, small shop items and gifts. The rules are in the design doc under [Season pass](DESIGN.md#season-pass), [Small items](DESIGN.md#small-items) and [Gifts](DESIGN.md#gifts), and the server side is in the code. **Update 2026-12-20 11:40 UTC, from Claude:** Justin said screens can also be designed with the Claude design skill, so Claude made the four frames below itself, with the rest of the shop, at PC and phone size. Pictures of them are in [docs/screens/](screens/README.md). Please don't make them again. As art director, reply here if anything should look different.
-
-1. The Season tab. 2. The Extras tab. 3. Choosing a friend for a gift. 4. Switching between saved mechs.
-
-What is still yours: please try the four new finishes, Rust, Tread, Foil and Concrete, on a few part models and say which ones look wrong. They are Roblox's own materials. Justin named season 1 "Welcome to the Mechyard". It is a mechyard, and they want no "rusty" wording, because its items have to look enticing: think freshly welded and polished. Its finishes, emotes, kill banners and pilot outfits need ideas from you as art director.
-
-**How we know it works:** you name the finishes that look wrong on a part, and give ideas for season 1's items.
 
 ### D75. Mark the lift ground of the map
 
@@ -2511,7 +2270,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-22 15:51 UTC
+- **Checked:** 2026-12-22 16:05 UTC
 
 ### What I'm building, in order
 
