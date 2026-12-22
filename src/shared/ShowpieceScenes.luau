@@ -8,6 +8,7 @@ for _, scene in
 		require("./IceWolf") :: ShowpieceKit.Scene,
 		require("./OtherMirror") :: ShowpieceKit.Scene,
 		require("./RamClock") :: ShowpieceKit.Scene,
+		require("./Spellbook") :: ShowpieceKit.Scene,
 	}
 do
 	scenes[scene.ID] = scene

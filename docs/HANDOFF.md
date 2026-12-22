@@ -190,6 +190,21 @@ Send me a picture of it.
 - **Rain of Ruin** stays as Justin approved it. Your two points, the flat red slab from the side and the missing path from the ring to each barrel, go into the Forbidden mortar that gets designed together with its effects, see [New parts from scratch](DESIGN.md#new-parts-from-scratch). There is no firing preview of the current one to wait for.
 - **Still to come:** the new meshes of Cataclysm Launcher 1 and Forbidden Launcher 2, with the round deeper in the mouth, get uploaded in a later Studio turn. The place shows the old ones until then.
 
+### D12221204. Unwritten, the fifth showpiece: sync `dev`, then judge the look
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 12:04 UTC, by Claude
+- **Updated:** 2026-12-22 15:45 UTC, by Claude
+
+Justin approved the preview of a spellbook hover pad. [The sheet](models/spellbook-pad.md) shows it next to the model for the game. It works like D12221110.
+
+1. **Now:** judge the sheet with the seven questions. It has no wireframe view, because Claude's computer can't draw it.
+2. **Sync `dev`** once #911 is merged. The models are in the shared place since version 246 (backup 245), so nothing needs an upload. Until the sync they don't move there.
+3. **Play with `ForbiddenHoverPad2`:** the runes and the circle under a pad fade with it while you aim, and no hard light spot shows on the mech.
+
+**How we know it works:** in Studio one page turns every 7 seconds, each pad of a mech has its rune circle flat on the ground, and 32 mechs with four of these pads each hold 60 frames per second.
+
 ### D12221155. The Other Side, the fourth showpiece: sync `dev`, then judge the look
 
 - **Owner:** Danny's agent

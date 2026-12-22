@@ -1,6 +1,6 @@
 --!strict
 -- The second and further designs of a part. All designs of a part have the same type, grade, style and stats: only the
--- name, the model and the set differ. Justin asked on 2026-12-22 for several designs in each grade.
+-- name, the model and the set differ, and for a few the side they join with. Justin asked on 2026-12-22 for several designs in each grade.
 --
 -- How to add one, in the pull request that brings its mesh IDs:
 -- 1. Take the ID of the first design, such as ColossusCannon, and add 2 or 3: ColossusCannon2. That is the name of its
@@ -11,7 +11,8 @@
 -- remove a design or change the order.
 local Designs = {}
 
-export type Design = { name: string, set: string? }
+-- `mount` is for a design that joins the mech with another side than the first one, because of its shape.
+export type Design = { name: string, set: string?, mount: ("Left" | "Top")? }
 
 -- For example: ColossusCannon = { { name = "Second Cannon", set = "Titan" }, { name = "Third Cannon", set = "Glacier" } },
 Designs.list = {
@@ -123,6 +124,8 @@ Designs.list = {
 	ForbiddenEmp = { { name = "Dragonstorm", set = "Event Horizon" } },
 	ForbiddenBlink = { { name = "Absolute Zero", set = "Zero Hour" } },
 	ForbiddenShield = { { name = "The Other Side", set = "Nightmare" } },
+	-- Its book lies on top, so it joins with its side.
+	ForbiddenHoverPad = { { name = "Unwritten", set = "Forbidden Knowledge", mount = "Left" } },
 	ForbiddenRamPlate = { { name = "Dead Stop", set = "Zero Hour" } },
 	JunkRailgun = {
 		{ name = "Tank Shocker" },
