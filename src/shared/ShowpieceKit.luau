@@ -53,8 +53,18 @@ export type Band = {
 	isOut: ((number) -> boolean)?,
 	light: boolean?,
 }
--- `beats` makes it follow the glow.
-export type Lamp = { at: { number }, color: string, reach: number, bright: number, beats: boolean? }
+-- `beats` makes it follow the glow. With `to` it only shines toward that side of the part, in a cone
+-- of `wide` degrees (150 without it). A lamp that shines on the mech right next
+-- to it mirrors as a white spot there, however weak it is.
+export type Lamp = {
+	at: { number },
+	color: string,
+	reach: number,
+	bright: number,
+	beats: boolean?,
+	to: string?,
+	wide: number?,
+}
 -- A ring of soft light around a spot, with `streaks` of light that go around it `turns` times a second. Below zero, they turn the
 -- way that most dust flies. Only one with `light` is on for a light showpiece.
 export type Ring = {
@@ -88,7 +98,7 @@ export type Line = {
 }
 -- A flat model that lies on the ground under the part, from PartModels. It fades out up to `reach` studs below, and turns `spin`
 -- radians a second. Its Glow has the color `core`.
-export type Ground = { model: string, reach: number, spin: number }
+export type Ground = { model: string, reach: number, spin: number, falls: string? }
 -- Another model from PartModels that hangs on a bone, turned by `lean` around x, y and z. It wears the paint of the part.
 export type Prop = { model: string, at: { number }, lean: { number }, on: string }
 -- A ball of clear glass around a spot.

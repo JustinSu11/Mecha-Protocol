@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local EffectColor = require(Shared:WaitForChild("EffectColor"))
+local Fork = require(Shared:WaitForChild("Fork"))
 local FullSkin = require(script.Parent:WaitForChild("FullSkin"))
 local ShowpieceKit = require(Shared:WaitForChild("ShowpieceKit"))
 local ShowpieceScenes = require(Shared:WaitForChild("ShowpieceScenes"))
@@ -50,7 +51,7 @@ type Shown = {
 	down: number,
 	air: { Placed<ShowpieceKit.Air, ParticleEmitter> },
 	bands: { Band },
-	lamps: { Placed<ShowpieceKit.Lamp, PointLight> },
+	lamps: { Placed<ShowpieceKit.Lamp, Light> },
 	loose: { Loose },
 	-- The rings and lines of light.
 	beams: { Beam },
@@ -158,9 +159,18 @@ local function bandOf(look: ShowpieceKit.Band, colors: ShowpieceKit.Colors, hold
 	return { look = look, made = made, ends = ends, rests = rests }
 end
 
-local function lampOf(look: ShowpieceKit.Lamp, colors: ShowpieceKit.Colors, spot: Attachment): PointLight
-	local made = Instance.new("PointLight")
-	made.Color, made.Range, made.Brightness = rgb(colors[look.color]), look.reach, look.bright
+local function lampOf(look: ShowpieceKit.Lamp, colors: ShowpieceKit.Colors, spot: Attachment): Light
+	local made: Light
+	if look.to then
+		local cone = Instance.new("SpotLight")
+		cone.Face, cone.Angle, cone.Range = SIDES[look.to], look.wide or 150, look.reach
+		made = cone
+	else
+		local bulb = Instance.new("PointLight")
+		bulb.Range = look.reach
+		made = bulb
+	end
+	made.Color, made.Brightness = rgb(colors[look.color]), look.bright
 	made.Parent = spot
 	return made
 end
@@ -324,7 +334,8 @@ local function build(
 		else near.skin.PrimaryPart or block
 	-- On a wall the scene is turned, and the foot isn't.
 	local turned = block:GetAttribute(Upright.ATTRIBUTE)
-	local at = if typeof(turned) == "CFrame" then turned else CFrame.identity
+	-- What rolls sits on the block, and the model of a wheel on the other side of the mech is turned around.
+	local at = if typeof(turned) == "CFrame" then turned elseif scene.rolls then Fork.turn(block) else CFrame.identity
 	holder.CFrame = follows.CFrame * at
 	local weld = Instance.new("Weld")
 	weld.Part0, weld.Part1, weld.C0 = follows, holder, at
@@ -349,7 +360,7 @@ local function build(
 			table.insert(bands, bandOf(look, colors, holder))
 		end
 	end
-	local lamps: { Placed<ShowpieceKit.Lamp, PointLight> } = {}
+	local lamps: { Placed<ShowpieceKit.Lamp, Light> } = {}
 	for _, look in if near.isLight then {} else scene.lamps do
 		local spot = spotAt(look.at, holder)
 		table.insert(lamps, { look = look, made = lampOf(look, colors, spot), spot = spot })

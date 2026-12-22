@@ -262,4 +262,31 @@ for _, fine in laid.over do
 end
 FullSkin.take(laid)
 assert(plain.Transparency == 0 and #gun:GetDescendants() == before and gun.Skin, "Something of the finer meshes stays")
+-- Players see the open side with the lava from both sides of the mech, and the arm is always between the wheel and the mech.
+for _, x in { 20, -20 } do
+	local spot = CFrame.new(x, -10, 5)
+	local one = PartBlock.create(WHEEL, 1, spot)
+	local joint = one:FindFirstChild("SkinJoint")
+	assert(joint.C0 == CFrame.new(), "The wheel starts out rolled")
+	-- Both roll the same way, whichever way the model is turned.
+	joint.C0 = CFrame.Angles(-1, 0, 0)
+	one.Skin.PrimaryPart.CFrame = one.CFrame * joint.C0 * joint.C1:Inverse()
+	local full = assert(FullSkin.put(one, one.Skin)).skin
+	for _, model in { one.Skin, full } do
+		local arm = piece(model, "Hardware", "Hardware.Fork")
+		local place = spot * arm:FindFirstChildWhichIsA("Weld").C0
+		assert(math.abs(place.Position.X) < math.abs(x), `The arm of the wheel at {x} is on its outside`)
+		assert(math.abs(place.Position.Y - spot.Position.Y - ARM.Y) < 1e-3, "The arm rolls along")
+	end
+end
+-- A ram plate is a structure, whose biggest mesh is the block that gets hit. As a showpiece it still gets its full model up close.
+local RAM = "ForbiddenRamPlate2"
+modelOf(RAM, { { name = "Body_Primary", channel = "Primary", at = Vector3.new(0, 0, 0) } })
+modelOf(
+	`{RAM}Full`,
+	{ { name = "Body_Primary", channel = "Primary", at = Vector3.new(0, 0, 0), bones = { Main = ROCK } } }
+)
+isClient = false
+local ram = PartBlock.create(RAM, 1, CFrame.new())
+assert(FullSkin.put(ram, ram:FindFirstChild("Skin") or Instance.new("Model")), "The clock of the ram plate never moves")
 print("ok: showpieces stand upright on every side, and the full model covers the light one up close")

@@ -21,7 +21,7 @@
 
 **Bones:** seven that move: body, neck, head, jaw, the blizzard, and two for the small ice that floats next to the wolf. `Still` holds the ice that doesn't move, and `Root` the steel. `src/shared/IceWolf.luau` has how each one moves and all colors of the effect. `src/client/ShowpiecePlayer.luau` plays it.
 
-**The effect:** the wolf breathes three times in 8 seconds, and its core glows with it. A cloud of breath leaves its mouth each time. The blizzard turns once in 8 seconds, snow blows out of the ring, and cold air sinks from it. The small shards stay in place and only float, because Justin asked for no swirling. Nothing bursts.
+**The effect:** the wolf breathes three times in 8 seconds, and its core glows with it. A cloud of breath leaves its mouth each time. The blizzard turns once in 8 seconds, snow blows past the wolf, and cold air sinks from the edge of the ring. The small shards stay in place and only float, because Justin asked for no swirling. Nothing bursts.
 
 **What it costs:** the 3 closest showpieces of any kind move, wolves and dragons together. On a phone and from 400 studs away only the closest one moves, without lamps, snow or cold air. All others show the light model.
 
@@ -33,4 +33,10 @@
 
 **On a wall** `src/shared/Upright.luau` turns the ice around the way it sticks out, so the wolf is upright. The steel stays. On top and underneath, the wolf faces the way the player turned the part.
 
-**Not checked:** Studio, so also not the upload, the colors on Roblox's materials, its real particles, the speed with 32 mechs, and the wireframe view.
+**Seen in Studio on 2026-12-22,** in a local copy: the colors, bones, breath and all four sides look like the approved preview, it fades with the part in front of the aim, and 32 small mechs with one wolf each hold 60 FPS, the same as without. All 12 meshes are uploaded (`models/assets.json`).
+
+**Fixed after that:** cold air and snow stayed hidden behind the ice, so they now start around it. The light of the ring burned a white spot into the mech, so it only shines away from the mech now. The effect colors are a little stronger, so that paint shows on them. A second look in Studio showed the cold air, the snow and the paint working. The light still burned its spot under a mech then, and the change that points it away from the mech has not been seen in Studio.
+
+**In the shared place** since version 232 on 2026-12-22. Version 231 is the backup.
+
+**Not checked:** painting by hand in the builder, the right side and the back of a mech, cloaking, big mechs, phones, and the wireframe view.

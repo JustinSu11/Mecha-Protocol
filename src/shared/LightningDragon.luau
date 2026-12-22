@@ -148,10 +148,10 @@ LightningDragon.bones = {
 -- Where static jumps between two boulders that are close.
 LightningDragon.gaps = {
 	{ rock = "Rock1", at = { -0.97, 1.37, -0.71 }, other = "Rock2", to = { -3.29, 2.59, 0.73 } },
-	{ rock = "Rock1", at = { 2.26, 0.22, -0.79 }, other = "Rock3", to = { 3.7, -0.37, -0.92 } },
-	{ rock = "Rock1", at = { -0.28, 0.56, -0.29 }, other = "Rock4", to = { -0.71, -2.16, 1.62 } },
+	{ rock = "Rock1", at = { 2.26, 0.39, -0.79 }, other = "Rock3", to = { 3.7, -0.37, -0.92 } },
+	{ rock = "Rock1", at = { -0.28, 0.58, -0.29 }, other = "Rock4", to = { -0.71, -2.16, 1.62 } },
 	{ rock = "Rock1", at = { -0.35, 1.05, 0.02 }, other = "Rock5", to = { -1.75, 2.31, 2.08 } },
-	{ rock = "Rock1", at = { 0.42, -0.68, -2.12 }, other = "Rock7", to = { -0.08, -2.06, -1.7 } },
+	{ rock = "Rock1", at = { 0.42, -0.1, -2.12 }, other = "Rock7", to = { -0.08, -2.06, -1.7 } },
 	{ rock = "Rock1", at = { 2.72, 1.26, -2.47 }, other = "Rock9", to = { 3.35, 2.74, -1.82 } },
 	{ rock = "Rock2", at = { -3.15, 2.87, 2.12 }, other = "Rock5", to = { -2.74, 2.73, 1.7 } },
 	{ rock = "Rock2", at = { -3.6, 4.58, -0.17 }, other = "Rock15", to = { -3.45, 4.76, -0.67 } },

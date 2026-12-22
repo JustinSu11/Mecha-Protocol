@@ -50,6 +50,7 @@ local function thing(class: string): any
 	function methods.Clone()
 		local made = thing(class)
 		made.Name, made.Color, made.CFrame = self.Name, self.Color, self.CFrame
+		made.Size = self.Size
 		for _, child in self.children do
 			local copy = child:Clone()
 			copy.Parent = made
@@ -99,6 +100,12 @@ function ShowpieceStage.new()
 		WorkingParts = {
 			of = function(mech)
 				return mech:GetChildren()
+			end,
+		},
+		-- tests/showpieces.luau tests how wheels are turned.
+		Fork = {
+			turn = function()
+				return CFrame.new()
 			end,
 		},
 	} :: { [string]: any }
@@ -263,6 +270,7 @@ function ShowpieceStage.new()
 	function stage.add(id: string, x: number, bones: { string })
 		local mech, block, skin = thing("Model"), thing("Part"), thing("Model")
 		block.Name, block.Position, block.CFrame = id, Vector3.new(x, 0, 0), CFrame.new(x, 0, 0)
+		block.Size = Vector3.new(20, 8, 20)
 		skin.Name, skin.PrimaryPart = "Skin", thing("Part")
 		skin.PrimaryPart.Name, skin.PrimaryPart.CFrame, skin.PrimaryPart.Parent = "Root", block.CFrame, skin
 		block.LocalTransparencyModifier = 0

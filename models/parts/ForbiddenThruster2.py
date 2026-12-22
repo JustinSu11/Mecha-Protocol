@@ -16,10 +16,10 @@ from kit.shell import GROOVE, KEEL, shell
 from kit.skies import clouds
 
 GRADE = "Forbidden"
-# Nearly black steel, violet steel, pale gold, the steel of the nozzle, and pale steel for small pieces.
-COLORS = ("#1b1826", "#2d2742", "#e8bd78", "#3a3542", "#8d86a0")
+# Nearly black steel, dark plum steel, pale gold, the steel of the nozzle, and pale steel for small pieces.
+COLORS = ("#241a1c", "#3a2a32", "#eaa860", "#3a3542", "#8d86a0")
 # The brightest fire. Darker fire is redder too.
-GLOW = "#ffcf7a"
+GLOW = "#ffb056"
 SIZE = (12, 20, 12)
 # Where the star is on the long axis and how big it is. Its fire runs from there to the mouth of the nozzle.
 STAR, RADIUS, MOUTH = 2.9, 2.7, -2.9
@@ -134,9 +134,9 @@ def streams():
         for i in range(17):
             v = i / 16
             wide = RADIUS * 0.80 + (1.15 - RADIUS * 0.80) * (1 - (1 - v) ** 2.1)
-            line.append(rad(turn + v * 2.6, wide * (1 + 0.04 * math.sin(v * 9 + q)), STAR - RADIUS * 0.62 + (MOUTH - STAR + RADIUS * 0.62) * v))
-            sizes.append((0.13 - 0.04 * v) * (0.75 + 0.35 * math.sin(v * 11 + q * 2.4)) * min(1, 0.3 + v * 5))
-            heat.append(0.47 + 0.20 * v + 0.16 * math.sin(v * 14 + q * 1.7))
+            line.append(rad(turn + v * 2.6, wide * (1 + 0.06 * math.sin(v * 9 + q)), STAR - RADIUS * 0.62 + (MOUTH - STAR + RADIUS * 0.62) * v))
+            sizes.append((0.30 if q % 3 == 0 else 0.15) * (1 - 0.35 * v) * (0.75 + 0.35 * math.sin(v * 8 + q * 2.4)) * min(1, 0.3 + v * 5))
+            heat.append((0.40 if q % 3 == 0 else 0.55) + 0.18 * v + 0.14 * math.sin(v * 14 + q * 1.7))
         made.append(rope(line, sizes, heat, 4, 0.3))
     for q in range(3):
         for k in range(4):
@@ -148,9 +148,9 @@ def streams():
                 apart = 0.34 * (1 - 0.6 * v) * math.sin(math.pi * min(1, 0.12 + v))
                 at = rad(math.tau * q / 3 + v * 3.4 + apart * math.cos(around) / wide, wide + apart * math.sin(around), STAR - 0.4 + (MOUTH - STAR + 0.4) * v)
                 line.append(at)
-                sizes.append((0.05 if k else 0.07) * (1 - 0.35 * v) * (1 + 0.3 * math.sin(v * 14 + q + k)) * min(1, 0.25 + v * 6))
+                sizes.append((0.075 if k else 0.17) * (1 - 0.35 * v) * (1 + 0.3 * math.sin(v * 14 + q + k)) * min(1, 0.25 + v * 6))
                 heat.append(0.50 + 0.14 * math.sin(v * 12 + k * 2 + q) + 0.05 * v)
-            made.append(rope(line, sizes, heat, 4))
+            made.append(rope(line, sizes, heat, 4, 0.45))
     return made
 
 
@@ -276,7 +276,7 @@ def plates():
         a = math.atan2(n.z, n.x)
         off = min(abs((a - spar(k) + math.pi) % math.tau - math.pi) for k in range(SPARS))
         # The ones under a spar are smaller and sit deeper, so they don't cut into it.
-        far, size = (3.95, 0.62) if off < 0.3 and abs(n.y) < 0.8 else (4.5, 0.80)
+        far, size = (3.95, 0.66) if off < 0.3 and abs(n.y) < 0.8 else (4.36, 0.96)
         flat = [q * (4.45 / q.dot(n)) - n * 4.45 for q in near]
         outline = sorted(((q.dot(u) * size, q.dot(w) * size) for q in flat), key=lambda q: math.atan2(q[1], q[0]))
         turn = Matrix.Rotation(1.45 if n.x > 0 else -1.45, 4, "X")

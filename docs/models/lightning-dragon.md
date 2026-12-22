@@ -46,4 +46,4 @@
 
 **Fixed after that check and seen in Studio at 12:30 UTC:** the effect hides when the player's own mech fades out of the way of the aim. The rocks were grey in Roblox, so their paint is warmer. The band around the black hole is one glow instead of 12 rings, which showed as fine lines. 32 mechs ran at 58.7 frames per second over five runs with the part, and at 58.3 and 60.0 in two runs without it.
 
-The ring after a charge is four soft pink arcs instead of a plain line with hard edges. Phones and full-size mechs are not measured yet.
+The ring after a charge is four soft pink arcs instead of a plain line with hard edges. Phones and full-size mechs are not measured yet. Both models are in the shared place since version 227.

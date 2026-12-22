@@ -14,8 +14,8 @@ IceWolf.COLORS = {
 	-- The core that glows through the cracks, and the eyes.
 	core = { 255, 10, 90 },
 	-- Cold air that sinks from the ring, and the wolf's breath.
-	air = { 234, 246, 255 },
-	snow = { 200, 232, 255 },
+	air = { 205, 232, 255 },
+	snow = { 150, 212, 255 },
 	-- The light behind the wolf, from the other side of the ring.
 	gate = { 143, 208, 255 },
 }
@@ -98,41 +98,45 @@ IceWolf.air = {
 		isOut = IceWolf.isOut,
 		light = true,
 	},
-	-- Cold air that sinks over the edge of the ring.
-	{
+} :: { ShowpieceKit.Air }
+-- Cold air that sinks over the edge of the ring, and snow that blows past the wolf. Both start in four places around it: in Studio,
+-- the ice hid all that came out of the middle.
+for i = 1, 4 do
+	local a = (i - 0.5) * math.pi / 2
+	table.insert(IceWolf.air, {
 		name = "Cold",
 		picture = "Puff",
 		color = "air",
-		clear = 0.75,
-		at = { 0, -4.8, 0 },
-		rate = 7,
+		clear = 0.7,
+		at = { 6.4 * math.cos(a), -4.4, 6.4 * math.sin(a) },
+		rate = 2,
 		lasts = { 2.2, 3 },
 		size = { 1.6, 4 },
-		speed = { 1, 1.6 },
+		speed = { 0.4, 1 },
 		spread = 180,
 		pull = { 0, -0.7, 0 },
-	},
-	-- Snow that blows out of the ring.
-	{
+	})
+	table.insert(IceWolf.air, {
 		name = "Snow",
 		picture = "Dot",
 		color = "snow",
-		clear = 0.1,
-		at = { 0, -4, 0 },
-		rate = 24,
+		clear = 0,
+		at = { 4.2 * math.sin(a), -1.5, 4.2 * math.cos(a) },
+		rate = 5,
 		lasts = { 2, 3 },
-		size = { 0.22, 0.22 },
+		size = { 0.4, 0.3 },
 		speed = { 1.5, 2.6 },
-		spread = 50,
+		spread = 35,
 		to = "Top",
 		pull = { 0, -0.6, 0 },
-	},
-} :: { ShowpieceKit.Air }
+	})
+end
 
 IceWolf.lamps = {
 	-- In its chest, and too short to turn the blizzard pink.
 	{ at = { 0, -2, 0 }, color = "core", reach = 5, bright = 0.7, beats = true },
-	{ at = { 0, -3.6, 0 }, color = "gate", reach = 12, bright = 1.6 },
+	-- Only onto the wolf. In Studio, one that shone all around mirrored as a white spot on the mech.
+	{ at = { 0, -4.4, 0 }, color = "gate", reach = 14, bright = 0.9, to = "Top" },
 } :: { ShowpieceKit.Lamp }
 
 return IceWolf

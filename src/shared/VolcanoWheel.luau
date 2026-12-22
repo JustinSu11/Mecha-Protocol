@@ -11,7 +11,7 @@ VolcanoWheel.ID = "ForbiddenWheel2"
 VolcanoWheel.COLORS = {
 	lava = { 255, 90, 24 },
 	ember = { 255, 170, 80 },
-	smoke = { 92, 80, 80 },
+	smoke = { 64, 54, 52 },
 }
 VolcanoWheel.colors = ShowpieceKit.colors(VolcanoWheel.COLORS)
 
@@ -43,39 +43,39 @@ function VolcanoWheel.move(name: string, now: number): (number, number, number, 
 	return 0, out * math.sin(a), -out * math.cos(a), 0, 0, 0
 end
 
+-- Embers and smoke rise next to the open side of the wheel. Above the wheel is the mech, which would hide them.
 local air: { ShowpieceKit.Air } = {}
 for _, z in { -6, 6 } do
-	-- A few embers rise out of the cracks.
 	table.insert(air, {
 		name = "Embers",
 		picture = "Dot",
 		color = "ember",
-		clear = 0.1,
-		at = { 2, 9, z },
-		rate = 2.5,
+		clear = 0,
+		at = { 5.6, 4, z },
+		rate = 5,
 		lasts = { 1, 1.8 },
-		size = { 0.45, 0.1 },
-		speed = { 2, 5 },
-		spread = 40,
+		size = { 0.8, 0.2 },
+		speed = { 3, 6 },
+		spread = 30,
 		pull = { 0, 3, 0 },
 		to = "Top",
 		shines = true,
 	})
+	table.insert(air, {
+		name = "Smoke",
+		picture = "Puff",
+		color = "smoke",
+		clear = 0.4,
+		at = { 6, 6, z * 0.6 },
+		rate = 3,
+		lasts = { 2, 3 },
+		size = { 2.5, 7 },
+		speed = { 2, 4 },
+		spread = 20,
+		pull = { 0, 2, 0 },
+		to = "Top",
+	})
 end
-table.insert(air, {
-	name = "Smoke",
-	picture = "Puff",
-	color = "smoke",
-	clear = 0.82,
-	at = { 0, 10, 4 },
-	rate = 1.5,
-	lasts = { 2, 3 },
-	size = { 2, 7 },
-	speed = { 2, 4 },
-	spread = 25,
-	pull = { 0, 2, 0 },
-	to = "Top",
-})
 VolcanoWheel.air = air
 VolcanoWheel.lamps = {
 	{ at = { 7, 0, 0 }, color = "lava", reach = 22, bright = 2, beats = true },

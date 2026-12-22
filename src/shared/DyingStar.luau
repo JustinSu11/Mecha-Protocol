@@ -258,7 +258,8 @@ DyingStar.air = {
 	},
 } :: { ShowpieceKit.Air }
 DyingStar.lamps = {
-	{ at = { 0, 0, -2.9 }, color = "star", reach = 24, bright = 2.4, beats = true },
+	-- It ends before the mech, or it burns a spot onto the wall that the part sits on.
+	{ at = { 0, 0, -2.9 }, color = "star", reach = 7, bright = 3, beats = true },
 	{ at = { 0, 0, 11 }, color = "flame", reach = 14, bright = 1.2, beats = true },
 } :: { ShowpieceKit.Lamp }
 

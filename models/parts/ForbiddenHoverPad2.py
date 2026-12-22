@@ -20,7 +20,8 @@ from kit.skies import clouds
 
 GRADE = "Forbidden"
 # Parchment, brass, purple leather, dark violet steel, and the pale cyan of the second ink.
-COLORS = ("#dccb98", "#e0a045", "#8a2a9a", "#5a5266", "#78ffe6")
+# The paper and the brass are warmer than they should look, because the blue sky of the arena takes that away again.
+COLORS = ("#d2b27c", "#e08c3a", "#8a2a9a", "#5a5266", "#78ffe6")
 MATERIALS = {"Primary": "SmoothPlastic", "Accent": "Leather", "Detail": "Neon"}
 GLOW = "#ff46e6"
 SIZE = (20, 20, 8)
@@ -31,6 +32,8 @@ FACE, CORNER, LOW, HIGH = 8.5, 9.2, -3.25, -0.5
 # The book: half of its length along the spine, how far its covers reach, how far they tilt up, and where its pages start.
 LONG, REACH, TILT, HINGE = 4.75, 7.0, 0.2, 1.75
 THICK = 1.0
+# The pages leave this much free next to the spine, so that its brass bands show.
+GUTTER = 0.42
 PAGE = 6.2
 HINGE_AT = (0.3, 0, HINGE)
 STRIPS = 3
@@ -50,10 +53,36 @@ def wing(side):
     return m
 
 
+def torn_edge(gx, gy, looks):
+    """Where a point of a page lies. The three outer edges are torn: they wave, with small bites in between."""
+
+    def wave(at):
+        across = np.full(len(at), looks * 5.0)
+        return 0.5 * (clouds(at * 1.6, across, 21) - 0.5) + 0.32 * (clouds(at * 5, across, 27) - 0.5)
+
+    out = np.clip((np.abs(gx) - 0.6) / 0.4, 0, 1) ** 2
+    px = gx * (LONG - 0.28) + np.sign(gx) * out * (wave(gy * PAGE + 17 * np.sign(gx)) - 0.06)
+    py = GUTTER + gy * (PAGE - GUTTER) + np.clip((gy - 0.6) / 0.4, 0, 1) ** 2 * (wave(gx * LONG + 50) - 0.06)
+    return px, py
+
+
+def torn_light(side, bones, high, back=False):
+    """The second ink creeps along the torn edge of a page: a thin line that glows a little."""
+    looks = -side if back else side
+    up, over = np.linspace(0, 1, 13), np.linspace(-1, 1, 25)
+    gx = np.concatenate([np.full(13, -1.0), over[1:-1], np.full(13, 1.0)])
+    gy = np.concatenate([up, np.ones(23), up[::-1]])
+    line = Strokes()
+    line.strip(np.column_stack(torn_edge(gx, gy, looks)), 0.085)
+    place, flat = wing(side), np.array(line.points)
+    points = np.array([place @ Vector((-a if back else a, b, high)) for a, b in flat])
+    return object_from("Detail", points, line.faces, *hung(flat[:, 1] / PAGE, bones), bones, np.tile((0.4, 0.42, 0.4), (len(flat), 1)))
+
+
 def paper(side, bones, high, back=False):
     """A sheet of old paper with torn, dark edges. `back` makes the underside of it, which looks like the other half of the book."""
     looks = -side if back else side
-    n, m = 13, 13
+    n, m = 25, 13
     x = np.linspace(-1, 1, n)
     y = np.linspace(0, 1, m)
     gx, gy = np.meshgrid(x, y, indexing="ij")
@@ -61,10 +90,9 @@ def paper(side, bones, high, back=False):
     torn = clouds(gx * 4 + looks * 9, gy * 4, 3)
     near = np.minimum(1 - np.abs(gx), 1 - gy)
     edge = (near < 1e-6)[:]
-    px = gx * (LONG - 0.35) * (1 - 0.05 * torn * (np.abs(gx) > 0.999))
-    py = 0.05 + gy * PAGE * (1 - 0.05 * torn * (gy > 0.999))
+    px, py = torn_edge(gx, gy, looks)
     # Old paper is brown at its edges and stained in the middle, and darker where the two halves meet.
-    light = np.clip(0.42 + 2.4 * near + 0.5 * (torn - 0.5), 0.3, 1) * np.where(edge, 0.55, 1) * (0.55 + 0.45 * np.clip(gy * 6, 0, 1))
+    light = np.clip(0.42 + 2.4 * near + 0.5 * (torn - 0.5), 0.3, 1) * np.where(edge, 0.7, 1) * (0.7 + 0.3 * np.clip(gy * 6, 0, 1))
     shade = np.column_stack([light, light**1.25, light**1.6])
     place = wing(side)
     # Seen from behind, left and right trade places. That also turns the faces over.
@@ -91,15 +119,15 @@ def writing(side, bones, high, first, back=False, big="Detail"):
     """Three lines of small runes above and below a big one that glows. The ink is a share of the paper's color."""
     ink, glow, pick = Strokes(), Strokes(), random.Random(first)
     for line in range(6):
-        y, x = (0.6 if line < 3 else 2.8) + line * 0.52, -3.75
-        while x < 3.0 - (line % 3 == 2) * pick.uniform(0.5, 3.5):
-            # Words of two to four runes, with a gap in between.
-            for _ in range(pick.randint(2, 4)):
-                if x < 3.35:
-                    ink.rune(pick.randrange(10**6), (x, y + pick.uniform(-0.03, 0.03)), (0.34, 0.38), 0.06)
-                x += 0.45
-            x += 0.32
-    glow.rune(first + 5, (-1.0, 2.35), (2.0, 1.75), 0.24)
+        y, x = (0.95 if line < 3 else 3.95) + line % 3 * 0.55, -3.7
+        while x < 3.2 - (line % 3 == 2) * pick.uniform(0.5, 3.0):
+            # Words of two to five runes, with a gap in between.
+            for _ in range(pick.randint(2, 5)):
+                if x < 3.5:
+                    ink.rune(pick.randrange(10**6), (x, y + pick.uniform(-0.04, 0.04)), (0.27, 0.38), 0.048)
+                x += 0.34
+            x += 0.26
+    glow.rune(first + 5, (-0.8, 2.55), (1.6, 1.4), 0.2)
     made = []
     for strokes, channel, share in ((ink, "Primary", (0.10, 0.03, 0.12)), (glow, big, (1, 1, 1))):
         place = wing(side)
@@ -114,11 +142,11 @@ class Book(Moving):
         strips = [f"Page{k + 1}" for k in range(STRIPS)]
         self.glass = []
         for side, bone in ((-1, "Near"), (1, "Far")):
-            self.glass += [paper(side, [bone], 0.0), *writing(side, [bone], 0.025, 100 if side < 0 else 300)]
+            self.glass += [paper(side, [bone], 0.0), torn_light(side, [bone], 0.02), *writing(side, [bone], 0.025, 100 if side < 0 else 300)]
         # The page that turns lies on the near half and has the same writing. On its back is what the far half shows, so that
         # nothing changes when it starts again.
-        self.glass += [paper(-1, strips, 0.05), *writing(-1, strips, 0.075, 100)]
-        self.glass += [paper(-1, strips, 0.045, True), *writing(-1, strips, 0.02, 300, True)]
+        self.glass += [paper(-1, strips, 0.05), torn_light(-1, strips, 0.07), *writing(-1, strips, 0.075, 100)]
+        self.glass += [paper(-1, strips, 0.045, True), torn_light(-1, strips, 0.025, True), *writing(-1, strips, 0.02, 300, True)]
         self.glass += self.bands()
         return super().finish()
 
@@ -192,7 +220,6 @@ def hub(p):
     with p.on_bone(shade=DARK):
         p.turned("Hardware", (0, 0, -3.1), (0, 0, 0.35), [(0, 1.3), (0.12, 1.6), (0.35, 1.9), (0.55, 2.7), (0.72, 3.7), (0.9, 3.85), (1, 3.6)], 24)
     p.turned("Secondary", (0, 0, -0.15), (0, 0, 0.12), [(0, 3.72), (0.3, 3.95), (0.7, 3.95), (1, 3.72)], 24)
-    p.turned("Glow", (0, 0, -3.2), (0, 0, -3.05), [(0, 0.5), (0.5, 0.75), (1, 0.75)], 16)
 
 
 def book(p):
@@ -201,6 +228,12 @@ def book(p):
     p.turned("Accent", (x0 - LONG - 0.1, 0, spine), (x0 + LONG + 0.1, 0, spine), [(0, 0.55), (0.02, 0.72), (0.98, 0.72), (1, 0.55)], 14)
     for x in (-3.6, -1.2, 1.2, 3.6):
         p.turned("Secondary", (x0 + x - 0.2, 0, spine), (x0 + x + 0.2, 0, spine), [(0, 0.74), (0.25, 0.84), (0.75, 0.84), (1, 0.74)], 14)
+    # The back of the book shows between the pages, with a cord of brass around it.
+    back = HINGE - 0.42
+    p.turned("Accent", (x0 - LONG + 0.2, 0, back), (x0 + LONG - 0.2, 0, back), [(0, 0.3), (0.02, 0.38), (0.98, 0.38), (1, 0.3)], 10)
+    for k in range(9):
+        x = -4.0 + k
+        p.turned("Secondary", (x0 + x - 0.12, 0, back), (x0 + x + 0.12, 0, back), [(0, 0.38), (0.3, 0.45), (0.7, 0.45), (1, 0.38)], 10)
     for side, bone in ((-1, "Near"), (1, "Far")):
         place = wing(side)
         with p.on_bone(bone):
@@ -216,7 +249,7 @@ def book(p):
             low, shade = -THICK + k * THICK / 9, 0.9 if k % 2 else 0.42
             inn = 0.0 if k % 2 else 0.07
             with p.on_bone(bone, (shade, shade**1.2, shade**1.5)):
-                sheet = box(-LONG + 0.25 + inn, 0.02, LONG - 0.25 - inn, PAGE + 0.12 - inn)
+                sheet = box(-LONG + 0.25 + inn, GUTTER - 0.06, LONG - 0.25 - inn, PAGE + 0.12 - inn)
                 p.slab("Primary", place @ Matrix.Translation((0, 0, low)), sheet, THICK / 9 - 0.01, 0.01)
     # A ribbon that hangs out of the book toward the front of the spine.
     with p.on_bone("Near"):
@@ -240,7 +273,7 @@ def light(objects):
     """What every mech carries. Nothing of it turns on a wall, so each channel stays one piece."""
     for o in objects:
         o.vertex_groups.clear()
-    made = lighten(objects, {"Primary": 3000, "Secondary": 1300, "Accent": 500, "Hardware": 1100, "Glow": 1300, "Detail": 1000})
+    made = lighten(objects, {"Primary": 4600, "Secondary": 1700, "Accent": 600, "Hardware": 1100, "Glow": 1300, "Detail": 1300})
     for o in made:
         o.data.set_sharp_from_angle(angle=math.radians(30))
     return made
@@ -279,5 +312,25 @@ def circle():
     return made
 
 
-# Models that the game lays next to the part: what build.py calls the file, and what builds it.
-EFFECTS = {"RuneCircle": circle}
+def fall():
+    """The spell that runs from the pad toward the ground: faint runes in a ring 7 studs high, fewer and darker further down."""
+    pick, made = random.Random(41), []
+    for channel, r, count in (("Glow", 8.6, 18), ("Detail", 7.6, 16)):
+        runes = Strokes()
+        for level in range(4):
+            for k in range(count):
+                # The top row has all of its runes, so that the middle of the mesh is the middle of the ring.
+                if (k + level) % 2 == 0 and (level == 0 or pick.random() < 0.8 - 0.15 * level):
+                    runes.rune(pick.randrange(10**6), (math.tau * r * k / count, -1.6 - 1.75 * level - pick.uniform(0, 0.4 * min(level, 1))), (1.2, 1.35), 0.13)
+        points = np.array([(r * math.cos(x / r), r * math.sin(x / r), y) for x, y in runes.points])
+        n = len(points)
+        light = np.clip(0.52 + 0.052 * points[:, 2], 0.12, 1)
+        # They show from both sides.
+        faces = runes.faces + [tuple(i + n for i in f[::-1]) for f in runes.faces]
+        points = np.concatenate([points, points])
+        made.append(object_from(channel, points, faces, np.zeros((2 * n, 1), int), np.ones((2 * n, 1)), ["Root"], np.tile(light[:, None], (2, 3))))
+    return made
+
+
+# Models that the game moves next to the part: what build.py calls the file, and what builds it.
+EFFECTS = {"RuneCircle": circle, "RuneFall": fall}

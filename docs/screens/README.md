@@ -80,11 +80,11 @@ Approved by Justin on 2026-12-21, after the name tags of Roblox BedWars. In the 
 
 Approved by Justin on 2026-12-21. The boost cards come from Steal a Brainrot's server luck card, and the numbered copies from Roblox Marketplace limiteds. In the game all groups share one page. The rays behind every picture take 24 seconds for one turn, and stand still for players who turned on reduced motion.
 
-The starter pack came on 2026-12-22, in the same approved look, and Justin had the rays moved from the pack to each item inside it, where they turn slowly. The card behind the items is plain. It follows the [packs of Brawl Stars](https://interfaceingame.com/screenshots/brawl-stars-shop/): a picture and a count for everything inside, and one price.
+The starter pack came on 2026-12-22, in the same approved look, and Justin had the rays moved from the pack to each item inside it, where they turn slowly. The card behind the items is plain. He then asked for animations that attract more. How is Claude's choice, after the way [Brawl Stars brings in its starter pack](https://www.youtube.com/watch?v=dSiHkuXX_YM&t=69s): when the page opens, the items pop in one after another, the parts as dark shapes that light up, and the price comes last. The gun is the one thing that keeps moving: it swings from side to side in front of the brightest rays. Every 4 seconds a shine crosses it, the other items hop, and the price beats once. With reduced motion everything stands still. It follows the [packs of Brawl Stars](https://interfaceingame.com/screenshots/brawl-stars-shop/): a picture and a count for everything inside, and one price.
 
 | What | PC | Phone |
 | --- | --- | --- |
-| Starter pack | [pc](extras/starter-pc.jpg) | [phone](extras/starter-phone.jpg) |
+| Starter pack | [pc](extras/starter-pc.jpg) | [phone](extras/starter-phone.jpg), [low phone](extras/starter-phone-small.jpg) (the card gets flatter, so its price shows without scrolling) |
 | Server boosts | [pc](extras/boosts-pc.jpg) | [phone](extras/boosts-phone.jpg) |
 | Limited palettes | [pc](extras/limited-pc.jpg) | [phone](extras/limited-phone.jpg) |
 

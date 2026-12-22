@@ -39,7 +39,7 @@ RamClock.bones = {
 	Spring = { at = { 0, 0, 0.95 } },
 	Hour = { at = { 0, 0, 0.95 } },
 	Minute = { at = { 0, 0, 0.95 } },
-	Jaw = { at = { 0, 0, 0.35 } },
+	Jaw = { at = { 0, 0, 1 } },
 } :: { [string]: ShowpieceKit.Bone }
 
 -- How many ticks have passed. Each one jumps a little too far and swings back, like a real clock.
@@ -92,12 +92,12 @@ for _, x in { 11, -11 } do
 		name = "Steam",
 		picture = "Puff",
 		color = "steam",
-		clear = 0.75,
+		clear = 0.45,
 		at = { x, 5.4, 2 },
-		rate = 2,
-		lasts = { 1.2, 1.6 },
-		size = { 0.8, 2.6 },
-		speed = { 0.5, 1.2 },
+		rate = 5,
+		lasts = { 1.4, 2 },
+		size = { 1.4, 4.5 },
+		speed = { 0.8, 1.8 },
 		spread = 60,
 		pull = { 0, 3, 0 },
 	})
@@ -108,9 +108,9 @@ for _, x in { 11, -11 } do
 		color = "spark",
 		clear = 0,
 		at = { x * 0.42, 0, 1 },
-		rate = 30,
+		rate = 60,
 		lasts = { 0.25, 0.5 },
-		size = { 0.3, 0.1 },
+		size = { 0.7, 0.2 },
 		speed = { 4, 9 },
 		spread = 70,
 		pull = { 0, -14, 0 },
@@ -120,7 +120,7 @@ for _, x in { 11, -11 } do
 end
 RamClock.air = air
 RamClock.lamps = {
-	{ at = { 0, 0, -3 }, color = "core", reach = 12, bright = 1.2, beats = true },
+	{ at = { 0, 0, -3 }, color = "core", reach = 12, bright = 2.5, beats = true },
 } :: { ShowpieceKit.Lamp }
 
 return RamClock
