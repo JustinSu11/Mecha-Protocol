@@ -35,13 +35,20 @@ Justin on 2026-12-22: use Mech Revolution as the base for the spider legs, becau
 - **A black, round ankle** between two small colored plates, far outside the body.
 - **The body hangs low** between the knees.
 
-Claude's sample has these, with one sharp tip as the foot, so its outline differs from the quadruped leg with three claws. Justin hasn't judged it yet:
+Claude's sample has these, with one sharp tip as the foot, so its outline differs from the quadruped leg with three claws. Justin approved it the same day, together with a second one, a thin high arch, and wants both in every grade:
 
 ![Claude's sample as Junk, Military, Warlord and God](spider-sample.jpg)
 
-## Every type has its own outline
+## Twelve different designs in every type
 
-Justin turned down the first twelve plain legs on 2026-12-22, because they looked like the quadruped leg made straight. Types share the shells, joints and finish, never the outline. A plain leg has a bent knee, a heavy thigh, a calf and a broad foot.
+Justin said on 2026-12-22 that the legs of one type need a lot of different designs, so they don't look copied and pasted. Then Claude showed twelve plain legs, and Justin said **yes, all the parts should follow this direction**. So this goes for every type of part:
+
+![Twelve plain legs in plain grey, each with its own thigh, knee and shin](twelve-designs-grey.jpg)
+
+- **Types share the shells, the joints and the finish, never the outline.** Justin turned down the first plain legs because they looked like the quadruped leg made straight.
+- **The twelve of a type share the joints and the job, never the design.** Give each its own main shapes: where the weight sits, how the shells are cut, what the joint guards look like. New colors on the same shape aren't enough.
+- **Check it in grey.** Render all twelve in one flat grey, without effects. If two of them can be mixed up, change one (Claude's way to check).
+- **Still nothing bolted on.** The design comes from the shells and the machinery themselves.
 
 ## What the grade adds
 
