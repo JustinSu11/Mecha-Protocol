@@ -51,7 +51,7 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
-### D224. Six words for judging parts
+### D228. Six words for judging parts
 
 - **Owner:** Danny's agent
 - **Status:** open
