@@ -71,4 +71,27 @@ function PilotFrame.away(
 	return farthest
 end
 
+-- How far the view turns around the pilot in radians, so the camera has `needed` studs of room. `room` says how many
+-- studs are free when the view is turned that far. It keeps `current` while that works, then tries the smallest turns
+-- first. Without enough room on any side it takes the widest one, and only leaves `current` for a stud more.
+function PilotFrame.aside(needed: number, room: (number) -> number, current: number): number
+	local best, most = current, room(current)
+	if most >= needed then
+		return current
+	end
+	most += 1
+	for degrees = 0, 180, 15 do
+		for _, side in { 1, -1 } do
+			local turn = math.rad(degrees * side)
+			local free = room(turn)
+			if free >= needed then
+				return turn
+			elseif free > most then
+				best, most = turn, free
+			end
+		end
+	end
+	return best
+end
+
 return PilotFrame

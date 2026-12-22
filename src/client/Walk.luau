@@ -18,6 +18,7 @@ local Parts = require(Shared:WaitForChild("Parts"))
 local Recoil = require(Shared:WaitForChild("Recoil"))
 local Nearby = require(script.Parent:WaitForChild("Nearby"))
 local Stomp = require(script.Parent:WaitForChild("Stomp"))
+local Suspension = require(script.Parent:WaitForChild("Suspension"))
 local WorkingParts = require(script.Parent:WaitForChild("WorkingParts"))
 
 local Walk = {}
@@ -79,7 +80,7 @@ local REACH_DOWN_WIDE = 1.1
 local MOST_TILT, FIND = math.rad(35), 14
 -- The mech's solid blocks ride a little over the highest ground under it. So the model of each wheel and track goes down to
 -- the ground below it, like on a suspension: at most this share of its height, and at most this fast, in studs per second.
-local TRAVEL, DROP_SPEED = 0.6, 90
+local TRAVEL, DROP_SPEED = 0.8, 90
 -- How far from the middle of a wheel or track it looks for the ground, as shares of its length and width.
 local WHEEL_LONG, TRACK_LONG, BASE_WIDE = 0.2, 0.35, 0.4
 -- The most a track tips to lie on the ground, in radians.
@@ -568,13 +569,21 @@ local function rollWheels(block: BasePart, distance: number)
 end
 
 -- Puts the model of a wheel or track on the ground under it. Only the model moves. In the air it goes back to its block.
-local function touchDown(pace: Pace, block: BasePart, isTrack: boolean, grounded: boolean, seconds: number)
+local function touchDown(
+	pace: Pace,
+	root: BasePart,
+	block: BasePart,
+	isTrack: boolean,
+	grounded: boolean,
+	seconds: number
+)
 	local axle = Fork.carrier(block)
 	local joint = weld(axle, "Drop")
 	if not joint then
 		return
 	end
 	local frame, size = block.CFrame, block.Size
+	local travel = TRAVEL * size.Y
 	local right = frame.RightVector
 	-- The way it rolls, over the ground. One that lies on its side doesn't roll.
 	local flat = -right:Cross(Vector3.yAxis)
@@ -584,7 +593,6 @@ local function touchDown(pace: Pace, block: BasePart, isTrack: boolean, grounded
 	if grounded and flat.Magnitude > 0.5 then
 		local way, aside = flat.Unit, (right * FLAT).Unit
 		local middle, tall = frame.Position, extent(size, frame:VectorToObjectSpace(Vector3.yAxis))
-		local travel = TRAVEL * tall
 		local down = Vector3.yAxis * -(tall / 2 + travel)
 		local far = extent(size, frame:VectorToObjectSpace(way)) * (if isTrack then TRACK_LONG else WHEEL_LONG)
 		local wide = size.X * BASE_WIDE
@@ -628,18 +636,47 @@ local function touchDown(pace: Pace, block: BasePart, isTrack: boolean, grounded
 	if not tip then
 		pitch = approach(pitch, 0, FIND, seconds)
 	end
-	if drop ~= goal or pitch ~= (pace.pitches[block] or 0) then
+	-- Its struts show from the start, also when it hangs in the air.
+	if drop ~= goal or pitch ~= (pace.pitches[block] or 0) or not pace.drops[block] then
 		drop += math.clamp(goal - drop, -DROP_SPEED * seconds, DROP_SPEED * seconds)
 		pace.drops[block], pace.pitches[block] = drop, pitch
 		local below: Vector3 = frame:VectorToObjectSpace(Vector3.yAxis * -drop)
 		joint.C0 = CFrame.new(below) * CFrame.Angles(pitch, 0, 0)
+		Suspension.hold(block, joint.C0, travel, Fork.isInward(root.CFrame:ToObjectSpace(frame)), isTrack)
 	end
 	pace.level = pace.level and drop == goal and pitch == (tip or 0)
 	pace.least = math.min(pace.least, drop)
 end
 
--- Rolls the marked wheels of a track as far as the ground under it went along it, and spins the marked fans of a
--- hover pad by `whirl` radians. The joints are made by `PartBlock`, and a model without marked pieces has none.
+-- Moves the links of a track's belt as far as it went. Every piece of the belt is a row of equal links, so it goes ahead by
+-- less than one link and then starts over, which looks the same as a belt that goes all the way around.
+local function runBelt(block: BasePart, gone: number)
+	local index = 1
+	local link = block:FindFirstChild("Belt1")
+	while link and link:IsA("ObjectValue") do
+		local hold = link.Value
+		local piece = hold and hold:IsA("Weld") and hold.Part1
+		if hold and hold:IsA("Weld") and piece then
+			local rest = hold:GetAttribute("Rest")
+			local pitch, slide = piece:GetAttribute("BeltPitch"), piece:GetAttribute("BeltSlide")
+			local turn = piece:GetAttribute("BeltTurn")
+			if
+				typeof(rest) == "CFrame"
+				and typeof(pitch) == "number"
+				and typeof(slide) == "number"
+				and typeof(turn) == "number"
+			then
+				local part = gone / pitch % 1
+				hold.C0 = rest * CFrame.new(0, 0, -slide * part) * CFrame.Angles(-turn * part, 0, 0)
+			end
+		end
+		index += 1
+		link = block:FindFirstChild(`Belt{index}`)
+	end
+end
+
+-- Rolls the marked wheels of a track as far as the ground under it went along it, and its belt with them, and spins the
+-- marked fans of a hover pad by `whirl` radians. The joints are made by `PartBlock`, and a model without marked pieces has none.
 local function spin(pace: Pace, root: BasePart, block: BasePart, job: string, seconds: number)
 	local isTrack = job == "Track"
 	local name = if isTrack then "Roller" else "Fan"
@@ -655,6 +692,7 @@ local function spin(pace: Pace, root: BasePart, block: BasePart, job: string, se
 		local axle = root.CFrame:VectorToObjectSpace(block.CFrame.RightVector)
 		gone = (pace.treads[block] or 0) + flow:Dot(Vector3.new(axle.Z, 0, -axle.X)) * seconds
 		pace.treads[block] = gone
+		runBelt(block, gone)
 	end
 	local index = 1
 	while link and link:IsA("ObjectValue") do
@@ -845,7 +883,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 			hovers += if part.hover then 1 else 0
 		end
 		if (job == "Track" or job == "Wheel") and block:IsA("BasePart") then
-			touchDown(pace, block, job == "Track", onWheels, seconds)
+			touchDown(pace, root, block, job == "Track", onWheels, seconds)
 		end
 		if (job == "Track" or job == "HoverPad") and block:IsA("BasePart") then
 			spin(pace, root, block, job, seconds)

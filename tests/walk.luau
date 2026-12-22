@@ -16,6 +16,31 @@ local grounded, skating = true, false
 local hill: ((from: any, way: any) -> { Position: any, Normal: any }?)? = nil
 local stomps: { Stomp } = {}
 local animate: (mech: any, root: any, seconds: number) -> ()
+-- A part or weld that Walk makes. One that gets a parent can be found there by its name.
+local function newPart(class: string): any
+	local children: { [string]: any } = {}
+	local thing: any = {}
+	thing.IsA = function(_, asked: string)
+		return asked == class or (asked == "BasePart" and class == "Part")
+	end
+	thing.FindFirstChild = function(_, name: string)
+		return children[name]
+	end
+	thing.Destroy = function()
+		thing.parent.children[thing.Name] = nil
+	end
+	thing.children = children
+	return setmetatable(thing, {
+		__newindex = function(self, key: string, value: any)
+			if key == "Parent" then
+				rawset(self, "parent", value)
+				value.children[self.Name] = self
+			else
+				rawset(self, key, value)
+			end
+		end,
+	})
+end
 -- CameraShake is left out on purpose: walking must never shake the view, so asking for it fails this test.
 local modules: { [string]: any } = {
 	Fork = Fork,
@@ -96,6 +121,23 @@ local environment = {
 	Vector3 = Vector3,
 	CFrame = CFrame,
 }
+modules.Suspension = luau.load(fs.readFile("src/client/Suspension.luau"), {
+	environment = {
+		game = {
+			GetService = function()
+				return folder
+			end,
+		},
+		require = function(module: { module: string })
+			return if module.module == "Parts" then Parts else Fork
+		end,
+		Instance = { new = newPart },
+		Enum = { PartType = {}, Material = {} },
+		Color3 = roblox.Color3,
+		Vector3 = Vector3,
+		CFrame = CFrame,
+	},
+})()
 local Walk = luau.load(fs.readFile("src/client/Walk.luau"), { environment = environment })()
 Walk.start()
 
@@ -1335,32 +1377,76 @@ assert(floatRoot.bounce.Transform == CFrame.identity, "A mech with tracks too sh
 
 -- Wheels and tracks stand on the ground, although the blocks of the mech ride 1 stud over the highest ground under it.
 -- `name` is the part, and `long` and `tall` its size next to a width of 10.
+-- The body part over each is shorter than a track, as on the bots' tank.
+local BODY_LONG = 20
 local function carWith(name: string, long: number, tall: number)
 	local car, base = mechWith(3, {})
 	local blocks = {}
 	for _, spot in { { -20, -25 }, { 20, -25 }, { -20, 25 }, { 20, 25 } } do
 		local drop, axle: any = weld(), {}
+		local held: { [string]: any } = {}
 		axle.IsA = function(_, class: string)
 			return class == "BasePart"
 		end
 		axle.FindFirstChild = function(_, child: string)
 			return if child == "Drop" then drop else nil
 		end
+		local body = {
+			Name = "JunkFrame",
+			Size = Vector3.new(20, 20, BODY_LONG),
+			IsA = axle.IsA,
+		}
+		setmetatable(body, {
+			__index = function(_, key: string)
+				return if key == "CFrame" then base.CFrame * CFrame.new(spot[1], tall + 10 - HEIGHT, spot[2]) else nil
+			end,
+		})
 		table.insert(blocks, {
+			Parent = {
+				GetChildren = function()
+					return { body }
+				end,
+			},
 			Name = name,
 			Size = Vector3.new(10, tall, long),
 			offset = CFrame.new(spot[1], tall / 2 - HEIGHT, spot[2]),
 			drop = drop,
 			IsA = axle.IsA,
 			FindFirstChild = function(_, child: string)
-				return if child == "Axle" then axle else nil
+				return if child == "Axle" then axle else held[child]
 			end,
+			children = held,
 		})
 	end
 	car.GetChildren = function()
 		return blocks
 	end
 	return car, base, blocks
+end
+-- Each wheel or track hangs on struts from the body to its axle, and no gap opens in them.
+local function checkStruts(what: string, block, isWheel: boolean)
+	local model, half = block.CFrame * block.drop.C0, block.Size / 2
+	for index = 1, if isWheel then 1 else 2 do
+		local sleeve, piston = block.children[`Sleeve{index}`], block.children[`Piston{index}`]
+		assert(sleeve and piston, `{what} hangs loose under the body`)
+		local one, two = block.CFrame * sleeve.children.Hold.C0, block.CFrame * piston.children.Hold.C0
+		local down = one.RightVector * (if one.RightVector.Y < 0 then 1 else -1)
+		local top, mouth = one.Position - down * sleeve.Size.X / 2, one.Position + down * sleeve.Size.X / 2
+		local upper, lower = two.Position - down * piston.Size.X / 2, two.Position + down * piston.Size.X / 2
+		local mount, hub = block.CFrame:PointToObjectSpace(top), model:PointToObjectSpace(lower)
+		assert(near(mount.Y, half.Y, 0.01), `{what} has a strut that starts {mount.Y} high, not at the body`)
+		-- All of the round piece that holds it, or it sticks out of the front of the body (Studio, 2026-12-22).
+		local far = math.abs(mount.Z) + block.children[`Yoke{index}`].Size.Y / 2
+		assert(far < BODY_LONG / 2, `{what} has a strut whose top reaches {far} studs along, past the body`)
+		assert(near(hub.Y, 0, 0.01), `{what} has a strut that ends {hub.Y} from the axle`)
+		local stage = block.children[`Stage{index}`]
+		local middle = (block.CFrame * stage.children.Hold.C0).Position
+		local first, last = middle - down * stage.Size.X / 2, middle + down * stage.Size.X / 2
+		assert((mouth - first):Dot(down) > -0.01, `{what} has a stage that came out of its sleeve`)
+		assert((last - upper):Dot(down) > -0.01, `{what} has a piston that came out of its stage`)
+		assert(math.abs(mount.X) > half.X, `{what} has a strut through it`)
+		assert(mount.X * block.offset.Position.X < 0, `{what} has a strut on the outer side`)
+	end
 end
 local grounds: { [string]: (x: number, z: number) -> number } = {
 	["flat ground"] = function()
@@ -1402,6 +1488,7 @@ for name, height in grounds do
 			run(car, base, blocks, FRAME, Vector3.new(0, 0, -speed), 0)
 			for _, block in if frame > 30 then blocks else {} do
 				local model, half = block.CFrame * block.drop.C0, block.Size / 2
+				checkStruts(`A {kind[1]} on {name}`, block, isWheel)
 				local gap = math.huge
 				for step = 0, 71 do
 					local angle = step / 36 * math.pi
@@ -1438,6 +1525,24 @@ for name, height in grounds do
 		end
 	end
 end
+-- On a mech that leans, and on one that has no ground under it from the start.
+for _, kind in { { "JunkWheel", 24, 24 }, { "JunkTrack", 48, 20 } } do
+	for _, lean in { -24, 0, 24 } do
+		for _, up in { 0, 15, 100 } do
+			hill = function(from, way)
+				return if from.Y + way.Y <= 0
+					then { Position = Vector3.new(from.X, 0, from.Z), Normal = Vector3.yAxis }
+					else nil
+			end
+			local car, base, blocks = carWith(kind[1] :: string, kind[2] :: number, kind[3] :: number)
+			base.CFrame = CFrame.new(0, HEIGHT + up, 0) * CFrame.Angles(0, 0, math.rad(lean))
+			run(car, base, blocks, 1, Vector3.zero, 0)
+			for _, block in blocks do
+				checkStruts(`A {kind[1]} {up} studs up, leaning {lean} degrees,`, block, kind[1] == "JunkWheel")
+			end
+		end
+	end
+end
 -- A mech that lies along a hill has its tracks along it too. In Studio, on 2026-12-22, they tipped once with the body and
 -- once more by themselves, so one end pointed into the air.
 local STEEP = 0.25
@@ -1471,7 +1576,7 @@ run(hanger, hangerRoot, hangerWheels, 1, Vector3.zero, 0)
 for _, block in hangerWheels do
 	local isOverHole = block.offset.Position.X > 0 and block.offset.Position.Z > 0
 	local low = -block.drop.C0.Position.Y
-	assert(near(low, if isOverHole then 0.6 * 24 else CLEARANCE, 0.01), `A wheel went {low} studs down`)
+	assert(near(low, if isOverHole then 0.8 * 24 else CLEARANCE, 0.01), `A wheel went {low} studs down`)
 end
 hill = nil
 
@@ -1541,6 +1646,57 @@ starts = { rolled(wheels[1]), rolled(wheels[2]) }
 run(roller, rollerRoot, rollerTracks, 0.2, Vector3.zero, 1)
 assert(turnedFrom(wheels[1], starts[1]) < -0.05, "The left track should roll back while turning left on the spot")
 assert(turnedFrom(wheels[2], starts[2]) > 0.05, "The right track should roll forward while turning left on the spot")
+-- The belt goes with the wheels: ahead when the mech drives ahead, back when it backs up, and the other way on each side when it
+-- turns on the spot. Its links are 4 studs apart, so it looks the same again after 4 studs of ground.
+local belted, beltRoot, beltTracks = spinningRider("JunkTrack", "Roller")
+local links = {}
+for side, block in beltTracks do
+	local find = block.FindFirstChild
+	local straight, bend = spinner(4, 4), spinner(4, 4)
+	links[side] = { straight, bend }
+	for index, hold in links[side] do
+		local own = { BeltPitch = 4, BeltSlide = if index == 1 then 4 else 0, BeltTurn = if index == 1 then 0 else 0.4 }
+		hold.Part1.GetAttribute = function(_, name: string)
+			return own[name]
+		end
+	end
+	block.FindFirstChild = function(self, child: string): any
+		local index = tonumber(string.match(child, "^Belt(%d)$"))
+		if not index then
+			return find(self, child)
+		end
+		local hold = links[side][index]
+		return hold
+			and {
+				Value = hold,
+				IsA = function(_, class: string)
+					return class == "ObjectValue"
+				end,
+			}
+	end
+end
+-- How many studs the straight piece went ahead of where it was, from half a link back to half a link ahead.
+local function ran(side: number, from: number): number
+	return (-links[side][1].C0.Position.Z - from + 2) % 4 - 2
+end
+for _, case in { { speed = -20, turn = 0, want = { 1, 1 } }, { speed = 20, turn = 0, want = { -1, -1 } } } do
+	run(belted, beltRoot, beltTracks, 2, Vector3.new(0, 0, case.speed), case.turn)
+	local from = { -links[1][1].C0.Position.Z, -links[2][1].C0.Position.Z }
+	-- One stud of ground.
+	run(belted, beltRoot, beltTracks, 1 / 20, Vector3.new(0, 0, case.speed), case.turn)
+	for side = 1, 2 do
+		assert(near(ran(side, from[side]), case.want[side], 0.1), `Belt {side} went {ran(side, from[side])} studs`)
+		-- The bend turns by the same share of a link as the straight piece goes.
+		local look = links[side][2].C0.LookVector
+		local share = -links[side][1].C0.Position.Z / 4
+		assert(near(math.atan2(-look.Y, -look.Z), share * 0.4, 0.001), "A bend should keep up with the straight piece")
+	end
+end
+run(belted, beltRoot, beltTracks, 2, Vector3.zero, 0)
+local before = { -links[1][1].C0.Position.Z, -links[2][1].C0.Position.Z }
+run(belted, beltRoot, beltTracks, 0.05, Vector3.zero, 1)
+assert(ran(1, before[1]) < -0.05, "The left belt should go back while turning left on the spot")
+assert(ran(2, before[2]) > 0.05, "The right belt should go ahead while turning left on the spot")
 local fanned, fanRoot, fanPads, fans = spinningRider("JunkHoverPad", "Fan")
 run(fanned, fanRoot, fanPads, 0.1, Vector3.zero, 0)
 local fanFrom = fans[1].C0.LookVector

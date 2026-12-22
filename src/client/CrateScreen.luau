@@ -13,7 +13,9 @@ local Products = require(Shared:WaitForChild("Products"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local MotionSteps = require(Shared:WaitForChild("MotionSteps"))
 local OfferCard = require(script.Parent:WaitForChild("OfferCard"))
+local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
@@ -33,6 +35,10 @@ local OFFER_NAMES = { "GOOD", "BETTER" }
 -- The offers' colors from the smallest to the best, and how tall one is for its width.
 local OFFER_TINTS: { OfferCard.Tint } = { "Steel", "Blue", "Gold" }
 local OFFER_GAP, OFFER_TALL, OFFER_MOST = 14, 1.42, 230
+-- The crates of an offer fall in from this high above their place, as a share of the card.
+local ABOVE = UDim2.fromScale(0, 0.9)
+-- When a wave begins, the best pile rattles. Its price beats this many seconds later.
+local PRICE_BEAT = 0.72
 
 -- Whole numbers stay short, and small chances keep every digit.
 local function percent(value: number): string
@@ -95,11 +101,13 @@ function CrateScreen.start()
 	offerRow.Parent = panel
 	local offerList = Ui.list(offerRow, OFFER_GAP, true)
 	offerList.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	offerList.VerticalAlignment = Enum.VerticalAlignment.Center
+	offerList.VerticalAlignment = Enum.VerticalAlignment.Bottom
 	local offers: { OfferCard.Offer } = {}
 	for at = 1, MOST_OFFERS do
 		offers[at] = OfferCard.create(offerRow, at)
 	end
+	-- The offer with the BEST ribbon, or 0.
+	local best = 0
 	-- Makes the cards share the row's width, with room for the ribbon and the star that stick out.
 	local function fitOffers(shown: number)
 		local each = (offerRow.AbsoluteSize.X - (shown + 1) * OFFER_GAP) / math.max(shown, 1)
@@ -263,6 +271,7 @@ function CrateScreen.start()
 			for at, card in offers do
 				card.setBest(at == bestAt)
 			end
+			best = bestAt
 			offerRow.Visible = shown > 0
 			if shown > 0 then
 				fitOffers(shown)
@@ -406,6 +415,74 @@ function CrateScreen.start()
 			busy = false
 		end)
 	end
+	local views: { ViewportFrame } = {}
+	for _, id in ORDER do
+		local card = cards[id]
+		if card then
+			table.insert(views, card.view)
+		end
+	end
+	OfferMotion.lightUp(crateGrid, views, function()
+		return if menu.isShown() and not viewing then "Crates" else nil
+	end)
+	-- The offers: the crates drop in, the star and the ribbon get stamped on, and the prices come last. Then only the
+	-- best one moves. Its pile rattles and light leaks out, as with the loot boxes of Overwatch.
+	local opening: { MotionSteps.Step } = {}
+	for at, card in offers do
+		local lands = OfferMotion.FIRST + (at - 1) * OfferMotion.BETWEEN
+		table.insert(opening, {
+			at = lands,
+			run = function()
+				OfferMotion.drop(card.view, OfferCard.VIEW - ABOVE, OfferCard.VIEW)
+			end,
+		})
+		table.insert(opening, {
+			at = OfferMotion.PRICE_AT,
+			run = function()
+				OfferMotion.rise(card.footScale)
+				OfferMotion.stamp(card.starScale, true)
+				OfferMotion.stamp(card.ribbonScale, true)
+			end,
+		})
+	end
+	OfferMotion.play(offerRow, {
+		opening = opening,
+		wave = {
+			{
+				at = 0,
+				run = function()
+					local card = offers[best]
+					if card then
+						OfferMotion.rattle(card.view)
+						OfferMotion.blink(card.glow)
+					end
+				end,
+			},
+			{
+				at = PRICE_BEAT,
+				run = function()
+					local card = offers[best]
+					if card then
+						card.shine()
+						OfferMotion.beat(card.footScale)
+					end
+				end,
+			},
+		},
+	}, {
+		page = function()
+			return if menu.isShown() and offerRow.Visible then viewing else nil
+		end,
+		isSeen = function()
+			return OfferMotion.isIn(offerRow, panel)
+		end,
+		ready = function()
+			for _, card in offers do
+				card.view.Position = OfferCard.VIEW - ABOVE
+				card.footScale.Scale, card.starScale.Scale, card.ribbonScale.Scale = 0, 0, 0
+			end
+		end,
+	})
 	HangarMenu.addTab(menu, "Crates", function()
 		menu.show()
 		refresh()
