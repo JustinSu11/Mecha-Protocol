@@ -47,6 +47,11 @@ local screen: Screen? = nil
 local restore: (() -> ())? = nil
 local another: (() -> ())? = nil
 
+-- Whether it is up now.
+function RevealScreen.isOpen(): boolean
+	return screen ~= nil and screen.gui.Enabled
+end
+
 local function close()
 	if screen then
 		screen.gui.Enabled = false

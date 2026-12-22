@@ -65,7 +65,10 @@ function PartCard.create(parent: Instance, id: string): Card
 	line.BorderSizePixel = 0
 	line.ZIndex = 5
 	line.Parent = plate
-	local name = Ui.label(plate, string.upper(part.name), 15, Ui.fonts.title)
+	-- The builder lists one kind of block at a time, so its cards say only the shape.
+	local block = Parts.block[id]
+	local shown = if block then string.gsub(part.name, `^{block} `, "") else part.name
+	local name = Ui.label(plate, string.upper(shown), 15, Ui.fonts.title)
 	name.Position = UDim2.fromOffset(6, 0)
 	name.Size = UDim2.new(1, -10, 1, -LINE)
 	name.TextWrapped = false

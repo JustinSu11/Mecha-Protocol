@@ -18,6 +18,7 @@ local Shells = require(script.Parent:WaitForChild("Shells"))
 local Shields = require(script.Parent:WaitForChild("Shields"))
 local Stomp = require(script.Parent:WaitForChild("Stomp"))
 local WakeMotion = require(script.Parent:WaitForChild("WakeMotion"))
+local WorkingParts = require(script.Parent:WaitForChild("WorkingParts"))
 
 local GradeEffects = {}
 
@@ -110,13 +111,13 @@ local function removeWake(mech: Model)
 	wake.effect:Destroy()
 end
 
--- The part of the highest grade that has a wake. Out of equals, the one furthest from the middle, where it shows best.
+-- The part of the highest grade that has a wake. Body blocks have no rarity, so they never do. Out of equals, the one furthest from the middle, where it shows best.
 local function bestBlock(folder: Instance, mech: Model, root: BasePart): BasePart?
 	local best: BasePart? = nil
 	local bestGrade, bestReach = 0, 0
-	for _, block in mech:GetChildren() do
+	for _, block in WorkingParts.of(mech) do
 		local part = Parts.list[block.Name]
-		if not part or not block:IsA("BasePart") or part.grade < bestGrade then
+		if part.grade < bestGrade then
 			continue
 		end
 		local reach = root.CFrame:PointToObjectSpace(block.Position).Magnitude

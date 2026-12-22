@@ -1,5 +1,6 @@
 --!strict
 -- Justin asked on 2026-12-21 that testers in Studio have everything, so every part and screen can be tried.
+local BuildRules = require("../src/shared/BuildRules")
 local ColorLocks = require("../src/shared/ColorLocks")
 local Crates = require("../src/shared/Crates")
 local Levels = require("../src/shared/Levels")
@@ -15,6 +16,10 @@ TesterKit.fill(save)
 
 -- 40 of every part, enough to fill a whole mech of 40 parts and to fuse 10 into one.
 for id in Parts.list do
+	if BuildRules.FREE[id] then
+		assert(not save.owned[id], `{id} is free, so nobody owns copies of it`)
+		continue
+	end
 	assert(save.owned[id] == 40, `{save.owned[id] or 0} of {id} instead of 40`)
 end
 -- 50 of every crate, even the ones achievements give one of (Danny's agent, D85).

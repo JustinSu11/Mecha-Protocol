@@ -1,15 +1,16 @@
 --!strict
+local BuildRules = require("../src/shared/BuildRules")
 local Crates = require("../src/shared/Crates")
 local PartPrices = require("../src/shared/PartPrices")
 local Parts = require("../src/shared/Parts")
 
 assert(PartPrices.buy("JunkCannon") == 320 and PartPrices.buy("SiegeCannon") == 24000)
-assert(PartPrices.buy("JunkFrame") == 160 and PartPrices.sell("JunkFrame") == 40)
+assert(PartPrices.buy("JunkBeam") == 160 and PartPrices.sell("JunkBeam") == 40)
 assert(PartPrices.sell("SiegeLeg") == 6000)
 assert(PartPrices.buy("NoSuchPart") == nil and PartPrices.sell("NoSuchPart") == nil)
 for id, part in Parts.list do
 	local price, back = PartPrices.buy(id), PartPrices.sell(id)
-	assert((price ~= nil) == (part.grade <= 6), `Scrap has the wrong say over {id}`)
+	assert((price ~= nil) == (part.grade <= 6 and not BuildRules.FREE[id]), `Scrap has the wrong say over {id}`)
 	if price and back then
 		assert(price % 1 == 0 and back % 1 == 0 and back > 0 and back < price, `{id} has a bad price`)
 	end

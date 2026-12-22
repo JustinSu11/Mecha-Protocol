@@ -21,10 +21,35 @@ type Removed = { piece: BasePart, parent: Instance, frame: CFrame, scale: number
 local removed: { [BasePart]: { Removed } } = {}
 local levels: { [BasePart]: number } = {}
 
+-- How far each mech is simplified, and whether all its parts are. Looking through every block again and again takes
+-- longer than everything else here, so a mech that is done stays closed until something is added to it.
+type State = { level: number, done: boolean, added: RBXScriptConnection }
+local states: { [Model]: State } = {}
+
+local function stateOf(mech: Model): State
+	local known = states[mech]
+	if known then
+		return known
+	end
+	local state: State = {
+		level = 0,
+		done = false,
+		added = mech.DescendantAdded:Connect(function()
+			local now = states[mech]
+			if now then
+				now.done = false
+			end
+		end),
+	}
+	states[mech] = state
+	return state
+end
+
 local function skinOf(block: BasePart): (Model?, BasePart?)
 	local skin = block:FindFirstChild("Skin")
 	if skin and skin:IsA("Model") then
-		return skin, skin.PrimaryPart
+		-- Some body parts have no root: their pieces hang on the block.
+		return skin, skin.PrimaryPart or block
 	end
 	return nil, nil
 end
@@ -107,13 +132,18 @@ end
 
 -- Changes parts of a mech until `stopAt`. Returns whether it ran out of time.
 local function update(mech: Model, distance: number, own: string, stopAt: number): boolean
+	local state = stateOf(mech)
+	local wanted = if mech.Name == own then 0 else LightSkin.level(distance, state.level)
+	if state.done and wanted == state.level then
+		return false
+	end
+	state.level, state.done = wanted, false
 	for _, block in mech:GetChildren() do
-		if not block:IsA("BasePart") or not Parts.list[block.Name] then
+		-- A block without a model has nothing to lose.
+		if not block:IsA("BasePart") or not Parts.list[block.Name] or not block:FindFirstChild("Skin") then
 			continue
 		end
-		local level = levels[block] or 0
-		local wanted = if mech.Name == own then 0 else LightSkin.level(distance, level)
-		if wanted ~= level then
+		if wanted ~= (levels[block] or 0) then
 			-- Between the two steps, the pieces come back first, so nothing stays off by mistake.
 			restore(block)
 			if wanted > 0 then
@@ -124,6 +154,7 @@ local function update(mech: Model, distance: number, own: string, stopAt: number
 			end
 		end
 	end
+	state.done = true
 	return false
 end
 
@@ -141,6 +172,12 @@ function LightSkins.start()
 			local mech = block.Parent
 			if not mech or mech.Parent ~= mechs then
 				restore(block)
+			end
+		end
+		for mech, state in table.clone(states) do
+			if mech.Parent ~= mechs then
+				state.added:Disconnect()
+				states[mech] = nil
 			end
 		end
 		local camera = workspace.CurrentCamera

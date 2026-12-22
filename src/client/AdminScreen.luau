@@ -382,6 +382,13 @@ local function startBanner(player: Player)
 	end)
 end
 
+local shownFrame: Frame? = nil
+
+-- Whether the window is open.
+function AdminScreen.isOpen(): boolean
+	return shownFrame ~= nil and shownFrame.Visible
+end
+
 function AdminScreen.start()
 	local player = Players.LocalPlayer
 	task.spawn(startBanner, player)
@@ -402,15 +409,6 @@ function AdminScreen.start()
 	gui.ResetOnSpawn = false
 	local open = Ui.button(gui, "ADMIN")
 	open:AddTag(Ui.CONTROL)
-	local function placeOpen()
-		-- On a phone the menu button has the corner.
-		local screen = gui.AbsoluteSize
-		open.Position = if EdgeColumn.folds(screen.X, screen.Y)
-			then UDim2.fromOffset(62, 2)
-			else UDim2.fromOffset(12, 12)
-	end
-	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeOpen)
-	placeOpen()
 	open.Size = UDim2.fromOffset(96, 44)
 	open.TextSize = 16
 	Ui.flat(open)
@@ -433,6 +431,7 @@ function AdminScreen.start()
 	frame.Position = UDim2.fromScale(0.5, 0.5)
 	frame.Size = UDim2.new(1, -24, 1, -24)
 	frame.Visible = false
+	shownFrame = frame
 	local most = Instance.new("UISizeConstraint")
 	most.MaxSize = Vector2.new(1220, 660)
 	most.Parent = frame
@@ -1232,7 +1231,6 @@ function AdminScreen.start()
 	end
 	-- ADMIN keeps clear of the match lines, the squads and the other buttons, wherever they are on this screen.
 	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
-	local home: ScreenFit.Box = { x = 12, y = 12, width = 96, height = 44 }
 	RunService.PreRender:Connect(function()
 		if not open.Visible then
 			return
@@ -1254,7 +1252,10 @@ function AdminScreen.start()
 		for _, control in CollectionService:GetTagged(Ui.CONTROL) do
 			avoid(control)
 		end
-		open.Position = UDim2.fromOffset(ScreenFit.free(home, blockers, gui.AbsoluteSize.Y - THUMB, 8))
+		local screen = gui.AbsoluteSize
+		local corner = EdgeColumn.admin(screen.X, screen.Y)
+		local home: ScreenFit.Box = { x = corner.x, y = corner.y, width = 96, height = 44 }
+		open.Position = UDim2.fromOffset(ScreenFit.free(home, blockers, screen.X, screen.Y - THUMB, 8))
 	end)
 	open.Activated:Connect(function()
 		frame.Visible = not frame.Visible

@@ -4,10 +4,13 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local StarterPlayer = game:GetService("StarterPlayer")
+local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CameraBoom = require(Shared:WaitForChild("CameraBoom"))
 local CameraFrame = require(Shared:WaitForChild("CameraFrame"))
+local MouseAim = require(Shared:WaitForChild("MouseAim"))
 local LiftView = require(script.Parent:WaitForChild("LiftView"))
+local MouseLock = require(script.Parent:WaitForChild("MouseLock"))
 
 local MechCamera = {}
 
@@ -84,6 +87,27 @@ local function measure(root: BasePart): (number, number)
 	return box.Position.Y + half - root.Position.Y, 2 * half
 end
 
+-- Which way the mouse has turned the view, or nothing while the mouse is free.
+local view: { pitch: number, yaw: number }? = nil
+
+-- Turns the camera with the mouse while MouseLock holds it. It turns the view of the last frame and not what Roblox's
+-- camera made of it, so the two never add up.
+local function steer(camera: Camera)
+	if not MouseLock.isHeld() then
+		view = nil
+		return
+	end
+	local pitch, yaw = camera.CFrame:ToOrientation()
+	if view then
+		local moved = UserInputService:GetMouseDelta()
+		-- A setting in Roblox's own menu. The player's mouse sensitivity is already in the pixels.
+		local flip = UserSettings():GetService("UserGameSettings"):GetCameraYInvertValue()
+		pitch, yaw = MouseAim.turn(view.pitch, view.yaw, moved.X, moved.Y * flip)
+	end
+	view = { pitch = pitch, yaw = yaw }
+	camera.CFrame = CFrame.new(camera.CFrame.Position) * CFrame.fromOrientation(pitch, yaw, 0)
+end
+
 -- Runs right after Roblox's camera has moved, and lifts it so the mech is in the lower half of the screen. Roblox's own
 -- wall check snaps the view in, and let it end up inside walls.
 local function guard()
@@ -96,10 +120,11 @@ local function guard()
 	RunService:BindToRenderStep("MechCameraWalls", Enum.RenderPriority.Camera.Value + 1, function(step: number)
 		local camera, root = workspace.CurrentCamera, followed
 		if not camera or not root or not root.Parent or camera.CameraSubject ~= root then
-			subject = nil
+			subject, view = nil, nil
 			return
 		end
 		if camera.CameraType == Enum.CameraType.Scriptable then
+			view = nil
 			return
 		end
 		local middle = root.Position
@@ -110,6 +135,12 @@ local function guard()
 		if os.clock() < holdUntil then
 			way = -heading
 			camera.CFrame = CFrame.lookAlong(camera.CFrame.Position, heading)
+			view = nil
+		else
+			steer(camera)
+			if view then
+				way = -camera.CFrame.LookVector
+			end
 		end
 		if subject ~= root then
 			subject, wanted, length = root, distance, distance
@@ -157,7 +188,7 @@ local function guard()
 end
 
 -- Puts the camera behind the mech, looking the way it faces now. Roblox's camera can still be starting up and turn it
--- back, so this holds for a moment. The mech already turns to the pointer meanwhile, and the camera must not follow
+-- back, so this holds for a moment. The mech already turns with the view meanwhile, and the camera must not follow
 -- that, or the two turn each other around.
 function MechCamera.lookAhead(mech: Model, root: BasePart)
 	if not game:IsLoaded() then

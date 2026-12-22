@@ -4,11 +4,15 @@ local BuildRules = require("../src/shared/BuildRules")
 local Grades = require("../src/shared/Grades")
 local Parts = require("../src/shared/Parts")
 
--- Every job has a part in every grade, and no two parts share a name, further designs included. Chassis cubes are the exception: like
--- Robocraft's health cubes they are free, so they come in Junk grade only.
+-- Every job has a part in every grade, and no two parts share a name, further designs included. The free rods are the exception: like
+-- Robocraft's they come in one kind only, the first grade.
 local names: { [string]: boolean } = {}
 local counts: { [string]: number } = {}
 for id, part in Parts.list do
+	-- Body blocks have no grades. tests/chassis.luau checks them.
+	if Parts.block[id] then
+		continue
+	end
 	local job = Parts.jobs[id]
 	local first = `{Grades.names[part.grade]}{job}`
 	assert(job and Parts.first[id] == first, `{id} doesn't match its grade and job`)

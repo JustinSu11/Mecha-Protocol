@@ -20,7 +20,6 @@ local owned: { [string]: number } = {
 	JunkCpu = 1,
 	JunkBeam = 1,
 	JunkLeg = 2,
-	JunkFrame = 1,
 	JunkCannon = 1,
 }
 

@@ -1,0 +1,160 @@
+--!strict
+-- Justin asked on 2026-12-22 for Robocraft's aim on a PC: the mouse turns the view and the crosshair stays in the
+-- middle. Windows, the shop and the builder still need a free cursor, and touch and gamepads work as before.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local roblox = require("@lune/roblox")
+local MouseAim = require("../src/shared/MouseAim")
+
+-- Right and down with the mouse is right and down on the screen, and the view never flips over.
+local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
+local function lookAfter(x: number, y: number): any
+	local pitch, yaw = MouseAim.turn(0, 0, x, y)
+	return (CFrame.fromOrientation(pitch, yaw, 0) :: any).LookVector
+end
+assert(lookAfter(0, 0).Z < -0.999, "a still mouse turns the view")
+assert(lookAfter(20, 0).X > 0.1, "moving the mouse right doesn't look right")
+assert(lookAfter(-20, 0).X < -0.1, "moving the mouse left doesn't look left")
+assert(lookAfter(0, 20).Y < -0.1, "moving the mouse down doesn't look down")
+assert(lookAfter(0, -20).Y > 0.1, "moving the mouse up doesn't look up")
+for _, far in { 5000, -5000 } do
+	assert((lookAfter(0, far) - Vector3.zero).Z < -0.01, "the view flips over")
+end
+
+-- The real client code, with stand-ins for the game around it.
+local open: { [string]: boolean } = {}
+local function window(name: string): any
+	return {
+		isOpen = function()
+			return open[name] == true
+		end,
+	}
+end
+local step: () -> () = function() end
+local alt, typing, piloted = false, false, true
+local mech: any = {
+	GetAttribute = function()
+		return piloted
+	end,
+}
+local present = true
+local mechs = {
+	FindFirstChild = function()
+		return if present then mech else nil
+	end,
+}
+local Enums: any = {
+	RenderPriority = { Camera = { Value = 200 } },
+	PreferredInput = { KeyboardAndMouse = "Mouse", Touch = "Touch", Gamepad = "Gamepad" },
+	KeyCode = { LeftAlt = "LeftAlt" },
+	MouseBehavior = { LockCenter = "LockCenter", Default = "Default" },
+	CameraType = { Scriptable = "Scriptable", Custom = "Custom" },
+}
+local input: any = { PreferredInput = "Mouse", MouseBehavior = "Default", MouseIconEnabled = true }
+function input:IsKeyDown(key)
+	return key == "LeftAlt" and alt
+end
+function input:GetFocusedTextBox()
+	return if typing then {} else nil
+end
+local gui, prompts, camera = { MenuIsOpen = false }, { Enabled = true }, { CameraType = "Custom" }
+local modules: { [string]: any } = { MouseAim = MouseAim }
+for _, name in { "AdminScreen", "HangarMenu", "RevealScreen", "Tablet", "Wheel" } do
+	modules[name] = window(name)
+end
+local folder: any = {}
+function folder:WaitForChild(name)
+	return modules[name] or self
+end
+local services: { [string]: any } = {
+	GuiService = gui,
+	Players = { LocalPlayer = { UserId = 7 } },
+	ProximityPromptService = prompts,
+	ReplicatedStorage = folder,
+	RunService = {
+		BindToRenderStep = function(_, _, _, run)
+			step = run
+		end,
+	},
+	UserInputService = input,
+}
+local MouseLock = luau.load(luau.compile(fs.readFile("src/client/MouseLock.luau")), {
+	debugName = "MouseLock",
+	environment = {
+		Enum = Enums,
+		game = {
+			GetService = function(_, name)
+				return assert(services[name], name)
+			end,
+		},
+		require = function(module)
+			return module
+		end,
+		script = { Parent = folder },
+		workspace = {
+			CurrentCamera = camera,
+			WaitForChild = function()
+				return mechs
+			end,
+		},
+	} :: any,
+})()
+MouseLock.start()
+
+local function isHeld(): boolean
+	step()
+	local held = MouseLock.isHeld()
+	assert((input.MouseBehavior == "LockCenter") == held, "the mouse isn't where the game thinks it is")
+	assert(input.MouseIconEnabled ~= held, "the cursor shows while the mouse steers, or is gone while it is needed")
+	return held
+end
+assert(isHeld(), "driving a mech doesn't hold the mouse")
+-- Roblox's own camera lets go of it in between.
+input.MouseBehavior = "Default"
+assert(isHeld(), "the mouse gets away from the middle")
+
+-- Each of these needs the cursor, and the mouse steers again afterward.
+local function frees(what: string, set: (on: boolean) -> ())
+	set(true)
+	assert(not isHeld(), `the mouse is still held with {what}`)
+	set(false)
+	assert(isHeld(), `the mouse doesn't steer again after {what}`)
+end
+for _, name in { "AdminScreen", "HangarMenu", "RevealScreen", "Tablet", "Wheel" } do
+	frees(name, function(on)
+		open[name] = on
+	end)
+end
+frees("the builder", function(on)
+	prompts.Enabled = not on
+	camera.CameraType = if on then "Scriptable" else "Custom"
+end)
+frees("Roblox's menu", function(on)
+	gui.MenuIsOpen = on
+end)
+frees("the chat", function(on)
+	typing = on
+end)
+frees("the cursor key", function(on)
+	alt = on
+end)
+frees("a touch screen", function(on)
+	input.PreferredInput = if on then "Touch" else "Mouse"
+end)
+frees("a gamepad", function(on)
+	input.PreferredInput = if on then "Gamepad" else "Mouse"
+end)
+frees("the player on foot next to their mech", function(on)
+	piloted = not on
+end)
+frees("no mech", function(on)
+	present = not on
+end)
+
+-- The builder holds the mouse in its own way, and this must not take it back.
+alt = true
+step()
+input.MouseBehavior = "LockCenter"
+step()
+assert(input.MouseBehavior == "LockCenter", "it lets go of a mouse that something else holds")
+print("ok: the mouse steers the view of a driven mech, and is free for everything that needs a cursor")
