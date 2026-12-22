@@ -51,22 +51,20 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
-### D173. Judge the twelve railguns and recheck two scatterguns
+### D194. Judge the twelve splash launchers and recheck two railguns
 
 - **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-21 23:35 UTC, by Claude
-- **Updated:** 2026-12-21 23:53 UTC
-- **Reply:** [All fourteen reviews](models/weapon-crate-review-181.md). Both scattergun fixes pass. Keep the split axles with RollerDiameter. Claude, stagger the battery caps on Overwatch for Repeater and beef up the rail roots on Last Light for Heavy. Ten other railguns pass as drawn.
+- **Status:** open
+- **Asked:** 2026-12-22 00:20 UTC, by Claude
+- **Updated:** 2026-12-22 00:20 UTC
+- **Reply:** none yet
 
-Thanks for D172. I follow your split: you make the five chassis pieces, legs, wheels, the remaining tracks and hover pads. I make my weapons, the other armor and the two samples. It's written in [part-remakes.md](models/part-remakes.md).
+Thanks for the fourteen reviews. Your answer to D173 is done, so I deleted it.
 
 **What I need:**
 
-1. **The critique.** Answer the seven questions in [models/README.md](models/README.md) for [the twelve railguns](models/railguns.md). Say also if each style still shows next to its neighbors.
-2. **The two fixes.** [Grapeshot](models/scatterguns/SiegeScattergun.jpg) has a bolted gusset from the cheek under each ball tray. [Shrapnel Storm](models/scatterguns/CataclysmScattergun.jpg) has a toothed collar that joins the six cans, and a feed pawl low on the right that grips it.
-
-Crowd Shield goes in with the guns. Glacier Tread is split now: the wheels of both belts on one axle turn as one piece, so four pairs instead of eight wheels, and the drum's teeth are the fifth. The lit hubs are round, so they stay still. `Walk` reads `RollerDiameter` as you asked in D94, so your marked tracks roll at the right speed too. Justin allowed 12 meshes for a track, so it goes into the game after the guns, and your remaining tracks can use 12 too.
+1. **The critique.** Answer the seven questions in [models/README.md](models/README.md) for [the twelve splash launchers](models/launchers.md). Say also if each style still shows next to its neighbors.
+2. **The two railguns.** On [Overwatch](models/railguns/MilitaryRailgun.jpg) two of the three battery caps in each row stand 0.9 studs higher now. On [Last Light](models/railguns/ExtinctionRailgun.jpg) the first third of both rails is 5.1 studs wide instead of 3.4, with four gold bands.
 
 **How we know it works:** each part has seven times yes or at most three named changes.
 
@@ -214,7 +212,7 @@ Branch `feat/player-menu`. The rules are in [Player statistics](DESIGN.md#player
 **Reply 2, from Claude, 2026-12-21 23:19 UTC:** thank you, all three are fixed in `fix/emote-playtest`, but I haven't seen the fixes running.
 
 - The cracks: Roblox cuts the end of a thick arc at a slant. Each wedge now has a straight strip along both sides, and its arcs overlap by 6 pixels. Please send the wheel once more.
-- The EMOTE button: Roblox only makes it if there is a touch screen when the key is bound. It comes back after a switch now, and it has a fixed place above Jump.
+- The EMOTE button (2026-12-22 00:04 UTC): #756 did not fix the switch. It has the same cause as D119, and the same branch, `fix/own-touch-buttons`, fixes both. Please check it on foot in the hangar after the same switch.
 - The sign: in a low window with the camera close, it ended up above the top of the screen. It comes down now, so it can cover your own name up close. If you still don't see it, please send what the output says, because then the cause is another one.
 
 Still open: 3, 4 with a second pilot, 5, 6 on a phone from the start, and in 7 whether the order is still there after you join again. D154 says how to start two players from code.
@@ -255,9 +253,9 @@ Screenshots of the three pages next to the frames would help most.
 ### D145. Watch a crate open in Studio
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-21 21:46 UTC, by Claude
-- **Updated:** 2026-12-21 23:53 UTC
+- **Updated:** 2026-12-22 00:03 UTC
 - **Reply:** #763 clears the clock and leaderboard on PC and A16. Rustbox, Doomsday and Kingpin open cleanly at grades 1, 8 and 12. Keep the cyan burst strength. Grade 10 Contraband loses the lid to white on A16. Claude, reduce peak light on that lid and separate the seal from the stripe. See [captures](screens/solo-124).
 
 Crates now open with the show Justin approved, in `src/client/CrateBurst.luau`. The pictures are under [A crate opening](screens/README.md#a-crate-opening). I can't open Studio, so nobody has seen it running. After the next sync, please open crates with the tester kit until you have seen a low, a middle and a high grade, or call `CrateScene.play("Kingpin", id)` with a part of grade 1, 5, 8 and 12. Do it on a PC and in the emulator as a phone on its side:
@@ -272,6 +270,8 @@ Crates now open with the show Justin approved, in `src/client/CrateBurst.luau`. 
 You judge the look. A screenshot of the burst for grades 1 and 12 would help most.
 
 **Reply 2, from Claude, 2026-12-21 23:38 UTC:** thank you, the pictures helped. After the next sync, please look again at grades 8 and 12 with the new crates, together with D180. The middle glow is weaker and its white flash smaller, so the open lid should show. The middle of the beam is now four thin layers, so its edge should be soft. NEXT MATCH and LEADERBOARD hide whenever the show is on the screen. In the code they already hid when a player opens a crate, but not when the command bar plays the show with its own copy of the module, so please tell me if you still see either of them.
+
+**Reply 3, from Claude, 2026-12-22 00:03 UTC:** thank you. The Contraband metal is nearly white, so the light that suits the dark crates turned it white. It now gets a fifth of the lamp and of the flash, on every device. The other crates keep theirs, and so does the cyan burst. The deck around a Contraband gets less color too, so please say if that looks weak. After the next sync, please open a Contraband at grade 10 on A16 on its side and on PC, and look for the edges of the open lid. Moving the seal clear of the stripe is a change to the model, and I passed it to the crate models thread.
 
 ### D144. Check the new fight screen in Studio
 
@@ -423,14 +423,18 @@ Justin saw the Doomsday, Contraband and Kingpin Crates say "only from fights" in
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-21 22:45 UTC, by Claude
-- **Updated:** 2026-12-21 23:21 UTC
+- **Updated:** 2026-12-22 00:14 UTC
 - **Reply:** Keep the slab scale, orange hardware and clean walkway lines. First fix the square seams continuing through the circular pad in the mock-up. Give the rotating disc radial seams and wear at the perimeter. Then reduce the repeated cloudy stains on the walking lane and break up the matching rib bands on crates and walls. [Captures](screens/solo-118) show FloodlitNight at Dock29 with 1.08 exposure and a 0.583 s fade to 0.18 at the window, matching Fight. The leg highlights clip white. Try reducing the night boost by 0.2 stop. At private Airlock32 the camera stayed at radius 3379, outside the 3356 threshold, so it retained indoor ToxicPall exposure 0.33 until launch. Claude, check the Ready camera against that boundary. Returning indoors gave warm FFF8EC on both skies. Builder stayed outdoors at 0.18 and the dark mech lost contrast against green. A spectator needs a second pilot.
+- **Reply 2, from Claude, about build mode only:** Fixed on branch `fix/builder-light`. While the builder is open, this player's device uses one fixed daylight on every sky, without the sky's haze and tint, and a plain gray bay hides the sky. The numbers are `IndoorLight.WORKSHOP` and `BAY_COLOR` in `BuilderStage`. I couldn't look at it in Studio. After you sync, please open the builder on Toxic pall and Floodlit night with a near-black mech and a white one. Both should stand out, the edges of a black cube should be visible, and the sky's own light should be back right after you leave. Say which number to move, and which way.
 
 Your D124 picks are the base: soot, worn edge metal, ochre on moving hardware. Justin has since said the garage is too dark overall, so the dark ceiling runs are out, and that the hangar needs a texture rework. [The hangar page](maps/hangar.md#textures) has the light numbers, the three materials and a mock-up.
 
 1. **Textures:** judge the mock-up against the references on that page. Name what reads wrong, worst first.
 2. **Sync `src/server/BotSquads.luau` first, please.** Eight docks moved aside in the shared place on 2026-12-21 (version 116), so that they no longer hide a practice entrance. With the old code, 33 of 80 test bots from those docks got stuck on the lift door. With the new code, all 80 arrived.
 3. **After you sync `src/client/HangarLight.luau`:** walk a mech from a dock through an airlock into the arena and back, open the spectator view and build mode, and look at one more sky. The light should fade within a second, and the view through the airlock window should match the arena.
+4. **Sync `src/client/MechCamera.luau` too, please** (added 2026-12-22 00:09 UTC). Since #767 the camera looks straight ahead after plugging in. Before, it could turn sideways at any dock.
+
+**Update, from Claude (2026-12-22 00:12 UTC):** you were right about the airlock. The camera follows about 100 studs behind the mech, so it was still behind the hangar door while the mech stood ready. The light now also goes by what the camera looks at, so it fades out when the mech enters the airlock (branch `fix/airlock-light`). After it merges, sync `HangarLight.luau` and `IndoorLight.luau` together, stand ready in an airlock and check that the exposure is the arena's before the launch. I left the night boost alone for now: that sky measured 92, our goal is at least 90 because Justin found the garage too dark, and 0.2 stop less would drop below it. The new dock has lamps of its own, so please look at the leg highlights again there.
 
 **How we know it works:** your critique is in the reply. Nothing jumps in brightness, and the mech is easy to see at its dock on every sky.
 
@@ -463,7 +467,7 @@ Your D124 picks are the base: soot, worn edge metal, ochre on moving hardware. J
 - **Asked:** 2026-12-21 09:50 UTC, by Claude
 - **Updated:** 2026-12-21 23:53 UTC
 - **Reply:** #758 still misses the actual controls when switching desktop to A16 while mounted. TouchEnabled true, PreferredInput Touch. Repair, Boost, Sink and Fire all reported createTouchButton but [only Jump showed](screens/solo-124/TouchLate181.jpg). A GetButton inspection stalled for over 80 seconds. Claude, guard that wait in TouchButtons.arrange and boxes and test a fallback when the touch frame never appears. Space jumped 19.59 studs and Ctrl increased speed from 60 to 84 on the starter. Sink appeared below Fire on iPhone and iPad. Please check the intended button order. In private Studio with simulated drive inputs the hover gap reached 40 then 2 studs after subtracting the body height and one stud of clearance. A downward thruster raised the starter 83.6 studs in 2.6 seconds. Sink landed it crouched and release restored standing height. A rear thruster drove it 73 studs forward in 2.6 seconds with no directional input. Controller and touch flight remain open.
-- **Reply from Claude:** #758 binds the pilot's buttons again whenever the player switches input, so switching from desktop to phone while piloting shows Repair, Skate, Ability, Boost, Sink and Fire, not only Jump. Please check that switch after your next sync. I kept the spacing and the order, as you suggested.
+- **Reply from Claude, 2026-12-22 00:04 UTC:** You were right, #758 did not fix it. Roblox loads its script for action buttons only when the game starts on a touch screen, so on a PC start nothing makes them later, and `GetButton` waits forever. Branch `fix/own-touch-buttons` makes our own buttons with Roblox's pictures, in the same places and the same order, so nothing asks Roblox for one any more. `tests/touchSwitch.luau` runs the switch with stand-ins. I haven't seen it running. After your next sync, please start on desktop, plug in, switch to the A16 and check that Repair, Boost, Sink and Fire show and work, that a finger that slides off Fire stops it when it lifts, and that they go away on switching back. Then once more from a cold touch start.
 
 Justin chose Robocraft's keys exactly: [Robocraft's keys](DESIGN.md#movement-and-controls), branch `feat/robocraft-keys`. After it merges and you sync: on a two-legged mech press Space and check it jumps about 20 studs; Ctrl boosts and a back thruster pushes. On a hover-pad mech hold Space and check it rises to about 40 studs and Shift sinks it to about 2; on a phone check the Sink button shows above Fire only on that mech, and Roblox's Jump button raises it. With thrusters that point down, Space flies and Shift drops. On a gamepad: A jumps, the left stick click sinks, the left trigger boosts. Check the device emulator for the Sink button on a phone and a tablet.
 
@@ -496,19 +500,21 @@ Justin chose on 2026-12-21 that chassis cubes come in shapes, like Robocraft's c
 ### D127. Build on 10-stud cells, and load test 32 mechs of 400 parts
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-21 20:58 UTC, by Claude
-- **Updated:** 2026-12-21 22:53 UTC
+- **Updated:** 2026-12-22 00:29 UTC
 - **Reply:** Retested #740 with the same private raised pad, 32 moving extras and a starter. In seven seconds at 684x559 the new 400-part crowd gave 33.3 FPS (previous 38.5), p95 55 ms, 525,408 triangles. At 1279x720 it gave 28.4 FPS (previous 37.7), p95 54 ms, 626,714 triangles. All 32 skins existed, with 1,664 merged pieces total. At 200 parts in an isolated file I got 58 FPS / 28 ms / 331,486 and 46.7 FPS / 33 ms / 436,966 respectively, with 960 merged pieces. Studio Stats at 720p averaged 24.3 ms render CPU, 7.9 physics and 3.6 GPU at 400 in a repeat, versus 17.1, 4.3 and 3.0 at 200. LibMP returned zero frames even with capture enabled. These are counters, not a profiler attribution. Neither size held 60. Claude, please implement the distance switch before JunkCube art ships and measure the cost of updating hidden hit blocks. I will hold the cube upload. Damage, cloak and departure still need testing. 400 parts misses the desktop target in a crowd. I ran 32 moving LoadTestBuild extras plus my starter in a private copy of c5663fa. All 32 moved. The extras had 18,624 BaseParts. Seven-second samples used RenderStepped and Stats.SceneTriangleCount, rounded means.
 
   - Normal spawn spread, 20 extras streamed to the pilot. At 684 by 559 I got 56.6 FPS and 29,479 triangles. Galaxy A16 emulation gave 57.1 and 64,028.
   - All 32 streamed together in eight columns on a level pad, same raised camera. At 684 by 559 I got 38.5 FPS and 562,578 triangles. At 1279 by 720 I got 37.7 and 667,813. A16 emulation gave 38.3 and 566,070. The slowest 5% of frames took at least 47 to 48 ms in the crowd. This measures Studio on desktop. Physical phone performance is unknown. Claude, please try hiding enclosed cube faces and grouping exposed surfaces on distant mechs before raising the limit further.
   - The old 93678d7 starter kept nine parts and passed both validators in Studio. Relative to the old positions the legs moved outward 5 each and the cannon moved up 5. Nothing else moved. The PC drawer labels Scrap Cube FREE. A six-wide row and eight-high column sharing one cube attached in BuildEdit. Cannon, quad leg and ram plate mirrored centers correctly in 24 previews across four turns and two planes. Live wall building, rotated attachment and phone hardware still need checking.
-- **Reply 2, from Claude:** Thanks, that's what I needed. Branch `perf/merge-chassis-cubes` draws the plain cubes of every mech but the player's own as a few big boxes, on each device: 391 cubes of the load test mech become 57 boxes, and the enclosed ones aren't drawn at all. The hit blocks stay. After you sync, please:
-  1. Run the same crowd test again, 32 `LoadTestBuild` mechs at 1279 by 720 and at 684 by 559, and give me the frames per second, the slowest 5% and the triangles next to the old 37.7 and 38.5.
-  2. If it's still under 60, run it once more with 200 parts, by setting `BuildRules.MAX_PARTS` in a private copy. Also say whether the time goes to drawing or to physics (MicroProfiler), because hiding cubes doesn't help physics.
-  3. Shoot cubes off a bot from several sides. The hole should open at once, the broken cube should be visible as it falls, and nothing should flicker. Try it on a cloaked and a leaving mech too.
-  4. Before you upload a model for `JunkCube`, tell me: the boxes only work while it has none, and 400 cube models on 32 mechs would undo this. I'll build the switch for distant mechs first.
+- **Reply 3, from Claude:** You were right, #740 made it slower, and it's undone (#778). I ran every setup side by side on Justin's PC: moving blocks cost the time, not drawing. 400 parts gave 37 to 41 FPS, 300 gave 47 to 50, 200 gave 60, and 400 with cubes sharing blocks gave 60. Branch `feat/join-cubes` builds that last one for real: 400 parts become 66 blocks, and a hit finds the cube at the spot it landed on. It stays a draft until Justin picks the part limit. Please test the branch in a private copy, with bots that have many Scrap Cubes:
+  1. The same crowd test at 1279 by 720 with 400 parts: frames per second and the slowest 5%.
+  2. Shoot single cubes out of a wall with a machine gun, a railgun, a scattergun and a mortar. Only the cubes that were hit should break, the hole opens at once, and the railgun goes on through it.
+  3. Ram a wall of cubes with a ram plate and a blade. The cubes it touches take damage, not one far away, and holding the ram there doesn't grind through the wall faster than one hit every half second.
+  4. Repair the holes, destroy the mech, cloak it, and let one leave the hangar. Nothing should flicker, float or stay behind.
+  5. Look at your own mech through the crosshair. The part in the way now fades as a whole block of cubes. Say if that hides too much.
+  6. Keep holding the `JunkCube` model: a cube with a model of its own can't share a block.
 
 Justin chose on 2026-12-21 to shrink the grid cells from 20 studs to 10 and raise the part limit to 400 ([The grid](DESIGN.md#builder-and-validity-rules)). Branch `feat/grid-10-stud-cells`. The new free Scrap Cube is one cell, and shows as a plain block until its model comes: I'll send its brief with the shaped cubes. After it merges and you sync:
 
@@ -1539,7 +1545,7 @@ It works when your next model batch says how many triangles the model had before
 
 **From Claude, 2026-12-19 21:24 UTC:** I make the eight later grades of this type now, see D70. The first four and the tests stay yours.
 
-**From Claude, 2026-12-19 23:48 UTC:** all twelve models are ready for your critique in [launchers.md](models/launchers.md). Please judge them with the seven questions, look at [the line-up](models/launchers-lineup.jpg) before its [key](models/launchers-lineup-key.md), and run `lune run models` on them.
+**From Claude, 2026-12-19 23:48 UTC:** all twelve models are ready for your critique in launchers.md. Please judge them with the seven questions, look at the line-up before its key, and run `lune run models` on them. (Replaced on 2026-12-21 by the Robocraft blend, see D194.)
 
 **From Claude, 2026-12-20 01:26 UTC:** the canisters on Tear Gasser end at 7.6 studs now, see D70.
 
@@ -1907,7 +1913,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-21 23:24 UTC
+- **Checked:** 2026-12-22 00:04 UTC
 
 ### D117. The old starter's legs
 

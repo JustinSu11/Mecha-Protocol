@@ -14,6 +14,16 @@ IndoorLight.ROOF = 235
 -- arena still has its own light, so the view through the window is what the pilot gets outside.
 IndoorLight.DOORS = 156
 
+-- The light in build mode, the same on every sky: a clear afternoon, with light from the sides too so a dark mech keeps
+-- its shape. Claude's choice, to be checked in Studio.
+IndoorLight.WORKSHOP = {
+	ambient = Color3.fromRGB(120, 124, 132),
+	outdoorAmbient = Color3.fromRGB(150, 154, 162),
+	sun = 2.5,
+	clock = 14.5,
+	stops = 0.2,
+}
+
 -- What evens out the rest, in stops: 1 doubles the light, and -1 halves it.
 local STOPS = {
 	clear = 0.05,
@@ -33,6 +43,12 @@ end
 -- arena's wall.
 function IndoorLight.isInside(offset: Vector3, apothem: number): boolean
 	return offset.Y < IndoorLight.ROOF and math.sqrt(offset.X ^ 2 + offset.Z ^ 2) > apothem + IndoorLight.DOORS
+end
+
+-- Whether the view gets the hangar's light. `focus` is what the camera looks at, such as the mech. A mech that waits in an
+-- airlock has its camera still behind the hangar door, but the pilot already looks out at the arena.
+function IndoorLight.isIndoorView(camera: Vector3, focus: Vector3, apothem: number): boolean
+	return IndoorLight.isInside(camera, apothem) and IndoorLight.isInside(focus, apothem)
 end
 
 -- Moves `blend` (0 outside, 1 inside) toward where the camera is now.
