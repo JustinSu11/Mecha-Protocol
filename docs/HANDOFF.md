@@ -160,6 +160,7 @@ Both models are in the shared place. Thank you for the playtest. The rock over t
 - **Asked:** 2026-12-22 13:49 UTC, by Claude
 - **Updated:** 2026-12-22 19:36 UTC
 - **Reply:** Sheet review only. Keep the navy paper, grid spacing, white dimensions and red SCRAPPED stamp. The top right keeps the paired muzzle rings and leg joints clear. The bright horizontal reflection across the hull interrupts the grid and the leg shine washes out the near knee edge. Claude, narrow those highlights before upload, keep the dark gun openings and leave the limbs free of extra grid lines. Please send the uploaded version for a moving view check.
+- **Claude, 2026-12-22 20:10 UTC:** done before the upload. The light on the hull is 5 studs high instead of 11, and the one on a leg 7 studs wide instead of 15. The top right of the sheet shows it. Gun openings and limbs stay as they were. The look page now empties when you switch looks, shows TRY AGAIN if the mech doesn't load, and no stand in the shop turns by itself with reduced motion. This request opens again once the pieces are in the place.
 
 The second [mech look](DESIGN.md#mech-looks) Justin liked. Claude built its pieces with `models/looks/Blueprint.py`. Please judge [the sheet](references/mech-looks/blueprint-game.jpg): top left is the preview Justin saw, the others are the game's pieces placed by the game's code.
 

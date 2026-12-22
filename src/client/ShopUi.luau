@@ -3,6 +3,7 @@
 -- buttons and orange for the picked thing, after Robocraft's screens, with the selling patterns of the top Roblox
 -- games: one green buy button and loud grade colors. Justin approved it on 2026-12-21. See "Look of the screens" in
 -- docs/DESIGN.md. It has the same pieces as Ui, so a screen moves over by requiring this module in its place.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -599,7 +600,7 @@ function ShopUi.paintArt(art: Frame, color: Color3, tier: number)
 end
 
 -- A picked thing's place on a page: it stands in the world itself, with no box, over a glow of its grade's color.
--- It turns slowly by itself, and a drag turns it by hand. Call `turn` every frame while it shows.
+-- It turns slowly by itself, unless the player asked for less motion, and a drag turns it by hand. Call `turn` every frame while it shows.
 function ShopUi.stand(parent: Instance): Stand
 	local floor = oval(parent, "Floor")
 	floor.Position = UDim2.fromScale(0.5, 0.82)
@@ -645,7 +646,7 @@ function ShopUi.stand(parent: Instance): Stand
 			floor.BackgroundColor3 = color
 		end,
 		turn = function(step: number)
-			if not held then
+			if not held and not GuiService.ReducedMotionEnabled then
 				angle += step * STAND_TURN
 			end
 			PartPreview.aim(view, angle)
