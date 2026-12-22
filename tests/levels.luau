@@ -15,7 +15,9 @@ end
 local all: Levels.Progress = { xp = Levels.xpFor(Levels.HIGHEST), level = 1, owned = table.clone(StarterKit.owned) }
 Levels.claim(all)
 for id, part in Parts.list do
-	assert(part.grade > 1 or BuildRules.FREE[id] or (all.owned[id] or 0) > 0, `No level gives {id}`)
+	-- Further designs of a part come from crates, the shop and fusing.
+	local isLater = Parts.first[id] ~= id
+	assert(isLater or part.grade > 1 or BuildRules.FREE[id] or (all.owned[id] or 0) > 0, `No level gives {id}`)
 end
 for level = 2, Levels.HIGHEST do
 	local reward = Levels.reward(level)

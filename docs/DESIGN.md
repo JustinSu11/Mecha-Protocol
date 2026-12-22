@@ -1115,6 +1115,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 - **No style is simply better.** Whatever it gains, it pays for with something else. Parts of one type and grade have the same Power whatever their style. The plain style is the middle.
 - **Every style comes in three grades:** one from grade 1 to 4, one from 5 to 8 and one from 9 to 12. So every style can be earned by playing, and none needs Robux. Every Junk-Grade part is the one the starter kit and the first levels teach.
 - **Later updates fill the gaps,** such as a racing wheel in a grade that has none.
+- **The table lists the first design of each part.** The [other designs](#several-designs-in-each-grade) have the same style and stats, and `src/shared/Designs.luau` lists them.
 - **Styles of one type have the same size and fit in the same place,** so swapping one never breaks a build. Weight and speed can differ.
 - **You can see the style from across the arena.** The shape shows it, not only the stats. The three parts of one style share that idea, each in the look of its own grade.
 - **The builder, the store and the inventory show the style,** what it gains and what it costs.
@@ -1309,8 +1310,23 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 - **Higher grades look cooler.** Low grades look like everyday mech parts. Lights, effects and auras get more impressive with each step up.
 - **A part's job is clear at a glance, at every grade.** A cannon always has a barrel, a body and a mount. A Junk cannon is a real cannon pieced together from scrap, not a pipe.
 - **Higher grades are stronger and worth a little more Power.** Power rises by about 5% of the Junk value per grade, and strength rises to match. If a Junk cannon is 100, a Military one is about 120 and a Forbidden one about 160. Strength means health, damage, push and how much a movement part carries. A higher grade doesn't change size, weight or speed. Weight and speed depend on the part's [style](#the-part-roster).
-- **Every kind of part has all 12 grades at launch.** A kind is a job, such as cannon, blade or leg. Each kind starts with 12 parts, one for each grade, in four [styles](#the-part-roster).
-- **After launch, the game grows sideways.** Depth is the 12 grades. Width is how many parts each grade has. Updates add more parts inside the grades, such as a second God-Grade cannon, not more grades.
+- **Every kind of part has all 12 grades at launch.** A kind is a job, such as cannon, blade or leg. Each kind starts with 12 parts, one for each grade, in four [styles](#the-part-roster). More designs of each follow.
+- **The game grows sideways.** Depth is the 12 grades. Width is how many designs each grade has, see below. Updates add more of those, not more grades.
+
+#### Several designs in each grade
+
+Justin asked for more designs on 2026-12-22 and chose several for each rarity over finishing other types first. So mechs vary more, and two players with parts of the same rarity can own different-looking ones. It costs that any single design drops less often. The rest of this list is Claude's choice.
+
+- **The goal is three designs** for each type in each grade. The first is the part the game has now, such as Groundbreaker. The others come one by one, as their models are finished.
+- **Only the look differs.** All designs of a part share the grade, style, stats, Power and price, so nobody has to pay or grind for a stronger one. Each has its own name, model and theme, and is as different from the others as the parts of two grades are. The part's text says which others have the same stats.
+- **From grade 7 up, each design belongs to a [named set](references/effects/sets.md)** and has its effect. The designs of one part are in different sets, so a set has at most one of each type. With three designs of everything, a set has about 20 types, enough for a whole mech in one effect. The part's text names its set, and the builder's search finds parts by it.
+- **Crates:** the chance of each grade doesn't change, and neither does the chance of a type, such as a cannon. The designs of a type share its chance evenly. The odds page lists each design with its own chance.
+- **Other ways to get one:** the shop sells each design, with its own card, for the same Scrap. The player picks the design when fusing, and parts of any design can go in. The Black Market can offer any design, but never two of one part on one day. Levels, achievements and the season pass give the first design. In grades 7 to 10 each design needs a Robux product of its own, and says COMING SOON until it has one.
+- **Every design of a free part is free,** such as a second Scrap Frame.
+- **Bots use the designs too,** with one design for each type on a mech, so its legs match.
+- **What players own stays:** it is the first design. A saved mech keeps the exact designs it was built with.
+- **A type with other joints or another place on the mech is a type of its own,** not a design, like the two shapes of spider legs. Designs share the size and the joints, so one fits where the other was.
+- **In the code** a design is the ID of the first one with a number, such as `ColossusCannon2`. `src/shared/Designs.luau` lists them and says how to add one. No other code changes. A design goes in there together with its mesh IDs, so nobody can get a part without a model.
 
 **Example: cannons**
 
@@ -1440,7 +1456,7 @@ There is no Doomsday guarantee for free crates since 2026-12-21: it counted the 
 - **Pictures of a crate come from its model.** Where the screen needs an image, it is a render of the model, not a separate drawing. Scrap isn't a crate and keeps its icon.
 - Claude's choices, not Justin's: that a better crate looks more valuable, and that the opening shows the model.
 
-**Choosing a type:** before opening a crate, the player picks weapon, movement, structure or utility, and the main part is of that type. CPUs count as structure, and joints and arms count as utility. Every kind of part within the type is just as likely.
+**Choosing a type:** before opening a crate, the player picks weapon, movement, structure or utility, and the main part is of that type. CPUs count as structure, and joints and arms count as utility. Every kind of part within the type is just as likely, and so is every [design](#several-designs-in-each-grade) of that kind.
 
 **What free players can expect from crates,** from a simulation of 4,000 players for each row. It leaves out achievements, daily contracts, levels, the Scrap store and crates bought with Scrap:
 

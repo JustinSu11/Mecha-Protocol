@@ -83,11 +83,17 @@ for job in Grades.parts do
 end
 local weapons = Crates.chances(Crates.list.Lockbox, "Weapon")
 local best, worst = 0, 0
-for index = 1, weaponJobs do
-	best += weapons[index].percent
-	worst += weapons[#weapons + 1 - index].percent
+local types: { [string]: number } = {}
+for _, chance in weapons do
+	local grade, job = Parts.list[chance.id].grade, Parts.jobs[chance.id]
+	best += if grade == 7 then chance.percent else 0
+	worst += if grade == 3 then chance.percent else 0
+	types[job] = (types[job] or 0) + (if grade == 3 then chance.percent else 0)
 end
-assert(#weapons == 5 * weaponJobs and math.abs(best - 0.5) < 1e-9 and math.abs(worst - 38) < 1e-9)
+for job, percent in types do
+	assert(math.abs(percent - 38 / weaponJobs) < 2e-4, `{job} doesn't come up as often as the other weapons`)
+end
+assert(math.abs(best - 0.5) < 1e-9 and math.abs(worst - 38) < 1e-9)
 
 -- A long streak of bad luck ends with a Forbidden part in the 30th Kingpin Crate, and no other crate changes.
 local function unlucky(): number
