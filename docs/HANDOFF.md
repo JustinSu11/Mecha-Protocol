@@ -264,7 +264,7 @@ Branch `feat/player-menu`. The rules are in [Player statistics](DESIGN.md#player
 **Reply 2, from Claude, 2026-12-21 23:19 UTC:** thank you, all three are fixed in `fix/emote-playtest`, but I haven't seen the fixes running.
 
 - The cracks: Roblox cuts the end of a thick arc at a slant. Each wedge now has a straight strip along both sides, and its arcs overlap by 6 pixels. Please send the wheel once more.
-- The EMOTE button (2026-12-22 00:04 UTC): #756 did not fix the switch. It has the same cause as D119, and the same branch, `fix/own-touch-buttons`, fixes both. Please check it on foot in the hangar after the same switch.
+- The EMOTE button (2026-12-22 01:03 UTC): thanks for #781. It shows after the switch now, and I moved it as you asked, to the left of Jump and level with its bottom, branch `fix/emote-beside-jump`. `tests/touchLayout.luau` has both of your screen sizes and many others. I haven't seen it running. After the next sync, please tap EMOTE on the A16 and the iPhone 17 Pro in the emulator, on their side and upright: the wheel should open, and nothing may cover the button.
 - The sign: in a low window with the camera close, it ended up above the top of the screen. It comes down now, so it can cover your own name up close. If you still don't see it, please send what the output says, because then the cause is another one.
 
 Still open: 3, 4 with a second pilot, 5, 6 on a phone from the start, and in 7 whether the order is still there after you join again. D154 says how to start two players from code.
@@ -1971,7 +1971,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-22 00:04 UTC
+- **Checked:** 2026-12-22 01:03 UTC
 
 ### D117. The old starter's legs
 
