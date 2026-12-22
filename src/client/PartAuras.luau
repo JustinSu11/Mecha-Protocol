@@ -99,11 +99,11 @@ local function circle(color: Color3, radius: number, base: Part)
 		strip.Attachment0, strip.Attachment1 = ends[1], ends[2]
 		strip.CurveSize0, strip.CurveSize1 = way * radius * BEND, -way * radius * BEND
 		strip.Segments = 16
-		strip.Width0, strip.Width1 = 0.8, 0.8
+		strip.Width0, strip.Width1 = 0.6, 0.6
 		strip.FaceCamera = true
 		strip.Color = ColorSequence.new(color)
 		strip.LightEmission, strip.LightInfluence = 1, 0
-		strip.Transparency = NumberSequence.new(0.4)
+		strip.Transparency = NumberSequence.new(0.55)
 		strip.Parent = base
 	end
 end

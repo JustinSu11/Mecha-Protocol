@@ -56,15 +56,17 @@ Auras.MOST_ON_MECH, Auras.MOST = 6, 32
 Auras.MOST_ON_MECH_LIGHT, Auras.MOST_LIGHT = 2, 10
 -- The most particles one part may have in the air.
 Auras.LIGHT_RATE = 0.5
-Auras.MOST_PUFFS, Auras.MOST_LIGHT_PUFFS = 68, 16
+Auras.MOST_PUFFS, Auras.MOST_LIGHT_PUFFS = 52, 16
 
--- Justin, 2026-12-22: "tone down the vfx on the parts a little bit, they are a little too much". So every aura is this
--- share of what its set says: the size of its flames, sparks and shards, how many there are, how solid they look, and its light.
-Auras.CALM = { size = 0.82, rate = 0.75, solid = 0.8, light = 0.67 }
+-- Justin, 2026-12-22: "tone down the vfx on the parts a little bit, they are a little too much". He saw a first step and
+-- chose "Even calmer". So every aura is this share of what its set says: the size of everything, how many flames and how
+-- many other bits there are, how solid they look, how much they shine, and the light on what is nearby.
+type Calm = { size: number, flames: number, rate: number, solid: number, shine: number, light: number }
+Auras.CALM = { size = 0.66, flames = 0.7, rate = 0.5, solid = 0.7, shine = 0.7, light = 0.4 } :: Calm
 -- Grades 7 to 9 have few flames to begin with. With the same cut there were gaps between them in Studio.
-local CALM_LIGHT = { size = 0.9, rate = 0.8, solid = 0.95, light = 0.67 }
+local CALM_LIGHT: Calm = { size = 0.74, flames = 0.85, rate = 0.4, solid = 0.8, shine = 0.7, light = 0.4 }
 -- A mech burns like this many parts at most. With more rare parts, each of them burns less.
-Auras.WHOLE_ON_MECH = 4
+Auras.WHOLE_ON_MECH = 3
 
 -- How much of its aura each part shows on a mech with `count` full auras.
 function Auras.share(count: number): number
@@ -226,24 +228,18 @@ local function walkLeg(colors: Colors, streams: { Stream }, isFull: boolean): Au
 	}
 end
 
-local function stream(
-	layer: number,
-	color: { number },
-	move: Sets.Move,
-	scale: number,
-	calm: typeof(CALM_LIGHT)
-): Stream
+local function stream(layer: number, color: { number }, move: Sets.Move, scale: number, calm: Calm): Stream
 	return {
 		layer = layer,
 		puff = move.puff,
 		color = color,
-		rate = move.rate * calm.rate,
+		rate = move.rate * (if layer == 2 then calm.flames else calm.rate),
 		lasts = move.lasts,
 		from = move.from * scale * calm.size,
 		to = move.to * scale * calm.size,
 		rise = move.rise * scale * calm.size,
 		fall = move.fall * scale * calm.size,
-		shine = move.shine,
+		shine = move.shine * calm.shine,
 		clear = 1 - (1 - move.clear) * calm.solid,
 		light = if layer == 2 then true else nil,
 		tall = move.tall,
@@ -266,7 +262,7 @@ end
 
 -- The layers of a set's aura. Behind the body are a deeper, bigger copy of it, which keeps the flame readable against a
 -- bright sky or wall, and the smoke that it ends in.
-local function streamsOf(set: Sets.Set, scale: number, calm: typeof(CALM_LIGHT)): { Stream }
+local function streamsOf(set: Sets.Set, scale: number, calm: Calm): { Stream }
 	local body, dark = asTongue(set.body), mix({ 0, 0, 0 }, set.color, 0.45)
 	body = table.clone(body)
 	body.shine = math.min(body.shine, 0.6)

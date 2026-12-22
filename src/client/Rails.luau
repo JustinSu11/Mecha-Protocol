@@ -19,9 +19,9 @@ local Rails = {}
 local CHECK_EVERY = 0.25
 -- An arc is a line of this many straight pieces.
 local PIECES = 4
-local ARC_WIDE = 0.28
+local ARC_WIDE = 0.24
 -- How see-through it is. Justin asked on 2026-12-22 to tone the effects on the parts down a little.
-local ARC_CLEAR = 0.3
+local ARC_CLEAR = 0.45
 -- The thread around the beam: studs between two of its corners, how far it turns there, and how far out it is.
 local THREAD_STEP, THREAD_TURN, THREAD_OUT = 2, 0.9, 2.2
 -- Past this many studs only the beam shows, like the other effects.
