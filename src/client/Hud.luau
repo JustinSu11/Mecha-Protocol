@@ -12,6 +12,7 @@ local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
 local Guide = require(script.Parent:WaitForChild("Guide"))
 local HangarHead = require(script.Parent:WaitForChild("HangarHead"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local MouseLock = require(script.Parent:WaitForChild("MouseLock"))
 local ResultsBand = require(script.Parent:WaitForChild("ResultsBand"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
@@ -515,6 +516,7 @@ function Hud.start()
 		local feats = player:GetAttribute("EarnedFeats")
 		local contracts = player:GetAttribute("EarnedContracts")
 		local rewards = player:GetAttribute("EarnedMatchRewards")
+		local rank = player:GetAttribute("EarnedRank")
 		local matchRewards: { number } = {}
 		if typeof(rewards) == "string" and rewards ~= "" then
 			for _, text in string.split(rewards, " ") do
@@ -528,6 +530,7 @@ function Hud.start()
 			feats = if typeof(feats) == "string" and feats ~= "" then string.split(feats, " ") else {},
 			contracts = if typeof(contracts) == "string" and contracts ~= "" then string.split(contracts, " ") else {},
 			matchRewards = matchRewards,
+			rank = if typeof(rank) == "string" then rank else nil,
 		}
 	end
 
@@ -574,6 +577,7 @@ function Hud.start()
 			ability = if hasDials then nil else readAbility(player),
 			earned = readEarned(),
 			bank = number(player, "Scrap"),
+			holdsMouse = MouseLock.isHeld(),
 			xp = number(player, "XP"),
 			news = shownNews,
 			boost = if hasDials then nil else readBoost(player),

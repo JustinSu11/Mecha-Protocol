@@ -1,6 +1,6 @@
 --!strict
--- Armor plates left the game on 2026-12-22. A save, a shared build or a Black Market pick from before must never lose a
--- player anything: owned plates become frames of the same grade, and every mech that was valid stays valid.
+-- Armor plates left the game on 2026-12-22. A save, a shared build or a Black Market pick from before must still
+-- work: every mech that was valid stays valid. Plates and blocks a save has copies of just go, since blocks are free.
 local BuildEdit = require("../src/shared/BuildEdit")
 local BuildRules = require("../src/shared/BuildRules")
 local Grades = require("../src/shared/Grades")
@@ -21,14 +21,7 @@ end
 for id in Parts.list do
 	assert(Parts.jobs[id] ~= "Plate" and not OldPlates.frame(id), `{id} still is a plate`)
 end
-assert(OldPlates.frame("GodPlate") == "GodFrame" and not OldPlates.frame("GodRamPlate"), "Ram plates stay")
-
--- What a player owned. Junk plates pay 160 Scrap each, the price of a new one, because Scrap Frames are free.
-local owned = { JunkPlate = 6, RiotPlate = 2, RiotFrame = 1, GodPlate = 1, JunkRamPlate = 3 }
-assert(OldPlates.trade(owned) == 960, "Six Junk plates are worth 960 Scrap")
-assert(owned.RiotFrame == 3 and owned.GodFrame == 1 and owned.JunkRamPlate == 3)
-assert(not owned.JunkPlate and not owned.RiotPlate and not owned.GodPlate)
-assert(OldPlates.trade(owned) == 0 and owned.RiotFrame == 3, "Trading twice gave something twice")
+assert(OldPlates.frame("GodPlate") == "JunkFrame" and not OldPlates.frame("GodRamPlate"), "Ram plates stay")
 
 -- The save of a new player from the day before: its mech opens as today's starter mech, with the paint of its plates.
 local yesterday: BuildRules.Build = {
@@ -45,12 +38,14 @@ local yesterday: BuildRules.Build = {
 local _, fresh = SaveRecord.open(nil, "A", 1000)
 local record = assert(fresh)
 record.save.builds[1] = yesterday
-record.save.owned = { JunkCpu = 1, JunkBeam = 1, JunkLeg = 2, JunkFrame = 1, JunkPlate = 2, JunkCannon = 1 }
+record.save.owned =
+	{ JunkCpu = 1, JunkBeam = 1, JunkLeg = 2, JunkFrame = 1, GodFrame = 2, JunkPlate = 2, JunkCannon = 1 }
 record.save.scrap = 100
 local status, opened = SaveRecord.open(record, "A", 1000)
 assert(status == "ok" and opened, "A save with plates counts as broken")
 local save = opened.save
-assert(save.scrap == 420 and not save.owned.JunkPlate, "Two Junk plates pay 320 Scrap")
+assert(save.scrap == 100, "Plates pay nothing back, because the game has no players yet")
+assert(not save.owned.JunkPlate and not save.owned.JunkFrame and not save.owned.GodFrame and save.owned.JunkLeg == 2)
 local function boxes(build: BuildRules.Build): string
 	local lines: { string } = {}
 	for index, spot in MechLayout.place(build) do
@@ -71,7 +66,7 @@ for index, spot in MechLayout.place(save.builds[1]) do
 end
 assert(isPainted, "The front lost its paint")
 local _, again = SaveRecord.open(opened, "A", 1000)
-assert(again and again.save.scrap == 420, "Opening the save again paid again")
+assert(again and again.save.scrap == 100, "Opening the save again changed it")
 
 local function count(build: BuildRules.Build): { [string]: number }
 	local counts: { [string]: number } = {}
@@ -81,7 +76,8 @@ local function count(build: BuildRules.Build): { [string]: number }
 	return counts
 end
 
--- A plate with something 10 studs in front of it has no room for a frame. Cubes fill its own four cells instead.
+-- A plate with something 10 studs in front of it has no room for a frame. Cubes fill its own four cells instead. The one
+-- frame is where the CPU was.
 local tight: BuildRules.Build = {
 	{ id = "JunkCpu", grid = 10 },
 	{ id = "JunkCube", cell = cell(-1, 1, -1), face = 1 },
@@ -91,7 +87,7 @@ local tight: BuildRules.Build = {
 	{ id = "RiotPlate", cell = cell(-1, -1, -2), face = 5 },
 }
 local eased = assert(MechLayout.read(tight))
-assert(count(eased).JunkCube == 8 and not count(eased).RiotFrame and #eased == 9, "Four cubes take the plate's place")
+assert(count(eased).JunkCube == 8 and count(eased).JunkFrame == 1 and #eased == 9, "Four cubes take the plate's place")
 
 -- Under the CPU a frame would lift the legs off the ground, and so would a cube. The plate only goes.
 local low: BuildRules.Build = {
@@ -116,14 +112,15 @@ local snapped = assert(MechLayout.read({
 	{ id = "JunkCannon", parent = 1, snap = 3 },
 }))
 assert(BuildRules.onGrid(snapped) and count(snapped).JunkLeg == 2 and count(snapped).JunkCannon == 1)
-assert(count(snapped).MilitaryFrame == 1 and #MechLayout.problems(snapped) == 0, "An old mech lost its front")
+-- One big cube for the CPU, and one for each plate and frame.
+assert(count(snapped).JunkFrame == 2 and #MechLayout.problems(snapped) == 0, "An old mech lost its front")
 local coarse = assert(MechLayout.read({
 	{ id = "JunkCpu" },
 	{ id = "JunkFrame", cell = cell(1, 0, 0), face = 4 },
 	{ id = "SiegePlate", cell = cell(1, 0, -1), face = 5 },
 	{ id = "JunkLeg", cell = cell(1, -1, 0), face = 2 },
 }))
-assert(count(coarse).SiegeFrame == 1 and count(coarse).JunkLeg == 1 and #coarse == 4)
+assert(count(coarse).JunkFrame == 3 and count(coarse).JunkLeg == 1 and #coarse == 4)
 
 -- Random mechs. A ram plate fills the same cells as a plate did, so a mech with ram plates in their place was valid
 -- with plates. Every other part has to stay exactly where it was, and the mech has to stay as valid.
@@ -177,14 +174,10 @@ for _ = 1, 300 do
 	for _, many in had do
 		plates += many
 	end
-	OldPlates.trade(had)
-	for id, many in count(after) do
-		if string.match(id, "Frame$") and id ~= "JunkFrame" then
-			assert(many <= (had[id] or 0), `The mech has {many} of {id}, and the player owns {had[id]}`)
-			frames += many
-			plates -= many
-		end
-	end
+	local more = (count(after).JunkFrame or 0) - (count(before).JunkFrame or 0)
+	assert(more >= 0 and more <= plates, `The mech got {more} big blocks for {plates} plates`)
+	frames += more
+	plates -= more
 	local extra = 0
 	for _, placed in after do
 		local name = `{placed.id} {key(placed.cell)} {placed.face} {placed.turn}`
@@ -192,6 +185,8 @@ for _ = 1, 300 do
 			stays[name] -= 1
 		elseif placed.id == "JunkCube" then
 			extra += 1
+		else
+			assert(placed.id == "JunkFrame", `{name} came out of nowhere`)
 		end
 	end
 	for name, left in stays do

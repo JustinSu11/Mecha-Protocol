@@ -5,6 +5,9 @@ local Contracts = require("./Contracts")
 local Crates = require("./Crates")
 local Levels = require("./Levels")
 local MatchRewards = require("./MatchRewards")
+local PilotRanks = require("./PilotRanks")
+local Titles = require("./Titles")
+local UiText = require("./UiText")
 
 local HudText = {}
 
@@ -25,6 +28,7 @@ export type Fighter = {
 	repairing: boolean,
 }
 -- `crates` holds the IDs of new crates, `feats` those of new achievements and `contracts` those of finished contracts.
+-- `rank` is the ID of the pilot rank's title that this match reached.
 -- `matchRewards` holds the match counts of the day's match rewards this match earned.
 export type Earned = {
 	scrap: number,
@@ -33,6 +37,7 @@ export type Earned = {
 	feats: { string },
 	contracts: { string },
 	matchRewards: { number },
+	rank: string?,
 }
 export type State = {
 	phase: string,
@@ -56,6 +61,8 @@ export type State = {
 	earned: Earned?,
 	-- The Scrap they have saved up.
 	bank: number,
+	-- Whether the mouse steers their view, so they need a key to click a button.
+	holdsMouse: boolean?,
 	-- All the XP they ever earned.
 	xp: number,
 	-- A weekly leaderboard reward they just got. Empty without one.
@@ -231,6 +238,10 @@ local function describe(state: State): { Line }
 				add(lines, `Match reward for {matches} today: {MatchRewards.describe(reward)}`, "Prize")
 			end
 		end
+		local rank = HudText.rank(earned.rank or "")
+		if rank then
+			add(lines, rank, "Prize")
+		end
 		addUnlocked(lines, state.xp, earned.xp)
 	end
 	return lines
@@ -261,6 +272,9 @@ end
 -- Everything the HUD says, one line at a time. The first line says what is happening and how long is left.
 function HudText.lines(state: State): { Line }
 	local lines = describe(state)
+	if state.holdsMouse and state.phase ~= "Fight" then
+		add(lines, "Hold Left Alt to use the mouse", "Quiet")
+	end
 	if state.practiceShield > 0 then
 		add(lines, `Shield {state.practiceShield}`, "Shield")
 	end
@@ -315,6 +329,11 @@ end
 -- What the match brought besides Scrap and XP, counted, such as "1 crate, 2 levels". Empty without any.
 newThings = function(state: State, earned: Earned): string
 	local extras: { string } = {}
+	-- A rank comes once in days, so this one is named.
+	local rank, title = PilotRanks.of(earned.rank or ""), Titles.byId[earned.rank or ""]
+	if rank and title then
+		table.insert(extras, `{title.name} rank (+{UiText.number(rank.scrap)} Scrap)`)
+	end
 	if #earned.crates > 0 then
 		table.insert(extras, count(#earned.crates, "crate", "crates"))
 	end
@@ -332,6 +351,15 @@ newThings = function(state: State, earned: Earned): string
 		table.insert(extras, count(levels, "level", "levels"))
 	end
 	return table.concat(extras, ", ")
+end
+
+-- The line for a new pilot rank, by the ID of its title. Nothing for "".
+function HudText.rank(id: string): string?
+	local rank, title = PilotRanks.of(id), Titles.byId[id]
+	if not rank or not title then
+		return nil
+	end
+	return `New pilot rank: {title.name}. You got {UiText.number(rank.scrap)} Scrap`
 end
 
 -- The player's level, how far to the next one from 0 to 1, and the XP as text. No share at the highest level.

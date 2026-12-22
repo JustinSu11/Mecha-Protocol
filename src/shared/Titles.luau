@@ -2,6 +2,7 @@
 -- Titles: words a player wears over their pilot's head. Justin decided on 2026-12-21 that the tag over a pilot is a
 -- title earned as a cosmetic, and that the free and premium season tracks give different ones. See "Titles" in
 -- docs/DESIGN.md. A player owns a title when their save's extras hold its key, and wears one at a time.
+local PilotRanks = require("./PilotRanks")
 local Season = require("./Season")
 local WeeklyRewards = require("./WeeklyRewards")
 
@@ -13,14 +14,23 @@ export type Title = { id: string, name: string, number: number, weekly: boolean?
 
 local list: { Title } = {
 	{ id = "TopOfTheHeap", name = "Top of the Heap", number = 1, weekly = true },
+	-- Pilot ranks, for days played. They stand between the season's titles by how long they take, because the last title
+	-- a player has is the one shown by default. The names are Claude's choice.
+	{ id = "FreshClone", name = "Fresh Clone", number = 9 },
+	{ id = "Deckhand", name = "Deckhand", number = 10 },
 	-- Season 1, "Welcome to the Mechyard". The names are Claude's choice, after the season's theme.
 	{ id = "YardHand", name = "Yard Hand", number = 2 },
+	{ id = "RigPilot", name = "Rig Pilot", number = 11 },
 	{ id = "CraneJockey", name = "Crane Jockey", number = 3 },
 	{ id = "MechyardRegular", name = "Mechyard Regular", number = 4 },
+	{ id = "Veteran", name = "Veteran", number = 12 },
 	{ id = "HotWelder", name = "Hot Welder", number = 5 },
 	{ id = "ChromePolisher", name = "Chrome Polisher", number = 6 },
+	{ id = "OldHand", name = "Old Hand", number = 13 },
 	{ id = "Foreman", name = "Foreman", number = 7 },
 	{ id = "YardBoss", name = "Yard Boss", number = 8 },
+	{ id = "IronPilot", name = "Iron Pilot", number = 14 },
+	{ id = "LivingLegend", name = "Living Legend", number = 15 },
 }
 
 Titles.list = list
@@ -49,9 +59,14 @@ function Titles.owns(extras: { [string]: number }, id: string, hasWeekly: boolea
 	return if title.weekly then hasWeekly else extras[Titles.key(id)] ~= nil
 end
 
--- How a player earns a title, such as "Season 1 premium, level 50".
-function Titles.source(id: string): string
+-- How a player earns a title, such as "Season 1 premium, level 50". `daysPlayed` shows how far they are to a pilot rank.
+function Titles.source(id: string, daysPlayed: number?): string
 	local title = byId[id]
+	local rank = PilotRanks.of(id)
+	if rank then
+		local soFar = if daysPlayed and daysPlayed < rank.days then ` ({daysPlayed} so far)` else ""
+		return `Play on {rank.days} days{soFar}`
+	end
 	if title and title.weekly then
 		return `Weekly top {WeeklyRewards.TITLE_PLACES}`
 	end

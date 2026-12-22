@@ -1,13 +1,15 @@
 --!strict
 -- The builder's part list: what a player has left to place, sorted and filtered, and the quick slots.
 local BuildRules = require("./BuildRules")
+local Chassis = require("./Chassis")
 local Grades = require("./Grades")
 local Parts = require("./Parts")
+local Sets = require("./Sets")
 
 local Inventory = {}
 
--- The tabs, in order. The CPU has none, because every build already has its one.
-Inventory.KINDS = { "Structure", "Movement", "Joint", "Arm", "Weapon", "Utility" } :: { Parts.Kind }
+-- The tabs, in order.
+Inventory.KINDS = { "Structure", "Movement", "Weapon", "Utility" } :: { Parts.Kind }
 -- How many quick slots there are, one for each number key.
 Inventory.SLOTS = 9
 
@@ -16,19 +18,44 @@ export type Entry = { id: string, left: number }
 
 local function matches(id: string, search: string): boolean
 	local part = Parts.list[id]
-	local text = string.lower(`{part.name} {Parts.jobs[id]} {Grades.names[part.grade]} {part.kind}`)
+	local set = Sets.of[id]
+	local text = string.lower(
+		`{part.name} {Parts.jobs[id]} {Grades.names[part.grade]} {part.kind} {if set then set.name else ""}`
+	)
 	return string.find(text, string.lower(search), 1, true) ~= nil
 end
 
--- The parts a player owns, best grade first within each type of part. `kind` keeps one tab, and `search` keeps the
--- parts whose name, type or grade has that text in it.
-local CHASSIS = { "JunkCube", "JunkSlope", "JunkCorner", "JunkInnerCorner", "JunkPyramid", "JunkFrame" }
+-- The free pieces of a body, in the order players reach for them: the cube, its shapes, the rods, then the big block.
+local BODY: { string } = {}
+for index, base in Chassis.SHAPES do
+	if index == #Chassis.SHAPES then
+		table.move({ "JunkShortRod", "JunkRod", "JunkLongRod", "JunkRodElbow", "JunkRodHub" }, 1, 5, #BODY + 1, BODY)
+	end
+	table.insert(BODY, base.id)
+end
 
+-- Where a part is in that order. The other parts come after.
+local function bodyPlace(id: string): number
+	return table.find(BODY, Parts.first[Parts.shape[id] or id]) or math.huge
+end
+
+local function blockPlace(id: string): number
+	for index, kind in Chassis.KINDS do
+		if kind.name == Parts.block[id] then
+			return index
+		end
+	end
+	return 0
+end
+
+-- The parts a player owns, best grade first within each type of part. `kind` keeps one tab, `search` keeps the parts
+-- whose name, type, grade or set has that text in it, and `block` keeps the body blocks of one kind, such as "Heavy".
 function Inventory.entries(
 	owned: { [string]: number },
 	build: BuildRules.Build,
 	kind: Parts.Kind?,
-	search: string?
+	search: string?,
+	block: string?
 ): { Entry }
 	local used: { [string]: number } = {}
 	for _, placed in build do
@@ -42,8 +69,9 @@ function Inventory.entries(
 	end
 	for id, count in all do
 		local part = Parts.list[id]
-		if part and count > 0 and part.kind ~= "Cpu" and (not kind or part.kind == kind) then
-			if not search or search == "" or matches(id, search) then
+		if part and count > 0 and (not kind or part.kind == kind) then
+			local isShown = not block or not Parts.block[id] or Parts.block[id] == block
+			if isShown and (not search or search == "" or matches(id, search)) then
 				table.insert(entries, { id = id, left = math.max(0, BuildRules.have(owned, id) - (used[id] or 0)) })
 			end
 		end
@@ -54,21 +82,27 @@ function Inventory.entries(
 		if kindA ~= kindB then
 			return kindA < kindB
 		end
-		-- The free chassis pieces come first, the plain cube before its shapes, as players reach for them most.
-		local chassisA, chassisB = table.find(CHASSIS, a.id) or math.huge, table.find(CHASSIS, b.id) or math.huge
-		if chassisA ~= chassisB then
-			return chassisA < chassisB
+		local bodyA, bodyB = bodyPlace(a.id), bodyPlace(b.id)
+		if bodyA ~= bodyB then
+			return bodyA < bodyB
+		end
+		local blockA, blockB = blockPlace(a.id), blockPlace(b.id)
+		if blockA ~= blockB then
+			return blockA < blockB
 		end
 		if Parts.jobs[a.id] ~= Parts.jobs[b.id] then
 			return Parts.jobs[a.id] < Parts.jobs[b.id]
 		end
-		return partA.grade > partB.grade
+		if partA.grade ~= partB.grade then
+			return partA.grade > partB.grade
+		end
+		local designs = Parts.designs[Parts.first[a.id]]
+		return (table.find(designs, a.id) or 0) < (table.find(designs, b.id) or 0)
 	end)
 	return entries
 end
 
 -- Every part a player owns, for the inventory window: best grade first, then by name. `kind` keeps one type.
--- Unlike the builder's list, this one has the CPUs too.
 function Inventory.stock(owned: { [string]: number }, kind: Parts.Kind?): { string }
 	local ids: { string } = {}
 	for id, count in owned do

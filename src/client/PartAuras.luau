@@ -2,6 +2,7 @@
 -- Shows the auras of `Shared.Auras` on the rare parts of the mechs around this player. Everything is built here from
 -- one white sheet of flames, tinted for each set, and Roblox's own particle pictures. A part's glow is in its model.
 -- GradeEffects leaves the parts alone that have an aura here.
+local ContentProvider = game:GetService("ContentProvider")
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -10,12 +11,14 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Auras = require(Shared:WaitForChild("Auras"))
 local Detail = require(Shared:WaitForChild("Detail"))
+local EffectColor = require(Shared:WaitForChild("EffectColor"))
+local WorkingParts = require(script.Parent:WaitForChild("WorkingParts"))
 
 local PartAuras = {}
 
 local CHECK_EVERY = 0.25
 -- Behind the part, in studs away from the camera, so an aura never hides the shape.
-local BEHIND = -3
+local BEHIND = -6
 -- How far each half of the ring bends, as a share of its radius. It makes two curves look like one circle.
 local BEND = 4 / 3
 -- The inner line of the ring, as a share of the outer one.
@@ -29,7 +32,15 @@ local PICTURES: { [string]: string } = {
 	Spark = "rbxasset://textures/particles/sparkles_main.dds",
 }
 
-type Shown = { mech: Model, isLight: boolean, parent: Instance, box: Part }
+type Shown = {
+	mech: Model,
+	aura: Auras.Aura,
+	isLight: boolean,
+	parent: Instance,
+	box: Part,
+	-- How much of it shows now, from 0 to 1.
+	share: number,
+}
 local shown: { [BasePart]: Shown } = {}
 
 local function rgb(color: { number }): Color3
@@ -62,6 +73,8 @@ local function emitter(stream: Auras.Stream, isLight: boolean): ParticleEmitter
 	made.Speed = NumberRange.new(0)
 	-- Straight up in the world, however the leg turns.
 	made.Acceleration = Vector3.new(0, stream.rise / stream.lasts * 2 - stream.fall, 0)
+	-- Flames move with the part, or a walking mech leaves them behind as white wisps. Sparks and smoke trail.
+	made.LockedToPart = stream.layer <= 3 or stream.puff == "Fire"
 	made.VelocityInheritance = 0
 	made.Rotation = NumberRange.new(-12, 12)
 	local spin = stream.spin or 0
@@ -69,7 +82,7 @@ local function emitter(stream: Auras.Stream, isLight: boolean): ParticleEmitter
 	made.Squash = NumberSequence.new(stream.tall or 0)
 	made.Shape = Enum.ParticleEmitterShape.Box
 	made.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
-	made.ZOffset = if stream.layer == 3 then BEHIND * 2 else BEHIND
+	made.ZOffset = if stream.layer == 3 then BEHIND * 1.5 else BEHIND
 	return made
 end
 
@@ -88,11 +101,11 @@ local function circle(color: Color3, radius: number, base: Part)
 		strip.Attachment0, strip.Attachment1 = ends[1], ends[2]
 		strip.CurveSize0, strip.CurveSize1 = way * radius * BEND, -way * radius * BEND
 		strip.Segments = 16
-		strip.Width0, strip.Width1 = 1, 1
+		strip.Width0, strip.Width1 = 0.6, 0.6
 		strip.FaceCamera = true
 		strip.Color = ColorSequence.new(color)
 		strip.LightEmission, strip.LightInfluence = 1, 0
-		strip.Transparency = NumberSequence.new(0.15)
+		strip.Transparency = NumberSequence.new(0.55)
 		strip.Parent = base
 	end
 end
@@ -146,7 +159,8 @@ end
 local function armorOf(block: BasePart): BasePart?
 	local skin = block:FindFirstChild("Skin")
 	local folder = skin and skin:FindFirstChild("Primary")
-	return folder and folder:FindFirstChildWhichIsA("BasePart", true)
+	-- The main mesh of some body parts is the block itself.
+	return folder and folder:FindFirstChildWhichIsA("BasePart", true) or if block:IsA("MeshPart") then block else nil
 end
 
 -- The piece of the part's model that an aura follows. At rest it is exactly where the block is.
@@ -156,7 +170,7 @@ local function pieceOf(block: BasePart, name: string): BasePart?
 		return piece
 	end
 	local skin = block:FindFirstChild("Skin")
-	return if skin and skin:IsA("Model") then skin.PrimaryPart else nil
+	return if skin and skin:IsA("Model") then skin.PrimaryPart or block else nil
 end
 
 local function remove(block: BasePart)
@@ -184,12 +198,12 @@ local function flare(box: Part, beat: number)
 	end
 end
 
-local function add(block: BasePart, mech: Model, isLight: boolean)
-	local aura = Auras.list[block.Name]
-	local parent = pieceOf(block, aura.follow)
-	if not parent then
-		return
-	end
+-- The aura of a part in the color that its owner gave it.
+local function auraOf(block: BasePart): Auras.Aura?
+	return Auras.of(block.Name, block:GetAttribute(EffectColor.ATTRIBUTE))
+end
+
+local function build(block: BasePart, aura: Auras.Aura, parent: BasePart, isLight: boolean): Part
 	local at = CFrame.new(aura.middle[1], aura.middle[2], aura.middle[3]) * CFrame.Angles(0, 0, math.rad(aura.lean))
 	local box = invisible("PartAura", Vector3.new(aura.size[1], aura.size[2], aura.size[3]), at, parent)
 	for _, stream in aura.streams do
@@ -219,9 +233,49 @@ local function add(block: BasePart, mech: Model, isLight: boolean)
 	end
 	-- Next to the model, not inside it, like the pieces of a leg.
 	box.Parent = block
-	shown[block] = { mech = mech, isLight = isLight, parent = parent, box = box }
 	if aura.beat then
 		task.spawn(flare, box, aura.beat)
+	end
+	return box
+end
+
+local function add(block: BasePart, mech: Model, isLight: boolean)
+	local aura = auraOf(block)
+	local parent = aura and pieceOf(block, aura.follow)
+	if aura and parent then
+		local box = build(block, aura, parent, isLight)
+		shown[block] = { mech = mech, aura = aura, isLight = isLight, parent = parent, box = box, share = 1 }
+	end
+end
+
+-- Puts the aura on a part that is in no fight, such as in the builder. It stays until the part goes. Returns whether the
+-- part has one.
+function PartAuras.dress(block: BasePart, isLight: boolean): boolean
+	local aura = auraOf(block)
+	local parent = aura and pieceOf(block, aura.follow)
+	if aura and parent then
+		build(block, aura, parent, isLight)
+	end
+	return aura ~= nil
+end
+
+-- Many rare parts on one mech burn less each, so together they don't hide the mech.
+local function calm(block: BasePart, share: number)
+	local now = shown[block]
+	if not now or now.isLight or now.share == share then
+		return
+	end
+	now.share = share
+	local aura = now.aura
+	for _, stream in aura.streams do
+		local flames = now.box:FindFirstChild(`Layer{stream.layer}`)
+		if flames and flames:IsA("ParticleEmitter") then
+			flames.Rate = stream.rate * share
+		end
+	end
+	local lamp = now.box:FindFirstChildOfClass("PointLight")
+	if lamp then
+		lamp.Brightness = aura.glow.bright * share
 	end
 end
 
@@ -238,8 +292,8 @@ local function candidates(mechs: Instance): { Auras.Candidate }
 			continue
 		end
 		local distance = (root.Position - camera.CFrame.Position).Magnitude
-		for _, block in mech:GetChildren() do
-			if not block:IsA("BasePart") or not Auras.list[block.Name] then
+		for _, block in WorkingParts.of(mech) do
+			if not Auras.list[block.Name] then
 				continue
 			end
 			local now = shown[block]
@@ -262,8 +316,10 @@ end
 
 local function refresh(mechs: Instance)
 	local wanted: { [BasePart]: Auras.Candidate } = {}
+	local onMech: { [Model]: number } = {}
 	for _, each in Auras.pick(candidates(mechs)) do
 		wanted[each.block] = each
+		onMech[each.mech] = (onMech[each.mech] or 0) + 1
 	end
 	for block, aura in table.clone(shown) do
 		local want = wanted[block]
@@ -271,7 +327,8 @@ local function refresh(mechs: Instance)
 		local isSame = want
 			and want.isLight == aura.isLight
 			and aura.box.Parent == block
-			and pieceOf(block, Auras.list[block.Name].follow) == aura.parent
+			and auraOf(block) == aura.aura
+			and pieceOf(block, aura.aura.follow) == aura.parent
 		if not isSame then
 			remove(block)
 		end
@@ -280,6 +337,7 @@ local function refresh(mechs: Instance)
 		if not shown[block] then
 			add(block, want.mech, want.isLight)
 		end
+		calm(block, Auras.share(onMech[want.mech]))
 	end
 end
 
@@ -318,6 +376,12 @@ function PartAuras.start()
 			connection:Disconnect()
 		end
 		watches[mech] = nil
+	end)
+	-- Without this the first aura a player sees has no flames for several seconds.
+	task.spawn(function()
+		local flames = Instance.new("Decal")
+		flames.Texture = PICTURES.Fire
+		ContentProvider:PreloadAsync({ flames })
 	end)
 	local waited = 0
 	RunService.Heartbeat:Connect(function(passed)

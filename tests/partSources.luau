@@ -1,13 +1,18 @@
 --!strict
+local BuildRules = require("../src/shared/BuildRules")
 local PartSources = require("../src/shared/PartSources")
 local Parts = require("../src/shared/Parts")
 local Products = require("../src/shared/Products")
 local StarterKit = require("../src/shared/StarterKit")
 
--- Level 2 gives Bald Tires. Once it is reached, the shop is what is left.
+-- Levels 2 and 4 give Bald Tires. Once both are reached, the shop is what is left.
 assert(PartSources.describe("JunkWheel", 1) == "level 2 or 320 Scrap in the shop")
-assert(PartSources.describe("JunkWheel", 2) == "320 Scrap in the shop")
+assert(PartSources.describe("JunkWheel", 2) == "level 4 or 320 Scrap in the shop")
+assert(PartSources.describe("JunkWheel", 4) == "320 Scrap in the shop")
 for id, part in Parts.list do
+	if BuildRules.FREE[id] then
+		continue
+	end
 	local text = PartSources.describe(id, 1)
 	local sold = string.find(text, "Scrap", 1, true) ~= nil
 	assert(sold == (part.grade <= 6), `{id} says "{text}"`)

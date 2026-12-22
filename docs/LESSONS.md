@@ -424,3 +424,99 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-22
 - **Check:** `tests/oldPlates.luau`
 - **Repeats:** 0
+
+### L46. Look at a block stacked, not only alone
+
+- **Meant:** The first Warlord block had flared layers. One alone looked like armor, but blocks are stacked on every mech, and then it looked like a pagoda. Justin didn't like it.
+- **Sure:** my reading
+- **Do:** Judge anything players repeat, such as blocks and cubes, in a body of at least seven before showing it. Keep its sides straight, so that a body reads as one armored hull.
+- **From:** Justin, 2026-12-22
+- **Check:** by eye: a picture of each block stacked into a body, next to the block alone
+- **Repeats:** 0
+
+### L47. No players yet, so no payback
+- **Meant:** Claude planned to pay players back for blocks that lost their rarity. Justin was puzzled, because the game isn't open to the public yet.
+- **Sure:** yes
+- **Do:** Until the game is public, change a system without paying back or converting what players own. Only keep the old test mechs loading.
+- **From:** Justin, 2026-12-22
+- **Check:** by eye: whoever plans a change to what players own asks first if the game is public
+- **Repeats:** 0
+
+### L48. Patterns on blocks stay soft
+- **Meant:** The first patterns on light and compact blocks had near-black lines. Justin found them too hard and dark. A body has hundreds of blocks, so a strong pattern on each drowns the shape of the mech.
+- **Sure:** my reading
+- **Do:** Keep a repeating pattern thin and close to the block's own color, and just strong enough to tell the kinds apart when painted. Judge it on a whole body, bare and painted.
+- **From:** Justin, 2026-12-22
+- **Check:** by eye: the four kinds side by side on a body, as in docs/screens/robocraft/block-kinds.jpg, and once more in Studio, which shows the lines about twice as dark as the picture
+- **Repeats:** 0
+
+### L49. A launcher is one wide open barrel, a shotgun is slim
+
+- **Meant:** Justin turned down launchers that looked like gun turrets, one with two long thin tubes that read as autocannons, and two where a warhead plugged the mouth. Shotguns with fat barrels read as cannons to him.
+- **Sure:** my reading
+- **Do:** Give a grenade launcher one fat barrel with a mouth you can look into, and grenades that are clearly big. Give a shotgun slim barrels, a flat receiver and shells you can see. Build the theme into the barrel instead of hanging it beside it. When a redo misses once, show three clearly different takes.
+- **From:** Justin, 2026-12-22
+- **Check:** by eye: cover the name and ask which weapon it is
+- **Repeats:** 0
+
+### L50. Effects on parts never drown the mech
+
+- **Meant:** With flames on every rare part, a mech was more fire than machine. Justin found the effects a little too much and asked to tone them down, not to change their style.
+- **Sure:** my reading
+- **Do:** Judge an effect on a whole mech with many rare parts, not on one part alone. Give the mech a limit for all its effects together, and keep the shape of each part visible through its flames. Then look at a mech full of God-Grade parts: can you name each part from its shape?
+- **From:** Justin, 2026-12-22
+- **Check:** `tests/auras.luau`
+- **Repeats:** 0
+
+### L51. Color belongs to the player, the shape to the part
+- **Meant:** Claude made 14 textures that cover parts. Justin dropped them: each part already has its own design, and players only need to color it, effects included, with a way back to the default.
+- **Sure:** my reading
+- **Do:** Let players change colors, not cover the design of a part. Every part looks finished in its default colors, and everything a player can change has a reset.
+- **From:** Justin, 2026-12-22
+- **Check:** `tests/paint.luau`
+- **Repeats:** 0
+
+### L52. A rare part is calm, and fits every side of a mech
+
+- **Meant:** Justin loved the designs of three Forbidden showpieces, but their animations were scenes. Justin wants the level of the lightning EMP: breathing, slight floating, small lightning. A shield that looked like a hat was wrong too, because it only made sense on top of a mech.
+- **Sure:** yes
+- **Do:** Give a part one slow loop. When it has to look rarer, change its design, layers and light, not its movement. Put it on the top, the side and underneath before you show it.
+- **From:** Justin, 2026-12-22
+- **Check:** by eye: play the video without sound and ask if anything builds up and bursts
+- **Repeats:** 0
+
+### L53. The middle of an effect is its best part
+
+- **Meant:** Justin called the plain black ball in the middle of the lightning dragon's part very dull, although they liked the dragon and the rocks around it.
+- **Sure:** my reading
+- **Do:** Look at the center of an effect on its own before you show it. It needs its own shape, movement and hottest color, built from a real reference. A dark shape with a thin rim isn't enough.
+- **From:** Justin, 2026-12-22
+- **Check:** by eye: crop the picture to the middle and ask whether you would show only that
+- **Repeats:** 0
+
+### L54. What a part is made of makes sense for its job
+
+- **Meant:** A cannon made of three bells, and one with a column for a barrel, were wrong for the same reason: the objects have nothing to do with firing. Repeating an object and sticking the copies together doesn't make it a gun. Claude first wrote that the bells hid the barrel, which was a guess and wrong.
+- **Sure:** yes
+- **Do:** Start from the machine that does the job, such as a real heavy gun, and put the theme into its details, light and effects. Repeat a piece only when it has a reason, such as twin barrels.
+- **From:** Justin, 2026-12-22
+- **Check:** by eye: ask what each big piece does when the part works
+- **Repeats:** 0
+
+### L55. An offer needs one thing that clearly moves
+
+- **Meant:** Justin said the starter pack's animations need more attraction. All that moved was faint gold rays on a gold card.
+- **Sure:** my reading
+- **Do:** Give a sales card one hero that moves all the time and stands out from what is behind it. Let the rest move in turns.
+- **From:** Justin, 2026-12-22
+- **Check:** by eye: play it at phone size and ask what moved
+- **Repeats:** 0
+
+### L56. A reference for motion gets traced, not imitated with our own settings
+
+- **Meant:** Justin wanted the legs to swing and move the way Mech Revolution's spider legs do. Claude took our own walk and made it higher, longer and looser, so it still moved like ours. The speed was the only thing Justin didn't want from the reference.
+- **Sure:** yes
+- **Do:** Step through one full cycle of the reference frame by frame and write down where each joint is. Build that as a motion of its own. Put both next to each other at the same moment and angle, fix it until the poses match, and only then change the speed. Name which quality of the reference we leave out. Our mechs are bigger and their legs longer, so when the motion fits, check whether its reach still does: Justin found legs that go out straight too far.
+- **From:** Justin, 2026-12-22
+- **Check:** by eye: play the reference and ours side by side. `tests/walk.luau` holds the traced motion
+- **Repeats:** 0

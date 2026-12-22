@@ -15,15 +15,15 @@ local function check(summary: BuildSummary.Summary, name: string): BuildSummary.
 	error(`No check named {name}`)
 end
 
--- The starter mech on the grid: the CPU with a frame on every side but the bottom, a leg under each side
+-- The starter mech on the grid: a frame with another on every side but the bottom, a leg under each side
 -- frame, and the cannon beside the top frame. 9 parts, ready to fight.
 local starter = BuildSummary.of(StarterKit.build, StarterKit.owned)
 assert(starter.ready and #starter.problems == 0)
-assert(starter.power == 100 + 40 * 5 + 80 * 2 + 100 and starter.bracket == "Rookie" and starter.parts == 9)
-assert(starter.health == 300 + 250 * 5 + 350 * 2 + 200)
-assert(starter.weight == 20 + 15 * 5 + 25 * 2 + 25 and starter.carry == 240 and starter.speed == 60)
+assert(starter.power == 40 * 6 + 80 * 2 + 100 and starter.bracket == "Rookie" and starter.parts == 9)
+assert(starter.health == 256 * 6 + 350 * 2 + 200)
+assert(starter.weight == 16 * 6 + 25 * 2 + 25 and starter.carry == 240 and starter.speed == 60)
 assert(math.abs(starter.firepower - 120 / 2.5) < 1e-9 and starter.shield == 0)
--- From the outer side of one leg to the other, from the leg tips 60 below the CPU's middle to the top of the cannon 31
+-- From the outer side of one leg to the other, from the leg tips 60 below the middle to the top of the cannon 31
 -- above it, and from the front of the front frame to the back of the back one.
 assert(starter.size[1] == 62 and starter.size[2] == 91 and starter.size[3] == 60, table.concat(starter.size, " x "))
 for _, item in starter.checks do
@@ -48,11 +48,11 @@ assert(check(legless, "Movement").text == "Add legs, wheels, treads or a hover p
 assert(legless.speed == 0)
 
 -- A leg on top of a tower of frames doesn't touch the ground: the bottom frame is lower than the leg.
-local sideways: BuildRules.Build = { { id = "JunkCpu" } }
+local sideways: BuildRules.Build = { { id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1 } }
 sideways = BuildEdit.add(sideways, "JunkFrame", { cell = { x = -1, y = -2, z = 0 }, face = 2 })
 sideways = BuildEdit.add(sideways, "JunkLeg", { cell = { x = 1, y = 0, z = 0 }, face = 4 })
 sideways = BuildEdit.add(sideways, "JunkCannon", { cell = { x = -2, y = 0, z = 0 }, face = 3 })
-local floating = BuildSummary.of(sideways, { JunkCpu = 1, JunkLeg = 1, JunkCannon = 1 })
+local floating = BuildSummary.of(sideways, { JunkLeg = 1, JunkCannon = 1 })
 assert(not floating.ready and check(floating, "Movement").text == "No movement part reaches the ground")
 
 -- Parts the player doesn't own, a missing weapon and a shield.
@@ -64,30 +64,30 @@ assert(check(borrowed, "Weapon").text == "Add a weapon" and check(borrowed, "Own
 -- A fist counts toward firepower, and the World-Breaker's charge counts toward its reload.
 local breaker = Parts.list.ForbiddenCannon.gun
 assert(breaker and breaker.charge)
-local heavy: BuildRules.Build =
-	{ { id = "JunkCpu" }, { id = "ForbiddenCannon", cell = { x = 1, y = 0, z = 0 }, face = 4 } }
+local heavy: BuildRules.Build = {
+	{ id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1 },
+	{ id = "ForbiddenCannon", cell = { x = 1, y = 0, z = 0 }, face = 4 },
+}
 local expected = breaker.damage / (breaker.cooldown + breaker.charge)
 assert(math.abs(BuildSummary.of(heavy, {}).firepower - expected) < 1e-9)
-heavy[1] = { id = "StreetCpu" }
+table.insert(heavy, { id = "RiotHoverStabilizer", cell = { x = 0, y = 1, z = 0 }, face = 1 })
 assert(math.abs(BuildSummary.of(heavy, {}).firepower - expected / 0.95) < 1e-9, "Overclock adds firepower")
 
 -- Too tall: the size check fails and names the limit.
-local tower: BuildRules.Build = { { id = "JunkCpu" } }
+local tower: BuildRules.Build = { { id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1 } }
 for height = 1, 6 do
-	-- Each frame is two cells tall and sits right over the CPU.
+	-- Each frame is two cells tall and sits right over the first.
 	table.insert(tower, { id = "JunkFrame", cell = { x = -1, y = 2 * height - 1, z = 0 }, face = 1 })
 end
-local tall = BuildSummary.of(tower, { JunkCpu = 1 })
+local tall = BuildSummary.of(tower, {})
 assert(not check(tall, "Size").ok and check(tall, "Size").text == "20 x 140 x 20 studs, the limit is 120")
 
 -- Whatever a player builds, the checks agree with the rules the server uses.
 local plenty: { [string]: number } = {}
 local ids: { string } = {}
-for id, part in Parts.list do
+for id in Parts.list do
 	plenty[id] = 3
-	if part.kind ~= "Cpu" then
-		table.insert(ids, id)
-	end
+	table.insert(ids, id)
 end
 table.sort(ids)
 -- Every free side next to a part that holds things, as a builder would point at it.
@@ -128,13 +128,15 @@ for _ = 1, 3000 do
 	else
 		build = BuildEdit.remove(build, math.random(#build))
 	end
-	local summary = BuildSummary.of(build, plenty)
+	-- The builder shows the numbers of what saving would keep.
+	local kept = BuildEdit.joined(build)
+	local summary = BuildSummary.of(kept, plenty)
 	local allOk = true
 	for _, item in summary.checks do
 		allOk = allOk and item.ok
 	end
-	local rules = BuildRules.problems(build, plenty)
-	local valid = #rules == 0 and #MechLayout.problems(build) == 0
+	local rules = BuildRules.problems(kept, plenty)
+	local valid = #rules == 0 and #MechLayout.problems(kept) == 0
 	assert(summary.ready == valid, "Ready has to mean what the server means")
 	assert(allOk == valid, `The checks disagree with the rules: {table.concat(summary.problems, "; ")}`)
 	readyOnes += if valid then 1 else 0

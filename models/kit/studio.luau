@@ -8,6 +8,8 @@
 --   each paint channel with its mesh, named `Body_<channel>` and welded to the root. src/shared/PartBlock.luau reads this.
 -- - ReplicatedStorage.CrateCases.<crate ID>: a `Body` and a `Lid` model, each with such a root, and how the lid opens as
 --   attributes. src/client/CrateModels.luau shows these.
+-- - ReplicatedStorage.LookModels.<look ID>: the pieces of a mech look, one mesh each with its pivot where the piece is
+--   held, and its pictures. src/client/MechLooks.luau puts them on mechs.
 -- A model this script already built is skipped, so a run that stopped can start again. Set ONLY to redo some by name.
 local BASE = "http://localhost:8790/"
 local ONLY: { string }? = nil
@@ -33,7 +35,11 @@ end
 local function partFrom(asset: number): MeshPart
 	local last
 	for _ = 1, 20 do
-		local ok, part = pcall(AssetService.CreateMeshPartAsync, AssetService, Content.fromAssetId(asset))
+		-- A box is all a mesh ever needs: src/shared/PartBlock.luau uses it for body parts, and nothing else gets hit.
+		local ok, part = pcall(function()
+			local options = { CollisionFidelity = Enum.CollisionFidelity.Box }
+			return AssetService:CreateMeshPartAsync(Content.fromAssetId(asset), options)
+		end)
 		if ok then
 			return part
 		end
@@ -54,6 +60,30 @@ local function upload(name: string, mesh): number
 	for i = 1, #normals, 3 do
 		table.insert(normalIds, editable:AddNormal(Vector3.new(normals[i], normals[i + 1], normals[i + 2])))
 	end
+	if mesh.bones then
+		-- Only showpiece parts have bones, see models/kit/bones.py.
+		local boneIds = {}
+		for _, bone in mesh.bones do
+			local at = CFrame.new(bone[2], bone[3], bone[4])
+			table.insert(boneIds, editable:AddBone({ Name = bone[1], CFrame = at, Virtual = false }))
+		end
+		for i, pairsOf in mesh.w do
+			local own, weights, total = {}, {}, 0
+			for k = 1, #pairsOf, 2 do
+				table.insert(own, boneIds[pairsOf[k] + 1])
+				total += pairsOf[k + 1]
+			end
+			for k = 2, #pairsOf, 2 do
+				table.insert(weights, pairsOf[k] / total)
+			end
+			editable:SetVertexBones(vertexIds[i], own)
+			editable:SetVertexBoneWeights(vertexIds[i], weights)
+		end
+	end
+	local colorIds = {}
+	for _, color in mesh.k or {} do
+		table.insert(colorIds, editable:AddColor(Color3.fromHex(color), 1))
+	end
 	-- Each corner is a point and a normal, three corners to a triangle.
 	for i = 1, #corners, 6 do
 		local face = editable:AddTriangle(
@@ -65,6 +95,14 @@ local function upload(name: string, mesh): number
 			face,
 			{ normalIds[corners[i + 1] + 1], normalIds[corners[i + 3] + 1], normalIds[corners[i + 5] + 1] }
 		)
+		if mesh.kf then
+			-- One number for each corner.
+			local first, own = (i - 1) // 2 + 1, mesh.kf
+			editable:SetFaceColors(
+				face,
+				{ colorIds[own[first] + 1], colorIds[own[first + 1] + 1], colorIds[own[first + 2] + 1] }
+			)
+		end
 	end
 	local result, asset = AssetService:CreateAssetAsync(editable, Enum.AssetType.Mesh, {
 		CreatorId = StudioService:GetUserId(),
@@ -73,6 +111,32 @@ local function upload(name: string, mesh): number
 		Description = "Mecha Protocol model mesh, built by models/kit from its script.",
 	})
 	editable:Destroy()
+	assert(result == Enum.CreateAssetResult.Success, `{name}: upload failed: {result} {asset}`)
+	return asset
+end
+
+-- Uploads one picture of a look, and returns its asset ID.
+local function uploadPicture(name: string, picture): number
+	local size, color = Vector2.new(picture.size, picture.size), Color3.fromHex(picture.color)
+	local pixels, at = buffer.create(picture.size * picture.size * 4), 0
+	for i = 1, #picture.runs, 2 do
+		for _ = 1, picture.runs[i + 1] do
+			buffer.writeu8(pixels, at, math.round(color.R * 255))
+			buffer.writeu8(pixels, at + 1, math.round(color.G * 255))
+			buffer.writeu8(pixels, at + 2, math.round(color.B * 255))
+			buffer.writeu8(pixels, at + 3, picture.runs[i])
+			at += 4
+		end
+	end
+	local image = AssetService:CreateEditableImage({ Size = size })
+	image:WritePixelsBuffer(Vector2.zero, size, pixels)
+	local result, asset = AssetService:CreateAssetAsync(image, Enum.AssetType.Image, {
+		CreatorId = StudioService:GetUserId(),
+		CreatorType = Enum.AssetCreatorType.User,
+		Name = name,
+		Description = "Mecha Protocol look picture, made by models/looks from its script.",
+	})
+	image:Destroy()
 	assert(result == Enum.CreateAssetResult.Success, `{name}: upload failed: {result} {asset}`)
 	return asset
 end
@@ -112,10 +176,27 @@ local function build(spec): Model
 			part:SetAttribute("Roller", true)
 			part:SetAttribute("RollerDiameter", mesh.roller)
 		end
+		if string.match(mesh.c, "%.Fork$") then
+			-- src/shared/Fork.luau keeps it still while the wheel rolls.
+			part:SetAttribute("Fork", true)
+		end
+		if string.match(mesh.c, "%.Scene$") then
+			-- src/shared/Upright.luau turns it on walls and underneath.
+			part:SetAttribute("InScene", true)
+		end
 		part.Size = part.MeshSize
 		part.CFrame = CFrame.new(vector(mesh.p))
 		part.Color = Color3.fromHex(mesh.color)
-		part.Material = if mesh.m == "Neon" then Enum.Material.Neon else Enum.Material.Metal
+		part.Material = (Enum.Material :: any)[mesh.m]
+		for _, bone in mesh.bones or {} do
+			-- The mesh follows the Bone of the same name inside it.
+			if not part:FindFirstChild(bone[1]) then
+				local made = Instance.new("Bone")
+				made.Name = bone[1]
+				made.CFrame = CFrame.new(bone[2], bone[3], bone[4])
+				made.Parent = part
+			end
+		end
 		part.Anchored = true
 		part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
 		part.CastShadow = channel ~= "Detail" and channel ~= "Glow"
@@ -126,6 +207,49 @@ local function build(spec): Model
 		local weld = Instance.new("WeldConstraint")
 		weld.Part0, weld.Part1 = root, part
 		weld.Parent = part
+	end
+	return model
+end
+
+-- The pieces of a look, loose and each named after what it is.
+local function buildLook(spec): Model
+	local model = Instance.new("Model")
+	model.Name = string.gsub(spec.name, "Look$", "")
+	model:SetAttribute("FromKit", true)
+	for _, mesh in spec.meshes do
+		local key = `{spec.name}.{mesh.c}`
+		local asset = mesh.asset or KNOWN[key] or upload(key, mesh)
+		KNOWN[key] = asset
+		print(`MESH {key} {asset}`)
+		local part = partFrom(asset)
+		part.Name = mesh.c
+		part.Size = part.MeshSize
+		part.PivotOffset = CFrame.new(-vector(mesh.p))
+		part.Color = Color3.fromHex(mesh.color)
+		part.Material = (Enum.Material :: any)[mesh.m]
+		part.Anchored = true
+		part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
+		part.Parent = model
+	end
+	for _, picture in spec.pictures or {} do
+		local key = `{spec.name}.{picture.c}`
+		local asset = picture.asset or KNOWN[key] or uploadPicture(key, picture)
+		KNOWN[key] = asset
+		print(`MESH {key} {asset}`)
+		if picture.c == "Grid" then
+			-- Lies on the sides of the body cubes, as strong as in the preview that Justin approved.
+			local grid = Instance.new("Texture")
+			grid.Texture, grid.Transparency = `rbxassetid://{asset}`, 0.7
+			grid.Name, grid.Parent = picture.c, model
+		else
+			-- The light that climbs over the walls.
+			local band = Instance.new("Beam")
+			band.Texture, band.TextureMode, band.TextureLength = `rbxassetid://{asset}`, Enum.TextureMode.Stretch, 1
+			band.TextureSpeed, band.Segments, band.FaceCamera = 0, 1, false
+			band.Color = ColorSequence.new(Color3.fromRGB(143, 212, 255))
+			band.LightEmission, band.LightInfluence = 1, 0
+			band.Name, band.Parent = picture.c, model
+		end
 	end
 	return model
 end
@@ -157,11 +281,20 @@ end
 
 local function run(job)
 	if UPLOAD_ONLY then
-		for _, spec in if job.part then { job.part } else { job.crate.body, job.crate.lid } do
+		for _, spec in
+			if job.part then { job.part } elseif job.look then { job.look } else { job.crate.body, job.crate.lid }
+		do
 			for _, mesh in spec.meshes do
 				local key = `{spec.name}.{mesh.c}`
 				if not mesh.asset and not KNOWN[key] then
 					KNOWN[key] = upload(key, mesh)
+					print(`MESH {key} {KNOWN[key]}`)
+				end
+			end
+			for _, picture in spec.pictures or {} do
+				local key = `{spec.name}.{picture.c}`
+				if not picture.asset and not KNOWN[key] then
+					KNOWN[key] = uploadPicture(key, picture)
 					print(`MESH {key} {KNOWN[key]}`)
 				end
 			end
@@ -170,6 +303,10 @@ local function run(job)
 	end
 	if job.part then
 		replace(folder("PartModels"), build(job.part))
+		return
+	end
+	if job.look then
+		replace(folder("LookModels"), buildLook(job.look))
 		return
 	end
 	local spec = job.crate
@@ -204,8 +341,10 @@ local names = ONLY or fetch("index")
 local done, failed = 0, {}
 for _, name in names do
 	local crate = string.match(name, "^(%a+)Crate$") or (if name == "Rustbox" or name == "Lockbox" then name else nil)
-	local holder = ReplicatedStorage:FindFirstChild(if crate then "CrateCases" else "PartModels")
-	local there = holder and holder:FindFirstChild(crate or name)
+	local look = string.match(name, "^(%a+)Look$")
+	local holder =
+		ReplicatedStorage:FindFirstChild(if crate then "CrateCases" elseif look then "LookModels" else "PartModels")
+	local there = holder and holder:FindFirstChild(crate or look or name)
 	if there and there:GetAttribute("FromKit") and not ONLY and not UPLOAD_ONLY then
 		continue
 	end

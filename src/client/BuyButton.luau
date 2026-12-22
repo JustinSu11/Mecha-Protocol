@@ -7,6 +7,7 @@ local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BuyText = require(Shared:WaitForChild("BuyText"))
 local UiText = require(Shared:WaitForChild("UiText"))
+local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
 local UiImages = require(script.Parent:WaitForChild("UiImages"))
 
@@ -79,8 +80,14 @@ function BuyButton.price(price: string, currency: BuyText.Currency, size: number
 		else `{price} <font size="{math.round(size * 0.6)}">SCRAP</font>`
 end
 
+-- Where the plate belongs on its button, and how far to the right it starts when it slides in.
+local HOME, AWAY = UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(60, 0)
+
 type Plate = {
 	frame: Frame,
+	-- Its size, and a light that crosses it.
+	grow: UIScale,
+	shine: () -> (),
 	lip: ImageLabel,
 	rims: { ImageLabel },
 	line: ImageLabel,
@@ -113,7 +120,7 @@ local function make(button: TextButton): Plate
 	local frame = Instance.new("Frame")
 	frame.Name = "BuyPlate"
 	frame.AnchorPoint = Vector2.new(0.5, 0.5)
-	frame.Position = UDim2.fromScale(0.5, 0.5)
+	frame.Position = HOME
 	frame.Size = UDim2.fromScale(1, 1)
 	frame.BackgroundTransparency = 1
 	local grow = Instance.new("UIScale")
@@ -137,6 +144,7 @@ local function make(button: TextButton): Plate
 	local words = BuyButton.letters(face, 16, BuyButton.RIM)
 	words.TextTruncate = Enum.TextTruncate.AtEnd
 	local price = BuyButton.letters(face, 24, BuyButton.RIM)
+	local shine = OfferMotion.band(layer(face, 0))
 
 	local current: Mode = "Can"
 	local function write()
@@ -193,6 +201,8 @@ local function make(button: TextButton): Plate
 	frame.Parent = button
 	return {
 		frame = frame,
+		grow = grow,
+		shine = shine,
 		lip = lip,
 		rims = { baseRim, faceRim },
 		line = line,
@@ -249,6 +259,37 @@ function BuyButton.wear(button: TextButton, mode: Mode?)
 	plate.lip.ImageColor3 = if can then LIP_COLOR else GREY_LIP
 	plate.show(mode)
 	dress(button, true)
+end
+
+-- The animations of a buy button. They do nothing on a plain one, so they only ever point at something for sale.
+function BuyButton.hide(button: TextButton)
+	local plate = plates[button]
+	if plate then
+		plate.grow.Scale = 0
+	end
+end
+
+function BuyButton.pop(button: TextButton)
+	local plate = plates[button]
+	if plate then
+		OfferMotion.pop(plate.grow)
+	end
+end
+
+function BuyButton.slide(button: TextButton)
+	local plate = plates[button]
+	if plate then
+		plate.grow.Scale = 1
+		OfferMotion.slide(plate.frame, HOME + AWAY, HOME)
+	end
+end
+
+function BuyButton.beat(button: TextButton)
+	local plate = plates[button]
+	if plate then
+		plate.shine()
+		OfferMotion.beat(plate.grow)
+	end
 end
 
 return BuyButton

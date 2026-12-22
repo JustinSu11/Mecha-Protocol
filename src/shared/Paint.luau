@@ -2,7 +2,8 @@
 -- The palette, and the colors on one part. ColorLocks says who may use which color.
 local Paint = {}
 
--- A palette number for the Primary, Secondary and Accent pieces, in that order. 0 leaves a piece as it came.
+-- A palette number for the Primary, Secondary and Accent pieces and for the effects, in that order. 0 leaves an area in
+-- the default color of its part.
 export type Coat = { number }
 -- `level` is the level that unlocks a color, and `achievement` the ID of the achievement that does. Everyone has the
 -- colors without any of these. `pack` is the ID of the pack that has the color.
@@ -19,7 +20,11 @@ Paint.FREE_FINISHES = 3
 -- How many color schemes a player can save.
 Paint.MAX_SCHEMES = 8
 
-Paint.CHANNELS = { "Primary", "Secondary", "Accent" }
+-- The areas of a part that have a color of their own. EffectColor says what the last one does. Saves store positions in
+-- this list, so only ever add to the end.
+Paint.CHANNELS = { "Primary", "Secondary", "Accent", "Effects" }
+-- Coats from before the effects had a color are this long.
+local OLD_COAT = 3
 
 -- Saves store positions in this list, so only ever add to the end.
 local palette: { Color } = {
@@ -367,6 +372,28 @@ local packs: { Pack } = {
 			{ name = "Hull Black", rgb = { 18, 16, 12 } },
 		},
 	},
+	{
+		id = "BluedSteel",
+		name = "Blued Steel",
+		season = 1,
+		colors = {
+			{ name = "Gun Blue", rgb = { 38, 62, 104 } },
+			{ name = "Straw Temper", rgb = { 201, 168, 92 } },
+			{ name = "Peacock Temper", rgb = { 24, 104, 158 } },
+			{ name = "Purple Temper", rgb = { 96, 58, 122 } },
+		},
+	},
+	{
+		id = "NightShift",
+		name = "Night Shift",
+		season = 1,
+		colors = {
+			{ name = "Floodlight", rgb = { 255, 238, 196 } },
+			{ name = "Sodium Lamp", rgb = { 255, 158, 44 } },
+			{ name = "Yard Tarmac", rgb = { 44, 46, 52 } },
+			{ name = "Reflector Lime", rgb = { 196, 255, 0 } },
+		},
+	},
 }
 
 for _, pack in packs do
@@ -383,19 +410,22 @@ function Paint.read(raw: unknown): Coat?
 	if type(raw) ~= "table" then
 		return nil
 	end
+	local count = 0
+	for _ in raw :: { [unknown]: unknown } do
+		count += 1
+	end
 	local coat: Coat = {}
 	for channel in Paint.CHANNELS do
 		local color = (raw :: { unknown })[channel]
+		if channel > OLD_COAT and count == OLD_COAT then
+			color = 0
+		end
 		if type(color) ~= "number" or (color ~= 0 and not palette[color]) then
 			return nil
 		end
 		coat[channel] = color
 	end
-	local count = 0
-	for _ in raw :: { [unknown]: unknown } do
-		count += 1
-	end
-	return if count == #coat then coat else nil
+	return if count == #coat or count == OLD_COAT then coat else nil
 end
 
 -- Reads a finish from a client or a save without trusting it. 0 leaves the part as it came.

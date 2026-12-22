@@ -6,8 +6,11 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
-local Parts = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Parts"))
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local EffectColor = require(Shared:WaitForChild("EffectColor"))
+local Parts = require(Shared:WaitForChild("Parts"))
 local Nearby = require(script.Parent:WaitForChild("Nearby"))
+local WorkingParts = require(script.Parent:WaitForChild("WorkingParts"))
 
 local ThrusterFlames = {}
 
@@ -127,11 +130,20 @@ local LAYERS: { Layer } = {
 local flames: { [BasePart]: Attachment } = {}
 setmetatable(flames, { __mode = "k" })
 
-local function emitter(layer: Layer, scale: number): ParticleEmitter
+-- A color of the flame, or the same shade of the color that the player gave the part's effects.
+local function shade(color: Color3, picked: { number }?): Color3
+	if not picked then
+		return color
+	end
+	local made = EffectColor.tint({ color.R * 255, color.G * 255, color.B * 255 }, picked)
+	return Color3.fromRGB(made[1], made[2], made[3])
+end
+
+local function emitter(layer: Layer, scale: number, picked: { number }?): ParticleEmitter
 	local made = Instance.new("ParticleEmitter")
 	made.Name = layer.name
 	made.Texture = layer.picture
-	made.Color = ColorSequence.new(layer.colors[1], layer.colors[2])
+	made.Color = ColorSequence.new(shade(layer.colors[1], picked), shade(layer.colors[2], picked))
 	made.Size = NumberSequence.new(layer.sizes[1] * scale, layer.sizes[2] * scale)
 	made.Transparency = NumberSequence.new(layer.clear[1], layer.clear[2])
 	made.Lifetime = NumberRange.new(layer.lives * 0.8, layer.lives * 1.2)
@@ -160,6 +172,7 @@ local function flameOn(block: BasePart): Attachment
 	local skin = block:FindFirstChild("Skin")
 	local parent = if skin and skin:IsA("Model") and skin.PrimaryPart then skin.PrimaryPart else block
 	local scale = block.Size.X / USUAL_WIDTH
+	local picked = EffectColor.of(block:GetAttribute(EffectColor.ATTRIBUTE))
 	local nozzle = Instance.new("Attachment")
 	nozzle.Name = "ThrusterFlame"
 	-- The model's root is where the block is, so this is the middle of the block's back.
@@ -167,13 +180,13 @@ local function flameOn(block: BasePart): Attachment
 	local isPhone = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 	for _, layer in LAYERS do
 		if not isPhone or ON_PHONES[layer.name] then
-			emitter(layer, scale).Parent = nozzle
+			emitter(layer, scale, picked).Parent = nozzle
 		end
 	end
 	-- Light on what is nearby.
 	local glow = Instance.new("PointLight")
 	glow.Name = "Light"
-	glow.Color = Color3.fromRGB(255, 150, 60)
+	glow.Color = shade(Color3.fromRGB(255, 150, 60), picked)
 	glow.Range = math.min(20 * scale, 60)
 	glow.Brightness = 3
 	glow.Enabled = false
@@ -193,7 +206,7 @@ function ThrusterFlames.start()
 		-- A cloak hides the flames from other players.
 		local isHidden = mech:GetAttribute("Cloaked") == true and mech.Name ~= own
 		local on = mech:GetAttribute("Thrusting") == true and not isHidden
-		for _, block in mech:GetChildren() do
+		for _, block in WorkingParts.of(mech) do
 			local part = Parts.list[block.Name]
 			if not part or not part.thrust or not block:IsA("BasePart") then
 				continue

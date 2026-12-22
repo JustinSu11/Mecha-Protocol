@@ -24,6 +24,8 @@ local InventoryScreen = {}
 
 local REFRESH_EVERY = 0.2
 local STEP_WIDTH = 48
+-- Where the parts to make come in the fusing page, after every part that can go in.
+local TARGETS = 1000
 local TABS = { "Parts", "Fuse" }
 -- The two pictures on the fusing page, in pixels, and how wide that page gets.
 local FUSE_ART, FUSE_WIDTH = 96, 520
@@ -92,13 +94,13 @@ function InventoryScreen.start()
 	panelLimit.MaxSize = Vector2.new(FUSE_WIDTH, math.huge)
 	panelLimit.Parent = panel
 
-	local jobs: { string } = {}
-	for job in Grades.parts do
-		table.insert(jobs, job)
-	end
-	table.sort(jobs)
 	-- The highest grade has nothing above it to become.
 	local fusable = #Grades.names - 1
+	-- The fusing page has a row for each part of a grade, so the grade with the most parts needs the most rows.
+	local mostRows = 0
+	for at = 1, #Grades.names do
+		mostRows = math.max(mostRows, #Parts.ofGrade(at))
+	end
 
 	local tab = "Parts"
 	local owned: { [string]: number } = {}
@@ -111,7 +113,7 @@ function InventoryScreen.start()
 	local kind: Parts.Kind? = nil
 	local picked: string? = nil
 	local pickKind: (Parts.Kind?) -> ()
-	local kinds = KindColumn.create(list, nil, function(wanted: Parts.Kind?)
+	local kinds = KindColumn.create(list, function(wanted: Parts.Kind?)
 		pickKind(wanted)
 	end)
 	local shelf = Instance.new("ScrollingFrame")
@@ -251,9 +253,15 @@ function InventoryScreen.start()
 	gradeName.TextXAlignment = Enum.TextXAlignment.Center
 	local fillButton = Ui.button(panel, "ADD AS MANY AS I CAN", 7)
 	local sourceTitle = Ui.section(panel, "Your spare parts", 9)
-	local targetTitle = Ui.section(panel, "Pick the part to make", 49)
-	local sources: { [string]: Ui.Row } = {}
-	local targets: { [string]: Ui.Row } = {}
+	local targetTitle = Ui.section(panel, "Pick the part to make", TARGETS)
+	local sources: { Ui.Row } = {}
+	local targets: { Ui.Row } = {}
+	-- The parts that can go in, and the ones that can come out.
+	local froms, tos = Parts.ofGrade(1), Parts.ofGrade(2)
+	local function setGrade(to: number)
+		grade = to
+		froms, tos = Parts.ofGrade(to), Parts.ofGrade(to + 1)
+	end
 
 	local function clear()
 		table.clear(used)
@@ -286,8 +294,8 @@ function InventoryScreen.start()
 		toView.Visible = made ~= nil
 		toMark.Text = if made then "" else "?"
 		local available = 0
-		for _, job in jobs do
-			available += spares[from .. job] or 0
+		for _, id in froms do
+			available += spares[id] or 0
 		end
 		info.Text = `{message}<b>{total} of {Fusing.COUNT}</b> {UiText.colored(`{from}-Grade`, fromColor:ToHex())} parts `
 			.. `added.\n`
@@ -307,10 +315,13 @@ function InventoryScreen.start()
 		gradeRow.Visible = total == 0
 		gradeName.Text = string.upper(`{from}-Grade`)
 		gradeName.TextColor3 = fromColor
-		for job, row in sources do
-			local id = from .. job
-			local have = spares[id] or 0
+		for at, row in sources do
+			local id = froms[at]
+			local have = if id then spares[id] or 0 else 0
 			row.button.Visible = not full and have > 0
+			if not id then
+				continue
+			end
 			row.stripe.BackgroundColor3 = fromColor
 			Ui.fillRow(row, Parts.list[id].name, `{used[id] or 0} of {have} added`, "+1")
 		end
@@ -318,9 +329,12 @@ function InventoryScreen.start()
 		sourceTitle.Text = if available > 0 then "YOUR SPARE PARTS" else string.upper(`No spare {from}-Grade parts`)
 		fillButton.Visible = not full and available > total
 		targetTitle.Visible = full
-		for job, row in targets do
-			local id = to .. job
-			row.button.Visible = full
+		for at, row in targets do
+			local id = tos[at]
+			row.button.Visible = full and id ~= nil
+			if not id then
+				continue
+			end
 			row.stripe.BackgroundColor3 = toColor
 			row.title.TextColor3 = toColor
 			Ui.fillRow(row, Parts.list[id].name, `{to}-Grade {string.lower(Parts.list[id].kind)}`, "")
@@ -423,7 +437,7 @@ function InventoryScreen.start()
 		if price then
 			table.insert(lines, `A spare one sells for {UiText.number(price)} Scrap`)
 		end
-		detail.Text = `{message}<b>You own {have}.</b> {spare} spare, {have - spare} on your saved builds.\n`
+		detail.Text = `{message}<b>You own {have}</b> ({spare} spare, {have - spare} on your saved builds)\n`
 			.. table.concat(lines, "\n")
 		-- Side by side, or the whole line for the only one.
 		local fuses, sells = canFuse(id), spare > 0 and price ~= nil
@@ -436,6 +450,16 @@ function InventoryScreen.start()
 		sellOne.Text = `SELL · {UiText.number(price or 0)}`
 	end
 
+	local function countParts(): number
+		local count = 0
+		for id, have in owned do
+			if Parts.list[id] then
+				count += have
+			end
+		end
+		return count
+	end
+
 	local function refreshList()
 		local ids = Inventory.stock(owned, kind)
 		if picked and not table.find(ids, picked) then
@@ -446,13 +470,6 @@ function InventoryScreen.start()
 			picked = ids[1]
 		end
 		arrange()
-		local count = 0
-		for id, have in owned do
-			if Parts.list[id] then
-				count += have
-			end
-		end
-		partCount.Text = `{UiText.number(count)} parts`
 		kinds.pick(kind)
 		local pick = picked
 		side.Visible = pick ~= nil
@@ -462,7 +479,7 @@ function InventoryScreen.start()
 		empty.Visible = #ids == 0
 		empty.Text = if loadFailed
 			then "Your parts didn't load. Close this and try again."
-			elseif kind and count > 0 then "You own no parts of this type"
+			elseif kind and countParts() > 0 then "You own no parts of this type"
 			else "Loading your parts..."
 		if menu.isShown() then
 			kinds.draw()
@@ -502,6 +519,7 @@ function InventoryScreen.start()
 		for name, button in tabButtons do
 			Ui.tint(button, if name == tab then "Picked" else "Plain")
 		end
+		partCount.Text = `{UiText.number(countParts())} parts`
 		list.Visible = tab == "Parts"
 		panel.Visible = tab == "Fuse"
 		if tab == "Parts" then
@@ -576,31 +594,33 @@ function InventoryScreen.start()
 		local pick = picked
 		if pick and canFuse(pick) then
 			openTab("Fuse")
-			grade = Parts.list[pick].grade
+			setGrade(Parts.list[pick].grade)
 			add(pick, 1)
 			refresh()
 		end
 	end)
 
-	for order, job in jobs do
-		local source = Ui.row(panel, 10 + order)
+	for at = 1, mostRows do
+		local source = Ui.row(panel, 10 + at)
 		source.value.TextColor3 = Ui.colors.rust
-		sources[job] = source
+		sources[at] = source
 		source.button.Activated:Connect(function()
-			add(Grades.names[grade] .. job, 1)
+			if froms[at] then
+				add(froms[at], 1)
+			end
 			refresh()
 		end)
-		local choice = Ui.row(panel, 50 + order)
-		targets[job] = choice
+		local choice = Ui.row(panel, TARGETS + at)
+		targets[at] = choice
 		choice.button.Activated:Connect(function()
-			target = Grades.names[grade + 1] .. job
+			target = tos[at]
 			panel.CanvasPosition = Vector2.zero
 			refresh()
 		end)
 	end
 	fillButton.Activated:Connect(function()
-		for _, job in jobs do
-			add(Grades.names[grade] .. job, Fusing.COUNT)
+		for _, id in froms do
+			add(id, Fusing.COUNT)
 		end
 		refresh()
 	end)
@@ -611,11 +631,11 @@ function InventoryScreen.start()
 		end
 	end)
 	gradeDown.Activated:Connect(function()
-		grade = (grade - 2) % fusable + 1
+		setGrade((grade - 2) % fusable + 1)
 		refresh()
 	end)
 	gradeUp.Activated:Connect(function()
-		grade = grade % fusable + 1
+		setGrade(grade % fusable + 1)
 		refresh()
 	end)
 	fuseButton.Activated:Connect(function()

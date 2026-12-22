@@ -5,10 +5,12 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local EdgeColumn = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EdgeColumn"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
+local Wheel = require(script.Parent:WaitForChild("Wheel"))
 
 local InviteAlert = {}
 
--- `place` takes how far down another alert above this one reaches, in pixels, or 0.
+-- `place` takes how far down another alert above this one reaches, in pixels, or 0. Call it again and again while the
+-- card shows.
 export type Alert = {
 	gui: ScreenGui,
 	card: Frame,
@@ -22,19 +24,17 @@ export type Alert = {
 
 -- Screens lower than this get the phone's sizes, in pixels.
 local SHORT = 500
--- The room the buttons at the right edge need on a phone, names included.
-local RIGHT_COLUMN = 170
--- The last button of the edge column. When it is at the right, so are the ones the alert would cover.
-local LAST_ROW = 3
 -- Between two alerts.
 local GAP = 6
+-- An open wheel catches every click below it, so the card goes in front of it meanwhile.
+local ORDER, ORDER_OVER_WHEEL = 2, 6
 
 -- The screen's name, the color of its stripe and what the yes button says.
 function InviteAlert.create(guiName: string, color: Color3, yes: string): Alert
 	local gui = Instance.new("ScreenGui")
 	gui.Name = guiName
 	gui.ResetOnSpawn = false
-	gui.DisplayOrder = 2
+	gui.DisplayOrder = ORDER
 	local card = ShopUi.panel(gui)
 	card.AnchorPoint = Vector2.new(1, 0)
 	card.Active = true
@@ -72,13 +72,12 @@ function InviteAlert.create(guiName: string, color: Color3, yes: string): Alert
 		local isShort = gui.AbsoluteSize.Y < SHORT
 		local width, pad = if isShort then 230 else 320, if isShort then 9 else 14
 		local height = gui.AbsoluteSize.Y
-		-- On a phone, the last menu buttons are at the right edge, and the alert stays beside them.
-		local isCrowded = EdgeColumn.isRight(LAST_ROW, height, false)
+		-- Below the Leaderboard button, or on a phone on its side below the orange plate at the top.
 		card.Position = UDim2.new(
 			1,
-			-(if isCrowded then RIGHT_COLUMN else 16),
+			-16,
 			0,
-			math.max(EdgeColumn.topRight(gui.AbsoluteSize.X, height) + (if isShort then 46 else 52), above + GAP)
+			math.max(EdgeColumn.topRight(gui.AbsoluteSize.X, height) + (if isShort then 24 else 52), above + GAP)
 		)
 		card.Size = UDim2.fromOffset(width, if isShort then 90 else 116)
 		from.TextSize, name.TextSize = if isShort then 12 else 14, if isShort then 15 else 19
@@ -105,6 +104,7 @@ function InviteAlert.create(guiName: string, color: Color3, yes: string): Alert
 		no = no,
 		join = join,
 		place = function(reach: number)
+			gui.DisplayOrder = if Wheel.isOpen() then ORDER_OVER_WHEEL else ORDER
 			if reach ~= above then
 				above = reach
 				place()

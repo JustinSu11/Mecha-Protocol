@@ -37,9 +37,20 @@ for index, grade in GRADES do
 	end
 	before = look
 end
+-- A player can color the effects (Justin, 2026-12-22), which changes the color and nothing else.
+local usual, green = RailFx.looks.GodRailgun, RailFx.of("GodRailgun", 10)
+assert(green and green.color[2] > green.color[1] and green.color[2] > green.color[3], "Toxic current isn't green")
+assert(
+	green.arcs == usual.arcs and green.rings == usual.rings and green.wide == usual.wide and green.winds == usual.winds
+)
+assert(
+	RailFx.of("GodRailgun", 0) == usual and RailFx.of("GodRailgun", nil) == usual,
+	"The default isn't the set's color"
+)
+assert(RailFx.of("GodCannon", 10) == nil, "A cannon got the current of a railgun")
 local count = 0
 for id in RailFx.looks do
-	count += 1
+	count += if Parts.first[id] == id then 1 else 0
 	assert(Parts.jobs[id] == "Railgun", `{id} is no railgun`)
 end
 assert(count == #GRADES, "Every railgun has its effects, and nothing else")

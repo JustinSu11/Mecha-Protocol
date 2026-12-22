@@ -2,8 +2,10 @@
 -- Everything a tester needs to try every part, crate, color and screen. In Studio every player gets it in a save that is
 -- never stored. In a live server only the admins get it, topped up in their real save each time they join.
 local Achievements = require("./Achievements")
+local BuildRules = require("./BuildRules")
 local Crates = require("./Crates")
 local Levels = require("./Levels")
+local Looks = require("./Looks")
 local Paint = require("./Paint")
 local Parts = require("./Parts")
 local SaveRecord = require("./SaveRecord")
@@ -25,7 +27,9 @@ function TesterKit.fill(save: SaveRecord.Save)
 	Levels.claim(save)
 	Achievements.claim(save)
 	for id in Parts.list do
-		save.owned[id] = math.max(save.owned[id] or 0, TesterKit.EACH_PART)
+		if not BuildRules.FREE[id] then
+			save.owned[id] = math.max(save.owned[id] or 0, TesterKit.EACH_PART)
+		end
 	end
 	for id in Crates.list do
 		save.crates[id] = math.max(save.crates[id] or 0, TesterKit.EACH_CRATE)
@@ -35,6 +39,9 @@ function TesterKit.fill(save: SaveRecord.Save)
 	end
 	for _, finish in Paint.FINISHES do
 		save.extras[`Finish{finish}`] = 1
+	end
+	for _, look in Looks.list do
+		save.extras[Looks.key(look.id)] = 1
 	end
 	save.scrap = math.max(save.scrap, TesterKit.SCRAP)
 	-- Testers go straight to the hangar. Turn the kit off to try the first fight.

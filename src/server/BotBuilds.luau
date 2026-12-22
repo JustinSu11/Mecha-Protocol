@@ -21,7 +21,7 @@ export type Build = { Placed }
 BotBuilds.list = {
 	-- A walker with two machine guns.
 	{
-		{ id = "JunkCpu", grid = 10 },
+		{ id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1, grid = 10 },
 		{ id = "JunkFrame", parent = 1, cell = { x = 1, y = 0, z = 0 }, face = 4 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -2, y = -1, z = 0 }, face = 3 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 1, z = 0 }, face = 1 },
@@ -34,7 +34,7 @@ BotBuilds.list = {
 	},
 	-- A walker that shoots from afar and punches up close.
 	{
-		{ id = "JunkCpu", grid = 10 },
+		{ id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1, grid = 10 },
 		{ id = "JunkFrame", parent = 1, cell = { x = 1, y = 0, z = 0 }, face = 4 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -2, y = -1, z = 0 }, face = 3 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 1, z = 0 }, face = 1 },
@@ -47,7 +47,7 @@ BotBuilds.list = {
 	},
 	-- A car with two scatterguns.
 	{
-		{ id = "JunkCpu", grid = 10 },
+		{ id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1, grid = 10 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 0, z = -2 }, face = 5 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = -1, z = 1 }, face = 6 },
 		{ id = "JunkScattergun", parent = 1, cell = { x = 1, y = 0, z = 0 }, face = 4 },
@@ -63,7 +63,7 @@ BotBuilds.list = {
 	},
 	-- A tank.
 	{
-		{ id = "JunkCpu", grid = 10 },
+		{ id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1, grid = 10 },
 		{ id = "JunkFrame", parent = 1, cell = { x = 1, y = 0, z = 0 }, face = 4 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -2, y = -1, z = 0 }, face = 3 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 1, z = 0 }, face = 1 },
@@ -76,7 +76,7 @@ BotBuilds.list = {
 	},
 	-- A spider with a splash launcher.
 	{
-		{ id = "JunkCpu", grid = 10 },
+		{ id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1, grid = 10 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 0, z = -2 }, face = 5 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = -1, z = 1 }, face = 6 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 1, z = 0 }, face = 1 },
@@ -89,7 +89,7 @@ BotBuilds.list = {
 	},
 	-- A hovercraft with two seekers.
 	{
-		{ id = "JunkCpu", grid = 10 },
+		{ id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1, grid = 10 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 0, z = -2 }, face = 5 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = -1, z = 1 }, face = 6 },
 		{ id = "JunkSeeker", parent = 1, cell = { x = 1, y = 0, z = 0 }, face = 4 },
@@ -104,12 +104,12 @@ BotBuilds.list = {
 		{ id = "JunkHoverPad", parent = 9, cell = { x = 1, y = -2, z = 2 }, face = 2 },
 		{ id = "JunkHoverPad", parent = 10, cell = { x = -3, y = -2, z = 2 }, face = 2 },
 	},
-	-- A car that rams, with a blade above its plow.
+	-- A car that rams, with a blade above its plow. Its top block is a light one, so the wheels can carry it all.
 	{
-		{ id = "JunkCpu", grid = 10 },
+		{ id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1, grid = 10 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 0, z = -2 }, face = 5 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = -1, z = 1 }, face = 6 },
-		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 1, z = 0 }, face = 1 },
+		{ id = "LightJunkFrame", parent = 1, cell = { x = -1, y = 1, z = 0 }, face = 1 },
 		{ id = "JunkFrame", parent = 2, cell = { x = 1, y = 0, z = -2 }, face = 4 },
 		{ id = "JunkFrame", parent = 2, cell = { x = -2, y = -1, z = -2 }, face = 3 },
 		{ id = "JunkRamPlate", parent = 2, cell = { x = -1, y = -1, z = -4 }, face = 5 },
@@ -123,7 +123,7 @@ BotBuilds.list = {
 	},
 	-- A sniper on reverse-joint legs.
 	{
-		{ id = "JunkCpu", grid = 10 },
+		{ id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1, grid = 10 },
 		{ id = "JunkFrame", parent = 1, cell = { x = 1, y = 0, z = 0 }, face = 4 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -2, y = -1, z = 0 }, face = 3 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 1, z = 0 }, face = 1 },
@@ -136,7 +136,7 @@ BotBuilds.list = {
 	-- A low artillery mech on quadruped legs. Its machine gun and missile sit on towers of cubes behind the legs, so they
 	-- fire forward over them.
 	{
-		{ id = "JunkCpu", grid = 10 },
+		{ id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1, grid = 10 },
 		{ id = "JunkQuadLeg", parent = 1, cell = { x = 1, y = -1, z = 0 }, face = 4 },
 		{ id = "JunkQuadLeg", parent = 1, cell = { x = -2, y = -1, z = -1 }, face = 3 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 1, z = 0 }, face = 1 },
@@ -155,7 +155,7 @@ BotBuilds.list = {
 	},
 	-- A walker that guards against flying mechs.
 	{
-		{ id = "JunkCpu", grid = 10 },
+		{ id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1, grid = 10 },
 		{ id = "JunkFrame", parent = 1, cell = { x = 1, y = 0, z = 0 }, face = 4 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -2, y = -1, z = 0 }, face = 3 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 1, z = 0 }, face = 1 },
@@ -178,6 +178,22 @@ BotBuilds.COATS = {
 	{ 11, 4, 1 },
 	{ 15, 3, 10 },
 }
+
+-- A copy of a build with a random design for each part it has. Copies of one part on a mech keep the same design, so its
+-- two legs match. `designs` is `Parts.designs`, and `random` gives numbers from 0 up to but not including 1.
+function BotBuilds.varied(build: Build, designs: { [string]: { string } }, random: () -> number): Build
+	local picked: { [string]: string } = {}
+	local copy: Build = {}
+	for index, placed in build do
+		local all = designs[placed.id]
+		local id = picked[placed.id] or all[math.floor(random() * #all) + 1]
+		picked[placed.id] = id
+		local part = table.clone(placed)
+		part.id = id
+		copy[index] = part
+	end
+	return copy
+end
 
 -- A copy of a build in these colors.
 function BotBuilds.painted(build: Build, coat: { number }): Build

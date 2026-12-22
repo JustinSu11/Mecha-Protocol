@@ -16,6 +16,7 @@ export type Check = { name: string, ok: boolean, text: string }
 export type Summary = {
 	power: number,
 	bracket: string,
+	-- How much of the part limit it uses.
 	parts: number,
 	health: number,
 	weight: number,
@@ -30,7 +31,7 @@ export type Summary = {
 	ready: boolean,
 }
 
--- Only call this with a build whose parts all hang from the CPU, as every build in the builder does.
+-- Only call this with a build whose parts are all joined, as every build in the builder does.
 function BuildSummary.of(build: BuildRules.Build, owned: { [string]: number }): Summary
 	local spots = MechLayout.place(build)
 	local low, high = MechLayout.bounds(build, spots)
@@ -76,8 +77,8 @@ function BuildSummary.of(build: BuildRules.Build, owned: { [string]: number }): 
 	local fits = math.max(high.x - low.x, high.y - low.y, high.z - low.z) <= MechLayout.MAX_SIZE
 	local moves, grounded = (kinds.Movement or 0) > 0, MechLayout.grounded(build, spots)
 	local weapons = kinds.Weapon or 0
+	local partCount = BuildRules.partCount(build)
 	local checks: { Check } = {
-		{ name = "CPU", ok = kinds.Cpu == 1, text = if kinds.Cpu == 1 then "Online" else "Needs exactly one" },
 		{
 			name = "Movement",
 			ok = moves and grounded,
@@ -99,8 +100,8 @@ function BuildSummary.of(build: BuildRules.Build, owned: { [string]: number }): 
 		},
 		{
 			name = "Parts",
-			ok = #build <= BuildRules.MAX_PARTS and abilities <= 1,
-			text = if abilities > 1 then "Only one ability part" else `{#build} of {BuildRules.MAX_PARTS}`,
+			ok = partCount <= BuildRules.MAX_PARTS and abilities <= 1,
+			text = if abilities > 1 then "Only one ability part" else `{partCount} of {BuildRules.MAX_PARTS}`,
 		},
 		{
 			name = "Owned",
@@ -118,7 +119,7 @@ function BuildSummary.of(build: BuildRules.Build, owned: { [string]: number }): 
 	return {
 		power = power,
 		bracket = Brackets.of(power),
-		parts = #build,
+		parts = partCount,
 		health = health,
 		weight = stats.weight,
 		carry = stats.carry,

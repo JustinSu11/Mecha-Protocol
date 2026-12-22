@@ -1,21 +1,25 @@
 --!strict
-local Aim = require("../src/shared/Aim")
 local BuildRules = require("../src/shared/BuildRules")
 local Grades = require("../src/shared/Grades")
 local Parts = require("../src/shared/Parts")
 
--- Every job has one part in every grade, and no two parts share a name. Chassis cubes are the exception: like
--- Robocraft's health cubes they are free, so they come in Junk grade only.
+-- Every job has a part in every grade, and no two parts share a name, further designs included. The free rods are the exception: like
+-- Robocraft's they come in one kind only, the first grade.
 local names: { [string]: boolean } = {}
 local counts: { [string]: number } = {}
 for id, part in Parts.list do
+	-- Body blocks have no grades. tests/chassis.luau checks them.
+	if Parts.block[id] then
+		continue
+	end
 	local job = Parts.jobs[id]
-	assert(job and id == `{Grades.names[part.grade]}{job}`, `{id} doesn't match its grade and job`)
+	local first = `{Grades.names[part.grade]}{job}`
+	assert(job and Parts.first[id] == first, `{id} doesn't match its grade and job`)
 	-- "War Path" and "Warpath" count as the same name.
 	local plainName = string.gsub(string.lower(part.name), "%W", "")
 	assert(not names[plainName], `Two parts are called {part.name}`)
 	names[plainName] = true
-	counts[job] = (counts[job] or 0) + 1
+	counts[job] = (counts[job] or 0) + (if id == first then 1 else 0)
 end
 for job, count in counts do
 	local chassis = Grades.parts[job] == nil and BuildRules.FREE[`Junk{job}`] == true
@@ -49,12 +53,4 @@ for id, part in Parts.list do
 end
 local fist = Parts.list.ForbiddenFist.gun
 assert(fist and fist.punch and fist.range == 70, "A higher grade fist doesn't punch")
-
--- Joints work the same at every grade.
-local build = {
-	{ id = "JunkCpu" },
-	{ id = "ColossusHinge", parent = 1, snap = 1 },
-	{ id = "SiegeCannon", parent = 2, snap = 1 },
-}
-assert(Aim.reach(build, 3) == 90)
-print("ok: one part for each job and grade, names, stats and joints")
+print("ok: a part for each job and grade, names, and stats")

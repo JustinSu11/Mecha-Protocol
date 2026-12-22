@@ -1,8 +1,10 @@
 --!strict
 -- Justin asked on 2026-12-21 that testers in Studio have everything, so every part and screen can be tried.
+local BuildRules = require("../src/shared/BuildRules")
 local ColorLocks = require("../src/shared/ColorLocks")
 local Crates = require("../src/shared/Crates")
 local Levels = require("../src/shared/Levels")
+local Looks = require("../src/shared/Looks")
 local Paint = require("../src/shared/Paint")
 local Parts = require("../src/shared/Parts")
 local SaveRecord = require("../src/shared/SaveRecord")
@@ -15,6 +17,10 @@ TesterKit.fill(save)
 
 -- 40 of every part, enough to fill a whole mech of 40 parts and to fuse 10 into one.
 for id in Parts.list do
+	if BuildRules.FREE[id] then
+		assert(not save.owned[id], `{id} is free, so nobody owns copies of it`)
+		continue
+	end
 	assert(save.owned[id] == 40, `{save.owned[id] or 0} of {id} instead of 40`)
 end
 -- 50 of every crate, even the ones achievements give one of (Danny's agent, D85).
@@ -33,6 +39,9 @@ end
 for finish in Paint.FINISHES do
 	assert(ColorLocks.hasFinish(finish, progress), `The finish {Paint.FINISHES[finish]} is locked`)
 end
+for _, look in Looks.list do
+	assert(save.extras[Looks.key(look.id)], `The look {look.name} is missing`)
+end
 -- Testers start in the hangar, not in the first fight.
 assert(save.firstFightDone, "The first fight would start")
 -- The kit is still a save the game can read.
@@ -44,8 +53,8 @@ assert(status ~= "broken" and again ~= nil, "The tester save can't be read back"
 -- each time they join: it tops up what they used and never takes away what they have more of.
 save.scrap = 5
 save.crates.Rustbox = 0
-save.owned.JunkCpu = 300
+save.owned.JunkCannon = 300
 TesterKit.fill(save)
 assert(save.scrap == 10000000, "Scrap wasn't topped up")
 assert(save.crates.Rustbox == 50, "Crates weren't topped up")
-assert(save.owned.JunkCpu == 300, "The kit took parts away")
+assert(save.owned.JunkCannon == 300, "The kit took parts away")

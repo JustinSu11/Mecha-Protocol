@@ -1,36 +1,20 @@
 --!strict
--- How far a weapon can aim away from straight ahead. Joints between it and the CPU let it reach further.
-local BuildRules = require("./BuildRules")
+-- How far a weapon can aim away from straight ahead, and which way a mech turns to face what its pilot aims at.
 local Parts = require("./Parts")
 
 local Aim = {}
 
--- Starting values, in degrees. Every gun reaches at least FIXED.
-Aim.FIXED = 45
-local JOINTS: { [string]: number } = { Hinge = 90, BallJoint = 135 }
+-- In degrees to each side. Every gun aims all the way around, as Justin chose on 2026-12-22. A fist still punches ahead.
+Aim.ALL_AROUND = 180
+Aim.PUNCH = 45
+-- A gun aims this close to straight ahead even if its model clips a little into the part next to it.
+Aim.AHEAD = 45
 -- A crosshair closer to the mech than this is on the ground at its own feet. In studs.
 local TOO_NEAR = 30
 
--- How far guns behind a joint can aim, or nothing for a part that isn't a joint.
-function Aim.joint(id: string): number?
-	local usual = JOINTS[Parts.jobs[id]]
-	return if usual then usual + (Parts.list[id].reach or 0) else nil
-end
-
--- The best joint counts. Joints never add up, so a stack of them can't shoot backward.
-function Aim.reach(build: BuildRules.Build, index: number): number
-	-- A drone turns freely in the air.
-	if Parts.list[build[index].id].gap then
-		return 180
-	end
-	local reach = Aim.FIXED
-	local at: number? = index
-	while at do
-		local placed = build[at]
-		reach = math.max(reach, Aim.joint(placed.id) or 0)
-		at = placed.parent
-	end
-	return reach
+function Aim.reach(id: string): number
+	local gun = Parts.list[id].gun
+	return if gun and gun.punch then Aim.PUNCH else Aim.ALL_AROUND
 end
 
 -- Which way a mech turns to face what its pilot aims at: the x and z of a flat direction, 1 long.
@@ -49,10 +33,24 @@ function Aim.within(straightness: number, reach: number): boolean
 	return straightness >= math.cos(math.rad(reach)) - 1e-4
 end
 
--- Whether a point measured from the middle of a block is inside it. Touching the surface only counts with `touching`.
-function Aim.inside(x: number, y: number, z: number, size: { number }, touching: boolean?): boolean
+-- Which stretch of a line is between two opposite sides of a block, as shares of the line's length.
+local function between(from: number, way: number, half: number): (number, number)
+	if math.abs(way) < 1e-6 then
+		-- It runs along these sides, so it is between them all the way or not at all.
+		return if math.abs(from) < half then 0 else 1, if math.abs(from) < half then 1 else 0
+	end
+	local one, other = (-half - from) / way, (half - from) / way
+	return math.min(one, other), math.max(one, other)
+end
+
+-- Whether a line that starts at `from`, measured from the middle of a block, and goes `way` passes through that block.
+-- Touching the surface only counts with `touching`.
+function Aim.crosses(from: Vector3, way: Vector3, size: Vector3, touching: boolean?): boolean
 	local more = if touching then 0.1 else -0.1
-	return math.abs(x) < size[1] / 2 + more and math.abs(y) < size[2] / 2 + more and math.abs(z) < size[3] / 2 + more
+	local inX, outX = between(from.X, way.X, size.X / 2 + more)
+	local inY, outY = between(from.Y, way.Y, size.Y / 2 + more)
+	local inZ, outZ = between(from.Z, way.Z, size.Z / 2 + more)
+	return math.max(0, inX, inY, inZ) < math.min(1, outX, outY, outZ)
 end
 
 return Aim

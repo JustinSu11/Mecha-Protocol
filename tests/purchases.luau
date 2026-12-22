@@ -1,5 +1,6 @@
 -- Robux purchases: each one is handed out once, and Roblox only hears about it after it was saved.
 local Crates = require("../src/shared/Crates")
+local Looks = require("../src/shared/Looks")
 local Paint = require("../src/shared/Paint")
 local Parts = require("../src/shared/Parts")
 local Products = require("../src/shared/Products")
@@ -33,6 +34,8 @@ for id, product in Products.list do
 		assert(not (isLimited and product.gift), `Limited palette {id} can be gifted`)
 	elseif product.kind == "Finish" then
 		assert(SOLD_FINISHES[product.id] and count == 1, `Product {id} isn't a finish from the shop`)
+	elseif product.kind == "Look" then
+		assert(Looks.byId[product.id] and count == 1, `Product {id} isn't a mech look`)
 	elseif product.kind == "SeasonSkip" then
 		assert(count == 1 or count == 10, `Product {id} doesn't skip 1 or 10 levels`)
 	elseif product.kind == "ServerBoost" then
@@ -101,7 +104,10 @@ local NOON = DAY * 86400 + 43200
 local starter = newSave()
 assert(Purchases.isAllowed(starter, product("StarterPack", ""), NOON))
 Purchases.add(starter, "pack", product("StarterPack", ""), DAY)
-assert(starter.crates.Rustbox == 3 and starter.scrap == 3200 and starter.extras.PaletteWasteland == 1)
+-- 1 Lamp Post, 2 Lift Legs, 3,200 Scrap and a palette. A crate would make the whole pack a paid random item.
+assert(starter.owned.StreetRailgun == 1 and starter.owned.StreetLeg == 2 and next(starter.crates) == nil)
+assert(Parts.list.StreetRailgun.name == "Lamp Post" and Parts.list.StreetLeg.name == "Lift Leg")
+assert(starter.scrap == 3200 and starter.extras.PaletteWasteland == 1)
 assert(not Purchases.isAllowed(starter, product("StarterPack", ""), NOON), "The starter pack is sold twice")
 assert(not Purchases.isAllowed(starter, product("Palette", "Wasteland"), NOON), "A palette is sold twice")
 Purchases.add(starter, "rust", product("Finish", "Rust"), DAY)
@@ -136,7 +142,11 @@ for id, grade in { Rustbox = 3, Lockbox = 4, Warden = 5, Doomsday = 6, Contraban
 end
 local limitedPack = newSave()
 Purchases.add(limitedPack, "pack", product("StarterPack", ""), DAY, true)
-assert(next(limitedPack.crates) == nil and limitedPack.scrap == 3200 and limitedPack.owned.StreetCannon == 1)
+assert(next(limitedPack.crates) == nil and limitedPack.scrap == 3200)
+assert(
+	limitedPack.owned.StreetRailgun == 1 and limitedPack.owned.StreetLeg == 2,
+	"A restricted player got another pack"
+)
 
 -- The pass and skips need a running season whose premium track is finished.
 local pass, skip, ten = product("SeasonPass", ""), product("SeasonSkip", "", 1), product("SeasonSkip", "", 10)
@@ -149,12 +159,13 @@ assert(Purchases.isAllowed(racer, pass, NOON))
 Purchases.add(racer, "pass", pass, DAY)
 assert(not Purchases.isAllowed(racer, pass, NOON), "The same season's pass is sold twice")
 Purchases.add(racer, "skips", ten, DAY)
-assert(Season.level(racer.season) == 10 and racer.extras.PaletteFreshWeld == 1 and racer.owned.MilitaryLeg == 2)
+-- 10 bought levels on top of the 2 that everyone starts with.
+assert(Season.level(racer.season) == 12 and racer.extras.PaletteFreshWeld == 1 and racer.owned.MilitaryLeg == 2)
 for number = 1, 3 do
 	Purchases.add(racer, `skips {number}`, ten, DAY)
 end
 Purchases.add(racer, "one", skip, DAY)
-assert(Season.level(racer.season) == 41 and not Purchases.isAllowed(racer, ten, NOON), "Too many levels are sold")
+assert(Season.level(racer.season) == 43 and not Purchases.isAllowed(racer, ten, NOON), "Too many levels are sold")
 assert(Purchases.isAllowed(racer, skip, NOON))
 assert(Purchases.isAllowed(racer, { kind = "SeasonPass", id = "", count = 1, gift = true }, NOON))
 

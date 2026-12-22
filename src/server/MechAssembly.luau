@@ -6,6 +6,7 @@ local Shared = ReplicatedStorage.Shared
 local Aim = require(Shared.Aim)
 local ChassisBoxes = require(Shared.ChassisBoxes)
 local BuildRules = require(Shared.BuildRules)
+local Fork = require(Shared.Fork)
 local MechLayout = require(Shared.MechLayout)
 local MechStats = require(Shared.MechStats)
 local PartBlock = require(Shared.PartBlock)
@@ -24,7 +25,7 @@ local MASS = 200
 local HIDDEN_SIZE = 0.05
 local ROOT_SIZE = 16
 
--- The free cube. Those that look the same share one block, see `join`.
+-- The cube, of any kind of block. Those that look the same share one block, see `join`.
 local CUBE = "JunkCube"
 -- The parts that a block with more than one stands for, by their places in the build.
 local joined: { [BasePart]: { number } } = {}
@@ -40,6 +41,7 @@ function MechAssembly.setStats(mech: Model, stats: MechStats.Stats)
 	mech:SetAttribute("Hold", stats.hold)
 	mech:SetAttribute("Heft", stats.heft)
 	mech:SetAttribute("Balance", stats.balance)
+	mech:SetAttribute("Stance", stats.stance)
 	mech:SetAttribute("TurnRate", stats.turnRate)
 	mech:SetAttribute("Steer", stats.steer)
 	mech:SetAttribute("CanCrouch", stats.crouch)
@@ -56,6 +58,8 @@ function MechAssembly.setStats(mech: Model, stats: MechStats.Stats)
 	mech:SetAttribute("HoverGap", stats.hoverGap)
 	mech:SetAttribute("FeetLow", toVector(stats.feetLow))
 	mech:SetAttribute("FeetHigh", toVector(stats.feetHigh))
+	mech:SetAttribute("BodyLow", toVector(stats.bodyLow))
+	mech:SetAttribute("BodyHigh", toVector(stats.bodyHigh))
 end
 
 -- A part that only holds models in place. It weighs nothing and nothing can hit it.
@@ -83,6 +87,25 @@ local function ride(root: BasePart, block: BasePart)
 	PartBlock.weld(body, mount)
 	joint.Part0 = mount
 	mount.Parent = block
+end
+
+-- Hangs the model of a wheel or track, and what holds it, on a part that Walk can move down to the ground.
+local function rideAxle(block: BasePart)
+	local joint = block:FindFirstChild("SkinJoint")
+	if not joint or not joint:IsA("Weld") then
+		return
+	end
+	local axle = hidden(Fork.AXLE, block.CFrame)
+	local weld = Instance.new("Weld")
+	weld.Name = "Drop"
+	weld.Part0, weld.Part1 = block, axle
+	weld.Parent = axle
+	for _, item in block:GetDescendants() do
+		if item:IsA("Weld") and item ~= weld and item.Part0 == block then
+			item.Part0 = axle
+		end
+	end
+	axle.Parent = block
 end
 
 -- The weld of the sleeve around a leg's hip, for a model that has one. The model marks it with `BodySocket`.
@@ -136,11 +159,18 @@ function MechAssembly.attach(mech: Model, build: BuildRules.Build, index: number
 		ride(root, block)
 	else
 		rideSleeve(root, block)
+		local job = Parts.jobs[placed.id]
+		if job == "Wheel" or job == "Track" then
+			rideAxle(block)
+		end
 	end
-	block:SetAttribute("Reach", Aim.reach(build, index))
+	block:SetAttribute("Reach", Aim.reach(placed.id))
 	block.Massless = true
 	block.CollisionGroup = "Mechs"
-	PartBlock.weld(root, block)
+	local body = root:FindFirstChild("Body")
+	-- A body part whose mesh is its block bounces as a whole with every step.
+	local bounces = Parts.list[placed.id].kind == "Structure" and not block:FindFirstChild("SkinJoint")
+	PartBlock.weld(if bounces and body and body:IsA("BasePart") then body else root, block)
 	block.Parent = mech
 	return block
 end
@@ -148,7 +178,7 @@ end
 -- Whether this part can share a block with others. A cube with a model of its own can't.
 local function joins(id: string): boolean
 	local models = ReplicatedStorage:FindFirstChild("PartModels")
-	return id == CUBE and not (models and models:FindFirstChild(CUBE))
+	return Parts.shape[id] == CUBE and not (models and models:FindFirstChild(CUBE))
 end
 
 -- The parts that a block stands for, by their places in the build. Most blocks are one part.
@@ -191,7 +221,8 @@ function MechAssembly.join(mech: Model, build: BuildRules.Build, indices: { numb
 		local placed = build[index]
 		-- Only the first color shows on a cube without a model.
 		local color = placed.paint and placed.paint[1]
-		cubes[place] = { cell = assert(placed.cell, "A cube to join has no cell"), look = `{color} {placed.finish}` }
+		cubes[place] =
+			{ cell = assert(placed.cell, "A cube to join has no cell"), look = `{placed.id} {color} {placed.finish}` }
 	end
 	local blocks: { [number]: BasePart } = {}
 	for _, box in ChassisBoxes.of(cubes) do
@@ -295,7 +326,7 @@ function MechAssembly.split(
 	return loose, MechAssembly.join(mech, build, left)
 end
 
--- The caller checks the build first. The CPU ends up `height` studs above `ground`, facing the same way.
+-- The caller checks the build first. The middle of the grid ends up `height` studs above `ground`, facing the same way.
 -- Set the mech's Parent to put it in the world.
 function MechAssembly.create(build: BuildRules.Build, ground: CFrame): Model
 	local stats = MechStats.of(build)

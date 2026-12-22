@@ -4,8 +4,13 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local StarterPlayer = game:GetService("StarterPlayer")
-local CameraBoom = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CameraBoom"))
+local UserInputService = game:GetService("UserInputService")
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local CameraBoom = require(Shared:WaitForChild("CameraBoom"))
+local CameraFrame = require(Shared:WaitForChild("CameraFrame"))
+local MouseAim = require(Shared:WaitForChild("MouseAim"))
 local LiftView = require(script.Parent:WaitForChild("LiftView"))
+local MouseLock = require(script.Parent:WaitForChild("MouseLock"))
 
 local MechCamera = {}
 
@@ -21,9 +26,14 @@ local LONGEST_CAST = 1000
 -- How many seconds ahead it looks for walls.
 local LOOK_AHEAD = { 0.15, 0.3, 0.45, 0.6 }
 
+-- How often it measures the mech, which loses parts in a fight, in seconds.
+local MEASURE_EVERY = 0.25
+
 -- The mech the camera follows now.
 local followed: BasePart? = nil
 local guarding = false
+-- Which way the camera has to look until a moment on the clock.
+local heading, holdUntil = Vector3.zAxis, 0
 
 -- Mechs and characters don't count as walls.
 local function wallParams(): RaycastParams
@@ -61,19 +71,61 @@ local function clearLength(from: Vector3, line: Vector3, params: RaycastParams):
 	return if hit then hit.Distance else line.Magnitude
 end
 
--- Runs right after Roblox's camera has moved. Its own wall check snaps the view in, and let it end up inside walls.
+-- How high the mech reaches above its root, and how tall it is.
+local function measure(root: BasePart): (number, number)
+	local mech = root.Parent
+	if not mech or not mech:IsA("Model") then
+		return 0, 0
+	end
+	local box, size = mech:GetBoundingBox()
+	-- The box leans with the mech.
+	local half = (
+		math.abs(box.RightVector.Y) * size.X
+		+ math.abs(box.UpVector.Y) * size.Y
+		+ math.abs(box.LookVector.Y) * size.Z
+	) / 2
+	return box.Position.Y + half - root.Position.Y, 2 * half
+end
+
+-- Which way the mouse has turned the view, or nothing while the mouse is free.
+local view: { pitch: number, yaw: number }? = nil
+
+-- Turns the camera with the mouse while MouseLock holds it. It turns the view of the last frame and not what Roblox's
+-- camera made of it, so the two never add up.
+local function steer(camera: Camera)
+	if not MouseLock.isHeld() then
+		view = nil
+		return
+	end
+	local pitch, yaw = camera.CFrame:ToOrientation()
+	if view then
+		local moved = UserInputService:GetMouseDelta()
+		-- A setting in Roblox's own menu. The player's mouse sensitivity is already in the pixels.
+		local flip = UserSettings():GetService("UserGameSettings"):GetCameraYInvertValue()
+		pitch, yaw = MouseAim.turn(view.pitch, view.yaw, moved.X, moved.Y * flip)
+	end
+	view = { pitch = pitch, yaw = yaw }
+	camera.CFrame = CFrame.new(camera.CFrame.Position) * CFrame.fromOrientation(pitch, yaw, 0)
+end
+
+-- Runs right after Roblox's camera has moved, and lifts it so the mech is in the lower half of the screen. Roblox's own
+-- wall check snaps the view in, and let it end up inside walls.
 local function guard()
 	guarding = true
 	local subject: BasePart? = nil
 	-- How far out the player zoomed, and how far out the camera was in the last frame.
 	local wanted, length = 0, 0
+	-- How high the mech reaches, what the camera makes of that so far, when it was measured, and how high above its middle
+	-- the camera turns.
+	local reaches, top, measuredAt, lift = 0, 0, 0, 0
 	RunService:BindToRenderStep("MechCameraWalls", Enum.RenderPriority.Camera.Value + 1, function(step: number)
 		local camera, root = workspace.CurrentCamera, followed
 		if not camera or not root or not root.Parent or camera.CameraSubject ~= root then
-			subject = nil
+			subject, view = nil, nil
 			return
 		end
 		if camera.CameraType == Enum.CameraType.Scriptable then
+			view = nil
 			return
 		end
 		local middle = root.Position
@@ -81,14 +133,36 @@ local function guard()
 		local distance = offset.Magnitude
 		-- Roblox's camera can snap all the way into the mech. It still looks the right way then.
 		local way = if distance < 1 then -camera.CFrame.LookVector else offset.Unit
+		if os.clock() < holdUntil then
+			way = -heading
+			camera.CFrame = CFrame.lookAlong(camera.CFrame.Position, heading)
+			view = nil
+		else
+			steer(camera)
+			if view then
+				way = -camera.CFrame.LookVector
+			end
+		end
 		if subject ~= root then
 			subject, wanted, length = root, distance, distance
+			-- The first frame starts as high as there is room.
+			reaches, lift = measure(root), math.huge
+			top = reaches
+			measuredAt = os.clock()
+		elseif os.clock() - measuredAt > MEASURE_EVERY then
+			reaches = measure(root)
+			measuredAt = os.clock()
 		end
+		top = CameraBoom.settle(top, reaches, step)
 		-- Right after it starts to follow a mech, the camera can still be far away.
 		wanted = math.min(math.max(wanted, distance), FARTHEST)
 		local line, params = way * wanted, wallParams()
-		local clear = clearLength(middle, line, params)
-		local blocked = clear < wanted
+		-- A roof or a crane over the mech keeps the camera below it.
+		local rise = Vector3.yAxis * CameraFrame.lift(top, wanted)
+		local over = clearLength(middle, rise, params)
+		local lifts: { CameraBoom.Ahead } = {}
+		-- Roblox checks for walls from the mech's middle, so that line decides whether its camera can have snapped in.
+		local blocked = clearLength(middle, line, params) < wanted
 		-- Where the mech will be soon, as far as it can drive before it reaches a wall itself.
 		local velocity = root.AssemblyLinearVelocity
 		local speed = velocity.Magnitude
@@ -97,36 +171,36 @@ local function guard()
 			local road = clearLength(middle, velocity * LOOK_AHEAD[#LOOK_AHEAD], params)
 			for _, time in LOOK_AHEAD do
 				local later = middle + velocity.Unit * math.min(speed * time, road)
-				local free = clearLength(later, line, params)
+				local room = clearLength(later, rise, params)
+				local free = clearLength(later + Vector3.yAxis * math.min(room, lift), line, params)
 				blocked = blocked or free < wanted
+				table.insert(lifts, { time = time, clear = room })
 				table.insert(ahead, { time = time, clear = free })
 			end
 		end
+		lift = CameraBoom.next(lift, rise.Y, over, lifts, step)
+		local pivot = middle + Vector3.yAxis * lift
+		local clear = clearLength(pivot, line, params)
+		blocked = blocked or clear < wanted
 		-- On a lift, the ground closes again below the camera and Roblox's camera snaps in, though the shaft is clear.
 		local held = blocked or next(LiftView.ground) ~= nil
 		wanted = math.min(CameraBoom.zoom(wanted, distance, NEAREST, held), FARTHEST)
 		length = CameraBoom.next(length, wanted, clear, ahead, step)
-		camera.CFrame += way * length - offset
+		camera.CFrame += pivot + way * length - camera.CFrame.Position
 	end)
 end
 
 -- Puts the camera behind the mech, looking the way it faces now. Roblox's camera can still be starting up and turn it
--- back, so this holds for a moment. The mech already turns to the pointer meanwhile, and the camera must not follow
+-- back, so this holds for a moment. The mech already turns with the view meanwhile, and the camera must not follow
 -- that, or the two turn each other around.
 function MechCamera.lookAhead(mech: Model, root: BasePart)
-	local camera = workspace.CurrentCamera
 	if not game:IsLoaded() then
 		game.Loaded:Wait()
 	end
-	local holdUntil = os.clock() + HOLD_VIEW
-	local ahead = root.CFrame.LookVector
-	while mech.Parent and camera and camera.CameraSubject == root and os.clock() < holdUntil do
-		local middle = root.Position
-		local behind = middle - ahead * NEAREST + Vector3.yAxis * 40
-		local line = behind - middle
-		local spot = middle + line.Unit * clearLength(middle, line, wallParams())
-		camera.CFrame = CFrame.lookAt(spot, middle)
-		RunService.PreRender:Wait()
+	if mech.Parent and followed == root then
+		local level = CFrame.lookAlong(Vector3.zero, root.CFrame.LookVector)
+		heading = (level * CFrame.Angles(-CameraFrame.TILT, 0, 0)).LookVector
+		holdUntil = os.clock() + HOLD_VIEW
 	end
 end
 
@@ -137,7 +211,14 @@ function MechCamera.follow(mech: Model, root: BasePart)
 	end
 	-- Raise the far limit first, because the near one can't go above it.
 	player.CameraMaxZoomDistance = FARTHEST
-	player.CameraMinZoomDistance = NEAREST
+	-- The near limit pushes the camera out to where it starts, and then goes back so the player can zoom in.
+	local _, tall = measure(root)
+	player.CameraMinZoomDistance = CameraFrame.start(tall, NEAREST, FARTHEST)
+	task.delay(HOLD_VIEW, function()
+		if followed == root then
+			player.CameraMinZoomDistance = NEAREST
+		end
+	end)
 	camera.CameraSubject = root
 	followed = root
 	if not guarding then

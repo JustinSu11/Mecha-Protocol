@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local Achievements = require(ReplicatedStorage.Shared.Achievements)
 local AdminActions = require(ReplicatedStorage.Shared.AdminActions)
 local Contracts = require(ReplicatedStorage.Shared.Contracts)
+local Looks = require(ReplicatedStorage.Shared.Looks)
 local MatchRewards = require(ReplicatedStorage.Shared.MatchRewards)
 local BlackMarket = require(ReplicatedStorage.Shared.BlackMarket)
 local Crates = require(ReplicatedStorage.Shared.Crates)
@@ -15,6 +16,7 @@ local Fusing = require(ReplicatedStorage.Shared.Fusing)
 local Levels = require(ReplicatedStorage.Shared.Levels)
 local PartPrices = require(ReplicatedStorage.Shared.PartPrices)
 local Parts = require(ReplicatedStorage.Shared.Parts)
+local PilotRanks = require(ReplicatedStorage.Shared.PilotRanks)
 local Products = require(ReplicatedStorage.Shared.Products)
 local Purchases = require(ReplicatedStorage.Shared.Purchases)
 local SaveRecord = require(ReplicatedStorage.Shared.SaveRecord)
@@ -224,6 +226,16 @@ function PlayerData.wearTitle(player: Player, id: string): boolean
 	return true
 end
 
+-- Wears one of the player's mech looks, or none with "". False if they don't have it.
+function PlayerData.wearLook(player: Player, id: string): boolean
+	local save = saves[player]
+	if not save or not Looks.wear(save.extras, id) then
+		return false
+	end
+	player:SetAttribute(Looks.WORN, save.extras[Looks.WORN])
+	return true
+end
+
 -- Keeps the order of the player's emote wheel. The ids have passed Emotes.readOrder.
 function PlayerData.orderEmotes(player: Player, ids: { string })
 	local save = saves[player]
@@ -304,6 +316,19 @@ function PlayerData.recordFeats(player: Player, match: Achievements.Match): { st
 	report(player, save, before, "Gameplay", "Achievement")
 	publish(player, save)
 	return new
+end
+
+-- Counts today as a day played. Returns the ID of the title of the pilot rank it reached, or "".
+function PlayerData.countDay(player: Player): string
+	local save = saves[player]
+	if not save then
+		return ""
+	end
+	local before = totals(save)
+	local rank = PilotRanks.count(save, os.time() // Contracts.DAY)
+	report(player, save, before, "TimedReward", "Pilot rank")
+	publish(player, save)
+	return if rank then rank.title else ""
 end
 
 -- Counts a finished match toward today's contracts and gives the crates of the ones it finished. Returns their IDs.

@@ -8,7 +8,8 @@ local Season = require("./Season")
 
 local Purchases = {}
 
-Purchases.STARTER_RUSTBOXES = 3
+-- Fixed parts and no crates: Roblox counts a pack with anything random in it as a paid random item.
+Purchases.STARTER_PARTS = { { id = "StreetRailgun", count = 1 }, { id = "StreetLeg", count = 2 } }
 Purchases.STARTER_SCRAP = 3200
 Purchases.STARTER_PALETTE = "PaletteWasteland"
 -- A gift of something the player already has turns into this much Scrap.
@@ -17,8 +18,7 @@ Purchases.SCRAP_FOR_DOUBLE = 1600
 -- Who can't have paid random items gets one fixed part for each crate instead: this grade, and the types in this order.
 local SWAP_GRADES: { [string]: number } =
 	{ Rustbox = 3, Lockbox = 4, Warden = 5, Doomsday = 6, Contraband = 8, Kingpin = 9 }
-local SWAP_JOBS =
-	{ "Cannon", "Leg", "RamPlate", "MachineGun", "Leg", "Frame", "Blade", "Thruster", "Railgun", "Shield" }
+local SWAP_JOBS = { "Cannon", "Leg", "RamPlate", "MachineGun", "Leg", "Fist", "Blade", "Thruster", "Railgun", "Shield" }
 
 local function giveCrates(save: SaveRecord.Save, id: string, count: number, isRestricted: boolean)
 	if not isRestricted then
@@ -52,7 +52,7 @@ local function give(
 		giveCrates(save, product.id, count, isRestricted)
 	elseif kind == "Part" then
 		save.owned[product.id] = (save.owned[product.id] or 0) + count
-	elseif kind == "Palette" or kind == "Finish" then
+	elseif kind == "Palette" or kind == "Finish" or kind == "Look" then
 		giveOnce(save, Products.key(product), number)
 	elseif kind == "MechSlot" then
 		for _ = 1, count do
@@ -65,7 +65,9 @@ local function give(
 	elseif kind == "StarterPack" then
 		save.extras[Products.key(product)] = 1
 		save.scrap += Purchases.STARTER_SCRAP
-		giveCrates(save, "Rustbox", Purchases.STARTER_RUSTBOXES, isRestricted)
+		for _, part in Purchases.STARTER_PARTS do
+			save.owned[part.id] = (save.owned[part.id] or 0) + part.count
+		end
 		giveOnce(save, Purchases.STARTER_PALETTE)
 	else
 		Season.refresh(save.season, day)
@@ -115,6 +117,7 @@ end
 -- `now` is in seconds, as given by os.time.
 function Purchases.isAllowed(save: SaveRecord.Save, product: Products.Product, now: number): boolean
 	local day = now // 86400
+	local hasIt = save.extras[Products.key(product)] ~= nil
 	if not Products.isInSeason(product, now) then
 		return false
 	end
@@ -140,7 +143,7 @@ function Purchases.isAllowed(save: SaveRecord.Save, product: Products.Product, n
 	if product.kind == "ServerBoost" then
 		return not product.gift
 	end
-	return product.gift == true or not save.extras[Products.key(product)]
+	return product.gift == true or not hasIt
 end
 
 return Purchases

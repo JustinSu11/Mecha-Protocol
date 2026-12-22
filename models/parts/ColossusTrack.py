@@ -8,7 +8,6 @@ from kit.blend import scars
 from kit.block import TOP, on
 from kit.kit import Part, box, frame
 from kit.panel import pad
-from kit.track import belt
 from kit.weapon import left, right, top
 
 GRADE = "Colossus"
@@ -20,9 +19,7 @@ COLORS = ("#3a474b", "#cfc6ae", "#a23c28", "#1c1f22", "#9aa7aa")
 def build():
     p = Part("ColossusTrack", (14, 48, 20), seed=3)
     wheels = [(-17.0, -4.6, 4.0), (-8.2, -5.9, 2.7), (-1.6, -5.9, 2.7), (5.6, -5.0, 3.6)]
-    with p.group("Two belts of chunky links"):
-        for s in (1, -1):
-            belt(p, s * 4.0, 4.6, wheels, 2.5, cleat=0.85)
+    # Its two belts move, so models/looks/TrackBelts.py makes them and spinners.luau puts them on.
     with p.group("Wheels with lit hubs"):
         for s in (1, -1):
             for y, z, r in wheels:

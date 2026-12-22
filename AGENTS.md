@@ -16,7 +16,7 @@ Assume every change is broken until a machine proves otherwise.
 
 ## The game
 
-A Roblox arena game where players fight solo, in pairs or in trios, in mechs they build from parts. The players are prisoners in a robot junkyard, cloned each time they die and forced to fight again, and the arena is that junkyard. They pilot giant mechs from rigs in the hangar. Mechs can take any shape. A valid mech needs a CPU, a way to move and a way to deal damage. Parts come from play, loot boxes and the store, and players paint each part.
+A Roblox arena game where players fight solo, in pairs or in trios, in mechs they build from parts. The players are prisoners in a robot junkyard, cloned each time they die and forced to fight again, and the arena is that junkyard. They pilot giant mechs from rigs in the hangar. Mechs can take any shape. A valid mech needs a way to move and a way to deal damage, with every part joined to the rest. Parts come from play, loot boxes and the store, and players paint each part.
 
 **The game should feel like a spiritual successor to Robocraft, on Roblox.** Justin said so on 2026-12-18. Where the design doc doesn't say how something should feel, look up how Robocraft did it and start from there. Decisions in the design doc win over Robocraft. Carry over the feel only: never copy its models, maps, sounds, names, text or interface art. The screens may follow its style and layout, because Justin asked for that on 2026-12-21.
 
@@ -57,6 +57,8 @@ The rules for the models themselves are in [docs/DESIGN.md](docs/DESIGN.md): the
 - **Every model is a script.** Its build script goes into `models/parts/`, so the other agent can rebuild it, look at it from any side and reuse its pieces. The `.blend` and `.glb` files stay out of the repo.
 - **The line-up.** Before a batch counts as done, render it between parts of the other agent, with the same camera, light and paint and without names. The agent that didn't make the batch says who made which. If it can tell, it says what gave it away, and that gets fixed in the model or in the kit.
 - **Both follow the same steps:** everything below applies to Claude's models too.
+
+**Read the [part direction guide](docs/references/part-direction/README.md) before you design, brief or judge a part.** It has seven words for what Justin likes and turns down, the check that every part passes before Justin sees it, and the brief for a new one.
 
 **The brief** is a request in the inbox of the agent that makes the model in [docs/HANDOFF.md](docs/HANDOFF.md), one for each model or batch of one kind. Nobody copies prompts between the agents. It says:
 

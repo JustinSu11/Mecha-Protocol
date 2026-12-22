@@ -46,11 +46,13 @@ assert(#MechLayout.problems(oldMech) == 0, "The old starter can't stand")
 for index, placed in oldMech do
 	assert(placed.id == StarterKit.build[index].id, "The old starter isn't today's starter mech")
 end
-assert(oldMech[1].paint and oldMech[1].paint[1] == 2, "The CPU lost its paint")
+assert(oldMech[1].paint and oldMech[1].paint[1] == 2, "The frame in the CPU's place lost its paint")
 assert(oldMech[2].paint and oldMech[2].paint[1] == 3, "The frames don't take the beam's paint")
 assert(oldMech[9].paint and oldMech[9].paint[1] == 6, "The cannon lost its paint")
 assert(oldMech[6].finish == 2, "The back plate lost its finish")
-assert(assert(reopened).save.owned.JunkBeam == 1, "The beam is still owned")
+-- What left the game leaves the save, and the rest stays.
+local kept = assert(reopened).save.owned
+assert(not kept.JunkCpu and not kept.JunkBeam and kept.JunkLeg == 2 and kept.JunkCannon == 1)
 
 -- It survives being stored, and only its own server may open or write it while the lock is fresh.
 local raw = stored(record)
@@ -79,9 +81,10 @@ record.save.paidWeek = 2970
 local _, champion = SaveRecord.open(stored(record), "A", 1000)
 assert(champion and champion.save.paidWeek == 2970, "A weekly reward could be paid twice")
 record.save.deaths = 6
-record.save.schemes = { { 4, 3, 7 }, { 0, 0, 1 } }
+record.save.schemes = { { 4, 3, 7 }, { 0, 0, 1, 9 } }
 local _, painter = SaveRecord.open(stored(record), "A", 1000)
-assert(painter and #painter.save.schemes == 2 and table.concat(painter.save.schemes[1], " ") == "4 3 7")
+assert(painter and #painter.save.schemes == 2 and table.concat(painter.save.schemes[1], " ") == "4 3 7 0")
+assert(table.concat(painter.save.schemes[2], " ") == "0 0 1 9", "A scheme lost the color of its effects")
 assert(painter.save.deaths == 6)
 record.save.receipts, record.save.kingpinDry = { "first", "second" }, 17
 local _, buyer = SaveRecord.open(stored(record), "A", 1000)
@@ -114,7 +117,7 @@ old.feats, old.achieved, old.market, old.paidWeek = nil, nil, nil, nil
 old.schemes, old.deaths, old.receipts, old.kingpinDry, old.daily = nil, nil, nil, nil, nil
 old.firstFightDone, old.extras, old.season, old.gifting, old.emotes = nil, nil, nil, nil, nil
 local oldStatus, upgraded = SaveRecord.open({ save = old }, "A", 1000)
-assert(oldStatus == "ok" and upgraded and upgraded.save.version == 18 and upgraded.save.owned.JunkLeg == 50)
+assert(oldStatus == "ok" and upgraded and upgraded.save.version == 19 and upgraded.save.owned.JunkLeg == 50)
 assert(upgraded.save.scrap == 0 and upgraded.save.xp == 0 and upgraded.save.level == 1)
 assert(next(upgraded.save.crates) == nil and upgraded.save.drops.fights == 0)
 assert(next(upgraded.save.feats) == nil and next(upgraded.save.achieved) == nil)
@@ -128,7 +131,7 @@ assert(not upgraded.save.firstFightDone, "Someone who never fought still gets a 
 
 old.version, old.scrap, old.xp = 2, 120, 240
 oldStatus, upgraded = SaveRecord.open({ save = old }, "A", 1000)
-assert(oldStatus == "ok" and upgraded and upgraded.save.version == 18 and upgraded.save.scrap == 120)
+assert(oldStatus == "ok" and upgraded and upgraded.save.version == 19 and upgraded.save.scrap == 120)
 assert(upgraded.save.xp == 240 and upgraded.save.level == 1, "XP from before levels still counts toward them")
 assert(upgraded.save.firstFightDone, "Someone who fought before got a first fight")
 
@@ -143,7 +146,7 @@ for name, value in { text = "hello", number = 5, empty = {} } do
 	assert(SaveRecord.open(value, "A", 1000) == "broken", `Opened {name} as a save`)
 end
 broken("a newer version", function(data)
-	data.version = 19
+	data.version = 20
 end)
 broken("no emote order", function(data)
 	data.emotes = nil

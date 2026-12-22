@@ -25,6 +25,9 @@ export type Layout = {
 	moreColumns: number,
 	kinds: Rect?,
 	search: Rect?,
+	-- The four kinds of body block, in `blockColumns` columns.
+	blocks: Rect?,
+	blockColumns: number,
 	cards: Rect?,
 	columns: number,
 	card: { w: number, h: number },
@@ -41,6 +44,7 @@ export type Layout = {
 	-- A line of help or a warning, and the picked part's name above the quick slots.
 	hint: Rect,
 	tag: Rect?,
+	-- The quick slots. A phone hides them while painting.
 	hotbar: Rect?,
 	slot: number,
 	free: Rect,
@@ -55,6 +59,7 @@ BuilderLayout.SLOTS, BuilderLayout.SLOT_GAP = 9, 4
 BuilderLayout.TOOLS, BuilderLayout.MORE = 4, 5
 -- Between two buttons, and room for the scroll bar beside the cards.
 BuilderLayout.BUTTON_GAP, BuilderLayout.BAR = 4, 8
+BuilderLayout.BLOCKS = 4
 
 local GAP = 8
 -- The most the Power and the clock take on the bar.
@@ -73,6 +78,14 @@ local function hotbarAt(width: number, height: number, edge: number, slot: numbe
 	return { x = (width - w) // 2, y = height - edge - slot, w = w, h = slot }
 end
 
+-- Takes a row for the kinds of block off the top of the room for the cards.
+local function addBlocks(layout: Layout, list: Rect, columns: number, tall: number, gap: number)
+	layout.blocks = { x = list.x, y = list.y, w = list.w, h = tall }
+	layout.blockColumns = columns
+	list.y += tall + gap
+	list.h -= tall + gap
+end
+
 local function fillCards(layout: Layout, list: Rect, least: number, tall: number, gap: number)
 	local room = list.w - BuilderLayout.BAR
 	layout.cards = list
@@ -81,7 +94,7 @@ local function fillCards(layout: Layout, list: Rect, least: number, tall: number
 	layout.card = { w = GridFit.cell(room, layout.columns, gap), h = tall }
 end
 
-local function computer(width: number, height: number, drawer: Drawer?, isPainting: boolean): Layout
+local function computer(width: number, height: number, drawer: Drawer?, isPainting: boolean, hasBlocks: boolean): Layout
 	local edge, bar, side, numbers = 16, 52, 168, 220
 	local top = bar + 14
 	-- The quick slots fit between the two columns.
@@ -105,6 +118,7 @@ local function computer(width: number, height: number, drawer: Drawer?, isPainti
 		power = power,
 		clock = clock,
 		ends = { x = endsAt, y = 8, w = endsWidth, h = 34 },
+		blockColumns = BuilderLayout.BLOCKS,
 		moreColumns = 2,
 		columns = 2,
 		card = { w = 0, h = 0 },
@@ -138,7 +152,12 @@ local function computer(width: number, height: number, drawer: Drawer?, isPainti
 		local across, bottom = right - 16 - left, hotbar.y - 32
 		layout.search = { x = left, y = top, w = across, h = 34 }
 		local below = top + 34 + GAP
-		fillCards(layout, { x = left, y = below, w = across, h = bottom - below }, 140, 134, 10)
+		local list = { x = left, y = below, w = across, h = bottom - below }
+		if hasBlocks then
+			addBlocks(layout, list, BuilderLayout.BLOCKS, 68, GAP)
+		end
+		-- A low window gets shorter cards, so two lines still show.
+		fillCards(layout, list, 140, math.min(134, (list.h - 10) // 2), 10)
 		layout.detail = { x = right, y = top, w = numbers, h = height - edge - 152 - GAP - top }
 		-- The numbers go below the picked part.
 		layout.mech = { x = right, y = height - edge - 152, w = numbers, h = 152 }
@@ -153,7 +172,7 @@ local function computer(width: number, height: number, drawer: Drawer?, isPainti
 end
 
 -- A phone on its side, or a small window.
-local function sideways(width: number, height: number, drawer: Drawer?, isPainting: boolean): Layout
+local function sideways(width: number, height: number, drawer: Drawer?, isPainting: boolean, hasBlocks: boolean): Layout
 	local edge, bar, side, numbers, moreWidth = 8, 42, 108, 160, 84
 	local top = bar + GAP
 	local hotbar = hotbarAt(width, height, edge, 44)
@@ -173,6 +192,7 @@ local function sideways(width: number, height: number, drawer: Drawer?, isPainti
 		power = power,
 		clock = clock,
 		ends = { x = endsAt, y = 4, w = endsWidth, h = 34 },
+		blockColumns = BuilderLayout.BLOCKS,
 		moreColumns = 1,
 		columns = 2,
 		card = { w = 0, h = 0 },
@@ -189,10 +209,13 @@ local function sideways(width: number, height: number, drawer: Drawer?, isPainti
 		local left, right = edge + side + 6, width - edge - numbers
 		local list = { x = left, y = top, w = right - GAP - left, h = deep }
 		-- The search box needs room to spare for two lines of cards.
-		if deep >= 240 then
+		if deep >= (if hasBlocks then 260 else 240) then
 			layout.search = { x = left, y = top, w = list.w, h = 28 }
 			list.y += 33
 			list.h -= 33
+		end
+		if hasBlocks then
+			addBlocks(layout, list, BuilderLayout.BLOCKS, 42, 5)
 		end
 		fillCards(layout, list, 100, 74, 5)
 		layout.detail = { x = right, y = top, w = numbers, h = deep }
@@ -211,7 +234,9 @@ local function sideways(width: number, height: number, drawer: Drawer?, isPainti
 	elseif drawer then
 		local wide = 250
 		layout.more = nil
-		layout.paint = { x = edge, y = top, w = wide, h = deep }
+		-- Nothing is placed while painting, so the panel takes the quick slots' room too, and three rows of colors show.
+		layout.hotbar = nil
+		layout.paint = { x = edge, y = top, w = wide, h = height - edge - top }
 		free.x += wide - moreWidth
 		free.w -= wide - moreWidth
 	end
@@ -221,7 +246,7 @@ local function sideways(width: number, height: number, drawer: Drawer?, isPainti
 end
 
 -- An upright phone or tablet: the bar has two lines, and what is open is a sheet at the bottom.
-local function upright(width: number, height: number, drawer: Drawer?, isPainting: boolean): Layout
+local function upright(width: number, height: number, drawer: Drawer?, isPainting: boolean, hasBlocks: boolean): Layout
 	local edge, line = 8, 38
 	local bar = 2 * line + 10
 	local across = width - 2 * edge
@@ -244,6 +269,7 @@ local function upright(width: number, height: number, drawer: Drawer?, isPaintin
 		clock = clock,
 		ends = { x = width - edge - endsWidth, y = 4, w = endsWidth, h = line },
 		more = more,
+		blockColumns = BuilderLayout.BLOCKS,
 		moreColumns = BuilderLayout.MORE,
 		chip = chip,
 		columns = 2,
@@ -268,6 +294,10 @@ local function upright(width: number, height: number, drawer: Drawer?, isPaintin
 		local left = edge + 106
 		local list = { x = left, y = top + 37, w = width - edge - left, h = deep - 37 }
 		layout.search = { x = left, y = top, w = list.w, h = 32 }
+		if hasBlocks then
+			-- Four beside each other are too narrow here.
+			addBlocks(layout, list, 2, 80, 5)
+		end
 		fillCards(layout, list, 100, 80, 5)
 		return layout
 	end
@@ -282,15 +312,22 @@ local function upright(width: number, height: number, drawer: Drawer?, isPaintin
 	return layout
 end
 
--- `isPainting` puts the paint panel in the part list's place, beside the mech instead of over it.
-function BuilderLayout.of(width: number, height: number, drawer: Drawer?, isPainting: boolean?): Layout
-	local painting = isPainting == true
+-- `isPainting` puts the paint panel in the part list's place, beside the mech instead of over it. `hasBlocks` is whether
+-- the part list has body blocks in it, which come in four kinds.
+function BuilderLayout.of(
+	width: number,
+	height: number,
+	drawer: Drawer?,
+	isPainting: boolean?,
+	hasBlocks: boolean?
+): Layout
+	local painting, blocks = isPainting == true, hasBlocks == true
 	if width >= 1000 and height >= 520 then
-		return computer(width, height, drawer, painting)
+		return computer(width, height, drawer, painting, blocks)
 	elseif height > width then
-		return upright(width, height, drawer, painting)
+		return upright(width, height, drawer, painting, blocks)
 	end
-	return sideways(width, height, drawer, painting)
+	return sideways(width, height, drawer, painting, blocks)
 end
 
 -- `centerX` and `centerY` are the point the camera looks at, measured from the same corner as `free`.

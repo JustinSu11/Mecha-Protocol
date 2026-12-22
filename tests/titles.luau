@@ -88,7 +88,8 @@ for _, title in Titles.list do
 end
 -- The player's own titles come first, and nothing is left out.
 local menu = Titles.sorted({ TitleYardHand = 1, TitleHotWelder = 1 }, false)
-assert(#menu == #Titles.list and menu[1].id == "HotWelder" and menu[2].id == "YardHand" and menu[3].id == "YardBoss")
+assert(#menu == #Titles.list and menu[1].id == "HotWelder" and menu[2].id == "YardHand")
+assert(menu[3].id == "LivingLegend", "200 days of playing isn't the rarest title")
 assert(Titles.sorted({}, true)[1].id == "TopOfTheHeap")
 
 print("titles: ok")
