@@ -1,78 +1,37 @@
-"""Singularity Seed: the Forbidden splash launcher. A bank vault keeps something that must not get out. Twelve bolts hold the round door
-around the barrel, and the thing itself hangs in the mouth."""
+"""Singularity Seed: the barrel is gone. Five thick rings float in a line, and one burning grenade hangs in the middle."""
 
-import math
-
-from mathutils import Vector
-
-from kit.blend import cog, round_face, scars_on, spot
-from kit.kit import Part, box, frame
-from kit.launcher import barrel, base, plate
-from kit.weapon import SIDES, collar, top
+from kit.bazooka import around, grenade, hoop, saddle, start
+from kit.scatter import case, pipe
 
 GRADE = "Forbidden"
-MUZZLE = (0, 14, 0)
-GLOW = "#9a4dff"
-#         vault steel, brass gear, oxblood enamel, black, polished bolt
-COLORS = ("#4c4d55", "#a8823a", "#54171f", "#0f0f12", "#b9bcc2")
+MUZZLE = (0, 13.9, 0)
+COLORS = ("#25232c", "#4a3a6a", "#8b8a92", "#17191c", "#4b5056")
+GLOW = "#af78ff"
 
 
 def build():
-    p = Part("ForbiddenLauncher", (14, 28, 14), seed=423)
-    base(p, "Accent", scratch="Detail")
-    with p.group("Upper and lower shell"):
-        p.turned("Primary", (0, 1.8, 5.5), (0, 1.8, 6.4), [(0, 2.3), (0.6, 2.3), (0.8, 2.0), (1, 1.9)], 32)
-        for k in range(20):
-            a = math.tau * k / 20
-            p.slab("Detail", top(6.38, 1.8), [(math.cos(a + d) * r, math.sin(a + d) * r) for d, r in ((-0.03, 1.4), (-0.03, 1.75), (0.03, 1.75), (0.03, 1.4))][::-1], 0.08, 0.01)
-        p.turned("Secondary", (0, 1.8, 6.3), (0, 1.8, 6.95), [(0, 1.05), (0.7, 1.0), (1, 0.75)], 18)
-    with p.group("Round vault door"):
-        steps = [(4.4, 5.2), (4.9, 5.7), (6.6, 5.7), (6.7, 5.2), (7.7, 5.2), (7.8, 5.5), (9.2, 5.5), (9.4, 4.7), (10.6, 4.7), (10.9, 4.4)]
-        barrel(p, "Primary", steps, 0.8, 9.6, 48)
-        p.turned("Hardware", (0, 4.4, 0), (0, 10.0, 0), [(0, 5.0), (1, 3.6)], 40)
-        scars_on(p, round_face([(4.9, 5.7), (6.6, 5.7)]), (0, math.tau), (5.3, 6.3), 8, "Detail")
-    with p.group("Twelve locking bolts"):
-        for i in range(12):
-            a = math.tau * (i + 0.5) / 12
-            p.turned("Detail", spot(a, 4.9, 8.5), spot(a, 6.72 if i != 2 else 5.9, 8.5), [(0, 0.56), (0.86, 0.56), (1, 0.42)], 14)
-            p.turned("Secondary", spot(a, 5.2, 8.5), spot(a, 5.75, 8.5), [(0, 0.86), (0.7, 0.86), (1, 0.7)], 14)
-    with p.group("Brass gears on the door"):
-        cog(p, "Secondary", 9.3, 9.9, 5.35, 36, 0.4)
-        for i in range(3):
-            a = math.tau * i / 3 + 0.5
-            c = spot(a, 5.35, 10.35)
-            outline = []
-            for k in range(12):
-                for d, r in ((0, 1.0), (0.25, 1.0), (0.4, 1.28), (0.7, 1.28), (0.85, 1.0)):
-                    t = math.tau * (k + d) / 12
-                    outline.append((math.cos(t) * r, math.sin(t) * r))
-            p.slab("Secondary", frame(c, (-1, 0, 0), (0, 0, 1)), outline, 0.6, 0.06)
-            p.turned("Detail", c - Vector((0, 1.0, 0)), c + Vector((0, 0.95, 0)), [(0, 0.45), (0.8, 0.45), (1, 0.3)], 12)
-    with p.group("Barrel with the lit ring"):
-        barrel(p, "Primary", [(9.8, 3.9), (12.6, 3.9), (12.9, 4.6), (13.7, 4.6), (14, 4.3)], 0.75, 10.0)
-        collar(p, "Accent", 11.3, 12.1, 3.88, 3.88, 0.3, sides=40)
-        p.turned("Glow", (0, 10.2, 0), (0, 10.7, 0), [(0, 3.1), (1, 3.1)], 36)
-    with p.group("The seed in its clamps"):
-        p.ball("Hardware", (0, 11.9, 0), 2.0, 28)
-        p.turned("Glow", (0, 11.75, 0), (0, 12.05, 0), [(0, 2.0), (0.2, 2.35), (0.8, 2.35), (1, 2.0)], 36)
-        for k in range(3):
-            a = math.tau * k / 3 + math.pi / 2
-            p.horn("Secondary", [spot(a, 3.6, 11.0), spot(a, 2.9, 11.5), spot(a, 1.8, 12.0)], [0.5, 0.4, 0.22], 10)
-    with p.group("Strong box"):
-        plate(p, "Primary", -12.4, -6.0, 5.6, 5.2, 0.9, 0.5)
-        for side, s in SIDES:
-            p.slab("Accent", side(s * 5.55), [(-9.2 * s + a, b) for a, b in box(-2.4, -4.0, 2.4, 4.0, 0.6)], 0.35, 0.1)
-            for y in (-2.0, 2.0):
-                for z in (-3.5, 3.5):
-                    p.bolt(side(s * 5.9), (-9.2 + y) * s, z, 0, 0.34)
-            for z in (-2.4, 0, 2.4):
-                p.slab("Glow", side(s * 5.88), [(-9.2 * s + a, z + b) for a, b in box(-1.3, -0.16, 1.3, 0.16, 0.06)], 0.12, 0.03)
-    with p.group("Handwheel"):
-        p.turned("Hardware", (0, -12.2, 0), (0, -13.0, 0), [(0, 4.4), (0.7, 4.4), (1, 4.1)], 40)
-        ring = [spot(math.tau * k / 24, 3.1, -13.55) for k in range(25)]
-        p.horn("Detail", ring, [0.34] * 3, 8)
-        for k in range(5):
-            a = math.tau * k / 5 + math.pi / 2
-            p.turned("Detail", spot(a, 0.4, -13.5), spot(a, 4.3, -13.55), [(0, 0.34), (0.8, 0.26), (0.82, 0.42), (1, 0.36)], 10)
-        p.turned("Secondary", (0, -12.8, 0), (0, -14, 0), [(0, 1.1), (0.7, 1.1), (1, 0.8)], 20)
+    p = start("ForbiddenLauncher", 12)
+    with p.group("Rings"):
+        for i, (y, long, r) in enumerate(((-1.6, 2.4, 4.6), (1.9, 2.2, 4.9), (5.2, 2.0, 5.2), (8.2, 1.9, 5.5), (11.4, 2.5, 5.8))):
+            hoop(p, "Primary", y, y + long, r, r - 1.5, sides=9, edge=0.5)
+            hoop(p, "Glow", y + long * 0.35, y + long * 0.65, r - 1.35, r - 1.75, edge=0.04)
+    with p.group("Seed"):
+        grenade(p, (0, 3.4, 0), (0, 12.6, 0), 2.7, 12, 32)
+        pipe(p, "Glow", -2.4, 3.6, [(0, 1.7), (0.5, 0.7), (1, 1.5)], z=0, sides=24)
+    with p.group("Rails"):
+        for c, s in around(3, 90):
+            path = [(c * r, y, s * r) for y, r in ((-3.4, 4.2), (2.0, 5.5), (8.0, 6.1), (13.0, 6.4))]
+            p.bent("Secondary", path, [1.6, 1.4, 1.2, 0.5], 0.6, (-s, 0, c), 0.12)
+    with p.group("Body"):
+        for y0, y1, w in ((-13.4, -11.0, 3.0), (-10.4, -7.8, 3.8), (-7.2, -4.6, 4.2), (-4.0, -2.0, 4.3)):
+            case(p, "Primary", [(y0, w - 0.4, -w + 0.4, w - 0.4), (y1, w, -w, w)], corner=0.65)
+        pipe(p, "Glow", -13.0, -2.2, [(0, 2.2), (1, 3.4)], z=0)
+        pipe(p, "Accent", -13.95, -13.0, [(0, 1.0), (0.4, 1.5), (1, 1.5)], z=0, sides=6)
+    with p.group("Bearings"):
+        saddle(p, -0.6, 0, 3.9, 2.0, 9)
+    with p.group("Grenades"):
+        for x in (-1.5, 1.5):
+            grenade(p, (x, -12.4, 5.3), (x, -4.8, 5.5), 1.35, 12)
+        for y in (-10.0, -6.8):
+            case(p, "Hardware", [(y, 3.0, 3.0, 5.4), (y + 0.8, 3.0, 3.0, 5.4)], corner=0.3)
     return p

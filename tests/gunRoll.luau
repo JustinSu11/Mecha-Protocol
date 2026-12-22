@@ -1,5 +1,5 @@
 --!strict
--- A shotgun or railgun stands upright on every side of a mech, as Robocraft's guns do, and never aims elsewhere for it.
+-- A shotgun, railgun or launcher stands upright on every side of a mech, as Robocraft's guns do, and never aims elsewhere for it.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
@@ -23,7 +23,7 @@ local Barrel = luau.load(fs.readFile("src/shared/Barrel.luau"), {
 })()
 
 local LEFT, RIGHT, TOP = Vector3.new(-1, 0, 0), Vector3.new(1, 0, 0), Vector3.new(0, 1, 0)
-for _, id in { "JunkRailgun", "GodRailgun", "WarlordScattergun" } do
+for _, id in { "JunkRailgun", "GodRailgun", "WarlordScattergun", "GodLauncher" } do
 	local sides: { [string]: boolean } = {}
 	for snap = 1, 6 do
 		for turn = 0, 3 do
@@ -59,4 +59,4 @@ end
 -- A gun that points straight up has no upright, and guns that are held on one side stay as they were built.
 assert(Barrel.roll("JunkRailgun", CFrame.Angles(math.pi / 2, 0, 0)) == 0)
 assert(Barrel.roll("JunkCannon", CFrame.Angles(0, 0, math.pi)) == 0)
-print("ok: shotguns and railguns stand upright on every side of a mech")
+print("ok: shotguns, railguns and launchers stand upright on every side of a mech")

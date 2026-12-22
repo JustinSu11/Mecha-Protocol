@@ -153,6 +153,54 @@ Designs.list = {
 		{ name = "Missing Pieces", set = "Forbidden Knowledge" },
 		{ name = "Stopped Clock", set = "Zero Hour" },
 	},
+	JunkLauncher = {
+		{ name = "Oil Drums" },
+		{ name = "Sewer Pipe" },
+	},
+	SalvageLauncher = {
+		{ name = "Coil Drum" },
+		{ name = "Three Pipes" },
+	},
+	StreetLauncher = {
+		{ name = "Door Buster" },
+		{ name = "Eight Corners" },
+	},
+	RiotLauncher = {
+		{ name = "Slide Gasser" },
+		{ name = "See-Through" },
+	},
+	MilitaryLauncher = {
+		{ name = "Snail Drum" },
+		{ name = "Field Clip" },
+	},
+	SiegeLauncher = {
+		{ name = "Steel Block" },
+		{ name = "Three Rods" },
+	},
+	WarlordLauncher = {
+		{ name = "Throne Bombard", set = "Blood Throne" },
+		{ name = "Beast Drums", set = "Beastmaster" },
+	},
+	ColossusLauncher = {
+		{ name = "Pillar Drum", set = "Titan" },
+		{ name = "Frost Wheel", set = "Glacier" },
+	},
+	CataclysmLauncher = {
+		{ name = "Burning Cracks", set = "Faultline" },
+		{ name = "Doomsday Wheel", set = "Doomsday" },
+	},
+	ExtinctionLauncher = {
+		{ name = "Ice Shards", set = "Ice Age" },
+		{ name = "Six Scythes", set = "Reaper" },
+	},
+	GodLauncher = {
+		{ name = "White Gates", set = "Heaven's Gate" },
+		{ name = "Feather Ring", set = "Seraph" },
+	},
+	ForbiddenLauncher = {
+		{ name = "Green Jaws", set = "Nightmare" },
+		{ name = "Splinter Sun", set = "World's End" },
+	},
 } :: { [string]: { Design } }
 
 return Designs
