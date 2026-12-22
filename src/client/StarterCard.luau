@@ -37,6 +37,9 @@ local HERO_COLOR = ColorSequence.new({
 })
 -- Where an item's picture belongs in its box, and how far it hops, as a share of the box.
 local ART, HOP = UDim2.fromScale(0.5, 0.4), 0.09
+-- The shop's window draws by ZIndex alone, whatever a piece sits in, so every piece of a picture needs its own above the
+-- rays.
+local RAYS_LAYER, ART_LAYER, NAME_LAYER = 2, 3, 4
 -- Where the gun glints, as shares of its box, and how large, as a share of the box's height.
 local GLINTS = {
 	{ x = 0.12, y = 0.24, size = 0.24 },
@@ -81,8 +84,8 @@ local function addBox(row: Frame, order: number, share: number, text: string): I
 	rays.ImageTransparency = if isHero then HERO_RAYS_FADE else RAYS_FADE
 	rays.Size = UDim2.fromScale(size, size)
 	rays.SizeConstraint = Enum.SizeConstraint.RelativeYY
-	rays.ZIndex = 2
-	local art = layer(box, 3)
+	rays.ZIndex = RAYS_LAYER
+	local art = layer(box, ART_LAYER)
 	art.AnchorPoint = Vector2.new(0.5, 0.4)
 	art.Position = ART
 	art.BackgroundTransparency = 1
@@ -92,7 +95,7 @@ local function addBox(row: Frame, order: number, share: number, text: string): I
 	name.Size = UDim2.fromScale(0.94, 0.2)
 	name.Text = text
 	name.TextScaled = true
-	name.ZIndex = 4
+	name.ZIndex = NAME_LAYER
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 20
 	limit.Parent = name
@@ -120,6 +123,7 @@ local function addPart(art: Frame, id: string, isHero: boolean): ViewportFrame
 	view.SizeConstraint = if isHero then Enum.SizeConstraint.RelativeXX else Enum.SizeConstraint.RelativeXY
 	view.Ambient = Color3.fromHex("#c8d2dc")
 	view.LightColor = Color3.new(1, 1, 1)
+	view.ZIndex = ART_LAYER
 	view.Parent = art
 	PartPreview.part(view, id)
 	return view
@@ -134,6 +138,7 @@ local function addPalette(art: Frame, pack: Paint.Pack)
 	sheet.Rotation = -3
 	sheet.BorderSizePixel = 0
 	Ui.stroke(sheet, Color3.new(1, 1, 1), 2)
+	sheet.ZIndex = ART_LAYER
 	sheet.Parent = art
 	local grid = Instance.new("UIGridLayout")
 	grid.CellPadding = UDim2.new()
@@ -145,6 +150,7 @@ local function addPalette(art: Frame, pack: Paint.Pack)
 		swatch.BorderSizePixel = 0
 		swatch.BackgroundColor3 = Color3.fromRGB(color.rgb[1], color.rgb[2], color.rgb[3])
 		swatch.LayoutOrder = order
+		swatch.ZIndex = ART_LAYER
 		swatch.Parent = sheet
 	end
 end
@@ -158,6 +164,7 @@ local function addScrap(art: Frame)
 	coin.BackgroundColor3 = Ui.colors.scrap
 	Ui.corner(coin, 999)
 	Ui.stroke(coin, INK, 3)
+	coin.ZIndex = ART_LAYER
 	coin.Parent = art
 	local hole = Instance.new("Frame")
 	hole.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -166,6 +173,7 @@ local function addScrap(art: Frame)
 	hole.BackgroundColor3 = Color3.fromHex("#b8860b")
 	Ui.corner(hole, 999)
 	Ui.stroke(hole, INK, 2)
+	hole.ZIndex = ART_LAYER
 	hole.Parent = coin
 end
 
