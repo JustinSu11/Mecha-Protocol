@@ -28,8 +28,8 @@ local LOAD_REACH = 90
 -- How finely a place is tried, and how finely the finished crane is measured.
 local TRY_STEP, CHECK_STEP = 20, 5
 local STEEP = 30
--- Rusted crane yellow, with darker steel for the ties and the cable.
-local PAINT = { color = Color3.fromRGB(168, 122, 52), material = Enum.Material.CorrodedMetal }
+-- Rusted crane yellow in the arena's own rust texture (arena_materials.luau), with darker steel for the ties and the cable.
+local PAINT = { color = Color3.fromRGB(168, 122, 52), material = Enum.Material.CorrodedMetal, variant = "YardRust" }
 local STEEL = { color = Color3.fromRGB(58, 62, 68), material = Enum.Material.DiamondPlate }
 
 local function templates()
@@ -279,6 +279,7 @@ return function(seed, stage)
 		part.Anchored = true
 		part.Color = paint.color
 		part.Material = paint.material
+		part.MaterialVariant = paint.variant or ""
 		part:SetAttribute("YardPiece", name)
 		part.Parent = model
 		count += 1
