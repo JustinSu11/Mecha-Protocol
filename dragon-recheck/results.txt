@@ -1,0 +1,34 @@
+Dragonstorm EMP (ForbiddenEmp2), recheck in Roblox Studio, 2026-12-22
+Code: feat/lightning-dragon-emp at 9f31b83. Local copy only: nothing uploaded, nothing published, shared place not opened.
+
+CHANGED IN PARTMODELS (from #e6c8a6 to #e6a878, nothing else)
+- ForbiddenEmp2: Body_Hardware.Scene
+- ForbiddenEmp2Full: Body_Hardware
+
+CHECKS
+a. Aim fade: PASS. In 1,175 logged frames the effect was never there while the part was faded. It came back 0.02 to 0.22 s
+   after the part was solid. Aim on and off every 0.1 to 0.15 s: the part stays faded, no flicker.
+b. Rocks: PASS. Brown in both models, a golden brown in the sun. The light model has simpler, flatter rocks in the same color.
+c. Glow around the black hole: PASS. No fine lines from 9 studs away, and the disk stays black.
+d. Ring after a charge: PASS for pink and see-through, PARTLY for soft. The line has crisp edges. Exactly from the side it is a
+   straight pink bar with cut-off ends for about 0.4 s (ring-edge-on.jpg).
+e. The rest: PASS. Upright on top, side, back and underneath. On the slope the effect was exactly on the model in all 561
+   frames. Three cloaked enemies were hidden completely, and came back with one model each.
+
+SPEED: 32 mechs of 10 parts, 20 s each, same spot and camera as last time
+run                  avg fps  p99 ms  worst ms  mechs left  parts left
+with the part, 1       58.5    32.84    60.3        32          30
+with the part, 2       59.6    28.99    38.4        28          26   (4 mechs were gone, so it was repeated as run 5)
+with the part, 3       57.6    34.49    44.5        32          32
+with the part, 4       58.6    30.64    58.5        32          31
+with the part, 5       59.2    30.35    41.6        31          30
+without the part, 1    58.3    41.44    60.9        32           0   (lower than the 60.0 of earlier tests, so it was repeated)
+without the part, 2    60.0    18.92    33.4        32           0
+Average with the part: 58.7 over all five, 58.5 without run 2. Second test: 58.2.
+Limits: Studio on one PC with a 60 fps cap, Roblox player open, small mechs. No phone and no full-size mechs.
+
+VIDEOS
+- Normal player camera at the game's closest zoom, EMP on the left shoulder: player-camera-turning, player-camera-walking.
+  Nothing covers the dragon, but it is only about 60 of 1,920 pixels wide there, because the closest zoom is 140 studs.
+- In player-camera-turning a test script turned the view, because simulated mouse and keys don't turn it.
+- In the close-ups a test script places the camera. The mech was held still for top, side and ring.
