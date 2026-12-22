@@ -46,11 +46,13 @@ assert(#MechLayout.problems(oldMech) == 0, "The old starter can't stand")
 for index, placed in oldMech do
 	assert(placed.id == StarterKit.build[index].id, "The old starter isn't today's starter mech")
 end
-assert(oldMech[1].paint and oldMech[1].paint[1] == 2, "The CPU lost its paint")
+assert(oldMech[1].paint and oldMech[1].paint[1] == 2, "The frame in the CPU's place lost its paint")
 assert(oldMech[2].paint and oldMech[2].paint[1] == 3, "The frames don't take the beam's paint")
 assert(oldMech[9].paint and oldMech[9].paint[1] == 6, "The cannon lost its paint")
 assert(oldMech[6].finish == 2, "The back plate lost its finish")
-assert(assert(reopened).save.owned.JunkBeam == 1, "The beam is still owned")
+-- What left the game leaves the save, and the rest stays.
+local kept = assert(reopened).save.owned
+assert(not kept.JunkCpu and not kept.JunkBeam and kept.JunkLeg == 2 and kept.JunkCannon == 1)
 
 -- It survives being stored, and only its own server may open or write it while the lock is fresh.
 local raw = stored(record)

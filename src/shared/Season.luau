@@ -36,7 +36,7 @@ local freeParts: { [number]: Reward } = {
 	[30] = { part = "MilitaryShield", count = 1 },
 	[35] = { part = "RiotBlade", count = 2 },
 	[40] = { part = "MilitaryMissile", count = 1 },
-	[45] = { part = "RiotBeam", count = 2 },
+	[45] = { part = "RiotRamPlate", count = 2 },
 	[50] = { part = "SiegeCannon", count = 1 },
 }
 

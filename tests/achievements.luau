@@ -43,5 +43,5 @@ assert(table.concat(Achievements.claim(progress), " ") == "RamKills10" and progr
 assert(#Achievements.claim(progress) == 0 and progress.owned.StreetRamPlate == 1, "A reward was given twice")
 progress.feats.Wins = 100
 assert(table.concat(Achievements.claim(progress), " ") == "Wins1 Wins10 Wins100")
-assert(progress.crates.Doomsday == 1 and progress.owned.MilitaryCpu == 1)
+assert(progress.crates.Doomsday == 1 and progress.owned.MilitaryShield == 1)
 print("ok: the achievement list, counting a match and giving each reward once")

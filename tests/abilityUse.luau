@@ -104,7 +104,7 @@ end
 -- Two enemies with EMPs hit the same mech. The longer one counts, whichever comes last.
 local long, short = Parts.list.SalvageEmp.ability, Parts.list.StreetEmp.ability
 assert(long and short and long.lasts and short.lasts and long.lasts > short.lasts + 0.5)
-local target = mechWith("JunkCpu")
+local target = mechWith("JunkFrame")
 enemies = { target }
 Abilities.use(mechWith("SalvageEmp"))
 local ends = now + long.lasts

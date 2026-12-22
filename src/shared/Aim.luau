@@ -1,5 +1,5 @@
 --!strict
--- How far a weapon can aim away from straight ahead. Joints between it and the CPU let it reach further.
+-- How far a weapon can aim away from straight ahead. Joints between it and the first block let it reach further.
 local BuildRules = require("./BuildRules")
 local Parts = require("./Parts")
 
@@ -7,7 +7,7 @@ local Aim = {}
 
 -- Starting values, in degrees. Every gun reaches at least FIXED.
 Aim.FIXED = 45
-local JOINTS: { [string]: number } = { Hinge = 90, BallJoint = 135 }
+local JOINTS: { [string]: number } = { BallJoint = 135 }
 -- A crosshair closer to the mech than this is on the ground at its own feet. In studs.
 local TOO_NEAR = 30
 
