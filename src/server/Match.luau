@@ -295,6 +295,8 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 				player:SetAttribute("EarnedContracts", table.concat(contracts, " "))
 				local rewards = if feats then PlayerData.recordMatchRewards(player, feats) else {}
 				player:SetAttribute("EarnedMatchRewards", table.concat(rewards, " "))
+				-- As with crates, only a match with damage dealt counts as a day played.
+				player:SetAttribute("EarnedRank", if Fights.dealtDamage(mech) then PlayerData.countDay(player) else "")
 				Funnels.finished(player, feats, squadOf[player] == winner, scrap)
 				local crates = if Fights.dealtDamage(mech) then PlayerData.finishFight(player) else {}
 				player:SetAttribute("EarnedCrates", table.concat(crates, " "))
