@@ -553,31 +553,12 @@ local list: { [string]: Set } = {
 		},
 	},
 	Frame = {
-		order = "ADCBADCBDBCA",
+		order = "ADCBADCBDBAC",
 		styles = {
 			{ name = "Frame" },
 			{ name = "Heavy", gains = "30% more health", pays = "40% heavier", times = { health = 1.3, weight = 1.4 } },
-			{
-				name = "Light",
-				gains = "35% lighter",
-				pays = "25% less health",
-				times = { weight = 0.65, health = 0.75 },
-			},
-			{ name = "Crumple", pays = "10% less health", passive = "Crumple zone", times = { health = 0.9 } },
-		},
-	},
-	Plate = {
-		order = "ACDBCBDACBAD",
-		styles = {
-			{ name = "Plate" },
-			{ name = "Thick", gains = "30% more health", pays = "50% heavier", times = { health = 1.3, weight = 1.5 } },
-			{
-				name = "Light",
-				gains = "40% lighter",
-				pays = "25% less health",
-				times = { weight = 0.6, health = 0.75 },
-			},
 			{ name = "Cloaked", pays = "20% less health", passive = "Cloak", times = { health = 0.8 } },
+			{ name = "Crumple", pays = "10% less health", passive = "Crumple zone", times = { health = 0.9 } },
 		},
 	},
 	RamPlate = {

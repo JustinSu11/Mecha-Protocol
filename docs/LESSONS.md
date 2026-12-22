@@ -415,3 +415,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-22
 - **Check:** by eye: the picture shows the part at rest and in use, with its set's effect
 - **Repeats:** 0
+
+### L45. The body of a mech is its armor, as in Robocraft
+
+- **Meant:** The armor plates (road sign, car door, sun face) looked like decorations stuck on a mech. In Robocraft the blocks a mech is built from are the armor, and Justin wants our build system to work that way.
+- **Sure:** yes
+- **Do:** Don't add a part whose only job is to be hung on the outside for health or looks. Health comes from the blocks a player builds with. Before adding a kind of part, check whether Robocraft had it. If it didn't, say what the part does that no block or weapon does.
+- **From:** Justin, 2026-12-22
+- **Check:** `tests/oldPlates.luau`
+- **Repeats:** 0
