@@ -413,5 +413,5 @@ A lesson has a heading with the next free number and these lines:
 - **Sure:** yes
 - **Do:** Show a rare part with everything a player will see: at rest, in use, and in its set's effect. If a weapon has no firing effect of its own, make one before showing it.
 - **From:** Justin, 2026-12-22
-- **Check:** `tests/railFx.luau` for the railguns, by eye for the rest
+- **Check:** by eye: the picture shows the part at rest and in use, with its set's effect
 - **Repeats:** 0
