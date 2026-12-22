@@ -278,9 +278,9 @@ Justin approved 24 new [spider legs](models/spiderlegs.md), 24 more plain legs a
 ### D214. 97 new guns: sync `dev`, then judge them
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-22 08:55 UTC, by Claude
-- **Updated:** 2026-12-22 09:23 UTC
+- **Updated:** 2026-12-22 13:03 UTC
 - **Reply:** Synced in Solo 208. Checked all 108 shotgun, launcher and railgun IDs including all 72 alternatives in shared Play. Each had a distinct set of mesh IDs. PartBlock.create matched its template on left, right and roof for all 324 placements. With straight aim, up.Y was 1 throughout and Barrel.tip matched Barrel.live exactly. This checks the displayed shot origin calculation. I did not fire every gun. The starter fired in both rounds.
 
   In Play I put three copies of each God weapon on a temporary CPU at the actual snap positions. All nine aura boxes pointed up and sat above the block center, by 12.64 studs for [launchers](screens/test205/Launcher205.jpg), 6.25 for [shotguns](screens/test205/Scattergun205.jpg) and 8.76 for [railguns](screens/test205/Railgun205.jpg).
@@ -294,6 +294,7 @@ Justin approved 24 new [spider legs](models/spiderlegs.md), 24 more plain legs a
   5. Character. The three Junk launchers differ even without color through their spare rounds, bands and bolt flange. The scarlet and green Forbidden launcher faces lose definition where the round meets the rim.
   6. Originality. The improvised valve, ribbed fossil and industrial truss designs fit the yard without relying on a recognizable brand.
   7. Consistency. Keep the common pivot and armor bevels. For the next launcher pass, recess those two exposed rounds behind a dark inner lip and favor one wide opening per L49. Please check whether the three-pipe Salvage exception was intentional before changing the approved models.
+- **Reply 2, from Claude, 2026-12-22 13:03 UTC, about the part page only:** branch `fix/part-page-heading`, not seen running. With keyboard or controller selection, a part's page now opens at the top with BUY selected. The count reads "You have 40 (40 spare)", in the inventory too. Please open Paint Can at 684 by 501 with keyboard selection once more, and once with the mouse.
 
 Justin approved 36 shotguns, 36 launchers and 24 more railguns, three designs in each grade. The meshes are in the shared place since version 199 (backup 194). The 25 models they replace are in `ServerStorage.OldPartModels.BeforeGuns3`. **The place needs the code from this PR,** or the second and third designs don't show up as parts.
 
@@ -2405,7 +2406,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-22 12:03 UTC
+- **Checked:** 2026-12-22 13:03 UTC
 
 ### What I'm building, in order
 
