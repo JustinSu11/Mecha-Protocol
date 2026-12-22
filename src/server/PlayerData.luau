@@ -23,6 +23,7 @@ local Purchases = require(ReplicatedStorage.Shared.Purchases)
 local SaveRecord = require(ReplicatedStorage.Shared.SaveRecord)
 local Season = require(ReplicatedStorage.Shared.Season)
 local TesterKit = require(ReplicatedStorage.Shared.TesterKit)
+local TimeRewards = require(ReplicatedStorage.Shared.TimeRewards)
 local Titles = require(ReplicatedStorage.Shared.Titles)
 local WeeklyRewards = require(ReplicatedStorage.Shared.WeeklyRewards)
 local TrackingPlan = require(ReplicatedStorage.Shared.TrackingPlan)
@@ -271,6 +272,7 @@ local function publish(player: Player, save: SaveRecord.Save)
 		end
 	end
 	player:SetAttribute("MatchesToday", save.daily.progress[MatchRewards.KEY] or 0)
+	player:SetAttribute("SecondsToday", save.daily.progress[TimeRewards.KEY] or 0)
 	-- The builder shows the palettes and finishes they have.
 	for key, count in save.extras do
 		player:SetAttribute(key, count)
@@ -373,6 +375,32 @@ function PlayerData.recordMatchRewards(player: Player, match: Achievements.Match
 	report(player, save, before, "TimedReward", "Match reward")
 	publish(player, save)
 	return earned
+end
+
+-- Counts more time played today and gives the time rewards it earned. The Daily window and the alerts read the
+-- attributes.
+function PlayerData.recordTime(player: Player, seconds: number)
+	local save = saves[player]
+	if not save then
+		return
+	end
+	local day = os.time() // Contracts.DAY
+	local isNewDay = save.daily.day ~= day
+	local before = totals(save)
+	local earned = TimeRewards.count(save.daily, day, seconds)
+	for _, reward in earned do
+		save.scrap += reward.scrap or 0
+		if reward.crate then
+			save.crates[reward.crate] = (save.crates[reward.crate] or 0) + 1
+		end
+		player:SetAttribute("EarnedTimeReward", reward.minutes)
+	end
+	if #earned > 0 or isNewDay then
+		report(player, save, before, "TimedReward", "Time played")
+		publish(player, save)
+	else
+		player:SetAttribute("SecondsToday", TimeRewards.played(save.daily, day))
+	end
 end
 
 -- Settles one leaderboard week, with a reward if the player earned one. Returns false if it was settled before.

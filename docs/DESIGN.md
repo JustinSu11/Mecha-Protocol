@@ -1145,10 +1145,30 @@ A row of rewards for playing more matches in a day, so there is always a reason 
 - **Only matches count,** and only ones where the player dealt damage, as for contracts. Nobody earns it by standing still.
 - **Each reward comes by itself** at the end of the match that earns it, and the match results name it.
 - **It starts again at 00:00 UTC,** with the contracts. Missing a day costs nothing, and nothing carries over.
-- **The DAILY window** has two tabs, Match rewards and Contracts, in the shop's look. Match rewards shows today's count out of 10 with a bar, the time until the reset, and all ten rewards as cards in one row, each with its match underneath. Earned ones get a tick. The next one gets a gold ring and a "1 MORE!" tag, because people push harder the closer the next reward looks (goal-gradient effect). Lockboxes are gold. The 10th is bigger, purple and glowing, with a FINAL tag. Green stays for buying only. The Contracts tab shows the three contracts as cards, and has a red dot until the player has looked at the day's three. The design is in [docs/screens](screens/README.md#daily-match-rewards-and-contracts).
+- **The DAILY window** has three tabs, Matches, [Time played](#time-played) and Contracts, in the shop's look. Matches shows today's count out of 10 with a bar, the time until the reset, and all ten rewards as cards in one row, each with its match underneath. Earned ones get a tick. The next one gets a gold ring and a "1 MORE!" tag, because people push harder the closer the next reward looks (goal-gradient effect). Lockboxes are gold. The 10th is bigger, purple and glowing, with a FINAL tag. Green stays for buying only. The Contracts tab shows the three contracts as cards, and has a red dot until the player has looked at the day's three. The design is in [docs/screens](screens/README.md#daily-match-rewards-and-contracts).
 - **At the end of a match that earns one,** a card pops in over the results with light rays behind it: "MATCH 5 REWARD!", what it gave, the bar and what comes next.
 - References: Roblox's [Engagement Rewards](https://create.roblox.com/docs/resources/feature-packages/engagement-rewards) package, which lists every reward and its state; [daily reward calendars](https://www.gamedeveloper.com/business/the-science-craft-of-designing-daily-rewards-and-why-ftp-games-need-them) such as Cookie Run, which show the whole schedule ahead; and the backlash when [Fortnite's Winterfest](https://www.altchar.com/game-news/fortnite-winterfest-rewards-now-require-daily-logins-to-unlock-everything-aBtl87r0EEIf) made missed days lost, which is why nothing is lost here.
 - Not decided: a holiday part on the last reward in December. See [Holiday items](#holiday-items).
+
+### Time played
+
+A second daily row, next to the one for matches, for the minutes a player plays that day. Justin asked for it on 2026-12-22. The steps, the amounts and what counts are Claude's choice.
+
+| Minutes of the day | Gives |
+| --- | --- |
+| 5 | 100 Scrap |
+| 10 | 200 Scrap |
+| 20 | Rustbox |
+| 30 | 300 Scrap |
+| 45 | 500 Scrap |
+| 60 | Rustbox |
+
+- **The steps** follow [Tower Defense Simulator](https://tds.fandom.com/wiki/Playtime_Rewards), which used 5, 10, 20, 30, 45 and 60 minutes until October 2025. The row ends at 60 because [Roblox counts at most 60 minutes per player a day](https://create.roblox.com/docs/discovery). The first crate comes at 20 minutes, about where the longest 1% of sessions on Roblox end.
+- **The whole row is worth 4,300 Scrap,** less than a fifth of what matches and contracts give in a day, so fighting stays the best way to earn.
+- **Time counts everywhere in the game:** the hangar, the builder, practice, watching and fights. It pauses when the player has touched nothing for 2 minutes, so standing still doesn't earn it.
+- **Each reward comes by itself,** with a small alert in the top right corner. During a match the alert waits until the player is back in the hangar.
+- It starts again at 00:00 UTC. Missing a day costs nothing, and nothing carries over.
+- The design is in [docs/screens](screens/README.md#daily-match-rewards-and-contracts).
 
 ### Passives
 
