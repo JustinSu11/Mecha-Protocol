@@ -1,7 +1,6 @@
 --!strict
 -- Fires the player's weapons at the crosshair while the button is held, and draws everyone's shots.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Barrel = require(Shared:WaitForChild("Barrel"))
@@ -22,15 +21,10 @@ local SEND_EVERY = 0.1
 local SOONEST = 0.07
 local AIM_RANGE = 3000
 
--- Where on the screen the player aims: the mouse, or the middle on phones and controllers.
+-- Where on the screen the player aims: always the middle, as in Robocraft.
 function Trigger.aimSpot(): Vector2?
 	local camera = workspace.CurrentCamera
-	if not camera then
-		return nil
-	end
-	return if UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
-		then UserInputService:GetMouseLocation()
-		else camera.ViewportSize / 2
+	return if camera then camera.ViewportSize / 2 else nil
 end
 
 -- What the crosshair points at.
@@ -128,7 +122,7 @@ function Trigger.start()
 				elseif shot.gun and not Barrel.isPunch(shot.gun) then
 					local aim = aims[shot.gun] or shot.to
 					local from = Barrel.tip(shot.gun, aim, shot.from, os.clock())
-					if part and part.gun and Rails.fire(shot.gun.Name, from, shot.to, Vfx.muzzle(part.gun)) then
+					if part and part.gun and Rails.fire(shot.gun, from, shot.to, Vfx.muzzle(part.gun)) then
 						continue
 					end
 					table.insert(straight, { gun = shot.gun, from = from, to = shot.to })

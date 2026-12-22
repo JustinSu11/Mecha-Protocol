@@ -10,14 +10,18 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Auras = require(Shared:WaitForChild("Auras"))
 local Barrel = require(Shared:WaitForChild("Barrel"))
 local Detail = require(Shared:WaitForChild("Detail"))
+local EffectColor = require(Shared:WaitForChild("EffectColor"))
 local Footprint = require(Shared:WaitForChild("Footprint"))
 local Grades = require(Shared:WaitForChild("Grades"))
+local LightningDragon = require(Shared:WaitForChild("LightningDragon"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local ShowpieceScenes = require(Shared:WaitForChild("ShowpieceScenes"))
 local Missiles = require(script.Parent:WaitForChild("Missiles"))
 local Shells = require(script.Parent:WaitForChild("Shells"))
 local Shields = require(script.Parent:WaitForChild("Shields"))
 local Stomp = require(script.Parent:WaitForChild("Stomp"))
 local WakeMotion = require(script.Parent:WaitForChild("WakeMotion"))
+local WorkingParts = require(script.Parent:WaitForChild("WorkingParts"))
 
 local GradeEffects = {}
 
@@ -82,8 +86,8 @@ end
 
 -- The effect of a part's grade only stands in until it has its own.
 local function template(folder: Instance, id: string, name: string): Instance?
-	-- A part in the approved look has the aura of its set instead, which PartAuras plays.
-	if name == "Wake" and Auras.list[id] then
+	-- A part in the approved look has the aura of its set instead, which PartAuras plays, and a showpiece its own effect.
+	if name == "Wake" and (Auras.list[id] or id == LightningDragon.ID or ShowpieceScenes[id]) then
 		return nil
 	end
 	local own = ownTemplate(folder, id, name)
@@ -110,13 +114,13 @@ local function removeWake(mech: Model)
 	wake.effect:Destroy()
 end
 
--- The part of the highest grade that has a wake. Out of equals, the one furthest from the middle, where it shows best.
+-- The part of the highest grade that has a wake. Body blocks have no rarity, so they never do. Out of equals, the one furthest from the middle, where it shows best.
 local function bestBlock(folder: Instance, mech: Model, root: BasePart): BasePart?
 	local best: BasePart? = nil
 	local bestGrade, bestReach = 0, 0
-	for _, block in mech:GetChildren() do
+	for _, block in WorkingParts.of(mech) do
 		local part = Parts.list[block.Name]
-		if not part or not block:IsA("BasePart") or part.grade < bestGrade then
+		if part.grade < bestGrade then
 			continue
 		end
 		local reach = root.CFrame:PointToObjectSpace(block.Position).Magnitude
@@ -171,8 +175,31 @@ local function sizeOf(block: BasePart): number
 	return if typeof(shrunk) == "number" then shrunk else 1
 end
 
+-- Gives a wake the color that the player picked for the part's effects. Its bright and dark places stay where they are.
+local function tint(effect: Instance, picked: { number })
+	local function shade(color: Color3): Color3
+		local made = EffectColor.tint({ color.R * 255, color.G * 255, color.B * 255 }, picked)
+		return Color3.fromRGB(made[1], made[2], made[3])
+	end
+	for _, item in effect:GetDescendants() do
+		if item:IsA("Beam") or item:IsA("Trail") or item:IsA("ParticleEmitter") then
+			local keys: { ColorSequenceKeypoint } = {}
+			for _, key in item.Color.Keypoints do
+				table.insert(keys, ColorSequenceKeypoint.new(key.Time, shade(key.Value)))
+			end
+			item.Color = ColorSequence.new(keys)
+		elseif item:IsA("Light") then
+			item.Color = shade(item.Color)
+		end
+	end
+end
+
 local function addWake(block: BasePart, source: Instance, strength: string): Wake
 	local effect = source:Clone()
+	local picked = EffectColor.of(block:GetAttribute(EffectColor.ATTRIBUTE))
+	if picked then
+		tint(effect, picked)
+	end
 	local parent, offset = wakeParent(block, effect)
 	if effect:IsA("Attachment") then
 		effect.CFrame = offset * (effect.CFrame + Vector3.yAxis * Detail.wakeLift(block.Size.Y))
@@ -191,6 +218,11 @@ local function addWake(block: BasePart, source: Instance, strength: string): Wak
 	end
 	for _, item in effect:GetChildren() do
 		switch(item, isShown(item))
+		if item:IsA("ParticleEmitter") then
+			item.Rate *= Auras.CALM.rate
+		elseif item:IsA("Light") then
+			item.Brightness *= Auras.CALM.light
+		end
 	end
 	local motion = WakeMotion.of(effect, isShown)
 	effect.Parent = parent

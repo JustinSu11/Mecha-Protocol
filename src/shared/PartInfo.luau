@@ -1,20 +1,17 @@
 --!strict
 -- What a part does, in a few short lines for the builder.
-local Aim = require("./Aim")
 local Grades = require("./Grades")
 local Flak = require("./Flak")
 local Parts = require("./Parts")
 local Passives = require("./Passives")
+local Sets = require("./Sets")
 local Styles = require("./Styles")
 
 local PartInfo = {}
 
 local KINDS: { [Parts.Kind]: string } = {
-	Cpu = "CPU",
 	Structure = "structure",
 	Movement = "movement part",
-	Joint = "joint",
-	Arm = "arm",
 	Weapon = "weapon",
 	Utility = "utility part",
 }
@@ -30,22 +27,43 @@ local show = PartInfo.number
 function PartInfo.short(id: string): string
 	local part = Parts.list[id]
 	local style = Styles.of(Parts.jobs[id], part.grade)
+	local block = Parts.block[id]
+	if block then
+		return `{block} block`
+	end
 	return `{Grades.names[part.grade]}-Grade {if style.pays then style.name else string.lower(part.kind)}`
 end
 
 function PartInfo.lines(id: string): { string }
 	local part = Parts.list[id]
 	local style = Styles.of(Parts.jobs[id], part.grade)
-	local title = `{Grades.names[part.grade]}-Grade {KINDS[part.kind]}`
+	local block = Parts.block[id]
+	local title = if block then `{block} body block` else `{Grades.names[part.grade]}-Grade {KINDS[part.kind]}`
 	-- The plain style needs no words.
 	local lines = { if style.pays then `{title}, {style.name} style` else title }
+	local set = Sets.of[id]
+	if set then
+		table.insert(lines, `Part of the {set.name} set`)
+	end
+	local others: { string } = {}
+	for _, design in Parts.designs[Parts.first[id]] do
+		if design ~= id then
+			table.insert(others, Parts.list[design].name)
+		end
+	end
+	if #others > 0 then
+		table.insert(lines, `Same stats as {table.concat(others, " and ")}, only the look differs`)
+	end
 	if style.gains then
 		table.insert(lines, `+ {style.gains}`)
 	end
 	if style.pays then
 		table.insert(lines, `- {style.pays}`)
 	end
-	table.insert(lines, `Power {part.power}, health {part.health}, weight {part.weight}`)
+	table.insert(lines, `Power {part.power}, health {part.health}, weight {show(part.weight)}`)
+	if part.counts then
+		table.insert(lines, `Counts as {part.counts} parts toward the part limit`)
+	end
 	if part.speed and part.carry then
 		table.insert(lines, `Speed {show(part.speed)}, carries {show(part.carry)} weight`)
 	end
@@ -125,17 +143,17 @@ function PartInfo.lines(id: string): { string }
 		table.insert(lines, `Soaks up {show(part.shield)} damage for the whole mech`)
 	end
 	if part.gap then
-		table.insert(lines, `Floats {show(part.gap)} studs off the mech and aims all the way around`)
-	end
-	local reach = Aim.joint(id)
-	if reach then
-		table.insert(lines, `Weapons past it aim up to {reach} degrees to the side`)
+		table.insert(lines, `Floats {show(part.gap)} studs off the mech`)
 	end
 	local passive = Passives.of(id)
 	if passive then
 		table.insert(lines, `{passive.name}: {passive.text}`)
 	end
-	local snaps = #part.snaps
+	local snaps = 0
+	for _, snap in part.snaps do
+		-- The side it sits on is taken, unless it is the first block of a mech.
+		snaps += if snap.face ~= part.mount then 1 else 0
+	end
 	table.insert(
 		lines,
 		if snaps == 0

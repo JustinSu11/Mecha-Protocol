@@ -21,6 +21,24 @@ Gait.MOST_LEAN = math.rad(8)
 local BOUNCE, DAMPING = 12, 0.5
 -- The share of a step that a foot spends on the ground. Over half, so a mech always has a foot down.
 local DUTY = 0.6
+-- Legs that go out to the side, such as spider legs, move like the ones in Mech Revolution, traced from video, but reach
+-- less far. Lengths are shares of how high the hip is above the ground. `reach` is the furthest a foot gets from its hip,
+-- and each leg takes a stroke as long as that allows. `stand` and `standAside` are how far out the feet stand in the
+-- middle of a stroke, on the way ahead and to a side. `lift` is how high a foot goes, `bow` how far it swings out on its
+-- way, and `least` the closest it comes to its hip in the air. `snap` is how much a leg stretches or folds early, as a
+-- share of how much longer it is at one end of its stroke. `lag` is how far the back legs are behind the front ones they
+-- step with, as a share of a cycle.
+Gait.SPRAWL = {
+	duty = 0.57,
+	reach = 1.63,
+	stand = 1.1,
+	standAside = 1.02,
+	lift = 0.97,
+	bow = 0.21,
+	least = 0.66,
+	snap = 0.5,
+	lag = 0.18,
+}
 -- How far a foot tips, in radians: toes up when the heel lands and heel up when it pushes off.
 local ROLL = math.rad(25)
 -- The foot is flat between these shares of its time on the ground.
@@ -39,8 +57,8 @@ local BIGGEST_SHAKE = 1
 local SHAKE_REACH = 300
 
 -- How far a mech walks in one full cycle. Its feet stand still on the ground while they carry it.
-function Gait.stride(legLength: number): number
-	return 2 * Gait.STEP * legLength / DUTY
+function Gait.stride(legLength: number, duty: number?): number
+	return 2 * Gait.STEP * legLength / (duty or DUTY)
 end
 
 -- The angle of a pilot's leg after their mech has walked `distance`. `order` is 1 for the first leg, 2 for the next
@@ -75,9 +93,10 @@ end
 -- is, from 0 to 1 of `LIFT`, and how far its toes point up, in radians.
 -- A step starts when the heel lands. The foot stays on the ground and carries the mech, rolls onto its toes, lifts off
 -- slowly, swings forward and comes down fast.
-function Gait.step(phase: number): (number, number, number)
-	if phase < DUTY then
-		local done = phase / DUTY
+function Gait.step(phase: number, onGround: number?): (number, number, number)
+	local duty = onGround or DUTY
+	if phase < duty then
+		local done = phase / duty
 		local roll = 0
 		if done < FLAT_FROM then
 			roll = ROLL * (1 - ease(done / FLAT_FROM))
@@ -86,12 +105,32 @@ function Gait.step(phase: number): (number, number, number)
 		end
 		return 1 - 2 * done, 0, roll
 	end
-	local done = (phase - DUTY) / (1 - DUTY)
+	local done = (phase - duty) / (1 - duty)
 	-- Leaves and lands at the speed of the ground, so the foot never skids.
-	local slope = -2 * (1 - DUTY) / DUTY
+	local slope = -2 * (1 - duty) / duty
 	local square, cube = done * done, done * done * done
 	local reach = 6 * square - 4 * cube - 1 + (2 * cube - 3 * square + done) * slope
 	return reach, math.sin(math.pi * square), ROLL * (2 * ease(done) - 1)
+end
+
+-- Where the foot of a leg that goes out to the side is while it is in the air, besides what `step` says. `folds` is how
+-- much shorter the leg is when it lands than when it lifts, below 0 when it is longer. Returns how high the foot is and
+-- how much further from the hip the leg stretches, in the same unit as `folds` and `hip`, how high the hip is. Last is
+-- how far it swings aside, around the way it steps.
+-- A back leg lifts stretched out, swings wide and folds in. A front leg lifts folded, tucks in and kicks out.
+function Gait.sprawl(phase: number, folds: number, hip: number): (number, number, number)
+	local sprawl = Gait.SPRAWL
+	if phase < sprawl.duty then
+		return 0, 0, 0
+	end
+	local done = (phase - sprawl.duty) / (1 - sprawl.duty)
+	local up = math.sin(math.pi * done)
+	return sprawl.lift * hip * up, sprawl.snap * folds * math.sin(2 * math.pi * done), sprawl.bow * hip * up
+end
+
+-- How far from its hip a leg can put its ankle when it slides all the way out.
+function Gait.longest(thigh: number, shin: number): number
+	return (thigh + shin) * (1 + STRETCH)
 end
 
 -- How a leg folds to put its ankle `distance` from its hip. Returns the angle between the thigh and the line from hip

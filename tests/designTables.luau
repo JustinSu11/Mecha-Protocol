@@ -4,6 +4,7 @@
 local fs = require("@lune/fs")
 
 local Achievements = require("../src/shared/Achievements")
+local BuildRules = require("../src/shared/BuildRules")
 local Contracts = require("../src/shared/Contracts")
 local Crates = require("../src/shared/Crates")
 local GameConfig = require("../src/shared/GameConfig")
@@ -98,12 +99,13 @@ for _, row in tableOf({ "Crate", "Price, in Scrap from decent fights" }) do
 	same(`The price of a {row[1]}`, crateOf[row[1]].price, if price then numberIn(price) else nil)
 end
 
--- Part prices. Structure parts cost half.
+-- Part prices. Ram plates, thrusters and hover stabilizers cost half.
+local HALF: { [string]: boolean } = { RamPlate = true, Thruster = true, HoverStabilizer = true }
 for _, row in tableOf({ "Grade", "Price in Scrap" }) do
 	local grade, price = numberIn(row[1]), numberIn(row[2])
 	for id, part in Parts.list do
-		if part.grade == grade then
-			local wanted = if part.kind == "Structure" then price / 2 else price
+		if part.grade == grade and not BuildRules.FREE[id] then
+			local wanted = if HALF[Parts.jobs[id]] then price / 2 else price
 			same(`The price of a {id}`, PartPrices.buy(id), wanted)
 			same(`What a {id} sells for`, PartPrices.sell(id), wanted / 4)
 		end

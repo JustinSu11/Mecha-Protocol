@@ -1,11 +1,13 @@
 --!strict
 -- An offer: the whole card is the buy button, with a big picture, a name and a price at its foot. Justin approved it on
 -- 2026-12-21, after the shops of Brawl Stars, Blade Ball and Pet Simulator 99. Slow sun rays turn behind
--- the picture.
+-- the picture. A screen moves the rest with OfferMotion.
+local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local BuyText = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("BuyText"))
 local BuyButton = require(script.Parent:WaitForChild("BuyButton"))
+local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
 local UiImages = require(script.Parent:WaitForChild("UiImages"))
 
@@ -14,9 +16,19 @@ local OfferCard = {}
 export type Tint = "Steel" | "Blue" | "Gold" | "Teal" | "Red"
 export type Offer = {
 	button: TextButton,
-	-- PartPreview fills it.
+	rays: ImageLabel,
+	-- Holds the rays, a glow and the picture, and cuts off what falls in from above. PartPreview fills the view.
+	art: Frame,
+	glow: UIScale,
 	view: ViewportFrame,
 	name: TextLabel,
+	-- The strip with the price.
+	foot: Frame,
+	-- For the animations: the sizes of the strip, the star and the ribbon, and a light that crosses the strip.
+	footScale: UIScale,
+	starScale: UIScale,
+	ribbonScale: UIScale,
+	shine: () -> (),
 	paint: (tint: Tint) -> (),
 	setPrice: (price: string, currency: BuyText.Currency) -> (),
 	-- Words at the foot in place of a price: grey, such as "SOLD OUT", or orange for something to do that is free.
@@ -25,7 +37,7 @@ export type Offer = {
 	setDetail: (text: string) -> (),
 	-- The red star, such as "SAVE" and "24%". Nothing hides it. Only true numbers go on it.
 	setSticker: (small: string?, big: string?) -> (),
-	-- The one best offer on a screen: a red ribbon on top, and the picture bobs.
+	-- The one best offer on a screen: a red ribbon on top, and brighter rays.
 	setBest: (isBest: boolean) -> (),
 }
 
@@ -44,12 +56,13 @@ local LIP, CORNER, RIM = 8, 10, 3
 -- The price at the foot takes this much of the card's height.
 local FOOT = 0.235
 local HOVER, HOVER_TIME = 1.03, 0.09
--- The best offer's picture moves this far up and down, as a share of the card, in this many seconds.
-local BOB, BOB_TIME = 0.025, 1.3
--- The star is this wide, as a share of the card's width.
-local STAR = 0.36
+-- Where the picture belongs on the card.
+OfferCard.VIEW = UDim2.fromScale(0.5, 0.17)
+-- The star is this wide, as a share of the card's width, and its middle is here, so the next card never covers it.
+local STAR, STAR_AT = 0.36, 0.82
 -- How see-through the rays are, and how many seconds one turn takes. They fade out before the edge of the card.
-local RAYS_FADE, RAYS_TIME = 0.72, 40
+local RAYS_FADE, RAYS_TIME = 0.72, 24
+local BEST_RAYS_FADE = 0.35
 
 local function box(parent: Instance, name: string): Frame
 	local frame = Instance.new("Frame")
@@ -57,6 +70,26 @@ local function box(parent: Instance, name: string): Frame
 	frame.BorderSizePixel = 0
 	frame.Parent = parent
 	return frame
+end
+
+-- Sun rays that turn slowly around a point of `parent`, or stand still for players who asked for less movement.
+function OfferCard.rays(parent: Instance, position: UDim2): ImageLabel
+	local rays = Instance.new("ImageLabel")
+	rays.Name = "Rays"
+	rays.AnchorPoint = Vector2.new(0.5, 0.5)
+	rays.Position = position
+	rays.Size = UDim2.fromScale(1, 1)
+	rays.SizeConstraint = Enum.SizeConstraint.RelativeXX
+	rays.BackgroundTransparency = 1
+	rays.Image = UiImages.icon("OfferRays") or ""
+	rays.ImageTransparency = RAYS_FADE
+	rays.Parent = parent
+	if not GuiService.ReducedMotionEnabled then
+		TweenService:Create(rays, TweenInfo.new(RAYS_TIME, Enum.EasingStyle.Linear, Enum.EasingDirection.In, -1), {
+			Rotation = 360,
+		}):Play()
+	end
+	return rays
 end
 
 function OfferCard.create(parent: Instance, order: number): Offer
@@ -81,19 +114,13 @@ function OfferCard.create(parent: Instance, order: number): Offer
 	BuyButton.corner(face, CORNER)
 	Ui.stroke(face, INK, RIM)
 	local gradient = BuyButton.gloss(face, ColorSequence.new(Color3.new(1, 1, 1)))
-	local rays = Instance.new("ImageLabel")
-	rays.Name = "Rays"
-	rays.AnchorPoint = Vector2.new(0.5, 0.5)
-	rays.Position = UDim2.fromScale(0.5, 0.45)
-	rays.Size = UDim2.fromScale(1, 1)
-	rays.SizeConstraint = Enum.SizeConstraint.RelativeXX
-	rays.BackgroundTransparency = 1
-	rays.Image = UiImages.icon("OfferRays") or ""
-	rays.ImageTransparency = RAYS_FADE
-	rays.Parent = face
-	TweenService:Create(rays, TweenInfo.new(RAYS_TIME, Enum.EasingStyle.Linear, Enum.EasingDirection.In, -1), {
-		Rotation = 360,
-	}):Play()
+	local art = box(face, "Art")
+	art.Size = UDim2.fromScale(1, 1)
+	art.BackgroundTransparency = 1
+	art.ClipsDescendants = true
+	local rays = OfferCard.rays(art, UDim2.fromScale(0.5, 0.45))
+	local glow = OfferMotion.glow(art, UDim2.fromScale(0.5, 0.45), Enum.SizeConstraint.RelativeXX)
+	glow.Scale = 0
 	local line = box(face, "Line")
 	line.Position = UDim2.fromOffset(2, 2)
 	line.Size = UDim2.new(1, -4, 1, -4)
@@ -104,11 +131,11 @@ function OfferCard.create(parent: Instance, order: number): Offer
 	local view = Instance.new("ViewportFrame")
 	view.BackgroundTransparency = 1
 	view.AnchorPoint = Vector2.new(0.5, 0)
-	view.Position = UDim2.fromScale(0.5, 0.17)
+	view.Position = OfferCard.VIEW
 	view.Size = UDim2.new(1, -4, 1 - FOOT - 0.17, 0)
 	view.Ambient = Color3.fromHex("#c8d2dc")
 	view.LightColor = Color3.new(1, 1, 1)
-	view.Parent = face
+	view.Parent = art
 	local name = BuyButton.letters(face, 20, INK)
 	name.FontFace = Font.new(Font.fromEnum(Enum.Font.Oswald).Family, Enum.FontWeight.Bold)
 	name.Position = UDim2.fromScale(0, 0.04)
@@ -116,24 +143,26 @@ function OfferCard.create(parent: Instance, order: number): Offer
 
 	local detail = BuyButton.letters(face, 14, INK)
 	detail.AnchorPoint = Vector2.new(0, 1)
-	detail.Position = UDim2.fromScale(0, 1 - FOOT - 0.01)
+	detail.Position = UDim2.new(0, 0, 1 - FOOT, -4)
+	detail.TextYAlignment = Enum.TextYAlignment.Bottom
 	detail.Size = UDim2.fromScale(1, 0.08)
 	detail.ZIndex = 2
 
 	local foot = box(face, "Foot")
-	foot.AnchorPoint = Vector2.new(0, 1)
-	foot.Position = UDim2.fromScale(0, 1)
+	foot.AnchorPoint = Vector2.new(0.5, 1)
+	foot.Position = UDim2.fromScale(0.5, 1)
 	foot.Size = UDim2.fromScale(1, FOOT)
 	local footGloss = BuyButton.gloss(foot, BuyButton.GLOSS)
 	BuyButton.corner(foot, CORNER)
 	Ui.stroke(foot, BuyButton.RIM, 2)
 	local price = BuyButton.letters(foot, 24, BuyButton.RIM)
 	price.Size = UDim2.fromScale(1, 1)
+	local shine = OfferMotion.shine(foot, CORNER)
 
 	-- Three squares turned against each other make a star with twelve points.
 	local star = box(plate, "Star")
 	star.AnchorPoint = Vector2.new(0.5, 0.5)
-	star.Position = UDim2.fromScale(0.9, 0.33)
+	star.Position = UDim2.fromScale(STAR_AT, 0.33)
 	star.Size = UDim2.fromScale(STAR, STAR)
 	star.SizeConstraint = Enum.SizeConstraint.RelativeXX
 	star.BackgroundTransparency = 1
@@ -153,7 +182,9 @@ function OfferCard.create(parent: Instance, order: number): Offer
 	said.Rotation = 9
 
 	local ribbon = box(plate, "Ribbon")
-	ribbon.Position = UDim2.new(0, -6, -0.05, 0)
+	-- It sits on the card's upper edge, so it never covers the name, not even on the small cards of a phone.
+	ribbon.AnchorPoint = Vector2.new(0.5, 1)
+	ribbon.Position = UDim2.new(0.5, 0, 0, RIM)
 	ribbon.Size = UDim2.new(1, 12, 0.1, 0)
 	BuyButton.gloss(ribbon, ColorSequence.new(Color3.fromHex("#ff5a4d"), Color3.fromHex("#d11f26")))
 	BuyButton.corner(ribbon, 4)
@@ -172,7 +203,7 @@ function OfferCard.create(parent: Instance, order: number): Offer
 		name.TextSize = math.max(math.floor(math.min(size.X * 0.15, size.Y * 0.12)), 12)
 		price.TextSize = math.max(math.floor(math.min(size.Y * FOOT * 0.62, size.X * 0.2)), 14)
 		price.Text = words or BuyButton.price(cost, currency, price.TextSize)
-		detail.TextSize = math.max(math.floor(math.min(size.X * 0.075, size.Y * 0.055)), 11)
+		detail.TextSize = math.max(math.floor(math.min(size.X * 0.075, size.Y * 0.055)), 12)
 		best.TextSize = math.max(math.floor(size.Y * 0.06), 11)
 		local wide = size.X * STAR
 		said.Text = `<font size="{math.max(math.floor(wide * 0.18), 9)}">{small or ""}</font>\n`
@@ -208,11 +239,18 @@ function OfferCard.create(parent: Instance, order: number): Offer
 	end)
 	button.Parent = parent
 
-	local bobbing: Tween? = nil
 	return {
 		button = button,
+		rays = rays,
+		art = art,
+		glow = glow,
 		view = view,
 		name = name,
+		foot = foot,
+		footScale = OfferMotion.scale(foot),
+		starScale = OfferMotion.scale(star),
+		ribbonScale = OfferMotion.scale(ribbon),
+		shine = shine,
 		paint = function(tint: Tint)
 			local colors = TINTS[tint]
 			gradient.Color = ColorSequence.new(colors.top, colors.bottom)
@@ -238,19 +276,7 @@ function OfferCard.create(parent: Instance, order: number): Offer
 		end,
 		setBest = function(isBest: boolean)
 			ribbon.Visible = isBest
-			if isBest and not bobbing then
-				local tween = TweenService:Create(
-					view,
-					TweenInfo.new(BOB_TIME, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
-					{ Position = UDim2.fromScale(0.5, 0.17 - BOB) }
-				)
-				tween:Play()
-				bobbing = tween
-			elseif not isBest and bobbing then
-				bobbing:Cancel()
-				bobbing = nil
-				view.Position = UDim2.fromScale(0.5, 0.17)
-			end
+			rays.ImageTransparency = if isBest then BEST_RAYS_FADE else RAYS_FADE
 		end,
 	}
 end

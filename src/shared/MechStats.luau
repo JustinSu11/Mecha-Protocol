@@ -20,7 +20,7 @@ local MechStats = {}
 -- Hold is how hard it holds its course. At 1 it speeds up, stops and resists a push at the normal rate.
 -- Heft is how heavy it is for what carries it: 1 for the starter mech, more with more weight on each leg or wheel.
 -- A mech with more heft starts and stops slower, and its body bounces slower and deeper.
--- Height is how far the CPU's middle sits above the ground.
+-- Height is how far the middle of the grid sits above the ground.
 -- Balance is 1 for a mech that stands steady, and less for one that is too tall for how far apart its feet are.
 -- The feet are the box around everything that stands on the ground, from its lowest to its highest corner.
 export type Steer = "car" | "tank" | "strafe"
@@ -46,11 +46,17 @@ export type Stats = {
 	hold: number,
 	heft: number,
 	balance: number,
+	-- How far apart its feet stand, front to back or side to side, whichever is less, for each stud that the middle of its
+	-- weight is above the ground. A tall or narrow mech has less, and gets knocked over more easily.
+	stance: number,
 	height: number,
 	-- How far a mech on nothing but hover pads floats above the ground, wherever the pads sit. 0 for anything else.
 	hoverGap: number,
 	feetLow: MechLayout.Vec,
 	feetHigh: MechLayout.Vec,
+	-- The box around everything that bounces with its steps, which is all but its movement parts.
+	bodyLow: MechLayout.Vec,
+	bodyHigh: MechLayout.Vec,
 }
 
 -- However far over, a mech keeps this share of its speed, so weight never stops it completely.
@@ -62,6 +68,8 @@ local MAX_TURN_RATE = 2
 -- The middle of a mech's weight can be this many times as high as its feet stand apart, front to back or side to side,
 -- before it gets top-heavy. A higher one holds its course worse, down to the least balance.
 local TALLEST, LEAST_BALANCE = 5, 0.6
+-- The least and most a Stance stat can be.
+local LEAST_STANCE, MOST_STANCE = 0.2, 2
 -- Studs of air under a mech on hover pads.
 MechStats.HOVER_GAP = 8
 local MAX_PUSH = 80
@@ -85,6 +93,7 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?, known: { 
 	local spots = known or MechLayout.place(build)
 	local keptParts: BuildRules.Build, keptSpots: { MechLayout.Spot } = {}, {}
 	local feet: BuildRules.Build, feetSpots: { MechLayout.Spot } = {}, {}
+	local body: BuildRules.Build, bodySpots: { MechLayout.Spot } = {}, {}
 	local weight, carry, spread = 0, 0, 1
 	local speed = math.huge
 	local pushX, pushY, pushZ, turn = 0, 0, 0, 0
@@ -115,6 +124,10 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?, known: { 
 		shared += if part.shares then 1 else 0
 		table.insert(keptParts, placed)
 		table.insert(keptSpots, spots[index])
+		if part.kind ~= "Movement" then
+			table.insert(body, placed)
+			table.insert(bodySpots, spots[index])
+		end
 		weight += part.weight
 		raised += part.weight * spots[index].position.y
 		if part.thrust then
@@ -161,6 +174,10 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?, known: { 
 		carry += lostCarry
 	end
 	local low, high = MechLayout.bounds(keptParts, keptSpots)
+	local bodyLow, bodyHigh = low, high
+	if #body > 0 then
+		bodyLow, bodyHigh = MechLayout.bounds(body, bodySpots)
+	end
 	local push = math.sqrt(pushX ^ 2 + pushZ ^ 2) / weight
 	local limit = if push > MAX_PUSH then MAX_PUSH / push else 1
 	local spin = turn / weight * SPIN_SCALE * steady
@@ -171,11 +188,13 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?, known: { 
 	if moving > 0 and hovering == moving then
 		hold = math.max(drift / hovering, if steady < 1 then STEADIED else 0)
 	end
-	local feetLow, feetHigh, balance = low, high, 1
+	local feetLow, feetHigh, balance, stance = low, high, 1, 1
 	if moving > 0 then
 		feetLow, feetHigh = MechLayout.bounds(feet, feetSpots)
-		local stance = math.min(feetHigh.x - feetLow.x, feetHigh.z - feetLow.z)
-		balance = math.clamp(stance * TALLEST / (raised / weight - low.y), LEAST_BALANCE, 1)
+		local apart = math.min(feetHigh.x - feetLow.x, feetHigh.z - feetLow.z)
+		local steadiness = apart / (raised / weight - low.y)
+		balance = math.clamp(steadiness * TALLEST, LEAST_BALANCE, 1)
+		stance = math.clamp(steadiness, LEAST_STANCE, MOST_STANCE)
 		hold *= firm / moving * balance
 	end
 	if Passives.count(build, "Anchor", attached) > 0 then
@@ -197,11 +216,14 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?, known: { 
 		hold = hold,
 		heft = 1,
 		balance = balance,
+		stance = stance,
 		height = -low.y,
 		-- Justin chose on 2026-12-21 that hover pads too heavy for what they carry sink to the ground, as in Robocraft.
 		hoverGap = if moving > 0 and hovering == moving and weight <= carry then MechStats.HOVER_GAP else 0,
 		feetLow = feetLow,
 		feetHigh = feetHigh,
+		bodyLow = bodyLow,
+		bodyHigh = bodyHigh,
 		crouch = moving > 0 and legs == moving,
 		steer = if moving == 0 or wheels + tracks < moving then "strafe" elseif tracks > 0 then "tank" else "car",
 	}

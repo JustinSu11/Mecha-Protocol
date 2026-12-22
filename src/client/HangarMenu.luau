@@ -1,5 +1,6 @@
 --!strict
--- The windows of the hangar: a button at the left edge for each, and one window open at a time.
+-- The windows of the hangar: a button at the left edge for each, and one window open at a time. On a phone the buttons
+-- fold into one hamburger button.
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -25,6 +26,8 @@ export type Menu = {
 	side: Frame,
 	split: (on: boolean, onRight: boolean?) -> (),
 	isShown: () -> boolean,
+	-- Whether the player could open it now. Its button may still be folded away.
+	canOpen: () -> boolean,
 	show: () -> (),
 	hide: () -> (),
 	-- Call often. The button only shows if it is wanted, the mech is docked and no other window is open.
@@ -62,6 +65,16 @@ local SHOP_NAME, SHOP_RIGHT = 74, 212
 local SHOP_FADE = 0.75
 -- The room inside the shop's list and around the panel of a page.
 local SHOP_INSET, PAGE_GAP = 14, 10
+
+-- Puts each window in the part of the screen that is free, in pixels from the bottom.
+local fitWindows: { (foot: number) -> () } = {}
+
+-- Keeps this many pixels at the bottom of the screen free of windows, for a bar that has to stay in view.
+function HangarMenu.setFoot(pixels: number)
+	for _, fit in fitWindows do
+		fit(pixels)
+	end
+end
 
 -- Closes whichever window is open.
 function HangarMenu.close()
@@ -135,9 +148,174 @@ function HangarMenu.edgeButton(parent: Instance, text: string): TextButton
 	return button
 end
 
+-- A button that folds away on a phone. `place` puts it where it goes on a bigger screen.
+type Edge = { button: TextButton, order: number, isWanted: boolean, place: () -> () }
+local edges: { Edge } = {}
+type Fold = { gui: ScreenGui, burger: TextButton, dot: Frame, bars: { Frame }, back: Frame }
+local fold: Fold? = nil
+local isUnfolded = false
+-- The bars of the hamburger button, and the room around the open buttons.
+local BAR_WIDTH, BAR_HEIGHT, BAR_GAP, FOLD_PAD = 22, 3, 7, 5
+
+local function isPiloting(): boolean
+	local mechs = workspace:FindFirstChild("Mechs")
+	local mech = mechs and mechs:FindFirstChild(tostring(Players.LocalPlayer.UserId))
+	return mech ~= nil and mech:GetAttribute("Piloted") == true
+end
+
+-- Whether something behind the folded buttons is new: an invite on a button, or stock in the shop.
+local function hasNews(shown: { Edge }): boolean
+	for _, edge in shown do
+		local dot = edge.button:FindFirstChild("New")
+		if dot and dot:IsA("GuiObject") and dot.Visible then
+			return true
+		end
+	end
+	for _, isNew in news do
+		if isNew then
+			return true
+		end
+	end
+	return false
+end
+
+-- Shows and places every button that folds.
+local function arrange()
+	local made = fold
+	if not made then
+		return
+	end
+	local screen = made.gui.AbsoluteSize
+	local isFolded, piloting = EdgeColumn.folds(screen.X, screen.Y), isPiloting()
+	local shown: { Edge } = {}
+	for _, edge in edges do
+		if edge.isWanted then
+			table.insert(shown, edge)
+		end
+	end
+	isUnfolded = isUnfolded and isFolded and #shown > 0
+	for _, edge in edges do
+		edge.button.Visible = edge.isWanted and (isUnfolded or not isFolded)
+		if not isFolded then
+			edge.place()
+		end
+	end
+	made.burger.Visible = isFolded and #shown > 0
+	made.back.Visible = isUnfolded
+	if not isFolded then
+		return
+	end
+	local burger = EdgeColumn.burger(screen.Y, piloting)
+	made.burger.Position = UDim2.fromOffset(burger.x, burger.y)
+	made.dot.Visible = not isUnfolded and hasNews(shown)
+	-- Three bars, or an X while it is open.
+	for at, bar in made.bars do
+		bar.Position = UDim2.new(0.5, 0, 0.5, if isUnfolded then 0 else (at - 2) * BAR_GAP)
+		bar.Rotation = if not isUnfolded then 0 elseif at == 1 then 45 else -45
+		bar.Visible = at ~= 2 or not isUnfolded
+	end
+	if not isUnfolded then
+		return
+	end
+	table.sort(shown, function(a: Edge, b: Edge)
+		return a.order < b.order
+	end)
+	local half = EdgeColumn.HEIGHT / 2
+	local low, high = Vector2.new(math.huge, math.huge), Vector2.zero
+	for at, edge in shown do
+		local spot = EdgeColumn.folded(at, screen.X, screen.Y, piloting)
+		edge.button.AnchorPoint = Vector2.new(0, 0.5)
+		edge.button.Position = UDim2.fromOffset(spot.x, spot.y)
+		edge.button.Size = UDim2.fromOffset(EdgeColumn.WIDTH, EdgeColumn.HEIGHT)
+		low = low:Min(Vector2.new(spot.x, spot.y - half))
+		high = high:Max(Vector2.new(spot.x + EdgeColumn.WIDTH, spot.y + half))
+	end
+	made.back.Position = UDim2.fromOffset(low.X - FOLD_PAD, low.Y - FOLD_PAD)
+	made.back.Size = UDim2.fromOffset(high.X - low.X + 2 * FOLD_PAD, high.Y - low.Y + 2 * FOLD_PAD)
+end
+
+-- Makes the hamburger button, with the panel that goes behind the open buttons.
+local function makeFold(): Fold
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "FoldedMenu"
+	-- Behind the buttons themselves.
+	gui.DisplayOrder = 1
+	gui.ResetOnSpawn = false
+	local back = ShopUi.panel(gui)
+	-- Taps between the buttons must not fire the mech's weapons.
+	back.Active = true
+	back.Visible = false
+	local burger = HangarMenu.edgeButton(gui, "")
+	burger.Name = "Menu"
+	burger.Size = UDim2.fromOffset(EdgeColumn.HEIGHT, EdgeColumn.HEIGHT)
+	burger.Visible = false
+	local padding = burger:FindFirstChildOfClass("UIPadding")
+	if padding then
+		padding:Destroy()
+	end
+	local bars: { Frame } = {}
+	for at = 1, 3 do
+		local bar = Instance.new("Frame")
+		bar.AnchorPoint = Vector2.new(0.5, 0.5)
+		bar.Size = UDim2.fromOffset(BAR_WIDTH, BAR_HEIGHT)
+		bar.BackgroundColor3 = ShopUi.colors.rust
+		bar.BorderSizePixel = 0
+		bar.Parent = burger
+		bars[at] = bar
+	end
+	local dot = Instance.new("Frame")
+	dot.Name = "New"
+	dot.AnchorPoint = Vector2.new(0.5, 0.5)
+	dot.Position = UDim2.new(1, -4, 0, 4)
+	dot.Size = UDim2.fromOffset(12, 12)
+	dot.BackgroundColor3 = ShopUi.colors.bad
+	dot.Visible = false
+	ShopUi.corner(dot, 999)
+	ShopUi.stroke(dot, ShopUi.colors.ink, 2)
+	dot.Parent = burger
+	burger.Activated:Connect(function()
+		isUnfolded = not isUnfolded
+		UiSounds.play(if isUnfolded then "Open" else "Close")
+		arrange()
+	end)
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange)
+	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	return { gui = gui, burger = burger, dot = dot, bars = bars, back = back }
+end
+
+-- Adds a button that folds away on a phone, in `order` from the first. Call what it returns to show or hide the button.
+function HangarMenu.addEdge(button: TextButton, order: number, place: () -> ()): (isWanted: boolean) -> ()
+	fold = fold or makeFold()
+	local edge: Edge = { button = button, order = order, isWanted = false, place = place }
+	button.Visible = false
+	table.insert(edges, edge)
+	button.Destroying:Connect(function()
+		local at = table.find(edges, edge)
+		if at then
+			table.remove(edges, at)
+		end
+	end)
+	-- Picking one folds the rest away again.
+	button.Activated:Connect(function()
+		isUnfolded = false
+		arrange()
+	end)
+	return function(isWanted: boolean)
+		edge.isWanted = isWanted
+		arrange()
+	end
+end
+
 -- `slot` is the row of the button in `EdgeColumn`, counted down from the middle. A `wide` window has room for
 -- several shop cards side by side on a big screen. A `shop` window fills the screen and has the shop's tabs.
-function HangarMenu.create(name: string, slot: number, wide: boolean?, shop: boolean?): Menu
+-- `place` puts the button somewhere else on a screen where the buttons don't fold.
+function HangarMenu.create(
+	name: string,
+	slot: number,
+	wide: boolean?,
+	shop: boolean?,
+	place: ((toggle: TextButton, screen: Vector2) -> ())?
+): Menu
 	local player = Players.LocalPlayer
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
 	local gui = Instance.new("ScreenGui")
@@ -146,11 +324,25 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?, shop: boo
 	gui.DisplayOrder = 2
 	gui.ResetOnSpawn = false
 	local toggle = HangarMenu.edgeButton(gui, string.upper(name))
+	local canOpen = false
+	local setWanted = HangarMenu.addEdge(toggle, slot, function()
+		if place then
+			place(toggle, gui.AbsoluteSize)
+			return
+		end
+		local piloting = isPiloting()
+		local row = if piloting then EdgeColumn.pilotRow(slot) else slot
+		toggle.Position = UDim2.fromOffset(10, EdgeColumn.middle(row, gui.AbsoluteSize.Y, piloting))
+	end)
 	local window = ShopUi.window(gui, name)
 	local frame = window.frame
 	frame.AnchorPoint = Vector2.new(0.5, 0.5)
-	frame.Position = UDim2.fromScale(0.5, 0.5)
-	frame.Size = if shop then UDim2.fromScale(1, 1) else UDim2.new(1, -20, 1, -20)
+	local function fitWindow(foot: number)
+		frame.Position = UDim2.new(0.5, 0, 0.5, -foot / 2)
+		frame.Size = if shop then UDim2.new(1, 0, 1, -foot) else UDim2.new(1, -20, 1, -20 - foot)
+	end
+	fitWindow(0)
+	table.insert(fitWindows, fitWindow)
 	frame.Visible = false
 	if shop then
 		-- The shop is a bar across the top with its cards over the hangar, not a box.
@@ -223,6 +415,9 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?, shop: boo
 		isShown = function()
 			return frame.Visible
 		end,
+		canOpen = function()
+			return canOpen
+		end,
 		show = function()
 			if not opened then
 				opened, hideOpened, isShopOpen = frame, hide, shop == true
@@ -238,16 +433,12 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?, shop: boo
 			local allowed = mech ~= nil and mech:GetAttribute("InMatch") ~= true and (whilePiloting or not piloting)
 			-- The builder turns prompts off while it is open.
 			local free = allowed and ProximityPromptService.Enabled
-			local row = if piloting then EdgeColumn.pilotRow(slot) else slot
-			local height = gui.AbsoluteSize.Y
-			local isRight, y = EdgeColumn.isRight(row, height, piloting), EdgeColumn.middle(row, height, piloting)
-			toggle.AnchorPoint = Vector2.new(if isRight then 1 else 0, 0.5)
-			toggle.Position = if isRight then UDim2.new(1, -10, 0, y) else UDim2.fromOffset(10, y)
 			-- A tucked window waits for the scene in front of it, which also turns prompts off.
 			if not free and tucked ~= frame then
 				hide()
 			end
-			toggle.Visible = free and wanted and not opened and not HangarMenu.showsResults()
+			canOpen = free and wanted and not opened and not HangarMenu.showsResults()
+			setWanted(canOpen)
 		end,
 	}
 end

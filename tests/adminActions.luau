@@ -10,7 +10,7 @@ local function ok(raw: { [string]: any }): boolean
 end
 
 -- Giving: a real part or crate, a whole count of at least 1 and at most the cap for its kind.
-assert(ok({ action = "give", target = JUSTIN, kind = "Part", id = "JunkCpu", count = 1 }))
+assert(ok({ action = "give", target = JUSTIN, kind = "Part", id = "JunkCannon", count = 1 }))
 assert(ok({ action = "give", target = JUSTIN, kind = "Crate", id = "Kingpin", count = 100 }))
 assert(ok({ action = "give", target = JUSTIN, kind = "Scrap", count = 10000000 }))
 assert(not ok({ action = "give", target = JUSTIN, kind = "Part", id = "NoSuchPart", count = 1 }), "a made-up part")

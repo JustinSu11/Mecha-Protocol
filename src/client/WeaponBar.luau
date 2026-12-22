@@ -7,9 +7,11 @@ local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local WeaponPick = require(Shared:WaitForChild("WeaponPick"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
+local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local WeaponBar = {}
@@ -34,7 +36,7 @@ local RING, PICKED_RING, KEY_HEIGHT = 2, 3, 20
 local PC_BOTTOM, PHONE_TOP, PHONE_RIGHT = 14, 62, 10
 -- The least room at a side of the screen, and between two circles, when many kinds move closer together.
 local EDGE, GAP = 24, 8
--- Below this screen height the phone layout is used.
+-- Below this screen height the row always goes to the top, as on a phone.
 local PHONE_HEIGHT = 500
 
 type Tile = {
@@ -57,9 +59,47 @@ function WeaponBar.start()
 	gui.Name = "WeaponBar"
 	gui.ResetOnSpawn = false
 	local row = Instance.new("Frame")
+	-- The ADMIN button finds it by this name to keep clear of it.
+	row.Name = "Kinds"
 	row.BackgroundTransparency = 1
+	row.Visible = false
 	row.Parent = gui
-	gui.Parent = player:WaitForChild("PlayerGui")
+	local playerGui = player:WaitForChild("PlayerGui")
+	gui.Parent = playerGui
+
+	-- The left and right edge of a piece of another screen. It also counts while a window hides it, so the row stays.
+	local function edges(screen: string, name: string): (number?, number?)
+		local found = playerGui:FindFirstChild(screen)
+		local piece = found and found:FindFirstChild(name)
+		if not piece or not piece:IsA("GuiObject") or piece.AbsoluteSize.X == 0 then
+			return nil, nil
+		end
+		local left = piece.AbsolutePosition.X - gui.AbsolutePosition.X
+		return left, left + piece.AbsoluteSize.X
+	end
+	-- Where the match lines at the top left end, to the right and down.
+	local function lines(): (number, number)
+		local hud = playerGui:FindFirstChild("MatchHud")
+		local plate = hud and hud:FindFirstChild("MatchPlate", true)
+		if not plate or not plate:IsA("GuiObject") or not plate.Visible then
+			return 0, 0
+		end
+		local corner = plate.AbsolutePosition - gui.AbsolutePosition + plate.AbsoluteSize
+		return corner.X, corner.Y
+	end
+	-- At the bottom, between the Power at the left and the dials at the right. Nothing where the row goes to the top: on
+	-- a low screen, on a touch screen, which has the Power in the middle, and where it has no room between them.
+	local function atBottom(count: number): (number?, number)
+		local screen = gui.AbsoluteSize
+		if screen.Y < PHONE_HEIGHT or UserInputService.PreferredInput == Enum.PreferredInput.Touch then
+			return nil, 0
+		end
+		local _, power = edges("MatchHud", "PowerPanel")
+		local dials = edges("AbilityDials", "Dials")
+		local left = if power then power + GAP else EDGE
+		local right = if dials then dials - GAP else screen.X - EDGE
+		return WeaponPick.between(count, PC_WIDTH, PC_CIRCLE + GAP, left, right, screen.X)
+	end
 
 	local tiles: { Tile } = {}
 	local kinds: { string } = {}
@@ -93,9 +133,8 @@ function WeaponBar.start()
 		view.Position = UDim2.fromScale(0.5, 0.5)
 		view.Size = UDim2.fromScale(0.8, 0.8)
 		local name = Ui.label(button, "", 13, Ui.fonts.title)
-		name.AnchorPoint = Vector2.new(0, 1)
-		name.Position = UDim2.fromScale(0, 1)
-		name.Size = UDim2.new(1, 0, 0, 16)
+		name.AnchorPoint = Vector2.new(0.5, 1)
+		name.Position = UDim2.fromScale(0.5, 1)
 		name.TextXAlignment = Enum.TextXAlignment.Center
 		name.TextWrapped = false
 		Ui.outline(name)
@@ -157,19 +196,31 @@ function WeaponBar.start()
 			wanted = nil
 		end
 		local firing = WeaponPick.firing(kinds, wanted or mech:GetAttribute("Weapon"))
-		local small = gui.AbsoluteSize.Y < PHONE_HEIGHT
+		local bottomLeft, bottomWide = atBottom(#kinds)
+		local small = bottomLeft == nil
 		local usual = if small then PHONE_WIDTH else PC_WIDTH
-		local room = gui.AbsoluteSize.X - EDGE - (if small then PHONE_RIGHT else EDGE)
-		local wide = WeaponPick.width(#kinds, usual, room)
+		local right = if small then PHONE_RIGHT else EDGE
+		local linesRight, linesBottom = lines()
+		if small then
+			-- The row stops before the pilot's buttons that reach as high as it does.
+			for _, box in TouchButtons.boxes(gui.AbsolutePosition) do
+				if box.top < math.max(PHONE_TOP, linesBottom) + PICKED_RING + PHONE_CIRCLE + PHONE_NAME + GAP then
+					right = math.max(right, gui.AbsoluteSize.X - box.left + GAP)
+				end
+			end
+		end
+		local room = gui.AbsoluteSize.X - EDGE - right
+		local wide = if small then WeaponPick.width(#kinds, usual, room) else bottomWide
 		local circle = math.min(if small then PHONE_CIRCLE else PC_CIRCLE, wide - GAP)
 		local tall = PICKED_RING + circle + (if small then PHONE_NAME else PC_NAME)
 		row.Size = UDim2.fromOffset(#kinds * wide, tall)
 		if small then
 			row.AnchorPoint = Vector2.new(1, 0)
-			row.Position = UDim2.new(1, -PHONE_RIGHT, 0, PHONE_TOP)
+			local left = gui.AbsoluteSize.X - right - #kinds * wide
+			row.Position = UDim2.new(1, -right, 0, WeaponPick.below(PHONE_TOP, left, linesRight, linesBottom))
 		else
-			row.AnchorPoint = Vector2.new(0.5, 1)
-			row.Position = UDim2.new(0.5, 0, 1, -PC_BOTTOM)
+			row.AnchorPoint = Vector2.new(0, 1)
+			row.Position = UDim2.new(0, bottomLeft or 0, 1, -PC_BOTTOM)
 		end
 		for at, kind in kinds do
 			local made = tiles[at] or tile(at)
@@ -193,7 +244,9 @@ function WeaponBar.start()
 			made.ring.Thickness = if picked then PICKED_RING else RING
 			made.name.Text = `{string.upper(WeaponPick.label(kind))} ×{count}`
 			-- Closer together the names would run into each other, so only the picked kind keeps its own.
+			-- It has the width of the design, also over a narrower picture.
 			made.name.Visible = picked or wide == usual
+			made.name.Size = UDim2.fromOffset(usual, 16)
 			made.name.TextSize = if small then 11 else 13
 			made.name.TextColor3 = if picked then Ui.colors.rust else Ui.colors.bone
 			made.badge.Visible = not small and at <= #KEYS

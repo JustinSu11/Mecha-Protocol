@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Ability = require(Shared:WaitForChild("Ability"))
 local Bursts = require(script.Parent:WaitForChild("Bursts"))
+local LookShows = require(script.Parent:WaitForChild("LookShows"))
 
 local AbilityEffects = {}
 
@@ -103,14 +104,18 @@ end
 -- hides it and plays ours in its place.
 local function blast(explosion: Explosion)
 	local at, height = explosion.Position, HEIGHT
-	for _, place in places do
+	local wreck: Model? = nil
+	for mech, place in places do
 		if (place.pivot.Position - at).Magnitude <= SAME_SPOT then
-			at, height = middleOf(place), place.height
+			at, height, wreck = middleOf(place), place.height, mech
 			break
 		end
 	end
 	if Bursts.play("Wreck", UP + at, height / HEIGHT, { floor = Bursts.floor(at) }) then
 		explosion.Visible = false
+	end
+	if wreck then
+		LookShows.wreck(wreck, at, height / HEIGHT)
 	end
 end
 

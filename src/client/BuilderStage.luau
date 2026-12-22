@@ -1,14 +1,17 @@
 --!strict
 -- The builder's workshop floor: the mech being built, the see-through part about to be added, the marks that guide
 -- the player, and the camera that flies around it all. It only exists on this player's device.
+local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Auras = require(Shared:WaitForChild("Auras"))
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local BuilderLayout = require(Shared:WaitForChild("BuilderLayout"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
 local Paint = require(Shared:WaitForChild("Paint"))
 local PartBlock = require(Shared:WaitForChild("PartBlock"))
+local PartAuras = require(script.Parent:WaitForChild("PartAuras"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local BuilderStage = {}
@@ -19,28 +22,35 @@ local ORIGIN = Vector3.new(0, 4000, 0)
 -- much smaller and the camera that much closer, which looks the same. Only the stage knows: it gets and gives full studs.
 local SCALE = if UserInputService.TouchEnabled then 1 / 8 else 1
 local BORROWED = Color3.fromRGB(150, 150, 155)
+-- Parts that nothing joins to the rest of the mech.
+local LOOSE = Color3.fromRGB(230, 60, 45)
 local SNAP = Color3.fromRGB(90, 230, 255)
 local FLOOR = 480
 -- A plain bay around the stage hides the sky, so a mech stands out against the same gray whatever the weather is. The
 -- camera never gets as far out as its walls. Roblox cuts a part off at 2,048 studs, so a larger bay has gaps at its edges.
 local BAY, WALL = 2048, 4
 local BAY_COLOR = Color3.fromRGB(128, 136, 150)
--- The floor's lines are this far apart, in studs: one grid cell, the size of a Scrap Cube.
+-- The floor's lines are this far apart, in studs: one grid cell, the size of a cube.
 local SQUARE = MechLayout.CELL
 local NEAREST, FURTHEST = 60, 520
--- How far the camera's target may wander from the CPU, in studs.
+-- How far the camera's target may wander from the middle of the grid, in studs.
 local ROAM = 160
 -- How fast the camera flies while it looks through the crosshair, in studs a second.
 local FLY_SPEED = 140
 
--- What the pointer is on: a placed part, or the mark of a free snap. `point` is where, measured from the CPU.
+-- What the pointer is on: a placed part, or the mark of a free snap. `point` is where, measured from the middle of the grid.
 -- `normal` is which way the side that was hit faces.
 export type Hit = { index: number?, parent: number?, snap: number?, point: MechLayout.Vec, normal: MechLayout.Vec }
 -- A part shown before it is added. It turns red when it can't go there.
 export type Ghost = { spot: MechLayout.Spot, ok: boolean }
 export type Mark = { parent: number, snap: number, point: MechLayout.Vec }
 export type Stage = {
-	show: (build: BuildRules.Build, spots: { MechLayout.Spot }, borrowed: { [number]: boolean }) -> (),
+	show: (
+		build: BuildRules.Build,
+		spots: { MechLayout.Spot },
+		borrowed: { [number]: boolean },
+		loose: { [number]: boolean }
+	) -> (),
 	mark: (marks: { Mark }) -> (),
 	ghosts: (id: string?, ghosts: { Ghost }) -> (),
 	glow: (indices: { number }, color: Color3) -> (),
@@ -63,7 +73,7 @@ local function toVector(v: MechLayout.Vec): Vector3
 	return Vector3.new(v.x, v.y, v.z)
 end
 
--- Where something this far from the CPU is on the stage.
+-- Where something this far from the middle of the grid is on the stage.
 local function onStage(from: Vector3): Vector3
 	return ORIGIN + from * SCALE
 end
@@ -73,9 +83,18 @@ local function frameOf(spot: MechLayout.Spot): CFrame
 	return frame.Rotation + onStage(frame.Position)
 end
 
--- Makes a part at the stage's size. It shrinks around its own middle, so it stays at `frame`.
-local function makeBlock(id: string, index: number, frame: CFrame, coat: Paint.Coat?, finish: number?): BasePart
+-- Makes a part at the stage's size. It shrinks around its own middle, so it stays at `frame`. `burns` puts its aura on it.
+-- Also returns whether it has one.
+local function makeBlock(
+	id: string,
+	index: number,
+	frame: CFrame,
+	coat: Paint.Coat?,
+	finish: number?,
+	burns: boolean?
+): (BasePart, boolean)
 	local block = PartBlock.create(id, index, frame, coat, finish)
+	local hasAura = burns == true and PartAuras.dress(block, SCALE ~= 1 or GuiService.ReducedMotionEnabled)
 	if SCALE ~= 1 then
 		local holder = Instance.new("Model")
 		block.Parent = holder
@@ -84,7 +103,7 @@ local function makeBlock(id: string, index: number, frame: CFrame, coat: Paint.C
 		block.Parent = nil
 		holder:Destroy()
 	end
-	return block
+	return block, hasAura
 end
 
 local function piecesOf(block: BasePart): { BasePart }
@@ -209,7 +228,7 @@ function BuilderStage.new(camera: Camera): Stage
 	-- The view when the camera was last placed. After a phone is turned, this still says how the mech filled it before.
 	local view = seen()
 
-	-- Where the camera is while it looks through the crosshair, measured from the CPU. Missing while it circles the mech.
+	-- Where the camera is while it looks through the crosshair, measured from the middle of the grid. Missing while it circles the mech.
 	local eye: Vector3? = nil
 
 	local function aim()
@@ -254,23 +273,33 @@ function BuilderStage.new(camera: Camera): Stage
 
 	local stage = {} :: Stage
 
-	-- Draws the mech. Parts the player doesn't own, from a copied build, are gray and see-through.
-	function stage.show(build: BuildRules.Build, spots: { MechLayout.Spot }, borrowed: { [number]: boolean })
+	-- Draws the mech. Parts the player doesn't own, from a copied build, are gray and see-through. Loose ones are red.
+	function stage.show(
+		build: BuildRules.Build,
+		spots: { MechLayout.Spot },
+		borrowed: { [number]: boolean },
+		loose: { [number]: boolean }
+	)
 		if build == shownBuild then
 			return
 		end
 		shownBuild = build
 		blocks:ClearAllChildren()
 		table.clear(placed)
+		-- As many auras as the mech shows in a fight, so the player sees the color they pick for the effects.
+		local left = if SCALE == 1 then Auras.MOST_ON_MECH else Auras.MOST_ON_MECH_LIGHT
 		for index, spot in spots do
 			local part = build[index]
-			local block = makeBlock(part.id, index, frameOf(spot), part.paint, part.finish)
+			local burns = left > 0 and not borrowed[index] and not loose[index]
+			local block, hasAura = makeBlock(part.id, index, frameOf(spot), part.paint, part.finish, burns)
+			left -= if hasAura then 1 else 0
 			block.Anchored = true
 			block.CanCollide = false
-			if borrowed[index] then
+			if borrowed[index] or loose[index] then
+				local color = if loose[index] then LOOSE else BORROWED
 				for _, piece in piecesOf(block) do
 					if piece.Transparency < 1 then
-						piece.Color, piece.Material, piece.Transparency = BORROWED, Enum.Material.SmoothPlastic, 0.6
+						piece.Color, piece.Material, piece.Transparency = color, Enum.Material.SmoothPlastic, 0.6
 					end
 				end
 			end
@@ -400,7 +429,7 @@ function BuilderStage.new(camera: Camera): Stage
 		end
 	end
 
-	-- A thin wall where the mirror runs, `x` studs right of the CPU's middle, while the mirror is on.
+	-- A thin wall where the mirror runs, `x` studs right of the middle of the grid, while the mirror is on.
 	function stage.mirror(shown: boolean, x: number)
 		mirrorShown, mirrorX = shown, x
 		placeGuides()

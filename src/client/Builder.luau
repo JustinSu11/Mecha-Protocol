@@ -18,6 +18,7 @@ local BuilderLayout = require(Shared:WaitForChild("BuilderLayout"))
 local BuildHistory = require(Shared:WaitForChild("BuildHistory"))
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local BuildSummary = require(Shared:WaitForChild("BuildSummary"))
+local Chassis = require(Shared:WaitForChild("Chassis"))
 local ColorLocks = require(Shared:WaitForChild("ColorLocks"))
 local Inventory = require(Shared:WaitForChild("Inventory"))
 local Levels = require(Shared:WaitForChild("Levels"))
@@ -86,7 +87,7 @@ local NUMBER_KEYS = {
 
 -- What the builder keeps between visits: the mirror, the quick slots and the open tab.
 local mirror = false
--- Where the mirror runs, in half cells right of the CPU's middle. [ and ] move it, as in Robocraft.
+-- Where the mirror runs, in half cells right of the middle of the grid. [ and ] move it, as in Robocraft.
 local mirrorLine = 0
 local slots: { string } = {}
 local tab: Parts.Kind? = nil
@@ -164,6 +165,10 @@ local function readProgress(): ColorLocks.Progress
 	return { level = Levels.at(count("XP")), feats = feats, extras = extras }
 end
 
+-- Holding the right button takes off one part after another. The first pause is longer, so a click takes off only one.
+-- In seconds.
+local STRIKE_AFTER, STRIKE_EVERY = 0.35, 0.12
+
 local function sameSnap(a: BuildEdit.Snap?, b: BuildEdit.Snap?): boolean
 	return a ~= nil and b ~= nil and a.face == b.face and MechLayout.cellKey(a.cell) == MechLayout.cellKey(b.cell)
 end
@@ -182,17 +187,9 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	local copied = Draft.take()
 	local progress = readProgress()
 	local owned: { [string]: number } = rawOwned
-	-- A build from before the grid that couldn't move onto it whole is kept as it was. The builder moves it, and the
-	-- player sees what changed before saving.
-	local lostOnGrid = 0
-	local function gridded(raw: BuildRules.Build): BuildRules.Build
-		local moved, dropped = MechLayout.toGrid(raw)
-		lostOnGrid += dropped
-		return moved
-	end
-	local history = BuildHistory.new(gridded(firstBuild))
+	local history = BuildHistory.new(firstBuild)
 	if copied then
-		BuildHistory.push(history, ColorLocks.strip(gridded(copied), progress))
+		BuildHistory.push(history, ColorLocks.strip(copied, progress))
 	end
 	local build = history.now
 	local spots = MechLayout.place(build)
@@ -205,6 +202,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	local picked: string? = nil
 	local turn = 0
 	local search = ""
+	-- The kind of body block the part list shows.
+	local block = Chassis.KINDS[1].name
 	-- Where the mouse is, or where the last tap was. A phone has no pointer between taps.
 	local byTouch = UserInputService.TouchEnabled and not UserInputService.MouseEnabled
 	-- Like Robocraft's garage, building starts with the part list closed. A computer has the crosshair out then.
@@ -215,12 +214,9 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	-- Robocraft. `swept` is where the last ones went, so a part never grows off the one it just added.
 	local holding = false
 	local swept: { MechLayout.Vec } = {}
+	-- When the held right button takes off the next part. Nothing while it is up.
+	local nextStrike: number? = nil
 	local message, isWarning = if copied then COPIED else "", false
-	if lostOnGrid > 0 then
-		message, isWarning =
-			`{lostOnGrid} part{if lostOnGrid == 1 then "" else "s"} didn't fit the new grid. Save to keep it this way.`,
-			true
-	end
 
 	local pointer: Vector2? = nil
 	-- The snap the picked part would go on, and what adding it there would do.
@@ -250,9 +246,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			local text = painter.hint()
 			return if byTouch then (string.gsub(text, "^Click", "Tap")) else text
 		elseif tool == "Remove" then
-			return if byTouch
-				then "Tap a part to take it off, with everything it holds."
-				else "Click a part to take it off, with everything it holds."
+			return if byTouch then "Tap a part to take it off." else "Click a part to take it off."
 		elseif looking then
 			-- The panel with the keys says the rest.
 			return if picked then "" else "Press Q to pick a part, or F on a part to pick up one like it."
@@ -361,12 +355,18 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	end
 
 	local function arrange()
-		local layout = BuilderLayout.of(gui.AbsoluteSize.X, gui.AbsoluteSize.Y, drawer, tool == "Paint")
+		local layout = BuilderLayout.of(
+			gui.AbsoluteSize.X,
+			gui.AbsoluteSize.Y,
+			drawer,
+			tool == "Paint",
+			tab == nil or tab == "Structure"
+		)
 		looking = layout.look
 		-- The button may come up while the panels are out, where the crosshair doesn't see it, so a sweep ends as
 		-- soon as they come out.
 		if not looking then
-			holding, swept = false, {}
+			holding, swept, nextStrike = false, {}, nil
 		end
 		screen.arrange(layout)
 		missing.arrange(layout)
@@ -375,10 +375,27 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		stage.frame({ x = corner.X + free.x, y = corner.Y + free.y, w = free.w, h = free.h })
 	end
 
+	-- How many parts nothing joins to the rest of the mech, in words. Nothing if every part is joined.
+	local function looseText(): string?
+		local count = 0
+		for _ in BuildEdit.loose(build) do
+			count += 1
+		end
+		if count == 0 then
+			return nil
+		end
+		return if count == 1
+			then "1 part isn't joined to the rest of the mech"
+			else `{count} parts aren't joined to the rest of the mech`
+	end
+
 	function refresh()
-		stage.show(build, spots, Archive.ghosts(build, owned))
+		local loose = BuildEdit.loose(build)
+		-- The mech without its loose parts, which is what it would drive and fight as.
+		local whole = BuildEdit.joined(build)
+		stage.show(build, spots, Archive.ghosts(build, owned), loose)
 		stage.mirror(mirror, mirrorLine * MechLayout.CELL / 2)
-		-- Every side of a frame or the CPU takes a part, so no side needs a light.
+		-- Every side of a frame takes a part, so no side needs a light.
 		stage.mark({})
 
 		local left: { [string]: number } = {}
@@ -393,20 +410,26 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			table.move(sources, 1, #sources, #notes + 1, notes)
 		end
 		-- Such a mech may still fight, so this is only a note.
-		local hangs = MechLayout.hanging(build, spots)
+		local hangs = MechLayout.hanging(whole, MechLayout.place(whole))
 		if hangs then
 			table.insert(notes, `Uneven legs: one hangs {math.ceil(hangs)} studs above the ground`)
 		end
-		local thrust = describeThrust(build)
+		local thrust = describeThrust(whole)
 		if thrust then
 			table.insert(notes, thrust)
 		end
-		local balance = describeBalance(build)
+		local balance = describeBalance(whole)
 		if balance then
 			table.insert(notes, balance)
 		end
-		for _, line in Passives.describe(build) do
+		for _, line in Passives.describe(whole) do
 			table.insert(notes, line)
+		end
+		local summary = BuildSummary.of(whole, owned)
+		local alone = looseText()
+		if alone then
+			summary.ready = false
+			table.insert(summary.problems, 1, `{alone}. Join them again, or saving takes them off`)
 		end
 		screen.render({
 			tool = tool,
@@ -417,10 +440,11 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			saving = saving,
 			picked = picked,
 			kind = tab,
-			entries = Inventory.entries(owned, build, tab, search),
+			block = block,
+			entries = Inventory.entries(owned, build, tab, search, block),
 			slots = slots,
 			left = left,
-			summary = BuildSummary.of(build, owned),
+			summary = summary,
 			notes = notes,
 		})
 		repoint()
@@ -448,11 +472,13 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	end
 
 	local function removeAt(index: number)
-		if index == 1 then
-			say("The CPU stays. Every other part hangs from it.", true)
+		local twin = if mirror then BuildEdit.twin(build, spots, index, mirrorLine) else nil
+		local changed = BuildEdit.remove(build, index, twin)
+		if changed == build then
+			say("The last block stays, so there is something to build on.", true)
 			return
 		end
-		change(BuildEdit.remove(build, index, if mirror then BuildEdit.twin(build, spots, index, mirrorLine) else nil))
+		change(changed)
 	end
 
 	local function setTool(wanted: BuilderUi.Tool)
@@ -469,6 +495,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		picked = if picked == id and tool == "Build" then nil else id
 		if picked then
 			slots = Inventory.remember(slots, id)
+			-- The list follows a block taken from the mech or the quick slots.
+			block = Parts.block[id] or block
 		end
 		-- The paint panel closes, and the part list stays.
 		if tool == "Paint" then
@@ -500,7 +528,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		local limit = 2 * BuildRules.MAX_CELL
 		mirrorLine = math.clamp(mirrorLine + by, -limit, limit)
 		mirror = true
-		say(if mirrorLine == 0 then "The mirror runs through the middle of the CPU." else "The mirror moved.")
+		say(if mirrorLine == 0 then "The mirror runs through the middle." else "The mirror moved.")
 		refresh()
 	end
 
@@ -585,6 +613,19 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		end
 	end
 
+	-- Goes on taking parts off under the crosshair while the right button is held.
+	local function strikeOn()
+		if not nextStrike or os.clock() < nextStrike or tool == "Paint" or screen.asking() then
+			return
+		end
+		local hit = hitAt(crosshair())
+		local index = hit and hit.index
+		if index and #build > 1 then
+			removeAt(index)
+			nextStrike = os.clock() + STRIKE_EVERY
+		end
+	end
+
 	-- A middle-click picks up the part under the pointer, turned the same way, or its colors while painting.
 	local function sample(at: Vector2)
 		local hit = hitAt(at)
@@ -594,7 +635,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		end
 		if tool == "Paint" then
 			painter.sample(build[index].paint)
-		elseif index ~= 1 then
+		else
 			turn = build[index].turn or 0
 			picked = nil
 			pick(build[index].id)
@@ -625,10 +666,14 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		closed()
 	end
 
-	-- Returns whether the server took the build.
+	-- Takes off the loose parts first. Returns whether the server took the build.
 	local function save(): boolean
 		if saving then
 			return false
+		end
+		local whole = BuildEdit.joined(build)
+		if whole ~= build then
+			change(whole)
 		end
 		saving = true
 		refresh()
@@ -654,12 +699,33 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		return taken
 	end
 
+	-- Asks before loose parts come off, as Robocraft did before a robot went to a fight.
+	local function askAndSave()
+		local alone = looseText()
+		if not alone then
+			save()
+			return
+		end
+		screen.confirm(`{alone}. Saving takes them off.`, {
+			{
+				text = "SAVE WITHOUT THEM",
+				look = "Main",
+				run = function()
+					save()
+				end,
+			},
+			{ text = "KEEP BUILDING", look = "Plain", run = function() end },
+		})
+	end
+
 	local function exit()
 		if build == saved then
 			leave()
 			return
 		end
-		screen.confirm("Leave without saving? The changes to this mech will be lost.", {
+		local alone = looseText()
+		local question = "Leave without saving? The changes to this mech will be lost."
+		screen.confirm(if alone then `{question} {alone}, and saving takes them off.` else question, {
 			{
 				text = "SAVE AND LEAVE",
 				look = "Main",
@@ -704,13 +770,22 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 				say(COPIED)
 			end)
 		end,
-		save = function()
-			save()
-		end,
+		save = askAndSave,
 		exit = exit,
 		pick = pick,
 		tab = function(kind: Parts.Kind?)
 			tab = kind
+			arrange()
+			refresh()
+		end,
+		block = function(name: string)
+			block = name
+			-- The block in hand changes along, so its card stays in the list.
+			local same = if picked then Parts.inKind(picked, name) else nil
+			if same then
+				picked = same
+				slots = Inventory.remember(slots, same)
+			end
 			refresh()
 		end,
 		search = function(text: string)
@@ -735,6 +810,10 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		end,
 		all = function()
 			change(painter.applyAll(build))
+		end,
+		resetAll = function()
+			change(BuildEdit.resetAll(build))
+			say("Every part has its own colors back. Undo brings the paint back.")
 		end,
 		say = say,
 	})
@@ -811,6 +890,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 					byTouch = false
 					if kind == Enum.UserInputType.MouseButton2 then
 						strike(center)
+						-- Painting the whole mech happens once.
+						nextStrike = if tool == "Paint" then nil else os.clock() + STRIKE_AFTER
 					elseif kind == Enum.UserInputType.MouseButton3 then
 						sample(center)
 					else
@@ -825,6 +906,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 					end
 				elseif kind == Enum.UserInputType.MouseButton1 then
 					holding = false
+				elseif kind == Enum.UserInputType.MouseButton2 then
+					nextStrike = nil
 				end
 				return Enum.ContextActionResult.Sink
 			end
@@ -958,6 +1041,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			repoint()
 			sweep()
 		end
+		strikeOn()
 	end)
 
 	camera.CameraType = Enum.CameraType.Scriptable

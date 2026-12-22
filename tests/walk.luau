@@ -2,6 +2,7 @@
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
+local Fork = require("../src/shared/Fork")
 local Gait = require("../src/shared/Gait")
 local LegSkin = require("../src/shared/LegSkin")
 local Parts = require("../src/shared/Parts")
@@ -11,10 +12,38 @@ local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 type Stomp = { position: any, force: number, block: any }
 
 local grounded, skating = true, false
+-- What a ray that looks for the ground finds. Without it there is nothing, and feet stay level with each other.
+local hill: ((from: any, way: any) -> { Position: any, Normal: any }?)? = nil
 local stomps: { Stomp } = {}
 local animate: (mech: any, root: any, seconds: number) -> ()
+-- A part or weld that Walk makes. One that gets a parent can be found there by its name.
+local function newPart(class: string): any
+	local children: { [string]: any } = {}
+	local thing: any = {}
+	thing.IsA = function(_, asked: string)
+		return asked == class or (asked == "BasePart" and class == "Part")
+	end
+	thing.FindFirstChild = function(_, name: string)
+		return children[name]
+	end
+	thing.Destroy = function()
+		thing.parent.children[thing.Name] = nil
+	end
+	thing.children = children
+	return setmetatable(thing, {
+		__newindex = function(self, key: string, value: any)
+			if key == "Parent" then
+				rawset(self, "parent", value)
+				value.children[self.Name] = self
+			else
+				rawset(self, key, value)
+			end
+		end,
+	})
+end
 -- CameraShake is left out on purpose: walking must never shake the view, so asking for it fails this test.
 local modules: { [string]: any } = {
+	Fork = Fork,
 	Gait = Gait,
 	LegSkin = LegSkin,
 	Parts = Parts,
@@ -35,6 +64,11 @@ local modules: { [string]: any } = {
 	Nearby = {
 		animate = function(run)
 			animate = run
+		end,
+	},
+	WorkingParts = {
+		of = function(mech: any)
+			return mech:GetChildren()
 		end,
 	},
 	Stomp = {
@@ -67,7 +101,16 @@ local environment = {
 		end,
 	},
 	script = { Parent = scripts },
+	RaycastParams = {
+		new = function()
+			return {}
+		end,
+	},
+	Enum = { RaycastFilterType = { Exclude = 1 } },
 	workspace = {
+		Raycast = function(_, from, way)
+			return if hill then hill(from, way) else nil
+		end,
 		WaitForChild = function()
 			return { ChildRemoved = { Connect = function() end } }
 		end,
@@ -78,12 +121,33 @@ local environment = {
 	Vector3 = Vector3,
 	CFrame = CFrame,
 }
+modules.Suspension = luau.load(fs.readFile("src/client/Suspension.luau"), {
+	environment = {
+		game = {
+			GetService = function()
+				return folder
+			end,
+		},
+		require = function(module: { module: string })
+			return if module.module == "Parts" then Parts else Fork
+		end,
+		Instance = { new = newPart },
+		Enum = { PartType = {}, Material = {} },
+		Color3 = roblox.Color3,
+		Vector3 = Vector3,
+		CFrame = CFrame,
+	},
+})()
 local Walk = luau.load(fs.readFile("src/client/Walk.luau"), { environment = environment })()
 Walk.start()
 
 -- The starter mech's legs: 50 studs tall, 28 apart, with their soles 68 studs below the middle.
 local LEG, HALF, WIDE, LONG = 50, 25, 6, 8
 local KNEE, ANKLE = 0, (0.14 - 0.5) * LEG
+-- Where the joints of a plain leg are, which stands with its knee bent.
+local plain = LegSkin.SHAPES.Leg
+local PLAIN_KNEE = Vector3.new(plain.knee.x, plain.knee.y, plain.knee.z)
+local PLAIN_ANKLE = Vector3.new(plain.ankle.x, plain.ankle.y, plain.ankle.z)
 local HEIGHT, CLEARANCE = 68, 1
 local FRAME = 1 / 60
 
@@ -266,7 +330,7 @@ local function walk(pieces: number, velocity, turn: number, sides: { number }?):
 		end
 		for index, block in legs do
 			local thigh, shin, foot = frames(block)
-			local hip, knee, ankle = Vector3.new(0, HALF, 0), Vector3.new(0, KNEE, 0), Vector3.new(0, ANKLE, 0)
+			local hip, knee, ankle = Vector3.new(0, HALF, 0), PLAIN_KNEE, PLAIN_ANKLE
 			-- The top of the leg goes along with the body.
 			local carried = block.offset:Inverse() * (body * (block.offset * hip))
 			seen.gap = math.max(seen.gap, (thigh * hip - carried).Magnitude, (thigh * knee - shin * knee).Magnitude)
@@ -357,6 +421,38 @@ pilot = "1"
 local hopping = walk(3, Vector3.new(0, 0, -60), 0, { 0 })
 assert(hopping.drop > dip * 0.85 and hopping.nod > 0.5, "A mech on one leg should bounce")
 assert(hopping.gap < 1.5 and hopping.slip < 0.5 and hopping.left < 0.01 and hopping.right < 0.01)
+
+-- The body of a mech can hang as low as its soles. Its blocks are solid, so a bounce may never take them into the
+-- ground, or the mech would stop with every step. It still leans, and a body with room below it bounces as before.
+do
+	-- How deep the lowest corner of the body gets below the soles, and how far the body leans, in degrees. `low` is how
+	-- high above the soles the body starts.
+	local function dips(low: number): (number, number, number)
+		local mech, root, legs = mechWith(3, { 60, -60 })
+		local corners = { Vector3.new(-40, low - HEIGHT, -20), Vector3.new(40, low - HEIGHT + 40, 20) }
+		local own = mech.GetAttribute
+		mech.GetAttribute = function(self, name: string): any
+			return if name == "BodyLow" then corners[1] elseif name == "BodyHigh" then corners[2] else own(self, name)
+		end
+		local deepest, lean, drop = -math.huge, 0, 0
+		run(mech, root, legs, 3, Vector3.new(0, 0, -60), 0, function()
+			local body = root.bounce.Transform
+			for _, x in { -40, 40 } do
+				for _, z in { -20, 20 } do
+					deepest = math.max(deepest, -HEIGHT - (body * Vector3.new(x, low - HEIGHT, z)).Y)
+				end
+			end
+			lean = math.max(lean, math.deg(math.acos(math.clamp(body.UpVector.Y, -1, 1))))
+			drop = math.max(drop, -body.Position.Y)
+		end)
+		return deepest, lean, drop
+	end
+	local deepest, lean = dips(0)
+	assert(deepest < 0.01, `A low body went {deepest} studs into the ground`)
+	assert(lean > 1, `A low body only leans {lean} degrees`)
+	local _, highLean, drop = dips(30)
+	assert(drop > dip * 0.85 and math.abs(lean - highLean) < 0.01, `A body with room below it only drops {drop} studs`)
+end
 
 -- Models without a foot, or in one piece, still step and stomp.
 for pieces = 1, 2 do
@@ -459,17 +555,14 @@ assert(#stomps == 0 and root.bounce.Transform == CFrame.identity, "A carried mec
 
 grounded = true
 -- A spider mech with three legs on each side, 20 studs apart. Its hips are 10 studs from the middle and 20 up.
-local arch = LegSkin.SHAPES.SpiderLeg
-local archHip, archKnee = Vector3.new(arch.hip.x, arch.hip.y, 0), Vector3.new(arch.knee.x, arch.knee.y, 0)
-local archTip = Vector3.new(arch.tip.x, arch.tip.y, 0)
-local function spiderWith(pieces: number?)
-	local spider, body, spiderLegs = mechWith(pieces or 2, { 1, 2, 3, 4, 5, 6 })
+local function spiderWith(job: string)
+	local spider, body, spiderLegs = mechWith(3, { 1, 2, 3, 4, 5, 6 })
 	spider.GetAttribute = function(_, name: string)
 		return if name == "Height" then 20 else nil
 	end
 	for index, block in spiderLegs do
 		local right, row = index % 2 == 1, math.ceil(index / 2) - 2
-		block.Name = "JunkSpiderLeg"
+		block.Name = `Junk{job}`
 		block.Size = Vector3.new(30, 40, 12)
 		block.offset = CFrame.new(if right then 25 else -25, 0, row * 20)
 			* CFrame.Angles(0, if right then 0 else math.pi, 0)
@@ -482,134 +575,71 @@ local spiderWays = {
 	sideways = { Vector3.new(55, 0, 0), 0 },
 	["in a curve"] = { Vector3.new(0, 0, -40), 1 },
 }
-for name, way in spiderWays do
-	local spider, body, spiderLegs = spiderWith()
-	run(spider, body, spiderLegs, 1, way[1], way[2])
-	local planted: { [number]: any } = {}
-	run(spider, body, spiderLegs, 2, way[1], way[2], function()
-		local ground = body.CFrame.Position.Y - 20
-		local up: { boolean } = {}
-		local tips, shins = {}, {}
-		for index, block in spiderLegs do
-			local thigh, shin = frames(block)
-			local hip, knee, tip = thigh * archHip, thigh * archKnee, shin * archTip
-			assert((knee - shin * archKnee).Magnitude < 0.1, `A spider leg's knee came apart {name}`)
-			assert(knee.Y > hip.Y + 8 and knee.Y > tip.Y + 25, `A spider leg's knee should stay high {name}`)
-			-- Strafing pulls the tip in toward the mech at the end of a step.
-			local out = if name == "sideways" then 1 else 3
-			assert(tip.X > knee.X + out and knee.X > hip.X + 8, `A spider leg should reach outward {name}`)
-			local carried = block.offset:Inverse() * (body.bounce.Transform * (block.offset * archHip))
-			assert((hip - carried).Magnitude < 0.1, `A spider leg left its hip {name}`)
-			local at = block.CFrame * tip
-			local height, spot = at.Y - ground, Vector3.new(at.X, 0, at.Z)
-			assert(height > -0.01, `A spider leg's tip went into the ground {name}`)
-			up[index], tips[index] = height > 0.5, body.CFrame:PointToObjectSpace(at)
-			-- From the knee to the middle of the shin, where the armor is, and the thin end above the tip.
-			shins[index] = {}
-			for step = 0, 4 do
-				local along = archKnee + (archTip - archKnee) * step / 4
-				table.insert(shins[index], (block.offset * (shin * along)).Z)
+for _, job in { "SpiderLeg", "ArchSpiderLeg" } do
+	local arch = LegSkin.SHAPES[job]
+	local archHip, archKnee = Vector3.new(arch.hip.x, arch.hip.y, 0), Vector3.new(arch.knee.x, arch.knee.y, 0)
+	local archAnkle, archTip = Vector3.new(arch.ankle.x, arch.ankle.y, 0), Vector3.new(arch.tip.x, arch.tip.y, 0)
+	for name, way in spiderWays do
+		local spider, body, spiderLegs = spiderWith(job)
+		run(spider, body, spiderLegs, 1, way[1], way[2])
+		local planted: { [number]: any } = {}
+		run(spider, body, spiderLegs, 2, way[1], way[2], function()
+			local ground = body.CFrame.Position.Y - 20
+			local up: { boolean } = {}
+			local tips, shins = {}, {}
+			for index, block in spiderLegs do
+				local thigh, shin, foot = frames(block)
+				local hip, knee, tip = thigh * archHip, thigh * archKnee, foot * archTip
+				assert((shin * archAnkle - foot * archAnkle).Magnitude < 0.01, `A {job} lost its tip {name}`)
+				-- The tip keeps pointing down while the shin above it swings.
+				assert((foot.UpVector - Vector3.yAxis).Magnitude < 0.45, `The tip of a {job} fell over {name}`)
+				assert((knee - shin * archKnee).Magnitude < 0.1, `A spider leg's knee came apart {name}`)
+				-- The leg swings up to a straight reach and folds in, but its knee always bends up and it never points inward.
+				local line = (foot * archAnkle - hip).Unit
+				local bend = (knee - hip) - line * (knee - hip):Dot(line)
+				assert(bend.Y > -0.01, `A spider leg's knee bent down {name}`)
+				assert(tip.X > hip.X + 3, `A spider leg should reach outward {name}, not {tip.X - hip.X}`)
+				local carried = block.offset:Inverse() * (body.bounce.Transform * (block.offset * archHip))
+				assert((hip - carried).Magnitude < 0.1, `A spider leg left its hip {name}`)
+				local at = block.CFrame * tip
+				local height, spot = at.Y - ground, Vector3.new(at.X, 0, at.Z)
+				assert(height > -0.01, `A spider leg's tip went into the ground {name}`)
+				up[index], tips[index] = height > 0.5, body.CFrame:PointToObjectSpace(at)
+				-- From the knee to the middle of the shin, where the armor is, and the thin end above the tip.
+				shins[index] = {}
+				for step = 0, 4 do
+					local along = archKnee + (archTip - archKnee) * step / 4
+					table.insert(shins[index], (block.offset * (shin * along)).Z)
+				end
+				if height > 0.02 then
+					planted[index] = nil
+				elseif planted[index] then
+					assert((spot - planted[index]).Magnitude < 0.5, `A planted tip slid {name}`)
+				else
+					planted[index] = spot
+				end
 			end
-			if height > 0.02 then
-				planted[index] = nil
-			elseif planted[index] then
-				assert((spot - planted[index]).Magnitude < 0.5, `A planted tip slid {name}`)
-			else
-				planted[index] = spot
+			for index = 1, 4 do
+				assert(not (up[index] and up[index + 2]), `Two legs next to each other were up at once {name}`)
+				assert(tips[index + 2].Z > tips[index].Z + 1, `A leg crossed the one behind it {name}`)
+				-- A shin's armor is as deep as its block, 12 studs.
+				for step, z in shins[index] do
+					local gap = shins[index + 2][step] - z
+					assert(gap > 12, `Two shins came within {gap} studs of each other {name}`)
+				end
 			end
-		end
-		for index = 1, 4 do
-			assert(not (up[index] and up[index + 2]), `Two legs next to each other were up at once {name}`)
-			assert(tips[index + 2].Z > tips[index].Z + 1, `A leg crossed the one behind it {name}`)
-			-- A shin's armor is as deep as its block, 12 studs.
-			for step, z in shins[index] do
-				local gap = shins[index + 2][step] - z
-				assert(gap > 12, `Two shins came within {gap} studs of each other {name}`)
+		end)
+		run(spider, body, spiderLegs, 2, Vector3.zero, 0)
+		for _, block in spiderLegs do
+			for _, joint in block.joints do
+				local turned = (joint.C0.LookVector + Vector3.zAxis).Magnitude
+				assert(joint.C0.Position.Magnitude < 1e-3 and turned < 1e-3, "A spider leg should rest as it was made")
 			end
-		end
-	end)
-	run(spider, body, spiderLegs, 2, Vector3.zero, 0)
-	for _, block in spiderLegs do
-		for _, joint in block.joints do
-			local turned = (joint.C0.LookVector + Vector3.zAxis).Magnitude
-			assert(joint.C0.Position.Magnitude < 1e-3 and turned < 1e-3, "A spider leg should rest as it was made")
 		end
 	end
 end
 
--- A spider leg whose model has a piece between its knees and a claw bends at its second knee and its ankle too.
-local archKnee2 = Vector3.new(arch.knee2.x, arch.knee2.y, 0)
-local archAnkle = Vector3.new(arch.ankle.x, arch.ankle.y, 0)
-local function turnAt(from, joint, to): number
-	return math.deg(math.acos(math.clamp((joint - from).Unit:Dot((to - joint).Unit), -1, 1)))
-end
-assert(turnAt(archHip, archKnee, archKnee2) > turnAt(archKnee, archKnee2, archAnkle), "The high knee is the sharp one")
-for name, way in spiderWays do
-	local spider, body, spiderLegs = spiderWith(3)
-	for _, block in spiderLegs do
-		block.joints.Knee2 = weld()
-	end
-	run(spider, body, spiderLegs, 1, way[1], way[2])
-	local planted: { [number]: any } = {}
-	local least, most = math.huge, 0
-	run(spider, body, spiderLegs, 2, way[1], way[2], function()
-		local ground = body.CFrame.Position.Y - 20
-		local lower = {}
-		for index, block in spiderLegs do
-			local joints = block.joints
-			local thigh = joints.SkinJoint.C0
-			local mid, shin, claw = thigh * joints.Knee.C0, thigh * joints.Knee2.C0, thigh * joints.Ankle.C0
-			local hip, knee, knee2, ankle = thigh * archHip, thigh * archKnee, mid * archKnee2, shin * archAnkle
-			local tip = claw * archTip
-			assert(tip == tip and knee2 == knee2, `A spider leg has no place {name}`)
-			local carried = block.offset:Inverse() * (body.bounce.Transform * (block.offset * archHip))
-			assert((hip - carried).Magnitude < 0.1, `A jointed spider leg left its hip {name}`)
-			local gap = math.max((knee - mid * archKnee).Magnitude, (knee2 - shin * archKnee2).Magnitude)
-			assert(gap < 0.1, `A jointed spider leg came {gap} studs apart at a knee {name}`)
-			assert((ankle - claw * archAnkle).Magnitude < 0.01, `A spider leg lost its claw {name}`)
-			assert(knee.Y > hip.Y + 8 and knee.Y > knee2.Y + 8, `The first knee should stay the highest {name}`)
-			assert(knee2.Y > ankle.Y + 8 and knee2.X > hip.X + 8, `The second knee should stay out and up {name}`)
-			-- Both knees fold the same way around, so the leg stays one arch. A straight knee folds neither way.
-			local first, second = (knee - hip):Cross(knee2 - knee), (knee2 - knee):Cross(ankle - knee2)
-			assert(second.Magnitude < 1 or first:Dot(second) > 0, `The second knee bent against the first {name}`)
-			local turn = turnAt(knee, knee2, ankle)
-			least, most = math.min(least, turn), math.max(most, turn)
-			-- The claw keeps pointing down while the shin above it swings. It rolls on its point by 25 degrees at most.
-			assert((claw.UpVector - Vector3.yAxis).Magnitude < 0.45, `A claw fell over {name}`)
-			local point = block.CFrame * tip
-			local height, spot = point.Y - ground, Vector3.new(point.X, 0, point.Z)
-			assert(height > -0.01, `A jointed spider leg's tip went into the ground {name}`)
-			lower[index] = {}
-			for step = 0, 4 do
-				table.insert(lower[index], (block.offset * (mid * (archKnee + (archKnee2 - archKnee) * step / 4))).Z)
-				table.insert(lower[index], (block.offset * (shin * (archKnee2 + (archAnkle - archKnee2) * step / 4))).Z)
-			end
-			if height > 0.02 then
-				planted[index] = nil
-			elseif planted[index] then
-				assert((spot - planted[index]).Magnitude < 0.5, `A planted claw slid {name}`)
-			else
-				planted[index] = spot
-			end
-		end
-		for index = 1, 4 do
-			for step, z in lower[index] do
-				local gap = lower[index + 2][step] - z
-				assert(gap > 12, `Two jointed legs came within {gap} studs of each other {name}`)
-			end
-		end
-	end)
-	assert(most - least > 15, `The second knee only moved {most - least} degrees {name}`)
-	run(spider, body, spiderLegs, 2, Vector3.zero, 0)
-	for _, block in spiderLegs do
-		for _, joint in block.joints do
-			local turned = (joint.C0.LookVector + Vector3.zAxis).Magnitude
-			assert(joint.C0.Position.Magnitude < 1e-3 and turned < 1e-3, "A jointed spider leg should rest as made")
-		end
-	end
-end
-
--- Reverse-joint legs under a mech's hips, and four quadruped legs on its sides. Both have a foot.
+-- Reverse-joint legs under a mech's hips, and four quadruped legs on its sides, which stand on a point.
 local function bentWith(job: string)
 	local shape, isQuad = LegSkin.SHAPES[job], job == "QuadLeg"
 	local size = Parts.list[`Junk{job}`].size
@@ -638,7 +668,7 @@ local bentWays = {
 	sideways = { Vector3.new(40, 0, 0), 0 },
 	["in a curve"] = { Vector3.new(0, 0, -50), 1 },
 }
-for _, job in { "ReverseLeg", "QuadLeg" } do
+for _, job in { "Leg", "ReverseLeg", "QuadLeg" } do
 	for name, way in bentWays do
 		local walker, body, walkerLegs, shape, tall = bentWith(job)
 		local hipRest, kneeRest, ankleRest, tip = at(shape.hip), at(shape.knee), at(shape.ankle), at(shape.tip)
@@ -661,8 +691,10 @@ for _, job in { "ReverseLeg", "QuadLeg" } do
 				local out = (knee - hip) - line * (knee - hip):Dot(line)
 				assert(out:Dot(bend) > -0.01, `The knee of a {job} bent the wrong way {name}`)
 				local low = math.huge
-				for _, x in { -shape.width / 2, shape.width / 2 } do
-					for _, z in { -block.Size.Z / 2, block.Size.Z / 2 } do
+				-- A foot that is one sharp point has no corners.
+				local sole = if shape.point then 0 else 1
+				for _, x in { -shape.width / 2 * sole, shape.width / 2 * sole } do
+					for _, z in { -block.Size.Z / 2 * sole, block.Size.Z / 2 * sole } do
 						low = math.min(low, (block.CFrame * (foot * (tip + Vector3.new(x, 0, z)))).Y - ground)
 					end
 				end
@@ -689,6 +721,393 @@ for _, job in { "ReverseLeg", "QuadLeg" } do
 		end
 	end
 end
+
+-- Four-legged legs move like Mech Revolution's, as traced from video, only slower. The numbers are from docs/DESIGN.md.
+grounded = true
+do
+	local crawler, body, crawlLegs, shape, tall = bentWith("QuadLeg")
+	local length, tip, hip = crawlLegs[1].Size.Y, at(shape.tip), at(shape.hip)
+	-- Far enough apart for full steps.
+	for index, block in crawlLegs do
+		block.offset = CFrame.new(0, 0, if index <= 2 then -10 else 10) * block.offset
+	end
+	local highest, furthest, stood, frame = 0, 0, 0, 0
+	local up: { boolean } = {}
+	-- How far each foot was from its hip when it last landed and lifted, and the frame it landed in.
+	local landed: { [number]: number }, lifted: { [number]: number }, when: { [number]: number } = {}, {}, {}
+	local function look()
+		local down = 0
+		frame += 1
+		for index, block in crawlLegs do
+			local _, _, foot = frames(block)
+			local spot = body.CFrame:PointToObjectSpace(block.CFrame * (foot * tip))
+			local lift = spot.Y + tall
+			highest = math.max(highest, lift)
+			local reach = ((foot * tip - hip) * Vector3.new(1, 0, 1)).Magnitude
+			furthest = math.max(furthest, reach)
+			local isUp = lift > 0.02
+			if up[index] ~= nil and up[index] ~= isUp then
+				if isUp then
+					lifted[index] = reach
+				else
+					landed[index], when[index] = reach, frame
+				end
+			end
+			up[index] = isUp
+			down += if isUp then 0 else 1
+		end
+		stood += down
+		assert(down >= 1, "A four-legged mech had every foot in the air")
+	end
+	run(crawler, body, crawlLegs, 2, Vector3.new(0, 0, -50), 0)
+	table.clear(stomps)
+	local rolled = 0
+	run(crawler, body, crawlLegs, 5, Vector3.new(0, 0, -50), 0, function()
+		look()
+		rolled = math.max(rolled, math.abs(math.deg(math.asin(body.bounce.Transform.RightVector.Y))))
+	end)
+	-- Only the lean of each step, 2 degrees.
+	assert(rolled < 2.5, `The body rolled {rolled} degrees`)
+	local high = highest / (hip.Y - tip.Y)
+	assert(math.abs(high - 0.97) < 0.05, `A four-legged foot lifted {high} times as high as its hip`)
+	-- Justin found that legs that stretch out straight shoot out too far.
+	local far = furthest / (hip.Y - tip.Y)
+	assert(far > 1.48 and far < 1.68, `A four-legged foot went {far} times as far out as its hip is high`)
+	assert(math.abs(stood / frame / 4 - 0.57) < 0.03, `A foot stood for {stood / frame / 4} of the time`)
+	-- Theirs takes 0.57 seconds, which was too quick for Justin.
+	local cycle = 5 * 4 / #stomps
+	assert(cycle > 0.75, `A full cycle took {cycle} seconds`)
+	for index = 1, 4 do
+		local change = landed[index] - lifted[index]
+		if index <= 2 then
+			assert(change > 5, `A front leg should lift folded and land stretched, but got {change} studs longer`)
+		else
+			assert(change < -5, `A back leg should lift stretched and land folded, but got {change} studs longer`)
+		end
+	end
+	-- Legs 1 and 4 step together, and so do 2 and 3.
+	for front, back in { 4, 3 } do
+		local behind = (when[back] - when[front]) * FRAME / cycle % 1
+		assert(math.abs(behind - 0.18) < 0.04, `A back foot landed {behind} of a cycle after its front one`)
+	end
+
+	-- When it stops, no foot slides home. Each lifts and steps there.
+	local before: { [number]: any } = {}
+	run(crawler, body, crawlLegs, 1, Vector3.zero, 0, function()
+		look()
+		for index, block in crawlLegs do
+			local _, _, foot = frames(block)
+			local spot = block.CFrame * (foot * tip)
+			local flat = Vector3.new(spot.X, 0, spot.Z)
+			if not up[index] and before[index] then
+				assert((flat - before[index]).Magnitude < 0.2, "A foot slid along the ground after a stop")
+			end
+			before[index] = if up[index] then nil else flat
+		end
+	end)
+	run(crawler, body, crawlLegs, 1, Vector3.zero, 0)
+	for _, block in crawlLegs do
+		assert(block.joints.SkinJoint.C0.Position.Magnitude < 1e-3, "A stopped leg should rest as it was made")
+	end
+
+	-- In a jump the legs spread instead of tucking up.
+	grounded = false
+	run(crawler, body, crawlLegs, 1, Vector3.new(0, -60, 0), 0)
+	for _, block in crawlLegs do
+		local _, _, foot = frames(block)
+		local out = (foot * tip - tip).X / length
+		assert(math.abs(out - 0.12) < 0.02, `A leg spread {out} of its length in the air`)
+	end
+	grounded = true
+	table.clear(stomps)
+	run(crawler, body, crawlLegs, 2, Vector3.zero, 0)
+	assert(#stomps == 8, "Four feet should land and then each step back to where they rest")
+end
+
+-- A mech whose speed goes up and down never drags a foot that stands: around the speed where its feet step home (25), when
+-- it speeds up again in the middle of that, and when its pilot taps the key, with 120 studs a second gained per second and
+-- 160 lost.
+for _, job in { "QuadLeg", "SpiderLeg", "ArchSpiderLeg" } do
+	-- Two speeds and for how many frames each lasts.
+	for name, way in
+		{
+			["at 24 and 26 studs a second"] = { 26, 1, 24, 1 },
+			["at 24 and 26 studs a second, six frames each"] = { 26, 6, 24, 6 },
+			["at 20 and 28 studs a second"] = { 28, 5, 20, 5 },
+			["when it speeds up in its first step home"] = { 50, 90, 10, 7 },
+			["when it speeds up in its second step home"] = { 50, 90, 10, 21 },
+			["when it speeds up and slows down again and again"] = { 50, 12, 10, 9, true },
+			["when its pilot taps the key"] = { 50, 24, 0, 24, true },
+			["when its pilot holds the key now and then"] = { 50, 70, 0, 35, true },
+		} :: { [string]: { any } }
+	do
+		local mech, body, mechLegs = (if job == "QuadLeg" then bentWith else spiderWith)(job)
+		local tall = if job == "QuadLeg" then 21.5 else 20
+		local tip = at(LegSkin.SHAPES[job].tip)
+		local before: { [number]: any } = {}
+		local worst, furthest, steps = 0, 0, 0
+		local function look()
+			for index, block in mechLegs do
+				local _, _, foot = frames(block)
+				local spot = block.CFrame * (foot * tip)
+				local isDown = spot.Y - (body.CFrame.Position.Y - tall) < 0.02
+				if isDown and before[index] then
+					worst = math.max(worst, (spot - before[index]).Magnitude)
+				end
+				steps += if before[index] and not isDown then 1 else 0
+				before[index] = if isDown then spot else nil
+				furthest = math.max(furthest, ((foot * tip - tip) * Vector3.new(1, 0, 1)).Magnitude)
+			end
+		end
+		local speed = 0
+		if not way[5] then
+			run(mech, body, mechLegs, 2, Vector3.new(0, 0, -50), 0)
+		end
+		for _ = 1, math.ceil(300 / (way[2] + way[4])) do
+			for frame = 1, way[2] + way[4] do
+				local goal = if frame <= way[2] then way[1] else way[3]
+				speed += if way[5] then math.clamp(goal - speed, -160 * FRAME, 120 * FRAME) else goal - speed
+				run(mech, body, mechLegs, FRAME, Vector3.new(0, 0, -speed), 0, look)
+			end
+		end
+		assert(worst < 1, `A {job} foot on the ground jumped {worst} studs {name}`)
+		assert(furthest < 40, `A {job} foot was left {furthest} studs behind {name}`)
+		assert(steps >= #mechLegs, `A {job} took only {steps} steps {name}`)
+	end
+end
+
+-- On uneven ground every foot stands on the ground under it and lies flat on it, and no leg comes apart. The mech itself
+-- rides level over the highest ground its feet cover, as MechDrive does.
+local function slopeOf(rise: number, aside: number)
+	local normal = Vector3.new(-aside, 1, rise).Unit
+	local function height(x: number, z: number): number
+		return x * aside - z * rise
+	end
+	return height, normal
+end
+for name, ground in
+	{
+		["over flat ground"] = { 0, 0, -60 },
+		["on flat ground, standing"] = { 0, 0, 0 },
+		uphill = { math.tan(math.rad(20)), 0, -60 },
+		downhill = { -math.tan(math.rad(20)), 0, -60 },
+		across = { 0, math.tan(math.rad(15)), -60 },
+		["uphill, standing"] = { math.tan(math.rad(20)), 0, 0 },
+		["across, standing"] = { 0, math.tan(math.rad(15)), 0 },
+	}
+do
+	local height, normal = slopeOf(ground[1], ground[2])
+	hill = function(from, _way)
+		return { Position = Vector3.new(from.X, height(from.X, from.Z), from.Z), Normal = normal }
+	end
+	local climber, body, climbLegs = mechWith(3)
+	local stood: { [number]: any } = {}
+	local worst, tilted, count, gap, frame = 0, 0, 0, 0, 0
+	-- The box under its feet reaches 6 studs past them.
+	local function ride()
+		local high = -math.huge
+		for _, x in { -20, 20 } do
+			for _, z in { -14, 14 } do
+				high = math.max(high, height(x, body.Position.Z + z))
+			end
+		end
+		body.CFrame = CFrame.new(0, high + CLEARANCE + HEIGHT, body.Position.Z)
+		body.Position = body.CFrame.Position
+	end
+	ride()
+	local function look()
+		frame += 1
+		if frame < 90 then
+			return
+		end
+		for index, block in climbLegs do
+			local thigh, shin, foot = frames(block)
+			local carried = block.offset:Inverse() * (body.bounce.Transform * (block.offset * Vector3.new(0, HALF, 0)))
+			gap = math.max(gap, (thigh * Vector3.new(0, HALF, 0) - carried).Magnitude)
+			gap = math.max(gap, (thigh * PLAIN_KNEE - shin * PLAIN_KNEE).Magnitude)
+			local sole = block.CFrame * (foot * Vector3.new(0, -HALF, 0))
+			local over = sole.Y - height(sole.X, sole.Z)
+			local flat = (block.CFrame * foot).UpVector:Dot(normal)
+			-- A foot that stays where it is and lies flat carries the mech. One that swings moves 1 stud a frame or more.
+			local last = stood[index]
+			local moved = if last then ((sole - last) * Vector3.new(1, 0, 1)).Magnitude else math.huge
+			if moved < 0.1 and flat > 0.9999 then
+				count += 1
+				worst = math.max(worst, math.abs(over))
+				tilted = math.max(tilted, math.deg(math.acos(math.min(flat, 1))))
+			end
+			stood[index] = sole
+		end
+	end
+	for _ = 1, 240 do
+		body.CFrame = CFrame.new(0, body.Position.Y, body.Position.Z + ground[3] * FRAME)
+		body.Position = body.CFrame.Position
+		ride()
+		body.AssemblyLinearVelocity = Vector3.new(0, 0, ground[3])
+		for _, block in climbLegs do
+			block.CFrame = body.CFrame * block.offset
+		end
+		animate(climber, body, FRAME)
+		look()
+	end
+	assert(worst < 0.5, `A foot was {worst} studs off the ground {name}`)
+	assert(tilted < 1, `A foot lay {tilted} degrees off the ground {name}`)
+	-- Both feet stand still for about a third of each step.
+	assert(count > 60, `The feet only stood on the ground in {count} frames {name}`)
+	assert(gap < 1.5, `A leg came {gap} studs apart {name}`)
+end
+-- Over rolling hills a mech always has a foot on the ground, also in a hard turn at full speed. The bumps are 6 studs
+-- high and one leg stands lower than the other. This is the ground of the videos where both feet hung in the air.
+local function bumps(x: number, z: number): number
+	return 0.16 * x + 3 * math.sin(z / 21) * math.cos(x / 15) + 1.2 * math.sin(z / 11 - x / 9)
+end
+hill = function(from, _way)
+	local x, z = from.X, from.Z
+	local slope = Vector3.new(bumps(x - 1, z) - bumps(x + 1, z), 2, bumps(x, z - 1) - bumps(x, z + 1))
+	-- Terrain is rough up close: one spot faces up to 20 degrees another way than the ground around it.
+	local off = CFrame.Angles(math.rad(20) * math.sin(x * 1.7 + z), 0, math.rad(20) * math.sin(z * 1.3 - x))
+	return { Position = Vector3.new(x, bumps(x, z), z), Normal = off * slope.Unit }
+end
+for name, turn in { ["straight ahead"] = 0, ["in a hard turn"] = 2 } do
+	local hiker, body, hikeLegs = mechWith(3, { 25, -25 })
+	local at, facing, high = Vector3.zero, 0, nil :: number?
+	local highest, deepest = -math.huge, math.huge
+	for frame = 1, 600 do
+		facing += turn * FRAME
+		local way = CFrame.Angles(0, facing, 0)
+		local velocity = way * Vector3.new(0, 0, -60)
+		at += velocity * FRAME
+		-- It rides level over the highest ground under the box around its feet, and gets there as MechDrive's lift does.
+		local top = -math.huge
+		for x = -37, 37, 5 do
+			for z = -14, 14, 4 do
+				local spot = at + way * Vector3.new(x, 0, z)
+				top = math.max(top, bumps(spot.X, spot.Z))
+			end
+		end
+		local goal = top + CLEARANCE + HEIGHT
+		local now = high or goal
+		high = now + math.clamp((goal - now) * 15, -60, 60) * FRAME
+		body.CFrame = CFrame.new(at.X, high :: number, at.Z) * way
+		body.Position = body.CFrame.Position
+		body.AssemblyLinearVelocity, body.AssemblyAngularVelocity = velocity, Vector3.new(0, turn, 0)
+		for _, block in hikeLegs do
+			block.CFrame = body.CFrame * block.offset
+		end
+		animate(hiker, body, FRAME)
+		-- The lowest point of the lowest foot over the ground right under it.
+		local least = math.huge
+		for _, block in hikeLegs do
+			local _, _, foot = frames(block)
+			for _, x in { -WIDE, 0, WIDE } do
+				for _, z in { -LONG, 0, LONG } do
+					local point = block.CFrame * (foot * Vector3.new(x, -HALF, z))
+					least = math.min(least, point.Y - bumps(point.X, point.Z))
+				end
+			end
+		end
+		if frame > 90 then
+			highest, deepest = math.max(highest, least), math.min(deepest, least)
+		end
+	end
+	-- A foot is 16 studs long, so 1 stud on uneven ground still looks planted.
+	assert(highest < 1, `Both feet hung {highest} studs over the hills {name}`)
+	-- A fiftieth of a mech's height still looks like weight on soft ground.
+	assert(deepest > -2, `A foot sank {-deepest} studs into the hills {name}`)
+end
+-- Four legs far apart need more reach. Up or down a hill at an angle, one corner is highest and the two next to it, which
+-- step together, both stand about 20 studs lower.
+for name, ahead in { ["uphill at an angle"] = 0.5, ["downhill at an angle"] = -0.5 } do
+	local function steep(x: number, z: number): number
+		return 0.33 * x - ahead * z
+	end
+	hill = function(from, _way)
+		return { Position = Vector3.new(from.X, steep(from.X, from.Z), from.Z), Normal = Vector3.yAxis }
+	end
+	local crawler, body, crawlLegs, shape, tall = bentWith("QuadLeg")
+	local long = crawlLegs[1].Size.Z / 2
+	local highest = -math.huge
+	for frame = 1, 480 do
+		local z = -50 * frame * FRAME
+		local top = -math.huge
+		for x = -50, 50, 5 do
+			for aside = -29, 29, 4 do
+				top = math.max(top, steep(x, z + aside))
+			end
+		end
+		body.CFrame = CFrame.new(0, top + CLEARANCE + tall, z)
+		body.Position = body.CFrame.Position
+		body.AssemblyLinearVelocity = Vector3.new(0, 0, -50)
+		for _, block in crawlLegs do
+			block.CFrame = body.CFrame * block.offset
+		end
+		animate(crawler, body, FRAME)
+		local least = math.huge
+		for _, block in crawlLegs do
+			local _, _, foot = frames(block)
+			for _, z2 in { -long, 0, long } do
+				local point = block.CFrame * (foot * (at(shape.tip) + Vector3.new(0, 0, z2)))
+				least = math.min(least, point.Y - steep(point.X, point.Z))
+			end
+		end
+		if frame > 90 then
+			highest = math.max(highest, least)
+		end
+	end
+	assert(highest < 1.5, `All four feet hung {highest} studs over the ground {name}`)
+end
+-- On a 20 degree hill the low feet of a mech on four legs stand up to 40 studs under the ground it rides over. They
+-- still reach it, whichever side is downhill. Danny's agent saw two feet hang 38 studs over it in Studio.
+for degrees = 0, 315, 45 do
+	local down = Vector3.new(math.cos(math.rad(degrees)), 0, math.sin(math.rad(degrees))) * math.tan(math.rad(20))
+	local normal = (Vector3.yAxis + down).Unit
+	local function height(x: number, z: number): number
+		return -(x * down.X + z * down.Z)
+	end
+	hill = function(from, _way)
+		return { Position = Vector3.new(from.X, height(from.X, from.Z), from.Z), Normal = normal }
+	end
+	for pace, speed in { walking = 43, standing = 0 } do
+		local crawler, body, crawlLegs, shape, tall = bentWith("QuadLeg")
+		local stood: { [number]: any } = {}
+		local highest, gap, count = 0, 0, 0
+		for frame = 1, 300 do
+			local z = -speed * frame * FRAME
+			-- It rides over the highest ground under the box around its feet.
+			local top = -math.huge
+			for _, x in { -50, 50 } do
+				for _, along in { -29, 29 } do
+					top = math.max(top, height(x, z + along))
+				end
+			end
+			body.CFrame = CFrame.new(0, top + CLEARANCE + tall, z)
+			body.Position = body.CFrame.Position
+			body.AssemblyLinearVelocity = Vector3.new(0, 0, -speed)
+			for _, block in crawlLegs do
+				block.CFrame = body.CFrame * block.offset
+			end
+			animate(crawler, body, FRAME)
+			for index, block in crawlLegs do
+				local thigh, shin, foot = frames(block)
+				local tip = block.CFrame * (foot * at(shape.tip))
+				local last = stood[index]
+				stood[index] = tip
+				if frame > 90 then
+					gap = math.max(gap, (thigh * at(shape.knee) - shin * at(shape.knee)).Magnitude)
+					-- A foot that stands doesn't move over the ground. One that swings goes further than this in a frame.
+					if last and ((tip - last) * Vector3.new(1, 0, 1)).Magnitude < 0.1 then
+						count += 1
+						highest = math.max(highest, math.abs(tip.Y - height(tip.X, tip.Z)))
+					end
+				end
+			end
+		end
+		assert(count > 200, `The feet only stood in {count} frames {pace}, downhill at {degrees} degrees`)
+		assert(highest < 1, `A foot hung {highest} studs off the hill {pace}, downhill at {degrees} degrees`)
+		assert(gap < 1.5, `A leg came {gap} studs apart {pace}, downhill at {degrees} degrees`)
+	end
+end
+hill = nil
 
 -- Skating legs glide without a stomp. The legs stay whole, the soles stay on the ground and the feet point where the
 -- mech goes. The wheels roll.
@@ -725,7 +1144,7 @@ for name, way in skateWays do
 	run(skater, body, skateLegs, 3, way[1], 0, function()
 		for _, block in skateLegs do
 			local thigh, shin, foot = frames(block)
-			local knee, ankle = Vector3.new(0, KNEE, 0), Vector3.new(0, ANKLE, 0)
+			local knee, ankle = PLAIN_KNEE, PLAIN_ANKLE
 			local hip = block.offset:Inverse() * (body.bounce.Transform * (block.offset * Vector3.new(0, HALF, 0)))
 			local hipGap = (thigh * Vector3.new(0, HALF, 0) - hip).Magnitude
 			local gap = math.max(hipGap, (thigh * knee - shin * knee).Magnitude)
@@ -956,6 +1375,211 @@ pads[2].Name = "JunkTrack"
 run(floater, floatRoot, pads, 4, Vector3.zero, 0)
 assert(floatRoot.bounce.Transform == CFrame.identity, "A mech with tracks too shouldn't hover")
 
+-- Wheels and tracks stand on the ground, although the blocks of the mech ride 1 stud over the highest ground under it.
+-- `name` is the part, and `long` and `tall` its size next to a width of 10.
+-- The body part over each is shorter than a track, as on the bots' tank.
+local BODY_LONG = 20
+local function carWith(name: string, long: number, tall: number)
+	local car, base = mechWith(3, {})
+	local blocks = {}
+	for _, spot in { { -20, -25 }, { 20, -25 }, { -20, 25 }, { 20, 25 } } do
+		local drop, axle: any = weld(), {}
+		local held: { [string]: any } = {}
+		axle.IsA = function(_, class: string)
+			return class == "BasePart"
+		end
+		axle.FindFirstChild = function(_, child: string)
+			return if child == "Drop" then drop else nil
+		end
+		local body = {
+			Name = "JunkFrame",
+			Size = Vector3.new(20, 20, BODY_LONG),
+			IsA = axle.IsA,
+		}
+		setmetatable(body, {
+			__index = function(_, key: string)
+				return if key == "CFrame" then base.CFrame * CFrame.new(spot[1], tall + 10 - HEIGHT, spot[2]) else nil
+			end,
+		})
+		table.insert(blocks, {
+			Parent = {
+				GetChildren = function()
+					return { body }
+				end,
+			},
+			Name = name,
+			Size = Vector3.new(10, tall, long),
+			offset = CFrame.new(spot[1], tall / 2 - HEIGHT, spot[2]),
+			drop = drop,
+			IsA = axle.IsA,
+			FindFirstChild = function(_, child: string)
+				return if child == "Axle" then axle else held[child]
+			end,
+			children = held,
+		})
+	end
+	car.GetChildren = function()
+		return blocks
+	end
+	return car, base, blocks
+end
+-- Each wheel or track hangs on struts from the body to its axle, and no gap opens in them.
+local function checkStruts(what: string, block, isWheel: boolean)
+	local model, half = block.CFrame * block.drop.C0, block.Size / 2
+	for index = 1, if isWheel then 1 else 2 do
+		local sleeve, piston = block.children[`Sleeve{index}`], block.children[`Piston{index}`]
+		assert(sleeve and piston, `{what} hangs loose under the body`)
+		local one, two = block.CFrame * sleeve.children.Hold.C0, block.CFrame * piston.children.Hold.C0
+		local down = one.RightVector * (if one.RightVector.Y < 0 then 1 else -1)
+		local top, mouth = one.Position - down * sleeve.Size.X / 2, one.Position + down * sleeve.Size.X / 2
+		local upper, lower = two.Position - down * piston.Size.X / 2, two.Position + down * piston.Size.X / 2
+		local mount, hub = block.CFrame:PointToObjectSpace(top), model:PointToObjectSpace(lower)
+		assert(near(mount.Y, half.Y, 0.01), `{what} has a strut that starts {mount.Y} high, not at the body`)
+		-- All of the round piece that holds it, or it sticks out of the front of the body (Studio, 2026-12-22).
+		local far = math.abs(mount.Z) + block.children[`Yoke{index}`].Size.Y / 2
+		assert(far < BODY_LONG / 2, `{what} has a strut whose top reaches {far} studs along, past the body`)
+		assert(near(hub.Y, 0, 0.01), `{what} has a strut that ends {hub.Y} from the axle`)
+		local stage = block.children[`Stage{index}`]
+		local middle = (block.CFrame * stage.children.Hold.C0).Position
+		local first, last = middle - down * stage.Size.X / 2, middle + down * stage.Size.X / 2
+		assert((mouth - first):Dot(down) > -0.01, `{what} has a stage that came out of its sleeve`)
+		assert((last - upper):Dot(down) > -0.01, `{what} has a piston that came out of its stage`)
+		assert(math.abs(mount.X) > half.X, `{what} has a strut through it`)
+		assert(mount.X * block.offset.Position.X < 0, `{what} has a strut on the outer side`)
+	end
+end
+local grounds: { [string]: (x: number, z: number) -> number } = {
+	["flat ground"] = function()
+		return 0
+	end,
+	["a slope"] = function(_, z)
+		return -0.1 * z
+	end,
+	["a side slope"] = function(x)
+		return 0.1 * x
+	end,
+	["bumps"] = function(x, z)
+		return 1.5 * math.sin(z / 20) * math.cos(x / 17)
+	end,
+}
+local looks = 0
+for name, height in grounds do
+	hill = function(from, way)
+		looks += 1
+		local y = height(from.X, from.Z)
+		return if from.Y >= y and from.Y + way.Y <= y
+			then { Position = Vector3.new(from.X, y, from.Z), Normal = Vector3.yAxis }
+			else nil
+	end
+	for _, kind in { { "JunkWheel", 24, 24 }, { "JunkTrack", 48, 20 } } do
+		local isWheel = kind[1] == "JunkWheel"
+		local car, base, blocks = carWith(kind[1] :: string, kind[2] :: number, kind[3] :: number)
+		local widest, deepest = 0, 0
+		for frame = 1, 240 do
+			-- It stands for a second, then drives at 60 studs a second.
+			local speed = if frame > 60 then 60 else 0
+			local at, top = base.Position, -math.huge
+			for x = -31, 31 do
+				for z = -31 - (kind[2] :: number) / 2, 31 + (kind[2] :: number) / 2 do
+					top = math.max(top, height(at.X + x, at.Z - speed * FRAME + z))
+				end
+			end
+			base.CFrame = CFrame.new(at.X, top + CLEARANCE + HEIGHT, at.Z)
+			run(car, base, blocks, FRAME, Vector3.new(0, 0, -speed), 0)
+			for _, block in if frame > 30 then blocks else {} do
+				local model, half = block.CFrame * block.drop.C0, block.Size / 2
+				checkStruts(`A {kind[1]} on {name}`, block, isWheel)
+				local gap = math.huge
+				for step = 0, 71 do
+					local angle = step / 36 * math.pi
+					local y, z = math.sin(angle), math.cos(angle)
+					if not isWheel then
+						local stretch = 1 / math.max(math.abs(y), math.abs(z))
+						y, z = y * stretch, z * stretch
+					end
+					for x = -1, 1 do
+						local rim = model * Vector3.new(x * half.X, y * half.Y, z * half.Z)
+						gap = math.min(gap, rim.Y - height(rim.X, rim.Z))
+					end
+				end
+				widest, deepest = math.max(widest, gap), math.max(deepest, -gap)
+			end
+		end
+		local what = `A {kind[1]} on {name}`
+		assert(widest < 0.25, `{what} hung {widest} studs over the ground`)
+		-- A long track lies over the top of a bump.
+		assert(deepest < 0.6, `{what} went {deepest} studs into the ground`)
+		if name == "flat ground" then
+			-- The body comes down with its wheels, and a mech that stands still stops looking for the ground.
+			run(car, base, blocks, 3, Vector3.zero, 0)
+			local body = base.bounce.Transform.Position
+			assert(near(body.Y, -CLEARANCE, 0.01), `{what} left the body {body.Y} studs from where it should be`)
+			looks = 0
+			run(car, base, blocks, 1, Vector3.zero, 0)
+			assert(looks == 0, `{what} looked for the ground {looks} times while it stood still`)
+			-- In the air they go back up to the body.
+			grounded = false
+			run(car, base, blocks, 1, Vector3.new(0, -60, 0), 0)
+			grounded = true
+			assert(blocks[1].drop.C0.Position.Magnitude < 0.01, `{what} hung down in the air`)
+		end
+	end
+end
+-- On a mech that leans, and on one that has no ground under it from the start.
+for _, kind in { { "JunkWheel", 24, 24 }, { "JunkTrack", 48, 20 } } do
+	for _, lean in { -24, 0, 24 } do
+		for _, up in { 0, 15, 100 } do
+			hill = function(from, way)
+				return if from.Y + way.Y <= 0
+					then { Position = Vector3.new(from.X, 0, from.Z), Normal = Vector3.yAxis }
+					else nil
+			end
+			local car, base, blocks = carWith(kind[1] :: string, kind[2] :: number, kind[3] :: number)
+			base.CFrame = CFrame.new(0, HEIGHT + up, 0) * CFrame.Angles(0, 0, math.rad(lean))
+			run(car, base, blocks, 1, Vector3.zero, 0)
+			for _, block in blocks do
+				checkStruts(`A {kind[1]} {up} studs up, leaning {lean} degrees,`, block, kind[1] == "JunkWheel")
+			end
+		end
+	end
+end
+-- A mech that lies along a hill has its tracks along it too. In Studio, on 2026-12-22, they tipped once with the body and
+-- once more by themselves, so one end pointed into the air.
+local STEEP = 0.25
+hill = function(from, way)
+	local y = -STEEP * from.Z
+	return if from.Y >= y and from.Y + way.Y <= y
+		then { Position = Vector3.new(from.X, y, from.Z), Normal = Vector3.yAxis }
+		else nil
+end
+local climber, climberRoot, climberTracks = carWith("JunkTrack", 48, 20)
+climberRoot.CFrame = CFrame.Angles(math.atan(STEEP), 0, 0) * CFrame.new(0, HEIGHT + 5, 0)
+run(climber, climberRoot, climberTracks, 1, Vector3.zero, 0)
+for _, block in climberTracks do
+	local model = block.CFrame * block.drop.C0
+	for _, z in { -24, 24 } do
+		local edge = model * Vector3.new(0, -10, z)
+		local gap = edge.Y + STEEP * edge.Z
+		assert(math.abs(gap) < 0.25, `An end of a track on a hill is {gap} studs from the ground`)
+	end
+end
+-- A wheel over a hole that is too deep for it hangs down as far as it goes, and doesn't snap back up to the body.
+hill = function(from, way)
+	local y = if from.X > 0 and from.Z > 0 then -60 else 0
+	return if from.Y >= y and from.Y + way.Y <= y
+		then { Position = Vector3.new(from.X, y, from.Z), Normal = Vector3.yAxis }
+		else nil
+end
+local hanger, hangerRoot, hangerWheels = carWith("JunkWheel", 24, 24)
+hangerRoot.CFrame = CFrame.new(0, HEIGHT + CLEARANCE, 0)
+run(hanger, hangerRoot, hangerWheels, 1, Vector3.zero, 0)
+for _, block in hangerWheels do
+	local isOverHole = block.offset.Position.X > 0 and block.offset.Position.Z > 0
+	local low = -block.drop.C0.Position.Y
+	assert(near(low, if isOverHole then 0.8 * 24 else CLEARANCE, 0.01), `A wheel went {low} studs down`)
+end
+hill = nil
+
 -- Marked road wheels of a track roll with the ground under that track: forward when the mech drives ahead, and the
 -- other way on each side when it turns on the spot. Marked fans of a hover pad keep spinning.
 local function spinner(diameter: number, width: number)
@@ -1022,12 +1646,94 @@ starts = { rolled(wheels[1]), rolled(wheels[2]) }
 run(roller, rollerRoot, rollerTracks, 0.2, Vector3.zero, 1)
 assert(turnedFrom(wheels[1], starts[1]) < -0.05, "The left track should roll back while turning left on the spot")
 assert(turnedFrom(wheels[2], starts[2]) > 0.05, "The right track should roll forward while turning left on the spot")
+-- The belt goes with the wheels: ahead when the mech drives ahead, back when it backs up, and the other way on each side when it
+-- turns on the spot. Its links are 4 studs apart, so it looks the same again after 4 studs of ground.
+local belted, beltRoot, beltTracks = spinningRider("JunkTrack", "Roller")
+local links = {}
+for side, block in beltTracks do
+	local find = block.FindFirstChild
+	local straight, bend = spinner(4, 4), spinner(4, 4)
+	links[side] = { straight, bend }
+	for index, hold in links[side] do
+		local own = { BeltPitch = 4, BeltSlide = if index == 1 then 4 else 0, BeltTurn = if index == 1 then 0 else 0.4 }
+		hold.Part1.GetAttribute = function(_, name: string)
+			return own[name]
+		end
+	end
+	block.FindFirstChild = function(self, child: string): any
+		local index = tonumber(string.match(child, "^Belt(%d)$"))
+		if not index then
+			return find(self, child)
+		end
+		local hold = links[side][index]
+		return hold
+			and {
+				Value = hold,
+				IsA = function(_, class: string)
+					return class == "ObjectValue"
+				end,
+			}
+	end
+end
+-- How many studs the straight piece went ahead of where it was, from half a link back to half a link ahead.
+local function ran(side: number, from: number): number
+	return (-links[side][1].C0.Position.Z - from + 2) % 4 - 2
+end
+for _, case in { { speed = -20, turn = 0, want = { 1, 1 } }, { speed = 20, turn = 0, want = { -1, -1 } } } do
+	run(belted, beltRoot, beltTracks, 2, Vector3.new(0, 0, case.speed), case.turn)
+	local from = { -links[1][1].C0.Position.Z, -links[2][1].C0.Position.Z }
+	-- One stud of ground.
+	run(belted, beltRoot, beltTracks, 1 / 20, Vector3.new(0, 0, case.speed), case.turn)
+	for side = 1, 2 do
+		assert(near(ran(side, from[side]), case.want[side], 0.1), `Belt {side} went {ran(side, from[side])} studs`)
+		-- The bend turns by the same share of a link as the straight piece goes.
+		local look = links[side][2].C0.LookVector
+		local share = -links[side][1].C0.Position.Z / 4
+		assert(near(math.atan2(-look.Y, -look.Z), share * 0.4, 0.001), "A bend should keep up with the straight piece")
+	end
+end
+run(belted, beltRoot, beltTracks, 2, Vector3.zero, 0)
+local before = { -links[1][1].C0.Position.Z, -links[2][1].C0.Position.Z }
+run(belted, beltRoot, beltTracks, 0.05, Vector3.zero, 1)
+assert(ran(1, before[1]) < -0.05, "The left belt should go back while turning left on the spot")
+assert(ran(2, before[2]) > 0.05, "The right belt should go ahead while turning left on the spot")
 local fanned, fanRoot, fanPads, fans = spinningRider("JunkHoverPad", "Fan")
 run(fanned, fanRoot, fanPads, 0.1, Vector3.zero, 0)
 local fanFrom = fans[1].C0.LookVector
 run(fanned, fanRoot, fanPads, 0.1, Vector3.zero, 0)
 assert(fans[1].C0.LookVector:Dot(fanFrom) < 0.95, "A hover pad's fan should spin while the mech stands")
 
+-- Another player's mech goes down into a crouch, a third of its height in 0.3 seconds, and back up. Its place, its speed
+-- and the crouch reach this screen separately, so here the speed never comes and the crouch comes late. The feet stay on
+-- the ground (Danny's agent, HANDOFF D120).
+hill = function(from, _way)
+	return { Position = Vector3.new(from.X, CLEARANCE, from.Z), Normal = Vector3.yAxis }
+end
+pilot = "2"
+for late = 0, 6 do
+	local kneeler, body, kneelLegs = mechWith(3)
+	local crouches = false
+	kneeler.GetAttribute = function(_, name: string): any
+		return if name == "Height" then HEIGHT elseif name == "Crouching" then crouches or nil else nil
+	end
+	run(kneeler, body, kneelLegs, 1, Vector3.zero, 0)
+	local off = 0
+	for frame = 1, 90 do
+		local down = math.clamp(math.min(frame, 78 - frame) / 18, 0, 1)
+		crouches = frame > late and frame <= 60 + late
+		body.CFrame = CFrame.new(0, HEIGHT + CLEARANCE - 0.35 * HEIGHT * down, 0)
+		run(kneeler, body, kneelLegs, FRAME, Vector3.zero, 0, function()
+			for _, block in kneelLegs do
+				local _, _, foot = frames(block)
+				local sole = block.CFrame * (foot * Vector3.new(0, -HALF, 0))
+				off = math.max(off, math.abs(sole.Y - CLEARANCE))
+			end
+		end)
+	end
+	assert(off < 0.1, `Feet were {off} studs off the ground when the crouch came {late} frames late`)
+end
+pilot, hill = "1", nil
+
 print(
-	"ok: wheels, skating legs, reverse-joint and quadruped legs, spider legs, planted feet, whole legs, knees, stomps, a bouncing body, starts and stops, turning, shuffling, uncut models, rest and landings, tanks and hover mechs that sway, rock, land, bob and bank, rolling treads, spinning fans"
+	"ok: wheels, skating legs, reverse-joint and quadruped legs, spider legs, feet on slopes, planted feet, whole legs, knees, stomps, a bouncing body, starts and stops, turning, shuffling, uncut models, rest and landings, tanks and hover mechs that sway, rock, land, bob and bank, rolling treads, spinning fans"
 )

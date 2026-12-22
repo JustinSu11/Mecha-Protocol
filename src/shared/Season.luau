@@ -22,10 +22,15 @@ Season.DAYS = 56
 Season.LEVELS = 50
 -- Three decent fights a level, so a player gets to the end with about 150 of them.
 Season.XP_PER_LEVEL = 600
+-- Everyone starts a season with this many levels done, because people finish a card more often when it is already started.
+Season.HEAD_START = 2
 -- The first day of season 1, in days since 1970 UTC. Without it, no season runs. Never change it once one did.
 Season.START = nil :: number?
 
 local FREE_SCRAP = 400
+-- What the premium track gives on levels without anything made for the season: as much as the free track, so the pass
+-- doubles the Scrap.
+local PREMIUM_SCRAP = 400
 -- Every fifth level of the free track gives parts, and every other level gives Scrap.
 local freeParts: { [number]: Reward } = {
 	[5] = { part = "RiotRamPlate", count = 2 },
@@ -36,7 +41,7 @@ local freeParts: { [number]: Reward } = {
 	[30] = { part = "MilitaryShield", count = 1 },
 	[35] = { part = "RiotBlade", count = 2 },
 	[40] = { part = "MilitaryMissile", count = 1 },
-	[45] = { part = "RiotFrame", count = 2 },
+	[45] = { part = "RiotRamPlate", count = 2 },
 	[50] = { part = "SiegeCannon", count = 1 },
 }
 
@@ -45,7 +50,8 @@ local freeParts: { [number]: Reward } = {
 local freeTitles: { [number]: string } =
 	{ [8] = "TitleYardHand", [24] = "TitleCraneJockey", [48] = "TitleMechyardRegular" }
 
--- One theme for each season, in order. A season without one only has the free track.
+-- One theme for each season, in order. A season without one only has the free track. `premium` holds what was made for
+-- the season, and the other levels give Scrap.
 local themes: { Theme } = {
 	{
 		name = "Welcome to the Mechyard",
@@ -55,7 +61,9 @@ local themes: { Theme } = {
 			[5] = { extra = "TitleHotWelder" },
 			[15] = { extra = "PaletteChromeWorks" },
 			[20] = { extra = "TitleChromePolisher" },
+			[25] = { extra = "PaletteBluedSteel" },
 			[30] = { extra = "PaletteForemansGold" },
+			[40] = { extra = "PaletteNightShift" },
 			[45] = { extra = "TitleForeman" },
 			[50] = { extra = "TitleYardBoss" },
 		},
@@ -84,6 +92,12 @@ function Season.freeReward(level: number): Reward
 	return freeParts[level] or { scrap = FREE_SCRAP, extra = freeTitles[level] }
 end
 
+-- Nothing for a season without a theme, which has no premium track.
+function Season.premiumReward(number: number, level: number): Reward?
+	local theme = themes[number]
+	return if theme then theme.premium[level] or { scrap = PREMIUM_SCRAP } else nil
+end
+
 function Season.level(state: State): number
 	return math.min(Season.LEVELS, state.xp // Season.XP_PER_LEVEL + state.skips)
 end
@@ -107,7 +121,8 @@ function Season.refresh(state: State, day: number)
 		state.skips = math.max(0, state.xp // Season.XP_PER_LEVEL + state.skips - Season.LEVELS)
 		state.passes = math.max(0, state.passes - 1)
 	end
-	state.number, state.xp, state.free, state.premium = number, 0, 0, 0
+	state.number, state.xp = number, Season.HEAD_START * Season.XP_PER_LEVEL
+	state.free, state.premium = 0, 0
 end
 
 local function give(save: Progress, reward: Reward)
@@ -123,15 +138,14 @@ end
 -- Gives every reward the player has reached and not had yet. Safe to run any number of times.
 function Season.claim(save: Progress)
 	local state = save.season
-	local theme = themes[state.number]
 	local level = Season.level(state)
 	while state.number > 0 and state.free < level do
 		state.free += 1
 		give(save, Season.freeReward(state.free))
 	end
-	while theme and state.passes > 0 and state.premium < level do
+	while themes[state.number] and state.passes > 0 and state.premium < level do
 		state.premium += 1
-		local reward = theme.premium[state.premium]
+		local reward = Season.premiumReward(state.number, state.premium)
 		if reward then
 			give(save, reward)
 		end

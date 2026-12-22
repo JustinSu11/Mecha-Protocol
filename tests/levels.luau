@@ -15,7 +15,9 @@ end
 local all: Levels.Progress = { xp = Levels.xpFor(Levels.HIGHEST), level = 1, owned = table.clone(StarterKit.owned) }
 Levels.claim(all)
 for id, part in Parts.list do
-	assert(part.grade > 1 or BuildRules.FREE[id] or (all.owned[id] or 0) > 0, `No level gives {id}`)
+	-- Further designs of a part come from crates, the shop and fusing.
+	local isLater = Parts.first[id] ~= id
+	assert(isLater or part.grade > 1 or BuildRules.FREE[id] or (all.owned[id] or 0) > 0, `No level gives {id}`)
 end
 for level = 2, Levels.HIGHEST do
 	local reward = Levels.reward(level)
@@ -33,7 +35,7 @@ Levels.claim(slow)
 assert(slow.level == 2 and slow.owned.JunkWheel == 2, "Claiming twice gave the reward twice")
 slow.xp = 750
 Levels.claim(slow)
-assert(slow.level == 4 and slow.owned.JunkMachineGun == 1 and slow.owned.JunkFrame == 2 and slow.owned.JunkWheel == 2)
+assert(slow.level == 4 and slow.owned.JunkMachineGun == 1 and slow.owned.JunkWheel == 4)
 
 assert(Levels.describe(2) == "2 x Bald Tire" and Levels.describe(3) == "Rivet Gun")
 assert(Levels.describe(1) == "" and Levels.describe(Levels.HIGHEST + 1) == "")

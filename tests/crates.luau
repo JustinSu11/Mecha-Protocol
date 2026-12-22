@@ -27,12 +27,13 @@ for id, crate in Crates.list do
 	assert(crate.odds[best] and crate.odds[worst] and best > worst, `{id} broke at the ends`)
 end
 
--- Opening gives a main part of the chosen type and three structure parts of the crate's lowest grade.
+-- Opening gives a main part of the chosen type and three smaller parts of the crate's lowest grade.
+-- The design doc names their three types.
+local SMALLER = { RamPlate = true, Thruster = true, HoverStabilizer = true }
 local kinds = {
 	Weapon = { Weapon = true },
 	Movement = { Movement = true },
-	Structure = { Structure = true, Cpu = true },
-	Utility = { Utility = true, Joint = true, Arm = true },
+	Utility = { Utility = true, Structure = true },
 }
 for id, crate in Crates.list do
 	local lowest = 12
@@ -47,7 +48,8 @@ for id, crate in Crates.list do
 			assert(kinds[choice][main.kind] and crate.odds[main.grade], `{id} gave {parts[1]} for {choice}`)
 			for index = 2, 4 do
 				local extra = Parts.list[parts[index]]
-				assert(extra.kind == "Structure" and extra.grade == lowest, `{id} added {parts[index]}`)
+				local isRight = SMALLER[Parts.jobs[parts[index]]] and extra.grade == lowest
+				assert(isRight, `{id} added {parts[index]}`)
 			end
 		end
 	end
@@ -69,6 +71,15 @@ for id, crate in Crates.list do
 	for _, choice in Crates.CHOICES do
 		local main, extra = Crates.chances(crate, choice)
 		local mains, extras = check(main, `{id} {choice}`), check(extra, `{id} extras`)
+		-- All three types are equally likely.
+		local byType: { [string]: number } = {}
+		for _, chance in extra do
+			local job = Parts.jobs[chance.id]
+			byType[job] = (byType[job] or 0) + chance.percent
+		end
+		for job in SMALLER do
+			assert(math.abs(byType[job] - 100 / 3) < 2e-4, `{id} adds a {job} in {byType[job]}% of cases`)
+		end
 		for _ = 1, 300 do
 			local parts = Crates.open(crate, choice, math.random)
 			assert(mains[parts[1]], `{parts[1]} isn't on the odds screen of {id}`)
@@ -83,11 +94,17 @@ for job in Grades.parts do
 end
 local weapons = Crates.chances(Crates.list.Lockbox, "Weapon")
 local best, worst = 0, 0
-for index = 1, weaponJobs do
-	best += weapons[index].percent
-	worst += weapons[#weapons + 1 - index].percent
+local types: { [string]: number } = {}
+for _, chance in weapons do
+	local grade, job = Parts.list[chance.id].grade, Parts.jobs[chance.id]
+	best += if grade == 7 then chance.percent else 0
+	worst += if grade == 3 then chance.percent else 0
+	types[job] = (types[job] or 0) + (if grade == 3 then chance.percent else 0)
 end
-assert(#weapons == 5 * weaponJobs and math.abs(best - 0.5) < 1e-9 and math.abs(worst - 38) < 1e-9)
+for job, percent in types do
+	assert(math.abs(percent - 38 / weaponJobs) < 2e-4, `{job} doesn't come up as often as the other weapons`)
+end
+assert(math.abs(best - 0.5) < 1e-9 and math.abs(worst - 38) < 1e-9)
 
 -- A long streak of bad luck ends with a Forbidden part in the 30th Kingpin Crate, and no other crate changes.
 local function unlucky(): number
@@ -108,8 +125,8 @@ assert(Crates.deservesAlert(Crates.list.Lockbox, 7) and not Crates.deservesAlert
 assert(Crates.deservesAlert(Crates.list.Kingpin, 11) and not Crates.deservesAlert(Crates.list.Contraband, 10))
 
 -- Several crates opened at once share one animation and one alert, for the best part.
-assert(Crates.best({ "JunkCannon", "JunkFrame", "RiotLeg", "StreetCannon", "RiotCannon" }) == "RiotLeg")
-assert(Crates.best({ "JunkCannon", "JunkFrame" }) == "JunkCannon")
+assert(Crates.best({ "JunkCannon", "JunkRamPlate", "RiotLeg", "StreetCannon", "RiotCannon" }) == "RiotLeg")
+assert(Crates.best({ "JunkCannon", "JunkRamPlate" }) == "JunkCannon")
 print("ok: every crate adds up to 100%, rolls exactly its odds and gives the chosen type")
 
 -- A crate's card shows the grade it gives most often, from the odds tables in the design doc.

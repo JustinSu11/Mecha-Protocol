@@ -1,47 +1,50 @@
-# The twelve scatterguns, as a Robocraft blend
+# The 36 shotguns
 
-Claude rebuilt these on 2026-12-21 with Claude Opus 5.6. Justin chose the look from [this comparison](part-remakes.jpg) the same day ("Looks good"). They replace the twelve that Claude made on 2026-12-19 and keep the part ID, size, style and stats. The themes are Claude's choice.
+Claude built these on 2026-12-22, three designs in each grade. The game calls them scatterguns. They replace the twelve from earlier that day, because Justin found that those "look more like cannons". He saw all 36 in one picture: "Yes shotguns are good." The finish is [the approved look](../references/mech-look/README.md). Size, styles and stats stay. Names, colors and sets are Claude's choice.
 
-![Today's twelve and the new twelve](scatterguns-old-new.jpg)
+![All three designs of each grade](scatterguns-three-designs.jpg)
 
-**What they share:** 12 wide, 10 high, 24 deep, with the pivot in the middle and the muzzle at the front. A black core with one light strip, two plain shells over it, and the mount from `models/kit/blend.py`. The bearing is on the left and the clutch on the right, as before. Grades 1 to 3 have no light, so their strip is bare metal. Nothing moves inside the model.
+**What makes them shotguns:** slim barrels, a flat receiver, and shells you can see. They have no stock, because a mech carries them on a hub. The shared pieces are in `models/kit/shotgun.py`.
 
-**Each one has a world of its own.** Every photo is CC BY. None of the references comes from our own build code.
+| Part, with its sheet | Style | Set | Design | Triangles |
+| --- | --- | --- | --- | --- |
+| [Bucket of Bolts](scatterguns/JunkScattergun.jpg), `JunkScattergun` | Plain | None | A sawed-off double barrel, side by side, with two hammers and wire around its wooden front. | 12,731 |
+| [Boiler Pump](scatterguns/JunkScattergun2.jpg), `JunkScattergun2` | Plain | None | Threaded couplings on the barrel, a tap on the side and a wooden block as the pump. | 14,595 |
+| [Four Drainpipes](scatterguns/JunkScattergun3.jpg), `JunkScattergun3` | Plain | None | Four short pipes of different lengths in a square, wired together, with a crooked lever that fires them all. | 15,347 |
+| [Hail Mary](scatterguns/SalvageScattergun.jpg), `SalvageScattergun` | Blunderbuss | None | A lever gun with one flared barrel. A big steel loop hangs under it, and its shells lie across the roof. | 12,321 |
+| [Twin Horns](scatterguns/SalvageScattergun2.jpg), `SalvageScattergun2` | Blunderbuss | None | Two flared barrels side by side over a row of springs, behind a hinge as thick as a truck axle. | 23,087 |
+| [Duck Bill](scatterguns/SalvageScattergun3.jpg), `SalvageScattergun3` | Blunderbuss | None | A pump gun with a flat mouth that spreads to both sides like a duck bill, bolted on with six studs. | 13,998 |
+| [Street Sweeper](scatterguns/StreetScattergun.jpg), `StreetScattergun` | Choke | None | An over and under. Both barrels get narrower in two clear steps, and a comb runs along the top. | 12,997 |
+| [Rail Rider](scatterguns/StreetScattergun2.jpg), `StreetScattergun2` | Choke | None | A slim pump gun with an open frame: two thin rails reach from the back to the tip, and air shows between them. | 12,394 |
+| [Alley Twins](scatterguns/StreetScattergun3.jpg), `StreetScattergun3` | Choke | None | A cut-down double barrel in chrome: two wide barrels side by side that step down at the tips, with a curved lever. | 12,665 |
+| [Dispersal Order](scatterguns/RiotScattergun.jpg), `RiotScattergun` | Auto | None | A square jacket with cooling slots around the barrel, over two shell drums that hang side by side. | 13,725 |
+| [Pan Breaker](scatterguns/RiotScattergun2.jpg), `RiotScattergun2` | Auto | None | A flat pan of shells lies on top of a slim barrel with cooling fins, and a carry bar runs beside it. | 17,384 |
+| [Last Warning](scatterguns/RiotScattergun3.jpg), `RiotScattergun3` | Auto | None | A box magazine curves forward under a square body, and the barrel ends in a crown of teeth. | 8,833 |
+| [Trench Broom](scatterguns/MilitaryScattergun.jpg), `MilitaryScattergun` | Choke | None | A pump gun with a pierced heat shield, a tube magazine and a choke that narrows the muzzle. | 17,189 |
+| [Wedge Gun](scatterguns/MilitaryScattergun2.jpg), `MilitaryScattergun2` | Choke | None | Two tube magazines lie side by side under one long barrel, behind a low wedge of a body. | 15,356 |
+| [Cage Gun](scatterguns/MilitaryScattergun3.jpg), `MilitaryScattergun3` | Choke | None | Four rods run beside the bare barrel and lean in to the tip. A box of shells hangs on the right. | 11,294 |
+| [Grapeshot](scatterguns/SiegeScattergun.jpg), `SiegeScattergun` | Plain | None | Four heavy barrels in a square, held by two thick steel plates. | 17,693 |
+| [Door Knocker](scatterguns/SiegeScattergun2.jpg), `SiegeScattergun2` | Plain | None | Two barrels side by side end in one thick block with teeth, made to push against a wall before it fires. | 13,770 |
+| [Shield Pump](scatterguns/SiegeScattergun3.jpg), `SiegeScattergun3` | Plain | None | A pump gun behind a small gun shield, with a barrel wrapped in thick rings and a pump like a tank tread. | 16,006 |
+| [Rabble Rouser](scatterguns/WarlordScattergun.jpg), `WarlordScattergun` | Auto | Red Banner | A fast drum gun. Two thin barrels run through a pierced shroud, and the drum below shows its shells. | 12,663 |
+| [Tusk Drums](scatterguns/WarlordScattergun2.jpg), `WarlordScattergun2` | Auto | Elephant Guard | Two round drums stand on both sides like tusked shields, and curved guards run along two stacked barrels. | 15,088 |
+| [Midnight Drum](scatterguns/WarlordScattergun3.jpg), `WarlordScattergun3` | Auto | Night Raid | The whole back is one big cylinder of shells, and one thin barrel and its gas tube reach far out of it. | 11,116 |
+| [Rockslide](scatterguns/ColossusScattergun.jpg), `ColossusScattergun` | Blunderbuss | Volcano | Four barrels in one wide row, joined by a heavy comb that opens toward the front. | 13,282 |
+| [Titan's Trumpet](scatterguns/ColossusScattergun2.jpg), `ColossusScattergun2` | Blunderbuss | Titan | One flared barrel in a row of thick ribs, with a pump underneath as big as a flywheel. | 15,723 |
+| [Icebreaker](scatterguns/ColossusScattergun3.jpg), `ColossusScattergun3` | Blunderbuss | Glacier | Two stacked barrels over a long blade like the bow of an ice breaker. | 13,422 |
+| [Shrapnel Storm](scatterguns/CataclysmScattergun.jpg), `CataclysmScattergun` | Auto | Hurricane | A revolver shotgun. A cylinder of eight shells turns behind one long barrel with fins. | 15,169 |
+| [Fire Cage](scatterguns/CataclysmScattergun2.jpg), `CataclysmScattergun2` | Auto | Firestorm | Three thin barrels in an open cage that spins, fed from a drum of shells underneath. | 14,606 |
+| [Fallout Saucer](scatterguns/CataclysmScattergun3.jpg), `CataclysmScattergun3` | Auto | Doomsday | Two flat saucers full of shells stand on both sides, behind a square barrel shroud with three windows. | 22,625 |
+| [Bone Rain](scatterguns/ExtinctionScattergun.jpg), `ExtinctionScattergun` | Plain | Fossil | A heavy barrel over two shell tubes, under long bone plates that float like a rib cage. | 21,144 |
+| [Skystone](scatterguns/ExtinctionScattergun2.jpg), `ExtinctionScattergun2` | Plain | Meteor | Two barrels side by side break out of a block of floating stone with fire in its cracks. | 12,670 |
+| [Harvest Hook](scatterguns/ExtinctionScattergun3.jpg), `ExtinctionScattergun3` | Plain | Reaper | A slim pump gun under one long hooked blade that comes down past the muzzle. | 13,071 |
+| [Thunderclap](scatterguns/GodScattergun.jpg), `GodScattergun` | Blunderbuss | Final Judgment | A noble over and under gun. Two long barrels with a rib on top end in small flares, over floating white plates. | 16,976 |
+| [Six Petals](scatterguns/GodScattergun2.jpg), `GodScattergun2` | Blunderbuss | Seraph | A pump gun in white and rose. Six petals open around the end of its long barrel. | 17,557 |
+| [Three Halos](scatterguns/GodScattergun3.jpg), `GodScattergun3` | Blunderbuss | Pilgrim | Two barrels side by side pass through three gold halos and end in small flares. | 18,962 |
+| [Zero Hour](scatterguns/ForbiddenScattergun.jpg), `ForbiddenScattergun` | Choke | Zero Hour | Four long black blades close around a bare barrel and squeeze it into a choke. | 14,510 |
+| [Second Beak](scatterguns/ForbiddenScattergun2.jpg), `ForbiddenScattergun2` | Choke | Nightmare | Two stacked barrels in a tall narrow beak, with green light burning in the slit between them. | 11,030 |
+| [Broken Orbit](scatterguns/ForbiddenScattergun3.jpg), `ForbiddenScattergun3` | Choke | World's End | A thin barrel runs through five broken rings that float around it, each one tighter than the last. | 14,659 |
 
-| Part, with its sheet | Style | Theme | Reference | Glow | Triangles | Before |
-| --- | --- | --- | --- | --- | --- | --- |
-| [Bucket of Bolts](scatterguns/JunkScattergun.jpg), `JunkScattergun` | Plain | A rusted tank with hoops and brace rods, fed by a bin of loose bolts | [Rustbucket in afternoon sun](https://www.flickr.com/photos/danbri/62425217/) | None | 12,348 | 17,610 |
-| [Hail Mary](scatterguns/SalvageScattergun.jpg), `SalvageScattergun` | Blunderbuss | A cracked church bell on its side, held by its old timber yoke | [The Liberty Bell](https://www.flickr.com/photos/sfslim/5414143156) | None | 10,858 | 15,348 |
-| [Street Sweeper](scatterguns/StreetScattergun.jpg), `StreetScattergun` | Choke | A road sweeping truck: a nozzle, a water tank and a roller brush | [Elgin Street Sweeper on Hastings](https://www.flickr.com/photos/sillygwailo/190525205) | None | 10,686 | 14,850 |
-| [Dispersal Order](scatterguns/RiotScattergun.jpg), `RiotScattergun` | Auto | A fire hydrant, with a hose reel as the drum under the barrel | [Old school fire hydrant](https://www.flickr.com/photos/joerobb/7170268898) | Strip, lamp | 13,004 | 17,230 |
-| [Trench Broom](scatterguns/MilitaryScattergun.jpg), `MilitaryScattergun` | Choke | A trench: a slotted jacket in barbed wire, timber planks and sandbags | [Barbed wire](https://www.flickr.com/photos/andy1120willis/19360582776) | Strip, rear lamp | 13,055 | 13,422 |
-| [Grapeshot](scatterguns/SiegeScattergun.jpg), `SiegeScattergun` | Plain | An old bronze fortress gun on an iron carriage | [John Paul Jones Park Cannon](https://www.flickr.com/photos/squirrel02/12958002364) | Strip, fuse | 14,378 | 21,138 |
-| [Rabble Rouser](scatterguns/WarlordScattergun.jpg), `WarlordScattergun` | Auto | A war drum laced with rope, as the drum magazine under the mouth | [Taiko drumming!](https://www.flickr.com/photos/vickimoore/4246471128) | Strip, 3 marks on the rear skin | 14,514 | 21,352 |
-| [Rockslide](scatterguns/ColossusScattergun.jpg), `ColossusScattergun` | Blunderbuss | The bucket of a giant dragline excavator, and the winch that hauls it | [Rebecca & Caitlin in Big Muskie's Bucket](https://www.flickr.com/photos/bontempscharly/7716921394) | Strip, inside the winch | 10,786 | 17,630 |
-| [Shrapnel Storm](scatterguns/CataclysmScattergun.jpg), `CataclysmScattergun` | Auto | An early jet engine that burst and still runs | [Whittle engine in Leicester](https://www.flickr.com/photos/tim_uk/7943457388) | Strip, burst can, behind the bores | 10,350 | 19,336 |
-| [Bone Rain](scatterguns/ExtinctionScattergun.jpg), `ExtinctionScattergun` | Plain | The skull and ribs of a hunter that died long ago | [Skull](https://www.flickr.com/photos/cliche/2546957266) | Core, eyes | 14,888 | 20,476 |
-| [Thunderclap](scatterguns/GodScattergun.jpg), `GodScattergun` | Blunderbuss | Glass insulators of a power line, stacked into a bell | [Glass disc insulators in a 110 kv power line](https://www.flickr.com/photos/vesa_linja-aho/8641208904) | Core, behind the glass | 13,782 | 30,716 |
-| [Zero Hour](scatterguns/ForbiddenScattergun.jpg), `ForbiddenScattergun` | Choke | The bare movement of a watch that stopped at twelve | [Cartier Grand Complication Skeleton pocket watch](https://www.flickr.com/photos/70857601@N00/8932679903) | Strip, hand, twelve, balance wheel, behind the bores | 13,700 | 17,118 |
+**Checked:** `lune run models` passes all 36. Pieces only float where that is the design. All 36 are in the shared place since version 199.
 
-Together 152,349 triangles instead of 226,226.
-
-**Counts and joints:**
-
-- **Bucket of Bolts:** 3 hoops, 16 brace rods, 17 loose bolts, 8 bores. The barrel sits over the core, the bin behind the mount.
-- **Hail Mary:** 1 bell with 2 cracks, 1 clapper, 2 timbers, 2 iron straps, 8 bores. The bell sits over the core, the yoke is the breech.
-- **Street Sweeper:** 16 rows of bristles, 2 arms, 1 water tank, 8 bores. The brush turns on two arms at the back.
-- **Dispersal Order:** 1 reel with 6 turns of hose, 2 side caps, 8 bonnet bolts, 1 lamp, 8 bores. The reel hangs on two arms under the barrel.
-- **Trench Broom:** 12 slats, 3 turns of wire with 15 barbs, 8 planks, 4 sandbags, 8 bores. The jacket sits over the barrel, the planks and bags behind the mount.
-- **Grapeshot:** 3 rings, 2 loops, 6 cannonballs, 1 breech knob, 2 gussets, 8 bores. The balls lie on a rail on each side of the breech, and a bolted gusset carries each rail.
-- **Rabble Rouser:** 1 big drum with 36 tacks, 1 small drum at the back, 2 horns, 8 bores. The big drum hangs under the barrel.
-- **Rockslide:** 5 teeth, 1 broken. 1 arch. 1 winch with 8 turns of wire rope, 8 bores. The bucket is the mouth, the winch the breech.
-- **Shrapnel Storm:** 6 cans, 1 burst. 9 fan blades: 1 gone, 1 snapped. 1 toothed collar, 1 feed pawl, 5 bores. The cans sit around the barrel as its drum. The collar joins them, and the pawl grips the collar.
-- **Bone Rain:** 8 upper teeth, 6 lower teeth, 2 front teeth, 7 ribs, 4 vertebrae, 8 bores. The skull closes over the core, the ribs around its back.
-- **Thunderclap:** 4 glass discs, 4 gold prongs, 1 ring in 3 pieces, 7 turns of copper, 8 bores. The prongs and the ring float.
-- **Zero Hour:** 4 wheels that get smaller, 2 driving wheels, 12 hour marks, 2 hands, 8 bores. The dial faces back, to the player.
-
-Shrapnel Storm shows five bores, because the approved sample did. The other eleven show all eight, one for each pellet.
-
-**Checked:** `lune run models` passes all twelve. Every piece touches the gun with and without `Detail`, and only the prongs and the ring of Thunderclap float, on purpose. Every label on the sheets points at a spot that a ray from the camera hits on that piece.
-
-**Not done:** nobody has seen them in Studio or on a phone yet.
+**Not done:** nobody has seen them on a phone yet.

@@ -2,6 +2,7 @@
 -- The rules of the build archive and the weekly leaderboard that both the server and the tablet use.
 local BuildRules = require("./BuildRules")
 local MechLayout = require("./MechLayout")
+local Paint = require("./Paint")
 local Parts = require("./Parts")
 
 local Archive = {}
@@ -201,14 +202,14 @@ function Archive.ghosts(build: BuildRules.Build, owned: { [string]: number }): {
 	return ghosts
 end
 
--- The ways to move that the archive can be filtered by. Each is how the IDs of its parts end.
+-- The ways to move that the archive can be filtered by. Each is how the types of its parts end.
 Archive.MOVEMENT = { "Leg", "Wheel", "Track", "HoverPad" }
 
 -- Whether a build has a movement part of that type. Mechs can mix several.
 function Archive.movesBy(build: BuildRules.Build, movement: string): boolean
 	for _, placed in build do
 		local part = Parts.list[placed.id]
-		if part and part.kind == "Movement" and string.sub(placed.id, -#movement) == movement then
+		if part and part.kind == "Movement" and string.sub(Parts.jobs[placed.id], -#movement) == movement then
 			return true
 		end
 	end
@@ -236,7 +237,7 @@ function Archive.same(a: BuildRules.Build, b: BuildRules.Build): boolean
 			return false
 		end
 		local coat, otherCoat = placed.paint or {}, other.paint or {}
-		for channel = 1, 3 do
+		for channel in Paint.CHANNELS do
 			if (coat[channel] or 0) ~= (otherCoat[channel] or 0) then
 				return false
 			end

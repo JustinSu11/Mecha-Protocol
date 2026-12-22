@@ -45,6 +45,9 @@ end
 
 -- Parts of one type and grade are worth the same, so only size and Power are fixed.
 for id, part in Parts.list do
+	if Parts.block[id] then
+		continue
+	end
 	local junk = Parts.list[`Junk{Parts.jobs[id]}`]
 	assert(table.concat(part.size, " ") == table.concat(junk.size, " "), `{id} has another size`)
 	assert(part.power == math.round(junk.power * (1 + Grades.STEP * (part.grade - 1))), `{id} has another Power`)
@@ -55,7 +58,6 @@ assert(racer.speed == 132 and racer.carry and math.abs(racer.carry - 60 * 1.1 * 
 assert(Parts.list.SalvageWheel.climb == 0.8 and plain.climb == 0.4)
 local fist = Parts.list.RiotFist.gun
 assert(fist and fist.range == 100 and fist.cooldown == 1, "A long fist reaches 100 studs")
-assert(Parts.list.StreetTail.impact and not Parts.list.JunkTail.impact, "Only a spiked tail is made for hitting")
 
 -- A weapon style is better than the plain one at something: a harder hit, more damage over time, or more range.
 -- Firing faster alone isn't enough if every hit gets so weak that it loses on both.
@@ -90,7 +92,7 @@ local rail, scatter = Parts.list.JunkRailgun.gun, Parts.list.JunkScattergun.gun
 assert(rail and scatter and scatter.pellets and scatter.spread)
 for id, part in Parts.list do
 	local gun = part.gun
-	if gun and part.grade == 1 and id ~= "JunkRailgun" then
+	if gun and part.grade == 1 and Parts.first[id] ~= "JunkRailgun" then
 		assert(gun.damage < rail.damage and gun.range < rail.range and gun.cooldown < rail.cooldown, id)
 	end
 end
@@ -103,9 +105,9 @@ assert(choke and choke.spread == 3 and choke.pellets == 8 and choke.range == 650
 -- Gliders drift less than plain pads, and a mix is in between.
 local function holdOf(left: string, right: string): number
 	return MechStats.of({
-		{ id = "JunkCpu" },
-		{ id = left, parent = 1, snap = 3 },
-		{ id = right, parent = 1, snap = 4 },
+		{ id = "JunkFrame" },
+		{ id = left, parent = 1, snap = 2 },
+		{ id = right, parent = 1, snap = 3 },
 	}).hold
 end
 local mixed = holdOf("JunkHoverPad", "SalvageHoverPad")

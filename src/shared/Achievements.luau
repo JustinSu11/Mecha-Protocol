@@ -40,7 +40,7 @@ Achievements.FEATS = feats
 -- Starting values. Saves store the IDs, so never change one. New ones also count what players did before.
 local list: { Achievement } = {
 	{ id = "FirstKill", name = "First Blood", feat = "Kills", goal = 1, part = "SalvageBlade" },
-	{ id = "Kills100", name = "Yard Boss", feat = "Kills", goal = 100, part = "MilitaryFrame" },
+	{ id = "Kills100", name = "Yard Boss", feat = "Kills", goal = 100, part = "MilitaryMachineGun" },
 	{ id = "Kills1000", name = "Reaper of the Yard", feat = "Kills", goal = 1000, crate = "Doomsday" },
 	{ id = "ShotKills100", name = "Sharpshooter", feat = "ShotKills", goal = 100, part = "MilitaryCannon" },
 	{ id = "RamKills10", name = "Fender Bender", feat = "RamKills", goal = 10, part = "StreetRamPlate" },
@@ -48,10 +48,10 @@ local list: { Achievement } = {
 	{ id = "BladeKills100", name = "Chop Shop", feat = "BladeKills", goal = 100, part = "MilitaryBlade" },
 	{ id = "PunchKills10", name = "Knuckle Sandwich", feat = "PunchKills", goal = 10, part = "StreetFist" },
 	{ id = "GiantKills10", name = "Giant Slayer", feat = "GiantKills", goal = 10, part = "MilitaryThruster" },
-	{ id = "Wins1", name = "Last One Standing", feat = "Wins", goal = 1, part = "StreetCpu" },
-	{ id = "Wins10", name = "Cell Block Champion", feat = "Wins", goal = 10, part = "MilitaryCpu" },
+	{ id = "Wins1", name = "Last One Standing", feat = "Wins", goal = 1, part = "StreetShield" },
+	{ id = "Wins10", name = "Cell Block Champion", feat = "Wins", goal = 10, part = "MilitaryShield" },
 	{ id = "Wins100", name = "King of the Junkyard", feat = "Wins", goal = 100, crate = "Doomsday" },
-	{ id = "Fights100", name = "Lifer", feat = "Fights", goal = 100, part = "RiotFrame" },
+	{ id = "Fights100", name = "Lifer", feat = "Fights", goal = 100, part = "RiotCannon" },
 	{ id = "Damage100000", name = "Wrecking Crew", feat = "Damage", goal = 100000, part = "RiotMachineGun" },
 }
 

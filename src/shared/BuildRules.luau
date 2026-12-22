@@ -10,7 +10,7 @@ local BuildRules = {}
 -- `parent` is the position in the list of the part this one hangs from, and `snap` is the snap it uses there.
 -- `turn` is how many quarter turns the part is spun around that snap, from 1 to 3. It is missing on a part left as it came.
 -- A build on the grid uses `cell` and `face` instead of `snap`, the way Robocraft built from cubes: `cell` is the grid
--- cell the part starts in, counted from the CPU's, and `face` is the side of the part it sits on, as a number in
+-- cell the part starts in, counted from the middle of the mech, and `face` is the side of the part it sits on, as a number in
 -- `BuildRules.FACES`. There `parent` is worked out from which parts touch, and only helps the code that uses it.
 export type Cell = { x: number, y: number, z: number }
 export type Placed = {
@@ -22,7 +22,7 @@ export type Placed = {
 	turn: number?,
 	paint: Paint.Coat?,
 	finish: number?,
-	-- On the CPU only: how many studs a grid cell is. Builds from before 10-stud cells have none.
+	-- On the first part only: how many studs a grid cell is. Builds from before 10-stud cells have none.
 	grid: number?,
 }
 export type Build = { Placed }
@@ -30,22 +30,30 @@ export type Build = { Placed }
 -- The load test in milestone 1 sets the real limit. A body built from cubes takes many more parts than one built on
 -- snaps did: 100 with 20-stud cells, and 400 since Justin chose 10-stud cells on 2026-12-21 (the numbers are Claude's).
 BuildRules.MAX_PARTS = 400
--- How far a cell may be from the CPU's on each axis. The size limit keeps real builds well inside it.
+-- How far a cell may be from the middle on each axis. The size limit keeps real builds well inside it.
 BuildRules.MAX_CELL = 24
--- How many studs a grid cell is, as the CPU of a build says it. Justin chose 10 on 2026-12-21, down from 20.
+-- How many studs a grid cell is, as the first part of a build says it. Justin chose 10 on 2026-12-21, down from 20.
 BuildRules.GRID = 10
 -- The six sides of a grid cell, in the order `face` counts them: which way each points out of the part below.
 BuildRules.FACES = { "Top", "Bottom", "Left", "Right", "Front", "Back" }
--- Parts every player has as many of as they like: the plain cubes that bodies are built from. Justin chose this for
--- the Scrap Frame on 2026-12-21, and the Scrap Cube is its one-cell size (Claude's reading).
+-- Parts every player has as many of as they like: the pieces that bodies are built from. Justin chose this for all body
+-- blocks on 2026-12-22, as in Robocraft.
 BuildRules.FREE = {
-	JunkFrame = true,
-	JunkCube = true,
-	JunkSlope = true,
-	JunkCorner = true,
-	JunkInnerCorner = true,
-	JunkPyramid = true,
+	JunkShortRod = true,
+	JunkRod = true,
+	JunkLongRod = true,
+	JunkRodElbow = true,
+	JunkRodHub = true,
 } :: { [string]: boolean }
+for id in Parts.block do
+	BuildRules.FREE[id] = true
+end
+-- Every design of a free part is free, because only the look differs.
+for id in table.clone(BuildRules.FREE) do
+	for _, design in Parts.designs[Parts.first[id]] do
+		BuildRules.FREE[design] = true
+	end
+end
 
 -- How many copies of a part a player can use.
 function BuildRules.have(owned: { [string]: number }, id: string): number
@@ -54,7 +62,17 @@ end
 
 -- Whether a build sits on the grid. Older builds hang from snaps.
 function BuildRules.onGrid(build: Build): boolean
-	return build[2] ~= nil and build[2].cell ~= nil
+	return build[1] ~= nil and build[1].cell ~= nil
+end
+
+-- How much of the part limit a build uses.
+function BuildRules.partCount(build: Build): number
+	local count = 0
+	for _, placed in build do
+		local part = Parts.list[placed.id]
+		count += part and part.counts or 1
+	end
+	return count
 end
 
 function BuildRules.power(build: Build): number
@@ -147,12 +165,11 @@ function BuildRules.problems(build: Build, owned: { [string]: number }): { strin
 	local problems: { string } = {}
 	local counts: { [string]: number } = {}
 	local kinds: { [string]: number } = {}
-	local taken: { [string]: boolean } = {}
 	local abilities = 0
-	local grid = BuildRules.onGrid(build)
 
-	if #build > BuildRules.MAX_PARTS then
-		return { `Too many parts: {#build} of {BuildRules.MAX_PARTS}` }
+	local partCount = BuildRules.partCount(build)
+	if partCount > BuildRules.MAX_PARTS then
+		return { `Too many parts: {partCount} of {BuildRules.MAX_PARTS}` }
 	end
 	for index, placed in build do
 		local part = Parts.list[placed.id]
@@ -163,36 +180,12 @@ function BuildRules.problems(build: Build, owned: { [string]: number }): { strin
 		kinds[part.kind] = (kinds[part.kind] or 0) + 1
 		abilities += if part.ability then 1 else 0
 
-		if index == 1 then
-			if part.kind ~= "Cpu" or placed.parent ~= nil or placed.face ~= nil then
-				table.insert(problems, "The build has to start from a CPU")
-			end
-			continue
-		end
-		-- On the grid, MechLayout checks where each part is and what holds it.
-		if grid then
-			if not placed.cell or not placed.face or not part.mount then
-				table.insert(problems, `{part.name} isn't attached to anything`)
-			end
-			continue
-		end
-		-- A parent always comes earlier in the list, so every part leads back to the CPU and nothing can loop.
-		local parent = if placed.parent and placed.parent < index then build[placed.parent] else nil
-		local parentPart = parent and Parts.list[parent.id]
-		if not parentPart or not placed.snap or not parentPart.snaps[placed.snap] or not part.mount then
+		-- MechLayout checks where each part is and what holds it.
+		if not placed.cell or not placed.face or not part.mount then
 			table.insert(problems, `{part.name} isn't attached to anything`)
-			continue
 		end
-		local spot = `{placed.parent}:{placed.snap}`
-		if taken[spot] then
-			table.insert(problems, `{part.name} is in the same spot as another part`)
-		end
-		taken[spot] = true
 	end
 
-	if kinds.Cpu ~= 1 then
-		table.insert(problems, "A mech needs exactly one CPU")
-	end
 	if not kinds.Movement then
 		table.insert(problems, "A mech needs a movement part")
 	end

@@ -1,8 +1,8 @@
 --!strict
 -- Armor plates left the game on 2026-12-22, when Justin decided that cubes and frames are the armor, as in Robocraft.
--- Players keep their value: this says what becomes of the plates in an older save. `MechLayout.read` does it for builds.
+-- This says what becomes of the plates in an older build. `MechLayout.read` does it.
+local Chassis = require("./Chassis")
 local Grades = require("./Grades")
-local PartPrices = require("./PartPrices")
 local Parts = require("./Parts")
 
 local OldPlates = {}
@@ -20,30 +20,24 @@ OldPlates.PART = {
 	snaps = {},
 } :: Parts.Part
 
--- The frame that takes the place of a plate, which has the same grade, Power and price. Nothing for any other part.
+-- The big block that takes the place of a plate. Nothing for any other part.
 function OldPlates.frame(id: string): string?
 	local grade = string.match(id, "^(%a+)Plate$")
-	return if grade and table.find(Grades.names, grade) then `{grade}Frame` else nil
+	return if grade and table.find(Grades.names, grade) then "JunkFrame" else nil
 end
 
--- Trades the plates a player owns for frames. Scrap Frames are free, so a Junk plate becomes Scrap instead: what a new
--- one cost. Returns that Scrap. Safe to run again, because no plate is left after it.
-function OldPlates.trade(owned: { [string]: number }): number
-	local scrap = 0
-	for _, grade in Grades.names do
-		local id = `{grade}Plate`
-		local count = owned[id]
-		if count then
-			local frame = `{grade}Frame`
-			if grade == Grades.names[1] then
-				scrap += count * assert(PartPrices.buy(frame), "Scrap buys every Junk part")
-			else
-				owned[frame] = (owned[frame] or 0) + count
+-- Until 2026-12-22 the big block came in 36 looks, with IDs such as HeavyGodFrame2. Justin took them out, so all of
+-- them are the plain big block of their kind now. Nothing for any other part.
+function OldPlates.bigBlock(id: string): string?
+	for _, kind in Chassis.KINDS do
+		if string.sub(id, 1, #kind.prefix) == kind.prefix then
+			local grade, design = string.match(string.sub(id, #kind.prefix + 1), "^(%a+)Frame([23]?)$")
+			if grade and table.find(Grades.names, grade) and (grade ~= "Junk" or design ~= "") then
+				return `{kind.prefix}JunkFrame`
 			end
-			owned[id] = nil
 		end
 	end
-	return scrap
+	return nil
 end
 
 return OldPlates

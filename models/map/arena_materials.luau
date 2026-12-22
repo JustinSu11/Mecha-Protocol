@@ -7,53 +7,45 @@
 
 local MaterialService = game:GetService("MaterialService")
 
--- Uploaded on 2026-12-21. Each set is color, normal, roughness and, for the plate, metalness.
+-- Uploaded on 2026-12-21, and the rust and rock colors on 2026-12-22, when arena_textures.py began to draw them solid.
+-- Each set is color, normal, roughness and, for the plate, metalness.
 local IDS = {
-	rust = { 71189502139171, 115872670295449, 123664464588135, 115955288796611 },
-	rock = { 94504104482948, 102730077448142, 118222653268488 },
-	-- The same rock for the terrain, without see-through places: rock_ground_color of arena_textures.py. The terrain draws
-	-- black where a picture is see-through, which made the rock ground nearly black. Not uploaded yet, so that ground
-	-- keeps Roblox's own rock until its id stands here, followed by the normal and roughness ids of `rock`.
-	rockGround = nil,
+	rust = { 126258933278004, 115872670295449, 123664464588135, 115955288796611 },
+	rock = { 96496750530986, 102730077448142, 118222653268488 },
 	dirt = { 138594951876413, 116356885889742, 77770858762318 },
 }
 local TERRAIN = {
 	{ "Ground", "dirt", 64 },
 	{ "Sand", "dirt", 64 },
 	{ "Mud", "dirt", 48 },
-	{ "Rock", "rockGround", 56 },
-	{ "Slate", "rockGround", 48 },
-	{ "Basalt", "rockGround", 48 },
+	{ "Rock", "rock", 56 },
+	{ "Slate", "rock", 48 },
+	{ "Basalt", "rock", 48 },
 }
 
-local function variant(name, base, set, studs, overlay)
+local function variant(name, base, set, studs)
 	local v = MaterialService:FindFirstChild(name) or Instance.new("MaterialVariant")
 	v.Name = name
 	v.BaseMaterial = base
 	v.StudsPerTile = studs
 	v.MaterialPattern = Enum.MaterialPattern.Organic
+	-- Never Overlay: it was a Studio beta in 2026, and where it's ignored, the see-through places of a picture turn black.
+	v.AlphaMode = Enum.AlphaMode.Opaque
 	v.ColorMap = `rbxassetid://{set[1]}`
 	v.NormalMap = `rbxassetid://{set[2]}`
 	v.RoughnessMap = `rbxassetid://{set[3]}`
 	if set[4] then
 		v.MetalnessMap = `rbxassetid://{set[4]}`
 	end
-	if overlay then
-		-- The part's own color shows where the picture is clear, so the modules keep their colors.
-		v.AlphaMode = Enum.AlphaMode.Overlay
-	end
 	v.Parent = MaterialService
 end
 
 return function()
-	variant("YardRust", Enum.Material.CorrodedMetal, IDS.rust, 40, true)
-	variant("YardRock", Enum.Material.Rock, IDS.rock, 56, true)
+	variant("YardRust", Enum.Material.CorrodedMetal, IDS.rust, 40)
+	variant("YardRock", Enum.Material.Rock, IDS.rock, 56)
 	for _, t in TERRAIN do
-		local name = ""
-		if IDS[t[2]] then
-			name = "YardTerrain" .. t[1]
-			variant(name, Enum.Material[t[1]], IDS[t[2]], t[3], false)
-		end
+		local name = "YardTerrain" .. t[1]
+		variant(name, Enum.Material[t[1]], IDS[t[2]], t[3])
 		MaterialService:SetBaseMaterialOverride(Enum.Material[t[1]], name)
 	end
 	local arena = workspace.SoloYard.Arena

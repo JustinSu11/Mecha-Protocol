@@ -1,5 +1,7 @@
 --!strict
--- The shop's Parts tab, and the button that opens the shop. Pick a grade, then a part's card, then buy or sell it.
+-- The shop's Parts tab, and the button that opens the shop. One row of filters, then
+-- the cards of the parts. Pick one to buy or sell it.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -11,6 +13,7 @@ local PartPrices = require(Shared:WaitForChild("PartPrices"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local Products = require(Shared:WaitForChild("Products"))
 local StatBars = require(Shared:WaitForChild("StatBars"))
+local StoreList = require(Shared:WaitForChild("StoreList"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
@@ -23,8 +26,17 @@ local StoreScreen = {}
 
 local REFRESH_EVERY = 0.2
 local HIGHEST_GRADE = 12
--- The types the cards can be cut down to. A chip for all of them comes first.
-local KINDS: { Parts.Kind } = { "Cpu", "Structure", "Movement", "Joint", "Arm", "Weapon", "Utility" }
+local ANY = "Any"
+-- The row of filters: its height, the room in a chip beside its letters on a phone and on a bigger screen, and how wide
+-- a letter is. A narrower list than NARROW gets the phone's.
+local ROW_HEIGHT, CHIP_ROOM, CHIP_ROOM_WIDE, LETTER, NARROW = 44, 16, 28, 9, 900
+-- Shorter names, so the whole row fits on a phone.
+local SHORT_NAMES: { [string]: string } = { Structure = "Body", Movement = "Move" }
+-- How many cards the list starts with, and how many more each time the player nears its end. All of them at once would
+-- be hundreds.
+local MORE_CARDS = 24
+-- The types the cards can be cut down to. A chip for any of them comes first.
+local KINDS: { Parts.Kind } = { "Structure", "Movement", "Weapon", "Utility" }
 
 -- What a part costs, such as "320 SCRAP". Returns nothing for a Robux part that isn't for sale yet.
 local function price(id: string): string?
@@ -53,13 +65,13 @@ function StoreScreen.start()
 	local menu = HangarMenu.create("Shop", 0, true, true)
 	local panel = menu.panel
 
-	local jobs: { string } = {}
-	for job in Grades.parts do
-		table.insert(jobs, job)
-	end
-	table.sort(jobs)
+	-- The parts that pass the filters, and how many of them have a card so far.
+	local ids = StoreList.of(nil, nil)
+	local listed = MORE_CARDS
 
-	local grade = 1
+	local grade: number? = nil
+	-- Whether the grades to choose from are open, below the row.
+	local isChoosing = false
 	local kind: Parts.Kind? = nil
 	local picked: string? = nil
 	local have, spare = 0, 0
@@ -78,15 +90,55 @@ function StoreScreen.start()
 	Ui.tint(buyButton, "Hot")
 	local sellButton = Ui.button(panel, "", 21)
 	-- The front page.
-	local gradeTitle = Ui.section(panel, "Grade", 30)
-	local gradeGrid = Ui.grid(panel, HIGHEST_GRADE, 4, 31)
-	local gradeButtons: { TextButton } = {}
-	local kindTitle = Ui.section(panel, "Type", 32)
-	local kindGrid = Ui.grid(panel, #KINDS + 1, 4, 33)
+	local filters = Instance.new("ScrollingFrame")
+	filters.Name = "Filters"
+	filters.Size = UDim2.new(1, 0, 0, ROW_HEIGHT)
+	filters.BackgroundTransparency = 1
+	filters.BorderSizePixel = 0
+	filters.ScrollingDirection = Enum.ScrollingDirection.X
+	filters.ScrollBarThickness = 0
+	filters.AutomaticCanvasSize = Enum.AutomaticSize.X
+	filters.CanvasSize = UDim2.new()
+	filters.LayoutOrder = 30
+	filters.Parent = panel
+	Ui.list(filters, 4, true)
+	local gradeButton = Ui.button(filters, "", 0)
+	gradeButton.TextWrapped = false
+	Ui.flat(gradeButton)
+	-- By grade, with Any at 0.
+	local gradeGrid = Ui.grid(panel, HIGHEST_GRADE + 1, 4, 31)
+	local gradeButtons: { [number]: TextButton } = {}
 	local kindChips: { [string]: TextButton } = {}
-	local partsTitle = Ui.section(panel, "Parts", 34)
 	local cardGrid = Ui.cards(panel, 35)
-	local cards: { [string]: Ui.Item } = {}
+	local cards: { Ui.Item } = {}
+	local pick: (id: string) -> ()
+
+	-- Whether a card is on the screen, or less than a screen away from it. Only those are painted and
+	-- have a 3D window, because the list can have hundreds.
+	local function isNear(item: GuiObject): boolean
+		local top, room = item.AbsolutePosition.Y - panel.AbsolutePosition.Y, panel.AbsoluteSize.Y
+		return top < room * 2 and top + item.AbsoluteSize.Y > -room
+	end
+
+	-- One more card at the end of the list.
+	local function addCard()
+		local at = #cards + 1
+		local card = Ui.item(cardGrid, at)
+		cards[at] = card
+		card.button.Activated:Connect(function()
+			pick(ids[at])
+		end)
+	end
+
+	-- A chip is as wide as its name. A set width keeps the row steady.
+	local function fitChip(chip: TextButton, text: string, isNarrow: boolean)
+		chip.Text = text
+		chip.TextSize = if isNarrow then 15 else 17
+		chip.Size = UDim2.fromOffset(
+			(if isNarrow then CHIP_ROOM else CHIP_ROOM_WIDE) + LETTER * (utf8.len(text) or 0),
+			ROW_HEIGHT
+		)
+	end
 
 	local function refresh()
 		local id = picked
@@ -99,13 +151,18 @@ function StoreScreen.start()
 			end
 			lines[1] = UiText.colored(lines[1], hex)
 			table.insert(lines, 1, `<font size="24"><b>{UiText.colored(string.upper(part.name), hex)}</b></font>`)
-			table.insert(lines, `<b>You have {have}.</b> {spare} spare.`)
+			table.insert(lines, `<b>You have {have}</b> ({spare} spare)`)
 			if message ~= "" then
 				table.insert(lines, `<b>{UiText.colored(message, Ui.colors.hazard:ToHex())}</b>`)
 			end
 			info.Text = table.concat(lines, "\n")
 			local cost = price(id)
-			Ui.tintBuy(buyButton, PartPrices.buy(id))
+			if cost then
+				Ui.tintBuy(buyButton, PartPrices.buy(id))
+			else
+				-- Green only ever means that it can be bought.
+				Ui.tint(buyButton, "Off")
+			end
 			buyButton.Text = if cost then `BUY FOR {cost}` else unsold(id)
 			sellButton.Text = `SELL A SPARE FOR {UiText.number(PartPrices.sell(id) or 0)} SCRAP`
 			PartPreview.part(stand.view, id)
@@ -127,31 +184,50 @@ function StoreScreen.start()
 		infoCard.Visible = not isHome
 		buyButton.Visible = not isHome
 		sellButton.Visible = id ~= nil and spare > 0 and PartPrices.sell(id) ~= nil
-		for _, item in { gradeTitle, gradeGrid, kindTitle, kindGrid, partsTitle, cardGrid } do
-			item.Visible = isHome
-		end
-		partsTitle.Text = string.upper(`{Grades.names[grade]}-Grade parts`)
+		filters.Visible, cardGrid.Visible, gradeGrid.Visible = isHome, isHome, isHome and isChoosing
+		local isNarrow = panel.AbsoluteSize.X < NARROW
+		fitChip(
+			gradeButton,
+			`Grade: {if grade then Grades.names[grade] else ANY} {if isChoosing then "▲" else "▼"}`,
+			isNarrow
+		)
 		for at, chip in gradeButtons do
-			local color = Ui.gradeColor(at)
-			local isPicked = at == grade
+			local color = if at == 0 then Ui.colors.rust else Ui.gradeColor(at)
+			local isPicked = at == (grade or 0)
 			chip.BackgroundColor3 = if isPicked then color else Ui.colors.plate
-			chip.TextColor3 = if isPicked then Ui.colors.ink else color
+			chip.TextColor3 = if isPicked then Ui.colors.ink elseif at == 0 then Ui.colors.bone else color
 		end
+		gradeButton.BackgroundColor3 = if grade then Ui.gradeColor(grade) else Ui.colors.rust
+		gradeButton.TextColor3 = Ui.colors.ink
 		for name, chip in kindChips do
-			Ui.tint(chip, if name == (kind or "All") then "Picked" else "Plain")
+			fitChip(chip, if isNarrow then SHORT_NAMES[name] or name else name, isNarrow)
+			Ui.tint(chip, if name == (kind or ANY) then "Picked" else "Plain")
+		end
+		local shows = isHome and menu.isShown()
+		-- More cards once the end of the list is less than a screen away.
+		local left = panel.AbsoluteCanvasSize.Y - panel.CanvasPosition.Y - panel.AbsoluteSize.Y
+		if shows and left < panel.AbsoluteSize.Y and #cards >= math.min(listed, #ids) then
+			listed = math.min(listed + MORE_CARDS, #ids)
+		end
+		while shows and #cards < math.min(listed, #ids) do
+			addCard()
 		end
 		local held = Ui.scrap()
-		for job, card in cards do
-			local cardId = Grades.names[grade] .. job
-			local listed = Parts.list[cardId]
-			card.button.Visible = not kind or listed.kind == kind
+		for at, card in cards do
+			local cardId = ids[at]
+			local listing = cardId and Parts.list[cardId]
+			card.button.Visible = listing ~= nil and at <= listed
 			-- A hidden page doesn't build its 3D windows.
-			if isHome and card.button.Visible and menu.isShown() then
-				PartPreview.part(card.view, cardId)
+			if not listing or not shows or at > listed then
+				continue
+			elseif not isNear(card.button) then
+				PartPreview.clear(card.view)
+				continue
 			end
-			Ui.grade(card, listed.grade)
-			card.name.Text = listed.name
-			card.detail.Text = `{if listed.kind == "Cpu" then "CPU" else listed.kind}, Power {listed.power}`
+			PartPreview.part(card.view, cardId)
+			Ui.grade(card, listing.grade)
+			card.name.Text = listing.name
+			card.detail.Text = `{listing.kind}, Power {listing.power}`
 			local scrap = PartPrices.buy(cardId)
 			Ui.setPrice(
 				card,
@@ -194,40 +270,53 @@ function StoreScreen.start()
 		refresh()
 	end
 
-	for at = 1, HIGHEST_GRADE do
-		local chip = Ui.button(gradeGrid, Grades.names[at], at)
+	pick = function(id)
+		picked = id
+		have, spare, message = 0, 0, ""
+		panel.CanvasPosition = Vector2.zero
+		ask("look", id)
+		-- With a keyboard or a controller, Roblox would select the lowest button and scroll the part's name away.
+		if GuiService.SelectedObject and picked == id then
+			GuiService.SelectedObject = buyButton
+			task.wait()
+			panel.CanvasPosition = Vector2.zero
+		end
+	end
+	-- Starts the list over with what passes the filters now.
+	local function filter()
+		ids = StoreList.of(grade, kind)
+		listed = MORE_CARDS
+		panel.CanvasPosition = Vector2.zero
+		refresh()
+	end
+	gradeButton.Activated:Connect(function()
+		isChoosing = not isChoosing
+		refresh()
+	end)
+	for at = 0, HIGHEST_GRADE do
+		local chip = Ui.button(gradeGrid, if at == 0 then ANY else Grades.names[at], at)
 		chip.TextSize = 15
 		-- Its grade's own color, not a fade.
 		Ui.flat(chip)
 		gradeButtons[at] = chip
 		chip.Activated:Connect(function()
-			grade = at
-			refresh()
+			grade = if at == 0 then nil else at
+			isChoosing = false
+			filter()
 		end)
 	end
 	local function addChip(name: string, order: number, shows: Parts.Kind?)
-		local chip = Ui.button(kindGrid, if name == "Cpu" then "CPU" else name, order)
-		chip.TextSize = 15
+		local chip = Ui.button(filters, name, order)
+		chip.TextWrapped = false
 		kindChips[name] = chip
 		chip.Activated:Connect(function()
 			kind = shows
-			refresh()
+			filter()
 		end)
 	end
-	addChip("All", 0, nil)
+	addChip(ANY, 1, nil)
 	for order, name in KINDS do
-		addChip(name, order, name)
-	end
-	for order, job in jobs do
-		local card = Ui.item(cardGrid, order)
-		cards[job] = card
-		card.button.Activated:Connect(function()
-			local id = Grades.names[grade] .. job
-			picked = id
-			have, spare, message = 0, 0, ""
-			panel.CanvasPosition = Vector2.zero
-			ask("look", id)
-		end)
+		addChip(name, order + 1, name)
 	end
 	buyButton.Activated:Connect(function()
 		local id = picked

@@ -1,51 +1,77 @@
 --!strict
 -- Cuts the model of a leg into a thigh, a shin and a foot, so it can bend at the knee and keep its foot flat.
--- A leg with a second knee also gets a middle piece between its two knees.
 -- Looks only: the solid block that gets hit stays in one piece.
 local LegSkin = {}
 
-LegSkin.JOBS = { Leg = true, SpiderLeg = true, ReverseLeg = true, QuadLeg = true, SkateLeg = true } :: {
-	[string]: boolean,
-}
+LegSkin.JOBS = {
+	Leg = true,
+	SpiderLeg = true,
+	ArchSpiderLeg = true,
+	ReverseLeg = true,
+	QuadLeg = true,
+	SkateLeg = true,
+} :: { [string]: boolean }
 
 type Point = { x: number, y: number, z: number }
 -- The joints of a leg that stands bent, in studs from the middle of its block: right, up and back. Every model of that
 -- type is made standing like this. The knee always bends toward `pole`. Without an ankle, the tip is part of the shin.
--- A leg with a second knee, `knee2`, has a middle piece from the knee to there, and its shin starts below it. Both
--- knees bend the same way, and its foot is a claw that stands on one point.
 -- `step` is how long its steps are, as a share of a plain leg's as tall as this one, and `width` is how wide its foot is.
 -- `fan` is how far it spreads away from the legs next to it while it walks, as a share of how far along the side it sits.
+-- A leg with `point` stands on one sharp tip instead of a sole.
 export type Shape = {
 	hip: Point,
 	knee: Point,
-	knee2: Point?,
 	ankle: Point?,
 	tip: Point,
 	pole: Point,
 	step: number,
 	width: number,
 	fan: number,
+	point: boolean?,
 }
 
 local function point(x: number, y: number, z: number): Point
 	return { x = x, y = y, z = z }
 end
 
--- A plain leg stands straight, so it isn't in here.
 LegSkin.SHAPES = {
-	-- Goes up from the hip on the side of the mech, over a high knee, and down over a second knee to one sharp tip
-	-- far outside. The three pieces arch outward, each one steeper than the one before.
-	-- Crawlers fan their legs out when they walk, so the long shins of neighbors stay apart.
+	-- A two-legged mech's leg: the thigh leans forward to the knee, and the shin leans back to the ankle.
+	Leg = {
+		hip = point(0, 25, 0),
+		knee = point(0, 1, -2.6),
+		ankle = point(0, -18, 2.6),
+		tip = point(0, -25, 0),
+		pole = point(0, 0, -1),
+		step = 1,
+		width = 12,
+		fan = 0,
+	},
+	-- The two spider legs. Justin picked both on 2026-12-22, see docs/references/mech-look. They go up from the side of the
+	-- mech over one knee and down to one sharp tip far outside. `models/kit/spiderleg.py` has the same joints.
+	-- They fan out when they walk, so the long shins of neighbors stay apart.
+	-- This one has a short thigh and a long hooked blade.
 	SpiderLeg = {
 		hip = point(-15, 0, 0),
-		knee = point(3, 14, 0),
-		knee2 = point(10, -1, 0),
-		ankle = point(12.4, -16, 0),
-		tip = point(13, -20, 0),
+		knee = point(-1, 6.6, 0),
+		ankle = point(12, -13.2, 0),
+		tip = point(14, -20, 0),
 		pole = point(0, 1, 0),
-		step = 0.6,
+		step = 0.8,
 		width = 12,
-		fan = 0.4,
+		fan = 0.38,
+		point = true,
+	},
+	-- And this one is a thin, high arch.
+	ArchSpiderLeg = {
+		hip = point(-15, 0, 0),
+		knee = point(1.5, 13.6, 0),
+		ankle = point(11.2, -6.5, 0),
+		tip = point(14.2, -20, 0),
+		pole = point(0, 1, 0),
+		step = 0.8,
+		width = 12,
+		fan = 0.38,
+		point = true,
 	},
 	-- Its knee points backward, like a bird's leg.
 	ReverseLeg = {
@@ -58,23 +84,27 @@ LegSkin.SHAPES = {
 		width = 12,
 		fan = 0,
 	},
-	-- A short thigh goes up from the side of the mech to a high knee. From there a long blade slants down and out to a
-	-- foot with claws. Justin approved this shape, see docs/references/mech-look. `models/kit/quadleg.py` has the same.
+	-- A short thigh goes up from the side of the mech to a high knee. From there a long blade slants down and out to one
+	-- sharp point. Justin approved the shape and then asked for the point, see docs/references/mech-look.
+	-- `models/kit/quadleg.py` has the same joints.
 	QuadLeg = {
 		hip = point(-20, 0, 0),
 		knee = point(-2.1, 7.9, 0),
-		ankle = point(13, -11.7, 0),
-		tip = point(13.5, -21.5, 0),
+		ankle = point(13.1, -13.2, 0),
+		tip = point(14.9, -21.5, 0),
 		pole = point(0, 1, 0),
-		step = 0.6,
+		step = 0.8,
 		width = 12,
-		fan = 0,
+		fan = 0.38,
+		point = true,
 	},
 } :: { [string]: Shape }
 
 -- Where the cuts go, as shares of the leg's height above its sole. A model can set its own with the number
 -- attributes `Knee` and `Ankle`.
 local KNEE, ANKLE = 0.5, 0.14
+-- A cap this close to the middle of a joint, in studs, goes with the piece below it.
+local ON_JOINT = 0.05
 -- The size of the hidden part that carries a shin or a foot, in studs.
 local CARRIER = 0.05
 
@@ -87,19 +117,20 @@ local function away(at: Point, from: Point, to: Point): number
 end
 
 -- Which part of a bent leg a piece with its middle at this point belongs to.
-function LegSkin.pieceAt(shape: Shape, x: number, y: number, z: number): "Thigh" | "Mid" | "Shin" | "Foot"
+function LegSkin.pieceAt(shape: Shape, x: number, y: number, z: number): "Thigh" | "Shin" | "Foot"
 	local at = point(x, y, z)
-	if shape.ankle and y < shape.ankle.y then
+	if shape.ankle and y < shape.ankle.y + ON_JOINT then
 		return "Foot"
 	end
 	local low = shape.ankle or shape.tip
-	local thigh = away(at, shape.hip, shape.knee)
-	local second = shape.knee2
-	if second then
-		local mid, shin = away(at, shape.knee, second), away(at, second, low)
-		return if shin < mid and shin < thigh then "Shin" elseif mid < thigh then "Mid" else "Thigh"
-	end
-	return if away(at, shape.knee, low) < thigh then "Shin" else "Thigh"
+	return if away(at, shape.knee, low) < away(at, shape.hip, shape.knee) + ON_JOINT then "Shin" else "Thigh"
+end
+
+-- Our own models say in the name of each mesh which piece it belongs to, such as `Body_Accent.Shin`. A guard over the knee can
+-- have its middle above the joint and still has to move with the shin.
+function LegSkin.pieceOf(name: string): "Thigh" | "Shin" | "Foot" | nil
+	local piece = string.match(name, "^Body_%a+%.(%a+)$")
+	return if piece == "Thigh" then "Thigh" elseif piece == "Shin" then "Shin" elseif piece == "Foot" then "Foot" else nil
 end
 
 local function share(skin: Model, name: string, usual: number): number
@@ -128,10 +159,9 @@ local function carrier(block: BasePart, root: BasePart, name: string, joint: str
 end
 
 -- `root` is the part of the model that is joined to the block. Call this before the block goes into the world.
--- Walk bends the leg by turning the `SkinJoint`, `Knee`, `Knee2` and `Ankle` joints of the block. The block's `Knee`
+-- Walk bends the leg by turning the `SkinJoint`, `Knee` and `Ankle` joints of the block. The block's `Knee`
 -- and `Ankle` attributes say how high above its middle the cuts are, in studs. `job` is the leg's type. One with a
--- shape in `SHAPES` is cut at the joints of that shape instead. A model with nothing of its own above or below the
--- second knee was made before that knee could bend. It keeps one shin from the knee down.
+-- shape in `SHAPES` is cut at the joints of that shape instead.
 function LegSkin.split(block: BasePart, skin: Model, root: BasePart, job: string)
 	local shape: Shape? = LegSkin.SHAPES[job]
 	local height = block.Size.Y
@@ -142,22 +172,16 @@ function LegSkin.split(block: BasePart, skin: Model, root: BasePart, job: string
 		ankle = if shape.ankle then shape.ankle.y else ankle
 	end
 	local thigh: { BasePart }, shin: { BasePart }, foot: { BasePart } = {}, {}, {}
-	local mid: { BasePart } = {}
 	for _, item in skin:GetDescendants() do
 		if item:IsA("BasePart") and item ~= root then
 			local at = root.CFrame:PointToObjectSpace(item.Position)
 			if shape then
-				local piece = LegSkin.pieceAt(shape, at.X, at.Y, at.Z)
-				local list = if piece == "Foot" then foot elseif piece == "Shin" then shin else thigh
-				table.insert(if piece == "Mid" then mid else list, item)
+				local piece = LegSkin.pieceOf(item.Name) or LegSkin.pieceAt(shape, at.X, at.Y, at.Z)
+				table.insert(if piece == "Foot" then foot elseif piece == "Shin" then shin else thigh, item)
 			else
 				table.insert(if at.Y < ankle then foot elseif at.Y < knee then shin else thigh, item)
 			end
 		end
-	end
-	if #mid == 0 or #shin == 0 then
-		table.move(mid, 1, #mid, #shin + 1, shin)
-		mid = {}
 	end
 	-- A model in one piece can't bend, so Walk moves it whole.
 	if #thigh == 0 or #shin == 0 then
@@ -191,12 +215,7 @@ function LegSkin.split(block: BasePart, skin: Model, root: BasePart, job: string
 		end
 	end
 	hold(root, thigh)
-	if #mid > 0 then
-		hold(carrier(block, root, "Mid", "Knee"), mid)
-		hold(carrier(block, root, "Shin", "Knee2"), shin)
-	else
-		hold(carrier(block, root, "Shin", "Knee"), shin)
-	end
+	hold(carrier(block, root, "Shin", "Knee"), shin)
 	block:SetAttribute("Knee", knee)
 	if #foot > 0 then
 		hold(carrier(block, root, "Foot", "Ankle"), foot)

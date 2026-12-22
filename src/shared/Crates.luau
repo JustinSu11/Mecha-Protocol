@@ -114,32 +114,24 @@ function Crates.oddsText(crate: Crate, grade: number): string?
 end
 
 -- What a player can choose between before opening a crate, and which kinds of part each choice can give.
-Crates.CHOICES = { "Weapon", "Movement", "Structure", "Utility" }
+Crates.CHOICES = { "Weapon", "Movement", "Utility" }
 local choiceOf: { [Parts.Kind]: string } = {
 	Weapon = "Weapon",
 	Movement = "Movement",
-	Structure = "Structure",
-	Cpu = "Structure",
+	Structure = "Utility",
 	Utility = "Utility",
-	Joint = "Utility",
-	Arm = "Utility",
 }
--- How many structure parts come with the main one.
+-- How many smaller parts come with the main one, and the types they can be. PartPrices has them at half price.
 local EXTRAS = 3
+Crates.EXTRA_JOBS = { "HoverStabilizer", "RamPlate", "Thruster" }
 
--- The jobs that a choice can give, each just as likely. The first list is for main parts.
-local mainJobs: { [string]: { string } } = { Weapon = {}, Movement = {}, Structure = {}, Utility = {} }
-local extraJobs: { string } = {}
+-- The jobs that a choice can give as the main part, each just as likely.
+local mainJobs: { [string]: { string } } = { Weapon = {}, Movement = {}, Utility = {} }
 for job in Grades.parts do
-	local kind = Parts.list[`Junk{job}`].kind
-	table.insert(mainJobs[choiceOf[kind]], job)
-	if kind == "Structure" then
-		table.insert(extraJobs, job)
-	end
+	table.insert(mainJobs[choiceOf[Parts.list[`Junk{job}`].kind]], job)
 end
 
 -- Keeps the odds screen in the same order every time.
-table.sort(extraJobs)
 for _, jobs in mainJobs do
 	table.sort(jobs)
 end
@@ -152,12 +144,17 @@ local function lowestGrade(crate: Crate): number
 	return lowest
 end
 
--- Splits a chance evenly, in ten-thousandths of a percent, so that the shown numbers add up to it exactly.
+-- Splits a chance evenly over the types, and that of a type evenly over its designs. It counts in ten-thousandths of a
+-- percent, so that the shown numbers add up to it exactly.
 local function split(chances: { Chance }, jobs: { string }, grade: number, percent: number)
 	local units = math.round(percent * 10000)
 	for index, job in jobs do
 		local share = units // #jobs + (if index <= units % #jobs then 1 else 0)
-		table.insert(chances, { id = Grades.names[grade] .. job, percent = share / 10000 })
+		local designs = Parts.designs[Grades.names[grade] .. job]
+		for number, id in designs do
+			local part = share // #designs + (if number <= share % #designs then 1 else 0)
+			table.insert(chances, { id = id, percent = part / 10000 })
+		end
 	end
 end
 
@@ -170,12 +167,14 @@ function Crates.chances(crate: Crate, choice: string): ({ Chance }, { Chance })
 			split(main, mainJobs[choice], grade, percent)
 		end
 	end
-	split(extra, extraJobs, lowestGrade(crate), 100)
+	split(extra, Crates.EXTRA_JOBS, lowestGrade(crate), 100)
 	return main, extra
 end
 
+-- First the type and then the design, so a type with more designs doesn't come up more often.
 local function anyOf(jobs: { string }, grade: number, random: () -> number): string
-	return Grades.names[grade] .. jobs[math.floor(random() * #jobs) + 1]
+	local designs = Parts.designs[Grades.names[grade] .. jobs[math.floor(random() * #jobs) + 1]]
+	return designs[math.floor(random() * #designs) + 1]
 end
 
 -- The parts in a crate, with the main one first. `random` returns numbers from 0 up to but not including 1.
@@ -187,7 +186,7 @@ function Crates.open(crate: Crate, choice: string, random: () -> number, dry: nu
 	-- The lowest roll always gives the best grade.
 	local parts = { anyOf(jobs, Crates.gradeFor(crate, if isDue then 0 else random()), random) }
 	for _ = 1, EXTRAS do
-		table.insert(parts, anyOf(extraJobs, lowestGrade(crate), random))
+		table.insert(parts, anyOf(Crates.EXTRA_JOBS, lowestGrade(crate), random))
 	end
 	return parts
 end

@@ -1,9 +1,13 @@
 --!strict
 -- The window to pick which title to wear. The player's own pilot stays visible beside the list, with the title over
 -- their head changing at once. Built to the frame in docs/screens/titles. Inventory opens it.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local PilotFrame = require(Shared:WaitForChild("PilotFrame"))
+local PilotRanks = require(Shared:WaitForChild("PilotRanks"))
 local Titles = require(Shared:WaitForChild("Titles"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
@@ -16,6 +20,8 @@ local HEAD, ROW = 30, 54
 local BUTTON_WIDTH, BUTTON_HEIGHT = 92, 38
 -- Below this width the list sits in this share at the bottom, so the pilot stays visible above it.
 local NARROW, LOW_SHARE = 700, 0.5
+-- How fast the view moves to the pilot, and how far it stays from walls, in studs.
+local MOVE_RATE, WALL_GAP = 10, 0.5
 
 type Line = { frame: Frame, name: TextLabel, source: TextLabel, button: TextButton }
 
@@ -102,11 +108,13 @@ function TitlesScreen.start()
 		end
 		local hasWeekly = player:GetAttribute("WeeklyTitle") == true
 		local worn = player:GetAttribute("Title")
+		local days = player:GetAttribute(PilotRanks.DAYS)
 		for order, title in Titles.sorted(extras, hasWeekly) do
 			local line = lines[title.id]
 			local has = Titles.owns(extras, title.id, hasWeekly)
 			local isWorn = has and worn == title.name
 			line.frame.LayoutOrder = order
+			line.source.Text = Titles.source(title.id, if typeof(days) == "number" then days else 0)
 			line.frame.BackgroundTransparency = if isWorn then 0 else 1
 			line.name.TextColor3 = if has then Ui.colors.bone else Ui.colors.dim
 			line.button.Text = if isWorn then "Worn" elseif has then "Wear" else "Locked"
@@ -125,6 +133,68 @@ function TitlesScreen.start()
 		panel.Size = UDim2.fromOffset(math.min(WIDTH, size.X - 2 * GAP), tall)
 		menu.update(true)
 	end
+
+	-- The part of the screen beside or above the list, in pixels of the whole screen.
+	local function freePart(): PilotFrame.Box
+		local inset = GuiService:GetGuiInset()
+		local size, corner = body.AbsoluteSize, body.AbsolutePosition + inset
+		local panelAt = panel.AbsolutePosition + inset
+		if size.X < NARROW then
+			return { x = corner.X, y = corner.Y, width = size.X, height = panelAt.Y - corner.Y }
+		end
+		return { x = corner.X, y = corner.Y, width = panelAt.X - corner.X, height = size.Y }
+	end
+
+	-- Moves the view so the pilot stands in the free part. It only moves it: Roblox's camera keeps its angle from one
+	-- frame to the next, so turning it would add up.
+	local solid = RaycastParams.new()
+	solid.RespectCanCollide = true
+	local near = 0
+	RunService:BindToRenderStep("TitlesView", Enum.RenderPriority.Camera.Value + 1, function(step: number)
+		local camera, character = workspace.CurrentCamera, player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		if
+			not menu.isShown()
+			or not camera
+			or not character
+			or not root
+			or not root:IsA("BasePart")
+			or camera.CameraSubject ~= humanoid
+			or camera.CameraType == Enum.CameraType.Scriptable
+		then
+			near = 0
+			return
+		end
+		near += (1 - near) * (1 - math.exp(-MOVE_RATE * step))
+		solid.FilterDescendantsInstances = { character }
+		-- How far the view can go that way before something is in it.
+		local function reach(from: Vector3, way: Vector3): Vector3
+			local length = way.Magnitude
+			if length < 0.01 then
+				return from
+			end
+			local hit = workspace:Raycast(from, way.Unit * (length + WALL_GAP), solid)
+			return from + way.Unit * (if hit then math.max(hit.Distance - WALL_GAP, 0) else length)
+		end
+		local screen, free = camera.ViewportSize, freePart()
+		-- The height of the picture one stud away from the camera.
+		local slope = 2 * math.tan(math.rad(camera.FieldOfView / 2))
+		local look = camera.CFrame.Rotation
+		local away = screen.Y / slope / PilotFrame.scale(free, screen.Y)
+		local spot = reach(root.Position, -look.LookVector * away)
+		local real = math.max((spot - root.Position).Magnitude, 1)
+		local right, up = PilotFrame.shift(free, screen.X, screen.Y, screen.Y / slope / real)
+		spot = reach(spot, look.RightVector * right)
+		spot = reach(spot, look.UpVector * up)
+		camera.CFrame = look + camera.CFrame.Position:Lerp(spot, near)
+		-- Zoomed all the way in, Roblox hides the player's own pilot.
+		for _, item in character:GetDescendants() do
+			if item:IsA("BasePart") or item:IsA("Decal") then
+				item.LocalTransparencyModifier = 0
+			end
+		end
+	end)
 
 	local goBack: (() -> ())? = nil
 	menu.close.Activated:Connect(function()

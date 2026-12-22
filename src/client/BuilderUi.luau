@@ -17,6 +17,7 @@ local PartInfo = require(Shared:WaitForChild("PartInfo"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local StatBars = require(Shared:WaitForChild("StatBars"))
 local UiText = require(Shared:WaitForChild("UiText"))
+local BlockRow = require(script.Parent:WaitForChild("BlockRow"))
 local KindColumn = require(script.Parent:WaitForChild("KindColumn"))
 local PartCard = require(script.Parent:WaitForChild("PartCard"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
@@ -39,6 +40,8 @@ export type Calls = {
 	pick: (id: string) -> (),
 	tab: (kind: Parts.Kind?) -> (),
 	search: (text: string) -> (),
+	-- A kind of body block, such as "Heavy".
+	block: (name: string) -> (),
 	drawer: (drawer: BuilderLayout.Drawer) -> (),
 }
 -- `left` is how many copies of each owned part aren't on the mech. `notes` are extra lines about the mech.
@@ -51,6 +54,7 @@ export type View = {
 	saving: boolean,
 	picked: string?,
 	kind: Parts.Kind?,
+	block: string,
 	entries: { Inventory.Entry },
 	slots: { string },
 	left: { [string]: number },
@@ -87,8 +91,9 @@ local SMALL: Fit = { strip = 18, line = 18, name = 58, value = 44, text = 12, ti
 local HALF_HEALTH, HALF_SPEED, HALF_DAMAGE = 10000, 60, 300
 -- How many 3D windows of the part list are made in one frame, so opening it doesn't freeze the game.
 local WINDOWS_A_FRAME = 8
--- The Power on the bar also says the bracket once it is this wide.
-local WIDE_POWER = 190
+-- The Power on the bar also says the most it may be once it is as wide as the first number, as on a phone on its side,
+-- and the bracket too from the second.
+local LIMIT_POWER, WIDE_POWER = 135, 190
 local KEYS = {
 	{ "W A S D", "Fly" },
 	{ "Space  Shift", "Up, down" },
@@ -352,7 +357,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	end
 
 	-- The parts.
-	local kinds = KindColumn.create(root, "Cpu", calls.tab)
+	local kinds = KindColumn.create(root, calls.tab)
 	local search = Instance.new("TextBox")
 	search.BackgroundColor3 = Ui.colors.steel
 	search.BackgroundTransparency = Ui.PANEL_FADE
@@ -371,6 +376,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	search:GetPropertyChangedSignal("Text"):Connect(function()
 		calls.search(search.Text)
 	end)
+	local blocks = BlockRow.create(root, calls.block)
 	local cardList = Instance.new("ScrollingFrame")
 	cardList.BackgroundTransparency = 1
 	cardList.BorderSizePixel = 0
@@ -619,6 +625,9 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 			return
 		end
 		kinds.draw()
+		if shownLayout.blocks then
+			blocks.draw()
+		end
 		task.spawn(function()
 			for at, id in table.clone(listed) do
 				local made = cards[id]
@@ -688,6 +697,11 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		place(kinds.frame, layout.kinds)
 		kinds.resize(compact)
 		place(search, layout.search)
+		local row = layout.blocks
+		place(blocks.frame, row)
+		if row then
+			blocks.resize(compact, row.w, row.h, layout.blockColumns)
+		end
 		place(paint, layout.paint)
 		place(stats, layout.stats)
 		place(hotbar, layout.hotbar)
@@ -756,11 +770,11 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		summaryStripe.BackgroundColor3 = if summary.ready then colors.good else colors.bad
 
 		local most = Brackets.limit(summary.bracket) or math.huge
-		local isWide = shownLayout ~= nil and shownLayout.power.w >= WIDE_POWER
-		powerName.Text = if isWide then `POWER · {string.upper(summary.bracket)}` else "POWER"
+		local room = if shownLayout then shownLayout.power.w else 0
+		powerName.Text = if room >= WIDE_POWER then `POWER · {string.upper(summary.bracket)}` else "POWER"
 		-- The highest bracket has no most.
 		powerValue.Text = UiText.number(summary.power)
-			.. (if most < math.huge and isWide then ` / {UiText.number(most)}` else "")
+			.. (if most < math.huge and room >= LIMIT_POWER then ` / {UiText.number(most)}` else "")
 		powerBar.set(if most < math.huge then summary.power / most else 1)
 		local function show(stat: Ui.Stat, value: number, half: number, color: Color3)
 			stat.value.Text = UiText.number(math.round(value))
@@ -811,8 +825,12 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 			local left = view.left[picked] or 0
 			-- "HoverPad" reads as two words.
 			local job = string.gsub(Parts.jobs[picked], "(%l)(%u)", "%1 %2")
+			-- A body block has a kind instead of a grade.
+			local block = Parts.block[picked]
+			local rank = if block then `{block} block` else Grades.names[part.grade]
+			local rankColor = if block then colors.dim:ToHex() else Grades.colors[part.grade]
 			detailStrip.BackgroundColor3 = grade
-			detailStrip.Text = string.upper(`{Grades.names[part.grade]} · {job}`)
+			detailStrip.Text = string.upper(if block then rank else `{rank} · {job}`)
 			detailName.Text = string.upper(part.name)
 			local bars = StatBars.of(picked)
 			for at, stat in detailStats do
@@ -828,16 +846,17 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 			table.insert(
 				about,
 				1,
-				if left == math.huge then "Free, as many as you like." else `{UiText.number(left)} left to place.`
+				if left == math.huge
+					then `Free.{if part.counts
+						then ` Each one counts as {part.counts} parts.`
+						else " Place as many as you need."}`
+					else `{UiText.number(left)} left to place.`
 			)
 			detailText.Text = table.concat(about, "\n")
 			tag.Text = `{UiText.escape(string.upper(part.name))}  <font size="14">`
-				.. UiText.colored(
-					`{Grades.names[part.grade]} · {if left == math.huge then "free" else `{left} left`}`,
-					Grades.colors[part.grade]
-				)
+				.. UiText.colored(`{rank} · {if left == math.huge then "free" else `{left} left`}`, rankColor)
 				.. "</font>"
-			local name = UiText.colored(`<b>{UiText.escape(string.upper(part.name))}</b>`, Grades.colors[part.grade])
+			local name = UiText.colored(`<b>{UiText.escape(string.upper(part.name))}</b>`, rankColor)
 			local lines = { name }
 			for _, line in PartInfo.lines(picked) do
 				table.insert(lines, UiText.escape(line))
@@ -855,6 +874,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		notesText.Text = table.concat(notes, "\n")
 
 		kinds.pick(view.kind)
+		blocks.pick(view.block)
 		isEmpty = #view.entries == 0
 		empty.Text = if search.Text ~= ""
 			then "No part of yours matches that."
@@ -933,7 +953,20 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 			return true
 		end
 		for _, item in
-			{ bar, more.frame, summaryButton, kinds.frame, search, cardList, detail, mech, paint, stats, hotbar } :: { GuiObject }
+			{
+				bar,
+				more.frame,
+				summaryButton,
+				kinds.frame,
+				search,
+				blocks.frame,
+				cardList,
+				detail,
+				mech,
+				paint,
+				stats,
+				hotbar,
+			} :: { GuiObject }
 		do
 			if inside(item, at) then
 				return true
