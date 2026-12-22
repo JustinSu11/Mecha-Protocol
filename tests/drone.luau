@@ -16,7 +16,10 @@ assert(math.abs(share - 2 / 3) < 1e-9, `A drone deals {share} of a machine gun's
 assert(drone.gun.range < rivet.gun.range and drone.health == 120)
 -- Only drones float, in every grade and by the same distance, so one fits where another was.
 for id, part in Parts.list do
-	assert(part.grade > 1 or part.kind ~= "Weapon" or id == "JunkDrone" or part.health > 120, `{id} has less health`)
+	assert(
+		part.grade > 1 or part.kind ~= "Weapon" or Parts.first[id] == "JunkDrone" or part.health > 120,
+		`{id} has less health`
+	)
 	assert(part.gap == (if Parts.jobs[id] == "Drone" then 14 else nil), id)
 end
 
