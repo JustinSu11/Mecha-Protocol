@@ -42,11 +42,6 @@ local function plan(player: Player, product: number, receiver: unknown): boolean
 	return PlayerData.store(player)
 end
 
--- Whether a product holds crates for someone who may have them. The starter pack has fixed parts for a restricted buyer.
-local function isRandom(product: Products.Product): boolean
-	return product.kind == "Crate" or (product.kind == "StarterPack" and product.gift == true)
-end
-
 function RobuxShop.start()
 	local buy = Instance.new("RemoteFunction")
 	buy.Name = "BuyProduct"
@@ -73,7 +68,7 @@ function RobuxShop.start()
 		then
 			return false
 		end
-		if isRandom(product) and not RandomItemPolicy.allows(player) then
+		if product.kind == "Crate" and not RandomItemPolicy.allows(player) then
 			return false
 		end
 		if product.deal and not isOnSale(player, id) then

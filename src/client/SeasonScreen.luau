@@ -300,7 +300,7 @@ function SeasonScreen.start()
 		local theme = Season.themes[number]
 		-- The save still has the last season's numbers until the player's first fight of a new one.
 		local isCurrent = held("SeasonNumber") == running
-		local at = if isCurrent then held("SeasonLevel") else 0
+		local at = if isCurrent then held("SeasonLevel") elseif running then Season.HEAD_START else 0
 		local hasPass = isCurrent and Players.LocalPlayer:GetAttribute("SeasonPass") == true
 		local into = if isCurrent then held("SeasonXp") else 0
 		level.Text = `LEVEL {at}`
