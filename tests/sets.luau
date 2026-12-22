@@ -48,6 +48,10 @@ end
 
 local count = 0
 for id, part in Parts.list do
+	-- The other designs of a part are in tests/designs.luau.
+	if Parts.first[id] ~= id then
+		continue
+	end
 	local inSets = 0
 	for _, set in Sets.list do
 		inSets += if set.grade == part.grade and table.find(set.kinds, Parts.jobs[id]) then 1 else 0

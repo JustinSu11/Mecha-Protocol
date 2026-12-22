@@ -16,7 +16,7 @@ end
 
 local weakest, strongest = math.huge, 0
 for _, grade in GRADES do
-	for _, kind in { "QuadLeg", "Railgun", "Scattergun" } do
+	for _, kind in { "Leg", "QuadLeg", "Railgun", "Scattergun" } do
 		local id = `{grade}{kind}`
 		assert(Auras.list[id], `{id} has no aura`)
 	end
@@ -40,7 +40,7 @@ for id, aura in Auras.list do
 		assert(layers[2].to >= 43 / 3, `{id}: its flames are only {layers[2].to} studs tall`)
 	end
 	-- The full aura with a ring on the ground starts at grade 10. A gun never touches the ground, so it has none.
-	local isLeg = string.find(id, "Leg$") ~= nil
+	local isLeg = string.find(Parts.jobs[id], "Leg$") ~= nil
 	assert((aura.ring ~= nil) == (part.grade >= 10 and isLeg), `{id}: only legs of grades 10 to 12 have a ring`)
 	assert((#aura.shards > 0) == (part.grade >= 10), `{id}: only grades 10 to 12 have floating shards`)
 	if aura.ring then
@@ -147,5 +147,5 @@ for _, each in crowd do
 end
 assert(#Auras.pick(crowd) == Auras.MOST_LIGHT)
 print(
-	"ok: the auras of six legs, six railguns and six shotguns, their layers, limits and sets, and which parts show one"
+	"ok: the auras of twelve legs, six railguns and six shotguns, their layers, limits and sets, and which parts show one"
 )
