@@ -32,3 +32,11 @@ VIDEOS
   Nothing covers the dragon, but it is only about 60 of 1,920 pixels wide there, because the closest zoom is 140 studs.
 - In player-camera-turning a test script turned the view, because simulated mouse and keys don't turn it.
 - In the close-ups a test script places the camera. The mech was held still for top, side and ring.
+
+RING, SECOND CHECK: code a08c461 (soft edges), local copy only
+1. From 30 degrees above: PASS. Four soft pink arcs run outward and fade in about 0.5 s. No hard edges, dots or stars.
+   The far arc is partly behind the dragon.
+2. Exactly from the side: PASS. A soft streak with feathered ends, no cut-off bar.
+3. Visible: PASS, clearly on the ground and paler on the light grey block. The disk around the black hole looks the same as before.
+Files: ring2-above.mp4, ring2-side.mp4 (about 5 s each), ring2-above.jpg, ring2-side.jpg. A test script places the camera, 45 studs away.
+The mech was held still.
