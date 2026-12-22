@@ -78,9 +78,9 @@ Approved by Justin on 2026-12-21, after the name tags of Roblox BedWars. In the 
 
 ## Extras
 
-Approved by Justin on 2026-12-21. The boost cards come from Steal a Brainrot's server luck card, and the numbered copies from Roblox Marketplace limiteds. In the game all groups share one page, and the rays behind the pictures wait for an image.
+Approved by Justin on 2026-12-21. The boost cards come from Steal a Brainrot's server luck card, and the numbered copies from Roblox Marketplace limiteds. In the game all groups share one page. The rays behind every picture take 24 seconds for one turn, and stand still for players who turned on reduced motion.
 
-The starter pack came on 2026-12-22, in the same approved look, and Justin hasn't seen its frame yet. It follows the [packs of Brawl Stars](https://interfaceingame.com/screenshots/brawl-stars-shop/): a picture and a count for everything inside, and one price.
+The starter pack came on 2026-12-22, in the same approved look, and Justin had the rays moved from the pack to each item inside it, where they turn slowly. The card behind the items is plain. It follows the [packs of Brawl Stars](https://interfaceingame.com/screenshots/brawl-stars-shop/): a picture and a count for everything inside, and one price.
 
 | What | PC | Phone |
 | --- | --- | --- |

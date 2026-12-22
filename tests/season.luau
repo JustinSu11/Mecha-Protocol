@@ -47,15 +47,15 @@ for level = 1, 50 do
 	end
 end
 
--- A level takes 600 XP. Its reward comes once, and 30,000 XP is the end of the track.
+-- Everyone starts on level 2 and gets those rewards after the first fight. A level takes 600 XP, and its reward comes once.
 local save = newSave()
 Season.earn(save, 599, FIRST)
-assert(Season.level(save.season) == 0 and save.scrap == 0)
+assert(Season.level(save.season) == 2 and save.scrap == 800, "The first 2 levels aren't a present")
 Season.earn(save, 1, FIRST)
-assert(Season.level(save.season) == 1 and save.scrap == 400)
+assert(Season.level(save.season) == 3 and save.scrap == 1200)
 Season.claim(save)
-assert(save.scrap == 400, "A reward came twice")
-Season.earn(save, 2400, FIRST + 1)
+assert(save.scrap == 1200, "A reward came twice")
+Season.earn(save, 1200, FIRST + 1)
 assert(Season.level(save.season) == 5 and save.scrap == 1600 and save.owned.RiotRamPlate == 2)
 Season.earn(save, 1e6, FIRST + 2)
 assert(Season.level(save.season) == 50 and save.scrap == 16000 and save.owned.SiegeCannon == 1)
@@ -77,26 +77,26 @@ assert(
 		and save.extras.TitleYardBoss
 )
 
--- A new season starts at zero without a pass, and keeps what the player got.
+-- A new season starts on level 2 without a pass, and keeps what the player got.
 Season.earn(save, 600, FIRST + 56)
-assert(save.season.number == 2 and Season.level(save.season) == 1 and save.season.passes == 0)
-assert(save.scrap == 16400 and save.extras.PaletteFreshWeld and save.owned.SiegeCannon == 1)
+assert(save.season.number == 2 and Season.level(save.season) == 3 and save.season.passes == 0)
+assert(save.scrap == 17200 and save.extras.PaletteFreshWeld and save.owned.SiegeCannon == 1)
 
 -- Bought levels that don't fit count in the next season, and playing on never adds to them.
 local late = newSave()
-Season.earn(late, 48 * 600, FIRST)
+Season.earn(late, 46 * 600, FIRST)
 late.season.skips += 10
 Season.claim(late)
 Season.earn(late, 60000, FIRST)
 assert(Season.level(late.season) == 50)
 Season.refresh(late.season, FIRST + 56)
-assert(Season.level(late.season) == 8, "Bought levels were lost or doubled")
+assert(Season.level(late.season) == 8 + 2, "Bought levels were lost or doubled")
 local used = newSave()
 Season.earn(used, 0, FIRST)
 used.season.skips = 10
 Season.earn(used, 1e6, FIRST)
 Season.refresh(used.season, FIRST + 56)
-assert(Season.level(used.season) == 0, "Bought levels counted twice")
+assert(Season.level(used.season) == 2, "Bought levels counted twice")
 
 -- The premium track only holds things for looks, and none of them is sold in the shop.
 local seasonal: { [string]: boolean } = {}
