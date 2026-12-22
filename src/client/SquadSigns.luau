@@ -8,6 +8,7 @@ local GuiService = game:GetService("GuiService")
 local RunService = game:GetService("RunService")
 local Emotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Emotes"))
 local SignPlace = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SignPlace"))
+local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local PlayerMenu = require(script.Parent:WaitForChild("PlayerMenu"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
@@ -139,7 +140,8 @@ local function makeBar(playerGui: Instance): (name: string?, ends: number?, mess
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "SquadRide"
 	gui.ResetOnSpawn = false
-	gui.DisplayOrder = 4
+	-- In front of an open wheel, which catches every click below it. Nobody could press Stay otherwise.
+	gui.DisplayOrder = 6
 	local bar = Ui.panel(gui)
 	bar.AnchorPoint = Vector2.new(0.5, 1)
 	bar.Visible = false
@@ -177,8 +179,11 @@ local function makeBar(playerGui: Instance): (name: string?, ends: number?, mess
 		local round, edge = if isPhone then 40 else 54, if isPhone then 8 else 14
 		local left = if isRide then edge * 2 + round else edge
 		local right = if isRide then (if isPhone then 76 else 92) + edge * 2 else edge
-		bar.Position = UDim2.new(0.5, 0, 1, if isPhone then -8 else -18)
-		bar.Size = UDim2.fromOffset(if isPhone then 360 else 520, if isRide then round + edge * 2 else 48)
+		local below, tall = if isPhone then 8 else 18, if isRide then round + edge * 2 else 48
+		bar.Position = UDim2.new(0.5, 0, 1, -below)
+		bar.Size = UDim2.fromOffset(if isPhone then 360 else 520, tall)
+		-- An open window ends above the countdown. A message goes away by itself.
+		HangarMenu.setFoot(if isRide then below + tall else 0)
 		ring.Visible, detail.Visible, stay.Visible = isRide, isRide, isRide
 		ring.Position, ring.Size = UDim2.new(0, edge, 0.5, 0), UDim2.fromOffset(round, round)
 		count.TextSize = if isPhone then 17 else 24
