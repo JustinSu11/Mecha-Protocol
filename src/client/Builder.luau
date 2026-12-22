@@ -164,6 +164,10 @@ local function readProgress(): ColorLocks.Progress
 	return { level = Levels.at(count("XP")), feats = feats, extras = extras }
 end
 
+-- Holding the right button takes off one part after another. The first pause is longer, so a click takes off only one.
+-- In seconds.
+local STRIKE_AFTER, STRIKE_EVERY = 0.35, 0.12
+
 local function sameSnap(a: BuildEdit.Snap?, b: BuildEdit.Snap?): boolean
 	return a ~= nil and b ~= nil and a.face == b.face and MechLayout.cellKey(a.cell) == MechLayout.cellKey(b.cell)
 end
@@ -215,6 +219,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	-- Robocraft. `swept` is where the last ones went, so a part never grows off the one it just added.
 	local holding = false
 	local swept: { MechLayout.Vec } = {}
+	-- When the held right button takes off the next part. Nothing while it is up.
+	local nextStrike: number? = nil
 	local message, isWarning = if copied then COPIED else "", false
 	if lostOnGrid > 0 then
 		message, isWarning =
@@ -364,7 +370,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		-- The button may come up while the panels are out, where the crosshair doesn't see it, so a sweep ends as
 		-- soon as they come out.
 		if not looking then
-			holding, swept = false, {}
+			holding, swept, nextStrike = false, {}, nil
 		end
 		screen.arrange(layout)
 		missing.arrange(layout)
@@ -598,6 +604,19 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			change(painter.applyAll(build))
 		elseif index then
 			removeAt(index)
+		end
+	end
+
+	-- Goes on taking parts off under the crosshair while the right button is held.
+	local function strikeOn()
+		if not nextStrike or os.clock() < nextStrike or tool == "Paint" or screen.asking() then
+			return
+		end
+		local hit = hitAt(crosshair())
+		local index = hit and hit.index
+		if index and index ~= 1 then
+			removeAt(index)
+			nextStrike = os.clock() + STRIKE_EVERY
 		end
 	end
 
@@ -850,6 +869,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 					byTouch = false
 					if kind == Enum.UserInputType.MouseButton2 then
 						strike(center)
+						-- Painting the whole mech happens once.
+						nextStrike = if tool == "Paint" then nil else os.clock() + STRIKE_AFTER
 					elseif kind == Enum.UserInputType.MouseButton3 then
 						sample(center)
 					else
@@ -864,6 +885,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 					end
 				elseif kind == Enum.UserInputType.MouseButton1 then
 					holding = false
+				elseif kind == Enum.UserInputType.MouseButton2 then
+					nextStrike = nil
 				end
 				return Enum.ContextActionResult.Sink
 			end
@@ -997,6 +1020,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			repoint()
 			sweep()
 		end
+		strikeOn()
 	end)
 
 	camera.CameraType = Enum.CameraType.Scriptable
