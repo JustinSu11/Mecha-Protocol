@@ -1,0 +1,229 @@
+-- After plugging in, the mech keeps facing the way out, which is where the camera looks, until its pilot aims. In a
+-- playtest it turned 56 degrees away before anyone steered: it already followed the mouse, which was still wherever the
+-- pilot had left it on foot. Here the real client code pilots a mech, with stand-ins for the game around it.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local roblox = require("@lune/roblox")
+local Aim = require("../src/shared/Aim")
+local Boost = require("../src/shared/Boost")
+
+local Enum, CFrame, Vector3 = roblox.Enum, roblox.CFrame, roblox.Vector3
+local AHEAD, BESIDE, BACK = Vector3.new(0, 0, -1), Vector3.new(1, 0, 0), Vector3.new(0, 0, 1)
+local Mouse, Touch = "KeyboardAndMouse", "Touch"
+
+local function signal()
+	local listeners: { any } = {}
+	return {
+		Connect = function(_, listener)
+			table.insert(listeners, listener)
+			return { Disconnect = function() end }
+		end,
+		fire = function(...)
+			for _, listener in listeners do
+				listener(...)
+			end
+		end,
+	}
+end
+
+-- Something that answers every question with nothing, for the screens and sounds that don't matter here.
+local function item(fields: { [string]: any }): any
+	local self: any = {}
+	function self:GetAttribute(name)
+		return (fields.attributes or {})[name]
+	end
+	function self:SetAttribute() end
+	function self:GetAttributeChangedSignal()
+		return signal()
+	end
+	self.GetPropertyChangedSignal = self.GetAttributeChangedSignal
+	function self:GetChildren()
+		return fields.children or {}
+	end
+	function self:FindFirstChild()
+		return nil
+	end
+	self.FindFirstChildOfClass = self.FindFirstChild
+	function self:IsA(class)
+		return class == fields.class
+	end
+	function self:IsDescendantOf()
+		return true
+	end
+	self.ChildAdded, self.ChildRemoved, self.AncestryChanged = signal(), signal(), signal()
+	self.Activated, self.OnClientEvent = signal(), signal()
+	for name, value in fields do
+		self[name] = value
+	end
+	return self
+end
+
+-- Pilots a new mech that faces AHEAD, with the pointer on something at its right.
+local function plugIn(device: string)
+	local root = item({ class = "BasePart", Anchored = false, Position = Vector3.zero, CFrame = CFrame.new() })
+	local mech = item({ class = "Model", Name = "7", attributes = { Piloted = true } })
+	function mech:WaitForChild()
+		return root
+	end
+	local steps, changed, began = signal(), signal(), signal()
+	local faced: any = nil
+	local looked = 0
+	local nothing = function() end
+	local modules: { [string]: any } = {
+		Ability = { of = nothing, LABELS = {} },
+		Aim = Aim,
+		Boost = Boost,
+		EdgeColumn = {
+			middle = function()
+				return 0
+			end,
+		},
+		Parts = { list = {} },
+		HangarMenu = {
+			edgeButton = function()
+				return item({})
+			end,
+		},
+		TouchButtons = { bind = nothing, unbind = nothing },
+		Trigger = {
+			arm = nothing,
+			aimPoint = function()
+				return BESIDE * 200
+			end,
+		},
+		MechCamera = {
+			follow = nothing,
+			release = nothing,
+			lookAhead = function()
+				looked += 1
+			end,
+		},
+		MechDrive = {
+			step = function(_, _, _, _, facing)
+				faced = facing
+			end,
+			tipWait = nothing,
+			crouchDepth = function()
+				return 0
+			end,
+		},
+	}
+	local folder: any = {}
+	function folder:WaitForChild(name)
+		return modules[name] or self
+	end
+	function folder:FindFirstChild()
+		return nil
+	end
+	local replicated = setmetatable({
+		WaitForChild = function(_, name)
+			return if name == "Tips" then item({ class = "RemoteEvent" }) else folder
+		end,
+	}, { __index = folder })
+	local input = { PreferredInput = device, TouchEnabled = false, InputChanged = changed, InputBegan = began }
+	local services: { [string]: any } = {
+		ContextActionService = {
+			BindAction = nothing,
+			UnbindAction = nothing,
+			GetAllBoundActionInfo = function()
+				return {}
+			end,
+		},
+		Players = {
+			LocalPlayer = item({
+				UserId = 7,
+				WaitForChild = function()
+					return item({})
+				end,
+			}),
+		},
+		ReplicatedStorage = replicated,
+		RunService = { PreSimulation = steps },
+		UserInputService = input,
+	}
+	local mechs = item({ children = { mech } })
+	local source = fs.readFile("src/client/Pilot.luau")
+	local Pilot = luau.load(luau.compile(source), {
+		debugName = "Pilot",
+		environment = {
+			-- PreferredInput isn't in Lune.
+			Enum = setmetatable({ PreferredInput = { Touch = Touch, KeyboardAndMouse = Mouse } }, {
+				__index = function(_, name)
+					return Enum[name]
+				end,
+			}),
+			Vector3 = Vector3,
+			UDim2 = roblox.UDim2,
+			Instance = {
+				new = function()
+					return item({ AbsoluteSize = { X = 1000, Y = 600 } })
+				end,
+			},
+			game = {
+				GetService = function(_, name)
+					return assert(services[name], name)
+				end,
+			},
+			require = function(module)
+				return module
+			end,
+			script = { Parent = folder },
+			task = {
+				spawn = function(run, ...)
+					run(...)
+				end,
+			},
+			typeof = roblox.typeof or typeof,
+			workspace = {
+				WaitForChild = function()
+					return mechs
+				end,
+			},
+		},
+	})()
+	Pilot.start()
+	return {
+		root = root,
+		-- Which way the mech is told to face after the next step.
+		facing = function()
+			steps.fire(1 / 60)
+			return faced
+		end,
+		move = function(onMenu: boolean)
+			changed.fire({ UserInputType = Enum.UserInputType.MouseMovement }, onMenu)
+		end,
+		click = function(onMenu: boolean)
+			began.fire({ UserInputType = Enum.UserInputType.MouseButton1 }, onMenu)
+		end,
+	}
+end
+
+local function same(a: any, b: any): boolean
+	return a ~= nil and (a - b).Magnitude < 1e-3
+end
+
+local still = plugIn(Mouse)
+for _ = 1, 120 do
+	assert(same(still.facing(), AHEAD), "the mech turns away from the camera before its pilot aims")
+end
+still.click(true)
+assert(same(still.facing(), AHEAD), "a click on a button turns the mech")
+still.move(false)
+assert(same(still.facing(), BESIDE), "the mech doesn't follow the mouse once it moves")
+
+local shooting = plugIn(Mouse)
+shooting.facing()
+shooting.click(false)
+assert(same(shooting.facing(), BESIDE), "a shot without moving the mouse first doesn't turn the mech to its aim")
+
+-- The lift turns the mech at its spawn point, and the camera with it.
+local lifted = plugIn(Mouse)
+lifted.facing()
+lifted.root.Anchored = true
+lifted.root.CFrame = CFrame.Angles(0, math.pi, 0)
+assert(same(lifted.facing(), BACK), "the mech turns back to where it faced before the lift")
+
+-- A phone aims with the middle of the screen, so the mech follows the view from the start.
+assert(same(plugIn(Touch).facing(), BESIDE), "a mech on a phone doesn't follow the view")
+
+print("ok: after plugging in, the mech faces the way out until its pilot aims")
