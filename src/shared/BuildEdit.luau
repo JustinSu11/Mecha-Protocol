@@ -262,7 +262,7 @@ local function blocked(
 	turn: number,
 	owned: { [string]: number }
 ): string?
-	if #build >= BuildRules.MAX_PARTS then
+	if BuildRules.partCount(build) + (Parts.list[id].counts or 1) > BuildRules.MAX_PARTS then
 		return `A mech can have at most {BuildRules.MAX_PARTS} parts`
 	end
 	local used = 0

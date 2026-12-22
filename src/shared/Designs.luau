@@ -6,15 +6,32 @@
 -- 1. Take the ID of the first design, such as ColossusCannon, and add 2 or 3: ColossusCannon2. That is the name of its
 --    build script in models/parts/, of its .glb and of its model in PartModels.
 -- 2. Add its name to the list of the first design below. The second design is the first entry, the third the second.
--- 3. From grade 7 up, also give it a set of its grade from Sets.luau. The set must not have that type of part yet.
+-- 3. From grade 7 up, also give it a set of its grade from Sets.luau. The set must not have that type of part yet. Body
+--    blocks have no grade and no set.
 -- Crates, the shop, fusing, the inventory, the builder and the tester kit then have it. Saves store the ID, so never
 -- remove a design or change the order.
 local Designs = {}
 
-export type Design = { name: string, set: string? }
+-- `id` is only for a design that isn't called after the first one with a number.
+export type Design = { name: string, set: string?, id: string? }
 
 -- For example: ColossusCannon = { { name = "Second Cannon", set = "Titan" }, { name = "Third Cannon", set = "Glacier" } },
 Designs.list = {
+	-- The looks of the big body block. Until 2026-12-22 they were parts with a grade, so they keep those IDs. Justin took
+	-- the grades off all body blocks, so any of them is free and as strong as the others.
+	JunkFrame = {
+		{ name = "Patched Frame", id = "SalvageFrame" },
+		{ name = "Roll Cage", id = "StreetFrame" },
+		{ name = "Barricade Frame", id = "RiotFrame" },
+		{ name = "Steel Core", id = "MilitaryFrame" },
+		{ name = "Bunker Block", id = "SiegeFrame" },
+		{ name = "Iron Throne", id = "WarlordFrame" },
+		{ name = "Colossus Core", id = "ColossusFrame" },
+		{ name = "Faultline Frame", id = "CataclysmFrame" },
+		{ name = "Fossil Frame", id = "ExtinctionFrame" },
+		{ name = "Halo Frame", id = "GodFrame" },
+		{ name = "Null Frame", id = "ForbiddenFrame" },
+	},
 	JunkSpiderLeg = { { name = "Exhaust Crawler" }, { name = "Fender Crawler" } },
 	SalvageSpiderLeg = { { name = "Forklift Crawler" }, { name = "Backhoe Crawler" } },
 	StreetSpiderLeg = { { name = "Billboard Crawler" }, { name = "Hubcap Crawler" } },

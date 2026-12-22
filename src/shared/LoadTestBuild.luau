@@ -13,7 +13,7 @@ local function inside(c: MechLayout.Cell): boolean
 	return c.x >= LOW.x and c.x <= HIGH.x and c.y >= LOW.y and c.y <= HIGH.y and c.z >= LOW.z and c.z <= HIGH.z
 end
 
--- Grows the starter mech outward with Scrap Cubes, one on every free side of a cube or frame, until the part limit.
+-- Grows the starter mech outward with cubes, one on every free side of a cube or frame, until the part limit.
 return function(): BuildRules.Build
 	local build = table.clone(StarterKit.build)
 	local each, owner = MechLayout.cells(build)

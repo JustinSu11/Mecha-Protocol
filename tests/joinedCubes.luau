@@ -271,4 +271,27 @@ while mech.Parent and fought < 2000 do
 	end
 end
 assert(not mech.Parent, "The mech explodes in the end")
+-- An unpainted block shows its kind by its color and its pattern. Paint changes the color and keeps the pattern, as
+-- Justin approved on 2026-12-22, and a finish the player picks goes over it.
+local PartBlock = load("src/shared/PartBlock")
+local function look(id: string, coat: { number }?, finish: number?): (string, string)
+	local block = PartBlock.create(id, 1, CFrame.new(), coat, finish)
+	local c = block.Color
+	return `{c.R} {c.G} {c.B}`, block.MaterialVariant
+end
+local seen: { [string]: string } = {}
+local coat = { 1, 1, 1 }
+local red = look("JunkCube", coat)
+for _, id in { "JunkCube", "HeavyJunkCube", "LightJunkCube", "CompactJunkCube" } do
+	local color, surface = look(id)
+	assert(not seen[color] and not seen[surface], `{id} looks like {seen[color] or seen[surface]}`)
+	seen[color], seen[surface] = id, id
+	local painted, kept = look(id, coat)
+	assert(painted == red and kept == surface, `{id} loses its paint or its pattern`)
+	local _, covered = look(id, nil, 1)
+	assert(covered == "", `{id} shows its pattern through a finish`)
+end
+local _, plain = look("JunkCube")
+assert(plain == "", "A medium block is plain")
+
 print(`ok: {#build} parts in {#blocksOf(shooter)} blocks, single cubes that break out of them, and a fight to the end`)

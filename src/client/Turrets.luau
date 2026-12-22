@@ -13,6 +13,7 @@ local CameraShake = require(script.Parent:WaitForChild("CameraShake"))
 local Nearby = require(script.Parent:WaitForChild("Nearby"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
 local Walk = require(script.Parent:WaitForChild("Walk"))
+local WorkingParts = require(script.Parent:WaitForChild("WorkingParts"))
 
 local Turrets = {}
 
@@ -225,7 +226,7 @@ function Turrets.start()
 			elseif mech.Name == own then Trigger.aimPoint(mech)
 			elseif typeof(shot) == "Vector3" then shot
 			else nil
-		for _, block in mech:GetChildren() do
+		for _, block in WorkingParts.of(mech) do
 			local part = Parts.list[block.Name]
 			if part and part.gun and block:IsA("BasePart") then
 				local aims = target and Barrel.muzzle(mech, block, target)

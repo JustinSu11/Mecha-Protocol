@@ -124,22 +124,18 @@ local choiceOf: { [Parts.Kind]: string } = {
 	Joint = "Utility",
 	Arm = "Utility",
 }
--- How many structure parts come with the main one.
+-- How many smaller parts come with the main one, and the types they can be. Big builds need many of these. Until
+-- 2026-12-22 they were structure parts, and most of those were body blocks, which are free now.
 local EXTRAS = 3
+local EXTRA_JOBS = { "Arm", "BallJoint", "Beam", "Hinge", "RamPlate", "Tail" }
 
--- The jobs that a choice can give, each just as likely. The first list is for main parts.
+-- The jobs that a choice can give as the main part, each just as likely.
 local mainJobs: { [string]: { string } } = { Weapon = {}, Movement = {}, Structure = {}, Utility = {} }
-local extraJobs: { string } = {}
 for job in Grades.parts do
-	local kind = Parts.list[`Junk{job}`].kind
-	table.insert(mainJobs[choiceOf[kind]], job)
-	if kind == "Structure" then
-		table.insert(extraJobs, job)
-	end
+	table.insert(mainJobs[choiceOf[Parts.list[`Junk{job}`].kind]], job)
 end
 
 -- Keeps the odds screen in the same order every time.
-table.sort(extraJobs)
 for _, jobs in mainJobs do
 	table.sort(jobs)
 end
@@ -175,7 +171,7 @@ function Crates.chances(crate: Crate, choice: string): ({ Chance }, { Chance })
 			split(main, mainJobs[choice], grade, percent)
 		end
 	end
-	split(extra, extraJobs, lowestGrade(crate), 100)
+	split(extra, EXTRA_JOBS, lowestGrade(crate), 100)
 	return main, extra
 end
 
@@ -194,7 +190,7 @@ function Crates.open(crate: Crate, choice: string, random: () -> number, dry: nu
 	-- The lowest roll always gives the best grade.
 	local parts = { anyOf(jobs, Crates.gradeFor(crate, if isDue then 0 else random()), random) }
 	for _ = 1, EXTRAS do
-		table.insert(parts, anyOf(extraJobs, lowestGrade(crate), random))
+		table.insert(parts, anyOf(EXTRA_JOBS, lowestGrade(crate), random))
 	end
 	return parts
 end

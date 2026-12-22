@@ -20,19 +20,20 @@ local screens = {
 	{ 768, 1024 },
 }
 -- What can be open: nothing, the parts, the paint in their place, and the numbers.
-type Open = { name: string, drawer: BuilderLayout.Drawer?, isPainting: boolean }
+type Open = { name: string, drawer: BuilderLayout.Drawer?, isPainting: boolean, hasBlocks: boolean? }
 local opens: { Open } = {
 	{ name = "nothing", isPainting = false },
 	{ name = "parts", drawer = "Parts", isPainting = false },
+	{ name = "parts and blocks", drawer = "Parts", isPainting = false, hasBlocks = true },
 	{ name = "paint", drawer = "Parts", isPainting = true },
 	{ name = "numbers", drawer = "Stats", isPainting = false },
 }
 for _, screen in screens do
 	local width, height = screen[1], screen[2]
 	for _, open in opens do
-		local layout = BuilderLayout.of(width, height, open.drawer, open.isPainting)
+		local layout = BuilderLayout.of(width, height, open.drawer, open.isPainting, open.hasBlocks)
 		local name = `{width} x {height} with {open.name} open`
-		local isList = open.name == "parts"
+		local isList = open.drawer == "Parts" and not open.isPainting
 		local panels: { [string]: Rect } = {}
 		for at, rect in
 			{
@@ -40,6 +41,7 @@ for _, screen in screens do
 				more = layout.more or false,
 				kinds = layout.kinds or false,
 				search = layout.search or false,
+				blocks = layout.blocks or false,
 				cards = layout.cards or false,
 				detail = layout.detail or false,
 				paint = layout.paint or false,
@@ -144,6 +146,14 @@ for _, screen in screens do
 			assert(used <= cards.w and card.w >= 100, `{name}: the cards don't fit`)
 			assert(cards.h >= 2 * card.h, `{name}: less than two lines of cards show`)
 			assert(layout.detail, `{name}: a picked part needs its panel`)
+		end
+		-- The four kinds of block are in the list only where the blocks are, and big enough to tap.
+		local blocks = layout.blocks
+		assert((blocks ~= nil) == (open.hasBlocks == true), `{name}: the kinds of block`)
+		if blocks then
+			local rows = math.ceil(BuilderLayout.BLOCKS / layout.blockColumns)
+			assert(GridFit.cell(blocks.w, layout.blockColumns, gap) >= 88, `{name}: the kinds of block are too narrow`)
+			assert(GridFit.cell(blocks.h, rows, gap) >= 34, `{name}: the kinds of block are too short`)
 		end
 		local hotbar = layout.hotbar
 		assert((hotbar ~= nil) == (width > height), `{name}: only an upright screen has no quick slots`)

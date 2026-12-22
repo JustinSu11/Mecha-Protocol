@@ -17,6 +17,7 @@ local Parts = require(Shared:WaitForChild("Parts"))
 local Recoil = require(Shared:WaitForChild("Recoil"))
 local Nearby = require(script.Parent:WaitForChild("Nearby"))
 local Stomp = require(script.Parent:WaitForChild("Stomp"))
+local WorkingParts = require(script.Parent:WaitForChild("WorkingParts"))
 
 local Walk = {}
 
@@ -629,7 +630,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	pace.whirl = (pace.whirl + (FAN_IDLE + speed * FAN_PER_SPEED) * seconds) % (2 * math.pi)
 	-- A mech floats on its air cushion only while every one of its movement parts is a hover pad.
 	local movers, hovers = 0, 0
-	for _, block in mech:GetChildren() do
+	for _, block in WorkingParts.of(mech) do
 		local job = Parts.jobs[block.Name]
 		local isLeg = LegSkin.JOBS[job] == true
 		local part = Parts.list[block.Name]

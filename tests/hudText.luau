@@ -235,4 +235,14 @@ do
 	base.phase = "Fight"
 	assert(HudText.results(base) == nil, "No card during a fight")
 end
+-- The mouse steers a mech, so its pilot has to know how to click a button in the hangar. A fight has no buttons.
+do
+	local docked = table.clone(small)
+	docked.phase, docked.holdsMouse = "Waiting", true
+	assert(string.find(HudText.format(docked), "Left Alt", 1, true), "Nothing says how to get the cursor back")
+	docked.phase = "Fight"
+	assert(not string.find(HudText.format(docked), "Left Alt", 1, true), "The hint is in the way in a fight")
+	docked.phase, docked.holdsMouse = "Waiting", false
+	assert(not string.find(HudText.format(docked), "Left Alt", 1, true), "The hint shows with a free cursor")
+end
 print("ok: HUD text for every phase")
