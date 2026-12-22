@@ -225,6 +225,27 @@ assert(upper.NextSelectionDown == lower and lower.NextSelectionUp == upper, "the
 press(Enum.KeyCode.ButtonB)
 assert(GuiService.SelectedObject == nil, "B doesn't leave the menu buttons")
 
+-- The builder's screen is only a window while its lists are out. B puts them away, and the triggers build again.
+local builderGui = make("Gui")
+local builder = make("Frame", builderGui)
+local bar, card = make("Button", builder, 0, 0), make("Button", builder, 200, 200)
+local isOut = false
+Pad.panel(builder, function()
+	return isOut
+end, function()
+	isOut = false
+end, function()
+	return card
+end)
+beat(0.02)
+assert(bound.PadWindow == nil and GuiService.SelectedObject == nil, "the lists keep the controller while they are away")
+isOut = true
+beat(0.02)
+assert(GuiService.SelectedObject == card and bar.Visible, "the part list doesn't start on a part")
+press(Enum.KeyCode.ButtonB)
+beat(0.02)
+assert(not isOut and bound.PadWindow == nil, "B doesn't put the lists away")
+
 -- A TV draws everything bigger, so two buttons on one line are further apart in pixels there.
 tvScale = 3
 local bigGui = make("Gui")

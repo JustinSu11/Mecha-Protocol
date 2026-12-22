@@ -62,6 +62,16 @@ local function squares(parent: Frame): (Color3) -> ()
 	end
 end
 
+-- The kind a number of places further down the column, starting over at its end.
+function KindColumn.after(kind: Parts.Kind?, by: number): Parts.Kind?
+	for at, entry in ENTRIES do
+		if entry.kind == kind then
+			return ENTRIES[(at - 1 + by) % #ENTRIES + 1].kind
+		end
+	end
+	return nil
+end
+
 function KindColumn.create(parent: Instance, onPick: (kind: Parts.Kind?) -> ()): Column
 	local frame = Instance.new("ScrollingFrame")
 	frame.Selectable = false

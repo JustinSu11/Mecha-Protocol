@@ -12,13 +12,14 @@ local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local Pad = {}
 
--- `head` is its heading, `close` the button that B stands for, and `first` where a controller starts. `openedAt` counts
--- up with every window that opens, and is nil while this one is closed.
+-- `head` is its heading, `back` what B does, and `first` finds where a controller starts. `openedAt` counts up with every
+-- window that opens, and is nil while this one is closed.
 type Window = {
 	frame: GuiObject,
 	head: GuiObject?,
-	close: GuiButton,
-	first: GuiButton?,
+	isOpen: () -> boolean,
+	back: () -> (),
+	first: () -> GuiObject?,
 	turnTab: ((step: number) -> ())?,
 	openedAt: number?,
 }
@@ -88,7 +89,7 @@ end
 
 -- Selects a button of the window: near the last one if that one just went away, or its first.
 local function enter(window: Window, near: Vector2?)
-	local first = window.first
+	local first = window.first()
 	if first and not near and isShown(first) then
 		select(first)
 		return
@@ -121,9 +122,8 @@ function Pad.onBack(button: GuiButton, run: () -> ())
 	end)
 end
 
--- Watches a window: whenever it is visible, a controller is inside it. `close` is the button given to `onBack`.
-function Pad.watch(frame: GuiObject, head: GuiObject?, close: GuiButton, first: GuiButton?)
-	local window: Window = { frame = frame, head = head, close = close, first = first }
+local function add(window: Window)
+	local frame = window.frame
 	table.insert(windows, window)
 	-- The stick can't leave the window for something behind it.
 	frame.SelectionGroup = true
@@ -136,8 +136,43 @@ function Pad.watch(frame: GuiObject, head: GuiObject?, close: GuiButton, first: 
 		if at then
 			table.remove(windows, at)
 		end
+	end)
+end
+
+-- Watches a window: whenever it is visible, a controller is inside it. `close` is the button given to `onBack`.
+function Pad.watch(frame: GuiObject, head: GuiObject?, close: GuiButton, first: GuiButton?)
+	add({
+		frame = frame,
+		head = head,
+		isOpen = function()
+			return isShown(frame)
+		end,
+		back = function()
+			local run = backs[close]
+			if run then
+				run()
+			end
+		end,
+		first = function()
+			return first
+		end,
+	})
+	frame.Destroying:Connect(function()
 		backs[close] = nil
 	end)
+end
+
+-- Watches a part of the screen that is only sometimes a window, such as the builder's lists. `first` finds the button a
+-- controller starts on, or nothing for the top left one.
+function Pad.panel(frame: GuiObject, isOpen: () -> boolean, back: () -> (), first: () -> GuiObject?)
+	add({
+		frame = frame,
+		isOpen = function()
+			return isShown(frame) and isOpen()
+		end,
+		back = back,
+		first = first,
+	})
 end
 
 -- What the bumpers do in a watched window: `turnTab` gets -1 or 1.
@@ -218,10 +253,7 @@ local function onPad(_: string, state: Enum.UserInputState, input: InputObject):
 	elseif window and state == Enum.UserInputState.Begin then
 		local turnTab = window.turnTab
 		if key == Enum.KeyCode.ButtonB then
-			local run = backs[window.close]
-			if run then
-				run()
-			end
+			window.back()
 		elseif turnTab and key == Enum.KeyCode.ButtonL1 then
 			last = nil
 			turnTab(-1)
@@ -256,7 +288,7 @@ local function step(seconds: number)
 	local open: Window?, latest = nil, 0
 	for _, window in windows do
 		local at: number? = nil
-		if isShown(window.frame) then
+		if window.isOpen() then
 			at = window.openedAt
 			if not at then
 				openCount += 1
