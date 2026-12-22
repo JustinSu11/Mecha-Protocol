@@ -313,7 +313,7 @@ Sets.list = {
 		kinds = { "Leg", "Track", "MachineGun", "Arm", "RepairBeam", "Emp", "Seeker" },
 		color = { 90, 240, 200 },
 		spark = { 255, 230, 190 },
-		body = { puff = "Fire", rate = 13, lasts = 2.2, from = 3, to = 1.4, rise = 20, fall = 0, shine = 0.9, clear = 0.3, tall = 2.8 },
+		body = { puff = "Fire", rate = 13, lasts = 2.2, from = 5, to = 1.4, rise = 20, fall = 0, shine = 0.9, clear = 0.4, tall = 0.8 },
 		streak = { puff = "Fire", rate = 8, lasts = 1.8, from = 1.6, to = 0.5, rise = 30, fall = 0, shine = 1, clear = 0.3, tall = 3 },
 		bits = { puff = "Spark", rate = 11, lasts = 2.6, from = 1.3, to = 0.6, rise = 4, fall = 0, shine = 1, clear = 0 },
 	},

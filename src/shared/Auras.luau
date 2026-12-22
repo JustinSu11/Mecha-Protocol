@@ -101,6 +101,26 @@ local function gun(colors: Colors, streams: { Stream }, isFull: boolean): Aura
 	}
 end
 
+-- Over the housing of a shotgun, which is half as long.
+local HOUSING_SHARDS: { Shard } = {
+	{ middle = { 0.5, 6.4, 3 }, size = { 1.4, 2.6, 0.9 }, lean = -14 },
+	{ middle = { -0.8, 7.4, 6.5 }, size = { 1.1, 2.1, 0.7 }, lean = 18 },
+	{ middle = { 0.3, 8.2, 9.5 }, size = { 0.8, 1.6, 0.5 }, lean = -8 },
+}
+
+-- The aura of a shotgun: flames over the roof of its housing, behind the barrel. Like a railgun, it has no ring.
+local function housing(colors: Colors, streams: { Stream }, isFull: boolean): Aura
+	return {
+		follow = "Barrel",
+		middle = { 0, 3.8, 5.5 },
+		size = { 6, 1.5, 11 },
+		lean = 0,
+		streams = streams,
+		glow = { color = colors.body, reach = if isFull then 28 else 18, bright = if isFull then 2.5 else 1.2 },
+		shards = if isFull then HOUSING_SHARDS else {},
+	}
+end
+
 -- The aura of a leg that goes on the side of a mech: flames along the back of its longest blade, and a ring around its foot.
 type Blade = { follow: string, middle: { number }, size: { number }, lean: number, shards: { Shard }, ring: number }
 local function legWith(foot: { number }, blade: Blade): (Colors, { Stream }, boolean) -> Aura
@@ -233,6 +253,7 @@ local SHAPES: { [string]: { fit: (Colors, { Stream }, boolean) -> Aura, scale: n
 	SpiderLeg = { fit = hookedLeg, scale = 0.85 },
 	ArchSpiderLeg = { fit = archedLeg, scale = 0.85 },
 	Railgun = { fit = gun, scale = 0.72 },
+	Scattergun = { fit = housing, scale = 0.6 },
 }
 
 Auras.list = {} :: { [string]: Aura }
