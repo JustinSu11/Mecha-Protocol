@@ -378,6 +378,38 @@ local hopping = walk(3, Vector3.new(0, 0, -60), 0, { 0 })
 assert(hopping.drop > dip * 0.85 and hopping.nod > 0.5, "A mech on one leg should bounce")
 assert(hopping.gap < 1.5 and hopping.slip < 0.5 and hopping.left < 0.01 and hopping.right < 0.01)
 
+-- The body of a mech can hang as low as its soles. Its blocks are solid, so a bounce may never take them into the
+-- ground, or the mech would stop with every step. It still leans, and a body with room below it bounces as before.
+do
+	-- How deep the lowest corner of the body gets below the soles, and how far the body leans, in degrees. `low` is how
+	-- high above the soles the body starts.
+	local function dips(low: number): (number, number, number)
+		local mech, root, legs = mechWith(3, { 60, -60 })
+		local corners = { Vector3.new(-40, low - HEIGHT, -20), Vector3.new(40, low - HEIGHT + 40, 20) }
+		local own = mech.GetAttribute
+		mech.GetAttribute = function(self, name: string): any
+			return if name == "BodyLow" then corners[1] elseif name == "BodyHigh" then corners[2] else own(self, name)
+		end
+		local deepest, lean, drop = -math.huge, 0, 0
+		run(mech, root, legs, 3, Vector3.new(0, 0, -60), 0, function()
+			local body = root.bounce.Transform
+			for _, x in { -40, 40 } do
+				for _, z in { -20, 20 } do
+					deepest = math.max(deepest, -HEIGHT - (body * Vector3.new(x, low - HEIGHT, z)).Y)
+				end
+			end
+			lean = math.max(lean, math.deg(math.acos(math.clamp(body.UpVector.Y, -1, 1))))
+			drop = math.max(drop, -body.Position.Y)
+		end)
+		return deepest, lean, drop
+	end
+	local deepest, lean = dips(0)
+	assert(deepest < 0.01, `A low body went {deepest} studs into the ground`)
+	assert(lean > 1, `A low body only leans {lean} degrees`)
+	local _, highLean, drop = dips(30)
+	assert(drop > dip * 0.85 and math.abs(lean - highLean) < 0.01, `A body with room below it only drops {drop} studs`)
+end
+
 -- Models without a foot, or in one piece, still step and stomp.
 for pieces = 1, 2 do
 	local seen = walk(pieces, Vector3.new(0, 0, -60), 0)
