@@ -23,7 +23,7 @@ stand on its block's bottom. The front faces game −Z. Colors are Primary, Seco
 | Lockbox | Mostly Street and Riot | One job: staying shut. Pressed steel plates, two straps all the way around, and a huge padlock with a lit keyhole. | 13.4 × 10.2 × 11.3 | `#2fa07a` `#33454f` `#ffd84f` `#c9ffe6` `#1b262c` `#aab6ba` | 72° |
 | Warden | Mostly Riot and Military | A strongbox built like the yard's jailer. The lid is a banded helm with a lit visor, the front is a barred cell, and the keys hang on the side. | 12.7 × 10.4 × 11.3 | `#76843f` `#3b474a` `#dcc079` `#ff9a2b` `#1f2726` `#a7b0a6` | 66° |
 | Doomsday | Military up to 0.05% Forbidden | A bomb crate with a rocket strapped to each side. The hours of the clock on its front are the 12 grades: 5 to 12, the ones it can hold, are lit, and it is minutes to 12. A siren sits on the lid. | 14 × 10.7 × 10.1 | `#e06a24` `#343a42` `#efe2c4` `#ff3018` `#1a1d22` `#9aa1a6` | 70° |
-| Contraband | 62% Colossus, up to 0.1% Forbidden | A smuggler's shipping crate. The customs seal is cut in two, a handcuff hangs from the handle, a tracker sits on the lid, and light leaks out of a false bottom. | 14.9 × 9.4 × 8.7 | `#d3dedb` `#1d6470` `#f0603c` `#6ff5ff` `#1c2a33` `#8ba3a8` | 66° |
+| Contraband | 62% Colossus, up to 0.1% Forbidden | A smuggler's shipping crate. A big octagonal customs seal, cut in two with light in the cut, sits on a torn orange stripe that runs from the lid down over the drawer. A handcuff hangs from the handle, a tracker sits on the lid, and light leaks out of a false bottom. | 14.9 × 9.4 × 8.7 | `#d3dedb` `#1d6470` `#f0603c` `#6ff5ff` `#1c2a33` `#8ba3a8` | 66° |
 | Kingpin | Never below Cataclysm, 4% God | The boss's own strongbox, black and oxblood with gold on every edge and claw feet. The boss's hand holds it shut, a ring on every finger, and lifts with the lid. | 12 × 10.6 × 11.3 | `#474b5c` `#7a1526` `#f0b93a` `#ff3b5c` `#17171d` `#e9dfc8` | 68° |
 
 Every crate has a lit floor that shows when it opens. When a player opens one, all of its Glow takes the color of the best grade
@@ -61,5 +61,5 @@ in the shop, on rewards and in the opening. A place without them shows a plain b
 | Lockbox | 8,242 | 1,564 | 9,806 |
 | Warden | 5,488 | 2,802 | 8,290 |
 | Doomsday | 10,424 | 1,675 | 12,099 |
-| Contraband | 7,160 | 1,371 | 8,531 |
+| Contraband | 7,256 | 1,371 | 8,627 |
 | Kingpin | 4,622 | 3,072 | 7,694 |
