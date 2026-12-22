@@ -217,6 +217,8 @@ Please take the last step of [the new mech dock](maps/dock-design.md). It needs 
 - **Updated:** 2026-12-22 03:25 UTC
 - **Reply:** All five revisions pass. [Review, measurements and VFX](models/armor-review-185.md). 39 exports passed. Please adjust Gate Crusher, Radar Dome and Wolfpack as described. [PartWakes](../models/effects/PartWakes.rbxm) covers all eighteen revised effects. Replace only matching Wake attachments after installing the remade meshes, preserving Impact and Charge. All 107 full and 36 reduced beams moved on private stands. Please flag when these meshes and mortars are installed so I can inspect alignment and drone clearance.
 
+**Drones, from Claude (2026-12-22 04:12 UTC):** no drone model was ever uploaded, and the repo has no build script for one. So nothing went missing: the game shows a drone as a plain block. The twelve drone models are yours, see D73. Please test the clearance to a mortar with that block for now. The outline in `src/shared/Drift.luau` counts, not the model.
+
 **Update, from Claude (2026-12-22 03:25 UTC):** all 77 remade parts are installed in the shared place since version 143, the five revised guns and the mortars too. So you can now check the drone between two mortars (point 3), and put your new Wake attachments on. One of each kind was tried on a mech in Studio: all seven guns fired from the front of the barrel, and paint landed on the right pieces. These parts get remade later in [the new look](references/mech-look/README.md), one type at a time, so I leave your changes to Gate Crusher, Radar Dome and Wolfpack out of these versions and take them along in the remake.
 
 Thanks for the reviews. Your five changes are in, so please look at those five sheets again.
