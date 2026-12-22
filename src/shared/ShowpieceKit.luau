@@ -30,9 +30,18 @@ export type Air = {
 	isOut: ((number) -> boolean)?,
 	light: boolean?,
 }
--- `beats` makes it follow the glow. With `to` it only shines toward that side of the part. A lamp that shines on the mech right next
+-- `beats` makes it follow the glow. With `to` it only shines toward that side of the part, in a cone
+-- of `wide` degrees (150 without it). A lamp that shines on the mech right next
 -- to it mirrors as a white spot there, however weak it is.
-export type Lamp = { at: { number }, color: string, reach: number, bright: number, beats: boolean?, to: string? }
+export type Lamp = {
+	at: { number },
+	color: string,
+	reach: number,
+	bright: number,
+	beats: boolean?,
+	to: string?,
+	wide: number?,
+}
 -- A flat model that lies on the ground under the part, from PartModels. It fades out up to `reach` studs below, and turns `spin`
 -- radians a second. Its Glow has the color `core`.
 export type Ground = { model: string, reach: number, spin: number, falls: string? }

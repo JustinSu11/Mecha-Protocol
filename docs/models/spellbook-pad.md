@@ -8,8 +8,8 @@ An old spellbook lies open on top of an octagon of runes (`ForbiddenHoverPad2`, 
 
 | Channel | What it is | Color | Full | Light |
 | --- | --- | --- | --- | --- |
-| `Primary` | The pages and their ink | `#dccb98` | 5,864 | 4,599 |
-| `Secondary` | Brass edges, bolts, and the corners and spine of the book | `#e0a045` | 1,886 | 1,700 |
+| `Primary` | The pages and their ink | `#d2b27c` | 5,864 | 4,599 |
+| `Secondary` | Brass edges, bolts, and the corners and spine of the book | `#e08c3a` | 1,886 | 1,700 |
 | `Accent` | The leather of the book | `#8a2a9a` | 564 | 564 |
 | `Hardware` | The octagon, its clamps, the arms and the mount | `#5a5266` | 1,412 | 1,100 |
 | `Detail` | The runes in cyan, and the torn edges of the pages. They keep this color | `#78ffe6` | 1,280 | 976 |

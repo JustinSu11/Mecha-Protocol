@@ -13,7 +13,7 @@ A round, cracked mirror in a wreath of thorns shows a moon over northern lights 
 | `Accent` | The wreath of thorns | `#4c5355` | 408 | 408 |
 | `Hardware` | The six claws and the housing, which is a dark shade | `#4c5355` | 1,692 | 1,692 |
 | `Detail` | The silver edges of the shards, their green sides, and bolts | `#b4ffa0` | 1,012 | 1,012 |
-| `Glow` | The ring of light, and the light that winds into the housing | `#a0f06e` | 2,222 | 2,222 |
+| `Glow` | The ring of light, and the light that winds into the housing | `#8ce058` | 2,222 | 2,222 |
 
 **Two models:** every mech carries the light one, with 10,333 triangles and no bones. The closest few show the full one, with 21,583. Only the full one breaks, so from further away a mirror looks whole even without a shield.
 
