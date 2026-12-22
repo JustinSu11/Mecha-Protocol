@@ -1,54 +1,50 @@
-"""Warhammer: a huge revolver cylinder with six chambers between two armor plates, and one wide barrel on top."""
+"""Warlord's Welcome: a revolver bazooka. A long barrel with vent holes behind a thick mouth, and six fat grenades in an open
+cylinder."""
 
 import math
 
+from kit.bazooka import grenade, hoop, saddle, sleeve, start, tube, wear
 from kit.kit import box, frame
 from kit.scatter import case, pipe
-from kit.splash import grenade, jacket, start, tube, wear, yoke
 
 GRADE = "Warlord"
-MUZZLE = (0, 13.9, 1.6)
-COLORS = ("#7c2f24", "#2b2624", "#c79a4a", "#17191c", "#4b5056")
-GLOW = "#ff782d"
+MUZZLE = (0, 13.9, 0.8)
+COLORS = ("#5e221c", "#4a3a3c", "#a5803f", "#17191c", "#4b5056")
+GLOW = "#ff6a2a"
 
 
 def build():
     p = start("WarlordLauncher", 7)
-    r = 3.35
-    with p.group("Cylinder"):
-        pipe(p, "Hardware", -10.6, -0.4, [(0, 1.6), (1, 1.6)], z=0, sides=20)
-        pipe(p, "Glow", -9.8, -1.0, [(0, 2.6), (1, 2.6)], z=0, sides=20)
-        for i in range(6):
-            a = math.radians(90 + 60 * i)
-            x, z = math.cos(a) * r, math.sin(a) * r
-            pipe(p, "Secondary", -9.4, -2.6, [(0, 1.75), (0.04, 1.95), (0.3, 1.95), (0.34, 1.75), (0.6, 1.75), (0.64, 1.95), (0.96, 1.95), (1, 1.75)], x, z, sides=24)
-            grenade(p, (x, -10.0, z), (x, -0.9, z), 1.5, 7)
-    with p.group("Back plate"):
-        jacket(p, 7, [(-13.9, 2.8, -3.2, 3.6), (-12.8, 4.4, -5.0, 5.4), (-10.6, 5.2, -5.8, 6.4), (-9.9, 5.0, -5.6, 6.2)], 0.45)
-    with p.group("Straps"):
-        case(p, "Primary", [(-11.0, 1.9, 5.3, 6.9), (1.6, 1.9, 5.3, 6.9)], corner=0.4)
-        case(p, "Primary", [(-11.0, 2.4, -6.9, -5.4), (1.6, 2.4, -6.9, -5.4)], corner=0.4)
-    with p.group("Front plate"):
-        case(p, "Hardware", [(-0.7, 4.7, -5.6, 5.8), (0.2, 4.7, -5.6, 5.8)], corner=0.45)
-        case(p, "Primary", [(0.3, 5.0, -6.0, 6.4), (1.8, 5.0, -6.0, 6.4), (5.2, 3.3, -2.9, 5.0)], corner=0.45)
-        case(p, "Glow", [(4.8, 2.9, -2.2, 4.6), (5.6, 2.9, -1.6, 4.6)], corner=0.45)
+    z, axis = 0.8, -1.3
     with p.group("Barrel"):
-        tube(p, "Hardware", 4.0, 13.9, 2.7, 2.2, 1.6, deep=6.0)
-        pipe(p, "Primary", 5.8, 9.2, [(0, 3.1), (0.06, 3.4), (0.94, 3.2), (1, 2.9), (1, 2.6), (0, 2.6)], z=1.6, sides=8)
-        pipe(p, "Glow", 9.1, 9.6, [(0, 2.85), (1, 2.85), (1, 2.6), (0, 2.6)], z=1.6, sides=24)
-        pipe(p, "Primary", 9.6, 12.2, [(0, 2.9), (0.08, 3.2), (0.92, 3.1), (1, 2.85), (1, 2.6), (0, 2.6)], z=1.6, sides=8)
-        for a in range(8):
-            c, d = math.cos(math.radians(45 * a + 22.5)), math.sin(math.radians(45 * a + 22.5))
-            p.turned("Hardware", (c * 2.7, 10.9, 1.6 + d * 2.7), (c * 3.12, 10.9, 1.6 + d * 3.12), [(0, 0.75), (1, 0.75)], 16)
-        pipe(p, "Accent", 12.0, 13.95, [(0, 3.0), (0.35, 3.9), (0.85, 4.2), (1, 3.9), (1, 3.0), (0.3, 2.4), (0, 2.4)], z=1.6, sides=28)
-    with p.group("Lower brace"):
-        p.slab("Secondary", frame((-1.5, 0, 0), (0, 1, 0), (0, 0, 1)), [(3.0, -4.6), (6.0, -4.2), (11.4, -1.4), (11.4, -0.4), (4.0, -1.2)], 3.0, 0.3)
+        tube(p, "Hardware", -4.6, 13.9, 2.15, z, hole=1.75, deep=9)
+        sleeve(p, 7, -3.0, 8.4, 2.65, z, cuts=4)
+        for y in (0.9, 3.75, 6.6):
+            for i in range(8):
+                a = math.tau * i / 8
+                c, s = math.cos(a), math.sin(a)
+                p.turned("Hardware", (c * 2.5, y, z + s * 2.5), (c * 2.7, y, z + s * 2.7), [(0, 0.42), (1, 0.42)], 14)
+    with p.group("Mouth"):
+        hoop(p, "Primary", 9.2, 13.2, 3.3, 1.9, z, sides=8, edge=0.5)
+        hoop(p, "Accent", 13.0, 13.9, 2.9, 1.8, z)
+        hoop(p, "Accent", 8.5, 9.2, 3.0, 2.0, z)
     wear(p, 7)
+    with p.group("Cylinder"):
+        y0, y1, r = -11.4, -4.2, 4.2
+        pipe(p, "Primary", y0, y0 + 1.4, [(0, r - 0.5), (0.3, r), (0.8, r), (1, r - 0.2)], z=axis, sides=36)
+        pipe(p, "Primary", y1 - 1.2, y1, [(0, r - 0.2), (0.2, r), (0.7, r), (1, r - 0.5)], z=axis, sides=36)
+        pipe(p, "Glow", y0 + 1, y1 - 1, [(0, 1.5), (1, 1.5)], z=axis)
+        for i in range(6):
+            a = math.tau * i / 6 + math.pi / 2
+            x, up = math.cos(a) * 2.75, math.sin(a) * 2.75
+            grenade(p, (x, y0 + 0.9, axis + up), (x, y1 - 0.4, axis + up), 1.25, 7)
+        pipe(p, "Accent", y0 - 0.9, y0 + 0.2, [(0, 1.1), (0.3, 1.5), (1, 1.5)], z=axis, sides=6)
+    with p.group("Frame"):
+        case(p, "Primary", [(-12.6, 1.5, 3.1, 4.3), (-11.0, 1.7, 3.1, 4.9), (-3.4, 1.7, 2.9, 4.9), (-1.6, 1.4, 2.6, 4.2)], corner=0.4)
+        case(p, "Hardware", [(-13.4, 1.6, -3.4, 4.0), (-12.0, 1.9, -4.4, 4.3)], corner=0.35)
+        case(p, "Hardware", [(-13.0, 1.2, -6.1, -5.0), (-2.0, 1.2, -6.1, -5.0)], corner=0.3)
+        case(p, "Hardware", [(-3.9, 1.6, -5.9, 1.5), (-2.4, 1.6, -5.9, 1.5)], corner=0.3)
+        p.slab("Glow", frame((0, -7.2, 4.9), (0, 1, 0), (1, 0, 0)), box(-3.0, -0.2, 3.0, 0.2), 0.25, 0.03)
     with p.group("Bearings"):
-        yoke(p, 4.2, -0.6, 1.0)
-    with p.group("Bolts"):
-        for x in (1, -1):
-            for z in (-4.1, 4.3):
-                p.turned("Accent", (x * 3.0, 0.8, z * 1.2), (x * 3.0, 2.9, z), [(0, 0.6), (0.7, 0.6), (1, 0.4)], 6)
-    p.slab("Secondary", frame((-0.6, -5.0, 6.7), (0, 1, 0), (0, 0, 1)), box(-4.0, -0.2, 4.0, 0.3, 0.1), 1.2, 0.08)
+        saddle(p, -0.9, z, 2.65, 3.0)
     return p
