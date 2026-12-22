@@ -1,11 +1,9 @@
 --!strict
 -- The emote wheel and the emotes a pilot does on foot in the hangar. Hold G, point and let go, or press G and click.
 -- Phones get a button. Built to the first frame in docs/screens/emotes.
-local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
 local List = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Emotes"))
 local EmoteFigure = require(script.Parent:WaitForChild("EmoteFigure"))
 local EmoteScreen = require(script.Parent:WaitForChild("EmoteScreen"))
@@ -117,24 +115,15 @@ function Emotes.start()
 	end
 
 	local bound = false
-	-- Roblox only makes the button if there is a touch screen at that moment.
-	UserInputService:GetPropertyChangedSignal("TouchEnabled"):Connect(function()
-		if bound then
-			bound = false
-			ContextActionService:UnbindAction(ACTION)
-		end
-	end)
 	RunService.Heartbeat:Connect(function()
 		-- On foot in the hangar with no window open.
 		local isFree = StatsLink.canOpen
 		if isFree and not bound then
 			bound = true
-			ContextActionService:BindAction(ACTION, onPress, true, KEY, PAD)
-			ContextActionService:SetTitle(ACTION, "Emote")
-			TouchButtons.arrange()
+			TouchButtons.bind(ACTION, "Emote", true, onPress, KEY, PAD)
 		elseif bound and not isFree then
 			bound = false
-			ContextActionService:UnbindAction(ACTION)
+			TouchButtons.unbind(ACTION)
 			wheel.hide()
 		end
 		-- Any step ends an emote.
