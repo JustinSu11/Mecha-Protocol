@@ -34,11 +34,13 @@ for id, aura in Auras.list do
 	assert(brightness(layers[3].color) < brightness(layers[2].color) / 2, `{id}: its dark copy isn't dark`)
 	assert(layers[2].light, `{id}: nothing is left on a phone`)
 	-- In the approved row the flames stand well over the leg, which is 43 studs tall. The first ones were small puffs that
-	-- nobody saw in Studio, and a body of smoke was a pale mist there.
+	-- nobody saw in Studio, and a body of smoke was a pale mist there. Later that day Justin found them a little too much,
+	-- and still wanted them calmer when they reached just over half the leg. So they stay between a quarter and half of it.
 	assert(layers[2].puff == "Fire", `{id}: its body is mist, not flames`)
 	local job = Parts.jobs[id]
 	if job == "QuadLeg" or job == "SpiderLeg" or job == "ArchSpiderLeg" then
-		assert(layers[2].to >= part.size[2] / 3, `{id}: its flames are only {layers[2].to} studs tall`)
+		assert(layers[2].to >= part.size[2] / 4, `{id}: its flames are only {layers[2].to} studs tall`)
+		assert(layers[2].to <= part.size[2] / 2, `{id}: its flames hide the leg`)
 	end
 	-- In the approved picture the flames of a gun rise from its upper half. In Studio they once hung below it. A gun is
 	-- 10 studs high.
@@ -52,6 +54,14 @@ for id, aura in Auras.list do
 	local isLeg = string.find(Parts.jobs[id], "Leg$") ~= nil
 	assert((aura.ring ~= nil) == (part.grade >= 10 and isLeg), `{id}: only legs of grades 10 to 12 have a ring`)
 	assert((#aura.shards > 0) == (part.grade >= 10), `{id}: only grades 10 to 12 have floating shards`)
+	-- Three separate splinters in the approved row. In Studio they once touched and looked like one jagged spike. Each drifts
+	-- by up to 0.8 studs, at its own speed.
+	for index = 2, #aura.shards do
+		local one, two = aura.shards[index - 1], aura.shards[index]
+		local x, y, z = two.middle[1] - one.middle[1], two.middle[2] - one.middle[2], two.middle[3] - one.middle[3]
+		local air = math.sqrt(x * x + y * y + z * z) - (one.size[2] + two.size[2]) / 2
+		assert(air >= 0.8, `{id}: only {air} studs of air between two shards`)
+	end
 	if aura.ring then
 		for side, color in OUTLINES do
 			assert(apart(aura.ring.color, color) > 100, `{id}: its ring looks like a {side} mark`)
@@ -130,6 +140,12 @@ end
 local many = {}
 for i = 1, 10 do
 	table.insert(many, candidate(if i > 8 then "GodQuadLeg" else "WarlordQuadLeg", "one", i, 100, false, false))
+end
+-- Together they burn like three parts at most, because more hid the mech, and one or two still burn whole.
+assert(Auras.share(1) == 1 and Auras.share(2) == 1)
+for count = 1, Auras.MOST_ON_MECH do
+	assert(Auras.share(count) * count <= 3 + 1e-6, `{count} auras add up to too much on one mech`)
+	assert(Auras.share(count) * count >= Auras.share(math.max(count - 1, 1)) * (count - 1), "more rare parts show less")
 end
 local picked = Auras.pick(many)
 assert(#picked == Auras.MOST_ON_MECH and picked[1].id == "GodQuadLeg" and picked[2].id == "GodQuadLeg")

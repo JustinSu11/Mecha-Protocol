@@ -192,6 +192,11 @@ local function addWake(block: BasePart, source: Instance, strength: string): Wak
 	end
 	for _, item in effect:GetChildren() do
 		switch(item, isShown(item))
+		if item:IsA("ParticleEmitter") then
+			item.Rate *= Auras.CALM.rate
+		elseif item:IsA("Light") then
+			item.Brightness *= Auras.CALM.light
+		end
 	end
 	local motion = WakeMotion.of(effect, isShown)
 	effect.Parent = parent
