@@ -246,6 +246,7 @@ function ShowpieceStage.new()
 		block.Name, block.Position, block.CFrame = id, Vector3.new(x, 0, 0), CFrame.new(x, 0, 0)
 		skin.Name, skin.PrimaryPart = "Skin", thing("Part")
 		skin.PrimaryPart.Name, skin.PrimaryPart.CFrame, skin.PrimaryPart.Parent = "Root", block.CFrame, skin
+		block.LocalTransparencyModifier = 0
 		bonesOf[id] = bones
 		skin.Parent, block.Parent, mech.Parent = block, mech, mechs
 		return { mech = mech, block = block, skin = skin }
