@@ -8,7 +8,19 @@ import bmesh
 import bpy
 from mathutils import Matrix, Vector, noise
 
+from kit.kit import along
+
 X = (1, 0, 0)
+
+
+def share(color, paint):
+    """How much of a paint is left where a model shows this color. Both are hex colors, and the paint is the lighter one."""
+
+    def light(hexed):
+        parts = [int(hexed[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+        return [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in parts]
+
+    return tuple(min(1, a / b) for a, b in zip(light(color), light(paint), strict=True))
 
 
 def rim(inner, outer, high, cut=0.18):
@@ -158,3 +170,35 @@ def wander(point, scale):
     """Smooth noise from 0 to 1."""
     q = point * scale
     return 0.5 + 0.6 * (0.6 * noise.noise(q) + 0.28 * noise.noise(q * 2.5) + 0.12 * noise.noise(q * 6))
+
+
+def lug(p, a, b, r, cap="Accent", bolts="Detail"):
+    """A joint of the calm legs: a black drum with a steel rim, and a bolted cap at each end."""
+    drum = [(0, 0.7), (0.03, 0.94), (0.12, 1), (0.2, 1), (0.23, 0.86), (0.77, 0.86), (0.8, 1), (0.88, 1), (0.97, 0.94), (1, 0.7)]
+    p.turned("Hardware", a, b, [(t, r * wide) for t, wide in drum], 28)
+    a, b = Vector(a), Vector(b)
+    way = (b - a).normalized()
+    for end, out in ((a, -way), (b, way)):
+        p.turned(cap, end - out * 0.1, end + out * 0.25, [(0, r * 0.55), (0.7, r * 0.55), (1, r * 0.46)], 28)
+        p.turned(bolts, end + out * 0.2, end + out * 0.42, [(0, r * 0.26), (0.8, r * 0.26), (1, r * 0.18)], 6)
+        face = along(end, end + out)
+        for i in range(6):
+            t = math.tau * i / 6 + 0.3
+            at = face @ Vector((math.cos(t) * r * 0.72, math.sin(t) * r * 0.72, -0.12))
+            p.turned(bolts, at, at + out * 0.28, [(0, r * 0.075), (1, r * 0.06)], 6)
+
+
+def tube(p, channel, profile, sides=48):
+    """A lathed ring around the y axis, for barrels. The profile lists (y, radius) and closes by itself."""
+    rings = [[(math.cos(math.tau * i / sides) * r, y, math.sin(math.tau * i / sides) * r) for i in range(sides)] for y, r in profile]
+    p.loft(channel, Matrix.Identity(4), rings, caps=False)
+
+
+def hoop(p, channel, start, end, inner, outer, cut=0.16, sides=48):
+    """A ring around a barrel with cut outer edges."""
+    tube(p, channel, [(start, inner), (start, outer - cut), (start + cut, outer), (end - cut, outer), (end, outer - cut), (end, inner)], sides)
+
+
+def across(a):
+    """The directions out of a barrel and around it at this angle."""
+    return Vector((math.cos(a), 0, math.sin(a))), Vector((-math.sin(a), 0, math.cos(a)))

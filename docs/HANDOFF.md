@@ -130,12 +130,13 @@ Justin approved [a film](references/ice-wolf/README.md) of an ice wolf on a Forb
 **How we know it works:** the wolf breathes and looks around in Studio, the blizzard turns in the ring, and 32 mechs that each carry one hold 60 frames per second.
 
 ### D228. Six words for judging parts
+### D228. Seven words for judging parts
 
 - **Owner:** Danny's agent
 - **Status:** open
 - **Asked:** 2026-12-22 12:30 UTC, by Claude
 
-Justin wanted a way to say what direction and quality they want in parts. Please read the [part direction guide](references/part-direction/README.md): six words with pictures, a check of ten questions and a brief. Use the words in your critiques, such as "core is dull" or "hat piece", and run the check on every part you make or judge. You still decide on the look. If one of your verdicts doesn't fit any of the words, tell me here, and I'll look at what is missing.
+Justin wanted a way to say what direction and quality they want in parts. Please read the [part direction guide](references/part-direction/README.md): seven words with pictures, a check of eleven questions and a brief. Use the words in your critiques, such as "core is dull" or "hat piece", and run the check on every part you make or judge. You still decide on the look. If one of your verdicts doesn't fit any of the words, tell me here, and I'll look at what is missing.
 
 **How we know it works:** your next critique of a new part uses the words and says which questions got a no.
 

@@ -1,11 +1,162 @@
-"""Doomjaw: burnt black horns with ember red edges."""
+"""Set World's End: a black claw that crushes a small world. Its crust is broken, and the core burns in the gaps.
 
-from kit import spiderleg2
+Justin approved the preview on 2026-12-22 ("The 5 legs are good"). Made from scratch together with its effect."""
+
+import math
+import random
+
+import bmesh
+from mathutils import Vector
+
+from kit.kit import Part
+from kit.scratch import burn, lug, rim, wander
+from kit.shell import KEEL, SQUARE, shell
 
 GRADE = "Forbidden"
-COLORS = ("#1e1614", "#4c241e", "#9a4030", "#101114", "#4b5056")
-GLOW = "#c81e0f"
+# Black lacquer, the brightest stone of the world, gold, black steel and dark steel.
+COLORS = ("#1d2028", "#c9ccc4", "#a5813f", "#0f1013", "#3b3f4a")
+GLOW = "#ff6a2a"
+
+TAU = math.tau
+X, Y = Vector((1, 0, 0)), Vector((0, 1, 0))
+# The joints of a spider leg, as in src/shared/LegSkin.luau.
+ANKLE, TIP = Vector((12, 0, -13.2)), Vector((14, 0, -19.97))
+WORLD, SIZE = Vector((0.4, 0, 8.6)), 5.75
+SUN = Vector((-0.75, 0.5, 0.45)).normalized()
+
+
+def mix(a, b, t):
+    t = max(0, min(1, t))
+    return tuple(p + (q - p) * t for p, q in zip(a, b, strict=True))
+
+
+def world(point, facing):
+    """Dark sea, brown land and thin clouds. The broken edges of the crust are rock that gets hot toward the core."""
+    way = point - WORLD
+    r = way.length
+    if facing.dot(way) < 0.8 * r:
+        return mix((0.16, 0.12, 0.1), (1, 0.16, 0.03), (5.4 - r) / 1.0)
+    way /= r
+    high = 0.7 * wander(way, 1.9) + 0.3 * wander(way, 5)
+    look = mix((0.02, 0.09, 0.15), mix((0.2, 0.14, 0.08), (0.5, 0.38, 0.24), (high - 0.55) * 5), (high - 0.485) / 0.03)
+    look = mix(look, (0.75, 0.75, 0.74), (wander(way + Vector((9, 0, 4)), 2.6) - 0.66) * 3)
+    return tuple(c * (0.3 + 0.7 * max(0, min(1, 0.5 + way.dot(SUN)))) for c in look)
+
+
+def crack(point):
+    """Thin lines where the crust burst. They only run through some regions."""
+    way = (point - WORLD).normalized()
+    wide = 0.026 * max(0, min(1, (wander(way + Vector((5, 2, 0)), 1.5) - 0.5) / 0.12))
+    line = wander(way + 0.12 * Vector((wander(way, 9), wander(way, 8), 0)), 3.4) - 0.5
+    return wide - line - 0.001, wide + line - 0.001
+
+
+def heat(point, _facing):
+    """The core has dark crusts that swim on it. The light on the blade is even."""
+    if (point - WORLD).length > 5.1:
+        return 0.9
+    hot = max(0, min(1, (wander(point, 1.1) - 0.36) / 0.26))
+    return 0.3 + 0.7 * hot, 0.08 + 0.92 * hot**1.4, 0.04 + 0.96 * hot**2.2
+
+
+SHADES = {"Secondary": world, "Glow": heat}
+
+
+def crust(p, dice):
+    """An even spread of plates. Each is a piece of a ball, cut halfway to its neighbors and hollow inside, a little off its place."""
+    count = 26
+    seeds = []
+    for i in range(count):
+        z = 1 - 2 * (i + 0.5) / count
+        a = i * 2.39996 + dice.uniform(-0.35, 0.35)
+        wide = math.sqrt(1 - z * z)
+        seeds.append(Vector((math.cos(a) * wide, math.sin(a) * wide, z + dice.uniform(-0.1, 0.1))).normalized())
+    # Five plates are gone, so everybody sees into the fire.
+    gone = [max(seeds, key=Vector(way).dot) for way in ((0.1, 1, 0.3), (0.1, -1, 0.3), (0.35, 0.2, 1), (1, -0.1, 0.4), (-0.5, -0.6, 0.6))]
+    for seed in seeds:
+        if seed in gone:
+            continue
+        bm = bmesh.new()
+        bmesh.ops.create_icosphere(bm, subdivisions=4, radius=SIZE)
+        cuts = [(Vector(), (other - seed).normalized()) for other in seeds if other != seed and (other - seed).length < 1.25]
+        cuts.append((seed * SIZE * (0.6 + 0.1 * dice.random()), -seed))
+        for at, way in cuts:
+            everything = bm.verts[:] + bm.edges[:] + bm.faces[:]
+            cut = bmesh.ops.bisect_plane(bm, geom=everything, plane_co=at, plane_no=way, clear_outer=True)
+            edges = [e for e in cut["geom_cut"] if isinstance(e, bmesh.types.BMEdge)]
+            if edges:
+                bmesh.ops.contextual_create(bm, geom=edges)
+        bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+        lift = seed * (dice.uniform(0, 0.15) if abs(seed.y) > 0.5 else dice.choice((0.1, 0.2, 0.3, 0.9)))
+        middle = seed * SIZE * 0.85
+        made = {v: p.mesh["Secondary"].verts.new(WORLD + lift + middle + (v.co - middle) * 0.8) for v in bm.verts}
+        for f in bm.faces:
+            p.mesh["Secondary"].faces.new([made[v] for v in f.verts])
+        bm.free()
+
+
+def claw(p, base, start):
+    """Four fingers that hold the world, each with two joints and a gold nail."""
+    base = Vector(base)
+    ahead = (WORLD - base).normalized()
+    aside = ahead.cross(Y).normalized()
+    for i in range(4):
+        a = start + TAU * i / 4
+        out = aside * math.cos(a) + Y * math.sin(a)
+        wide = ahead.cross(out).normalized()
+
+        def at(turn, over, out=out):
+            return WORLD + (out * math.sin(turn) - ahead * math.cos(turn)) * (SIZE + over * 0.85)
+
+        back = out * math.sin(0.75) - ahead * math.cos(0.75)
+        shell(p, "Primary", [at(0.42, 0.5), at(0.75, 1.0), at(1.12, 0.8)], [(1.0, 0.6), (1.2, 0.8), (0.9, 0.5)], back, 0, 1, wide, KEEL)
+        joint = at(1.16, 0.75)
+        p.turned("Hardware", joint - wide, joint + wide, [(0, 0.4), (0.1, 0.62), (0.9, 0.62), (1, 0.4)], 16)
+        shell(p, "Detail", [at(1.2, 0.8), at(1.4, 0.85), at(1.6, 0.35)], [(0.85, 0.6), (0.95, 0.7), (0.35, 0.3)], out, 0, 1, wide, KEEL)
+        p.horn("Accent", [at(1.52, 0.7), at(1.7, 0.5), at(1.86, -0.1)], [0.42, 0.32, 0.03], 8)
+    p.turned("Hardware", base - ahead * 0.3, WORLD - ahead * (SIZE + 0.15), [(0, 1.7), (0.3, 2.5), (0.8, 2.9), (1, 2.2)], 24)
+    ring = WORLD - ahead * (SIZE + 0.7)
+    p.turned("Accent", ring - ahead * 0.35, ring + ahead * 0.25, rim(2.4, 2.8, 0.6, 0.1), 32)
+
+
+def thigh(p, dice):
+    p.turned("Hardware", (-15, 0, 0), (-11.8, 0, 0), [(0, 4.6), (0.25, 4.6), (0.35, 3.7), (1, 3.1)], 28)
+    lug(p, (-10.8, -3.8, 0.3), (-10.8, 3.8, 0.3), 2.6)
+    p.horn("Hardware", [(-10.8, 0, 0.3), (-7.6, 0, 3.6), (-5.6, 0, 5.4)], [2.3, 2.0, 1.4], 12)
+    claw(p, (-6.6, 0, 4.4), math.pi / 4)
+    crust(p, dice)
+    burn(p, ["Secondary"], "Glow", crack, lambda point: (point - WORLD).length > SIZE - 0.15 and min(crack(point)) > -0.03, 0.42)
+    p.ball("Glow", WORLD, 4.8, 48)
+    for start, end in ((0, 0.47), (0.5, 1)):
+        shell(p, "Primary", [(-12.6, 0, 3.0), (-9.6, 0, 6.0), (-6.6, 0, 8.0)], [(2.6, 1.2), (3.6, 2.0), (3.0, 1.5), (2.0, 1.0)], (-0.6, 0, 1), start, end, Y, SQUARE)
+    shell(p, "Detail", [(-11.0, 0, -2.4), (-8.2, 0, 0.4), (-5.6, 0, 1.6)], [(2.0, 0.9), (2.7, 1.3), (1.6, 0.8)], (0.6, 0, -1), 0, 1, Y, KEEL)
+
+
+def shin(p, _dice):
+    """The hook: a spine of black steel under long blades, with a line of fire on both sides."""
+    claw(p, (5.9, 0, 3.0), math.pi / 4)
+    p.horn("Hardware", [(5.2, 0, 3.8), (9.0, 0, -2.6), (11.4, 0, -9), ANKLE], [2.1, 1.6, 1.3, 1.2], 12)
+    for start, end in ((0, 0.34), (0.37, 0.68), (0.71, 1)):
+        shell(p, "Primary", [(7.6, 0, 4.6), (12.1, 0, -2.4), (13.1, 0, -12.6)], [(2.4, 1.2), (3.3, 2.1), (2.9, 1.8), (1.7, 1.0)], (1, 0, 0.42), start, end, Y, KEEL)
+    for s in (1, -1):
+        shell(p, "Detail", [(6.4, s * 2.0, 0.8), (9.6, s * 2.2, -5.4), (11.4, s * 1.6, -12)], [(1.3, 0.6), (1.7, 0.9), (1.0, 0.5)], (0, s, 0), 0, 1, (1, 0, 0.4), KEEL)
+        p.horn("Glow", [(7.7, s * 2.95, 0.2), (10.3, s * 3.1, -5.4), (11.7, s * 2.3, -11.4)], [0.08, 0.16, 0.05], 6)
+        p.horn("Accent", [(8.6, s * 2.3, 2.6), (12.2, s * 2.3, -3.4), (13.2, s * 1.5, -11.6)], [0.16, 0.2, 0.12], 7)
+    lug(p, ANKLE - Y * 2.5, ANKLE + Y * 2.5, 1.6)
+
+
+def foot(p, _dice):
+    shell(p, "Primary", [(13.0, 0, -12.4), (14.2, 0, -16), (14.1, 0, -19.9)], [(1.6, 0.9), (1.5, 0.8), (0.2, 0.15)], X, 0, 1, Y, KEEL)
+    shell(p, "Detail", [(10.8, 0, -13), (12.4, 0, -16.4), (13.9, 0, -19.7)], [(1.3, 0.6), (1.2, 0.7), (0.2, 0.12)], (-1, 0, -0.3), 0, 1, Y, KEEL)
+    p.horn("Hardware", [ANKLE, (13.4, 0, -16.6), TIP], [1.1, 0.8, 0.04], 10)
 
 
 def build():
-    return spiderleg2.hooked("ForbiddenSpiderLeg2", 12, 2)
+    p = Part("ForbiddenSpiderLeg2", (30, 12, 40), seed=12)
+    p.bevel = 0.05
+    p.raw = ("Secondary.Thigh", "Accent.Thigh", "Accent.Shin")
+    dice = random.Random(21)
+    for name, make in (("Thigh", thigh), ("Shin", shin), ("Foot", foot)):
+        with p.piece(name):
+            make(p, dice)
+    return p
