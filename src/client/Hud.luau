@@ -589,7 +589,7 @@ function Hud.start()
 		local isCompact = isTight or ((isNarrow or isShort) and hasNews)
 		local lines = if isCompact then HudText.compactLines(shown) else HudText.lines(shown)
 		if step then
-			lines = HudText.guideLines(shown, prompt, step == "Airlock")
+			lines = HudText.guideLines(shown, prompt)
 		end
 		-- Prompts are off in scenes and the builder. The first line has the time. The rest would be in the way.
 		if (not ProximityPromptService.Enabled or inElevator) and #lines > 1 then
@@ -626,7 +626,7 @@ function Hud.start()
 		end
 		-- The band takes the place of the results lines. Windows and crate openings cover it, like the plate.
 		local results = HudText.results(shown)
-		local hasCard = results ~= nil and step == nil and not isOpening and #lines > 0
+		local hasCard = results ~= nil and not isOpening and #lines > 0
 		local scoreText = state:GetAttribute("Scoreboard")
 		local board = Scoreboard.decode(if typeof(scoreText) == "string" then scoreText else "")
 		local ownSquad = Scoreboard.squadOf(board, player.UserId)
