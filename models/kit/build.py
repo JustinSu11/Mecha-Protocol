@@ -192,10 +192,20 @@ def sheet(name, out):
     image.save()
 
 
+def export(out, folder, name):
+    os.makedirs(os.path.join(out, folder), exist_ok=True)
+    bpy.ops.export_scene.gltf(
+        filepath=os.path.join(out, folder, f"{name}.glb"),
+        export_format="GLB",
+        export_yup=True,
+        export_extras=True,
+        export_vertex_color="ACTIVE",  # the colors of a mesh, if it has any
+    )
+
+
 def main():
     name, out = sys.argv[sys.argv.index("--") + 1 :][:2]
     out = os.path.abspath(out)
-    os.makedirs(os.path.join(out, "parts"), exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     module = importlib.import_module(f"parts.{name}")
     part = module.build()
@@ -222,13 +232,13 @@ def main():
     for i in range(3):
         if low[i] < -part.size[i] / 2 - 0.01 or high[i] > part.size[i] / 2 + 0.01:
             print("KIT FAIL: leaves its block on axis", "XYZ"[i])
-    bpy.ops.export_scene.gltf(
-        filepath=os.path.join(out, "parts", f"{name}.glb"),
-        export_format="GLB",
-        export_yup=True,
-        export_extras=True,
-        export_vertex_color="ACTIVE",  # the colors of a mesh, if it has any
-    )
+    if hasattr(module, "light"):
+        # A showpiece: this is the one with bones, which the game only shows up close. Every mech carries the light one.
+        export(out, "parts", f"{name}Full")
+        objects = module.light(objects)
+        counts = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objects}
+        print("KIT", name, "light", sum(counts.values()), counts)
+    export(out, "parts", name)
     if "check" not in sys.argv:
         render(objects, part.size, name, out)
 

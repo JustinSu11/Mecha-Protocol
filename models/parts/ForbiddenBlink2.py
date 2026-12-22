@@ -12,7 +12,7 @@ from mathutils import Matrix, Vector
 from kit import ice_wolf as ice
 from kit.blink import EIGHT
 from kit.block import BOTTOM, TOP, on
-from kit.bones import ROOT, join, object_from, rig
+from kit.bones import ROOT, join, lighten, object_from, rig
 from kit.kit import Part, box
 from kit.panel import pad
 
@@ -34,6 +34,9 @@ BONES = {
     "Drift": (0, -0.03, 0),
 }
 
+# What the ice that doesn't move hangs on. It turns with the wolf when the part is on a wall, and the steel on Root doesn't.
+STILL = "Still"
+
 
 def to_blender(v):
     """From the wolf's axes: what comes out of the ring goes up, and the top of its head to the back of the part."""
@@ -49,7 +52,7 @@ def linear(color):
 def object_of(channel, pieces, names):
     """One object from lists of (bone, triangles, colors). Every triangle has its own corners, so that the ice stays flat."""
     points = to_blender(np.concatenate([t for _, t, _ in pieces])).reshape(-1, 3)
-    own = np.concatenate([np.full(len(t) * 3, names.index(bone or ROOT)) for bone, t, _ in pieces])[:, None]
+    own = np.concatenate([np.full(len(t) * 3, names.index(bone or STILL)) for bone, t, _ in pieces])[:, None]
     shades = None
     if pieces[0][2] is not None:
         shades = np.clip(np.concatenate([c for _, _, c in pieces]).reshape(-1, 3) / linear(COLORS[0]), 0, 1)
@@ -69,7 +72,7 @@ class Showpiece(Part):
             channel = o.name.split(".")[0]
             o.data.name = {"Primary": "Hardware", "Secondary": "Hardware"}.get(channel, channel)
         wolf, still = ice.wolf(), [*ice.burst(WIDE, -1.4), *ice.adrift()]
-        names = [ROOT, *BONES]
+        names = [ROOT, STILL, *BONES]
 
         def shaded(shards):
             return [(s.bone, s.tris, ice.baked(s.tris, s.colors)) for s in shards]
@@ -79,7 +82,7 @@ class Showpiece(Part):
         made += [object_of("Primary", shaded(wolf), names), object_of("Secondary", shaded(still + ice.blizzard(np.array([0, 0, 0]), WIDE - 0.4)), names)]
         made += [object_of("Detail", white, names), object_of("Glow", [(bone, tris, None) for bone, tris in hot], names)]
         made = join(made)
-        rig(made, {name: (x, -z, y) for name, (x, y, z) in BONES.items()})
+        rig(made, {STILL: (0, 0, 0), **{name: (x, -z, y) for name, (x, y, z) in BONES.items()}})
         return made, removed
 
 
@@ -101,3 +104,9 @@ def build():
         half = math.pi * WIDE / 12 * 0.74
         p.turned("Primary", spin @ Vector((WIDE, -half, 0)), spin @ Vector((WIDE, half, 0)), steps, 8)
     return p
+
+
+def light(objects):
+    """What every mech carries, and what everybody sees from further away than the closest few."""
+    most = {"Primary": 2600, "Secondary": 1300, "Accent": 300, "Hardware": 3500, "Glow": 500, "Detail": 2200}
+    return lighten(objects, most)

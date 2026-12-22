@@ -1,15 +1,17 @@
 --!strict
 -- Brings the calm showpieces to life ("Showpieces" in docs/DESIGN.md). Each one
 -- has a module that says how its bones move, what soft things come out of it and what lights it up. `Shared.ShowpieceScenes` lists
--- them, and `Showpieces` picks the closest ones. Everywhere else, and for players who asked for less motion, the model rests in the
--- same pose.
+-- them, and `Showpieces` picks the closest ones, which get their full model. Everywhere else, and for players who asked for less
+-- motion, the light model rests in the same pose.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local EffectColor = require(Shared:WaitForChild("EffectColor"))
+local FullSkin = require(script.Parent:WaitForChild("FullSkin"))
 local ShowpieceKit = require(Shared:WaitForChild("ShowpieceKit"))
 local ShowpieceScenes = require(Shared:WaitForChild("ShowpieceScenes"))
 local Showpieces = require(script.Parent:WaitForChild("Showpieces"))
+local Upright = require(Shared:WaitForChild("Upright"))
 
 local ShowpiecePlayer = {}
 
@@ -26,6 +28,7 @@ type Shown = {
 	scene: ShowpieceKit.Scene,
 	mech: Model,
 	skin: Model,
+	cover: FullSkin.Cover,
 	isLight: boolean,
 	holder: Part,
 	bones: { [string]: { Bone } },
@@ -106,6 +109,10 @@ local function colorsOf(scene: ShowpieceKit.Scene, block: BasePart): ShowpieceKi
 end
 
 local function add(block: BasePart, near: Showpieces.Near, scene: ShowpieceKit.Scene)
+	local cover = FullSkin.put(block, near.skin)
+	if not cover then
+		return
+	end
 	local colors = colorsOf(scene, block)
 	local holder = Instance.new("Part")
 	holder.Name = "Showpiece"
@@ -115,12 +122,15 @@ local function add(block: BasePart, near: Showpieces.Near, scene: ShowpieceKit.S
 	holder.CanCollide, holder.CanTouch, holder.CanQuery, holder.CastShadow = false, false, false, false
 	-- The model bounces and leans with the mech's body, and the block that gets hit doesn't. At rest, both are in the same place.
 	local follows = near.skin.PrimaryPart or block
-	holder.CFrame = follows.CFrame
+	-- On a wall the scene is turned, and the foot isn't.
+	local turned = block:GetAttribute(Upright.ATTRIBUTE)
+	local at = if typeof(turned) == "CFrame" then turned else CFrame.identity
+	holder.CFrame = follows.CFrame * at
 	local weld = Instance.new("Weld")
-	weld.Part0, weld.Part1 = follows, holder
+	weld.Part0, weld.Part1, weld.C0 = follows, holder, at
 	weld.Parent = holder
 	local glowing: { [BasePart]: Color3 } = {}
-	local folder = near.skin:FindFirstChild("Glow")
+	local folder = cover.skin:FindFirstChild("Glow")
 	for _, item in if folder then folder:GetDescendants() else {} do
 		if item:IsA("BasePart") then
 			glowing[item] = item.Color
@@ -143,9 +153,10 @@ local function add(block: BasePart, near: Showpieces.Near, scene: ShowpieceKit.S
 		scene = scene,
 		mech = near.mech,
 		skin = near.skin,
+		cover = cover,
 		isLight = near.isLight,
 		holder = holder,
-		bones = bonesOf(near.skin),
+		bones = bonesOf(cover.skin),
 		glowing = glowing,
 		air = air,
 		lamps = lamps,
@@ -161,14 +172,7 @@ local function remove(block: BasePart)
 	end
 	shown[block] = nil
 	piece.holder:Destroy()
-	for _, list in piece.bones do
-		for _, bone in list do
-			bone.Transform = CFrame.identity
-		end
-	end
-	for item, color in piece.glowing do
-		item.Color = color
-	end
+	FullSkin.take(piece.cover)
 end
 
 -- How far a bone moved everything that hangs on it, in the part's own space. The bones of the mesh have no parents, so what

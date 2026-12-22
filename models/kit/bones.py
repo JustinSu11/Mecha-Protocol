@@ -82,3 +82,70 @@ def rig(objects, places):
     for o in objects:
         o.parent = holder
         o.modifiers.new("Bones", "ARMATURE").object = holder
+
+
+def lighten(objects, triangles, smallest=None):
+    """The same model at rest without its bones, for everywhere but up close. triangles is the most for each channel (0 leaves
+    it out), and smallest leaves out the loose pieces of a channel with fewer triangles than that. What hangs on Root stays the foot, and
+    the rest gets the mark `scene`, so that the game can turn it (src/shared/Upright.luau)."""
+    made = []
+    for o in objects:
+        channel = o.name
+        if not triangles[channel]:
+            continue
+        o.modifiers.clear()
+        o.parent = None
+        root = o.vertex_groups.find(ROOT)
+        on_foot = [any(g.group == root and g.weight > 0.5 for g in v.groups) for v in o.data.vertices]
+        for is_foot in (True, False):
+            bm = bmesh.new()
+            bm.from_mesh(o.data)
+            bm.verts.ensure_lookup_table()
+            bmesh.ops.delete(bm, geom=[v for v, foot in zip(bm.verts, on_foot) if foot != is_foot], context="VERTS")
+            # Faces with shades of their own don't share their points.
+            bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-4)
+            if not is_foot and smallest and channel in smallest:
+                left = set(bm.verts)
+                while left:
+                    piece, todo = set(), [left.pop()]
+                    while todo:
+                        v = todo.pop()
+                        piece.add(v)
+                        near = [e.other_vert(v) for e in v.link_edges if e.other_vert(v) in left]
+                        left.difference_update(near)
+                        todo += near
+                    if len({f for v in piece for f in v.link_faces}) < smallest[channel]:
+                        bmesh.ops.delete(bm, geom=list(piece), context="VERTS")
+            if not bm.faces:
+                bm.free()
+                continue
+            mesh = bpy.data.meshes.new(channel)
+            bm.to_mesh(mesh)
+            bm.free()
+            if mesh.color_attributes:
+                # Only the active colors get exported.
+                mesh.color_attributes.active_color_index = mesh.color_attributes.render_color_index = 0
+            for material in o.data.materials:
+                mesh.materials.append(material)
+            new = bpy.data.objects.new(channel, mesh)
+            bpy.context.scene.collection.objects.link(new)
+            for key in o.keys():
+                new[key] = o[key]
+            count = sum(len(p.vertices) - 2 for p in mesh.polygons)
+            if not is_foot:
+                new["scene"] = 1
+                if count > triangles[channel]:
+                    less = new.modifiers.new("Less", "DECIMATE")
+                    less.ratio = triangles[channel] / count
+                    with bpy.context.temp_override(active_object=new, object=new):
+                        bpy.ops.object.modifier_apply(modifier=less.name)
+            new.data.validate()
+            made.append(new)
+    for o in objects:
+        bpy.data.objects.remove(o)
+    for o in [o for o in bpy.data.objects if o.type == "ARMATURE"]:
+        bpy.data.objects.remove(o)
+    # The channel comes first, then which piece of it this is.
+    for o in made:
+        o.name = f"{o.name.split('.')[0]}{'.Scene' if o.get('scene') else ''}"
+    return made

@@ -1,11 +1,13 @@
 --!strict
--- Picks which showpieces move: the parts that have bones and an effect of their own ("Showpieces" in docs/DESIGN.md). Only the
--- closest few do, whatever part they are, so a crowd of mechs costs no more than a few. All others rest in their pose.
+-- Picks which showpieces move: the parts that have a full model with bones and an effect of their own ("Showpieces" in
+-- docs/DESIGN.md). Only the closest few do, whatever part they are, so a crowd of mechs costs no more than a few. All others show
+-- their light model.
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Detail = require(Shared:WaitForChild("Detail"))
+local FullSkin = require(script.Parent:WaitForChild("FullSkin"))
 local LightningDragon = require(Shared:WaitForChild("LightningDragon"))
 local ShowpieceScenes = require(Shared:WaitForChild("ShowpieceScenes"))
 local WorkingParts = require(script.Parent:WaitForChild("WorkingParts"))
@@ -38,9 +40,9 @@ local function look(mechs: Instance): { [BasePart]: Near }
 			continue
 		end
 		for _, block in WorkingParts.of(mech) do
-			-- Until its own model is in the place, the part borrows the one of the first design, which has no bones.
-			local skin = if IDS[block.Name] then block:FindFirstChild("Skin") else nil
-			if not skin or not skin:IsA("Model") or not skin:FindFirstChildWhichIsA("Bone", true) then
+			-- Until its own models are in the place, the part borrows the one of the first design.
+			local skin = if IDS[block.Name] and FullSkin.has(block.Name) then block:FindFirstChild("Skin") else nil
+			if not skin or not skin:IsA("Model") then
 				continue
 			end
 			local distance = (block.Position - camera.CFrame.Position).Magnitude

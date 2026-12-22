@@ -148,6 +148,10 @@ local function build(spec): Model
 			part:SetAttribute("Roller", true)
 			part:SetAttribute("RollerDiameter", mesh.roller)
 		end
+		if string.match(mesh.c, "%.Scene$") then
+			-- src/shared/Upright.luau turns it on walls and underneath.
+			part:SetAttribute("InScene", true)
+		end
 		part.Size = part.MeshSize
 		part.CFrame = CFrame.new(vector(mesh.p))
 		part.Color = Color3.fromHex(mesh.color)

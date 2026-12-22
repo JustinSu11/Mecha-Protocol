@@ -8,15 +8,15 @@ of it is left. Players still paint it: the shadows and the light edges stay.
 import numpy as np
 
 # The lightest color of each channel.
-PAINT = {"Primary": "#8fa6f0", "Secondary": "#f4f2f6", "Accent": "#ff9a4a", "Hardware": "#f0e6e0"}
+PAINT = {"Primary": "#8fa6f0", "Secondary": "#f4f2f6", "Accent": "#ff9a4a", "Hardware": "#e6c8a6"}
 
 # The colors of the film Justin approved, from dark to light.
-SCALE, SCALE_EDGE = ("#080a18", "#2f4080"), "#8fa6f0"
+SCALE, SCALE_EDGE = ("#070815", "#26346a"), "#7288cc"
 BELLY = "#2a2c48", "#9aa6d6"
 METAL, BLACK = "#262430", "#040306"
 SHADES = {
-    "skin": ("#0c0e20", "#4a5fa6"),
-    "mane": ("#2a0c10", "#8c2c1c", "#ff9a4a"),
+    "skin": ("#0a0c1b", "#3a4b88"),
+    "mane": ("#2e0d0f", "#a5351e", "#ff9a4a"),
     "mouth": ("#1a1030", "#7a68e0"),
     "cream": ("#4a4c68", "#ccd4f4"),
     "horn": ("#6a6a7c", "#e8ecff"),

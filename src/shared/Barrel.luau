@@ -452,8 +452,10 @@ function Barrel.muzzle(mech: Model, gun: BasePart, target: Vector3): Vector3?
 	for _, block in mech:GetChildren() do
 		local part = Parts.list[block.Name]
 		if part and block ~= gun and block:IsA("BasePart") then
-			local at = block.CFrame:PointToObjectSpace(muzzle)
-			if Aim.inside(at.X, at.Y, at.Z, { block.Size.X, block.Size.Y, block.Size.Z }, floats) then
+			-- The whole barrel counts, or the end of a long one could come out behind a thin part.
+			local from = block.CFrame:PointToObjectSpace(gun.Position)
+			local way = block.CFrame:PointToObjectSpace(muzzle) - from
+			if Aim.crosses(from, way, block.Size, floats) then
 				return nil
 			end
 		end

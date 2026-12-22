@@ -77,7 +77,7 @@ local function dragonAt(x: number)
 	return stage.add(Motion.ID, x, bones)
 end
 local function bone(dragon, name: string)
-	return dragon.skin:FindFirstChild(name)
+	return dragon.block:FindFirstChild("FullSkin"):FindFirstChild(name)
 end
 local function effect(dragon)
 	return dragon.block:FindFirstChild("LightningDragon")
@@ -103,7 +103,8 @@ run(Motion.SECONDS, function()
 			math.acos(math.clamp((change.RightVector.X + change.UpVector.Y - change.LookVector.Z - 1) / 2, -1, 1))
 		farthest[name] = math.max(farthest[name] or 0, change.Position.Magnitude, angle)
 	end
-	local light = near.cracks.Color.R + near.cracks.Color.G + near.cracks.Color.B
+	local cracks = bone(near, "Glow"):GetChildren()[1].Color
+	local light = cracks.R + cracks.G + cracks.B
 	if Motion.burst(stage.clock % Motion.SECONDS) > 0 then
 		brightest = math.max(brightest, light)
 	else
@@ -137,12 +138,11 @@ assert((carried - real).Magnitude < 1e-3, "The jaw comes off the head")
 
 -- It rests in its pose again when it stops, and leaves nothing behind.
 local function isStill(dragon): boolean
-	return effect(dragon) == nil and bone(dragon, "Spine1").Transform.Position.Magnitude < 1e-6
+	return effect(dragon) == nil and dragon.block:FindFirstChild("FullSkin") == nil
 end
 near.mech.attributes.Cloaked = true
 run(1 / 60)
 assert(isStill(near), "A cloaked mech still shows its dragon")
-assert(near.cracks.Color == roblox.Color3.fromRGB(12, 34, 56), "The cracks keep a color that isn't theirs")
 near.mech.attributes.Cloaked = nil
 run(0.5)
 assert(effect(near), "It comes back after a cloak")
@@ -212,6 +212,32 @@ assert(reach > 7, "The ring doesn't get past the boulders")
 -- black hole was up to 19 studs away from its dragon then.
 local hold = effect(near):FindFirstChildWhichIsA("Weld")
 assert(hold and hold.Part0 == near.skin.PrimaryPart, "The black hole doesn't move with the dragon")
+
+-- On a wall, the black hole turns with its dragon, and its glow on the foot stays with the foot.
+local function footGlow(): any
+	for _, item in effect(near):GetDescendants() do
+		if item.ClassName == "Attachment" and item.Name == "Foot" then
+			return effect(near).CFrame * item.CFrame
+		end
+	end
+	return nil
+end
+local footWas, wall = footGlow(), CFrame.new(0, 1, 2) * CFrame.Angles(math.rad(90), 0, 0)
+near.mech.attributes.Cloaked = true
+run(1 / 60)
+near.mech.attributes.Cloaked, near.block.attributes.Scene = nil, wall
+run(0.5)
+local core = near.block.CFrame * wall * CFrame.new(Motion.CORE[1], Motion.CORE[2], Motion.CORE[3])
+assert((effect(near).CFrame.Position - core.Position).Magnitude < 1e-3, "The black hole isn't under its dragon")
+assert(footWas and (footGlow().Position - footWas.Position).Magnitude < 1e-3, "The glow on the foot came off")
+near.block.attributes.Scene = nil
+
+-- Without its full model in the place, nothing moves over the light one.
+stage.isInPlace = false
+run(0.5)
+assert(isStill(near), "An effect without its dragon")
+stage.isInPlace = true
+run(0.5)
 
 -- The color that the owner picks for the effects changes all of it, and taking it off brings the usual colors back.
 local green = 0

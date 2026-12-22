@@ -290,8 +290,9 @@ function ShopUi.section(parent: Instance, text: string, order: number): TextLabe
 	local label = ShopUi.label(parent, text, 18, ShopUi.fonts.title)
 	label.TextColor3 = ShopUi.colors.rust
 	capitals(label)
+	-- One line high at least. A long heading takes more lines on a narrow phone.
 	label.Size = UDim2.new(1, 0, 0, 28)
-	label.TextTruncate = Enum.TextTruncate.AtEnd
+	label.AutomaticSize = Enum.AutomaticSize.Y
 	label.LayoutOrder = order
 	-- Some headings float over the hangar, where orange letters need a plate behind them. Inside a panel it blends in.
 	label.BackgroundColor3 = ShopUi.colors.steel

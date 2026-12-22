@@ -6,27 +6,31 @@
 
 **Size:** 14 wide, 14 high and 14 deep, like [the other blinks](blinks.md).
 
-| Channel | What it is | Color | Triangles |
-| --- | --- | --- | --- |
-| `Primary` | The wolf | `#95cfff` | 4,692 |
-| `Secondary` | The spikes around the ring, the blizzard in it, the ice that floats around | `#95cfff` | 2,230 |
-| `Accent` | A strip on each foot of the housing | `#eac49a` | 272 |
-| `Hardware` | The ring and its housing | `#353039` | 3,436 |
-| `Detail` | The white edges of the ice | `#d9edff` | 6,592 |
-| `Glow` | The core that shows through the cracks, and the eyes | `#ff0a5a` | 724 |
+| Channel | What it is | Color | Full | Light |
+| --- | --- | --- | --- | --- |
+| `Primary` | The wolf | `#95cfff` | 4,692 | 2,599 |
+| `Secondary` | The spikes around the ring, the blizzard in it, the ice that floats around | `#95cfff` | 2,230 | 1,296 |
+| `Accent` | A strip on each foot of the housing | `#eac49a` | 272 | 272 |
+| `Hardware` | The ring and its housing | `#353039` | 3,436 | 3,436 |
+| `Detail` | The white edges of the ice | `#d9edff` | 6,592 | 2,200 |
+| `Glow` | The core that shows through the cracks, and the eyes | `#ff0a5a` | 724 | 499 |
+
+**Two models:** every mech carries the light one, with 10,302 triangles and no bones. `src/client/FullSkin.luau` puts the full one, with 17,946, over it on the closest few.
 
 **No textures.** The ice has its shades in the colors of its points, as a share of the paint. The frosted edges are thin strips.
 
-**Bones:** six that move and one, `Root`, that doesn't: body, neck, head, jaw, the blizzard and the small ice that floats around. `src/shared/IceWolf.luau` has how each one moves and all colors of the effect. `src/client/ShowpiecePlayer.luau` plays it.
+**Bones:** six that move: body, neck, head, jaw, the blizzard and the small ice that floats around. `Still` holds the ice that doesn't move, and `Root` the steel. `src/shared/IceWolf.luau` has how each one moves and all colors of the effect. `src/client/ShowpiecePlayer.luau` plays it.
 
 **The effect:** the wolf breathes three times in 8 seconds, and its core glows with it. A cloud of breath leaves its mouth each time. The blizzard turns once in 8 seconds, snow blows out of the ring, and cold air sinks from it. Nothing bursts.
 
-**What it costs:** the 3 closest showpieces of any kind move, wolves and dragons together. On a phone and from 400 studs away only the closest one moves, without lamps, snow or cold air. All others rest.
+**What it costs:** the 3 closest showpieces of any kind move, wolves and dragons together. On a phone and from 400 studs away only the closest one moves, without lamps, snow or cold air. All others show the light model.
 
 ![The game's model on the front, the side, the top and underneath a mech, in a browser scene](ice-wolf-any-side.jpg)
 
-**Checked by machine:** `lune run models` (17,946 triangles, 6 meshes), the build script for the size, and `tests/iceWolf.luau`.
+![The full model above, the light one below, from the same cameras](ice-wolf-light.jpg)
 
-**Not done:** on the side of a mech, the part has to be turned by hand in the builder until the wolf is upright. The lightning dragon's branch gets code that does it by itself.
+**Checked by machine:** `lune run models` (both models have 6 meshes), the build script for the size, and `tests/iceWolf.luau`.
+
+**On a wall** `src/shared/Upright.luau` turns the ice around the way it sticks out, so the wolf is upright. The steel stays. On top and underneath, the wolf faces the way the player turned the part.
 
 **Not checked:** Studio, so also not the upload, the colors on Roblox's materials, its real particles, the speed with 32 mechs, and the wireframe view.

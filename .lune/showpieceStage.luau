@@ -79,7 +79,7 @@ end
 -- A camera at 0, 0, 0 and no mechs. The tests change `input` and `calm`.
 function ShowpieceStage.new()
 	local mechs, calm = thing("Folder"), { ReducedMotionEnabled = false }
-	local stage = { input = "KeyboardAndMouse", calm = calm, clock = 0, mechs = mechs }
+	local stage = { input = "KeyboardAndMouse", calm = calm, clock = 0, mechs = mechs, isInPlace = true }
 	local frames: { (number) -> () } = {}
 	local modules = {
 		WorkingParts = {
@@ -88,7 +88,7 @@ function ShowpieceStage.new()
 			end,
 		},
 	} :: { [string]: any }
-	for _, name in { "Detail", "EffectColor", "LightningDragon", "ShowpieceKit", "ShowpieceScenes" } do
+	for _, name in { "Detail", "EffectColor", "LightningDragon", "ShowpieceKit", "ShowpieceScenes", "Upright" } do
 		modules[name] = require(`../src/shared/{name}`)
 	end
 	local folder = {}
@@ -178,23 +178,40 @@ function ShowpieceStage.new()
 			environment = environment,
 		})()
 	end
+	-- The full models with bones, which tests/showpieces.luau tests. Each only exists while its part moves.
+	local bonesOf: { [string]: { string } } = {}
+	stage.crack = roblox.Color3.fromRGB(12, 34, 56)
+	modules.FullSkin = {
+		has = function(id: string)
+			return stage.isInPlace and bonesOf[id] ~= nil
+		end,
+		put = function(block)
+			local full = thing("Model")
+			for _, name in bonesOf[block.Name] do
+				local bone = thing("Bone")
+				bone.Name, bone.Transform, bone.Parent = name, CFrame.new(), full
+			end
+			local glow, cracks = thing("Folder"), thing("Part")
+			glow.Name, cracks.Name, cracks.Color = "Glow", "Cracks", stage.crack
+			cracks.Parent, glow.Parent = glow, full
+			full.Name, full.Parent = "FullSkin", block
+			return { skin = full, under = {} }
+		end,
+		take = function(cover)
+			cover.skin:Destroy()
+		end,
+	}
 	modules.Showpieces = stage.load("Showpieces")
 
-	-- A mech with only this part on it, whose model has these bones and something that glows.
+	-- A mech with only this part on it, whose full model has these bones and something that glows.
 	function stage.add(id: string, x: number, bones: { string })
 		local mech, block, skin = thing("Model"), thing("Part"), thing("Model")
 		block.Name, block.Position, block.CFrame = id, Vector3.new(x, 0, 0), CFrame.new(x, 0, 0)
 		skin.Name, skin.PrimaryPart = "Skin", thing("Part")
 		skin.PrimaryPart.Name, skin.PrimaryPart.CFrame, skin.PrimaryPart.Parent = "Root", block.CFrame, skin
-		for _, name in bones do
-			local bone = thing("Bone")
-			bone.Name, bone.Transform, bone.Parent = name, CFrame.new(), skin
-		end
-		local glow, cracks = thing("Folder"), thing("Part")
-		glow.Name, cracks.Color = "Glow", roblox.Color3.fromRGB(12, 34, 56)
-		cracks.Parent, glow.Parent = glow, skin
+		bonesOf[id] = bones
 		skin.Parent, block.Parent, mech.Parent = block, mech, mechs
-		return { mech = mech, block = block, skin = skin, cracks = cracks }
+		return { mech = mech, block = block, skin = skin }
 	end
 
 	function stage.run(seconds: number, each: (() -> ())?)

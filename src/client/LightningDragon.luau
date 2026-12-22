@@ -1,14 +1,16 @@
 --!strict
 -- Brings the lightning dragon on the second Forbidden EMP to life: it breathes, looks around and sways its tail, the boulders
 -- hover, static jumps between close ones, and a charge runs up its body and goes off. `Shared.LightningDragon` has the
--- movement and all colors. Only the closest ones move, and `Showpieces` picks them. Everywhere else, and for players who asked for less motion, the
--- model rests in the same pose.
+-- movement and all colors. Only the closest ones move, with their full model, and `Showpieces` picks them. Everywhere else, and
+-- for players who asked for less motion, the light model rests in the same pose.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local EffectColor = require(Shared:WaitForChild("EffectColor"))
+local FullSkin = require(script.Parent:WaitForChild("FullSkin"))
 local Motion = require(Shared:WaitForChild("LightningDragon"))
 local Showpieces = require(script.Parent:WaitForChild("Showpieces"))
+local Upright = require(Shared:WaitForChild("Upright"))
 
 local LightningDragon = {}
 
@@ -40,14 +42,15 @@ type Lens = { left: Attachment, right: Attachment, radius: number, halves: { Bea
 type Spark = { corners: { Attachment }, beams: { Beam }, gap: Motion.Gap?, ends: number, starts: number, jumps: number }
 type Shown = {
 	mech: Model,
-	skin: Instance,
+	skin: Model,
+	cover: FullSkin.Cover,
 	isLight: boolean,
 	holder: Part,
 	bones: { [string]: { Bone } },
 	sparks: { Spark },
 	along: { Attachment },
 	glows: { Beam },
-	cracks: { [BasePart]: Color3 },
+	cracks: { BasePart },
 	lenses: { Lens },
 	core: PointLight?,
 	flash: PointLight?,
@@ -145,10 +148,11 @@ local function ring(holder: Part, look: Motion.Ring, colors: Colors): Lens
 end
 
 -- The black hole: a leaning disk of gas, and the light that the hole bends around itself. Returns what has to face the camera.
-local function hole(holder: Part, isLight: boolean, colors: Colors): { Lens }
+local function hole(holder: Part, footAt: CFrame, isLight: boolean, colors: Colors): { Lens }
 	local lean = CFrame.Angles(Motion.LEAN[1], 0, Motion.LEAN[2])
 	local disk, facing, foot = Instance.new("Attachment"), Instance.new("Attachment"), Instance.new("Attachment")
-	disk.CFrame, foot.CFrame = lean, CFrame.new(0, Motion.FOOT, 0)
+	disk.CFrame, foot.CFrame = lean, footAt
+	foot.Name = "Foot"
 	disk.Parent, facing.Parent, foot.Parent = holder, holder, holder
 	softLight(facing, colors.core, Motion.GLOWS.behind, 1, 0.75)
 	for at, wide in { [disk] = Motion.GLOWS.disk, [foot] = Motion.GLOWS.foot } do
@@ -295,6 +299,10 @@ local function colorsOf(block: BasePart): Colors
 end
 
 local function add(block: BasePart, mech: Model, skin: Model, isLight: boolean)
+	local cover = FullSkin.put(block, skin)
+	if not cover then
+		return
+	end
 	local colors = colorsOf(block)
 	local holder = Instance.new("Part")
 	holder.Name = "LightningDragon"
@@ -303,7 +311,10 @@ local function add(block: BasePart, mech: Model, skin: Model, isLight: boolean)
 	holder.Transparency = 1
 	holder.Massless = true
 	holder.CanCollide, holder.CanTouch, holder.CanQuery, holder.CastShadow = false, false, false, false
-	local core = CFrame.new(vector(Motion.CORE))
+	-- On a wall and underneath, the scene is turned upright, and the foot isn't.
+	local turned = block:GetAttribute(Upright.ATTRIBUTE)
+	local upright = CFrame.new(vector(Motion.CORE))
+	local core = if typeof(turned) == "CFrame" then turned * upright else upright
 	-- The model bounces and leans with the mech's body, and the block that gets hit doesn't. At rest, both are in the same place.
 	local follows = skin.PrimaryPart or block
 	holder.CFrame = follows.CFrame * core
@@ -314,7 +325,7 @@ local function add(block: BasePart, mech: Model, skin: Model, isLight: boolean)
 	for _ = 1, if isLight then FEW else BURST do
 		table.insert(sparks, spark(holder, colors))
 	end
-	local lenses = hole(holder, isLight, colors)
+	local lenses = hole(holder, core:Inverse() * upright * CFrame.new(0, Motion.FOOT, 0), isLight, colors)
 	local along: { Attachment }, glows: { Beam } = {}, {}
 	for i = 1, GLOWS + 1 do
 		along[i] = Instance.new("Attachment")
@@ -328,11 +339,11 @@ local function add(block: BasePart, mech: Model, skin: Model, isLight: boolean)
 			table.insert(glows, glow)
 		end
 	end
-	local cracks: { [BasePart]: Color3 } = {}
-	local folder = skin:FindFirstChild("Glow")
+	local cracks: { BasePart } = {}
+	local folder = cover.skin:FindFirstChild("Glow")
 	for _, item in if folder then folder:GetDescendants() else {} do
 		if item:IsA("BasePart") then
-			cracks[item] = item.Color
+			table.insert(cracks, item)
 		end
 	end
 	local coreLight: PointLight?, flash: PointLight? = nil, nil
@@ -348,9 +359,10 @@ local function add(block: BasePart, mech: Model, skin: Model, isLight: boolean)
 	shown[block] = {
 		mech = mech,
 		skin = skin,
+		cover = cover,
 		isLight = isLight,
 		holder = holder,
-		bones = bonesOf(skin),
+		bones = bonesOf(cover.skin),
 		sparks = sparks,
 		along = along,
 		glows = glows,
@@ -373,14 +385,7 @@ local function remove(block: BasePart)
 	end
 	shown[block] = nil
 	dragon.holder:Destroy()
-	for _, list in dragon.bones do
-		for _, bone in list do
-			bone.Transform = CFrame.identity
-		end
-	end
-	for item, color in dragon.cracks do
-		item.Color = color
-	end
+	FullSkin.take(dragon.cover)
 end
 
 -- How far a bone moved everything that hangs on it, in the part's own space.
@@ -488,7 +493,7 @@ local function crackle(dragon: Shown, now: number, clock: number)
 	local flicker = FLICKER * (0.5 + 0.5 * math.sin(clock * 23) * math.sin(clock * 7.1))
 	local lit =
 		rgb(dragon.colors.cracks):Lerp(Color3.new(), flicker):Lerp(rgb(dragon.colors.spark), burst * CRACKS_BURST)
-	for item in dragon.cracks do
+	for _, item in dragon.cracks do
 		item.Color = lit
 	end
 	if burst > 0 and not dragon.wasBurst then

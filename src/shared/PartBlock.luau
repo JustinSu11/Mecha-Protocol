@@ -1,6 +1,7 @@
 --!strict
 -- Makes one part as it looks in the world and in the builder: a block from the part list, with its model on top.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local Barrel = require("./Barrel")
 local Chassis = require("./Chassis")
 local EffectColor = require("./EffectColor")
@@ -10,6 +11,7 @@ local Paint = require("./Paint")
 local Parts = require("./Parts")
 local Passives = require("./Passives")
 local ShapePieces = require("./ShapePieces")
+local Upright = require("./Upright")
 
 local PartBlock = {}
 
@@ -233,12 +235,13 @@ local function templateOf(id: string): Model?
 		return nil
 	end
 	local models = ReplicatedStorage:FindFirstChild("PartModels")
-	local template = models
-		and (
-			models:FindFirstChild(Parts.shape[id] or id)
-			or models:FindFirstChild(Parts.first[id])
-			or models:FindFirstChild(`Junk{Parts.jobs[id]}`)
-		)
+	-- The builder and the shop show showpieces in full. In a fight, src/client/FullSkin.luau does that up close.
+	local full = models and Upright.WAYS[id] and RunService:IsClient() and models:FindFirstChild(id .. Upright.FULL)
+	local template = full
+		or models
+			and (models:FindFirstChild(Parts.shape[id] or id) or models:FindFirstChild(Parts.first[id]) or models:FindFirstChild(
+				`Junk{Parts.jobs[id]}`
+			))
 	return if template and template:IsA("Model") then template else nil
 end
 
@@ -329,6 +332,10 @@ local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: n
 	skin.Name = "Skin"
 	skin:PivotTo(block.CFrame)
 	paintSkin(id, skin, coat, finish)
+	local scene = block:GetAttribute(Upright.ATTRIBUTE)
+	if typeof(scene) == "CFrame" then
+		Upright.turn(skin, block.CFrame, scene)
+	end
 	for _, item in skin:GetDescendants() do
 		if item:IsA("BasePart") then
 			item.Anchored = false
@@ -383,6 +390,10 @@ function PartBlock.create(id: string, index: number, frame: CFrame, coat: Paint.
 	end
 	local block = Instance.new("Part")
 	block.Name = id
+	if Parts.jobs[id] == "Wheel" then
+		-- Round like the wheel. The corners of a box would catch on the ground and hold a leaning car upright.
+		block.Shape = Enum.PartType.Cylinder
+	end
 	block.Size = size
 	block.CFrame = frame
 	block.Color = colorOf(coat, 1) or bareColor(id, 1) or COLORS[part.kind]
@@ -397,6 +408,10 @@ function PartBlock.create(id: string, index: number, frame: CFrame, coat: Paint.
 	local roll = Barrel.roll(id, frame)
 	if roll > 0 then
 		block:SetAttribute("Roll", roll)
+	end
+	local scene = Upright.of(id, frame)
+	if scene then
+		block:SetAttribute(Upright.ATTRIBUTE, scene)
 	end
 	addSkin(id, block, coat, finish)
 	return block

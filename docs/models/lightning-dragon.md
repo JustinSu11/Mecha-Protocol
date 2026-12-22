@@ -9,11 +9,15 @@
 | `Primary` | Skin with its scales, head, legs, mouth, the black ball, the foot and its three claws | `#8fa6f0` | 16,490 |
 | `Secondary` | Antlers, teeth, claws and the other pale pieces | `#f4f2f6` | 2,192 |
 | `Accent` | Mane, fins and whiskers | `#ff9a4a` | 4,352 |
-| `Hardware` | 17 boulders with their cracks and worn edges, and 46 pieces of gravel | `#f0e6e0` | 11,780 |
+| `Hardware` | 17 boulders with their cracks and worn edges, and 46 pieces of gravel | `#e6c8a6` | 11,780 |
 | `Glow` | The cracks in the skin and in the boulders, and the eyes | `#589cff` | 6,060 |
 | `Detail` | The trim of the claws | `#eac49a` | 358 |
 
 **No textures.** Justin chose that on 2026-12-22, with more detail on the rocks. The version with seven pictures had 26,368 triangles. This one has 41,232, because each scale, crack and chipped edge is a shape of its own. `models/kit/dragon_skin.py` gives each point its color, as a share of the channel's paint: roots darker than tips, corners darker than edges. So each color in the table is the lightest one of its channel, and most of the model is much darker.
+
+**On any side of a mech:** the dragon, the boulders and the black hole always stand upright over their foot. On a wall they look away from the mech, underneath to the front of the part. Justin asked for that on 2026-12-22.
+
+**The light model** has 15,491 triangles in 6 meshes and no bones. Every mech carries it, and the full one only shows on the closest 3. It leaves out the gravel, the worn edges and the cracks of the boulders, and the trim of the claws. A plain glowing ring stands in for the disk of the black hole.
 
 **Bones:** 41 that move and one, `Root`, that doesn't: 14 along the spine, the jaw, 8 in the legs, 17 boulders and one for the gravel that circles the core. None is turned and none has a parent. `src/shared/LightningDragon.luau` has how each one moves and all colors of the lightning. `src/client/LightningDragon.luau` plays it.
 
@@ -30,10 +34,12 @@
 7. Tail: the burst after each charge dies down over 0.7 seconds.
 8. Light: a violet lamp in the core, and a blue one that flashes with the static.
 
-**What it costs:** the 3 closest dragons move at full strength. On a phone and from 400 studs away only the closest one moves, 20 times a second and without lamps, dust, streams or every second ring of the disk. All others rest in the same pose. So do all of them for players who asked for less motion.
+**What it costs:** the 3 closest dragons move at full strength. On a phone and from 400 studs away only the closest one moves, 20 times a second and without lamps, dust, streams or every second ring of the disk. All others show the light model in the same pose. So do all of them for players who asked for less motion.
 
 ![The model with the movement and sparks of the real code, in a browser scene](lightning-dragon-effect.jpg)
 
-**Checked by machine:** `lune run models` (41,232 triangles, 6 meshes), the build script for the size, and `tests/lightningDragon.luau`.
+**Checked by machine:** `lune run models`, the build script for the size, `tests/lightningDragon.luau`, and `tests/showpieces.luau` for all 24 ways to turn the part.
 
-**Not checked:** Studio, so also not the upload of a mesh with bones and colors, how the colors look on Roblox's materials, whether the disk and the dust turn the same way, the speed with 32 mechs, and the wireframe view, because Claude's computer can't draw it.
+**Checked in Studio on 2026-12-22,** with the version before the light model: bones and the colors of points survive the upload. 32 mechs of 10 parts each ran at 51.7 frames per second with the part and at 60 without it.
+
+**Not checked yet in Studio:** the light model and its speed, the part on walls and underneath, the pulse, and the warmer colors of the rocks and skin.

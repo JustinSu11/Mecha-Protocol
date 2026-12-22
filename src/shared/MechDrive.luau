@@ -4,6 +4,7 @@
 local Boost = require("./Boost")
 local Climb = require("./Climb")
 local Flight = require("./Flight")
+local Parts = require("./Parts")
 local Steering = require("./Steering")
 local Tipping = require("./Tipping")
 
@@ -30,11 +31,19 @@ local FLOAT_RISE = 1
 local LIFT_SPEED = 60
 -- How quickly a mech settles at the right height.
 local LIFT_GAIN = 15
+-- Quicker while it leans, so its low side stays on the ground when it swings from one side to the other.
+local LEAN_GAIN = 40
 -- Divided by the mech's mass, this is how fast a spin builds up and dies down. Heavier mechs take longer.
 local SPIN_UP = 90000
 -- How much faster than it steers a mech may turn while it leans or falls, in radians per second, so leaning doesn't use
 -- up the speed it turns with. Half its health in one hit starts it leaning at 5.
 local TIP_SPEED = 5
+
+-- How much higher than its low side needs a mech rides while it still leans further, in studs.
+local LEAN_ROOM = 0.5
+
+-- The steepest ground a fallen mech lies down along, in radians.
+local MOST_LIE_SLOPE = math.rad(45)
 
 -- Hover pads rise and sink between these heights over the ground, at this many studs a second, as Robocraft's hovers
 -- change height with the jump and crouch keys. Claude's choice, to tune in playtests.
@@ -100,23 +109,65 @@ local function groundBelow(mech: Model, root: BasePart, height: number): number?
 	return if hit then root.Position.Y - hit.Position.Y else nil
 end
 
--- How much higher a mech has to ride while it leans, in studs. It turns around its middle, so without this the feet on
--- the low side press into the ground, and the ground keeps it upright.
+-- How much higher a mech has to ride while it leans, in studs, so it stands on its low side. It turns around its middle,
+-- so without this the low side presses into the ground, and the ground keeps it upright. It goes by how far the blocks
+-- really lean now, because the body takes a moment to follow.
 local function leanLift(mech: Model, root: BasePart): number
 	local tip = tips[mech]
 	if not tip or Tipping.isSettled(tip) then
 		return 0
 	end
-	local low, high = mech:GetAttribute("FeetLow"), mech:GetAttribute("FeetHigh")
-	assert(typeof(low) == "Vector3" and typeof(high) == "Vector3", "Missing mech feet")
-	local turned = Tipping.rotation(tip.lean) * flatFacing(root)
-	local lowest = low.Y
-	for _, x in { low.X, high.X } do
-		for _, z in { low.Z, high.Z } do
-			lowest = math.min(lowest, (turned * Vector3.new(x, low.Y, z)).Y)
+	local lowest = math.huge
+	for _, block in mech:GetChildren() do
+		local part = Parts.list[block.Name]
+		if part and block:IsA("BasePart") then
+			local frame, half = block.CFrame, block.Size / 2
+			local right, up, back =
+				math.abs(frame.RightVector.Y), math.abs(frame.UpVector.Y), math.abs(frame.LookVector.Y)
+			local down = if Parts.jobs[block.Name] == "Wheel"
+				-- Round, so it stands on its rim however it is turned.
+				then right * half.X + math.sqrt(math.max(1 - right * right, 0)) * half.Y
+				else right * half.X + up * half.Y + back * half.Z
+			lowest = math.min(lowest, frame.Position.Y - down)
 		end
 	end
-	return low.Y - lowest
+	if lowest == math.huge then
+		return 0
+	end
+	-- Room to lean further, or the ground would stop it here.
+	local missing = 1 - root.CFrame.UpVector:Dot(Tipping.rotation(tip.lean).UpVector)
+	local room = if missing > 1e-4 then LEAN_ROOM else 0
+	return root.Position.Y - lowest - number(mech, "Height") + room
+end
+
+-- How far a mech leans or lies now. One that falls over ends up on its side on the ground that is there, so on a hill it
+-- doesn't hang level over the slope.
+local function leanOf(mech: Model, root: BasePart, tip: Tipping.State): CFrame
+	local lean = Tipping.rotation(tip.lean)
+	local share = (tip.lean.Magnitude - Tipping.FALL) / (Tipping.LIE - Tipping.FALL)
+	if not Tipping.isDown(tip) or share <= 0 then
+		return lean
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { mech }
+	params.RespectCanCollide = true
+	params.CollisionGroup = "Mechs"
+	local far = number(mech, "Height")
+	-- How much the ground rises along `way`, for each stud, from one end of the mech to the other.
+	local function rise(way: Vector3): number
+		local down = Vector3.yAxis * -3 * far
+		local from = root.Position + Vector3.yAxis * far
+		local ahead, behind =
+			workspace:Raycast(from + way * far, down, params), workspace:Raycast(from - way * far, down, params)
+		return if ahead and behind then (ahead.Position.Y - behind.Position.Y) / (2 * far) else 0
+	end
+	local slope = Vector3.new(-rise(Vector3.xAxis), 1, -rise(Vector3.zAxis)).Unit
+	local steep = math.min(math.acos(math.clamp(slope.Y, -1, 1)), MOST_LIE_SLOPE)
+	if steep < 1e-3 then
+		return lean
+	end
+	return Tipping.rotation((slope * Vector3.new(1, 0, 1)).Unit * steep * math.min(share, 1)) * lean
 end
 
 -- Whether a mech has ground under its feet. Its legs use this to know when to step and when it lands.
@@ -269,12 +320,11 @@ function MechDrive.forget(mech: Model)
 	headings[mech] = nil
 end
 
--- A hit pushed the mech `way`, and took `share` of its whole health. Call it where the mech is simulated: on its
--- pilot's device, or on the server for a bot.
-function MechDrive.tip(mech: Model, way: Vector3, share: number)
-	local balance = mech:GetAttribute("Balance")
+-- A hit pushed the mech `way`, as strong as `share` of its whole health. A `light` one only rocks it. Call it where the
+-- mech is simulated: on its pilot's device, or on the server for a bot.
+function MechDrive.tip(mech: Model, way: Vector3, share: number, light: boolean)
 	local state = tips[mech] or Tipping.new()
-	Tipping.push(state, way, share, if typeof(balance) == "number" then balance else 1)
+	Tipping.push(state, way, share, number(mech, "Stance"), light)
 	if not Tipping.isSettled(state) then
 		tips[mech] = state
 	end
@@ -343,7 +393,7 @@ function MechDrive.step(
 		-- It lies where it fell. Nothing holds it up, so it rests on its blocks.
 		move.VectorVelocity, move.MaxAxesForce = Vector3.zero, Vector3.zero
 		headings[mech] = face.CFrame
-		face.CFrame = Tipping.rotation(tip.lean) * face.CFrame
+		face.CFrame = leanOf(mech, root, tip) * face.CFrame
 		face.MaxAngularVelocity = TIP_SPEED
 		return
 	end
@@ -400,7 +450,8 @@ function MechDrive.step(
 		rise = FLOAT_RISE
 	end
 	if ground and not goingUp and rise == 0 then
-		local lift = math.clamp((height - ground) * LIFT_GAIN, -LIFT_SPEED, LIFT_SPEED)
+		local gain = if tip then LEAN_GAIN else LIFT_GAIN
+		local lift = math.clamp((height - ground) * gain, -LIFT_SPEED, LIFT_SPEED)
 		move.VectorVelocity = Vector3.new(velocity.X, lift, velocity.Z)
 		move.MaxAxesForce = Vector3.new(push, root.AssemblyMass * 2000, push)
 	else
@@ -427,7 +478,7 @@ function MechDrive.step(
 		tips[mech], headings[mech] = nil, nil
 	elseif tip then
 		headings[mech] = face.CFrame
-		face.CFrame = Tipping.rotation(tip.lean) * face.CFrame
+		face.CFrame = leanOf(mech, root, tip) * face.CFrame
 	end
 end
 

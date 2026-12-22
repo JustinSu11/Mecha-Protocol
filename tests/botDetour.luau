@@ -83,6 +83,7 @@ local modules: { [string]: any } = {
 	["./Boost"] = require("../src/shared/Boost"),
 	["./Climb"] = require("../src/shared/Climb"),
 	["./Flight"] = require("../src/shared/Flight"),
+	["./Parts"] = require("../src/shared/Parts"),
 	["./Steering"] = require("../src/shared/Steering"),
 	["./Tipping"] = load("src/shared/Tipping.luau", {}),
 }

@@ -39,7 +39,7 @@ local function effect(wolf)
 	return wolf.block:FindFirstChild("Showpiece")
 end
 local function change(wolf, name: string)
-	return wolf.skin:FindFirstChild(name).Transform
+	return wolf.block:FindFirstChild("FullSkin"):FindFirstChild(name).Transform
 end
 local function turned(a, b): number
 	local by = a:Inverse() * b
@@ -59,6 +59,7 @@ local farthest, last, breaths, wasOut = {}, {}, 0, true
 local nose = Vector3.new(0, 5.6, 1.2)
 local noseFrom, noseTo = Vector3.new(99, 99, 99), Vector3.new(-99, -99, -99)
 local dimmest, brightest = 1, 0
+local cracks = near.block:FindFirstChild("FullSkin"):FindFirstChild("Glow"):GetChildren()[1]
 run(Motion.SECONDS, function()
 	for _, name in bones do
 		local at = change(near, name)
@@ -71,7 +72,7 @@ run(Motion.SECONDS, function()
 	end
 	local tip = now(near, "Head", nose)
 	noseFrom, noseTo = noseFrom:Min(tip), noseTo:Max(tip)
-	dimmest, brightest = math.min(dimmest, near.cracks.Color.B), math.max(brightest, near.cracks.Color.B)
+	dimmest, brightest = math.min(dimmest, cracks.Color.B), math.max(brightest, cracks.Color.B)
 	local isOut = false
 	for _, item in effect(near):GetDescendants() do
 		isOut = isOut or (item.Name == "Breath" and item.Enabled)
@@ -108,9 +109,7 @@ assert(weld.Part0 == near.skin.PrimaryPart, "Its breath and snow don't lean with
 
 -- It rests in its pose again when it stops, and leaves nothing behind.
 local function isStill(wolf): boolean
-	return effect(wolf) == nil
-		and turned(CFrame.new(), change(wolf, "Head")) < 1e-3
-		and wolf.cracks.Color == roblox.Color3.fromRGB(12, 34, 56)
+	return effect(wolf) == nil and wolf.block:FindFirstChild("FullSkin") == nil
 end
 near.mech.attributes.Cloaked = true
 run(1 / 60)

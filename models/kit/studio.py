@@ -29,6 +29,10 @@ CRATES = {
 TYPES = {5126: "f", 5125: "I", 5123: "H", 5121: "B"}
 # The pieces of a leg, as in kit.py. They bend, but they don't roll.
 LEG = ("Thigh", "Shin", "Foot")
+# The piece of a showpiece that the game turns upright, as in bones.py. The rest is its foot.
+SCENE = "Scene"
+# What comes after the name of a showpiece for its full model with bones, as in src/shared/Upright.luau.
+FULL = "Full"
 WIDTH = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
 
 
@@ -109,6 +113,8 @@ def meshes_of(path):
                 unique_normals.append(n)
             corners += [point_ids[p], normal_ids[n]]
         channel = extras.get("channel", node["name"].split(".")[-1])
+        if extras.get("scene"):
+            channel += f".{SCENE}"
         found.append(
             {
                 "c": channel,
@@ -125,7 +131,7 @@ def meshes_of(path):
             found[-1]["k"], found[-1]["kf"] = listed([colors[i] for i in faces])
         if joints:
             found[-1]["bones"], found[-1]["w"] = bones_of(gltf, accessor, node["skin"], middle, faces, corners, joints, weights)
-        if "." in channel and channel.split(".")[1] not in LEG:
+        if "." in channel and channel.split(".")[1] not in (*LEG, SCENE):
             # A piece that turns, such as Primary.Wheels1. This is how far across it is from its axle's end.
             found[-1]["roller"] = round(max(high[1] - low[1], high[2] - low[2]), 3)
     return found
@@ -199,7 +205,7 @@ def main():
         if file.endswith(".glb"):
             name = file[:-4]
             part = model(name, meshes_of(os.path.join(folder, file)), assets)
-            [muzzle] = constants(name, ("MUZZLE",))
+            [muzzle] = constants(name.removesuffix(FULL), ("MUZZLE",))
             if muzzle:
                 part["muzzle"] = to_gltf(muzzle)
             write(jobs, name, {"part": part})

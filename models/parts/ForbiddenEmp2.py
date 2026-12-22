@@ -8,11 +8,12 @@ import json
 import math
 import os
 
+import bpy
 import numpy as np
 from mathutils import Matrix
 
 from kit.block import BOTTOM, TOP, on
-from kit.bones import color, join, object_from, rig
+from kit.bones import ROOT, color, join, lighten, object_from, rig
 from kit.dragon import LEGS, SPINE, Dragon, cut, surface, worn
 from kit.dragon_skin import BLACK, METAL, PAINT, linear, on_paint
 from kit.kit import Part, box
@@ -24,6 +25,7 @@ MATERIALS = {"Hardware": "Slate"}
 GLOW = "#589cff"
 SIZE = (14, 14, 14)
 CORE = np.array([0, -2.2, 0])  # the middle of the black ball
+LEAN = (0.34, 0.3)  # how its disk leans, as in src/shared/LightningDragon.luau
 
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ForbiddenEmp2.json")) as f:
     POSE = json.load(f)
@@ -137,7 +139,7 @@ def broken(shape, rock, ways, points, faces):
             found.append((lines, strips, np.full(len(lines), 0.1)))
     start = np.cumsum([0] + [len(x[0]) for x in found])
     light = np.concatenate([x[2] for x in found])
-    colors = light[:, None] ** 2.2 * linear("#f0e6e0")
+    colors = light[:, None] ** 2.2 * linear(PAINT["Hardware"])
     return np.concatenate([x[0] for x in found]), np.concatenate([x[1] + n for x, n in zip(found, start)]), colors
 
 
@@ -185,6 +187,10 @@ class Showpiece(Part):
             ball = (np.hypot(at[:, 0], at[:, 1]) < 1.25) & (np.abs(at[:, 2] - CORE[1]) < 1.25)
             plain = np.where(ball[:, None], linear(BLACK), linear(METAL))
             color(o.data, on_paint("Primary", plain) if o.data.name.startswith("Primary") else np.ones_like(at))
+            # The ball moves with the scene when the part is on a wall. It hangs on the bone in its own middle.
+            for name, own in (("Orbit", ball), (ROOT, ~ball)):
+                if own.any():
+                    o.vertex_groups.new(name=name).add(np.flatnonzero(own).tolist(), 1, "REPLACE")
         made += self.dragon() + self.stones() + self.veins()
         made = join(made)
         at = {name: tuple(to_blender(np.array([place]))[0]) for name, place in POSE["at"].items()}
@@ -286,3 +292,34 @@ def build():
     # The core that holds it all up. The game adds the disk of light around it.
     p.ball("Primary", (0, 0, CORE[1]), 1.2, 28)
     return p
+
+
+def disk():
+    """The gas around the black hole as one glowing ring, for where the game draws none of its effects."""
+    around = np.arange(44) / 44 * 2 * np.pi
+    # Across the ring, from its inner edge over the top to its thin outer edge and back underneath: radius and height.
+    across = np.array([[1.6, 0], [1.75, 0.07], [2.6, 0], [1.75, -0.07]])
+    p = np.array([[r * np.cos(a), h, r * np.sin(a)] for a in around for r, h in across])
+    x, z = LEAN
+    turn_x = np.array([[1, 0, 0], [0, np.cos(x), -np.sin(x)], [0, np.sin(x), np.cos(x)]])
+    turn_z = np.array([[np.cos(z), -np.sin(z), 0], [np.sin(z), np.cos(z), 0], [0, 0, 1]])
+    p = p @ (turn_x @ turn_z).T + CORE
+    f = []
+    for i in range(44):
+        for k in range(4):
+            a, b, c, d = i * 4 + k, i * 4 + (k + 1) % 4, (i + 1) % 44 * 4 + (k + 1) % 4, (i + 1) % 44 * 4 + k
+            f += [(a, b, c), (a, c, d)]
+    return object_from("Glow", to_blender(p), f, np.zeros((len(p), 1), int), np.ones((len(p), 1)), ["Orbit"])
+
+
+def light(objects):
+    # Without the gravel, the worn edges and the cracks of the boulders, which nobody sees from further away.
+    small = {"Hardware": 60}
+    most = {"Primary": 3600, "Secondary": 1000, "Accent": 2000, "Hardware": 2600, "Glow": 2600, "Detail": 0}
+    made = lighten(objects, most, small)
+    glow = [o for o in made if o.name.startswith("Glow")]
+    glow.append(disk())
+    glow[1].data.materials.append(glow[0].data.materials[0])
+    with bpy.context.temp_override(active_object=glow[0], object=glow[0], selected_objects=glow, selected_editable_objects=glow):
+        bpy.ops.object.join()
+    return made
