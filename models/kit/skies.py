@@ -24,7 +24,7 @@ def _noise(p):
 
 def clouds(x, y, z=0.0):
     """Soft noise in four sizes, from about 0.2 to 0.8."""
-    p = np.stack([x, y, np.full(len(x), float(z))], 1)
+    p = np.stack([x, y, np.broadcast_to(z, len(x))], 1).astype(float)
     return sum(_noise(p * 2**k + k * 7.3) * 0.5**k for k in range(4)) / 1.875
 
 

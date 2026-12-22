@@ -127,6 +127,7 @@ Designs.list = {
 	-- Its book lies on top, so it joins with its side.
 	ForbiddenHoverPad = { { name = "Unwritten", set = "Forbidden Knowledge", mount = "Left" } },
 	ForbiddenWheel = { { name = "Slow Burn", set = "World's End" } },
+	ForbiddenThruster = { { name = "Dead Star", set = "Event Horizon" } },
 	ForbiddenRamPlate = { { name = "Dead Stop", set = "Zero Hour" } },
 	JunkRailgun = {
 		{ name = "Tank Shocker" },
