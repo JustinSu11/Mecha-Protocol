@@ -44,11 +44,19 @@ def body():
         p.slab("Hardware", c, box(-0.55, -1.05, 0.55, 1.05, 0.15), 0.3, 0.08)
         for i in range(4):
             p.slab("Glow" if s > 0 else "Accent", c, box(-0.35, -0.8 + i * 0.44, 0.35, -0.56 + i * 0.44, 0.04), 0.38, 0.03)
-    # The lower half of the customs seal, cut from the upper one.
-    p.slab("Accent", m, [(-0.75, -1.35), (0.75, -1.35), (0.75, 1.35), (0.45, 1.2), (0.1, 1.42), (-0.3, 1.22), (-0.75, 1.4)], 0.42, 0.05)
-    disc = m @ move((0, -0.1, 0))
-    p.turned("Hardware", disc @ Vector((0, 0, 0.35)), disc @ Vector((0, 0, 0.62)), [(0, 0.72), (0.6, 0.72), (1, 0.6)], 28)
-    p.turned("Accent", disc @ Vector((0, 0, 0.55)), disc @ Vector((0, 0, 0.74)), [(0, 0.46), (0.6, 0.46), (1, 0.36)], 24)
+    # The lower half of the torn stripe runs down the front and over the drawer.
+    p.slab("Accent", front(Y - 0.05, 0, 0), [(-0.75, -2.95), (0.75, -2.95), (0.75, 0.3), (0.45, 0.15), (0.1, 0.38), (-0.3, 0.17), (-0.75, 0.36)], 0.4, 0.05)
+    p.slab("Accent", drawer, box(-0.75, -0.42, 0.75, 0.34, 0.06), 1.13, 0.05)
+    # The customs seal: a dark octagon that sets it apart from the stripe, and a disc cut in two with light in the cut.
+    seal = front(Y + 0.3, 0, -1.3)
+    ring = [(math.cos(math.pi / 4 * i + math.pi / 8) * 1.62, math.sin(math.pi / 4 * i + math.pi / 8) * 1.62) for i in range(8)]
+    p.slab("Hardware", seal, ring, 0.3, 0.08)
+    p.band("Detail", seal, ring, 0.06, 0.24, 0.26, 0.14)
+    cut = seal @ Matrix.Rotation(math.radians(38), 4, "Z")
+    p.slab("Glow", cut, box(-0.98, -0.12, 0.98, 0.12, 0.04), 0.36, 0.02)
+    for turn in (0, math.pi):
+        half = [(math.cos(math.pi / 14 * i) * 1.05, 0.12 + math.sin(math.pi / 14 * i) * 0.95) for i in range(15)]
+        p.slab("Accent", cut @ Matrix.Rotation(turn, 4, "Z"), half, 0.5, 0.08)
     # Feet, handles, and the handcuff.
     for a in (1, -1):
         p.slab("Hardware", flat(a * 4.2, 0, -4.7), box(-0.9, -3.2, 0.9, 3.2, 0.3), 0.6, 0.12)
