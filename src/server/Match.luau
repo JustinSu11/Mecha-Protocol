@@ -175,6 +175,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 	local function startLaunch()
 		launched = false
 		failed = false
+		MatchPay.begin(Players:GetPlayers())
 		local squads: { ArenaLaunch.Squad } = {}
 		local riders: { [Model]: { ArenaLaunch.Rider } } = {}
 		for _, entry in findAboard(airlocks) do
@@ -188,7 +189,6 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			local save = PlayerData.get(player)
 			launchedWith[player] = if save then save.builds[save.selected] else nil
 			mech:SetAttribute("InMatch", true)
-			MatchPay.forget(player)
 			MoveGuard.pause(mech)
 			local together = riders[entry.airlock]
 			if not together then
@@ -394,6 +394,10 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			end
 		end
 		claims = ReadyCheck.update(claims, standing)
+		local shutOut: { [Player]: boolean } = {}
+		for _, entry in if collecting then findAboard(airlocks) else {} do
+			shutOut[entry.player] = claims[entry.airlock] ~= nil and claims[entry.airlock] ~= entry.squad
+		end
 
 		local ready = 0
 		local isReady: { [number]: boolean } = {}
@@ -471,6 +475,8 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		published:SetAttribute("Alive", alive)
 		for _, player in Players:GetPlayers() do
 			player:SetAttribute("Ready", isReady[Squads.of(player)] == true)
+			-- Someone else was in this airlock first, so standing in it doesn't count.
+			player:SetAttribute("AirlockTaken", if shutOut[player] then true else nil)
 			player:SetAttribute("Squadmates", Squads.mates(player))
 			local mech = Docks.piloted(player)
 			player:SetAttribute("PowerLimit", if mech and isTooStrong(mech, limit) then limit else nil)

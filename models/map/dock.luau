@@ -387,7 +387,9 @@ return function(dock, meshes, ids, plan, options)
 			local light = Instance.new("SpotLight")
 			light.Face = Enum.NormalId.Front
 			light.Color = LAMP
-			light.Brightness = 7
+			-- Three of them meet on each side of the mech. Any brighter, and white cubes lose their plate lines there, at 7
+			-- on a cloudy day and at 4 in the floodlit night, whose exposure is higher.
+			light.Brightness = 2
 			light.Range = 120
 			light.Angle = 70
 			light.Shadows = index == 1

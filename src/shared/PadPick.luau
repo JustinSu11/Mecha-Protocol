@@ -24,8 +24,8 @@ function PadPick.of(spots: { Spot }, last: { x: number, y: number }?): number?
 			best = if far < otherFar then at else best
 		elseif math.abs(spot.y - other.y) > LINE then
 			best = if spot.y < other.y then at else best
-		elseif spot.x < other.x then
-			best = at
+		else
+			best = if spot.x < other.x then at else best
 		end
 	end
 	return best
