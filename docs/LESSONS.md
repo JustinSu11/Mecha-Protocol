@@ -127,13 +127,13 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** by eye: the [model critique](models/README.md), question 6.
 - **Repeats:** 0
 
-### L8. No two parts share an effect
+### L8. Parts of one set share an effect, different sets never do
 
-- **Meant:** Reused effects look cheap and careless.
+- **Meant:** Effects that repeat for no reason look cheap and careless. A set is the reason: its parts belong together, and players should see that. Until 2026-12-22 the rule was that no two parts share one.
 - **Sure:** yes
-- **Do:** Design each part's glow and movement from what that part is.
-- **From:** Justin, 2026-12-19
-- **Check:** by eye: the [model critique](models/README.md), question 5.
+- **Do:** Look up the part's set in [sets.md](references/effects/sets.md) and use its effect. A new set needs its own color and its own movement.
+- **From:** Justin, 2026-12-22
+- **Check:** `tests/auras.luau`
 - **Repeats:** 0
 
 ### L9. Parts look like pieces of a real giant robot

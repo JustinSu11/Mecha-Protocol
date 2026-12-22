@@ -1,0 +1,59 @@
+--!strict
+-- The named sets of docs/references/effects/sets.md: every part of grades 7 to 12 is in exactly one of 30 sets, five in each
+-- grade and seven parts in each, and a set has a way to move and a weapon.
+local fs = require("@lune/fs")
+
+local Parts = require("../src/shared/Parts")
+local Sets = require("../src/shared/Sets")
+
+local MOVES = { "Leg", "ReverseLeg", "QuadLeg", "SpiderLeg", "SkateLeg", "Wheel", "Track", "HoverPad" }
+-- stylua: ignore
+local WEAPONS = {
+	"Cannon", "MachineGun", "Railgun", "Scattergun", "Launcher", "Mortar", "Flak", "Missile", "Seeker", "Drone", "RepairBeam",
+	"Blade", "Fist", "Emp", "RamPlate",
+}
+
+local perGrade: { [number]: number } = {}
+local names: { [string]: boolean } = {}
+local rows: { [string]: string } = {}
+for line in string.gmatch(fs.readFile("docs/references/effects/sets.md"), "[^\r\n]+") do
+	local name, parts = string.match(line, "^| ([^|]+) | [^|]+ | ([^|]+) |$")
+	if name and parts then
+		rows[name] = `, {parts},`
+	end
+end
+for _, set in Sets.list do
+	assert(not names[set.name], `Two sets are called {set.name}`)
+	names[set.name] = true
+	perGrade[set.grade] = (perGrade[set.grade] or 0) + 1
+	assert(#set.kinds == 7, `{set.name} doesn't have seven parts`)
+	local moves, weapons = 0, 0
+	for _, kind in set.kinds do
+		moves += if table.find(MOVES, kind) then 1 else 0
+		weapons += if table.find(WEAPONS, kind) then 1 else 0
+	end
+	assert(moves > 0 and weapons > 0, `{set.name} needs a way to move and a weapon`)
+	assert(rows[set.name], `{set.name} is missing in docs/references/effects/sets.md`)
+end
+for grade = 7, 12 do
+	assert(perGrade[grade] == 5, `Grade {grade} needs five sets`)
+end
+
+local count = 0
+for id, part in Parts.list do
+	local inSets = 0
+	for _, set in Sets.list do
+		inSets += if set.grade == part.grade and table.find(set.kinds, Parts.jobs[id]) then 1 else 0
+	end
+	assert(inSets == (if part.grade >= 7 then 1 else 0), `{id} is in {inSets} sets`)
+	if part.grade >= 7 then
+		count += 1
+		local set = Sets.of[id]
+		assert(
+			string.find(rows[set.name], `, {part.name},`, 1, true),
+			`{part.name} is missing in the row of {set.name}`
+		)
+	end
+end
+assert(count == 210)
+print("ok: 210 parts in 30 named sets, each with a way to move and a weapon")

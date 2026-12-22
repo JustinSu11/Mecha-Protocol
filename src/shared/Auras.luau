@@ -1,9 +1,11 @@
 --!strict
 -- The aura that shows how rare a part is, from grade 7 up: flames, sparks and, from grade 10 up, floating shards of armor and
 -- a ring on the ground.
+-- Parts of one set share their aura, and `Sets.luau` has its colors and movement. This file fits it to each kind of part.
 -- Justin approved how strong they are on 2026-12-22, see docs/references/mech-look/README.md. The colors and numbers are
 -- Claude's choices, for Danny's agent to judge. `src/client/PartAuras.luau` plays them. Sizes are in studs.
 local Parts = require("./Parts")
+local Sets = require("./Sets")
 
 local Auras = {}
 
@@ -26,6 +28,9 @@ export type Stream = {
 	clear: number,
 	-- What is left on phones and further away, at `LIGHT_RATE` of its particles.
 	light: boolean?,
+	-- Above 0 it is thin and upright. `spin` is degrees a second.
+	tall: number?,
+	spin: number?,
 }
 export type Aura = {
 	-- The piece it follows, and the box it comes out of: its middle and size, seen from the part's middle. A part whose
@@ -41,6 +46,8 @@ export type Aura = {
 	ring: { color: { number }, wide: number, middle: { number } }?,
 	-- Shards of the part's own armor that hang in the air past its tip: the middle and the size of each.
 	shards: { Shard },
+	-- The seconds between two flares, if it doesn't burn all the time.
+	beat: number?,
 }
 export type Shard = { middle: { number }, size: { number }, lean: number }
 
@@ -58,7 +65,7 @@ local SHARDS: { Shard } = {
 	{ middle = { -13, 32.2, -0.3 }, size = { 1.5, 2.8, 0.8 }, lean = 24 },
 }
 
-type Colors = { body: { number }, hot: { number }, dark: { number }, spark: { number } }
+type Colors = { body: { number }, hot: { number } }
 
 -- Over the tail of a long gun, smaller toward its end.
 local GUN_SHARDS: { Shard } = {
@@ -95,158 +102,77 @@ local function leg(colors: Colors, streams: { Stream }, ring: boolean): Aura
 	}
 end
 
-local function stream(
-	layer: number,
-	puff: "Fire" | "Smoke" | "Spark",
-	color: { number },
-	rate: number,
-	lasts: number,
-	size: { number },
-	pace: { number },
-	shine: number,
-	clear: number,
-	light: boolean?
-): Stream
+local WHITE = { 255, 255, 255 }
+local function mix(from: { number }, to: { number }, share: number): { number }
+	local mixed = {}
+	for i = 1, 3 do
+		mixed[i] = math.round(from[i] + (to[i] - from[i]) * share)
+	end
+	return mixed
+end
+
+local function stream(layer: number, color: { number }, move: Sets.Move, scale: number): Stream
 	return {
 		layer = layer,
-		puff = puff,
+		puff = move.puff,
 		color = color,
-		rate = rate,
-		lasts = lasts,
-		from = size[1],
-		to = size[2],
-		rise = pace[1],
-		fall = pace[2],
-		shine = shine,
-		clear = clear,
-		light = light,
+		rate = move.rate,
+		lasts = move.lasts,
+		from = move.from * scale,
+		to = move.to * scale,
+		rise = move.rise * scale,
+		fall = move.fall * scale,
+		shine = move.shine,
+		clear = move.clear,
+		light = if layer == 2 then true else nil,
+		tall = move.tall,
+		spin = move.spin,
 	}
 end
 
-local ELEPHANT: Colors =
-	{ body = { 255, 120, 45 }, hot = { 255, 205, 130 }, dark = { 70, 24, 12 }, spark = { 255, 190, 90 } }
-local MOUNTAIN: Colors =
-	{ body = { 60, 220, 190 }, hot = { 190, 255, 240 }, dark = { 14, 58, 52 }, spark = { 150, 255, 225 } }
-local TECTONIC: Colors =
-	{ body = { 255, 85, 20 }, hot = { 255, 180, 70 }, dark = { 38, 22, 20 }, spark = { 255, 140, 40 } }
-local MAMMOTH: Colors =
-	{ body = { 175, 225, 250 }, hot = { 235, 250, 255 }, dark = { 58, 82, 102 }, spark = { 245, 252, 255 } }
-local TEMPLE: Colors =
-	{ body = { 80, 190, 255 }, hot = { 190, 245, 255 }, dark = { 16, 44, 110 }, spark = { 255, 215, 120 } }
-local HORSEMAN: Colors =
-	{ body = { 205, 245, 165 }, hot = { 240, 255, 225 }, dark = { 24, 20, 28 }, spark = { 215, 235, 190 } }
+-- The layers of a set's aura. Behind the body are a darker, bigger copy of it and the smoke that it ends in.
+local function streamsOf(set: Sets.Set, scale: number): { Stream }
+	local body, dark = set.body, mix({ 0, 0, 0 }, set.color, 0.2)
+	local copy = table.clone(body)
+	copy.rate, copy.from, copy.to = body.rate * 0.5, body.from * 1.35, body.to * 1.4 + 1
+	copy.shine, copy.clear = 0, 0.55
+	local tail: Sets.Move = {
+		puff = "Smoke",
+		rate = 2,
+		lasts = 2,
+		from = body.from * 0.7,
+		to = body.from * 1.8,
+		rise = 9,
+		fall = 0,
+		shine = 0,
+		clear = 0.75,
+	}
+	return {
+		stream(2, set.color, body, scale),
+		stream(3, dark, copy, scale),
+		stream(4, mix(set.color, WHITE, 0.55), set.streak, scale),
+		stream(6, set.spark, set.bits, scale),
+		stream(7, dark, tail, scale),
+	}
+end
 
-local DECREE: Colors =
-	{ body = { 255, 70, 50 }, hot = { 255, 170, 130 }, dark = { 60, 14, 20 }, spark = { 255, 150, 90 } }
-local ENGINE: Colors =
-	{ body = { 235, 225, 205 }, hot = { 255, 205, 110 }, dark = { 44, 46, 46 }, spark = { 255, 190, 70 } }
-local STORM: Colors =
-	{ body = { 95, 230, 255 }, hot = { 225, 250, 255 }, dark = { 16, 48, 60 }, spark = { 190, 245, 255 } }
-local LIGHT: Colors =
-	{ body = { 255, 205, 110 }, hot = { 255, 240, 200 }, dark = { 72, 44, 18 }, spark = { 255, 225, 150 } }
-local ORGAN: Colors =
-	{ body = { 140, 225, 255 }, hot = { 225, 248, 255 }, dark = { 24, 56, 120 }, spark = { 255, 210, 105 } }
-local NOTHING: Colors =
-	{ body = { 175, 120, 255 }, hot = { 230, 210, 255 }, dark = { 18, 12, 30 }, spark = { 205, 160, 255 } }
+-- Only kinds of parts that have a model in the approved look. Add a kind here when its models are in. The second number is
+-- how big its flames are next to those of a leg.
+local SHAPES: { [string]: { fit: (Colors, { Stream }, boolean) -> Aura, scale: number } } = {
+	QuadLeg = { fit = leg, scale = 1 },
+	Railgun = { fit = gun, scale = 0.72 },
+}
 
-Auras.list = {
-	-- A light flame with embers that rise off the seams.
-	WarlordQuadLeg = leg(ELEPHANT, {
-		stream(2, "Fire", ELEPHANT.body, 12, 0.8, { 4.5, 1 }, { 16, 0 }, 0.9, 0.35, true),
-		stream(3, "Fire", ELEPHANT.dark, 6, 0.9, { 6, 2 }, { 14, 0 }, 0, 0.6),
-		stream(4, "Fire", ELEPHANT.hot, 4, 0.6, { 2, 0.3 }, { 30, 0 }, 1, 0.3),
-		stream(6, "Spark", ELEPHANT.spark, 7, 1.4, { 0.7, 0 }, { 13, 0 }, 1, 0),
-		stream(7, "Smoke", ELEPHANT.dark, 2, 1.8, { 3, 7 }, { 10, 0 }, 0, 0.75),
-	}, false),
-	-- A cold green flame that hangs in the air, and grains that hardly rise.
-	ColossusQuadLeg = leg(MOUNTAIN, {
-		stream(2, "Fire", MOUNTAIN.body, 9, 1.4, { 5, 1.5 }, { 7, 0 }, 0.8, 0.45, true),
-		stream(3, "Smoke", MOUNTAIN.dark, 4, 1.6, { 6, 4 }, { 6, 0 }, 0, 0.65),
-		stream(4, "Fire", MOUNTAIN.hot, 3, 1, { 1.6, 0.3 }, { 18, 0 }, 1, 0.35),
-		stream(6, "Spark", MOUNTAIN.spark, 6, 2.4, { 0.8, 0.2 }, { 3, 0 }, 1, 0),
-		stream(7, "Smoke", MOUNTAIN.body, 2, 2.2, { 3, 8 }, { 4, 0 }, 0.3, 0.8),
-	}, false),
-	-- Short, violent flames, and drops of lava that jump out and fall.
-	CataclysmQuadLeg = leg(TECTONIC, {
-		stream(2, "Fire", TECTONIC.body, 18, 0.5, { 5.5, 1 }, { 22, 0 }, 0.9, 0.3, true),
-		stream(3, "Smoke", TECTONIC.dark, 6, 1.2, { 5, 8 }, { 14, 0 }, 0, 0.55),
-		stream(4, "Fire", TECTONIC.hot, 6, 0.4, { 2.2, 0.3 }, { 42, 0 }, 1, 0.25),
-		stream(6, "Spark", TECTONIC.spark, 10, 1.1, { 1, 0.2 }, { 26, 60 }, 1, 0),
-		stream(7, "Smoke", TECTONIC.dark, 3, 2, { 4, 10 }, { 9, 0 }, 0, 0.7),
-	}, false),
-	-- Freezing mist that rolls down to the ground, with snow in it.
-	ExtinctionQuadLeg = leg(MAMMOTH, {
-		stream(2, "Smoke", MAMMOTH.body, 14, 1.8, { 5, 9 }, { 1, 7 }, 0.6, 0.6, true),
-		stream(3, "Smoke", MAMMOTH.dark, 6, 1.8, { 7, 11 }, { 1, 6 }, 0, 0.72),
-		stream(4, "Fire", MAMMOTH.hot, 9, 0.9, { 3.5, 0.6 }, { 24, 0 }, 1, 0.4),
-		stream(6, "Spark", MAMMOTH.spark, 14, 2.2, { 0.8, 0.3 }, { 4, 6 }, 1, 0),
-		stream(7, "Smoke", MAMMOTH.body, 4, 2.6, { 6, 13 }, { 0, 5 }, 0.2, 0.8),
-	}, true),
-	-- The full blue flame of the approved row, with golden sparks.
-	GodQuadLeg = leg(TEMPLE, {
-		stream(2, "Fire", TEMPLE.body, 26, 1, { 7, 1.5 }, { 24, 0 }, 0.9, 0.3, true),
-		stream(3, "Fire", TEMPLE.dark, 12, 1.1, { 9, 3 }, { 21, 0 }, 0, 0.5),
-		stream(4, "Fire", TEMPLE.hot, 10, 0.8, { 3, 0.4 }, { 44, 0 }, 1, 0.25),
-		stream(6, "Spark", TEMPLE.spark, 14, 1.8, { 1, 0 }, { 14, 0 }, 1, 0),
-		stream(7, "Smoke", TEMPLE.body, 3, 1.8, { 4, 9 }, { 18, 0 }, 0.4, 0.8),
-	}, true),
-	-- A pale corpse light inside black smoke, and ash that drifts.
-	ForbiddenQuadLeg = leg(HORSEMAN, {
-		stream(2, "Fire", HORSEMAN.body, 20, 0.9, { 6, 1 }, { 20, 0 }, 0.8, 0.35, true),
-		stream(3, "Smoke", HORSEMAN.dark, 14, 1.6, { 7, 12 }, { 13, 0 }, 0, 0.4),
-		stream(4, "Fire", HORSEMAN.hot, 9, 0.6, { 2.4, 0.2 }, { 50, 0 }, 1, 0.3),
-		stream(6, "Smoke", HORSEMAN.spark, 10, 2, { 0.6, 0.4 }, { 6, 2 }, 0.3, 0.2),
-		stream(7, "Smoke", HORSEMAN.dark, 3, 2.6, { 6, 14 }, { 8, 0 }, 0, 0.65),
-	}, true),
-	-- Decree: a low red flame, and embers like burning scraps of paper that tumble up.
-	WarlordRailgun = gun(DECREE, {
-		stream(2, "Fire", DECREE.body, 12, 0.7, { 3.6, 0.8 }, { 12, 0 }, 0.9, 0.35, true),
-		stream(3, "Fire", DECREE.dark, 6, 0.8, { 4.8, 1.6 }, { 11, 0 }, 0, 0.6),
-		stream(4, "Fire", DECREE.hot, 4, 0.5, { 1.6, 0.3 }, { 24, 0 }, 1, 0.3),
-		stream(6, "Spark", DECREE.spark, 7, 1.7, { 0.9, 0.2 }, { 9, 0 }, 1, 0),
-		stream(7, "Smoke", DECREE.dark, 2, 1.8, { 2.5, 6 }, { 9, 0 }, 0, 0.75),
-	}, false),
-	-- Spine of the Mountain: white steam in puffs, and sparks out of the firebox.
-	ColossusRailgun = gun(ENGINE, {
-		stream(2, "Smoke", ENGINE.body, 9, 1.5, { 2.5, 6 }, { 12, 0 }, 0.35, 0.5, true),
-		stream(3, "Smoke", ENGINE.dark, 5, 1.6, { 3.5, 7 }, { 11, 0 }, 0, 0.6),
-		stream(4, "Fire", ENGINE.hot, 5, 0.5, { 1.8, 0.3 }, { 20, 0 }, 1, 0.3),
-		stream(6, "Spark", ENGINE.spark, 7, 1.2, { 0.7, 0.1 }, { 16, 14 }, 1, 0),
-		stream(7, "Smoke", ENGINE.body, 2, 2.4, { 4, 9 }, { 9, 0 }, 0.2, 0.8),
-	}, false),
-	-- Stormline: short cold flashes, and spray that the storm throws up and that falls back.
-	CataclysmRailgun = gun(STORM, {
-		stream(2, "Fire", STORM.body, 18, 0.45, { 4, 0.8 }, { 18, 0 }, 0.9, 0.35, true),
-		stream(3, "Smoke", STORM.dark, 7, 1.3, { 4, 8 }, { 8, 0 }, 0, 0.55),
-		stream(4, "Fire", STORM.hot, 8, 0.25, { 1.8, 0.2 }, { 40, 0 }, 1, 0.2),
-		stream(6, "Spark", STORM.spark, 11, 1, { 0.7, 0.2 }, { 22, 52 }, 1, 0),
-		stream(7, "Smoke", STORM.dark, 3, 1.9, { 4, 9 }, { 6, 0 }, 0, 0.7),
-	}, false),
-	-- Last Light: a slow golden glow that hangs over the plates, with motes that take long to go out.
-	ExtinctionRailgun = gun(LIGHT, {
-		stream(2, "Fire", LIGHT.body, 15, 1.4, { 4.5, 1.2 }, { 10, 0 }, 0.9, 0.4, true),
-		stream(3, "Smoke", LIGHT.dark, 8, 1.6, { 5, 8 }, { 8, 0 }, 0, 0.6),
-		stream(4, "Fire", LIGHT.hot, 8, 0.9, { 2, 0.3 }, { 26, 0 }, 1, 0.35),
-		stream(6, "Spark", LIGHT.spark, 13, 2.4, { 0.9, 0 }, { 6, 0 }, 1, 0),
-		stream(7, "Smoke", LIGHT.body, 3, 2.2, { 3, 8 }, { 8, 0 }, 0.3, 0.8),
-	}, true),
-	-- Judgment Bolt: a pale blue flame that stands straight like organ pipes, with golden sparks.
-	GodRailgun = gun(ORGAN, {
-		stream(2, "Fire", ORGAN.body, 24, 0.9, { 5, 1 }, { 20, 0 }, 0.9, 0.3, true),
-		stream(3, "Fire", ORGAN.dark, 12, 1, { 6.5, 2 }, { 18, 0 }, 0, 0.5),
-		stream(4, "Fire", ORGAN.hot, 12, 0.7, { 2, 0.3 }, { 42, 0 }, 1, 0.25),
-		stream(6, "Spark", ORGAN.spark, 14, 1.8, { 0.9, 0 }, { 12, 0 }, 1, 0),
-		stream(7, "Smoke", ORGAN.body, 3, 1.8, { 3, 8 }, { 15, 0 }, 0.4, 0.8),
-	}, true),
-	-- Null Lance: violet fire inside black smoke, and specks that sink into nothing.
-	ForbiddenRailgun = gun(NOTHING, {
-		stream(2, "Fire", NOTHING.body, 20, 0.8, { 4.5, 0.6 }, { 16, 0 }, 0.8, 0.35, true),
-		stream(3, "Smoke", NOTHING.dark, 14, 1.5, { 5, 9 }, { 9, 0 }, 0, 0.35),
-		stream(4, "Fire", NOTHING.hot, 9, 0.5, { 1.8, 0.2 }, { 40, 0 }, 1, 0.3),
-		stream(6, "Spark", NOTHING.spark, 12, 1.9, { 1, 0 }, { 2, 9 }, 1, 0),
-		stream(7, "Smoke", NOTHING.dark, 3, 2.4, { 5, 11 }, { 7, 0 }, 0, 0.65),
-	}, true),
-} :: { [string]: Aura }
+Auras.list = {} :: { [string]: Aura }
+for id, set in Sets.of do
+	local shape = SHAPES[Parts.jobs[id]]
+	if shape then
+		local colors = { body = set.color, hot = mix(set.color, WHITE, 0.55) }
+		local aura = shape.fit(colors, streamsOf(set, shape.scale), set.grade >= 10)
+		aura.beat = set.beat
+		Auras.list[id] = aura
+	end
+end
 
 -- How many particles an aura has in the air at most.
 function Auras.puffs(aura: Aura, isLight: boolean): number
