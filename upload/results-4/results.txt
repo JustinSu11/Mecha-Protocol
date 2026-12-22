@@ -1,0 +1,13 @@
+Ram plate gears, 2026-12-22, code from tmp/ram-gears-upload (94446468)
+Upload: 6 meshes, 0 failed (mesh-ids.txt).
+Test in a local copy: PASS
+- One tick a second. Per tick: big gear 12 deg, sides -20, corners -25.7, small ones -27.
+- Main/side and main/corner teeth stay apart at rest and in the video frames of a tick (two of the four corners filmed up close).
+- Small gears and side gears share an axle (x 8.15 and -8.15). Bolts sit in the middle of their gears.
+- tests/ramClock.luau passes.
+Shared place 125952188173765
+- Backup before the ram gears: version 256
+- Ram plate gears no longer touch: version 257
+- Both models: 6 meshes each, Full has 22 bones, identical to the tested ones. The other 544 models: same names and piece counts.
+- Reopened after saving. A second editor had the place open, so this joined the running Team Create session. It was not a cold load of version 257.
+Not published, no version restored. Plugin removed, places closed.
