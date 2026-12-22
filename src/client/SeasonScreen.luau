@@ -424,10 +424,10 @@ function SeasonScreen.start()
 		table.insert(opening, {
 			at = OfferMotion.FIRST + step * LEVEL_AFTER,
 			run = function()
-				local cell = waiting[step]
-				if cell then
-					OfferMotion.pop(cell.scale)
-					OfferMotion.flash(cell.light, OPEN_LIGHT)
+				local shown = waiting[step]
+				if shown then
+					OfferMotion.pop(shown.scale)
+					OfferMotion.flash(shown.light, OPEN_LIGHT)
 				end
 			end,
 		})
@@ -466,15 +466,15 @@ function SeasonScreen.start()
 		end,
 		ready = function()
 			-- Anything the last opening didn't get to.
-			for _, cell in waiting do
-				cell.scale.Scale = 1
+			for _, shown in waiting do
+				shown.scale.Scale = 1
 			end
 			table.clear(waiting)
 			local first, count = inView()
 			for at = first, first + count - 1 do
-				local cell = columns[at].premium
-				cell.scale.Scale = 0
-				table.insert(waiting, cell)
+				local shown = columns[at].premium
+				shown.scale.Scale = 0
+				table.insert(waiting, shown)
 			end
 			for _, skip in skips do
 				BuyButton.hide(skip)
