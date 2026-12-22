@@ -15,6 +15,18 @@ export type Design = { name: string, set: string? }
 
 -- For example: ColossusCannon = { { name = "Second Cannon", set = "Titan" }, { name = "Third Cannon", set = "Glacier" } },
 Designs.list = {
+	JunkFist = { { name = "Oil Drum" }, { name = "Back Hoe" } },
+	SalvageFist = { { name = "Boom Arm" }, { name = "Dig Site" } },
+	StreetFist = { { name = "Side Pipes" }, { name = "Roller Door" } },
+	RiotFist = { { name = "Long Arm" }, { name = "Night Shift" } },
+	MilitaryFist = { { name = "Breakthrough" }, { name = "Double Beam" } },
+	SiegeFist = { { name = "Watchtower" }, { name = "Drop Forge" } },
+	WarlordFist = { { name = "Ivory Hook", set = "Elephant Guard" }, { name = "Night Claw", set = "Night Raid" } },
+	ColossusFist = { { name = "Hot Rock", set = "Volcano" }, { name = "Ice Pick", set = "Glacier" } },
+	CataclysmFist = { { name = "Fire Whip", set = "Firestorm" }, { name = "Hurricane Hook", set = "Hurricane" } },
+	ExtinctionFist = { { name = "Rib Breaker", set = "Fossil" }, { name = "Harvest", set = "Reaper" } },
+	GodFist = { { name = "Wing Beat", set = "Heaven's Gate" }, { name = "High Noon", set = "Sunrise" } },
+	ForbiddenFist = { { name = "Night Terror", set = "Nightmare" }, { name = "Gravity Well", set = "Event Horizon" } },
 	JunkQuadLeg = { { name = "Radiator Leg" }, { name = "Boiler Leg" } },
 	SalvageQuadLeg = { { name = "Shock Tower" }, { name = "Lattice Boom" } },
 	StreetQuadLeg = { { name = "Dumpster" }, { name = "Front Steps" } },

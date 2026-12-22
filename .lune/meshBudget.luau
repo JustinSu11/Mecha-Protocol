@@ -10,7 +10,7 @@ local MeshBudget = {}
 
 export type Report = { triangles: number, meshes: number, problems: { string } }
 
--- The most meshes in a part model. Legs bend and the wheels of tracks turn, so they may have more.
+-- The most meshes in a part model. Legs and arms bend and the wheels of tracks turn, so they may have more.
 local PART, LEG, TRACK = 6, 15, 12
 
 -- Map pieces, by the folder they are in.
@@ -37,12 +37,14 @@ function MeshBudget.limit(path: string): number?
 		return if id and Crates.list[id] then PART else nil
 	end
 	local id = string.match(path, "^parts/([^/]+)%.glb$")
+	-- An arm for the left of a mech is the mirror image of the one for the right.
+	id = id and (string.match(id, "^(%a+Fist%d?)Left$") or id)
 	local part = id and Parts.list[id]
 	if not part then
 		return nil
 	end
 	local job = Parts.jobs[id]
-	return if LegSkin.JOBS[job] then LEG elseif job == "Track" then TRACK else PART
+	return if LegSkin.JOBS[job] or job == "Fist" then LEG elseif job == "Track" then TRACK else PART
 end
 
 -- A .glb is a 12 byte header, then chunks. The first chunk is JSON that describes the whole model.

@@ -138,7 +138,8 @@ local function share(skin: Model, name: string, usual: number): number
 	return if typeof(own) == "number" and own > 0 and own < 1 then own else usual
 end
 
-local function carrier(block: BasePart, root: BasePart, name: string, joint: string): BasePart
+-- A hidden part that carries one piece of a model. Turning its `joint` turns the piece around the root.
+function LegSkin.carrier(block: BasePart, root: BasePart, name: string, joint: string): BasePart
 	local part = Instance.new("Part")
 	part.Name = name
 	part.Size = Vector3.one * CARRIER
@@ -156,6 +157,27 @@ local function carrier(block: BasePart, root: BasePart, name: string, joint: str
 	-- Next to the model, not inside it, so it is never taken off as a small piece of a distant mech.
 	part.Parent = block
 	return part
+end
+
+-- A model comes welded together as one. This takes it apart, so every piece can be held by its own part.
+function LegSkin.loosen(skin: Model)
+	for _, item in skin:GetDescendants() do
+		if item:IsA("JointInstance") or item:IsA("WeldConstraint") then
+			item:Destroy()
+		end
+	end
+end
+
+-- Not a WeldConstraint, so a piece that was taken off a distant mech comes back in the right place.
+function LegSkin.hold(base: BasePart, pieces: { BasePart })
+	for _, piece in pieces do
+		local weld = Instance.new("Weld")
+		weld.Name = "Hold"
+		weld.Part0 = base
+		weld.Part1 = piece
+		weld.C0 = base.CFrame:ToObjectSpace(piece.CFrame)
+		weld.Parent = piece
+	end
 end
 
 -- `root` is the part of the model that is joined to the block. Call this before the block goes into the world.
@@ -187,24 +209,14 @@ function LegSkin.split(block: BasePart, skin: Model, root: BasePart, job: string
 	if #thigh == 0 or #shin == 0 then
 		return
 	end
-	-- The model came welded together as one. Every piece gets held by its own part of the leg instead.
-	for _, item in skin:GetDescendants() do
-		if item:IsA("JointInstance") or item:IsA("WeldConstraint") then
-			item:Destroy()
-		end
-	end
+	LegSkin.loosen(skin)
 	local wheels = 0
 	local function hold(base: BasePart, pieces: { BasePart })
+		LegSkin.hold(base, pieces)
 		for _, piece in pieces do
-			-- Not a WeldConstraint, so a piece that was taken off a distant mech comes back in the right place.
-			local weld = Instance.new("Weld")
-			weld.Name = "Hold"
-			weld.Part0 = base
-			weld.Part1 = piece
-			weld.C0 = base.CFrame:ToObjectSpace(piece.CFrame)
-			weld.Parent = piece
 			-- A wheel in the foot of a skating leg. Walk rolls it around its own left to right line.
-			if piece:GetAttribute("Roller") == true then
+			local weld = piece:FindFirstChild("Hold")
+			if piece:GetAttribute("Roller") == true and weld and weld:IsA("Weld") then
 				wheels += 1
 				weld:SetAttribute("Rest", weld.C0)
 				local link = Instance.new("ObjectValue")
@@ -215,10 +227,10 @@ function LegSkin.split(block: BasePart, skin: Model, root: BasePart, job: string
 		end
 	end
 	hold(root, thigh)
-	hold(carrier(block, root, "Shin", "Knee"), shin)
+	hold(LegSkin.carrier(block, root, "Shin", "Knee"), shin)
 	block:SetAttribute("Knee", knee)
 	if #foot > 0 then
-		hold(carrier(block, root, "Foot", "Ankle"), foot)
+		hold(LegSkin.carrier(block, root, "Foot", "Ankle"), foot)
 		block:SetAttribute("Ankle", ankle)
 	end
 end

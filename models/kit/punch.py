@@ -89,6 +89,13 @@ def joints():
     return {"Upper": shoulder, "Fore": elbow, "Hand": wrist @ Matrix.Scale(HAND, 4)}
 
 
+def left(objects):
+    """Turns a finished arm into the one for the left of a mech: its mirror image."""
+    for o in objects:
+        o.data.transform(Matrix.Scale(-1, 4, (1, 0, 0)))
+        o.data.flip_normals()
+
+
 def arm(name, grade, design):
     p = Part(name, (24, 30, 76), seed=grade * 10 + design)
     makers = {"Upper": upper, "Fore": fore, "Hand": hand}

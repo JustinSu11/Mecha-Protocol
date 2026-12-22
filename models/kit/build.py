@@ -1,5 +1,7 @@
 """Builds a part and its sheet: blender --background --factory-startup --python models/kit/build.py -- <part ID> <out folder> [check]
 
+An arm that punches also needs its mirror image for the left of a mech: build that with `Left` after its ID.
+
 Writes <out>/parts/<ID>.glb, a big picture of each view, and the sheet <out>/<ID>.jpg. Only the sheet belongs in the repo,
 in docs/models/. With `check` it skips the pictures. It names every piece that touches nothing: fix those, unless floating is
 the idea. Light, camera and paint are the same for every part, so don't change them for one model.
@@ -15,6 +17,7 @@ import numpy as np
 from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from kit import punch  # noqa: E402
 from kit.grades import LOOKS  # noqa: E402
 
 VIEWS = {
@@ -197,13 +200,16 @@ def main():
     out = os.path.abspath(out)
     os.makedirs(os.path.join(out, "parts"), exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    module = importlib.import_module(f"parts.{name}")
+    is_left = "Fist" in name and name.endswith("Left")
+    module = importlib.import_module(f"parts.{name.removesuffix('Left') if is_left else name}")
     part = module.build()
     for far in (False, True):
         loose = part.loose(far)
         if loose:
             print("KIT loose pieces", "without Detail:" if far else "in full:", loose)
     objects, removed = part.finish()
+    if is_left:
+        punch.left(objects)
     look = LOOKS[module.GRADE]
     if hasattr(module, "COLORS"):
         # A part with a theme of its own brings its own starting colors: Primary, Secondary, Accent, Hardware and Detail.

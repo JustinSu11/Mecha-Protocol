@@ -180,6 +180,17 @@ local function component(v: Vec, axis: string): number
 	return if axis == "x" then v.x elseif axis == "y" then v.y else v.z
 end
 
+-- Whether a part is an arm that punches. It always hangs down and faces forward, however it is turned.
+local function isArm(part: Parts.Part): boolean
+	return part.gun ~= nil and part.gun.punch == true
+end
+
+-- Whether a part can sit on side number `face` of another. Arms only go on the left and the right, like shoulders.
+function MechLayout.goesOn(id: string, face: number): boolean
+	local side = BuildRules.FACES[face]
+	return not isArm(partOf(id)) or side == "Left" or side == "Right"
+end
+
 -- Where a part goes on the grid and which cells it takes. It sits on the side of the cell below `cell`, the way `face`
 -- points, turned `turns` quarter turns. Every cell it reaches by more than half is its own, at least one each way.
 -- Across that side, a part wider than one cell grows toward its own right, top or front, so turning it moves it.
@@ -196,7 +207,9 @@ local function spotOn(
 	local from = FACES[part.mount]
 	local to = vec(-out.x, -out.y, -out.z)
 	local right, up, back = turn(FACES.Right, from, to), turn(FACES.Top, from, to), turn(FACES.Back, from, to)
-	for _ = 1, turns or 0 do
+	local hangs = isArm(part) and out.y == 0 and out.z == 0
+	-- On the left, half a turn makes its front the front of the mech. Its model stands upright there, see `Barrel.roll`.
+	for _ = 1, if hangs then (if out.x < 0 then 2 else 0) else turns or 0 do
 		right = add(cross(out, right), out, dot(out, right))
 		up = add(cross(out, up), out, dot(out, up))
 		back = add(cross(out, back), out, dot(out, back))
@@ -225,8 +238,14 @@ local function spotOn(
 			-- forward past the cube it sits on.
 			local grow = component(right, axis) + component(up, axis) - component(back, axis)
 			step = if grow < 0 then -1 else 1
-			middle += step * (count - 1) * size / 2
 			first = component(cell, axis)
+			if hangs then
+				-- Its shoulder is at the cell it was put on, one below its top and one in front of its back.
+				step = -1
+				first += 1
+				middle += size
+			end
+			middle += step * (count - 1) * size / 2
 		end
 		spans[axis] = { first, step, count }
 		if axis == "x" then
@@ -427,7 +446,7 @@ function MechLayout.tidy(build: BuildRules.Build): (BuildRules.Build, number)
 	if not BuildRules.onGrid(build) then
 		return build, 0
 	end
-	-- A part in a taken cell goes, earlier parts first.
+	-- A part in a taken cell goes, earlier parts first, and so does an arm that isn't on a side.
 	local kept: BuildRules.Build = {}
 	local taken: { [string]: boolean } = {}
 	for _, placed in build do
@@ -437,7 +456,7 @@ function MechLayout.tidy(build: BuildRules.Build): (BuildRules.Build, number)
 			for _, c in cells do
 				free = free and not taken[cellKey(c)]
 			end
-			if free then
+			if free and MechLayout.goesOn(placed.id, placed.face) then
 				for _, c in cells do
 					taken[cellKey(c)] = true
 				end
@@ -567,7 +586,7 @@ function MechLayout.fromCoarse(build: BuildRules.Build): (BuildRules.Build, numb
 	local owner: { [string]: number } = {}
 	for index, placed in build do
 		local cell, face = placed.cell, placed.face
-		if cell and face and partOf(placed.id) and partOf(placed.id).mount then
+		if cell and face and partOf(placed.id) and partOf(placed.id).mount and MechLayout.goesOn(placed.id, face) then
 			local old = spotOn(partOf(placed.id), cell, face, placed.turn, COARSE, 0)
 			local out = MechLayout.faceOut(face)
 			-- The finer cells near where it was, nearest first. A finer grid shows parts that only just fitted before,
@@ -664,7 +683,7 @@ function MechLayout.toGrid(build: BuildRules.Build): (BuildRules.Build, number)
 						for face = 1, 6 do
 							local out = MechLayout.faceOut(face)
 							local cell = shifted(under, out)
-							if not taken[cellKey(cell)] then
+							if not taken[cellKey(cell)] and MechLayout.goesOn(placed.id, face) then
 								for turns = 0, 3 do
 									local spot, need = MechLayout.gridSpot(placed.id, cell, face, turns)
 									local free = true

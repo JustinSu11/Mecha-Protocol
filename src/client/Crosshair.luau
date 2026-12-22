@@ -125,7 +125,7 @@ local function check(mech: Model, target: Vector3): (boolean, boolean)
 		local gun = part and part.gun
 		if gun and block:IsA("BasePart") and Parts.jobs[block.Name] == kind then
 			armed = true
-			local near = not gun.punch or (target - block.Position).Magnitude <= gun.range
+			local near = not gun.punch or (target - Barrel.base(block)).Magnitude <= gun.range
 			if near and Barrel.muzzle(mech, block, target) then
 				return true, true
 			end

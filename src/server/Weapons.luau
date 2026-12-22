@@ -14,6 +14,7 @@ local Flak = require(ReplicatedStorage.Shared.Flak)
 local Homing = require(ReplicatedStorage.Shared.Homing)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local Passives = require(ReplicatedStorage.Shared.Passives)
+local Punch = require(ReplicatedStorage.Shared.Punch)
 local Reload = require(ReplicatedStorage.Shared.Reload)
 local Splash = require(ReplicatedStorage.Shared.Splash)
 local WeaponPick = require(ReplicatedStorage.Shared.WeaponPick)
@@ -36,6 +37,9 @@ local flakStacks: { [Model]: { [Instance]: Flak.Stack } } = {}
 local charges: { [BasePart]: Charge.State } = {}
 
 local spreader = Random.new()
+-- When the next arm of each mech may punch.
+local nextPunch: { [Model]: number } = {}
+local landed: ((shot: Barrel.Shot) -> ())? = nil
 -- Hears where a missile from `gun` hit a mech whose shield took only `soaked` of its damage, and the armor the rest.
 local spilled: ((gun: BasePart, at: Vector3, soaked: number) -> ())? = nil
 
@@ -228,8 +232,8 @@ local function indexOf(block: BasePart): number
 end
 
 -- When the trigger goes down, the ready guns of each kind line up and fire one after another, as in Robocraft, instead
--- of all at once. A held trigger keeps them apart, because each keeps its own reload. Fists swing at whatever is near
--- each of them, so they don't take turns.
+-- of all at once. A held trigger keeps them apart, because each keeps its own reload. An arm only punches when something
+-- is near it, so arms wait for each other in `Weapons.fire` instead.
 local function takeTurns(mech: Model, now: number, overclocked: boolean)
 	local kinds: { [string]: { { block: BasePart, gun: Parts.Gun } } } = {}
 	for _, block in mech:GetChildren() do
@@ -308,16 +312,48 @@ function Weapons.aimOf(mech: Model): Vector3?
 	return if at and os.clock() - at < ARMS_UP_FOR and typeof(target) == "Vector3" then target else nil
 end
 
--- Fires every loaded weapon that can aim at `target`, and throws punches at mechs in reach. Returns the shots.
+-- Whether an EMP has switched a mech's weapons off for a moment.
+local function isJammed(mech: Model): boolean
+	local jammed = mech:GetAttribute("JammedUntil")
+	return not Ability.isOver(if typeof(jammed) == "number" then jammed else nil, workspace:GetServerTimeNow())
+end
+
+-- A punch lands at the end of its wind-up, on what the pilot aims at now. It can miss a mech that got away, and an arm
+-- that broke off meanwhile hits nothing.
+local function strike(mech: Model, block: BasePart, range: number, damage: number)
+	local target = mech:GetAttribute("AimAt")
+	if block.Parent ~= mech or mech:GetAttribute("Armed") ~= true or isJammed(mech) or typeof(target) ~= "Vector3" then
+		return
+	end
+	local from = Barrel.base(block)
+	local ray = if Barrel.muzzle(mech, block, target)
+		then Practice.limit(mech, from, (target - from).Unit * range)
+		else nil
+	if not ray then
+		return
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { mech }
+	local hit = workspace:Raycast(from, ray, params)
+	if not hit or not hit.Instance:GetAttribute("Index") then
+		return
+	end
+	local dealt, soaked = MechHealth.hit(hit.Instance, hit.Position, damage, mech, "Punch")
+	if landed then
+		landed({ gun = block, from = from, to = hit.Position, soaked = if dealt > 0 then soaked / dealt else nil })
+	end
+end
+
+-- Fires every loaded weapon that can aim at `target`, and starts a punch at a mech in reach. Returns the shots. Punches land
+-- a moment later, see `Weapons.onPunch`.
 -- A mech can only fire while the server has set its Armed attribute. `press` changes with every press of the trigger.
 function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Shot }
 	local shots: { Barrel.Shot } = {}
 	if mech:GetAttribute("Armed") ~= true then
 		return shots
 	end
-	-- An EMP switched its weapons off for a moment.
-	local jammed = mech:GetAttribute("JammedUntil")
-	if not Ability.isOver(if typeof(jammed) == "number" then jammed else nil, workspace:GetServerTimeNow()) then
+	if isJammed(mech) then
 		return shots
 	end
 	local now = os.clock()
@@ -325,7 +361,8 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 	mech:SetAttribute("AimAt", target)
 	if not triggeredAt[mech] then
 		mech.Destroying:Once(function()
-			firedAt[mech], triggeredAt[mech], holds[mech], flakStacks[mech] = nil, nil, nil, nil
+			firedAt[mech], triggeredAt[mech], holds[mech] = nil, nil, nil
+			flakStacks[mech], nextPunch[mech] = nil, nil
 		end)
 	end
 	triggeredAt[mech] = now
@@ -336,12 +373,12 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 	if held.since == now then
 		takeTurns(mech, now, overclocked)
 	end
-	-- How many guns of each kind the mech still has. Fists swing on their own, so they don't count.
+	-- How many guns of each kind the mech still has.
 	local counts: { [string]: number } = {}
 	for _, block in mech:GetChildren() do
 		local part = Parts.list[block.Name]
 		local job = Parts.jobs[block.Name]
-		if part and part.gun and not part.gun.punch and job and block:IsA("BasePart") then
+		if part and part.gun and job and block:IsA("BasePart") then
 			counts[job] = (counts[job] or 0) + 1
 		end
 	end
@@ -368,10 +405,14 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 		if not gun or not block:IsA("BasePart") or now < readyAt(block) or Parts.jobs[block.Name] ~= firing then
 			continue
 		end
+		-- The arms of a mech take turns.
+		if gun.punch and now < (nextPunch[mech] or 0) then
+			continue
+		end
 		local muzzle = Barrel.muzzle(mech, block, target)
-		-- A punch starts from inside the fist, so it also lands on a mech that the fist already touches.
-		local from = if gun.punch then block.Position else muzzle
-		local ray = from and Practice.limit(mech, from, (target - block.Position).Unit * gun.range)
+		-- A punch starts at the shoulder, so it also lands on a mech that is closer than the fist.
+		local from = if gun.punch then Barrel.base(block) else muzzle
+		local ray = from and Practice.limit(mech, from, (target - Barrel.base(block)).Unit * gun.range)
 		if not muzzle or not from or not ray then
 			stopCharge(block)
 			continue
@@ -403,10 +444,12 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 		end
 		local passive = Passives.of(block.Name)
 		local rate = if passive and passive.name == "Spin-up" then spin else 1
-		local crowd = if gun.punch then 1 else Reload.crowd(counts[Parts.jobs[block.Name]] or 1)
+		local count = counts[Parts.jobs[block.Name]] or 1
+		local crowd = Reload.crowd(count)
 		local length = Reload.time(gun.cooldown, gun.charge, rate / crowd, overclocked)
 		block:SetAttribute("ReadyAt", Reload.next(readyAt(block), now, length))
 		if gun.punch then
+			nextPunch[mech] = Reload.next(nextPunch[mech] or 0, now, Reload.turn(2, count, length))
 			local punches = mech:GetAttribute("Punches")
 			mech:SetAttribute("Punches", (if typeof(punches) == "number" then punches else 0) + 1)
 		end
@@ -414,6 +457,12 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 		if passive and passive.name == "Overpressure" then
 			damage *= firstShot
 			firstShot = 1
+		end
+		if gun.punch then
+			-- It winds up first, and hits whatever is in front of it by then.
+			block:SetAttribute("PunchLands", clock + Punch.WIND)
+			task.delay(Punch.WIND, strike, mech, block, gun.range, damage)
+			continue
 		end
 		for _ = 1, gun.pellets or 1 do
 			local path = if gun.spread then scatter(ray, gun.spread) else ray
@@ -459,8 +508,7 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 					dealt, soaked = MechHealth.hit(hit.Instance, hit.Position, damage * Flak.GROUND_SHARE, mech, "Shot")
 				end
 			elseif hit then
-				dealt, soaked =
-					MechHealth.hit(hit.Instance, hit.Position, damage, mech, if gun.punch then "Punch" else "Shot")
+				dealt, soaked = MechHealth.hit(hit.Instance, hit.Position, damage, mech, "Shot")
 				local left = if gun.pierce then Damage.pierces(damage, dealt, soaked) else 0
 				if gun.pierce and left > 0 then
 					to = pierce(mech, hit, path.Unit, path.Magnitude - hit.Distance, left, gun.pierce) or to
@@ -478,14 +526,17 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 			})
 		end
 	end
-	if #shots > 0 then
-		firedAt[mech] = now
-	end
 	if spent then
+		firedAt[mech] = now
 		mech:SetAttribute("EnergyLeft", energy)
 		mech:SetAttribute("EnergySpentAt", clock)
 	end
 	return shots
+end
+
+-- `run` hears of every punch that landed.
+function Weapons.onPunch(run: (shot: Barrel.Shot) -> ())
+	landed = run
 end
 
 -- `run` hears where a missile hit a mech whose shield took only a part of its damage.

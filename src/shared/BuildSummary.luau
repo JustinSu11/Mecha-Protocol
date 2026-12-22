@@ -46,7 +46,7 @@ function BuildSummary.of(build: BuildRules.Build, owned: { [string]: number }): 
 	for _, placed in build do
 		local job = Parts.jobs[placed.id]
 		local gun = Parts.list[placed.id].gun
-		if job and gun and not gun.punch then
+		if job and gun then
 			guns[job] = (guns[job] or 0) + 1
 		end
 	end
@@ -59,7 +59,7 @@ function BuildSummary.of(build: BuildRules.Build, owned: { [string]: number }): 
 		shield = math.max(shield, part.shield or 0)
 		local gun = part.gun
 		if gun and not gun.mend then
-			local crowd = if gun.punch then 1 else Reload.crowd(guns[Parts.jobs[placed.id]] or 1)
+			local crowd = Reload.crowd(guns[Parts.jobs[placed.id]] or 1)
 			firepower += gun.damage * (gun.pellets or 1) / (Reload.time(
 				gun.cooldown,
 				gun.charge,

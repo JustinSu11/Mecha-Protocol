@@ -154,7 +154,7 @@ def main():
         if file.endswith(".glb"):
             name = file[:-4]
             part = model(name, meshes_of(os.path.join(folder, file)), assets)
-            [muzzle] = constants(name, ("MUZZLE",))
+            [muzzle] = constants(name.removesuffix("Left"), ("MUZZLE",))
             if muzzle:
                 part["muzzle"] = to_gltf(muzzle)
             write(jobs, name, {"part": part})

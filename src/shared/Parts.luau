@@ -551,9 +551,10 @@ local list: { [string]: Part } = {
 		power = 80,
 		health = 350,
 		weight = 30,
-		size = { 16, 16, 16 },
+		-- A whole arm, as tall as a leg is long. It hangs from its shoulder on the side of the mech, see `MechLayout.goesOn`.
+		size = { 24, 76, 30 },
 		gun = { damage = 120, cooldown = 1, range = 70, punch = true },
-		mount = "Back",
+		mount = "Left",
 		snaps = {},
 	},
 	JunkMachineGun = {
