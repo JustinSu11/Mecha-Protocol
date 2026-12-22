@@ -15,7 +15,7 @@ local SquadAlert = {}
 type Invite = { id: number, name: string, ends: number }
 
 local REFRESH_EVERY = 0.2
--- How long a problem, or a yes that worked, stays on the card, in seconds.
+-- How long a problem stays on the card, in seconds.
 local NOTE_TIME = 4
 -- The server keeps an invite open this long. See SquadInvites.
 local OPEN_FOR = 60
@@ -34,7 +34,7 @@ function SquadAlert.start()
 	-- The oldest is the one on the card.
 	local invites: { Invite } = {}
 	local isAnswering = false
-	local note, noteUntil, isProblem = "", 0, false
+	local note, noteUntil = "", 0
 
 	local function update()
 		local isNoted = os.clock() < noteUntil
@@ -59,7 +59,7 @@ function SquadAlert.start()
 			ShopUi.pop(card)
 		end
 		alert.from.Text = if isNoted then note else "Invited you to their squad"
-		alert.from.TextColor3 = if isNoted and isProblem then ShopUi.colors.short else ShopUi.colors.dim
+		alert.from.TextColor3 = if isNoted then ShopUi.colors.short else ShopUi.colors.dim
 		local host = Players:GetPlayerByUserId(invite.id)
 		local tag = host and host:GetAttribute("ClanTag")
 		alert.name.Text = UiText.escape(invite.name)
@@ -84,12 +84,11 @@ function SquadAlert.start()
 		end)
 		isAnswering = false
 		if accept then
-			isProblem = not (sent and worked)
-			UiSounds.result(not isProblem)
-			note = if not isProblem
-				then "You fight together from the next match"
-				elseif sent and type(problem) == "string" then problem
-				else "That didn't work. Try again"
+			UiSounds.result(sent and worked == true)
+		end
+		-- After a yes that worked, the squad's own banner or the ride's countdown takes over.
+		if accept and not (sent and worked) then
+			note = if sent and type(problem) == "string" then problem else "That didn't work. Try again"
 			noteUntil = os.clock() + NOTE_TIME
 			update()
 			task.wait(NOTE_TIME)

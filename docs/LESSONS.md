@@ -127,13 +127,13 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** by eye: the [model critique](models/README.md), question 6.
 - **Repeats:** 0
 
-### L8. No two parts share an effect
+### L8. Parts of one set share an effect, different sets never do
 
-- **Meant:** Reused effects look cheap and careless.
+- **Meant:** Effects that repeat for no reason look cheap and careless. A set is the reason: its parts belong together, and players should see that. Until 2026-12-22 the rule was that no two parts share one.
 - **Sure:** yes
-- **Do:** Design each part's glow and movement from what that part is.
-- **From:** Justin, 2026-12-19
-- **Check:** by eye: the [model critique](models/README.md), question 5.
+- **Do:** Look up the part's set in [sets.md](references/effects/sets.md) and use its effect. A new set needs its own color and its own movement.
+- **From:** Justin, 2026-12-22
+- **Check:** `tests/auras.luau`
 - **Repeats:** 0
 
 ### L9. Parts look like pieces of a real giant robot
@@ -147,12 +147,12 @@ A lesson has a heading with the next free number and these lines:
 
 ### L10. The shape has to match the name
 
-- **Meant:** The first spider leg looked like a plain leg. A player should know the type from the outline alone.
+- **Meant:** The first spider leg looked like a plain leg. A player should know the type from the outline alone. It came back on 2026-12-22, when the new plain legs were the quadruped leg made straight.
 - **Sure:** yes
-- **Do:** Look up how the real thing is built before modeling it, and compare the outline with the neighboring types.
+- **Do:** Look up how the real thing is built before modeling it, and compare the outline with the neighboring types. Never make one type by posing another type's shapes.
 - **From:** Justin, 2026-12-19
 - **Check:** by eye: the [model critique](models/README.md), question 1.
-- **Repeats:** 0
+- **Repeats:** 1
 
 ### L11. Detail must never cause lag
 
@@ -380,7 +380,16 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** `tests/crane.luau`
 - **Repeats:** 0
 
-### L41. Build sounds from real ones
+### L41. Mechs are long clean shells on black joints, and rarity is what glows
+
+- **Meant:** Mech Revolution's mechs are how ours should look, still built from parts by the player. A rare part should be recognized by its light and aura, and a common one by its wear.
+- **Sure:** yes
+- **Do:** Start from [the page about the look](references/mech-look/README.md) and build with `models/kit/shell.py`. Build from the shapes of the approved picture itself, scale them evenly and add nothing to them. Render the new part with the same camera, light and colors, and put it under the approved row before calling it done.
+- **From:** Justin, 2026-12-22
+- **Check:** by eye: the [model critique](models/README.md), with the row beside the sheet
+- **Repeats:** 1
+
+### L42. Build sounds from real ones
 
 - **Meant:** The first menu sounds were made from pure tones after reading guides about good sound. Justin found them bad and wants real references behind them. Reading about taste isn't a reference: a reference is the thing itself.
 - **Sure:** yes

@@ -223,6 +223,52 @@ function MechAssembly.join(mech: Model, build: BuildRules.Build, indices: { numb
 	return blocks
 end
 
+-- Puts parts back on a mech that was repaired. `blocks` is the block of each part, and gets the new ones. A plain cube
+-- shares a block with the cubes around it again, so a repaired mech costs no more to move than a new one.
+function MechAssembly.restore(
+	mech: Model,
+	build: BuildRules.Build,
+	spots: { MechLayout.Spot },
+	blocks: { [number]: BasePart },
+	back: { number }
+)
+	local onGrid = BuildRules.onGrid(build)
+	local cubes: { number } = {}
+	for _, index in back do
+		if onGrid and joins(build[index].id) then
+			table.insert(cubes, index)
+		else
+			blocks[index] = MechAssembly.attach(mech, build, index, spots[index])
+		end
+	end
+	if #cubes == 0 then
+		return
+	end
+	local near: { [string]: boolean } = {}
+	for _, index in cubes do
+		local cell = assert(build[index].cell, "A cube to join has no cell")
+		for _, beside in MechLayout.beside(cell) do
+			near[MechLayout.cellKey(beside)] = true
+		end
+	end
+	local opened: { [BasePart]: boolean } = {}
+	for index, block in blocks do
+		local cell = build[index].cell
+		if block.Parent == mech and cell and joins(build[index].id) and near[MechLayout.cellKey(cell)] then
+			opened[block] = true
+		end
+	end
+	for block in opened do
+		for _, index in MechAssembly.partsOf(block) do
+			table.insert(cubes, index)
+		end
+		block:Destroy()
+	end
+	for index, block in MechAssembly.join(mech, build, cubes) do
+		blocks[index] = block
+	end
+end
+
 -- Takes some cubes out of a shared block. Returns a loose block for each of them, not in the world yet, and the blocks
 -- of the cubes that stay.
 function MechAssembly.split(

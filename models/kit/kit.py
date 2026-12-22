@@ -26,6 +26,8 @@ LAYER_HEIGHT = 0.3
 RIVET = 0.15
 RIVET_SPACING = 1.25
 HUB = 2.61  # radius of the ring around the hub of every weapon's bearing and clutch
+# The pieces of a leg, which bend apart in the game: `Primary.Shin` is the shin's mesh in the Primary channel.
+LEG = ("Thigh", "Shin", "Foot")
 CREASE = math.radians(32)  # sharper edges stay hard, the rest is shaded smooth
 
 
@@ -92,6 +94,8 @@ class Part:
         # How closely hidden faces are looked for, and how big a face may be to go at all, in square studs. With fewer rays,
         # faces that show through a thin gap went missing on most parts. A big one can go missing even with this many.
         self.rays, self.keeps = 1200, 1.0
+        # How wide the soft edge on all painted armor is, in studs. Its big faces stay flat.
+        self.bevel = 0
 
     @contextmanager
     def group(self, name):
@@ -108,6 +112,15 @@ class Part:
         still, self.mesh[channel] = self.mesh[channel], bmesh.new()
         yield
         self.mesh[f"{channel}.{name}"], self.mesh[channel] = self.mesh[channel], still
+
+    @contextmanager
+    def piece(self, name):
+        """What is built inside the `with` block belongs to this piece of a leg and gets meshes of its own."""
+        still = {c: self.mesh[c] for c in CHANNELS}
+        self.mesh.update({c: bmesh.new() for c in CHANNELS})
+        yield
+        for c in CHANNELS:
+            self.mesh[f"{c}.{name}"], self.mesh[c] = self.mesh[c], still[c]
 
     # The two shapes that everything else is made of.
 
@@ -404,20 +417,23 @@ class Part:
 
     def trim_hidden(self):
         """Removes faces nobody can see. Detail never counts as cover, because it goes away at a distance. A shared channel
-        stays as it is, because other armor covers it on each part. So does a piece that turns, and it covers nothing."""
+        stays as it is, because other armor covers it on each part. So does a piece that turns, and it covers nothing. Each
+        piece of a leg only counts itself as cover, because the others bend away."""
         self.random.seed(7)
-        solid = [(c, self.mesh[c]) for c in CHANNELS if c != "Detail"]
-        everything = [(c, bm) for c, bm in self.mesh.items() if c in CHANNELS]
         removed = 0
-        near, far = _tree(everything), _tree(solid)
-        for channel, bm in everything:
-            if channel in self.shared:
+        for ending in ("", *(f".{name}" for name in LEG)):
+            everything = [(c, self.mesh[c + ending]) for c in CHANNELS if c + ending in self.mesh]
+            if not any(bm.faces for _, bm in everything):
                 continue
-            tree = near if channel == "Detail" else far
-            # It looks at the big faces too, so that keeping them doesn't change the random rays of all the others.
-            gone = [f for f in bm.faces if not self._seen(f, tree, self.rays) and f.calc_area() <= self.keeps]
-            removed += sum(len(f.verts) - 2 for f in gone)
-            bmesh.ops.delete(bm, geom=gone, context="FACES")
+            near, far = _tree(everything), _tree([(c, bm) for c, bm in everything if c != "Detail"])
+            for channel, bm in everything:
+                if channel in self.shared:
+                    continue
+                tree = near if channel == "Detail" else far
+                # It looks at the big faces too, so that keeping them doesn't change the random rays of all the others.
+                gone = [f for f in bm.faces if not self._seen(f, tree, self.rays) and f.calc_area() <= self.keeps]
+                removed += sum(len(f.verts) - 2 for f in gone)
+                bmesh.ops.delete(bm, geom=gone, context="FACES")
         return removed
 
     def _seen(self, face, tree, rays):
@@ -439,7 +455,7 @@ class Part:
         when Detail goes away at a distance."""
         pieces = []
         for channel, bm in self.mesh.items():
-            if not (without_detail and channel == "Detail"):
+            if not (without_detail and channel.startswith("Detail")):
                 pieces += [(channel, *piece) for piece in _islands(bm)]
         group = list(range(len(pieces)))
 
@@ -484,6 +500,12 @@ class Part:
             o = bpy.data.objects.new(channel, mesh)
             bpy.context.scene.collection.objects.link(o)
             made.append(o)
+            if self.bevel and channel.split(".")[0] in ("Primary", "Secondary", "Accent"):
+                soft = o.modifiers.new("Soft", "BEVEL")
+                soft.width, soft.segments, soft.harden_normals = self.bevel, 2, True
+                soft.limit_method, soft.angle_limit = "ANGLE", math.radians(28)
+                o.data = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+                o.modifiers.clear()
         return made, removed
 
 

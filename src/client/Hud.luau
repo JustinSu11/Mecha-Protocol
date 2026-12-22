@@ -15,6 +15,7 @@ local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local ResultsBand = require(script.Parent:WaitForChild("ResultsBand"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local Wheel = require(script.Parent:WaitForChild("Wheel"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Ability = require(Shared:WaitForChild("Ability"))
 local AlertLayout = require(Shared:WaitForChild("AlertLayout"))
@@ -595,7 +596,7 @@ function Hud.start()
 			lines = {}
 		end
 		-- A window fills a phone. On bigger screens the first line fits above it.
-		if HangarMenu.isOpen() or Tablet.isOpen() then
+		if HangarMenu.isOpen() or Tablet.isOpen() or Wheel.isOpen() then
 			lines = if isNarrow or isShort or HangarMenu.isShop() then {} else { lines[1] }
 		end
 		if isOpening then

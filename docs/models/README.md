@@ -78,3 +78,5 @@ Judging your own work is hard, so do it as a separate step after the model is fi
 | 2026-12-22 | Splash launchers and mortars | 1 | [21 pass. Adjust Grenadier, Firebloom and Hailfire](weapon-review-183.md) |
 | 2026-12-22 | Overwatch and Last Light | 2 | [Both passed](weapon-review-183.md) |
 | 2026-12-22 | Twelve flak guns | 1 | [Ten pass. Adjust Fireworks Stand and Empty Sky](flak-review-184.md) |
+| 2026-12-22 | Grenadier, Firebloom, Hailfire, Fireworks Stand and Empty Sky | 2 | [Five passed](armor-review-185.md) |
+| 2026-12-22 | Armor plates, ram plates, shields, seekers and repair beams | 1 | [36 pass. Adjust Gate Crusher, Radar Dome and Wolfpack](armor-review-185.md) |

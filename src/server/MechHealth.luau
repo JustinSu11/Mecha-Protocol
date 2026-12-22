@@ -7,7 +7,6 @@ local Achievements = require(ReplicatedStorage.Shared.Achievements)
 local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
 local Damage = require(ReplicatedStorage.Shared.Damage)
 local Energy = require(ReplicatedStorage.Shared.Energy)
-local MechLayout = require(ReplicatedStorage.Shared.MechLayout)
 local MechStats = require(ReplicatedStorage.Shared.MechStats)
 local Passives = require(ReplicatedStorage.Shared.Passives)
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
@@ -32,6 +31,8 @@ type Entry = {
 	fight: number,
 	-- Health of all its parts when none is hurt, for how hard a hit tips it.
 	wholeHealth: number,
+	-- Whether how it moves is about to be worked out again.
+	restating: boolean,
 }
 
 -- Seconds that broken parts stay on the ground.
@@ -112,6 +113,7 @@ function MechHealth.add(mech: Model, build: BuildRules.Build, exploded: () -> ()
 		shreddedUntil = {},
 		fight = 0,
 		wholeHealth = Damage.wholeHealth(state),
+		restating = false,
 	}
 	mech:SetAttribute("Power", state.power)
 	mech:SetAttribute("PowerLeft", 1)
@@ -204,7 +206,22 @@ local function refresh(mech: Model, state: Damage.State)
 	-- For the squadmate who heals it. In whole percent, so that it isn't sent more often than anyone can see.
 	local rebuilding = Repair.rebuilding(state)
 	mech:SetAttribute("Rebuilding", if rebuilding then math.floor(rebuilding * 100) / 100 else nil)
-	MechAssembly.setStats(mech, MechStats.of(state.build, state.attached))
+end
+
+-- Call when parts came off or back on, which changes how the mech moves. A blast breaks many parts in one moment, so
+-- this waits until all of them are off and works it out once.
+local function moveAgain(mech: Model, entry: Entry)
+	if entry.restating then
+		return
+	end
+	entry.restating = true
+	task.defer(function()
+		entry.restating = false
+		if entries[mech] == entry then
+			local state = entry.state
+			MechAssembly.setStats(mech, MechStats.of(state.build, state.attached, state.spots))
+		end
+	end)
 end
 
 -- Whether a part with this passive is still on the mech.
@@ -245,10 +262,8 @@ function MechHealth.repair(mech: Model, seconds: number, scrap: number): number
 	local state = entry.state
 	local spent, joined = Repair.step(state, seconds, scrap)
 	if #joined > 0 then
-		local spots = MechLayout.place(state.build)
-		for _, index in joined do
-			entry.blocks[index] = MechAssembly.attach(mech, state.build, index, spots[index])
-		end
+		MechAssembly.restore(mech, state.build, state.spots, entry.blocks, joined)
+		moveAgain(mech, entry)
 		refresh(mech, state)
 	end
 	return spent
@@ -278,10 +293,8 @@ function MechHealth.mend(target: Instance, amount: number, healer: Model): boole
 	local state = entry.state
 	local joined, gave = Repair.mend(state, amount)
 	if #joined > 0 then
-		local spots = MechLayout.place(state.build)
-		for _, index in joined do
-			entry.blocks[index] = MechAssembly.attach(mech, state.build, index, spots[index])
-		end
+		MechAssembly.restore(mech, state.build, state.spots, entry.blocks, joined)
+		moveAgain(mech, entry)
 	end
 	refresh(mech, state)
 	return gave
@@ -407,6 +420,7 @@ function MechHealth.hitPart(
 		task.spawn(entry.exploded)
 	elseif #result.lost > 0 then
 		refresh(mech, state)
+		moveAgain(mech, entry)
 		cloak(mech, entry)
 	end
 	return result.dealt, result.soaked

@@ -49,6 +49,16 @@ local BotWalk = luau.load(fs.readFile("src/server/BotWalk.luau"), {
 				return services[name]
 			end,
 		},
+		-- These bots walk. tests/botDetour.luau has the ones on wheels and tracks.
+		script = {
+			Parent = {
+				Detour = {
+					needed = function()
+						return false
+					end,
+				},
+			},
+		},
 		require = function(module)
 			return module
 		end,

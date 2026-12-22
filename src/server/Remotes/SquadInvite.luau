@@ -2,6 +2,7 @@
 -- A pilot invites another one standing near them into their squad, and that one says yes or no.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SquadFinder = require(script.Parent.Parent.SquadFinder)
 local SquadInvites = require(script.Parent.Parent.SquadInvites)
 local Squads = require(script.Parent.Parent.Squads)
 
@@ -58,9 +59,9 @@ function SquadInvite.start()
 		if action == "invite" then
 			if clock - (lastInvite[player] or -math.huge) < INVITE_GAP then
 				return false, "Please wait a moment"
-			elseif Squads.size() == 1 then
-				return false, "Solo has no squads"
-			elseif Squads.of(player) == Squads.of(other) then
+			elseif not SquadFinder.isOpen() then
+				return false, "Duo isn't open yet"
+			elseif Squads.size() > 1 and Squads.of(player) == Squads.of(other) then
 				return false, "You are in the same squad already"
 			elseif not isNear(player, other) then
 				return false, "They are too far away"
@@ -78,7 +79,7 @@ function SquadInvite.start()
 			elseif not accept then
 				return true, nil
 			end
-			return Squads.team(other, player)
+			return SquadFinder.team(other, player)
 		end
 		return false, "That isn't a request"
 	end

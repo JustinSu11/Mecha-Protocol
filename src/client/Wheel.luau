@@ -53,6 +53,9 @@ local KEYS = {
 	Enum.KeyCode.Seven,
 	Enum.KeyCode.Eight,
 }
+-- A figure and its name sit this share of the wheel's radius higher than the middle of their wedge, because the name
+-- is at the bottom, where it would touch the gap to the next wedge.
+local RAISED = 0.05
 -- Below this screen height the phone layout is used.
 local PHONE_HEIGHT = 500
 -- In pixels: the gap between wedges, the line at the outer edge, and how far the wheel stays from the screen's edge.
@@ -74,6 +77,14 @@ local PRIORITY = Enum.ContextActionPriority.High.Value + 1
 
 export type Wedge =
 	{ paint: (fill: Color3, line: Color3) -> (), label: TextLabel, picture: ImageLabel?, option: Option }
+
+-- How many wheels are open.
+local openCount = 0
+
+-- Whether a wheel is open. The world shows between its wedges, so texts behind it should hide.
+function Wheel.isOpen(): boolean
+	return openCount > 0
+end
 
 -- An arc around the middle of `parent`, which is `outer` away from its corner.
 local function arc(parent: Instance, outer: number, radius: number, from: number, to: number, thickness: number): Path2D
@@ -129,7 +140,7 @@ function Wheel.wedge(
 	local box = Instance.new("Frame")
 	box.BackgroundTransparency = 1
 	box.AnchorPoint = Vector2.new(0.5, 0.5)
-	box.Position = UDim2.fromOffset(outer + x, outer + y)
+	box.Position = UDim2.fromOffset(outer + x, outer + y - if option.draw then outer * RAISED else 0)
 	-- As wide as the wedge is there, and a little shorter than it is deep.
 	local width = math.min(2 * math.pi / count, 1.2) * (outer + inner) / 2 - GAP
 	box.Size = UDim2.fromOffset(width, (outer - inner) * 0.86)
@@ -320,6 +331,7 @@ function Wheel.create(setup: {
 		end
 		catcher.Visible = false
 		UiSounds.play("Close")
+		openCount -= 1
 		ContextActionService:UnbindAction(keyAction)
 		ContextActionService:UnbindAction(padAction)
 		if following then
@@ -512,6 +524,7 @@ function Wheel.create(setup: {
 			end
 			catcher.Visible = true
 			UiSounds.play("Open")
+			openCount += 1
 			ContextActionService:BindActionAtPriority(keyAction, onKey, false, PRIORITY, table.unpack(KEYS))
 			ContextActionService:BindActionAtPriority(
 				padAction,

@@ -1,0 +1,227 @@
+--!strict
+-- The aura that shows how rare a part is, from grade 7 up: flames, sparks and, from grade 10 up, floating shards of armor and
+-- a ring on the ground.
+-- Parts of one set share their aura, and `Sets.luau` has its colors and movement. This file fits it to each kind of part.
+-- Justin approved how strong they are on 2026-12-22, see docs/references/mech-look/README.md. The colors and numbers are
+-- Claude's choices, for Danny's agent to judge. `src/client/PartAuras.luau` plays them. Sizes are in studs.
+local Parts = require("./Parts")
+local Sets = require("./Sets")
+
+local Auras = {}
+
+-- One stream of particles that never stops. `layer` is its number in the eight layers of AGENTS.md. The core and the
+-- light on nearby things aren't here: the core is the part's own glowing mesh, and the light is `glow` below.
+export type Stream = {
+	layer: number,
+	puff: "Fire" | "Smoke" | "Spark",
+	color: { number },
+	-- How many each second, how long one lasts in seconds, and how wide it starts and ends.
+	rate: number,
+	lasts: number,
+	from: number,
+	to: number,
+	-- Studs a second upward, and how much it is pulled down.
+	rise: number,
+	fall: number,
+	-- How much it shines, from 0 to 1, and how see-through it starts.
+	shine: number,
+	clear: number,
+	-- What is left on phones and further away, at `LIGHT_RATE` of its particles.
+	light: boolean?,
+	-- Above 0 it is thin and upright. `spin` is degrees a second.
+	tall: number?,
+	spin: number?,
+}
+export type Aura = {
+	-- The piece it follows, and the box it comes out of: its middle and size, seen from the part's middle. A part whose
+	-- model has no such piece, such as a gun, is followed as a whole.
+	follow: string,
+	middle: { number },
+	size: { number },
+	-- How far that box leans over, in degrees.
+	lean: number,
+	streams: { Stream },
+	glow: { color: { number }, reach: number, bright: number },
+	-- The ring around the foot of a leg: its color, how wide it is, and where its middle is.
+	ring: { color: { number }, wide: number, middle: { number } }?,
+	-- Shards of the part's own armor that hang in the air past its tip: the middle and the size of each.
+	shards: { Shard },
+	-- The seconds between two flares, if it doesn't burn all the time.
+	beat: number?,
+}
+export type Shard = { middle: { number }, size: { number }, lean: number }
+
+-- The most auras at once: on one mech, and on all mechs together. Every other part still has its glowing mesh.
+Auras.MOST_ON_MECH, Auras.MOST = 6, 32
+Auras.MOST_ON_MECH_LIGHT, Auras.MOST_LIGHT = 2, 10
+-- The most particles one part may have in the air.
+Auras.LIGHT_RATE = 0.5
+Auras.MOST_PUFFS, Auras.MOST_LIGHT_PUFFS = 90, 16
+
+-- They get smaller along the line of the blade, as in the approved row.
+local SHARDS: { Shard } = {
+	{ middle = { -9.4, 24.4, 0 }, size = { 3, 5, 1.6 }, lean = 38 },
+	{ middle = { -11.6, 28.6, 0.4 }, size = { 2.3, 3.8, 1.2 }, lean = 30 },
+	{ middle = { -13, 32.2, -0.3 }, size = { 1.5, 2.8, 0.8 }, lean = 24 },
+}
+
+type Colors = { body: { number }, hot: { number } }
+
+-- Over the tail of a long gun, smaller toward its end.
+local GUN_SHARDS: { Shard } = {
+	{ middle = { 0.4, 7.6, 12 }, size = { 1.6, 3.2, 1 }, lean = -14 },
+	{ middle = { -0.7, 8.8, 17 }, size = { 1.3, 2.6, 0.8 }, lean = 18 },
+	{ middle = { 0.3, 9.8, 21.5 }, size = { 1, 2, 0.6 }, lean = -8 },
+}
+
+-- The aura of a railgun: flames along the ridge of its long upper shell, from the tail to over the hub. It has no ring on
+-- the ground, because a gun can sit anywhere on a mech (Claude's choice).
+local function gun(colors: Colors, streams: { Stream }, isFull: boolean): Aura
+	return {
+		follow = "Barrel",
+		middle = { 0, 3.5, 6 },
+		size = { 2.5, 2, 32 },
+		lean = 0,
+		streams = streams,
+		glow = { color = colors.body, reach = if isFull then 32 else 20, bright = if isFull then 2.5 else 1.2 },
+		shards = if isFull then GUN_SHARDS else {},
+	}
+end
+
+-- The aura of a quadruped leg: flames along the back of the long shin.
+local function leg(colors: Colors, streams: { Stream }, ring: boolean): Aura
+	return {
+		follow = "Shin",
+		middle = { 2, 6, 0 },
+		size = { 5, 27, 5 },
+		lean = 15,
+		streams = streams,
+		glow = { color = colors.body, reach = if ring then 40 else 24, bright = if ring then 3 else 1.5 },
+		ring = if ring then { color = colors.hot, wide = 24, middle = { 7, -21.4, 0 } } else nil,
+		shards = if ring then SHARDS else {},
+	}
+end
+
+local WHITE = { 255, 255, 255 }
+local function mix(from: { number }, to: { number }, share: number): { number }
+	local mixed = {}
+	for i = 1, 3 do
+		mixed[i] = math.round(from[i] + (to[i] - from[i]) * share)
+	end
+	return mixed
+end
+
+local function stream(layer: number, color: { number }, move: Sets.Move, scale: number): Stream
+	return {
+		layer = layer,
+		puff = move.puff,
+		color = color,
+		rate = move.rate,
+		lasts = move.lasts,
+		from = move.from * scale,
+		to = move.to * scale,
+		rise = move.rise * scale,
+		fall = move.fall * scale,
+		shine = move.shine,
+		clear = move.clear,
+		light = if layer == 2 then true else nil,
+		tall = move.tall,
+		spin = move.spin,
+	}
+end
+
+-- The layers of a set's aura. Behind the body are a darker, bigger copy of it and the smoke that it ends in.
+local function streamsOf(set: Sets.Set, scale: number): { Stream }
+	local body, dark = set.body, mix({ 0, 0, 0 }, set.color, 0.2)
+	local copy = table.clone(body)
+	copy.rate, copy.from, copy.to = body.rate * 0.5, body.from * 1.35, body.to * 1.4 + 1
+	copy.shine, copy.clear = 0, 0.55
+	local tail: Sets.Move = {
+		puff = "Smoke",
+		rate = 2,
+		lasts = 2,
+		from = body.from * 0.7,
+		to = body.from * 1.8,
+		rise = 9,
+		fall = 0,
+		shine = 0,
+		clear = 0.75,
+	}
+	return {
+		stream(2, set.color, body, scale),
+		stream(3, dark, copy, scale),
+		stream(4, mix(set.color, WHITE, 0.55), set.streak, scale),
+		stream(6, set.spark, set.bits, scale),
+		stream(7, dark, tail, scale),
+	}
+end
+
+-- Only kinds of parts that have a model in the approved look. Add a kind here when its models are in. The second number is
+-- how big its flames are next to those of a leg.
+local SHAPES: { [string]: { fit: (Colors, { Stream }, boolean) -> Aura, scale: number } } = {
+	QuadLeg = { fit = leg, scale = 1 },
+	Railgun = { fit = gun, scale = 0.72 },
+}
+
+Auras.list = {} :: { [string]: Aura }
+for id, set in Sets.of do
+	local shape = SHAPES[Parts.jobs[id]]
+	if shape then
+		local colors = { body = set.color, hot = mix(set.color, WHITE, 0.55) }
+		local aura = shape.fit(colors, streamsOf(set, shape.scale), set.grade >= 10)
+		aura.beat = set.beat
+		Auras.list[id] = aura
+	end
+end
+
+-- How many particles an aura has in the air at most.
+function Auras.puffs(aura: Aura, isLight: boolean): number
+	local total = 0
+	for _, each in aura.streams do
+		if each.light or not isLight then
+			total += each.rate * (if isLight then Auras.LIGHT_RATE else 1) * each.lasts
+		end
+	end
+	return math.ceil(total)
+end
+
+export type Candidate = { id: string, mech: any, block: any, distance: number, isLight: boolean, shown: boolean }
+
+-- Which parts get to show their aura: the rarest first, then the closest mech, and only so many. One that already
+-- shows wins a tie, so equal parts don't take turns.
+function Auras.pick(candidates: { Candidate }): { Candidate }
+	local sorted: { Candidate } = table.clone(candidates)
+	table.sort(sorted, function(a: Candidate, b: Candidate): boolean
+		if a.isLight ~= b.isLight then
+			return b.isLight
+		end
+		local gradeA, gradeB = Parts.list[a.id].grade, Parts.list[b.id].grade
+		if gradeA ~= gradeB then
+			return gradeA > gradeB
+		end
+		if a.mech ~= b.mech and a.distance ~= b.distance then
+			return a.distance < b.distance
+		end
+		return a.shown and not b.shown
+	end)
+	local picked: { Candidate } = {}
+	local onMech: { [any]: number } = {}
+	local full, light = 0, 0
+	for _, each in sorted do
+		local on = onMech[each.mech] or 0
+		if each.isLight then
+			if on < Auras.MOST_ON_MECH_LIGHT and light < Auras.MOST_LIGHT then
+				light += 1
+				onMech[each.mech] = on + 1
+				table.insert(picked, each)
+			end
+		elseif on < Auras.MOST_ON_MECH and full < Auras.MOST then
+			full += 1
+			onMech[each.mech] = on + 1
+			table.insert(picked, each)
+		end
+	end
+	return picked
+end
+
+return Auras

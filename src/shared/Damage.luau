@@ -17,6 +17,8 @@ export type State = {
 	attached: { boolean },
 	-- Which parts hold each other, as MechLayout.links gives it.
 	links: { { number } },
+	-- Where each part sits, as MechLayout.place gives it. Parts never move, and working it out is slow.
+	spots: { MechLayout.Spot },
 	power: number,
 	shield: number,
 	secondWind: boolean,
@@ -54,6 +56,7 @@ function Damage.new(build: BuildRules.Build): State
 		health = health,
 		attached = attached,
 		links = MechLayout.links(build),
+		spots = MechLayout.place(build),
 		power = BuildRules.power(build),
 		shield = strongestShield(build, attached),
 		secondWind = true,
