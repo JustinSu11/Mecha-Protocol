@@ -44,5 +44,5 @@ Not in here, never upload: the 36 flak guns and 36 punching arms that are on hol
 ## C. Swap in the shared place, only after the thread says it passed
 14. Only after PR 943 is merged AND Danny's agent has synced dev to the shared place. These models replace ones that are in use, and the old code would hold some of their moving pieces and the skate leg's fork wrongly.
 15. Save a version named "Backup before the from-scratch parts" and write down its number. Make no backup file on the PC.
-16. MOVE the old models of the same names into ServerStorage.OldPartModels.BeforeScratch1. Copy the 21 tested models from the local copy into ReplicatedStorage.PartModels. Touch nothing else, and leave alone what someone else has open.
-17. Save a version, close, open it fresh, and check the 21 models and their counts. Report both version numbers.
+16. MOVE the old models of the same names into ServerStorage.OldPartModels.BeforeScratch1. Copy the 24 tested models from the local copy of job 4 into ReplicatedStorage.PartModels (the ten, their ten `...Full` twins, and WarBanner, WorldRing, WorldTrail, HoleRubble). Touch nothing else, and leave alone what someone else has open.
+17. Save a version, close, open it fresh, and check the 24 models, their 205 meshes and the colors of the two glow meshes in job 4. Report both version numbers.
