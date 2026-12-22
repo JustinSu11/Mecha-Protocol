@@ -52,7 +52,7 @@ Together 361,222 triangles, with 11 to 15 meshes each. The designs, the colors a
 
 ## The second and third design in every rarity
 
-Justin asked for several designs in each rarity on 2026-12-22. These 48 come next to the 24 above, with the same stats, joints and block. Justin hasn't said yes to them yet, so they aren't in the game. Every hooked leg has a blade of its own and every arched leg a thigh of its own. The other piece may come back in another leg. `HOOKED` and `HIGH` in `models/kit/spiderleg2.py` say which leg has what. The names, colors, designs and sets are Claude's choice.
+Justin asked for several designs in each rarity on 2026-12-22. These 48 come next to the 24 above, with the same stats, joints and block. Justin approved them the same day. They aren't uploaded yet. Every hooked leg has a blade of its own and every arched leg a thigh of its own. The other piece may come back in another leg. `HOOKED` and `HIGH` in `models/kit/spiderleg2.py` say which leg has what. The names, colors, designs and sets are Claude's choice.
 
 ### Hooked
 
