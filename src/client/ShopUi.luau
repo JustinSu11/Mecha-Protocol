@@ -14,6 +14,7 @@ local GridFit = require(Shared:WaitForChild("GridFit"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local BuyButton = require(script.Parent:WaitForChild("BuyButton"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
 
@@ -368,6 +369,7 @@ function ShopUi.tabs(parent: Instance, names: { string }): { [string]: TextButto
 	row.BorderSizePixel = 0
 	row.ScrollingDirection = Enum.ScrollingDirection.X
 	row.ScrollBarThickness = 0
+	row.Selectable = false
 	row.AutomaticCanvasSize = Enum.AutomaticSize.X
 	row.CanvasSize = UDim2.new()
 	Ui.pad(row, 10, 6)
@@ -452,6 +454,7 @@ function ShopUi.window(parent: Instance, name: string): Window
 	body.Size = UDim2.new(1, 0, 1, -ShopUi.HEADER_HEIGHT)
 	body.BackgroundTransparency = 1
 	body.Parent = frame
+	Pad.watch(frame, header, close)
 	return { frame = frame, header = header, title = title, close = close, body = body }
 end
 

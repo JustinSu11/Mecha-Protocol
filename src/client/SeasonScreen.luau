@@ -16,6 +16,7 @@ local BuyButton = require(script.Parent:WaitForChild("BuyButton"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local OfferCard = require(script.Parent:WaitForChild("OfferCard"))
 local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
@@ -220,6 +221,7 @@ function SeasonScreen.start()
 	ends.TextXAlignment = Enum.TextXAlignment.Right
 
 	local tracks = Instance.new("ScrollingFrame")
+	tracks.Selectable = false
 	tracks.BackgroundTransparency = 1
 	tracks.BorderSizePixel = 0
 	tracks.ScrollingDirection = Enum.ScrollingDirection.Y
@@ -230,6 +232,7 @@ function SeasonScreen.start()
 	names.BackgroundTransparency = 1
 	names.Parent = tracks
 	local track = Instance.new("ScrollingFrame")
+	track.Selectable = false
 	track.BackgroundTransparency = 1
 	track.BorderSizePixel = 0
 	track.ScrollingDirection = Enum.ScrollingDirection.X
@@ -519,7 +522,7 @@ function SeasonScreen.start()
 		-- Starts a little before the level the player is on.
 		track.CanvasPosition = Vector2.new(math.max(0, held("SeasonLevel") - 3) * (COLUMN + GAP), 0)
 	end)
-	menu.close.Activated:Connect(function()
+	Pad.onBack(menu.close, function()
 		menu.hide()
 	end)
 	while true do

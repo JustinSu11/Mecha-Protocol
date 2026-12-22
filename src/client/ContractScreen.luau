@@ -11,6 +11,7 @@ local MatchRewards = require(Shared:WaitForChild("MatchRewards"))
 local TimeRewards = require(Shared:WaitForChild("TimeRewards"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 
 local PadKeys = require(script.Parent:WaitForChild("PadKeys"))
@@ -479,6 +480,7 @@ function ContractScreen.start()
 	-- Each tab is one page that fills the window. It only scrolls on a short screen.
 	local function page(): (ScrollingFrame, Frame, UIPadding)
 		local scroll = Instance.new("ScrollingFrame")
+		scroll.Selectable = false
 		scroll.BackgroundTransparency = 1
 		scroll.BorderSizePixel = 0
 		scroll.CanvasSize = UDim2.new()
@@ -675,7 +677,7 @@ function ContractScreen.start()
 		menu.show()
 		refresh()
 	end)
-	menu.close.Activated:Connect(function()
+	Pad.onBack(menu.close, function()
 		menu.hide()
 		refresh()
 	end)

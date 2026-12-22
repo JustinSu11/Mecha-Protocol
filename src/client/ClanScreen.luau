@@ -10,6 +10,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Archive = require(Shared:WaitForChild("Archive"))
 local Clans = require(Shared:WaitForChild("Clans"))
+local PadPick = require(Shared:WaitForChild("PadPick"))
 local PilotFrame = require(Shared:WaitForChild("PilotFrame"))
 local PilotTagText = require(Shared:WaitForChild("PilotTagText"))
 local Products = require(Shared:WaitForChild("Products"))
@@ -19,6 +20,7 @@ local ClanLink = require(script.Parent:WaitForChild("ClanLink"))
 local ClanPodium = require(script.Parent:WaitForChild("ClanPodium"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
@@ -136,6 +138,7 @@ function ClanScreen.start()
 	panel.ClipsDescendants = true
 	-- Holds the panel on a screen that is too short for it, and scrolls.
 	local sheet = Instance.new("ScrollingFrame")
+	sheet.Selectable = false
 	sheet.Name = "Sheet"
 	sheet.AnchorPoint = Vector2.new(1, 0)
 	sheet.BackgroundTransparency = 1
@@ -372,6 +375,7 @@ function ClanScreen.start()
 	local function listAt(y: number, tall: number, foot: number): (ScrollingFrame, number)
 		local shown = math.max(math.min(tall, body.AbsoluteSize.Y - 2 * pick(14, 8) - y - foot), 0)
 		local list = Instance.new("ScrollingFrame")
+		list.Selectable = false
 		list.Name = "List"
 		list.BackgroundTransparency = 1
 		list.BorderSizePixel = 0
@@ -1014,6 +1018,9 @@ function ClanScreen.start()
 			go(name)
 		end)
 	end
+	Pad.tabs(menu.window.frame, function(step)
+		go(TABS[PadPick.step(table.find(TABS, tab) or 1, step, #TABS)])
+	end)
 	-- A button may be waiting for its second press.
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(function()
 		if menu.isShown() then
@@ -1044,7 +1051,7 @@ function ClanScreen.start()
 		end
 	end)
 	menu.toggle.Activated:Connect(open)
-	menu.close.Activated:Connect(function()
+	Pad.onBack(menu.close, function()
 		menu.hide()
 	end)
 	body:GetPropertyChangedSignal("AbsoluteSize"):Connect(render)

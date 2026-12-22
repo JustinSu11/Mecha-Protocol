@@ -4,6 +4,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local EdgeColumn = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EdgeColumn"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 local Wheel = require(script.Parent:WaitForChild("Wheel"))
 
@@ -64,6 +65,7 @@ function InviteAlert.create(guiName: string, color: Color3, yes: string): Alert
 	ShopUi.tint(join, "Main")
 	for _, button in { no, join } do
 		button:AddTag(ShopUi.CONTROL)
+		Pad.addMenu(button)
 	end
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 

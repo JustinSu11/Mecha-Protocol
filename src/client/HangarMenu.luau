@@ -6,7 +6,10 @@ local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local EdgeColumn = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EdgeColumn"))
+local PadPick = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PadPick"))
 local UiText = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiText"))
+local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 local Track = require(script.Parent:WaitForChild("Track"))
 local UiImages = require(script.Parent:WaitForChild("UiImages"))
@@ -165,11 +168,13 @@ end
 -- A button that folds away on a phone. `place` puts it where it goes on a bigger screen.
 type Edge = { button: TextButton, order: number, isWanted: boolean, place: () -> () }
 local edges: { Edge } = {}
-type Fold = { gui: ScreenGui, burger: TextButton, dot: Frame, bars: { Frame }, back: Frame }
+type Fold = { gui: ScreenGui, burger: TextButton, dot: Frame, bars: { Frame }, back: Frame, hint: Frame }
 local fold: Fold? = nil
 local isUnfolded = false
 -- The bars of the hamburger button, and the room around the open buttons.
 local BAR_WIDTH, BAR_HEIGHT, BAR_GAP, FOLD_PAD = 22, 3, 7, 5
+-- The line above the buttons that names the controller's button for them.
+local HINT_HEIGHT, HINT_GAP = 22, 6
 
 local function isPiloting(): boolean
 	local mechs = workspace:FindFirstChild("Mechs")
@@ -215,6 +220,10 @@ local function arrange()
 		end
 	end
 	made.burger.Visible = isFolded and #shown > 0
+	-- In a mech the D-pad switches weapons.
+	made.hint.Visible = #shown > 0 and not piloting and KeyNames.onPad()
+	local first = EdgeColumn.burger(screen.Y, piloting).y
+	made.hint.Position = UDim2.fromOffset(10, first - EdgeColumn.HEIGHT / 2 - HINT_GAP)
 	made.back.Visible = isUnfolded
 	if not isFolded then
 		return
@@ -287,14 +296,34 @@ local function makeFold(): Fold
 	ShopUi.corner(dot, 999)
 	ShopUi.stroke(dot, ShopUi.colors.ink, 2)
 	dot.Parent = burger
+	Pad.addMenu(burger)
 	burger.Activated:Connect(function()
 		isUnfolded = not isUnfolded
 		UiSounds.play(if isUnfolded then "Open" else "Close")
 		arrange()
 	end)
+	-- Tells a controller how to get to the buttons.
+	local hint = Instance.new("Frame")
+	hint.AnchorPoint = Vector2.new(0, 1)
+	hint.Size = UDim2.fromOffset(0, HINT_HEIGHT)
+	hint.AutomaticSize = Enum.AutomaticSize.X
+	hint.BackgroundTransparency = 1
+	hint.Visible = false
+	ShopUi.list(hint, HINT_GAP, true).VerticalAlignment = Enum.VerticalAlignment.Center
+	ShopUi.key(hint, KeyNames.pad(Enum.KeyCode.DPadLeft), HINT_HEIGHT).LayoutOrder = 1
+	local words = ShopUi.label(hint, "Menu", 16)
+	words.LayoutOrder = 2
+	words.AutomaticSize = Enum.AutomaticSize.XY
+	words.Size = UDim2.new()
+	words.TextWrapped = false
+	ShopUi.outline(words)
+	hint.Parent = gui
+	KeyNames.follow(gui, function()
+		task.defer(arrange)
+	end)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-	return { gui = gui, burger = burger, dot = dot, bars = bars, back = back }
+	return { gui = gui, burger = burger, dot = dot, bars = bars, back = back, hint = hint }
 end
 
 -- Adds a button that folds away on a phone, in `order` from the first. Call what it returns to show or hide the button.
@@ -302,6 +331,7 @@ function HangarMenu.addEdge(button: TextButton, order: number, place: () -> ()):
 	fold = fold or makeFold()
 	local edge: Edge = { button = button, order = order, isWanted = false, place = place }
 	button.Visible = false
+	Pad.addMenu(button)
 	table.insert(edges, edge)
 	button.Destroying:Connect(function()
 		local at = table.find(edges, edge)
@@ -548,13 +578,18 @@ function HangarMenu.addTab(menu: Menu, name: string, open: () -> ())
 			task.defer(go, TABS[at])
 		end
 	end)
+	Pad.tabs(menu.window.frame, function(step)
+		go(TABS[PadPick.step(table.find(TABS, name) or 1, step, #TABS)])
+	end)
 	for other, tab in tabs do
 		ShopUi.pickTab(tab, other == name)
 		ShopUi.markNew(tab, other ~= name and news[other] == true)
-		if UserInputService.KeyboardEnabled then
-			tab.Text = `{other} [{table.find(TABS, other)}]`
-			tab.Size += UDim2.fromOffset(22, 0)
-		end
+		local size = tab.Size
+		KeyNames.follow(tab, function()
+			local onKeys = KeyNames.onKeys()
+			tab.Text = if onKeys then `{other} [{table.find(TABS, other)}]` else other
+			tab.Size = if onKeys then size + UDim2.fromOffset(22, 0) else size
+		end)
 		tab.Activated:Connect(function()
 			go(other)
 		end)

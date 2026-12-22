@@ -18,6 +18,7 @@ local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local MotionSteps = require(Shared:WaitForChild("MotionSteps"))
 local OfferCard = require(script.Parent:WaitForChild("OfferCard"))
 local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
@@ -491,7 +492,7 @@ function CrateScreen.start()
 			refresh()
 		end
 	end)
-	menu.close.Activated:Connect(function()
+	Pad.onBack(menu.close, function()
 		if viewing then
 			viewing = nil
 		else

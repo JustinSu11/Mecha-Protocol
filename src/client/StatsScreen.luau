@@ -13,11 +13,13 @@ local Brackets = require(Shared:WaitForChild("Brackets"))
 local ColumnFit = require(Shared:WaitForChild("ColumnFit"))
 local EdgeColumn = require(Shared:WaitForChild("EdgeColumn"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
+local PadPick = require(Shared:WaitForChild("PadPick"))
 local PartInfo = require(Shared:WaitForChild("PartInfo"))
 local PilotStats = require(Shared:WaitForChild("PilotStats"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 local StatsLink = require(script.Parent:WaitForChild("StatsLink"))
@@ -85,6 +87,7 @@ local function scrollPanel(parent: Instance): (Frame, ScrollingFrame)
 	panel.Active = true
 	panel.ClipsDescendants = true
 	local scroll = Instance.new("ScrollingFrame")
+	scroll.Selectable = false
 	scroll.BackgroundTransparency = 1
 	scroll.BorderSizePixel = 0
 	scroll.Size = UDim2.fromScale(1, 1)
@@ -563,6 +566,7 @@ function StatsScreen.start()
 		local tall = math.max(#rows, 1) * rowTall
 		local shown = math.min(tall, room - headTall)
 		local list = Instance.new("ScrollingFrame")
+		list.Selectable = false
 		list.Name = "List"
 		list.BackgroundTransparency = 1
 		list.BorderSizePixel = 0
@@ -736,10 +740,13 @@ function StatsScreen.start()
 			open(TABS[at])
 		end
 	end)
+	Pad.tabs(menu.window.frame, function(step)
+		open(TABS[PadPick.step(table.find(TABS, tab) or 1, step, #TABS)])
+	end)
 	menu.toggle.Activated:Connect(function()
 		open(MINE)
 	end)
-	menu.close.Activated:Connect(function()
+	Pad.onBack(menu.close, function()
 		menu.hide()
 	end)
 	back.Activated:Connect(function()

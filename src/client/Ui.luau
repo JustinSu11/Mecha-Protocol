@@ -257,6 +257,8 @@ function Ui.scroll(parent: Instance, gap: number?, inset: number?): ScrollingFra
 	local scroll = Instance.new("ScrollingFrame")
 	scroll.BackgroundTransparency = 1
 	scroll.BorderSizePixel = 0
+	-- A controller picks the buttons in it, never the list itself.
+	scroll.Selectable = false
 	scroll.CanvasSize = UDim2.new()
 	scroll.ScrollingDirection = Enum.ScrollingDirection.Y
 	scroll.ScrollBarThickness = 6

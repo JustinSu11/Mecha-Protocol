@@ -63,6 +63,7 @@ end
 
 function KindColumn.create(parent: Instance, onPick: (kind: Parts.Kind?) -> ()): Column
 	local frame = Instance.new("ScrollingFrame")
+	frame.Selectable = false
 	frame.BackgroundTransparency = 1
 	frame.BorderSizePixel = 0
 	frame.CanvasSize = UDim2.new()

@@ -378,6 +378,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	end)
 	local blocks = BlockRow.create(root, calls.block)
 	local cardList = Instance.new("ScrollingFrame")
+	cardList.Selectable = false
 	cardList.BackgroundTransparency = 1
 	cardList.BorderSizePixel = 0
 	cardList.Active = true

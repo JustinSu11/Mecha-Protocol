@@ -149,6 +149,7 @@ What stays on phones and at a distance is still what [docs/HANDOFF.md](docs/HAND
 - Disconnect connections and destroy instances when a mech, match or player goes away.
 - Write strict Luau. Don't use `any` or a cast to silence a type error.
 - Never commit secrets, API keys or `.ROBLOSECURITY` cookies.
+- **Everything has to work with only a controller, as on a console.** Justin asked for this on 2026-12-22. Every action gets a controller button or a button on the screen that a controller can select. A window's close button goes through `Pad.onBack` in `src/client/Pad.luau`, and a hint names its button with `src/client/KeyNames.luau`.
 - **After changing a screen, check it:** nothing overlaps, edges and gaps line up, the right thing is on top, text is readable and not cut off on a phone, a tablet, a PC and a console, and every open, close and press uses the same few durations. Whoever can open Studio looks at it in the device emulator. If you can't, say so in the PR and ask for it in the handoff.
 
 ## Working together

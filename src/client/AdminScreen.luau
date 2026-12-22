@@ -16,6 +16,7 @@ local Parts = require(Shared:WaitForChild("Parts"))
 local ScreenFit = require(Shared:WaitForChild("ScreenFit"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local AdminScreen = {}
@@ -1266,7 +1267,7 @@ function AdminScreen.start()
 			pick(current)
 		end
 	end)
-	window.close.Activated:Connect(function()
+	Pad.onBack(window.close, function()
 		frame.Visible = false
 		closeCover()
 	end)

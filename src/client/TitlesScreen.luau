@@ -10,6 +10,7 @@ local PilotFrame = require(Shared:WaitForChild("PilotFrame"))
 local PilotRanks = require(Shared:WaitForChild("PilotRanks"))
 local Titles = require(Shared:WaitForChild("Titles"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local TitlesScreen = {}
@@ -197,7 +198,7 @@ function TitlesScreen.start()
 	end)
 
 	local goBack: (() -> ())? = nil
-	menu.close.Activated:Connect(function()
+	Pad.onBack(menu.close, function()
 		menu.hide()
 		local back = goBack
 		if back then

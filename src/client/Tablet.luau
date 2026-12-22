@@ -10,6 +10,7 @@ local Brackets = require(Shared:WaitForChild("Brackets"))
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local EdgeColumn = require(Shared:WaitForChild("EdgeColumn"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
+local PadPick = require(Shared:WaitForChild("PadPick"))
 local PartBlock = require(Shared:WaitForChild("PartBlock"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local UiText = require(Shared:WaitForChild("UiText"))
@@ -17,6 +18,7 @@ local Draft = require(script.Parent:WaitForChild("Draft"))
 local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local StatsLink = require(script.Parent:WaitForChild("StatsLink"))
 local Track = require(script.Parent:WaitForChild("Track"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
@@ -456,6 +458,13 @@ function Tablet.start()
 			openTab(entry[1])
 		end)
 	end
+	Pad.tabs(panel, function(step)
+		local at = 1
+		for order, entry in tabNames do
+			at = if entry[1] == tab then order else at
+		end
+		openTab(tabNames[PadPick.step(at, step, #tabNames)][1])
+	end)
 	local closeButton = window.close
 
 	action.Activated:Connect(function()
@@ -558,7 +567,7 @@ function Tablet.start()
 		openTab("board")
 	end
 	openButton.Activated:Connect(open)
-	closeButton.Activated:Connect(close)
+	Pad.onBack(closeButton, close)
 	-- The key does what the buttons do, and only when one of them could be pressed. Typing a build's name never
 	-- gets here, because a text box keeps its keys.
 	ContextActionService:BindAction("Leaderboard", function(_, state)

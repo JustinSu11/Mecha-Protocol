@@ -1,0 +1,324 @@
+--!strict
+-- Lets a controller use every window. While one is open, a button in it is always selected, B goes back, the bumpers
+-- change its tab and the right stick scrolls it. On foot, left on the D-pad goes to the menu buttons.
+local ContextActionService = game:GetService("ContextActionService")
+local GuiService = game:GetService("GuiService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local PadPick = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PadPick"))
+local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
+
+local Pad = {}
+
+-- `head` is its heading, `close` the button that B stands for, and `first` where a controller starts. `openedAt` counts
+-- up with every window that opens, and is nil while this one is closed.
+type Window = {
+	frame: GuiObject,
+	head: GuiObject?,
+	close: GuiButton,
+	first: GuiButton?,
+	turnTab: ((step: number) -> ())?,
+	openedAt: number?,
+}
+
+local ACTION, MENU_ACTION = "PadWindow", "PadMenu"
+local PRIORITY = Enum.ContextActionPriority.High.Value + 1
+-- The right stick rests inside this, and scrolls this many pixels a second at the edge.
+local STICK_REST, SCROLL_SPEED = 0.2, 1400
+
+local windows: { Window } = {}
+local openCount = 0
+local backs: { [GuiObject]: () -> () } = {}
+local menu: { GuiButton } = {}
+local inMenu = false
+local linked = 0
+local current: Window? = nil
+local last: Vector2? = nil
+local scrolling = 0
+-- What a window keeps from the game behind it, so a trigger doesn't fire the mech's weapons.
+local USED = {
+	Enum.KeyCode.ButtonB,
+	Enum.KeyCode.ButtonL1,
+	Enum.KeyCode.ButtonR1,
+	Enum.KeyCode.ButtonL2,
+	Enum.KeyCode.ButtonR2,
+	Enum.KeyCode.ButtonX,
+	Enum.KeyCode.ButtonY,
+	Enum.KeyCode.ButtonL3,
+	Enum.KeyCode.Thumbstick2,
+}
+
+local function isShown(item: GuiObject): boolean
+	local at: Instance? = item
+	while at do
+		if at:IsA("GuiObject") and not at.Visible then
+			return false
+		elseif at:IsA("ScreenGui") then
+			return at.Enabled
+		end
+		at = at.Parent
+	end
+	return false
+end
+
+local function middle(item: GuiObject): Vector2
+	return item.AbsolutePosition + item.AbsoluteSize / 2
+end
+
+-- Whether no list around it has scrolled it out of sight.
+local function isInView(item: GuiObject): boolean
+	local at = middle(item)
+	local list = item:FindFirstAncestorWhichIsA("ScrollingFrame")
+	while list do
+		local past = at - list.AbsolutePosition
+		if past.X < 0 or past.Y < 0 or past.X > list.AbsoluteSize.X or past.Y > list.AbsoluteSize.Y then
+			return false
+		end
+		list = list:FindFirstAncestorWhichIsA("ScrollingFrame")
+	end
+	return true
+end
+
+local function select(item: GuiObject)
+	GuiService.SelectedObject = item
+	last = middle(item)
+end
+
+-- Selects a button of the window: near the last one if that one just went away, or its first.
+local function enter(window: Window, near: Vector2?)
+	local first = window.first
+	if first and not near and isShown(first) then
+		select(first)
+		return
+	end
+	local buttons: { GuiObject }, spots: { PadPick.Spot } = {}, {}
+	for _, item in window.frame:GetDescendants() do
+		if item:IsA("GuiButton") and item.Selectable and isShown(item) and isInView(item) then
+			local at = middle(item)
+			table.insert(buttons, item)
+			table.insert(spots, {
+				x = at.X,
+				y = at.Y,
+				isHead = window.head ~= nil and item:IsDescendantOf(window.head),
+			})
+		end
+	end
+	local pick = PadPick.of(spots, if near then { x = near.X, y = near.Y } else nil)
+	if pick then
+		select(buttons[pick])
+	end
+end
+
+-- Makes `run` what a button does, both when it is pressed and when a controller's B asks the window to go back.
+function Pad.onBack(button: GuiButton, run: () -> ())
+	backs[button] = run
+	button.Activated:Connect(function()
+		run()
+	end)
+end
+
+-- Watches a window: whenever it is visible, a controller is inside it. `close` is the button given to `onBack`.
+function Pad.watch(frame: GuiObject, head: GuiObject?, close: GuiButton, first: GuiButton?)
+	local window: Window = { frame = frame, head = head, close = close, first = first }
+	table.insert(windows, window)
+	-- The stick can't leave the window for something behind it.
+	frame.SelectionGroup = true
+	frame.SelectionBehaviorUp = Enum.SelectionBehavior.Stop
+	frame.SelectionBehaviorDown = Enum.SelectionBehavior.Stop
+	frame.SelectionBehaviorLeft = Enum.SelectionBehavior.Stop
+	frame.SelectionBehaviorRight = Enum.SelectionBehavior.Stop
+	frame.Destroying:Connect(function()
+		local at = table.find(windows, window)
+		if at then
+			table.remove(windows, at)
+		end
+		backs[close] = nil
+	end)
+end
+
+-- What the bumpers do in a watched window: `turnTab` gets -1 or 1.
+function Pad.tabs(frame: GuiObject, turnTab: (step: number) -> ())
+	for _, window in windows do
+		if window.frame == frame then
+			window.turnTab = turnTab
+		end
+	end
+end
+
+-- Adds a button to the ones that left on the D-pad reaches on foot.
+function Pad.addMenu(button: GuiButton)
+	table.insert(menu, button)
+	button.Destroying:Connect(function()
+		local at = table.find(menu, button)
+		if at then
+			table.remove(menu, at)
+		end
+	end)
+end
+
+local function shownMenu(): { GuiButton }
+	local shown: { GuiButton } = {}
+	for _, button in menu do
+		if isShown(button) and button.AbsoluteSize.X > 0 then
+			table.insert(shown, button)
+		end
+	end
+	-- The column at the left from the top down, then the ones at the right.
+	table.sort(shown, function(a: GuiButton, b: GuiButton): boolean
+		local from, to = a.AbsolutePosition, b.AbsolutePosition
+		return if math.abs(from.X - to.X) > a.AbsoluteSize.X / 2 then from.X < to.X else from.Y < to.Y
+	end)
+	return shown
+end
+
+local function leaveMenu()
+	inMenu = false
+	ContextActionService:UnbindAction(MENU_ACTION .. "Back")
+	local selected = GuiService.SelectedObject
+	if selected and selected:IsA("GuiButton") and table.find(menu, selected) then
+		GuiService.SelectedObject = nil
+	end
+end
+
+-- The buttons are in screens of their own, so each one is told its neighbors.
+local function link(shown: { GuiButton })
+	linked = #shown
+	for at, button in shown do
+		button.NextSelectionUp = shown[PadPick.step(at, -1, #shown)]
+		button.NextSelectionDown = shown[PadPick.step(at, 1, #shown)]
+	end
+end
+
+local function enterMenu(): boolean
+	local shown = shownMenu()
+	if current or #shown == 0 then
+		return false
+	end
+	link(shown)
+	select(shown[1])
+	inMenu = true
+	ContextActionService:BindActionAtPriority(MENU_ACTION .. "Back", function(_, state)
+		if state == Enum.UserInputState.Begin then
+			leaveMenu()
+		end
+		return Enum.ContextActionResult.Sink
+	end, false, PRIORITY, Enum.KeyCode.ButtonB)
+	return true
+end
+
+local function onPad(_: string, state: Enum.UserInputState, input: InputObject): Enum.ContextActionResult
+	local window, key = current, input.KeyCode
+	if key == Enum.KeyCode.Thumbstick2 then
+		local push = input.Position.Y
+		scrolling = if state ~= Enum.UserInputState.End and math.abs(push) > STICK_REST then -push else 0
+	elseif window and state == Enum.UserInputState.Begin then
+		local turnTab = window.turnTab
+		if key == Enum.KeyCode.ButtonB then
+			local run = backs[window.close]
+			if run then
+				run()
+			end
+		elseif turnTab and key == Enum.KeyCode.ButtonL1 then
+			last = nil
+			turnTab(-1)
+		elseif turnTab and key == Enum.KeyCode.ButtonR1 then
+			last = nil
+			turnTab(1)
+		end
+	end
+	return Enum.ContextActionResult.Sink
+end
+
+-- The list the right stick moves: the one around the selected button, or the biggest one in the window.
+local function listOf(window: Window): ScrollingFrame?
+	local selected = GuiService.SelectedObject
+	local around = if selected then selected:FindFirstAncestorOfClass("ScrollingFrame") else nil
+	if around and around.ScrollingDirection ~= Enum.ScrollingDirection.X and around:IsDescendantOf(window.frame) then
+		return around
+	end
+	local biggest: ScrollingFrame? = nil
+	for _, item in window.frame:GetDescendants() do
+		if item:IsA("ScrollingFrame") and item.ScrollingDirection ~= Enum.ScrollingDirection.X and isShown(item) then
+			if not biggest or item.AbsoluteSize.Y > biggest.AbsoluteSize.Y then
+				biggest = item
+			end
+		end
+	end
+	return biggest
+end
+
+local function step(seconds: number)
+	-- The window opened last is in front.
+	local open: Window?, latest = nil, 0
+	for _, window in windows do
+		local at: number? = nil
+		if isShown(window.frame) then
+			at = window.openedAt
+			if not at then
+				openCount += 1
+				at = openCount
+			end
+		end
+		window.openedAt = at
+		if at and at > latest and KeyNames.onPad() then
+			open, latest = window, at
+		end
+	end
+	if open ~= current then
+		local before = current
+		current, last, scrolling = open, nil, 0
+		if inMenu then
+			leaveMenu()
+		end
+		if open and not before then
+			ContextActionService:BindActionAtPriority(ACTION, onPad, false, PRIORITY, table.unpack(USED))
+		elseif not open then
+			ContextActionService:UnbindAction(ACTION)
+			local selected = GuiService.SelectedObject
+			if before and selected and selected:IsDescendantOf(before.frame) then
+				GuiService.SelectedObject = nil
+			end
+		end
+	end
+	if inMenu then
+		local selected = GuiService.SelectedObject
+		if not KeyNames.onPad() or not selected or not isShown(selected) then
+			leaveMenu()
+		else
+			-- More of them show once a folded menu opens.
+			local shown = shownMenu()
+			if #shown ~= linked then
+				link(shown)
+			end
+		end
+	end
+	if not open or GuiService.MenuIsOpen or UserInputService:GetFocusedTextBox() then
+		return
+	end
+	local selected = GuiService.SelectedObject
+	if selected and selected:IsDescendantOf(open.frame) and isShown(selected) then
+		last = middle(selected)
+	else
+		enter(open, last)
+	end
+	if scrolling ~= 0 then
+		local list = listOf(open)
+		if list then
+			list.CanvasPosition += Vector2.new(0, scrolling * SCROLL_SPEED * seconds)
+		end
+	end
+end
+
+function Pad.start()
+	RunService.Heartbeat:Connect(step)
+	-- In a mech the D-pad switches weapons, so this passes the button on when no menu button shows.
+	ContextActionService:BindAction(MENU_ACTION, function(_, state)
+		if state == Enum.UserInputState.Begin and not inMenu and enterMenu() then
+			return Enum.ContextActionResult.Sink
+		end
+		return Enum.ContextActionResult.Pass
+	end, false, Enum.KeyCode.DPadLeft)
+end
+
+return Pad

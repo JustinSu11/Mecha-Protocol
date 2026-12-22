@@ -16,6 +16,7 @@ local StatBars = require(Shared:WaitForChild("StatBars"))
 local StoreList = require(Shared:WaitForChild("StoreList"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
@@ -91,6 +92,7 @@ function StoreScreen.start()
 	local sellButton = Ui.button(panel, "", 21)
 	-- The front page.
 	local filters = Instance.new("ScrollingFrame")
+	filters.Selectable = false
 	filters.Name = "Filters"
 	filters.Size = UDim2.new(1, 0, 0, ROW_HEIGHT)
 	filters.BackgroundTransparency = 1
@@ -350,7 +352,7 @@ function StoreScreen.start()
 		HangarMenu.open("Featured")
 	end)
 	HangarMenu.addTab(menu, "Parts", open)
-	menu.close.Activated:Connect(function()
+	Pad.onBack(menu.close, function()
 		if picked then
 			picked = nil
 		else

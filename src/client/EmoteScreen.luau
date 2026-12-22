@@ -9,6 +9,7 @@ local List = require(Shared:WaitForChild("Emotes"))
 local WheelShape = require(Shared:WaitForChild("WheelShape"))
 local EmoteFigure = require(script.Parent:WaitForChild("EmoteFigure"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local Wheel = require(script.Parent:WaitForChild("Wheel"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
@@ -61,6 +62,10 @@ function EmoteScreen.start()
 	done.TextSize = 16
 	Ui.tint(done, "Main")
 	done.Activated:Connect(function()
+		menu.hide()
+	end)
+	-- Its own X is hidden, but a controller's B still closes the window.
+	Pad.onBack(menu.close, function()
 		menu.hide()
 	end)
 
