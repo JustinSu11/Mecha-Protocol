@@ -1,6 +1,6 @@
 # Studio job: the Blueprint and Overgrown mech looks
 
-Do not start before the coordinator gives the turn. Justin approved both looks on 2026-12-22: "Both of these are really cool" (12:50 UTC) and "blueprint is good" (19:09 UTC), after a post that said both get uploaded, tested in Roblox and saved in the shared place, with a backup first and no publishing.
+The turn is given (2026-12-22 21:34 UTC). Leave Justin's own Studio window alone. The shared place is at version 285 or later, with a new mirror shield, tracks and hover pads that must stay as they are. Justin approved both looks on 2026-12-22: "Both of these are really cool" (12:50 UTC) and "blueprint is good" (19:09 UTC), after a post that said both get uploaded, tested in Roblox and saved in the shared place, with a backup first and no publishing.
 
 Everything is tested in a LOCAL copy first. Never publish, never restore a version, never use "Download a Copy" (it opens a prompt). Never upload the 36 flak guns and 36 punching arms from 2026-12-22. If something is refused, stop and report the exact wording.
 
@@ -34,5 +34,5 @@ Everything is tested in a LOCAL copy first. Never publish, never restore a versi
 
 ## C. Save in the shared place, only after the thread says it passed
 12. Save a version named "Backup before the mech looks" and write down its number.
-13. Copy the tested LookModels folder from the local copy into ReplicatedStorage. If one is there already, stop and report. Touch nothing else.
+13. Open the LIVE newest version of the shared place, never an older copy. Copy only the tested LookModels folder from the local copy into ReplicatedStorage. If one is there already, stop and report. Touch nothing else.
 14. Save a version, close, open it fresh, check both looks and their counts. Report both version numbers.
