@@ -1,20 +1,24 @@
-"""Null Lance: the Forbidden railgun. An armillary sphere, the old model of the heavens, with a hole of nothing where the earth
-should be. Its pointer runs forward as the two blades of the lance."""
+"""Null Lance: the Forbidden railgun. An armillary sphere, the old model of the heavens, with a hole of nothing where the earth should be.
+The plates of the lance float away from its light."""
 
 import math
 
 from mathutils import Matrix, Vector
 
-from kit.blend import core, shells, side_mount, slots
-from kit.kit import Part, box
-from kit.railgun import rails
-from kit.weapon import SIDES, flip, out, right
+from kit.kit import Part
+from kit.railgun import KEEL, gun
+from kit.shell import shell
 
 GRADE = "Forbidden"
 MUZZLE = (0, 23.0, 0)
-GLOW = "#a14dff"
-#         night iron, blackened silver, old brass, black, blood red
-COLORS = ("#2a2833", "#85848c", "#94763a", "#0e0d10", "#7a1f2b")
+GLOW = "#c79bff"
+#         night iron, blackened silver, blood red, black, old brass
+COLORS = ("#25232c", "#8b8a92", "#7c1f33", "#0e0d10", "#a58a4a")
+
+SPINE = [(0, -11.6, 2.4), (0, -6, 2.7), (0, 1, 2.5), (0, 10, 2.2), (0, 23.8, 1.5)]
+WIDTHS = [(1.3, 1.1), (2.4, 2.1), (2.4, 2.1), (1.6, 1.8), (0.45, 0.5)]
+LOW_LINE = [*KEEL[:3], (0, 22.6, -1.5)]
+LOW = [(1.2, 1.2), (2.3, 2.1), (1.6, 1.8), (0.45, 0.5)]
 
 C = Vector((0, -19.05, 0))
 
@@ -33,25 +37,12 @@ def hoop(p, channel, axis, r, wide, thick=0.36, n=48):
 
 def build():
     p = Part("ForbiddenRailgun", (10, 48, 10), seed=271)
-    with p.group("Black core with the light strip"):
-        core(p, -12.6, 6.4, 1.95)
-    with p.group("Upper and lower shell"):
-        shells(p, [(-11.8, 1.6, 2.0), (-10.6, 2.0, 2.6), (-5.4, 2.25, 3.9), (3.8, 2.25, 4.2), (6.4, 1.9, 3.0)])
-        slots(p, 4.07, (0.6, 1.9), 1.0)
-    with p.group("Shared weapon mount"):
-        side_mount(p, side=5.0, inner=2.35)
-    with p.group("Two blades of the lance"):
-        rails(p, "Secondary", [(3.6, 1.25), (22.6, 1.25), (24, 1.5), (18.8, 3.3), (8.0, 3.9), (3.6, 3.9)], 1.0, y1=21.8)
+    gun(p, 12, SPINE, WIDTHS, LOW_LINE, LOW, back=-13)
+    with p.group("Four scythe blades"):
         for s in (1, -1):
-            for side, sg in SIDES:
-                for i in range(12):
-                    y, long = 9.6 + 0.8 * i, (0.85 if i % 3 == 0 else 0.45)
-                    p.slab("Hardware", side(0.98 * sg), flip([(a * sg, b) for a, b in box(y - 0.08, 1.9, y + 0.08, 1.9 + long)][:: sg], s), 0.09, 0.02)
-    with p.group("Dark cheeks of the blades"):
-        for s in (1, -1):
-            for x in (-1.75, 0.95):
-                p.slab("Primary", right(x), flip([(4.4, 1.5), (8.2, 1.5), (10.4, 2.4), (13.0, 3.0), (9.0, 4.5), (4.4, 4.5)], s), 0.8, 0.18, both=True)
-            p.slab("Accent", out(s)(3.8 * s, 6.8), box(-1.5, -0.6, 1.5, 0.6, 0.2), 0.75, 0.12)
+            for k in (1, -1):
+                shell(p, "Accent", [(s * 2.9, -1.0, k * 3.6), (s * 3.3, 5.0, k * 3.3), (s * 2.0, 16.4, k * 2.3)], [(0.5, 0.4), (0.95, 0.6), (0.12, 0.25)], (s, 0, k * 0.3), side=(0, 0, 1))
+                p.turned("Hardware", (s * 1.2, 1.6, k * 2.0), (s * 3.0, 1.6, k * 3.4), [(0, 0.45), (1, 0.45)], 10)
     tilt = math.radians(23.4)
     pole = Vector((0, math.sin(tilt), math.cos(tilt)))
     with p.group("Rings of the sphere"):
@@ -60,10 +51,6 @@ def build():
         hoop(p, "Accent", pole, 4.5, 1.1)
         hoop(p, "Secondary", (0.62, 0.55, 0.56), 4.15, 0.5)
         hoop(p, "Secondary", (-0.62, 0.55, 0.56), 4.15, 0.5)
-        m = Matrix.Translation(C) @ Matrix.Rotation(-tilt, 4, "X")
-        for i in range(24):
-            q = m @ Matrix.Rotation(math.tau * i / 24, 4, "Z") @ Matrix.Translation((4.47, 0, 0))
-            p.slab("Hardware", q, box(-0.02, -0.07, 0.1, 0.07), 0.45 if i % 2 else 0.3, 0.02)
     with p.group("Axis of the sphere"):
         p.turned("Detail", C - pole * 4.6, C + pole * 4.6, [(0, 0.12), (0.03, 0.28), (0.97, 0.28), (1, 0.12)], 10)
         p.turned("Accent", (0, -13.6, 0), (0, -12.2, 0), [(0, 1.2), (0.3, 1.9), (0.9, 2.2), (1, 1.9)], 20)
