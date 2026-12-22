@@ -1,0 +1,30 @@
+Source: showpieces-test.rbxl, a local test copy saved 2026-12-22 08:58 (UTC-8).
+The same 24 models are in every local copy compared, the oldest saved 2026-12-20 03:31 (UTC-8).
+Not compared with the shared place.
+Models: 24 of 24. Missing: none.
+Total: 707 BaseParts, 0 MeshParts.
+
+JunkTrack: 22 BaseParts, 0 MeshParts, Roller: no, Fan: no
+SalvageTrack: 25 BaseParts, 0 MeshParts, Roller: no, Fan: no
+StreetTrack: 25 BaseParts, 0 MeshParts, Roller: no, Fan: no
+RiotTrack: 24 BaseParts, 0 MeshParts, Roller: no, Fan: no
+MilitaryTrack: 30 BaseParts, 0 MeshParts, Roller: no, Fan: no
+SiegeTrack: 28 BaseParts, 0 MeshParts, Roller: no, Fan: no
+WarlordTrack: 34 BaseParts, 0 MeshParts, Roller: no, Fan: no
+ColossusTrack: 31 BaseParts, 0 MeshParts, Roller: no, Fan: no
+CataclysmTrack: 30 BaseParts, 0 MeshParts, Roller: no, Fan: no
+ExtinctionTrack: 41 BaseParts, 0 MeshParts, Roller: no, Fan: no
+GodTrack: 40 BaseParts, 0 MeshParts, Roller: no, Fan: no
+ForbiddenTrack: 41 BaseParts, 0 MeshParts, Roller: no, Fan: no
+JunkHoverPad: 21 BaseParts, 0 MeshParts, Roller: no, Fan: no
+SalvageHoverPad: 26 BaseParts, 0 MeshParts, Roller: no, Fan: no
+StreetHoverPad: 21 BaseParts, 0 MeshParts, Roller: no, Fan: no
+RiotHoverPad: 21 BaseParts, 0 MeshParts, Roller: no, Fan: no
+MilitaryHoverPad: 24 BaseParts, 0 MeshParts, Roller: no, Fan: no
+SiegeHoverPad: 31 BaseParts, 0 MeshParts, Roller: no, Fan: no
+WarlordHoverPad: 35 BaseParts, 0 MeshParts, Roller: no, Fan: no
+ColossusHoverPad: 25 BaseParts, 0 MeshParts, Roller: no, Fan: no
+CataclysmHoverPad: 22 BaseParts, 0 MeshParts, Roller: no, Fan: no
+ExtinctionHoverPad: 31 BaseParts, 0 MeshParts, Roller: no, Fan: no
+GodHoverPad: 41 BaseParts, 0 MeshParts, Roller: no, Fan: no
+ForbiddenHoverPad: 38 BaseParts, 0 MeshParts, Roller: no, Fan: no
