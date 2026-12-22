@@ -187,7 +187,7 @@ local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: n
 	-- A part without its own model yet borrows the one of its first design, or else the Junk one.
 	local template = models
 		and (
-			models:FindFirstChild(id)
+			models:FindFirstChild(Parts.shape[id] or id)
 			or models:FindFirstChild(Parts.first[id])
 			or models:FindFirstChild(`Junk{Parts.jobs[id]}`)
 		)
