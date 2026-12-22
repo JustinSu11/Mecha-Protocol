@@ -722,6 +722,102 @@ for _, job in { "Leg", "ReverseLeg", "QuadLeg" } do
 	end
 end
 
+-- No piece of a leg may turn over: the lower half of a spider leg spun 180 degrees around its own length in one frame
+-- when it swung past straight down. This measures every piece in each frame, at the legs' top speeds, with starts and
+-- stops as quick as the game's 150 studs a second in each second. The limits, an eighth of a turn of spin and a sixth in
+-- all, are Claude's choice.
+local TOP = { SpiderLeg = 66, ArchSpiderLeg = 66, QuadLeg = 50, Leg = 75, ReverseLeg = 78 }
+grounded, skating, pilot, hill = true, false, "1", nil
+-- How far a piece turned, and how much of that was a spin around its own length, in degrees.
+local function turnBetween(from, to, long): (number, number)
+	local by = to * from:Inverse()
+	local cosine = (by.RightVector.X + by.UpVector.Y - by.LookVector.Z - 1) / 2
+	local before, after = from:VectorToWorldSpace(long), to:VectorToWorldSpace(long)
+	-- The shortest way from the old direction to the new one has no spin. What is left of the turn is spin.
+	local side = before:Cross(Vector3.new(0.31, 0.53, 0.79)).Unit
+	local over = before:Cross(after)
+	local swung = if over.Magnitude > 1e-6
+		then CFrame.fromAxisAngle(over.Unit, math.atan2(over.Magnitude, before:Dot(after))):VectorToWorldSpace(side)
+		else side
+	local spin = math.acos(math.clamp(swung:Dot(by:VectorToWorldSpace(side)), -1, 1))
+	return math.deg(math.acos(math.clamp(cosine, -1, 1))), math.deg(spin)
+end
+for job, top in TOP do
+	local shape = LegSkin.SHAPES[job]
+	local thighWay, shinWay = (at(shape.knee) - at(shape.hip)).Unit, (at(shape.ankle) - at(shape.knee)).Unit
+	for _, slope in { 0, 20, -20 } do
+		local build = if job == "SpiderLeg" or job == "ArchSpiderLeg" then spiderWith else bentWith
+		local walker, body, walkerLegs = build(job)
+		local tall = walker:GetAttribute("Height")
+		local rise = math.tan(math.rad(slope))
+		if slope ~= 0 then
+			hill = function(from, _way)
+				return { Position = Vector3.new(from.X, -from.Z * rise, from.Z), Normal = Vector3.new(0, 1, rise).Unit }
+			end
+		end
+		local before: { [number]: any } = {}
+		local moving = Vector3.zero
+		-- Its feet find the slope first.
+		local isSettled = slope == 0
+		-- Takes the mech to a velocity and keeps it there. `isCarried` lets it jump or fall.
+		local function go(what: string, seconds: number, velocity, turn: number, isCarried: boolean?)
+			for _ = 1, math.round(seconds / FRAME) do
+				local more = velocity - moving
+				moving = if isCarried or more.Magnitude < 150 * FRAME
+					then velocity
+					else moving + more.Unit * 150 * FRAME
+				run(walker, body, walkerLegs, FRAME, moving, turn)
+				if not isCarried then
+					local spot = body.CFrame.Position
+					body.CFrame += Vector3.new(0, tall - spot.Z * rise - spot.Y, 0)
+				end
+				for index, block in walkerLegs do
+					local thigh, shin = frames(block)
+					if isSettled and before[index] then
+						for piece, now in { thigh = { thigh, thighWay }, shin = { shin, shinWay } } do
+							local turned, spun = turnBetween(before[index][piece], now[1], now[2])
+							local found = `The {piece} of a {job} {what} on a slope of {slope}`
+							assert(spun < 45, `{found} spun {spun} degrees around its own length in a frame`)
+							assert(turned < 60, `{found} turned {turned} degrees in a frame`)
+						end
+					end
+					before[index] = { thigh = thigh, shin = shin }
+				end
+			end
+		end
+		go("standing", 0.5, Vector3.zero, 0)
+		isSettled = true
+		for _, share in { 0.6, 1 } do
+			for name, way in
+				{
+					ahead = Vector3.new(0, 0, -1),
+					backward = Vector3.new(0, 0, 1),
+					sideways = Vector3.new(1, 0, 0),
+					aslant = Vector3.new(-0.7, 0, -0.7),
+				}
+			do
+				local fast = way * top * share
+				go(`{name} at {top * share}`, 1, fast, 0)
+				go(`in a curve {name} at {top * share}`, 1, fast, 1.5)
+				go(`turning around from {name} at {top * share}`, 1, fast * -1, 0)
+				go(`stopping from {name} at {top * share}`, 0.8, Vector3.zero, 0)
+			end
+		end
+		go("turning on the spot", 1, Vector3.zero, 1.5)
+		go("turning on the spot the other way", 1, Vector3.zero, -2)
+		if slope == 0 then
+			go("before a jump", 0.7, Vector3.new(0, 0, -top), 0)
+			grounded = false
+			go("jumping", 0.5, Vector3.new(0, 60, -top), 0, true)
+			go("falling", 0.5, Vector3.new(0, -60, -top), 0, true)
+			grounded = true
+			go("landing", 1, Vector3.new(0, 0, -top), 0)
+			go("standing after landing", 0.5, Vector3.zero, 0)
+		end
+		hill = nil
+	end
+end
+
 -- Four-legged legs move like Mech Revolution's, as traced from video, only slower. The numbers are from docs/DESIGN.md.
 grounded = true
 do
