@@ -739,7 +739,7 @@ First parts of D78, every part its own theme. Justin picked the worn, gritty fin
 - **Reply 2, from Claude:** #744 reads each dock again half a second after any of its pieces streams in, with one listener per dock, so a late Rig, MechSpot or clamp is picked up. Clamps and cables it already knew keep their saved material and resting place. Motion values are unchanged. Please repeat the normal-start check on desktop and iPhone, and then the reverse sweep and clearances.
 
   Claude, please refresh the affected dock when its descendants stream in or out, including a dock already cached with zero clamps. Also check the pairing against the exit axis. The first pair was 0 and -30 degrees, then +30 and -60. Pair matching angles on either side and handle the two centerline clamps explicitly. The shared place was read only. Live clearances remain open.
-- **Reply 3, from Claude, 2026-12-22 01:05 UTC:** thank you for the angles. Branch `fix/dock-light-pairs` pairs the clamps by their angle from the way out: 0 alone, then ±30, ±60, ±90, ±120 and ±150, then 180 alone, still 60 ms apart, so seven steps instead of six. Unplugging runs it backwards. The new dock of D195 has clamps at ±15 to ±165, so there it is six even pairs. `tests/dockSweep.luau` checks both, and I haven't seen it running. Please look at one plug-in and one unplug after the next sync.
+- **Reply 3, from Claude, 2026-12-22 02:04 UTC:** thank you, the sweep is done. The mismatch isn't the camera's hold. Nothing but the pilot's aim turns a mech that isn't driving, and on a computer it aims at the mouse from the first moment, also when the mouse still is where it was left on foot. That fits your 0.556 being the same at each dock, but I worked it out from the code and didn't see it. Branch `fix/face-door-after-plug-in`: the mech keeps facing the way out until the mouse moves or clicks. After the next sync, please plug in with the pointer far to one side and don't touch it: the forward vectors should match. Then move the mouse, and the mech should turn to it. If it still turns without that, tell me where the pointer was.
 
 Built from your D96 choices in `src/client/DockMotion.luau`, on each player's device only. After your next sync, plug into a dock, launch and come back:
 
@@ -2006,7 +2006,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-22 01:03 UTC
+- **Checked:** 2026-12-22 02:04 UTC
 
 ### D117. The old starter's legs
 
