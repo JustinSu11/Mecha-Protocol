@@ -1,0 +1,115 @@
+--!strict
+-- MEASUREMENT BRANCH ONLY, never merged. Mechs from the new body blocks, shapes and rods.
+local BuildRules = require("./BuildRules")
+local MechLayout = require("./MechLayout")
+local StarterKit = require("./StarterKit")
+
+local BodyBench = {}
+
+local LOW, HIGH = { x = -6, y = -1, z = -6 }, { x = 5, y = 5, z = 5 }
+local GRADES = {
+	"Junk",
+	"Salvage",
+	"Street",
+	"Riot",
+	"Military",
+	"Siege",
+	"Warlord",
+	"Colossus",
+	"Cataclysm",
+	"Extinction",
+	"God",
+	"Forbidden",
+}
+BodyBench.SHAPES = {
+	"JunkPoint",
+	"JunkCutCorner",
+	"JunkRoundSlope",
+	"JunkRoundCorner",
+	"JunkRoundInner",
+	"JunkHollowSlope",
+	"JunkHollowCorner",
+	"JunkHollowInner",
+	"JunkCone",
+}
+BodyBench.RODS = { "JunkShortRod", "JunkRod", "JunkLongRod", "JunkRodElbow", "JunkRodHub" }
+
+local function inside(c: MechLayout.Cell): boolean
+	return c.x >= LOW.x and c.x <= HIGH.x and c.y >= LOW.y and c.y <= HIGH.y and c.z >= LOW.z and c.z <= HIGH.z
+end
+
+-- Adds parts on free sides of what is there. `pick` names the next part, or nothing when the mech is done.
+local function grow(build: BuildRules.Build, faces: { number }, pick: (number) -> string?)
+	local each, owner = MechLayout.cells(build)
+	local queue: { MechLayout.Cell } = {}
+	for index, placed in build do
+		if MechLayout.holds(placed.id) then
+			table.move(each[index], 1, #each[index], #queue + 1, queue)
+		end
+	end
+	local at = 1
+	while queue[at] do
+		local c = queue[at]
+		for _, face in faces do
+			local id = pick(#build)
+			if not id then
+				return
+			end
+			local out = MechLayout.faceOut(face)
+			local cell = { x = c.x + out.x, y = c.y + out.y, z = c.z + out.z }
+			local _, cells = MechLayout.gridSpot(id, cell, face)
+			local fits = true
+			for _, one in cells do
+				fits = fits and inside(one) and not owner[MechLayout.cellKey(one)]
+			end
+			if fits then
+				table.insert(build, { id = id, cell = cell, face = face })
+				for _, one in cells do
+					owner[MechLayout.cellKey(one)] = #build
+					if id == "JunkCube" or string.find(id, "Frame$") then
+						table.insert(queue, one)
+					end
+				end
+			end
+		end
+		at += 1
+	end
+end
+
+function BodyBench.build(kind: string, most: number): BuildRules.Build
+	local build = table.clone(StarterKit.build)
+	local cubes = if kind == "shapes" then most * 2 // 3 else most
+	grow(build, { 1, 2, 3, 4, 5, 6 }, function(count: number): string?
+		if count >= cubes then
+			return nil
+		end
+		return if kind == "frames" then `{GRADES[count % 12 + 1]}Frame` else "JunkCube"
+	end)
+	if kind == "shapes" then
+		grow(build, { 1, 2, 3, 4, 5, 6 }, function(count: number): string?
+			return if count < most then BodyBench.SHAPES[count % 9 + 1] else nil
+		end)
+	end
+	return (MechLayout.tidy(build))
+end
+
+-- The starter mech with its frames in five grades, all nine shapes on top and rods at its sides.
+function BodyBench.show(): BuildRules.Build
+	local build = table.clone(StarterKit.build)
+	for at, grade in { "Military", "Siege", "Warlord", "God", "Forbidden" } do
+		local placed = table.clone(build[at + 1])
+		placed.id = `{grade}Frame`
+		build[at + 1] = placed
+	end
+	local shapes = #build
+	grow(build, { 1 }, function(count: number): string?
+		return BodyBench.SHAPES[count - shapes + 1]
+	end)
+	local rods = #build
+	grow(build, { 5, 6, 3, 4 }, function(count: number): string?
+		return BodyBench.RODS[count - rods + 1]
+	end)
+	return (MechLayout.tidy(build))
+end
+
+return BodyBench
