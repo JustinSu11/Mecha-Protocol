@@ -128,8 +128,8 @@ Please run this in Play in the shared place, and change nothing there. It compar
 
 1. Check that nobody else is editing, and that Dock01 still matches the before shots.
 2. Build the dock on the server of a playtest that isn't saved, as D196 did. That needs no copy and no prompt. Run it without `materials.apply`, because a running game can't set the maps of a material. Check the six cameras, both stairs, the lift, the bridge and driving out. Compare the work lights at brightness 10 and 7. Stopping the playtest throws it all away.
-3. Save a version as the backup. Then build Dock01 in Edit, save, open the place again and check it once more. If something is broken, go back to the backup.
-4. Leave `materials.apply` out until all twelve pictures load for an account other than Justin's. Until then the dock keeps Roblox's own metal in our colors, as in [Bare184](screens/solo-132/Bare184.jpg). That is plainer than the mock-up, and Justin gets told so. On Justin's own PC the pictures can load while everyone else sees black, so a check there doesn't count.
+3. Wait with the real build until all twelve pictures load for an account other than Justin's (D197). Justin approved the look of the mock-up, so the plainer dock in [Bare184](screens/solo-132/Bare184.jpg) doesn't go in. On Justin's own PC the pictures can load while everyone else sees black, so a check there doesn't count.
+4. Save a version as the backup. Then build Dock01 in Edit with `materials.apply`, save, open the place again and check it once more. If something is broken, go back to the backup.
 5. If any step raises a prompt on the PC, stop, leave the place as it was and say which step it was.
 
 **The first request, as it was sent:**
