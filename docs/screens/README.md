@@ -77,9 +77,28 @@ Approved by Justin on 2026-12-21, after the name tags of Roblox BedWars. In the 
 | --- | --- | --- |
 | Picking a title | [pc](titles/pc.jpg) | [phone](titles/phone.jpg) |
 
+## How the shop moves
+
+Justin asked on 2026-12-22 for new animations on everything players can buy, after the starter pack's. How is Claude's choice. On each screen one thing keeps moving, and the rest lands once and then takes short turns, as in [Brawl Stars' pass offer](https://www.youtube.com/watch?v=L-uAY8jsq7g). A wave comes every 4 seconds. With reduced motion everything stands still.
+
+| Screen | When it opens | After that |
+| --- | --- | --- |
+| Featured | The deal starts as a dark shape and lights up, as in Brawl Stars' starter pack. The small cards follow in turn, and the buy button pops in last | The deal swings in front of bright rays, as items do in Fortnite's shop. The small cards hop in turn, and the buy button beats once |
+| A crate's offers | The crates drop in from the small offer to the big one. The star, the ribbon and the prices are stamped on last | The pile of the best offer rattles and light leaks out behind it, like Overwatch's loot boxes. Then its price beats |
+| Crates and Black Market | The cards light up one after another | Only the light behind each picture swells, as before |
+| Season | The premium row lights up level by level. The level skips slide in, and the pass button pops in last | Rays turn behind the next reward made for the season. A shine runs along the premium row and ends in the pass button, which beats |
+| Limited palettes | Each palette is painted on square by square | A light runs over the squares, one card at a time |
+| Server boosts | The "2x" slams down | The "2x" of each card beats twice, in turns |
+
+Nothing that moves may cover a word: lights cross behind the text, and stars and ribbons come down small beside it. On a phone on its side, the season's two rows, the offers and their prices show without scrolling up or down.
+
+A row further down the page waits until the player scrolls to it. The durations are in `src/client/OfferMotion.luau`: 0.3 seconds to land, 0.15 to light up, 0.32 for a beat and 0.64 for a shine.
+
 ## Extras
 
 Approved by Justin on 2026-12-21. The boost cards come from Steal a Brainrot's server luck card, and the numbered copies from Roblox Marketplace limiteds. In the game all groups share one page. The rays behind every picture take 24 seconds for one turn, and stand still for players who turned on reduced motion.
+
+A mech look has a card on this tab and a page of its own: [in a fight](extras/look-fight-pc.jpg) ([phone](extras/look-fight-phone.jpg)), [arriving](extras/look-arrive-pc.jpg), [destroyed](extras/look-die-pc.jpg), [once worn](extras/look-worn-pc.jpg) and [the card](extras/look-card-pc.jpg). Designed by Claude on 2026-12-22, and shown to Justin the same day. The page shows the look on the player's own mech in the game, not in a film: Valorant's players [were unhappy](https://dexerto.com/valorant/valorant-players-demand-simple-and-clean-skin-preview-2883469) when its preview became a film that didn't show the item they were buying. The mech stands in the hangar with a panel at the side, as in Robocraft's Robot Shop. The section stays hidden until the pieces of a look are in the place.
 
 The starter pack came on 2026-12-22, in the same approved look, and Justin had the rays moved from the pack to each item inside it, where they turn slowly. The card behind the items is plain. He then asked for animations that attract more. How is Claude's choice, after the way [Brawl Stars brings in its starter pack](https://www.youtube.com/watch?v=dSiHkuXX_YM&t=69s): when the page opens, the items pop in one after another, the parts as dark shapes that light up, and the price comes last. The gun is the one thing that keeps moving: it swings from side to side in front of the brightest rays. Every 4 seconds a shine crosses it, the other items hop, and the price beats once. With reduced motion everything stands still. It follows the [packs of Brawl Stars](https://interfaceingame.com/screenshots/brawl-stars-shop/): a picture and a count for everything inside, and one price.
 

@@ -83,9 +83,10 @@ local environment = {
 		return require(`../src/shared/{name}`) :: any
 	end,
 }
-for _, name in { "CFrame", "Vector3", "Vector2", "Color3", "Enum", "Instance" } do
+for _, name in { "CFrame", "Vector3", "Vector2", "Color3", "ColorSequence", "Enum", "Instance", "NumberRange" } do
 	environment[name] = roblox[name]
 end
+environment.NumberSequence, environment.NumberSequenceKeypoint = roblox.NumberSequence, roblox.NumberSequenceKeypoint
 local MechLooks = luau.load(fs.readFile("src/client/MechLooks.luau"), {
 	debugName = "MechLooks",
 	environment = setmetatable(environment, { __index = getfenv() }),
@@ -170,4 +171,97 @@ assert(light > 0 and light <= 16 and light < full, `{light} pieces on a phone an
 camera.CFrame = FRAME * CFrame.new(0, 0, 2000)
 fire(heartbeat, "Beat", 1)
 assert(#plantsOn(left) == 0, "plants on a mech 2,000 studs away")
+
+-- Blueprint on the same half: every line lies on its outside, the fine grid is on the cubes, and all of it goes away again.
+local drawn = Instance.new("Model")
+drawn.Name, drawn.Parent = "Blueprint", models
+for _, name in { "Line", "Thin", "Rule", "Arrow", "Ring", "Digit2", "Digit4", "Digit0" } do
+	local piece = Instance.new("MeshPart")
+	piece.Name, piece.Size, piece.Parent = name, Vector3.new(0.5, 0.5, 10), drawn
+end
+local grid = Instance.new("Texture")
+grid.Name, grid.Parent = "Grid", drawn
+local band = Instance.new("Beam")
+band.Name, band.Parent = "Band", drawn
+-- The gun has a model with a barrel that has turned a bit to aim.
+local skin, barrel = Instance.new("Model"), Instance.new("MeshPart")
+skin.Name, skin.Parent = "Skin", gun
+skin:SetAttribute("Model", "GodRailgun")
+barrel.Name, barrel.LocalTransparencyModifier, barrel.Parent = "Body_Primary", 0, skin
+barrel.CFrame = gun.CFrame * CFrame.Angles(0.3, 0, 0)
+local function grids(): number
+	local found = 0
+	for _, item in left:GetChildren() do
+		found += if item:IsA("Texture") then 1 else 0
+	end
+	return found
+end
+mech:SetAttribute("Look", "Blueprint")
+input.PreferredInput = roblox.Enum.PreferredInput.KeyboardAndMouse
+camera.CFrame = FRAME * CFrame.new(0, 0, 200)
+fire(heartbeat, "Beat", 1)
+local signs, lines = 0, 0
+for _, part in plantsOn(left) do
+	local at = FRAME:ToObjectSpace(part.CFrame)
+	if part.Name == "Line" or part.Name == "Thin" then
+		lines += 1
+		local ends = at.LookVector * part.Size.Z / 2
+		for _, spot in { at.Position + ends, at.Position - ends } do
+			local fromMiddle = (spot - Vector3.new(-10, 10, 0)) / Vector3.new(10, 10, 20)
+			local reach = math.max(math.abs(fromMiddle.X), math.abs(fromMiddle.Y), math.abs(fromMiddle.Z))
+			assert(math.abs(reach - 1) < 0.01, `a line ends at {spot}, not on the outside`)
+		end
+	elseif part.Name ~= "Rule" then
+		signs += 1
+	end
+end
+assert(lines >= 12 and signs > 0, `{lines} lines and {signs} signs on a drawn mech`)
+assert(grids() == 6, `{grids()} grids on a block with 6 sides`)
+-- The edges of the gun are held by its barrel, so they turn along when it aims.
+local edges = plantsOn(barrel)
+assert(#edges >= 8, `{#edges} edges on a gun`)
+for _, part in edges do
+	local weld = part:FindFirstChildOfClass("Weld")
+	assert(part.Name == "Thin" and weld and weld.Part0 == barrel, "an edge isn't held by its barrel")
+	assert(
+		((barrel.CFrame * weld.C0).Position - part.CFrame.Position).Magnitude < 0.01,
+		"an edge jumps once it is welded"
+	)
+end
+
+-- The light climbs. It crosses every wall of the body and the gun, and never sticks out over the end of a wall.
+services.GuiService.ReducedMotionEnabled = false
+mech:SetAttribute("BodyLow", Vector3.new(-20, 0, -20))
+mech:SetAttribute("BodyHigh", Vector3.new(20, 30, 20))
+local crossed, glowed, brightest = {}, false, 0
+for _ = 1, 100 do
+	fire(heartbeat, "Beat", 0.05)
+	for _, item in left:GetChildren() do
+		if item:IsA("Beam") and item.Enabled then
+			crossed[item] = true
+			local height = (FRAME:ToObjectSpace(left.CFrame * item.Attachment0.CFrame)).Position.Y
+			assert(height - item.Width0 / 2 > -0.01 and height + item.Width0 / 2 < 20.01, "light beside a wall")
+		end
+	end
+	for _, item in barrel:GetChildren() do
+		local light = item:IsA("Attachment") and item:FindFirstChildOfClass("ParticleEmitter")
+		glowed = glowed or (light and light.Enabled) or false
+	end
+	for _, part in edges do
+		brightest = math.max(brightest, part.Color.R)
+	end
+end
+local count = 0
+for _ in crossed do
+	count += 1
+end
+assert(count == 4, `the light crossed {count} of 4 walls`)
+assert(glowed and brightest > 0.95, "the light passed the gun without lighting it")
+camera.CFrame = FRAME * CFrame.new(0, 0, 2000)
+fire(heartbeat, "Beat", 1)
+assert(#plantsOn(left) == 0 and grids() == 0, "a drawing on a mech 2,000 studs away")
+assert(#barrel:GetChildren() == 0, "something stays behind on the gun")
+for _, item in left:GetChildren() do
+	assert(not item:IsA("Beam") and not item:IsA("Attachment"), "the climbing light stays behind")
+end
 print(`ok: {all} pieces on a mech, held by their cubes, {light} on a phone`)

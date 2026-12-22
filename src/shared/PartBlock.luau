@@ -167,17 +167,17 @@ end
 
 -- What the pieces of a model that turn on their own are marked with, and the name of the link to each one's joint
 -- on the block. `Roller` is a road wheel or sprocket of a track, which Walk rolls with the ground, and `Fan` the fan
--- of a hover pad, which it keeps spinning. A piece turns about its own middle.
-local SPINNERS: { [string]: string } = { Roller = "Roller", Fan = "Fan" }
+-- of a hover pad, which it keeps spinning. A piece turns about its own middle. `Belt` is a row of links of the belt around
+-- a track, which goes ahead or bends about its pivot.
+local SPINNERS: { [string]: string } = { Roller = "Roller", Fan = "Fan", Belt = "Belt" }
 
 -- Lets the marked pieces of a track or a hover pad turn while the rest of the model stays. Walk finds their joints
--- through `Roller1`, `Roller2` and so on, and `Fan1` and so on. A model without marked pieces stays one piece.
+-- through `Roller1`, `Roller2` and so on, and `Fan1` or `Belt1` and so on. A model without marked pieces stays one piece.
 local function freeSpinners(block: BasePart, skin: Model, root: BasePart)
 	local isMarked = false
 	for _, item in skin:GetDescendants() do
-		if item:IsA("BasePart") and (item:GetAttribute("Roller") == true or item:GetAttribute("Fan") == true) then
-			isMarked = true
-			break
+		for mark in SPINNERS do
+			isMarked = isMarked or item:IsA("BasePart") and item:GetAttribute(mark) == true
 		end
 	end
 	if not isMarked then
@@ -201,6 +201,9 @@ local function freeSpinners(block: BasePart, skin: Model, root: BasePart)
 			local at = root.CFrame:ToObjectSpace(item.CFrame)
 			hold.C0 = CFrame.new(at.Position)
 			hold.C1 = at:ToObjectSpace(CFrame.new(at.Position))
+			if item:GetAttribute("Belt") == true then
+				hold.C0, hold.C1 = at * item.PivotOffset, item.PivotOffset
+			end
 			hold.Parent = item
 			for mark, name in SPINNERS do
 				if item:GetAttribute(mark) == true then
@@ -371,6 +374,8 @@ local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: n
 	end
 	local skin = template:Clone()
 	skin.Name = "Skin"
+	-- Whose model it is, because a part can borrow one.
+	skin:SetAttribute("Model", template.Name)
 	skin:PivotTo(block.CFrame)
 	paintSkin(id, skin, coat, finish)
 	local scene = block:GetAttribute(Upright.ATTRIBUTE)
