@@ -14,6 +14,7 @@ local Crates = require(Shared:WaitForChild("Crates"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local CrateScene = {}
@@ -207,7 +208,7 @@ local function run(show: Show): boolean
 		local press = if onPad then `PRESS {string.upper(KeyNames.pad(Enum.KeyCode.ButtonA))}` else "TAP ANYWHERE"
 		skipWords.Text = `{press} TO SKIP`
 		if onPad then
-			GuiService.SelectedObject = skip
+			Pad.keep(skip)
 		elseif GuiService.SelectedObject == skip then
 			GuiService.SelectedObject = nil
 		end

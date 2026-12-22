@@ -79,13 +79,8 @@ for _, tv in { { 1920, 1080 }, { 1280, 720 } } do
 	end
 end
 
--- Every screen we make has to be handed to TvScale. These three were being rewritten when TvScale came, so they get it
--- with that work.
-local LATER = { ["ContractScreen.luau"] = true, ["AfterDeath.luau"] = true, ["Guide.luau"] = true }
+-- Every screen we make has to be handed to TvScale.
 for _, file in fs.readDir("src/client") do
-	if LATER[file] then
-		continue
-	end
 	local lines = string.split(fs.readFile(`src/client/{file}`), "\n")
 	for at, line in lines do
 		if string.find(line, 'Instance.new("ScreenGui")', 1, true) then

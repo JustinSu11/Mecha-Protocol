@@ -38,6 +38,12 @@ local linked = 0
 local current: Window? = nil
 local last: Vector2? = nil
 local scrolling = 0
+-- The button that was selected last, to see that it went away. Roblox then selects any other one by itself.
+local held: GuiObject? = nil
+-- What a scene without a window selected on purpose, and until when any other selection is Roblox's own.
+local kept: GuiObject? = nil
+local clearUntil = 0
+local CLEAR_FOR = 0.25
 -- What a window keeps from the game behind it, so a trigger doesn't fire the mech's weapons.
 local USED = {
 	Enum.KeyCode.ButtonB,
@@ -84,7 +90,7 @@ end
 
 local function choose(item: GuiObject)
 	GuiService.SelectedObject = item
-	last = middle(item)
+	held, last = item, middle(item)
 end
 
 -- Selects a button of the window: near the last one if that one just went away, or its first.
@@ -175,6 +181,12 @@ function Pad.panel(frame: GuiObject, isOpen: () -> boolean, back: () -> (), firs
 	})
 end
 
+-- Selects the one button of a scene that is no window, and keeps it when a window closes behind it.
+function Pad.keep(button: GuiButton)
+	kept = button
+	GuiService.SelectedObject = button
+end
+
 -- What the bumpers do in a watched window: `turnTab` gets -1 or 1.
 function Pad.tabs(frame: GuiObject, turnTab: (step: number) -> ())
 	for _, window in windows do
@@ -255,11 +267,12 @@ local function onPad(_: string, state: Enum.UserInputState, input: InputObject):
 		if key == Enum.KeyCode.ButtonB then
 			window.back()
 		elseif turnTab and key == Enum.KeyCode.ButtonL1 then
-			last = nil
 			turnTab(-1)
+			-- The new tab starts on its own first button.
+			last, held, GuiService.SelectedObject = nil, nil, nil
 		elseif turnTab and key == Enum.KeyCode.ButtonR1 then
-			last = nil
 			turnTab(1)
+			last, held, GuiService.SelectedObject = nil, nil, nil
 		end
 	end
 	return Enum.ContextActionResult.Sink
@@ -302,7 +315,7 @@ local function step(seconds: number)
 	end
 	if open ~= current then
 		local before = current
-		current, last, scrolling = open, nil, 0
+		current, last, held, scrolling = open, nil, nil, 0
 		if inMenu then
 			leaveMenu()
 		end
@@ -310,11 +323,12 @@ local function step(seconds: number)
 			ContextActionService:BindActionAtPriority(ACTION, onPad, false, PRIORITY, table.unpack(USED))
 		elseif not open then
 			ContextActionService:UnbindAction(ACTION)
-			local selected = GuiService.SelectedObject
-			if before and selected and selected:IsDescendantOf(before.frame) then
-				GuiService.SelectedObject = nil
-			end
+			clearUntil = os.clock() + CLEAR_FOR
 		end
+	end
+	-- With a button selected, the stick would move from button to button instead of walking.
+	if not open and not inMenu and os.clock() < clearUntil and GuiService.SelectedObject ~= kept then
+		GuiService.SelectedObject = nil
 	end
 	if inMenu then
 		local selected = GuiService.SelectedObject
@@ -332,8 +346,9 @@ local function step(seconds: number)
 		return
 	end
 	local selected = GuiService.SelectedObject
-	if selected and selected:IsDescendantOf(open.frame) and isShown(selected) then
-		last = middle(selected)
+	local isGone = held ~= nil and not isShown(held)
+	if selected and not isGone and selected:IsDescendantOf(open.frame) and isShown(selected) then
+		held, last = selected, middle(selected)
 	else
 		enter(open, last)
 	end

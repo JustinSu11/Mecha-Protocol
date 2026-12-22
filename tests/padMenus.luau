@@ -214,6 +214,39 @@ beat(0.02)
 assert(not shop.frame.Visible, "B doesn't close the window")
 assert(GuiService.SelectedObject == nil and bound.PadWindow == nil, "a closed window keeps the controller")
 
+-- Roblox selects another button by itself when the selected one goes away, here one of the menu's. After closing a
+-- window that has to end, or the stick moves the selection and the player can't walk.
+local edge = make("Button", make("Gui"), 10, 400)
+shop.frame.Visible = true
+beat(0.02)
+press(Enum.KeyCode.ButtonB)
+GuiService.SelectedObject = edge
+beat(0.02)
+assert(GuiService.SelectedObject == nil, "after B closes a window the player can't walk")
+GuiService.SelectedObject = edge
+beat(0.02)
+assert(GuiService.SelectedObject == nil, "a selection that Roblox makes a moment later stays")
+-- A crate that opens then keeps the button that skips it.
+Pad.keep(edge)
+beat(0.02)
+assert(GuiService.SelectedObject == edge, "a crate can't be skipped after the shop closes")
+GuiService.SelectedObject = nil
+
+-- The same inside a window: another tab starts on its first button, not on whatever Roblox picked.
+Pad.tabs(shop.frame, function()
+	shop.first.Visible = false
+end)
+local card = make("Button", shop.frame, 0, 50)
+shop.frame.Visible = true
+beat(0.02)
+GuiService.SelectedObject = shop.first
+beat(0.02)
+press(Enum.KeyCode.ButtonR1)
+beat(0.02)
+assert(GuiService.SelectedObject == card, "another tab doesn't start on its first button")
+shop.frame.Visible = false
+beat(0.02)
+
 -- The menu buttons at the edge: left on the D-pad goes there, B goes back to walking.
 local edgeGui, otherGui = make("Gui"), make("Gui")
 local lower, upper = make("Button", edgeGui, 10, 200), make("Button", otherGui, 10, 150)

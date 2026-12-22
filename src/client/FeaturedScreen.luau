@@ -30,6 +30,8 @@ local FeaturedScreen = {}
 local REFRESH_EVERY = 0.2
 -- How many smaller cards sit beside the big one: the next deals, and one for crates. Until a player has the starter pack,
 -- it takes the place of the last deal.
+-- The deal's clock with its words, in pixels.
+local TIMER_WIDTH = 170
 local SIDE_CARDS = 4
 -- From this width the big card and the small ones sit side by side. Below it they stack.
 local SIDE_BY_SIDE = 720
@@ -242,7 +244,10 @@ function FeaturedScreen.start()
 			heroPrice.Text = `<s>{UiText.number(deal.normal)}</s>  {UiText.number(deal.price)} SCRAP`
 			heroButton.Text = "Buy"
 			Ui.tintBuy(heroButton, deal.price)
-			timer.Text = `Ends in <font color="#eef1f5">{clock}</font>`
+			-- Beside a wide button only the time fits, as on a TV.
+			local room = TvScale.size(actions).X - TvScale.size(heroButton).X - 10
+			local lead = if room < TIMER_WIDTH then "" else "Ends in "
+			timer.Text = `{lead}<font color="#eef1f5">{clock}</font>`
 			heroView.Visible, rays.Visible = true, true
 			if shows then
 				PartPreview.part(heroView, deal.id)
