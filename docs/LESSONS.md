@@ -547,3 +547,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-22
 - **Check:** by eye: question 12 in the [part direction guide](references/part-direction/README.md)
 - **Repeats:** 0
+
+### L60. Players on a console count as much as those on a PC or a phone
+
+- **Meant:** Every screen was made and checked for a PC and a phone only. With just a controller and a TV, a player couldn't use the menus or build a mech. Justin wants console players kept in mind in everything we make.
+- **Sure:** yes
+- **Do:** Plan the controller's buttons and the size on a TV together with the PC and phone version, and try both before a screen counts as done.
+- **From:** Justin, 2026-12-22
+- **Check:** `tests/padMenus.luau`, `tests/padBuild.luau` and `tests/tvFit.luau`
+- **Repeats:** 0
