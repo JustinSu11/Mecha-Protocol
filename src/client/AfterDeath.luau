@@ -1,0 +1,142 @@
+--!strict
+-- The card a player gets once their mech is destroyed: what the match already paid, and what to do until the next one.
+-- Built to the "Mech destroyed" frames in docs/screens/daily/.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local HudText = require(Shared:WaitForChild("HudText"))
+local UiText = require(Shared:WaitForChild("UiText"))
+local PadKeys = require(script.Parent:WaitForChild("PadKeys"))
+local Ui = require(script.Parent:WaitForChild("ShopUi"))
+
+local AfterDeath = {}
+
+-- Below this many pixels of width or height, everything is smaller.
+local SMALL = 600
+local WIDE, HIGH, SMALL_WIDE, SMALL_HIGH = 560, 178, 400, 118
+-- From the bottom of the screen. An upright phone has its thumbstick and jump button there.
+local BOTTOM, SMALL_BOTTOM, ABOVE_THUMBS = 30, 10, 170
+local XP_COLOR = Color3.fromHex("#4fb3ff")
+-- Each has a button of its own on a controller, which is free while the player walks around.
+local CHOICES = {
+	{ name = "Watch", detail = "See who wins", code = Enum.KeyCode.DPadLeft, pad = "◀" },
+	{ name = "Practice", detail = "Test your mech", code = Enum.KeyCode.DPadRight, pad = "▶" },
+	{ name = "Hangar", detail = "Build and shop", code = Enum.KeyCode.ButtonB, pad = "B" },
+}
+
+type Choice = { button: TextButton, name: TextLabel, detail: TextLabel, key: TextLabel }
+
+-- Whether the player stands in the hangar, awake and out of their mech.
+local function isOnFoot(player: Player): boolean
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	local mechs = workspace:FindFirstChild("Mechs")
+	local mech = mechs and mechs:FindFirstChild(tostring(player.UserId))
+	local isPiloting = mech ~= nil and mech:GetAttribute("Piloted") == true
+	return humanoid ~= nil and humanoid.Health > 0 and not isPiloting and player:GetAttribute("Watching") == nil
+end
+
+-- Returns a function to call often. It takes the phase of the match, what the player's last match paid, whether
+-- something else needs the screen, and the size of the screen.
+function AfterDeath.create(parent: Instance): (string, HudText.Earned?, boolean, Vector2) -> ()
+	local player = Players.LocalPlayer
+	local card = Ui.panel(parent)
+	card.Name = "AfterDeath"
+	card.AnchorPoint = Vector2.new(0.5, 1)
+	-- Taps between the buttons do nothing else.
+	card.Active = true
+	card.Visible = false
+	card:AddTag(Ui.CONTROL)
+	local edge = Instance.new("Frame")
+	edge.Size = UDim2.new(1, 0, 0, 4)
+	edge.BorderSizePixel = 0
+	edge.BackgroundColor3 = Ui.colors.bad
+	edge.Parent = card
+	local title = Ui.label(card, "MECH DESTROYED", 24, Ui.fonts.title)
+	local isIn = Ui.label(card, "Your pay is in", 15)
+	isIn.AnchorPoint = Vector2.new(1, 0)
+	isIn.TextXAlignment = Enum.TextXAlignment.Right
+	isIn.TextColor3 = Ui.colors.good
+	local pay = Ui.label(card, "", 22, Ui.fonts.number)
+	pay.RichText = true
+	pay.TextWrapped = false
+	pay.TextTruncate = Enum.TextTruncate.AtEnd
+
+	-- It stays away until the next time the player's mech is destroyed.
+	local isDone = false
+	local choices: { Choice } = {}
+	local onPad: { [Enum.KeyCode]: () -> () } = {}
+	for at, choice in CHOICES do
+		local button = Ui.button(card, "")
+		Ui.tint(button, if at == 1 then "Picked" else "Plain")
+		local name = Ui.label(button, string.upper(choice.name), 20, Ui.fonts.title)
+		local detail = Ui.label(button, choice.detail, 13)
+		for _, label in { name, detail } do
+			label.TextXAlignment = Enum.TextXAlignment.Center
+			label.TextColor3 = button.TextColor3
+			label.TextWrapped = false
+		end
+		local function choose()
+			isDone = true
+			card.Visible = false
+			local ask = ReplicatedStorage:FindFirstChild("Downtime")
+			if choice.name ~= "Hangar" and ask and ask:IsA("RemoteEvent") then
+				ask:FireServer(choice.name)
+			end
+		end
+		button.Activated:Connect(choose)
+		onPad[choice.code] = choose
+		local key = Ui.key(button, choice.pad, 22)
+		key.AnchorPoint = Vector2.new(0, 0.5)
+		choices[at] = { button = button, name = name, detail = detail, key = key }
+	end
+	local listen = PadKeys.create("AfterDeath", onPad)
+
+	return function(phase: string, earned: HudText.Earned?, isBusy: boolean, screen: Vector2)
+		if not earned then
+			-- A new match started for them.
+			isDone = false
+		elseif phase ~= "Fight" then
+			-- The results card says it all, and the next match may go on without them.
+			isDone = true
+		end
+		card.Visible = earned ~= nil and not isDone and not isBusy and isOnFoot(player)
+		listen(card.Visible)
+		if not card.Visible or not earned then
+			return
+		end
+		local isNarrow = screen.X < SMALL
+		local isSmall = isNarrow or screen.Y < SMALL
+		local width, height = if isSmall then SMALL_WIDE else WIDE, if isSmall then SMALL_HIGH else HIGH
+		width = math.min(width, screen.X - 20)
+		card.Size = UDim2.fromOffset(width, height)
+		card.Position =
+			UDim2.new(0.5, 0, 1, -(if isNarrow then ABOVE_THUMBS elseif isSmall then SMALL_BOTTOM else BOTTOM))
+		local side, gap = if isSmall then 10 else 16, if isSmall then 6 else 8
+		title.TextSize, isIn.TextSize = if isSmall then 16 else 24, if isSmall then 12 else 15
+		title.Position = UDim2.fromOffset(side, if isSmall then 7 else 12)
+		title.Size = UDim2.new(0.6, -side, 0, if isSmall then 20 else 30)
+		isIn.Position = UDim2.new(1, -side, 0, if isSmall then 7 else 12)
+		isIn.Size = UDim2.new(0.4, -side, 0, if isSmall then 20 else 30)
+		local gains = HudText.gains(earned)
+		pay.Text = UiText.colored(`+{UiText.number(earned.scrap)} Scrap`, Ui.colors.scrap:ToHex())
+			.. `   {UiText.colored(`+{UiText.number(earned.xp)} XP`, XP_COLOR:ToHex())}`
+			.. (if gains == "" then "" else `   {UiText.escape(gains)}`)
+		pay.TextSize = if isSmall then 14 else 20
+		pay.Position = UDim2.fromOffset(side, if isSmall then 29 else 48)
+		pay.Size = UDim2.new(1, -2 * side, 0, if isSmall then 24 else 36)
+		local tall = if isSmall then 46 else 64
+		local each = (width - 2 * side - gap * (#choices - 1)) / #choices
+		for at, choice in choices do
+			choice.button.Position =
+				UDim2.new(0, side + (at - 1) * (each + gap), 1, -tall - (if isSmall then 10 else 16))
+			choice.button.Size = UDim2.fromOffset(each, tall)
+			choice.key.Visible = PadKeys.isUsed()
+			choice.key.Position = UDim2.new(0, if isSmall then 4 else 8, 0.5, 0)
+			choice.name.TextSize, choice.detail.TextSize = if isSmall then 15 else 20, if isSmall then 11 else 13
+			choice.name.Position, choice.name.Size = UDim2.fromScale(0, 0.1), UDim2.fromScale(1, 0.45)
+			choice.detail.Position, choice.detail.Size = UDim2.fromScale(0, 0.54), UDim2.fromScale(1, 0.34)
+		end
+	end
+end
+
+return AfterDeath

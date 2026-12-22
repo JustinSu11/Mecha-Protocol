@@ -6,6 +6,7 @@ local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local AbilityDials = require(script.Parent:WaitForChild("AbilityDials"))
+local AfterDeath = require(script.Parent:WaitForChild("AfterDeath"))
 local AlertBanner = require(script.Parent:WaitForChild("AlertBanner"))
 local Builder = require(script.Parent:WaitForChild("Builder"))
 local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
@@ -13,6 +14,7 @@ local Guide = require(script.Parent:WaitForChild("Guide"))
 local HangarHead = require(script.Parent:WaitForChild("HangarHead"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local MouseLock = require(script.Parent:WaitForChild("MouseLock"))
+local PadKeys = require(script.Parent:WaitForChild("PadKeys"))
 local ResultsBand = require(script.Parent:WaitForChild("ResultsBand"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
@@ -40,6 +42,8 @@ local LEVEL_PHASES = { Break = true, Waiting = true, Countdown = true }
 local SIDE = 10
 -- The button that skips the first fight, in pixels.
 local SKIP_WIDTH, SKIP_HEIGHT = 220, 40
+-- On a controller it is a button held for this many seconds, next to the trigger that fires.
+local SKIP_HOLD = 0.6
 -- On phones, the full text would reach the crosshair or the menu.
 local SMALL = AlertLayout.SMALL
 -- How long a weekly reward stays on screen, in seconds. Only time it can really be seen counts.
@@ -494,6 +498,7 @@ function Hud.start()
 	local levelRow = HangarHead.level(gui)
 	local resultsBand = ResultsBand.create(gui)
 	local teams = createTeams(gui)
+	local updateAfterDeath = AfterDeath.create(gui)
 	-- Alerts stand in the top right corner, clear of the middle of the screen.
 	local playerGui = player:WaitForChild("PlayerGui")
 	local alertGui = Instance.new("ScreenGui")
@@ -507,6 +512,7 @@ function Hud.start()
 	skip.Size = UDim2.fromOffset(SKIP_WIDTH, SKIP_HEIGHT)
 	skip.Visible = false
 	skip.Activated:Connect(Guide.skip)
+	local listenForSkip = PadKeys.create("SkipGuide", { [Enum.KeyCode.ButtonR1] = Guide.skip }, SKIP_HOLD)
 
 	local function readEarned(): HudText.Earned?
 		local crates = player:GetAttribute("EarnedCrates")
@@ -525,6 +531,8 @@ function Hud.start()
 		end
 		return {
 			scrap = number(player, "EarnedScrap"),
+			overtime = number(player, "EarnedOvertime"),
+			friends = number(player, "EarnedFriends"),
 			xp = number(player, "EarnedXP"),
 			crates = if crates == "" then {} else string.split(crates, " "),
 			feats = if typeof(feats) == "string" and feats ~= "" then string.split(feats, " ") else {},
@@ -589,7 +597,7 @@ function Hud.start()
 		local isCompact = isTight or ((isNarrow or isShort) and hasNews)
 		local lines = if isCompact then HudText.compactLines(shown) else HudText.lines(shown)
 		if step then
-			lines = HudText.guideLines(shown, prompt, step == "Airlock")
+			lines = HudText.guideLines(shown, prompt)
 		end
 		-- Prompts are off in scenes and the builder. The first line has the time. The rest would be in the way.
 		if (not ProximityPromptService.Enabled or inElevator) and #lines > 1 then
@@ -626,11 +634,18 @@ function Hud.start()
 		end
 		-- The band takes the place of the results lines. Windows and crate openings cover it, like the plate.
 		local results = HudText.results(shown)
-		local hasCard = results ~= nil and step == nil and not isOpening and #lines > 0
+		local hasCard = results ~= nil and not isOpening and #lines > 0
 		local scoreText = state:GetAttribute("Scoreboard")
 		local board = Scoreboard.decode(if typeof(scoreText) == "string" then scoreText else "")
 		local ownSquad = Scoreboard.squadOf(board, player.UserId)
-		resultsBand.show(if hasCard then results else nil, screen, board, ownSquad, shown.timeLeft)
+		resultsBand.show(
+			if hasCard then results else nil,
+			screen,
+			board,
+			ownSquad,
+			shown.timeLeft,
+			isPracticing(player)
+		)
 		-- The squads' scores show during the player's own fight, above the plate.
 		local ownScore: Scoreboard.Squad? = nil
 		if hasPanel and ownSquad then
@@ -676,7 +691,9 @@ function Hud.start()
 		end
 		skip.Visible = step ~= nil and #lines > 0
 		skip.Position = UDim2.new(0.5, 0, 0.02, below)
-		skip.Text = if step == "Crate" or step == "Airlock" then "HIDE" else "SKIP (NO FREE RUSTBOX)"
+		listenForSkip(skip.Visible)
+		local skipName = if step == "Crate" or step == "Airlock" then "HIDE" else "SKIP"
+		skip.Text = if PadKeys.isUsed() then `HOLD R1 TO {skipName}` else skipName
 		if skip.Visible then
 			local at, size = plate.frame.AbsolutePosition, plate.frame.AbsoluteSize
 			local button = skip.AbsolutePosition
@@ -697,6 +714,8 @@ function Hud.start()
 			local inviteGui = playerGui:FindFirstChild(name)
 			invite = math.max(invite, if inviteGui then number(inviteGui, "Bottom") else 0)
 		end
+		local isCovered = isBusy or Wheel.isOpen() or not ProximityPromptService.Enabled
+		updateAfterDeath(shown.phase, shown.earned, isCovered, screen)
 		updateAlert(fighter ~= nil, mustWait, screen, screen.Y * 0.02 + below, invite)
 	end
 	gui.Parent = playerGui

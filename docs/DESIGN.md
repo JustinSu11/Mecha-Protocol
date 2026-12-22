@@ -67,7 +67,7 @@ Every match is one open arena where each squad fights every other squad. Squads 
 | Duo   | 2          | 16                    | 2                      | 32                 | 16       | 4 |
 | Trio  | 3          | 11                    | 2                      | 33                 | 11       | 3 |
 
-The target is about 32 players per server. Trio has 33 so that every squad can be full. A match doesn't need a full server, but it needs the minimum number of ready squads. The minimums are low for launch, so a quiet server still gets matches. Justin agreed on 2026-12-19 to start Solo at 4 instead of 8. Halving Duo and Trio to 2 as well is Claude's choice. Raise them when servers fill up. They are settings in `GameConfig`, so changing them doesn't touch match code. In the Rookie bracket, [bots](#bots) count toward the minimum.
+The target is about 32 players per server. Trio has 33 so that every squad can be full. A match doesn't need a full server, but it needs the minimum number of ready squads. The minimums are low for launch, so a quiet server still gets matches. Justin agreed on 2026-12-19 to start Solo at 4 instead of 8. Halving Duo and Trio to 2 as well is Claude's choice. Raise them when servers fill up. They are settings in `GameConfig`, so changing them doesn't touch match code. [Bots](#bots) count toward the minimum, so a player who is alone gets a match too.
 
 32 mechs at once is the biggest performance risk in the game, so milestone 1 tests it before anything else is built on it. If it doesn't run well on a mid-range phone, lower the maximum part count first and the player count second.
 
@@ -76,11 +76,12 @@ The target is about 32 players per server. Trio has 33 so that every squad can b
 - **Squadmates:** no damage between them, from weapons or collisions.
 - **Forming squads:** a player who joins a server fills an open spot in a squad, the fullest one first, and squads stay together until someone leaves. The HUD lists your squadmates between matches. Players who take the elevator together end up in the same squad if they fit, so friends can pick each other. The first to arrive holds the places of the others for a minute, because not every device loads equally fast (Claude's choice). This is a starting rule, not a final one.
 - **Inviting friends:** an INVITE button in the hangar opens Roblox's own list of friends to invite. A friend who accepts joins the same server and lands in the squad of whoever invited them, if it has room. Justin agreed to this on 2026-12-19, because playing with friends is what brings players back most. The rest is Claude's choice: a friend who joins through Roblox's friends list is treated the same, it only works between Roblox friends, and the button doesn't show for players Roblox doesn't let send invites. **When that squad is already full,** the two friends regroup: both move to a squad with room for them, a new one if need be, and whoever shared the old squad stays in it. Justin chose this on 2026-12-19. Claude's choices: it happens during the next break, never during a fight, and friends who came for the same player earlier move along while there is room.
+- **Friends pay off:** each Roblox friend on the server adds 10% to a player's normal match Scrap, up to 30%. Justin approved this on 2026-12-22, after Grow a Garden 2. It counts for both friends, also as rivals in Solo. It never adds to XP or to Scrap from the arena, and next to boosts it adds up and never multiplies. The INVITE button shows the bonus, in grey while no friend is here (Claude's choice), and the match results name what it paid.
 - **Teaming up in the hangar:** Justin asked on 2026-12-21 that players can walk up to a pilot who looks for a group and team up with them, and invite any pilot they meet. The guest moves to the host's squad at once, or at the next break if a match is running. Claude's choices: if strangers fill the host's squad, the two move to a squad with room, like invited friends do, and whoever the host already chose to fight with comes along. A squad is only full for new guests when the host chose everyone in it. The guest leaves their old squad. Solo has no squads.
 - **Inviting a pilot nearby:** the invited pilot has 60 seconds to say yes or no. After a no, that host can't ask them again for 5 minutes. The two have to stand within 40 studs when the invite goes out. Claude chose these numbers. The host asks from the interact wheel, and the guest gets a small alert at the top right, like a clan invite. In Solo a yes starts the same ride to Duo as Team up, and Invite to squad is grey until Duo's place exists.
 - **Looking for a squad:** the Squad up [emote](#emotes) puts a sign over the pilot, like a seller's in Warframe's bazaar. Justin asked for it on 2026-12-21 and approved [how it looks](screens/README.md#the-emote-wheel-and-finding-a-squad). The pilot raises an arm under "Looking for squad" with the places in their squad, and their level and Power stand under their name. Anyone who walks up gets Team up on the wheel around them and joins at once, because the sign is the host's yes. The sign goes away when its pilot walks 3 studs, gets into the rig or has a full squad. Pilots see [their own sign](screens/emotes/own-sign.jpg) under the match lines at the top of the screen, or beside them on a phone on its side, because their own hand and name would cover it over the head. The sign over someone else shows through walls and the rig up to 160 studs away, so it can be found (both Claude's choice).
 - **Teaming up in Solo:** Solo has no squads, so the two ride to Duo together after a countdown of 10 seconds, and either can stay. Justin approved this on 2026-12-21. The ride needs Duo's place. Until it exists, Squad up is grey in Solo.
-- **Squads that aren't full** can fight too. Score and pay are personal, and everyone in the winning squad gets the win bonus, even if their own mech was destroyed.
+- **Squads that aren't full** can fight too. Score and pay are personal, and everyone in the winning squad gets the win bonus, even if their own mech was destroyed. **Pay comes the moment a mech is destroyed**, with everything else the match counts for, so nobody has to wait for the end. The win bonus follows at the end, for those who are still in the game. Justin approved this on 2026-12-22.
 - **Teaming in solo:** only one player can win, and only damage you deal scores, so two players who refuse to fight each other fall behind if time runs out.
 - **Arena:** a wide scrapyard in the center of the ring with a new layout every match. Squads rise into it at random places all over the arena, evenly spaced from each other. Measure first contact with actual mechs during playtests. See [The arena](#the-arena).
 
@@ -103,6 +104,17 @@ The lobby is one giant connected mech hangar, built as a ring around the arena. 
 - Their character stays in the seat with the headset on, where others in the hangar can see it.
 - The HUD timer stays visible, so nobody misses the next match.
 
+**Dying isn't dead time.** Justin approved this on 2026-12-22. As soon as the new clone is awake, a small card at the bottom says what the match paid and offers three things, each at once:
+
+- **Watch** puts them in a free spectator seat. They go back to their dock when they take the headset off or the fight ends (Claude's choice).
+- **Practice** plugs them into their mech in the nearest practice arena.
+- **On a controller** the three are left and right on the D-pad and B, and the card shows that (Claude's choice). Justin asked on 2026-12-22 to keep console players in mind too.
+- **Hangar** closes the card. The plan called this one Leave, but there is nothing left to leave by then (Claude's choice).
+
+The card only comes once for each destroyed mech, and never covers the middle of the screen. A match reward that came with the pay is on it, instead of on a card of its own.
+
+Someone who fights alone against bots never sees the card, because that match ends as soon as their mech is destroyed. They get the results and the next match instead.
+
 **Building only works while the mech is docked.** Each player has their own hangar dock. Adding, removing, moving or painting parts is only possible while the mech is parked there. Once it leaves, the builder is locked until the mech comes back. Repairing in a match is not building: it only restores parts the mech started the match with.
 
 **A mech can't leave its dock unless it's valid.** The dock stays locked until the mech passes the three validity checks, uses only parts the player owns and is within the size and part limits, and the builder shows what is missing. The server runs the check, so every mech walking around the hangar, practice arena or airlocks is already valid. Pilots can always unplug from the rig and leave the dock on foot, except during a match. Unplugging sends the mech back to its dock.
@@ -116,7 +128,7 @@ The lobby is one giant connected mech hangar, built as a ring around the arena. 
 | Break | 10 seconds to 5 minutes, shorter as more squads get ready | Everyone is free in the hangar and practice arenas. Airlocks are open to the hangar, and walking a mech into one marks its squad as ready |
 | Launch | 15 seconds | Starts only once enough squads are ready. The hangar door shuts, the platform sinks under the arena, and every squad is lifted into the arena at a random place at the same moment |
 | Fight   | Up to 6 minutes                                                     | Nobody can go back to the hangar until they are destroyed or the match ends                                                                                                                                             |
-| End     | A few seconds                                                       | Survivors return to the hangar, rewards are paid, and the next break starts                                                                                                                                             |
+| End     | A few seconds                                                       | Survivors return to the hangar and get paid, the win is paid, and the next break starts                                                                                                                                             |
 
 The launch, fight and end lengths are starting guesses to tune in playtests.
 
@@ -139,6 +151,7 @@ The more squads are ready, the shorter the break. It is 5 minutes when no squad 
 - The length is worked out again whenever a squad gets ready, backs out, joins or leaves.
 - Time already waited counts. If the break shrinks to 2:35 after 2 minutes, 35 seconds are left.
 - A change never cuts the time left to under 10 seconds, so nobody is surprised by the launch.
+- **Once enough squads are ready for a match, counting bots, the wait is a minute at most.** Justin approved this on 2026-12-22. If squads back out and it isn't enough anymore, the table above applies again. So its longer times only show while nobody is ready.
 
 **Airlock rules**
 
@@ -414,7 +427,8 @@ A new player should be shooting within about a minute and in a real match within
 - **A target mech waits in that practice arena.** It is a bot on the easiest settings in a Junk-Grade build. It stands its ground and shoots back (Claude's choice). The player shoots parts off it until it explodes, then repairs their own mech once. Scrap for that one repair is handed to them, because practice arenas have none.
 - **It ends with a reward:** one free Rustbox, opened at their dock. Roblox advises ending the first session on [a moment of joy](https://create.roblox.com/docs/production/game-design/onboarding). The Rustbox is given once per account and is part of what Justin agreed to.
 - **Then the HUD points to an airlock** and shows the time left in the break.
-- A player can skip the first fight, and it never comes back after it is finished or skipped. Skipping it before the repair gives no Rustbox, and the button says so (Claude's choice).
+- **The prompt goes away while the player is ready in an airlock,** also when they walked past the first fight, so it never leads them out again (Claude's choice).
+- A player can skip the first fight, and it never comes back after it is finished or skipped. On a controller they hold R1 for 0.6 seconds, so nobody skips by accident next to the trigger (Claude's choice). **Nobody loses the free Rustbox:** a player who skips or ignores the first fight gets it after their first real match, and the match results name it. Justin approved this on 2026-12-22.
 - The first fight gives no XP, no achievements and nothing besides the Rustbox.
 
 ### Bots
@@ -422,9 +436,9 @@ A new player should be shooting within about a minute and in a real match within
 Bots are mechs driven by the server. They fill matches so that new players don't wait and don't meet only veterans. Justin wants them to work the way Fortnite's do. Epic wrote about Fortnite's bots that they ["work in conjunction with the new matchmaking system, and as your skill improves, you'll face fewer Bots"](https://www.fortnite.com/news/fortnite-matchmaking-update-battle-royale?lang=en-US).
 
 - **Bots look like players.** Justin, 2026-12-19: "They should look like players like how fortnite does it." A bot has a pilot in a rig, a name, a painted mech and a squad like anyone else. Nothing on screen marks it as a bot.
-- **Only in the Rookie bracket.** Higher brackets have human players only.
-- **Fewer bots as a player levels up.** The share of bots in a match follows the lowest account level among the human players in it. Starting values: up to three quarters of the squads are bots while that level is under 5, up to half under 10, up to a quarter under 15, and none from level 15.
-- **Bots count as ready squads,** so a Rookie match starts when the break ends even if only one human squad is ready. The shares above come first: in Solo, players of level 5 to 9 need two ready squads, and players of level 10 to 14 need three. Bots don't shorten the break. Bots never take a place a human squad wants.
+- **A match always starts.** When fewer squads are ready than a match needs, bots fill the empty places, at any level and in every bracket. One leaves for each squad of players that gets ready. Justin approved this on 2026-12-22. Before that, bots were only in the Rookie bracket, so a player who was alone on a server never got a match.
+- **Rookies meet more of them, and fewer as they level up.** In the Rookie bracket, the share of bots in a match follows the lowest account level among the human players in it. Starting values: up to three quarters of the squads are bots while that level is under 5, up to half under 10, up to a quarter under 15, and from level 15 only the ones a match needs to start.
+- **Bots count as ready squads,** so a match starts even if only one human squad is ready. Bots alone never start one. Bots never take a place a human squad wants.
 - **Three settings decide how hard a bot is:** how far its aim is off, how long it takes to react, and how often it stops to repair. Bots in one match differ a little, so they don't all play alike.
 - **A bot never gets more health or damage than its build gives.** It follows every rule a player follows, so losing to one is fair.
 - **Bots drive saved builds** that Claude makes with the builder, 10 to 20 for a start, at Rookie Power and from parts a new player could own. Later the [build archive](#build-archive) can supply more.
@@ -443,19 +457,17 @@ Bots are mechs driven by the server. They fill matches so that new players don't
 
 - A destroyed bot gives the same score, XP and Scrap as a player's mech of that Power, and it counts toward [achievements](#parts-and-progression). Nothing tells the player it was a bot.
 - **The [weekly leaderboard](#leaderboard-tablet) leaves bots out.** It is this game's competitive ranking, and Fortnite keeps bots out of its competitive playlists. Score from damaging or destroying bots stays out of a player's weekly score. This part is Claude's reading.
-- Farming stays small, because bots are only in the Rookie bracket and are gone from level 15.
+- Farming stays small, because a kill pays by the target's Power and bots drive small mechs. A strong mech gets as little as a quarter for one.
 
-**When:** the first fight and bots come after Power brackets, because bots belong to the Rookie bracket.
-
-**In the code so far:** bots fill Rookie matches with a name, a squad and one of ten painted builds in `src/server/BotBuilds.luau`. They walk up to enemies, circle and shoot them, pick up Scrap and repair, with the three settings above. Each one has a pilot with a clone number in the rig of a free dock, who moves and dies with the mech. A player who joins gets that dock first. The pilot leaves 5 seconds after dying or when the match ends, where a player would wake up as a new clone. Claude chose these details. During the break, squads of bots show up one after another: the mech stands in its dock for a few seconds, walks to the nearest free airlock and waits there. They leave the airlock in front of a player's dock free while there is another one. If a player drives toward their airlock, they come out and walk to another one. If the two would meet in the door, that squad leaves the game and another one comes out of the docks. There are always enough for one more squad of players than is ready. At the launch, the ones over the share leave, and the ones still on their way are put in their airlock. The HUD counts the ready players and the bots that would go up with them, not the spare ones. While no player is ready it counts the bots in their airlocks, but never shows enough for a match.
+**In the code so far:** bots fill matches with a name, a squad and one of ten painted builds in `src/server/BotBuilds.luau`. They walk up to enemies, circle and shoot them, pick up Scrap and repair, with the three settings above. Each one has a pilot with a clone number in the rig of a free dock, who moves and dies with the mech. A player who joins gets that dock first. The pilot leaves 5 seconds after dying or when the match ends, where a player would wake up as a new clone. Claude chose these details. During the break, squads of bots show up one after another: the mech stands in its dock for a few seconds, walks to the nearest free airlock and waits there. They leave the airlock in front of a player's dock free while there is another one. If a player drives toward their airlock, they come out and walk to another one. If the two would meet in the door, that squad leaves the game and another one comes out of the docks. There are always enough for one more squad of players than is ready. At the launch, the ones over the share leave, and the ones still on their way are put in their airlock. The HUD counts the ready players and the bots that would go up with them, not the spare ones. While no player is ready it counts the bots in their airlocks, but never shows enough for a match.
 
 The first fight is in the code too. Claude chose these details:
 
 - The target is a painted copy of the starter mech. Each new player gets their own, up to several in one practice arena.
-- A yellow marker leads along the ring and around each corner into the practice arena, then to the target. It sits at the edge of the screen on the side to turn to, and never covers the prompt. Prompts are shorter on phones. While a prompt shows, the rest of the match text and the alerts stay away.
-- Someone who is destroyed wakes up back in their mech and goes on. Someone who leaves their mech is told how to get back in.
+- A yellow marker leads along the ring and around each corner into the practice arena, then to the target. It sits at the edge of the screen on the side to turn to, and never covers the prompt. Prompts are shorter on phones. The time to the next match stays above the prompt, and the results card of a match shows as always, because players may ignore the prompts and go fight. The rest of the match text and the alerts stay away meanwhile.
+- Someone who is destroyed wakes up back in their mech and goes on. Someone who leaves their mech is told how to get back in, with the marker on their rig. They stay out until they get in by themselves.
 - If the target never hit the player, there is nothing to repair and that step is left out. Driving out of the practice arena repairs the mech as always and also ends the step.
-- If a match takes the player along, the first fight goes on after it.
+- A real match ends the first fight, and its prompts don't come back. Justin approved this on 2026-12-22.
 - The save remembers that the first fight is over, which Justin approved on 2026-12-19. Players who already had XP count as done. Someone who leaves the game halfway starts over next time.
 
 ## Pilots and mechs
@@ -874,6 +886,7 @@ Justin asked for animation on everything that moves on 2026-12-21, after Robocra
 - **A mech on nothing but wheels and tracks lies along the ground,** up to 35 degrees steep, so on a hill its wheels stay under it. Its solid blocks and its guns turn with it. Mechs on legs stay level. This is Claude's choice, after a playtest where a level car hung over a hill with its wheels 27 studs up.
 - **Wheels and tracks stand on the ground, each on its own.** The solid blocks of a mech ride 1 stud over the highest ground under it, so they never scrape and slow it down. The model of each wheel or track goes down from there to the ground below it, by up to 80% of its height, like on a suspension. One whose ground is further down hangs that far while the others stand. A track also tips up to 15 degrees further than the mech to lie along a slope. The body settles as far as the wheel that went down the least. In the air they go back up to the body. Dark shock struts, like those of a landing gear, hold it on the side toward the middle of the mech: one for a wheel and two for a track. Each has three stages that slide out of one another as the wheel goes down, so none looks loose. The struts are Claude's choice.
 - **Hover pads spin their fans.** Pieces marked `Fan` spin about the pad's up line, 12 radians a second while the mech stands and faster as it goes.
+- **Hover pads blow dust away.** Justin asked on 2026-12-22 for "vfx showing the dust being blown away", like the dust that legs kick up. Puffs start on the ground just outside each pad, where the air under a [helicopter](https://ntrs.nasa.gov/citations/20190001362) is fastest too, and shoot out along the ground in every direction. They have the color of the ground under them, mixed with the dust of a step and a quarter paler, so they show against it, and over water they are spray. Justin saw three strengths and asked for lighter dust than the middle one, so the puffs stay thin and never hide what is behind them. The rest is Claude's choice: the dust is full up to 8 studs over the ground and gets less until it stops at 40 studs. A mech that floats on the spot blows half as much as one that moves. Each mech makes at most 55 puffs a second, or 24 on phones and from 400 studs away, and none from 800 studs. A cloaked mech leaves none for other players.
 - Only the models move, never the camera or the blocks that take hits.
 
 Roblox has the pieces for turrets: a [HingeConstraint](https://create.roblox.com/docs/physics/mechanical-constraints) can run as a motor or servo. Legs use a small solver of their own instead of [IKControl](https://create.roblox.com/docs/animation/inverse-kinematics), which is built for character rigs.
@@ -1144,10 +1157,30 @@ A row of rewards for playing more matches in a day, so there is always a reason 
 - **Only matches count,** and only ones where the player dealt damage, as for contracts. Nobody earns it by standing still.
 - **Each reward comes by itself** at the end of the match that earns it, and the match results name it.
 - **It starts again at 00:00 UTC,** with the contracts. Missing a day costs nothing, and nothing carries over.
-- **The DAILY window** has two tabs, Match rewards and Contracts, in the shop's look. Match rewards shows today's count out of 10 with a bar, the time until the reset, and all ten rewards as cards in one row, each with its match underneath. Earned ones get a tick. The next one gets a gold ring and a "1 MORE!" tag, because people push harder the closer the next reward looks (goal-gradient effect). Lockboxes are gold. The 10th is bigger, purple and glowing, with a FINAL tag. Green stays for buying only. The Contracts tab shows the three contracts as cards, and has a red dot until the player has looked at the day's three. The design is in [docs/screens](screens/README.md#daily-match-rewards-and-contracts).
+- **The DAILY window** has three tabs, Matches, [Time played](#time-played) and Contracts, in the shop's look. Matches shows today's count out of 10 with a bar, the time until the reset, and all ten rewards as cards in one row, each with its match underneath. Earned ones get a tick. The next one gets a gold ring and a "1 MORE!" tag, because people push harder the closer the next reward looks (goal-gradient effect). Lockboxes are gold. The 10th is bigger, purple and glowing, with a FINAL tag. Green stays for buying only. The Contracts tab shows the three contracts as cards, and has a red dot until the player has looked at the day's three. The DAILY button itself shows today's matches, such as 3/10. On a controller, L1 and R1 go through the tabs. What comes next and the weekly crate stay in sight at the bottom while the cards scroll, and only a little of the hangar shows through the window, so small text stays readable (both Claude's choice). The design is in [docs/screens](screens/README.md#daily-match-rewards-and-contracts).
 - **At the end of a match that earns one,** a card pops in over the results with light rays behind it: "MATCH 5 REWARD!", what it gave, the bar and what comes next.
 - References: Roblox's [Engagement Rewards](https://create.roblox.com/docs/resources/feature-packages/engagement-rewards) package, which lists every reward and its state; [daily reward calendars](https://www.gamedeveloper.com/business/the-science-craft-of-designing-daily-rewards-and-why-ftp-games-need-them) such as Cookie Run, which show the whole schedule ahead; and the backlash when [Fortnite's Winterfest](https://www.altchar.com/game-news/fortnite-winterfest-rewards-now-require-daily-logins-to-unlock-everything-aBtl87r0EEIf) made missed days lost, which is why nothing is lost here.
 - Not decided: a holiday part on the last reward in December. See [Holiday items](#holiday-items).
+
+### Time played
+
+A second daily row, next to the one for matches, for the minutes a player plays that day. Justin asked for it on 2026-12-22. The steps, the amounts and what counts are Claude's choice.
+
+| Minutes of the day | Gives |
+| --- | --- |
+| 5 | 100 Scrap |
+| 10 | 200 Scrap |
+| 20 | Rustbox |
+| 30 | 300 Scrap |
+| 45 | 500 Scrap |
+| 60 | Rustbox |
+
+- **The steps** follow [Tower Defense Simulator](https://tds.fandom.com/wiki/Playtime_Rewards), which used 5, 10, 20, 30, 45 and 60 minutes until October 2025. The row ends at 60 because [Roblox counts at most 60 minutes per player a day](https://create.roblox.com/docs/discovery). The first crate comes at 20 minutes, about where the longest 1% of sessions on Roblox end.
+- **The whole row is worth 4,300 Scrap,** less than a fifth of what matches and contracts give in a day, so fighting stays the best way to earn.
+- **Time counts everywhere in the game:** the hangar, the builder, practice, watching and fights. It pauses when the player has touched nothing for 2 minutes, so standing still doesn't earn it.
+- **Each reward comes by itself,** with a small alert in the top right corner. During a match the alert waits until the player is back in the hangar.
+- It starts again at 00:00 UTC. Missing a day costs nothing, and nothing carries over.
+- The design is in [docs/screens](screens/README.md#daily-match-rewards-and-contracts).
 
 ### Passives
 
@@ -1569,7 +1602,7 @@ Each crate holds one main part, rolled from the table, and three smaller parts o
 **How players earn them**
 
 - **The [match rewards](#match-rewards) give the day's crates:** four Rustboxes and two Lockboxes for 10 matches. Single fights don't drop crates. Until 2026-12-21 every third fight dropped a random one.
-- **15 fights in a week give a Warden Crate.**
+- **15 fights in a week give a Warden Crate.** The Matches tab of the [DAILY window](#match-rewards) shows how many are done, since 2026-12-22.
 - **Each finished [daily contract](#daily-contracts) gives a Rustbox,** up to three a day.
 - **Hard achievements give a Doomsday Crate.**
 - A fight counts only if the player dealt damage, so nobody earns crates by standing still.
@@ -1709,7 +1742,7 @@ Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and lef
 | Parts | Any specific part the player chooses |
 | Crates | Rustbox, Lockbox and Warden Crates for Scrap, Doomsday, Contraband and Kingpin Crates for Robux, each with an "Odds" button |
 | Black Market | The 10 discounted parts of the day |
-| Extras | The [starter pack](#small-items), palettes, finishes, emotes, kill banners, mech slots, boosters and the [reroll upgrade](#crates) |
+| Extras | The [starter pack](#small-items), palettes, finishes, emotes, kill banners, mech slots, [packs](#packs), boosters and the [reroll upgrade](#crates) |
 | Season | The [season pass](#season-pass), its two tracks and level skips |
 
 **The shop looks like a storefront, not a list.** Justin asked for this on 2026-12-18, with placeholders where something isn't built yet. The details below are Claude's choices.
@@ -1912,11 +1945,31 @@ Justin agreed on 2026-12-20 to sell these for 100 Robux or less. The prices are 
 | Emote | 25 to 50 | A move for the pilot on foot |
 | Kill banner | 25 to 50 | A banner that a player sees when you destroy them |
 | Mech slot | 79 to 99 | One more saved mech, starting as a copy of the one they pilot |
+| Overtime | 49 | The normal match Scrap twice, for the next 5 fights that pay any |
 
 - **The starter pack holds nothing random.** Justin approved fixed contents on 2026-12-22. Roblox counts a pack with a crate in it as a [paid random item](https://devforum.roblox.com/t/clarifying-requirements-for-paid-random-items/4654622), which some players can't buy. The parts are Claude's choice: a second kind of gun and a pair of legs, both better than the starter mech's and all of them earnable.
-- It stands on top of the [Extras tab](screens/README.md#extras) with a picture and a count for everything in it, and on Featured, until the player has it.
-- What emotes and banners look like, and which ones there are, is open. They aren't in the code yet.
+- It stands on top of the Packs page of the [Extras tab](screens/README.md#extras) with a picture and a count for everything in it, and on Featured, until the player has it.
+- **Overtime is the small item people can buy again.** Justin picked it on 2026-12-22 out of a [plan with pictures](screens/extras/small-pc.jpg). The details are Claude's choice, after Practical Basketball's "2X Coins (5 Games)", which cost 79 Robux that day. Buying it again adds 5 fights. It never doubles looted Scrap, and a fight that pays nothing uses none up. Next to a [server boost](#server-boosts) the two add up, so a fight pays three times the normal Scrap, not four. The results say how much came from it.
+- **The first kill banner is the Wreck banner, for 39 Robux.** Justin picked it on 2026-12-22 out of the same plan. When a mech is destroyed in a match, its pilot sees for 4 seconds who did it. If that player has the banner, their name stands on a red plate with striped ends. Everyone else's name stands on a plain plate ([both plates](screens/README.md#fight-hud-who-wrecked-you)). It shows on its own once bought. How it looks, the time and the plain plate for everyone are Claude's choice, after [Call of Duty's calling cards](https://callofduty.fandom.com/wiki/Calling_Card), which stand behind their owner's name. A bot's kill shows the plain plate.
+- **On the shop's Small items page** the palette and the finish cards show the next one the player doesn't have yet. That is Claude's choice, so the page stays at five cards.
+- Which other banners there are is open, and so is choosing between several.
 - Camouflage isn't in the list of finishes, because it needs a texture and [part models have none](#part-grades).
+
+### Packs
+
+Justin picked four packs on 2026-12-22 out of a [plan with pictures](screens/extras/packs-pc.jpg). The contents and prices are Claude's choice.
+
+| Pack | Robux | What is in it | Bought one by one |
+| --- | --- | --- | --- |
+| Welder's pack | 149 | The Furnace and Frostbite palettes, the Foil finish, 1 mech slot and 2 Overtimes. Once for each player | 256 |
+| Season + 10 | 1,099 | The season pass and 10 levels right away | 1,279 |
+| Both looks | 1,299 | The Overgrown and Blueprint [mech looks](#mech-looks) | 1,598 |
+| Whole season | 3,499 | The season pass and every level that is left | 4,468 on level 2 |
+
+- **Nothing in a pack is random, and nothing makes a mech stronger** beyond what the season's rewards already are.
+- **The star with the saving is always true.** The game works it out from the prices Roblox shows right then, and leaves out what the player already has. Below 5% there is no star.
+- **Nobody pays for something they can't use.** Both looks isn't sold to someone who has one of them. The season packs aren't sold to someone who has the pass, and can't be gifts. Season + 10 stops when 10 levels no longer fit. Whole season stops after level 10, because the levels left would soon cost less one by one.
+- If a gift, or the welder's pack, holds a palette, a finish or a look the player already has, they get 1,600 Scrap for it, as with every other gift.
 
 ### Limited palettes
 
@@ -2115,7 +2168,10 @@ Justin asked on 2026-12-21 for a statistics page, and for a way to inspect other
 
 **Justin, 2026-12-20: "we need extensive funnel tracking so we know where we are lacking to improve this game and future games."** The game reports each step a player takes to Roblox's own analytics, so the Creator Hub shows where players stop. Research behind it: [Roblox player funnels](https://claude.ai/artifact/PZoG8ut4mrDsxTN1qiVFCc). Which steps, events and names are tracked is Claude's choice.
 
-Roblox only takes these events from the server and in a published game, so nothing shows from Studio. Set the Workspace attribute `PrintTracking` to true in Studio to see every event in the output instead. Roblox allows 10 funnels, 100 custom events, 5 currencies and 20 kinds of transaction per game. This plan uses 8, 16, 3 and 8, leaving room.
+Roblox only takes these events from the server and in a published game, so nothing shows from Studio. Set the Workspace attribute `PrintTracking` to true in Studio to see every event in the output instead. Roblox allows 10 funnels, 100 custom events, 5 currencies and 20 kinds of transaction per game. This plan uses 8, 29, 3 and 8, leaving room. Two more [limits](https://create.roblox.com/docs/production/analytics/event-types#event-tracking-limitations) (read on 2026-12-22) decide how events are made:
+
+- **Combinations:** Roblox shows 8,000 different combinations of an event's three fields and calls the rest "Other". Ours can reach about 3,900. `tests/tracking.luau` adds them up, so a new event with many details fails there.
+- **Events a minute:** Roblox takes 120 and 20 more for each player online. So what a player can press again and again counts once a match, and screens at most 20 times a minute.
 
 **For future games:** `src/server/Tracking.luau` knows nothing about this game. A new game copies it with `src/shared/TrackingPlan.luau`, writes its own plan, and calls it from its own code. `src/server/Funnels.luau` is this game's part.
 
@@ -2134,9 +2190,12 @@ A funnel is a row of steps in order. Roblox counts how many players reach each s
 | Social | each time the Invite window opens | Opened invite, Friend joined, Played a match together |
 | Season | each season | Earned season XP, Season level 5, Season level 20, Last season level |
 
-- A new player is one with no XP who hasn't done the first fight. Players who skip the first fight still reach the match steps.
+- A new player is one with no XP, so someone who leaves before their first match still counts as new when they come back. Players who skip the first fight still reach the match steps.
+- Roblox counts the steps before the one a player reached as done too. So a player who walks past the first fight looks as if they finished it. The event `NewcomerStep` holds only the steps they really did.
+- The Shop funnel starts on every screen that sells something: Featured, Parts, Crates, Black Market, Extras and Season.
+- In Solo, two friends played a match together when both went up in the same one, because every squad there is one pilot.
 - "First match today" counts matches with damage dealt, like the [match rewards](#match-rewards).
-- The Shop funnel's first step names the tab (Parts, Crates or Black Market), so each tab's sales can be compared.
+- The Shop funnel's first step names the tab, so each tab's sales can be compared.
 
 ### Economy
 
@@ -2148,12 +2207,38 @@ Every change to Scrap, crates and parts is reported with what caused it, so the 
 | Crates | match drops, contracts, match rewards, weekly rewards, the first fight, Scrap, Robux | opening them |
 | Parts | crates, levels, achievements, the season pass, the store, fusing | selling, fusing |
 
+### The signals behind Roblox's recommendations
+
+Roblox publishes [the eight signals](https://create.roblox.com/docs/discovery#key-signals) that decide which games its home page recommends (read on 2026-12-22). It measures them itself, only for players who came from there, and shows them on the Creator Hub under Analytics, Acquisition, Home Recommendations. Our events can't replace them. They say why a signal is low:
+
+| Roblox's signal | Weight | What in our tracking explains it |
+|---|---|---|
+| Play through rate | Most important | Nothing: it happens before a player joins. The icon, thumbnail and title decide it |
+| First play bounce rate, under 60 seconds and 61 to 180 seconds | Most important | `SessionEnd` in the same two groups, and `LeftFrom` with the last place the player went |
+| Play days per user | Most important | The Daily funnel |
+| Playtime per user, at most 60 minutes a day | Most important | `SessionEnd`, its value in seconds |
+| Intentional co-play days per user | Important | `PlayedWithFriend`, `FriendJoined` and the Social funnel |
+| Qualified play sessions per user | Important | `SessionEnd`, by how long |
+| Spend days per user | Important | The players behind `RobuxSpent` each day |
+| Robux spent per user | Important | `RobuxSpent` |
+
 ### Events and the player's path
 
-- **Custom events:** dying, damage, kills and Scrap per match, won or lost, leaving during a match, seconds from joining to the first match, skipping the first fight, each screen opened, crates opened, parts fused, gifts sent, Robux spent, friends who joined, and finishing the day's match rewards.
+- **Custom events,** by the question they answer:
+  - **Visits:** how long each one was, for new and returning players, the last place they went, and whether they play with touch, a keyboard and mouse or a controller.
+  - **First minutes:** each step a new player really did, skipping the first fight, and the seconds from joining to the first match.
+  - **Matches:** the seconds waited in an airlock, how many real players went up, the seconds in the match, damage with the main weapon, kills, Scrap, won or lost with the main movement part, dying, what a player did after it (watch or practice), and leaving during a match. The main part is the type with the most Power on the mech.
+  - **Building:** what was wrong with a build the server refused, and parts fused.
+  - **Daily rewards:** finishing the day's match rewards, and each time played reward.
+  - **Friends:** each match with a friend, friends who joined, squad signs, squad invites and teaming up, clans founded, clan invites, joining and leaving a clan, and gifts sent.
+  - **Shop:** each screen opened, crates opened, Robux spent, and whether the player's country allows paid crates.
 - **Levels:** each account level reached.
-- **The player's path:** where each player goes next (hangar, a screen, the builder, a practice arena, an airlock, a match, leaving the game). Roblox draws it as a flow chart.
+- **The player's path:** where each player goes next (hangar, a screen, the builder, a practice arena, an airlock, a match, leaving the game). Coming back to their dock after a match or a death counts as the hangar. Roblox draws it as a flow chart.
 - Every event carries the player's level group (1-4, 5-9, 10-14, 15-24, 25+) and the place (Solo, Duo or Trio), so any chart can be split by them.
+
+### What Roblox measures without us
+
+The Creator Hub already has these, so the game sends nothing for them: visits, players a day, retention after 1, 7 and 30 days, playtime, Robux earned, frame rate, memory and crashes. Every chart there, ours too, can be split by device (computer, phone, tablet, console), age and country.
 
 ## Lessons from similar games
 

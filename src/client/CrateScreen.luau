@@ -4,6 +4,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BuyText = require(Shared:WaitForChild("BuyText"))
 local Crates = require(Shared:WaitForChild("Crates"))
@@ -13,6 +14,7 @@ local Products = require(Shared:WaitForChild("Products"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local MotionSteps = require(Shared:WaitForChild("MotionSteps"))
 local OfferCard = require(script.Parent:WaitForChild("OfferCard"))
 local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
@@ -201,13 +203,10 @@ function CrateScreen.start()
 			card.tag.BackgroundColor3 = Ui.colors.rust
 			local offer = Products.offers("Crate", crateId)[1]
 			local robux = offer and RobuxPrices.get(offer.product)
+			local price, isPrice = BuyText.crate(crate.price, robux, canBuy)
 			Ui.setPrice(
 				card,
-				if robux
-					then `{UiText.number(robux)} ROBUX`
-					elseif crate.price and canBuy then `{UiText.number(crate.price)} SCRAP`
-					elseif crate.price == nil then UiText.colored("COMING SOON", Ui.colors.dim:ToHex())
-					else UiText.colored("NOT FOR SALE", Ui.colors.dim:ToHex()),
+				if isPrice then price else UiText.colored(price, Ui.colors.dim:ToHex()),
 				robux ~= nil or not crate.price or not canBuy or Ui.scrap() >= crate.price
 			)
 		end
@@ -297,7 +296,7 @@ function CrateScreen.start()
 					else "")
 				.. (
 					if isSold
-						then "Scroll down past the odds to buy one."
+						then `{if KeyNames.onPad() then "Go" else "Scroll"} down past the odds to buy one.`
 						elseif crate.paid then "This crate isn't for sale right now."
 						elseif crate.price then "This crate also comes from playing."
 						elseif
@@ -486,6 +485,11 @@ function CrateScreen.start()
 	HangarMenu.addTab(menu, "Crates", function()
 		menu.show()
 		refresh()
+	end)
+	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(function()
+		if menu.isShown() then
+			refresh()
+		end
 	end)
 	menu.close.Activated:Connect(function()
 		if viewing then

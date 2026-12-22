@@ -40,4 +40,9 @@ function Rewards.payout(fight: Fight): Payout
 	return { scrap = pay(SCRAP), xp = pay(XP) }
 end
 
+-- What is left to pay of `total` for someone who got `paid` of it before. Never less than nothing.
+function Rewards.rest(total: Payout, paid: Payout): Payout
+	return { scrap = math.max(total.scrap - paid.scrap, 0), xp = math.max(total.xp - paid.xp, 0) }
+end
+
 return Rewards

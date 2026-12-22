@@ -17,6 +17,7 @@ local PartInfo = require(Shared:WaitForChild("PartInfo"))
 local PilotStats = require(Shared:WaitForChild("PilotStats"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 local StatsLink = require(script.Parent:WaitForChild("StatsLink"))
@@ -719,10 +720,12 @@ function StatsScreen.start()
 	end
 	for at, name in TABS do
 		local button = tabs[name]
-		if UserInputService.KeyboardEnabled then
-			button.Text = `{name} [{at}]`
-			button.Size += UDim2.fromOffset(22, 0)
-		end
+		local size = button.Size
+		KeyNames.follow(button, function()
+			local onKeys = KeyNames.onKeys()
+			button.Text = if onKeys then `{name} [{at}]` else name
+			button.Size = if onKeys then size + UDim2.fromOffset(22, 0) else size
+		end)
 		button.Activated:Connect(function()
 			open(name)
 		end)

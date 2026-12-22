@@ -97,12 +97,21 @@ small.earned = {
 local short = "Match over, shield 450\nDana wins\nYou earned 1600 Scrap and 220 XP\n"
 	.. "New: 1 crate, 2 achievements, 1 contract done, 1 match reward, 1 level"
 assert(HudText.compact(small) == short)
+-- The card after the player's mech is destroyed names what they got.
+assert(HudText.gains(small.earned) == "800 Scrap, Rustbox and 2 more", HudText.gains(small.earned))
 local rewardLine = false
 for _, line in HudText.lines(small) do
 	rewardLine = rewardLine or (line.text == "Match reward for 5 today: 800 Scrap" and line.tone == "Prize")
 end
 assert(rewardLine, "The results name the match reward and what it gave")
+small.earned = { scrap = 800, xp = 0, crates = {}, feats = {}, contracts = {}, matchRewards = {}, overtime = 400 }
+local withOvertime = HudText.results(small)
+small.earned.friends = 160
+local withFriends = HudText.results(small)
+assert(withFriends and string.find(withFriends.extras, "Friends (+160 Scrap)", 1, true), "The friend bonus isn't named")
+assert(withOvertime and string.find(withOvertime.extras, "Overtime (+400 Scrap)", 1, true), "Overtime isn't named")
 small.earned = { scrap = 800, xp = 0, crates = {}, feats = {}, contracts = {}, matchRewards = {} }
+assert(HudText.gains(small.earned) == "")
 assert(HudText.compact(small) == "Match over, shield 450\nDana wins\nYou earned 800 Scrap and 0 XP")
 
 -- The HUD colors each line and draws bars from the same lines, so they have to say how they should look.
@@ -193,12 +202,15 @@ small.phase = "End"
 assert(not string.find(HudText.compact(small), "EMP", 1, true))
 small.phase, small.ability = "Countdown", nil
 
--- A first fight shows only its prompt, and the time left on the way to an airlock.
-local guided = HudText.guideLines(small, "Walk", false)
-assert(#guided == 1 and guided[1].text == "Walk")
+-- A first fight shows its prompt under the time to the next match, because a player may ignore it and go fight.
 small.phase, small.timeLeft = "Break", 155
-guided = HudText.guideLines(small, "Walk", true)
+local guided = HudText.guideLines(small, "Walk")
 assert(#guided == 2 and guided[1].text == "Next match in 2:35" and guided[2].text == "Walk")
+-- The mouse steers the mech, so without this line nobody on a keyboard can click SKIP.
+small.holdsMouse = true
+guided = HudText.guideLines(small, "Walk")
+assert(#guided == 3 and string.find(guided[3].text, "Left Alt", 1, true), "Nothing says how to click SKIP")
+small.holdsMouse = false
 -- The Power panel never shows the 25% limit while the mech still runs: a hair above it shows 26%.
 assert(select(1, HudText.power(0.2501)) == 26, "Power just above the limit rounds up")
 assert(select(1, HudText.power(1)) == 100 and select(1, HudText.power(0.5)) == 50)

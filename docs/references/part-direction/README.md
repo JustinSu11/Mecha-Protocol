@@ -126,12 +126,21 @@ Every answer has to be yes. If one is no, fix the part first.
 5. Is the core alive, and does the effect show what the part does?
 6. Watch it for ten seconds. Is it one calm loop, with no build-up and no burst?
 7. Shown mounted on a mech, on every side where it can go: does it look right, with no obvious top?
-8. Next to a loved part of the same rarity, does it hold up?
+8. In one picture with the bar of its rarity, from the same camera and in the same light, does it hold up? Render both. Don't compare from memory.
 9. In plain grey next to other parts of its type, is it impossible to mix up?
 10. Was it made from real references, not from our older parts?
 11. Is the game version as good as the approved preview, from the same camera?
+12. Is it rich and lively? Look for all four:
+    - **Shapes in three sizes:** in plain grey it has big, medium and small shapes. The medium ones matter most: plates with a trim, clamps, vents, hoses, gauges. Each one has a job.
+    - **No bare stretch:** no large smooth surface stays empty. Calm areas are fine, but they sit next to busy ones.
+    - **Contrast:** dark metal against one or two strong colors or bright metals. Muddy browns and greys alone look dull.
+    - **Life:** the core and its effect catch the eye at first glance, from the distance where the whole part fits the picture.
 
-**Tested on older verdicts:** Claude held the check against seven earlier rejections that the guide wasn't built from and where Justin gave a reason: the gunpowder turret launcher, the shotguns that looked like cannons, the God launcher that looked like autocannons, the scattergun made to be held, the armor plates that looked like decorations, the first four-legged legs and the first two-legged legs. It caught six. It missed the two-legged legs, which looked like the four-legged ones made straight, so question 9 was added. Question 3 came later the same day, from the cannon with the column barrel, because no other question asks about it. It can't catch a part that Justin simply doesn't like.
+![A turned-down hover pad with large smooth curves, and the flak gun with a storm in a glass ball](detail.jpg)
+
+Left: one of six parts Justin called "very dull and lacking detail". Right: the bar for 8 Colossus.
+
+**Tested on older verdicts:** Claude held the check against seven earlier rejections that the guide wasn't built from and where Justin gave a reason: the gunpowder turret launcher, the shotguns that looked like cannons, the God launcher that looked like autocannons, the scattergun made to be held, the armor plates that looked like decorations, the first four-legged legs and the first two-legged legs. It caught six. It missed the two-legged legs, which looked like the four-legged ones made straight, so question 9 was added. Question 3 came later the same day, from the cannon with the column barrel, because no other question asks about it. Question 12 came from the six parts in the picture above. They passed the first eleven, because none of those asks about detail or color, and question 8 had been answered from memory. It can't catch a part that Justin simply doesn't like.
 
 ## The brief for a new part
 

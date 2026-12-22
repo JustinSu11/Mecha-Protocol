@@ -18,6 +18,7 @@ local ClanAlert = require(script.Parent:WaitForChild("ClanAlert"))
 local ClanLink = require(script.Parent:WaitForChild("ClanLink"))
 local ClanPodium = require(script.Parent:WaitForChild("ClanPodium"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
@@ -246,7 +247,10 @@ function ClanScreen.start()
 		return false
 	end
 	local function askSure(what: string, words: string): string
-		return if sure == what and os.clock() < sureUntil then "Tap again" else words
+		if sure ~= what or os.clock() >= sureUntil then
+			return words
+		end
+		return if KeyNames.onPad() then `Press {KeyNames.pad(Enum.KeyCode.ButtonA)} again` else "Tap again"
 	end
 
 	local function startClan()
@@ -1000,14 +1004,22 @@ function ClanScreen.start()
 	end
 	for at, name in TABS do
 		local button = tabs[name]
-		if UserInputService.KeyboardEnabled then
-			button.Text = `{name} [{at}]`
-			button.Size += UDim2.fromOffset(22, 0)
-		end
+		local size = button.Size
+		KeyNames.follow(button, function()
+			local onKeys = KeyNames.onKeys()
+			button.Text = if onKeys then `{name} [{at}]` else name
+			button.Size = if onKeys then size + UDim2.fromOffset(22, 0) else size
+		end)
 		button.Activated:Connect(function()
 			go(name)
 		end)
 	end
+	-- A button may be waiting for its second press.
+	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(function()
+		if menu.isShown() then
+			render()
+		end
+	end)
 	UserInputService.InputBegan:Connect(function(input, taken)
 		local at = table.find(TAB_KEYS, input.KeyCode)
 		if at and not taken and menu.isShown() then
@@ -1075,9 +1087,6 @@ function ClanScreen.start()
 	-- Moves the view closer and sideways, so the pilot stands in the free part of the screen and not behind the panel. On
 	-- an upright phone it turns up instead, which works under a dock's roof too.
 	local slide, closeness, tilt = 0, 0, 0
-	-- With a wall close behind the camera it also turns around the pilot, to `aim`. Roblox's camera keeps this turn, so the
-	-- pilot still walks the way the thumbstick points. `turned` is how much of it is in the camera now.
-	local aim, turned = 0, 0
 	-- Roblox's camera keeps its angle from one frame to the next, so a turn would add up. This is the angle without it, and
 	-- it goes back before Roblox reads it.
 	local straight: CFrame? = nil
@@ -1101,7 +1110,7 @@ function ClanScreen.start()
 			or camera.CameraSubject ~= humanoid
 			or camera.CameraType == Enum.CameraType.Scriptable
 		then
-			slide, closeness, tilt, aim, turned = 0, 0, 0, 0, 0
+			slide, closeness, tilt = 0, 0, 0
 			return
 		end
 		local isShown = menu.isShown()
@@ -1122,8 +1131,7 @@ function ClanScreen.start()
 		local share = 1 - math.exp(-SLIDE_RATE * step)
 		slide += (0.5 - goal - slide) * share
 		closeness += ((if isShown then 1 else 0) - closeness) * share
-		local isStraight = math.abs(tilt) < 0.002 and math.abs(turned) < 0.002
-		if closeness < 0.002 and math.abs(slide) < 0.002 and isStraight then
+		if closeness < 0.002 and math.abs(slide) < 0.002 and math.abs(tilt) < 0.002 then
 			return
 		end
 		solid.FilterDescendantsInstances = { character }
@@ -1142,19 +1150,9 @@ function ClanScreen.start()
 		if free then
 			local fits = PilotFrame.away(free, screen.Y, halfTall, down, focus, NEAR, FAR_BELOW)
 			near, far = fits, fits
-			aim = PilotFrame.aside(fits, function(turn: number): number
-				return reach(middle, CFrame.Angles(0, turn - turned, 0) * back, fits)
-			end, aim)
-		else
-			aim = 0
-			if isShown then
-				near, far = NEAR, FAR
-			end
+		elseif isShown then
+			near, far = NEAR, FAR
 		end
-		local around = CFrame.Angles(0, (aim - turned) * share, 0)
-		turned += (aim - turned) * share
-		camera.CFrame = around * camera.CFrame.Rotation + camera.CFrame.Position
-		back = around * back
 		local wanted = away + (math.clamp(away, near, far) - away) * closeness
 		local distance = reach(middle, back, wanted)
 		local halfWide = halfTall * screen.X / screen.Y

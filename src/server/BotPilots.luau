@@ -10,7 +10,7 @@ local BotPilots = {}
 
 -- Seconds a dead pilot stays in the rig, about as long as a player's body does.
 local BODY_TIME = 5
--- Bots are only in the Rookie bracket, where nobody has died often yet.
+-- Most of the players they fight are new, and nobody among those has died often yet.
 local MOST_DEATHS = 12
 
 local random = Random.new()

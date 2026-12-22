@@ -96,7 +96,7 @@ A row further down the page waits until the player scrolls to it. The durations 
 
 ## Extras
 
-Approved by Justin on 2026-12-21. The boost cards come from Steal a Brainrot's server luck card, and the numbered copies from Roblox Marketplace limiteds. In the game all groups share one page. The rays behind every picture take 24 seconds for one turn, and stand still for players who turned on reduced motion.
+Approved by Justin on 2026-12-21. The boost cards come from Steal a Brainrot's server luck card, and the numbered copies from Roblox Marketplace limiteds. The tab has three pages since 2026-12-22, from the plan Justin picked that day: Small items with the server boosts, Packs with the starter pack on top, and Looks with the limited palettes. It opens on Packs until the player has the starter pack. The rays behind every picture take 24 seconds for one turn, and stand still for players who turned on reduced motion.
 
 A mech look has a card on this tab and a page of its own: [in a fight](extras/look-fight-pc.jpg) ([phone](extras/look-fight-phone.jpg)), [arriving](extras/look-arrive-pc.jpg), [destroyed](extras/look-die-pc.jpg), [once worn](extras/look-worn-pc.jpg) and [the card](extras/look-card-pc.jpg). Designed by Claude on 2026-12-22, and shown to Justin the same day. The page shows the look on the player's own mech in the game, not in a film: Valorant's players [were unhappy](https://dexerto.com/valorant/valorant-players-demand-simple-and-clean-skin-preview-2883469) when its preview became a film that didn't show the item they were buying. The mech stands in the hangar with a panel at the side, as in Robocraft's Robot Shop. The section stays hidden until the pieces of a look are in the place.
 
@@ -106,6 +106,8 @@ The starter pack came on 2026-12-22, in the same approved look, and Justin had t
 | --- | --- | --- |
 | Starter pack | [pc](extras/starter-pc.jpg) | [phone](extras/starter-phone.jpg), [low phone](extras/starter-phone-small.jpg) (the card gets flatter, so its price shows without scrolling) |
 | Server boosts | [pc](extras/boosts-pc.jpg) | [phone](extras/boosts-phone.jpg) |
+| Small items | [pc](extras/small-pc.jpg) | [phone](extras/small-phone.jpg) |
+| Packs | [pc](extras/packs-pc.jpg) | [phone](extras/packs-phone.jpg) |
 | Limited palettes | [pc](extras/limited-pc.jpg) | [phone](extras/limited-phone.jpg) |
 
 ## The other screens, Robocraft look
@@ -172,6 +174,21 @@ Redesigned by Claude on 2026-12-21 with the roblox-ui-creation skill, in the sho
 
 The upright phone was drawn by Claude on 2026-12-22 in the Robocraft look, because the ten cards got too narrow there and their names broke over several lines. The cards stand on two lines of five and the contracts below each other. That is Claude's choice, not approved by Justin yet. The coins and crates in it are stand-ins.
 
+Time played was drawn by Claude on 2026-12-22 in the Robocraft look, after Justin asked for a daily row for it too. He has seen the picture and hasn't said yes or no yet. The steps come from [Tower Defense Simulator](https://tds.fandom.com/wiki/Playtime_Rewards), and the cards from the match row. The tab for matches is now called Matches, so three tabs fit on an upright phone.
+
+| Screen | PC, phone sideways below, upright phone at the right |
+| --- | --- |
+| Time played tab | [time-played](daily/time-played.jpg) |
+| Matches tab with the week's Warden Crate | [matches-week](daily/matches-week.jpg) |
+| Today's count on DAILY, and what friends add on INVITE | [hangar-counts](daily/hangar-counts.jpg) |
+| The Daily window and the card after a mech is destroyed, with a controller on a TV | [controller](daily/controller.jpg) |
+
+The card after your mech is destroyed was drawn by Claude on 2026-12-22 in the Robocraft look. Justin approved what it does and has seen the picture, but hasn't said yes or no to the look yet.
+
+| Screen | PC above, phone sideways below |
+| --- | --- |
+| Mech destroyed | [mech-destroyed](daily/mech-destroyed.jpg) |
+
 ## Admin panel
 
 Designed by Claude on 2026-12-21 with the roblox-ui-creation skill, in the shop's look, from what HD Admin and Adonis offer. Justin approved it the same day. The design is at the bottom of [the game screens canvas](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e). Names and numbers are sample data. In the game, the Bots card has no bracket list: bots follow the match's bracket.
@@ -234,3 +251,12 @@ Added by Claude on 2026-12-21 to the same Fight frames, after Justin chose Roboc
 ## Fight HUD: knocked over
 
 Added by Claude on 2026-12-21 as the "Knocked over" frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e), after Justin chose that mechs can tip over: a dark panel with KNOCKED OVER in red, then a ring that counts down "Get up in 2", then a gold GET UP button with its key (Space, A on a gamepad, JUMP on a phone). Below the crosshair on a PC, above it on a phone, clear of FIRE. See [Mechs tip over](../DESIGN.md#movement-and-controls). Not approved by Justin yet. Pictures: [PC, ready to get up](hud/knocked-over-pc.jpg), [phone, waiting](hud/knocked-over-phone.jpg).
+
+## Fight HUD: who wrecked you
+
+Designed by Claude on 2026-12-22, for the Wreck banner Justin picked that day. A destroyed player sees it for 4 seconds: the plain plate, or the red one if the other player bought it. It moves down to the edge while the match results are up. The idea comes from [Call of Duty's calling cards](https://callofduty.fandom.com/wiki/Calling_Card) and from [Pixel Gun 3D's kill cam](https://pg3d.wiki.gg/wiki/Kill_Cam_(PG3D)), which shows the destroyed player who did it.
+
+| What | PC | Phone |
+| --- | --- | --- |
+| Plain, for everyone | [pc](hud/wrecked-plain-pc.jpg) | [phone](hud/wrecked-plain-phone.jpg) |
+| Wreck banner | [pc](hud/wrecked-banner-pc.jpg) | [phone](hud/wrecked-banner-phone.jpg) |

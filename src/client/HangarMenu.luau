@@ -148,6 +148,20 @@ function HangarMenu.edgeButton(parent: Instance, text: string): TextButton
 	return button
 end
 
+-- Shows a few letters at the right of such a button, such as today's count.
+function HangarMenu.note(button: TextButton, text: string, color: Color3)
+	local found = button:FindFirstChild("Note")
+	local label = if found and found:IsA("TextLabel") then found else ShopUi.label(button, "", 15, ShopUi.fonts.number)
+	label.Name = "Note"
+	label.AnchorPoint = Vector2.new(1, 0)
+	label.Position = UDim2.new(1, -10, 0, 0)
+	label.Size = UDim2.new(0, 60, 1, 0)
+	label.TextXAlignment = Enum.TextXAlignment.Right
+	label.TextWrapped = false
+	label.TextColor3 = color
+	label.Text = text
+end
+
 -- A button that folds away on a phone. `place` puts it where it goes on a bigger screen.
 type Edge = { button: TextButton, order: number, isWanted: boolean, place: () -> () }
 local edges: { Edge } = {}

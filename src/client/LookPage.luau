@@ -184,13 +184,17 @@ function LookPage.create(menu: HangarMenu.Menu, order: number, ask: (id: string)
 		end
 	end)
 
+	-- Counts the loads, so only the newest one may change the page.
+	local newest = 0
 	local function show(look: Looks.Look)
+		newest += 1
+		local mine = newest
 		-- The look they saw before must not stay under this one's name.
 		stage.clear()
 		note.Text, note.Visible, again.Visible = LOADING, true, false
 		local build = LookPage.load()
-		-- They may have closed the page by now.
-		if current ~= look then
+		-- They may have closed the page by now, or opened it again.
+		if mine ~= newest or current ~= look then
 			return
 		end
 		if build then

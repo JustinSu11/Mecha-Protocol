@@ -529,3 +529,21 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-22
 - **Check:** `tests/walk.luau`
 - **Repeats:** 0
+
+### L58. The first minutes invite, they never hold on
+
+- **Meant:** Justin wants the first minutes to be quick and free. Players can walk off and do what they want, and aren't locked into the tasks. Ours had no locked doors, but the prompt hid the match clock and the results, and it put players back into a mech they had left.
+- **Sure:** yes
+- **Do:** Treat everything that helps a new player as an offer. Try it as someone who ignores it: nothing they need may be hidden, taken over or lost.
+- **From:** Justin, 2026-12-22
+- **Check:** `tests/firstFight.luau`
+- **Repeats:** 0
+
+### L59. A clear idea is not enough, a part also needs rich detail
+
+- **Meant:** Six remade parts each had a clear idea and a clean outline, but large bare curves, muddy colors and small effects. Justin wants parts full of believable detail, with strong colors and a lively core.
+- **Sure:** yes
+- **Do:** Fill the big shapes with medium-sized pieces that have a job, such as plates with trim, clamps, vents and hoses. Set dark metal against one or two strong colors, and make the core easy to see. Collect close-up photos of the real thing first. Before showing a part, render it in one picture with the bar of its rarity, from the same camera.
+- **From:** Justin, 2026-12-22
+- **Check:** by eye: question 12 in the [part direction guide](references/part-direction/README.md)
+- **Repeats:** 0
