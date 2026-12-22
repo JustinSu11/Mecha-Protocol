@@ -36,9 +36,12 @@ for id, aura in Auras.list do
 	-- In the approved row the flames stand well over the leg, which is 43 studs tall. The first ones were small puffs that
 	-- nobody saw in Studio, and a body of smoke was a pale mist there.
 	assert(layers[2].puff == "Fire", `{id}: its body is mist, not flames`)
-	if Parts.jobs[id] == "QuadLeg" then
-		assert(layers[2].to >= 43 / 3, `{id}: its flames are only {layers[2].to} studs tall`)
+	local job = Parts.jobs[id]
+	if job == "QuadLeg" or job == "SpiderLeg" or job == "ArchSpiderLeg" then
+		assert(layers[2].to >= part.size[2] / 3, `{id}: its flames are only {layers[2].to} studs tall`)
 	end
+	-- A flame stretched to more than twice its height is a thin needle in Studio, not a flame.
+	assert((layers[2].tall or 0) <= 1, `{id}: its flames are needles`)
 	-- The full aura with a ring on the ground starts at grade 10. A gun never touches the ground, so it has none.
 	local isLeg = string.find(Parts.jobs[id], "Leg$") ~= nil
 	assert((aura.ring ~= nil) == (part.grade >= 10 and isLeg), `{id}: only legs of grades 10 to 12 have a ring`)
