@@ -9,7 +9,7 @@ local Paint = require("../src/shared/Paint")
 local Parts = require("../src/shared/Parts")
 local ShowpieceStage = require("../.lune/showpieceStage")
 
-local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
+local CFrame = roblox.CFrame
 local part = assert(Parts.list[Motion.ID], "The dragon is on a part that doesn't exist")
 assert(
 	Parts.jobs[Motion.ID] == "Emp" and part.grade == 12,
