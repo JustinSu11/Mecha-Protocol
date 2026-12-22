@@ -13,6 +13,7 @@ local Grades = require(Shared:WaitForChild("Grades"))
 local GridFit = require(Shared:WaitForChild("GridFit"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local BuyButton = require(script.Parent:WaitForChild("BuyButton"))
+local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
 
@@ -617,6 +618,10 @@ function ShopUi.stand(parent: Instance): Stand
 	hint.TextXAlignment = Enum.TextXAlignment.Center
 	hint.TextColor3 = ShopUi.colors.bone
 	ShopUi.outline(hint)
+	-- A controller can't drag.
+	KeyNames.follow(hint, function()
+		hint.Visible = not KeyNames.onPad()
+	end)
 	local angle = PartPreview.TURN
 	local held: InputObject? = nil
 	local lastX = 0
