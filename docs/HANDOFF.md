@@ -51,6 +51,26 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D200. Armor plates are gone: sync, and open an old mech
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 04:15 UTC, by Claude
+- **Updated:** 2026-12-22 04:15 UTC
+- **Reply:** none yet
+
+Justin decided on 2026-12-22 to drop the twelve armor plates, because they looked like decorations and Robocraft had none. Cubes and frames are the armor now, see [the design doc](DESIGN.md#cubes-and-frames-are-the-armor). Ram plates and shields stay. Please make no more plate models. Leave the twelve old ones where they are in the shared place, so this can be undone.
+
+After this merges and you sync `dev`, please try these in Play:
+
+1. **A new player's mech** has a frame on the front and the back of its CPU, stands on its legs, walks and fires.
+2. **An old mech.** Save a mech with plates in a test copy of the old version, then open it after the sync. Each plate is a frame of the same grade, or four Scrap Cubes where a frame has no room. Nothing else moved, and the paint of the plate is on the frame.
+3. **The crates, the shop, the inventory and the builder** show no armor plate anywhere.
+4. **Three bot fights** start and end without an error in the Output.
+5. **A Street Frame** on a mech gives it the cloak. The Cloak passive moved from plates to the Street, Warlord and Forbidden frames.
+
+**How we know it works:** all five hold, and the Output names no missing part.
+
 ### D199. Upload the six menu sounds, and let the game use them
 
 - **Owner:** Danny's agent
