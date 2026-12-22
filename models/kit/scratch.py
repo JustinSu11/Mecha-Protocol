@@ -186,3 +186,19 @@ def lug(p, a, b, r, cap="Accent", bolts="Detail"):
             t = math.tau * i / 6 + 0.3
             at = face @ Vector((math.cos(t) * r * 0.72, math.sin(t) * r * 0.72, -0.12))
             p.turned(bolts, at, at + out * 0.28, [(0, r * 0.075), (1, r * 0.06)], 6)
+
+
+def tube(p, channel, profile, sides=48):
+    """A lathed ring around the y axis, for barrels. The profile lists (y, radius) and closes by itself."""
+    rings = [[(math.cos(math.tau * i / sides) * r, y, math.sin(math.tau * i / sides) * r) for i in range(sides)] for y, r in profile]
+    p.loft(channel, Matrix.Identity(4), rings, caps=False)
+
+
+def hoop(p, channel, start, end, inner, outer, cut=0.16, sides=48):
+    """A ring around a barrel with cut outer edges."""
+    tube(p, channel, [(start, inner), (start, outer - cut), (start + cut, outer), (end - cut, outer), (end, outer - cut), (end, inner)], sides)
+
+
+def across(a):
+    """The directions out of a barrel and around it at this angle."""
+    return Vector((math.cos(a), 0, math.sin(a))), Vector((-math.sin(a), 0, math.cos(a)))
