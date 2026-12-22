@@ -142,6 +142,27 @@ near.block.attributes.Effects = green
 run(0.5)
 assert(effect(near) and effect(near) ~= usual, "A new color doesn't show")
 
+-- The player's own part turns see-through when it is in the way of the aim, and everything it shows goes with it.
+local function mostSeen(): (number, number)
+	local least, lit = 1, 0
+	for _, item in near.block:GetDescendants() do
+		if item:IsA("ParticleEmitter") or (item.Parent.Name == "Glow" and item:IsA("BasePart")) then
+			least = math.min(least, item.LocalTransparencyModifier)
+		elseif item:IsA("PointLight") and item.Enabled then
+			lit += 1
+		end
+	end
+	return least, lit
+end
+near.skin.PrimaryPart.LocalTransparencyModifier = 0.98
+run(0.5)
+local least, lit = mostSeen()
+assert(least > 0.9 and lit == 0, "The effect blocks the aim after the part went see-through")
+near.skin.PrimaryPart.LocalTransparencyModifier = 0
+run(0.5)
+least, lit = mostSeen()
+assert(least == 0 and lit > 0, "The effect stays gone after the part came back")
+
 -- Wolves and dragons share the same few places, so a crowd of both costs no more than a few.
 local dragons = { "Spine1", "Jaw", "Orbit" }
 for i = 1, 31 do

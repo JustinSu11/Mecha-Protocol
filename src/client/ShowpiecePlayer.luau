@@ -43,6 +43,8 @@ type Shown = {
 	lamps: { Placed<ShowpieceKit.Lamp, PointLight> },
 	colors: ShowpieceKit.Colors,
 	drawn: number,
+	-- How see-through the part is on this device, from 0 to 1.
+	hidden: number,
 }
 local shown: { [BasePart]: Shown } = {}
 
@@ -182,6 +184,7 @@ local function add(block: BasePart, near: Showpieces.Near, scene: ShowpieceKit.S
 		lamps = lamps,
 		colors = colors,
 		drawn = 0,
+		hidden = 0,
 	}
 	-- One that comes close while it is broken doesn't break again.
 	piece.down = if isDown(piece) then 1 else 0
@@ -240,6 +243,28 @@ local function pose(piece: Shown, now: number)
 	end
 end
 
+-- The player's own parts turn see-through when they are in the way of the aim (src/client/ClearAim.luau). What a scene adds goes
+-- with them, also when it was added while the part was see-through already.
+local function follow(piece: Shown)
+	local root = piece.skin.PrimaryPart
+	local hidden = if root then root.LocalTransparencyModifier else 0
+	if hidden == piece.hidden then
+		return
+	end
+	piece.hidden = hidden
+	for _, item in piece.cover.skin:GetDescendants() do
+		if item:IsA("BasePart") then
+			item.LocalTransparencyModifier = hidden
+		end
+	end
+	for _, each in piece.air do
+		each.made.LocalTransparencyModifier = hidden
+	end
+	for _, each in piece.lamps do
+		each.made.Enabled = hidden < 0.5
+	end
+end
+
 local function refresh(mechs: Instance)
 	local wanted = Showpieces.near(mechs)
 	for block, piece in table.clone(shown) do
@@ -271,7 +296,10 @@ function ShowpiecePlayer.start()
 			local isGone = block.Parent ~= piece.mech or not piece.mech.Parent
 			if isGone or piece.mech:GetAttribute("Cloaked") == true or colorsOf(piece.scene, block) ~= piece.colors then
 				remove(block)
-			elseif not piece.isLight or clock - piece.drawn >= Showpieces.LIGHT_EVERY then
+				continue
+			end
+			follow(piece)
+			if not piece.isLight or clock - piece.drawn >= Showpieces.LIGHT_EVERY then
 				local since = math.min(clock - piece.drawn, 0.1)
 				local to = if isDown(piece) then 1 else 0
 				piece.down += (to - piece.down) * (1 - math.exp(-since * if to == 1 then BREAKS else MENDS))
