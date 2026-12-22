@@ -40,10 +40,10 @@ local SPARK_WIDE, HALO_WIDE = 0.1, 1.1
 local GLOWS, GLOW_LONG, GLOW_WIDE = 6, 0.045, 3
 -- The streams of dust: how wide they are at the boulder, and how far from the middle of the core they end.
 local STREAM_WIDE, STREAM_ENDS = 0.4, 1.25
--- The pulse after a charge: how long it takes, how far from the core it starts and ends, and how wide its line is.
-local WAVE_LASTS, WAVE_FROM, WAVE_TO, WAVE_WIDE = 0.6, 1.4, 11, 0.45
--- How see-through its line is at the start.
-local WAVE_CLEAR = 0.3
+-- The pulse after a charge: how long it takes, how far from the core it starts and ends, and how wide its light is.
+local WAVE_LASTS, WAVE_FROM, WAVE_TO, WAVE_WIDE = 0.6, 1.4, 11, 1.4
+-- It is made of this many soft arcs. A plain line had hard edges, and looked like a cut-off bar from the side.
+local WAVE_ARCS = 4
 -- How much darker the glowing cracks get when they flicker, and how close they come to the color of a spark after a charge.
 local FLICKER, CRACKS_BURST = 0.2, 0.75
 -- A curve with its two handles this far out, for each stud of its radius, is half a circle.
@@ -248,9 +248,9 @@ local function wave(holder: Part, colors: Colors): Lens
 		color = "warm",
 		radius = WAVE_FROM,
 		wide = WAVE_WIDE,
-		streaks = 0,
+		streaks = WAVE_ARCS,
 		turns = 0,
-		bright = 2,
+		bright = 3,
 		clear = 0,
 		extra = false,
 	}, colors)
@@ -269,7 +269,8 @@ local function race(pulse: Lens, share: number)
 	for _, half in pulse.halves do
 		half.Enabled = share < 1
 		half.CurveSize0, half.CurveSize1 = pulse.radius * HALF_CIRCLE, pulse.radius * HALF_CIRCLE
-		half.Transparency = NumberSequence.new(WAVE_CLEAR + (1 - WAVE_CLEAR) * share)
+		half.Transparency = NumberSequence.new(share)
+		half.TextureLength = 2 * math.pi * pulse.radius / WAVE_ARCS
 	end
 end
 
