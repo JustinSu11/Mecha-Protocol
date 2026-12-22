@@ -80,6 +80,14 @@ local function mix(from: { number }, to: { number }, share: number): { number }
 	return mixed
 end
 
+-- A picture of a flame has its root this share of its size below its middle (models/fx/flame.py).
+Auras.ROOT = 0.45
+-- How high the middle of the flames sits so that their root is just above the middle of a gun. A flame at the height of
+-- the gun itself hangs as far below it as it rises above it.
+local function overGun(streams: { Stream }): number
+	return 1.5 + streams[1].from * Auras.ROOT
+end
+
 -- Over the tail of a long gun, smaller toward its end.
 local GUN_SHARDS: { Shard } = {
 	{ middle = { 0.4, 7.6, 12 }, size = { 1.6, 3.2, 1 }, lean = -14 },
@@ -92,7 +100,7 @@ local GUN_SHARDS: { Shard } = {
 local function gun(colors: Colors, streams: { Stream }, isFull: boolean): Aura
 	return {
 		follow = "Barrel",
-		middle = { 0, 3.5, 6 },
+		middle = { 0, overGun(streams), 6 },
 		size = { 2.5, 2, 32 },
 		lean = 0,
 		streams = streams,
@@ -112,7 +120,7 @@ local HOUSING_SHARDS: { Shard } = {
 local function housing(colors: Colors, streams: { Stream }, isFull: boolean): Aura
 	return {
 		follow = "Barrel",
-		middle = { 0, 3.8, 5.5 },
+		middle = { 0, overGun(streams), 5.5 },
 		size = { 6, 1.5, 11 },
 		lean = 0,
 		streams = streams,

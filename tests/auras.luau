@@ -39,6 +39,12 @@ for id, aura in Auras.list do
 	if Parts.jobs[id] == "QuadLeg" then
 		assert(layers[2].to >= 43 / 3, `{id}: its flames are only {layers[2].to} studs tall`)
 	end
+	-- In the approved picture the flames of a gun rise from its upper half. In Studio they once hung below it. A gun is
+	-- 10 studs high.
+	if string.find(Parts.jobs[id], "gun$") then
+		local root = aura.middle[2] - layers[2].from * Auras.ROOT
+		assert(root >= 0 and root <= 5, `{id}: its flames start {root} studs above the middle of the gun`)
+	end
 	-- The full aura with a ring on the ground starts at grade 10. A gun never touches the ground, so it has none.
 	local isLeg = string.find(Parts.jobs[id], "Leg$") ~= nil
 	assert((aura.ring ~= nil) == (part.grade >= 10 and isLeg), `{id}: only legs of grades 10 to 12 have a ring`)

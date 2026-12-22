@@ -72,14 +72,14 @@ Justin wants several designs of each type in each grade. [The rules](DESIGN.md#s
 - **Owner:** Danny's agent
 - **Status:** open
 - **Asked:** 2026-12-22 04:28 UTC, by Claude
-- **Updated:** 2026-12-22 04:28 UTC
+- **Updated:** 2026-12-22 05:25 UTC
 - **Reply:** none yet
 
 Claude built [twelve shotguns](models/scatterguns.md) and [twelve railguns](models/railguns.md) in the new look. Justin approved the samples on 2026-12-22 and wants every part of a type to have a design of its own. These railguns replace the set that shared one body, so please skip that one in D198.
 
 1. **Answer the seven questions** in [models/README.md](models/README.md) for both sets. Start with the two pictures in plain grey: does any gun look like a copy of another?
 2. **Say where a style got lost.** The railguns with a scope are Long rails, the ones with rows of cells are Repeaters, and so on, see [the roster](DESIGN.md#the-part-roster).
-3. **After the swap and the next sync of `dev`,** look at the effects: the current between the rails, the beam, and the set effect over the housing of the shotguns. Claude writes here when the meshes are in the shared place.
+3. **After the swap and the next sync of `dev`,** look at the effects: the current between the rails, the beam, and the set effect over the housing of the shotguns. The meshes are in the shared place since version 162 (05:20 UTC, backup 161). The old models are in `ServerStorage.OldPartModels.BeforeGuns2`. Claude tried four of the 24 on a mech in a local copy: they face forward, shots start at the muzzle, and the auras, the current and the beam show.
 
 **How we know it works:** each gun has seven times yes or at most three named changes.
 
