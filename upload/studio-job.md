@@ -15,7 +15,7 @@ Everything is tested in a LOCAL copy first. Never publish, never restore a versi
 4. Make the test place with place.luau: the scripts from code-looks.rbxl (dev plus both looks) in the newest saved local map that has models in PartModels. Open it with open_place in a second Studio window.
 5. Set the Workspace attribute BuildKitModels = true. Expect ReplicatedStorage.LookModels.Blueprint (30 meshes, a Texture `Grid`, a Beam `Band`) and LookModels.Overgrown (13 meshes), no KEPT and no FAILED line.
 6. Play. Open Shop, Extras. Two look cards show, each with the player's own mech. Open each page, and wear the look there. Testers own every look, and "SOON" instead of a price is right. Screenshot the Extras tab and both pages at PC size and in the phone emulator on its side.
-7. Film each look for 10 seconds from the normal camera, standing and then walking, and one still from close up. Compare with pictures/ and with pictures/blueprint-game-2.mp4.
+7. Film each look for 10 seconds from the normal camera, standing and then walking, and one still from close up. Compare with pictures/ and with pictures/blueprint-game-2.mp4. The climbing light is narrower than in that video, on purpose.
 
 | Look | What should happen |
 | --- | --- |
@@ -23,6 +23,7 @@ Everything is tested in a LOCAL copy first. Never publish, never restore a versi
 | Blueprint, the light | On a wall it is one soft bright line from side to side, fading up and down. If it stands upright or fades left and right, the picture lies turned: report it |
 | Blueprint, arriving | The lift carries the mech up into its drawing on the ground |
 | Blueprint, destroyed | The drawing folds down flat with the legs stretched outward, gets the red SCRAPPED stamp, and rolls up. No leg flips over |
+| Look page | Open Overgrown, go back, open Blueprint: the stand is empty with "Loading your mech..." until the new one shows, never the old look |
 | Overgrown | Moss, flowers and vines grow in one diagonal drift, with open steel beside it. A few fireflies. No plant floats beside the mech |
 | Overgrown, legs | Leaves at the shoulder stay on while the leg is fully stretched, and don't cut through it |
 
