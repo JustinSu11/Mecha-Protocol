@@ -1821,7 +1821,7 @@ Justin agreed on 2026-12-20 to sell these for 100 Robux or less. The prices are 
 
 | Item | Suggested Robux | What the player gets |
 | --- | --- | --- |
-| Starter pack | 49 to 99 | 3 Rustboxes, the Wasteland palette and 3,200 Scrap. Once for each player |
+| Starter pack | 59 | 1 Lamp Post (a Street railgun), 2 Lift Legs (Street legs), the Wasteland palette and 3,200 Scrap. Once for each player |
 | Level skip | 99 | 1 level of the season |
 | Palette | 25 to 75 | 12 colors that belong together |
 | Finish | 25 to 75 | Rust, Tread, Foil or Concrete |
@@ -1829,7 +1829,8 @@ Justin agreed on 2026-12-20 to sell these for 100 Robux or less. The prices are 
 | Kill banner | 25 to 50 | A banner that a player sees when you destroy them |
 | Mech slot | 79 to 99 | One more saved mech, starting as a copy of the one they pilot |
 
-- The starter pack holds crates, so its page shows the odds of a Rustbox before the purchase.
+- **The starter pack holds nothing random.** Justin approved fixed contents on 2026-12-22. Roblox counts a pack with a crate in it as a [paid random item](https://devforum.roblox.com/t/clarifying-requirements-for-paid-random-items/4654622), which some players can't buy. The parts are Claude's choice: a second kind of gun and a pair of legs, both better than the starter mech's and all of them earnable.
+- It stands on top of the [Extras tab](screens/README.md#extras) with a picture and a count for everything in it, and on Featured, until the player has it.
 - What emotes and banners look like, and which ones there are, is open. They aren't in the code yet.
 - Camouflage isn't in the list of finishes, because it needs a texture and [part models have none](#part-grades).
 
@@ -1880,7 +1881,7 @@ The 5% and 55% figures are starting guesses to tune in playtests. When part stat
 | Parts of grade 7 to 10 | Direct purchase | A chosen part, in the store or at a discount in the Black Market. See [Store](#store) |
 | Palettes and finishes | Direct purchase | More colors and materials for painting                                                                |
 | Season pass and level skips | Direct purchase | The premium track of one season, and levels of it. See [Season pass](#season-pass) |
-| Starter pack | Direct purchase with crates in it | 3 Rustboxes, a palette and Scrap, once. Restricted players get 3 fixed parts instead of the crates |
+| Starter pack | Direct purchase | 3 parts, a palette and Scrap, once. See [Small items](#small-items) |
 | Emotes, kill banners and mech slots | Direct purchase | See [Small items](#small-items) |
 | Gifts | Like the item | Any of these for a friend. See [Gifts](#gifts) |
 | XP or Scrap booster   | Direct purchase | More XP or Scrap from normal match rewards for a set time. It never affects Scrap looted in the arena |

@@ -101,7 +101,10 @@ local NOON = DAY * 86400 + 43200
 local starter = newSave()
 assert(Purchases.isAllowed(starter, product("StarterPack", ""), NOON))
 Purchases.add(starter, "pack", product("StarterPack", ""), DAY)
-assert(starter.crates.Rustbox == 3 and starter.scrap == 3200 and starter.extras.PaletteWasteland == 1)
+-- 1 Lamp Post, 2 Lift Legs, 3,200 Scrap and a palette. A crate would make the whole pack a paid random item.
+assert(starter.owned.StreetRailgun == 1 and starter.owned.StreetLeg == 2 and next(starter.crates) == nil)
+assert(Parts.list.StreetRailgun.name == "Lamp Post" and Parts.list.StreetLeg.name == "Lift Leg")
+assert(starter.scrap == 3200 and starter.extras.PaletteWasteland == 1)
 assert(not Purchases.isAllowed(starter, product("StarterPack", ""), NOON), "The starter pack is sold twice")
 assert(not Purchases.isAllowed(starter, product("Palette", "Wasteland"), NOON), "A palette is sold twice")
 Purchases.add(starter, "rust", product("Finish", "Rust"), DAY)
@@ -136,7 +139,11 @@ for id, grade in { Rustbox = 3, Lockbox = 4, Warden = 5, Doomsday = 6, Contraban
 end
 local limitedPack = newSave()
 Purchases.add(limitedPack, "pack", product("StarterPack", ""), DAY, true)
-assert(next(limitedPack.crates) == nil and limitedPack.scrap == 3200 and limitedPack.owned.StreetCannon == 1)
+assert(next(limitedPack.crates) == nil and limitedPack.scrap == 3200)
+assert(
+	limitedPack.owned.StreetRailgun == 1 and limitedPack.owned.StreetLeg == 2,
+	"A restricted player got another pack"
+)
 
 -- The pass and skips need a running season whose premium track is finished.
 local pass, skip, ten = product("SeasonPass", ""), product("SeasonSkip", "", 1), product("SeasonSkip", "", 10)
