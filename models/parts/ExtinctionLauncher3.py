@@ -1,8 +1,11 @@
-"""One wide black barrel with a pale open mouth, between two long scythe blades that reach past it."""
+"""Six scythe blades twist around a burning core and are the barrel themselves. They open like an iris at the mouth."""
 
-from kit.bazooka import grenade, hoop, loaded, saddle, start
-from kit.kit import box, frame
-from kit.scatter import flank, pipe
+import math
+
+from mathutils import Vector
+
+from kit.bazooka import around, fin, grenade, hoop, loaded, saddle, start
+from kit.scatter import pipe
 
 GRADE = "Extinction"
 MUZZLE = (0, 13.9, 0)
@@ -12,32 +15,35 @@ GLOW = "#46e678"
 
 def build():
     p = start("ExtinctionLauncher3", 10)
-    with p.group("Barrel"):
-        pipe(p, "Hardware", -9.6, 12.4, [(0, 2.6), (0.1, 3.0), (0.5, 3.2), (0.62, 3.9), (1, 4.2), (1, 3.6), (0.66, 3.4), (0.66, 0.03)], z=0)
-        for y0, y1, r in ((-9.4, -6.8, 3.6), (-6.2, -3.8, 3.7), (0.9, 3.5, 4.0), (4.3, 6.9, 4.4), (7.7, 9.9, 4.7)):
-            hoop(p, "Primary", y0, y1, r, 2.9, sides=8, edge=0.4)
-        for y, r in ((-6.85, 3.2), (3.45, 3.45), (6.85, 4.05)):
-            hoop(p, "Glow", y, y + 0.9, r, 2.9, edge=0.05)
-    with p.group("Mouth"):
-        hoop(p, "Secondary", 10.6, 12.9, 5.0, 3.5, sides=8, edge=0.45)
-        hoop(p, "Glow", 8.6, 9.2, 3.62, 3.2, edge=0.05)
-        loaded(p, 10, 10.4, 2.7, 0, 5.2)
-    with p.group("Scythes"):
-        for s in (1, -1):
-            for w, c, d in ((1.1, "Primary", 0.0), (0.5, "Secondary", 0.45)):
-                outline = [(-13.6, 2.2), (-10.0, 4.7), (-3.0, 5.7), (4.0, 6.6), (9.0, 6.75), (13.7, 6.2), (11.2, 5.5 - d), (8.0, 5.3 - d), (3.0, 5.0 - d), (-3.0, 4.3 - d), (-9.0, 3.2 - d)]
-                p.slab(c, frame((-w / 2 * s, 0, 0), (0, 1, 0), (0, 0, s)), outline, w, 0.2 if w > 1 else 0.1)
-            for y in (-7.6, 5.6):
-                p.turned("Hardware", (0, y, s * 2.8), (0, y, s * 5.0), [(0, 1.0), (1, 0.8)], 10)
-    with p.group("Back"):
-        pipe(p, "Primary", -13.6, -9.2, [(0, 1.8), (0.1, 2.6), (0.7, 3.4), (1, 3.2)], z=0, sides=8)
-        pipe(p, "Glow", -13.95, -13.2, [(0, 1.2), (1, 1.6)], z=0, sides=8)
-    with p.group("Bearings"):
-        saddle(p, -1.4, 0, 3.1, 2.8)
+    with p.group("Core"):
+        pipe(p, "Glow", -2.0, 11.0, [(0, 2.8), (0.4, 3.5), (1, 3.9), (1, 3.5), (0.5, 3.3), (0.5, 0.03)], z=0)
+        for y, r in ((0.6, 3.6), (4.2, 3.9), (7.8, 4.1)):
+            hoop(p, "Hardware", y, y + 1.1, r, 3.2, edge=0.2)
+        hoop(p, "Hardware", 10.2, 11.6, 4.3, 3.5, edge=0.3)
+        loaded(p, 10, 11.8, 3.1, 0, 6.6)
+    with p.group("Blades"):
+        for i in range(6):
+            for layer, (channel, lift, shift) in enumerate((("Primary", 0.0, 0.0), ("Secondary", -0.32, 0.17))):
+                points, sides = [], []
+                for y, r, turn in ((-3.6, 3.7, 0), (0.0, 4.6, 26), (3.6, 5.2, 52), (7.2, 5.5, 78), (10.6, 5.7, 104), (13.8, 6.3, 130)):
+                    a = math.radians(i * 60 + turn) + shift
+                    points.append((math.cos(a) * (r + lift), y - layer * 0.25, math.sin(a) * (r + lift)))
+                    lean = a + math.radians(90 - 14)
+                    sides.append((math.cos(lean), -0.25, math.sin(lean)))
+                p.bent(channel, points, [2.6, 3.7, 4.2, 4.2, 3.3, 0.35], 0.6 if layer == 0 else 0.4, [Vector(v) for v in sides], 0.12)
+    with p.group("Turning collars"):
+        for y0, y1, r in ((-4.6, -3.0, 5.0), (-6.6, -5.0, 4.6)):
+            pipe(p, "Primary", y0, y1, [(0, r - 0.5), (0.3, r), (0.7, r), (1, r - 0.5)], z=0, sides=12)
+        hoop(p, "Glow", -5.1, -4.5, 4.5, 3.0, edge=0.05)
+        for c, s in around(6, 30):
+            fin(p, "Secondary", c, s, -4.8, 0, 4.2, [(-1.9, 0), (1.9, 0), (1.5, 1.0), (-1.2, 1.2)], 0.9)
     with p.group("Grenades"):
-        for s in (1, -1):
-            for h in (1.45, -1.45):
-                grenade(p, (s * 5.2, -12.0, h), (s * 5.2, -5.0, h), 1.3, 10)
-            for y in (-10.6, -7.6):
-                p.slab("Hardware", flank(s, 2.4, y, 0), box(-0.45, -2.2, 0.45, 2.2, 0.2), 2.6, 0.1)
+        for c, s in around(3, 90):
+            grenade(p, (c * 3.0, -13.2, s * 3.0), (c * 3.0, -5.4, s * 3.0), 2.1, 10, 28)
+            p.bent("Primary", [(c * 5.3, -13.4, s * 5.3), (c * 5.6, -10.6, s * 5.6), (c * 5.2, -6.2, s * 5.2)], [1.2, 1.9, 1.4], 0.55, (-s, 0, c), 0.12)
+        pipe(p, "Glow", -12.6, -6.0, [(0, 1.0), (1, 1.0)], z=0)
+        pipe(p, "Primary", -13.95, -12.4, [(0, 3.4), (0.3, 4.9), (0.8, 5.2), (1, 4.8)], z=0, sides=12)
+        pipe(p, "Hardware", -6.4, -2.0, [(0, 3.2), (1, 3.2)], z=0)
+    with p.group("Bearings"):
+        saddle(p, -5.0, 0, 3.6, 1.6, 12)
     return p

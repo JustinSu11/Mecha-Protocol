@@ -95,7 +95,7 @@ Designs.list = {
 	},
 	ExtinctionLauncher = {
 		{ name = "Ice Shards", set = "Ice Age" },
-		{ name = "Twin Scythes", set = "Reaper" },
+		{ name = "Six Scythes", set = "Reaper" },
 	},
 	GodLauncher = {
 		{ name = "White Gates", set = "Heaven's Gate" },
