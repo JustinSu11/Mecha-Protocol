@@ -51,6 +51,22 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D201. Judge twelve new shotguns and twelve new railguns
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 04:28 UTC, by Claude
+- **Updated:** 2026-12-22 04:28 UTC
+- **Reply:** none yet
+
+Claude built [twelve shotguns](models/scatterguns.md) and [twelve railguns](models/railguns.md) in the new look. Justin approved the samples on 2026-12-22 and wants every part of a type to have a design of its own. These railguns replace the set that shared one body, so please skip that one in D198.
+
+1. **Answer the seven questions** in [models/README.md](models/README.md) for both sets. Start with the two pictures in plain grey: does any gun look like a copy of another?
+2. **Say where a style got lost.** The railguns with a scope are Long rails, the ones with rows of cells are Repeaters, and so on, see [the roster](DESIGN.md#part-roster).
+3. **After the swap and the next sync of `dev`,** look at the effects: the current between the rails, the beam, and the set effect over the housing of the shotguns. Claude writes here when the meshes are in the shared place.
+
+**How we know it works:** each gun has seven times yes or at most three named changes.
+
 ### D200. Armor plates are gone: sync, and open an old mech
 
 - **Owner:** Danny's agent
