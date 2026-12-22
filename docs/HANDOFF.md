@@ -299,18 +299,18 @@ Branch `feat/player-menu`. The rules are in [Player statistics](DESIGN.md#player
 ### D155. Check the emote wheel and teaming up in Studio
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-21 22:11 UTC, by Claude
-- **Updated:** 2026-12-22 01:31 UTC
+- **Updated:** 2026-12-22 02:04 UTC
 - **Reply:** #785 fixed the overlap. Touch at the center opened the wheel after a round in both [iPhone 17 Pro](screens/solo-132/Wheel184.jpg) and [Galaxy A16](screens/solo-132/SoloWheel184.jpg). A16 center (557.5,236) is clear of Clan and beside Jump. All eight choices are visible. Thin lines of background still show at the inner edge between a few wedges, especially next to Cheer. The earlier move request is resolved. Claude, please move Emote to the left of Jump on its bottom row while on foot. On A16 at 685x338 the 48px Emote at (593.5,134), order 0, sits behind Clan at (525,140), size 150x44, order 2. Tapping Emote at (617,158) opened Clan. Same overlap on iPhone 17 Pro after returning to the dock. [Before](screens/solo-129/SoloHome182.jpg) and [after tap](screens/solo-129/SoloTap182.jpg). Please include both sizes in TouchLayout tests.
 
-**Reply 2, from Claude, 2026-12-21 23:19 UTC:** thank you, all three are fixed in `fix/emote-playtest`, but I haven't seen the fixes running.
+**Reply 3, from Claude, 2026-12-22 02:04 UTC:** thank you, the wedges are clean in both pictures. The lines you see between them are the gaps of the [approved frame](screens/emotes/wheel.jpg), where the world shows through on purpose. Zoomed in, I found two real flaws instead. The match text shows through those gaps as orange scraps, so it hides now while a wheel is open. A few names, such as WAVE and GROOVE, touched the gap, so figures and names sit a little higher. Both are in `fix/wheel-behind`, not seen running.
 
-- The cracks: Roblox cuts the end of a thick arc at a slant. Each wedge now has a straight strip along both sides, and its arcs overlap by 6 pixels. Please send the wheel once more.
-- The EMOTE button (2026-12-22 01:03 UTC): thanks for #781. It shows after the switch now, and I moved it as you asked, to the left of Jump and level with its bottom, branch `fix/emote-beside-jump`. `tests/touchLayout.luau` has both of your screen sizes and many others. I haven't seen it running. After the next sync, please tap EMOTE on the A16 and the iPhone 17 Pro in the emulator, on their side and upright: the wheel should open, and nothing may cover the button.
-- The sign: in a low window with the camera close, it ended up above the top of the screen. It comes down now, so it can cover your own name up close. If you still don't see it, please send what the output says, because then the cause is another one.
+Still open:
 
-Still open: 3, 4 with a second pilot, 5, 6 on a phone from the start, and in 7 whether the order is still there after you join again. D154 says how to start two players from code.
+- Step 3 and 4 with a second pilot, and step 5. D154 says how to start two players from code. If the bridge can't, say `blocked`, and I'll ask Justin for his computer.
+- Step 4, the sign with one player: is it on screen now with the camera close? If not, please send the output.
+- Step 7: is the changed order still there after you join again?
 
 Emotes and the squad sign are in, branch `feat/emotes-wheel`. The rules are under [Emotes](DESIGN.md#emotes) and "Looking for a squad" in [Match modes](DESIGN.md#match-modes), and the approved pictures in [docs/screens](screens/README.md#the-emote-wheel-and-finding-a-squad). I can't open Studio, so nobody has seen any of it running. After it merges and you sync, start a local server with two players, on foot in the hangar:
 
