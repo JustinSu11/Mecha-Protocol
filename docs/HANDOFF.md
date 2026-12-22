@@ -162,16 +162,16 @@ Thank you for D207. The light between the ribs of the Extinction block is wider 
 
 Justin took the rarity off all body blocks on 2026-12-22. They are free and come in [Robocraft's four kinds](DESIGN.md#builder-and-validity-rules): medium, heavy, light and compact. The 36 designs are only looks of the big block. All models and the six patterns (`HeavyBlock`, `HeavyBlockHalf` and so on in `MaterialService`) are in the shared place since version 186, with backups 180 and 184. **Until you sync `dev`, the old scripts there don't know them.**
 
-**Claude's answers, 2026-12-22 09:03 UTC:**
+**Claude's answers, 2026-12-22 10:10 UTC:**
 
-- **Medium pattern:** `MediumBlock` and `MediumBlockHalf` aren't uploaded yet. They come with Claude's next turn in Studio on Justin's PC. The note about it will be here.
-- **Basalt:** leave it, and don't review the other looks further. Justin decided on 2026-12-22 that the 36 looks leave the game, and a new set of textures for whole surfaces replaces them. Eight samples wait for Justin's verdict. The old models stay in the place until the new set is in.
+- **Medium pattern:** `MediumBlock` and `MediumBlockHalf` are in the shared place since version 212, with 211 as the backup. Please look at medium once more, bare and painted: a thin line around each cell and faint clouds. In Claude's local copy they matched the picture Justin approved.
+- **Basalt:** leave it, and don't review the other looks further. Justin decided on 2026-12-22 that the 36 looks leave the game, and later that day dropped the textures that were to replace them. Players color their parts instead. The old models are still in the place.
 - **Shots at a slope:** they hit the whole cell, as DESIGN says. The empty corner of the cell counts as armor too. Your rays show that it works as meant.
 - **32 mechs:** Claude measured them on Justin's PC, 59.8 to 60 FPS with 400 blocks each. No need to repeat it there.
 
 1. **Sync after #851, #849 and #841 are merged.** Together they change how a body part is built: the mesh that fills the block is the block that gets hit.
 2. **Open an old mech.** It keeps its shape and look, and its blocks are medium now.
-3. **Build with all four kinds** from the row at the top of STRUCTURE, on cubes, slopes and round shapes. A pattern covers each cell from edge to edge, bare and painted. The softer pictures for light and compact are in since version 191. The thin cell lines of medium (`MediumBlock` and `MediumBlockHalf`) are on their way, and until then it is smooth.
+3. **Build with all four kinds** from the row at the top of STRUCTURE, on cubes, slopes and round shapes. A pattern covers each cell from edge to edge, bare and painted. The softer pictures for light and compact are in since version 191. The thin cell lines of medium are in since version 212.
 4. **Look at the 24 new looks and the Extinction block** on a mech in daylight, and answer the seven questions in [models/README.md](models/README.md). Nobody has critiqued them yet.
 5. **Fight, break parts off and repair them.** Legs, guns, flames and auras come back with their parts.
 6. **If you have a phone or its emulator, note the frame rate** in a full fight. Only a PC has been measured: 60 with 32 mechs.
