@@ -390,6 +390,10 @@ function PlayerData.recordTime(player: Player, seconds: number)
 	local isNewDay = save.daily.day ~= day
 	local before = totals(save)
 	local earned = TimeRewards.count(save.daily, day, seconds)
+	if isNewDay then
+		-- Or the same reward as the last one of yesterday comes without an alert.
+		player:SetAttribute("EarnedTimeReward", nil)
+	end
 	for _, reward in earned do
 		save.scrap += reward.scrap or 0
 		if reward.crate then
