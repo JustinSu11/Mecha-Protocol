@@ -1,6 +1,7 @@
 --!strict
 -- Every mech part and its stats. Sizes are in studs: width, height, depth.
 -- A part joins its parent at its mount, and other parts join it at its snaps.
+local Chassis = require("./Chassis")
 local Designs = require("./Designs")
 local Grades = require("./Grades")
 local Styles = require("./Styles")
@@ -13,7 +14,23 @@ export type Point = { face: Face, shift: number }
 -- A slope rises from its front to its back. An inner corner is a slope that also rises to its right, and a corner one
 -- that rises only where its back and right meet. A pyramid rises from every side to a point in the middle.
 -- A rod is a thin bar, an elbow a bar that bends from its bottom to its back, and a hub has an arm to every side.
-export type Shape = "Slope" | "Corner" | "InnerCorner" | "Pyramid" | "Rod" | "Elbow" | "Hub"
+export type Shape =
+	"Slope"
+	| "Corner"
+	| "InnerCorner"
+	| "Pyramid"
+	| "Point"
+	| "CutCorner"
+	| "RoundSlope"
+	| "RoundCorner"
+	| "RoundInner"
+	| "HollowSlope"
+	| "HollowCorner"
+	| "HollowInner"
+	| "Cone"
+	| "Rod"
+	| "Elbow"
+	| "Hub"
 export type Kind = "Cpu" | "Structure" | "Movement" | "Joint" | "Arm" | "Weapon" | "Utility"
 -- Damage for each shot, seconds between shots, and range in studs. A `punch` only swings when a mech is in range.
 -- With a `charge`, the trigger has to be held on a target for that many seconds before each shot.
@@ -94,6 +111,8 @@ export type Part = {
 	mountHeight: number?,
 	-- Drones only: it floats this many studs off the snap it is on, and aims all the way around.
 	gap: number?,
+	-- As how many parts it counts toward the part limit. One without this.
+	counts: number?,
 	snaps: { Point },
 }
 
@@ -113,79 +132,188 @@ local list: { [string]: Part } = {
 		size = { 20, 20, 20 },
 		snaps = { at("Top"), at("Bottom"), at("Left"), at("Right"), at("Front"), at("Back") },
 	},
+	-- The body blocks. Chassis has their Power, health and weight, which are filled in below for each kind of block.
+	-- This one is two cells each way.
 	JunkFrame = {
 		name = "Scrap Frame",
 		kind = "Structure",
 		grade = 1,
-		power = 40,
-		health = 250,
-		weight = 15,
+		power = 0,
+		health = 0,
+		weight = 0,
 		size = { 20, 20, 20 },
 		mount = "Bottom",
 		snaps = { at("Top"), at("Left"), at("Right"), at("Front"), at("Back") },
 	},
-	-- One grid cell of chassis, like Robocraft's free health cubes. Justin chose 10-stud cells on 2026-12-21; its
-	-- numbers are an eighth of a Scrap Frame's, which is eight of them (Claude's choice).
+	-- One grid cell of body, like Robocraft's cubes.
 	JunkCube = {
-		name = "Scrap Cube",
+		name = "Cube",
 		kind = "Structure",
 		grade = 1,
-		power = 5,
-		health = 32,
-		weight = 2,
+		power = 0,
+		health = 0,
+		weight = 0,
 		size = { 10, 10, 10 },
 		mount = "Bottom",
 		snaps = { at("Top"), at("Left"), at("Right"), at("Front"), at("Back") },
 	},
-	-- Shaped cubes, like Robocraft's corners, inners and pyramids, so a body can have slopes and points. They cost the
-	-- same as a Scrap Cube (Claude's choice).
+	-- Shaped cubes, like Robocraft's corners, inners and pyramids, so a body can have slopes and points.
 	JunkSlope = {
-		name = "Scrap Slope",
+		name = "Slope",
 		kind = "Structure",
 		grade = 1,
-		power = 5,
-		health = 32,
-		weight = 2,
+		power = 0,
+		health = 0,
+		weight = 0,
 		size = { 10, 10, 10 },
 		mount = "Bottom",
 		shape = "Slope",
 		snaps = { at("Back"), at("Left"), at("Right") },
 	},
 	JunkCorner = {
-		name = "Scrap Corner",
+		name = "Corner",
 		kind = "Structure",
 		grade = 1,
-		power = 5,
-		health = 32,
-		weight = 2,
+		power = 0,
+		health = 0,
+		weight = 0,
 		size = { 10, 10, 10 },
 		mount = "Bottom",
 		shape = "Corner",
 		snaps = { at("Back"), at("Right") },
 	},
 	JunkInnerCorner = {
-		name = "Scrap Inner Corner",
+		name = "Inner Corner",
 		kind = "Structure",
 		grade = 1,
-		power = 5,
-		health = 32,
-		weight = 2,
+		power = 0,
+		health = 0,
+		weight = 0,
 		size = { 10, 10, 10 },
 		mount = "Bottom",
 		shape = "InnerCorner",
 		snaps = { at("Back"), at("Right"), at("Left"), at("Front") },
 	},
 	JunkPyramid = {
-		name = "Scrap Pyramid",
+		name = "Pyramid",
 		kind = "Structure",
 		grade = 1,
-		power = 5,
-		health = 32,
-		weight = 2,
+		power = 0,
+		health = 0,
+		weight = 0,
 		size = { 10, 10, 10 },
 		mount = "Bottom",
 		shape = "Pyramid",
 		snaps = {},
+	},
+	-- The rest of Robocraft's chassis shapes. Each is highest at its back right.
+	JunkPoint = {
+		name = "Point",
+		kind = "Structure",
+		grade = 1,
+		power = 0,
+		health = 0,
+		weight = 0,
+		size = { 10, 10, 10 },
+		mount = "Bottom",
+		shape = "Point",
+		snaps = { at("Back"), at("Right") },
+	},
+	JunkCutCorner = {
+		name = "Cut Corner",
+		kind = "Structure",
+		grade = 1,
+		power = 0,
+		health = 0,
+		weight = 0,
+		size = { 10, 10, 10 },
+		mount = "Bottom",
+		shape = "CutCorner",
+		snaps = { at("Top"), at("Back"), at("Right"), at("Left"), at("Front") },
+	},
+	JunkRoundSlope = {
+		name = "Round Slope",
+		kind = "Structure",
+		grade = 1,
+		power = 0,
+		health = 0,
+		weight = 0,
+		size = { 10, 10, 10 },
+		mount = "Bottom",
+		shape = "RoundSlope",
+		snaps = { at("Back"), at("Left"), at("Right") },
+	},
+	JunkRoundCorner = {
+		name = "Round Corner",
+		kind = "Structure",
+		grade = 1,
+		power = 0,
+		health = 0,
+		weight = 0,
+		size = { 10, 10, 10 },
+		mount = "Bottom",
+		shape = "RoundCorner",
+		snaps = { at("Back"), at("Right") },
+	},
+	JunkRoundInner = {
+		name = "Round Inner Corner",
+		kind = "Structure",
+		grade = 1,
+		power = 0,
+		health = 0,
+		weight = 0,
+		size = { 10, 10, 10 },
+		mount = "Bottom",
+		shape = "RoundInner",
+		snaps = { at("Top"), at("Back"), at("Right"), at("Left"), at("Front") },
+	},
+	JunkHollowSlope = {
+		name = "Hollow Slope",
+		kind = "Structure",
+		grade = 1,
+		power = 0,
+		health = 0,
+		weight = 0,
+		size = { 10, 10, 10 },
+		mount = "Bottom",
+		shape = "HollowSlope",
+		snaps = { at("Back"), at("Left"), at("Right") },
+	},
+	JunkHollowCorner = {
+		name = "Hollow Corner",
+		kind = "Structure",
+		grade = 1,
+		power = 0,
+		health = 0,
+		weight = 0,
+		size = { 10, 10, 10 },
+		mount = "Bottom",
+		shape = "HollowCorner",
+		snaps = { at("Back"), at("Right") },
+	},
+	JunkHollowInner = {
+		name = "Hollow Inner Corner",
+		kind = "Structure",
+		grade = 1,
+		power = 0,
+		health = 0,
+		weight = 0,
+		size = { 10, 10, 10 },
+		mount = "Bottom",
+		shape = "HollowInner",
+		snaps = { at("Top"), at("Back"), at("Right"), at("Left"), at("Front") },
+	},
+	JunkCone = {
+		name = "Cone",
+		kind = "Structure",
+		grade = 1,
+		power = 0,
+		health = 0,
+		weight = 0,
+		size = { 10, 10, 10 },
+		mount = "Bottom",
+		shape = "Cone",
+		snaps = { at("Back"), at("Right") },
 	},
 	-- Rods, like Robocraft's: thin and light, to reach a part that stands away from the body. For each cell they are long
 	-- they have a cube's Power, nine tenths of its health and half its weight (Claude's choice). They hold at their ends.
@@ -733,12 +861,22 @@ for job, names in Grades.parts do
 	end
 end
 
--- The chassis cubes have no higher grades.
+-- The free pieces of a body have no grades, so they are all in the first one.
+jobs.JunkFrame = "Frame"
 jobs.JunkCube = "Cube"
 jobs.JunkSlope = "Slope"
 jobs.JunkCorner = "Corner"
 jobs.JunkInnerCorner = "InnerCorner"
 jobs.JunkPyramid = "Pyramid"
+jobs.JunkPoint = "Point"
+jobs.JunkCutCorner = "CutCorner"
+jobs.JunkRoundSlope = "RoundSlope"
+jobs.JunkRoundCorner = "RoundCorner"
+jobs.JunkRoundInner = "RoundInner"
+jobs.JunkHollowSlope = "HollowSlope"
+jobs.JunkHollowCorner = "HollowCorner"
+jobs.JunkHollowInner = "HollowInner"
+jobs.JunkCone = "Cone"
 jobs.JunkShortRod = "ShortRod"
 jobs.JunkRod = "Rod"
 jobs.JunkLongRod = "LongRod"
@@ -755,7 +893,7 @@ end
 for id, more in Designs.list do
 	local base = assert(list[id], `There is no part {id}, so it can't have more designs`)
 	for index, design in more do
-		local again = `{id}{index + 1}`
+		local again = design.id or `{id}{index + 1}`
 		local part = table.clone(base)
 		part.name = design.name
 		list[again] = part
@@ -765,13 +903,53 @@ for id, more in Designs.list do
 	end
 end
 
+-- Every body block in each kind. `block` is the name of its kind, and `shape` the ID of the medium block that it looks
+-- like, which is the one with a model.
+local block: { [string]: string } = {}
+local shape: { [string]: string } = {}
+for _, base in Chassis.SHAPES do
+	local looks = designs[base.id]
+	for _, look in looks do
+		local plain = list[look]
+		for _, kind in Chassis.KINDS do
+			local id = kind.prefix .. look
+			local part = table.clone(plain)
+			-- The big medium blocks go by the name of their look alone, such as Steel Core.
+			part.name = if base.cells > 1 and kind.prefix == "" then plain.name else `{kind.name} {plain.name}`
+			part.power = kind.power * base.cells
+			part.health = kind.health * base.cells
+			part.weight = kind.weight * base.cells
+			part.counts = kind.counts
+			list[id] = part
+			jobs[id] = jobs[look]
+			block[id] = kind.name
+			shape[id] = look
+			if kind.prefix ~= "" then
+				local original = kind.prefix .. base.id
+				first[id] = original
+				designs[original] = designs[original] or {}
+				table.insert(designs[original], id)
+			end
+		end
+	end
+end
+
 Parts.list = list
+Parts.block = block
+
+-- The same block in another kind, such as HeavyJunkSlope for JunkSlope. Nothing if `id` isn't a body block.
+function Parts.inKind(id: string, name: string): string?
+	local kind = Chassis.kind(name)
+	return if kind and block[id] then kind.prefix .. shape[id] else nil
+end
+
+Parts.shape = shape
 Parts.jobs = jobs
 Parts.designs = designs
 Parts.first = first
 
--- Every part of a grade in the order of the shop: by type, with the designs of a type side by side. The free chassis
--- pieces aren't in it, only the types that have all grades.
+-- Every part of a grade in the order of the shop: by type, with the designs of a type side by side. The free pieces
+-- of a body aren't in it, only the types that have all grades.
 function Parts.ofGrade(grade: number): { string }
 	local types: { string } = {}
 	for job in Grades.parts do

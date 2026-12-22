@@ -28,7 +28,10 @@ if isFull then
 			table.insert(setsOf[grade], { name = name, kinds = has })
 		end
 	end
+	-- Body blocks have no grades, so they keep the looks they have.
+	local looks = Designs.list.JunkFrame
 	table.clear(Designs.list)
+	Designs.list.JunkFrame = looks
 	for job in Grades.parts do
 		for at, gradeName in Grades.names do
 			local free: { string? } = {}
@@ -67,6 +70,10 @@ for id, part in Parts.list do
 	names[plain] = id
 end
 for first, more in Designs.list do
+	-- tests/chassis.luau checks the looks of the body blocks.
+	if Parts.block[first] then
+		continue
+	end
 	assert(Grades.parts[Parts.jobs[first]], `{first} can't have more designs, because its type has no grades`)
 	assert(#more > 0 and #Parts.designs[first] == #more + 1, `{first} has the wrong number of designs`)
 	local sets: { [string]: boolean } = {}
@@ -211,11 +218,11 @@ for _, placed in mixed.save.builds[1] do
 end
 assert(legs == 2, "A saved mech lost its second design")
 
--- Testers get every design.
+-- Testers get every design, and need no copies of what is free.
 local save = opened.save
 TesterKit.fill(save)
 for id in Parts.list do
-	assert(save.owned[id] >= 40, `Testers don't have {id}`)
+	assert(BuildRules.FREE[id] or save.owned[id] >= 40, `Testers don't have {id}`)
 end
 
 -- The builder lists the designs of a part side by side in a fixed order, and finds them by their set.

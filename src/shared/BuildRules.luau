@@ -36,24 +36,21 @@ BuildRules.MAX_CELL = 24
 BuildRules.GRID = 10
 -- The six sides of a grid cell, in the order `face` counts them: which way each points out of the part below.
 BuildRules.FACES = { "Top", "Bottom", "Left", "Right", "Front", "Back" }
--- Parts every player has as many of as they like: the plain cubes that bodies are built from. Justin chose this for
--- the Scrap Frame on 2026-12-21, and the Scrap Cube is its one-cell size (Claude's reading).
+-- Parts every player has as many of as they like: the pieces that bodies are built from. Justin chose this for all body
+-- blocks on 2026-12-22, as in Robocraft.
 BuildRules.FREE = {
-	JunkFrame = true,
-	JunkCube = true,
-	JunkSlope = true,
-	JunkCorner = true,
-	JunkInnerCorner = true,
-	JunkPyramid = true,
 	JunkShortRod = true,
 	JunkRod = true,
 	JunkLongRod = true,
 	JunkRodElbow = true,
 	JunkRodHub = true,
 } :: { [string]: boolean }
+for id in Parts.block do
+	BuildRules.FREE[id] = true
+end
 -- Every design of a free part is free, because only the look differs.
 for id in table.clone(BuildRules.FREE) do
-	for _, design in Parts.designs[id] do
+	for _, design in Parts.designs[Parts.first[id]] do
 		BuildRules.FREE[design] = true
 	end
 end
@@ -66,6 +63,16 @@ end
 -- Whether a build sits on the grid. Older builds hang from snaps.
 function BuildRules.onGrid(build: Build): boolean
 	return build[2] ~= nil and build[2].cell ~= nil
+end
+
+-- How much of the part limit a build uses.
+function BuildRules.partCount(build: Build): number
+	local count = 0
+	for _, placed in build do
+		local part = Parts.list[placed.id]
+		count += part and part.counts or 1
+	end
+	return count
 end
 
 function BuildRules.power(build: Build): number
@@ -162,8 +169,9 @@ function BuildRules.problems(build: Build, owned: { [string]: number }): { strin
 	local abilities = 0
 	local grid = BuildRules.onGrid(build)
 
-	if #build > BuildRules.MAX_PARTS then
-		return { `Too many parts: {#build} of {BuildRules.MAX_PARTS}` }
+	local partCount = BuildRules.partCount(build)
+	if partCount > BuildRules.MAX_PARTS then
+		return { `Too many parts: {partCount} of {BuildRules.MAX_PARTS}` }
 	end
 	for index, placed in build do
 		local part = Parts.list[placed.id]

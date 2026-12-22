@@ -1,6 +1,6 @@
 # The twelve body blocks, in the new look
 
-Justin decided on 2026-12-22 that cubes and frames are the armor, as in Robocraft, and that all the parts follow the direction of [the approved legs](../references/mech-look/README.md). So Claude rebuilt the twelve frames. IDs, names, sizes, styles and stats stay.
+Justin decided on 2026-12-22 that cubes and frames are the armor, as in Robocraft, and that all the parts follow the direction of [the approved legs](../references/mech-look/README.md). So Claude rebuilt the twelve frames. Later that day Justin took the rarity off all body blocks. The twelve are now free looks of [the big block](../DESIGN.md#builder-and-validity-rules) with the same numbers, and they keep their IDs, names and sizes.
 
 ![The twelve blocks alone, stacked into a body, and Warlord on a mech](frames.jpg)
 
@@ -8,7 +8,7 @@ Justin decided on 2026-12-22 that cubes and frames are the armor, as in Robocraf
 
 **How they are made.** `models/kit/hull.py` starts from the full cube and cuts it into armor shells with planes, over a black core. So every block keeps the outline of a cube, and two blocks side by side always meet. Bare metal chips show the wear.
 
-**The grade** changes the wear and the light: many chips on Junk, fewer up to Siege, glowing seams from Warlord, and plates that stand off a bright core from Extinction. The glow has the color of the block's set. Frames have no flames of their own (Claude's choice), because a body has many of them and only six parts on a mech can burn at once.
+**The grade** changes the wear and the light: many chips on Junk, fewer up to Siege, glowing seams from Warlord, and plates that stand off a bright core from Extinction. The glow has the color of the set the block was in. Frames have no flames of their own (Claude's choice), because a body has many of them and only six parts on a mech can burn at once.
 
 **What Justin said.** Justin saw Junk, Military, Warlord and God first, and didn't like Warlord: its flared layers looked like a pagoda when stacked. Warlord is now a solid block with straight sides, and none of the others has stacked layers.
 
@@ -31,11 +31,11 @@ Justin decided on 2026-12-22 that cubes and frames are the armor, as in Robocraf
 
 ## The second and third designs
 
-Justin asked on 2026-12-22 for several designs in every rarity. So there are 24 more blocks, two in each grade, with the same stats as the first. **Justin has not judged these yet.**
+Justin asked on 2026-12-22 for several designs in every rarity, and approved these 24 the same day. An hour later the rarity of all body blocks went, so they are looks of the big block like the first twelve. The table keeps the grade each one was drawn for.
 
 ![Three designs in every grade, and the new ones stacked into a body](frames-36.jpg)
 
-`panel` in `models/kit/hull.py` cuts a plate with any outline into one side of the block. All plates are cut into the cube, and none is bolted on. From Warlord up, each block belongs to a set of its grade that had no frame, and glows in that set's color. The names, themes and sets are Claude's choice.
+`panel` in `models/kit/hull.py` cuts a plate with any outline into one side of the block. All plates are cut into the cube, and none is bolted on. From Warlord up, each block glows in the color of the set it was drawn for. Blocks are in no set now. The names, themes and sets are Claude's choice.
 
 | Grade | Second design | Third design |
 | --- | --- | --- |
