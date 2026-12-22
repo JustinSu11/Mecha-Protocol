@@ -107,6 +107,17 @@ assert(now(near, "Jaw", chin).Z < now(near, "Head", chin).Z - 0.1, "The jaw open
 local breath = Motion.air[1]
 assert(breath.name == "Breath" and breath.on == "Jaw" and breath.to == "Top", "It breathes somewhere else")
 assert(breath.at[2] > Motion.bones.Head.at[2] + 2, "It breathes out of the back of its head")
+-- Seen in Studio on 2026-12-22: cold air and snow from the middle of the ring stay hidden behind the wolf's ice. The wolf's body and
+-- mane reach 4 studs out, and the ring with its housing about 6.
+local seen = { Cold = 0, Snow = 0 }
+for _, look in Motion.air do
+	if seen[look.name] then
+		seen[look.name] += 1
+		local out = math.sqrt(look.at[1] ^ 2 + look.at[3] ^ 2)
+		assert(out > (if look.name == "Cold" then 6 else 4), `{look.name} comes out behind the ice`)
+	end
+end
+assert(seen.Cold > 0 and seen.Snow > 0, "No cold air or snow")
 local weld = effect(near):FindFirstChildWhichIsA("Weld")
 assert(weld.Part0 == near.skin.PrimaryPart, "Its breath and snow don't lean with the model")
 
