@@ -84,6 +84,10 @@ Walk.start()
 -- The starter mech's legs: 50 studs tall, 28 apart, with their soles 68 studs below the middle.
 local LEG, HALF, WIDE, LONG = 50, 25, 6, 8
 local KNEE, ANKLE = 0, (0.14 - 0.5) * LEG
+-- Where the joints of a plain leg are, which stands with its knee bent.
+local plain = LegSkin.SHAPES.Leg
+local PLAIN_KNEE = Vector3.new(plain.knee.x, plain.knee.y, plain.knee.z)
+local PLAIN_ANKLE = Vector3.new(plain.ankle.x, plain.ankle.y, plain.ankle.z)
 local HEIGHT, CLEARANCE = 68, 1
 local FRAME = 1 / 60
 
@@ -266,7 +270,7 @@ local function walk(pieces: number, velocity, turn: number, sides: { number }?):
 		end
 		for index, block in legs do
 			local thigh, shin, foot = frames(block)
-			local hip, knee, ankle = Vector3.new(0, HALF, 0), Vector3.new(0, KNEE, 0), Vector3.new(0, ANKLE, 0)
+			local hip, knee, ankle = Vector3.new(0, HALF, 0), PLAIN_KNEE, PLAIN_ANKLE
 			-- The top of the leg goes along with the body.
 			local carried = block.offset:Inverse() * (body * (block.offset * hip))
 			seen.gap = math.max(seen.gap, (thigh * hip - carried).Magnitude, (thigh * knee - shin * knee).Magnitude)
@@ -569,7 +573,7 @@ local bentWays = {
 	sideways = { Vector3.new(40, 0, 0), 0 },
 	["in a curve"] = { Vector3.new(0, 0, -50), 1 },
 }
-for _, job in { "ReverseLeg", "QuadLeg" } do
+for _, job in { "Leg", "ReverseLeg", "QuadLeg" } do
 	for name, way in bentWays do
 		local walker, body, walkerLegs, shape, tall = bentWith(job)
 		local hipRest, kneeRest, ankleRest, tip = at(shape.hip), at(shape.knee), at(shape.ankle), at(shape.tip)
@@ -656,7 +660,7 @@ for name, way in skateWays do
 	run(skater, body, skateLegs, 3, way[1], 0, function()
 		for _, block in skateLegs do
 			local thigh, shin, foot = frames(block)
-			local knee, ankle = Vector3.new(0, KNEE, 0), Vector3.new(0, ANKLE, 0)
+			local knee, ankle = PLAIN_KNEE, PLAIN_ANKLE
 			local hip = block.offset:Inverse() * (body.bounce.Transform * (block.offset * Vector3.new(0, HALF, 0)))
 			local hipGap = (thigh * Vector3.new(0, HALF, 0) - hip).Magnitude
 			local gap = math.max(hipGap, (thigh * knee - shin * knee).Magnitude)

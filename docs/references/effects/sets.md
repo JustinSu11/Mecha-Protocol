@@ -12,6 +12,7 @@ This is a test render in Blender, not the game. The gun in it is a sample shape.
 - **What makes two sets different:** the color and the movement. A new color on the same flame isn't enough.
 - **What the grade adds** stays as it was: a light aura for grades 7 to 9, and a full one with floating shards and a ring under the legs for grades 10 to 12.
 - **Where the numbers are:** `src/shared/Sets.luau`. `src/shared/Auras.luau` fits them to each kind of part.
+- **Ashfall's seams** glow in its ember orange (255, 130, 70), because its grey can't be seen between grey and bone plates.
 - **Hits** of grades 10 to 12 follow the set as well (Claude's reading). That isn't built yet.
 
 The idea of one vision for a whole line of weapons is how [Riot makes Valorant's skins](https://playvalorant.com/en-us/news/dev/the-craft-and-fantasy-of-valorant-weapon-skins).

@@ -224,6 +224,18 @@ pieces("ArchSpiderLeg", "Foot", { { 11.2, -6.499, 0 } })
 pieces("ArchSpiderLeg", "Thigh", { { -15, 0, 0 }, { -6, 9, 0 }, { -4, 13, 0 } })
 pieces("ArchSpiderLeg", "Shin", { { 6, 7, 0 }, { 11, -4, 0 } })
 pieces("ArchSpiderLeg", "Foot", { { 12, -9, 0 }, { 14, -19, 0 } })
+-- A plain leg stands with its knee bent forward. The front is -Z.
+pieces("Leg", "Thigh", { { 0, 24, 0 }, { 0, 14, -3 }, { 0, 10, 3 } })
+pieces("Leg", "Shin", { { 0, -1, -5 }, { 0, -8, 4 }, { 0, -16, 1 } })
+pieces("Leg", "Foot", { { 0, -22, -6 }, { 0, -23, 6 } })
+-- The guard over a knee moves with the shin, also when its middle is above the joint. The name of the mesh says so.
+assert(LegSkin.pieceOf("Body_Accent.Shin") == "Shin" and LegSkin.pieceOf("Body_Hardware.Thigh") == "Thigh")
+assert(LegSkin.pieceOf("Body_Primary.Foot") == "Foot")
+assert(
+	LegSkin.pieceOf("Body_Primary") == nil and LegSkin.pieceOf("Shin") == nil,
+	"Only our own models have names like that"
+)
+assert(LegSkin.SHAPES.Leg.knee.z < -2, "A plain leg should stand with its knee bent forward")
 pieces("ReverseLeg", "Thigh", { { 0, 24, 0 }, { 3, 12, 5 } })
 pieces("ReverseLeg", "Shin", { { 0, -5, 3 }, { 0, -15, -3 } })
 pieces("ReverseLeg", "Foot", { { 0, -22, -8 }, { 0, -22, 6 } })
