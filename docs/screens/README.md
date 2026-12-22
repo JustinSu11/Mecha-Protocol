@@ -179,6 +179,9 @@ Time played was drawn by Claude on 2026-12-22 in the Robocraft look, after Justi
 | Screen | PC, phone sideways below, upright phone at the right |
 | --- | --- |
 | Time played tab | [time-played](daily/time-played.jpg) |
+| Matches tab with the week's Warden Crate | [matches-week](daily/matches-week.jpg) |
+| Today's count on DAILY, and what friends add on INVITE | [hangar-counts](daily/hangar-counts.jpg) |
+
 The card after your mech is destroyed was drawn by Claude on 2026-12-22 in the Robocraft look. Justin approved what it does and has seen the picture, but hasn't said yes or no to the look yet.
 
 | Screen | PC above, phone sideways below |

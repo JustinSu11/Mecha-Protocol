@@ -273,6 +273,8 @@ local function publish(player: Player, save: SaveRecord.Save)
 	end
 	player:SetAttribute("MatchesToday", save.daily.progress[MatchRewards.KEY] or 0)
 	player:SetAttribute("SecondsToday", save.daily.progress[TimeRewards.KEY] or 0)
+	player:SetAttribute("WardenFights", CrateDrops.fightsThisWeek(save.drops, os.time()))
+	player:SetAttribute("WardenGoal", CrateDrops.FIGHTS_FOR_WARDEN)
 	-- The builder shows the palettes and finishes they have.
 	for key, count in save.extras do
 		player:SetAttribute(key, count)

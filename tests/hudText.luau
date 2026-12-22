@@ -106,6 +106,9 @@ end
 assert(rewardLine, "The results name the match reward and what it gave")
 small.earned = { scrap = 800, xp = 0, crates = {}, feats = {}, contracts = {}, matchRewards = {}, overtime = 400 }
 local withOvertime = HudText.results(small)
+small.earned.friends = 160
+local withFriends = HudText.results(small)
+assert(withFriends and string.find(withFriends.extras, "Friends (+160 Scrap)", 1, true), "The friend bonus isn't named")
 assert(withOvertime and string.find(withOvertime.extras, "Overtime (+400 Scrap)", 1, true), "Overtime isn't named")
 small.earned = { scrap = 800, xp = 0, crates = {}, feats = {}, contracts = {}, matchRewards = {} }
 assert(HudText.gains(small.earned) == "")
