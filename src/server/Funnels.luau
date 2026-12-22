@@ -4,6 +4,8 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Achievements = require(ReplicatedStorage.Shared.Achievements)
+local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
+local BuildSummary = require(ReplicatedStorage.Shared.BuildSummary)
 local Contracts = require(ReplicatedStorage.Shared.Contracts)
 local FirstFightSteps = require(ReplicatedStorage.Shared.FirstFight)
 local MatchRewards = require(ReplicatedStorage.Shared.MatchRewards)
@@ -42,9 +44,25 @@ local didSteps: { [Player]: { [string]: boolean } } = {}
 local launchedOnce: { [Player]: boolean } = {}
 -- The day each player earned the last of the day's match rewards.
 local ladderDone: { [Player]: string } = {}
+-- When each player was first ready for the next match, and when they went up.
+local readySince: { [Player]: number } = {}
+local launchedAt: { [Player]: number } = {}
+-- What a player already reported since the last break. Players can press these as often as they like, and too many
+-- events make Roblox drop the ones that matter.
+local saidThisRound: { [Player]: { [string]: boolean } } = {}
 
 local function today(): string
 	return `Day {os.time() // Contracts.DAY}`
+end
+
+local function oncePerRound(player: Player, name: string, detail: string)
+	local said = saidThisRound[player] or {}
+	saidThisRound[player] = said
+	local key = `{name} {detail}`
+	if not said[key] then
+		said[key] = true
+		Tracking.event(player, name, 1, detail)
+	end
 end
 
 local function onboarding(player: Player, step: string)
@@ -73,7 +91,9 @@ local function sessionEnd(player: Player)
 		who = if PlayerData.isNewcomer(player) then "New" else "Returning"
 		place = Tracking.placeOf(player) or "Hangar"
 	end
-	Tracking.event(player, "SessionEnd", seconds, `{who} {TrackingPlan.stay(seconds)} {place}`)
+	Tracking.event(player, "SessionEnd", seconds, `{who} {TrackingPlan.stay(seconds)}`)
+	-- Apart from the one above, because all of it together would be over 6,000 combinations of the 8,000 Roblox allows.
+	Tracking.event(player, "LeftFrom", 1, `{place} {TrackingPlan.bounce(seconds)}`)
 end
 
 -- Call on every step of a new player's first fight, with whether they are in their mech, and with nothing once they
@@ -99,10 +119,13 @@ end
 -- Call when a break starts, so the next match is a new session.
 function Funnels.newRound()
 	round = Tracking.newSession()
+	table.clear(readySince)
+	table.clear(saidThisRound)
 end
 
 -- Call for every player whose squad is ready in an airlock. Safe to call on every tick.
 function Funnels.inAirlock(player: Player)
+	readySince[player] = readySince[player] or os.clock()
 	Tracking.step(player, "Match", "In an airlock", round)
 	onboarding(player, "Ready in an airlock")
 	Tracking.visit(player, "Airlock")
@@ -111,10 +134,17 @@ end
 -- Call when the fighters go up to the arena, with the squad each one launched in.
 function Funnels.launched(squadOf: { [Player]: number })
 	local withFriend: { [Player]: boolean } = {}
+	local now, players = os.clock(), 0
+	for _ in squadOf do
+		players += 1
+	end
 	for player, squad in squadOf do
 		Tracking.step(player, "Match", "In an airlock", round)
 		Tracking.step(player, "Match", "Launched", round)
 		Tracking.visit(player, "Match")
+		Tracking.event(player, "MatchWait", math.floor(now - (readySince[player] or now)))
+		Tracking.event(player, "MatchPlayers", players)
+		launchedAt[player] = now
 		if PlayerData.isNewcomer(player) and not launchedOnce[player] then
 			launchedOnce[player] = true
 			onboarding(player, "First match launched")
@@ -144,24 +174,30 @@ function Funnels.launched(squadOf: { [Player]: number })
 	end
 end
 
--- Call once it is clear whether the player's squad won.
-function Funnels.result(player: Player, won: boolean)
-	Tracking.event(player, "MatchResult", 1, if won then "Won" else "Lost")
+-- Call once it is clear whether the player's squad won. `build` is what they launched with.
+function Funnels.result(player: Player, won: boolean, build: BuildRules.Build?)
+	local movement = build and BuildSummary.main(build, "Movement")
+	Tracking.event(player, "MatchResult", 1, `{if won then "Won" else "Lost"} {movement or "Unknown"}`)
 end
 
 -- Call when a match is over for a player: their mech is destroyed, or the match ended. `match` is what they did, if
--- they fought at all.
-function Funnels.finished(player: Player, match: Achievements.Match?, scrap: number)
+-- they fought at all, and `build` what they launched with.
+function Funnels.finished(player: Player, match: Achievements.Match?, scrap: number, build: BuildRules.Build?)
 	Tracking.step(player, "Match", "Finished", round)
 	matchesFinished[player] = (matchesFinished[player] or 0) + 1
 	if matchesFinished[player] == 1 then
 		onboarding(player, "First match finished")
 	end
 	Tracking.event(player, "MatchScrap", scrap)
+	local since = launchedAt[player]
+	if since then
+		launchedAt[player] = nil
+		Tracking.event(player, "SecondsInMatch", math.floor(os.clock() - since))
+	end
 	if not match then
 		return
 	end
-	Tracking.event(player, "MatchDamage", math.floor(match.damage))
+	Tracking.event(player, "MatchDamage", math.floor(match.damage), build and BuildSummary.main(build, "Weapon"))
 	Tracking.event(player, "MatchKills", #match.kills)
 	if match.damage > 0 then
 		Tracking.step(player, "Match", "Dealt damage", round)
@@ -260,6 +296,29 @@ function Funnels.giftSent(player: Player, kind: string)
 	Tracking.event(player, "GiftSent", 1, kind)
 end
 
+-- Call when the player picked what to do while the match goes on without them.
+function Funnels.afterDeath(player: Player, what: "Watch" | "Practice")
+	oncePerRound(player, "AfterDeath", what)
+end
+
+function Funnels.clan(player: Player, step: "Founded" | "Invited" | "Joined" | "Left")
+	oncePerRound(player, "ClanStep", step)
+end
+
+function Funnels.squad(player: Player, step: "Sign up" | "Invited" | "Teamed up")
+	oncePerRound(player, "SquadStep", step)
+end
+
+-- Call with each way of playing a client reports, such as a gamepad. The caller sends each one once a visit.
+function Funnels.input(player: Player, input: string)
+	Tracking.event(player, "InputUsed", 1, input)
+end
+
+-- Call when the player tried to save a build that breaks a rule. Only the first problem counts.
+function Funnels.refusedBuild(player: Player, problems: { string })
+	oncePerRound(player, "BuildRefused", TrackingPlan.buildProblem(problems[1]))
+end
+
 -- Call when the player saved a build that works.
 function Funnels.savedBuild(player: Player)
 	local visit = builderVisit[player]
@@ -301,6 +360,7 @@ function Funnels.start(place: string)
 		joinedAt[player], shopVisit[player], builderVisit[player], savedIn[player] = nil, nil, nil, nil
 		prompts[player], inviteVisit[player], matchesFinished[player] = nil, nil, nil
 		launchedOnce[player], ladderDone[player] = nil, nil
+		readySince[player], launchedAt[player], saidThisRound[player] = nil, nil, nil
 	end)
 end
 

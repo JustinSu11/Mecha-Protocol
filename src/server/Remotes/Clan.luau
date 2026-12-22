@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Clans = require(ReplicatedStorage.Shared.Clans)
 local ClanHall = require(script.Parent.Parent.ClanHall)
+local Funnels = require(script.Parent.Parent.Funnels)
 
 local Clan = {}
 
@@ -13,6 +14,10 @@ local LONGEST_TEXT = 40
 
 local MANAGE: { [string]: Clans.Action } =
 	{ kick = "kick", officer = "officer", member = "member", handover = "handover" }
+
+-- What a request that worked counts as in the analytics.
+local STEPS: { [string]: "Founded" | "Invited" | "Joined" | "Left" } =
+	{ found = "Founded", invite = "Invited", answer = "Joined", leave = "Left" }
 
 local function isUserId(value: unknown): boolean
 	return type(value) == "number" and value % 1 == 0 and value > 0 and value < 2 ^ 53
@@ -85,6 +90,10 @@ function Clan.start()
 			return false, TRY_AGAIN
 		elseif problem then
 			return false, problem
+		end
+		-- Turning an invite down is an answer too.
+		if STEPS[action] and not (action == "answer" and b == false) then
+			Funnels.clan(player, STEPS[action])
 		end
 		return true, answer
 	end

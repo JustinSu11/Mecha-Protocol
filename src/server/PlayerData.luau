@@ -400,6 +400,7 @@ function PlayerData.recordTime(player: Player, seconds: number)
 			save.crates[reward.crate] = (save.crates[reward.crate] or 0) + 1
 		end
 		player:SetAttribute("EarnedTimeReward", reward.minutes)
+		Tracking.event(player, "TimeReward", 1, `{reward.minutes} min`)
 	end
 	if #earned > 0 or isNewDay then
 		report(player, save, before, "TimedReward", "Time played")
