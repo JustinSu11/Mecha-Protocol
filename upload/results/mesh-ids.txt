@@ -38,3 +38,15 @@ MESH RuneCircle.Glow 134215110615774
 MESH RuneCircle.Detail 123893671057877
 MESH RuneFall.Glow 103039301013332
 MESH RuneFall.Detail 117903961499764
+MESH ForbiddenWheel2.Secondary.Scene 82991574362559
+MESH ForbiddenWheel2.Accent.Scene 82946161039096
+MESH ForbiddenWheel2.Detail.Scene 126960971140556
+MESH ForbiddenWheel2.Hardware.Fork 120852333107862
+MESH ForbiddenWheel2.Primary.Scene 115590638964900
+MESH ForbiddenWheel2.Glow.Scene 91231258882938
+MESH ForbiddenWheel2Full.Accent 118709604949775
+MESH ForbiddenWheel2Full.Detail 120008849004989
+MESH ForbiddenWheel2Full.Glow 112811072201487
+MESH ForbiddenWheel2Full.Hardware.Fork 108923383381360
+MESH ForbiddenWheel2Full.Primary 134615528029593
+MESH ForbiddenWheel2Full.Secondary 98569345916466
