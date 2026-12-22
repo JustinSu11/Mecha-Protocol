@@ -31,6 +31,8 @@ TYPES = {5126: "f", 5125: "I", 5123: "H", 5121: "B"}
 LEG = ("Thigh", "Shin", "Foot")
 # The piece of a showpiece that the game turns upright, as in bones.py. The rest is its foot.
 SCENE = "Scene"
+# What holds a wheel. src/shared/Fork.luau keeps it still.
+FORK = "Fork"
 # What comes after the name of a showpiece for its full model with bones, as in src/shared/Upright.luau.
 FULL = "Full"
 WIDTH = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
@@ -131,7 +133,7 @@ def meshes_of(path):
             found[-1]["k"], found[-1]["kf"] = listed([colors[i] for i in faces])
         if joints:
             found[-1]["bones"], found[-1]["w"] = bones_of(gltf, accessor, node["skin"], middle, faces, corners, joints, weights)
-        if "." in channel and channel.split(".")[1] not in (*LEG, SCENE):
+        if "." in channel and channel.split(".")[1] not in (*LEG, SCENE, FORK):
             # A piece that turns, such as Primary.Wheels1. This is how far across it is from its axle's end.
             found[-1]["roller"] = round(max(high[1] - low[1], high[2] - low[2]), 3)
     return found
@@ -210,6 +212,12 @@ def main():
                 part["muzzle"] = to_gltf(muzzle)
             write(jobs, name, {"part": part})
             names.append(name)
+    # Models that the game moves around next to a part. They go into PartModels too.
+    folder = os.path.join(out, "effects")
+    for file in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if file.endswith(".glb"):
+            write(jobs, file[:-4], {"part": model(file[:-4], meshes_of(os.path.join(folder, file)), assets)})
+            names.append(file[:-4])
     # The plants and other pieces of the mech looks: every mesh keeps the place it had around its origin.
     folder = os.path.join(out, "looks")
     for file in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:

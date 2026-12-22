@@ -30,9 +30,41 @@ export type Air = {
 	isOut: ((number) -> boolean)?,
 	light: boolean?,
 }
--- `beats` makes it follow the glow. With `to` it only shines toward that side of the part. A lamp that shines on the mech right next
+-- A band of light from one spot to another. It leaves the first one along `out` and gets to the second one along `into`, and both
+-- say in studs how far their pull reaches. Roblox's own soft dot lies on it `dots` times and runs along it `runs` times a second,
+-- and with one dot that stays it is a soft streak. `wide` and `clear` are for its start and its end, and `shines` says how much it
+-- adds its light to what is behind it. Bands that follow each other look like one if their numbers match.
+export type Band = {
+	name: string,
+	color: string,
+	from: { number },
+	to: { number },
+	out: { number },
+	into: { number },
+	wide: { number },
+	clear: { number },
+	dots: number,
+	runs: number,
+	bright: number,
+	shines: number,
+	on: string?,
+	light: boolean?,
+}
+-- `beats` makes it follow the glow. With `to` it only shines toward that side of the part, in a cone
+-- of `wide` degrees (150 without it). A lamp that shines on the mech right next
 -- to it mirrors as a white spot there, however weak it is.
-export type Lamp = { at: { number }, color: string, reach: number, bright: number, beats: boolean?, to: string? }
+export type Lamp = {
+	at: { number },
+	color: string,
+	reach: number,
+	bright: number,
+	beats: boolean?,
+	to: string?,
+	wide: number?,
+}
+-- A flat model that lies on the ground under the part, from PartModels. It fades out up to `reach` studs below, and turns `spin`
+-- radians a second. Its Glow has the color `core`.
+export type Ground = { model: string, reach: number, spin: number, falls: string? }
 export type Scene = {
 	ID: string,
 	-- Everything starts over after this long.
@@ -50,7 +82,11 @@ export type Scene = {
 	-- How brightly it glows, around 1.
 	glow: (number, number) -> number,
 	air: { Air },
+	bands: { Band }?,
 	lamps: { Lamp },
+	ground: Ground?,
+	-- The model rolls, and the effect doesn't roll with it.
+	rolls: boolean?,
 }
 
 -- Gives the colors for a palette number. The same number always gives the same table.
