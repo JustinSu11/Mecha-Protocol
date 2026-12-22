@@ -24,6 +24,9 @@ local REFRESH_EVERY = 0.2
 local SIDE_CARDS = 4
 -- From this width the big card and the small ones sit side by side. Below it they stack.
 local SIDE_BY_SIDE = 720
+-- On a phone on its side they always do from this width, and the big card is as high as what shows without scrolling,
+-- so its buy button is in view. That is a list lower than SHORT.
+local SHORT, SHORT_SIDE_BY_SIDE, LOWEST = 380, 520, 160
 -- The big card's share of the width side by side, and its height when stacked.
 local HERO_SHARE, HERO_HEIGHT = 0.54, 300
 local CARD_HEIGHT, GAP = 206, 10
@@ -49,13 +52,27 @@ function FeaturedScreen.start()
 	top.LayoutOrder = 1
 	top.Parent = panel
 
-	-- The big card: a see-through panel, with the part turning in the hangar's light.
+	-- The big card: filled with the color of its part's grade like the small ones, so it stands out the most.
 	local hero = Ui.panel(top)
-	hero.ClipsDescendants = true
+	Ui.art(hero)
+	-- Darker behind the words, which are white on every grade.
+	local shade = Instance.new("Frame")
+	shade.AnchorPoint = Vector2.new(0, 1)
+	shade.Position = UDim2.fromScale(0, 1)
+	shade.Size = UDim2.fromScale(1, 0.7)
+	shade.BackgroundColor3 = Ui.colors.ink
+	shade.BorderSizePixel = 0
+	local shadeFade = Instance.new("UIGradient")
+	shadeFade.Rotation = 90
+	shadeFade.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.5, 0.35),
+		NumberSequenceKeypoint.new(1, 0.15),
+	})
+	shadeFade.Parent = shade
+	shade.Parent = hero
 	local heroView = Ui.view(hero)
 	heroView.AnchorPoint = Vector2.new(1, 0)
-	heroView.Position = UDim2.new(1, -10, 0, 30)
-	heroView.Size = UDim2.new(1, -20, 0.6, -30)
 	local heroTag = Ui.label(hero, "", 18, Ui.fonts.title)
 	heroTag.Position = UDim2.fromOffset(0, 0)
 	heroTag.AutomaticSize = Enum.AutomaticSize.X
@@ -68,14 +85,11 @@ function FeaturedScreen.start()
 	-- The words and the button, from the bottom up.
 	local words = Instance.new("Frame")
 	words.AnchorPoint = Vector2.new(0, 1)
-	words.Position = UDim2.new(0, 18, 1, -16)
-	words.Size = UDim2.new(1, -36, 1, -60)
 	words.BackgroundTransparency = 1
 	words.Parent = hero
 	local stack = Ui.list(words, 6)
 	stack.VerticalAlignment = Enum.VerticalAlignment.Bottom
 	local heroName = Ui.label(words, "", 40, Ui.fonts.title)
-	heroName.Size = UDim2.new(1, 0, 0, 44)
 	heroName.TextScaled = true
 	heroName.LayoutOrder = 1
 	local nameLimit = Instance.new("UITextSizeConstraint")
@@ -92,7 +106,6 @@ function FeaturedScreen.start()
 	heroPrice.TextWrapped = false
 	heroPrice.LayoutOrder = 3
 	local actions = Instance.new("Frame")
-	actions.Size = UDim2.new(1, 0, 0, 56)
 	actions.BackgroundTransparency = 1
 	actions.LayoutOrder = 4
 	actions.Parent = words
@@ -100,8 +113,6 @@ function FeaturedScreen.start()
 	actionRow.VerticalAlignment = Enum.VerticalAlignment.Center
 	local heroButton = Ui.button(actions, "", 1)
 	heroButton.AutomaticSize = Enum.AutomaticSize.X
-	heroButton.Size = UDim2.fromOffset(0, 56)
-	heroButton.TextSize = 22
 	heroButton.TextWrapped = false
 	Ui.pad(heroButton, 18, 0)
 	-- Scarcity: when the deal runs out.
@@ -141,17 +152,31 @@ function FeaturedScreen.start()
 
 	local function place()
 		local width = panel.AbsoluteSize.X - 28
-		local isWide = width >= SIDE_BY_SIDE
+		local visible = panel.AbsoluteSize.Y - 28
+		local isShort = visible < SHORT
+		local isWide = width >= (if isShort then SHORT_SIDE_BY_SIDE else SIDE_BY_SIDE)
 		local sideHeight = 2 * CARD_HEIGHT + GAP
+		local tall = math.clamp(visible, LOWEST, if isWide then sideHeight else HERO_HEIGHT)
+		-- On a low card the part stands beside its name instead of above it.
+		heroView.Position = if isShort then UDim2.new(1, -6, 0, 6) else UDim2.new(1, -10, 0, 30)
+		heroView.Size = if isShort then UDim2.new(0.5, 0, 1, -56) else UDim2.new(1, -20, 0.6, -30)
+		words.Position = if isShort then UDim2.new(0, 10, 1, -8) else UDim2.new(0, 18, 1, -16)
+		words.Size = if isShort then UDim2.new(1, -20, 1, -36) else UDim2.new(1, -36, 1, -60)
+		stack.Padding = UDim.new(0, if isShort then 2 else 6)
+		heroName.Size = if isShort then UDim2.new(0.6, 0, 0, 30) else UDim2.new(1, 0, 0, 44)
+		local button = if isShort then 44 else 56
+		actions.Size = UDim2.new(1, 0, 0, button)
+		heroButton.Size = UDim2.fromOffset(0, button)
+		heroButton.TextSize = if isShort then 18 else 22
 		if isWide then
 			top.Size = UDim2.new(1, 0, 0, sideHeight)
-			hero.Size = UDim2.new(HERO_SHARE, -GAP / 2, 1, 0)
+			hero.Size = UDim2.new(HERO_SHARE, -GAP / 2, 0, tall)
 			side.Position = UDim2.new(HERO_SHARE, GAP / 2, 0, 0)
 			side.Size = UDim2.new(1 - HERO_SHARE, -GAP / 2, 1, 0)
 		else
-			top.Size = UDim2.new(1, 0, 0, HERO_HEIGHT + GAP + sideHeight)
-			hero.Size = UDim2.new(1, 0, 0, HERO_HEIGHT)
-			side.Position = UDim2.fromOffset(0, HERO_HEIGHT + GAP)
+			top.Size = UDim2.new(1, 0, 0, tall + GAP + sideHeight)
+			hero.Size = UDim2.new(1, 0, 0, tall)
+			side.Position = UDim2.fromOffset(0, tall + GAP)
 			side.Size = UDim2.new(1, 0, 0, sideHeight)
 		end
 		grid.CellSize = UDim2.new(0.5, -GAP / 2, 0, CARD_HEIGHT)
@@ -187,6 +212,7 @@ function FeaturedScreen.start()
 		local deal = best
 		if deal then
 			local part = Parts.list[deal.id]
+			Ui.paintArt(hero, Ui.gradeColor(part.grade), Ui.tier(part.grade))
 			heroTag.Text = `TODAY'S BEST DEAL  -{off(deal)}%`
 			heroName.Text = part.name
 			heroLine.Text = PartInfo.short(deal.id)
@@ -199,6 +225,7 @@ function FeaturedScreen.start()
 				PartPreview.part(heroView, deal.id)
 			end
 		else
+			Ui.paintArt(hero, Ui.colors.line, 0)
 			heroTag.Text = "BLACK MARKET"
 			heroName.Text = if #offers > 0 then "You bought every deal" else "Loading deals"
 			heroLine.Text = "New stock comes every day."
