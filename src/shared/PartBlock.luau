@@ -273,6 +273,11 @@ local function fused(id: string, size: Vector3, frame: CFrame, coat: Paint.Coat?
 	if Parts.list[id].kind ~= "Structure" or not template then
 		return nil
 	end
+	-- A showpiece keeps its whole skin, because its full model has to fit over it.
+	local models = ReplicatedStorage:FindFirstChild("PartModels")
+	if models and models:FindFirstChild(id .. Upright.FULL) then
+		return nil
+	end
 	local skin = template:Clone()
 	local root = skin.PrimaryPart
 	assert(root, `The model for {id} has no PrimaryPart`)

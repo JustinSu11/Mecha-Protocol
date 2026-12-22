@@ -190,4 +190,14 @@ assert(
 	not FullSkin.has(ID) and FullSkin.put(block, block.Skin) == nil and light.Transparency == 0,
 	"A place without it"
 )
+-- A ram plate is a structure, whose biggest mesh is the block that gets hit. As a showpiece it still gets its full model up close.
+local RAM = "ForbiddenRamPlate2"
+modelOf(RAM, { { name = "Body_Primary", channel = "Primary", at = Vector3.new(0, 0, 0) } })
+modelOf(
+	`{RAM}Full`,
+	{ { name = "Body_Primary", channel = "Primary", at = Vector3.new(0, 0, 0), bones = { Main = ROCK } } }
+)
+isClient = false
+local ram = PartBlock.create(RAM, 1, CFrame.new())
+assert(FullSkin.put(ram, ram:FindFirstChild("Skin") or Instance.new("Model")), "The clock of the ram plate never moves")
 print("ok: showpieces stand upright on every side, and the full model covers the light one up close")
