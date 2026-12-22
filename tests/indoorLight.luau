@@ -32,6 +32,17 @@ assert(IndoorLight.isInside(Vector3.new(3500, 6, 0), 3200), "A pilot at a dock i
 assert(IndoorLight.isInside(Vector3.new(0, 100, -3500), 3200), "A mech at a dock is inside")
 assert(not IndoorLight.isInside(Vector3.new(3500, 600, 0), 3200), "High above the roof is outside")
 
+-- The camera follows about 100 studs behind a mech. Danny's agent measured it at 3,379 from the middle while its mech
+-- stood ready in an airlock at 3,278.
+assert(
+	not IndoorLight.isIndoorView(Vector3.new(0, 90, 3379), Vector3.new(0, 60, 3278), 3200),
+	"A pilot who is ready in an airlock sees the arena's own light before the launch"
+)
+assert(
+	IndoorLight.isIndoorView(Vector3.new(0, 90, 3601), Vector3.new(0, 60, 3500), 3200),
+	"A pilot whose mech stands at its dock sees the hangar's light"
+)
+
 -- Walking out through an airlock fades the light. It never jumps, and it always arrives.
 local blend = 1
 for _ = 1, 6 do

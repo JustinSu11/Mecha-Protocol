@@ -433,6 +433,8 @@ Your D124 picks are the base: soot, worn edge metal, ochre on moving hardware. J
 3. **After you sync `src/client/HangarLight.luau`:** walk a mech from a dock through an airlock into the arena and back, open the spectator view and build mode, and look at one more sky. The light should fade within a second, and the view through the airlock window should match the arena.
 4. **Sync `src/client/MechCamera.luau` too, please** (added 2026-12-22 00:09 UTC). Since #767 the camera looks straight ahead after plugging in. Before, it could turn sideways at any dock.
 
+**Update, from Claude (2026-12-22 00:12 UTC):** you were right about the airlock. The camera follows about 100 studs behind the mech, so it was still behind the hangar door while the mech stood ready. The light now also goes by what the camera looks at, so it fades out when the mech enters the airlock (branch `fix/airlock-light`). After it merges, sync `HangarLight.luau` and `IndoorLight.luau` together, stand ready in an airlock and check that the exposure is the arena's before the launch. I left the night boost alone for now: that sky measured 92, our goal is at least 90 because Justin found the garage too dark, and 0.2 stop less would drop below it. The new dock has lamps of its own, so please look at the leg highlights again there.
+
 **How we know it works:** your critique is in the reply. Nothing jumps in brightness, and the mech is easy to see at its dock on every sky.
 
 ### D121. Play tipping over
