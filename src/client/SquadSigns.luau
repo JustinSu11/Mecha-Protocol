@@ -26,8 +26,6 @@ local PHONE_HEIGHT = 500
 -- head the name tag starts and the head ends.
 local PC_SIGN, PHONE_SIGN = Vector2.new(270, 74), Vector2.new(172, 50)
 local OVER_HEAD, HEAD_TOP = 3, 1
--- How far in front of the head the sign hangs, in studs.
-local IN_FRONT = 2
 -- How far away the sign can be read, in studs. The name tag stops at 100.
 local FAR = 160
 -- Seconds a message stays, such as why a ride was called off.
@@ -141,6 +139,9 @@ local function makeSign(have: number, places: number, isPhone: boolean): Billboa
 	gui.Name = "SquadSign"
 	gui.Size = UDim2.fromOffset(size.X, size.Y)
 	gui.MaxDistance = FAR
+	gui.StudsOffset = Vector3.yAxis * HEAD_TOP
+	-- The rig, a wall or the raised hand would hide it, and it is there to be found.
+	gui.AlwaysOnTop = true
 	gui.LightInfluence = 0
 	gui.ResetOnSpawn = false
 	drawSign(gui, have, places, isPhone)
@@ -166,6 +167,18 @@ local function matchLines(playerGui: Instance): ScreenFit.Box?
 		return nil
 	end
 	return { x = left, y = top, width = right - left, height = bottom - top }
+end
+
+-- The buttons on the screen, counted from `corner`.
+local function controls(corner: Vector2): { ScreenFit.Box }
+	local boxes: { ScreenFit.Box } = {}
+	for _, control in CollectionService:GetTagged(Ui.CONTROL) do
+		if control:IsA("GuiObject") and control.Visible and control.AbsoluteSize.X > 0 then
+			local at = control.AbsolutePosition - corner
+			table.insert(boxes, { x = at.X, y = at.Y, width = control.AbsoluteSize.X, height = control.AbsoluteSize.Y })
+		end
+	end
+	return boxes
 end
 
 -- The player's own sign is on the screen itself. In the world, their own hand, head and name would cover it.
@@ -194,16 +207,7 @@ local function makeOwnSign(playerGui: Instance): (have: number?, places: number?
 			made.Parent = gui
 			frame, holder, shows = made, made, now
 		end
-		local blockers: { ScreenFit.Box } = {}
-		for _, control in CollectionService:GetTagged(Ui.CONTROL) do
-			if control:IsA("GuiObject") and control.Visible and control.AbsoluteSize.X > 0 then
-				local at = control.AbsolutePosition - gui.AbsolutePosition
-				table.insert(
-					blockers,
-					{ x = at.X, y = at.Y, width = control.AbsoluteSize.X, height = control.AbsoluteSize.Y }
-				)
-			end
-		end
+		local blockers = controls(gui.AbsolutePosition)
 		local screen = gui.AbsoluteSize
 		local isLow = isPhone and screen.X > screen.Y
 		local lines = matchLines(playerGui)
@@ -361,7 +365,11 @@ function SquadSigns.start()
 			return
 		end
 		local isPhone = camera.ViewportSize.Y < PHONE_HEIGHT
+		local blockers = controls(Vector2.zero)
 		local lines = matchLines(playerGui)
+		if lines then
+			table.insert(blockers, lines)
+		end
 		local ownHave: number?, ownPlaces: number? = nil, nil
 		for _, other in Players:GetPlayers() do
 			local character = other.Character
@@ -389,20 +397,15 @@ function SquadSigns.start()
 			end
 			-- Roblox swaps the head when the avatar loads.
 			sign.gui.Adornee = head
-			-- Hangs on the top of the head, which is on screen even close to the pilot, and in front of the raised hand.
+			-- Hangs on the top of the head, which is on screen even close to the pilot.
 			local up, inset = camera.CFrame.UpVector, GuiService:GetGuiInset()
 			local spot = camera:WorldToViewportPoint(head.Position + up * OVER_HEAD)
 			local headTop = camera:WorldToViewportPoint(head.Position + up * HEAD_TOP)
-			local nearer = math.clamp(headTop.Z / 2, 0, IN_FRONT)
-			local anchor =
-				camera:WorldToViewportPoint(head.Position + up * HEAD_TOP - camera.CFrame.LookVector * nearer)
-			local size = sign.gui.Size
-			local wide, high = size.X.Offset, size.Y.Offset
+			local size = if isPhone then PHONE_SIGN else PC_SIGN
+			local headX, headY = headTop.X - inset.X, headTop.Y - inset.Y
 			local x, bottom =
-				SignPlace.over(headTop.X - inset.X, spot.Y - inset.Y, headTop.Y - inset.Y, 0, lines, wide, high)
-			sign.gui.StudsOffset = Vector3.new(0, HEAD_TOP, nearer)
-			sign.gui.SizeOffset =
-				Vector2.new((x + inset.X - anchor.X) / wide, (anchor.Y - inset.Y - bottom) / high + 0.5)
+				SignPlace.over(headX, spot.Y - inset.Y, headY, blockers, camera.ViewportSize.X - inset.X, size)
+			sign.gui.SizeOffset = Vector2.new((x - headX) / size.X, (headY - bottom) / size.Y + 0.5)
 			-- Where the sign had to come down onto the name, only the sign shows. It would be unreadable otherwise.
 			local tag = head:FindFirstChild("PilotTag")
 			if tag and tag:IsA("BillboardGui") then
