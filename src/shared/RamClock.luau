@@ -39,7 +39,7 @@ RamClock.bones = {
 	Spring = { at = { 0, 0, 0.95 } },
 	Hour = { at = { 0, 0, 0.95 } },
 	Minute = { at = { 0, 0, 0.95 } },
-	Jaw = { at = { 0, 0, 0.35 } },
+	Jaw = { at = { 0, 0, 1 } },
 } :: { [string]: ShowpieceKit.Bone }
 
 -- How many ticks have passed. Each one jumps a little too far and swings back, like a real clock.

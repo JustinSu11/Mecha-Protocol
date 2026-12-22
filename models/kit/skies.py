@@ -44,11 +44,11 @@ def _light(color, much):
 def moon(q):
     """A cold moon over green northern lights: what the whole mirror shows."""
     x, y = q.T
-    c = _mix((0.006, 0.013, 0.034), (0.03, 0.05, 0.10), _step(0.3, 0.7, clouds(x * 1.8, y * 1.8)))
+    c = _mix((0.002, 0.006, 0.017), (0.018, 0.034, 0.07), _step(0.3, 0.7, clouds(x * 1.8, y * 1.8)))
     far = np.hypot(x + 0.10, y - 0.12)
-    c = c + _light((0.30, 0.48, 0.34), np.exp(-np.maximum(0, far - 0.25) * 14) * 0.3)
-    low = -0.56 + 0.07 * np.sin(x * 7.0 + 0.6)
-    curtain = _step(low - 0.03, low + 0.05, y) * np.exp(-(y - low) * 3.4) * (0.3 + 1.1 * clouds(x * 14, y * 1.1, 5))
+    c = c + _light((0.30, 0.48, 0.34), np.exp(-np.maximum(0, far - 0.25) * 14) * 0.24)
+    low = -0.45 + 0.10 * np.sin(x * 7.0 + 0.6)
+    curtain = _step(low - 0.03, low + 0.05, y) * np.exp(-(y - low) * 4.6) * np.maximum(0, 1.9 * clouds(x * 15, y * 1.1, 5) - 0.22)
     c = c + _light((0.12, 0.62, 0.24), curtain * _step(0.2, -0.25, y))
     face = _light((0.84, 0.97, 0.86), 0.1 + 1.45 * clouds(x * 9 + 3, y * 9, 1) ** 1.2)
     on = _step(0.254, 0.246, far)
@@ -66,13 +66,13 @@ def eclipse(q):
 def stars(q):
     x, y = q.T
     r, a = np.hypot(x, y), np.arctan2(y, x)
-    c = _mix((0.01, 0.012, 0.06), (0.24, 0.08, 0.48), _step(0.25, 0.75, clouds(x * 1.5, y * 1.5, 3)))
+    c = _mix((0.006, 0.008, 0.04), (0.21, 0.07, 0.43), _step(0.25, 0.75, clouds(x * 1.5, y * 1.5, 3)))
     c = c + _light((0.45, 0.6, 1.0), np.exp(-r * 3.4) * (0.4 + 0.6 * (0.5 + 0.5 * np.sin(a * 2 + r * 11)) ** 2))
     for size in (6.0, 9.0):
         cell = np.floor(q * size)
         p = np.column_stack([cell, np.full(len(q), size)])
         spot = np.stack([_hash(p, 1), _hash(p, 2)], 1) * 0.6 + 0.2
-        c = c + _light((0.9, 0.95, 1.0), (_hash(p, 3) > 0.5) * np.exp(-np.linalg.norm(q * size - cell - spot, axis=1) * 9))
+        c = c + _light((0.9, 0.95, 1.0), (_hash(p, 3) > 0.5) * np.exp(-np.linalg.norm(q * size - cell - spot, axis=1) * 15) * 1.7)
     return c
 
 
