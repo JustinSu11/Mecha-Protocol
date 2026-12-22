@@ -460,7 +460,7 @@ function ClanScreen.start()
 				y += tall
 				local gap = pick(12, 8)
 				local share = 1 / #actions
-				for place, action in actions do
+				for column, action in actions do
 					local key = `{action}{pilot.user}`
 					local title = if NEEDS_SURE[action]
 						then askSure(key, ACTION_NAMES[action])
@@ -470,7 +470,7 @@ function ClanScreen.start()
 						else smallButton(choices, title, "Plain", pick(34, 31), pick(15, 12))
 					button.AnchorPoint = Vector2.new(0, 0.5)
 					local width = -(2 * pad - gap) * share - gap
-					button.Position = UDim2.new((place - 1) * share, pad + (place - 1) * (width + gap), 0.5, 0)
+					button.Position = UDim2.new((column - 1) * share, pad + (column - 1) * (width + gap), 0.5, 0)
 					button.Size = UDim2.new(share, width, 0, pick(34, 31))
 					button.Activated:Connect(function()
 						if not NEEDS_SURE[action] or isSure(key) then
@@ -757,11 +757,11 @@ function ClanScreen.start()
 		end
 		local list, bottom = listAt(top, math.max(#rows, 1) * tall, foot)
 		if #rows == 0 then
-			local words = if board
+			local emptyText = if board
 				then "No clan has scored yet this week"
 				elseif isBoardLost then "The list can't be reached right now"
 				else "Loading"
-			local empty = text(line(list, 0, tall), words, pick(15, 12))
+			local empty = text(line(list, 0, tall), emptyText, pick(15, 12))
 			empty.TextColor3 = colors.dim
 			empty.Position, empty.Size = UDim2.fromOffset(pad, 0), UDim2.new(1, -2 * pad, 1, 0)
 		end
