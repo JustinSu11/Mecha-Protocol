@@ -787,7 +787,7 @@ local function untouchable(): ShowpieceKit.Scene
 	return made
 end
 
-return {
+return SceneTools.clean({
 	microwave(),
 	satelliteDish(),
 	subwoofer(),
@@ -799,4 +799,4 @@ return {
 	stormwall(),
 	amberShell(),
 	untouchable(),
-}
+})
