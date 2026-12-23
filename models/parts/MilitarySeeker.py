@@ -8,7 +8,7 @@ MUZZLE = (0.2, 10, 0.5)
 MESHES = meshes()
 MESHES.pop("Glow", None)
 # How many triangles the model has that every mech carries.
-PLAIN = 9000
+PLAIN = 10000
 
 
 def build():
@@ -25,7 +25,7 @@ def build():
             True,
         )
 
-    k = b.node("keep")  # the muzzle and the noses of the darts stay whole in the game model
+    k = b.node("keep")  # the muzzle, the buckles and the noses of the darts stay whole in the game model
 
     def tubey(ch, x, z, prof, sides=16, q=p):
         spun(q, ch, (x, prof[0][0], z), (x, prof[-1][0], z), [((y - prof[0][0]) / (prof[-1][0] - prof[0][0]), r) for y, r in prof], sides)
@@ -42,7 +42,7 @@ def build():
         tubey("Hardware", BX, BZ, [(y, 0.76), (y + 0.22, 0.76)], 14, k)
     tubey("Hardware", BX, BZ, [(9.9, 0.34), (10.0, 0.32)], 12)
     # ---- the receiver: a dark core in olive faceted plates
-    beam("Hardware", -8.4, -1.7, -1.5, 1.6, -0.8, 1.55, 0.5)
+    beam("Hardware", -8.75, -1.7, -1.5, 1.6, -0.8, 1.55, 0.5)
     for s in (-1, 1):
         f = FR((0.05 + s * 1.55, -5.05, 0.4), (s, 0, 0), Z)
         plate(p, f, 6.0, 2.1, "Primary", 0.3, 0.5, False, False)
@@ -51,7 +51,7 @@ def build():
         p.slab("Secondary", f @ Matrix.Translation((s * 0.7, 0, 0.28)), box(-1.38, -0.96, 1.38, 0.96, 0.28), 0.14, 0.05)
         stencil(p, f @ Matrix.Translation((s * 0.7, 0, 0.28)), "05", 1.62, 0.14)
         for u in (-1.9, -1.2):
-            latch(p, f @ Matrix.Translation((s * u, 0.5, 0.3)), 0.5)
+            latch(k, f @ Matrix.Translation((s * u, 0.5, 0.3)), 0.5)
     ribbed(p, FR((0.05, -5.3, 1.6), Z, Y), 2.6, 5.2, "Secondary", 0.4, 3)
     eye(p, (0.05, -7.3, 2.1), Z, 0.7, Y)
     # end plate with arrows
@@ -77,8 +77,8 @@ def build():
         row(p, FR((HX, 3.6, HZ + 1.0), Z, Y), (s * 0.6, -1.0), (s * 0.6, 1.0), 0, 3, 0.14)
     p.slab("Secondary", FR((HX, 3.9, HZ + 1.0), Z, Y), box(-0.34, -1.2, 0.34, 1.2, 0.12), 0.22, 0.08)
     tubey("Secondary", HX, HZ, [(5.15, 1.05), (5.9, 1.1), (6.05, 1.0)], 16)
-    tubey("Detail", HX, HZ, [(5.95, 1.0), (6.3, 1.0), (6.45, 0.82)], 24)
-    tubey("Hardware", HX, HZ, [(6.4, 0.76), (6.52, 0.65), (6.6, 0.3)], 24)
+    tubey("Detail", HX, HZ, [(5.95, 1.0), (6.3, 1.0), (6.45, 0.82)], 18, k)
+    tubey("Hardware", HX, HZ, [(6.4, 0.76), (6.52, 0.65), (6.6, 0.3)], 18, k)
     p.slab("Accent", FR((HX, 5.85, HZ + 1.06), Z, Y), box(-0.55, -0.35, 0.55, 0.35, 0.15), 0.14, 0.04)
     for s in (-1, 1):
         braid(

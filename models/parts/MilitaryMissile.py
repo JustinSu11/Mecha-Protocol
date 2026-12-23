@@ -8,7 +8,7 @@ MUZZLE = (1.6, 12, 2.3)
 MESHES = meshes()
 MESHES.pop("Glow", None)
 # How many triangles the model has that every mech carries.
-PLAIN = 9000
+PLAIN = 10000
 
 
 def build():
@@ -114,11 +114,12 @@ def build():
         for i in range(8):
             e = E(TAU * i / 8)
             r = 2.65 * math.cos(math.pi / 8)
-            if i in (5, 6, 7):
+            if i in (0, 5, 6, 7):
                 continue
             for dy in (-0.28, 0.28):
                 flush(p, FR(A + e * r + V(0, y + dy, 0), e, Y), 0, 0, 0, 0.15)
-        latch(p, FR(A + E(math.radians(22.5)) * 2.66 + V(0, y, 0), E(math.radians(22.5)), E(math.radians(112.5))), 0.8)
+        # On the flat side of the ring: on a corner its feet would stand in the air.
+        latch(k, FR(A + E(0) * (2.65 * math.cos(math.pi / 8) - 0.03) + V(0, y, 0), E(0), E(math.pi / 2)), 0.8)
         eye(p, A + E(math.radians(112.5)) * 2.55 + V(0, y, 0), E(math.radians(112.5)), 0.8, Y)
         beam("Hardware", y - 0.75, y + 0.75, 0.5, 2.7, -1.2, -0.35)
 
@@ -155,7 +156,7 @@ def build():
     p.slab("Hardware", FR((3.9, -5.7, -3.6), X, Z), box(-1.9, -0.85, 1.9, 0.85, 0.2), 0.36, 0.06)
     stencil(k, FR((4.27, -5.7, -3.6), X, Z), "705", 1.15)
     for y in (-7.0, -4.3, -1.4, 1.2):
-        latch(p, FR((3.72, y, -2.05), X, Z), 0.65)
+        latch(k, FR((3.72, y, -2.05), X, Z), 0.65)
     # front of the box: a slanted nose plate
     p.slab("Primary", FR((0.25, 2.75, -3.6), (0, 1, -0.0), Z), box(-2.7, -1.75, 2.7, 1.75, 0.7), 0.55, 0.25)
     for x in (-1, 1):

@@ -22,7 +22,7 @@ def build():
         spun(q, ch, (0, 0, z0), (0, 0, z1), [(0, r - c), (c / (z1 - z0), r), (1 - c / (z1 - z0), r), (1, r - c)], sides)
 
     # ---- the guard ring: thick iron with keyed blocks and two bands
-    keyring(p, (0, 0, 3.7), Z, 5.6, 0.7, 1.7, 8, "Primary", TAU / 16, 40)
+    keyring(p, (0, 0, 3.7), Z, 5.6, 0.7, 0.75, 8, "Primary", TAU / 16, 40)
     for z, ch in ((2.35, "Secondary"), (4.5, "Secondary")):
         spun(p, ch, (0, 0, z), (0, 0, z + 0.55), [(0, 4.8), (0, 5.55), (0.25, 5.8), (0.75, 5.8), (1, 5.55), (1, 4.8), (0, 4.8)], 40)
     for i in range(8):

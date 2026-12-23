@@ -8,7 +8,7 @@ MUZZLE = (0, 5.95, -3.6)
 MESHES = {"Hardware.Fan": [("fan", None)], **meshes()}
 MESHES.pop("Glow", None)
 # How many triangles the model has that every mech carries.
-PLAIN = 9000
+PLAIN = 10000
 
 
 def build():
@@ -69,6 +69,7 @@ def build():
     for y in (-1.9, 1.4):
         for x in (-1.45, 1.45):
             row(p, FR((x, y, 1.26), Z, Y), (0, -1.0), (0, 1.0), 0, 3, 0.16)
+    k = b.node("keepsides", soft=0)
     for s in (-1, 1):
         n = V(s, 0, 0)
         plate(p, FR((s * 2.4, -0.2, -0.25), n, Z), 4.6, 2.0, "Primary", 0.28, 0.45, False, False)
@@ -77,16 +78,17 @@ def build():
         stencil(p, f, "05", 1.62, 0.14)
         for u in (-1.85, 1.85):
             row(p, f, (u, -0.55), (u, 0.55), 0, 3, 0.16)
+        # Small latches and ribs lose their shape when the model gets reduced, so these stay whole.
         for u in (-1.2, 0.9):
-            latch(p, FR((s * 2.34, u * s, 0.9), n, Z), 0.55)
-        ribbed(p, FR((s * 2.2, -0.2, -2.0), n, Z), 3.6, 1.2, "Secondary", 0.3, 4)
+            latch(k, FR((s * 2.34, u * s, 0.9), n, Z), 0.55)
+        ribbed(k, FR((s * 2.2, -0.2, -2.0), n, Z), 3.6, 1.2, "Secondary", 0.3, 4)
     # nose: a slanted plate and a small sighting lens, dark glass in a bright rim
     p.slab("Primary", FR((0, 3.2, -0.2), Y, Z), box(-1.85, -1.3, 1.85, 1.3, 0.6), 0.5, 0.22)
     for s in (-1, 1):
         row(p, FR((s * 1.45, 3.7, -0.2), Y, Z), (0, -0.7), (0, 0.7), 0, 3, 0.15)
     spun(p, "Secondary", (0, 3.6, -0.05), (0, 4.25, -0.05), [(0, 0.95), (0.7, 0.95), (1, 0.82)], 16)
-    spun(p, "Detail", (0, 4.15, -0.05), (0, 4.45, -0.05), [(0, 0.75), (0.6, 0.75), (1, 0.62)], 20)
-    spun(p, "Hardware", (0, 4.4, -0.05), (0, 4.52, -0.05), [(0, 0.55), (0.5, 0.45), (1, 0.2)], 20)
+    spun(k, "Detail", (0, 4.15, -0.05), (0, 4.45, -0.05), [(0, 0.75), (0.6, 0.75), (1, 0.62)], 18)
+    spun(k, "Hardware", (0, 4.4, -0.05), (0, 4.52, -0.05), [(0, 0.55), (0.5, 0.45), (1, 0.2)], 18)
     # tail: cooling fins and an end plate with a lifting eye
     for k in range(5):
         p.slab("Detail", FR((0, -3.9 - k * 0.32, -0.4), (0, -1, 0), Z), box(-1.7, -1.3, 1.7, 1.3, 0.5), 0.16, 0.04)

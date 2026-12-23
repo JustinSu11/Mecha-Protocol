@@ -23,6 +23,8 @@ local scenes: { ShowpieceKit.Scene } = {
 	require("./Specials/ExtinctionSeeker"),
 	require("./Specials/ForbiddenDrone"),
 	require("./Specials/ForbiddenMissile"),
+	require("./Specials/ForbiddenRepairBeam"),
+	require("./Specials/ForbiddenSeeker"),
 	require("./Specials/GodDrone"),
 	require("./Specials/GodMissile"),
 	require("./Specials/GodRepairBeam"),

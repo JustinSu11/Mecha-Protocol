@@ -47,7 +47,13 @@ def build():
         weld(p, [r_at(a0 + 4, r + 0.14, ZR - 0.5), r_at(a0 + 3, r + 0.18, ZR), r_at(a0 + 5, r + 0.14, ZR + 0.5)], 0.17)
         for d in (a0 + 16, a1 - 14):
             p.bolt(face(r_at(d, r + 0.2, ZR + dz), e(d + 90), (0, 0, 1), e(d)), 0, 0, 0, 0.25, "Detail")
-    wire(p, r_at(264, 5.45, ZR), r_at(280, 5.45, ZR), 0.66, 4, 0.13)
+    # The wire lies tight on the inside of the ring, clear of the blades, and its loose end points away from them.
+    lash = []
+    for k in range(4):
+        d = 262 + 5 * k
+        lash += [r_at(d, 5.76, ZR - 0.85), r_at(d + 0.6, 5.8, ZR + 0.8), r_at(d + 2.2, 5.32, ZR + 0.85), r_at(d + 3.0, 5.28, ZR - 0.85)]
+    k = b.node("keeplash", soft=0)
+    pipe(k, "Detail", [*lash[:-2], r_at(281, 5.95, ZR + 1.2), r_at(284, 6.0, ZR + 1.5)], 0.14, 5, 1)
     rust(p, band(20, 60, ZR - 0.7, ZR + 0.65, 5.5, 5.5), 0.5, 0.5, 0.3, 0.3, 4, lift=0.24)
     rust(p, band(196, 236, ZR - 0.7, ZR + 0.65, 5.56, 5.56), 0.5, 0.4, 0.25, 0.3, 9, lift=0.24)
     # spokes under the rotor: bent straps, no two the same
