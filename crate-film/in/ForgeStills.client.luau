@@ -989,17 +989,24 @@ local function dome(isBroken, color)
 	hitFrame = CFrame.lookAt(hit, stageFrame.Position) * A(0, math.pi, 0)
 	print("STILL dome hit", stageFrame:PointToObjectSpace(hit), best.Size)
 	if isBroken then
-		panel(hitFrame * CF(0, 0, 8), 900, 900, "broken.png", color, 0, 1.6)
-		panel(hitFrame * CF(0, 0, -30), 1100, 1100, "glow.png", color, 0.5, 1)
+		panel(hitFrame * CF(0, 0, 4), 1200, 1200, "gap.png", ICY, 0.1, 1.6)
+		panel(hitFrame * CF(0, 0, 8), 1200, 1200, "broken.png", color, 0, 2.4)
+		panel(hitFrame * CF(0, 0, -30), 1500, 1500, "glow.png", color, 0.62, 1)
 	end
 end
-local function heaps(count, near, far, big)
+local function heaps(count, near, far, big, ex, ez)
 	for i = 1, count do
 		local a, d = random:NextNumber(0, 6.28), near + random:NextNumber() ^ 0.8 * (far - near)
 		local x, z = math.sin(a) * d, -math.cos(a) * d
 		local size = random:NextNumber(0.3, 1) ^ 2 * big
+		-- Nothing right in front of the camera, or between it and the crater.
+		local q = math.clamp(1 - (x * ex + z * ez) / (ex * ex + ez * ez), 0, 1)
+		local gap = math.sqrt((x - ex * (1 - q)) ^ 2 + (z - ez * (1 - q)) ^ 2)
+		if gap < 24 + size * 0.7 + 40 * (1 - q) then
+			continue
+		end
 		local it = scrap(stand(x, z, size * 0.1), size, 0, true)
-		it.Color = it.Color:Lerp(hex("#3A3F4C"), 0.35)
+		it.Color = it.Color:Lerp(hex("#4A5266"), 0.35)
 	end
 	for i, it in { { -88, -40 }, { 104, -64 }, { -128, 62 }, { 96, 92 }, { -52, -118 }, { 150, 8 }, { -170, -30 }, { 40, -150 } } do
 		local ok, body = pcall(PartBlock.create, PIECES[(i - 1) % #PIECES + 1], 1, CF(stand(it[1], it[2], 5)) * A(random:NextNumber(-0.5, 0.5), i * 1.3, random:NextNumber(-1.4, 1.4)))
@@ -1052,11 +1059,11 @@ local function burning(tip, way, eye, long, color)
 	if frame.LookVector:Dot(eye - tip) > 0 then
 		frame = CFrame.fromMatrix(frame.Position, way, side, way:Cross(side).Unit)
 	end
-	panel(frame * CF(0, 0, -6), long * 1.25, long * 0.62, "burn.png", color, 0.1, 2)
-	panel(frame, long, long * 0.5, "burn.png", color:Lerp(HOT, 0.35), 0, 2.4)
-	panel(frame * CF(long * 0.07, 0, 6), long * 0.8, long * 0.34, "burn.png", HOT, 0.25, 2)
-	shine(tip, long * 0.9, color, 0.45)
-	shine(tip, long * 0.35, HOT, 0.3)
+	panel(frame * CF(0, 0, -6), long * 1.25, long * 0.62, "burn.png", color, 0.25, 1.5)
+	panel(frame, long, long * 0.5, "burn.png", color:Lerp(HOT, 0.22), 0.1, 1.5)
+	panel(frame * CF(long * 0.07, 0, 6), long * 0.72, long * 0.27, "burn.png", HOT, 0.5, 1.4)
+	shine(tip, long * 0.7, color, 0.7)
+	shine(tip, long * 0.2, HOT, 0.5)
 end
 local function pilots(places)
 	local ok, FilmMechs = pcall(function()
@@ -1066,9 +1073,11 @@ local function pilots(places)
 		print("STILL no FilmMechs", FilmMechs)
 		return {}
 	end
-	local own = FilmMechs.own()
-	local list, made = FilmMechs.others(#places), {}
-	table.insert(list, 1, own)
+	local list, made = {}, {}
+	for i = 1, 3 do
+		table.insert(list, (workspace.Mechs:WaitForChild(`Hero{i}`, 10)))
+	end
+	local own = #list
 	print("STILL mechs", own, #list)
 	for i, at in places do
 		local mech = list[(i - 1) % math.max(#list, 1) + 1]
@@ -1125,13 +1134,14 @@ end
 -- 1. High over the clouds.
 function scenes.drop1()
 	local f = moonlit("high", 30000)
-	bloom(0.5, 34, 1.15)
-	grade(hex("#F1F5FF"), 0.14, 0.12)
+	bloom(0.4, 30, 1.35)
+	grade(hex("#E4EAFF"), 0.24, 0.14)
+	set(Lighting, "ExposureCompensation", -0.25)
 	local eye = f.Position
 	local at = (f * CF(16, -8, -118)).Position
 	local way = (f:VectorToWorldSpace(V(0.80, -0.56, 0.22))).Unit
 	local body = CFrame.lookAlong(at, f.LookVector) * A(rad(-24), rad(28), rad(-26))
-	crate(body * CF(0, -20, 0) * A(0, math.pi, 0), 3.6, 0, 6)
+	crate(body * CF(0, -22, 0) * A(0, math.pi, 0), 4.1, 0, 6)
 	burning(at + way * 34, way, eye, 300, GRADE)
 	for i = 1, 46 do
 		local spotAt = at + f:VectorToWorldSpace(V(random:NextNumber(-170, 130), random:NextNumber(-70, 100), random:NextNumber(-110, 60)))
@@ -1154,41 +1164,40 @@ function scenes.drop2()
 	dome(false)
 	local inward = (hitFrame * CF(0, 0, 1)).Position - hit
 	local up = hitFrame.UpVector
-	local eye = hit + inward * 330 - up * 150 + hitFrame.RightVector * 70
-	panel(hitFrame * CF(0, 0, 4), 760, 760, "shield.png", ICY:Lerp(WHITE, 0.2), 0, 1.8)
-	panel(hitFrame * CF(0, 0, 8), 470, 470, "broken.png", GRADE, 0, 2.6)
-	panel(hitFrame * CF(0, 0, 2), 820, 820, "ring.png", HOT, 0.25, 1.4)
-	shine(hit - inward * 20, 520, GRADE, 0.3)
-	shine(hit - inward * 10, 240, HOT, 0.1)
-	local way = (inward * 0.8 - up * 0.45 + hitFrame.RightVector * 0.35).Unit
-	local at = hit + way * 95
-	crate(CFrame.lookAlong(at, -(eye - at).Unit) * A(rad(20), rad(-24), rad(22)) * CF(0, -18, 0) * A(0, math.pi, 0), 3.4, 0, 6)
-	burning(at + way * 30, way, eye, 250, GRADE)
+	local right = hitFrame.RightVector
+	local eye = hit + inward * 330 - up * 120 + right * 215
+	panel(hitFrame * CF(0, 0, 4), 780, 780, "gap.png", ICY:Lerp(WHITE, 0.2), 0, 2)
+	panel(hitFrame * CF(0, 0, 8), 780, 780, "broken.png", GRADE, 0, 2.6)
+	panel(hitFrame * CF(0, 0, 2), 900, 900, "ring.png", ICY, 0.35, 1.4)
+	shine(hit - inward * 60, 420, GRADE, 0.45)
+	local way = (inward * 0.72 - up * 0.42 - right * 0.42).Unit
+	local at = hit + way * 165
+	crate(CFrame.lookAlong(at, -(eye - at).Unit) * A(rad(22), rad(-26), rad(20)) * CF(0, -22, 0) * A(0, math.pi, 0), 4.2, 0, 6)
+	burning(at + way * 36, way, eye, 330, GRADE)
+	for i = 1, 60 do
+		local a, d = random:NextNumber(0, 6.28), 78 + random:NextNumber(0, 26)
+		local from = hit + (right * math.cos(a) + up * math.sin(a)) * d
+		trail(from, from + (from - hit).Unit * random:NextNumber(20, 90) + inward * random:NextNumber(40, 170), random:NextNumber(0.8, 2.6), if i % 3 == 0 then ICY else heat(random:NextNumber(0.5, 1)), 0.1)
+	end
 	-- Pieces of the shield, on their way down.
-	for i = 1, 170 do
-		local a, d = random:NextNumber(0, 6.28), 30 + random:NextNumber() ^ 1.4 * 190
-		local spotAt = hit + (hitFrame.RightVector * math.cos(a) + up * math.sin(a)) * d + inward * random:NextNumber(4, 210)
-		if (spotAt - eye).Magnitude > 60 then
-			local size = random:NextNumber(3, 15)
-			local shard = block(V(0.6, size, size * random:NextNumber(0.5, 1.2)), CF(spotAt) * A(random:NextNumber(0, 6.28), random:NextNumber(0, 6.28), 0), if random:NextNumber() < 0.45 then GRADE else ICY, Enum.Material.Glass, 0.25)
+	for i = 1, 210 do
+		local a, d = random:NextNumber(0, 6.28), 60 + random:NextNumber() ^ 1.4 * 200
+		local spotAt = hit + (right * math.cos(a) + up * math.sin(a)) * d + inward * random:NextNumber(4, 230)
+		if (spotAt - eye).Magnitude > 90 and (spotAt - at).Magnitude > 46 then
+			local size = random:NextNumber(2, 9)
+			local tone = if random:NextNumber() < 0.4 then GRADE:Lerp(WHITE, 0.15) else ICY
+			local shard = block(V(0.4, size, size * random:NextNumber(0.4, 1.1)), CF(spotAt) * A(random:NextNumber(0, 6.28), random:NextNumber(0, 6.28), 0), tone, Enum.Material.Neon, random:NextNumber(0.1, 0.65))
 			shard.Shape = Enum.PartType.Wedge
-			if i % 3 == 0 then
-				shard.Material, shard.Transparency = Enum.Material.Neon, 0.1
-			end
-			if i % 4 == 0 then
-				local out = (spotAt - hit).Unit
-				trail(spotAt - out * 30, spotAt, 2, if i % 8 == 0 then ICY else heat(0.8), 0.2)
-			end
 		end
 	end
 	light(at + (eye - at).Unit * 40, hex("#FFB08A"), 8, 60)
 	light(at + way * 34, GRADE, 12, 60)
-	look(eye, hit + inward * 60 - up * 20, 62, rad(7))
+	look(eye, hit + inward * 60 - up * 40 - right * 20, 60, rad(7))
 	skip(CREAM, face("Montserrat", "SemiBold"))
 end
 local function yardSet(isBroken)
 	moonlit("night")
-	haze(0.30)
+	haze(0.17)
 	writeGround()
 	dome(isBroken, GRADE)
 	wall()
@@ -1196,57 +1205,67 @@ end
 -- 3. It hits the ground.
 function scenes.drop3()
 	yardSet(true)
-	heaps(260, 110, 480, 46)
-	bloom(0.6, 40, 1.1)
-	grade(hex("#EAF0FF"), 0.16, 0.1)
-	column(GRADE, 900)
+	heaps(260, 110, 480, 40, -40, 262)
+	bloom(0.6, 40, 1.15)
+	grade(hex("#E6EDFF"), 0.24, 0.12)
+	column(GRADE, 700)
 	smokeTrail(GRADE)
-	shine(on(0, 20, 0), 420, GRADE, 0.25)
-	shine(on(0, 26, 0), 200, HOT, 0)
-	panel(CFrame.fromMatrix(on(0, 16, 0), stageFrame.RightVector, stageFrame.LookVector), 620, 620, "ring.png", hex("#FFB08A"), 0, 2)
+	shine(on(0, 22, 0), 520, GRADE, 0.3)
+	shine(on(0, 26, 0), 250, HOT, 0.1)
+	shine(on(0, 26, 0), 120, WHITE, 0)
+	sprite(on(0, 26, 0), 560, OWN .. "flare.png", HOT, 0.1)
+	for i, it in { { 330, 0, HOT }, { 560, 0.15, GRADE }, { 860, 0.5, hex("#FFB08A") } } do
+		panel(CFrame.fromMatrix(on(0, 20 + i * 3, 0), stageFrame.RightVector, stageFrame.LookVector), it[1], it[1], "ring.png", it[3], it[2], 2)
+	end
+	-- Dust thrown up like a crown, lit from inside.
 	for ring = 1, 3 do
-		for i = 1, 26 do
-			local a = i / 26 * 6.28 + ring
-			local d = 60 + ring * 46 + random:NextNumber(-14, 14)
-			billow(stand(math.sin(a) * d, -math.cos(a) * d, 16 + ring * 5), 74 + ring * 16, hex("#8A7F88"):Lerp(GRADE, 0.55 - ring * 0.14), 0.12 + ring * 0.08)
+		for i = 1, 20 do
+			local a = i / 20 * 6.28 + ring
+			local d = 56 + ring * 34 + random:NextNumber(-8, 8)
+			billow(stand(math.sin(a) * d, -math.cos(a) * d, 6 + (4 - ring) * 14), 46 + ring * 14, hex("#6E6B80"):Lerp(GRADE, 0.75 - ring * 0.2), 0.34 + ring * 0.1)
 		end
 	end
-	for i = 1, 120 do
-		local a, d, y = random:NextNumber(0, 6.28), random:NextNumber(14, 170), random:NextNumber(20, 190)
+	for i = 1, 170 do
+		local a, d, y = random:NextNumber(0, 6.28), random:NextNumber(20, 200), random:NextNumber(16, 170)
 		local out = on(math.sin(a) * d, y, -math.cos(a) * d)
-		scrap(out, random:NextNumber(3, 15), if i % 4 == 0 then random:NextNumber(0.4, 0.9) else 0)
-		if i % 2 == 0 then
-			local way = (out - on(0, -30, 0)).Unit
-			trail(out - way * random:NextNumber(24, 70), out, random:NextNumber(1.5, 4), heat(random:NextNumber(0.5, 1)), 0.05)
+		if i % 3 == 0 then
+			scrap(out, random:NextNumber(4, 17), 0)
 		end
+		local way = (out - on(0, -30, 0)).Unit
+		trail(out - way * random:NextNumber(30, 110), out, random:NextNumber(1, 4.5), heat(random:NextNumber(0.5, 1)), 0)
 	end
-	look(stand(-60, 250, 11), on(6, 96, 0), 62, rad(-4))
+	for i = 1, 10 do
+		local a = i / 10 * 6.28
+		light(stand(math.sin(a) * 110, -math.cos(a) * 110, 34), hex("#FF9A78"), 8, 60)
+	end
+	look(stand(-40, 262, 44), on(-4, 92, 0), 62, rad(-4))
 	skip(CREAM, face("Montserrat", "SemiBold"))
 end
 -- 4. The pilots walk out to see what it was.
 function scenes.drop4()
 	yardSet(true)
-	heaps(300, 100, 480, 40)
-	bloom(0.5, 38, 1.15)
-	grade(hex("#EAF0FF"), 0.16, 0.08)
-	column(GRADE, 900)
+	heaps(300, 100, 480, 36, -84, 236)
+	bloom(0.5, 38, 1.2)
+	grade(hex("#E6EDFF"), 0.24, 0.1)
+	column(GRADE, 700)
 	smokeTrail(GRADE)
-	pilots({ { 26, 92, 0.1, 40 }, { -150, -330, math.pi - 0.35, 30, 0 }, { 40, -372, math.pi + 0.05, 30, 0 }, { 215, -300, math.pi + 0.55, 30, 0 } })
-	for i = 1, 34 do
-		local a = i / 34 * 6.28
-		local d = random:NextNumber(60, 200)
-		billow(stand(math.sin(a) * d, -math.cos(a) * d, 8), random:NextNumber(60, 120), hex("#46506E"):Lerp(GRADE, math.clamp(0.75 - d / 220, 0.1, 0.7)), random:NextNumber(0.4, 0.65))
+	shine(on(0, 10, 0), 260, GRADE, 0.45)
+	pilots({ { 58, 104, 0.35, 135 }, { -118, -150, math.pi - 0.55, 135, 24 }, { 54, -205, math.pi + 0.2, 135, 30 } })
+	for i = 1, 26 do
+		local a = i / 26 * 6.28
+		local d = random:NextNumber(50, 150)
+		billow(stand(math.sin(a) * d, -math.cos(a) * d, 4), random:NextNumber(40, 84), hex("#4A5478"):Lerp(GRADE, math.clamp(0.8 - d / 170, 0.05, 0.7)), random:NextNumber(0.5, 0.75))
 	end
-	for i = 1, 90 do
-		shine(on(random:NextNumber(-120, 120), random:NextNumber(0, 150), random:NextNumber(-120, 130)), random:NextNumber(0.8, 2.6), heat(random:NextNumber(0.5, 1)), 0)
+	for i = 1, 110 do
+		shine(on(random:NextNumber(-120, 120), random:NextNumber(0, 170), random:NextNumber(-120, 130)), random:NextNumber(0.8, 2.4), heat(random:NextNumber(0.5, 1)), 0)
 	end
-	-- The glow on the front of the mech, and the moon on its back.
-	for _, x in { -14, 26, 66 } do
-		light(stand(x, 40, 30), GRADE, 9, 60)
-		light(stand(x, 36, 80), hex("#FF8A6A"), 6, 60)
+	-- The glow of the crater on the front of the mech, and the moon on its side.
+	for _, y in { 24, 64, 100 } do
+		light(stand(18, 54, y), GRADE, 9, 60)
+		light(stand(66, 44, y), hex("#FF8A6A"), 7, 60)
+		light(stand(0, 150, y), hex("#8FB0FF"), 3, 60)
 	end
-	light(stand(-20, 130, 80), MOONLIGHT, 3, 60)
-	look(stand(-44, 205, 13), on(20, 66, 0), 56, rad(-3))
+	look(stand(-84, 236, 14), on(2, 62, 0), 58, rad(-3))
 	skip(CREAM, face("Montserrat", "SemiBold"))
 end
 local function crater()
@@ -1256,43 +1275,53 @@ local function crater()
 	for i = 1, 20 do
 		local a = i / 20 * 6.28
 		local d = random:NextNumber(20, 95)
-		billow(stand(math.sin(a) * d, -math.cos(a) * d, 4), random:NextNumber(36, 74), hex("#46506E"):Lerp(GRADE, math.clamp(0.9 - d / 120, 0.15, 0.8)), random:NextNumber(0.45, 0.7))
+		billow(stand(math.sin(a) * d, -math.cos(a) * d, 2), random:NextNumber(30, 62), hex("#4A5478"):Lerp(GRADE, math.clamp(0.85 - d / 110, 0.05, 0.75)), random:NextNumber(0.55, 0.78))
 	end
 end
 -- 5. Something floats in the smoke.
 function scenes.drop5()
 	yardSet(true)
-	heaps(300, 90, 480, 40)
-	bloom(0.6, 40, 1.1)
-	grade(hex("#EAF0FF"), 0.16, 0.08)
+	heaps(300, 90, 480, 36, -30, 176)
+	bloom(0.6, 40, 1.15)
+	grade(hex("#E6EDFF"), 0.24, 0.1)
 	crater()
-	pilots({ { 34, 96, 0.3, 0 }, { -150, -200, math.pi - 0.6, 0, 0 }, { 110, -210, math.pi + 0.45, 0, 0 } })
-	shine(on(0, 34, -30), 210, GRADE, 0.2)
-	shine(on(0, 34, -26), 110, HOT, 0.05)
-	weapon(CFrame.lookAlong(on(0, 34, 0), (stageFrame.RightVector + V(0, 0.16, 0)).Unit), true)
-	light(stand(20, 70, 60), GRADE, 7, 60)
-	light(stand(44, 60, 90), hex("#FF8A6A"), 5, 60)
-	look(stand(-26, 170, 62), on(4, 30, 0), 50, rad(-2))
+	pilots({ { 96, 84, 0.75, 0 }, { -124, -104, math.pi - 0.8, 0, 24 }, { 92, -170, math.pi + 0.5, 0, 30 } })
+	shine(on(0, 46, -30), 250, GRADE, 0.25)
+	shine(on(0, 46, -26), 150, HOT, 0.1)
+	sprite(on(0, 46, -28), 330, OWN .. "flare.png", HOT, 0.35)
+	weapon(CFrame.lookAlong(on(0, 46, 0), (stageFrame.RightVector + V(0, 0.16, 0)).Unit), true)
+	for _, y in { 24, 64, 100 } do
+		light(stand(48, 54, y), GRADE, 8, 60)
+		light(stand(54, 110, y), hex("#8FB0FF"), 3, 60)
+	end
+	look(stand(-30, 176, 50), on(6, 38, 0), 46, rad(-2))
 	skip(CREAM, face("Montserrat", "SemiBold"))
 end
 -- 6. There it is.
 function scenes.drop6()
 	yardSet(true)
-	heaps(300, 90, 480, 40)
-	bloom(0.42, 36, 1.2)
-	grade(hex("#F2F5FF"), 0.14, 0.08)
-	focus(70, 60, 0.12, 0.3)
+	heaps(300, 90, 480, 36, 0, 62)
+	bloom(0.42, 36, 1.25)
+	grade(hex("#EEF2FF"), 0.22, 0.1)
+	focus(64, 60, 0.1, 0.3)
 	crater()
-	pilots({ { -78, -96, math.pi - 0.75, 0, 0 }, { 104, -112, math.pi + 0.8, 0, 0 }, { 8, -215, math.pi, 0, 0 } })
-	local at = on(3, 40, 0)
+	pilots({ { -92, -78, math.pi - 0.85, 0, 0 }, { 108, -96, math.pi + 0.85, 0, 0 }, { 14, -230, math.pi, 0, 0 } })
+	local at = on(3, 60, 0)
+	shine(on(0, 60, -40), 230, GRADE, 0.5)
+	panel(CFrame.fromMatrix(on(-8, 60, -34), stageFrame.RightVector, V(0, 1, 0)), 190, 190, "ring.png", GRADE:Lerp(HOT, 0.3), 0.25, 1.8)
 	weapon(CFrame.lookAlong(at, (stageFrame.RightVector + stageFrame.LookVector * -0.5 + V(0, 0.2, 0)).Unit) * A(0, 0, rad(10)))
 	for i = 1, 70 do
-		shine(on(random:NextNumber(-60, 60), random:NextNumber(0, 90), random:NextNumber(-60, 40)), random:NextNumber(0.4, 1.4), heat(random:NextNumber(0.5, 1)), 0)
+		shine(on(random:NextNumber(-70, 70), random:NextNumber(10, 110), random:NextNumber(-80, 30)), random:NextNumber(0.4, 1.4), heat(random:NextNumber(0.5, 1)), 0)
 	end
 	for _, side in { { V(20, 66, 30), hex("#F2F4FF"), 4 }, { V(-18, 50, 30), hex("#B9C8FF"), 3 }, { V(24, 56, -28), hex("#FFC9A8"), 10 }, { V(-26, 52, -30), GRADE, 9 }, { V(6, 14, 8), GRADE, 7 } } do
-		light(on(side[1].X, side[1].Y, side[1].Z), side[2], side[3], 60)
+		light(on(side[1].X, side[1].Y + 20, side[1].Z), side[2], side[3], 60)
 	end
-	look(on(0, 32, 62), on(0, 36, 0), 50, rad(0))
+	-- The mechs around it catch the light of the crater from below and the moon from above.
+	for _, x in { -1, 1 } do
+		light(on(x * 62, 26, -52), GRADE, 7, 60)
+		light(on(x * 66, 96, -40), hex("#A9C4FF"), 4, 60)
+	end
+	look(on(0, 50, 62), on(0, 52, 0), 50, rad(0))
 	fade(rect(0, 640, 1920, 440, hex("#04060E"), 0, 0, 1), 1, 0.12, 90)
 	local line = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(960, 968), Size = UDim2.fromOffset(1500, 300), BackgroundTransparency = 1, Image = OWN .. "flare.png", ImageColor3 = hex("#FF8A9A"), ZIndex = 3 }, page)
 	line.ImageTransparency = 0.25
