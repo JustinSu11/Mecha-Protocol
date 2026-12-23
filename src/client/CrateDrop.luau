@@ -936,9 +936,9 @@ local function build(
 				-- The whole part, slowly passed by.
 				local orbit = if isStill then 0 else -0.16 + 0.22 * settled + math.max(shown, 0) * 0.03
 				local away = far * (if isStill then 1 else 1.22 - 0.22 * settled - math.max(shown, 0) * 0.012)
-				local eye: Vector3, to: Vector3 =
-					at(math.sin(orbit) * away, 60 - 10 * size, math.cos(orbit) * away), at(0, 60 - 8 * size, 0)
-				local field: number, roll: number = 50, 0
+				local eye = at(math.sin(orbit) * away, 60 - 10 * size, math.cos(orbit) * away)
+				local to = at(0, 60 - 8 * size, 0)
+				local field, roll = 50, 0
 				if shown < 0.6 and close > 0 then
 					local flown = smooth(share(0, close, since)) * 0.92 + 0.08 * share(0, close, since)
 					local leaves = smooth(share(0, 0.6, shown))
@@ -947,7 +947,8 @@ local function build(
 						+ toEye * reach * (0.36 + 0.05 * flown)
 						+ along * reach * 0.2 * (1 - flown)
 						+ Vector3.yAxis * reach * (0.16 - 0.14 * flown)
-					eye, to = from:Lerp(eye, leaves), near:Lerp(to, leaves)
+					eye = from:Lerp(eye, leaves)
+					to = near:Lerp(to, leaves)
 					field, roll = 40 + 10 * leaves, (9 - 5 * flown) * (1 - leaves)
 				end
 				gather(posts, 0, eye)
