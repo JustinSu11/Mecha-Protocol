@@ -1,0 +1,413 @@
+<roblox version="4"><Item class="Folder"><Properties><string name="Name">MechaModelUpload</string></Properties><Item class="Script"><Properties><string name="Name">Main</string><ProtectedString name="Source"><![CDATA[local function main(uploadOnly: boolean): number
+-- Puts the models that models/kit/studio.py wrote into the place. Run it in Studio, in a local copy of the place, never in
+-- the shared Team Create place, while the jobs folder is served on this computer or synced by Rojo (see fetch below).
+-- Studio only uploads from a place of an experience the signed-in account owns. Upload there, collect the MESH lines into
+-- models/assets.json, write the jobs again (they then carry only asset IDs) and run this in the local copy of the game.
+--
+-- It builds, for every job:
+-- - ReplicatedStorage.PartModels.<part ID>: an invisible `Root` at the part's middle as the PrimaryPart, and one folder for
+--   each paint channel with its mesh, named `Body_<channel>` and welded to the root. src/shared/PartBlock.luau reads this.
+-- - ReplicatedStorage.CrateCases.<crate ID>: a `Body` and a `Lid` model, each with such a root, and how the lid opens as
+--   attributes. src/client/CrateModels.luau shows these.
+-- - ReplicatedStorage.LookModels.<look ID>: the pieces of a mech look, one mesh each with its pivot where the piece is
+--   held, and its pictures. src/client/MechLooks.luau puts them on mechs.
+-- A model this script already built is skipped, so a run that stopped can start again. Set ONLY to redo some by name.
+local BASE = "http://localhost:8790/"
+local ONLY: { string }? = { "JunkHoverPad", "JunkTrack", "JunkWheel", "MilitaryHoverPad", "MilitaryTrack", "MilitaryWheel", "RiotHoverPad", "RiotTrack", "RiotWheel", "SalvageHoverPad", "SalvageTrack", "SalvageWheel", "SiegeHoverPad", "SiegeTrack", "SiegeWheel", "StreetHoverPad", "StreetTrack", "StreetWheel" }
+-- True uploads the meshes and prints their IDs without adding anything to the place, for a place that must not change,
+-- such as a Team Create place. Then build the models from the IDs in a local copy.
+local UPLOAD_ONLY = uploadOnly
+-- Meshes uploaded before, as "<model>.<channel>" to asset ID. Uploads in this run are added to it.
+local KNOWN: { [string]: number } = game:GetService("HttpService"):JSONDecode(plugin:GetSetting("MechaModelAssetslocal10c") or "{}")
+-- Called after each job, such as to save KNOWN.
+local AFTER_JOB: (() -> ())? = function()
+	plugin:SetSetting("MechaModelAssetslocal10c", game:GetService("HttpService"):JSONEncode(KNOWN))
+end
+
+local AssetService = game:GetService("AssetService")
+local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+local StudioService = game:GetService("StudioService")
+
+local function vector(list: { number }): Vector3
+	return Vector3.new(list[1], list[2], list[3])
+end
+
+-- Makes a MeshPart from an uploaded mesh. A new upload can take a moment before it loads.
+local function partFrom(asset: number): MeshPart
+	local last
+	for _ = 1, 20 do
+		-- A box is all a mesh ever needs: src/shared/PartBlock.luau uses it for body parts, and nothing else gets hit.
+		local ok, part = pcall(function()
+			local options = { CollisionFidelity = Enum.CollisionFidelity.Box }
+			return AssetService:CreateMeshPartAsync(Content.fromAssetId(asset), options)
+		end)
+		if ok then
+			return part
+		end
+		last = part
+		task.wait(3)
+	end
+	error(`mesh {asset} didn't load: {last}`)
+end
+
+-- Uploads one mesh from its points, and returns its asset ID.
+local function upload(name: string, mesh): number
+	local editable = AssetService:CreateEditableMesh()
+	local points, normals, corners = mesh.v, mesh.n, mesh.f
+	local vertexIds, normalIds = {}, {}
+	for i = 1, #points, 3 do
+		table.insert(vertexIds, editable:AddVertex(Vector3.new(points[i], points[i + 1], points[i + 2])))
+	end
+	for i = 1, #normals, 3 do
+		table.insert(normalIds, editable:AddNormal(Vector3.new(normals[i], normals[i + 1], normals[i + 2])))
+	end
+	if mesh.bones then
+		-- Only showpiece parts have bones, see models/kit/bones.py.
+		local boneIds = {}
+		for _, bone in mesh.bones do
+			local at = CFrame.new(bone[2], bone[3], bone[4])
+			table.insert(boneIds, editable:AddBone({ Name = bone[1], CFrame = at, Virtual = false }))
+		end
+		for i, pairsOf in mesh.w do
+			local own, weights, total = {}, {}, 0
+			for k = 1, #pairsOf, 2 do
+				table.insert(own, boneIds[pairsOf[k] + 1])
+				total += pairsOf[k + 1]
+			end
+			for k = 2, #pairsOf, 2 do
+				table.insert(weights, pairsOf[k] / total)
+			end
+			editable:SetVertexBones(vertexIds[i], own)
+			editable:SetVertexBoneWeights(vertexIds[i], weights)
+		end
+	end
+	local colorIds = {}
+	for _, color in mesh.k or {} do
+		table.insert(colorIds, editable:AddColor(Color3.fromHex(color), 1))
+	end
+	-- Each corner is a point and a normal, three corners to a triangle.
+	for i = 1, #corners, 6 do
+		local face = editable:AddTriangle(
+			vertexIds[corners[i] + 1],
+			vertexIds[corners[i + 2] + 1],
+			vertexIds[corners[i + 4] + 1]
+		)
+		editable:SetFaceNormals(
+			face,
+			{ normalIds[corners[i + 1] + 1], normalIds[corners[i + 3] + 1], normalIds[corners[i + 5] + 1] }
+		)
+		if mesh.kf then
+			-- One number for each corner.
+			local first, own = (i - 1) // 2 + 1, mesh.kf
+			editable:SetFaceColors(
+				face,
+				{ colorIds[own[first] + 1], colorIds[own[first + 1] + 1], colorIds[own[first + 2] + 1] }
+			)
+		end
+	end
+	local result, asset = AssetService:CreateAssetAsync(editable, Enum.AssetType.Mesh, {
+		CreatorId = StudioService:GetUserId(),
+		CreatorType = Enum.AssetCreatorType.User,
+		Name = name,
+		Description = "Mecha Protocol model mesh, built by models/kit from its script.",
+	})
+	editable:Destroy()
+	assert(result == Enum.CreateAssetResult.Success, `{name}: upload failed: {result} {asset}`)
+	return asset
+end
+
+-- Uploads one picture of a look, and returns its asset ID.
+local function uploadPicture(name: string, picture): number
+	local size, color = Vector2.new(picture.size, picture.size), Color3.fromHex(picture.color)
+	local pixels, at = buffer.create(picture.size * picture.size * 4), 0
+	for i = 1, #picture.runs, 2 do
+		for _ = 1, picture.runs[i + 1] do
+			buffer.writeu8(pixels, at, math.round(color.R * 255))
+			buffer.writeu8(pixels, at + 1, math.round(color.G * 255))
+			buffer.writeu8(pixels, at + 2, math.round(color.B * 255))
+			buffer.writeu8(pixels, at + 3, picture.runs[i])
+			at += 4
+		end
+	end
+	local image = AssetService:CreateEditableImage({ Size = size })
+	image:WritePixelsBuffer(Vector2.zero, size, pixels)
+	local result, asset = AssetService:CreateAssetAsync(image, Enum.AssetType.Image, {
+		CreatorId = StudioService:GetUserId(),
+		CreatorType = Enum.AssetCreatorType.User,
+		Name = name,
+		Description = "Mecha Protocol look picture, made by models/looks from its script.",
+	})
+	image:Destroy()
+	assert(result == Enum.CreateAssetResult.Success, `{name}: upload failed: {result} {asset}`)
+	return asset
+end
+
+-- Builds one model with its root at the origin and every mesh where the kit put it.
+local function build(spec): Model
+	local model = Instance.new("Model")
+	model.Name = spec.name
+	-- Marks a model this script built, so a second run skips it but replaces an older one of the same name.
+	model:SetAttribute("FromKit", true)
+	local root = Instance.new("Part")
+	root.Name = "Root"
+	root.Size = Vector3.one
+	root.Transparency = 1
+	root.CanCollide, root.CanTouch, root.CanQuery = false, false, false
+	root.Anchored = true
+	root.CFrame = CFrame.new()
+	root.Parent = model
+	model.PrimaryPart = root
+	if spec.muzzle then
+		-- Where shots start. src/shared/Barrel.luau looks for it.
+		local muzzle = Instance.new("Attachment")
+		muzzle.Name = "Muzzle"
+		muzzle.Position = vector(spec.muzzle)
+		muzzle.Parent = root
+	end
+	for _, mesh in spec.meshes do
+		local asset = mesh.asset or KNOWN[`{spec.name}.{mesh.c}`] or upload(`{spec.name}.{mesh.c}`, mesh)
+		KNOWN[`{spec.name}.{mesh.c}`] = asset
+		print(`MESH {spec.name}.{mesh.c} {asset}`)
+		local part = partFrom(asset)
+		-- `Primary.Wheels1` is a piece of the Primary channel that turns.
+		local channel = string.match(mesh.c, "^%a+") :: string
+		part.Name = `Body_{mesh.c}`
+		if mesh.roller then
+			-- src/shared/PartBlock.luau gives it a joint of its own, and src/client/Walk.luau rolls it.
+			part:SetAttribute("Roller", true)
+			part:SetAttribute("RollerDiameter", mesh.roller)
+		end
+		if mesh.belt then
+			-- src/shared/PartBlock.luau gives it a joint around its pivot, and src/client/Walk.luau runs it.
+			local back = CFrame.Angles(if mesh.belt.back == 1 then -math.pi else 0, 0, 0)
+			part.PivotOffset = CFrame.new(vector(mesh.belt.at)) * back
+			part:SetAttribute("Belt", true)
+			part:SetAttribute("BeltSlide", mesh.belt.slide)
+			part:SetAttribute("BeltTurn", mesh.belt.turn)
+			part:SetAttribute("BeltPitch", mesh.belt.pitch)
+		end
+		if string.match(mesh.c, "%.Fork$") then
+			-- src/shared/Fork.luau keeps it still while the wheel rolls.
+			part:SetAttribute("Fork", true)
+		end
+		if string.match(mesh.c, "%.Fan$") then
+			-- src/shared/PartBlock.luau gives it a joint of its own, and src/client/Walk.luau spins it.
+			part:SetAttribute("Fan", true)
+		end
+		if string.match(mesh.c, "%.Scene$") then
+			-- src/shared/Upright.luau turns it on walls and underneath.
+			part:SetAttribute("InScene", true)
+		end
+		part.Size = part.MeshSize
+		part.CFrame = CFrame.new(vector(mesh.p))
+		part.Color = Color3.fromHex(mesh.color)
+		part.Material = (Enum.Material :: any)[mesh.m]
+		-- How far one can see through it, from the CLEAR of its script.
+		part.Transparency = mesh.clear or 0
+		for _, bone in mesh.bones or {} do
+			-- The mesh follows the Bone of the same name inside it.
+			if not part:FindFirstChild(bone[1]) then
+				local made = Instance.new("Bone")
+				made.Name = bone[1]
+				made.CFrame = CFrame.new(bone[2], bone[3], bone[4])
+				made.Parent = part
+			end
+		end
+		part.Anchored = true
+		part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
+		-- models/kit/build.py marks the meshes that a shadow doesn't need.
+		part.CastShadow = channel ~= "Detail" and channel ~= "Glow" and not mesh.flat
+		local folder = model:FindFirstChild(channel) or Instance.new("Folder")
+		folder.Name = channel
+		folder.Parent = model
+		part.Parent = folder
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0, weld.Part1 = root, part
+		weld.Parent = part
+	end
+	return model
+end
+
+-- The pieces of a look, loose and each named after what it is.
+local function buildLook(spec): Model
+	local model = Instance.new("Model")
+	model.Name = string.gsub(spec.name, "Look$", "")
+	model:SetAttribute("FromKit", true)
+	for _, mesh in spec.meshes do
+		local key = `{spec.name}.{mesh.c}`
+		local asset = mesh.asset or KNOWN[key] or upload(key, mesh)
+		KNOWN[key] = asset
+		print(`MESH {key} {asset}`)
+		local part = partFrom(asset)
+		part.Name = mesh.c
+		part.Size = part.MeshSize
+		part.PivotOffset = CFrame.new(-vector(mesh.p))
+		part.Color = Color3.fromHex(mesh.color)
+		part.Material = (Enum.Material :: any)[mesh.m]
+		part.Anchored = true
+		part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
+		part.Parent = model
+	end
+	for _, picture in spec.pictures or {} do
+		local key = `{spec.name}.{picture.c}`
+		local asset = picture.asset or KNOWN[key] or uploadPicture(key, picture)
+		KNOWN[key] = asset
+		print(`MESH {key} {asset}`)
+		if picture.c == "Grid" then
+			-- Lies on the sides of the body cubes, as strong as in the preview that Justin approved.
+			local grid = Instance.new("Texture")
+			grid.Texture, grid.Transparency = `rbxassetid://{asset}`, 0.7
+			grid.Name, grid.Parent = picture.c, model
+		else
+			-- The light that climbs over the walls.
+			local band = Instance.new("Beam")
+			band.Texture, band.TextureMode, band.TextureLength = `rbxassetid://{asset}`, Enum.TextureMode.Stretch, 1
+			band.TextureSpeed, band.Segments, band.FaceCamera = 0, 1, false
+			band.Color = ColorSequence.new(Color3.fromRGB(143, 212, 255))
+			band.LightEmission, band.LightInfluence = 1, 0
+			band.Name, band.Parent = picture.c, model
+		end
+	end
+	return model
+end
+
+local function folder(name: string): Instance
+	local existing = ReplicatedStorage:FindFirstChild(name)
+	if existing then
+		return existing
+	end
+	local made = Instance.new("Folder")
+	made.Name = name
+	made.Parent = ReplicatedStorage
+	return made
+end
+
+-- Never replaces a model this script didn't build, such as one of Danny's agent's: that one stays, and this one is dropped.
+local function replace(parent: Instance, model: Model)
+	local old = parent:FindFirstChild(model.Name)
+	if old and not old:GetAttribute("FromKit") then
+		warn(`KEPT {model.Name}: a model of that name is already there`)
+		model:Destroy()
+		return
+	end
+	if old then
+		old:Destroy()
+	end
+	model.Parent = parent
+end
+
+local function run(job)
+	if UPLOAD_ONLY then
+		for _, spec in
+			if job.part then { job.part } elseif job.look then { job.look } else { job.crate.body, job.crate.lid }
+		do
+			for _, mesh in spec.meshes do
+				local key = `{spec.name}.{mesh.c}`
+				if not mesh.asset and not KNOWN[key] then
+					KNOWN[key] = upload(key, mesh)
+					print(`MESH {key} {KNOWN[key]}`)
+				end
+			end
+			for _, picture in spec.pictures or {} do
+				local key = `{spec.name}.{picture.c}`
+				if not picture.asset and not KNOWN[key] then
+					KNOWN[key] = uploadPicture(key, picture)
+					print(`MESH {key} {KNOWN[key]}`)
+				end
+			end
+		end
+		return
+	end
+	if job.part then
+		replace(folder("PartModels"), build(job.part))
+		return
+	end
+	if job.look then
+		replace(folder("LookModels"), buildLook(job.look))
+		return
+	end
+	local spec = job.crate
+	local model = Instance.new("Model")
+	model.Name = spec.name
+	model:SetAttribute("FromKit", true)
+	local body, lid = build(spec.body), build(spec.lid)
+	body.Name, lid.Name = "Body", "Lid"
+	body.Parent, lid.Parent = model, model
+	lid:PivotTo(CFrame.new(vector(spec.hinge)))
+	model.PrimaryPart = body.PrimaryPart
+	if spec.axis then
+		model:SetAttribute("OpenAxis", vector(spec.axis))
+		model:SetAttribute("OpenAngle", spec.angle)
+	else
+		model:SetAttribute("OpenSlide", vector(spec.slide))
+	end
+	replace(folder("CrateCases"), model)
+end
+
+-- The jobs come from ServerStorage.ModelJobs when Rojo synced the jobs folder there (each .json becomes a ModuleScript),
+-- and otherwise from the folder served on BASE.
+local synced = script.Parent:FindFirstChild("Jobs")
+local function fetch(name: string)
+	if synced then
+		return require(synced:FindFirstChild(name) :: ModuleScript)
+	end
+	return HttpService:JSONDecode(HttpService:GetAsync(`{BASE}{name}.json`))
+end
+
+local names = ONLY or fetch("index")
+local done, failed = 0, {}
+for _, name in names do
+	local crate = string.match(name, "^(%a+)Crate$") or (if name == "Rustbox" or name == "Lockbox" then name else nil)
+	local look = string.match(name, "^(%a+)Look$")
+	local holder =
+		ReplicatedStorage:FindFirstChild(if crate then "CrateCases" elseif look then "LookModels" else "PartModels")
+	local there = holder and holder:FindFirstChild(crate or look or name)
+	if there and there:GetAttribute("FromKit") and not ONLY and not UPLOAD_ONLY then
+		continue
+	end
+	local ok, problem = pcall(function()
+		run(fetch(name))
+	end)
+	if AFTER_JOB then
+		AFTER_JOB()
+	end
+	if ok then
+		done += 1
+		print(`DONE {name}`)
+	else
+		table.insert(failed, name)
+		warn(`FAILED {name}: {problem}`)
+	end
+end
+print(`Built {done}, failed {#failed}: {table.concat(failed, ", ")}`)
+
+return #failed
+end
+
+local RunService = game:GetService("RunService")
+if RunService:IsRunning() then
+	return
+end
+
+task.defer(function()
+	if game.PlaceId == 125952188173765 then
+		if not plugin:GetSetting("MechaModelsUploadedlocal10c") then
+			print("Mecha models: uploading the meshes. Nothing in this place changes.")
+			if main(true) == 0 then
+				plugin:SetSetting("MechaModelsUploadedlocal10c", true)
+				print("Mecha models: every mesh is uploaded.")
+			end
+		end
+	end
+	local function check()
+		if workspace:GetAttribute("BuildKitModels") == true then
+			workspace:SetAttribute("BuildKitModels", nil)
+			main(false)
+		end
+	end
+	workspace:GetAttributeChangedSignal("BuildKitModels"):Connect(check)
+	check()
+end)
+]]></ProtectedString></Properties></Item><Item class="Folder"><Properties><string name="Name">Jobs</string></Properties><Item class="ModuleScript"><Properties><string name="Name">JunkHoverPad</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"JunkHoverPad","meshes":[{"c":"Primary","m":"Metal","color":"7e3b1f","p":[-0.0762,0.2046,-0.073],"flat":true,"asset":92469164158560},{"c":"Secondary","m":"Metal","color":"48626d","p":[1.3921,0.3839,-0.0547],"flat":true,"asset":121760726403498},{"c":"Accent","m":"Metal","color":"b3862e","p":[-1.3329,0.551,0.0861],"flat":true,"asset":116637529088129},{"c":"Hardware","m":"Metal","color":"b3866d","p":[-0.0684,-0.0585,0.0],"asset":139952021258018},{"c":"Detail","m":"Metal","color":"6b625a","p":[-0.0844,0.0145,-0.0085],"asset":130671445294474},{"c":"Hardware.Fan","m":"Metal","color":"b3866d","p":[0.3168,-1.708,-0.5491],"flat":true,"asset":71157867609763}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">JunkTrack</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"JunkTrack","meshes":[{"c":"Primary","m":"Metal","color":"7e3b1f","p":[-0.0,2.8137,-0.0151],"flat":true,"asset":99772569737727},{"c":"Secondary","m":"Metal","color":"48626d","p":[-0.0136,4.0021,2.4048],"asset":91382573010706},{"c":"Accent","m":"Metal","color":"b3862e","p":[0.0003,2.3986,-0.6551],"flat":true,"asset":113605798167649},{"c":"Hardware","m":"Metal","color":"6b625a","p":[0.1057,1.6825,0.0621],"asset":110793600714023},{"c":"Detail.Roller0","m":"Metal","color":"b3866d","p":[0.0111,-3.0,-16.1145],"roller":12.0,"asset":102953612086462},{"c":"Detail.Roller1","m":"Metal","color":"b3866d","p":[-0.0111,-2.9147,16.0008],"flat":true,"roller":12.0,"asset":91600740672408},{"c":"Detail.Roller2","m":"Metal","color":"b3866d","p":[0.0,-5.6935,4.3991],"flat":true,"roller":5.4,"asset":139802432805213},{"c":"Detail.Roller3","m":"Metal","color":"b3866d","p":[0.0,-5.6935,-4.3991],"flat":true,"roller":5.4,"asset":100613023527904},{"c":"Hardware.Belt0","m":"Metal","color":"6b625a","p":[0.0,3.225,1.4545],"flat":true,"belt":{"at":[0.0,-0.225,14.5455],"back":0.0,"slide":2.9091,"turn":0.0,"pitch":2.9091},"asset":109481173990164},{"c":"Hardware.Belt1","m":"Metal","color":"6b625a","p":[0.0,-2.77,-18.7965],"belt":{"at":[0.0,-0.23,2.7965],"back":0.0,"slide":0.0,"turn":0.4488,"pitch":2.9091},"asset":108846612768677},{"c":"Hardware.Belt2","m":"Metal","color":"6b625a","p":[0.0,-9.225,-1.4545],"belt":{"at":[0.0,0.225,-14.5455],"back":1.0,"slide":2.9091,"turn":0.0,"pitch":2.9091},"asset":128464850647531},{"c":"Hardware.Belt3","m":"Metal","color":"6b625a","p":[0.0,-3.23,18.7965],"belt":{"at":[0.0,0.23,-2.7965],"back":1.0,"slide":0.0,"turn":0.4488,"pitch":2.9091},"asset":91831463548625}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">JunkWheel</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"JunkWheel","meshes":[{"c":"Detail.Fork","m":"Metal","color":"b3866d","p":[-0.0007,5.2,0.1215],"asset":130693254642488},{"c":"Primary","m":"Metal","color":"7e3b1f","p":[-0.1505,-1.0354,0.8318],"flat":true,"asset":110444681687160},{"c":"Secondary","m":"Metal","color":"48626d","p":[0.2581,0.0,0.0],"flat":true,"asset":126241210552958},{"c":"Accent","m":"Metal","color":"b3862e","p":[0.1,0.0,0.0],"flat":true,"asset":125861623332546},{"c":"Hardware","m":"Metal","color":"201d1c","p":[0.0,-0.0187,0.0],"asset":104103930930205},{"c":"Detail","m":"Metal","color":"b3866d","p":[0.0,1.4608,0.0],"flat":true,"asset":73741439611752}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">MilitaryHoverPad</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"MilitaryHoverPad","meshes":[{"c":"Primary","m":"Metal","color":"6f7a4e","p":[0.0,0.0006,0.0],"flat":true,"asset":134505075479435},{"c":"Secondary","m":"Metal","color":"454d35","p":[0.0,-0.0243,0.0],"asset":111470225144243},{"c":"Accent","m":"Metal","color":"d8d2bd","p":[0.0,0.6311,0.0],"flat":true,"asset":72360184236149},{"c":"Hardware","m":"Metal","color":"8b8f8c","p":[0.0,0.1947,0.0],"asset":136507656392182},{"c":"Detail","m":"Metal","color":"8b8f8c","p":[0.0,-0.0263,0.0],"flat":true,"asset":124333736324705},{"c":"Hardware.Fan","m":"Metal","color":"8b8f8c","p":[0.0349,-1.8447,-0.026],"asset":117499102039072}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">MilitaryTrack</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"MilitaryTrack","meshes":[{"c":"Primary","m":"Metal","color":"6f7a4e","p":[0.0,4.0606,0.0],"asset":113110474399939},{"c":"Secondary","m":"Metal","color":"454d35","p":[0.0,4.0014,0.0],"asset":109603548619577},{"c":"Accent","m":"Metal","color":"d8d2bd","p":[0.0,3.8588,0.0],"flat":true,"asset":134475688950552},{"c":"Hardware","m":"Metal","color":"8b8f8c","p":[0.0,1.5013,0.0],"asset":72297785167812},{"c":"Detail.Roller0","m":"Metal","color":"d8d2bd","p":[0.0,-2.8652,-15.808],"roller":11.066,"asset":111765638908293},{"c":"Detail.Roller1","m":"Metal","color":"d8d2bd","p":[-0.0009,-2.8295,15.8019],"roller":11.066,"asset":97800212935117},{"c":"Detail.Roller2","m":"Metal","color":"d8d2bd","p":[0.0,-5.2554,4.3662],"flat":true,"roller":5.138,"asset":92674606281194},{"c":"Detail.Roller3","m":"Metal","color":"d8d2bd","p":[0.0,-5.2554,-4.3662],"flat":true,"roller":5.138,"asset":98767149793321},{"c":"Hardware.Belt0","m":"Metal","color":"8b8f8c","p":[0.0,3.0381,1.3173],"flat":true,"belt":{"at":[0.0,-0.3705,14.4907],"back":0.0,"slide":2.6347,"turn":0.0,"pitch":2.6347},"asset":136745170163637},{"c":"Hardware.Belt1","m":"Metal","color":"8b8f8c","p":[0.0,-2.7315,-18.4756],"flat":true,"belt":{"at":[0.0,-0.1337,2.6676],"back":0.0,"slide":0.0,"turn":0.4488,"pitch":2.6347},"asset":95143603097474},{"c":"Hardware.Belt2","m":"Metal","color":"8b8f8c","p":[0.0,-8.7685,-1.3173],"belt":{"at":[0.0,0.3705,-14.4907],"back":1.0,"slide":2.6347,"turn":0.0,"pitch":2.6347},"asset":122217597045382},{"c":"Hardware.Belt3","m":"Metal","color":"8b8f8c","p":[0.0,-2.9989,18.4756],"flat":true,"belt":{"at":[0.0,0.1337,-2.6676],"back":1.0,"slide":0.0,"turn":0.4488,"pitch":2.6347},"asset":112782413410126}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">MilitaryWheel</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"MilitaryWheel","meshes":[{"c":"Detail.Fork","m":"Metal","color":"d8d2bd","p":[0.0,4.6186,0.0],"asset":133867025765054},{"c":"Primary","m":"Metal","color":"6f7a4e","p":[0.0,0.0,0.0],"flat":true,"asset":91832764639493},{"c":"Secondary","m":"Metal","color":"454d35","p":[0.0,0.0,0.0],"flat":true,"asset":106998131317594},{"c":"Accent","m":"Metal","color":"d8d2bd","p":[0.0,0.0,0.0],"flat":true,"asset":78536624819568},{"c":"Hardware","m":"Metal","color":"1b1d1c","p":[-0.0016,0.0,0.0],"asset":131795457761405},{"c":"Detail","m":"Metal","color":"d8d2bd","p":[0.0,0.0,0.0],"flat":true,"asset":128705507458715}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">RiotHoverPad</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"RiotHoverPad","meshes":[{"c":"Primary","m":"Metal","color":"1d2127","p":[0.0,-0.1184,0.0],"flat":true,"asset":134249444726222},{"c":"Secondary","m":"Metal","color":"e4e7ea","p":[0.0,0.4941,0.0],"flat":true,"asset":118570950816278},{"c":"Accent","m":"Metal","color":"e6b41c","p":[0.0,-0.1024,0.0],"flat":true,"asset":95189894144037},{"c":"Hardware","m":"Metal","color":"a4abb4","p":[0.0,-0.1128,0.0],"asset":89953676054934},{"c":"Detail","m":"Metal","color":"a4abb4","p":[0.0,-0.0543,0.0],"asset":96678707158613},{"c":"Hardware.Fan","m":"Metal","color":"a4abb4","p":[0.0395,-1.7185,-0.0921],"flat":true,"asset":78879076747875}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">RiotTrack</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"RiotTrack","meshes":[{"c":"Primary","m":"Metal","color":"1d2127","p":[0.0,1.9484,0.0],"asset":101228205162763},{"c":"Secondary","m":"Metal","color":"e4e7ea","p":[0.0,2.4474,0.0],"flat":true,"asset":120210919640804},{"c":"Accent","m":"Metal","color":"e6b41c","p":[0.0,3.56,-0.0],"flat":true,"asset":72899482058018},{"c":"Hardware","m":"Metal","color":"a4abb4","p":[0.0,1.4385,0.0],"asset":93374648251159},{"c":"Detail.Roller0","m":"Metal","color":"e6e7ea","p":[0.004,-3.0194,-15.584],"roller":11.688,"asset":74456507550022},{"c":"Detail.Roller1","m":"Metal","color":"e6e7ea","p":[-0.0144,-2.9875,15.5428],"flat":true,"roller":11.688,"asset":96336796734547},{"c":"Detail.Roller2","m":"Metal","color":"e6e7ea","p":[0.0013,-5.8129,4.3222],"flat":true,"roller":5.065,"asset":76669725786854},{"c":"Detail.Roller3","m":"Metal","color":"e6e7ea","p":[-0.0013,-5.832,-4.3222],"flat":true,"roller":5.065,"asset":97384577686635},{"c":"Hardware.Belt0","m":"Metal","color":"a4abb4","p":[0.0,2.995,1.2987],"flat":true,"belt":{"at":[0.0,-0.1704,14.2853],"back":0.0,"slide":2.5973,"turn":0.0,"pitch":2.5973},"asset":92688338076081},{"c":"Hardware.Belt1","m":"Metal","color":"a4abb4","p":[0.0,-2.812,-18.2836],"flat":true,"belt":{"at":[0.0,-0.2074,2.6996],"back":0.0,"slide":0.0,"turn":0.4488,"pitch":2.5973},"asset":126765254660199},{"c":"Hardware.Belt2","m":"Metal","color":"a4abb4","p":[0.0,-9.0338,-1.2987],"belt":{"at":[0.0,0.1704,-14.2853],"back":1.0,"slide":2.5973,"turn":0.0,"pitch":2.5973},"asset":136999080750782},{"c":"Hardware.Belt3","m":"Metal","color":"a4abb4","p":[0.0,-3.2268,18.2836],"belt":{"at":[0.0,0.2074,-2.6996],"back":1.0,"slide":0.0,"turn":0.4488,"pitch":2.5973},"asset":86809782520146}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">RiotWheel</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"RiotWheel","meshes":[{"c":"Detail.Fork","m":"Metal","color":"e6e7ea","p":[0.0,5.0682,0.0],"asset":83844435865339},{"c":"Primary","m":"Metal","color":"1d2127","p":[0.0,0.0,0.0],"asset":105718916654136},{"c":"Secondary","m":"Metal","color":"e4e7ea","p":[-0.0005,0.0,0.0],"flat":true,"asset":75316437503949},{"c":"Accent","m":"Metal","color":"e6b41c","p":[-0.0003,0.0,0.0],"flat":true,"asset":73314953235668},{"c":"Hardware","m":"Metal","color":"34383f","p":[0.0,0.0,0.0],"asset":112967700579335},{"c":"Detail","m":"Metal","color":"e6e7ea","p":[0.0,-0.0051,-0.0087],"flat":true,"asset":81785828030197}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">SalvageHoverPad</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"SalvageHoverPad","meshes":[{"c":"Primary","m":"Metal","color":"cf6a22","p":[0.0,0.4524,0.0],"flat":true,"asset":107838692170456},{"c":"Secondary","m":"Metal","color":"d6d2c4","p":[3.3726,0.467,-0.6607],"flat":true,"asset":125014091822932},{"c":"Accent","m":"Metal","color":"2f7f78","p":[-1.6549,0.4676,0.0],"flat":true,"asset":86085869163484},{"c":"Hardware","m":"Metal","color":"d9dde0","p":[0.5436,0.1197,0.0],"asset":135194595653644},{"c":"Detail","m":"Metal","color":"d9dde0","p":[-0.2058,0.0242,-0.0353],"asset":114741189160546},{"c":"Hardware.Fan","m":"Metal","color":"d9dde0","p":[0.0545,-2.027,-0.1735],"flat":true,"asset":82180498446962}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">SalvageTrack</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"SalvageTrack","meshes":[{"c":"Primary","m":"Metal","color":"cf6a22","p":[0.0,3.5089,-6.5373],"asset":104683467572689},{"c":"Secondary","m":"Metal","color":"d6d2c4","p":[0.0016,3.0731,6.5386],"flat":true,"asset":82814668253383},{"c":"Accent","m":"Metal","color":"2f7f78","p":[-0.0,3.5118,0.0],"flat":true,"asset":95693906344855},{"c":"Hardware","m":"Metal","color":"d9dde0","p":[0.0029,1.9801,0.0527],"asset":129405681167921},{"c":"Detail.Roller0","m":"Metal","color":"d9dde0","p":[0.0,-3.3932,-15.968],"roller":11.976,"asset":99839289831387},{"c":"Detail.Roller1","m":"Metal","color":"d9dde0","p":[0.0,-3.4158,15.944],"roller":11.976,"asset":71112293389213},{"c":"Detail.Roller2","m":"Metal","color":"d9dde0","p":[0.0,-5.9739,4.3642],"flat":true,"roller":5.589,"asset":120169919749797},{"c":"Detail.Roller3","m":"Metal","color":"d9dde0","p":[0.0,-5.9739,-4.3642],"flat":true,"roller":5.589,"asset":138735699106459},{"c":"Hardware.Belt0","m":"Metal","color":"d9dde0","p":[0.0,2.7445,1.3307],"flat":true,"belt":{"at":[0.0,-0.1497,14.6373],"back":0.0,"slide":2.6613,"turn":0.0,"pitch":2.6613},"asset":125539785667068},{"c":"Hardware.Belt1","m":"Metal","color":"d9dde0","p":[0.0,-3.2149,-18.6236],"flat":true,"belt":{"at":[0.0,-0.1783,2.6556],"back":0.0,"slide":0.0,"turn":0.4488,"pitch":2.6613},"asset":120530119057268},{"c":"Hardware.Belt2","m":"Metal","color":"d9dde0","p":[0.0,-9.5309,-1.3307],"belt":{"at":[0.0,0.1497,-14.6373],"back":1.0,"slide":2.6613,"turn":0.0,"pitch":2.6613},"asset":95557243562366},{"c":"Hardware.Belt3","m":"Metal","color":"d9dde0","p":[0.0,-3.5715,18.6236],"belt":{"at":[0.0,0.1783,-2.6556],"back":1.0,"slide":0.0,"turn":0.4488,"pitch":2.6613},"asset":140351654569266}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">SalvageWheel</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"SalvageWheel","meshes":[{"c":"Detail.Fork","m":"Metal","color":"d9dde0","p":[0.0485,5.0613,0.0],"asset":86762487463594},{"c":"Primary","m":"Metal","color":"cf6a22","p":[0.0012,0.6842,0.6953],"flat":true,"asset":89882504747167},{"c":"Secondary","m":"Metal","color":"d6d2c4","p":[-0.0,0.0,0.0],"flat":true,"asset":76572098366168},{"c":"Accent","m":"Metal","color":"2f7f78","p":[0.0012,-0.6842,-0.6953],"flat":true,"asset":96580383697549},{"c":"Hardware","m":"Metal","color":"17181a","p":[0.0,0.0,0.0],"asset":89366886749833},{"c":"Detail","m":"Metal","color":"d9dde0","p":[0.0,0.0,0.0],"flat":true,"asset":136556442387039}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">SiegeHoverPad</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"SiegeHoverPad","meshes":[{"c":"Primary","m":"Metal","color":"3b4046","p":[0.0,-0.2875,0.0],"asset":136783989677765},{"c":"Secondary","m":"Metal","color":"6a7077","p":[0.0,0.1912,0.0],"asset":86921360813484},{"c":"Accent","m":"Metal","color":"7c2a22","p":[0.0,0.0968,0.0],"flat":true,"asset":83347576196963},{"c":"Hardware","m":"Metal","color":"8b8c8a","p":[0.0,0.5009,0.0],"asset":78316739865855},{"c":"Detail","m":"Metal","color":"8b8c8a","p":[0.0,0.9179,0.0],"flat":true,"asset":123239537412942},{"c":"Hardware.Fan","m":"Metal","color":"8b8c8a","p":[0.01,-2.232,-0.0075],"flat":true,"asset":139677370918407}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">SiegeTrack</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"SiegeTrack","meshes":[{"c":"Primary","m":"Metal","color":"3b4046","p":[0.0,1.6017,0.0],"asset":114477620013599},{"c":"Secondary","m":"Metal","color":"6a7077","p":[0.0,1.388,0.0],"flat":true,"asset":107336096444210},{"c":"Accent","m":"Metal","color":"7c2a22","p":[0.0,2.8979,0.0],"flat":true,"asset":117911001621937},{"c":"Hardware","m":"Metal","color":"8b8c8a","p":[0.0,1.9932,0.0],"asset":72870222484274},{"c":"Detail.Roller0","m":"Metal","color":"8b8c8a","p":[-0.0035,-2.877,15.344],"flat":true,"roller":11.892,"asset":70548076626912},{"c":"Detail.Roller1","m":"Metal","color":"8b8c8a","p":[0.0035,-2.877,-15.344],"roller":11.892,"asset":136284935683956},{"c":"Detail.Roller2","m":"Metal","color":"8b8c8a","p":[0.0097,-5.7753,4.2196],"flat":true,"roller":4.987,"asset":92776946916511},{"c":"Detail.Roller3","m":"Metal","color":"8b8c8a","p":[-0.0097,-5.7753,-4.2196],"flat":true,"roller":4.987,"asset":111451373254302},{"c":"Hardware.Belt0","m":"Metal","color":"8b8c8a","p":[0.0,3.3086,1.3949],"flat":true,"belt":{"at":[0.0,-0.2397,13.9491],"back":0.0,"slide":2.7898,"turn":0.0,"pitch":2.7898},"asset":78978911215082},{"c":"Hardware.Belt1","m":"Metal","color":"8b8c8a","p":[0.0,-2.7155,-18.1045],"flat":true,"belt":{"at":[0.0,-0.1615,2.7605],"back":0.0,"slide":0.0,"turn":0.4488,"pitch":2.7898},"asset":98872896116869},{"c":"Hardware.Belt2","m":"Metal","color":"8b8c8a","p":[0.0,-9.0625,-1.3949],"belt":{"at":[0.0,0.2397,-13.9491],"back":1.0,"slide":2.7898,"turn":0.0,"pitch":2.7898},"asset":94356357093976},{"c":"Hardware.Belt3","m":"Metal","color":"8b8c8a","p":[0.0,-3.0385,18.1045],"belt":{"at":[0.0,0.1615,-2.7605],"back":1.0,"slide":0.0,"turn":0.4488,"pitch":2.7898},"asset":74409023276893}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">SiegeWheel</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"SiegeWheel","meshes":[{"c":"Detail.Fork","m":"Metal","color":"8b8c8a","p":[0.0,5.0286,0.0018],"asset":95219300013812},{"c":"Primary","m":"Metal","color":"3b4046","p":[0.0,0.0,0.0],"flat":true,"asset":81515143305886},{"c":"Secondary","m":"Metal","color":"6a7077","p":[0.0,0.0,0.0],"flat":true,"asset":123213232381638},{"c":"Accent","m":"Metal","color":"7c2a22","p":[0.0,0.0,0.0],"flat":true,"asset":79463975910890},{"c":"Hardware","m":"Metal","color":"121315","p":[0.0,0.0,0.0],"asset":92503644420235},{"c":"Detail","m":"Metal","color":"8b8c8a","p":[0.0,0.0,0.0],"flat":true,"asset":140632550192637}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">StreetHoverPad</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"StreetHoverPad","meshes":[{"c":"Primary","m":"Metal","color":"1f4fc4","p":[0.0,-0.2722,0.0],"flat":true,"asset":72432590751511},{"c":"Secondary","m":"Metal","color":"eceef0","p":[0.0,0.8583,0.0],"flat":true,"asset":75634955565201},{"c":"Accent","m":"Metal","color":"c3c8d0","p":[0.0,-0.0152,0.0],"asset":124283216776753},{"c":"Hardware","m":"Metal","color":"eceef0","p":[0.0,0.2285,0.0],"asset":121492501014434},{"c":"Detail","m":"Metal","color":"646a73","p":[0.0001,0.1833,0.0],"flat":true,"asset":78003706813568},{"c":"Hardware.Fan","m":"Metal","color":"eceef0","p":[0.2244,-2.1763,-0.1392],"flat":true,"asset":80910359636135}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">StreetTrack</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"StreetTrack","meshes":[{"c":"Primary","m":"Metal","color":"1f4fc4","p":[0.0,2.1939,0.0],"asset":131870319526713},{"c":"Secondary","m":"Metal","color":"eceef0","p":[0.0,3.692,0.0],"flat":true,"asset":101220021307268},{"c":"Accent","m":"Metal","color":"c3c8d0","p":[-0.0002,1.4444,-0.0027],"flat":true,"asset":101070015364716},{"c":"Hardware","m":"Metal","color":"c2c8d0","p":[-0.0212,1.6536,0.9149],"asset":132733346821149},{"c":"Detail.Roller0","m":"Metal","color":"eceef0","p":[-0.0004,-4.0877,-15.952],"roller":10.369,"asset":87380468925159},{"c":"Detail.Roller1","m":"Metal","color":"eceef0","p":[-0.0173,-4.0666,15.9381],"flat":true,"roller":10.369,"asset":94613446025935},{"c":"Detail.Roller2","m":"Metal","color":"eceef0","p":[-0.0,-5.767,4.4149],"flat":true,"roller":5.783,"asset":134228488147641},{"c":"Detail.Roller3","m":"Metal","color":"eceef0","p":[0.0,-5.778,-4.4324],"flat":true,"roller":5.783,"asset":92837666656115},{"c":"Hardware.Belt0","m":"Metal","color":"c2c8d0","p":[0.0,1.2313,1.2271],"flat":true,"belt":{"at":[0.0,-0.1346,14.7249],"back":0.0,"slide":2.4542,"turn":0.0,"pitch":2.4542},"asset":124171251145044},{"c":"Hardware.Belt1","m":"Metal","color":"c2c8d0","p":[0.0,-3.8561,-18.3025],"flat":true,"belt":{"at":[0.0,-0.2316,2.3505],"back":0.0,"slide":0.0,"turn":0.5236,"pitch":2.4542},"asset":138530139239816},{"c":"Hardware.Belt2","m":"Metal","color":"c2c8d0","p":[0.0,-9.4067,-1.2271],"belt":{"at":[0.0,0.1346,-14.7249],"back":1.0,"slide":2.4542,"turn":0.0,"pitch":2.4542},"asset":122144932387793},{"c":"Hardware.Belt3","m":"Metal","color":"c2c8d0","p":[0.0,-4.3193,18.3025],"belt":{"at":[0.0,0.2316,-2.3505],"back":1.0,"slide":0.0,"turn":0.5236,"pitch":2.4542},"asset":85649869384374}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">StreetWheel</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"StreetWheel","meshes":[{"c":"Detail.Fork","m":"Metal","color":"eceef0","p":[-0.0105,5.1424,-0.0006],"asset":119956180387106},{"c":"Primary","m":"Metal","color":"1f4fc4","p":[0.0,0.0084,0.0],"flat":true,"asset":83796496975525},{"c":"Secondary","m":"Metal","color":"eceef0","p":[0.0,0.0,0.0],"flat":true,"asset":70603662419520},{"c":"Accent","m":"Metal","color":"c3c8d0","p":[0.0,0.0,0.0],"flat":true,"asset":102256085050696},{"c":"Hardware","m":"Metal","color":"141519","p":[0.0081,0.0,0.0],"asset":104361634418494},{"c":"Detail","m":"Metal","color":"eceef0","p":[-0.0241,0.0514,0.011],"asset":124893653621710}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">index</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[["JunkHoverPad", "JunkTrack", "JunkWheel", "MilitaryHoverPad", "MilitaryTrack", "MilitaryWheel", "RiotHoverPad", "RiotTrack", "RiotWheel", "SalvageHoverPad", "SalvageTrack", "SalvageWheel", "SiegeHoverPad", "SiegeTrack", "SiegeWheel", "StreetHoverPad", "StreetTrack", "StreetWheel"]]==])]]></ProtectedString></Properties></Item></Item></Item></roblox>
