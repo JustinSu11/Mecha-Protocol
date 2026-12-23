@@ -1,0 +1,12 @@
+ExtinctionFist
+ExtinctionFistFull
+ExtinctionFistLeft
+ExtinctionFistLeftFull
+ForbiddenFist
+ForbiddenFistFull
+ForbiddenFistLeft
+ForbiddenFistLeftFull
+GodFist
+GodFistFull
+GodFistLeft
+GodFistLeftFull
