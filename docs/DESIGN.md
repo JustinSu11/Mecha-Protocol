@@ -2,7 +2,7 @@
 
 First written Dec 15, 2026. This file is the working copy: change it in a PR.
 
-**All questions under [Decisions needed](#decisions-needed) are settled.** Numbers called proposals or starting guesses can still change in playtests. Robux prices are not set.
+**All questions under [Decisions needed](#decisions-needed) are settled.** Numbers called proposals or starting guesses can still change in playtests. Parts, the Robux deals of the Black Market and the reroll upgrade have no Robux price yet.
 
 Players build a giant mech from parts they earn, paint it part by part, and fight other squads of one to three in a free-for-all arena on Roblox. The riskiest piece is making free-form mechs move well, so the build plan tests movement first.
 
@@ -1574,7 +1574,7 @@ These are our own starting numbers, to adjust after the load test. Roblox gives 
 
 ### Crates
 
-**The goal is to earn money.** Grades 10 to 12 (Extinction, God and Forbidden) are the Robux grades. Players buy crates to get them, and the best free crate has only a tiny chance of one. The odds and guarantees are settled as starting values (decision 9). Robux prices are not set.
+**The goal is to earn money.** Grades 10 to 12 (Extinction, God and Forbidden) are the Robux grades. Players buy crates to get them, and the best free crate has only a tiny chance of one. The odds and guarantees are settled as starting values (decision 9). Crates and small items have their Robux prices. Parts, the Robux deals of the Black Market and the reroll upgrade don't yet.
 
 Robocraft moved its progression to loot crates in 2016 and [removed them all in 2018](https://www.moddb.com/news/no-more-crates-community-feedback), because players disliked random progression and the pay-to-win feeling. Three things guard against that here:
 
@@ -1621,7 +1621,7 @@ Each crate holds one main part, rolled from the table, and three smaller parts o
 | Warden Crate | About 12 fights: 19,200 |
 | Doomsday Crate | Never sold for Scrap |
 
-- **Doomsday Crates can't be bought with Scrap at any price.** They come from hard achievements, a top 3 place on a weekly leaderboard, and Robux. Justin asked on 2026-12-21 for the Doomsday, Contraband and Kingpin Crates to be bought with Robux. Like the paid crates, the Doomsday Crate doesn't show a Robux price to players where paid random items are restricted. Its Robux price isn't decided yet, and the shop says COMING SOON until its product exists.
+- **Doomsday Crates can't be bought with Scrap at any price.** They come from hard achievements, a top 3 place on a weekly leaderboard, and Robux. Justin asked on 2026-12-21 for the Doomsday, Contraband and Kingpin Crates to be bought with Robux. Like the paid crates, the Doomsday Crate doesn't show a Robux price to players where paid random items are restricted. Its Robux price is under [Crate prices in Robux](#crate-prices-in-robux).
 - **There is no limit on how many a player can buy. The price is the limit.** At 5 fights a day, one Warden Crate costs 2 to 3 days of Scrap and ten cost 3 to 4 weeks, so buying a lot of them takes a fortune that a player saved up.
 - Selling everything from a crate always gives back much less Scrap than the crate cost.
 - The prices are starting values. A decent fight pays about 1,600 Scrap, and the least is 400.
@@ -1806,10 +1806,10 @@ Built in this order. "State" is how far each one is:
 
 | Step | What | Robux | Price reference | State |
 | --- | --- | --- | --- | --- |
-| 1 | [Starter pack](#small-items) with fixed contents | 59 | RIVALS starter bundle 59 | Built, no product yet |
-| 2 | [Season 1](#season-pass) pass | 480 | Blade Ball pass 480, RIVALS deluxe season bundle 749 | Server and tab built, no first day yet |
-| 2 | 1 level skip | 99 | RIVALS 99 | Built, no product yet |
-| 2 | 10 level skips | 799 | RIVALS 799 | Built, no product yet |
+| 1 | [Starter pack](#small-items) with fixed contents | 59 | RIVALS starter bundle 59 | Built, product created |
+| 2 | [Season 1](#season-pass) pass | 480 | Blade Ball pass 480, RIVALS deluxe season bundle 749 | Server and tab built, product created but off sale, no first day yet |
+| 2 | 1 level skip | 99 | RIVALS 99 | Built, product created but off sale |
+| 2 | 10 level skips | 799 | RIVALS 799 | Built, product created but off sale |
 | 3 | A whole [mech look](#mech-looks), one new set a month | 799 | RIVALS set 799 | Overgrown: plants built, meshes not uploaded. Blueprint: preview only |
 | 3 | One piece of a look | 399 to 499 | RIVALS piece 499 | Same |
 | 4 | [Pilot ranks](#pilot-ranks) | Free | | Built |
@@ -2289,7 +2289,7 @@ Power brackets come right after the MVP and before the game opens to the public.
 
 Everything that was left for after the MVP is in the code too: the spectator area, the elevator, the build archive and leaderboard, achievements, daily contracts, the Scrap store, free crates, fusing, finishes and the Black Market with its Scrap deals. The boxes above stay open until a person has playtested each milestone in Studio.
 
-**Still to build:** everything that costs Robux. The cards are there as placeholders, and the code for the two Robux crates for parts of grade 7 to 10 and for the Robux deals of the Black Market is ready, but none of them has a price or a product in the Creator Dashboard yet. The reroll upgrade, boosters and paid-only parts aren't built. The paid crates come last, once the free economy feels fair, and they ship with the odds screen and the restricted-player check from day one.
+**Still to build:** everything that costs Robux. The cards are there as placeholders, and the code for the two Robux crates for parts of grade 7 to 10 and for the Robux deals of the Black Market is ready. The crates, bundles, gifts, small items, server boosts and the clan have their products since 2026-12-22. Parts and the Black Market deals have no price or product yet. Gifts have no screen yet, so players can't buy one. The reroll upgrade, boosters and paid-only parts aren't built. The paid crates come last, once the free economy feels fair, and they ship with the odds screen and the restricted-player check from day one.
 
 **Still to do in Studio:** the finished models, effects, sounds and map modules, the Duo and Trio places, a test of real saving, and frame times with 32 mechs on a computer and on a phone. [HANDOFF.md](HANDOFF.md) tracks them.
 
