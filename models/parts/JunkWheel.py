@@ -2,6 +2,7 @@
 brake runs hot. The axle is x, +x is the outer side, the mech is on top"""
 
 from kit.remake import *  # noqa: F403
+from kit.remake import linear
 
 GRADE = "Junk"
 PAINTS = dict(
@@ -23,8 +24,21 @@ MESHES = {
     "Accent": [("*", ("Accent", "Red", "Copper"))],
     "Detail": [("*", ("Detail", "Secondary"))],
 }
-GLOW = "#ff8a4a"
+# The points give the glow its color, so the mesh itself is white.
+GLOW = "#ffffff"
 PLAIN = 9000
+
+
+def embers(point, _facing):
+    """The brake lining: dark red patches and bright orange ones, hottest halfway out."""
+    r = math.hypot(point.y, point.z)
+    a = math.atan2(point.z, point.y)
+    n = noise.noise(Vector((math.cos(a) * 3.5, math.sin(a) * 3.5, r * 1.3)))
+    hot = min(1, max(0, 0.55 + 1.2 * n + 0.35 * (1 - abs(r - 4.0))))
+    return tuple(c + (h - c) * hot for c, h in zip(linear("#60140e"), linear("#ff6428")))
+
+
+SHADES = {"Glow": embers}
 
 
 def W(a, r, x=0):
@@ -230,7 +244,7 @@ def build():
         w.slab("Hardware", on_tread(a, 5.55), box(-0.65, -0.14, 0.65, 0.14, 0.04), 0.4, 0.05)
     hot = b.node("drum", (0, 0, 0), None, 0)
     for s in (1, -1):
-        lathe(hot, "Glow", [(s * 0.74, 3.05), (s * 0.95, 3.1), (s * 0.95, 4.95), (s * 0.74, 5.0)], 56)
+        lathe(hot, "Glow", [(s * 0.74, 3.05), *((s * 0.95, r) for r in (3.1, 3.55, 4.0, 4.5, 4.95)), (s * 0.74, 5.0)], 56)
         for i in range(24):  # cooling vanes across the glow
             a = TAU * i / 24
             f = face(W(a, 0, s * 0.9), W(a + math.pi / 2, 1), W(a, 1), Vector((s, 0, 0)))

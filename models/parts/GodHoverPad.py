@@ -15,7 +15,7 @@ PAINTS = dict(
 )
 MESHES = {
     "Detail.Fan": [("fan", None)],
-    "Detail.Halo": [("halo", None)],
+    "Detail.HaloA": [("halo", None)],
     "Primary": [("*", ("Primary", "Ivory", "Detail"))],
     "Secondary": [("*", ("Secondary",))],
     "Accent": [("*", ("Accent", "Gold"))],

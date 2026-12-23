@@ -22,13 +22,10 @@ MESHES = {
     "Hardware.Belt": [("link*", None)],
     "Detail.Roller0": [("roller0", None)],
     "Detail.Roller1": [("roller1", None)],
-    "Detail.Roller2": [("roller2", None)],
-    "Detail.Roller3": [("roller3", None)],
-    "Detail.Roller4": [("roller4", None)],
-    "Detail.Roller5": [("roller5", None)],
-    "Detail.Roller6": [("roller6", None)],
 }
-GLOW = "#5abcff"
+GLOW = "#9a969a"
+JETS, TURBINE = [(1, 0.4, 0.08), (1, 0.7, 0.3)], [(0.02, 0.16, 0.5), (0.06, 0.5, 0.95), (0.6, 0.9, 1)]
+SHADES = {"Glow": lit(GLOW, lambda at: (JETS if abs(at.y) > 12 else TURBINE, flicker(at, 0.9)))}
 PLAIN = 9000
 
 PITCH, LINKS, R, Y0, ZC = 2.5, 41, 4.775, 18.125, -4.3
@@ -107,6 +104,14 @@ def link(q):
         FLAT,
         [[(x, y, z) for x, y in box(-0.28 * k, -0.6 * k, 0.28 * k, 0.6 * k, 0.1 * k)] for z, k in ((-0.25, 1.0), (-0.6, 0.55))],
     )
+
+
+def plain_link(q):
+    h = PITCH / 2
+    slab(q, "Hardware", 4.3, [(-h + 0.1, -0.35), (h - 0.1, -0.35), (h - 0.1, 0.25), (-h + 0.1, 0.25)])
+    for s in (-1, 1):
+        slab(q, "Hardware", 1.85, [(-h + 0.22, 0.22), (h - 0.22, 0.22), (h - 0.45, 0.85), (-h + 0.45, 0.85)], s * 2.3)
+        slab(q, "Detail", 0.35, [(h - 0.85, -0.42), (h + 0.65, -0.42), (h + 0.65, 0.42), (h - 0.85, 0.42)], s * 4.65)
 
 
 def sprocket(q):
@@ -387,11 +392,12 @@ def hull(p, b):
 
 def build():
     b = Remake("MilitaryTrack", (14, 48, 20), PAINTS, MESHES)
+    b.round = (1, 2)
     p = b.main
     chassis(p)
     skirts(p)
     hull(p, b)
-    belt(b, LINKS, link)
+    belt(b, LINKS, link, plain_link)
     wheels = [("roller0", sprocket, (0, -Y0, ZC), R), ("roller1", idler, (0, Y0, ZC), R)]
     wheels += [(f"roller{2 + i}", road, (0, y, ROAD_Z), ROAD_R) for i, y in enumerate(ROAD_YS)]
     for name, make, at, _ in wheels:

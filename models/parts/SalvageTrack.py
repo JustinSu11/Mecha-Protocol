@@ -22,14 +22,12 @@ MESHES = {
     "Hardware": [("main", ("Hardware", "Detail"))],
     "Glow": [("main", ("Glow",))],
     "Hardware.Belt": [("link*", None)],
-    "Detail.Flywheel": [("flywheel", None)],
+    "Detail.Roller2": [("flywheel", None)],
     "Detail.Roller0": [("roller0", None)],
     "Detail.Roller1": [("roller1", None)],
-    "Detail.Roller2": [("roller2", None)],
-    "Detail.Roller3": [("roller3", None)],
-    "Detail.Roller4": [("roller4", None)],
 }
-GLOW = "#ff9a3c"
+GLOW = "#9a9076"
+SHADES = {"Glow": lit(GLOW, lambda at: ([(0.62, 0.1, 0.02), (1, 0.4, 0.06), (1, 0.8, 0.36)], flicker(at, 0.8)))}
 PLAIN = 9000
 
 # The belt: LINKS links of PITCH studs run around two end wheels, Y0 in front of and behind the middle, at height ZC.
@@ -101,6 +99,14 @@ def link(q):
         cyl(q, "Detail", s * 2.7, s * 2.98, h, -0.18, 0.24, 8, 0.05)
         for x in (s * 3.4, s * 4.4):
             spun(q, "Detail", (x, 0.55, 0.42), (x, 0.55, 0.64), [(0, 0.2), (1, 0.13)], 6)
+
+
+def plain_link(q):
+    h = PITCH / 2
+    slab(q, "Hardware", 5.0, [(-h + 0.09, -0.3), (h - 0.09, -0.3), (h - 0.14, 0.45), (-h + 0.14, 0.45)])
+    slab(q, "Hardware", 4.85, [(-0.5, 0.4), (0.3, 0.4), (0.08, 1.1), (-0.3, 1.1)])
+    for s in (-1, 1):
+        slab(q, "Detail", 0.6, [(-0.3, 0.44), (0.9, 0.44), (0.8, 0.6), (-0.2, 0.6)], s * 4.3)
 
 
 def sprocket(q):
@@ -381,13 +387,14 @@ def rear(p, b):
 
 def build():
     b = Remake("SalvageTrack", (14, 48, 20), PAINTS, MESHES)
+    b.round = (1, 2)
     p = b.main
     frame_and_springs(p)
     deck(p)
     engine(p, b)
     topside(p, b)
     rear(p, b)
-    belt(b, LINKS, link)
+    belt(b, LINKS, link, plain_link)
     for name, make, at in (
         ("roller0", sprocket, (0, -Y0, ZC)),
         ("roller1", idler, (0, Y0, ZC)),

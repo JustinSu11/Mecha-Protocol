@@ -28,6 +28,18 @@ PLAIN = 9000
 ROTOR_Z = -1.85
 
 
+def lights(point, _facing):
+    """Red beacons in front and behind, blue ones at the sides, orange deep in the exhausts and a warm white searchlight."""
+    if point.z > 0.3 and point.xy.length > 7 and min(abs(point.x), abs(point.y)) < 1.5:
+        return (1, 0.05, 0.03) if abs(point.y) > abs(point.x) else (0.05, 0.22, 1)
+    if point.y < -5:
+        return (1, 0.27, 0.04)
+    return (1, 0.85, 0.65)
+
+
+SHADES = {"Glow": lights}
+
+
 def around(a, r, z=0.0):
     return Vector((math.cos(a) * r, math.sin(a) * r, z))
 
