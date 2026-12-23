@@ -102,6 +102,9 @@ local function stand(player: Player, bay: Bay)
 	local mech = MechAssembly.create(build, groundOf(bay.dock))
 	mech:SetAttribute(Looks.ATTRIBUTE, if look then look.id else nil)
 	mech.Name = tostring(player.UserId)
+	-- The hangar's menus need the player's own mech, also when they stand on the far side of the ring.
+	mech.ModelStreamingMode = Enum.ModelStreamingMode.PersistentPerPlayer
+	mech:AddPersistentPlayer(player)
 	mech:SetAttribute("Pilot", player.DisplayName)
 	mech:SetAttribute("Squad", squad)
 	local root = mech.PrimaryPart
