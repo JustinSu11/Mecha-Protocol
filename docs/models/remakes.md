@@ -63,7 +63,7 @@ Each has one model of 8,961 to 9,034 triangles in 5 meshes, for close up and for
 
 ## Weapons on the left of a mech
 
-Cannons, machine guns, flak guns, missile launchers, seekers and repair beams are held on one side only, so on the left of a mech they would hang upside down. A script with `LEFT = True` also writes `<ID>Left` and, from grade 7 up, `<ID>LeftFull`: the mirror image, which the game shows there. `readable` in `models/kit/kit.py` keeps numbers the right way round. All of grades 1 to 6 have it, and the ten above that look wrong upside down (`Barrel.isMirrored`). Until a mirror image is in the place, that weapon hangs there as before.
+Cannons, machine guns, flak guns, missile launchers, seekers and repair beams are held on one side only, so on the left of a mech they would hang upside down. A script with `LEFT = True` also writes `<ID>Left` and, from grade 7 up, `<ID>LeftFull`: the mirror image, which the game shows there. `readable` in `models/kit/kit.py` keeps numbers the right way round. All of grades 1 to 6 have it, and the ten above that look wrong upside down (`Barrel.isMirrored`). Until a mirror image is in the place, that weapon hangs there as before. The first set was mirrored from the uploaded models themselves, not built again, because the kit had changed since: small Siege rivets lost their black washer.
 
 ## Punching arms
 
