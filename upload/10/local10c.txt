@@ -1,0 +1,20 @@
+18 parts, 18 models, 144 meshes
+movement JunkTrack
+movement JunkWheel
+movement JunkHoverPad
+movement SalvageTrack
+movement SalvageWheel
+movement SalvageHoverPad
+movement StreetTrack
+movement StreetWheel
+movement StreetHoverPad
+movement RiotTrack
+movement RiotWheel
+movement RiotHoverPad
+movement MilitaryTrack
+movement MilitaryWheel
+movement MilitaryHoverPad
+movement SiegeTrack
+movement SiegeWheel
+movement SiegeHoverPad
+NAMES = { "JunkTrack", "JunkWheel", "JunkHoverPad", "SalvageTrack", "SalvageWheel", "SalvageHoverPad", "StreetTrack", "StreetWheel", "StreetHoverPad", "RiotTrack", "RiotWheel", "RiotHoverPad", "MilitaryTrack", "MilitaryWheel", "MilitaryHoverPad", "SiegeTrack", "SiegeWheel", "SiegeHoverPad" }
