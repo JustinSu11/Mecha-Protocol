@@ -82,13 +82,13 @@ local function block(car: Model)
 	plain(car, "DeskLight", Vector3.new(14, 0.4, 3), CFrame.new(0, deck + 7.6, 22), SPOTS[2].color, Enum.Material.Neon)
 end
 
--- The floor that lights up under the dancers, and the lights above it. The model of the car has neither.
+-- The floor that lights up under the dancers, level with the deck around it, and the lights above it. The model of the car has neither.
 local function lights(car: Model, holderPart: BasePart)
-	local size = Vector3.new(32 / TILES, 0.4, 36 / TILES)
+	local size = Vector3.new(32 / TILES, 1.4, 36 / TILES)
 	for column = 1, TILES do
 		for row = 1, TILES do
 			local x, z = (column - (TILES + 1) / 2) * size.X, (row - (TILES + 1) / 2) * size.Z - 9
-			local at = CFrame.new(x, Getaway.DECK - 1.2, z)
+			local at = CFrame.new(x, Getaway.DECK - 0.7, z)
 			local tile = plain(car, "Tile", size - Vector3.new(0.2, 0, 0.2), at, DARK, Enum.Material.Neon)
 			tile:SetAttribute("Number", (column - 1) * TILES + row)
 		end
