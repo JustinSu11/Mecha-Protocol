@@ -52,4 +52,13 @@ for _, side in { { cell = { x = 1, y = 5, z = 0 }, face = 4 }, { cell = { x = -2
 	-- While it winds up, the fist never goes ahead of where it hangs.
 	assert(fist(Punch.pose(0.15, 1, 60), Vector3.new(0, 0, -1)).Z > shoulder.Z - 40)
 end
+-- The rod behind a fist that slid out always reaches from inside the forearm into the hand.
+for _, longest in { 7, 37 } do
+	for _, out in { 1, longest / 2, longest } do
+		local rod, front = ArmSkin.rod(out, longest), Vector3.new(0, 0, -longest / 2)
+		local from = Vector3.new(wrist.x, wrist.y, wrist.z)
+		assert((rod * front - (from + forward * out)).Magnitude < 1e-3, "The rod ends in the hand")
+		assert((rod * -front - from):Dot(forward) < 1e-3, "The rod starts in the forearm")
+	end
+end
 print("ok: the fist of an arm lands on its target on both sides of a mech")

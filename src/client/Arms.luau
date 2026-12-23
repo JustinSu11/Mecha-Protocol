@@ -21,48 +21,50 @@ local seen: { [BasePart]: number } = {}
 setmetatable(seen, { __mode = "k" })
 local rods: { [BasePart]: Part } = {}
 
-local function forget(block: BasePart)
-	local rod = rods[block]
-	swings[block], rods[block] = nil, nil
-	if rod then
-		rod:Destroy()
-	end
-end
-
 local function weld(block: BasePart, name: string): Weld?
 	local joint = block:FindFirstChild(name)
 	return if joint and joint:IsA("Weld") then joint else nil
 end
 
--- The rod between the forearm and a fist that slid out of it.
-local function stretch(block: BasePart, out: number)
-	local rod, fore = rods[block], block:FindFirstChild("Fore")
-	if out < 1 or not fore or not fore:IsA("BasePart") then
-		if rod then
-			rods[block] = nil
-			rod:Destroy()
-		end
-		return
+-- The joints that the arms of one mech turn in this frame. They all turn at the end, because after each turned joint, Roblox
+-- works out the place of every part again as soon as someone asks for one.
+local turned: { [Weld]: CFrame } = {}
+
+-- A joint that already stands right is left alone, such as while a fist stays out.
+local function turn(joint: Weld, to: CFrame)
+	if not joint.C0:FuzzyEq(to, 0.0005) then
+		turned[joint] = to
 	end
+end
+
+-- The rod between the forearm and a fist that slid out of it. It keeps its length and slides out of the forearm with the fist,
+-- because a part that changes its size in every frame costs a lot of time.
+local function stretch(block: BasePart, out: number, longest: number)
+	local rod, fore = rods[block], block:FindFirstChild("Fore")
 	if not rod then
+		if out < 1 or not fore or not fore:IsA("BasePart") then
+			return
+		end
 		local made = Instance.new("Part")
 		made.Name = "Piston"
 		made.Material = Enum.Material.Metal
 		made.Color = Color3.fromRGB(120, 120, 125)
+		made.Size = Vector3.new(ROD_WIDTH, ROD_WIDTH, longest)
 		made.Massless = true
 		made.CanCollide, made.CanTouch, made.CanQuery = false, false, false
 		local hold = Instance.new("Weld")
 		hold.Name = "Hold"
 		hold.Part0, hold.Part1 = fore, made
+		hold.C0 = ArmSkin.rod(out, longest)
 		hold.Parent = made
 		made.Parent = block
 		rods[block] = made
-		rod = made
+		return
 	end
-	rod.Size = Vector3.new(ROD_WIDTH, ROD_WIDTH, out)
+	rod.Transparency = if out < 1 then 1 else 0
 	local hold = weld(rod, "Hold")
-	if hold then
-		hold.C0 = ArmSkin.rod(out)
+	if hold and out >= 1 then
+		turn(hold, ArmSkin.rod(out, longest))
 	end
 end
 
@@ -72,21 +74,22 @@ local function uprightOf(block: BasePart): CFrame
 	return CFrame.Angles(0, 0, if typeof(roll) == "number" then math.rad(roll) else 0)
 end
 
-local function show(block: BasePart, pose: Punch.Pose, way: Vector3)
+local function show(block: BasePart, pose: Punch.Pose, way: Vector3, longest: number)
 	local joint = weld(block, "SkinJoint")
 	if not joint then
 		return
 	end
 	local shoulder, elbowTurn, wristTurn = ArmSkin.joints(pose, way, uprightOf(block))
-	joint.C0 = shoulder
+	turn(joint, shoulder)
 	local elbow, wrist = weld(block, "Elbow"), weld(block, "Wrist")
 	if elbow and wrist then
-		elbow.C0, wrist.C0 = elbowTurn, wristTurn
+		turn(elbow, elbowTurn)
+		turn(wrist, wristTurn)
 	end
-	stretch(block, pose.out)
+	stretch(block, pose.out, longest)
 end
 
--- Moves an arm on by one frame. `aim` is what its mech aims at, as far as this device knows.
+-- Moves an arm on by one frame, which shows after `Arms.settle`. `aim` is what its mech aims at, as far as this device knows.
 function Arms.move(block: BasePart, aim: Vector3?)
 	local part = Parts.list[block.Name]
 	local gun = part and part.gun
@@ -98,7 +101,7 @@ function Arms.move(block: BasePart, aim: Vector3?)
 	if typeof(lands) == "number" and seen[block] ~= lands then
 		if seen[block] == nil then
 			block.Destroying:Once(function()
-				forget(block)
+				swings[block], rods[block] = nil, nil
 			end)
 		end
 		seen[block] = lands
@@ -115,11 +118,13 @@ function Arms.move(block: BasePart, aim: Vector3?)
 	if not swing then
 		return
 	end
+	-- How far this fist can slide out.
+	local longest = math.max(1, gun.range - Punch.LENGTH)
 	local seconds = Punch.clock(now - swing.started, swing.lead)
 	local ahead = block.CFrame.LookVector
 	if seconds >= Punch.ends(gun.cooldown) then
-		show(block, Punch.REST, -Vector3.zAxis)
-		forget(block)
+		show(block, Punch.REST, -Vector3.zAxis, longest)
+		swings[block] = nil
 		return
 	end
 	local from = Barrel.base(block)
@@ -130,7 +135,15 @@ function Arms.move(block: BasePart, aim: Vector3?)
 	local upright = block.CFrame * uprightOf(block)
 	local toward = if distance < 1 then -Vector3.zAxis else upright:VectorToObjectSpace(way.Unit)
 	toward = Barrel.shown(toward, if typeof(reach) == "number" then reach else 0)
-	show(block, Punch.pose(seconds, gun.cooldown, distance), toward)
+	show(block, Punch.pose(seconds, gun.cooldown, distance), toward, longest)
+end
+
+-- Turns everything that `move` worked out. Call this once all arms of a mech have moved.
+function Arms.settle()
+	for joint, to in turned do
+		joint.C0 = to
+	end
+	table.clear(turned)
 end
 
 -- A punch hit something at this spot, so the fist goes there.

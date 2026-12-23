@@ -53,9 +53,9 @@ function ArmSkin.joints(pose: Punch.Pose, way: Vector3, upright: CFrame): (CFram
 		CFrame.new(FORWARD * pose.out) * bend(WRIST, pose.wrist - rest.wrist)
 end
 
--- Where the middle of a rod goes that is as long as the hand has slid `out`, seen from the forearm.
-function ArmSkin.rod(out: number): CFrame
-	local middle = WRIST + FORWARD * out / 2
+-- Where the middle of a rod of this length goes that ends in the hand, which has slid `out`, seen from the forearm.
+function ArmSkin.rod(out: number, length: number): CFrame
+	local middle = WRIST + FORWARD * (out - length / 2)
 	return CFrame.lookAt(middle, middle + FORWARD, Vector3.xAxis)
 end
 
