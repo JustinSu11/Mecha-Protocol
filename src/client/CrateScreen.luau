@@ -35,6 +35,8 @@ local REFRESH_EVERY = 0.2
 -- Cheapest first. The last two are the Robux crates, which only hold their place until they have products.
 local ORDER = { "Rustbox", "Lockbox", "Warden", "Doomsday", "Contraband", "Kingpin" }
 local SMALL_ROW = 32
+-- The room for a chance in such a row, and the narrowest list where the longest name still fits with its grade behind it.
+local CHANCE_WIDTH, NAMES_WIDTH = 64, 270
 -- The most ways to buy one Robux crate, such as 1, 5 or 10 at once.
 local MOST_OFFERS = 3
 -- The names of the smaller sizes. The biggest has the red BEST ribbon and says how many it holds.
@@ -248,10 +250,11 @@ function CrateScreen.start()
 	-- The odds are those of the next crate, so they change with the counter and the mark.
 	local function showOdds(id: string?)
 		local held = workspace:GetAttribute("HeldParts")
+		local isNarrow = TvScale.size(panel).X < NAMES_WIDTH
 		local wanted = ""
 		if id then
 			local dry, mark = chase(Crates.list[id])
-			wanted = `{id} {choice} {dry} {mark} {held}`
+			wanted = `{id} {choice} {dry} {mark} {held} {isNarrow}`
 		end
 		if wanted == oddsShown then
 			return
@@ -295,13 +298,16 @@ function CrateScreen.start()
 			for _, chance in chances do
 				local part = Parts.list[chance.id]
 				order += 1
-				local row = Ui.row(panel, order)
+				local row = Ui.row(panel, order, CHANCE_WIDTH)
 				row.button.AutoButtonColor = false
 				row.button.Size = UDim2.new(1, 0, 0, SMALL_ROW)
 				row.title.TextSize = 15
+				row.title.TextColor3 = Ui.gradeColor(part.grade)
 				row.stripe.BackgroundColor3 = Ui.gradeColor(part.grade)
 				row.value.TextColor3 = Ui.colors.bone
-				Ui.fillRow(row, `{part.name} ({Grades.names[part.grade]})`, "", percent(chance.percent))
+				-- On a small phone the grade is only in the color, because the name matters more.
+				local text = if isNarrow then part.name else `{part.name} ({Grades.names[part.grade]})`
+				Ui.fillRow(row, text, "", percent(chance.percent))
 				table.insert(oddsItems, row.button)
 			end
 		end
