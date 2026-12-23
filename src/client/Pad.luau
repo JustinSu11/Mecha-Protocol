@@ -12,8 +12,9 @@ local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local Pad = {}
 
--- `head` is its heading, `close` its close button, which a page may show outside the heading, `back` what B does, and `first` finds where a controller starts. `openedAt` counts up with every
--- window that opens, and is nil while this one is closed.
+-- `head` is its heading, and `close` its close button, which a page may show outside the heading. `back` is what B does,
+-- and `first` finds where a controller starts. `openedAt` counts up with every window that opens, and is nil while this
+-- one is closed.
 type Window = {
 	frame: GuiObject,
 	head: GuiObject?,
