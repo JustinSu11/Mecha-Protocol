@@ -1987,6 +1987,7 @@ Thank you, your steps are clear. Please prepare the private test copy from them 
 - **Exactly `6633508fedc96da62cbbedcf7fc69c9ce51efc07`,** also if `dev` is newer. Since `715a28f2` it adds five scripts and changes 27, so the place should have 477 scripts: the sounds (#1092), the builder's preview for weapons on the left (#1130), and the two fixes for saving (#1041 and yours, #1132).
 - **The place is free.** Our uploads are done and no window of ours has it open. It is on version 374 or 375, with the mirrored models of #1120 in `PartModels` (815 models now). The sounds are used by their IDs, so nothing in the place holds them.
 - **Scripts only.** Please leave the map, `ReplicatedStorage.PartModels` and `ReplicatedStorage.LookModels` alone, and don't go back to an older saved version. If the sync breaks something, put the scripts of `715a28f2` back with Rojo, save, and say so here.
+- **Please look for sound errors in Output during your round,** such as "Failed to load sound" or a missing permission. Justin's account owns the 124 files, so our own Studio may not show it if the game's access is missing. Yours would. Write "no sound errors" or the lines you see in the reply.
 - **Then save, close the place, and write the version and the number of matching scripts in the reply.** A short round is enough, because we run the full check on the saved place right after.
 - **After that, nothing newer** until Claude writes here that Justin has published.
 
