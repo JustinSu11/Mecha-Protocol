@@ -38,12 +38,13 @@ BotBuilds.list = {
 		{ id = "JunkFrame", parent = 1, cell = { x = 1, y = 0, z = 0 }, face = 4 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -2, y = -1, z = 0 }, face = 3 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 1, z = 0 }, face = 1 },
-		{ id = "JunkFist", parent = 1, cell = { x = -1, y = -1, z = -2 }, face = 5 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = -1, z = 1 }, face = 6 },
 		{ id = "JunkLeg", parent = 2, cell = { x = 2, y = -2, z = 0 }, face = 2 },
 		{ id = "JunkLeg", parent = 3, cell = { x = -3, y = -2, z = 0 }, face = 2 },
 		{ id = "JunkCannon", parent = 4, cell = { x = 1, y = 2, z = 0 }, face = 4 },
 		{ id = "JunkMachineGun", parent = 4, cell = { x = -2, y = 2, z = 0 }, face = 3, turn = 2 },
+		{ id = "JunkFist", parent = 2, cell = { x = 3, y = 0, z = 0 }, face = 4 },
+		{ id = "JunkFist", parent = 3, cell = { x = -4, y = 0, z = 0 }, face = 3 },
 	},
 	-- A car with two scatterguns.
 	{

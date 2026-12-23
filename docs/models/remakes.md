@@ -60,6 +60,17 @@ A type has the same outline in all six grades, so that players know it at once. 
 
 Each has one model of 8,961 to 9,034 triangles in 5 meshes, for close up and for far away. **Not done:** seeing them in Studio.
 
+## Punching arms
+
+![The game models of the twelve arms: grades 1 to 6 on top, 7 to 12 below with their effects](remade-arms.jpg)
+
+These are the fists of all twelve grades, remade as whole arms with a shoulder, an elbow and a hand. Justin approved the Meteor arm (`ExtinctionFist`) on 2026-12-22, and the review loop passed the others. The arms of grades 1 to 6 look like their grade's name and have no effect, like the guns above. All six share one outline: a drum with a pauldron at the shoulder, a slim upper arm, a forearm that gets much wider toward the wrist, and a huge fist with four fingers and a thumb.
+
+- An arm has 7 meshes in grades 1 to 6 and 10 to 15 above, named after the piece they bend with, such as `Primary.Fore`. `build.py` also writes `<ID>Left` and, from grade 7 up, `<ID>LeftFull`: the mirror image for the left side of a mech.
+- **The effect bends too.** `hangs` in a scene says on which piece something sits, and `ShowpieceKit.mirror` turns the scene around for the left arm.
+- **Seen in Studio by day, in a local copy:** all twelve. They punch and hit from both sides, and the pieces and glows stay together while they bend. Earthshaker and Final Blow reach up to 1.5 studs past their block.
+- **Not done:** night, a phone, and a target that moves. The frame rate with 32 mechs with two arms each is in PR 893.
+
 The [ram plates, shields, EMP and blink parts](remakes-defense.md) have a page of their own.
 
 **Seen in Studio by day, in a local copy:** the first six and eleven more. Belts, wheels, fans, flames and shots work. Gold looks like mustard, pale steam and thin air can't be seen, and lamps that take turns have to go dark themselves (`tint` of a scene). **Not done:** a phone, and the frame rate with 32 mechs in these parts.

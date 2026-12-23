@@ -17,7 +17,7 @@ local function loaded(name: string)
 					return storage
 				end,
 			},
-			-- Only `Barrel` and `Upright` need the stand-ins too. The rest loads as it is.
+			-- Only `ArmSkin`, `Barrel` and `Upright` need the stand-ins too. The rest loads as it is.
 			require = function(path: string)
 				return modules[path] or (require)(string.gsub(path, "^%./", "../src/shared/"))
 			end,
@@ -29,6 +29,7 @@ local function loaded(name: string)
 		},
 	})()
 end
+modules["./ArmSkin"] = loaded("ArmSkin")
 modules["./Barrel"] = loaded("Barrel")
 modules["./Upright"] = loaded("Upright")
 local PartBlock = loaded("PartBlock")
