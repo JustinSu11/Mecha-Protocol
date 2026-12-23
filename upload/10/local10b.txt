@@ -1,0 +1,26 @@
+24 parts, 24 models, 204 meshes
+movement JunkReverseLeg
+movement JunkSkateLeg
+movement JunkThruster
+movement JunkHoverStabilizer
+movement SalvageReverseLeg
+movement SalvageSkateLeg
+movement SalvageThruster
+movement SalvageHoverStabilizer
+movement StreetReverseLeg
+movement StreetSkateLeg
+movement StreetThruster
+movement StreetHoverStabilizer
+movement RiotReverseLeg
+movement RiotSkateLeg
+movement RiotThruster
+movement RiotHoverStabilizer
+movement MilitaryReverseLeg
+movement MilitarySkateLeg
+movement MilitaryThruster
+movement MilitaryHoverStabilizer
+movement SiegeReverseLeg
+movement SiegeSkateLeg
+movement SiegeThruster
+movement SiegeHoverStabilizer
+NAMES = { "JunkReverseLeg", "JunkSkateLeg", "JunkThruster", "JunkHoverStabilizer", "SalvageReverseLeg", "SalvageSkateLeg", "SalvageThruster", "SalvageHoverStabilizer", "StreetReverseLeg", "StreetSkateLeg", "StreetThruster", "StreetHoverStabilizer", "RiotReverseLeg", "RiotSkateLeg", "RiotThruster", "RiotHoverStabilizer", "MilitaryReverseLeg", "MilitarySkateLeg", "MilitaryThruster", "MilitaryHoverStabilizer", "SiegeReverseLeg", "SiegeSkateLeg", "SiegeThruster", "SiegeHoverStabilizer" }
