@@ -189,7 +189,12 @@ assert(not body.CanQuery and not body.CanCollide and body.Massless and not body.
 FullSkin.take(cover)
 assert(light.Transparency == 0 and root.Transparency == 1, "The light model doesn't come back as it was")
 assert(not block:FindFirstChild("FullSkin"), "The full model stays")
-models:FindFirstChild(`{ID}Full`):Destroy()
+local whole = models:FindFirstChild(`{ID}Full`)
+local whatHolds = whole.PrimaryPart
+whole.PrimaryPart = nil
+assert(not FullSkin.has(ID) and FullSkin.put(block, block.Skin) == nil, "A model without its middle counts as there")
+whole.PrimaryPart = whatHolds
+whole:Destroy()
 assert(
 	not FullSkin.has(ID) and FullSkin.put(block, block.Skin) == nil and light.Transparency == 0,
 	"A place without it"
@@ -289,4 +294,24 @@ modelOf(
 isClient = false
 local ram = PartBlock.create(RAM, 1, CFrame.new())
 assert(FullSkin.put(ram, ram:FindFirstChild("Skin") or Instance.new("Model")), "The clock of the ram plate never moves")
+-- The rotor of a drone has a joint of its own, which src/client/Walk.luau finds as `Fan1` and turns, whether or not the scene of
+-- the part moves other pieces too. In Studio on 2026-12-22 the rotor stood still, because only tracks and pads got that joint.
+for _, id in { "JunkDrone", "SalvageDrone", "RiotDrone" } do
+	modelOf(id, {
+		{ name = "Body_Primary", channel = "Primary", at = FOOT },
+		{ name = "Body_Accent.Fan", channel = "Accent", at = HEAD },
+	})
+	models:FindFirstChild(id):FindFirstChild("Accent"):FindFirstChild("Body_Accent.Fan"):SetAttribute("Fan", true)
+	local drone = PartBlock.create(id, 1, CFrame.new())
+	local link = drone:FindFirstChild("Fan1")
+	assert(link and link:IsA("ObjectValue") and link.Value, `The rotor of the {id} can't turn`)
+	assert(link.Value.Part1 == piece(drone.Skin, "Accent", "Accent.Fan"), `Another piece of the {id} turns`)
+	assert(isAt(link.Value:GetAttribute("Rest").Position, HEAD), `The rotor of the {id} turns about the wrong point`)
+	-- The rest of the model holds on without it.
+	assert(piece(drone.Skin, "Primary", "Primary"):FindFirstChild("Hold"), `The body of the {id} hangs on nothing`)
+end
+-- A drone without a rotor still gets a joint for each piece that its scene moves.
+modelOf("ColossusDrone", { { name = "Body_Primary", channel = "Primary", at = FOOT } })
+local still = PartBlock.create("ColossusDrone", 1, CFrame.new())
+assert(not still:FindFirstChild("Fan1") and piece(still.Skin, "Primary", "Primary"):FindFirstChild("Hold"), "No joint")
 print("ok: showpieces stand upright on every side, and the full model covers the light one up close")

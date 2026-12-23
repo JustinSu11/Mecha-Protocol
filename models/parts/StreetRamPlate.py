@@ -7,9 +7,8 @@ PAINTS = dict(Primary="#3f9fd6", Secondary="#262c35", Accent="#8f98a3", Hardware
 MESHES = {
     "Detail.HaloA": [("pinion", None)],
     "Primary": [("*", ("Primary",))],
-    "Secondary": [("*", ("Secondary", "Foam", "Hardware", "Void"))],
+    "Secondary": [("*", ("Secondary", "Foam", "Hardware", "Void", "Detail", "Ivory", "Rock"))],
     "Accent": [("*", ("Accent", "Gold", "Copper", "Red"))],
-    "Detail": [("*", ("Detail", "Ivory", "Rock"))],
     "Glow": [("*", ("Glow",))],
 }
 GLOW = "#ffffff"

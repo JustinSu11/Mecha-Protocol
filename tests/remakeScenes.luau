@@ -79,6 +79,14 @@ for id, scene in remakes do
 	end
 	assert(pictures <= 40, `{id} has {pictures} soft pictures in the air`)
 
+	-- In Studio on 2026-12-22, thin lightning made of dots looked like strings of beads.
+	if id:find("Emp$") or id:find("Blink$") or id:find("Shield$") or id:find("RamPlate$") then
+		for _, band in scene.bands or {} do
+			local isLightning = band.isOut and math.max(band.wide[1], band.wide[2]) <= 0.35
+			assert(not isLightning or band.solid, `{id} has lightning made of dots`)
+		end
+	end
+
 	-- Every mesh it moves is one that its Blender script builds.
 	local script = fs.readFile(`models/parts/{id}.py`)
 	for mesh, bone in scene.meshes or {} do
@@ -90,6 +98,8 @@ for id, scene in remakes do
 		for i = 1, 3 do
 			assert(math.abs(lamp.at[i]) <= size[i] / 2 + 2, `{id} has a lamp far outside`)
 		end
+		-- From 2.5 on, lamps threw hard spots on the ground and the mech by day in Studio.
+		assert(lamp.bright < 2, `{id} has a lamp of {lamp.bright}, too bright by day`)
 	end
 end
 
@@ -178,6 +188,12 @@ for first = 1, #order, 8 do
 		for mesh, joint in made.joints do
 			assert(joint.C0 == CFrame.new(0, 0, -3), `{id}: {mesh} stays moved`)
 		end
+	end
+end
+-- In Studio on 2026-12-22 the lamps of two special weapons colored the whole block next to them.
+for _, scene in require("../src/shared/RemakeSpecials") do
+	for _, lamp in scene.lamps do
+		assert(lamp.reach <= 12, `The lamp of {scene.ID} reaches too far over the mech`)
 	end
 end
 print("ok: the effects of the remade parts")

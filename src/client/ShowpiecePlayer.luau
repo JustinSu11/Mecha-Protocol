@@ -163,7 +163,7 @@ local function bandOf(look: ShowpieceKit.Band, colors: ShowpieceKit.Colors, hold
 	made.Width0, made.Width1 = look.wide[1], look.wide[2]
 	made.Color = ColorSequence.new(rgb(colors[look.color]))
 	made.Transparency = NumberSequence.new(look.clear[1], look.clear[2])
-	made.Texture, made.TextureMode = PICTURES.Dot, Enum.TextureMode.Stretch
+	made.Texture, made.TextureMode = if look.solid then "" else PICTURES.Dot, Enum.TextureMode.Stretch
 	made.TextureLength, made.TextureSpeed = look.dots, look.runs
 	made.Brightness, made.LightEmission, made.LightInfluence = look.bright, look.shines, 0
 	made.Segments = 12
@@ -278,16 +278,19 @@ local function looseOf(scene: ShowpieceKit.Scene, skin: Model): { Loose }
 	return found
 end
 
--- Hangs another model on a bone. A place that doesn't have the model yet shows the part without it.
+-- Hangs another model on a bone. A place that doesn't have the whole model yet shows the part without it. An error here would
+-- leave every part after this one without its effect.
 local function addProp(prop: ShowpieceKit.Prop, skin: Model, holder: Part, loose: { Loose })
 	local models = ReplicatedStorage:FindFirstChild("PartModels")
 	local template = models and models:FindFirstChild(prop.model)
 	if not template or not template:IsA("Model") then
 		return
 	end
+	local root = template.PrimaryPart
+	if not root then
+		return
+	end
 	local made = template:Clone()
-	local root = made.PrimaryPart
-	assert(root, `{prop.model} has no PrimaryPart`)
 	FullSkin.paintLike(made, skin)
 	local place = CFrame.new(vector(prop.at)) * CFrame.Angles(prop.lean[1], prop.lean[2], prop.lean[3])
 	-- The root moves in the loop below too.

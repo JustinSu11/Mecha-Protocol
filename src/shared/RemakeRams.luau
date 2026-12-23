@@ -700,7 +700,7 @@ local function continentSplitter(): ShowpieceKit.Scene
 	return made
 end
 
-return {
+return SceneTools.clean({
 	snowplow(),
 	bullBar(),
 	roadGrader(),
@@ -712,4 +712,4 @@ return {
 	meteorPlow(),
 	judgment(),
 	continentSplitter(),
-}
+})

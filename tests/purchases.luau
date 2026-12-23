@@ -23,7 +23,8 @@ for id, product in Products.list do
 	local count = product.count
 	assert(id > 0 and id % 1 == 0 and count >= 1 and count % 1 == 0, `Product {id} has a bad number`)
 	if product.kind == "Crate" then
-		assert(Crates.list[product.id] and Crates.list[product.id].paid, `Product {id} isn't a Robux crate`)
+		-- All six crates have Robux prices, also the ones that Scrap buys.
+		assert(Crates.list[product.id], `Product {id} isn't a crate`)
 		assert(count == 1 or count == 3 or count == 10, `Product {id} isn't a bundle of 1, 3 or 10`)
 	elseif product.kind == "Palette" then
 		assert(shopPalettes[product.id] and count == 1, `Product {id} isn't a palette from the shop`)
@@ -60,6 +61,45 @@ for id, product in Products.list do
 			assert(count == 1 and #Products.offers("Part", product.id) > 0, `Deal {id} has no normal product`)
 		end
 	end
+end
+
+-- Everything docs/DESIGN.md sells for Robux has a product, and a gift version where it can be a gift.
+local function has(kind: Products.Kind, id: string, count: number, isGift: boolean): boolean
+	for _, product in Products.list do
+		if
+			product.kind == kind
+			and product.id == id
+			and product.count == count
+			and (product.gift == true) == isGift
+		then
+			return true
+		end
+	end
+	return false
+end
+for _, id in { "Rustbox", "Lockbox", "Warden", "Doomsday", "Contraband", "Kingpin" } do
+	for _, count in { 1, 3, 10 } do
+		assert(
+			has("Crate", id, count, false) and has("Crate", id, count, true),
+			`{count} {id} can't be bought or given`
+		)
+	end
+end
+for _, kind in { "StarterPack", "MechSlot", "Overtime", "SeasonPass", "SeasonSkip" } :: { Products.Kind } do
+	assert(has(kind, "", 1, false) and has(kind, "", 1, true), `{kind} can't be bought or given`)
+end
+for _, id in { "Scrap", "XP" } do
+	assert(has("ServerBoost", id, 1, false), `The {id} boost can't be bought`)
+end
+assert(has("Clan", "", 1, false) and has("Banner", "Wreck", 1, false) and has("SeasonSkip", "", 10, false))
+for _, pack in Packs.list do
+	assert(has("Pack", pack.id, 1, false), `The pack {pack.id} can't be bought`)
+end
+for id in SOLD_FINISHES do
+	assert(has("Finish", id, 1, false), `The finish {id} can't be bought`)
+end
+for id, isInShop in shopPalettes do
+	assert(has("Palette", id, 1, false) == isInShop, `The palette {id} is wrong in the shop`)
 end
 
 -- The shop lists the ways to buy a crate from the smallest to the largest. These products are only for this test.
@@ -201,9 +241,9 @@ for _, case in
 do
 	assert(Purchases.isAllowed(newSave(), advent, case[1]) == case[2], `Advent at {case[1]}`)
 end
-Products.list[906] = { kind = "Finish", id = "Foil", count = 1, to = "2020-01-01" }
-Products.list[907] = { kind = "Finish", id = "Foil", count = 1, gift = true }
-assert(#Products.offers("Finish", "Foil") == 0, "The shop offers an old item, or a gift as the player's own")
+Products.list[906] = { kind = "Finish", id = "TestOnly", count = 1, to = "2020-01-01" }
+Products.list[907] = { kind = "Finish", id = "TestOnly", count = 1, gift = true }
+assert(#Products.offers("Finish", "TestOnly") == 0, "The shop offers an old item, or a gift as the player's own")
 
 -- The real answer to Roblox, with a pretend player and pretend saving.
 local service: { [string]: any } = {}
