@@ -1,6 +1,7 @@
 --!strict
 -- What a mech's foot does to the ground when it lands: a cloud of dust and a thud. It never shakes the view.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 
 local Stomp = {}
 
@@ -8,7 +9,7 @@ local Stomp = {}
 local FARTHEST = 700
 -- Puffs of dust from a walking step, and the most from a hard landing.
 local PUFFS, MOST_PUFFS = 10, 30
--- Plays until `ReplicatedStorage.Footstep` exists: Roblox's own landing sound, slowed down until it is deep.
+-- Plays until our own steps are uploaded: Roblox's own landing sound, slowed down until it is deep.
 local STAND_IN, STAND_IN_SPEED = "rbxasset://sounds/action_jump_land.mp3", 0.4
 local VOLUME, LOUDEST = 0.7, 2
 -- Full volume up to this many studs away.
@@ -54,6 +55,13 @@ local function dustAt(): (Attachment, ParticleEmitter)
 end
 
 local function thud(position: Vector3, force: number)
+	if GameSounds.has("Step") then
+		-- A harder one is a landing, which `MechSounds` plays once for all feet.
+		if force <= 1 then
+			GameSounds.play("Step", position, force)
+		end
+		return
+	end
 	local own = ReplicatedStorage:FindFirstChild("Footstep")
 	local sound: Sound
 	if own and own:IsA("Sound") then

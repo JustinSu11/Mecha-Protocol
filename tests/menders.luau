@@ -8,6 +8,7 @@ local now = 0
 local picture: () -> ()
 local lines: { [any]: true } = {}
 -- How often each effect played where a beam meets a plate.
+local hums: { string } = {}
 local sparks: { [string]: number } = {}
 -- Only a gun with a model has a muzzle of its own.
 local shared = {
@@ -51,6 +52,9 @@ local Menders = luau.load(fs.readFile("src/client/Menders.luau"), {
 						play = function(name: string)
 							sparks[name] = (sparks[name] or 0) + 1
 							return true
+						end,
+						keep = function(name: string, _, _, share: number)
+							table.insert(hums, `{name} {share}`)
 						end,
 					}
 				end,
@@ -125,10 +129,12 @@ for _ = 1, 10 do
 end
 assert(Menders.target("healer") == "squadmate" and Menders.target("squadmate") == nil)
 local thick = only().Size.X
+assert(#hums == 40 and hums[1] == "RepairBeam 1", "The beam hums as long as it is on")
 assert(sparks.Mend == 10, "Every pulse that heals sparks where it meets the plate")
 
 -- The slowest beam goes dark between its pulses, but the healer can still read about it.
 pass(0.5)
+assert(#hums == 40, "A beam that is off still hums")
 assert(only().Transparency == 1 and Menders.target("healer") == "squadmate")
 pass(1)
 assert(next(lines) == nil and Menders.target("healer") == nil, "A beam stays after the trigger is let go")

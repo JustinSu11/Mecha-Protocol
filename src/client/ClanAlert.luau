@@ -7,6 +7,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Clans = require(Shared:WaitForChild("Clans"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local ClanLink = require(script.Parent:WaitForChild("ClanLink"))
+local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local InviteAlert = require(script.Parent:WaitForChild("InviteAlert"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
@@ -25,6 +26,7 @@ function ClanAlert.start(tagColor: string, onJoined: () -> ())
 	local no, join = alert.no, alert.join
 
 	local shown: string? = nil
+	local heard: string? = nil
 	-- The clan whose answer is on its way, and a problem to show in place of who asked.
 	local answering: string? = nil
 	local problem: string? = nil
@@ -47,6 +49,11 @@ function ClanAlert.start(tagColor: string, onJoined: () -> ())
 		if not card.Visible then
 			card.Visible = true
 			ShopUi.pop(card)
+		end
+		-- Not again when the card comes back after a window closed.
+		if heard ~= invite.clan then
+			heard = invite.clan
+			GameSounds.play("Invite")
 		end
 		-- The alerts of the server stand below it. See Hud.
 		gui:SetAttribute("Bottom", card.Position.Y.Offset + card.Size.Y.Offset)

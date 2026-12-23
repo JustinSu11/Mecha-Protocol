@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Ability = require(Shared:WaitForChild("Ability"))
 local FightFeel = require(Shared:WaitForChild("FightFeel"))
+local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local Menders = require(script.Parent:WaitForChild("Menders"))
 local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
@@ -99,25 +100,36 @@ function FightFeedback.start()
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
 	local watched: Instance? = nil
-	local dealt, power = 0, 1
+	local dealt, power, kills = 0, 1, 0
+	local beat: number? = nil
 	local counted, markUntil, countUntil = 0, 0, 0
 	local flash = 0
 	RunService.PreRender:Connect(function(step)
 		local now = os.clock()
 		local mech = mechs:FindFirstChild(name)
 		local nowDealt, nowPower = number(mech, "Dealt", 0), number(mech, "PowerLeft", 1)
+		local nowKills = number(mech, "Kills", 0)
 		-- A new mech starts from its own numbers, so nothing flashes when one is swapped for another.
 		if mech ~= watched then
-			watched, dealt, power = mech, nowDealt, nowPower
+			watched, dealt, power, kills = mech, nowDealt, nowPower, nowKills
 		end
 		if nowDealt > dealt then
 			counted += nowDealt - dealt
 			markUntil, countUntil = now + MARK_FOR, now + COUNT_FOR
+			GameSounds.play("HitMark")
 		end
 		if nowPower < power then
 			flash = math.max(flash, FightFeel.flash(power - nowPower))
 		end
-		dealt, power = nowDealt, nowPower
+		if nowKills > kills then
+			GameSounds.play("Kill")
+		end
+		dealt, power, kills = nowDealt, nowPower, nowKills
+		local nowBeat = if mech then FightFeel.beat(nowPower, now) else nil
+		if nowBeat and nowBeat ~= beat then
+			GameSounds.play("LowPower")
+		end
+		beat = nowBeat
 
 		flash = FightFeel.fade(flash, step)
 		local strength = math.max(flash, if mech then FightFeel.pulse(nowPower, now) else 0)

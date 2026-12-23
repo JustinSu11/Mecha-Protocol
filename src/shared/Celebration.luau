@@ -6,11 +6,12 @@ local Vfx = require("./Vfx")
 
 local Celebration = {}
 
-Celebration.LAND, Celebration.BURST, Celebration.ENDS = 0.42, 2, 5
+-- It lands, starts to rattle, bursts, and the show ends.
+Celebration.LAND, Celebration.RATTLE, Celebration.BURST, Celebration.ENDS = 0.42, 0.75, 2, 5
 -- Thanking for a purchase has no crate to drop, so it starts later in the same show and ends sooner.
 Celebration.THANKS_FROM, Celebration.THANKS_END = 1, 4.2
--- When it starts to rattle, and when the light starts to fade and has faded.
-local RATTLE, FADE_FROM, FADE_TO = 0.75, 3.7, 4.8
+-- When the light starts to fade and has faded.
+local FADE_FROM, FADE_TO = 3.7, 4.8
 -- How far a loose lid lifts while the crate rattles, as a share of its way.
 local LOOSE = 0.045
 
@@ -60,7 +61,7 @@ end
 
 -- How much the crate strains to open, from 0 to 1. Nothing is left of it once it burst.
 function Celebration.charge(now: number): number
-	return if now < Celebration.BURST then smooth(RATTLE, Celebration.BURST, now) else 0
+	return if now < Celebration.BURST then smooth(Celebration.RATTLE, Celebration.BURST, now) else 0
 end
 
 -- How far the lid is open. It swings a little too far and settles at 1.

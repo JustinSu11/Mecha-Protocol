@@ -5,6 +5,7 @@ local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local rb = require("@lune/roblox")
 local Celebration = require("../src/shared/Celebration")
+local GameSound = require("../src/shared/GameSound")
 local Crates = require("../src/shared/Crates")
 local Vfx = require("../src/shared/Vfx")
 
@@ -90,11 +91,25 @@ local storage = rb.Instance.new("ReplicatedStorage")
 local settings = { ReducedMotionEnabled = false }
 local input = { PreferredInput = rb.Enum.PreferredInput.KeyboardAndMouse }
 local shown = 0
-local modules = { Celebration = Celebration, Bursts = {
-	show = function()
-		shown += 1
-	end,
-} }
+local heard: { string } = {}
+local modules = {
+	Celebration = Celebration,
+	GameSound = GameSound,
+	Bursts = {
+		show = function()
+			shown += 1
+		end,
+	},
+	GameSounds = {
+		play = function(name: string)
+			table.insert(heard, name)
+			return true
+		end,
+		stop = function(name: string)
+			table.insert(heard, `no {name}`)
+		end,
+	},
+}
 local environment = {
 	game = {
 		GetService = function(_, name: string): any
@@ -164,15 +179,26 @@ for _, device in { "PC", "Phone", "Still" } do
 	settings.ReducedMotionEnabled = device == "Still"
 	for _, grade in { 1, 4, 7, 12 } do
 		shown = 0
+		table.clear(heard)
 		local burst = CrateBurst.build(rb.CFrame.new(50, 20, -70), 8, grade, rb.Color3.new(1, 0.2, 0.2), 1)
 		for frame = 0, 300 do
 			burst.update(frame / 60)
 		end
 		most[device] = #world.CrateBurst:GetChildren()
 		assert(shown == 2, "the landing and the burst each show once")
+		local opens = { [1] = 1, [4] = 2, [7] = 3, [12] = 4 }
+		assert(table.concat(heard, " ") == `CrateLand CrateRattle CrateOpen{opens[grade]}`, table.concat(heard, " "))
 		burst.destroy()
 		assert(not world:FindFirstChild("CrateBurst") and #terrain:GetChildren() == 0, "something was left behind")
 	end
 end
+-- Thanking for a purchase starts later, without a crate that lands or rattles. One that is skipped stops rattling.
+table.clear(heard)
+local thanks = CrateBurst.build(rb.CFrame.new(50, 20, -70), 8, 1, rb.Color3.new(1, 0.2, 0.2), 1)
+for frame = 60, 90 do
+	thanks.update(frame / 60)
+end
+thanks.destroy()
+assert(table.concat(heard, " ") == "no CrateRattle", table.concat(heard, " "))
 assert(most.Phone < most.PC and most.Still < most.PC, "a phone and less motion get fewer pieces")
 print("ok: four strengths by rarity, shut until the burst, and over after 5 seconds")

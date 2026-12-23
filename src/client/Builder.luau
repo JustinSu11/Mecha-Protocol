@@ -34,6 +34,7 @@ local BuilderPaint = require(script.Parent:WaitForChild("BuilderPaint"))
 local BuilderStage = require(script.Parent:WaitForChild("BuilderStage"))
 local BuilderUi = require(script.Parent:WaitForChild("BuilderUi"))
 local Draft = require(script.Parent:WaitForChild("Draft"))
+local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local MissingPanel = require(script.Parent:WaitForChild("MissingPanel"))
@@ -495,7 +496,9 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			say(if back then "Nothing to undo." else "Nothing to redo.")
 			return
 		end
+		local before = #build
 		build = history.now
+		GameSounds.play(if #build > before then "Place" elseif #build < before then "Remove" else "Turn")
 		spots = MechLayout.place(build)
 		message, armed = "", nil
 		refresh()
@@ -509,6 +512,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			return
 		end
 		change(changed)
+		GameSounds.play("Remove")
 	end
 
 	local function setTool(wanted: BuilderUi.Tool)
@@ -544,11 +548,13 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			return
 		end
 		turn = (turn + 1) % 4
+		GameSounds.play("Turn")
 		showTarget()
 	end
 
 	local function setMirror()
 		mirror = not mirror
+		GameSounds.play("Turn")
 		message = ""
 		refresh()
 	end
@@ -558,6 +564,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		local limit = 2 * BuildRules.MAX_CELL
 		mirrorLine = math.clamp(mirrorLine + by, -limit, limit)
 		mirror = true
+		GameSounds.play("Turn")
 		say(if mirrorLine == 0 then "The mirror runs through the middle." else "The mirror moved.")
 		refresh()
 	end
@@ -570,6 +577,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		local painted = painter.apply(build, index)
 		local twin = if mirror then BuildEdit.twin(build, spots, index, mirrorLine) else nil
 		change(if twin then painter.apply(painted, twin) else painted)
+		GameSounds.play("Paint")
 	end
 
 	local function sweep()
@@ -596,6 +604,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		end
 		swept = placed
 		change(BuildEdit.commit(build, id, steps))
+		GameSounds.play("Place")
 	end
 
 	-- The main click or tap.
@@ -622,6 +631,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			local changed = BuildEdit.commit(build, picked, steps)
 			if changed ~= build then
 				change(changed)
+				GameSounds.play("Place")
 			end
 		else
 			-- A tap on nothing puts the waiting part away.
@@ -638,6 +648,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		if tool == "Paint" then
 			-- Robocraft's paint tool colored the whole robot with the other button.
 			change(painter.applyAll(build))
+			GameSounds.play("Paint")
 		elseif index then
 			removeAt(index)
 		end
@@ -676,6 +687,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	local function spin(by: number)
 		if tool == "Build" and picked then
 			turn = (turn + by) % 4
+			GameSounds.play("Turn")
 			showTarget()
 		end
 	end
@@ -876,9 +888,11 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		end,
 		all = function()
 			change(painter.applyAll(build))
+			GameSounds.play("Paint")
 		end,
 		resetAll = function()
 			change(BuildEdit.resetAll(build))
+			GameSounds.play("Paint")
 			say("Every part has its own colors back. Undo brings the paint back.")
 		end,
 		say = say,

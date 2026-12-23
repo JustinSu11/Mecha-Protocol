@@ -148,7 +148,12 @@ local function touched(mech: Model, block: BasePart, other: BasePart)
 		)
 	end
 	if hardest > 0 then
-		clashes:FireAllClients(spot, hardest)
+		-- A blade cuts, and anything else crashes. Every device plays another sound for it.
+		local isCut = if Parts.jobs[block.Name] == "Blade"
+			then block
+			elseif Parts.jobs[other.Name] == "Blade" then other
+			else nil
+		clashes:FireAllClients(spot, hardest, if isCut then isCut.Name else nil)
 	end
 	for _, hit in hits do
 		if hit.damage > 0 then

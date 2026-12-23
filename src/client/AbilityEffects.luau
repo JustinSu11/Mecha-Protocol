@@ -6,7 +6,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Ability = require(Shared:WaitForChild("Ability"))
+local Parts = require(Shared:WaitForChild("Parts"))
 local Bursts = require(script.Parent:WaitForChild("Bursts"))
+local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local LookShows = require(script.Parent:WaitForChild("LookShows"))
 
 local AbilityEffects = {}
@@ -40,16 +42,18 @@ local function middleOf(place: Place): Vector3
 	return place.pivot * place.middle
 end
 
-local function carried(mech: Model)
-	local ids = {}
+-- The ID of the mech's part with an ability. A valid build has at most one.
+local function carried(mech: Model): string?
 	for _, block in mech:GetChildren() do
-		table.insert(ids, block.Name)
+		if Ability.of({ block.Name }) then
+			return block.Name
+		end
 	end
-	return Ability.of(ids)
+	return nil
 end
 
 -- `from` is where its pivot was before the jump.
-local function blink(mech: Model, from: CFrame, middle: Vector3, height: number)
+local function blink(mech: Model, id: string, from: CFrame, middle: Vector3, height: number)
 	task.wait(ARRIVES)
 	if not mech.Parent or mech:GetAttribute("Cloaked") == true then
 		return
@@ -58,21 +62,24 @@ local function blink(mech: Model, from: CFrame, middle: Vector3, height: number)
 	local scale = height / HEIGHT
 	Bursts.play("BlinkOut", UP + left, scale, { to = here, floor = Bursts.floor(left) })
 	Bursts.play("BlinkIn", UP + here, scale, { floor = Bursts.floor(here) })
+	GameSounds.voiced("Blink", id, mech, false, here)
 end
 
 local function used(mech: Model)
-	local ability, place = carried(mech), places[mech]
-	if not ability or not place then
+	local id, place = carried(mech), places[mech]
+	local ability = id and Parts.list[id].ability
+	if not id or not ability or not place then
 		return
 	end
 	if ability.name == "Blink" then
 		local from = mech:GetAttribute("BlinkFrom")
 		if typeof(from) == "CFrame" then
-			blink(mech, from, place.middle, place.height)
+			blink(mech, id, from, place.middle, place.height)
 		end
 	else
 		local middle = middleOf(place)
 		Bursts.play("Emp", UP + middle, ability.far / 200, { floor = Bursts.floor(middle) })
+		GameSounds.voiced("Emp", id, mech, false, middle)
 	end
 end
 
@@ -97,6 +104,7 @@ local function arc(mechs: Instance)
 		local offset =
 			Vector3.new(random:NextNumber(-0.4, 0.4), random:NextNumber(-0.3, 0.4), random:NextNumber(-0.4, 0.4))
 		Bursts.play("Jammed", UP + box * (size * offset), math.max(size.X, size.Y, size.Z) / 60)
+		GameSounds.play("Jammed", box * (size * offset))
 	end
 end
 
@@ -113,6 +121,10 @@ local function blast(explosion: Explosion)
 	end
 	if Bursts.play("Wreck", UP + at, height / HEIGHT, { floor = Bursts.floor(at) }) then
 		explosion.Visible = false
+	end
+	GameSounds.play("Explode", at)
+	if wreck and wreck.Name == tostring(Players.LocalPlayer.UserId) then
+		GameSounds.play("Wrecked")
 	end
 	if wreck then
 		LookShows.wreck(wreck, at, height / HEIGHT)
@@ -134,6 +146,7 @@ function AbilityEffects.start()
 				-- A part that broke off lies loose in the world. One that went with its mech is nowhere.
 				if block:IsA("BasePart") and block.Parent == workspace then
 					Bursts.play("Slug", UP + block.Position, 1)
+					GameSounds.play("PartBreak", block.Position)
 				end
 			end),
 		}

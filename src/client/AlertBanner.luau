@@ -1,6 +1,6 @@
 --!strict
 -- The small alerts in the top right corner of the hangar: someone pulled or fused a rare part, or paid for a boost for
--- the whole server, or the player earned a reward for the time they played. Above them stand the boosts that are on, with the time left. They make no sound. Built to the
+-- the whole server, or the player earned a reward for the time they played. Above them stand the boosts that are on, with the time left. Built to the
 -- "Hangar" frames under "Alerts and boosts" in docs/screens.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -9,12 +9,14 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AlertLayout = require(Shared:WaitForChild("AlertLayout"))
 local Crates = require(Shared:WaitForChild("Crates"))
 local EdgeColumn = require(Shared:WaitForChild("EdgeColumn"))
+local GameSound = require(Shared:WaitForChild("GameSound"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local MatchRewards = require(Shared:WaitForChild("MatchRewards"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local ServerBoost = require(Shared:WaitForChild("ServerBoost"))
 local TimeRewards = require(Shared:WaitForChild("TimeRewards"))
 local UiText = require(Shared:WaitForChild("UiText"))
+local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
@@ -31,7 +33,7 @@ local XP_COLOR = Color3.fromHex("5cc8ff")
 local BOOST_COLORS: { [ServerBoost.Kind]: Color3 } = { Scrap = Ui.colors.scrap, XP = XP_COLOR }
 
 -- `part` is shown as a small picture. Without one, `mark` stands there in big letters.
-type Alert = { text: string, detail: string, color: Color3, part: string?, mark: string, lasts: number }
+type Alert = { text: string, detail: string, color: Color3, part: string?, mark: string, lasts: number, sound: string? }
 type Shown = { frame: Frame, hideAt: number }
 
 -- Returns a function to call often. It takes whether the player is in a match, where alerts never show, whether alerts
@@ -122,6 +124,7 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 		panel.Position = UDim2.fromOffset(layout.width + layout.right, 0)
 		TweenService:Create(panel, TweenInfo.new(SLIDE_TIME, Enum.EasingStyle.Quad), { Position = UDim2.new() }):Play()
 		table.insert(shown, { frame = slot, hideAt = now + alert.lasts })
+		GameSounds.play(alert.sound or "Alert")
 	end
 
 	local function listen(name: string, heard: (...any) -> ())
@@ -158,6 +161,7 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 			part = partId,
 			mark = "",
 			lasts = if part.grade == #Grades.names then HIGHEST_SHOWN_FOR else SHOWN_FOR,
+			sound = GameSound.alert(part.grade),
 		})
 	end)
 	listen("SquadJoined", function(name: string, isHost: boolean)
@@ -217,6 +221,7 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 				color = if reward.crate then Ui.colors.rust else Ui.colors.scrap,
 				mark = tostring(reward.minutes),
 				lasts = SHOWN_FOR,
+				sound = "Reward",
 			})
 		end
 		table.clear(timeRewards)

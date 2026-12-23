@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local UiText = require(Shared:WaitForChild("UiText"))
+local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local InviteAlert = require(script.Parent:WaitForChild("InviteAlert"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
@@ -34,6 +35,7 @@ function SquadAlert.start()
 	-- The oldest is the one on the card.
 	local invites: { Invite } = {}
 	local isAnswering = false
+	local heard: Invite? = nil
 	local note, noteUntil = "", 0
 
 	local function update()
@@ -57,6 +59,11 @@ function SquadAlert.start()
 		if not card.Visible then
 			card.Visible = true
 			ShopUi.pop(card)
+		end
+		-- Not again when the card comes back after a window closed.
+		if heard ~= invite then
+			heard = invite
+			GameSounds.play("Invite")
 		end
 		alert.from.Text = if isNoted then note else "Invited you to their squad"
 		alert.from.TextColor3 = if isNoted then ShopUi.colors.short else ShopUi.colors.dim

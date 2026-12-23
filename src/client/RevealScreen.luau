@@ -12,6 +12,7 @@ local Parts = require(Shared:WaitForChild("Parts"))
 local PartCount = require(Shared:WaitForChild("PartCount"))
 local RevealLayout = require(Shared:WaitForChild("RevealLayout"))
 local Builder = require(script.Parent:WaitForChild("Builder"))
+local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
@@ -219,7 +220,9 @@ function RevealScreen.show(ids: { string }, from: string?, openAnother: (() -> (
 	-- Its size is only known while it shows.
 	shown.gui.Enabled = true
 	-- It only shows what the server already handed out.
-	UiSounds.play("Success")
+	if not GameSounds.has("Reveal") then
+		UiSounds.play("Success")
+	end
 	local layout = shown.place(if from then #kinds else 0)
 	for at, pad in shown.pads do
 		local id = kinds[at]
@@ -242,6 +245,9 @@ function RevealScreen.show(ids: { string }, from: string?, openAnother: (() -> (
 				(at - 1) * RISE_AFTER
 			)
 			TweenService:Create(pad.frame, rise, { Position = UDim2.fromOffset(spot.x, spot.y) }):Play()
+			task.delay((at - 1) * RISE_AFTER, function()
+				GameSounds.play("Reveal")
+			end)
 		end
 	end
 	shown.list.Visible = from ~= nil

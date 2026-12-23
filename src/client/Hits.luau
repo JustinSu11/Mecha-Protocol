@@ -1,16 +1,20 @@
 --!strict
 -- Shows where every shot ends: sparks for a small one, a blast for a heavy one, a burst with a ring as wide as its
 -- damage for a shell, and a black cloud for flak in the air. A shield ripples where a shot goes into it, and parts that
--- hit each other throw sparks. A mech that a shot hits rocks away from it. A gun whose grade has an effect of its own in
--- `ReplicatedStorage.GradeEffects` keeps that one.
+-- hit each other throw sparks. A mech that a shot hits rocks away from it. All of this is heard, too. A gun whose grade
+-- has an effect of its own in `ReplicatedStorage.GradeEffects` keeps that one.
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Barrel = require(Shared:WaitForChild("Barrel"))
+local Bubble = require(Shared:WaitForChild("Bubble"))
+local GameSound = require(Shared:WaitForChild("GameSound"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local Recoil = require(Shared:WaitForChild("Recoil"))
 local Vfx = require(Shared:WaitForChild("Vfx"))
 local Bursts = require(script.Parent:WaitForChild("Bursts"))
+local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local Missiles = require(script.Parent:WaitForChild("Missiles"))
 local Shells = require(script.Parent:WaitForChild("Shells"))
 local Shields = require(script.Parent:WaitForChild("Shields"))
@@ -46,6 +50,42 @@ local function hasOwn(id: string, grade: number): boolean
 		or (forGrade ~= nil and forGrade:FindFirstChild("Impact") ~= nil)
 end
 
+-- What a shot sounds like on whatever it hit, which is what it shows there. A shell that bursts is already heard, and
+-- plain ground stays silent.
+local function hear(
+	shot: Barrel.Shot,
+	stats: Parts.Gun,
+	name: string,
+	hit: RaycastResult,
+	ripples: boolean,
+	reaches: boolean
+)
+	local gun, block = shot.gun, hit.Instance
+	if block.Parent and block.Parent.Name == "Dome" then
+		GameSounds.play("DomeHit", hit.Position)
+		return
+	end
+	local mech = mechOf(block)
+	if not gun or not mech or mech == gun.Parent or stats.mend then
+		return
+	end
+	local damage = Recoil.shotDamage(stats)
+	if ripples then
+		GameSounds.play("ShieldHit", hit.Position, GameSound.hit(damage))
+	end
+	if reaches and name ~= "Burst" then
+		GameSounds.hit(mech, hit.Position, damage, gun.Name)
+	end
+end
+
+-- Whether a shot went into the shield of the player's own mech, whose bubble they don't see.
+local function isInOwnShield(shot: Barrel.Shot, block: BasePart): boolean
+	local mech = mechOf(block)
+	local left = mech and mech:GetAttribute("Shield")
+	local isUp = typeof(left) == "number" and left > 0
+	return mech ~= nil and mech.Name == tostring(Players.LocalPlayer.UserId) and (isUp or shot.soaked ~= nil)
+end
+
 -- `isSpill` is for a missile whose damage the server says went past the shield. The device already rippled the bubble
 -- when its own missile got there, so this only adds the hit on the armor.
 local function draw(shot: Barrel.Shot, isSpill: boolean)
@@ -70,18 +110,27 @@ local function draw(shot: Barrel.Shot, isSpill: boolean)
 	if not name then
 		return
 	end
+	if name == "Burst" or name == "AirBurst" then
+		local inAir = shot.bursts == true
+		GameSounds.voiced(GameSound.burst(gun.Name, inAir), gun.Name, gun, true, shot.to)
+	end
 	if not hit or shot.bursts then
 		Bursts.play(name, CFrame.lookAlong(shot.to, way), scale)
 		return
 	end
-	local isOnArmor = true
+	local isOnArmor, ripples = true, false
 	if not shot.lands and not isSpill then
 		local wave, reaches = Shields.struck(shot, hit)
-		isOnArmor = reaches
+		isOnArmor, ripples = reaches, wave ~= nil
 		if wave then
 			local size = if name == "Hit" then SMALL_RIPPLE else scale
 			Bursts.on("Ripple", wave.at, wave.normal, size, { dome = wave.radius })
 		end
+	end
+	if not isSpill and isInOwnShield(shot, hit.Instance) then
+		hear(shot, part.gun, name, hit, Bubble.shows(shot.soaked))
+	else
+		hear(shot, part.gun, name, hit, ripples, isOnArmor)
 	end
 	local struck = if isOnArmor and not part.gun.mend then mechOf(hit.Instance) else nil
 	if struck and struck ~= gun.Parent then
@@ -111,8 +160,13 @@ function Hits.start()
 	task.spawn(function()
 		local clashes = ReplicatedStorage:WaitForChild("Clashes", math.huge)
 		if clashes and clashes:IsA("UnreliableRemoteEvent") then
-			clashes.OnClientEvent:Connect(function(at: Vector3, damage: number)
+			clashes.OnClientEvent:Connect(function(at: Vector3, damage: number, blade: string?)
 				Bursts.on("Grind", at, Vector3.yAxis, Vfx.clash(damage))
+				if blade then
+					GameSounds.voiced("Blade", blade, blade, true, at)
+				else
+					GameSounds.play("Ram", at, GameSound.clash(damage))
+				end
 			end)
 		end
 	end)

@@ -43,6 +43,11 @@ function FightFeel.pulse(powerLeft: number, seconds: number): number
 	return PULSE + PULSE_SWING * wave
 end
 
+-- Counts those pulses: a new number each time one begins, or nothing while there is no pulse.
+function FightFeel.beat(powerLeft: number, seconds: number): number?
+	return if FightFeel.pulse(powerLeft, seconds) > 0 then math.floor(seconds * PULSE_RATE) else nil
+end
+
 -- Where the line under the crosshair goes: the middle of its top edge, in pixels. `x` and `y` are the aim spot on a
 -- screen of `width` by `height`. It stays on the screen, and goes above the crosshair when the bottom of the screen or
 -- one of `buttons` is in the way.

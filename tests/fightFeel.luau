@@ -21,6 +21,16 @@ for step = 0, 40 do
 end
 assert(FightFeel.pulse(0.4, 0) > 0, "The pulse starts at the danger line")
 assert(FightFeel.pulse(0.3, 0) ~= FightFeel.pulse(0.3, 0.3), "The pulse has to move")
+-- The heartbeat is heard once in each pulse, and only while it runs.
+local beats, last = 0, nil
+for step = 0, 99 do
+	local beat = FightFeel.beat(0.3, step / 10)
+	if beat ~= last then
+		beats, last = beats + 1, beat
+	end
+end
+assert(beats >= 7 and beats <= 9, `{beats} heartbeats in 10 seconds`)
+assert(FightFeel.beat(1, 5) == nil and FightFeel.beat(0.2, 5) == nil)
 
 -- The line under the crosshair stays on the screen at every cursor position, and only moves when it has to.
 local width, height = 1274, 660

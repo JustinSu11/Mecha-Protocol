@@ -2,6 +2,7 @@
 -- The places in the hangar a player on foot can go to at once.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
@@ -29,6 +30,7 @@ function TravelScreen.start()
 			menu.hide()
 			refresh()
 			ask:FireServer(stop)
+			GameSounds.play("Travel")
 		end)
 		return row
 	end
