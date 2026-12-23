@@ -33,6 +33,8 @@ type Ride = {
 local TICK = 0.25
 -- Seconds that someone needs to get up from a spectator seat.
 local STAND_UP = 0.5
+-- Seconds a body stands still at its dock before its own device moves it again.
+local SETTLE = 0.5
 -- The owner's place, behind the desk.
 local HOST = 0
 
@@ -114,7 +116,7 @@ local function seat(ride: Ride, player: Player)
 	player:SetAttribute("Riding", ride.name)
 end
 
--- Lets go of a rider, wherever they are now.
+-- Lets go of a rider who already left the train, wherever they are now.
 local function letGo(ride: Ride, player: Player)
 	local rider = ride.riders[player]
 	if not rider then
@@ -132,6 +134,45 @@ local function letGo(ride: Ride, player: Player)
 	if humanoid then
 		humanoid.PlatformStand = false
 	end
+	player:SetAttribute("Riding", nil)
+	player:SetAttribute("RideGiftAt", nil)
+end
+
+-- Takes a rider off the train and to their own dock. A body handed to its player's device in the same moment as it is
+-- moved snaps back to where the train was, so it stands still at home until the device has seen it there.
+local function sendHome(ride: Ride, player: Player)
+	local rider = ride.riders[player]
+	if not rider then
+		return
+	end
+	ride.riders[player] = nil
+	rider.weld:Destroy()
+	local body = rider.character:FindFirstChild("HumanoidRootPart")
+	local humanoid = rider.character:FindFirstChildOfClass("Humanoid")
+	if body and body:IsA("BasePart") then
+		body.Anchored = true
+	end
+	setGroup(rider.character, STANDING)
+	Docks.bringHome(player)
+	local home = Docks.rigPosition(player)
+	if home then
+		local streamed, problem = pcall(function()
+			player:RequestStreamAroundAsync(home, 5)
+		end)
+		if not streamed then
+			warn(`Could not load the dock early: {problem}`)
+		end
+	end
+	task.wait(SETTLE)
+	if humanoid then
+		humanoid.PlatformStand = false
+	end
+	-- Whoever plugged into their mech meanwhile stays held in their rig.
+	if body and body:IsA("BasePart") and body:IsDescendantOf(workspace) and Docks.isDocked(player) then
+		body.Anchored = false
+		body:SetNetworkOwner(player)
+	end
+	-- Until here nobody can hop back on: a body that stands still would hold the train.
 	player:SetAttribute("Riding", nil)
 	player:SetAttribute("RideGiftAt", nil)
 end
@@ -161,8 +202,7 @@ local function finish(ride: Ride)
 		board:SetAttribute(name, nil)
 	end
 	for player in table.clone(ride.riders) do
-		letGo(ride, player)
-		Docks.bringHome(player)
+		task.spawn(sendHome, ride, player)
 	end
 	ride.train.stop()
 end
@@ -238,9 +278,8 @@ end
 
 -- Takes a rider back to their own dock.
 function Party.hopOff(player: Player)
-	if current and current.riders[player] then
-		letGo(current, player)
-		Docks.bringHome(player)
+	if current then
+		sendHome(current, player)
 	end
 end
 
