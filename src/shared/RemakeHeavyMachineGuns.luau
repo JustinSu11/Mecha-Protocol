@@ -90,8 +90,8 @@ local storm = scene(
 storm.bones = { HaloA = { at = { 0, 0, 0 } } }
 storm.meshes = { ["Body_Detail.HaloA"] = "HaloA" }
 storm.air = {
-	cloud("Thunder", { 0.4, 0, -1.8 }, "night", 2.1, { 3.5, 4.5 }, { 4.6, 5.4 }, 0.05),
-	cloud("Thunder", { 0.4, 0, 2.6 }, "night", 2.1, { 3.5, 4.5 }, { 4.6, 5.4 }, 0.05),
+	cloud("Thunder", { 0.4, 0, -1.8 }, "night", 2, { 3.5, 4.5 }, { 4.6, 5.4 }, 0.05),
+	cloud("Thunder", { 0.4, 0, 2.6 }, "night", 2, { 3.5, 4.5 }, { 4.6, 5.4 }, 0.05),
 	cloud("Cloud", { 1.2, 0.3, 0.4 }, "core", 2.2, { 2.6, 3.4 }, { 3.4, 4.8 }, 0.15),
 	cloud("Mist", { 1.8, 0.7, -1.6 }, "pale", 2, { 1.6, 2.4 }, { 1.8, 3 }, 0.35),
 	cloud("Mist", { 1.8, -0.6, 2 }, "pale", 2, { 1.6, 2.4 }, { 1.8, 3 }, 0.35),
