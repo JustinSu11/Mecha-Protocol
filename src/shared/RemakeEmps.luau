@@ -719,7 +719,7 @@ local function silencer(): ShowpieceKit.Scene
 				to = spot(tall, bend),
 				out = { math.cos(a) * bend * 1.3, tall * 0.6, -math.sin(a) * bend * 1.3 },
 				into = { -math.cos(a) * bend * 1.3, tall * 0.6, math.sin(a) * bend * 1.3 },
-				wide = { 0.36, 0.36 },
+				wide = { 0.35, 0.35 },
 				clear = { see, see },
 				dots = 2,
 				runs = 0,
@@ -1038,7 +1038,8 @@ local function hush(): ShowpieceKit.Scene
 				into = into,
 				wide = { wide[1] * much, wide[2] * much },
 				clear = { if layer == 1 then 0.1 else 0.72, if layer == 1 then 0.25 else 0.8 },
-				dots = 3,
+				-- `SceneTools.clean` draws a thin band with so many dots as a line.
+				dots = 9,
 				runs = 0.22 + 0.02 * (i % 3),
 				bright = 1.8,
 				shines = 0.6,
@@ -1097,7 +1098,7 @@ local function hush(): ShowpieceKit.Scene
 		end
 	end
 	made.lamps = {
-		{ at = { 0, 3.2, 0 }, color = "core", reach = 14, bright = 4.6, beats = true },
+		{ at = { 0, 3.2, 0 }, color = "core", reach = 14, bright = 2.8, beats = true },
 		{ at = { 0, -4, -8 }, color = "warm", reach = 10, bright = 2, beats = true },
 	}
 	return made
