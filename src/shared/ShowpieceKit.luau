@@ -123,6 +123,9 @@ export type Scene = {
 	move: (string, number, number) -> (number, number, number, number, number, number),
 	-- How brightly it glows, around 1.
 	glow: (number, number) -> number,
+	-- A color that the glowing meshes are multiplied by, so that the other color of their points goes dark, such as
+	-- the two halves of a light bar.
+	tint: ((number) -> { number })?,
 	air: { Air },
 	bands: { Band }?,
 	lamps: { Lamp },
@@ -131,8 +134,6 @@ export type Scene = {
 	ground: Ground?,
 	-- Every mech carries the whole model already, so no full one with bones goes over it. Such a scene costs much less.
 	plain: boolean?,
-	-- A remade part keeps the ID of the old one. Its effect waits until the new model, which comes with a `Full` one, is in.
-	needsFull: boolean?,
 	-- The meshes of a plain model that a bone moves, by name, such as `Body_Glow.LawA`.
 	meshes: { [string]: string }?,
 	-- The part of a leg that carries the effect, such as `Shin`. Without one, it hangs on the thigh.

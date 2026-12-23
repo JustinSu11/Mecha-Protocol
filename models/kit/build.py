@@ -251,6 +251,8 @@ def thinner(objects, limit, rows):
             o.data.materials.append(paint)
         else:
             o.data = without_bits(o.data)
+    kept = [(o, aside) for o in objects if o.name not in rows for aside in [set_aside(o)] if aside]
+    limit -= sum(len(p.vertices) - 2 for _, aside in kept for p in aside.data.polygons)
     counts = {o: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objects}
     big = {o: count for o, count in counts.items() if count > SMALL and o.name not in rows}
     share = (limit - sum(counts.values()) + sum(big.values())) / max(1, sum(big.values()))
@@ -262,6 +264,31 @@ def thinner(objects, limit, rows):
         o.data.validate()
         # Flat plates stay flat.
         o.data.set_sharp_from_angle(angle=math.radians(35))
+    for o, aside in kept:
+        bpy.ops.object.select_all(action="DESELECT")
+        aside.select_set(True)
+        o.select_set(True)
+        bpy.context.view_layer.objects.active = o
+        bpy.ops.object.join()
+
+
+def set_aside(o):
+    """Moves the faces marked `keep` out of a mesh, into an object of their own, so that they are never made coarser."""
+    import bmesh
+
+    if "keep" not in o.data.attributes:
+        return None
+    aside = o.copy()
+    aside.data = o.data.copy()
+    bpy.context.collection.objects.link(aside)
+    for data, wanted in ((o.data, False), (aside.data, True)):
+        mesh = bmesh.new()
+        mesh.from_mesh(data)
+        mark = mesh.faces.layers.int["keep"]
+        bmesh.ops.delete(mesh, geom=[f for f in mesh.faces if bool(f[mark]) != wanted], context="FACES")
+        mesh.to_mesh(data)
+        mesh.free()
+    return aside
 
 
 def outline(o, axis):

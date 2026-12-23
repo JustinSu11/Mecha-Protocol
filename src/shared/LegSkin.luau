@@ -106,6 +106,7 @@ local KNEE, ANKLE = 0.5, 0.14
 -- The knee and the ankle of a model without a shape whose meshes say which piece they belong to, in studs above its middle.
 local JOINTS: { [string]: { knee: number, ankle: number } } = {
 	CataclysmSkateLeg = { knee = 2.4, ankle = -14.6 },
+	JunkSkateLeg = { knee = 2, ankle = -14 },
 }
 -- A cap this close to the middle of a joint, in studs, goes with the piece below it.
 local ON_JOINT = 0.05
@@ -179,7 +180,10 @@ function LegSkin.split(block: BasePart, skin: Model, root: BasePart, job: string
 	for _, item in skin:GetDescendants() do
 		named = named or (item:IsA("BasePart") and LegSkin.pieceOf(item.Name) ~= nil)
 	end
-	local joints = JOINTS[block.Name]
+	-- A part without its own model wears another one's and bends at that one's joints. The full model of a part has the
+	-- same joints as its plain one.
+	local whose = skin:GetAttribute("Model")
+	local joints = JOINTS[(string.gsub(if typeof(whose) == "string" then whose else block.Name, "Full$", ""))]
 	if not shape and named and joints then
 		knee, ankle = joints.knee, joints.ankle
 	end

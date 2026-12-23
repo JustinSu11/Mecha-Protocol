@@ -12,10 +12,11 @@ PAINTS = dict(
     Hardware="#1f2126",
     Detail="#b4bac4",
     Red="#d8241e",
+    Ivory="#a8d4ea",
 )
 MESHES = {
     "Primary": [("main", ("Primary", "Accent", "Red"))],
-    "Secondary": [("main", ("Secondary",))],
+    "Secondary": [("main", ("Secondary", "Ivory"))],
     "Hardware": [("main", ("Hardware", "Detail"))],
     "Glow.LampA": [("lampa", None)],
     "Glow.LampB": [("lampb", None)],
@@ -25,7 +26,8 @@ MESHES = {
     "Detail.Roller1": [("roller1", None)],
 }
 GLOW = "#8c96a0"
-BLUE, RED_LIGHT = [(0.02, 0.1, 0.7), (0.05, 0.35, 1.0), (0.5, 0.8, 1.0)], [(0.6, 0.01, 0.0), (1.0, 0.07, 0.03), (1.0, 0.55, 0.45)]
+# deep, so that the halos that swell over them in turn show
+BLUE, RED_LIGHT = [(0.01, 0.04, 0.35), (0.02, 0.18, 0.8), (0.2, 0.5, 1.0)], [(0.3, 0.0, 0.0), (0.7, 0.03, 0.01), (1.0, 0.3, 0.2)]
 WATER, WHITE = [(0.0, 0.14, 0.3), (0.02, 0.55, 0.72), (0.6, 0.95, 1.0)], [(0.7, 0.72, 0.8), (1.0, 1.0, 1.0)]
 
 
@@ -34,7 +36,11 @@ def glow_color(at):
         return (BLUE if at.y > -1.0 else RED_LIGHT), flicker(at, 1.2)
     if at.y > 20:
         return WHITE, flicker(at, 0.6)
-    return WATER, flicker(Vector((at.x, at.y * 0.7, at.z * 1.8)), 0.6) - max(0, at.z - 4.6) * 0.45
+    # the water with its bright, rolling top, and the dark air over it
+    under = (WIN_Z0 + WIN_Z1) / 2 + 0.35 + 0.55 * math.sin(at.y * 0.7) + 0.28 * math.sin(at.y * 1.6) - at.z
+    if under < 0:
+        return WATER, 0.05
+    return WATER, 1.0 if under < 0.55 else 0.25 + 0.5 * flicker(Vector((at.x, at.y * 0.7, at.z * 1.8)), 0.8)
 
 
 SHADES = {"Glow": lit(GLOW, glow_color)}
@@ -230,9 +236,28 @@ def shields(p):
             for yy in (y - 2.1, y + 2.1):
                 for z in (-5.3, -2.6, -0.1):
                     hexes(p, s * (x + 0.1), s, yy, z, 0.01, 1, 0.2)
+            # the clear pane itself only shows where it is thick: its two side edges and a broad gleam in the top corner
+            for yy in (y - 2.25, y + 2.25):
+                side(p, "Ivory", s * (x - 0.05), s, [(yy - 0.22, -5.2), (yy + 0.22, -5.2), (yy + 0.22, -0.05), (yy - 0.22, -0.05)], 0.2, 0.08)
+            side(p, "Ivory", s * (x - 0.05), s, [(y - 2.1, -2.9), (y - 2.1, -2.0), (y - 0.9, -0.05), (y + 0.1, -0.05)], 0.12, 0.04)
             # the hooks over the deck edge
             for yy in (y - 1.4, y + 1.4):
                 pipe(p, "Hardware", [(s * x, yy, 0.7), (s * x, yy, 1.8), (s * 5.7, yy, 2.15), (s * 5.3, yy, 1.9)], 0.22, 6, 2)
+
+
+def water(p, s, wide=18, high=7):
+    """The window: a fine grid, so that its points can draw the water line."""
+    bm = p.mesh["Glow"]
+    made = []
+    for i in range(wide + 1):
+        y = WIN_Y0 + (WIN_Y1 - WIN_Y0) * i / wide
+        cut = max(0, 0.8 - min(y - WIN_Y0, WIN_Y1 - y))
+        low, top = WIN_Z0 + cut, WIN_Z1 - cut
+        made.append([bm.verts.new((s * 5.16, y, low + (top - low) * j / high)) for j in range(high + 1)])
+    for one, two in zip(made, made[1:]):
+        for j in range(high):
+            quad = (one[j], two[j], two[j + 1], one[j + 1])
+            bm.faces.new(quad if s > 0 else quad[::-1])
 
 
 def tank(p, b):
@@ -246,13 +271,7 @@ def tank(p, b):
         p.loft("Secondary", FLAT, [section(y - 0.45, 1.01), section(y - 0.35, 1.06), section(y + 0.35, 1.06), section(y + 0.45, 1.01)])
     mid = (WIN_Y0 + WIN_Y1) / 2
     for s in (-1, 1):
-        p.slab(
-            "Glow",
-            wall(s, 5.04, mid, (WIN_Z0 + WIN_Z1) / 2),
-            box(-(WIN_Y1 - WIN_Y0) / 2, -(WIN_Z1 - WIN_Z0) / 2, (WIN_Y1 - WIN_Y0) / 2, (WIN_Z1 - WIN_Z0) / 2, 0.8),
-            0.12,
-            0.03,
-        )
+        water(p, s)
         way = [(s * 5.25, a, c) for a, c in rounded(WIN_Y0 - 0.15, WIN_Y1 + 0.15, WIN_Z0 - 0.15, WIN_Z1 + 0.15, 0.9)]
         pipe(p, "Secondary", way + way[:1], 0.42, 8, 1)
         for k in range(12):

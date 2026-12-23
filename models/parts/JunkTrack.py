@@ -24,8 +24,8 @@ MESHES = {
     "Hardware.Belt": [("link*", None)],
     "Detail.Roller0": [("roller0", None)],
     "Detail.Roller1": [("roller1", None)],
-    "Detail.Slide": [("rocka*", None)],
-    "Detail.LawA": [("rockb*", None)],
+    # One mesh for all the rocker arms: a track may have 12, and two groups would make 13.
+    "Detail.Slide": [("rock*", None)],
 }
 GLOW = "#9a9076"
 FIRE, AMBER = [(0.6, 0.08, 0.0), (1, 0.36, 0.03), (1, 0.82, 0.4)], [(0.8, 0.4, 0.0), (1, 0.66, 0.02), (1, 0.93, 0.45)]

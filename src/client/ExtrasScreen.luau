@@ -81,12 +81,13 @@ local function addRow(panel: Instance, order: number): Frame
 end
 
 -- Fits the cards and the title above them into the `visible` height of the list, so the prices show without scrolling.
-local function fitRow(row: Frame, count: number, visible: number)
+local function fitRow(row: Frame, count: number, visible: number, hasHeading: boolean)
 	local grid = row:FindFirstChildOfClass("UIGridLayout")
 	if not grid then
 		return
 	end
-	local columns, width, height, gap = OfferFit.cards({ width = TvScale.size(row).X, height = visible }, count)
+	local columns, width, height, gap =
+		OfferFit.cards({ width = TvScale.size(row).X, height = visible }, count, hasHeading)
 	grid.CellSize = UDim2.fromOffset(width, height)
 	grid.CellPadding = UDim2.fromOffset(gap, gap)
 	grid.FillDirectionMaxCells = columns
@@ -564,7 +565,9 @@ function ExtrasScreen.start()
 			note.Text = NOTES[at]
 			-- On an upright phone the tabs need the whole width.
 			note.Visible = home and TvScale.size(menu.window.body).X >= NOTE_FROM
-			starterTitle.Visible, starterRow.Visible = isStarter, isStarter
+			-- In a low list the card says it itself, so its price stays in view.
+			starterTitle.Visible = isStarter and not OfferFit.isLow(panel.AbsoluteWindowSize.Y / TvScale.now())
+			starterRow.Visible = isStarter
 			packRow.Visible = home and at == "Packs"
 			smallRow.Visible = home and at == "Small items"
 			boostTitle.Visible, boostRow.Visible = isBoosts, isBoosts
@@ -585,7 +588,7 @@ function ExtrasScreen.start()
 			end
 			lookTitle.Visible = isLooks and ready > 0
 			lookRow.Visible = isLooks and ready > 0
-			fitRow(lookRow, ready, panel.AbsoluteWindowSize.Y / TvScale.now())
+			fitRow(lookRow, ready, panel.AbsoluteWindowSize.Y / TvScale.now(), true)
 			local open = page.look()
 			page.refresh(if open then priceOf("Look", open.id) else nil)
 			menu.close.Text = if home then "CLOSE" else "BACK"
@@ -627,10 +630,10 @@ function ExtrasScreen.start()
 				end
 			end
 			local visible = panel.AbsoluteWindowSize.Y / TvScale.now()
-			fitRow(smallRow, #smallStamps, visible)
-			fitRow(packRow, countPacks(), visible)
-			fitRow(boostRow, #ServerBoost.KINDS, visible)
-			fitRow(paletteRow, #limited, visible)
+			fitRow(smallRow, #smallStamps, visible, false)
+			fitRow(packRow, countPacks(), visible, false)
+			fitRow(boostRow, #ServerBoost.KINDS, visible, true)
+			fitRow(paletteRow, #limited, visible, true)
 		end
 		menu.update(true, true)
 	end

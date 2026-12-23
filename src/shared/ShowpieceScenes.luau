@@ -37,7 +37,6 @@ for _, list in
 	}
 do
 	for _, scene in list do
-		scene.needsFull = true
 		scenes[scene.ID] = scene
 	end
 end

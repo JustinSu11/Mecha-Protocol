@@ -18,8 +18,8 @@ PAINTS = dict(
     Ivory="#eee8d6",
 )
 MESHES = {
-    "Detail.Fork": [("main", None)],
-    "Detail.Slide": [("slide", None)],
+    # The yoke stands still with the engine: what rolls with the wheel would swing its rods through the frame.
+    "Detail.Fork": [("main", None), ("slide", None)],
     # The lit glass and the oil lamp hang on the fork, so that they don't roll with the wheel.
     "Glow.Fork": [("lamp", None), ("oil", None)],
     "Hardware": [("*", ("Hardware",))],
@@ -139,8 +139,9 @@ def hub(w):
     pin = W(math.pi / 2, CRANK)
     f = face((2.45, 0, 1.0), (0, 1, 0), (0, 0, 1), (1, 0, 0))
     w.slab("Secondary", f, [(-1.3, -1.6), (1.3, -1.6), (0.75, 1.9), (-0.75, 1.9)], 0.5, 0.15)
-    spun(w, "Detail", pin + Vector((2.7, 0, 0)), pin + Vector((4.45, 0, 0)), [(0, 0.55), (0.75, 0.5), (1, 0.5)], 20)
-    spun(w, "Gold", pin + Vector((4.4, 0, 0)), pin + Vector((4.8, 0, 0)), [(0, 0.78), (0.6, 0.78), (1, 0.5)], 6)
+    # short, so that it turns behind the still yoke
+    spun(w, "Detail", pin + Vector((2.7, 0, 0)), pin + Vector((3.1, 0, 0)), [(0, 0.55), (0.75, 0.5), (1, 0.5)], 20)
+    spun(w, "Gold", pin + Vector((3.0, 0, 0)), pin + Vector((3.28, 0, 0)), [(0, 0.78), (0.6, 0.78), (1, 0.5)], 6)
     spun(w, "Gold", (2.5, 0, 0), (3.0, 0, 0), [(0, 1.15), (0.5, 1.1), (1, 0.6)], 24)
 
 
@@ -176,6 +177,10 @@ def yoke(q):
         q.slab("Gold", face((x - 0.38, 0, z), (0, 1, 0), (0, 0, 1), (1, 0, 0)), box(-1.15, -0.36, 1.15, 0.36, 0.2), 0.76, 0.14)
         for y in (-0.75, 0.75):
             q.bolt(face((x + 0.38, y, z), (0, 1, 0), (0, 0, 1), (1, 0, 0)), 0, 0, 0, 0.22)
+    # the crosshead bearing in the middle, over the axle
+    spun(q, "Gold", (x - 0.2, 0, 0), (x + 0.75, 0, 0), [(0, 1.35), (0.6, 1.3), (0.75, 0.85), (1, 0.55)], 24)
+    for y in (-0.75, 0.75):
+        q.slab("Detail", face((x, y * 0.5, 0), (0, 1, 0), (0, 0, 1), (1, 0, 0)), box(-0.5, -0.45, 0.5, 0.45, 0.15), 0.5, 0.1)
     for d in (1, -1):
         spun(q, "Gold", (CYL_X, d * 0.8, 0), (CYL_X, d * 1.7, 0), [(0, 0.66), (0.7, 0.62), (1, 0.45)], 12)
     mid = (CYL_Y0 + CYL_Y1) / 2

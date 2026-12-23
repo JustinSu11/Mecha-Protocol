@@ -20,8 +20,8 @@ MESHES = {
     "Hardware": [("main", ("Hardware", "Detail"))],
     "Glow": [("main", ("Glow",))],
     "Hardware.Belt": [("link*", None)],
-    "Detail.Roller0": [("roller0", None)],
-    "Detail.Roller1": [("roller1", None)],
+    "Detail.Roller0": [("roller0", None), ("keeproller0", None)],
+    "Detail.Roller1": [("roller1", None), ("keeproller1", None)],
 }
 GLOW = "#9a8a62"
 FIRE = [(0.6, 0.07, 0.01), (1, 0.38, 0.05), (1, 0.82, 0.34)]
@@ -35,7 +35,7 @@ def lights(at):
 
 
 SHADES = {"Glow": lit(GLOW, lights)}
-PLAIN = 9000
+PLAIN = 11800
 
 # A low, flat belt: the fortress stands on top of it.
 PITCH, LINKS, R, Y0, ZC = 2.4, 41, 3.55, 19.3, -5.35
@@ -85,7 +85,23 @@ def radial(p, ch, x0, x1, a, r0, r1, w0, w1):
     p.loft(ch, FLAT, [[tuple(v + Vector((x, 0, 0))) for v in pts] for x in (x0, x1)])
 
 
+TRIMS, KEEP = [], []  # the nodes for small trims, and for the plain model's clean shapes
+
+
+def nail(f, x, y, r):
+    """A rivet of four triangles."""
+    m = KEEP[0].mesh["Detail"]
+    base = [m.verts.new(f @ Vector((x + dx * r, y + dy * r, 0.02))) for dx, dy in ((1, 0), (0, 1), (-1, 0), (0, -1))]
+    tip = m.verts.new(f @ Vector((x, y, r * 0.9)))
+    for u, v in zip(base, base[1:] + base[:1]):
+        m.faces.new((u, v, tip))
+
+
 def rivet_line(p, f, a, b, n, r=0.2):
+    for i in range((n + 1) // 2):
+        t = i / max((n + 1) // 2 - 1, 1)
+        nail(f, a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 0.3)
+    p = TRIMS[0]
     for i in range(n):
         t = i / max(n - 1, 1)
         p.rivet(f, a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 0, r)
@@ -141,6 +157,43 @@ def end_wheel(q, teeth):
         if teeth:
             for i in range(10):
                 radial(q, "Detail", s * 3.2, s * 3.6, TAU * i / 10, w - 0.15, R - 0.08, 0.4, 0.14)
+
+
+def disc(q, ch, x0, x1, y, z, r0, r1, sides):
+    """A clean flat ring, or a whole disc with r0 = 0, of few faces."""
+    if r0:
+        spun(q, ch, (x0, y, z), (x1, y, z), [(0, r0), (0, r1), (1, r1), (1, r0), (0, r0)], sides)
+    else:
+        spun(q, ch, (x0, y, z), (x1, y, z), [(0, r1), (1, r1)], sides)
+
+
+def plain_wheel(q, r, deep, pin):
+    """A round wheel with whole spokes, inside the detailed one."""
+    for s in (-1, 1):
+        disc(q, "Detail", s * (deep - 0.45), s * (deep - 0.02), 0, 0, r - 0.45, r - 0.06, 20)
+        disc(q, "Red", s * (deep - 0.6), s * (deep - 0.06), 0, 0, r - 0.85, r - 0.4, 20)
+        for i in range(6):
+            radial(q, "Red", s * (deep - 0.6), s * (deep - 0.2), TAU * i / 6, 0.5, r - 0.6, 0.34, 0.3)
+        disc(q, "Gold", s * (deep - 0.7), s * (deep + 0.15), 0, 0, 0, 0.9, 10)
+        if pin:
+            prism(q, "Red", s * 3.9, s * 4.5, [(-0.6, 0.2), (0.6, 0.2), (0.45, CRANK + 0.4), (-0.45, CRANK + 0.4)])
+            disc(q, "Detail", s * 4.3, s * 6.3, 0, CRANK, 0, 0.34, 8)
+
+
+def plain_gauge(q, f, r):
+    """A big gold ring, an ivory face and one black needle."""
+    for ch, radius, z in (("Gold", r * 1.15, 0.25), ("Ivory", r * 0.85, 0.34)):
+        q.slab(ch, f, [(math.cos(TAU * i / 12) * radius, math.sin(TAU * i / 12) * radius) for i in range(12)], z, 0.02)
+    q.slab("Hardware", f @ Matrix.Translation((0, 0, 0.34)) @ Matrix.Rotation(-0.8, 4, "Z"), box(-0.09, -0.1, 0.09, r * 0.75), 0.1, 0.01)
+
+
+def plain_stripes(q, f, w, h):
+    """A gold plate with four broad black slants."""
+    q.slab("Gold", f, box(-w / 2, -h / 2, w / 2, h / 2), 0.14, 0.02)
+    s = w / 4
+    for i in range(4):
+        x = -w / 2 + s * i
+        q.slab("Hardware", f, [(x, -h / 2), (x + s * 0.45, -h / 2), (x + s * 0.9, h / 2), (x + s * 0.45, h / 2)], 0.18, 0.01)
 
 
 def driver(q):
@@ -304,7 +357,8 @@ def casemate(p, b, y0, y1, front):
         spun(p, "Hardware", (0, e - 1.2, 6.9), (0, e - 1.2, 7.4), [(0, 0.55), (1, 0.4)], 10)
         b.spots["lamp"] = [0, e + 0.2, 7.8]
     else:
-        stripes(p, f @ Matrix.Translation((0, -0.9, 0.42)), 4.6, 0.9, 7, "Gold")
+        stripes(TRIMS[0], f @ Matrix.Translation((0, -0.9, 0.46)), 4.6, 0.9, 7, "Gold")
+        plain_stripes(KEEP[0], f @ Matrix.Translation((0, -0.9, 0.36)), 4.6, 0.9)
         for x in (-2.0, 2.0):
             spun(p, "Glow", (x, e - 0.3, 3.8), (x, e - 0.55, 3.8), [(0, 0.55), (1, 0.3)], 14)
             rim_y = [(0, 0.75), (0.5, 0.9), (1, 0.7)]
@@ -357,7 +411,8 @@ def boiler(p, b):
                 s * 5.7,
                 [(-3.4, 2.3 + dz - 0.3), (-2.3, 2.3 + dz - 0.3), (-2.3, 2.3 + dz + 0.3), (-3.4, 2.3 + dz + 0.3)],
             )
-        gauge(p, wall(s, 4.95, s * 3.0, 4.3), 0.85, "Gold", turn=1.3)
+        gauge(TRIMS[0], wall(s, 5.05, s * 3.0, 4.3), 0.85, "Gold", turn=1.3)
+        plain_gauge(KEEP[0], wall(s, 4.9, s * 3.0, 4.3), 0.85)
         # steam pipes along the boiler, one into each house
         pipe(
             p, "Gold", [(s * 2.3, -8.4, 5.9), (s * 3.3, -5.0, 6.0), (s * 3.5, 0, 5.6), (s * 3.3, 5.0, 6.0), (s * 2.3, 8.4, 5.9)], 0.24, 8, 4
@@ -404,7 +459,8 @@ def roof(p, b):
         for y in (-4.2, 4.2):
             pipe(p, "Secondary", [(s * 4.4, y, 4.6), (s * 4.7, y, 6.6), (s * 4.0, y, 8.9)], 0.55, 8, 3)
             hexes(p, s * 5.05, s, y, 6.6, 0.3, "Gold")
-        stripes(p, wall(s, 5.0, 0, 9.4), 6.4, 0.55, 9, "Gold")
+        stripes(TRIMS[0], wall(s, 5.05, 0, 9.4), 6.4, 0.55, 9, "Gold")
+        plain_stripes(KEEP[0], wall(s, 4.93, 0, 9.4), 6.4, 0.55)
         pipe(p, "Hardware", [(s * 4.55, -4.2, 6.0), (s * 4.3, 4.2, 8.7)], 0.24, 6, 1)
 
 
@@ -412,6 +468,8 @@ def build():
     b = Remake("SiegeTrack", (14, 48, 20), PAINTS, MESHES)
     b.round = (1, 2)
     p = b.main
+    TRIMS[:] = [b.node("fine", soft=0.02, ornament=True)]
+    KEEP[:] = [b.node("keep", soft=0)]
     running_gear(p, b)
     casemate(p, b, 8.6, 19.6, True)
     casemate(p, b, -19.6, -8.6, False)
@@ -420,18 +478,20 @@ def build():
     belt(b, LINKS, link, plain_link)
     wheels = [("roller0", (0, -Y0, ZC), R), ("roller1", (0, Y0, ZC), R)]
     wheels += [(f"roller{2 + i}", (0, y, DRIVE_Z), DRIVE_R) for i, y in enumerate(DRIVE_YS)]
-    end_wheel(b.node("roller0", wheels[0][1], soft=0), True)
-    end_wheel(b.node("roller1", wheels[1][1], soft=0), False)
+    for i, (name, at, _) in enumerate(wheels[:2]):
+        end_wheel(b.node(name, at, soft=0, ornament=True), i == 0)
+        plain_wheel(b.node(f"keep{name}", at, soft=0), R - 0.55, 3.8, False)
     for name, at, _ in wheels[2:]:
-        driver(b.node(name, at, soft=0))
+        driver(b.node(name, at, soft=0, ornament=True))
+        plain_wheel(b.node(f"keep{name}", at, soft=0), DRIVE_R, 4.25, True)
     rod(b.node("rod", (0, 0, DRIVE_Z), soft=0))
-    chips(p, 90, 3, "Primary", 1.0)
-    chips(p, 40, 4, "Secondary", 1.0)
+    chips(TRIMS[0], 90, 3, "Primary", 1.0)
+    chips(TRIMS[0], 40, 4, "Secondary", 1.0)
     b.spots["belt"] = [LINKS, Y0, ZC, R]
     b.spots["wheels"] = [[name, r] for name, _, r in wheels]
     b.spots["crank"] = CRANK
     # Its pins ahead of the axles, so that the piston points into the cylinder.
-    b.poses = {"rod": ((0, CRANK, 0), 0), **{name: ((0, 0, 0), -math.pi / 2) for name, _, _ in wheels[2:]}}
+    b.poses = {"rod": ((0, CRANK, 0), 0), **{pre + name: ((0, 0, 0), -math.pi / 2) for name, _, _ in wheels[2:] for pre in ("", "keep")}}
     b.shine = dict(
         Primary=(0.45, 0.4),
         Secondary=(0.5, 0.42),

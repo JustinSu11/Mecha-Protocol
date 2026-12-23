@@ -34,6 +34,10 @@ Each has 6 meshes. The [Studio notes on the parts made from scratch](from-scratc
 - The edges of the burnt tiles are copper and don't glow, because the glow is one mesh that stands still.
 - While the tiles of the Solar Flare circle, they pass up to about a stud in front of the faces of its block.
 
+**The other movement parts** went through the review loop that Justin asked for on 2026-12-22 ("a loop that will review and approve the part remakes"), and follow the same rules. Their ideas are in the first lines of each script in `models/parts/`.
+
 The [ram plates, shields, EMP and blink parts](remakes-defense.md) have a page of their own.
 
-**Not done:** nobody has seen them in Studio. How strong the light is by day, the look on a phone, and the frame rate with 32 mechs have to be judged there.
+**Seen in Studio by day, in a local copy:** the first six and eleven more. Belts, wheels, fans, flames and shots work. Gold looks like mustard, pale steam and thin air can't be seen, and lamps that take turns have to go dark themselves (`tint` of a scene). **Not done:** a phone, and the frame rate with 32 mechs in these parts.
+
+A scene only plays once the part's `Full` model is in the place, so an old model never gets a new effect.

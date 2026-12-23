@@ -86,10 +86,16 @@ fortress.air = {
 	halo({ -6.2, 2.3, 0 }, "warm", 7, 0.45),
 	halo({ 0, 7.8, -20.2 }, "hot", 3.4, 0.3),
 	puffs("Stack", { 0, 10.2, -13.6 }, "smoke", 2.6, { 1.8, 6 }, 0.45, { 1.6, 2.6 }, 8, "Top", { 0, 0, 0.8 }),
-	puffs("Valve", { 0, 8.3, 6.4 }, "steam", 2.4, { 0.8, 3 }, 0.5, { 1.6, 2.6 }, 7, "Top", { 0, 0, 0.9 }),
-	motes({ 6, 1.4, 0 }, "warm", 1.6, { 0.6, 1.6 }, 50, "Top"),
-	motes({ -6, 1.4, 0 }, "warm", 1.6, { 0.6, 1.6 }, 50, "Top"),
+	puffs("Valve", { 0, 8.3, 6.4 }, "steam", 1.6, { 0.8, 3 }, 0.5, { 1.6, 2.6 }, 7, "Top", { 0, 0, 0.9 }),
+	motes({ 6, 1.4, 0 }, "warm", 0.6, { 0.6, 1.6 }, 50, "Top"),
+	motes({ -6, 1.4, 0 }, "warm", 0.6, { 0.6, 1.6 }, 50, "Top"),
 }
+for _, x in { -4.5, 4.5 } do
+	table.insert(
+		fortress.air,
+		puffs("Dust", { x, -7.5, 23.5 }, "smoke", 1.4, { 2.5, 8 }, 0.45, { 2, 3.5 }, 40, "Back", { 0, 0.6, 0 })
+	)
+end
 for _, x in { -6.6, 6.6 } do
 	for _, z in { -14.1, 14.1 } do
 		table.insert(fortress.air, halo({ x, 2.95, z }, "warm", 7, 0.78))
@@ -179,24 +185,21 @@ for _, x in { -5.6, 5.6 } do
 		)
 	end
 end
-table.insert(groomer.air, {
-	name = "Snow",
-	picture = "Dot",
-	color = "hot",
-	clear = 0.1,
-	at = { 0, 13, 4 },
-	falls = 11,
-	rate = 3.6,
-	lasts = { 2.6, 3.6 },
-	size = { 0.5, 0.35 },
-	speed = { 0.6, 1.4 },
-	spread = 30,
-	pull = { 0, -1.8, 0 },
-	shines = true,
-})
+-- Snow that the belt throws up behind it.
+for _, x in { -4, 4 } do
+	table.insert(
+		groomer.air,
+		puffs("Spray", { x, -7, 24 }, "hot", 1.5, { 2, 7 }, 0.3, { 4, 7 }, 30, "Back", { 0, -1.5, 0 })
+	)
+end
+table.insert(groomer.air, motes({ 0, -6.5, 24 }, "hot", 1.5, { 5, 10 }, 40, "Back", { 0, -5, 0 }))
 groomer.lamps = {
 	{ at = { 7.4, 3.8, 3.9 }, color = "core", reach = 15, bright = 3, beats = true },
 	{ at = { -7.4, 3.8, 3.9 }, color = "core", reach = 15, bright = 3, beats = true },
+	{ at = { 8, -5, -8 }, color = "core", reach = 16, bright = 5, beats = true, to = "Bottom", wide = 160 },
+	{ at = { -8, -5, -8 }, color = "core", reach = 16, bright = 5, beats = true, to = "Bottom", wide = 160 },
+	{ at = { 8, -5, 10 }, color = "core", reach = 16, bright = 5, beats = true, to = "Bottom", wide = 160 },
+	{ at = { -8, -5, 10 }, color = "core", reach = 16, bright = 5, beats = true, to = "Bottom", wide = 160 },
 }
 
 -- God: lamps shine in the prayer wheels, the shrines glow, and incense winds up at both ends.
@@ -232,6 +235,102 @@ temple.lamps = {
 	{ at = { -7.4, -4.2, 0 }, color = "core", reach = 17, bright = 2.5, beats = true },
 }
 
-local scenes: { ShowpieceKit.Scene } = { engine, turbine, fortress, boar, groomer, temple }
+-- Junk, the scrapped dozer: the rockers bob over the glowing fire ports, the stacks puff black smoke and the beacon flashes.
+local dozer = scene("JunkTrack", {
+	hot = { 255, 216, 120 },
+	warm = { 255, 160, 20 },
+	fire = { 255, 80, 14 },
+	smoke = { 92, 84, 78 },
+	dust = { 156, 128, 96 },
+}, function(_, now)
+	return 0, 0.3 * wave(now, 36), 0, 0, 0, 0
+end, function(now)
+	return 0.95 + 0.1 * wave(now, 66) + 0.06 * wave(now, 197, 1)
+end)
+dozer.bones = { Slide = { at = { 0, 0.85, 0 } } }
+dozer.meshes = { ["Body_Detail.Slide"] = "Slide" }
+local flash = halo({ 1.2, 8.8, -10.6 }, "warm", 6, 0.45)
+flash.rate, flash.lasts = 4, { 0.6, 0.6 }
+flash.isOut = function(now: number)
+	return now % 1.2 < 0.6
+end
+dozer.air = {
+	flash,
+	halo({ 3.9, 7.4, -14.2 }, "hot", 2.6, 0.4),
+	halo({ -3.9, 7.4, -14.2 }, "hot", 2.6, 0.4),
+	motes({ 6.3, 9.4, 11.8 }, "warm", 1, { 2, 3.4 }, 20, "Top"),
+	motes({ -6.3, 9.4, 11.8 }, "warm", 1, { 2, 3.4 }, 20, "Top"),
+}
+for _, x in { -6.2, 6.2 } do
+	table.insert(
+		dozer.air,
+		puffs("Stack", { x, 9.2, 11.8 }, "smoke", 2, { 2.2, 7 }, 0.1, { 2, 3 }, 10, "Top", { 0, 0, 0.8 })
+	)
+	-- two over the six ports
+	for _, z in { -3.6, 4.6 } do
+		table.insert(dozer.air, halo({ x, -4.2, z }, "fire", 4.6, 0.62))
+	end
+	table.insert(
+		dozer.air,
+		puffs("Dust", { x * 0.8, -10.6, 19 }, "dust", 1, { 3.4, 8.5 }, 0.35, { 1.4, 2.6 }, 50, "Back", { 0, 0.6, 0 })
+	)
+end
+dozer.lamps = {
+	{ at = { 7.4, -4.2, 0 }, color = "fire", reach = 14, bright = 3, beats = true },
+	{ at = { -7.4, -4.2, 0 }, color = "fire", reach = 14, bright = 3, beats = true },
+}
+
+-- Riot, the police water track: the tank glows blue, the red and blue lights swell in turn and the nozzles wet the road.
+local police = scene(
+	"RiotTrack",
+	{
+		water = { 30, 176, 255 },
+		red = { 255, 30, 30 },
+		blue = { 30, 100, 255 },
+		white = { 235, 244, 255 },
+		spray = { 176, 220, 250 },
+	},
+	still,
+	function(now)
+		return 0.94 + 0.07 * wave(now, 36)
+	end
+)
+police.air = {
+	halo({ 3.5, 2.9, -22.6 }, "white", 2.6, 0.45),
+	halo({ -3.5, 2.9, -22.6 }, "white", 2.6, 0.45),
+}
+for _, x in { -6, 6 } do
+	for _, z in { 7.3, -1.3 } do
+		table.insert(police.air, halo({ x, 4.4, z }, "water", 6.5, 0.76))
+	end
+end
+-- The blocks of one color flash while the blocks between them are dark: each side of the bar has two of each.
+local function isFirst(now: number): boolean
+	return now % 1.6 < 0.8
+end
+for _, x in { -6.2, 6.2 } do
+	for i, z in { 9.2, -2.2, 3.5, -7.9 } do
+		local light = halo({ x, 8.8, z }, if i % 2 == 1 then "red" else "blue", 4.2, 0.35)
+		light.rate, light.lasts = 2.5, { 0.8, 0.8 }
+		light.isOut = if i <= 2
+			then isFirst
+			else function(now)
+				return not isFirst(now)
+			end
+		table.insert(police.air, light)
+	end
+end
+for _, x in { -4.4, 4.4 } do
+	table.insert(
+		police.air,
+		puffs("Spray", { x, -0.8, -23.4 }, "spray", 2, { 1.2, 4.5 }, 0.45, { 3, 4.5 }, 24, "Front", { 0, -3.5, 0 })
+	)
+end
+police.lamps = {
+	{ at = { 7.4, -2, 3 }, color = "water", reach = 14, bright = 2.5, beats = true },
+	{ at = { -7.4, -2, 3 }, color = "water", reach = 14, bright = 2.5, beats = true },
+}
+
+local scenes: { ShowpieceKit.Scene } = { engine, turbine, fortress, boar, groomer, temple, dozer, police }
 
 return scenes
