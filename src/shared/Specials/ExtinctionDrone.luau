@@ -2,7 +2,6 @@
 -- Last Witness: an owl of night sky. Its armor feathers float around it and breathe, a blue-violet glow sits in its body, its eyes
 -- shine, a few stars drift out of it, and it hangs over a disc of light.
 local SceneTools = require("../SceneTools")
-local ShowpieceKit = require("../ShowpieceKit")
 
 local wave = SceneTools.wave
 local BODY = { 0, 0.4, 0.2 }
