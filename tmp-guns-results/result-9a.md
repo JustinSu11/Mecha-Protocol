@@ -28,7 +28,7 @@ Local copy with the scripts of `feat/punching-arms` at 796c2ef8, by day. One arm
 - **Sizes (wide, high, deep):** Junk 24.0 x 75.5 x 28.7, Salvage 24.2 x 76.0 x 27.7, Street 24.0 x 76.0 x 28.2, Riot 24.0 x 75.1 x 28.2, Military 24.0 x 75.8 x 26.2, Siege 24.0 x 75.5 x 28.3. Each has 8 parts.
 
 ## Worth knowing
-- **An arm disappeared in two of my camera views.** When I pointed my test camera straight at the right arm from the side, that arm was not drawn. From the same spot, aimed a little past it, it was there. I did not find the cause, and I did not see it in any other view.
+- **An arm disappeared in two of my camera views, and that is meant to be.** `src/client/ClearAim.luau` makes parts of your own mech see-through while they are in front of the crosshair. My test camera pointed straight at the arm.
 - **The fist slid out 37 studs for Riot and Military, 7 for the others.** I did not look into why.
 - **The test mech is wider than the rules allow** (148 of 120 studs), so its arms stand further to the side than on a real mech.
 
