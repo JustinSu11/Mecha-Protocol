@@ -1477,7 +1477,8 @@ assert(floatRoot.bounce.Transform == CFrame.identity, "A mech with tracks too sh
 -- `name` is the part, and `long` and `tall` its size next to a width of 10.
 -- The body part over each is shorter than a track, as on the bots' tank.
 local BODY_LONG = 20
-local function carWith(name: string, long: number, tall: number)
+-- `back` is how far the body part sits behind the middle of its wheel or track.
+local function carWith(name: string, long: number, tall: number, back: number?)
 	local car, base = mechWith(3, {})
 	local blocks = {}
 	for _, spot in { { -20, -25 }, { 20, -25 }, { -20, 25 }, { 20, 25 } } do
@@ -1496,7 +1497,9 @@ local function carWith(name: string, long: number, tall: number)
 		}
 		setmetatable(body, {
 			__index = function(_, key: string)
-				return if key == "CFrame" then base.CFrame * CFrame.new(spot[1], tall + 10 - HEIGHT, spot[2]) else nil
+				return if key == "CFrame"
+					then base.CFrame * CFrame.new(spot[1], tall + 10 - HEIGHT, spot[2] + (back or 0))
+					else nil
 			end,
 		})
 		table.insert(blocks, {
@@ -1546,6 +1549,26 @@ local function checkStruts(what: string, block, isWheel: boolean)
 		assert(mount.X * block.offset.Position.X < 0, `{what} has a strut on the outer side`)
 	end
 end
+-- What is as high as the body part over a wheel or track stays inside it, where a player sees it: the body comes down with its
+-- wheels. Struts that leaned to the front of a track came out of the front of a shorter body (Studio, 2026-12-22).
+local function checkInside(what: string, base, block, isWheel: boolean, back: number)
+	local over = block.offset.Position + Vector3.new(0, block.Size.Y / 2 + 10, back)
+	local body = base.CFrame * base.bounce.Transform * CFrame.new(over)
+	for index = 1, if isWheel then 1 else 2 do
+		for _, name in { "Sleeve", "Collar", "Stage", "Piston" } do
+			local round = block.children[`{name}{index}`]
+			for x = -10, 10 do
+				for side = -1, 1, 2 do
+					local spot = round.children.Hold.C0 * Vector3.new(x / 20 * round.Size.X, 0, 0)
+					local edge = block.CFrame * (spot + Vector3.new(0, 0, side * round.Size.Y / 2))
+					local at = body:PointToObjectSpace(edge)
+					local out = math.abs(at.Z) - BODY_LONG / 2
+					assert(at.Y < -10 or out < 0, `{what} has a {name} that comes {out} studs out of the body`)
+				end
+			end
+		end
+	end
+end
 local grounds: { [string]: (x: number, z: number) -> number } = {
 	["flat ground"] = function()
 		return 0
@@ -1574,8 +1597,8 @@ for name, height in grounds do
 		local car, base, blocks = carWith(kind[1] :: string, kind[2] :: number, kind[3] :: number)
 		local widest, deepest = 0, 0
 		for frame = 1, 240 do
-			-- It stands for a second, then drives at 60 studs a second.
-			local speed = if frame > 60 then 60 else 0
+			-- It stands for a second, then speeds up to 60 studs a second.
+			local speed = 60 * math.clamp((frame - 60) / 24, 0, 1)
 			local at, top = base.Position, -math.huge
 			for x = -31, 31 do
 				for z = -31 - (kind[2] :: number) / 2, 31 + (kind[2] :: number) / 2 do
@@ -1587,6 +1610,7 @@ for name, height in grounds do
 			for _, block in if frame > 30 then blocks else {} do
 				local model, half = block.CFrame * block.drop.C0, block.Size / 2
 				checkStruts(`A {kind[1]} on {name}`, block, isWheel)
+				checkInside(`A {kind[1]} on {name}`, base, block, isWheel, 0)
 				local gap = math.huge
 				for step = 0, 71 do
 					local angle = step / 36 * math.pi
@@ -1621,6 +1645,20 @@ for name, height in grounds do
 			grounded = true
 			assert(blocks[1].drop.C0.Position.Magnitude < 0.01, `{what} hung down in the air`)
 		end
+	end
+end
+-- A track that reaches far out in front of the body part over it, as on the test mech in Studio.
+hill = function(from, way)
+	return if from.Y >= 0 and from.Y + way.Y <= 0
+		then { Position = Vector3.new(from.X, 0, from.Z), Normal = Vector3.yAxis }
+		else nil
+end
+for _, back in { -15, -5, 5, 15 } do
+	local car, base, blocks = carWith("JunkTrack", 48, 20, back)
+	base.CFrame = CFrame.new(0, CLEARANCE + HEIGHT, 0)
+	run(car, base, blocks, 1, Vector3.zero, 0)
+	for _, block in blocks do
+		checkInside(`A JunkTrack with its body {back} studs behind its middle`, base, block, false, back)
 	end
 end
 -- On a mech that leans, and on one that has no ground under it from the start.
