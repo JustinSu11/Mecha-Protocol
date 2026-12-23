@@ -338,21 +338,23 @@ for _, x in { 1.6, -1.6 } do
 		table.insert(cutter.air, spark)
 	end
 end
--- The two waves of the blow, frozen around it on both sides of the blade.
+-- The two waves of the blow, frozen around it. The blade stands in front of them, so only what is above and below it shows. The
+-- picture of a ring is a soft dot, `streaks` times around it. Two long ones leaned like this are brightest above and below the blade,
+-- and many short ones were hardly visible by day in Studio.
 local waves: { ShowpieceKit.Ring } = {}
 cutter.rings = waves
-for i, radius in { 4.6, 6.6 } do
+for i, radius in { 7.2, 7.4 } do
 	table.insert(waves, {
 		at = BLOW,
-		lean = { 0, math.pi / 2 },
-		color = if i == 1 then "core" else "deep",
+		lean = { math.pi / 2, math.pi / 2 },
+		color = "core",
 		radius = radius,
-		wide = if i == 1 then 0.9 else 0.6,
-		streaks = 24,
+		wide = if i == 1 then 1.6 else 4,
+		streaks = 2,
 		turns = 0,
-		bright = 1.4,
-		clear = if i == 1 then 0.35 else 0.5,
-		light = i == 1,
+		bright = 2,
+		clear = if i == 1 then 0 else 0.1,
+		light = i == 2,
 	})
 end
 cutter.lamps = {
