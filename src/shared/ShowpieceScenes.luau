@@ -32,6 +32,7 @@ for _, list in
 		require("./RemakeThrusters"),
 		require("./RemakeStabilizers"),
 		require("./RemakeLegs"),
+		require("./RemakeHighLegs"),
 		require("./RemakeCannons"),
 		require("./RemakeHeavyCannons"),
 		require("./RemakeMachineGuns"),
