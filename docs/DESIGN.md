@@ -1072,13 +1072,14 @@ Justin heard two versions of four sounds on 2026-12-22 and picked: "I like roblo
 | The arena | Wind, and metal that groans somewhere far away |
 
 - **You hear any gun that could hit you.** A gun is heard as far as its Junk-Grade version shoots, and a hit up to 1,000 studs away. Your own guns are always at full volume, because the camera is never more than 320 studs from your mech.
+- **A fight is a distant rumble in the hangar.** Only the distance to the camera counts, so pilots at the rigs hear a match that others play. By calculation, a machine gun carries to a rig from 2.5% of the arena and a railgun from 34%, mostly about 20 dB quieter than up close. That is Claude's choice.
 - **A harder hit is louder.** On one mech, hits closer together than 0.08 seconds are heard as one, unless the next one is harder. So four machine guns don't become one long rattle.
 - **What you hear is what you see.** A hit that shows on the shield sounds like the shield, and a cloaked mech gives away neither its engine nor its landing.
 - **Few at once.** Each sound has its own limit, and of thrusters, wheels and beams only the closest few play.
 - **Sets of grades 10 to 12 have a voice.** Each of the 15 sets has one sound for firing and one for hitting, on top of the normal one. Both together are no louder than the normal one alone, so a strong part doesn't drown the others out, and a fast gun has its voice only twice a second. The Dragonstorm EMP, the ice wolf's blink and the breaking mirror shield have a sound of their own.
 - **Shaped like Armored Core 6.** Eight of its weapons were measured in [this recording](https://www.youtube.com/watch?v=VqdD0zY-KL0): every shot is loudest below 80 Hz, and how bright it is tells the weapons apart. None of its audio is used.
 - **Where they come from:** the cannon's six recordings are free ones in the Creator Store, which the game plays together. All others are mixed from the free Sonniss bundles. Their license covers games but forbids passing the sounds on, so the files aren't in this public repo. [sounds/fight](../sounds/fight/make.py) mixes the first three again.
-- **A sound without an uploaded file is silent,** and `src/shared/SoundFiles.luau` has 0 as its ID. The steps, the crates and the reward windows keep their old sound until then.
+- **A sound without an uploaded file is silent.** All 124 files are uploaded, with their IDs in `src/shared/SoundFiles.luau`. A new one starts with 0 as its ID, and the steps, the crates and the reward windows would play their old sound until it has one.
 - **There is no music.** Nobody has decided on any.
 
 ### Scrap and repairs in a match
