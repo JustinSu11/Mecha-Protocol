@@ -18,12 +18,13 @@ Upload: 72 of 72 meshes, IDs in `tmp/mesh-ids/remake1.txt`. Build: 12 models, no
 - **Driving, turning, slope:** nothing floats off. On a slope of 13 degrees the Sun Disc's wheels hang up to 16 studs lower, and the strut stays attached to the body and the wheel. That's the game's suspension.
 - **Paint:** the Solar Flare's effect turned green, also on the plain model, and went back to pink after the reset. I set the color in the build, not by hand in the builder.
 - No mesh has one flat color.
+- **Builder:** all six stand at rest with their light (`stills/7-builder-*.jpg`). The server accepted both test mechs.
 
 ## Found on the way
 - `JunkThrusterFull` in `upload/MechaRemakes1.rbxmx` has 6 broken numbers (NaN) in the normals of its Accent mesh, on triangles without any area. Roblox refused it. I repaired my copy of the plugin and that one is uploaded. The file on this branch still has the fault. `models/kit/studio.py` should catch it.
+- In the builder, the Leaderboard button lies over the title of the "Your mech" panel. A click there opens the leaderboard on top of the builder. That has nothing to do with the new parts.
 
 ## Not tested
-- The view in the builder.
 - FPS (step 10), because other Studio windows were busy.
 - A real phone.
 
