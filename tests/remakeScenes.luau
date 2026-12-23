@@ -107,8 +107,10 @@ local function piece(name: string, parent: any, at: any)
 	return mesh
 end
 for _, scene in remakes do
-	local model = stage.new("Model")
-	model.Name, model.Parent = scene.ID, stage.models
+	for _, name in { scene.ID, `{scene.ID}Full` } do
+		local model = stage.new("Model")
+		model.Name, model.Parent = name, stage.models
+	end
 end
 stage.load("ShowpiecePlayer").start()
 
