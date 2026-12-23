@@ -283,9 +283,9 @@ A lesson has a heading with the next free number and these lines:
 
 ### L27. Rarity adds finish, not a shared theme
 
-- **Meant:** Parts of one grade should look like different machines. A higher grade makes a part more polished and adds effects and detail; it doesn't give every part of that grade one common style.
+- **Meant:** From grade 7 up, parts of one grade should look like different machines. For grades 1 to 6, see L61. A higher grade makes a part more polished and adds effects and detail; it doesn't give every part of that grade one common style.
 - **Sure:** yes
-- **Do:** Give each part its own theme in its spec, and use grade only for wear, detail, lights, glow and aura. Before a batch counts as done, compare the parts of one grade side by side.
+- **Do:** Give each part from grade 7 up its own theme in its spec, and use grade only for wear, detail, lights, glow and aura. Before a batch counts as done, compare the parts of one grade side by side.
 - **From:** Justin, 2026-12-20
 - **Check:** by eye: the line-up of one grade's parts across types
 - **Repeats:** 0
@@ -555,4 +555,13 @@ A lesson has a heading with the next free number and these lines:
 - **Do:** Plan the controller's buttons and the size on a TV together with the PC and phone version, and try both before a screen counts as done.
 - **From:** Justin, 2026-12-22
 - **Check:** `tests/padMenus.luau`
+- **Repeats:** 0
+
+### L61. Grades 1 to 6 look like their name, themes start at grade 7
+
+- **Meant:** Claude gave every part a theme and effects, also the lowest grades. Justin wants a Junk part to look like junk and a Military part to look military. Special designs and effects are what makes grade 7 and up worth getting.
+- **Sure:** yes
+- **Do:** For grades 1 to 6, start from the grade's name, with rich mechanical detail and no theme or effect. When a rule for parts is written, say which grades it covers.
+- **From:** Justin, 2026-12-23
+- **Check:** by eye: cover the name and tell the grade, see the [part direction guide](references/part-direction/README.md#first-which-grade-is-it)
 - **Repeats:** 0

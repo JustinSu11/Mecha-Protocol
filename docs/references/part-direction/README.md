@@ -4,7 +4,26 @@
 
 Justin asked for this on 2026-12-22: "i want a way to articulate the direction and quality i want in these parts and future parts". The [page with moving clips](https://claude.ai/artifact/RDcDPvxpP7ZN2QYThzzzn6) also writes feedback and briefs to copy. It is private to Justin until he shares it, so everything you need is here too.
 
-Quotes are Justin's words from 2026-12-22. The seven words, their scales, the check and the brief are Claude's reading of them.
+## First: which grade is it?
+
+Justin on 2026-12-23 UTC, after seeing themed parts in every grade: "I think you've misunderstood the documentation or something. Tiers 1 through 6 on here have effects and themes but that does not fit tiers 1 through 6. Tiers 1 through 6 parts should reflect the name of their tier and then tier 7 and up thats where our cool designs and effects come in".
+
+| Grades | The part looks like | Effects |
+| --- | --- | --- |
+| 1 to 6: Junk, Salvage, Street, Riot, Military, Siege | Its grade's name. No theme of its own | None |
+| 7 to 12: Warlord to Forbidden | One strong idea of its own. Everything below applies | Yes, and more with each grade |
+
+**For grades 1 to 6** (Claude's reading of the message above):
+
+1. Cover the name. Can you tell the grade just from looking at the part? This is the first question.
+2. Can you still name the part type from its black outline?
+3. Is it rich in mechanical detail? The parts on shapes in three sizes, bare stretches and contrast in question 12 count here too.
+4. Is it free of themes, auras, glowing cores and floating pieces? What a part does when it works stays, such as a thruster's flame.
+5. Does it fit at every spot where it can go, with nothing that couldn't do the job?
+
+The seven words below describe grades 7 to 12. Job and Any spot count for every grade. Some pictures below show themed parts of grades 1 to 6: use them for the amount of detail, not for the idea.
+
+Quotes are Justin's words from 2026-12-22 unless another date is given. The seven words, their scales, the check and the brief are Claude's reading of them.
 
 ## Seven words to steer with
 
@@ -117,6 +136,8 @@ A good idea can outgrow its rarity. Justin moved the owl drone from 7 to 10 and 
 
 ## The check before Justin sees a part
 
+This check is for grades 7 to 12. Grades 1 to 6 use [the five questions at the top](#first-which-grade-is-it).
+
 Every answer has to be yes. If one is no, fix the part first.
 
 1. Can you say its idea in one sentence?
@@ -143,6 +164,8 @@ Left: one of six parts Justin called "very dull and lacking detail". Right: the 
 **Tested on older verdicts:** Claude held the check against seven earlier rejections that the guide wasn't built from and where Justin gave a reason: the gunpowder turret launcher, the shotguns that looked like cannons, the God launcher that looked like autocannons, the scattergun made to be held, the armor plates that looked like decorations, the first four-legged legs and the first two-legged legs. It caught six. It missed the two-legged legs, which looked like the four-legged ones made straight, so question 9 was added. Question 3 came later the same day, from the cannon with the column barrel, because no other question asks about it. Question 12 came from the six parts in the picture above. They passed the first eleven, because none of those asks about detail or color, and question 8 had been answered from memory. It can't catch a part that Justin simply doesn't like.
 
 ## The brief for a new part
+
+This brief is for grades 7 to 12. For grades 1 to 6, replace the idea with the grade's name and leave out the effect.
 
 Three answers are enough: the part, its rarity and the idea. The rest is the same every time.
 

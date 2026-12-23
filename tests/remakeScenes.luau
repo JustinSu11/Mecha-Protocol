@@ -190,4 +190,10 @@ for first = 1, #order, 8 do
 		end
 	end
 end
+-- In Studio on 2026-12-22 the lamps of two special weapons colored the whole block next to them.
+for _, scene in require("../src/shared/RemakeSpecials") do
+	for _, lamp in scene.lamps do
+		assert(lamp.reach <= 12, `The lamp of {scene.ID} reaches too far over the mech`)
+	end
+end
 print("ok: the effects of the remade parts")

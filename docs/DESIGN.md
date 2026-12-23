@@ -2,7 +2,7 @@
 
 First written Dec 15, 2026. This file is the working copy: change it in a PR.
 
-**All questions under [Decisions needed](#decisions-needed) are settled.** Numbers called proposals or starting guesses can still change in playtests. Robux prices are not set.
+**All questions under [Decisions needed](#decisions-needed) are settled.** Numbers called proposals or starting guesses can still change in playtests. Parts, the Robux deals of the Black Market and the reroll upgrade have no Robux price yet.
 
 Players build a giant mech from parts they earn, paint it part by part, and fight other squads of one to three in a free-for-all arena on Roblox. The riskiest piece is making free-form mechs move well, so the build plan tests movement first.
 
@@ -1373,12 +1373,12 @@ The body blocks are listed once, as medium. The other kinds have the numbers in 
 
 | # | Grade | Finish | Effects |
 | --- | --- | --- | --- |
-| 1 | Junk-Grade | Rust, pipes, car parts, bolted plates | None, or a loose spark |
-| 2 | Salvage-Grade | Same family, better kept | None, or a loose spark |
-| 3 | Street-Grade | Same family, properly built | None, or a loose spark |
-| 4 | Riot-Grade | Clean steel and thick armor | Small lights, vents, exhaust |
-| 5 | Military-Grade | Clean steel, real weapon shapes | Small lights, vents, exhaust |
-| 6 | Siege-Grade | Heavy steel, oversized shapes | Small lights, vents, exhaust |
+| 1 | Junk-Grade | Rust, pipes, car parts, bolted plates | None |
+| 2 | Salvage-Grade | Same family, better kept | None |
+| 3 | Street-Grade | Same family, properly built | None |
+| 4 | Riot-Grade | Clean steel and thick armor | None |
+| 5 | Military-Grade | Clean steel, real weapon shapes | None |
+| 6 | Siege-Grade | Heavy steel, oversized shapes | None |
 | 7 | Warlord-Grade | Bold shapes and moving pieces | One living detail |
 | 8 | Colossus-Grade | Huge shapes, exposed cores | A whole piece taken over by the theme |
 | 9 | Cataclysm-Grade | Exposed cores, barely contained | Loose pieces that move around the part |
@@ -1388,9 +1388,13 @@ The body blocks are listed once, as medium. The other kinds have the numbers in 
 
 The effects of grades 7 to 12 are the goal for [new parts from scratch](#new-parts-from-scratch). Parts from before keep their aura until they are replaced.
 
+- **Grades 1 to 6 look like their grade's name. Themes and effects start at grade 7.** Justin's words, 2026-12-23 UTC: "I think you've misunderstood the documentation or something. Tiers 1 through 6 on here have effects and themes but that does not fit tiers 1 through 6. Tiers 1 through 6 parts should reflect the name of their tier and then tier 7 and up thats where our cool designs and effects come in". Beyond that quote, this is Claude's reading:
+  - **1 to 6:** you can name the grade just from looking at the part. All parts of a grade share its materials, colors and wear, and none has a theme of its own, such as a water heater or a leaf blower. They still have rich mechanical detail, and each type and design keeps its own shape.
+  - **Effects:** none that decorate, so no aura, glowing core or floating pieces. What a part does when it works stays, such as a thruster's flame or a muzzle flash.
+  - **7 to 12:** each part has its own theme and effects, as described below.
 - **Mechs look like the ones in Mech Revolution, and grade shows in wear, light and auras.** Justin asked for this on 2026-12-22 and said of [this row](references/mech-look/rarity-row.jpg) that it is exactly what they want. It replaces the Robocraft blend of 2026-12-21. Players still build every mech from parts: there are no prebuilt mechs. What that means is on [the page about the look](references/mech-look/README.md).
 - **Every type of part gets twelve different designs.** Justin asked for this on 2026-12-22, so parts don't look copied and pasted, and said after seeing [the twelve plain legs](models/plainlegs.md) that all the parts should follow that direction. The twelve share the joints and the finish, and each has its own main shapes, so you can tell them apart in plain grey.
-- **Every part has its own theme, and grade only sets its finish.** Justin's words, 2026-12-20: the models "follow a same theme as the other parts in the same rarity which is not the intent. Think like Valorant's and other games' rarities and how all their items look unique". So each part comes from a world of its own, such as a mining rig, a war shrine or an icebreaker's hull, with its own materials and palette. Grade decides how much finish it gets: wear, detail, lights, glow, moving and floating pieces, aura. The Finish column above is that dial, never a look that a grade's parts share. No two parts of one grade share a theme. This is for the next round of model tuning; models that exist stay until then. The examples and the reference games are on [this page](https://claude.ai/artifact/R5N39cxja5Di7bHz55XDpT): Valorant ties features to the tier and themes to the collection, and Destiny 2 Exotics each look distinct. The example themes are Claude's. Justin confirmed it on 2026-12-20 with [this comparison](references/themes/colossus-compare.jpg) of three Colossus models today against the same parts with their own themes ("Yes it does"). Those parts also have their own starting colors, so a grade's colors in `models/kit/grades.py` are no longer one set for every part of it. That last point is Claude's reading of the picture he approved.
+- **From grade 7 up, every part has its own theme, and grade only sets its finish.** Until 2026-12-23 this rule covered all grades. Grades 1 to 6 now follow the rule above. Justin's words, 2026-12-20: the models "follow a same theme as the other parts in the same rarity which is not the intent. Think like Valorant's and other games' rarities and how all their items look unique". So each part comes from a world of its own, such as a mining rig, a war shrine or an icebreaker's hull, with its own materials and palette. Grade decides how much finish it gets: wear, detail, lights, glow, moving and floating pieces, aura. The Finish column above is that dial, never a look that a grade's parts share. No two parts of one grade from 7 up share a theme. This is for the next round of model tuning; models that exist stay until then. The examples and the reference games are on [this page](https://claude.ai/artifact/R5N39cxja5Di7bHz55XDpT): Valorant ties features to the tier and themes to the collection, and Destiny 2 Exotics each look distinct. The example themes are Claude's. Justin confirmed it on 2026-12-20 with [this comparison](references/themes/colossus-compare.jpg) of three Colossus models today against the same parts with their own themes ("Yes it does"). Those parts also have their own starting colors, so a grade's colors in `models/kit/grades.py` are no longer one set for every part of it. That last point is Claude's reading of the picture he approved.
 - **One grade per part.** A part never comes in a second grade. A Junk cannon and a God cannon are different cannons with their own names, models and stats. No part is a recolor of another.
 - **Higher grades look cooler.** Low grades look like everyday mech parts. Lights, effects and auras get more impressive with each step up.
 - **A part's job is clear at a glance, at every grade.** A cannon always has a barrel, a body and a mount. A Junk cannon is a real cannon pieced together from scrap, not a pipe.
@@ -1400,7 +1404,7 @@ The effects of grades 7 to 12 are the goal for [new parts from scratch](#new-par
 
 #### The direction for parts
 
-**One strong idea, built into the machine. Alive, but calm.** Justin asked on 2026-12-22 for a way to put the direction and quality of parts into words. The [part direction guide](references/part-direction/README.md) does that with pictures of what they turned down and what they loved. It also has the check a part passes before Justin sees it, and the brief for a new part. Update it only when the direction changes, not after every verdict (Justin, 2026-12-22).
+**One strong idea, built into the machine. Alive, but calm.** This is for grades 7 to 12. Grades 1 to 6 [look like their grade's name](#part-grades). Justin asked on 2026-12-22 for a way to put the direction and quality of parts into words. The [part direction guide](references/part-direction/README.md) does that with pictures of what they turned down and what they loved. It also has the check a part passes before Justin sees it, and the brief for a new part. Update it only when the direction changes, not after every verdict (Justin, 2026-12-22).
 
 The words are Claude's reading of Justin's verdicts. Use them in feedback, critiques and briefs:
 
@@ -1440,7 +1444,7 @@ Justin on 2026-12-22, about the lightning dragon EMP and six showpieces: "So the
 
 #### New parts from scratch
 
-Justin asked for this on 2026-12-22: "Design the parts with their vfx so I can see how it looks put together". The model and its effects are designed together as one piece, for every type of part, from real references and never from our earlier parts. Plates and other [removed parts](#the-part-roster) don't come back, and body blocks stay as they are. The [parts made so far](references/new-parts/README.md) show what is meant. Parts that are in the game stay until Justin swaps them.
+Justin asked for this on 2026-12-22: "Design the parts with their vfx so I can see how it looks put together". The model and its effects are designed together as one piece, for every type of part from grade 7 up, from real references and never from our earlier parts. Plates and other [removed parts](#the-part-roster) don't come back, and body blocks stay as they are. The [parts made so far](references/new-parts/README.md) show what is meant. Parts that are in the game stay until Justin swaps them.
 
 **What Justin asked for:**
 
@@ -1574,7 +1578,7 @@ These are our own starting numbers, to adjust after the load test. Roblox gives 
 
 ### Crates
 
-**The goal is to earn money.** Grades 10 to 12 (Extinction, God and Forbidden) are the Robux grades. Players buy crates to get them, and the best free crate has only a tiny chance of one. The odds and guarantees are settled as starting values (decision 9). Robux prices are not set.
+**The goal is to earn money.** Grades 10 to 12 (Extinction, God and Forbidden) are the Robux grades. Players buy crates to get them, and the best free crate has only a tiny chance of one. The odds and guarantees are settled as starting values (decision 9). Crates and small items have their Robux prices. Parts, the Robux deals of the Black Market and the reroll upgrade don't yet.
 
 Robocraft moved its progression to loot crates in 2016 and [removed them all in 2018](https://www.moddb.com/news/no-more-crates-community-feedback), because players disliked random progression and the pay-to-win feeling. Three things guard against that here:
 
@@ -1621,7 +1625,7 @@ Each crate holds one main part, rolled from the table, and three smaller parts o
 | Warden Crate | About 12 fights: 19,200 |
 | Doomsday Crate | Never sold for Scrap |
 
-- **Doomsday Crates can't be bought with Scrap at any price.** They come from hard achievements, a top 3 place on a weekly leaderboard, and Robux. Justin asked on 2026-12-21 for the Doomsday, Contraband and Kingpin Crates to be bought with Robux. Like the paid crates, the Doomsday Crate doesn't show a Robux price to players where paid random items are restricted. Its Robux price isn't decided yet, and the shop says COMING SOON until its product exists.
+- **Doomsday Crates can't be bought with Scrap at any price.** They come from hard achievements, a top 3 place on a weekly leaderboard, and Robux. Justin asked on 2026-12-21 for the Doomsday, Contraband and Kingpin Crates to be bought with Robux. Like the paid crates, the Doomsday Crate doesn't show a Robux price to players where paid random items are restricted. Its Robux price is under [Crate prices in Robux](#crate-prices-in-robux).
 - **There is no limit on how many a player can buy. The price is the limit.** At 5 fights a day, one Warden Crate costs 2 to 3 days of Scrap and ten cost 3 to 4 weeks, so buying a lot of them takes a fortune that a player saved up.
 - Selling everything from a crate always gives back much less Scrap than the crate cost.
 - The prices are starting values. A decent fight pays about 1,600 Scrap, and the least is 400.
@@ -1661,7 +1665,7 @@ There is no Doomsday guarantee for free crates since 2026-12-21: it counted the 
 - When the rolled part has a paid-only version, there is a 50% chance to get that version.
 - **Guarantee:** at least every 300th Kingpin Crate holds a Forbidden part. The odds stay the same until then, and the crate screen shows the counter and the rule before purchase.
 - The odds screen lists every item with its exact odds, including the three smaller parts.
-- **Parts without a model can be kept out of crates.** Claude's choice, 2026-12-22, off by default. With the attribute `HoldPartsWithoutModel` on Workspace, crates skip parts that would show as a plain block. The chance of each grade stays, and the other parts of that grade share theirs. The odds screen shows the new exact odds.
+- **Parts without a model can be kept out of crates and the Black Market.** Claude's choice, 2026-12-22, off by default. With the attribute `HoldPartsWithoutModel` on Workspace, both skip parts that would show as a plain block. The chance of each grade stays, and the other parts of that grade share theirs. The odds screen shows the new exact odds.
 - **Restricted players can't open paid crates.** They can buy parts up to grade 10 directly in the [Store](#store) instead. Grades 11 and 12 only reach them through Doomsday Crates and fusing.
 - There is no limit on how many paid crates a player can buy.
 - **They are sold in bundles of 1, 3 and 10,** with the bigger ones a little cheaper for each crate. Justin agreed to the bundles on 2026-12-20.
@@ -1806,10 +1810,10 @@ Built in this order. "State" is how far each one is:
 
 | Step | What | Robux | Price reference | State |
 | --- | --- | --- | --- | --- |
-| 1 | [Starter pack](#small-items) with fixed contents | 59 | RIVALS starter bundle 59 | Built, no product yet |
-| 2 | [Season 1](#season-pass) pass | 480 | Blade Ball pass 480, RIVALS deluxe season bundle 749 | Server and tab built, no first day yet |
-| 2 | 1 level skip | 99 | RIVALS 99 | Built, no product yet |
-| 2 | 10 level skips | 799 | RIVALS 799 | Built, no product yet |
+| 1 | [Starter pack](#small-items) with fixed contents | 59 | RIVALS starter bundle 59 | Built, product created |
+| 2 | [Season 1](#season-pass) pass | 480 | Blade Ball pass 480, RIVALS deluxe season bundle 749 | Server and tab built, product created but off sale, no first day yet |
+| 2 | 1 level skip | 99 | RIVALS 99 | Built, product created but off sale |
+| 2 | 10 level skips | 799 | RIVALS 799 | Built, product created but off sale |
 | 3 | A whole [mech look](#mech-looks), one new set a month | 799 | RIVALS set 799 | Overgrown: plants built, meshes not uploaded. Blueprint: preview only |
 | 3 | One piece of a look | 399 to 499 | RIVALS piece 499 | Same |
 | 4 | [Pilot ranks](#pilot-ranks) | Free | | Built |
@@ -2289,7 +2293,7 @@ Power brackets come right after the MVP and before the game opens to the public.
 
 Everything that was left for after the MVP is in the code too: the spectator area, the elevator, the build archive and leaderboard, achievements, daily contracts, the Scrap store, free crates, fusing, finishes and the Black Market with its Scrap deals. The boxes above stay open until a person has playtested each milestone in Studio.
 
-**Still to build:** everything that costs Robux. The cards are there as placeholders, and the code for the two Robux crates for parts of grade 7 to 10 and for the Robux deals of the Black Market is ready, but none of them has a price or a product in the Creator Dashboard yet. The reroll upgrade, boosters and paid-only parts aren't built. The paid crates come last, once the free economy feels fair, and they ship with the odds screen and the restricted-player check from day one.
+**Still to build:** everything that costs Robux. The cards are there as placeholders, and the code for the two Robux crates for parts of grade 7 to 10 and for the Robux deals of the Black Market is ready. The crates, bundles, gifts, small items, server boosts and the clan have their products since 2026-12-22. Parts and the Black Market deals have no price or product yet. Gifts have no screen yet, so players can't buy one. The reroll upgrade, boosters and paid-only parts aren't built. The paid crates come last, once the free economy feels fair, and they ship with the odds screen and the restricted-player check from day one.
 
 **Still to do in Studio:** the finished models, effects, sounds and map modules, the Duo and Trio places, a test of real saving, and frame times with 32 mechs on a computer and on a phone. [HANDOFF.md](HANDOFF.md) tracks them.
 

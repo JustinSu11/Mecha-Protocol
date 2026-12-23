@@ -189,7 +189,12 @@ assert(not body.CanQuery and not body.CanCollide and body.Massless and not body.
 FullSkin.take(cover)
 assert(light.Transparency == 0 and root.Transparency == 1, "The light model doesn't come back as it was")
 assert(not block:FindFirstChild("FullSkin"), "The full model stays")
-models:FindFirstChild(`{ID}Full`):Destroy()
+local whole = models:FindFirstChild(`{ID}Full`)
+local whatHolds = whole.PrimaryPart
+whole.PrimaryPart = nil
+assert(not FullSkin.has(ID) and FullSkin.put(block, block.Skin) == nil, "A model without its middle counts as there")
+whole.PrimaryPart = whatHolds
+whole:Destroy()
 assert(
 	not FullSkin.has(ID) and FullSkin.put(block, block.Skin) == nil and light.Transparency == 0,
 	"A place without it"
