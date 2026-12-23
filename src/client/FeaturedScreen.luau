@@ -30,8 +30,8 @@ local FeaturedScreen = {}
 local REFRESH_EVERY = 0.2
 -- How many smaller cards sit beside the big one: the next deals, and one for crates. Until a player has the starter pack,
 -- it takes the place of the last deal.
--- The deal's clock with its words, in pixels.
-local TIMER_WIDTH = 170
+-- The deal's clock with its words and alone, in pixels.
+local TIMER_WIDTH, CLOCK_WIDTH = 200, 110
 local SIDE_CARDS = 4
 -- From this width the big card and the small ones sit side by side. Below it they stack.
 local SIDE_BY_SIDE = 720
@@ -116,7 +116,7 @@ function FeaturedScreen.start()
 	heroName.TextScaled = true
 	heroName.LayoutOrder = 1
 	local nameLimit = Instance.new("UITextSizeConstraint")
-	nameLimit.MaxTextSize = 44
+	TvScale.limit(nameLimit, 44)
 	nameLimit.Parent = heroName
 	local heroLine = Ui.label(words, "", 16)
 	heroLine.Size = UDim2.new(1, 0, 0, 20)
@@ -140,8 +140,11 @@ function FeaturedScreen.start()
 	Ui.pad(heroButton, 18, 0)
 	-- Scarcity: when the deal runs out.
 	local timer = Ui.label(actions, "", 16, Ui.fonts.number)
-	timer.AutomaticSize = Enum.AutomaticSize.X
-	timer.Size = UDim2.fromOffset(0, 40)
+	timer.TextScaled = true
+	timer.TextXAlignment = Enum.TextXAlignment.Center
+	local timerLimit = Instance.new("UITextSizeConstraint")
+	TvScale.limit(timerLimit, 16)
+	timerLimit.Parent = timer
 	timer.BackgroundTransparency = 0
 	timer.BackgroundColor3 = Ui.colors.well
 	timer.TextColor3 = Ui.colors.rust
@@ -209,6 +212,14 @@ function FeaturedScreen.start()
 	panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
 	place()
 
+	-- Beside a wide button only the time fits, as on a TV.
+	local function showClock(lead: string, clock: string)
+		local room = TvScale.size(actions).X - TvScale.size(heroButton).X - 10
+		local isFull = room >= TIMER_WIDTH
+		timer.Size = UDim2.fromOffset(math.clamp(room, 0, if isFull then TIMER_WIDTH else CLOCK_WIDTH), 40)
+		timer.Text = `{if isFull then lead .. " " else ""}<font color="#eef1f5">{clock}</font>`
+	end
+
 	local best: BlackMarket.Offer? = nil
 	local function crateCount(): number
 		local total = 0
@@ -244,10 +255,7 @@ function FeaturedScreen.start()
 			heroPrice.Text = `<s>{UiText.number(deal.normal)}</s>  {UiText.number(deal.price)} SCRAP`
 			heroButton.Text = "Buy"
 			Ui.tintBuy(heroButton, deal.price)
-			-- Beside a wide button only the time fits, as on a TV.
-			local room = TvScale.size(actions).X - TvScale.size(heroButton).X - 10
-			local lead = if room < TIMER_WIDTH then "" else "Ends in "
-			timer.Text = `{lead}<font color="#eef1f5">{clock}</font>`
+			showClock("Ends in", clock)
 			heroView.Visible, rays.Visible = true, true
 			if shows then
 				PartPreview.part(heroView, deal.id)
@@ -260,7 +268,7 @@ function FeaturedScreen.start()
 			heroPrice.Text = ""
 			heroButton.Text = "See crates"
 			Ui.tint(heroButton, "Plain")
-			timer.Text = `New stock in <font color="#eef1f5">{clock}</font>`
+			showClock("New stock in", clock)
 			heroView.Visible, rays.Visible = false, false
 		end
 		-- The next deals, then crates.

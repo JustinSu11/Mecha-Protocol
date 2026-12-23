@@ -359,9 +359,10 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		showTarget()
 	end
 
-	-- The middle of the screen, where the crosshair is, measured like input positions.
+	-- Where the crosshair is drawn, measured like input positions: the middle of the room below Roblox's top bar, which
+	-- is lower than the middle of the whole screen.
 	local function crosshair(): Vector2
-		return camera.ViewportSize / 2 - GuiService:GetGuiInset()
+		return gui.AbsolutePosition + gui.AbsoluteSize / 2
 	end
 
 	-- Looks again at whatever is under the mouse, after the mech or the camera moved.

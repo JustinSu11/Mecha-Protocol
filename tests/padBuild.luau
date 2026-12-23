@@ -55,4 +55,9 @@ for action in PadBuild.BUTTONS do
 		assert(string.find(screen, `PAD.{action}%f[%W]`), `the list of keys leaves out "{action}"`)
 	end
 end
+-- The crosshair is drawn in the middle of the builder's screen, which starts below Roblox's top bar. Aiming at the
+-- middle of the whole screen instead put parts 43 pixels above it on a TV.
+local aim = assert(string.match(builder, "local function crosshair%(%): Vector2(.-)\n\tend"), "nothing aims")
+assert(string.find(aim, "gui.AbsoluteSize / 2", 1, true), "parts don't go where the crosshair points")
+
 print("Build mode on a controller works")

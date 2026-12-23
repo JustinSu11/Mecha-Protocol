@@ -70,8 +70,7 @@ end
 -- Keeps a label on its line where it is narrow, with smaller text.
 local function shrink(label: TextLabel)
 	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = label.TextSize
-	limit.MinTextSize = LEAST_TEXT
+	TvScale.limit(limit, label.TextSize, LEAST_TEXT)
 	limit.Parent = label
 	label.TextScaled = true
 end

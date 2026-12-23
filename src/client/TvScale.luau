@@ -11,6 +11,7 @@ local TvScale = {}
 local NAME = "TvScale"
 
 local screens: { [ScreenGui]: true } = {}
+local limits: { [UITextSizeConstraint]: { most: number, least: number } } = {}
 
 -- Worked out on every call, so it is right even before the screens hear of a change.
 function TvScale.now(): number
@@ -46,7 +47,26 @@ local function apply(gui: ScreenGui)
 	made.Parent = gui
 end
 
+local function applyLimit(limit: UITextSizeConstraint, most: number, least: number)
+	local scale = TvScale.now()
+	limit.MaxTextSize, limit.MinTextSize = math.round(most * scale), math.round(least * scale)
+end
+
+-- Sets the biggest and smallest text of a label that fits its text to its box. A UIScale leaves these alone, so without
+-- this the text stays small on a TV.
+function TvScale.limit(limit: UITextSizeConstraint, most: number, least: number?)
+	local small = least or 1
+	limits[limit] = { most = most, least = small }
+	limit.Destroying:Connect(function()
+		limits[limit] = nil
+	end)
+	applyLimit(limit, most, small)
+end
+
 local function applyAll()
+	for limit, sizes in limits do
+		applyLimit(limit, sizes.most, sizes.least)
+	end
 	for gui in screens do
 		apply(gui)
 	end

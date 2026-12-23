@@ -93,4 +93,13 @@ for _, file in fs.readDir("src/client") do
 	end
 end
 
+-- Text that is fitted to its box has a biggest size, which a UIScale leaves alone.
+for _, file in fs.readDir("src/client") do
+	local source = fs.readFile(`src/client/{file}`)
+	assert(
+		file == "TvScale.luau" or not string.find(source, "MaxTextSize", 1, true),
+		`{file}: this text stays small on a TV. Use TvScale.limit`
+	)
+end
+
 print("ok: the screens are bigger on a TV, and unchanged elsewhere")

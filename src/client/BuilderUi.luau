@@ -101,13 +101,13 @@ local WINDOWS_A_FRAME = 8
 -- The Power on the bar also says the most it may be once it is as wide as the first number, as on a phone on its side,
 -- and the bracket too from the second.
 local LIMIT_POWER, WIDE_POWER = 135, 190
--- What to press, and what it does. A controller's buttons are named after the one that is connected.
-type KeyLine = { keys: string | { Enum.KeyCode }, words: string }
+-- What to press, and what it does, which can be something else with the paint tool. A controller's buttons are named after the one that is connected.
+type KeyLine = { keys: string | { Enum.KeyCode }, words: string, painting: string? }
 local KEYS: { KeyLine } = {
 	{ keys = "W A S D", words = "Fly" },
 	{ keys = "Space  Shift", words = "Up, down" },
-	{ keys = "Click", words = "Place" },
-	{ keys = "Right click", words = "Remove" },
+	{ keys = "Click", words = "Place", painting = "Paint this part" },
+	{ keys = "Right click", words = "Remove", painting = "Paint every part" },
 	{ keys = "Scroll", words = "Turn the part" },
 	{ keys = "F", words = "Pick this part" },
 }
@@ -116,8 +116,8 @@ local PAD_KEYS: { KeyLine } = {
 	{ keys = "Left stick", words = "Fly" },
 	{ keys = "Right stick", words = "Look" },
 	{ keys = { PAD.up, PAD.down }, words = "Up, down" },
-	{ keys = { PAD.place }, words = "Place" },
-	{ keys = { PAD.remove }, words = "Remove" },
+	{ keys = { PAD.place }, words = "Place", painting = "Paint this part" },
+	{ keys = { PAD.remove }, words = "Remove", painting = "Paint every part" },
 	{ keys = { PAD.turnBack, PAD.turn }, words = "Turn the part" },
 	{ keys = { PAD.pick }, words = "Pick this part" },
 	{ keys = { PAD.parts }, words = "Parts, save, exit" },
@@ -151,8 +151,7 @@ local function tile(parent: Instance, text: string, order: number, largest: numb
 	local button = Ui.button(parent, text, order)
 	button.TextScaled = true
 	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = largest
-	limit.MinTextSize = 8
+	TvScale.limit(limit, largest, 8)
 	limit.Parent = button
 	Ui.pad(button, 4, 3)
 	return button
@@ -316,8 +315,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	clock.TextXAlignment = Enum.TextXAlignment.Center
 	clock.TextScaled = true
 	local clockLimit = Instance.new("UITextSizeConstraint")
-	clockLimit.MaxTextSize = 17
-	clockLimit.MinTextSize = 9
+	TvScale.limit(clockLimit, 17, 9)
 	clockLimit.Parent = clock
 
 	-- An upright phone shows the mech's state in one line. Pressing it opens the full numbers.
@@ -326,8 +324,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	summaryButton.FontFace = Ui.fonts.strong
 	summaryButton.TextScaled = true
 	local summaryLimit = Instance.new("UITextSizeConstraint")
-	summaryLimit.MaxTextSize = 15
-	summaryLimit.MinTextSize = 9
+	TvScale.limit(summaryLimit, 15, 9)
 	summaryLimit.Parent = summaryButton
 	Ui.pad(summaryButton, 10, 3)
 	-- The padding moves everything inside the button, so the stripe steps back out to the edge.
@@ -392,7 +389,8 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 			row.LayoutOrder = at
 			row.Parent = help
 			Ui.key(row, table.concat(names, "  "), 19)
-			local words = Ui.label(row, line.words, 14)
+			local words =
+				Ui.label(row, if shownTool == "Paint" and line.painting then line.painting else line.words, 14)
 			words.Position = UDim2.fromOffset(86, 0)
 			words.Size = UDim2.new(1, -86, 0, 19)
 			words.TextWrapped = false
@@ -554,8 +552,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		-- The longest reasons shrink a little instead of being cut off.
 		text.TextScaled = true
 		local limit = Instance.new("UITextSizeConstraint")
-		limit.MaxTextSize = 14
-		limit.MinTextSize = 10
+		TvScale.limit(limit, 14, 10)
 		limit.Parent = text
 		return { stripe = stripe, name = name, text = text }
 	end
@@ -630,6 +627,14 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 				calls.pick(slotIds[at])
 			end
 		end)
+	end
+
+	-- A controller goes along the slots, not up to the nearest card.
+	for at, slot in slots do
+		if at > 1 then
+			local before = slots[at - 1]
+			slot.button.NextSelectionLeft, before.button.NextSelectionRight = before.button, slot.button
+		end
 	end
 
 	-- A question that has to be answered before anything else.
@@ -805,7 +810,10 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	function screen.render(view: View)
 		local summary = view.summary
 		local colors = Ui.colors
-		shownTool = view.tool
+		if shownTool ~= view.tool then
+			shownTool = view.tool
+			showKeys()
+		end
 		Ui.tint(paintButton, if view.tool == "Paint" then "Picked" else "Plain")
 		Ui.tint(removeButton, if view.tool == "Remove" then "Picked" else "Plain")
 		Ui.tint(mirrorButton, if view.mirror then "Picked" else "Plain")
@@ -1074,7 +1082,18 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		function()
 			local layout = shownLayout
 			if layout and layout.paint then
-				return paint:FindFirstChildWhichIsA("GuiButton", true)
+				-- The parts of a mech to paint are at its top.
+				local top: GuiObject? = nil
+				for _, item in paint:GetDescendants() do
+					if item:IsA("GuiButton") and item.Visible then
+						local at = item.AbsolutePosition
+						local best = top and top.AbsolutePosition
+						if not best or at.Y < best.Y or (at.Y == best.Y and at.X < best.X) then
+							top = item
+						end
+					end
+				end
+				return top
 			end
 			local card = cards[shownPick or ""]
 			if not (card and card.button.Visible) then

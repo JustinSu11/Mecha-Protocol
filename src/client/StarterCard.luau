@@ -99,7 +99,7 @@ local function addBox(row: Frame, order: number, share: number, text: string): I
 	name.TextScaled = true
 	name.ZIndex = NAME_LAYER
 	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = 20
+	TvScale.limit(limit, 20)
 	limit.Parent = name
 	return { box = box, art = art, scale = OfferMotion.scale(art), rays = OfferMotion.scale(rays) }
 end
