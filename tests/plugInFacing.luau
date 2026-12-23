@@ -87,6 +87,12 @@ local function plugIn(device: string)
 		},
 		TouchButtons = { bind = nothing, unbind = nothing },
 		Trigger = { arm = nothing },
+		TvScale = {
+			fit = nothing,
+			size = function(shown)
+				return shown.AbsoluteSize
+			end,
+		},
 		MouseLock = {
 			isHeld = function()
 				return isHeld

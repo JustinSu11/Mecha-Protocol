@@ -260,6 +260,8 @@ In the hangar, an orange plate at the top says what is happening and the time, w
 | The buttons at the left edge | See-through tabs with an orange icon and name, like the kinds in Robocraft's inventory. Leaving the mech is red. On a phone they fold into one hamburger button, which opens them as a grid with icons and names and has a red dot while something in it is new. Justin asked for that on 2026-12-21; the grid is Claude's choice. Leaving the mech stays outside it |
 | FIRE on a phone | A red disc of 84 pixels, nearly twice the other buttons, because a pilot holds it most (Fitts's law). Justin approved it on 2026-12-21. The weapon tiles sit to the left of the buttons |
 | The top of the hangar | An orange plate in the middle says what happens next, such as the next match. The level and the Scrap sit at the top right, with the Leaderboard button below. On a phone there is no room for them there, so they are lines under the orange plate |
+| On a controller | Opening a window selects a button in it. B goes back or closes it, the bumpers change the tab, and the right stick scrolls. On foot, left on the D-pad goes to the buttons at the left edge, and a line above them says so. Hints name the controller's own button. Justin asked for console players on 2026-12-22; these controls are Claude's choice |
+| On a TV | Everything on the screen is drawn bigger, 1.73 times at 1080p, so it shows as much as a small laptop does. Text of 15 pixels then is the 26 that [Microsoft asks for on a console](https://learn.microsoft.com/gaming/accessibility/xbox-accessibility-guidelines/101). Roblox tells a TV apart with [ViewportDisplaySize](https://create.roblox.com/docs/production/publishing/console-guidelines). The scale is Claude's choice |
 
 - **Every screen is designed first, in Figma or with the Claude design skill, then brought into the game.** Justin asked for this on 2026-12-20. The rule is in [AGENTS.md](../AGENTS.md#screens).
 - **Code for the layout, images for the art.** Justin chose this on 2026-12-20. Code builds the layout, the text and the numbers from one shared set of pieces, `src/client/ShopUi.luau`. The textured plates, frames and icons come out of the design as images. Until an image is uploaded and approved by Roblox, the plain coded plate shows in its place, so nothing waits for an asset.
@@ -645,25 +647,27 @@ Justin asked on 2026-12-18 for a build mode that works like Robocraft's: pick a 
 - **Removing a part leaves what it held in place.** A part that nothing joins to the rest of the mech any more turns red and stays, so a player can swap a cube in the middle without losing what is behind it. It joins again once parts lead back to the rest. The numbers on the screen leave loose parts out, the mech isn't ready while it has any, and saving takes them off after a question. Robocraft worked the same way: unconnected cubes stayed in the garage and came off after a warning on the way to a fight ([players on Steam](https://steamcommunity.com/app/301520/discussions/0/43099721556034236)). Justin asked on 2026-12-21 for build mode to work exactly like Robocraft's. The red color is Claude's choice.
 - Undo and redo cover every change: adding, removing, painting and copying a build from the archive. The last 100 changes are kept until the builder closes.
 
-| Action | Mouse and keyboard | Phone |
-| --- | --- | --- |
-| Add the picked part | Click | Tap to see it, tap the same spot again to add it |
-| Add a row | Hold the button and sweep the crosshair | Not on phones |
-| Parts out, or away | Q | PARTS |
-| Turn the part | Scroll or R | ROTATE |
-| Mirror on or off | M | MIRROR |
-| Move the mirror half a cell | [ and ] | Not on phones |
-| Remove a part | Right-click, or X and click | REMOVE, then tap |
-| Remove many parts | Hold the right button and sweep the crosshair | Not on phones |
-| Pick up the kind of part under the pointer | F or middle-click | Pick it in the list of parts |
-| Paint the whole mech | Right-click with PAINT | The button for every part under PAINT |
-| Undo and redo | Z and Y | UNDO and REDO |
-| Build, remove and paint tools | B, X and P | BUILD, REMOVE and PAINT |
-| Quick slots | 1 to 9 | Tap a slot |
-| Look around | Move the mouse, or drag while the parts are out | Drag |
-| Zoom | Scroll while the parts are out | Pinch |
-| Fly the camera | W A S D or the arrow keys, Shift for down, Space for up | Drag and pinch only |
-| Center the camera on the mech | H | CENTER |
+**On a controller** Justin picked "Like Robocraft on Xbox" on 2026-12-22: the right trigger places, the left one removes, the bumpers turn the part, the left stick flies, the right one looks, A and B go up and down, and Y brings out the parts with SAVE and EXIT. Robocraft Infinity did the triggers and A and B this way ([review](https://waytoomany.games/2018/04/15/review-robocraft-infinity-xbox-one/)), and one button took its mirror through the middle, half a cell over and off ([Xbox Wire](https://news.xbox.com/en-us/2018/01/22/robocraft-infinity-getting-started-preview-xbox-one-windows-10/)). The other buttons are Claude's choice. The list of keys at the left shows them all with the names on the player's own controller.
+
+| Action | Mouse and keyboard | Controller | Phone |
+| --- | --- | --- | --- |
+| Add the picked part | Click | Right trigger | Tap to see it, tap the same spot again to add it |
+| Add a row | Hold the button and sweep the crosshair | Hold it and sweep the crosshair | Not on phones |
+| Parts out, or away | Q | Y, and B | PARTS |
+| Turn the part | Scroll or R | The bumpers | ROTATE |
+| Mirror on or off | M | Up on the D-pad | MIRROR |
+| Move the mirror half a cell | [ and ] | Up on the D-pad again. Once more turns it off | Not on phones |
+| Remove a part | Right-click, or X and click | Left trigger | REMOVE, then tap |
+| Remove many parts | Hold the right button and sweep the crosshair | Hold it and sweep the crosshair | Not on phones |
+| Pick up the kind of part under the pointer | F or middle-click | X | Pick it in the list of parts |
+| Paint the whole mech | Right-click with PAINT | Left trigger with PAINT | The button for every part under PAINT |
+| Undo and redo | Z and Y | Down on the D-pad, and REDO | UNDO and REDO |
+| Build, remove and paint tools | B, X and P | Press the left stick for PAINT | BUILD, REMOVE and PAINT |
+| Quick slots | 1 to 9 | Left and right on the D-pad | Tap a slot |
+| Look around | Move the mouse, or drag while the parts are out | Right stick | Drag |
+| Zoom | Scroll while the parts are out | Fly closer | Pinch |
+| Fly the camera | W A S D or the arrow keys, Shift for down, Space for up | Left stick, A for up, B for down | Drag and pinch only |
+| Center the camera on the mech | H | Press the right stick | CENTER |
 
 **The screen**
 

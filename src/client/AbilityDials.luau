@@ -11,6 +11,7 @@ local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local AbilityDials = {}
 
@@ -78,6 +79,7 @@ function AbilityDials.start()
 	local player = Players.LocalPlayer
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = "AbilityDials"
 	gui.ResetOnSpawn = false
 	gui.Enabled = false

@@ -18,11 +18,13 @@ local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local MotionSteps = require(Shared:WaitForChild("MotionSteps"))
 local OfferCard = require(script.Parent:WaitForChild("OfferCard"))
 local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local CrateScreen = {}
 
@@ -112,7 +114,7 @@ function CrateScreen.start()
 	local best = 0
 	-- Makes the cards share the row's width, with room for the ribbon and the star that stick out.
 	local function fitOffers(shown: number)
-		local each = (offerRow.AbsoluteSize.X - (shown + 1) * OFFER_GAP) / math.max(shown, 1)
+		local each = (TvScale.size(offerRow).X - (shown + 1) * OFFER_GAP) / math.max(shown, 1)
 		local width = math.floor(math.clamp(each, 1, OFFER_MOST))
 		local tall = math.floor(width * OFFER_TALL)
 		for _, offer in offers do
@@ -491,7 +493,7 @@ function CrateScreen.start()
 			refresh()
 		end
 	end)
-	menu.close.Activated:Connect(function()
+	Pad.onBack(menu.close, function()
 		if viewing then
 			viewing = nil
 		else

@@ -14,6 +14,7 @@ local ScreenFit = require(Shared:WaitForChild("ScreenFit"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local WorkingParts = require(script.Parent:WaitForChild("WorkingParts"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local Crosshair = {}
 
@@ -138,6 +139,7 @@ function Crosshair.start()
 	local player = Players.LocalPlayer
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = "Crosshair"
 	-- Behind the match results, which can show while someone aims in a practice arena.
 	gui.DisplayOrder = -1
@@ -183,11 +185,12 @@ function Crosshair.start()
 		end
 		local armed, reaches = check(mech, target)
 		mark.Visible = armed
-		mark.Position = UDim2.fromOffset(spot.X, spot.Y)
+		local at = TvScale.at(spot)
+		mark.Position = UDim2.fromOffset(at.X, at.Y)
 		ticks.Visible = reaches
 		cross.Visible = not reaches
 		-- Smaller on a phone held sideways, as in the design.
-		local small = gui.AbsoluteSize.Y < 500
+		local small = TvScale.size(gui).Y < 500
 		local radius = if small then 32 else 43
 		local now = workspace:GetServerTimeNow()
 		-- Machine guns spread while held: the ticks slide out to the edge of where their shots can land, as in the
@@ -196,7 +199,7 @@ function Crosshair.start()
 		local camera = workspace.CurrentCamera
 		if camera and firingKind(mech) == Bloom.JOB then
 			local degrees = Bloom.of(mech, now)
-			spread = math.tan(math.rad(degrees)) / math.tan(math.rad(camera.FieldOfView / 2)) * gui.AbsoluteSize.Y / 2
+			spread = math.tan(math.rad(degrees)) / math.tan(math.rad(camera.FieldOfView / 2)) * TvScale.size(gui).Y / 2
 		end
 		local reach = GAP + spread + TICK / 2
 		for _, arm in arms do
@@ -212,9 +215,9 @@ function Crosshair.start()
 		end
 		-- The percent stays on the screen, even with the mouse at its edge or past it. It is 16 high and centered, so its
 		-- top is 8 above where it is placed.
-		local screen = gui.AbsoluteSize
-		local x = ScreenFit.offset(spot.X, radius + ARC + 6, 44, screen.X, 4)
-		local y = ScreenFit.offset(spot.Y - 8, radius * ARC_HALF - 8, 16, screen.Y, 4)
+		local screen = TvScale.size(gui)
+		local x = ScreenFit.offset(at.X, radius + ARC + 6, 44, screen.X, 4)
+		local y = ScreenFit.offset(at.Y - 8, radius * ARC_HALF - 8, 16, screen.Y, 4)
 		percent.Position = UDim2.new(0.5, x, 0.5, y)
 		percent.Text = `{math.floor(energy / Energy.FULL * 100)}%`
 		percent.TextColor3 = color

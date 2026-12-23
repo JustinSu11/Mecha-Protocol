@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Clans = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Clans"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local ClanPodium = {}
 
@@ -84,7 +85,8 @@ function ClanPodium.create(parent: Frame): Podium
 	end
 	return {
 		show = function(rows: { Clans.BoardRow }, taken: number, tagSize: number)
-			local wide, high = parent.AbsoluteSize.X - taken, parent.AbsoluteSize.Y
+			local room = TvScale.size(parent)
+			local wide, high = room.X - taken, room.Y
 			for place, stand in stands do
 				local spot, row = SPOTS[place], rows[place]
 				-- On an upright phone the panel takes the whole width.
