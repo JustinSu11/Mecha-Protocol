@@ -1,0 +1,26 @@
+Code: dev 09783167, local copy. JunkTrack, standing still on flat ground, right track (the left one is mirrored in X).
+Build (part:x,y,z,face, first part has grid 10, through MechLayout.tidy):
+JunkFrame:-1,-1,0,1;JunkFrame:1,0,0,4;JunkFrame:-2,-1,0,3;JunkFrame:-1,1,0,1;JunkFrame:-1,0,-2,5;JunkFrame:-1,-1,1,6;JunkTrack:2,-2,0,2;JunkTrack:-3,-2,0,2
+
+Track block size 14, 20, 48. Front is -Z. All below in the space of the track block, size as long, wide, wide for the cylinders.
+JunkFrame, all size 20, 20, 20:
+  -5.000, 18.938, 15.000   (the one above the track)
+  -25.000, 18.938, 15.000
+  -25.000, 18.938, -5.000
+  -25.000, 18.938, 35.000
+  -45.000, 18.938, 15.000
+  -25.000, 38.938, 15.000
+Yoke1    -4.350, 10.000, 7.200     10.400, 3.740, 3.740
+Yoke2    -4.350, 10.000, 12.000    10.400, 3.740, 3.740
+Sleeve1  -8.700, 6.872, 1.500      13.003, 3.400, 3.400
+Sleeve2  -8.700, 4.559, 12.472     10.923, 3.400, 3.400
+Collar1  -8.700, 3.745, -4.200     1.360, 4.420, 4.420
+Collar2  -8.700, -0.882, 12.944    1.360, 4.420, 4.420
+Stage1   -8.700, 4.469, -2.880     13.003, 2.805, 2.805
+Stage2   -8.700, 4.469, 12.480     10.923, 2.805, 2.805
+Piston1  -8.700, 2.066, -7.260     13.003, 2.210, 2.210
+Piston2  -8.700, 4.380, 12.488     10.923, 2.210, 2.210
+Axle1    -4.350, -1.062, -12.960   10.400, 3.740, 3.740
+Axle2    -4.350, -1.062, 12.960    10.400, 3.740, 3.740
+Drop weld (Part0 JunkTrack, Part1 Axle): C0 0, -1.062, 0, C1 0, 0, 0
+Frame height and Drop stayed the same over 240 frames.
