@@ -28,6 +28,8 @@ local PLAIN = FilmKit.font("Montserrat", Enum.FontWeight.Bold)
 -- The crate is this many times its size on the pad, so it fills the dock like the parts it holds. It hangs from the crane of the bay,
 -- which is this high over the deck, and starts this high.
 local BIG, CRANE_HIGH, HANGS_FROM = 4.6, 176, 112
+-- The big words behind the crate and the part, in studs.
+local SIGN = V(176, 56, 0.2)
 -- When in the first shot it touches the deck, as a share of the shot.
 local LANDS = 0.72
 -- How long a card needs to wipe over the picture, in seconds.
@@ -136,8 +138,8 @@ function CrateShow.build(
 		local chain = FilmKit.block(kit, Vector3.one, deck, Color3.fromHex("24262B"), Enum.Material.Metal)
 		table.insert(chains, { part = chain, side = side })
 	end
-	local keyLamp = FilmKit.lamp(kit, at(-30, 60, -60), Color3.fromHex("FFF2C0"), 4, 110)
-	local rimLamp = FilmKit.lamp(kit, at(60, 40, -30), WHITE, 4, 80)
+	FilmKit.lamp(kit, at(-50, 90, -110), Color3.fromHex("FFF2C0"), 1.2, 170)
+	local rimLamp = FilmKit.lamp(kit, at(84, 60, -20), WHITE, 2, 100)
 	local mouthLamp = FilmKit.lamp(kit, at(0, tall, 0), WHITE, 0, 70)
 	local spots = {}
 	for side = -1, 1, 2 do
@@ -178,14 +180,15 @@ function CrateShow.build(
 	local partAt = math.max(tall * 0.62 + shows.size.Y / 2 + 6, 44)
 	local across = if shows.size.Z > shows.size.X * 1.3 then V(1, 0.1, -0.42) else V(0.5, 0.05, -1)
 	local rest = CFrame.lookAlong(at(4, partAt, -8), deck:VectorToWorldSpace(across).Unit)
-	-- The name of the grade, as big as the dock, behind the part.
-	local wall = FilmKit.block(kit, V(236, 62, 0.2), deck * CF(0, partAt + 8, 48) * turned(0, 0, rad(5)), WHITE)
+	-- Behind the part stands the name of its grade, as big as the dock.
+	local wall = FilmKit.block(kit, SIGN, deck * CF(0, partAt + 14, 44) * turned(0, 0, rad(5)), WHITE)
 	wall.Transparency = 1
 	local sign = Instance.new("SurfaceGui")
 	sign.Face = Enum.NormalId.Front
 	sign.LightInfluence = 0
 	sign.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-	sign.PixelsPerStud = 12
+	-- Words can't be more than 100 pixels high, so a stud gets few of them.
+	sign.PixelsPerStud = 120 / SIGN.Y
 	sign.Parent = wall
 	local gradeName = Instance.new("TextLabel")
 	gradeName.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -198,7 +201,7 @@ function CrateShow.build(
 	gradeName.Text = "OPEN!"
 	gradeName.Visible = false
 	gradeName.Parent = sign
-	local signEdge = Ui.stroke(gradeName, INK, 14)
+	local signEdge = Ui.stroke(gradeName, INK, 4)
 	signEdge.LineJoinMode = Enum.LineJoinMode.Miter
 	local signScale = Instance.new("UIScale")
 	signScale.Parent = gradeName
@@ -211,18 +214,17 @@ function CrateShow.build(
 	air.Parent = page
 	for _, x in { 0, 1 } do
 		for _, y in { 0, 1 } do
-			local left, top = if x == 0 then 46 else wide - 46, if y == 0 then 46 else high - 46
+			local left, top = if x == 0 then 46 else wide - 46, if y == 0 then 84 else high - 46
 			local toward, down = if x == 0 then 37 else -37, if y == 0 then 37 else -37
 			FilmKit.bar(air, left + toward, top, 74, 8, WHITE, 5)
 			FilmKit.bar(air, left, top + down, 8, 74, WHITE, 5)
 		end
 	end
-	FilmKit.bar(air, 181, 113, 178, 62, Color3.fromHex("E0252C"), 6)
-	local lit = FilmKit.bar(air, 123, 113, 22, 22, WHITE, 7)
+	FilmKit.bar(air, 181, 153, 178, 62, Color3.fromHex("E0252C"), 6)
+	local lit = FilmKit.bar(air, 123, 153, 22, 22, WHITE, 7)
 	Ui.corner(lit, 11)
-	FilmKit.words(air, "LIVE", 146, 113, 42, 120, LOUD, WHITE, 7)
-	local skipWords =
-		FilmKit.words(page, "", wide - 92, 113, 28, 600, PLAIN, WHITE, 12, Enum.TextXAlignment.Right).label
+	FilmKit.words(air, "LIVE", 146, 153, 42, 120, LOUD, WHITE, 7)
+	local skipWords = FilmKit.words(page, "", wide - 92, 40, 28, 600, PLAIN, WHITE, 12, Enum.TextXAlignment.Right).label
 	Ui.stroke(skipWords, INK, 3)
 
 	-- The name of the crate runs through at the bottom while it comes down.
@@ -239,6 +241,24 @@ function CrateShow.build(
 		INK,
 		7
 	).label
+
+	-- While it opens, black slabs and dots of print frame the picture.
+	local frame = Instance.new("Frame")
+	frame.BackgroundTransparency = 1
+	frame.Size = UDim2.fromScale(1, 1)
+	frame.ZIndex = 3
+	frame.Visible = false
+	frame.Parent = page
+	local function addSlab(x: number, lineAt: number, tint: Color3)
+		local slab = FilmKit.bar(frame, x, high * 0.55, 420, high * 1.4, INK, 3)
+		slab.Rotation = 12
+		FilmKit.bar(slab, lineAt, high * 0.7, 26, high * 1.4, tint, 4)
+	end
+	addSlab(-50, 433, YELLOW)
+	addSlab(wide + 60, -13, color)
+	if not isLight then
+		dots(frame, -30, high - 520, 9, 14, YELLOW, 5)
+	end
 
 	-- The card with the outline.
 	local card = Instance.new("Frame")
@@ -283,12 +303,18 @@ function CrateShow.build(
 			Enum.TextXAlignment.Center
 		)
 		number.label.Rotation = -8
-		for _, look in { { CREAM, Vector2.new(-18, 16), 10 }, { INK, Vector2.zero, 11 } } do
-			local view, eye, far = flatPart(card, best, look[1] :: Color3, look[3] :: number)
+		-- A light copy behind the black one lifts it off the card.
+		local function addFlat(tint: Color3, off: Vector2, layer: number)
+			local view, eye, far = flatPart(card, best, tint, layer)
 			view.Size = UDim2.fromOffset(high * 1.5, high * 0.95)
-			table.insert(views, { view = view, camera = eye, off = look[2] :: Vector2 })
+			table.insert(views, { view = view, camera = eye, off = off })
 			distance = far
 		end
+		addFlat(CREAM, Vector2.new(-18, 16), 10)
+		addFlat(INK, Vector2.zero, 11)
+		local ask = FilmKit.bar(card, 380, 200, 1000, 112, INK, 12)
+		ask.Rotation = -8
+		FilmKit.words(ask, "WHAT'S IN IT?", 210, 56, 84, 700, LOUD, YELLOW, 13)
 		local strap = FilmKit.bar(card, wide / 2, high - 90, wide, 84, INK, 12)
 		FilmKit.words(
 			strap,
@@ -392,7 +418,7 @@ function CrateShow.build(
 			GameSounds.play("Reveal")
 		end)
 		local lit2 = share(0, 0.25, now - bursts)
-		mouthLamp.Brightness = lit2 * (4 + strength * 2) * (if shot.name == "Reveal" then 0.5 else 1)
+		mouthLamp.Brightness = lit2 * (1 + strength * 0.75)
 		for order, shaft in shafts do
 			shaft.beam.Enabled = now >= bursts and (shot.name == "Open" or strength >= 3)
 			local x = (order - (#shafts + 1) / 2) * 50 / #shafts
@@ -432,7 +458,7 @@ function CrateShow.build(
 		else
 			-- Far enough back for the longest part.
 			local eased = if isStill then 1 else early(share(0, 0.7, since))
-			local back = math.max(reach * 1.25, 46) + 26 * (1 - eased) - (if isStill then 0 else since * 1.2)
+			local back = math.max(reach * 0.9, 34) + 22 * (1 - eased) - (if isStill then 0 else since * 1.2)
 			local look = rest.Position
 			from = look + deck:VectorToWorldSpace(V(-0.24, -0.16, -1)).Unit * back
 			to = look - deck.UpVector * reach * 0.09
@@ -457,6 +483,8 @@ function CrateShow.build(
 				each.camera.CFrame = CFrame.lookAt(V(1, 0.12, -0.16).Unit * distance * 1.05, Vector3.zero)
 			end
 		end
+		frame.Visible = shot.name == "Open"
+		frame.Position = UDim2.fromOffset(0, if isStill then 0 else 60 * (1 - early(share(0, 0.3, since))))
 		ticker.Visible = shot.name == "Arrive"
 		ticker.Position = UDim2.fromOffset(wide / 2 + wide * 1.3 * (1 - early(share(0.1, 0.4, now))), high - 128)
 		tape.Position = UDim2.fromOffset(if isStill then 0 else -now * 160, 46)
@@ -473,7 +501,6 @@ function CrateShow.build(
 				end
 			end
 		end
-		keyLamp.Brightness = if shot.name == "Reveal" then 6 else 4
 	end
 
 	return {
