@@ -68,8 +68,8 @@ These are the fists of all twelve grades, remade as whole arms with a shoulder, 
 
 - An arm has 7 meshes in grades 1 to 6 and 10 to 15 above, named after the piece they bend with, such as `Primary.Fore`. `build.py` also writes `<ID>Left` and, from grade 7 up, `<ID>LeftFull`: the mirror image for the left side of a mech.
 - **The effect bends too.** `hangs` in a scene says on which piece something sits, and `ShowpieceKit.mirror` turns the scene around for the left arm.
-- **Seen in Studio by day, in a local copy:** the six of grade 7 to 12. They punch and hit from both sides, and the pieces and glows stay together while they bend. Earthshaker and Final Blow reach up to 1.5 studs past their block.
-- **Not done:** the six of grade 1 to 6 in Studio, and the frame rate with 32 mechs with two arms each.
+- **Seen in Studio by day, in a local copy:** all twelve. They punch and hit from both sides, and the pieces and glows stay together while they bend. Earthshaker and Final Blow reach up to 1.5 studs past their block.
+- **Not done:** night, a phone, and a target that moves. The frame rate with 32 mechs with two arms each is in PR 893.
 
 The [ram plates, shields, EMP and blink parts](remakes-defense.md) have a page of their own.
 
