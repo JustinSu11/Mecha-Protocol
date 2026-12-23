@@ -11,6 +11,7 @@ from kit.remake import *  # noqa: F403
 from mathutils import Euler
 
 GRADE = "Warlord"
+LEFT = True  # on the left of a mech it is a model of its own, the mirror image of this one
 PAINTS = {"Primary": "#ece3cf", "Secondary": "#5e0f1c", "Accent": "#e0a93a", "Hardware": "#15161a", "Detail": "#aab2bb", "Gold": "#e6b548", "Copper": "#c9783c"}
 MESHES = {
     "Detail.HaloA": [("pump", ("Copper", "Detail", "Gold", "Primary", "Secondary"))],

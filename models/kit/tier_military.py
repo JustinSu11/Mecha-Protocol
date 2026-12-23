@@ -97,23 +97,24 @@ def stencil(q, f, text, h, z=0.0, ch="Accent"):
     w, t = h * 0.55, h * 0.16
     adv = w + h * 0.24
     x0 = -(len(text) * adv - h * 0.24) / 2
-    for i, c in enumerate(text):
-        x = x0 + i * adv
-        g = t * 0.35
-        P = dict(
-            a=(g, h - t, w - g, h),
-            g=(g, h / 2 - t / 2, w - g, h / 2 + t / 2),
-            d=(g, 0, w - g, t),
-            f=(0, h / 2 + g / 2, t, h - g / 2),
-            b=(w - t, h / 2 + g / 2, w, h - g / 2),
-            e=(0, g / 2, t, h / 2 - g / 2),
-            c=(w - t, g / 2, w, h / 2 - g / 2),
-        )
-        for k in SEG.get(c, ""):
-            a, b_, c_, d = P[k]
-            q.slab(ch, f @ Matrix.Translation((x, -h / 2, z)), box(a, b_, c_, d), 0.06, 0.015)
-        if c == "M":
-            q.slab(ch, f @ Matrix.Translation((x, -h / 2, z)), box(w / 2 - t / 2, h * 0.45, w / 2 + t / 2, h - t - g), 0.06, 0.015)
+    with q.readable(f):
+        for i, c in enumerate(text):
+            x = x0 + i * adv
+            g = t * 0.35
+            P = dict(
+                a=(g, h - t, w - g, h),
+                g=(g, h / 2 - t / 2, w - g, h / 2 + t / 2),
+                d=(g, 0, w - g, t),
+                f=(0, h / 2 + g / 2, t, h - g / 2),
+                b=(w - t, h / 2 + g / 2, w, h - g / 2),
+                e=(0, g / 2, t, h / 2 - g / 2),
+                c=(w - t, g / 2, w, h / 2 - g / 2),
+            )
+            for k in SEG.get(c, ""):
+                a, b_, c_, d = P[k]
+                q.slab(ch, f @ Matrix.Translation((x, -h / 2, z)), box(a, b_, c_, d), 0.06, 0.015)
+            if c == "M":
+                q.slab(ch, f @ Matrix.Translation((x, -h / 2, z)), box(w / 2 - t / 2, h * 0.45, w / 2 + t / 2, h - t - g), 0.06, 0.015)
 
 
 def chevrons(q, f, n, h, z=0.0, ch="Accent"):

@@ -19,7 +19,7 @@ local function templateOf(id: string): Model?
 	return if found and found:IsA("Model") and found.PrimaryPart then found else nil
 end
 
--- Whether this is an arm on the left of a mech, which has a model of its own: `Left` comes after the name of the part.
+-- Whether this is an arm or a gun on the left of a mech, which has a model of its own: `Left` comes after the name of the part.
 function FullSkin.isLeft(block: BasePart, skin: Model): boolean
 	local whose = skin:GetAttribute("Model")
 	return whose == `{block.Name}Left` or whose == `{block.Name}Left{Upright.FULL}`

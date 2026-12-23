@@ -9,6 +9,7 @@ from mathutils import Euler
 from kit.tier_riot import LOOK, V3, cage, clampblock, rambar, shield
 
 GRADE = "Riot"
+LEFT = True  # on the left of a mech it is a model of its own, the mirror image of this one
 PAINTS = {"Primary": "#1d2127", "Secondary": "#e4e7ea", "Accent": "#e6b41c", "Hardware": "#34383f", "Detail": "#a4abb4"}
 MESHES = {
     "Detail": [("*", ("Detail",))],

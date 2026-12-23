@@ -93,7 +93,7 @@ local floating: any = {
 	CFrame = stands,
 	Size = Vector3.new(12, 12, 12),
 	GetAttribute = function(_, name: string): number?
-		return if name == "Reach" then 180 elseif name == "Roll" or name == "Gap" then nil else 3
+		return if name == "Reach" then 180 elseif name == "Roll" then nil else 3
 	end,
 	FindFirstChild = function(): any
 		return if hasModel then joint else nil

@@ -3,7 +3,7 @@
 from kit.specials import *  # noqa: F403
 
 GRADE = "Colossus"
-LEFT = True  # it has a clear top, so the left of a mech gets the mirror image
+LEFT = True  # on the left of a mech it is a model of its own, the mirror image of this one
 PAINTS = dict(
     Primary="#2d333c", Secondary="#85826a", Accent="#b57c34", Hardware="#17181c", Detail="#4c525a", Copper="#76563f", Ivory="#b9b69b"
 )

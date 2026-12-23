@@ -9,6 +9,7 @@ from mathutils import Euler
 from kit.tier_military import FR, V, eye, flush, latch, plate, ribbed, row
 
 GRADE = "Military"
+LEFT = True  # on the left of a mech it is a model of its own, the mirror image of this one
 PAINTS = {"Primary": "#6f7a4e", "Secondary": "#454d35", "Accent": "#d8d2bd", "Hardware": "#1b1d1c", "Detail": "#8b8f8c"}
 MESHES = {
     "Detail": [("*", ("Detail",))],
@@ -131,9 +132,10 @@ def build():
     NA, NG, ND = (0, NH - NT, NW, NH), (0, NH / 2 - NT / 2, NW, NH / 2 + NT / 2), (0, 0, NW, NT)
     NL, NR = (0, 0, NT, NH), (NW - NT, 0, NW, NH)
     NUP, NLOW = (0, NH / 2 - NT / 2, NT, NH), (NW - NT, 0, NW, NH / 2 + NT / 2)
-    for n, bars in enumerate(((NA, NR), (NA, ND, NL, NR), (NA, NG, ND, NUP, NLOW))):
-        for k, (x0, y0, x1, y1) in enumerate(bars):
-            kp.slab("Accent", NF @ Matrix.Translation((-1.41 + n * 1.04, -NH / 2, 0.18 + k * 0.004)), box(x0, y0, x1, y1, 0.03), 0.14, 0.02)
+    with kp.readable(NF):
+        for n, bars in enumerate(((NA, NR), (NA, ND, NL, NR), (NA, NG, ND, NUP, NLOW))):
+            for k, (x0, y0, x1, y1) in enumerate(bars):
+                kp.slab("Accent", NF @ Matrix.Translation((-1.41 + n * 1.04, -NH / 2, 0.18 + k * 0.004)), box(x0, y0, x1, y1, 0.03), 0.14, 0.02)
     for y in (-10.0, -5.6):
         latch(p, FR((4.0, y, -0.25), X, Z), 0.55)
     # brackets that carry the box

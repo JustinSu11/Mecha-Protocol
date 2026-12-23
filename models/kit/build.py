@@ -17,7 +17,7 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from kit.fine import close_up  # noqa: E402
 from kit.grades import LOOKS  # noqa: E402
-from kit.kit import ARM, LEG  # noqa: E402
+from kit.kit import ARM, LEG, Part  # noqa: E402
 from kit.remake import row  # noqa: E402
 
 VIEWS = {
@@ -214,7 +214,11 @@ def export(out, folder, name):
 
 def export_both(out, name, objects):
     """An arm, or a weapon with `LEFT = True`, and its mirror image for the left side of a mech."""
-    export(out, "parts", name)
+    if not Part.is_left:
+        export(out, "parts", name)
+        if Part.has_text:
+            # `main` builds the left one on its own.
+            return
     ending = "Full" if name.endswith("Full") else ""
     for last in (False, True):
         for o in objects:
@@ -343,7 +347,17 @@ def shadows(objects):
 
 def main():
     name, out = sys.argv[sys.argv.index("--") + 1 :][:2]
-    out = os.path.abspath(out)
+    build(name, os.path.abspath(out))
+    if Part.has_text and has_left(name):
+        Part.is_left = True
+        build(name, os.path.abspath(out))
+
+
+def has_left(name):
+    return name.endswith("Fist") or getattr(importlib.import_module(f"parts.{name}"), "LEFT", False)
+
+
+def build(name, out):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     module = importlib.import_module(f"parts.{name}")
     part = module.build()
@@ -404,8 +418,7 @@ def main():
         thinner(objects, module.PLAIN, getattr(part, "rows", {}))
         counts = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objects}
         print("KIT", name, "plain", sum(counts.values()), counts)
-    has_left = name.endswith("Fist") or getattr(module, "LEFT", False)
-    save = export_both if has_left else lambda out, name, _objects: export(out, "parts", name)
+    save = export_both if has_left(name) else lambda out, name, _objects: export(out, "parts", name)
     save(out, name, objects)
     for o, data in zip(objects, whole, strict=True):
         o.data = data

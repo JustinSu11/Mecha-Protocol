@@ -61,13 +61,17 @@ A type has the same outline in all six grades, so that players know it at once. 
 
 Each has one model of 8,961 to 9,034 triangles in 5 meshes, for close up and for far away. **Seen in Studio by day, in a local copy:** all of them. They face forward, fit their block, shoot from the end of the barrel and hit.
 
+## Weapons on the left of a mech
+
+Cannons, machine guns, flak guns, missile launchers, seekers and repair beams are held on one side only, so on the left of a mech they would hang upside down. A script with `LEFT = True` also writes `<ID>Left` and, from grade 7 up, `<ID>LeftFull`: the mirror image, which the game shows there. `readable` in `models/kit/kit.py` keeps numbers the right way round. All of grades 1 to 6 have it, and the ten above that look wrong upside down (`Barrel.isMirrored`). Until a mirror image is in the place, that weapon hangs there as before.
+
 ## Punching arms
 
 ![The game models of the twelve arms: grades 1 to 6 on top, 7 to 12 below with their effects](remade-arms.jpg)
 
 These are the fists of all twelve grades, remade as whole arms with a shoulder, an elbow and a hand. Justin approved the Meteor arm (`ExtinctionFist`) on 2026-12-22, and the review loop passed the others. The arms of grades 1 to 6 look like their grade's name and have no effect, like the guns above. All six share one outline: a drum with a pauldron at the shoulder, a slim upper arm, a forearm that gets much wider toward the wrist, and a huge fist with four fingers and a thumb.
 
-- An arm has 7 meshes in grades 1 to 6 and 10 to 15 above, named after the piece they bend with, such as `Primary.Fore`. `build.py` also writes `<ID>Left` and, from grade 7 up, `<ID>LeftFull`: the mirror image for the left side of a mech.
+- An arm has 7 meshes in grades 1 to 6 and 10 to 15 above, named after the piece they bend with, such as `Primary.Fore`. `build.py` also writes the mirror image for the left side of a mech.
 - **The effect bends too.** `hangs` in a scene says on which piece something sits, and `ShowpieceKit.mirror` turns the scene around for the left arm.
 - **Seen in Studio by day, in a local copy:** all twelve. They punch and hit from both sides, and the pieces and glows stay together while they bend. Earthshaker and Final Blow reach up to 1.5 studs past their block.
 - **Not done:** night, a phone, and a target that moves. The frame rate with 32 mechs with two arms each is in PR 893.

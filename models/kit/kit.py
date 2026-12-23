@@ -87,6 +87,9 @@ def box(x0, y0, x1, y1, cut=0.0):
 
 
 class Part:
+    # Whether any text was drawn, and whether this is for the left of a mech. See `readable`.
+    has_text = is_left = False
+
     def __init__(self, name, size, seed=1):
         self.name, self.size = name, size
         self.mesh = {c: bmesh.new() for c in CHANNELS}
@@ -153,6 +156,20 @@ class Part:
             bm.verts.ensure_lookup_table()
             for v in bm.verts[start[channel] :]:
                 v.co = place @ v.co
+
+    @contextmanager
+    def readable(self, place):
+        """Text that is centered in the frame `place`. A model for the left of a mech is the mirror image of the one for the right, so
+        its text starts out backward."""
+        start = {channel: len(bm.verts) for channel, bm in self.mesh.items()}
+        yield
+        Part.has_text = True
+        for channel, bm in self.mesh.items() if Part.is_left else ():
+            bm.verts.ensure_lookup_table()
+            text = bm.verts[start[channel] :]
+            for v in text:
+                v.co = place @ Matrix.Scale(-1, 4, (1, 0, 0)) @ place.inverted() @ v.co
+            bmesh.ops.reverse_faces(bm, faces=list({face for v in text for face in v.link_faces}))
 
     def turned(self, channel, a, b, profile, sides=24):
         """A lathed piece from a to b. The profile lists (part of the way, radius). With fewer than 12 sides it shows facets.

@@ -3,6 +3,7 @@
 from kit.tier_salvage import *  # noqa: F403
 
 GRADE = "Salvage"
+LEFT = True  # on the left of a mech it is a model of its own, the mirror image of this one
 # Where the shots leave: the tip of the gun, nose or nozzle.
 MUZZLE = (1.2, 12, 2.05)
 MESHES = meshes()

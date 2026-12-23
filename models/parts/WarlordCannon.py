@@ -11,6 +11,7 @@ from kit.remake import *  # noqa: F403
 from mathutils import Euler
 
 GRADE = "Warlord"
+LEFT = True  # on the left of a mech it is a model of its own, the mirror image of this one
 PAINTS = {
     "Primary": "#8c0b12",
     "Secondary": "#2b2326",
