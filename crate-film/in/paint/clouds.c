@@ -10,7 +10,9 @@ static inline float tri(const float*v,float x,float y,float z){x-=floorf(x);y-=f
 static float cl(float x,float a,float b){return x<a?a:x>b?b:x;} static float sm(float a,float b,float x){x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x);}
 static float LO=1.1f,HI=2.3f,COV=.5f; static float HX,HZ,HR; // a hole in the clouds
 static float dens(float x,float y,float z,int fine){ if(y<LO||y>HI)return 0; float h=(y-LO)/(HI-LO);
- float c=tri(A,x*.052f+.3f,.37f,z*.052f+.1f)*.62f+tri(A,x*.13f,.71f,z*.13f+.4f)*.38f; c=sm(1-COV-.16f,1-COV+.20f,c);
+ // Bent a little, so no edge follows the grid. Higher up less of it is cloud, so the tops are round heaps.
+ float wx=x+(tri(A,x*.09f,y*.09f+.2f,z*.09f)-.5f)*2.6f+(tri(A,x*.31f+.6f,y*.31f,z*.31f)-.5f)*.9f,wz=z+(tri(A,x*.09f+.5f,y*.09f,z*.09f+.7f)-.5f)*2.6f+(tri(A,x*.31f,y*.31f+.4f,z*.31f)-.5f)*.9f;
+ float c=tri(A,wx*.052f+.3f,.37f,wz*.052f+.1f)*.60f+tri(A,wx*.13f,.71f,wz*.13f+.4f)*.40f; c=sm(1-COV-.20f,1-COV+.34f,c-.20f*h*h);
  float hr=hypotf(x-HX,z-HZ)/HR; if(HR>0)c*=sm(.75f,1.35f,hr+.35f*(tri(A,x*.3f,y*.3f,z*.3f)-.5f));
  float prof=sm(0,.12f,h)*sm(1,.25f+.65f*c,h); float b=tri(A,x*.24f,y*.30f,z*.24f)*.66f+tri(B,x*.55f,y*.62f,z*.55f)*.34f;
  float d=c*prof*1.25f-(1-b)*.78f; if(d<=0)return 0; if(fine){ float e=tri(B,x*1.7f,y*1.9f,z*1.7f)*.6f+tri(B,x*4.3f,y*4.6f,z*4.3f)*.4f; d-=(1-e)*.42f*(1-d); } return d>0?d*1.0f:0;}

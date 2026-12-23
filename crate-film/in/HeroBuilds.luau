@@ -30,7 +30,7 @@ end
 -- Broad two-legged heavy: warm white, deep red and gold.
 local function hero1(): BuildRules.Build
 	local build: BuildRules.Build = {}
-	local coat1 = { 23, 5, 93, 21 }
+	local coat1 = { 3, 5, 93, 21 }
 	local coat2 = { 5, 1, 93, 21 }
 	local coat3 = { 1, 5, 93, 21 }
 	local coat4 = { 93, 5, 1, 21 }

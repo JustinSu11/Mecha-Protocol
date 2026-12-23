@@ -29,7 +29,7 @@ for i,(s,x,y,z) in enumerate(S):
     crater=.80+.20*np.clip(cv2.GaussianBlur(g.standard_normal((N,N)).astype(np.float32),(0,0),6*N/1024)*9,-1,1)
     moonL=C(.90,.95,1.)*e(disc*(.75+.25*lim)*crater*1.35); halo=C(.42,.58,.95)*e(.55*np.exp(-a/.045)+.16*np.exp(-a/.20)+.05*np.exp(-a/.6))
     T=r[...,2:3]; sky=sky*(1-e(disc)*.95)+halo
-    L=np.maximum(r[...,0:1]-.045,0)**1.45; cl=C(.52,.70,1.05)*L*1.9+(C(.007,.014,.042)+C(.030,.010,.016)*e(warm))*r[...,1:2]*1.1+halo*.30*(1-T)*L*2.2+haze*r[...,3:4]*.8
+    L=np.maximum(r[...,0:1]-.045,0)**1.45; L=L/(1+.95*L); cl=C(.52,.70,1.05)*L*1.9+(C(.007,.014,.042)+C(.030,.010,.016)*e(warm))*r[...,1:2]*1.1+halo*.30*(1-T)*L*2.2+haze*r[...,3:4]*.8
     col=sky*T+moonL*T**1.5+cl
     col=1-np.exp(-col*1.35); p=np.where(col<.0031308,col*12.92,1.055*np.maximum(col,1e-6)**(1/2.4)-.055)
     o=np.clip(p*255+g.random((N,N,1))-.5,0,255).round().astype(np.uint8); view[s]=o
