@@ -3,6 +3,7 @@
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Looks = require(ReplicatedStorage.Shared.Looks)
 local Products = require(ReplicatedStorage.Shared.Products)
 local Docks = require(script.Parent.Parent.Docks)
 local LimitedShop = require(script.Parent.Parent.LimitedShop)
@@ -24,6 +25,19 @@ local function isOnSale(player: Player, product: number): boolean
 		end
 	end
 	return false
+end
+
+-- Whether the pieces of every mech look in this product are in the place. The shop hides its card until then.
+local function hasPieces(product: Products.Product): boolean
+	local models = ReplicatedStorage:FindFirstChild("LookModels")
+	for _, look in Looks.list do
+		local isIn = (product.kind == "Look" and product.id == look.id)
+			or (product.kind == "Pack" and product.id == "Looks")
+		if isIn and not (models and models:FindFirstChild(look.id)) then
+			return false
+		end
+	end
+	return true
 end
 
 -- Notes who a gift is for. Returns false if it can't be given to them.
@@ -58,7 +72,7 @@ function RobuxShop.start()
 			return false
 		end
 		last[player] = now
-		if not Docks.isOutOfMatch(player) or not PlayerData.canBuy(player, product) then
+		if not Docks.isOutOfMatch(player) or not PlayerData.canBuy(player, product) or not hasPieces(product) then
 			return false
 		end
 		-- A pilot in a clan, or with a clan paid for and not started yet, doesn't need another.

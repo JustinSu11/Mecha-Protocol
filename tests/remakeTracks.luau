@@ -69,6 +69,24 @@ local TRACKS = {
 		},
 		wheels = { 8.4, 8.4 },
 	},
+	StreetTrack = {
+		belts = {
+			{ y = -2.3304, z = 13.2056, back = false, slide = 2.0316, turn = 0.0, pitch = 2.0316 },
+			{ y = -5.7289, z = -13.2056, back = false, slide = 0, turn = 0.62832, pitch = 2.0316 },
+			{ y = -9.1274, z = -13.2056, back = true, slide = 2.0316, turn = 0.0, pitch = 2.0316 },
+			{ y = -5.7289, z = 13.2056, back = true, slide = 0, turn = 0.62832, pitch = 2.0316 },
+		},
+		wheels = { 6.797, 6.797 },
+	},
+	CataclysmTrack = {
+		belts = {
+			{ y = 3.743, z = 16.2525, back = false, slide = 2.5004, turn = 0.0, pitch = 2.5004 },
+			{ y = -2.6595, z = -16.2525, back = false, slide = 0, turn = 0.3927, pitch = 2.5004 },
+			{ y = -9.062, z = -16.2525, back = true, slide = 2.5004, turn = 0.0, pitch = 2.5004 },
+			{ y = -2.6595, z = 16.2525, back = true, slide = 0, turn = 0.3927, pitch = 2.5004 },
+		},
+		wheels = { 12.805, 12.805 },
+	},
 }
 
 local animate: (mech: any, root: any, seconds: number) -> ()

@@ -254,4 +254,152 @@ military.lines = {
 }
 military.lamps = { { at = { 0, 0, 11.5 }, color = "warm", reach = 16, bright = 4, beats = true } }
 
-return { street, warlord, extinction, military, volcano }
+-- Welding Tank: a needle of blue-white gas stands out of the cutting nozzle, molten drops fall from its lip, and a thin smoke
+-- trails off where the needle ends.
+local salvage = scene(
+	"SalvageThruster",
+	{
+		hot = { 215, 238, 255 },
+		core = { 50, 140, 255 },
+		deep = { 46, 42, 214 },
+		spark = { 255, 158, 48 },
+		smoke = { 128, 140, 156 },
+	},
+	still,
+	function(now)
+		return 0.93 + 0.07 * wave(now, 113) + 0.03 * wave(now, 271, 1)
+	end
+)
+local drips = motes({ 0, -3.6, 10 }, "spark", 12, { 3, 7 }, 28, "Back", { 0, -15, 0 })
+drips.lasts, drips.size = { 0.7, 1.2 }, { 0.5, 0.2 }
+salvage.air = {
+	halo({ 0, 0, 9.4 }, "core", 6.5, 0.55),
+	halo({ 0, 0, 9 }, "hot", 2.8, 0.15),
+	drips,
+	puffs("Smoke", { 0, 0, 20 }, "smoke", 1.2, { 1, 4 }, 0.7, { 2, 3 }, 10, "Back", { 0, 1.2, 0 }),
+}
+salvage.lines = {
+	jet(8.8, 29, "deep", 4, 1.4, 0.15, 2),
+	jet(8.8, 23, "core", 2.6, 0.6, 0.02, 2.6),
+	jet(8.8, 17, "hot", 1.2, 0.3, 0, 2.4),
+}
+salvage.lamps = { { at = { 0, 0, 11.5 }, color = "core", reach = 15, bright = 3.5, beats = true } }
+
+-- Sprint Burner: a glow walks along the bent pipe from the chamber round the bend to the mouth, and the fire leaves the back.
+local riot = scene(
+	"RiotThruster",
+	{
+		hot = { 255, 232, 176 },
+		warm = { 255, 130, 34 },
+		core = { 214, 40, 22 },
+	},
+	still,
+	function(now)
+		return 0.92 + 0.1 * wave(now, 79) + 0.03 * wave(now, 241, 1)
+	end
+)
+local burn = flame("Flame", 10, "warm", { 6.6, 2.2 }, 0.35, 17)
+burn.at = { 0, -0.6, 10 }
+local sparks = motes({ 0, -0.6, 10 }, "hot", 2.5, { 8, 13 }, 16, "Back")
+sparks.size = { 0.45, 0.2 }
+riot.air = {
+	burn,
+	halo({ 0, -0.6, 9.6 }, "warm", 8, 0.6),
+	halo({ 0, -0.6, 8.8 }, "hot", 3.6, 0.35),
+	sparks,
+}
+local walk: { ShowpieceKit.Band } = {}
+riot.bands = walk
+for _, side in { 2.5, -2.5 } do
+	-- Round the bend on the chamber's side of the pipe, then down the long leg to the mouth.
+	for _, leg in
+		{
+			{ from = { side, 3.5, -1 }, to = { side, 0.2, -4.6 }, out = { 0, 0, -5 }, into = { 0, 0, 4 } },
+			{ from = { side, 0.2, -4.6 }, to = { side, 0.2, 6 }, out = { 0, 0, 3 }, into = { 0, 0, 3 } },
+		}
+	do
+		table.insert(walk, {
+			name = "Walk",
+			color = "hot",
+			from = leg.from,
+			to = leg.to,
+			out = leg.out,
+			into = leg.into,
+			wide = { 2.6, 2.6 },
+			clear = { 0.3, 0.3 },
+			dots = 1,
+			runs = 0.6,
+			bright = 1.8,
+			shines = 1,
+			light = true,
+		})
+	end
+end
+local burning: { ShowpieceKit.Line } = {
+	jet(9.4, 23, "core", 7, 3, 0.35, 1.5),
+	jet(9.4, 19, "warm", 4.6, 1.6, 0.15, 2),
+	jet(9.4, 14.5, "hot", 2.4, 0.6, 0.1, 1.8),
+}
+riot.lines = burning
+for _, line in burning do
+	line.from[2], line.to[2] = -0.6, -0.6
+end
+riot.lamps = { { at = { 0, -0.6, 11.5 }, color = "warm", reach = 16, bright = 4, beats = true } }
+
+-- Siege Rocket: black powder burns white-yellow in the clay nozzle, thick smoke rolls off, the fuse sputters and the nozzle
+-- (Slide) rides in and out on its sprung tie rods.
+local RIDE = 40
+local siege = scene("SiegeThruster", {
+	hot = { 255, 232, 150 },
+	warm = { 255, 156, 30 },
+	core = { 220, 72, 6 },
+	smoke = { 196, 184, 168 },
+}, function(_, now)
+	return 0, 0, 0.22 * wave(now, RIDE), 0, 0, 0
+end, function(now)
+	return 0.93 + 0.1 * wave(now, RIDE) + 0.03 * wave(now, 149, 1)
+end)
+siege.bones = { Slide = { at = { 0, 0, 0 } } }
+siege.meshes = { ["Body_Accent.Slide"] = "Slide" }
+siege.air = {
+	flame("Flame", 10.2, "warm", { 7.6, 2.4 }, 0.35, 18),
+	halo({ 0, 0, 10.4 }, "warm", 7, 0.65),
+	motes({ 0, 0, 10 }, "hot", 1.5, { 7, 12 }, 22, "Back", { 0, -4, 0 }),
+	motes({ -2.1, -3.9, 4.3 }, "hot", 1.2, { 1, 2.5 }, 90, "Back", { 0, 2, 0 }),
+	puffs("Smoke", { 0, 0, 19 }, "smoke", 2, { 3, 8 }, 0.45, { 3, 5 }, 14, "Back", { 0, 1.2, 0 }),
+}
+siege.lines = {
+	jet(9.4, 25, "core", 8.6, 4, 0.3, 1.5),
+	jet(9.4, 20, "warm", 6, 2, 0.1, 1.9),
+	jet(9.4, 14.5, "hot", 2.6, 0.6, 0.1, 1.6),
+}
+siege.lamps = { { at = { 0, 0, 11.5 }, color = "warm", reach = 16, bright = 3.5, beats = true } }
+
+-- Eruption: the loose turbine wheel (HaloA) and the loose nozzle (HaloB) turn against each other around the twister of pink
+-- and yellow fire.
+local eruption = scene("CataclysmThruster", {
+	hot = { 255, 222, 80 },
+	warm = { 255, 70, 120 },
+	core = { 150, 16, 140 },
+	smoke = { 104, 62, 96 },
+}, function(name, now)
+	return 0, 0, 0, 0, 0, turns(now, if name == "HaloA" then 4 else -3)
+end, function(now)
+	return 0.93 + 0.09 * wave(now, 40) + 0.04 * wave(now, 133, 1)
+end)
+eruption.bones = { HaloA = { at = { 0, 0, 2.6 } }, HaloB = { at = { 0, 0, 7.8 } } }
+eruption.meshes = { ["Body_Accent.HaloA"] = "HaloA", ["Body_Primary.HaloB"] = "HaloB" }
+eruption.air = {
+	flame("Flame", 10, "warm", { 7.4, 2.4 }, 0.4, 18),
+	halo({ 0, 0, 9 }, "warm", 7, 0.68),
+	motes({ 0, 0, 9 }, "hot", 3, { 6, 11 }, 30, "Back"),
+	puffs("Smoke", { 0, 0, 22 }, "smoke", 1.4, { 3, 8 }, 0.55, { 3, 5 }, 12, "Back"),
+}
+eruption.lines = {
+	jet(8.5, 26, "core", 8.8, 4, 0.3, 1.6),
+	jet(8.5, 20, "warm", 5.4, 1.8, 0.1, 2),
+	jet(8.5, 14.5, "hot", 2.2, 0.6, 0.1, 1.9),
+}
+eruption.lamps = { { at = { 0, 0, 11.5 }, color = "warm", reach = 16, bright = 4, beats = true } }
+
+return { street, warlord, extinction, military, volcano, salvage, riot, siege, eruption }

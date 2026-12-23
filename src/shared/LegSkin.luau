@@ -107,6 +107,10 @@ local KNEE, ANKLE = 0.5, 0.14
 local JOINTS: { [string]: { knee: number, ankle: number } } = {
 	CataclysmSkateLeg = { knee = 2.4, ankle = -14.6 },
 	JunkSkateLeg = { knee = 2, ankle = -14 },
+	SalvageSkateLeg = { knee = 3, ankle = -13 },
+	MilitarySkateLeg = { knee = 2, ankle = -13 },
+	RiotSkateLeg = { knee = 3.9, ankle = -8.7 },
+	StreetSkateLeg = { knee = 2, ankle = -14 },
 }
 -- A cap this close to the middle of a joint, in studs, goes with the piece below it.
 local ON_JOINT = 0.05

@@ -332,4 +332,175 @@ for i = 0, 3 do
 end
 salvage.lamps = { { at = { 8, -3, 7.6 }, color = "warm", reach = 14, bright = 3, beats = true } }
 
-return { riot, siege, god, salvage, hurricane }
+-- Leaf Blower: the nozzle blows down, dead leaves circle under the rim (HaloA), the engine puffs blue smoke and the intake
+-- shines amber from under the fan.
+local junk = scene("JunkHoverPad", {
+	hot = { 255, 214, 150 },
+	core = { 255, 150, 40 },
+	air = { 226, 228, 232 },
+	dust = { 164, 132, 94 },
+	smoke = { 128, 146, 180 },
+	leaf = { 196, 112, 36 },
+}, function(_, now)
+	return 0, 0.25 * wave(now, 25), 0, 0, turns(now, 4), 0
+end, function(now)
+	return 0.92 + 0.08 * wave(now, 151)
+end)
+junk.bones = { HaloA = { at = { 0, 0, 0 } } }
+junk.meshes = { ["Body_Copper.HaloA"] = "HaloA" }
+junk.air = {
+	halo({ 1, -3.5, -2 }, "core", 4.5, 0.6),
+	puffs("Blast", { 7.3, -4.4, 8.1 }, "air", 2.7, { 2.4, 6 }, 0.5, { 4, 6 }, 8, "Bottom"),
+	puffs("Dust", { 0, -13, 0 }, "dust", 2, { 4, 9 }, 0.45, { 1.5, 3 }, 80, "Bottom"),
+	puffs("Smoke", { -5, -0.9, 10 }, "smoke", 1.4, { 1, 3 }, 0.6, { 1.5, 2.5 }, 20, "Back"),
+	motes({ 1, -4.4, -2 }, "leaf", 1.6, { 3, 6 }, 65, "Bottom"),
+}
+junk.lines = { jet({ 7.3, -3.9, 8.1 }, { 7.3, -18, 8.1 }, "air", 2.6, 5.5, 0.6, 0.9) }
+junk.lamps = { { at = { 1, -5, -2 }, color = "core", reach = 13, bright = 2, beats = true, to = "Bottom" } }
+
+-- Lift Fan: the upper fan (LawA) turns against the spinning lower one, spray boils out from under the skirt on all four sides and
+-- the green deck lights shine.
+local military = scene("MilitaryHoverPad", {
+	hot = { 214, 255, 232 },
+	core = { 40, 230, 130 },
+	spray = { 206, 232, 244 },
+}, function(_, now)
+	return 0, 0, 0, 0, -turns(now, 4), 0
+end, function(now)
+	return 0.9 + 0.08 * wave(now, 46)
+end)
+military.bones = { LawA = { at = { 0, 0, 0 } } }
+military.meshes = { ["Body_Accent.LawA"] = "LawA" }
+military.air = { halo({ 0, -2, 0 }, "core", 6, 0.7) }
+for _, side in { { 1, 0, "Right" }, { -1, 0, "Left" }, { 0, 1, "Back" }, { 0, -1, "Front" } } do
+	local x, z, way = side[1] :: number, side[2] :: number, side[3] :: string
+	table.insert(
+		military.air,
+		puffs("Spray", { x * 9, -4, z * 9 }, "spray", 1.2, { 4, 9 }, 0.44, { 2.5, 4 }, 55, way, { 0, -1, 0 })
+	)
+	table.insert(military.air, halo({ (x + z) * 6.9, -0.2, (z - x) * 6.9 }, "core", 2.4, 0.45))
+end
+military.lines = { jet({ 0, -3, 0 }, { 0, -15, 0 }, "spray", 9, 14, 0.86, 0.8) }
+military.lamps = { { at = { 0, -5, 0 }, color = "core", reach = 14, bright = 2, beats = true, to = "Bottom" } }
+
+-- Banner Wind: the four hanging banners (HaloA, their burning hems HaloB) sway a little around the turning lance rotor (Fan), fire
+-- creeps down from every hem, and a rose draft with a few embers is pushed out underneath.
+local function sway(_: string, now: number): (number, number, number, number, number, number)
+	return 0, 0, 0, 0, 0.05 * wave(now, 18), 0
+end
+local banner = scene(
+	"WarlordHoverPad",
+	{
+		hot = { 255, 170, 205 },
+		core = { 255, 58, 140 },
+		deep = { 190, 6, 62 },
+		air = { 236, 128, 164 },
+	},
+	sway,
+	function(now)
+		return 0.95 + 0.1 * wave(now, 97) + 0.05 * wave(now, 211, 1)
+	end
+)
+banner.bones = { HaloA = { at = { 0, 0, 0 } }, HaloB = { at = { 0, 0, 0 } } }
+banner.meshes = { ["Body_Primary.HaloA"] = "HaloA", ["Body_Glow.HaloB"] = "HaloB" }
+banner.air = {
+	halo({ 0, -2.7, 0 }, "core", 4.6, 0.5),
+	puffs("Draft", { 0, -3.6, 0 }, "air", 2.2, { 4.5, 10 }, 0.6, { 3, 4.5 }, 30, "Bottom"),
+	motes({ 0, -3.2, 0 }, "hot", 1.8, { 3, 6 }, 75, "Bottom"),
+}
+for _, corner in { { 1, 1 }, { 1, -1 }, { -1, 1 }, { -1, -1 } } do
+	table.insert(banner.air, {
+		name = "Hem",
+		picture = "Puff",
+		color = "core",
+		clear = 0.45,
+		at = { corner[1] * 7.4, -3.1, corner[2] * 7.4 },
+		rate = 2.5,
+		lasts = { 0.9, 1.2 },
+		size = { 2.8, 0.8 },
+		speed = { 1.5, 2.5 },
+		spread = 25,
+		to = "Bottom",
+		shines = true,
+		covers = true,
+		light = true,
+	})
+end
+banner.lines = { jet({ 0, -3, 0 }, { 0, -15, 0 }, "deep", 8, 13, 0.82, 1) }
+banner.lamps = { { at = { 0, -5.8, 0 }, color = "core", reach = 15, bright = 2.5, beats = true, to = "Bottom" } }
+
+-- Cyclone Pad: the thundercloud (HaloA) turns over the spinning turbine (Fan), short lightning jumps from its lit heart down to the
+-- copper ring, and rain and a grey-blue draft fall out underneath.
+local cyclone = scene("ColossusHoverPad", {
+	hot = { 228, 242, 255 },
+	core = { 74, 141, 255 },
+	cloud = { 82, 100, 150 },
+	air = { 150, 176, 224 },
+}, function(_, now)
+	return 0, 0, 0, 0, turns(now, 4), 0
+end, function(now)
+	return 0.95 + 0.15 * wave(now, 173) * wave(now, 67, 1) + 0.08 * wave(now, 331)
+end)
+cyclone.bones = { HaloA = { at = { 0, 0, 0 } } }
+cyclone.meshes = { ["Body_Secondary.HaloA"] = "HaloA" }
+cyclone.air = {
+	halo({ 0, 0.8, 0 }, "core", 7, 0.7),
+	halo({ 0, -3.7, 0 }, "core", 2.8, 0.45),
+	puffs("Draft", { 0, -4, 0 }, "air", 2, { 4, 9 }, 0.62, { 3.5, 5 }, 28, "Bottom"),
+	{
+		name = "Rain",
+		picture = "Dot",
+		color = "hot",
+		clear = 0.3,
+		at = { 0, -3.6, 0 },
+		rate = 8,
+		lasts = { 0.7, 0.9 },
+		size = { 0.45, 0.2 },
+		speed = { 9, 13 },
+		spread = 40,
+		to = "Bottom",
+		shines = true,
+	},
+}
+for _, side in { { 1, 0 }, { 0, 1 }, { -1, 0 }, { 0, -1 } } do
+	local at = { side[1] * 7, 0.4, side[2] * 7 }
+	table.insert(cyclone.air, puffs("Cloud", at, "cloud", 0.55, { 3, 4.6 }, 0.6, { 0.2, 0.6 }, 180, "Top"))
+end
+local strikes: { ShowpieceKit.Band } = {}
+cyclone.bands = strikes
+for i = 1, 4 do
+	local a = 2 * math.pi * (i - 0.5) / 4 + 0.4
+	local function on(now: number): boolean
+		return math.floor(now * 4 + i * 3) % 7 < 3
+	end
+	-- Three straight strokes from the heart down to the ring, each one bent against the last.
+	local points = { { math.cos(a) * 3.2, 0.6, math.sin(a) * 3.2 } }
+	for step, bend in { 0.9, -0.9, 0 } do
+		local r, turn = 3.2 + 1.55 * step, a + bend / (3.2 + 1.55 * step)
+		local y = ({ -0.9, -0.3, -2 })[step]
+		table.insert(points, { math.cos(turn) * r, y, math.sin(turn) * r })
+	end
+	for stroke = 1, 3 do
+		local from, to = points[stroke], points[stroke + 1]
+		local along = { (to[1] - from[1]) / 3, (to[2] - from[2]) / 3, (to[3] - from[3]) / 3 }
+		table.insert(strikes, {
+			name = "Arc",
+			color = "hot",
+			from = from,
+			to = to,
+			out = along,
+			into = along,
+			wide = { 0.75, 0.75 },
+			clear = { 0, 0.05 },
+			dots = 1,
+			runs = 0,
+			bright = 3,
+			shines = 0.8,
+			isOut = on,
+			light = true,
+		})
+	end
+end
+cyclone.lamps = { { at = { 0, -5.8, 0 }, color = "core", reach = 15, bright = 2.5, beats = true, to = "Bottom" } }
+
+return { riot, siege, god, salvage, hurricane, junk, military, banner, cyclone }

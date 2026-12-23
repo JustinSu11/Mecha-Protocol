@@ -26,12 +26,16 @@ scene.meshes = { ["Body_Primary.HaloA"] = "HaloA", ["Body_Primary.HaloB"] = "Hal
 local sparks = SceneTools.motes({ 0, 0.6, 0 }, "warm", 5, { 1, 2.2 }, 22, "Top")
 sparks.size = { 0.32, 0.08 }
 sparks.lasts = { 1.6, 2.2 }
-local drift = SceneTools.motes({ 0, 0.5, 0 }, "hot", 3, { 1.4, 2.4 }, 180, "Front", { 0, -0.5, 0 })
-drift.size = { 0.5, 0.14 }
+-- Feathers of light that sink slowly around the wheels.
+local drift = SceneTools.motes({ 0, 2, 0 }, "hot", 3, { 1.4, 2.4 }, 180, "Front", { 0, -0.5, 0 })
+drift.size = { 0.9, 0.3 }
 drift.light = false
 scene.air = {
-	SceneTools.halo(FLAME, "core", 6, 0.8),
-	SceneTools.halo({ 0, -0.9, 0 }, "hot", 1.3, 0.55),
+	-- The flame: a wide warm glow, a gold body that narrows upwards, and a hot heart.
+	SceneTools.halo(FLAME, "warm", 13, 0.82),
+	SceneTools.halo(FLAME, "warm", 5.5, 0.5),
+	SceneTools.halo({ 0, 0.9, 0 }, "warm", 3, 0.5),
+	SceneTools.halo({ 0, -0.7, 0 }, "hot", 2.6, 0.3),
 	sparks,
 	drift,
 	SceneTools.halo({ 0, -5.42, -5.95 }, "hot", 1.1, 0.2),
@@ -61,6 +65,18 @@ for i, side in { { 1, 1 }, { -1, 1 }, { -1, -1 }, { 1, -1 } } do
 	})
 end
 scene.rings = {
+	{
+		at = { 0, 0.4, 0 },
+		lean = { 0.35, 0 },
+		color = "hot",
+		radius = 6,
+		wide = 0.7,
+		streaks = 4,
+		turns = 0.1,
+		bright = 2,
+		clear = 0.3,
+		light = true,
+	},
 	{
 		at = { 0, 5.62, 0 },
 		lean = { 0, 0 },

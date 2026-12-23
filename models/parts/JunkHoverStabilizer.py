@@ -189,7 +189,12 @@ def build():
     spun(p, "Secondary", yv(2.7), yv(3.05), [(0, 2.95), (0.7, 2.95), (1, 2.7)], 40)  # the closed back of the tub
     w = b.node("drumpulley", MID)
     # a cast iron wheel with a groove for the belt, five bent spokes and a fat hub
-    tube(w, "Void", [(3.3, 2.15), (3.3, 2.85), (3.45, 3.0), (3.6, 2.6), (3.75, 3.0), (3.9, 2.85), (3.9, 2.15), (3.75, 2.05), (3.45, 2.05)], 40)
+    tube(
+        w,
+        "Void",
+        [(3.3, 2.15), (3.3, 2.85), (3.45, 3.0), (3.6, 2.6), (3.75, 3.0), (3.9, 2.85), (3.9, 2.15), (3.75, 2.05), (3.45, 2.05)],
+        40,
+    )
     spun(w, "Void", yv(3.0), yv(4.05), [(0, 0.85), (0.8, 0.8), (0.9, 0.5), (1, 0.5)], 16)
     for i in range(5):
         pts = [across(TAU * i / 5 + 0.3 + turn)[0] * r + yv(3.6) for r, turn in ((0.6, 0), (1.4, 0.22), (2.2, 0.12))]

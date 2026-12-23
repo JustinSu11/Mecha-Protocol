@@ -5,11 +5,10 @@ from kit.remake import *  # noqa: F403
 GRADE = "Warlord"
 PAINTS = dict(Primary="#1a151c", Secondary="#a81430", Accent="#dca23c", Hardware="#141416", Detail="#b9b4bc", Red="#d8243c", Ivory="#d8c49a", Gold="#f0b848")
 MESHES = {
-    "Primary": [("*", ("Primary", "Hardware", "Void"))],
+    "Primary": [("*", ("Primary", "Hardware", "Void", "Detail", "Ivory", "Rock"))],
     "Secondary": [("*", ("Secondary", "Foam"))],
     "Accent.HaloA": [("crest", None)],
     "Accent": [("*", ("Accent", "Gold", "Copper", "Red"))],
-    "Detail": [("*", ("Detail", "Ivory", "Rock"))],
     "Glow": [("*", ("Glow",))],
 }
 GLOW = "#ff8c9c"

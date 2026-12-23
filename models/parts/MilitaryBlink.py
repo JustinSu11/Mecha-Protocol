@@ -10,7 +10,7 @@ MESHES = {
     # the inner stages of the two tubes, with the crosshead, the pull loops and their tags, slide up and down
     "Accent.Slide": [("rise", ALL), ("tag*", ALL)],
     # the middle stages slide half as far
-    "Detail.LampA": [("mid", ALL)],
+    "Accent.LampA": [("mid", ALL)],
     "Primary": [("*", ("Primary", "Secondary", "Foam", "Hardware", "Void"))],
     "Accent": [("*", ("Accent", "Gold", "Copper", "Red"))],
     "Detail": [("*", ("Detail", "Ivory", "Rock"))],

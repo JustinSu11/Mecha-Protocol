@@ -36,9 +36,9 @@ def _wheel(radius, wide, thick, plates, plane):
 
 
 def _flame(at):
-    # White-gold at the root, gold in the middle, orange at the tip, with tongues that wind up.
+    # White-gold at the root, gold in the middle, amber at the tip, with tongues that wind up.
     way = 0.9 - (at.z + 1.25) / 3.4 + 0.2 * math.sin(3 * math.atan2(at.y, at.x) + 3.6 * at.z)
-    return [(0.8, 0.14, 0.0), (1.0, 0.33, 0.0), (1.0, 0.58, 0.03), (1.0, 0.92, 0.5)], way
+    return [(1.0, 0.36, 0.02), (1.0, 0.55, 0.08), (1.0, 0.76, 0.28), (1.0, 0.95, 0.7)], way
 
 
 SHADES = {
