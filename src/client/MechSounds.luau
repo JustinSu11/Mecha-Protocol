@@ -197,9 +197,10 @@ local function forget(mech: Model)
 	for _, connection in watched[mech] or {} do
 		connection:Disconnect()
 	end
-	-- The server swaps a mech for a new one when its pilot unplugs. A mech that comes home from a match is silent.
+	-- The server swaps a mech for a new one when its pilot unplugs. One that comes home from a match or exploded is silent.
 	local before = befores[mech]
-	if before and mech:GetAttribute("Piloted") == true and mech:GetAttribute("InMatch") ~= true then
+	local fought = mech:GetAttribute("InMatch") == true or mech:GetAttribute("Armed") == true
+	if before and mech:GetAttribute("Piloted") == true and not fought then
 		GameSounds.play("Unplug", before.at)
 	end
 	watched[mech], befores[mech] = nil, nil
