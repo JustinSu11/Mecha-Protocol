@@ -114,14 +114,13 @@ function MatchSounds.start()
 		if ridesFrom and not isFighter() then
 			ridesFrom = nil
 		end
-		if ridesFrom then
+		local background: string? = nil
+		if not ridesFrom then
+			background = place(yard, state)
+		elseif now >= ridesFrom then
 			-- In the shaft, only the lift is heard.
-			if now >= ridesFrom then
-				GameSounds.keep("Lift", "Lift")
-			end
-			return
+			background = "Lift"
 		end
-		local background = place(yard, state)
 		if background then
 			GameSounds.keep(background, background)
 		end
