@@ -1740,7 +1740,7 @@ Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and lef
 | Parts | Any specific part the player chooses |
 | Crates | Rustbox, Lockbox and Warden Crates for Scrap, Doomsday, Contraband and Kingpin Crates for Robux, each with an "Odds" button |
 | Black Market | The 10 discounted parts of the day |
-| Extras | The [starter pack](#small-items), palettes, finishes, emotes, kill banners, mech slots, [packs](#packs), boosters and the [reroll upgrade](#crates) |
+| Extras | The [starter pack](#small-items), palettes, finishes, emotes, kill banners, mech slots, [packs](#packs), boosters, [the Getaway](#the-getaway) and the [reroll upgrade](#crates) |
 | Season | The [season pass](#season-pass), its two tracks and level skips |
 
 **The shop looks like a storefront, not a list.** Justin asked for this on 2026-12-18, with placeholders where something isn't built yet. The details below are Claude's choices.
@@ -1853,6 +1853,29 @@ Justin approved on 2026-12-21 boosts that one player buys for everyone in the se
 - It ends with the server. It is never a gift, since everyone already gets it.
 - Both are in the shop's Extras tab.
 
+### The Getaway
+
+A stolen prison train that throws a party for everyone in the hangar. The owner's own mech pulls it around the ring. Justin asked on 2026-12-22 for something big for people who want to spend, and turned down gold: it should use the idea behind Where Winds Meet's biggest item, not its theme. He then picked this train, with the dance car first. The details below are Claude's choices.
+
+**The idea:** what a big spender buys is a gift for the whole server, so everyone thanks them. Where Winds Meet's Mirage Boat [calls everyone on the server, and they board for free and leave with gifts](https://gamerant.com/where-winds-meet-mirage-boat-event-guide-what-to-do-with-fortune-points/). Players [celebrated its first owners](https://mein-mmo.de/en/player-pays-over-36000-euros-for-an-item-in-where-winds-meet-uses-it-so-that-everyone-can-have-fun-with-it,1538471/) for it. In experiments, the most generous members of a group [got the most respect](https://kar.kent.ac.uk/4324). The boat comes out of paid random draws. Ours never does.
+
+| Item | What the player gets | Price |
+| --- | --- | --- |
+| The Getaway | The dance car for good. They can call it again 10 minutes after each ride | 4,999 Robux |
+| One ride | One call, kept until it is used | 249 Robux |
+
+- **A ride lasts 5 minutes.** One train at a time runs in a server. A copy of the owner's mech pulls it, in the look they wear.
+- **Everyone in the hangar rides free.** An alert asks them once, and the Travel menu has the train after that. Riders dance on the lit floor, the owner stands behind the desk, and everyone can hop off at any time. There is room for a full server.
+- **The owner's gifts:** after a minute on board a rider gets 400 Scrap, once a day. That is a quarter of what a decent fight pays. If the owner wears a mech look and the rider doesn't, the rider also wears it for one fight. Picking a look of their own ends that at once.
+- **It gives no power in a fight,** and the owner gets no Scrap from it.
+- **Nothing in it is random,** it has no timer that pushes anyone to buy, it never shows up in a popup, and nobody sees what someone paid.
+- A single ride is only used up when the train really sets off. The train goes on if its owner leaves.
+- Someone who gets the car twice, such as a gift, gets 20 single rides for the second one.
+- Calling it from practice or a spectator seat takes the owner back to the hangar first.
+- **Later:** a car with a big screen for the live fight and one with a cannon that shoots pilots, once the dance car proves good.
+
+The screens are in [Extras](screens/README.md#extras).
+
 ### Season pass
 
 Justin agreed on 2026-12-20 to a pass with a free track for everyone and a paid premium track, seasons of 8 weeks, and paid level skips. They want "season specific stuff like league or fortnite or marvel rivals". Every season has its own theme, and the premium track holds things made only for that season. What else a season changes is under [Season themes](#season-themes). The numbers and details below are Claude's choices.
@@ -1946,7 +1969,7 @@ Justin agreed on 2026-12-20 to sell these for 100 Robux or less. The prices are 
 | Overtime | 49 | The normal match Scrap twice, for the next 5 fights that pay any |
 
 - **The starter pack holds nothing random.** Justin approved fixed contents on 2026-12-22. Roblox counts a pack with a crate in it as a [paid random item](https://devforum.roblox.com/t/clarifying-requirements-for-paid-random-items/4654622), which some players can't buy. The parts are Claude's choice: a second kind of gun and a pair of legs, both better than the starter mech's and all of them earnable.
-- It stands on top of the Packs page of the [Extras tab](screens/README.md#extras) with a picture and a count for everything in it, and on Featured, until the player has it.
+- It has a page of its own on the [Extras tab](screens/README.md#extras) with a picture and a count for everything in it, and on Featured, until the player has it.
 - **Overtime is the small item people can buy again.** Justin picked it on 2026-12-22 out of a [plan with pictures](screens/extras/small-pc.jpg). The details are Claude's choice, after Practical Basketball's "2X Coins (5 Games)", which cost 79 Robux that day. Buying it again adds 5 fights. It never doubles looted Scrap, and a fight that pays nothing uses none up. Next to a [server boost](#server-boosts) the two add up, so a fight pays three times the normal Scrap, not four. The results say how much came from it.
 - **The first kill banner is the Wreck banner, for 39 Robux.** Justin picked it on 2026-12-22 out of the same plan. When a mech is destroyed in a match, its pilot sees for 4 seconds who did it. If that player has the banner, their name stands on a red plate with striped ends. Everyone else's name stands on a plain plate ([both plates](screens/README.md#fight-hud-who-wrecked-you)). It shows on its own once bought. How it looks, the time and the plain plate for everyone are Claude's choice, after [Call of Duty's calling cards](https://callofduty.fandom.com/wiki/Calling_Card), which stand behind their owner's name. A bot's kill shows the plain plate.
 - **On the shop's Small items page** the palette and the finish cards show the next one the player doesn't have yet. That is Claude's choice, so the page stays at five cards.
@@ -2018,6 +2041,7 @@ The 5% and 55% figures are starting guesses to tune in playtests. When part stat
 | Season pass and level skips | Direct purchase | The premium track of one season, and levels of it. See [Season pass](#season-pass) |
 | Starter pack | Direct purchase | 3 parts, a palette and Scrap, once. See [Small items](#small-items) |
 | Emotes, kill banners and mech slots | Direct purchase | See [Small items](#small-items) |
+| The Getaway, or one ride | Direct purchase | A party train for everyone in the hangar. See [The Getaway](#the-getaway) |
 | Gifts | Like the item | Any of these for a friend. See [Gifts](#gifts) |
 | XP or Scrap booster   | Direct purchase | More XP or Scrap from normal match rewards for a set time. It never affects Scrap looted in the arena |
 | Reroll upgrade | Permanent, affects random items | Reroll up to 3 crate openings a day. See [Crates](#crates) |

@@ -21,6 +21,20 @@ for _, count in { 2, 3 } do
 	assert(columns == count, `{columns} of {count} cards beside each other on a phone`)
 	assert(44 + tall <= 202, `a card ends {44 + tall - 202} pixels below the list`)
 end
+-- The five small items and the four packs stand in one row on a phone on its side. On an iPhone 13 the mech slot was in a
+-- second row, 157 pixels below the screen (Danny's agent, D12222228). Its list is 718 wide and 235 high.
+for _, room in { { width = 575, height = 202 }, { width = 718, height = 235 } } do
+	for _, count in { 4, 5 } do
+		local columns, card, tall, gap = OfferFit.cards(room, count)
+		assert(columns == count, `{columns} of {count} cards beside each other in {room.width} pixels`)
+		assert(columns * (card + gap) + gap <= room.width, "the row is wider than the list")
+		assert(card >= 100 and tall <= room.height, `cards of {card} by {tall}`)
+	end
+end
+-- The starter pack's price was cut off there: its card starts 51 below the top of the list and has an edge below it.
+local _, starter = OfferFit.wide({ width = 718, height = 235 })
+assert(51 + starter <= 235, `the card ends {51 + starter - 235} pixels below the list`)
+
 -- On a PC they stay upright, 230 pixels wide.
 local _, one, tall = OfferFit.cards({ width = 1100, height = 560 }, 3)
 assert(one == 230 and tall > one * 1.4, `{one} by {tall} on a PC`)

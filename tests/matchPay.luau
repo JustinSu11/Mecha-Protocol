@@ -99,6 +99,11 @@ local modules = {
 			return {}
 		end,
 	},
+	LookLoans = {
+		finish = function(player)
+			got[player].returned = true
+		end,
+	},
 	Fights = nil :: any,
 }
 local services = {
@@ -166,6 +171,7 @@ for _ = 1, 10 do
 	MatchPay.out(player, mech, nil, true)
 end
 has(player, 1600, 200, 0, "Destroyed, before the match ends")
+assert(got[player].returned, "A look lent on the Getaway stays on after the fight")
 assert(results[1] == "Out false" and #results == 1 and finished == 1, "In Solo the result is clear right away")
 MatchPay.finish(player, mech, nil, false, true)
 has(player, 1600, 200, 0, "Destroyed, after the match ends")
