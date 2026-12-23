@@ -17,7 +17,9 @@ Order (plugin, batch name):
 11. `upload/low/lowspecial1.rbxmx`, `lowspecial1`: 16 models, 86 different meshes.
 12. `upload/low/MechaLow1a.rbxmx`, `low1a`: 12 models, 60 meshes.
 13. `upload/low/MechaLow1b.rbxmx`, `low1b`: 12 models, 60 meshes.
-14. Then `git fetch` this branch and take what is new.
+14. `upload/low/lowspecial2.rbxmx`, `lowspecial2`: 8 models, 40 meshes.
+15. `upload/low/MechaRemakes10.rbxmx`, `remake10`: 24 models, 204 meshes (legs, thrusters, hover stabilizers of tiers 1 to 6). Only when you are told to: its review isn't finished.
+16. Then `git fetch` this branch and take what is new.
 
 **Close the shared place by 8:20 PM San Diego time (04:20 UTC), between two packages. Start no package after 8:14 PM; if one is still running at 8:20 PM, close anyway, it goes on where it stopped later.** Another job needs it alone for about 30 minutes. Wait until you are told that it is free.
 
