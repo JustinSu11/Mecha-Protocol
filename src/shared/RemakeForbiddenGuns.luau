@@ -147,7 +147,7 @@ for _, x in { 4.5, -4.5 } do
 	end
 end
 world.lamps = {
-	{ at = WORLD, color = "warm", reach = 22, bright = 3.5, beats = true },
+	{ at = WORLD, color = "warm", reach = 14, bright = 2, beats = true },
 	{ at = { 6.5, 0, 7 }, color = "blue", reach = 11, bright = 3, beats = true },
 }
 

@@ -52,6 +52,10 @@ for _, list in
 		require("./RemakeShields"),
 		require("./RemakeEmps"),
 		require("./RemakeBlinks"),
+		require("./RemakeDeadsky"),
+		require("./RemakeVoid"),
+		require("./RemakeWings"),
+		require("./RemakeStarburner"),
 	}
 do
 	for _, scene in list :: { ShowpieceKit.Scene } do

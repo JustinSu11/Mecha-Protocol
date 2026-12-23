@@ -450,7 +450,7 @@ local function meteorPlow(): ShowpieceKit.Scene
 			out = { (x1 - x0) * 0.3, (y1 - y0) * 0.45, -3 },
 			into = { (x1 - x0) * 0.1, (y1 - y0) * 0.1, 3 },
 			wide = { 2.8, 0.5 },
-			clear = { 0.72, 0.96 },
+			clear = { 0.45, 0.9 },
 			dots = 7,
 			runs = 0.9 + 0.1 * (i % 3),
 			bright = 1.6,
