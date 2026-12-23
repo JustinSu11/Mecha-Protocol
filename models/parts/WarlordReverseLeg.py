@@ -8,7 +8,7 @@ https://en.wikipedia.org/wiki/Strongbox). The joints are those of src/shared/Leg
 
 import math
 
-from kit.remake import TAU, Matrix, Remake, Vector, coil, frame, lug, noise, pipe
+from kit.remake import TAU, Matrix, Remake, Vector, _curve, coil, frame, lug, noise, pipe
 
 GRADE = "Warlord"
 PLAIN = 9000
@@ -126,6 +126,50 @@ def chest(p, place, w, d, h, ajar, seams=True):
         p.turned("Gold", at(x, y, z), at(x + 0.12, y + 0.15, z + 0.28), [(0, 0.55), (0.8, 0.55), (1, 0.4)], 10)
 
 
+def rope(p, pts, thick, ties):
+    """Thick rope of three strands wound round each other along `pts`, tied with the lashings in `ties`: (how far along, kind).
+    `thick` is the whole rope's radius, a function of the way along, 0 to 1."""
+    line = _curve(pts, 14)
+    long = [0.0]
+    for a, b in zip(line, line[1:]):
+        long.append(long[-1] + (b - a).length)
+    frames, u = [], X
+    for i, c in enumerate(line):
+        ahead = (line[min(i + 1, len(line) - 1)] - line[max(i - 1, 0)]).normalized()
+        u = (u - ahead * u.dot(ahead)).normalized()
+        frames.append((c, ahead, u, ahead.cross(u)))
+    for k in range(3):
+        strand = []
+        for i, (c, _, u, v) in enumerate(frames):
+            turn = TAU * (k / 3 + long[i] / 6.5)
+            strand.append(c + (u * math.cos(turn) + v * math.sin(turn)) * thick(long[i] / long[-1]) * 0.5)
+        pipe(p, "Primary", strand, lambda q: thick(q) * 0.52, 7, 1)
+    for t, kind in ties:
+        i = min(range(len(line)), key=lambda i: abs(long[i] - long[-1] * t))
+        c, ahead, _, _ = frames[i]
+        r = thick(t)
+        # The face of the lashing that looks away from the leg.
+        out = X * (1 if c.x > 0.5 else -1 if c.x < -0.5 else 0)
+        out = out if out.length else -ahead.cross(X)
+        out = (out - ahead * out.dot(ahead)).normalized()
+        side = ahead.cross(out)
+        if kind == "knot":
+            coil(p, "Hardware", c - ahead * 0.75, c + ahead * 0.75, r * 0.94, 3, 0.3, 6, 12)
+            knob = c + out * r * 0.8
+            p.turned("Hardware", knob - side * 0.7, knob + side * 0.7, [(0, 0.2), (0.3, 0.55), (0.7, 0.55), (1, 0.2)], 10)
+        elif kind == "buckle":
+            p.turned("Hardware", c - ahead * 0.5, c + ahead * 0.5, [(0, r), (0.2, r * 1.07), (0.8, r * 1.07), (1, r)], 16)
+            mid = c + out * r * 1.08
+            corners = [mid + ahead * a + side * b for a, b in ((-0.85, -0.75), (0.85, -0.75), (0.85, 0.75), (-0.85, 0.75))]
+            pipe(p, "Gold", corners + corners[:1], 0.2, 6, 1)
+            pipe(p, "Gold", [mid - ahead * 0.85, mid + ahead * 0.6 + out * 0.15], 0.17, 6, 1)
+        else:
+            p.turned("Gold", c - ahead * 0.85, c + ahead * 0.85, [(0, r), (0.12, r * 1.08), (0.88, r * 1.08), (1, r)], 8)
+            for a in (-0.45, 0.45):
+                stud = c + ahead * a + out * r * 1.03
+                p.turned("Hardware", stud, stud + out * 0.3, [(0, 0.3), (1, 0.15)], 8)
+
+
 def thigh(p):
     way = THIGH.normalized()
     front = Vector((0, -way.z, way.y))
@@ -135,21 +179,20 @@ def thigh(p):
         t = TAU * i / 8
         p.bolt(frame((0, 0, 22.9), X, -Y), 3.6 * math.cos(t), 3.6 * math.sin(t), 0, 0.36, "Detail")
     lug(p, HIP - X * 5.2, HIP + X * 5.2, 2.6)
-    # Two curved indigo side blades from hip to knee that cradle the chest.
+    # Two curved indigo side ropes from hip to knee that cradle the chest.
     for s in (1, -1):
         pts = [
-            HIP + X * s * 4.2,
-            HIP.lerp(KNEE, 0.35) + X * s * 4.45 - front * 3.3,
-            HIP.lerp(KNEE, 0.75) + X * s * 4.45 - front * 2.6,
-            KNEE + X * s * 4.1,
+            HIP + X * s * 3.95,
+            HIP.lerp(KNEE, 0.35) + X * s * 4.05 - front * 3.3,
+            HIP.lerp(KNEE, 0.75) + X * s * 4.05 - front * 2.6,
+            KNEE + X * s * 3.95,
         ]
-        pipe(p, "Primary", pts, lambda q: 1.05 + 0.5 * math.sin(math.pi * q), 10, 8)
-        pipe(p, "Gold", [v + X * s * 1.25 for v in pts], 0.3, 8, 8)
+        rope(p, pts, lambda q: 1.3 + 0.15 * math.sin(math.pi * q), ((0.2, "knot"), (0.43, "buckle"), (0.66, "plate"), (0.85, "knot")))
     for t in (0.12, 0.88):
         pipe(p, "Hardware", [HIP.lerp(KNEE, t) - X * 4.6, HIP.lerp(KNEE, t) + X * 4.6], 0.9, 10, 1)
     # The thigh bone behind the chest, with struts that carry the shelf and a band that holds the lid.
     mid = HIP.lerp(KNEE, 0.5) - front * 1.6
-    pipe(p, "Primary", [HIP, mid, KNEE], 1.7, 14, 8)
+    rope(p, [HIP, mid, KNEE], lambda q: 1.65, ((0.25, "plate"), (0.52, "knot"), (0.8, "buckle")))
     for s in (1, -1):
         x = X * s * 2.6
         pipe(p, "Detail", [mid + x * 0.4 + Z * -4.0, Vector((0, 0.6, 6.4)) + x], 0.6, 10, 1)
