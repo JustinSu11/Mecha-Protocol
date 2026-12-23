@@ -14,10 +14,12 @@ local Guide = require(script.Parent:WaitForChild("Guide"))
 local HangarHead = require(script.Parent:WaitForChild("HangarHead"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local MouseLock = require(script.Parent:WaitForChild("MouseLock"))
+local PadKeys = require(script.Parent:WaitForChild("PadKeys"))
 local ResultsBand = require(script.Parent:WaitForChild("ResultsBand"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local Wheel = require(script.Parent:WaitForChild("Wheel"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Ability = require(Shared:WaitForChild("Ability"))
 local AlertLayout = require(Shared:WaitForChild("AlertLayout"))
@@ -41,6 +43,8 @@ local LEVEL_PHASES = { Break = true, Waiting = true, Countdown = true }
 local SIDE = 10
 -- The button that skips the first fight, in pixels.
 local SKIP_WIDTH, SKIP_HEIGHT = 220, 40
+-- On a controller it is a button held for this many seconds, next to the trigger that fires.
+local SKIP_HOLD = 0.6
 -- On phones, the full text would reach the crosshair or the menu.
 local SMALL = AlertLayout.SMALL
 -- How long a weekly reward stays on screen, in seconds. Only time it can really be seen counts.
@@ -175,7 +179,7 @@ local function createPlate(parent: Instance): Plate
 	block.ZIndex = 2
 	block.Parent = parent
 	local function fitBlock()
-		block.Size = UDim2.fromOffset(4, frame.AbsoluteSize.Y)
+		block.Size = UDim2.fromOffset(4, TvScale.size(frame).Y)
 		block.Visible = frame.Visible
 	end
 	frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitBlock)
@@ -221,7 +225,7 @@ local function createPlate(parent: Instance): Plate
 			for at = 1, #lines do
 				local found = slots[at]
 				if found and found.label.Visible then
-					widest = math.max(widest, found.label.AbsoluteSize.X)
+					widest = math.max(widest, TvScale.size(found.label).X)
 				end
 			end
 			least.Size = UDim2.fromOffset(if isSmall then SMALL_WIDTH else WIDTH, 0)
@@ -479,6 +483,7 @@ function Hud.start()
 	local state = assert(ReplicatedStorage:WaitForChild("MatchState", math.huge))
 
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = "MatchHud"
 	gui.ResetOnSpawn = false
 	local top = Instance.new("Frame")
@@ -499,6 +504,7 @@ function Hud.start()
 	-- Alerts stand in the top right corner, clear of the middle of the screen.
 	local playerGui = player:WaitForChild("PlayerGui")
 	local alertGui = Instance.new("ScreenGui")
+	TvScale.fit(alertGui)
 	alertGui.Name = "Alerts"
 	alertGui.DisplayOrder = 5
 	alertGui.ResetOnSpawn = false
@@ -509,6 +515,7 @@ function Hud.start()
 	skip.Size = UDim2.fromOffset(SKIP_WIDTH, SKIP_HEIGHT)
 	skip.Visible = false
 	skip.Activated:Connect(Guide.skip)
+	local listenForSkip = PadKeys.create("SkipGuide", { [Enum.KeyCode.ButtonR1] = Guide.skip }, SKIP_HOLD)
 
 	local function readEarned(): HudText.Earned?
 		local crates = player:GetAttribute("EarnedCrates")
@@ -549,7 +556,7 @@ function Hud.start()
 
 	local function refresh()
 		local fighter = readFighter(player)
-		local screen, inElevator = alertGui.AbsoluteSize, isInElevator(player)
+		local screen, inElevator = TvScale.size(alertGui), isInElevator(player)
 		local isNarrow = screen.X < SMALL
 		local phase, winner = state:GetAttribute("Phase"), state:GetAttribute("Winner")
 		local isShort = screen.Y < SMALL
@@ -573,6 +580,7 @@ function Hud.start()
 			needed = number(state, "Needed"),
 			alive = number(state, "Alive"),
 			isReady = player:GetAttribute("Ready") == true,
+			airlockTaken = player:GetAttribute("AirlockTaken") == true,
 			powerLimit = if isTight then 0 else number(player, "PowerLimit"),
 			mates = if typeof(mates) == "string" then mates else "",
 			winner = if isNarrow or isShort then HudText.shortWinner(winners) else winners,
@@ -634,7 +642,14 @@ function Hud.start()
 		local scoreText = state:GetAttribute("Scoreboard")
 		local board = Scoreboard.decode(if typeof(scoreText) == "string" then scoreText else "")
 		local ownSquad = Scoreboard.squadOf(board, player.UserId)
-		resultsBand.show(if hasCard then results else nil, screen, board, ownSquad, shown.timeLeft)
+		resultsBand.show(
+			if hasCard then results else nil,
+			screen,
+			board,
+			ownSquad,
+			shown.timeLeft,
+			isPracticing(player)
+		)
 		-- The squads' scores show during the player's own fight, above the plate.
 		local ownScore: Scoreboard.Squad? = nil
 		if hasPanel and ownSquad then
@@ -673,22 +688,26 @@ function Hud.start()
 		end
 		local gap = if isShort then SHORT_ALERT_GAP else ALERT_GAP
 		local isOver = #lines > 0 and not (isAside and ownScore ~= nil)
-		local below = teamRoom + (if isOver then plate.frame.AbsoluteSize.Y + gap else 0)
+		local below = teamRoom + (if isOver then TvScale.size(plate.frame).Y + gap else 0)
 		if hasCard then
 			local band = resultsBand.frame
-			below = band.AbsolutePosition.Y - alertGui.AbsolutePosition.Y + band.AbsoluteSize.Y + gap
+			below = TvScale.at(band.AbsolutePosition - alertGui.AbsolutePosition).Y + TvScale.size(band).Y + gap
 		end
 		skip.Visible = step ~= nil and #lines > 0
 		skip.Position = UDim2.new(0.5, 0, 0.02, below)
-		skip.Text = if step == "Crate" or step == "Airlock" then "HIDE" else "SKIP"
+		listenForSkip(skip.Visible)
+		local skipName = if step == "Crate" or step == "Airlock" then "HIDE" else "SKIP"
+		skip.Text = if PadKeys.isUsed() then `HOLD R1 TO {skipName}` else skipName
 		if skip.Visible then
 			local at, size = plate.frame.AbsolutePosition, plate.frame.AbsoluteSize
 			local button = skip.AbsolutePosition
+			-- In screen pixels, like everything the guide keeps clear of.
+			local scale = TvScale.now()
 			Guide.keepClear({
 				left = math.min(at.X, button.X),
-				right = math.max(at.X + size.X, button.X + SKIP_WIDTH),
+				right = math.max(at.X + size.X, button.X + SKIP_WIDTH * scale),
 				top = math.min(at.Y, button.Y),
-				bottom = button.Y + SKIP_HEIGHT,
+				bottom = button.Y + SKIP_HEIGHT * scale,
 			})
 		else
 			Guide.keepClear(nil)

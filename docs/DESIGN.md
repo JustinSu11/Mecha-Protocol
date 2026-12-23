@@ -108,9 +108,12 @@ The lobby is one giant connected mech hangar, built as a ring around the arena. 
 
 - **Watch** puts them in a free spectator seat. They go back to their dock when they take the headset off or the fight ends (Claude's choice).
 - **Practice** plugs them into their mech in the nearest practice arena.
+- **On a controller** the three are left and right on the D-pad and B, and the card shows that (Claude's choice). Justin asked on 2026-12-22 to keep console players in mind too.
 - **Hangar** closes the card. The plan called this one Leave, but there is nothing left to leave by then (Claude's choice).
 
 The card only comes once for each destroyed mech, and never covers the middle of the screen. A match reward that came with the pay is on it, instead of on a card of its own.
+
+Someone who fights alone against bots never sees the card, because that match ends as soon as their mech is destroyed. They get the results and the next match instead.
 
 **Building only works while the mech is docked.** Each player has their own hangar dock. Adding, removing, moving or painting parts is only possible while the mech is parked there. Once it leaves, the builder is locked until the mech comes back. Repairing in a match is not building: it only restores parts the mech started the match with.
 
@@ -257,6 +260,8 @@ In the hangar, an orange plate at the top says what is happening and the time, w
 | The buttons at the left edge | See-through tabs with an orange icon and name, like the kinds in Robocraft's inventory. Leaving the mech is red. On a phone they fold into one hamburger button, which opens them as a grid with icons and names and has a red dot while something in it is new. Justin asked for that on 2026-12-21; the grid is Claude's choice. Leaving the mech stays outside it |
 | FIRE on a phone | A red disc of 84 pixels, nearly twice the other buttons, because a pilot holds it most (Fitts's law). Justin approved it on 2026-12-21. The weapon tiles sit to the left of the buttons |
 | The top of the hangar | An orange plate in the middle says what happens next, such as the next match. The level and the Scrap sit at the top right, with the Leaderboard button below. On a phone there is no room for them there, so they are lines under the orange plate |
+| On a controller | Opening a window selects a button in it. B goes back or closes it, the bumpers change the tab, and the right stick scrolls. On foot, left on the D-pad goes to the buttons at the left edge, and a line above them says so. Hints name the controller's own button. Justin asked for console players on 2026-12-22; these controls are Claude's choice |
+| On a TV | Everything on the screen is drawn bigger, 1.73 times at 1080p, so it shows as much as a small laptop does. Text of 15 pixels then is the 26 that [Microsoft asks for on a console](https://learn.microsoft.com/gaming/accessibility/xbox-accessibility-guidelines/101). Roblox tells a TV apart with [ViewportDisplaySize](https://create.roblox.com/docs/production/publishing/console-guidelines). The scale is Claude's choice |
 
 - **Every screen is designed first, in Figma or with the Claude design skill, then brought into the game.** Justin asked for this on 2026-12-20. The rule is in [AGENTS.md](../AGENTS.md#screens).
 - **Code for the layout, images for the art.** Justin chose this on 2026-12-20. Code builds the layout, the text and the numbers from one shared set of pieces, `src/client/ShopUi.luau`. The textured plates, frames and icons come out of the design as images. Until an image is uploaded and approved by Roblox, the plain coded plate shows in its place, so nothing waits for an asset.
@@ -425,7 +430,7 @@ A new player should be shooting within about a minute and in a real match within
 - **It ends with a reward:** one free Rustbox, opened at their dock. Roblox advises ending the first session on [a moment of joy](https://create.roblox.com/docs/production/game-design/onboarding). The Rustbox is given once per account and is part of what Justin agreed to.
 - **Then the HUD points to an airlock** and shows the time left in the break.
 - **The prompt goes away while the player is ready in an airlock,** also when they walked past the first fight, so it never leads them out again (Claude's choice).
-- A player can skip the first fight, and it never comes back after it is finished or skipped. **Nobody loses the free Rustbox:** a player who skips or ignores the first fight gets it after their first real match, and the match results name it. Justin approved this on 2026-12-22.
+- A player can skip the first fight, and it never comes back after it is finished or skipped. On a controller they hold R1 for 0.6 seconds, so nobody skips by accident next to the trigger (Claude's choice). **Nobody loses the free Rustbox:** a player who skips or ignores the first fight gets it after their first real match, and the match results name it. Justin approved this on 2026-12-22.
 - The first fight gives no XP, no achievements and nothing besides the Rustbox.
 
 ### Bots
@@ -642,25 +647,27 @@ Justin asked on 2026-12-18 for a build mode that works like Robocraft's: pick a 
 - **Removing a part leaves what it held in place.** A part that nothing joins to the rest of the mech any more turns red and stays, so a player can swap a cube in the middle without losing what is behind it. It joins again once parts lead back to the rest. The numbers on the screen leave loose parts out, the mech isn't ready while it has any, and saving takes them off after a question. Robocraft worked the same way: unconnected cubes stayed in the garage and came off after a warning on the way to a fight ([players on Steam](https://steamcommunity.com/app/301520/discussions/0/43099721556034236)). Justin asked on 2026-12-21 for build mode to work exactly like Robocraft's. The red color is Claude's choice.
 - Undo and redo cover every change: adding, removing, painting and copying a build from the archive. The last 100 changes are kept until the builder closes.
 
-| Action | Mouse and keyboard | Phone |
-| --- | --- | --- |
-| Add the picked part | Click | Tap to see it, tap the same spot again to add it |
-| Add a row | Hold the button and sweep the crosshair | Not on phones |
-| Parts out, or away | Q | PARTS |
-| Turn the part | Scroll or R | ROTATE |
-| Mirror on or off | M | MIRROR |
-| Move the mirror half a cell | [ and ] | Not on phones |
-| Remove a part | Right-click, or X and click | REMOVE, then tap |
-| Remove many parts | Hold the right button and sweep the crosshair | Not on phones |
-| Pick up the kind of part under the pointer | F or middle-click | Pick it in the list of parts |
-| Paint the whole mech | Right-click with PAINT | The button for every part under PAINT |
-| Undo and redo | Z and Y | UNDO and REDO |
-| Build, remove and paint tools | B, X and P | BUILD, REMOVE and PAINT |
-| Quick slots | 1 to 9 | Tap a slot |
-| Look around | Move the mouse, or drag while the parts are out | Drag |
-| Zoom | Scroll while the parts are out | Pinch |
-| Fly the camera | W A S D or the arrow keys, Shift for down, Space for up | Drag and pinch only |
-| Center the camera on the mech | H | CENTER |
+**On a controller** Justin picked "Like Robocraft on Xbox" on 2026-12-22: the right trigger places, the left one removes, the bumpers turn the part, the left stick flies, the right one looks, A and B go up and down, and Y brings out the parts with SAVE and EXIT. Robocraft Infinity did the triggers and A and B this way ([review](https://waytoomany.games/2018/04/15/review-robocraft-infinity-xbox-one/)), and one button took its mirror through the middle, half a cell over and off ([Xbox Wire](https://news.xbox.com/en-us/2018/01/22/robocraft-infinity-getting-started-preview-xbox-one-windows-10/)). The other buttons are Claude's choice. The list of keys at the left shows them all with the names on the player's own controller.
+
+| Action | Mouse and keyboard | Controller | Phone |
+| --- | --- | --- | --- |
+| Add the picked part | Click | Right trigger | Tap to see it, tap the same spot again to add it |
+| Add a row | Hold the button and sweep the crosshair | Hold it and sweep the crosshair | Not on phones |
+| Parts out, or away | Q | Y, and B | PARTS |
+| Turn the part | Scroll or R | The bumpers | ROTATE |
+| Mirror on or off | M | Up on the D-pad | MIRROR |
+| Move the mirror half a cell | [ and ] | Up on the D-pad again. Once more turns it off | Not on phones |
+| Remove a part | Right-click, or X and click | Left trigger | REMOVE, then tap |
+| Remove many parts | Hold the right button and sweep the crosshair | Hold it and sweep the crosshair | Not on phones |
+| Pick up the kind of part under the pointer | F or middle-click | X | Pick it in the list of parts |
+| Paint the whole mech | Right-click with PAINT | Left trigger with PAINT | The button for every part under PAINT |
+| Undo and redo | Z and Y | Down on the D-pad, and REDO | UNDO and REDO |
+| Build, remove and paint tools | B, X and P | Press the left stick for PAINT | BUILD, REMOVE and PAINT |
+| Quick slots | 1 to 9 | Left and right on the D-pad | Tap a slot |
+| Look around | Move the mouse, or drag while the parts are out | Right stick | Drag |
+| Zoom | Scroll while the parts are out | Fly closer | Pinch |
+| Fly the camera | W A S D or the arrow keys, Shift for down, Space for up | Left stick, A for up, B for down | Drag and pinch only |
+| Center the camera on the mech | H | Press the right stick | CENTER |
 
 **The screen**
 
@@ -1154,7 +1161,7 @@ A row of rewards for playing more matches in a day, so there is always a reason 
 - **Only matches count,** and only ones where the player dealt damage, as for contracts. Nobody earns it by standing still.
 - **Each reward comes by itself** at the end of the match that earns it, and the match results name it.
 - **It starts again at 00:00 UTC,** with the contracts. Missing a day costs nothing, and nothing carries over.
-- **The DAILY window** has three tabs, Matches, [Time played](#time-played) and Contracts, in the shop's look. Matches shows today's count out of 10 with a bar, the time until the reset, and all ten rewards as cards in one row, each with its match underneath. Earned ones get a tick. The next one gets a gold ring and a "1 MORE!" tag, because people push harder the closer the next reward looks (goal-gradient effect). Lockboxes are gold. The 10th is bigger, purple and glowing, with a FINAL tag. Green stays for buying only. The Contracts tab shows the three contracts as cards, and has a red dot until the player has looked at the day's three. The DAILY button itself shows today's matches, such as 3/10. The design is in [docs/screens](screens/README.md#daily-match-rewards-and-contracts).
+- **The DAILY window** has three tabs, Matches, [Time played](#time-played) and Contracts, in the shop's look. Matches shows today's count out of 10 with a bar, the time until the reset, and all ten rewards as cards in one row, each with its match underneath. Earned ones get a tick. The next one gets a gold ring and a "1 MORE!" tag, because people push harder the closer the next reward looks (goal-gradient effect). Lockboxes are gold. The 10th is bigger, purple and glowing, with a FINAL tag. Green stays for buying only. The Contracts tab shows the three contracts as cards, and has a red dot until the player has looked at the day's three. The DAILY button itself shows today's matches, such as 3/10. On a controller, L1 and R1 go through the tabs. What comes next and the weekly crate stay in sight at the bottom while the cards scroll, and only a little of the hangar shows through the window, so small text stays readable (both Claude's choice). The design is in [docs/screens](screens/README.md#daily-match-rewards-and-contracts).
 - **At the end of a match that earns one,** a card pops in over the results with light rays behind it: "MATCH 5 REWARD!", what it gave, the bar and what comes next.
 - References: Roblox's [Engagement Rewards](https://create.roblox.com/docs/resources/feature-packages/engagement-rewards) package, which lists every reward and its state; [daily reward calendars](https://www.gamedeveloper.com/business/the-science-craft-of-designing-daily-rewards-and-why-ftp-games-need-them) such as Cookie Run, which show the whole schedule ahead; and the backlash when [Fortnite's Winterfest](https://www.altchar.com/game-news/fortnite-winterfest-rewards-now-require-daily-logins-to-unlock-everything-aBtl87r0EEIf) made missed days lost, which is why nothing is lost here.
 - Not decided: a holiday part on the last reward in December. See [Holiday items](#holiday-items).
@@ -1652,6 +1659,7 @@ There is no Doomsday guarantee for free crates since 2026-12-21: it counted the 
 - When the rolled part has a paid-only version, there is a 50% chance to get that version.
 - **Guarantee:** at least every 300th Kingpin Crate holds a Forbidden part. The odds stay the same until then, and the crate screen shows the counter and the rule before purchase.
 - The odds screen lists every item with its exact odds, including the three smaller parts.
+- **Parts without a model can be kept out of crates.** Claude's choice, 2026-12-22, off by default. With the attribute `HoldPartsWithoutModel` on Workspace, crates skip parts that would show as a plain block. The chance of each grade stays, and the other parts of that grade share theirs. The odds screen shows the new exact odds.
 - **Restricted players can't open paid crates.** They can buy parts up to grade 10 directly in the [Store](#store) instead. Grades 11 and 12 only reach them through Doomsday Crates and fusing.
 - There is no limit on how many paid crates a player can buy.
 - **They are sold in bundles of 1, 3 and 10,** with the bigger ones a little cheaper for each crate. Justin agreed to the bundles on 2026-12-20.
@@ -2163,7 +2171,10 @@ Justin asked on 2026-12-21 for a statistics page, and for a way to inspect other
 
 **Justin, 2026-12-20: "we need extensive funnel tracking so we know where we are lacking to improve this game and future games."** The game reports each step a player takes to Roblox's own analytics, so the Creator Hub shows where players stop. Research behind it: [Roblox player funnels](https://claude.ai/artifact/PZoG8ut4mrDsxTN1qiVFCc). Which steps, events and names are tracked is Claude's choice.
 
-Roblox only takes these events from the server and in a published game, so nothing shows from Studio. Set the Workspace attribute `PrintTracking` to true in Studio to see every event in the output instead. Roblox allows 10 funnels, 100 custom events, 5 currencies and 20 kinds of transaction per game. This plan uses 8, 18, 3 and 8, leaving room.
+Roblox only takes these events from the server and in a published game, so nothing shows from Studio. Set the Workspace attribute `PrintTracking` to true in Studio to see every event in the output instead. Roblox allows 10 funnels, 100 custom events, 5 currencies and 20 kinds of transaction per game. This plan uses 8, 29, 3 and 8, leaving room. Two more [limits](https://create.roblox.com/docs/production/analytics/event-types#event-tracking-limitations) (read on 2026-12-22) decide how events are made:
+
+- **Combinations:** Roblox shows 8,000 different combinations of an event's three fields and calls the rest "Other". Ours can reach about 3,900. `tests/tracking.luau` adds them up, so a new event with many details fails there.
+- **Events a minute:** Roblox takes 120 and 20 more for each player online. So what a player can press again and again counts once a match, and screens at most 20 times a minute.
 
 **For future games:** `src/server/Tracking.luau` knows nothing about this game. A new game copies it with `src/shared/TrackingPlan.luau`, writes its own plan, and calls it from its own code. `src/server/Funnels.luau` is this game's part.
 
@@ -2206,7 +2217,7 @@ Roblox publishes [the eight signals](https://create.roblox.com/docs/discovery#ke
 | Roblox's signal | Weight | What in our tracking explains it |
 |---|---|---|
 | Play through rate | Most important | Nothing: it happens before a player joins. The icon, thumbnail and title decide it |
-| First play bounce rate, under 60 seconds and 61 to 180 seconds | Most important | `SessionEnd` in the same two groups, with the last place the player went |
+| First play bounce rate, under 60 seconds and 61 to 180 seconds | Most important | `SessionEnd` in the same two groups, and `LeftFrom` with the last place the player went |
 | Play days per user | Most important | The Daily funnel |
 | Playtime per user, at most 60 minutes a day | Most important | `SessionEnd`, its value in seconds |
 | Intentional co-play days per user | Important | `PlayedWithFriend`, `FriendJoined` and the Social funnel |
@@ -2216,10 +2227,21 @@ Roblox publishes [the eight signals](https://create.roblox.com/docs/discovery#ke
 
 ### Events and the player's path
 
-- **Custom events:** the end of each visit (how long, new or returning, and the last place they went), each step a new player really did, each match with a friend, dying, damage, kills and Scrap per match, won or lost, leaving during a match, seconds from joining to the first match, skipping the first fight, each screen opened, crates opened, parts fused, gifts sent, Robux spent, friends who joined, and finishing the day's match rewards.
+- **Custom events,** by the question they answer:
+  - **Visits:** how long each one was, for new and returning players, the last place they went, and whether they play with touch, a keyboard and mouse or a controller.
+  - **First minutes:** each step a new player really did, skipping the first fight, and the seconds from joining to the first match.
+  - **Matches:** the seconds waited in an airlock, how many real players went up, the seconds in the match, damage with the main weapon, kills, Scrap, won or lost with the main movement part, dying, what a player did after it (watch, practice or stay in the hangar), and leaving during a match. The main part is the type with the most Power on the mech.
+  - **Building:** what was wrong with a build the server refused, and parts fused.
+  - **Daily rewards:** finishing the day's match rewards, and each time played reward.
+  - **Friends:** each match with a friend, friends who joined, squad signs, squad invites and teaming up, clans founded, clan invites, joining and leaving a clan, and gifts sent.
+  - **Shop:** each screen opened, crates opened, Robux spent, and whether the player's country allows paid crates.
 - **Levels:** each account level reached.
 - **The player's path:** where each player goes next (hangar, a screen, the builder, a practice arena, an airlock, a match, leaving the game). Coming back to their dock after a match or a death counts as the hangar. Roblox draws it as a flow chart.
 - Every event carries the player's level group (1-4, 5-9, 10-14, 15-24, 25+) and the place (Solo, Duo or Trio), so any chart can be split by them.
+
+### What Roblox measures without us
+
+The Creator Hub already has these, so the game sends nothing for them: visits, players a day, retention after 1, 7 and 30 days, playtime, Robux earned, frame rate, memory and crashes. Every chart there, ours too, can be split by device (computer, phone, tablet, console), age and country.
 
 ## Lessons from similar games
 

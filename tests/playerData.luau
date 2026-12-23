@@ -1,0 +1,242 @@
+--!strict
+-- Someone who leaves keeps what they earned, also when Roblox fails for a moment. Runs the real PlayerData on two
+-- servers that share a store in memory, with a clock that only moves when the test says so.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local serde = require("@lune/serde")
+
+type Sleeper = { at: number, thread: thread }
+
+local now = 1800000000
+local sleepers: { Sleeper } = {}
+local stored: { [string]: any } = {}
+-- How many of the next writes fail, as they do while Roblox has trouble.
+local failures = 0
+
+local function sleep(seconds: number?)
+	table.insert(sleepers, { at = now + (seconds or 0.03), thread = coroutine.running() })
+	coroutine.yield()
+end
+local function spawn(run: (...any) -> (), ...: any)
+	local ok, problem = coroutine.resume(coroutine.create(run), ...)
+	assert(ok, problem)
+end
+local function pass(seconds: number)
+	local goal = now + seconds
+	while true do
+		table.sort(sleepers, function(a, b)
+			return a.at < b.at
+		end)
+		local first = sleepers[1]
+		if not first or first.at > goal then
+			break
+		end
+		table.remove(sleepers, 1)
+		now = first.at
+		local ok, problem = coroutine.resume(first.thread)
+		assert(ok, problem)
+	end
+	now = goal
+end
+-- What a DataStore would hand back later.
+local function copy(value: any): any
+	return if value == nil then nil else serde.decode("json", serde.encode("json", value))
+end
+
+local store = {
+	UpdateAsync = function(_, key: string, change: (any) -> any)
+		if failures > 0 then
+			failures -= 1
+			error("502: API Services rejected the request")
+		end
+		local value = change(copy(stored[key]))
+		if value ~= nil then
+			stored[key] = copy(value)
+		end
+	end,
+}
+
+local shared: { [string]: any } = {}
+for _, name in fs.readDir("src/shared") do
+	local module = string.match(name, "^(.+)%.luau$")
+	if module then
+		shared[module] = module
+	end
+end
+local real: { [string]: any } = {}
+for module in shared do
+	if string.find(fs.readFile("src/server/PlayerData.luau"), `ReplicatedStorage.Shared.{module})`, 1, true) then
+		real[module] = (require)(`../src/shared/{module}`)
+	end
+end
+local others: { [string]: any } = {
+	Admins = {
+		isAdmin = function()
+			return false
+		end,
+	},
+	CrateDrops = require("../src/server/CrateDrops"),
+	FreeRustbox = require("../src/server/FreeRustbox"),
+	Tracking = setmetatable({}, {
+		__index = function()
+			return function() end
+		end,
+	}),
+}
+
+local function newServer(name: string): any
+	local joining: any, leaving: any, closing: any = nil, nil, nil
+	local here: { [any]: boolean } = {}
+	local function list(): { any }
+		local players = {}
+		for player in here do
+			table.insert(players, player)
+		end
+		return players
+	end
+	local services: { [string]: any } = {
+		DataStoreService = {
+			GetDataStore = function()
+				return store
+			end,
+		},
+		Players = {
+			GetPlayers = list,
+			GetPlayerByUserId = function(_, id: number)
+				for player in here do
+					if player.UserId == id then
+						return player
+					end
+				end
+				return nil
+			end,
+			PlayerAdded = {
+				Connect = function(_, run)
+					joining = run
+				end,
+			},
+			PlayerRemoving = {
+				Connect = function(_, run)
+					leaving = run
+				end,
+			},
+		},
+		ReplicatedStorage = { Shared = shared },
+		RunService = {
+			IsStudio = function()
+				return false
+			end,
+		},
+	}
+	local PlayerData = luau.load(fs.readFile("src/server/PlayerData.luau"), {
+		environment = {
+			game = {
+				JobId = name,
+				GetService = function(_, service)
+					return services[service]
+				end,
+				BindToClose = function(_, run)
+					closing = run
+				end,
+			},
+			script = { Parent = others },
+			require = function(module)
+				return if type(module) == "string" then real[module] else module
+			end,
+			task = { wait = sleep, spawn = spawn, defer = spawn },
+			os = {
+				time = function()
+					return math.floor(now)
+				end,
+			},
+			warn = function() end,
+			Random = {
+				new = function()
+					return {}
+				end,
+			},
+		},
+	})()
+	PlayerData.start()
+	local server = { data = PlayerData }
+	function server.join(id: number): any
+		local attributes: { [string]: any } = {}
+		local player = {
+			UserId = id,
+			Parent = true :: any,
+			kicked = nil :: string?,
+			SetAttribute = function(_, key, value)
+				attributes[key] = value
+			end,
+			GetAttribute = function(_, key)
+				return attributes[key]
+			end,
+		}
+		function player.Kick(self: any, message: string)
+			self.kicked = message
+		end
+		here[player] = true
+		spawn(joining, player)
+		return player
+	end
+	function server.leave(player: any)
+		player.Parent = nil
+		here[player] = nil
+		spawn(leaving, player)
+	end
+	function server.close()
+		spawn(closing)
+	end
+	return server
+end
+
+-- Someone earns Scrap and leaves, and moves on to another server.
+local function visit(id: number, trouble: number): number?
+	local first, second = newServer(`First{id}`), newServer(`Second{id}`)
+	local player = first.join(id)
+	pass(5)
+	first.data.earn(player, 2300, 0)
+	failures = trouble
+	first.leave(player)
+	pass(20)
+	failures = 0
+	local again = second.join(id)
+	pass(5)
+	local save = second.data.get(again)
+	return if save then save.scrap else nil
+end
+assert(visit(1, 0) == 2300, "Someone who left and came back lost their Scrap")
+assert(visit(2, 1) == 2300, "One failed write on leaving lost the Scrap")
+assert(visit(3, 3) == 2300, "A few failed writes on leaving lost the Scrap")
+
+-- Someone who comes back to the same server while the old visit still tries to save: the new visit has the save.
+local server = newServer("Same")
+local player = server.join(4)
+pass(5)
+server.data.earn(player, 100, 0)
+failures = 1
+server.leave(player)
+local back = server.join(4)
+pass(1)
+server.data.earn(back, 500, 0)
+assert(server.data.store(back), "The new visit can't save")
+pass(20)
+assert(stored.player_4.save.scrap == 500, `The old visit wrote over the new one: {stored.player_4.save.scrap}`)
+assert(stored.player_4.lock.server == "Same", "The old visit gave the save away")
+
+-- A server that shuts down stores everyone, also with trouble on the way, well inside Roblox's 30 seconds.
+server = newServer("Closing")
+for id = 11, 20 do
+	local guest = server.join(id)
+	pass(1)
+	server.data.earn(guest, 1000, 0)
+end
+failures = 10
+server.close()
+pass(15)
+for id = 11, 20 do
+	local record = stored[`player_{id}`]
+	assert(record.save.scrap == 1000 and record.lock == nil, `Player {id} lost something in the shutdown`)
+end
+
+print("ok: saves survive leaving, moving on and shutting down")

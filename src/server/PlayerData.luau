@@ -13,6 +13,7 @@ local BlackMarket = require(ReplicatedStorage.Shared.BlackMarket)
 local Crates = require(ReplicatedStorage.Shared.Crates)
 local Emotes = require(ReplicatedStorage.Shared.Emotes)
 local Fusing = require(ReplicatedStorage.Shared.Fusing)
+local HeldParts = require(ReplicatedStorage.Shared.HeldParts)
 local Levels = require(ReplicatedStorage.Shared.Levels)
 local Overtime = require(ReplicatedStorage.Shared.Overtime)
 local PartPrices = require(ReplicatedStorage.Shared.PartPrices)
@@ -40,6 +41,9 @@ local NEW_PLAYER = "AdminNewPlayer"
 -- Long enough for the server a player just left to finish saving.
 local TRIES = 8
 local TRY_AGAIN_AFTER = 4
+-- A server that shuts down only gets 30 seconds for all of it.
+local RELEASE_TRIES = 4
+local RELEASE_AGAIN_AFTER = 3
 
 local random = Random.new()
 local saves: { [Player]: SaveRecord.Save } = {}
@@ -169,11 +173,11 @@ local function load(store: DataStore, player: Player): SaveRecord.Save?
 	return nil
 end
 
--- Returns whether the save was stored.
-local function write(store: DataStore, player: Player, leaving: boolean): boolean
+-- Returns whether the save was stored, and whether Roblox failed, so trying again may help.
+local function write(store: DataStore, player: Player, leaving: boolean): (boolean, boolean)
 	local save = saves[player]
 	if not save or not writable[player] then
-		return false
+		return false, false
 	end
 	local stored = false
 	local ok, problem = pcall(function()
@@ -191,7 +195,27 @@ local function write(store: DataStore, player: Player, leaving: boolean): boolea
 	if not ok then
 		warn(`Saving {player.UserId} failed: {problem}`)
 	end
-	return ok and stored
+	return ok and stored, not ok
+end
+
+-- Whether the same person is back on this server. Their new visit has the save then.
+local function isBack(player: Player): boolean
+	local now = Players:GetPlayerByUserId(player.UserId)
+	return now ~= nil and now ~= player
+end
+
+-- Stores the save of someone who leaves and hands it back. Roblox sometimes fails once, and nobody saves it later.
+local function release(store: DataStore, player: Player)
+	for try = 1, RELEASE_TRIES do
+		local _, failed = write(store, player, true)
+		if not failed or try == RELEASE_TRIES then
+			return
+		end
+		task.wait(RELEASE_AGAIN_AFTER)
+		if isBack(player) then
+			return
+		end
+	end
 end
 
 -- The player's save, or nothing while it is still loading. Change it in place and it gets saved.
@@ -390,12 +414,17 @@ function PlayerData.recordTime(player: Player, seconds: number)
 	local isNewDay = save.daily.day ~= day
 	local before = totals(save)
 	local earned = TimeRewards.count(save.daily, day, seconds)
+	if isNewDay then
+		-- Or the same reward as the last one of yesterday comes without an alert.
+		player:SetAttribute("EarnedTimeReward", nil)
+	end
 	for _, reward in earned do
 		save.scrap += reward.scrap or 0
 		if reward.crate then
 			save.crates[reward.crate] = (save.crates[reward.crate] or 0) + 1
 		end
 		player:SetAttribute("EarnedTimeReward", reward.minutes)
+		Tracking.event(player, "TimeReward", 1, `{reward.minutes} min`)
 	end
 	if #earned > 0 or isNewDay then
 		report(player, save, before, "TimedReward", "Time played")
@@ -577,10 +606,11 @@ function PlayerData.openCrates(player: Player, id: string, choice: string, many:
 	local before = totals(save)
 	local amount = if many then math.min(count, Crates.MOST_AT_ONCE) else 1
 	local parts: { string } = {}
+	local held = HeldParts.read(workspace:GetAttribute("HeldParts"))
 	for _ = 1, amount do
 		local inside = Crates.open(crate, choice, function()
 			return random:NextNumber()
-		end, if id == "Kingpin" then save.kingpinDry else nil)
+		end, if id == "Kingpin" then save.kingpinDry else nil, held)
 		if id == "Kingpin" then
 			save.kingpinDry = if Parts.list[inside[1]].grade == 12 then 0 else save.kingpinDry + 1
 		end
@@ -762,7 +792,8 @@ function PlayerData.start()
 			warn("Studio can't reach saves, so this is a temporary new one")
 		end
 		if not save then
-			player:Kick("Your save couldn't be loaded. Nothing was lost. Please join again in a minute.")
+			-- A server that crashed holds the save for up to five minutes.
+			player:Kick("Your save couldn't be loaded, so nothing was changed. Please join again in five minutes.")
 			return
 		end
 		if save.extras[NEW_PLAYER] then
@@ -787,7 +818,7 @@ function PlayerData.start()
 		publish(player, save)
 		if not player.Parent then
 			-- They left while it was loading, so hand it back right away.
-			write(store, player, true)
+			release(store, player)
 			saves[player] = nil
 			writable[player] = nil
 		end
@@ -797,7 +828,7 @@ function PlayerData.start()
 		task.spawn(join, player)
 	end
 	Players.PlayerRemoving:Connect(function(player)
-		write(store, player, true)
+		release(store, player)
 		saves[player] = nil
 		writable[player] = nil
 		-- The tracking still asks while the player leaves.
@@ -820,7 +851,7 @@ function PlayerData.start()
 		for player in table.clone(saves) do
 			left += 1
 			task.spawn(function()
-				write(store, player, true)
+				release(store, player)
 				left -= 1
 			end)
 		end

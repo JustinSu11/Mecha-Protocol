@@ -13,15 +13,19 @@ local Brackets = require(Shared:WaitForChild("Brackets"))
 local ColumnFit = require(Shared:WaitForChild("ColumnFit"))
 local EdgeColumn = require(Shared:WaitForChild("EdgeColumn"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
+local PadPick = require(Shared:WaitForChild("PadPick"))
 local PartInfo = require(Shared:WaitForChild("PartInfo"))
 local PilotStats = require(Shared:WaitForChild("PilotStats"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 local StatsLink = require(script.Parent:WaitForChild("StatsLink"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local StatsScreen = {}
 
@@ -84,6 +88,7 @@ local function scrollPanel(parent: Instance): (Frame, ScrollingFrame)
 	panel.Active = true
 	panel.ClipsDescendants = true
 	local scroll = Instance.new("ScrollingFrame")
+	scroll.Selectable = false
 	scroll.BackgroundTransparency = 1
 	scroll.BorderSizePixel = 0
 	scroll.Size = UDim2.fromScale(1, 1)
@@ -192,7 +197,8 @@ function StatsScreen.start()
 	local render: () -> ()
 
 	local function isSmall(): boolean
-		return body.AbsoluteSize.Y + ShopUi.HEADER_HEIGHT < SHORT or body.AbsoluteSize.X < NARROW
+		local size = TvScale.size(body)
+		return size.Y + ShopUi.HEADER_HEIGHT < SHORT or size.X < NARROW
 	end
 	local function pick(big: number, small: number): number
 		return if isSmall() then small else big
@@ -562,6 +568,7 @@ function StatsScreen.start()
 		local tall = math.max(#rows, 1) * rowTall
 		local shown = math.min(tall, room - headTall)
 		local list = Instance.new("ScrollingFrame")
+		list.Selectable = false
 		list.Name = "List"
 		list.BackgroundTransparency = 1
 		list.BorderSizePixel = 0
@@ -638,7 +645,7 @@ function StatsScreen.start()
 		for name, button in tabs do
 			ShopUi.pickTab(button, name == tab)
 		end
-		local size = body.AbsoluteSize
+		local size = TvScale.size(body)
 		local isUpright = size.X < size.Y
 		local isList = tab == HERE and not seen
 		local margin, top = pick(16, 8), pick(14, 8)
@@ -719,10 +726,12 @@ function StatsScreen.start()
 	end
 	for at, name in TABS do
 		local button = tabs[name]
-		if UserInputService.KeyboardEnabled then
-			button.Text = `{name} [{at}]`
-			button.Size += UDim2.fromOffset(22, 0)
-		end
+		local size = button.Size
+		KeyNames.follow(button, function()
+			local onKeys = KeyNames.onKeys()
+			button.Text = if onKeys then `{name} [{at}]` else name
+			button.Size = if onKeys then size + UDim2.fromOffset(22, 0) else size
+		end)
 		button.Activated:Connect(function()
 			open(name)
 		end)
@@ -733,10 +742,13 @@ function StatsScreen.start()
 			open(TABS[at])
 		end
 	end)
+	Pad.tabs(menu.window.frame, function(step)
+		open(TABS[PadPick.step(table.find(TABS, tab) or 1, step, #TABS)])
+	end)
 	menu.toggle.Activated:Connect(function()
 		open(MINE)
 	end)
-	menu.close.Activated:Connect(function()
+	Pad.onBack(menu.close, function()
 		menu.hide()
 	end)
 	back.Activated:Connect(function()

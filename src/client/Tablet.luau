@@ -4,23 +4,26 @@
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Archive = require(Shared:WaitForChild("Archive"))
 local Brackets = require(Shared:WaitForChild("Brackets"))
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local EdgeColumn = require(Shared:WaitForChild("EdgeColumn"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
+local PadPick = require(Shared:WaitForChild("PadPick"))
 local PartBlock = require(Shared:WaitForChild("PartBlock"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local Draft = require(script.Parent:WaitForChild("Draft"))
 local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local StatsLink = require(script.Parent:WaitForChild("StatsLink"))
 local Track = require(script.Parent:WaitForChild("Track"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local Tablet = {}
 
@@ -50,7 +53,8 @@ end
 -- The key that opens and closes the tablet, and the letter the button shows for it.
 local OPEN_KEY, OPEN_KEY_NAME = Enum.KeyCode.L, "L"
 local REPORT = "REPORT THE NAME OR SHAPE"
-local REPORT_AGAIN = "TAP AGAIN TO REPORT IT"
+-- What follows "TAP" on the report button while it waits for the second press.
+local REPORT_AGAIN = "AGAIN TO REPORT IT"
 -- How tall the row of tabs is, and the gap under it, in pixels.
 local TABS_HEIGHT, GAP = 36, 8
 -- An open list is read again after this many seconds, unless the player is looking at a row.
@@ -160,6 +164,7 @@ function Tablet.start()
 	end
 	local player = Players.LocalPlayer
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = "Tablet"
 	-- In front of the builder, and behind the alerts.
 	gui.DisplayOrder = 3
@@ -177,13 +182,15 @@ function Tablet.start()
 		return worked == true, answer
 	end
 
-	-- Phones have no key to show.
-	local openText = if UserInputService.KeyboardEnabled then `LEADERBOARD ({OPEN_KEY_NAME})` else "LEADERBOARD"
-	local openButton = HangarMenu.edgeButton(gui, openText)
+	-- Only a keyboard has a key for it.
+	local openButton = HangarMenu.edgeButton(gui, "LEADERBOARD")
+	KeyNames.follow(openButton, function()
+		openButton.Text = if KeyNames.onKeys() then `LEADERBOARD ({OPEN_KEY_NAME})` else "LEADERBOARD"
+	end)
 	local canOpen = false
 	local setWanted = HangarMenu.addEdge(openButton, 5, function()
 		openButton.AnchorPoint = Vector2.new(1, 0)
-		openButton.Position = UDim2.new(1, -10, 0, EdgeColumn.topRight(gui.AbsoluteSize.X, gui.AbsoluteSize.Y))
+		openButton.Position = UDim2.new(1, -10, 0, EdgeColumn.topRight(TvScale.size(gui).X, TvScale.size(gui).Y))
 		openButton.Size = UDim2.fromOffset(160, 40)
 	end)
 
@@ -235,6 +242,18 @@ function Tablet.start()
 	local statsButton = Ui.button(side, "SEE STATS", 4)
 	local reportButton = Ui.button(side, "", 6)
 	reportButton.TextSize = 15
+	local function askAgain()
+		local press = if KeyNames.onPad() then `PRESS {string.upper(KeyNames.pad(Enum.KeyCode.ButtonA))}` else "TAP"
+		reportButton.Text = `{press} {REPORT_AGAIN}`
+	end
+	local function isAsking(): boolean
+		return string.find(reportButton.Text, REPORT_AGAIN, 1, true) ~= nil
+	end
+	KeyNames.follow(reportButton, function()
+		if isAsking() then
+			askAgain()
+		end
+	end)
 	local nameBox = Instance.new("TextBox")
 	nameBox.Size = UDim2.new(1, 0, 0, 40)
 	nameBox.BackgroundColor3 = Ui.colors.ink
@@ -334,7 +353,7 @@ function Tablet.start()
 			end
 			listed += 1
 			local row = Ui.row(rows, order)
-			Ui.fillRow(row, item.title, item.detail, item.value, gui.AbsoluteSize.X < NARROW)
+			Ui.fillRow(row, item.title, item.detail, item.value, TvScale.size(gui).X < NARROW)
 			-- The top three of the week stand out.
 			local isTop = item.fromBoard and order <= 3
 			row.stripe.BackgroundColor3 = if isTop then Ui.colors.hazard else Ui.colors.line
@@ -354,7 +373,7 @@ function Tablet.start()
 	-- A turned phone gets the other kind of row.
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 		for _, row in shown do
-			Ui.fillRow(row, row.title.Text, row.detail.Text, row.value.Text, gui.AbsoluteSize.X < NARROW)
+			Ui.fillRow(row, row.title.Text, row.detail.Text, row.value.Text, TvScale.size(gui).X < NARROW)
 		end
 	end)
 
@@ -441,6 +460,13 @@ function Tablet.start()
 			openTab(entry[1])
 		end)
 	end
+	Pad.tabs(panel, function(step)
+		local at = 1
+		for order, entry in tabNames do
+			at = if entry[1] == tab then order else at
+		end
+		openTab(tabNames[PadPick.step(at, step, #tabNames)][1])
+	end)
 	local closeButton = window.close
 
 	action.Activated:Connect(function()
@@ -498,8 +524,8 @@ function Tablet.start()
 		if not item or busy then
 			return
 		end
-		if reportButton.Text ~= REPORT_AGAIN then
-			reportButton.Text = REPORT_AGAIN
+		if not isAsking() then
+			askAgain()
 			Ui.tint(reportButton, "Danger")
 			return
 		end
@@ -543,7 +569,7 @@ function Tablet.start()
 		openTab("board")
 	end
 	openButton.Activated:Connect(open)
-	closeButton.Activated:Connect(close)
+	Pad.onBack(closeButton, close)
 	-- The key does what the buttons do, and only when one of them could be pressed. Typing a build's name never
 	-- gets here, because a text box keeps its keys.
 	ContextActionService:BindAction("Leaderboard", function(_, state)
@@ -576,8 +602,9 @@ function Tablet.start()
 		local step = task.wait(0.05)
 		local onFoot = isOnFoot()
 		-- It sat on top of MATCH OVER on a small window, so it hides while the results are up, like the menu buttons.
-		-- A crate that opens has the screen for itself.
-		local isCovered = HangarMenu.isOpen() or HangarMenu.showsResults() or CrateScene.isPlaying()
+		-- A crate that opens has the screen for itself, and in a spectator seat BACK TO HANGAR is in this corner.
+		local isWatching = player:GetAttribute("Watching") ~= nil
+		local isCovered = HangarMenu.isOpen() or HangarMenu.showsResults() or CrateScene.isPlaying() or isWatching
 		canOpen = onFoot and not panel.Visible and not isCovered
 		setWanted(canOpen)
 		if panel.Visible and not onFoot and not giveBuilder then

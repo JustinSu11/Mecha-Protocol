@@ -10,6 +10,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Archive = require(Shared:WaitForChild("Archive"))
 local Clans = require(Shared:WaitForChild("Clans"))
+local PadPick = require(Shared:WaitForChild("PadPick"))
 local PilotFrame = require(Shared:WaitForChild("PilotFrame"))
 local PilotTagText = require(Shared:WaitForChild("PilotTagText"))
 local Products = require(Shared:WaitForChild("Products"))
@@ -18,9 +19,12 @@ local ClanAlert = require(script.Parent:WaitForChild("ClanAlert"))
 local ClanLink = require(script.Parent:WaitForChild("ClanLink"))
 local ClanPodium = require(script.Parent:WaitForChild("ClanPodium"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local ClanScreen = {}
 
@@ -135,6 +139,7 @@ function ClanScreen.start()
 	panel.ClipsDescendants = true
 	-- Holds the panel on a screen that is too short for it, and scrolls.
 	local sheet = Instance.new("ScrollingFrame")
+	sheet.Selectable = false
 	sheet.Name = "Sheet"
 	sheet.AnchorPoint = Vector2.new(1, 0)
 	sheet.BackgroundTransparency = 1
@@ -172,7 +177,7 @@ function ClanScreen.start()
 	local pressedAt, isLate = -math.huge, false
 
 	local function isSmall(): boolean
-		local size = body.AbsoluteSize
+		local size = TvScale.size(body)
 		return size.Y + ShopUi.HEADER_HEIGHT < SHORT or size.X < NARROW
 	end
 	local function pick(big: number, small: number): number
@@ -246,7 +251,10 @@ function ClanScreen.start()
 		return false
 	end
 	local function askSure(what: string, words: string): string
-		return if sure == what and os.clock() < sureUntil then "Tap again" else words
+		if sure ~= what or os.clock() >= sureUntil then
+			return words
+		end
+		return if KeyNames.onPad() then `Press {KeyNames.pad(Enum.KeyCode.ButtonA)} again` else "Tap again"
 	end
 
 	local function startClan()
@@ -366,8 +374,9 @@ function ClanScreen.start()
 	end
 	-- The list in the middle of the panel. It scrolls once its rows need more than the room that is left.
 	local function listAt(y: number, tall: number, foot: number): (ScrollingFrame, number)
-		local shown = math.max(math.min(tall, body.AbsoluteSize.Y - 2 * pick(14, 8) - y - foot), 0)
+		local shown = math.max(math.min(tall, TvScale.size(body).Y - 2 * pick(14, 8) - y - foot), 0)
 		local list = Instance.new("ScrollingFrame")
+		list.Selectable = false
 		list.Name = "List"
 		list.BackgroundTransparency = 1
 		list.BorderSizePixel = 0
@@ -948,7 +957,7 @@ function ClanScreen.start()
 		local width = if page == "Start" then pick(560, 500) else pick(640, 520)
 		local margin = pick(16, 8)
 		local top = pick(14, 8)
-		local size = body.AbsoluteSize
+		local size = TvScale.size(body)
 		local isWide = size.X > size.Y + ShopUi.HEADER_HEIGHT
 		local most = if isWide then math.floor(size.X * PANEL_SHARE) else size.X - 2 * margin
 		width = math.min(width, most)
@@ -1000,14 +1009,25 @@ function ClanScreen.start()
 	end
 	for at, name in TABS do
 		local button = tabs[name]
-		if UserInputService.KeyboardEnabled then
-			button.Text = `{name} [{at}]`
-			button.Size += UDim2.fromOffset(22, 0)
-		end
+		local size = button.Size
+		KeyNames.follow(button, function()
+			local onKeys = KeyNames.onKeys()
+			button.Text = if onKeys then `{name} [{at}]` else name
+			button.Size = if onKeys then size + UDim2.fromOffset(22, 0) else size
+		end)
 		button.Activated:Connect(function()
 			go(name)
 		end)
 	end
+	Pad.tabs(menu.window.frame, function(step)
+		go(TABS[PadPick.step(table.find(TABS, tab) or 1, step, #TABS)])
+	end)
+	-- A button may be waiting for its second press.
+	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(function()
+		if menu.isShown() then
+			render()
+		end
+	end)
 	UserInputService.InputBegan:Connect(function(input, taken)
 		local at = table.find(TAB_KEYS, input.KeyCode)
 		if at and not taken and menu.isShown() then
@@ -1032,7 +1052,7 @@ function ClanScreen.start()
 		end
 	end)
 	menu.toggle.Activated:Connect(open)
-	menu.close.Activated:Connect(function()
+	Pad.onBack(menu.close, function()
 		menu.hide()
 	end)
 	body:GetPropertyChangedSignal("AbsoluteSize"):Connect(render)

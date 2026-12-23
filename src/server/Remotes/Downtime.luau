@@ -1,8 +1,9 @@
 --!strict
--- A player whose mech was destroyed asks to watch the rest of the match or to go practice.
+-- A player whose mech was destroyed asks to watch the rest of the match, to go practice or to stay in the hangar.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Downtime = require(script.Parent.Parent.Downtime)
+local Funnels = require(script.Parent.Parent.Funnels)
 
 local DowntimeRemote = {}
 
@@ -23,9 +24,14 @@ function DowntimeRemote.start()
 		end
 		last[player] = now
 		if what == "Watch" then
+			Funnels.afterDeath(player, "Watch")
 			Downtime.watch(player)
 		elseif what == "Practice" then
+			Funnels.afterDeath(player, "Practice")
 			Downtime.practice(player)
+		elseif what == "Hangar" then
+			-- They are there already.
+			Funnels.afterDeath(player, "Hangar")
 		end
 	end)
 end

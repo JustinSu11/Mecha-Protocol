@@ -38,6 +38,17 @@ for name in TrackingPlan.events do
 	check(TrackingPlan.isSafeName(name), `The event name "{name}" can't go to Roblox`)
 end
 check(events <= 100, `Roblox allows 100 custom events, and the plan has {events}`)
+-- Roblox takes 8,000 different combinations of the three fields and calls the rest "Other": here five level groups,
+-- three places and the details, which is 533 details for all events together.
+local details = 0
+for name, most in TrackingPlan.mostDetails do
+	check(TrackingPlan.events[name] ~= nil, `The plan counts details of {name}, which isn't an event`)
+	details += most
+end
+check(details * 5 * 3 <= 8000, `{details} details make {details * 15} combinations, and Roblox takes 8,000`)
+check(TrackingPlan.mostDetails.ScreenOpened >= #TrackingPlan.screens, "There are more screens than the plan counts")
+-- The last place is a screen, or one of the six places on the map and Loading. Each has three lengths.
+check(TrackingPlan.mostDetails.LeftFrom >= (#TrackingPlan.screens + 6) * 3, "There are more places to leave from")
 check(#TrackingPlan.currencies <= 5, "Roblox allows 5 currencies")
 check(#TrackingPlan.transactionTypes <= 20, "Roblox allows 20 kinds of transaction")
 for _, screen in TrackingPlan.screens do
@@ -78,6 +89,29 @@ for seconds, group in
 	}
 do
 	check(TrackingPlan.stay(seconds) == group, `{seconds} seconds should be in {group}`)
+end
+for seconds, group in { [60] = "0-60 s", [61] = "61-180 s", [180] = "61-180 s", [181] = "Stayed" } do
+	check(TrackingPlan.bounce(seconds) == group, `{seconds} seconds should be {group}`)
+end
+-- What the builder tells a player about a build, in words the chart can count.
+for problem, kind in
+	{
+		["Colossus Cannon: uses 3, you own 1"] = "Missing parts",
+		["2 parts aren't held by anything"] = "Loose parts",
+		["A mech needs a weapon"] = "No weapon",
+		["A mech needs a movement part"] = "No movement part",
+		["No movement part reaches the ground"] = "No contact with the ground",
+		["Too big: the width is 130 of 120 studs"] = "Too big",
+		["You don't have the color Gold yet"] = "Locked color or finish",
+		["Part 3 doesn't exist"] = "Something else",
+	}
+do
+	check(TrackingPlan.buildProblem(problem) == kind, `"{problem}" should count as {kind}`)
+end
+-- Every button of the card after a mech is destroyed counts, or "stayed in the hangar" looks like "ignored the card".
+local remote = fs.readFile("src/server/Remotes/Downtime.luau")
+for choice in string.gmatch(fs.readFile("src/client/AfterDeath.luau"), '{ name = "(%w+)", detail') do
+	check(string.find(remote, `Funnels.afterDeath(player, "{choice}")`, 1, true) ~= nil, `Nothing counts {choice}`)
 end
 -- The starter pack is on Extras and the shop opens on Featured, so those count as the shop too.
 for _, name in { "Shop", "Crates", "Black Market", "Featured", "Extras", "Season" } do

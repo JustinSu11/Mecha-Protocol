@@ -20,9 +20,8 @@ local MatchPay = {}
 -- What each player got for the match so far, before boosts.
 local paid: { [Player]: Rewards.Payout } = {}
 
--- Call when a new match starts, so the results card doesn't show the last one.
-function MatchPay.forget(player: Player)
-	paid[player] = nil
+-- Forgets what a player got for the last match.
+local function forget(player: Player)
 	for _, name in { "Scrap", "Overtime", "Friends", "XP", "Crates", "Feats", "Contracts", "MatchRewards", "Rank" } do
 		player:SetAttribute(`Earned{name}`, nil)
 	end
@@ -72,9 +71,9 @@ local function pay(player: Player, mech: Model, build: BuildRules.Build?, won: b
 	player:SetAttribute("EarnedMatchRewards", table.concat(rewards, " "))
 	-- As with crates, only a match with damage dealt counts as a day played.
 	player:SetAttribute("EarnedRank", if Fights.dealtDamage(mech) then PlayerData.countDay(player) else "")
-	Funnels.finished(player, feats, scrap)
+	Funnels.finished(player, feats, scrap, build)
 	if won ~= nil then
-		Funnels.result(player, won)
+		Funnels.result(player, won, build)
 	end
 	local crates = PlayerData.finishFirstMatch(player)
 	if Fights.dealtDamage(mech) then
@@ -142,13 +141,22 @@ function MatchPay.finish(player: Player, mech: Model, build: BuildRules.Build?, 
 	end
 	payRest(player, mech, before, won)
 	if not wasAlone then
-		Funnels.result(player, won)
+		Funnels.result(player, won, build)
 	end
 end
 
 -- Forgets the last match.
 function MatchPay.clear()
 	table.clear(paid)
+end
+
+-- Call when a new match starts, with everyone on the server. Those who sit it out would see the last match's card at
+-- its end otherwise.
+function MatchPay.begin(players: { Player })
+	MatchPay.clear()
+	for _, player in players do
+		forget(player)
+	end
 end
 
 return MatchPay

@@ -8,8 +8,10 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Ability = require(Shared:WaitForChild("Ability"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local AbilityDials = {}
 
@@ -17,7 +19,7 @@ local REFRESH_EVERY = 0.1
 -- In pixels: a dial, its ring, the gap between dials, how far the row sits from the corner, and the key's plate.
 local SIZE, RING, GAP, EDGE, BOTTOM, KEY_HEIGHT = 60, 3, 18, 24, 30, 20
 local BOOST_KEY, ABILITY_KEY, REPAIR_KEY = "Ctrl", "Q", "R"
-local BOOST_PAD, ABILITY_PAD, REPAIR_PAD = "L2", "L1", "X"
+local BOOST_PAD, ABILITY_PAD, REPAIR_PAD = Enum.KeyCode.ButtonL2, Enum.KeyCode.ButtonL1, Enum.KeyCode.ButtonX
 
 type Dial = { frame: Frame, show: (text: string, share: number, color: Color3, key: string) -> () }
 
@@ -77,6 +79,7 @@ function AbilityDials.start()
 	local player = Players.LocalPlayer
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = "AbilityDials"
 	gui.ResetOnSpawn = false
 	gui.Enabled = false
@@ -97,11 +100,11 @@ function AbilityDials.start()
 		local isArmed = mech ~= nil and mech:GetAttribute("Armed") == true
 		gui.Enabled = isArmed and AbilityDials.isUsed() and not HangarMenu.isOpen() and not Tablet.isOpen()
 		if mech and gui.Enabled then
-			local onPad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
+			local onPad = KeyNames.onPad()
 			local left = mech:GetAttribute("BoostLeft")
 			local share = if typeof(left) == "number" then left else 1
 			local full = if share > 0.999 then Ui.colors.bone else Ui.colors.rust
-			boost.show("BOOST", share, full, if onPad then BOOST_PAD else BOOST_KEY)
+			boost.show("BOOST", share, full, if onPad then KeyNames.pad(BOOST_PAD) else BOOST_KEY)
 
 			local ids: { string } = {}
 			for _, block in mech:GetChildren() do
@@ -119,13 +122,13 @@ function AbilityDials.start()
 					if wait == 0 then string.upper(Ability.LABELS[found.name]) else tostring(wait),
 					done,
 					if wait == 0 then Ui.colors.bone else Ui.colors.rust,
-					if onPad then ABILITY_PAD else ABILITY_KEY
+					if onPad then KeyNames.pad(ABILITY_PAD) else ABILITY_KEY
 				)
 			end
 
 			local isRepairing = mech:GetAttribute("Repairing") == true
 			local color = if isRepairing then Ui.colors.good else Ui.colors.bone
-			repair.show("REPAIR", 1, color, if onPad then REPAIR_PAD else REPAIR_KEY)
+			repair.show("REPAIR", 1, color, if onPad then KeyNames.pad(REPAIR_PAD) else REPAIR_KEY)
 		end
 		task.wait(REFRESH_EVERY)
 	end

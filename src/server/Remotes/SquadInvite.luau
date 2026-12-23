@@ -2,6 +2,7 @@
 -- A pilot invites another one standing near them into their squad, and that one says yes or no.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Funnels = require(script.Parent.Parent.Funnels)
 local SquadFinder = require(script.Parent.Parent.SquadFinder)
 local SquadInvites = require(script.Parent.Parent.SquadInvites)
 local Squads = require(script.Parent.Parent.Squads)
@@ -71,6 +72,7 @@ function SquadInvite.start()
 				return false, problem
 			end
 			lastInvite[player] = clock
+			Funnels.squad(player, "Invited")
 			arrived:FireClient(other, { id = player.UserId, name = player.DisplayName, ends = ends })
 			return true, nil
 		elseif action == "answer" and type(accept) == "boolean" then
@@ -79,7 +81,12 @@ function SquadInvite.start()
 			elseif not accept then
 				return true, nil
 			end
-			return SquadFinder.team(other, player)
+			local worked, problem = SquadFinder.team(other, player)
+			if worked then
+				Funnels.squad(player, "Teamed up")
+				Funnels.squad(other, "Teamed up")
+			end
+			return worked, problem
 		end
 		return false, "That isn't a request"
 	end

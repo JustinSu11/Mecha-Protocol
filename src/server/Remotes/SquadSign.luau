@@ -3,6 +3,7 @@
 -- when a ride to Duo is about to start.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Funnels = require(script.Parent.Parent.Funnels)
 local SquadFinder = require(script.Parent.Parent.SquadFinder)
 
 local SquadSign = {}
@@ -35,7 +36,11 @@ function SquadSign.start()
 		end
 		last[player] = now
 		if action == "look" then
-			return SquadFinder.look(player)
+			local worked, problem = SquadFinder.look(player)
+			if worked then
+				Funnels.squad(player, "Sign up")
+			end
+			return worked, problem
 		elseif action == "join" then
 			-- Players of a Studio test have negative IDs.
 			if type(id) ~= "number" or id % 1 ~= 0 or math.abs(id) >= 2 ^ 53 then
@@ -45,7 +50,12 @@ function SquadSign.start()
 			if not host or host == player then
 				return false, "That pilot is gone"
 			end
-			return SquadFinder.join(player, host)
+			local worked, problem = SquadFinder.join(player, host)
+			if worked then
+				Funnels.squad(player, "Teamed up")
+				Funnels.squad(host, "Teamed up")
+			end
+			return worked, problem
 		end
 		return false, "That isn't a request"
 	end

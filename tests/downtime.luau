@@ -31,6 +31,8 @@ local function load(name: string, modules: any, services: any, more: any): any
 end
 
 -- Practice: the mech goes to the clear spot, as high above the ground as in its dock.
+local waited, dockedAfter = 0, math.huge
+local pat: any = { Parent = "Players" }
 local canTravel, boards, handedOver, sat = true, 0, 0, 0
 local mech = { frame = CFrame.new(10, 57, 20) }
 function mech:GetPivot()
@@ -77,14 +79,26 @@ local Downtime = load("Downtime", {
 			sat += 1
 		end,
 	},
-}, {}, {})
+}, {}, {
+	task = {
+		wait = function(seconds)
+			waited += seconds
+			if waited >= dockedAfter then
+				canTravel = true
+			end
+			return seconds
+		end,
+	},
+})
 canTravel = false
-Downtime.practice("Pat")
-Downtime.watch("Pat")
+Downtime.practice(pat)
+Downtime.watch(pat)
 assert(boards == 0 and sat == 0, "Someone in a match or a seat can't be moved")
-canTravel = true
-Downtime.watch("Pat")
-Downtime.practice("Pat")
+-- The card can show a few seconds before the new clone is back at its dock, and that tap still has to work.
+waited, dockedAfter = 0, 3
+Downtime.watch(pat)
+assert(sat == 1, "The first tap on Watch did nothing")
+Downtime.practice(pat)
 assert(sat == 1 and handedOver == 1)
 assert(mech.frame.Position == Vector3.new(500, 55, 600), `The mech stands at {mech.frame.Position}`)
 
@@ -127,20 +141,26 @@ local function newSeat(): any
 end
 local function newPlayer(): any
 	local values: { [string]: any } = {}
+	local body: any = { Position = Vector3.new(900, 0, 0), Anchored = false }
+	function body.IsA()
+		return true
+	end
 	local character: any = {
 		IsA = function()
 			return true
 		end,
-		FindFirstChild = function()
-			return nil
+		FindFirstChild = function(_, name)
+			return if name == "HumanoidRootPart" then body else nil
 		end,
 	}
-	local humanoid = { Parent = character }
+	local humanoid = { Parent = character, Sit = true }
 	character.FindFirstChildOfClass = function()
 		return humanoid
 	end
 	local player = {
+		Parent = "Players",
 		Character = character,
+		body = body,
 		humanoid = humanoid,
 		SetAttribute = function(_, name, value)
 			values[name] = value
@@ -162,11 +182,21 @@ local yard: any = {}
 function yard.FindFirstChild(_, name)
 	return if name == "HangarRing" then yard else folder
 end
-local loop: thread
+local loop: thread, goingHome: thread
 local Spectators = load("Spectators", {
 	Docks = {
+		-- The pilot's own device undoes the first move, and every move while it is free to.
 		bringHome = function(player)
 			table.insert(home, player)
+			if player.body.Anchored and #home > 1 then
+				player.body.Position = Vector3.new(3, 0, 0)
+			end
+		end,
+		rigPosition = function()
+			return Vector3.zero
+		end,
+		piloted = function()
+			return nil
 		end,
 	},
 	WatchList = WatchList,
@@ -195,7 +225,8 @@ local Spectators = load("Spectators", {
 	task = {
 		wait = coroutine.yield,
 		defer = function(run, ...)
-			run(...)
+			goingHome = coroutine.create(run)
+			assert(coroutine.resume(goingHome, ...))
 		end,
 		spawn = function(run)
 			loop = coroutine.create(run)
@@ -228,6 +259,14 @@ assert(
 	#home == 1 and home[1] == sitter and sitter:GetAttribute("Watching") == nil,
 	"They have to go back to their dock"
 )
+assert(sitter.body.Anchored, "Their device could undo the move")
+-- One wait held still, then one free, for each of the two tries.
+for _ = 1, 4 do
+	assert(coroutine.resume(goingHome))
+end
+assert(#home == 2 and sitter.body.Position.X == 3, "They are still at the seats after the first try failed")
+assert(sitter.humanoid.Sit == false, "They sit on nothing at their dock and can't walk")
+assert(not sitter.body.Anchored and coroutine.status(goingHome) == "dead", "They can't walk at their dock")
 assert(walker:GetAttribute("Watching") == "", "Someone who walked there stays until they get up")
 
 print("ok: watching and practicing during a match")

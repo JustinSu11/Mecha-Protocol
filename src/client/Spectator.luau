@@ -7,10 +7,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local MechCamera = require(script.Parent:WaitForChild("MechCamera"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local Spectator = {}
 
 local REFRESH_EVERY = 0.1
+-- How long after leaving a seat the pilot is helped to stand up, in seconds.
+local STAND_WITHIN = 5
 
 -- In pixels: how tall the row is, how wide the plate with the name is, and how far things sit from the edges.
 local HEIGHT, NAME_WIDTH, EDGE = 48, 240, 14
@@ -38,6 +41,17 @@ local function bindKeys(ask: (step: number) -> ())
 	bind("WatchNext", 1, Enum.KeyCode.E, Enum.KeyCode.ButtonR1)
 end
 
+-- The seat unloads on this device while the pilot watches something far away. Then nothing tells them that they left
+-- it, and they stay seated on nothing, unable to walk until they jump.
+local function standUp(player: Player)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if humanoid and humanoid:GetState() == Enum.HumanoidStateType.Seated and not humanoid.SeatPart then
+		humanoid.Sit = false
+		humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
+	end
+end
+
 function Spectator.start()
 	local player = Players.LocalPlayer
 	local remote = assert(ReplicatedStorage:WaitForChild("Watch", math.huge))
@@ -50,6 +64,7 @@ function Spectator.start()
 	end
 
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = "Spectator"
 	gui.ResetOnSpawn = false
 	gui.Enabled = false
@@ -102,6 +117,7 @@ function Spectator.start()
 	end)
 
 	local shown: BasePart? = nil
+	local leftAt = -math.huge
 	while true do
 		local watching = player:GetAttribute("Watching")
 		local isSeated = typeof(watching) == "string"
@@ -112,7 +128,11 @@ function Spectator.start()
 			else
 				ContextActionService:UnbindAction("WatchPrevious")
 				ContextActionService:UnbindAction("WatchNext")
+				leftAt = os.clock()
 			end
+		end
+		if not isSeated and os.clock() - leftAt < STAND_WITHIN then
+			standUp(player)
 		end
 		-- A mech far away takes a moment to load.
 		local mech = if typeof(watching) == "string" and watching ~= "" then mechs:FindFirstChild(watching) else nil

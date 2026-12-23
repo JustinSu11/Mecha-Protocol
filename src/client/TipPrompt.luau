@@ -5,10 +5,11 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local MechDrive = require(Shared:WaitForChild("MechDrive"))
+local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local TipPrompt = {}
 
@@ -22,6 +23,7 @@ function TipPrompt.start()
 	local player = Players.LocalPlayer
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = "TipPrompt"
 	gui.ResetOnSpawn = false
 	local panel = Instance.new("Frame")
@@ -78,11 +80,11 @@ function TipPrompt.start()
 		if typeof(left) ~= "number" then
 			return
 		end
-		local small = gui.AbsoluteSize.Y < PHONE_HEIGHT
+		local small = TvScale.size(gui).Y < PHONE_HEIGHT
 		local size = if small then PHONE_SIZE else PC_SIZE
 		panel.Size = UDim2.fromOffset(size.X, size.Y)
 		panel.Position = if small
-			then UDim2.fromOffset(gui.AbsoluteSize.X / 2, PHONE_TOP)
+			then UDim2.fromOffset(TvScale.size(gui).X / 2, PHONE_TOP)
 			else UDim2.fromScale(0.5, PC_AT)
 		title.TextSize = if small then 17 else 26
 		local ready = left <= 0
@@ -96,10 +98,15 @@ function TipPrompt.start()
 		up.Visible = ready
 		up.Size = UDim2.fromOffset(if small then 110 else 148, if small then 32 else 46)
 		up.TextSize = if small then 15 else 22
-		local pad = UserInputService:GetLastInputType()
-		key.Text = if pad == Enum.UserInputType.Gamepad1 then "A" elseif small then "JUMP" else "Space"
+		-- On touch it names Roblox's Jump button.
+		key.Text = if KeyNames.onPad()
+			then KeyNames.pad(Enum.KeyCode.ButtonA)
+			elseif KeyNames.onKeys() then "Space"
+			else "JUMP"
 		key.TextSize = if small then 11 else 14
-		key.Size = UDim2.fromOffset(if small then 40 else 52, if small then 20 else 26)
+		-- Wider for a PlayStation's "Cross".
+		local wide = if #key.Text > 4 then 8 else 0
+		key.Size = UDim2.fromOffset((if small then 40 else 52) + wide, if small then 20 else 26)
 	end)
 end
 

@@ -8,6 +8,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local MatchRewards = require(Shared:WaitForChild("MatchRewards"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local MatchRewardPopup = {}
 
@@ -18,6 +19,7 @@ local POP_TIME = 0.45
 function MatchRewardPopup.start()
 	local player = Players.LocalPlayer
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = "MatchReward"
 	gui.DisplayOrder = 3
 	gui.ResetOnSpawn = false

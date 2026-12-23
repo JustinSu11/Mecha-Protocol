@@ -10,7 +10,9 @@ local PilotFrame = require(Shared:WaitForChild("PilotFrame"))
 local PilotRanks = require(Shared:WaitForChild("PilotRanks"))
 local Titles = require(Shared:WaitForChild("Titles"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local TitlesScreen = {}
 
@@ -124,7 +126,7 @@ function TitlesScreen.start()
 		end
 		head.Text = `TITLES   {#Titles.owned(extras, hasWeekly)} of {#Titles.list}`
 
-		local size = body.AbsoluteSize
+		local size = TvScale.size(body)
 		local isNarrow = size.X < NARROW
 		local room = if isNarrow then size.Y * LOW_SHARE else size.Y - 2 * GAP
 		local tall = math.min(HEAD + #Titles.list * ROW, room)
@@ -139,7 +141,7 @@ function TitlesScreen.start()
 		local inset = GuiService:GetGuiInset()
 		local size, corner = body.AbsoluteSize, body.AbsolutePosition + inset
 		local panelAt = panel.AbsolutePosition + inset
-		if size.X < NARROW then
+		if size.X / TvScale.now() < NARROW then
 			return { x = corner.X, y = corner.Y, width = size.X, height = panelAt.Y - corner.Y }
 		end
 		return { x = corner.X, y = corner.Y, width = panelAt.X - corner.X, height = size.Y }
@@ -197,7 +199,7 @@ function TitlesScreen.start()
 	end)
 
 	local goBack: (() -> ())? = nil
-	menu.close.Activated:Connect(function()
+	Pad.onBack(menu.close, function()
 		menu.hide()
 		local back = goBack
 		if back then

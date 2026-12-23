@@ -128,6 +128,8 @@ Designed by Claude on 2026-12-21, in the look Justin approved the same day for e
 | Builder, flying | [builder](robocraft/builder.jpg) | yes |
 | Builder, parts open | [builder-parts](robocraft/builder-parts.jpg) | yes |
 | Builder, the four kinds of block | [builder-blocks](robocraft/builder-blocks.jpg) | yes |
+| Builder with a controller, flying | [builder-controller](robocraft/builder-controller.jpg) | the list of keys only |
+| Hangar with a controller | [hangar-controller](robocraft/hangar-controller.jpg) | the line above the menu only |
 | The four kinds on a body, bare and painted | [block-kinds](robocraft/block-kinds.jpg) | the colors, and the patterns once their pictures are uploaded |
 | Builder, painting, with a color for the effects | [paint-effects](robocraft/paint-effects.jpg) | yes, and it matches in Studio on a PC, an iPad and a phone both ways |
 | Watching a fight | [watching](robocraft/watching.jpg) | yes |
@@ -181,6 +183,7 @@ Time played was drawn by Claude on 2026-12-22 in the Robocraft look, after Justi
 | Time played tab | [time-played](daily/time-played.jpg) |
 | Matches tab with the week's Warden Crate | [matches-week](daily/matches-week.jpg) |
 | Today's count on DAILY, and what friends add on INVITE | [hangar-counts](daily/hangar-counts.jpg) |
+| The Daily window and the card after a mech is destroyed, with a controller on a TV | [controller](daily/controller.jpg) |
 
 The card after your mech is destroyed was drawn by Claude on 2026-12-22 in the Robocraft look. Justin approved what it does and has seen the picture, but hasn't said yes or no to the look yet.
 

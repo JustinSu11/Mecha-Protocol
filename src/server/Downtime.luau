@@ -8,8 +8,20 @@ local Spectators = require(script.Parent.Spectators)
 
 local Downtime = {}
 
+-- The card with these choices can show before the new clone is back at its dock, which takes up to this many seconds.
+local LONGEST_WAIT = 8
+
+-- Waits until the player can be moved. Returns whether they can.
+local function isReady(player: Player): boolean
+	local waited = 0
+	while not HangarStops.canTravel(player) and player.Parent and waited < LONGEST_WAIT do
+		waited += task.wait(0.1)
+	end
+	return HangarStops.canTravel(player)
+end
+
 function Downtime.watch(player: Player)
-	if HangarStops.canTravel(player) then
+	if isReady(player) then
 		Spectators.sit(player)
 	end
 end
@@ -17,7 +29,7 @@ end
 -- Plugs the player into their mech and puts it in the nearest practice arena.
 function Downtime.practice(player: Player)
 	local home = Docks.homeOf(player)
-	if not home or not HangarStops.canTravel(player) or not Docks.board(player) then
+	if not home or not isReady(player) or not Docks.board(player) then
 		return
 	end
 	local mech = Docks.piloted(player)

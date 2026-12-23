@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local HudText = require(Shared:WaitForChild("HudText"))
 local UiText = require(Shared:WaitForChild("UiText"))
+local PadKeys = require(script.Parent:WaitForChild("PadKeys"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local AfterDeath = {}
@@ -16,13 +17,14 @@ local WIDE, HIGH, SMALL_WIDE, SMALL_HIGH = 560, 178, 400, 118
 -- From the bottom of the screen. An upright phone has its thumbstick and jump button there.
 local BOTTOM, SMALL_BOTTOM, ABOVE_THUMBS = 30, 10, 170
 local XP_COLOR = Color3.fromHex("#4fb3ff")
+-- Each has a button of its own on a controller, which is free while the player walks around.
 local CHOICES = {
-	{ name = "Watch", detail = "See who wins" },
-	{ name = "Practice", detail = "Test your mech" },
-	{ name = "Hangar", detail = "Build and shop" },
+	{ name = "Watch", detail = "See who wins", code = Enum.KeyCode.DPadLeft, pad = "◀" },
+	{ name = "Practice", detail = "Test your mech", code = Enum.KeyCode.DPadRight, pad = "▶" },
+	{ name = "Hangar", detail = "Build and shop", code = Enum.KeyCode.ButtonB, pad = "B" },
 }
 
-type Choice = { button: TextButton, name: TextLabel, detail: TextLabel }
+type Choice = { button: TextButton, name: TextLabel, detail: TextLabel, key: TextLabel }
 
 -- Whether the player stands in the hangar, awake and out of their mech.
 local function isOnFoot(player: Player): boolean
@@ -62,6 +64,7 @@ function AfterDeath.create(parent: Instance): (string, HudText.Earned?, boolean,
 	-- It stays away until the next time the player's mech is destroyed.
 	local isDone = false
 	local choices: { Choice } = {}
+	local onPad: { [Enum.KeyCode]: () -> () } = {}
 	for at, choice in CHOICES do
 		local button = Ui.button(card, "")
 		Ui.tint(button, if at == 1 then "Picked" else "Plain")
@@ -72,16 +75,22 @@ function AfterDeath.create(parent: Instance): (string, HudText.Earned?, boolean,
 			label.TextColor3 = button.TextColor3
 			label.TextWrapped = false
 		end
-		button.Activated:Connect(function()
+		local function choose()
 			isDone = true
 			card.Visible = false
 			local ask = ReplicatedStorage:FindFirstChild("Downtime")
-			if choice.name ~= "Hangar" and ask and ask:IsA("RemoteEvent") then
+			-- Hangar changes nothing on the server, which only counts it.
+			if ask and ask:IsA("RemoteEvent") then
 				ask:FireServer(choice.name)
 			end
-		end)
-		choices[at] = { button = button, name = name, detail = detail }
+		end
+		button.Activated:Connect(choose)
+		onPad[choice.code] = choose
+		local key = Ui.key(button, choice.pad, 22)
+		key.AnchorPoint = Vector2.new(0, 0.5)
+		choices[at] = { button = button, name = name, detail = detail, key = key }
 	end
+	local listen = PadKeys.create("AfterDeath", onPad)
 
 	return function(phase: string, earned: HudText.Earned?, isBusy: boolean, screen: Vector2)
 		if not earned then
@@ -92,6 +101,7 @@ function AfterDeath.create(parent: Instance): (string, HudText.Earned?, boolean,
 			isDone = true
 		end
 		card.Visible = earned ~= nil and not isDone and not isBusy and isOnFoot(player)
+		listen(card.Visible)
 		if not card.Visible or not earned then
 			return
 		end
@@ -121,6 +131,8 @@ function AfterDeath.create(parent: Instance): (string, HudText.Earned?, boolean,
 			choice.button.Position =
 				UDim2.new(0, side + (at - 1) * (each + gap), 1, -tall - (if isSmall then 10 else 16))
 			choice.button.Size = UDim2.fromOffset(each, tall)
+			choice.key.Visible = PadKeys.isUsed()
+			choice.key.Position = UDim2.new(0, if isSmall then 4 else 8, 0.5, 0)
 			choice.name.TextSize, choice.detail.TextSize = if isSmall then 15 else 20, if isSmall then 11 else 13
 			choice.name.Position, choice.name.Size = UDim2.fromScale(0, 0.1), UDim2.fromScale(1, 0.45)
 			choice.detail.Position, choice.detail.Size = UDim2.fromScale(0, 0.54), UDim2.fromScale(1, 0.34)

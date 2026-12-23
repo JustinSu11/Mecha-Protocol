@@ -26,9 +26,11 @@ local MechLooks = require(script.Parent:WaitForChild("MechLooks"))
 local OfferArt = require(script.Parent:WaitForChild("OfferArt"))
 local OfferCard = require(script.Parent:WaitForChild("OfferCard"))
 local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local StarterCard = require(script.Parent:WaitForChild("StarterCard"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local ExtrasScreen = {}
 
@@ -82,7 +84,7 @@ local function fitRow(row: Frame, count: number, visible: number)
 	if not grid then
 		return
 	end
-	local columns, width, height = OfferFit.cards({ width = row.AbsoluteSize.X, height = visible }, count)
+	local columns, width, height = OfferFit.cards({ width = TvScale.size(row).X, height = visible }, count)
 	grid.CellSize = UDim2.fromOffset(width, height)
 	grid.FillDirectionMaxCells = columns
 	local rows = math.ceil(count / columns)
@@ -555,7 +557,7 @@ function ExtrasScreen.start()
 			end
 			note.Text = NOTES[at]
 			-- On an upright phone the tabs need the whole width.
-			note.Visible = home and menu.window.body.AbsoluteSize.X >= NOTE_FROM
+			note.Visible = home and TvScale.size(menu.window.body).X >= NOTE_FROM
 			starterTitle.Visible = isPacks and not hasPack
 			starterRow.Visible = isPacks and not hasPack
 			packRow.Visible = isPacks
@@ -579,7 +581,7 @@ function ExtrasScreen.start()
 			end
 			lookTitle.Visible = isLooks and ready > 0
 			lookRow.Visible = isLooks and ready > 0
-			fitRow(lookRow, ready, panel.AbsoluteWindowSize.Y)
+			fitRow(lookRow, ready, panel.AbsoluteWindowSize.Y / TvScale.now())
 			local open = page.look()
 			page.refresh(if open then priceOf("Look", open.id) else nil)
 			menu.close.Text = if home then "CLOSE" else "BACK"
@@ -620,10 +622,11 @@ function ExtrasScreen.start()
 					)
 				end
 			end
-			fitRow(smallRow, #smallStamps, panel.AbsoluteWindowSize.Y)
-			fitRow(packRow, countPacks(), panel.AbsoluteWindowSize.Y)
-			fitRow(boostRow, #ServerBoost.KINDS, panel.AbsoluteWindowSize.Y)
-			fitRow(paletteRow, #limited, panel.AbsoluteWindowSize.Y)
+			local visible = panel.AbsoluteWindowSize.Y / TvScale.now()
+			fitRow(smallRow, #smallStamps, visible)
+			fitRow(packRow, countPacks(), visible)
+			fitRow(boostRow, #ServerBoost.KINDS, visible)
+			fitRow(paletteRow, #limited, visible)
 		end
 		menu.update(true, true)
 	end
@@ -662,7 +665,7 @@ function ExtrasScreen.start()
 		-- The starter pack is the best offer until the player has it.
 		go(if has("StarterPack") then "Small items" else "Packs")
 	end)
-	menu.close.Activated:Connect(function()
+	Pad.onBack(menu.close, function()
 		if page.look() then
 			page.open(nil)
 			refresh()

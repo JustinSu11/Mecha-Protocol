@@ -129,6 +129,41 @@ assert(Crates.best({ "JunkCannon", "JunkRamPlate", "RiotLeg", "StreetCannon", "R
 assert(Crates.best({ "JunkCannon", "JunkRamPlate" }) == "JunkCannon")
 print("ok: every crate adds up to 100%, rolls exactly its odds and gives the chosen type")
 
+-- Held parts never come out, and the odds screen says exactly what does. A type without parts left in a grade shares its
+-- chance among the others, and the chance of the grade stays.
+local HeldParts = require("../src/shared/HeldParts")
+local missing = { Drone = true, Missile = true, ReverseLeg = true, Seeker = true }
+local held = HeldParts.read(HeldParts.write(function(part)
+	return missing[Parts.jobs[part]] == nil
+end))
+assert(held.JunkDrone and held.ForbiddenMissile and not held.JunkCannon, "The wrong parts are held")
+assert(next(HeldParts.read(nil)) == nil, "Without the switch nothing is held")
+for id, crate in Crates.list do
+	for _, choice in Crates.CHOICES do
+		local main, extra = Crates.chances(crate, choice, held)
+		local mains = check(main, `{id} {choice} with held parts`)
+		check(extra, `{id} extras with held parts`)
+		local byGrade: { [number]: number } = {}
+		for _, chance in main do
+			assert(not held[chance.id], `{id} lists {chance.id}, which is held`)
+			local grade = Parts.list[chance.id].grade
+			byGrade[grade] = (byGrade[grade] or 0) + chance.percent
+		end
+		for grade, percent in crate.odds do
+			assert(math.abs((byGrade[grade] or 0) - percent) < 1e-6, `Holding parts changed grade {grade} of {id}`)
+		end
+		for _ = 1, 300 do
+			local parts = Crates.open(crate, choice, math.random, nil, held)
+			assert(mains[parts[1]], `{id} gave {parts[1]}, which isn't on its odds screen`)
+		end
+	end
+end
+-- With no model at all, crates still work.
+local everything = HeldParts.read(HeldParts.write(function()
+	return false
+end))
+check(Crates.chances(Crates.list.Rustbox, "Weapon", everything), "Rustbox with everything held")
+
 -- A crate's card shows the grade it gives most often, from the odds tables in the design doc.
 for id, grade in { Rustbox = 1, Lockbox = 3, Warden = 5, Doomsday = 6, Contraband = 8, Kingpin = 9 } do
 	assert(Crates.usualGrade(Crates.list[id]) == grade, `{id} shows the wrong grade on its card`)
