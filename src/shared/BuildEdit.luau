@@ -317,18 +317,29 @@ local function blocked(
 	return nil
 end
 
--- What adding part `id` at `at` would do: one step, or two with the mirror on and a free spot on the other side.
--- The second step is checked against the mech with the first part already on it.
+-- The quarter turns part `id` gets on side number `face` when the player has turned it `turns` times. A gun that would
+-- point backward there, such as a cannon on the left or a mortar under a mech, starts half a turn further, so it points
+-- forward right away. It then turns the other way around, so it points up after one turn on the left as on the right.
+-- Asking again with the answer gives `turns` back, for picking up a placed part.
+function BuildEdit.turnOn(id: string, face: number, turns: number): number
+	local isBackward = Parts.list[id].gun ~= nil
+		and MechLayout.gridSpot(id, { x = 0, y = 0, z = 0 }, face, 0).back.z == -1
+	return if isBackward then (2 - turns) % 4 else turns
+end
+
+-- What adding part `id` at `at` would do, turned `turns` times by the player: one step, or two with the mirror on and a
+-- free spot on the other side. The second step is checked against the mech with the first part already on it.
 function BuildEdit.plan(
 	build: BuildRules.Build,
 	spots: { MechLayout.Spot },
 	id: string,
 	at: Snap,
-	turn: number,
+	turns: number,
 	mirror: boolean,
 	owned: { [string]: number },
 	line: number?
 ): { Step }
+	local turn = BuildEdit.turnOn(id, at.face, turns)
 	local spot = MechLayout.gridSpot(id, at.cell, at.face, turn)
 	local first: Step = { at = at, turn = turn, spot = spot, blocked = blocked(build, spots, id, at, turn, owned) }
 	local twin = if mirror then BuildEdit.mirrorSnap(at, line) else nil

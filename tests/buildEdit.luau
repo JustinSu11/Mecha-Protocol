@@ -129,6 +129,48 @@ local armedSpots = MechLayout.place(armed)
 assert(BuildEdit.twin(armed, armedSpots, 2) == 3 and BuildEdit.twin(armed, armedSpots, 3) == 2)
 assert(BuildEdit.twin(armed, armedSpots, 1) == nil, "The first frame sits in the middle")
 assert(#BuildEdit.remove(armed, 2, 3) == 1, "A part and its twin come off together")
+-- A gun points forward as soon as it is put on, on every side where one of its turns does (Justin, 2026-12-23). That is
+-- every gun and repair beam on the left, right, top and bottom, and a mortar or a drone on any side but front and back.
+local pointed = 0
+for id, part in Parts.list do
+	for face = 1, if part.gun then 6 else 0 do
+		local canPoint = false
+		for turns = 0, 3 do
+			canPoint = canPoint or MechLayout.gridSpot(id, cell(0, 0, 0), face, turns).back.z == 1
+		end
+		if canPoint and MechLayout.goesOn(id, face) then
+			pointed += 1
+			-- The cell next to the frame, which fills cells -1 and 0 each way.
+			local out = MechLayout.faceOut(face)
+			local at = { cell = cell(math.min(out.x * 2, 1), math.min(out.y * 2, 1), 0), face = face }
+			local step = BuildEdit.plan(core, coreSpots, id, at, 0, false, plenty)[1]
+			assert(step.spot.back.z == 1, `{id} on side {face} doesn't start out pointing forward`)
+			local placed = BuildEdit.commit(core, id, { step })
+			assert(MechLayout.place(placed)[2].back.z == 1, `{id} on side {face} doesn't stay pointing forward`)
+		end
+	end
+end
+assert(pointed > 500, `Only {pointed} guns and sides were checked`)
+-- Turning it once points it up on the left as on the right, then back, then down.
+local onLeft: BuildEdit.Snap = { cell = cell(-2, 0, 0), face = 3 }
+for turns, way in { { y = -1, z = 0 }, { y = 0, z = -1 }, { y = 1, z = 0 } } do
+	for _, at in { onRight, onLeft } do
+		local back = BuildEdit.plan(core, coreSpots, "JunkCannon", at, turns, false, plenty)[1].spot.back
+		assert(back.y == way.y and back.z == way.z, `Side {at.face}, turned {turns} times: {back.y}, {back.z}`)
+	end
+end
+-- Picking up a placed gun and putting it on again keeps the way it points.
+for _, id in { "JunkCannon", "JunkRepairBeam", "JunkMortar", "JunkDrone", "JunkLeg", "JunkCube" } do
+	for face = 1, 6 do
+		for stored = 0, 3 do
+			local turns = BuildEdit.turnOn(id, face, stored)
+			assert(BuildEdit.turnOn(id, face, turns) == stored, `{id} on side {face} loses turn {stored}`)
+		end
+	end
+end
+-- A saved gun without a turn keeps pointing the way it did.
+local before = MechLayout.place({ core[1], { id = "JunkCannon", cell = cell(-2, 0, 0), face = 3 } })
+assert(before[2].back.z == -1, "A saved gun turned around")
 -- A spot in the middle is its own mirror image, and without the mirror there is never a twin.
 local middle: BuildEdit.Snap = { cell = cell(-1, 1, 0), face = 1 }
 assert(#BuildEdit.plan(core, coreSpots, "JunkFrame", middle, 0, true, plenty) == 1)

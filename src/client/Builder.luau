@@ -677,7 +677,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		if tool == "Paint" then
 			painter.sample(build[index].paint)
 		else
-			turn = build[index].turn or 0
+			local placed = build[index]
+			turn = BuildEdit.turnOn(placed.id, placed.face or 1, placed.turn or 0)
 			picked = nil
 			pick(build[index].id)
 		end
