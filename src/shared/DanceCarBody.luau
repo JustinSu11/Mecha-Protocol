@@ -49,15 +49,26 @@ local function sign(part: BasePart, face: Enum.NormalId, text: string)
 	gui.Parent = part
 end
 
+-- The name on both sides. The model of the car has empty plates for it, so there only the words show.
+local function names(car: Model, clear: number)
+	-- The plates of the model are a bit farther in than the sides of the plain car.
+	local out = Getaway.WIDE / 2 + (if clear == 1 then -0.15 else 0.9)
+	for _, side in { -1, 1 } do
+		local at = CFrame.new(side * out, Getaway.DECK - 4, 0)
+		local name = plain(car, "Name", Vector3.new(0.4, 6, 34), at, DARK)
+		name.Transparency = clear
+		sign(name, if side > 0 then Enum.NormalId.Right else Enum.NormalId.Left, string.upper(Getaway.NAME))
+	end
+end
+
 -- The plain car, around the middle of the hangar floor under it.
 local function block(car: Model)
 	local deck, wide, long = Getaway.DECK, Getaway.WIDE, Getaway.LONG
+	names(car, 0)
 	plain(car, "Deck", Vector3.new(wide, 2, long), CFrame.new(0, deck - 2.5, 0), STEEL)
 	for _, side in { -1, 1 } do
 		plain(car, "Skirt", Vector3.new(1.4, 8, long), CFrame.new(side * wide / 2, deck - 4, 0), RED)
 		plain(car, "Rail", Vector3.new(0.6, 0.6, long), CFrame.new(side * (wide / 2 - 1), deck + 4, 0), OCHRE)
-		local name = plain(car, "Name", Vector3.new(0.4, 6, 34), CFrame.new(side * (wide / 2 + 0.9), deck - 4, 0), DARK)
-		sign(name, if side > 0 then Enum.NormalId.Right else Enum.NormalId.Left, string.upper(Getaway.NAME))
 		for _, along in { -33, -20, 20, 33 } do
 			local at = CFrame.new(side * (wide / 2 - 4), WHEEL / 2, along)
 			local wheel = plain(car, "Wheel", Vector3.new(WHEEL_WIDE, WHEEL, WHEEL), at, DARK)
@@ -110,11 +121,18 @@ function DanceCarBody.build(root: BasePart): Model
 	root.CFrame = CFrame.identity
 	root.Parent = car
 	car.PrimaryPart = root
-	local made = ReplicatedStorage:FindFirstChild("DanceCarModel")
-	if made and made:IsA("Model") then
-		local skin = made:Clone()
-		skin:PivotTo(CFrame.identity)
-		skin.Parent = car
+	local looks = ReplicatedStorage:FindFirstChild("LookModels")
+	local made = looks and looks:FindFirstChild("DanceCar")
+	if made then
+		for _, piece in made:GetChildren() do
+			if piece:IsA("BasePart") then
+				-- Each mesh is held by the middle of the floor under the car.
+				local part = piece:Clone()
+				part:PivotTo(CFrame.identity)
+				part.Parent = car
+			end
+		end
+		names(car, 1)
 	else
 		block(car)
 	end
