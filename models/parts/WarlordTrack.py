@@ -17,18 +17,16 @@ PAINTS = dict(
 MESHES = {
     "Primary": [("main", ("Primary",))],
     "Secondary": [("main", ("Secondary", "Ivory", "Red"))],
-    "Secondary.Jaw": [("jaw", None)],
+    "Secondary.LawA": [("jaw", None)],
     "Accent": [("main", ("Gold",))],
     "Hardware": [("main", ("Hardware", "Detail"))],
     "Glow": [("main", ("Glow",))],
-    "Glow.Heart": [("heart", None)],
     "Hardware.Belt": [("link*", None)],
     "Detail.Roller0": [("roller0", None)],
     "Detail.Roller1": [("roller1", None)],
-    "Detail.Roller2": [("roller2", None)],
-    "Detail.Roller3": [("roller3", None)],
 }
-GLOW = "#8ee63c"
+GLOW = "#8e9a78"
+SHADES = {"Glow": lit(GLOW, lambda at: ([(0.01, 0.2, 0.02), (0.14, 0.72, 0.05), (0.82, 1, 0.44)], flicker(at, 0.75)))}
 PLAIN = 9000
 
 PITCH, LINKS, R, Y0, ZC = 2.6, 39, 6.207, 15.6, -2.59
@@ -93,6 +91,15 @@ def link(q):
     cyl(q, "Hardware", -5.15, 5.15, h, -0.16, 0.27, 8, 0.07)
     for x in (-5.0, 5.0):
         spun(q, "Hardware", (x * 0.96, -0.15, 0.2), (x * 1.04, -0.15, 0.2), [(0, 0.42), (0.6, 0.4), (1, 0.18)], 6)
+
+
+def plain_link(q):
+    h = PITCH / 2
+    slab(q, "Hardware", 5.0, [(-h + 0.1, -0.35), (h - 0.1, -0.35), (h - 0.2, 0.5), (-h + 0.2, 0.5)])
+    slab(q, "Gold", 2.2, [(-0.45, 0.45), (0.45, 0.45), (0.15, 0.82), (-0.15, 0.82)])
+    for x in (-3.7, 3.7):
+        root = [(x - 0.85, -0.7, 0.45), (x + 0.85, -0.7, 0.45), (x + 0.85, 0.4, 0.45), (x - 0.85, 0.4, 0.45)]
+        q.loft("Ivory", FLAT, [root, [(x - 0.1, 0.4, 1.2), (x + 0.1, 0.4, 1.2), (x + 0.1, 0.6, 1.2), (x - 0.1, 0.6, 1.2)]])
 
 
 def beast_wheel(q, teeth):
@@ -386,13 +393,14 @@ def standards(p, b):
 
 def build():
     b = Remake("WarlordTrack", (14, 48, 20), PAINTS, MESHES)
+    b.round = (1, 2)
     p = b.main
     chassis(p)
     ribcage(p, b)
     armor(p)
     head(p, b)
     standards(p, b)
-    belt(b, LINKS, link)
+    belt(b, LINKS, link, plain_link)
     wheels = [
         ("roller0", lambda q: beast_wheel(q, True), (0, -Y0, ZC), R),
         ("roller1", lambda q: beast_wheel(q, False), (0, Y0, ZC), R),

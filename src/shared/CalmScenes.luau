@@ -19,7 +19,7 @@ local turns, wave, still, scene, halo, motes, puffs, ray =
 -- Heaven's Gate shield: two rings turn slowly around a small sun, one each way, and soft light stands in the gate.
 local gate = scene(
 	"GodShield",
-	{ hot = { 255, 232, 190 }, warm = { 255, 190, 92 }, core = { 255, 150, 40 } },
+	{ hot = { 255, 232, 190 }, warm = { 255, 178, 72 }, core = { 255, 150, 40 } },
 	function(name, now)
 		if name == "HaloA" then
 			return 0, 0.15 * wave(now, 15), 0, 0.05 * wave(now, 11), turns(now, 2), 0.05 * wave(now, 9, 1)
@@ -38,12 +38,12 @@ gate.air = {
 	motes({ 0, -1, 0 }, "hot", 7, { 2.4, 5 }, 50, "Top"),
 }
 gate.lamps = { { at = { 0, 5, 0 }, color = "core", reach = 10, bright = 3, beats = true } }
-local shafts = { ray({ 0, -2.8, 0 }, { 0, 18, 0 }, "warm", 4.6, 0.5) }
+local shafts = { ray({ 0, -2.8, 0 }, { 0, 18, 0 }, "warm", 4.6, 0.3) }
 gate.lines = shafts
 for i = 1, 5 do
 	local a = 2 * math.pi * i / 5
 	local x, z = math.cos(a), math.sin(a)
-	table.insert(shafts, ray({ x * 0.3, -2.2, z * 0.3 }, { x * 7, 14, z * 7 }, "warm", 4.4, 0.6))
+	table.insert(shafts, ray({ x * 0.3, -2.2, z * 0.3 }, { x * 7, 14, z * 7 }, "warm", 4.4, 0.42))
 end
 
 -- Thunderhead flak gun: a storm in a glass ball, and a small spark that climbs between the two barrels.
@@ -199,12 +199,12 @@ local elephant = scene(
 elephant.bones = { LampA = { at = { 5, 11.4, -5.7 } }, LampB = { at = { -5, 11.4, -5.7 } } }
 elephant.meshes = { ["Body_Accent.LampA"] = "LampA", ["Body_Accent.LampB"] = "LampB" }
 elephant.air = { halo({ 5, 7.5, -5.7 }, "core", 4.6, 0.4, "LampA"), halo({ -5, 7.5, -5.7 }, "core", 4.6, 0.4, "LampB") }
-elephant.lamps = { { at = { 7, 8, -6.5 }, color = "warm", reach = 13, bright = 1.2, beats = true } }
+elephant.lamps = { { at = { 7, 8, -6.5 }, color = "warm", reach = 13, bright = 1.8, beats = true } }
 
 -- Living Mountain leg: water runs down both sides of the rock, and mist stands where it lands.
 local falls = scene(
 	"ColossusQuadLeg",
-	{ hot = { 236, 250, 252 }, warm = { 190, 238, 246 }, core = { 164, 236, 245 } },
+	{ hot = { 208, 234, 255 }, warm = { 190, 238, 246 }, core = { 164, 236, 245 } },
 	still,
 	function()
 		return 1
@@ -311,7 +311,7 @@ fault.lamps = { { at = { 6.5, 12, -2 }, color = "core", reach = 16, bright = 1.4
 local ROSE = { 1.5, 13.6, 0 }
 local rose = scene(
 	"GodArchSpiderLeg",
-	{ hot = { 255, 236, 220 }, warm = { 255, 176, 140 }, core = { 255, 125, 90 } },
+	{ hot = { 255, 236, 220 }, warm = { 255, 176, 140 }, core = { 255, 88, 52 } },
 	still,
 	function(now)
 		return 0.9 + 0.1 * wave(now, 15)
@@ -341,7 +341,7 @@ for _, side in { 1, -1 } do
 		local x, y = math.cos(a), math.sin(a)
 		local from = { ROSE[1] + 2.6 * x, ROSE[2] + 2.6 * y, side * 1.5 }
 		local to = { ROSE[1] + 6.6 * x, ROSE[2] + 6.6 * y - 4, side * 16 }
-		table.insert(rays, ray(from, to, "core", 4, 0.35))
+		table.insert(rays, ray(from, to, "core", 4, 0.1, 2.5))
 	end
 end
 
@@ -412,11 +412,11 @@ world.air = {
 		name = "Haze",
 		picture = "Puff",
 		color = "core",
-		clear = 0.72,
+		clear = 0.68,
 		at = WORLD,
 		rate = 4,
 		lasts = { 2, 2 },
-		size = { 19, 19 },
+		size = { 14, 14 },
 		speed = { 0, 0 },
 		spread = 0,
 		shines = true,

@@ -21,12 +21,19 @@ MESHES = {
     "Hardware.Belt": [("link*", None)],
     "Detail.Roller0": [("roller0", None)],
     "Detail.Roller1": [("roller1", None)],
-    "Detail.Roller2": [("roller2", None)],
-    "Detail.Roller3": [("roller3", None)],
-    "Detail.Roller4": [("roller4", None)],
-    "Detail.Roller5": [("roller5", None)],
 }
-GLOW = "#6ab8ff"
+GLOW = "#9a969a"
+
+
+def lights(at):
+    if at.z > 8.8 or at.y > 19.5:
+        return [(1, 0.86, 0.6), (1, 0.95, 0.8)], 1
+    if at.y > 4.6:  # the windows of the cab
+        return [(0.02, 0.12, 0.2), (0.2, 0.5, 0.66)], (at.z + 0.6 * at.y) * 0.16 % 1
+    return [(0.02, 0.1, 0.5), (0.08, 0.42, 1), (0.74, 0.95, 1)], flicker(at, 0.6)
+
+
+SHADES = {"Glow": lit(GLOW, lights)}
 PLAIN = 9000
 
 PITCH, LINKS, R, Y0, ZC = 2.5, 40, 4.5, 18.2, -4.3
@@ -122,6 +129,15 @@ def link(q):
         spun(q, "Hardware", (x, 0, 0.62), (x, 0, 0.82), [(0, 0.2), (1, 0.13)], 6)
     for x in (-2.6, 2.6):  # drive lugs inside
         prism(q, "Hardware", x - 0.35, x + 0.35, [(-0.55, -0.28), (0.55, -0.28), (0.25, -0.6), (-0.25, -0.6)])
+
+
+def plain_link(q):
+    h = PITCH / 2
+    slab(q, "Hardware", 4.95, [(-h + 0.06, -0.3), (h - 0.06, -0.3), (h - 0.1, 0.22), (-h + 0.1, 0.22)])
+    slab(q, "Detail", 5.3, [(-0.62, 0.18), (0.62, 0.18), (0.34, 0.66), (-0.34, 0.66)])
+    for x in (-4.2, 4.2):
+        root = [(x - 0.55, -0.34, 0.62), (x + 0.55, -0.34, 0.62), (x + 0.55, 0.34, 0.62), (x - 0.55, 0.34, 0.62)]
+        q.loft("Foam", FLAT, [root, [(x - 0.07, -0.05, 1.4), (x + 0.07, -0.05, 1.4), (x + 0.07, 0.09, 1.4), (x - 0.07, 0.09, 1.4)]])
 
 
 def end_wheel(q, teeth):
@@ -329,12 +345,13 @@ def mount(p):
 
 def build():
     b = Remake("ColossusTrack", (14, 48, 20), PAINTS, MESHES)
+    b.round = (1, 2)
     p = b.main
     chassis(p)
     groomer(p, b)
     glacier(p, b)
     mount(p)
-    belt(b, LINKS, link)
+    belt(b, LINKS, link, plain_link)
     wheels = [("roller0", (0, -Y0, ZC), R), ("roller1", (0, Y0, ZC), R)]
     wheels += [(f"roller{2 + i}", (0, y, ROAD_Z), ROAD_R) for i, y in enumerate(ROAD_YS)]
     end_wheel(b.node("roller0", wheels[0][1], soft=0), True)

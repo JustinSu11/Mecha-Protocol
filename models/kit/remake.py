@@ -17,8 +17,8 @@ from kit.shell import KEEL, SQUARE, chips, shell
 
 __all__ = [
     "FLAT", "KEEL", "SQUARE", "TAU", "X", "Y", "Z", "Matrix", "Remake", "Vector", "across", "along", "arc", "bead", "belt", "bmesh", "boltring", "box", "bpy", "braid",
-    "chips", "clip", "coil", "curve", "face", "fitting", "frame", "gauge", "hoop", "label", "lug", "math", "noise", "pipe", "poly", "poly_at", "random", "ring", "scale", "shard",
-    "shell", "spring", "spun", "stripes", "tube", "yv",
+    "chips", "clip", "coil", "curve", "face", "fitting", "flicker", "frame", "gauge", "hoop", "label", "lit", "lug", "math", "noise", "pipe", "poly", "poly_at", "random", "ring", "scale", "shard",
+    "shell", "slab", "spring", "spun", "stripes", "tube", "yv",
 ]  # fmt: skip
 
 curve = _curve
@@ -75,6 +75,10 @@ class Remake:
         self.round = ()
         # Nodes with ornaments that are too fine for the plain model.
         self.ornaments = set()
+        # The four pieces of a track's belt, by mesh: its link for the plain model, and where each copy goes.
+        self.rows, self.plain_link = {}, None
+        # How pieces that only move in the preview stand still in the game: how far from their origin, and how far turned around x.
+        self.poses = {}
         self.nodes = []
         self.main = self.node("main")
 
@@ -109,7 +113,7 @@ class Remake:
             for color in part.used:
                 if color == "Glow":
                     continue
-                mesh = self._mesh_of(name, color)
+                mesh = self._mesh_of("link0" if name == "plain" else name, color)
                 own, so_far = linear(self.colors[color]), paints.get(mesh, (0, 0, 0))
                 paints[mesh] = [max(a, b) for a, b in zip(own, so_far)]
         channels = {}
@@ -140,6 +144,39 @@ class Remake:
         with open(os.path.join(folder, f"{self.name}.json"), "w") as file:
             json.dump(notes, file)
 
+    def _belt(self, link, plain):
+        """Four rows of links: on top, around the front wheel, on the ground and around the rear one. src/client/Walk.luau moves each one
+        on by up to one link and starts over, so every row starts with a link right where the one before it ends."""
+        count, reach, height, radius = self.spots["belt"]
+        pitch = (4 * reach + TAU * radius) / count
+        run, bend = round(2 * reach / pitch), round(math.pi * radius / pitch)
+        step, around = 2 * reach / run, math.pi / bend
+        made = []
+        for i in range(4):
+            back = Matrix.Rotation(-math.pi if i > 1 else 0, 4, "X")
+            end = reach if i in (1, 2) else -reach
+            if i % 2:
+                pivot = Vector((0, end, height))
+                # Long enough to meet the next link in the bend, and the first one of the run.
+                long = max(step, 2 * radius * math.tan(around / 2))
+                stretch = Matrix.Diagonal((1, long / pitch, 1, 1))
+                own = [Matrix.Rotation(-around * k, 4, "X") @ Matrix.Translation((0, 0, radius)) @ stretch for k in range(bend)]
+            else:
+                pivot = Vector((0, end, height + (-radius if i else radius)))
+                long = max(step, (step + radius * around) / 2)
+                own = [Matrix.Translation((0, step * k, 0)) @ Matrix.Diagonal((1, long / pitch, 1, 1)) for k in range(run)]
+            name = f"{link.name}{i}"
+            places = [Matrix.Translation(pivot) @ back @ place for place in own]
+            self.rows[name] = (plain.data, places)
+            o = bpy.data.objects.new(name, row(link.data, places))
+            bpy.context.scene.collection.objects.link(o)
+            # studio.py passes these on: where it turns, whether it runs backward, and one link in studs, in radians and on the ground.
+            o["belt"] = [*pivot, 1 if i > 1 else 0, 0 if i % 2 else step, around if i % 2 else 0, step]
+            made.append(o)
+        bpy.data.objects.remove(link)
+        bpy.data.objects.remove(plain)
+        return made
+
     def _fit(self, objects):
         """Squeezes the part into its block, so that it can't reach into its neighbors. The mount stays where it is."""
         for i in range(3):
@@ -150,13 +187,26 @@ class Remake:
             self.squeezed[i] = min(self.squeezed[k] for k in self.round)
         for o in objects:
             o.data.transform(Matrix.Diagonal((*self.squeezed, 1)))
+            if o.name in self.rows:
+                link, places = self.rows[o.name]
+                self.rows[o.name] = (link, [Matrix.Diagonal((*self.squeezed, 1)) @ place for place in places])
+                x, y, z, back, slide, turn, step = o["belt"]
+                _, long, high = self.squeezed
+                o["belt"] = [x, y * long, z * high, back, slide * long, turn, step * long]
         print("KIT squeezed", self.name, self.squeezed)
 
     def finish(self):
         """Turns the nodes into one object for each mesh of the game model."""
-        found, removed = {}, 0
+        found, removed, links = {}, 0, None
+        # The preview places each link of a belt by itself. Here one is enough, and `_belt` copies it.
+        self.nodes = [node for node in self.nodes if node[0] == "link0" or not node[0].startswith("link")]
+        if self.plain_link:
+            self.plain_link(self.node("plain", soft=0))
         for name, part, at, turn in self.nodes:
             place = Matrix.Translation(at)
+            if name in self.poses:
+                moved, turned = self.poses[name]
+                place = Matrix.Translation(at + Vector(moved)) @ Matrix.Rotation(turned, 4, "X")
             if turn:
                 place = place @ Euler(turn).to_matrix().to_4x4()
             made, gone = part.finish()
@@ -167,7 +217,8 @@ class Remake:
                 if name in self.ornaments:
                     marks = o.data.attributes.new("ornament", "INT", "FACE")
                     marks.data.foreach_set("value", [1] * len(o.data.polygons))
-                found.setdefault(self._mesh_of(name, color), []).append((o, color))
+                mesh = f"{self._mesh_of('link0', None)}.plain" if name == "plain" else self._mesh_of(name, color)
+                found.setdefault(mesh, []).append((o, color))
         paints, objects = self.look(), []
         for mesh, pieces in found.items():
             paint = paints.get(mesh.split(".")[0])
@@ -185,13 +236,26 @@ class Remake:
             whole.name = whole.data.name = mesh
             tidy(whole.data)
             count = sum(len(p.vertices) - 2 for p in whole.data.polygons)
-            if count > MOST:
+            most = MOST // 20 if mesh.endswith(".Belt") else MOST
+            if count > most:
                 fewer = whole.modifiers.new("fewer", "DECIMATE")
-                fewer.ratio = MOST / count
+                fewer.ratio = most / count
                 bpy.ops.object.modifier_apply(modifier=fewer.name)
                 whole.data.set_sharp_from_angle(angle=math.radians(35))
-            objects.append(whole)
+            if mesh.endswith(".Belt"):
+                links = whole
+            elif mesh.endswith(".plain"):
+                plain = whole
+            else:
+                objects.append(whole)
+        if links:
+            objects += self._belt(links, plain)
         self._fit(objects)
+        # A wheel under a belt turns as fast as the belt runs, however far its teeth reach.
+        for name, radius in self.spots["wheels"] if self.rows else ():
+            for o in objects:
+                if self.meshes.get(o.name) == [(name, None)]:
+                    o["roller"] = 2 * radius * self.squeezed[1]
         self.paints = {channel: coded(paint) for channel, paint in paints.items()}
         return objects, removed
 
@@ -486,8 +550,58 @@ def bead(q, pts, r=0.12, ch="Detail", smooth=3):
     pipe(q, ch, pts, lambda t: r * (1 + 0.28 * math.sin(t * 160)), 6, smooth)
 
 
-def belt(b, count, link):
+def row(link, places):
+    """One mesh with a copy of `link` at each of these places."""
+    copies = []
+    for place in places:
+        o = bpy.data.objects.new("row", link.copy())
+        o.data.transform(place)
+        bpy.context.scene.collection.objects.link(o)
+        copies.append(o)
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in copies:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = copies[0]
+    if len(copies) > 1:
+        bpy.ops.object.join()
+    made = copies[0].data
+    bpy.data.objects.remove(copies[0])
+    return made
+
+
+def lit(glow, shown):
+    """For SHADES: how a glowing mesh looks by day. `shown(at)` returns the steps from the darkest to the brightest color at a point,
+    from 0 to 1, and how far along them it is. Neon shows about 2.6 times what is over 55 in a color, so this turns that around."""
+    paint = linear(glow)
+
+    def shade(at, _normal):
+        steps, way = shown(at)
+        way = min(max(way, 0), 1) * (len(steps) - 1)
+        i = min(int(way), len(steps) - 2)
+        color = [a + (b - a) * (way - i) for a, b in zip(steps[i], steps[i + 1])]
+        return tuple(min(1, a / b) for a, b in zip(linear(coded_neon(color)), paint))
+
+    return shade
+
+
+def coded_neon(color):
+    return "#" + "".join(f"{round(255 * (min(1, c) / 2.6 + 0.2157)):02x}" for c in color)
+
+
+def flicker(at, size):
+    """Soft patches for `lit`, from 0 to 1."""
+    return 0.5 + 0.8 * noise.noise(Vector(at) * size) + 0.3 * noise.noise(Vector(at) * size * 2.7)
+
+
+def slab(q, ch, wide, points, x=0):
+    """A plain bar across a track, `wide` to each side of `x`, with this (y, z) outline."""
+    q.loft(ch, FLAT, [[(x + side, y, z) for y, z in points] for side in (-wide, wide)])
+
+
+def belt(b, count, link, plain):
     """The links of a track's belt as nodes of their own, link0 and so on. `link(q)` builds one around 0: its long way along y, its
-    outside up, and nothing under -0.6. The preview and the game run them around the wheels."""
+    outside up, and nothing under -0.6. The preview and the game run them around the wheels.
+    `plain(q)` builds the same one with about 40 triangles: a mech at a distance shows some 40 links on each track."""
+    b.plain_link = plain
     for i in range(count):
         link(b.node(f"link{i}", soft=0))

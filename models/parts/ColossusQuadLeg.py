@@ -21,7 +21,7 @@ GRADE = "Colossus"
 PLAIN = 9000
 # Weathered steel, the snow on the rock, brass, black steel and pine green. The rock is a darker share of the snow.
 COLORS = ("#5a5a55", "#dfe6ea", "#9a7b45", "#16171a", "#2f4a2c")
-GLOW = "#c2e2e8"
+GLOW = "#a6d2ee"
 # Metal would make the rock shine.
 MATERIALS = {"Secondary": "Slate", "Detail": "SmoothPlastic"}
 

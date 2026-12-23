@@ -176,6 +176,15 @@ local function build(spec): Model
 			part:SetAttribute("Roller", true)
 			part:SetAttribute("RollerDiameter", mesh.roller)
 		end
+		if mesh.belt then
+			-- src/shared/PartBlock.luau gives it a joint around its pivot, and src/client/Walk.luau runs it.
+			local back = CFrame.Angles(if mesh.belt.back == 1 then -math.pi else 0, 0, 0)
+			part.PivotOffset = CFrame.new(vector(mesh.belt.at)) * back
+			part:SetAttribute("Belt", true)
+			part:SetAttribute("BeltSlide", mesh.belt.slide)
+			part:SetAttribute("BeltTurn", mesh.belt.turn)
+			part:SetAttribute("BeltPitch", mesh.belt.pitch)
+		end
 		if string.match(mesh.c, "%.Fork$") then
 			-- src/shared/Fork.luau keeps it still while the wheel rolls.
 			part:SetAttribute("Fork", true)

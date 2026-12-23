@@ -28,6 +28,8 @@ local HALF_CIRCLE = 4 / 3
 -- How much of a soft light adds up. The rest covers what is behind it, so that it also shows in front of a bright sky. At 0.4, red
 -- light in front of the sky was still a pale pink.
 local COVERS = 0.1
+-- The dot has the rays of a star, and they look like dark lines in front of the sky if they cover it.
+local DOT_COVERS = 0.4
 local SIDES: { [string]: Enum.NormalId } = {
 	Front = Enum.NormalId.Front,
 	Back = Enum.NormalId.Back,
@@ -118,7 +120,12 @@ local function airOf(look: ShowpieceKit.Air, colors: ShowpieceKit.Colors, spot: 
 		made.Rotation, made.RotSpeed = NumberRange.new(0, 360), NumberRange.new(-15, 15)
 	end
 	made.LightInfluence = if look.shines then 0 else 0.6
-	made.LightEmission = if look.covers then COVERS elseif look.shines then 1 elseif look.picture == "Dot" then 0.6 else 0
+	made.LightEmission = if look.covers and look.picture == "Puff"
+		then COVERS
+		elseif look.covers then DOT_COVERS
+		elseif look.shines then 1
+		elseif look.picture == "Dot" then 0.6
+		else 0
 	made.LockedToPart = true
 	made.Enabled = look.isOut == nil
 	made.Parent = if look.falls then ballAround(spot, look.falls) else spot

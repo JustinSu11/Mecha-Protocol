@@ -18,8 +18,9 @@ MESHES = {
     "Primary": [("*", ("Primary",))],
     "Secondary": [("*", ("Secondary",))],
     "Accent": [("*", ("Accent", "Gold", "Copper"))],
-    "Hardware": [("*", ("Hardware", "Rock"))],
-    "Detail": [("*", ("Detail",))],
+    # The meteorite turns, so it has a mesh of its own, and the black iron shares the steel's.
+    "Hardware.HaloA": [("rock", None)],
+    "Detail": [("*", ("Detail", "Hardware", "Rock"))],
     "Glow": [("*", ("Glow",))],
 }
 GLOW = "#ffd2aa"
@@ -27,6 +28,19 @@ PLAIN = 9000
 
 # Where the meteorite hangs, and how big it is.
 STAR, ROCK = 0.6, 4.0
+
+
+def fire(point, _facing):
+    """The heart under the crust is molten orange with white spots, and the bell is lined with orange fire."""
+    if (point - Vector((0, STAR, 0))).length < ROCK * 0.9:
+        hot = min(1, max(0, 0.45 + 1.8 * noise.noise(point * 0.8)))
+        return (0.4 + 0.6 * hot, 0.07 + 0.93 * hot**2, 0.9 * hot**4)
+    if point.y < -3:
+        return (0.8, 0.22, 0.05)
+    return (1, 0.55, 0.25)
+
+
+SHADES = {"Glow": fire}
 
 
 def radial(a, r, y):

@@ -15,11 +15,12 @@ PAINTS = dict(
     Ivory="#efe6cf",
 )
 MESHES = {
+    # The neck plates breathe as one piece, with everything that rides on them.
+    "Primary.Slide": [("lame*", None)],
     "Primary": [("*", ("Primary",))],
-    "Secondary": [("*", ("Secondary",))],
+    "Secondary": [("*", ("Secondary", "Detail"))],
     "Accent": [("*", ("Accent", "Gold", "Copper", "Ivory"))],
     "Hardware": [("*", ("Hardware",))],
-    "Detail": [("*", ("Detail",))],
     "Glow": [("*", ("Glow",))],
 }
 GLOW = "#ff782d"
@@ -28,6 +29,18 @@ PLAIN = 9000
 LAMES = 5
 # The half of the circle each lame covers, top and bottom. The two flanks stay open for the medallions.
 HALF = 1.08
+
+
+def molten(point, facing):
+    """Fire with darker clots in it. The bell's lining is bright deep inside and dark red at its lip."""
+    clot = min(1, max(0, 0.5 + 1.6 * noise.noise(point * 0.9)))
+    if point.y < -5.9 and Vector((point.x, point.z)).length > 2.2:
+        deep = min(1, max(0, (point.y + 9.3) / 3.0))
+        return (0.16 + 0.84 * deep, 0.04 + 0.7 * deep**2, 0.1)
+    return (0.3 + 0.7 * clot, 0.12 + 0.88 * clot**2, 0.2 + 0.8 * clot**2)
+
+
+SHADES = {"Glow": molten}
 
 
 def radial(a, r, y):
@@ -257,7 +270,9 @@ def build():
 
     # Inside: the lining, and the heart, a ball of fire held in three iron bands
     q = b.node("liner")
-    tube(q, "Glow", [(-6.0, 2.42), (-6.0, 2.55), (-9.3, 4.75), (-9.3, 4.62)], 48)
+    # Rings all the way down, so that the clots of the fire have points to sit on.
+    down = [(-6.0 - 0.55 * k, 2.42 + 2.2 * k / 6) for k in range(7)]
+    tube(q, "Glow", down[:1] + [(y, r + 0.13) for y, r in down] + down[:0:-1], 48)
     hot = b.node("heart", (0, -6.3, 0))
     hot.ball("Glow", (0, 0, 0), 1.35, 24)
     for u, v in ((Vector(X), Vector(Z)), (Vector(X), yv(1)), (yv(1), Vector(Z))):
