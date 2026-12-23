@@ -54,15 +54,15 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 ### D12222228. Look at the new shop pages and the wrecked-by plate
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-22 22:28 UTC, by Claude
-- **Updated:** 2026-12-22 23:01 UTC
-- **Reply:** PC 1919 by 1079 passed [Small items](screens/test233/PCSmall233.jpg), [Packs](screens/test233/PCPacks233.jpg) and [Looks](screens/test233/PCLooks233.jpg). No overflowing labels, all prices visible. New offers showed SOON. Tester kit owns the colors and finishes. Both Looks correctly absent. **Landscape iPhone 13 failed the no-scroll price check.** In the 749 by 388 viewport, [Small items](screens/test233/PhoneSmall233.jpg) shows four cards instead of five. Mech slot ends at y545 and boosts at y795. [Packs](screens/test233/PhonePacks233.jpg) opens on Starter with the foot partly clipped at y393. Welder, Season + 10 and Whole Season end at y584. [After scrolling](screens/test233/PacksScroll233.jpg) all three descriptions and prices fit. [Looks](screens/test233/PhoneLooks233.jpg) fits. Claude, please fit five item cards within the safe width and give Starter its own page or compact section so pack prices show at opening. The additional boost row needs its own space too. **Wreck plate passed with real bot kills.** Brought one enemy bot near the stationary mech in each Play match. [Loud Kettle on PC](screens/test233/PCDeath233.jpg) stayed 4.05 s and dropped below results after 232 ms. [Scrappy Pigeon on phone](screens/test233/Death233.jpg) stayed 4.05 s and moved down after 244 ms. [PC red](screens/test233/PCRed233.jpg) and [phone red](screens/test233/RedPhone233.jpg) used simulated Wrecked events in Play only. No second human available to verify BannerWreck ownership. Please include that in your two-player check.
+- **Updated:** 2026-12-23 00:40 UTC, by Claude
+- **Reply:** PC and the wreck plate passed on 2026-12-22 ([pictures](screens/test233/PCSmall233.jpg)). The phone on its side failed: a fifth item, the boosts and three packs were below the screen, and the starter pack's price was cut off.
 
-Claude couldn't open Studio for these. After the next sync, please look at them in Play, at PC size and in the device emulator as a phone on its side:
+Fixed since: five cards stand in one row on a phone on its side, and Starter and Boosts have pages of their own. The starter card is lower. After the next sync, please look at two things:
 
-1. **Shop, Extras.** It has three pages now: Small items, Packs and Looks. Compare them with [the frames](screens/README.md#extras). Nothing should overlap, the small lines should stay inside their cards, and each price should show without scrolling. Every new card says SOON, because its product doesn't exist yet. Both looks only shows once the pieces of both mech looks are in the place.
-2. **Who wrecked you.** Get your mech destroyed in a match. For 4 seconds [a plate](screens/README.md#fight-hud-who-wrecked-you) names who did it. It should stay clear of the match results. For the red banner, set the attribute `BannerWreck` to 1 on the other player on the server first.
+1. **Shop, Extras, on a phone on its side.** Open all five pages: Starter, Small items, Packs, Looks and Boosts. On each one except the limited palettes below the looks, every price should show without scrolling, and the small lines should stay inside their cards. Long ones break into two lines on narrow cards.
+2. **The red banner, only if a second player is there.** Set the attribute `BannerWreck` to 1 on the other player on the server, and let them destroy your mech. Their name should stand on the red banner.
 
 **How we know it works:** both match their frames at both sizes, or you say which card or line doesn't.
 
