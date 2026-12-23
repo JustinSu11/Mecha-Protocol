@@ -72,6 +72,7 @@ local kept: { [string]: number } = {}
 local hear: ((any, any) -> ())? = nil
 local beat = signal()
 local grounded, skating = true, false
+local isBuilding, stage = false, {}
 local player: any = object("7", "Player")
 player.UserId = 7
 local mechs = object("Mechs", "Folder")
@@ -145,6 +146,9 @@ local function start(name: string)
 			end,
 			workspace = {
 				CurrentCamera = camera,
+				FindFirstChild = function(_, child)
+					return if child == "BuilderStage" and isBuilding then stage else nil
+				end,
 				WaitForChild = function(_, child)
 					return if child == "Mechs" then mechs else yard
 				end,
@@ -328,7 +332,16 @@ assert(said() == "", "A mech that is gone is still heard")
 -- A match, from the last seconds in the hangar to the end.
 start("MatchSounds")
 pass(0.2)
-assert(kept.Arena and not kept.Hangar, "The middle of the arena sounds like the arena")
+assert(kept.Hangar and not kept.Arena, "Before a fight, it sounds like the hangar everywhere")
+state.set("Phase", "Fight")
+isBuilding = true
+pass(60)
+assert(kept.Hangar and not kept.Arena and said() == "", "The builder sounds like the arena")
+isBuilding = false
+pass(14)
+assert(kept.Arena and not kept.Hangar and said() == "", "The arena creaks as soon as someone comes in")
+pass(2)
+assert(said() == "Creak")
 camera.CFrame.Position, camera.Focus.Position = Vector3.new(0, 8, 1300), Vector3.new(0, 8, 1300)
 pass(0.1)
 assert(kept.Hangar and not kept.Arena, "Behind the hangar door it sounds like the hangar")

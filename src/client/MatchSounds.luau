@@ -23,7 +23,13 @@ local CREAK_NEAR, CREAK_FAR = 200, 700
 
 local random = Random.new()
 
-local function place(yard: Instance): string?
+-- The background of where the camera is. The arena is only heard from the launch to the end of a fight, so a pilot who
+-- waits in an airlock and one who builds high above the map still hear the hangar.
+local function place(yard: Instance, state: Instance): string?
+	local phase = state:GetAttribute("Phase")
+	if (phase ~= "Launch" and phase ~= "Fight") or workspace:FindFirstChild("BuilderStage") then
+		return "Hangar"
+	end
 	local camera = workspace.CurrentCamera
 	local apothem, middle = yard:GetAttribute("ArenaApothem"), yard:GetAttribute("Middle")
 	if not camera or typeof(apothem) ~= "number" or typeof(middle) ~= "Vector3" then
@@ -115,11 +121,13 @@ function MatchSounds.start()
 			end
 			return
 		end
-		local background = place(yard)
+		local background = place(yard, state)
 		if background then
 			GameSounds.keep(background, background)
 		end
-		if background == "Arena" and now >= creaksAt then
+		if background ~= "Arena" then
+			creaksAt = now + random:NextNumber(CREAK_SOONEST, CREAK_LATEST)
+		elseif now >= creaksAt then
 			creaksAt = now + random:NextNumber(CREAK_SOONEST, CREAK_LATEST)
 			creak()
 		end
