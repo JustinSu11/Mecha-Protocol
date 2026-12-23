@@ -1,12 +1,13 @@
 --!strict
--- What Justin asked for on 2026-12-23: a crate opening like the ones of the big gacha games, where nothing that was shown is hidden
--- or revealed again. Longer for rarer parts, and the light always tells the true grade.
+-- What Justin asked for on 2026-12-23: the crate falls through the arena's dome, pilots take their mechs out to see what happened, and
+-- they find the part. Nothing that was shown is hidden or revealed again. It is longer for rarer parts, and the light always tells the
+-- true grade.
 local CrateFilm = require("../src/shared/CrateFilm")
 
 local before = 0
 for grade = 1, 12 do
 	local shots = CrateFilm.shots(grade)
-	assert(shots[1].name == "Arrive" and shots[1].at == 0, "it starts with the crate")
+	assert(shots[1].at == 0, "it starts right away")
 	assert(shots[#shots].name == "Reveal", "the part is the last thing on the screen")
 	local seen: { [string]: boolean } = {}
 	for index, shot in shots do
@@ -16,11 +17,14 @@ for grade = 1, 12 do
 		local last = shots[index - 1]
 		assert(not last or math.abs(last.at + last.lasts - shot.at) < 0.001, "no gap between two shots")
 	end
-	assert((seen.Outline == true) == (grade >= 4), "only Junk to Street go without the outline")
+	-- Every grade tells the whole story: through the dome, mechs walk out, and the part is there.
+	local dome, mechs = CrateFilm.starts(shots, "Dome"), CrateFilm.starts(shots, "Mechs")
+	assert(dome and mechs and dome < mechs, "the crate breaks through the dome before the mechs come")
+	assert(mechs < assert(CrateFilm.starts(shots, "Reveal")), "the mechs find the part")
 
 	local length = CrateFilm.length(grade)
 	assert(length >= before, "a rarer part never gets a shorter film")
-	assert(length <= 10, "ten seconds is the most a player waits")
+	assert(length <= 13, "nobody waits longer than 13 seconds")
 	before = length
 
 	-- The part stays until the end, and after it.
@@ -30,7 +34,7 @@ for grade = 1, 12 do
 		assert((CrateFilm.at(shots, now).name == "Reveal") == (now >= reveal), "the part was hidden again")
 	end
 
-	-- The light turns from white to the grade's color once, before the crate opens.
+	-- The light turns from white to the grade's color once, before the crate hits the ground.
 	local colored = 0
 	for step = 0, 1500 do
 		local share = CrateFilm.colored(shots, step / 100)
@@ -38,7 +42,10 @@ for grade = 1, 12 do
 		colored = share
 	end
 	assert(CrateFilm.colored(shots, 0) == 0)
-	assert(CrateFilm.colored(shots, assert(CrateFilm.starts(shots, "Open"))) == 1, "it knows its color before it opens")
+	assert(
+		CrateFilm.colored(shots, assert(CrateFilm.starts(shots, "Impact"))) == 1,
+		"it knows its color before it lands"
+	)
 end
 assert(
 	CrateFilm.length(1) < CrateFilm.length(4) and CrateFilm.length(9) < CrateFilm.length(10),

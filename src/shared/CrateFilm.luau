@@ -1,24 +1,22 @@
 --!strict
--- The timing of a crate opening, without any Roblox objects. An opening is a film of up to four shots: the crate arrives,
--- it opens, the outline of the best part shows, and then the part itself. The rarer the part, the longer the film.
+-- The timing of a crate opening, without any Roblox objects. Justin on 2026-12-23: the crate falls from the sky and breaks through
+-- the arena's dome, pilots take their mechs out to see what happened, and they find the part. The rarer the part, the longer the film.
 --
--- Justin on 2026-12-23: nothing that was shown may be hidden or revealed again. So the outline only ever comes before the
--- part, and the part stays until the film ends. The lengths are Claude's choice.
+-- He also asked that nothing that was shown is hidden or revealed again. So the outline only ever comes before the part, and the part
+-- stays until the film ends. The lengths, and which shots a common part goes without, are Claude's choice.
 local CrateFilm = {}
 
-export type Name = "Arrive" | "Open" | "Outline" | "Reveal"
+export type Name = "Fall" | "Dome" | "Impact" | "Mechs" | "Outline" | "Reveal"
 export type Shot = { name: Name, at: number, lasts: number }
 
--- Junk to Street, Riot to Siege, Warlord to Cataclysm, Extinction to Forbidden. In seconds: arrive, open, outline, reveal.
+local ORDER: { Name } = { "Fall", "Dome", "Impact", "Mechs", "Outline", "Reveal" }
+-- Junk to Street, Riot to Siege, Warlord to Cataclysm, Extinction to Forbidden. In seconds, in the order above.
 local LENGTHS = {
-	{ 1.1, 0.9, 0, 2 },
-	{ 1.4, 1.1, 0.7, 2.3 },
-	{ 1.7, 1.4, 0.9, 3 },
-	{ 2.1, 1.9, 1.2, 3.8 },
+	{ 0, 1.1, 0.8, 1.1, 0, 2 },
+	{ 1.1, 1, 0.8, 1.3, 0.7, 2.3 },
+	{ 1.5, 1.2, 1, 1.7, 0.9, 3 },
+	{ 2, 1.5, 1.3, 2.3, 1.2, 3.8 },
 }
--- How long the crate opens, for each strength.
-CrateFilm.OPEN = { LENGTHS[1][2], LENGTHS[2][2], LENGTHS[3][2], LENGTHS[4][2] }
-local ORDER: { Name } = { "Arrive", "Open", "Outline", "Reveal" }
 -- The light starts white and turns to the color of the grade once, this far into the first shot. It takes this many seconds.
 local TURNS, TURN_TAKES = 0.55, 0.12
 
