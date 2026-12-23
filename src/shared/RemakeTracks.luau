@@ -331,6 +331,71 @@ police.lamps = {
 	{ at = { -7.4, -2, 3 }, color = "water", reach = 14, bright = 2.5, beats = true },
 }
 
-local scenes: { ShowpieceKit.Scene } = { engine, turbine, fortress, boar, groomer, temple, dozer, police }
+-- Street, the road paver: blue gas burns under its screed, the asphalt steams, the auger turns and the nozzles spray lime paint.
+local paver = scene("StreetTrack", {
+	blue = { 40, 140, 255 },
+	hot = { 255, 130, 30 },
+	lime = { 160, 255, 30 },
+	steam = { 206, 200, 196 },
+	smoke = { 112, 106, 108 },
+}, function(_, now)
+	return 0, 0, 0, -turns(now, 4), 0, 0
+end, function(now)
+	return 0.95 + 0.08 * wave(now, 72) + 0.04 * wave(now, 190, 1)
+end)
+paver.bones = { LawA = { at = { 0, -4.56, 21.07 } } }
+paver.meshes = { ["Body_Accent.LawA"] = "LawA" }
+paver.air = {
+	halo({ 6.4, -8.4, 19.6 }, "blue", 5.5, 0.45),
+	halo({ -6.4, -8.4, 19.6 }, "blue", 5.5, 0.45),
+	halo({ 0, 5.8, -12.2 }, "hot", 6.5, 0.7),
+	puffs("Stack", { 0, 9, 10.3 }, "smoke", 1.2, { 1, 4 }, 0.55, { 1.6, 2.4 }, 9, "Top", { 0, 0, 0.6 }),
+	puffs("Steam", { 0, 5.8, -12.2 }, "steam", 1.2, { 2, 5.5 }, 0.7, { 1, 1.8 }, 30, "Top", { 0, 0.5, 0 }),
+}
+for _, x in { -2.9, 2.9 } do
+	table.insert(paver.air, {
+		name = "Paint",
+		picture = "Puff",
+		color = "lime",
+		clear = 0.3,
+		at = { x, -6.8, 22.7 },
+		rate = 6,
+		lasts = { 0.4, 0.5 },
+		size = { 0.9, 2.4 },
+		speed = { 5, 6 },
+		spread = 8,
+		to = "Bottom",
+		shines = true,
+		covers = true,
+	})
+end
+paver.lamps = { { at = { 7, -7.5, 19.6 }, color = "blue", reach = 14, bright = 3, beats = true } }
+
+-- Cataclysm, the broken borer: ocher light beats in the split between the cutterheads, and the loose stones see-saw and hop.
+local grinder = scene(
+	"CataclysmTrack",
+	{ hot = { 255, 200, 90 }, warm = { 255, 140, 24 }, dust = { 164, 128, 92 } },
+	function(_, now)
+		return 0, 0.4 * wave(now, 30), 0, 0.045 * wave(now, 21), 0, 0
+	end,
+	function(now)
+		return 0.92 + 0.14 * wave(now, 44) + 0.06 * wave(now, 131, 2)
+	end
+)
+grinder.bones = { LawA = { at = { 0, 4.93, 0 } } }
+grinder.meshes = { ["Body_Secondary.LawA"] = "LawA" }
+grinder.air = {
+	motes({ 0, 2, 0 }, "hot", 1.5, { 1, 2.4 }, 60, "Top"),
+	puffs("Dust", { 0, -8.4, 22 }, "dust", 2.4, { 2, 6 }, 0.45, { 2, 3.2 }, 45, "Back", { 0, 0.6, 0 }),
+}
+for _, x in { -5.4, 5.4 } do
+	for _, z in { -6, 6 } do
+		table.insert(grinder.air, halo({ x, -2.4, z }, "warm", 5.5, 0.72))
+	end
+end
+grinder.lamps = { { at = { 7.6, -2.4, 0 }, color = "warm", reach = 17, bright = 3, beats = true } }
+
+local scenes: { ShowpieceKit.Scene } =
+	{ engine, turbine, fortress, boar, groomer, temple, dozer, police, paver, grinder }
 
 return scenes

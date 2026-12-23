@@ -45,6 +45,8 @@ Each has 6 meshes. The [Studio notes on the parts made from scratch](from-scratc
 - **What stands still in the game:** the saw chain of the Sawmill and the chain of darts of the Arrow Storm, because each part has 6 meshes and a piece may not jump back.
 - **Not done:** the new punching arms wait for the code that makes them punch.
 
+The [ram plates, shields, EMP and blink parts](remakes-defense.md) have a page of their own.
+
 **Seen in Studio by day, in a local copy:** the first six and eleven more. Belts, wheels, fans, flames and shots work. Gold looks like mustard, pale steam and thin air can't be seen, and lamps that take turns have to go dark themselves (`tint` of a scene). **Not done:** a phone, and the frame rate with 32 mechs in these parts.
 
 A scene only plays once the part's `Full` model is in the place, so an old model never gets a new effect.
