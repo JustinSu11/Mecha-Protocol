@@ -68,7 +68,16 @@ export type Stage = {
 	destroy: () -> (),
 }
 
-type Shown = { id: string, block: BasePart, pieces: { BasePart }, offsets: { CFrame }, colors: { Color3 }, ok: boolean }
+-- `turn` is which way it was turned when it was made.
+type Shown = {
+	id: string,
+	turn: CFrame,
+	block: BasePart,
+	pieces: { BasePart },
+	offsets: { CFrame },
+	colors: { Color3 },
+	ok: boolean,
+}
 
 local function toVector(v: MechLayout.Vec): Vector3
 	return Vector3.new(v.x, v.y, v.z)
@@ -338,8 +347,8 @@ function BuilderStage.new(camera: Camera): Stage
 		end
 	end
 
-	local function makeGhost(id: string): Shown
-		local block = makeBlock(id, 0, CFrame.new(ORIGIN))
+	local function makeGhost(id: string, frame: CFrame): Shown
+		local block = makeBlock(id, 0, frame)
 		local pieces = piecesOf(block)
 		local offsets: { CFrame } = {}
 		local colors: { Color3 } = {}
@@ -365,7 +374,15 @@ function BuilderStage.new(camera: Camera): Stage
 		outline.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
 		outline.FillTransparency = 0.75
 		outline.Parent = block
-		return { id = id, block = block, pieces = pieces, offsets = offsets, colors = colors, ok = true }
+		return {
+			id = id,
+			turn = frame.Rotation,
+			block = block,
+			pieces = pieces,
+			offsets = offsets,
+			colors = colors,
+			ok = true,
+		}
 	end
 
 	local function tintGhost(ghost: Shown, ok: boolean)
@@ -394,15 +411,19 @@ function BuilderStage.new(camera: Camera): Stage
 		end
 		for at, want in wanted do
 			local ghost = shownGhosts[at]
-			if not ghost then
-				ghost = makeGhost(id)
+			local ghostFrame = frameOf(want.spot)
+			-- Turned another way, a part can look different, such as a gun on the left, which shows its mirror image.
+			if not ghost or ghost.turn ~= ghostFrame.Rotation then
+				if ghost then
+					ghost.block:Destroy()
+				end
+				ghost = makeGhost(id, ghostFrame)
 				shownGhosts[at] = ghost
 				tintGhost(ghost, want.ok)
 				ghost.block.Parent = extras
 			elseif ghost.ok ~= want.ok then
 				tintGhost(ghost, want.ok)
 			end
-			local ghostFrame = frameOf(want.spot)
 			local frames: { CFrame } = {}
 			for piece, offset in ghost.offsets do
 				frames[piece] = ghostFrame * offset
