@@ -42,10 +42,10 @@ local function piece(block: BasePart, name: string, color: Color3, holder: BaseP
 	return hold
 end
 
--- Where the mech holds a strut: the spot on top of the block nearest to `along` that has a body part right above it.
-local function held(block: BasePart, aside: number, along: number): Vector3
+-- How far along the block the mech holds a strut: the spot nearest to `along` that has a body part right above it.
+local function held(block: BasePart, along: number): number
 	local mech, size = block.Parent, block.Size
-	local best, nearest = Vector3.new(aside, size.Y / 2, along), math.huge
+	local best, nearest = along, math.huge
 	for _, other in if mech then mech:GetChildren() else {} do
 		local part = Parts.list[other.Name]
 		if not part or part.kind ~= "Structure" or not other:IsA("BasePart") then
@@ -62,7 +62,7 @@ local function held(block: BasePart, aside: number, along: number): Vector3
 			local at, half = other.CFrame:PointToObjectSpace(above), other.Size / 2
 			local isUnder = math.abs(at.X) < half.X and math.abs(at.Y) < half.Y and math.abs(at.Z) < half.Z
 			if isUnder and math.abs(z - along) < nearest then
-				best, nearest = Vector3.new(aside, size.Y / 2, z), math.abs(z - along)
+				best, nearest = z, math.abs(z - along)
 			end
 		end
 	end
@@ -75,32 +75,42 @@ local function holdOf(block: BasePart, name: string): Weld?
 	return if hold and hold:IsA("Weld") then hold else nil
 end
 
--- Puts the struts between the top of the block, where the mech holds it, and the axle. `moved` is how far the wheel went
--- from its block and `most` how far it can go, in studs. `isInward` says whether the right side of the block looks to
--- the middle of the mech.
-function Suspension.hold(block: BasePart, moved: CFrame, most: number, isInward: boolean, isTrack: boolean)
+-- Puts the struts between the underside of the body, where the mech holds the block, and the axle. `moved` is how far the
+-- wheel went from its block and `most` how far it can go, in studs. `seat` is how far the body went from where it rests,
+-- seen from the block: it comes down onto its wheels and sways. `isInward` says whether the right side of the block looks
+-- to the middle of the mech.
+function Suspension.hold(
+	block: BasePart,
+	moved: CFrame,
+	most: number,
+	seat: CFrame,
+	isInward: boolean,
+	isTrack: boolean
+)
 	local size = block.Size
 	local half = size.Y * THICK
 	local aside = (size.X / 2 + half) * (if isInward then 1 else -1)
 	for index = 1, if isTrack then 2 else 1 do
 		local along = if isTrack then size.Z * APART * (if index == 1 then -1 else 1) else 0
 		local yoke = holdOf(block, `Yoke{index}`)
-		local top = if yoke then yoke.C0.Position + Vector3.new(aside / 2, 0, 0) else held(block, aside, along)
+		local kept = yoke and yoke:GetAttribute("Spot")
+		local spot = if typeof(kept) == "number" then kept else held(block, along)
 		-- A track is held right below the body, also when that is shorter than the track. A strut that leans to a spot further out
-		-- comes out of the front of the body when the body comes down.
-		local hub = Vector3.new(aside, 0, if isTrack then top.Z else along)
+		-- comes out of the front of the body.
+		local hub = Vector3.new(aside, 0, if isTrack then spot else along)
+		-- From the middle of the block to the strut.
+		local inside, wide = Vector3.new(aside / 2, 0, 0), math.abs(aside) + half
 		if not yoke then
 			-- The three stages still overlap a little when the wheel is as far down as it goes, and a track also tips.
 			local far = size.Y / 2 + most + math.abs(hub.Z) * TIPS
-			local long = (Vector3.new(0, far, hub.Z - top.Z).Magnitude + half * 2) / 3
+			local long = (Vector3.new(0, far, hub.Z - spot).Magnitude + half * 2) / 3
 			piece(block, `Sleeve{index}`, DARK, block, long, half * 2)
 			piece(block, `Collar{index}`, DARK, block, half * 0.8, half * 2.6)
 			piece(block, `Stage{index}`, DARK, block, long, half * 1.65)
 			piece(block, `Piston{index}`, BRIGHT, block, long, half * 1.3)
 			-- What joins them to the body above the wheel, and to the wheel.
-			local inside, wide = Vector3.new(aside / 2, 0, 0), math.abs(aside) + half
 			yoke = piece(block, `Yoke{index}`, DARK, block, wide, half * 2.2)
-			yoke.C0 = CFrame.new(top - inside)
+			yoke:SetAttribute("Spot", spot)
 			piece(block, `Axle{index}`, DARK, Fork.carrier(block), wide, half * 2.2).C0 = CFrame.new(hub - inside)
 		end
 		local sleeve, collar = holdOf(block, `Sleeve{index}`), holdOf(block, `Collar{index}`)
@@ -108,6 +118,11 @@ function Suspension.hold(block: BasePart, moved: CFrame, most: number, isInward:
 		local made = sleeve and sleeve.Part1
 		if yoke and sleeve and collar and stage and piston and made then
 			local low = moved * hub
+			-- The struts start at the underside of the body. Higher up they would show in front of it when a wheel goes down at an
+			-- angle to it. A wheel that goes up faster than the body pushes them into it.
+			local top = seat * Vector3.new(aside, size.Y / 2, spot)
+			top = Vector3.new(top.X, math.max(top.Y, low.Y + size.Y / 2), top.Z)
+			yoke.C0 = CFrame.new(top - inside)
 			local way, long = (low - top).Unit, made.Size.X
 			local turn = CFrame.lookAlong(Vector3.zero, way, Vector3.xAxis) * CFrame.Angles(0, math.pi / 2, 0)
 			sleeve.C0 = CFrame.new(top + way * long / 2) * turn
