@@ -14,6 +14,7 @@ local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local WeaponBar = {}
 
@@ -57,6 +58,7 @@ function WeaponBar.start()
 		return
 	end
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = "WeaponBar"
 	gui.ResetOnSpawn = false
 	local row = Instance.new("Frame")
@@ -75,8 +77,8 @@ function WeaponBar.start()
 		if not piece or not piece:IsA("GuiObject") or piece.AbsoluteSize.X == 0 then
 			return nil, nil
 		end
-		local left = piece.AbsolutePosition.X - gui.AbsolutePosition.X
-		return left, left + piece.AbsoluteSize.X
+		local left = TvScale.at(piece.AbsolutePosition - gui.AbsolutePosition).X
+		return left, left + TvScale.size(piece).X
 	end
 	-- Where the match lines at the top left end, to the right and down.
 	local function lines(): (number, number)
@@ -85,13 +87,13 @@ function WeaponBar.start()
 		if not plate or not plate:IsA("GuiObject") or not plate.Visible then
 			return 0, 0
 		end
-		local corner = plate.AbsolutePosition - gui.AbsolutePosition + plate.AbsoluteSize
+		local corner = TvScale.at(plate.AbsolutePosition - gui.AbsolutePosition) + TvScale.size(plate)
 		return corner.X, corner.Y
 	end
 	-- At the bottom, between the Power at the left and the dials at the right. Nothing where the row goes to the top: on
 	-- a low screen, on a touch screen, which has the Power in the middle, and where it has no room between them.
 	local function atBottom(count: number): (number?, number)
-		local screen = gui.AbsoluteSize
+		local screen = TvScale.size(gui)
 		if screen.Y < PHONE_HEIGHT or UserInputService.PreferredInput == Enum.PreferredInput.Touch then
 			return nil, 0
 		end
@@ -206,18 +208,18 @@ function WeaponBar.start()
 			-- The row stops before the pilot's buttons that reach as high as it does.
 			for _, box in TouchButtons.boxes(gui.AbsolutePosition) do
 				if box.top < math.max(PHONE_TOP, linesBottom) + PICKED_RING + PHONE_CIRCLE + PHONE_NAME + GAP then
-					right = math.max(right, gui.AbsoluteSize.X - box.left + GAP)
+					right = math.max(right, TvScale.size(gui).X - box.left + GAP)
 				end
 			end
 		end
-		local room = gui.AbsoluteSize.X - EDGE - right
+		local room = TvScale.size(gui).X - EDGE - right
 		local wide = if small then WeaponPick.width(#kinds, usual, room) else bottomWide
 		local circle = math.min(if small then PHONE_CIRCLE else PC_CIRCLE, wide - GAP)
 		local tall = PICKED_RING + circle + (if small then PHONE_NAME else PC_NAME)
 		row.Size = UDim2.fromOffset(#kinds * wide, tall)
 		if small then
 			row.AnchorPoint = Vector2.new(1, 0)
-			local left = gui.AbsoluteSize.X - right - #kinds * wide
+			local left = TvScale.size(gui).X - right - #kinds * wide
 			row.Position = UDim2.new(1, -right, 0, WeaponPick.below(PHONE_TOP, left, linesRight, linesBottom))
 		else
 			row.AnchorPoint = Vector2.new(0, 1)

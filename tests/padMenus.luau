@@ -1,0 +1,331 @@
+-- A player with only a controller can use every window: opening one lands on a button in it, B goes back, the bumpers
+-- change the tab, a list that is drawn again keeps their place, and closing it gives the controller back to the game.
+-- The real Pad module runs here against stand-ins for Roblox.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local roblox = require("@lune/roblox")
+local PadPick = require("../src/shared/PadPick")
+
+local Enum, Vector2 = roblox.Enum, roblox.Vector2
+
+-- Which button: the top left one, never the X in the heading, and the nearest when the picked one went away.
+local spots = {
+	{ x = 700, y = 20, isHead = true },
+	{ x = 300, y = 104, isHead = false },
+	{ x = 100, y = 100, isHead = false },
+	{ x = 100, y = 300, isHead = false },
+}
+assert(PadPick.of(spots) == 3, "a window doesn't start on its first button")
+assert(PadPick.of(spots, { x = 110, y = 290 }) == 4, "a list that is drawn again loses the player's place")
+assert(PadPick.of({ spots[1] }) == 1, "a window with only an X can't be closed")
+assert(PadPick.of({}) == nil, "an empty window has a button")
+assert(PadPick.step(1, -1, 6) == 6 and PadPick.step(6, 1, 6) == 1, "the bumpers stop at the ends")
+
+-- A stand-in for what Pad reads of an instance.
+local KINDS = {
+	Button = { GuiObject = true, GuiButton = true },
+	Frame = { GuiObject = true },
+	Gui = { ScreenGui = true },
+}
+local function make(kind: string, parent: any, x: number?, y: number?): any
+	local item: any = {
+		Visible = true,
+		Enabled = true,
+		Selectable = true,
+		Parent = parent,
+		AbsolutePosition = Vector2.new(x or 0, y or 0),
+		AbsoluteSize = Vector2.new(100, 40),
+		children = {},
+		presses = {},
+		Destroying = { Connect = function() end },
+	}
+	item.Activated = {
+		Connect = function(_, run)
+			table.insert(item.presses, run)
+		end,
+	}
+	function item.IsA(_, name: string)
+		return KINDS[kind][name] == true
+	end
+	function item.GetDescendants()
+		local all = {}
+		for _, child in item.children do
+			table.insert(all, child)
+			for _, below in child:GetDescendants() do
+				table.insert(all, below)
+			end
+		end
+		return all
+	end
+	function item.IsDescendantOf(_, other)
+		local at = item.Parent
+		while at do
+			if at == other then
+				return true
+			end
+			at = at.Parent
+		end
+		return false
+	end
+	function item.FindFirstAncestorWhichIsA()
+		return nil
+	end
+	item.FindFirstAncestorOfClass = item.FindFirstAncestorWhichIsA
+	if parent then
+		table.insert(parent.children, item)
+	end
+	return item
+end
+
+local GuiService: any = { MenuIsOpen = false }
+local bound: { [string]: { run: any, keys: { any } } } = {}
+local beat: (number) -> ()
+local onPad = true
+-- How much bigger the screens are drawn, as on a TV.
+local tvScale = 1
+local services: { [string]: any } = {
+	GuiService = GuiService,
+	ContextActionService = {
+		BindAction = function(_, name, run, _, ...)
+			bound[name] = { run = run, keys = { ... } }
+		end,
+		BindActionAtPriority = function(_, name, run, _, _, ...)
+			bound[name] = { run = run, keys = { ... } }
+		end,
+		UnbindAction = function(_, name)
+			bound[name] = nil
+		end,
+	},
+	RunService = {
+		Heartbeat = {
+			Connect = function(_, run)
+				beat = run
+			end,
+		},
+	},
+	UserInputService = {
+		GetFocusedTextBox = function()
+			return nil
+		end,
+	},
+	ReplicatedStorage = {
+		WaitForChild = function(self, name)
+			return if name == "Shared" then self else name
+		end,
+	},
+}
+local Pad = luau.load(luau.compile(fs.readFile("src/client/Pad.luau")), {
+	debugName = "Pad",
+	environment = {
+		Enum = Enum,
+		Vector2 = Vector2,
+		game = {
+			GetService = function(_, name)
+				return services[name]
+			end,
+		},
+		script = {
+			Parent = {
+				WaitForChild = function(_, name)
+					return name
+				end,
+			},
+		},
+		require = function(name)
+			return if name == "PadPick"
+				then PadPick
+				elseif name == "TvScale" then {
+					at = function(point)
+						return point / tvScale
+					end,
+				}
+				else {
+					onPad = function()
+						return onPad
+					end,
+				}
+		end,
+	},
+})()
+Pad.start()
+
+local function press(key: any)
+	-- The newest action that has the button gets it, as in Roblox.
+	for _, name in { "PadWindow", "PadMenuBack", "PadMenu" } do
+		local action = bound[name]
+		if action and table.find(action.keys, key) then
+			action.run(name, Enum.UserInputState.Begin, { KeyCode = key })
+			return
+		end
+	end
+end
+
+local function window(): any
+	local gui = make("Gui")
+	local frame = make("Frame", gui)
+	frame.Visible = false
+	local head = make("Frame", frame)
+	local close = make("Button", head, 700, 0)
+	Pad.onBack(close, function()
+		frame.Visible = false
+	end)
+	Pad.watch(frame, head, close)
+	return { frame = frame, close = close, first = make("Button", frame, 0, 100), low = make("Button", frame, 0, 300) }
+end
+local shop, reveal = window(), window()
+
+beat(0.02)
+assert(GuiService.SelectedObject == nil, "a button is selected with no window open")
+shop.frame.Visible = true
+beat(0.02)
+assert(GuiService.SelectedObject == shop.first, "opening a window doesn't select its first button")
+assert(table.find(bound.PadWindow.keys, Enum.KeyCode.ButtonR2), "the trigger fires the mech through a window")
+assert(not table.find(bound.PadWindow.keys, Enum.KeyCode.ButtonA), "A no longer presses the selected button")
+
+-- The list is drawn again: the picked button goes, and another one takes its place.
+GuiService.SelectedObject = shop.low
+beat(0.02)
+shop.low.Visible = false
+local again = make("Button", shop.frame, 0, 300)
+GuiService.SelectedObject = nil
+beat(0.02)
+assert(GuiService.SelectedObject == again, "a list that is drawn again jumps back to its top")
+
+-- The bumpers.
+local turned = 0
+Pad.tabs(shop.frame, function(step)
+	turned += step
+end)
+press(Enum.KeyCode.ButtonR1)
+assert(turned == 1, "the right bumper doesn't go to the next tab")
+press(Enum.KeyCode.ButtonL1)
+assert(turned == 0, "the left bumper doesn't go to the tab before")
+
+-- A window in front of another gets the controller, although it was made before or after.
+reveal.frame.Visible = true
+beat(0.02)
+assert(GuiService.SelectedObject == reveal.first, "the window opened last doesn't get the controller")
+press(Enum.KeyCode.ButtonB)
+assert(not reveal.frame.Visible and shop.frame.Visible, "B doesn't close the window in front")
+beat(0.02)
+assert(GuiService.SelectedObject:IsDescendantOf(shop.frame), "the window behind doesn't get the controller back")
+press(Enum.KeyCode.ButtonB)
+beat(0.02)
+assert(not shop.frame.Visible, "B doesn't close the window")
+assert(GuiService.SelectedObject == nil and bound.PadWindow == nil, "a closed window keeps the controller")
+
+-- Roblox selects another button by itself when the selected one goes away, here one of the menu's. After closing a
+-- window that has to end, or the stick moves the selection and the player can't walk.
+local edge = make("Button", make("Gui"), 10, 400)
+shop.frame.Visible = true
+beat(0.02)
+press(Enum.KeyCode.ButtonB)
+GuiService.SelectedObject = edge
+beat(0.02)
+assert(GuiService.SelectedObject == nil, "after B closes a window the player can't walk")
+GuiService.SelectedObject = edge
+beat(0.02)
+assert(GuiService.SelectedObject == nil, "a selection that Roblox makes a moment later stays")
+-- A crate that opens then keeps the button that skips it.
+Pad.keep(edge)
+beat(0.02)
+assert(GuiService.SelectedObject == edge, "a crate can't be skipped after the shop closes")
+GuiService.SelectedObject = nil
+
+-- The same inside a window: another tab starts on its first button, not on whatever Roblox picked.
+Pad.tabs(shop.frame, function()
+	shop.first.Visible = false
+end)
+local card = make("Button", shop.frame, 0, 50)
+shop.frame.Visible = true
+beat(0.02)
+GuiService.SelectedObject = shop.first
+beat(0.02)
+press(Enum.KeyCode.ButtonR1)
+beat(0.02)
+assert(GuiService.SelectedObject == card, "another tab doesn't start on its first button")
+shop.frame.Visible = false
+beat(0.02)
+
+-- A crate's page shows its OPEN button a moment after the card that led there is gone. BACK doesn't keep the selection.
+local page = window()
+page.close.Parent = page.frame -- a page shows BACK below, outside the heading
+page.first.Visible, page.low.Visible = false, false
+page.frame.Visible = true
+beat(0.02)
+assert(GuiService.SelectedObject == page.close, "a window with only its close button selects nothing")
+page.first.Visible = true
+beat(0.02)
+assert(GuiService.SelectedObject == page.first, "a page that fills a moment later stays on BACK")
+page.frame.Visible = false
+beat(0.02)
+
+-- The menu buttons at the edge: left on the D-pad goes there, B goes back to walking.
+local edgeGui, otherGui = make("Gui"), make("Gui")
+local lower, upper = make("Button", edgeGui, 10, 200), make("Button", otherGui, 10, 150)
+Pad.addMenu(lower)
+Pad.addMenu(upper)
+press(Enum.KeyCode.DPadLeft)
+assert(GuiService.SelectedObject == upper, "left on the D-pad doesn't go to the first menu button")
+assert(upper.NextSelectionDown == lower and lower.NextSelectionUp == upper, "the menu buttons aren't joined")
+press(Enum.KeyCode.ButtonB)
+assert(GuiService.SelectedObject == nil, "B doesn't leave the menu buttons")
+
+-- The builder's screen is only a window while its lists are out. B puts them away, and the triggers build again.
+local builderGui = make("Gui")
+local builder = make("Frame", builderGui)
+local bar, card = make("Button", builder, 0, 0), make("Button", builder, 200, 200)
+local isOut = false
+Pad.panel(builder, function()
+	return isOut
+end, function()
+	isOut = false
+end, function()
+	return card
+end)
+beat(0.02)
+assert(bound.PadWindow == nil and GuiService.SelectedObject == nil, "the lists keep the controller while they are away")
+isOut = true
+beat(0.02)
+assert(GuiService.SelectedObject == card and bar.Visible, "the part list doesn't start on a part")
+press(Enum.KeyCode.ButtonB)
+beat(0.02)
+assert(not isOut and bound.PadWindow == nil, "B doesn't put the lists away")
+
+-- A TV draws everything bigger, so two buttons on one line are further apart in pixels there.
+tvScale = 3
+local bigGui = make("Gui")
+local big = make("Frame", bigGui)
+Pad.watch(big, nil, make("Button", big, 700, 0))
+big.GetDescendants()[1].Visible = false
+make("Button", big, 300, 100)
+local leftmost = make("Button", big, 0, 130)
+beat(0.02)
+assert(GuiService.SelectedObject == leftmost, "on a TV a window doesn't start at the left of its first line")
+big.Visible = false
+beat(0.02)
+tvScale = 1
+
+-- With a mouse nothing gets selected.
+onPad = false
+shop.frame.Visible = true
+beat(0.02)
+assert(GuiService.SelectedObject == nil, "a mouse player gets a selected button")
+
+-- Every window answers B: its close button goes through Pad.
+for _, name in fs.readDir("src/client") do
+	local source = fs.readFile(`src/client/{name}`)
+	if string.find(source, "HangarMenu.create(", 1, true) and name ~= "HangarMenu.luau" then
+		local answers = string.find(source, "Pad.onBack(menu.close", 1, true)
+		-- Invite has no window of its own: its button opens Roblox's.
+		assert(answers or name == "InviteButton.luau", `B does nothing in {name}`)
+	end
+	for list in string.gmatch(source, 'local (%w+) = Instance%.new%("ScrollingFrame"%)') do
+		assert(
+			string.find(source, `{list}.Selectable = `, 1, true),
+			`a controller stops on the list "{list}" of {name} instead of its buttons`
+		)
+	end
+end
+
+print("ok: a controller can use the windows")

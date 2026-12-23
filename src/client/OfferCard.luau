@@ -10,6 +10,7 @@ local BuyButton = require(script.Parent:WaitForChild("BuyButton"))
 local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
 local UiImages = require(script.Parent:WaitForChild("UiImages"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local OfferCard = {}
 
@@ -209,7 +210,7 @@ function OfferCard.create(parent: Instance, order: number): Offer
 	local rows, isPlated = 1, false
 	local small, big: string? = nil, nil
 	local function fit()
-		local size = button.AbsoluteSize
+		local size = TvScale.size(button)
 		name.TextSize = math.max(math.floor(math.min(size.X * 0.15, size.Y * 0.12)), 12)
 		price.TextSize = math.max(math.floor(math.min(size.Y * FOOT * 0.62, size.X * 0.2)), 14)
 		if words then

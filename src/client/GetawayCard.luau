@@ -13,6 +13,7 @@ local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local PadKeys = require(script.Parent:WaitForChild("PadKeys"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local GetawayCard = {}
 
@@ -67,6 +68,7 @@ end
 function GetawayCard.start()
 	local player = Players.LocalPlayer
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = "GetawayCard"
 	gui.ResetOnSpawn = false
 	local card = ShopUi.panel(gui)
@@ -103,7 +105,8 @@ function GetawayCard.start()
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	local function place()
-		local isSmall = math.min(gui.AbsoluteSize.X, gui.AbsoluteSize.Y) < SMALL
+		local screen = TvScale.size(gui)
+		local isSmall = math.min(screen.X, screen.Y) < SMALL
 		local pad, button = if isSmall then 10 else 16, if isSmall then 68 else 110
 		card.Size = UDim2.fromOffset(if isSmall then 330 else 480, if isSmall then 60 else 84)
 		title.TextSize, status.TextSize = if isSmall then 16 else 23, if isSmall then 12 else 16
