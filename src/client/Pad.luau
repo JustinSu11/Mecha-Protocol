@@ -40,6 +40,9 @@ local last: Vector2? = nil
 local scrolling = 0
 -- The button that was selected last, to see that it went away. Roblox then selects any other one by itself.
 local held: GuiObject? = nil
+-- Until when a heading's button, picked for want of another, gives way to one that shows up a moment later.
+local settleUntil = 0
+local SETTLE = 0.5
 -- What a scene without a window selected on purpose, and until when any other selection is Roblox's own.
 local kept: GuiObject? = nil
 local clearUntil = 0
@@ -116,6 +119,11 @@ local function enter(window: Window, near: Vector2?)
 	local from = near and TvScale.at(near)
 	local pick = PadPick.of(spots, if from then { x = from.X, y = from.Y } else nil)
 	if pick then
+		if spots[pick].isHead and buttons[pick] ~= held then
+			settleUntil = os.clock() + SETTLE
+		elseif not spots[pick].isHead then
+			settleUntil = 0
+		end
 		choose(buttons[pick])
 	end
 end
@@ -347,7 +355,8 @@ local function step(seconds: number)
 	end
 	local selected = GuiService.SelectedObject
 	local isGone = held ~= nil and not isShown(held)
-	if selected and not isGone and selected:IsDescendantOf(open.frame) and isShown(selected) then
+	local isSettling = selected == held and os.clock() < settleUntil
+	if selected and not isGone and not isSettling and selected:IsDescendantOf(open.frame) and isShown(selected) then
 		held, last = selected, middle(selected)
 	else
 		enter(open, last)

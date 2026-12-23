@@ -247,6 +247,18 @@ assert(GuiService.SelectedObject == card, "another tab doesn't start on its firs
 shop.frame.Visible = false
 beat(0.02)
 
+-- A crate's page shows its OPEN button a moment after the card that led there is gone. BACK doesn't keep the selection.
+local page = window()
+page.first.Visible, page.low.Visible = false, false
+page.frame.Visible = true
+beat(0.02)
+assert(GuiService.SelectedObject == page.close, "a window with only its close button selects nothing")
+page.first.Visible = true
+beat(0.02)
+assert(GuiService.SelectedObject == page.first, "a page that fills a moment later stays on BACK")
+page.frame.Visible = false
+beat(0.02)
+
 -- The menu buttons at the edge: left on the D-pad goes there, B goes back to walking.
 local edgeGui, otherGui = make("Gui"), make("Gui")
 local lower, upper = make("Button", edgeGui, 10, 200), make("Button", otherGui, 10, 150)

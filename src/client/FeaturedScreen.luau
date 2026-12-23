@@ -32,6 +32,7 @@ local REFRESH_EVERY = 0.2
 -- it takes the place of the last deal.
 -- The deal's clock with its words and alone, in pixels.
 local TIMER_WIDTH, CLOCK_WIDTH = 200, 110
+local BUY_WIDTH, CRATES_WIDTH = 84, 150
 local SIDE_CARDS = 4
 -- From this width the big card and the small ones sit side by side. Below it they stack.
 local SIDE_BY_SIDE = 720
@@ -135,7 +136,6 @@ function FeaturedScreen.start()
 	local actionRow = Ui.list(actions, 10, true)
 	actionRow.VerticalAlignment = Enum.VerticalAlignment.Center
 	local heroButton = Ui.button(actions, "", 1)
-	heroButton.AutomaticSize = Enum.AutomaticSize.X
 	heroButton.TextWrapped = false
 	Ui.pad(heroButton, 18, 0)
 	-- Scarcity: when the deal runs out.
@@ -194,7 +194,7 @@ function FeaturedScreen.start()
 		heroName.Size = if isShort then UDim2.new(0.6, 0, 0, 30) else UDim2.new(1, 0, 0, 44)
 		local button = if isShort then 44 else 56
 		actions.Size = UDim2.new(1, 0, 0, button)
-		heroButton.Size = UDim2.fromOffset(0, button)
+		heroButton.Size = UDim2.fromOffset(heroButton.Size.X.Offset, button)
 		heroButton.TextSize = if isShort then 18 else 22
 		if isWide then
 			top.Size = UDim2.new(1, 0, 0, sideHeight)
@@ -212,11 +212,16 @@ function FeaturedScreen.start()
 	panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
 	place()
 
-	-- Beside a wide button only the time fits, as on a TV.
+	-- Its width is set, because a buy button that sizes itself to its text grows with its plate on a TV.
+	local function setHero(text: string, width: number)
+		heroButton.Text = text
+		heroButton.Size = UDim2.fromOffset(width, heroButton.Size.Y.Offset)
+	end
+	-- In a narrow card only the time fits beside the button.
 	local function showClock(lead: string, clock: string)
-		local room = TvScale.size(actions).X - TvScale.size(heroButton).X - 10
+		local room = TvScale.size(actions).X - heroButton.Size.X.Offset - 10
 		local isFull = room >= TIMER_WIDTH
-		timer.Size = UDim2.fromOffset(math.clamp(room, 0, if isFull then TIMER_WIDTH else CLOCK_WIDTH), 40)
+		timer.Size = UDim2.fromOffset(if isFull then TIMER_WIDTH else CLOCK_WIDTH, 40)
 		timer.Text = `{if isFull then lead .. " " else ""}<font color="#eef1f5">{clock}</font>`
 	end
 
@@ -253,7 +258,7 @@ function FeaturedScreen.start()
 			heroName.Text = part.name
 			heroLine.Text = PartInfo.short(deal.id)
 			heroPrice.Text = `<s>{UiText.number(deal.normal)}</s>  {UiText.number(deal.price)} SCRAP`
-			heroButton.Text = "Buy"
+			setHero("Buy", BUY_WIDTH)
 			Ui.tintBuy(heroButton, deal.price)
 			showClock("Ends in", clock)
 			heroView.Visible, rays.Visible = true, true
@@ -266,7 +271,7 @@ function FeaturedScreen.start()
 			heroName.Text = if #offers > 0 then "You bought every deal" else "Loading deals"
 			heroLine.Text = "New stock comes every day."
 			heroPrice.Text = ""
-			heroButton.Text = "See crates"
+			setHero("See crates", CRATES_WIDTH)
 			Ui.tint(heroButton, "Plain")
 			showClock("New stock in", clock)
 			heroView.Visible, rays.Visible = false, false
