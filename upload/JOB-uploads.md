@@ -26,7 +26,9 @@ Order (plugin, batch name):
 20. `upload/low/loose1.rbxmx`, `loose1`: 4 models, 21 meshes (SalvageSeeker, MilitaryMissile, MilitarySeeker, MilitaryDrone again: the buckles and lifting eyes you saw floating now touch). Right after `fans1`. Their IDs replace the ones from lowspecial1 and lowspecial2.
 21. `upload/guns/MechaGuns9c.rbxmx`, `guns9c`: 4 models, 26 meshes (WarlordMachineGun and its Full, tier 7; SalvageFist and SalvageFistLeft again with a new number). Passed the review. **Before guns9b**, right after `loose1`. Its IDs of SalvageFist replace the ones from guns9a.
 22. `upload/specials/last2.rbxmx`, `last2`: 4 models, 24 meshes (CataclysmMissile and ExtinctionDrone of tier 9 and 10 with their Full, never had a model). **Only after the 9:35 PM sync and only on my word**, because CataclysmMissile is still with the reviewer.
-21. Then `git fetch` this branch and take what is new.
+23. `upload/specials/last3.rbxmx`, `last3`: 4 models, 24 meshes (ForbiddenSeeker and ForbiddenRepairBeam of tier 12 with their Full). Passed the review on 12-22 at 9:41 PM San Diego. Right after guns9b. They have old meshes with the same names in models/assets.json, so none of the 24 may be skipped.
+24. `upload/guns/MechaGuns9d.rbxmx`, `guns9d`: 2 models, 12 meshes (ForbiddenBlade and its Full, never had a model), see JOB-guns9d.md. **Only on my word**, it is still with the reviewer.
+25. Then `git fetch` this branch and take what is new.
 
 **Open the shared place only when you are told that it is free.** The swap has it from 8:14 PM on.
 
