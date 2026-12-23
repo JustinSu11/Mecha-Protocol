@@ -13,6 +13,7 @@ local GridFit = require(Shared:WaitForChild("GridFit"))
 local HeldParts = require(Shared:WaitForChild("HeldParts"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local Products = require(Shared:WaitForChild("Products"))
+local TextColor = require(Shared:WaitForChild("TextColor"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
@@ -36,7 +37,7 @@ local REFRESH_EVERY = 0.2
 local ORDER = { "Rustbox", "Lockbox", "Warden", "Doomsday", "Contraband", "Kingpin" }
 local SMALL_ROW = 32
 -- The room for a chance in such a row, and the narrowest list where the longest name still fits with its grade behind it.
-local CHANCE_WIDTH, NAMES_WIDTH = 64, 270
+local CHANCE_WIDTH, NAMES_WIDTH = 54, 260
 -- The most ways to buy one Robux crate, such as 1, 5 or 10 at once.
 local MOST_OFFERS = 3
 -- The names of the smaller sizes. The biggest has the red BEST ribbon and says how many it holds.
@@ -302,7 +303,9 @@ function CrateScreen.start()
 				row.button.AutoButtonColor = false
 				row.button.Size = UDim2.new(1, 0, 0, SMALL_ROW)
 				row.title.TextSize = 15
-				row.title.TextColor3 = Ui.gradeColor(part.grade)
+				row.title.TextColor3 = Color3.fromHex(
+					TextColor.on(Grades.colors[part.grade], Ui.colors.bone:ToHex(), Ui.colors.plate:ToHex())
+				)
 				row.stripe.BackgroundColor3 = Ui.gradeColor(part.grade)
 				row.value.TextColor3 = Ui.colors.bone
 				-- On a small phone the grade is only in the color, because the name matters more.
