@@ -2,7 +2,7 @@
 
 One Studio window on this PC opens the shared place and uploads every group's meshes there, one group after another. Upload only: save nothing, change nothing in the place, never publish, never restore a version, never use "Download a Copy". Leave plugins alone that are not from these groups. Another open window with the shared place makes Roblox close the first one, so check before opening. If somebody else has it open, wait and say so.
 
-**Only tier 7 and up** (Warlord, Colossus, Cataclysm, Extinction, God, Forbidden). Justin turned down the remakes of tiers 1 to 6.
+**Tier 7 and up** (Warlord, Colossus, Cataclysm, Extinction, God, Forbidden): items 1 to 10, all done. **Tiers 1 to 6: only the plain models under `upload/low/`**, in the look Justin approved on 2026-12-23 at 03:24 UTC ("Yeah those low tiers above look good"). Every part in there passed the review. The older remakes of tiers 1 to 6 stay out.
 Order (plugin, batch name):
 1. `upload/guns/MechaGuns7a.rbxmx`, `guns7a`: 144 meshes.
 2. `upload/guns/MechaGuns7b.rbxmx`, `guns7b`: 96 meshes.
@@ -14,9 +14,12 @@ Order (plugin, batch name):
 8. `upload/movement/hover4.rbxmx`, `hover4`: 4 parts, 8 models, 48 meshes.
 9. `upload/movement/MechaRemakes9.rbxmx`, `remake9`: 52 meshes, see `upload/movement/JOB-6.md`.
 10. `upload/defense/MechaLegs8.rbxmx`, `legs8`: 16 models, 200 meshes, eight legs of tier 8 and up that passed the review. Run it as early as possible, before 8:20 PM.
-11. Then `git fetch` this branch and take what is new.
+11. `upload/low/lowspecial1.rbxmx`, `lowspecial1`: 16 models, 86 different meshes.
+12. `upload/low/MechaLow1a.rbxmx`, `low1a`: 12 models, 60 meshes.
+13. `upload/low/MechaLow1b.rbxmx`, `low1b`: 12 models, 60 meshes.
+14. Then `git fetch` this branch and take what is new.
 
-**Close the shared place by 8:20 PM San Diego time (04:20 UTC), between two packages.** Another job needs it alone for about 30 minutes. Wait until you are told that it is free.
+**Close the shared place by 8:20 PM San Diego time (04:20 UTC), between two packages. Start no package after 8:14 PM; if one is still running at 8:20 PM, close anyway, it goes on where it stopped later.** Another job needs it alone for about 30 minutes. Wait until you are told that it is free.
 
 For each group:
 - Take the last group's plugin out of the Plugins folder, put this one in, restart Studio with the shared place open and wait for "every mesh is uploaded".
