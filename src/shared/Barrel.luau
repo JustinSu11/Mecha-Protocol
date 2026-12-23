@@ -3,6 +3,7 @@
 local Aim = require("./Aim")
 local Drift = require("./Drift")
 local Parts = require("./Parts")
+local Punch = require("./Punch")
 local Styles = require("./Styles")
 
 local Barrel = {}
@@ -120,7 +121,8 @@ local MOUTHS: { [string]: Vector3 } = {
 local LEAN = math.rad(28)
 
 -- The guns whose model is held on both sides, so it can hang either way up.
-local HELD_ON_BOTH_SIDES = { Railgun = true, Scattergun = true, Launcher = true }
+-- An arm for the left has a model of its own, which is made for the same half turn.
+local HELD_ON_BOTH_SIDES = { Railgun = true, Scattergun = true, Launcher = true, Fist = true }
 
 -- How far the model of a gun turns around its own barrel to stand upright, in the space of its block. `frame` is where the
 -- block goes on a mech that stands upright. Every gun is mounted by its left side, so without this it hangs upside
@@ -429,12 +431,23 @@ function Barrel.isPunch(gun: BasePart?): boolean
 	return part ~= nil and part.gun ~= nil and part.gun.punch == true
 end
 
+-- Where a gun turns: its middle, or the shoulder of an arm. A punch reaches as far as its range from here.
+function Barrel.base(gun: BasePart): Vector3
+	if not Barrel.isPunch(gun) then
+		return gun.Position
+	end
+	local roll, at = gun:GetAttribute("Roll"), Punch.JOINTS.shoulder
+	local upright = CFrame.Angles(0, 0, if typeof(roll) == "number" then math.rad(roll) else 0)
+	return gun.CFrame * upright * Vector3.new(at.x, at.y, at.z)
+end
+
 -- Returns nothing if the gun can't turn that far, or if it would turn its barrel into another part of the mech.
 -- A mortar only looks to the side: its shells leave upward, so the part next to it isn't in the way.
 -- A drone also holds its fire while its barrel touches a part, because it can float right next to one.
 function Barrel.muzzle(mech: Model, gun: BasePart, target: Vector3): Vector3?
 	local reach = gun:GetAttribute("Reach")
-	local path = target - gun.Position
+	local base = Barrel.base(gun)
+	local path = target - base
 	if typeof(reach) ~= "number" or path.Magnitude < 1 then
 		return nil
 	end
@@ -442,7 +455,7 @@ function Barrel.muzzle(mech: Model, gun: BasePart, target: Vector3): Vector3?
 	if not Aim.within(straightness, reach) then
 		return nil
 	end
-	local muzzle = gun.Position + path.Unit * gun.Size.Z / 2
+	local muzzle = base + path.Unit * gun.Size.Z / 2
 	local own = Parts.list[gun.Name]
 	local floats = own ~= nil and own.gap ~= nil
 	local lobs = own ~= nil and own.gun ~= nil and own.gun.lob ~= nil

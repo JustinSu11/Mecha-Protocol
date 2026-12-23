@@ -12,11 +12,12 @@ import sys
 
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from kit.fine import close_up  # noqa: E402
 from kit.grades import LOOKS  # noqa: E402
+from kit.kit import ARM, LEG  # noqa: E402
 from kit.remake import row  # noqa: E402
 
 VIEWS = {
@@ -211,6 +212,18 @@ def export(out, folder, name):
     )
 
 
+def export_arm(out, name, objects):
+    """An arm, and its mirror image for the left side of a mech."""
+    export(out, "parts", name)
+    ending = "Full" if name.endswith("Full") else ""
+    for last in (False, True):
+        for o in objects:
+            o.data.transform(Matrix.Scale(-1, 4, (1, 0, 0)))
+            o.data.flip_normals()
+        if not last:
+            export(out, "parts", name.removesuffix(ending) + "Left" + ending)
+
+
 def without_bits(data):
     """The same mesh without its tiniest loose bits and without what is marked as an ornament. One made of nothing else keeps them."""
     # Only there after bpy, when Blender runs as a Python module.
@@ -310,7 +323,7 @@ def shadows(objects):
     pieces = {}
     for o in objects:
         name = o.name.split(".")[-1]
-        pieces.setdefault(name if name in ("Thigh", "Shin", "Foot") else "", []).append(o)
+        pieces.setdefault(name if name in (*LEG, *ARM) else "", []).append(o)
     for piece in pieces.values():
         seen = {o: np.stack([outline(o, axis) for axis in range(3)]) for o in piece}
         whole, have = np.any(list(seen.values()), axis=0), np.zeros((3, 180, 180), bool)
@@ -385,7 +398,8 @@ def main():
         thinner(objects, module.PLAIN, getattr(part, "rows", {}))
         counts = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objects}
         print("KIT", name, "plain", sum(counts.values()), counts)
-    export(out, "parts", name)
+    save = export_arm if name.endswith("Fist") else lambda out, name, _objects: export(out, "parts", name)
+    save(out, name, objects)
     for o, data in zip(objects, whole, strict=True):
         o.data = data
     if hasattr(module, "PLAIN") or hasattr(module, "FINE"):
@@ -397,7 +411,7 @@ def main():
                 close_up(o, *fine)
         counts = {o.name: len(o.data.polygons) for o in objects}
         print("KIT", name, "full", sum(counts.values()), counts)
-        export(out, "parts", f"{name}Full")
+        save(out, f"{name}Full", objects)
     if "check" not in sys.argv:
         render(objects, part.size, name, out)
     for effect, make in getattr(module, "EFFECTS", {}).items():

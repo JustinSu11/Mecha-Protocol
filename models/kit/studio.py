@@ -30,6 +30,7 @@ CRATES = {
 TYPES = {5126: "f", 5125: "I", 5123: "H", 5121: "B"}
 # The pieces of a leg, as in kit.py. They bend, but they don't roll.
 LEG = ("Thigh", "Shin", "Foot")
+ARM = ("Upper", "Fore", "Hand")  # the same for a punching arm
 # The pieces that the scene of a part moves, as in kit.py.
 LOOSE = ("HaloA", "HaloB", "LawA", "LawB", "LampA", "LampB", "Slide")
 # The fan of a hover pad. src/client/Walk.luau spins it.
@@ -154,7 +155,7 @@ def meshes_of(path):
             found[-1]["belt"] = {"at": pivot, "back": back, "slide": round(slide, 4), "turn": round(turn, 5), "pitch": round(pitch, 4)}
         if joints:
             found[-1]["bones"], found[-1]["w"] = bones_of(gltf, accessor, node["skin"], middle, faces, corners, joints, weights)
-        if "." in channel and channel.split(".")[1] not in (*LEG, *LOOSE, *BELT, SCENE, FORK, FAN):
+        if "." in channel and channel.split(".")[1] not in (*LEG, *ARM, *LOOSE, *BELT, SCENE, FORK, FAN):
             # A piece that turns, such as Primary.Wheels1. This is how far across it is from its axle's end.
             found[-1]["roller"] = round(extras.get("roller") or max(high[1] - low[1], high[2] - low[2]), 3)
     return found
@@ -255,7 +256,7 @@ def main():
         if file.endswith(".glb"):
             name = file[:-4]
             part = model(name, meshes_of(os.path.join(folder, file)), assets)
-            [muzzle] = constants(name.removesuffix(FULL), ("MUZZLE",))
+            [muzzle] = constants(name.removesuffix(FULL).removesuffix("Left"), ("MUZZLE",))
             if muzzle:
                 part["muzzle"] = to_gltf(muzzle)
             write(jobs, name, {"part": part})

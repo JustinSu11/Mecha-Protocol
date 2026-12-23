@@ -43,7 +43,12 @@ Each has 6 meshes. The [Studio notes on the parts made from scratch](from-scratc
 - Their effects are in the `Remake...` files for cannons, machine guns, flak guns, blades and the two Forbidden guns in `src/shared/`.
 - **Two parts reach past their block:** the ring of World-Breaker (`ForbiddenCannon`) by up to 3.8 studs, and the masks of Endless Scream (`ForbiddenMachineGun`) by up to 3.2. Pressed into the block, they lost their outline. This is Claude's choice.
 - **What stands still in the game:** the saw chain of the Sawmill and the chain of darts of the Arrow Storm, because each part has 6 meshes and a piece may not jump back.
-- **Not done:** the new punching arms wait for the code that makes them punch.
+
+**The punching arms** of grade 7 to 12 are the fists of those grades, remade as whole arms with a shoulder, an elbow and a hand. Justin approved the Meteor arm (`ExtinctionFist`) on 2026-12-22, and the review loop passed the other five.
+
+- An arm has 10 to 15 meshes, named after the piece they bend with, such as `Primary.Fore`. `build.py` also writes `<ID>Left` and `<ID>LeftFull`, the mirror image for the left side of a mech.
+- **The effect bends too.** `hangs` in a scene says on which piece something sits, and `ShowpieceKit.mirror` turns the scene around for the left arm.
+- **Not done:** no arm was seen in Studio yet, and the frame rate with 32 mechs with two arms each isn't measured.
 
 The [ram plates, shields, EMP and blink parts](remakes-defense.md) have a page of their own.
 

@@ -63,6 +63,9 @@ local function thing(class: string): any
 	function methods.Emit(_, count)
 		self.emitted = (self.emitted or 0) + count
 	end
+	function methods.ClearAllChildren()
+		table.clear(self.children)
+	end
 	function methods.Destroy(object)
 		object.Parent = nil
 	end
@@ -265,6 +268,10 @@ function ShowpieceStage.new()
 			table.clear(stage.laid)
 		end,
 	}
+	-- Nothing in these tests hangs on the left side of a mech, except a block that says so.
+	modules.FullSkin.isLeft = function(block)
+		return block.isLeft == true
+	end
 	-- The parts in these tests aren't painted.
 	modules.FullSkin.paintLike = function() end
 	modules.Showpieces = stage.load("Showpieces")

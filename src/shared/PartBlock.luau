@@ -2,6 +2,7 @@
 -- Makes one part as it looks in the world and in the builder: a block from the part list, with its model on top.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local ArmSkin = require("./ArmSkin")
 local Barrel = require("./Barrel")
 local Chassis = require("./Chassis")
 local EffectColor = require("./EffectColor")
@@ -257,13 +258,22 @@ local function addShape(block: BasePart, pieces: { ShapePieces.Piece })
 	block.Transparency = 1
 end
 
--- A part without its own model yet borrows the one of its first design, or else the Junk one.
-local function templateOf(id: string): Model?
+-- A part without its own model yet borrows the one of its first design, or else the Junk one. The arms on the left of a
+-- mech have models of their own, because a part can't be flipped: those of the right with `Left` after their name.
+local function templateOf(id: string, isLeft: boolean?): Model?
 	-- Cubes stay plain blocks, so that they can be joined and the pattern starts at their edge.
 	if Parts.block[id] and (Parts.shape[id] == "JunkCube" or Parts.shape[id] == "JunkFrame") then
 		return nil
 	end
 	local models = ReplicatedStorage:FindFirstChild("PartModels")
+	local job = Parts.jobs[id]
+	if models and isLeft then
+		local fullLeft = if RunService:IsClient() then models:FindFirstChild(`{id}Left{Upright.FULL}`) else nil
+		local left = fullLeft or models:FindFirstChild(`{id}Left`) or models:FindFirstChild(`Junk{job}Left`)
+		if left and left:IsA("Model") then
+			return left
+		end
+	end
 	-- The builder and the shop show showpieces in full. In a fight, src/client/FullSkin.luau does that up close.
 	local full = models and models:FindFirstChild(id .. Upright.FULL)
 	local template = if full and RunService:IsClient()
@@ -272,7 +282,7 @@ local function templateOf(id: string): Model?
 			and (
 				models:FindFirstChild(Parts.shape[id] or id)
 				or models:FindFirstChild(Parts.first[id])
-				or models:FindFirstChild(`Junk{Parts.jobs[id]}`)
+				or models:FindFirstChild(`Junk{job}`)
 			)
 	return if template and template:IsA("Model") then template else nil
 end
@@ -372,7 +382,10 @@ end
 
 -- The model is only a skin. The block is what gets hit.
 local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: number?)
-	local template = templateOf(id)
+	local roll = block:GetAttribute("Roll")
+	local isArm = Parts.jobs[id] == "Fist"
+	-- An arm hangs from the left of a mech by the half turn that `MechLayout.gridSpot` gives it there.
+	local template = templateOf(id, isArm and roll == 180)
 	if not template then
 		local shape = Parts.list[id].shape
 		local pieces = shape and ShapePieces.of(shape)
@@ -407,7 +420,6 @@ local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: n
 	joint.Name = "SkinJoint"
 	joint.Part0 = block
 	joint.Part1 = root
-	local roll = block:GetAttribute("Roll")
 	if typeof(roll) == "number" then
 		joint.C0 = CFrame.Angles(0, 0, math.rad(roll))
 		skin:PivotTo(block.CFrame * joint.C0)
@@ -420,6 +432,8 @@ local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: n
 	joint.Parent = block
 	if LegSkin.JOBS[Parts.jobs[id]] then
 		LegSkin.split(block, skin, root, Parts.jobs[id])
+	elseif isArm then
+		ArmSkin.split(block, skin, root)
 	elseif not (SPINS[Parts.jobs[id]] and freeSpinners(block, skin, root)) then
 		local own = ShowpieceScenes[id]
 		if own and own.meshes then

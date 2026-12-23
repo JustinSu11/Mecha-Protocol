@@ -334,6 +334,12 @@ local function addGlass(look: ShowpieceKit.Glass, colors: ShowpieceKit.Colors, h
 	made.Parent = holder
 end
 
+-- The scene of this block. An arm on the left of a mech has the mirror image of the one on the right.
+local function sceneOf(block: BasePart, skin: Model): ShowpieceKit.Scene?
+	local scene = ShowpieceScenes[block.Name]
+	return if scene and FullSkin.isLeft(block, skin) then ShowpieceKit.mirror(scene) else scene
+end
+
 -- Puts the scene on a part. It moves only while it is in `shown`.
 local function build(
 	block: BasePart,
@@ -362,6 +368,27 @@ local function build(
 	local weld = Instance.new("Weld")
 	weld.Part0, weld.Part1, weld.C0 = follows, holder, at
 	weld.Parent = holder
+	-- Some of an arm's effects hang on another piece of it, so each piece gets a holder of its own.
+	local holders: { [string]: Part } = {}
+	local function holderFor(hangs: string?): Part
+		if not hangs or hangs == scene.hangs then
+			return holder
+		end
+		local known, piece = holders[hangs], block:FindFirstChild(hangs)
+		local to = if piece and piece:IsA("BasePart") then piece else near.skin.PrimaryPart
+		if known or not to then
+			return known or holder
+		end
+		local made = holder:Clone()
+		made:ClearAllChildren()
+		made.CFrame = to.CFrame * at
+		local joint = Instance.new("Weld")
+		joint.Part0, joint.Part1, joint.C0 = to, made, at
+		joint.Parent = made
+		made.Parent = holder
+		holders[hangs] = made
+		return made
+	end
 	local glowing: { [BasePart]: Color3 } = {}
 	local folder = cover.skin:FindFirstChild("Glow")
 	for _, item in if folder then folder:GetDescendants() else {} do
@@ -372,30 +399,30 @@ local function build(
 	local air: { Placed<ShowpieceKit.Air, ParticleEmitter> } = {}
 	for _, look in scene.air do
 		if look.light or not near.isLight then
-			local spot = spotAt(look.at, holder)
+			local spot = spotAt(look.at, holderFor(look.hangs))
 			table.insert(air, { look = look, made = airOf(look, colors, spot), spot = spot })
 		end
 	end
 	local bands: { Band } = {}
 	for _, look in scene.bands or {} do
 		if look.light or not near.isLight then
-			table.insert(bands, bandOf(look, colors, holder))
+			table.insert(bands, bandOf(look, colors, holderFor(look.hangs)))
 		end
 	end
 	local lamps: { Placed<ShowpieceKit.Lamp, Light> } = {}
 	for _, look in if near.isLight then {} else scene.lamps do
-		local spot = spotAt(look.at, holder)
+		local spot = spotAt(look.at, holderFor(look.hangs))
 		table.insert(lamps, { look = look, made = lampOf(look, colors, spot), spot = spot })
 	end
 	local beams: { Beam } = {}
 	for _, look in scene.rings or {} do
 		if look.light or not near.isLight then
-			addRing(look, colors, holder, beams)
+			addRing(look, colors, holderFor(look.hangs), beams)
 		end
 	end
 	for _, look in scene.lines or {} do
 		if look.light or not near.isLight then
-			addLine(look, colors, holder, beams)
+			addLine(look, colors, holderFor(look.hangs), beams)
 		end
 	end
 	local fading: { BasePart } = {}
@@ -577,7 +604,7 @@ local function refresh(mechs: Instance)
 		end
 	end
 	for block, want in wanted do
-		local scene = ShowpieceScenes[block.Name]
+		local scene = sceneOf(block, want.skin)
 		if scene and not shown[block] then
 			add(block, want, scene)
 		end
@@ -587,7 +614,8 @@ end
 -- Puts the scene on a part that is in no fight, such as in the builder. It rests, and stays until the part goes. Returns whether
 -- the part has one.
 function ShowpiecePlayer.dress(block: BasePart, isLight: boolean): boolean
-	local scene, skin = ShowpieceScenes[block.Name], block:FindFirstChild("Skin")
+	local skin = block:FindFirstChild("Skin")
+	local scene = if skin and skin:IsA("Model") then sceneOf(block, skin) else nil
 	if not scene or not skin or not skin:IsA("Model") or not Showpieces.isReady(block.Name) then
 		return false
 	end

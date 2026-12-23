@@ -271,6 +271,26 @@ local function walkLeg(colors: Colors, streams: { Stream }, isFull: boolean): Au
 	}
 end
 
+-- Behind the forearm of an arm that hangs, smaller toward its elbow.
+local FOREARM_SHARDS: { Shard } = {
+	{ middle = { 0, -12, 17 }, size = { 2.2, 4, 1.3 }, lean = 10 },
+	{ middle = { 0.5, -6, 19.5 }, size = { 1.7, 3.2, 1 }, lean = -8 },
+	{ middle = { -0.4, -0.5, 21 }, size = { 1.2, 2.4, 0.8 }, lean = 12 },
+}
+
+-- The aura of a punching arm: flames up the forearm from the wrist to the elbow, so they trail behind a punch.
+local function forearm(colors: Colors, streams: { Stream }, isFull: boolean): Aura
+	return {
+		follow = "Fore",
+		middle = { 0, -5, 5 },
+		size = { 10, 24, 8 },
+		lean = 0,
+		streams = streams,
+		glow = { color = colors.body, reach = if isFull then 40 else 24, bright = if isFull then 3 else 1.5 },
+		shards = if isFull then FOREARM_SHARDS else {},
+	}
+end
+
 local function stream(layer: number, color: { number }, move: Sets.Move, scale: number, calm: Calm): Stream
 	return {
 		layer = layer,
@@ -342,6 +362,7 @@ local SHAPES: { [string]: { fit: (Colors, { Stream }, boolean) -> Aura, scale: n
 	Railgun = { fit = gun, scale = 0.72 },
 	Scattergun = { fit = housing, scale = 0.6 },
 	Launcher = { fit = launcher, scale = 0.75 },
+	Fist = { fit = forearm, scale = 0.9 },
 	Mortar = { fit = mortar, scale = 0.6 },
 }
 

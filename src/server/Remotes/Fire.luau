@@ -32,6 +32,9 @@ function Fire.start(mechOf: (Player) -> Model?)
 	local spills = Instance.new("UnreliableRemoteEvent")
 	spills.Name = "Spills"
 	spills.Parent = ReplicatedStorage
+	Weapons.onPunch(function(shot: Barrel.Shot)
+		Fire.show({ shot })
+	end)
 	Weapons.onSpill(function(gun: BasePart, at: Vector3, soaked: number)
 		spills:FireAllClients(gun, at, soaked)
 	end)

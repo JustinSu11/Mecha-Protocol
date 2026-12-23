@@ -202,3 +202,12 @@ def hoop(p, channel, start, end, inner, outer, cut=0.16, sides=48):
 def across(a):
     """The directions out of a barrel and around it at this angle."""
     return Vector((math.cos(a), 0, math.sin(a))), Vector((-math.sin(a), 0, math.cos(a)))
+
+
+def merge(p, channel, into):
+    """Puts one channel into another one."""
+    mesh = bpy.data.meshes.new("merged")
+    p.mesh[channel].to_mesh(mesh)
+    p.mesh[into].from_mesh(mesh)
+    p.mesh[channel].clear()
+    bpy.data.meshes.remove(mesh)
