@@ -1,0 +1,10 @@
+ForbiddenMachineGun
+ForbiddenMachineGunFull
+GodBlade
+GodBladeFull
+GodMachineGun
+GodMachineGunFull
+WarlordBlade
+WarlordBladeFull
+WarlordCannon
+WarlordCannonFull
