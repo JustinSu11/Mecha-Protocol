@@ -35,6 +35,8 @@ local LAYERS = (TOP - LOW) // CELL
 local CLOCK = 7.95
 -- How bright the moon shines.
 local MOON = 2.6
+-- The colors of the night over the arena: in the shade, outdoors, and what the moon adds.
+local AMBIENT, OUTDOOR, SHIFT = hex("1B2542"), hex("26345C"), hex("3C5CB0")
 -- How see-through the lines of the dome are.
 local RIBS = 0.7
 -- How long `prepare` works before it waits for the next frame, in seconds. One job more may run over it.
@@ -618,9 +620,10 @@ local function light(undo: { () -> () }): ((name: "High" | "Night") -> (), (stop
 	local function signal(property: string): RBXScriptSignal
 		return Lighting:GetPropertyChangedSignal(property)
 	end
-	local function color(property: string, read: () -> Color3, write: (Color3) -> (), value: Color3)
-		local _, release = hold(signal(property), read, write, value)
+	local function color(property: string, read: () -> Color3, write: (Color3) -> (), value: Color3): (Color3) -> ()
+		local change, release = hold(signal(property), read, write, value)
 		table.insert(undo, release)
+		return change
 	end
 	local function number(property: string, read: () -> number, write: (number) -> (), value: number): (number) -> ()
 		local change, release = hold(signal(property), read, write, value)
@@ -637,21 +640,21 @@ local function light(undo: { () -> () }): ((name: "High" | "Night") -> (), (stop
 	end, function(value)
 		Lighting.GeographicLatitude = value
 	end, 0)
-	color("Ambient", function()
+	local ambient = color("Ambient", function()
 		return Lighting.Ambient
 	end, function(value)
 		Lighting.Ambient = value
-	end, hex("1B2542"))
-	color("OutdoorAmbient", function()
+	end, AMBIENT)
+	local outdoor = color("OutdoorAmbient", function()
 		return Lighting.OutdoorAmbient
 	end, function(value)
 		Lighting.OutdoorAmbient = value
-	end, hex("26345C"))
-	color("ColorShift_Top", function()
+	end, OUTDOOR)
+	local shift = color("ColorShift_Top", function()
 		return Lighting.ColorShift_Top
 	end, function(value)
 		Lighting.ColorShift_Top = value
-	end, hex("3C5CB0"))
+	end, SHIFT)
 	local moonlight = number("Brightness", function()
 		return Lighting.Brightness
 	end, function(value)
@@ -746,6 +749,10 @@ local function light(undo: { () -> () }): ((name: "High" | "Night") -> (), (stop
 		high.Parent = if isHigh then Lighting else nil
 		night.Parent = if isHigh then nil else Lighting
 		air.Parent = if isHigh then nil else Lighting
+		-- High up the light is almost white, or a golden crate looks green.
+		ambient(if isHigh then hex("2A2B36") else AMBIENT)
+		outdoor(if isHigh then hex("3B3D4C") else OUTDOOR)
+		shift(if isHigh then hex("4A4238") else SHIFT)
 		base = if isHigh then -0.25 else 0
 		exposure(base)
 		bloom.Intensity = if isHigh then 0.4 else 0.55

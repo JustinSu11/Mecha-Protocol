@@ -457,11 +457,13 @@ local function build(
 					60 - 4 * drift,
 					7
 				)
-				local fromClouds = if since < touches and since < FLASH then 0 else 1
 				if isBroken then
 					flash(after, 0.4)
+				elseif scenes.Fall then
+					-- Out of the white clouds.
+					wash(hex("E6EDFF"), if since < FLASH then 0 else 1)
 				else
-					wash(hex("E6EDFF"), fromClouds)
+					wash(NIGHT, share(0, 0.12, since))
 				end
 			end,
 		}
@@ -928,7 +930,7 @@ local function build(
 				core.set(facing * CF(0, 0, 2), reach * (1.4 + bright), reach * (1.4 + bright), 1 - bright)
 				flare.set(facing * CF(0, 0, 3), reach * 6 * bright, reach * 3 * bright, 1 - 0.8 * bright)
 				local bursts = if isOut then 1 - smooth(share(OUT, OUT + 0.3, through)) else 0
-				burst.set(FilmKit.facing(where + (eye - where).Unit * 20, eye), reach * 2.6, reach * 2.6, 1 - bursts)
+				burst.set(FilmKit.facing(where + (eye - where).Unit * 20, eye), reach * 3.2, reach * 3.2, 1 - bursts)
 				shine.Brightness = 1.5 + 5 * share(0.05, OUT, through)
 				smolder(0.02, 0.1, eye)
 				moon = 0.45
@@ -941,7 +943,7 @@ local function build(
 	-- ---------- 6. there it is
 	do
 		local own6 = folder("Reveal")
-		local far = math.clamp(reach * 1.05, 24, 120)
+		local far = math.clamp(reach * (if strength >= CLOSE_FROM then 1.05 else 1.2), 24, 130)
 		local size = far / 62
 		-- High above the arena, so none of its ground is in the picture.
 		local aloft = 460
@@ -1109,15 +1111,15 @@ local function build(
 
 				local behind = spot + (spot - eye).Unit * 30 * size
 				local facing = FilmKit.facing(behind, eye)
-				local rich = 0.12 + 0.1 * strength
+				local rich = 0.2 + 0.04 * strength
 				local lit = if close > 0 then 0.5 + 0.5 * smooth(share(0, 0.5, shown)) else settled
 				-- Darkness behind the light, so the part stands out.
 				night.CFrame = facing * CF(0, 0, -30 * size)
-				glow.set(facing, 190 * size, 190 * size, 1 - rich * 0.7 * lit)
+				glow.set(facing, 190 * size, 190 * size, 1 - rich * lit)
 				for order, ray in rays do
 					local wheel = turned(0, 0, now * (if order == 1 then 0.07 else -0.11) + order)
 					local wider = (280 + 50 * order) * size * (0.6 + 0.4 * lit)
-					ray.set(facing * wheel, wider, wider, 1 - rich * 0.65 * lit)
+					ray.set(facing * wheel, wider, wider, 1 - rich * 0.95 * lit)
 				end
 				local grown = early(share(0, 0.8, math.max(shown, 0)))
 				wave.set(facing, 480 * size * grown, 480 * size * grown, if shown < 0 then 1 else 0.1 + 0.9 * grown)
