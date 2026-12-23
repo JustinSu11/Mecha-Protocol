@@ -200,7 +200,8 @@ function CrateScene.play(id: string, best: string)
 	local worked, film = pcall(CrateDrop.build, "CrateScene", place.camera, id, best, shots)
 	if worked then
 		local skip, skipped = addSkip(film.gui, film.skipWords)
-		task.wait(asked + BUTTONS_GONE - os.clock())
+		-- At least a few frames, so the crate has loaded behind the dark screen.
+		task.wait(math.max(asked + BUTTONS_GONE - os.clock(), 0.25))
 		play(place, 0, CrateFilm.length(part.grade), skipped, film.draw)
 		if GuiService.SelectedObject == skip then
 			GuiService.SelectedObject = nil

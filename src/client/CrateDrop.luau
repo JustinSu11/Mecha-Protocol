@@ -257,7 +257,7 @@ local function build(
 	local flames = comet(falling)
 	local frontLamp, frontAt = FilmKit.lamp(falling, Vector3.zero, WHITE, 7)
 	local warmLamp, warmAt = FilmKit.lamp(falling, Vector3.zero, hex("FFC49A"), 9)
-	local moonLamp, moonAt = FilmKit.lamp(falling, Vector3.zero, HOT, 9)
+	local moonLamp, moonAt = FilmKit.lamp(falling, Vector3.zero, hex("FFD2A6"), 9)
 	-- `turn` is how the crate is turned. The middle of it is at `middle`.
 	local function fall(
 		middle: Vector3,
@@ -765,7 +765,9 @@ local function build(
 		lightUp(own4, COMING, 4, 0)
 		-- A little light on the ground around their feet.
 		for order = 1, if isLight then 1 else #actors do
-			FilmKit.lamp(own4, stand(COMING[order].x, COMING[order].z - 6, 14), MOONLIGHT, 1.6)
+			local lamp = FilmKit.lamp(own4, stand(COMING[order].x, COMING[order].z - 10, 10), MOONLIGHT, 2)
+			-- Not up to the body, which stays dark.
+			lamp.Range = 30
 		end
 		-- Lit dust behind them, so their shapes stand out.
 		local dawn = FilmKit.card(own4, FilmPictures.glow, MOONLIGHT:Lerp(color, 0.03), 1.5)
@@ -887,7 +889,7 @@ local function build(
 		}
 		lightUp(own5, posts, 2.5, 0)
 		-- What shines out of the crate, and its shadows in the crater.
-		local shine = FilmKit.lamp(own5, at(3, 4, 6), color:Lerp(HOT, 0.45), 0)
+		local shine = FilmKit.lamp(own5, at(3, 4, 6), color:Lerp(HOT, 0.75), 0)
 		shine.Shadows = not isLight
 		local burst = FilmKit.card(own5, FilmPictures.glow, HOT, 3)
 		local glow = FilmKit.card(own5, FilmPictures.glow, color, 1.6)
@@ -929,7 +931,7 @@ local function build(
 				burst.set(FilmKit.facing(where + (eye - where).Unit * 20, eye), reach * 2.6, reach * 2.6, 1 - bursts)
 				shine.Brightness = 1.5 + 5 * share(0.05, OUT, through)
 				smolder(0.02, 0.1, eye)
-				moon = 0.3
+				moon = 0.45
 				view(eye, at(0, -8 + 60 * smooth(share(0.15, 0.8, through)), 0), 46 - 2 * drift, -2)
 				wash(NIGHT, share(0, 0.12, since))
 			end,
@@ -941,7 +943,9 @@ local function build(
 		local own6 = folder("Reveal")
 		local far = math.clamp(reach * 1.05, 24, 120)
 		local size = far / 62
-		local rest = V(3 * size, 60, 0)
+		-- High above the arena, so none of its ground is in the picture.
+		local aloft = 460
+		local rest = V(3 * size, aloft, 0)
 		local look = if isLong then V(1, 0.2, 0.5) else V(0.5, 0.08, 1)
 		-- The camera flies along the part first, close by, and then shows all of it.
 		local takes = shots[#shots].lasts
@@ -979,7 +983,7 @@ local function build(
 		lampBeside(-26, 12, -30, color, 8)
 		lampBeside(6, -26, 8, color, 5)
 		-- Embers that hang all around the part, and mist on the ground.
-		local motes = FilmKit.air(own6, CF(at(0, 62, -30)), V(200, 120, 90), {
+		local motes = FilmKit.air(own6, CF(at(0, aloft + 2, -30)), V(200, 120, 90), {
 			image = FilmPictures.glow,
 			color = heat(color, 0.7),
 			lasts = NumberRange.new(3, 6),
@@ -991,7 +995,7 @@ local function build(
 			spread = 40,
 			glows = 1,
 		})
-		local mist = FilmKit.air(own6, CF(at(0, 4, -60)), V(260, 4, 160), {
+		local mist = FilmKit.air(own6, CF(at(0, aloft - 70, -90)), V(260, 4, 160), {
 			image = FilmPictures.dust,
 			color = hex("2A3050"):Lerp(color, 0.18),
 			lasts = NumberRange.new(5, 7),
@@ -1085,8 +1089,8 @@ local function build(
 				-- The whole part, slowly passed by.
 				local orbit = if isStill then 0 else -0.16 + 0.22 * settled + math.max(shown, 0) * 0.03
 				local away = far * (if isStill then 1 else 1.22 - 0.22 * settled - math.max(shown, 0) * 0.012)
-				local eye = at(math.sin(orbit) * away, 60 - 10 * size, math.cos(orbit) * away)
-				local to = at(0, 60 - 8 * size, 0)
+				local eye = at(math.sin(orbit) * away, aloft - 10 * size, math.cos(orbit) * away)
+				local to = at(0, aloft - 8 * size, 0)
 				local field, roll = 50, 0
 				if shown < 0.6 and close > 0 then
 					local flown = smooth(share(0, close, since)) * 0.92 + 0.08 * share(0, close, since)
@@ -1202,7 +1206,10 @@ local function build(
 	local ahead = camera.CFrame * CF(0, 0, -90)
 	fallen:PivotTo(ahead)
 	shows.block.CFrame = ahead
-	falling.Parent, find.Parent, shows.model.Parent = kit.folder, kit.folder, kit.folder
+	for _, each in { falling, crater, find } do
+		each.Parent = kit.folder
+	end
+	shows.model.Parent = kit.folder
 
 	return kit.gui, skipWords, draw
 end
