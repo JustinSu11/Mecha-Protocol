@@ -7,6 +7,7 @@ local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
 local Getaway = require(ReplicatedStorage.Shared.Getaway)
 local Looks = require(ReplicatedStorage.Shared.Looks)
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
+local Parts = require(ReplicatedStorage.Shared.Parts)
 local DanceCar = require(script.Parent.DanceCar)
 local MechAssembly = require(script.Parent.MechAssembly)
 
@@ -26,8 +27,8 @@ local STARTS_IN = 4
 local AHEAD, CATCH_UP = 60, 0.5
 -- The train waits for a mech that is this far behind. One that stays there for STUCK_AFTER seconds is put back.
 local BEHIND, STUCK_AFTER = 25, 6
--- The two tow lines: how far apart they are, and how much longer than the way, so they hang and never pull.
-local LINES_APART, SLACK = 14, 1.15
+-- The two tow lines: how far apart the car's tow eyes are, and how thick and dark the lines are.
+local EYES_APART, LINE_WIDE, LINE_COLOR = 14, 1.6, Color3.fromRGB(24, 25, 28)
 
 -- How far the mech reaches back from its middle, in studs.
 local function backOf(mech: Model): number
@@ -35,22 +36,41 @@ local function backOf(mech: Model): number
 	return mech:GetPivot():PointToObjectSpace(frame.Position).Z + size.Z / 2
 end
 
-local function addLines(mechRoot: BasePart, car: BasePart, back: number, length: number)
-	local hitch = Getaway.DECK - 4
-	-- From the height of the mech's root down to the front of the car.
-	local down = car.Position.Y + hitch - mechRoot.Position.Y
+-- Where the mech is tied up, in the space of its root: the back of the block of its body that is farthest back, and the
+-- lowest one of those. Also how wide that block is.
+local function tiedAt(mech: Model, root: BasePart): (Vector3, number)
+	local best: Vector3?, wide = nil, 0
+	for _, block in mech:GetChildren() do
+		if block:IsA("BasePart") and Parts.block[block.Name] then
+			local at = root.CFrame:ToObjectSpace(block.CFrame)
+			local half = at:VectorToWorldSpace(block.Size):Abs() / 2
+			local back = Vector3.new(at.X, at.Y, at.Z + half.Z)
+			if not best or back.Z > best.Z + 0.1 or (back.Z > best.Z - 0.1 and back.Y < best.Y) then
+				best, wide = back, half.X * 2
+			end
+		end
+	end
+	return best or Vector3.zero, wide
+end
+
+-- Pulled tight, so they are straight.
+local function addLines(mech: Model, root: BasePart, car: BasePart)
+	local tied, wide = tiedAt(mech, root)
 	for _, side in { -1, 1 } do
 		local from, to = Instance.new("Attachment"), Instance.new("Attachment")
-		from.Position = Vector3.new(side * LINES_APART / 2, down, back - 4)
-		to.Position = Vector3.new(side * LINES_APART / 2, hitch, -Getaway.LONG / 2)
-		from.Parent, to.Parent = mechRoot, car
-		local rope = Instance.new("RopeConstraint")
-		rope.Attachment0, rope.Attachment1 = from, to
-		rope.Length = length
-		rope.Thickness = 1.2
-		rope.Color = BrickColor.new("Black")
-		rope.Visible = true
-		rope.Parent = car
+		from.Position = tied + Vector3.new(side * wide / 3, 0, 0)
+		to.Position = Vector3.new(side * EYES_APART / 2, Getaway.DECK - 4, -Getaway.LONG / 2)
+		from.Parent, to.Parent = root, car
+		local line = Instance.new("Beam")
+		line.Name = "TowLine"
+		line.Attachment0, line.Attachment1 = from, to
+		line.Width0, line.Width1 = LINE_WIDE, LINE_WIDE
+		line.FaceCamera = true
+		line.Segments = 1
+		line.LightInfluence = 1
+		line.Color = ColorSequence.new(LINE_COLOR)
+		line.Transparency = NumberSequence.new(0)
+		line.Parent = car
 	end
 end
 
@@ -76,7 +96,7 @@ function Train.start(build: BuildRules.Build, look: Looks.Look?, owner: string, 
 	local back = backOf(mech)
 	local gap = back + Getaway.HITCH + Getaway.LONG / 2
 	local car = DanceCar.create(Getaway.place(middle, angle, -gap))
-	addLines(root, car.root, back, (Getaway.HITCH + 4) * SLACK)
+	addLines(mech, root, car.root)
 	car.model.Parent = workspace
 	mech.Parent = workspace:FindFirstChild("Mechs")
 	root:SetNetworkOwner(nil)
