@@ -1,0 +1,191 @@
+--!strict
+-- The effects of the thrusters that were remade from the parts guide, in the format of `RemakeScenes`. The numbers are Claude's
+-- choices, taken from the approved previews. The flame goes out of the back, and boosting adds the big flame of
+-- `src/client/ThrusterFlames.luau`.
+local SceneTools = require("./SceneTools")
+local ShowpieceKit = require("./ShowpieceKit")
+
+local scene, still, wave, turns = SceneTools.scene, SceneTools.still, SceneTools.wave, SceneTools.turns
+local halo, motes, puffs = SceneTools.halo, SceneTools.motes, SceneTools.puffs
+
+-- A soft tongue of light from the bell to where the flame ends. The picture of the puff is thickest in its middle, and only the
+-- first half of it is on the line, so it fades out toward the far end.
+local function jet(
+	mouth: number,
+	finish: number,
+	color: string,
+	near: number,
+	far: number,
+	clear: number,
+	bright: number
+): ShowpieceKit.Line
+	return {
+		from = { 0, 0, finish },
+		to = { 0, 0, mouth },
+		color = color,
+		wide = far,
+		spreads = near,
+		bright = bright,
+		clear = { clear, clear },
+		streaks = 0.5,
+		speed = 0,
+		picture = "Puff",
+	}
+end
+
+-- Puffs of flame that shrink while they fly, on top of the steady tongue.
+local function flame(
+	name: string,
+	at: number,
+	color: string,
+	size: { number },
+	clear: number,
+	speed: number
+): ShowpieceKit.Air
+	return {
+		name = name,
+		picture = "Puff",
+		color = color,
+		clear = clear,
+		at = { 0, 0, at },
+		rate = 11,
+		lasts = { 0.6, 0.85 },
+		size = size,
+		speed = { speed * 0.85, speed },
+		spread = 3,
+		to = "Back",
+		shines = true,
+		covers = true,
+		light = name == "Flame",
+	}
+end
+
+-- Nitro Bottle: a tight blue flame with shock diamonds stands out of the bell, the cold neck smokes and the purge valve whiffs.
+local street = scene(
+	"StreetThruster",
+	{
+		hot = { 190, 225, 255 },
+		core = { 38, 100, 255 },
+		deep = { 74, 30, 220 },
+		steam = { 222, 236, 250 },
+	},
+	still,
+	function(now)
+		return 0.92 + 0.08 * wave(now, 97)
+	end
+)
+street.air = {
+	flame("Flame", 10.2, "core", { 5.4, 1.4 }, 0.3, 19),
+	flame("Haze", 10.6, "deep", { 6.2, 2.6 }, 0.55, 15),
+	halo({ 0, 0, 10.2 }, "core", 10, 0.5),
+	puffs("Frost", { 0, 2.8, 1.6 }, "steam", 2, { 1, 3 }, 0.62, { 0.7, 1.4 }, 30, "Back", { 0, -1.2, 0 }),
+	puffs("Purge", { -3.9, -3.9, 6.5 }, "steam", 3.4, { 0.5, 2.8 }, 0.4, { 2, 3 }, 8, "Back", { -0.9, -0.9, 0 }),
+}
+-- The standing knots of a tuned bell.
+for i = 1, 3 do
+	table.insert(street.air, halo({ 0, 0, 9.6 + i * 2.2 }, "hot", 3 - i * 0.5, 0.05 + i * 0.1))
+end
+street.lines = {
+	jet(9.4, 26, "deep", 8.5, 3.5, 0.25, 1.6),
+	jet(9.4, 22, "core", 5.6, 1.6, 0.05, 2.4),
+	jet(9.4, 17, "hot", 2.6, 0.6, 0.05, 2.2),
+}
+street.lamps = { { at = { 0, 0, 11.5 }, color = "core", reach = 16, bright = 4, beats = true } }
+
+-- Warhorse: its neck plates lift and settle as it breathes, the bell pours fire, the two nostrils snort, and sparks fall.
+local BREATH = 30
+local warlord = scene("WarlordThruster", {
+	hot = { 255, 214, 120 },
+	warm = { 255, 132, 36 },
+	core = { 232, 56, 8 },
+	smoke = { 190, 178, 170 },
+}, function(_, now)
+	return 0, 0, 0.35 * wave(now, BREATH), 0, 0, 0
+end, function(now)
+	return 0.92 + 0.16 * wave(now, BREATH)
+end)
+warlord.bones = { Slide = { at = { 0, 0, 0 } } }
+warlord.meshes = { ["Body_Primary.Slide"] = "Slide" }
+warlord.air = {
+	flame("Flame", 10, "warm", { 8.4, 2.6 }, 0.2, 18),
+	flame("Ember", 10.4, "core", { 8.4, 3.4 }, 0.5, 14),
+	halo({ 0, 0, 10 }, "warm", 11, 0.55),
+	motes({ 0, -3, 10 }, "hot", 2.4, { 5, 9 }, 24, "Back", { 0, -4, 0 }),
+}
+-- The nostrils sit on the flanks and point out and back.
+for _, side in { 1, -1 } do
+	table.insert(
+		warlord.air,
+		puffs("Snort", { side * 5.3, 0, 4.9 }, "smoke", 1.7, { 0.8, 3.4 }, 0.45, { 2, 3 }, 10, "Back", {
+			side * 1.1,
+			0.4,
+			0,
+		})
+	)
+	table.insert(warlord.air, halo({ side * 5, 0, 4.6 }, "warm", 2.4, 0.35))
+end
+-- The mane: tongues of fire that stream back from both ridges and ride on the neck plates.
+local mane: { ShowpieceKit.Band } = {}
+warlord.bands = mane
+for _, side in { 1, -1 } do
+	for i = 0, 3 do
+		local height, z = side * (4.2 + 0.5 * i), -4.4 + 2.2 * i
+		table.insert(mane, {
+			name = "Mane",
+			color = if i % 2 == 0 then "warm" else "hot",
+			from = { 0, height, z },
+			to = { 0, height + side * 1.2, z + 4.2 },
+			out = { 0, side * 1.6, 1.4 },
+			into = { 0, -side * 0.5, 1.8 },
+			wide = { 0.9, 0.1 },
+			clear = { 0.1, 1 },
+			dots = 2,
+			runs = 0.6,
+			bright = 2.4,
+			shines = 0.8,
+			on = "Slide",
+			light = i == 1,
+		})
+	end
+end
+warlord.lines = {
+	jet(9, 24, "core", 9.4, 3.6, 0.2, 1.7),
+	jet(9, 20, "warm", 6.6, 1.8, 0.05, 2.2),
+	jet(9, 15.5, "hot", 3.2, 0.6, 0.05, 2),
+}
+warlord.lamps = { { at = { 0, 0, 11.5 }, color = "warm", reach = 16, bright = 4.5, beats = true } }
+
+-- Falling Star: the meteorite turns in its claw (HaloA), the white heat in its cracks throbs, and a tail of fire with sparks and a
+-- little smoke blows out through the heat shields.
+local STAR = { 0, 0, -0.6 }
+local extinction = scene("ExtinctionThruster", {
+	hot = { 255, 232, 196 },
+	warm = { 255, 140, 36 },
+	core = { 228, 62, 8 },
+	smoke = { 82, 66, 60 },
+}, function(_, now)
+	return 0, 0, 0, 0, 0, turns(now, 4)
+end, function(now)
+	return 0.96 + 0.1 * wave(now, 25) + 0.04 * wave(now, 131, 1)
+end)
+extinction.bones = { HaloA = { at = STAR } }
+extinction.meshes = { ["Body_Hardware.HaloA"] = "HaloA" }
+extinction.air = {
+	flame("Flame", 8.6, "warm", { 6, 1.6 }, 0.3, 19),
+	flame("Ember", 9.4, "core", { 7, 3 }, 0.55, 14),
+	halo(STAR, "warm", 11, 0.72),
+	halo({ 0, 0, 9.4 }, "warm", 8, 0.55),
+	motes({ 0, 0, 9 }, "hot", 4.2, { 6, 11 }, 22, "Back"),
+	puffs("Smoke", { 0, 0, 20 }, "smoke", 1.6, { 3, 7 }, 0.6, { 3, 5 }, 12, "Back"),
+}
+extinction.lines = {
+	jet(7, 26, "core", 7, 3, 0.2, 1.6),
+	jet(7, 22, "warm", 4.6, 1.4, 0.05, 2.2),
+	jet(6, 17, "hot", 2, 0.4, 0.05, 2.2),
+}
+extinction.lamps = {
+	{ at = STAR, color = "warm", reach = 10, bright = 2, beats = true },
+	{ at = { 0, 0, 11.5 }, color = "warm", reach = 16, bright = 4, beats = true },
+}
+
+return { street, warlord, extinction }

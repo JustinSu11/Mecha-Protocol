@@ -22,12 +22,9 @@ MESHES = {
     "Hardware.Belt": [("link*", None)],
     "Detail.Roller0": [("roller0", None)],
     "Detail.Roller1": [("roller1", None)],
-    "Detail.Prayer0": [("prayer0", None)],
-    "Detail.Prayer1": [("prayer1", None)],
-    "Detail.Prayer2": [("prayer2", None)],
-    "Detail.Prayer3": [("prayer3", None)],
 }
-GLOW = "#5af0c8"
+GLOW = "#8a9a93"
+SHADES = {"Glow": lit(GLOW, lambda at: ([(0.03, 0.46, 0.34), (0.2, 0.88, 0.66), (0.78, 1, 0.88)], flicker(at, 0.75)))}
 PLAIN = 9000
 
 PITCH, LINKS, R, Y0, ZC = 2.5, 40, 4.2, 18.8, -4.6
@@ -101,6 +98,15 @@ def link(q):
         )
     for x in (-2.6, 0.0, 2.6):  # a carved lotus on the riser
         spun(q, "Gold", (x, -0.1, 0.66), (x, -0.1, 0.8), [(0, 0.46), (1, 0.28)], 8)
+
+
+def plain_link(q):
+    h = PITCH / 2
+    slab(q, "Hardware", 4.6, [(-h + 0.1, -0.5), (h - 0.1, -0.5), (h - 0.1, 0.0), (-h + 0.1, 0.0)])
+    slab(q, "Secondary", 5.2, [(-h + 0.14, -0.05), (h - 0.3, -0.05), (h - 0.2, 0.68), (-h + 0.3, 0.68)])
+    slab(q, "Gold", 5.3, [(h - 0.48, 0.45), (h - 0.08, 0.45), (h - 0.08, 0.82), (h - 0.48, 0.82)])
+    for s in (-1, 1):
+        slab(q, "Gold", 0.2, [(-h + 0.2, -0.2), (h - 0.2, -0.2), (h - 0.3, 0.55), (-h + 0.3, 0.55)], s * 5.35)
 
 
 def lotus_wheel(q):
@@ -428,10 +434,11 @@ def temple(p, b):
 
 def build():
     b = Remake("GodTrack", (14, 48, 20), PAINTS, MESHES)
+    b.round = (1, 2)
     p = b.main
     drum_house(p, b)
     temple(p, b)
-    belt(b, LINKS, link)
+    belt(b, LINKS, link, plain_link)
     for name, y in (("roller0", -Y0), ("roller1", Y0)):
         lotus_wheel(b.node(name, (0, y, ZC), soft=0))
     for i, y in enumerate(DRUMS):

@@ -3,6 +3,7 @@ bolts and bent reinforcing rods, hang loose where they were, and a whirl of pink
 and holds them in a circle. The axle is x, +x is the outer side, the mech is on top"""
 
 from kit.remake import *  # noqa: F403
+from kit.remake import linear
 
 GRADE = "Cataclysm"
 PAINTS = dict(
@@ -15,14 +16,62 @@ PAINTS = dict(
 )
 MESHES = {
     "Detail.Fork": [("main", None)],
-    "Glow.Blocks": [("block*", ("Glow",))],
+    "Glow.LawA": [("flames", None)],
     "Glow": [("*", ("Glow",))],
-    "Primary.BlockA": [("blockA*", None)],
-    "Primary.BlockB": [("blockB*", None)],
+    "Primary.HaloA": [("blockA*", None)],
+    "Primary.HaloB": [("blockB*", None)],
     "Accent": [("*", ("Primary", "Secondary", "Accent", "Hardware", "Detail", "Copper"))],
 }
-GLOW = "#ff4a78"
+# The points give the glow its color, so the mesh itself is white.
+GLOW = "#ffffff"
 PLAIN = 9000
+# The flame blades: so many in each of the two layers, where the layers are along the axle, and how hard they wind.
+BLADES, LAYERS, WIND = 4, (1.6, -1.6), 2.0
+
+
+def blade_angle(k, layer, r):
+    """Where the middle of a flame blade is, so far from the axle."""
+    return TAU * (k + 0.5 * layer) / BLADES + WIND * math.log(r / 3.0) + 0.4
+
+
+def fire(point, _facing):
+    """Pink melt with yellow spots."""
+    n = noise.noise(point * 0.75)
+    hot = min(1, max(0, 0.35 + 1.6 * n))
+    return tuple(c + (h - c) * hot for c, h in zip(linear("#f03064"), linear("#ff8440")))
+
+
+def blade_fire(point, _facing):
+    """A flame blade: pink, with a yellow leading edge and a yellow root."""
+    r = max(3.0, math.hypot(point.y, point.z))
+    layer = 0 if point.x > 0 else 1
+    a = math.atan2(point.z, point.y)
+    off = min((math.remainder(a - blade_angle(k, layer, r), TAU) for k in range(BLADES)), key=abs) * r
+    yellow = min(1, max(0, -off * 2.2 - 0.3) + max(0, (4.0 - r) / 1.2))
+    return tuple(c + (h - c) * yellow for c, h in zip(linear("#b02450"), linear("#f07040")))
+
+
+SHADES = {"Glow": fire, "Glow.LawA": blade_fire}
+
+
+def flames(q):
+    """Curved tongues of fire that wind out of the hub into the ring of blocks, in two layers."""
+    for layer, x in enumerate(LAYERS):
+        for k in range(BLADES):
+            rings, steps = [], 18
+            for i in range(steps + 1):
+                t = i / steps
+                r = 3.0 + (6.8 - 0.8 * layer) * t
+                a = blade_angle(k, layer, r)
+                mid = W(a, r, x)
+                along_ = W(blade_angle(k, layer, r + 0.2), r + 0.2, x) - mid
+                side_ = Vector((0, -along_.z, along_.y)).normalized()
+                wide = 0.08 + 0.55 * math.sin(math.pi * min(1, t * 0.85 + 0.1)) ** 1.4 * (1 - 0.5 * t)
+                thick = Vector((0.16 * (1 - 0.6 * t), 0, 0))
+                rings.append([tuple(v) for v in (mid + side_ * wide, mid + thick, mid - side_ * wide, mid - thick)])
+            q.loft("Glow", FLAT, rings)
+
+
 # Where each block of the rim is: the angle of its middle and how much of the circle it takes, in degrees.
 SPANS = (45, 31, 41, 27, 47, 33, 36)
 # How each block hangs crooked: in or out, to a side, turned about its own middle (degrees) and tipped (degrees).
@@ -236,6 +285,7 @@ def build():
         b.spots.setdefault("chips", []).append(i)
     w = b.node("wheel", (0, 0, 0), None, 0.05)
     hub(w, d)
+    flames(b.node("flames", (0, 0, 0), None, 0))
     fork(b.main)
     b.spots["mids"] = []
     at = 0.33

@@ -2,6 +2,7 @@
 faces and boils in its eye, and it treads on the stumps of basalt columns. The axle is x, +x is the outer side, the mech is on top"""
 
 from kit.remake import *  # noqa: F403
+from kit.remake import linear
 
 GRADE = "Colossus"
 PAINTS = dict(
@@ -20,8 +21,24 @@ MESHES = {
     "Accent": [("*", ("Accent", "Copper"))],
     "Detail": [("*", ("Detail", "Hardware"))],
 }
-GLOW = "#ff5a1e"
+# The points give the glow its color, so the mesh itself is white.
+GLOW = "#ffffff"
 PLAIN = 9000
+
+
+def melt(point, _facing):
+    """Lava: red where it cools, orange where it flows, yellow in the eye. The pattern winds towards the eye."""
+    r = math.hypot(point.y, point.z)
+    a = math.atan2(point.z, point.y) + 1.6 * math.log(r + 0.4)
+    n = noise.noise(Vector((math.cos(a) * 2.6, math.sin(a) * 2.6, r * 0.7 + point.x * 0.4)))
+    hot = min(1, max(0, 0.5 + 1.1 * n + 0.45 * max(0, (5 - r) / 2.5)))
+    low, mid, high = linear("#6c120a"), linear("#e8481a"), linear("#ff8a36")
+    if hot < 0.6:
+        return tuple(c + (h - c) * hot / 0.6 for c, h in zip(low, mid))
+    return tuple(c + (h - c) * (hot - 0.6) / 0.4 for c, h in zip(mid, high))
+
+
+SHADES = {"Glow": melt}
 # The dress of the stone: ten harps, the furrows touch a circle of this radius and run this far apart.
 HARPS, DRAFT, APART = 10, 2.3, 1.55
 
@@ -125,7 +142,7 @@ def build():
     lathe(w, "Hardware", [(-2.3, 3.2), (-2.3, 9.2), (-1.9, 9.45), (1.9, 9.45), (2.3, 9.2), (2.3, 3.2)], 60)
     lathe(lava, "Glow", [(-2.45, 9.3), (-2.45, 9.62), (2.45, 9.62), (2.45, 9.3)], 72)
     for s in (1, -1):
-        lathe(lava, "Glow", [(s * 2.28, 3.4), (s * 2.55, 3.45), (s * 2.55, 8.75), (s * 2.28, 8.8)], 60)
+        lathe(lava, "Glow", [(s * 2.28, 3.4), *((s * 2.55, r) for r in (3.45, 4.5, 5.6, 6.7, 7.8, 8.75)), (s * 2.28, 8.8)], 60)
         # the dressed face: ten harps of stone with lava running between them
         for h in range(HARPS):
             for k, outline in enumerate(lands(h)):
@@ -211,7 +228,7 @@ def build():
     # the throat of the eye, where the melt boils
     eye = b.node("eye", (0, 0, 0), None, 0)
     for s in (1, -1):
-        spun(eye, "Glow", (s * 1.6, 0, 0), (s * 2.75, 0, 0), [(0, 3.15), (0.7, 3.15), (0.85, 2.4), (1, 0.6)], 48)
+        spun(eye, "Glow", (s * 1.6, 0, 0), (s * 2.75, 0, 0), [(0, 3.15), (0.7, 3.15), (0.85, 2.4), (0.93, 1.6), (1, 0.6)], 48)
     # the tread: three rows of basalt column stumps, no two as high as each other
     for row, x in enumerate((-2.05, 0.0, 2.05)):
         for i in range(22):

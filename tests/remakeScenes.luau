@@ -3,10 +3,6 @@
 local fs = require("@lune/fs")
 local roblox = require("@lune/roblox")
 local Parts = require("../src/shared/Parts")
-local RemakeDefense = require("../src/shared/RemakeDefense")
-local RemakeGuns = require("../src/shared/RemakeGuns")
-local RemakeScenes = require("../src/shared/RemakeScenes")
-local RemakeSpecials = require("../src/shared/RemakeSpecials")
 local ShowpieceScenes = require("../src/shared/ShowpieceScenes")
 local ShowpieceStage = require("../.lune/showpieceStage")
 
@@ -15,8 +11,12 @@ local CFrame, Color3, Vector3 = roblox.CFrame, roblox.Color3, roblox.Vector3
 -- The scenes of all four groups. Which looks were approved is in part-remakes-from-scratch/review, so this test only holds the rules
 -- that every one of them follows.
 local remakes = {}
-for _, list in { RemakeScenes, RemakeGuns, RemakeSpecials, RemakeDefense } do
-	for _, scene in list do
+for _, file in fs.readDir("src/shared") do
+	-- Every group and type has a file of its own.
+	if not file:match("^Remake%a+%.luau$") then
+		continue
+	end
+	for _, scene in require(`../src/shared/{file:gsub("%.luau$", "")}`) do
 		assert(not remakes[scene.ID], `{scene.ID} has two effects`)
 		remakes[scene.ID] = scene
 	end
@@ -127,36 +127,55 @@ local function add(id: string, x: number)
 	return made
 end
 
-local all, seconds = {}, 7
+local order = {}
 for id in remakes do
-	all[id] = add(id, 60)
+	table.insert(order, id)
 end
-stage.run(seconds)
-for id, made in all do
-	local shown = assert(made.block:FindFirstChild("Showpiece"), `{id} is close and shows no effect`)
-	-- Light that shines one way comes from a spot of its own.
-	local lamp = shown:FindFirstChildWhichIsA("PointLight") or shown:FindFirstChildWhichIsA("SpotLight", true)
-	assert(lamp, `{id} has no light`)
-	assert(shown:FindFirstChildWhichIsA("ParticleEmitter"), `{id} has nothing in the air`)
-	for mesh, joint in made.joints do
-		assert(joint.C0 ~= CFrame.new(0, 0, -3), `{id}: {mesh} doesn't move`)
+table.sort(order)
+-- Only the closest 8 play at once, so they take turns.
+for first = 1, #order, 8 do
+	local all = {}
+	for i = first, math.min(first + 7, #order) do
+		all[order[i]] = add(order[i], 60)
 	end
-end
--- The barrel and its strings slide as one piece, backwards.
-local bow = all.MilitaryCannon.joints
-assert(bow["Body_Primary.Slide"].C0 == bow["Body_Detail.Slide"].C0, "The strings leave the barrel")
-assert(bow["Body_Primary.Slide"].C0.Z > -3, "The barrel slides forward")
+	-- A slow piece can be right at its rest pose for a moment, so look twice.
+	local moved: { [any]: boolean } = {}
+	for _, seconds in { 6.1, 1.3 } do
+		stage.run(seconds)
+		for _, made in all do
+			for _, joint in made.joints do
+				moved[joint] = moved[joint] or joint.C0 ~= CFrame.new(0, 0, -3)
+			end
+		end
+	end
+	for id, made in all do
+		local shown = assert(made.block:FindFirstChild("Showpiece"), `{id} is close and shows no effect`)
+		-- Light that shines one way comes from a spot of its own.
+		local lamp = shown:FindFirstChildWhichIsA("PointLight") or shown:FindFirstChildWhichIsA("SpotLight", true)
+		assert(lamp, `{id} has no light`)
+		assert(shown:FindFirstChildWhichIsA("ParticleEmitter"), `{id} has nothing in the air`)
+		for mesh, joint in made.joints do
+			assert(moved[joint], `{id}: {mesh} doesn't move`)
+		end
+	end
+	-- The barrel and its strings slide as one piece, backwards.
+	local bow = all.MilitaryCannon and all.MilitaryCannon.joints
+	if bow then
+		assert(bow["Body_Primary.Slide"].C0 == bow["Body_Detail.Slide"].C0, "The strings leave the barrel")
+		assert(bow["Body_Primary.Slide"].C0.Z > -3, "The barrel slides forward")
+	end
 
--- When they go far away they stop, and everything goes back.
-for _, made in all do
-	made.block.Position = Vector3.new(5000, 0, 0)
-end
-stage.run(0.5)
-for id, made in all do
-	assert(not made.block:FindFirstChild("Showpiece"), `The effect stays on {id} far away`)
-	assert(made.light.Color == Color3.fromRGB(100, 80, 40), `The glow of {id} stays dimmed`)
-	for mesh, joint in made.joints do
-		assert(joint.C0 == CFrame.new(0, 0, -3), `{id}: {mesh} stays moved`)
+	-- When they go far away they stop, and everything goes back.
+	for _, made in all do
+		made.block.Position = Vector3.new(5000, 0, 0)
+	end
+	stage.run(0.5)
+	for id, made in all do
+		assert(not made.block:FindFirstChild("Showpiece"), `The effect stays on {id} far away`)
+		assert(made.light.Color == Color3.fromRGB(100, 80, 40), `The glow of {id} stays dimmed`)
+		for mesh, joint in made.joints do
+			assert(joint.C0 == CFrame.new(0, 0, -3), `{id}: {mesh} stays moved`)
+		end
 	end
 end
 print("ok: the effects of the remade parts")

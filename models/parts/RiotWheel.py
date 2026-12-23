@@ -1,29 +1,41 @@
-"""Riot wheel, "Armored Wheel". A police run-flat: a honeycomb tyre that holds no air, so no bullet can flatten it, with three clear
-riot shields bolted over each face. A lamp that stays still inside it shines red and blue through the passing cells, and the hub carries a
+"""Riot wheel, "Armored Wheel". A police run-flat: a honeycomb tyre that holds no air, so no bullet can flatten it, with three open
+riot shield frames bolted over each face. Red and blue light sits in the cells, and the hub carries a
 light bar that always stays level. The axle is x, +x is the outer side, the mech is on top"""
 
 from kit.remake import *  # noqa: F403
+from kit.remake import linear
 
 GRADE = "Riot"
 PAINTS = dict(
     Primary="#e8e9ee",
     Accent="#1f3f9e",
-    Secondary="#b8d8f2",
     Hardware="#17181f",
     Detail="#8f98a8",
     Gold="#f2c318",
     Red="#c8241c",
 )
 MESHES = {
-    "Glow.Red": [("lampRed", None), ("barRed", None)],
-    "Glow.Blue": [("lampBlue", None), ("barBlue", None)],
+    "Glow.Fork": [("bar*", ("Glow",))],
+    "Glow": [("lamp", ("Glow",))],
     "Detail.Fork": [("main", None)],
-    "Secondary": [("*", ("Secondary",))],
     "Primary": [("*", ("Primary", "Accent"))],
     "Detail": [("*", ("Detail", "Hardware", "Gold", "Red"))],
 }
-GLOW = "#ff3040"
+# The points give the glow its color, so the mesh itself is white.
+GLOW = "#ffffff"
 PLAIN = 9000
+
+
+def police(point, _facing):
+    """Red and blue. Half of the cells are red and half blue, and the light bar is the other way round."""
+    bar = point.x > 3
+    red = (point.y > 0) == bar
+    a = math.atan2(point.z, point.y)
+    level = 1.0 if bar else 0.55 + 0.3 * abs(math.cos(a * 6))
+    return tuple(c * level for c in linear("#ff2a20" if red else "#2450ff"))
+
+
+SHADES = {"Glow": police}
 # The honeycomb: so many cells around, and the radius of each row of cell middles.
 CELLS, ROWS = 22, (6.0, 7.6, 9.2)
 
@@ -74,7 +86,7 @@ def wall(q, ch, p, p2, thick, x0, x1):
     q.loft(ch, FLAT, [[tuple(v + Vector((x, 0, 0))) for v in (a - n, b - n, b + n, a + n)] for x in (x0, x1)])
 
 
-def honeycomb(w):
+def honeycomb(w, trim):
     """Every wall once: hexagons that point towards the axle and away from it."""
     seen, dr = set(), ROWS[1] - ROWS[0]
     for k, r in enumerate(ROWS):
@@ -98,45 +110,57 @@ def honeycomb(w):
                     continue
                 wall(w, "Hardware", p0, p1, 0.3, -2.35, 2.35)
                 for s in (1, -1):  # a worn edge that catches the light
-                    wall(w, "Detail", p0, p1, 0.12, s * 2.33, s * 2.5)
+                    wall(trim, "Detail", p0, p1, 0.12, s * 2.33, s * 2.5)
 
 
-def shield(w, a, s):
-    """A curved riot shield over a third of a face: clear, with a black rubber edge, steel clamps and old scratches."""
-    d = random.Random(int(a * 100) + s)
+def lit_cells(q):
+    """A lit hexagon in each cell of the outer face. They are flat and few, so that the plain model keeps them all, and they
+    still read as a honeycomb there, where the thin walls are left out."""
+    dr = ROWS[1] - ROWS[0]
+    for k, r in enumerate(ROWS):
+        for i in range(CELLS):
+            u = i + 0.5 * (k % 2)
+            corners = [(0, 2 / 3), (-0.5, 1 / 3), (-0.5, -1 / 3), (0, -2 / 3), (0.5, -1 / 3), (0.5, 1 / 3)]
+            points = [W(TAU * (u + c * 0.76) / CELLS, min(9.9, max(5.4, r + h * dr * 0.8)), 2.0) for c, h in corners]
+            mesh = q.mesh["Glow"]
+            face_ = mesh.faces.new([mesh.verts.new(v) for v in points])
+            face_.normal_update()
+            if face_.normal.x < 0:
+                face_.normal_flip()
+
+
+def shield(w, trim, a, s):
+    """The curved frame of a riot shield over a third of a face: open, so the lit cells show. A black rubber edge with a thin pale
+    lip inside it, steel clamps and a white strap."""
     half = math.radians(39)
 
     def bulge(r):
         return s * (3.55 + 0.55 * (1 - ((r - 7.6) / 2.5) ** 2))
 
     radii = [5.25 + (9.95 - 5.25) * i / 8 for i in range(9)]
-    rings = []
-    for k in range(13):
-        b = a - half + 2 * half * k / 12
-        ring_ = [tuple(W(b, r, bulge(r))) for r in radii] + [tuple(W(b, r, bulge(r) - s * 0.1)) for r in reversed(radii)]
-        rings.append(ring_)
-    w.loft("Secondary", FLAT, rings)
-    # the rubber edge all round, and its steel clamps
-    edge = [W(a - half + 2 * half * k / 12, 9.95, bulge(9.95)) for k in range(13)]
-    edge += [W(a + half, r, bulge(r)) for r in reversed(radii)]
-    edge += [W(a + half - 2 * half * k / 12, 5.25, bulge(5.25)) for k in range(13)]
-    edge += [W(a - half, r, bulge(r)) for r in radii]
-    pipe(w, "Hardware", edge + edge[:2], 0.27, 8, 1)
+    for q, grow, thick, ch, out in ((w, 0.0, 0.24, "Hardware", 0.0), (trim, 0.32, 0.08, "Detail", 0.12)):
+        h, r0, r1 = half - grow / 7.6, 5.25 + grow, 9.95 - grow
+        rs = [r0 + (r1 - r0) * i / 8 for i in range(9)]
+        edge = [W(a - h + 2 * h * k / 12, r1, bulge(r1) + s * out) for k in range(13)]
+        edge += [W(a + h, r, bulge(r) + s * out) for r in reversed(rs)]
+        edge += [W(a + h - 2 * h * k / 12, r0, bulge(r0) + s * out) for k in range(13)]
+        edge += [W(a - h, r, bulge(r) + s * out) for r in rs]
+        pipe(q, ch, edge + edge[:2], thick, 8, 1)
     for b in (a - half, a + half):
-        for r in (6.1, 9.1):
+        for r in (radii[1], radii[7]):
             f = side(b, r, bulge(r) - s * 0.1, s)
             w.slab("Detail", f, box(-0.42, -0.55, 0.42, 0.55, 0.16), 0.42, 0.09)
             w.bolt(f, 0, 0, 0.36, 0.2, "Gold")
-    # a white name band across the upper third, without a name on it, and two clips on it
-    sector(w, "Primary", 8.45, 9.15, a - half * 0.55, a + half * 0.55, bulge(8.8) - s * 0.02, bulge(8.8) + s * 0.16, 8, 0.05)
-    for k in (-0.42, 0.42):
+    # a white name strap across the upper third, without a name on it, from one side of the frame to the other
+    sector(w, "Primary", 8.55, 9.05, a - half, a + half, bulge(8.8) - s * 0.02, bulge(8.8) + s * 0.16, 12, 0.05)
+    for k in (-0.6, 0.6):
         w.bolt(side(a + half * k, 8.8, bulge(8.8) + s * 0.12, s), 0, 0, 0, 0.22, "Detail")
     for j in range(7):  # the dashes of its lettering
         sector(
-            w,
+            trim,
             "Accent",
-            8.62,
-            8.98,
+            8.65,
+            8.95,
             a - 0.26 + j * 0.076,
             a - 0.26 + j * 0.076 + 0.045,
             bulge(8.8) + s * 0.14,
@@ -144,17 +168,16 @@ def shield(w, a, s):
             1,
             0.02,
         )
-    for _ in range(9):  # scratches: thin slivers that run at a slant
-        b, r = a + d.uniform(-0.55, 0.55), d.uniform(5.7, 8.1)
-        e, rr_ = b + d.uniform(0.04, 0.16), r + d.uniform(-0.5, 0.5)
-        pipe(w, "Detail", [W(b, r, bulge(r) + s * 0.02), W(e, rr_, bulge(rr_) + s * 0.02)], 0.022, 3, 1)
 
 
 def build():
     b = Remake("RiotWheel", (10, 24, 24), PAINTS, MESHES)
     p = b.main
     w = b.node("wheel", (0, 0, 0), None, 0.05)
-    honeycomb(w)
+    # the fine trims only show close up, so that the plain model keeps its cells
+    trim = b.node("trim", (0, 0, 0), None, 0.03, ornament=True)
+    honeycomb(trim, trim)
+    lit_cells(b.node("lamp", (0, 0, 0), None, 0))
     # the steel rim inside the honeycomb, bolted
     lathe(w, "Detail", [(-2.7, 4.55), (-2.7, 5.15), (-2.45, 5.35), (2.45, 5.35), (2.7, 5.15), (2.7, 4.55)])
     for s in (1, -1):
@@ -194,19 +217,22 @@ def build():
         for i in range(40):
             for row, (r0, r1) in enumerate(((10.12, 10.64), (10.66, 11.18))):
                 a = TAU * i / 40
-                sector(w, "Accent" if (i + row) % 2 else "Primary", r0, r1, a + 0.004, a + TAU / 40 - 0.004, s * 3.5, s * 3.92, 2, 0.05)
+                wall(
+                    w,
+                    "Accent" if (i + row) % 2 else "Primary",
+                    W(a + 0.019, (r0 + r1) / 2),
+                    W(a + TAU / 40 - 0.019, (r0 + r1) / 2),
+                    r1 - r0,
+                    s * 3.5,
+                    s * 3.92,
+                )
         for k in range(3):
-            shield(w, TAU * k / 3 + (0.35 if s > 0 else 0.35 + math.pi / 3), s)
-    # the lamp inside: it stays still while the cells roll around it
-    for k in range(12):
-        lamp = b.node(("lampRed", "lampBlue")[k % 2] + str(k), (0, 0, 0), None, 0)
-        sector(lamp, "Glow", 5.4, 10.1, TAU * k / 12 + 0.015, TAU * (k + 1) / 12 - 0.015, -0.2, 0.2, 6, 0.05)
+            shield(w, trim, TAU * k / 3 + (0.35 if s > 0 else 0.35 + math.pi / 3), s)
     hub(b, p)
     fork(p)
     b.shine = dict(
         Primary=(0.15, 0.3),
         Accent=(0.5, 0.28),
-        Secondary=(0.2, 0.08),
         Hardware=(0.25, 0.55),
         Detail=(0.9, 0.3),
         Gold=(0.9, 0.3),
@@ -274,4 +300,4 @@ def fork(p):
     # a searchlight that looks forward off the lower clamp
     spun(p, "Primary", (-4.2, 2.8, 5.6), (-4.2, 4.7, 5.6), [(0, 0.3), (0.2, 0.7), (0.75, 0.95), (1, 0.95)], 20)
     spun(p, "Detail", (-4.2, 4.65, 5.6), (-4.2, 4.95, 5.6), [(0, 1.0), (0.5, 1.02), (1, 0.82)], 20)
-    spun(p, "Secondary", (-4.2, 4.7, 5.6), (-4.2, 5.05, 5.6), [(0, 0.78), (0.6, 0.6), (1, 0.2)], 20)
+    spun(p, "Detail", (-4.2, 4.7, 5.6), (-4.2, 5.05, 5.6), [(0, 0.78), (0.6, 0.6), (1, 0.2)], 20)
