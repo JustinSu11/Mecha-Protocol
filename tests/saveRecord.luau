@@ -106,7 +106,7 @@ end
 local nineteen = stored(record.save) :: { [string]: unknown }
 nineteen.version, nineteen.kingpinMark = 19, nil
 local nineteenStatus, grown = SaveRecord.open({ save = nineteen }, "A", 1000)
-assert(nineteenStatus == "ok" and grown and grown.save.version == 20 and grown.save.kingpinMark == nil)
+assert(nineteenStatus == "ok" and grown and grown.save.version == 19 and grown.save.kingpinMark == nil)
 record.save.daily = { day = 20441, progress = { Kills3 = 2 } }
 local _, hired = SaveRecord.open(stored(record), "A", 1000)
 assert(
@@ -134,7 +134,7 @@ old.feats, old.achieved, old.market, old.paidWeek = nil, nil, nil, nil
 old.schemes, old.deaths, old.receipts, old.kingpinDry, old.daily = nil, nil, nil, nil, nil
 old.firstFightDone, old.extras, old.season, old.gifting, old.emotes = nil, nil, nil, nil, nil
 local oldStatus, upgraded = SaveRecord.open({ save = old }, "A", 1000)
-assert(oldStatus == "ok" and upgraded and upgraded.save.version == 20 and upgraded.save.owned.JunkLeg == 50)
+assert(oldStatus == "ok" and upgraded and upgraded.save.version == 19 and upgraded.save.owned.JunkLeg == 50)
 assert(upgraded.save.scrap == 0 and upgraded.save.xp == 0 and upgraded.save.level == 1)
 assert(next(upgraded.save.crates) == nil and upgraded.save.drops.fights == 0)
 assert(next(upgraded.save.feats) == nil and next(upgraded.save.achieved) == nil)
@@ -148,7 +148,7 @@ assert(not upgraded.save.firstFightDone, "Someone who never fought still gets a 
 
 old.version, old.scrap, old.xp = 2, 120, 240
 oldStatus, upgraded = SaveRecord.open({ save = old }, "A", 1000)
-assert(oldStatus == "ok" and upgraded and upgraded.save.version == 20 and upgraded.save.scrap == 120)
+assert(oldStatus == "ok" and upgraded and upgraded.save.version == 19 and upgraded.save.scrap == 120)
 assert(upgraded.save.xp == 240 and upgraded.save.level == 1, "XP from before levels still counts toward them")
 assert(upgraded.save.firstFightDone, "Someone who fought before got a first fight")
 
@@ -163,7 +163,7 @@ for name, value in { text = "hello", number = 5, empty = {} } do
 	assert(SaveRecord.open(value, "A", 1000) == "broken", `Opened {name} as a save`)
 end
 broken("a newer version", function(data)
-	data.version = 21
+	data.version = 20
 end)
 broken("no emote order", function(data)
 	data.emotes = nil

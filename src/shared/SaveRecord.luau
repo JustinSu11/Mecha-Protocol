@@ -70,8 +70,9 @@ export type Record = { save: Save, lock: Lock? }
 -- Version 14 added kingpinDry. Version 15 added daily.
 -- Version 16 added firstFightDone. Version 17 added extras, season and gifting. Version 18 added emotes.
 -- Version 19 added the color of the effects to paint and schemes. `Paint.read` adds it to older ones.
--- Version 20 added kingpinMark.
-local VERSION = 20
+-- kingpinMark has no version of its own: it is optional, and servers from before it open the save and ignore it. A higher
+-- number would make them refuse the save, so nobody could go back to an older version of the game.
+local VERSION = 19
 -- Roblox only sends a purchase again until it was confirmed, so old ones can go.
 SaveRecord.MOST_RECEIPTS = 100
 -- A server that crashed never releases its lock. After this many seconds without a refresh, it no longer counts.
