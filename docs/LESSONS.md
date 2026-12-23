@@ -583,3 +583,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-23
 - **Check:** by eye: cover the name and tell the grade, see the [part direction guide](references/part-direction/README.md#first-which-grade-is-it)
 - **Repeats:** 0
+
+### L63. A film never leaves our map, and never hides what it already showed
+
+- **Meant:** Claude's crate cutscenes drove into a garage that our map doesn't have. One of them also showed the weapon in full and then its black outline, as if nobody had seen it yet. Justin wants every shot to make sense with our map, and the outline only before the reveal.
+- **Sure:** yes
+- **Do:** Film in the real map, in Studio, from the first picture on. Name the place of each shot before building it. Order a reveal as hint, outline, part, and keep the part on the screen until the end. The same goes for a results screen: no turned-over card for something the player has just seen.
+- **From:** Justin, 2026-12-23
+- **Check:** `tests/crateFilm.luau` for the order, by eye for the place
+- **Repeats:** 0
