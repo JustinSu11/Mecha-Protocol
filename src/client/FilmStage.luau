@@ -16,6 +16,8 @@ export type Stage = {
 	at: (x: number, y: number, z: number) -> Vector3, -- a point of the stage
 	stand: (x: number, z: number, up: number?) -> Vector3, -- the same on its ground
 	sky: (name: "High" | "Night") -> (), -- High is far above the clouds, Night is over the arena
+	tune: (stops: number, moon: number) -> (), -- how much brighter the whole picture is, in stops, and the share of moonlight
+	ribs: (isShown: boolean) -> (), -- the lines of the dome
 	crater: () -> (), -- opens the crater. Until then the ground is whole
 	destroy: () -> (), -- everything back to how it was, also after an error or a skip
 }
@@ -31,27 +33,28 @@ local CELL, TILE, HALF, LOW, TOP = 4, 32, 512, -48, 128
 local LAYERS = (TOP - LOW) // CELL
 -- When the light of the moon shines.
 local CLOCK = 7.95
+-- How bright the moon shines.
+local MOON = 2.6
+-- How see-through the lines of the dome are.
+local RIBS = 0.7
 -- How long `prepare` works before it waits for the next frame, in seconds. One job more may run over it.
 local SLICE = 0.0015
 -- Pieces of scrap, how many of them a light film has, and between which distances from the crater they lie.
 local SCRAP, LIGHT_SCRAP, NEAR, FAR, LARGEST = 260, 110, 100, 480, 38
 -- Where the camera stands, seen from above. No scrap between these and the crater.
 local EYES =
-	{ Vector2.new(-44, 266), Vector2.new(-14, 244), Vector2.new(-46, 92), Vector2.new(-30, 158), Vector2.new(0, 62) }
+	{ Vector2.new(-44, 266), Vector2.new(-14, 244), Vector2.new(-46, 92), Vector2.new(-30, 120), Vector2.new(0, 62) }
 -- Where mechs walk and stand: no scrap this near to these ways and places.
 local CLEAR = 62
 local WAYS = {
-	{ from = Vector2.new(0, 60), to = Vector2.new(26, 310) },
-	{ from = Vector2.new(-60, 150), to = Vector2.new(-135, 340) },
-	{ from = Vector2.new(70, 140), to = Vector2.new(172, 334) },
+	{ from = Vector2.new(0, 60), to = Vector2.new(10, 330) },
+	{ from = Vector2.new(-60, 150), to = Vector2.new(-150, 396) },
+	{ from = Vector2.new(60, 150), to = Vector2.new(160, 394) },
 }
 local SPOTS = {
 	Vector2.new(128, -122),
-	Vector2.new(-165, -152),
-	Vector2.new(34, -262),
-	Vector2.new(-150, -190),
-	Vector2.new(165, -205),
-	Vector2.new(24, -300),
+	Vector2.new(-118, -190),
+	Vector2.new(40, -300),
 }
 -- Parts that lie in the scrap, clear of where mechs walk.
 local LOST = {
@@ -65,7 +68,7 @@ local LOST = {
 	{ id = "MilitaryFlak", x = 10, z = -125 },
 }
 local CRANES = {
-	{ name = "Crane1", x = -520, z = -600, turn = 0.6 },
+	{ name = "Crane1", x = -620, z = -600, turn = 3.5 },
 	{ name = "Crane4", x = 620, z = -700, turn = 2.4 },
 	{ name = "Crane2", x = -260, z = -1050, turn = 1.6 },
 }
@@ -235,6 +238,7 @@ type Scene = {
 	more: Folder, -- the scrap that a light film leaves out
 	lamps: { ParticleEmitter },
 	hit: CFrame,
+	ribs: { BasePart }, -- the lines of the dome
 	isWhole: boolean, -- false if the dome or the scrap hadn't arrived yet
 }
 local scene: Scene? = nil
@@ -326,7 +330,8 @@ local function buildDome(own: Scene)
 			piece.CFrame = move * piece.CFrame
 			quiet(piece)
 			if piece.Name == "Rib" then
-				piece.Transparency = 0.7
+				piece.Transparency = RIBS
+				table.insert(own.ribs, piece)
 			else
 				local close = (piece.Position - frame.Position).Unit:Dot(way)
 				if close > best then
@@ -476,7 +481,7 @@ local function planScene()
 	end
 	local root, more = Instance.new("Folder"), Instance.new("Folder")
 	root.Name, more.Name = "Set", "MoreScrap"
-	local own: Scene = { root = root, more = more, lamps = {}, hit = CFrame.identity, isWhole = true }
+	local own: Scene = { root = root, more = more, lamps = {}, hit = CFrame.identity, ribs = {}, isWhole = true }
 	scene = own
 	table.insert(jobs, function()
 		buildWall(own)
@@ -610,7 +615,7 @@ local function makeSky(pictures: FilmPictures.Sky): Sky
 end
 
 -- Puts the film's light on. `undo` gets what takes it back.
-local function light(undo: { () -> () }): (name: "High" | "Night") -> ()
+local function light(undo: { () -> () }): ((name: "High" | "Night") -> (), (stops: number, moon: number) -> ())
 	local function signal(property: string): RBXScriptSignal
 		return Lighting:GetPropertyChangedSignal(property)
 	end
@@ -648,11 +653,11 @@ local function light(undo: { () -> () }): (name: "High" | "Night") -> ()
 	end, function(value)
 		Lighting.ColorShift_Top = value
 	end, hex("3C5CB0"))
-	number("Brightness", function()
+	local moonlight = number("Brightness", function()
 		return Lighting.Brightness
 	end, function(value)
 		Lighting.Brightness = value
-	end, 2.6)
+	end, MOON)
 	local exposure = number("ExposureCompensation", function()
 		return Lighting.ExposureCompensation
 	end, function(value)
@@ -736,12 +741,14 @@ local function light(undo: { () -> () }): (name: "High" | "Night") -> ()
 		end
 	end)
 
-	return function(name: "High" | "Night")
+	local base = 0
+	local function sky(name: "High" | "Night")
 		local isHigh = name == "High"
 		high.Parent = if isHigh then Lighting else nil
 		night.Parent = if isHigh then nil else Lighting
 		air.Parent = if isHigh then nil else Lighting
-		exposure(if isHigh then -0.25 else 0)
+		base = if isHigh then -0.25 else 0
+		exposure(base)
 		bloom.Intensity = if isHigh then 0.4 else 0.55
 		bloom.Size = if isHigh then 30 else 40
 		bloom.Threshold = if isHigh then 1.35 else 1.18
@@ -749,6 +756,11 @@ local function light(undo: { () -> () }): (name: "High" | "Night") -> ()
 		grade.Contrast = if isHigh then 0.24 else 0.2
 		grade.Saturation = if isHigh then 0.14 else 0.1
 	end
+	local function tune(stops: number, moon: number)
+		exposure(base + stops)
+		moonlight(MOON * moon)
+	end
+	return sky, tune
 end
 
 -- ---------- the stage
@@ -793,6 +805,12 @@ function FilmStage.new(isLight: boolean): Stage
 		at = at,
 		stand = stand,
 		sky = function() end,
+		tune = function() end,
+		ribs = function(isShown: boolean)
+			for _, rib in own.ribs do
+				rib.Transparency = if isShown then RIBS else 1
+			end
+		end,
 		crater = function()
 			if not isGone then
 				openCrater()
@@ -803,10 +821,15 @@ function FilmStage.new(isLight: boolean): Stage
 	standing = stage
 	local worked, problem = pcall(function()
 		Lighting:SetAttribute("FilmStage", true)
-		local sky = light(undo)
+		local sky, tune = light(undo)
 		stage.sky = function(name: "High" | "Night")
 			if not isGone then
 				sky(name)
+			end
+		end
+		stage.tune = function(stops: number, moon: number)
+			if not isGone then
+				tune(stops, moon)
 			end
 		end
 		sky("Night")
