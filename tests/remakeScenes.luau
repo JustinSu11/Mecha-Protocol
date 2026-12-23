@@ -98,6 +98,8 @@ for id, scene in remakes do
 		for i = 1, 3 do
 			assert(math.abs(lamp.at[i]) <= size[i] / 2 + 2, `{id} has a lamp far outside`)
 		end
+		-- From 2.5 on, lamps threw hard spots on the ground and the mech by day in Studio.
+		assert(lamp.bright < 2, `{id} has a lamp of {lamp.bright}, too bright by day`)
 	end
 end
 
