@@ -16,6 +16,10 @@ Drafted by Claude on 2026-12-21, after Justin asked for screens more like Robocr
 | A part's page | [part-page](shop-robocraft/part-page.jpg) |
 | Crates tab | [crates](shop-robocraft/crates.jpg) |
 | A crate's page | [crate-page](shop-robocraft/crate-page.jpg) |
+| Kingpin page with the chase. Added by Claude on 2026-12-23, Justin approved the rules, not yet the look | [crate-chase](shop-robocraft/crate-chase.jpg) |
+| Kingpin page while the chance rises. Added by Claude on 2026-12-23, Justin approved the rules, not yet the look | [crate-chase-rising](shop-robocraft/crate-chase-rising.jpg) |
+| Choosing the part to chase. Added by Claude on 2026-12-23, Justin approved the rules, not yet the look | [crate-picker](shop-robocraft/crate-picker.jpg) |
+| Warden page with the promise for ten. Added by Claude on 2026-12-23, Justin approved the rules, not yet the look | [crate-ten](shop-robocraft/crate-ten.jpg) |
 | Black Market tab | [black-market](shop-robocraft/black-market.jpg) |
 | Season tab | [season](shop-robocraft/season.jpg) |
 | After opening crates | [reveal](shop-robocraft/reveal.jpg) |
