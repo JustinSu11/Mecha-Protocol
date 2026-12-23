@@ -26,6 +26,9 @@ Drafted by Claude on 2026-12-21, after Justin asked for screens more like Robocr
 | A small alert | [alert](shop-robocraft/alert.jpg) |
 | Colors, type and buttons | [style](shop-robocraft/style.jpg) |
 | Buy buttons and offers | [buy-buttons](shop-robocraft/buy-buttons.jpg) |
+| Pages on an upright phone | [pages-upright](shop-robocraft/pages-upright.jpg): a part, a crate and a mech look |
+
+The upright phone was drawn by Claude on 2026-12-23 ([canvas](https://claude.ai/artifact/AqyRmg6pgsxPXodzERnnef), which only Justin can open), because a page squeezed its text into the right 40% of the screen there and broke words in the middle. The 3D view goes on top and the panel below it over the full width, as [Android's layout guide](https://developer.android.com/develop/ui/compose/layouts/adaptive/canonical-layouts) says for narrow screens: "place the supporting content below the main content". BACK, "Drag to turn" and the buttons of a mech look stay inside the view, so they never cover the panel. On every other screen a page stays as it was. That is Claude's choice, not approved by Justin yet. In the game the panel has no colored strip on top yet, as on the other screens.
 
 ## The emote wheel and finding a squad
 
