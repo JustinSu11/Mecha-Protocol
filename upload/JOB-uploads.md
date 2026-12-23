@@ -7,7 +7,9 @@ Order (plugin, batch name):
 1. `upload/guns/MechaGuns7a.rbxmx`, `guns7a`: 144 meshes.
 2. `upload/guns/MechaGuns7b.rbxmx`, `guns7b`: 96 meshes.
 3. `upload/specials/special7.rbxmx`, `special7`: 18 parts, 36 models (ColossusDrone and ColossusMissile are already up from special2).
-4. Then `git fetch` this branch and take what is new: defense, movement and four hover parts follow.
+4. `upload/defense/defense7.rbxmx`, `defense7`: 21 parts, 42 models.
+5. `upload/movement/move7.rbxmx`, `move7`: 5 parts, 10 models (the other movement parts of tier 7 and up are already up).
+6. Then `git fetch` this branch and take what is new: four hover parts, punching arms and more follow.
 
 For each group:
 - Take the last group's plugin out of the Plugins folder, put this one in, restart Studio with the shared place open and wait for "every mesh is uploaded".
