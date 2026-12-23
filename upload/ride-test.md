@@ -31,3 +31,6 @@ Report pass or fail for each number, exact error texts, and the measured numbers
 1. Hop off, right after boarding and once on the far side of the ring. Read the player's position on the server AND on their device at 0.1, 0.3, 0.5, 1 and 3 seconds: always within 10 studs of their dock, never near the train. Seconds until they can walk. The left menu is there.
 2. End of the ride on the far side: the same. To save time, shorten the ride on the server for this test only.
 3. Hop off and press Pilot at the rig at once: the player ends up in the mech, held, and can leave it again.
+4. Second fix: the weld goes first, half a second later the body moves home, half a second later the device takes over. Repeat 1 to 3 with it.
+5. Hop off once more with a slow connection: Studio Settings, Network, Incoming Replication Lag 0.3 (your test only, set it back to 0 after).
+6. Riding on the train, the player's match or practice starts (call `Docks.board` for them on the server): 3 seconds later the player is at their rig on the server and on their device, held, in the mech. After leaving the mech they stand at their dock and can walk.
