@@ -1,0 +1,10 @@
+JunkDrone.glb: 9177 triangles, 6 meshes
+JunkDroneFull.glb: 50665 triangles, 6 meshes
+JunkSeeker.glb: 8992 triangles, 6 meshes
+JunkRepairBeamFull.glb: 51916 triangles, 6 meshes
+JunkRepairBeam.glb: 9262 triangles, 6 meshes
+JunkMissileFull.glb: 58285 triangles, 6 meshes
+JunkSeekerFull.glb: 53223 triangles, 6 meshes
+JunkMissile.glb: 8999 triangles, 6 meshes
+
+8 models checked, 0 over a limit or unusable.
