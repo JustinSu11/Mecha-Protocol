@@ -674,7 +674,7 @@ local function riftJumper(): ShowpieceKit.Scene
 end
 
 -- Vanishing Point: the outer frames of both mouths turn around the endless corridor, a light walks out of its white point through
--- rings of cold light, ice needles hang still around it and glint, and mist sinks from its foot.
+-- rings of cold light, and mist sinks from its foot.
 local function vanishingPoint(): ShowpieceKit.Scene
 	local made = scene(
 		"ExtinctionBlink",
