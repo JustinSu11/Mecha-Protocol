@@ -1,6 +1,6 @@
 --!strict
 -- War Hawk: its nine exhaust stubs spit green fire backwards in the firing order of a radial engine, with sparks and dark green
--- smoke. Streaks turn at the propeller, and its wing tips carry a gold and a red lamp.
+-- smoke. Walk turns the propeller, with a streak of light behind each blade, and its wing tips carry a gold and a red lamp.
 local SceneTools = require("../SceneTools")
 local ShowpieceKit = require("../ShowpieceKit")
 
@@ -77,7 +77,8 @@ scene.rings = {
 		radius = 5.6,
 		wide = 0.3,
 		streaks = 3,
-		turns = 1.1,
+		-- As fast as Walk turns the propeller of a mech that rests.
+		turns = 1.9,
 		bright = 1,
 		clear = 0.8,
 		light = true,

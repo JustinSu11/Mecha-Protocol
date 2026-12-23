@@ -10,7 +10,7 @@ from kit.shell import GROOVE, SECTION
 
 F, E2, V3 = FLAT, across, Vector
 
-__all__ = [*REMAKE, "E2", "F", "GROOVE", "SECTION", "V3", "X_", "inset", "meshes", "rock"]
+__all__ = [*REMAKE, "E2", "F", "GROOVE", "SECTION", "V3", "X_", "balance", "inset", "meshes", "rock"]
 
 
 def X_(v):
@@ -35,6 +35,22 @@ def meshes(loose=None):
         "Detail": [("*", steel)],
         "Glow": [("*", ("Glow",))],
     }
+
+
+def balance(b, name, axle="z"):
+    """The game turns a rotor about the middle of its mesh. With three blades, or bent ones, that isn't the hub, and the rotor
+    would wobble. Four specks around the node `name`, as far out as its blades, put it there. The mesh has to hold the node
+    `keep<name>` too."""
+    rotor, at = next((part, at) for node, part, at, _ in b.nodes if node == name)
+    across = [i for i in range(3) if i != "xyz".index(axle)]
+    far = max(abs(v.co[i]) for bm in rotor.mesh.values() for v in bm.verts for i in across)
+    specks = b.node(f"keep{name}", at, soft=0)
+    for i in across:
+        for side in (-far, far):
+            spot = Vector((0, 0, 0))
+            spot[i] = side
+            corners = [(spot.x, spot.y, spot.z), (spot.x + 0.03, spot.y, spot.z), (spot.x, spot.y + 0.03, spot.z)]
+            specks.loft("Hardware", Matrix(), [corners, [(x, y, z + 0.03) for x, y, z in corners]])
 
 
 def rock(p, place, center, size, seed, ch="Rock", sub=3):
