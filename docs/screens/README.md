@@ -96,7 +96,7 @@ A row further down the page waits until the player scrolls to it. The durations 
 
 ## Extras
 
-Approved by Justin on 2026-12-21. The boost cards come from Steal a Brainrot's server luck card, and the numbered copies from Roblox Marketplace limiteds. The tab has three pages since 2026-12-22, from the plan Justin picked that day: Small items with the server boosts, Packs with the starter pack on top, and Looks with the limited palettes. It opens on Packs until the player has the starter pack. The rays behind every picture take 24 seconds for one turn, and stand still for players who turned on reduced motion.
+Approved by Justin on 2026-12-21. The boost cards come from Steal a Brainrot's server luck card, and the numbered copies from Roblox Marketplace limiteds. The tab has five pages: Starter, Small items, Packs, Looks with the limited palettes, and Boosts. Small items, Packs and Looks come from the plan Justin picked on 2026-12-22. The starter pack and the server boosts got pages of their own on 2026-12-23, because Danny's agent found prices below the edge of a phone on its side (Claude's choice). Starter is gone once the player has the pack, and until then the tab opens on it. On a phone on its side all cards of a page stand in one row, closer together. The rays behind every picture take 24 seconds for one turn, and stand still for players who turned on reduced motion.
 
 A mech look has a card on this tab and a page of its own: [in a fight](extras/look-fight-pc.jpg) ([phone](extras/look-fight-phone.jpg)), [arriving](extras/look-arrive-pc.jpg), [destroyed](extras/look-die-pc.jpg), [once worn](extras/look-worn-pc.jpg) and [the card](extras/look-card-pc.jpg). Designed by Claude on 2026-12-22, and shown to Justin the same day. The page shows the look on the player's own mech in the game, not in a film: Valorant's players [were unhappy](https://dexerto.com/valorant/valorant-players-demand-simple-and-clean-skin-preview-2883469) when its preview became a film that didn't show the item they were buying. The mech stands in the hangar with a panel at the side, as in Robocraft's Robot Shop. The section stays hidden until the pieces of a look are in the place.
 
@@ -128,6 +128,8 @@ Designed by Claude on 2026-12-21, in the look Justin approved the same day for e
 | Builder, flying | [builder](robocraft/builder.jpg) | yes |
 | Builder, parts open | [builder-parts](robocraft/builder-parts.jpg) | yes |
 | Builder, the four kinds of block | [builder-blocks](robocraft/builder-blocks.jpg) | yes |
+| Builder with a controller, flying | [builder-controller](robocraft/builder-controller.jpg) | the list of keys only |
+| Hangar with a controller | [hangar-controller](robocraft/hangar-controller.jpg) | the line above the menu only |
 | The four kinds on a body, bare and painted | [block-kinds](robocraft/block-kinds.jpg) | the colors, and the patterns once their pictures are uploaded |
 | Builder, painting, with a color for the effects | [paint-effects](robocraft/paint-effects.jpg) | yes, and it matches in Studio on a PC, an iPad and a phone both ways |
 | Watching a fight | [watching](robocraft/watching.jpg) | yes |

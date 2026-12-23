@@ -2,9 +2,9 @@
 -- The builder's screen, as in the two Builder frames in docs/screens: a bar with the tools across the top, the mech's
 -- numbers, the quick slots, and a part list like Robocraft's inventory. It only draws what the builder tells it and
 -- reports what was pressed.
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Brackets = require(Shared:WaitForChild("Brackets"))
 local BuilderLayout = require(Shared:WaitForChild("BuilderLayout"))
@@ -13,16 +13,20 @@ local BuildSummary = require(Shared:WaitForChild("BuildSummary"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local GridFit = require(Shared:WaitForChild("GridFit"))
 local Inventory = require(Shared:WaitForChild("Inventory"))
+local PadBuild = require(Shared:WaitForChild("PadBuild"))
 local PartInfo = require(Shared:WaitForChild("PartInfo"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local StatBars = require(Shared:WaitForChild("StatBars"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local BlockRow = require(script.Parent:WaitForChild("BlockRow"))
 local KindColumn = require(script.Parent:WaitForChild("KindColumn"))
+local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartCard = require(script.Parent:WaitForChild("PartCard"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local BuilderUi = {}
 
@@ -37,6 +41,8 @@ export type Calls = {
 	archive: () -> (),
 	save: () -> (),
 	exit: () -> (),
+	-- Puts the lists away, to build through the crosshair.
+	build: () -> (),
 	pick: (id: string) -> (),
 	tab: (kind: Parts.Kind?) -> (),
 	search: (text: string) -> (),
@@ -63,6 +69,8 @@ export type View = {
 }
 export type Choice = { text: string, look: Ui.Look, run: () -> () }
 export type Screen = {
+	-- Everything on the screen is in this.
+	root: Frame,
 	-- Where the paint panel goes.
 	paint: Frame,
 	arrange: (layout: BuilderLayout.Layout) -> (),
@@ -94,14 +102,34 @@ local WINDOWS_A_FRAME = 8
 -- The Power on the bar also says the most it may be once it is as wide as the first number, as on a phone on its side,
 -- and the bracket too from the second.
 local LIMIT_POWER, WIDE_POWER = 135, 190
-local KEYS = {
-	{ "W A S D", "Fly" },
-	{ "Space  Shift", "Up, down" },
-	{ "Click", "Place" },
-	{ "Right click", "Remove" },
-	{ "Scroll", "Turn the part" },
-	{ "F", "Pick this part" },
+-- What to press, and what it does, which can be something else with the paint tool. A controller's buttons are named after the one that is connected.
+type KeyLine = { keys: string | { Enum.KeyCode }, words: string, painting: string? }
+local KEYS: { KeyLine } = {
+	{ keys = "W A S D", words = "Fly" },
+	{ keys = "Space  Shift", words = "Up, down" },
+	{ keys = "Click", words = "Place", painting = "Paint this part" },
+	{ keys = "Right click", words = "Remove", painting = "Paint every part" },
+	{ keys = "Scroll", words = "Turn the part" },
+	{ keys = "F", words = "Pick this part" },
 }
+local PAD = PadBuild.BUTTONS
+local PAD_KEYS: { KeyLine } = {
+	{ keys = "Left stick", words = "Fly" },
+	{ keys = "Right stick", words = "Look" },
+	{ keys = { PAD.up, PAD.down }, words = "Up, down" },
+	{ keys = { PAD.place }, words = "Place", painting = "Paint this part" },
+	{ keys = { PAD.remove }, words = "Remove", painting = "Paint every part" },
+	{ keys = { PAD.turnBack, PAD.turn }, words = "Turn the part" },
+	{ keys = { PAD.pick }, words = "Pick this part" },
+	{ keys = { PAD.parts }, words = "Parts, save, exit" },
+	{ keys = "D-pad ◀ ▶", words = "Quick slots" },
+	{ keys = { PAD.mirror }, words = "Mirror" },
+	{ keys = { PAD.undo }, words = "Undo" },
+	{ keys = { PAD.paint }, words = "Paint" },
+	{ keys = { PAD.center }, words = "Center the view" },
+}
+-- A line of the list of keys with the room under it, and the panel's edge, in pixels.
+local KEY_ROW, KEY_EDGE = 25, 14
 local NUMBERS = { "HEALTH", "SHIELD", "WEIGHT", "CARRIES", "SPEED", "TURNING", "FIREPOWER" }
 -- Which of them is the weight.
 local WEIGHT = 3
@@ -124,8 +152,7 @@ local function tile(parent: Instance, text: string, order: number, largest: numb
 	local button = Ui.button(parent, text, order)
 	button.TextScaled = true
 	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = largest
-	limit.MinTextSize = 8
+	TvScale.limit(limit, largest, 8)
 	limit.Parent = button
 	Ui.pad(button, 4, 3)
 	return button
@@ -289,8 +316,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	clock.TextXAlignment = Enum.TextXAlignment.Center
 	clock.TextScaled = true
 	local clockLimit = Instance.new("UITextSizeConstraint")
-	clockLimit.MaxTextSize = 17
-	clockLimit.MinTextSize = 9
+	TvScale.limit(clockLimit, 17, 9)
 	clockLimit.Parent = clock
 
 	-- An upright phone shows the mech's state in one line. Pressing it opens the full numbers.
@@ -299,8 +325,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	summaryButton.FontFace = Ui.fonts.strong
 	summaryButton.TextScaled = true
 	local summaryLimit = Instance.new("UITextSizeConstraint")
-	summaryLimit.MaxTextSize = 15
-	summaryLimit.MinTextSize = 9
+	TvScale.limit(summaryLimit, 15, 9)
 	summaryLimit.Parent = summaryButton
 	Ui.pad(summaryButton, 10, 3)
 	-- The padding moves everything inside the button, so the stripe steps back out to the edge.
@@ -343,18 +368,37 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	local help = Ui.panel(root)
 	Ui.pad(help, 10, 9)
 	Ui.list(help, 4)
-	for at, line in KEYS do
-		local row = Instance.new("Frame")
-		row.BackgroundTransparency = 1
-		row.Size = UDim2.new(1, 0, 0, 21)
-		row.LayoutOrder = at
-		row.Parent = help
-		Ui.key(row, line[1], 19)
-		local words = Ui.label(row, line[2], 14)
-		words.Position = UDim2.fromOffset(86, 0)
-		words.Size = UDim2.new(1, -86, 0, 19)
-		words.TextWrapped = false
+	local helpRows: { Frame } = {}
+	local function showKeys()
+		for _, row in helpRows do
+			row:Destroy()
+		end
+		table.clear(helpRows)
+		for at, line in if KeyNames.onPad() then PAD_KEYS else KEYS do
+			local keys = line.keys
+			local names: { string } = {}
+			if type(keys) == "string" then
+				names[1] = keys
+			else
+				for _, key in keys do
+					table.insert(names, KeyNames.pad(key))
+				end
+			end
+			local row = Instance.new("Frame")
+			row.BackgroundTransparency = 1
+			row.Size = UDim2.new(1, 0, 0, KEY_ROW - 4)
+			row.LayoutOrder = at
+			row.Parent = help
+			Ui.key(row, table.concat(names, "  "), 19)
+			local words =
+				Ui.label(row, if shownTool == "Paint" and line.painting then line.painting else line.words, 14)
+			words.Position = UDim2.fromOffset(86, 0)
+			words.Size = UDim2.new(1, -86, 0, 19)
+			words.TextWrapped = false
+			table.insert(helpRows, row)
+		end
 	end
+	KeyNames.follow(root, showKeys)
 
 	-- The parts.
 	local kinds = KindColumn.create(root, calls.tab)
@@ -378,6 +422,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	end)
 	local blocks = BlockRow.create(root, calls.block)
 	local cardList = Instance.new("ScrollingFrame")
+	cardList.Selectable = false
 	cardList.BackgroundTransparency = 1
 	cardList.BorderSizePixel = 0
 	cardList.Active = true
@@ -392,7 +437,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	cardGrid.SortOrder = Enum.SortOrder.LayoutOrder
 	cardGrid.Parent = cardList
 	cardGrid:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-		cardList.CanvasSize = UDim2.fromOffset(0, cardGrid.AbsoluteContentSize.Y + 4)
+		cardList.CanvasSize = UDim2.fromOffset(0, cardGrid.AbsoluteContentSize.Y / TvScale.now() + 4)
 	end)
 	local empty = Ui.label(root, "", 15, Ui.fonts.strong)
 	empty.BackgroundColor3 = Ui.colors.steel
@@ -508,8 +553,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		-- The longest reasons shrink a little instead of being cut off.
 		text.TextScaled = true
 		local limit = Instance.new("UITextSizeConstraint")
-		limit.MaxTextSize = 14
-		limit.MinTextSize = 10
+		TvScale.limit(limit, 14, 10)
 		limit.Parent = text
 		return { stripe = stripe, name = name, text = text }
 	end
@@ -586,6 +630,14 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		end)
 	end
 
+	-- A controller goes along the slots, not up to the nearest card.
+	for at, slot in slots do
+		if at > 1 then
+			local before = slots[at - 1]
+			slot.button.NextSelectionLeft, before.button.NextSelectionRight = before.button, slot.button
+		end
+	end
+
 	-- A question that has to be answered before anything else.
 	local shade = Instance.new("Frame")
 	shade.Size = UDim2.fromScale(1, 1)
@@ -645,6 +697,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	end
 
 	local screen = {} :: Screen
+	screen.root = root
 	screen.paint = paint
 
 	-- The picked part's panel is as tall as what is in it, up to the room it has.
@@ -654,7 +707,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		local rows = detailList:FindFirstChildOfClass("UIListLayout")
 		if layout and room and rows then
 			local fit = if layout.compact then SMALL else BIG
-			local tall = fit.strip + rows.AbsoluteContentSize.Y + 2 * fit.inset
+			local tall = fit.strip + rows.AbsoluteContentSize.Y / TvScale.now() + 2 * fit.inset
 			detail.Size = UDim2.fromOffset(room.w, math.min(tall, room.h))
 		end
 	end
@@ -665,6 +718,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 
 	local hasPick, isEmpty = false, false
 	local shownPick: string? = nil
+	local shownKind: Parts.Kind? = nil
 	function screen.arrange(layout: BuilderLayout.Layout)
 		local wasOpen = shownLayout ~= nil and shownLayout.cards ~= nil
 		shownLayout = layout
@@ -677,7 +731,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		ends.fit(layout.ends, 2, 1)
 		more.fit(layout.more, layout.moreColumns, math.ceil(BuilderLayout.MORE / layout.moreColumns))
 		for button, words in keyed do
-			local hasKey = UserInputService.KeyboardEnabled and not compact
+			local hasKey = KeyNames.onKeys() and not compact
 			button.Text = if hasKey then `{words.name} [{words.key}]` else words.name
 		end
 		Ui.tint(partsButton, if layout.cards then "Picked" else "Plain")
@@ -686,6 +740,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		crosshair.Visible = layout.look
 		place(summaryButton, layout.chip)
 		place(hintHolder, layout.hint)
+		Players.LocalPlayer:SetAttribute("ThanksTop", BuilderLayout.thanksTop(layout))
 		-- On an upright phone the help hangs below the tools. Anywhere else it grows upward.
 		local hangs = layout.chip ~= nil or (compact and layout.cards == nil)
 		hintLabel.AnchorPoint = if hangs then Vector2.zero else Vector2.new(0, 1)
@@ -694,6 +749,13 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		place(tagHolder, layout.tag)
 		tag.TextSize = if compact then 15 else 19
 		place(help, layout.help)
+		local helpRoom = layout.help
+		if helpRoom then
+			-- It grows upward with its lines.
+			local tall = KEY_EDGE + #helpRows * KEY_ROW
+			help.Position = UDim2.fromOffset(helpRoom.x, helpRoom.y + helpRoom.h - tall)
+			help.Size = UDim2.fromOffset(helpRoom.w + (if KeyNames.onPad() then 24 else 0), tall)
+		end
 		place(kinds.frame, layout.kinds)
 		kinds.resize(compact)
 		place(search, layout.search)
@@ -750,7 +812,10 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	function screen.render(view: View)
 		local summary = view.summary
 		local colors = Ui.colors
-		shownTool = view.tool
+		if shownTool ~= view.tool then
+			shownTool = view.tool
+			showKeys()
+		end
 		Ui.tint(paintButton, if view.tool == "Paint" then "Picked" else "Plain")
 		Ui.tint(removeButton, if view.tool == "Remove" then "Picked" else "Plain")
 		Ui.tint(mirrorButton, if view.mirror then "Picked" else "Plain")
@@ -873,6 +938,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		notesTitle.Visible, notesCard.Visible = #notes > 0, #notes > 0
 		notesText.Text = table.concat(notes, "\n")
 
+		shownKind = view.kind
 		kinds.pick(view.kind)
 		blocks.pick(view.block)
 		isEmpty = #view.entries == 0
@@ -999,8 +1065,54 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		Ui.pop(ask)
 	end
 
+	-- A controller answers the question first, and B is the last answer, which changes nothing.
+	Pad.panel(shade, function()
+		return true
+	end, function()
+		shade.Visible = false
+	end, function()
+		return askButtons[1]
+	end)
+	-- With the lists out it chooses in them. B puts them away, to build again.
+	Pad.panel(
+		root,
+		function()
+			local layout = shownLayout
+			return layout ~= nil and layout.look == false and not layout.compact
+		end,
+		calls.build,
+		function()
+			local layout = shownLayout
+			if layout and layout.paint then
+				-- The parts of a mech to paint are at its top.
+				local top: GuiObject? = nil
+				for _, item in paint:GetDescendants() do
+					if item:IsA("GuiButton") and item.Visible then
+						local at = item.AbsolutePosition
+						local best = top and top.AbsolutePosition
+						if not best or at.Y < best.Y or (at.Y == best.Y and at.X < best.X) then
+							top = item
+						end
+					end
+				end
+				return top
+			end
+			local card = cards[shownPick or ""]
+			if not (card and card.button.Visible) then
+				card = cards[listed[1] or ""]
+			end
+			return if card then card.button else nil
+		end
+	)
+	Pad.tabs(root, function(by: number)
+		if shownLayout and shownLayout.kinds then
+			calls.tab(KindColumn.after(shownKind, by))
+		end
+	end)
+
 	function screen.destroy()
 		isGone = true
+		Players.LocalPlayer:SetAttribute("ThanksTop", nil)
 		root:Destroy()
 	end
 

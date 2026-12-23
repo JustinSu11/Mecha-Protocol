@@ -10,7 +10,7 @@ local MeshBudget = {}
 
 export type Report = { triangles: number, meshes: number, bones: boolean, problems: { string } }
 
--- The most meshes in a part model. Legs bend and the wheels of tracks turn, so they may have more.
+-- The most meshes in a part model. Legs and arms bend and the wheels of tracks turn, so they may have more.
 local PART, LEG, TRACK = 6, 15, 12
 
 -- The only parts that may have bones: showpieces of the Forbidden grade that move. Justin allowed it on 2026-12-22, for parts
@@ -20,6 +20,7 @@ local SHOWPIECES: { [string]: boolean } = {
 	ForbiddenBlink2 = true,
 	ForbiddenEmp2 = true,
 	ForbiddenHoverPad2 = true,
+	ForbiddenRailgun = true,
 	ForbiddenRamPlate2 = true,
 	ForbiddenShield2 = true,
 	ForbiddenThruster2 = true,
@@ -29,8 +30,19 @@ local SHOWPIECES: { [string]: boolean } = {
 -- Map pieces, by the folder they are in.
 local MAP: { [string]: number } = { small = 2, medium = 4, large = 12 }
 
--- Models that effects move around: the shells of mortars, missiles, and the runes under a hover pad.
-local EFFECTS: { [string]: number } = { Shell = 1, FinnedShell = 1, Missile = 1, RuneCircle = 2, RuneFall = 2 }
+-- Models that effects move around: the shells of mortars, missiles, the runes under a hover pad, the banners of a
+-- launcher and the rubble around a small world.
+local EFFECTS: { [string]: number } = {
+	Shell = 1,
+	FinnedShell = 1,
+	Missile = 1,
+	RuneCircle = 2,
+	RuneFall = 2,
+	WarBanner = 2,
+	WorldRing = 1,
+	WorldTrail = 1,
+	HoleRubble = 1,
+}
 
 -- The most meshes for a file such as `parts/JunkCannon.glb`, `map/small/Barrel.glb`, `effects/Shell.glb` or
 -- `crates/Rustbox.glb`, or nothing if it fits none of them.
@@ -50,12 +62,14 @@ function MeshBudget.limit(path: string): number?
 		return if id and Crates.list[id] then PART else nil
 	end
 	local id = string.match(path, FULL) or string.match(path, "^parts/([^/]+)%.glb$")
+	-- What has a model of its own for the left of a mech is the mirror image of the one for the right.
+	id = id and (string.match(id, "^(%a+)Left$") or id)
 	local part = id and Parts.list[id]
 	if not part then
 		return nil
 	end
 	local job = Parts.jobs[id]
-	return if LegSkin.JOBS[job] then LEG elseif job == "Track" then TRACK else PART
+	return if LegSkin.JOBS[job] or job == "Fist" then LEG elseif job == "Track" then TRACK else PART
 end
 
 -- A .glb is a 12 byte header, then chunks. The first chunk is JSON that describes the whole model.

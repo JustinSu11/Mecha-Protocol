@@ -189,7 +189,12 @@ assert(not body.CanQuery and not body.CanCollide and body.Massless and not body.
 FullSkin.take(cover)
 assert(light.Transparency == 0 and root.Transparency == 1, "The light model doesn't come back as it was")
 assert(not block:FindFirstChild("FullSkin"), "The full model stays")
-models:FindFirstChild(`{ID}Full`):Destroy()
+local whole = models:FindFirstChild(`{ID}Full`)
+local whatHolds = whole.PrimaryPart
+whole.PrimaryPart = nil
+assert(not FullSkin.has(ID) and FullSkin.put(block, block.Skin) == nil, "A model without its middle counts as there")
+whole.PrimaryPart = whatHolds
+whole:Destroy()
 assert(
 	not FullSkin.has(ID) and FullSkin.put(block, block.Skin) == nil and light.Transparency == 0,
 	"A place without it"
@@ -221,6 +226,47 @@ for _, model in { wheel.Skin, close.skin } do
 	assert(isAt((wheel.CFrame * joints[1].C0).Position, at * ARM), "What holds the wheel is in the wrong place")
 	assert(tire:FindFirstChildWhichIsA("Weld").Part0 == model.PrimaryPart, "The tire doesn't roll")
 end
+
+-- A part without bones gets finer meshes over its own. They follow it when it turns, wear its paint, and leave nothing behind.
+local GUN = "GodCannon"
+modelOf(GUN, {
+	{ name = "Body_Primary", channel = "Primary", at = HEAD },
+	{ name = "Body_Accent.Knee", channel = "Accent", at = ROCK },
+})
+isClient = false
+local bare = PartBlock.create(GUN, 1, at)
+local nothing = FullSkin.lay(bare, bare.Skin)
+assert(#nothing.over == 0 and piece(bare.Skin, "Primary", "Primary").Transparency == 0, "A place without it")
+-- The middle of a finer mesh can be somewhere else.
+local MOVED = Vector3.new(0.1, 0.2, 0)
+modelOf(`{GUN}Full`, {
+	{ name = "Body_Primary", channel = "Primary", at = HEAD + MOVED },
+	{ name = "Body_Accent.Knee", channel = "Accent", at = ROCK },
+})
+local gun = PartBlock.create(GUN, 1, at, { 3, 0, 0, 0 }, 2)
+local plain = piece(gun.Skin, "Primary", "Primary")
+local before = #gun:GetDescendants()
+local turned = plain.CFrame * CFrame.Angles(0.4, 0, 0)
+plain.CFrame = turned
+local laid = FullSkin.lay(gun, gun.Skin)
+assert(
+	#laid.over == 2 and laid.skin == gun.Skin and plain.Transparency == 1,
+	"The finer meshes don't cover the plain ones"
+)
+for _, fine in laid.over do
+	local joint = fine:FindFirstChildWhichIsA("Weld")
+	assert(#fine:GetChildren() == 1 and joint.Part1 == fine, "A finer mesh hangs on something else too")
+	assert(
+		fine.Transparency == 0 and not fine.CanQuery and fine.Massless and not fine.Anchored,
+		"Only the block gets hit"
+	)
+	if joint.Part0 == plain then
+		assert(isAt(fine.CFrame.Position, turned * MOVED), "The finer mesh is in the wrong place")
+		assert(fine.Color == plain.Color and fine.Material == plain.Material, "The finer mesh has another paint")
+	end
+end
+FullSkin.take(laid)
+assert(plain.Transparency == 0 and #gun:GetDescendants() == before and gun.Skin, "Something of the finer meshes stays")
 -- Players see the open side with the lava from both sides of the mech, and the arm is always between the wheel and the mech.
 for _, x in { 20, -20 } do
 	local spot = CFrame.new(x, -10, 5)
@@ -248,4 +294,38 @@ modelOf(
 isClient = false
 local ram = PartBlock.create(RAM, 1, CFrame.new())
 assert(FullSkin.put(ram, ram:FindFirstChild("Skin") or Instance.new("Model")), "The clock of the ram plate never moves")
+-- The rotor of a drone has a joint of its own, which src/client/Walk.luau finds as `Fan1` and turns, whether or not the scene of
+-- the part moves other pieces too. In Studio on 2026-12-22 the rotor stood still, because only tracks and pads got that joint.
+for _, id in { "JunkDrone", "SalvageDrone", "RiotDrone" } do
+	modelOf(id, {
+		{ name = "Body_Primary", channel = "Primary", at = FOOT },
+		{ name = "Body_Accent.Fan", channel = "Accent", at = HEAD },
+	})
+	models:FindFirstChild(id):FindFirstChild("Accent"):FindFirstChild("Body_Accent.Fan"):SetAttribute("Fan", true)
+	local drone = PartBlock.create(id, 1, CFrame.new())
+	local link = drone:FindFirstChild("Fan1")
+	assert(link and link:IsA("ObjectValue") and link.Value, `The rotor of the {id} can't turn`)
+	assert(link.Value.Part1 == piece(drone.Skin, "Accent", "Accent.Fan"), `Another piece of the {id} turns`)
+	assert(isAt(link.Value:GetAttribute("Rest").Position, HEAD), `The rotor of the {id} turns about the wrong point`)
+	-- The rest of the model holds on without it.
+	assert(piece(drone.Skin, "Primary", "Primary"):FindFirstChild("Hold"), `The body of the {id} hangs on nothing`)
+end
+-- A propeller at the nose turns about the line it flies along, not about its up line, and it doesn't leave its place. In Studio on
+-- 2026-12-22 the one of the War Hawk stood still.
+modelOf("WarlordDrone", {
+	{ name = "Body_Primary", channel = "Primary", at = FOOT },
+	{ name = "Body_Accent.Fan", channel = "Accent", at = HEAD },
+})
+local propeller = models:FindFirstChild("WarlordDrone"):FindFirstChild("Accent"):FindFirstChild("Body_Accent.Fan")
+propeller:SetAttribute("Fan", true)
+propeller.Size = Vector3.new(11, 11, 3)
+local hawk = PartBlock.create("WarlordDrone", 1, CFrame.new())
+local hold = hawk:FindFirstChild("Fan1").Value
+assert(math.abs(hold:GetAttribute("Rest").UpVector.Z) > 0.999, "The propeller turns about the wrong line")
+assert(isAt((hold.C0 * hold.C1:Inverse()).Position, HEAD), "The propeller hangs in the wrong place")
+assert(isAt((hold.C0 * hold.C1:Inverse()).UpVector, Vector3.yAxis), "The propeller lies on its side")
+-- A drone without a rotor still gets a joint for each piece that its scene moves.
+modelOf("ColossusDrone", { { name = "Body_Primary", channel = "Primary", at = FOOT } })
+local still = PartBlock.create("ColossusDrone", 1, CFrame.new())
+assert(not still:FindFirstChild("Fan1") and piece(still.Skin, "Primary", "Primary"):FindFirstChild("Hold"), "No joint")
 print("ok: showpieces stand upright on every side, and the full model covers the light one up close")

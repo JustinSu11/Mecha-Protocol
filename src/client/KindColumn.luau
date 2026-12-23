@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Parts = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Parts"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local KindColumn = {}
 
@@ -61,8 +62,19 @@ local function squares(parent: Frame): (Color3) -> ()
 	end
 end
 
+-- The kind a number of places further down the column, starting over at its end.
+function KindColumn.after(kind: Parts.Kind?, by: number): Parts.Kind?
+	for at, entry in ENTRIES do
+		if entry.kind == kind then
+			return ENTRIES[(at - 1 + by) % #ENTRIES + 1].kind
+		end
+	end
+	return nil
+end
+
 function KindColumn.create(parent: Instance, onPick: (kind: Parts.Kind?) -> ()): Column
 	local frame = Instance.new("ScrollingFrame")
+	frame.Selectable = false
 	frame.BackgroundTransparency = 1
 	frame.BorderSizePixel = 0
 	frame.CanvasSize = UDim2.new()
@@ -71,7 +83,7 @@ function KindColumn.create(parent: Instance, onPick: (kind: Parts.Kind?) -> ()):
 	frame.Active = true
 	local list = Ui.list(frame, BIG.gap)
 	list:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-		frame.CanvasSize = UDim2.fromOffset(0, list.AbsoluteContentSize.Y)
+		frame.CanvasSize = UDim2.fromOffset(0, list.AbsoluteContentSize.Y / TvScale.now())
 	end)
 	frame.Parent = parent
 

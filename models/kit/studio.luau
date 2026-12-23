@@ -176,9 +176,22 @@ local function build(spec): Model
 			part:SetAttribute("Roller", true)
 			part:SetAttribute("RollerDiameter", mesh.roller)
 		end
+		if mesh.belt then
+			-- src/shared/PartBlock.luau gives it a joint around its pivot, and src/client/Walk.luau runs it.
+			local back = CFrame.Angles(if mesh.belt.back == 1 then -math.pi else 0, 0, 0)
+			part.PivotOffset = CFrame.new(vector(mesh.belt.at)) * back
+			part:SetAttribute("Belt", true)
+			part:SetAttribute("BeltSlide", mesh.belt.slide)
+			part:SetAttribute("BeltTurn", mesh.belt.turn)
+			part:SetAttribute("BeltPitch", mesh.belt.pitch)
+		end
 		if string.match(mesh.c, "%.Fork$") then
 			-- src/shared/Fork.luau keeps it still while the wheel rolls.
 			part:SetAttribute("Fork", true)
+		end
+		if string.match(mesh.c, "%.Fan$") then
+			-- src/shared/PartBlock.luau gives it a joint of its own, and src/client/Walk.luau spins it.
+			part:SetAttribute("Fan", true)
 		end
 		if string.match(mesh.c, "%.Scene$") then
 			-- src/shared/Upright.luau turns it on walls and underneath.
@@ -188,6 +201,8 @@ local function build(spec): Model
 		part.CFrame = CFrame.new(vector(mesh.p))
 		part.Color = Color3.fromHex(mesh.color)
 		part.Material = (Enum.Material :: any)[mesh.m]
+		-- How far one can see through it, from the CLEAR of its script.
+		part.Transparency = mesh.clear or 0
 		for _, bone in mesh.bones or {} do
 			-- The mesh follows the Bone of the same name inside it.
 			if not part:FindFirstChild(bone[1]) then
@@ -199,7 +214,8 @@ local function build(spec): Model
 		end
 		part.Anchored = true
 		part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
-		part.CastShadow = channel ~= "Detail" and channel ~= "Glow"
+		-- models/kit/build.py marks the meshes that a shadow doesn't need.
+		part.CastShadow = channel ~= "Detail" and channel ~= "Glow" and not mesh.flat
 		local folder = model:FindFirstChild(channel) or Instance.new("Folder")
 		folder.Name = channel
 		folder.Parent = model

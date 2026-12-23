@@ -12,6 +12,7 @@ local Menders = require(script.Parent:WaitForChild("Menders"))
 local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local FightFeedback = {}
 
@@ -59,6 +60,7 @@ function FightFeedback.start()
 	local name = tostring(Players.LocalPlayer.UserId)
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = "FightFeedback"
 	-- Behind every other screen, and counted from the very top like the crosshair.
 	gui.DisplayOrder = -1
@@ -124,7 +126,8 @@ function FightFeedback.start()
 			edge.BackgroundTransparency = 1 - strength
 		end
 
-		local spot = Trigger.aimSpot()
+		local aim = Trigger.aimSpot()
+		local spot = aim and TvScale.at(aim)
 		if now >= countUntil then
 			counted = 0
 		end
@@ -146,7 +149,7 @@ function FightFeedback.start()
 				else "Repairing"
 		end
 		if spot and status.Visible then
-			local screen = gui.AbsoluteSize
+			local screen = TvScale.size(gui)
 			local buttons = TouchButtons.boxes(gui.AbsolutePosition)
 			status.Position = UDim2.fromOffset(FightFeel.statusSpot(spot.X, spot.Y, screen.X, screen.Y, buttons))
 		end

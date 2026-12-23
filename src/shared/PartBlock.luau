@@ -2,6 +2,7 @@
 -- Makes one part as it looks in the world and in the builder: a block from the part list, with its model on top.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local ArmSkin = require("./ArmSkin")
 local Barrel = require("./Barrel")
 local Chassis = require("./Chassis")
 local EffectColor = require("./EffectColor")
@@ -12,6 +13,7 @@ local Paint = require("./Paint")
 local Parts = require("./Parts")
 local Passives = require("./Passives")
 local ShapePieces = require("./ShapePieces")
+local ShowpieceScenes = require("./ShowpieceScenes")
 local Upright = require("./Upright")
 
 local PartBlock = {}
@@ -145,15 +147,38 @@ local function freeRotor(block: BasePart, skin: Model, root: BasePart)
 	end
 end
 
+-- Gives every piece of a model a joint of its own, so that the scene of the part can move some of them
+-- (src/client/ShowpiecePlayer.luau).
+local function loosen(skin: Model, root: BasePart)
+	for _, item in skin:GetDescendants() do
+		if item:IsA("JointInstance") or item:IsA("WeldConstraint") then
+			item:Destroy()
+		end
+	end
+	for _, item in skin:GetDescendants() do
+		if item:IsA("BasePart") and item ~= root then
+			local hold = Instance.new("Weld")
+			hold.Name = "Hold"
+			hold.Part0, hold.Part1 = root, item
+			hold.C0 = root.CFrame:ToObjectSpace(item.CFrame)
+			hold.Parent = item
+		end
+	end
+end
+
 -- What the pieces of a model that turn on their own are marked with, and the name of the link to each one's joint
 -- on the block. `Roller` is a road wheel or sprocket of a track, which Walk rolls with the ground, and `Fan` the fan
--- of a hover pad, which it keeps spinning. A piece turns about its own middle. `Belt` is a row of links of the belt around
--- a track, which goes ahead or bends about its pivot.
+-- of a hover pad or the rotor of a drone, which it keeps spinning. A piece turns about its own middle. `Belt` is a row of links
+-- of the belt around a track, which goes ahead or bends about its pivot.
 local SPINNERS: { [string]: string } = { Roller = "Roller", Fan = "Fan", Belt = "Belt" }
+-- The types whose models can have marked pieces.
+local SPINS: { [string]: boolean } = { Track = true, HoverPad = true, Drone = true }
 
--- Lets the marked pieces of a track or a hover pad turn while the rest of the model stays. Walk finds their joints
--- through `Roller1`, `Roller2` and so on, and `Fan1` or `Belt1` and so on. A model without marked pieces stays one piece.
-local function freeSpinners(block: BasePart, skin: Model, root: BasePart)
+-- Lets the marked pieces of a track, a hover pad or a drone turn while the rest of the model stays. Walk finds their joints
+-- through `Roller1`, `Roller2` and so on, and `Fan1` or `Belt1` and so on. A model without marked pieces stays one piece,
+-- and this returns false.
+-- A fan turns about its up line. The propeller at the nose of a drone, which is thinnest from front to back, turns about that line.
+local function freeSpinners(block: BasePart, skin: Model, root: BasePart, job: string): boolean
 	local isMarked = false
 	for _, item in skin:GetDescendants() do
 		for mark in SPINNERS do
@@ -161,7 +186,7 @@ local function freeSpinners(block: BasePart, skin: Model, root: BasePart)
 		end
 	end
 	if not isMarked then
-		return
+		return false
 	end
 	-- The model came welded together as one. Every piece gets held by the root instead, so none hangs on a wheel.
 	for _, item in skin:GetDescendants() do
@@ -179,8 +204,9 @@ local function freeSpinners(block: BasePart, skin: Model, root: BasePart)
 			-- Turned to the block's axes about the piece's middle, so a wheel rolls about the block's left to right
 			-- line and a fan spins about its up line, however the piece was turned in the model.
 			local at = root.CFrame:ToObjectSpace(item.CFrame)
-			hold.C0 = CFrame.new(at.Position)
-			hold.C1 = at:ToObjectSpace(CFrame.new(at.Position))
+			local isPropeller = job == "Drone" and item:GetAttribute("Fan") == true and item.Size.Z < item.Size.Y
+			hold.C0 = CFrame.new(at.Position) * CFrame.Angles(if isPropeller then math.pi / 2 else 0, 0, 0)
+			hold.C1 = at:ToObjectSpace(hold.C0)
 			if item:GetAttribute("Belt") == true then
 				hold.C0, hold.C1 = at * item.PivotOffset, item.PivotOffset
 			end
@@ -198,6 +224,7 @@ local function freeSpinners(block: BasePart, skin: Model, root: BasePart)
 			end
 		end
 	end
+	return true
 end
 
 -- A shaped cube without its own model yet is shown with Roblox's wedges and blocks in its shape, so players can see which shape
@@ -233,13 +260,31 @@ local function addShape(block: BasePart, pieces: { ShapePieces.Piece })
 	block.Transparency = 1
 end
 
+-- The model of a part for the left of a mech, if it has one. A part can't be flipped, so arms and many guns have two models: that
+-- one has `Left` after the name of the part.
+local function leftOf(id: string): Model?
+	local models = ReplicatedStorage:FindFirstChild("PartModels")
+	if not models then
+		return nil
+	end
+	local full = if RunService:IsClient() then models:FindFirstChild(`{id}Left{Upright.FULL}`) else nil
+	local junk = if Parts.jobs[id] == "Fist" then models:FindFirstChild("JunkFistLeft") else nil
+	local left = full or models:FindFirstChild(`{id}Left`) or junk
+	return if left and left:IsA("Model") then left else nil
+end
+
 -- A part without its own model yet borrows the one of its first design, or else the Junk one.
-local function templateOf(id: string): Model?
+local function templateOf(id: string, isLeft: boolean?): Model?
 	-- Cubes stay plain blocks, so that they can be joined and the pattern starts at their edge.
 	if Parts.block[id] and (Parts.shape[id] == "JunkCube" or Parts.shape[id] == "JunkFrame") then
 		return nil
 	end
 	local models = ReplicatedStorage:FindFirstChild("PartModels")
+	local job = Parts.jobs[id]
+	local left = if isLeft then leftOf(id) else nil
+	if left then
+		return left
+	end
 	-- The builder and the shop show showpieces in full. In a fight, src/client/FullSkin.luau does that up close.
 	local full = models and models:FindFirstChild(id .. Upright.FULL)
 	local template = if full and RunService:IsClient()
@@ -248,9 +293,14 @@ local function templateOf(id: string): Model?
 			and (
 				models:FindFirstChild(Parts.shape[id] or id)
 				or models:FindFirstChild(Parts.first[id])
-				or models:FindFirstChild(`Junk{Parts.jobs[id]}`)
+				or models:FindFirstChild(`Junk{job}`)
 			)
 	return if template and template:IsA("Model") then template else nil
+end
+
+-- Whether a part shows as more than a plain block.
+function PartBlock.hasModel(id: string): boolean
+	return templateOf(id) ~= nil
 end
 
 -- The piece of a model that can be the block itself: it gets hit as a box, and that box is the block's.
@@ -343,7 +393,10 @@ end
 
 -- The model is only a skin. The block is what gets hit.
 local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: number?)
-	local template = templateOf(id)
+	local roll = block:GetAttribute("Roll")
+	local isArm = Parts.jobs[id] == "Fist"
+	-- An arm hangs from the left of a mech by the half turn that `MechLayout.gridSpot` gives it there, and so does a gun.
+	local template = templateOf(id, roll == 180 and (isArm or Barrel.isMirrored(id)))
 	if not template then
 		local shape = Parts.list[id].shape
 		local pieces = shape and ShapePieces.of(shape)
@@ -378,7 +431,6 @@ local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: n
 	joint.Name = "SkinJoint"
 	joint.Part0 = block
 	joint.Part1 = root
-	local roll = block:GetAttribute("Roll")
 	if typeof(roll) == "number" then
 		joint.C0 = CFrame.Angles(0, 0, math.rad(roll))
 		skin:PivotTo(block.CFrame * joint.C0)
@@ -391,15 +443,20 @@ local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: n
 	joint.Parent = block
 	if LegSkin.JOBS[Parts.jobs[id]] then
 		LegSkin.split(block, skin, root, Parts.jobs[id])
-	elseif Parts.jobs[id] == "Track" or Parts.jobs[id] == "HoverPad" then
-		freeSpinners(block, skin, root)
+	elseif isArm then
+		ArmSkin.split(block, skin, root)
+	elseif not (SPINS[Parts.jobs[id]] and freeSpinners(block, skin, root, Parts.jobs[id])) then
+		local own = ShowpieceScenes[id]
+		if own and own.meshes then
+			loosen(skin, root)
+		end
 	end
 	if Parts.jobs[id] == "Wheel" then
 		Fork.hold(block, skin, root)
 	end
 	-- A borrowed model has other pieces under the same names.
 	local passive = Passives.of(id)
-	if passive and passive.name == "Spin-up" and template.Name == id then
+	if passive and passive.name == "Spin-up" and (template.Name == id or template.Name == `{id}Left`) then
 		freeRotor(block, skin, root)
 	end
 	skin.Parent = block
@@ -440,7 +497,8 @@ function PartBlock.create(id: string, index: number, frame: CFrame, coat: Paint.
 		block:SetAttribute(EffectColor.ATTRIBUTE, effects)
 	end
 	local roll = Barrel.roll(id, frame)
-	if roll > 0 then
+	-- Without its mirror image, a gun stays the way its foot holds it.
+	if roll > 0 and (leftOf(id) or not Barrel.isMirrored(id)) then
 		block:SetAttribute("Roll", roll)
 	end
 	local scene = Upright.of(id, frame)

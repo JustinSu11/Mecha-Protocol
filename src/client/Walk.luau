@@ -158,6 +158,9 @@ local LANDING_SHARE = 0.5
 
 type Footing = { at: Vector3, height: number, normal: Vector3 }
 
+-- How often a mech of another player looks for the ground, in seconds.
+local LOOK_EVERY = 1 / 20
+
 type Pace = {
 	-- Where the mech was the last time, in the world.
 	at: Vector3,
@@ -219,6 +222,9 @@ type Pace = {
 	-- How far the body settled so its lowest foot reaches the ground, in studs, and how far it should.
 	sag: number,
 	sink: number,
+	-- Where the body is, as a move away from rest, and whether it moved since the struts were last put in place.
+	seat: CFrame,
+	reseats: boolean,
 	-- How far each wheel and track is under its block, in studs, and how far a track is tipped, in radians.
 	drops: { [BasePart]: number },
 	pitches: { [BasePart]: number },
@@ -228,6 +234,11 @@ type Pace = {
 	-- Whether any of them found the ground in this frame, and in the last one.
 	found: boolean,
 	stood: boolean,
+	-- Whether it stood on the ground at the last look, and how many seconds ago that was.
+	grounded: boolean,
+	looked: number,
+	-- How long the time between its last two looks was.
+	since: number,
 }
 
 -- Below this, the up of its body points too far sideways for its legs to step: about 45 degrees.
@@ -354,6 +365,14 @@ local function angleOf(sole: Vector3): number
 	return (math.atan2(math.floor(sole.Z + 0.3), math.floor(sole.X + 0.3)) + 0.3) % (2 * math.pi)
 end
 
+-- The joints that the mech of this moment turns. They all turn at the end of its step: after each turned joint, Roblox works out
+-- the place of every part again as soon as someone asks for one.
+local turned: { [Weld]: CFrame } = {}
+
+local function move(joint: Weld, to: CFrame)
+	turned[joint] = to
+end
+
 local function weld(block: BasePart, name: string): Weld?
 	local joint = block:FindFirstChild(name)
 	return if joint and joint:IsA("Weld") then joint else nil
@@ -435,8 +454,8 @@ local function pose(
 	if not kneeJoint or typeof(kneeUp) ~= "number" then
 		-- A model in one piece points at its foot and slides in and out of the hip.
 		local planted = sole + shift + up * edge
-		hipJoint.C0 = facing(planted, (planted - hip).Unit, pole, up)
-			* facing(sole, (sole - hipRest).Unit, pole, up):Inverse()
+		local now = facing(planted, (planted - hip).Unit, pole, up)
+		move(hipJoint, now * facing(sole, (sole - hipRest).Unit, pole, up):Inverse())
 		return math.huge
 	end
 	local ankleJoint, ankleUp = weld(block, "Ankle"), block:GetAttribute("Ankle")
@@ -487,16 +506,27 @@ local function pose(
 	local thighFrame = hinged(top, knee - top, axis) * hinged(hipRest, kneeRest - hipRest, restAxis):Inverse()
 	local shinFrame = hinged(below, target - short - below, axis)
 		* hinged(kneeRest, ankleRest - kneeRest, restAxis):Inverse()
-	kneeJoint.C0 = thighFrame:Inverse() * shinFrame
-	hipJoint.C0 = thighFrame
+	move(kneeJoint, thighFrame:Inverse() * shinFrame)
+	move(hipJoint, thighFrame)
 	if ankleJoint then
-		ankleJoint.C0 = thighFrame:Inverse() * CFrame.new(-short) * footFrame
+		move(ankleJoint, thighFrame:Inverse() * CFrame.new(-short) * footFrame)
 	end
 	-- A foot in the air counts as if it was already down, so the body is low enough by the time it lands.
 	local down = target - up * edge - hip
 	local under = -down:Dot(up)
 	local aside = (down + up * under).Magnitude
 	return math.sqrt(math.max(Gait.longest(thigh, shin) ^ 2 - aside ^ 2, 0)) - under
+end
+
+-- Whether the mech stands on the ground. Finding out takes five looks at the ground, one of them as wide as the mech, so one that
+-- another player moves only looks every `LOOK_EVERY` seconds.
+local function isGrounded(mech: Model, root: BasePart, pace: Pace, isOwn: boolean, seconds: number): boolean
+	pace.looked += seconds
+	if isOwn or pace.looked >= LOOK_EVERY then
+		pace.since, pace.looked, pace.grounded = pace.looked, 0, MechDrive.grounded(mech, root)
+	end
+	-- The mech is being carried while its root is anchored, such as on a lift.
+	return root.Anchored or pace.grounded
 end
 
 -- What feet stand on: anything that stops a mech, except other mechs. Set at the start.
@@ -516,6 +546,19 @@ end
 -- The ground under a foot of a leg this long. `sole` is where the foot would be on flat ground. It follows the ground
 -- smoothly, so a foot that swings over a ledge doesn't jump. A foot over nothing stays level with the others.
 local function footingAt(pace: Pace, block: BasePart, sole: Vector3, length: number, seconds: number): Footing
+	local last = pace.footings[block]
+	-- Up or down the slope it is already on, a foot follows at once.
+	local along = sole.Y
+	if last then
+		local moved = sole - last.at
+		along = last.height - (moved.X * last.normal.X + moved.Z * last.normal.Z) / math.max(last.normal.Y, 0.3)
+		if pace.looked > 0 then
+			-- The mech doesn't look for the ground in this frame.
+			local same = { at = sole, height = along, normal = last.normal }
+			pace.footings[block] = same
+			return same
+		end
+	end
 	local rest = RESTS[Parts.jobs[block.Name]]
 	local foot, below = footSize(block), reachDown(block)
 	local left: RaycastResult?, right: RaycastResult?, heel: RaycastResult? = nil, nil, nil
@@ -538,13 +581,11 @@ local function footingAt(pace: Pace, block: BasePart, sole: Vector3, length: num
 			height, normal = hit.Position.Y, hit.Normal
 		end
 	end
-	local last = pace.footings[block]
 	if last then
-		-- Up or down the slope it is already on, a foot follows at once.
-		local moved = sole - last.at
-		local along = last.height - (moved.X * last.normal.X + moved.Z * last.normal.Z) / math.max(last.normal.Y, 0.3)
-		height = approach(along, height, FIND, seconds)
-		normal = (normal + (last.normal - normal) * math.exp(-FIND * seconds)).Unit
+		-- All the time since the last look counts.
+		local passed = math.max(pace.since, seconds)
+		height = approach(along, height, FIND, passed)
+		normal = (normal + (last.normal - normal) * math.exp(-FIND * passed)).Unit
 	end
 	local footing = { at = sole, height = height, normal = normal }
 	pace.footings[block] = footing
@@ -582,7 +623,7 @@ local function rollWheels(block: BasePart, distance: number)
 		if hold and hold:IsA("Weld") and typeof(rest) == "CFrame" then
 			local wheel = hold.Part1
 			if wheel then
-				hold.C0 = rest * CFrame.Angles(-Gait.wheelAngle(distance, wheel.Size.Y), 0, 0)
+				move(hold, rest * CFrame.Angles(-Gait.wheelAngle(distance, wheel.Size.Y), 0, 0))
 			end
 		end
 		index += 1
@@ -658,13 +699,15 @@ local function touchDown(
 	if not tip then
 		pitch = approach(pitch, 0, FIND, seconds)
 	end
-	-- Its struts show from the start, also when it hangs in the air.
-	if drop ~= goal or pitch ~= (pace.pitches[block] or 0) or not pace.drops[block] then
+	-- Its struts show from the start, also when it hangs in the air, and they go along when the body moves.
+	if drop ~= goal or pitch ~= (pace.pitches[block] or 0) or not pace.drops[block] or pace.reseats then
 		drop += math.clamp(goal - drop, -DROP_SPEED * seconds, DROP_SPEED * seconds)
 		pace.drops[block], pace.pitches[block] = drop, pitch
 		local below: Vector3 = frame:VectorToObjectSpace(Vector3.yAxis * -drop)
-		joint.C0 = CFrame.new(below) * CFrame.Angles(pitch, 0, 0)
-		Suspension.hold(block, joint.C0, travel, Fork.isInward(root.CFrame:ToObjectSpace(frame)), isTrack)
+		local placed = CFrame.new(below) * CFrame.Angles(pitch, 0, 0)
+		move(joint, placed)
+		local at = root.CFrame:ToObjectSpace(frame)
+		Suspension.hold(block, placed, travel, at:Inverse() * pace.seat * at, Fork.isInward(at), isTrack)
 	end
 	pace.level = pace.level and drop == goal and pitch == (tip or 0)
 	pace.least = math.min(pace.least, drop)
@@ -689,7 +732,7 @@ local function runBelt(block: BasePart, gone: number)
 				and typeof(turn) == "number"
 			then
 				local part = gone / pitch % 1
-				hold.C0 = rest * CFrame.new(0, 0, -slide * part) * CFrame.Angles(-turn * part, 0, 0)
+				move(hold, rest * CFrame.new(0, 0, -slide * part) * CFrame.Angles(-turn * part, 0, 0))
 			end
 		end
 		index += 1
@@ -698,7 +741,7 @@ local function runBelt(block: BasePart, gone: number)
 end
 
 -- Rolls the marked wheels of a track as far as the ground under it went along it, and its belt with them, and spins the
--- marked fans of a hover pad by `whirl` radians. `went` is how far the mech itself went, seen from itself. The joints are made by `PartBlock`, and a model without marked pieces has none.
+-- marked fans of a hover pad or the rotor of a drone by `whirl` radians. `went` is how far the mech itself went, seen from itself. The joints are made by `PartBlock`, and a model without marked pieces has none.
 local function spin(pace: Pace, root: BasePart, block: BasePart, job: string, went: Vector3, seconds: number)
 	local isTrack = job == "Track"
 	local name = if isTrack then "Roller" else "Fan"
@@ -727,9 +770,9 @@ local function spin(pace: Pace, root: BasePart, block: BasePart, job: string, we
 				-- widest side is across the wheel. Negative turns the top of the wheel the way it goes.
 				local size, given = piece.Size, piece:GetAttribute("RollerDiameter")
 				local across = if typeof(given) == "number" then given else math.max(size.X, size.Y, size.Z)
-				hold.C0 = rest * CFrame.Angles(-Gait.wheelAngle(gone, across), 0, 0)
+				move(hold, rest * CFrame.Angles(-Gait.wheelAngle(gone, across), 0, 0))
 			else
-				hold.C0 = rest * CFrame.Angles(0, pace.whirl, 0)
+				move(hold, rest * CFrame.Angles(0, pace.whirl, 0))
 			end
 		end
 		index += 1
@@ -737,9 +780,26 @@ local function spin(pace: Pace, root: BasePart, block: BasePart, job: string, we
 	end
 end
 
+-- The rotors of drones keep turning on a mech that stands still, because a drone never lands.
+local function spinRotors(pace: Pace, root: BasePart, mech: Model, seconds: number)
+	for _, block in WorkingParts.of(mech) do
+		if Parts.jobs[block.Name] == "Drone" and block:IsA("BasePart") then
+			spin(pace, root, block, "Drone", Vector3.zero, seconds)
+		end
+	end
+end
+
 -- How far the body is from where it rests on a mech without legs: it sways like a load on springs, drops when the mech
 -- lands, and a mech on hover pads bobs and banks into its turns. The body turns about the ground under it.
-local function ride(mech: Model, root: BasePart, pace: Pace, body: Motor6D?, seconds: number, isHover: boolean)
+local function ride(
+	mech: Model,
+	root: BasePart,
+	pace: Pace,
+	body: Motor6D?,
+	seconds: number,
+	isHover: boolean,
+	stands: boolean
+)
 	local velocity = root.AssemblyLinearVelocity
 	local weighs, height = mech:GetAttribute("Heft"), mech:GetAttribute("Height")
 	local heft = if typeof(weighs) == "number" then weighs else 1
@@ -755,7 +815,7 @@ local function ride(mech: Model, root: BasePart, pace: Pace, body: Motor6D?, sec
 		pace.leanSpeed -= Vector3.new(change.X, 0, change.Z) * Gait.kick(Gait.SWAY, heft) * heft
 	end
 	-- Hover pads float, so they never land. Anything else drops onto its wheels or tracks.
-	local grounded = isHover or root.Anchored or MechDrive.grounded(mech, root)
+	local grounded = isHover or stands
 	if not grounded then
 		pace.fall = math.max(pace.fall, -velocity.Y)
 	elseif pace.fall > 0 then
@@ -784,13 +844,15 @@ local function ride(mech: Model, root: BasePart, pace: Pace, body: Motor6D?, sec
 	pace.sink = if grounded and pace.least < math.huge then math.max(pace.least, 0) else 0
 	pace.sag = approach(pace.sag, pace.sink, SETTLE, seconds)
 	placed = offGround(mech, CFrame.new(0, -pace.sag, 0) * placed)
-	if body.Transform ~= placed then
+	local moves = body.Transform ~= placed
+	if moves then
 		body.Transform = placed
 	end
 	-- Treads roll while it turns on the spot.
 	pace.resting = grounded
 		and not isHover
 		and not bouncing
+		and not moves
 		and pace.level
 		and pace.found == pace.stood
 		and pace.sag == pace.sink
@@ -798,7 +860,7 @@ local function ride(mech: Model, root: BasePart, pace: Pace, body: Motor6D?, sec
 		and math.abs(pace.turn) < STILL_TURN
 end
 
-local function animate(mech: Model, root: BasePart, seconds: number)
+local function step(mech: Model, root: BasePart, seconds: number)
 	local pace = paces[mech]
 	if not pace then
 		local new: Pace = {
@@ -835,12 +897,17 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 			footings = {},
 			sag = 0,
 			sink = 0,
+			seat = CFrame.identity,
+			reseats = false,
 			drops = {},
 			pitches = {},
 			level = true,
 			least = 0,
 			found = false,
 			stood = false,
+			grounded = true,
+			looked = LOOK_EVERY,
+			since = 0,
 		}
 		paces[mech] = new
 		pace = new
@@ -850,6 +917,8 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 		pace.at = root.Position
 		return
 	end
+	pace.whirl = (pace.whirl + FAN_IDLE * seconds) % (2 * math.pi)
+	spinRotors(pace, root, mech, seconds)
 	local jump = root.Position - pace.at
 	local moved = jump * Vector3.new(1, 0, 1)
 	pace.at = root.Position
@@ -890,10 +959,14 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	local tight = math.huge
 	-- A mech that has almost stopped has its feet back where they rest.
 	local fanned = pace.step * math.min((pace.drive.Magnitude + math.abs(pace.turn) * pace.span) / SHUFFLE, 1)
-	pace.whirl = (pace.whirl + (FAN_IDLE + speed * FAN_PER_SPEED) * seconds) % (2 * math.pi)
+	pace.whirl = (pace.whirl + speed * FAN_PER_SPEED * seconds) % (2 * math.pi)
 	pace.level, pace.least = true, math.huge
 	pace.stood, pace.found = pace.found, false
-	local onWheels = root.Anchored or MechDrive.grounded(mech, root)
+	local grounded = isGrounded(mech, root, pace, isOwn, seconds)
+	local motor = root:FindFirstChild("Bounce")
+	local body = if motor and motor:IsA("Motor6D") then motor else nil
+	local seat = if body then body.Transform else CFrame.identity
+	pace.seat, pace.reseats = seat, seat ~= pace.seat
 	-- A mech floats on its air cushion only while every one of its movement parts is a hover pad.
 	local movers, hovers = 0, 0
 	for _, block in WorkingParts.of(mech) do
@@ -905,7 +978,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 			hovers += if part.hover then 1 else 0
 		end
 		if (job == "Track" or job == "Wheel") and block:IsA("BasePart") then
-			touchDown(pace, root, block, job == "Track", onWheels, seconds)
+			touchDown(pace, root, block, job == "Track", grounded, seconds)
 		end
 		if (job == "Track" or job == "HoverPad") and block:IsA("BasePart") then
 			spin(pace, root, block, job, gone, seconds)
@@ -961,7 +1034,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 			local axle = root.CFrame:VectorToObjectSpace(block.CFrame.RightVector)
 			local way = Vector3.new(axle.Z, 0, -axle.X)
 			-- Negative turns the top of the wheel the way it goes.
-			joint.C0 = CFrame.Angles(-Gait.wheelAngle(pace.rolled:Dot(way), block.Size.Y), 0, 0)
+			move(joint, CFrame.Angles(-Gait.wheelAngle(pace.rolled:Dot(way), block.Size.Y), 0, 0))
 		end
 	end
 	pace.span = span
@@ -980,15 +1053,11 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	if tight < math.huge then
 		longest, duty = if longest > 0 then math.min(longest, tight) else tight, Gait.SPRAWL.duty
 	end
-	local motor = root:FindFirstChild("Bounce")
-	local body = if motor and motor:IsA("Motor6D") then motor else nil
 	if #legs == 0 then
-		ride(mech, root, pace, body, seconds, movers > 0 and hovers == movers)
+		ride(mech, root, pace, body, seconds, movers > 0 and hovers == movers, grounded)
 		return
 	end
 
-	-- The mech is being carried while its root is anchored, such as on a lift.
-	local grounded = root.Anchored or MechDrive.grounded(mech, root)
 	local walking = fastest >= STILL and grounded
 	-- A slow mech keeps the same pace and takes shorter steps, so its feet still stand where they land.
 	for index in legs do
@@ -1215,7 +1284,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 			local flat = root.CFrame * (sole - fans[index] + stepped)
 			local before = pace.footings[block]
 			local footing = footingAt(pace, block, flat, length, seconds)
-			settled = settled and before ~= nil and before.height == footing.height
+			settled = settled and pace.looked == 0 and before ~= nil and before.height == footing.height
 			local down = 1 - pace.air
 			local gap = math.clamp((footing.height - flat.Y) * down, -reachDown(block) * length, REACH_UP * length)
 			stepped += Vector3.yAxis * gap
@@ -1271,6 +1340,14 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	still = still
 		and (not isOwn or sunk == 0 or sunk == MechDrive.CROUCH_SHARE * (if typeof(tall) == "number" then tall else 0))
 	pace.resting = still and grounded and not bouncing and settled and pace.sag == pace.sink
+end
+
+local function animate(mech: Model, root: BasePart, seconds: number)
+	step(mech, root, seconds)
+	for joint, to in turned do
+		joint.C0 = to
+	end
+	table.clear(turned)
 end
 
 -- Rocks a mech's body as if it was pushed `way`, a direction in the world, for a shot of `damage`. `peak` is how far a

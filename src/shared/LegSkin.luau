@@ -103,6 +103,21 @@ LegSkin.SHAPES = {
 -- Where the cuts go, as shares of the leg's height above its sole. A model can set its own with the number
 -- attributes `Knee` and `Ankle`.
 local KNEE, ANKLE = 0.5, 0.14
+-- The knee and the ankle of a model without a shape whose meshes say which piece they belong to, in studs above its middle.
+local JOINTS: { [string]: { knee: number, ankle: number } } = {
+	ExtinctionSkateLeg = { knee = 3, ankle = -13 },
+	GodSkateLeg = { knee = 3, ankle = -13 },
+	ForbiddenSkateLeg = { knee = 3, ankle = -13 },
+	CataclysmSkateLeg = { knee = 2.4, ankle = -14.6 },
+	ColossusSkateLeg = { knee = 4, ankle = -9 },
+	JunkSkateLeg = { knee = 2, ankle = -14 },
+	SalvageSkateLeg = { knee = 2, ankle = -14 },
+	MilitarySkateLeg = { knee = 2, ankle = -14 },
+	RiotSkateLeg = { knee = 2, ankle = -14 },
+	StreetSkateLeg = { knee = 2, ankle = -14 },
+	SiegeSkateLeg = { knee = 2, ankle = -14 },
+	WarlordSkateLeg = { knee = 2.5, ankle = -13 },
+}
 -- A cap this close to the middle of a joint, in studs, goes with the piece below it.
 local ON_JOINT = 0.05
 -- The size of the hidden part that carries a shin or a foot, in studs.
@@ -138,7 +153,8 @@ local function share(skin: Model, name: string, usual: number): number
 	return if typeof(own) == "number" and own > 0 and own < 1 then own else usual
 end
 
-local function carrier(block: BasePart, root: BasePart, name: string, joint: string): BasePart
+-- A hidden part that carries one piece of a model. Turning its `joint` turns the piece around the root.
+function LegSkin.carrier(block: BasePart, root: BasePart, name: string, joint: string): BasePart
 	local part = Instance.new("Part")
 	part.Name = name
 	part.Size = Vector3.one * CARRIER
@@ -158,6 +174,27 @@ local function carrier(block: BasePart, root: BasePart, name: string, joint: str
 	return part
 end
 
+-- A model comes welded together as one. This takes it apart, so every piece can be held by its own part.
+function LegSkin.loosen(skin: Model)
+	for _, item in skin:GetDescendants() do
+		if item:IsA("JointInstance") or item:IsA("WeldConstraint") then
+			item:Destroy()
+		end
+	end
+end
+
+-- Not a WeldConstraint, so a piece that was taken off a distant mech comes back in the right place.
+function LegSkin.hold(base: BasePart, pieces: { BasePart })
+	for _, piece in pieces do
+		local weld = Instance.new("Weld")
+		weld.Name = "Hold"
+		weld.Part0 = base
+		weld.Part1 = piece
+		weld.C0 = base.CFrame:ToObjectSpace(piece.CFrame)
+		weld.Parent = piece
+	end
+end
+
 -- `root` is the part of the model that is joined to the block. Call this before the block goes into the world.
 -- Walk bends the leg by turning the `SkinJoint`, `Knee` and `Ankle` joints of the block. The block's `Knee`
 -- and `Ankle` attributes say how high above its middle the cuts are, in studs. `job` is the leg's type. One with a
@@ -171,6 +208,17 @@ function LegSkin.split(block: BasePart, skin: Model, root: BasePart, job: string
 		knee = shape.knee.y
 		ankle = if shape.ankle then shape.ankle.y else ankle
 	end
+	local named = false
+	for _, item in skin:GetDescendants() do
+		named = named or (item:IsA("BasePart") and LegSkin.pieceOf(item.Name) ~= nil)
+	end
+	-- A part without its own model wears another one's and bends at that one's joints. The full model of a part has the
+	-- same joints as its plain one.
+	local whose = skin:GetAttribute("Model")
+	local joints = JOINTS[(string.gsub(if typeof(whose) == "string" then whose else block.Name, "Full$", ""))]
+	if not shape and named and joints then
+		knee, ankle = joints.knee, joints.ankle
+	end
 	local thigh: { BasePart }, shin: { BasePart }, foot: { BasePart } = {}, {}, {}
 	for _, item in skin:GetDescendants() do
 		if item:IsA("BasePart") and item ~= root then
@@ -179,7 +227,9 @@ function LegSkin.split(block: BasePart, skin: Model, root: BasePart, job: string
 				local piece = LegSkin.pieceOf(item.Name) or LegSkin.pieceAt(shape, at.X, at.Y, at.Z)
 				table.insert(if piece == "Foot" then foot elseif piece == "Shin" then shin else thigh, item)
 			else
-				table.insert(if at.Y < ankle then foot elseif at.Y < knee then shin else thigh, item)
+				local piece = LegSkin.pieceOf(item.Name)
+					or (if at.Y < ankle then "Foot" elseif at.Y < knee then "Shin" else "Thigh")
+				table.insert(if piece == "Foot" then foot elseif piece == "Shin" then shin else thigh, item)
 			end
 		end
 	end
@@ -187,24 +237,14 @@ function LegSkin.split(block: BasePart, skin: Model, root: BasePart, job: string
 	if #thigh == 0 or #shin == 0 then
 		return
 	end
-	-- The model came welded together as one. Every piece gets held by its own part of the leg instead.
-	for _, item in skin:GetDescendants() do
-		if item:IsA("JointInstance") or item:IsA("WeldConstraint") then
-			item:Destroy()
-		end
-	end
+	LegSkin.loosen(skin)
 	local wheels = 0
 	local function hold(base: BasePart, pieces: { BasePart })
+		LegSkin.hold(base, pieces)
 		for _, piece in pieces do
-			-- Not a WeldConstraint, so a piece that was taken off a distant mech comes back in the right place.
-			local weld = Instance.new("Weld")
-			weld.Name = "Hold"
-			weld.Part0 = base
-			weld.Part1 = piece
-			weld.C0 = base.CFrame:ToObjectSpace(piece.CFrame)
-			weld.Parent = piece
 			-- A wheel in the foot of a skating leg. Walk rolls it around its own left to right line.
-			if piece:GetAttribute("Roller") == true then
+			local weld = piece:FindFirstChild("Hold")
+			if piece:GetAttribute("Roller") == true and weld and weld:IsA("Weld") then
 				wheels += 1
 				weld:SetAttribute("Rest", weld.C0)
 				local link = Instance.new("ObjectValue")
@@ -215,10 +255,10 @@ function LegSkin.split(block: BasePart, skin: Model, root: BasePart, job: string
 		end
 	end
 	hold(root, thigh)
-	hold(carrier(block, root, "Shin", "Knee"), shin)
+	hold(LegSkin.carrier(block, root, "Shin", "Knee"), shin)
 	block:SetAttribute("Knee", knee)
 	if #foot > 0 then
-		hold(carrier(block, root, "Foot", "Ankle"), foot)
+		hold(LegSkin.carrier(block, root, "Foot", "Ankle"), foot)
 		block:SetAttribute("Ankle", ankle)
 	end
 end

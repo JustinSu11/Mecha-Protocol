@@ -290,6 +290,9 @@ local function blocked(
 	if used >= BuildRules.have(owned, id) then
 		return `No {Parts.list[id].name} left`
 	end
+	if not MechLayout.goesOn(id, at.face) then
+		return "Arms go on the left or right side of a mech"
+	end
 	local spot, cells = MechLayout.gridSpot(id, at.cell, at.face, turn)
 	local _, taken = MechLayout.cells(build)
 	local out = MechLayout.faceOut(at.face)

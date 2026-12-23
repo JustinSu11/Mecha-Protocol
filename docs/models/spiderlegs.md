@@ -41,7 +41,7 @@ What each shape shares: the joints in `LegSkin.SHAPES`, one black knee, a black 
 | Crag Walker, `ColossusArchSpiderLeg` | A round hump, and one tall column | Weathered moss stone and slate, with bronze | Living Mountain | 11,929 |
 | Richter Stilt, `CataclysmArchSpiderLeg` | Two anvils, a thin neck, and a heavy drop at the ankle | Cracked ocher earth over dark rock | Earthquake | 13,439 |
 | Grave Strider, `ExtinctionArchSpiderLeg` | Spines on the thigh, and barbs on the shin | Charcoal and bone plates that float around a ghostly green core | Reaper | 15,589 |
-| First Ray, `GodArchSpiderLeg` | A halo of plates over the thigh, and a long veil behind the shin | Ivory and gold plates that float around a yellow core | Sunrise | 20,082 |
+| First Ray, `GodArchSpiderLeg` | A pointed arch with a rose window, [made from scratch](from-scratch.md). The picture still shows the older one | White stone, gold and stained glass | Sunrise | 33,150 |
 | Light's End, `ForbiddenArchSpiderLeg` | A thigh broken open over its core, and a shin that has split in two | Pure black with cold violet edges | Event Horizon | 17,477 |
 
 Together 361,222 triangles, with 11 to 15 meshes each. The designs, the colors and the names of the arched legs are Claude's choice.
@@ -86,7 +86,7 @@ Justin asked for several designs in each rarity on 2026-12-22. These 48 come nex
 | Impact Crawler, `ExtinctionSpiderLeg3` | Big lumps of rock that crowd around a burning core | Charred iron rock around a burning orange core | Meteor | 13,427 | 14 |
 | Choir Crawler, `GodSpiderLeg2` | Two tall wings on the flanks, with the light between them | Pearl wings with rose gold inside, and blue light between them | Heaven's Gate | 20,917 | 13 |
 | Verdict, `GodSpiderLeg3` | Three broad leaves that open like a fan from the knee, over one narrow blade | White and pale gold leaves in a bright fan | Final Judgment | 14,482 | 13 |
-| Doomjaw, `ForbiddenSpiderLeg2` | Two horns that close around the leg like a jaw, one from above and one from below | Burnt black horns with ember red edges | World's End | 15,162 | 14 |
+| Doomjaw, `ForbiddenSpiderLeg2` | A black claw that crushes a small world, [made from scratch](from-scratch.md). The picture still shows the older one | Black lacquer, gold and orange fire | World's End | 35,125 | 14 |
 | Singularity, `ForbiddenSpiderLeg3` | A shell that turns around the light one and a half times on its way down | A black ribbon that winds around violet light | Event Horizon | 17,574 | 11 |
 
 ### Arched

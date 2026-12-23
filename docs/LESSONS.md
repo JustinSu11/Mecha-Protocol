@@ -107,6 +107,15 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** by eye: Justin, when he asks a design question
 - **Repeats:** 0
 
+### L62. Look it up before saying how a tool works
+
+- **Meant:** Several cards told Justin that an uploaded sound can't be undone. Nobody had read Roblox's docs, which say that an asset can be archived and then stops working in every game. Only a game's permission to use it is permanent. A confident answer without research costs trust, also when part of it is right.
+- **Sure:** yes
+- **Do:** Before saying what Roblox or another tool can or can't do, what it costs or where its limits are, read the official docs and link them in the answer. Say which part is permanent and which can be reversed. If it can't be checked, say that it is unchecked. A claim from notes or from another agent counts as unchecked too.
+- **From:** Justin, 2026-12-23
+- **Check:** by eye: whoever posts the answer finds a link beside every "can't", "permanent", price and limit
+- **Repeats:** 0
+
 ## Models and effects
 
 ### L29. Finished work goes into the game
@@ -283,9 +292,9 @@ A lesson has a heading with the next free number and these lines:
 
 ### L27. Rarity adds finish, not a shared theme
 
-- **Meant:** Parts of one grade should look like different machines. A higher grade makes a part more polished and adds effects and detail; it doesn't give every part of that grade one common style.
+- **Meant:** From grade 7 up, parts of one grade should look like different machines. For grades 1 to 6, see L61. A higher grade makes a part more polished and adds effects and detail; it doesn't give every part of that grade one common style.
 - **Sure:** yes
-- **Do:** Give each part its own theme in its spec, and use grade only for wear, detail, lights, glow and aura. Before a batch counts as done, compare the parts of one grade side by side.
+- **Do:** Give each part from grade 7 up its own theme in its spec, and use grade only for wear, detail, lights, glow and aura. Before a batch counts as done, compare the parts of one grade side by side.
 - **From:** Justin, 2026-12-20
 - **Check:** by eye: the line-up of one grade's parts across types
 - **Repeats:** 0
@@ -546,4 +555,22 @@ A lesson has a heading with the next free number and these lines:
 - **Do:** Fill the big shapes with medium-sized pieces that have a job, such as plates with trim, clamps, vents and hoses. Set dark metal against one or two strong colors, and make the core easy to see. Collect close-up photos of the real thing first. Before showing a part, render it in one picture with the bar of its rarity, from the same camera.
 - **From:** Justin, 2026-12-22
 - **Check:** by eye: question 12 in the [part direction guide](references/part-direction/README.md)
+- **Repeats:** 0
+
+### L60. Players on a console count as much as those on a PC or a phone
+
+- **Meant:** Every screen was made and checked for a PC and a phone only. With just a controller and a TV, a player couldn't use the menus or build a mech. Justin wants console players kept in mind in everything we make.
+- **Sure:** yes
+- **Do:** Plan the controller's buttons and the size on a TV together with the PC and phone version, and try both before a screen counts as done.
+- **From:** Justin, 2026-12-22
+- **Check:** `tests/padMenus.luau`
+- **Repeats:** 0
+
+### L61. Grades 1 to 6 look like their name, themes start at grade 7
+
+- **Meant:** Claude gave every part a theme and effects, also the lowest grades. Justin wants a Junk part to look like junk and a Military part to look military. Special designs and effects are what makes grade 7 and up worth getting.
+- **Sure:** yes
+- **Do:** For grades 1 to 6, start from the grade's name, with rich mechanical detail and no theme or effect. When a rule for parts is written, say which grades it covers.
+- **From:** Justin, 2026-12-23
+- **Check:** by eye: cover the name and tell the grade, see the [part direction guide](references/part-direction/README.md#first-which-grade-is-it)
 - **Repeats:** 0

@@ -51,7 +51,7 @@ Passives.list = {
 		name = "Second wind",
 		text = "a broken shield comes back after 10 seconds at 25% strength, once per match",
 	},
-	{ name = "Spring", text = "the boost key makes the mech hop about 15 studs, even without thrusters" },
+	{ name = "Spring", text = "boosting makes the mech hop about 15 studs, even without thrusters" },
 	{ name = "Dig in", text = "10% less damage taken after standing still for 2 seconds" },
 	{ name = "Crush", text = "the mech's collisions deal 10% more damage" },
 	{ name = "Balance", text = "the mech turns 10% faster" },

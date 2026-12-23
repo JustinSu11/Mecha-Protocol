@@ -3,6 +3,7 @@
 local RunService = game:GetService("RunService")
 local LiftSites = require(script.Parent.LiftSites)
 local Lifts = require(script.Parent.Lifts)
+local ReadyCheck = require(script.Parent.ReadyCheck)
 local SpawnPlan = require(script.Parent.SpawnPlan)
 
 -- Seconds the last part of the ride takes, up into the arena. The arrivals in src/client/LookShows.luau end within it.
@@ -81,6 +82,13 @@ function Launch.isAboard(airlock: Model, model: Model): boolean
 	return math.abs(pos.X) <= source.Size.X / 2 and math.abs(pos.Z) <= source.Size.Z / 2 and pos.Y >= 0 and pos.Y <= 147
 end
 
+-- Whether a mech stands in front of the airlock, such as when the first one inside blocks the way.
+function Launch.isAtDoor(airlock: Model, model: Model): boolean
+	local door = part(airlock, "HangarDoor")
+	local pos = home(door):PointToObjectSpace(model:GetPivot().Position)
+	return ReadyCheck.isAtDoor(pos.X, pos.Z, door.Size.X)
+end
+
 -- Called only in an empty arena, after the previous roster has been returned.
 function Launch.reset(yard: Model)
 	assert(yard:GetAttribute("LiftState") ~= "Launching", "Launch in progress")
@@ -106,11 +114,20 @@ function Launch.survey(yard: Model)
 	local mine = surveys
 	sites = nil
 	task.spawn(function()
-		local found = LiftSites.find(yard, lifts[1].half)
+		local ok, found = pcall(LiftSites.find, yard, lifts[1].half)
+		if not ok then
+			warn(`The search for lift places failed: {found}`)
+		end
 		if mine == surveys then
-			sites = found
+			-- Without places the launch fails and a new break builds another arena, so nobody waits forever.
+			sites = if ok then found else {}
 		end
 	end)
+end
+
+-- Whether the search still runs. A launch has to wait for it: on a new server a quick player is ready before it is done.
+function Launch.isSearching(): boolean
+	return sites == nil
 end
 
 -- A place for each squad, all over the arena and about equally far apart.
