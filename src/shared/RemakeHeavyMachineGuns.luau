@@ -72,7 +72,13 @@ end
 -- Thunderhead: a storm cloud fills the drum, and thin forked bolts flash in it while the barrels turn through.
 local storm = scene(
 	"ColossusMachineGun",
-	{ hot = { 232, 242, 255 }, pale = { 196, 218, 255 }, core = { 100, 150, 240 }, deep = { 62, 100, 205 } },
+	{
+		hot = { 232, 242, 255 },
+		pale = { 196, 218, 255 },
+		core = { 100, 150, 240 },
+		deep = { 62, 100, 205 },
+		night = { 34, 48, 104 },
+	},
 	around(4),
 	-- The lightning in the model flickers: it jumps between bright and dim.
 	function(now)
@@ -84,14 +90,20 @@ local storm = scene(
 storm.bones = { HaloA = { at = { 0, 0, 0 } } }
 storm.meshes = { ["Body_Detail.HaloA"] = "HaloA" }
 storm.air = {
-	cloud("Cloud", { 0.4, 0, -1.8 }, "deep", 1.5, { 3.5, 4.5 }, { 4.6, 5.4 }, 0.05),
-	cloud("Cloud", { 0.4, 0, 2.6 }, "deep", 1.5, { 3.5, 4.5 }, { 4.6, 5.4 }, 0.05),
+	cloud("Thunder", { 0.4, 0, -1.8 }, "night", 2, { 3.5, 4.5 }, { 4.6, 5.4 }, 0.05),
+	cloud("Thunder", { 0.4, 0, 2.6 }, "night", 2, { 3.5, 4.5 }, { 4.6, 5.4 }, 0.05),
 	cloud("Cloud", { 1.2, 0.3, 0.4 }, "core", 2.2, { 2.6, 3.4 }, { 3.4, 4.8 }, 0.15),
 	cloud("Mist", { 1.8, 0.7, -1.6 }, "pale", 2, { 1.6, 2.4 }, { 1.8, 3 }, 0.35),
 	cloud("Mist", { 1.8, -0.6, 2 }, "pale", 2, { 1.6, 2.4 }, { 1.8, 3 }, 0.35),
 	halo({ 2.4, 0, 0.5 }, "core", 8, 0.6),
 	motes({ 1.4, 0, 0.5 }, "hot", 2, { 0.8, 2 }, 180, "Top"),
 }
+-- Dark clouds that don't shine: by day, light alone left the glass drum looking empty, seen in Studio on 2026-12-23.
+for _, look in storm.air do
+	if look.name == "Thunder" then
+		look.shines = false
+	end
+end
 storm.lamps = { { at = { 4.4, 0, 0.5 }, color = "pale", reach = 10, bright = 2.5, beats = true } }
 -- Four bolts that jump from one spot to the next on the open sides of the drum, each in short crooked pieces with a fork. Each
 -- shows at its own times, ten steps a second.
