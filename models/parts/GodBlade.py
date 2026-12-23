@@ -55,7 +55,7 @@ REST = {
     "wingT": ((0.0, 0.0, -1.062), None),
 }
 # How far the farthest point is from the middle, along each axis.
-OVER = (2.204, 22.424, 6.052)
+OVER = (2.204, 22.424, 6.225)
 
 
 def embers(points, _facing, _base):
@@ -157,7 +157,7 @@ def build():
         q.loft(ch, F, rings)
 
     # ---------- the U of the edge: along the top, round the blunt end, back along the bottom
-    TOPC = [(-8.0, 3.0), (-4.0, 3.03), (0.0, 3.12), (4.0, 3.28), (8.0, 3.52), (12.0, 3.85), (16.0, 4.32), (18.7, 4.55), (19.45, 3.0), (20.0, 1.5)]
+    TOPC = [(-8.0, 2.85), (-4.0, 2.88), (0.0, 2.96), (4.0, 3.08), (8.0, 3.26), (12.0, 3.52), (16.0, 3.9), (18.7, 4.1), (19.45, 2.75), (20.0, 1.4)]
     CL = TOPC + [(20.35, 0.0)] + [(y, -z) for y, z in TOPC[::-1]]
 
     def upath(grow=0.0):
@@ -211,9 +211,28 @@ def build():
         S(p, "Hardware", -0.8, -0.28, 0.35, 0.96, 0.06)
         S(p, "Ivory", -0.06, 0.08, 1.14, 1.28, 0.03)
     body_ = b.node("edge", (0, 0, 0), None, 0)
-    blade_light(body_, 0.05, 1.12, 0.4, 0.08)
+    blade_light(body_, 0.25, 0.68, 0.7, 0.7)
+    # ---------- the cutting edge: a broad bevel of pale steel outside both rails and across the end, sharp at the end corners
+    OTOP = [(-8.3, 3.7), (-5.4, 4.6), (0.0, 4.75), (4.0, 4.9), (8.0, 5.1), (12.0, 5.38), (16.2, 5.65), (21.9, 6.15), (21.15, 4.0), (21.2, 2.0)]
+    EDGE_OUT = OTOP + [(21.45, 0.0)] + [(y, -z) for y, z in OTOP[::-1]]
+    IN = upath(0.6)
+
+    def toward(k):
+        return [(i[0] + (o[0] - i[0]) * k, i[1] + (o[1] - i[1]) * k) for o, i in zip(EDGE_OUT, IN)]
+
+    def facet(q, ch, a, b_, ha, hb):
+        q.loft(ch, F, [[(ha, ya, za), (hb, yb, zb), (-hb, yb, zb), (-ha, ya, za)] for (ya, za), (yb, zb) in zip(toward(a), toward(b_))])
+
+    facet(p, "Detail", 0.0, 0.6, 0.56, 0.42)
+    for s in (1, -1):
+        A, B = toward(0.24), toward(0.46)
+        p.loft("Secondary", F, [[(s * 0.5, ya, za), (s * 0.56, ya, za), (s * 0.53, yb, zb), (s * 0.42, yb, zb)] for (ya, za), (yb, zb) in zip(A, B)])
+    facet(p, "Ivory", 0.6, 0.985, 0.42, 0.035)
+    for a_, h_ in ((0.08, 0.57), (0.6, 0.43)):
+        for s in (1, -1):
+            pipe(p, "Gold", [(s * h_, y, z) for y, z in toward(a_)], 0.075, 6, 1)
     line = b.node("line", (0, 0, 0), None, 0)
-    blade_light(line, 1.05, 1.42, 0.11, 0.02)
+    pipe(line, "Glow", [(0, y, z) for y, z in EDGE_OUT], 0.075, 8, 1)
     # clamps that bridge the two rails and hold the light, each with a gold tooth that runs into the edge
     for seg_, fr in ((0, 0.3), (1, 0.55), (2, 0.7), (3, 0.85), (5, 0.1), (6, 0.2), (7, 0.5), (9, 0.2)):
         for m in (1, -1):
@@ -226,13 +245,13 @@ def build():
                 q_ = o + t * u + n * v
                 return (q_.y, q_.z * m)
 
-            plate(p, "Secondary", [pt(-0.6, -0.55), pt(0.6, -0.55), pt(0.45, 0.5), pt(-0.45, 0.5)], 1.34, 0.14)
-            plate(p, "Gold", [pt(-0.42, 0.42), pt(0.42, 0.42), pt(0.2, 1.0), pt(-0.2, 1.0)], 0.66, 0.12)
-            bolts(p, [pt(0, -0.05)], 1.34, 0.23, "Gold")
+            plate(p, "Secondary", [pt(-0.5, -0.8), pt(0.5, -0.8), pt(0.36, 0.14), pt(-0.36, 0.14)], 1.34, 0.14)
+            plate(p, "Gold", [pt(-0.3, -1.15), pt(0.3, -1.15), pt(0.42, -0.72), pt(-0.42, -0.72)], 0.98, 0.12)
+            bolts(p, [pt(0, -0.3)], 1.34, 0.2, "Gold")
 
     # ---------- the white blade inside the rails: two broad bands with openings, and the heart between them
     def zin(y):
-        return ip(TOPC, y) - 0.5
+        return ip(TOPC, y) - 0.38
 
     def glyph(q, y, z, k, x, d=0.14, s=1.0, ch="Gold"):
         """An invented sign: three strokes that never cross."""
@@ -308,13 +327,14 @@ def build():
             face2(p, "Gold", [(y - 0.16, 1.4 * s), (y + 0.16, 1.4 * s), (y - 0.42, 0), (y - 0.86, 0)], 0.45, 0.3, 0.07)
         face2(p, "Secondary", [(y - 0.34, 0), (y, -0.42), (y + 0.34, 0), (y, 0.42)], 0.45, 0.42, 0.1)
         bolts(p, [(y, 0)], 0.86, 0.2, "Gold")
+    plate(p, "Gold", [(-8.0, -1.45), (15.6, -1.45), (15.6, 1.45), (-8.0, 1.45)], 0.12, 0.04)
     heart = b.node("heart", (0, 0, 0), None, 0)
     plate(heart, "Glow", [(-8.2, -1.4), (15.4, -1.4), (15.9, 0), (15.4, 1.4), (-8.2, 1.4)], 0.4, 0.08)
     # the blunt end: a white crown plate with the three round holes of an executioner's sword
-    plate(p, "Primary", [(15.5, -zin(15.5)), (18.4, -4.05), (19.2, -1.9), (19.9, 0), (19.2, 1.9), (18.4, 4.05), (15.5, zin(15.5))], 0.66, 0.22)
-    face2(p, "Ivory", [(15.85, -3.3), (18.1, -3.55), (18.8, -1.7), (19.35, 0), (18.8, 1.7), (18.1, 3.55), (15.85, 3.3)], 0.66, 0.13)
+    plate(p, "Primary", [(15.5, -zin(15.5)), (18.4, -3.7), (19.2, -1.8), (19.9, 0), (19.2, 1.8), (18.4, 3.7), (15.5, zin(15.5))], 0.66, 0.22)
+    face2(p, "Ivory", [(15.85, -3.0), (18.1, -3.2), (18.8, -1.6), (19.35, 0), (18.8, 1.6), (18.1, 3.2), (15.85, 3.0)], 0.66, 0.13)
     face2(p, "Accent", [(16.1, -0.55), (17.0, -0.55), (17.5, 0), (17.0, 0.55), (16.1, 0.55)], 0.79, 0.08)
-    for y, z, r in ((18.45, 0, 0.7), (17.1, 2.05, 0.62), (17.1, -2.05, 0.62)):
+    for y, z, r in ((18.45, 0, 0.7), (17.1, 1.95, 0.6), (17.1, -1.95, 0.6)):
         for s in (1, -1):
             spun(p, "Gold", (s * 0.74, y, z), (s * 1.08, y, z), [(0, r), (0.6, r), (1, r * 0.82), (0.99, r * 0.66), (0.2, r * 0.62)], 28)
         spun(body_, "Glow", (-0.9, y, z), (0.9, y, z), [(0, r * 0.66), (1, r * 0.66)], 24)

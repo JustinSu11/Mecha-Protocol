@@ -24,12 +24,12 @@ PAINTS = {
     "Rock": "#4e2a3c",
 }
 MESHES = {
-    "Accent.HaloA": [("round*", ("Accent", "Gold", "Hardware"))],
-    "Glow.HaloA": [("tip*", ("Glow",))],
+    "Glow.HaloA": [("oa*", ("Glow",))],
+    "Glow.HaloB": [("ob*", ("Glow",))],
     "Glow": [("*", ("Glow",))],
     "Secondary": [("*", ("Gold",))],
-    "Primary": [("*", ("Accent", "Primary", "Ivory", "Rock"))],
-    "Detail": [("*", ("Hardware", "Detail", "Copper", "Red"))],
+    "Primary": [("*", ("Accent", "Primary", "Detail", "Ivory"))],
+    "Hardware": [("*", ("Hardware", "Copper", "Red"))],
 }
 # Roblox draws Neon with much more contrast by day, so this shows brighter and stronger than it looks here.
 GLOW = "#ad9b88"
@@ -37,42 +37,45 @@ GLOW = "#ad9b88"
 PLAIN = 9000
 # Where the effect holds its pieces at rest: the place and the turn of each.
 REST = {
-    "ringB": ((0.5, -5.3, 0.0), (0.0, -0.591, 0.0)),
-    "arc1": ((1.5, -5.3, 0.0), (0.0454, -0.0, 0.0)),
-    "gem1": ((1.5, -5.3, 0.0), (0.0454, -0.0, 0.0)),
-    "arc2": ((1.5, -5.3, 0.0), (-0.0378, -0.0, 0.0)),
-    "gem2": ((1.5, -5.3, 0.0), (-0.0378, -0.0, 0.0)),
-    "rock1": ((0.0, 10.053, 0.0), (0.0, -0.0, 0.0)),
-    "hot1": ((0.0, 10.053, 0.0), (0.0, -0.0, 0.0)),
-    "rock2": ((0.372, 8.089, 0.0), (0.0, -0.0, 0.0)),
-    "hot2": ((0.372, 8.089, 0.0), (0.0, -0.0, 0.0)),
-    "rock3": ((0.0, 4.124, 0.0), (0.0, -0.0, 0.0)),
-    "hot3": ((0.0, 4.124, 0.0), (0.0, -0.0, 0.0)),
-    "round": ((1.15, -0.8, 0.0), (1.5708, -0.0, 0.0)),
-    "tip": ((1.15, -0.8, 0.0), (1.5708, -0.0, 0.0)),
-    "hot0": ((-0.434, 6.2, 0.0), None),
-    "rock0": ((-0.434, 6.2, 0.0), None),
+    "heart": ((2.1, -6.0, 0.0), (0.0, -0.0, 0.0)),
+    "arc1": ((1.5, -6.0, 0.0), (0.0454, -0.0, 0.0)),
+    "gem1": ((1.5, -6.0, 0.0), (0.0454, -0.0, 0.0)),
+    "arc2": ((1.5, -6.0, 0.0), (-0.0378, -0.0, 0.0)),
+    "gem2": ((1.5, -6.0, 0.0), (-0.0378, -0.0, 0.0)),
 }
 # How far the farthest point is from the middle, along each axis.
-OVER = (6.008, 15.024, 6.484)
+OVER = (5.755, 15.024, 6.484)
 
 
 def embers(points, _facing, _base):
     """Bright and dark places on the light, so that it doesn't look like a flat sticker."""
     base = np.ones((len(points), 3))
-    # The knot of fire: a white-hot middle, yellow filaments and pink flames over dark gaps. The rest of the light is pink.
-    d = points - np.array((0.5, -5.3, 0.0))
-    heart = np.linalg.norm(d, axis=1) < 2.0
-    swirl = np.stack(
-        [d[:, 0], d[:, 1] * np.cos(d[:, 0] * 1.4) - d[:, 2] * np.sin(d[:, 0] * 1.4), d[:, 1] * np.sin(d[:, 0] * 1.4) + d[:, 2] * np.cos(d[:, 0] * 1.4)], 1
-    )
-    g = grain(swirl + 7, 1.2) * 0.65 + grain(swirl, 2.6) * 0.35
-    c = np.array((0.34, 0.07, 0.34)) * np.ones((len(points), 3))
-    c = c + (np.array((1.0, 0.3, 0.7)) - c) * between(0.34, 0.46, g)[:, None]
-    c = c + (np.array((1.0, 0.82, 0.22)) - c) * between(0.52, 0.62, g)[:, None]
-    hot = 1 - between(0.45, 1.25, np.hypot(d[:, 1], d[:, 2]) + (g - 0.5) * 1.6)
-    c = c + (np.array((1.0, 1.0, 0.85)) - c) * hot[:, None]
-    base = np.where(heart[:, None], c, base * (1.0, 0.36, 0.7))
+    # The knot: a white-hot seed inside a torn orange mantle with dark red patches. The shells have white-hot noses over
+    # hot copper bands and a dark casing. The other lights are pink.
+    heart = np.array((2.1, -6.0, 0.0))
+    r = np.linalg.norm(points - heart, axis=1)
+    g = grain(points + 7, 1.1) * 0.6 + grain(points, 2.4) * 0.4
+    much = grain(points, 0.9) * 0.6 + grain(points, 2.3) * 0.4
+    soft = (0.42 + 0.58 * between(0.3, 0.62, much))[:, None]
+    base = base * (1.0, 0.36, 0.7)
+    seed = np.array((1.0, 0.72, 0.12)) + np.array((0.0, 0.28, 0.7)) * (1 - between(0.45, 0.65, g))[:, None]
+    base = np.where((r < 1.5)[:, None], seed / soft, base)
+    c = np.array((0.28, 0.03, 0.02)) + np.array((0.72, 0.2, 0.0)) * between(0.32, 0.48, g)[:, None]
+    c = c + (np.array((1.0, 0.68, 0.08)) - c) * between(0.48, 0.66, g)[:, None]
+    base = np.where(((r >= 1.5) & (r < 2.35))[:, None], c, base)
+    s44, c44, s50, c50 = np.sin(np.radians(44)), np.cos(np.radians(44)), np.sin(np.radians(50)), np.cos(np.radians(50))
+    orbits = (((0, 1, 0), (s44, 0, c44), 4.65, 0.5, 1), ((s50, c50, 0), (0, 0, 1), 3.95, 1.25, -1))
+    for i in range(6):
+        u, v, far, first, way = orbits[i // 3]
+        a = 2 * np.pi * (i % 3) / 3 + first
+        at = heart + (np.array(u) * np.cos(a) + np.array(v) * np.sin(a)) * far
+        nose = (np.array(v) * np.cos(a) - np.array(u) * np.sin(a)) * way
+        s = (points - at) @ nose
+        off = np.linalg.norm(points - at - s[:, None] * nose, axis=1)
+        mine = (off < 0.75) & (s > -1.9) & (s < 2.4) & (r > 2.9)
+        ramp = np.array([(0.2, 0.03, 0.03), (0.34, 0.05, 0.02), (0.9, 0.34, 0.02), (1.0, 0.9, 0.45), (1.0, 1.0, 0.92)])
+        c = np.stack([np.interp(s, [-1.3, -0.1, 0.45, 0.9, 1.7], ramp[:, k]) for k in range(3)], 1)
+        base = np.where(mine[:, None], c / soft, base)
     much = grain(points, 0.9) * 0.6 + grain(points, 2.3) * 0.4
     return base * (0.42 + 0.58 * between(0.3, 0.62, much))[:, None]
 
@@ -131,7 +134,7 @@ def build():
     def spun(q, ch, a, b, prof, sides=0):
         _spun(q, ch, a, b, prof, sides or (24 if max(r for _, r in prof) > 0.9 else 12))
 
-    C = Vector((0, -5.3, 0))
+    C = Vector((0, -6.0, 0))
 
     def E(a):
         return Vector((0, math.cos(a), math.sin(a)))  # a direction in the plane of the rings
@@ -153,8 +156,8 @@ def build():
     # ---- mount, and the back plate with its clockwork on the mech side
     lug(p, (-6, C.y, 0), (-3.3, C.y, 0), 2.9)
     spun(p, "Gold", (-3.7, C.y, 0), (-2.4, C.y, 0), [(0, 2.4), (0.4, 3.0), (1, 3.0)], 36)
-    xring(p, "Primary", -2.0, 1.5, 4.3, 0.34)
-    xring(p, "Gold", -2.45, 3.7, 4.0, 0.12)
+    xring(p, "Primary", -2.0, 1.5, 3.0, 0.34)
+    xring(p, "Gold", -2.45, 2.55, 2.85, 0.12)
     for k, (a, rr) in enumerate(((0.6, 1.55), (2.5, 1.25), (4.4, 1.4))):
         o = C + E(a) * 3.0
         xring(p, "Gold" if k % 2 == 0 else "Copper", -2.75, rr * 0.55, rr, 0.18, 32, 0.05, o)
@@ -174,7 +177,7 @@ def build():
     # ---- the great ring: a plum band with a gold toothed rim and an ivory scale of degrees
     R = 6.15
     xring(p, "Primary", -0.5, R - 0.75, R, 0.5)
-    xring(p, "Gold", -0.5, R - 0.9, R - 0.72, 0.62)
+    xring(p, "Accent", -0.5, R - 0.9, R - 0.72, 0.62)
     xring(p, "Gold", -0.5, R - 0.06, R + 0.12, 0.3)
     xring(p, "Ivory", 0.08, R - 0.46, R - 0.24, 0.08)
     for i in range(72):
@@ -190,51 +193,110 @@ def build():
         spun(p, "Accent", o + xv(-1.2), o + xv(0.55), [(0, 0.55), (0.15, 0.72), (0.85, 0.72), (1, 0.55)], 20)
         spun(p, "Gold", o + xv(0.5), o + xv(0.95), [(0, 0.55), (0.6, 0.4), (1, 0.12)], 8)
         pipe(p, "Gold", [o + xv(-1.1), C + u * 3.9 + xv(-1.9)], 0.26, 8, 1)
-    # a night-dark dial behind the orbit, set with gold studs like stars
-    xring(p, "Hardware", -1.35, 1.7, 5.3, 0.2)
+    # a small night-dark dial behind the fire, set with gold studs like stars; six curved spokes carry the great ring, with sky between them
+    xring(p, "Hardware", -1.35, 1.2, 2.9, 0.2)
+    xring(p, "Gold", -1.35, 2.85, 3.15, 0.3)
     d_ = random.Random(4)
-    for i in range(34):
+    for i in range(22):
         a = d_.uniform(0, TAU)
-        r = d_.uniform(2.3, 3.7)
+        r = d_.uniform(1.9, 2.7)
         o = C + E(a) * r + xv(-1.18)
-        spun(p, "Gold", o, o + xv(0.14), [(0, d_.uniform(0.07, 0.16)), (1, 0.02)], 6)
-    # ---- the orbit: two thin rails that the rounds ride on
-    for x, r in ((0.55, 4.15), (0.55, 4.85)):
-        xring(p, "Gold", x, r - 0.09, r + 0.09, 0.09, 72, 0.03)
-    for k in range(8):
-        a = TAU * k / 8
-        u = E(a)
-        p.slab("Hardware", face(C + u * 4.1 + xv(0.3), T(a), u, (1, 0, 0)), box(-0.17, 0, 0.17, 1.05, 0.05), 0.18, 0.03)
-        pipe(p, "Detail", [C + u * 4.9 + xv(0.4), C + u * 5.1 + xv(-0.2)], 0.14, 6, 1)
-    b.spots["orbit"] = [list(C), 4.5, 1.15]
-    # ---- two gimbal rings around the fire, each turns on its own
-    for name, r, ch, tick in (("ringA", 3.45, "Gold", "Accent"), ("ringB", 2.85, "Copper", "Ivory")):
-        q = b.node(name, (0.5, C.y, 0), None, 0)
-        O = Vector((0, 0, 0))
-        xring(q, ch, 0, r - 0.26, r, 0.13, 56, 0.05, O)
-        for i in range(12):
-            u = E(TAU * i / 12)
-            q.slab(tick, face(u * (r - 0.13) + xv(0.13), u.cross(xv(1)), u, (1, 0, 0)), [(-0.13, 0), (0, -0.2), (0.13, 0), (0, 0.2)], 0.08, 0.02)
-        for a in (0, math.pi):
-            u = E(a)
-            spun(q, "Ivory", u * (r - 0.1), u * (r + 0.36), [(0, 0.3), (0.5, 0.36), (1, 0.14)], 12)
-    # ---- the knot of fire, and its two brass cups on the axle
-    h = b.node("heart", (0.5, C.y, 0), None, 0)
-    bm = h.mesh["Glow"]
-    for v in bmesh.ops.create_icosphere(bm, subdivisions=4, radius=1.85)["verts"]:
-        pass
-    for k, a in enumerate((math.pi / 2, math.pi * 3 / 2)):
-        u = E(a)
-        o = Vector((0.5, C.y, 0))
-        spun(p, "Gold", o + u * 2.45, o + u * 1.98, [(0, 0.45), (0.5, 0.6), (1, 1.15)], 20)
-        pipe(p, "Detail", [o + u * 2.3, C + u * 4.2 + xv(0.3)], 0.2, 8, 1)
-    for a in (math.pi / 2, math.pi * 3 / 2):
-        o = Vector((0.5, C.y, 0))
-        u = E(a)
-        for k in range(5):
-            t = TAU * k / 5
-            e = Vector((math.cos(t), math.sin(t), 0))
-            pipe(p, "Gold", [o + u * 2.2 + e * 0.8, o + u * 1.6 + e * 1.68, o + u * 0.7 + e * 1.98], lambda s: 0.17 - 0.12 * s, 6, 5)
+        spun(p, "Gold", o, o + xv(0.14), [(0, d_.uniform(0.08, 0.17)), (1, 0.02)], 6)
+    for k in range(6):
+        a = TAU * k / 6 + 0.26
+        pts = [C + E(a + 0.42 * t) * (2.95 + 2.6 * t) + xv(-1.3 + 0.8 * t) for t in (0, 0.25, 0.5, 0.75, 1)]
+        pipe(p, "Primary", pts, lambda t: 0.38 - 0.08 * t, 8, 4)
+        pipe(p, "Hardware", [q_ + xv(0.34) for q_ in pts], 0.11, 6, 4)
+        o = C + E(a + 0.21) * 4.25 + xv(-0.95)
+        spun(p, "Accent", o, o + xv(0.6), [(0, 0.5), (0.7, 0.46), (1, 0.2)], 16)
+        spun(p, "Gold", o + xv(0.55), o + xv(0.85), [(0, 0.24), (1, 0.08)], 8)
+    # ---- the orrery: three tilted brass rings around the fire. The rounds ride on the first two
+    H = C + xv(2.1)
+
+    def rot(v, axis, a):
+        return Matrix.Rotation(a, 3, Vector(axis)) @ Vector(v)
+
+    RINGS = [
+        (rot((0, 1, 0), (0, 1, 0), 0), rot((0, 0, 1), (0, 1, 0), math.radians(44)), 4.65),
+        (rot((0, 1, 0), (0, 0, 1), math.radians(-50)), Vector((0, 0, 1)), 3.95),
+    ]
+    RINGS = [(u.normalized(), (v - u.normalized() * v.dot(u.normalized())).normalized(), r) for u, v, r in RINGS]
+
+    def band(q, ch, o, u, v, r, w, h, n=96):
+        """A flat brass band around a tilted circle."""
+        m = u.cross(v)
+        c = 0.06
+        pr = [(-w + c, -h), (w - c, -h), (w, -h + c), (w, h - c), (w - c, h), (-w + c, h), (-w, h - c), (-w, -h + c)]
+        q.loft(
+            ch, F, [[tuple(o + (u * math.cos(TAU * i / n) + v * math.sin(TAU * i / n)) * (r + dr) + m * dn) for i in range(n)] for dr, dn in pr + pr[:1]], False
+        )
+
+    for k, (u, v, r) in enumerate(RINGS):
+        band(p, "Gold", H, u, v, r, 0.3, 0.14)
+        band(p, "Hardware", H, u, v, r - 0.4, 0.08, 0.1)
+        for i in range(24):
+            a = TAU * i / 24
+            e = u * math.cos(a) + v * math.sin(a)
+            m = u.cross(v)
+            for side in (1, -1):
+                spun(
+                    p,
+                    "Ivory" if i % 4 == 0 else "Copper",
+                    H + e * r + m * side * 0.12,
+                    H + e * r + m * side * (0.25 if i % 4 == 0 else 0.2),
+                    [(0, 0.13 if i % 4 == 0 else 0.08), (1, 0.03)],
+                    6,
+                )
+    # the pivots of the two great orbits, and the arms that hold them on the frame
+    for u, v, r, ends in ((*RINGS[0], (0, math.pi)), (*RINGS[1], (math.pi / 2, math.pi * 3 / 2))):
+        for a in ends:
+            e = u * math.cos(a) + v * math.sin(a)
+            o = H + e * r
+            spun(p, "Accent", o - e * 0.42, o + e * 0.42, [(0, 0.4), (0.2, 0.55), (0.8, 0.55), (1, 0.4)], 16)
+            spun(p, "Gold", o + e * 0.4, o + e * 0.85, [(0, 0.32), (0.6, 0.26), (1, 0.07)], 8)
+            d = Vector((0, e.y, e.z)).normalized()
+            pipe(p, "Detail", [o, o - xv(1.4) + d * 0.5, C + d * 5.5 - xv(0.45)], 0.2, 8, 4)
+    b.spots["rings"] = [[list(H), list(u), list(v), r] for u, v, r in RINGS[:2]]
+    # ---- the knot of fire in three layers: a white-hot seed, a torn orange mantle, and a cracked black crust, on an axle
+    from mathutils import noise
+
+    def cracked(q, ch, o, r, seeds, gap, window, thick, sub, seed):
+        d_ = random.Random(seed)
+        S = []
+        while len(S) < seeds:
+            n = Vector((d_.gauss(0, 1), d_.gauss(0, 1), d_.gauss(0, 1))).normalized()
+            if all(n.dot(m) < 0.82 for m in S):
+                S.append(n)
+        bm = bmesh.new()
+        bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=r)
+        drop = []
+        for f in bm.faces:
+            n = f.calc_center_median().normalized()
+            w = n + noise.noise_vector(n * 2.6) * 0.16
+            near = sorted((w - m).length for m in S)
+            if near[1] - near[0] < gap or n.x > window + noise.noise(n * 3.1) * 0.16:
+                drop.append(f)
+        bmesh.ops.delete(bm, geom=drop, context="FACES")
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+        bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=thick)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+        bmesh.ops.translate(bm, verts=bm.verts[:], vec=o)
+        m = bpy.data.meshes.new("t")
+        bm.to_mesh(m)
+        q.mesh[ch].from_mesh(m)
+        bpy.data.meshes.remove(m)
+        bm.free()
+
+    h = b.node("heart", H, None, 0)
+    bmesh.ops.create_icosphere(h.mesh["Glow"], subdivisions=3, radius=1.2)
+    h = b.node("mantle", H, None, 0)
+    cracked(h, "Glow", Vector(), 1.9, 11, 0.2, 0.72, 0.14, 4, 7)
+    cracked(p, "Hardware", H, 2.55, 11, 0.15, 0.62, 0.22, 4, 3)
+    for s in (1, -1):
+        u = Vector((0, 0, s))
+        spun(p, "Gold", H + u * 3.15, H + u * 2.4, [(0, 0.42), (0.45, 0.55), (1, 1.05)], 20)
+        spun(p, "Accent", H + u * 2.95, H + u * 2.75, [(0, 0.7), (1, 0.7)], 16)
+        pipe(p, "Detail", [H + u * 3.0, H + u * 3.4 - xv(1.2), C + u * 3.9 - xv(1.0)], 0.2, 8, 4)
     # ---- the guns above and below
     tips = []
     for s in (1, -1):
@@ -309,8 +371,8 @@ def build():
                 6,
             )
     gauge(p, face((1.75, -11.95, 0), Y, Z, X), 0.8, "Gold", "Ivory")
-    # ---- loose pieces: four broken arcs of an outer ring that circle the orrery, and four burning meteors that circle the barrels
-    arcs, rocks = 4, 4
+    # ---- loose pieces: four broken arcs of an outer ring that circle the orrery
+    arcs, rocks = 4, 0
     for i in range(arcs):
         q = b.node(f"arc{i}", (1.5, C.y, 0), None, 0)
         O = Vector((0, 0, 0))
@@ -327,37 +389,19 @@ def build():
             sector(q, "Accent", 0, rr - 0.34, rr + 0.34, a + d - 0.035, a + d + 0.035, 0.8, O, 2)
         g_ = b.node(f"gem{i}", (1.5, C.y, 0), None, 0)
         pipe(g_, "Glow", [E(a + span * 0.8 * (k / 8 - 0.5)) * rr + xv(0.26) for k in range(9)], 0.09, 6, 1)
-    for i in range(rocks):
-        y = [6.2, 10.4, 8.0, 3.8][i]
-        q = b.node(f"rock{i}", (0, y, 0), None, 0)
-        a = TAU * i / rocks + 0.35
-        o = Vector((math.cos(a) * 5.6, 0, math.sin(a) * 5.6))
-        d_ = random.Random(i + 11)
-        sz = [1.2, 0.95, 1.1, 0.9][i]
-
-        def mk(bm, o=o, sz=sz, d_=d_):
-            for v in bmesh.ops.create_icosphere(bm, subdivisions=2, radius=sz, matrix=Matrix.Translation(o))["verts"]:
-                v.co = o + (v.co - o) * d_.uniform(0.72, 1.18)
-
-        planes = []
-        for k in range(11):
-            n = Vector((d_.uniform(-1, 1), d_.uniform(-1, 1), d_.uniform(-1, 1))).normalized()
-            planes.append((o + n * sz * d_.uniform(0.6, 0.84), n))
-        shard(q, "Rock", mk, planes)
-        g_ = b.node(f"hot{i}", (0, y, 0), None, 0)
-        bmesh.ops.create_icosphere(g_.mesh["Glow"], subdivisions=2, radius=sz * 0.7, matrix=Matrix.Translation(o))
-    # ---- one round; the game lays copies of it on the orbit
+    # ---- one round: a long pointed shell with a white-hot nose; the game lays copies of it on the two great orbits
     r_ = b.node("round", (0, 0, 0), None, 0)
     n_ = b.node("tip", (0, 0, 0), None, 0)
-    spun(n_, "Glow", (0, 1.0, 0), (0, 1.85, 0), [(0, 0.43), (0.4, 0.36), (1, 0.03)], 14)
-    spun(r_, "Hardware", (0, -1.0, 0), (0, 0.45, 0), [(0, 0.36), (0.07, 0.54), (0.13, 0.42), (0.2, 0.52), (1, 0.5)], 16)
-    for y in (-0.62, 0.4):
-        spun(r_, "Gold", (0, y, 0), (0, y + 0.24, 0), [(0, 0.56), (1, 0.56)], 16)
-    spun(r_, "Accent", (0, 0.62, 0), (0, 1.0, 0), [(0, 0.5), (1, 0.44)], 16)
+    spun(n_, "Glow", (0, 0.5, 0), (0, 2.15, 0), [(0, 0.5), (0.25, 0.49), (0.55, 0.38), (0.8, 0.22), (1, 0.02)], 16)
+    spun(r_, "Hardware", (0, -1.15, 0), (0, -0.85, 0), [(0, 0.4), (0.3, 0.55), (1, 0.5)], 16)
+    spun(r_, "Detail", (0, -0.87, 0), (0, 0.55, 0), [(0, 0.48), (1, 0.48)], 16)
+    for y in (-0.72, 0.32):
+        spun(r_, "Copper", (0, y, 0), (0, y + 0.26, 0), [(0, 0.55), (1, 0.55)], 16)
+    spun(r_, "Hardware", (0, -0.46, 0), (0, 0.32, 0), [(0, 0.5), (1, 0.5)], 16)
     for k in range(4):
         a = TAU * k / 4 + 0.78
         u = Vector((math.cos(a), 0, math.sin(a)))
-        r_.slab("Accent", face(u * 0.3 - yv(1.3), Y, u, u.cross(yv(1))), [(0, 0), (0.8, 0), (0.2, 0.46), (-0.2, 0.46)], 0.12, 0.02)
+        r_.slab("Gold", face(u * 0.3 - yv(1.45), Y, u, u.cross(yv(1))), [(0, 0), (0.8, 0), (0.25, 0.52), (-0.15, 0.52)], 0.12, 0.02)
     b.spots["tips"] = tips
     b.spots["arcs"] = [arcs, rocks]
     b.shine = dict(
@@ -380,13 +424,25 @@ def build():
     b.nodes = [(n, q, *REST.get(n, (at, turn))) for n, q, at, turn in b.nodes]
     # The outer part of the gun gives way where a piece stands past the block, so that the middle keeps its shape.
     tuck(b, OVER)
-    # The browser draws six copies of the one round on its orbit. The game needs them in the model.
-    for name, q, at, turn in [n for n in b.nodes if n[0] in ("round", "tip")]:
-        for i in range(1, 6):
-            a = TAU * i / 6
-            made = b.node(f"{name}{i}", (at[0], -5.3 + 4.5 * math.cos(a), 4.5 * math.sin(a)), (a + math.pi / 2, 0, 0), q.bevel)
-            for color, mesh in q.mesh.items():
-                made.mesh[color] = mesh.copy()
+    # The browser draws six copies of the one shell on two tilted rings. The game needs them in the model, each orbit as one glowing mesh.
+    shell = {n: q for n, q, _, _ in b.nodes if n in ("round", "tip")}
+    b.nodes = [n for n in b.nodes if n[0] not in shell]
+    heart = Vector((2.1, -6.0, 0.0))
+    s44, c44, s50, c50 = math.sin(math.radians(44)), math.cos(math.radians(44)), math.sin(math.radians(50)), math.cos(math.radians(50))
+    orbits = ((Vector((0, 1, 0)), Vector((s44, 0, c44)), 4.65, 0.5, 1), (Vector((s50, c50, 0)), Vector((0, 0, 1)), 3.95, 1.25, -1))
+    for i in range(6):
+        u, v, r, first, way = orbits[i // 3]
+        a = TAU * (i % 3) / 3 + first
+        nose = (v * math.cos(a) - u * math.sin(a)) * way
+        side = u.cross(v)
+        turn = Matrix((side, nose, side.cross(nose))).transposed().to_euler()
+        made = b.node(f"{'oa' if i < 3 else 'ob'}{i % 3}", heart + (u * math.cos(a) + v * math.sin(a)) * r, turn, 0)
+        for part in shell.values():
+            for mesh in part.mesh.values():
+                temp = bpy.data.meshes.new("t")
+                mesh.to_mesh(temp)
+                made.mesh["Glow"].from_mesh(temp)
+                bpy.data.meshes.remove(temp)
     # Blender numbers a name that is still taken (Detail.001), and the game would take that mesh for a wheel.
     whole = b.finish
 

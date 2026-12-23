@@ -61,32 +61,72 @@ vulture.air = {
 }
 vulture.lamps = { { at = { 4, 0, LAMP }, color = "warm", reach = 13, bright = 3, beats = true } }
 
--- Meteor Shower: six burning rounds circle a knot of fire on their orbit, each with a short tail. Ribbons of fire wind round the
--- knot, and the loose meteors around the barrels burn.
-local AXIS = 5.3
-local ORBIT = 4.5
+-- Meteor Shower: six white-hot shells ride two tilted brass rings around a layered knot of fire, each with a short tail.
+-- Ribbons of fire wind round the knot.
+local KNOT = { 2.1, 0, 6 }
+-- Each ring: two directions that span it, its radius, where its first shell is, which way they go, how often in 120 s, and
+-- the one angle that leans the x axis onto the axle of the ring (around z for the first ring, around y for the second).
+local ORBITS = {
+	{
+		u = { 0, 0, -1 },
+		v = { 0.695, 0.719, 0 },
+		out = { 0.719, -0.695, 0 },
+		radius = 4.65,
+		first = 0.5,
+		way = 1,
+		count = 3,
+	},
+	{
+		u = { 0.766, 0, -0.643 },
+		v = { 0, 1, 0 },
+		out = { 0.643, 0, 0.766 },
+		radius = 3.95,
+		first = 1.25,
+		way = -1,
+		count = 4,
+	},
+}
+local LEAN_A, LEAN_B = -math.rad(44), -math.rad(50)
+
 local meteor = scene(
 	"CataclysmFlak",
-	{ hot = { 255, 226, 120 }, warm = { 255, 150, 60 }, core = { 255, 58, 134 } },
+	{ hot = { 255, 232, 150 }, warm = { 255, 138, 36 }, core = { 255, 84, 60 } },
+	-- A turn around a leaning axle is: lean the axle onto x, turn around x, and lean it back.
 	function(name, now)
-		return 0, 0, 0, if name == "Knot" then -turns(now, 3) else turns(now, 4), 0, 0
+		if name == "Knot" then
+			return 0, 0, 0, -turns(now, 3), 0, 0
+		elseif name == "LeanA" or name == "BackA" then
+			return 0, 0, 0, 0, 0, if name == "LeanA" then LEAN_A else -LEAN_A
+		elseif name == "LeanB" or name == "BackB" then
+			return 0, 0, 0, 0, if name == "LeanB" then LEAN_B else -LEAN_B, 0
+		end
+		local orbit = ORBITS[if name == "SpinA" then 1 else 2]
+		return 0, 0, 0, orbit.way * turns(now, orbit.count), 0, 0
 	end,
 	function(now)
 		return 0.95 + 0.09 * wave(now, 23) + 0.04 * wave(now, 101, 1)
 	end
 )
-meteor.bones = { Orbit = { at = { 1.15, 0, AXIS } }, Knot = { at = { 1, 0, AXIS } } }
-meteor.meshes = { ["Body_Accent.HaloA"] = "Orbit", ["Body_Glow.HaloA"] = "Orbit" }
+meteor.bones = {
+	Knot = { at = KNOT },
+	LeanA = { at = KNOT },
+	SpinA = { at = KNOT, on = "LeanA" },
+	BackA = { at = KNOT, on = "SpinA" },
+	LeanB = { at = KNOT },
+	SpinB = { at = KNOT, on = "LeanB" },
+	BackB = { at = KNOT, on = "SpinB" },
+}
+meteor.meshes = { ["Body_Glow.HaloA"] = "BackA", ["Body_Glow.HaloB"] = "BackB" }
 meteor.air = {
-	halo({ 0.8, 0, AXIS }, "core", 8.4, 0.88),
-	halo({ 2.6, 0, AXIS }, "hot", 1.6, 0.85),
+	halo({ 2.4, 0, 6 }, "core", 8.4, 0.9),
+	halo({ 3.5, 0, 6 }, "hot", 2.8, 0.66),
 	{
 		name = "Licks",
 		picture = "Puff",
 		color = "warm",
 		clear = 0.8,
-		at = { 1.6, 0.6, AXIS },
-		rate = 6,
+		at = { 2.4, 0.8, 6 },
+		rate = 5,
 		lasts = { 0.8, 1.3 },
 		size = { 2.2, 0.7 },
 		speed = { 0.8, 1.6 },
@@ -96,15 +136,16 @@ meteor.air = {
 		covers = true,
 		light = true,
 	},
-	motes({ 1.6, 0, AXIS }, "hot", 4, { 2, 3.4 }, 180, "Top"),
+	motes({ 2.6, 0, 6 }, "hot", 4, { 2, 3.4 }, 180, "Top"),
 }
-meteor.lamps = { { at = { 4.3, 0, AXIS }, color = "core", reach = 13, bright = 3, beats = true } }
+meteor.lamps = { { at = { 5.2, 0, 6 }, color = "warm", reach = 13, bright = 2.5, beats = true } }
 local flames: { ShowpieceKit.Band } = {}
 meteor.bands = flames
 
--- A band of fire along a circle around the axis, from the angle `from` to the angle `to`.
+-- A band of fire along a circle around the knot, in the plane of `u` and `v`, from the angle `from` to the angle `to`.
 local function arc(
-	x: number,
+	u: { number },
+	v: { number },
 	radius: number,
 	from: number,
 	to: number,
@@ -113,11 +154,19 @@ local function arc(
 	clear: { number }
 ): ShowpieceKit.Band
 	local function at(a: number): { number }
-		return { x, radius * math.sin(a), AXIS - radius * math.cos(a) }
+		local point = {}
+		for i = 1, 3 do
+			point[i] = KNOT[i] + radius * (u[i] * math.cos(a) + v[i] * math.sin(a))
+		end
+		return point
 	end
 	local reach = 4 / 3 * math.tan(math.abs(to - from) / 4) * radius * (if to > from then 1 else -1)
 	local function along(a: number): { number }
-		return { 0, reach * math.cos(a), reach * math.sin(a) }
+		local way = {}
+		for i = 1, 3 do
+			way[i] = reach * (v[i] * math.cos(a) - u[i] * math.sin(a))
+		end
+		return way
 	end
 	return {
 		name = "Flames",
@@ -131,44 +180,48 @@ local function arc(
 		dots = 6,
 		runs = 0.6,
 		bright = 1.4,
-		shines = 0.4,
+		shines = 0.5,
 		light = true,
 	}
 end
 
-for i = 0, 5 do
-	-- The tail of each round: pink and wide, with a short yellow middle.
-	local a = 2 * math.pi * i / 6
-	local tail = arc(1.15, ORBIT, a - 0.2, a - 0.95, "core", { 1.1, 0.15 }, { 0.1, 0.85 })
-	local inside = arc(1.15, ORBIT, a - 0.2, a - 0.55, "hot", { 0.55, 0.1 }, { 0.05, 0.7 })
-	for _, band in { tail, inside } do
-		band.on = "Orbit"
-		table.insert(flames, band)
+for k, orbit in ORBITS do
+	for i = 0, 2 do
+		-- The tail of each shell: orange and wide, with a short yellow middle.
+		local a = 2 * math.pi * i / 3 + orbit.first
+		local start = a - orbit.way * 1.1 / orbit.radius
+		local function back(length: number): number
+			return start - orbit.way * length / orbit.radius
+		end
+		local tail = arc(orbit.u, orbit.v, orbit.radius, start, back(3.8), "warm", { 1.5, 0.2 }, { 0.05, 0.8 })
+		local inside = arc(orbit.u, orbit.v, orbit.radius, start, back(2), "hot", { 0.75, 0.15 }, { 0, 0.6 })
+		for _, band in { tail, inside } do
+			band.on = if k == 1 then "BackA" else "BackB"
+			-- Off the brass, on the side that looks away from the mech, or the ring hides the bright middle.
+			for axis = 1, 3 do
+				band.from[axis] += 0.55 * orbit.out[axis]
+				band.to[axis] += 0.55 * orbit.out[axis]
+			end
+			-- One dot that stays is a soft streak. More of them look like beads on a bend this short.
+			band.dots, band.runs, band.bright = 1, 0, 1.5
+			table.insert(flames, band)
+		end
 	end
 end
 for i = 0, 2 do
 	local a = 2 * math.pi * i / 3
 	local ribbon = arc(
-		1.9 + 0.25 * i,
-		1.5 + 0.3 * i,
+		{ 0, 0, -1 },
+		{ 0, 1, 0 },
+		2.2 + 0.2 * i,
 		a,
-		a + 2.1,
-		if i == 1 then "hot" else "core",
-		{ 0.35, 0.08 },
-		{ 0.15, 0.75 }
+		a + 1.8,
+		if i == 1 then "hot" else "warm",
+		{ 0.3, 0.06 },
+		{ 0.3, 0.8 }
 	)
 	ribbon.on = "Knot"
 	table.insert(flames, ribbon)
-end
-
--- The loose meteors around the barrels trail fire. Each is at this angle around the gun and this far along it.
-local trails: { ShowpieceKit.Line } = {}
-meteor.lines = trails
-for i, rock in { { 0.35, -6.2 }, { 1.92, -10.1 }, { 3.49, -8.1 }, { 5.06, -4.1 } } do
-	local a, z = rock[1], rock[2]
-	local from = { 5.6 * math.cos(a), 5.6 * math.sin(a), z }
-	local to = { 5.6 * math.cos(a + 0.45), 5.6 * math.sin(a + 0.45), z + 0.6 }
-	table.insert(trails, ray(from, to, if i % 2 == 0 then "warm" else "core", 2.2, 0.1, 1.4))
 end
 
 -- Lightkeeper: the lens and its cage turn around the lamp between the barrels, two long soft beams go around with them, and gold

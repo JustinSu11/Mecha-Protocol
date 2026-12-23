@@ -25,19 +25,19 @@ PAINTS = {
 MESHES = {
     "Primary.HaloA": [("wheel", ("Gold", "Hardware", "Primary"))],
     "Glow": [("*", ("Glow",))],
-    "Secondary": [("*", ("Secondary",))],
-    "Primary": [("*", ("Primary",))],
-    "Hardware": [("*", ("Gold", "Copper"))],
-    "Accent": [("*", ("Hardware", "Detail", "Rock", "Accent", "Ivory"))],
+    "Hardware": [("*", ("Gold",))],
+    "Detail": [("*", ("Detail", "Rock"))],
+    "Primary": [("*", ("Secondary", "Primary", "Ivory", "Accent"))],
+    "Secondary": [("*", ("Hardware", "Copper"))],
 }
 # Roblox draws Neon with much more contrast by day, so this shows brighter and stronger than it looks here.
 GLOW = "#97ada6"
 # How many triangles the model has that every mech carries. The whole one shows up close.
 PLAIN = 9000
 # Where the effect holds its pieces at rest: the place and the turn of each.
-REST = {"edgeline": ((0.0, -0.077, 0.13), None), "hubA": ((-0.062, 0.0, 0.0), None), "hubB": ((0.062, 0.0, 0.0), None)}
+REST = {"edgeline": ((0.0, -0.087, 0.221), None), "hubA": ((-0.062, 0.0, 0.0), None), "hubB": ((0.062, 0.0, 0.0), None)}
 # How far the farthest point is from the middle, along each axis.
-OVER = (2.096, 22.068, 6.054)
+OVER = (2.096, 22.004, 6.204)
 
 
 def embers(points, _facing, _base):
@@ -60,7 +60,7 @@ def embers(points, _facing, _base):
     bands = 0.5 + 0.5 * np.sin((abs(z) * 0.9 + grain(points * np.array([1, 0.4, 1]), 1.2) * 2.2) * 6.28)
     deep = mix(tone((0, 58, 54)), tone((24, 150, 130)), bands**3)
     out = np.where(((abs(x) < 0.3) & (abs(z) < 2.4) & (y > -5.1) & (y < 17.1))[:, None], deep, gem)
-    out = np.where(((abs(x) < 0.14) & (z < -2.9))[:, None], tone((215, 255, 245)), out)
+    out = np.where(((abs(x) < 0.14) & ((z < -2.9) | ((y > 18.5) & (z < -0.5))))[:, None], tone((215, 255, 245)), out)
     return np.where(((y < -12) & (abs(x) > 1.6))[:, None], tone((90, 250, 220)), out)
     much = grain(points, 0.9) * 0.6 + grain(points, 2.3) * 0.4
     return base * (0.42 + 0.58 * between(0.3, 0.62, much))[:, None]
@@ -187,10 +187,20 @@ def build():
         rod(p, "Hardware", yz(-18.4, d * 3.55), yz(-7.8, d * 3.55), 0.36)
         for y in (-18.1, -9.8):
             collar(p, "Gold", yz(y, d * 3.55), Y, 1.05, 0.5)
-        chunk_(p, "Rock", [(-18.8, d * 4.5), (-14.6, d * 4.3), (-13.6, d * 5.0), (-15.0, d * 6.0), (-17.8, d * 5.6)], 1.75, 11 + d)
-        chunk_(p, "Rock", [(-14.2, d * 4.35), (-9.6, d * 4.45), (-7.6, d * 4.9), (-9.6, d * 5.85), (-12.6, d * 6.0)], 1.7, 17 + d)
-        plate(p, "Primary", [(-14.6, d * 4.1), (-13.4, d * 4.1), (-13.0, d * 6.05), (-14.2, d * 6.05)][::d], -1.95, 1.95, 0.14)
-        bolts(p, 1.95, [(-13.8, d * 4.6), (-13.6, d * 5.5)], 0.22, "Gold")
+        if d > 0:
+            chunk_(p, "Rock", [(-18.8, d * 4.5), (-14.6, d * 4.3), (-13.6, d * 5.0), (-15.0, d * 6.0), (-17.8, d * 5.6)], 1.75, 11 + d)
+            chunk_(p, "Rock", [(-14.2, d * 4.35), (-9.6, d * 4.45), (-7.6, d * 4.9), (-9.6, d * 5.85), (-12.6, d * 6.0)], 1.7, 17 + d)
+        else:
+            plate(p, "Hardware", [(-18.4, -4.1), (-8.4, -4.1), (-9.4, -4.9), (-17.4, -4.9)], -1.6, 1.6, 0.2)
+        plate(
+            p,
+            "Primary",
+            [(-14.6, d * 4.1), (-13.4, d * 4.1), (-13.0, d * (6.05 if d > 0 else 5.2)), (-14.2, d * (6.05 if d > 0 else 5.2))][::d],
+            -1.95,
+            1.95,
+            0.14,
+        )
+        bolts(p, 1.95, [(-13.8, d * 4.55), (-13.6, d * (5.5 if d > 0 else 4.85))], 0.22, "Gold")
         for s in (1, -1):
             braid(
                 p,
@@ -234,19 +244,11 @@ def build():
         [(-1.4, 2.4), (4.4, 3.0), (4.8, 3.9), (2.4, 5.8), (0.4, 4.0), (-1.0, 4.1)],
         [(4.2, 3.0), (10.0, 2.7), (10.6, 4.2), (8.0, 4.3), (6.4, 5.95), (4.4, 3.9)],
         [(9.8, 2.7), (15.8, 2.5), (16.6, 4.4), (13.4, 6.05), (12.2, 4.9), (10.4, 5.1)],
-        [(15.6, 2.4), (19.6, 1.2), (22.0, 2.4), (21.4, 4.9), (18.8, 5.95), (16.0, 4.9)],
+        [(15.6, 2.4), (18.6, 1.4), (20.2, 2.4), (20.0, 4.9), (18.8, 5.95), (16.0, 4.9)],
     ]
     for i, o in enumerate(upper):
         chunk_(p, "Rock", o, 1.45, 20 + i)
-    lower = [
-        [(-5.6, -2.0), (0.6, -2.1), (1.2, -4.3), (-4.6, -4.4)],
-        [(0.4, -2.1), (6.8, -2.7), (7.2, -4.5), (1.0, -4.3)],
-        [(6.6, -2.7), (12.4, -2.4), (13.0, -4.7), (7.0, -4.5)],
-        [(12.2, -2.4), (17.4, -1.6), (18.2, -4.6), (12.8, -4.7)],
-    ]
-    for i, o in enumerate(lower):
-        chunk_(p, "Rock", o, 1.45, 40 + i)
-    chunk_(p, "Rock", [(16.8, -1.7), (19.4, 1.5), (22.0, 2.6), (22.0, -4.0), (20.4, -5.0), (17.8, -4.7)], 1.6, 51)
+    chunk_(p, "Rock", [(16.8, -1.0), (19.0, -1.0), (19.9, 0.2), (20.3, 2.6), (19.6, 4.6), (18.0, 2.0)], 1.6, 51)
     # smaller broken stones standing on the flanks and the spine
     r = random.Random(5)
     for k, (y, z, sz) in enumerate(
@@ -256,16 +258,10 @@ def build():
             (7.6, 3.9, 1.2),
             (12.6, 3.8, 1.25),
             (18.4, 3.6, 1.55),
-            (-1.6, -3.3, 0.85),
-            (4.2, -3.5, 0.95),
-            (9.8, -3.55, 1.0),
-            (15.0, -3.2, 0.9),
-            (19.6, -2.2, 1.5),
-            (20.4, 0.4, 1.15),
-            (20.6, 2.6, 1.0),
-            (19.2, -0.4, 0.9),
-            (18.6, 1.9, 0.75),
-            (21.0, -3.2, 0.8),
+            (18.8, 0.4, 1.1),
+            (20.0, 1.8, 0.9),
+            (19.0, 3.2, 1.0),
+            (18.6, 2.0, 0.9),
             (17.2, 4.4, 0.8),
         )
     ):
@@ -301,15 +297,8 @@ def build():
             (14.2, 3.7),
             (16.6, 3.5),
             (19.8, 2.2),
-            (21.0, 3.6),
-            (19.4, -0.9),
-            (20.6, -3.2),
-            (18.8, -3.6),
-            (-3.8, -3.1),
-            (1.2, -3.0),
-            (6.6, -3.8),
-            (11.8, -3.5),
-            (16.6, -3.2),
+            (20.2, 3.6),
+            (19.2, -0.6),
         ):
             o = [(y + math.cos(TAU * i / 5 + y) * r.uniform(0.45, 1.0), z + math.sin(TAU * i / 5 + y) * r.uniform(0.3, 0.7)) for i in range(5)]
             x0 = 1.35
@@ -369,7 +358,7 @@ def build():
     r = random.Random(8)
     # clusters that fan out from one root, with bare banded stone between them, never two rows of points
     for path, d, spots in (
-        (rimT, -1, ((-3.0, 1.0), (3.4, 0.72), (9.6, 1.05), (15.0, 0.75))),
+        (rimT, -1, ((-3.0, 1.0), (3.4, 0.72), (9.6, 1.05), (14.6, 0.75))),
         (rimB, 1, ((-0.2, 0.82), (6.4, 1.12), (12.6, 0.8), (16.4, 0.55))),
     ):
         for k, (y, size) in enumerate(spots):
@@ -402,7 +391,7 @@ def build():
             (8.7, 4.3, 0.25, 1, 3.0, 0.62),
             (13.0, 4.2, 0.1, 1, 2.3, 0.5),
             (17.2, 4.4, 0.35, 1, 1.7, 0.55),
-            (20.2, 4.2, 0.85, 0.8, 1.9, 0.5),
+            (19.0, 4.3, 0.55, 0.9, 1.8, 0.5),
         )
     ):
         for dd, ll in ((0, 1), (-0.55, 0.65), (0.55, 0.55)):
@@ -410,7 +399,7 @@ def build():
     # bronze tie rods that hold the two ranges together, with a turnbuckle and bolted shoes
     for y, lean in ((1.3, 0.5), (7.9, -0.4), (13.9, 0.4)):
         for s in (1, -1):
-            a, c = Vector((s * 1.72, y - lean, -3.2)), Vector((s * 1.72, y + lean, 3.5))
+            a, c = Vector((s * 1.72, y - lean * 0.5, -1.55)), Vector((s * 1.72, y + lean, 3.5))
             pipe(p, "Primary", [a, c], 0.2, 10, 1)
             m_ = a.lerp(c, 0.5)
             d_ = (c - a).normalized()
@@ -420,20 +409,6 @@ def build():
                 x0, x1 = (1.45, 1.92) if s > 0 else (-1.92, -1.45)
                 plate(p, "Primary", [(yy - 0.8, zz - 0.55), (yy + 0.8, zz - 0.55), (yy + 0.55, zz + 0.6), (yy - 0.55, zz + 0.6)], x0, x1, 0.1)
                 bolts(p, 1.92, [(yy - 0.42, zz), (yy + 0.42, zz)], 0.2, "Gold")
-    # ---- the edge: a forged steel bit, bolted under the rock and ground to a bright line
-    inn = [(-5.6, -4.3), (1.0, -4.3), (7.0, -4.45), (13.0, -4.6), (18.2, -4.5), (20.6, -4.4), (21.6, -3.4)]
-    out = [(-4.6, -5.7), (1.0, -5.85), (7.0, -6.0), (13.0, -6.05), (18.6, -6.05), (21.4, -5.3), (22.0, -3.3)]
-    edge(p, out, inn, 0.8)
-    plate(p, "Hardware", [(-5.6, -4.6)] + [(y, z + 0.2) for y, z in inn[1:]] + [(y, z - 0.35) for y, z in reversed(inn)], -0.98, 0.98, 0.1)
-    for s in (1, -1):
-        for k in range(11):
-            y = -4.6 + k * 2.4
-            z = along_(inn, y) - 0.1
-            x0, x1 = (0.9, 1.18) if s > 0 else (-1.18, -0.9)
-            plate(p, "Primary", [(y - 0.5, z - 0.55), (y + 0.5, z - 0.55), (y + 0.3, z + 0.35), (y - 0.3, z + 0.35)], x0, x1, 0.06)
-            p.bolt(on(s, 1.18, y, z - 0.15), 0, 0, 0, 0.2, "Gold")
-    line = b.node("edgeline", (0, 0, 0), None, 0)
-    pipe(line, "Glow", [(0, y, z) for y, z in out], 0.08, 8, 1)
     # teal veins that run out from the geode through cracks in the rock
     v = b.node("veins", (0, 0, 0), None, 0)
     for s in (1, -1):
@@ -441,9 +416,7 @@ def build():
             [(2.0, 2.7), (2.7, 3.5), (2.3, 4.2), (3.0, 4.9)],
             [(9.8, 2.8), (10.2, 3.7), (9.6, 4.3), (10.1, 4.9)],
             [(15.8, 2.6), (16.0, 3.6), (17.1, 4.2), (17.0, 5.1)],
-            [(6.8, -2.8), (7.1, -3.6), (6.7, -4.3)],
-            [(12.4, -2.5), (12.8, -3.4), (12.5, -4.4)],
-            [(17.6, -1.4), (18.3, -2.5), (17.9, -3.4), (18.6, -4.4)],
+            [(17.8, 0.4), (18.9, 0.1), (19.3, 0.9), (20.3, 0.7)],
         ):
             pipe(v, "Glow", [(s * 1.5, y, z) for y, z in pts], lambda t: 0.13 * (1 - 0.65 * t), 5, 1)
 
@@ -457,7 +430,7 @@ def build():
         return pts[-1][1]
 
     TOP = [(-5.0, 0.62), (2.0, 0.7), (9.0, 0.84), (15.0, 1.0), (22.0, 1.0)]
-    BOT = [(-5.0, 0.72), (2.0, 0.8), (9.0, 0.93), (13.0, 1.0), (22.0, 1.0)]
+    BOT = [(-5.0, 0.68), (2.0, 0.68), (9.0, 0.68), (15.0, 0.74), (17.0, 0.9), (22.0, 1.0)]
     for name, pp, at, turn in b.nodes:
         if name == "wheel" or name.startswith("hub"):
             continue
@@ -466,6 +439,65 @@ def build():
                 y, z = v_.co.y + at.y, v_.co.z + at.z
                 if y > -5.02:
                     v_.co.z = z * lerp_(TOP if z > 0 else BOT, y) - at.z
+    # ---- the edge: a broad ground cleaver bevel, a third of the blade, under the rock, with one sharp far corner
+    inn = [(-5.3, -2.75), (1.0, -3.05), (8.0, -3.25), (14.0, -3.25), (17.2, -2.8), (18.6, -1.9), (19.2, -0.6)]
+    out = [(-3.9, -4.5), (1.0, -5.3), (8.0, -5.8), (14.0, -5.9), (18.6, -6.0), (22.0, -6.2), (19.9, -0.6)]
+
+    def bevel(q, ch, outer, inner, t):
+        q.loft(
+            ch,
+            F,
+            [
+                [
+                    (-t, i[0], i[1]),
+                    (-t * 0.6, i[0] * 0.5 + o[0] * 0.5, i[1] * 0.5 + o[1] * 0.5),
+                    (-0.05, o[0], o[1]),
+                    (0.05, o[0], o[1]),
+                    (t * 0.6, i[0] * 0.5 + o[0] * 0.5, i[1] * 0.5 + o[1] * 0.5),
+                    (t, i[0], i[1]),
+                ]
+                for o, i in zip(outer, inner)
+            ],
+        )
+
+    bevel(p, "Detail", out, inn, 1.3)
+    # the forged cheek above it: blue-grey steel, with three long ground fullers and a bronze back rail
+    plate(p, "Hardware", [(-5.3, -2.6), (-3.9, -2.9), (-3.9, -4.5), (-4.5, -3.9), (-5.3, -3.8)], -1.0, 1.0, 0.12)
+    plate(p, "Secondary", [(-5.3, -1.45)] + inn + [(17.0, -1.3)], -1.22, 1.22, 0.12)
+    for s in (1, -1):
+        x0, x1 = (1.15, 1.36) if s > 0 else (-1.36, -1.15)
+        for y0, y1 in ((-3.8, 2.2), (3.4, 9.4), (10.6, 16.4)):
+            plate(p, "Hardware", [(y0, -2.25), (y0 + 0.5, -2.7), (y1 - 0.5, -2.72), (y1, -2.3), (y1 - 0.5, -1.95), (y0 + 0.5, -1.95)], x0, x1, 0.08)
+        plate(p, "Primary", [(-5.4, -1.2), (17.6, -1.1), (17.2, -1.65), (-5.4, -1.75)], 1.1 if s > 0 else -1.5, 1.5 if s > 0 else -1.1, 0.12)
+    # the temper line between cheek and ground steel
+    for s in (1, -1):
+        pipe(p, "Ivory", [(s * 1.3, y, z) for y, z in inn[:-1]], 0.09, 6, 1)
+
+    # the grinding: a second, brighter bevel along the edge and the wavy line where the steel was hardened
+    def mix_(k):
+        return [(i[0] + (o[0] - i[0]) * k, i[1] + (o[1] - i[1]) * k) for o, i in zip(out, inn)]
+
+    for s in (1, -1):
+        A, B = mix_(0.66), mix_(0.985)
+        p.loft(
+            "Ivory",
+            F,
+            [
+                [(s * (1.3 * (1 - (a[1] - i[1]) / (o[1] - i[1] - 1e-6)) * 0.75 + 0.1), a[0], a[1]), (s * 0.09, c[0], c[1]), (s * 0.03, c[0], c[1])]
+                for a, c, o, i in zip(A, B, out, inn)
+            ],
+        )
+        W = []
+        pts = mix_(0.45)
+        for (a, c), (d, e) in zip(pts[:5], pts[1:5]):
+            n = max(2, int((d - a) / 0.8))
+            for j in range(n):
+                t = j / n
+                W.append((a + (d - a) * t, c + (e - c) * t + 0.22 * math.sin((a + (d - a) * t) * 2.1)))
+        W.append(pts[4])
+        pipe(p, "Secondary", [(s * 0.93, y, z) for y, z in W], 0.085, 5, 1)
+    line = b.node("edgeline", (0, 0, 0), None, 0)
+    pipe(line, "Glow", [(0, y, z) for y, z in out], 0.09, 8, 1)
     # keep inside the block's width
     for _n, _p, _at, _t in b.nodes:
         _at.x *= 0.9289
@@ -483,6 +515,9 @@ def build():
         Rock=(0.15, 0.82),
     )
 
+    # Its edges stay sharp, because the soft ones cost more triangles than a mesh may have.
+    for _name, part, _at, _turn in b.nodes:
+        part.bevel = 0
     b.nodes = [(n, q, *REST.get(n, (at, turn))) for n, q, at, turn in b.nodes]
     # The outer part of the gun gives way where a piece stands past the block, so that the middle keeps its shape.
     tuck(b, OVER)

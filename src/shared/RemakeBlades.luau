@@ -171,51 +171,34 @@ table_.lamps = {
 	{ at = { -3.6, 0, 14.6 }, color = "warm", reach = 10, bright = 2, beats = true },
 }
 
--- Chop Shop: the upper jaw closes and opens slowly on its hinge, under two rings of neon.
+-- Chop Shop: the hooked upper knife shears down past the lower point and opens again, under two rings of neon.
 local chop = scene(
 	"StreetBlade",
-	{ hot = { 214, 248, 255 }, warm = { 255, 40, 150 }, core = { 24, 214, 255 } },
+	{ hot = { 255, 214, 130 }, warm = { 255, 40, 150 }, core = { 24, 214, 255 } },
 	function(_, now)
-		return 0, 0, 0, 0.012 - 0.046 * (0.5 - 0.5 * math.cos(turns(now, 24))), 0, 0
+		local way = 0.5 - 0.5 * math.cos(turns(now, 24))
+		return 0, 0, 0, -0.17 * way * way * (3 - 2 * way), 0, 0
 	end,
 	function(now)
 		return 0.94 + 0.06 * wave(now, 24) + 0.03 * wave(now, 439)
 	end
 )
-chop.bones = { Jaw = { at = { 0, -0.33, 6 } } }
+chop.bones = { Jaw = { at = { 0, 0, 6 } } }
 chop.meshes = { ["Body_Primary.HaloA"] = "Jaw", ["Body_Glow.HaloA"] = "Jaw" }
 chop.air = {
-	halo({ 2.5, -0.33, 6 }, "core", 9, 0.72),
-	halo({ -2.5, -0.33, 6 }, "core", 9, 0.72),
-	halo({ 2.6, -0.33, 6 }, "warm", 3.6, 0.7),
-	halo({ -2.6, -0.33, 6 }, "warm", 3.6, 0.7),
+	halo({ 2.5, 0, 6 }, "core", 8, 0.82),
+	halo({ -2.5, 0, 6 }, "core", 8, 0.82),
+	halo({ 2.6, 0, 6 }, "warm", 3, 0.8),
+	halo({ -2.6, 0, 6 }, "warm", 3, 0.8),
 	puffs("Under", { 0, -5.6, 0 }, "warm", 3, { 2, 4 }, 0.8, { 0.3, 0.7 }, 40, "Bottom"),
 	puffs("Ahead", { 0, -5, -12 }, "core", 3, { 2, 4 }, 0.88, { 0.3, 0.7 }, 40, "Bottom"),
-	sparks({ 1.9, 3.6, -8 }, "hot", 3, 1.3, { 0.2, 0.6 }, 180, "Top"),
-	sparks({ -1.9, -1.2, -2 }, "hot", 3, 1.3, { 0.2, 0.6 }, 180, "Top"),
+	-- Hot sparks where the two knives bite, near the hinge.
+	sparks({ 1, -1.4, 0.4 }, "hot", 6, 0.9, { 3, 7 }, 50, "Bottom", { 0, -7, 0 }),
+	sparks({ -1, -1.4, 0.4 }, "hot", 6, 0.9, { 3, 7 }, 50, "Bottom", { 0, -7, 0 }),
 }
-local bites: { ShowpieceKit.Band } = {}
-chop.bands = bites
--- Thin live arcs jump between the two edges near the hinge, one after the other.
-for i = 0, 3 do
-	local z = -0.3 - i * 3.6
-	table.insert(
-		bites,
-		arc(
-			"hot",
-			{ 0, -0.9 - 0.06 * i * 3.6, z },
-			{ 0, 0.7 + 0.11 * i * 3.6, z - 0.9 },
-			{ 0.3, 0.6, -1 },
-			0.16,
-			function(now)
-				return math.sin(turns(now, 167) + i * 1.9) + math.sin(turns(now, 71) + i * 4) > 1.1
-			end
-		)
-	)
-end
 chop.lamps = {
-	{ at = { 4, -0.33, 6 }, color = "core", reach = 10, bright = 2, beats = true },
-	{ at = { -4, -0.33, 6 }, color = "warm", reach = 10, bright = 2, beats = true },
+	{ at = { 4, 0, 6 }, color = "core", reach = 10, bright = 2, beats = true },
+	{ at = { -4, 0, 6 }, color = "warm", reach = 10, bright = 2, beats = true },
 }
 
 -- Crowd Cutter: arcs churn between the two electrodes, a current walks along the live edge and the two lamps blink in turn.
@@ -352,7 +335,7 @@ bayonet.lamps = {
 	{ at = { -3.6, 0, 14.1 }, color = "core", reach = 11, bright = 3, beats = true },
 }
 
--- Gate Cutter: six torches burn down onto the edge, the steel glows under each one, and the hand wheel rocks.
+-- Gate Cutter: four torches burn down onto the tungsten knife, the steel glows under each one, and the hand wheel rocks.
 local gate = scene(
 	"SiegeBlade",
 	{ hot = { 220, 242, 255 }, warm = { 255, 150, 44 }, core = { 46, 140, 255 } },
@@ -368,27 +351,29 @@ gate.meshes = { ["Body_Detail.HaloA"] = "Wheel" }
 local flames: { ShowpieceKit.Line } = {}
 gate.lines = flames
 gate.air = {
-	halo({ 2.3, 0, 13.4 }, "core", 5.4, 0.62),
-	halo({ -2.3, 0, 13.4 }, "core", 5.4, 0.62),
+	halo({ 2.3, 0, 13.4 }, "core", 5.4, 0.55),
+	halo({ -2.3, 0, 13.4 }, "core", 5.4, 0.55),
+	halo({ 2.2, 0, 13.4 }, "hot", 3.2, 0.45),
+	halo({ -2.2, 0, 13.4 }, "hot", 3.2, 0.45),
 }
-for i = 0, 5 do
-	local z = 4.4 - 3.9 * i
-	table.insert(flames, jet({ 0, -0.15, z }, { 0, -3.2, z }, "core", 1.7, 0.6, 0, 9))
-	table.insert(flames, jet({ 0, -0.15, z }, { 0, -2, z }, "hot", 0.95, 0.25, 0, 9))
-	local hit = halo({ 0, -2.9, z }, "warm", 2.3, 0.35)
+for i = 0, 3 do
+	local z = 4.2 - 4 * i
+	table.insert(flames, jet({ 0, -0.15, z }, { 0, -1.6, z }, "core", 2.3, 1, 0, 9))
+	table.insert(flames, jet({ 0, -0.15, z }, { 0, -1.3, z }, "hot", 1.15, 0.35, 0, 9))
+	local hit = halo({ 0, -1.35, z }, "warm", 3, 0.25)
 	hit.rate = 1.5
 	table.insert(gate.air, hit)
-	local tongue = halo({ 0, -0.9, z }, "hot", 1.7, 0.4)
+	local tongue = halo({ 0, -0.6, z }, "hot", 2.2, 0.3)
 	tongue.rate = 1.5
 	table.insert(gate.air, tongue)
 end
-for _, i in { 0, 2, 4 } do
-	local z = 4.4 - 3.9 * i
-	table.insert(gate.air, sparks({ 0.9, -2.8, z }, "warm", 2.5, 0.9, { 2, 4 }, 45, "Bottom", { 0, -8, 0 }))
-	table.insert(gate.air, sparks({ -0.9, -2.8, z - 3.9 }, "warm", 2.5, 0.9, { 2, 4 }, 45, "Bottom", { 0, -8, 0 }))
+for _, i in { 0, 2 } do
+	local z = 4.2 - 4 * i
+	table.insert(gate.air, sparks({ 0.9, -1.25, z }, "warm", 3, 0.9, { 2, 4 }, 45, "Bottom", { 0, -8, 0 }))
+	table.insert(gate.air, sparks({ -0.9, -1.25, z - 4 }, "warm", 3, 0.9, { 2, 4 }, 45, "Bottom", { 0, -8, 0 }))
 end
 gate.lamps = {
-	{ at = { 3.6, -1.5, -3 }, color = "warm", reach = 11, bright = 2, beats = true },
+	{ at = { 3.6, -0.6, -2 }, color = "warm", reach = 11, bright = 2, beats = true },
 	{ at = { -3.6, 0, 13.4 }, color = "core", reach = 10, bright = 2, beats = true },
 }
 

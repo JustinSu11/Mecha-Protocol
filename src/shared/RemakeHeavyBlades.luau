@@ -80,9 +80,10 @@ verdict.air = {
 	motes({ 0, -4.6, -6 }, "warm", 2, { 0.6, 1.4 }, 70, "Bottom"),
 }
 verdict.bands = {
-	streak({ 0, 4.4, 9 }, { 0, 5.9, -18.4 }, { 0, 0, -9 }, { 0, 0.9, -9 }, "warm", 2.2, 0.6, 1.2, 1, 0),
-	streak({ 0, -4.4, 9 }, { 0, -5.9, -18.4 }, { 0, 0, -9 }, { 0, -0.9, -9 }, "warm", 2.2, 0.6, 1.2, 1, 0),
-	streak({ 0, 5.9, -18.4 }, { 0, -5.9, -18.4 }, { 0, 0, -4.5 }, { 0, 0, 4.5 }, "warm", 2.1, 0.58, 1.2, 1, 0),
+	-- The glow that lies on the sharp line of the edge, and across its hollow end.
+	streak({ 0, 4.6, 6 }, { 0, 6.1, -21.6 }, { 0, -0.4, -9 }, { 0, -0.5, -9 }, "warm", 1.2, 0.68, 1.2, 1, 0),
+	streak({ 0, -4.6, 6 }, { 0, -6.1, -21.6 }, { 0, 0.4, -9 }, { 0, 0.5, -9 }, "warm", 1.2, 0.68, 1.2, 1, 0),
+	streak({ 0, 5.6, -21.4 }, { 0, -5.6, -21.4 }, { 0, -2, 0.6 }, { 0, 2, 0.6 }, "warm", 0.9, 0.7, 1.2, 1, 0),
 	-- The light that flows from the drum to the tip.
 	streak({ 1, 0, 11 }, { 1, 0, -17 }, { 0, 0, -9 }, { 0, 0, -9 }, "warm", 1.6, 0.68, 1.3, 3, -0.4),
 	streak({ -1, 0, 11 }, { -1, 0, -17 }, { 0, 0, -9 }, { 0, 0, -9 }, "warm", 1.6, 0.68, 1.3, 3, -0.4),
@@ -205,7 +206,7 @@ cleaver.bones = { HaloA = { at = { 0, 0, 13.4 } } }
 cleaver.meshes = { ["Body_Primary.HaloA"] = "HaloA" }
 local shine: { ShowpieceKit.Air } = {}
 cleaver.air = shine
-for i, spot in { { -2.6, 3.6 }, { -0.2, -3.6 }, { 3.6, 4 }, { 6.6, -4 }, { 9.6, 4.4 }, { 12.6, -3.6 }, { 15.2, 4 } } do
+for i, spot in { { -2.6, 3.6 }, { -0.2, -0.9 }, { 3.6, 4 }, { 6.6, -1 }, { 9.6, 4.4 }, { 12.6, -0.9 }, { 15.2, 4 } } do
 	local side = if i % 2 == 0 then -1 else 1
 	if i % 2 == 1 then
 		table.insert(shine, halo({ 1.9, spot[2], -spot[1] }, "core", 5.4, 0.72))

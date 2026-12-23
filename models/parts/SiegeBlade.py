@@ -25,19 +25,19 @@ PAINTS = {
 MESHES = {
     "Detail.HaloA": [("wheel", ("Gold", "Hardware", "Red"))],
     "Glow": [("*", ("Glow",))],
+    "Secondary": [("*", ("Hardware", "Ivory", "Secondary", "Copper"))],
+    "Hardware": [("*", ("Gold", "Red"))],
+    "Primary": [("*", ("Accent", "Primary"))],
     "Detail": [("*", ("Detail",))],
-    "Accent": [("*", ("Hardware", "Accent"))],
-    "Primary": [("*", ("Primary", "Secondary", "Ivory"))],
-    "Hardware": [("*", ("Gold", "Copper", "Red"))],
 }
 # Roblox draws Neon with much more contrast by day, so this shows brighter and stronger than it looks here.
 GLOW = "#adadad"
 # How many triangles the model has that every mech carries. The whole one shows up close.
 PLAIN = 9000
 # Where the effect holds its pieces at rest: the place and the turn of each.
-REST = {"lip": ((0.0, 0.0, 0.074), None)}
+REST = {"lip": ((0.0, -0.005, 0.067), None)}
 # How far the farthest point is from the middle, along each axis.
-OVER = (2.094, 22.004, 6.084)
+OVER = (2.094, 22.009, 6.001)
 
 
 def embers(points, _facing, _base):
@@ -47,12 +47,12 @@ def embers(points, _facing, _base):
     pick_ = lambda t: np.stack([np.interp(t, np.linspace(0, 1, len(hue_)), hue_[:, i]) for i in range(3)], 1)
     x, y, z = points.T
     # The steel is hottest right under each torch. The furnace behind the porthole swirls blue.
-    torch = abs(np.mod(y + 4.4 + 1.95, 3.9) - 1.95)
+    torch = abs(np.mod(y + 4.2 + 2.0, 4.0) - 2.0)
     heat = 0.3 + 0.7 * np.exp(-torch * torch * 0.9)
-    base = pick_(np.clip(np.where(z < -4.9, heat * 0.5 + 0.45, heat), 0, 1))
+    base = pick_(np.clip(np.where(z < -3.9, heat * 0.5 + 0.45, heat), 0, 1))
     out, turn = np.hypot(y + 13.4, z), np.arctan2(z, y + 13.4)
     swirl = np.interp(out, [0, 0.6, 1.4, 2.0], [1.0, 0.82, 0.5, 0.22]) + 0.26 * np.sin(turn * 3 + out * 3.4)
-    blue_ = np.array([(0.09, 0.11, 0.2), (0.1, 0.13, 0.45), (0.11, 0.22, 1), (0.12, 0.55, 1), (0.6, 0.85, 1)])
+    blue_ = np.array([(0.1, 0.16, 0.36), (0.12, 0.36, 0.9), (0.25, 0.65, 1), (0.6, 0.88, 1), (0.95, 1, 1)])
     blue = np.stack([np.interp(np.clip(swirl, 0, 1), np.linspace(0, 1, len(blue_)), blue_[:, i]) for i in range(3)], 1)
     base = np.where(((abs(x) > 1.15) & (y < -10.0) & (abs(z) < 2.2))[:, None], blue, base)
     much = grain(points, 0.9) * 0.6 + grain(points, 2.3) * 0.4
@@ -189,124 +189,127 @@ def build():
                 "Hardware" if d < 0 else "Copper",
             )
 
-    # ---- the blade: a heavy spine that carries the gas, a row of torches, and the tungsten edge below, with air between
-    TY = [-4.4 + 3.9 * i for i in range(6)]
+    # ---- the blade: a gas spine on top that slopes down to the point, torches in the window, and a deep tungsten knife below
+    def solid(q, ch, rings):
+        """A closed loft with its normals made certain."""
+        bm = bmesh.new()
+        made = [[bm.verts.new(v) for v in ring] for ring in rings]
+        n = len(made[0])
+        for lo, hi in zip(made, made[1:]):
+            for i in range(n):
+                bm.faces.new((lo[i], lo[(i + 1) % n], hi[(i + 1) % n], hi[i]))
+        bm.faces.new(made[0])
+        bm.faces.new(made[-1])
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        m = bpy.data.meshes.new("s")
+        bm.to_mesh(m)
+        q.mesh[ch].from_mesh(m)
+        bpy.data.meshes.remove(m)
+        bm.free()
+
+    TY = [-4.2, -0.2, 3.8, 7.8]
     plate(p, "Hardware", [(-8.6, -3.0), (-7.0, -3.6), (-6.4, -1.5), (-6.4, 1.5), (-7.0, 3.6), (-8.6, 3.0)], -1.5, 1.5, 0.2)
     bolts(p, 1.5, [(-7.7, -2.4), (-7.6, -0.8), (-7.6, 0.8), (-7.7, 2.4)], 0.28)
-    plate(p, "Primary", [(-7.4, 2.6), (18.0, 2.6), (17.0, 3.95), (-7.4, 3.95)], -1.05, 1.05, 0.18)
+    # the spine: flat over the torches, then a clip point down to the blade
+    plate(p, "Primary", [(-7.4, 2.6), (9.6, 2.6), (10.6, 3.95), (-7.4, 3.95)], -1.05, 1.05, 0.18)
+    plate(p, "Primary", [(9.6, 2.6), (17.4, -2.3), (19.6, -2.3), (18.6, -1.2), (10.6, 3.95)], -0.9, 0.9, 0.18)
+    edge(p, [(9.9, 4.5), (15.0, 1.55), (20.4, -2.45)], [(9.9, 3.8), (14.7, 0.95), (19.3, -2.45)], 0.7)
     for s in (1, -1):
-        x0, x1 = (1.0, 1.32) if s > 0 else (-1.32, -1.0)
+        x0, x1 = (0.85, 1.15) if s > 0 else (-1.15, -0.85)
+        plate(p, "Hardware", [(10.7, 2.9), (16.9, -0.9), (16.2, -1.35), (10.2, 2.35)], x0, x1, 0.08)
+        bolts(p, 1.15, [(11.3, 2.3), (13.6, 0.9), (15.8, -0.5)], 0.24, "Gold")
         for y in TY:
-            plate(p, "Hardware", [(y - 1.25, 2.75), (y + 1.25, 2.75), (y + 0.95, 3.8), (y - 0.95, 3.8)], x0, x1, 0.08)
+            plate(p, "Hardware", [(y - 1.25, 2.75), (y + 1.25, 2.75), (y + 0.95, 3.8), (y - 0.95, 3.8)], x0 + s * 0.15, x1 + s * 0.15, 0.08)
             bolts(p, 1.32, [(y - 0.65, 3.25), (y + 0.65, 3.25)], 0.2)
-        pipe(p, "Copper", [(s * 1.45, -7.0, 2.25), (s * 1.45, 16.8, 2.25)], 0.27, 12, 1)
-        for y in [t + 1.95 for t in TY[:-1]] + [-6.2]:
+        pipe(p, "Copper", [(s * 1.45, -7.0, 2.25), (s * 1.45, 9.2, 2.25), (s * 1.3, 10.6, 1.6), (s * 1.15, 15.6, -1.6)], 0.27, 12, 2)
+        for y in [t + 2.0 for t in TY] + [-6.2]:
             collar(p, "Gold", (s * 1.45, y, 2.25), Y, 0.42, 0.45, 14)
-    rod(p, "Red", yz(-7.6, 4.45), yz(16.2, 4.45), 0.44)
-    rod(p, "Copper", yz(-7.6, 4.0, 0.75), yz(16.4, 4.0, 0.75), 0.22, 12)
-    rod(p, "Copper", yz(-7.6, 4.0, -0.75), yz(16.4, 4.0, -0.75), 0.22, 12)
+    rod(p, "Red", yz(-7.6, 4.45), yz(9.6, 4.45), 0.44)
+    rod(p, "Copper", yz(-7.6, 4.0, 0.75), yz(9.8, 4.0, 0.75), 0.22, 12)
+    rod(p, "Copper", yz(-7.6, 4.0, -0.75), yz(9.8, 4.0, -0.75), 0.22, 12)
+    spun(p, "Gold", yz(9.5, 4.45), yz(10.5, 4.45), [(0, 0.62), (0.6, 0.6), (1, 0.3)], 16)
     for i, y in enumerate(TY):
-        if i not in (2, 3):
+        if i in (0, 3):
             collar(p, "Hardware", yz(y, 4.45), Y, 0.68, 1.0)
             collar(p, "Gold", yz(y, 4.45), Y, 0.74, 0.22)
             spun(p, "Gold", yz(y, 4.8), yz(y, 5.45), [(0, 0.35), (0.6, 0.35), (0.7, 0.22), (1, 0.22)], 8)
             tube(
-                p,
-                "Hardware",
-                [(-0.0, 0.0)] and [(5.45, 0.32), (5.45, 0.6), (5.75, 0.6), (5.75, 0.32)],
-                16,
-                Matrix.Translation((0, y, 0)) @ Matrix.Rotation(math.pi / 2, 4, "X"),
+                p, "Hardware", [(5.45, 0.32), (5.45, 0.6), (5.75, 0.6), (5.75, 0.32)], 16, Matrix.Translation((0, y, 0)) @ Matrix.Rotation(math.pi / 2, 4, "X")
             )
             for k in range(3):
                 a = TAU * k / 3 + i
                 pipe(p, "Hardware", [(0, y, 5.6), (math.cos(a) * 0.48, y + math.sin(a) * 0.48, 5.6)], 0.09, 6, 1)
         # the torch: a brass body, a finned collar, a copper nozzle
-        spun(p, "Gold", yz(y, 2.7), yz(y, 1.3), [(0, 0.7), (0.2, 0.78), (0.35, 0.55), (0.7, 0.55), (1, 0.68)], 24)
+        spun(p, "Gold", yz(y, 2.7), yz(y, 1.3), [(0, 0.8), (0.2, 0.9), (0.35, 0.62), (0.7, 0.62), (1, 0.78)], 24)
         for k in range(3):
             z = 1.95 - k * 0.26
-            spun(p, "Detail", yz(y, z), yz(y, z - 0.13), [(0, 0.82 - 0.05 * k), (1, 0.82 - 0.05 * k)], 24)
-        spun(p, "Copper", yz(y, 1.3), yz(y, -0.15), [(0, 0.66), (0.15, 0.7), (0.3, 0.5), (0.75, 0.4), (0.8, 0.5), (1, 0.3)], 24)
+            spun(p, "Detail", yz(y, z), yz(y, z - 0.13), [(0, 0.95 - 0.06 * k), (1, 0.95 - 0.06 * k)], 24)
+        spun(p, "Copper", yz(y, 1.3), yz(y, -0.15), [(0, 0.76), (0.15, 0.8), (0.3, 0.56), (0.75, 0.45), (0.8, 0.56), (1, 0.33)], 24)
         for s in (1, -1):
             pipe(p, "Detail", [(s * 1.4, y - 0.9, 2.2), (s * 1.0, y - 0.85, 1.3), (s * 0.5, y - 0.3, 1.0)], 0.13, 8, 4)
             spun(p, "Red", yz(y - 0.9, 1.9, s * 1.45), yz(y - 0.9, 1.9, s * 1.9), [(0, 0.2), (0.4, 0.3), (1, 0.2)], 10)
-    # slanted struts between the torches
-    for k, y in enumerate([t + 1.95 for t in TY[:-1]]):
-        for s in (1, -1):
-            x0, x1 = (0.55, 1.15) if s > 0 else (-1.15, -0.55)
-            plate(p, "Primary", [(y - 1.3, -3.3), (y - 0.15, -3.3), (y + 1.1, 2.7), (y + 0.25, 2.7)], x0, x1, 0.12)
-            plate(
-                p,
-                "Hardware",
-                [(y - 0.8, -2.2), (y - 0.38, -2.2), (y + 0.42, 1.6), (y + 0.06, 1.6)],
-                x0 + (0.55 if s > 0 else -0.1),
-                x1 + (0.1 if s > 0 else -0.55),
-                0.03,
-            )
-            bolts(p, 1.2, [(y - 0.9, -2.8), (y + 0.66, 2.1)], 0.2)
-        plate(p, "Secondary", [(y - 1.1, -2.9), (y - 0.25, -2.9), (y + 0.98, 2.65), (y + 0.3, 2.65)], -0.55, 0.55, 0.06)
-    # the edge beam and its tungsten teeth
-    plate(p, "Secondary", [(-7.0, -4.45), (19.0, -4.45), (19.0, -2.95), (-7.0, -2.95)], -0.95, 0.95, 0.18)
+    # one raked post in the middle of the window
     for s in (1, -1):
-        x0, x1 = (0.9, 1.2) if s > 0 else (-1.2, -0.9)
-        plate(p, "Hardware", [(-6.6, -4.2), (18.8, -4.2), (18.8, -3.55), (-6.6, -3.55)], x0, x1, 0.08)
-        for k in range(22):
-            y = -6.1 + k * 1.15
-            p.bolt(on(s, 1.2, y, -3.87), 0, 0, 0, 0.15)
-        pipe(p, "Copper", [(s * 1.05, -6.8, -3.2), (s * 1.05, 18.8, -3.2)], 0.17, 8, 1)
-    for k in range(8):
-        y = -6.8 + k * 3.22
-        plate(p, "Hardware", [(y + 0.1, -4.95), (y + 3.05, -4.95), (y + 2.85, -4.3), (y + 0.25, -4.3)], -0.75, 0.75, 0.1)
-        edge(p, [(y + 0.05, -5.3), (y + 2.25, -6.0), (y + 3.15, -5.7)], [(y + 0.05, -4.8), (y + 2.1, -4.8), (y + 3.15, -4.8)], 0.6)
+        x0, x1 = (0.55, 1.15) if s > 0 else (-1.15, -0.55)
+        plate(p, "Primary", [(0.7, -1.8), (2.2, -1.8), (2.6, 2.7), (1.4, 2.7)], x0, x1, 0.12)
+        bolts(p, 1.15, [(1.45, -0.8), (1.9, 1.9)], 0.2)
+    # the nose is closed by a solid web with two slanted vents
+    plate(p, "Secondary", [(10.0, -1.7), (17.6, -1.7), (10.0, 2.8)], -0.5, 0.5, 0.1)
+    for s in (1, -1):
+        x0, x1 = (0.4, 0.66) if s > 0 else (-0.66, -0.4)
+        # a bolted cheek in yellow with three vents that show the heat inside
+        plate(p, "Primary", [(10.4, -1.15), (15.6, -1.15), (10.4, 1.95)], x0 + s * 0.14, x1 + s * 0.1, 0.06)
+        for y, h in ((10.95, 1.75), (12.15, 1.1), (13.35, 0.5)):
+            plate(p, "Hardware", [(y, -0.85), (y + 0.65, -0.85), (y + 0.9, -0.85 + h - 0.35), (y + 0.3, -0.85 + h)], x0 + s * 0.24, x1 + s * 0.16, 0.02)
+        pipe(p, "Gold", [(s * 0.8, 10.3, -1.25), (s * 0.8, 16.2, -1.25), (s * 0.8, 10.3, 2.3), (s * 0.8, 10.3, -1.25)], 0.14, 8, 1)
+        bolts(p, 0.76, [(14.6, -0.85), (10.75, 1.35), (10.75, -0.85)], 0.22, "Gold")
+    # ---- the tungsten knife: more than a third of the height, solid, with big raked teeth and a point
+    plate(p, "Secondary", [(-8.6, -4.3), (16.0, -4.3), (19.4, -4.0), (22.0, -3.4), (19.2, -1.5), (-8.6, -1.5)], -1.1, 1.1, 0.2)
+
+    def tooth(y0, y1, root, tip, yt, zt=-4.0):
+        """One tooth: a thick root on the blade, ground down to a thin edge."""
+        top = [(y0, zt), ((y0 + yt) / 2, zt), (yt, zt), (y1, zt)]
+        low = [(y0 + 0.05, root), ((y0 + yt) / 2 + 0.2, (root + tip) / 2 - 0.2), (yt, tip), (y1 - 0.02, root)]
+        solid(p, "Detail", [[(-1.1, t[0], t[1]), (-0.07, l[0], l[1]), (0.07, l[0], l[1]), (1.1, t[0], t[1])] for t, l in zip(top, low)])
+
+    TEETH = [(-7.2 + 5.5 * k, -7.2 + 5.5 * (k + 1)) for k in range(4)]
+    for k in range(4):
+        y = -7.2 + 5.5 * k
         for s in (1, -1):
-            p.bolt(on(s, 0.75, y + 0.8, -4.62), 0, 0, 0, 0.2, "Gold")
-            p.bolt(on(s, 0.75, y + 2.3, -4.62), 0, 0, 0, 0.2, "Gold")
+            pipe(p, "Secondary", [(s * 0.9, y + 0.5, -4.45), (s * 0.48, y + 4.55, -5.35)], 0.1, 6, 1)
+    for y0, y1 in TEETH:
+        tooth(y0, y1, -4.3, -5.98, y1 - 0.8)
+    # the point: a long ground wedge
+    solid(
+        p,
+        "Detail",
+        [
+            [(-1.1, y, zt), (-0.07, yl, zl), (0.07, yl, zl), (1.1, y, zt)]
+            for (y, zt), (yl, zl) in (((14.8, -4.0), (14.85, -4.3)), ((17.0, -4.0), (17.8, -5.5)), ((19.4, -3.95), (19.9, -4.8)), ((21.6, -3.35), (22.0, -3.4)))
+        ],
+    )
+    edge(p, [(22.0, -3.4), (19.3, -1.4)], [(21.0, -3.6), (18.8, -1.9)], 1.0)
+    for s in (1, -1):
+        x0, x1 = (1.05, 1.32) if s > 0 else (-1.32, -1.05)
+        for y0, y1 in ((-7.6, -0.3), (0.1, 7.4), (7.8, 15.2)):
+            plate(p, "Hardware", [(y0, -3.85), (y1 - 0.5, -3.85), (y1, -2.35), (y0 + 0.5, -2.35)], x0, x1, 0.1)
+            bolts(p, 1.32, [(y0 + 1.0, -3.1), ((y0 + y1) / 2, -3.1), (y1 - 1.0, -3.1)], 0.3, "Gold")
+        plate(p, "Primary", [(15.7, -3.9), (19.0, -3.75), (20.6, -3.35), (18.9, -2.1), (15.4, -2.1)], x0, x1, 0.1)
+        for k in range(3):
+            y = 16.0 + k * 1.05
+            plate(p, "Hardware", [(y, -3.75), (y + 0.45, -3.7), (y + 1.0, -2.25), (y + 0.55, -2.25)], x0 + s * 0.2, x1 + s * 0.12, 0.02)
+        pipe(p, "Copper", [(s * 1.18, -7.8, -1.95), (s * 1.18, 14.8, -1.95)], 0.17, 8, 1)
+        for y in (-6.0, -2.2, 1.8, 5.8, 9.8, 13.8):
+            collar(p, "Gold", (s * 1.18, y, -1.95), Y, 0.28, 0.35, 12)
     h = b.node("heat", (0, 0, 0), None, 0)
     lip = b.node("lip", (0, 0, 0), None, 0)
-    for k in range(8):
-        y = -6.8 + k * 3.22
-        pipe(lip, "Glow", [(0, y + 0.08, -5.3), (0, y + 2.25, -5.99), (0, y + 3.12, -5.71)], 0.085, 8, 1)
-    plate(h, "Glow", [(-6.6, -2.98), (18.4, -2.98), (18.4, -2.72), (-6.6, -2.72)], -0.8, 0.8, 0.04)
+    for y0, y1 in TEETH:
+        pipe(lip, "Glow", [(0, y0 + 0.1, -4.33), (0, (y0 + y1 - 0.8) / 2 + 0.2, -5.36), (0, y1 - 0.8, -5.99)], 0.08, 8, 1)
+    pipe(lip, "Glow", [(0, 14.9, -4.3), (0, 17.8, -5.5), (0, 19.9, -4.8), (0, 21.96, -3.42)], 0.08, 8, 1)
+    plate(h, "Glow", [(-6.6, -1.53), (9.8, -1.53), (9.8, -1.27), (-6.6, -1.27)], -0.8, 0.8, 0.04)
     for s in (1, -1):
-        x0, x1 = (0.94, 1.02) if s > 0 else (-1.02, -0.94)
-        plate(h, "Glow", [(-6.6, -4.45), (18.8, -4.45), (18.8, -4.22), (-6.6, -4.22)], x0, x1, 0.02)
-    # ---- the ram head: a square breaching beak that hangs forward
-    head = [
-        (18.0, -4.45),
-        (18.8, -5.7),
-        (22.0, -6.05),
-        (21.7, -3.4),
-        (20.5, -2.0),
-        (21.7, -0.4),
-        (21.9, 2.2),
-        (20.3, 5.95),
-        (16.4, 5.95),
-        (14.8, 3.9),
-        (17.6, 2.6),
-        (18.8, 0.6),
-        (18.2, -2.9),
-    ]
-    plate(p, "Secondary", head, -1.0, 1.0, 0.22)
-    for s in (1, -1):
-        x0, x1 = (0.95, 1.5) if s > 0 else (-1.5, -0.95)
-        plate(p, "Primary", [(18.9, -4.7), (21.3, -5.1), (20.9, -3.6), (19.6, -2.5), (19.1, -2.9)], x0, x1, 0.1)
-        plate(p, "Primary", [(19.6, -1.4), (21.2, -0.2), (21.35, 2.0), (20.0, 5.3), (16.8, 5.4), (15.9, 4.1), (18.1, 2.9), (19.3, 0.8)], x0, x1, 0.12)
-        for k in range(4):
-            z = -0.5 + k * 1.3
-            plate(
-                p,
-                "Hardware",
-                [(19.6, z), (21.0, z + 0.7), (21.0, z + 1.35), (19.6, z + 0.65)],
-                x0 + (0.5 if s > 0 else -0.05),
-                x1 + (0.05 if s > 0 else -0.5),
-                0.02,
-            )
-        bolts(p, 1.5, [(19.4, -4.1), (20.6, -4.55), (17.3, 4.9), (19.6, 4.9), (18.9, 2.3)], 0.28)
-    edge(
-        p,
-        [(19.2, -6.08), (22.0, -6.08), (21.75, -3.4), (20.6, -2.0), (21.8, -0.4), (22.0, 2.2), (20.35, 6.0)],
-        [(19.6, -5.3), (21.2, -5.2), (21.0, -3.6), (20.0, -2.2), (21.0, -0.4), (21.2, 2.0), (19.8, 5.5)],
-        0.6,
-    )
+        x0, x1 = (1.08, 1.18) if s > 0 else (-1.18, -1.08)
+        plate(h, "Glow", [(-6.6, -4.25), (15.0, -4.25), (15.0, -4.02), (-6.6, -4.02)], x0, x1, 0.02)
     # the regulator in the middle of the spine: a brass block with two dials that stands proud
     plate(p, "Hardware", [(3.3, 3.9), (8.7, 3.9), (8.1, 5.2), (3.9, 5.2)], -1.25, 1.25, 0.2)
     for s in (1, -1):
