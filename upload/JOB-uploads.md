@@ -19,10 +19,11 @@ Order (plugin, batch name):
 13. `upload/low/MechaLow1b.rbxmx`, `low1b`: 12 models, 60 meshes.
 14. `upload/low/lowspecial2.rbxmx`, `lowspecial2`: 8 models, 40 meshes.
 15. `upload/guns/MechaGuns9a.rbxmx`, `guns9a`: 12 models, 84 meshes. First as soon as the place is free.
-16. `upload/low/MechaRemakes10.rbxmx`, `remake10`: 24 models, 204 meshes. Only the fresh version, you'll be told when it is here.
-17. `upload/guns/MechaGuns9b.rbxmx`, `guns9b`: 24 models, 120 meshes.
+16. `upload/low/MechaRemakes10.rbxmx`, `remake10`: 24 models, 204 meshes (the fresh version of 8:20 PM), see `upload/movement/JOB-7.md`.
+17. `upload/low/MechaRemakes11.rbxmx`, `remake11`: 18 models, 144 meshes, see `upload/movement/JOB-8.md`.
 18. `upload/low/fans1.rbxmx`, `fans1`: 4 models, 24 meshes (JunkDrone, SalvageDrone, WarlordDrone and WarlordDroneFull again, with rotors that turn on their hubs). Their IDs replace the ones from lowspecial1 and special7.
-19. Then `git fetch` this branch and take what is new.
+19. `upload/guns/MechaGuns9b.rbxmx`, `guns9b`: 24 models, 120 meshes.
+20. Then `git fetch` this branch and take what is new.
 
 **Open the shared place only when you are told that it is free.** The swap has it from 8:14 PM on.
 
