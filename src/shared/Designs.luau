@@ -73,6 +73,7 @@ Designs.list = {
 	ExtinctionLeg = { { name = "Permafrost", set = "Ice Age" }, { name = "Bare Bones", set = "Reaper" } },
 	GodLeg = { { name = "Pillar of Law", set = "Sunrise" }, { name = "Gatekeeper", set = "Heaven's Gate" } },
 	ForbiddenLeg = { { name = "Last Second", set = "Zero Hour" }, { name = "Collapsed Star", set = "Event Horizon" } },
+	WarlordReverseLeg = { { name = "Royal Elephant", set = "Elephant Guard" } },
 	JunkScattergun = {
 		{ name = "Boiler Pump" },
 		{ name = "Four Drainpipes" },

@@ -30,6 +30,12 @@ CRATES = {
 TYPES = {5126: "f", 5125: "I", 5123: "H", 5121: "B"}
 # The pieces of a leg, as in kit.py. They bend, but they don't roll.
 LEG = ("Thigh", "Shin", "Foot")
+# The pieces that the scene of a part moves, as in kit.py.
+LOOSE = ("HaloA", "HaloB", "LawA", "LawB", "LampA", "LampB", "Slide")
+# The fan of a hover pad. src/client/Walk.luau spins it.
+FAN = "Fan"
+# The pieces of a track's belt, as in remake.py. src/client/Walk.luau runs them.
+BELT = ("Belt0", "Belt1", "Belt2", "Belt3")
 # The piece of a showpiece that the game turns upright, as in bones.py. The rest is its foot.
 SCENE = "Scene"
 # What holds a wheel. src/shared/Fork.luau keeps it still.
@@ -110,6 +116,9 @@ def meshes_of(path):
         for i in faces:
             p = tuple(round(points[i][k] - middle[k], 3) for k in range(3))
             n = tuple(round(normals[i][k], 3) for k in range(3))
+            if any(x != x for x in n):
+                # A triangle without an area has no direction, and Roblox refuses the whole mesh for it.
+                n = (0.0, 1.0, 0.0)
             if p not in point_ids:
                 point_ids[p] = len(unique_points)
                 unique_points.append(p)
@@ -131,14 +140,21 @@ def meshes_of(path):
                 "f": corners,
             }
         )
+        if not extras.get("shadow", True):
+            found[-1]["flat"] = True
         if len(colors) == len(points):
             # A color for each corner, as numbers in a list of the different ones.
             found[-1]["k"], found[-1]["kf"] = listed([colors[i] for i in faces])
+        if "belt" in extras:
+            # Where it turns, from its middle, whether it runs backward, and one link in studs, in radians and on the ground.
+            *pivot, back, slide, turn, pitch = extras["belt"]
+            pivot = [round(a - b, 4) for a, b in zip(to_gltf(pivot), middle)]
+            found[-1]["belt"] = {"at": pivot, "back": back, "slide": round(slide, 4), "turn": round(turn, 5), "pitch": round(pitch, 4)}
         if joints:
             found[-1]["bones"], found[-1]["w"] = bones_of(gltf, accessor, node["skin"], middle, faces, corners, joints, weights)
-        if "." in channel and channel.split(".")[1] not in (*LEG, SCENE, FORK):
+        if "." in channel and channel.split(".")[1] not in (*LEG, *LOOSE, *BELT, SCENE, FORK, FAN):
             # A piece that turns, such as Primary.Wheels1. This is how far across it is from its axle's end.
-            found[-1]["roller"] = round(max(high[1] - low[1], high[2] - low[2]), 3)
+            found[-1]["roller"] = round(extras.get("roller") or max(high[1] - low[1], high[2] - low[2]), 3)
     return found
 
 

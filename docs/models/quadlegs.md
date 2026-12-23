@@ -17,7 +17,7 @@ What all twelve share: the joints of [the row Justin approved](../references/mec
 | Gun Emplacement, `MilitaryQuadLeg` | Three sloped skirts over each other | Olive and bone | None | 14,296 | 13 |
 | Siege Tower, `SiegeQuadLeg` | Two bare rams between a knee block and one enormous block over the ankle | Slate blue, mud brown and oxblood | None | 15,501 | 13 |
 | War Elephant, `WarlordQuadLeg` | A thick round column with a brow over the knee and a wide ear on each side | Near black, red and orange light | Elephant Guard | 14,987 | 12 |
-| Hanging Mountain, `ColossusQuadLeg` | All of its weight hangs above the knee, and it ends in a point at the ankle | Mossy green, brass and teal light | Living Mountain | 15,969 | 13 |
+| Hanging Mountain, `ColossusQuadLeg` | A mountain with snow, pines and falling water, [made from scratch](from-scratch.md). The picture still shows the older one | Rock, snow and teal light | Living Mountain | 24,894 | 13 |
 | Tectonic Leg, `CataclysmQuadLeg` | Heavy blocks that slid to the left and right of each other | Black basalt and red light | Faultline | 15,122 | 14 |
 | Mammoth Leg, `ExtinctionQuadLeg` | Long layers that hang down over each other and get wider toward the ground | Bone, leather brown and ice blue light | Ice Age | 19,906 | 13 |
 | Floating Temple, `GodQuadLeg` | The leg of the approved row, on a point | White, gold and bright blue light | Heaven's Gate | 17,618 | 13 |
