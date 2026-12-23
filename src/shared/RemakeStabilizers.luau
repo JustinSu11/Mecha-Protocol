@@ -103,23 +103,28 @@ do
 		amber = { 255, 160, 40 },
 		core = { 100, 92, 255 },
 		smoke = { 54, 40, 150 },
-	}, function(_, now)
-		return 0, 0, 0, 0.045 * wave(now, 25), 0.42 * wave(now, 10), 0.045 * wave(now, 17, 1)
+	}, function(name, now)
+		if name == "HaloB" then
+			return 0, 0, 0, 0.07 * wave(now, 11), 0, 0
+		end
+		-- The card swings about its own tipped axis.
+		local swing = 0.38 * wave(now, 10) + 0.03 * wave(now, 23)
+		return 0, 0, 0, 0, 0.866 * swing, 0.5 * swing
 	end, function(now)
 		return 0.92 + 0.1 * wave(now, 21)
 	end)
-	compass.bones = { HaloA = { at = { 0, 1.6, 0 } } }
-	compass.meshes = { ["Body_Primary.HaloA"] = "HaloA" }
-	local sparks = motes({ 0, 0, 0 }, "amber", 3, { 2, 3 }, 180, "Top", { 0, 0.2, 0 })
+	compass.bones = { HaloA = { at = { 0, -0.43, 0 } }, HaloB = { at = { 0, 0.43, 0 } } }
+	compass.meshes = { ["Body_Primary.HaloA"] = "HaloA", ["Body_Accent.HaloB"] = "HaloB" }
+	local sparks = motes({ 0, -0.4, 0 }, "amber", 3, { 2, 3 }, 180, "Top", { 0, 0.2, 0 })
 	sparks.size = { 0.9, 0.3 }
 	compass.air = {
-		halo({ 0, 4, 0 }, "amber", 2, 0.65),
-		halo({ 0, 0.6, 0 }, "core", 13, 0.72),
+		halo({ 0, 5, -3.4 }, "amber", 2.4, 0.6, "HaloB"),
+		halo({ 0, 0.2, 0.3 }, "core", 8, 0.8),
 		sparks,
-		puffs("Wisp", { 0, 0.4, 0 }, "core", 3, { 1, 2.6 }, 0.72, { 1.6, 2 }, 110, "Top"),
-		puffs("Smoke", { 0, -3.8, 0 }, "smoke", 3, { 1.6, 3.6 }, 0.6, { 1, 1.6 }, 80, "Bottom"),
+		puffs("Wisp", { 0, -1, 0 }, "core", 3, { 1, 2.6 }, 0.72, { 1.6, 2 }, 110, "Top"),
+		puffs("Smoke", { 0, -4.4, 0 }, "smoke", 3, { 1.6, 3.6 }, 0.6, { 1, 1.6 }, 80, "Bottom"),
 	}
-	compass.lamps = { { at = { 0, 5, -3 }, color = "core", reach = 8, bright = 1.6, beats = true } }
+	compass.lamps = { { at = { 0, 4, 3 }, color = "core", reach = 8, bright = 2, beats = true } }
 	table.insert(scenes, compass)
 end
 
@@ -180,7 +185,7 @@ do
 	local SceneTools = require("./SceneTools")
 	local scene, wave, turns = SceneTools.scene, SceneTools.wave, SceneTools.turns
 	local halo, motes = SceneTools.halo, SceneTools.motes
-	local PIVOT = { 0, -0.35, 0 }
+	local PIVOT = { 0, -2.7, 0 }
 	local balance = scene("GodHoverStabilizer", {
 		hot = { 255, 244, 205 },
 		gold = { 255, 206, 70 },
@@ -189,7 +194,7 @@ do
 		if name == "HaloA" then
 			return 0, 0, 0, 0, turns(now, 4), 0
 		end
-		return 0, 0, 0, 0, 0, 0.24 * wave(now, 15)
+		return 0, 0, 0, 0, 0, 0.13 * wave(now, 15)
 	end, function(now)
 		return 0.95 + 0.05 * wave(now, 113) + 0.04 * wave(now, 227, 1)
 	end)
@@ -204,22 +209,46 @@ do
 	balance.air = { halo({ 0, 0.3, 0 }, "gold", 3.4, 0.6), sparks }
 	local edges: { ShowpieceKit.Band } = {}
 	balance.bands = edges
-	-- The height of the pans, and the corners of the trunk of a bolt over its pan: out from the middle and up.
-	local OUT, RIM = 4.35, 0.45
-	local trunk = { { 0, 0 }, { 0.45, 1.05 }, { -0.3, 1.6 }, { 0.3, 2.7 }, { -0.2, 3.15 }, { 0.15, 4.3 } }
+	-- The height of the pans, how far out they hang, and the corners of the trunk of each bolt.
+	local OUT, RIM = 4.25, -0.5
+	local trunks = {
+		{
+			{ -4.24, -0.5 },
+			{ -4.39, 0.12 },
+			{ -4.77, 0.74 },
+			{ -3.91, 1.37 },
+			{ -4.11, 1.99 },
+			{ -4.39, 2.61 },
+			{ -4.81, 3.86 },
+			{ -4.19, 4.48 },
+			{ -4.58, 5.1 },
+		},
+		{
+			{ 4.24, -0.5 },
+			{ 4.26, 0.12 },
+			{ 3.79, 0.74 },
+			{ 4.32, 1.37 },
+			{ 4.26, 2.61 },
+			{ 4.71, 3.23 },
+			{ 4.54, 3.86 },
+			{ 4.21, 4.48 },
+			{ 4.58, 5.1 },
+		},
+	}
 	for _, s in { -1, 1 } do
+		local trunk = trunks[if s < 0 then 1 else 2]
 		for i = 1, #trunk - 1 do
 			local a, b = trunk[i], trunk[i + 1]
 			table.insert(edges, {
 				name = "Edge",
 				color = "violet",
-				from = { s * (OUT + a[1]), RIM + a[2], 0 },
-				to = { s * (OUT + b[1]), RIM + b[2], 0 },
+				from = { a[1], a[2], 0 },
+				to = { b[1], b[2], 0 },
 				out = { 0, 0, 0 },
 				into = { 0, 0, 0 },
-				wide = { 1.6 - 0.2 * i, 1.4 - 0.2 * i },
+				wide = { 1.1 - 0.09 * i, 1 - 0.09 * i },
 				clear = { 0.35, 0.35 },
-				dots = 2,
+				dots = 1,
 				runs = 0.4,
 				bright = 1.6,
 				shines = 0.7,
@@ -369,15 +398,15 @@ do
 	table.insert(scenes, brake)
 end
 
--- Steady Hand: the open ring and the vial rock together (HaloA), the bubble rides them and runs uphill (LawA), and the police
--- lamps on the ring take turns.
+-- Steady Hand: the glass and its fittings rock in the yoke (HaloA), the clear bubble rides it and runs uphill (LawA), the lamp
+-- behind it lights the liquid, and the police lamps over it take turns.
 do
 	local SceneTools = require("./SceneTools")
 	local scene, wave = SceneTools.scene, SceneTools.wave
 	local halo = SceneTools.halo
 	local MID = { 0, 0.59, 0 }
 	local function rock(now: number): number
-		return 0.14 * wave(now, 11)
+		return 0.07 * wave(now, 11)
 	end
 	local level = scene("RiotHoverStabilizer", {
 		core = { 150, 230, 30 },
@@ -388,20 +417,20 @@ do
 		if name ~= "LawA" then
 			return 0, 0, 0, 0, 0, tilt
 		end
-		local along = 0.95 * wave(now, 11, 0.5)
+		local along = 0.8 * wave(now, 11, 0.5)
 		return along * math.cos(tilt), along * math.sin(tilt), 0, 0, 0, tilt
 	end, function(now)
 		return 0.8 + 0.07 * wave(now, 29)
 	end)
 	level.bones = { HaloA = { at = MID }, LawA = { at = MID } }
 	level.meshes = {
-		["Body_Secondary.HaloA"] = "HaloA",
+		["Body_Detail.HaloA"] = "HaloA",
 		["Body_Glow.HaloA"] = "HaloA",
 		["Body_Glow.LawA"] = "LawA",
 	}
-	level.air = { halo(MID, "core", 5, 0.9, "HaloA") }
+	level.air = { halo(MID, "core", 4.5, 0.92, "HaloA") }
 	for i, lamp in { "red", "blue" } do
-		local glow = halo({ if i == 1 then -1.1 else 1.1, 5.7, 0 }, lamp, 1.7, 0.45, "HaloA")
+		local glow = halo({ if i == 1 then -1.3 else 1.3, 5.5, 0 }, lamp, 1.8, 0.45)
 		glow.name = `Beacon{i}`
 		glow.rate = 4
 		glow.lasts = { 0.5, 0.5 }
@@ -410,38 +439,127 @@ do
 		end
 		table.insert(level.air, glow)
 	end
-	level.lamps = { { at = { 0, 1.6, -4 }, color = "core", reach = 6, bright = 1.2, beats = true } }
+	level.lamps = { { at = { 0, 1.6, -4 }, color = "core", reach = 6, bright = 2, beats = true } }
 	table.insert(scenes, level)
 end
 
--- Counterweight: the four stacks of weights ride around the hot shaft (HaloA), the governor on top turns the other way (HaloB),
--- the bearings glow and throw sparks, and a little steam leaves the governor.
+-- Counterweight: the jibs with their chains and weights turn slowly around the bare hot shaft (HaloA), the bearing under it
+-- throws sparks.
+do
+	local SceneTools = require("./SceneTools")
+	local scene, wave, turns = SceneTools.scene, SceneTools.wave, SceneTools.turns
+	local halo, motes = SceneTools.halo, SceneTools.motes
+	local weights = scene("SiegeHoverStabilizer", {
+		hot = { 255, 205, 110 },
+		core = { 255, 112, 24 },
+	}, function(_name, now)
+		return 0, 0, 0, 0, turns(now, 3), 0
+	end, function(now)
+		return 0.7 + 0.08 * wave(now, 25)
+	end)
+	weights.bones = { HaloA = { at = { 0, 0, 0 } } }
+	weights.meshes = { ["Body_Primary.HaloA"] = "HaloA" }
+	local sparks = motes({ 0, -3.4, 0 }, "hot", 5, { 1.6, 2.6 }, 180, "Top", { 0, -2, 0 })
+	sparks.size = { 0.45, 0.15 }
+	weights.air = {
+		halo({ 0, 0, 0 }, "core", 3.6, 0.82),
+		halo({ 0, 3.2, 0 }, "core", 2.6, 0.8),
+		halo({ 0, -3.7, 0 }, "core", 2.6, 0.8),
+		sparks,
+	}
+	weights.lamps = { { at = { 0, 0, -5 }, color = "core", reach = 7, bright = 2, beats = true } }
+	table.insert(scenes, weights)
+end
+
+-- Keystone: the hanging stone swings a little on its chains (HaloA), the lava breathes, embers and heat rise from the bowl.
+do
+	local SceneTools = require("./SceneTools")
+	local scene, wave = SceneTools.scene, SceneTools.wave
+	local halo, motes, puffs = SceneTools.halo, SceneTools.motes, SceneTools.puffs
+	local keystone = scene("ColossusHoverStabilizer", {
+		hot = { 255, 214, 130 },
+		core = { 255, 104, 20 },
+		heat = { 255, 70, 16 },
+	}, function(_, now)
+		return 0, 0, 0, 0.06 * wave(now, 13), 0, 0.05 * wave(now, 11, 1)
+	end, function(now)
+		return 0.66 + 0.08 * wave(now, 25)
+	end)
+	keystone.bones = { HaloA = { at = { 0, 5, 0 } } }
+	local embers = motes({ 0, -3.4, 0 }, "hot", 5, { 1.4, 2.6 }, 40, "Top", { 0, 0.3, 0 })
+	embers.size = { 0.5, 0.15 }
+	keystone.air = {
+		halo({ 0, -3, 0 }, "core", 5.5, 0.78),
+		halo({ 0, -0.8, 0 }, "heat", 2.6, 0.72, "HaloA"),
+		embers,
+		puffs("Heat", { 0, -3.2, 0 }, "heat", 3, { 1.2, 2.8 }, 0.78, { 0.8, 1.4 }, 30, "Top"),
+	}
+	keystone.lamps = { { at = { 0, -2.4, 0 }, color = "core", reach = 8, bright = 2.4, beats = true } }
+	table.insert(scenes, keystone)
+end
+
+-- Still Point: the frozen top turns very slowly (HaloA), its armor plates drift round the other way (HaloB), frost hangs still.
 do
 	local SceneTools = require("./SceneTools")
 	local scene, wave, turns = SceneTools.scene, SceneTools.wave, SceneTools.turns
 	local halo, motes, puffs = SceneTools.halo, SceneTools.motes, SceneTools.puffs
-	local weights = scene("SiegeHoverStabilizer", {
-		hot = { 255, 205, 110 },
-		core = { 255, 112, 24 },
-		steam = { 225, 220, 214 },
+	local still = scene("ExtinctionHoverStabilizer", {
+		hot = { 240, 250, 255 },
+		core = { 100, 200, 255 },
+		mist = { 190, 225, 245 },
 	}, function(name, now)
-		return 0, 0, 0, 0, turns(now, if name == "HaloB" then -4 else 3), 0
+		if name == "HaloB" then
+			return 0, 0.2 * wave(now, 15), 0, 0, turns(now, -4), 0
+		end
+		return 0, 0, 0, 0, turns(now, 4), 0
 	end, function(now)
-		return 0.62 + 0.08 * wave(now, 25)
+		return 0.66 + 0.08 * wave(now, 21)
 	end)
-	weights.bones = { HaloA = { at = { 0, 0, 0 } }, HaloB = { at = { 0, 0, 0 } } }
-	weights.meshes = { ["Body_Primary.HaloA"] = "HaloA", ["Body_Detail.HaloB"] = "HaloB" }
-	local sparks = motes({ 0, -3.2, 0 }, "hot", 5, { 1.6, 2.6 }, 180, "Top", { 0, -2, 0 })
-	sparks.size = { 0.45, 0.15 }
-	weights.air = {
-		halo({ 0, 0, 0 }, "core", 4, 0.75),
-		halo({ 0, 3.3, 0 }, "core", 3.2, 0.7),
-		halo({ 0, -3.3, 0 }, "core", 3.2, 0.7),
-		sparks,
-		puffs("Steam", { 0, 5.6, 0 }, "steam", 3, { 0.6, 1.8 }, 0.72, { 0.5, 0.7 }, 40, "Top"),
+	still.bones = { HaloA = { at = { 0, 0, 0 } }, HaloB = { at = { 0, 0, 0 } } }
+	-- Ice needles that hang where they are and only fade in and out.
+	local needles = motes({ 0, 3.4, 0 }, "hot", 3, { 0, 0 }, 0, "Top")
+	needles.size = { 0.5, 0.5 }
+	still.air = {
+		halo({ 0, 0.2, 0 }, "core", 8, 0.8),
+		halo({ 0, -4.4, 0 }, "core", 3.6, 0.7),
+		needles,
+		motes({ 0, 0.2, 0 }, "hot", 3, { 1.4, 2.2 }, 180, "Front"),
+		puffs("Frost", { 0, -5, 0 }, "mist", 4, { 1.2, 2.8 }, 0.7, { 0.8, 1.4 }, 110, "Bottom"),
 	}
-	weights.lamps = { { at = { 0, 0, -5 }, color = "core", reach = 7, bright = 1.4, beats = true } }
-	table.insert(scenes, weights)
+	still.lamps = { { at = { 0, 0.2, -5 }, color = "core", reach = 8, bright = 2.2, beats = true } }
+	table.insert(scenes, still)
+end
+
+-- Dead Center: the lower and upper stairs (HaloA, HaloB) turn slowly against each other around the house, which stands still.
+-- Pale green fire burns in its windows and leaves the chimney, under black smoke.
+do
+	local SceneTools = require("./SceneTools")
+	local scene, wave, turns = SceneTools.scene, SceneTools.wave, SceneTools.turns
+	local halo, motes, puffs = SceneTools.halo, SceneTools.motes, SceneTools.puffs
+	local MID = { 0, 0, 0 }
+	local house = scene("ForbiddenHoverStabilizer", {
+		hot = { 225, 255, 210 },
+		core = { 120, 240, 90 },
+		smoke = { 14, 12, 18 },
+	}, function(name, now)
+		return 0, 0, 0, 0, turns(now, if name == "HaloB" then -2 else 3), 0
+	end, function(now)
+		return 0.86 + 0.08 * wave(now, 37) + 0.05 * wave(now, 83, 1)
+	end)
+	house.bones = { HaloA = { at = MID }, HaloB = { at = MID } }
+	house.meshes = { ["Body_Primary.HaloA"] = "HaloA", ["Body_Secondary.HaloB"] = "HaloB" }
+	local fire = motes({ -1.7, 4.9, 0.8 }, "core", 8, { 1.2, 2 }, 20, "Top", { 0, 0.3, 0 })
+	fire.size, fire.lasts = { 1.1, 0.3 }, { 0.8, 1.2 }
+	house.air = {
+		halo({ 2.4, 0.9, 0 }, "core", 3.4, 0.66),
+		halo({ -2.3, 0.9, 0 }, "core", 3.4, 0.66),
+		halo({ 0, 0.2, -2.3 }, "core", 3.4, 0.66),
+		halo({ 0, 0.4, 2.3 }, "core", 3, 0.7),
+		fire,
+		puffs("Smoke", { -1.8, 5.4, 0.9 }, "smoke", 4, { 1, 3.2 }, 0.45, { 0.8, 1.3 }, 25, "Top"),
+	}
+	house.lamps = { { at = { 0, 0.4, -3 }, color = "core", reach = 9, bright = 2.6, beats = true } }
+	table.insert(scenes, house)
 end
 
 return scenes

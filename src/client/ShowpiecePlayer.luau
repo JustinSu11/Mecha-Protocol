@@ -37,6 +37,8 @@ local SIDES: { [string]: Enum.NormalId } = {
 	Back = Enum.NormalId.Back,
 	Top = Enum.NormalId.Top,
 	Bottom = Enum.NormalId.Bottom,
+	Left = Enum.NormalId.Left,
+	Right = Enum.NormalId.Right,
 }
 
 -- Something that sits on a spot, and follows the bone of that spot if it has one.

@@ -12,7 +12,7 @@ local Recoil = require("../src/shared/Recoil")
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 local MOST = 0.1
 
--- What models/kit/studio.py writes for the six models: where each row of links has its pivot, whether it runs backward, and one
+-- What models/kit/studio.py writes for the models: where each row of links has its pivot, whether it runs backward, and one
 -- link in studs, in radians and on the ground. Then how wide the wheels are where the belt lies on them.
 local TRACKS = {
 	SalvageTrack = {
@@ -86,6 +86,24 @@ local TRACKS = {
 			{ y = -2.6595, z = 16.2525, back = true, slide = 0, turn = 0.3927, pitch = 2.5004 },
 		},
 		wheels = { 12.805, 12.805 },
+	},
+	ExtinctionTrack = {
+		belts = {
+			{ y = -1.1544, z = 16.9312, back = false, slide = 2.2575, turn = 0.0, pitch = 2.2575 },
+			{ y = -5.0025, z = -16.9312, back = false, slide = 0, turn = 0.62832, pitch = 2.2575 },
+			{ y = -8.8504, z = -16.9312, back = true, slide = 2.2575, turn = 0.0, pitch = 2.2575 },
+			{ y = -5.0025, z = 16.9312, back = true, slide = 0, turn = 0.62832, pitch = 2.2575 },
+		},
+		wheels = { 7.696, 7.696 },
+	},
+	ForbiddenTrack = {
+		belts = {
+			{ y = 3.5139, z = 14.416, back = false, slide = 2.4027, turn = 0.0, pitch = 2.4027 },
+			{ y = -2.0723, z = -14.416, back = false, slide = 0, turn = 0.3927, pitch = 2.4027 },
+			{ y = -7.6585, z = -14.416, back = true, slide = 2.4027, turn = 0.0, pitch = 2.4027 },
+			{ y = -2.0723, z = 14.416, back = true, slide = 0, turn = 0.3927, pitch = 2.4027 },
+		},
+		wheels = { 11.172, 11.172 },
 	},
 }
 
