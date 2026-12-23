@@ -3,6 +3,8 @@
 from kit.tier_street import *  # noqa: F403
 
 GRADE = "Street"
+# Where the shots leave: the tip of the gun, nose or nozzle.
+MUZZLE = (0, 5.95, -3.6)
 MESHES = {"Hardware.Fan": [("fan", None)], **meshes()}
 MESHES.pop("Glow", None)
 # How many triangles the model has that every mech carries.

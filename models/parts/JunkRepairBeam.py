@@ -3,6 +3,8 @@
 from kit.tier_junk import *  # noqa: F403
 
 GRADE = "Junk"
+# Where the shots leave: the tip of the gun, nose or nozzle.
+MUZZLE = (0, 9.9, 0.9)
 MESHES = meshes()
 MESHES.pop("Glow", None)
 # How many triangles the model has that every mech carries.

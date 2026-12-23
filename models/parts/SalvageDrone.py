@@ -3,6 +3,8 @@
 from kit.tier_salvage import *  # noqa: F403
 
 GRADE = "Salvage"
+# Where the shots leave: the tip of the gun, nose or nozzle.
+MUZZLE = (0, 5.95, -3.15)
 MESHES = {"Hardware.Fan": [("fan", None), ("keepfan", None)], **meshes()}
 MESHES.pop("Glow", None)
 # How many triangles the model has that every mech carries.
