@@ -61,7 +61,9 @@ local DETAIL, DETAIL_FADE = 0.08, 0.38
 -- How wide a letter is on average, as a share of the text size.
 local LETTER = 0.52
 -- The smallest a single small line gets before it breaks, and how much larger two lines may be.
-local SMALLEST, BROKEN = 11, 1.6
+local SMALLEST, BROKEN = 12, 1.6
+-- How high a small line is for its text.
+local LINE = 1.25
 local HOVER, HOVER_TIME = 1.03, 0.09
 -- Where the picture belongs on the card.
 OfferCard.VIEW = UDim2.fromScale(0.5, 0.17)
@@ -155,6 +157,7 @@ function OfferCard.create(parent: Instance, order: number): Offer
 	detail.BackgroundColor3 = INK
 	BuyButton.corner(detail, 6)
 	detail.ZIndex = 2
+	local outline = detail:FindFirstChildOfClass("UIStroke")
 
 	local foot = box(face, "Foot")
 	foot.AnchorPoint = Vector2.new(0.5, 1)
@@ -227,8 +230,10 @@ function OfferCard.create(parent: Instance, order: number): Offer
 			fits = math.floor(fits * BROKEN)
 		end
 		detail.TextWrapped = isBroken
-		detail.TextSize = math.max(math.min(letters, fits), 10)
-		detail.Size = UDim2.new(1, if isPlated then -12 else 0, DETAIL * (if isBroken then 2 else rows), 0)
+		detail.TextSize = math.max(math.min(letters, fits), 11)
+		local lines = if isBroken then 2 else rows
+		local high = math.max(size.Y * DETAIL, detail.TextSize * LINE)
+		detail.Size = UDim2.new(1, if isPlated then -12 else 0, 0, math.ceil(high * lines))
 		best.TextSize = math.max(math.floor(size.Y * 0.06), 11)
 		local wide = size.X * STAR
 		said.Text = `<font size="{math.max(math.floor(wide * 0.18), 9)}">{small or ""}</font>\n`
@@ -301,6 +306,10 @@ function OfferCard.create(parent: Instance, order: number): Offer
 			rows, isPlated = #lines, onPlate == true
 			fit()
 			detail.BackgroundTransparency = if onPlate then DETAIL_FADE else 1
+			-- An outline makes such small letters run together, and the plate is dark enough without one.
+			if outline then
+				outline.Enabled = not onPlate
+			end
 		end,
 		setSticker = function(first: string?, second: string?)
 			small, big = first, second
