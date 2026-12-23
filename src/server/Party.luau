@@ -138,8 +138,8 @@ local function letGo(ride: Ride, player: Player)
 	player:SetAttribute("RideGiftAt", nil)
 end
 
--- Takes a rider off the train and to their own dock. A body handed to its player's device in the same moment as it is
--- moved snaps back to where the train was, so it stands still at home until the device has seen it there.
+-- Takes a rider off the train and to their own dock. Their device needs each step on its own, or it leaves the body where
+-- the train was: first it sees the body let go, then it sees it at home, and only then does it move the body itself.
 local function sendHome(ride: Ride, player: Player)
 	local rider = ride.riders[player]
 	if not rider then
@@ -152,8 +152,6 @@ local function sendHome(ride: Ride, player: Player)
 	if body and body:IsA("BasePart") then
 		body.Anchored = true
 	end
-	setGroup(rider.character, STANDING)
-	Docks.bringHome(player)
 	local home = Docks.rigPosition(player)
 	if home then
 		local streamed, problem = pcall(function()
@@ -163,6 +161,9 @@ local function sendHome(ride: Ride, player: Player)
 			warn(`Could not load the dock early: {problem}`)
 		end
 	end
+	task.wait(Docks.UNTIE)
+	Docks.bringHome(player)
+	setGroup(rider.character, STANDING)
 	task.wait(SETTLE)
 	if humanoid then
 		humanoid.PlatformStand = false
