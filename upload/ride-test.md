@@ -34,3 +34,10 @@ Report pass or fail for each number, exact error texts, and the measured numbers
 4. Second fix: the weld goes first, half a second later the body moves home, half a second later the device takes over. Repeat 1 to 3 with it.
 5. Hop off once more with a slow connection: Studio Settings, Network, Incoming Replication Lag 0.3 (your test only, set it back to 0 after).
 6. Riding on the train, the player's match or practice starts (call `Docks.board` for them on the server): 3 seconds later the player is at their rig on the server and on their device, held, in the mech. After leaving the mech they stand at their dock and can walk.
+
+**E. Last round (new code-ride.rbxl), after the publish of 2026-12-22 evening.** D passed. Left:
+1. Tow lines: two dark, straight lines from the back of the mech's body down to the front of the car. Still from the side and from behind, with a two-legged and a four-legged mech.
+2. The tiles are level with the deck, feet stand on them, not above. Still from low.
+3. B5: a mech in the train's way. B6: the owner leaves.
+4. Hop off with two or more players. The output read to the end.
+5. Xbox at 1920x1080 with the controller emulator: B hops off.
