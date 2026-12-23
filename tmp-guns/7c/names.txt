@@ -1,0 +1,10 @@
+CataclysmFlak
+CataclysmFlakFull
+ExtinctionFlak
+ExtinctionFlakFull
+ForbiddenFlak
+ForbiddenFlakFull
+GodFlak
+GodFlakFull
+WarlordFlak
+WarlordFlakFull
