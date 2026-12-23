@@ -29,7 +29,6 @@ def build():
     lathe("Primary", [(-8.0, 1.55), (-7.6, 1.85), (6.6, 1.85), (6.9, 1.7)])
     lathe("Hardware", [(6.8, 1.6), (7.25, 1.6)])
     lathe("Accent", [(7.2, 1.82), (7.6, 1.85), (9.2, 1.55), (10.5, 1.0), (11.35, 0.5)], 16)
-    lathe("Hardware", [(11.3, 0.55), (11.55, 0.5), (11.95, 0.16)], 12)
     lathe("Hardware", [(-8.9, 1.5), (-8.5, 1.05), (-7.95, 1.3)], 20)
     for y0, y1, ch, r in (
         (4.5, 5.2, "Accent", 1.9),
@@ -43,8 +42,18 @@ def build():
             e = E(TAU * (i + 0.5) / 12)
             flush(p, FR(A + e * 1.84 + V(0, y, 0), e, Y), 0, 0, 0, 0.12)
     # stencils along the flank that shows, and on top
-    stencil(p, FR((MX + 1.86, 0.1, MZ), X, Z), "5-07", 0.95)
-    stencil(p, FR((MX, 0.1, MZ + 1.86), Z, -Vector(X)), "5-07", 0.9)
+    k = b.node("keep", soft=0)  # stencils and the black tip stay whole in the game model
+    k.loft(
+        "Hardware",
+        F,
+        [
+            [(MX + math.cos(TAU * i / 12) * r, y, MZ + math.sin(TAU * i / 12) * r) for i in range(12)]
+            for y, r in [(11.3, 0.58), (11.55, 0.52), (11.95, 0.16)]
+        ],
+        True,
+    )
+    stencil(k, FR((MX + 1.86, 0.1, MZ), X, Z), "5-07", 0.95)
+    stencil(k, FR((MX, 0.1, MZ + 1.86), Z, -Vector(X)), "5-07", 0.9)
     for i in range(4):
         a = math.pi / 4 + i * math.pi / 2
         e = E(a)
@@ -142,7 +151,7 @@ def build():
         ribbed(p, FR((-2.9, (y0 + y1) / 2, -3.6), (-1, 0, 0), Z), y1 - y0, 3.3, "Primary", 0.4, 3)
     # a bone data plate and a stencil on the clean cover, latches on the lid edges
     p.slab("Hardware", FR((3.9, -5.7, -3.6), X, Z), box(-1.9, -0.85, 1.9, 0.85, 0.2), 0.36, 0.06)
-    stencil(p, FR((4.27, -5.7, -3.6), X, Z), "705", 1.15)
+    stencil(k, FR((4.27, -5.7, -3.6), X, Z), "705", 1.15)
     for y in (-7.0, -4.3, -1.4, 1.2):
         latch(p, FR((3.72, y, -2.05), X, Z), 0.65)
     # front of the box: a slanted nose plate

@@ -212,7 +212,8 @@ def export(out, folder, name):
 
 
 def without_bits(data):
-    """The same mesh without its tiniest loose bits and without what is marked as an ornament. One made of nothing else keeps them."""
+    """The same mesh without its tiniest loose bits and without what is marked as an ornament. One made of nothing else keeps them.
+    What is marked `keep` stays, however small it is, such as the number on a plate."""
     # Only there after bpy, when Blender runs as a Python module.
     import bmesh
 
@@ -222,7 +223,8 @@ def without_bits(data):
     extra = [f for f in mesh.faces if marks and f[marks]]
     if len(extra) < len(mesh.faces):
         bmesh.ops.delete(mesh, geom=extra, context="FACES")
-    left, tiny = set(mesh.verts), []
+    keep = mesh.faces.layers.int.get("keep")
+    left, tiny = {v for v in mesh.verts if not (keep and any(f[keep] for f in v.link_faces))}, []
     while left:
         bit, new = set(), [left.pop()]
         while new:
