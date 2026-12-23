@@ -23,7 +23,8 @@ Order (plugin, batch name):
 17. `upload/low/MechaRemakes11.rbxmx`, `remake11`: 18 models, 144 meshes, see `upload/movement/JOB-8.md`.
 18. `upload/low/fans1.rbxmx`, `fans1`: 4 models, 24 meshes (JunkDrone, SalvageDrone, WarlordDrone and WarlordDroneFull again, with rotors that turn on their hubs). Their IDs replace the ones from lowspecial1 and special7.
 19. `upload/guns/MechaGuns9b.rbxmx`, `guns9b`: 24 models, 120 meshes.
-20. Then `git fetch` this branch and take what is new.
+20. `upload/low/loose1.rbxmx`, `loose1`: 4 models, 21 meshes (SalvageSeeker, MilitaryMissile, MilitarySeeker, MilitaryDrone again: the buckles and lifting eyes you saw floating now touch). Right after `fans1`. Their IDs replace the ones from lowspecial1 and lowspecial2.
+21. Then `git fetch` this branch and take what is new.
 
 **Open the shared place only when you are told that it is free.** The swap has it from 8:14 PM on.
 
