@@ -3,6 +3,7 @@
 from kit.specials import *  # noqa: F403
 
 GRADE = "Colossus"
+LEFT = True  # it has a clear top, so the left of a mech gets the mirror image
 PAINTS = dict(Primary="#27364c", Secondary="#8cc4f4", Accent="#c6d2de", Hardware="#0c1119", Detail="#5c7290", Ivory="#eef6ff")
 MESHES = meshes({"Hardware.HaloA": [("drum", None)], "Secondary.HaloB": [("rev", None)]})
 GLOW = "#6490d8"

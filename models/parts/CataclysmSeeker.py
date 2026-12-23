@@ -4,6 +4,7 @@ from kit.specials import *  # noqa: F403
 from mathutils import noise
 
 GRADE = "Cataclysm"
+LEFT = True  # it has a clear top, so the left of a mech gets the mirror image
 PAINTS = dict(
     Primary="#66757c",
     Secondary="#56666e",

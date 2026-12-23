@@ -212,8 +212,8 @@ def export(out, folder, name):
     )
 
 
-def export_arm(out, name, objects):
-    """An arm, and its mirror image for the left side of a mech."""
+def export_both(out, name, objects):
+    """An arm, or a weapon with `LEFT = True`, and its mirror image for the left side of a mech."""
     export(out, "parts", name)
     ending = "Full" if name.endswith("Full") else ""
     for last in (False, True):
@@ -404,7 +404,8 @@ def main():
         thinner(objects, module.PLAIN, getattr(part, "rows", {}))
         counts = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objects}
         print("KIT", name, "plain", sum(counts.values()), counts)
-    save = export_arm if name.endswith("Fist") else lambda out, name, _objects: export(out, "parts", name)
+    has_left = name.endswith("Fist") or getattr(module, "LEFT", False)
+    save = export_both if has_left else lambda out, name, _objects: export(out, "parts", name)
     save(out, name, objects)
     for o, data in zip(objects, whole, strict=True):
         o.data = data

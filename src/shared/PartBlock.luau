@@ -386,8 +386,9 @@ end
 local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: number?)
 	local roll = block:GetAttribute("Roll")
 	local isArm = Parts.jobs[id] == "Fist"
-	-- An arm hangs from the left of a mech by the half turn that `MechLayout.gridSpot` gives it there.
-	local template = templateOf(id, isArm and roll == 180)
+	-- An arm hangs from the left of a mech by the half turn that `MechLayout.gridSpot` gives it there. So does any gun, but
+	-- only some have a model of their own for it.
+	local template = templateOf(id, roll == 180 and (isArm or Barrel.MIRRORED[id] == true))
 	if not template then
 		local shape = Parts.list[id].shape
 		local pieces = shape and ShapePieces.of(shape)
@@ -425,6 +426,12 @@ local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: n
 	if typeof(roll) == "number" then
 		joint.C0 = CFrame.Angles(0, 0, math.rad(roll))
 		skin:PivotTo(block.CFrame * joint.C0)
+		local gap = Barrel.gap(block, skin)
+		if gap > 0 then
+			block:SetAttribute("Gap", gap)
+			joint.C0 -= Vector3.new(gap, 0, 0)
+			skin:PivotTo(block.CFrame * joint.C0)
+		end
 	end
 	if block:GetAttribute(Fork.FLIPPED) == true then
 		-- On the side of the model, because Walk rolls the wheel with the other one.

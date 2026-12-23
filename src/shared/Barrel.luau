@@ -123,12 +123,29 @@ local LEAN = math.rad(28)
 -- The guns whose model is held on both sides, so it can hang either way up.
 -- An arm for the left has a model of its own, which is made for the same half turn.
 local HELD_ON_BOTH_SIDES = { Railgun = true, Scattergun = true, Launcher = true, Fist = true }
+-- These are held on one side only. Up to this grade all of them have a clear top, so they turn as well, and `Barrel.gap`
+-- closes the gap that is left where they were held.
+local HELD_ON_ONE_SIDE = { Missile = true, Seeker = true, RepairBeam = true }
+local TOP_UP_TO = 6
+-- Of the higher grades, these have a clear top too, but turned around they would show their bare back. On the left of a mech
+-- they are the mirror image of the one on the right, with a model of their own like the arms. The others of these grades look
+-- the same upside down.
+Barrel.MIRRORED = {
+	WarlordSeeker = true,
+	ColossusSeeker = true,
+	CataclysmSeeker = true,
+	ExtinctionSeeker = true,
+	ColossusRepairBeam = true,
+	ForbiddenRepairBeam = true,
+} :: { [string]: boolean }
 
 -- How far the model of a gun turns around its own barrel to stand upright, in the space of its block. `frame` is where the
 -- block goes on a mech that stands upright. Every gun is mounted by its left side, so without this it hangs upside
 -- down on the left of a mech and lies on its side on the roof. A gun that points straight up or down stays as it is.
 function Barrel.roll(id: string, frame: CFrame): number
-	if not HELD_ON_BOTH_SIDES[Parts.jobs[id]] then
+	local job, isMirrored = Parts.jobs[id], Barrel.MIRRORED[id] == true
+	local hasTop = HELD_ON_ONE_SIDE[job] and Parts.list[id].grade <= TOP_UP_TO
+	if not (HELD_ON_BOTH_SIDES[job] or hasTop or isMirrored) then
 		return 0
 	end
 	local best, highest = 0, frame.UpVector.Y
@@ -138,7 +155,34 @@ function Barrel.roll(id: string, frame: CFrame): number
 			best, highest = turn, height
 		end
 	end
-	return best
+	-- On the roof and underneath, a mirrored one stands on its foot.
+	return if isMirrored and best ~= 180 then 0 else best
+end
+
+-- How far the model of a gun that is held on one side is from what it is mounted on, after it was turned upright. `skin` is
+-- that model, already in place.
+function Barrel.gap(block: BasePart, skin: Model): number
+	if not HELD_ON_ONE_SIDE[Parts.jobs[block.Name]] then
+		return 0
+	end
+	-- Every gun is mounted by its left side.
+	local closest = math.huge
+	for _, item in skin:GetDescendants() do
+		if item:IsA("BasePart") and item ~= skin.PrimaryPart then
+			local at, half = block.CFrame:ToObjectSpace(item.CFrame), item.Size / 2
+			local reach = math.abs(at.RightVector.X) * half.X
+				+ math.abs(at.UpVector.X) * half.Y
+				+ math.abs(at.LookVector.X) * half.Z
+			closest = math.min(closest, at.Position.X - reach)
+		end
+	end
+	return if closest == math.huge then 0 else math.max(0, closest + block.Size.X / 2)
+end
+
+-- Where the middle of a gun's model is, in the space of its block. It is only beside it after `Barrel.gap` was closed.
+local function beside(block: BasePart): Vector3
+	local gap = block:GetAttribute("Gap")
+	return if typeof(gap) == "number" then Vector3.new(-gap, 0, 0) else Vector3.zero
 end
 
 -- How the model of a gun turns toward `target`, in the space of its block. A mortar only turns on its base, which stays
@@ -325,12 +369,12 @@ local function limits(block: BasePart, clock: number, facing: CFrame): ({ number
 	return lows, highs
 end
 
--- How far the model of a drone is from its block at `clock` seconds, in the space of its block. Nothing for other parts.
+-- How far the model of a gun is from its block at `clock` seconds, in the space of its block. Only that of a drone drifts.
 -- `facing` is how the model is turned. It keeps clear of the parts next to it.
 function Barrel.adrift(block: BasePart, clock: number, facing: CFrame): Vector3
 	local part = Parts.list[block.Name]
 	if not (part and part.gap) then
-		return Vector3.zero
+		return beside(block)
 	end
 	local index = block:GetAttribute("Index")
 	local drift = { Drift.offset(clock, if typeof(index) == "number" then index else 0) }
@@ -412,7 +456,7 @@ function Barrel.tube(block: BasePart, target: Vector3, from: Vector3): Vector3?
 	if not root then
 		return nil
 	end
-	local stands = hangs(block) * Barrel.facing(block, target)
+	local stands = hangs(block) * (Barrel.facing(block, target) + beside(block))
 	local best: Vector3? = nil
 	for _, item in root:GetChildren() do
 		if (item.Name == "Tube" or item.Name == "Muzzle") and item:IsA("Attachment") then

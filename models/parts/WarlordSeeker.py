@@ -3,6 +3,7 @@
 from kit.specials import *  # noqa: F403
 
 GRADE = "Warlord"
+LEFT = True  # it has a clear top, so the left of a mech gets the mirror image
 PAINTS = dict(
     Primary="#2e2b92",
     Secondary="#c9d2e2",

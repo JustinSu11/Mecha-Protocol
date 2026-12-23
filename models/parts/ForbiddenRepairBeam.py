@@ -5,6 +5,7 @@ from kit.specials import *  # noqa: F403
 from mathutils.kdtree import KDTree
 
 GRADE = "Forbidden"
+LEFT = True  # it has a clear top, so the left of a mech gets the mirror image
 PAINTS = dict(Primary="#63183a", Secondary="#a2486e", Accent="#c08a3a", Hardware="#131217", Detail="#120a0e", Ivory="#f4ead8")
 # The broken shell breathes along the gun, and the train sways while the lights of its eyes stay. The sleeper is on the dark iron, so
 # that it shows from far away.
