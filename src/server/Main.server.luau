@@ -63,6 +63,7 @@ if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
 		require(script.Parent.Remotes.SquadSign).start()
 		require(script.Parent.Remotes.Admin).start()
 		require(script.Parent.Remotes.CrateOpening).start()
+		require(script.Parent.Remotes.ForbiddenMark).start()
 		require(script.Parent.Alerts).start()
 		require(script.Parent.Remotes.FuseParts).start()
 		require(script.Parent.Remotes.PartStore).start()

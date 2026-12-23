@@ -11,12 +11,16 @@ Crates.OPENING_TIME = 5
 Crates.MOST_AT_ONCE = 10
 
 -- `odds` maps a grade to its chance in percent. `price` is in Scrap, and is missing if Scrap can't buy the crate.
--- At least every `guarantee`th crate holds the best grade.
+-- At least every `guarantee`th crate holds the best grade. With `climb`, the chance of it rises by `step` with each
+-- crate from the `from`th on, counted since the last one, and from then on it is the part the player marked. With
+-- `promise`, that many opened at once hold at least one main part of that grade or better.
 export type Crate = {
 	name: string,
 	paid: boolean,
 	price: number?,
 	guarantee: number?,
+	climb: { from: number, step: number }?,
+	promise: { count: number, grade: number }?,
 	odds: { [number]: number },
 }
 -- One line of the odds screen.
@@ -39,6 +43,7 @@ local list: { [string]: Crate } = {
 		name = "Warden Crate",
 		paid = false,
 		price = 19200,
+		promise = { count = 10, grade = 6 },
 		odds = { [4] = 34, [5] = 36, [6] = 27, [7] = 2.5, [8] = 0.5 },
 	},
 	Doomsday = {
@@ -55,6 +60,7 @@ local list: { [string]: Crate } = {
 		name = "Kingpin Crate",
 		paid = true,
 		guarantee = 300,
+		climb = { from = 281, step = 2 },
 		odds = { [9] = 65.75, [10] = 30, [11] = 4, [12] = 0.25 },
 	},
 }
@@ -73,12 +79,46 @@ function Crates.usualGrade(crate: Crate): number
 	return usual
 end
 
+local function lowestGrade(crate: Crate): number
+	local lowest = 12
+	for grade in crate.odds do
+		lowest = math.min(lowest, grade)
+	end
+	return lowest
+end
+
+local function bestGrade(crate: Crate): number
+	local best = 1
+	for grade in crate.odds do
+		best = math.max(best, grade)
+	end
+	return best
+end
+
+-- The odds of the next crate, after `dry` crates of this kind in a row without the best grade. What the climb adds to
+-- the best grade comes off the lowest one.
+function Crates.odds(crate: Crate, dry: number?): { [number]: number }
+	local number = (dry or 0) + 1
+	if crate.guarantee and number >= crate.guarantee then
+		return { [bestGrade(crate)] = 100 }
+	end
+	local odds = table.clone(crate.odds)
+	local climb = crate.climb
+	if climb and number >= climb.from then
+		local added = (number - climb.from + 1) * climb.step
+		odds[bestGrade(crate)] += added
+		odds[lowestGrade(crate)] -= added
+	end
+	return odds
+end
+
 -- The grade a crate gives for `roll`, a random number from 0 up to but not including 1. Only the server rolls.
-function Crates.gradeFor(crate: Crate, roll: number): number
+function Crates.gradeFor(crate: Crate, roll: number, dry: number?): number
 	assert(roll >= 0 and roll < 1, "A roll goes from 0 up to 1")
+	local odds = Crates.odds(crate, dry)
 	local passed, lowest = 0, 0
 	for grade = 12, 1, -1 do
-		local chance = crate.odds[grade]
+		local chance = odds[grade]
 		if chance then
 			passed += chance
 			lowest = grade
@@ -103,9 +143,9 @@ function Crates.goesToEveryServer(grade: number): boolean
 	return grade >= Crates.EVERY_SERVER_FROM
 end
 
--- The chance of a grade from a crate as players read it, such as "0.25%" or "12%".
-function Crates.oddsText(crate: Crate, grade: number): string?
-	local percent = crate.odds[grade]
+-- The chance of a grade from the next crate as players read it, such as "0.25%" or "12%".
+function Crates.oddsText(crate: Crate, grade: number, dry: number?): string?
+	local percent = Crates.odds(crate, dry)[grade]
 	if not percent then
 		return nil
 	end
@@ -136,12 +176,34 @@ for _, jobs in mainJobs do
 	table.sort(jobs)
 end
 
-local function lowestGrade(crate: Crate): number
-	local lowest = 12
-	for grade in crate.odds do
-		lowest = math.min(lowest, grade)
+-- The parts a player can mark as the one they are chasing: every best part a Kingpin Crate can hold as its main one,
+-- without the held ones. In the order of the choices.
+function Crates.markable(choice: string, held: { [string]: boolean }?): { string }
+	local ids: { string } = {}
+	for _, job in mainJobs[choice] do
+		for _, id in Parts.designs[Grades.names[bestGrade(Crates.list.Kingpin)] .. job] do
+			if not (held and held[id]) then
+				table.insert(ids, id)
+			end
+		end
 	end
-	return lowest
+	return ids
+end
+
+function Crates.canMark(id: string, held: { [string]: boolean }?): boolean
+	for _, choice in Crates.CHOICES do
+		if table.find(Crates.markable(choice, held), id) then
+			return true
+		end
+	end
+	return false
+end
+
+-- The marked part, if the next crate's best part has to be that one.
+function Crates.marked(crate: Crate, dry: number?, mark: string?, held: { [string]: boolean }?): string?
+	local climb = crate.climb
+	local isClimbing = climb ~= nil and (dry or 0) + 1 >= climb.from
+	return if isClimbing and mark and Crates.canMark(mark, held) then mark else nil
 end
 
 -- The designs of each type that a grade can give, without the held parts. Types with none left drop out, and the others
@@ -177,14 +239,26 @@ local function split(chances: { Chance }, types: { { string } }, percent: number
 	end
 end
 
--- Everything a crate can hold for a choice. Each list adds up to 100%, and the second one is rolled three times.
--- `held` are parts that no crate gives right now, from HeldParts. Pass the same ones to Crates.open.
-function Crates.chances(crate: Crate, choice: string, held: { [string]: boolean }?): ({ Chance }, { Chance })
+-- Everything the next crate can hold for a choice. Each list adds up to 100%, and the second one is rolled three times.
+-- `held` are parts that no crate gives right now, from HeldParts. Pass the same `held`, `dry` and `mark` to Crates.open.
+function Crates.chances(
+	crate: Crate,
+	choice: string,
+	held: { [string]: boolean }?,
+	dry: number?,
+	mark: string?
+): ({ Chance }, { Chance })
 	local main: { Chance }, extra: { Chance } = {}, {}
+	local odds, marked = Crates.odds(crate, dry), Crates.marked(crate, dry, mark, held)
 	for grade = 12, 1, -1 do
-		local percent = crate.odds[grade]
-		if percent then
-			split(main, pool(mainJobs[choice], grade, held), percent)
+		local percent = odds[grade]
+		-- At the end of the climb nothing may be left of the lowest grade.
+		if percent and percent > 0 then
+			if marked and grade == bestGrade(crate) then
+				table.insert(main, { id = marked, percent = percent })
+			else
+				split(main, pool(mainJobs[choice], grade, held), percent)
+			end
 		end
 	end
 	split(extra, pool(Crates.EXTRA_JOBS, lowestGrade(crate), held), 100)
@@ -198,25 +272,57 @@ local function anyOf(types: { { string } }, random: () -> number): string
 end
 
 -- The parts in a crate, with the main one first. `random` returns numbers from 0 up to but not including 1.
--- `dry` is how many crates of this kind in a row didn't hold the best grade.
+-- `dry` is how many crates of this kind in a row didn't hold the best grade, and `mark` the part the player chases.
 function Crates.open(
 	crate: Crate,
 	choice: string,
 	random: () -> number,
 	dry: number?,
-	held: { [string]: boolean }?
+	held: { [string]: boolean }?,
+	mark: string?
 ): { string }
 	local jobs = mainJobs[choice]
 	assert(jobs, `There is no choice called {choice}`)
-	local isDue = crate.guarantee ~= nil and (dry or 0) >= crate.guarantee - 1
-	-- The lowest roll always gives the best grade.
-	local grade = Crates.gradeFor(crate, if isDue then 0 else random())
-	local parts = { anyOf(pool(jobs, grade, held), random) }
+	local grade = Crates.gradeFor(crate, random(), dry)
+	local marked = if grade == bestGrade(crate) then Crates.marked(crate, dry, mark, held) else nil
+	local main: string = marked or anyOf(pool(jobs, grade, held), random)
+	local parts = { main }
 	local extras = pool(Crates.EXTRA_JOBS, lowestGrade(crate), held)
 	for _ = 1, EXTRAS do
 		table.insert(parts, anyOf(extras, random))
 	end
 	return parts
+end
+
+-- Opens `amount` crates at once. Each one counts on its own toward the guarantee, so this also returns the new `dry`.
+-- Returns the parts of each crate with its main one first.
+function Crates.openMany(
+	crate: Crate,
+	choice: string,
+	random: () -> number,
+	amount: number,
+	dry: number,
+	held: { [string]: boolean }?,
+	mark: string?
+): ({ string }, number)
+	local all: { string } = {}
+	local promise = crate.promise
+	local isKept = promise == nil or amount ~= promise.count
+	for number = 1, amount do
+		local parts = Crates.open(crate, choice, random, dry, held, mark)
+		if promise then
+			isKept = isKept or Parts.list[parts[1]].grade >= promise.grade
+			-- The last one makes up for the others.
+			if number == amount and not isKept then
+				parts[1] = anyOf(pool(mainJobs[choice], promise.grade, held), random)
+			end
+		end
+		if crate.guarantee then
+			dry = if Parts.list[parts[1]].grade == bestGrade(crate) then 0 else dry + 1
+		end
+		table.move(parts, 1, #parts, #all + 1, all)
+	end
+	return all, dry
 end
 
 -- The part of the highest grade, and the first one if several share it.
@@ -228,6 +334,11 @@ function Crates.best(parts: { string }): string
 		end
 	end
 	return best
+end
+
+-- The `dry` that the crate with the best part was rolled with. `before` is the one from before these crates.
+function Crates.dryAtBest(parts: { string }, before: number): number
+	return before + (assert(table.find(parts, Crates.best(parts))) - 1) // (EXTRAS + 1)
 end
 
 return Crates

@@ -9,6 +9,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BuyText = require(Shared:WaitForChild("BuyText"))
 local Crates = require(Shared:WaitForChild("Crates"))
 local Grades = require(Shared:WaitForChild("Grades"))
+local GridFit = require(Shared:WaitForChild("GridFit"))
 local HeldParts = require(Shared:WaitForChild("HeldParts"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local Products = require(Shared:WaitForChild("Products"))
@@ -20,6 +21,7 @@ local MotionSteps = require(Shared:WaitForChild("MotionSteps"))
 local OfferCard = require(script.Parent:WaitForChild("OfferCard"))
 local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
+local PartCard = require(script.Parent:WaitForChild("PartCard"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
@@ -42,6 +44,12 @@ local OFFER_TINTS: { OfferCard.Tint } = { "Steel", "Blue", "Gold" }
 local OFFER_GAP, OFFER_TALL, OFFER_MOST = 14, 1.42, 230
 -- The crates of an offer fall in from this high above their place, as a share of the card.
 local ABOVE = UDim2.fromScale(0, 0.9)
+-- The part being chased, how wide the button beside it is, and the least room its name needs between or beside them.
+local MARK_ART, MARK_BUTTON, MARK_WORDS = 64, 76, 100
+-- The cards to choose it from end this high above the bottom, because BACK sits there.
+local BACK_ROOM = 56
+-- They are at least this wide.
+local PICK_WIDTH, PICK_GAP = 118, 8
 -- When a wave begins, the best pile rattles. Its price beats this many seconds later.
 local PRICE_BEAT = 0.72
 
@@ -55,7 +63,11 @@ function CrateScreen.start()
 	local open = assert(ReplicatedStorage:WaitForChild("OpenCrate", math.huge))
 	local buy = assert(ReplicatedStorage:WaitForChild("BuyCrate", math.huge))
 	local buyProduct = assert(ReplicatedStorage:WaitForChild("BuyProduct", math.huge))
+	local markRemote = assert(ReplicatedStorage:WaitForChild("MarkForbidden", math.huge))
 	if not open:IsA("RemoteFunction") or not buy:IsA("RemoteFunction") or not buyProduct:IsA("RemoteFunction") then
+		return
+	end
+	if not markRemote:IsA("RemoteFunction") then
 		return
 	end
 
@@ -69,6 +81,9 @@ function CrateScreen.start()
 	local busy = false
 	-- The crate whose page is on the screen. Players can only buy from there, so they always see the odds first.
 	local viewing: string? = nil
+	-- Whether the player is choosing the part to chase, and which kind of part the cards show.
+	local picking = false
+	local pickKind = choice
 	local choices: { [string]: TextButton } = {}
 	local cards: { [string]: Ui.Item } = {}
 
@@ -85,12 +100,107 @@ function CrateScreen.start()
 	local stand = Ui.stand(menu.side)
 	local kindTitle = Ui.section(panel, "Kind of part you want", 6)
 	local kindGrid = Ui.grid(panel, #Crates.CHOICES, #Crates.CHOICES, 7)
-	local openButton = Ui.button(panel, "", 8)
+	-- What ten opened at once always hold.
+	local promiseText, promiseBox = Ui.card(panel, 8)
+	local openButton = Ui.button(panel, "", 9)
 	openButton.Size = UDim2.new(1, 0, 0, 60)
 	openButton.TextSize = 24
 	-- The crate is already theirs, so opening it costs nothing.
 	Ui.tint(openButton, "Main")
-	local openManyButton = Ui.button(panel, "", 9)
+	local openManyButton = Ui.button(panel, "", 10)
+
+	-- The chase of a crate whose chance climbs: the marked part, how far along it is, and the rule in numbers.
+	local chaseTitle = Ui.section(panel, "Your chase", 11)
+	local chaseRow = Instance.new("Frame")
+	chaseRow.BackgroundTransparency = 1
+	chaseRow.Size = UDim2.new(1, 0, 0, MARK_ART)
+	chaseRow.LayoutOrder = 12
+	chaseRow.Parent = panel
+	local markArt = Instance.new("Frame")
+	markArt.Size = UDim2.fromOffset(MARK_ART, MARK_ART)
+	markArt.BorderSizePixel = 0
+	markArt.Parent = chaseRow
+	Ui.art(markArt)
+	Ui.paintArt(markArt, Ui.gradeColor(#Grades.names), Ui.tier(#Grades.names))
+	local markView = Ui.view(markArt)
+	markView.Size = UDim2.fromScale(1, 1)
+	markView.ZIndex = 3
+	local markName = Ui.label(chaseRow, "", 17, Ui.fonts.title)
+	markName.TextTruncate = Enum.TextTruncate.AtEnd
+	local markLine = Ui.label(chaseRow, "", 13)
+	markLine.TextColor3 = Ui.colors.dim
+	markLine.TextYAlignment = Enum.TextYAlignment.Top
+	markLine.TextTruncate = Enum.TextTruncate.AtEnd
+	local chooseButton = Ui.button(chaseRow, "", 0)
+	chooseButton.AnchorPoint = Vector2.new(1, 0)
+	chooseButton.TextSize = 15
+	-- On a small phone the button goes below, and on an upright one the words go below the picture too.
+	local function fitChase()
+		local width = TvScale.size(chaseRow).X
+		local isBeside = width >= MARK_ART + 10 + MARK_WORDS + 10 + MARK_BUTTON
+		local isStacked = width < MARK_ART + 10 + MARK_WORDS
+		local x, y = if isStacked then 0 else MARK_ART + 10, if isStacked then MARK_ART + 4 else 6
+		local taken = x + (if isBeside then MARK_BUTTON + 10 else 0)
+		local nameTall = if isStacked then 46 else 26
+		markName.TextWrapped = isStacked
+		markName.Position = UDim2.fromOffset(x, y)
+		markName.Size = UDim2.new(1, -taken, 0, nameTall)
+		markLine.Position = UDim2.fromOffset(x, y + nameTall)
+		markLine.Size = UDim2.new(1, -taken, 0, 32)
+		local below = y + nameTall + 32 + 6
+		chooseButton.Position = UDim2.new(1, 0, 0, if isBeside then (MARK_ART - 40) / 2 else below)
+		chooseButton.Size = if isBeside then UDim2.fromOffset(MARK_BUTTON, 40) else UDim2.new(1, 0, 0, 40)
+		chaseRow.Size = UDim2.new(1, 0, 0, if isBeside then MARK_ART else below + 40)
+	end
+	chaseRow:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitChase)
+	fitChase()
+	local chaseBar = Ui.bar(panel, Ui.colors.rust)
+	chaseBar.frame.Size = UDim2.new(1, 0, 0, 12)
+	chaseBar.frame.LayoutOrder = 13
+	chaseBar.fill.ZIndex = 2
+	-- The crates with a raised chance, and a line where they start.
+	local climb = assert(Crates.list.Kingpin.climb, "The Kingpin has a climb")
+	local guarantee = assert(Crates.list.Kingpin.guarantee, "The Kingpin has a guarantee")
+	local zone = Instance.new("Frame")
+	zone.Position = UDim2.fromScale((climb.from - 1) / guarantee, 0)
+	zone.Size = UDim2.fromScale(1 - (climb.from - 1) / guarantee, 1)
+	zone.BackgroundColor3 = Ui.gradeColor(#Grades.names)
+	zone.BackgroundTransparency = 0.6
+	zone.BorderSizePixel = 0
+	zone.Parent = chaseBar.frame
+	local start = Instance.new("Frame")
+	start.Position = UDim2.new((climb.from - 1) / guarantee, 0, 0, -3)
+	start.Size = UDim2.new(0, 2, 1, 6)
+	start.BackgroundColor3 = Ui.colors.bone
+	start.BorderSizePixel = 0
+	start.ZIndex = 3
+	start.Parent = chaseBar.frame
+	local chaseSince = Ui.label(panel, "", 13)
+	chaseSince.Size = UDim2.new(1, 0, 0, 20)
+	chaseSince.AutomaticSize = Enum.AutomaticSize.Y
+	chaseSince.LayoutOrder = 14
+	local chaseText, chaseBox = Ui.card(panel, 15)
+	local chaseItems: { GuiObject } = { chaseTitle, chaseRow, chaseBar.frame, chaseSince, chaseBox }
+
+	-- The cards to choose the chased part from, over the whole width of the shop.
+	local noMarkButton = Ui.button(panel, "NO MARK", 16)
+	local pickGrid = Instance.new("Frame")
+	pickGrid.BackgroundTransparency = 1
+	pickGrid.LayoutOrder = 17
+	local pickLayout = Instance.new("UIGridLayout")
+	pickLayout.CellPadding = UDim2.fromOffset(PICK_GAP, PICK_GAP)
+	pickLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	pickLayout.Parent = pickGrid
+	pickGrid.Parent = panel
+	local function fitPicks()
+		local width = TvScale.size(pickGrid).X
+		local side = GridFit.cell(width, GridFit.columns(width, PICK_WIDTH, PICK_GAP), PICK_GAP)
+		pickLayout.CellSize = UDim2.fromOffset(side, side)
+		pickGrid.Size = UDim2.new(1, 0, 0, pickLayout.AbsoluteContentSize.Y / TvScale.now())
+	end
+	pickGrid:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitPicks)
+	pickLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fitPicks)
+	local pickCards: { [string]: PartCard.Card } = {}
 	local crateTitle = Ui.section(panel, "Crates", 310)
 	local crateGrid = Ui.cards(panel, 311, true)
 
@@ -127,9 +237,22 @@ function CrateScreen.start()
 	local hadBefore = 0
 	local oddsItems: { Instance } = {}
 	local oddsShown = ""
+	-- How many crates of this kind in a row didn't hold its best grade, and the part the player marked.
+	local function chase(crate: Crates.Crate): (number, string?)
+		local within = player:GetAttribute("ForbiddenWithin")
+		local mark = player:GetAttribute("ForbiddenMark")
+		local dry = if crate.guarantee and typeof(within) == "number" then crate.guarantee - within else 0
+		return dry, if typeof(mark) == "string" then mark else nil
+	end
 	-- Each chance gets its own row, because one long text gets cut off on phones.
+	-- The odds are those of the next crate, so they change with the counter and the mark.
 	local function showOdds(id: string?)
-		local wanted = if id then `{id} {choice}` else ""
+		local held = workspace:GetAttribute("HeldParts")
+		local wanted = ""
+		if id then
+			local dry, mark = chase(Crates.list[id])
+			wanted = `{id} {choice} {dry} {mark} {held}`
+		end
 		if wanted == oddsShown then
 			return
 		end
@@ -142,17 +265,21 @@ function CrateScreen.start()
 			return
 		end
 		local crate = Crates.list[id]
+		local dry, mark = chase(crate)
+		local odds = Crates.odds(crate, dry)
+		local marked = Crates.marked(crate, dry, mark, HeldParts.read(held))
 		local order = 400
 		-- First the chance of each grade as bars, measured against the likeliest one.
 		local likeliest = 0
-		for _, chance in crate.odds do
+		for _, chance in odds do
 			likeliest = math.max(likeliest, chance)
 		end
 		order += 1
-		table.insert(oddsItems, Ui.section(panel, `Chance of each grade for the {string.lower(choice)} part`, order))
+		local ofWhat = if crate.climb then "your next crate" else `the {string.lower(choice)} part`
+		table.insert(oddsItems, Ui.section(panel, `Chance of each grade for {ofWhat}`, order))
 		for grade = #Grades.names, 1, -1 do
-			local chance = crate.odds[grade]
-			if chance then
+			local chance = odds[grade]
+			if chance and chance > 0 then
 				order += 1
 				local stat = Ui.stat(panel, order)
 				stat.name.Text = string.upper(Grades.names[grade])
@@ -178,9 +305,96 @@ function CrateScreen.start()
 				table.insert(oddsItems, row.button)
 			end
 		end
-		local main, extra = Crates.chances(crate, choice, HeldParts.read(workspace:GetAttribute("HeldParts")))
-		addChances(`The exact chance of every {string.lower(choice)} part`, main)
+		local main, extra = Crates.chances(crate, choice, HeldParts.read(held), dry, mark)
+		-- The marked part can be of another kind than the one picked.
+		addChances(`The exact chance of every {if marked then "main" else string.lower(choice)} part`, main)
 		addChances("And three smaller parts, each one", extra)
+	end
+
+	local function showChase(crate: Crates.Crate)
+		local dry, mark = chase(crate)
+		local held = HeldParts.read(workspace:GetAttribute("HeldParts"))
+		local chased = if mark and Parts.list[mark] then Parts.list[mark] else nil
+		local top = #Grades.names
+		if mark and chased then
+			if menu.isShown() then
+				PartPreview.part(markView, mark)
+			end
+			markName.Text = string.upper(chased.name)
+			markName.TextColor3 = Ui.gradeColor(top)
+			markLine.Text = `{Grades.names[top]} part you marked`
+		else
+			PartPreview.clear(markView)
+			markName.Text = "NO PART MARKED"
+			markName.TextColor3 = Ui.colors.bone
+			markLine.Text = `Any {Grades.names[top]} part`
+		end
+		chooseButton.Text = if chased then "CHANGE" else "CHOOSE"
+		Ui.tint(chooseButton, if chased then "Plain" else "Main")
+		chaseBar.set(dry / guarantee)
+		chaseSince.Text = `{dry} crates since your last {Grades.names[top]} part`
+
+		local number, from, step = dry + 1, climb.from, climb.step
+		local isUsable = mark ~= nil and Crates.canMark(mark, held)
+		local target = if not chased
+			then `Mark a part, and from crate {from} a {Grades.names[top]} part is always that one.`
+			elseif not isUsable then `{chased.name} is held back right now, so any {Grades.names[top]} part can come.`
+			elseif number >= from then `A {Grades.names[top]} part is now always {chased.name}, whatever kind you pick.`
+			else `From crate {from} a {Grades.names[top]} part is always {chased.name}.`
+		local now = percent(Crates.odds(crate, dry)[top])
+		local within = guarantee - dry
+		chaseText.Text = (
+			if number >= guarantee
+				then `<b>Your next crate is certain to hold a {Grades.names[top]} part.</b> `
+				elseif number >= from then `<b>Rising now: {now} on your next crate</b>, {step}% more with each crate. `
+					.. `One is certain within {within} crates. `
+				else `A {Grades.names[top]} part: {percent(crate.odds[top])} until crate {from - 1}. From crate {from} it rises {step}% a crate: `
+					.. `{from} is {percent(Crates.odds(crate, from - 1)[top])}, `
+					.. `{from + 1} is {percent(Crates.odds(crate, from)[top])}. `
+					.. `Crate {guarantee} always holds one. <b>Rises in {from - dry} crates, certain in {within}.</b> `
+		) .. target
+	end
+
+	-- The cards of the kind being looked at, with the marked one outlined.
+	local function showPicks()
+		local _, mark = chase(Crates.list.Kingpin)
+		local shown: { [string]: boolean } = {}
+		local held = HeldParts.read(workspace:GetAttribute("HeldParts"))
+		for at, partId in Crates.markable(pickKind, held) do
+			local card = pickCards[partId]
+			if not card then
+				card = PartCard.create(pickGrid, partId)
+				pickCards[partId] = card
+				card.button.Activated:Connect(function()
+					if busy then
+						return
+					end
+					busy = true
+					local sent, marked = pcall(function()
+						return markRemote:InvokeServer(partId)
+					end)
+					busy = false
+					UiSounds.result(sent and marked == true)
+					if sent and marked == true then
+						picking = false
+						panel.CanvasPosition = Vector2.zero
+					end
+				end)
+			end
+			shown[partId] = true
+			card.button.LayoutOrder = at
+			card.button.Visible = true
+			card.pick(partId == mark)
+			-- A hidden page doesn't build its 3D windows.
+			if menu.isShown() then
+				card.draw()
+			end
+		end
+		for partId, card in pickCards do
+			if not shown[partId] then
+				card.button.Visible = false
+			end
+		end
 	end
 
 	local function refresh()
@@ -220,15 +434,42 @@ function CrateScreen.start()
 			else "Crates: none to open yet. Earn them with daily match rewards."
 		HangarMenu.markNew("Crates", total > 0)
 		crateGrid.Visible = isHome
-		for name, item in choices do
-			Ui.tint(item, if name == choice then "Picked" else "Plain")
+		if isHome then
+			picking = false
 		end
-		showOdds(id)
-		menu.split(not isHome)
-		kindTitle.Visible = not isHome
+		for name, item in choices do
+			Ui.tint(item, if name == (if picking then pickKind else choice) then "Picked" else "Plain")
+		end
+		local isPage = not isHome and not picking
+		showOdds(if isPage then id else nil)
+		menu.split(isPage, false, if picking then BACK_ROOM else 0)
+		kindTitle.Visible = isPage
 		kindGrid.Visible = not isHome
 		offerRow.Visible = false
-		if id then
+		local promise = if id and isPage then Crates.list[id].promise else nil
+		promiseBox.Visible = promise ~= nil
+		if promise then
+			local grade = Grades.names[promise.grade]
+			local others, last = promise.count - 1, `{promise.count}th`
+			promiseText.Text = `<b>{promise.count} opened at once</b> always hold a main part of {grade}-Grade or better: `
+				.. `if the other {others} have none and the {last} rolls lower, the {last} is upgraded to {grade}.`
+		end
+		local climbing = if id and isPage and Crates.list[id].climb then Crates.list[id] else nil
+		for _, item in chaseItems do
+			item.Visible = climbing ~= nil
+		end
+		if climbing then
+			showChase(climbing)
+		end
+		noMarkButton.Visible = picking
+		pickGrid.Visible = picking
+		if picking then
+			openButton.Visible, openManyButton.Visible, buyButton.Visible = false, false, false
+			info.Text = `<font size="24"><b>Choose the part you chase</b></font>\n`
+				.. `From crate {climb.from} a {Grades.names[#Grades.names]} part from the Kingpin Crate is always this one. `
+				.. "You can change it at any time."
+			showPicks()
+		elseif id then
 			local crate = Crates.list[id]
 			local have = count(id)
 			local hex = Ui.gradeColor(Crates.usualGrade(crate)):ToHex()
@@ -284,13 +525,8 @@ function CrateScreen.start()
 				panel.CanvasPosition = Vector2.zero
 			end
 			hadBefore = have
-			local forbiddenWithin = player:GetAttribute("ForbiddenWithin")
 			info.Text = `<font size="24"><b>{UiText.colored(crate.name, hex)}</b></font>\n`
 				.. `<b>You have {have} to open.</b> Each one holds 1 {string.lower(choice)} part and 3 smaller parts.\n`
-				.. (if crate.guarantee
-					then `At least every {crate.guarantee}th {crate.name} holds a Forbidden part. `
-						.. `Yours comes within the next {forbiddenWithin or crate.guarantee}.\n`
-					else "")
 				.. (if short > 0
 					then UiText.colored(
 						`You need {UiText.number(short)} more Scrap for one.\n`,
@@ -319,7 +555,11 @@ function CrateScreen.start()
 		item.TextSize = 14
 		choices[name] = item
 		item.Activated:Connect(function()
-			choice = name
+			if picking then
+				pickKind = name
+			else
+				choice = name
+			end
 			refresh()
 		end)
 	end
@@ -363,6 +603,26 @@ function CrateScreen.start()
 		busy = false
 		refresh()
 	end
+	chooseButton.Activated:Connect(function()
+		picking, pickKind = true, choice
+		panel.CanvasPosition = Vector2.zero
+		refresh()
+	end)
+	noMarkButton.Activated:Connect(function()
+		if busy then
+			return
+		end
+		busy = true
+		local sent, cleared = pcall(function()
+			return markRemote:InvokeServer("")
+		end)
+		busy = false
+		if sent and cleared == true then
+			picking = false
+			panel.CanvasPosition = Vector2.zero
+			refresh()
+		end
+	end)
 	openButton.Activated:Connect(function()
 		openCrates(false)
 	end)
@@ -486,6 +746,7 @@ function CrateScreen.start()
 		end,
 	})
 	HangarMenu.addTab(menu, "Crates", function()
+		picking = false
 		menu.show()
 		refresh()
 	end)
@@ -495,7 +756,10 @@ function CrateScreen.start()
 		end
 	end)
 	Pad.onBack(menu.close, function()
-		if viewing then
+		if picking then
+			picking = false
+			panel.CanvasPosition = Vector2.zero
+		elseif viewing then
 			viewing = nil
 		else
 			menu.hide()

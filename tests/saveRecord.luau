@@ -90,6 +90,23 @@ record.save.receipts, record.save.kingpinDry = { "first", "second" }, 17
 local _, buyer = SaveRecord.open(stored(record), "A", 1000)
 assert(buyer and table.concat(buyer.save.receipts, " ") == "first second", "A Robux purchase could be given twice")
 assert(buyer.save.kingpinDry == 17)
+-- The marked part is saved. Saves from before it have none, and anything that can't be marked is dropped, without
+-- losing the rest of the save.
+assert(buyer.save.kingpinMark == nil, "A save without a mark got one")
+record.save.kingpinMark = "ForbiddenRailgun"
+local _, hunter = SaveRecord.open(stored(record), "A", 1000)
+assert(hunter and hunter.save.kingpinMark == "ForbiddenRailgun", "The marked part got lost")
+for name, bad in { number = 7, ["a God part"] = "GodRailgun", ["no part"] = "Banana" } do
+	local data = stored(record.save) :: { [string]: unknown }
+	data.kingpinMark = bad
+	local result, opened = SaveRecord.open({ save = data }, "A", 1000)
+	assert(result == "ok" and opened and opened.save.kingpinMark == nil, `A mark that is {name} did harm`)
+	assert(opened.save.kingpinDry == 17)
+end
+local nineteen = stored(record.save) :: { [string]: unknown }
+nineteen.version, nineteen.kingpinMark = 19, nil
+local nineteenStatus, grown = SaveRecord.open({ save = nineteen }, "A", 1000)
+assert(nineteenStatus == "ok" and grown and grown.save.version == 19 and grown.save.kingpinMark == nil)
 record.save.daily = { day = 20441, progress = { Kills3 = 2 } }
 local _, hired = SaveRecord.open(stored(record), "A", 1000)
 assert(

@@ -5,6 +5,7 @@ local MechLayout = require("./MechLayout")
 local OldParts = require("./OldParts")
 local OldPlates = require("./OldPlates")
 local Contracts = require("./Contracts")
+local Crates = require("./Crates")
 local Paint = require("./Paint")
 local Season = require("./Season")
 local StarterKit = require("./StarterKit")
@@ -38,6 +39,8 @@ export type Save = {
 	receipts: { string },
 	-- How many Kingpin Crates in a row didn't hold a Forbidden part. See the guarantee in Crates.
 	kingpinDry: number,
+	-- The Forbidden part they are chasing with Kingpin Crates, if they marked one. See the climb in Crates.
+	kingpinMark: string?,
 	-- How far they are with today's contracts. See Contracts.
 	daily: Contracts.Daily,
 	-- Whether they finished or skipped their first fight, so neither it nor its free Rustbox comes back.
@@ -67,6 +70,8 @@ export type Record = { save: Save, lock: Lock? }
 -- Version 14 added kingpinDry. Version 15 added daily.
 -- Version 16 added firstFightDone. Version 17 added extras, season and gifting. Version 18 added emotes.
 -- Version 19 added the color of the effects to paint and schemes. `Paint.read` adds it to older ones.
+-- kingpinMark has no version of its own: it is optional, and servers from before it open the save and ignore it. A higher
+-- number would make them refuse the save, so nobody could go back to an older version of the game.
 local VERSION = 19
 -- Roblox only sends a purchase again until it was confirmed, so old ones can go.
 SaveRecord.MOST_RECEIPTS = 100
@@ -234,6 +239,9 @@ local function readSave(raw: unknown): Save?
 	if type(kingpinDry) ~= "number" or not isCount(kingpinDry) then
 		return nil
 	end
+	-- Only a wish, so a bad one is dropped and the save still opens. Older saves have none.
+	local mark = data.kingpinMark
+	local kingpinMark = if type(mark) == "string" and Crates.canMark(mark) then mark else nil
 	local daily: Contracts.Daily? = if version < 15 then { day = 0, progress = {} } else readDaily(data.daily)
 	if not daily then
 		return nil
@@ -289,6 +297,7 @@ local function readSave(raw: unknown): Save?
 		deaths = deaths,
 		receipts = receipts,
 		kingpinDry = kingpinDry,
+		kingpinMark = kingpinMark,
 		daily = daily,
 		firstFightDone = firstFightDone,
 		extras = extras,

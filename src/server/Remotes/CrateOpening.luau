@@ -42,9 +42,10 @@ function CrateOpening.start()
 		if crate and crate.paid and not RandomItemPolicy.allows(player) then
 			return nil
 		end
-		local parts = PlayerData.openCrates(player, id, choice, many == true)
+		local parts, dryBefore = PlayerData.openCrates(player, id, choice, many == true)
 		if parts then
-			task.delay(Crates.OPENING_TIME, Alerts.opened, player, id, Crates.best(parts))
+			local dry = Crates.dryAtBest(parts, dryBefore)
+			task.delay(Crates.OPENING_TIME, Alerts.opened, player, id, Crates.best(parts), dry)
 		end
 		return parts
 	end

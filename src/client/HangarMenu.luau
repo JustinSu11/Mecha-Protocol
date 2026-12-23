@@ -27,8 +27,9 @@ export type Menu = {
 	-- The button in the heading. A screen turns it into "BACK" while it shows a second page.
 	close: TextButton,
 	-- A column at the left for a big 3D view, shown only while `split` is on. The list then takes the rest.
+	-- `foot` leaves that much room below the list.
 	side: Frame,
-	split: (on: boolean, onRight: boolean?) -> (),
+	split: (on: boolean, onRight: boolean?, foot: number?) -> (),
 	isShown: () -> boolean,
 	-- Whether the player could open it now. Its button may still be folded away.
 	canOpen: () -> boolean,
@@ -438,14 +439,14 @@ function HangarMenu.create(
 		panel = panel,
 		close = window.close,
 		side = side,
-		split = function(on: boolean, onRight: boolean?)
+		split = function(on: boolean, onRight: boolean?, foot: number?)
 			local top = firstTop or panel.Position.Y.Offset
 			firstTop = top
 			side.Visible = on
 			side.Position = UDim2.new(if onRight then 1 - sideShare else 0, 0, 0, top)
 			side.Size = UDim2.new(sideShare, 0, 1, -top)
 			panel.Position = UDim2.new(if on and not onRight then sideShare else 0, 0, 0, top)
-			panel.Size = UDim2.new(if on then 1 - sideShare else 1, 0, 1, -top)
+			panel.Size = UDim2.new(if on then 1 - sideShare else 1, 0, 1, -top - (foot or 0))
 			if shop then
 				-- A page is one panel at the right, and the hangar behind the picked thing stays clear.
 				panel.BackgroundTransparency = if on then ShopUi.PANEL_FADE else 1

@@ -304,6 +304,7 @@ local function publish(player: Player, save: SaveRecord.Save)
 		player:SetAttribute(`{id}Crates`, save.crates[id] or 0)
 	end
 	player:SetAttribute("ForbiddenWithin", (Crates.list.Kingpin.guarantee or 1) - save.kingpinDry)
+	player:SetAttribute("ForbiddenMark", save.kingpinMark)
 	for feat in Achievements.FEATS do
 		player:SetAttribute(`Feat{feat}`, save.feats[feat] or 0)
 	end
@@ -615,25 +616,22 @@ end
 
 -- Opens one crate, or as many as allowed at once, and adds their parts. Returns the parts of each crate with its main
 -- one first, or nothing if there was no crate.
-function PlayerData.openCrates(player: Player, id: string, choice: string, many: boolean): { string }?
+function PlayerData.openCrates(player: Player, id: string, choice: string, many: boolean): ({ string }?, number)
 	local save = saves[player]
 	local crate = Crates.list[id]
 	local count = if save then save.crates[id] or 0 else 0
 	if not save or not crate or count < 1 or not table.find(Crates.CHOICES, choice) then
-		return nil
+		return nil, 0
 	end
 	local before = totals(save)
 	local amount = if many then math.min(count, Crates.MOST_AT_ONCE) else 1
-	local parts: { string } = {}
 	local held = HeldParts.read(workspace:GetAttribute("HeldParts"))
-	for _ = 1, amount do
-		local inside = Crates.open(crate, choice, function()
-			return random:NextNumber()
-		end, if id == "Kingpin" then save.kingpinDry else nil, held)
-		if id == "Kingpin" then
-			save.kingpinDry = if Parts.list[inside[1]].grade == 12 then 0 else save.kingpinDry + 1
-		end
-		table.move(inside, 1, #inside, #parts + 1, parts)
+	local dryBefore = if id == "Kingpin" then save.kingpinDry else 0
+	local parts, dry = Crates.openMany(crate, choice, function()
+		return random:NextNumber()
+	end, amount, dryBefore, held, save.kingpinMark)
+	if id == "Kingpin" then
+		save.kingpinDry = dry
 	end
 	save.crates[id] = count - amount
 	for _, part in parts do
@@ -642,7 +640,18 @@ function PlayerData.openCrates(player: Player, id: string, choice: string, many:
 	report(player, save, before, "Gameplay", id)
 	Tracking.event(player, "CratesOpened", amount, id)
 	publish(player, save)
-	return parts
+	return parts, dryBefore
+end
+
+-- Marks the Forbidden part the player is chasing, or clears the mark with "". False if it can't be marked.
+function PlayerData.markForbidden(player: Player, id: string): boolean
+	local save = saves[player]
+	if not save or (id ~= "" and not Crates.canMark(id, HeldParts.read(workspace:GetAttribute("HeldParts")))) then
+		return false
+	end
+	save.kingpinMark = if id == "" then nil else id
+	publish(player, save)
+	return true
 end
 
 -- Whether the player may buy a product right now.

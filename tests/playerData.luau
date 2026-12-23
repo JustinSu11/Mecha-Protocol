@@ -16,6 +16,8 @@ local failures = 0
 local lostAnswers = 0
 -- How many seconds the next write takes.
 local lag = 0
+-- What the server's dice show, from 0 up to 1.
+local roll = 0.999
 
 local function sleep(seconds: number?)
 	table.insert(sleepers, { at = now + (seconds or 0.03), thread = coroutine.running() })
@@ -143,6 +145,11 @@ local function newServer(name: string): any
 	}
 	local PlayerData = luau.load(fs.readFile("src/server/PlayerData.luau"), {
 		environment = {
+			workspace = {
+				GetAttribute = function()
+					return nil
+				end,
+			},
 			game = {
 				JobId = name,
 				GetService = function(_, service)
@@ -165,7 +172,11 @@ local function newServer(name: string): any
 			warn = function() end,
 			Random = {
 				new = function()
-					return {}
+					return {
+						NextNumber = function()
+							return roll
+						end,
+					}
 				end,
 			},
 		},
@@ -340,5 +351,23 @@ for id = 11, 20 do
 	local record = stored[`player_{id}`]
 	assert(record.save.scrap == 1000 and record.lock == nil, `Player {id} lost something in the shutdown`)
 end
+
+-- The server keeps the Kingpin counter and the mark, and opens ten Wardens as one batch.
+server = newServer("Crates")
+player = server.join(30)
+pass(5)
+local save = server.data.get(player)
+assert(not server.data.markForbidden(player, "GodLeg"), "A God part was marked")
+assert(server.data.markForbidden(player, "ForbiddenLeg2") and save.kingpinMark == "ForbiddenLeg2")
+assert(player:GetAttribute("ForbiddenMark") == "ForbiddenLeg2")
+-- Crate 281 is the first with a raised chance, 2.25%.
+save.kingpinDry, save.crates.Kingpin, roll = 280, 1, 0.02
+local won = assert(server.data.openCrates(player, "Kingpin", "Weapon", false))
+assert(won[1] == "ForbiddenLeg2" and save.kingpinDry == 0 and player:GetAttribute("ForbiddenWithin") == 300)
+assert(server.data.markForbidden(player, "") and save.kingpinMark == nil)
+assert(player:GetAttribute("ForbiddenMark") == nil)
+save.crates.Warden, roll = 10, 0.999
+won = assert(server.data.openCrates(player, "Warden", "Weapon", true))
+assert(string.match(won[37], "^Siege") and save.kingpinDry == 0, `The tenth of ten Wardens was {won[37]}`)
 
 print("ok: saves survive leaving, moving on and shutting down")
