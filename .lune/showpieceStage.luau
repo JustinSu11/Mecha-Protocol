@@ -239,7 +239,7 @@ function ShowpieceStage.new()
 	stage.crack = roblox.Color3.fromRGB(12, 34, 56)
 	modules.FullSkin = {
 		has = function(id: string)
-			return stage.isInPlace and bonesOf[id] ~= nil
+			return stage.isInPlace and (bonesOf[id] ~= nil or stage.models:FindFirstChild(`{id}Full`) ~= nil)
 		end,
 		put = function(block)
 			local full = thing("Model")
@@ -269,7 +269,8 @@ function ShowpieceStage.new()
 	modules.FullSkin.paintLike = function() end
 	modules.Showpieces = stage.load("Showpieces")
 
-	-- A mech with only this part on it, whose full model has these bones and something that glows.
+	-- A mech with only this part on it, whose full model has these bones and something that glows. Without bones, the full model has
+	-- to be in `stage.models`.
 	function stage.add(id: string, x: number, bones: { string })
 		local mech, block, skin = thing("Model"), thing("Part"), thing("Model")
 		block.Name, block.Position, block.CFrame = id, Vector3.new(x, 0, 0), CFrame.new(x, 0, 0)
@@ -277,7 +278,7 @@ function ShowpieceStage.new()
 		skin.Name, skin.PrimaryPart = "Skin", thing("Part")
 		skin.PrimaryPart.Name, skin.PrimaryPart.CFrame, skin.PrimaryPart.Parent = "Root", block.CFrame, skin
 		block.LocalTransparencyModifier = 0
-		bonesOf[id] = bones
+		bonesOf[id] = if #bones > 0 then bones else nil
 		skin.Parent, block.Parent, mech.Parent = block, mech, mechs
 		return { mech = mech, block = block, skin = skin }
 	end

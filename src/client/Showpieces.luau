@@ -30,14 +30,10 @@ local MOST, MOST_LIGHT = 3, 1
 -- The same for the plain ones, which only add a few lights and soft pictures.
 local MOST_PLAIN, MOST_PLAIN_LIGHT = 8, 3
 
--- Whether the place has what this part needs. Until its own models are there, a part borrows the one of the first design.
+-- Whether the place has what this part needs. Some of these parts replace an older model with the same ID, and only the new one has
+-- a full model. Until it is in, the old one keeps the effect it had.
 function Showpieces.isReady(id: string): boolean
-	local scene = ShowpieceScenes[id]
-	if not scene or not scene.plain then
-		return FullSkin.has(id)
-	end
-	local models = ReplicatedStorage:FindFirstChild("PartModels")
-	return models ~= nil and models:FindFirstChild(id) ~= nil
+	return IDS[id] == true and FullSkin.has(id)
 end
 
 -- One that moves already counts as closer, so two at the same distance don't take turns. Laying a fine model over a part costs time.
