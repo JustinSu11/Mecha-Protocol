@@ -209,7 +209,8 @@ warlord.air = {
 	motes({ 2, 0, 0 }, "warm", 4, { 2, 3.6 }, 180, "Top", { 0, 0.5, 0 }),
 	puffs("Smoke", { -1, 9, 0 }, "smoke", 1.6, { 2, 5.4 }, 0.66, { 1.4, 2.4 }, 18, "Top"),
 }
-warlord.lamps = { { at = { 6, -3, 0 }, color = "core", reach = 14, bright = 3, beats = true } }
+-- High and short, here and on the wheels below from grade 7 up: closer to the ground they painted a hard, round spot on it by day.
+warlord.lamps = { { at = { 6, 1, 0 }, color = "core", reach = 11, bright = 2.5, beats = true } }
 
 -- Colossus, "Millstone": the stone grinds. Black smoke rolls off its top, gobs of lava jump off the ground and drip off the hoop.
 local colossus = scene(
@@ -243,7 +244,7 @@ colossus.air = {
 local root = puffs("Root", { 1, 10.2, -3 }, "warm", 3, { 3, 5.5 }, 0.55, { 0.7, 1.2 }, 14, "Top", { 0, 0.5, 0 })
 root.lasts, root.shines = { 0.9, 1.1 }, true
 table.insert(colossus.air, root)
-colossus.lamps = { { at = { 6, -4, 0 }, color = "core", reach = 16, bright = 3, beats = true } }
+colossus.lamps = { { at = { 6, 1, 0 }, color = "core", reach = 11, bright = 2.5, beats = true } }
 
 -- Cataclysm, "Ruin Roller": flame blades and arms of light wind around the broken hub, fire stands between the blocks, and the two
 -- halves of the burst rim come and go a little, against each other.
@@ -316,7 +317,7 @@ for i = 1, 5 do
 		light = true,
 	})
 end
-cataclysm.lamps = { { at = { 6, -2, 0 }, color = "core", reach = 16, bright = 3.5, beats = true } }
+cataclysm.lamps = { { at = { 6, 1, 0 }, color = "core", reach = 11, bright = 2.5, beats = true } }
 
 -- Military, "Snow Chains": the sun gear turns over a green-lit gear case, oil drops off the low gears and the chains throw snow.
 local military = scene(
@@ -455,7 +456,7 @@ for i = 0, 2 do
 		arc("Streaks", "ion", 4.9, 5.6, a + 1, { 0.8, 0.2 }, { 0.3, 0.9 })
 	)
 end
-extinction.lamps = { { at = { 6, -2, 0 }, color = "warm", reach = 16, bright = 3, beats = true } }
+extinction.lamps = { { at = { 6, 1, 0 }, color = "warm", reach = 11, bright = 2.5, beats = true } }
 
 -- Forbidden, "Wheel of Endings": the two hands jump one tick every second, and the red heart and its light beat with them.
 local function tick(now: number): number
@@ -480,6 +481,6 @@ endings.air = {
 	halo({ 4.2, 5.3, 1.1 }, "core", 2, 0.45, "HaloA"),
 	motes({ 1.5, 0, 0 }, "core", 1.4, { 1.6, 3 }, 180, "Top", { 0, 0.5, 0 }),
 }
-endings.lamps = { { at = { 6, -2, 0 }, color = "core", reach = 14, bright = 2.5, beats = true } }
+endings.lamps = { { at = { 6, 1, 0 }, color = "core", reach = 11, bright = 2.5, beats = true } }
 
 return { junk, street, riot, warlord, colossus, cataclysm, military, siege, salvage, extinction, endings }

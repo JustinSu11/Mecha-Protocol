@@ -260,12 +260,12 @@ do
 	)
 	ice.hangs = "Thigh"
 	ice.air = {
-		SceneTools.halo({ 0, 14, -6.4 }, "core", 8, 0.62),
-		SceneTools.halo({ 0, -2, -4.6 }, "core", 5, 0.72),
-		SceneTools.motes({ 0, 14, -4 }, "hot", 4, { 3, 4 }, 180, "Front", { 0, -1.6, 0 }),
+		SceneTools.halo({ 7, 14, 1.2 }, "core", 8, 0.66),
+		SceneTools.halo({ 0, -2, -5.8 }, "core", 5, 0.72),
+		SceneTools.motes({ 6, 14, 1.2 }, "hot", 4, { 3, 4 }, 180, "Right", { 0, -1.6, 0 }),
 		SceneTools.puffs("Frost", { 0, -23, 0 }, "fog", 4, { 2, 5 }, 0.7, { 1.2, 2 }, 100, "Bottom"),
 	}
-	ice.lamps = { { at = { 0, 14, -8 }, color = "warm", reach = 12, bright = 2.4, beats = true } }
+	ice.lamps = { { at = { 8, 14, 1.2 }, color = "warm", reach = 12, bright = 2.4, beats = true } }
 	table.insert(scenes, ice)
 end
 
