@@ -13,6 +13,7 @@ local BlackMarket = require(ReplicatedStorage.Shared.BlackMarket)
 local Crates = require(ReplicatedStorage.Shared.Crates)
 local Emotes = require(ReplicatedStorage.Shared.Emotes)
 local Fusing = require(ReplicatedStorage.Shared.Fusing)
+local HeldParts = require(ReplicatedStorage.Shared.HeldParts)
 local Levels = require(ReplicatedStorage.Shared.Levels)
 local Overtime = require(ReplicatedStorage.Shared.Overtime)
 local PartPrices = require(ReplicatedStorage.Shared.PartPrices)
@@ -605,10 +606,11 @@ function PlayerData.openCrates(player: Player, id: string, choice: string, many:
 	local before = totals(save)
 	local amount = if many then math.min(count, Crates.MOST_AT_ONCE) else 1
 	local parts: { string } = {}
+	local held = HeldParts.read(workspace:GetAttribute("HeldParts"))
 	for _ = 1, amount do
 		local inside = Crates.open(crate, choice, function()
 			return random:NextNumber()
-		end, if id == "Kingpin" then save.kingpinDry else nil)
+		end, if id == "Kingpin" then save.kingpinDry else nil, held)
 		if id == "Kingpin" then
 			save.kingpinDry = if Parts.list[inside[1]].grade == 12 then 0 else save.kingpinDry + 1
 		end

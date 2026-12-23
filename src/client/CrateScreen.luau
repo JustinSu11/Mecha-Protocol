@@ -9,6 +9,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BuyText = require(Shared:WaitForChild("BuyText"))
 local Crates = require(Shared:WaitForChild("Crates"))
 local Grades = require(Shared:WaitForChild("Grades"))
+local HeldParts = require(Shared:WaitForChild("HeldParts"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local Products = require(Shared:WaitForChild("Products"))
 local UiText = require(Shared:WaitForChild("UiText"))
@@ -177,7 +178,7 @@ function CrateScreen.start()
 				table.insert(oddsItems, row.button)
 			end
 		end
-		local main, extra = Crates.chances(crate, choice)
+		local main, extra = Crates.chances(crate, choice, HeldParts.read(workspace:GetAttribute("HeldParts")))
 		addChances(`The exact chance of every {string.lower(choice)} part`, main)
 		addChances("And three smaller parts, each one", extra)
 	end

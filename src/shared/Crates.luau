@@ -144,13 +144,32 @@ local function lowestGrade(crate: Crate): number
 	return lowest
 end
 
+-- The designs of each type that a grade can give, without the held parts. Types with none left drop out, and the others
+-- share their chance. A grade never ends up empty: if every type would drop out, nothing is held.
+local function pool(jobs: { string }, grade: number, held: { [string]: boolean }?): { { string } }
+	local all: { { string } }, left: { { string } } = {}, {}
+	for _, job in jobs do
+		local designs = Parts.designs[Grades.names[grade] .. job]
+		table.insert(all, designs)
+		local free: { string } = {}
+		for _, id in designs do
+			if not (held and held[id]) then
+				table.insert(free, id)
+			end
+		end
+		if #free > 0 then
+			table.insert(left, free)
+		end
+	end
+	return if #left > 0 then left else all
+end
+
 -- Splits a chance evenly over the types, and that of a type evenly over its designs. It counts in ten-thousandths of a
 -- percent, so that the shown numbers add up to it exactly.
-local function split(chances: { Chance }, jobs: { string }, grade: number, percent: number)
+local function split(chances: { Chance }, types: { { string } }, percent: number)
 	local units = math.round(percent * 10000)
-	for index, job in jobs do
-		local share = units // #jobs + (if index <= units % #jobs then 1 else 0)
-		local designs = Parts.designs[Grades.names[grade] .. job]
+	for index, designs in types do
+		local share = units // #types + (if index <= units % #types then 1 else 0)
 		for number, id in designs do
 			local part = share // #designs + (if number <= share % #designs then 1 else 0)
 			table.insert(chances, { id = id, percent = part / 10000 })
@@ -159,34 +178,43 @@ local function split(chances: { Chance }, jobs: { string }, grade: number, perce
 end
 
 -- Everything a crate can hold for a choice. Each list adds up to 100%, and the second one is rolled three times.
-function Crates.chances(crate: Crate, choice: string): ({ Chance }, { Chance })
+-- `held` are parts that no crate gives right now, from HeldParts. Pass the same ones to Crates.open.
+function Crates.chances(crate: Crate, choice: string, held: { [string]: boolean }?): ({ Chance }, { Chance })
 	local main: { Chance }, extra: { Chance } = {}, {}
 	for grade = 12, 1, -1 do
 		local percent = crate.odds[grade]
 		if percent then
-			split(main, mainJobs[choice], grade, percent)
+			split(main, pool(mainJobs[choice], grade, held), percent)
 		end
 	end
-	split(extra, Crates.EXTRA_JOBS, lowestGrade(crate), 100)
+	split(extra, pool(Crates.EXTRA_JOBS, lowestGrade(crate), held), 100)
 	return main, extra
 end
 
 -- First the type and then the design, so a type with more designs doesn't come up more often.
-local function anyOf(jobs: { string }, grade: number, random: () -> number): string
-	local designs = Parts.designs[Grades.names[grade] .. jobs[math.floor(random() * #jobs) + 1]]
+local function anyOf(types: { { string } }, random: () -> number): string
+	local designs = types[math.floor(random() * #types) + 1]
 	return designs[math.floor(random() * #designs) + 1]
 end
 
 -- The parts in a crate, with the main one first. `random` returns numbers from 0 up to but not including 1.
 -- `dry` is how many crates of this kind in a row didn't hold the best grade.
-function Crates.open(crate: Crate, choice: string, random: () -> number, dry: number?): { string }
+function Crates.open(
+	crate: Crate,
+	choice: string,
+	random: () -> number,
+	dry: number?,
+	held: { [string]: boolean }?
+): { string }
 	local jobs = mainJobs[choice]
 	assert(jobs, `There is no choice called {choice}`)
 	local isDue = crate.guarantee ~= nil and (dry or 0) >= crate.guarantee - 1
 	-- The lowest roll always gives the best grade.
-	local parts = { anyOf(jobs, Crates.gradeFor(crate, if isDue then 0 else random()), random) }
+	local grade = Crates.gradeFor(crate, if isDue then 0 else random())
+	local parts = { anyOf(pool(jobs, grade, held), random) }
+	local extras = pool(Crates.EXTRA_JOBS, lowestGrade(crate), held)
 	for _ = 1, EXTRAS do
-		table.insert(parts, anyOf(Crates.EXTRA_JOBS, lowestGrade(crate), random))
+		table.insert(parts, anyOf(extras, random))
 	end
 	return parts
 end
