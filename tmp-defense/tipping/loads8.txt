@@ -1,0 +1,12 @@
+JunkFrame:-1,-1,0,1;JunkFrame:1,0,0,4;JunkFrame:-2,-1,0,3;JunkFrame:-1,1,0,1;JunkFrame:-1,0,-2,5;JunkFrame:-1,-1,1,6;ColossusReverseLeg:2,-2,0,2;ColossusReverseLeg:-3,-2,0,2
+JunkFrame:-1,-1,0,1;JunkFrame:1,0,0,4;JunkFrame:-2,-1,0,3;JunkFrame:-1,1,0,1;JunkFrame:-1,0,-2,5;JunkFrame:-1,-1,1,6;CataclysmReverseLeg:2,-2,0,2;CataclysmReverseLeg:-3,-2,0,2
+JunkFrame:-1,-1,0,1;JunkFrame:1,0,0,4;JunkFrame:-2,-1,0,3;JunkFrame:-1,1,0,1;JunkFrame:-1,0,-2,5;JunkFrame:-1,-1,1,6;ExtinctionReverseLeg:2,-2,0,2;ExtinctionReverseLeg:-3,-2,0,2
+JunkFrame:-1,-1,0,1;JunkFrame:1,0,0,4;JunkFrame:-2,-1,0,3;JunkFrame:-1,1,0,1;JunkFrame:-1,0,-2,5;JunkFrame:-1,-1,1,6;GodReverseLeg:2,-2,0,2;GodReverseLeg:-3,-2,0,2
+JunkFrame:-1,-1,0,1;JunkFrame:1,0,0,4;JunkFrame:-2,-1,0,3;JunkFrame:-1,1,0,1;JunkFrame:-1,0,-2,5;JunkFrame:-1,-1,1,6;ForbiddenReverseLeg:2,-2,0,2;ForbiddenReverseLeg:-3,-2,0,2
+JunkFrame:-1,-1,0,1;JunkFrame:1,0,0,4;JunkFrame:-2,-1,0,3;JunkFrame:-1,1,0,1;JunkFrame:-1,0,-2,5;JunkFrame:-1,-1,1,6;ExtinctionSkateLeg:2,-2,0,2;ExtinctionSkateLeg:-3,-2,0,2
+JunkFrame:-1,-1,0,1;JunkFrame:1,0,0,4;JunkFrame:-2,-1,0,3;JunkFrame:-1,1,0,1;JunkFrame:-1,0,-2,5;JunkFrame:-1,-1,1,6;GodSkateLeg:2,-2,0,2;GodSkateLeg:-3,-2,0,2
+JunkFrame:-1,-1,0,1;JunkFrame:1,0,0,4;JunkFrame:-2,-1,0,3;JunkFrame:-1,1,0,1;JunkFrame:-1,0,-2,5;JunkFrame:-1,-1,1,6;ForbiddenSkateLeg:2,-2,0,2;ForbiddenSkateLeg:-3,-2,0,2
+JunkFrame:-1,-1,0,1;JunkFrame:1,0,0,4;JunkFrame:-2,-1,0,3;JunkFrame:-1,1,0,1;JunkFrame:-1,0,-2,5;JunkFrame:-1,-1,1,6;ForbiddenSkateLeg:2,-2,0,2;ForbiddenSkateLeg:-3,-2,0,2
+JunkFrame:-1,-1,0,1;JunkFrame:1,0,0,4;JunkFrame:-2,-1,0,3;JunkFrame:-1,1,0,1;JunkFrame:-1,0,-2,5;JunkFrame:-1,-1,1,6;ForbiddenSkateLeg:2,-2,0,2;ForbiddenSkateLeg:-3,-2,0,2
+JunkFrame:-1,-1,0,1;JunkFrame:1,0,0,4;JunkFrame:-2,-1,0,3;JunkFrame:-1,1,0,1;JunkFrame:-1,0,-2,5;JunkFrame:-1,-1,1,6;ForbiddenSkateLeg:2,-2,0,2;ForbiddenSkateLeg:-3,-2,0,2
+JunkFrame:-1,-1,0,1;JunkFrame:1,0,0,4;JunkFrame:-2,-1,0,3;JunkFrame:-1,1,0,1;JunkFrame:-1,0,-2,5;JunkFrame:-1,-1,1,6;ForbiddenSkateLeg:2,-2,0,2;ForbiddenSkateLeg:-3,-2,0,2
