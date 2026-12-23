@@ -137,7 +137,6 @@ function FeaturedScreen.start()
 	actionRow.VerticalAlignment = Enum.VerticalAlignment.Center
 	local heroButton = Ui.button(actions, "", 1)
 	heroButton.TextWrapped = false
-	Ui.pad(heroButton, 18, 0)
 	-- Scarcity: when the deal runs out.
 	local timer = Ui.label(actions, "", 16, Ui.fonts.number)
 	timer.TextScaled = true
