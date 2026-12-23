@@ -8,7 +8,7 @@ MESHES.pop("Glow")
 
 
 # How many triangles the model has that every mech carries.
-PLAIN = 11000
+PLAIN = 14000
 
 
 def build():
@@ -79,7 +79,7 @@ def build():
     lathe("Hardware", [(-9.45, 3.5), (-6.5, 3.15), (-3.4, 2.5), (-3.4, 2.8), (-6.5, 3.4), (-9.45, 3.75)])
     M(-7.2, -6.35, 3.7, 4.75, "Secondary", 48, 0.18)
     M(-4.2, -3.6, 3.1, 3.85, "Accent", 48, 0.12)
-    keyring(p, (0, -8.95, 0), Y, 5.5, 1.1, 1.7, 8, "Accent" if False else "Primary", TAU / 16, 48)
+    keyring(p, (0, -8.95, 0), Y, 5.5, 1.1, 1.7, 8, "Primary", TAU / 16, 48)
     M(-9.8, -9.5, 3.6, 5.1, "Primary", 48, 0.08)
     for i in range(16):
         e, t = E2(TAU * (i + 0.5) / 16)

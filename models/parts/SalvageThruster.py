@@ -15,6 +15,7 @@ def build():
     b = Remake("SalvageThruster", (12, 20, 12), PAINT, MESHES)
     look(b, **MAT)
     p = b.main
+    marks = b.node("keep", soft=0)  # painted numbers, which the game model keeps as they are
     face_ = lambda o, t, u, e: frame(o, t, u) if Vector(t).cross(Vector(u)).dot(Vector(e)) > 0 else frame(o, -Vector(t), u)
     E = lambda a: Vector((math.cos(a), 0, math.sin(a)))
 
@@ -65,7 +66,7 @@ def build():
         0.6,
         holes=((-3.8, 2.1), (-3.8, -2.1), (3.6, -1.1), (3.6, 1.1)),
     )
-    number(p, face_((4.98, 2.1, 0.05), Y, Z, X), "52", 2.5, "Hardware", 12, 0.05)
+    number(marks, face_((4.98, 2.1, 0.05), Y, Z, X), "52", 2.5, "Hardware", 12, 0.05)
     # other side: orange, cut short, on a steel adapter
     f, e = side(math.pi, "Primary")
     donor(p, "Primary", f, box(-4.4, -W, 4.4, W, 0.6), 0.6, 3, 6.2, 1.55, ((-3.7, 2.1), (3.7, -2.1)))

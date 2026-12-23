@@ -16,6 +16,7 @@ def build():
     b = Remake("MilitaryThruster", (12, 20, 12), COL, MESHES)
     look(b, **LOOK)
     p = b.main
+    marks = b.node("keep", soft=0)  # painted numbers, which the game model keeps as they are
     E = lambda a: Vector((math.cos(a), 0, math.sin(a)))
     D = math.pi / 180
     # ---- the mount plate
@@ -78,7 +79,7 @@ def build():
             sf = surf(a, -1.05, -3.6, 1.5, 5.45, 5.55)
             n = sf.to_3x3() @ Vector((0, 0, 1))
             o = sf @ Vector((0, 0, 0.14))
-            stencil(p, FR(o, n, Z if abs(n.z) < 0.5 else X), "05", 1.2)
+            stencil(marks, FR(o, n, Z if abs(n.z) < 0.5 else X), "05", 1.2)
         else:  # top and bottom: a ribbed cover with latches
             ribbed(p, f @ Matrix.Rotation(math.pi / 2, 4, "Z"), 3.8, 2.7, "Secondary", 0.3, 3)
         fg = surf(a, 3.35, 1.8, 4.9, 5.55, 5.0)

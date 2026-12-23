@@ -8,7 +8,7 @@ MESHES.pop("Glow")
 
 
 # How many triangles the model has that every mech carries.
-PLAIN = 11000
+PLAIN = 14000
 
 
 def build():
@@ -16,9 +16,10 @@ def build():
     b = Remake("StreetThruster", (12, 20, 12), STREET, MESHES)
     look3(b)
     p = b.main
+    whole = b.node("keep", soft=0)  # the stripes and the chrome bell, which the game model keeps smooth
 
     def lathe(ch, prof, n=40):
-        tube(p, ch, prof, n)
+        tube(whole, ch, prof, n)
 
     # ---- mount plate: dark square, cobalt face frame, flush bolts in the corners
     def plate(ch, y0, y1, d, c):
@@ -48,11 +49,11 @@ def build():
             for y in (-2.3, 2.1):
                 flush(p, n * 5.05 + Vector((0, y, 0)), n, 0.2)
     for mid in (90, 270):
-        twin(p, COWL, mid, 0.34, y0=-3.15, y1=2.6, w=8.5)
-        twin(p, COWL, mid, 0.34, y0=3.0, y1=4.2, w=8.5)
+        twin(whole, COWL, mid, 0.34, y0=-3.15, y1=2.6, w=8.5)
+        twin(whole, COWL, mid, 0.34, y0=3.0, y1=4.2, w=8.5)
     for s in (1, -1):
         louvres(p, frame((s * 5.0, 0.1, -0.75), (0, s, 0), Z), 4.8, 2.4, 3)
-        twin(p, COWL, 90 - s * 72, 0.34, y0=-3.15, y1=2.6, w=6.0)
+        twin(whole, COWL, 90 - s * 72, 0.34, y0=-3.15, y1=2.6, w=6.0)
     # ---- coil-overs on the four diagonals, from the mount to the rear band
     for k in range(4):
         a = math.radians(45 + 90 * k)
@@ -67,7 +68,6 @@ def build():
         )
     # ---- two side pipes: primaries from the engine into a fat chrome pipe that turns out at the back
     for s in (1, -1):
-        s * 4.9
         ports = [((s * 2.7, y, -1.2), (s * 4.0, y - 0.3, -2.5), (s * 4.55, y - 1.5, -3.4)) for y in (7.2, 5.6, 4.0)]
         header(p, ports, [None] * 3, 0.38)
         spun(p, "Accent", (s * 4.55, 6.6, -3.4), (s * 4.55, -3.6, -3.4), [(0, 0.2), (0.04, 0.7), (0.14, 0.92), (1, 0.95)], 28)
@@ -84,11 +84,11 @@ def build():
     NOZ = [(-5.2, 3.3), (-6.4, 3.55), (-7.6, 3.95), (-8.0, 4.07), (-8.35, 4.18), (-8.6, 4.24), (-9.4, 4.4)]
     for y0, y1, ch in ((-5.2, -7.6, "Accent"), (-7.6, -8.15, "Copper"), (-8.15, -8.5, "Foam"), (-8.5, -9.4, "Accent")):
         prof = (
-            [(y0, rad(NOZ[::-1] if False else [(-y, r) for y, r in NOZ], -y0))]
+            [(y0, rad([(-y, r) for y, r in NOZ], -y0))]
             + [(y, r) for y, r in NOZ if y1 < y < y0]
             + [(y1, rad([(-y, r) for y, r in NOZ], -y1))]
         )
-        tube(p, ch, prof + [(y, r - 0.42) for y, r in reversed(prof)], 48)
+        tube(whole, ch, prof + [(y, r - 0.42) for y, r in reversed(prof)], 48)
     lathe("Accent", [(-10.0, 3.9), (-10.0, 4.3), (-9.75, 4.6), (-9.35, 4.6), (-9.2, 4.3), (-9.3, 3.8), (-9.8, 3.6)], 48)
     for y in (-6.3, -7.3):
         hoop(p, "Detail", y - 0.25, y, rad([(-a, r) for a, r in NOZ], -y) - 0.2, rad([(-a, r) for a, r in NOZ], -y) + 0.16, 0.08, 48)
