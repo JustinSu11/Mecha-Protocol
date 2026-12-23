@@ -12,6 +12,10 @@ local sleepers: { Sleeper } = {}
 local stored: { [string]: any } = {}
 -- How many of the next writes fail, as they do while Roblox has trouble.
 local failures = 0
+-- How many of the next writes are stored, but their answer gets lost, so they look failed.
+local lostAnswers = 0
+-- How many seconds the next write takes.
+local lag = 0
 
 local function sleep(seconds: number?)
 	table.insert(sleepers, { at = now + (seconds or 0.03), thread = coroutine.running() })
@@ -49,9 +53,18 @@ local store = {
 			failures -= 1
 			error("502: API Services rejected the request")
 		end
+		if lag > 0 then
+			local seconds = lag
+			lag = 0
+			sleep(seconds)
+		end
 		local value = change(copy(stored[key]))
 		if value ~= nil then
 			stored[key] = copy(value)
+		end
+		if lostAnswers > 0 then
+			lostAnswers -= 1
+			error("504: The answer took too long")
 		end
 	end,
 }
@@ -209,7 +222,8 @@ assert(visit(1, 0) == 2300, "Someone who left and came back lost their Scrap")
 assert(visit(2, 1) == 2300, "One failed write on leaving lost the Scrap")
 assert(visit(3, 3) == 2300, "A few failed writes on leaving lost the Scrap")
 
--- Someone who comes back to the same server while the old visit still tries to save: the new visit has the save.
+-- Someone who comes back to the same server while the old visit still tries to save: the new visit has the save, with
+-- what the old one earned.
 local server = newServer("Same")
 local player = server.join(4)
 pass(5)
@@ -221,8 +235,70 @@ pass(1)
 server.data.earn(back, 500, 0)
 assert(server.data.store(back), "The new visit can't save")
 pass(20)
-assert(stored.player_4.save.scrap == 500, `The old visit wrote over the new one: {stored.player_4.save.scrap}`)
+assert(stored.player_4.save.scrap == 600, `100 and 500 Scrap became {stored.player_4.save.scrap}`)
 assert(stored.player_4.lock.server == "Same", "The old visit gave the save away")
+
+-- The same when the write of the old visit is slow and not failing.
+player = server.join(5)
+pass(5)
+server.data.earn(player, 100, 0)
+lag = 2
+server.leave(player)
+pass(1)
+back = server.join(5)
+pass(5)
+server.data.earn(back, 500, 0)
+assert(server.data.store(back), "After a slow write the new visit can't save")
+assert(stored.player_5.save.scrap == 600, `After a slow write 100 and 500 Scrap became {stored.player_5.save.scrap}`)
+
+-- Every try on leaving failed. The Scrap is still there for someone who comes back to this server a minute later.
+player = server.join(6)
+pass(5)
+server.data.earn(player, 100, 0)
+failures = 4
+server.leave(player)
+pass(60)
+assert(failures == 0, "The old visit stopped trying too early")
+back = server.join(6)
+pass(1)
+assert(server.data.get(back).scrap == 100, "Scrap that couldn't be stored was lost on coming back")
+server.leave(back)
+pass(1)
+
+-- But not once they have played somewhere else since: that would bring back an old save, with things they spent.
+player = server.join(7)
+pass(5)
+server.data.earn(player, 100, 0)
+failures = 4
+server.leave(player)
+pass(3600)
+local elsewhere = newServer("Elsewhere")
+local guest7 = elsewhere.join(7)
+pass(5)
+elsewhere.data.earn(guest7, 30, 0)
+elsewhere.leave(guest7)
+pass(5)
+back = server.join(7)
+pass(1)
+assert(server.data.get(back).scrap == 30, `An old save came back: {server.data.get(back).scrap}`)
+
+-- Also not when the first answer on coming back gets lost. The second try then finds this server's own lock.
+player = server.join(8)
+pass(5)
+server.data.earn(player, 100, 0)
+failures = 4
+server.leave(player)
+pass(3600)
+local guest8 = elsewhere.join(8)
+pass(5)
+elsewhere.data.earn(guest8, 30, 0)
+elsewhere.leave(guest8)
+pass(5)
+lostAnswers = 1
+back = server.join(8)
+pass(10)
+assert(lostAnswers == 0, "No answer got lost")
+assert(server.data.get(back).scrap == 30, `An old save came back on the second try: {server.data.get(back).scrap}`)
 
 -- A server that shuts down stores everyone, also with trouble on the way, well inside Roblox's 30 seconds.
 server = newServer("Closing")
