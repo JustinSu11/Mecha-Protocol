@@ -10,3 +10,8 @@ from kit.specials import Matrix, Vector, math
 def look(b, **shine):
     """How metallic and how rough each color is in the preview."""
     b.shine = shine
+
+
+def E2(a):
+    """The direction at the angle `a` around the y axis, and the one along that circle."""
+    return Vector((math.cos(a), 0, math.sin(a))), Vector((-math.sin(a), 0, math.cos(a)))

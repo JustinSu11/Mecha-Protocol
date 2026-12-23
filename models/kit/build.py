@@ -388,7 +388,10 @@ def main():
     export(out, "parts", name)
     for o, data in zip(objects, whole, strict=True):
         o.data = data
-    if hasattr(module, "PLAIN") or hasattr(module, "FINE"):
+    if hasattr(module, "PLAIN") and list(LOOKS).index(module.GRADE) < 6:
+        # Tiers 1 to 6 have no effects, so the game never shows a second model of them.
+        pass
+    elif hasattr(module, "PLAIN") or hasattr(module, "FINE"):
         # What each channel looks like close up: its shade, how many triangles it may have, and whether every facet shows.
         for o in objects:
             shades = getattr(module, "FINE", {})

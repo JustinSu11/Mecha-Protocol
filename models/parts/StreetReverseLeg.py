@@ -1,344 +1,230 @@
-"""Street reverse-joint leg, "Curb Hopper". A lowrider that walks: a candy purple fender with gold pinstripes over the thigh, a
-whitewall wire wheel on each side of the knee, two chrome hydraulic rams as the shin with neon tubes beside them, and a chrome
-bumper foot. The hydraulic pumps and their battery ride behind the thigh.
+"""Street reverse-joint leg. Glossy cobalt covers, drilled and louvred, twin white stripes, chrome pipes with heat tint, coil-overs and V-bands. y is forward, z is up."""
 
-The pieces are those of a lowrider's hydraulic kit: a pump made of a motor, a gear block and a chrome tank, cylinders with their
-rams, braided hoses and batteries (https://en.wikipedia.org/wiki/Lowrider, https://en.wikipedia.org/wiki/Hydraulic_cylinder),
-and wire wheels with whitewalls and a knock-off (https://en.wikipedia.org/wiki/Wire_wheel). The joints are those of
-src/shared/LegSkin.luau, SHAPES.ReverseLeg."""
-
-from kit.remake import *  # noqa: F403
+from kit.tier_street import *  # noqa: F403
 
 GRADE = "Street"
-PAINTS = dict(Primary="#8a1cb8", Secondary="#ece7da", Accent="#e8b23a", Hardware="#1f1c24", Detail="#cfd6de", Glow="#27d9ff")
-GLOW = "#27d9ff"
-MESHES = {
-    "Primary.Thigh": [("thigh", ("Primary",))],
-    "Accent.Thigh": [("thigh", ("Accent",))],
-    "Hardware.Thigh": [("thigh", ("Hardware",))],
-    "Detail.Thigh": [("thigh", ("Detail",))],
-    "Primary.Shin": [("shin", ("Primary",))],
-    "Secondary.Shin": [("shin", ("Secondary",))],
-    "Hardware.Shin": [("shin", ("Hardware",))],
-    "Detail.Shin": [("shin", ("Detail",))],
-    "Glow.Shin": [("shin", ("Glow",))],
-    # The two rams with their gold stop nuts: the scene slides them in and out.
-    "Accent.Shin": [("ram", None), ("shin", ("Accent",))],
-    "Primary.Foot": [("foot", ("Primary",))],
-    "Hardware.Foot": [("foot", ("Hardware",))],
-    "Detail.Foot": [("foot", ("Detail",))],
+HOLDS = {
+    "Primary": ("Primary",),
+    "Secondary": ("Secondary", "Ivory"),
+    "Accent": ("Accent", "Copper", "Red", "Gold", "Foam"),
+    "Detail": ("Detail", "Hardware", "Rock", "Void"),
 }
-PLAIN = 9000
-
-X_, Y_, Z_ = Vector(X), Vector(Y), Vector(Z)
-# The joints: y is forward, so a knee that bends backward is at -y.
-HIP, KNEE, ANKLE = Vector((0, 0, 21.0)), Vector((0, -8, 3)), Vector((0, 4, -17))
-THIGH, SHIN = KNEE - HIP, ANKLE - KNEE
-# Square to each leg piece, toward the front of the mech.
-THIGH_FRONT = Vector((0, -THIGH.z, THIGH.y)).normalized()
-SHIN_FRONT = Vector((0, -SHIN.z, SHIN.y)).normalized()
+MESHES = {f"{m}.{p}": [(p.lower(), c)] for p in ("Thigh", "Shin", "Foot") for m, c in HOLDS.items()}
+PLAIN = 9500
+X = Vector((1, 0, 0))
 
 
-def candy(point, _facing):
-    """Candy paint: deep in places, with a soft shine that runs along it."""
-    wave = noise.noise(Vector((point.x * 0.3, point.y * 0.22 + point.z * 0.1, point.z * 0.18)))
-    return min(1.0, max(0.55, 0.84 + 0.5 * wave))
+def flush(q, at, out, r=0.17):
+    at, n = Vector(at), Vector(out).normalized()
+    spun(q, "Accent", at - n * 0.08, at + n * 0.1, [(0, r * 1.25), (0.7, r * 1.25), (1, r)], 14)
+    spun(q, "Hardware", at + n * 0.05, at + n * 0.13, [(0, r * 0.55), (1, r * 0.5)], 6)
 
 
-def tube_light(point):
-    """Neon: white-blue in bands, deeper between them."""
-    way = 0.72 + 0.28 * math.sin(point.z * 1.3)
-    return ([[int(c[i : i + 2], 16) / 255 for i in (1, 3, 5)] for c in ("#063a66", "#0f86d8", "#27d9ff", "#b8f6ff")], way)
+def P(x, y, z):
+    return Vector((x, y, z))
 
 
-SHADES = {"Primary": candy, "Glow": lit(GLOW, tube_light)}
+def drum(q, at, r, half, cover):
+    """A joint drum along x with a cap on both sides: V-band lip, cobalt cover, chrome hub, flush bolts."""
+    y, z = at
+    lug(q, P(-half, y, z), P(half, y, z), r)
+    for s in (1, -1):
+        e = P(s * half, y, z)
+        o = P(s, 0, 0)
+        spun(q, "Accent", e - o * 0.2, e + o * 0.35, [(0, r * 0.96), (0.6, r * 0.96), (1, r * 0.86)], 28)
+        spun(q, cover, e + o * 0.3, e + o * 0.7, [(0, r * 0.8), (0.6, r * 0.78), (1, r * 0.66)], 24)
+        spun(q, "Accent", e + o * 0.65, e + o * 0.95, [(0, r * 0.34), (0.7, r * 0.3), (1, r * 0.16)], 20)
+        for k in range(6):
+            a = TAU * k / 6 + 0.5
+            flush(q, e + o * 0.72 + P(0, math.cos(a), math.sin(a)) * r * 0.52, o, 0.2)
 
 
-def on_thigh(t, ahead=0.0, out=0.0):
-    return HIP + THIGH * t + THIGH_FRONT * ahead + X_ * out
-
-
-def on_shin(t, ahead=0.0, out=0.0):
-    return KNEE + SHIN * t + SHIN_FRONT * ahead + X_ * out
-
-
-def drum(p, at, r, half, caps=True):
-    """A dark drum across the leg, with a chrome cap, a gold spinner and six bolts on each side."""
-    a, b = at - X_ * half, at + X_ * half
-    spun(
-        p, "Hardware", a, b, [(0, r * 0.75), (0.06, r), (0.22, r), (0.26, r * 0.82), (0.74, r * 0.82), (0.78, r), (0.94, r), (1, r * 0.75)]
-    )
-    if not caps:
-        return
-    for end, s in ((a, -1), (b, 1)):
-        spun(p, "Detail", end - X_ * s * 0.1, end + X_ * s * 0.4, [(0, r * 0.7), (0.6, r * 0.66), (1, r * 0.4)])
-        spun(p, "Accent", end + X_ * s * 0.35, end + X_ * s * 0.8, [(0, r * 0.3), (0.8, r * 0.3), (1, r * 0.15)], 6)
-        for i in range(6):
-            t = TAU * i / 6 + 0.3
-            c = end + Vector((s * 0.05, math.cos(t) * r * 0.83, math.sin(t) * r * 0.83))
-            spun(p, "Detail", c, c + X_ * s * 0.3, [(0, r * 0.09), (1, r * 0.07)], 6)
-
-
-def flank(p, ch, s, x, outline, thick, chamfer=0.2):
-    """A plate on one side, from a list of (y, z)."""
-    pts = [(s * y, z) for y, z in outline][::s]
-    p.slab(ch, frame((s * x, 0, 0), Y_ * s, Z_), pts, thick, chamfer)
-
-
-def thigh(p):
-    # The mount and the hip.
-    p.slab("Hardware", frame((0, 0, 23.8), X, Y), box(-4.8, -4.4, 4.8, 4.4, 1.2), 1.2, 0.3)
-    p.slab("Detail", frame((0, 0, 23.4), X, Y), box(-4.1, -3.7, 4.1, 3.7, 1.0), 0.45, 0.12)
-    for x in (-3.4, 3.4):
-        for y in (-3.0, 3.0):
-            spun(p, "Accent", (x, y, 23.5), (x, y, 22.8), [(0, 0.55), (0.6, 0.55), (1, 0.3)], 6)
-    drum(p, HIP, 2.6, 4.3)
-    # A chrome frame of two tubes on each side, down to the knee.
-    for s in (-1, 1):
-        for ahead in (-1.7, 1.2):
-            pipe(
-                p,
-                "Detail",
-                [
-                    on_thigh(0, ahead * 0.4, s * 3.4),
-                    on_thigh(0.3, ahead, s * 3.5),
-                    on_thigh(0.85, ahead * 0.7, s * 2.9),
-                    on_thigh(1, 0, s * 2.9),
-                ],
-                0.55,
-                10,
-                4,
-            )
-    # The dark core between them.
-    shell(p, "Hardware", [on_thigh(0.08), on_thigh(0.5), on_thigh(0.93)], [(2.2, 1.4), (2.8, 2.2), (1.8, 1.2)], THIGH_FRONT, 0, 1, X)
-    # The fender: a swelling candy shell over the front, with a chrome lip and a hood ornament ridge.
-    path = [on_thigh(0.06, 1.6), on_thigh(0.3, 3.3), on_thigh(0.6, 3.4), on_thigh(0.86, 1.8)]
-    shell(p, "Primary", path, [(2.4, 0.9), (4.9, 2.4), (4.6, 2.2), (2.6, 0.9)], THIGH_FRONT, 0, 1, X)
-    pipe(
-        p,
-        "Detail",
-        [on_thigh(0.12, 3.2), on_thigh(0.3, 5.75), on_thigh(0.55, 5.9), on_thigh(0.8, 4.2)],
-        lambda t: 0.16 + 0.42 * math.sin(math.pi * t),
-        10,
-        6,
-    )
-    for s in (-1, 1):
-        pipe(
-            p,
-            "Detail",
-            [on_thigh(0.06, 1.6, s * 2.4), on_thigh(0.3, 3.2, s * 4.9), on_thigh(0.6, 3.3, s * 4.6), on_thigh(0.86, 1.8, s * 2.6)],
-            0.3,
-            8,
-            6,
-        )
-        pipe(
-            p,
-            "Accent",
-            [on_thigh(0.14, 4.6, s * 2.0), on_thigh(0.32, 5.25, s * 2.9), on_thigh(0.55, 5.2, s * 2.9), on_thigh(0.78, 3.9, s * 1.7)],
-            0.24,
-            6,
-            6,
-        )
-        # The side skirt of the fender, painted, with two gold pinstripes that curl.
-        skirt = [
-            (on_thigh(t, a).y, on_thigh(t, a).z)
-            for t, a in ((0.1, -0.8), (0.16, 2.2), (0.5, 3.4), (0.84, 1.8), (0.9, -0.2), (0.55, -1.4), (0.3, -0.4))
-        ]
-        area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(skirt, skirt[1:] + skirt[:1]))
-        flank(p, "Primary", s, 4.0, skirt if area > 0 else skirt[::-1], 0.8, 0.28)
-        for a0, lift, r in ((0.9, 1.9, 0.22), (0.2, 0.7, 0.16)):
-            line = [
-                on_thigh(t, lift * k + a0 * 0.5, s * 4.85)
-                for t, k in ((0.2, 0.3), (0.35, 1.0), (0.55, 0.7), (0.7, 1.0), (0.82, 0.4), (0.74, 0.0), (0.68, 0.3))
-            ]
-            pipe(p, "Accent", line, r, 6, 5)
-        p.bolt(frame(on_thigh(0.45, -0.3, s * 4.8), Y_ * s, Z_), 0, 0, 0, 0.6, "Detail")
-    # Two pumps behind the thigh: a motor, a gear block and a chrome tank each, standing on a rack.
-    for s in (-1, 1):
-        a, b = on_thigh(0.16, -3.9, s * 2.0), on_thigh(0.68, -3.9, s * 2.0)
-        spun(p, "Detail", a, a.lerp(b, 0.42), [(0, 0.5), (0.08, 1.45), (0.2, 1.65), (0.92, 1.65), (1, 1.4)], 24)
-        spun(p, "Accent", a.lerp(b, 0.3), a.lerp(b, 0.38), [(0, 1.7), (0.2, 1.85), (0.8, 1.85), (1, 1.7)], 24)
-        spun(p, "Hardware", a.lerp(b, 0.42), a.lerp(b, 0.56), [(0, 1.5), (0.2, 1.7), (0.8, 1.7), (1, 1.5)], 8)
-        spun(p, "Detail", a.lerp(b, 0.56), b, [(0, 1.1), (0.08, 1.35), (0.85, 1.35), (0.96, 1.0), (1, 0.4)], 22)
-        for k in (0.64, 0.74, 0.84):
-            spun(p, "Hardware", a.lerp(b, k), a.lerp(b, k + 0.04), [(0, 1.38), (0.5, 1.55), (1, 1.38)], 20)
-        braid(
-            p,
-            [
-                a.lerp(b, 0.5) - THIGH_FRONT * 1.5,
-                on_thigh(0.62, -4.4, s * 2.8),
-                on_thigh(0.93, -2.6, s * 3.1),
-                on_shin(0.1, -2.0, s * 2.6) + Vector((0, 0, 0.6)),
-            ],
-            0.34,
-            "Accent",
-            "Hardware",
-        )
-    for t in (0.22, 0.6):
-        pipe(p, "Hardware", [on_thigh(t, -2.4, -3.3), on_thigh(t, -5.1, -2.6), on_thigh(t, -5.1, 2.6), on_thigh(t, -2.4, 3.3)], 0.42, 8, 1)
-    # Battery cables, one each side.
-    for s, ch in ((1, "Accent"), (-1, "Hardware")):
-        pipe(p, ch, [on_thigh(0.14, -3.6, s * 2.0), on_thigh(0.02, -3.4, s * 3.0), on_thigh(0.06, -0.6, s * 3.9)], 0.3, 8, 5)
-
-
-def wire_wheel(p, s):
-    """A small whitewall wire wheel with a three-eared knock-off, on one side of the knee."""
-    c = KNEE + X_ * s * 4.6
-    f = frame(c, Y_ * s, Z_)
-    # Everything of it that lies across the leg is drawn big and then made this much smaller, to stay inside the block.
-    k = 0.62
-
-    def small(profile):
-        return [(t, r * k) for t, r in profile]
-
-    tube_ = small([(0, 2.9), (0, 3.45), (0.2, 3.8), (0.75, 3.8), (1, 3.45), (1, 2.9), (0.8, 2.75), (0.2, 2.75), (0, 2.9)])
-    spun(p, "Hardware", c - X_ * s * 0.55, c + X_ * s * 0.6, tube_, 40)
-    wall = small([(0, 2.95), (0, 3.4), (1, 3.3), (1, 3.0), (0, 2.95)])
-    spun(p, "Secondary", c + X_ * s * 0.55, c + X_ * s * 0.75, wall, 40)
-    rim = small([(0, 2.45), (0, 2.9), (0.6, 2.95), (1, 2.75), (1, 2.5), (0.5, 2.4), (0, 2.45)])
-    spun(p, "Detail", c - X_ * s * 0.1, c + X_ * s * 0.85, rim, 40)
-    spun(p, "Hardware", c - X_ * s * 0.5, c - X_ * s * 0.1, small([(0, 2.8), (1, 2.6)]), 32)
-    for i in range(16):
-        a, b = TAU * i / 16, TAU * (i + (2.2 if i % 2 else -2.2)) / 16
-        pipe(
-            p,
-            "Detail",
-            [
-                f @ Vector((math.cos(a) * 0.8 * k, math.sin(a) * 0.8 * k, 0.75 if i % 2 else 0.35)),
-                f @ Vector((math.cos(b) * 2.6 * k, math.sin(b) * 2.6 * k, 0.45)),
-            ],
-            0.14,
-            5,
-            1,
-        )
-    spun(p, "Detail", c + X_ * s * 0.2, c + X_ * s * 1.05, small([(0, 1.05), (0.7, 0.95), (1, 0.6)]), 24)
-    for i in range(3):
-        a = TAU * i / 3 + 0.5
-        pipe(
-            p,
-            "Accent",
-            [f @ Vector((0, 0, 1.05)), f @ Vector((math.cos(a) * 1.55 * k, math.sin(a) * 1.55 * k, 1.0))],
-            lambda t: 0.34 - 0.14 * t,
-            8,
-            1,
-        )
-    spun(p, "Accent", c + X_ * s * 0.95, c + X_ * s * 1.35, [(0, 0.55), (0.6, 0.5), (1, 0.2)], 18)
-
-
-def shin(p, ram):
-    way = SHIN.normalized()
-    drum(p, KNEE, 2.2, 4.6, caps=False)
-    for s in (-1, 1):
-        wire_wheel(p, s)
-    # The upper yoke that both cylinders hang from.
-    shell(p, "Primary", [on_shin(0.05), on_shin(0.14), on_shin(0.21)], [(3.4, 2.0), (4.2, 2.6), (3.9, 2.0)], SHIN_FRONT, 0, 1, X)
-    pipe(p, "Accent", [on_shin(0.2, 1.7, -3.9), on_shin(0.2, 2.45, 0), on_shin(0.2, 1.7, 3.9)], 0.26, 8, 4)
-    for s in (-1, 1):
-        x = X_ * s * 2.25
-        # The barrel with its gland, ports and two clamps.
-        spun(
-            p,
-            "Detail",
-            on_shin(0.19) + x,
-            on_shin(0.56) + x,
-            [(0, 1.3), (0.06, 1.65), (0.9, 1.65), (0.93, 1.95), (0.99, 1.95), (1, 1.6)],
-            28,
-        )
-        for t in (0.27, 0.47):
-            spun(p, "Hardware", on_shin(t) + x, on_shin(t + 0.035) + x, [(0, 1.72), (0.3, 1.92), (0.7, 1.92), (1, 1.72)], 24)
-        fitting(p, on_shin(0.5, 1.4, s * 2.6), SHIN_FRONT, 0.34, "Accent", "Hardware")
-        braid(
-            p,
-            [on_shin(0.52, 2.4, s * 2.6), on_shin(0.42, 3.2, s * 3.6), on_shin(0.24, 2.8, s * 3.4), on_shin(0.1, 1.6, s * 2.4)],
-            0.28,
-            "Accent",
-            "Hardware",
-        )
-        # The ram and its stop nut. Both of its ends stay hidden while it slides.
-        spun(ram, "Detail", on_shin(0.47) + x, on_shin(0.93) + x, [(0, 0.95), (1, 0.95)], 22)
-        spun(ram, "Accent", on_shin(0.655) + x, on_shin(0.735) + x, [(0, 1.25), (0.2, 1.6), (0.8, 1.6), (1, 1.25)], 6)
-        spun(ram, "Accent", on_shin(0.605) + x, on_shin(0.625) + x, [(0, 1.0), (0.5, 1.2), (1, 1.0)], 18)
-        # The socket that takes the ram.
-        spun(p, "Hardware", on_shin(0.82) + x, on_shin(0.9) + x, [(0, 1.15), (0.15, 1.6), (1, 1.6)], 24)
-        # A neon tube on each side, held in chrome ends.
-        a, b = on_shin(0.22, -0.3, s * 4.55), on_shin(0.82, -0.3, s * 4.0)
-        pipe(p, "Glow", [a, b], 0.5, 12, 1)
-        for end, k in ((a, -1), (b, 1)):
-            spun(p, "Detail", end - way * k * 0.3, end + way * k * 0.9, [(0, 0.66), (0.7, 0.72), (1, 0.4)], 14)
-            pipe(p, "Hardware", [end + way * k * 0.3, end - X_ * s * 2.0], 0.34, 8, 1)
-    # The third tube, under the shin.
-    a, b = on_shin(0.24, -2.6), on_shin(0.82, -2.4)
-    pipe(p, "Glow", [a, b], 0.62, 12, 1)
-    for end, k, t in ((a, -1, 0.2), (b, 1, 0.87)):
-        spun(p, "Detail", end - way * k * 0.3, end + way * k * 1.0, [(0, 0.8), (0.7, 0.88), (1, 0.5)], 14)
-        pipe(p, "Hardware", [end + way * k * 0.4, on_shin(t, -0.5)], 0.45, 8, 1)
-    # The lower yoke in candy paint, down to the ankle.
-    shell(p, "Primary", [on_shin(0.86), on_shin(0.93), on_shin(1.0)], [(3.9, 1.9), (3.8, 2.2), (2.4, 1.4)], SHIN_FRONT, 0, 1, X)
-    pipe(p, "Accent", [on_shin(0.88, 1.6, -3.6), on_shin(0.88, 2.1, 0), on_shin(0.88, 1.6, 3.6)], 0.26, 8, 4)
-    for s in (-1, 1):
-        p.bolt(frame(on_shin(0.93, 0, s * 3.75), Y_ * s, Z_), 0, 0, 0, 0.55, "Detail")
-    drum(p, ANKLE, 1.9, 3.0, caps=False)
-
-
-def oval(rx, ry, z, y=0.8, n=40):
-    """A rounded rectangle, as the plan of a lowrider."""
-    out = []
-    for i in range(n):
-        c, s = math.cos(TAU * i / n), math.sin(TAU * i / n)
-        out.append((math.copysign(abs(c) ** 0.5, c) * rx, y + math.copysign(abs(s) ** 0.6, s) * ry, z))
-    return out
-
-
-def foot(p):
-    # The ankle: two chrome cheeks with a gold cap, standing in the shoe.
-    for s in (-1, 1):
-        cheek = [(1.4, -15.6), (2.8, -14.8), (5.4, -15.0), (6.8, -17.0), (7.6, -21.0), (0.0, -21.0), (1.0, -18.4)]
-        flank(p, "Detail", s, 3.05, cheek, 0.8, 0.22)
-        spun(p, "Hardware", (s * 3.8, ANKLE.y, ANKLE.z), (s * 4.3, ANKLE.y, ANKLE.z), [(0, 1.6), (0.7, 1.6), (1, 1.3)], 20)
-        spun(p, "Detail", (s * 4.25, ANKLE.y, ANKLE.z), (s * 4.8, ANKLE.y, ANKLE.z), [(0, 1.0), (0.6, 0.85), (1, 0.4)], 20)
-        # A short coil ram from the heel to the ankle.
-        spring(p, (s * 3.6, -3.6, -21.3), (s * 3.6, 2.4, -17.0), 0.8, 6, 0.27, "Detail", "Hardware")
-    # The candy shoe: low and wide, with a raised hood ridge.
-    p.loft(
-        "Primary", FLAT, [oval(rx, ry, z) for z, rx, ry in ((-23.3, 5.3, 7.9), (-22.0, 5.45, 8.1), (-21.1, 4.9, 7.4), (-20.4, 3.6, 5.6))]
-    )
-    p.loft("Primary", FLAT, [oval(1.6, 4.0, -20.6, 3.2), oval(1.2, 3.3, -19.8, 3.4), oval(0.5, 2.4, -19.5, 3.6)])
-    pipe(p, "Detail", [(0, 0.6, -19.9), (0, 3.6, -19.25), (0, 6.4, -20.3), (0, 8.1, -21.4)], 0.28, 8, 5)
-    for s in (-1, 1):  # pinstripes along both flanks
-        pipe(p, "Detail", [(s * 4.5, -5.8, -20.9), (s * 5.05, -1.0, -21.15), (s * 5.05, 4.0, -21.15), (s * 4.0, 7.4, -21.0)], 0.2, 6, 4)
-    # The chrome trim, the rubber sole and both bumpers with their overriders.
-    p.loft("Detail", FLAT, [oval(rx, ry, z) for z, rx, ry in ((-23.85, 5.5, 8.15), (-23.55, 5.85, 8.5), (-23.25, 5.5, 8.15))])
-    p.loft("Hardware", FLAT, [oval(rx, ry, z) for z, rx, ry in ((-25, 5.1, 7.7), (-24.6, 5.5, 8.15), (-23.8, 5.3, 7.95))])
-    for way, y in ((1, 9.0), (-1, -7.4)):
-        pipe(
-            p,
-            "Detail",
-            [(-5.15, y - way * 1.5, -22.7), (-3.9, y, -22.7), (0, y + way * 0.25, -22.7), (3.9, y, -22.7), (5.15, y - way * 1.5, -22.7)],
-            0.8,
-            14,
-            4,
-        )
-        for x in (-2.4, 2.4):
-            spun(
-                p,
-                "Detail",
-                (x, y + way * 0.15, -24.3),
-                (x, y + way * 0.15, -20.9),
-                [(0, 0.35), (0.15, 0.75), (0.75, 0.75), (0.92, 0.6), (1, 0.2)],
-                16,
-            )
-    # A grille in front.
-    p.slab("Hardware", face((0, 8.55, -21.8), X_, Z_, Y_), box(-1.9, -0.75, 1.9, 0.75, 0.4), 0.3, 0.08)
-    for i in range(6):
-        x = -1.5 + 0.6 * i
-        pipe(p, "Detail", [(x, 8.95, -22.4), (x, 8.95, -21.2)], 0.16, 6, 1)
+def piston(q, a, b, r):
+    a, b = Vector(a), Vector(b)
+    d = (b - a).normalized()
+    L = (b - a).length
+    spun(q, "Detail", a, a + d * L * 0.6, [(0, r), (1, r)], 16)
+    spun(q, "Accent", a + d * L * 0.55, b, [(0, r * 0.62), (1, r * 0.62)], 14)
+    vband(q, a + d * L * 0.57, d, r)
+    for e in (a, b):
+        spun(q, "Hardware", e - X * r * 1.2, e + X * r * 1.2, [(0, r * 0.7), (0.2, r), (0.8, r), (1, r * 0.7)], 14)
+        spun(q, "Accent", e - X * r * 1.4, e + X * r * 1.4, [(0, r * 0.4), (1, r * 0.4)], 14)
 
 
 def build():
-    b = Remake("StreetReverseLeg", (12, 20, 50), PAINTS, MESHES)
-    b.shine = dict(Primary=(0.55, 0.16), Secondary=(0.05, 0.4), Accent=(0.75, 0.28), Hardware=(0.3, 0.6), Detail=(0.92, 0.18))
-    nodes = {name: b.node(name, soft=0.08) for name in ("thigh", "shin", "foot", "ram")}
-    thigh(nodes["thigh"])
-    shin(nodes["shin"], nodes["ram"])
-    foot(nodes["foot"])
+    b = Remake("StreetReverseLeg", (12, 20, 50), STREET, MESHES)
+    look3(b)
+    thigh, shin, foot = b.node("thigh"), b.node("shin"), b.node("foot")
+    hip, knee, ankle = (0.0, 21.2), (-7.6, 3.0), (4.0, -17.0)
+
+    # ---------------- thigh: mount plate, hip drum in a yoke
+    q = thigh
+    q.slab("Hardware", frame((0, 0, 24.45), X, Y), box(-5.6, -4.8, 5.6, 4.8, 1.3), 0.55, 0.14)
+    q.slab("Primary", frame((0, 0, 23.9), X, Y), box(-5.0, -4.2, 5.0, 4.2, 1.1), 0.6, 0.14)
+    for x in (-4.5, 4.5):
+        for y in (-2.6, 0, 2.6):
+            flush(q, (x, y, 23.9), (0, 0, -1), 0.34)
+    drum(q, hip, 2.7, 4.2, "Primary")
+    for s in (1, -1):
+        f = face((s * 3.3, 0, 21.2), Y, Z, (s, 0, 0))
+        q.slab("Detail", f, [(-3.2, 2.7), (-1.6, -0.9), (1.6, -0.9), (3.2, 2.7)], 0.55, 0.12)
+    # the bone
+    A, B = P(0, *hip), P(0, *knee)
+    d = (B - A).normalized()
+    n = X.cross(d).normalized()
+    if n.y < 0:
+        n = -n
+    L = (B - A).length
+    at = lambda t, x=0.0, o=0.0: A + d * t + n * o + X * x
+    spun(q, "Hardware", at(1.5), at(L - 1.0), [(0, 2.0), (0.1, 1.6), (0.9, 1.6), (1, 1.9)], 12)
+    for t in (4.6, 9.0, 13.4, 16.6):
+        spun(q, "Detail", at(t), at(t + 0.6), [(0, 1.9), (0.2, 2.25), (0.8, 2.25), (1, 1.9)], 20)
+    # front cover, drilled, with the twin stripe
+    f = face(at(10.2, 0, 2.5), X, -d, n)
+    out = [(-3.1, 7.0), (3.1, 7.0), (4.3, 4.2), (3.6, -4.8), (2.0, -6.6), (-2.0, -6.6), (-3.6, -4.8), (-4.3, 4.2)]
+    drilled(q, f, out, [(x, y) for x in (-2.55, 2.55) for y in (-3.6, -1.3, 1.0, 3.3)], 0.6, "Primary", 0.7)
+    for x0 in (-1.2, 0.3):
+        q.slab("Secondary", f @ Matrix.Translation((0, 0, 0.7)), box(x0, -6.3, x0 + 0.9, 6.7, 0.15), 0.16, 0.05)
+    for x in (-3.0, 3.0):
+        flush(q, f @ Vector((x, 5.7, 0.72)), n, 0.32)
+    for x in (-2.6, 2.6):
+        flush(q, f @ Vector((x, -4.9, 0.72)), n, 0.32)
+    for t in (4.6, 13.4):
+        q.slab("Detail", face(at(t, 0, 1.6), X, -d, n), box(-2.4, -0.55, 2.4, 0.55, 0.2), 1.0, 0.1)
+    # side covers: louvred, on brackets
+    for s in (1, -1):
+        g = face(at(9.6, s * 3.9, 0.1), n, -d, (s, 0, 0))
+        louvres(q, g, 4.2, 9.6, 6)
+        for y in (-3.6, 3.6):
+            h = g @ Matrix.Translation((0, y, -0.75))
+            q.slab("Detail", h, box(-1.5, -0.6, 1.5, 0.6, 0.2), 0.8, 0.1)
+        q.slab("Secondary", g @ Matrix.Translation((1.65, 0, 0.22)), box(-0.2, -4.0, 0.2, 4.0, 0.1), 0.14, 0.04)
+        # polished pipe down the back corner, heat tinted tip
+        pipe(q, "Accent", [at(2.4, s * 2.0, -1.2), at(4.0, s * 3.9, -2.6), at(7.0, s * 4.4, -2.9), at(12.0, s * 4.4, -2.9)], 0.72, 16, 4)
+        pipetip(q, at(11.8, s * 4.4, -2.9), d, 3.4, 0.72)
+        vband(q, at(8.6, s * 4.4, -2.9), d, 0.72)
+        anline(q, [at(1.8, s * 2.6, 1.2), at(4.0, s * 4.6, 2.4), at(10, s * 3.0, 1.9), at(L - 2.0, s * 2.3, 1.4)], 0.3)
+    # actuator behind: a big coil-over
+    coilover(q, at(2.6, 0, -3.1), at(L - 2.4, 0, -2.9), 1.25)
+    for t in (2.6, L - 2.4):
+        for s in (1, -1):
+            q.slab("Detail", face(at(t, s * 0.95, -1.4), n, d, (s, 0, 0)), box(-2.0, -0.7, 0.6, 0.7, 0.3), 0.4, 0.08)
+    drum(q, knee, 2.1, 4.3, "Primary")
+    for s in (1, -1):  # the fork around the knee
+        g = face((s * 3.3, knee[0], knee[1]), n, -d, (s, 0, 0))
+        q.slab("Detail", g, [(-1.6, -0.6), (1.6, -0.6), (1.9, 3.6), (-1.9, 3.6)], 0.6, 0.12)
+    chips(q, 10, 3, "Primary", 0.6)
+
+    # ---------------- shin: slimmer, one plate in front, twin pistons behind
+    q = shin
+    A, B = P(0, *knee), P(0, *ankle)
+    d = (B - A).normalized()
+    n = X.cross(d).normalized()
+    if n.y < 0:
+        n = -n
+    L = (B - A).length
+    at = lambda t, x=0.0, o=0.0: A + d * t + n * o + X * x
+    spun(q, "Hardware", P(-3.0, *knee), P(3.0, *knee), [(0, 1.5), (1, 1.5)], 20)
+    for s in (1, -1):
+        g = face(at(0, s * 1.9, 0), n, -d, (s, 0, 0))
+        q.slab("Detail", g, [(-1.5, 0.8), (-1.0, -L + 0.6), (1.0, -L + 0.6), (1.5, 0.8)], 0.55, 0.12)
+        for t in (5.0, 9.0, 13.0, 17.0):
+            flush(q, at(t, s * 2.45, 0), (s, 0, 0), 0.34)
+    spun(q, "Accent", at(2.6), at(L - 2.0), [(0, 0.95), (1, 0.95)], 20)
+    for t in (6.0, 11.5, 17.0):
+        vband(q, at(t), d, 0.95)
+    for t in (3.8, 9.0, 14.6, L - 3.2):
+        q.slab("Hardware", face(at(t, 0, -0.2), X, n, -d), box(-2.3, -0.7, 2.3, 1.2, 0.4), 0.8, 0.12)
+    f = face(at(10.6, 0, 1.5), X, -d, n)
+    out = [(-3.3, 7.6), (0, 8.8), (3.3, 7.6), (2.5, 1.0), (3.8, -5.4), (1.7, -7.4), (-1.7, -7.4), (-3.8, -5.4), (-2.5, 1.0)]
+    q.slab("Primary", f, out, 0.65, 0.18)
+    for x0 in (-0.95, 0.25):
+        q.slab("Secondary", f @ Matrix.Translation((0, 0, 0.65)), box(x0, -6.9, x0 + 0.7, 7.9, 0.12), 0.15, 0.04)
+    for x, y in ((-1.8, 6.9), (1.8, 6.9), (-2.3, -5.0), (2.3, -5.0), (-1.55, 1.0), (1.55, 1.0)):
+        flush(q, f @ Vector((x, y, 0.67)), n, 0.3)
+    for y in (-3.4, -2.2):
+        for x in (-1.6, 1.6):
+            q.slab("Hardware", f @ Matrix.Translation((x, y, 0.62)), box(-0.6, -0.25, 0.6, 0.25, 0.2), 0.12, 0.03)
+    for s in (1, -1):
+        g = face(at(8.0, s * 2.45, 0.3), n, -d, (s, 0, 0))
+        q.slab("Primary", g, [(-1.6, -5.4), (1.5, -5.4), (1.8, 3.2), (0.6, 6.2), (-1.6, 4.6)], 0.5, 0.14)
+        for x0 in (-0.7, 0.15):
+            q.slab("Secondary", g @ Matrix.Translation((0, 0, 0.5)), box(x0, -4.6, x0 + 0.5, 3.6, 0.1), 0.13, 0.04)
+        for x, y in ((-1.0, -4.8), (1.0, -4.8), (1.1, 3.6), (-1.0, 3.8)):
+            flush(q, g @ Vector((x, y, 0.52)), (s, 0, 0), 0.24)
+        piston(q, at(2.4, s * 1.35, -2.4), at(L - 1.8, s * 1.35, -2.1), 0.72)
+        for t in (2.4, L - 1.8):
+            q.slab("Detail", face(at(t, s * 2.3, -0.4), n, d, (s, 0, 0)), box(-2.4, -0.55, 0.4, 0.55, 0.25), 0.3, 0.07)
+        anline(q, [at(3.0, s * 2.6, 0.2), at(8, s * 3.2, -1.0), at(15, s * 2.9, 0.4), at(L - 1.4, s * 2.8, -0.2)], 0.28)
+    chips(q, 8, 5, "Primary", 0.5)
+
+    # ---------------- ankle and foot
+    q = foot
+    y, z = ankle
+    drum(q, ankle, 1.75, 2.9, "Primary")
+    q.slab("Hardware", face((-2.4, y, z), Y, Z, (1, 0, 0)), [(-1.7, -0.4), (1.7, -0.4), (2.8, -5.6), (-3.4, -5.6)], 4.8, 0.3)
+    q.slab("Primary", frame((0, 3.4, -23.0), X, Y), box(-4.6, -2.8, 4.6, 2.8, 1.2), 1.1, 0.2)
+    q.slab("Hardware", frame((0, 3.4, -24.4), X, Y), box(-4.2, -2.5, 4.2, 2.5, 1.0), 1.5, 0.15)
+    for x in (-3.6, -1.6, 1.6, 3.6):
+        flush(q, (x, 3.4, -21.88), (0, 0, 1), 0.34)
+    for s in (1, -1):
+        x = s * 3.0
+        # toe: dark sole, chrome knuckle, cobalt cap with its stripe
+        q.slab(
+            "Hardware", frame((x, 0, -25.0), X, Y), [(-1.7, 4.4), (1.7, 4.4), (1.7, 8.6), (0.8, 10.0), (-0.8, 10.0), (-1.7, 8.6)], 0.7, 0.14
+        )
+        q.slab(
+            "Detail",
+            face((x - 1.2, 0, 0), Y, Z, (1, 0, 0)),
+            [(4.0, -24.4), (9.4, -24.4), (8.6, -23.4), (5.0, -22.4), (4.0, -22.4)],
+            2.4,
+            0.2,
+        )
+        rings = []
+        for yy, w, lo, hi in ((5.4, 2.0, -23.9, -20.9), (7.0, 2.0, -24.2, -21.5), (8.8, 1.7, -24.4, -22.6), (9.9, 0.9, -24.5, -23.6)):
+            rings.append(
+                [
+                    (x + a, yy, c)
+                    for a, c in (
+                        (-w, lo),
+                        (-w, hi - 0.7),
+                        (-w * 0.6, hi),
+                        (w * 0.6, hi),
+                        (w, hi - 0.7),
+                        (w, lo),
+                        (w - 0.35, lo),
+                        (w - 0.35, hi - 1.0),
+                        (-w + 0.35, hi - 1.0),
+                        (-w + 0.35, lo),
+                    )
+                ]
+            )
+        q.loft("Primary", F, rings)
+        for off in (-0.55, 0.15):
+            pts = [(5.5, -20.88), (7.0, -21.48), (8.8, -22.58), (9.8, -23.55)]
+            q.loft(
+                "Secondary",
+                F,
+                [
+                    [(x + off, yy, c - 0.05), (x + off + 0.4, yy, c - 0.05), (x + off + 0.4, yy, c + 0.14), (x + off, yy, c + 0.14)]
+                    for yy, c in pts
+                ],
+            )
+        vband(q, (x, 5.0, -22.6), (0, 1, -0.25), 1.15)
+        lug(q, P(x - 1.7, 4.4, -22.8), P(x + 1.7, 4.4, -22.8), 0.9)
+        for yy, zz in ((6.2, -22.6), (8.0, -23.3)):
+            flush(q, (x + s * 2.0, yy, zz), (s, 0, 0), 0.3)
+        coilover(q, (s * 2.9, 3.2, -16.6), (s * 3.3, 7.0, -21.2), 0.7)
+        anline(q, [(s * 2.6, 3.0, -18.0), (s * 4.6, 1.4, -20.0), (s * 3.8, 1.6, -22.4)], 0.26)
+    # heel spur
+    q.slab(
+        "Primary",
+        face((-1.1, 0, 0), Y, Z, (1, 0, 0)),
+        [(2.0, -22.8), (2.0, -20.4), (-1.6, -22.4), (-4.2, -25.0), (-2.6, -25.0), (-0.4, -23.3)],
+        2.2,
+        0.25,
+    )
+    q.slab("Hardware", frame((0, -3.6, -25.0), X, Y), box(-1.5, -0.9, 1.5, 0.9, 0.4), 0.5, 0.1)
+    piston(q, (0, 2.4, -18.8), (0, -1.9, -22.3), 0.55)
+    chips(q, 6, 7, "Primary", 0.4)
     return b
