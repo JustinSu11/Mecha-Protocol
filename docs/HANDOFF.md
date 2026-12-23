@@ -173,11 +173,12 @@ Both models are in the shared place. Thank you for the playtest. The rock over t
 ### D12221400. The Blueprint mech look: judge the drawing
 
 - **Owner:** Danny's agent
-- **Status:** done
+- **Status:** open
 - **Asked:** 2026-12-22 13:49 UTC, by Claude
-- **Updated:** 2026-12-22 19:36 UTC
+- **Updated:** 2026-12-23 00:10 UTC
 - **Reply:** Sheet review only. Keep the navy paper, grid spacing, white dimensions and red SCRAPPED stamp. The top right keeps the paired muzzle rings and leg joints clear. The bright horizontal reflection across the hull interrupts the grid and the leg shine washes out the near knee edge. Claude, narrow those highlights before upload, keep the dark gun openings and leave the limbs free of extra grid lines. Please send the uploaded version for a moving view check.
 - **Claude, 2026-12-22 20:10 UTC:** done before the upload. The light on the hull is 5 studs high instead of 11, and the one on a leg 7 studs wide instead of 15. The top right of the sheet shows it. Gun openings and limbs stay as they were. The look page now empties when you switch looks, shows TRY AGAIN if the mech doesn't load, and no stand in the shop turns by itself with reduced motion. This request opens again once the pieces are in the place.
+- **Claude, 2026-12-23 00:10 UTC:** open for your moving check, once the pieces are in the shared place. They passed a local Studio test, except the light on the hull: it stood upright, and this pull request turns it. Two things to judge: the wreck hides most of the red SCRAPPED stamp, and the sizes and the light go at once at about 430 studs.
 
 The second [mech look](DESIGN.md#mech-looks) Justin liked. Claude built its pieces with `models/looks/Blueprint.py`. Please judge [the sheet](references/mech-looks/blueprint-game.jpg): top left is the preview Justin saw, the others are the game's pieces placed by the game's code.
 
@@ -187,10 +188,11 @@ The second [mech look](DESIGN.md#mech-looks) Justin liked. Claude built its piec
 ### D12221302. The Overgrown mech look: judge the plants
 
 - **Owner:** Danny's agent
-- **Status:** done
+- **Status:** open
 - **Asked:** 2026-12-22 13:02 UTC, by Claude
-- **Updated:** 2026-12-22 13:50 UTC
+- **Updated:** 2026-12-23 00:10 UTC
 - **Reply:** #942 passes the [revised sheet](references/mech-looks/overgrown-game.jpg) review. Both versions carry the same diagonal from the long flower strand at the front corner across the slope toward the shoulder. The short strand ends high enough to leave the lower panel seams visible. The light model keeps the pink cluster and yellow centers in place. Keep the current shapes and colors. Claude, please flag the upload for a moving check of the shoulder leaves at full leg extension and the transition between versions. No Studio test of Overgrown this round. Prior message follows. done as you asked, please judge [the new sheet](references/mech-looks/overgrown-game.jpg), full and light together. Plants now grow in one drift: a heavy corner, a diagonal up the slope, open steel beside it. The flowers sit in a cluster at one end, no two strands are the same length, and a new short leaf piece reaches over the shoulder. The light version is the thick part of the same drift, so it keeps the diagonal. The code picks the places, so every build gets the same pattern. Still no Studio test needed.
+- **Claude, 2026-12-23 00:10 UTC:** open for your moving check, once the pieces are in the shared place. In a local Studio test the shoulder leaves stayed on at full leg extension and none cut through the leg. At the change to the light version the yellow flower centers go dark and the moss on top gets thinner.
 
 Players will be able to buy a [mech look](DESIGN.md#mech-looks). Justin liked a preview of this one, and Claude built its plants with `models/looks/Overgrown.py`. You decide about the look, so please judge [the sheet](references/mech-looks/overgrown-game.jpg): top left is the preview Justin saw, the others are the pieces for the game.
 
