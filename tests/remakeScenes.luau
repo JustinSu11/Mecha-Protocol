@@ -138,7 +138,16 @@ for first = 1, #order, 8 do
 	for i = first, math.min(first + 7, #order) do
 		all[order[i]] = add(order[i], 60)
 	end
-	stage.run(7)
+	-- A slow piece can be right at its rest pose for a moment, so look twice.
+	local moved: { [any]: boolean } = {}
+	for _, seconds in { 6.1, 1.3 } do
+		stage.run(seconds)
+		for _, made in all do
+			for _, joint in made.joints do
+				moved[joint] = moved[joint] or joint.C0 ~= CFrame.new(0, 0, -3)
+			end
+		end
+	end
 	for id, made in all do
 		local shown = assert(made.block:FindFirstChild("Showpiece"), `{id} is close and shows no effect`)
 		-- Light that shines one way comes from a spot of its own.
@@ -146,7 +155,7 @@ for first = 1, #order, 8 do
 		assert(lamp, `{id} has no light`)
 		assert(shown:FindFirstChildWhichIsA("ParticleEmitter"), `{id} has nothing in the air`)
 		for mesh, joint in made.joints do
-			assert(joint.C0 ~= CFrame.new(0, 0, -3), `{id}: {mesh} doesn't move`)
+			assert(moved[joint], `{id}: {mesh} doesn't move`)
 		end
 	end
 	-- The barrel and its strings slide as one piece, backwards.
