@@ -70,6 +70,8 @@ type Shown = {
 	glow: number?,
 	-- How see-through the part is on this device, from 0 to 1.
 	hidden: number,
+	-- How many small pieces the model had when this began.
+	fine: number,
 }
 -- The two ends of a band, and where each is while nothing moves.
 type Band = { look: ShowpieceKit.Band, made: Beam, ends: { Attachment }, rests: { CFrame } }
@@ -267,6 +269,12 @@ local function isDown(piece: Shown): boolean
 	return name ~= nil and piece.mech:GetAttribute("Armed") == true and piece.mech:GetAttribute(name) == 0
 end
 
+-- src/client/LightSkins.luau takes the small pieces off distant mechs, and puts them back when they come closer.
+local function finePieces(skin: Model): number
+	local folder = skin:FindFirstChild("Detail")
+	return if folder then #folder:GetChildren() else 0
+end
+
 -- The meshes of a plain model that turn or slide. PartBlock gives each one a joint of its own.
 local function looseOf(scene: ShowpieceKit.Scene, skin: Model): { Loose }
 	local found: { Loose } = {}
@@ -459,6 +467,7 @@ local function build(
 		colors = colors,
 		drawn = 0,
 		hidden = 0,
+		fine = finePieces(near.skin),
 	}
 end
 
@@ -599,7 +608,9 @@ local function refresh(mechs: Instance)
 	local wanted = Showpieces.near(mechs)
 	for block, piece in table.clone(shown) do
 		local want = wanted[block]
-		if not want or want.isLight ~= piece.isLight or want.skin ~= piece.skin then
+		-- Small pieces that came back stand still until the effect starts over with them.
+		local isSame = want and want.isLight == piece.isLight and want.skin == piece.skin
+		if not isSame or finePieces(piece.skin) ~= piece.fine then
 			remove(block)
 		end
 	end
