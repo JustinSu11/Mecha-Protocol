@@ -155,13 +155,13 @@ warlord.lines = {
 }
 warlord.lamps = { { at = { 0, 0, 11.5 }, color = "warm", reach = 16, bright = 4.5, beats = true } }
 
--- Falling Star: the meteorite turns in its claw (HaloA), the white heat in its cracks throbs, and a tail of fire with sparks and a
--- little smoke blows out through the heat shields.
-local STAR = { 0, 0, -0.6 }
+-- Falling Star: the meteorite turns in its iron claw (HaloA), the heat in its cracks throbs, and one thick tail of fire with
+-- embers and smoke blows out of the iron bell.
+local STAR = { 0, 0, -1.1 }
 local extinction = scene("ExtinctionThruster", {
-	hot = { 255, 232, 196 },
-	warm = { 255, 140, 36 },
-	core = { 228, 62, 8 },
+	hot = { 255, 226, 170 },
+	warm = { 255, 128, 28 },
+	core = { 214, 52, 6 },
 	smoke = { 82, 66, 60 },
 }, function(_, now)
 	return 0, 0, 0, 0, 0, turns(now, 4)
@@ -171,21 +171,85 @@ end)
 extinction.bones = { HaloA = { at = STAR } }
 extinction.meshes = { ["Body_Hardware.HaloA"] = "HaloA" }
 extinction.air = {
-	flame("Flame", 8.6, "warm", { 6, 1.6 }, 0.3, 19),
-	flame("Ember", 9.4, "core", { 7, 3 }, 0.55, 14),
-	halo(STAR, "warm", 11, 0.72),
-	halo({ 0, 0, 9.4 }, "warm", 8, 0.55),
-	motes({ 0, 0, 9 }, "hot", 4.2, { 6, 11 }, 22, "Back"),
-	puffs("Smoke", { 0, 0, 20 }, "smoke", 1.6, { 3, 7 }, 0.6, { 3, 5 }, 12, "Back"),
+	flame("Flame", 10, "warm", { 8, 3 }, 0.3, 19),
+	flame("Ember", 11, "core", { 9, 5 }, 0.5, 16),
+	halo(STAR, "warm", 10, 0.74),
+	halo({ 0, 0, 10 }, "warm", 7, 0.5),
+	motes({ 0, 0, 10 }, "hot", 3.6, { 7, 12 }, 20, "Back"),
+	puffs("Smoke", { 0, 0, 24 }, "smoke", 1.6, { 3, 7 }, 0.65, { 3, 5 }, 12, "Back"),
 }
 extinction.lines = {
-	jet(7, 26, "core", 7, 3, 0.2, 1.6),
-	jet(7, 22, "warm", 4.6, 1.4, 0.05, 2.2),
-	jet(6, 17, "hot", 2, 0.4, 0.05, 2.2),
+	jet(9, 33, "core", 8.4, 4.5, 0.2, 1.6),
+	jet(9, 27, "warm", 6.2, 2, 0.05, 2),
+	jet(9, 19, "hot", 3, 0.6, 0.05, 2),
 }
 extinction.lamps = {
 	{ at = STAR, color = "warm", reach = 10, bright = 2, beats = true },
 	{ at = { 0, 0, 11.5 }, color = "warm", reach = 16, bright = 4, beats = true },
 }
 
-return { street, warlord, extinction }
+-- Volcano Vent: fire out of the crater, ash that rolls off behind it, embers, steam from the three side vents, and the crust
+-- that floats on the lava lake (Slide) rises and falls.
+local volcano = scene("ColossusThruster", {
+	hot = { 255, 210, 110 },
+	warm = { 255, 116, 24 },
+	core = { 206, 40, 6 },
+	ash = { 74, 62, 58 },
+	steam = { 220, 208, 172 },
+}, function(_, now)
+	return 0, 0, 0.14 * wave(now, 37), 0, 0, 0
+end, function(now)
+	return 0.94 + 0.12 * wave(now, 37) + 0.04 * wave(now, 143, 1)
+end)
+volcano.bones = { Slide = { at = { 0, 0, 0 } } }
+volcano.meshes = { ["Body_Secondary.Slide"] = "Slide" }
+volcano.air = {
+	flame("Flame", 9.4, "warm", { 8.6, 3 }, 0.25, 16),
+	flame("Ember", 9.8, "core", { 9.6, 4.6 }, 0.5, 13),
+	halo({ 0, 0, 9.4 }, "warm", 10, 0.55),
+	motes({ 0, 0, 10 }, "hot", 2.4, { 6, 11 }, 32, "Back", { 0, -3, 0 }),
+	puffs("Ash", { 0, 0, 19 }, "ash", 2, { 3, 8 }, 0.35, { 2.5, 4.5 }, 18, "Back", { 0, 1.2, 0 }),
+}
+for _, vent in { { -2.7, 4.1, 5.5 }, { -1.6, -3.6, 1.1 }, { 4, 0.6, -2.4 } } do
+	table.insert(
+		volcano.air,
+		puffs("Steam", vent, "steam", 0.8, { 0.5, 2.2 }, 0.62, { 0.7, 1.4 }, 20, "Back", { 0, 0.8, 0 })
+	)
+end
+volcano.lines = {
+	jet(8.5, 25, "core", 9.4, 4.4, 0.2, 1.6),
+	jet(8.5, 20, "warm", 6.8, 2.2, 0.05, 2),
+	jet(8.5, 15, "hot", 3.2, 0.8, 0.05, 1.9),
+}
+volcano.lamps = { { at = { 0, 0, 11.5 }, color = "warm", reach = 16, bright = 4.5, beats = true } }
+
+-- Afterburner: one soft flame cone, rose outside and pale gold in its heart, stands out of the iris. The petals and their ring
+-- (Slide) push out and draw back like a breath.
+local BURN = 27
+local military = scene("MilitaryThruster", {
+	hot = { 255, 226, 176 },
+	warm = { 255, 128, 74 },
+	core = { 214, 52, 128 },
+	smoke = { 150, 130, 132 },
+}, function(_, now)
+	return 0, 0, 0.35 * wave(now, BURN), 0, 0, 0
+end, function(now)
+	return 0.94 + 0.08 * wave(now, BURN) + 0.04 * wave(now, 151, 1)
+end)
+military.bones = { Slide = { at = { 0, 0, 0 } } }
+military.meshes = { ["Body_Secondary.Slide"] = "Slide" }
+military.air = {
+	flame("Flame", 9.4, "warm", { 6.4, 1.6 }, 0.35, 18),
+	flame("Ember", 9.8, "core", { 7, 3 }, 0.6, 14),
+	halo({ 0, 0, 10.2 }, "warm", 8, 0.5),
+	motes({ 0, 0, 10 }, "hot", 4, { 8, 14 }, 10, "Back"),
+	puffs("Heat", { 0, 0, 22 }, "smoke", 1.6, { 3, 7 }, 0.8, { 3, 5 }, 10, "Back"),
+}
+military.lines = {
+	jet(8, 27, "core", 7.6, 2.6, 0.3, 1.5),
+	jet(8, 22, "warm", 5.2, 1.4, 0.1, 2.1),
+	jet(8, 17, "hot", 2.8, 0.5, 0.05, 2.2),
+}
+military.lamps = { { at = { 0, 0, 11.5 }, color = "warm", reach = 16, bright = 4, beats = true } }
+
+return { street, warlord, extinction, military, volcano }

@@ -36,24 +36,77 @@ local function flame(
 	}
 end
 
--- Water Heater: its burner roars softly out of the back, blue at the ring and orange at the tips, and the relief valve steams.
--- Boosting adds the big flame of `src/client/ThrusterFlames.luau`.
+-- Water Heater: its burner roars softly out of the back in one long tongue of flame, violet-blue at the root and orange at the end,
+-- with thin sparks in it, and the relief valve steams. Boosting adds the big flame of `src/client/ThrusterFlames.luau`.
 local heater = scene(
 	"JunkThruster",
-	{ hot = { 255, 226, 190 }, warm = { 255, 128, 58 }, core = { 74, 132, 255 }, steam = { 200, 208, 214 } },
+	{
+		hot = { 255, 232, 222 },
+		warm = { 255, 98, 14 },
+		violet = { 112, 60, 255 },
+		core = { 74, 120, 255 },
+		steam = { 200, 208, 214 },
+	},
 	still,
 	function(now)
 		return 0.9 + 0.07 * wave(now, 97) + 0.05 * wave(now, 211, 1)
 	end
 )
 heater.air = {
-	flame("Flame", { 0, 0, 8.4 }, "warm", { 7.4, 2.2 }, 0.2, 21, "Back"),
-	flame("Blue", { 0, 0, 7.4 }, "core", { 7, 3 }, 0.15, 11, "Back"),
-	halo({ 0, 0, 8.6 }, "hot", 8.4, 0.3),
-	halo({ 0, 0, 9 }, "core", 13, 0.6),
-	motes({ 0, 0, 8.4 }, "warm", 4, { 4, 7 }, 14, "Back", { 0, -1, 0 }),
+	flame("Flame", { 0, 0, 8 }, "violet", { 5.6, 1.6 }, 0.45, 16, "Back"),
+	halo({ 0, 0, 8.6 }, "hot", 7, 0.45),
+	halo({ 0, 0, 9 }, "violet", 13, 0.5),
 	puffs("Steam", { 3.3, 3.4, 3.5 }, "steam", 2.4, { 0.6, 2.4 }, 0.72, { 0.8, 1.4 }, 12, "Back", { 0, 0.5, 0 }),
 }
+-- One layer of the tongue: a soft ray from the nozzle that thins out to its end.
+local function tongue(mouth: number, finish: number, color: string, near: number, far: number, clear: number)
+	return {
+		from = { 0, 0, finish },
+		to = { 0, 0, mouth },
+		color = color,
+		wide = far,
+		spreads = near,
+		bright = 2,
+		clear = { clear, clear },
+		streaks = 0.5,
+		speed = 0,
+		picture = "Puff",
+		light = true,
+	}
+end
+heater.lines = {
+	tongue(12, 33, "warm", 5, 2.4, 0),
+	tongue(11.5, 26, "warm", 5.4, 2.4, 0),
+	tongue(8, 16, "violet", 6.6, 2.2, 0),
+	tongue(7.8, 13.5, "core", 5, 1.6, 0),
+	tongue(8, 11.5, "hot", 2, 0.8, 0.3),
+}
+-- Thin sparks: short streaks that light up one after another around the tongue.
+local sparks: { ShowpieceKit.Band } = {}
+heater.bands = sparks
+for i, spark in
+	{ { 1.9, 0.6, 12 }, { -1.6, 1.8, 15 }, { 0.4, -2.3, 17 }, { -2.4, -0.8, 20 }, { 1.2, 2.2, 22 }, { -1.3, -1.9, 23 } }
+do
+	local x, y, z = spark[1], spark[2], spark[3]
+	table.insert(sparks, {
+		name = "Spark",
+		color = if i % 3 == 0 then "hot" else "warm",
+		from = { x, y, z },
+		to = { x * 1.25, y * 1.25 - 0.3, z + 1.6 },
+		out = { x * 0.08, y * 0.08, 0.7 },
+		into = { x * 0.08, y * 0.08 - 0.2, 0.7 },
+		wide = { 0.13, 0.03 },
+		clear = { 0, 0.5 },
+		dots = 1,
+		runs = 1.5,
+		bright = 3,
+		shines = 1,
+		isOut = function(now: number): boolean
+			return math.floor(now * 6 + i * 1.7) % 3 == 0
+		end,
+		light = i <= 2,
+	})
+end
 heater.lamps = { { at = { 0, 0, 10 }, color = "warm", reach = 16, bright = 4, beats = true } }
 
 -- Turbo Fan: a column of air and light stands under the wheel, and the snout draws air in. The wheel itself is a mesh marked Fan,
@@ -63,7 +116,12 @@ local SNOUT = { 7.4, 0.2, -2 }
 local WHEEL = -0.8
 local turbo = scene(
 	"StreetHoverPad",
-	{ hot = { 214, 246, 255 }, warm = { 120, 214, 250 }, core = { 40, 180, 240 } },
+	{
+		hot = { 214, 246, 255 },
+		warm = { 120, 214, 250 },
+		core = { 40, 180, 240 },
+		steam = { 196, 214, 226 },
+	},
 	still,
 	function(now)
 		return 0.93 + 0.07 * wave(now, 38)
@@ -73,28 +131,54 @@ turbo.air = {
 	{
 		name = "Wash",
 		picture = "Puff",
-		color = "core",
-		clear = 0.68,
+		color = "warm",
+		clear = 0.86,
 		at = { WHEEL, -3.6, 0 },
-		rate = 10,
+		rate = 7,
 		lasts = { 0.8, 1.1 },
-		size = { 11, 17 },
-		speed = { 12, 15 },
-		spread = 5,
+		size = { 7, 16 },
+		speed = { 11, 14 },
+		spread = 12,
 		to = "Bottom",
 		shines = true,
 		covers = true,
 		light = true,
 	},
 	halo({ WHEEL, -3.8, 0 }, "warm", 13, 0.55),
-	motes({ WHEEL, -3.6, 0 }, "hot", 6, { 6, 10 }, 22, "Bottom"),
+	motes({ WHEEL, -3.6, 0 }, "hot", 1.5, { 6, 10 }, 26, "Bottom"),
+	puffs("Mist", { WHEEL, -15, 0 }, "steam", 4, { 5, 10 }, 0.45, { 2, 4 }, 85, "Bottom", { 0, 1, 0 }),
 	halo({ SNOUT[1], SNOUT[2], SNOUT[3] }, "core", 6, 0.6),
 }
 turbo.lines = {
-	ray({ WHEEL, -3.4, 0 }, { WHEEL, -17, 0 }, "hot", 15, 0.6),
+	-- The cone of air: narrow under the wheel and flared towards the ground.
+	ray({ WHEEL, -3.4, 0 }, { WHEEL, -19, 0 }, "warm", 17, 0.55),
+	ray({ WHEEL, -3.4, 0 }, { WHEEL, -14, 0 }, "hot", 7, 0.62),
 	-- What flows into the snout, from wide to narrow.
 	ray({ SNOUT[1], SNOUT[2], SNOUT[3] }, { SNOUT[1] + 3.4, SNOUT[2], SNOUT[3] - 7.2 }, "warm", 5, 0.55),
 }
+-- Streaks that turn down around the cone: each runs along half a turn of a widening spiral.
+local swirls: { ShowpieceKit.Band } = {}
+turbo.bands = swirls
+for i = 0, 3 do
+	local a = i * math.pi / 2
+	local b = a + 2.6
+	local top, low = 3.8, 7.6
+	table.insert(swirls, {
+		name = "Swirl",
+		color = "hot",
+		from = { WHEEL + math.cos(a) * top, -4, math.sin(a) * top },
+		to = { WHEEL + math.cos(b) * low, -15.5, math.sin(b) * low },
+		out = { -math.sin(a) * 6, -3.5, math.cos(a) * 6 },
+		into = { -math.sin(b) * 8, -3.5, math.cos(b) * 8 },
+		wide = { 0.15, 0.6 },
+		clear = { 0.55, 0.85 },
+		dots = 1,
+		runs = 0.8 + 0.1 * (i % 2),
+		bright = 1.4,
+		shines = 0.8,
+		light = i % 2 == 0,
+	})
+end
 turbo.lamps = { { at = { WHEEL, -5.5, 0 }, color = "core", reach = 14, bright = 3, beats = true, to = "Bottom" } }
 
 -- Longbow: the barrel slides back half a stud on its two bows and comes forward again, like a breath. The strings slide with it
@@ -147,7 +231,7 @@ skull.lamps = { { at = { 1.3, 0.8, -5.8 }, color = "core", reach = 14, bright = 
 local SUN = 2.7
 local flare = scene(
 	"CataclysmEmp",
-	{ hot = { 255, 226, 180 }, warm = { 255, 160, 96 }, core = { 255, 62, 96 } },
+	{ hot = { 255, 226, 140 }, warm = { 255, 170, 40 }, core = { 255, 40, 70 } },
 	function(name, now)
 		if name == "Loops" then
 			return 0, 0, 0, 0, turns(now, 2), 0
@@ -161,6 +245,8 @@ local flare = scene(
 flare.bones = { HaloA = { at = { 0, 0, 0 } }, Loops = { at = { 0, 0, 0 } } }
 flare.meshes = { ["Body_Secondary.HaloA"] = "HaloA" }
 flare.air = {
+	-- The wide red glow around the whole part.
+	halo({ 0, 0, 0 }, "core", 30, 0.5),
 	halo({ 0, 0, 0 }, "core", 18, 0.3),
 	halo({ 0, 0, 0 }, "warm", 7.6, 0.55),
 	motes({ 0, 0, 0 }, "hot", 6, { 1.8, 3 }, 180, "Top"),

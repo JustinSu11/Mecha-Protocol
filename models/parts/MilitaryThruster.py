@@ -15,6 +15,10 @@ PAINTS = dict(
     Red="#c3221c",
     Gold="#f3b51a",
     Ivory="#e8e2cc",
+    # the colors that the heat left on the petals
+    Foam="#a8936a",
+    Rock="#857078",
+    Void="#596482",
 )
 MESHES = {
     "Primary": [("*", ("Primary", "Ivory"))],
@@ -26,6 +30,15 @@ MESHES = {
 }
 GLOW = "#ff9a60"
 PLAIN = 9000
+
+
+def heat(point, _facing):
+    """The fire is pale in its heart and deep orange at the wall of the duct, so the mouth doesn't turn into a flat yellow disc."""
+    r = min(1, math.hypot(point.x, point.z) / 3.9)
+    return (1 - 0.18 * r, 1 - 0.45 * r, 1 - 0.5 * r)
+
+
+SHADES = {"Glow": heat}
 
 PETALS = 15
 HINGE_Y, HINGE_R = -4.9, 4.55
@@ -206,7 +219,9 @@ def build():
         q = b.node(f"petal{i}", hinge)
         at = lambda r, y: e * r + yv(y) - hinge
         path = [at(4.6, -4.95), at(4.62, -5.7), at(4.55, -7.0), at(4.72, -8.4), at(5.12, -9.55)]
-        q.bent("Secondary", path, [1.86, 1.84, 1.6, 1.62, 1.8], 0.3, t, 0.1)
+        # titanium that the heat has colored, straw to violet to blue towards the tip
+        for k, (ch, wide) in enumerate(zip(("Secondary", "Foam", "Rock", "Void"), ([1.86, 1.84], [1.84, 1.6], [1.6, 1.62], [1.62, 1.8]))):
+            q.bent(ch, path[k : k + 2], wide, 0.3, t, 0.1)
         # the spine and the lip
         q.bent("Secondary", [v + e * 0.24 for v in path[:4]], [0.7, 0.66, 0.46, 0.3], 0.24, t, 0.09)
         q.bent("Hardware", [at(5.09, -9.42), at(5.33, -10.0)], [1.82, 1.2], 0.3, t, 0.1)
@@ -251,6 +266,9 @@ def build():
         Copper=(0.95, 0.28),
         Gold=(0.25, 0.45),
         Ivory=(0, 0.5),
+        Foam=(0.85, 0.34),
+        Rock=(0.85, 0.34),
+        Void=(0.85, 0.34),
     )
     chips(p, 60, 4, "Primary", 0.9)
     return b

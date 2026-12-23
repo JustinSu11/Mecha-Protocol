@@ -23,7 +23,7 @@ MESHES = {
     "Hardware": [("*", ("Hardware",))],
     "Glow": [("*", ("Glow",))],
 }
-GLOW = "#ff782d"
+GLOW = "#ffaa50"
 PLAIN = 9000
 
 LAMES = 5
@@ -31,13 +31,26 @@ LAMES = 5
 HALF = 1.08
 
 
-def molten(point, facing):
-    """Fire with darker clots in it. The bell's lining is bright deep inside and dark red at its lip."""
+# The fire by day, from the dark between the flames to their hottest.
+DARK, RED, ORANGE, YELLOW = (0.26, 0.0, 0.0), (0.72, 0.06, 0.0), (1.0, 0.36, 0.0), (1.0, 0.9, 0.22)
+
+
+def molten(point, _facing):
+    """Fire with bright and dark flames. Inside the bell the lining is dark between the modeled tongues, and the tongues are
+    yellow deep inside and red at their tips."""
     clot = min(1, max(0, 0.5 + 1.6 * noise.noise(point * 0.9)))
-    if point.y < -5.9 and Vector((point.x, point.z)).length > 2.2:
-        deep = min(1, max(0, (point.y + 9.3) / 3.0))
-        return (0.16 + 0.84 * deep, 0.04 + 0.7 * deep**2, 0.1)
-    return (0.3 + 0.7 * clot, 0.12 + 0.88 * clot**2, 0.2 + 0.8 * clot**2)
+    out = Vector((point.x, point.z)).length
+    if point.y < -5.8 and out > 1.5:
+        deep = min(1, max(0, (point.y + 9.2) / 3.0))
+        # The lining lies farther out than the tongues at the same depth.
+        lining = 2.5 + 2.2 * (-6.0 - point.y) / 3.3
+        if out > lining - 0.3:
+            steps, way = (DARK, DARK, RED), deep * 0.6 + clot * 0.7 - 0.2
+        else:
+            steps, way = (RED, ORANGE, YELLOW), deep * 0.9 + clot * 0.3 - 0.05
+    else:
+        steps, way = (RED, ORANGE, YELLOW), clot * 1.1 - 0.05
+    return lit(GLOW, lambda _: (steps, way))(point, _facing)
 
 
 SHADES = {"Glow": molten}
@@ -129,7 +142,7 @@ def build():
     for i in range(8):
         y = 5.95 - i * 1.3
         r = 2.13 + 1.2 * min(1, (7.4 - y) / 10)
-        hoop(seam, "Glow", y - 0.2, y + 0.2, r - 0.2, r + 0.04, 0.03, 48)
+        hoop(seam, "Glow", y - 0.2, y + 0.2, r - 0.2, r + 0.04, 0.03, 24)
 
     # The neck guard: five lames on top and five below, each a node that breathes, with its own mane
     for i in range(LAMES):
@@ -270,9 +283,20 @@ def build():
 
     # Inside: the lining, and the heart, a ball of fire held in three iron bands
     q = b.node("liner")
-    # Rings all the way down, so that the clots of the fire have points to sit on.
-    down = [(-6.0 - 0.55 * k, 2.42 + 2.2 * k / 6) for k in range(7)]
-    tube(q, "Glow", down[:1] + [(y, r + 0.13) for y, r in down] + down[:0:-1], 48)
+    # Well inside the iron of the bell, or the two cut through each other once the plain model has fewer triangles.
+    down = [(-6.0 - 0.55 * k, 2.25 + 2.2 * k / 6) for k in range(7)]
+    tube(q, "Glow", down[:1] + [(y, r + 0.12) for y, r in down] + down[:0:-1], 32)
+    # Tongues of flame that lick from the bottom of the bell toward its lip, long and short ones in turn, all leaning one way
+    lick = b.node("tongues", soft=0)
+    for i in range(11):
+        a = TAU * i / 11
+        long = (1.0, 0.62, 0.84)[i % 3]
+        pts, wide = [], (0.5, 0.62, 0.4, 0.04)
+        for k, u in enumerate((0.0, 0.3, 0.65, 1.0)):
+            y = -6.0 - 3.15 * long * u
+            r = 2.25 + 2.2 * (-6.0 - y) / 3.3 - 0.42
+            pts.append(radial(a + 0.34 * u + 0.12 * math.sin(u * 6 + i), r, y))
+        lick.horn("Glow", pts, wide, 6, 0.4, tuple(across(a)[1]))
     hot = b.node("heart", (0, -6.3, 0))
     hot.ball("Glow", (0, 0, 0), 1.35, 24)
     for u, v in ((Vector(X), Vector(Z)), (Vector(X), yv(1)), (yv(1), Vector(Z))):

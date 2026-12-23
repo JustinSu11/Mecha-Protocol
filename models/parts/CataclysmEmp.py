@@ -23,19 +23,22 @@ MESHES = {
     "Glow": [("*", ("Glow",))],
 }
 # Roblox draws Neon with much more contrast by day, so a glow starts out paler than it should look.
-GLOW = "#ff908a"
+GLOW = "#ffbc38"
 # How many triangles the model has that every mech carries. The whole one shows up close.
 PLAIN = 9000
 
 
 def fire(point, _facing):
-    """The face of the sun: pale clouds with darker red lanes and a few spots between them. Everything else glows evenly."""
+    """The face of the sun: pale clouds with darker red lanes and a few dark spots. Everything else glows evenly."""
     if point.length > 3.2:
         return 1.0
     cloud = 0.5 + 0.5 * noise.noise(point * 0.95 + noise.noise_vector(point * 0.6) * 1.3)
     cloud = 0.65 * cloud + 0.35 * (0.5 + 0.5 * noise.noise(point * 2.6))
     hot = min(1, max(0, (cloud - 0.34) / 0.3))
-    return (0.72 + 0.28 * hot, 0.3 + 0.7 * hot, 0.3 + 0.7 * hot)
+    color = (0.72 + 0.28 * hot, 0.3 + 0.7 * hot, 0.3 + 0.7 * hot)
+    # Sunspots: a few dark patches with a soft rim.
+    spot = min(1, max(0, (noise.noise(point * 0.65 + Vector((7.3, 2.1, 4.4))) - 0.14) / 0.12))
+    return tuple(c + (dark - c) * spot for c, dark in zip(color, (0.09, 0.02, 0.05)))
 
 
 SHADES = {"Glow": fire}

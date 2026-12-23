@@ -9,7 +9,7 @@ PAINTS = dict(
     Secondary="#2c3b4a",
     Red="#c03322",
     Gold="#e8b23a",
-    Hardware="#232120",
+    Hardware="#2b2725",
     Detail="#bdb9ae",
     Ivory="#e9e2cc",
 )
@@ -92,37 +92,37 @@ def rivet_line(p, f, a, b, n, r=0.2):
 
 
 def link(q):
-    """A heavy cast shoe: a plate with a chevron grouser, two bright wear strips and the hinge pin."""
+    """A heavy cast shoe in dark iron: a wide pad with a chevron grouser whose edge is worn bright, a knuckle round the hinge and a
+    gold pin at each end."""
     h = PITCH / 2
-    prism(q, "Hardware", -4.9, 4.9, [(-h + 0.08, -0.05), (h - 0.08, -0.05), (h - 0.14, 0.4), (-h + 0.14, 0.4)])
+    prism(q, "Hardware", -5.35, 5.35, [(-h + 0.03, -0.35), (h - 0.03, -0.35), (h - 0.03, 0.42), (-h + 0.03, 0.42)])
+    cyl(q, "Hardware", -5.45, 5.45, h, 0.02, 0.48, 10, 0.08)  # the knuckle that closes the gap on the end wheels
     for s in (-1, 1):  # the chevron, its point forward
         rings = [
-            [(x, y + lift, z) for y, z in ((-0.55, 0.35), (0.25, 0.35), (0.05, 0.95), (-0.35, 0.95))]
-            for x, lift in ((0.0, 0.42), (s * 4.5, -0.28))
+            [(x, y + lift, z) for y, z in ((-0.62, 0.38), (0.32, 0.38), (0.1, 0.95), (-0.4, 0.95))]
+            for x, lift in ((0.0, 0.42), (s * 4.6, -0.28))
         ]
         q.loft("Hardware", FLAT, rings)
         rings = [
-            [(x, y + lift, z) for y, z in ((-0.32, 0.93), (0.04, 0.93), (-0.02, 1.02), (-0.26, 1.02))]
-            for x, lift in ((s * 0.3, 0.37), (s * 4.3, -0.25))
+            [(x, y + lift, z) for y, z in ((-0.24, 0.93), (0.0, 0.93), (-0.03, 1.0), (-0.21, 1.0))]
+            for x, lift in ((s * 0.3, 0.37), (s * 4.4, -0.25))
         ]
         q.loft("Detail", FLAT, rings)
-        prism(
-            q,
-            "Detail",
-            s * 4.55,
-            s * 5.15,
-            [(-h + 0.3, -0.25), (h - 0.3, -0.25), (h - 0.1, 0.1), (h - 0.3, 0.55), (-h + 0.3, 0.55), (-h + 0.1, 0.1)],
-        )
-        prism(q, "Hardware", s * 1.5, s * 2.5, [(-h + 0.3, -0.55), (h - 0.3, -0.55), (h - 0.1, -0.05), (-h + 0.1, -0.05)])
-    cyl(q, "Detail", -5.2, 5.2, h, 0.0, 0.24, 8, 0.06)
+        # the end of the shoe: a raised iron cheek with its outer edge worn bright
+        cheek = [(-h + 0.06, -0.5), (h - 0.06, -0.5), (h - 0.06, 0.4), (h - 0.3, 0.66), (-h + 0.3, 0.66), (-h + 0.06, 0.4)]
+        prism(q, "Hardware", s * 4.7, s * 5.55, cheek)
+        prism(q, "Detail", s * 5.0, s * 5.66, [(-h + 0.22, 0.4), (h - 0.22, 0.4), (h - 0.34, 0.74), (-h + 0.34, 0.74)])
+        cyl(q, "Gold", s * 5.4, s * 5.85, h, 0.02, 0.34, 8, 0.08)
+        prism(q, "Hardware", s * 1.5, s * 2.5, [(-h + 0.3, -0.6), (h - 0.3, -0.6), (h - 0.1, -0.3), (-h + 0.1, -0.3)])
 
 
 def plain_link(q):
     h = PITCH / 2
-    slab(q, "Hardware", 4.9, [(-h + 0.08, -0.4), (h - 0.08, -0.4), (h - 0.14, 0.4), (-h + 0.14, 0.4)])
-    slab(q, "Hardware", 4.5, [(-0.55, 0.35), (0.35, 0.35), (0.15, 1.0), (-0.35, 1.0)])
+    slab(q, "Hardware", 5.45, [(-h + 0.03, -0.4), (h - 0.03, -0.4), (h - 0.03, 0.55), (-h + 0.03, 0.55)])
+    slab(q, "Hardware", 4.5, [(-0.62, 0.5), (0.32, 0.5), (0.1, 1.0), (-0.4, 1.0)])
     for s in (-1, 1):
-        slab(q, "Detail", 0.3, [(-h + 0.1, -0.25), (h - 0.1, -0.25), (h - 0.2, 0.55), (-h + 0.2, 0.55)], s * 4.85)
+        slab(q, "Detail", 0.28, [(-h + 0.22, 0.4), (h - 0.22, 0.4), (h - 0.34, 0.74), (-h + 0.34, 0.74)], s * 5.35)
+        slab(q, "Gold", 0.22, [(h - 0.34, -0.28), (h + 0.28, -0.28), (h + 0.28, 0.34), (h - 0.34, 0.34)], s * 5.62)
 
 
 def end_wheel(q, teeth):

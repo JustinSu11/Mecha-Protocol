@@ -15,12 +15,13 @@ PAINTS = dict(
     Ivory="#f1ead9",
     Copper="#d0743a",
     Rock="#8d877c",
+    Void="#4b4a52",
 )
 MESHES = {
     "Detail.HaloA": [("drum*", None)],
     "Secondary": [("*", ("Secondary", "Ivory", "Primary"))],
     "Accent": [("*", ("Accent", "Red", "Gold", "Copper"))],
-    "Hardware": [("*", ("Hardware", "Rock"))],
+    "Hardware": [("*", ("Hardware", "Rock", "Void"))],
     "Detail": [("*", ("Detail",))],
     "Glow": [("*", ("Glow",))],
 }
@@ -185,12 +186,15 @@ def build():
         for e in (a, c):
             spun(p, "Gold", e - yv(0.45), e + yv(0.45), ring(0, 0.36, 0.9, 0.08), 12)
     # behind: the big belt pulley that turns with the drum, the motor below and its belt
+    spun(p, "Secondary", yv(2.7), yv(3.05), [(0, 2.95), (0.7, 2.95), (1, 2.7)], 40)  # the closed back of the tub
     w = b.node("drumpulley", MID)
-    tube(w, "Detail", [(3.45, 2.35), (3.45, 2.8), (3.6, 2.62), (3.75, 2.8), (3.75, 2.35)], 40)
-    spun(w, "Hardware", yv(3.15), yv(4.05), [(0, 0.75), (0.8, 0.7), (0.9, 0.45), (1, 0.45)], 16)
+    # a cast iron wheel with a groove for the belt, five bent spokes and a fat hub
+    tube(w, "Void", [(3.3, 2.15), (3.3, 2.85), (3.45, 3.0), (3.6, 2.6), (3.75, 3.0), (3.9, 2.85), (3.9, 2.15), (3.75, 2.05), (3.45, 2.05)], 40)
+    spun(w, "Void", yv(3.0), yv(4.05), [(0, 0.85), (0.8, 0.8), (0.9, 0.5), (1, 0.5)], 16)
     for i in range(5):
-        e, t = across(TAU * i / 5 + 0.3)
-        bar(w, "Detail", e * 0.6 + yv(3.6), e * 2.45 + yv(3.6), 0.4, 0.22)
+        pts = [across(TAU * i / 5 + 0.3 + turn)[0] * r + yv(3.6) for r, turn in ((0.6, 0), (1.4, 0.22), (2.2, 0.12))]
+        for u, v in zip(pts, pts[1:]):
+            bar(w, "Void", u, v, 0.5, 0.3)
     boltring(w, yv(4.05), X, Z, 0.01, 1, 0.3)
     motor = Vector((2.5, 3.3, -4.35))
     spun(
@@ -205,14 +209,16 @@ def build():
     spun(p, "Detail", motor + yv(0.3), motor + yv(0.75), [(0, 0.42), (0.5, 0.36), (1, 0.48)], 16)
     bar(p, "Accent", (motor.x, 2.0, -5.3), (motor.x, 2.0, -4.4), 1.6, 0.8)
     belt_pts = [
-        MID + Vector((-2.66, 3.6, 0.4)),
-        MID + Vector((-1.0, 3.6, 2.66)),
-        MID + Vector((2.0, 3.6, 1.9)),
+        MID + Vector((-2.68, 3.6, 0.0)),
+        MID + Vector((-1.9, 3.6, 1.9)),
+        MID + Vector((0.0, 3.6, 2.68)),
+        MID + Vector((1.9, 3.6, 1.9)),
+        MID + Vector((2.68, 3.6, 0.0)),
         Vector((motor.x + 0.55, 3.6, motor.z)),
         Vector((motor.x, 3.6, motor.z - 0.5)),
         Vector((motor.x - 0.55, 3.6, motor.z)),
     ]
-    pipe(p, "Hardware", belt_pts + belt_pts[:1], 0.15, 6, 1)
+    pipe(p, "Hardware", belt_pts + belt_pts[:1], 0.22, 8, 1)
     # hoses: the corrugated drain under the tub and two water hoses, a red and a blue one
     pipe(
         p,
@@ -298,6 +304,7 @@ def build():
         Ivory=(0.05, 0.6),
         Copper=(0.95, 0.3),
         Rock=(0.0, 0.95),
+        Void=(0.8, 0.45),
     )
     b.spots["mid"] = list(MID)
     chips(p, 90, 3, "Secondary", 1.1)
