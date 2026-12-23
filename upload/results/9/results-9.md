@@ -19,6 +19,15 @@ Local copy with the `src` of dev eb510e95. `local9.rbxmx` built 20 models, 0 fai
 
 In `src/shared/RemakeStabilizers.luau` the scenes `keystone` (Colossus) and `still` (Extinction) have `bones` but no `meshes` list. The three that move have one. A search through all `Remake*.luau` files found only these two. `check-models.luau` doesn't notice it.
 
+**The fix, tried in the local copy only.** One line for each, right after its `bones` line:
+
+```lua
+keystone.meshes = { ["Body_Primary.HaloA"] = "HaloA", ["Body_Glow.HaloA"] = "HaloA" }
+still.meshes = { ["Body_Primary.HaloA"] = "HaloA", ["Body_Glow.HaloA"] = "HaloA", ["Body_Secondary.HaloB"] = "HaloB" }
+```
+
+With them the Colossus stone swings up to 8.4 degrees in 6 seconds (at most 0.2 degrees a frame), and the Extinction top and its plates turn 60 degrees in 5 seconds (at most 0.8 degrees a frame). No errors. The fix is not in the repo and not in the saved copy.
+
 ## check-models.luau: lines that start with LOOK
 
 The server and the client gave the same lines. This copy is an older local one, so missing models here say nothing about the shared place.
