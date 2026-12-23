@@ -1,150 +1,116 @@
-"""Siege hover stabilizer, "Counterweight". The hot shaft of a tower crane's slewing gear stands bare in the middle, and three
-big iron counterweights, each cast to another shape, hang on chains from three jib arms that reach far out past the tie rods.
-The arms turn slowly around the shaft"""
+"""Siege hover stabilizer: a heavy iron flywheel between two slab yoke arms, under a layered guard, on a riveted base.
+Joined at the bottom. y is forward, z is up."""
 
-from kit.remake import *  # noqa: F403
+from kit.tier_siege import *  # noqa: F403
 
 GRADE = "Siege"
-PAINTS = dict(
-    Primary="#4b4a50",
-    Secondary="#b3321b",
-    Accent="#f0b41c",
-    Hardware="#1b1918",
-    Detail="#b9bec4",
-)
-MESHES = {
-    "Primary.HaloA": [("rotor*", None)],
-    "Secondary": [("*", ("Secondary", "Accent"))],
-    "Hardware": [("*", ("Hardware", "Primary"))],
-    "Detail": [("*", ("Detail",))],
-    "Glow": [("*", ("Glow",))],
-}
-GLOW = "#ffd08a"
-PLAIN = 9000
+MESHES = meshes()
+MESHES.pop("Glow")
+
+X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
+C = Vector((0, 0, 0.7))  # the middle of the flywheel
 
 
-def heat(point, _facing):
-    """The shaft runs hot: white yellow in the middle, cherry red toward its ends, with dark bands where the scale cracks."""
-    k = min(1, abs(point.z) / 3.4)
-    band = 0.55 if int((point.z + 10) * 2.2) % 3 == 0 else 1
-    return (band * (1 - 0.3 * k), band * (0.55 - 0.45 * k), band * (0.16 - 0.14 * k))
-
-
-SHADES = {"Glow": heat}
-
-
-def bar(q, ch, a, b, w, h=None, cut=0.1):
-    h = h or w
-    q.slab(ch, along(a, b), box(-w / 2, -h / 2, w / 2, h / 2, cut), (Vector(b) - Vector(a)).length, min(0.08, w / 4))
-
-
-def at(a, r, z):
-    return Vector((math.cos(a) * r, math.sin(a) * r, z))
-
-
-def chain(q, a, b, size=0.42):
-    """Chain links from a to b, every other one turned a quarter."""
-    a, b = Vector(a), Vector(b)
-    d = (b - a).normalized()
-    u = d.orthogonal().normalized()
-    v = d.cross(u)
-    n = max(2, round((b - a).length / (size * 1.45)))
-    for i in range(n):
-        c = a.lerp(b, (i + 0.5) / n)
-        w = u if i % 2 else v
-        q.loop("Detail", [c + d * math.cos(TAU * k / 10) * size + w * math.sin(TAU * k / 10) * size * 0.62 for k in range(10)], 0.13, 6)
+# How many triangles the model has that every mech carries.
+PLAIN = 11000
 
 
 def build():
-    b = Remake("SiegeHoverStabilizer", (12, 12, 12), PAINTS, MESHES)
-    b.round = (0, 1)
+    b = Remake("SiegeHoverStabilizer", (12, 12, 12), PAINT, MESHES)
+    look(b, **LOOK)
     p = b.main
-    trim = b.node("trim", ornament=True)
-    # the foot: a slewing ring with teeth, and a short neck
-    spun(p, "Hardware", (0, 0, -6), (0, 0, -5.45), [(0, 2.8), (0.3, 3.1), (1, 3.1)], 32)
-    for k in range(20):
-        a = TAU * k / 20
-        bar(p, "Detail", at(a, 2.95, -5.73), at(a, 3.45, -5.73), 0.45, 0.42, 0.08)
-    spun(p, "Secondary", (0, 0, -5.45), (0, 0, -4.5), [(0, 2.6), (0.25, 2.2), (0.75, 1.9), (1, 2.0)], 28)
-    boltring(p, (0, 0, -5.43), X, Y, 2.65, 10, 0.22)
-    # the hot shaft, bare in the middle between two bearing housings
-    spun(p, "Glow", (0, 0, -3.8), (0, 0, 3.2), [(0, 1.05), (0.12, 1.3), (0.5, 1.5), (0.88, 1.3), (1, 1.05)], 28)
-    for z in (-1.75, 1.15):
-        spun(p, "Hardware", (0, 0, z - 0.2), (0, 0, z + 0.2), ring(1.25, 1.85, 0.4, 0.08), 28)
-    for k in range(3):  # thin tie rods, between the arms
-        a = TAU * k / 3 + TAU / 4 + TAU / 6
-        pipe(p, "Detail", [at(a, 1.9, -4.2), at(a, 1.9, 3.5)], 0.14, 8, 1)
-    for z0, z1 in ((-4.6, -3.6), (3.0, 4.0)):
-        spun(p, "Hardware", (0, 0, z0), (0, 0, z1), [(0, 1.6), (0.2, 2.1), (0.8, 2.1), (1, 1.6)], 28)
-        spun(p, "Accent", (0, 0, z1 - 0.12), (0, 0, z1 + 0.16), ring(1.0, 1.75, 0.28, 0.06), 28)
-        boltring(p, (0, 0, z1 + 0.02), X, Y, 1.9, 8, 0.19)
-    # grease: a brass pot on a pipe at the neck, and black drips under the upper bearing
-    for k in range(5):
-        a = TAU * k / 5 + 0.3
-        spun(p, "Hardware", at(a, 1.62, 3.05), at(a, 1.55, 2.35 - 0.25 * (k % 3)), [(0, 0.26), (0.6, 0.13), (0.85, 0.2), (1, 0.04)], 10)
-    spun(trim, "Accent", at(0.5, 2.5, -4.6), at(0.5, 2.5, -3.6), [(0, 0.3), (0.3, 0.5), (0.8, 0.45), (1, 0.2)], 12)
-    pipe(trim, "Detail", [at(0.5, 2.5, -4.6), at(0.5, 2.2, -4.85), at(0.5, 1.6, -4.4)], 0.12, 8)
-
-    # everything that turns: the crown, three lattice jibs and what hangs from them
-    w = b.node("rotor")
-    spun(w, "Hardware", (0, 0, 4.15), (0, 0, 4.95), [(0, 1.9), (0.3, 2.15), (0.8, 2.0), (1, 1.4)], 28)
-    spun(w, "Accent", (0, 0, 4.9), (0, 0, 5.5), [(0, 1.0), (0.6, 0.9), (1, 0.35)], 20)
-    for k in range(3):
-        a = TAU * k / 3 + TAU / 4
-        e, t = at(a, 1, 0), at(a + math.pi / 2, 1, 0)
-        for s in (-1, 1):
-            u, v = at(a, 1.4, 4.35) + t * s * 0.7, at(a, 5.7, 4.35) + t * s * 0.32
-            bar(w, "Secondary", u, v, 0.58, 0.7, 0.12)
-            bar(w, "Secondary", at(a, 0.6, 5.55), v, 0.36, 0.36, 0.07)
-        for i in range(4):
-            r0, r1 = 1.7 + i * 1.0, 2.2 + i * 1.0
-            wide = lambda r: 0.7 - 0.38 * (r - 1.4) / 4.3
-            bar(w, "Secondary", at(a, r0, 4.35) + t * wide(r0), at(a, r1, 4.35) - t * wide(r1), 0.3, 0.3, 0.05)
-            bar(w, "Secondary", at(a, r1, 4.35) - t * wide(r1), at(a, r0 + 1.0, 4.35) + t * wide(r0 + 1.0), 0.3, 0.3, 0.05)
-        # the pulley at the tip
-        tip = at(a, 5.45, 4.0)
-        spun(w, "Accent", tip - t * 0.3, tip + t * 0.3, [(0, 0.45), (0.2, 0.62), (0.5, 0.45), (0.8, 0.62), (1, 0.45)], 16)
-        c = at(a, 4.45, 0)
-        f = face(c + e * 1.0, t, Z, e)
-        # three weights, each cast another way
-        if k == 0:  # a stack of slabs
-            low, high = -3.3, 1.5
-            for i, (z, wx) in enumerate(((low, 2.9), (low + 1.25, 2.7), (low + 2.5, 2.4), (low + 3.75, 1.9))):
-                w.slab("Primary", frame((c.x, c.y, z), t, e), box(-wx / 2, -0.95, wx / 2, 0.95, 0.35), 1.12, 0.18)
-        elif k == 1:  # a great iron drum with a belly
-            low, high = -3.5, 1.1
-            spun(
-                w,
-                "Primary",
-                (c.x, c.y, low),
-                (c.x, c.y, high),
-                [(0, 0.9), (0.08, 1.35), (0.3, 1.5), (0.55, 1.4), (0.75, 1.0), (0.9, 0.75), (1, 0.35)],
-                24,
-            )
-            spun(w, "Hardware", (c.x, c.y, -2.35), (c.x, c.y, -1.95), ring(1.3, 1.62, 0.4, 0.07), 24)
-        else:  # a wedge block, wide at the bottom
-            low, high = -3.1, 1.6
-            plane = face(c - e * 0.8, t, Z, e)
-            w.slab(
-                "Primary", plane, [(-1.45, low), (1.45, low), (1.45, low + 1.4), (0.75, high), (-0.75, high), (-1.45, low + 1.4)], 1.7, 0.25
-            )
-        # hazard stripes along the lower edge only
-        front = {0: 0.97, 1: 1.45, 2: 0.95}[k]
-        stripes(w, face(c + e * front + Vector((0, 0, low + 0.55)), t, Z, e), 2.0 if k != 1 else 1.3, 0.55, 4, "Accent", "Hardware")
-        for x in (-0.55, 0.55):
-            w.bolt(face(c + e * (front - 0.02) + Vector((0, 0, -0.9)), t, Z, e), x, 0, 0, 0.24)
-        # the shackle and the chains up to the pulley
-        eye = c + Vector((0, 0, high + 0.25))
-        w.loop("Hardware", [eye + t * math.cos(TAU * i / 12) * 0.5 + Vector(Z) * math.sin(TAU * i / 12) * 0.45 for i in range(12)], 0.2, 8)
-        chain(w, eye + Vector((0, 0, 0.3)), at(a, 5.2, 3.9))
-        chain(w, eye + Vector((0, 0, 0.3)), at(a, 3.4, 4.2))
-        # a spring damper from the weight back to the shaft's lower collar
-        spring(w, at(a, 1.9, -1.75), at(a, 3.3, -1.75), 0.38, 5, 0.11, "Accent")
-    b.shine = dict(
-        Primary=(0.6, 0.5),
-        Secondary=(0.3, 0.55),
-        Accent=(0.5, 0.4),
-        Detail=(0.85, 0.32),
+    p.bevel = 0
+    # ---- the base: a thick bolted disc, a bearing and a keyed band
+    spun(p, "Primary", Z * -6.0, Z * -4.9, [(0, 5.2), (0.2, 5.6), (0.75, 5.6), (1, 5.2)], 32)
+    for i in range(10):
+        a = TAU * i / 10 + 0.2
+        hugerivet(p, (math.cos(a) * 4.7, math.sin(a) * 4.7, -4.95), Z, 0.4)
+    spun(p, "Hardware", Z * -5.0, Z * -4.2, [(0, 3.9), (1, 3.9)], 32)
+    spun(p, "Detail", Z * -4.75, Z * -4.3, [(0, 4.15), (1, 4.15)], 32)
+    spun(p, "Secondary", Z * -4.3, Z * -3.65, [(0, 4.2), (0.75, 4.2), (1, 3.7)], 32)
+    keyring(p, (0, 0, -5.45), Z, 5.72, 0.75, 0.6, 10, "Secondary", 0.1, 64)
+    for i in range(20):
+        a = TAU * (i + 0.5) / 20
+        hugerivet(p, (math.cos(a) * 3.95, math.sin(a) * 3.95, -3.68), Z, 0.2, "Detail")
+    # ---- two yoke arms of layered slabs, with a buttress on the outside
+    for s in (-1, 1):
+        side = face(Vector((s * 2.0, 0, 0)), Y, Z, X * s)
+        flip = 1 if (side.to_3x3() @ X).y > 0 else -1
+        o = [(-3.2, -4.2), (3.2, -4.2), (2.6, -1.8), (1.7, 1.6), (0.9, 2.5), (-0.9, 2.5), (-1.7, 1.6), (-2.6, -1.8)]
+        o = [(u * flip, v) for u, v in o]
+        z = stack(p, side, o if flip > 0 else o[::-1], ("Primary", "Secondary"), 0.75, 0.45, 0)
+        for u, v in ((-1.9, -3.1), (1.9, -3.1), (-1.0, -1.6), (1.0, -1.6)):
+            hugerivet(p, side @ Vector((u, v, z)), X * s, 0.38)
+        p.slab("Accent", side @ Matrix.Translation((0, 0, z - 0.08)), box(-1.7, -2.6, 1.7, -2.15), 0.2, 0.05)
+        # axle cap: a keyed ring and a huge rivet
+        a = C + X * s * 3.3
+        spun(p, "Hardware", a - X * s * 0.2, a + X * s * 0.6, [(0, 1.7), (1, 1.6)], 24)
+        keyring(p, a + X * s * 0.65, X, 1.55, 0.6, 0.7, 6, "Primary", 0.2, 24)
+        spun(p, "Secondary", a + X * s * 0.6, a + X * s * 1.25, [(0, 0.95), (0.7, 0.95), (1, 0.75)], 18)
+        hugerivet(p, a + X * s * 1.25, X * s, 0.55)
+        # the cable from the base to the axle
+        pts = [Vector((s * 3.9, 2.9, -4.3)), Vector((s * 4.9, 3.4, -2.6)), Vector((s * 5.0, 2.7, -0.4)), Vector((s * 4.3, 1.3, 0.4))]
+        pipe(p, "Hardware", pts, 0.45, 9, 4)
+        fitting(p, pts[0] - Vector((0, 0, 0.4)), (s * 0.3, 0.2, 1), 0.34, "Detail")
+        fitting(p, pts[-1], (-s * 0.6, -1, 0.2), 0.34, "Detail")
+    # ---- the flywheel: a thick rim, five fat spokes and riveted faces
+    spun(p, "Detail", C - X * 3.4, C + X * 3.4, [(0, 0.6), (1, 0.6)], 16)
+    tube(
+        p,
+        "Primary",
+        [(-1.35, 2.85), (-1.35, 3.7), (-1.05, 4.0), (1.05, 4.0), (1.35, 3.7), (1.35, 2.85), (1.0, 2.7), (-1.0, 2.7)],
+        36,
+        Matrix.Translation(C) @ Matrix.Rotation(-TAU / 4, 4, "Z"),
     )
-    chips(w, 50, 5, "Primary", 0.7)
+    spun(p, "Secondary", C - X * 1.0, C + X * 1.0, [(0, 1.0), (0.15, 1.35), (0.85, 1.35), (1, 1.0)], 24)
+    for s in (-1, 1):
+        side = face(C + X * s * 0.4, Y, Z, X * s)
+        for i in range(5):
+            m = side @ Matrix.Rotation(TAU * i / 5 + 0.3, 4, "Z")
+            p.slab("Secondary", m, [(0.9, -0.55), (2.9, -0.42), (2.9, 0.42), (0.9, 0.55)], 0.55, 0.14)
+        for i in range(10):
+            a = TAU * i / 10
+            hugerivet(p, C + X * s * 1.35 + (Y * math.cos(a) + Z * math.sin(a)) * 3.3, X * s, 0.3, "Accent")
+    ring = Matrix.Translation(C) @ Matrix.Rotation(-TAU / 4, 4, "Z")
+    for x in (-1.2, 1.2):
+        tube(
+            p,
+            "Secondary",
+            [(x - 0.17, 3.6), (x - 0.17, 3.95), (x - 0.07, 4.07), (x + 0.07, 4.07), (x + 0.17, 3.95), (x + 0.17, 3.6)],
+            64,
+            ring,
+        )
+    for i in range(24):  # cleats across the rim
+        a = TAU * i / 24
+        arc(p, "Hardware", frame(C, Y, Z), 3.9, 4.12, a - 0.05, a + 0.05, -0.85, 0.85, 0.08, 2)
+    for s in (-1, 1):
+        for i in range(20):
+            a = TAU * (i + 0.5) / 20
+            hugerivet(p, C + X * s * 1.33 + (Y * math.cos(a) + Z * math.sin(a)) * 3.0, X * s, 0.16, "Detail")
+    # ---- the guard over the top and the back: two layers with stepped edges, keyed
+    place = frame(C, Y, Z)
+    a0, a1 = math.radians(52), math.radians(205)
+    arc(p, "Primary", place, 4.25, 4.8, a0, a1, -1.95, 1.95, 0.18, 16)
+    arc(p, "Hardware", place, 4.75, 4.95, a0 + 0.1, a1 - 0.1, -1.3, 1.3, 0.06, 14)
+    arc(p, "Secondary", place, 4.9, 5.3, a0 + 0.16, a1 - 0.16, -1.5, 1.5, 0.14, 14)
+    for deg in (70, 100, 130, 160, 188):
+        a = math.radians(deg)
+        n = Vector((0, math.cos(a), math.sin(a)))
+        for x in (-0.95, 0.95):
+            hugerivet(p, C + n * 5.3 + X * x, n, 0.3)
+    for deg in (85, 145):
+        arc(p, "Accent", place, 5.25, 5.45, math.radians(deg - 3), math.radians(deg + 3), -1.55, 1.55, 0.05, 3)
+    # stays from the guard to the yoke arms, and two shock absorbers that hold its back
+    for s in (-1, 1):
+        p.slab(
+            "Primary",
+            frame(Vector((s * 1.9 - 0.4, 0, 0)), Y, Z),
+            [(-3.6, 2.6), (-0.6, 1.4), (0.6, 2.3), (0.4, 4.9), (-1.6, 4.9)],
+            0.8,
+            0.18,
+        )
+        for y, z in ((0, 2.0), (-0.6, 4.2)):
+            hugerivet(p, (s * 2.3, y, z), X * s, 0.34)
+        absorber(p, Vector((s * 1.5, -4.2, -4.0)), Vector((s * 1.5, -4.6, -0.6)), 0.55)
+    buttress(p, (0, -2.4, -3.8), (0, -2.4, -1.4), (0, -1, 0), 1.8, 1.2)
     return b

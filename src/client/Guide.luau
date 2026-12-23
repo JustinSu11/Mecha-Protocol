@@ -145,7 +145,9 @@ function Guide.start()
 	gui.Parent = player:WaitForChild("PlayerGui")
 	RunService.PreRender:Connect(function()
 		local at, camera = player:GetAttribute("GuideAt"), workspace.CurrentCamera
-		if typeof(at) ~= "Vector3" or not camera or HangarMenu.isOpen() then
+		-- In the builder the camera looks at the stage, so the marker would point nowhere and lie over the part slots.
+		local isBuilding = workspace:FindFirstChild("BuilderStage") ~= nil
+		if typeof(at) ~= "Vector3" or not camera or HangarMenu.isOpen() or isBuilding then
 			marker.Visible = false
 			return
 		end
