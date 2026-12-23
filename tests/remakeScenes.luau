@@ -200,6 +200,13 @@ for first = 1, #order, 8 do
 		end
 	end
 end
+-- In Studio on 2026-12-22 the threads of light on the God EMP were short dashes in the air.
+for _, scene in require("../src/shared/RemakeEmps") do
+	for _, band in if scene.ID == "GodEmp" then scene.bands or {} else {} do
+		local isThread = band.name == "Thread" and math.max(band.wide[1], band.wide[2]) <= 0.35
+		assert(not isThread or band.solid, "GodEmp has a thread made of dots")
+	end
+end
 -- In Studio on 2026-12-22 the lamps of two special weapons colored the whole block next to them.
 for _, scene in require("../src/shared/RemakeSpecials") do
 	for _, lamp in scene.lamps do
