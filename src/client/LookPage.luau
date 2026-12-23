@@ -41,6 +41,8 @@ local GIVES: { [string]: { [LookStage.Moment]: string } } = {
 		Destroyed = "Folds into its own drawing and gets stamped SCRAPPED",
 	},
 }
+-- A page lower than this is on a phone on its side, in pixels.
+local SHORT = 400
 local BUTTONS_TALL, BUTTONS_WIDE, BUTTONS_GAP = 40, 124, 6
 local LOADING, FAILED = "Loading your mech...", "Your mech didn't load."
 
@@ -98,7 +100,7 @@ function LookPage.create(menu: HangarMenu.Menu, order: number, ask: (id: string)
 	again.Size = UDim2.fromOffset(BUTTONS_WIDE, BUTTONS_TALL)
 	again.TextSize = 16
 
-	local title = Ui.section(menu.panel, "Mech look", order)
+	local title = Ui.section(menu.panel, "Mech look", order - 1)
 	local info, card = Ui.card(menu.panel, order + 1)
 	local go = Ui.button(menu.panel, "", order + 2)
 	go.Size = UDim2.new(1, 0, 0, 60)
@@ -115,6 +117,8 @@ function LookPage.create(menu: HangarMenu.Menu, order: number, ask: (id: string)
 	local function write()
 		local look = current
 		local isOpen = look ~= nil
+		-- On a phone on its side the text fills the page, so the button comes before it.
+		go.LayoutOrder = if menu.panel.AbsoluteWindowSize.Y < SHORT then order else order + 2
 		title.Visible, card.Visible, go.Visible = isOpen, isOpen, isOpen
 		if not look then
 			return
