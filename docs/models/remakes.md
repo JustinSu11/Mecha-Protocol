@@ -36,6 +36,8 @@ Each has 6 meshes. The [Studio notes on the parts made from scratch](from-scratc
 
 **The other movement parts** went through the review loop that Justin asked for on 2026-12-22 ("a loop that will review and approve the part remakes"), and follow the same rules. Their ideas are in the first lines of each script in `models/parts/`.
 
+The [ram plates, shields, EMP and blink parts](remakes-defense.md) have a page of their own.
+
 **Seen in Studio by day, in a local copy:** the first six and eleven more. Belts, wheels, fans, flames and shots work. Gold looks like mustard, pale steam and thin air can't be seen, and lamps that take turns have to go dark themselves (`tint` of a scene). **Not done:** a phone, and the frame rate with 32 mechs in these parts.
 
 A scene only plays once the part's `Full` model is in the place, so an old model never gets a new effect.
