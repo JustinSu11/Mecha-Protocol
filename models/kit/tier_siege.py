@@ -12,10 +12,12 @@ V = lambda x, y, z: Vector((x, y, z))
 
 
 def hugerivet(q, at, out, r=0.36, ch="Accent"):
-    """A huge domed rivet on a washer: the tier's first signature."""
+    """A huge domed rivet on a washer: the tier's first signature. The game model drops loose bits under 0.6 studs, so a small rivet
+    has no washer: the ring would stay behind and look like a hole."""
     at, n = Vector(at), Vector(out).normalized()
-    spun(q, "Hardware", at - n * 0.05, at + n * r * 0.3, [(0, r * 1.35), (1, r * 1.2)], 8)
-    spun(q, ch, at, at + n * r * 0.95, [(0, r), (0.45, r * 0.95), (0.85, r * 0.55), (1, r * 0.15)], 9)
+    if r >= 0.34:
+        spun(q, "Hardware", at - n * 0.05, at + n * r * 0.3, [(0, r * 1.35), (1, r * 1.2)], 8)
+    spun(q, ch, at - n * 0.05, at + n * r * 0.95, [(0, r), (0.5, r * 0.93), (1, r * 0.35)], 8)
 
 
 def stack(q, fr, outline, layers=("Primary", "Secondary"), th=0.55, step=0.42, rivet=0.34, spots=None):

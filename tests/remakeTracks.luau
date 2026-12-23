@@ -15,32 +15,59 @@ local MOST = 0.1
 -- What models/kit/studio.py writes for the models: where each row of links has its pivot, whether it runs backward, and one
 -- link in studs, in radians and on the ground. Then how wide the wheels are where the belt lies on them.
 local TRACKS = {
+	JunkTrack = {
+		belts = {
+			{ y = 3.0, z = 16.0, back = false, slide = 2.9091, turn = 0, pitch = 2.9091 },
+			{ y = -3.0, z = -16.0, back = false, slide = 0, turn = 0.4488, pitch = 2.9091 },
+			{ y = -9.0, z = -16.0, back = true, slide = 2.9091, turn = 0, pitch = 2.9091 },
+			{ y = -3.0, z = 16.0, back = true, slide = 0, turn = 0.4488, pitch = 2.9091 },
+		},
+		wheels = { 12, 12, 5.4, 5.4 },
+	},
 	SalvageTrack = {
 		belts = {
-			{ y = 3.7396, z = 16.1363, back = false, slide = 2.4825, turn = 0.0, pitch = 2.4825 },
-			{ y = -2.5818, z = -16.1363, back = false, slide = 0, turn = 0.3927, pitch = 2.4825 },
-			{ y = -8.9032, z = -16.1363, back = true, slide = 2.4825, turn = 0.0, pitch = 2.4825 },
-			{ y = -2.5818, z = 16.1363, back = true, slide = 0, turn = 0.3927, pitch = 2.4825 },
+			{ y = 2.5948, z = 15.968, back = false, slide = 2.6613, turn = 0, pitch = 2.6613 },
+			{ y = -3.3932, z = -15.968, back = false, slide = 0, turn = 0.4488, pitch = 2.6613 },
+			{ y = -9.3812, z = -15.968, back = true, slide = 2.6613, turn = 0, pitch = 2.6613 },
+			{ y = -3.3932, z = 15.968, back = true, slide = 0, turn = 0.4488, pitch = 2.6613 },
 		},
-		wheels = { 12.643, 12.643, 4.074 },
+		wheels = { 11.976, 11.976, 5.589, 5.589 },
+	},
+	StreetTrack = {
+		belts = {
+			{ y = 1.0967, z = 15.952, back = false, slide = 2.4542, turn = 0, pitch = 2.4542 },
+			{ y = -4.0877, z = -15.952, back = false, slide = 0, turn = 0.5236, pitch = 2.4542 },
+			{ y = -9.2721, z = -15.952, back = true, slide = 2.4542, turn = 0, pitch = 2.4542 },
+			{ y = -4.0877, z = 15.952, back = true, slide = 0, turn = 0.5236, pitch = 2.4542 },
+		},
+		wheels = { 10.369, 10.369, 5.783, 5.783 },
+	},
+	RiotTrack = {
+		belts = {
+			{ y = 2.8246, z = 15.584, back = false, slide = 2.5973, turn = 0, pitch = 2.5973 },
+			{ y = -3.0194, z = -15.584, back = false, slide = 0, turn = 0.4488, pitch = 2.5973 },
+			{ y = -8.8634, z = -15.584, back = true, slide = 2.5973, turn = 0, pitch = 2.5973 },
+			{ y = -3.0194, z = 15.584, back = true, slide = 0, turn = 0.4488, pitch = 2.5973 },
+		},
+		wheels = { 11.688, 11.688, 5.065, 5.065 },
 	},
 	MilitaryTrack = {
 		belts = {
-			{ y = 0.4717, z = 17.9981, back = false, slide = 2.5712, turn = 0.0, pitch = 2.5712 },
-			{ y = -4.2699, z = -17.9981, back = false, slide = 0, turn = 0.5236, pitch = 2.5712 },
-			{ y = -9.0115, z = -17.9981, back = true, slide = 2.5712, turn = 0.0, pitch = 2.5712 },
-			{ y = -4.2699, z = 17.9981, back = true, slide = 0, turn = 0.5236, pitch = 2.5712 },
+			{ y = 2.6676, z = 15.808, back = false, slide = 2.6347, turn = 0, pitch = 2.6347 },
+			{ y = -2.8652, z = -15.808, back = false, slide = 0, turn = 0.4488, pitch = 2.6347 },
+			{ y = -8.398, z = -15.808, back = true, slide = 2.6347, turn = 0, pitch = 2.6347 },
+			{ y = -2.8652, z = 15.808, back = true, slide = 0, turn = 0.4488, pitch = 2.6347 },
 		},
-		wheels = { 9.483, 9.483 },
+		wheels = { 11.066, 11.066, 5.138, 5.138 },
 	},
 	SiegeTrack = {
 		belts = {
-			{ y = -1.8, z = 19.3, back = false, slide = 2.4125, turn = 0.0, pitch = 2.4125 },
-			{ y = -5.35, z = -19.3, back = false, slide = 0, turn = 0.62832, pitch = 2.4125 },
-			{ y = -8.9, z = -19.3, back = true, slide = 2.4125, turn = 0.0, pitch = 2.4125 },
-			{ y = -5.35, z = 19.3, back = true, slide = 0, turn = 0.62832, pitch = 2.4125 },
+			{ y = 3.0689, z = 15.344, back = false, slide = 2.7898, turn = 0, pitch = 2.7898 },
+			{ y = -2.877, z = -15.344, back = false, slide = 0, turn = 0.4488, pitch = 2.7898 },
+			{ y = -8.8228, z = -15.344, back = true, slide = 2.7898, turn = 0, pitch = 2.7898 },
+			{ y = -2.877, z = 15.344, back = true, slide = 0, turn = 0.4488, pitch = 2.7898 },
 		},
-		wheels = { 7.1, 7.1 },
+		wheels = { 11.892, 11.892, 4.987, 4.987 },
 	},
 	WarlordTrack = {
 		belts = {
@@ -68,15 +95,6 @@ local TRACKS = {
 			{ y = -4.6, z = 18.8, back = true, slide = 0, turn = 0.62832, pitch = 2.5067 },
 		},
 		wheels = { 8.4, 8.4 },
-	},
-	StreetTrack = {
-		belts = {
-			{ y = -2.3304, z = 13.2056, back = false, slide = 2.0316, turn = 0.0, pitch = 2.0316 },
-			{ y = -5.7289, z = -13.2056, back = false, slide = 0, turn = 0.62832, pitch = 2.0316 },
-			{ y = -9.1274, z = -13.2056, back = true, slide = 2.0316, turn = 0.0, pitch = 2.0316 },
-			{ y = -5.7289, z = 13.2056, back = true, slide = 0, turn = 0.62832, pitch = 2.0316 },
-		},
-		wheels = { 6.797, 6.797 },
 	},
 	CataclysmTrack = {
 		belts = {

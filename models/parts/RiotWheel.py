@@ -1,305 +1,148 @@
-"""Riot wheel, "Armored Wheel". A police run-flat: a honeycomb tyre that holds no air, so no bullet can flatten it, with three open
-riot shield frames bolted over each face. Red and blue light sits in the cells, and the hub carries a
-light bar that always stays level. The axle is x, +x is the outer side, the mech is on top"""
+"""Riot wheel. A black tire with chunky tread, a white dished rim with yellow lips, a hinged-plate fender with a striped ram hoop
+and a fork with mesh guards. It rolls around x. y is forward."""
 
-from kit.remake import *  # noqa: F403
-from kit.remake import linear
+from kit.tier_riot import *  # noqa: F403
 
 GRADE = "Riot"
-PAINTS = dict(
-    Primary="#e8e9ee",
-    Accent="#1f3f9e",
-    Hardware="#17181f",
-    Detail="#8f98a8",
-    Gold="#f2c318",
-    Red="#c8241c",
-)
-MESHES = {
-    "Glow.Fork": [("bar*", ("Glow",))],
-    "Glow": [("lamp", ("Glow",))],
-    "Detail.Fork": [("main", None)],
-    "Primary": [("*", ("Primary", "Accent"))],
-    "Detail": [("*", ("Detail", "Hardware", "Gold", "Red"))],
-}
-# The points give the glow its color, so the mesh itself is white.
-GLOW = "#ffffff"
 PLAIN = 9000
+MESHES = {
+    "Primary": [("wheel", ("Primary",))],
+    "Secondary": [("wheel", ("Secondary",))],
+    "Accent": [("wheel", ("Accent",))],
+    "Hardware": [("wheel", ("Hardware",))],
+    "Detail": [("wheel", ("Detail",))],
+    "Detail.Fork": [("main", None)],
+}
+
+X_, Y_, Z_ = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 
 
-def police(point, _facing):
-    """Red and blue. Half of the cells are red and half blue, and the light bar is the other way round."""
-    bar = point.x > 3
-    red = (point.y > 0) == bar
-    a = math.atan2(point.z, point.y)
-    # The cells are dark but for a third of the ring, which is bright in its middle and rolls around with the wheel.
-    third = math.cos((a - math.pi / 2) * 1.5) if abs(a - math.pi / 2) < math.pi / 3 else 0.0
-    level = 1.0 if bar else 0.2 + 0.8 * third
-    return tuple(c * level for c in linear("#ff2a20" if red else "#2450ff"))
+def rad(a):
+    """Away from the axle at the angle a in degrees: 0 is forward, 90 is up."""
+    a = math.radians(a)
+    return Vector((0, math.cos(a), math.sin(a)))
 
 
-SHADES = {"Glow": police}
-# The honeycomb: so many cells around, and the radius of each row of cell middles.
-CELLS, ROWS = 22, (6.0, 7.6, 9.2)
+def lathe(q, ch, prof, n=40):
+    """A ring around the axle from (x, radius) points."""
+    q.loft(ch, F, [[X_ * x + rad(360 * i / n) * r for i in range(n)] for x, r in prof + prof[:1]], False)
 
 
-def W(a, r, x=0):
-    """A spot on the wheel: angle around the axle (a quarter turn is up), distance from it, place along it."""
-    return Vector((x, math.cos(a) * r, math.sin(a) * r))
+def sweep(q, ch, a0, a1, prof, n=8):
+    """A piece of a ring around the axle: the (x, radius) outline drawn from angle a0 to a1."""
+    q.loft(ch, F, [[X_ * x + rad(a0 + (a1 - a0) * k / n) * r for x, r in prof] for k in range(n + 1)], True)
 
 
-def lathe(q, ch, prof, n=88):
-    """A ring around the axle from (x, r) points."""
-    q.loft(ch, FLAT, [[tuple(W(TAU * i / n, r, x)) for i in range(n)] for x, r in prof + prof[:1]], False)
-
-
-def side(a, r, x, s):
-    """A plane on a face of the wheel, looking out along s: its first axis runs around, its second away from the axle."""
-    return face(W(a, r, x), W(a + math.pi / 2, 1), W(a, 1), Vector((s, 0, 0)))
-
-
-def sector(q, ch, r0, r1, a0, a1, x0, x1, n=8, cut=0.12):
-    """A piece of a ring with chamfered faces."""
-    rings = []
-    for k in range(n + 1):
-        a = a0 + (a1 - a0) * k / n
-        rings.append(
-            [
-                tuple(W(a, r, x))
-                for r, x in (
-                    (r0 + cut, x0),
-                    (r1 - cut, x0),
-                    (r1, x0 + cut),
-                    (r1, x1 - cut),
-                    (r1 - cut, x1),
-                    (r0 + cut, x1),
-                    (r0, x1 - cut),
-                    (r0, x0 + cut),
+def wheel(q):
+    lathe(q, "Hardware", [(-3.0, 7.5), (-3.45, 8.3), (-3.5, 9.6), (-2.8, 10.45), (2.8, 10.45), (3.5, 9.6), (3.45, 8.3), (3.0, 7.5)])
+    # two staggered rows of tread blocks
+    for s in (-1, 1):
+        for i in range(18):
+            a = 20 * i + (0 if s < 0 else 10)
+            sweep(
+                q,
+                "Hardware",
+                a - 6.5,
+                a + 6.5,
+                [(s * 0.2, 10.3), (s * 3.45, 10.0), (s * 3.45, 10.5), (s * 2.9, 11.2), (s * 0.5, 11.2), (s * 0.2, 10.9)],
+                2,
+            )
+    # rim barrel, yellow lips and a black dish floor
+    lathe(q, "Secondary", [(-3.25, 6.5), (-3.45, 7.0), (-3.3, 7.65), (3.3, 7.65), (3.45, 7.0), (3.25, 6.5), (1.0, 6.3), (-1.0, 6.3)])
+    spun(q, "Primary", -X_ * 1.1, X_ * 1.1, [(0, 6.2), (0.1, 6.45), (0.9, 6.45), (1, 6.2)], 32)
+    for s in (-1, 1):
+        lathe(q, "Accent", [(s * 3.2, 7.0), (s * 3.75, 7.15), (s * 3.75, 7.7), (s * 3.2, 7.9)])
+        fr = face(X_ * s * 3.72, Y_, Z_, (s, 0, 0))
+        for i in range(18):
+            a = TAU * i / 18
+            q.bolt(fr, math.cos(a) * 7.42, math.sin(a) * 7.42, 0.02, 0.27, "Detail")
+        # six heavy spokes with vent bosses between them
+        for i in range(6):
+            a = 60 * i
+            u, v = rad(a), rad(a + 90)
+            rings = []
+            for r, w, x0, x1 in ((2.2, 1.15, 1.0, 3.0), (4.4, 0.7, 1.0, 2.0), (6.6, 1.35, 1.0, 2.9)):
+                rings.append(
+                    [
+                        u * r + v * t + X_ * s * x
+                        for t, x in ((-w, x0), (w, x0), (w, x1 - 0.3), (w * 0.6, x1), (-w * 0.6, x1), (-w, x1 - 0.3))
+                    ]
                 )
-            ]
-        )
-    q.loft(ch, FLAT, rings)
+            q.loft("Secondary", F, rings, True)
+            for r in (5.6, 6.2):
+                q.bolt(face(X_ * s * 2.7, Y_, Z_, (s, 0, 0)), *((u.y * r, u.z * r) if s > 0 else (-u.y * r, u.z * r)), 0.05, 0.25, "Detail")
+            m = rad(a + 30) * 4.6
+            spun(q, "Detail", m + X_ * s * 1.0, m + X_ * s * 1.7, [(0, 1.0), (0.6, 1.0), (1, 0.75)], 14)
+            spun(q, "Hardware", m + X_ * s * 1.6, m + X_ * s * 1.95, [(0, 0.55), (0.7, 0.55), (1, 0.4)], 10)
+        # hub with its bolt ring
+        spun(q, "Detail", X_ * s * 1.0, X_ * s * 3.2, [(0, 3.2), (0.7, 3.2), (1, 2.9)], 28)
+        spun(q, "Primary", X_ * s * 3.15, X_ * s * 3.6, [(0, 2.7), (0.6, 2.7), (1, 2.35)], 24)
+        hub = face(X_ * s * 3.58, Y_, Z_, (s, 0, 0))
+        for i in range(10):
+            a = TAU * i / 10
+            q.bolt(hub, math.cos(a) * 2.05, math.sin(a) * 2.05, 0.03, 0.34, "Detail")
 
 
-def wall(q, ch, p, p2, thick, x0, x1):
-    """One wall of a cell: a plate from p to p2 (points of the y z plane) that runs through the tyre."""
-    d = (p2 - p).normalized()
-    n = Vector((0, -d.z, d.y)) * thick / 2
-    a, b = p - d * thick * 0.3, p2 + d * thick * 0.3
-    q.loft(ch, FLAT, [[tuple(v + Vector((x, 0, 0))) for v in (a - n, b - n, b + n, a + n)] for x in (x0, x1)])
-
-
-def honeycomb(w, trim):
-    """Every wall once: hexagons that point towards the axle and away from it."""
-    seen, dr = set(), ROWS[1] - ROWS[0]
-    for k, r in enumerate(ROWS):
-        for i in range(CELLS):
-            u = i + 0.5 * (k % 2)
-            corners = [
-                (u, r + dr * 2 / 3),
-                (u + 0.5, r + dr / 3),
-                (u + 0.5, r - dr / 3),
-                (u, r - dr * 2 / 3),
-                (u - 0.5, r - dr / 3),
-                (u - 0.5, r + dr / 3),
-            ]
-            for c0, c1 in zip(corners, corners[1:] + corners[:1]):
-                key = frozenset((round((c[0] % CELLS) * 2), round(c[1], 1)) for c in (c0, c1))
-                if key in seen:
-                    continue
-                seen.add(key)
-                p0, p1 = (W(TAU * c[0] / CELLS, min(10.2, max(5.2, c[1]))) for c in (c0, c1))
-                if (p1 - p0).length < 0.15:
-                    continue
-                wall(w, "Hardware", p0, p1, 0.3, -2.35, 2.35)
-                for s in (1, -1):  # a worn edge that catches the light
-                    wall(trim, "Detail", p0, p1, 0.12, s * 2.33, s * 2.5)
-
-
-def lit_cells(q):
-    """A lit hexagon in each cell of the outer face. They are flat and few, so that the plain model keeps them all, and they
-    still read as a honeycomb there, where the thin walls are left out."""
-    dr = ROWS[1] - ROWS[0]
-    for k, r in enumerate(ROWS):
-        for i in range(CELLS):
-            u = i + 0.5 * (k % 2)
-            corners = [(0, 2 / 3), (-0.5, 1 / 3), (-0.5, -1 / 3), (0, -2 / 3), (0.5, -1 / 3), (0.5, 1 / 3)]
-            points = [W(TAU * (u + c * 0.76) / CELLS, min(9.9, max(5.4, r + h * dr * 0.8)), 2.0) for c, h in corners]
-            mesh = q.mesh["Glow"]
-            face_ = mesh.faces.new([mesh.verts.new(v) for v in points])
-            face_.normal_update()
-            if face_.normal.x < 0:
-                face_.normal_flip()
-
-
-def shield(w, trim, a, s):
-    """The curved frame of a riot shield over a third of a face: open, so the lit cells show. A black rubber edge with a thin pale
-    lip inside it, steel clamps and a white strap."""
-    half = math.radians(39)
-
-    def bulge(r):
-        return s * (3.55 + 0.55 * (1 - ((r - 7.6) / 2.5) ** 2))
-
-    radii = [5.25 + (9.95 - 5.25) * i / 8 for i in range(9)]
-    for q, grow, thick, ch, out in ((w, 0.0, 0.24, "Hardware", 0.0), (trim, 0.32, 0.08, "Detail", 0.12)):
-        h, r0, r1 = half - grow / 7.6, 5.25 + grow, 9.95 - grow
-        rs = [r0 + (r1 - r0) * i / 8 for i in range(9)]
-        edge = [W(a - h + 2 * h * k / 12, r1, bulge(r1) + s * out) for k in range(13)]
-        edge += [W(a + h, r, bulge(r) + s * out) for r in reversed(rs)]
-        edge += [W(a + h - 2 * h * k / 12, r0, bulge(r0) + s * out) for k in range(13)]
-        edge += [W(a - h, r, bulge(r) + s * out) for r in rs]
-        pipe(q, ch, edge + edge[:2], thick, 8, 1)
-    for b in (a - half, a + half):
-        for r in (radii[1], radii[7]):
-            f = side(b, r, bulge(r) - s * 0.1, s)
-            w.slab("Detail", f, box(-0.42, -0.55, 0.42, 0.55, 0.16), 0.42, 0.09)
-            w.bolt(f, 0, 0, 0.36, 0.2, "Gold")
-    # a white name strap across the upper third, without a name on it, from one side of the frame to the other
-    sector(w, "Primary", 8.55, 9.05, a - half, a + half, bulge(8.8) - s * 0.02, bulge(8.8) + s * 0.16, 12, 0.05)
-    for k in (-0.6, 0.6):
-        w.bolt(side(a + half * k, 8.8, bulge(8.8) + s * 0.12, s), 0, 0, 0, 0.22, "Detail")
-    for j in range(7):  # the dashes of its lettering
-        sector(
-            trim,
-            "Accent",
-            8.65,
-            8.95,
-            a - 0.26 + j * 0.076,
-            a - 0.26 + j * 0.076 + 0.045,
-            bulge(8.8) + s * 0.14,
-            bulge(8.8) + s * 0.21,
-            1,
-            0.02,
-        )
+def holder(q):
+    # square mount plate with warning edges and bolt rows
+    q.slab("Primary", face(Vector((0, 0, 11.3)), X_, Y_, Z_), box(-4.8, -4.8, 4.8, 4.8, 1.0), 0.7, 0.15)
+    for s in (-1, 1):
+        edge(q, face(Vector((s * 4.82, 0, 11.62)), Y_ * s, Z_, (s, 0, 0)), 7.4, 0.7)
+        hexrow(q, face(Vector((0, 0, 11.3)), X_, Y_, Z_), (s * 3.9, -3.6), (s * 3.9, 3.6), 5, 0.66, 0.22)
+    # fender: three hinged shield plates over the top, side skirts and a ram hoop on each side
+    for a0, a1 in ((40, 71), (74, 106), (109, 140)):
+        sweep(q, "Primary", a0, a1, [(-4.1, 11.3), (4.1, 11.3), (4.3, 11.55), (4.0, 11.85), (-4.0, 11.85), (-4.3, 11.55)])
+        for s in (-1, 1):
+            sweep(q, "Secondary", a0 + 1, a1 - 1, [(s * 3.85, 9.7), (s * 4.35, 9.9), (s * 4.35, 11.5), (s * 3.85, 11.5)], 6)
+            for a in (a0 + 6, (a0 + a1) / 2, a1 - 6):
+                c = X_ * s * 4.33 + rad(a) * 10.45
+                spun(q, "Detail", c, c + X_ * s * 0.35, [(0, 0.3), (0.7, 0.3), (1, 0.2)], 6)
+    for end, a in ((-1, 140), (1, 40)):
+        # striped lip at both ends of the fender
+        for k in range(6):
+            x = -4.2 + 1.4 * k
+            c = rad(a + end * 2.5) * 11.2
+            spun(
+                q, "Accent" if k % 2 == 0 else "Primary", c + X_ * x, c + X_ * (x + 1.4), [(0, 0.45), (0.1, 0.6), (0.9, 0.6), (1, 0.45)], 10
+            )
+    for s in (-1, 1):
+        pipe(q, "Hardware", [X_ * s * 4.5 + rad(a) * 10.0 for a in range(38, 143, 13)], 0.35, 8, 1)
+        for a in (58, 122):
+            c = X_ * s * 4.5 + rad(a) * 10.0
+            spun(q, "Detail", c - rad(a + 90) * 0.5, c + rad(a + 90) * 0.5, [(0, 0.42), (0.2, 0.5), (0.8, 0.5), (1, 0.42)], 8)
+        # fork arm: a slanted shield plate from the mount down to the axle
+        f = face(Vector((s * 3.95, 0, 0)), Y_ * s, Z_, (s, 0, 0))
+        out = [(-1.3, -1.7), (1.3, -1.7), (2.0, 4.0), (3.6, 9.2), (3.6, 11.4), (-3.6, 11.4), (-3.6, 9.2), (-2.0, 4.0)]
+        q.slab("Primary", f, out, 0.5, 0.12)
+        q.slab("Secondary", f @ Matrix.Translation((0, 0, 0.45)), [(-1.0, 1.8), (1.0, 1.8), (2.7, 8.8), (-2.7, 8.8)], 0.22, 0.07)
+        edge(q, f @ Matrix.Translation((0, 10.1, 0)), 6.0, 1.1, 0.55)
+        for k in (-1, 1):
+            hexrow(q, f, (k * 0.75, 2.2), (k * 2.2, 8.3), 5, 0.67, 0.22)
+        cage(q, f @ Matrix.Translation((0, 6.3, 0.62)), 2.3, 3.4, 0.3, 0.7, 0.08, 0.15)
+        # axle cap, clamp and the brake hose
+        spun(q, "Hardware", X_ * s * 3.9, X_ * s * 4.75, [(0, 1.6), (0.7, 1.6), (1, 1.35)], 20)
+        spun(q, "Accent", X_ * s * 4.7, X_ * s * 5.0, [(0, 0.85), (0.7, 0.85), (1, 0.65)], 14)
+        boltring(q, X_ * s * 4.73, Y_, Z_, 1.15, 6, 0.2)
+        for k in (-1, 1):
+            a, b = Vector((s * 4.45, k * 2.9, 9.0)), Vector((s * 4.45, k * 1.15, 1.2))
+            m = a.lerp(b, 0.55)
+            spun(q, "Hardware", a, m, [(0, 0.3), (0.08, 0.45), (0.92, 0.45), (1, 0.3)], 12)
+            spun(q, "Detail", m, b, [(0, 0.25), (1, 0.25)], 10)
+            spun(
+                q,
+                "Accent",
+                m - (b - a).normalized() * 0.2,
+                m + (b - a).normalized() * 0.2,
+                [(0, 0.45), (0.3, 0.56), (0.7, 0.56), (1, 0.45)],
+                12,
+            )
 
 
 def build():
-    b = Remake("RiotWheel", (10, 24, 24), PAINTS, MESHES)
-    p = b.main
-    w = b.node("wheel", (0, 0, 0), None, 0.05)
-    # the fine trims only show close up, so that the plain model keeps its cells
-    trim = b.node("trim", (0, 0, 0), None, 0.03, ornament=True)
-    honeycomb(trim, trim)
-    lit_cells(b.node("lamp", (0, 0, 0), None, 0))
-    # the steel rim inside the honeycomb, bolted
-    lathe(w, "Detail", [(-2.7, 4.55), (-2.7, 5.15), (-2.45, 5.35), (2.45, 5.35), (2.7, 5.15), (2.7, 4.55)])
-    for s in (1, -1):
-        lathe(w, "Accent", [(s * 2.68, 4.45), (s * 2.95, 4.5), (s * 2.95, 5.0), (s * 2.68, 5.1)])
-        for i in range(16):
-            w.bolt(side(TAU * i / 16, 4.75, s * 2.92, s), 0, 0, 0, 0.2, "Detail")
-    # the rubber carcass around the honeycomb, and two staggered rows of chevron blocks on it
-    lathe(w, "Hardware", [(-3.3, 10.2), (-3.75, 10.55), (-3.75, 11.0), (-3.2, 11.3), (3.2, 11.3), (3.75, 11.0), (3.75, 10.55), (3.3, 10.2)])
-    for i in range(26):
-        for s in (1, -1):
-            a = TAU * (i + (0.25 if s > 0 else -0.25)) / 26
-            w.loft(
-                "Hardware",
-                FLAT,
-                [
-                    [tuple(W(a + twist - half, r, x)), tuple(W(a + twist + half, r, x))]
-                    + [tuple(W(a + twist + half * 0.75, r + high, x)), tuple(W(a + twist - half * 0.75, r + high, x))]
-                    for x, twist, half, r, high in (
-                        (s * 0.12, 0.0, 0.075, 11.15, 0.8),
-                        (s * 1.7, 0.05, 0.085, 11.15, 0.82),
-                        (s * 3.35, 0.14, 0.085, 11.0, 0.65),
-                    )
-                ],
-            )
-        w.bolt(
-            face(W(TAU * (i + 0.5) / 26, 11.3), X, W(TAU * (i + 0.5) / 26 + math.pi / 2, 1), W(TAU * (i + 0.5) / 26, 1)),
-            0,
-            0,
-            0,
-            0.3,
-            "Detail",
-        )
-    # the police checker around both shoulders, in a steel channel
-    for s in (1, -1):
-        lathe(w, "Detail", [(s * 3.5, 9.9), (s * 3.98, 9.95), (s * 3.98, 10.12), (s * 3.6, 10.2)])
-        lathe(w, "Detail", [(s * 3.6, 11.12), (s * 3.98, 11.2), (s * 3.98, 11.36), (s * 3.5, 11.45)])
-        for i in range(40):
-            for row, (r0, r1) in enumerate(((10.12, 10.64), (10.66, 11.18))):
-                a = TAU * i / 40
-                wall(
-                    w,
-                    "Accent" if (i + row) % 2 else "Primary",
-                    W(a + 0.019, (r0 + r1) / 2),
-                    W(a + TAU / 40 - 0.019, (r0 + r1) / 2),
-                    r1 - r0,
-                    s * 3.5,
-                    s * 3.92,
-                )
-        for k in range(3):
-            shield(w, trim, TAU * k / 3 + (0.35 if s > 0 else 0.35 + math.pi / 3), s)
-    hub(b, p)
-    fork(p)
-    b.shine = dict(
-        Primary=(0.15, 0.3),
-        Accent=(0.5, 0.28),
-        Hardware=(0.25, 0.55),
-        Detail=(0.9, 0.3),
-        Gold=(0.9, 0.3),
-        Red=(0.3, 0.2),
-    )
+    b = Remake("RiotWheel", (10, 24, 24), COL, MESHES)
+    b.round = (1, 2)
+    look(b, **LOOK)
+    holder(b.main)
+    wheel(b.node("wheel", (0, 0, 0)))
+    chips(b.main, 8, 4, "Secondary", 0.35)
     return b
-
-
-def hub(b, p):
-    """The still hub on the outer side: a white and navy cover, and a light bar across it that never turns."""
-    spun(p, "Hardware", (-2.6, 0, 0), (3.2, 0, 0), [(0, 2.0), (1, 2.0)], 24)
-    spun(p, "Primary", (2.9, 0, 0), (4.0, 0, 0), [(0, 4.15), (0.55, 4.25), (0.8, 4.0), (1, 3.55)], 48)
-    lathe(p, "Accent", [(3.85, 2.85), (4.12, 2.95), (4.12, 3.55), (3.85, 3.65)], 56)
-    lathe(p, "Detail", [(3.3, 4.05), (3.75, 4.2), (3.75, 4.42), (3.2, 4.45)], 56)
-    boltring(p, Vector((4.08, 0, 0)), Y, Z, 3.25, 12, 0.2, TAU / 24)
-    # a hazard plate under the bar and a vented plate over it
-    stripes(p, face((4.02, 0, -2.0), Y, Z, X), 3.6, 0.9, 6)
-    p.slab("Hardware", face((3.98, 0, 2.05), Y, Z, X), box(-2.1, -0.75, 2.1, 0.75, 0.4), 0.22, 0.06)
-    for i in range(7):
-        p.slab("Detail", face((4.18, -1.5 + 0.5 * i, 2.05), Y, Z, X), box(-0.12, -0.55, 0.12, 0.55, 0.08), 0.12, 0.03)
-    # the light bar: a black base, three lenses to each side, a white takedown lamp in the middle
-    p.slab("Hardware", face((3.9, 0, 0), Y, Z, X), box(-5.0, -1.15, 5.0, 1.15, 0.4), 0.45, 0.1)
-    for s, name in ((1, "barRed"), (-1, "barBlue")):
-        lens = b.node(name, (0, 0, 0), None, 0)
-        for k in range(3):
-            y = s * (1.45 + 1.22 * k)
-            lens.slab("Glow", face((4.3, y, 0), Y, Z, X), box(-0.52, -0.82, 0.52, 0.82, 0.3), 0.66, 0.26)
-            p.slab("Detail", face((4.3, y + s * 0.61, 0), Y, Z, X), box(-0.09, -1.0, 0.09, 1.0, 0.05), 0.55, 0.04)
-        p.slab("Detail", face((4.25, s * 5.0, 0), Y, Z, X), box(-0.22, -1.05, 0.22, 1.05, 0.18), 0.68, 0.14)
-        for z in (-1, 1):
-            p.slab("Detail", face((4.3, s * 2.9, z * 0.99), Y, Z, X), box(-2.1, -0.1, 2.1, 0.1, 0.05), 0.5, 0.04)
-    spun(p, "Detail", (4.2, 0, 0), (4.85, 0, 0), [(0, 0.82), (0.6, 0.82), (0.8, 0.7), (1, 0.62)], 20)
-    spun(p, "Primary", (4.75, 0, 0), (4.98, 0, 0), [(0, 0.55), (0.6, 0.48), (1, 0.2)], 20)
-
-
-def fork(p):
-    """The still fork on the inner side, from a police motorcycle: two fat tubes with sliders, a brace, a caliper and a searchlight."""
-    spun(p, "Hardware", (-4.9, 0, 0), (-2.5, 0, 0), [(0, 1.5), (0.1, 1.9), (0.6, 1.9), (0.65, 1.4), (1, 1.4)], 24)
-    boltring(p, Vector((-4.9, 0, 0)), (0, -1, 0), (0, 0, 1), 1.35, 8, 0.2)
-    spun(p, "Gold", (-4.95, 0, 0), (-5.0, 0, 0), [(0, 0.7), (1, 0.55)], 6)
-    for y in (-1.7, 1.7):
-        spun(p, "Primary", (-4.15, y * 0.55, -0.9), (-4.15, y, 5.2), [(0, 0.55), (0.06, 0.78), (0.94, 0.78), (1, 0.62)], 16)
-        spun(p, "Detail", (-4.15, y, 5.0), (-4.15, y * 1.12, 10.0), [(0, 0.5), (1, 0.5)], 16)
-        for t in (0.24, 0.34, 0.44, 0.54, 0.64):  # the gaiter's ribs
-            at = Vector((-4.15, y * (1 + 0.12 * t), 5.0 + 5.0 * t))
-            spun(p, "Hardware", at, at + Vector((0, y * 0.012, 0.36)), [(0, 0.55), (0.5, 0.78), (1, 0.55)], 16)
-        spun(p, "Accent", (-4.15, y * 0.85, 3.4), (-4.15, y * 0.94, 4.5), [(0, 0.8), (0.15, 0.95), (0.85, 0.95), (1, 0.8)], 16)
-        spun(p, "Gold", (-4.15, y * 1.11, 9.6), (-4.15, y * 1.13, 10.4), [(0, 0.66), (0.5, 0.74), (1, 0.62)], 8)
-    # the clamps that hold both tubes, and the neck into the mounting plate
-    for z, h in ((5.6, 0.55), (10.4, 0.75)):
-        p.slab("Hardware", face((-4.55, 0, z), (0, -1, 0), Z, (-1, 0, 0)), box(-2.55, -h, 2.55, h, 0.3), 0.3, 0.08)
-        for y in (-1.9, 0, 1.9):
-            p.bolt(face((-4.84, y, z), (0, -1, 0), Z, (-1, 0, 0)), 0, 0, 0, 0.22, "Detail")
-    pipe(p, "Hardware", [(-4.1, 0, 10.4), (-3.5, 0, 11.2), (-2.2, 0, 11.7)], 0.95, 10, 4)
-    p.slab("Hardware", frame((0, 0, 11.45), X, Y), box(-4.8, -3.4, 2.4, 3.4, 0.9), 0.55, 0.12)
-    for x in (-3.8, 1.4):
-        for y in (-2.5, 2.5):
-            p.bolt(frame((x, y, 11.45), Y, X), 0, 0, 0, 0.3, "Gold")
-    stripes(p, face((-4.82, 0, 11.7), (0, -1, 0), Z, (-1, 0, 0)), 4.2, 0.45, 8)
-    # the brake caliper and its hose
-    p.slab("Red", face((-3.9, 2.9, 2.2), (0, -1, 0), Z, (-1, 0, 0)), box(-0.75, -1.4, 0.75, 1.4, 0.45), 0.85, 0.2)
-    for z in (1.4, 3.0):
-        p.bolt(face((-4.75, 2.9, z), (0, -1, 0), Z, (-1, 0, 0)), 0, 0, 0, 0.24, "Detail")
-    braid(p, [(-4.45, 3.3, 3.4), (-4.5, 3.8, 5.5), (-4.3, 3.0, 8.0), (-3.6, 2.2, 10.9)], 0.19, "Gold", "Hardware")
-    # a searchlight that looks forward off the lower clamp
-    spun(p, "Primary", (-4.2, 2.8, 5.6), (-4.2, 4.7, 5.6), [(0, 0.3), (0.2, 0.7), (0.75, 0.95), (1, 0.95)], 20)
-    spun(p, "Detail", (-4.2, 4.65, 5.6), (-4.2, 4.95, 5.6), [(0, 1.0), (0.5, 1.02), (1, 0.82)], 20)
-    spun(p, "Detail", (-4.2, 4.7, 5.6), (-4.2, 5.05, 5.6), [(0, 0.78), (0.6, 0.6), (1, 0.2)], 20)

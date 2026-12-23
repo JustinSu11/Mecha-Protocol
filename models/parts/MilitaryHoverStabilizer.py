@@ -15,6 +15,7 @@ def build():
     b = Remake("MilitaryHoverStabilizer", (12, 12, 12), COL, MESHES)
     look(b, **LOOK)
     p = b.main
+    marks = b.node("keep", soft=0)  # painted numbers, which the game model keeps as they are
     C = Vector((0, 0, 0.9))  # the middle of the flywheel
     # The base: a bolted round plate and a bearing.
     spun(p, "Secondary", (0, 0, -6), (0, 0, -5.0), [(0, 5.3), (0.6, 5.3), (1, 4.9)], 32)
@@ -42,7 +43,7 @@ def build():
         # A cable from the base to the axle.
         braid(p, [(s * 2.2, -4.2, -4.6), (s * 4.6, -4.4, -3.0), (s * 5.0, -2.6, -0.6), (s * 4.7, -1.3, 0.6)], 0.32, "Accent")
         eye(p, (s * 4.3, 2.7, -4.9), Z, 0.6, Y)
-        stencil(p, FR((s * 4.92, 0, -2.6), (s, 0, 0), Z), "05", 1.2)
+        stencil(marks, FR((s * 4.92, 0, -2.6), (s, 0, 0), Z), "05", 1.2)
     bar = lambda a, c, r, ch: pipe(p, ch, [a, c], r, 10, 1)
     bar(C - XV * 4.4, C + XV * 4.4, 0.55, "Detail")
     # The flywheel: a thick rim, six spokes and a hub with bolts.

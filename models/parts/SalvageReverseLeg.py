@@ -95,7 +95,7 @@ def mount(p):
     p.slab("Primary", frame((0, -0.5, 24.35), X, (0, -1, 0)), box(-4.3, -4.6, 4.3, 4.6, 1.6), 0.75, 0.2)
     for s in (1, -1):
         # the yoke: an orange cheek each side of the hip drum, doubled by a steel strap plate
-        f = face_((s * 4.55, 0, 0), Y, Z, X * s if False else (s, 0, 0))
+        f = face_((s * 4.55, 0, 0), Y, Z, (s, 0, 0))
         k = 1 if f.col[0][1] > 0 else -1
         pts = [(k * y, z) for y, z in ((-4.6, 23.7), (-3.2, 20.2), (-2.0, 18.6), (0.2, 18.6), (1.6, 20.4), (3.6, 23.7))]
         p.slab("Primary", f, pts if k > 0 else pts[::-1], 0.55, 0.16)
