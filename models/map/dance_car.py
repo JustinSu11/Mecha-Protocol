@@ -32,15 +32,16 @@ WHEEL_Y, WHEEL_X, WHEELS_Z = 6.5, 18.6, (-33.0, -19.5, 19.5, 33.0)
 LAMPS = ((-16, -32), (16, -32), (-14, 6), (14, 6))
 AIM = (0, DECK, -9)
 COLORS = {
-    "Armor": ("#8f2a22", "Metal"),
+    "Armor": ("#a62f25", "Metal"),
     "Trim": ("#b77b30", "Metal"),
     "Steel": ("#565c63", "Metal"),
+    "Deck": ("#6f757c", "Metal"),
     "Dark": ("#1d2024", "Metal"),
     "Bone": ("#b9b09c", "Metal"),
     "Glow": ("#ffb35a", "Neon"),
-    "DeskGlow": ("#2ec7ff", "Neon"),
+    "DeskGlow": ("#5fd0ff", "Neon"),
 }
-NAMES = {"Primary": "Armor", "Accent": "Trim", "Secondary": "Steel", "Hardware": "Dark", "Detail": "Steel", "Bone": "Bone", "Glow": "Glow", "DeskGlow": "DeskGlow"}
+NAMES = {"Primary": "Armor", "Accent": "Trim", "Secondary": "Steel", "Hardware": "Dark", "Detail": "Steel", "Bone": "Bone", "Deck": "Deck", "Glow": "Glow", "DeskGlow": "DeskGlow"}
 # Roblox refuses a mesh over 20,000 triangles.
 MOST = 19950
 
@@ -58,13 +59,20 @@ def side(s, x, y=0.0, z=0.0):
 class Car(Piece):
     def __init__(self):
         super().__init__("DanceCar", (46, 52, 92), 21)
-        for extra in ("Bone", "DeskGlow"):
+        for extra in ("Bone", "Deck", "DeskGlow"):
             self.mesh[extra] = bmesh.new()
 
     def slab(self, channel, place, outline, depth, *args, **kwargs):
         """The kit's chamfers only go inward on an outline that runs counterclockwise."""
         area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(outline, outline[1:] + outline[:1]))
         super().slab(channel, place, outline if area > 0 else outline[::-1], depth, *args, **kwargs)
+
+    def rivet(self, place, x, y, z, r=0.2, plain=False):
+        """The car has thousands of small heads, so a plain one is five sided: half the triangles, and the same at this size."""
+        if not plain or r < 0.1:
+            return super().rivet(place, x, y, z, r, plain)
+        rings = [[(math.cos(math.tau * i / 5) * r * k, math.sin(math.tau * i / 5) * r * k, h * r) for i in range(5)] for k, h in ((1.05, -0.4), (0.65, 0.9))]
+        self.loft("Detail", place @ Matrix.Translation((x, y, z)), rings)
 
     @contextmanager
     def brass(self):
@@ -139,10 +147,9 @@ class Car(Piece):
             self.slab("Secondary", turn, [(1.2, -0.75), (3.8, -0.42), (3.8, 0.42), (1.2, 0.75)], 1.6, 0.18)
             self.slab("Hardware", turn @ Matrix.Translation((0, 0, 1.55)), [(1.8, -0.2), (3.3, -0.13), (3.3, 0.13), (1.8, 0.2)], 0.2, 0.06)
         self.spin("Accent", at(20.4), at(22.0), [(0, 2.55), (0.45, 2.55), (0.55, 2.05), (0.74, 1.95), (0.78, 1.15), (0.95, 1.0), (1, 0.55)], 20)
-        with self.brass():
-            for i in range(6):
-                a = math.tau * i / 6 + 0.25
-                self.bolt(face, math.cos(a) * 3.5, math.sin(a) * 3.5, 1.55, 0.26)
+        for i in range(6):
+            a = math.tau * i / 6 + 0.25
+            self.bolt(face, math.cos(a) * 3.5, math.sin(a) * 3.5, 1.55, 0.26, "Deck")
         self.spin("Hardware", at(15.4), at(17.2), [(0, 2.4), (0.3, 3.3), (0.8, 3.3), (1, 2.8)], 20)
 
     def chassis(self):
@@ -201,57 +208,85 @@ class Car(Piece):
 
     # Sides
 
+    def vent_in(self, place, width, height):
+        """An armored air slot: red frame and slats over a dark opening."""
+        outline = box(-width / 2, -height / 2, width / 2, height / 2, 0.45)
+        self.slab("Hardware", place, outline, 0.12, 0.04)
+        self.band("Primary", place, outline, -0.25, 0.2, 0, 0.32)
+        for i in range(3):
+            v = -height / 2 + height * (i + 0.5) / 3
+            self.slab("Primary", place, box(-width / 2 + 0.25, v - 0.17, width / 2 - 0.25, v + 0.17, 0.08), 0.28, 0.08)
+
+    def window(self, s):
+        """The cream panel left over from the prison wagon, with its barred window."""
+        a, v = 23.1, 12.35
+        u = s * a
+        face = side(s, 22.15)
+        panel = box(u - 4.9, 8.4, u + 4.9, 16.2, 1.9)
+        self.band("Bone", face, panel, 0, 2.25, 0, 0.6)
+        hole = box(u - 2.75, v - 1.75, u + 2.75, v + 1.75, 0.35)
+        self.slab("Hardware", side(s, 21.9), hole, 0.3, 0.06)
+        self.band("Secondary", side(s, 22.3), box(u - 3.05, v - 2.05, u + 3.05, v + 2.05, 0.5), 0, 0.55, 0, 0.62)
+        for d in (-1.25, 0, 1.25):
+            self.pin("Secondary", (s * 22.5, v - 1.8, -s * (u + d)), (s * 22.5, v + 1.8, -s * (u + d)), 0.17, 8)
+        self.pin("Secondary", (s * 22.38, v, -s * (u - 2.75)), (s * 22.38, v, -s * (u + 2.75)), 0.15, 8)
+        with self.brass():
+            for du in (-2.8, -0.95, 0.95, 2.8):
+                for y in (9.35, 15.25):
+                    self.head(face, u + du, y, 0.6, 0.2)
+
     def skirts(self):
-        """Layered armor over the wheels, with arches, patches and a brass pipe."""
+        """A heavy belt of red armor from the deck down over the upper half of the wheels, in two overlapping courses."""
         for s in (-1, 1):
             for end in (-1, 1):
-                zs = [17.9 + (45.6 - 17.9) * i / 40 for i in range(41)]
-                arch = lambda a: max([7.5] + [WHEEL_Y + math.sqrt(6.95**2 - (a - c) ** 2) for c in (19.5, 33.0) if abs(a - c) < 6.95])
-                # u runs along -s * z, so the outline is walked the other way round on one side.
-                low = [(-s * end * a, arch(a)) for a in zs]
-                low.sort()
-                outline = low + [(low[-1][0], 16.1), (low[0][0], 16.1)]
-                self.slab("Hardware", side(s, 21.55), outline, 0.55, 0.12)
-                # A red fender in bolted segments over each wheel.
-                for c in (19.5, 33.0):
-                    for first in (32, 71, 110):
-                        angles = [math.radians(first + 36 * i / 4) for i in range(5)]
-                        spots = [(c + math.cos(t) * 7.95, WHEEL_Y + math.sin(t) * 7.95) for t in angles]
-                        if not all(18.3 < a < 45.4 for a, _ in spots):
-                            continue
-                        wide = [R(0, math.sin(t), end * math.cos(t)) for t in angles]
-                        self.bent("Primary", [R(s * 22.55, y, end * a) for a, y in spots], [1.45] * 5, 0.75, wide, 0.22)
-                        with self.brass():
-                            for a, y in (spots[0], spots[2], spots[4]):
-                                self.head(side(s, 22.9), -s * end * (c + (a - c) * 0.96), WHEEL_Y + (y - WHEEL_Y) * 0.99, 0.0, 0.1)
-                lip = [R(s * 22.34, arch(a) + 0.3, end * a) for a in zs]
-                self.bent("Accent", lip, [0.75] * len(lip), 0.7, R(0, 1, 0), 0.15)
 
-                def panel(channel, a0, a1, v0, v1, depth=0.55, cut=0.7, chips=2, x=21.9):
+                def span(a0, a1, v0, v1, cut):
                     u0, u1 = sorted((-s * end * a0, -s * end * a1))
-                    self.plate_on(channel, side(s, x), box(u0, v0, u1, v1, cut), depth, 0.5, chips)
+                    return box(u0, v0, u1, v1, cut)
 
-                # The upper course, then the shields that reach down between and behind the wheels.
-                channels = ("Primary", "Bone" if (s > 0) == (end > 0) else "Primary", "Secondary" if end > 0 else "Primary")
-                for channel, a0, a1 in zip(channels, (18.2, 27.4, 36.9), (27.0, 36.5, 45.4)):
-                    panel(channel, a0, a1, 14.25, 16.0, 0.6, 0.45, 1)
-                panel("Primary", 24.6, 27.9, 9.0, 14.6, 0.6, 1.0, 0, 21.95)
-                panel("Primary", 38.8, 45.4, 7.9, 14.6, 0.6, 1.4, 1)
-                panel("Bone" if end < 0 and s < 0 else "Secondary", 40.1, 44.5, 9.3, 13.3, 0.35, 0.7, 0, 22.45)
-                for a in (41.0, 43.6):
-                    self.slab("Hardware", side(s, 22.75), box(-s * end * a - 0.35, 10.0, -s * end * a + 0.35, 12.6, 0.2), 0.2, 0.06)
-                self.patch("Bone" if end < 0 else "Secondary", side(s, 22.5), -s * end * 26.5, 12.2, 1.5, 2.2, 0.12 * s, welded=True)
-                self.patch("Primary", side(s, 22.55), -s * end * 31.0, 15.1, 3.2, 1.1, -0.06 * end, welded=True)
+                front = end < 0
+                # A dark backing shows in the seams, so no wheel shows through them.
+                self.slab("Hardware", side(s, 21.75), span(17.4, 45.5, 8.7, 16.1, 0.5), 0.35, 0.1)
+                upper = ((28.2, 33.9), (34.1, 39.7), (39.9, 45.5)) if front else ((17.9, 24.7), (24.9, 31.7), (31.9, 38.7), (38.9, 45.5))
+                lower = ((28.1, 33.0), (33.2, 40.2), (40.4, 45.5)) if front else ((17.9, 22.6), (22.8, 30.0), (30.2, 37.4), (37.6, 45.5))
+                for i, (a0, a1) in enumerate(lower):
+                    self.plate_on("Primary", side(s, 21.95), span(a0, a1, 8.45, 13.6, 1.1), 0.45, 0.55, 2)
+                    face = side(s, 22.4)
+                    u = -s * end * (a0 + a1) / 2
+                    if i % 2 == (0 if front else 1):
+                        self.vent_in(face @ Matrix.Translation((u, 11.0, 0)), min(a1 - a0 - 1.9, 4.6), 2.5)
+                    elif i == 0 or front:
+                        self.patch("Secondary" if front else "Primary", face, u, 11.1, 3.0, 2.3, 0.09 * s * end, welded=True)
+                    else:
+                        # A second plate bolted on over a hole.
+                        self.plate_on("Primary", face, span(a0 + 1.1, a1 - 1.1, 9.6, 12.5, 0.8), 0.28, 0.5, 0)
+                for i, (a0, a1) in enumerate(upper):
+                    self.plate_on("Primary", side(s, 22.05), span(a0, a1, 13.15, 16.2, 0.6), 0.6, 0.5, 1)
+                    if i == 1:
+                        self.patch("Primary", side(s, 22.65), -s * end * (a0 + a1) / 2, 14.7, 3.2, 1.5, -0.07 * end, welded=True)
+                # Straps over the seams of the upper course.
+                for a0, _ in upper[1:]:
+                    z = end * (a0 - 0.1)
+                    self.block("Primary", min(s * 22.3, s * 22.85), 12.7, z - 0.45, max(s * 22.3, s * 22.85), 16.3, z + 0.45, 0.2, 0.15)
+                    with self.brass():
+                        for y in (13.3, 15.7):
+                            self.head(side(s, 22.83), -s * z, y, 0.0, 0.17)
+                # The corner of the belt, which ties the side to the end wall.
+                self.block("Primary", min(s * 21.2, s * 22.8), 8.25, end * 44.9 - 0.85, max(s * 21.2, s * 22.8), 16.3, end * 44.9 + 0.85, 0.55, 0.3)
+                with self.brass():
+                    for y in (9.3, 11.6, 13.9, 15.5):
+                        self.head(side(s, 22.78), -s * end * 44.9, y, 0.0, 0.2)
                 for a in (26.25, 42.2):
                     self.block("Hardware", s * 20.9 - 0.5, 10.4, end * a - 0.6, s * 21.8 + 0.1, 14.6, end * a + 0.6, 0.15, 0.15)
                 # Tie-down hooks, proud of the plates.
-                for a in (27.2, 44.0):
-                    self.loop("Secondary", [R(s * 22.62, 15.1 + math.sin(t) * 0.62, end * a + math.cos(t) * 0.62) for t in [math.tau * i / 10 for i in range(10)]], 0.2, 6)
-            # The brass pipe along the bottom, in clamps.
-            self.pin("Accent", (s * 22.42, 7.3, -45), (s * 22.42, 7.3, 45), 0.42, 10)
-            for z in (-44, -26.3, -15, 0, 15, 26.3, 44):
-                self.block("Hardware", min(s * 21.6, s * 22.75), 6.85, z - 0.45, max(s * 21.6, s * 22.75), 8.1, z + 0.45, 0.1, 0.1)
-                self.block("Hardware", min(s * 20.8, s * 21.9), 7.2, z - 0.3, max(s * 20.8, s * 21.9), 14.6, z + 0.3, 0.08, 0.1)
+                for a in (29.6, 43.0):
+                    self.loop("Secondary", [R(s * 22.66, 14.6 + math.sin(t) * 0.62, end * a + math.cos(t) * 0.62) for t in [math.tau * i / 10 for i in range(10)]], 0.2, 6)
+            self.window(s)
+            # The brass pipe along the bottom edge of the belt, in clamps.
+            self.pin("Accent", (s * 22.42, 8.35, -45), (s * 22.42, 8.35, 45), 0.42, 10)
+            for z in (-43, -26.3, -15, 0, 15, 26.3, 43):
+                self.block("Hardware", min(s * 21.6, s * 22.69), 7.9, z - 0.45, max(s * 21.6, s * 22.69), 9.15, z + 0.45, 0.1, 0.1)
+                self.block("Hardware", min(s * 20.8, s * 21.9), 8.2, z - 0.3, max(s * 20.8, s * 21.9), 14.6, z + 0.3, 0.08, 0.1)
             # The empty name plate, 34 by 6, and its brass frame.
             face = side(s, 22.3, 12.5, 0)
             self.slab("Hardware", face, box(-17.15, -3.15, 17.15, 3.15), 0.6, 0.1)
@@ -275,12 +310,14 @@ class Car(Piece):
         for way in (-1, 1):
             z = way * 43.4
             face = G((0, 0, z), (way, 0, 0), (0, 1, 0))
-            self.slab("Hardware", face, box(-21.6, 9.6, 21.6, 15.8, 1.2), 1.0, 0.2)
-            for u0, u1, channel in ((-21.2, -11.0, "Primary"), (-4.6, 4.6, "Secondary"), (11.0, 21.2, "Primary")):
-                self.plate_on(channel, face @ Matrix.Translation((0, 0, 0.95)), box(u0, 10.0, u1, 15.6, 0.9), 0.6, 0.55, 2)
-            for u in (-7.8, 7.8):
-                self.slab("Hardware", face @ Matrix.Translation((0, 0, 0.95)), box(u - 2.6, 10.6, u + 2.6, 14.4, 0.6), 0.45, 0.15)
-            self.patch("Bone", face @ Matrix.Translation((0, 0, 1.55)), 16.5 * way, 12.4, 4.2, 2.6, 0.1, welded=True)
+            self.slab("Hardware", face, box(-21.6, 8.77, 21.6, 16.0, 1.2), 1.0, 0.2)
+            # The same two courses as on the sides carry the belt around.
+            for i, (u0, u1) in enumerate(((-21.3, -13.0), (-12.8, -4.4), (-4.2, 4.2), (4.4, 12.8), (13.0, 21.3))):
+                self.plate_on("Primary", face @ Matrix.Translation((0, 0, 0.7)), box(u0, 8.45, u1, 13.0, 1.0), 0.55, 0.55, 2)
+                self.plate_on("Primary", face @ Matrix.Translation((0, 0, 0.95)), box(u0, 12.6, u1, 16.2, 0.6), 0.61, 0.55, 1)
+                if i in (1, 3):
+                    self.vent_in(face @ Matrix.Translation(((u0 + u1) / 2, 10.6, 1.25)), 4.6, 2.3)
+            self.patch("Bone", face @ Matrix.Translation((0, 0, 1.25)), 17.0 * way, 11.0, 3.4, 2.2, 0.1, welded=True)
             for u in (-18, 18):
                 self.block("Hardware", u - 2.4, 13.2, z + way * 1.3 - 0.7, u + 2.4, 15.2, z + way * 1.3 + 0.7, 0.4, 0.2)
                 self.block("Glow", u - 1.8, 13.65, z + way * 2.05 - 0.2, u + 1.8, 14.75, z + way * 2.05 + 0.2, 0.15, 0.12)
@@ -326,13 +363,13 @@ class Car(Piece):
                 for j in range(nz):
                     a, b = x0 + (x1 - x0) * i / nx, x0 + (x1 - x0) * (i + 1) / nx
                     c, d = z0 + (z1 - z0) * j / nz, z0 + (z1 - z0) * (j + 1) / nz
-                    self.block("Secondary", a + 0.07, 15.6, c + 0.07, b - 0.07, DECK, d - 0.07, 0.25, 0.1)
+                    self.block("Deck", a + 0.07, 15.6, c + 0.07, b - 0.07, DECK, d - 0.07, 0.25, 0.1)
                     if bolts:
                         # Outside of where people dance, so bolt heads may stand on the plate.
                         for x in (a + 0.6, b - 0.6):
                             for z in (c + 0.6, d - 0.6):
                                 if abs(x) > 18.3 or not -30.3 < z < 12.3:
-                                    self.bolt(G((0, DECK, 0), (1, 0, 0), (0, 0, -1)), x, -z, 0, 0.17, "Secondary")
+                                    self.bolt(G((0, DECK, 0), (1, 0, 0), (0, 0, -1)), x, -z, 0, 0.17, "Deck")
 
         plates(-22, 22, -46, -28.2, 3, 3, True)
         plates(-22, -17.2, -28.2, 10.2, 1, 6, True)
@@ -344,20 +381,34 @@ class Car(Piece):
         flat = G((0, DECK, 0), (1, 0, 0), (0, 0, -1))
         for x, z, w, h in ((-9, -38, 8, 7), (11, -40, 6, 5)):
             self.slab("Hardware", flat, box(x - w / 2, -z - h / 2, x + w / 2, -z + h / 2, 0.8), 0.2, 0.07)
-            self.slab("Secondary", flat, box(x - w / 2 + 0.6, -z - h / 2 + 0.6, x + w / 2 - 0.6, -z + h / 2 - 0.6, 0.5), 0.34, 0.08)
+            self.slab("Deck", flat, box(x - w / 2 + 0.6, -z - h / 2 + 0.6, x + w / 2 - 0.6, -z + h / 2 - 0.6, 0.5), 0.34, 0.08)
             for d in (-1, 1):
                 self.block("Accent", x + d * (w / 2 - 1.2) - 0.25, DECK + 0.25, z - 1.2, x + d * (w / 2 - 1.2) + 0.25, DECK + 0.62, z + 1.2, 0.1, 0.1)
         for x, z, turn in ((2, -35.5, 0.2), (17, -33, -0.15), (-19.9, -20, 0.05), (19.8, -2, -0.08), (-15, -43, 0.3)):
-            self.patch("Secondary", flat, x, -z, 3.0, 2.2, turn, welded=True)
+            self.patch("Deck", flat, x, -z, 3.0, 2.2, turn, welded=True)
         for i in range(13):
             x = -18 + i * 3
             self.slab("Accent", flat, [(x - 0.9, 44.3), (x + 0.3, 44.3), (x + 1.2, 45.6), (x, 45.6)], 0.14, 0.05)
+        self.treads(flat)
         # The recess: a floor at 15, walls with a brass curb that ends flush with the deck.
         self.block("Hardware", -16.6, 14.4, -27.6, 16.6, FLOOR, 9.6, 0.2, 0.15)
         for s in (-1, 1):
             self.block("Accent", min(s * 16.0, s * 17.2), 14.6, -27.0, max(s * 16.0, s * 17.2), DECK, 9.0, 0.1, 0.12)
         self.block("Accent", -17.2, 14.6, -28.2, 17.2, DECK, -27.0, 0.25, 0.12)
         self.block("Accent", -17.2, 14.6, 9.0, 17.2, DECK, 10.2, 0.25, 0.12)
+
+    def treads(self, flat):
+        """Raised bars in a basket weave, so the deck reads as tread plate. None where people dance or a hatch lies."""
+        areas = ((-21, 21, -44.5, -30.5), (-21.2, -18.4, -29, -6.5), (18.4, 21.2, -29, -6.5), (-21.2, -18.4, 6.5, 18.5), (18.4, 21.2, 6.5, 18.5), (-16, 16, 12.6, 18), (-21.2, -18.6, 19, 43), (18.6, 21.2, 19, 43), (-17, 17, 42, 45))
+        for x0, x1, z0, z1 in areas:
+            nx, nz = int((x1 - x0) / 2.3) + 1, int((z1 - z0) / 2.3) + 1
+            for i in range(nx):
+                for j in range(nz):
+                    x, z = x0 + (x1 - x0) * (i + 0.5) / nx, z0 + (z1 - z0) * (j + 0.5) / nz
+                    if (-13.8 < x < -4.2 and -42.2 < z < -33.8) or (7.2 < x < 14.8 and -43.2 < z < -36.8):
+                        continue
+                    turn = Matrix.Translation((x, -z, 0)) @ Matrix.Rotation(math.pi / 4 * (1 if (i + j) % 2 else -1), 4, "Z")
+                    self.slab("Deck", flat @ turn, [(-0.75, -0.17), (0.75, -0.17), (0.75, 0.17), (-0.75, 0.17)], 0.13, 0.06)
 
     # Stage
 
@@ -367,7 +418,7 @@ class Car(Piece):
         for i in range(3):
             for j in range(3):
                 x0, z0 = -17.1 + i * 11.4, 19.9 + j * 6.9
-                self.block("Secondary", x0 + 0.07, 19.3, z0 + 0.07, x0 + 11.4 - 0.07, STAGE, z0 + 6.9 - 0.07, 0.35, 0.12)
+                self.block("Deck", x0 + 0.07, 19.3, z0 + 0.07, x0 + 11.4 - 0.07, STAGE, z0 + 6.9 - 0.07, 0.35, 0.12)
         for x0, z0, x1, z1 in ((-18, 19, 18, 19.9), (-18, 40.6, 18, 41), (-18, 19.9, -17.1, 40.6), (17.1, 19.9, 18, 40.6)):
             self.block("Accent", x0, 19.25, z0, x1, STAGE, z1, 0.15, 0.12)
         front = G((0, 0, 19.45), (-1, 0, 0), (0, 1, 0))
@@ -482,22 +533,33 @@ class Car(Piece):
                 for a in (-2.55, 2.55):
                     for b in (-1.95, 1.95):
                         self.head(rear, a, b, 0.2)
-            # Corner guards, carry handles and ribs on the flanks.
+            # Stepped cheeks with a handle sunk into a frame, and armor over the outer corners.
             for a in (-1, 1):
                 flank = flat @ Matrix.Translation((a * 3.75, y, -0.5)) @ Matrix.Rotation(a * math.pi / 2, 4, "Y")
-                self.slab("Secondary", flank, box(-2.0, -1.5, 2.0, 1.5, 0.6), 0.22, 0.08)
-                self.cable("Accent" if k != 1 else "Hardware", [tuple(_game(flank @ Vector(q))) for q in ((-1.1, 0.2, 0.1), (-0.9, 0.2, 0.55), (0.9, 0.2, 0.55), (1.1, 0.2, 0.1))], 0.16, 6, True)
-                self.vent(flank @ Matrix.Translation((0, -0.62, 0.18)), 3.2, 1.45, 3, "Secondary")
-                with self.brass():
-                    for c in (-1.65, 1.65):
-                        self.bolt(flank, c, 0.95, 0.2, 0.22)
-                for b in (-1, 1):
-                    self.slab("Secondary", flat @ Matrix.Translation((a * 3.45, y + b * 2.8, -3.2)), box(-0.45, -0.4, 0.45, 0.4, 0.15), 1.2, 0.12)
+                self.slab("Primary" if k != 1 else "Secondary", flank, box(-2.3, -2.75, 2.3, 2.75, 0.9), 0.24, 0.09)
+                grip = flank @ Matrix.Translation((0, 0.35, 0.18))
+                self.band("Deck", grip, box(-1.55, -0.85, 1.55, 0.85, 0.4), 0, 0.35, 0, 0.45)
+                self.slab("Hardware", grip, box(-1.3, -0.6, 1.3, 0.6, 0.3), 0.14, 0.04)
+                self.pin("Deck", _game(grip @ Vector((-1.4, 0, 0.27))), _game(grip @ Vector((1.4, 0, 0.27))), 0.14, 8)
+                self.vent(flank @ Matrix.Translation((0, -1.6, 0.2)), 2.9, 1.2, 3, "Secondary")
+                for c in (-1, 1):
+                    for d in (-1, 1):
+                        corner = [(c * 2.75, d * 3.2), (c * 1.35, d * 3.2), (c * 1.35, d * 2.55), (c * 2.1, d * 1.8), (c * 2.75, d * 1.8)]
+                        self.slab("Deck", flank @ Matrix.Translation((0, 0, -0.03)), corner, 0.48, 0.1)
+                        with self.brass():
+                            self.head(flank, c * 2.25, d * 2.65, 0.45, 0.2)
             # The latches that clamp one cabinet on the next.
             if k < 2:
                 for a in (-2.4, 2.4):
                     self.slab("Secondary", flat @ Matrix.Translation((a, y + 3.28, 1.7)), box(-0.45, -0.7, 0.45, 0.7, 0.2), 0.75, 0.15)
             self.slab("Hardware", G((middle[0], y + 3.05, middle[2]), u, _cross((0, 1, 0), u)), box(-3.2, -2.4, 3.2, 2.4, 0.5), 0.35, 0.08)
+        # The carry frame behind the stack: two posts tied to every cabinet, and a bar to lift it by at the top.
+        for a in (-3.1, 3.1):
+            self.pin("Deck", _game(flat @ Vector((a, 20.1, -3.75))), _game(flat @ Vector((a, 39.9, -3.75))), 0.25, 8)
+        for y in (20.9, 26.75, 33.3, 39.55):
+            self.pin("Deck", _game(flat @ Vector((-3.35, y, -3.75))), _game(flat @ Vector((3.35, y, -3.75))), 0.2, 8)
+            for a in (-3.1, 3.1):
+                self.slab("Deck", flat @ Matrix.Translation((a, y, -3.85)), box(-0.36, -0.33, 0.36, 0.33, 0.1), 0.9, 0.08)
         self.cable("Hardware", [tuple(_game(flat @ Vector(q))) for q in ((1.5, 36, -3.0), (2.2, 33, -3.8), (1.0, 29, -3.6), (1.8, 26, -3.0))], 0.28, 8, True)
         self.cable("Hardware", [tuple(_game(flat @ Vector(q))) for q in ((-1.5, 29, -3.0), (-2.2, 25, -3.9), (-1.0, 21, -3.5), (-2, 20.2, -4.2))], 0.28, 8, True)
 
@@ -595,10 +657,10 @@ class Car(Piece):
             t = i / n
             pts.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - sag * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t))
         self.wire("Hardware", pts, 0.13)
-        for q in pts[1:-1]:
+        for i, q in enumerate(pts[1:-1]):
             x, y, z = q
             self.spin("Hardware", (x, y + 0.08, z), (x, y - 0.45, z), [(0, 0.14), (0.3, 0.26), (1, 0.28)], 8)
-            self.spin("Glow", (x, y - 0.4, z), (x, y - 1.3, z), [(0, 0.22), (0.3, 0.48), (0.65, 0.46), (1, 0.1)], 10)
+            self.spin("DeskGlow" if i % 3 == 1 else "Glow", (x, y - 0.4, z), (x, y - 1.3, z), [(0, 0.22), (0.3, 0.48), (0.65, 0.46), (1, 0.1)], 10)
 
     def rails(self):
         """Low railings on both sides, open in the middle for boarding."""
@@ -1011,6 +1073,8 @@ def render(out, objects):
         bpy.ops.render.render(write_still=True)
 
     views = {
+        # From where the approved picture looks, so the two can be laid side by side.
+        "stage": dict(at=(-92, 62, -102), to=(-10, 22, 2), wide=1280, high=720, lens=38, who=aboard),
         "quarter": dict(at=(-122, 82, -142), to=(0, 22, -2), lens=54, who=beside),
         "side": dict(at=(-300, 26, -5), to=(0, 26, -5), ortho=112, who=beside),
         "front": dict(at=(0, 26, -300), to=(0, 26, 0), ortho=100),
