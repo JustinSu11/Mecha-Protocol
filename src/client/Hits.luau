@@ -1,8 +1,8 @@
 --!strict
 -- Shows where every shot ends: sparks for a small one, a blast for a heavy one, a burst with a ring as wide as its
 -- damage for a shell, and a black cloud for flak in the air. A shield ripples where a shot goes into it, and parts that
--- hit each other throw sparks. A mech that a shot hits rocks away from it. A gun whose grade has an effect of its own in
--- `ReplicatedStorage.GradeEffects` keeps that one.
+-- hit each other throw sparks. A mech that a shot hits rocks away from it, and its metal is heard. A gun whose grade has
+-- an effect of its own in `ReplicatedStorage.GradeEffects` keeps that one.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Barrel = require(Shared:WaitForChild("Barrel"))
@@ -11,6 +11,7 @@ local Parts = require(Shared:WaitForChild("Parts"))
 local Recoil = require(Shared:WaitForChild("Recoil"))
 local Vfx = require(Shared:WaitForChild("Vfx"))
 local Bursts = require(script.Parent:WaitForChild("Bursts"))
+local FightSounds = require(script.Parent:WaitForChild("FightSounds"))
 local Missiles = require(script.Parent:WaitForChild("Missiles"))
 local Shells = require(script.Parent:WaitForChild("Shells"))
 local Shields = require(script.Parent:WaitForChild("Shields"))
@@ -87,6 +88,7 @@ local function draw(shot: Barrel.Shot, isSpill: boolean)
 	if struck and struck ~= gun.Parent then
 		-- Each pellet of a scattergun arrives on its own, and all of them together rock as hard as one shot.
 		Walk.rock(struck, way, Recoil.shotDamage(part.gun), Recoil.HIT_ROCK / (part.gun.pellets or 1))
+		FightSounds.hit(struck, hit.Position, Recoil.shotDamage(part.gun))
 	end
 	if name == "Burst" then
 		-- Its dust spreads over the floor, also when it hits a wall or a mech. That shows how far the damage reaches, so

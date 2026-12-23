@@ -1046,6 +1046,23 @@ Justin asked on 2026-12-20 to start making the effects: "lets start making vfx".
 - **A part's own effect wins.** Where a gun of grades 10 to 12 has its own hit effect from Danny's agent, that one plays instead on a surface.
 - The ripple and the sparks of a clash haven't been seen in Studio yet.
 
+### What a fight sounds like
+
+Justin heard two versions of four sounds on 2026-12-22 and picked: "I like roblox for cannon and sonniss for everything else." He had asked for free recordings, with Armored Core as the reference. Everything below that isn't in quotes is Claude's choice, to tune in playtests.
+
+| Sound | When | What it is |
+| --- | --- | --- |
+| Railgun | A railgun fires | Electricity first, no blast: a breaker is thrown, a zap falls in pitch, arcs crackle out. On an earlier one Justin said: "railgun is more like energy sounding and less explosiony" |
+| Machine gun | Each shot. Four recordings take turns | A short autocannon shot with a thump and a clank |
+| Cannon | A cannon fires | A crack, a deep blast, then the breech shuts |
+| Hit on metal | A shot or a fist lands on a mech's armor, not on its shield | A bullet on thick plate that rings |
+
+- **The other guns are silent** until their own sounds are picked.
+- **You hear any of these guns that could hit you.** A gun is heard as far as its Junk-Grade version shoots, and a hit up to 1,000 studs away. Your own guns are always at full volume, because the camera is never more than 320 studs from your mech.
+- **A harder hit is louder.** On one mech, hits closer together than 0.08 seconds are heard as one, unless the next one is harder. So four machine guns don't become one long rattle.
+- **Shaped like Armored Core 6.** Eight of its weapons were measured in [this recording](https://www.youtube.com/watch?v=VqdD0zY-KL0): every shot is loudest below 80 Hz, and how bright it is tells the weapons apart. None of its audio is used. The cannon was built to match those numbers, and the other three were mixed before that comparison.
+- **Where they come from:** the cannon's six recordings are free ones in the Creator Store, which the game plays together. The other three are mixed from the free Sonniss bundles. Their license covers games but forbids passing the sounds on, so the files aren't in this public repo: [sounds/fight](../sounds/fight/make.py) mixes them again.
+
 ### Scrap and repairs in a match
 
 Scrap lies around the arena for players to loot. During a match, they choose between spending it on repairs and keeping it.
