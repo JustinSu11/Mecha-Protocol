@@ -22,4 +22,11 @@ claims = ReadyCheck.update(claims, { at("A", "blue") })
 assert(claims.A == "blue", "A squad that stayed inside gets the airlock once it is free")
 
 assert(next(ReadyCheck.update(claims, {})) == nil, "Nobody aboard means nobody is ready")
+
+-- One that is stuck behind another stands well outside the 136-stud door.
+assert(ReadyCheck.isAtDoor(0, 100, 136), "A mech stuck outside a taken airlock has to learn why")
+assert(ReadyCheck.isAtDoor(-60, 5, 136), "Off center in the doorway is still at the door")
+assert(not ReadyCheck.isAtDoor(0, 240, 136), "A mech in its dock isn't at an airlock")
+assert(not ReadyCheck.isAtDoor(300, 50, 136), "Neither is one next to the door")
+assert(not ReadyCheck.isAtDoor(0, -100, 136), "Or on the platform")
 print("ok: airlock claims")
