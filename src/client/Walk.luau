@@ -234,6 +234,8 @@ type Pace = {
 	-- Whether it stood on the ground at the last look, and how many seconds ago that was.
 	grounded: boolean,
 	looked: number,
+	-- How long the time between its last two looks was.
+	since: number,
 }
 
 -- Below this, the up of its body points too far sideways for its legs to step: about 45 degrees.
@@ -518,7 +520,7 @@ end
 local function isGrounded(mech: Model, root: BasePart, pace: Pace, isOwn: boolean, seconds: number): boolean
 	pace.looked += seconds
 	if isOwn or pace.looked >= LOOK_EVERY then
-		pace.looked, pace.grounded = 0, MechDrive.grounded(mech, root)
+		pace.since, pace.looked, pace.grounded = pace.looked, 0, MechDrive.grounded(mech, root)
 	end
 	-- The mech is being carried while its root is anchored, such as on a lift.
 	return root.Anchored or pace.grounded
@@ -541,6 +543,19 @@ end
 -- The ground under a foot of a leg this long. `sole` is where the foot would be on flat ground. It follows the ground
 -- smoothly, so a foot that swings over a ledge doesn't jump. A foot over nothing stays level with the others.
 local function footingAt(pace: Pace, block: BasePart, sole: Vector3, length: number, seconds: number): Footing
+	local last = pace.footings[block]
+	-- Up or down the slope it is already on, a foot follows at once.
+	local along = sole.Y
+	if last then
+		local moved = sole - last.at
+		along = last.height - (moved.X * last.normal.X + moved.Z * last.normal.Z) / math.max(last.normal.Y, 0.3)
+		if pace.looked > 0 then
+			-- The mech doesn't look for the ground in this frame.
+			local same = { at = sole, height = along, normal = last.normal }
+			pace.footings[block] = same
+			return same
+		end
+	end
 	local rest = RESTS[Parts.jobs[block.Name]]
 	local foot, below = footSize(block), reachDown(block)
 	local left: RaycastResult?, right: RaycastResult?, heel: RaycastResult? = nil, nil, nil
@@ -563,13 +578,11 @@ local function footingAt(pace: Pace, block: BasePart, sole: Vector3, length: num
 			height, normal = hit.Position.Y, hit.Normal
 		end
 	end
-	local last = pace.footings[block]
 	if last then
-		-- Up or down the slope it is already on, a foot follows at once.
-		local moved = sole - last.at
-		local along = last.height - (moved.X * last.normal.X + moved.Z * last.normal.Z) / math.max(last.normal.Y, 0.3)
-		height = approach(along, height, FIND, seconds)
-		normal = (normal + (last.normal - normal) * math.exp(-FIND * seconds)).Unit
+		-- All the time since the last look counts.
+		local passed = math.max(pace.since, seconds)
+		height = approach(along, height, FIND, passed)
+		normal = (normal + (last.normal - normal) * math.exp(-FIND * passed)).Unit
 	end
 	local footing = { at = sole, height = height, normal = normal }
 	pace.footings[block] = footing
@@ -877,6 +890,7 @@ local function step(mech: Model, root: BasePart, seconds: number)
 			stood = false,
 			grounded = true,
 			looked = LOOK_EVERY,
+			since = 0,
 		}
 		paces[mech] = new
 		pace = new
@@ -1249,7 +1263,7 @@ local function step(mech: Model, root: BasePart, seconds: number)
 			local flat = root.CFrame * (sole - fans[index] + stepped)
 			local before = pace.footings[block]
 			local footing = footingAt(pace, block, flat, length, seconds)
-			settled = settled and before ~= nil and before.height == footing.height
+			settled = settled and pace.looked == 0 and before ~= nil and before.height == footing.height
 			local down = 1 - pace.air
 			local gap = math.clamp((footing.height - flat.Y) * down, -reachDown(block) * length, REACH_UP * length)
 			stepped += Vector3.yAxis * gap

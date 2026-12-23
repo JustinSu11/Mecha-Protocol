@@ -1851,9 +1851,27 @@ for name, most in { ["1"] = 60, ["2"] = 21 } do
 	pilot = name
 	local walker, body, walkerLegs = mechWith(3)
 	run(walker, body, walkerLegs, 1, Vector3.new(0, 0, -60), 0)
-	checks = 0
+	-- Its feet look together with it, at up to three spots each. The ground is a slope, and a foot stays on it in between.
+	local rays, off = 0, 0
+	hill = function(from)
+		rays += 1
+		return { Position = Vector3.new(from.X, CLEARANCE + from.X / 10, from.Z), Normal = Vector3.new(-1, 10, 0).Unit }
+	end
 	run(walker, body, walkerLegs, 1, Vector3.new(0, 0, -60), 0)
-	assert(checks >= 15 and checks <= most, `The mech of player {name} looked for the ground {checks} times in a second`)
+	checks, rays = 0, 0
+	run(walker, body, walkerLegs, 1, Vector3.new(0, 0, -60), 0, function()
+		for _, block in walkerLegs do
+			local _, _, foot = frames(block)
+			local sole = block.CFrame * (foot * Vector3.new(0, -HALF, 0))
+			off = math.max(off, CLEARANCE + sole.X / 10 - sole.Y)
+		end
+	end)
+	assert(rays <= most * 2 * 3, `The feet of player {name} looked for the ground {rays} times in a second`)
+	assert(off < 1, `A foot of player {name} went {off} studs into the slope`)
+	assert(
+		checks >= 15 and checks <= most,
+		`The mech of player {name} looked for the ground {checks} times in a second`
+	)
 end
 pilot, hill = "1", nil
 
