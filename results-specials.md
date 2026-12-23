@@ -1,0 +1,37 @@
+# Specials test, round 1 (Junk parts only), corrected
+
+Worktree: D:/projects/mp-specials-test (detached at origin/dev 3e47511a). Place: C:\Users\justi\Documents\MechaProtocol-playtest\specials-20261222\specials-test.rbxl (copy of d74\full5.rbxl with dev's Shared/Server/Client swapped in).
+Studio process id 2772, studio_id ba05677a-cdc2-4603-9a09-6b38d0597467 (open, minimized, Edit mode). My test plugin (IDs hard-wired, no upload, attribute BuildSpecialsTest) was installed and removed again.
+
+## Build
+Output window: 8 DONE lines, "Built 8, failed 0:". No KEPT, no FAILED, no warning, no error. Nothing under these 8 names existed in PartModels, so nothing was moved (ServerStorage.OldPartModels.BeforeSpecials exists, empty).
+8 models x 6 meshes = 48. Sizes in studs (x,y,z), Full same within 0.1: JunkDrone 9.5x11.0x11.8, JunkMissile 14.8x12.9x23.9, JunkRepairBeam 7.1x8.0x19.8, JunkSeeker 7.7x7.9x19.4. Nose is -Z. None of the 8 has a Muzzle attachment on Root.
+
+## How the stills were made (second round)
+Edit mode, ClockTime 14, models in a plain room. Camera: on the +X side, a little toward the nose (-Z), about 11 degrees above, so the nose points right and a bit toward the camera. Full close up fills about half the frame. Files in studio/:
+- <ID>.jpg = the Full model close up (what the game shows close up, per src/client/FullSkin.luau)
+- <ID>-plain.jpg = the plain model, same camera
+- <ID>-60.jpg = the plain model about 60 studs away (distance 60 from its middle), same direction. At 60 studs the model is only about 15 percent of the frame width, so there is little to judge.
+The first-round close-ups were of the plain models and from too far in front and too high. They are replaced. I opened each of the four Full close-ups, the plain beam and the 60 stud seeker with Read after saving. I did not open the other plain and 60 files again with Read (they came from the same capture run).
+
+## What the reference sheets are
+Grid of 3 columns x 2 rows. The model is the same in all three columns of a row, while the effects differ (drone: rotor angle and sparkle; missile: sparks, flame and fire glow; beam: drop position and steam; seeker: lightning and the flying spark). So columns are time steps of the effect, not Full against plain. Rows: top = close up, bottom = the same shot from far away. I could not tell from the pictures whether the bottom row is the plain model; it is too small. So I compare the Full model with the top row, and use the plain model only to show the difference.
+
+## Per part
+- JunkDrone, Full: matches the top row. Yellow/red/blue stepped body with rivets, gold cloverleaf fans, glass nose with gold tip, caged lantern in the cockpit, visible gears and a toothed canopy edge, red beacon on a bent antenna on top, rotor with gold balls on spokes and red tips, red/black gun below, blue skids with gold collars. Smooth, no facets. Plain: same colors, but faceted (flat triangles on the rotor, cockpit, nose), the gears are blobs, the beacon antenna is nearly invisible, no rivets.
+- JunkMissile, Full: matches the top row. Smooth red/white nose cone with stars on the red band and the blue ring, blue star band, orange straps, wooden cart with hazard stripe, white bucket with a red band, red fins, candy-stripe ring. No facets. Plain: same layout, nose cone and bucket are faceted, star ring on the nose is missing.
+- JunkRepairBeam, Full: gauge face and needle ARE there (white dial, black ticks, red needle). Yellow drop under the tip is there, orange glowing middle, two gears, red and gray coil wheels. Plain: the gauge is a blank pale disc, no face and no needle.
+- JunkSeeker, Full: orange antenna tips ARE there (an orange ball at the end of both antennae) and the violet spikes ARE there along both antennae, which are black curved cables with violet barbs. Violet cage, pink tubes, silver/violet drill tip, orange body, red cable, fan wheel. Plain: the antennae are straight thin black lines without spikes or tips (one points down and runs long), the drill is faceted. So my round-1 note about missing antenna tips was true only for the plain model.
+
+No effects (light, smoke, sparks, flicker, spinning) are in any still: they are code and only run in Play.
+
+## Where shots start (src/)
+Not only a Muzzle attachment:
+- src/shared/Barrel.luau lines 349-358 (`muzzleOf`): reads an Attachment named `Muzzle` on the PrimaryPart of the gun's `Skin` model; with none it uses (0, 0, -block.Size.Z/2 * Skin.Shrunk), the front face of the gun block. Used for the client look of the shot via Barrel.live (line 361-367, joint C0) and the start line at line 369-378. The parts have no Muzzle, so shots start at the front face of the block.
+- src/shared/Barrel.luau lines 435-463 (`Barrel.muzzle`, used by src/server/Weapons.luau:386): the server's start is always gun.Position + path.Unit * gun.Size.Z/2, from the block, never from the model.
+- src/client/Menders.luau:39: the repair beam starts at Barrel.live(gun) or, without a model muzzle, at `gun.CFrame * stream.from`.
+- src/client/GradeEffects.luau:499-505: a `Muzzle` attachment inside an effect model is moved to (0, 0, -length/2) of the barrel.
+- The TIP constants in src/shared/Specials/JunkMissile.luau:7, JunkSeeker.luau:14 and JunkRepairBeam.luau:11 are only where the part's own effect (halo, sparks, drop) sits on the model, not where shots start.
+
+## Not checked
+Play mode and anything that moves or shines, the shot leaving the part, the plain model taking over at distance in the game, painted colors, special2 parts. No video, no FPS.
