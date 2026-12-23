@@ -35,7 +35,7 @@ local ROOM = Vector3.new(16, 11, 12)
 local SHORT_BACK, SHORT_DOWN = 1.2, 0.16
 
 -- How long the hangar's buttons take to notice the film and fade, in seconds. Until then the screen stays dark.
-local BUTTONS_GONE = 0.5
+local BUTTONS_GONE = 0.6
 
 local playing = false
 
@@ -193,6 +193,8 @@ function CrateScene.play(id: string, best: string)
 		return
 	end
 	playing = true
+	-- The hangar's buttons and prompts leave while the screen turns dark.
+	ProximityPromptService.Enabled = false
 	local part = Parts.list[best]
 	local shots, asked = CrateFilm.shots(part.grade), os.clock()
 	local worked, film = pcall(CrateDrop.build, "CrateScene", place.camera, id, best, shots)
@@ -205,6 +207,7 @@ function CrateScene.play(id: string, best: string)
 		end
 		film.destroy()
 	else
+		ProximityPromptService.Enabled = true
 		warn(film)
 	end
 	playing = false

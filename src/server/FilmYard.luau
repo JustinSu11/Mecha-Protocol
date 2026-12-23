@@ -7,7 +7,7 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local FilmYard = {}
 
-local CRANES = { "Crane1", "Crane2", "Crane4" }
+local CRANES = { "Crane1", "Crane4" }
 
 -- No tags and no scripts, so nothing in the game takes a copy for the real thing.
 local function strip(copy: Instance)

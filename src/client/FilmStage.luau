@@ -48,13 +48,13 @@ local EYES =
 local CLEAR = 62
 local WAYS = {
 	{ from = Vector2.new(0, 60), to = Vector2.new(10, 330) },
-	{ from = Vector2.new(-60, 150), to = Vector2.new(-150, 396) },
+	{ from = Vector2.new(-60, 150), to = Vector2.new(-140, 400) },
 	{ from = Vector2.new(60, 150), to = Vector2.new(160, 394) },
 }
 local SPOTS = {
-	Vector2.new(128, -122),
-	Vector2.new(-118, -190),
-	Vector2.new(40, -300),
+	Vector2.new(190, -235),
+	Vector2.new(-118, -250),
+	Vector2.new(70, -330),
 }
 -- Parts that lie in the scrap, clear of where mechs walk.
 local LOST = {
@@ -70,7 +70,6 @@ local LOST = {
 local CRANES = {
 	{ name = "Crane1", x = -620, z = -600, turn = 3.5 },
 	{ name = "Crane4", x = 620, z = -700, turn = 2.4 },
-	{ name = "Crane2", x = -260, z = -1050, turn = 1.6 },
 }
 local ARENA_SKY = { "YardSky", "YardAir", "YardGrade" }
 
