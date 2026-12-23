@@ -5,11 +5,11 @@
 - CataclysmMachineGun: ok. 0.4 studs. The middle looks filled: orange and pink ribbons with a pink glow. The plain model has lumpy muzzles close up.
 - ColossusBlade: ok. Hits.
 - ColossusCannon: ok. 0.02 studs. The plain model shows small dark slivers on the red bands close up.
-- ColossusMachineGun: works, 0.5 studs, but the glass drum looks half empty by day. The lightning shows only as thin lines, gray against a bright block. See `play/ColossusMachineGun-middle.jpg`.
+- ColossusMachineGun: shoots right, 0.5 studs, but the glass drum **still looks half empty by day** after PR 1081. The dark clouds run, but at 2 puffs a second they are too faint to see. With 12 a second, tried only in my local copy, the drum fills with dark blue and the lightning stands out. See `play/ColossusMachineGun-middle.jpg` (as it is in dev) and `play/ColossusMachineGun-middle-rate12.jpg` (the try).
 - ExtinctionBlade: ok. Hits.
 - ExtinctionCannon: ok. 0.00 studs, shot before PR 1075. On the plain model two orange rods shrink to thin lines close up.
 - ExtinctionMachineGun: ok. 0.4 studs, shot before PR 1075.
-- ForbiddenCannon: **needs a fix.** A lamp throws a hard, bright orange spot on the block beside it, about 5 studs wide. The gun has two lamps, PointLights with range 22 (brightness 1.0 to 1.3) and range 11 (0.9 to 1.1). I did not work out which one makes the spot. See `play/ForbiddenCannon.jpg`. The rest is fine: shots start 0.01 studs from the tip, and the middle is filled with a bright blue-white ball that its rock shells partly cover from the side. The model is wider than its block: 15.9 x 18.8 against 12 x 12 studs.
+- ForbiddenCannon: ok since PR 1079. The hard orange spot on the block beside it is gone, see `play/ForbiddenCannon.jpg`. Shots start 0.01 studs from the tip, and the middle is filled with a bright blue-white ball that its rock shells partly cover from the side. The model is wider than its block: 15.9 x 18.8 against 12 x 12 studs.
 
 ## How it was tested
 Local copy with the scripts of `dev` at d1645f46 (with PR 1075), by day. Each part was on a mech that stood still, seen from about 40 studs. Each gun fired at that mech and every volley hit it. Each blade was driven into it.
