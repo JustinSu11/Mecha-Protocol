@@ -8,6 +8,7 @@ from kit.remake import *  # noqa: F403
 from kit.tier_street import V, anline, coilover, drilled, header, look3, pipetip, skin, twin, vband
 
 GRADE = "Street"
+LEFT = True  # on the left of a mech it is a model of its own, the mirror image of this one
 PAINTS = {
     "Primary": "#1f4fc4",
     "Secondary": "#eceef0",

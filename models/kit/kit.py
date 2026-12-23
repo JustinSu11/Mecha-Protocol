@@ -87,6 +87,9 @@ def box(x0, y0, x1, y1, cut=0.0):
 
 
 class Part:
+    # Whether any text was drawn, and whether this is for the left of a mech. See `readable`.
+    has_text = is_left = False
+
     def __init__(self, name, size, seed=1):
         self.name, self.size = name, size
         self.mesh = {c: bmesh.new() for c in CHANNELS}
@@ -153,6 +156,28 @@ class Part:
             bm.verts.ensure_lookup_table()
             for v in bm.verts[start[channel] :]:
                 v.co = place @ v.co
+
+    @contextmanager
+    def readable(self, place):
+        """Text in the frame `place`, along its x. A model for the left of a mech is the mirror image of the one for the right, so its
+        text starts out backward, in the same spot."""
+        start = {channel: len(bm.verts) for channel, bm in self.mesh.items()}
+        yield
+        Part.has_text = True
+        if not Part.is_left:
+            return
+        text = {}
+        for channel, bm in self.mesh.items():
+            bm.verts.ensure_lookup_table()
+            text[channel] = bm.verts[start[channel] :]
+        away = place.inverted()
+        across = [(away @ v.co).x for verts in text.values() for v in verts]
+        # What was at x ends up as far from the middle on the other side.
+        turn = place @ Matrix.Translation((min(across) + max(across), 0, 0)) @ Matrix.Scale(-1, 4, (1, 0, 0)) @ away
+        for channel, verts in text.items():
+            for v in verts:
+                v.co = turn @ v.co
+            bmesh.ops.reverse_faces(self.mesh[channel], faces=list({face for v in verts for face in v.link_faces}))
 
     def turned(self, channel, a, b, profile, sides=24):
         """A lathed piece from a to b. The profile lists (part of the way, radius). With fewer than 12 sides it shows facets.

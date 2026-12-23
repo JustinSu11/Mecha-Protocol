@@ -62,8 +62,8 @@ function MeshBudget.limit(path: string): number?
 		return if id and Crates.list[id] then PART else nil
 	end
 	local id = string.match(path, FULL) or string.match(path, "^parts/([^/]+)%.glb$")
-	-- An arm for the left of a mech is the mirror image of the one for the right.
-	id = id and (string.match(id, "^(%a+Fist)Left$") or id)
+	-- What has a model of its own for the left of a mech is the mirror image of the one for the right.
+	id = id and (string.match(id, "^(%a+)Left$") or id)
 	local part = id and Parts.list[id]
 	if not part then
 		return nil

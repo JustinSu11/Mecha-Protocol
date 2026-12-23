@@ -4,6 +4,7 @@ from kit.specials import *  # noqa: F403
 from mathutils import noise
 
 GRADE = "Cataclysm"
+LEFT = True  # on the left of a mech it is a model of its own, the mirror image of this one
 PAINTS = dict(
     Primary="#66757c",
     Secondary="#56666e",

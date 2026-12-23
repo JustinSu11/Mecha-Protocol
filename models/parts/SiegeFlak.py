@@ -9,6 +9,7 @@ from mathutils import Euler
 from kit.tier_siege import LOOK, V, absorber, buttress, hugerivet, keyblock, keyring, scars, stack
 
 GRADE = "Siege"
+LEFT = True  # on the left of a mech it is a model of its own, the mirror image of this one
 PAINTS = {"Primary": "#3b4046", "Secondary": "#6a7077", "Accent": "#7c2a22", "Hardware": "#121315", "Detail": "#8b8c8a"}
 MESHES = {
     "Accent": [("*", ("Accent",))],

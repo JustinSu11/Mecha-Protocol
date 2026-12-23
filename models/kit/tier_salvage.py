@@ -96,33 +96,34 @@ def number(q, f, text, h, ch="Secondary", seed=1, lift=0.0):
     w = h * 0.6
     t = h * 0.15
     x = -(len(text) * (w + t * 1.6) - t * 1.6) / 2
-    for c in text:
-        P = dict(
-            a=(t * 1.1, h / 2 - t, w - t * 1.1, h / 2),
-            g=(t * 1.1, -t / 2, w - t * 1.1, t / 2),
-            d=(t * 1.1, -h / 2, w - t * 1.1, -h / 2 + t),
-            f=(0, t * 0.25, t, h / 2 - t * 0.2),
-            b=(w - t, t * 0.25, w, h / 2 - t * 0.2),
-            e=(0, -h / 2 + t * 0.2, t, -t * 0.25),
-            c=(w - t, -h / 2 + t * 0.2, w, -t * 0.25),
-        )
-        for k in SEG[c]:
-            x0, y0, x1, y1 = P[k]
-            roll = d.random()
-            if roll < 0.03:
-                continue
-            if roll < 0.22:  # scraped: a thin scratch through the bar
-                if k in "adg":
-                    m = x0 + (x1 - x0) * d.uniform(0.35, 0.65)
-                    q.slab(ch, f, box(x + x0, y0, x + m - 0.05, y1), 0.07 + lift, 0.015)
-                    q.slab(ch, f, box(x + m + 0.07, y0 + t * 0.3, x + x1, y1), 0.06 + lift, 0.015)
+    with q.readable(f):
+        for c in text:
+            P = dict(
+                a=(t * 1.1, h / 2 - t, w - t * 1.1, h / 2),
+                g=(t * 1.1, -t / 2, w - t * 1.1, t / 2),
+                d=(t * 1.1, -h / 2, w - t * 1.1, -h / 2 + t),
+                f=(0, t * 0.25, t, h / 2 - t * 0.2),
+                b=(w - t, t * 0.25, w, h / 2 - t * 0.2),
+                e=(0, -h / 2 + t * 0.2, t, -t * 0.25),
+                c=(w - t, -h / 2 + t * 0.2, w, -t * 0.25),
+            )
+            for k in SEG[c]:
+                x0, y0, x1, y1 = P[k]
+                roll = d.random()
+                if roll < 0.03:
+                    continue
+                if roll < 0.22:  # scraped: a thin scratch through the bar
+                    if k in "adg":
+                        m = x0 + (x1 - x0) * d.uniform(0.35, 0.65)
+                        q.slab(ch, f, box(x + x0, y0, x + m - 0.05, y1), 0.07 + lift, 0.015)
+                        q.slab(ch, f, box(x + m + 0.07, y0 + t * 0.3, x + x1, y1), 0.06 + lift, 0.015)
+                    else:
+                        m = y0 + (y1 - y0) * d.uniform(0.4, 0.6)
+                        q.slab(ch, f, box(x + x0, y0, x + x1, m - 0.03), 0.07 + lift, 0.015)
+                        q.slab(ch, f, box(x + x0, m + 0.06, x + x1 - t * 0.4, y1), 0.06 + lift, 0.015)
                 else:
-                    m = y0 + (y1 - y0) * d.uniform(0.4, 0.6)
-                    q.slab(ch, f, box(x + x0, y0, x + x1, m - 0.03), 0.07 + lift, 0.015)
-                    q.slab(ch, f, box(x + x0, m + 0.06, x + x1 - t * 0.4, y1), 0.06 + lift, 0.015)
-            else:
-                q.slab(ch, f, box(x + x0, y0, x + x1, y1), 0.07 + lift, 0.015)
-        x += w + t * 1.6
+                    q.slab(ch, f, box(x + x0, y0, x + x1, y1), 0.07 + lift, 0.015)
+            x += w + t * 1.6
 
 
 def donor(q, ch, f, outline, depth=0.5, ribs=0, rw=0, rh=0, holes=()):

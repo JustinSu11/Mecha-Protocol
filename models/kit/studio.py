@@ -258,7 +258,8 @@ def main():
             part = model(name, meshes_of(os.path.join(folder, file)), assets)
             [muzzle] = constants(name.removesuffix(FULL).removesuffix("Left"), ("MUZZLE",))
             if muzzle:
-                part["muzzle"] = to_gltf(muzzle)
+                x, y, z = muzzle
+                part["muzzle"] = to_gltf((-x if name.removesuffix(FULL).endswith("Left") else x, y, z))
             write(jobs, name, {"part": part})
             names.append(name)
     # Models that the game moves around next to a part. They go into PartModels too.

@@ -3,6 +3,7 @@
 from kit.tier_junk import *  # noqa: F403
 
 GRADE = "Junk"
+LEFT = True  # on the left of a mech it is a model of its own, the mirror image of this one
 # Where the shots leave: the tip of the gun, nose or nozzle.
 MUZZLE = (-0.5, 10, 0.5)
 MESHES = meshes()

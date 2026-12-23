@@ -3,6 +3,7 @@
 from kit.specials import *  # noqa: F403
 
 GRADE = "Extinction"
+LEFT = True  # on the left of a mech it is a model of its own, the mirror image of this one
 # Where the shots leave: the tip of the gun, nose or nozzle.
 MUZZLE = (3.7, 12, 0)
 PAINTS = dict(

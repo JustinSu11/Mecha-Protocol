@@ -6,6 +6,7 @@ local ArmSkin = require(Shared:WaitForChild("ArmSkin"))
 local Barrel = require(Shared:WaitForChild("Barrel"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local Punch = require(Shared:WaitForChild("Punch"))
+local PunchReach = require(Shared:WaitForChild("PunchReach"))
 
 local Arms = {}
 
@@ -13,8 +14,9 @@ local ROD_WIDTH = 5
 -- A device that hears of a punch late still shows this much of its wind-up, in seconds.
 local SHORTEST = 0.08
 
--- A punch in the air. `lands` is the server's time, `lead` how long this device had until then, and `at` what it hit.
-type Swing = { lands: number, started: number, lead: number, at: Vector3? }
+-- A punch in the air. `lands` is the server's time, `lead` how long this device had until then, `goal` what it goes for as
+-- far as this device knows, and `at` what it hit.
+type Swing = { lands: number, started: number, lead: number, goal: Vector3?, at: Vector3? }
 local swings: { [BasePart]: Swing } = {}
 -- The last punch of each arm that this device showed.
 local seen: { [BasePart]: number } = {}
@@ -90,7 +92,7 @@ local function show(block: BasePart, pose: Punch.Pose, way: Vector3, longest: nu
 end
 
 -- Moves an arm on by one frame, which shows after `Arms.settle`. `aim` is what its mech aims at, as far as this device knows.
-function Arms.move(block: BasePart, aim: Vector3?)
+function Arms.move(mech: Model, block: BasePart, aim: Vector3?)
 	local part = Parts.list[block.Name]
 	local gun = part and part.gun
 	if not gun then
@@ -127,8 +129,12 @@ function Arms.move(block: BasePart, aim: Vector3?)
 		swings[block] = nil
 		return
 	end
+	-- Follows the mech it goes for until it lands. One that gets away leaves the fist where it was.
+	if aim and seconds < Punch.WIND then
+		swing.goal = PunchReach.find(mech, block, aim) or swing.goal
+	end
 	local from = Barrel.base(block)
-	local way = (swing.at or aim or from + ahead * gun.range) - from
+	local way = (swing.at or swing.goal or aim or from + ahead * gun.range) - from
 	local distance = math.min(way.Magnitude, gun.range)
 	local reach = block:GetAttribute("Reach")
 	-- Seen from the block, but with the arm upright.
