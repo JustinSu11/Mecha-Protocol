@@ -1,0 +1,12 @@
+CataclysmFist
+CataclysmFistFull
+CataclysmFistLeft
+CataclysmFistLeftFull
+ColossusFist
+ColossusFistFull
+ColossusFistLeft
+ColossusFistLeftFull
+WarlordFist
+WarlordFistFull
+WarlordFistLeft
+WarlordFistLeftFull
