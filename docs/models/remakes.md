@@ -35,13 +35,13 @@ Each has 6 meshes. The picture still shows the first Longbow. The [Studio notes 
 
 **The other movement parts** went through the review loop that Justin asked for on 2026-12-22 ("a loop that will review and approve the part remakes"), and follow the same rules. Their ideas are in the first lines of each script in `models/parts/`.
 
-**The guns and blades from grade 7 up** went through the same loop. 20 of them passed on 2026-12-22, five each of the cannons, machine guns, flak guns and blades. They keep their name, grade and job, and each has an idea of its own, which its script in `models/parts/` names.
+**The guns and blades from grade 7 up** went through the same loop. There are 21: six machine guns, and five each of the cannons, flak guns and blades. They keep their name, grade and job, and each has an idea of its own, which its script in `models/parts/` names.
 
-![The game models of the 20 guns and blades from grade 7 up, with their effects, in the browser](remade-guns.jpg)
+![The game models of the 21 guns and blades from grade 7 up, with their effects, in the browser](remade-guns.jpg)
 
 - Their effects are in the `Remake...` files for cannons, machine guns, flak guns, blades and the two Forbidden guns in `src/shared/`.
 - **Two parts reach past their block:** the ring of World-Breaker (`ForbiddenCannon`) by up to 3.8 studs, and the masks of Endless Scream (`ForbiddenMachineGun`) by up to 3.2. Pressed into the block, they lost their outline. This is Claude's choice.
-- **Seen in Studio by day, in a local copy:** all 20. They shoot from the end of the barrel, hit, and turn with the mech.
+- **Seen in Studio by day, in a local copy:** all but War Drum (`WarlordMachineGun`), which was built last. They shoot from the end of the barrel, hit, and turn with the mech.
 
 ## Guns and blades of grades 1 to 6
 
