@@ -8,8 +8,7 @@ MESHES = {
     "Detail.HaloA": [("disk", None)],
     "Primary": [("*", ("Primary", "Secondary", "Foam"))],
     "Accent": [("*", ("Accent", "Gold", "Copper", "Red"))],
-    "Hardware": [("*", ("Hardware", "Void"))],
-    "Detail": [("*", ("Detail", "Ivory", "Rock"))],
+    "Hardware": [("*", ("Hardware", "Void", "Detail", "Ivory", "Rock"))],
     "Glow": [("*", ("Glow",))],
 }
 GLOW = "#ffc867"

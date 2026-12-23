@@ -8,8 +8,7 @@ MESHES = {
     "Accent.Slide": [("cradle", None)],
     "Glow.Slide": [("core", ("Glow",))],
     "Primary": [("*", ("Primary",))],
-    "Hardware": [("*", ("Hardware", "Void", "Secondary", "Foam"))],
-    "Detail": [("*", ("Detail", "Ivory", "Rock", "Accent", "Gold", "Copper", "Red"))],
+    "Hardware": [("*", ("Hardware", "Void", "Secondary", "Foam", "Detail", "Ivory", "Rock", "Accent", "Gold", "Copper", "Red"))],
     "Glow": [("*", ("Glow",))],
 }
 GLOW = "#9cec36"
