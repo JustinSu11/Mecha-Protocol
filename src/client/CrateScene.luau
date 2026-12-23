@@ -34,8 +34,8 @@ local ROOM = Vector3.new(16, 11, 12)
 -- pad above the words.
 local SHORT_BACK, SHORT_DOWN = 1.2, 0.16
 
--- How often the hangar's buttons look whether a film plays, in seconds. Until they are gone, the screen stays dark.
-local BUTTONS_GONE = 0.25
+-- How long the hangar's buttons take to notice the film and fade, in seconds. Until then the screen stays dark.
+local BUTTONS_GONE = 0.5
 
 local playing = false
 

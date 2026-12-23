@@ -36,23 +36,26 @@ local SLICE = 0.0015
 -- Pieces of scrap, how many of them a light film has, and between which distances from the crater they lie.
 local SCRAP, LIGHT_SCRAP, NEAR, FAR, LARGEST = 260, 110, 100, 480, 38
 -- Where the camera stands, seen from above. No scrap between these and the crater.
-local EYES = { Vector2.new(-40, 262), Vector2.new(-84, 236), Vector2.new(-30, 176), Vector2.new(0, 62) }
--- Where mechs walk: no scrap this near to these places, or to the way from the first to the second.
-local CLEAR = 70
-local WAY_FROM, WAY_TO = Vector2.new(58, 104), Vector2.new(105, 240)
+local EYES =
+	{ Vector2.new(-44, 266), Vector2.new(-14, 244), Vector2.new(-46, 92), Vector2.new(-30, 158), Vector2.new(0, 62) }
+-- Where mechs walk and stand: no scrap this near to these ways and places.
+local CLEAR = 62
+local WAYS = {
+	{ from = Vector2.new(0, 60), to = Vector2.new(26, 310) },
+	{ from = Vector2.new(-60, 150), to = Vector2.new(-135, 340) },
+	{ from = Vector2.new(70, 140), to = Vector2.new(172, 334) },
+}
 local SPOTS = {
-	Vector2.new(96, 84),
-	Vector2.new(-118, -150),
-	Vector2.new(54, -205),
-	Vector2.new(-124, -104),
-	Vector2.new(92, -170),
+	Vector2.new(128, -122),
+	Vector2.new(-165, -152),
+	Vector2.new(34, -262),
 	Vector2.new(-150, -190),
 	Vector2.new(165, -205),
 	Vector2.new(24, -300),
 }
 -- Parts that lie in the scrap, clear of where mechs walk.
 local LOST = {
-	{ id = "SiegeLeg", x = -175, z = 30 },
+	{ id = "SiegeLeg", x = -190, z = 20 },
 	{ id = "MilitaryCannon", x = 175, z = -45 },
 	{ id = "ColossusFist", x = -128, z = 62 },
 	{ id = "SiegeFlak", x = 180, z = 60 },
@@ -323,7 +326,7 @@ local function buildDome(own: Scene)
 			piece.CFrame = move * piece.CFrame
 			quiet(piece)
 			if piece.Name == "Rib" then
-				piece.Transparency = 0.45
+				piece.Transparency = 0.7
 			else
 				local close = (piece.Position - frame.Position).Unit:Dot(way)
 				if close > best then
@@ -345,8 +348,10 @@ local function distance(point: Vector2, from: Vector2, to: Vector2): number
 end
 
 local function inWalk(point: Vector2): boolean
-	if distance(point, WAY_FROM, WAY_TO) < CLEAR then
-		return true
+	for _, way in WAYS do
+		if distance(point, way.from, way.to) < CLEAR then
+			return true
+		end
 	end
 	for _, spot in SPOTS do
 		if (point - spot).Magnitude < CLEAR then
