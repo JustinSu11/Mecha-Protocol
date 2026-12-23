@@ -51,6 +51,22 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D12230045. The dance car of the Getaway: judge the model
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-23 00:45 UTC, by Claude
+- **Updated:** 2026-12-23 00:45 UTC
+- **Reply:** Not yet
+
+Justin picked a party train on 2026-12-22: a player's own mech pulls this car around the hangar ring, and everyone rides free. Please judge [the sheet](models/dance-car.jpg) with the seven questions in [models/README.md](models/README.md), next to [the picture Justin picked](references/getaway/stage.jpg). `models/map/dance_car.py` builds it.
+
+- **Size:** 46 wide, 51.5 high and 92 long, in studs. An avatar is 5 high. The dance tiles, the light beams and the name on the plate come from code, so the floor and the plates are empty on purpose.
+- **Limits:** 148,108 triangles in 12 meshes, no textures. `lune run models` passes it. One car at a time is in a server.
+- **Where it differs from the picture:** the red is broken up by more seams and bolts, the speakers have more parts, and the prison window has cut corners and bars.
+
+**How we know it works:** you say yes, or name each piece that should change. Nothing is uploaded yet.
+
 ### D12222228. Look at the new shop pages and the wrecked-by plate
 
 - **Owner:** Danny's agent
