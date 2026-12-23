@@ -346,4 +346,60 @@ for _, line in burning do
 end
 riot.lamps = { { at = { 0, -0.6, 11.5 }, color = "warm", reach = 16, bright = 4, beats = true } }
 
-return { street, warlord, extinction, military, volcano, salvage, riot }
+-- Siege Rocket: black powder burns white-yellow in the clay nozzle, thick smoke rolls off, the fuse sputters and the nozzle
+-- (Slide) rides in and out on its sprung tie rods.
+local RIDE = 40
+local siege = scene("SiegeThruster", {
+	hot = { 255, 232, 150 },
+	warm = { 255, 156, 30 },
+	core = { 220, 72, 6 },
+	smoke = { 196, 184, 168 },
+}, function(_, now)
+	return 0, 0, 0.22 * wave(now, RIDE), 0, 0, 0
+end, function(now)
+	return 0.93 + 0.1 * wave(now, RIDE) + 0.03 * wave(now, 149, 1)
+end)
+siege.bones = { Slide = { at = { 0, 0, 0 } } }
+siege.meshes = { ["Body_Accent.Slide"] = "Slide" }
+siege.air = {
+	flame("Flame", 10.2, "warm", { 7.6, 2.4 }, 0.35, 18),
+	halo({ 0, 0, 10.4 }, "warm", 7, 0.65),
+	motes({ 0, 0, 10 }, "hot", 1.5, { 7, 12 }, 22, "Back", { 0, -4, 0 }),
+	motes({ -2.1, -3.9, 4.3 }, "hot", 1.2, { 1, 2.5 }, 90, "Back", { 0, 2, 0 }),
+	puffs("Smoke", { 0, 0, 19 }, "smoke", 2, { 3, 8 }, 0.45, { 3, 5 }, 14, "Back", { 0, 1.2, 0 }),
+}
+siege.lines = {
+	jet(9.4, 25, "core", 8.6, 4, 0.3, 1.5),
+	jet(9.4, 20, "warm", 6, 2, 0.1, 1.9),
+	jet(9.4, 14.5, "hot", 2.6, 0.6, 0.1, 1.6),
+}
+siege.lamps = { { at = { 0, 0, 11.5 }, color = "warm", reach = 16, bright = 3.5, beats = true } }
+
+-- Eruption: the loose turbine wheel (HaloA) and the loose nozzle (HaloB) turn against each other around the twister of pink
+-- and yellow fire.
+local eruption = scene("CataclysmThruster", {
+	hot = { 255, 222, 80 },
+	warm = { 255, 70, 120 },
+	core = { 150, 16, 140 },
+	smoke = { 104, 62, 96 },
+}, function(name, now)
+	return 0, 0, 0, 0, 0, turns(now, if name == "HaloA" then 4 else -3)
+end, function(now)
+	return 0.93 + 0.09 * wave(now, 40) + 0.04 * wave(now, 133, 1)
+end)
+eruption.bones = { HaloA = { at = { 0, 0, 2.6 } }, HaloB = { at = { 0, 0, 7.8 } } }
+eruption.meshes = { ["Body_Accent.HaloA"] = "HaloA", ["Body_Primary.HaloB"] = "HaloB" }
+eruption.air = {
+	flame("Flame", 10, "warm", { 7.4, 2.4 }, 0.4, 18),
+	halo({ 0, 0, 9 }, "warm", 7, 0.68),
+	motes({ 0, 0, 9 }, "hot", 3, { 6, 11 }, 30, "Back"),
+	puffs("Smoke", { 0, 0, 22 }, "smoke", 1.4, { 3, 8 }, 0.55, { 3, 5 }, 12, "Back"),
+}
+eruption.lines = {
+	jet(8.5, 26, "core", 8.8, 4, 0.3, 1.6),
+	jet(8.5, 20, "warm", 5.4, 1.8, 0.1, 2),
+	jet(8.5, 14.5, "hot", 2.2, 0.6, 0.1, 1.9),
+}
+eruption.lamps = { { at = { 0, 0, 11.5 }, color = "warm", reach = 16, bright = 4, beats = true } }
+
+return { street, warlord, extinction, military, volcano, salvage, riot, siege, eruption }
