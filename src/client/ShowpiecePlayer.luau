@@ -3,6 +3,7 @@
 -- has a module that says how its bones move, what soft things come out of it and what lights it up. `Shared.ShowpieceScenes` lists
 -- them, and `Showpieces` picks the closest ones, which get their full model. Everywhere else, and for players who asked for less
 -- motion, the light model rests in the same pose.
+local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -18,6 +19,8 @@ local ShowpiecePlayer = {}
 
 -- How quickly a scene goes down, and how quickly it is whole again.
 local BREAKS, MENDS = 3.2, 2.4
+-- How long what is in the air already may drift on after its effect started over, in seconds.
+local LINGERS = 5
 -- The smallest change of the glow that shows.
 local GLOW_STEP = 0.02
 -- Two soft pictures that every Roblox client has.
@@ -70,6 +73,8 @@ type Shown = {
 	glow: number?,
 	-- How see-through the part is on this device, from 0 to 1.
 	hidden: number,
+	-- How many small pieces the model had when this began.
+	fine: number,
 }
 -- The two ends of a band, and where each is while nothing moves.
 type Band = { look: ShowpieceKit.Band, made: Beam, ends: { Attachment }, rests: { CFrame } }
@@ -267,6 +272,12 @@ local function isDown(piece: Shown): boolean
 	return name ~= nil and piece.mech:GetAttribute("Armed") == true and piece.mech:GetAttribute(name) == 0
 end
 
+-- src/client/LightSkins.luau takes the small pieces off distant mechs, and puts them back when they come closer.
+local function finePieces(skin: Model): number
+	local folder = skin:FindFirstChild("Detail")
+	return if folder then #folder:GetChildren() else 0
+end
+
 -- The meshes of a plain model that turn or slide. PartBlock gives each one a joint of its own.
 local function looseOf(scene: ShowpieceKit.Scene, skin: Model): { Loose }
 	local found: { Loose } = {}
@@ -459,6 +470,7 @@ local function build(
 		colors = colors,
 		drawn = 0,
 		hidden = 0,
+		fine = finePieces(near.skin),
 	}
 end
 
@@ -477,13 +489,30 @@ local function add(block: BasePart, near: Showpieces.Near, scene: ShowpieceKit.S
 	shown[block] = piece
 end
 
-local function remove(block: BasePart)
+-- What drifts in the air goes out by itself if the effect only starts over, so that nobody sees it blink.
+local function letGo(holder: Part)
+	for _, item in holder:GetDescendants() do
+		if item:IsA("ParticleEmitter") or item:IsA("Beam") or item:IsA("Light") then
+			item.Enabled = false
+		elseif item:IsA("BasePart") then
+			item.Transparency = 1
+		end
+	end
+	holder.Name = "OldShowpiece"
+	Debris:AddItem(holder, LINGERS)
+end
+
+local function remove(block: BasePart, startsOver: boolean?)
 	local piece = shown[block]
 	if not piece then
 		return
 	end
 	shown[block] = nil
-	piece.holder:Destroy()
+	if startsOver then
+		letGo(piece.holder)
+	else
+		piece.holder:Destroy()
+	end
 	FullSkin.take(piece.cover)
 	if not piece.scene.plain then
 		return
@@ -599,8 +628,10 @@ local function refresh(mechs: Instance)
 	local wanted = Showpieces.near(mechs)
 	for block, piece in table.clone(shown) do
 		local want = wanted[block]
-		if not want or want.isLight ~= piece.isLight or want.skin ~= piece.skin then
-			remove(block)
+		-- Small pieces that came back stand still until the effect starts over with them.
+		local isSame = want and want.isLight == piece.isLight and want.skin == piece.skin
+		if not isSame or finePieces(piece.skin) ~= piece.fine then
+			remove(block, isSame)
 		end
 	end
 	for block, want in wanted do

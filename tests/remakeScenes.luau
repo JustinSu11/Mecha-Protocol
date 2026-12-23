@@ -211,6 +211,47 @@ for first = 1, #order, 8 do
 		end
 	end
 end
+-- A mech far away has none of its small pieces. When it comes closer they are back, and they move like the rest.
+local late = 0
+for _, id in order do
+	local made = stage.add(id, 60, {})
+	local folder = stage.new("Folder")
+	folder.Name, folder.Parent = "Detail", made.skin
+	stage.run(1)
+	local before = assert(made.block:FindFirstChild("Showpiece"), `{id} without its small pieces shows no effect`)
+	local joints = {}
+	for mesh in ShowpieceScenes[id].meshes or {} do
+		if mesh:find("^Body_Detail") then
+			local joint = stage.new("Weld")
+			joint.Name, joint.C0, joint.Parent = "Hold", CFrame.new(0, 0, -3), piece(mesh, folder, made.block.CFrame)
+			joints[mesh] = joint
+			late += 1
+		end
+	end
+	local moved: { [any]: boolean } = {}
+	for _, seconds in { 6.1, 1.3 } do
+		stage.run(seconds)
+		for _, joint in joints do
+			moved[joint] = moved[joint] or joint.C0 ~= CFrame.new(0, 0, -3)
+		end
+	end
+	for mesh, joint in joints do
+		assert(moved[joint], `{id}: {mesh} stands still after the mech came closer`)
+	end
+	-- In Studio on 2026-12-23 the sparks and the glow of the Cataclysm cannon went out for a moment when that happened.
+	if next(joints) then
+		assert(stage.leaving[before], `{id} blinks when its small pieces come back`)
+		assert(made.block:FindFirstChild("Showpiece") ~= before, `{id} has no new effect after that`)
+		for _, item in before:GetDescendants() do
+			local shines = item:IsA("ParticleEmitter") or item:IsA("Beam") or item:IsA("PointLight")
+			assert(not shines or not item.Enabled, `{id} shows its old effect and the new one`)
+		end
+	end
+	made.block.Position = Vector3.new(5000, 0, 0)
+	stage.run(0.5)
+end
+assert(late > 0, "No part has small pieces that move")
+
 -- In Studio on 2026-12-22 the threads of light on the God EMP were short dashes in the air.
 for _, scene in require("../src/shared/RemakeEmps") do
 	for _, band in if scene.ID == "GodEmp" then scene.bands or {} else {} do

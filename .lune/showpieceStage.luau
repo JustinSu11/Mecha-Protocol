@@ -13,7 +13,9 @@ local function thing(class: string): any
 	local parent = nil
 	local methods = {}
 	function methods.IsA(_, name)
-		return name == class or (name == "BasePart" and (class == "Part" or class == "MeshPart"))
+		return name == class
+			or (name == "BasePart" and (class == "Part" or class == "MeshPart"))
+			or (name == "Light" and (class == "PointLight" or class == "SpotLight"))
 	end
 	function methods.GetChildren()
 		return table.clone(self.children)
@@ -129,7 +131,14 @@ function ShowpieceStage.new()
 	function folder.FindFirstChild(_, name: string)
 		return if name == "PartModels" then stage.models else nil
 	end
+	-- What goes away later, with its seconds.
+	stage.leaving = {} :: { [any]: number }
 	local services = {
+		Debris = {
+			AddItem = function(_, item, seconds)
+				stage.leaving[item] = seconds
+			end,
+		},
 		GuiService = calm,
 		ReplicatedStorage = folder,
 		RunService = {
