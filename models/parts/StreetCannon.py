@@ -1,353 +1,198 @@
-"""Street cannon, "Block Party". A hot rod gun: a supercharged V8 is the breech, its chrome headers run along the barrel. Mech at -x, muzzle +y
+"""Street cannon: one polished barrel in a striped cobalt shroud, two coil-over recoil dampers, a hopped-up receiver with headers and side pipes
 
 Made by gk/convert.py from the approved preview. The mech is at -x, the muzzle at +y."""
 
 import re
 
-import numpy as np
-
-from kit.fine import between, grain
 from kit.remake import *  # noqa: F403
-from mathutils import Euler
+from kit.tier_street import V, anline, coilover, drilled, header, look3, pipetip, skin, twin, vband
 
 GRADE = "Street"
 PAINTS = {
-    "Primary": "#5b1aa0",
-    "Secondary": "#33323c",
-    "Accent": "#f4580c",
-    "Hardware": "#17171a",
-    "Detail": "#d3d7dc",
-    "Copper": "#d9893c",
-    "Red": "#d21f26",
-    "Gold": "#ffc013",
-    "Ivory": "#eee8d6",
+    "Primary": "#1f4fc4",
+    "Secondary": "#eceef0",
+    "Accent": "#c2c8d0",
+    "Hardware": "#141519",
+    "Detail": "#c2c8d0",
+    "Copper": "#a8743e",
+    "Red": "#c32a22",
+    "Foam": "#5a3fa8",
+    "Ivory": "#eceef0",
 }
 MESHES = {
-    "Detail.HaloA": [("rotA", ("Gold", "Hardware", "Secondary"))],
-    "Detail.HaloB": [("rotB", ("Gold", "Hardware", "Secondary"))],
-    "Glow": [("*", ("Glow",))],
     "Detail": [("*", ("Detail",))],
-    "Primary": [("*", ("Hardware", "Primary", "Secondary"))],
-    "Accent": [("*", ("Gold", "Accent", "Ivory", "Red"))],
+    "Primary": [("*", ("Primary",))],
+    "Secondary": [("*", ("Ivory",))],
+    "Hardware": [("*", ("Hardware",))],
+    "Accent": [("*", ("Copper",))],
 }
-# Roblox draws Neon with much more contrast by day, so this shows brighter and stronger than it looks here.
-GLOW = "#ad6bad"
 # How many triangles the model has that every mech carries. The whole one shows up close.
 PLAIN = 9000
-# How far the farthest point is from the middle, along each axis.
-OVER = (5.933, 18.004, 5.785)
-
-
-def embers(points, _facing, _base):
-    """Bright and dark places on the light, so that it doesn't look like a flat sticker."""
-    base = np.ones((len(points), 3))
-    # The neon tubes are violet, and the rest is fire.
-    tube_ = abs(points[:, 2]) > 3.3
-    base = base * np.where(tube_[:, None], (0.75, 0.35, 1), (1, 0.55, 0.08))
-    much = grain(points, 0.9) * 0.6 + grain(points, 2.3) * 0.4
-    return base * (0.42 + 0.58 * between(0.3, 0.62, much))[:, None]
-
-
-def glimmer(point, facing):
-    """The same at one point, for the plain model. It has too few points for all of it."""
-    return tuple(embers(np.array([point]), facing, None)[0])
-
-
-SHADES = {"Glow": glimmer}
-FINE = {"Glow": (embers, 9000)}
-
-
-def tuck(b, over):
-    """Presses what stands past the block into its outer part. What hides in the mech behind the mount is cut flat."""
-    for _name, part, at, turn in b.nodes:
-        place = Matrix.Translation(at)
-        if turn:
-            place = place @ Euler(turn).to_matrix().to_4x4()
-        back = place.inverted()
-        for made in part.mesh.values():
-            for v in made.verts:
-                p = place @ v.co
-                for i in range(3):
-                    half = b.size[i] / 2
-                    start = half * 0.62
-                    if i == 0 and p.x < 0:
-                        p.x = max(p.x, -half)
-                    elif over[i] > half and abs(p[i]) > start:
-                        p[i] = math.copysign(start + (abs(p[i]) - start) * (half - start) / (over[i] - start), p[i])
-                v.co = back @ p
 
 
 def build():
-    E2 = across
     F = FLAT
     b = Remake("StreetCannon", (12, 36, 12), PAINTS, MESHES)
     p = b.main
-    P = lambda a, r, y: E2(a)[0] * r + yv(y)  # a: 0 = +x, pi/2 = +z
+    # the game has five paint meshes: stripes share the springs' white, chrome and steel are one, the red and violet fittings are bronze
+    import bmesh
 
-    def plate(q, ch, c, u, v, n, outline, depth=0.2, ch_=0.05):
-        q.slab(ch, face(Vector(c), Vector(u), Vector(v), Vector(n)), outline, depth, ch_)
+    MERGE = (("Secondary", "Ivory"), ("Accent", "Detail"), ("Foam", "Copper"), ("Red", "Copper"))
+    for src, dst in MERGE:
+        p.mesh[src] = p.mesh[dst]
 
-    def disc(q, ch, at, y0, y1, r0, r1, c=0.15, s=40):
-        tube(q, ch, [(y0, r0), (y0, r1 - c), (y0 + c, r1), (y1 - c, r1), (y1, r1 - c), (y1, r0)], s, Matrix.Translation(at))
+    def prism(ch, outline, y0, y1, c=0.0):
+        p.loft(ch, F, [[(x, y0, z) for x, z in outline], [(x, y1, z) for x, z in outline]], True)
 
-    VY0, VY1 = -13.4, -3.4
-    BANK = math.radians(60)
-    # ---------- the mount: a chrome engine stand bolted to the mech
-    lug(p, (-5.7, -8.4, 0), (-2.9, -8.4, 0), 2.9)
-    plate(p, "Hardware", (-3.2, -8.4, 0), yv(1), Z, X, box(-3.8, -2.2, 3.8, 2.2, 0.9), 0.8, 0.2)
-    # ---------- the crankcase and the two banks of the V
-    disc(p, "Secondary", (0, 0, 0), VY0, VY1, 1.2, 2.55, 0.3, 8)
-    disc(p, "Hardware", (0, 0, 0), VY0 - 0.5, VY0 + 0.1, 1.2, 2.85, 0.12)
-    disc(p, "Hardware", (0, 0, 0), VY1 - 0.1, VY1 + 0.4, 1.2, 2.85, 0.12)
-    for s in (1, -1):
-        a = s * BANK
-        e, t = E2(a)
-        Ln = VY1 - VY0
-        mid = (VY0 + VY1) / 2
-        fr = lambda r: e * r + yv(mid)
+    def octo(w, h, c):
+        return [(-w, -h + c), (-w + c, -h), (w - c, -h), (w, -h + c), (w, h - c), (w - c, h), (-w + c, h), (-w, h - c)]
 
-        def block(ch, r0, r1, half, y_in=0.0, cut=0.4, ch_=0.14):  # a box along the bank axis: half wide across, from r0 to r1
-            plate(p, ch, fr(r0), yv(1), t, e, box(-Ln / 2 + y_in, -half, Ln / 2 - y_in, half, cut), r1 - r0, ch_)
-
-        block("Secondary", 1.4, 3.3, 1.85)
-        block("Hardware", 3.3, 3.55, 2.0, -0.1, 0.3, 0.06)
-        block("Hardware", 3.55, 4.35, 1.8, 0.1, 0.35)
-        block("Hardware", 4.35, 4.55, 1.85, 0.2, 0.3, 0.05)
-        block("Primary", 4.55, 5.35, 1.55, 0.45, 0.7, 0.3)
-        for k in (-0.8, 0, 0.8):
-            plate(p, "Detail", fr(5.3) + t * k, yv(1), t, e, box(-Ln / 2 + 1.0, -0.16, Ln / 2 - 1.0, 0.16, 0.1), 0.34, 0.08)
-        for i in range(5):
-            y = VY0 + 1.0 + i * (Ln - 2.0) / 4
-            for k in (-1.3, 1.3):
-                p.bolt(face(e * 5.33 + yv(y) + t * k, t, yv(1), e), 0, 0, 0, 0.2)
-        for i in range(4):  # head fins and plug wires on both sides of the head
-            y = VY0 + 1.35 + i * (Ln - 2.7) / 3
-            for d in (1, -1):
-                for r in (3.8, 4.1):
-                    plate(p, "Detail", e * r + yv(y) + t * d * 1.78, yv(1), e, t * d, box(-0.85, -0.07, 0.85, 0.07, 0.03), 0.14, 0.02)
-                spun(
-                    p, "Ivory", e * 3.0 + yv(y + 0.5) + t * d * 1.8, e * 3.0 + yv(y + 0.5) + t * d * 2.35, [(0, 0.26), (0.6, 0.26), (0.65, 0.18), (1, 0.16)], 8
-                )
-        pipe(p, "Red", [e * 5.65 + yv(VY0 + 0.6) - t * s * 0.7, e * 5.65 + yv(VY1 - 1.2) - t * s * 0.7], 0.13, 8, 1)
-        for y in (VY0, VY1):
-            plate(p, "Accent", e * 2.0 + yv(y + (-0.25 if y == VY0 else 0.05)), t, e, (0, 1, 0), box(-1.4, 0, 1.4, 1.5, 0.4), 0.2, 0.05)
-    # ---------- the blower in the valley: a case with a window, two lobed rotors turning in it, a finned manifold under it
-    BY0, BY1 = -12.6, -4.6
-    plate(p, "Secondary", (2.2, -8.6, 0), yv(1), Z, X, box(-4.2, -2.1, 4.2, 2.1, 0.5), 0.75, 0.15)
-    for z in (-1.55, -0.55, 0.55, 1.55):
-        plate(p, "Detail", (2.45, -8.6, z * 1.25), yv(1), Z, X, box(-4.0, -0.14, 4.0, 0.14, 0.08), 0.35, 0.05)
-    plate(p, "Detail", (2.9, -8.6, 0), yv(1), Z, X, box(-4.0, -2.15, 4.0, 2.15, 0.5), 0.4, 0.1)
-    for z in (1, -1):
-        plate(p, "Hardware", (4.15, -8.6, z * 2.0), yv(1), X, Z * 1 if False else (0, 0, z), box(-4.0, -1.0, 4.0, 1.25, 0.35), 0.55, 0.18)
-        for k in range(7):
-            plate(p, "Detail", (4.25, -11.5 + k * 0.97, z * 2.55), X, yv(1), (0, 0, z), box(-0.85, -0.16, 0.95, 0.16, 0.08), 0.18, 0.04)
-    for y in (BY0, BY1):
-        d = 1 if y == BY1 else -1
-        plate(
-            p,
-            "Hardware",
-            (4.05, y - d * 0.5, 0),
-            X,
-            Z,
-            (0, d, 0),
-            [(-1.15, -2.55), (0.9, -2.55), (1.65, -1.6), (1.65, 1.6), (0.9, 2.55), (-1.15, 2.55)],
-            0.75,
-            0.2,
-        )
-        for x, z in ((3.2, -1.9), (3.2, 1.9), (5.2, -1.3), (5.2, 1.3), (4.6, -2.0), (4.6, 2.0)):
-            p.bolt(face(Vector((x, y + d * 0.26, z)), X, Z, (0, d, 0)), 0, 0, 0, 0.2)
-    # window frame in gold, with two slim bars
-    for z in (1.78, -1.78):
-        plate(p, "Gold", (5.45, -8.6, z), yv(1), Z, X, box(-3.6, -0.28, 3.6, 0.28, 0.1), 0.3, 0.08)
-    for y in (-12.0, -8.6, -5.2):
-        plate(p, "Gold", (5.45, y, 0), yv(1), Z, X, box(-0.24, -1.7, 0.24, 1.7, 0.08), 0.28, 0.07)
-    for y in (-12.0, -10.3, -8.6, -6.9, -5.2):
-        for z in (1.78, -1.78):
-            p.bolt(face(Vector((5.75, y, z)), yv(1), Z, X), 0, 0, 0, 0.17)
-    gl = b.node("intake")
-    plate(gl, "Glow", (3.32, -8.6, 0), yv(1), Z, X, box(-3.55, -1.65, 3.55, 1.65, 0.4), 0.08, 0.02)
-    for k, (name, z) in enumerate((("rotA", 0.82), ("rotB", -0.82))):
-        q = b.node(name, (4.3, -8.6, z))
-        for j in range(8):  # a twisted three lobe rotor, cut in slices
-            y0, y1 = -3.45 + j * 0.86, -3.45 + (j + 1) * 0.86
-            rings = []
-            for y, tw in ((y0 + 0.03, j * 0.22), (y1 - 0.03, (j + 1) * 0.22)):
-                rings.append(
-                    [
-                        (
-                            math.cos(a) * (0.2 + 0.42 * max(0, math.cos(3 * (a - tw * (1 if k == 0 else -1) - k * 1.05))) ** 1.3),
-                            y,
-                            math.sin(a) * (0.2 + 0.42 * max(0, math.cos(3 * (a - tw * (1 if k == 0 else -1) - k * 1.05))) ** 1.3),
-                        )
-                        for a in [TAU * i / 30 for i in range(30)]
-                    ]
-                )
-            q.loft("Secondary" if j % 2 else "Hardware", F, rings)
-        spun(q, "Gold", yv(-3.75), yv(3.75), [(0, 0.22), (1, 0.22)], 10)
-    # three butterfly stacks on the front of the blower, above and below the pulley
-    for z in (1.75, -1.75):
-        for x in (3.3, 4.6):
-            spun(p, "Detail", (x, BY1 + 0.4, z), (x, BY1 + 1.5, z * 1.1), [(0, 0.45), (0.6, 0.5), (1, 0.72), (1, 0.58), (0.6, 0.36)], 24)
-            spun(p, "Gold", (x, BY1 + 0.9, z * 1.04), (x, BY1 + 1.1, z * 1.06), [(0, 0.6), (1, 0.6)], 16)
-    fy_ = b.node("flaps")
-    for z in (1.75, -1.75):
-        for x in (3.3, 4.6):
-            spun(fy_, "Glow", (x, BY1 + 1.2, z * 1.07), (x, BY1 + 1.28, z * 1.08), [(0, 0.46), (1, 0.44)], 20)
-    # ---------- the belt drive on the face of the engine
-    PY = -3.2
-    pa = b.node("pulA", (0, PY, 0))
-    pb = b.node("pulB", (4.35, PY, 0))
-
-    def pulley(q, r, n, ch):
-        q.loop("Detail", [(math.cos(TAU * i / 40) * r, -0.42, math.sin(TAU * i / 40) * r) for i in range(40)], 0.12, 8)
-        q.loop("Detail", [(math.cos(TAU * i / 40) * r, 0.42, math.sin(TAU * i / 40) * r) for i in range(40)], 0.12, 8)
-        tube(q, ch, [(-0.4, r - 0.45), (-0.4, r - 0.05), (0.4, r - 0.05), (0.4, r - 0.45)], 40)
+    def vent(q, f, w, h, n):
+        q.slab("Primary", f, box(-w / 2, -h / 2, w / 2, h / 2, min(w, h) * 0.14), 0.24, 0.07)
+        step = (h - 0.7) / n
+        x = w / 2 - 0.6
         for i in range(n):
-            a = TAU * i / n
-            e, t = E2(a)
-            plate(q, ch, (0, -0.15, 0), t, e, Y, box(-0.2, 0.3, 0.2, r - 0.35, 0.05), 0.4, 0.05)
-        spun(q, "Gold", yv(-0.45), yv(0.65), [(0, 0.55), (0.5, 0.55), (0.55, 0.4), (1, 0.25)], 6)
+            y = -h / 2 + 0.35 + step * (i + 0.5)
+            q.slab("Hardware", f @ Matrix.Translation((0, y - step * 0.12, 0.2)), box(-x, -step * 0.3, x, step * 0.25, step * 0.2), 0.09, 0.02)
+            q.slab(
+                "Primary",
+                f @ Matrix.Translation((0, y + step * 0.14, 0.2)) @ Matrix.Rotation(math.radians(24), 4, "X"),
+                box(-x - 0.1, -step * 0.28, x + 0.1, step * 0.24, step * 0.2),
+                0.14,
+                0,
+            )
+        nn = (f.to_3x3() @ V(0, 0, 1)).normalized()
+        for i in (-1, 1):
+            for j in (-1, 1):
+                dot(q, f @ V(i * (w / 2 - 0.34), j * (h / 2 - 0.34), 0.24), nn)
 
-    pulley(pb, 1.3, 5, "Gold")
-    spun(p, "Hardware", (4.35, BY1, 0), (4.35, PY, 0), [(0, 0.6), (1, 0.5)], 16)
-    tube(pa, "Secondary", [(-0.4, 2.0), (-0.4, 2.45), (0.4, 2.45), (0.4, 2.0)], 40)
-    for y in (-0.45, 0.45):
-        pa.loop("Detail", [(math.cos(TAU * i / 48) * 2.5, y, math.sin(TAU * i / 48) * 2.5) for i in range(48)], 0.12, 8)
-    for i in range(8):
-        a = TAU * i / 8
-        pa.bolt(face(P(a, 2.22, 0.42), E2(a)[1], E2(a)[0], Y), 0, 0, 0, 0.2)
-    # ---------- the barrel: candy purple, chrome bands, flames painted on it in raised metal
-    tube(p, "Secondary", [(-3.0, 1.0), (-3.0, 2.15), (-1.6, 2.15), (-1.6, 1.0)], 32)
-    tube(p, "Primary", [(-2.0, 1.2), (-2.0, 2.3), (6.8, 2.2), (7.2, 1.9), (13.8, 1.75), (13.8, 1.2)], 48)
-    for y, r in ((-1.2, 2.5), (6.9, 2.5), (11.2, 2.15), (13.6, 2.2)):
-        hoop(p, "Detail", y - 0.3, y + 0.3, 1.6, r, 0.12, 48)
-    for y, r in ((7.55, 2.2), (10.6, 2.05)):
-        hoop(p, "Hardware", y - 0.15, y + 0.15, 1.5, r, 0.05, 40)
+    def dot(q, at, out, r=0.17):
+        at, n_ = Vector(at), Vector(out).normalized()
+        spun(q, "Detail", at - n_ * 0.08, at + n_ * 0.1, [(0, r * 1.25), (0.7, r * 1.25), (1, r)], 8)
+        spun(q, "Hardware", at + n_ * 0.05, at + n_ * 0.13, [(0, r * 0.55), (1, r * 0.5)], 6)
 
-    def flame(y0, a, L, r0, w, ch, out, wig):
-        pts, ws, wd = [], [], []
-        for k in range(11):
-            u = k / 10
-            an = a + wig * math.sin(u * 5.2) * u
-            e, t = E2(an)
-            y = y0 + L * u
-            rr = (2.3 - 0.1 * (y + 2) / 8.8 if y < 6.8 else 1.85 - 0.1 * (y - 7) / 6.8) + out
-            pts.append(e * rr + yv(y))
-            ws.append(w * (1 - u) ** 0.8 + 0.06)
-            wd.append(t)
-        p.bent(ch, pts, ws, 0.14, wd, 0.04)
-
-    for i in range(10):
-        a = TAU * i / 10 + 0.1
-        L = 7.6 if i % 2 == 0 else 4.6
-        flame(-0.9, a, L, 2.3, 1.45, "Accent", 0.03, 0.22 * (1 if i % 2 else -1))
-        flame(-0.9, a, L * 0.62, 2.3, 0.8, "Gold", 0.1, 0.2 * (1 if i % 2 else -1))
-    for i in range(8):  # flames lick back from the front band too
-        a = TAU * i / 8
-        flame(7.3, a, 2.9 if i % 2 else 1.8, 1.9, 0.9, "Gold" if i % 2 else "Accent", 0.05, 0.15)
-    for i in range(16):
-        a = TAU * i / 16
-        p.rivet(face(P(a, 2.48, 6.9), E2(a)[1], yv(1), E2(a)[0]), 0, 0, 0, 0.16)
-        p.rivet(face(P(a, 2.48, -1.2), E2(a)[1], yv(1), E2(a)[0]), 0, 0, 0, 0.16)
-    # the muzzle: a fat chrome exhaust tip with slots, rolled lip and a black bore
-    tube(
-        p,
-        "Detail",
-        [(13.7, 1.2), (13.7, 1.95), (14.6, 2.0), (15.2, 2.9), (17.2, 3.15), (17.6, 3.35), (18.0, 3.1), (18.0, 2.6), (17.4, 2.45), (15.4, 2.2), (15.2, 1.2)],
-        48,
-    )
-    tube(p, "Hardware", [(9.0, 0.2), (9.0, 1.15), (15.3, 1.25), (16.8, 2.35), (16.8, 2.1), (15.6, 1.0), (9.4, 1.0), (9.4, 0.2)], 36)
-    for i in range(10):
-        a = TAU * i / 10
-        e, t = E2(a)
-        plate(p, "Hardware", e * 2.93 + yv(16.25), t, yv(1), e, box(-0.3, -0.75, 0.3, 0.75, 0.28), 0.22, 0.05)
-        plate(p, "Accent", e * 3.0 + yv(15.45), t, yv(1), e, box(-0.55, -0.15, 0.55, 0.15, 0.1), 0.2, 0.04)
-    for y in (15.25, 17.15):
-        hoop(p, "Primary", y - 0.2, y + 0.2, 2.7, 3.3 if y > 16 else 3.15, 0.08, 48)
-    # ---------- the headers: four chrome pipes from each bank, forward along the barrel, their ends flared out
-    tips = []
+    # ---- the one barrel: chrome, thick, stepped
+    spun(p, "Accent", (0, -3.0, 0), (0, 15.0, 0), [(0, 1.75), (0.3, 1.75), (0.31, 1.55), (1, 1.45)], 36)
+    # breech collar where the barrel leaves the receiver
+    spun(p, "Hardware", (0, -3.2, 0), (0, -0.6, 0), [(0, 3.0), (0.6, 3.0), (0.75, 2.45), (1, 2.2)], 32)
+    vband(p, (0, -0.9, 0), (0, 1, 0), 2.45, 0.8)
+    # cobalt heat shroud: two curved covers above and below, one on each flank, dark gaps between them
+    SH = [(0.4, 2.05), (1.2, 2.45), (7.6, 2.45), (8.6, 2.05)]
+    for mid, half in ((90, 40), (270, 40), (0, 30), (180, 30)):
+        skin(p, "Primary", SH, mid - half, mid + half, 0.3, 0, seg=8)
+        for d in (-half + 6, half - 6):
+            a = math.radians(mid + d)
+            n = V(math.cos(a), 0, math.sin(a))
+            for y in (1.6, 7.3):
+                dot(p, n * 2.75 + V(0, y, 0), n, 0.18)
+    for mid in (90, 270):
+        twin(p, SH, mid, 0.3, y0=0.45, y1=8.55, w=13)
+    for s in (0, 180):
+        for k in range(3):
+            y = 2.8 + k * 1.6
+            skin(p, "Hardware", SH, s - 20, s + 20, 0.06, 0.3, y0=y, y1=y + 0.55, seg=5)
+            skin(p, "Accent", SH, s - 22, s + 22, 0.08, 0.36, y0=y + 0.55, y1=y + 0.72, seg=5)
+    hoop(p, "Detail", 0.1, 0.6, 1.5, 2.3, 0.1, 36)
+    vband(p, (0, 8.9, 0), (0, 1, 0), 2.0, 0.9)
+    # front half: a striped cobalt sleeve and a finned cooler
+    SL = [(9.4, 1.85), (9.8, 2.05), (12.6, 2.05), (13.0, 1.85)]
+    spun(p, "Primary", (0, 9.4, 0), (0, 13.0, 0), [(0, 1.85), (0.12, 2.05), (0.88, 2.05), (1, 1.85)], 36)
+    for mid in (90, 270, 0, 180):
+        twin(p, SL, mid, 0, y0=9.8, y1=12.6, w=15)
+    vband(p, (0, 13.4, 0), (0, 1, 0), 1.55, 0.8)
+    # ---- muzzle brake: cobalt ring with stripe, open side ports, heat tint at the mouth
+    spun(p, "Hardware", (0, 14.2, 0), (0, 17.5, 0), [(0, 1.7), (1, 1.7)], 32)
+    for y0, y1, ch, r in (
+        (14.0, 14.7, "Accent", 2.45),
+        (15.35, 16.0, "Primary", 2.75),
+        (16.65, 17.05, "Copper", 2.6),
+        (17.05, 17.35, "Foam", 2.6),
+        (17.35, 17.95, "Accent", 2.6),
+    ):
+        hoop(p, ch, y0, y1, 1.2, r, 0.16, 36)
+    hoop(p, "Secondary", 15.57, 15.8, 2.6, 2.83, 0.05, 36)
+    for a in (90, 270, 30, 150, 210, 330):
+        t = math.radians(a)
+        n = V(math.cos(t), 0, math.sin(t))
+        pipe(p, "Accent", [n * 2.1 + V(0, 14.4, 0), n * 2.3 + V(0, 17.5, 0)], 0.3, 14, 1)
+        dot(p, n * 2.75 + V(0, 15.68, 0), n, 0.2)
+    # ---- two recoil dampers above and below, coil-over style, with yokes on the barrel
     for s in (1, -1):
-        for i, (ang, y_end) in enumerate(((132, 2.0), (108, 5.0), (84, 8.0), (60, 11.0))):
-            a = math.radians(ang) * s
-            y_start = VY0 + 1.5 + (3 - i) * 2.45
-            e1 = E2(s * BANK)[0]
-            t1 = E2(s * BANK)[1] * s
-            start = e1 * 3.6 + t1 * 1.8 + yv(y_start)
-            mid = P(a, 4.45 if i < 3 else 5.0, y_start + 1.6)
-            run = P(a, 3.55 + 0.12 * i, min(-0.4, y_start + 4.5) if i < 3 else -2.6)
-            pts = [start, start + t1 * 0.9 + e1 * 0.2 + yv(0.5), mid]
-            if i == 3:
-                pts += [P(a, 5.2, -5.0), P(a, 4.9, -2.0), P(a, 4.0, 1.5)]
-            else:
-                pts += [P(a, 4.0, y_start + 4.2)] if y_start + 4.2 < -1 else []
-            pts += [P(a, 3.5, max(y_start + 5.5, y_end - 4.0)), P(a, 3.75, y_end - 2.0), P(a, 4.55, y_end - 0.5), P(a, 5.25, y_end)]
-            path = pipe(p, "Detail", pts, 0.52, 14, 6)
-            d = (path[-1] - path[-4]).normalized()
-            c = path[-1]
-            spun(p, "Detail", c - d * 0.5, c + d * 0.25, [(0, 0.55), (0.5, 0.68), (0.9, 0.74), (1, 0.7), (1, 0.5), (0.5, 0.45)], 20)
-            spun(p, "Hardware", c - d * 0.1, c + d * 0.1, [(0, 0.5), (1, 0.49)], 16)
-            tips.append([list(c + d * 0.2), list(d)])
-            spun(p, "Gold", start - t1 * 0.2, start + t1 * 0.45, [(0, 0.75), (0.7, 0.75), (1, 0.6)], 6)
-        for y in (-0.2,):  # the clamp that holds the pipes to the barrel
-            for ang in (108, 84):
-                a = math.radians(ang) * s
-                pipe(p, "Secondary", [P(a, 2.2, y), P(a, 3.3, y)], 0.22, 8, 1)
-            arc_pts = [P(math.radians(ang) * s, 3.45, y) for ang in (140, 128, 116, 104, 92, 80, 68, 56)]
-            pipe(p, "Hardware", arc_pts, 0.2, 8, 2)
-    # ---------- the back end: bell housing, ring gear, a shifter with a ball, tail lights
-    spun(p, "Detail", yv(VY0 - 0.4), yv(-15.8), [(0, 3.0), (0.3, 3.0), (0.55, 2.4), (1, 1.9)], 40)
-    for i in range(8):
-        a = TAU * i / 8 + 0.4
-        p.bolt(face(P(a, 2.55, VY0 - 0.55), E2(a)[1], E2(a)[0], -Vector(Y)), 0, 0, 0, 0.25)
-    rg = b.node("gear", (0, -16.2, 0))
-    tube(rg, "Secondary", [(-0.35, 1.5), (-0.35, 2.75), (0.35, 2.75), (0.35, 1.5)], 40)
-    for i in range(30):
-        a = TAU * i / 30
-        e, t = E2(a)
-        plate(rg, "Gold", e * 2.7 - yv(0.3), t, yv(1), e, box(-0.16, 0, 0.16, 0.6, 0.05), 0.4, 0.05)
-    for i in range(6):
-        a = TAU * i / 6
-        e, t = E2(a)
-        spun(rg, "Hardware", e * 2.1 + yv(-0.45), e * 2.1 - yv(0.3), [(0, 0.36), (1, 0.36)], 12)
-    spun(p, "Primary", yv(-16.5), yv(-17.6), [(0, 1.75), (0.5, 1.75), (0.8, 1.35), (1, 0.7)], 32)
-    spun(p, "Gold", yv(-17.5), yv(-18.0), [(0, 0.6), (0.6, 0.55), (1, 0.3)], 6)
-    p.horn("Detail", [(1.3, -15.3, 0), (2.9, -15.6, 0), (4.0, -16.6, 0), (4.7, -17.0, 0)], [0.34, 0.3, 0.26, 0.24], 10)
-    spun(p, "Hardware", (2.0, -15.3, 0), (2.9, -15.7, 0), [(0, 0.7), (0.5, 0.55), (1, 0.35)], 16)
-    spun(p, "Ivory", (4.4, -16.9, 0), (5.7, -17.3, 0), [(0, 0.35), (0.2, 0.72), (0.45, 0.85), (0.75, 0.72), (1, 0.25)], 24)
+        coilover(p, (0, -2.6, s * 4.6), (0, 8.4, s * 3.7), 0.85)
+        p.slab("Hardware", frame((-0.55, 8.0, 0), Y, Z), [(0, s * 1.6), (0.9, s * 1.6), (1.0, s * 4.0), (-0.1, s * 4.0)][::s], 1.1, 0.14)
+        p.slab("Primary", frame((-1.0, -3.4, 0), Y, Z), [(0, s * 2.4), (1.9, s * 2.4), (1.6, s * 5.3), (0.1, s * 5.3)][::s], 2.0, 0.2)
+        for x in (-1.0, 1.0):
+            dot(p, (x, -2.5, s * 3.2), (x, 0, 0), 0.24)
+            dot(p, (x * 0.55, 8.45, s * 2.4), (x, 0, 0), 0.18)
+    for k in range(12):
+        a = TAU * (k + 0.5) / 12
+        n = V(math.cos(a), 0, math.sin(a))
+        dot(p, n * 2.7 + V(0, -0.55, 0), (0, 1, 0), 0.2)
+        dot(p, n * 2.1 + V(0, 17.86, 0), (0, 1, 0), 0.17)
+    # ---- receiver: dark engine block with end frames
+    prism("Hardware", octo(3.0, 3.4, 1.1), -15.4, -3.0)
+    for y0, y1 in ((-15.8, -14.8), (-10.0, -9.3), (-4.1, -3.2)):
+        prism("Hardware", octo(3.35, 3.8, 1.25), y0, y1)
+    for y in (-15.3, -9.65, -3.65):
+        for s in (1, -1):
+            for x in (-1.8, 1.8):
+                dot(p, (x, y, s * 3.82), (0, 0, s), 0.22)
+    # top and bottom: louvred cobalt covers with the twin stripe
     for s in (1, -1):
-        for x in (-0.0,):
-            spun(p, "Detail", (x, -15.6, s * 2.45), (x, -16.5, s * 2.75), [(0, 0.55), (0.6, 0.8), (1, 0.8), (1, 0.66)], 20)
-    tl = b.node("tail")
+        for y in (-12.4, -6.7):
+            f = frame((0, y, s * 3.45), Y, (-s, 0, 0))
+            vent(p, f, 4.6, 4.4, 3)
+            for x in (0.5, -0.5):
+                p.slab("Secondary", frame((x, y, s * 3.98), Y, (-s, 0, 0)), box(-2.0, -0.26, 2.0, 0.26, 0.1), 0.16, 0.04)
+    # chrome rails on the four corners
+    for sx in (1, -1):
+        for sz in (1, -1):
+            pipe(p, "Accent", [(sx * 2.6, -16.2, sz * 3.2), (sx * 2.75, -3.6, sz * 3.25), (sx * 1.9, -1.4, sz * 2.3)], 0.32, 14, 2)
+            for y in (-9.6,):
+                spun(p, "Detail", (sx * 2.7, y - 0.3, sz * 3.23), (sx * 2.7, y + 0.3, sz * 3.23), [(0, 0.4), (0.2, 0.52), (0.8, 0.52), (1, 0.4)], 14)
+    # +x side: four headers into a fat side pipe, a drilled cam cover above
+    drilled(p, frame((3.05, -9.6, 1.35), Y, Z), box(-4.9, -1.5, 4.9, 1.5, 0.7), [(-3.2, 0), (-1.6, 0), (0, 0), (1.6, 0), (3.2, 0)], 0.42)
+    for y in (-13.7, -5.5):
+        for z in (0.45, 2.25):
+            dot(p, (3.37, y, z), (1, 0, 0), 0.2)
+    header(p, [((3.0, y, -0.3), (4.6, y - 0.3, -0.7), (4.75, y - 1.5, -2.2)) for y in (-3.9, -5.5, -7.1, -8.7)], [None] * 4, 0.42)
+    spun(p, "Accent", (4.75, -4.6, -2.4), (4.75, -13.6, -2.4), [(0, 0.25), (0.05, 0.75), (0.18, 1.0), (1, 1.02)], 28)
+    vband(p, (4.75, -13.2, -2.4), (0, -1, 0), 1.0)
+    pipetip(p, (4.75, -13.6, -2.4), (0, -1, 0), 4.0, 1.0)
+    for y in (-6.4, -11.4):
+        p.slab("Hardware", frame((2.9, y - 0.35, -2.9), X, Z), box(0, 0, 1.6, 0.8, 0.16), 0.7, 0.08)
+        spun(p, "Detail", (4.75, y - 0.3, -2.4), (4.75, y + 0.2, -2.4), ring(0.96, 1.16, 0.5, 0.1), 28)
+    anline(p, [(3.1, -13.6, -0.2), (4.6, -13.0, 0.2), (4.4, -11.2, -0.6), (3.1, -10.6, -0.8)], 0.26)
+    # -x side: the round black bearing on a cobalt flange, a louvred cover, a braided line
+    spun(p, "Primary", (-3.0, -9.6, 0), (-4.0, -9.6, 0), [(0, 3.1), (0.7, 3.1), (1, 2.8)], 36)
+    spun(p, "Hardware", (-3.9, -9.6, 0), (-6.0, -9.6, 0), [(0, 2.2), (0.2, 1.9), (0.55, 1.9), (0.65, 2.6), (0.95, 2.6), (1, 2.35)], 36)
+    vband(p, (-4.6, -9.6, 0), (-1, 0, 0), 1.95, 0.7)
+    for k in range(8):
+        a = TAU * (k + 0.5) / 8
+        dot(p, (-4.02, -9.6 + math.cos(a) * 2.6, math.sin(a) * 2.6), (-1, 0, 0), 0.2)
+    vent(p, frame((-3.05, -5.0, 0), (0, -1, 0), Z), 2.8, 4.4, 3)
+    vent(p, frame((-3.05, -13.8, 0), (0, -1, 0), Z), 2.4, 4.4, 3)
+    anline(p, [(-3.2, -3.8, 2.4), (-4.8, -4.4, 3.2), (-4.6, -8.0, 3.8), (-3.0, -9.0, 3.2)], 0.26)
+    # ---- the back: a drilled cobalt breech door in a chrome frame, stripe, hub, two small tips
+    prism("Accent", octo(3.6, 4.1, 1.4), -16.3, -15.8)
+    BP = [(-3.2, -2.3), (-1.8, -3.7), (1.8, -3.7), (3.2, -2.3), (3.2, 2.3), (1.8, 3.7), (-1.8, 3.7), (-3.2, 2.3)]
+    drilled(p, frame((0, -16.25, 0), X, Z), BP, [(x, z) for x in (-2.2, 2.2) for z in (-1.2, 1.2)], 0.5, "Primary", 0.5)
+    for x in (-0.5, 0.5):
+        for s in (1, -1):
+            p.slab("Secondary", frame((x, -16.72, s * 2.75), X, Z), box(-0.28, -0.8, 0.28, 0.8, 0.08), 0.14, 0.03)
+    spun(p, "Hardware", (0, -16.7, 0), (0, -17.4, 0), [(0, 1.75), (1, 1.55)], 32)
+    vband(p, (0, -17.0, 0), (0, -1, 0), 1.6, 0.7)
+    spun(p, "Accent", (0, -17.3, 0), (0, -17.95, 0), [(0, 1.1), (0.6, 0.9), (1, 0.3)], 24)
+    spun(p, "Red", (0, -17.6, 0), (0, -18.0, 0), [(0, 0.45), (1, 0.4)], 8)
     for s in (1, -1):
-        spun(tl, "Glow", (0, -16.42, s * 2.72), (0, -16.68, s * 2.8), [(0, 0.66), (0.6, 0.55), (1, 0.2)], 20)
-    # neon tubes along the edges of both valve covers
-    ne = b.node("neon")
-    for s_ in (1, -1):
-        e, t = E2(s_ * BANK)
-        for d in (1, -1):
-            c = e * 5.3 + t * d * 1.72
-            pipe(ne, "Glow", [c + yv(VY0 + 0.9), c + yv(VY1 - 0.9)], 0.17, 10, 1)
-            for y in (VY0 + 0.8, VY1 - 0.8):
-                spun(p, "Hardware", c + yv(y - 0.22), c + yv(y + 0.22), [(0, 0.28), (1, 0.28)], 10)
-    b.spots["tips"] = tips
-    b.spots["belt"] = [[0, PY, 0, 2.65], [4.35, PY, 0, 1.48]]
-    chips(p, 18, 3, "Primary", 0.7)
-    b.shine = dict(
-        Primary=(0.55, 0.22),
-        Secondary=(0.6, 0.4),
-        Accent=(0.35, 0.3),
-        Detail=(0.96, 0.16),
-        Copper=(0.95, 0.24),
-        Red=(0.2, 0.35),
-        Gold=(0.7, 0.24),
-        Ivory=(0.1, 0.25),
-    )
-
-    # Its edges stay sharp, because the soft ones cost more triangles than a mesh may have.
-    for _name, part, _at, _turn in b.nodes:
-        part.bevel = 0
-    # The outer part of the gun gives way where a piece stands past the block, so that the middle keeps its shape.
-    tuck(b, OVER)
+        coilover(p, (s * 2.4, -16.9, -3.4), (s * 2.4, -16.9, 3.4), 0.42)
+        anline(p, [(s * 1.4, -16.8, s * 1.4), (s * 0.6, -17.3, s * 2.8), (-s * 1.2, -17.0, s * 3.1), (-s * 2.0, -16.4, s * 2.7)], 0.22)
+    for x, z in ((-1.5, -3.2), (1.5, 3.2)):
+        dot(p, (x, -16.75, z), (0, -1, 0), 0.2)
+    chips(p, 6, 3, "Primary", 0.6)
+    for src, dst in MERGE:
+        p.mesh[src] = bmesh.new()
+    look3(b)
     # Blender numbers a name that is still taken (Detail.001), and the game would take that mesh for a wheel.
     whole = b.finish
 
