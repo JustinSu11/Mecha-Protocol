@@ -35,7 +35,10 @@ function Alerts.opened(owner: Player, crateId: string, partId: string, dry: numb
 	end
 	if Crates.goesToEveryServer(grade) then
 		local ok = pcall(function()
-			MessagingService:PublishAsync(TOPIC, { name = owner.DisplayName, part = partId, crate = crateId, dry = dry })
+			MessagingService:PublishAsync(
+				TOPIC,
+				{ name = owner.DisplayName, part = partId, crate = crateId, dry = dry }
+			)
 		end)
 		-- This server hears it through the subscription too. If no server could be reached, it still shows here.
 		if ok then
