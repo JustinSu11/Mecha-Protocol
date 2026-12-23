@@ -4,6 +4,7 @@ from kit.specials import *  # noqa: F403
 from mathutils import noise
 
 GRADE = "Extinction"
+LEFT = True  # on the left of a mech it is a model of its own, the mirror image of this one
 PAINTS = dict(Primary="#23252f", Secondary="#4d5866", Accent="#17804a", Hardware="#101116", Detail="#cfcab4", Foam="#5cf0a0")
 # The two halves of the feather armor breathe apart and together. Their light is painted, because the glow can't move with them.
 MESHES = meshes({"Primary.HaloA": [("plumeA", None)], "Primary.HaloB": [("plumeB", None)]})

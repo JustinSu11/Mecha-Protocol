@@ -9,6 +9,7 @@ from mathutils import Euler
 from kit.tier_military import FR, V, chevrons, eye, flush, latch, plate, ribbed, row, stencil
 
 GRADE = "Military"
+LEFT = True  # on the left of a mech it is a model of its own, the mirror image of this one
 PAINTS = {"Primary": "#6f7a4e", "Secondary": "#454d35", "Accent": "#d8d2bd", "Hardware": "#1b1d1c", "Detail": "#8b8f8c"}
 MESHES = {
     "Detail": [("*", ("Detail",))],

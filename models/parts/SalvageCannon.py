@@ -9,6 +9,7 @@ from mathutils import Euler
 from kit.tier_salvage import MAT, V, adapter, donor, flange, ratchet, strap, twin_bracket
 
 GRADE = "Salvage"
+LEFT = True  # on the left of a mech it is a model of its own, the mirror image of this one
 PAINTS = {"Primary": "#cf6a22", "Secondary": "#d6d2c4", "Accent": "#2f7f78", "Hardware": "#17181a", "Ivory": "#a0a6ab", "Detail": "#d9dde0", "Gold": "#3b3d44"}
 MESHES = {
     "Detail": [("*", ("Ivory",))],
@@ -130,19 +131,20 @@ def build():
     donor(p, "Secondary", f, [(-2.4, -4.0), (1.6, -4.0), (2.6, -2.8), (2.6, 3.6), (-2.4, 3.6)], 0.6, holes=((-1.85, 3.0), (2.0, 3.0)))
     k = b.node("keep")  # the 29 from plain whole bars, kept from the triangle cut
     g = f @ Matrix.Translation((-0.1, -0.2, 0.58))
-    for x, segs in ((-1.58, "abged"), (0.18, "abfgcd")):
-        bars = dict(
-            a=(0, 0.91, 1.4, 1.3),
-            g=(0, -0.195, 1.4, 0.195),
-            d=(0, -1.3, 1.4, -0.91),
-            f=(0, 0.195, 0.39, 0.91),
-            b=(1.01, 0.195, 1.4, 0.91),
-            e=(0, -0.91, 0.39, -0.195),
-            c=(1.01, -0.91, 1.4, -0.195),
-        )
-        for c in segs:
-            x0, y0, x1, y1 = bars[c]
-            k.slab("Hardware", g, box(x + x0, y0, x + x1, y1, 0.03), 0.2, 0.03)
+    with k.readable(g):
+        for x, segs in ((-1.58, "abged"), (0.18, "abfgcd")):
+            bars = dict(
+                a=(0, 0.91, 1.4, 1.3),
+                g=(0, -0.195, 1.4, 0.195),
+                d=(0, -1.3, 1.4, -0.91),
+                f=(0, 0.195, 0.39, 0.91),
+                b=(1.01, 0.195, 1.4, 0.91),
+                e=(0, -0.91, 0.39, -0.195),
+                c=(1.01, -0.91, 1.4, -0.195),
+            )
+            for c in segs:
+                x0, y0, x1, y1 = bars[c]
+                k.slab("Hardware", g, box(x + x0, y0, x + x1, y1, 0.03), 0.2, 0.03)
     adapter(p, frame((4.3, -9.2, -0.1), Y, Z), 1.4, 5.0, 0.42, 0.35, 0.22, (2, 4))
     # inner side
     donor(p, "Accent", frame((-2.3, -13.2, 0), (0, -1, 0), Z), box(-3.2, -3.8, 3.3, 3.5, 0.8), 0.55, 3, 4.6, 1.5, ((-2.6, 2.3), (2.7, -2.4)))

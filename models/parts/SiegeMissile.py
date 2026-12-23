@@ -3,6 +3,7 @@
 from kit.tier_siege import *  # noqa: F403
 
 GRADE = "Siege"
+LEFT = True  # on the left of a mech it is a model of its own, the mirror image of this one
 # Where the shots leave: the tip of the gun, nose or nozzle.
 MUZZLE = (1.7, 12, 1.35)
 MESHES = meshes()

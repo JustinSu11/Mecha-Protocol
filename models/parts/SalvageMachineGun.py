@@ -9,6 +9,7 @@ from mathutils import Euler
 from kit.tier_salvage import MAT, SEG, V, adapter, donor, flange, ratchet, strap, twin_bracket
 
 GRADE = "Salvage"
+LEFT = True  # on the left of a mech it is a model of its own, the mirror image of this one
 PAINTS = {"Primary": "#cf6a22", "Secondary": "#d6d2c4", "Accent": "#2f7f78", "Hardware": "#17181a", "Ivory": "#a0a6ab", "Detail": "#d9dde0", "Gold": "#3b3d44"}
 MESHES = {
     "Detail": [("*", ("Ivory",))],
@@ -55,20 +56,21 @@ def build():
         w = h * 0.6
         t = h * 0.16
         x = -(len(text) * (w + t * 1.6) - t * 1.6) / 2
-        for c in text:
-            P = dict(
-                a=(0, h / 2 - t, w, h / 2),
-                g=(0, -t / 2, w, t / 2),
-                d=(0, -h / 2, w, -h / 2 + t),
-                f=(0, t * 0.1, t, h / 2),
-                b=(w - t, t * 0.1, w, h / 2),
-                e=(0, -h / 2, t, -t * 0.1),
-                c=(w - t, -h / 2, w, -t * 0.1),
-            )
-            for seg in SEG[c]:
-                x0, y0, x1, y1 = P[seg]
-                k.slab("Hardware", f, box(x + x0, y0, x + x1, y1), 0.22, 0.03)
-            x += w + t * 1.6
+        with k.readable(f):
+            for c in text:
+                P = dict(
+                    a=(0, h / 2 - t, w, h / 2),
+                    g=(0, -t / 2, w, t / 2),
+                    d=(0, -h / 2, w, -h / 2 + t),
+                    f=(0, t * 0.1, t, h / 2),
+                    b=(w - t, t * 0.1, w, h / 2),
+                    e=(0, -h / 2, t, -t * 0.1),
+                    c=(w - t, -h / 2, w, -t * 0.1),
+                )
+                for seg in SEG[c]:
+                    x0, y0, x1, y1 = P[seg]
+                    k.slab("Hardware", f, box(x + x0, y0, x + x1, y1), 0.22, 0.03)
+                x += w + t * 1.6
 
     B = lambda y, a=0.0, r=0.0: V(CX + math.cos(a) * r, y, BZ + math.sin(a) * r)
 

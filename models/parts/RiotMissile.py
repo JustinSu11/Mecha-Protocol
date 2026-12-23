@@ -3,6 +3,7 @@
 from kit.tier_riot import *  # noqa: F403
 
 GRADE = "Riot"
+LEFT = True  # on the left of a mech it is a model of its own, the mirror image of this one
 # Where the shots leave: the tip of the gun, nose or nozzle.
 MUZZLE = (1.6, 12, 1.3)
 MESHES = meshes()

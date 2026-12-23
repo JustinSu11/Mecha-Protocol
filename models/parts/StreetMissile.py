@@ -3,6 +3,7 @@
 from kit.tier_street import *  # noqa: F403
 
 GRADE = "Street"
+LEFT = True  # on the left of a mech it is a model of its own, the mirror image of this one
 # Where the shots leave: the tip of the gun, nose or nozzle.
 MUZZLE = (1.05, 12, 2.2)
 MESHES = meshes()

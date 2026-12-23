@@ -260,8 +260,20 @@ local function addShape(block: BasePart, pieces: { ShapePieces.Piece })
 	block.Transparency = 1
 end
 
--- A part without its own model yet borrows the one of its first design, or else the Junk one. The arms on the left of a
--- mech have models of their own, because a part can't be flipped: those of the right with `Left` after their name.
+-- The model of a part for the left of a mech, if it has one. A part can't be flipped, so arms and many guns have two models: that
+-- one has `Left` after the name of the part.
+local function leftOf(id: string): Model?
+	local models = ReplicatedStorage:FindFirstChild("PartModels")
+	if not models then
+		return nil
+	end
+	local full = if RunService:IsClient() then models:FindFirstChild(`{id}Left{Upright.FULL}`) else nil
+	local junk = if Parts.jobs[id] == "Fist" then models:FindFirstChild("JunkFistLeft") else nil
+	local left = full or models:FindFirstChild(`{id}Left`) or junk
+	return if left and left:IsA("Model") then left else nil
+end
+
+-- A part without its own model yet borrows the one of its first design, or else the Junk one.
 local function templateOf(id: string, isLeft: boolean?): Model?
 	-- Cubes stay plain blocks, so that they can be joined and the pattern starts at their edge.
 	if Parts.block[id] and (Parts.shape[id] == "JunkCube" or Parts.shape[id] == "JunkFrame") then
@@ -269,12 +281,9 @@ local function templateOf(id: string, isLeft: boolean?): Model?
 	end
 	local models = ReplicatedStorage:FindFirstChild("PartModels")
 	local job = Parts.jobs[id]
-	if models and isLeft then
-		local fullLeft = if RunService:IsClient() then models:FindFirstChild(`{id}Left{Upright.FULL}`) else nil
-		local left = fullLeft or models:FindFirstChild(`{id}Left`) or models:FindFirstChild(`Junk{job}Left`)
-		if left and left:IsA("Model") then
-			return left
-		end
+	local left = if isLeft then leftOf(id) else nil
+	if left then
+		return left
 	end
 	-- The builder and the shop show showpieces in full. In a fight, src/client/FullSkin.luau does that up close.
 	local full = models and models:FindFirstChild(id .. Upright.FULL)
@@ -386,8 +395,8 @@ end
 local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: number?)
 	local roll = block:GetAttribute("Roll")
 	local isArm = Parts.jobs[id] == "Fist"
-	-- An arm hangs from the left of a mech by the half turn that `MechLayout.gridSpot` gives it there.
-	local template = templateOf(id, isArm and roll == 180)
+	-- An arm hangs from the left of a mech by the half turn that `MechLayout.gridSpot` gives it there, and so does a gun.
+	local template = templateOf(id, roll == 180 and (isArm or Barrel.isMirrored(id)))
 	if not template then
 		local shape = Parts.list[id].shape
 		local pieces = shape and ShapePieces.of(shape)
@@ -447,7 +456,7 @@ local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: n
 	end
 	-- A borrowed model has other pieces under the same names.
 	local passive = Passives.of(id)
-	if passive and passive.name == "Spin-up" and template.Name == id then
+	if passive and passive.name == "Spin-up" and (template.Name == id or template.Name == `{id}Left`) then
 		freeRotor(block, skin, root)
 	end
 	skin.Parent = block
@@ -488,7 +497,8 @@ function PartBlock.create(id: string, index: number, frame: CFrame, coat: Paint.
 		block:SetAttribute(EffectColor.ATTRIBUTE, effects)
 	end
 	local roll = Barrel.roll(id, frame)
-	if roll > 0 then
+	-- Without its mirror image, a gun stays the way its foot holds it.
+	if roll > 0 and (leftOf(id) or not Barrel.isMirrored(id)) then
 		block:SetAttribute("Roll", roll)
 	end
 	local scene = Upright.of(id, frame)

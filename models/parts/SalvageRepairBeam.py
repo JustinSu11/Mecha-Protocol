@@ -3,6 +3,7 @@
 from kit.tier_salvage import *  # noqa: F403
 
 GRADE = "Salvage"
+LEFT = True  # on the left of a mech it is a model of its own, the mirror image of this one
 # Where the shots leave: the tip of the gun, nose or nozzle.
 MUZZLE = (0, 10, 0.5)
 MESHES = meshes()
@@ -42,22 +43,23 @@ def build():
         """The donor's number as whole bars (each over 0.6 studs, so the game model keeps them); one bar half gone."""
         w, t = h * 0.62, h * 0.17
         x = -(len(text) * (w + t) - t) / 2
-        for n, c in enumerate(text):
-            P = dict(
-                a=(0, h / 2 - t, w, h / 2),
-                g=(0, -t / 2, w, t / 2),
-                d=(0, -h / 2, w, -h / 2 + t),
-                f=(0, 0, t, h / 2),
-                b=(w - t, 0, w, h / 2),
-                e=(0, -h / 2, t, 0),
-                c=(w - t, -h / 2, w, 0),
-            )
-            for i, k in enumerate(SEG[c]):
-                x0, y0, x1, y1 = P[k]
-                if n == 0 and i == 3:
-                    x1 = x0 + 0.68
-                q.slab(ch, f, box(x + x0, y0, x + x1, y1), 0.09 + 0.004 * i, 0.02)
-            x += w + t * 1.5
+        with q.readable(f):
+            for n, c in enumerate(text):
+                P = dict(
+                    a=(0, h / 2 - t, w, h / 2),
+                    g=(0, -t / 2, w, t / 2),
+                    d=(0, -h / 2, w, -h / 2 + t),
+                    f=(0, 0, t, h / 2),
+                    b=(w - t, 0, w, h / 2),
+                    e=(0, -h / 2, t, 0),
+                    c=(w - t, -h / 2, w, 0),
+                )
+                for i, k in enumerate(SEG[c]):
+                    x0, y0, x1, y1 = P[k]
+                    if n == 0 and i == 3:
+                        x1 = x0 + 0.68
+                    q.slab(ch, f, box(x + x0, y0, x + x1, y1), 0.09 + 0.004 * i, 0.02)
+                x += w + t * 1.5
 
     k = kept(b)
 

@@ -123,12 +123,37 @@ local LEAN = math.rad(28)
 -- The guns whose model is held on both sides, so it can hang either way up.
 -- An arm for the left has a model of its own, which is made for the same half turn.
 local HELD_ON_BOTH_SIDES = { Railgun = true, Scattergun = true, Launcher = true, Fist = true }
+-- These are held on one side only. Where one would hang upside down, it gets a model of its own like an arm: its mirror image,
+-- which stands upright, is still held by its foot and still shows its best side.
+local HELD_ON_ONE_SIDE =
+	{ Cannon = true, MachineGun = true, Flak = true, Missile = true, Seeker = true, RepairBeam = true }
+-- Up to this grade, all of them have a top and a bottom.
+local TOP_UP_TO = 6
+-- Of the higher grades, only these do. The others look the same upside down.
+local WITH_TOP = {
+	WarlordCannon = true,
+	WarlordMachineGun = true,
+	ExtinctionMissile = true,
+	GodMissile = true,
+	WarlordSeeker = true,
+	ColossusSeeker = true,
+	CataclysmSeeker = true,
+	ExtinctionSeeker = true,
+	ColossusRepairBeam = true,
+	ForbiddenRepairBeam = true,
+}
+
+-- Whether a gun has a second model, its mirror image, for the left of a mech.
+function Barrel.isMirrored(id: string): boolean
+	return HELD_ON_ONE_SIDE[Parts.jobs[id]] == true and (Parts.list[id].grade <= TOP_UP_TO or WITH_TOP[id] == true)
+end
 
 -- How far the model of a gun turns around its own barrel to stand upright, in the space of its block. `frame` is where the
 -- block goes on a mech that stands upright. Every gun is mounted by its left side, so without this it hangs upside
 -- down on the left of a mech and lies on its side on the roof. A gun that points straight up or down stays as it is.
 function Barrel.roll(id: string, frame: CFrame): number
-	if not HELD_ON_BOTH_SIDES[Parts.jobs[id]] then
+	local isMirrored = Barrel.isMirrored(id)
+	if not (HELD_ON_BOTH_SIDES[Parts.jobs[id]] or isMirrored) then
 		return 0
 	end
 	local best, highest = 0, frame.UpVector.Y
@@ -138,7 +163,8 @@ function Barrel.roll(id: string, frame: CFrame): number
 			best, highest = turn, height
 		end
 	end
-	return best
+	-- Where a mirrored one lies on its side, such as on the roof, it stays on its foot.
+	return if isMirrored and best ~= 180 then 0 else best
 end
 
 -- How the model of a gun turns toward `target`, in the space of its block. A mortar only turns on its base, which stays

@@ -9,6 +9,7 @@ from mathutils import Euler
 from kit.tier_junk import V, flat_, junk_look, patch, rust, strap, torn, weld, wire
 
 GRADE = "Junk"
+LEFT = True  # on the left of a mech it is a model of its own, the mirror image of this one
 PAINTS = {"Primary": "#7e3b1f", "Secondary": "#48626d", "Accent": "#b3862e", "Hardware": "#201d1c", "Detail": "#6b625a", "Red": "#5e2c17"}
 MESHES = {
     "Primary": [("*", ("Primary",))],

@@ -184,7 +184,7 @@ end
 
 local mirrored: { [Scene]: Scene } = {}
 
--- The scene of an arm on the left of a mech, whose model is the mirror image of the one on the right. The same scene always gives
+-- The scene of an arm or a gun on the left of a mech, whose model is the mirror image of the one on the right. The same scene always gives
 -- the same one.
 function ShowpieceKit.mirror(scene: Scene): Scene
 	local known = mirrored[scene]
