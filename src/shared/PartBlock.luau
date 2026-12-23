@@ -253,6 +253,11 @@ local function templateOf(id: string): Model?
 	return if template and template:IsA("Model") then template else nil
 end
 
+-- Whether a part shows as more than a plain block.
+function PartBlock.hasModel(id: string): boolean
+	return templateOf(id) ~= nil
+end
+
 -- The piece of a model that can be the block itself: it gets hit as a box, and that box is the block's.
 local function bodyOf(skin: Model, root: BasePart, size: Vector3): MeshPart?
 	for _, name in Paint.CHANNELS do
