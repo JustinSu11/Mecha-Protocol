@@ -310,6 +310,20 @@ for _, id in { "JunkDrone", "SalvageDrone", "RiotDrone" } do
 	-- The rest of the model holds on without it.
 	assert(piece(drone.Skin, "Primary", "Primary"):FindFirstChild("Hold"), `The body of the {id} hangs on nothing`)
 end
+-- A propeller at the nose turns about the line it flies along, not about its up line, and it doesn't leave its place. In Studio on
+-- 2026-12-22 the one of the War Hawk stood still.
+modelOf("WarlordDrone", {
+	{ name = "Body_Primary", channel = "Primary", at = FOOT },
+	{ name = "Body_Accent.Fan", channel = "Accent", at = HEAD },
+})
+local propeller = models:FindFirstChild("WarlordDrone"):FindFirstChild("Accent"):FindFirstChild("Body_Accent.Fan")
+propeller:SetAttribute("Fan", true)
+propeller.Size = Vector3.new(11, 11, 3)
+local hawk = PartBlock.create("WarlordDrone", 1, CFrame.new())
+local hold = hawk:FindFirstChild("Fan1").Value
+assert(math.abs(hold:GetAttribute("Rest").UpVector.Z) > 0.999, "The propeller turns about the wrong line")
+assert(isAt((hold.C0 * hold.C1:Inverse()).Position, HEAD), "The propeller hangs in the wrong place")
+assert(isAt((hold.C0 * hold.C1:Inverse()).UpVector, Vector3.yAxis), "The propeller lies on its side")
 -- A drone without a rotor still gets a joint for each piece that its scene moves.
 modelOf("ColossusDrone", { { name = "Body_Primary", channel = "Primary", at = FOOT } })
 local still = PartBlock.create("ColossusDrone", 1, CFrame.new())

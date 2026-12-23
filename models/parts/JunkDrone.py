@@ -3,7 +3,7 @@
 from kit.tier_junk import *  # noqa: F403
 
 GRADE = "Junk"
-MESHES = {"Hardware.Fan": [("fan", None)], **meshes()}
+MESHES = {"Hardware.Fan": [("fan", None), ("keepfan", None)], **meshes()}
 MESHES.pop("Glow", None)
 # How many triangles the model has that every mech carries.
 PLAIN = 9000
@@ -170,6 +170,7 @@ def build():
             0.16,
             0.04,
         )
+    balance(b, "fan")
     chips(p, 16, 3, "Primary", 0.7)
     chips(p, 14, 5, "Secondary", 0.7)
     chips(p, 8, 6, "Accent", 0.6)

@@ -3,7 +3,7 @@
 from kit.tier_salvage import *  # noqa: F403
 
 GRADE = "Salvage"
-MESHES = {"Hardware.Fan": [("fan", None)], **meshes()}
+MESHES = {"Hardware.Fan": [("fan", None), ("keepfan", None)], **meshes()}
 MESHES.pop("Glow", None)
 # How many triangles the model has that every mech carries.
 PLAIN = 9000
@@ -101,6 +101,7 @@ def build():
         q.bent("Detail", [e * 4.2, e * 4.62], [2.05, 1.7], 0.28, t + UP * 0.16)
         q.bent("Hardware", [e * 0.5, e * 1.7], [0.7, 0.55], 0.42, t)
     spun(q, "Detail", (0, 0, -0.45), (0, 0, 0.75), [(0, 0.85), (0.25, 0.95), (0.55, 0.9), (0.6, 0.55), (0.85, 0.45), (1, 0.15)], 20)
+    balance(b, "fan")
     # ---- motor mast: dark, ribbed, on a flange
     flange(p, (0, 0, 1.75), Z, 0.9, 1.9, 0.5, 8)
     spun(p, "Hardware", (0, 0, 1.9), (0, 0, 3.45), [(0, 1.15), (0.12, 1.3), (0.9, 1.2), (1, 0.7)], 24)
