@@ -28,9 +28,16 @@ MESH JunkThruster.Glow 72561722486000
 MESH JunkThruster.Hardware 140093574607938
 MESH JunkThruster.Primary 120100284384799
 MESH JunkThruster.Secondary 106845114640601
+MESH JunkThrusterFull.Accent 76473137492591
+MESH JunkThrusterFull.Detail 135053140626003
+MESH JunkThrusterFull.Glow 95404542871131
+MESH JunkThrusterFull.Hardware 123494400761025
+MESH JunkThrusterFull.Primary 120955595978292
+MESH JunkThrusterFull.Secondary 121169482359768
 MESH MilitaryCannon.Accent 129554195159395
 MESH MilitaryCannon.Detail 109430823031099
 MESH MilitaryCannon.Detail.Slide 134499501848035
+MESH MilitaryCannon.Glow 129760547464459
 MESH MilitaryCannon.Primary 74480202750114
 MESH MilitaryCannon.Primary.Slide 76040951494768
 MESH MilitaryCannonFull.Accent 79508598832611
