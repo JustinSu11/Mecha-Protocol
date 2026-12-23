@@ -43,6 +43,8 @@ for id, product in Products.list do
 		assert(Packs.byId[product.id] and count == 1, `Product {id} isn't a pack`)
 	elseif product.kind == "Look" then
 		assert(Looks.byId[product.id] and count == 1, `Product {id} isn't a mech look`)
+	elseif product.kind == "Train" then
+		assert(product.id == "Dance" and count == 1, `Product {id} isn't a car of the Getaway`)
 	elseif product.kind == "SeasonSkip" then
 		assert(count == 1 or count == 10, `Product {id} doesn't skip 1 or 10 levels`)
 	elseif product.kind == "ServerBoost" then
@@ -172,6 +174,16 @@ assert(starter.scrap == 4800 and starter.extras.PaletteWasteland == 1)
 -- A new slot starts as a copy of the mech they pilot, and changing one leaves the other alone.
 Purchases.add(starter, "slot", product("MechSlot", ""), DAY)
 assert(#starter.builds == 2 and #starter.builds[2] == #starter.builds[1] and starter.builds[2] ~= starter.builds[1])
+
+-- The dance car is theirs for good. A second one, such as a gift, turns into 20 single rides, about its price: 20 x 249.
+local host = newSave()
+Purchases.add(host, "car", product("Train", "Dance"), DAY)
+assert(host.extras.TrainDance == 1 and not host.extras.TrainRides, "The dance car came with something else")
+Purchases.add(host, "second", product("Train", "Dance"), DAY)
+assert(host.extras.TrainDance == 1 and host.extras.TrainRides == 20, "A second car isn't 20 rides")
+Purchases.add(host, "ride", product("TrainRide", ""), DAY)
+assert(host.extras.TrainRides == 21 and not Purchases.add(host, "ride", product("TrainRide", ""), DAY))
+assert(host.extras.TrainRides == 21, "One purchase gave two rides")
 
 -- Who can't have random items gets one fixed part for each crate, of the grade in the design doc.
 for id, grade in { Rustbox = 3, Lockbox = 4, Warden = 5, Doomsday = 6, Contraband = 8, Kingpin = 9 } do

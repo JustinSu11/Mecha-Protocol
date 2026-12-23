@@ -49,4 +49,28 @@ function OfferFit.cards(
 	return columns, math.min(width, height), height, gap
 end
 
+-- A big card and a small one beside it: how wide each is for the big one's height, how much lower the small one is, the
+-- highest and the lowest they get, and the width of the row from which both fit beside each other, in pixels.
+local BIG_WIDE, SMALL_WIDE, SMALL_TALL, PAIR_HIGH, PAIR_LOW, PAIR_FROM = 1.48, 0.76, 0.93, 420, 150, 480
+
+-- The sizes of both cards. On an upright phone they stand below each other.
+function OfferFit.pair(room: { width: number, height: number }): {
+	big: { width: number, height: number },
+	small: { width: number, height: number },
+	isStacked: boolean,
+}
+	local across = room.width - 3 * OfferFit.GAP
+	local isStacked = room.width < PAIR_FROM
+	local widest = if isStacked then (room.width - 2 * OfferFit.GAP) / BIG_WIDE else across / (BIG_WIDE + SMALL_WIDE)
+	local high = math.min(widest, PAIR_HIGH)
+	if not isStacked then
+		high = math.min(high, math.max(room.height - 2 * OfferFit.GAP, PAIR_LOW))
+	end
+	return {
+		big = { width = math.floor(high * BIG_WIDE), height = math.floor(high) },
+		small = { width = math.floor(high * SMALL_WIDE), height = math.floor(high * SMALL_TALL) },
+		isStacked = isStacked,
+	}
+end
+
 return OfferFit

@@ -2,6 +2,7 @@
 -- The places in the hangar a player on foot can go to at once.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GetawayLink = require(script.Parent:WaitForChild("GetawayLink"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
@@ -19,7 +20,7 @@ function TravelScreen.start()
 	local menu = HangarMenu.create("Travel", -2)
 	local function refresh()
 		-- Spectators leave their seat first.
-		menu.update(player:GetAttribute("Watching") == nil)
+		menu.update(player:GetAttribute("Watching") == nil and player:GetAttribute("Riding") == nil)
 	end
 	local function add(text: string, detail: string, order: number, stop: string?): Ui.Row
 		local row = Ui.row(menu.panel, order)
@@ -46,11 +47,23 @@ function TravelScreen.start()
 			add(name, "", 3 + index, name)
 		end
 	end
+	local party = Ui.row(menu.panel, 1)
+	party.stripe.BackgroundColor3 = Ui.colors.rust
+	party.button.Activated:Connect(function()
+		menu.hide()
+		GetawayLink.ask("HopOn")
+	end)
 	menu.toggle.Activated:Connect(function()
 		menu.show()
 		refresh()
 	end)
 	while true do
+		local ride = GetawayLink.ride()
+		party.button.Visible = ride ~= nil
+		if ride then
+			Ui.fillRow(party, "The party train", `Ride along with {ride.owner}`, "HOP ON")
+			party.value.TextColor3 = Ui.colors.rust
+		end
 		refresh()
 		task.wait(REFRESH_EVERY)
 	end

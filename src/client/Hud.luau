@@ -716,7 +716,7 @@ function Hud.start()
 		local isBusy = step ~= nil or inElevator or isOpening or hasCard or HangarMenu.isOpen() or Tablet.isOpen()
 		local mustWait = isBusy or not ProximityPromptService.Enabled or (isTight and phase == "End")
 		local invite = 0
-		for _, name in { "ClanAlert", "SquadAlert" } do
+		for _, name in { "ClanAlert", "SquadAlert", "GetawayAlert" } do
 			local inviteGui = playerGui:FindFirstChild(name)
 			invite = math.max(invite, if inviteGui then number(inviteGui, "Bottom") else 0)
 		end

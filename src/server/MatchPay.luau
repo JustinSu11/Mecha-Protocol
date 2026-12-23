@@ -10,6 +10,7 @@ local ClanHall = require(script.Parent.ClanHall)
 local Fights = require(script.Parent.Fights)
 local FriendsHere = require(script.Parent.FriendsHere)
 local Funnels = require(script.Parent.Funnels)
+local LookLoans = require(script.Parent.LookLoans)
 local PlayerData = require(script.Parent.PlayerData)
 local Scavenging = require(script.Parent.Scavenging)
 local ServerBoosts = require(script.Parent.ServerBoosts)
@@ -83,6 +84,7 @@ local function pay(player: Player, mech: Model, build: BuildRules.Build?, won: b
 	end
 	player:SetAttribute("EarnedCrates", table.concat(crates, " "))
 	rank(player, mech, build)
+	LookLoans.finish(player)
 end
 
 local function earned(player: Player, name: string): number

@@ -1751,7 +1751,7 @@ Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and lef
 | Parts | Any specific part the player chooses |
 | Crates | Rustbox, Lockbox and Warden Crates for Scrap, Doomsday, Contraband and Kingpin Crates for Robux, each with an "Odds" button |
 | Black Market | The 10 discounted parts of the day |
-| Extras | The [starter pack](#small-items), palettes, finishes, emotes, kill banners, mech slots, [packs](#packs), boosters and the [reroll upgrade](#crates) |
+| Extras | The [starter pack](#small-items), palettes, finishes, emotes, kill banners, mech slots, [packs](#packs), boosters, [the Getaway](#the-getaway) and the [reroll upgrade](#crates) |
 | Season | The [season pass](#season-pass), its two tracks and level skips |
 
 **The shop looks like a storefront, not a list.** Justin asked for this on 2026-12-18, with placeholders where something isn't built yet. The details below are Claude's choices.
@@ -1863,6 +1863,29 @@ Justin approved on 2026-12-21 boosts that one player buys for everyone in the se
 - Everyone in the server sees who bought it, and the time left.
 - It ends with the server. It is never a gift, since everyone already gets it.
 - Both are in the shop's Extras tab.
+
+### The Getaway
+
+A stolen prison train that throws a party for everyone in the hangar. The owner's own mech pulls it around the ring. Justin asked on 2026-12-22 for something big for people who want to spend, and turned down gold: it should use the idea behind Where Winds Meet's biggest item, not its theme. He then picked this train, with the dance car first. The details below are Claude's choices.
+
+**The idea:** what a big spender buys is a gift for the whole server, so everyone thanks them. Where Winds Meet's Mirage Boat [calls everyone on the server, and they board for free and leave with gifts](https://gamerant.com/where-winds-meet-mirage-boat-event-guide-what-to-do-with-fortune-points/). Players [celebrated its first owners](https://mein-mmo.de/en/player-pays-over-36000-euros-for-an-item-in-where-winds-meet-uses-it-so-that-everyone-can-have-fun-with-it,1538471/) for it. In experiments, the most generous members of a group [got the most respect](https://kar.kent.ac.uk/4324). The boat comes out of paid random draws. Ours never does.
+
+| Item | What the player gets | Price |
+| --- | --- | --- |
+| The Getaway | The dance car for good. They can call it again 10 minutes after each ride | 4,999 Robux |
+| One ride | One call, kept until it is used | 249 Robux |
+
+- **A ride lasts 5 minutes.** One train at a time runs in a server. A copy of the owner's mech pulls it, in the look they wear.
+- **Everyone in the hangar rides free.** An alert asks them once, and the Travel menu has the train after that. Riders dance on the lit floor, the owner stands behind the desk, and everyone can hop off at any time. There is room for a full server.
+- **The owner's gifts:** after a minute on board a rider gets 400 Scrap, once a day. That is a quarter of what a decent fight pays. If the owner wears a mech look and the rider doesn't, the rider also wears it for one fight. Picking a look of their own ends that at once.
+- **It gives no power in a fight,** and the owner gets no Scrap from it.
+- **Nothing in it is random,** it has no timer that pushes anyone to buy, it never shows up in a popup, and nobody sees what someone paid.
+- A single ride is only used up when the train really sets off. The train goes on if its owner leaves.
+- Someone who gets the car twice, such as a gift, gets 20 single rides for the second one.
+- Calling it from practice or a spectator seat takes the owner back to the hangar first.
+- **Later:** a car with a big screen for the live fight and one with a cannon that shoots pilots, once the dance car proves good.
+
+The screens are in [Extras](screens/README.md#extras).
 
 ### Season pass
 
@@ -2029,6 +2052,7 @@ The 5% and 55% figures are starting guesses to tune in playtests. When part stat
 | Season pass and level skips | Direct purchase | The premium track of one season, and levels of it. See [Season pass](#season-pass) |
 | Starter pack | Direct purchase | 3 parts, a palette and Scrap, once. See [Small items](#small-items) |
 | Emotes, kill banners and mech slots | Direct purchase | See [Small items](#small-items) |
+| The Getaway, or one ride | Direct purchase | A party train for everyone in the hangar. See [The Getaway](#the-getaway) |
 | Gifts | Like the item | Any of these for a friend. See [Gifts](#gifts) |
 | XP or Scrap booster   | Direct purchase | More XP or Scrap from normal match rewards for a set time. It never affects Scrap looted in the arena |
 | Reroll upgrade | Permanent, affects random items | Reroll up to 3 crate openings a day. See [Crates](#crates) |

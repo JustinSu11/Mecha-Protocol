@@ -42,6 +42,7 @@ end
 for _, look in Looks.list do
 	assert(save.extras[Looks.key(look.id)], `The look {look.name} is missing`)
 end
+assert(save.extras.TrainDance, "The Getaway is missing")
 -- Testers start in the hangar, not in the first fight.
 assert(save.firstFightDone, "The first fight would start")
 -- The kit is still a save the game can read.

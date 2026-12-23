@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local Looks = require(ReplicatedStorage.Shared.Looks)
 local Collisions = require(script.Parent.Collisions)
 local Funnels = require(script.Parent.Funnels)
+local LookLoans = require(script.Parent.LookLoans)
 local MechAssembly = require(script.Parent.MechAssembly)
 local MechHealth = require(script.Parent.MechHealth)
 local MoveGuard = require(script.Parent.MoveGuard)
@@ -95,7 +96,7 @@ local function stand(player: Player, bay: Bay)
 		return
 	end
 	local build = save.builds[save.selected]
-	local look = Looks.worn(save.extras)
+	local look = LookLoans.of(player) or Looks.worn(save.extras)
 	if look then
 		build = Looks.painted(build, look)
 	end
@@ -189,13 +190,29 @@ function Docks.takeBack(loan: Loan)
 	end
 end
 
+-- Seconds between letting go of the train and moving a body. A device that gets both at once keeps the body on the train.
+Docks.UNTIE = 0.5
+
 -- Stands a player's body at their rig.
 function Docks.bringHome(player: Player)
 	local bay = bays[player]
 	local character = player.Character
-	if bay and character then
-		character:PivotTo(rigOf(bay.dock))
+	if not bay or not character then
+		return
 	end
+	local body = character:FindFirstChild("HumanoidRootPart")
+	local hold = body and body:FindFirstChild("RideWeld")
+	if not hold then
+		character:PivotTo(rigOf(bay.dock))
+		return
+	end
+	-- Or it would move the whole train they ride on. Party notices that they left.
+	hold:Destroy()
+	task.delay(Docks.UNTIE, function()
+		if bays[player] == bay and player.Character == character then
+			character:PivotTo(rigOf(bay.dock))
+		end
+	end)
 end
 
 -- Hands a mech to its pilot's device. Call it again after the server has moved the mech itself.

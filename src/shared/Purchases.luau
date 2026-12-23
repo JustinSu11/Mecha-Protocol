@@ -1,6 +1,7 @@
 --!strict
 -- Puts what a player bought with Robux into their save, together with the number of the purchase. Both are in the same
 -- save, so one is never stored without the other.
+local Getaway = require("./Getaway")
 local Grades = require("./Grades")
 local Looks = require("./Looks")
 local Overtime = require("./Overtime")
@@ -72,6 +73,14 @@ local function give(
 		end
 	elseif kind == "Overtime" then
 		Overtime.add(save.extras, count)
+	elseif kind == "Train" then
+		if save.extras[Products.key(product)] then
+			Getaway.addRides(save.extras, Getaway.RIDES_FOR_DOUBLE)
+		else
+			save.extras[Products.key(product)] = 1
+		end
+	elseif kind == "TrainRide" then
+		Getaway.addRides(save.extras, count)
 	elseif kind == "ServerBoost" then
 		-- It changes the server, not the save. The receipt is still noted, so it is never handed out twice.
 		return

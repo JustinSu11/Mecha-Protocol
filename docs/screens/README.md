@@ -96,7 +96,7 @@ A row further down the page waits until the player scrolls to it. The durations 
 
 ## Extras
 
-Approved by Justin on 2026-12-21. The boost cards come from Steal a Brainrot's server luck card, and the numbered copies from Roblox Marketplace limiteds. The tab has five pages: Starter, Small items, Packs, Looks with the limited palettes, and Boosts. Small items, Packs and Looks come from the plan Justin picked on 2026-12-22. The starter pack and the server boosts got pages of their own on 2026-12-23, because Danny's agent found prices below the edge of a phone on its side (Claude's choice). Starter is gone once the player has the pack, and until then the tab opens on it. On a phone on its side all cards of a page stand in one row, closer together. The rays behind every picture take 24 seconds for one turn, and stand still for players who turned on reduced motion.
+Approved by Justin on 2026-12-21. The boost cards come from Steal a Brainrot's server luck card, and the numbered copies from Roblox Marketplace limiteds. The tab has six pages: Starter, Small items, Packs, Looks with the limited palettes, Boosts and Train. Small items, Packs and Looks come from the plan Justin picked on 2026-12-22. The starter pack and the server boosts got pages of their own on 2026-12-23, because Danny's agent found prices below the edge of a phone on its side (Claude's choice). Starter is gone once the player has the pack, and until then the tab opens on it. On a phone on its side all cards of a page stand in one row, closer together. The rays behind every picture take 24 seconds for one turn, and stand still for players who turned on reduced motion.
 
 A mech look has a card on this tab and a page of its own: [in a fight](extras/look-fight-pc.jpg) ([phone](extras/look-fight-phone.jpg)), [arriving](extras/look-arrive-pc.jpg), [destroyed](extras/look-die-pc.jpg), [once worn](extras/look-worn-pc.jpg) and [the card](extras/look-card-pc.jpg). Designed by Claude on 2026-12-22, and shown to Justin the same day. The page shows the look on the player's own mech in the game, not in a film: Valorant's players [were unhappy](https://dexerto.com/valorant/valorant-players-demand-simple-and-clean-skin-preview-2883469) when its preview became a film that didn't show the item they were buying. The mech stands in the hangar with a panel at the side, as in Robocraft's Robot Shop. The section stays hidden until the pieces of a look are in the place.
 
@@ -109,6 +109,12 @@ The starter pack came on 2026-12-22, in the same approved look, and Justin had t
 | Small items | [pc](extras/small-pc.jpg) | [phone](extras/small-phone.jpg) |
 | Packs | [pc](extras/packs-pc.jpg) | [phone](extras/packs-phone.jpg) |
 | Limited palettes | [pc](extras/limited-pc.jpg) | [phone](extras/limited-phone.jpg) |
+| The Getaway, for sale | [pc](extras/train-pc.jpg) | [phone](extras/train-phone.jpg) |
+| The Getaway, owned | [pc](extras/train-yours-pc.jpg) | [phone](extras/train-yours-phone.jpg) |
+| The alert when it sets off | [pc](extras/train-hop-on-pc.jpg) | [phone](extras/train-hop-on-phone.jpg) |
+| On board | [pc](extras/train-aboard-pc.jpg) | [phone](extras/train-aboard-phone.jpg) |
+
+The train's screens were drawn by Claude on 2026-12-22, after Justin picked [the Getaway](../DESIGN.md#the-getaway). They haven't said anything about these layouts yet.
 
 ## The other screens, Robocraft look
 
