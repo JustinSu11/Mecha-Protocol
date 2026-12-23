@@ -1812,6 +1812,12 @@ run(fanned, fanRoot, fanPads, 0.1, Vector3.zero, 0)
 local fanFrom = fans[1].C0.LookVector
 run(fanned, fanRoot, fanPads, 0.1, Vector3.zero, 0)
 assert(fans[1].C0.LookVector:Dot(fanFrom) < 0.95, "A hover pad's fan should spin while the mech stands")
+-- A drone floats all the time, so its rotor still turns after its mech has come to rest.
+local flown, flownRoot, drones, rotors = spinningRider("JunkDrone", "Fan")
+run(flown, flownRoot, drones, 5, Vector3.zero, 0)
+local rotorFrom = rotors[1].C0.LookVector
+run(flown, flownRoot, drones, 0.1, Vector3.zero, 0)
+assert(rotors[1].C0.LookVector:Dot(rotorFrom) < 0.95, "A drone's rotor should spin while its mech rests")
 
 -- Another player's mech goes down into a crouch, a third of its height in 0.3 seconds, and back up. Its place, its speed
 -- and the crouch reach this screen separately, so here the speed never comes and the crouch comes late. The feet stay on
