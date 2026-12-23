@@ -59,7 +59,14 @@ heater.air = {
 	puffs("Steam", { 3.3, 3.4, 3.5 }, "steam", 2.4, { 0.6, 2.4 }, 0.72, { 0.8, 1.4 }, 12, "Back", { 0, 0.5, 0 }),
 }
 -- One layer of the tongue: a soft ray from the nozzle that thins out to its end.
-local function tongue(mouth: number, finish: number, color: string, near: number, far: number, clear: number)
+local function tongue(
+	mouth: number,
+	finish: number,
+	color: string,
+	near: number,
+	far: number,
+	clear: number
+): ShowpieceKit.Line
 	return {
 		from = { 0, 0, finish },
 		to = { 0, 0, mouth },
