@@ -655,6 +655,24 @@ function ShowpiecePlayer.dress(block: BasePart, isLight: boolean): boolean
 	return true
 end
 
+-- The same with the full model, for a part that stands alone in front of the camera. Call what it returns every frame with the time in
+-- seconds, and the scene plays. Returns nothing for a part without a scene.
+function ShowpiecePlayer.perform(block: BasePart): ((now: number) -> ())?
+	local skin = block:FindFirstChild("Skin")
+	local scene = if skin and skin:IsA("Model") then sceneOf(block, skin) else nil
+	if not scene or not skin or not skin:IsA("Model") or not Showpieces.isReady(block.Name) then
+		return nil
+	end
+	local cover = if scene.plain then FullSkin.lay(block, skin) else FullSkin.put(block, skin)
+	if not cover then
+		return nil
+	end
+	local piece = build(block, { mech = skin, skin = skin, isLight = false }, scene, cover)
+	return function(now)
+		pose(piece, now % scene.SECONDS)
+	end
+end
+
 function ShowpiecePlayer.start()
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
 	local waited = 0
