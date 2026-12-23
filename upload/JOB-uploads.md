@@ -18,10 +18,13 @@ Order (plugin, batch name):
 12. `upload/low/MechaLow1a.rbxmx`, `low1a`: 12 models, 60 meshes.
 13. `upload/low/MechaLow1b.rbxmx`, `low1b`: 12 models, 60 meshes.
 14. `upload/low/lowspecial2.rbxmx`, `lowspecial2`: 8 models, 40 meshes.
-15. `upload/low/MechaRemakes10.rbxmx`, `remake10`: 24 models, 204 meshes (legs, thrusters, hover stabilizers of tiers 1 to 6). Only when you are told to: its review isn't finished.
-16. Then `git fetch` this branch and take what is new.
+15. `upload/guns/MechaGuns9a.rbxmx`, `guns9a`: 12 models, 84 meshes. First as soon as the place is free.
+16. `upload/low/MechaRemakes10.rbxmx`, `remake10`: 24 models, 204 meshes. Only the fresh version, you'll be told when it is here.
+17. `upload/guns/MechaGuns9b.rbxmx`, `guns9b`: 24 models, 120 meshes.
+18. `upload/low/fans1.rbxmx`, `fans1`: 4 models, 24 meshes (JunkDrone, SalvageDrone, WarlordDrone and WarlordDroneFull again, with rotors that turn on their hubs). Their IDs replace the ones from lowspecial1 and special7.
+19. Then `git fetch` this branch and take what is new.
 
-**Close the shared place by 8:20 PM San Diego time (04:20 UTC), between two packages. Start no package after 8:14 PM; if one is still running at 8:20 PM, close anyway, it goes on where it stopped later.** Another job needs it alone for about 30 minutes. Wait until you are told that it is free.
+**Open the shared place only when you are told that it is free.** The swap has it from 8:14 PM on.
 
 For each group:
 - Take the last group's plugin out of the Plugins folder, put this one in, restart Studio with the shared place open and wait for "every mesh is uploaded".
