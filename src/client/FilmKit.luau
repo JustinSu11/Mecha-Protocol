@@ -1,6 +1,6 @@
 --!strict
--- What every crate film is built from: plain glowing shapes, beams, lamps, dust and flat pictures. Everything stands in one folder and
--- one screen, so a film that ends or gets skipped leaves nothing behind.
+-- What the crate film is built from: painted pictures that stand in the world, particles, lamps and words. Everything stands in one
+-- folder and one screen, so a film that ends or gets skipped leaves nothing behind.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local PartBlock = require(Shared:WaitForChild("PartBlock"))
@@ -10,8 +10,6 @@ local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local FilmKit = {}
 
-FilmKit.SMOKE = "rbxasset://textures/particles/smoke_main.dds"
-FilmKit.SPARK = "rbxasset://textures/particles/sparkles_main.dds"
 -- A page is this many units high on every screen, and at least this many wide.
 FilmKit.HIGH, FilmKit.LEAST_WIDE = 1080, 1500
 -- A label can't be larger than this. Bigger words are scaled up.
@@ -26,11 +24,11 @@ function FilmKit.new(name: string, screen: Vector2): Kit
 	folder.Name = name
 	folder.Parent = workspace
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = name
 	gui.DisplayOrder = 10
 	gui.IgnoreGuiInset = true
 	gui.ResetOnSpawn = false
-	TvScale.fit(gui)
 	local size = TvScale.at(screen)
 	local scale = math.min(size.Y / FilmKit.HIGH, size.X / FilmKit.LEAST_WIDE)
 	local page = Instance.new("Frame")
@@ -53,7 +51,7 @@ end
 
 -- ---------- in the world
 
-function FilmKit.block(kit: Kit, size: Vector3, frame: CFrame, color: Color3, material: Enum.Material?): Part
+function FilmKit.block(parent: Instance, size: Vector3, frame: CFrame, color: Color3, material: Enum.Material?): Part
 	local part = Instance.new("Part")
 	part.Anchored = true
 	part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = false, false, false, false
@@ -61,85 +59,160 @@ function FilmKit.block(kit: Kit, size: Vector3, frame: CFrame, color: Color3, ma
 	part.Color = color
 	part.Size = size
 	part.CFrame = frame
-	part.Parent = kit.folder
+	part.Parent = parent
 	return part
 end
 
--- A straight piece between two points.
-function FilmKit.stretch(part: Part, from: Vector3, to: Vector3, thick: number)
-	part.Size = Vector3.new(thick, thick, (to - from).Magnitude)
-	part.CFrame = CFrame.lookAt((from + to) / 2, to)
-end
-
-local function anchor(kit: Kit, at: Vector3): Part
-	local part = FilmKit.block(kit, Vector3.one, CFrame.new(at), Color3.new(1, 1, 1))
+local function anchor(parent: Instance, at: Vector3): Part
+	local part = FilmKit.block(parent, Vector3.one, CFrame.new(at), Color3.new(1, 1, 1))
 	part.Transparency = 1
 	return part
 end
 
-function FilmKit.lamp(kit: Kit, at: Vector3, color: Color3, bright: number, range: number): PointLight
+-- A lamp that can be moved by the part it sits in. Roblox lights reach 60 studs at most.
+function FilmKit.lamp(parent: Instance, at: Vector3, color: Color3, bright: number): (PointLight, Part)
+	local holder = anchor(parent, at)
 	local lamp = Instance.new("PointLight")
-	lamp.Color, lamp.Brightness, lamp.Range = color, bright, range
-	lamp.Parent = anchor(kit, at)
-	return lamp
+	lamp.Color, lamp.Brightness, lamp.Range = color, bright, 60
+	lamp.Parent = holder
+	return lamp, holder
 end
 
--- A soft shaft of light. `clear` is how see-through it is at its start. At its end it is gone.
-export type Shaft = { beam: Beam, from: Part, to: Part }
-function FilmKit.shaft(kit: Kit, color: Color3, narrow: number, wide: number, clear: number): Shaft
-	local from, to = anchor(kit, Vector3.zero), anchor(kit, Vector3.zero)
+-- A painted picture that stands in the world. `set` puts it somewhere, `wide` by `high` studs. Its picture faces the way back of
+-- `frame`, and `clear` is how see-through it is: from 1 on it isn't drawn.
+export type Card = { picture: ImageLabel, set: (frame: CFrame, wide: number, high: number, clear: number) -> () }
+function FilmKit.card(parent: Instance, image: string, color: Color3, bright: number): Card
+	local wall = anchor(parent, Vector3.zero)
+	local surface = Instance.new("SurfaceGui")
+	surface.Face = Enum.NormalId.Back
+	surface.LightInfluence = 0
+	surface.Brightness = bright
+	surface.MaxDistance = 1e6
+	surface.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
+	surface.CanvasSize = Vector2.new(1024, 1024)
+	surface.Enabled = false
+	surface.Parent = wall
+	local picture = Instance.new("ImageLabel")
+	picture.Size = UDim2.fromScale(1, 1)
+	picture.BackgroundTransparency = 1
+	picture.Image = image
+	picture.ImageColor3 = color
+	picture.Parent = surface
+	return {
+		picture = picture,
+		set = function(frame: CFrame, wide: number, high: number, clear: number)
+			surface.Enabled = clear < 1
+			if clear < 1 then
+				wall.Size = Vector3.new(wide, high, 0.2)
+				wall.CFrame = frame
+				picture.ImageTransparency = clear
+			end
+		end,
+	}
+end
+
+-- A frame at `at` that shows a card to the camera.
+function FilmKit.facing(at: Vector3, eye: Vector3): CFrame
+	return CFrame.lookAt(at, eye) * CFrame.Angles(0, math.pi, 0)
+end
+
+-- Particles out of a box, a disc or a ball. They only come when told to: `Emit` or `Enabled`.
+export type Air = {
+	image: string,
+	color: Color3,
+	lasts: NumberRange,
+	speed: NumberRange,
+	-- How big a particle is at its start and at its end, and how see-through while it is there.
+	from: number,
+	to: number,
+	clear: number,
+	rate: number?,
+	-- How far they spread, in degrees. 180 is every way.
+	spread: number?,
+	drag: number?,
+	pull: Vector3?,
+	-- 1 glows, 0 is lit like the world around it.
+	glows: number,
+	-- Stretched along the way it flies, like a spark.
+	isStreak: boolean?,
+	-- Around the edge of a disc, away from its middle.
+	isRing: boolean?,
+	-- One of the four puffs of the dust picture.
+	isDust: boolean?,
+	-- It appears at once instead of fading in.
+	isSudden: boolean?,
+}
+function FilmKit.air(parent: Instance, frame: CFrame, size: Vector3, look: Air): (ParticleEmitter, Part)
+	local box = anchor(parent, frame.Position)
+	box.Size, box.CFrame = size, frame
+	local air = Instance.new("ParticleEmitter")
+	air.Enabled = false
+	air.Texture = look.image
+	air.Color = ColorSequence.new(look.color)
+	air.Rate = look.rate or 0
+	air.Lifetime = look.lasts
+	air.Speed = look.speed
+	air.Size = NumberSequence.new(look.from, look.to)
+	air.Drag = look.drag or 0
+	air.Acceleration = look.pull or Vector3.zero
+	air.LightEmission, air.LightInfluence = look.glows, if look.glows > 0 then 0 else 0.35
+	local spread = look.spread or 0
+	air.SpreadAngle = Vector2.new(spread, spread)
+	air.EmissionDirection = Enum.NormalId.Top
+	if look.isStreak then
+		air.Orientation = Enum.ParticleOrientation.VelocityParallel
+		air.Squash = NumberSequence.new(2.6)
+	else
+		air.Rotation = NumberRange.new(0, 360)
+		air.RotSpeed = NumberRange.new(-12, 12)
+	end
+	if look.isRing then
+		air.Shape = Enum.ParticleEmitterShape.Cylinder
+		air.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
+		air.ShapeInOut = Enum.ParticleEmitterShapeInOut.Outward
+	end
+	if look.isDust then
+		air.FlipbookLayout = Enum.ParticleFlipbookLayout.Grid2x2
+		air.FlipbookMode = Enum.ParticleFlipbookMode.Random
+		air.FlipbookFramerate = NumberRange.new(0)
+		air.FlipbookStartRandom = true
+		-- It is painted with its light from above.
+		air.Rotation = NumberRange.new(-25, 25)
+	end
+	air.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, if look.isSudden then look.clear else 1),
+		NumberSequenceKeypoint.new(0.12, look.clear),
+		NumberSequenceKeypoint.new(0.6, look.clear + (1 - look.clear) * 0.25),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	air.Parent = box
+	return air, box
+end
+
+-- A cone of light between two points, such as from a lamp. `aim` moves it.
+export type Cone = { beam: Beam, aim: (from: Vector3, to: Vector3) -> () }
+function FilmKit.cone(parent: Instance, image: string, wide: number, color: Color3, clear: number): Cone
+	local from, to = anchor(parent, Vector3.zero), anchor(parent, Vector3.zero)
 	local a, b = Instance.new("Attachment"), Instance.new("Attachment")
 	a.Parent, b.Parent = from, to
 	local beam = Instance.new("Beam")
 	beam.Attachment0, beam.Attachment1 = a, b
-	beam.Width0, beam.Width1 = narrow, wide
+	beam.Width0, beam.Width1 = wide, wide
+	beam.Texture = image
+	beam.TextureMode = Enum.TextureMode.Stretch
+	beam.TextureLength, beam.TextureSpeed = 1, 0
 	beam.Color = ColorSequence.new(color)
-	beam.Transparency = NumberSequence.new(clear, 1)
+	beam.Transparency = NumberSequence.new(clear)
 	beam.LightEmission, beam.LightInfluence = 1, 0
 	beam.FaceCamera = true
 	beam.Segments = 1
 	beam.Parent = from
-	return { beam = beam, from = from, to = to }
-end
-function FilmKit.aim(shaft: Shaft, from: Vector3, to: Vector3)
-	shaft.from.CFrame, shaft.to.CFrame = CFrame.new(from), CFrame.new(to)
-end
-
--- Dust or sparks out of a box. It starts switched off.
-export type Air = {
-	picture: string,
-	color: Color3,
-	rate: number,
-	lasts: NumberRange,
-	speed: NumberRange,
-	size: NumberSequence,
-	clear: number,
-	pull: Vector3,
-	glows: number,
-}
-function FilmKit.air(kit: Kit, frame: CFrame, size: Vector3, look: Air): ParticleEmitter
-	local box = FilmKit.block(kit, size, frame, look.color)
-	box.Transparency = 1
-	local air = Instance.new("ParticleEmitter")
-	air.Enabled = false
-	air.Texture = look.picture
-	air.Color = ColorSequence.new(look.color)
-	air.Rate = look.rate
-	air.Lifetime = look.lasts
-	air.Speed = look.speed
-	air.Size = look.size
-	air.Acceleration = look.pull
-	air.LightEmission = look.glows
-	air.LightInfluence = 1 - look.glows
-	air.Rotation = NumberRange.new(0, 360)
-	air.SpreadAngle = Vector2.new(180, 180)
-	air.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 1),
-		NumberSequenceKeypoint.new(0.2, look.clear),
-		NumberSequenceKeypoint.new(1, 1),
-	})
-	air.Parent = box
-	return air
+	return {
+		beam = beam,
+		aim = function(start: Vector3, stop: Vector3)
+			from.Position, to.Position = start, stop
+		end,
+	}
 end
 
 -- The part from the crate, at its real size, with its effects. `play` moves them, called every frame with the time in seconds.

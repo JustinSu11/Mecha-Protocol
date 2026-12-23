@@ -30,6 +30,7 @@ require(script.Parent.Remotes.SquadInvite).start()
 
 local yard = workspace:FindFirstChild("SoloYard")
 if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
+	require(script.Parent.FilmYard).start(yard)
 	local isStudio = game:GetService("RunService"):IsStudio()
 	-- Set this attribute on Workspace to drive a mech instead of running matches.
 	-- Its value is how many extra mechs walk around, so 0 is just yours.

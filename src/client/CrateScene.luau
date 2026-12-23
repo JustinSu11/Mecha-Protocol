@@ -1,6 +1,6 @@
 --!strict
--- Plays the film of a crate that opens in the player's own dock, and thanks a buyer there. The server has already decided what is
--- inside, and the light always shows the true grade. `Shared.CrateFilm` has the timing, and `CrateShow` has the pictures.
+-- Plays the film of a crate that opens, and thanks a buyer in their own dock. The server has already decided what is inside, and the
+-- light always shows the true grade. `Shared.CrateFilm` has the timing, and `CrateDrop` has the pictures.
 local Players = game:GetService("Players")
 local GuiService = game:GetService("GuiService")
 local ProximityPromptService = game:GetService("ProximityPromptService")
@@ -19,7 +19,8 @@ local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local CrateScene = {}
 
 local Burst = require(script.Parent:WaitForChild("CrateBurst"))
-local CrateShow = require(script.Parent:WaitForChild("CrateShow"))
+local CrateDrop = require(script.Parent:WaitForChild("CrateDrop"))
+local FilmStage = require(script.Parent:WaitForChild("FilmStage"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 -- How far below the mech to look for the dock's deck.
 local DECK_BELOW = 20
@@ -160,21 +161,24 @@ local function play(place: Place, from: number, ends: number, skipped: () -> boo
 	camera.CameraType = Enum.CameraType.Scriptable
 	local field = camera.FieldOfView
 	hide(mech, true)
-	playing = true
 	local started = os.clock()
-	while not skipped() and mech.Parent and mech:GetAttribute("Piloted") ~= true and place.humanoid.Health > 0 do
-		local now = os.clock() - started + from
-		if now >= ends then
-			break
+	local worked, problem = pcall(function()
+		while not skipped() and mech.Parent and mech:GetAttribute("Piloted") ~= true and place.humanoid.Health > 0 do
+			local now = os.clock() - started + from
+			if now >= ends then
+				break
+			end
+			draw(now)
+			RunService.PreRender:Wait()
 		end
-		draw(now)
-		RunService.PreRender:Wait()
-	end
-	playing = false
+	end)
 	hide(mech, false)
 	camera.FieldOfView = field
 	camera.CameraType = Enum.CameraType.Custom
 	ProximityPromptService.Enabled = true
+	if not worked then
+		warn(problem)
+	end
 end
 
 -- Opens a crate. `best` is the ID of the best part inside. Shows nothing if the mech isn't in its dock or the crate ID is
@@ -184,16 +188,26 @@ function CrateScene.play(id: string, best: string)
 	if not Crates.list[id] or not place then
 		return
 	end
+	playing = true
 	local part = Parts.list[best]
 	local shots = CrateFilm.shots(part.grade)
-	local film = CrateShow.build("CrateScene", place.camera, place.deck, id, best, shots)
-	local skip, skipped = addSkip(film.gui, film.skipWords)
-	film.gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-	play(place, 0, CrateFilm.length(part.grade), skipped, film.draw)
-	if GuiService.SelectedObject == skip then
-		GuiService.SelectedObject = nil
+	local worked, film = pcall(CrateDrop.build, "CrateScene", place.camera, id, best, shots)
+	if worked then
+		local skip, skipped = addSkip(film.gui, film.skipWords)
+		play(place, 0, CrateFilm.length(part.grade), skipped, film.draw)
+		if GuiService.SelectedObject == skip then
+			GuiService.SelectedObject = nil
+		end
+		film.destroy()
+	else
+		warn(film)
 	end
-	film.destroy()
+	playing = false
+end
+
+-- Gets the place of the film ready, a little on each frame. The first film starts at once if this ran before.
+function CrateScene.prepare()
+	FilmStage.prepare()
 end
 
 -- Thanks the player for a purchase: the pad bursts. `what` is what they bought. Without a grade it is the smallest show, in gold.
@@ -241,6 +255,7 @@ function CrateScene.thank(what: string, grade: number?): boolean
 	end
 	local burst = Burst.build(deckFrame, Burst.PAD_HIGH, grade or 1, color, Celebration.lightShare(nil))
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	playing = true
 	play(place, Celebration.THANKS_FROM, Celebration.THANKS_END, skipped, function(now)
 		local push = if GuiService.ReducedMotionEnabled then 0 else PUSH_IN * Celebration.charge(now)
 		camera.CFrame = view * CFrame.new(0, 0, -push)
@@ -250,6 +265,7 @@ function CrateScene.thank(what: string, grade: number?): boolean
 			Ui.pop(thanks)
 		end
 	end)
+	playing = false
 	burst.destroy()
 	if GuiService.SelectedObject == skip then
 		GuiService.SelectedObject = nil
