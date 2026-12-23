@@ -242,6 +242,16 @@ for _, height in { 100, 60 } do
 	end
 end
 
+-- A long, low mech right in front: its front is too far down for the arm, and its middle too far away, but the top of it in
+-- between is in reach.
+begin()
+do
+	local mine, size = fighter(), Vector3.new(36, 48, 120)
+	local enemy = mech(Vector3.new(30, 24, shoulder.Z - 5 - 60), nil, { { "ScrapFrame", Vector3.zero, size } })
+	local hit = pull(mine, over)
+	assert(hit and hit.mech == enemy, "No punch at a long, low mech")
+end
+
 -- Further away, or too far to the side, it stays down.
 begin()
 other(72)

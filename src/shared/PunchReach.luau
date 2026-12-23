@@ -10,6 +10,8 @@ local PunchReach = {}
 type Spot = { at: Vector3, straightness: number }
 
 local FLAT = Vector3.new(1, 0, 1)
+-- How far apart the points on the aim are that it looks for a spot from, in studs.
+local STEP = 10
 
 -- The spot in a box that is closest to `point`.
 local function closest(block: BasePart, point: Vector3): Vector3
@@ -74,12 +76,18 @@ function PunchReach.find(mech: Model, arm: BasePart, target: Vector3): Vector3?
 		if block:GetAttribute("Index") == nil or not isEnemy(mech, block.Parent) then
 			continue
 		end
-		-- A long block can be closest to the aim where it is out of reach, so its closest spot to the shoulder counts too.
-		local along = math.clamp((block.Position - from):Dot(way), 0, range)
-		for _, at in { closest(block, from + way * along), closest(block, from) } do
-			if (at - from).Magnitude <= range and Barrel.muzzle(mech, arm, at) then
-				table.insert(spots, { at = at, straightness = (at - from).Unit:Dot(way) })
+		-- Not only the spot closest to the aim, which can be out of reach on a block that goes on behind it.
+		local best: Spot? = nil
+		for along = 0, range, STEP do
+			local at = closest(block, from + way * along)
+			local straightness = (at - from).Unit:Dot(way)
+			local isBetter = not best or straightness > best.straightness
+			if isBetter and (at - from).Magnitude <= range and Barrel.muzzle(mech, arm, at) then
+				best = { at = at, straightness = straightness }
 			end
+		end
+		if best then
+			table.insert(spots, best)
 		end
 	end
 	table.sort(spots, function(a: Spot, b: Spot): boolean
