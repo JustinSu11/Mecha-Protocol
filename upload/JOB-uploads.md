@@ -11,7 +11,8 @@ Order (plugin, batch name). Each folder has a job file with the counts:
 5. `upload/movement/MechaRemakes3.rbxmx`, `remake3`: 96 meshes.
 6. `upload/specials/special2.rbxmx`, `special2`: 40 models, 240 meshes.
 7. `upload/defense/MechaDefense2.rbxmx`, then 3, then 4 (`defense2` and so on).
-8. Then `git fetch` this branch and take what is new, such as `special3` and `guns2`.
+8. `upload/guns/MechaGuns2.rbxmx`, 3 and 4 (`guns2` and so on), then `upload/specials/special3.rbxmx`, `special3`: 20 parts, 40 models.
+9. Then `git fetch` this branch and take what is new.
 
 The mech looks group may need the shared place for about 10 minutes. When you are told so, close the window without saving, wait, and go on where you stopped.
 No playtest and no other heavy work in this window: an FPS job measures next to it.
