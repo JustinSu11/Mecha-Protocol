@@ -224,17 +224,21 @@ local colossus = scene(
 )
 colossus.rolls = true
 colossus.air = {
-	halo({ 4.6, 0, 0 }, "core", 7.5, 0.62),
+	halo({ 4.9, 0, 0 }, "core", 6.5, 0.66),
 	halo({ 2, -11.2, 0 }, "warm", 9, 0.55),
 	puffs("Smoke", { 1, 10.5, 0 }, "smoke", 4.8, { 4, 10 }, 0.05, { 2.2, 3.6 }, 16, "Top"),
-	puffs("Ash", { 1, -10.4, 6 }, "ash", 0.8, { 2, 5.2 }, 0.6, { 1.4, 2.8 }, 70, "Top"),
-	puffs("Ash", { 1, -10.4, -6 }, "ash", 0.8, { 2, 5.2 }, 0.6, { 1.4, 2.8 }, 70, "Top"),
+	puffs("Ash", { 1, -10.4, 6 }, "ash", 0.5, { 2, 5.2 }, 0.6, { 1.4, 2.8 }, 70, "Top"),
+	puffs("Ash", { 1, -10.4, -6 }, "ash", 0.5, { 2, 5.2 }, 0.6, { 1.4, 2.8 }, 70, "Top"),
 	sparks({ 4, -10, 5 }, "warm", 9, 16, 28),
 	sparks({ 4, -10, -5 }, "warm", 9, 16, 28),
 	drips({ 3.8, -8.6, 2 }, "warm", 2.4, 0.5, 0.9),
 	drips({ 3.8, -8.6, -2 }, "warm", 2.4, 0.5, 0.9),
-	motes({ 0, 6, 0 }, "hot", 1.5, { 2.4, 5 }, 70, "Top", { 0, 0.6, 0 }),
+	motes({ 0, 6, 0 }, "hot", 1.2, { 2.4, 5 }, 70, "Top", { 0, 0.6, 0 }),
 }
+-- the red root of the smoke
+local root = puffs("Root", { 1, 10.2, -3 }, "warm", 3, { 3, 5.5 }, 0.55, { 0.7, 1.2 }, 14, "Top", { 0, 0.5, 0 })
+root.lasts, root.shines = { 0.9, 1.1 }, true
+table.insert(colossus.air, root)
 colossus.lamps = { { at = { 6, -4, 0 }, color = "core", reach = 16, bright = 3, beats = true } }
 
 -- Cataclysm, "Ruin Roller": flame blades and arms of light wind around the broken hub, fire stands between the blocks, and the two

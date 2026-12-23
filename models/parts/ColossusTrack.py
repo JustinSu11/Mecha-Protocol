@@ -1,12 +1,13 @@
 """Colossus track, "Glacier Tread". An orange snow groomer that a glacier has swallowed: blue ice seracs pile up over its back and grow
-through the frame, a lit crevasse shows deep inside, icicles hang over the belt and every cleat carries ice teeth. y is forward, z is up."""
+through the frame, a great lit crystal shows deep inside, icicles hang over the belt and every cleat carries ice teeth. y is forward, z is up."""
 
 from kit.remake import *  # noqa: F403
+from mathutils.bvhtree import BVHTree
 
 GRADE = "Colossus"
 PAINTS = dict(
     Primary="#e4571c",
-    Secondary="#4a9fe0",
+    Secondary="#1c66c8",
     Gold="#f2b01e",
     Hardware="#20252b",
     Detail="#bcc7d0",
@@ -23,14 +24,21 @@ MESHES = {
     "Detail.Roller1": [("roller1", None)],
 }
 GLOW = "#9a969a"
+# The heart of the glacier, in the middle of each flank.
+CORE_Y, CORE_Z = -3.9, 4.8
 
 
 def lights(at):
-    if at.z > 8.8 or at.y > 19.5:
+    if at.z > 8.7 or at.y > 19.5:
         return [(1, 0.86, 0.6), (1, 0.95, 0.8)], 1
-    if at.y > 4.6:  # the windows of the cab
-        return [(0.02, 0.12, 0.2), (0.2, 0.5, 0.66)], (at.z + 0.6 * at.y) * 0.16 % 1
-    return [(0.02, 0.1, 0.5), (0.08, 0.42, 1), (0.74, 0.95, 1)], flicker(at, 0.6)
+    if at.y > 4.6:  # the glass of the cab: dim, warm from the dashboard at the bottom, one pale reflection across it
+        shine = max(0, 1 - abs((at.z - 0.75 * at.y) % 7 - 3.5) / 0.9)
+        dash = max(0, 1 - (at.z - 4.4) / 2.0)
+        if dash > shine:
+            return [(0.01, 0.05, 0.09), (0.2, 0.13, 0.07), (0.62, 0.36, 0.1)], dash
+        return [(0.01, 0.05, 0.09), (0.08, 0.2, 0.3), (0.34, 0.55, 0.68)], shine
+    near = max(0, 1 - math.hypot((at.y - CORE_Y) / 10.0, (at.z - CORE_Z) / 5.0))
+    return [(0.0, 0.05, 0.3), (0.03, 0.3, 0.95), (0.3, 0.75, 1), (0.94, 1.0, 1)], near * 1.25 + 0.45 * (flicker(at, 0.7) - 0.5)
 
 
 SHADES = {"Glow": lit(GLOW, lights)}
@@ -97,8 +105,9 @@ def serac(p, at, size, seed, lean=(0, 0), tip=0.62, snow=True):
     p.loft("Secondary", FLAT, [ring(0, 0.82), ring(0.3, 1.0), ring(0.72, 0.92), top])
     if snow:
         cx, cy, cz = (sum(c) / n for c in zip(*top))
-        cap = [(cx + (a - cx) * 1.04, cy + (b - cy) * 1.04, c - 0.05) for a, b, c in top]
-        p.loft("Foam", FLAT, [cap, [(cx + (a - cx) * 0.75, cy + (b - cy) * 0.75, c + d.uniform(0.3, 0.55)) for a, b, c in top]])
+        lip = [(cx + (a - cx) * 1.09, cy + (b - cy) * 1.09, c - d.uniform(0.3, 0.75)) for a, b, c in top]
+        cap = [(cx + (a - cx) * 1.1, cy + (b - cy) * 1.1, c + 0.08) for a, b, c in top]
+        p.loft("Foam", FLAT, [lip, cap, [(cx + (a - cx) * 0.7, cy + (b - cy) * 0.7, c + d.uniform(0.35, 0.6)) for a, b, c in top]])
 
 
 def icicle(p, at, length, r, seed):
@@ -208,7 +217,7 @@ def groomer(p, b):
             hexes(p, s * 6.75, s, y, TOP + 0.52, 0.22)
         stripes(p, wall(s, 6.34, 20.9, TOP + 0.02), 2.2, 0.6, 5, "Gold")
     prism(p, "Hardware", -4.6, 4.6, [(-16.0, TOP), (18.5, TOP), (18.5, TOP + 0.9), (-16.0, TOP + 0.9)])
-    # the cab: a sloped nose, a glasshouse of framed panes and a thick roof
+    # the cab: a sloped nose, a glasshouse of framed panes and a thick roof with a loaded rack
     y0, y1, z0 = 5.0, 18.4, TOP + 0.8
     p.loft(
         "Primary",
@@ -218,33 +227,124 @@ def groomer(p, b):
             for z, w, f in ((z0, 5.3, y1 + 1.6), (z0 + 1.5, 5.3, y1 + 1.0), (z0 + 2.3, 5.0, y1 - 0.3))
         ],
     )
-    zg, zr = z0 + 2.2, 8.3
+    zg, zr = z0 + 2.2, 7.9
     p.loft(
         "Hardware", FLAT, [[(x, y, z) for x, y in box(-w, y0 + 0.3, w, f, 0.9)] for z, w, f in ((zg, 4.7, y1 - 0.6), (zr, 3.9, y1 - 2.8))]
     )
-    for s in (-1, 1):  # side panes, lit from inside
-        for a, c, a2, c2 in ((6.0, 9.4, 6.2, 9.4), (10.2, 14.6, 10.2, 13.6)):
-            p.loft(
-                "Glow",
-                FLAT,
-                [
-                    [(s * (x + d), a, zg + 0.45), (s * (x + d), c, zg + 0.45), (s * (x2 + d), c2, zr - 0.5), (s * (x2 + d), a2, zr - 0.5)]
-                    for d in (-0.1, 0.1)
-                    for x, x2 in ((4.66, 3.99),)
-                ],
-            )
+
+    def side_x(z, out=0.0):  # where the leaning side glass is at this height
+        return 4.66 - 0.67 * (z - zg - 0.45) / (zr - zg - 0.95) + 0.1 + out
+
+    def front_y(z, out=0.0):
+        return y1 - 0.62 - 2.0 * (z - zg - 0.4) / (zr - zg - 0.8) + 0.16 + out
+
+    def patch(pts, n, thick=0.07, ch="Foam"):
+        """A thin crust lying on a surface, from an outline in space and the way it faces."""
+        p.loft(ch, FLAT, [[tuple(Vector(q) + Vector(n) * t) for q in pts] for t in (-0.04, thick)])
+
+    for s in (-1, 1):
+        # side panes: dim glass in a dark rubber frame
+        for a_, c, c2 in ((6.0, 9.4, 9.4), (10.2, 14.6, 13.6)):
+            rows = []
+            for i in range(7):
+                k = i / 6
+                z = zg + 0.45 + (zr - zg - 0.95) * k
+                a2, e = a_ + 0.2 * k * (a_ < 8), c + (c2 - c) * k
+                ys = [a2 + (e - a2) * j / 7 for j in range(8)]
+                rows.append([(s * side_x(z), y, z) for y in ys] + [(s * side_x(z, -0.2), y, z) for y in reversed(ys)])
+            p.loft("Glow", FLAT, rows)
+            top = c2 + 0.12
+            for a3, b3 in (
+                ((a_, zg + 0.45), (c, zg + 0.45)),
+                ((c, zg + 0.45), (top, zr - 0.5)),
+                ((top, zr - 0.5), (a_ + 0.2, zr - 0.5)),
+                ((a_ + 0.2, zr - 0.5), (a_, zg + 0.45)),
+            ):
+                pipe(p, "Hardware", [(s * side_x(z, 0.06), y, z) for y, z in (a3, b3)], 0.16, 6, 1)
+        # what is inside: the driver on a high seat, and a shelf with bottles behind
+        dark = [(10.7, zg + 0.45), (12.3, zg + 0.45), (12.1, zg + 2.1), (11.5, zg + 2.3), (10.9, zg + 2.0)]
+        patch([(s * side_x(z, 0.02), y, z) for y, z in dark], (s, 0, 0), 0.03, "Hardware")
+        head = [(11.75 + 0.45 * math.cos(TAU * i / 9), zg + 2.6 + 0.45 * math.sin(TAU * i / 9)) for i in range(9)]
+        patch([(s * side_x(z, 0.02), y, z) for y, z in head], (s, 0, 0), 0.03, "Hardware")
+        pipe(
+            p,
+            "Hardware",
+            [
+                (s * side_x(zg + 1.6, 0.05), 12.2, zg + 1.6),
+                (s * side_x(zg + 1.3, 0.05), 13.5, zg + 1.3),
+                (s * side_x(zg + 0.5, 0.05), 13.8, zg + 0.5),
+            ],
+            0.14,
+            6,
+            1,
+        )
+        pipe(p, "Hardware", [(s * side_x(zg + 2.3, 0.05), 6.3, zg + 2.3), (s * side_x(zg + 2.3, 0.05), 9.1, zg + 2.3)], 0.1, 6, 1)
+        for y in (6.9, 7.7, 8.4):
+            pipe(p, "Hardware", [(s * side_x(zg + 2.3, 0.05), y, zg + 2.3), (s * side_x(zg + 3.0, 0.05), y, zg + 3.0)], 0.2, 6, 1)
+        # frost creeping over the glass from its corners
+        for y, z, dy, dz in ((6.05, zg + 0.5, 1, 1), (14.45, zg + 0.5, -1, 1), (10.3, zr - 0.55, 1, -1), (6.3, zr - 0.55, 1, -1)):
+            shape = [(0, 0), (1.9, 0), (0.75, 0.3), (1.0, 0.75), (0.45, 0.6), (0.4, 1.35), (0, 0.9)]
+            patch([(s * side_x(z + dz * v, 0.08), y + dy * u, z + dz * v) for u, v in shape], (s, 0, 0), 0.05)
         for y, top_y in ((5.6, 5.8), (9.8, 9.8), (15.2, 13.8)):
             pipe(p, "Primary", [(s * 4.8, y, zg), (s * 4.0, top_y, zr)], 0.34, 8, 1)
+        # panel lines, the door with its hinges and handle, and rows of rivets
+        x = s * 5.34
+        for y, lo, hi in ((9.9, 0.1, 1.5), (14.9, 0.1, 1.5), (7.3, 0.1, 1.5), (17.4, 0.1, 1.5)):
+            prism(p, "Hardware", x - 0.07, x + 0.07, [(y - 0.08, z0 + lo), (y + 0.08, z0 + lo), (y + 0.08, z0 + hi), (y - 0.08, z0 + hi)])
+        for z in (z0 + 0.12, z0 + 1.42):
+            prism(p, "Hardware", x - 0.07, x + 0.07, [(5.8, z - 0.07), (19.1, z - 0.07), (19.1, z + 0.07), (5.8, z + 0.07)])
+        for i in range(15):
+            hexes(p, s * 5.3, s, 6.1 + i * 0.9, z0 + 0.34, 0.15)
+            hexes(p, s * 5.3, s, 6.1 + i * 0.9, z0 + 1.18, 0.15)
+        cyl(p, "Detail", s * 5.3, s * 5.65, 13.9, z0 + 0.78, 0.3, 10)
+        prism(p, "Detail", s * 5.35, s * 5.6, [(12.9, z0 + 0.68), (13.9, z0 + 0.68), (13.9, z0 + 0.9), (12.9, z0 + 0.9)])
+        for z in (z0 + 0.45, z0 + 1.1):
+            prism(p, "Detail", s * 5.3, s * 5.55, [(9.9, z - 0.16), (10.5, z - 0.16), (10.5, z + 0.16), (9.9, z + 0.16)])
+        for k in range(6):  # louvres of the heater
+            y = 15.4 + k * 0.3
+            prism(p, "Hardware", s * 5.25, s * 5.45, [(y, z0 + 0.45), (y + 0.16, z0 + 0.45), (y + 0.3, z0 + 1.05), (y + 0.14, z0 + 1.05)])
         # mirrors on stalks
         pipe(p, "Detail", [(s * 4.8, 15.8, zg + 0.4), (s * 6.3, 17.0, zg + 1.0), (s * 6.3, 17.0, zg + 2.2)], 0.16, 6, 3)
         prism(p, "Primary", s * 5.9, s * 6.8, [(16.8, zg + 1.6), (17.4, zg + 1.6), (17.4, zg + 3.3), (16.8, zg + 3.3)])
-    # windscreen with its bar and wipers
-    front = [(-4.3, y1 - 0.62, zg + 0.4), (4.3, y1 - 0.62, zg + 0.4), (3.55, y1 - 2.62, zr - 0.4), (-3.55, y1 - 2.62, zr - 0.4)]
-    p.loft("Glow", FLAT, [front, [(x, y + 0.16, z) for x, y, z in front]])
+    # windscreen with its bar and big wipers
+    rows = []
+    for i in range(7):
+        k = i / 6
+        z, w = zg + 0.4 + (zr - zg - 0.8) * k, 4.3 - 0.75 * k
+        xs_ = [-w + 2 * w * j / 10 for j in range(11)]
+        rows.append([(x, front_y(z), z) for x in xs_] + [(x, front_y(z, -0.18), z) for x in reversed(xs_)])
+    p.loft("Glow", FLAT, rows)
     for x, x2 in ((0, 0), (-4.5, -3.75), (4.5, 3.75)):
         pipe(p, "Primary", [(x, y1 - 0.5, zg + 0.1), (x2, y1 - 2.6, zr)], 0.28, 8, 1)
-    for x in (-2.4, 2.0):
-        pipe(p, "Hardware", [(x, y1 - 0.4, zg + 0.5), (x + 1.5, y1 - 1.35, zg + 2.3)], 0.13, 6, 1)
+    for x in (-2.7, 1.7):
+        z = zg + 0.35
+        cyl(p, "Detail", x - 0.3, x + 0.3, front_y(z, 0.2), z, 0.3, 8)
+        tip = (x + 1.7, front_y(zg + 2.0, 0.3), zg + 2.0)
+        pipe(p, "Hardware", [(x, front_y(z, 0.3), z), tip], 0.13, 6, 1)
+        pipe(
+            p,
+            "Hardware",
+            [(tip[0] - 0.75, front_y(zg + 2.7, 0.22), zg + 2.7), (tip[0] + 0.55, front_y(zg + 1.0, 0.22), zg + 1.0)],
+            0.19,
+            6,
+            1,
+        )
+    # the wheel and the seat backs seen through the windscreen
+    wheel = [
+        (
+            -2.2 + 1.05 * math.cos(math.pi * i / 8),
+            front_y(zg + 0.45 + 0.9 * math.sin(math.pi * i / 8), 0.04),
+            zg + 0.45 + 0.9 * math.sin(math.pi * i / 8),
+        )
+        for i in range(9)
+    ]
+    pipe(p, "Hardware", wheel, 0.15, 6, 1)
+    for x in (-2.2, 2.3):
+        seat = [(x - 0.8, zg + 0.45), (x + 0.8, zg + 0.45), (x + 0.65, zg + 1.5), (x - 0.65, zg + 1.5)]
+        patch([(u, front_y(v, -0.01), v) for u, v in seat], (0, 1, 0), 0.03, "Hardware")
+    for x, w, dx in ((-4.0, 2.4, 1), (4.0, 2.0, -1)):  # frost in the lower corners of the screen
+        shape = [(0, 0), (w, 0), (w * 0.45, 0.4), (w * 0.6, 0.95), (w * 0.22, 0.75), (0.1, 1.7)]
+        patch([(x + dx * u, front_y(zg + 0.45 + v, 0.07), zg + 0.45 + v) for u, v in shape], (0, 1, 0), 0.06)
     p.loft(
         "Primary",
         FLAT,
@@ -253,12 +353,53 @@ def groomer(p, b):
             for z, w, f in ((zr, 4.4, y1 - 1.8), (zr + 0.55, 4.6, y1 - 1.6), (zr + 1.0, 3.8, y1 - 2.6))
         ],
     )
+    for s in (-1, 1):
+        for i in range(11):
+            hexes(p, s * 4.55, s, 6.4 + i * 0.95, zr + 0.45, 0.16)
+        for y in (9.2, 12.4):
+            prism(
+                p,
+                "Hardware",
+                s * 4.48,
+                s * 4.66,
+                [(y - 0.06, zr + 0.05), (y + 0.06, zr + 0.05), (y + 0.06, zr + 0.7), (y - 0.06, zr + 0.7)],
+            )
+        # the roof rack: two rails on short legs
+        pipe(p, "Detail", [(s * 3.5, 6.0, zr + 1.55), (s * 3.5, 15.2, zr + 1.55)], 0.2, 8, 1)
+        for y in (6.2, 9.2, 12.2, 15.0):
+            pipe(p, "Hardware", [(s * 3.5, y, zr + 0.8), (s * 3.5, y, zr + 1.55)], 0.18, 6, 1)
+    for y in (6.0, 10.6, 15.2):
+        pipe(p, "Detail", [(-3.5, y, zr + 1.55), (3.5, y, zr + 1.55)], 0.17, 8, 1)
+    # its load: a strapped tarp roll, a jerrycan and a spare sprocket
+    cyl(p, "Gold", -1.2, 3.1, 11.6, zr + 1.55, 0.55, 12)
+    for x in (-0.3, 2.2):
+        rim(p, "Hardware", x - 0.14, x + 0.14, 0.45, 0.66, 11.6, zr + 1.55, 12, 0.03)
+    block_ = [(z, box(0.8, 7.0, 3.0, 9.6, 0.35)) for z in (zr + 1.0, zr + 1.95)]
+    p.loft("Primary", FLAT, [poly_at(z, q) for z, q in block_])
+    p.loft("Hardware", FLAT, [poly_at(z, box(1.1, 7.8, 2.7, 8.8, 0.2)) for z in (zr + 1.9, zr + 2.08)])
+    spun(p, "Hardware", (-2.0, 13.6, zr + 1.25), (-2.0, 13.6, zr + 1.75), [(0, 1.1), (1, 1.1)], 10)
+    spun(p, "Detail", (-2.0, 13.6, zr + 1.7), (-2.0, 13.6, zr + 1.9), [(0, 0.55), (1, 0.4)], 8)
     for x in (-2.7, -0.9, 0.9, 2.7):  # roof lamps
         y = y1 - 2.0
         spun(p, "Gold", (x, y - 0.6, zr + 1.15), (x, y + 0.5, zr + 1.15), [(0, 0.3), (0.5, 0.7), (1, 0.75)], 14)
         spun(p, "Glow", (x, y + 0.45, zr + 1.15), (x, y + 0.66, zr + 1.15), [(0, 0.58), (1, 0.3)], 12)
-    spun(p, "Hardware", (-2.6, 9.0, zr + 0.9), (-2.6, 9.0, zr + 1.2), [(0, 0.8), (1, 0.7)], 12)
-    spun(p, "Gold", (-2.6, 9.0, zr + 1.15), (-2.6, 9.0, zr + 1.7), [(0, 0.55), (0.6, 0.5), (1, 0.15)], 14)
+        for dz in (-0.28, 0.28):  # stone guards
+            pipe(p, "Hardware", [(x - 0.7, y + 0.8, zr + 1.15 + dz), (x + 0.7, y + 0.8, zr + 1.15 + dz)], 0.07, 4, 1)
+    # the glacier has started on the cab: frost over its back half, crystals on the fenders and roof, icicles off the eaves
+    for s in (-1, 1):
+        finger = [(5.2, 0.0), (10.4, 0.0), (8.6, 0.5), (11.2, 0.95), (8.4, 1.1), (9.4, 1.75), (7.5, 1.6), (8.0, 2.3), (5.2, 2.3)]
+        patch([(s * (5.36 if v <= 1.5 else 5.36 - 0.37 * (v - 1.5)), u, z0 + v) for u, v in finger], (s, 0, 0), 0.16)
+        for i, (y, h, w) in enumerate(((5.6, 3.6, 1.05), (7.0, 2.3, 0.8), (8.3, 1.3, 0.6))):
+            serac(p, (s * 5.2, y, TOP + 0.6), (w, w, h), 61 + i * 2 + s, lean=(-s * 0.4, -0.3), tip=0.2, snow=False)
+        serac(p, (s * 3.4, 5.6, zr + 0.5), (1.3, 1.4, 1.2), 71 + s, tip=0.4)
+        eave = [(5.0, 0.15), (10.0, 0.15), (8.6, 0.55), (9.0, 0.95), (7.0, 0.8), (6.8, 1.05), (5.0, 1.05)]
+        patch([(s * (4.42 + 0.2 * min(v, 0.55) / 0.55), u, zr + v) for u, v in eave], (s, 0, 0), 0.18)
+        for i, y in enumerate((5.6, 6.3, 7.3, 8.1, 9.3, 11.0)):
+            icicle(p, (s * 4.55, y, zr + 0.2), (1.9, 1.0, 1.4, 0.8, 1.1, 0.6)[i], 0.26, 80 + i * s)
+    roofed = [(-4.2, 5.2), (4.2, 5.2), (3.6, 7.6), (2.0, 6.8), (1.0, 8.9), (-0.6, 7.0), (-2.4, 8.2), (-3.9, 7.0)]
+    patch([(x, y, zr + 1.0) for x, y in roofed], (0, 0, 1), 0.22)
+    spun(p, "Hardware", (-2.6, 9.0, zr + 0.9), (-2.6, 9.0, zr + 1.35), [(0, 0.8), (1, 0.7)], 12)
+    spun(p, "Gold", (-2.6, 9.0, zr + 1.3), (-2.6, 9.0, zr + 1.95), [(0, 0.55), (0.6, 0.5), (1, 0.15)], 14)
     b.spots["beacon"] = [-2.6, 9.0, zr + 1.55]
     b.spots["lamps"] = [[x, y1 - 1.2, zr + 1.15] for x in (-1.8, 1.8)]
     # nose: grille, headlamps, a winch drum
@@ -283,6 +424,39 @@ def groomer(p, b):
         cyl(p, "Hardware", x - 0.25, x + 0.25, y1 + 1.6, TOP - 0.1, 0.68, 14)
 
 
+def cracks(p):
+    """Cracks in the ice, pale where the frost has got into them: a crooked line that runs out from the heart, with short forks."""
+    bm = p.mesh["Secondary"]
+    bm.normal_update()
+    tree = BVHTree.FromBMesh(bm)
+    d = random.Random(23)
+    for s in (-1, 1):
+        for y, z, dy, dz, n in (
+            (-7.4, 5.2, -1.0, 0.35, 8),
+            (-7.0, 3.2, -1.0, -0.15, 7),
+            (-0.6, 5.6, 1.0, 0.4, 6),
+            (-0.4, 3.0, 1.0, -0.05, 6),
+            (-12.4, 7.0, -0.45, -1.0, 6),
+            (-15.6, 3.6, -1.0, 0.45, 5),
+            (2.6, 6.4, 0.1, -1.0, 5),
+        ):
+            line = []
+            for i in range(n):
+                hit = tree.ray_cast(Vector((s * 12, y, z)), Vector((-s, 0, 0)))[0]
+                if hit is None or abs(hit.x) < 2.0:
+                    break
+                line.append(tuple(hit + Vector((s * 0.02, 0, 0))))
+                if i in (2, 4):
+                    fork_ = tree.ray_cast(Vector((s * 12, y - dz * 0.9, z + dy * 0.9 * (1 if i == 2 else -1))), Vector((-s, 0, 0)))[0]
+                    if fork_ is not None:
+                        pipe(p, "Foam", [line[-1], tuple(fork_)], 0.035, 4, 1)
+                y += dy * 0.85 + d.uniform(-0.3, 0.3)
+                z += dz * 0.85 + d.uniform(-0.35, 0.35)
+            for i, (a, c) in enumerate(zip(line, line[1:])):
+                if math.dist(a, c) < 2.6:
+                    pipe(p, "Foam", [a, c], 0.065 * (1 - i / (len(line) + 1)) + 0.015, 4, 1)
+
+
 def glacier(p, b):
     """The ice: seracs that step up from the tail to the mount and spill into the cab's back, with a lit crevasse on each side."""
     base = TOP + 0.5
@@ -301,17 +475,21 @@ def glacier(p, b):
         # the lintel over the crevasse and the sill below it
         serac(p, (s * 3.6, -4.1, base + 5.6), (2.3, 5.0, 1.7), 40 + s, tip=0.8)
         serac(p, (s * 4.2, -4.0, base - 0.3), (1.7, 3.6, 1.3), 44 + s, tip=0.8, snow=False)
-        # crystals inside the crevasse, and its light
-        for i, (y, h, r) in enumerate(((-6.6, 3.2, 0.9), (-4.6, 5.0, 1.15), (-2.5, 3.8, 0.95), (-0.9, 2.4, 0.65))):
-            spun(
-                p,
-                "Glow",
-                (s * 2.9, y, base + 0.5),
-                (s * (3.9 + 0.2 * i % 2), y + (i - 1.5) * 0.45, base + 0.7 + h),
-                [(0, r * 0.6), (0.3, r), (0.72, r * 0.75), (1, 0.03)],
-                6,
-            )
-        xs(p, "Glow", s * 2.3, s * 2.55, -3.9, base + 3.1, [(0, 3.3), (1, 3.3)], 9)
+        # the heart: a great faceted crystal in the split, with shards standing out around it
+        at = Vector((s * 3.2, CORE_Y, CORE_Z))
+        spun(p, "Glow", at, at + Vector((s * 2.3, 0, 0)), [(0, 2.5), (0.3, 2.2), (0.65, 1.35), (1, 0.15)], 7)
+        for i in range(9):
+            a = TAU * i / 9 + 0.2
+            way = Vector((s * 0.55, math.sin(a), math.cos(a) * 0.85))
+            reach = 3.4 + 0.9 * (i % 3 == 0) - 0.5 * (abs(math.cos(a)) > 0.7)
+            spun(p, "Glow", at + way * 1.0, at + way * reach, [(0, 0.45), (0.35, 0.7), (0.75, 0.45), (1, 0.02)], 5)
+    # the lit body of the glacier, which shows in every gap between the blocks
+    spine = [(-16.5, 2.6, 2.2), (-13.0, 3.6, 3.6), (-8.0, 3.9, 4.4), (-3.9, 4.2, 4.8), (1.0, 3.7, 4.2), (4.2, 3.0, 3.0)]
+    p.loft(
+        "Glow",
+        FLAT,
+        [[(math.cos(TAU * i / 10) * w, y, base + 0.3 + max(0, math.sin(TAU * i / 10)) * h) for i in range(10)] for y, w, h in spine],
+    )
     serac(p, (0, -8.8, base), (2.8, 2.6, 6.8), 50, tip=0.55)
     serac(p, (0, 0.4, base), (2.6, 2.4, 6.4), 51, tip=0.6)
     # icicles over the belt, from the snout and along the flanks
@@ -324,6 +502,7 @@ def glacier(p, b):
             icicle(p, (x, y, base + 0.25), L, r, int(y * 10) + s)
     for i, x in enumerate((-3.4, -2.0, -0.6, 0.9, 2.3, 3.5)):
         icicle(p, (x, -21.2 + 0.25 * abs(x), base + 2.6), 2.0 + (i * 7) % 4 * 0.6, 0.5, i)
+    cracks(p)
     b.spots["crevasse"] = [[s * 5.0, -3.9, base + 2.6] for s in (-1, 1)]
     b.spots["drips"] = [[s * 6.0, y, base - 2.0] for s in (-1, 1) for y in (-16.4, -9.4, -2.6, 2.6)]
     b.spots["vapor"] = [[s * 4.5, y, base + 1.5] for s in (-1, 1) for y in (-17.0, -4.0, 4.0)]
@@ -363,7 +542,7 @@ def build():
     b.spots["wheels"] = [[name, r] for name, _, r in wheels]
     b.shine = dict(
         Primary=(0.3, 0.38),
-        Secondary=(0.1, 0.12),
+        Secondary=(0.15, 0.16),
         Gold=(0.6, 0.35),
         Hardware=(0.55, 0.5),
         Detail=(0.85, 0.3),

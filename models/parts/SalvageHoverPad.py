@@ -1,5 +1,5 @@
 """Salvage hover pad, "Shop Fan". A barn fan pulled out of a wall and laid on its face: a square yellow tin housing with a round
-throat, five red blades behind a wire cage with ribbons on it, a belt drive from an old washing machine's motor, and a work
+throat, five red blades behind a wire cage with cloth ribbons on it, a belt drive from an old washing machine's motor, and a work
 lamp clamped to one corner. The air goes down."""
 
 from kit.remake import *  # noqa: F403
@@ -130,6 +130,21 @@ def build():
         p.slab(
             "Hardware", frame(pol(a, 7.75, -2.75), pol(a + math.pi / 2, 1, 0), -pol(a, 1, 0)), box(-0.5, -0.35, 0.5, 0.35, 0.15), 0.3, 0.06
         )
+
+    # cloth ribbons knotted to the outer wire, blown out and down by the draft
+    for i, ch in enumerate(("Red", "Ivory", "Gold", "Accent", "Red", "Gold", "Ivory", "Accent")):
+        a = TAU * i / 8 + 0.36
+        out, t = pol(a, 1, 0), pol(a + math.pi / 2, 1, 0)
+        way, wide, turn = [], [], []
+        for j in range(13):
+            u = j / 12
+            r, z = 6.95 + 3.25 * u, -3.15 - 0.3 * u + 0.22 * math.sin(u * 9 + i * 2) * u
+            way.append(pol(a, r, z) + t * (0.55 * math.sin(u * 7 + i) * u) * (1 if i % 2 else -1))
+            lean = 1.0 + 0.55 * math.sin(u * 8 + i)
+            turn.append(t * math.cos(lean) + zz * math.sin(lean))
+            wide.append(0.75 - 0.25 * u)
+        p.bent(ch, way, wide, 0.08, turn, 0.02)
+        spun(p, ch, pol(a, 6.9, -3.35), pol(a, 6.9, -2.85), [(0, 0.2), (0.3, 0.36), (0.7, 0.36), (1, 0.2)], 8)
 
     # across the top: two barn planks that carry the fan's bearing
     for y in (-1.45, 1.45):
@@ -264,22 +279,23 @@ def build():
         5,
     )
 
-    # the fan: a shaft, a hub with a spinner, five bent blades riveted to their irons, and the big spoked pulley on top
+    # the fan: a shaft, a hub with a spinner, six bent blades riveted to their irons, and the big spoked pulley on top
     q = b.node("fan")
     spun(q, "Detail", (0, 0, -1.6), (0, 0, 3.15), [(0, 0.45), (1, 0.45)], 12)
     spun(q, "Accent", (0, 0, -0.2), (0, 0, -2.3), [(0, 1.0), (0.12, 1.55), (0.5, 1.55), (0.75, 1.2), (1, 0.35)], 24)
     boltring(q, Vector((0, 0, -0.18)), X, Y, 1.05, 5, 0.18)
-    for k in range(5):
-        a = TAU * k / 5
+    # an even number, so that the middle of the mesh is on the shaft and the game spins it without a wobble
+    for k in range(6):
+        a = TAU * k / 6
         pts, wides, ws = [], [], []
         for i, (rr, w, pitch, sweep) in enumerate(
             (
-                (2.0, 1.9, 0.62, 0.0),
-                (3.2, 3.0, 0.55, 0.03),
-                (4.5, 3.9, 0.47, 0.08),
-                (5.7, 4.1, 0.4, 0.15),
-                (6.55, 3.3, 0.36, 0.22),
-                (6.8, 2.1, 0.34, 0.27),
+                (2.0, 1.7, 0.6, 0.0),
+                (3.2, 2.5, 0.52, 0.03),
+                (4.5, 3.2, 0.45, 0.07),
+                (5.7, 3.5, 0.4, 0.12),
+                (6.55, 3.0, 0.36, 0.17),
+                (6.8, 2.0, 0.34, 0.2),
             )
         ):
             aa = a + sweep
@@ -318,7 +334,6 @@ def build():
 
     b.spots["lamp"] = list(head + aim * 1.0)
     b.spots["aim"] = list(aim)
-    b.spots["ties"] = [list(pol(TAU * i / 6 + 0.4, 6.9, -3.2)) for i in range(6)]
     b.spots["pulleys"] = [R, r, z, m.x, m.y]
     b.shine = dict(
         Primary=(0.3, 0.5),

@@ -2,12 +2,13 @@
 faces and boils in its eye, and it treads on the stumps of basalt columns. The axle is x, +x is the outer side, the mech is on top"""
 
 from kit.remake import *  # noqa: F403
+from mathutils.geometry import delaunay_2d_cdt
 from kit.remake import linear
 
 GRADE = "Colossus"
 PAINTS = dict(
-    Primary="#372e32",
-    Secondary="#564549",
+    Primary="#514e4f",
+    Secondary="#64605e",
     Accent="#b8421a",
     Copper="#d8853a",
     Hardware="#19161a",
@@ -32,6 +33,8 @@ def melt(point, _facing):
     a = math.atan2(point.z, point.y) + 1.6 * math.log(r + 0.4)
     n = noise.noise(Vector((math.cos(a) * 2.6, math.sin(a) * 2.6, r * 0.7 + point.x * 0.4)))
     hot = min(1, max(0, 0.5 + 1.1 * n + 0.45 * max(0, (5 - r) / 2.5)))
+    if r < 3.2:  # the melt turns in the eye: dark arms wind through the hot middle
+        hot = min(1, max(0, 0.42 + 0.42 * math.sin(3 * (math.atan2(point.z, point.y) + 2.4 * math.log(r + 0.4))) + 0.3 * max(0, 1.6 - r)))
     low, mid, high = linear("#6c120a"), linear("#e8481a"), linear("#ff8a36")
     if hot < 0.6:
         return tuple(c + (h - c) * hot / 0.6 for c, h in zip(low, mid))
@@ -40,7 +43,7 @@ def melt(point, _facing):
 
 SHADES = {"Glow": melt}
 # The dress of the stone: ten harps, the furrows touch a circle of this radius and run this far apart.
-HARPS, DRAFT, APART = 10, 2.3, 1.55
+HARPS, DRAFT, APART = 7, 2.3, 2.6
 
 
 def W(a, r, x=0):
@@ -61,7 +64,7 @@ def on_side(a, r, x, s):
     return face(W(a, r, x), W(a + math.pi / 2, 1), W(a, 1), Vector((s, 0, 0)))
 
 
-def lands(harp, inner=3.75, outer=8.35, groove=0.17):
+def lands(harp, inner=3.85, outer=9.15, groove=0.18):
     """The flat stone between the furrows of one harp, as outlines of (y, z). Every furrow lies along a line that passes the eye
     at a distance, the way millers cut them."""
     a = TAU * harp / HARPS
@@ -88,7 +91,7 @@ def lands(harp, inner=3.75, outer=8.35, groove=0.17):
     ]
     n = (math.cos(b), math.sin(b))
     pieces, rest = [], outline
-    for k in (1, 2):  # the two short furrows beside the next long one
+    for k in (1,):  # the short furrow beside the next long one
         off = DRAFT + k * APART
         pieces.append(clip(rest, n[0], n[1], -(off + groove)))
         rest = clip(rest, -n[0], -n[1], off - groove)
@@ -98,6 +101,88 @@ def lands(harp, inner=3.75, outer=8.35, groove=0.17):
 
 def area(q):
     return abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(q, q[1:] + q[:1]))) / 2
+
+
+def rough(q, ch, outline, s, d):
+    """One thick land of the millstone: broken, chipped edges and a pecked face with pits in it, on the side s."""
+    # the outline with more points, each moved a little, and here and there a piece knocked out
+    edge = []
+    for u, v in zip(outline, outline[1:] + outline[:1]):
+        u, v = Vector(u), Vector(v)
+        steps = max(1, round((v - u).length / 0.6))
+        edge += [u.lerp(v, i / steps) for i in range(steps)]
+    middle = sum(edge, Vector((0, 0))) / len(edge)
+    for i, at in enumerate(edge):
+        push = 0.16 * noise.noise(Vector((at.x * 1.3, at.y * 1.3, s))) + (d.uniform(0.2, 0.42) if d.random() < 0.07 else 0)
+        edge[i] = at + (middle - at).normalized() * push
+    lip = [at + (middle - at).normalized() * min(0.26, (middle - at).length * 0.4) for at in edge]
+
+    def inside(at, ring):
+        hit = False
+        for u, v in zip(ring, ring[1:] + ring[:1]):
+            if (u.y > at.y) != (v.y > at.y) and at.x < u.x + (v.x - u.x) * (at.y - u.y) / (v.y - u.y):
+                hit = not hit
+        return hit
+
+    def clear(at, ring):
+        return min(
+            (at - u - (v - u) * min(1, max(0, (at - u).dot(v - u) / max((v - u).length_squared, 1e-9)))).length
+            for u, v in zip(ring, ring[1:] + ring[:1])
+        )
+
+    low = Vector((min(p.x for p in lip), min(p.y for p in lip)))
+    high = Vector((max(p.x for p in lip), max(p.y for p in lip)))
+    pits, rims = [], []
+    for _ in range(90):
+        at = Vector((d.uniform(low.x, high.x), d.uniform(low.y, high.y)))
+        r = d.uniform(0.22, 0.58)
+        if len(pits) < 5 and inside(at, lip) and clear(at, lip) > r + 0.1 and all((at - p).length > r + pr + 0.25 for p, pr in pits):
+            pits.append((at, r))
+            rims += [at + Vector((math.cos(TAU * i / 7), math.sin(TAU * i / 7))) * r * d.uniform(0.55, 1.2) for i in range(7)] + [at]
+    dots = []
+    y = low.x
+    while y < high.x:
+        z = low.y
+        while z < high.y:
+            at = Vector((y + d.uniform(-0.28, 0.28), z + d.uniform(-0.28, 0.28)))
+            if inside(at, lip) and clear(at, lip) > 0.35 and all((at - p).length > r + 0.3 for p, r in pits):
+                dots.append(at)
+            z += 0.85
+        y += 0.85
+    points = lip + dots + rims
+    ring = [(i, (i + 1) % len(lip)) for i in range(len(lip))]
+    made, _, faces, origin, _, _ = delaunay_2d_cdt(points, ring, [], 1, 1e-4)
+
+    def height(at):
+        h = 3.66 + 0.3 * noise.noise(Vector((at.x * 0.55, at.y * 0.55, 3 * s))) + 0.3 * noise.noise(Vector((at.x * 1.5, at.y * 1.5, s)))
+        for p, r in pits:
+            if (at - p).length < r * 0.5:
+                h -= 0.42
+        return h
+
+    def place(at, x):
+        return (s * x, at.x * s, at.y)
+
+    # One closed block with shared points, so that every face knows which side is out.
+    bm = q.mesh[ch]
+    top = [bm.verts.new(place(at, height(at))) for at in made]
+    for f in faces:
+        bm.faces.new([top[i] for i in f])
+    # the points of the lip are the ones of the outline given to the triangulation, in the same order
+    found = {o: i for i, orig in enumerate(origin) for o in orig}
+    lips = [top[found[i]] for i in range(len(lip))]
+    mids = [bm.verts.new(place(at, 3.3)) for at in edge]
+    base = [bm.verts.new(place(at, 2.45)) for at in edge]
+    n = len(edge)
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((mids[i], mids[j], lips[j], lips[i]))
+        bm.faces.new((base[i], base[j], mids[j], mids[i]))
+    bm.faces.new(base)
+    # the bottom of each pit, where no light gets
+    for p, r in pits:
+        deep = height(p)
+        spun(q, "Hardware", place(p, deep - 0.08), place(p, deep + 0.04), [(0, r * 0.36), (1, r * 0.22)], 5)
 
 
 def column(q, ch, a, x, r0, r1, wide, turn, tip=0.82):
@@ -142,43 +227,17 @@ def build():
     lathe(w, "Hardware", [(-2.3, 3.2), (-2.3, 9.2), (-1.9, 9.45), (1.9, 9.45), (2.3, 9.2), (2.3, 3.2)], 60)
     lathe(lava, "Glow", [(-2.45, 9.3), (-2.45, 9.62), (2.45, 9.62), (2.45, 9.3)], 72)
     for s in (1, -1):
-        lathe(lava, "Glow", [(s * 2.28, 3.4), *((s * 2.55, r) for r in (3.45, 4.5, 5.6, 6.7, 7.8, 8.75)), (s * 2.28, 8.8)], 60)
-        # the dressed face: ten harps of stone with lava running between them
+        lathe(lava, "Glow", [(s * 2.28, 3.4), *((s * 2.62, r) for r in (3.45, 4.5, 5.6, 6.7, 7.8, 9.15)), (s * 2.28, 9.2)], 60)
+        # the dressed face: eight harps of thick rough stone with lava running deep between them
         for h in range(HARPS):
             for k, outline in enumerate(lands(h)):
-                if area(outline) < 0.45:
-                    continue
-                cy, cz = (sum(c[i] for c in outline) / len(outline) for i in (0, 1))
-                thick = 3.22 + 0.16 * ((h + k) % 3) / 2
-                ring_at = lambda x, sh, s=s: [(s * x, (cy + (y - cy) * sh) * s, cz + (z - cz) * sh) for y, z in outline]
-                w.loft(
-                    "Secondary" if (h + k) % 3 == 1 else "Primary",
-                    FLAT,
-                    [ring_at(2.45, 1.0), ring_at(thick - 0.18, 0.985), ring_at(thick, 0.9)],
-                )
-                for _ in range(5):  # the pores of basalt
-                    u, v = d.uniform(0.15, 0.85), d.randrange(len(outline))
-                    y, z = cy + (outline[v][0] - cy) * u * 0.8, cz + (outline[v][1] - cz) * u * 0.8
-                    r = d.uniform(0.09, 0.2)
-                    spun(w, "Hardware", (s * (thick - 0.05), y * s, z), (s * (thick + 0.035), y * s, z), [(0, r), (1, r * 0.85)], 7)
-        # the iron hoop round the face, bolted, with a clamp where its ends meet
-        lathe(w, "Detail", [(s * 2.5, 8.55), (s * 3.45, 8.65), (s * 3.62, 8.95), (s * 3.62, 9.6), (s * 3.3, 9.85), (s * 2.5, 9.8)], 80)
-        for i in range(20):
-            a = TAU * i / 20 + 0.08
-            w.bolt(on_side(a, 9.22, s * 3.6, s), 0, 0, 0, 0.27 if s > 0 else 0.18, "Copper")
-        for i in range(4):
-            a = TAU * i / 4 + 0.6
-            lathe(
-                w,
-                "Accent",
-                [(s * 2.6, 8.35), (s * 3.75, 8.45), (s * 3.92, 8.8), (s * 3.92, 9.85), (s * 3.45, 10.1), (s * 2.6, 10.0)],
-                5,
-                a - 0.12,
-                a + 0.12,
-            )
-            for k in (-0.06, 0.06):
-                if s > 0:
-                    w.bolt(on_side(a + k, 9.2, s * 3.9, s), 0, 0, 0, 0.3, "Detail")
+                if area(outline) >= 0.7:
+                    rough(w, "Secondary" if (h + k) % 3 == 1 else "Primary", outline, s, d)
+        # one iron band round the rim, strapped where its ends meet
+        lathe(w, "Detail", [(s * 2.5, 9.15), (s * 3.55, 9.2), (s * 3.75, 9.4), (s * 3.75, 9.75), (s * 3.45, 9.95), (s * 2.5, 9.9)], 80)
+        for i in range(12):
+            a = TAU * i / 12 + 0.08
+            w.bolt(on_side(a, 9.55, s * 3.73, s), 0, 0, 0, 0.24 if s > 0 else 0.18, "Copper")
         # lava that welled over the hoop and set: a crust of black lumps with a hot tongue under each
         for a0, n in ((1.75, 12), (4.35, 9), (5.75, 5)):
             for i in range(n):
@@ -198,23 +257,23 @@ def build():
                     d.uniform(0, 1),
                     (d.uniform(-0.5, 0.5), d.uniform(-0.5, 0.5)) if s > 0 else (0, 0),
                 )
-            pipe(lava, "Glow", [W(a0 + (i - n / 2) * 0.064, 8.55 + 0.1 * math.sin(i * 1.3), s * 3.66) for i in range(n)], 0.11, 6, 3)
+            pipe(lava, "Glow", [W(a0 + (i - n / 2) * 0.064, 8.9 + 0.1 * math.sin(i * 1.3), s * 3.66) for i in range(n)], 0.11, 6, 3)
         # the collar of the eye: keyed stones round the throat
         for i in range(12):
             a = TAU * i / 12
             lathe(
                 w,
                 "Secondary" if i % 2 else "Primary",
-                [(s * 2.4, 3.05), (s * 3.5, 3.15), (s * 3.72, 3.4), (s * 3.6, 3.95), (s * 2.4, 4.1)],
+                [(s * 2.4, 3.05), (s * 3.75, 3.15), (s * 4.02, 3.4), (s * 3.85, 4.0), (s * 2.4, 4.15)],
                 3,
                 a + 0.025,
                 a + TAU / 12 - 0.025,
             )
-        lathe(w, "Copper", [(s * 3.3, 2.85), (s * 3.75, 2.92), (s * 3.75, 3.15), (s * 3.3, 3.2)], 48)
+        lathe(w, "Copper", [(s * 3.6, 2.85), (s * 4.08, 2.92), (s * 4.08, 3.15), (s * 3.6, 3.2)], 48)
         # the rynd: the iron cross that bridges the eye and takes the spindle
         for i in range(4):
             a = TAU * i / 4 + 0.35
-            f = face(W(a, 0, s * 3.45), W(a + math.pi / 2, 1), W(a, 1), Vector((s, 0, 0)))
+            f = face(W(a, 0, s * 3.8), W(a + math.pi / 2, 1), W(a, 1), Vector((s, 0, 0)))
             w.slab(
                 "Detail",
                 f,
@@ -222,13 +281,20 @@ def build():
                 0.55,
                 0.14,
             )
-            w.bolt(on_side(a, 3.25, s * 3.98, s), 0, 0, 0, 0.27 if s > 0 else 0.18, "Copper")
-        spun(w, "Detail", (s * 3.3, 0, 0), (s * 4.3, 0, 0), [(0, 1.45), (0.55, 1.4), (0.6, 1.1), (1, 0.95)], 8)
-        spun(w, "Copper", (s * 4.2, 0, 0), (s * 4.75, 0, 0), [(0, 0.7), (0.6, 0.65), (1, 0.4)], 12)
+            w.bolt(on_side(a, 3.25, s * 4.33, s), 0, 0, 0, 0.27 if s > 0 else 0.18, "Copper")
+        spun(w, "Detail", (s * 3.6, 0, 0), (s * 4.55, 0, 0), [(0, 1.45), (0.55, 1.4), (0.6, 1.1), (1, 0.95)], 8)
+        spun(w, "Copper", (s * 4.45, 0, 0), (s * 4.95, 0, 0), [(0, 0.7), (0.6, 0.65), (1, 0.4)], 12)
     # the throat of the eye, where the melt boils
     eye = b.node("eye", (0, 0, 0), None, 0)
     for s in (1, -1):
-        spun(eye, "Glow", (s * 1.6, 0, 0), (s * 2.75, 0, 0), [(0, 3.15), (0.7, 3.15), (0.85, 2.4), (0.93, 1.6), (1, 0.6)], 48)
+        spun(
+            eye,
+            "Glow",
+            (s * 1.6, 0, 0),
+            (s * 2.75, 0, 0),
+            [(0, 3.15), (0.7, 3.15), (0.76, 2.9), (0.81, 2.6), (0.85, 2.3), (0.89, 1.95), (0.93, 1.6), (0.965, 1.1), (1, 0.6)],
+            48,
+        )
     # the tread: three rows of basalt column stumps, no two as high as each other
     for row, x in enumerate((-2.05, 0.0, 2.05)):
         for i in range(22):
@@ -260,8 +326,8 @@ def build():
     fork(p, d)
     b.spots["eye"] = [2.8, 0, 0]
     b.shine = dict(
-        Primary=(0.1, 0.62),
-        Secondary=(0.1, 0.55),
+        Primary=(0, 0.85),
+        Secondary=(0, 0.8),
         Accent=(0.6, 0.42),
         Copper=(0.95, 0.28),
         Hardware=(0.2, 0.7),

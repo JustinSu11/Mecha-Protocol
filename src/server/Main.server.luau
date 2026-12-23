@@ -3,6 +3,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 print(`{GameConfig.GameName} server started`)
 
+-- Before anyone can open a crate.
+if workspace:GetAttribute("HoldPartsWithoutModel") == true then
+	local HeldParts = require(ReplicatedStorage.Shared.HeldParts)
+	local PartBlock = require(ReplicatedStorage.Shared.PartBlock)
+	workspace:SetAttribute("HeldParts", HeldParts.write(PartBlock.hasModel))
+end
+
 require(script.Parent.PlayerData).start()
 -- In every place and before anything else, because Roblox counts purchases that nothing answers as handed out.
 require(script.Parent.LimitedShop).start()

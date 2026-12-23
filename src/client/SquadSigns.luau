@@ -17,6 +17,7 @@ local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 local Wheel = require(script.Parent:WaitForChild("Wheel"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local SquadSigns = {}
 
@@ -184,6 +185,7 @@ end
 -- The player's own sign is on the screen itself. In the world, their own hand, head and name would cover it.
 local function makeOwnSign(playerGui: Instance): (have: number?, places: number?, isPhone: boolean) -> ()
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = "OwnSquadSign"
 	gui.ResetOnSpawn = false
 	gui.Parent = playerGui
@@ -208,12 +210,18 @@ local function makeOwnSign(playerGui: Instance): (have: number?, places: number?
 			frame, holder, shows = made, made, now
 		end
 		local blockers = controls(gui.AbsolutePosition)
-		local screen = gui.AbsoluteSize
+		local scale = TvScale.now()
+		for _, box in blockers do
+			box.x, box.y, box.width, box.height = box.x / scale, box.y / scale, box.width / scale, box.height / scale
+		end
+		local screen = TvScale.size(gui)
 		local isLow = isPhone and screen.X > screen.Y
 		local lines = matchLines(playerGui)
 		if lines then
 			lines.x -= gui.AbsolutePosition.X
 			lines.y -= gui.AbsolutePosition.Y
+			lines.x, lines.y = lines.x / scale, lines.y / scale
+			lines.width, lines.height = lines.width / scale, lines.height / scale
 		end
 		local home = SignPlace.own(screen, lines, isLow, size)
 		if frame then
@@ -225,6 +233,7 @@ end
 -- The bar at the bottom: a countdown with a button to stay, or only a message. Returns what to call to change it.
 local function makeBar(playerGui: Instance): (name: string?, ends: number?, message: string?) -> ()
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = "SquadRide"
 	gui.ResetOnSpawn = false
 	-- In front of an open wheel, which catches every click below it. Nobody could press Stay otherwise.
@@ -261,7 +270,7 @@ local function makeBar(playerGui: Instance): (name: string?, ends: number?, mess
 	end)
 
 	local function place()
-		local isPhone = gui.AbsoluteSize.Y < PHONE_HEIGHT
+		local isPhone = TvScale.size(gui).Y < PHONE_HEIGHT
 		local isRide = endsAt ~= nil
 		local round, edge = if isPhone then 40 else 54, if isPhone then 8 else 14
 		local left = if isRide then edge * 2 + round else edge

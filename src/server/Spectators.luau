@@ -9,6 +9,9 @@ local Spectators = {}
 
 -- Seconds between checks for mechs that are gone.
 local TICK = 0.25
+-- How long someone is held still at their dock after watching, in seconds, how often they are brought there again if
+-- it didn't work, and how far from it counts as there, in studs.
+local HOLD, HOME_TRIES, NEAR_HOME = 0.5, 4, 40
 
 -- The seat each spectator sits in.
 local seats: { [Player]: Seat } = {}
@@ -42,6 +45,42 @@ local function anchor(player: Player, anchored: boolean)
 	if body and body:IsA("BasePart") then
 		body.Anchored = anchored
 	end
+end
+
+-- Without the seat itself, a pilot can stay half seated and unable to walk.
+local function standUp(player: Player)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.Sit = false
+	end
+end
+
+local function isHome(player: Player): boolean
+	local character = player.Character
+	local body = character and character:FindFirstChild("HumanoidRootPart")
+	local rig = Docks.rigPosition(player)
+	return not rig or not body or not body:IsA("BasePart") or (body.Position - rig).Magnitude < NEAR_HOME
+end
+
+-- Brings someone from a seat back to their dock. Their own device moves their pilot, and it can undo a move from the
+-- server that comes right as they get up. Held still, the server decides, and then it looks whether it worked.
+local function goHome(player: Player)
+	for _ = 1, HOME_TRIES do
+		anchor(player, true)
+		Docks.bringHome(player)
+		task.wait(HOLD)
+		if not player.Parent or Docks.piloted(player) or seats[player] then
+			return
+		end
+		anchor(player, false)
+		standUp(player)
+		task.wait(HOLD)
+		if isHome(player) or Docks.piloted(player) or seats[player] then
+			return
+		end
+	end
+	warn(`{player.UserId} couldn't be brought back from the seats`)
 end
 
 local function takeOffHeadset(player: Player)
@@ -90,12 +129,13 @@ local function watchSeat(seat: Seat)
 			seats[left] = nil
 			left:SetAttribute("Watching", nil)
 			left.ReplicationFocus = nil
-			anchor(left, false)
 			takeOffHeadset(left)
 			if visiting[left] then
 				visiting[left] = nil
 				-- Roblox moves them out of the seat first.
-				task.defer(Docks.bringHome, left)
+				task.defer(goHome, left)
+			else
+				anchor(left, false)
 			end
 		end
 		local humanoid = seat.Occupant

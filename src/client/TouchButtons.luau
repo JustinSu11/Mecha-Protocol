@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local FirstFight = require(Shared:WaitForChild("FirstFight"))
 local TouchLayout = require(Shared:WaitForChild("TouchLayout"))
@@ -31,20 +32,20 @@ local area = Instance.new("Frame")
 
 -- What there is around the frame of the buttons.
 local function roomAround(frame: GuiObject, camera: Camera): TouchLayout.Room
-	local corner = frame.AbsolutePosition
+	local corner = TvScale.at(frame.AbsolutePosition)
 	local screen = frame:FindFirstAncestorWhichIsA("ScreenGui")
-	local top = if screen then screen.AbsolutePosition.Y else 0
-	local height = if screen then screen.AbsoluteSize.Y else camera.ViewportSize.Y
+	local top = if screen then TvScale.at(screen.AbsolutePosition).Y else 0
+	local height = if screen then TvScale.size(screen).Y else TvScale.at(camera.ViewportSize).Y
 	local playerGui = Players.LocalPlayer:FindFirstChildWhichIsA("PlayerGui")
 	local jump = playerGui and playerGui:FindFirstChild("JumpButton", true)
 	local spot: TouchLayout.Jump? = nil
 	if jump and jump:IsA("GuiObject") and jump.AbsoluteSize.X > 0 then
 		jump:AddTag(Ui.CONTROL)
-		local at = jump.AbsolutePosition - corner
-		spot = { x = at.X, y = at.Y, size = jump.AbsoluteSize.Y }
+		local at = TvScale.at(jump.AbsolutePosition) - corner
+		spot = { x = at.X, y = at.Y, size = TvScale.size(jump).Y }
 	end
 	return {
-		width = camera.ViewportSize.X - corner.X,
+		width = TvScale.at(camera.ViewportSize).X - corner.X,
 		top = top - corner.Y,
 		bottom = top + height - corner.Y,
 		jump = spot,
@@ -100,6 +101,7 @@ end
 -- Makes the screen for the buttons with the first one, and follows everything that shows or moves them.
 local function open(): ScreenGui
 	local made = Instance.new("ScreenGui")
+	TvScale.fit(made)
 	made.Name = "PilotButtons"
 	made.ResetOnSpawn = false
 	area.BackgroundTransparency = 1
@@ -168,14 +170,14 @@ local function addButton(name: string, title: string, handler: Handler)
 	image.Parent = area
 end
 
--- Where the buttons are now, in pixels from `corner`. Empty while the player isn't on touch.
+-- Where the buttons are now, in offset pixels from `corner`, which is in screen pixels. Empty while the player isn't on touch.
 function TouchButtons.boxes(corner: Vector2): { FirstFight.Box }
 	local boxes: { FirstFight.Box } = {}
 	if not gui or not gui.Enabled then
 		return boxes
 	end
 	for _, button in buttons do
-		local at, size = button.image.AbsolutePosition - corner, button.image.AbsoluteSize
+		local at, size = TvScale.at(button.image.AbsolutePosition - corner), TvScale.size(button.image)
 		table.insert(boxes, { left = at.X, right = at.X + size.X, top = at.Y, bottom = at.Y + size.Y })
 	end
 	return boxes

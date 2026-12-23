@@ -8,6 +8,7 @@ local UserInputService = game:GetService("UserInputService")
 local FirstFight = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("FirstFight"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local Guide = {}
@@ -89,7 +90,13 @@ end
 local function readBoxes(corner: Vector2): { FirstFight.Box }
 	local boxes: { FirstFight.Box } = {}
 	if covered then
-		table.insert(boxes, covered)
+		local scale = TvScale.now()
+		table.insert(boxes, {
+			left = covered.left / scale,
+			right = covered.right / scale,
+			top = covered.top / scale,
+			bottom = covered.bottom / scale,
+		})
 	end
 	local items = CollectionService:GetTagged(Ui.CONTROL)
 	-- Roblox's own thumbstick, as big as it looks. The area around it that takes touches is much bigger.
@@ -101,7 +108,7 @@ local function readBoxes(corner: Vector2): { FirstFight.Box }
 	end
 	for _, item in items do
 		if item:IsA("GuiObject") and isShown(item) then
-			local at, size = item.AbsolutePosition - corner, item.AbsoluteSize
+			local at, size = TvScale.at(item.AbsolutePosition - corner), TvScale.size(item)
 			table.insert(boxes, { left = at.X, right = at.X + size.X, top = at.Y, bottom = at.Y + size.Y })
 		end
 	end
@@ -123,6 +130,7 @@ end
 function Guide.start()
 	local player = Players.LocalPlayer
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = "GuideMarker"
 	gui.ResetOnSpawn = false
 	local marker = Instance.new("Frame")
@@ -143,8 +151,9 @@ function Guide.start()
 		end
 		local above = if player:GetAttribute("Guide") == "Walk" then ABOVE_CORNER else ABOVE
 		-- Both leave out the bar at the top of the screen.
-		local seen, screen = camera:WorldToScreenPoint(at + Vector3.yAxis * above), gui.AbsoluteSize
-		local x, y = FirstFight.markerAt(seen.X, seen.Y, seen.Z, screen.X, screen.Y, readBoxes(gui.AbsolutePosition))
+		local seen, screen = camera:WorldToScreenPoint(at + Vector3.yAxis * above), TvScale.size(gui)
+		local spot = TvScale.at(Vector2.new(seen.X, seen.Y))
+		local x, y = FirstFight.markerAt(spot.X, spot.Y, seen.Z, screen.X, screen.Y, readBoxes(gui.AbsolutePosition))
 		marker.Position = UDim2.fromOffset(x, y)
 		marker.Visible = true
 	end)

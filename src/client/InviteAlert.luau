@@ -4,8 +4,10 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local EdgeColumn = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EdgeColumn"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 local Wheel = require(script.Parent:WaitForChild("Wheel"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local InviteAlert = {}
 
@@ -32,6 +34,7 @@ local ORDER, ORDER_OVER_WHEEL = 2, 6
 -- The screen's name, the color of its stripe and what the yes button says.
 function InviteAlert.create(guiName: string, color: Color3, yes: string): Alert
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = guiName
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = ORDER
@@ -64,20 +67,21 @@ function InviteAlert.create(guiName: string, color: Color3, yes: string): Alert
 	ShopUi.tint(join, "Main")
 	for _, button in { no, join } do
 		button:AddTag(ShopUi.CONTROL)
+		Pad.addMenu(button)
 	end
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
 	local above = 0
 	local function place()
-		local isShort = gui.AbsoluteSize.Y < SHORT
+		local isShort = TvScale.size(gui).Y < SHORT
 		local width, pad = if isShort then 230 else 320, if isShort then 9 else 14
-		local height = gui.AbsoluteSize.Y
+		local height = TvScale.size(gui).Y
 		-- Below the Leaderboard button, or on a phone on its side below the orange plate at the top.
 		card.Position = UDim2.new(
 			1,
 			-16,
 			0,
-			math.max(EdgeColumn.topRight(gui.AbsoluteSize.X, height) + (if isShort then 24 else 52), above + GAP)
+			math.max(EdgeColumn.topRight(TvScale.size(gui).X, height) + (if isShort then 24 else 52), above + GAP)
 		)
 		card.Size = UDim2.fromOffset(width, if isShort then 90 else 116)
 		from.TextSize, name.TextSize = if isShort then 12 else 14, if isShort then 15 else 19

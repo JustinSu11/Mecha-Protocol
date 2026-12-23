@@ -16,9 +16,11 @@ local BuyButton = require(script.Parent:WaitForChild("BuyButton"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local OfferCard = require(script.Parent:WaitForChild("OfferCard"))
 local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local SeasonScreen = {}
 
@@ -220,6 +222,7 @@ function SeasonScreen.start()
 	ends.TextXAlignment = Enum.TextXAlignment.Right
 
 	local tracks = Instance.new("ScrollingFrame")
+	tracks.Selectable = false
 	tracks.BackgroundTransparency = 1
 	tracks.BorderSizePixel = 0
 	tracks.ScrollingDirection = Enum.ScrollingDirection.Y
@@ -230,6 +233,7 @@ function SeasonScreen.start()
 	names.BackgroundTransparency = 1
 	names.Parent = tracks
 	local track = Instance.new("ScrollingFrame")
+	track.Selectable = false
 	track.BackgroundTransparency = 1
 	track.BorderSizePixel = 0
 	track.ScrollingDirection = Enum.ScrollingDirection.X
@@ -323,7 +327,7 @@ function SeasonScreen.start()
 	end
 
 	local function place()
-		local whole = menu.window.body.AbsoluteSize.Y
+		local whole = TvScale.size(menu.window.body).Y
 		local isShort = whole < SHORT
 		local around = if isShort then LOW_EDGE else EDGE
 		page.Position = UDim2.fromOffset(EDGE, around)
@@ -444,7 +448,7 @@ function SeasonScreen.start()
 	local function inView(): (number, number)
 		local wide = COLUMN + GAP
 		local first = track.CanvasPosition.X // wide + 1
-		local last = math.ceil((track.CanvasPosition.X + track.AbsoluteWindowSize.X) / wide)
+		local last = math.ceil((track.CanvasPosition.X + track.AbsoluteWindowSize.X / TvScale.now()) / wide)
 		return first, math.clamp(math.min(last, Season.LEVELS) - first + 1, 0, MOST_LIT)
 	end
 	-- What is hidden until its turn comes, so a scroll in between can't leave anything out.
@@ -519,7 +523,7 @@ function SeasonScreen.start()
 		-- Starts a little before the level the player is on.
 		track.CanvasPosition = Vector2.new(math.max(0, held("SeasonLevel") - 3) * (COLUMN + GAP), 0)
 	end)
-	menu.close.Activated:Connect(function()
+	Pad.onBack(menu.close, function()
 		menu.hide()
 	end)
 	while true do

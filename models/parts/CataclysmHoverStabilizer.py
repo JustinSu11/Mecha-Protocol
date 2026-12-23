@@ -1,38 +1,39 @@
-"""Cataclysm hover stabilizer, "Eye of the Storm" (Hurricane). A ball of perfectly still water lies level in the eye of a machine
-storm: a waterspout of turbine blades spins under it, four armored storm arms wheel around it and torn vanes circle loose"""
+"""Cataclysm hover stabilizer, "Eye of the Storm" (Hurricane). A deep rippled ball of water held in an open cradle, inside two heavy
+vane rings that turn against each other: weather fins below, wind cups above, and a ring of rain between them"""
 
 from kit.remake import *  # noqa: F403
 
 GRADE = "Cataclysm"
 PAINTS = dict(
-    Primary="#1b5f99",
-    Secondary="#132b48",
-    Accent="#d98a42",
-    Hardware="#16191f",
-    Detail="#c3ced6",
+    Primary="#1668b8",
+    Secondary="#14305a",
+    Accent="#e09142",
+    Hardware="#171a22",
+    Detail="#c9d4dc",
     Ivory="#e8f2f4",
-    Gold="#e9b646",
+    Gold="#eeb845",
+    Foam="#bdf4ff",
 )
 MESHES = {
-    "Primary.HaloA": [("storm*", None)],
-    "Secondary.HaloB": [("loose*", None)],
-    "Secondary": [("*", ("Primary", "Secondary", "Ivory"))],
-    "Accent": [("*", ("Accent", "Gold", "Detail"))],
+    "Primary.HaloA": [("fins*", None)],
+    "Secondary.HaloB": [("cups*", None)],
+    "Glow.LawA": [("rain*", None)],
+    "Accent": [("*", ("Accent", "Gold", "Detail", "Ivory", "Primary", "Secondary"))],
     "Hardware": [("*", ("Hardware",))],
     "Glow": [("*", ("Glow",))],
 }
-GLOW = "#86eaff"
+GLOW = "#8ff0ff"
 PLAIN = 9000
-# The middle of the water ball.
-EYE = Vector((0, 0, 1.75))
-ARMS, LOOSE = 4, 4
+# The middle of the water ball and how big it is.
+EYE, R = Vector((0, 0, 0.55)), 3.3
 
 
 def P2(a, r, z=0.0):
     return Vector((math.cos(a) * r, math.sin(a) * r, z))
 
 
-def zt(q, ch, prof, n=48, turn=0.0):
+def zt(q, ch, prof, n=64, turn=0.0):
+    """A lathed ring around the mount axis from (z, r) points."""
     q.loft(
         ch,
         FLAT,
@@ -41,20 +42,18 @@ def zt(q, ch, prof, n=48, turn=0.0):
     )
 
 
-def plate(q, ch, rows):
-    """A thick armor plate from rows of (inner top, outer top) points."""
-    rings = []
-    for a, b, thick in rows:
-        n = Vector((0, 0, thick))
-        d = (b - a).normalized() * min(0.14, thick * 0.4)
-        rings.append([tuple(v) for v in (a - n / 2 + d, b - n / 2 - d, b, b + n / 2 - d, a + n / 2 + d, a)])
-    q.loft(ch, FLAT, rings)
-
-
-def arm(u, k=0):
-    """The middle line of a storm arm: it winds outwards and climbs like the rim of a whirlpool."""
-    a = TAU * k / ARMS + u * 2.5
-    return a, 2.55 + 2.55 * u**0.8, -0.85 + 2.0 * u**1.5
+def vane_ring(q, z, deck, trim_, way):
+    """A heavy ring with a toothed edge and short turbine vanes all around, tipped so that they would be pushed `way`."""
+    zt(q, deck, [(z - 0.42, 3.85), (z - 0.42, 4.45), (z - 0.2, 4.65), (z + 0.2, 4.65), (z + 0.42, 4.45), (z + 0.42, 3.85)])
+    for k in (-0.44, 0.44):
+        zt(q, trim_, [(z + k - 0.08, 3.95), (z + k - 0.08, 4.45), (z + k + 0.08, 4.45), (z + k + 0.08, 3.95)])
+    for i in range(20):
+        a = TAU * i / 20
+        e, t = P2(a, 1), P2(a + math.pi / 2, 1)
+        lean = (t * way + Vector((0, 0, 0.85))).normalized()
+        o = e * 4.85 + Vector((0, 0, z))
+        q.slab("Detail", face(o, lean, e, lean.cross(e)), [(-0.62, -0.3), (0.62, -0.3), (0.42, 0.42), (-0.2, 0.55)], 0.16, 0.04)
+        q.bolt(face(e * 4.25 + Vector((0, 0, z + 0.5)), e, t, Z), 0, 0, 0, 0.13)
 
 
 def build():
@@ -62,139 +61,108 @@ def build():
     b.round = (0, 1)
     p = b.main
     trim = b.node("trim", ornament=True)
-    # the foot: a round storm drain plate with a grate and six anchor lugs
-    zt(p, "Hardware", [(-6, 0.3), (-6, 4.0), (-5.6, 4.25), (-5.3, 3.9), (-5.3, 0.3)])
-    zt(p, "Accent", [(-5.35, 3.2), (-5.35, 3.75), (-5.05, 3.6), (-5.05, 3.2)])
-    for i in range(6):
-        a = TAU * i / 6
-        e, t = P2(a, 1), P2(a + math.pi / 2, 1)
-        p.slab(
-            "Secondary", frame(e * 3.7 + Vector((0, 0, -6)), e, t), [(0, -0.9), (1.0, -0.65), (1.35, 0), (1.0, 0.65), (0, 0.9)], 0.75, 0.18
-        )
-        p.bolt(frame(e * 4.45 + Vector((0, 0, -5.26)), X, Y), 0, 0, 0, 0.36)
-    for i in range(24):
-        a = TAU * i / 24
-        p.slab("Detail", frame(P2(a, 1.6, -5.32), P2(a, 1), P2(a + math.pi / 2, 1)), box(0, -0.11, 1.55, 0.11), 0.14, 0.03)
-    # the still core of the spout: a column with light slits
-    zt(p, "Secondary", [(-5.35, 0.2), (-5.35, 1.45), (-4.6, 0.85), (-1.6, 0.7), (-0.7, 1.5), (-0.55, 0.2)], 32)
-    for z in (-4.3, -3.2, -2.1):
-        zt(p, "Gold", [(z - 0.14, 0.6), (z - 0.14, 1.02), (z + 0.14, 1.02), (z + 0.14, 0.6)], 32)
-    g = b.node("slits", (0, 0, 0))
-    for i in range(6):
-        a = TAU * i / 6 + 0.2
-        for z0, z1 in ((-4.05, -3.45), (-2.95, -2.35), (-1.9, -1.4)):
-            pipe(g, "Glow", [P2(a, 0.8, z0), P2(a, 0.8, z1)], 0.13, 8, 1)
-    # three buttresses carry the cup of the eye
-    for i in range(3):
-        a = TAU * i / 3 + math.pi / 2
-        e, t = P2(a, 1), P2(a + math.pi / 2, 1)
-        V_ = lambda r, z: e * r + Vector((0, 0, z))
-        p.bent(
-            "Secondary",
-            [V_(3.5, -5.3), V_(4.35, -4.2), V_(4.2, -2.6), V_(3.0, -1.35), V_(2.0, -0.75)],
-            [1.45, 1.05, 0.9, 0.85, 0.9],
-            0.7,
-            t,
-            0.18,
-        )
-        p.bent("Ivory", [V_(4.75, -4.3), V_(4.6, -2.7), V_(3.35, -1.2)], [0.45, 0.4, 0.35], 0.22, t, 0.06)
-        p.piston(V_(2.4, -4.9), V_(3.85, -2.9), 0.32, 0.42)
-        for r, z in ((4.72, -4.15), (4.5, -2.7)):
-            f = face(V_(r + 0.12, z), t, Z, e)
-            p.bolt(f, 0.3, 0, 0, 0.2)
-            p.bolt(f, -0.3, 0, 0, 0.2)
-        spun(p, "Accent", V_(3.55, -5.0) - t * 0.95, V_(3.55, -5.0) + t * 0.95, ring(0, 0.45, 1.9, 0.12), 14)
-    # the cup: a copper ring with a seal that the water lies in, and three small pads
-    zt(p, "Accent", [(-0.95, 1.5), (-0.95, 2.15), (-0.7, 2.4), (-0.35, 2.3), (-0.3, 1.9), (-0.55, 1.5)])
-    zt(p, "Hardware", [(-0.45, 1.55), (-0.45, 2.05), (-0.15, 2.0), (-0.15, 1.6)])
-    for i in range(16):
-        a = TAU * i / 16
+    # the collar: short and thick, a storm drain with copper bands, ribs and bolts
+    zt(p, "Hardware", [(-6, 0.4), (-6, 3.4), (-5.7, 3.6), (-4.6, 3.3), (-4.15, 2.6), (-4.15, 0.4)])
+    for z, r in ((-5.6, 3.72), (-4.6, 3.45)):
+        zt(p, "Accent", [(z - 0.15, r - 0.45), (z - 0.15, r), (z, r + 0.12), (z + 0.15, r), (z + 0.15, r - 0.45)])
+    for i in range(12):
+        a = TAU * i / 12
+        arc(p, "Secondary", FLAT, 3.15, 3.82, a - 0.15, a + 0.15, -5.42, -4.78, 0.13, 3)
         e = P2(a, 1)
-        trim.bolt(face(e * 2.36 + Vector((0, 0, -0.62)), P2(a + math.pi / 2, 1), Z, e), 0, 0, 0, 0.14)
+        p.bolt(face(e * 3.84 + Vector((0, 0, -5.1)), P2(a + math.pi / 2, 1), Z, e), 0, 0, 0, 0.22)
+    # the cup under the water, and three claws that hug the ball and carry the rollers the rings run on
+    zt(p, "Accent", [(-4.2, 0.4), (-4.2, 1.5), (-3.2, 2.0), (-2.5, 2.35), (-2.3, 2.1), (-2.9, 1.4), (-3.0, 0.4)])
+    for i in range(3):
+        a = TAU * i / 3 + 0.5
+        e, t = P2(a, 1), P2(a + math.pi / 2, 1)
+        v = lambda r, z: e * r + Vector((0, 0, z))
+        path = [v(2.4, -4.5), v(3.5, -3.2), v(3.72, -1.2), v(3.68, 1.0), v(3.1, 3.1), v(1.9, 4.15)]
+        p.bent("Hardware", path, [1.2, 0.95, 0.75, 0.7, 0.75, 0.55], 0.45, t, 0.12)
+        p.bent("Accent", [c + e * 0.28 for c in path], [0.28] * 6, 0.16, t, 0.04)
+        for z in (-1.0, 2.1):
+            spun(p, "Gold", v(3.55, z) - t * 0.6, v(3.55, z) + t * 0.6, ring(0, 0.46, 1.2, 0.1), 16)
+        p.piston(v(2.0, -4.35), v(3.5, -2.3), 0.24, 0.32)
+        spun(p, "Gold", v(1.9, 3.95), v(1.9, 4.45), [(0, 0.45), (0.6, 0.4), (1, 0.12)], 12)
+    # the water: a deep ball, its skin lifted in ripples
     w = b.node("water", (0, 0, 0))
-    bmesh.ops.create_icosphere(w.mesh["Glow"], subdivisions=4, radius=2.4, matrix=Matrix.Translation(EYE))
-    # the spinning storm: a spout of twisted blades between toothed rings
-    s = b.node("storm", (0, 0, 0))
-    for k in range(7):
-        pts, wide, widths = [], [], []
-        for i in range(9):
-            u = i / 8
-            a = TAU * k / 7 + u * 2.3
-            r = 1.35 + 1.55 * u**1.6
-            pts.append(P2(a, r, -4.75 + 3.3 * u))
-            wide.append(P2(a, 1, 0.25))
-            widths.append(0.65 + 0.85 * math.sin(math.pi * (0.15 + 0.75 * u)))
-        s.bent("Primary" if k % 2 else "Ivory", pts, widths, 0.2, wide, 0.05)
-        pipe(s, "Accent", [p_ + Vector(w_).normalized() * (d * 0.5) for p_, w_, d in zip(pts, wide, widths)], 0.11, 6, 2)
-    for z, r in ((-4.55, 1.75), (-3.0, 2.1), (-1.55, 3.05)):
-        zt(s, "Hardware", [(z - 0.2, r - 0.25), (z - 0.2, r + 0.12), (z + 0.2, r + 0.12), (z + 0.2, r - 0.25)])
-        zt(s, "Gold", [(z - 0.05, r), (z - 0.05, r + 0.22), (z + 0.05, r + 0.22), (z + 0.05, r)])
-    # the four storm arms: overlapping plates with a white leading edge, a copper spine and vent slats
-    for k in range(ARMS):
-        for j, (u0, u1) in enumerate(((0.0, 0.3), (0.25, 0.55), (0.5, 0.78), (0.73, 1.0))):
-
-            def rows(inner, outer, lift, th):
-                out = []
-                for i in range(6):
-                    u = u0 + (u1 - u0) * i / 5
-                    a, r, z = arm(u, k)
-                    wd = 1.55 * (1 - 0.72 * u) + 0.2
-                    a1 = a - 0.1
-                    out.append(
-                        (
-                            P2(a, r + wd * inner, z + lift + wd * inner * 0.35 + j * 0.07),
-                            P2(a1, r + wd * outer, z + lift + wd * outer * 0.35 + j * 0.07),
-                            th,
-                        )
-                    )
-                return out
-
-            plate(s, "Primary" if j % 2 == 0 else "Secondary", rows(-0.55, 0.5, 0, 0.34))
-            plate(s, "Ivory", rows(0.34, 0.62, 0.14, 0.26))
-            plate(s, "Secondary" if j % 2 == 0 else "Primary", rows(-0.28, 0.12, 0.24, 0.2))
-            for u in (u0 + 0.06, u1 - 0.08):
-                a, r, z = arm(u, k)
-                s.rivet(frame(P2(a, r - 0.12, z + 0.33 + j * 0.07), X, Y), 0, 0, 0, 0.17)
-        pipe(
-            s,
-            "Accent",
-            [P2(a, r - (1.55 * (1 - 0.72 * u) + 0.2) * 0.55, z - 0.02) for u in [i / 14 for i in range(15)] for a, r, z in [arm(u, k)]],
-            0.14,
-            8,
-            2,
+    made = bmesh.new()
+    bmesh.ops.create_icosphere(made, subdivisions=6, radius=R)
+    for v in made.verts:
+        d = v.co.normalized()
+        wave = 0.09 * math.sin(d.z * 17 + 2.5 * math.sin(d.x * 4 + d.y * 3)) + 0.11 * noise.noise(d * 3.1)
+        v.co = EYE + d * (R + wave)
+    mesh = bpy.data.meshes.new("water")
+    made.to_mesh(mesh)
+    made.free()
+    w.mesh["Glow"].from_mesh(mesh)
+    bpy.data.meshes.remove(mesh)
+    # the lower ring carries four weather fins on arms, the upper ring four wind cups on arms
+    fins = b.node("fins", (0, 0, 0))
+    vane_ring(fins, -1.55, "Primary", "Ivory", 1)
+    for i in range(4):
+        a = TAU * i / 4
+        e, t = P2(a, 1), P2(a + math.pi / 2, 1)
+        z = Vector((0, 0, -1.55))
+        pipe(fins, "Accent", [e * 4.55 + z, e * 5.75 + z], 0.17, 8, 1)
+        f = face(e * 5.45 + z, t, Z, e)
+        fins.slab("Ivory", f, [(-1.3, -0.95), (-0.1, -0.42), (0.6, 0), (-0.1, 0.42), (-1.3, 0.95), (-0.95, 0)], 0.22, 0.05)
+        fins.slab(
+            "Primary",
+            f @ Matrix.Translation((0, 0, 0.08)),
+            [(-1.1, -0.68), (-0.2, -0.25), (-0.2, 0.25), (-1.1, 0.68), (-0.82, 0)],
+            0.22,
+            0.04,
         )
-        a, r, z = arm(1.0, k)
-        s.horn("Ivory", [P2(a - 0.05, r, z + 0.3), P2(a + 0.2, r + 0.22, z + 0.55), P2(a + 0.42, r + 0.2, z + 0.95)], [0.3, 0.2, 0.03], 6)
-    # loose in the wind: two torn weather vanes and two cups of a wind gauge
-    for i in range(LOOSE):
-        a = TAU * i / LOOSE + 0.55
-        q = b.node(f"loose{i}", P2(a, 4.55, 3.55 + (0.55 if i % 2 else 0)), (0, 0, a + math.pi / 2), 0.05)
-        if i % 2 == 0:
-            f = frame((0, 0.09, 0), X, Z)
-            q.slab("Ivory", f, [(-1.5, -0.95), (-0.55, -0.3), (-0.55, 0.3), (-1.55, 0.9), (-1.15, 0.2), (-1.35, -0.15)], 0.18, 0.04)
-            q.slab(
-                "Primary", frame((0, 0.13, 0), X, Z), [(-1.35, -0.7), (-0.7, -0.22), (-0.7, 0.22), (-1.35, 0.65), (-1.0, 0.1)], 0.26, 0.04
-            )
-            pipe(q, "Accent", [(-0.75, 0, 0), (0.95, 0, 0)], 0.14, 8, 1)
-            q.slab("Gold", f, [(0.8, -0.48), (1.65, 0), (0.8, 0.48), (1.0, 0)], 0.2, 0.05)
-            spun(q, "Hardware", (0, 0, -0.35), (0, 0, 0.35), ring(0, 0.3, 0.7, 0.07), 12)
-            spun(q, "Gold", (0, 0, 0.33), (0, 0, 0.6), [(0, 0.2), (1, 0.05)], 10)
-        else:
-            # a cup: a deep shell with a rim, on a broken arm
-            q.turned(
-                "Primary",
-                (-0.45, 0, 0),
-                (0.6, 0, 0),
-                [(0, 0.1), (0.1, 0.45), (0.35, 0.72), (0.7, 0.86), (1, 0.9), (1.0, 0.76), (0.7, 0.7), (0.3, 0.45), (0.2, 0.05)],
-                24,
-            )
-            q.turned("Ivory", (0.5, 0, 0), (0.72, 0, 0), ring(0.76, 0.98, 0.22, 0.05), 24)
-            pipe(q, "Accent", [(-0.4, 0, 0), (-1.0, 0, -0.05), (-1.5, 0.05, -0.3)], 0.15, 8, 3)
-            spun(q, "Hardware", (-1.55, 0.05, -0.33), (-1.3, 0.03, -0.2), ring(0, 0.27, 0.28, 0.05), 10)
+        fins.slab("Gold", f, [(0.5, -0.5), (1.35, 0), (0.5, 0.5), (0.75, 0)], 0.28, 0.06)
+        spun(fins, "Gold", e * 4.6 + z, e * 4.95 + z, ring(0, 0.38, 0.35, 0.07), 12)
+    cups = b.node("cups", (0, 0, 0))
+    vane_ring(cups, 2.0, "Secondary", "Accent", -1)
+    for i in range(3):
+        a = TAU * i / 3 + 0.3
+        e, t = P2(a, 1), P2(a + math.pi / 2, 1)
+        z = Vector((0, 0, 2.0))
+        tip = e * 4.95 + Vector((0, 0, 3.35))
+        pipe(cups, "Accent", [e * 4.3 + z, e * 4.85 + z + Vector((0, 0, 0.45)), tip], 0.2, 8, 4)
+        cups.turned(
+            "Primary",
+            tip - t * 0.55,
+            tip + t * 0.6,
+            [(0, 0.1), (0.1, 0.45), (0.35, 0.72), (0.7, 0.86), (1, 0.9), (1.0, 0.76), (0.7, 0.7), (0.3, 0.45), (0.2, 0.05)],
+            24,
+        )
+        cups.turned("Ivory", tip + t * 0.5, tip + t * 0.72, ring(0.76, 0.99, 0.22, 0.05), 24)
+        cups.turned("Gold", tip - t * 0.82, tip - t * 0.5, [(0, 0.06), (1, 0.3)], 12)
+    # the ring of rain that falls between the two vane rings: slanted drops, heavy end first
+    rain = b.node("rain", (0, 0, 0))
+    for i in range(44):
+        a = TAU * i / 44
+        t = P2(a + math.pi / 2, 1)
+        lift = 0.25 + 0.55 * math.sin(a * 4)
+        foot = P2(a, 5.45 + 0.3 * math.sin(i * 2.4), lift - 0.45 + 0.3 * math.sin(i * 4.1))
+        head = foot + t * 0.75 + Vector((0, 0, 0.55 + 0.2 * math.sin(i * 1.7)))
+        spun(rain, "Glow", foot, head, [(0, 0.02), (0.12, 0.13), (0.3, 0.1), (1, 0.01)], 6)
     b.shine = dict(
-        Primary=(0.55, 0.3), Secondary=(0.55, 0.38), Accent=(0.85, 0.36), Detail=(0.8, 0.35), Ivory=(0.15, 0.4), Gold=(0.75, 0.34)
+        Primary=(0.55, 0.28), Secondary=(0.55, 0.34), Accent=(0.85, 0.34), Detail=(0.8, 0.32), Ivory=(0.15, 0.4), Gold=(0.75, 0.32)
     )
     b.spots["eye"] = list(EYE)
-    b.spots["loose"] = LOOSE
     chips(p, 30, 3, "Secondary", 0.7)
     return b
+
+
+def water(point):
+    """Deep at the bottom and lighter on top, with bright lines where the ripples cross. Rain drops stay light."""
+    d = point - EYE
+    if d.length > R + 0.4:
+        return [(0.29, 0.66, 0.88), (0.62, 0.88, 1.00)], 0.6
+    high = min(1, max(0, (d.z + R) / (2 * R)))
+    crest = max(0, 1 - abs(noise.noise(d * 0.75 + noise.noise_vector(d * 0.5))) * 3.2)
+    return [
+        (0.01, 0.03, 0.16),
+        (0.02, 0.19, 0.48),
+        (0.06, 0.43, 0.75),
+        (0.24, 0.77, 0.94),
+        (0.78, 0.96, 1.00),
+    ], 0.68 * high + 0.36 * crest**2
+
+
+SHADES = {"Glow": lit(GLOW, water)}

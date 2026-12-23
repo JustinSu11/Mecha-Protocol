@@ -62,8 +62,8 @@ type Glow = { at: Attachment, light: ParticleEmitter, edges: { Item } }
 -- The light on one wall. `low` and `high` are the ends of the wall counted from the block that holds it.
 type Band = {
 	beam: Beam,
-	left: Attachment,
-	right: Attachment,
+	bottom: Attachment,
+	top: Attachment,
 	low: CFrame,
 	high: CFrame,
 	from: number,
@@ -368,8 +368,8 @@ end
 local function removeBands(bands: { Band })
 	for _, band in bands do
 		band.beam:Destroy()
-		band.left:Destroy()
-		band.right:Destroy()
+		band.bottom:Destroy()
+		band.top:Destroy()
 	end
 end
 
@@ -384,18 +384,17 @@ local function addBands(body: Body, origin: CFrame, templates: Instance): { Band
 		local block = body.blocks[MechLayout.cellKey(wall.cell)]
 		local low, high, along = toVector(wall.low), toVector(wall.high), toVector(wall.right)
 		local up = (high - low).Unit
-		-- The width of a beam goes along the Y of its ends.
 		local turn = CFrame.fromMatrix(along:Cross(up) * OFF, along, up)
 		local home = onGrid(origin, block):Inverse()
-		local beam, left, right = template:Clone(), Instance.new("Attachment"), Instance.new("Attachment")
-		beam.Name, left.Name, right.Name = "BlueprintBand", "BlueprintLeft", "BlueprintRight"
-		beam.Attachment0, beam.Attachment1 = left, right
+		local beam, bottom, top = template:Clone(), Instance.new("Attachment"), Instance.new("Attachment")
+		beam.Name, bottom.Name, top.Name = "BlueprintBand", "BlueprintBottom", "BlueprintTop"
+		beam.Attachment0, beam.Attachment1 = bottom, top
 		beam.Enabled = false
-		left.Parent, right.Parent, beam.Parent = block, block, block
+		bottom.Parent, top.Parent, beam.Parent = block, block, block
 		table.insert(bands, {
 			beam = beam,
-			left = left,
-			right = right,
+			bottom = bottom,
+			top = top,
 			low = home * (turn + low),
 			high = home * (turn + high),
 			from = low.Y,
@@ -478,11 +477,13 @@ local function shine(bands: { Band }, height: number?)
 		local isOn = room > 0
 		band.beam.Enabled = isOn
 		if isOn then
-			local at = band.low:Lerp(band.high, share)
-			band.left.CFrame = at * CFrame.new(-band.wide / 2, 0, 0)
-			band.right.CFrame = at * CFrame.new(band.wide / 2, 0, 0)
-			local wide = math.min(BAND, 2 * room)
-			band.beam.Width0, band.beam.Width1 = wide, wide
+			-- The picture fades along the beam and not across it, so the beam runs up the wall and is as wide as the
+			-- wall. Its width goes along the Y of its ends.
+			local at = band.low:Lerp(band.high, share) * CFrame.Angles(0, 0, math.pi / 2)
+			local half = math.min(BAND / 2, room)
+			band.bottom.CFrame = at * CFrame.new(-half, 0, 0)
+			band.top.CFrame = at * CFrame.new(half, 0, 0)
+			band.beam.Width0, band.beam.Width1 = band.wide, band.wide
 			band.beam.Transparency = NumberSequence.new(1 - math.min(1, room / BAND_ENDS))
 		end
 	end

@@ -154,7 +154,7 @@ boar.lamps = {
 	{ at = { -6.4, 0.6, 0 }, color = "core", reach = 14, bright = 3, beats = true },
 }
 
--- Colossus: cold light wells up in the crevasses of its glacier, fog pours down its sides, snow falls and the beacon turns.
+-- Colossus: cold light wells out of the great crystal in the middle of its glacier, fog pours down its sides, snow falls and the beacon turns.
 local groomer = scene(
 	"ColossusTrack",
 	{ hot = { 214, 242, 255 }, core = { 36, 120, 255 }, warm = { 255, 170, 60 }, fog = { 196, 220, 240 } },
@@ -164,13 +164,12 @@ local groomer = scene(
 	end
 )
 groomer.air = {
-	halo({ 5.6, 4.3, 3.9 }, "core", 8.5, 0.4),
-	halo({ -5.6, 4.3, 3.9 }, "core", 8.5, 0.4),
-	halo({ 5.8, 3.6, 3.9 }, "hot", 3.4, 0.45),
-	halo({ -5.8, 3.6, 3.9 }, "hot", 3.4, 0.45),
-	halo({ -2.6, 9.85, -9 }, "warm", 3.4, 0.25),
-	halo({ 1.8, 9.45, -17.2 }, "hot", 2.2, 0.5),
-	halo({ -1.8, 9.45, -17.2 }, "hot", 2.2, 0.5),
+	-- thin, so that the facets of the crystal stay in sight
+	halo({ 5.8, 4.7, 3.8 }, "core", 8, 0.66),
+	halo({ -5.8, 4.7, 3.8 }, "core", 8, 0.66),
+	halo({ -2.6, 9.3, -8.8 }, "warm", 3.4, 0.25),
+	halo({ 1.8, 8.9, -16.1 }, "hot", 2, 0.55),
+	halo({ -1.8, 8.9, -16.1 }, "hot", 2, 0.55),
 }
 for _, x in { -5.6, 5.6 } do
 	for _, z in { 17, 4 } do

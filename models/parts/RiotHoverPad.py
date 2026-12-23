@@ -1,5 +1,5 @@
 """Riot hover pad, "Downwash". A police helicopter's lift deck slung under the mech: a four-blade rotor in an open guard ring, the gearbox and two
-turboshafts that drive it, the searchlight that hangs through the hub, and red and blue beacons. The mech is at +z"""
+turboshafts that drive it, a small searchlight under the rim, and red and blue beacons. The mech is at +z"""
 
 from kit.remake import *  # noqa: F403
 
@@ -13,6 +13,7 @@ PAINTS = dict(
     Copper="#c97b42",
     Red="#e0261c",
     Ivory="#eef0f2",
+    Rock="#4a515e",
 )
 MESHES = {
     "Detail.Fan": [("fan", None)],
@@ -26,15 +27,16 @@ MESHES = {
 GLOW = "#bfe8ff"
 PLAIN = 9000
 ROTOR_Z = -1.85
+LAMP = (0.0, 9.0)
 
 
 def lights(point, _facing):
     """Red beacons in front and behind, blue ones at the sides, orange deep in the exhausts and a warm white searchlight."""
     if point.z > 0.3 and point.xy.length > 7 and min(abs(point.x), abs(point.y)) < 1.5:
         return (1, 0.05, 0.03) if abs(point.y) > abs(point.x) else (0.05, 0.22, 1)
-    if point.y < -5:
+    if point.y < -5 and point.z > 0:
         return (1, 0.27, 0.04)
-    return (1, 0.85, 0.65)
+    return (0.75, 0.9, 1)
 
 
 SHADES = {"Glow": lights}
@@ -182,60 +184,61 @@ def build():
             pipe(p, "Detail", [(x + u.x, y + u.y, 0.75), (x + u.x, y + u.y, 1.45), (x, y, 1.9)], 0.08, 6, 4)
         b.spots[f"beacon{i}"] = [x, y, 1.3]
 
-    # the mast runs down through the hub and carries the searchlight
+    # the mast runs down to the rotor's hub
     disc(p, "Detail", [(-0.5, 0.8), (-2.9, 0.8)], 20)
-    disc(p, "Hardware", [(-2.45, 1.3), (-2.6, 2.0), (-3.0, 2.3), (-3.45, 2.45), (-3.5, 2.15)], 40)
-    band(p, "Primary", -3.62, -3.02, 2.2, 2.65, 40, 0.14)
-    band(p, "Accent", -3.82, -3.58, 1.85, 2.3, 40, 0.07)
-    boltring(p, (0, 0, -3.66), X, -Vector(Y), 2.45, 12, 0.16)
-    lamp = b.node("lens", (0, 0, 0), None, 0)
-    disc(lamp, "Glow", [(-3.45, 1.85), (-3.62, 1.7), (-3.75, 1.2), (-3.83, 0.45)], 36)
-    for k in (-0.62, 0.62):  # louvres over the lens
-        h = math.sqrt(1.95**2 - k * k)
-        pipe(p, "Hardware", [(-h, k, -3.62), (0, k, -3.92), (h, k, -3.62)], 0.11, 6, 5)
 
-    # the rotor. Its swash plate and pitch links turn with it, above the blades
+    # the searchlight: a small can in a yoke under the front of the ring, out of the rotor's way
+    x, y = LAMP
+    for k in (-0.75, 0.75):
+        pipe(p, "Detail", [(x + k, y - 0.1, -3.0), (x + k, y - 0.3, -3.55)], 0.16, 8, 1)
+    disc(p, "Hardware", [(-3.2, 0.45), (-3.35, 0.66), (-3.8, 0.72), (-3.85, 0.6)], 24, (x, y))
+    disc(p, "Accent", [(-3.72, 0.74), (-3.9, 0.74)], 24, (x, y))
+    lamp = b.node("lens", (0, 0, 0), None, 0)
+    disc(lamp, "Glow", [(-3.85, 0.55), (-3.95, 0.4), (-4.0, 0.12)], 24, (x, y))
+    b.spots["lamp"] = [x, y, -3.95]
+
+    # the rotor: one hub, and four broad dark blades that fill the guard ring
     f = b.node("fan", (0, 0, 0), None, 0.04)
-    band(f, "Detail", -0.95, -0.62, 1.1, 2.35, 40, 0.08)
-    band(f, "Hardware", -1.2, -0.95, 1.0, 2.05, 40, 0.06)
-    band(f, "Hardware", -2.35, -1.35, 0.85, 1.9, 8, 0.2)
-    band(f, "Accent", -2.5, -2.3, 1.0, 1.65, 24, 0.05)
+    band(f, "Detail", -0.95, -0.62, 1.1, 2.0, 40, 0.08)
+    disc(f, "Hardware", [(-0.95, 1.4), (-1.15, 1.9), (-2.25, 1.9), (-2.45, 1.55)], 8)
+    disc(f, "Accent", [(-2.4, 1.35), (-2.62, 1.35), (-2.7, 1.15)], 24)
+    disc(f, "Detail", [(-2.6, 0.95), (-3.0, 0.75), (-3.3, 0.45), (-3.42, 0.1)], 24)
+    boltring(f, (0, 0, -2.66), X, -Vector(Y), 1.15, 8, 0.13)
     for i in range(4):
         a = TAU * i / 4 + 0.25
         e, t = around(a, 1), around(a + math.pi / 2, 1)
         at = lambda r, side=0.0, z=ROTOR_Z: e * r + t * side + Vector((0, 0, z))
-        # grip: a forged cuff between two hinge bolts
-        spun(f, "Detail", at(1.6), at(3.4), [(0, 0.55), (0.1, 0.72), (0.25, 0.55), (0.75, 0.5), (0.85, 0.68), (1, 0.5)], 14)
-        for r in (2.0, 3.05):
+        # grip: a forged steel cuff with two bolts that clamps the blade's root
+        spun(f, "Detail", at(1.7), at(3.2), [(0, 0.5), (0.15, 0.68), (0.3, 0.5), (0.75, 0.48), (0.85, 0.66), (1, 0.5)], 14)
+        for r in (2.15, 2.85):
             disc(
                 f,
-                "Hardware",
-                [(ROTOR_Z - 0.75, 0.3), (ROTOR_Z - 0.62, 0.42), (ROTOR_Z + 0.62, 0.42), (ROTOR_Z + 0.75, 0.3)],
-                12,
+                "Accent",
+                [(ROTOR_Z - 0.72, 0.2), (ROTOR_Z - 0.6, 0.3), (ROTOR_Z + 0.6, 0.3), (ROTOR_Z + 0.72, 0.2)],
+                10,
                 (at(r).x, at(r).y),
             )
-        # pitch horn and pitch link up to the swash plate, lead-lag damper to the next arm
-        f.bent("Detail", [at(2.6, 0.3), at(2.3, 1.15)], [0.5, 0.35], 0.25, e)
-        pipe(f, "Secondary", [at(2.3, 1.1), at(1.9, 0.9, -0.75)], 0.17, 8, 1)
-        pipe(f, "Accent", [at(3.0, -0.5), e.lerp(-t, 0.6).normalized() * 1.9 + Vector((0, 0, ROTOR_Z))], 0.26, 10, 1)
-        # the blade: black root, white aerofoil with a steel leading edge, a yellow and red tip
-        pitch = math.radians(25)
+        pitch = math.radians(14)
         wide = t * math.cos(pitch) + Vector(Z) * math.sin(pitch)
         up = e.cross(wide).normalized()
         if up.z < 0:
             up = -up
 
-        def blade(ch, r0, r1, w0, w1, thick, shift=0.0, lift=0.0):
-            f.bent(ch, [at(r0) + wide * shift + up * lift, at(r1) + wide * shift + up * lift], [w0, w1], thick, wide, 0.09)
+        def blade(ch, stations, thick, shift=0.0, lift=0.0, chamfer=0.09):
+            f.bent(
+                ch, [at(r) + wide * (s_ + shift) + up * lift for r, _, s_ in stations], [w for _, w, _ in stations], thick, wide, chamfer
+            )
 
-        blade("Hardware", 3.3, 4.2, 1.1, 2.5, 0.36)
-        blade("Ivory", 4.15, 7.2, 2.6, 2.6, 0.26)
-        blade("Accent", 7.15, 7.75, 2.62, 2.62, 0.3)
-        blade("Red", 7.7, 8.55, 2.62, 2.3, 0.3)
-        blade("Detail", 4.3, 7.15, 0.36, 0.36, 0.34, 1.14)
-        blade("Hardware", 4.3, 7.0, 0.2, 0.2, 0.34, -0.7)
-        for r in (4.45, 4.95):
-            disc(f, "Accent", [(ROTOR_Z - 0.25, 0.2), (ROTOR_Z + 0.25, 0.2)], 8, (at(r).x, at(r).y))
+        # the blade: dark gunmetal, broad and even, with a steel nose, a yellow tip and a row of rivets
+        blade("Rock", [(2.9, 1.1, 0), (3.9, 3.3, 0.2), (6.0, 4.1, 0.25), (7.7, 4.1, 0.25)], 0.28)
+        blade("Accent", [(7.65, 4.1, 0.25), (8.25, 4.0, 0.22)], 0.32)
+        blade("Rock", [(8.2, 4.0, 0.22), (8.65, 3.2, 0.1)], 0.28)
+        blade("Detail", [(3.9, 0.34, 1.85), (6.0, 0.34, 2.3), (8.2, 0.34, 2.25)], 0.42, chamfer=0.1)
+        blade("Hardware", [(3.9, 0.5, -0.45), (7.5, 0.5, -0.3)], 0.44)
+        for r in (4.3, 5.2, 6.1, 7.0):
+            for down in (-0.2, 0.2):
+                p_ = at(r) + wide * -0.33 + up * down
+                f.ball("Detail", p_, 0.17, 8)
     chips(p, 24, 4, "Primary")
     b.shine = dict(
         Primary=(0.4, 0.3),
@@ -246,5 +249,6 @@ def build():
         Copper=(0.95, 0.3),
         Red=(0.4, 0.3),
         Ivory=(0.1, 0.55),
+        Rock=(0.75, 0.34),
     )
     return b
