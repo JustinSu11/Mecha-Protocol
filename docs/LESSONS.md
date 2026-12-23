@@ -107,6 +107,15 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** by eye: Justin, when he asks a design question
 - **Repeats:** 0
 
+### L62. Look it up before saying how a tool works
+
+- **Meant:** Several cards told Justin that an uploaded sound can't be undone. Nobody had read Roblox's docs, which say that an asset can be archived and then stops working in every game. Only a game's permission to use it is permanent. A confident answer without research costs trust, also when part of it is right.
+- **Sure:** yes
+- **Do:** Before saying what Roblox or another tool can or can't do, what it costs or where its limits are, read the official docs and link them in the answer. Say which part is permanent and which can be reversed. If it can't be checked, say that it is unchecked. A claim from notes or from another agent counts as unchecked too.
+- **From:** Justin, 2026-12-23
+- **Check:** by eye: whoever posts the answer finds a link beside every "can't", "permanent", price and limit
+- **Repeats:** 0
+
 ## Models and effects
 
 ### L29. Finished work goes into the game
