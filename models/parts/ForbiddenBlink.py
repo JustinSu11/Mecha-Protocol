@@ -1,6 +1,7 @@
 """ForbiddenBlink, "Elsewhere". Forbidden blink, "Elsewhere". A cracked ball of black armor with a night sea inside it, held in four claws. The sea itself is drawn by the effect. The mech is at -z"""
 
 from kit.remake import *  # noqa: F403
+from kit.remake import coded_neon, linear
 
 GRADE = "Forbidden"
 PAINTS = dict(Primary="#0a0812", Secondary="#151522", Accent="#c99a45", Hardware="#08080c", Detail="#8b91a8", Gold="#f2c25c", Copper="#7a3f86", Ivory="#d8d2e6")
@@ -17,47 +18,70 @@ GLOW = "#eef6ff"
 PLAIN = 12000
 
 
-def sea(point, _facing):
-    """What one sees in the ball. It is painted flat from the front, so the back shows it too."""
-    r = math.sqrt(point.x**2 + point.y**2 + point.z**2)
+# Where the moon hangs on the sky at the back, and where the lighthouse stands.
+MOON = Vector((0.3, -0.92, 0.24)).normalized() * 4.4
+SEA = -2.0
+
+
+def swell(x, y):
+    """How high the sea is over its middle."""
+    bend = noise.noise(Vector((x * 0.7, y * 0.7, 0.0))) * 2.5
+    return 0.13 * math.sin(y * 3.4 + x * 0.8 + bend) + 0.05 * math.sin(x * 4.1 - y * 1.7)
+
+
+def mix_(a, b, t):
+    t = min(max(t, 0.0), 1.0)
+    return tuple(i + (j - i) * t for i, j in zip(a, b))
+
+
+def view(at, normal):
+    """The colors inside the capsule, as they look by day: a dim sky at the back, the moon, the sea, the rock and the lighthouse."""
+    x, y, z = at
+    r, wide = at.length, math.hypot(x, y)
     if r > 5.0:
-        if point.z < -4.6 or math.hypot(point.x, point.y) > 6.0:
+        if z < -4.6 or wide > 6.0:
             return (1.0, 0.75, 0.3)
-        return (1.0, 0.16, 0.75) if point.x > 0 else (0.1, 0.85, 1.0)
-    # The picture repeats four times around the ball, so a lighthouse faces every side.
-    third = math.pi / 2
-    x = (math.atan2(point.x, point.y) + 1.01 + third / 2) % third - third / 2
-    z = point.z / 4.82
-    horizon = -0.14
-    moon = math.hypot(x + 0.4, z - 0.3)
-    lx = 0.08
-    if abs(x - lx) < 0.11 - 0.05 * max(0.0, z) and -0.04 < z < 0.4:
-        return (0.8, 0.03, 0.06) if int((z + 0.04) / 0.11) % 2 else (0.8, 0.78, 0.85)
-    if abs(x - lx) < 0.11 and 0.4 <= z < 0.52:
-        return (1.0, 0.75, 0.1)
-    if abs(x - lx) < 0.09 and 0.52 <= z < 0.6:
-        return (0.25, 0.0, 0.05)
-    island = -0.02 - ((x - 0.05) / 0.6) ** 2 * 0.2 + noise.noise(Vector((x * 9, 0, 0))) * 0.04
-    if horizon - 0.03 < z < island:
-        return (0.0, 0.004, 0.015)
-    if z < horizon:
-        wave_ = math.sin(z * 48 + noise.noise(Vector((x * 4, z * 18, 0))) * 4)
-        glint = max(0.0, 1 - abs(x + 0.35) / (0.1 + (horizon - z) * 0.3))
-        lit = max(0.0, wave_) ** 3
-        return (0.55 * glint * lit, 0.025 + 0.09 * lit + 0.55 * glint * lit, 0.07 + 0.16 * lit + 0.65 * glint * lit)
-    if moon < 0.17:
-        k = 0.85 + 0.15 * noise.noise(point * 1.7)
-        return (k, 0.97 * k, k)
-    if noise.noise(Vector((x * 19, z * 19, 3.0))) > 0.55 and z > 0.15:
-        return (0.7, 0.75, 1.0)
-    h = min(1.0, max(0.0, (z - horizon) * 1.25))
-    halo_ = max(0.0, 1 - moon / 0.45) * 0.22
-    teal = max(0.0, 1 - h / 0.35)
-    violet = max(0.0, 1 - abs(h - 0.45) / 0.3)
-    return (0.005 + 0.09 * violet + halo_, 0.008 + 0.13 * teal + halo_, 0.06 + 0.14 * teal + 0.14 * violet + halo_)
+        return (1.0, 0.16, 0.75) if x > 0 else (0.1, 0.85, 1.0)
+    if r < 4.62 and (at - MOON).length < 0.66:
+        return mix_((0.95, 0.95, 1.0), (0.6, 0.62, 0.85), noise.noise(at * 3.1) * 1.6)
+    if r > 4.66 and y < 0 and z > SEA - 0.1:
+        h = (z - SEA) / 5.6
+        glow_ = max(0.0, 1 - (at - MOON).length / 2.1) * 0.22
+        low, mid, top = (0.34, 0.5, 0.66), (0.3, 0.14, 0.48), (0.05, 0.04, 0.2)
+        c = mix_(low, mid, h / 0.3) if h < 0.3 else mix_(mid, top, (h - 0.3) / 0.5)
+        return tuple(i + glow_ for i in c)
+    if r > 4.5 and y < 0 and z > 0.4:
+        return (0.95, 0.95, 1.0)  # a star
+    lamp = math.hypot(x, y)
+    if z > 1.54 and lamp < 0.76:
+        if z < 2.41:
+            return (1.0, 0.82, 0.34)
+        return mix_((0.3, 0.02, 0.06), (0.75, 0.07, 0.09), 0.4 - normal.x * 0.6 - normal.y * 0.3)
+    if z > -1.25 and lamp < 0.86:
+        lit_ = 0.72 - 0.28 * normal.x
+        red = int((z + 1.25) / 0.54) % 2 == 1
+        return tuple(i * lit_ for i in ((0.95, 0.07, 0.1) if red else (0.92, 0.88, 0.98)))
+    if z > -1.75 and math.hypot(x - 1.5, y - 0.15) < 0.75:
+        if normal.z > 0.35:
+            return (0.55, 0.06, 0.1)
+        return (1.0, 0.75, 0.25) if z < -0.85 and abs(x - 1.5) < 0.2 else (0.78, 0.72, 0.9)
+    if z > SEA - 0.05 and math.hypot(x / 2.35, y / 1.8) < 1.12:
+        up = max(0.0, normal.z) * 0.8 - normal.x * 0.2 + noise.noise(at * 2.4) * 0.5
+        return mix_((0.05, 0.03, 0.09), (0.36, 0.26, 0.46), up)
+    crest = (z - SEA - swell(x, y)) if z > SEA + 0.35 else z - SEA
+    c = mix_((0.03, 0.12, 0.3), (0.16, 0.54, 0.7), (crest + 0.08) / 0.22)
+    # the moon lies on the water, and foam goes around the rock
+    way = Vector((MOON.x, MOON.y, 0)).normalized()
+    along = x * way.x + y * way.y
+    aside = abs(x * way.y - y * way.x)
+    if along > 1.4 and aside < 0.25 + along * 0.12 and crest > 0.05:
+        c = (0.6, 0.72, 0.95)
+    if 1.1 < math.hypot(x / 2.35, y / 1.8) < 1.3 and crest > 0.0:
+        c = (0.55, 0.75, 0.85)
+    return c
 
 
-SHADES = {"Glow": sea}
+SHADES = {"Glow": lambda at, normal: tuple(min(1, a / b) for a, b in zip(linear(coded_neon(view(at, normal))), linear(GLOW)))}
 
 
 def build():
@@ -189,7 +213,76 @@ def build():
     b.shine = dict(Primary=(.18, .3), Secondary=(.4, .55), Accent=(.95, .28), Gold=(.95, .22), Detail=(.92, .25), Hardware=(.3, .7), Copper=(.8, .3))
 
 
-    # the other place: a night sea, an island, a lighthouse and a moon, painted on a ball
-    sea_ = b.node("sea", (0, 0, 0), None, 0).mesh["Glow"]
-    bmesh.ops.create_uvsphere(sea_, u_segments=120, v_segments=84, radius=4.82)
+    # the other place, built small: a sea, a rock with the lighthouse and a house, and the dusk sky with its moon at the back
+    s_ = b.node("sea", (0, 0, 0), None, 0); UP = V_(0, 0, 1)
+    def sheet(rows, part=s_):
+        """Faces between rows of points. Their front is to the left of a walk along a row, seen with the next row ahead."""
+        g = part.mesh["Glow"]; made = [[g.verts.new(pt) for pt in row] for row in rows]
+        for i in range(len(made) - 1):
+            for j in range(len(made[i]) - 1):
+                g.faces.new((made[i][j], made[i + 1][j], made[i + 1][j + 1], made[i][j + 1]))
+    # the sea, with real swell
+    rows = []
+    for i in range(1, 25):
+        rad = 4.6 * i / 24; fade = 1.0 if i < 24 else 0.0
+        rows.append([(math.cos(a) * rad, math.sin(a) * rad, SEA + swell(math.cos(a) * rad, math.sin(a) * rad) * fade) for a in (TAU * j / 72 for j in range(73))])
+    sheet(rows)
+    # the sky: only the back half. Every face of it looks in, so that from behind one sees through it
+    sky = b.node("sky", (0, 0, 0), None, 0); closed = sky.finish
+
+    def looking_in():
+        made, gone = closed()
+        for o in made:
+            for f in o.data.polygons:
+                if f.normal.dot(f.center) > 0: f.flip()
+            o.data.update()
+        return made, gone
+
+    sky.finish = looking_in
+    # the moon and the stars hang just inside it, in a node of their own, so the sky doesn't count as covering them
+    lights = b.node("lights", (0, 0, 0), None, 0); shut = lights.finish
+    rows = []
+    top = math.asin(3.6 / 4.75); low = math.asin(SEA / 4.75)
+    for i in range(17):
+        el = low + (top - low) * i / 16
+        half = D(74) - D(30) * (i / 16) ** 2
+        rows.append([tuple(DIR(D(-90) - half + 2 * half * j / 36, el) * 4.75) for j in range(37)])
+    sheet(rows, sky)
+    inward = -MOON.normalized(); side_ = inward.cross(UP).normalized(); over = side_.cross(inward)
+    g = lights.mesh["Glow"]; ring_ = [g.verts.new(MOON + side_ * math.cos(TAU * j / 24) * .55 + over * math.sin(TAU * j / 24) * .55) for j in range(24)]
+    g.faces.new(ring_)
+    for az, el in ((-60, 30), (-75, 14), (-98, 38), (-112, 24), (-84, 46), (-128, 12), (-52, 8), (-104, 8)):
+        at = DIR(D(az), D(el)) * 4.6; u = -at.normalized(); e = u.cross(UP).normalized(); n_ = e.cross(u)
+        star = [g.verts.new(at + d * l) for d, l in ((e, .09), (n_, .15), (-e, .09), (-n_, .15))]; g.faces.new(star)
+    def lit_in():
+        made, gone = shut()
+        for o in made:
+            for f in o.data.polygons:
+                if f.normal.dot(f.center) > 0: f.flip()
+            o.data.update()
+        return made, gone
+
+    lights.finish = lit_in
+    # the rock
+    def rock(at, sx, sy, sz, seed):
+        g = s_.mesh["Glow"]; made = bmesh.ops.create_icosphere(g, subdivisions=3, radius=1)["verts"]
+        for v in made:
+            d = v.co.normalized(); k = 1 + noise.noise(d * 2.1 + V_(seed, 0, 0)) * .55 + noise.noise(d * 5 + V_(0, seed, 0)) * .2
+            v.co = V_(at[0] + d.x * sx * k, at[1] + d.y * sy * k, at[2] + max(-.15, d.z) * sz * k)
+    rock((0, 0, SEA), 1.95, 1.45, 1.0, 3.0); rock((1.5, .2, SEA), 1.05, .9, .65, 7.0); rock((-1.65, -.3, SEA), 1.0, .8, .8, 11.0); rock((-2.7, .6, SEA), .42, .36, .6, 5.0); rock((.4, 1.55, SEA), .5, .42, .45, 2.0)
+    # the tower: red and white rings that get thinner, a gallery, the lamp and a red roof
+    def ring(q, ch, z0, z1, r0, r1, n=18): spun(q, ch, V_(0, 0, z0), V_(0, 0, z1), [(0, r0), (1, r1)], n)
+    for i in range(5):
+        z0 = -1.25 + .54 * i; ring(s_, "Glow", z0 + .012, z0 + .528, .82 - .066 * i, .82 - .066 * (i + 1))
+    ring(p, "Primary", -1.45, -1.18, 1.0, .9); ring(p, "Accent", 1.43, 1.61, .66, .74)
+    ring(s_, "Glow", 1.63, 2.35, .48, .48, 12)
+    for i in range(6):
+        e = ER(TAU * i / 6, .5); spun(p, "Primary", e + V_(0, 0, 1.6), e + V_(0, 0, 2.39), [(0, .055), (1, .055)], 5)
+    ring(p, "Accent", 2.35, 2.45, .72, .68); ring(s_, "Glow", 2.47, 3.15, .7, .08); spun(p, "Accent", V_(0, 0, 3.1), V_(0, 0, 3.55), [(0, .08), (.5, .15), (1, .02)], 8)
+    # the keeper's house, with a lit window toward the front and toward the mech's side
+    def box_(c, hx, hy, z0, z1, roof):
+        s_.loft("Glow", FLAT, [[(c[0] + x * hx, c[1] + y * hy, z) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for z in (z0, z1)])
+        s_.loft("Glow", FLAT, [[(c[0] + x * hx * 1.15, c[1] + y * hy * k, z) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for k, z in ((1.2, z1 + .01), (.06, z1 + roof))])
+    box_((1.5, .15), .5, .36, -1.5, -.82, .44)
+    for y_ in (.53, -.23): s_.loft("Glow", FLAT, [[(1.5 + x, .15 + (y_ - .15) + d, z) for x, z in ((-.14, -1.36), (.14, -1.36), (.14, -1.06), (-.14, -1.06))] for d in (-.02, .02)])
     return b

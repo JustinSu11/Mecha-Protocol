@@ -14,21 +14,28 @@ MESHES = {
     "Hardware": [("*", ("Hardware", "Void", "Secondary", "Foam", "Detail", "Ivory", "Rock"))],
     "Glow": [("*", ("Glow",))],
 }
-GLOW = "#ffd0ff"
+GLOW = "#b08cff"
+VIOLET, DEEP, ICE, PALE = (0.34, 0.06, 1.0), (0.16, 0.02, 0.5), (0.2, 0.7, 1.0), (0.74, 0.66, 1.0)
+# Which color the small shapes inside have: (low corner, high corner, color). build() fills it.
+ZONES = []
 
 
 def neon(point, _facing):
-    """The room glows magenta on two sides and cyan on the others, like the two sheens of the black glass."""
-    deep = max(abs(point.x), abs(point.y), abs(point.z))
-    cyan = abs(point.x) > 0.97 * deep and point.x > 0 or abs(point.y) > 0.97 * deep and point.y < 0
-    if deep < 2.84:
-        return (0.02, 0.16, 0.26) if cyan else (0.2, 0.015, 0.24)
-    return (0.15, 0.85, 1.0) if cyan else (1.0, 0.2, 0.85)
+    """Violet lines with ice blue at the corners. The stairs and doors have their own colors."""
+    at = tuple(v / 0.967 for v in point)
+    for low, high, color in ZONES:
+        if all(low[i] <= at[i] <= high[i] for i in range(3)):
+            return color
+    near = sorted(abs(v) for v in at)
+    # A line along an outer edge turns ice blue toward its two corners.
+    if near[1] > 6.4:
+        return ICE if near[0] > 4.5 else VIOLET
+    return VIOLET
 
 
 SHADES = {"Glow": neon}
 # How many triangles the model has that every mech carries. The whole one shows up close.
-PLAIN = 9000
+PLAIN = 12000
 
 
 def build():
@@ -102,32 +109,82 @@ def build():
                 for c, m in q.mesh.items():
                     m.verts.ensure_lookup_table()
                     for v in m.verts[start.get(c, 0):]: v.co = P + (v.co - P) * .78
-    # the core: a small cube with a rail on every edge. Its six faces are the windows into the room
+    # the core: a cube within the cube, open on all sides: thin edges of light, and behind them stairs and doors
     H = 3.3; q = b.node("core", (0, 0, 0), None, .0)
+    X_, Y_, Z_ = V3(1, 0, 0), V3(0, 1, 0), V3(0, 0, 1)
+    def zone(lo, hi, color): ZONES.append((lo, hi, color))
     for a in range(3):
         A = V3(*[1 if j == a else 0 for j in range(3)]); U = V3(*[1 if j == (a + 1) % 3 else 0 for j in range(3)]); Vv = V3(*[1 if j == (a + 2) % 3 else 0 for j in range(3)])
         for s1 in (-1, 1):
             for s2 in (-1, 1):
-                o = U * s1 * H + Vv * s2 * H; cbox(q, "Secondary", o, A, U, Vv, -H + .2, H - .2, -.2, .2, -.2, .2, .07)
-                rod(q, "Accent", o + U * s1 * .23 - A * (H - .5), o + U * s1 * .23 + A * (H - .5), .045, 6); rod(q, "Accent", o + Vv * s2 * .23 - A * (H - .5), o + Vv * s2 * .23 + A * (H - .5), .045, 6)
-                for l in (-1.2, 1.2): cbox(q, "Hardware", o, A, U, Vv, l - .2, l + .2, -.3, .3, -.3, .3, .08)
+                o = U * s1 * H + Vv * s2 * H; rod(q, "Glow", o - A * H, o + A * H, .12, 6)
+                for l in (-1.25, 1.25): cbox(q, "Accent", o, A, U, Vv, l - .13, l + .13, -.19, .19, -.19, .19, .05)
     for s in CORNERS:
-        o = V3(*s) * H; cbox(q, "Primary", o, V3(0, 0, 1), V3(1, 0, 0), V3(0, 1, 0), -.42, .42, -.42, .42, -.42, .42, .14)
-        for k in range(3): n = V3(*[s[j] if j == k else 0 for j in range(3)]); stud(q, o + n * .4, n, .2, "Accent")
-    # the room behind each window: a dark floor of light and squares that get smaller, drawn with rods of light
+        o = V3(*s) * H; cbox(q, "Secondary", o, Z_, X_, Y_, -.34, .34, -.34, .34, -.34, .34, .12)
+    # two slanted glints in one corner of each pane, so that it reads as glass
     for a in range(3):
         for s1 in (-1, 1):
             A = V3(*[1 if j == a else 0 for j in range(3)]) * s1
-            U = V3(*[1 if j == (a + 1) % 3 else 0 for j in range(3)])
-            Vv = V3(*[1 if j == (a + 2) % 3 else 0 for j in range(3)])
-            back = A * 2.9
-            cbox(q, "Glow", back - A * .1, A, U, Vv, 0, .1, -2.75, 2.75, -2.75, 2.75, .02)
-            for n_, half in enumerate((2.65, 1.85, 1.2, .7, .32)):
-                o = [back + A * .08 + U * x * half + Vv * y * half for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-                for k in range(4):
-                    rod(q, "Glow", o[k], o[(k + 1) % 4], .11 - .013 * n_, 4)
-            for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
-                rod(q, "Glow", back + A * .08 + (U * x + Vv * y) * .32, back + A * .08 + (U * x + Vv * y) * 2.65, .07, 4)
+            U = V3(*[1 if j == (a + 1) % 3 else 0 for j in range(3)]); Vv = V3(*[1 if j == (a + 2) % 3 else 0 for j in range(3)])
+            if a == 2 and s1 < 0: continue
+            o = A * H
+            for d, l in ((0.0, 1.5), (.45, .9)):
+                p0 = o + U * s1 * (-2.6 + d) + Vv * 1.2; rod(q, "Glow", p0, p0 + (U * s1 + Vv).normalized() * l, .045, 4)
+    # the floor of the room: a grid of thin lines
+    for k in (-2.2, -1.1, 0, 1.1, 2.2):
+        rod(q, "Glow", V3(k, -3.2, -3.15), V3(k, 3.2, -3.15), .045, 4); rod(q, "Glow", V3(-3.2, k, -3.15), V3(3.2, k, -3.15), .045, 4)
+    zone((-3.25, -3.25, -3.25), (3.25, 3.25, -3.05), DEEP)
+    # the two walls behind carry the same grid, thinner, so the room has a back and can still be seen through
+    for k in (-1.1, 1.1):
+        rod(q, "Glow", V3(-3.18, k, -3.2), V3(-3.18, k, 3.2), .028, 4); rod(q, "Glow", V3(-3.18, -3.2, k), V3(-3.18, 3.2, k), .028, 4)
+        rod(q, "Glow", V3(k, -3.18, -3.2), V3(k, -3.18, 3.2), .028, 4); rod(q, "Glow", V3(-3.2, -3.18, k), V3(3.2, -3.18, k), .028, 4)
+    zone((-3.22, -3.25, -3.25), (-3.14, 3.25, 3.25), DEEP); zone((-3.25, -3.22, -3.25), (3.25, -3.14, 3.25), DEEP)
+    # a second, fine line inside the edge of the front and side panes: the thickness of the glass
+    for A, U, Vv in ((X_, Y_, Z_), (Y_, X_, Z_), (Z_, X_, Y_)):
+        c = [A * 3.3 + U * x * 2.88 + Vv * y * 2.88 for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        for i in range(4):
+            rod(q, "Glow", c[i], c[(i + 1) % 4], .032, 4)
+        e = [v + d for v in c for d in (A * .06, -A * .06)]
+        zone(tuple(min(v[j] for v in e) - (.05 if A[j] == 0 else 0) for j in range(3)), tuple(max(v[j] for v in e) + (.05 if A[j] == 0 else 0) for j in range(3)), ICE)
+    def stairs(at, run, side, up, n, wide=.6):
+        for i in range(n):
+            c = at + run * (i * .5) + up * (i * .42)
+            cbox(q, "Glow", c, up, run, side, -.08, .08, -.3, .3, -wide, wide, .02)
+            cbox(q, "Secondary", c, up, run, side, -.36, -.08, .14, .3, -wide * .9, wide * .9, .02)
+            e = [c + run * x + side * y + up * z for x in (-.34, .34) for y in (-wide - .04, wide + .04) for z in (-.1, .1)]
+            zone(tuple(min(v[j] for v in e) for j in range(3)), tuple(max(v[j] for v in e) for j in range(3)), PALE)
+    stairs(V3(-2.5, .9, -2.85), X_, Y_, Z_, 7)
+    cbox(q, "Secondary", V3(1.3, .9, -.2), Z_, X_, Y_, -.2, 0, -.35, .9, -.7, .7, .04)
+    stairs(V3(1.7, .1, .05), -Y_, X_, Z_, 5, .45)
+    stairs(V3(2.4, -1.7, 2.7), -X_, Y_, -Z_, 6, .45)
+    def door(part, mesh, at, u, up, n, w, h, color):
+        """An arched door: a frame of light around a darker leaf, with a step below it."""
+        arch = lambda dw, dh: [(-w - dw, -h - dh), (w + dw, -h - dh), (w + dw, h - w)] + [((w + dw) * math.cos(t), h - w + (w + dw) * math.sin(t)) for t in (.4, .8, 1.2, math.pi / 2, math.pi - 1.2, math.pi - .8, math.pi - .4)] + [(-w - dw, h - w)]
+        out = [at + u * x + up * y for x, y in arch(.1, .1)]
+        for i in range(len(out)): rod(part, "Glow", out[i], out[(i + 1) % len(out)], .09, 5)
+        part.loft("Glow", FLAT, [[tuple(at + u * x + up * y + n * d) for x, y in arch(-.24, -.24)] for d in (-.05, .05)])
+        cbox(part, mesh, at - up * (h + .22), up, u, n, -.1, .1, -w - .25, w + .25, -.25, .45, .04)
+        for dw, deep, col in ((-.14, .12, color), (.3, .3, VIOLET)):
+            e = [at + u * x + up * y + n * z for x in (-w - dw, w + dw) for y in (-h - dw, h + dw) for z in (-deep, deep)]
+            zone(tuple(min(v[j] for v in e) for j in range(3)), tuple(max(v[j] for v in e) for j in range(3)), col)
+    door(q, "Secondary", V3(-1.0, 2.7, -.3), X_, Z_, -Y_, .75, 1.3, (0.6, 0.14, 1.0))
+    door(q, "Secondary", V3(2.75, -.9, -1.3), Y_, Z_, -X_, .65, 1.15, ICE)
+    door(q, "Secondary", V3(-2.75, -1.2, .9), Y_, -Z_, X_, .55, .95, (0.74, 0.4, 1.0))
+    # the outer cube: thin lines of light along its twelve edges, thicker at the corners
+    E = 6.9
+    for a in range(3):
+        A = V3(*[1 if j == a else 0 for j in range(3)]); U = V3(*[1 if j == (a + 1) % 3 else 0 for j in range(3)]); Vv = V3(*[1 if j == (a + 2) % 3 else 0 for j in range(3)])
+        for s1 in (-1, 1):
+            for s2 in (-1, 1):
+                o = U * s1 * E + Vv * s2 * E; rod(p, "Glow", o - A * 4.4, o + A * 4.4, .065, 5)
+                for l in (-1, 1): rod(p, "Glow", o + A * l * E, o + A * l * 4.6, .11, 5)
+    # from the corners in to the room: the edges of the fourth dimension
+    for s in CORNERS:
+        rod(p, "Glow", V3(*s) * 3.55, V3(*s) * 5.3, .08, 5)
+    # doors that have come out of the room
+    door(p, "Hardware", V3(-3.6, -6.55, .9), X_, Z_, -Y_, .62, 1.1, (0.6, 0.14, 1.0))
+    door(p, "Hardware", V3(6.55, -3.1, -1.6), Y_, Z_, X_, .55, 1.0, ICE)
+    door(p, "Hardware", V3(3.3, 6.55, 1.8), -X_, Z_, Y_, .55, 1.0, (0.74, 0.4, 1.0))
     # the foot: a black plate with bolts, a projector, and four posts that reach for the lower corners and stop short
     spun(p, "Hardware", (0, 0, -7), (0, 0, -6.45), [(0, 3.5), (.6, 3.7), (1, 3.3)], 8); spun(p, "Primary", (0, 0, -6.5), (0, 0, -6.2), [(0, 2.9), (.6, 2.9), (1, 2.6)], 8); spun(p, "Accent", (0, 0, -6.55), (0, 0, -6.38), [(0, 3.45), (1, 3.45)], 8)
     for i in range(16): a = TAU * i / 16 + .2; stud(p, V3(math.cos(a) * 3.08, math.sin(a) * 3.08, -6.45), V3(0, 0, 1), .19)

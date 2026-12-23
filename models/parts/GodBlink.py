@@ -1,34 +1,42 @@
-"""GodBlink, "PillarOfLight". God blink, "Pillar of Light". A column whose stone has come away: the light inside still stands. An attic base on the mech, three broken drums, gold rings, an Ionic capital adrift. The mech is at -z"""
+"""GodBlink, "PillarOfLight". God blink, "Pillar of Light". A column split down the middle and floated apart: its curved stones are the jambs of an open door, a broken pointed arch above, and a tall opening of light between them. Gold rings turn around it. The mech is at -z"""
 
+from kit.kit import inset
 from kit.remake import *  # noqa: F403
 
 GRADE = "God"
-PAINTS = dict(Primary="#a89d88", Secondary="#0650b8", Accent="#f0c25a", Hardware="#15141a", Detail="#a8782f", Gold="#d99a22", Ivory="#cdc3ab", Copper="#c9863f", Red="#c81f18")
+PAINTS = dict(Primary="#a89d88", Secondary="#0650b8", Accent="#f0c25a", Hardware="#15141a", Detail="#a8782f", Gold="#d99a22", Ivory="#cdc3ab", Copper="#c9863f")
 MESHES = {
+    # the gold rings circle the door and the keystone floats above the light
     "Accent.HaloA": [("ring*", None)],
-    "Primary.HaloB": [("drum*", None), ("crumb*", None)],
+    "Accent.LampA": [("key", None)],
     "Primary": [("*", ("Primary", "Ivory"))],
     "Secondary": [("*", ("Secondary", "Hardware", "Foam", "Void"))],
     "Accent": [("*", ("Accent", "Gold", "Copper", "Red", "Detail", "Rock"))],
     "Glow": [("*", ("Glow",))],
 }
-GLOW = "#fff0c8"
+GLOW = "#cfe4ff"
 # How many triangles the model has that every mech carries. The whole one shows up close.
 PLAIN = 9000
 
 
-def beam(point, _facing):
-    """The column of light: white streaks that rise through a warm one, with blue between them."""
-    a = math.atan2(point.y, point.x)
-    s = 0.5 + 0.5 * noise.noise(Vector((math.cos(a) * 2.6, math.sin(a) * 2.6, point.z * 0.45)))
-    if s > 0.56:
-        return 1.0
-    if s < 0.42:
-        return (0.45, 0.75, 1.0)
-    return (1.0, 0.82, 0.52)
+def doorway(point, _facing):
+    """The way through: pointed doorways one inside the other, bluer as they go in, down to a white spot."""
+    x, z = point.x, point.z
+    up = z - 2.4
+    inside = 3.0 - abs(x) if up <= 0 else (1.0 - math.sqrt(x * x / 9.0 + up * up / 12.25)) * 3.0
+    d = max(0.0, min(inside, z + 6.2))
+    spot = math.exp(-(x * x + (z + 0.4) ** 2) * 0.45)
+    step = (d / 0.75) % 1.0
+    deep = min(1.0, d / 2.6)
+    rim = 1.0 if d < 0.3 or step < 0.34 else 0.0
+    base = (0.05 - 0.04 * deep, 0.22 - 0.16 * deep, 0.62 - 0.3 * deep)
+    edge = (0.45 - 0.25 * deep, 0.66 - 0.28 * deep, 0.9 - 0.15 * deep)
+    lit = tuple(c + (b - c) * rim for c, b in zip(base, edge))
+    return tuple(c + (w - c) * spot for c, w in zip(lit, (1.0, 0.95, 0.82)))
 
 
-SHADES = {"Glow": beam}
+SHADES = {"Glow": doorway}
+
 
 
 def rock(p, place, center, size, seed, ch="Rock", sub=3):
@@ -70,98 +78,75 @@ def build():
     def flatz(a, r, z, o=V_(0, 0, 0), down=False): return face(ER(a, r, z) - o, ER(a, 1), ER(a + math.pi / 2, 1), V_(0, 0, -1 if down else 1))
     def gem(q, f, w, h, o_=0):
         q.slab("Gold", f, [(0, -h * 1.45), (w * 1.5, 0), (0, h * 1.45), (-w * 1.5, 0)], .14, .05); q.slab("Secondary", f @ Matrix.Translation((0, 0, .1)), [(0, -h), (w, 0), (0, h), (-w, 0)], .2, .09)
-    # ---- the foot and the attic base
-    p.slab("Hardware", frame((0, 0, -7), X, Y), box(-5.2, -5.2, 5.2, 5.2, 1.7), .55, .16)
-    for i in range(8): p.bolt(frame(ER(TAU * i / 8 + TAU / 16, 4.9, -6.45), X, Y), 0, 0, 0, .25)
-    p.slab("Hardware", frame((0, 0, -6.45), X, Y), box(-4.75, -4.75, 4.75, 4.75, .8), .4, .1)
-    p.slab("Primary", frame((0, 0, -6.45), X, Y), box(-4.55, -4.55, 4.55, 4.55, .7), 1.0, .2)
-    p.slab("Ivory", frame((0, 0, -5.52), X, Y), box(-4.5, -4.5, 4.5, 4.5, .68), .16, .05); p.band("Gold", frame((0, 0, -5.52), X, Y), box(-4.72, -4.72, 4.72, 4.72, .75), 0, .34, .08, .18)
-    p.slab("Gold", frame((0, 0, -6.47), X, Y), box(-4.72, -4.72, 4.72, 4.72, .75), .16, .05)
-    for i in range(4): # each face of the plinth: an enamel field with an inscription in gold, gems at the ends
-        a = TAU * i / 4; f = radial(a, 4.55, -5.93); p.slab("Gold", f, box(-3.0, -.38, 3.0, .38, .16), .1, .03); p.slab("Secondary", f, box(-2.82, -.28, 2.82, .28, .12), .16, .04)
-        for k in range(9): glyph(p, "Gold", lambda x, y, k=k, f=f: f @ Vector((-2.4 + k * .6 + x, y, .19)), rr, .32, .36, .04)
-        for x in (-3.5, 3.5): gem(p, f @ Matrix.Translation((x, 0, 0)), .22, .25)
-    for i in range(4): # corner claws of dark bronze hold the base, each with a lantern
-        a = TAU * i / 4 + TAU / 8; e = ER(a, 1); t = ER(a + math.pi / 2, 1)
-        p.slab("Detail", face(e * 4.55, e, V_(0, 0, 1), t) @ Matrix.Translation((0, 0, -.4)), [(-.2, -7.0), (1.5, -7.0), (1.5, -6.3), (.75, -5.9), (.75, -5.1), (.3, -4.7), (-1.0, -4.7), (-1.0, -5.3), (-.2, -5.5)], .8, .12)
-        p.bolt(frame(e * 5.55 + V_(0, 0, -6.3), t, e), 0, 0, 0, .28)
-        c0 = e * 4.6 + V_(0, 0, -4.75); spun(p, "Gold", c0, c0 + V_(0, 0, .35), [(0, .4), (1, .5)], 8); spun(p, "Gold", c0 + V_(0, 0, 1.3), c0 + V_(0, 0, 1.95), [(0, .55), (.3, .5), (.7, .14), (.85, .24), (1, .05)], 8)
-        for k in range(4): w_ = ER(a + TAU * k / 4 + TAU / 8, .4); spun(p, "Gold", c0 + w_ + V_(0, 0, .3), c0 + w_ + V_(0, 0, 1.35), [(0, .07), (1, .07)], 6)
-    lathe(p, "Ivory", [(-5.4, 2.0), (-5.4, 3.9), (-5.2, 4.35), (-4.9, 4.45), (-4.6, 4.3), (-4.45, 3.85), (-4.45, 2.0)], 48)
-    lathe(p, "Gold", [(-4.5, 3.4), (-4.5, 3.95), (-4.34, 3.95), (-4.34, 3.4)], 48)
-    lathe(p, "Secondary", [(-4.36, 3.0), (-4.36, 3.6), (-4.2, 3.42), (-3.98, 3.36), (-3.76, 3.45), (-3.62, 3.62), (-3.62, 3.0)], 48)
-    lathe(p, "Gold", [(-3.66, 3.0), (-3.66, 3.78), (-3.5, 3.78), (-3.5, 3.0)], 48)
-    lathe(p, "Primary", [(-3.52, 2.1), (-3.52, 3.6), (-3.36, 3.82), (-3.14, 3.82), (-2.98, 3.6), (-2.98, 2.1)], 48)
-    for i in range(28): a = TAU * i / 28; p.slab("Gold", radial(a, 3.79, -3.25), box(-.13, -.2, .13, .2, .11), .14, .05)
-    # the mouth of the light: a dark bronze collar with teeth and a gold lens ring
-    lathe(p, "Hardware", [(-3.0, 1.75), (-3.0, 3.05), (-2.72, 3.05), (-2.55, 2.75), (-2.55, 1.75)], 40)
-    lathe(p, "Gold", [(-2.6, 1.72), (-2.6, 2.1), (-2.38, 2.02), (-2.3, 1.82), (-2.3, 1.72)], 40)
-    for i in range(16): a = TAU * i / 16; p.slab("Detail", flatz(a, 2.45, -2.56), box(-.18, -.2, .45, .2, .09), .26, .07); p.rivet(flatz(a + TAU / 32, 2.78, -2.62), 0, 0, 0, .13)
-    for i in range(4): a = TAU * i / 4; braid(p, [ER(a + .5, 3.3, -5.0), ER(a + .38, 4.6, -4.25), ER(a + .1, 4.45, -3.0), ER(a, 2.95, -2.85)], .17, "Gold", "Hardware")
-    # ---- the three drums, each come apart in three pieces around a dark liner that is still on them
-    drums = []
-    for k, (z0, z1, turn, out, R) in enumerate(((-1.95, -.3, .25, .9, 3.95), (.55, 2.2, 1.35, 1.6, 3.75), (3.05, 4.15, .7, 1.0, 3.45))):
-        cuts = [turn + TAU * i / 3 + rr.uniform(-.2, .2) for i in range(3)]
-        for i in range(3):
-            a0, a1 = cuts[i] + .3, cuts[(i + 1) % 3] + (TAU if i == 2 else 0) - .3; am = (a0 + a1) / 2; off = ER(am, out * rr.uniform(.6, 1.15), rr.uniform(-.14, .14)); o = ER(am, 2.5, (z0 + z1) / 2)
+    # ---- the sill: a flat dark mounting plate across the doorway, no column base
+    p.slab("Hardware", frame((0, 0, -7), X, Y), box(-5.8, -3.0, 5.8, 3.0, 1.3), .45, .12)
+    p.slab("Detail", frame((0, 0, -6.55), X, Y), box(-5.2, -2.4, 5.2, 2.4, 1.0), .2, .06); p.band("Gold", frame((0, 0, -6.55), X, Y), box(-5.4, -2.6, 5.4, 2.6, 1.1), 0, .28, .06, .26)
+    for x in (-4.9, -2.9, 2.9, 4.9):
+        for y in (-2.45, 2.45): p.bolt(frame((x, y, -6.3), X, Y), 0, 0, 0, .25)
+    for y in (-.95, .95): p.slab("Secondary", frame((0, y, -6.35), X, Y), box(-2.5, -.22, 2.5, .22, .08), .14, .04)
+    for y, sg in ((3.0, 1), (-3.0, -1)):
+        f = face(V_(0, y, -6.78), V_(-sg, 0, 0), V_(0, 0, 1), V_(0, sg, 0))
+        for k in range(7): glyph(p, "Gold", lambda x, y_, k=k, f=f: f @ Vector((-1.8 + k * .6 + x, y_, .04)), rr, .32, .3, .04)
+    # ---- the light of the door: a thin sheet with a pointed head, made of rows so that the game can paint the depth into it
+    def halfw(z): return 3.0 if z <= 2.4 else 3.0 * math.sqrt(max(.003, 1 - ((z - 2.4) / 3.5) ** 2))
+    d_ = b.node("door", soft=0); rows_ = [-6.2 + 12.07 * k / 48 for k in range(49)]
+    d_.loft("Glow", FLAT, [[(halfw(z) * (i / 10 - 1), .06, z) for i in range(21)] + [(halfw(z) * (1 - i / 10), -.06, z) for i in range(21)] for z in rows_])
+    def doorline(k): return [V_(-halfw(z) * k, 0, -6.2 + (z + 6.2) * k) for z in rows_] + [V_(halfw(z) * k, 0, -6.2 + (z + 6.2) * k) for z in rows_[::-1]]
+    for y in (-.22, .22): pipe(p, "Gold", [v + V_(0, y, 0) for v in doorline(1.02)], .14, 8, 1)
+    # ---- the column, split down its length: two half shells of three fluted stones each, floated apart into the jambs of a door
+    drums = []; SPAN = math.radians(55)
+    for k, (z0, z1, out, R) in enumerate(((-5.9, -3.1, 1.0, 4.3), (-2.4, .55, 1.75, 4.45), (1.2, 3.55, 1.15, 4.2))):
+        for i, am in enumerate((0.0, math.pi)):
+            a0, a1 = am - SPAN, am + SPAN; off = ER(am, out + (.2 if (i + k) % 2 else -.1), 0); o = ER(am, 3.4, (z0 + z1) / 2)
             name = f"drum{k}_{i}"; q = b.node(name, tuple(o + off), soft=0); drums.append([name, am, k])
-            sector(q, "Primary", a0, a1, 2.35, R, z0, z1, 36, o, .1, k * 7 + i, .12, 0, 2)
-            aa = a0 + .14
-            while aa < a1 - .12: # the flutes: rounded ribs with sharp shadows between them
-                if abs(aa - am) > .23: spun(q, "Ivory", ER(aa, R - .02, z0 + .24) - o, ER(aa, R - .02, z1 - .24) - o, [(0, .03), (.06, .15), (.94, .15), (1, .03)], 8)
-                aa += .1
-            for z, sg in ((z0, 1), (z1, -1)): sector(q, "Hardware", a0 + .03, a1 - .03, R - .45, R + .06, z + sg * .22 - .1, z + sg * .22 + .1, 20, o, 0, 1, .04)
-            sector(q, "Secondary", a0 + .04, a1 - .04, R - .2, R + .03, z0 + .3, z0 + .55, 20, o, 0, 1, .03)
-            sector(q, "Hardware", a0 + .1, a1 - .12, 1.95, 2.4, z0 + .14, z1 - .14, 8, o, .08, k + i, .06)
+            sector(q, "Primary", a0, a1, 2.9, R, z0, z1, 36, o, .06, k * 7 + i, .12, 0, 2)
+            aa = a0 + .12
+            while aa < a1 - .1: # the flutes: rounded ribs with sharp shadows between them
+                if abs(aa - am) > .23: spun(q, "Ivory", ER(aa, R - .02, z0 + .24) - o, ER(aa, R - .02, z1 - .24) - o, [(0, .03), (.06, .16), (.94, .16), (1, .03)], 8)
+                aa += .11
+            for z, sg in ((z0, 1), (z1, -1)): sector(q, "Gold", a0 + .02, a1 - .02, R - .4, R + .14, z + sg * .2 - .09, z + sg * .2 + .09, 20, o, 0, 1, .04)
+            sector(q, "Secondary", a0 + .04, a1 - .04, R - .2, R + .05, z0 + .34, z0 + .62, 20, o, 0, 1, .03)
+            sector(q, "Hardware", a0 + .06, a1 - .08, 2.55, 2.95, z0 + .14, z1 - .14, 16, o, .03, k + i, .06)
+            for zz in (z0 + .5, (z0 + z1) / 2, z1 - .5): sector(q, "Gold", a0 + .12, a1 - .12, 2.42, 2.6, zz - .06, zz + .06, 16, o, 0, 1, .03)
             for z, sg in ((z0, -1), (z1, 1)):
-                sector(q, "Primary", a0 + .04, a1 - .04, R - .55, R + .08, z - .13 + sg * .04, z + .13 + sg * .04, 22, o, .04, k + i, .06)
-                sector(q, "Ivory", a0 + .14, a1 - .14, 2.5, R - .55, z + sg * .02 - .08, z + sg * .02 + .08, 10, o, 0, 1, .03)
-                for u in (.22, .78): # sockets and bronze pins that once held drum to drum
-                    a = a0 + (a1 - a0) * u; c0 = ER(a, (2.5 + R - .5) / 2, z + sg * .08) - o; spun(q, "Detail", c0, c0 + V_(0, 0, sg * .14), [(0, .26), (1, .22)], 8); spun(q, "Gold", c0, c0 + V_(0, 0, sg * .42), [(0, .12), (.8, .12), (1, .07)], 8)
-                for u in (.1, .5, .9): a = a0 + (a1 - a0) * u; q.rivet(radial(a, R + .07, z + sg * .04, o), 0, 0, 0, .13, True)
-            f = radial(am, R - .04, (z0 + z1) / 2, o); h = (z1 - z0) / 2 - .3; w = .62
-            if (i + k) % 3 == 0: # an enamel shield with a sign
-                q.slab("Gold", f, box(-w - .14, -h, w + .14, h, .28), .18, .05); q.slab("Secondary", f, box(-w, -h + .14, w, h - .14, .2), .25, .05); glyph(q, "Gold", lambda x, y, f=f: f @ Vector((x, y, .29)), rr, .6, h * 1.1, .07)
-            elif (i + k) % 3 == 1: # a butterfly clamp over a crack
-                q.slab("Detail", f, [(-.95, -.36), (-.35, -.13), (.35, -.13), (.95, -.36), (.95, .36), (.35, .13), (-.35, .13), (-.95, .36)], .24, .06); [q.bolt(f, x, 0, .24, .13) for x in (-.7, .7)]
-            else: gem(q, f, .3, .42); [q.slab("Gold", f @ Matrix.Translation((x, 0, 0)), box(-.07, -h, .07, h, .03), .14, .03) for x in (-.8, .8)]
-            for u, sg in ((0, -1), (1, 1)): # bronze straps on the broken faces
-                a = a0 + .02 if u == 0 else a1 - .02
-                for zz in (z0 + .5, z1 - .5): spun(q, "Detail", ER(a - sg * .06, 2.75, zz) - o, ER(a + sg * .1, 2.75, zz) - o, [(0, .13), (.8, .13), (1, .08)], 8)
-        for i in range(2): # crumbs that came off
-            q = b.node(f"crumb{k}_{i}", tuple(ER(cuts[i] + rr.uniform(-.1, .1), R + rr.uniform(.4, 1.3), rr.uniform(z0, z1))), soft=0); rock(q, Matrix.Rotation(rr.random() * 6, 4, (1, 1, 0)), (0, 0, 0), (rr.uniform(.3, .55),) * 3, k * 5 + i, "Primary", 1)
-    # ---- the capital, lifted off: a collar of beads, four scrolls and a slab with a hole that the light goes through
-    c = b.node("capital", (0, 0, 5.5), soft=0); o = V_(0, 0, 5.5)
-    lathe(c, "Gold", [(4.55, 2.0), (4.55, 2.9), (4.72, 2.9), (4.72, 2.0)], 40, o)
-    lathe(c, "Hardware", [(4.3, 2.0), (4.3, 2.55), (4.58, 2.55), (4.58, 2.0)], 40, o)
-    lathe(c, "Primary", [(4.7, 2.0), (4.7, 2.75), (5.05, 2.9), (5.4, 3.5), (5.6, 3.55), (5.6, 2.0)], 40, o)
-    for i in range(22): a = TAU * i / 22; spun(c, "Gold", ER(a, 2.95, 5.02) - o, ER(a, 3.45, 5.42) - o, [(0, .05), (.4, .2), (.8, .16), (1, .03)], 8)
+                sector(q, "Primary", a0 + .03, a1 - .03, R - .6, R + .1, z - .13 + sg * .04, z + .13 + sg * .04, 22, o, .02, k + i, .06)
+                for u in (.1, .3, .5, .7, .9): a = a0 + (a1 - a0) * u; q.rivet(radial(a, R + .1, z + sg * .04, o), 0, 0, 0, .14, True)
+            f = radial(am, R - .04, (z0 + z1) / 2, o); h = (z1 - z0) / 2 - .4; w = .68
+            if (i + k) % 3 != 2: # an enamel shield with a sign
+                q.slab("Gold", f, box(-w - .14, -h, w + .14, h, .28), .18, .05); q.slab("Secondary", f, box(-w, -h + .14, w, h - .14, .2), .25, .05); glyph(q, "Gold", lambda x, y, f=f: f @ Vector((x, y, .29)), rr, .65, h * 1.1, .08)
+            else: gem(q, f, .36, .5); [q.slab("Gold", f @ Matrix.Translation((x, 0, 0)), box(-.07, -h, .07, h, .03), .14, .03) for x in (-.85, .85)]
+            for u, sg in ((0, -1), (1, 1)): # the cut faces that looked into the light: gold lips and pins
+                a = a0 if u == 0 else a1
+                spun(q, "Gold", ER(a - sg * .02, R - .2, z0 + .15) - o, ER(a - sg * .02, R - .2, z1 - .15) - o, [(0, .08), (.03, .17), (.97, .17), (1, .08)], 8)
+                for zz in (z0 + .55, z1 - .55): spun(q, "Detail", ER(a - sg * .08, 3.45, zz) - o, ER(a + sg * .09, 3.45, zz) - o, [(0, .26), (.6, .24), (1, .12)], 8)
+    for i in range(6): # crumbs that came off
+        q = b.node(f"crumb{i}", ((3.6 + rr.random()) * (1 if i % 2 else -1), rr.uniform(-2.6, 2.6), (-2.75, .9, 5.9)[i % 3] + rr.uniform(-.2, .2)), soft=0); rock(q, Matrix.Rotation(rr.random() * 6, 4, (1, 1, 0)), (0, 0, 0), (rr.uniform(.25, .42),) * 3, 5 + i, "Primary", 1)
+    # ---- the head of the door: the pointed arch in four curved stones, broken at the crown, a keystone adrift above the light
+    def arch(t, W, H): return (W * math.cos(t), 3.95 + H * math.sin(t) ** .85)
+    for side in (1, -1):
+        for j, (t0, t1, lift, away) in enumerate(((.03, .66, .1, .35), (.76, 1.32, .25, .12))):
+            ts = [t0 + (t1 - t0) * k / 8 for k in range(9)]
+            pts = [(side * arch(t, 5.0, 2.85)[0], arch(t, 5.0, 2.85)[1]) for t in ts] + [(side * arch(t, 3.25, 1.65)[0], arch(t, 3.25, 1.65)[1]) for t in ts[::-1]]
+            if side < 0: pts = pts[::-1]
+            cx = sum(x for x, z in pts) / len(pts); cz = sum(z for x, z in pts) / len(pts)
+            q = b.node(f"arch{j}_{0 if side > 0 else 1}", (cx + side * away, 0, cz + lift), soft=0); loc = [(x - cx, z - cz) for x, z in pts]
+            def fc(y, sg): return face(V_(0, y, 0), V_(1, 0, 0), V_(0, 0, 1), V_(0, sg, 0))
+            def both(ch, outline, y0, y1, bev):
+                n = inset(outline, bev); q.loft(ch, FLAT, [[(v.x, y0, v.y) for v in n], [(x, y0 + bev, z) for x, z in outline], [(x, y1 - bev, z) for x, z in outline], [(v.x, y1, v.y) for v in n]])
+            both("Primary", loc, -1.7, 1.7, .2)
+            both("Ivory", [(v.x, v.y) for v in inset(loc, .28)], -1.85, 1.85, .08)
+            for sg in (1, -1):
+                for off_, ch, r_ in ((0, "Gold", .16), (9, "Gold", .12)):
+                    pipe(q, ch, [V_(x, sg * 1.82, z) for x, z in loc[off_:off_ + 9]], r_, 8, 1)
+                mid = ((loc[4][0] + loc[13][0]) / 2, (loc[4][1] + loc[13][1]) / 2)
+                q.slab("Secondary", face(V_(mid[0], sg * 1.83, mid[1]), V_(-sg, 0, 0), V_(0, 0, 1), V_(0, sg, 0)), [(0, -.55), (.4, 0), (0, .55), (-.4, 0)], .24, .08)
+                for k in (1, 7, 10, 16): x, z = loc[k]; q.bolt(face(V_(x * .86, sg * 1.82, z * .86), V_(-sg, 0, 0), V_(0, 0, 1), V_(0, sg, 0)), 0, 0, 0, .15)
+    k_ = b.node("key", (0, 0, 6.35), soft=0)
     for sg in (1, -1):
-        for sx in (1, -1):
-            cx, cz = sx * 3.9, 5.05
-            def spiral(yy, r0, turns): return [V_(cx + sx * math.cos(math.pi / 2 - u * turns * TAU) * r0 * (1 - .78 * u), yy, cz + math.sin(math.pi / 2 - u * turns * TAU) * r0 * (1 - .78 * u)) - o for u in [j / 40 for j in range(41)]]
-            spun(c, "Ivory", V_(cx, sg * 2.1, cz) - o, V_(cx, sg * 2.9, cz) - o, [(0, 1.02), (.9, 1.02), (1, .9)], 28)
-            pipe(c, "Gold", spiral(sg * 2.95, 1.0, 2.1), lambda u: .17 * (1 - .5 * u), 8, 1)
-            spun(c, "Secondary", V_(cx, sg * 2.85, cz) - o, V_(cx, sg * 3.12, cz) - o, [(0, .26), (.5, .26), (1, .12)], 12)
-        c.slab("Primary", frame(V_(0, sg * 2.45, 5.55) - o, X, Z) if sg < 0 else face(V_(0, sg * 2.45, 5.55) - o, V_(1, 0, 0), V_(0, 0, 1), V_(0, 1, 0)), [(-3.9, -.5), (-2.4, -.15), (2.4, -.15), (3.9, -.5), (3.9, .5), (-3.9, .5)], .4, .1)
-    for sx in (1, -1): # the rolls along the sides, tied in the middle
-        spun(c, "Primary", V_(sx * 3.9, -2.15, 5.05) - o, V_(sx * 3.9, 2.15, 5.05) - o, [(0, .98), (.3, .72), (.5, .66), (.7, .72), (1, .98)], 24)
-        for y in (-1.5, -.2, .2, 1.5): r_ = .74 if abs(y) < 1 else .9; spun(c, "Gold", V_(sx * 3.9, y - .11, 5.05) - o, V_(sx * 3.9, y + .11, 5.05) - o, [(0, r_), (.5, r_ + .08), (1, r_)], 24)
-    def abacus(q, ch, half, hole, z0, z1, cut):
-        n = 48; rings = []
-        def edge(a, h): x, y = math.cos(a), math.sin(a); s = h / max(abs(x), abs(y), (abs(x) + abs(y)) / (2 - cut / h)); return (x * s, y * s)
-        for z, r, inner in ((z0, half - .12, False), (z0 + .12, half, False), (z1 - .12, half, False), (z1, half - .12, False), (z1, hole, True), (z0, hole, True), (z0, half - .12, False)):
-            rings.append([tuple(V_(*((math.cos(TAU * i / n) * r, math.sin(TAU * i / n) * r) if inner else edge(TAU * i / n, r)), z) - o) for i in range(n)])
-        q.loft(ch, FLAT, rings, False)
-    for i in range(4):
-        a = TAU * i / 4; f = radial(a, 4.6, 6.22, o); c.slab("Secondary", f, box(-3.1, -.2, 3.1, .2, .08), .1, .03)
-    abacus(c, "Primary", 4.55, 1.95, 5.95, 6.5, .9); abacus(c, "Gold", 4.72, 1.95, 6.46, 6.66, .95); abacus(c, "Ivory", 4.2, 2.3, 6.62, 6.9, .8)
-    lathe(c, "Gold", [(6.6, 1.9), (6.6, 2.4), (6.95, 2.3), (7.02, 2.0), (7.02, 1.9)], 40, o)
-    for i in range(4):
-        a = TAU * i / 4; f = radial(a, 4.55, 6.22, o); [gem(c, f @ Matrix.Translation((x, 0, 0)), .13, .15) for x in (-2.4, 0, 2.4)]
-        e = ER(a + TAU / 8, 4.4, 6.9) - o; spun(c, "Gold", e, e + V_(0, 0, .2), [(0, .42), (1, .3)], 8); c.bolt(frame(e + V_(0, 0, .2), X, Y), 0, 0, 0, .16)
+        f = face(V_(0, sg * 1.05, 0), V_(-sg, 0, 0), V_(0, 0, 1), V_(0, sg, 0)); gem(k_, f, .42, .5)
+    k_.slab("Gold", face(V_(0, -1.0, 0), V_(1, 0, 0), V_(0, 0, 1), V_(0, 1, 0)), [(-.45, -.65), (.45, -.65), (.85, .45), (0, .7), (-.85, .45)], 2.0, .14)
     # ---- gold rings that turn around the light
-    for k, (R, z, tilt, az) in enumerate(((6.35, .1, .16, .4), (5.75, 2.65, -.24, 2.0))):
+    for k, (R, z, tilt, az) in enumerate(((6.6, -3.9, .14, .4), (6.25, 4.3, -.18, 2.0))):
         q = b.node(f"ring{k}", (0, 0, z), soft=0); o = V_(0, 0, z)
         for i in range(3):
             a0 = az + TAU * i / 3; a1 = a0 + TAU / 3 - .16
@@ -175,11 +160,4 @@ def build():
     b.shine = dict(Primary=(.02, .6), Ivory=(.02, .62), Secondary=(.1, .3), Accent=(.95, .24), Gold=(.92, .34), Detail=(.85, .36), Hardware=(.7, .42))
 
 
-    # the light that was inside the column
-    col_ = b.node("light", (0, 0, 0), None, 0).mesh["Glow"]
-    NH, NA = 60, 20
-    rows = [[col_.verts.new((math.cos(TAU * j / NA) * r, math.sin(TAU * j / NA) * r, z)) for j in range(NA)] for z, r in ((-2.5 + 8.6 * i / NH, .62 - .14 * (i / NH)) for i in range(NH + 1))]
-    for i in range(NH):
-        for j in range(NA):
-            col_.faces.new((rows[i][j], rows[i][(j + 1) % NA], rows[i + 1][(j + 1) % NA], rows[i + 1][j]))
     return b

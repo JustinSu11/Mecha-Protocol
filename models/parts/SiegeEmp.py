@@ -1,4 +1,4 @@
-"""SiegeEmp, "BellRinger". Bell Ringer, rarity 6: one huge electric alarm bell. A bronze gong in an iron guard ring over its works: two copper electromagnets, an armature and a hammer, behind glass. The mech is at -z"""
+"""SiegeEmp, "BellRinger". Bell Ringer, rarity 6: a flat bronze gong face with a bolted boss over an open room: two tall copper electromagnets arc to the armature of an iron striker that touches the rim. The mech is at -z"""
 
 from kit.remake import *  # noqa: F403
 
@@ -38,121 +38,103 @@ def build():
     P2 = lambda a, r, z=0: Vector((math.cos(a) * r, math.sin(a) * r, z))
     def side(a, r, z): e = P2(a, 1); return face(e * r + Vector((0, 0, z)), P2(a + math.pi / 2, 1), Vector(Z), e)
     def up(x, y, z): return frame((x, y, z), X, Y)
-    # ---- foot: an octagon plate of iron, a red drum with brass bands and rivets
-    zl(p, "Hardware", [(-7, 5.5), (-6.82, 5.85), (-6.38, 5.85), (-6.2, 5.5)], 8, TAU / 16)
-    for i in range(8): p.bolt(FLAT, math.cos(TAU * i / 8) * 5.25, math.sin(TAU * i / 8) * 5.25, -6.25, .28)
-    zl(p, "Secondary", [(-6.25, 4.55), (-6.0, 4.8), (-5.25, 4.8), (-5.0, 4.55)], 48)
-    for z in (-6.12, -5.2): zr(p, "Accent", z - .09, z + .09, 4.6, 4.93, 48, .05)
-    for i in range(32): a = TAU * (i + .5) / 32; p.rivet(side(a, 4.78, -5.66), 0, 0, 0, .12)
-    zl(p, "Hardware", [(-5.0, 4.7), (-4.75, 4.7), (-4.68, 4.5)], 48)
-    # the floor of the works: slats, a brass rim and screws
-    for k in range(-6, 7):
-        y = k * .62; w = math.sqrt(max(0, 4.1 ** 2 - y * y))
-        p.slab("Hardware", up(0, y, -4.66), box(-w, -.19, w, .19, .1), .2, .05)
-    zr(p, "Accent", -4.66, -4.4, 3.95, 4.2, 48, .05)
-    for i in range(16): a = TAU * (i + .5) / 16; p.bolt(FLAT, math.cos(a) * 3.65, math.sin(a) * 3.65, -4.5, .15)
-    # ---- four iron columns with collars stand between the panes of glass
-    for i in range(4):
-        a = TAU * i / 4 + TAU / 8; c = P2(a, 4.35)
-        spun(p, "Hardware", (c.x, c.y, -4.9), (c.x, c.y, -1.1), [(0, .72), (.08, .72), (.1, .46), (.9, .46), (.92, .72), (1, .72)], 16)
-        for z in (-4.5, -1.5): spun(p, "Accent", (c.x, c.y, z - .2), (c.x, c.y, z + .2), [(0, .52), (.25, .66), (.75, .66), (1, .52)], 16)
-        spun(p, "Secondary", (c.x, c.y, -3.5), (c.x, c.y, -2.5), [(0, .48), (.15, .58), (.85, .58), (1, .48)], 16)
-        for s in (-1, 1): t = P2(a + s * math.pi / 2, 1); p.slab("Detail", face(c + t * .42 + Vector((0, 0, -3.0)), P2(a, 1), Vector(Z), t), box(-.22, -1.55, .22, 1.55, .08), .16, .04); [p.rivet(face(c + t * .58 + Vector((0, 0, z)), P2(a, 1), Vector(Z), t), 0, 0, 0, .09) for z in (-4.3, -3.0, -1.7)]
-    # ---- the works: two electromagnets lie side by side on an iron yoke, poles to the front
-    for x in (-1.45, 1.45):
-        spun(p, "Hardware", (x, -2.9, -3.05), (x, 1.45, -3.05), [(0, .55), (1, .55)], 16)
-        for y0, y1 in ((-2.45, -2.1), (.6, .95)): spun(p, "Red", (x, y0, -3.05), (x, y1, -3.05), [(0, 1.15), (.2, 1.34), (.8, 1.34), (1, 1.15)], 32)
-        spun(p, "Copper", (x, -2.1, -3.05), (x, .6, -3.05), [(0, .9), (1, .9)], 28); coil(p, "Copper", (x, -2.05, -3.05), (x, .55, -3.05), 1.0, 13, .11, 5, 14)
-        spun(p, "Detail", (x, .95, -3.05), (x, 1.5, -3.05), [(0, .75), (.5, .75), (.6, .62), (1, .62)], 24)
-        for y in (-2.28, .78): p.bolt(face((x, y, -1.7), Vector(X), Vector(Y), Vector(Z)), 0, 0, 0, .13)
-        for y in (-1.45, -.05): spun(p, "Ivory", (x, y - .14, -3.05), (x, y + .14, -3.05), [(0, 1.05), (.2, 1.16), (.8, 1.16), (1, 1.05)], 28)
-    p.slab("Detail", face((0, -2.55, -3.05), Vector(X), Vector(Z), Vector((0, -1, 0))), box(-2.6, -1.0, 2.6, 1.0, .35), .5, .1)
-    for x in (-2.15, 0, 2.15): p.bolt(face((x, -3.05, -3.05), Vector(X), Vector(Z), Vector((0, -1, 0))), 0, 0, 0, .24)
-    p.slab("Hardware", frame((0, 0, -4.7), X, Y), box(-2.4, -2.9, 2.4, 2.4, .5), .4, .08)
-    for x in (-1.45, 1.45):
-        for y in (-2.0, .5): p.slab("Hardware", face((x, y, -4.0), Vector(X), Vector(Z), Vector((0, 1, 0))), box(-.45, -.45, .45, .2, .1), .3, .06)
-    # the contact screw on its bracket, and wires from the coils back to the terminals
-    p.slab("Accent", face((2.65, 2.3, -3.3), Vector(Y), Vector(Z), Vector(X)), box(-.35, -1.4, .35, 1.0, .12), .3, .07)
-    spun(p, "Detail", (2.95, 2.35, -2.55), (1.1, 2.35, -2.55), [(0, .26), (.2, .26), (.22, .13), (.9, .13), (1, .03)], 8); spun(p, "Gold", (3.0, 2.35, -2.55), (3.35, 2.35, -2.55), [(0, .42), (1, .36)], 6)
-    for x, ch in ((-1.45, "Secondary"), (1.45, "Hardware")): pipe(p, ch, [(x, -2.2, -1.75), (x, -2.9, -1.6), (x * .8, -3.6, -2.0), (x * .7, -4.1, -2.9)], .16, 8, 5)
-    # the pivot of the hammer
-    for x in (-.85, .85): p.slab("Accent", face((x, 2.15, -4.3), Vector(Y), Vector(Z), Vector((1 if x > 0 else -1, 0, 0))), [(-.55, -.45), (.55, -.45), (.4, .35), (-.4, .35)], .28, .06)
-    spun(p, "Detail", (-1.3, 2.15, -4.25), (1.3, 2.15, -4.25), [(0, .14), (.05, .26), (.95, .26), (1, .14)], 12)
-    # ---- the hammer: an armature of iron before the poles, a spring arm, a heavy head under the rim. It is its own node
-    PV_ = Vector((0, 2.15, -4.25)); q = b.node("hammer", tuple(PV_)); L = lambda x, y, z: Vector((x, y, z)) - PV_
-    q.slab("Detail", face(L(0, 1.75, -3.05), Vector(X), Vector(Z), Vector((0, 1, 0))), box(-2.2, -.5, 2.2, .5, .2), .42, .09)
-    for x in (-1.7, 1.7): q.bolt(face(L(x, 2.17, -3.05), Vector(X), Vector(Z), Vector((0, 1, 0))), 0, 0, 0, .18, "Hardware")
-    spun(q, "Hardware", L(-.6, 2.15, -4.25), L(.6, 2.15, -4.25), [(0, .42), (1, .42)], 16)
-    pipe(q, "Detail", [L(0, 2.15, -4.25), L(0, 2.45, -3.1), L(0, 2.9, -2.35), L(0, 3.8, -2.15), L(0, 4.6, -1.95), L(0, 5.2, -1.72)], .24, 10, 5)
-    coil(q, "Accent", L(0, 3.3, -2.2), L(0, 4.5, -2.0), .42, 5, .09, 5, 12)
-    bc = Vector((0, 6.1, -1.75))
-    spun(q, "Hardware", L(0, 4.55, -1.6), L(0, 5.3, -1.72), [(0, .4), (.2, .66), (.8, .66), (1, .5)], 8)
-    m = bmesh.new(); bmesh.ops.create_icosphere(q.mesh["Gold"], subdivisions=3, radius=1.12, matrix=Matrix.Translation(bc - PV_)); m.free()
-    spun(q, "Red", L(0, 6.1, -2.03), L(0, 6.1, -1.47), [(0, 1.08), (.2, 1.2), (.8, 1.2), (1, 1.08)], 28)
-    for z in (-2.12, -1.5): spun(q, "Hardware", L(0, 6.1, z), L(0, 6.1, z + .12), [(0, .98), (.5, 1.12), (1, .98)], 28)
-    for k in range(7):
-        a = math.pi / 2 + (k - 3) * .48; q.rivet(face(bc - PV_ + Vector((math.cos(a) * 1.19, math.sin(a) * 1.19, 0)), Vector((-math.sin(a), math.cos(a), 0)), Vector(Z), Vector((math.cos(a), math.sin(a), 0))), 0, 0, 0, .13)
-    # ---- the plate the gong sits on, four spokes and the guard ring, open at the front for the hammer
-    zl(p, "Hardware", [(-1.25, 4.2), (-1.05, 4.75), (-.7, 4.75), (-.55, 4.4)], 48)
-    zr(p, "Accent", -1.12, -.92, 4.55, 4.92, 48, .05)
-    for i in range(24): a = TAU * (i + .5) / 24; p.rivet(side(a, 4.74, -.8), 0, 0, 0, .11)
-    arc(p, "Hardware", FLAT, 6.2, 6.68, math.pi / 2 + .4, math.pi / 2 + TAU - .4, -1.05, -.35, .14, 72)
-    for s in (1, -1):
-        a = math.pi / 2 + s * .42; e = P2(a, 1); spun(p, "Secondary", e * 6.44 + Vector((0, 0, -1.35)), e * 6.44 + Vector((0, 0, -.05)), [(0, .2), (.15, .42), (.85, .42), (1, .2)], 12)
-    for i in range(4):
-        a = TAU * i / 4 + TAU / 8; e, t = P2(a, 1), P2(a + math.pi / 2, 1)
-        p.slab("Hardware", frame(t * -.3 + e * 0, e, Z) if False else face(t * -.28, e, Vector(Z), t), [(4.4, -1.15), (6.4, -.95), (6.4, -.45), (4.4, -.6)], .56, .1)
-        pipe(p, "Hardware", [e * 4.75 + Vector((0, 0, -4.4)), e * 5.6 + Vector((0, 0, -3.2)), e * 6.0 + Vector((0, 0, -1.0))], .24, 8, 4)
-        p.slab("Secondary", side(a, 6.52, -.7), box(-.65, -.55, .65, .55, .18), .26, .08)
-        for x in (-.35, .35): p.bolt(side(a, 6.72, -.7), x, 0, 0, .17)
-    for i in (0, 2, 3): # plates on the ring between the spokes
-        a = TAU * i / 4; p.slab("Accent", side(a, 6.63, -.7), box(-.9, -.26, .9, .26, .1), .16, .04)
-        for x in (-.65, 0, .65): p.rivet(side(a, 6.63, -.7), x, 0, .16, .11)
-    # ---- the gong: a thick bronze dome, turned with raised hoops, a red band with studs, a boss and a great nut
-    DOME = [(-.55, 6.3), (-.3, 6.5), (.05, 6.5), (.3, 6.12), (.9, 5.96), (1.75, 5.55), (2.65, 4.8), (3.45, 3.8), (4.05, 2.7), (4.42, 1.6), (4.55, .9)]
-    DOME = [(z, r * .93) for z, r in DOME]
+    # ---- foot: an octagon plate of iron, a red deck with brass bands and rivets
+    zl(p, "Hardware", [(-7, 5.6), (-6.82, 6.0), (-6.38, 6.0), (-6.2, 5.6)], 8, TAU / 16)
+    for i in range(8): p.bolt(FLAT, math.cos(TAU * i / 8) * 5.45, math.sin(TAU * i / 8) * 5.45, -6.25, .28)
+    zl(p, "Secondary", [(-6.25, 4.6), (-6.05, 4.95), (-5.7, 4.95), (-5.5, 4.6)], 48)
+    zr(p, "Accent", -5.82, -5.64, 4.7, 5.08, 48, .05)
+    for i in range(28): p.rivet(side(TAU * (i + .5) / 28, 4.93, -5.98), 0, 0, 0, .11)
+    # ---- two tall electromagnets: red flanges, copper windings, iron cores, and pole shoes that reach for each other
+    for s in (-1, 1):
+        x = 3.7 * s
+        spun(p, "Hardware", (x, 0, -5.6), (x, 0, .3), [(0, .8), (1, .8)], 20)
+        for z0, z1 in ((-5.55, -4.95), (-.85, -.25)): spun(p, "Red", (x, 0, z0), (x, 0, z1), [(0, 1.85), (.2, 2.1), (.8, 2.1), (1, 1.85)], 36)
+        spun(p, "Copper", (x, 0, -4.95), (x, 0, -.85), [(0, 1.45), (1, 1.45)], 32); coil(p, "Copper", (x, 0, -4.88), (x, 0, -.92), 1.6, 15, .14, 6, 20)
+        for z in (-3.6, -2.2): spun(p, "Ivory", (x, 0, z - .16), (x, 0, z + .16), [(0, 1.68), (.2, 1.82), (.8, 1.82), (1, 1.68)], 32)
+        for i in range(8): a = TAU * (i + .5) / 8; p.bolt(frame((x, 0, -.25), X, Y), math.cos(a) * 1.55, math.sin(a) * 1.55, 0, .17)
+        spun(p, "Accent", (x, 0, -.25), (x, 0, .35), [(0, 1.15), (.6, 1.15), (1, .9)], 24)
+        p.slab("Hardware", frame((0, 0, .9), X, Y), box(min(s * 2.7, s * 4.55), -.85, max(s * 2.7, s * 4.55), .85, .35), 1.1, .2)
+        spun(p, "Detail", (s * 2.8, 0, .9), (s * 2.0, 0, .9), [(0, .7), (.45, .7), (.5, .52), (1, .34)], 20)
+        spun(p, "Gold", (s * 3.35, 0, .9), (s * 2.95, 0, .9), [(0, .82), (.2, .9), (.8, .9), (1, .82)], 20)
+        for y in (-.4, .4): p.bolt(frame((s * 3.85, y, 1.48), X, Y), 0, 0, 0, .19)
+        # leads from the winding down to the deck
+        pipe(p, "Secondary" if s < 0 else "Hardware", [(x, -1.55, -.6), (x + s * .3, -2.5, -1.4), (x, -2.6, -4.4), (x * .7, -3.4, -5.6)], .2, 8, 5)
+    p.slab("Hardware", frame((0, 0, -5.4), X, Y), box(-3.4, -1.0, 3.4, 1.0, .3), .35, .08)
+    for x in (-1.2, 0, 1.2): p.bolt(frame((x, .6, -5.2), X, Y), 0, 0, 0, .2)
+    # ---- two iron posts behind carry the gong
+    for s in (-1, 1):
+        x, y = 3.1 * s, -4.1
+        spun(p, "Hardware", (x, y, -5.6), (x, y, 4.95), [(0, .46), (1, .46)], 12)
+        for z, h in ((-5.55, .7), (-1.4, .5), (4.1, .8)): spun(p, "Accent", (x, y, z), (x, y, z + h), [(0, .52), (.15, .7), (.85, .7), (1, .52)], 16)
+        spun(p, "Secondary", (x, y, -3.6), (x, y, -2.4), [(0, .5), (.15, .64), (.85, .64), (1, .5)], 16)
+        pipe(p, "Hardware", [(x, y, -.9), (x * .55, -3.0, 2.0), (0, -.6, 3.4)], .24, 8, 4)
+    pipe(p, "Hardware", [(-3.1, -4.1, 2.4), (0, -4.5, 2.4), (3.1, -4.1, 2.4)], .26, 8, 3)
+    p.slab("Secondary", face((0, -4.55, -3.6), Vector(X), Vector(Z), Vector((0, -1, 0))), box(-1.7, -1.3, 1.7, 1.3, .3), .8, .14)
+    for x in (-1.35, 1.35):
+        for z in (-4.55, -2.65): p.bolt(face((x, -5.4, z), Vector(X), Vector(Z), Vector((0, -1, 0))), 0, 0, 0, .16)
+    label(p, face((0, -5.38, -3.85), Vector(X), Vector(Z), Vector((0, -1, 0))), 1.6, .8, "Ivory", 3, 7)
+    for x in (-.75, .75):
+        spun(p, "Ivory", (x, -4.9, -2.3), (x, -4.9, -1.9), [(0, .4), (.3, .48), (.6, .32), (1, .4)], 16); spun(p, "Gold", (x, -4.9, -1.9), (x, -4.9, -1.4), [(0, .17), (.4, .17), (.45, .3), (.8, .3), (1, .1)], 6)
+    # ---- the striker: an iron arm pivots behind, carries an armature between the poles and lays its head against the rim
+    for x in (-.95, .95): p.slab("Accent", face((x, -2.3, -4.6), Vector(Y), Vector(Z), Vector((1 if x > 0 else -1, 0, 0))), [(-.7, -.65), (.7, -.65), (.45, .45), (-.45, .45)], .32, .07)
+    spun(p, "Detail", (-1.45, -2.3, -4.5), (1.45, -2.3, -4.5), [(0, .16), (.05, .3), (.95, .3), (1, .16)], 12)
+    PV_ = Vector((0, -2.3, -4.5)); q = b.node("hammer", tuple(PV_)); L = lambda x, y, z: Vector((x, y, z)) - PV_
+    spun(q, "Hardware", L(-.75, -2.3, -4.5), L(.75, -2.3, -4.5), [(0, .5), (1, .5)], 16)
+    pipe(q, "Hardware", [L(0, -2.3, -4.5), L(0, -1.3, -2.4), L(0, -.1, -.3), L(0, .1, .9), L(0, 1.6, 1.25), L(0, 3.6, .9), L(0, 5.0, .5)], .34, 10, 5)
+    q.slab("Hardware", frame(L(0, 0, .9), X, Y), box(-.45, -.55, .45, .55, .18), .8, .14)
+    for x in (-.45, .45): spun(q, "Detail", L(x, 0, .9), L(x * .82, 0, .9), [(0, .36), (.6, .36), (1, .24)], 16)
+    q.bolt(frame(L(0, 0, 1.38), X, Y), 0, 0, 0, .28, "Detail")
+    coil(q, "Accent", L(0, 2.0, 1.2), L(0, 3.4, .95), .55, 5, .11, 5, 12)
+    spun(q, "Red", L(0, 4.5, .65), L(0, 5.1, .45), [(0, .45), (.2, .7), (.8, .7), (1, .55)], 8)
+    bc = Vector((0, 5.65, .4))
+    spun(q, "Hardware", L(0, 5.65, -.6), L(0, 5.65, 1.4), [(0, .55), (.12, .95), (.4, 1.15), (.6, 1.15), (.88, .95), (1, .55)], 28)
+    spun(q, "Gold", L(0, 5.65, .15), L(0, 5.65, .65), [(0, 1.14), (.2, 1.24), (.8, 1.24), (1, 1.14)], 28)
+    for k in range(5):
+        a = math.pi / 2 + (k - 2) * .55; q.rivet(face(bc - PV_ + Vector((math.cos(a) * 1.27, math.sin(a) * 1.27, 0)), Vector((-math.sin(a), math.cos(a), 0)), Vector(Z), Vector((math.cos(a), math.sin(a), 0))), 0, 0, 0, .12)
+    # ---- the gong: one shallow bronze face with a rolled rim and a flat bolted boss
+    TILT = math.radians(22); TM = Matrix.Translation((0, 0, 3.65)) @ Matrix.Rotation(-TILT, 4, "X") @ Matrix.Translation((0, 0, -3.6))
+    n0 = {ch: len(m.verts) for ch, m in p.mesh.items()}
+    DOME = [(3.3, 6.3), (3.5, 6.68), (3.95, 6.68), (4.15, 6.3), (4.3, 6.0), (4.75, 5.5), (5.1, 4.6), (5.35, 3.4), (5.5, 2.3), (5.55, 1.0)]
     def dr(z):
         for (z0, r0), (z1, r1) in zip(DOME, DOME[1:]):
             if z0 <= z <= z1: return r0 + (r1 - r0) * (z - z0) / (z1 - z0)
         return 1.0
-    inner = [(z - .42, max(.5, r - .5)) for z, r in reversed(DOME[1:])] + [(-.55, 5.55)]
-    zl(p, "Primary", DOME + inner + DOME[:1], 64, 0, False)
-    def hoopd(ch, z, w=.14, h=.14, n=64):
-        r = dr(z); r2 = dr(z + w); pr = [(z, r - .1), (z - .02, r + h), (z + w, r2 + h), (z + w + .02, r2 - .1)]; zl(p, ch, pr + pr[:1], n, 0, False)
-    hoopd("Accent", -.36, .2, .15); hoopd("Accent", .38, .14, .1); hoopd("Hardware", 1.2, .5, .1); hoopd("Accent", 2.3, .12, .12); hoopd("Accent", 3.15, .12, .12); hoopd("Accent", 4.0, .12, .12)
-    def ond(a, z, lift=0.0):  # a frame lying on the dome
-        e = P2(a, 1); t = P2(a + math.pi / 2, 1); d = (e * (dr(z + .2) - dr(z - .2)) + Vector((0, 0, .4))).normalized(); n = t.cross(d).normalized(); n = n if n.dot(e) > 0 else -n
-        return face(e * dr(z) + Vector((0, 0, z)) + n * lift, t, d, n)
-    for i in range(30): spun(p, "Gold", *(lambda f: (f @ Vector((0, 0, -.05)), f @ Vector((0, 0, .34))))(ond(TAU * (i + .5) / 30, 1.46)), [(0, .2), (.5, .18), (.85, .11), (1, .03)], 10)
-    for i in range(12):
-        a = TAU * i / 12 + TAU / 24; f = ond(a, 2.75, .02)
-        p.slab("Secondary", f, [(-.55, -.33), (.55, -.33), (.34, .42), (-.34, .42)], .2, .05); p.slab("Gold", f @ Matrix.Translation((0, 0, .16)), [(-.12, .26), (.14, .26), (0, .04), (.16, .04), (-.14, -.3), (-.02, -.04), (-.18, -.04)], .12, .02)
-        for x in (-.4, .4): p.rivet(f, x, -.22, .18, .08)
-        g2 = ond(a + TAU / 24, 2.75, 0); p.bolt(g2, 0, 0, 0, .17, "Detail")
-    for i in range(24): p.rivet(ond(TAU * (i + .5) / 24, .66), 0, 0, 0, .13)
-    zl(p, "Hardware", [(4.3, 2.0), (4.7, 1.9), (4.82, 1.65)], 32)
-    zl(p, "Secondary", [(4.75, 1.55), (4.95, 1.75), (5.15, 1.55), (5.2, 1.3)], 32)
-    for i in range(8): a = TAU * i / 8 + .2; p.bolt(FLAT, math.cos(a) * 1.45, math.sin(a) * 1.45, 4.98, .17)
-    zl(p, "Accent", [(5.1, 1.0), (5.25, 1.12), (5.85, 1.12), (6.0, .95)], 6)
-    zl(p, "Detail", [(5.95, .75), (6.1, .75), (6.2, .55)], 24); zl(p, "Gold", [(6.15, .5), (6.45, .58), (6.75, .45), (6.95, .15)], 20)
-    for i in range(16):
-        f = ond(TAU * (i + .5) / 16, 3.57, 0); p.slab("Hardware", f, box(-.14, -.3, .14, .3, .08), .12, .02)
+    def dz(r):
+        for (z0, r0), (z1, r1) in zip(DOME[3:], DOME[4:]):
+            if r1 <= r <= r0: return z0 + (z1 - z0) * (r0 - r) / (r0 - r1)
+        return DOME[-1][0]
+    inner = [(z - .4, r) for z, r in reversed(DOME[3:])] + [(3.3, 5.9)]
+    zl(p, "Primary", DOME + inner + DOME[:1], 72, 0, False)
+    zr(p, "Accent", 3.4, 3.78, 6.3, 6.85, 72, .14); zr(p, "Hardware", 3.92, 4.16, 6.2, 6.62, 72, .07)
+    for i in range(32): p.rivet(side(TAU * (i + .5) / 32, 6.83, 3.59), 0, 0, 0, .14)
+    def ring(ch, r, w, h, n=72): zl(p, ch, [(dz(r + w) - .05, r + w), (dz(r + w) + h, r + w - .06), (dz(r - w) + h, r - w + .06), (dz(r - w) - .05, r - w), (dz(r + w) - .05, r + w)], n, 0, False)
+    ring("Accent", 5.75, .16, .14); ring("Secondary", 4.55, .4, .1); ring("Accent", 4.05, .08, .14); ring("Accent", 5.05, .08, .14); ring("Hardware", 3.2, .2, .08); ring("Accent", 2.75, .08, .12)
+    def ond(a, r, lift=0.0):  # a frame lying on the gong
+        e = P2(a, 1); t = P2(a + math.pi / 2, 1); d = (-e * .4 + Vector((0, 0, (dz(r - .3) - dz(r + .3)) / 1.5))).normalized(); n = t.cross(d).normalized(); n = n if n.z > 0 else -n; d = n.cross(t).normalized()
+        return face(e * r + Vector((0, 0, dz(r))) + n * lift, t, d, n)
+    for i in range(16): p.bolt(ond(TAU * (i + .5) / 16, 4.55, .12), 0, 0, 0, .2, "Gold")
+    for i in range(8):
+        a = TAU * i / 8 + TAU / 16; spun(p, "Hardware", *(lambda f: (f @ Vector((0, 0, -.05)), f @ Vector((0, 0, .2))))(ond(a, 3.65)), [(0, .36), (.5, .34), (1, .18)], 12)
+    for i in range(40): p.rivet(ond(TAU * (i + .5) / 40, 5.4), 0, 0, 0, .09)
+    for i in range(8):  # iron clamps that hold the rim
+        a = TAU * i / 8; p.slab("Hardware", ond(a, 5.95, .1), box(-.4, -.55, .4, .45, .14), .28, .08); p.bolt(ond(a, 5.95, .26), 0, 0, 0, .18)
+    zl(p, "Hardware", [(5.35, 2.35), (5.75, 2.35), (5.85, 2.2)], 48)
+    zl(p, "Gold", [(5.8, 2.1), (6.02, 2.1), (6.12, 1.92)], 48)
+    for i in range(10): p.bolt(frame(P2(TAU * i / 10, 1.68, 6.13), X, Y), 0, 0, 0, .21, "Hardware")
+    zl(p, "Secondary", [(6.1, 1.22), (6.22, 1.22), (6.28, 1.1)], 40); zl(p, "Accent", [(6.26, .7), (6.4, .7), (6.46, .6)], 8)
+    # under the gong: a hub and spokes of iron
+    zl(p, "Hardware", [(3.0, 1.0), (3.2, 1.6), (5.1, 1.6)], 24)
+    for i in range(8):
+        a = TAU * i / 8 + TAU / 16; pipe(p, "Hardware", [P2(a, 1.2, 3.5), P2(a, 3.6, 4.55), P2(a, 6.1, 3.5)], .2, 6, 3)
+    zr(p, "Accent", 3.15, 3.35, 5.95, 6.4, 72, .06)
+    for ch, m in p.mesh.items():
+        for v in list(m.verts)[n0.get(ch, 0):]: v.co = TM @ v.co
     # the light of the ring runs on a skin just over the gong
-    u = b.node("under"); zl(u, "Glow", [(-.72, 5.15), (-.56, 5.55), (-.5, 5.15), (-.72, 5.15)], 64, 0, False)
+    u = b.node("under", tuple(TM @ Vector((0, 0, 0))), (-TILT, 0, 0)); zl(u, "Glow", [(3.02, 5.6), (3.2, 5.95), (3.26, 5.6), (3.02, 5.6)], 64, 0, False)
     hg = b.node("heat")
-    for x in (-1.45, 1.45):
-        for y in (-.75, -1.45 + .7): pass
-        spun(hg, "Glow", (x, 1.5, -3.05), (x, 1.62, -3.05), [(0, .5), (1, .46)], 20)
-        for y in (-1.75, -1.1, -.45, .2): spun(hg, "Glow", (x, y, -3.05), (x, y + .1, -3.05), [(0, 1.13), (1, 1.13)], 32)
-    # ---- the back: a red terminal box with two brass posts and a rating plate
-    p.slab("Secondary", face((0, -4.05, -3.3), Vector(X), Vector(Z), Vector((0, -1, 0))), box(-1.55, -1.15, 1.55, 1.15, .3), .9, .16)
-    for x in (-1.25, 1.25):
-        for z in (-4.1, -2.5): p.bolt(face((x, -4.95, z), Vector(X), Vector(Z), Vector((0, -1, 0))), 0, 0, 0, .16)
-    label(p, face((0, -4.95, -3.55), Vector(X), Vector(Z), Vector((0, -1, 0))), 1.6, .8, "Ivory", 3, 7)
-    for x in (-.75, .75):
-        spun(p, "Ivory", (x, -4.5, -2.2), (x, -4.5, -1.85), [(0, .42), (.3, .5), (.6, .34), (1, .42)], 16); spun(p, "Gold", (x, -4.5, -1.85), (x, -4.5, -1.35), [(0, .18), (.4, .18), (.45, .3), (.8, .3), (1, .1)], 6)
-        pipe(p, "Hardware", [(x, -4.7, -4.3), (x * 1.5, -5.1, -5.0), (x * 2.0, -4.6, -5.5)], .18, 8, 4)
-    p.slab("Hardware", face((0, -3.8, -4.55), Vector(X), Vector(Z), Vector((0, -1, 0))), box(-1.8, -.3, 1.8, .3, .1), .5, .08)
+    for s in (-1, 1):
+        for z in (-4.35, -2.9, -1.45): spun(hg, "Glow", (3.7 * s, 0, z), (3.7 * s, 0, z + .14), [(0, 1.8), (1, 1.8)], 36)
+        spun(hg, "Glow", (s * 2.05, 0, .9), (s * 1.93, 0, .9), [(0, .38), (1, .26)], 16)
     b.spots["dome"] = DOME
     b.shine = dict(Primary=(.82, .4), Secondary=(.3, .33), Accent=(.92, .28), Detail=(.88, .3), Hardware=(.55, .45), Copper=(.92, .3), Ivory=(.05, .4), Red=(.3, .35), Gold=(.95, .24))
 

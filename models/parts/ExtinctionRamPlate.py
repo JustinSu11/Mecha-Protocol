@@ -1,4 +1,4 @@
-"""ExtinctionRamPlate, "MeteorPlow". Extinction ram plate, "Meteor Plow", Meteor. The heat shield of a ship that falls from orbit: its tiles have come off and float on a white hot front"""
+"""ExtinctionRamPlate, "MeteorPlow". Extinction ram plate, "Meteor Plow", Meteor. The heat shield of a ship that falls from orbit: a blunt prow of great black tiles that have lifted off a white hot face"""
 
 from kit.remake import *  # noqa: F403
 
@@ -6,10 +6,10 @@ GRADE = "Extinction"
 PAINTS = dict(Primary="#e6dcc2", Secondary="#1c1c24", Accent="#a08f86", Hardware="#131316", Detail="#b9bcc2", Copper="#c77a3c", Gold="#d9a441", Red="#c8321c", Ivory="#efe8d8", Foam="#3a3a44")
 TILE = ("Primary", "Secondary", "Accent", "Gold", "Copper", "Red", "Hardware", "Detail", "Ivory", "Foam", "Rock", "Void")
 MESHES = {
-    "Secondary.Slide": [("in*", TILE), ("bit*", TILE)],
+    "Secondary.Slide": [("in*", TILE)],
     "Secondary.Fork": [("out*", TILE)],
-    "Primary": [("*", ("Primary",))],
-    "Accent": [("*", ("Accent", "Gold", "Copper", "Red", "Detail", "Ivory", "Rock"))],
+    "Primary": [("*", ("Primary", "Ivory"))],
+    "Accent": [("*", ("Accent", "Gold", "Copper", "Red", "Detail", "Rock"))],
     "Hardware": [("*", ("Hardware", "Void", "Secondary", "Foam"))],
     "Glow": [("*", ("Glow",))],
 }
@@ -17,14 +17,12 @@ GLOW = "#ffc080"
 
 
 def fire(point, _facing):
-    """White hot where the face hits the air first, then orange, then deep red at the rim, with streaks that run outwards."""
-    r = math.hypot(point.x, point.z * 1.25)
-    a = math.atan2(point.z, point.x)
-    f = noise.noise(Vector((math.cos(a) * 3.2, math.sin(a) * 3.2, r * 0.5))) * 0.3 + noise.noise(point * 0.9) * 0.2
-    k = min(1, max(0, 0.96 - r / 10 + f))
-    if k > 0.68:
-        return (1.0, 0.95 + 0.3 * (k - 0.8), 0.45 + 2.0 * (k - 0.68))
-    return (0.22 + 1.15 * min(k, 0.66), 0.01 + 1.35 * max(0, k - 0.3), 0.01 + 0.1 * k)
+    """White hot along the leading edge of the prow, then orange down the slopes, deep red at the sides, with streaks that run back."""
+    f = noise.noise(Vector((point.x * 0.35, point.y * 0.35, point.z * 1.7))) * 0.3 + noise.noise(point * 0.9) * 0.18
+    k = min(1, max(0, 1.0 - abs(point.x) / 11.5 - abs(point.z) / 40 + f))
+    if k > 0.7:
+        return (1.0, 0.95 + 0.3 * (k - 0.8), 0.45 + 1.9 * (k - 0.7))
+    return (0.28 + 1.1 * min(k, 0.66), 0.01 + 1.35 * max(0, k - 0.3), 0.01 + 0.1 * k)
 
 
 SHADES = {"Glow": fire}
@@ -35,8 +33,8 @@ PLAIN = 9000
 def build():
     b = Remake("ExtinctionRamPlate", (24, 8, 16), PAINTS, MESHES); p = b.main
     rr = random.Random(10); V3 = Vector
-    HY = lambda x, z=0: 2.85 - 4.5 * max(0, (abs(x) - .7) / 11.3) ** 1.08 - 2.1 * (z / 8) ** 2
-    ZL = lambda x: 6.9 - 2.5 * max(0, min(1, (abs(x) - 5.2) / 5.6))  # the outline narrows towards the sides  # the face of the carrier: a blunt wedge
+    HY = lambda x, z=0: 3.7 - 6.4 * max(0, (abs(x) - 1.4) / 10.2) - 1.1 * (z / 8) ** 2
+    ZL = lambda x: 7.0 - 3.3 * max(0, min(1, (abs(x) - 2.2) / 8.8))  # the outline narrows towards the sides  # the face of the carrier: a blunt wedge
     def nrm(x, z): e = .1; return V3((-(HY(x + e, z) - HY(x - e, z)) / (2 * e), 1, -(HY(x, z + e) - HY(x, z - e)) / (2 * e))).normalized()
     def sf(x, z, off=0): # a frame on the face: it looks out along the normal, its y is up
         n = nrm(x, z); u = V3((0, 0, 1)).cross(n).normalized(); v = n.cross(u); return frame(V3((x, HY(x, z), z)) + n * off, u, v)
@@ -71,80 +69,51 @@ def build():
         pipe(p, "Detail", [(x + s * .55, -3.3, -4.6), (x + s * .95, -3.0, -3.6), (x + s * .95, -3.0, 3.6), (x + s * .55, -3.3, 4.6)], .16, 8, 3)
         for z, sg in ((-4.7, -1), (4.7, 1)):
             braid(p, [(x, -2.6, sg * 3.2), (x + s * .35, -3.0, sg * 4.2), (x - s * .5, -3.3, sg * 4.9), (x - s * 2.2, -3.0, sg * 5.8)], .22, "Gold", "Hardware")
-    # --- the tiles: floating hexagons with a felt pad behind, a raised face, pins and numbers. Near the point of the fall they are torn far apart
-    # seeds of the tiles in rows like brickwork, packed closer and more shaken near the point of the fall
-    def cut2(P, s_, o, gap): # keeps the side of a polygon that is nearer to s_ than to o, less half the joint
-        m = (s_ + o) / 2; d = (o - s_).normalized(); out = []
-        for i in range(len(P)):
-            a_, c_ = P[i], P[(i + 1) % len(P)]; u, v = (a_ - m).dot(d) + gap, (c_ - m).dot(d) + gap
-            if u <= 0: out.append(a_)
-            if (u <= 0) != (v <= 0): out.append(a_.lerp(c_, u / (u - v)))
-        return out
-    seeds = []
-    for j in range(-2, 3):
-        z = j * 2.55; x = -11.5 + (j % 2) * 1.6
-        while x < 11.6:
-            near = math.hypot(x, z) < 5; q_ = V3((x + rr.uniform(-.4, .4), z + rr.uniform(-.38, .38), 0)); seeds.append(q_); x += rr.uniform(2.3, 2.8) if near else rr.uniform(3.0, 3.9)
+    # --- the tiles: great black heat tiles in three columns down each slope. Each is swept to an arrow and lies over the next one like a shingle
     tiles = []; n = 0
-    for i, s_ in enumerate(seeds):
-        x, z = s_.x, s_.y
-        if abs(x) > 10.3 or abs(z) > ZL(x) - .7: continue
-        d = math.hypot(x, z * 1.15)
-        if d < 2.0: continue
-        P = [V3((-10.3, -6.6, 0)), V3((10.3, -6.6, 0)), V3((10.3, 6.6, 0)), V3((-10.3, 6.6, 0))]; hot = max(0, 1 - d / 8.5)
-        for o in seeds:
-            if o is not s_ and (o - s_).length < 7.5: P = cut2(P, s_, o, .03 + .24 * hot ** 1.5)
+    ROWS = [(-6.55, -2.35), (-2.0, 2.0), (2.35, 6.55)]
+    SWEEP = lambda z: 1.7 * (abs(z) / 6.6)  # the joints run back from the middle: an arrow that points forward
+    for s in (1, -1):
+        for col, (u0, u1) in enumerate(((1.45, 4.35), (4.45, 7.35), (7.45, 10.2))):
+            for row, (z0, z1) in enumerate(ROWS):
+                sq = lambda u: min(1.0, (ZL(u) - .15) / 6.55)
+                zs = [z0, 0, z1] if row == 1 else [z0, z1]
+                front = [(u0 + SWEEP(z) - .55, z * sq(u0 + .8)) for z in zs]; back = [(min(11.0, u1 + SWEEP(z)) - .15, z * sq(u1 + .8)) for z in zs]
+                poly = front + back[::-1]
+                cu = sum(a for a, c in poly) / len(poly); cz = sum(c for a, c in poly) / len(poly)
+                nx = nrm(s * cu, cz); at = V3((s * cu, HY(cu, cz), cz)) + nx * .62
+                q = b.node(("in" if cu < 4.4 else "out") + str(n), at, None, .04)
+                def pt(a, c, off, shrink=1.0):
+                    a2 = cu + (a - cu) * shrink; c2 = cz + (c - cz) * shrink
+                    lift = .75 * max(0, min(1, (a2 - u0 - SWEEP(c2) + .55) / (u1 - u0 + .4)))  # the front edge is tucked in, the back edge stands proud
+                    return V3((s * a2, HY(a2, c2), c2)) + nrm(s * a2, c2) * (off + .28 + lift) - at
+                def layer(ch, o0, o1, sh, bev=.12):
+                    q.loft(ch, FLAT, [[tuple(pt(a, c, o0, sh)) for a, c in poly], [tuple(pt(a, c, o1 - bev, sh)) for a, c in poly], [tuple(pt(a, c, o1, sh - .045)) for a, c in poly]])
+                layer("Gold", -.3, -.05, .8, .05); layer("Glow", -.1, .0, .93, .03)
+                layer("Secondary", .0, .55, 1.0, .16); layer("Secondary", .5, .72, .7, .1)
+                for k in range(len(back) - 1):  # bone white only as trim: a lip along the raised back edge
+                    pipe(q, "Primary", [pt(back[k][0] - .2, back[k][1] + .12, .64), pt(back[k + 1][0] - .2, back[k + 1][1] - .12, .64)], .15, 6, 1)
+                for a, c in poly:
+                    a2 = cu + (a - cu) * .82; c2 = cz + (c - cz) * .84; no = nrm(s * a2, c2); uu = V3((0, 0, 1)).cross(no).normalized()
+                    q.rivet(frame(pt(a2, c2, .7), uu, no.cross(uu)), 0, 0, 0, .19)
+                no = nrm(s * cu, cz); uu = V3((0, 0, 1)).cross(no).normalized(); pc = pt(cu + .25, cz, .66)  # a round plug holds each tile
+                spun(q, "Accent", pc, pc + no * .24, [(0, .62), (.6, .62), (1, .44)], 14); spun(q, "Hardware", pc + no * .2, pc + no * .34, [(0, .3), (1, .24)], 6)
+                tiles.append([s * cu, HY(cu, cz), cz, max(0, 1 - cu / 11.0), *nx]); n += 1
+    # the prow: a blunt nose of three great blocks of black carbon, glowing in the joints between them
+    PROW = [(-1.95, 2.2), (-1.95, 3.6), (-1.35, 4.45), (-.5, 4.92), (.5, 4.92), (1.35, 4.45), (1.95, 3.6), (1.95, 2.2)]
+    BK = lambda z: 2.2 * (abs(z) / 7) ** 2
+    for z0, z1 in ((-7.0, -2.55), (-2.1, 2.1), (2.55, 7.0)):
+        zs = [z0, z0 + .45, (z0 + z1) / 2, z1 - .45, z1]
+        p.loft("Accent", FLAT, [[(x * k, 2.5 + (y - 2.5) * k - BK(z), z) for x, y in PROW] for z, k in zip(zs, (.84, 1, 1, 1, .84))])
         for sx in (1, -1):
-            for sz in (1, -1): # keep inside the outline
-                a0, a1 = V3((sx * 5.2, sz * 6.25, 0)), V3((sx * 10.8, sz * 3.75, 0)); no = V3((sx * 2.5, sz * 5.6, 0)).normalized()
-                out = []
-                for k in range(len(P)):
-                    a_, c_ = P[k], P[(k + 1) % len(P)]; u, v = (a_ - a0).dot(no), (c_ - a0).dot(no)
-                    if u <= 0: out.append(a_)
-                    if (u <= 0) != (v <= 0): out.append(a_.lerp(c_, u / (u - v)))
-                P = out
-        P = [a_ for k, a_ in enumerate(P) if (a_ - P[k - 1]).length > .22]
-        if len(P) < 3: continue
-        cen = sum(P, V3()) / len(P); hx = [((a_ - cen).x, (a_ - cen).y) for a_ in P]
-        if min(max(a_[0] for a_ in hx) - min(a_[0] for a_ in hx), max(a_[1] for a_ in hx) - min(a_[1] for a_ in hx)) < .8: continue
-        k_ = 1 + .09 * hot; xx, zz = cen.x * k_ if abs(cen.x) < 9 else cen.x, cen.y * k_
-        nx = nrm(xx, zz); at = V3((xx, HY(xx, zz), zz)) + nx * (.86 + .38 * hot + rr.uniform(-.08, .08))
-        q = b.node(f"{'in' if d < 6 else 'out'}{n}", at, None, .04); u = V3((0, 0, 1)).cross(nx).normalized(); v = nx.cross(u)
-        peel = rr.random() < .12 and d > 5; tilt = Matrix.Rotation(rr.uniform(-.09, .09) * (.3 + 2.2 * hot) + (.36 if peel else 0) * (-1 if zz > 0 else 1), 4, u) @ Matrix.Rotation(rr.uniform(-.09, .09) * (.3 + 2.2 * hot), 4, v); f = tilt @ frame((0, 0, 0), u, v)
-        bone = abs(abs(zz) * 1.05 + abs(xx) * .62 - 6.6) < 1.05
-        ch = "Primary" if bone else "Secondary"; sh = lambda t: [(a_ * t, c_ * t) for a_, c_ in hx]
-        q.slab(ch, f, hx, .6, .16); q.slab("Gold", f @ Matrix.Translation((0, 0, -.22)), sh(.74), .24, .04); q.slab("Glow", f @ Matrix.Translation((0, 0, -.08)), sh(.93), .1, .02)
-        if len(hx) >= 3: q.slab(ch, f @ Matrix.Translation((0, 0, .56)), sh(.74), .14, .05)
-        for k in range(len(hx)): 
-            if k % 2 == 0: q.rivet(f, hx[k][0] * .8, hx[k][1] * .8, .62, .14)
-        mn = min(max(a_[0] for a_ in hx) - min(a_[0] for a_ in hx), max(a_[1] for a_ in hx) - min(a_[1] for a_ in hx)) * .5; dk, lt = ("Hardware", "Accent") if bone else ("Accent", "Foam")
-        kind = rr.randrange(5)
-        if kind == 0: # a number plate
-            for k in range(3): q.slab(dk, f @ Matrix.Translation((-mn * .5, .3 - .3 * k, .69)), box(0, -.06, mn * rr.uniform(.6, 1.0), .06), .05, .01)
-        elif kind == 1: # a round plug with its bolts, where the tile is held
-            spun(q, "Accent", f @ V3((0, 0, .65)), f @ V3((0, 0, .85)), [(0, mn * .4), (.7, mn * .4), (1, mn * .32)], 16); spun(q, "Hardware", f @ V3((0, 0, .8)), f @ V3((0, 0, .95)), [(0, mn * .2), (1, mn * .16)], 6)
-            for k in range(4): q.rivet(f, math.cos(TAU * k / 4 + .7) * mn * .55, math.sin(TAU * k / 4 + .7) * mn * .55, .7, .11)
-        elif kind == 2: # a crack filled with gap filler
-            ang = rr.uniform(0, 3); pts = [f @ V3((math.cos(ang) * t + rr.uniform(-.18, .18), math.sin(ang) * t + rr.uniform(-.18, .18), .69)) for t in (-mn * .7, -mn * .25, mn * .2, mn * .7)]; pipe(q, "Gold", pts, .07, 5, 1)
-        elif kind == 3: # two slots for the lifting tool
-            for k in (-.3, .3): q.slab("Hardware", f @ Matrix.Translation((k * mn * 1.3, 0, .67)), box(-.14, -mn * .45, .14, mn * .45, .07), .1, .03); q.slab("Accent", f @ Matrix.Translation((k * mn * 1.3, mn * .55, .67)), box(-.22, -.1, .22, .1, .04), .14, .03)
-        else: stripes(q, f @ Matrix.Translation((0, -mn * .2, .72)), mn * 1.3, .42, 4, "Red", "Primary" if bone else "Hardware")
-        tiles.append([xx, HY(xx, zz), zz, hot, *nx]); n += 1
-    # the nose: a heavy carbon cap above and below, where the fall hits first
-    for sg in (1, -1):
-        plan = [(-2.4, HY(2.4, 6.9) - .5), (2.4, HY(2.4, 6.9) - .5), (2.2, 3.3), (.7, 4.55), (-.7, 4.55), (-2.2, 3.3)]
-        z0 = sg * 6.9 - .9
-        p.slab("Foam", frame((0, 0, z0), X, Y), plan, 1.8, .4, both=True)
-        for x in (-1.55, 1.55): p.slab("Red", frame((x - .18, 0, z0 - .06), X, Y), box(0, 1.6, .36, 3.2, .06), 1.92, .06)
-        p.slab("Accent", frame((0, 0, z0 + .65), X, Y), [(-1.3, 3.0), (1.3, 3.0), (.65, 4.75), (-.65, 4.75)], .5, .15, both=True)
-        for x in (-1.7, -.6, .6, 1.7): p.bolt(frame((x, 2.6 - .15 * abs(x), sg * 7.82), (1, 0, 0) if sg > 0 else (-1, 0, 0), Y), 0, 0, 0, .2)
-    # the broken bits that are left over the point of the fall
-    for i in range(11):
-        a = TAU * i / 11 + rr.uniform(-.3, .3); d = rr.uniform(.9, 2.1) if i > 1 else rr.uniform(.2, .6); x, z = math.cos(a) * d, math.sin(a) * d * .85; at = V3((x, HY(x, z) + rr.uniform(.8, 1.7), z)); s_ = rr.uniform(.22, .52)
-        q = b.node(f"bit{i}", at, None, .02); pl = []
-        for k in range(9): dv = V3((rr.gauss(0, 1), rr.gauss(0, 1), rr.gauss(0, 1))).normalized(); pl.append((dv * s_ * rr.uniform(.45, .9), dv))
-        shard(q, "Secondary" if i % 3 else "Primary", lambda bm, s_=s_: bmesh.ops.create_cube(bm, size=s_ * 2.0), pl)
-    b.spots["tiles"] = tiles; b.spots["nbits"] = 11
+            pipe(p, "Primary", [(sx * 1.92, 3.62 - BK(z), z) for z in zs[1:-1]], .2, 8, 1)  # bone trim down both shoulders
+            for z in (z0 + .8, (z0 + z1) / 2, z1 - .8):
+                no = V3((sx * .6, .8, 0)); p.rivet(frame((sx * 1.66, 4.0 - BK(z), z), (-no.y, no.x, 0), Z), 0, 0, 0, .22)
+    for z0, z1 in ((-6.3, -2.9), (-1.75, 1.75), (2.9, 6.3)):  # the leading edge is white hot
+        g.loft("Glow", FLAT, [[(-.3, 4.86 - BK(z), z), (0, 5.02 - BK(z), z), (.3, 4.86 - BK(z), z)] for z in (z0, (z0 + z1) / 2, z1)])
+    for z in (-2.32, 2.32):  # hot joints of the prow
+        g.loft("Glow", FLAT, [[(x * .9, 2.5 + (y - 2.5) * .9 - .1 - BK(z), z + dz) for x, y in PROW] for dz in (-.24, .24)])
+    b.spots["tiles"] = tiles; b.spots["nbits"] = 0
     # --- behind: a separation ring, two gas bottles in straps, ribs, plumbing
     p.slab("Hardware", frame((0, -2.8, 0), X, Z), box(-9.4, -5.8, 9.4, 5.8, 2.2), .5, .15)
     tube(p, "Accent", [(-4.0, 3.6), (-4.0, 4.8), (-3.8, 5.0), (-3.3, 4.9), (-3.3, 3.6)], 48)
@@ -156,7 +125,6 @@ def build():
         pipe(p, "Copper", [(x, -3.45, 4.9), (x * .85, -3.6, 5.3), (x * .5, -3.6, 4.6), (x * .35, -3.5, 2.8)], .2, 8, 5)
     for x, z in ((-3.6, 0), (3.6, 0), (0, 3.6), (0, -3.6)): p.slab("Detail", frame((x * .5, -3.35, z * .5), X, Z), box(-.28 - abs(x) * .5, -.28 - abs(z) * .5, .28 + abs(x) * .5, .28 + abs(z) * .5, .1), .3, .07)
     spun(p, "Accent", (0, -3.9, 0), (0, -3.2, 0), [(0, 1.1), (.4, 1.5), (1, 1.5)], 28); boltring(p, (0, -3.9, 0), Z, X, .7, 6, .18)
-    label(p, frame((-4.0, -3.32, -4.8), X, Z), 2.2, 1.0, "Gold", 3, 9); label(p, frame((4.0, -3.32, 4.8), X, Z), 2.2, 1.0, "Ivory", 3, 2)
     b.shine = dict(Primary=(.1, .45), Secondary=(.35, .42), Accent=(.88, .44), Detail=(.88, .3), Hardware=(.6, .5), Copper=(.92, .3), Gold=(.8, .38), Red=(.3, .45), Ivory=(.1, .5), Foam=(.2, .6))
     chips(p, 30, 7, "Primary", .7)
 

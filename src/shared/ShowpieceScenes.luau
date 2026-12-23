@@ -28,7 +28,10 @@ for _, list in
 		require("./RemakeLegs"),
 		require("./RemakeGuns"),
 		require("./RemakeSpecials"),
-		require("./RemakeDefense"),
+		require("./RemakeRams"),
+		require("./RemakeShields"),
+		require("./RemakeEmps"),
+		require("./RemakeBlinks"),
 	}
 do
 	for _, scene in list do

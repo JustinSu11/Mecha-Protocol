@@ -1,6 +1,7 @@
 """ExtinctionShield, "AmberShell". Amber Shell (Fossil, 10). A turtle's carapace in loose scutes around a ball of amber with an ammonite in it. Spine of bone below and behind. The mech is at -z"""
 
 from kit.remake import *  # noqa: F403
+from kit.remake import coded_neon, linear
 
 GRADE = "Extinction"
 PAINTS = dict(Primary="#5a2a10", Secondary="#c9b080", Accent="#8a5a26", Hardware="#161519", Detail="#a8a49c", Ivory="#e8d4a0", Gold="#c98a2c")
@@ -17,28 +18,46 @@ MESHES = {
     "Glow": [("*", ("Glow",))],
 }
 GLOW = "#ffc060"
+# The way the ammonite looks out of the amber: through the gap between two of the great scutes.
+FACE = Vector((math.cos(math.radians(53)), math.sin(math.radians(53)), 0))
+# How deep the honey is at so many studs from the middle of a face: a small bright heart, orange, then dark red brown.
+HONEY = ((0.0, (1.0, 0.86, 0.4)), (1.0, (1.0, 0.7, 0.12)), (1.9, (0.9, 0.46, 0.015)), (2.7, (0.66, 0.24, 0.0)), (3.3, (0.4, 0.09, 0.0)), (4.0, (0.2, 0.025, 0.0)))
+
+
+def seen(at):
+    """Across and up from the middle of the face that looks at a point."""
+    deep = at.dot(FACE)
+    return at.dot(Vector((-FACE.y, FACE.x, 0))) * (1 if deep > 0 else -1), at.z
+
+
+def honey(at):
+    """The colors of the amber and of the ammonite that stands out of it, as they look by day."""
+    far = at.length
+    if far > 4.6:
+        return (1.0, 0.56, 0.08)  # the lenses that hold the scutes
+    u, up = seen(at)
+    r, turn = math.hypot(u, up), math.atan2(up, u)
+    if far > 4.035 and r < 3.2 and abs(at.dot(FACE)) > 2.0:
+        # the coil: dark, with a lighter crest on every rib and an almost black edge
+        if far < 4.14:
+            return (0.13, 0.015, 0.0)
+        rib = max(0.0, math.sin(turn * 14))
+        crest = min(1.0, max(0.0, (far - 4.14) / 0.22))
+        low, high = (0.24, 0.04, 0.0), (0.66, 0.3, 0.07)
+        return tuple(i + (j - i) * rib * crest for i, j in zip(low, high))
+    cloud = noise.noise(at * 1.1 + noise.noise_vector(at * 0.7))
+    r = max(0.0, r + cloud * 0.7 * min(1.0, r))
+    # small bubbles caught in the resin
+    if r < 3.0 and noise.noise(at * 3.3) > 0.62:
+        r *= 0.35
+    for (r0, c0), (r1, c1) in zip(HONEY, HONEY[1:]):
+        if r <= r1:
+            return tuple(i + (j - i) * (r - r0) / (r1 - r0) for i, j in zip(c0, c1))
+    return HONEY[-1][1]
 
 
 def amber(point, _facing):
-    """The ball of amber with the ammonite in it, painted where the gaps between the scutes are: a coil of pale chambers with
-    dark seams. Roblox draws neon with a lot of contrast, so the amber around it is painted much darker than it looks."""
-    out = Vector((math.cos(math.radians(53)), math.sin(math.radians(53)), 0))
-    deep = point.dot(out)
-    u = point.dot(Vector((-out.y, out.x, 0))) * (1 if deep > 0 else -1)
-    r = math.hypot(u, point.z)
-    cloud = 0.5 + 0.5 * noise.noise(point * 1.1 + noise.noise_vector(point * 0.7))
-    if abs(deep) > 1.0 and r < 3.0:
-        if r < 0.45:
-            return (1.0, 1.0, 1.0)
-        turn = (math.atan2(point.z, u) / math.tau - r / 0.95) % 1
-        if turn < 0.34 or r > 2.75:
-            return (0.09, 0.05, 0.05)
-        if 0.5 + 0.5 * math.sin(math.atan2(point.z, u) * 15 + r * 4) > 0.8:
-            return (0.3, 0.25, 0.2)
-        warm = max(0, 1 - r / 3)
-        return (0.75 + 0.25 * warm, 0.6 + 0.4 * warm, 0.3 + 0.6 * warm)
-    k = 0.6 * cloud + 0.4 * (0.5 + 0.5 * noise.noise(point * 2.8))
-    return (0.14 + 0.28 * k * k, 0.09 + 0.2 * k * k, 0.12)
+    return tuple(min(1, a / b) for a, b in zip(linear(coded_neon(honey(point))), linear(GLOW)))
 
 
 SHADES = {"Glow": amber}
@@ -90,20 +109,27 @@ def build():
         patch(q, "Primary", n, poly, 6.05, [(.97, 6.05), (1, 6.15), (1, 6.43), (.92, 6.55), (.66, 6.57), (.62, 6.45), (.56, 6.67), (.2, 6.77)], 2)
         u, w = basis(n); q.horn("Ivory", [(n * 6.2 + w * y + u * x).normalized() * r for x, y, r in ((0, -.45, 6.5), (.22, -1.2, 6.55), (.38, -2.1, 6.3))], [.36, .28, .04], 6, .7, u)
         d = (n * 6.05 + w * .4).normalized(); spun(q, "Hardware", d * 6.45, d * 6.83, [(0, .26), (.6, .24), (1, .1)], 8); spun(q, "Gold", d * 6.65, d * 6.9, [(0, .12), (1, .08)], 6)
-    # the ammonite: a coil of chambers with ribs, seen from the front and from the back
-    AN = AZ(D(53)); AT = Vector(Z).cross(AN).normalized(); am = b.node("amm", (0, 0, 0), None, .0); TURNS = 2.6; Rm = 2.55; kk = .30
-    def sp(s): # s 0..1 from the middle to the mouth
-        th = (s - 1) * TAU * TURNS; r = Rm * math.exp(kk * th * .55) ; ang = th + D(-65); return AT * (math.cos(ang) * r) + Vector(Z) * (math.sin(ang) * r), r
-    pts = [sp(i / 260)[0] for i in range(261)]
-    pipe(am, "Ivory", pts, lambda s: max(.1, sp(s)[1] * .34) * (1 + .17 * max(0, math.sin((s - 1) * TAU * TURNS * 17)) ** .5), 14, 1)
-    pipe(am, "Gold", pts, lambda s: max(.05, sp(s)[1] * .09), 6, 1) if False else None
-    for off in (1, -1): # the keel of the coil and the dark seam between the whorls, on both faces
-        pipe(am, "Gold", [sp(i / 200)[0] + AN * off * max(.1, sp(i / 200)[1] * .36) for i in range(201)], lambda s: .025 + .07 * s, 6, 1)
-    e0, r0 = sp(1.0); spun(am, "Gold", e0 - (e0 - sp(.985)[0]).normalized() * .05, e0 + (e0 - sp(.985)[0]).normalized() * .22, [(0, r0 * .42), (.6, r0 * .44), (1, r0 * .34)], 16)
-    # the amber ball and its inside, drawn by the effect
-    for nm, r in (("skin", 4.0),):
-        q = b.node(nm, (0, 0, 0), None, .0); bmesh.ops.create_icosphere(q.mesh["Glow"], subdivisions=5, radius=r)
-    b.nodes = [n for n in b.nodes if n[0] != "amm"]  # the ammonite is painted on the amber
+    # the amber ball
+    q = b.node("skin", (0, 0, 0), None, .0); bmesh.ops.create_icosphere(q.mesh["Glow"], subdivisions=5, radius=4.0)
+    # the ammonite: a ribbed coil that stands out of the amber on both faces, so that it has an edge and a shadow of its own
+    am = b.node("amm", (0, 0, 0), None, .0); AT = Vector(Z).cross(FACE).normalized()
+    for side in (1, -1):
+        rows = []
+        for i in range(131):
+            th = (i / 130 - 1) * TAU * 2.35; r = 2.5 * math.exp(.17 * th); ang = th + D(-65)
+            rib = 1 + .16 * max(0.0, math.sin(ang * 14))
+            w, h = (.07 + r * .235) * rib, (.16 + r * .14) * rib
+            row = []
+            for across, high in ((-1, .06), (-.8, .2), (-.45, .2 + h * .8), (0, .2 + h), (.45, .2 + h * .8), (.8, .2), (1, .06)):
+                rr_ = r + across * w; x, y = math.cos(ang) * rr_, math.sin(ang) * rr_
+                at = (FACE * side * math.sqrt(max(0.0, 16 - x * x - y * y)) + AT * side * x + Vector(Z) * y).normalized()
+                row.append(at * (4.0 + min(high, .2 + h)))
+            rows.append(row)
+        g = am.mesh["Glow"]; made = [[g.verts.new(v) for v in row] for row in rows]
+        for i in range(len(made) - 1):
+            for j in range(6):
+                f = g.faces.new((made[i][j], made[i][j + 1], made[i + 1][j + 1], made[i + 1][j])); f.normal_update()
+        g.faces.new(made[-1])
     # the mount: a black foot with bolts, and vertebrae stacked into the neck
     spun(p, "Hardware", (0, 0, -7), (0, 0, -6.3), [(0, 4.5), (.6, 4.7), (1, 4.3)], 8); spun(p, "Accent", (0, 0, -6.4), (0, 0, -6.1), [(0, 3.5), (.5, 3.6), (1, 3.35)], 40)
     for i in range(16): p.bolt(frame((*(AZ(TAU * i / 16 + D(8)).xy * 3.95), -6.3), X, Y), 0, 0, 0, .22)

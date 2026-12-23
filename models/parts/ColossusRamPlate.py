@@ -1,41 +1,41 @@
-"""ColossusRamPlate, "Avalanche". Colossus ram plate, "Avalanche", Glacier. An icebreaker's bow that froze over: a glacier cliff grew through its middle and tore the stem in two"""
+"""ColossusRamPlate, "Avalanche". Colossus ram plate, "Avalanche", Glacier. An icebreaker's bow that froze over: one pointed steel stem in front, glacier ice bursting out past the ribs on both sides"""
 
 from kit.remake import *  # noqa: F403
 
 GRADE = "Colossus"
-PAINTS = dict(Primary="#e6edf2", Secondary="#17294a", Accent="#c9713a", Hardware="#14161c", Detail="#b9c4cc", Copper="#c9713a", Rock="#0c5aa6", Ivory="#3fa9dc", Foam="#f2f8ff", Gold="#e0ab3c", Red="#c81f18")
+PAINTS = dict(Primary="#e6edf2", Secondary="#17294a", Accent="#c9713a", Hardware="#14161c", Detail="#56657a", Copper="#c9713a", Rock="#062f8c", Ivory="#1466c8", Foam="#f2f8ff", Gold="#e0ab3c", Red="#c81f18")
 MESHES = {
-    "Detail.HaloA": [("floes", None)],
-    "Primary": [("*", ("Primary",))],
-    "Secondary": [("*", ("Secondary", "Foam", "Hardware", "Void"))],
+    "Hardware.HaloA": [("floes", None)],
+    "Primary": [("*", ("Primary", "Detail", "Foam"))],
+    "Secondary": [("*", ("Secondary", "Hardware", "Void"))],
     "Accent": [("*", ("Accent", "Gold", "Copper", "Red"))],
-    "Detail": [("*", ("Detail", "Ivory", "Rock"))],
+    "Hardware": [("*", ("Ivory", "Rock"))],
     "Glow": [("*", ("Glow",))],
 }
 GLOW = "#ffffff"
-# How many triangles the model has that every mech carries. The whole one shows up close.
-PLAIN = 9000
 
 
 def depth(point, _facing):
-    """The light in the torn stem is ice blue with darker lanes. The portholes are warm."""
+    """The crevasses beside the stem are a deep ice blue with darker lanes and a few brighter veins. The portholes are warm."""
     if abs(point.x) > 8:
         return (1.0, 0.7, 0.32)
-    k = 0.5 + 0.5 * noise.noise(point * 0.55)
-    k = max(0, min(1, (k - 0.3) * 2)) * max(0.25, 1 - (point.x / 7) ** 2)
-    return (0.12 + 0.75 * k, 0.45 + 0.5 * k, 1.0)
+    k = 0.5 + 0.8 * noise.noise(Vector((point.x * 1.3, point.y, point.z * 0.55))) + 0.3 * noise.noise(point * 2.2)
+    k = max(0, min(1, k))
+    return (0.0 + 0.1 * k * k, 0.08 + 0.45 * k * k, 0.42 + 0.58 * k)
 
 
 SHADES = {"Glow": depth}
+# How many triangles the model has that every mech carries. The whole one shows up close.
+PLAIN = 9000
 
 
 def build():
     b = Remake("ColossusRamPlate", (24, 8, 16), PAINTS, MESHES); p = b.main
     rr = random.Random(8); V3 = Vector
-    BY = lambda x, z=0: 3.4 - 5.2 * (min(12, abs(x)) / 12) ** 1.5 - .55 * (z / 8) ** 2
+    BY = lambda x, z=0: 1.7 - 4.0 * (min(12, abs(x)) / 12) - .5 * (z / 8) ** 2
     def sf(x, z, off=0): # a frame that lies on the hull and looks out: local y is up
         d = (BY(x + .05, z) - BY(x - .05, z)) / .1; return frame((x, BY(x, z) + off, z), (-1, -d, 0), Z)
-    ZL = lambda x: 7.2 - 2.3 * max(0, min(1, (abs(x) - 7.6) / 4.2))
+    ZL = lambda x: 6.5 - 1.9 * max(0, min(1, (abs(x) - 7.6) / 4.2))
     def patch(q, ch, x0, x1, z0, z1, off=0.0, th=.45, n=8):
         R = []; Z0, Z1 = z0, z1
         for i in range(n + 1):
@@ -62,8 +62,8 @@ def build():
         f = sf(s * 9.55, 1.1, .2); hoop(p, "Detail", 0, .5, .95, 1.55, .14, 32, f @ Matrix.Rotation(-math.pi / 2, 4, "X")); hoop(p, "Hardware", -.1, .15, 0, 1.0, .05, 24, f @ Matrix.Rotation(-math.pi / 2, 4, "X"))
         boltring(p, f @ V3((0, 0, .45)), f.to_3x3() @ V3(X), f.to_3x3() @ V3((0, 1, 0)), 1.28, 10, .14)
         a_ = f @ Matrix.Translation((0, 0, .55))
-        p.slab("Detail", a_, box(-.25, -2.9, .25, .3, .1), .45, .1); p.slab("Detail", a_, [(-1.45, -2.3), (-.9, -2.55), (0, -3.05), (.9, -2.55), (1.45, -2.3), (1.5, -2.75), (.55, -3.55), (-.55, -3.55), (-1.5, -2.75)], .5, .12)
-        hoop(p, "Detail", -.12, .12, .28, .5, .05, 16, a_ @ Matrix.Translation((0, .55, .25)) @ Matrix.Rotation(-math.pi / 2, 4, "X"))
+        p.slab("Primary", a_, box(-.25, -2.9, .25, .3, .1), .45, .1); p.slab("Primary", a_, [(-1.45, -2.3), (-.9, -2.55), (0, -3.05), (.9, -2.55), (1.45, -2.3), (1.5, -2.75), (.55, -3.55), (-.55, -3.55), (-1.5, -2.75)], .5, .12)
+        hoop(p, "Primary", -.12, .12, .28, .5, .05, 16, a_ @ Matrix.Translation((0, .55, .25)) @ Matrix.Rotation(-math.pi / 2, 4, "X"))
         # a lit porthole with a copper rim and storm bars
         f = sf(s * 10.45, -4.7, .02); at = f @ Matrix.Rotation(-math.pi / 2, 4, "X"); hoop(p, "Copper", 0, .4, .7, 1.12, .12, 28, at); boltring(p, f @ V3((0, 0, .42)), f.to_3x3() @ V3(X), f.to_3x3() @ V3((0, 1, 0)), .91, 8, .11)
         spun(b.node("port" + str(s > 0), (0, 0, 0)), "Glow", f @ V3((0, 0, .02)), f @ V3((0, 0, .14)), [(0, .74), (1, .72)], 24)
@@ -79,42 +79,44 @@ def build():
         gauge(p, frame((s * 7.6, BY(7.6) + .45, -.4) if False else (s * 7.55, BY(7.55, 2) + .42, 2.1), (-1, s * .28, 0), Z), .72, "Copper", "Ivory", .6 * s)
         braid(p, [(s * 7.55, BY(7.55) + .5, 1.3), (s * 7.9, BY(7.9) + 1.2, .2), (s * 8.5, BY(8.5) + .9, -1.2), (s * 10.9, BY(10.9) + .9, -1.7)], .17, "Copper", "Hardware")
         # deck edge: rail on stanchions above and below, bollards at the corners
-        for zz in (7.0, -7.0):
+        for zz in (6.8, -6.8):
             sg = 1 if zz > 0 else -1; pipe(p, "Detail", [(s * x_, BY(x_) - .2, sg * (ZL(x_) + .65)) for x_ in (6.4, 8, 9.6, 11.3)], .13, 8)
             for x_ in (6.5, 8.1, 9.7, 11.2): spun(p, "Detail", (s * x_, BY(x_) - .2, sg * (ZL(x_) - .4)), (s * x_, BY(x_) - .2, sg * (ZL(x_) + .65)), [(0, .2), (.15, .1), (1, .1)], 8)
             for x_ in (8.9, 10.4): spun(p, "Secondary", (s * x_, BY(x_) - 1.3, sg * (ZL(x_) - .4)), (s * x_, BY(x_) - 1.3, sg * (ZL(x_) + .75)), [(0, .42), (.6, .34), (.72, .55), (.9, .55), (1, .3)], 14)
-        patch(p, "Secondary", X0, X1, 6.72, 7.2, .15, 1.6, 14); patch(p, "Secondary", X0, X1, -7.2, -6.72, .15, 1.6, 14)
+        patch(p, "Secondary", X0, X1, 6.45, 6.95, .15, 1.2, 14); patch(p, "Secondary", X0, X1, -6.95, -6.45, .15, 1.2, 14)
         # the torn frame at the edge of the cliff: a heavy riveted flange, and brackets that bite into the ice
-        x = s * 6.25; p.slab("Secondary", sf(x, 0, -.2), box(-.42, -7.3, .42, 7.3, .2), .95, .16)
-        for k in range(13): p.bolt(sf(x, -6.6 + 1.1 * k, .75), 0, 0, 0, .17)
+        x = s * 6.25; p.slab("Secondary", sf(x, 0, -.2), box(-.42, -5.0, .42, 5.0, .2), .95, .16)
+        for k in range(9): p.bolt(sf(x, -4.4 + 1.1 * k, .75), 0, 0, 0, .17)
         for z in (): p.slab("Copper", frame((0, 0, z - .3), X, Y), [(s * 6.4, BY(6.4) + .2), (s * 6.4, BY(6.4) + 1.3), (s * 5.2, BY(5) + 1.0), (s * 4.3, BY(4.3) + .25), (s * 4.9, BY(5) - .1)][:: 1 if s < 0 else -1], .6, .12); p.bolt(sf(s * 5.9, z, 1.0), 0, 0, 0, .22)
-        for k, z in enumerate((3.4, -2.7)):
-            e = s * (4.0 + .7 * (k % 2)); pts = [V3((s * 6.3, BY(6.3) + .9, z)), V3((s * 5.3, BY(5.3) + 1.25, z + .1)), V3((e, BY(e) + 1.15, z + s * (.55 if k else -.5)))]
-            for a_, c_ in zip(pts, pts[1:]):
-                d = (c_ - a_).normalized(); fr = face((a_ + c_) / 2, d, Z, (0, 1, 0)); L = (c_ - a_).length / 2 + .1
-                p.slab("Secondary", fr, box(-L, -.42, L, .42, .05), .2, .05); [p.slab("Secondary", fr @ Matrix.Translation((0, t, .1)), box(-L, -.1, L, .1), .3, .03) for t in (-.36, .36)]; p.rivet(fr, -L * .4, 0, .2, .13); p.rivet(fr, L * .4, 0, .2, .13)
-    # --- the stem, torn in two: an ice knife above and below, plated in navy with a copper nose
-    for sg in (1, -1):
-        # side view of the beak: a sloped icebreaker stem that reaches furthest next to the torn end
-        side = [(.6, 7.95), (2.4, 7.95), (3.8, 7.0), (4.6, 5.2), (4.1, 4.3), (3.3, 4.8), (2.6, 4.0), (1.6, 4.6), (.6, 4.2)]
-        pl = [(y, z * sg) for y, z in side]; pl = pl if sg > 0 else pl[::-1]
-        p.slab("Secondary", frame((-.95, 0, 0), Y, Z), pl, 1.9, .3, both=True)
-        edge = [V3((0, 2.2, 8.0 * sg)), V3((0, 3.9, 7.05 * sg)), V3((0, 4.65, 5.25 * sg)), V3((0, 4.1, 4.35 * sg))]
-        pipe(p, "Copper", edge, .34, 8, 1); pipe(p, "Detail", [e - V3((0, .75, .15 * sg)) for e in edge[:3]], .2, 8, 1)
+    # --- the stem: one thick pointed steel blade from keel to deck, far ahead of both sides
+    TIP = lambda z: 4.75 - .4 * abs(z + 1.2) - .012 * abs(z + 1.2) ** 2 * 0
+    ZS = [-7.9, -7.4, -6.2, -4.6, -2.8, -1.5, -1.2, -.9, .6, 2.4, 4.2, 5.8, 6.9, 7.5]
+    W_ = lambda z: 2.5 - 1.5 * (abs(z + 1.2) / 9.1) ** 2.2
+    def stemring(z, a):  # a point on the blade's side: a = 0 at the back shoulder, 1 at the tip
+        y0 = min(BY(2.4, z) - .4, TIP(z) - 1.3); return (W_(z) * (1 - a) ** 1.8 + .2, y0 + (TIP(z) - .35 - y0) * a, z)
+    p.loft("Detail", FLAT, [[(-W_(z) * .8, -2.0, z), (W_(z) * .8, -2.0, z), stemring(z, 0), stemring(z, .5), stemring(z, 1), (0, TIP(z), z), (-.16, TIP(z) - .35, z), (-stemring(z, .5)[0], stemring(z, .5)[1], z), (-stemring(z, 0)[0], stemring(z, 0)[1], z)] for z in ZS])
+    # the stem bar: a thick wedge of ground steel that runs out to a sharp edge
+    p.loft("Primary", FLAT, [[(-.72, TIP(z) - 1.25, z), (-.5, TIP(z) - .5, z), (0, TIP(z) + .24, z), (.5, TIP(z) - .5, z), (.72, TIP(z) - 1.25, z), (0, TIP(z) - 1.0, z)] for z in ZS])
+    for s in (1, -1):  # ground bright faces along the edge, so the point shows from any side
+        p.loft("Primary", FLAT, [[tuple(V3((s * stemring(z, a)[0] + s * o, stemring(z, a)[1], z))) for a, o in ((.62, .1), (.72, .12), (.72, -.1), (.62, -.1))] for z in ZS])
+    def onblade(s, z, a, off=.0):
+        c = V3(stemring(z, a)); d = V3(stemring(z, 1)) - V3(stemring(z, 0)); n = V3((s * d.y, -d.x, 0)).normalized(); c.x *= s
+        return c + n * off, n
+    for z0 in (-6.4, -1.5, 3.9):  # navy strap bands round the blade, riveted
+        pipe(p, "Secondary", [(-W_(z0) - .12, stemring(z0, 0)[1], z0), (0, TIP(z0) + .16, z0), (W_(z0) + .12, stemring(z0, 0)[1], z0)], .27, 6, 1)
         for s in (1, -1):
-            cheek = [(1.0, 7.4), (2.5, 7.4), (3.8, 6.6), (4.3, 5.4), (3.0, 5.6), (1.0, 5.2)]; cl = [(y, z * sg) for y, z in cheek]; cl = cl if sg > 0 else cl[::-1]
-            p.slab("Primary", frame((s * .9 if s > 0 else -1.2, 0, 0), Y, Z), cl, .3, .08, both=True)
-            for y, z in ((1.4, 6.9), (2.4, 6.9), (3.5, 6.2), (3.8, 5.7), (1.4, 5.7), (2.5, 5.9)): p.bolt(face((s * 1.21, y, z * sg), Y, Z, (s, 0, 0)), 0, 0, 0, .18)
-        spun(p, "Copper", (0, 1.6, 7.7 * sg), (0, 1.6, 8.15 * sg), [(0, .8), (.6, .8), (1, .55)], 20); boltring(p, (0, 1.6, 8.15 * sg), X, Y, .55, 6, .1)
-        # the ribs run from the knife to the wings, along the bow
-        for zz in (sg * 7.25,):
-            for s in (1, -1):
-                pts = [(s * x, BY(x) + (.55 if x < 6 else .1), zz) for x in (1.2, 2.8, 4.4, 6.3)]
-                for i in range(3):
-                    a, c = V3(pts[i]), V3(pts[i + 1]); d = (c - a).normalized(); p.slab("Secondary", face((a + c) / 2 - V3((0, .3, .22)), d, (0, 0, 1), (0, 0, 1)), box(-(c - a).length / 2 - .08, -.0, (c - a).length / 2 + .08, .55), .45, .08) if False else None
-                    nr = V3((-d.y, d.x, 0)) if d.x * s > 0 else V3((d.y, -d.x, 0)); nr = nr if nr.y > 0 else -nr
-                    fr = face((a + c) / 2, d, Z, nr); L = (c - a).length / 2 + .1; p.slab("Secondary" if zz * sg > 6 else "Detail", fr, box(-L, -.38, L, .38, .06), .42, .08)
-                    for k in (-.55, .05, .65): p.rivet(fr, L * k, 0, .42, .14)
+            for a in (.1, .28, .46, .64):
+                at, n = onblade(s, z0, a, .36); p.rivet(face(at, n, Z, n) if False else frame(at, Vector((0, 0, 1)).cross(n).normalized(), n.cross(Vector((0, 0, 1)).cross(n).normalized())), 0, 0, 0, .17)
+    for s in (1, -1):
+        for z0, z1 in ((-5.4, -2.6), (-.4, 2.8), (5.0, 6.6)):  # bolted cheek plates between the bands
+            for zz in (z0, z1):
+                for a in (.2, .5, .8):
+                    at, n = onblade(s, zz, a, .05); u = Vector((0, 0, 1)).cross(n).normalized(); p.bolt(frame(at, u, n.cross(u)), 0, 0, 0, .15)
+            for zz in (z0 - .1, z1 + .1): pipe(p, "Hardware", [onblade(s, zz, a, .02)[0] for a in (.08, .5, .9)], .09, 6, 1)
+    for sg in (1, -1):
+        z = -7.9 if sg < 0 else 7.5
+        spun(p, "Copper", (0, 1.4, z - .25 * sg), (0, 1.4, z + .35 * sg), [(0, .8), (.6, .8), (1, .5)], 20); boltring(p, (0, 1.4, z + .35 * sg), X, Y, .52, 6, .1)
+
     # --- the glacier: five strata of broken blocks, with one deep crevasse down the middle
     def block(q, ch, c, s, seed, n=13, cut=.7, tilt=.16):
         r = random.Random(seed); c = V3(c); R = (Matrix.Rotation(r.uniform(-tilt, tilt), 3, "Y") @ Matrix.Rotation(r.uniform(-tilt, tilt), 3, "Z") @ Matrix.Rotation(r.uniform(-tilt, tilt) * .6, 3, "X")); planes = []
@@ -124,40 +126,49 @@ def build():
         return shard(q, ch, lambda bm: bmesh.ops.create_cube(bm, size=1, matrix=Matrix.Translation(c) @ R.to_4x4() @ Matrix.Diagonal((*s, 1))), planes)
     # the cliff: columns of different heights, broken crosswise, stepping forward towards the crevasse. Seracs stick out of the top
     ledges = []; seam = []
-    gxz = lambda z: .7 * math.sin(z * .62 + .7) + .25 * math.sin(z * 1.9); gapz = lambda z: .38 + .75 * math.exp(-((z - .2) / 3.4) ** 2)
-    for z in (-4.8, -2.4, 0, 2.4, 4.6): seam.append([gxz(z), z, gapz(z)])
+    gxz = lambda z: 2.95 + .3 * math.sin(z * .8 + .7) + .12 * math.sin(z * 2.1)
     for s in (1, -1):
-        x = 0.0; col = 0
-        while x < 5.9:
-            w = min(rr.uniform(1.25, 2.3), 6.2 - x); w = 6.2 - x if 6.2 - x - w < .9 else w; z = (-5.0 if col == 0 else -6.4) - rr.uniform(0, .6); top = (5.2, 7.5, 6.4, 5.4, 4.8)[min(col, 4)] + rr.uniform(-.5, .5); k = 0; xm = s * (x + w / 2); jut = rr.uniform(-.55, .65)
+        for z in (-4.2, -1.4, 1.4, 4.0): seam.append([s * gxz(z), z, .6])
+    def spike(ch, base, tip, r, seed):
+        """A big sharp crystal of ice: a broken six sided shaft that ends in a point."""
+        q_ = random.Random(seed); a, c = V3(base), V3(tip); d = (c - a).normalized(); u = d.orthogonal().normalized(); v = d.cross(u)
+        rad = [q_.uniform(.65, 1.25) for i in range(6)]
+        ring = lambda t, k: [tuple(a.lerp(c, t) + (u * math.cos(TAU * i / 6) + v * math.sin(TAU * i / 6)) * r * k * rad[i]) for i in range(6)]
+        p.loft(ch, FLAT, [ring(0, .8), ring(.38, 1.0), ring(.66, .62), ring(1, .02)])
+    for s in (1, -1):
+        for col, (xa, xb) in enumerate(((3.35, 4.9), (4.75, 6.5))):
+            z = -5.9 + col * .5; k = 0; top = 5.9 - col * .3
             while z < top - .5:
-                h = min(rr.uniform(1.5, 3.3), top - z); h = top - z if top - z - h < .9 else h; zm = z + h / 2; seed = col * 60 + k * 4 + (s > 0) * 700
-                x0 = x; 
-                if col == 0: g0 = gxz(zm) * s + gapz(zm); xm = s * (g0 + max(.7, w - g0) / 2); ww = max(.7, w - g0)
-                else: ww = w
-                fy = min(4.7, BY(xm, zm) + jut + rr.uniform(-.5, .55) - .1 - (.5 if abs(zm) > 5 else 0))
-                block(p, "Rock", (xm, fy - 1.55, zm), (ww + .2, 3.1, h + .1), seed)
-                if rr.random() < .4: block(p, "Ivory", (xm + rr.uniform(-.3, .3), fy - .4, zm + rr.uniform(-.4, .4)), (ww * rr.uniform(.5, .8), 1.0, h * rr.uniform(.4, .8)), seed + 1, 11, .9, .3)
+                h = min(rr.uniform(1.8, 3.2), top - z); h = top - z if top - z - h < .9 else h; zm = z + h / 2; seed = col * 60 + k * 4 + (s > 0) * 700
+                x0 = max(xa, gxz(zm) + .35) if col == 0 else xa; w = xb - x0; xm = s * (x0 + w / 2)
+                fy = BY(xm, zm) + rr.uniform(-.1, .65)
+                block(p, "Rock", (xm, fy - 1.5, zm), (w + .25, 3.0, h + .1), seed)
+                if rr.random() < .55: block(p, "Ivory", (xm + rr.uniform(-.3, .3), fy - .3, zm + rr.uniform(-.4, .4)), (w * rr.uniform(.45, .7), 1.0, h * rr.uniform(.4, .7)), seed + 1, 11, .9, .3)
                 z += h; k += 1
-                # thin old layers between the blocks, snow on what sticks out
-                block(p, "Ivory" if k % 2 else "Secondary" if False else "Foam", (xm, fy - .95, z), (ww * .97, 1.6, .16), seed + 2, 6, .3, .06)
-                if rr.random() < .4 or z >= top - .5:
-                    block(p, "Foam", (xm + rr.uniform(-.2, .2), fy - .7, z + .08), (ww * rr.uniform(.75, 1.05), 1.7, rr.uniform(.4, .7)), seed + 3, 12, .95, .08); ledges.append([xm, fy + .2, z + .1, ww])
-                    for i in range(rr.randrange(2, 6)): ix = xm + rr.uniform(-.4, .4) * ww; L = rr.uniform(.4, 1.6); c = V3((ix, fy - rr.uniform(.05, .35), z - .1)); spun(p, "Ivory", c, c - V3((0, -.04, L)), [(0, .17), (.35, .1), (1, .012)], 6)
-            x += w; col += 1
+                if rr.random() < .45:
+                    block(p, "Foam", (xm, fy - .55, z), (w * rr.uniform(.7, .95), 1.4, rr.uniform(.22, .38)), seed + 3, 12, .9, .08); ledges.append([xm, fy + .2, z + .1, w])
+                    for i in range(rr.randrange(2, 5)): ix = xm + rr.uniform(-.4, .4) * w; L = rr.uniform(.5, 1.6); c = V3((ix, fy - rr.uniform(.0, .25), z - .1)); spun(p, "Ivory", c, c - V3((0, -.04, L)), [(0, .19), (.35, .11), (1, .012)], 6)
+        # the big blocks that burst out past the ribs: (base x, z) -> (tip x, y ahead of the hull, z)
+        for i, (bx, bz, tx, ty, tz, r) in enumerate(((3.9, 4.6, 3.3, 1.2, 8.5, 1.05), (5.2, 4.4, 6.4, 1.0, 8.3, 1.25), (5.9, 3.4, 8.2, 1.5, 6.6, .85),
+                (4.0, -4.6, 3.6, 1.6, -8.5, 1.1), (5.4, -4.2, 7.0, 1.1, -8.2, 1.2), (5.8, -2.6, 8.4, 2.0, -4.6, .9),
+                (4.8, 1.0, 7.6, 1.8, 2.8, 1.05), (4.4, -1.2, 6.2, 1.9, -3.0, .95), (4.2, 3.0, 5.0, 2.0, 5.8, .8), (5.9, 0, 8.6, 1.4, -.8, .8), (3.8, -3.4, 4.6, 1.8, -6.0, .7))):
+            ch = ("Rock", "Ivory", "Rock")[i % 3]; y0 = BY(bx, bz) - .6; end = (s * tx, BY(tx, tz) + ty, tz)
+            spike(ch, (s * bx, y0, bz), end, r, i * 7 + (s > 0))
+            spike("Ivory" if ch == "Rock" else "Rock", (s * (bx + .5), y0, bz - .4), V3((s * bx, y0, bz)).lerp(V3(end), .62) + V3((s * r * .9, .1, 0)), r * .5, i * 7 + 3)
     # loose ice at the lips of the crevasse
-    for i in range(18):
-        zm = rr.uniform(-5, 5); gx, gap = gxz(zm), gapz(zm); s = rr.choice((-1, 1)); block(p, "Ivory" if i % 3 else "Foam", (gx + s * (gap + .1), BY(gx, zm) + rr.uniform(0, .6), zm), (rr.uniform(.3, .75), rr.uniform(.5, 1.1), rr.uniform(.6, 1.7)), 900 + i, 8, .8, .5)
-    # the light in the depth
-    h = b.node("heart", (0, 0, 0)); g = [(x, BY(x) - 1.55) for x in (-6, -4, -2, 0, 2, 4, 6)]
-    h.loft("Glow", FLAT, [[(x, y - .15, z) for x, y in g] + [(x, y - .45, z) for x, y in reversed(g)] for z in (-6.2, -3, 0, 3, 5.6)])
-    # loose ice that floats in front of the tear
+    for i in range(14):
+        zm = rr.uniform(-5, 5); s = rr.choice((-1, 1)); x = s * (gxz(zm) + .45); block(p, "Ivory" if i % 3 else "Rock", (x, BY(x, zm) + rr.uniform(0, .5), zm), (rr.uniform(.3, .7), rr.uniform(.5, 1.0), rr.uniform(.6, 1.6)), 900 + i, 8, .8, .5)
+    # loose floes that hang in front of the ice and bob
     floes = b.node("floes", (0, 0, 0))
-    for i, (x, z, sc) in enumerate(((-2.6, 4.6, .8), (2.9, 2.2, .65), (-3.0, -1.4, .55), (2.4, -4.4, .9), (-.4, -6.2, .5))):
-        block(floes, "Ivory" if i % 2 else "Foam", (x, BY(x) + .7, z), (sc * 1.1, sc * .8, sc * 1.5), 1300 + i, 8, .8, .5)
+    for i, (x, z, sc) in enumerate(((-4.4, 6.0, .7), (6.6, 4.6, .65), (-7.4, -2.0, .55), (4.2, -5.6, .8), (-3.6, -4.8, .5), (7.0, -.6, .5))):
+        block(floes, "Ivory" if i % 2 else "Rock", (x, BY(x) + 2.4, z), (sc * 1.5, sc * 1.1, sc * 2.3), 1300 + i, 8, .8, .5)
+    # the light across the depth, fine enough to carry its shades in the game
+
+    h = b.node("heart", (0, 0, 0))
+    for s in (1, -1):
+        g = [(s * x, BY(x) - 1.45) for x in [2.2 + .41 * i for i in range(11)]]
+        h.loft("Glow", FLAT, [[(x, y - .15, z) for x, y in g] + [(x, y - .45, z) for x, y in reversed(g)] for z in [-6.0 + .58 * i for i in range(21)]])
     b.spots["ledges"] = ledges; b.spots["seam"] = [[gx, BY(gx, z) - .3, z, gap] for gx, z, gap in seam]
-    # snow on the top deck
-    for i in range(14): x = rr.uniform(-6, 6); block(p, "Foam", (x, BY(x) - rr.uniform(.4, 2.4), 5.7 + rr.uniform(0, .5)), (rr.uniform(1.2, 2.4), rr.uniform(1.2, 2.2), rr.uniform(.45, .85)), 1200 + i, 12, .9)
     # --- behind: the backing frame, stringers, frames, buffers, steam drum
     p.slab("Hardware", frame((0, -2.2, 0), X, Z), box(-9.8, -6.6, 9.8, 6.6, 1.6), .9, .2)
     p.slab("Secondary", frame((0, -3.05, 0), X, Z), box(-8.6, -5.6, 8.6, 5.6, 1.4), .5, .15)
