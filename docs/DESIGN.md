@@ -1373,12 +1373,12 @@ The body blocks are listed once, as medium. The other kinds have the numbers in 
 
 | # | Grade | Finish | Effects |
 | --- | --- | --- | --- |
-| 1 | Junk-Grade | Rust, pipes, car parts, bolted plates | None, or a loose spark |
-| 2 | Salvage-Grade | Same family, better kept | None, or a loose spark |
-| 3 | Street-Grade | Same family, properly built | None, or a loose spark |
-| 4 | Riot-Grade | Clean steel and thick armor | Small lights, vents, exhaust |
-| 5 | Military-Grade | Clean steel, real weapon shapes | Small lights, vents, exhaust |
-| 6 | Siege-Grade | Heavy steel, oversized shapes | Small lights, vents, exhaust |
+| 1 | Junk-Grade | Rust, pipes, car parts, bolted plates | None |
+| 2 | Salvage-Grade | Same family, better kept | None |
+| 3 | Street-Grade | Same family, properly built | None |
+| 4 | Riot-Grade | Clean steel and thick armor | None |
+| 5 | Military-Grade | Clean steel, real weapon shapes | None |
+| 6 | Siege-Grade | Heavy steel, oversized shapes | None |
 | 7 | Warlord-Grade | Bold shapes and moving pieces | One living detail |
 | 8 | Colossus-Grade | Huge shapes, exposed cores | A whole piece taken over by the theme |
 | 9 | Cataclysm-Grade | Exposed cores, barely contained | Loose pieces that move around the part |
@@ -1388,9 +1388,13 @@ The body blocks are listed once, as medium. The other kinds have the numbers in 
 
 The effects of grades 7 to 12 are the goal for [new parts from scratch](#new-parts-from-scratch). Parts from before keep their aura until they are replaced.
 
+- **Grades 1 to 6 look like their grade's name. Themes and effects start at grade 7.** Justin's words, 2026-12-23 UTC: "I think you've misunderstood the documentation or something. Tiers 1 through 6 on here have effects and themes but that does not fit tiers 1 through 6. Tiers 1 through 6 parts should reflect the name of their tier and then tier 7 and up thats where our cool designs and effects come in". Beyond that quote, this is Claude's reading:
+  - **1 to 6:** you can name the grade just from looking at the part. All parts of a grade share its materials, colors and wear, and none has a theme of its own, such as a water heater or a leaf blower. They still have rich mechanical detail, and each type and design keeps its own shape.
+  - **Effects:** none that decorate, so no aura, glowing core or floating pieces. What a part does when it works stays, such as a thruster's flame or a muzzle flash.
+  - **7 to 12:** each part has its own theme and effects, as described below.
 - **Mechs look like the ones in Mech Revolution, and grade shows in wear, light and auras.** Justin asked for this on 2026-12-22 and said of [this row](references/mech-look/rarity-row.jpg) that it is exactly what they want. It replaces the Robocraft blend of 2026-12-21. Players still build every mech from parts: there are no prebuilt mechs. What that means is on [the page about the look](references/mech-look/README.md).
 - **Every type of part gets twelve different designs.** Justin asked for this on 2026-12-22, so parts don't look copied and pasted, and said after seeing [the twelve plain legs](models/plainlegs.md) that all the parts should follow that direction. The twelve share the joints and the finish, and each has its own main shapes, so you can tell them apart in plain grey.
-- **Every part has its own theme, and grade only sets its finish.** Justin's words, 2026-12-20: the models "follow a same theme as the other parts in the same rarity which is not the intent. Think like Valorant's and other games' rarities and how all their items look unique". So each part comes from a world of its own, such as a mining rig, a war shrine or an icebreaker's hull, with its own materials and palette. Grade decides how much finish it gets: wear, detail, lights, glow, moving and floating pieces, aura. The Finish column above is that dial, never a look that a grade's parts share. No two parts of one grade share a theme. This is for the next round of model tuning; models that exist stay until then. The examples and the reference games are on [this page](https://claude.ai/artifact/R5N39cxja5Di7bHz55XDpT): Valorant ties features to the tier and themes to the collection, and Destiny 2 Exotics each look distinct. The example themes are Claude's. Justin confirmed it on 2026-12-20 with [this comparison](references/themes/colossus-compare.jpg) of three Colossus models today against the same parts with their own themes ("Yes it does"). Those parts also have their own starting colors, so a grade's colors in `models/kit/grades.py` are no longer one set for every part of it. That last point is Claude's reading of the picture he approved.
+- **From grade 7 up, every part has its own theme, and grade only sets its finish.** Until 2026-12-23 this rule covered all grades. Grades 1 to 6 now follow the rule above. Justin's words, 2026-12-20: the models "follow a same theme as the other parts in the same rarity which is not the intent. Think like Valorant's and other games' rarities and how all their items look unique". So each part comes from a world of its own, such as a mining rig, a war shrine or an icebreaker's hull, with its own materials and palette. Grade decides how much finish it gets: wear, detail, lights, glow, moving and floating pieces, aura. The Finish column above is that dial, never a look that a grade's parts share. No two parts of one grade from 7 up share a theme. This is for the next round of model tuning; models that exist stay until then. The examples and the reference games are on [this page](https://claude.ai/artifact/R5N39cxja5Di7bHz55XDpT): Valorant ties features to the tier and themes to the collection, and Destiny 2 Exotics each look distinct. The example themes are Claude's. Justin confirmed it on 2026-12-20 with [this comparison](references/themes/colossus-compare.jpg) of three Colossus models today against the same parts with their own themes ("Yes it does"). Those parts also have their own starting colors, so a grade's colors in `models/kit/grades.py` are no longer one set for every part of it. That last point is Claude's reading of the picture he approved.
 - **One grade per part.** A part never comes in a second grade. A Junk cannon and a God cannon are different cannons with their own names, models and stats. No part is a recolor of another.
 - **Higher grades look cooler.** Low grades look like everyday mech parts. Lights, effects and auras get more impressive with each step up.
 - **A part's job is clear at a glance, at every grade.** A cannon always has a barrel, a body and a mount. A Junk cannon is a real cannon pieced together from scrap, not a pipe.
@@ -1400,7 +1404,7 @@ The effects of grades 7 to 12 are the goal for [new parts from scratch](#new-par
 
 #### The direction for parts
 
-**One strong idea, built into the machine. Alive, but calm.** Justin asked on 2026-12-22 for a way to put the direction and quality of parts into words. The [part direction guide](references/part-direction/README.md) does that with pictures of what they turned down and what they loved. It also has the check a part passes before Justin sees it, and the brief for a new part. Update it only when the direction changes, not after every verdict (Justin, 2026-12-22).
+**One strong idea, built into the machine. Alive, but calm.** This is for grades 7 to 12. Grades 1 to 6 [look like their grade's name](#part-grades). Justin asked on 2026-12-22 for a way to put the direction and quality of parts into words. The [part direction guide](references/part-direction/README.md) does that with pictures of what they turned down and what they loved. It also has the check a part passes before Justin sees it, and the brief for a new part. Update it only when the direction changes, not after every verdict (Justin, 2026-12-22).
 
 The words are Claude's reading of Justin's verdicts. Use them in feedback, critiques and briefs:
 
@@ -1440,7 +1444,7 @@ Justin on 2026-12-22, about the lightning dragon EMP and six showpieces: "So the
 
 #### New parts from scratch
 
-Justin asked for this on 2026-12-22: "Design the parts with their vfx so I can see how it looks put together". The model and its effects are designed together as one piece, for every type of part, from real references and never from our earlier parts. Plates and other [removed parts](#the-part-roster) don't come back, and body blocks stay as they are. The [parts made so far](references/new-parts/README.md) show what is meant. Parts that are in the game stay until Justin swaps them.
+Justin asked for this on 2026-12-22: "Design the parts with their vfx so I can see how it looks put together". The model and its effects are designed together as one piece, for every type of part from grade 7 up, from real references and never from our earlier parts. Plates and other [removed parts](#the-part-roster) don't come back, and body blocks stay as they are. The [parts made so far](references/new-parts/README.md) show what is meant. Parts that are in the game stay until Justin swaps them.
 
 **What Justin asked for:**
 
