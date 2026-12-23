@@ -9,13 +9,13 @@ Tested on 2026-12-22 in a local copy: `dev` at d337366a, the real map, daylight,
 | ExtinctionEmp | **Ok.** The bright crystal and the rings keep their shape by day, no white blob. |
 | ForbiddenEmp | **Ok.** No white blob, the spiral is easy to see. |
 | GodEmp | **One thing to fix.** Short white dashes hang in the air at the left and right, instead of solid arcs. They are the `Thread` bands with `dots = 3` in `RemakeEmps.luau`. The shape is easy to see, but its green light tints the block the most of the ten. |
-| WarlordShield | **Ok while standing.** The arrows keep their shafts far away, nothing floats, and no color covers the part. A little pink on the block under it. Not seen walking yet: its mech fell over. |
+| WarlordShield | **Ok.** The arrows keep their shafts far away, nothing floats, and no color covers the part. A little pink on the block under it. Fine while walking too, seen with package 72. |
 | ColossusShield | **Ok.** Green light on the block under it. |
 | CataclysmShield | **Ok.** The big arcs are solid; the thin outer ring is a row of small dots. |
 | ExtinctionShield | **Ok.** The darkest of the ten. On the front of a mech its glowing side points down, so little of the glow is seen from there. |
-| ForbiddenShield | **Ok while standing.** Not seen walking yet: its mech fell over. |
+| ForbiddenShield | **Ok.** Fine while walking too, seen with package 72. |
 
-- **Walking and turning:** the other eight stay in place, and nothing comes off.
+- **Walking and turning:** all ten stay in place, and nothing comes off (WarlordShield and ForbiddenShield are in `72/studio/walking.jpg`).
 - **Plain models:** the shapes stay the same when they take over. No dark slivers seen. WarlordEmp, ColossusShield, ExtinctionShield and ForbiddenShield were hidden behind scrap in the far picture, so see `plain-models.jpg` for those.
 - **EMP in a fight:** one press of Q with WarlordEmp jammed the two mechs within its 260 studs for 4.2 seconds (measured at 91 and 238 studs), and none of the eight further away.
 - **Shield in a fight:** the shields took the damage when mechs bumped into each other: ColossusShield went from 405 to 382, CataclysmShield from 546 to 502. Not tested with a weapon.
