@@ -239,8 +239,13 @@ for _ = 1, 100 do
 	for _, item in left:GetChildren() do
 		if item:IsA("Beam") and item.Enabled then
 			crossed[item] = true
-			local height = (FRAME:ToObjectSpace(left.CFrame * item.Attachment0.CFrame)).Position.Y
-			assert(height - item.Width0 / 2 > -0.01 and height + item.Width0 / 2 < 20.01, "light beside a wall")
+			local bottom = FRAME:ToObjectSpace(left.CFrame * item.Attachment0.CFrame)
+			local top = FRAME:ToObjectSpace(left.CFrame * item.Attachment1.CFrame)
+			assert(bottom.Y > -0.01 and top.Y < 20.01, "light beside a wall")
+			-- Seen in Studio on 2026-12-22: the picture fades along a beam. Across the wall, it stood upright.
+			assert(math.abs((top.Position - bottom.Position).Unit.Y) > 0.99, "the light fades to the sides")
+			assert(math.abs(bottom.UpVector.Y) < 0.01, "the light isn't a line from side to side")
+			assert(item.Width0 > (top.Position - bottom.Position).Magnitude, "the light doesn't cross the wall")
 		end
 	end
 	for _, item in barrel:GetChildren() do
