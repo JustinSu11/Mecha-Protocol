@@ -12,7 +12,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Auras = require(Shared:WaitForChild("Auras"))
 local Detail = require(Shared:WaitForChild("Detail"))
 local EffectColor = require(Shared:WaitForChild("EffectColor"))
-local ShowpieceScenes = require(Shared:WaitForChild("ShowpieceScenes"))
+local Showpieces = require(script.Parent:WaitForChild("Showpieces"))
 local WorkingParts = require(script.Parent:WaitForChild("WorkingParts"))
 
 local PartAuras = {}
@@ -202,7 +202,7 @@ end
 -- The aura of a part in the color that its owner gave it.
 local function auraOf(block: BasePart): Auras.Aura?
 	-- A part made together with its effect plays that one (src/client/ShowpiecePlayer.luau).
-	if ShowpieceScenes[block.Name] then
+	if Showpieces.isReady(block.Name) then
 		return nil
 	end
 	return Auras.of(block.Name, block:GetAttribute(EffectColor.ATTRIBUTE))
@@ -298,7 +298,7 @@ local function candidates(mechs: Instance): { Auras.Candidate }
 		end
 		local distance = (root.Position - camera.CFrame.Position).Magnitude
 		for _, block in WorkingParts.of(mech) do
-			if not Auras.list[block.Name] or ShowpieceScenes[block.Name] then
+			if not Auras.list[block.Name] or Showpieces.isReady(block.Name) then
 				continue
 			end
 			local now = shown[block]

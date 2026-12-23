@@ -28,12 +28,14 @@ PLAIN = 9000
 
 
 def brake_heat(point, _facing):
-    """The swept face of the disc: orange in the middle, redder at the hub and the rim, a little uneven."""
+    """The swept face of the disc: dark red at the rim and the hub, orange and then yellow in the middle, a little uneven."""
     r = math.hypot(point.y, point.z)
     a = math.atan2(point.z, point.y)
     n = noise.noise(Vector((math.cos(a) * 2.5, math.sin(a) * 2.5, r * 0.9)))
-    hot = min(1, max(0, 1.15 - abs(r - 4.35) * 0.4 + 0.5 * n))
-    return tuple(c + (h - c) * hot for c, h in zip(linear("#64140c"), linear("#ff6a26")))
+    hot = min(1, max(0, 1 - abs(r - 4.3) / 1.35 + 0.12 * n))
+    low, mid, high = linear("#3a0503"), linear("#d4380a"), linear("#ffcf2e")
+    near, far, t = (low, mid, hot * 2) if hot < 0.5 else (mid, high, hot * 2 - 1)
+    return tuple(c + (h - c) * t for c, h in zip(near, far))
 
 
 SHADES = {"Glow": brake_heat}

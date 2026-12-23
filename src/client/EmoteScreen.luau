@@ -9,9 +9,11 @@ local List = require(Shared:WaitForChild("Emotes"))
 local WheelShape = require(Shared:WaitForChild("WheelShape"))
 local EmoteFigure = require(script.Parent:WaitForChild("EmoteFigure"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local Wheel = require(script.Parent:WaitForChild("Wheel"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local EmoteScreen = {}
 
@@ -61,6 +63,10 @@ function EmoteScreen.start()
 	done.TextSize = 16
 	Ui.tint(done, "Main")
 	done.Activated:Connect(function()
+		menu.hide()
+	end)
+	-- Its own X is hidden, but a controller's B still closes the window.
+	Pad.onBack(menu.close, function()
 		menu.hide()
 	end)
 
@@ -136,7 +142,7 @@ function EmoteScreen.start()
 		ring:ClearAllChildren()
 		wedges, faceName, faceNote = {}, nil, nil
 		local order = EmoteScreen.order()
-		local isPhone = math.min(body.AbsoluteSize.X, body.AbsoluteSize.Y) < EmoteLayout.PHONE_HEIGHT
+		local isPhone = math.min(TvScale.size(body).X, TvScale.size(body).Y) < EmoteLayout.PHONE_HEIGHT
 		for place, emote in order do
 			wedges[place] = Wheel.wedge(ring, outer, inner, place, #order, {
 				label = emote.label,
@@ -164,7 +170,8 @@ function EmoteScreen.start()
 	end
 	ring.Activated:Connect(function(input)
 		local middle = ring.AbsolutePosition + ring.AbsoluteSize / 2
-		local x, y = input.Position.X - middle.X, input.Position.Y - middle.Y
+		local scale = TvScale.now()
+		local x, y = (input.Position.X - middle.X) / scale, (input.Position.Y - middle.Y) / scale
 		if math.sqrt(x * x + y * y) <= outer then
 			choose(WheelShape.at(x, y, #wedges, inner))
 		end
@@ -201,7 +208,7 @@ function EmoteScreen.start()
 	end
 
 	local function build()
-		local size = body.AbsoluteSize
+		local size = TvScale.size(body)
 		local layout = EmoteLayout.fit(size.X, size.Y, #cards)
 		local isPhone = math.min(size.X, size.Y) < EmoteLayout.PHONE_HEIGHT
 		local bar = if isPhone then 22 else 34

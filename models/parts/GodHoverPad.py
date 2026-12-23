@@ -1,5 +1,5 @@
-"""God hover pad, "Ascension". A round gate that lifts the mech, built like the crossing of a cathedral laid flat: eight tall pointed pearl
-arches lean outward as a low rim around a ribbed blue lantern, a turbine of gold feather blades turns under it around a rose window, and
+"""God hover pad, "Ascension". A round gate that lifts the mech, built like the crossing of a cathedral laid flat: twelve tall pointed pearl
+arches with blue windows stand steeply as a close rim around a ribbed blue lantern, a turbine of gold feather blades turns under it around a rose window, and
 eight burner cups pour blue flame. A gold halo hangs free underneath. The mech is at +z"""
 
 from kit.remake import *  # noqa: F403
@@ -22,6 +22,16 @@ MESHES = {
     "Glow": [("*", ("Glow",))],
 }
 GLOW = "#6cc4ff"
+
+
+def soft_blue(point, facing):
+    """The windows of the arches are one soft blue all around. Everything else glows as it is."""
+    if 5.9 < Vector((point.x, point.y)).length < 9 and point.z > -0.6:
+        return lit(GLOW, lambda _: (((0.12, 0.42, 0.95), (0.3, 0.68, 1.0)), 0.35))(point, facing)
+    return (1.0, 1.0, 1.0)
+
+
+SHADES = {"Glow": soft_blue}
 PLAIN = 9000
 
 
@@ -78,19 +88,9 @@ def gate(q, windows, stones, a, foot_r, foot_z, lift, half, length, bands, trace
 
         if tracery:
             inner = half - bands[-1][2]
-            # the mullion, two small pointed lights beside it and a round eye above them
-            pipe(q, "Gold", [at(0, 0.6), at(0, length * 0.52)], 0.13, 6, 1)
-            for s in (-1, 1):
-                sub = [
-                    at(s * inner, length * 0.3),
-                    at(s * inner * 0.82, length * 0.46),
-                    at(s * inner * 0.45, length * 0.55),
-                    at(0, length * 0.5),
-                ]
-                pipe(q, "Gold", sub, 0.11, 5, 2)
-            eye, er = length * 0.66, min(0.55, inner * 0.55)
-            pipe(q, "Accent", [at(math.cos(TAU * k / 12) * er, eye + math.sin(TAU * k / 12) * er) for k in range(13)], 0.12, 6, 1)
-            jewel(q, at(0, eye, 0.05), n * side, er * 0.62, windows if side < 0 else stones)
+            glass = pointed(inner + 0.06, length - bands[-1][2] - 0.05, length * 0.2, 6)
+            windows.slab("Glow", f @ Matrix.Translation((0, 0, 0.02)), [(x, y + 0.3 if y == 0 else y) for x, y in glass], 0.12, 0.03)
+            pipe(q, "Ivory", [at(0, 0.5), at(0, length - bands[-1][2] - 0.2)], 0.09, 6, 1)
             # bosses down the pearl stone
             for x, y in ((-half + 0.24, 0.75), (half - 0.24, 0.75), (0, length - 0.55)):
                 boss = at(x, y, 0.3)
@@ -142,39 +142,38 @@ def build():
         else:
             jewel(p, around(a, 6.08, -0.66), e, 0.3, stones)
 
-    # eight great arches under the sides of the lantern, and eight small gold ones between and below them
-    for i in range(8):
-        a = TAU * (i + 0.5) / 8
+    # twelve great arches, steep and close together, and twelve small gold ones between and below them
+    for i in range(12):
+        a = TAU * (i + 0.5) / 12
         gate(
             p,
             windows[i % 2],
             stones,
             a,
-            5.95,
+            6.05,
             -0.35,
-            math.radians(24),
-            2.3,
-            4.35,
-            [("Ivory", 0.0, 0.52, 0.42), ("Secondary", 0.5, 0.92, 0.26), ("Gold", 0.9, 1.14, 0.34)],
+            math.radians(58),
+            1.42,
+            4.25,
+            [("Ivory", 0.0, 0.34, 0.42), ("Secondary", 0.32, 0.5, 0.26), ("Gold", 0.48, 0.58, 0.3)],
         )
         gate(
             p,
             windows[i % 2],
             stones,
-            TAU * i / 8,
+            TAU * i / 12,
             6.1,
             -1.35,
-            math.radians(7),
-            1.55,
-            3.45,
+            math.radians(30),
+            0.85,
+            2.9,
             [("Gold", 0.0, 0.34, 0.3), ("Secondary", 0.32, 0.72, 0.18)],
             False,
         )
         # the pier between two great arches, with the jewel that both of them lean on
-        a0 = TAU * i / 8
-        jewel(p, around(a0, 6.7, 0.0), around(a0, 0.5) + Vector((0, 0, 0.87)), 0.42, stones)
-        jewel(p, around(a0, 9.2, -0.92), around(a0, 1), 0.3, stones)
-        pipe(p, "Ivory", [around(a0, 6.0, -1.55), around(a0, 7.6, -1.35), around(a0, 9.0, -1.0)], lambda u: 0.28 - 0.14 * u, 8, 2)
+        a0 = TAU * i / 12
+        jewel(p, around(a0, 6.7, 0.0), around(a0, 0.5) + Vector((0, 0, 0.87)), 0.34, stones)
+        pipe(p, "Ivory", [around(a0, 6.0, -1.55), around(a0, 7.4, -1.4), around(a0, 8.5, -1.0)], lambda u: 0.24 - 0.12 * u, 8, 2)
 
     # the burner cups under the drum, one below each pier: the flame that lifts the mech comes out of these
     cores = b.node("core", soft=0)

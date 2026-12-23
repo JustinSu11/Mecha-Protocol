@@ -126,8 +126,10 @@ prop.PrimaryPart = piece("Root", prop, CFrame.new())
 piece("Cloth", prop, CFrame.new(0, 5, 0))
 prop.Parent = stage.models
 for _, scene in CalmScenes do
-	local model = stage.new("Model")
-	model.Name, model.Parent = scene.ID, stage.models
+	for _, name in { scene.ID, `{scene.ID}Full` } do
+		local model = stage.new("Model")
+		model.Name, model.Parent = name, stage.models
+	end
 end
 stage.load("ShowpiecePlayer").start()
 
@@ -146,6 +148,14 @@ local function add(id: string, x: number)
 	made.light = piece("Body_Glow", folder, made.block.CFrame)
 	return made
 end
+
+-- Until the new model is in the place, the older one under the same ID plays no effect that was made for another shape.
+local new = stage.models:FindFirstChild("GodCannonFull")
+new.Parent = nil
+local old = add("GodCannon", 50)
+stage.run(0.5)
+assert(not old.block:FindFirstChild("Showpiece"), "The older cannon shows the light of the new one")
+old.mech.Parent, new.Parent = nil, stage.models
 
 local cannon = add("GodCannon", 60)
 stage.run(10)

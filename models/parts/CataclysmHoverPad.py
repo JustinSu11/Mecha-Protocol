@@ -1,19 +1,19 @@
 """Cataclysm hover pad, "Hurricane Pad" (set: Hurricane). A hurricane as it looks from space, built as a lift rotor: five
-spiral arms of white plating with sea water running along them turn around a still, open eye. What the storm tore off a ship's
-deck circles above it."""
+thick spiral arms of blue-white plating, with dark steel vanes between them, turn around a still, open eye under a low wide
+hub. Torn steel plates of a ship's deck circle it on a tilted orbit."""
 
 from kit.remake import *  # noqa: F403
 
 GRADE = "Cataclysm"
 PAINTS = dict(
-    Primary="#e8eff2",
-    Secondary="#1786cc",
+    Primary="#c2e2fb",
+    Secondary="#1c8fe0",
     Accent="#dd4a27",
-    Hardware="#14263d",
-    Detail="#aab8c2",
+    Hardware="#303a4c",
+    Detail="#9aa7b4",
     Gold="#e3a62c",
-    Ivory="#c8dbe6",
-    Copper="#2a5f8f",
+    Ivory="#e6f4ff",
+    Copper="#3d4d66",
     Red="#c3221c",
 )
 MESHES = {
@@ -28,8 +28,17 @@ GLOW = "#8fe8ff"
 PLAIN = 9000
 
 ARMS, SWEEP, ROOT, TIP = 5, 2.35, 3.75, 9.55
-# Each torn plate: where it hangs (angle, radius, height), how it tips, and what is left on it.
-DECKS = ((0.5, 7.5, 2.1, 0.22, "buoy"), (2.0, 7.6, 1.5, -0.3, "rail"), (3.55, 7.4, 2.3, 0.18, "hatch"), (5.05, 7.5, 1.6, -0.2, "bollard"))
+# Each torn plate: where it is on the orbit, half its length and half its width, how it bends, and what is left on it.
+DECKS = (
+    (0.4, 2.35, 1.5, 0.55, "buoy"),
+    (1.45, 1.45, 0.95, -0.35, ""),
+    (2.35, 2.2, 1.3, -0.5, "rail"),
+    (3.5, 1.65, 1.15, 0.45, "hatch"),
+    (4.4, 2.5, 1.35, 0.6, ""),
+    (5.5, 1.7, 1.05, -0.45, "bollard"),
+)
+# The orbit of the plates: its radius, the height of its middle and how far it is tipped.
+ORBIT, HIGH, TILT = 7.7, 1.2, 0.17
 
 
 def pol(a, r, z):
@@ -40,7 +49,7 @@ def arm(a0, s):
     """A point of an arm's middle line, and the angle it is at. s goes from the root to the tip."""
     a = a0 - SWEEP * s
     r = ROOT * (TIP / ROOT) ** s
-    return pol(a, r, -0.6 - 1.3 * s), a
+    return pol(a, r, -0.15 - 1.75 * s), a
 
 
 def lean(a, s):
@@ -50,7 +59,7 @@ def lean(a, s):
 
 
 def width(s):
-    return 0.6 + 3.05 * (1 - s) ** 0.8 * min(1, 0.55 + s * 3.5)
+    return 0.55 + 2.15 * (1 - s) ** 0.8 * min(1, 0.55 + s * 3.5)
 
 
 def torus(q, ch, at, u, v, R, r, n=24, a0=0, a1=TAU):
@@ -67,21 +76,37 @@ def build():
     d = random.Random(9)
     zz = Vector(Z)
 
-    # the mount: a bolted deck flange on three curved davits that reach down to the eyewall
-    spun(p, "Hardware", (0, 0, 4.0), (0, 0, 3.2), [(0, 2.5), (0.2, 2.8), (0.8, 2.8), (1, 2.5)], 12)
-    boltring(p, Vector((0, 0, 3.98)), X, -Vector(Y), 2.2, 8, 0.26)
-    spun(p, "Accent", (0, 0, 3.3), (0, 0, 2.5), [(0, 1.9), (0.5, 2.1), (1, 1.5)], 24)
-    spun(p, "Gold", (0, 0, 2.6), (0, 0, 0.6), [(0, 1.0), (0.2, 1.3), (0.35, 1.0), (0.7, 1.0), (0.85, 1.3), (1, 1.1)], 20)
-    for k in range(3):
-        a = TAU * k / 3 + 0.5
-        way = [pol(a, 1.9, 3.1), pol(a, 3.4, 2.85), pol(a, 3.65, 1.6), pol(a, 3.15, 0.35)]
-        p.horn("Primary", way, [0.55, 0.5, 0.42, 0.34], 8, 0.7)
-        for point in (way[1], way[2]):
-            lug(p, point - pol(a + math.pi / 2, 0.55, 0), point + pol(a + math.pi / 2, 0.55, 0), 0.34)
+    # the hub: a low, wide gearbox drum in three steps, joined to the mech by a flat bolted flange
+    wide = lambda ch, prof, n=40: p.turned(ch, (0, 0, 0), (0, 0, 1), prof, n)
+    spun(p, "Hardware", (0, 0, 4.0), (0, 0, 3.15), [(0, 3.1), (0.25, 3.45), (0.75, 3.45), (1, 3.2)], 12)
+    boltring(p, Vector((0, 0, 3.98)), X, -Vector(Y), 2.8, 10, 0.26)
+    spun(p, "Copper", (0, 0, 3.25), (0, 0, 2.2), [(0, 3.6), (0.3, 3.9), (0.8, 3.9), (1, 3.7)], 12)
+    hoop_ = ring(3.85, 4.12, 0.3, 0.07)
+    p.turned("Gold", (0, 0, 2.55), (0, 0, 2.85), hoop_, 40)
+    spun(p, "Hardware", (0, 0, 2.3), (0, 0, 0.35), [(0, 4.3), (0.12, 4.75), (0.88, 4.9), (1, 4.3)], 40)
+    wide("Gold", [(2.0, 4.6), (2.0, 5.0), (2.35, 4.85), (2.35, 4.6), (2.0, 4.6)])
+    wide("Primary", [(0.3, 4.6), (0.3, 5.1), (0.65, 5.1), (0.75, 4.6), (0.3, 4.6)])
+    for i in range(16):
+        a = TAU * i / 16
+        e, t = pol(a, 1, 0), pol(a + math.pi / 2, 1, 0)
+        p.slab("Primary" if i % 2 else "Detail", face(e * 4.8 + zz * 1.35, t, zz, e), box(-0.6, -0.62, 0.6, 0.62, 0.22), 0.28, 0.07)
+        if i % 4 == 0:
+            gauge(p, frame(e * 5.12 + zz * 1.35, t, zz), 0.55, "Gold")
+        elif i % 2:
+            p.vent(face(e * 5.04 + zz * 1.35, t, zz, e), 0.9, 0.85, 3)
+        else:
+            for x in (-0.36, 0.36):
+                p.bolt(face(e * 5.06 + zz * 1.35, t, zz, e), x, 0.35, 0, 0.15)
+                p.bolt(face(e * 5.06 + zz * 1.35, t, zz, e), x, -0.35, 0, 0.15)
+    for k in range(6):
+        a = TAU * k / 6 + 0.26
         braid(
-            p, [pol(a + 0.5, 1.4, 2.7), pol(a + 0.75, 2.6, 2.3), pol(a + 0.9, 3.0, 1.2), pol(a + 0.8, 3.05, 0.4)], 0.17, "Gold", "Hardware"
+            p,
+            [pol(a, 3.7, 2.9), pol(a + 0.16, 4.75, 3.0), pol(a + 0.34, 5.15, 2.35), pol(a + 0.42, 4.95, 0.7)],
+            0.19,
+            "Gold" if k % 2 else "Secondary",
+            "Hardware",
         )
-        gauge(p, frame(pol(a + TAU / 6, 1.35, 1.7), pol(a + TAU / 6 + math.pi / 2, 1, 0), zz), 0.62, "Gold")
 
     # the eyewall: a still ring of navy and brass, with tight swirled vanes on its inside
     wall = lambda ch, prof: p.turned(ch, (0, 0, 0), (0, 0, 1), prof, 40)
@@ -129,12 +154,33 @@ def build():
             angs.append(a)
             ws.append(width(s))
             wides.append(lean(a, s))
-        q.bent("Primary", pts, ws, 0.3, wides, 0.12)
-        # the water: a fat blue channel along the outer edge, and a second, thinner one inside
-        edge = [c + w * (ws[i] * 0.5 - 0.05) for i, (c, w) in enumerate(zip(pts, wides))]
-        pipe(q, "Secondary", edge, lambda t: 0.36 * (1 - 0.7 * t), 10, 3)
-        inner = [c - w * (ws[i] * 0.36) - zz * 0.2 for i, (c, w) in enumerate(zip(pts, wides))]
-        pipe(q, "Secondary", inner[1:-1], lambda t: 0.19 * (1 - 0.6 * t), 8, 3)
+        q.bent("Primary", pts, ws, 0.85, wides, 0.22)
+        # the outer wall of the arm: a deep blue rim with a white crest, which is what shows from the side
+        edge = [c + w * (ws[i] * 0.5) for i, (c, w) in enumerate(zip(pts, wides))]
+        tall = [2.0 - 1.55 * (i / 12) for i in range(13)]
+        q.bent("Secondary", edge, tall, 0.5, [zz] * 13, 0.14)
+        pipe(q, "Primary", [c + zz * (tall[i] * 0.5) for i, c in enumerate(edge)], lambda t: 0.27 * (1 - 0.7 * t), 8, 3)
+        pipe(q, "Secondary", [c - zz * (tall[i] * 0.5) for i, c in enumerate(edge)], lambda t: 0.22 * (1 - 0.6 * t), 8, 3)
+        for i in range(1, 11, 2):
+            out = pol(angs[i], 1, 0)
+            q.rivet(face(edge[i] + out * 0.27, pol(angs[i] + math.pi / 2, 1, 0), zz, out), 0, 0, 0, 0.24 - i * 0.01)
+        inner = [c - w * (ws[i] * 0.36) - zz * 0.5 for i, (c, w) in enumerate(zip(pts, wides))]
+        pipe(q, "Secondary", inner[1:-1], lambda t: 0.22 * (1 - 0.6 * t), 8, 3)
+        # a dark steel vane fills the gap to the next arm, a step lower, with ribs across it
+        vane = [arm(a0 + TAU / ARMS / 2, 0.66 * i / 8) for i in range(9)]
+        q.bent(
+            "Copper",
+            [c + zz * 0.5 for c, _ in vane],
+            [1.9 - 1.1 * i / 8 for i in range(9)],
+            0.4,
+            [lean(a, 0.08 * i) for i, (_, a) in enumerate(vane)],
+            0.1,
+        )
+        for i in range(1, 8):
+            c, a = vane[i]
+            w = lean(a, 0.08 * i) * (0.95 - 0.65 * i / 8)
+            for z in (-0.05, -0.57):
+                pipe(q, "Hardware", [c - w + zz * (z + 0.8), c + w + zz * (z + 0.8)], 0.14, 6, 1)
         # cloud bands: swept slats that lie over each other along the arm, above and below
         for j in range(7):
             s = 0.07 + j * 0.122
@@ -144,8 +190,8 @@ def build():
             normal = (c2 - c).cross(w).normalized()
             if normal.z < 0:
                 normal = -normal
-            for side, ch in ((1, "Ivory"), (-1, "Ivory" if j % 2 else "Secondary")):
-                lift = normal * side * 0.26
+            for side, ch in ((1, "Ivory" if j % 2 else "Secondary"), (-1, "Ivory" if j % 2 else "Secondary")):
+                lift = normal * side * 0.55
                 q.bent(
                     ch,
                     [c - w * width(s) * 0.34 + lift, c + lift * 1.15 + (c2 - c) * 0.45, c2 + w2 * width(s + 0.085) * 0.33 + lift],
@@ -155,64 +201,70 @@ def build():
                     0.05,
                 )
             for off in (-0.2, 0.18):
-                at = c + w * width(s) * off - normal * 0.34
+                at = c + w * width(s) * off - normal * 0.6
                 q.rivet(frame(at, w, w.cross(-normal)), 0, 0, 0, 0.13)
         # the root is clamped to the ring, and the tip has a small fin that throws the spray
         c, a = arm(a0, 0.03)
-        q.slab("Hardware", frame(c - zz * 0.45, pol(a, 1, 0), pol(a + math.pi / 2, 1, 0)), box(-0.75, -1.0, 0.75, 1.0, 0.25), 0.9, 0.14)
-        q.bolt(frame(c + zz * 0.46, X, Y), 0, 0, 0, 0.3)
+        q.slab("Hardware", frame(c - zz * 0.45, pol(a, 1, 0), pol(a + math.pi / 2, 1, 0)), box(-0.75, -1.0, 0.75, 1.0, 0.25), 1.2, 0.14)
+        q.bolt(frame(c + zz * 0.76, X, Y), 0, 0, 0, 0.3)
         tip, a = arm(a0, 1.0)
         q.horn("Secondary", [tip, tip + pol(a - 1.35, 0.55, 0.05), tip + pol(a - 2.0, 0.95, 0.35)], [0.3, 0.2, 0.05], 8)
 
-    # what the storm took with it: torn pieces of a ship's deck, still riding round
-    for n, (a, r, z, tip_, what) in enumerate(DECKS):
-        at = pol(a, r, z)
+    # what the storm took with it: thin, torn and bent steel plates of a ship's deck, still riding round
+    tip_ = Matrix.Rotation(TILT, 3, "X")
+    for n, (a, long, half, bend, what) in enumerate(DECKS):
+        at = tip_ @ pol(a, ORBIT, 0) + zz * HIGH
         q = b.node(f"deck{n}", at)
-        out, along_ = pol(a, 1, 0), pol(a + math.pi / 2, 1, 0)
-        up = (zz + out * tip_).normalized()
+        along_ = (tip_ @ pol(a + math.pi / 2, 1, 0)).normalized()
+        out = (tip_ @ pol(a, 1, 0)).normalized()
+        up = (along_.cross(-out)).normalized()
+        if up.z < 0:
+            up = -up
+        up = (up + out * d.uniform(-0.45, 0.45)).normalized()
         f = frame(Vector(), along_, up.cross(along_))
-        jag = [
-            (-1.9, -0.9),
-            (-1.0, -1.25),
-            (-0.5, -0.85),
-            (0.5, -1.3),
-            (1.75, -1.0),
-            (1.45, -0.2),
-            (2.0, 0.35),
-            (1.3, 1.2),
-            (0.3, 0.85),
-            (-0.3, 1.3),
-            (-1.6, 1.05),
-            (-1.35, 0.25),
-            (-2.05, -0.15),
-        ]
-        q.slab("Accent" if n % 2 == 0 else "Primary", f, jag, 0.34, 0.08)
-        q.slab(
-            "Secondary" if n % 2 == 0 else "Accent",
-            f @ Matrix.Translation((0, 0, -0.16)),
-            [(x * 0.86, y * 0.86) for x, y in jag],
-            0.18,
-            0.05,
+
+        def high(x, y):
+            return bend * ((x / long) ** 2 - 0.35) + 0.12 * bend * x * y + 0.07 * math.sin(3.1 * x + n) * math.cos(2.3 * y)
+
+        # the edge is torn: every cut across the plate ends somewhere else
+        stations = []
+        for i in range(10):
+            x = -long + 2 * long * i / 9
+            jag = (0.55 if i in (0, 9) else 1.0) * half
+            stations.append((x, -jag * d.uniform(0.55, 1.15), jag * d.uniform(0.55, 1.15)))
+        sheet_ = []
+        for x, lo, hi in stations:
+            ys = [lo + (hi - lo) * k / 5 for k in range(6)]
+            sheet_.append([(x, y, high(x, y)) for y in ys] + [(x, y, high(x, y) - 0.13) for y in reversed(ys)])
+        q.loft("Detail" if n % 3 else "Accent", f, sheet_)
+        # what is left of the paint, a stiffener underneath and a torn flap that is bent up
+        for y in (-0.35 * half, 0.3 * half):
+            pipe(q, "Hardware", [f @ Vector((x, y, high(x, y) - 0.24)) for x, _, _ in stations[1:-1]], 0.13, 6, 1)
+        q.bent(
+            "Accent" if n % 3 else "Ivory",
+            [f @ Vector((x, half * 0.05, high(x, 0) + 0.04)) for x, _, _ in stations[2:7]],
+            [0.5, 0.62, 0.45, 0.55, 0.2],
+            0.07,
+            f.to_3x3() @ Vector((0, 1, 0)),
+            0.02,
         )
-        for x in (-1.0, 0.1, 1.0):  # the beams under the deck, sheared off at different lengths
-            q.slab(
-                "Detail",
-                f @ Matrix.Translation((x, d.uniform(-0.2, 0.2), -0.55)),
-                box(-0.13, -1.3, 0.13, 1.25 + d.uniform(-0.3, 0.3), 0.04),
-                0.45,
-                0.05,
-            )
-        for i in range(9):  # tread bars
-            x, y = -1.25 + (i % 3) * 1.0 + (i // 3) * 0.2, -0.6 + (i // 3) * 0.6
-            q.slab(
-                "Detail",
-                f @ Matrix.Translation((x, y, 0.33)) @ Matrix.Rotation(0.6 if i % 2 else -0.6, 4, "Z"),
-                box(-0.32, -0.07, 0.32, 0.07, 0.03),
-                0.09,
-                0.02,
-            )
-        for x, y in ((-1.5, -0.7), (1.4, -0.75), (1.0, 0.8), (-1.2, 0.8)):
-            q.rivet(f, x, y, 0.34, 0.14)
+        x, lo, hi = stations[7]
+        q.horn(
+            "Detail",
+            [
+                f @ Vector((x, hi * 0.8, high(x, hi))),
+                f @ Vector((x + 0.3, hi + 0.35, high(x, hi) + 0.35)),
+                f @ Vector((x + 0.75, hi + 0.3, high(x, hi) + 0.95)),
+            ],
+            [0.34, 0.2, 0.03],
+            4,
+            0.3,
+            f.to_3x3() @ Vector((1, 0, 0)),
+        )
+        for i in range(1, 9):
+            x, lo, hi = stations[i]
+            for y, size in ((lo * 0.75, 0.11 + 0.07 * (i % 3)), (hi * 0.75, 0.2 - 0.05 * (i % 3))):
+                q.rivet(f, x, y, high(x, y), size)
         g = lambda x, y, h: f @ Vector((x, y, h))
         if what == "buoy":
             c = g(0.1, 0.0, 0.55)
@@ -223,7 +275,7 @@ def build():
         if what == "rail":
             posts = [(-1.6, 0.85), (-0.55, 0.95), (0.5, 0.75), (1.35, 0.95)]
             for x, y in posts:
-                spun(q, "Detail", g(x, y, 0.3), g(x, y, 1.5), [(0, 0.19), (0.12, 0.11), (0.9, 0.11), (0.93, 0.17), (1, 0.12)], 8)
+                spun(q, "Detail", g(x, y, 0.0), g(x, y, 1.5), [(0, 0.19), (0.12, 0.11), (0.9, 0.11), (0.93, 0.17), (1, 0.12)], 8)
             for h in (0.9, 1.42):
                 pipe(q, "Gold", [g(x, y, h) for x, y in posts] + ([g(1.9, 0.3, h - 0.35)] if h > 1 else []), 0.1, 8, 3)
         if what == "hatch":
@@ -254,10 +306,6 @@ def build():
                 5,
             )
 
-        for bm in q.mesh.values():  # all of the plate, a quarter larger
-            for v in bm.verts:
-                v.co *= 1.24
-
     b.spots["arms"] = [ARMS, SWEEP, ROOT, TIP]
     b.shine = dict(
         Primary=(0.15, 0.58),
@@ -269,4 +317,17 @@ def build():
         Ivory=(0.1, 0.6),
         Copper=(0.55, 0.35),
     )
+
+    # Blender numbers a mesh whose name a loose piece still holds, such as "Accent.006". The game reads the name, so take it off.
+    finish = b.finish
+
+    def named():
+        objects, removed = finish()
+        for o in objects:
+            stem, _, last = o.name.rpartition(".")
+            if last.isdigit():
+                o.name = o.data.name = stem
+        return objects, removed
+
+    b.finish = named
     return b

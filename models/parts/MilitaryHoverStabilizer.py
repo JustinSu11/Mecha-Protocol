@@ -21,7 +21,8 @@ MESHES = {
     "Primary": [("*", ("Primary", "Secondary", "Accent", "Gold", "Copper"))],
     "Hardware": [("*", ("Hardware",))],
     "Detail": [("*", ("Detail", "Ivory", "Red"))],
-    "Glow": [("*", ("Glow",))],
+    # the lamp rocks with the rotor, so it is a mesh of its own, and the marks on the big ring are painted
+    "Glow.HaloA": [("*", ("Glow",))],
 }
 GLOW = "#7dffa8"
 PLAIN = 9000
@@ -104,7 +105,7 @@ def build():
             a = TAU * i / 36
             long = i % 3 == 0
             e, t = across(a)
-            ch = "Glow" if long else "Hardware"
+            ch = "Ivory" if long else "Hardware"
             p.slab(
                 ch,
                 face(V3(a, 4.47, s * 0.76), t, e, yv(s)),

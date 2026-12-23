@@ -11,6 +11,7 @@ local EffectColor = require(Shared:WaitForChild("EffectColor"))
 local Paint = require(Shared:WaitForChild("Paint"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local BuilderPaint = {}
 
@@ -109,7 +110,7 @@ function BuilderPaint.new(
 	swatchGrid.SortOrder = Enum.SortOrder.LayoutOrder
 	swatchGrid.Parent = swatches
 	swatchGrid:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-		swatches.Size = UDim2.new(1, 0, 0, swatchGrid.AbsoluteContentSize.Y)
+		swatches.Size = UDim2.new(1, 0, 0, swatchGrid.AbsoluteContentSize.Y / TvScale.now())
 	end)
 	local colorName = Ui.label(scroll, "", 15, Ui.fonts.strong)
 	colorName.Size = UDim2.new(1, 0, 0, 20)
@@ -123,7 +124,7 @@ function BuilderPaint.new(
 	local dropButton = Ui.button(scroll, "DELETE THIS SCHEME", 12)
 
 	local function fit()
-		local isLow = parent.AbsoluteSize.Y < LOW
+		local isLow = TvScale.size(parent).Y < LOW
 		areaTitle.Visible, colorTitle.Visible = not isLow, not isLow
 		allButton.Text = if isLow then "PAINT ALL" else "PAINT EVERY PART"
 		resetButton.Text = if isLow then "RESET PART" else "RESET A PART"

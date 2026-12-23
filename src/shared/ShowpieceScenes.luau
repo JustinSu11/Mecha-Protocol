@@ -16,9 +16,11 @@ for _, scene in
 do
 	scenes[scene.ID] = scene
 end
+for _, scene in require("./CalmScenes") do
+	scenes[scene.ID] = scene
+end
 for _, list in
 	{
-		require("./CalmScenes"),
 		require("./RemakeScenes"),
 		require("./RemakeWheels"),
 		require("./RemakeTracks"),

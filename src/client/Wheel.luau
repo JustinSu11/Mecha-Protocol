@@ -13,6 +13,7 @@ local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local UiImages = require(script.Parent:WaitForChild("UiImages"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local Wheel = {}
 
@@ -242,6 +243,7 @@ function Wheel.create(setup: {
 	more: { text: string, act: () -> () }?,
 }): Wheel
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = setup.name
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 5
@@ -285,7 +287,7 @@ function Wheel.create(setup: {
 		end)
 	end
 	local function showHints()
-		hints.Visible = catcher.AbsoluteSize.Y >= PHONE_HEIGHT and (KeyNames.onKeys() or KeyNames.onPad())
+		hints.Visible = TvScale.size(catcher).Y >= PHONE_HEIGHT and (KeyNames.onKeys() or KeyNames.onPad())
 	end
 	KeyNames.follow(hints, showHints)
 	local corners: { TextButton } = {}
@@ -399,7 +401,8 @@ function Wheel.create(setup: {
 	-- The place on the screen, measured from the middle of the wheel.
 	local function fromMiddle(position: Vector3): (number, number)
 		local middle = ring.AbsolutePosition + ring.AbsoluteSize / 2
-		return position.X - middle.X, position.Y - middle.Y
+		local scale = TvScale.now()
+		return (position.X - middle.X) / scale, (position.Y - middle.Y) / scale
 	end
 
 	local function wedgeAt(position: Vector3): number?
@@ -409,7 +412,7 @@ function Wheel.create(setup: {
 
 	-- Puts the wheel around its pilot, or in the middle of the screen. Returns false once the pilot is gone.
 	local function place(): boolean
-		local size = catcher.AbsoluteSize
+		local size = TvScale.size(catcher)
 		local at = size / 2
 		if anchor then
 			local camera = workspace.CurrentCamera
@@ -423,7 +426,7 @@ function Wheel.create(setup: {
 			local spot = camera:WorldToScreenPoint(anchor.Position - Vector3.yAxis * CHEST)
 			if spot.Z > 0 then
 				local room = Vector2.one * (outer + SCREEN_GAP)
-				at = (Vector2.new(spot.X, spot.Y) - catcher.AbsolutePosition):Max(room):Min(size - room)
+				at = TvScale.at(Vector2.new(spot.X, spot.Y) - catcher.AbsolutePosition):Max(room):Min(size - room)
 			end
 		end
 		ring.Position = UDim2.fromOffset(at.X, at.Y)
@@ -433,11 +436,11 @@ function Wheel.create(setup: {
 	local function build(options: { Option })
 		ring:ClearAllChildren()
 		wedges, faceName, faceNote = {}, nil, nil
-		local isPhone = catcher.AbsoluteSize.Y < PHONE_HEIGHT
+		local isPhone = TvScale.size(catcher).Y < PHONE_HEIGHT
 		showHints()
 		-- Everyone else has a key to close it.
 		close.Visible = isPhone and anchor == nil
-		outer, inner = WheelShape.radii(catcher.AbsoluteSize.Y, isPhone, anchor ~= nil)
+		outer, inner = WheelShape.radii(TvScale.size(catcher).Y, isPhone, anchor ~= nil)
 		ring.Size = UDim2.fromOffset(outer * 2, outer * 2)
 		for index, option in options do
 			table.insert(wedges, Wheel.wedge(ring, outer, inner, index, #options, option, isPhone))
