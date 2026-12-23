@@ -403,7 +403,7 @@ function Barrel.isThin(id: string): boolean
 end
 
 -- The end of the launch tube closest to `from` when a gun aims at `target`. The model marks its tubes with attachments
--- named `Tube` on its PrimaryPart. Nothing for a model without them.
+-- named `Tube` on its PrimaryPart, or its one missile with the `Muzzle` of any gun. Nothing for a model without them.
 function Barrel.tube(block: BasePart, target: Vector3, from: Vector3): Vector3?
 	local skin = block:FindFirstChild("Skin")
 	local root = if skin and skin:IsA("Model") then skin.PrimaryPart else nil
@@ -413,7 +413,7 @@ function Barrel.tube(block: BasePart, target: Vector3, from: Vector3): Vector3?
 	local stands = hangs(block) * Barrel.facing(block, target)
 	local best: Vector3? = nil
 	for _, item in root:GetChildren() do
-		if item.Name == "Tube" and item:IsA("Attachment") then
+		if (item.Name == "Tube" or item.Name == "Muzzle") and item:IsA("Attachment") then
 			local at = stands * item.Position
 			if not best or (at - from).Magnitude < (best - from).Magnitude then
 				best = at

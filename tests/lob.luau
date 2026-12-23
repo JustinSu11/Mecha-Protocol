@@ -165,4 +165,12 @@ for _, away in { Vector3.new(0, 0, -900), Vector3.new(300, 100, -800) } do
 	local at = assert(Barrel.tube(launcher, target, turned * Vector3.new(-1, 0, -12)), "No tube was found")
 	assert((at - turned * Vector3.new(-3, 1, -12)).Magnitude < 1e-2, `The missile starts at {at}`)
 end
+-- In Studio on 2026-12-22 the missiles of the remade launchers started up to 4 studs beside the missile that lies on them. Those
+-- models have one missile, and mark its nose the way every gun marks its muzzle.
+skin.PrimaryPart.GetChildren = function()
+	return { tube("Muzzle", 1.6, 2.3), tube("Other", 0, 0) }
+end
+local nose =
+	assert(Barrel.tube(launcher, stands * Vector3.new(0, 0, -900), high), "The nose of the missile wasn't found")
+assert((stands:PointToObjectSpace(nose) - Vector3.new(1.6, 2.3, -12)).Magnitude < 1e-2, `The missile starts at {nose}`)
 print("ok: a lobbed shell leaves its tube, flies over and comes down on its spot from above")
