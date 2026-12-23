@@ -1,5 +1,5 @@
 --!strict
--- The effects of the first six parts that were remade from the parts guide (docs/models/remakes.md). Justin approved their looks on
+-- The effects of the first parts that were remade from the parts guide (docs/models/remakes.md). Justin approved their looks on
 -- 2026-12-22, and `src/client/ShowpiecePlayer.luau` plays them. The numbers are Claude's choices, taken from the approved previews.
 -- Everything is in studs from the middle of the part, in seconds and in radians. The front of a part is -Z.
 local SceneTools = require("./SceneTools")
@@ -188,33 +188,6 @@ for i = 0, 2 do
 end
 turbo.lamps = { { at = { WHEEL, -5.5, 0 }, color = "core", reach = 14, bright = 3, beats = true, to = "Bottom" } }
 
--- Longbow: the barrel slides back half a stud on its two bows and comes forward again, like a breath. The strings slide with it
--- through the eyes at the tips of the bows (models/parts/MilitaryCannon.py), which stand still.
-local PULL = 0.5
-local bow = scene(
-	"MilitaryCannon",
-	{ hot = { 255, 232, 200 }, warm = { 255, 176, 96 }, core = { 255, 140, 50 }, smoke = { 150, 152, 156 } },
-	function(_, now)
-		local back = 0.5 - 0.5 * math.cos(turns(now, 22))
-		return 0, 0, PULL * back * back * (3 - 2 * back), 0, 0, 0
-	end,
-	function(now)
-		return 0.8 - 0.2 * math.cos(turns(now, 22))
-	end
-)
-bow.bones = { Slide = { at = { 0, 0, 0 } } }
-bow.meshes = { ["Body_Primary.Slide"] = "Slide", ["Body_Detail.Slide"] = "Slide" }
-bow.air = {
-	puffs("Smoke", { 0, 0.4, -17.8 }, "smoke", 3, { 0.9, 3.4 }, 0.55, { 0.8, 1.4 }, 14, "Top"),
-	motes({ 0, 0.3, -17.6 }, "warm", 2.5, { 1.2, 1.8 }, 16, "Top"),
-	halo({ 2.95, 0, -5 }, "core", 3.2, 0.35),
-	halo({ 0, 0, -18 }, "core", 2.6, 0.6, "Slide"),
-}
--- Its reach ends before the mech.
-bow.lamps = { { at = { 2.95, 0, -5 }, color = "core", reach = 6, bright = 2, beats = true } }
--- The lens of the sight looks ahead along the barrel.
-bow.lines = { ray({ 3.4, 0, -5 }, { 4.6, 0, -20 }, "warm", 1.2, 0.72) }
-
 -- Skullcracker: the cracks of the boss never cool. Their heat swells and sinks like a breath, and a few sparks creep out.
 local HIT = { 1.3, 0.8, -3.4 }
 local skull = scene(
@@ -329,4 +302,4 @@ for i = 1, 12 do
 	table.insert(beams, ray({ MIDDLE, y * 8, z * 8 }, { MIDDLE, y * 16.5, z * 17 }, "warm", 2.6, 0.25))
 end
 
-return { heater, turbo, bow, skull, flare, disc }
+return { heater, turbo, skull, flare, disc }
