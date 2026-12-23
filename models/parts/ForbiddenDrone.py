@@ -3,6 +3,8 @@
 from kit.specials import *  # noqa: F403
 
 GRADE = "Forbidden"
+# Where the shots leave: the tip of the gun, nose or nozzle.
+MUZZLE = (0, 5.95, -4.05)
 PAINTS = dict(Primary="#1b1f2b", Secondary="#040506", Accent="#3c4354", Hardware="#0d0e12", Detail="#cfdbe4")
 # The cat's tail sways in the game. The cat keeps a black mesh of its own, so the two dark irons share one.
 MESHES = {

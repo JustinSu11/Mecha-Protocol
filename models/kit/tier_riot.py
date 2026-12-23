@@ -60,9 +60,7 @@ def shield(q, f, w, h, ch="Secondary", inner="Primary", t=0.5, hinges=True, warn
     hexrow(q, f, (-a + 0.45, b - c - 0.1), (-a + 0.45, -b + (1.5 if warn else 0.45)), max(2, int(h / 1.4)), t)
     hexrow(q, f, (a - 0.45, b - c - 0.1), (a - 0.45, -b + (1.5 if warn else 0.45)), max(2, int(h / 1.4)), t)
     if warn:
-        edge(q, f, w - 0.1, min(1.0, h * 0.22), t + 0.03) if False else edge(
-            q, f @ Matrix.Translation((0, -b + min(1.0, h * 0.22) / 2 + 0.06, 0)), w - 0.2, min(1.0, h * 0.22), t + 0.03
-        )
+        edge(q, f @ Matrix.Translation((0, -b + min(1.0, h * 0.22) / 2 + 0.06, 0)), w - 0.2, min(1.0, h * 0.22), t + 0.03)
     if hinges:
         for s in (-1, 1):
             hinge(q, f, s * a * 0.5, b + 0.3, min(1.5, w * 0.24), 0.32, 0.22)

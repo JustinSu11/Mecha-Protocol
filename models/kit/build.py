@@ -260,13 +260,17 @@ def thinner(objects, limit, rows):
     """Takes the tiniest bits off, then points out of the meshes, until the whole model has about `limit` triangles. Small meshes
     stay as they are. `rows` are the pieces of a belt as in remake.py, which have a plain link of their own."""
     for o in objects:
+        # The other meshes still share their data with the whole model.
+        o.data = o.data.copy()
         if o.name in rows:
             paint = o.data.materials[0]
             o.data = row(*rows[o.name])
             o.data.materials.append(paint)
-        else:
-            o.data = without_bits(o.data)
+    # First of all, or the bars of a painted number would go as tiny bits.
     kept = [(o, aside) for o in objects if o.name not in rows for aside in [set_aside(o)] if aside]
+    for o in objects:
+        if o.name not in rows:
+            o.data = without_bits(o.data)
     limit -= sum(len(p.vertices) - 2 for _, aside in kept for p in aside.data.polygons)
     counts = {o: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objects}
     big = {o: count for o, count in counts.items() if count > SMALL and o.name not in rows}

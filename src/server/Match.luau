@@ -446,6 +446,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 				-- Nobody has to wait for bots that fight on among themselves.
 				alive = if hasPlayers then alive else 0,
 				launched = launched,
+				searching = ArenaLaunch.isSearching(),
 			})
 			if entered == "Launch" or entered == "Break" then
 				forced = false

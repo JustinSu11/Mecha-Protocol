@@ -3,6 +3,8 @@
 from kit.tier_military import *  # noqa: F403
 
 GRADE = "Military"
+# Where the shots leave: the tip of the gun, nose or nozzle.
+MUZZLE = (0.2, 10, 0.5)
 MESHES = meshes()
 MESHES.pop("Glow", None)
 # How many triangles the model has that every mech carries.

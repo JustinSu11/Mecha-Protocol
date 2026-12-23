@@ -183,6 +183,7 @@ function Turrets.start()
 				end
 			end
 		end
+		Arms.settle()
 	end)
 	-- A shot can arrive before the gun has turned, so this puts the barrel where the shot came from.
 	local shown = assert(ReplicatedStorage:WaitForChild("Shots", math.huge))

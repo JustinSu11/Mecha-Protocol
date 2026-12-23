@@ -80,6 +80,25 @@ assert(Clock.step(state, 0.25, counts(8)) == "Countdown")
 local phase, took = untilChange(state, counts(8), 60)
 assert(phase == "Launch" and took == 10, "The countdown has to restart from 10 seconds")
 
+-- A quick player on a new server was ready before the arena had places for its lifts. The launch failed, and a new break
+-- of over 4 minutes began. Now the timer stays at zero until the places are there, and nobody has to get ready again.
+local quick = { all = 1, ready = 1, bots = 3, needed = 4, alive = 0, launched = false, searching = true }
+local early = Clock.new()
+assert(untilChange(early, quick, 60) == nil and early.phase == "Break" and early.timeLeft == 0)
+quick.searching = false
+assert(Clock.step(early, 0.25, quick) == "Launch", "The match has to start as soon as the lifts have places")
+local counting = Clock.new()
+Clock.skip(counting)
+assert(Clock.step(counting, 0.25, counts(0)) == "Waiting")
+quick.searching = true
+assert(Clock.step(counting, 0.25, quick) == "Countdown")
+assert(untilChange(counting, quick, 60) == nil and counting.phase == "Countdown" and counting.timeLeft == 0)
+assert(Clock.step(counting, 0.25, counts(0)) == "Waiting", "Nobody is ready anymore")
+local empty = Clock.new()
+Clock.skip(empty)
+local nobody = { all = 1, ready = 0, needed = 4, alive = 0, launched = false, searching = true }
+assert(Clock.step(empty, 0.25, nobody) == "Waiting", "Only a launch waits for the lifts")
+
 -- The launch waits for the platforms, then the fight ends with one squad left.
 assert(untilChange(state, counts(0, 8), 60) == nil and state.timeLeft == 0)
 assert(Clock.step(state, 0.25, counts(0, 8, true)) == "Fight")

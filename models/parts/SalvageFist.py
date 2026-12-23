@@ -397,7 +397,7 @@ def build():
         return face_(L(d, s * (WX(d) + off), n), ff, -t, o)
 
     # front: old number and a vent grille off a truck
-    solid_digits(b.node("keepF", soft=0), onfb(20.4, 1, 0.05), "16", 3.4, "Hardware")
+    solid_digits(b.node("keepF", soft=0), onfb(20.4, 1, 0.05), "80", 3.4, "Hardware")
     g = onfb(13.6, 1, -0.02)
     adapter(q, g, 6.2, 4.0, 0.4, 0.6, 0.27, (4, 2))
     for i in range(4):
