@@ -144,8 +144,8 @@ function CrateScreen.start()
 	chaseBar.frame.LayoutOrder = 13
 	chaseBar.fill.ZIndex = 2
 	-- The crates with a raised chance, and a line where they start.
-	local climb = assert(Crates.list.Kingpin.climb)
-	local guarantee = assert(Crates.list.Kingpin.guarantee)
+	local climb = assert(Crates.list.Kingpin.climb, "The Kingpin has a climb")
+	local guarantee = assert(Crates.list.Kingpin.guarantee, "The Kingpin has a guarantee")
 	local zone = Instance.new("Frame")
 	zone.Position = UDim2.fromScale((climb.from - 1) / guarantee, 0)
 	zone.Size = UDim2.fromScale(1 - (climb.from - 1) / guarantee, 1)
