@@ -12,7 +12,7 @@ local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 type Stomp = { position: any, force: number, block: any }
 
 local grounded, skating = true, false
-local looks = 0
+local checks = 0
 -- What a ray that looks for the ground finds. Without it there is nothing, and feet stay level with each other.
 local hill: ((from: any, way: any) -> { Position: any, Normal: any }?)? = nil
 local stomps: { Stomp } = {}
@@ -51,7 +51,7 @@ local modules: { [string]: any } = {
 	Recoil = Recoil,
 	MechDrive = {
 		grounded = function()
-			looks += 1
+			checks += 1
 			return grounded
 		end,
 		isSkating = function()
@@ -1851,9 +1851,9 @@ for name, most in { ["1"] = 60, ["2"] = 21 } do
 	pilot = name
 	local walker, body, walkerLegs = mechWith(3)
 	run(walker, body, walkerLegs, 1, Vector3.new(0, 0, -60), 0)
-	looks = 0
+	checks = 0
 	run(walker, body, walkerLegs, 1, Vector3.new(0, 0, -60), 0)
-	assert(looks >= 15 and looks <= most, `The mech of player {name} looked for the ground {looks} times in a second`)
+	assert(checks >= 15 and checks <= most, `The mech of player {name} looked for the ground {checks} times in a second`)
 end
 pilot, hill = "1", nil
 
