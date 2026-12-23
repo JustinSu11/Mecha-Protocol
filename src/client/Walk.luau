@@ -160,6 +160,10 @@ type Footing = { at: Vector3, height: number, normal: Vector3 }
 
 -- How often a mech of another player looks for the ground, in seconds.
 local LOOK_EVERY = 1 / 20
+-- The same for its whole body while it is on the ground, and the steepest that one goes up or down there, in studs for each stud
+-- ahead.
+local STAND_EVERY = 1 / 4
+local STEEPEST = 0.8
 
 type Pace = {
 	-- Where the mech was the last time, in the world.
@@ -234,6 +238,8 @@ type Pace = {
 	-- Whether it stood on the ground at the last look, and how many seconds ago that was.
 	grounded: boolean,
 	looked: number,
+	-- How many seconds ago its whole body looked, which it does less often than its feet.
+	checked: number,
 	-- How long the time between its last two looks was.
 	since: number,
 }
@@ -516,11 +522,18 @@ local function pose(
 end
 
 -- Whether the mech stands on the ground. Finding out takes five looks at the ground, one of them as wide as the mech, so one that
--- another player moves only looks every `LOOK_EVERY` seconds.
+-- another player moves looks every `LOOK_EVERY` seconds, and every `STAND_EVERY` while it stands or drives along the ground.
 local function isGrounded(mech: Model, root: BasePart, pace: Pace, isOwn: boolean, seconds: number): boolean
 	pace.looked += seconds
+	pace.checked += seconds
 	if isOwn or pace.looked >= LOOK_EVERY then
-		pace.since, pace.looked, pace.grounded = pace.looked, 0, MechDrive.grounded(mech, root)
+		pace.since, pace.looked = pace.looked, 0
+		local velocity = root.AssemblyLinearVelocity
+		-- A jump or a drop goes up or down faster than any hill that a mech climbs.
+		local rises = math.abs(velocity.Y) > (velocity * FLAT).Magnitude * STEEPEST + STILL_FALL
+		if isOwn or rises or not pace.grounded or pace.checked >= STAND_EVERY then
+			pace.checked, pace.grounded = 0, MechDrive.grounded(mech, root)
+		end
 	end
 	-- The mech is being carried while its root is anchored, such as on a lift.
 	return root.Anchored or pace.grounded
@@ -899,6 +912,7 @@ local function step(mech: Model, root: BasePart, seconds: number)
 			stood = false,
 			grounded = true,
 			looked = LOOK_EVERY,
+			checked = STAND_EVERY,
 			since = 0,
 		}
 		paces[mech] = new
