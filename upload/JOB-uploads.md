@@ -10,7 +10,7 @@ Order (plugin, batch name):
 4. `upload/defense/MechaDefense7a.rbxmx`, then `MechaDefense7b.rbxmx`: batches and counts in `upload/defense/JOB-defense7.md` (116 and 132 meshes).
 5. `upload/movement/move7.rbxmx`, `move7`: 5 parts, 10 models (the other movement parts of tier 7 and up are already up).
 6. `upload/movement/MechaRemakes8.rbxmx`, `remake8`: 154 meshes, see `upload/movement/JOB-5.md`.
-7. `upload/guns/MechaGuns8a.rbxmx`, then `MechaGuns8b.rbxmx`: remade punching arms of tier 7 and up that passed the review, see the JOB files beside them. The old arms that are on hold are not in there.
+7. `upload/guns/MechaGuns7c.rbxmx`, `guns7c` (plain flak guns that 7a and 7b skipped, see JOB-guns7c.md), then `MechaGuns8a.rbxmx` and `MechaGuns8b.rbxmx`: remade punching arms of tier 7 and up that passed the review, see the JOB files beside them. The old arms that are on hold are not in there.
 8. Then `git fetch` this branch and take what is new: hover parts and legs follow.
 
 For each group:
