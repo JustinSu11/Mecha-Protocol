@@ -1,70 +1,26 @@
-"""Junk blade, "Sawmill": a chainsaw for whole trees with an open two-stroke engine. y forward, z up, x sideways. Mount at y = -22
+"""JunkBlade
 
 Made by gk/convert.py from the approved preview. The mech is at -x, the muzzle at +y."""
 
 import re
 
-import numpy as np
-
-from kit.fine import between, grain
 from kit.remake import *  # noqa: F403
 from mathutils import Euler
+from kit.tier_junk import V, flat_, junk_look, patch, strap, torn, wire
 
 GRADE = "Junk"
-PAINTS = {
-    "Primary": "#c4271c",
-    "Secondary": "#e9ddb8",
-    "Accent": "#12877f",
-    "Hardware": "#17191b",
-    "Detail": "#c3c9cc",
-    "Copper": "#d8783a",
-    "Red": "#e03524",
-    "Gold": "#f2b51d",
-    "Ivory": "#efe9d6",
-}
+PAINTS = {"Primary": "#7e3b1f", "Secondary": "#48626d", "Accent": "#b3862e", "Hardware": "#201d1c", "Detail": "#b4bab8", "Red": "#5e2c17"}
 MESHES = {
-    "Detail.HaloA": [("flyR", ("Detail", "Gold", "Hardware")), ("flyL", ("Detail", "Gold", "Hardware"))],
-    "Glow": [("*", ("Glow",))],
     "Detail": [("*", ("Detail",))],
-    "Secondary": [("*", ("Hardware", "Gold", "Secondary"))],
-    "Accent": [("*", ("Accent", "Red", "Ivory"))],
-    "Primary": [("*", ("Primary", "Copper"))],
+    "Primary": [("*", ("Primary",))],
+    "Secondary": [("*", ("Secondary",))],
+    "Hardware": [("*", ("Hardware",))],
+    "Accent": [("*", ("Accent",))],
 }
-# Roblox draws Neon with much more contrast by day, so this shows brighter and stronger than it looks here.
-GLOW = "#adadad"
 # How many triangles the model has that every mech carries. The whole one shows up close.
 PLAIN = 9000
-# Where the effect holds its pieces at rest: the place and the turn of each.
-REST = {"nose": ((0.0, 18.345, 0.0), None)}
 # How far the farthest point is from the middle, along each axis.
-OVER = (2.144, 22.004, 6.41)
-
-
-def embers(points, _facing, _base):
-    """Bright and dark places on the light, so that it doesn't look like a flat sticker."""
-    base = np.ones((len(points), 3))
-    hue_ = np.array([(0.2, 0.105, 0.1), (0.42, 0.13, 0.105), (0.72, 0.22, 0.11), (1, 0.45, 0.15), (1, 0.75, 0.5)])
-    pick_ = lambda t: np.stack([np.interp(t, np.linspace(0, 1, len(hue_)), hue_[:, i]) for i in range(3)], 1)
-    x, y, z = points.T
-    # Tongues of fire in the open cylinder, hottest at its floor, and a hot middle behind the grate of each port.
-    tongue = np.sin(y * 2.6 + np.sin(z * 1.9) * 1.8) * 0.5 + np.sin(y * 4.3 - z * 2.4) * 0.25
-    heat = np.interp(z, [0.9, 1.8, 3.2, 5.0], [1.0, 0.82, 0.52, 0.22]) + 0.3 * tongue
-    out = np.hypot(y + 11.6, z - 3.05)
-    port = np.interp(out, [0, 0.55, 1.25, 1.98], [1.0, 0.82, 0.55, 0.18]) + 0.14 * tongue
-    # The plain model has points only at the rims, so it gets one even heat there.
-    port = port if len(points) > 1 else np.full(1, 0.6)
-    base = pick_(np.clip(np.where(abs(x) > 1.4, port, heat), 0, 1))
-    much = grain(points, 0.9) * 0.6 + grain(points, 2.3) * 0.4
-    return base * (0.42 + 0.58 * between(0.3, 0.62, much))[:, None]
-
-
-def glimmer(point, facing):
-    """The same at one point, for the plain model. It has too few points for all of it."""
-    return tuple(embers(np.array([point]), facing, None)[0])
-
-
-SHADES = {"Glow": glimmer}
-FINE = {"Glow": (embers, 9000)}
+OVER = (2.004, 22.004, 6.08)
 
 
 def tuck(b, over):
@@ -88,355 +44,157 @@ def tuck(b, over):
 
 
 def build():
+    def stain(q, P, u, v, ru, rv, seed, ch="Primary", lift=0.2):
+        d = random.Random(seed)
+        ph = [d.uniform(0, 6) for _ in range(2)]
+
+        def Q(a, c):
+            an = a * TAU
+            k = c * (1 + 0.18 * math.sin(3 * an + ph[0]) + 0.14 * math.sin(7 * an + ph[1]))
+            U, W = u + math.cos(an) * ru * k, v + math.sin(an) * rv * k
+            x = V(P(U, W))
+            n = (V(P(U + 1e-3, W)) - V(P(U - 1e-3, W))).cross(V(P(U, W + 1e-3)) - V(P(U, W - 1e-3))).normalized()
+            return x + n * (lift - 0.06 * c)
+
+        bm = q.mesh[ch]
+        o = bm.verts.new(Q(0, 0))
+        edge_ = [bm.verts.new(Q(i / 18, 1)) for i in range(18)]
+        pn = (V(P(u + 1e-3, v)) - V(P(u - 1e-3, v))).cross(V(P(u, v + 1e-3)) - V(P(u, v - 1e-3)))
+        for i in range(18):
+            f = bm.faces.new([o, edge_[i], edge_[(i + 1) % 18]])
+            f.normal_update()
+            if f.normal.dot(pn) < 0:
+                f.normal_flip()
+
     b = Remake("JunkBlade", (4, 44, 12), PAINTS, MESHES)
     p = b.main
 
-    def ccw(pts):
-        a = sum(pts[i][0] * pts[(i + 1) % len(pts)][1] - pts[(i + 1) % len(pts)][0] * pts[i][1] for i in range(len(pts)))
-        return pts if a > 0 else pts[::-1]
+    def lerp_(pts, y):
+        for (a, za), (c, zc) in zip(pts, pts[1:]):
+            if y <= c:
+                return za + (zc - za) * max(0, y - a) / (c - a)
+        return pts[-1][1]
 
-    def plate(q, ch, pts, x0, x1, c=0.12):
-        q.slab(ch, frame((x0, 0, 0), Y, Z), ccw(pts), x1 - x0, min(c, (x1 - x0) * 0.4), both=True)
+    EDGE = [(-13, -2.9), (-10.5, -3.1), (-9, -5.2), (16, -5.8), (22, 2.6)]
+    BACK = [(-13, 2.9), (-6, 3.1), (-5.2, 4.2), (2.4, 4.3), (3.4, 2.0), (8.0, 2.0), (9, 4.7), (16.5, 4.9), (17.6, 3.9), (22, 3.0)]
+    ze = lambda y: lerp_(EDGE, y)
+    zb = lambda y: lerp_(BACK, y)
 
-    def pair(q, ch, pts, x0, x1, c=0.1):
-        plate(q, ch, pts, x0, x1, c)
-        plate(q, ch, pts, -x1, -x0, c)
+    def side(x, y, z, s):
+        return face((s * x, y, z), (0, 1, 0), (0, 0, 1), (s, 0, 0))
 
-    def bolt(q, y, z, x, r=0.2, ch="Detail"):
-        for s in (1, -1):
-            q.bolt(face((s * x, y, z), Y, Z, (s, 0, 0)), 0, 0, 0, r, ch)
+    def body(u, v):
+        y = -13 + 34.4 * u
+        lo = ze(y) + 1.25
+        hi = max(zb(y), lo + 0.1)
+        return (0, y, lo + (hi - lo) * v)
 
-    def rivet(q, y, z, x, r=0.13):
-        for s in (1, -1):
-            q.rivet(face((s * x, y, z), Y, Z, (s, 0, 0)), 0, 0, 0, r)
-
-    def disc(q, ch, y, z, x0, x1, prof, n=32):
-        spun(q, ch, (x0, y, z), (x1, y, z), prof, n)
-
-    def mdisc(q, ch, y, z, x0, x1, prof, n=32):
-        disc(q, ch, y, z, x0, x1, prof, n)
-        disc(q, ch, y, z, -x0, -x1, prof, n)
-
-    def circ(y, z, r, n=20, a0=0.0):
-        return [(y + math.cos(TAU * i / n + a0) * r, z + math.sin(TAU * i / n + a0) * r) for i in range(n)]
-
-    # ---- the bearing on the mech, and the bulkhead plate that carries the engine
-    spun(p, "Hardware", (0, -22, 0), (0, -20.9, 0), [(0, 1.6), (0.15, 2.05), (0.8, 2.05), (1, 1.7)], 32)
-    spun(p, "Detail", (0, -21.0, 0), (0, -20.6, 0), [(0, 1.75), (0.6, 1.75), (1, 1.5)], 32)
-    boltring(p, (0, -20.6, 0), (1, 0, 0), (0, 0, 1), 1.25, 8, 0.2)
-    plate(p, "Hardware", [(-20.9, -4.6), (-19.9, -4.6), (-19.9, 3.6), (-20.9, 3.0)], -1.5, 1.5, 0.2)
-
-    for z in (-3.6, -2.2, -0.8, 0.6, 2.0):
-        plate(p, "Detail", [(-20.75, z), (-20.05, z), (-20.05, z + 0.45), (-20.75, z + 0.45)], -1.68, 1.68, 0.08)
-    for z in (-2.9, -0.1, 2.6):
-        bolt(p, -20.4, z, 1.5, 0.2, "Gold")
-    # ---- crankcase: a red split casting with a dark seam and bolts
-    plate(p, "Primary", [(-20.0, -4.3), (-10.6, -4.3), (-8.4, -3.2), (-8.4, 0.2), (-10.0, 0.9), (-19.0, 0.9), (-20.0, 0.0)], -1.3, 1.3, 0.35)
-    plate(p, "Hardware", [(-19.9, -2.25), (-8.3, -2.25), (-8.3, -1.95), (-19.9, -1.95)], -1.36, 1.36, 0.05)
-    for y in (-19.3, -13.2, -10.6, -9.0):
-        bolt(p, y, -1.6 if y > -11 else -0.4, 1.32, 0.2)
-    # skid rail and cooling ribs under the case
-    plate(p, "Hardware", [(-19.6, -5.4), (-10.8, -5.4), (-10.0, -4.2), (-19.6, -4.2)], -1.1, 1.1, 0.2)
-    for i in range(7):
-        y = -18.6 + i * 1.15
-        plate(p, "Detail", [(y, -5.15), (y + 0.45, -5.15), (y + 0.75, -4.35), (y + 0.3, -4.35)], -1.45, 1.45, 0.06)
-
-    # ---- flywheel on both sides: a teal shroud ring, and behind its spokes the fan that turns
-    FY_, FZ_ = -16.0, -2.1
+    # the blade: one thick welded sheet with holes right through it
+    torn(p, "Primary", body, 70, 14, 0.8, holes=[(0.57, 0.62, 0.07), (0.66, 0.58, 0.06), (0.2, 0.66, 0.045)], jag=0.22, seed=4)
+    for y0, y1, z0, z1 in ((5.0, 6.2, -2.4, 2.0), (7.4, 9.8, -2.2, 2.6), (10.0, 8.0, -1.6, 2.2)):
+        pipe(p, "Hardware", [(0, y0, z0), (0, (y0 + y1) / 2 + 0.3, (z0 + z1) / 2), (0, y1, z1)], 0.28, 8)
+    # the ground cutting edge, bright, with nicks
+    bm = p.mesh["Detail"]
+    d_ = random.Random(9)
+    rows = []
+    ys = [-13 + 35 * i / 90 for i in range(91)]
+    for i, y in enumerate(ys):
+        nick = d_.uniform(0.5, 1.1) if i in (26, 27, 50, 51, 52, 71) else d_.uniform(0, 0.05)
+        lo = ze(y) + nick
+        hi = min(ze(y) + 1.75 + 0.12 * math.sin(y * 1.7), zb(y) - 0.02)
+        hi = max(hi, lo + 0.02)
+        mid = lo + (hi - lo) * 0.45
+        w = 0.05 if i == 90 else 1
+        rows.append([bm.verts.new(V((x * w, y, z))) for x, z in ((0.5, hi), (0.36, mid), (0.03, lo), (-0.03, lo), (-0.36, mid), (-0.5, hi))])
+    for a, c in zip(rows, rows[1:]):
+        for k in range(6):
+            bm.faces.new([a[k], a[(k + 1) % 6], c[(k + 1) % 6], c[k]])
+    bm.faces.new(rows[0])
+    bm.faces.new(list(reversed(rows[-1])))
+    # both flat sides: crooked plates of other sheets, welds, rivets, rust
     for s in (1, -1):
-        tube_ax = Matrix.Translation((0, FY_, FZ_))
-        disc(p, "Hardware", FY_, FZ_, s * 1.2, s * 1.38, [(0, 2.45), (1, 2.45)])
-        spun(p, "Accent", (s * 1.3, FY_, FZ_), (s * 1.95, FY_, FZ_), [(0, 2.75), (0.7, 2.75), (1, 2.55), (1, 2.15), (0.6, 2.05), (0, 2.05), (0, 2.75)], 40)
-        boltring(p, (s * 1.95, FY_, FZ_), (0, 1, 0) if s > 0 else (0, -1, 0), (0, 0, 1), 2.4, 8, 0.17)
-        q = b.node("fly" + ("R" if s > 0 else "L"), (s * 1.45, FY_, FZ_), None, 0.02)
-        spun(q, "Gold", (0, 0, 0), (s * 0.28, 0, 0), [(0, 0.75), (0.7, 0.72), (1, 0.45)], 20)
-        spun(q, "Hardware", (s * 0.2, 0, 0), (s * 0.5, 0, 0), [(0, 0.3), (1, 0.25)], 6)
-        for i in range(9):
-            a = TAU * i / 9
-            e, t = Vector((0, math.cos(a), math.sin(a))), Vector((0, -math.sin(a), math.cos(a)))
-            q.bent(
-                "Detail",
-                [e * 0.6 + Vector((s * 0.08, 0, 0)), e * 1.3 + t * 0.18 + Vector((s * 0.08, 0, 0)), e * 1.95 + t * 0.52 + Vector((s * 0.08, 0, 0))],
-                [0.45, 0.6, 0.7],
-                0.14,
-                t,
-                0.04,
-            )
-        for a in (0.4, 2.5, 4.6):
-            e = Vector((0, math.cos(a), math.sin(a)))
-            pipe(p, "Hardware", [Vector((s * 1.95, FY_, FZ_)) + e * 2.4, Vector((s * 2.0, FY_, FZ_)) + e * 0.45], 0.12, 6, 1)
-        disc(p, "Accent", FY_, FZ_, s * 1.93, s * 2.1, [(0, 0.5), (1, 0.4)], 16)
+        k = 0 if s > 0 else 50
 
-    # ---- the open cylinder: thin cooling fins with fire between them, and it is the biggest thing on the saw
-    core = b.node("core", (0, 0, 0), None, 0)
-    plate(core, "Glow", [(-15.6, 0.9), (-8.4, 0.9), (-8.4, 5.0), (-15.6, 5.0)], -1.2, 1.2, 0.1)
-    plate(p, "Hardware", [(-16.4, 0.55), (-7.8, 0.55), (-7.8, 1.0), (-16.4, 1.0)], -1.6, 1.6, 0.08)
-    for i in range(6):
-        z = 1.3 + i * 0.72
-        w = 1.74 if i < 4 else 1.56
-        d = 0.3 * (i > 3)
+        def sheet(ch, y, z, w, h, seed, turn=0.0, x=0.55, holes=()):
+            torn(
+                p,
+                ch,
+                flat_(side(x, y, z, s) @ Matrix.Rotation(turn, 4, "Z"), w, h),
+                max(4, int(w * 1.7)),
+                max(4, int(h * 1.7)),
+                0.26,
+                holes=holes,
+                jag=0.4,
+                seed=seed + k,
+            )
+
+        sheet("Secondary", -6.0, -0.3, 8.6, 4.2, 11, 0.05, holes=[(0.68, 0.6, 0.13)])
+        sheet("Accent", -0.2, 1.2, 4.4, 3.8, 12, -0.14)
+        sheet("Secondary", 13.0, 0.9, 5.6, 5.4, 13, 0.06, holes=[(0.3, 0.3, 0.11)])
+        sheet("Primary", 4.2, -1.9, 4.6, 2.2, 14, 0.18, x=0.68)
+        sheet("Accent", 16.8, 0.2, 3.4, 3.2, 15, -0.7, x=0.72)
+        patch(p, "Accent", side(0.86, -8.2, -1.0, s), 2.8, 2.3, 21 + k, 0.22)
+        patch(p, "Primary", side(0.86, 12.0, 2.2, s), 3.0, 2.2, 22 + k, -0.24)
+        patch(p, "Secondary", side(0.72, -0.8, -1.8, s), 2.6, 1.9, 23 + k, -0.16)
+        bead(p, [V((s * 0.55, y, ze(y) + 1.75 + 0.1 * math.sin(y * 1.7))) for y in (-12.5, -10.5, -9, -5, -2, 2, 5, 8, 11, 14, 16, 19)], 0.2, "Hardware", 3)
+        bead(p, [V((s * 0.62, -1.6 + 0.25 * math.sin(z * 3), z)) for z in (-2.6, -0.6, 1.4, 3.0)], 0.24, "Hardware", 3)
+        bead(p, [V((s * 0.62, 14.9 + 0.2 * math.sin(z * 4), z)) for z in (-2.8, -0.8, 1.2, 3.0)], 0.22, "Hardware", 3)
+        for y, z in ((-11.4, -1.6), (-10.8, 1.6), (-3.4, 1.0), (-2.8, -1.0), (5.6, -0.4), (6.8, 1.6), (13.8, -0.8), (14.0, 2.6), (18.0, 1.6), (3.0, -2.9)):
+            p.bolt(side(0.55, y, z, s), 0, 0, 0.2, 0.3, "Detail")
+        for i, (y, z) in enumerate(((-9.4, 1.3), (-1.0, 2.2), (6.0, -2.6), (12.4, -2.4), (17.6, 1.0), (-5.0, -2.6))):
+            stain(p, flat_(side(0.62, y, z, s), 2.6, 2.0), 0.5, 0.5, 0.3, 0.32, 30 + i + k, lift=0.2)
+        strap(p, [V((s * 0.8, -4.6, zb(-4.6) + 0.4)), V((s * 1.05, -3.2, 0.2)), V((s * 0.8, -4.0, ze(-4) + 2.1))], 0.9, (0, 1, 0), "Hardware", 0.24)
+        strap(p, [V((s * 0.8, 12.6, zb(12.6) + 0.2)), V((s * 1.0, 13.0, 1.4)), V((s * 0.8, 12.2, -1.2))], 0.8, (0, 1, 0), "Primary", 0.24)
+
+    # thick back: a bent bar welded on, broken in the middle and bridged with a second piece
+    def spine(ys_, r, ch, dz=0.15):
+        pipe(p, ch, [(0, y, zb(y) + dz) for y in ys_], r, 10)
+
+    spine((-13, -9, -6, -5.2), 0.7, "Hardware")
+    spine((-4.4, -1, 2.0), 0.6, "Primary")
+    spine((9.4, 11.5, 14), 0.7, "Hardware", 0.1)
+    pipe(p, "Secondary", [(0, 1.0, 4.4), (0, 3.2, 3.3), (0, 6.6, 3.0), (0, 9.8, 5.0)], 0.42, 10)
+    for y in (1.4, 9.4):
+        wire(p, (0, y - 0.5, zb(y) - 0.1), (0, y + 0.5, zb(y) - 0.1), 0.8, 5, 0.14)
+    # old bent bar ends left standing on the back
+    for y, dy, h in ((-2.6, -1.6, 0.9), (12.4, -2.0, 0.5), (17.4, -1.2, 1.0)):
+        pipe(p, "Detail", [(0, y, zb(y) - 0.3), (0, y + 0.1, zb(y) + h * 0.6), (0, y + dy, zb(y) + h)], 0.24, 8)
+    for y, ch in ((-10, "Accent"), (-3.4, "Secondary"), (11.0, "Accent"), (15.6, "Secondary")):
+        z = zb(y) + 0.12
+        spun(p, ch, (0, y - 0.5, z), (0, y + 0.5, z), ring(0.55, 1.08, 1.0, 0.15), 16)
+        for s in (1, -1):
+            p.bolt(side(1.05, y, z, s), 0, 0, 0, 0.25, "Detail")
+    # the clamp at the root: two jaws that do not match, big bolts
+    for s, ch, ch2 in ((1, "Secondary", "Accent"), (-1, "Accent", "Secondary")):
         p.slab(
-            "Detail",
-            frame((0, 0, z), X, Y),
-            ccw(
-                [
-                    (-w, -16.4 + d),
-                    (-w + 0.5, -16.8 + d),
-                    (w - 0.5, -16.8 + d),
-                    (w, -16.4 + d),
-                    (w, -8.0 - d),
-                    (w - 0.5, -7.6 - d),
-                    (-w + 0.5, -7.6 - d),
-                    (-w, -8.0 - d),
-                ]
-            ),
-            0.24,
-            0.07,
-            both=True,
+            ch, side(0.55, -13.6, -0.2, s), [(-4.2, -4.2), (1.0, -3.9), (2.8, -2.4), (1.6, -1.0), (3.4, 0.4), (2.4, 2.6), (-0.4, 4.2), (-4.2, 4.0)], 0.65, 0.18
         )
-    for y in (-16.0, -8.4):
-        for x in (-1.5, 1.5):
-            spun(p, "Hardware", (x, y, 0.8), (x, y, 5.7), [(0, 0.2), (1, 0.2)], 10)
-            spun(p, "Gold", (x, y, 5.25), (x, y, 5.75), [(0, 0.32), (1, 0.26)], 6)
-    # head cap with ribs, spark plug and its red lead
-    plate(p, "Primary", [(-15.8, 5.15), (-8.6, 5.15), (-9.4, 5.75), (-15.0, 5.75)], -1.35, 1.35, 0.2)
-    for k in range(5):
-        y = -14.4 + k * 1.2
-        plate(p, "Hardware", [(y, 5.7), (y + 0.4, 5.7), (y + 0.3, 5.98), (y + 0.1, 5.98)], -1.1, 1.1, 0.04)
-    spun(p, "Ivory", (0, -15.2, 5.55), (0, -15.2, 6.2), [(0, 0.4), (0.3, 0.32), (0.45, 0.4), (0.6, 0.3), (0.75, 0.38), (1, 0.25)], 16)
-    spun(p, "Detail", (0, -15.2, 5.5), (0, -15.2, 5.8), [(0, 0.52), (1, 0.52)], 6)
-    braid(p, [(0, -15.2, 6.1), (0.6, -16.6, 5.9), (1.4, -17.6, 4.4), (1.75, -18.0, 2.4), (1.5, -18.6, 0.9)], 0.17, "Hardware", "Red")
-    # the exhaust port on both sides: a heavy flange round a mouth of fire with a grate
-    PY, PZ = -11.6, 3.05
-    for s in (1, -1):
-        spun(p, "Hardware", (s * 1.45, PY, PZ), (s * 1.9, PY, PZ), [(0, 2.6), (0.6, 2.6), (1, 2.36), (1, 1.98), (0.5, 1.86), (0, 1.86), (0, 2.6)], 40)
-        spun(p, "Copper", (s * 1.86, PY, PZ), (s * 1.98, PY, PZ), [(0, 2.32), (1, 2.22), (1, 2.0), (0, 2.0), (0, 2.32)], 40)
-        boltring(p, (s * 1.93, PY, PZ), (0, 1, 0) if s > 0 else (0, -1, 0), (0, 0, 1), 2.45, 10, 0.17, 0.3)
-        g = b.node("port" + ("R" if s > 0 else "L"), (0, 0, 0), None, 0)
-        spun(g, "Glow", (s * 1.6, PY, PZ), (s * 1.74, PY, PZ), [(0, 1.98), (1, 1.95)], 36)
-        for dy in (-0.78, 0.78):
-            pipe(p, "Hardware", [(s * 1.84, PY + dy, PZ - 1.85), (s * 1.9, PY + dy * 0.6, PZ), (s * 1.84, PY + dy, PZ + 1.85)], 0.13, 6, 6)
-        pipe(p, "Hardware", [(s * 1.86, PY - 1.9, PZ - 0.55), (s * 1.88, PY, PZ - 0.7), (s * 1.86, PY + 1.9, PZ - 0.55)], 0.13, 6, 6)
-    b.spots["port"] = [1.9, PY, PZ, 1.9]
-    # exhaust stacks: copper pipes from the back of the cylinder up to two ragged mouths
-    for s in (1, -1):
-        path = [(s * 0.9, -15.4, 2.0), (s * 1.3, -17.0, 2.1), (s * 1.4, -18.3, 3.0), (s * 1.4, -19.0, 4.4), (s * 1.4, -19.9, 5.4)]
-        pipe(p, "Copper", path, 0.52, 16, 6)
-        spun(
-            p,
-            "Hardware",
-            (s * 1.4, -19.5, 5.05),
-            (s * 1.4, -20.5, 5.95),
-            [(0, 0.55), (0.2, 0.68), (0.45, 0.6), (0.55, 0.72), (0.85, 0.74), (1, 0.62), (1, 0.42), (0.7, 0.36)],
-            22,
-        )
-        for c, d in (((s * 1.3, -17.0, 2.15), (0, -1, 0.35)), ((s * 1.4, -18.85, 4.1), (0, -0.45, 1))):
-            d = Vector(d).normalized()
-            spun(p, "Gold", Vector(c) - d * 0.2, Vector(c) + d * 0.2, [(0, 0.64), (1, 0.64)], 16)
-    b.spots["stack"] = [1.4, -20.4, 5.85]
-    # ---- yellow fuel tank at the back with straps and a screw cap
-    plate(p, "Gold", [(-20.6, 0.9), (-17.0, 0.9), (-16.7, 1.6), (-17.6, 3.1), (-20.0, 3.3), (-20.6, 2.8)], -0.85, 0.85, 0.3)
-    for y in (-19.7, -18.1):
-        plate(p, "Hardware", [(y, 0.75), (y + 0.42, 0.75), (y + 0.42, 3.35), (y, 3.35)], -0.93, 0.93, 0.08)
-    spun(p, "Red", (0, -18.85, 3.1), (0, -18.85, 3.95), [(0, 0.35), (0.5, 0.35), (0.55, 0.6), (1, 0.55)], 8)
-    for s in (1, -1):
-        pipe(p, "Copper", [(s * 0.8, -17.2, 1.3), (s * 1.5, -15.4, 0.9), (s * 1.6, -12.6, 0.0), (s * 1.4, -11.0, -0.9)], 0.14, 8, 6)
-        fitting(p, (s * 1.35, -11.0, -0.9), (0, 0.4, -0.6), 0.12, "Gold")
-    # a drain cock and a bolted sump under the case
-    plate(p, "Accent", [(-17.6, -5.9), (-13.4, -5.9), (-12.8, -5.3), (-18.2, -5.3)], -1.3, 1.3, 0.15)
-    for y in (-17.0, -15.5, -14.0):
-        bolt(p, y, -5.6, 1.3, 0.16)
-    # ---- clutch cover and tensioner where the bar leaves the engine; felling spikes
-    pair(p, "Accent", [(-12.4, -4.3), (-8.6, -4.3), (-6.4, -2.6), (-5.8, 0.4), (-7.2, 1.0), (-10.4, 0.4), (-12.4, -1.4)], 0.75, 1.72, 0.28)
-    pair(p, "Secondary", [(-11.3, -3.5), (-8.9, -3.5), (-7.2, -2.2), (-6.9, 0.6), (-8.6, 0.5), (-11.3, -1.6)], 1.66, 1.86, 0.06)
-    for y, z in ((-10.9, -3.2), (-8.4, -3.1), (-7.4, -1.7), (-7.5, 0.1)):
-        bolt(p, y, z, 1.86, 0.18, "Hardware")
-    for k in range(4):
-        z = -3.0 + k * 0.72
-        pair(p, "Hardware", [(-10.6 + k * 0.2, z), (-8.4 + k * 0.2, z), (-8.2 + k * 0.2, z + 0.3), (-10.4 + k * 0.2, z + 0.3)], 1.84, 1.95, 0.03)
-    for s in (1, -1):
-        x = s * 1.0
-        plate(
-            p, "Detail", [(-9.2, -3.6), (-7.6, -3.6), (-6.3, -4.4), (-6.9, -5.3), (-7.2, -4.6), (-9.2, -4.6)], min(x, x + s * 0.28), max(x, x + s * 0.28), 0.05
-        )
-        for z in (1.6, 2.6):
-            plate(
-                p,
-                "Detail",
-                [(-8.6, z - 0.1), (-7.9, z - 0.1), (-7.9, z + 0.3), (-6.6, z + 0.75), (-8.6, z + 0.75)],
-                min(x, x + s * 0.25),
-                max(x, x + s * 0.25),
-                0.04,
-            )
-    plate(p, "Hardware", [(-9.2, 0.6), (-7.6, 0.6), (-7.6, 3.3), (-9.0, 3.3)], -0.72, 0.72, 0.15)
-
-    # ---- the guide bar: two rails, a spine and ribs with openings between them; red bolted plates with cream trim
-    def zt(y):
-        return 3.0 - 0.5 * (y + 7.6) / 26.1
-
-    def strip(q, ch, y0, y1, f0, f1, x0, x1, c=0.08):
-        plate(q, ch, [(y0, f0(y0)), (y1, f0(y1)), (y1, f1(y1)), (y0, f1(y0))], x0, x1, c)
-
-    strip(p, "Hardware", -8.0, 18.4, lambda y: zt(y) - 0.75, lambda y: zt(y) + 0.06, -0.42, 0.42)
-    strip(p, "Hardware", -8.0, 18.4, lambda y: -zt(y) - 0.06, lambda y: -zt(y) + 0.75, -0.42, 0.42)
-    strip(p, "Primary", -8.0, 18.4, lambda y: -0.55, lambda y: 0.55, -0.36, 0.36)
-    plate(p, "Hardware", circ(18.5, 0, 2.5, 28), -0.3, 0.3, 0.06)
-    plate(p, "Primary", circ(18.5, 0, 1.9, 28), -0.45, 0.45, 0.12)
-    spun(p, "Detail", (-0.75, 18.5, 0), (0.75, 18.5, 0), [(0, 0.6), (0.15, 0.85), (0.85, 0.85), (1, 0.6)], 20)
-    bolt(p, 18.5, 0, 0.75, 0.38, "Gold")
-    for i in range(5):
-        y, z = 18.5 + math.cos(TAU * i / 5) * 1.35, math.sin(TAU * i / 5) * 1.35
-        mdisc(p, "Hardware", y, z, 0.4, 0.5, [(0, 0.3), (1, 0.26)], 14)
+        p.slab("Hardware", side(1.15, -15.2, -0.1, s), box(-2.4, -3.1, 1.7, 3.0, 0.7), 0.35, 0.1)
+        patch(p, ch2, side(1.55, -15.6, 0.9, s), 2.6, 2.1, 41 + s, 0.2)
+        for y, z in ((-17.0, -3.3), (-17.0, 3.0), (-12.6, 2.6), (-12.9, -3.0), (-14.0, -2.2)):
+            spun(p, "Detail", (s * 1.2, y, z), (s * 1.85, y, z), [(0, 0.62), (0.3, 0.62), (0.35, 0.42), (0.85, 0.42), (1, 0.25)], 8)
+        bead(p, [V((s * 1.2, -12.0 - 0.3 * (z > 0), z)) for z in (-3.6, -1.6, 0.4, 2.4)], 0.2, "Hardware", 3)
+        stain(p, flat_(side(1.25, -13.4, -1.0, s), 2.4, 2.4), 0.5, 0.5, 0.3, 0.3, 60 + s, lift=0.14)
+        braid(p, [(s * 1.2, -20.2, -1.6), (s * 1.35, -18.4, -3.9), (s * 1.3, -15.0, -4.7), (s * 0.6, -11.6, -3.6)], 0.24, "Primary")
+        coil(p, "Hardware", (s * 1.1, -19.6, 3.9), (s * 1.1, -14.4, 4.5), 0.55, 9, 0.14)
+        pipe(p, "Hardware", [(s * 1.1, -20.4, 3.0), (s * 1.1, -19.6, 3.9), (s * 1.1, -13.0, 4.6), (s * 0.4, -11.8, 3.4)], 0.26, 8)
+    p.slab("Hardware", frame((-0.75, -16.0, 0), (0, 1, 0), (0, 0, 1)), box(-3.6, -3.7, 3.4, 3.7, 1.2), 1.5, 0.2)
+    # tang wrapped in wire, and the bearing on the mech
+    spun(p, "Hardware", (0, -21.0, 0), (0, -19.2, 0), [(0, 1.7), (1, 1.5)], 24)
+    wire(p, (0, -20.6, 0), (0, -19.3, 0), 1.75, 4, 0.18)
+    lug_ = [(0, 2.6), (0.08, 3.0), (0.55, 3.0), (0.6, 2.3), (1, 2.1)]
+    for a0, a1, ch, prof in ((-22.0, -20.6, "Hardware", [(0, 1.7), (0.3, 2.0), (1, 2.0)]),):
+        spun(p, ch, (0, a0, 0), (0, a1, 0), prof, 32)
     for k in range(8):
-        y = -5.6 + k * 3.0
-        if y > 16.5:
-            break
-        plate(p, "Primary", [(y - 0.35, -zt(y) + 0.65), (y + 0.35, -zt(y) + 0.65), (y + 1.55, -0.45), (y + 0.85, -0.45)], -0.34, 0.34, 0.06)
-        plate(p, "Primary", [(y - 0.35, zt(y) - 0.65), (y + 0.35, zt(y) - 0.65), (y + 1.55, 0.45), (y + 0.85, 0.45)], -0.34, 0.34, 0.06)
-        rivet(p, y + 1.2, 0, 0.36, 0.18)
-    for y0, y1 in ((-6.6, -1.2), (6.2, 11.0)):
-        h = lambda y: zt(y) - 0.55
-        pair(
-            p,
-            "Primary",
-            [
-                (y0, -h(y0) + 0.5),
-                (y0 + 0.6, -h(y0)),
-                (y1 - 1.6, -h(y1)),
-                (y1, -0.4),
-                (y1, h(y1) - 0.5),
-                (y1 - 0.6, h(y1)),
-                (y0 + 0.6, h(y0)),
-                (y0, h(y0) - 0.5),
-            ],
-            0.4,
-            0.62,
-            0.09,
-        )
-        pair(p, "Secondary", [(y0 + 0.5, -0.75), (y1 - 1.0, -0.75), (y1 - 0.4, -0.15), (y1 - 0.4, 0.75), (y0 + 0.5, 0.75)], 0.6, 0.72, 0.04)
-        pair(p, "Accent", [(y0 + 0.9, -0.2), (y1 - 1.3, -0.2), (y1 - 1.0, 0.2), (y0 + 0.9, 0.2)], 0.7, 0.8, 0.03)
-        for y in (y0 + 0.55, y1 - 0.9):
-            for z in (-h(y) + 0.5, h(y) - 0.5):
-                bolt(p, y, z, 0.62, 0.22)
-        for i in range(4):
-            pair(
-                p,
-                "Hardware",
-                [(y0 + 1.2 + i * 0.65, 1.1), (y0 + 1.5 + i * 0.65, 1.1), (y0 + 2.0 + i * 0.65, 1.75), (y0 + 1.7 + i * 0.65, 1.75)],
-                0.6,
-                0.68,
-                0.02,
-            )
-    for s in (1, -1):
-        pair(p, "Accent", [(12.2, -1.5), (14.6, -1.2), (15.2, 0.2), (14.4, 1.35), (12.6, 1.1), (11.8, -0.2)], 0.42, 0.64, 0.08)
-    for s in (1, -1):
-        bead(
-            p,
-            [
-                (s * 0.66, 12.2, -1.5),
-                (s * 0.66, 14.6, -1.2),
-                (s * 0.66, 15.2, 0.2),
-                (s * 0.66, 14.4, 1.35),
-                (s * 0.66, 12.6, 1.1),
-                (s * 0.66, 11.8, -0.2),
-                (s * 0.66, 12.2, -1.5),
-            ],
-            0.1,
-            "Detail",
-            1,
-        )
-    bolt(p, 12.9, -0.4, 0.66, 0.24, "Gold")
-    bolt(p, 14.3, 0.4, 0.66, 0.24, "Gold")
-    # hazard block on the middle of the bar and an oil pump line that feeds the chain
-    pair(p, "Gold", [(1.4, -1.6), (4.6, -1.6), (5.2, -0.9), (5.2, 1.6), (2.0, 1.6), (1.4, 0.9)], 0.38, 0.6, 0.08)
-    for i in range(3):
-        pair(p, "Hardware", [(2.0 + i * 1.0, -1.4), (2.5 + i * 1.0, -1.4), (3.3 + i * 1.0, 1.4), (2.8 + i * 1.0, 1.4)], 0.58, 0.66, 0.02)
-    for s in (1, -1):
-        pipe(
-            p,
-            "Copper",
-            [
-                (s * 1.5, -8.0, 1.8),
-                (s * 1.0, -5.0, 2.0),
-                (s * 0.8, -1.5, 1.95),
-                (s * 0.72, 3.0, 2.0),
-                (s * 0.72, 9.0, 1.8),
-                (s * 0.6, 13.5, 1.3),
-                (s * 0.55, 15.8, 0.2),
-            ],
-            0.13,
-            8,
-            5,
-        )
-        for y in (-3.0, 4.0, 12.2):
-            plate(p, "Detail", [(y, 1.4), (y + 0.35, 1.4), (y + 0.35, 2.3), (y, 2.3)], min(s * 0.4, s * 0.95), max(s * 0.4, s * 0.95), 0.05)
-        spun(p, "Hardware", (s * 0.4, 15.8, 0.2), (s * 0.85, 15.8, 0.2), [(0, 0.42), (1, 0.34)], 12)
-
-    # ---- the chain: identical links every `pitch`, on two straight runs and round the nose, so it can creep for ever
-    NR = 2.5
-    PITCH = math.pi * NR / 5
-
-    def link(q, o, t, n):
-        """o on the chain line, t the way it runs, n outwards."""
-        o, t, n = Vector(o), Vector(t).normalized(), Vector(n).normalized()
-        f = face(o, t, n, (1, 0, 0))
-        sgn = 1 if (f.to_3x3() @ Vector((0, 1, 0))).dot(n) > 0 else -1
-        sx = 1 if (f.to_3x3() @ Vector((1, 0, 0))).dot(t) > 0 else -1
-
-        def put(ch, pts, x0, x1, c=0.06):
-            ff = frame(o + Vector((x0, 0, 0)), t, n)
-            if t.cross(n).x < 0:
-                ff = frame(o + Vector((x1, 0, 0)), t, n)
-            q.slab(ch, ff, ccw(pts), x1 - x0, c, both=True)
-
-        put("Hardware", [(-0.82, 0), (0.82, 0), (0.72, 0.42), (-0.72, 0.42)], -0.56, 0.56, 0.08)
-        put("Detail", [(-0.62, 0.3), (0.5, 0.3), (0.62, 0.62), (0.82, 1.02), (0.36, 0.98), (-0.55, 0.62)], -0.68, 0.68, 0.09)
-        put("Ivory", [(0.3, 0.93), (0.82, 1.03), (0.78, 1.09), (0.3, 1.02)], -0.62, 0.62, 0.02)
-        put("Gold", [(-0.74, 0.36), (-0.46, 0.36), (-0.48, 0.7), (-0.66, 0.72)], -0.5, 0.5, 0.04)
-        for x in (-0.6, 0.6):
-            q.turned("Red", o + n * 0.2 + Vector((x * 0.9, 0, 0)), o + n * 0.2 + Vector((x * 1.2, 0, 0)), [(0, 0.16), (1, 0.12)], 8)
-
-    top0, top1 = Vector((0, -7.6, 3.0)), Vector((0, 18.5, 2.5))
-    bot0, bot1 = Vector((0, 18.5, -2.5)), Vector((0, -7.6, -3.0))
-
-    def run(name, a, bb, up, count, start):
-        d = (bb - a).normalized()
-        n = Vector((0, -d.z, d.y))
-        n = n if n.z * up > 0 else -n
-        q = b.node(name, (0, 0, 0), None, 0.0)
-        for i in range(count):
-            link(q, a + d * (start + i * PITCH), d, n)
-        return list(d)
-
-    L = (top1 - top0).length
-    n = int(L / PITCH)
-    b.spots["top"] = run("chainTop", top1 - (top1 - top0).normalized() * (n * PITCH), top1, 1, n, 0.0)
-    b.spots["bot"] = run("chainBot", bot0, bot1, -1, int((bot1 - bot0).length / PITCH), 0.0)
-    q = b.node("nose", (0, 18.5, 0), None, 0.0)
-    for i in range(5):
-        a = math.pi / 2 - math.pi * i / 5
-        link(q, (0, math.cos(a) * NR, math.sin(a) * NR), (0, math.sin(a), -math.cos(a)), (0, math.cos(a), math.sin(a)))
-    b.spots["pitch"] = PITCH
-    b.spots["nr"] = NR
-    chips(p, 18, 4, "Primary", 0.7)
-    chips(p, 8, 9, "Accent", 0.7)
-    b.shine = dict(
-        Primary=(0.25, 0.45),
-        Secondary=(0.2, 0.55),
-        Accent=(0.3, 0.42),
-        Detail=(0.92, 0.26),
-        Hardware=(0.6, 0.45),
-        Copper=(0.95, 0.28),
-        Red=(0.25, 0.4),
-        Gold=(0.3, 0.42),
-        Ivory=(0.5, 0.25),
-    )
-
-    b.nodes = [(n, q, *REST.get(n, (at, turn))) for n, q, at, turn in b.nodes]
+        a = k * TAU / 8
+        p.bolt(face((math.cos(a) * 1.55, -20.55, math.sin(a) * 1.55), (1, 0, 0), (0, 0, 1), (0, 1, 0)), 0, 0, 0, 0.22, "Detail")
+    chips(p, 30, 3, "Primary", 0.7)
+    chips(p, 24, 5, "Secondary", 0.7)
+    chips(p, 14, 6, "Accent", 0.6)
+    junk_look(b)
+    b.shine = dict(Primary=(0.25, 0.85), Secondary=(0.25, 0.75), Accent=(0.25, 0.75), Hardware=(0.65, 0.5), Detail=(0.85, 0.3))
     # The outer part of the gun gives way where a piece stands past the block, so that the middle keeps its shape.
     tuck(b, OVER)
-    # The flywheel fans turn, so they have to stay round.
-    b.round = (1, 2)
     # Blender numbers a name that is still taken (Detail.001), and the game would take that mesh for a wheel.
     whole = b.finish
 

@@ -1,71 +1,26 @@
-"""Siege blade, "Gate Cutter": a row of cutting torches behind a tungsten edge, fed by two gas bottles through a mixing furnace
+"""Siege blade: one thick iron blade with a slab back and a bright edge below, held in a huge keyed clamp at the root
 
 Made by gk/convert.py from the approved preview. The mech is at -x, the muzzle at +y."""
 
 import re
 
-import numpy as np
-
-from kit.fine import between, grain
 from kit.remake import *  # noqa: F403
 from mathutils import Euler
+from kit.tier_siege import LOOK, V, absorber, buttress, hugerivet, keyblock, scars, stack
 
 GRADE = "Siege"
-PAINTS = {
-    "Primary": "#e8a615",
-    "Secondary": "#3a3a42",
-    "Hardware": "#16171a",
-    "Detail": "#c9ced3",
-    "Copper": "#d5763a",
-    "Red": "#c32a1d",
-    "Gold": "#e3b044",
-    "Ivory": "#e9e3cd",
-    "Accent": "#ffffff",
-}
+PAINTS = {"Primary": "#3b4046", "Secondary": "#6a7077", "Accent": "#7c2a22", "Hardware": "#121315", "Detail": "#d0d3d2"}
 MESHES = {
-    "Detail.HaloA": [("wheel", ("Gold", "Hardware", "Red"))],
-    "Glow": [("*", ("Glow",))],
-    "Secondary": [("*", ("Hardware", "Ivory", "Secondary", "Copper"))],
-    "Hardware": [("*", ("Gold", "Red"))],
-    "Primary": [("*", ("Accent", "Primary"))],
+    "Accent": [("*", ("Accent",))],
+    "Hardware": [("*", ("Hardware",))],
     "Detail": [("*", ("Detail",))],
+    "Primary": [("*", ("Primary",))],
+    "Secondary": [("*", ("Secondary",))],
 }
-# Roblox draws Neon with much more contrast by day, so this shows brighter and stronger than it looks here.
-GLOW = "#adadad"
 # How many triangles the model has that every mech carries. The whole one shows up close.
 PLAIN = 9000
-# Where the effect holds its pieces at rest: the place and the turn of each.
-REST = {"lip": ((0.0, -0.005, 0.067), None)}
 # How far the farthest point is from the middle, along each axis.
-OVER = (2.094, 22.009, 6.001)
-
-
-def embers(points, _facing, _base):
-    """Bright and dark places on the light, so that it doesn't look like a flat sticker."""
-    base = np.ones((len(points), 3))
-    hue_ = np.array([(0.2, 0.105, 0.1), (0.42, 0.13, 0.105), (0.72, 0.22, 0.11), (1, 0.45, 0.15), (1, 0.75, 0.5)])
-    pick_ = lambda t: np.stack([np.interp(t, np.linspace(0, 1, len(hue_)), hue_[:, i]) for i in range(3)], 1)
-    x, y, z = points.T
-    # The steel is hottest right under each torch. The furnace behind the porthole swirls blue.
-    torch = abs(np.mod(y + 4.2 + 2.0, 4.0) - 2.0)
-    heat = 0.3 + 0.7 * np.exp(-torch * torch * 0.9)
-    base = pick_(np.clip(np.where(z < -3.9, heat * 0.5 + 0.45, heat), 0, 1))
-    out, turn = np.hypot(y + 13.4, z), np.arctan2(z, y + 13.4)
-    swirl = np.interp(out, [0, 0.6, 1.4, 2.0], [1.0, 0.82, 0.5, 0.22]) + 0.26 * np.sin(turn * 3 + out * 3.4)
-    blue_ = np.array([(0.1, 0.16, 0.36), (0.12, 0.36, 0.9), (0.25, 0.65, 1), (0.6, 0.88, 1), (0.95, 1, 1)])
-    blue = np.stack([np.interp(np.clip(swirl, 0, 1), np.linspace(0, 1, len(blue_)), blue_[:, i]) for i in range(3)], 1)
-    base = np.where(((abs(x) > 1.15) & (y < -10.0) & (abs(z) < 2.2))[:, None], blue, base)
-    much = grain(points, 0.9) * 0.6 + grain(points, 2.3) * 0.4
-    return base * (0.42 + 0.58 * between(0.3, 0.62, much))[:, None]
-
-
-def glimmer(point, facing):
-    """The same at one point, for the plain model. It has too few points for all of it."""
-    return tuple(embers(np.array([point]), facing, None)[0])
-
-
-SHADES = {"Glow": glimmer}
-FINE = {"Glow": (embers, 9000)}
+OVER = (2.404, 22.004, 6.344)
 
 
 def tuck(b, over):
@@ -92,235 +47,168 @@ def build():
     F = FLAT
     b = Remake("SiegeBlade", (4, 44, 12), PAINTS, MESHES)
     p = b.main
+    p.bevel = 0
 
-    def yz(y, z, x=0):
-        return Vector((x, y, z))
+    def side(sx, x, y=0, z=0):
+        return face((sx * x, y, z), Y, Z, (sx, 0, 0))
 
-    def plate(q, ch, pts, x0, x1, c=0.1):
-        q.slab(ch, frame((x0, 0, 0), Y, Z), pts, x1 - x0, c, both=True)
+    kept = b.node("keep")
+    kept.bevel = 0
 
-    def sides(q, ch, pts, x0, x1, c=0.1):
-        plate(q, ch, pts, x0, x1, c)
-        plate(q, ch, pts, -x1, -x0, c)
+    def lowdome(at, out, r):
+        at, n = Vector(at), Vector(out).normalized()
+        spun(kept, "Accent", at - n * 0.05, at + n * r * 0.6, [(0, r), (1, r * 0.55)], 8)
 
-    def on(s, x, y, z):
-        return frame((s * x, y, z), Y, Z) if s > 0 else frame((-x, y, z), (0, -1, 0), Z)
-
-    def bolts(q, x, pts, r=0.2, ch="Detail"):
-        for s in (1, -1):
-            for y, z in pts:
-                q.bolt(on(s, x, y, z), 0, 0, 0, r, ch)
-
-    def edge(q, outer, inner, t, ch="Detail"):
-        """A ground edge: thick at the inner line, a thin bright line at the outer."""
-        q.loft(ch, F, [[(-t, i[0], i[1]), (-0.05, o[0], o[1]), (0.05, o[0], o[1]), (t, i[0], i[1])] for o, i in zip(outer, inner)])
-
-    def rod(q, ch, a, b_, r, n=20):
-        spun(q, ch, a, b_, [(0, r * 0.85), (0.02, r), (0.98, r), (1, r * 0.85)], n)
-
-    def collar(q, ch, at, d, r, h, n=20):
-        at, d = Vector(at), Vector(d)
-        spun(q, ch, at - d * h / 2, at + d * h / 2, [(0, r * 0.86), (0.2, r), (0.8, r), (1, r * 0.86)], n)
-
-    # ---- the mount
-    lug(p, (0, -21.55, 0), (0, -19.7, 0), 1.95)
-    p.slab("Hardware", frame((0, -18.8, 0), X, Z), box(-1.9, -5.2, 1.9, 5.2, 0.8), 0.9, 0.16, both=True)
-    for x in (-1.3, 1.3):
-        for z in (-4.4, -2.4, 0, 2.4, 4.4):
-            p.bolt(frame((x, -19.7, z), X, Z), 0, 0, 0, 0.22)
-    # ---- two gas bottles, above and below, strapped to the frame
-    for z, ch in ((4.25, "Red"), (-4.25, "Red")):
-        spun(p, ch, yz(-18.8, z), yz(-8.6, z), [(0, 1.3), (0.04, 1.6), (0.8, 1.6), (0.87, 1.45), (0.94, 1.0), (0.97, 0.55), (1, 0.5)], 32)
-        for y in (-17.6, -13.6, -10.9):
-            tube(p, "Hardware", [(y - 0.3, 1.55), (y - 0.3, 1.74), (y + 0.3, 1.74), (y + 0.3, 1.55)], 32, Matrix.Translation((0, 0, z)))
-        for y in (-17.0, -16.6):
-            hoop(p, "Ivory", y, y + 0.22, 1.5, 1.66, 0.03, 32, Matrix.Translation((0, 0, z)))
-        for y in (-17.6, -13.6, -10.9):
-            for s in (1, -1):
-                p.bolt(on(s, 1.7, y, z), 0, 0, 0, 0.2, "Gold")
-        spun(p, "Gold", yz(-8.7, z), yz(-7.6, z), [(0, 0.55), (0.3, 0.75), (0.5, 0.55), (0.8, 0.55), (1, 0.38)], 8)
-        d = 1 if z > 0 else -1
-        pipe(p, "Gold", [(0, -8.1, z + d * 0.4), (0, -8.1, z + d * 1.25)], 0.16, 8, 1)
-        q_ = b.node(f"knob{'A' if z > 0 else 'B'}", (0, -8.1, z + d * 1.45), None, 0)
-        q_.loft(
-            "Hardware",
-            F,
-            [
-                [(math.cos(TAU * i / 12) * r, math.sin(TAU * i / 12) * r, h * d) for i in range(12)]
-                for r, h in ((0.5, -0.14), (0.62, -0.05), (0.62, 0.14), (0.45, 0.22))
-            ],
-        )
-    # ---- the mixing chamber: a round furnace seen through a porthole on both sides
-    C = Vector((0, -13.4, 0))
-    rod(p, "Secondary", C + Vector((-1.25, 0, 0)), C + Vector((1.25, 0, 0)), 2.95, 40)
-    for s in (1, -1):
-        f = on(s, 0, C.y, C.z)
-        A = lambda x: C + Vector((s * x, 0, 0))
-        spun(p, "Primary", A(1.2), A(1.75), [(0, 3.05), (0.6, 3.05), (1, 2.8), (1, 2.15), (0, 2.15)], 40)
-        spun(p, "Gold", A(1.6), A(1.86), [(0, 2.3), (0.5, 2.3), (1, 2.15), (1, 1.95), (0, 1.95)], 40)
-        boltring(p, A(1.78), Y, Z, 2.62, 12, 0.2, 0.26, "Detail")
-        g = b.node(f"port{'A' if s > 0 else 'B'}", (0, 0, 0), None, 0)
-        spun(g, "Glow", A(1.22), A(1.34), [(0, 2.0), (1, 1.95)], 40)
-    # a three spoked hand wheel in front of each porthole, both on one shaft
-    w = b.node("wheel", tuple(C), None, 0.03)
-    for s in (1, -1):
-        tube_ = [Vector((s * 1.9, math.cos(TAU * i / 32) * 1.75, math.sin(TAU * i / 32) * 1.75)) for i in range(34)]
-        pipe(w, "Hardware", tube_, 0.17, 8, 1)
-        for k in range(3):
-            a = TAU * k / 3 + 0.5
-            e = Vector((0, math.cos(a), math.sin(a)))
-            pipe(w, "Hardware", [Vector((s * 1.86, 0, 0)), Vector((s * 1.95, 0, 0)) + e * 0.9, Vector((s * 1.9, 0, 0)) + e * 1.75], 0.14, 8, 3)
-            spun(w, "Red", Vector((s * 1.8, 0, 0)) + e * 1.75, Vector((s * 2.0, 0, 0)) + e * 1.75, [(0, 0.34), (0.6, 0.34), (1, 0.2)], 10)
-        spun(w, "Gold", (s * 1.3, 0, 0), (s * 2.05, 0, 0), [(0, 0.5), (0.7, 0.5), (1, 0.3)], 6)
-    # frame straps from the chamber to the end plate and to the blade
-    for s in (1, -1):
-        for d in (1, -1):
-            x0, x1 = (0.85, 1.35) if s > 0 else (-1.35, -0.85)
-            plate(p, "Primary", [(-18.8, d * 1.3), (-15.8, d * 1.9), (-15.6, d * 2.7), (-18.8, d * 2.6)][::d], x0, x1, 0.1)
-            plate(p, "Primary", [(-11.2, d * 1.7), (-8.2, d * 1.6), (-7.2, d * 2.8), (-10.6, d * 2.75)][::d], x0, x1, 0.1)
-            bolts(p, 1.35, [(-17.9, d * 2.0), (-8.5, d * 2.25)], 0.22)
-        gauge(p, on(s, 1.15, -18.1, 0), 0.7)
-        for d in (1, -1):
+    # ---- the blade body
+    p.slab("Primary", frame((-0.7, 0, 0), Y, Z), [(-12.5, -3.2), (12.0, -3.2), (16.2, -2.6), (19.2, -1.0), (22.0, 1.5), (19.6, 3.4), (-12.5, 3.4)], 1.4, 0.2)
+    # ---- the edge: one long ground steel wedge, curving up into the point
+    st = [
+        (-11.0, -5.2, -2.9),
+        (-10.0, -5.85, -2.9),
+        (-2.0, -5.9, -2.9),
+        (6.0, -5.9, -2.9),
+        (12.0, -5.75, -2.9),
+        (15.0, -5.1, -2.55),
+        (17.6, -3.9, -1.75),
+        (19.8, -2.1, -0.5),
+        (21.2, -0.4, 0.7),
+        (21.98, 1.35, 1.6),
+    ]
+    p.loft(
+        "Detail",
+        F,
+        [[(-0.86, y, hi), (-0.5, y, hi - (hi - lo) * 0.42), (-0.05, y, lo), (0.05, y, lo), (0.5, y, hi - (hi - lo) * 0.42), (0.86, y, hi)] for y, lo, hi in st],
+    )
+    pipe(p, "Secondary", [(0, y, hi) for y, lo, hi in st[1:-1]], 0.3, 6, 2)
+    for sx in (-1, 1):
+        pipe(p, "Hardware", [(sx * 0.9, y, hi + 0.25) for y, lo, hi in st[1:-1]], 0.2, 6, 2)
+    # ---- the thick back: stepped slabs, each keyed to the next, with huge rivets
+    for i, (y0, y1, zt) in enumerate(((-12.6, -4.4, 4.55), (-4.0, 4.4, 4.3), (4.8, 12.6, 4.05), (13.0, 19.4, 3.75))):
+        o = [(y0, 2.5), (y1, 2.5), (y1, zt - 0.7), (y1 - 0.7, zt), (y0 + 0.7, zt), (y0, zt - 0.7)]
+        p.slab("Secondary", frame((-1.15, 0, 0), Y, Z), o, 2.3, 0.26)
+        for sx in (-1, 1):
+            for k in (0.13, 0.32, 0.5, 0.68, 0.87):
+                hugerivet(p, (sx * 1.14, y0 + (y1 - y0) * k, 3.3), (sx, 0, 0), 0.34)
+            scars(p, side(sx, 1.15, (y0 + y1) / 2 + 0.6, 2.75), 1, 1.6, 0.15, 0, 40 + i * 2 + sx)
+        buttress(p, (0, y0 + 0.8, zt - 0.1), (0, y1 - 0.6, zt - 0.1), (0, 0, 1), 1.5 - i * 0.14, 1.2, "Primary")
+    # ---- both flats: outer slabs between thick bands, buttress ribs down to the edge
+    for sx in (-1, 1):
+        for i, (y0, y1) in enumerate(((-11.0, -4.9), (-3.1, 4.0), (5.8, 11.6), (13.4, 16.8))):
+            if i == 3:
+                continue
+            top = 2.3
+            bot = -2.6 if i < 3 else -1.6
+            fr = side(sx, 0.68, (y0 + y1) / 2, 0)
+            w = (y1 - y0) / 2
+            o = box(-w, bot, w, top, 0.8)
+            z = stack(p, fr, o, ("Primary", "Secondary"), 0.34, 0.42, 0)
+            n = fr.to_3x3() @ V(0, 0, 1)
+            for u in (-w + 1.0, w - 1.0):
+                for v in (bot + 0.95, top - 0.95):
+                    hugerivet(p, fr @ V(u, v, z), n, 0.34, "Detail" if i % 2 else "Accent")
+            if i == 1:
+                p.slab("Hardware", fr @ Matrix.Translation((0, -0.15, z - 0.05)), box(-w * 0.32, -1.0, w * 0.32, 1.0, 0.25), 0.1, 0.03)
+                for v in (-0.55, 0.1, 0.75):
+                    p.slab("Primary", fr @ Matrix.Translation((0, v - 0.15, z)), box(-w * 0.26, -0.17, w * 0.26, 0.17, 0.08), 0.2, 0.05)
+            scars(p, fr, 3, w * 0.7, 1.6, z, 7 + i * 3 + sx)
+    for y in (-4.0, 4.9, 12.5):
+        p.slab("Primary", frame((-1.45, y - 0.75, -3.0), X, Y), box(0, 0, 2.9, 1.5, 0.4), 0.7, 0.14)
+        p.slab("Accent", frame((-1.5, y - 0.22, -2.5), X, Y), box(0, 0, 3.0, 0.44, 0.1), 5.0, 0.08)
+        for sx in (-1, 1):
+            p.slab("Primary", side(sx, 0.7, y, -0.1), box(-0.75, -2.9, 0.75, 2.9, 0.3), 0.72, 0.14)
+            keyblock(p, side(sx, 1.4, y, 1.5), 1.3, 1.1, 0.3, "Secondary")
+            keyblock(p, side(sx, 1.4, y, -1.3), 1.3, 1.1, 0.3, "Secondary")
+            hugerivet(p, (sx * 1.42, y, 0.1), (sx, 0, 0), 0.42)
+    for sx in (-1, 1):
+        for v in (-1.0, 1.1):
+            absorber(p, (sx * 1.72, -11.0, v), (sx * 1.72, -5.0, v), 0.4)
+        p.slab("Secondary", frame((sx * 0.82 - 0.12, 0, 0), Y, Z), box(-11.0, -3.35, 13.5, -2.45, 0.3), 0.24, 0.07)
+        for j in range(12):
+            lowdome((sx * 0.93, -10.2 + j * 2.09, -2.9), (sx, 0, 0), 0.4)
+    for sx in (-1, 1):
+        # third segment: one big ram between riveted shoes; hydraulic lines run from the clamp along the back
+        absorber(p, (sx * 1.5, 5.9, 0.1), (sx * 1.5, 11.6, 0.1), 0.52)
+        for v in (-1.25, 1.35):
             braid(
                 p,
-                [(s * 0.5, -16.0, d * 2.75), (s * 1.6, -16.4, d * 2.55), (s * 1.7, -10.6, d * 2.35), (s * 1.2, -8.6, d * 2.7), (s * 0.9, -7.4, d * 3.1)],
-                0.22,
-                "Gold",
-                "Hardware" if d < 0 else "Copper",
+                [
+                    (sx * 1.5, -11.2, v * 2.1),
+                    (sx * 1.85, -8.0, v * 1.5),
+                    (sx * 1.85, -4.0, v * 1.35),
+                    (sx * 1.85, 0.5, v * 0.95),
+                    (sx * 1.5, 4.0, v * 0.9),
+                    (sx * 1.6, 5.9, v * 0.7),
+                ],
+                0.17,
+                "Accent",
+                "Hardware",
             )
+        # the point: a thick shoe over the tip
+        z = stack(
+            p,
+            side(sx, 0.68, 0, 0),
+            (
+                [(13.6, -1.9), (17.0, -1.6), (20.4, 1.4), (19.0, 2.4), (13.6, 2.4)]
+                if sx > 0
+                else [(-13.6, 2.4), (-19.0, 2.4), (-20.4, 1.4), (-17.0, -1.6), (-13.6, -1.9)]
+            ),
+            ("Secondary", "Primary"),
+            0.26,
+            0.38,
+            0,
+        )
+        for u, v in ((17.4, -0.3), (18.5, 0.8), (16.6, 1.7), (14.5, 1.7), (14.4, -1.0), (15.9, -0.85)):
+            lowdome(side(sx, 0.68, 0, 0) @ V(sx * u, v, z), (sx, 0, 0), 0.34)
+    # rivet rows on the shoulders of the back, a seam of bolts behind the edge
+    for y0, zt in ((-12.6, 4.55), (-4.0, 4.3), (4.8, 4.05), (13.0, 3.75)):
+        for x in (-0.85, 0.85):
+            for k in range(5):
+                hugerivet(p, (x, y0 + 1.3 + k * (1.45 if y0 < 13 else 1.05), zt), (0, 0, 1), 0.22, "Detail" if k % 2 else "Accent")
+    for i in range(8):
+        a = TAU * i / 8 + 0.4
+        hugerivet(p, (math.cos(a) * 1.75, -21.2, math.sin(a) * 1.75), (math.cos(a), 0, math.sin(a)), 0.2, "Detail")
+    # ---- the root clamp: two thick jaws, keyed and riveted, with a ram along the back
+    p.slab("Hardware", frame((-0.95, 0, 0), Y, Z), box(-20.8, -4.6, -11.0, 4.6, 0.8), 1.9, 0.2)
+    jaw = [(-4.6, -5.1), (2.6, -5.1), (5.0, -2.9), (5.0, 3.4), (3.2, 5.2), (-4.6, 5.2)]
+    for sx in (-1, 1):
+        fr = side(sx, 0.8, -15.8, 0)
+        o = jaw if sx > 0 else [(-u, v) for u, v in reversed(jaw)]
+        z = stack(
+            p,
+            fr,
+            o,
+            ("Primary", "Secondary"),
+            0.42,
+            0.46,
+            0.34,
+            [(sx * u, v) for u, v in ((-3.3, -3.8), (-0.5, -3.8), (2.0, -3.8), (-3.3, 3.9), (-0.5, 3.9), (2.4, 3.9), (3.6, 1.4), (3.6, -1.4), (-3.3, 0))],
+        )
+        p.slab("Accent", side(sx, 0.8 + z - 0.05, -16.0, 0), box(-2.2, -2.4, 2.2, 2.4, 0.7), 0.14, 0.04)
+        p.slab("Primary", side(sx, 0.8 + z, -16.0, 0), box(-1.9, -2.1, 1.9, 2.1, 0.6), 0.24, 0.08)
+        for u in (-1.0, 1.0):
+            for v in (-1.2, 1.2):
+                hugerivet(p, (sx * (1.04 + z), -16.0 + u, v), (sx, 0, 0), 0.4, "Detail")
+        for v in (-2.6, 2.6):
+            pipe(p, "Hardware", [(sx * 1.1, -20.6, v), (sx * 1.75, -19.0, v * 1.05), (sx * 1.75, -13.0, v * 1.05), (sx * 1.0, -11.2, v * 0.8)], 0.24, 8, 3)
+    for y in (-19.3, -12.8):
+        for z in (-5.0, 5.0):
+            p.slab("Secondary", frame((-1.5, y - 0.6, z - 0.35), X, Y), box(0, 0, 3.0, 1.2, 0.3), 0.7, 0.14)
+            for sx in (-1, 1):
+                hugerivet(p, (sx * 1.5, y, z), (sx, 0, 0), 0.3)
+    for y in (-17.6, -14.4):
+        p.slab("Primary", frame((-0.9, y - 0.9, 4.7), X, Y), box(0, 0, 1.8, 1.8, 0.4), 0.7, 0.14)
+        for x in (-0.45, 0.45):
+            hugerivet(p, (x, y, 5.4), (0, 0, 1), 0.34)
+    # ---- the round bearing behind
+    spun(p, "Hardware", (0, -22.0, 0), (0, -20.6, 0), [(0, 1.7), (0.2, 2.0), (1, 2.0)], 36)
+    p.slab("Primary", face((0, -20.6, 0), X, Z, (0, -1, 0)), box(-1.8, -4.2, 1.8, 4.2, 0.7), 0.5, 0.16)
+    for z in (-3.1, 3.1):
+        for x in (-0.9, 0.9):
+            hugerivet(p, (x, -21.1, z), (0, -1, 0), 0.4)
+    chips(p, 16, 8, "Secondary", 0.5)
+    chips(p, 12, 5, "Primary", 0.5)
+    b.shine = dict(**dict(LOOK, Detail=(0.55, 0.24)))
 
-    # ---- the blade: a gas spine on top that slopes down to the point, torches in the window, and a deep tungsten knife below
-    def solid(q, ch, rings):
-        """A closed loft with its normals made certain."""
-        bm = bmesh.new()
-        made = [[bm.verts.new(v) for v in ring] for ring in rings]
-        n = len(made[0])
-        for lo, hi in zip(made, made[1:]):
-            for i in range(n):
-                bm.faces.new((lo[i], lo[(i + 1) % n], hi[(i + 1) % n], hi[i]))
-        bm.faces.new(made[0])
-        bm.faces.new(made[-1])
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-        m = bpy.data.meshes.new("s")
-        bm.to_mesh(m)
-        q.mesh[ch].from_mesh(m)
-        bpy.data.meshes.remove(m)
-        bm.free()
-
-    TY = [-4.2, -0.2, 3.8, 7.8]
-    plate(p, "Hardware", [(-8.6, -3.0), (-7.0, -3.6), (-6.4, -1.5), (-6.4, 1.5), (-7.0, 3.6), (-8.6, 3.0)], -1.5, 1.5, 0.2)
-    bolts(p, 1.5, [(-7.7, -2.4), (-7.6, -0.8), (-7.6, 0.8), (-7.7, 2.4)], 0.28)
-    # the spine: flat over the torches, then a clip point down to the blade
-    plate(p, "Primary", [(-7.4, 2.6), (9.6, 2.6), (10.6, 3.95), (-7.4, 3.95)], -1.05, 1.05, 0.18)
-    plate(p, "Primary", [(9.6, 2.6), (17.4, -2.3), (19.6, -2.3), (18.6, -1.2), (10.6, 3.95)], -0.9, 0.9, 0.18)
-    edge(p, [(9.9, 4.5), (15.0, 1.55), (20.4, -2.45)], [(9.9, 3.8), (14.7, 0.95), (19.3, -2.45)], 0.7)
-    for s in (1, -1):
-        x0, x1 = (0.85, 1.15) if s > 0 else (-1.15, -0.85)
-        plate(p, "Hardware", [(10.7, 2.9), (16.9, -0.9), (16.2, -1.35), (10.2, 2.35)], x0, x1, 0.08)
-        bolts(p, 1.15, [(11.3, 2.3), (13.6, 0.9), (15.8, -0.5)], 0.24, "Gold")
-        for y in TY:
-            plate(p, "Hardware", [(y - 1.25, 2.75), (y + 1.25, 2.75), (y + 0.95, 3.8), (y - 0.95, 3.8)], x0 + s * 0.15, x1 + s * 0.15, 0.08)
-            bolts(p, 1.32, [(y - 0.65, 3.25), (y + 0.65, 3.25)], 0.2)
-        pipe(p, "Copper", [(s * 1.45, -7.0, 2.25), (s * 1.45, 9.2, 2.25), (s * 1.3, 10.6, 1.6), (s * 1.15, 15.6, -1.6)], 0.27, 12, 2)
-        for y in [t + 2.0 for t in TY] + [-6.2]:
-            collar(p, "Gold", (s * 1.45, y, 2.25), Y, 0.42, 0.45, 14)
-    rod(p, "Red", yz(-7.6, 4.45), yz(9.6, 4.45), 0.44)
-    rod(p, "Copper", yz(-7.6, 4.0, 0.75), yz(9.8, 4.0, 0.75), 0.22, 12)
-    rod(p, "Copper", yz(-7.6, 4.0, -0.75), yz(9.8, 4.0, -0.75), 0.22, 12)
-    spun(p, "Gold", yz(9.5, 4.45), yz(10.5, 4.45), [(0, 0.62), (0.6, 0.6), (1, 0.3)], 16)
-    for i, y in enumerate(TY):
-        if i in (0, 3):
-            collar(p, "Hardware", yz(y, 4.45), Y, 0.68, 1.0)
-            collar(p, "Gold", yz(y, 4.45), Y, 0.74, 0.22)
-            spun(p, "Gold", yz(y, 4.8), yz(y, 5.45), [(0, 0.35), (0.6, 0.35), (0.7, 0.22), (1, 0.22)], 8)
-            tube(
-                p, "Hardware", [(5.45, 0.32), (5.45, 0.6), (5.75, 0.6), (5.75, 0.32)], 16, Matrix.Translation((0, y, 0)) @ Matrix.Rotation(math.pi / 2, 4, "X")
-            )
-            for k in range(3):
-                a = TAU * k / 3 + i
-                pipe(p, "Hardware", [(0, y, 5.6), (math.cos(a) * 0.48, y + math.sin(a) * 0.48, 5.6)], 0.09, 6, 1)
-        # the torch: a brass body, a finned collar, a copper nozzle
-        spun(p, "Gold", yz(y, 2.7), yz(y, 1.3), [(0, 0.8), (0.2, 0.9), (0.35, 0.62), (0.7, 0.62), (1, 0.78)], 24)
-        for k in range(3):
-            z = 1.95 - k * 0.26
-            spun(p, "Detail", yz(y, z), yz(y, z - 0.13), [(0, 0.95 - 0.06 * k), (1, 0.95 - 0.06 * k)], 24)
-        spun(p, "Copper", yz(y, 1.3), yz(y, -0.15), [(0, 0.76), (0.15, 0.8), (0.3, 0.56), (0.75, 0.45), (0.8, 0.56), (1, 0.33)], 24)
-        for s in (1, -1):
-            pipe(p, "Detail", [(s * 1.4, y - 0.9, 2.2), (s * 1.0, y - 0.85, 1.3), (s * 0.5, y - 0.3, 1.0)], 0.13, 8, 4)
-            spun(p, "Red", yz(y - 0.9, 1.9, s * 1.45), yz(y - 0.9, 1.9, s * 1.9), [(0, 0.2), (0.4, 0.3), (1, 0.2)], 10)
-    # one raked post in the middle of the window
-    for s in (1, -1):
-        x0, x1 = (0.55, 1.15) if s > 0 else (-1.15, -0.55)
-        plate(p, "Primary", [(0.7, -1.8), (2.2, -1.8), (2.6, 2.7), (1.4, 2.7)], x0, x1, 0.12)
-        bolts(p, 1.15, [(1.45, -0.8), (1.9, 1.9)], 0.2)
-    # the nose is closed by a solid web with two slanted vents
-    plate(p, "Secondary", [(10.0, -1.7), (17.6, -1.7), (10.0, 2.8)], -0.5, 0.5, 0.1)
-    for s in (1, -1):
-        x0, x1 = (0.4, 0.66) if s > 0 else (-0.66, -0.4)
-        # a bolted cheek in yellow with three vents that show the heat inside
-        plate(p, "Primary", [(10.4, -1.15), (15.6, -1.15), (10.4, 1.95)], x0 + s * 0.14, x1 + s * 0.1, 0.06)
-        for y, h in ((10.95, 1.75), (12.15, 1.1), (13.35, 0.5)):
-            plate(p, "Hardware", [(y, -0.85), (y + 0.65, -0.85), (y + 0.9, -0.85 + h - 0.35), (y + 0.3, -0.85 + h)], x0 + s * 0.24, x1 + s * 0.16, 0.02)
-        pipe(p, "Gold", [(s * 0.8, 10.3, -1.25), (s * 0.8, 16.2, -1.25), (s * 0.8, 10.3, 2.3), (s * 0.8, 10.3, -1.25)], 0.14, 8, 1)
-        bolts(p, 0.76, [(14.6, -0.85), (10.75, 1.35), (10.75, -0.85)], 0.22, "Gold")
-    # ---- the tungsten knife: more than a third of the height, solid, with big raked teeth and a point
-    plate(p, "Secondary", [(-8.6, -4.3), (16.0, -4.3), (19.4, -4.0), (22.0, -3.4), (19.2, -1.5), (-8.6, -1.5)], -1.1, 1.1, 0.2)
-
-    def tooth(y0, y1, root, tip, yt, zt=-4.0):
-        """One tooth: a thick root on the blade, ground down to a thin edge."""
-        top = [(y0, zt), ((y0 + yt) / 2, zt), (yt, zt), (y1, zt)]
-        low = [(y0 + 0.05, root), ((y0 + yt) / 2 + 0.2, (root + tip) / 2 - 0.2), (yt, tip), (y1 - 0.02, root)]
-        solid(p, "Detail", [[(-1.1, t[0], t[1]), (-0.07, l[0], l[1]), (0.07, l[0], l[1]), (1.1, t[0], t[1])] for t, l in zip(top, low)])
-
-    TEETH = [(-7.2 + 5.5 * k, -7.2 + 5.5 * (k + 1)) for k in range(4)]
-    for k in range(4):
-        y = -7.2 + 5.5 * k
-        for s in (1, -1):
-            pipe(p, "Secondary", [(s * 0.9, y + 0.5, -4.45), (s * 0.48, y + 4.55, -5.35)], 0.1, 6, 1)
-    for y0, y1 in TEETH:
-        tooth(y0, y1, -4.3, -5.98, y1 - 0.8)
-    # the point: a long ground wedge
-    solid(
-        p,
-        "Detail",
-        [
-            [(-1.1, y, zt), (-0.07, yl, zl), (0.07, yl, zl), (1.1, y, zt)]
-            for (y, zt), (yl, zl) in (((14.8, -4.0), (14.85, -4.3)), ((17.0, -4.0), (17.8, -5.5)), ((19.4, -3.95), (19.9, -4.8)), ((21.6, -3.35), (22.0, -3.4)))
-        ],
-    )
-    edge(p, [(22.0, -3.4), (19.3, -1.4)], [(21.0, -3.6), (18.8, -1.9)], 1.0)
-    for s in (1, -1):
-        x0, x1 = (1.05, 1.32) if s > 0 else (-1.32, -1.05)
-        for y0, y1 in ((-7.6, -0.3), (0.1, 7.4), (7.8, 15.2)):
-            plate(p, "Hardware", [(y0, -3.85), (y1 - 0.5, -3.85), (y1, -2.35), (y0 + 0.5, -2.35)], x0, x1, 0.1)
-            bolts(p, 1.32, [(y0 + 1.0, -3.1), ((y0 + y1) / 2, -3.1), (y1 - 1.0, -3.1)], 0.3, "Gold")
-        plate(p, "Primary", [(15.7, -3.9), (19.0, -3.75), (20.6, -3.35), (18.9, -2.1), (15.4, -2.1)], x0, x1, 0.1)
-        for k in range(3):
-            y = 16.0 + k * 1.05
-            plate(p, "Hardware", [(y, -3.75), (y + 0.45, -3.7), (y + 1.0, -2.25), (y + 0.55, -2.25)], x0 + s * 0.2, x1 + s * 0.12, 0.02)
-        pipe(p, "Copper", [(s * 1.18, -7.8, -1.95), (s * 1.18, 14.8, -1.95)], 0.17, 8, 1)
-        for y in (-6.0, -2.2, 1.8, 5.8, 9.8, 13.8):
-            collar(p, "Gold", (s * 1.18, y, -1.95), Y, 0.28, 0.35, 12)
-    h = b.node("heat", (0, 0, 0), None, 0)
-    lip = b.node("lip", (0, 0, 0), None, 0)
-    for y0, y1 in TEETH:
-        pipe(lip, "Glow", [(0, y0 + 0.1, -4.33), (0, (y0 + y1 - 0.8) / 2 + 0.2, -5.36), (0, y1 - 0.8, -5.99)], 0.08, 8, 1)
-    pipe(lip, "Glow", [(0, 14.9, -4.3), (0, 17.8, -5.5), (0, 19.9, -4.8), (0, 21.96, -3.42)], 0.08, 8, 1)
-    plate(h, "Glow", [(-6.6, -1.53), (9.8, -1.53), (9.8, -1.27), (-6.6, -1.27)], -0.8, 0.8, 0.04)
-    for s in (1, -1):
-        x0, x1 = (1.08, 1.18) if s > 0 else (-1.18, -1.08)
-        plate(h, "Glow", [(-6.6, -4.25), (15.0, -4.25), (15.0, -4.02), (-6.6, -4.02)], x0, x1, 0.02)
-    # the regulator in the middle of the spine: a brass block with two dials that stands proud
-    plate(p, "Hardware", [(3.3, 3.9), (8.7, 3.9), (8.1, 5.2), (3.9, 5.2)], -1.25, 1.25, 0.2)
-    for s in (1, -1):
-        for y in (4.85, 7.15):
-            gauge(p, on(s, 1.3, y, 4.75), 0.78)
-        label(p, on(s, 1.28, 6.0, 4.45), 0.7, 0.8, "Ivory", 3, 2)
-    plate(p, "Gold", [(4.4, 5.1), (7.6, 5.1), (7.2, 5.75), (4.8, 5.75)], -0.7, 0.7, 0.12)
-    b.spots["torches"] = TY
-    b.shine = dict(Primary=(0.3, 0.45), Secondary=(0.75, 0.4), Detail=(0.93, 0.24), Copper=(0.95, 0.25), Gold=(0.9, 0.3), Red=(0.35, 0.35), Ivory=(0.1, 0.5))
-
-    b.nodes = [(n, q, *REST.get(n, (at, turn))) for n, q, at, turn in b.nodes]
     # The outer part of the gun gives way where a piece stands past the block, so that the middle keeps its shape.
     tuck(b, OVER)
     # Blender numbers a name that is still taken (Detail.001), and the game would take that mesh for a wheel.
