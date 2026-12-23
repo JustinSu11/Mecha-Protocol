@@ -27,7 +27,9 @@ local function showWords(what: string)
 	gui.ResetOnSpawn = false
 	local words = Ui.label(gui, `THANK YOU!  {string.upper(what)}`, 20, Ui.fonts.title)
 	words.AnchorPoint = Vector2.new(0.5, 0)
-	words.Position = UDim2.new(0.5, 0, 0, WORDS_TOP)
+	-- The builder has its bar and its line of help up there, so it says where there is room.
+	local top = Players.LocalPlayer:GetAttribute("ThanksTop")
+	words.Position = UDim2.new(0.5, 0, 0, if typeof(top) == "number" then top else WORDS_TOP)
 	words.AutomaticSize = Enum.AutomaticSize.X
 	words.Size = UDim2.fromOffset(0, 40)
 	words.BackgroundColor3 = Ui.colors.steel
