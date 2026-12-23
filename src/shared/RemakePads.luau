@@ -235,7 +235,8 @@ hurricane.lamps = { { at = { 0, -5, 0 }, color = "core", reach = 16, bright = 3,
 -- open to see. Faint gold rays stand out between the arches, gold sparks fall, and the gold halo (HaloA) turns slowly and bobs.
 local god = scene("GodHoverPad", {
 	hot = { 208, 238, 255 },
-	warm = { 255, 196, 70 },
+	-- Deep, because Roblox shows sparks much paler by day.
+	warm = { 255, 140, 20 },
 	core = { 56, 150, 255 },
 	deep = { 30, 84, 255 },
 }, function(_, now)

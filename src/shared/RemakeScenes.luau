@@ -258,7 +258,8 @@ flare.air = {
 	halo({ 0, 0, 0 }, "warm", 7.6, 0.55),
 	motes({ 0, 0, 0 }, "hot", 6, { 1.8, 3 }, 180, "Top"),
 }
-flare.lamps = { { at = { 0, 0, 0 }, color = "core", reach = 18, bright = 5, beats = true } }
+-- Warm, because its pink light looked like another part's on the block beside it.
+flare.lamps = { { at = { 0, 0, 0 }, color = "warm", reach = 14, bright = 3, beats = true } }
 local loops: { ShowpieceKit.Band } = {}
 flare.bands = loops
 -- Where each loop stands around the sun, how high up on it, how it leans, and how far its feet are apart. All in radians.
@@ -282,7 +283,7 @@ do
 		local reach = tall * (if layer == 1 then 1 else 1.12)
 		table.insert(loops, {
 			name = "Loop",
-			color = if layer == 1 then "hot" else "core",
+			color = if layer == 1 then "warm" else "core",
 			from = { from[1] * SUN, from[2] * SUN, from[3] * SUN },
 			to = { to[1] * SUN, to[2] * SUN, to[3] * SUN },
 			out = { from[1] * reach, from[2] * reach, from[3] * reach },
@@ -292,7 +293,8 @@ do
 			dots = 3,
 			runs = 0.35,
 			bright = 1.6,
-			shines = 0.35,
+			-- Any more light than this and the loops vanish in front of the bright sky.
+			shines = 0.1,
 			on = "Loops",
 			light = layer == 1,
 		})
