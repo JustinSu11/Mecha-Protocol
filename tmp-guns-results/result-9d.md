@@ -29,3 +29,27 @@ When the camera came to the mech, the `Detail` pieces of the full model were mis
 
 - The plain model in a playtest: it is invisible there without an ID.
 - Night, phone, FPS.
+
+## Rings, second round (`JOB-rings.md`)
+
+Pictures: `play/ForbiddenBlade-rings2.jpg` (from the side) and `play/ForbiddenBlade-rings2-sky.jpg` (sky behind it). By day, in play, no added contrast. Both were taken with the final numbers below as real code in the local copy.
+
+- **The numbers of `fix/cutter-rings` are not enough.** The ring shows as faint single dots. The pattern of a ring is one round spot of light, repeated `streaks` times, so more streaks give more dots and not a fuller ring. The inner ring (radius 5.4) is completely hidden behind the blade.
+- **These numbers give a soft red ring above and below the blade:**
+
+| | wave 1 | wave 2 |
+|---|---|---|
+| `radius` | 7.2 | 7.4 |
+| `lean` | `{ math.pi / 2, math.pi / 2 }` | same |
+| `color` | `"core"` | `"core"` |
+| `wide` | 1.6 | 4 |
+| `streaks` | 2 | 2 |
+| `turns` | 0 | 0 |
+| `bright` | 2 | 2 |
+| `clear` | 0 | 0.1 |
+| `light` | false | true |
+
+- `lean` has to change too: it turns the ring so that its two brightest spots sit above and below the blade, and the gaps between them lie behind it.
+- `streaks = 0` does not work: the length of the pattern becomes infinite and the ring disappears.
+- Seen and not changed: a thin, faint red spike points up and down at the brightest spot. It comes from the star shape of the pattern picture.
+- Only the right side was looked at with these numbers, not the left one.
