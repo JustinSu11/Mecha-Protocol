@@ -3,6 +3,8 @@
 from kit.specials import *  # noqa: F403
 
 GRADE = "God"
+# Where the shots leave: the tip of the gun, nose or nozzle.
+MUZZLE = (0, 5.9, -5.4)
 PAINTS = dict(Primary="#ece9e2", Secondary="#1e4fb8", Accent="#dca532", Hardware="#1a1c24", Detail="#ffe29a")
 # Two of the wheels turn in the game, each in one white mesh, so SHADES paints their gold rails and blue plates.
 MESHES = {

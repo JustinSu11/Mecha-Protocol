@@ -3,6 +3,8 @@
 from kit.specials import *  # noqa: F403
 
 GRADE = "God"
+# Where the shots leave: the tip of the gun, nose or nozzle.
+MUZZLE = (3.6, 12, 0)
 PAINTS = dict(
     Primary="#dedcd6", Secondary="#1d3f9a", Accent="#e0a93a", Hardware="#232632", Detail="#b9bfca", Gold="#f2c455", Ivory="#fbf8ee"
 )

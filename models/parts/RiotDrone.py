@@ -3,6 +3,8 @@
 from kit.tier_riot import *  # noqa: F403
 
 GRADE = "Riot"
+# Where the shots leave: the tip of the gun, nose or nozzle.
+MUZZLE = (0, 5.95, -2.9)
 MESHES = {"Hardware.Fan": [("fan", None)], **meshes()}
 MESHES.pop("Glow", None)
 # How many triangles the model has that every mech carries.

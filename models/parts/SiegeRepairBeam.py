@@ -3,6 +3,8 @@
 from kit.tier_siege import *  # noqa: F403
 
 GRADE = "Siege"
+# Where the shots leave: the tip of the gun, nose or nozzle.
+MUZZLE = (0, 9.95, 0.3)
 MESHES = meshes()
 MESHES.pop("Glow", None)
 # How many triangles the model has that every mech carries.
