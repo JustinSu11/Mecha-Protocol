@@ -81,3 +81,34 @@ The black box with the time is from the test. Frames and guns are plain blocks b
 
 - The corrected cases with the old code.
 - Other arms than the Junk ones, other players, phone.
+
+# Second round (`JOB-punch2.md`)
+
+`fix/punch-close` at 3dfe4e98, December 22, 2026, 11:34 to 11:45 PM. Same flat floor. Scripts: `punch/PunchCheck3.*`, and `PunchCheck4.server.luau` for the longest mech.
+
+**The flicker is gone, and no case got worse.**
+
+| Case | Shoulder to mech | Punches, hits | Crosshair in every frame | `find` on average | Slowest single `find` |
+|---|---|---|---|---|---|
+| starter 5 ahead | 49 | 3, 3 | ticks all the time | **0.136 ms** | 0.326 ms |
+| starter 25 ahead | 67 | 3, 3 | ticks all the time | 0.035 ms | 0.177 ms |
+| **low mech 5 ahead, a** | 58 | 3, 3 | **ticks all the time** | 0.056 ms | 0.237 ms |
+| **low mech 5 ahead, b** | 58 | 3, 3 | **ticks all the time** | 0.051 ms | 0.126 ms |
+| **low mech 5 ahead, c** | 58 | 4, 4 | **ticks all the time** | 0.049 ms | 0.223 ms |
+| low mech 10 ahead | 61 | 3, 3 | ticks all the time | 0.046 ms | 0.189 ms |
+| low mech 15 ahead, a | 65 | 4, 4 | ticks all the time | 0.026 ms | **1.520 ms** |
+| low mech 15 ahead, b | 65 | 4, 4 | ticks all the time | 0.024 ms | 0.196 ms |
+| low mech 20 ahead, a | 69 | 3, 3 | ticks all the time | 0.033 ms | 0.119 ms |
+| low mech 20 ahead, b | 69 | 3, 3 | ticks all the time | 0.024 ms | 0.222 ms |
+| low mech 10 ahead behind a wall: NO punch | 61 | 0, 0 | red X all the time | 0.044 ms | 0.312 ms |
+| low mech 10 ahead, wall gone | 61 | 4, 4 | ticks all the time | 0.035 ms | 0.192 ms |
+| longest mech 10 ahead, a | 58 | 3, 3 | ticks until its front blade is gone, then red X | 0.032 ms | 0.089 ms |
+| longest mech 10 ahead, b | 58 | 3, 3 | the same | 0.039 ms | 0.325 ms |
+
+- **Low mech 5 ahead, watched longer:** 12 seconds without punching, more than four of its bobs: 720 frames, 0 with a red X.
+- **Punches differ by one** from the last run in some cases (3 instead of 4, or 4 instead of 3). The same case also differs by one within a run.
+- **Time:** the highest average is 0.136 ms, in the first case of the run. It was 0.069 ms with two spots per block, in the same case. The highest behind the wall is 0.044 ms on average and 0.312 ms for a single call. The one call of 1.520 ms is a single outlier, and other Studio windows were running on the PC. The average is over 200 calls in a row, the slowest single is the longest of about 380 calls, one per arm and frame.
+- **Longest mech** (86 studs long, 14 blocks): only its front blade is in reach, at 57.8 studs. It falls off about 1.4 seconds after the trigger goes down, and the next block is 73.3 studs away, past the reach of 70. So the red X after it is right. Without punches, the ticks stay for all of the 8 seconds that I watched.
+- **Errors:** no script errors.
+
+Not run again: the first list of 14 cases (squadmate, beside, behind, a mech that gets away), the bots, the real mouse button and the pictures.
