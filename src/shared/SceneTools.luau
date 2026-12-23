@@ -124,14 +124,21 @@ end
 
 -- A soft ray that gets wider and fades out. It runs from its far end back to the light, because the picture of the puff is thickest
 -- in its middle, and only the first half of it is on the ray.
-function SceneTools.ray(from: { number }, to: { number }, color: string, wide: number, clear: number): ShowpieceKit.Line
+function SceneTools.ray(
+	from: { number },
+	to: { number },
+	color: string,
+	wide: number,
+	clear: number,
+	bright: number?
+): ShowpieceKit.Line
 	return {
 		from = to,
 		to = from,
 		color = color,
 		wide = wide * 1.6,
 		spreads = wide * 0.6,
-		bright = 1,
+		bright = bright or 1,
 		clear = { clear, clear },
 		streaks = 0.5,
 		speed = 0,
