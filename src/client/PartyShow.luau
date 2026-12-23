@@ -99,9 +99,11 @@ local function run(car: Model, isTouch: boolean)
 			step(time)
 		end
 	end)
-	car.Destroying:Once(function()
-		if moving then
+	-- A car that the server destroys is only taken out of the world here.
+	car.AncestryChanged:Connect(function()
+		if moving and not car:IsDescendantOf(workspace) then
 			moving:Disconnect()
+			moving = nil
 		end
 	end)
 end

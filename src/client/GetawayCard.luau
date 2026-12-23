@@ -10,6 +10,8 @@ local Looks = require(Shared:WaitForChild("Looks"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local GetawayLink = require(script.Parent:WaitForChild("GetawayLink"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
+local PadKeys = require(script.Parent:WaitForChild("PadKeys"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 
 local GetawayCard = {}
@@ -19,6 +21,7 @@ local REFRESH_EVERY = 0.2
 local SMALL = 500
 local RED, SCRAP = Color3.fromHex("#ff6a4d"), "FFCF3F"
 local FADE = 0.3
+local OFF_PAD = Enum.KeyCode.ButtonB
 
 -- Dances until the returned function is called. Everyone sees it, because Roblox copies what a player's avatar does.
 local function dance(player: Player): () -> ()
@@ -89,6 +92,14 @@ function GetawayCard.start()
 	off.Activated:Connect(function()
 		GetawayLink.ask("HopOff")
 	end)
+	KeyNames.follow(off, function()
+		off.Text = if KeyNames.onPad() then `{KeyNames.pad(OFF_PAD)}  Hop off` else "Hop off"
+	end)
+	local listen = PadKeys.create("GetawayHopOff", {
+		[OFF_PAD] = function()
+			GetawayLink.ask("HopOff")
+		end,
+	})
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	local function place()
@@ -125,6 +136,7 @@ function GetawayCard.start()
 			ShopUi.pop(card)
 		end
 		card.Visible = shows
+		listen(shows)
 		task.wait(REFRESH_EVERY)
 	end
 end

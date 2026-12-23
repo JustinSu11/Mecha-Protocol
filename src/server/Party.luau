@@ -1,6 +1,7 @@
 --!strict
 -- The party on the Getaway: who called it, who rides along, and what the owner gives them. One train at a time runs in a
 -- server. The rules are under "The Getaway" in docs/DESIGN.md.
+local PhysicsService = game:GetService("PhysicsService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local BlackMarket = require(ReplicatedStorage.Shared.BlackMarket)
@@ -10,9 +11,13 @@ local Docks = require(script.Parent.Docks)
 local HangarStops = require(script.Parent.HangarStops)
 local LookLoans = require(script.Parent.LookLoans)
 local PlayerData = require(script.Parent.PlayerData)
+local Spectators = require(script.Parent.Spectators)
 local Train = require(script.Parent.Train)
 
 local Party = {}
+
+-- Riders touch nothing while they dance, or their bodies would push the mechs that the train passes.
+local RIDERS, STANDING = "Riders", "Default"
 
 type Rider = { spot: number, character: Model, weld: Weld, since: number, hadGift: boolean }
 type Ride = {
@@ -26,6 +31,8 @@ type Ride = {
 
 -- Seconds between two looks at who is still on board.
 local TICK = 0.25
+-- Seconds that someone needs to get up from a spectator seat.
+local STAND_UP = 0.5
 -- The owner's place, behind the desk.
 local HOST = 0
 
@@ -58,6 +65,14 @@ local function standing(spot: number, height: number): CFrame
 	return CFrame.new(Getaway.spot(spot) + Vector3.yAxis * height) * CFrame.Angles(0, math.pi, 0)
 end
 
+local function setGroup(character: Model, group: string)
+	for _, item in character:GetDescendants() do
+		if item:IsA("BasePart") then
+			item.CollisionGroup = group
+		end
+	end
+end
+
 local function seat(ride: Ride, player: Player)
 	if not HangarStops.canTravel(player) then
 		return
@@ -82,6 +97,7 @@ local function seat(ride: Ride, player: Player)
 	local save = PlayerData.get(player)
 	local car = ride.train.car
 	local place = standing(spot, humanoid.HipHeight + body.Size.Y / 2)
+	setGroup(character, RIDERS)
 	humanoid.PlatformStand = true
 	character:PivotTo(car.CFrame * place)
 	local weld = Instance.new("Weld")
@@ -106,6 +122,12 @@ local function letGo(ride: Ride, player: Player)
 	end
 	ride.riders[player] = nil
 	rider.weld:Destroy()
+	setGroup(rider.character, STANDING)
+	-- The server moved them on board. Their own device moves them again.
+	local body = rider.character:FindFirstChild("HumanoidRootPart")
+	if body and body:IsA("BasePart") and body:IsDescendantOf(workspace) and body:CanSetNetworkOwnership() then
+		body:SetNetworkOwner(player)
+	end
 	local humanoid = rider.character:FindFirstChildOfClass("Humanoid")
 	if humanoid then
 		humanoid.PlatformStand = false
@@ -154,7 +176,8 @@ local function run(ride: Ride)
 			if player.Character ~= rider.character or not rider.weld.Parent then
 				letGo(ride, player)
 			elseif not rider.hadGift and now - rider.since >= Getaway.GIFT_AFTER then
-				give(ride, player, rider)
+				-- On its own, so an error in it never keeps the train going forever.
+				task.spawn(give, ride, player, rider)
 			end
 		end
 	end
@@ -164,9 +187,19 @@ end
 -- Sends the player's train around the ring, if none runs and they can pay for it.
 function Party.call(player: Player)
 	local save = PlayerData.get(player)
+	if current or not save or not Getaway.means(save.extras, os.time()) then
+		return
+	end
+	-- The shop also opens in practice and in a spectator seat. They get out first, so the owner is on board.
+	Docks.unplug(player)
+	if player:GetAttribute("Watching") ~= nil then
+		Spectators.leave(player)
+		task.wait(STAND_UP)
+	end
 	local home = Docks.homeOf(player)
 	local center = middle
-	if current or not center or not save or not home or not Docks.isOutOfMatch(player) then
+	-- A lot can happen meanwhile.
+	if current or not center or not home or not HangarStops.canTravel(player) then
 		return
 	end
 	if not Getaway.means(save.extras, os.time()) then
@@ -215,6 +248,10 @@ function Party.start(yard: Model)
 	local at = yard:GetAttribute("Middle")
 	assert(typeof(at) == "Vector3", "The yard has no middle")
 	middle = at
+	PhysicsService:RegisterCollisionGroup(RIDERS)
+	for _, group in PhysicsService:GetRegisteredCollisionGroups() do
+		PhysicsService:CollisionGroupSetCollidable(RIDERS, group.name, false)
+	end
 	-- The train goes on without its owner.
 	Players.PlayerRemoving:Connect(function(player)
 		if current then

@@ -4,6 +4,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Docks = require(script.Parent.Parent.Docks)
+local LookLoans = require(script.Parent.Parent.LookLoans)
 local PlayerData = require(script.Parent.Parent.PlayerData)
 
 local WearLook = {}
@@ -30,7 +31,12 @@ function WearLook.start()
 			return
 		end
 		last[player] = now
-		if PlayerData.wearLook(player, id) and Docks.isDocked(player) then
+		if not PlayerData.wearLook(player, id) then
+			return
+		end
+		-- Their own pick wins over a look that someone lent them.
+		LookLoans.finish(player)
+		if Docks.isDocked(player) then
 			Docks.dock(player)
 		end
 	end)
