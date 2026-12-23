@@ -1,0 +1,411 @@
+<roblox version="4"><Item class="Folder"><Properties><string name="Name">MechaModelUpload</string></Properties><Item class="Script"><Properties><string name="Name">Main</string><ProtectedString name="Source"><![CDATA[local function main(uploadOnly: boolean): number
+-- Puts the models that models/kit/studio.py wrote into the place. Run it in Studio, in a local copy of the place, never in
+-- the shared Team Create place, while the jobs folder is served on this computer or synced by Rojo (see fetch below).
+-- Studio only uploads from a place of an experience the signed-in account owns. Upload there, collect the MESH lines into
+-- models/assets.json, write the jobs again (they then carry only asset IDs) and run this in the local copy of the game.
+--
+-- It builds, for every job:
+-- - ReplicatedStorage.PartModels.<part ID>: an invisible `Root` at the part's middle as the PrimaryPart, and one folder for
+--   each paint channel with its mesh, named `Body_<channel>` and welded to the root. src/shared/PartBlock.luau reads this.
+-- - ReplicatedStorage.CrateCases.<crate ID>: a `Body` and a `Lid` model, each with such a root, and how the lid opens as
+--   attributes. src/client/CrateModels.luau shows these.
+-- - ReplicatedStorage.LookModels.<look ID>: the pieces of a mech look, one mesh each with its pivot where the piece is
+--   held, and its pictures. src/client/MechLooks.luau puts them on mechs.
+-- A model this script already built is skipped, so a run that stopped can start again. Set ONLY to redo some by name.
+local BASE = "http://localhost:8790/"
+local ONLY: { string }? = { "CataclysmBlade", "CataclysmBladeFull", "CataclysmCannon", "CataclysmCannonFull", "CataclysmMachineGun", "CataclysmMachineGunFull", "ColossusBlade", "ColossusBladeFull", "ColossusCannon", "ColossusCannonFull", "ColossusMachineGun", "ColossusMachineGunFull", "ExtinctionBlade", "ExtinctionBladeFull", "ExtinctionCannon", "ExtinctionCannonFull", "ExtinctionMachineGun", "ExtinctionMachineGunFull", "ForbiddenCannon", "ForbiddenCannonFull" }
+-- True uploads the meshes and prints their IDs without adding anything to the place, for a place that must not change,
+-- such as a Team Create place. Then build the models from the IDs in a local copy.
+local UPLOAD_ONLY = uploadOnly
+-- Meshes uploaded before, as "<model>.<channel>" to asset ID. Uploads in this run are added to it.
+local KNOWN: { [string]: number } = game:GetService("HttpService"):JSONDecode(plugin:GetSetting("MechaModelAssetsgunstest7a") or "{}")
+-- Called after each job, such as to save KNOWN.
+local AFTER_JOB: (() -> ())? = function()
+	plugin:SetSetting("MechaModelAssetsgunstest7a", game:GetService("HttpService"):JSONEncode(KNOWN))
+end
+
+local AssetService = game:GetService("AssetService")
+local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+local StudioService = game:GetService("StudioService")
+
+local function vector(list: { number }): Vector3
+	return Vector3.new(list[1], list[2], list[3])
+end
+
+-- Makes a MeshPart from an uploaded mesh. A new upload can take a moment before it loads.
+local function partFrom(asset: number): MeshPart
+	local last
+	for _ = 1, 20 do
+		-- A box is all a mesh ever needs: src/shared/PartBlock.luau uses it for body parts, and nothing else gets hit.
+		local ok, part = pcall(function()
+			local options = { CollisionFidelity = Enum.CollisionFidelity.Box }
+			return AssetService:CreateMeshPartAsync(Content.fromAssetId(asset), options)
+		end)
+		if ok then
+			return part
+		end
+		last = part
+		task.wait(3)
+	end
+	error(`mesh {asset} didn't load: {last}`)
+end
+
+-- Uploads one mesh from its points, and returns its asset ID.
+local function upload(name: string, mesh): number
+	local editable = AssetService:CreateEditableMesh()
+	local points, normals, corners = mesh.v, mesh.n, mesh.f
+	local vertexIds, normalIds = {}, {}
+	for i = 1, #points, 3 do
+		table.insert(vertexIds, editable:AddVertex(Vector3.new(points[i], points[i + 1], points[i + 2])))
+	end
+	for i = 1, #normals, 3 do
+		table.insert(normalIds, editable:AddNormal(Vector3.new(normals[i], normals[i + 1], normals[i + 2])))
+	end
+	if mesh.bones then
+		-- Only showpiece parts have bones, see models/kit/bones.py.
+		local boneIds = {}
+		for _, bone in mesh.bones do
+			local at = CFrame.new(bone[2], bone[3], bone[4])
+			table.insert(boneIds, editable:AddBone({ Name = bone[1], CFrame = at, Virtual = false }))
+		end
+		for i, pairsOf in mesh.w do
+			local own, weights, total = {}, {}, 0
+			for k = 1, #pairsOf, 2 do
+				table.insert(own, boneIds[pairsOf[k] + 1])
+				total += pairsOf[k + 1]
+			end
+			for k = 2, #pairsOf, 2 do
+				table.insert(weights, pairsOf[k] / total)
+			end
+			editable:SetVertexBones(vertexIds[i], own)
+			editable:SetVertexBoneWeights(vertexIds[i], weights)
+		end
+	end
+	local colorIds = {}
+	for _, color in mesh.k or {} do
+		table.insert(colorIds, editable:AddColor(Color3.fromHex(color), 1))
+	end
+	-- Each corner is a point and a normal, three corners to a triangle.
+	for i = 1, #corners, 6 do
+		local face = editable:AddTriangle(
+			vertexIds[corners[i] + 1],
+			vertexIds[corners[i + 2] + 1],
+			vertexIds[corners[i + 4] + 1]
+		)
+		editable:SetFaceNormals(
+			face,
+			{ normalIds[corners[i + 1] + 1], normalIds[corners[i + 3] + 1], normalIds[corners[i + 5] + 1] }
+		)
+		if mesh.kf then
+			-- One number for each corner.
+			local first, own = (i - 1) // 2 + 1, mesh.kf
+			editable:SetFaceColors(
+				face,
+				{ colorIds[own[first] + 1], colorIds[own[first + 1] + 1], colorIds[own[first + 2] + 1] }
+			)
+		end
+	end
+	local result, asset = AssetService:CreateAssetAsync(editable, Enum.AssetType.Mesh, {
+		CreatorId = StudioService:GetUserId(),
+		CreatorType = Enum.AssetCreatorType.User,
+		Name = name,
+		Description = "Mecha Protocol model mesh, built by models/kit from its script.",
+	})
+	editable:Destroy()
+	assert(result == Enum.CreateAssetResult.Success, `{name}: upload failed: {result} {asset}`)
+	return asset
+end
+
+-- Uploads one picture of a look, and returns its asset ID.
+local function uploadPicture(name: string, picture): number
+	local size, color = Vector2.new(picture.size, picture.size), Color3.fromHex(picture.color)
+	local pixels, at = buffer.create(picture.size * picture.size * 4), 0
+	for i = 1, #picture.runs, 2 do
+		for _ = 1, picture.runs[i + 1] do
+			buffer.writeu8(pixels, at, math.round(color.R * 255))
+			buffer.writeu8(pixels, at + 1, math.round(color.G * 255))
+			buffer.writeu8(pixels, at + 2, math.round(color.B * 255))
+			buffer.writeu8(pixels, at + 3, picture.runs[i])
+			at += 4
+		end
+	end
+	local image = AssetService:CreateEditableImage({ Size = size })
+	image:WritePixelsBuffer(Vector2.zero, size, pixels)
+	local result, asset = AssetService:CreateAssetAsync(image, Enum.AssetType.Image, {
+		CreatorId = StudioService:GetUserId(),
+		CreatorType = Enum.AssetCreatorType.User,
+		Name = name,
+		Description = "Mecha Protocol look picture, made by models/looks from its script.",
+	})
+	image:Destroy()
+	assert(result == Enum.CreateAssetResult.Success, `{name}: upload failed: {result} {asset}`)
+	return asset
+end
+
+-- Builds one model with its root at the origin and every mesh where the kit put it.
+local function build(spec): Model
+	local model = Instance.new("Model")
+	model.Name = spec.name
+	-- Marks a model this script built, so a second run skips it but replaces an older one of the same name.
+	model:SetAttribute("FromKit", true)
+	local root = Instance.new("Part")
+	root.Name = "Root"
+	root.Size = Vector3.one
+	root.Transparency = 1
+	root.CanCollide, root.CanTouch, root.CanQuery = false, false, false
+	root.Anchored = true
+	root.CFrame = CFrame.new()
+	root.Parent = model
+	model.PrimaryPart = root
+	if spec.muzzle then
+		-- Where shots start. src/shared/Barrel.luau looks for it.
+		local muzzle = Instance.new("Attachment")
+		muzzle.Name = "Muzzle"
+		muzzle.Position = vector(spec.muzzle)
+		muzzle.Parent = root
+	end
+	for _, mesh in spec.meshes do
+		local asset = mesh.asset or KNOWN[`{spec.name}.{mesh.c}`] or upload(`{spec.name}.{mesh.c}`, mesh)
+		KNOWN[`{spec.name}.{mesh.c}`] = asset
+		print(`MESH {spec.name}.{mesh.c} {asset}`)
+		local part = partFrom(asset)
+		-- `Primary.Wheels1` is a piece of the Primary channel that turns.
+		local channel = string.match(mesh.c, "^%a+") :: string
+		part.Name = `Body_{mesh.c}`
+		if mesh.roller then
+			-- src/shared/PartBlock.luau gives it a joint of its own, and src/client/Walk.luau rolls it.
+			part:SetAttribute("Roller", true)
+			part:SetAttribute("RollerDiameter", mesh.roller)
+		end
+		if mesh.belt then
+			-- src/shared/PartBlock.luau gives it a joint around its pivot, and src/client/Walk.luau runs it.
+			local back = CFrame.Angles(if mesh.belt.back == 1 then -math.pi else 0, 0, 0)
+			part.PivotOffset = CFrame.new(vector(mesh.belt.at)) * back
+			part:SetAttribute("Belt", true)
+			part:SetAttribute("BeltSlide", mesh.belt.slide)
+			part:SetAttribute("BeltTurn", mesh.belt.turn)
+			part:SetAttribute("BeltPitch", mesh.belt.pitch)
+		end
+		if string.match(mesh.c, "%.Fork$") then
+			-- src/shared/Fork.luau keeps it still while the wheel rolls.
+			part:SetAttribute("Fork", true)
+		end
+		if string.match(mesh.c, "%.Fan$") then
+			-- src/shared/PartBlock.luau gives it a joint of its own, and src/client/Walk.luau spins it.
+			part:SetAttribute("Fan", true)
+		end
+		if string.match(mesh.c, "%.Scene$") then
+			-- src/shared/Upright.luau turns it on walls and underneath.
+			part:SetAttribute("InScene", true)
+		end
+		part.Size = part.MeshSize
+		part.CFrame = CFrame.new(vector(mesh.p))
+		part.Color = Color3.fromHex(mesh.color)
+		part.Material = (Enum.Material :: any)[mesh.m]
+		for _, bone in mesh.bones or {} do
+			-- The mesh follows the Bone of the same name inside it.
+			if not part:FindFirstChild(bone[1]) then
+				local made = Instance.new("Bone")
+				made.Name = bone[1]
+				made.CFrame = CFrame.new(bone[2], bone[3], bone[4])
+				made.Parent = part
+			end
+		end
+		part.Anchored = true
+		part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
+		-- models/kit/build.py marks the meshes that a shadow doesn't need.
+		part.CastShadow = channel ~= "Detail" and channel ~= "Glow" and not mesh.flat
+		local folder = model:FindFirstChild(channel) or Instance.new("Folder")
+		folder.Name = channel
+		folder.Parent = model
+		part.Parent = folder
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0, weld.Part1 = root, part
+		weld.Parent = part
+	end
+	return model
+end
+
+-- The pieces of a look, loose and each named after what it is.
+local function buildLook(spec): Model
+	local model = Instance.new("Model")
+	model.Name = string.gsub(spec.name, "Look$", "")
+	model:SetAttribute("FromKit", true)
+	for _, mesh in spec.meshes do
+		local key = `{spec.name}.{mesh.c}`
+		local asset = mesh.asset or KNOWN[key] or upload(key, mesh)
+		KNOWN[key] = asset
+		print(`MESH {key} {asset}`)
+		local part = partFrom(asset)
+		part.Name = mesh.c
+		part.Size = part.MeshSize
+		part.PivotOffset = CFrame.new(-vector(mesh.p))
+		part.Color = Color3.fromHex(mesh.color)
+		part.Material = (Enum.Material :: any)[mesh.m]
+		part.Anchored = true
+		part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
+		part.Parent = model
+	end
+	for _, picture in spec.pictures or {} do
+		local key = `{spec.name}.{picture.c}`
+		local asset = picture.asset or KNOWN[key] or uploadPicture(key, picture)
+		KNOWN[key] = asset
+		print(`MESH {key} {asset}`)
+		if picture.c == "Grid" then
+			-- Lies on the sides of the body cubes, as strong as in the preview that Justin approved.
+			local grid = Instance.new("Texture")
+			grid.Texture, grid.Transparency = `rbxassetid://{asset}`, 0.7
+			grid.Name, grid.Parent = picture.c, model
+		else
+			-- The light that climbs over the walls.
+			local band = Instance.new("Beam")
+			band.Texture, band.TextureMode, band.TextureLength = `rbxassetid://{asset}`, Enum.TextureMode.Stretch, 1
+			band.TextureSpeed, band.Segments, band.FaceCamera = 0, 1, false
+			band.Color = ColorSequence.new(Color3.fromRGB(143, 212, 255))
+			band.LightEmission, band.LightInfluence = 1, 0
+			band.Name, band.Parent = picture.c, model
+		end
+	end
+	return model
+end
+
+local function folder(name: string): Instance
+	local existing = ReplicatedStorage:FindFirstChild(name)
+	if existing then
+		return existing
+	end
+	local made = Instance.new("Folder")
+	made.Name = name
+	made.Parent = ReplicatedStorage
+	return made
+end
+
+-- Never replaces a model this script didn't build, such as one of Danny's agent's: that one stays, and this one is dropped.
+local function replace(parent: Instance, model: Model)
+	local old = parent:FindFirstChild(model.Name)
+	if old and not old:GetAttribute("FromKit") then
+		warn(`KEPT {model.Name}: a model of that name is already there`)
+		model:Destroy()
+		return
+	end
+	if old then
+		old:Destroy()
+	end
+	model.Parent = parent
+end
+
+local function run(job)
+	if UPLOAD_ONLY then
+		for _, spec in
+			if job.part then { job.part } elseif job.look then { job.look } else { job.crate.body, job.crate.lid }
+		do
+			for _, mesh in spec.meshes do
+				local key = `{spec.name}.{mesh.c}`
+				if not mesh.asset and not KNOWN[key] then
+					KNOWN[key] = upload(key, mesh)
+					print(`MESH {key} {KNOWN[key]}`)
+				end
+			end
+			for _, picture in spec.pictures or {} do
+				local key = `{spec.name}.{picture.c}`
+				if not picture.asset and not KNOWN[key] then
+					KNOWN[key] = uploadPicture(key, picture)
+					print(`MESH {key} {KNOWN[key]}`)
+				end
+			end
+		end
+		return
+	end
+	if job.part then
+		replace(folder("PartModels"), build(job.part))
+		return
+	end
+	if job.look then
+		replace(folder("LookModels"), buildLook(job.look))
+		return
+	end
+	local spec = job.crate
+	local model = Instance.new("Model")
+	model.Name = spec.name
+	model:SetAttribute("FromKit", true)
+	local body, lid = build(spec.body), build(spec.lid)
+	body.Name, lid.Name = "Body", "Lid"
+	body.Parent, lid.Parent = model, model
+	lid:PivotTo(CFrame.new(vector(spec.hinge)))
+	model.PrimaryPart = body.PrimaryPart
+	if spec.axis then
+		model:SetAttribute("OpenAxis", vector(spec.axis))
+		model:SetAttribute("OpenAngle", spec.angle)
+	else
+		model:SetAttribute("OpenSlide", vector(spec.slide))
+	end
+	replace(folder("CrateCases"), model)
+end
+
+-- The jobs come from ServerStorage.ModelJobs when Rojo synced the jobs folder there (each .json becomes a ModuleScript),
+-- and otherwise from the folder served on BASE.
+local synced = script.Parent:FindFirstChild("Jobs")
+local function fetch(name: string)
+	if synced then
+		return require(synced:FindFirstChild(name) :: ModuleScript)
+	end
+	return HttpService:JSONDecode(HttpService:GetAsync(`{BASE}{name}.json`))
+end
+
+local names = ONLY or fetch("index")
+local done, failed = 0, {}
+for _, name in names do
+	local crate = string.match(name, "^(%a+)Crate$") or (if name == "Rustbox" or name == "Lockbox" then name else nil)
+	local look = string.match(name, "^(%a+)Look$")
+	local holder =
+		ReplicatedStorage:FindFirstChild(if crate then "CrateCases" elseif look then "LookModels" else "PartModels")
+	local there = holder and holder:FindFirstChild(crate or look or name)
+	if there and there:GetAttribute("FromKit") and not ONLY and not UPLOAD_ONLY then
+		continue
+	end
+	local ok, problem = pcall(function()
+		run(fetch(name))
+	end)
+	if AFTER_JOB then
+		AFTER_JOB()
+	end
+	if ok then
+		done += 1
+		print(`DONE {name}`)
+	else
+		table.insert(failed, name)
+		warn(`FAILED {name}: {problem}`)
+	end
+end
+print(`Built {done}, failed {#failed}: {table.concat(failed, ", ")}`)
+
+return #failed
+end
+
+local RunService = game:GetService("RunService")
+if RunService:IsRunning() then
+	return
+end
+
+task.defer(function()
+	if game.PlaceId == 125952188173765 then
+		if not plugin:GetSetting("MechaModelsUploadedgunstest7a") then
+			print("Mecha models: uploading the meshes. Nothing in this place changes.")
+			if main(true) == 0 then
+				plugin:SetSetting("MechaModelsUploadedgunstest7a", true)
+				print("Mecha models: every mesh is uploaded.")
+			end
+		end
+	end
+	local function check()
+		if workspace:GetAttribute("BuildKitModels") == true then
+			workspace:SetAttribute("BuildKitModels", nil)
+			main(false)
+		end
+	end
+	workspace:GetAttributeChangedSignal("BuildKitModels"):Connect(check)
+	check()
+end)
+]]></ProtectedString></Properties></Item><Item class="Folder"><Properties><string name="Name">Jobs</string></Properties><Item class="ModuleScript"><Properties><string name="Name">CataclysmBlade</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"CataclysmBlade","meshes":[{"c":"Primary","m":"Metal","color":"f0dcbe","p":[-0.0159,0.002,0.7646],"asset":101208558367785},{"c":"Accent","m":"Metal","color":"d98a40","p":[-0.0274,0.0506,4.1683],"asset":118677282172127},{"c":"Detail","m":"Metal","color":"f0b4be","p":[0.0005,0.002,14.7716],"flat":true,"asset":117067025654397},{"c":"Primary.HaloA","m":"Metal","color":"f0dcbe","p":[-0.0381,2.995,-3.3482],"asset":79325569088715},{"c":"Secondary.HaloB","m":"Metal","color":"f0dcbe","p":[-0.0378,-2.7352,-1.443],"asset":106583990537999},{"c":"Glow","m":"Neon","color":"ad9e81","p":[-0.1049,-0.2225,-6.1114],"flat":true,"asset":126682980110640}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">CataclysmBladeFull</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"CataclysmBladeFull","meshes":[{"c":"Primary","m":"Metal","color":"f0dcbe","p":[-0.0015,0.0,0.7637],"asset":124233770608057},{"c":"Accent","m":"Metal","color":"d98a40","p":[-0.0285,0.0481,4.1683],"asset":100900530204222},{"c":"Detail","m":"Metal","color":"f0b4be","p":[-0.0053,-0.0001,14.7868],"flat":true,"asset":70637046797201},{"c":"Primary.HaloA","m":"Metal","color":"f0dcbe","p":[-0.0609,2.9774,-3.3311],"asset":137768206701493},{"c":"Secondary.HaloB","m":"Metal","color":"f0dcbe","p":[-0.0609,-2.7141,-1.4276],"asset":133352510065834},{"c":"Glow","m":"Neon","color":"ad9e81","p":[-0.1115,-0.2289,-6.1175],"flat":true,"asset":133125895422329}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">CataclysmCannon</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"CataclysmCannon","meshes":[{"c":"Primary","m":"Metal","color":"e6e2d2","p":[-0.6367,0.0,-0.0682],"asset":136116379602588},{"c":"Hardware","m":"Metal","color":"141518","p":[-0.6757,0.0,-0.4243],"asset":81945226509563},{"c":"Detail","m":"Metal","color":"d8bac0","p":[-0.5679,0.0,-0.1371],"flat":true,"asset":96635266331212},{"c":"Glow","m":"Neon","color":"8a9d49","p":[0.5284,0.0178,5.5],"flat":true,"asset":96304950633908},{"c":"Detail.HaloA","m":"Metal","color":"d8bac0","p":[-0.0058,0.038,5.6205],"flat":true,"asset":82657699960138},{"c":"Glow.HaloA","m":"Neon","color":"8a9d49","p":[-0.0092,0.0461,5.5543],"flat":true,"asset":128484315934921}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">CataclysmCannonFull</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"CataclysmCannonFull","meshes":[{"c":"Primary","m":"Metal","color":"e6e2d2","p":[-0.63,0.0,-0.1812],"asset":105982147878673},{"c":"Hardware","m":"Metal","color":"141518","p":[-0.6596,0.0,-0.4138],"asset":84307276736975},{"c":"Detail","m":"Metal","color":"d8bac0","p":[-0.463,0.0,-0.1379],"flat":true,"asset":90148394874102},{"c":"Glow","m":"Neon","color":"8a9d49","p":[0.54,0.0178,5.5],"flat":true,"asset":127368748918014},{"c":"Detail.HaloA","m":"Metal","color":"d8bac0","p":[-0.0052,0.0383,5.6205],"flat":true,"asset":74031273033119},{"c":"Glow.HaloA","m":"Neon","color":"8a9d49","p":[-0.0093,0.0461,5.553],"flat":true,"asset":90310549947857}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">CataclysmMachineGun</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"CataclysmMachineGun","meshes":[{"c":"Primary","m":"Metal","color":"f0dcc0","p":[-0.0734,0.0,3.1016],"asset":113236682933251},{"c":"Detail","m":"Metal","color":"eeb8bc","p":[-0.2632,0.0037,3.1743],"flat":true,"asset":92447507683994},{"c":"Hardware","m":"Metal","color":"eeb830","p":[-0.0258,0.0,3.1288],"flat":true,"asset":71917531553983},{"c":"Glow","m":"Neon","color":"ada681","p":[0.0,0.0,5.65],"flat":true,"asset":80804505633983},{"c":"Detail.HaloA","m":"Metal","color":"eeb8bc","p":[-0.016,0.001,-3.6844],"asset":137937891749433},{"c":"Glow.HaloB","m":"Neon","color":"ada681","p":[-0.2473,0.0792,0.7017],"flat":true,"asset":79536190372199}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">CataclysmMachineGunFull</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"CataclysmMachineGunFull","meshes":[{"c":"Primary","m":"Metal","color":"f0dcc0","p":[-0.064,0.0,3.1018],"asset":80256209504569},{"c":"Detail","m":"Metal","color":"eeb8bc","p":[-0.0015,0.0,2.7828],"flat":true,"asset":76766880586368},{"c":"Hardware","m":"Metal","color":"eeb830","p":[-0.0268,0.0,3.1231],"flat":true,"asset":134502570614459},{"c":"Glow","m":"Neon","color":"ada681","p":[0.0,0.0,5.65],"flat":true,"asset":100453080433253},{"c":"Detail.HaloA","m":"Metal","color":"eeb8bc","p":[0.0,0.0,-3.7162],"asset":137517972507317},{"c":"Glow.HaloB","m":"Neon","color":"ada681","p":[-0.2429,0.0999,0.6924],"flat":true,"asset":119009991797439}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">ColossusBlade</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"ColossusBlade","meshes":[{"c":"Primary","m":"Metal","color":"ffffff","p":[-0.0365,-0.0154,-0.0573],"asset":83792651318817},{"c":"Secondary","m":"Metal","color":"c96f3c","p":[-0.0347,-0.1836,2.5659],"asset":128742569667791},{"c":"Detail","m":"Metal","color":"d3d9dc","p":[-0.0326,-0.0938,-0.0026],"asset":124066042559321},{"c":"Hardware","m":"Metal","color":"e8b24a","p":[-0.0387,0.0,2.1236],"flat":true,"asset":96697099068555},{"c":"Primary.HaloA","m":"Metal","color":"ffffff","p":[-0.0383,0.0,13.4193],"flat":true,"asset":128104370835110},{"c":"Glow","m":"Neon","color":"97ada6","p":[-0.0426,-0.0474,-4.0835],"flat":true,"asset":102436254566524}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">ColossusBladeFull</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"ColossusBladeFull","meshes":[{"c":"Primary","m":"Metal","color":"ffffff","p":[-0.0372,-0.0392,-0.0745],"asset":105098247237465},{"c":"Secondary","m":"Metal","color":"c96f3c","p":[-0.0355,-0.1836,2.5738],"asset":80467805806511},{"c":"Detail","m":"Metal","color":"d3d9dc","p":[-0.0326,-0.0918,-0.015],"asset":105289021942785},{"c":"Hardware","m":"Metal","color":"e8b24a","p":[-0.0018,0.2983,2.4693],"flat":true,"asset":109450634932658},{"c":"Primary.HaloA","m":"Metal","color":"ffffff","p":[-0.0388,0.0,13.3994],"flat":true,"asset":100390338758494},{"c":"Glow","m":"Neon","color":"97ada6","p":[-0.0426,-0.069,-4.0954],"flat":true,"asset":95745411316254}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">ColossusCannon</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"ColossusCannon","meshes":[{"c":"Primary","m":"Metal","color":"a8625c","p":[-0.4197,0.1355,-0.1251],"asset":102790794615877},{"c":"Secondary","m":"Metal","color":"e3a583","p":[0.0999,-0.0043,-0.0283],"asset":102491639310088},{"c":"Hardware","m":"Metal","color":"141416","p":[-0.521,0.0,-0.0211],"flat":true,"asset":121807489643731},{"c":"Detail","m":"Metal","color":"a9aeb4","p":[-0.4678,0.0034,-0.2202],"flat":true,"asset":94846077640459},{"c":"Glow","m":"Neon","color":"ad8a53","p":[0.3316,0.0,5.8064],"flat":true,"asset":109622857682076},{"c":"Glow.HaloA","m":"Neon","color":"ad8a53","p":[-0.0258,-0.0218,7.0793],"flat":true,"asset":108710366412076}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">ColossusCannonFull</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"ColossusCannonFull","meshes":[{"c":"Primary","m":"Metal","color":"a8625c","p":[-0.37,0.1355,-0.125],"asset":94740007720076},{"c":"Secondary","m":"Metal","color":"e3a583","p":[0.106,0.0,-0.1357],"asset":95698699069874},{"c":"Hardware","m":"Metal","color":"141416","p":[-0.48,0.0,-0.0231],"flat":true,"asset":75913577711106},{"c":"Detail","m":"Metal","color":"a9aeb4","p":[-0.49,0.0,-0.1503],"flat":true,"asset":133474194871704},{"c":"Glow","m":"Neon","color":"ad8a53","p":[0.365,0.0,5.7538],"flat":true,"asset":72575392227593},{"c":"Glow.HaloA","m":"Neon","color":"ad8a53","p":[-0.0294,-0.0203,7.0796],"flat":true,"asset":86464090890785}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">ColossusMachineGun</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"ColossusMachineGun","meshes":[{"c":"Primary","m":"Metal","color":"e0a85e","p":[-0.0386,-0.0169,4.0848],"asset":76151777334656},{"c":"Accent","m":"Metal","color":"ffffff","p":[-0.2328,-0.0093,3.7621],"flat":true,"asset":86475121902194},{"c":"Detail","m":"Metal","color":"d8b6c2","p":[0.004,0.0778,6.6104],"flat":true,"asset":73647371541024},{"c":"Secondary","m":"Metal","color":"d8854a","p":[0.2411,0.0016,2.9616],"flat":true,"asset":118112456473888},{"c":"Detail.HaloA","m":"Metal","color":"d8b6c2","p":[-0.0057,0.0,-4.207],"asset":83882101875469},{"c":"Glow","m":"Neon","color":"7f91ad","p":[-0.0377,0.054,0.5333],"flat":true,"asset":113645219670277}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">ColossusMachineGunFull</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"ColossusMachineGunFull","meshes":[{"c":"Primary","m":"Metal","color":"e0a85e","p":[-0.0441,0.0,4.0981],"asset":131381639598792},{"c":"Accent","m":"Metal","color":"ffffff","p":[-0.2239,0.0,2.1234],"flat":true,"asset":128574198875141},{"c":"Detail","m":"Metal","color":"d8b6c2","p":[-0.0018,-0.0604,4.3161],"flat":true,"asset":72358080068921},{"c":"Secondary","m":"Metal","color":"d8854a","p":[0.0702,0.0,2.962],"flat":true,"asset":117372500849925},{"c":"Detail.HaloA","m":"Metal","color":"d8b6c2","p":[0.0,0.0,-4.2018],"asset":132337416014577},{"c":"Glow","m":"Neon","color":"7f91ad","p":[-0.018,0.0541,0.5048],"flat":true,"asset":102342357745184}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">ExtinctionBlade</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"ExtinctionBlade","meshes":[{"c":"Primary","m":"Metal","color":"e6dcc0","p":[-0.0084,-0.0439,0.1562],"asset":80879862826001},{"c":"Hardware","m":"Metal","color":"e6dcc0","p":[-0.082,0.8211,-2.7077],"flat":true,"asset":78061101256934},{"c":"Glow","m":"Neon","color":"93ad9e","p":[-0.0651,-0.0001,-1.5462],"asset":93924737606667},{"c":"Primary.HaloA","m":"Metal","color":"e6dcc0","p":[0.0036,-2.7858,-5.4033],"asset":116456941809731},{"c":"Glow.HaloA","m":"Neon","color":"93ad9e","p":[0.0,-1.6522,-5.4087],"flat":true,"asset":83019023950940},{"c":"Detail.HaloB","m":"Metal","color":"e6dcc0","p":[-0.0222,0.0,17.4089],"flat":true,"asset":95593488291251}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">ExtinctionBladeFull</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"ExtinctionBladeFull","meshes":[{"c":"Primary","m":"Metal","color":"e6dcc0","p":[-0.0016,-0.004,0.1999],"asset":94107108265040},{"c":"Hardware","m":"Metal","color":"e6dcc0","p":[-0.0737,0.81,-2.7194],"flat":true,"asset":139975021302419},{"c":"Glow","m":"Neon","color":"93ad9e","p":[-0.054,0.0,-1.5465],"asset":85056095831400},{"c":"Primary.HaloA","m":"Metal","color":"e6dcc0","p":[0.0,-2.7824,-5.4144],"asset":118019571049347},{"c":"Glow.HaloA","m":"Neon","color":"93ad9e","p":[0.0,-1.6522,-5.4087],"flat":true,"asset":72466059845237},{"c":"Detail.HaloB","m":"Metal","color":"e6dcc0","p":[-0.0508,0.0,17.4089],"flat":true,"asset":102995840215857}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">ExtinctionCannon</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"ExtinctionCannon","meshes":[{"c":"Primary","m":"Metal","color":"ddd3c0","p":[-0.3397,0.0,0.113],"asset":109995443550945},{"c":"Accent","m":"Metal","color":"e8a92e","p":[-0.2899,0.0001,0.0853],"flat":true,"asset":101481518796321},{"c":"Detail","m":"Metal","color":"a9abb0","p":[-0.2476,0.0046,0.0395],"flat":true,"asset":102194366233200},{"c":"Glow.HaloA","m":"Neon","color":"ad8a51","p":[0.1921,0.2999,8.2317],"flat":true,"asset":92006094441441},{"c":"Detail.HaloA","m":"Metal","color":"a9abb0","p":[0.2778,0.5088,7.9193],"asset":103631465805959},{"c":"Glow","m":"Neon","color":"ad8a51","p":[0.0032,-0.0162,-5.4875],"flat":true,"asset":84490519247673}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">ExtinctionCannonFull</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"ExtinctionCannonFull","meshes":[{"c":"Primary","m":"Metal","color":"ddd3c0","p":[-0.3324,0.0,0.0964],"asset":105540529287693},{"c":"Accent","m":"Metal","color":"e8a92e","p":[-0.2976,0.0,0.0627],"flat":true,"asset":72967421936190},{"c":"Detail","m":"Metal","color":"a9abb0","p":[-0.243,0.0,-0.0251],"flat":true,"asset":90511035277859},{"c":"Glow.HaloA","m":"Neon","color":"ad8a51","p":[0.2155,0.3224,8.2506],"flat":true,"asset":88605100166111},{"c":"Detail.HaloA","m":"Metal","color":"a9abb0","p":[0.3109,0.5222,7.8367],"asset":109049223085925},{"c":"Glow","m":"Neon","color":"ad8a51","p":[0.0055,-0.0074,-5.4875],"flat":true,"asset":83191719804937}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">ExtinctionMachineGun</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"ExtinctionMachineGun","meshes":[{"c":"Primary","m":"Metal","color":"e8a24a","p":[-0.0029,0.0,1.9463],"asset":79989477730255},{"c":"Secondary","m":"Metal","color":"1f1b19","p":[-0.0219,0.0024,1.6611],"flat":true,"asset":113336035005167},{"c":"Detail","m":"Metal","color":"e89f93","p":[-0.2154,0.0,1.1088],"asset":81557496751934},{"c":"Glow","m":"Neon","color":"ad9763","p":[0.0003,0.0112,-2.92],"flat":true,"asset":101844438900949},{"c":"Detail.HaloA","m":"Metal","color":"e89f93","p":[0.0062,0.1348,-7.0231],"flat":true,"asset":137186692497317},{"c":"Glow.HaloA","m":"Neon","color":"ad9763","p":[-0.0024,0.0607,-4.0658],"asset":110026300940042}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">ExtinctionMachineGunFull</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"ExtinctionMachineGunFull","meshes":[{"c":"Primary","m":"Metal","color":"e8a24a","p":[-0.0042,0.0,1.9454],"asset":88660864561441},{"c":"Secondary","m":"Metal","color":"1f1b19","p":[-0.004,0.0,1.6634],"flat":true,"asset":102235939948109},{"c":"Detail","m":"Metal","color":"e89f93","p":[-0.0325,0.0,1.0543],"asset":128007722657664},{"c":"Glow","m":"Neon","color":"ad9763","p":[0.0421,0.0357,-2.9299],"flat":true,"asset":72750437422875},{"c":"Detail.HaloA","m":"Metal","color":"e89f93","p":[0.0063,0.1324,-7.0101],"flat":true,"asset":80438747621157},{"c":"Glow.HaloA","m":"Neon","color":"ad9763","p":[0.0097,0.0234,-4.0455],"asset":88193880082301}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">ForbiddenCannon</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"ForbiddenCannon","meshes":[{"c":"Primary","m":"Metal","color":"2a2023","p":[-0.8335,0.0,0.7673],"asset":131597539417281},{"c":"Secondary","m":"Metal","color":"ffffff","p":[-0.5072,0.2339,0.5788],"flat":true,"asset":79831123978666},{"c":"Accent","m":"Metal","color":"f0bd55","p":[-0.7177,0.0,0.7701],"flat":true,"asset":129717137234383},{"c":"Glow","m":"Neon","color":"ad93ad","p":[0.0848,0.0,-0.9887],"flat":true,"asset":82180495252683},{"c":"Detail.HaloA","m":"Metal","color":"d9a548","p":[-0.0001,-0.085,7.1091],"asset":110343587123001},{"c":"Detail.HaloB","m":"Metal","color":"d9a548","p":[0.2294,-0.2442,6.9436],"asset":107304067748110}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">ForbiddenCannonFull</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[{"part":{"name":"ForbiddenCannonFull","meshes":[{"c":"Primary","m":"Metal","color":"2a2023","p":[-0.865,0.0,0.7747],"asset":127843461667588},{"c":"Secondary","m":"Metal","color":"ffffff","p":[-0.5018,-0.0,0.5806],"flat":true,"asset":133032390559425},{"c":"Accent","m":"Metal","color":"f0bd55","p":[-0.7342,0.0,0.7736],"flat":true,"asset":73534002081614},{"c":"Glow","m":"Neon","color":"ad93ad","p":[0.0849,0.0,-0.9451],"flat":true,"asset":129506293759149},{"c":"Detail.HaloA","m":"Metal","color":"d9a548","p":[0.0,-0.085,7.0629],"asset":132960468253025},{"c":"Detail.HaloB","m":"Metal","color":"d9a548","p":[0.2605,-0.1961,6.9221],"asset":114033231174420}]}}]==])]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">index</string><ProtectedString name="Source"><![CDATA[return game:GetService("HttpService"):JSONDecode([==[["CataclysmBlade", "CataclysmBladeFull", "CataclysmCannon", "CataclysmCannonFull", "CataclysmMachineGun", "CataclysmMachineGunFull", "ColossusBlade", "ColossusBladeFull", "ColossusCannon", "ColossusCannonFull", "ColossusMachineGun", "ColossusMachineGunFull", "ExtinctionBlade", "ExtinctionBladeFull", "ExtinctionCannon", "ExtinctionCannonFull", "ExtinctionMachineGun", "ExtinctionMachineGunFull", "ForbiddenCannon", "ForbiddenCannonFull"]]==])]]></ProtectedString></Properties></Item></Item></Item></roblox>
