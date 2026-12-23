@@ -1,0 +1,31 @@
+Studio job 4, 2026-12-22, steps 1 and 2, and getting ready for step 3. Nothing was uploaded, published or saved in the shared place.
+
+STEP 1: CODE AND COLORS
+The local copy of job 3 now has the src of tmp/scratch-upload (69ad652c). Only CalmScenes and ShowpiecePlayer differed from what was tuned.
+ColossusQuadLeg Body_Glow.Shin #a6d2ee and WarlordReverseLeg2 Body_Glow.Thigh #f2704a are set, in both models of each. Saved.
+
+STEP 2: PICTURES IN A RUNNING PLAYTEST, BY DAY
+railgun.jpg, shield.jpg, sunrise-leg.jpg, elephant-leg.jpg
+- No thin dark lines around the lights in these four at these distances.
+- No loose dark red dots beside the elephant's thigh.
+- lantern-stars-alone.jpg (Edit mode, the leg's meshes hidden): close up against the sky, the tips of the two lantern stars are still faintly darker than the sky. It is faint, and I did not see it in the playtest pictures.
+
+THE DOTS OF JOB 3 WERE MY MISTAKE
+My Edit mode picture setup called FullSkin.lay on a block that already had the full model (the client builds it that way, as for the builder).
+That laid a second fine mesh about 2.6 studs away from the first. elephant-doubled-mesh.jpg shows it, elephant-fixed-setup.jpg is the same view without that call.
+The game does not do this: ShowpiecePlayer.dress (builder) never lays or puts anything, and FullSkin.lay only runs on mechs in a fight, which carry the light model.
+So job 3's still pictures of the legs can show a doubled mesh. The videos were playtests and are right.
+
+STEP 3: READY, NOT MEASURED
+Local copy: C:\Users\justi\Documents\MechaProtocol-playtest\scratch3-20261222\tenparts-test.rbxl, saved with the new models in.
+Same as job 2: Loads = Mix, 31 test mechs and my own = 32, gap 130, walking, camera 150 up and 430 back from the bunch point, 1920x1080.
+Switch, in Edit, then start the playtest: require(game.ServerStorage.SpeedSet)("old") or ("new").
+Checked once each, without measuring: old 32 mechs, 31 moved in 2 s, 26 on screen, 0 scenes. New 32 mechs, 32 moved, 29 on screen, 15 scenes.
+speed-ready-old.jpg, speed-ready-new.jpg
+In the old set the elephant leg and the fault leg have no old model, so they show as the game's stand-in shapes, as in job 2.
+
+STUDIO WINDOWS at about 16:10
+7 editor windows, plus the server window and 3 player windows of the alpha-test2 playtest (11 Studio processes).
+Playtest running: alpha-test2 (server and 3 players), console-test3, remakes1-test.
+No playtest: tenparts-test (mine, PID 7688), dock-test (its window could not be read), and two windows without a file name (PID 35056, since 12-21 18:49, and PID 29936, since 14:47), both started before my first one.
+I closed nothing: tenparts-test is the only window of mine that is open.
