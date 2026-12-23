@@ -16,6 +16,7 @@ local unranked: { [Model]: boolean } = {}
 local function show(mech: Model, fight: Rewards.Fight)
 	mech:SetAttribute("Score", Rewards.score(fight))
 	mech:SetAttribute("Dealt", math.floor(fight.damage))
+	mech:SetAttribute("Kills", #fight.targetPower)
 end
 
 -- Call for a bot's mech.

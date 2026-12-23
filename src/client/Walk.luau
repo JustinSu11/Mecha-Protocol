@@ -1350,6 +1350,12 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	table.clear(turned)
 end
 
+-- Whether a mech stands on the ground, or floats just above it on hover pads.
+function Walk.stands(mech: Model): boolean
+	local pace = paces[mech]
+	return pace == nil or pace.grounded
+end
+
 -- Rocks a mech's body as if it was pushed `way`, a direction in the world, for a shot of `damage`. `peak` is how far a
 -- heavy shot rocks it, such as `Recoil.HIT_ROCK`. Only the models move, never the camera or the blocks that get hit.
 function Walk.rock(mech: Model, way: Vector3, damage: number, peak: number)

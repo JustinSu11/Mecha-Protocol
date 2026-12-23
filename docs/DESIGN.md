@@ -1052,22 +1052,34 @@ Justin asked on 2026-12-20 to start making the effects: "lets start making vfx".
 - **A part's own effect wins.** Where a gun of grades 10 to 12 has its own hit effect from Danny's agent, that one plays instead on a surface.
 - The ripple and the sparks of a clash haven't been seen in Studio yet.
 
-### What a fight sounds like
+### What the game sounds like
 
-Justin heard two versions of four sounds on 2026-12-22 and picked: "I like roblox for cannon and sonniss for everything else." He had asked for free recordings, with Armored Core as the reference. Everything below that isn't in quotes is Claude's choice, to tune in playtests.
+Justin heard two versions of four sounds on 2026-12-22 and picked: "I like roblox for cannon and sonniss for everything else." He had asked for free recordings, with Armored Core as the reference. On 2026-12-23 he asked for the rest: "Not just fight sounds, ui sounds too. Anything in the game that needs sound". Everything below that isn't in quotes is Claude's choice, to tune in playtests. The buttons and windows are under [The sounds of the screens](#the-sounds-of-the-screens).
 
-| Sound | When | What it is |
-| --- | --- | --- |
-| Railgun | A railgun fires | Electricity first, no blast: a breaker is thrown, a zap falls in pitch, arcs crackle out. On an earlier one Justin said: "railgun is more like energy sounding and less explosiony" |
-| Machine gun | Each shot. Four recordings take turns | A short autocannon shot with a thump and a clank |
-| Cannon | A cannon fires | A crack, a deep blast, then the breech shuts |
-| Hit on metal | A shot or a fist lands on a mech's armor, not on its shield | A bullet on thick plate that rings |
+| Group | What is heard |
+| --- | --- |
+| Railgun | Electricity first, no blast: a breaker is thrown, a zap falls in pitch, arcs crackle out. On an earlier one Justin said: "railgun is more like energy sounding and less explosiony" |
+| Machine gun | A short autocannon shot with a thump and a clank. Four recordings take turns |
+| Cannon | A crack, a deep blast, then the breech shuts |
+| Other weapons | Every other gun when it fires, a missile that locks on, an arm that swings, a repair beam while it is on, a mortar shell that whistles down on whoever stands close |
+| Hits | A bullet on plate, a deep blow for cannons, missiles and fists, bursts on the ground and in the air, a shield, the dome, a blade, two mechs that crash into each other |
+| Big moments | A shield that breaks or comes back, a part that breaks off, a mech that explodes, a blink, an EMP and the arcs of jammed weapons |
+| Movement | Steps, jumps, hard landings, thrusters, hover pads, wheels, tracks and skating legs |
+| Only the player | A hit that counts, a kill, a heartbeat at low Power, looted Scrap, their own mech that explodes |
+| The match | The last ten seconds before the launch for whoever is ready, the hangar door, the lift, the start, a win, a loss, a new level |
+| The hangar | The hum of the hall, plugging in and out, travel, and placing, removing, turning and painting parts |
+| Rewards | A crate that lands, rattles and opens in four strengths, each part that shows up, fusing, rewards, alerts, invites, announcements |
+| The arena | Wind, and metal that groans somewhere far away |
 
-- **The other guns are silent** until their own sounds are picked.
-- **You hear any of these guns that could hit you.** A gun is heard as far as its Junk-Grade version shoots, and a hit up to 1,000 studs away. Your own guns are always at full volume, because the camera is never more than 320 studs from your mech.
+- **You hear any gun that could hit you.** A gun is heard as far as its Junk-Grade version shoots, and a hit up to 1,000 studs away. Your own guns are always at full volume, because the camera is never more than 320 studs from your mech.
 - **A harder hit is louder.** On one mech, hits closer together than 0.08 seconds are heard as one, unless the next one is harder. So four machine guns don't become one long rattle.
-- **Shaped like Armored Core 6.** Eight of its weapons were measured in [this recording](https://www.youtube.com/watch?v=VqdD0zY-KL0): every shot is loudest below 80 Hz, and how bright it is tells the weapons apart. None of its audio is used. The cannon was built to match those numbers, and the other three were mixed before that comparison.
-- **Where they come from:** the cannon's six recordings are free ones in the Creator Store, which the game plays together. The other three are mixed from the free Sonniss bundles. Their license covers games but forbids passing the sounds on, so the files aren't in this public repo: [sounds/fight](../sounds/fight/make.py) mixes them again.
+- **What you hear is what you see.** A hit that shows on the shield sounds like the shield, and a cloaked mech gives away neither its engine nor its landing.
+- **Few at once.** Each sound has its own limit, and of thrusters, wheels and beams only the closest few play.
+- **Sets of grades 10 to 12 have a voice.** Each of the 15 sets has one sound for firing and one for hitting, on top of the normal one. Both together are no louder than the normal one alone, so a strong part doesn't drown the others out, and a fast gun has its voice only twice a second. The Dragonstorm EMP, the ice wolf's blink and the breaking mirror shield have a sound of their own.
+- **Shaped like Armored Core 6.** Eight of its weapons were measured in [this recording](https://www.youtube.com/watch?v=VqdD0zY-KL0): every shot is loudest below 80 Hz, and how bright it is tells the weapons apart. None of its audio is used.
+- **Where they come from:** the cannon's six recordings are free ones in the Creator Store, which the game plays together. All others are mixed from the free Sonniss bundles. Their license covers games but forbids passing the sounds on, so the files aren't in this public repo. [sounds/fight](../sounds/fight/make.py) mixes the first three again.
+- **A sound without an uploaded file is silent,** and `src/shared/SoundFiles.luau` has 0 as its ID. The steps, the crates and the reward windows keep their old sound until then.
+- **There is no music.** Nobody has decided on any.
 
 ### Scrap and repairs in a match
 
@@ -1732,7 +1744,7 @@ When a player gets something good, a small alert slides into the top right corne
 - Parts bought directly in the store or the Black Market don't trigger an alert, because there was no luck or work involved.
 - The alert uses the grade's color and shows a small picture of the part. Forbidden stays 10 seconds and the others 6. Two show at once, and the rest wait.
 - **Alerts stay out of the way.** Justin found the first ones too obstructing on 2026-12-21. They never reach the middle of the screen, and wait while a window, the builder or the match results are open. The sizes and times are Claude's choices, after the small message lines of Sol's RNG.
-- Alerts are visual only. They play no sound.
+- Alerts have a short sound of their own. A God-Grade or Forbidden-Grade part that someone got sounds bigger. Justin asked for sound on everything on 2026-12-23, so this replaces "visual only".
 - It appears after the crate's opening animation ends, so it doesn't spoil the result.
 - **Players in a match never see alerts,** from the moment the hangar door shuts until they are back in the hangar. Alerts they missed are not shown later.
 - Boosts for the whole server show above the alerts with the time left, and buying one shows an alert too. See [Server boosts](#server-boosts).

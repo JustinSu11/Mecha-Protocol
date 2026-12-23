@@ -12,6 +12,7 @@ local PartPrices = require(Shared:WaitForChild("PartPrices"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local StatBars = require(Shared:WaitForChild("StatBars"))
+local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local KindColumn = require(script.Parent:WaitForChild("KindColumn"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
@@ -652,7 +653,10 @@ function InventoryScreen.start()
 		local sent, problem = pcall(function()
 			return askFuse:InvokeServer(pick, used)
 		end)
-		UiSounds.result(sent and type(problem) ~= "string")
+		local isMade = sent and type(problem) ~= "string"
+		if not (isMade and GameSounds.play("Fuse")) then
+			UiSounds.result(isMade)
+		end
 		if not sent then
 			message = "<b>That didn't work. Try again.</b>\n"
 		elseif type(problem) == "string" then

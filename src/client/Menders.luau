@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Barrel = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Barrel"))
 local Bursts = require(script.Parent:WaitForChild("Bursts"))
+local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 
 local Menders = {}
 
@@ -29,6 +30,8 @@ local HEALS_FADE, IDLE_FADE, DARK_FADE = 0.35, 0.6, 0.75
 local CORE_SHARE, DARK_SHARE = 0.35, 1.8
 -- Every pulse makes the beam this much wider for a moment, in seconds.
 local SWELL, SWELL_TIME = 0.5, 0.15
+-- How loud a beam that heals nobody is next to one that does.
+local IDLE_SOUND = 0.5
 -- Seconds a beam takes to fade out once it stops.
 local FADES = 0.15
 
@@ -116,6 +119,9 @@ function Menders.start()
 				stream.dark:Destroy()
 			else
 				place(gun, stream, age, math.clamp((age - SHOWN_FOR) / FADES, 0, 1))
+				if age < SHOWN_FOR then
+					GameSounds.keep("RepairBeam", gun, gun.Position, if stream.on then 1 else IDLE_SOUND)
+				end
 			end
 		end
 	end)

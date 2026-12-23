@@ -15,6 +15,7 @@ local EdgeColumn = require(Shared:WaitForChild("EdgeColumn"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local ScreenFit = require(Shared:WaitForChild("ScreenFit"))
 local UiText = require(Shared:WaitForChild("UiText"))
+local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
@@ -375,6 +376,7 @@ local function startBanner(player: Player)
 		label.Text = `{from}: {text}`
 		label.Visible = true
 		Ui.pop(label)
+		GameSounds.play("Announce")
 		local at = os.clock()
 		shownAt = at
 		task.delay(BANNER_FOR, function()

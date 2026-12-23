@@ -12,6 +12,7 @@ local Parts = require(Shared:WaitForChild("Parts"))
 local Splash = require(Shared:WaitForChild("Splash"))
 local Vfx = require(Shared:WaitForChild("Vfx"))
 local Bursts = require(script.Parent:WaitForChild("Bursts"))
+local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 
 local Shells = {}
 
@@ -52,6 +53,8 @@ local FARTHEST = 1500
 local RING_SHARE = 0.95
 -- The burst of a plain mortar, for a gun that this device hasn't loaded.
 local BURST = 50
+-- The whistle of a mortar shell that comes down lasts this long, in seconds.
+local WHISTLE = 1.9
 
 local shells: { [Shell]: true } = {}
 local marks: { [Mark]: true } = {}
@@ -268,6 +271,11 @@ function Shells.show(shot: Barrel.Shot, lands: number)
 		lands = lands,
 		pipe = if gun and mouth then Barrel.pipe(gun, shot.to) else nil,
 	}
+	if gun and Parts.jobs[gun.Name] == "Mortar" then
+		task.delay(math.max(0, lands - WHISTLE), function()
+			GameSounds.play("MortarFall", to)
+		end)
+	end
 	place(shell, 0)
 	shell.body.Parent = workspace
 	shells[shell] = true

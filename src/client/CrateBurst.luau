@@ -6,7 +6,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Celebration = require(Shared:WaitForChild("Celebration"))
+local GameSound = require(Shared:WaitForChild("GameSound"))
 local Bursts = require(script.Parent:WaitForChild("Bursts"))
+local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 
 local CrateBurst = {}
 
@@ -27,7 +29,9 @@ local LIGHT_SHARE = 0.4
 local SMOKE_PICTURE = "rbxasset://textures/particles/smoke_main.dds"
 local SPARK_PICTURE = "rbxasset://textures/particles/sparkles_main.dds"
 local SCRAP = { Color3.fromHex("59616c"), Color3.fromHex("2d333b"), Color3.fromHex("8a6a34") }
--- Roblox's own landing sound plays until `ReplicatedStorage.CrateLand` and `CrateBurst` exist. Slower is deeper.
+-- A moment of the show that is this many seconds over makes no sound any more.
+local LATE = 0.2
+-- Roblox's own landing sound plays until our own sounds are uploaded. Slower is deeper.
 local STAND_IN = "rbxasset://sounds/action_jump_land.mp3"
 
 type Thrown = { part: Part, born: number, lasts: number, height: number, up: number, along: Vector3, spin: Vector3 }
@@ -222,12 +226,21 @@ function CrateBurst.build(root: CFrame, mouth: number, grade: number, color: Col
 	end
 
 	local floor = CFrame.lookAlong(root.Position + Vector3.yAxis * 0.2, Vector3.yAxis, Vector3.zAxis)
-	local hasLanded, hasBurst = false, false
+	local hasLanded, hasRattled, hasBurst = false, false, false
 	local function update(now: number)
 		if now >= Celebration.LAND and not hasLanded then
 			hasLanded = true
 			Bursts.show(Celebration.landing, floor, 1, nil)
-			play("CrateLand", 0.8, 0.45)
+			-- The show that thanks a buyer starts after this and has no crate.
+			if now < Celebration.LAND + LATE and not GameSounds.play("CrateLand") then
+				play("CrateLand", 0.8, 0.45)
+			end
+		end
+		if now >= Celebration.RATTLE and not hasRattled then
+			hasRattled = true
+			if now < Celebration.RATTLE + LATE then
+				GameSounds.play("CrateRattle")
+			end
 		end
 		local since = now - Celebration.BURST
 		if since >= 0 and not hasBurst then
@@ -235,7 +248,9 @@ function CrateBurst.build(root: CFrame, mouth: number, grade: number, color: Col
 			local tint = { color.R * 255, color.G * 255, color.B * 255 }
 			Bursts.show(Celebration.burst(grade, tint, lightShare), top.CFrame, 1, { floor = floor })
 			-- A rarer part sounds deeper and louder.
-			play("CrateBurst", 0.8 + 0.3 * strength, 0.45 - 0.07 * strength)
+			if not GameSounds.play(GameSound.crate(grade)) then
+				play("CrateBurst", 0.8 + 0.3 * strength, 0.45 - 0.07 * strength)
+			end
 		end
 		local charge, glow = Celebration.charge(now), Celebration.glow(now)
 		local flicker = if isStill then 1 else 0.88 + 0.12 * math.sin(now * 37) * math.sin(now * 23)
@@ -304,6 +319,8 @@ function CrateBurst.build(root: CFrame, mouth: number, grade: number, color: Col
 		end
 	end
 	local function destroy()
+		-- The player may skip a crate that still rattles.
+		GameSounds.stop("CrateRattle")
 		folder:Destroy()
 		top:Destroy()
 		beamTop:Destroy()

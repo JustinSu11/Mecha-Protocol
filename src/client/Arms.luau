@@ -8,6 +8,8 @@ local Parts = require(Shared:WaitForChild("Parts"))
 local Punch = require(Shared:WaitForChild("Punch"))
 local PunchReach = require(Shared:WaitForChild("PunchReach"))
 
+local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
+
 local Arms = {}
 
 local ROD_WIDTH = 5
@@ -114,6 +116,9 @@ function Arms.move(mech: Model, block: BasePart, aim: Vector3?)
 				started = now,
 				lead = math.clamp(lands - clock, SHORTEST, Punch.WIND),
 			}
+			if mech:GetAttribute("Cloaked") ~= true then
+				GameSounds.voiced("Punch", block.Name, block, false, block.Position)
+			end
 		end
 	end
 	local swing = swings[block]

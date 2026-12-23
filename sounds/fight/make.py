@@ -5,7 +5,7 @@ no credit, but nobody may pass them on as sounds. This repo is public, so neithe
 
 Run `python3 sounds/fight/make.py <folder>` (needs numpy, scipy and ffmpeg). It downloads the recordings into the folder and
 writes <name>.ogg next to them. The cannon is not here: the game plays it from the Creator Store, layer by layer, as
-src/shared/FightSound.luau says.
+src/shared/GameSound.luau says.
 """
 import pathlib
 import subprocess
