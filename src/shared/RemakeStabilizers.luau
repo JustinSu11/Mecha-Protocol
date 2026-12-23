@@ -124,7 +124,7 @@ do
 		puffs("Wisp", { 0, -1, 0 }, "core", 3, { 1, 2.6 }, 0.72, { 1.6, 2 }, 110, "Top"),
 		puffs("Smoke", { 0, -4.4, 0 }, "smoke", 3, { 1.6, 3.6 }, 0.6, { 1, 1.6 }, 80, "Bottom"),
 	}
-	compass.lamps = { { at = { 0, 4, 3 }, color = "core", reach = 8, bright = 2, beats = true } }
+	compass.lamps = { { at = { 0, 4, 3 }, color = "core", reach = 6, bright = 1, beats = true } }
 	table.insert(scenes, compass)
 end
 
@@ -258,7 +258,7 @@ do
 		end
 		table.insert(balance.air, halo({ s * OUT, RIM + 0.3, 0 }, "violet", 3, 0.55, "LawA"))
 	end
-	balance.lamps = { { at = { 0, 3, -3 }, color = "gold", reach = 8, bright = 1.4, beats = true } }
+	balance.lamps = { { at = { 0, 3, -3 }, color = "gold", reach = 6, bright = 0.7, beats = true } }
 	table.insert(scenes, balance)
 end
 
@@ -486,6 +486,7 @@ do
 		return 0.66 + 0.08 * wave(now, 25)
 	end)
 	keystone.bones = { HaloA = { at = { 0, 5, 0 } } }
+	keystone.meshes = { ["Body_Primary.HaloA"] = "HaloA", ["Body_Glow.HaloA"] = "HaloA" }
 	local embers = motes({ 0, -3.4, 0 }, "hot", 5, { 1.4, 2.6 }, 40, "Top", { 0, 0.3, 0 })
 	embers.size = { 0.5, 0.15 }
 	keystone.air = {
@@ -494,7 +495,7 @@ do
 		embers,
 		puffs("Heat", { 0, -3.2, 0 }, "heat", 3, { 1.2, 2.8 }, 0.78, { 0.8, 1.4 }, 30, "Top"),
 	}
-	keystone.lamps = { { at = { 0, -2.4, 0 }, color = "core", reach = 8, bright = 2.4, beats = true } }
+	keystone.lamps = { { at = { 0, -2.4, 0 }, color = "core", reach = 6, bright = 1.6, beats = true } }
 	table.insert(scenes, keystone)
 end
 
@@ -516,6 +517,11 @@ do
 		return 0.66 + 0.08 * wave(now, 21)
 	end)
 	still.bones = { HaloA = { at = { 0, 0, 0 } }, HaloB = { at = { 0, 0, 0 } } }
+	still.meshes = {
+		["Body_Primary.HaloA"] = "HaloA",
+		["Body_Glow.HaloA"] = "HaloA",
+		["Body_Secondary.HaloB"] = "HaloB",
+	}
 	-- Ice needles that hang where they are and only fade in and out.
 	local needles = motes({ 0, 3.4, 0 }, "hot", 3, { 0, 0 }, 0, "Top")
 	needles.size = { 0.5, 0.5 }
@@ -558,7 +564,7 @@ do
 		fire,
 		puffs("Smoke", { -1.8, 5.4, 0.9 }, "smoke", 4, { 1, 3.2 }, 0.45, { 0.8, 1.3 }, 25, "Top"),
 	}
-	house.lamps = { { at = { 0, 0.4, -3 }, color = "core", reach = 9, bright = 2.6, beats = true } }
+	house.lamps = { { at = { 0, 0.4, -3 }, color = "core", reach = 7, bright = 1.3, beats = true } }
 	table.insert(scenes, house)
 end
 
