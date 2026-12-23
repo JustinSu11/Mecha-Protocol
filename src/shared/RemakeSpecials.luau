@@ -10,12 +10,14 @@ local REACH = 0.7
 
 local scenes: { ShowpieceKit.Scene } = {
 	require("./Specials/CataclysmDrone"),
+	require("./Specials/CataclysmMissile"),
 	require("./Specials/CataclysmRepairBeam"),
 	require("./Specials/CataclysmSeeker"),
 	require("./Specials/ColossusDrone"),
 	require("./Specials/ColossusMissile"),
 	require("./Specials/ColossusRepairBeam"),
 	require("./Specials/ColossusSeeker"),
+	require("./Specials/ExtinctionDrone"),
 	require("./Specials/ExtinctionMissile"),
 	require("./Specials/ExtinctionRepairBeam"),
 	require("./Specials/ExtinctionSeeker"),
