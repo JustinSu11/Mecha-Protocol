@@ -1,0 +1,12 @@
+JunkFist
+JunkFistLeft
+MilitaryFist
+MilitaryFistLeft
+RiotFist
+RiotFistLeft
+SalvageFist
+SalvageFistLeft
+SiegeFist
+SiegeFistLeft
+StreetFist
+StreetFistLeft
