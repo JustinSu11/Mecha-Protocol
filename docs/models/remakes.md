@@ -42,7 +42,7 @@ Each has 6 meshes. The picture still shows the first Longbow. The [Studio notes 
 - Their effects are in the `Remake...` files for cannons, machine guns, flak guns, blades and the three Forbidden weapons in `src/shared/`.
 - **Two parts reach past their block:** the ring of World-Breaker (`ForbiddenCannon`) by up to 3.8 studs, and the masks of Endless Scream (`ForbiddenMachineGun`) by up to 3.2. Pressed into the block, they lost their outline. This is Claude's choice.
 - Reality Cutter (`ForbiddenBlade`) had no model before. It is the Zero Hour blade that Justin saw on 2026-12-22 as "A sword at the very moment it breaks", built again for its block: the stopped clock now lies flat around the root of the blade.
-- **Seen in Studio by day, in a local copy:** all but Reality Cutter (`ForbiddenBlade`), which was built last. They shoot from the end of the barrel, hit, and turn with the mech.
+- **Seen in Studio by day, in a local copy:** all of them. They shoot from the end of the barrel, hit, and turn with the mech.
 
 ## Guns and blades of grades 1 to 6
 
@@ -59,7 +59,7 @@ A type has the same outline in all six grades, so that players know it at once. 
 | `Flak` | Two short, thick barrels side by side that end in wide flash cones, a clip of big shells above and below |
 | `Blade` | One long, solid cutting edge of bare steel, brighter than the rest, a thick back, a clamp at the root |
 
-Each has one model of 8,961 to 9,034 triangles in 5 meshes, for close up and for far away. **Not done:** seeing them in Studio.
+Each has one model of 8,961 to 9,034 triangles in 5 meshes, for close up and for far away. **Seen in Studio by day, in a local copy:** all of them. They face forward, fit their block, shoot from the end of the barrel and hit.
 
 ## Punching arms
 
