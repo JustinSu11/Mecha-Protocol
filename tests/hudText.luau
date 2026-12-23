@@ -33,6 +33,24 @@ assert(withLee == "Waiting for more squads\n5 ready, 8 needed\nYour squad is rea
 assert(
 	show("Waiting", 0, true, 4) == "Waiting for more squads\n5 ready, 8 needed\nYour squad is ready\nYou finished #2"
 )
+-- Someone who drives into an airlock after another squad has to know why it doesn't count.
+local shutOut = HudText.format({
+	phase = "Countdown",
+	timeLeft = 9,
+	ready = 5,
+	needed = 4,
+	alive = 0,
+	isReady = false,
+	airlockTaken = true,
+	powerLimit = 0,
+	mates = "",
+	winner = "",
+	practiceShield = 0,
+	bank = 0,
+	xp = 0,
+	news = "",
+})
+assert(shutOut == "Launching in 0:09\n5 ready, 4 needed\nAirlock taken, use another", shutOut)
 local refused = "Above the 2500 Power limit"
 assert(show("Countdown", 9, false, 6) == `Launching in 0:09\n{squads}\n{refused}`)
 local practice = show("Waiting", 0, true, 5)
@@ -97,12 +115,21 @@ small.earned = {
 local short = "Match over, shield 450\nDana wins\nYou earned 1600 Scrap and 220 XP\n"
 	.. "New: 1 crate, 2 achievements, 1 contract done, 1 match reward, 1 level"
 assert(HudText.compact(small) == short)
+-- The card after the player's mech is destroyed names what they got.
+assert(HudText.gains(small.earned) == "800 Scrap, Rustbox and 2 more", HudText.gains(small.earned))
 local rewardLine = false
 for _, line in HudText.lines(small) do
 	rewardLine = rewardLine or (line.text == "Match reward for 5 today: 800 Scrap" and line.tone == "Prize")
 end
 assert(rewardLine, "The results name the match reward and what it gave")
+small.earned = { scrap = 800, xp = 0, crates = {}, feats = {}, contracts = {}, matchRewards = {}, overtime = 400 }
+local withOvertime = HudText.results(small)
+small.earned.friends = 160
+local withFriends = HudText.results(small)
+assert(withFriends and string.find(withFriends.extras, "Friends (+160 Scrap)", 1, true), "The friend bonus isn't named")
+assert(withOvertime and string.find(withOvertime.extras, "Overtime (+400 Scrap)", 1, true), "Overtime isn't named")
 small.earned = { scrap = 800, xp = 0, crates = {}, feats = {}, contracts = {}, matchRewards = {} }
+assert(HudText.gains(small.earned) == "")
 assert(HudText.compact(small) == "Match over, shield 450\nDana wins\nYou earned 800 Scrap and 0 XP")
 
 -- The HUD colors each line and draws bars from the same lines, so they have to say how they should look.
@@ -193,12 +220,21 @@ small.phase = "End"
 assert(not string.find(HudText.compact(small), "EMP", 1, true))
 small.phase, small.ability = "Countdown", nil
 
--- A first fight shows only its prompt, and the time left on the way to an airlock.
-local guided = HudText.guideLines(small, "Walk", false)
-assert(#guided == 1 and guided[1].text == "Walk")
+-- A first fight shows its prompt under the time to the next match, because a player may ignore it and go fight.
 small.phase, small.timeLeft = "Break", 155
-guided = HudText.guideLines(small, "Walk", true)
+local guided = HudText.guideLines(small, "Walk")
 assert(#guided == 2 and guided[1].text == "Next match in 2:35" and guided[2].text == "Walk")
+-- The mouse steers the mech, so without this line nobody on a keyboard can click SKIP.
+small.holdsMouse = true
+guided = HudText.guideLines(small, "Walk")
+assert(#guided == 3 and string.find(guided[3].text, "Left Alt", 1, true), "Nothing says how to click SKIP")
+small.holdsMouse = false
+-- The guide's last step sends a new player into an airlock, so they have to learn why a taken one doesn't count.
+small.airlockTaken, small.isReady = true, false
+guided = HudText.guideLines(small, "Walk into an airlock")
+assert(#guided == 3 and guided[2].text == "Walk into an airlock" and guided[3].text == "Airlock taken, use another")
+assert(string.find(HudText.compact(small), "Airlock taken", 1, true), "A phone with little room has to say it too")
+small.airlockTaken = nil
 -- The Power panel never shows the 25% limit while the mech still runs: a hair above it shows 26%.
 assert(select(1, HudText.power(0.2501)) == 26, "Power just above the limit rounds up")
 assert(select(1, HudText.power(1)) == 100 and select(1, HudText.power(0.5)) == 50)
@@ -226,6 +262,10 @@ do
 	local results = assert(HudText.results(base), "A finished match has a results card")
 	assert(results.title == "VICTORY!" and results.won and results.scrap == 820 and results.xp == 300)
 	assert(results.winner == "Kestrel wins" and string.sub(results.extras, 1, 7) == "1 crate", results.extras)
+	-- The card names a new pilot rank and its Scrap: 30 days played make a Veteran, with 1,600 Scrap.
+	assert(base.earned).rank = "Veteran"
+	local ranked = assert(HudText.results(base)).extras
+	assert(string.find(ranked, "Veteran", 1, true) and string.find(ranked, "1,600 Scrap", 1, true), ranked)
 	base.won = false
 	assert(assert(HudText.results(base)).title == "DEFEAT", "A loss isn't a victory")
 	base.winner = ""

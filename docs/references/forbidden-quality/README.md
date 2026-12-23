@@ -1,6 +1,6 @@
 # The Forbidden benchmark parts
 
-Justin named the first seven on 2026-12-22 as the quality every Forbidden part has to reach. The Event Horizon railgun came the same day: its first version was not grand enough, and Justin called the second one, which is shown here, "perfect". The rules are in [Forbidden quality](../../DESIGN.md#forbidden-quality). All of them are our own designs. The pictures can't show the movement, which is slow and small on all of them.
+Justin named the first seven on 2026-12-22 as the quality every Forbidden part has to reach. The Event Horizon railgun came the same day: its first version was not grand enough, and Justin called the second one, which is shown here, "perfect" and "the perfect representation of quality for that tier". Compare with it first. The rules are in [Forbidden quality](../../DESIGN.md#forbidden-quality). All of them are our own designs. The pictures can't show the movement, which is slow and small on all of them.
 
 | Part | What carries it | Picture from |
 | --- | --- | --- |
@@ -13,7 +13,7 @@ Justin named the first seven on 2026-12-22 as the quality every Forbidden part h
 | Dying star thruster | A sphere of panels draws the energy off a small star and into the nozzle. | Preview |
 | Event Horizon railgun | A broken ring of armor turns slowly around a black hole, and light runs into it. Its plates look like windows full of stars. | Preview |
 
-The wolf and the mirror are shown in the newer shape that fits every side of a mech. Justin asked for that change, and has not judged the new shape yet.
+The wolf and the mirror are shown in the newer shape that fits every side of a mech. Justin asked for that change and approved the new shapes.
 
 ![Lightning dragon EMP](lightning-dragon-emp.jpg)
 ![Ice wolf blink](ice-wolf-blink.jpg)

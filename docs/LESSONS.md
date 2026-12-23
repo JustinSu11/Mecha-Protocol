@@ -475,6 +475,7 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-22
 - **Check:** `tests/paint.luau`
 - **Repeats:** 0
+
 ### L52. A rare part is calm, and fits every side of a mech
 
 - **Meant:** Justin loved the designs of three Forbidden showpieces, but their animations were scenes. Justin wants the level of the lightning EMP: breathing, slight floating, small lightning. A shield that looked like a hat was wrong too, because it only made sense on top of a mech.
@@ -482,4 +483,76 @@ A lesson has a heading with the next free number and these lines:
 - **Do:** Give a part one slow loop. When it has to look rarer, change its design, layers and light, not its movement. Put it on the top, the side and underneath before you show it.
 - **From:** Justin, 2026-12-22
 - **Check:** by eye: play the video without sound and ask if anything builds up and bursts
+- **Repeats:** 0
+
+### L53. The middle of an effect is its best part
+
+- **Meant:** Justin called the plain black ball in the middle of the lightning dragon's part very dull, although they liked the dragon and the rocks around it.
+- **Sure:** my reading
+- **Do:** Look at the center of an effect on its own before you show it. It needs its own shape, movement and hottest color, built from a real reference. A dark shape with a thin rim isn't enough.
+- **From:** Justin, 2026-12-22
+- **Check:** by eye: crop the picture to the middle and ask whether you would show only that
+- **Repeats:** 0
+
+### L54. What a part is made of makes sense for its job
+
+- **Meant:** A cannon made of three bells, and one with a column for a barrel, were wrong for the same reason: the objects have nothing to do with firing. Repeating an object and sticking the copies together doesn't make it a gun. Claude first wrote that the bells hid the barrel, which was a guess and wrong.
+- **Sure:** yes
+- **Do:** Start from the machine that does the job, such as a real heavy gun, and put the theme into its details, light and effects. Repeat a piece only when it has a reason, such as twin barrels.
+- **From:** Justin, 2026-12-22
+- **Check:** by eye: ask what each big piece does when the part works
+- **Repeats:** 0
+
+### L55. An offer needs one thing that clearly moves
+
+- **Meant:** Justin said the starter pack's animations need more attraction. All that moved was faint gold rays on a gold card.
+- **Sure:** my reading
+- **Do:** Give a sales card one hero that moves all the time and stands out from what is behind it. Let the rest move in turns.
+- **From:** Justin, 2026-12-22
+- **Check:** by eye: play it at phone size and ask what moved
+- **Repeats:** 0
+
+### L56. A reference for motion gets traced, not imitated with our own settings
+
+- **Meant:** Justin wanted the legs to swing and move the way Mech Revolution's spider legs do. Claude took our own walk and made it higher, longer and looser, so it still moved like ours. The speed was the only thing Justin didn't want from the reference.
+- **Sure:** yes
+- **Do:** Step through one full cycle of the reference frame by frame and write down where each joint is. Build that as a motion of its own. Put both next to each other at the same moment and angle, fix it until the poses match, and only then change the speed. Name which quality of the reference we leave out. Our mechs are bigger and their legs longer, so when the motion fits, check whether its reach still does: Justin found legs that go out straight too far.
+- **From:** Justin, 2026-12-22
+- **Check:** by eye: play the reference and ours side by side. `tests/walk.luau` holds the traced motion
+- **Repeats:** 0
+
+### L57. A fault seen in a video is checked in the game's code before it gets explained away
+
+- **Meant:** Justin saw the lower half of a leg turn around in a preview and asked if it would show up in the game. Claude blamed the preview's own animation. The game had the same flip on every kind of leg, and Justin had to report it again.
+- **Sure:** yes
+- **Do:** Measure the fault in the real code, in every situation, before saying it only belongs to the preview. For anything that moves, measure how far each piece turns in a frame, with the spin around its own length, not only where it is.
+- **From:** Justin, 2026-12-22
+- **Check:** `tests/walk.luau`
+- **Repeats:** 0
+
+### L58. The first minutes invite, they never hold on
+
+- **Meant:** Justin wants the first minutes to be quick and free. Players can walk off and do what they want, and aren't locked into the tasks. Ours had no locked doors, but the prompt hid the match clock and the results, and it put players back into a mech they had left.
+- **Sure:** yes
+- **Do:** Treat everything that helps a new player as an offer. Try it as someone who ignores it: nothing they need may be hidden, taken over or lost.
+- **From:** Justin, 2026-12-22
+- **Check:** `tests/firstFight.luau`
+- **Repeats:** 0
+
+### L59. A clear idea is not enough, a part also needs rich detail
+
+- **Meant:** Six remade parts each had a clear idea and a clean outline, but large bare curves, muddy colors and small effects. Justin wants parts full of believable detail, with strong colors and a lively core.
+- **Sure:** yes
+- **Do:** Fill the big shapes with medium-sized pieces that have a job, such as plates with trim, clamps, vents and hoses. Set dark metal against one or two strong colors, and make the core easy to see. Collect close-up photos of the real thing first. Before showing a part, render it in one picture with the bar of its rarity, from the same camera.
+- **From:** Justin, 2026-12-22
+- **Check:** by eye: question 12 in the [part direction guide](references/part-direction/README.md)
+- **Repeats:** 0
+
+### L60. Players on a console count as much as those on a PC or a phone
+
+- **Meant:** Every screen was made and checked for a PC and a phone only. With just a controller and a TV, a player couldn't use the menus or build a mech. Justin wants console players kept in mind in everything we make.
+- **Sure:** yes
+- **Do:** Plan the controller's buttons and the size on a TV together with the PC and phone version, and try both before a screen counts as done.
+- **From:** Justin, 2026-12-22
+- **Check:** `tests/padMenus.luau`
 - **Repeats:** 0

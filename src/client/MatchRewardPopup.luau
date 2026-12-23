@@ -8,6 +8,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local MatchRewards = require(Shared:WaitForChild("MatchRewards"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local MatchRewardPopup = {}
 
@@ -18,6 +19,7 @@ local POP_TIME = 0.45
 function MatchRewardPopup.start()
 	local player = Players.LocalPlayer
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = "MatchReward"
 	gui.DisplayOrder = 3
 	gui.ResetOnSpawn = false
@@ -107,7 +109,10 @@ function MatchRewardPopup.start()
 	-- The server sets the match counts of the rewards a match earned at its end, and clears them at the next launch.
 	local function check()
 		local earned = player:GetAttribute("EarnedMatchRewards")
-		if typeof(earned) ~= "string" or earned == "" then
+		-- In the middle of a match it is on the card for a destroyed mech (AfterDeath).
+		local match = ReplicatedStorage:FindFirstChild("MatchState")
+		local isFight = match ~= nil and match:GetAttribute("Phase") == "Fight"
+		if typeof(earned) ~= "string" or earned == "" or isFight then
 			hide()
 			return
 		end

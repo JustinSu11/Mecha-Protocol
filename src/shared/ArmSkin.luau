@@ -6,6 +6,9 @@ local Punch = require("./Punch")
 
 local ArmSkin = {}
 
+-- Which piece carries a mesh that the arm's effect moves (`meshes` in ShowpieceKit).
+local LOOSE: { [string]: string } = { HaloA = "Fore", LawA = "Fore", HaloB = "Hand", LawB = "Hand", LampA = "Upper" }
+
 -- Call this before the block goes into the world. `root` is the part of the model that is joined to the block. The arm
 -- turns at its shoulder with the `SkinJoint` of the block, and with its `Elbow` and `Wrist` joints. A model without
 -- these pieces stays whole and only turns at the shoulder.
@@ -13,8 +16,8 @@ function ArmSkin.split(block: BasePart, skin: Model, root: BasePart)
 	local pieces: { [string]: { BasePart } } = { Upper = {}, Fore = {}, Hand = {} }
 	for _, item in skin:GetDescendants() do
 		if item:IsA("BasePart") and item ~= root then
-			local piece = string.match(item.Name, "^Body_%a+%.(%a+)$")
-			table.insert(pieces[piece or "Upper"] or pieces.Upper, item)
+			local piece = string.match(item.Name, "^Body_%a+%.(%a+)$") or "Upper"
+			table.insert(pieces[LOOSE[piece] or piece] or pieces.Upper, item)
 		end
 	end
 	if #pieces.Fore == 0 or #pieces.Hand == 0 then

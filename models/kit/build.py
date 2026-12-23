@@ -2,7 +2,7 @@
 
 Writes <out>/parts/<ID>.glb, a big picture of each view, and the sheet <out>/<ID>.jpg. Only the sheet belongs in the repo,
 in docs/models/. With `check` it skips the pictures. It names every piece that touches nothing: fix those, unless floating is
-the idea. A punching arm also gets its mirror image for the left of a mech, <ID>Left.glb. Light, camera and paint are the same for every part, so don't change them for one model.
+the idea. Light, camera and paint are the same for every part, so don't change them for one model.
 """
 
 import importlib
@@ -12,11 +12,13 @@ import sys
 
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from kit import punch  # noqa: E402
+from kit.fine import close_up  # noqa: E402
 from kit.grades import LOOKS  # noqa: E402
+from kit.kit import ARM, LEG  # noqa: E402
+from kit.remake import row  # noqa: E402
 
 VIEWS = {
     "quarter": ((1.0, 0.95, 0.55), False),
@@ -29,6 +31,12 @@ VIEWS = {
 
 
 WIDE, HIGH = 1400, 800
+# A mesh with fewer triangles than this keeps them all.
+SMALL = 300
+# A loose bit smaller than this many studs, such as a rivet, is under two pixels wide from where a player sees another mech.
+TINY = 0.6
+# The meshes that throw a part's shadow cover this share of its outline together. The others only cost time.
+SHADOW = 0.9
 # How many pixels a stud is wide at 250 and at 800 studs, on a screen 1080 high with Roblox's usual 70 degree view.
 FAR = {distance: 1080 / (2 * distance * math.tan(math.radians(35))) for distance in (250, 800)}
 
@@ -45,7 +53,7 @@ def paint(objects, look):
         m.use_nodes = True
         node = m.node_tree.nodes["Principled BSDF"]
         node.inputs["Base Color"].default_value = srgb(color)
-        node.inputs["Metallic"].default_value = 0.0 if material == "Neon" else 0.55
+        node.inputs["Metallic"].default_value = 0.55 if material == "Metal" else 0.0
         node.inputs["Roughness"].default_value = 0.48
         if material == "Neon":
             node.inputs["Emission Color"].default_value = srgb(color)
@@ -193,10 +201,143 @@ def sheet(name, out):
     image.save()
 
 
+def export(out, folder, name):
+    os.makedirs(os.path.join(out, folder), exist_ok=True)
+    bpy.ops.export_scene.gltf(
+        filepath=os.path.join(out, folder, f"{name}.glb"),
+        export_format="GLB",
+        export_yup=True,
+        export_extras=True,
+        export_vertex_color="ACTIVE",  # the colors of a mesh, if it has any
+    )
+
+
+def export_arm(out, name, objects):
+    """An arm, and its mirror image for the left side of a mech."""
+    export(out, "parts", name)
+    ending = "Full" if name.endswith("Full") else ""
+    for last in (False, True):
+        for o in objects:
+            o.data.transform(Matrix.Scale(-1, 4, (1, 0, 0)))
+            o.data.flip_normals()
+        if not last:
+            export(out, "parts", name.removesuffix(ending) + "Left" + ending)
+
+
+def without_bits(data):
+    """The same mesh without its tiniest loose bits and without what is marked as an ornament. One made of nothing else keeps them."""
+    # Only there after bpy, when Blender runs as a Python module.
+    import bmesh
+
+    mesh = bmesh.new()
+    mesh.from_mesh(data)
+    marks = mesh.faces.layers.int.get("ornament")
+    extra = [f for f in mesh.faces if marks and f[marks]]
+    if len(extra) < len(mesh.faces):
+        bmesh.ops.delete(mesh, geom=extra, context="FACES")
+    left, tiny = set(mesh.verts), []
+    while left:
+        bit, new = set(), [left.pop()]
+        while new:
+            point = new.pop()
+            bit.add(point)
+            near = {e.other_vert(point) for e in point.link_edges} & left
+            left -= near
+            new += near
+        if max(max(v.co[i] for v in bit) - min(v.co[i] for v in bit) for i in range(3)) < TINY:
+            tiny += bit
+    if len(tiny) < len(mesh.verts):
+        bmesh.ops.delete(mesh, geom=tiny, context="VERTS")
+    made = data.copy()
+    mesh.to_mesh(made)
+    mesh.free()
+    return made
+
+
+def thinner(objects, limit, rows):
+    """Takes the tiniest bits off, then points out of the meshes, until the whole model has about `limit` triangles. Small meshes
+    stay as they are. `rows` are the pieces of a belt as in remake.py, which have a plain link of their own."""
+    for o in objects:
+        if o.name in rows:
+            paint = o.data.materials[0]
+            o.data = row(*rows[o.name])
+            o.data.materials.append(paint)
+        else:
+            o.data = without_bits(o.data)
+    kept = [(o, aside) for o in objects if o.name not in rows for aside in [set_aside(o)] if aside]
+    limit -= sum(len(p.vertices) - 2 for _, aside in kept for p in aside.data.polygons)
+    counts = {o: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objects}
+    big = {o: count for o, count in counts.items() if count > SMALL and o.name not in rows}
+    share = (limit - sum(counts.values()) + sum(big.values())) / max(1, sum(big.values()))
+    for o, count in big.items() if share < 1 else ():
+        bpy.context.view_layer.objects.active = o
+        own = o.modifiers.new("thinner", "DECIMATE")
+        own.ratio = max(share, SMALL / count)
+        bpy.ops.object.modifier_apply(modifier=own.name)
+        o.data.validate()
+        # Flat plates stay flat.
+        o.data.set_sharp_from_angle(angle=math.radians(35))
+    for o, aside in kept:
+        bpy.ops.object.select_all(action="DESELECT")
+        aside.select_set(True)
+        o.select_set(True)
+        bpy.context.view_layer.objects.active = o
+        bpy.ops.object.join()
+
+
+def set_aside(o):
+    """Moves the faces marked `keep` out of a mesh, into an object of their own, so that they are never made coarser."""
+    import bmesh
+
+    if "keep" not in o.data.attributes:
+        return None
+    aside = o.copy()
+    aside.data = o.data.copy()
+    bpy.context.collection.objects.link(aside)
+    for data, wanted in ((o.data, False), (aside.data, True)):
+        mesh = bmesh.new()
+        mesh.from_mesh(data)
+        mark = mesh.faces.layers.int["keep"]
+        bmesh.ops.delete(mesh, geom=[f for f in mesh.faces if bool(f[mark]) != wanted], context="FACES")
+        mesh.to_mesh(data)
+        mesh.free()
+    return aside
+
+
+def outline(o, axis):
+    """Which spots of a grid this mesh covers, seen along an axis. Three spots a stud."""
+    mesh = o.data
+    mesh.calc_loop_triangles()
+    points = np.array([v.co for v in mesh.vertices])[np.array([t.vertices for t in mesh.loop_triangles])]
+    a, b, c = np.delete(points, axis, 2).transpose(1, 0, 2)
+    seen, steps = np.zeros((180, 180), bool), 24
+    for i in range(steps + 1):
+        for j in range(steps + 1 - i):
+            spots = ((a + (b - a) * i / steps + (c - a) * j / steps) * 3 + 90).astype(int).clip(0, 179)
+            seen[spots[:, 0], spots[:, 1]] = True
+    return seen
+
+
+def shadows(objects):
+    """Picks the few meshes that throw the shadow, for each stiff piece of the part. studio.py passes it on."""
+    pieces = {}
+    for o in objects:
+        name = o.name.split(".")[-1]
+        pieces.setdefault(name if name in (*LEG, *ARM) else "", []).append(o)
+    for piece in pieces.values():
+        seen = {o: np.stack([outline(o, axis) for axis in range(3)]) for o in piece}
+        whole, have = np.any(list(seen.values()), axis=0), np.zeros((3, 180, 180), bool)
+        for o in piece:
+            o["shadow"] = False
+        while have.sum() < SHADOW * whole.sum():
+            most = max(piece, key=lambda o: (seen[o] & ~have).sum())
+            most["shadow"] = True
+            have |= seen[most]
+
+
 def main():
     name, out = sys.argv[sys.argv.index("--") + 1 :][:2]
     out = os.path.abspath(out)
-    os.makedirs(os.path.join(out, "parts"), exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     module = importlib.import_module(f"parts.{name}")
     part = module.build()
@@ -210,37 +351,75 @@ def main():
         # A part with a theme of its own brings its own starting colors: Primary, Secondary, Accent, Hardware and Detail.
         channels = ("Primary", "Secondary", "Accent", "Hardware", "Detail")
         look = {**look, **{channel: (color, "Metal") for channel, color in zip(channels, module.COLORS, strict=True)}}
+    if hasattr(part, "paints"):
+        # A remade part has more colors than channels. Its points say which color goes where, so its paint is worked out from them.
+        look = {**look, **{channel: (color, "Metal") for channel, color in part.paints.items()}}
+    for channel, material in getattr(module, "MATERIALS", {}).items():
+        look = {**look, channel: (look[channel][0], material)}
     if hasattr(module, "GLOW"):
         look = {**look, "Glow": (module.GLOW, "Neon")}
     paint(objects, look)
     for o in objects:
-        # A part can say how much of a channel's paint is left at each point, so that heat fades out.
+        # A part can say how much of a channel's paint is left at each point, so that heat fades out or snow lies on top. It gets the point and which way the surface faces.
         shades = getattr(module, "SHADES", {})
         shade = shades.get(o.name) or shades.get(o.name.split(".")[0])
         if shade:
-            layer = o.data.color_attributes.new("Color", "BYTE_COLOR", "CORNER")
+            layer = o.data.color_attributes.get("Color") or o.data.color_attributes.new("Color", "BYTE_COLOR", "CORNER")
             for corner in o.data.loops:
-                much = shade(o.data.vertices[corner.vertex_index].co)
+                v = o.data.vertices[corner.vertex_index]
+                much = shade(v.co, v.normal)
                 layer.data[corner.index].color = (*(much if isinstance(much, tuple) else (much,) * 3), 1)
     low = [min(v.co[i] for o in objects for v in o.data.vertices) for i in range(3)]
     high = [max(v.co[i] for o in objects for v in o.data.vertices) for i in range(3)]
     counts = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objects}
     print("KIT", name, "triangles", sum(counts.values()), counts, "hidden removed", removed)
     print("KIT size", part.size, "low", [round(x, 2) for x in low], "high", [round(x, 2) for x in high])
+    # How far a part may stand past each side of its block, for the few where a person approved it.
+    past = getattr(module, "STICKS_OUT", (0, 0, 0))
     for i in range(3):
-        if low[i] < -part.size[i] / 2 - 0.01 or high[i] > part.size[i] / 2 + 0.01:
+        if low[i] < -part.size[i] / 2 - past[i] - 0.01 or high[i] > part.size[i] / 2 + past[i] + 0.01:
             print("KIT FAIL: leaves its block on axis", "XYZ"[i])
-    def export(file):
-        path = os.path.join(out, "parts", f"{file}.glb")
-        bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_yup=True, export_extras=True, export_vertex_color="ACTIVE")
-
-    export(name)
-    if "Fist" in name:
-        punch.mirror(objects)
-        export(f"{name}Left")
-        punch.mirror(objects)
+    if hasattr(module, "light"):
+        # A showpiece: this is the one with bones, which the game only shows up close. Every mech carries the light one.
+        export(out, "parts", f"{name}Full")
+        objects = module.light(objects)
+        counts = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objects}
+        print("KIT", name, "light", sum(counts.values()), counts)
+    whole = [o.data for o in objects]
+    if hasattr(module, "PLAIN") or hasattr(module, "light"):
+        shadows(objects)
+    if hasattr(module, "PLAIN"):
+        # Every mech carries this one, so a crowd has to stay cheap. The whole model is the one for close up.
+        thinner(objects, module.PLAIN, getattr(part, "rows", {}))
+        counts = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objects}
+        print("KIT", name, "plain", sum(counts.values()), counts)
+    save = export_arm if name.endswith("Fist") else lambda out, name, _objects: export(out, "parts", name)
+    save(out, name, objects)
+    for o, data in zip(objects, whole, strict=True):
+        o.data = data
+    if hasattr(module, "PLAIN") or hasattr(module, "FINE"):
+        # What each channel looks like close up: its shade, how many triangles it may have, and whether every facet shows.
+        for o in objects:
+            shades = getattr(module, "FINE", {})
+            fine = shades.get(o.name) or shades.get(o.name.split(".")[0])
+            if fine:
+                close_up(o, *fine)
+        counts = {o.name: len(o.data.polygons) for o in objects}
+        print("KIT", name, "full", sum(counts.values()), counts)
+        save(out, f"{name}Full", objects)
     if "check" not in sys.argv:
         render(objects, part.size, name, out)
+    for effect, make in getattr(module, "EFFECTS", {}).items():
+        # A model of its own that the game moves around next to the part.
+        for o in list(bpy.data.objects):
+            bpy.data.objects.remove(o)
+        objects = make()
+        for o in objects:
+            o.vertex_groups.clear()
+            o.name = o.data.name = o.name.split(".")[0]
+        paint(objects, look)
+        print("KIT effect", effect, {o.name: len(o.data.polygons) for o in objects})
+        export(out, "effects", effect)
 
 
 if __name__ == "__main__":

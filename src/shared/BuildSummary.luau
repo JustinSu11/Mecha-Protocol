@@ -31,6 +31,22 @@ export type Summary = {
 	ready: boolean,
 }
 
+-- The type of part, such as Cannon or Track, that has the most Power among a build's parts of one kind.
+function BuildSummary.main(build: BuildRules.Build, kind: Parts.Kind): string?
+	local power: { [string]: number } = {}
+	local best: string? = nil
+	for _, placed in build do
+		local part, job = Parts.list[placed.id], Parts.jobs[placed.id]
+		if part and job and part.kind == kind then
+			power[job] = (power[job] or 0) + part.power
+			if not best or power[job] > power[best] then
+				best = job
+			end
+		end
+	end
+	return best
+end
+
 -- Only call this with a build whose parts are all joined, as every build in the builder does.
 function BuildSummary.of(build: BuildRules.Build, owned: { [string]: number }): Summary
 	local spots = MechLayout.place(build)

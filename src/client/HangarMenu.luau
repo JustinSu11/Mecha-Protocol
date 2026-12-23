@@ -6,12 +6,16 @@ local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local EdgeColumn = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EdgeColumn"))
+local PadPick = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PadPick"))
 local UiText = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiText"))
+local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 local Track = require(script.Parent:WaitForChild("Track"))
 local UiImages = require(script.Parent:WaitForChild("UiImages"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local HangarMenu = {}
 
@@ -65,6 +69,16 @@ local SHOP_NAME, SHOP_RIGHT = 74, 212
 local SHOP_FADE = 0.75
 -- The room inside the shop's list and around the panel of a page.
 local SHOP_INSET, PAGE_GAP = 14, 10
+
+-- Puts each window in the part of the screen that is free, in pixels from the bottom.
+local fitWindows: { (foot: number) -> () } = {}
+
+-- Keeps this many pixels at the bottom of the screen free of windows, for a bar that has to stay in view.
+function HangarMenu.setFoot(pixels: number)
+	for _, fit in fitWindows do
+		fit(pixels)
+	end
+end
 
 -- Closes whichever window is open.
 function HangarMenu.close()
@@ -138,14 +152,30 @@ function HangarMenu.edgeButton(parent: Instance, text: string): TextButton
 	return button
 end
 
+-- Shows a few letters at the right of such a button, such as today's count.
+function HangarMenu.note(button: TextButton, text: string, color: Color3)
+	local found = button:FindFirstChild("Note")
+	local label = if found and found:IsA("TextLabel") then found else ShopUi.label(button, "", 15, ShopUi.fonts.number)
+	label.Name = "Note"
+	label.AnchorPoint = Vector2.new(1, 0)
+	label.Position = UDim2.new(1, -10, 0, 0)
+	label.Size = UDim2.new(0, 60, 1, 0)
+	label.TextXAlignment = Enum.TextXAlignment.Right
+	label.TextWrapped = false
+	label.TextColor3 = color
+	label.Text = text
+end
+
 -- A button that folds away on a phone. `place` puts it where it goes on a bigger screen.
 type Edge = { button: TextButton, order: number, isWanted: boolean, place: () -> () }
 local edges: { Edge } = {}
-type Fold = { gui: ScreenGui, burger: TextButton, dot: Frame, bars: { Frame }, back: Frame }
+type Fold = { gui: ScreenGui, burger: TextButton, dot: Frame, bars: { Frame }, back: Frame, hint: Frame }
 local fold: Fold? = nil
 local isUnfolded = false
 -- The bars of the hamburger button, and the room around the open buttons.
 local BAR_WIDTH, BAR_HEIGHT, BAR_GAP, FOLD_PAD = 22, 3, 7, 5
+-- The line above the buttons that names the controller's button for them.
+local HINT_HEIGHT, HINT_GAP = 22, 6
 
 local function isPiloting(): boolean
 	local mechs = workspace:FindFirstChild("Mechs")
@@ -175,7 +205,7 @@ local function arrange()
 	if not made then
 		return
 	end
-	local screen = made.gui.AbsoluteSize
+	local screen = TvScale.size(made.gui)
 	local isFolded, piloting = EdgeColumn.folds(screen.X, screen.Y), isPiloting()
 	local shown: { Edge } = {}
 	for _, edge in edges do
@@ -191,6 +221,10 @@ local function arrange()
 		end
 	end
 	made.burger.Visible = isFolded and #shown > 0
+	-- In a mech the D-pad switches weapons.
+	made.hint.Visible = #shown > 0 and not piloting and KeyNames.onPad()
+	local first = EdgeColumn.burger(screen.Y, piloting).y
+	made.hint.Position = UDim2.fromOffset(10, first - EdgeColumn.HEIGHT / 2 - HINT_GAP)
 	made.back.Visible = isUnfolded
 	if not isFolded then
 		return
@@ -227,6 +261,7 @@ end
 -- Makes the hamburger button, with the panel that goes behind the open buttons.
 local function makeFold(): Fold
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = "FoldedMenu"
 	-- Behind the buttons themselves.
 	gui.DisplayOrder = 1
@@ -263,14 +298,34 @@ local function makeFold(): Fold
 	ShopUi.corner(dot, 999)
 	ShopUi.stroke(dot, ShopUi.colors.ink, 2)
 	dot.Parent = burger
+	Pad.addMenu(burger)
 	burger.Activated:Connect(function()
 		isUnfolded = not isUnfolded
 		UiSounds.play(if isUnfolded then "Open" else "Close")
 		arrange()
 	end)
+	-- Tells a controller how to get to the buttons.
+	local hint = Instance.new("Frame")
+	hint.AnchorPoint = Vector2.new(0, 1)
+	hint.Size = UDim2.fromOffset(0, HINT_HEIGHT)
+	hint.AutomaticSize = Enum.AutomaticSize.X
+	hint.BackgroundTransparency = 1
+	hint.Visible = false
+	ShopUi.list(hint, HINT_GAP, true).VerticalAlignment = Enum.VerticalAlignment.Center
+	ShopUi.key(hint, KeyNames.pad(Enum.KeyCode.DPadLeft), HINT_HEIGHT).LayoutOrder = 1
+	local words = ShopUi.label(hint, "Menu", 16)
+	words.LayoutOrder = 2
+	words.AutomaticSize = Enum.AutomaticSize.XY
+	words.Size = UDim2.new()
+	words.TextWrapped = false
+	ShopUi.outline(words)
+	hint.Parent = gui
+	KeyNames.follow(gui, function()
+		task.defer(arrange)
+	end)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-	return { gui = gui, burger = burger, dot = dot, bars = bars, back = back }
+	return { gui = gui, burger = burger, dot = dot, bars = bars, back = back, hint = hint }
 end
 
 -- Adds a button that folds away on a phone, in `order` from the first. Call what it returns to show or hide the button.
@@ -278,6 +333,7 @@ function HangarMenu.addEdge(button: TextButton, order: number, place: () -> ()):
 	fold = fold or makeFold()
 	local edge: Edge = { button = button, order = order, isWanted = false, place = place }
 	button.Visible = false
+	Pad.addMenu(button)
 	table.insert(edges, edge)
 	button.Destroying:Connect(function()
 		local at = table.find(edges, edge)
@@ -309,6 +365,7 @@ function HangarMenu.create(
 	local player = Players.LocalPlayer
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = name
 	-- In front of the match text, which the window covers on a phone.
 	gui.DisplayOrder = 2
@@ -317,18 +374,22 @@ function HangarMenu.create(
 	local canOpen = false
 	local setWanted = HangarMenu.addEdge(toggle, slot, function()
 		if place then
-			place(toggle, gui.AbsoluteSize)
+			place(toggle, TvScale.size(gui))
 			return
 		end
 		local piloting = isPiloting()
 		local row = if piloting then EdgeColumn.pilotRow(slot) else slot
-		toggle.Position = UDim2.fromOffset(10, EdgeColumn.middle(row, gui.AbsoluteSize.Y, piloting))
+		toggle.Position = UDim2.fromOffset(10, EdgeColumn.middle(row, TvScale.size(gui).Y, piloting))
 	end)
 	local window = ShopUi.window(gui, name)
 	local frame = window.frame
 	frame.AnchorPoint = Vector2.new(0.5, 0.5)
-	frame.Position = UDim2.fromScale(0.5, 0.5)
-	frame.Size = if shop then UDim2.fromScale(1, 1) else UDim2.new(1, -20, 1, -20)
+	local function fitWindow(foot: number)
+		frame.Position = UDim2.new(0.5, 0, 0.5, -foot / 2)
+		frame.Size = if shop then UDim2.new(1, 0, 1, -foot) else UDim2.new(1, -20, 1, -20 - foot)
+	end
+	fitWindow(0)
+	table.insert(fitWindows, fitWindow)
 	frame.Visible = false
 	if shop then
 		-- The shop is a bar across the top with its cards over the hangar, not a box.
@@ -389,7 +450,7 @@ function HangarMenu.create(
 				-- A page is one panel at the right, and the hangar behind the picked thing stays clear.
 				panel.BackgroundTransparency = if on then ShopUi.PANEL_FADE else 1
 				frame.BackgroundTransparency = if on then 1 else SHOP_FADE
-				local tall = if rows then rows.AbsoluteContentSize.Y + 2 * SHOP_INSET else math.huge
+				local tall = if rows then rows.AbsoluteContentSize.Y / TvScale.now() + 2 * SHOP_INSET else math.huge
 				fit.MaxSize = Vector2.new(math.huge, if on then tall else math.huge)
 				if on then
 					panel.Position += UDim2.fromOffset(0, PAGE_GAP)
@@ -490,8 +551,11 @@ function HangarMenu.addTab(menu: Menu, name: string, open: () -> ())
 	local function showTab()
 		local tab = tabs[name]
 		if row and row:IsA("ScrollingFrame") and tab then
-			local left = tab.AbsolutePosition.X - row.AbsolutePosition.X + row.CanvasPosition.X
-			local middle = left + tab.AbsoluteSize.X / 2 - row.AbsoluteSize.X / 2
+			local past = tab.AbsolutePosition.X
+				+ tab.AbsoluteSize.X / 2
+				- row.AbsolutePosition.X
+				- row.AbsoluteSize.X / 2
+			local middle = row.CanvasPosition.X + past / TvScale.now()
 			row.CanvasPosition = Vector2.new(math.max(0, middle), 0)
 		end
 	end
@@ -520,13 +584,18 @@ function HangarMenu.addTab(menu: Menu, name: string, open: () -> ())
 			task.defer(go, TABS[at])
 		end
 	end)
+	Pad.tabs(menu.window.frame, function(step)
+		go(TABS[PadPick.step(table.find(TABS, name) or 1, step, #TABS)])
+	end)
 	for other, tab in tabs do
 		ShopUi.pickTab(tab, other == name)
 		ShopUi.markNew(tab, other ~= name and news[other] == true)
-		if UserInputService.KeyboardEnabled then
-			tab.Text = `{other} [{table.find(TABS, other)}]`
-			tab.Size += UDim2.fromOffset(22, 0)
-		end
+		local size = tab.Size
+		KeyNames.follow(tab, function()
+			local onKeys = KeyNames.onKeys()
+			tab.Text = if onKeys then `{other} [{table.find(TABS, other)}]` else other
+			tab.Size = if onKeys then size + UDim2.fromOffset(22, 0) else size
+		end)
 		tab.Activated:Connect(function()
 			go(other)
 		end)

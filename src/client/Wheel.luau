@@ -6,18 +6,20 @@ local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
 local WheelShape = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("WheelShape"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local UiImages = require(script.Parent:WaitForChild("UiImages"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local Wheel = {}
 
 export type Look = "Main" | "Second" | "Leave"
-export type Hint = { key: string, text: string }
+-- `pad` is the controller button that does the same. Without one, the hint doesn't show on a controller.
+export type Hint = { key: string, pad: Enum.KeyCode?, text: string }
 export type Option = {
 	label: string,
 	-- A name from UiImages. Until that image is uploaded, the wedge shows only its label.
@@ -170,8 +172,10 @@ function Wheel.wedge(
 	end
 	local name = string.upper(option.label)
 	local label = Ui.label(box, name, textSize, Ui.fonts.title)
-	if not isPhone and UserInputService.KeyboardEnabled then
-		label.Text = `{index}  {name}`
+	if not isPhone then
+		KeyNames.follow(label, function()
+			label.Text = if KeyNames.onKeys() then `{index}  {name}` else name
+		end)
 	end
 	label.TextXAlignment = Enum.TextXAlignment.Center
 	label.Size = UDim2.fromScale(1, 0)
@@ -239,6 +243,7 @@ function Wheel.create(setup: {
 	more: { text: string, act: () -> () }?,
 }): Wheel
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = setup.name
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 5
@@ -266,14 +271,25 @@ function Wheel.create(setup: {
 	row.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	row.VerticalAlignment = Enum.VerticalAlignment.Center
 	for index, hint in setup.hints or {} do
-		Ui.key(hints, hint.key, HINT_HEIGHT).LayoutOrder = index * 2 - 1
+		local key = Ui.key(hints, hint.key, HINT_HEIGHT)
+		key.LayoutOrder = index * 2 - 1
 		local text = Ui.label(hints, hint.text, 16)
 		text.AutomaticSize = Enum.AutomaticSize.XY
 		text.Size = UDim2.new()
 		text.TextWrapped = false
 		text.LayoutOrder = index * 2
 		Ui.outline(text)
+		KeyNames.follow(key, function()
+			local pad = hint.pad
+			key.Text = if pad and KeyNames.onPad() then KeyNames.pad(pad) else hint.key
+			key.Visible = pad ~= nil or not KeyNames.onPad()
+			text.Visible = key.Visible
+		end)
 	end
+	local function showHints()
+		hints.Visible = TvScale.size(catcher).Y >= PHONE_HEIGHT and (KeyNames.onKeys() or KeyNames.onPad())
+	end
+	KeyNames.follow(hints, showHints)
 	local corners: { TextButton } = {}
 	local function cornerButton(text: string, isTop: boolean, width: number): TextButton
 		local button = Ui.button(catcher, text)
@@ -385,7 +401,8 @@ function Wheel.create(setup: {
 	-- The place on the screen, measured from the middle of the wheel.
 	local function fromMiddle(position: Vector3): (number, number)
 		local middle = ring.AbsolutePosition + ring.AbsoluteSize / 2
-		return position.X - middle.X, position.Y - middle.Y
+		local scale = TvScale.now()
+		return (position.X - middle.X) / scale, (position.Y - middle.Y) / scale
 	end
 
 	local function wedgeAt(position: Vector3): number?
@@ -395,7 +412,7 @@ function Wheel.create(setup: {
 
 	-- Puts the wheel around its pilot, or in the middle of the screen. Returns false once the pilot is gone.
 	local function place(): boolean
-		local size = catcher.AbsoluteSize
+		local size = TvScale.size(catcher)
 		local at = size / 2
 		if anchor then
 			local camera = workspace.CurrentCamera
@@ -409,7 +426,7 @@ function Wheel.create(setup: {
 			local spot = camera:WorldToScreenPoint(anchor.Position - Vector3.yAxis * CHEST)
 			if spot.Z > 0 then
 				local room = Vector2.one * (outer + SCREEN_GAP)
-				at = (Vector2.new(spot.X, spot.Y) - catcher.AbsolutePosition):Max(room):Min(size - room)
+				at = TvScale.at(Vector2.new(spot.X, spot.Y) - catcher.AbsolutePosition):Max(room):Min(size - room)
 			end
 		end
 		ring.Position = UDim2.fromOffset(at.X, at.Y)
@@ -419,11 +436,11 @@ function Wheel.create(setup: {
 	local function build(options: { Option })
 		ring:ClearAllChildren()
 		wedges, faceName, faceNote = {}, nil, nil
-		local isPhone = catcher.AbsoluteSize.Y < PHONE_HEIGHT
-		hints.Visible = UserInputService.KeyboardEnabled and not isPhone
+		local isPhone = TvScale.size(catcher).Y < PHONE_HEIGHT
+		showHints()
 		-- Everyone else has a key to close it.
 		close.Visible = isPhone and anchor == nil
-		outer, inner = WheelShape.radii(catcher.AbsoluteSize.Y, isPhone, anchor ~= nil)
+		outer, inner = WheelShape.radii(TvScale.size(catcher).Y, isPhone, anchor ~= nil)
 		ring.Size = UDim2.fromOffset(outer * 2, outer * 2)
 		for index, option in options do
 			table.insert(wedges, Wheel.wedge(ring, outer, inner, index, #options, option, isPhone))

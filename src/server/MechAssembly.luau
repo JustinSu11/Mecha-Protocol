@@ -6,6 +6,7 @@ local Shared = ReplicatedStorage.Shared
 local Aim = require(Shared.Aim)
 local ChassisBoxes = require(Shared.ChassisBoxes)
 local BuildRules = require(Shared.BuildRules)
+local Fork = require(Shared.Fork)
 local MechLayout = require(Shared.MechLayout)
 local MechStats = require(Shared.MechStats)
 local PartBlock = require(Shared.PartBlock)
@@ -88,6 +89,25 @@ local function ride(root: BasePart, block: BasePart)
 	mount.Parent = block
 end
 
+-- Hangs the model of a wheel or track, and what holds it, on a part that Walk can move down to the ground.
+local function rideAxle(block: BasePart)
+	local joint = block:FindFirstChild("SkinJoint")
+	if not joint or not joint:IsA("Weld") then
+		return
+	end
+	local axle = hidden(Fork.AXLE, block.CFrame)
+	local weld = Instance.new("Weld")
+	weld.Name = "Drop"
+	weld.Part0, weld.Part1 = block, axle
+	weld.Parent = axle
+	for _, item in block:GetDescendants() do
+		if item:IsA("Weld") and item ~= weld and item.Part0 == block then
+			item.Part0 = axle
+		end
+	end
+	axle.Parent = block
+end
+
 -- The weld of the sleeve around a leg's hip, for a model that has one. The model marks it with `BodySocket`.
 local function sleeveHold(block: BasePart): Weld?
 	local skin = block:FindFirstChild("Skin")
@@ -139,6 +159,10 @@ function MechAssembly.attach(mech: Model, build: BuildRules.Build, index: number
 		ride(root, block)
 	else
 		rideSleeve(root, block)
+		local job = Parts.jobs[placed.id]
+		if job == "Wheel" or job == "Track" then
+			rideAxle(block)
+		end
 	end
 	block:SetAttribute("Reach", Aim.reach(placed.id))
 	block.Massless = true

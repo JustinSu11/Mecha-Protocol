@@ -4,27 +4,35 @@
 -- and the isolation effect, as "The shop's look" in docs/DESIGN.md asks.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BlackMarket = require(Shared:WaitForChild("BlackMarket"))
 local Crates = require(Shared:WaitForChild("Crates"))
 local Grades = require(Shared:WaitForChild("Grades"))
+local MotionSteps = require(Shared:WaitForChild("MotionSteps"))
 local PartInfo = require(Shared:WaitForChild("PartInfo"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local Products = require(Shared:WaitForChild("Products"))
 local Purchases = require(Shared:WaitForChild("Purchases"))
 local UiText = require(Shared:WaitForChild("UiText"))
+local BuyButton = require(script.Parent:WaitForChild("BuyButton"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local MarketScreen = require(script.Parent:WaitForChild("MarketScreen"))
+local OfferCard = require(script.Parent:WaitForChild("OfferCard"))
+local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local FeaturedScreen = {}
 
 local REFRESH_EVERY = 0.2
 -- How many smaller cards sit beside the big one: the next deals, and one for crates. Until a player has the starter pack,
 -- it takes the place of the last deal.
+-- The deal's clock with its words and alone, in pixels.
+local TIMER_WIDTH, CLOCK_WIDTH = 200, 110
+local BUY_WIDTH, CRATES_WIDTH = 84, 150
 local SIDE_CARDS = 4
 -- From this width the big card and the small ones sit side by side. Below it they stack.
 local SIDE_BY_SIDE = 720
@@ -34,8 +42,9 @@ local SHORT, SHORT_SIDE_BY_SIDE, LOWEST = 380, 520, 160
 -- The big card's share of the width side by side, and its height when stacked.
 local HERO_SHARE, HERO_HEIGHT = 0.54, 300
 local CARD_HEIGHT, GAP = 206, 10
--- How fast the big card's part turns, in radians a second.
-local TURN_SPEED = 0.5
+-- How see-through the rays behind the big card's part are, and how far the small cards' pictures hop, in pixels.
+local RAYS_FADE, HOP = 0.45, 10
+local RAYS_IN = 4
 -- The crate shown when the player has none to open: the cheapest one Scrap can buy.
 local SHOWN_CRATE = "Rustbox"
 
@@ -59,6 +68,17 @@ function FeaturedScreen.start()
 	-- The big card: filled with the color of its part's grade like the small ones, so it stands out the most.
 	local hero = Ui.panel(top)
 	Ui.art(hero)
+	-- Cuts the rays off a bit inside the card, because something that turns shows a few pixels past the edge that cuts it
+	-- (seen in Studio on 2026-12-22).
+	local behind = Instance.new("Frame")
+	behind.BackgroundTransparency = 1
+	behind.Position = UDim2.fromOffset(RAYS_IN, RAYS_IN)
+	behind.Size = UDim2.new(1, -2 * RAYS_IN, 1, -2 * RAYS_IN)
+	behind.ClipsDescendants = true
+	behind.Parent = hero
+	local rays = OfferCard.rays(behind, UDim2.fromScale(0.5, 0.5))
+	rays.ImageTransparency = RAYS_FADE
+	local raysScale = OfferMotion.scale(rays)
 	-- Darker behind the words, which are white on every grade.
 	local shade = Instance.new("Frame")
 	shade.AnchorPoint = Vector2.new(0, 1)
@@ -97,7 +117,7 @@ function FeaturedScreen.start()
 	heroName.TextScaled = true
 	heroName.LayoutOrder = 1
 	local nameLimit = Instance.new("UITextSizeConstraint")
-	nameLimit.MaxTextSize = 44
+	TvScale.limit(nameLimit, 44)
 	nameLimit.Parent = heroName
 	local heroLine = Ui.label(words, "", 16)
 	heroLine.Size = UDim2.new(1, 0, 0, 20)
@@ -116,13 +136,14 @@ function FeaturedScreen.start()
 	local actionRow = Ui.list(actions, 10, true)
 	actionRow.VerticalAlignment = Enum.VerticalAlignment.Center
 	local heroButton = Ui.button(actions, "", 1)
-	heroButton.AutomaticSize = Enum.AutomaticSize.X
 	heroButton.TextWrapped = false
-	Ui.pad(heroButton, 18, 0)
 	-- Scarcity: when the deal runs out.
 	local timer = Ui.label(actions, "", 16, Ui.fonts.number)
-	timer.AutomaticSize = Enum.AutomaticSize.X
-	timer.Size = UDim2.fromOffset(0, 40)
+	timer.TextScaled = true
+	timer.TextXAlignment = Enum.TextXAlignment.Center
+	local timerLimit = Instance.new("UITextSizeConstraint")
+	TvScale.limit(timerLimit, 16)
+	timerLimit.Parent = timer
 	timer.BackgroundTransparency = 0
 	timer.BackgroundColor3 = Ui.colors.well
 	timer.TextColor3 = Ui.colors.rust
@@ -155,8 +176,8 @@ function FeaturedScreen.start()
 	end
 
 	local function place()
-		local width = panel.AbsoluteSize.X - 28
-		local visible = panel.AbsoluteSize.Y - 28
+		local width = TvScale.size(panel).X - 28
+		local visible = TvScale.size(panel).Y - 28
 		local isShort = visible < SHORT
 		local isWide = width >= (if isShort then SHORT_SIDE_BY_SIDE else SIDE_BY_SIDE)
 		local sideHeight = 2 * CARD_HEIGHT + GAP
@@ -164,13 +185,15 @@ function FeaturedScreen.start()
 		-- On a low card the part stands beside its name instead of above it.
 		heroView.Position = if isShort then UDim2.new(1, -6, 0, 6) else UDim2.new(1, -10, 0, 30)
 		heroView.Size = if isShort then UDim2.new(0.5, 0, 1, -56) else UDim2.new(1, -20, 0.6, -30)
+		-- The middle of the part.
+		rays.Position = if isShort then UDim2.new(0.75, -6, 0.5, -22) else UDim2.new(0.5, 0, 0.3, 15)
 		words.Position = if isShort then UDim2.new(0, 10, 1, -8) else UDim2.new(0, 18, 1, -16)
 		words.Size = if isShort then UDim2.new(1, -20, 1, -36) else UDim2.new(1, -36, 1, -60)
 		stack.Padding = UDim.new(0, if isShort then 2 else 6)
 		heroName.Size = if isShort then UDim2.new(0.6, 0, 0, 30) else UDim2.new(1, 0, 0, 44)
 		local button = if isShort then 44 else 56
 		actions.Size = UDim2.new(1, 0, 0, button)
-		heroButton.Size = UDim2.fromOffset(0, button)
+		heroButton.Size = UDim2.fromOffset(heroButton.Size.X.Offset, button)
 		heroButton.TextSize = if isShort then 18 else 22
 		if isWide then
 			top.Size = UDim2.new(1, 0, 0, sideHeight)
@@ -187,6 +210,19 @@ function FeaturedScreen.start()
 	end
 	panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
 	place()
+
+	-- Its width is set, because a buy button that sizes itself to its text grows with its plate on a TV.
+	local function setHero(text: string, width: number)
+		heroButton.Text = text
+		heroButton.Size = UDim2.fromOffset(width, heroButton.Size.Y.Offset)
+	end
+	-- In a narrow card only the time fits beside the button.
+	local function showClock(lead: string, clock: string)
+		local room = TvScale.size(actions).X - heroButton.Size.X.Offset - 10
+		local isFull = room >= TIMER_WIDTH
+		timer.Size = UDim2.fromOffset(if isFull then TIMER_WIDTH else CLOCK_WIDTH, 40)
+		timer.Text = `{if isFull then lead .. " " else ""}<font color="#eef1f5">{clock}</font>`
+	end
 
 	local best: BlackMarket.Offer? = nil
 	local function crateCount(): number
@@ -221,10 +257,10 @@ function FeaturedScreen.start()
 			heroName.Text = part.name
 			heroLine.Text = PartInfo.short(deal.id)
 			heroPrice.Text = `<s>{UiText.number(deal.normal)}</s>  {UiText.number(deal.price)} SCRAP`
-			heroButton.Text = "Buy"
+			setHero("Buy", BUY_WIDTH)
 			Ui.tintBuy(heroButton, deal.price)
-			timer.Text = `Ends in <font color="#eef1f5">{clock}</font>`
-			heroView.Visible = true
+			showClock("Ends in", clock)
+			heroView.Visible, rays.Visible = true, true
 			if shows then
 				PartPreview.part(heroView, deal.id)
 			end
@@ -234,10 +270,10 @@ function FeaturedScreen.start()
 			heroName.Text = if #offers > 0 then "You bought every deal" else "Loading deals"
 			heroLine.Text = "New stock comes every day."
 			heroPrice.Text = ""
-			heroButton.Text = "See crates"
+			setHero("See crates", CRATES_WIDTH)
 			Ui.tint(heroButton, "Plain")
-			timer.Text = `New stock in <font color="#eef1f5">{clock}</font>`
-			heroView.Visible = false
+			showClock("New stock in", clock)
+			heroView.Visible, rays.Visible = false, false
 		end
 		-- The next deals, then crates.
 		local crates = crateCount()
@@ -327,16 +363,73 @@ function FeaturedScreen.start()
 		menu.show()
 		refresh()
 	end)
-	menu.close.Activated:Connect(function()
+	Pad.onBack(menu.close, function()
 		menu.hide()
 	end)
-	local turn = PartPreview.TURN
-	RunService.PreRender:Connect(function(step)
-		if best and menu.isShown() then
-			turn += step * TURN_SPEED
-			PartPreview.aim(heroView, turn)
-		end
-	end)
+	-- The deal starts as a dark shape, lights up and keeps swinging. Everything around it takes short turns.
+	local tagScale = OfferMotion.scale(heroTag)
+	local opening: { MotionSteps.Step } = {
+		{
+			at = OfferMotion.FIRST,
+			run = function()
+				OfferMotion.light(heroView)
+				OfferMotion.burst(raysScale)
+			end,
+		},
+		{
+			at = OfferMotion.FIRST + OfferMotion.BETWEEN,
+			run = function()
+				OfferMotion.stamp(tagScale)
+			end,
+		},
+		{
+			at = OfferMotion.PRICE_AT,
+			run = function()
+				BuyButton.pop(heroButton)
+			end,
+		},
+	}
+	local wave: { MotionSteps.Step } = {
+		{
+			at = (SIDE_CARDS + 1) * OfferMotion.BETWEEN,
+			run = function()
+				BuyButton.beat(heroButton)
+			end,
+		},
+	}
+	for at, card in cards do
+		local home = card.view.Position
+		table.insert(opening, {
+			at = OfferMotion.FIRST + at * OfferMotion.BETWEEN,
+			run = function()
+				OfferMotion.light(card.view)
+			end,
+		})
+		table.insert(wave, {
+			at = at * OfferMotion.BETWEEN,
+			run = function()
+				OfferMotion.hop(card.view, home, UDim2.fromOffset(0, HOP))
+			end,
+		})
+	end
+	OfferMotion.play(hero, { opening = opening, wave = wave }, {
+		page = function()
+			return if menu.isShown() then "Featured" else nil
+		end,
+		ready = function()
+			heroView.ImageColor3 = Color3.new()
+			raysScale.Scale, tagScale.Scale = 0, 0
+			BuyButton.hide(heroButton)
+			for _, card in cards do
+				card.view.ImageColor3 = Color3.new()
+			end
+		end,
+		move = function(time)
+			if best then
+				PartPreview.aim(heroView, OfferMotion.swing(time))
+			end
+		end,
+	})
 	while true do
 		refresh()
 		task.wait(REFRESH_EVERY)

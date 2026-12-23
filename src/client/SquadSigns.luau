@@ -4,21 +4,29 @@
 -- Built to frames 2, 3 and 5 in docs/screens/emotes.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local CollectionService = game:GetService("CollectionService")
 local GuiService = game:GetService("GuiService")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local RunService = game:GetService("RunService")
 local Emotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Emotes"))
+local ScreenFit = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ScreenFit"))
 local SignPlace = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SignPlace"))
+local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local PlayerMenu = require(script.Parent:WaitForChild("PlayerMenu"))
+local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
+local Wheel = require(script.Parent:WaitForChild("Wheel"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local SquadSigns = {}
 
 -- Screens lower than this get the phone's sizes, in pixels.
 local PHONE_HEIGHT = 500
--- The sign, in pixels on a PC and on a phone, and how many studs over the head its spot is, like the name tag's.
+-- The sign, in pixels on a PC and on a phone, and how many studs over the middle of the
+-- head the name tag starts and the head ends.
 local PC_SIGN, PHONE_SIGN = Vector2.new(270, 74), Vector2.new(172, 50)
-local OVER_HEAD = 3
+local OVER_HEAD, HEAD_TOP = 3, 1
 -- How far away the sign can be read, in studs. The name tag stops at 100.
 local FAR = 160
 -- Seconds a message stays, such as why a ride was called off.
@@ -91,23 +99,15 @@ local function pip(parent: Instance, size: number, isTaken: boolean, order: numb
 	end
 end
 
-local function makeSign(have: number, places: number, isPhone: boolean): BillboardGui
-	local size = if isPhone then PHONE_SIGN else PC_SIGN
-	local gui = Instance.new("BillboardGui")
-	gui.Name = "SquadSign"
-	gui.Size = UDim2.fromOffset(size.X, size.Y)
-	-- Starts at the same spot as the name tag and sits on top of it. See PilotTag and SignPlace.
-	gui.StudsOffset = Vector3.yAxis * OVER_HEAD
-	gui.MaxDistance = FAR
-	gui.LightInfluence = 0
-	gui.ResetOnSpawn = false
+-- Fills `parent` with the sign.
+local function drawSign(parent: Instance, have: number, places: number, isPhone: boolean)
 	local panel = Instance.new("Frame")
 	panel.Size = UDim2.fromScale(1, 1)
 	panel.BackgroundColor3 = Ui.colors.well
 	panel.BackgroundTransparency = Ui.PANEL_FADE
 	panel.BorderSizePixel = 0
 	Ui.stroke(panel, Ui.colors.rust, 2)
-	panel.Parent = gui
+	panel.Parent = parent
 	local title = Ui.label(panel, "LOOKING FOR SQUAD", if isPhone then 14 else 20, Ui.fonts.title)
 	title.Size = UDim2.fromScale(1, 0.46)
 	title.BackgroundTransparency = 0
@@ -131,15 +131,113 @@ local function makeSign(have: number, places: number, isPhone: boolean): Billboa
 	count.Size = UDim2.new()
 	count.TextWrapped = false
 	count.LayoutOrder = places + 1
+end
+
+-- The sign over another pilot.
+local function makeSign(have: number, places: number, isPhone: boolean): BillboardGui
+	local size = if isPhone then PHONE_SIGN else PC_SIGN
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "SquadSign"
+	gui.Size = UDim2.fromOffset(size.X, size.Y)
+	gui.MaxDistance = FAR
+	gui.StudsOffset = Vector3.yAxis * HEAD_TOP
+	-- The rig, a wall or the raised hand would hide it, and it is there to be found.
+	gui.AlwaysOnTop = true
+	gui.LightInfluence = 0
+	gui.ResetOnSpawn = false
+	drawSign(gui, have, places, isPhone)
 	return gui
+end
+
+-- The match lines at the top of the screen, as one box.
+local function matchLines(playerGui: Instance): ScreenFit.Box?
+	local hud = playerGui:FindFirstChild("MatchHud")
+	local left: number, top: number = math.huge, math.huge
+	local right: number, bottom: number = 0, 0
+	for _, name in { "MatchPlate", "NextMatch" } do
+		local piece = hud and hud:FindFirstChild(name, true)
+		if piece and piece:IsA("GuiObject") and piece.Visible then
+			local at, size = piece.AbsolutePosition, piece.AbsoluteSize
+			left = math.min(left, at.X)
+			top = math.min(top, at.Y)
+			right = math.max(right, at.X + size.X)
+			bottom = math.max(bottom, at.Y + size.Y)
+		end
+	end
+	if left == math.huge then
+		return nil
+	end
+	return { x = left, y = top, width = right - left, height = bottom - top }
+end
+
+-- The buttons on the screen, counted from `corner`.
+local function controls(corner: Vector2): { ScreenFit.Box }
+	local boxes: { ScreenFit.Box } = {}
+	for _, control in CollectionService:GetTagged(Ui.CONTROL) do
+		if control:IsA("GuiObject") and control.Visible and control.AbsoluteSize.X > 0 then
+			local at = control.AbsolutePosition - corner
+			table.insert(boxes, { x = at.X, y = at.Y, width = control.AbsoluteSize.X, height = control.AbsoluteSize.Y })
+		end
+	end
+	return boxes
+end
+
+-- The player's own sign is on the screen itself. In the world, their own hand, head and name would cover it.
+local function makeOwnSign(playerGui: Instance): (have: number?, places: number?, isPhone: boolean) -> ()
+	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
+	gui.Name = "OwnSquadSign"
+	gui.ResetOnSpawn = false
+	gui.Parent = playerGui
+	local shows, holder = "", nil :: Frame?
+	return function(have, places, isPhone)
+		-- Hidden behind the same things as the match lines.
+		local isFree = ProximityPromptService.Enabled and not (HangarMenu.isOpen() or Tablet.isOpen() or Wheel.isOpen())
+		gui.Enabled = have ~= nil and isFree
+		if not have or not places or not isFree then
+			return
+		end
+		local size = if isPhone then PHONE_SIGN else PC_SIGN
+		local now = `{have} {places} {isPhone}`
+		local frame = holder
+		if not frame or shows ~= now then
+			gui:ClearAllChildren()
+			local made = Instance.new("Frame")
+			made.BackgroundTransparency = 1
+			made.Size = UDim2.fromOffset(size.X, size.Y)
+			drawSign(made, have, places, isPhone)
+			made.Parent = gui
+			frame, holder, shows = made, made, now
+		end
+		local blockers = controls(gui.AbsolutePosition)
+		local scale = TvScale.now()
+		for _, box in blockers do
+			box.x, box.y, box.width, box.height = box.x / scale, box.y / scale, box.width / scale, box.height / scale
+		end
+		local screen = TvScale.size(gui)
+		local isLow = isPhone and screen.X > screen.Y
+		local lines = matchLines(playerGui)
+		if lines then
+			lines.x -= gui.AbsolutePosition.X
+			lines.y -= gui.AbsolutePosition.Y
+			lines.x, lines.y = lines.x / scale, lines.y / scale
+			lines.width, lines.height = lines.width / scale, lines.height / scale
+		end
+		local home = SignPlace.own(screen, lines, isLow, size)
+		if frame then
+			frame.Position = UDim2.fromOffset(ScreenFit.free(home, blockers, screen.X, screen.Y / 2, 6))
+		end
+	end
 end
 
 -- The bar at the bottom: a countdown with a button to stay, or only a message. Returns what to call to change it.
 local function makeBar(playerGui: Instance): (name: string?, ends: number?, message: string?) -> ()
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = "SquadRide"
 	gui.ResetOnSpawn = false
-	gui.DisplayOrder = 4
+	-- In front of an open wheel, which catches every click below it. Nobody could press Stay otherwise.
+	gui.DisplayOrder = 6
 	local bar = Ui.panel(gui)
 	bar.AnchorPoint = Vector2.new(0.5, 1)
 	bar.Visible = false
@@ -172,13 +270,16 @@ local function makeBar(playerGui: Instance): (name: string?, ends: number?, mess
 	end)
 
 	local function place()
-		local isPhone = gui.AbsoluteSize.Y < PHONE_HEIGHT
+		local isPhone = TvScale.size(gui).Y < PHONE_HEIGHT
 		local isRide = endsAt ~= nil
 		local round, edge = if isPhone then 40 else 54, if isPhone then 8 else 14
 		local left = if isRide then edge * 2 + round else edge
 		local right = if isRide then (if isPhone then 76 else 92) + edge * 2 else edge
-		bar.Position = UDim2.new(0.5, 0, 1, if isPhone then -8 else -18)
-		bar.Size = UDim2.fromOffset(if isPhone then 360 else 520, if isRide then round + edge * 2 else 48)
+		local below, tall = if isPhone then 8 else 18, if isRide then round + edge * 2 else 48
+		bar.Position = UDim2.new(0.5, 0, 1, -below)
+		bar.Size = UDim2.fromOffset(if isPhone then 360 else 520, tall)
+		-- An open window ends above the countdown. A message goes away by itself.
+		HangarMenu.setFoot(if isRide then below + tall else 0)
 		ring.Visible, detail.Visible, stay.Visible = isRide, isRide, isRide
 		ring.Position, ring.Size = UDim2.new(0, edge, 0.5, 0), UDim2.fromOffset(round, round)
 		count.TextSize = if isPhone then 17 else 24
@@ -252,12 +353,16 @@ function SquadSigns.start()
 		end,
 	})
 
+	local showOwn = makeOwnSign(playerGui)
 	-- Each sign, and what it showed when it was made.
-	local signs: { [Player]: { gui: BillboardGui, shows: string } } = {}
+	local signs: { [Player]: { gui: BillboardGui, shows: string, tag: BillboardGui? } } = {}
 	local function clear(other: Player)
 		local sign = signs[other]
 		if sign then
 			sign.gui:Destroy()
+			if sign.tag then
+				sign.tag.Enabled = true
+			end
 			signs[other] = nil
 		end
 	end
@@ -269,6 +374,12 @@ function SquadSigns.start()
 			return
 		end
 		local isPhone = camera.ViewportSize.Y < PHONE_HEIGHT
+		local blockers = controls(Vector2.zero)
+		local lines = matchLines(playerGui)
+		if lines then
+			table.insert(blockers, lines)
+		end
+		local ownHave: number?, ownPlaces: number? = nil, nil
 		for _, other in Players:GetPlayers() do
 			local character = other.Character
 			local found = character and character:FindFirstChild("Head")
@@ -281,21 +392,37 @@ function SquadSigns.start()
 			end
 			bend(character, "RightUpperArm", "RightShoulder", CFrame.Angles(0, 0, Emotes.RAISE))
 			bend(character, "RightLowerArm", "RightElbow", CFrame.identity)
+			if other == player then
+				ownHave, ownPlaces = have, places
+				continue
+			end
 			local shows = `{have} {places} {isPhone}`
 			local sign = signs[other]
 			if not sign or sign.shows ~= shows then
 				clear(other)
-				sign = { gui = makeSign(have, places, isPhone), shows = shows }
+				sign = { gui = makeSign(have, places, isPhone), shows = shows, tag = nil :: BillboardGui? }
 				sign.gui.Parent = playerGui
 				signs[other] = sign
 			end
 			-- Roblox swaps the head when the avatar loads.
 			sign.gui.Adornee = head
-			local spot = camera:WorldToViewportPoint(head.Position + camera.CFrame.UpVector * OVER_HEAD)
-			local height = sign.gui.Size.Y.Offset
-			local above = SignPlace.above(spot.Y, GuiService:GetGuiInset().Y, height)
-			sign.gui.SizeOffset = Vector2.new(0, above / height + 0.5)
+			-- Hangs on the top of the head, which is on screen even close to the pilot.
+			local up, inset = camera.CFrame.UpVector, GuiService:GetGuiInset()
+			local spot = camera:WorldToViewportPoint(head.Position + up * OVER_HEAD)
+			local headTop = camera:WorldToViewportPoint(head.Position + up * HEAD_TOP)
+			local size = if isPhone then PHONE_SIGN else PC_SIGN
+			local headX, headY = headTop.X - inset.X, headTop.Y - inset.Y
+			local x, bottom =
+				SignPlace.over(headX, spot.Y - inset.Y, headY, blockers, camera.ViewportSize.X - inset.X, size)
+			sign.gui.SizeOffset = Vector2.new((x - headX) / size.X, (headY - bottom) / size.Y + 0.5)
+			-- Where the sign had to come down onto the name, only the sign shows. It would be unreadable otherwise.
+			local tag = head:FindFirstChild("PilotTag")
+			if tag and tag:IsA("BillboardGui") then
+				tag.Enabled = bottom <= spot.Y - inset.Y - SignPlace.ABOVE_TAG
+				sign.tag = tag
+			end
 		end
+		showOwn(ownHave, ownPlaces, isPhone)
 	end)
 end
 

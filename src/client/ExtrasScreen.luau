@@ -1,32 +1,70 @@
 --!strict
--- The shop's Extras tab: the starter pack until it is bought, boosts for the whole server, and the limited palettes with
--- how many copies are left. Built to the frames in docs/screens/extras.
+-- The shop's Extras tab, in five pages: the starter pack until it is bought, small items, packs, the mech looks
+-- with the limited palettes, and the server boosts. Each look has a page of its own. Built to the frames in
+-- docs/screens/extras.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local RunService = game:GetService("RunService")
 local LimitedStock = require(Shared:WaitForChild("LimitedStock"))
+local Looks = require(Shared:WaitForChild("Looks"))
+local MotionSteps = require(Shared:WaitForChild("MotionSteps"))
+local OfferFit = require(Shared:WaitForChild("OfferFit"))
+local Overtime = require(Shared:WaitForChild("Overtime"))
+local Packs = require(Shared:WaitForChild("Packs"))
 local Paint = require(Shared:WaitForChild("Paint"))
 local Products = require(Shared:WaitForChild("Products"))
+local Season = require(Shared:WaitForChild("Season"))
 local ServerBoost = require(Shared:WaitForChild("ServerBoost"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local Builder = require(script.Parent:WaitForChild("Builder"))
 local BuyButton = require(script.Parent:WaitForChild("BuyButton"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local LookPage = require(script.Parent:WaitForChild("LookPage"))
+local LookStage = require(script.Parent:WaitForChild("LookStage"))
+local MechLooks = require(script.Parent:WaitForChild("MechLooks"))
+local OfferArt = require(script.Parent:WaitForChild("OfferArt"))
 local OfferCard = require(script.Parent:WaitForChild("OfferCard"))
+local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local StarterCard = require(script.Parent:WaitForChild("StarterCard"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local ExtrasScreen = {}
 
 local REFRESH_EVERY = 0.2
--- How tall a card is for its width, how wide one gets, and the gaps between them, in pixels.
-local TALL, WIDEST, GAP = 1.42, 230, 22
--- The narrowest a card may get before the row breaks into two.
-local NARROWEST = 130
 -- Fewer copies than this get a red card that says how many are left.
 local FEW = 50
 local INK = Color3.fromHex("#07090c")
+-- The pages, and what the line beside their tabs says.
+local STARTER = "Starter"
+local PAGES = { STARTER, "Small items", "Packs", "Looks", "Boosts" }
+local NOTES: { [string]: string } = {
+	[STARTER] = "Once for each pilot",
+	["Small items"] = "Yours for good, except Overtime",
+	Packs = "You see everything you get",
+	Looks = "For every mech you build",
+	Boosts = "For everyone here",
+}
+local PACK_TINTS: { [string]: OfferCard.Tint } =
+	{ Welder = "Teal", SeasonStart = "Blue", Looks = "Red", WholeSeason = "Gold" }
+local PACK_LINES: { [string]: string } = {
+	Welder = "2 palettes and 1 finish\n1 mech slot\n2 Overtimes",
+	SeasonStart = `Season pass\n{Packs.SEASON_START_LEVELS} levels right away\nPlay for the rest`,
+	Looks = "Overgrown\nBlueprint\nFor all your mechs",
+	WholeSeason = "Season pass\nAll levels right away\nAll rewards, both rows",
+}
+-- The two looks on the pack's card: where each mech stands, and its size.
+local LOOK_PLACES = { UDim2.fromScale(0.34, 0.36), UDim2.fromScale(0.66, 0.62) }
+local LOOK_SIZE = UDim2.fromScale(0.68, 0.7)
+-- When the shop opens on palettes, their squares are painted on this many seconds apart.
+local SQUARE = 0.04
+-- How far the "2x" of a boost grows when it beats.
+local BOOST_BEAT = 1.13
+-- From this width there is room for the line beside the tabs, in pixels.
+local NOTE_FROM = 720
 local BOOST_TINTS: { [ServerBoost.Kind]: OfferCard.Tint } = { Scrap = "Gold", XP = "Blue" }
 
 -- A row of cards that breaks into more rows on a narrow screen.
@@ -36,52 +74,122 @@ local function addRow(panel: Instance, order: number): Frame
 	row.LayoutOrder = order
 	row.Parent = panel
 	local grid = Instance.new("UIGridLayout")
-	grid.CellPadding = UDim2.fromOffset(GAP, GAP)
 	grid.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	grid.SortOrder = Enum.SortOrder.LayoutOrder
 	grid.Parent = row
 	return row
 end
 
-local function fitRow(row: Frame, count: number)
+-- Fits the cards and the title above them into the `visible` height of the list, so the prices show without scrolling.
+local function fitRow(row: Frame, count: number, visible: number, hasHeading: boolean)
 	local grid = row:FindFirstChildOfClass("UIGridLayout")
 	if not grid then
 		return
 	end
-	-- The star at a card's corner sticks out, so the row keeps a gap at both ends.
-	local room = row.AbsoluteSize.X - GAP
-	local columns = math.clamp((room + GAP) // (NARROWEST + GAP), 1, math.max(count, 1))
-	local width = math.floor(math.clamp(room / columns - GAP, 1, WIDEST))
-	local height = math.floor(width * TALL)
+	local columns, width, height, gap =
+		OfferFit.cards({ width = TvScale.size(row).X, height = visible }, count, hasHeading)
 	grid.CellSize = UDim2.fromOffset(width, height)
+	grid.CellPadding = UDim2.fromOffset(gap, gap)
 	grid.FillDirectionMaxCells = columns
 	local rows = math.ceil(count / columns)
-	row.Size = UDim2.new(1, 0, 0, rows * (height + GAP))
+	row.Size = UDim2.new(1, 0, 0, rows * (height + gap))
 end
 
--- The palette's colors as a tilted sheet of swatches, over the empty 3D view.
-local function addSwatches(view: Instance, pack: Paint.Pack)
-	local sheet = Instance.new("Frame")
-	sheet.AnchorPoint = Vector2.new(0.5, 0.5)
-	sheet.Position = UDim2.fromScale(0.5, 0.45)
-	sheet.Size = UDim2.fromScale(0.74, 0.72)
-	sheet.Rotation = -3
-	sheet.BorderSizePixel = 0
-	sheet.BackgroundColor3 = INK
-	Ui.stroke(sheet, Color3.new(1, 1, 1), 2)
-	sheet.Parent = view
-	local grid = Instance.new("UIGridLayout")
-	grid.CellPadding = UDim2.new()
-	grid.CellSize = UDim2.fromScale(1 / 4, 1 / math.ceil(#pack.colors / 4))
-	grid.SortOrder = Enum.SortOrder.LayoutOrder
-	grid.Parent = sheet
-	for order, color in pack.colors do
-		local swatch = Instance.new("Frame")
-		swatch.BorderSizePixel = 0
-		swatch.BackgroundColor3 = Color3.fromRGB(color.rgb[1], color.rgb[2], color.rgb[3])
-		swatch.LayoutOrder = order
-		swatch.Parent = sheet
+type Sheet = { card: OfferCard.Offer, scale: UIScale, swatches: { Frame }, colors: { Color3 } }
+
+-- Each palette is painted on square by square. Then a light runs over one card in each wave.
+local function animatePalettes(row: Frame, panel: ScrollingFrame, sheets: { Sheet }, isShown: () -> boolean)
+	local opening: { MotionSteps.Step } = {}
+	local wave: { MotionSteps.Step } = {}
+	for order, sheet in sheets do
+		local lands = OfferMotion.FIRST + (order - 1) * OfferMotion.BETWEEN
+		table.insert(opening, {
+			at = lands,
+			run = function()
+				OfferMotion.pop(sheet.scale)
+			end,
+		})
+		table.insert(opening, {
+			at = OfferMotion.PRICE_AT,
+			run = function()
+				OfferMotion.rise(sheet.card.footScale)
+				OfferMotion.stamp(sheet.card.starScale, true)
+			end,
+		})
+		local turn = (order - 1) / #sheets * MotionSteps.WAVE
+		for at, swatch in sheet.swatches do
+			table.insert(opening, {
+				at = lands + at * SQUARE,
+				run = function()
+					swatch.BackgroundTransparency = 0
+				end,
+			})
+			table.insert(wave, {
+				at = turn + at * SQUARE,
+				run = function()
+					OfferMotion.gleam(swatch, sheet.colors[at])
+				end,
+			})
+		end
 	end
+	OfferMotion.play(row, { opening = opening, wave = wave }, {
+		page = function()
+			return if isShown() then "Palettes" else nil
+		end,
+		isSeen = function()
+			return OfferMotion.isIn(row, panel)
+		end,
+		ready = function()
+			for _, sheet in sheets do
+				sheet.scale.Scale, sheet.card.footScale.Scale, sheet.card.starScale.Scale = 0, 0, 0
+				for _, swatch in sheet.swatches do
+					swatch.BackgroundTransparency = 1
+				end
+			end
+		end,
+	})
+end
+
+type Stamp = { card: OfferCard.Offer, scale: UIScale }
+
+-- Each card's picture slams down, such as the "2x" of a boost. Then they take turns to beat. `name` says which row it is.
+local function animateStamps(row: Frame, panel: ScrollingFrame, stamps: { Stamp }, name: string, isShown: () -> boolean)
+	local opening: { MotionSteps.Step } = {}
+	local wave: { MotionSteps.Step } = {}
+	for order, stamp in stamps do
+		table.insert(opening, {
+			at = OfferMotion.FIRST + (order - 1) * OfferMotion.BETWEEN,
+			run = function()
+				OfferMotion.stamp(stamp.scale)
+			end,
+		})
+		table.insert(opening, {
+			at = OfferMotion.PRICE_AT,
+			run = function()
+				OfferMotion.rise(stamp.card.footScale)
+				OfferMotion.stamp(stamp.card.starScale, true)
+			end,
+		})
+		table.insert(wave, {
+			at = (order - 1) / #stamps * MotionSteps.WAVE,
+			run = function()
+				OfferMotion.beatTwice(stamp.scale, BOOST_BEAT)
+			end,
+		})
+	end
+	OfferMotion.play(row, { opening = opening, wave = wave }, {
+		page = function()
+			return if isShown() then name else nil
+		end,
+		isSeen = function()
+			return OfferMotion.isIn(row, panel)
+		end,
+		ready = function()
+			for _, stamp in stamps do
+				stamp.scale.Scale, stamp.card.footScale.Scale, stamp.card.starScale.Scale = 0, 0, 0
+			end
+		end,
+	})
 end
 
 function ExtrasScreen.start()
@@ -108,12 +216,40 @@ function ExtrasScreen.start()
 		end)
 		busy = false
 	end
-	-- The price at a card's foot. Without a product it isn't for sale yet.
-	local function showPrice(card: OfferCard.Offer, kind: Products.Kind, id: string): boolean
+	local function priceOf(kind: Products.Kind, id: string): string?
 		local offer = Products.offers(kind, id)[1]
 		local robux = offer and RobuxPrices.get(offer.product)
+		return if robux then UiText.number(robux) else nil
+	end
+	local page = LookPage.create(menu, 100, function(id)
+		ask("Look", id)
+	end)
+	-- The page whose cards show, unless a look's own page covers them.
+	local at = "Small items"
+	local function isAt(name: string): () -> boolean
+		return function()
+			return menu.isShown() and page.look() == nil and at == name
+		end
+	end
+	local function has(key: string): boolean
+		return player:GetAttribute(key) ~= nil
+	end
+
+	local tabs = Ui.tabs(menu.window.body, PAGES)
+	local note = Ui.label(menu.window.body, "", 14)
+	note.AnchorPoint = Vector2.new(1, 0)
+	note.Position = UDim2.new(1, -10, 0, 6)
+	note.Size = UDim2.new(0.4, 0, 0, Ui.TABS_HEIGHT - 12)
+	note.TextXAlignment = Enum.TextXAlignment.Right
+	note.TextWrapped = false
+	note.TextTruncate = Enum.TextTruncate.AtEnd
+	panel.Position = UDim2.fromOffset(0, Ui.TABS_HEIGHT)
+	panel.Size = UDim2.new(1, 0, 1, -Ui.TABS_HEIGHT)
+	-- The price at a card's foot. Without a product it isn't for sale yet.
+	local function showPrice(card: OfferCard.Offer, kind: Products.Kind, id: string): boolean
+		local robux = priceOf(kind, id)
 		if robux then
-			card.setPrice(UiText.number(robux), "Robux")
+			card.setPrice(robux, "Robux")
 		else
 			card.setWords("SOON", false)
 		end
@@ -121,36 +257,173 @@ function ExtrasScreen.start()
 	end
 
 	local starterTitle = Ui.section(panel, "Starter pack: once for each pilot", 1)
-	local starterRow, starter = StarterCard.create(panel, 2)
+	local starterRow, starter = StarterCard.create(panel, 2, isAt(STARTER))
 	starter.button.Activated:Connect(function()
 		ask("StarterPack", "")
 	end)
 
-	Ui.section(panel, "Server boosts: double match rewards for everyone here", 3)
-	local boostRow = addRow(panel, 4)
+	-- A card with its picture, for a row whose pictures slam down.
+	local function addStamp(
+		row: Frame,
+		stamps: { Stamp },
+		tint: OfferCard.Tint,
+		name: string,
+		pressed: () -> ()
+	): (OfferCard.Offer, Frame)
+		local card = OfferCard.create(row, #stamps + 1)
+		card.paint(tint)
+		card.name.Text = string.upper(name)
+		local art = OfferArt.place(card.view)
+		table.insert(stamps, { card = card, scale = OfferMotion.scale(art) })
+		card.button.Activated:Connect(function()
+			pressed()
+		end)
+		return card, art
+	end
+
+	-- The palette and the finish are the next ones the player doesn't have yet.
+	local function nextPalette(): Paint.Pack?
+		for _, pack in Paint.packs do
+			if not pack.limited and not pack.season and not has(`Palette{pack.id}`) then
+				return pack
+			end
+		end
+		return nil
+	end
+	local function nextFinish(): string?
+		for order = Paint.FREE_FINISHES + 1, #Paint.FINISHES do
+			if not has(`Finish{Paint.FINISHES[order]}`) then
+				return Paint.FINISHES[order]
+			end
+		end
+		return nil
+	end
+	local smallRow = addRow(panel, 3)
+	local smallStamps: { Stamp } = {}
+	local palette, paletteArt = addStamp(smallRow, smallStamps, "Teal", "Palette", function()
+		local pack = nextPalette()
+		if pack then
+			ask("Palette", pack.id)
+		end
+	end)
+	local paletteSheet = OfferArt.place(paletteArt)
+	local drawnPalette: string? = nil
+	local finish, finishArt = addStamp(smallRow, smallStamps, "Steel", "Finish", function()
+		local id = nextFinish()
+		if id then
+			ask("Finish", id)
+		end
+	end)
+	local finishSheet = OfferArt.place(finishArt)
+	local drawnFinish: string? = nil
+	local banner, bannerArt = addStamp(smallRow, smallStamps, "Red", "Wreck banner", function()
+		if not has("BannerWreck") then
+			ask("Banner", "Wreck")
+		end
+	end)
+	OfferArt.banner(bannerArt)
+	banner.setDetail("Shown when you wreck", true)
+	local overtime, overtimeArt = addStamp(smallRow, smallStamps, "Gold", "Overtime", function()
+		ask("Overtime", "")
+	end)
+	OfferArt.overtime(overtimeArt)
+	local slot, slotArt = addStamp(smallRow, smallStamps, "Blue", "Mech slot", function()
+		ask("MechSlot", "")
+	end)
+	OfferArt.slot(slotArt)
+	slot.setDetail("Save one more mech", true)
+	animateStamps(smallRow, panel, smallStamps, "Small items", isAt("Small items"))
+
+	local packRow = addRow(panel, 4)
+	local packStamps: { Stamp } = {}
+	local packs: { [string]: OfferCard.Offer } = {}
+	local packStages: { [string]: LookStage.Stage } = {}
+	local levelsLeft: TextLabel? = nil
+	for _, pack in Packs.list do
+		local card, art = addStamp(packRow, packStamps, PACK_TINTS[pack.id], pack.name, function()
+			ask("Pack", pack.id)
+		end)
+		packs[pack.id] = card
+		card.setDetail(PACK_LINES[pack.id], true)
+		-- Three lines stand below the picture.
+		card.view.Size -= UDim2.fromScale(0, 0.24)
+		if pack.id == "Welder" then
+			local kit: { Paint.Pack } = {}
+			local sheet = ""
+			for _, content in Packs.contents(pack.id, 0) do
+				sheet = if content.kind == "Finish" then content.id else sheet
+				for _, colors in Paint.packs do
+					if content.kind == "Palette" and colors.id == content.id then
+						table.insert(kit, colors)
+					end
+				end
+			end
+			OfferArt.kit(art, kit, sheet)
+		elseif pack.id == "Looks" then
+			for order, look in Looks.list do
+				local view = Instance.new("ViewportFrame")
+				view.AnchorPoint = Vector2.new(0.5, 0.5)
+				view.Position = LOOK_PLACES[order]
+				view.Size = LOOK_SIZE
+				view.BackgroundTransparency = 1
+				view.Ambient = card.view.Ambient
+				view.LightColor = card.view.LightColor
+				view.Parent = art
+				packStages[look.id] = LookStage.create(view)
+			end
+		elseif pack.id == "SeasonStart" then
+			OfferArt.levels(art, `+{Packs.SEASON_START_LEVELS}`)
+		else
+			levelsLeft = OfferArt.levels(art, tostring(Season.LEVELS))
+		end
+	end
+	animateStamps(packRow, panel, packStamps, "Packs", isAt("Packs"))
+
+	-- Looks only show once their pieces are in the place.
+	local lookTitle = Ui.section(panel, "Mech looks: colors and effects for your whole mech", 5)
+	local lookRow = addRow(panel, 6)
+	local looks: { [string]: { card: OfferCard.Offer, stage: LookStage.Stage } } = {}
+	for order, look in Looks.list do
+		local card = OfferCard.create(lookRow, order)
+		card.paint("Teal")
+		card.name.Text = string.upper(look.name)
+		looks[look.id] = { card = card, stage = LookStage.create(card.view) }
+		card.button.Activated:Connect(function()
+			page.open(look)
+		end)
+	end
+
+	local boostTitle = Ui.section(panel, "Server boosts: double match rewards for everyone here", 7)
+	local boostRow = addRow(panel, 8)
 	local boosts: { [ServerBoost.Kind]: OfferCard.Offer } = {}
+	local stamps: { Stamp } = {}
 	for order, kind in ServerBoost.KINDS do
 		local card = OfferCard.create(boostRow, order)
 		boosts[kind] = card
 		card.paint(BOOST_TINTS[kind])
 		card.name.Text = `SERVER {string.upper(kind)}`
 		local big = BuyButton.letters(card.view, 24, INK)
+		big.AnchorPoint = Vector2.new(0.5, 0.5)
+		big.Position = UDim2.fromScale(0.5, 0.425)
 		big.Size = UDim2.fromScale(1, 0.85)
 		big.TextScaled = true
 		big.Text = `{ServerBoost.MULTIPLIER}x`
+		stamps[order] = { card = card, scale = OfferMotion.scale(big) }
 		card.button.Activated:Connect(function()
 			ask("ServerBoost", kind)
 		end)
 	end
+	animateStamps(boostRow, panel, stamps, "Boosts", isAt("Boosts"))
 
-	Ui.section(
+	local paletteTitle = Ui.section(
 		panel,
 		`Limited palettes: {LimitedStock.COPIES} numbered copies of each, one per player, never sold again`,
-		5
+		9
 	)
-	local paletteRow = addRow(panel, 6)
+	local paletteRow = addRow(panel, 10)
 	local palettes: { [string]: OfferCard.Offer } = {}
 	local limited: { Paint.Pack } = {}
+	local sheets: { Sheet } = {}
 	for order, pack in Paint.packs do
 		if not pack.limited then
 			continue
@@ -159,7 +432,13 @@ function ExtrasScreen.start()
 		local card = OfferCard.create(paletteRow, order)
 		palettes[pack.id] = card
 		card.name.Text = string.upper(pack.name)
-		addSwatches(card.view, pack)
+		local sheet, swatches = OfferArt.palette(card.view, pack)
+		local scale = OfferMotion.scale(sheet)
+		local colors: { Color3 } = {}
+		for number, swatch in swatches do
+			colors[number] = swatch.BackgroundColor3
+		end
+		table.insert(sheets, { card = card, scale = scale, swatches = swatches, colors = colors })
 		card.button.Activated:Connect(function()
 			if player:GetAttribute(`Palette{pack.id}`) ~= nil then
 				menu.hide()
@@ -169,13 +448,150 @@ function ExtrasScreen.start()
 			end
 		end)
 	end
+	animatePalettes(paletteRow, panel, sheets, isAt("Looks"))
+
+	local function showSmall()
+		local pack = nextPalette()
+		if pack and drawnPalette ~= pack.id then
+			drawnPalette = pack.id
+			paletteSheet:ClearAllChildren()
+			OfferArt.palette(paletteSheet, pack)
+		end
+		if pack then
+			palette.setDetail(`{pack.name}: {#pack.colors} colors`, true)
+			showPrice(palette, "Palette", pack.id)
+		else
+			palette.setDetail("You have them all", true)
+			palette.setWords("YOURS", false)
+		end
+		local id = nextFinish()
+		if id and drawnFinish ~= id then
+			drawnFinish = id
+			finishSheet:ClearAllChildren()
+			OfferArt.finish(finishSheet, id)
+		end
+		if id then
+			finish.setDetail(`{id} finish`, true)
+			showPrice(finish, "Finish", id)
+		else
+			finish.setDetail("You have them all", true)
+			finish.setWords("YOURS", false)
+		end
+		if has("BannerWreck") then
+			banner.setWords("YOURS", false)
+		else
+			showPrice(banner, "Banner", "Wreck")
+		end
+		local fights = player:GetAttribute(Overtime.KEY)
+		overtime.setDetail(
+			if type(fights) == "number" and fights > 0
+				then `{fights} left. Adds {Overtime.FIGHTS} fights`
+				else `2x match Scrap, {Overtime.FIGHTS} fights`,
+			true
+		)
+		showPrice(overtime, "Overtime", "")
+		showPrice(slot, "MechSlot", "")
+	end
+
+	-- What one product with exactly this count costs now.
+	local function priceFor(kind: Products.Kind, id: string, count: number): number?
+		for _, offer in Products.offers(kind, id) do
+			if offer.count == count then
+				return RobuxPrices.get(offer.product)
+			end
+		end
+		return nil
+	end
+	local function owns(content: Packs.Content): boolean
+		local isOnce = content.kind == "Palette" or content.kind == "Finish" or content.kind == "Look"
+		return isOnce and has(content.kind .. content.id)
+	end
+	local function showPacks(now: number)
+		local level = player:GetAttribute("SeasonLevel")
+		local reached = if type(level) == "number" then level else 0
+		local left = math.max(Season.LEVELS - reached, 0)
+		if levelsLeft then
+			levelsLeft.Text = tostring(left)
+		end
+		local canSeason = Season.isSold(now // 86400)
+		for id, card in packs do
+			local contents = Packs.contents(id, reached)
+			local isSeason = id == "SeasonStart" or id == "WholeSeason"
+			local isYours = (id == "Welder" and has("PackWelder"))
+				or (id == "Looks" and (owns(contents[1]) or owns(contents[2])))
+			local words: string? = nil
+			if isYours then
+				words = "YOURS"
+			elseif isSeason and not canSeason then
+				words = "SOON"
+			elseif isSeason and player:GetAttribute("SeasonPass") == true then
+				words = "YOU HAVE THE PASS"
+			elseif isSeason and not Packs.fits(id, reached) then
+				words = "NEXT SEASON"
+			end
+			local saving: number? = nil
+			if words then
+				card.setWords(words, false)
+			elseif showPrice(card, "Pack", id) then
+				local price = priceFor("Pack", id, 1)
+				saving = if price then Packs.saving(price, contents, owns, priceFor) else nil
+			end
+			card.setSticker("SAVE", if saving then `{saving}%` else nil)
+		end
+	end
+	-- Both looks need their pieces in the place, like each one alone.
+	local function countPacks(): number
+		local canWear = true
+		for _, look in Looks.list do
+			canWear = canWear and MechLooks.pieces(look.id) ~= nil
+		end
+		packs.Looks.button.Visible = canWear
+		return if canWear then #Packs.list else #Packs.list - 1
+	end
 
 	local function refresh()
 		if menu.isShown() then
 			local now = os.time()
-			local hasPack = player:GetAttribute("StarterPack") ~= nil
-			starterTitle.Visible = not hasPack
-			starterRow.Visible = not hasPack
+			local hasPack = has("StarterPack")
+			local home = page.look() == nil
+			if hasPack and at == STARTER then
+				at = "Small items"
+			end
+			tabs[STARTER].Visible = not hasPack
+			local isStarter, isLooks, isBoosts = home and at == STARTER, home and at == "Looks", home and at == "Boosts"
+			for name, tab in tabs do
+				Ui.pickTab(tab, name == at)
+			end
+			note.Text = NOTES[at]
+			-- On an upright phone the tabs need the whole width.
+			note.Visible = home and TvScale.size(menu.window.body).X >= NOTE_FROM
+			-- In a low list the card says it itself, so its price stays in view.
+			starterTitle.Visible = isStarter and not OfferFit.isLow(panel.AbsoluteWindowSize.Y / TvScale.now())
+			starterRow.Visible = isStarter
+			packRow.Visible = home and at == "Packs"
+			smallRow.Visible = home and at == "Small items"
+			boostTitle.Visible, boostRow.Visible = isBoosts, isBoosts
+			paletteTitle.Visible, paletteRow.Visible = isLooks, isLooks
+			showSmall()
+			showPacks(now)
+			local ready = 0
+			for id, each in looks do
+				local isReady = MechLooks.pieces(id) ~= nil
+				ready += if isReady then 1 else 0
+				each.card.button.Visible = isReady
+				if player:GetAttribute(Looks.key(id)) ~= nil then
+					local isWorn = player:GetAttribute(Looks.WORN) == Looks.byId[id].number
+					each.card.setWords(if isWorn then "WORN" else "YOURS", true)
+				else
+					showPrice(each.card, "Look", id)
+				end
+			end
+			lookTitle.Visible = isLooks and ready > 0
+			lookRow.Visible = isLooks and ready > 0
+			fitRow(lookRow, ready, panel.AbsoluteWindowSize.Y / TvScale.now(), true)
+			local open = page.look()
+			page.refresh(if open then priceOf("Look", open.id) else nil)
+			menu.close.Text = if home then "CLOSE" else "BACK"
 			showPrice(starter, "StarterPack", "")
 			for kind, card in boosts do
 				local ends = ReplicatedStorage:GetAttribute(ServerBoost.attribute(kind))
@@ -213,18 +629,61 @@ function ExtrasScreen.start()
 					)
 				end
 			end
-			fitRow(boostRow, #ServerBoost.KINDS)
-			fitRow(paletteRow, #limited)
+			local visible = panel.AbsoluteWindowSize.Y / TvScale.now()
+			fitRow(smallRow, #smallStamps, visible, false)
+			fitRow(packRow, countPacks(), visible, false)
+			fitRow(boostRow, #ServerBoost.KINDS, visible, true)
+			fitRow(paletteRow, #limited, visible, true)
 		end
 		menu.update(true, true)
 	end
 
+	-- The cards show the player's own mech, as it is now.
+	local function loadStages()
+		if at ~= "Packs" and at ~= "Looks" then
+			return
+		end
+		local shown = at
+		local build = LookPage.load()
+		if not build then
+			return
+		end
+		for _, look in Looks.list do
+			local stage = if shown == "Packs" then packStages[look.id] else looks[look.id].stage
+			if MechLooks.pieces(look.id) then
+				stage.show(build, look)
+			end
+		end
+	end
+	local function go(name: string)
+		at = name
+		page.open(nil)
+		panel.CanvasPosition = Vector2.zero
+		refresh()
+		task.spawn(loadStages)
+	end
+	for name, tab in tabs do
+		tab.Activated:Connect(function()
+			go(name)
+		end)
+	end
 	HangarMenu.addTab(menu, "Extras", function()
 		menu.show()
-		refresh()
+		-- The starter pack is the best offer until the player has it.
+		go(if has("StarterPack") then "Small items" else STARTER)
 	end)
-	menu.close.Activated:Connect(function()
-		menu.hide()
+	Pad.onBack(menu.close, function()
+		if page.look() then
+			page.open(nil)
+			refresh()
+		else
+			menu.hide()
+		end
+	end)
+	RunService.PreRender:Connect(function(passed)
+		if menu.isShown() then
+			page.step(passed)
+		end
 	end)
 	while true do
 		refresh()

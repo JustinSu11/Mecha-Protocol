@@ -12,6 +12,7 @@ local MechLayout = require(Shared:WaitForChild("MechLayout"))
 local Paint = require(Shared:WaitForChild("Paint"))
 local PartBlock = require(Shared:WaitForChild("PartBlock"))
 local PartAuras = require(script.Parent:WaitForChild("PartAuras"))
+local ShowpiecePlayer = require(script.Parent:WaitForChild("ShowpiecePlayer"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local BuilderStage = {}
@@ -94,7 +95,8 @@ local function makeBlock(
 	burns: boolean?
 ): (BasePart, boolean)
 	local block = PartBlock.create(id, index, frame, coat, finish)
-	local hasAura = burns == true and PartAuras.dress(block, SCALE ~= 1 or GuiService.ReducedMotionEnabled)
+	local isLight = SCALE ~= 1 or GuiService.ReducedMotionEnabled
+	local hasAura = burns == true and (ShowpiecePlayer.dress(block, isLight) or PartAuras.dress(block, isLight))
 	if SCALE ~= 1 then
 		local holder = Instance.new("Model")
 		block.Parent = holder

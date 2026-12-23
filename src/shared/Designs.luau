@@ -1,6 +1,6 @@
 --!strict
 -- The second and further designs of a part. All designs of a part have the same type, grade, style and stats: only the
--- name, the model and the set differ. Justin asked on 2026-12-22 for several designs in each grade.
+-- name, the model and the set differ, and for a few the side they join with. Justin asked on 2026-12-22 for several designs in each grade.
 --
 -- How to add one, in the pull request that brings its mesh IDs:
 -- 1. Take the ID of the first design, such as ColossusCannon, and add 2 or 3: ColossusCannon2. That is the name of its
@@ -11,22 +11,11 @@
 -- remove a design or change the order.
 local Designs = {}
 
-export type Design = { name: string, set: string? }
+-- `mount` is for a design that joins the mech with another side than the first one, because of its shape.
+export type Design = { name: string, set: string?, mount: ("Left" | "Top")? }
 
 -- For example: ColossusCannon = { { name = "Second Cannon", set = "Titan" }, { name = "Third Cannon", set = "Glacier" } },
 Designs.list = {
-	JunkFist = { { name = "Oil Drum" }, { name = "Back Hoe" } },
-	SalvageFist = { { name = "Boom Arm" }, { name = "Dig Site" } },
-	StreetFist = { { name = "Side Pipes" }, { name = "Roller Door" } },
-	RiotFist = { { name = "Tall Order" }, { name = "Night Shift" } },
-	MilitaryFist = { { name = "Breakthrough" }, { name = "Double Beam" } },
-	SiegeFist = { { name = "Watchtower" }, { name = "Drop Forge" } },
-	WarlordFist = { { name = "Ivory Hook", set = "Elephant Guard" }, { name = "Night Claw", set = "Night Raid" } },
-	ColossusFist = { { name = "Hot Rock", set = "Volcano" }, { name = "Ice Pick", set = "Glacier" } },
-	CataclysmFist = { { name = "Fire Whip", set = "Firestorm" }, { name = "Hurricane Hook", set = "Hurricane" } },
-	ExtinctionFist = { { name = "Rib Breaker", set = "Fossil" }, { name = "Harvest", set = "Reaper" } },
-	GodFist = { { name = "Wing Beat", set = "Heaven's Gate" }, { name = "High Noon", set = "Sunrise" } },
-	ForbiddenFist = { { name = "Night Terror", set = "Nightmare" }, { name = "Gravity Well", set = "Event Horizon" } },
 	JunkQuadLeg = { { name = "Radiator Leg" }, { name = "Boiler Leg" } },
 	SalvageQuadLeg = { { name = "Shock Tower" }, { name = "Lattice Boom" } },
 	StreetQuadLeg = { { name = "Dumpster" }, { name = "Front Steps" } },
@@ -84,6 +73,7 @@ Designs.list = {
 	ExtinctionLeg = { { name = "Permafrost", set = "Ice Age" }, { name = "Bare Bones", set = "Reaper" } },
 	GodLeg = { { name = "Pillar of Law", set = "Sunrise" }, { name = "Gatekeeper", set = "Heaven's Gate" } },
 	ForbiddenLeg = { { name = "Last Second", set = "Zero Hour" }, { name = "Collapsed Star", set = "Event Horizon" } },
+	WarlordReverseLeg = { { name = "Royal Elephant", set = "Elephant Guard" } },
 	JunkScattergun = {
 		{ name = "Boiler Pump" },
 		{ name = "Four Drainpipes" },
@@ -132,6 +122,14 @@ Designs.list = {
 		{ name = "Second Beak", set = "Nightmare" },
 		{ name = "Broken Orbit", set = "World's End" },
 	},
+	ForbiddenEmp = { { name = "Dragonstorm", set = "Event Horizon" } },
+	ForbiddenBlink = { { name = "Absolute Zero", set = "Zero Hour" } },
+	ForbiddenShield = { { name = "The Other Side", set = "Nightmare" } },
+	-- Its book lies on top, so it joins with its side.
+	ForbiddenHoverPad = { { name = "Unwritten", set = "Forbidden Knowledge", mount = "Left" } },
+	ForbiddenWheel = { { name = "Slow Burn", set = "World's End" } },
+	ForbiddenThruster = { { name = "Dead Star", set = "Event Horizon" } },
+	ForbiddenRamPlate = { { name = "Dead Stop", set = "Zero Hour" } },
 	JunkRailgun = {
 		{ name = "Tank Shocker" },
 		{ name = "Four Pipe" },

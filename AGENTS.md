@@ -58,7 +58,7 @@ The rules for the models themselves are in [docs/DESIGN.md](docs/DESIGN.md): the
 - **The line-up.** Before a batch counts as done, render it between parts of the other agent, with the same camera, light and paint and without names. The agent that didn't make the batch says who made which. If it can tell, it says what gave it away, and that gets fixed in the model or in the kit.
 - **Both follow the same steps:** everything below applies to Claude's models too.
 
-**Read the [part direction guide](docs/references/part-direction/README.md) before you design, brief or judge a part.** It has six words for what Justin likes and turns down, the check that every part passes before Justin sees it, and the brief for a new one.
+**Read the [part direction guide](docs/references/part-direction/README.md) before you design, brief or judge a part.** It has seven words for what Justin likes and turns down, the check that every part passes before Justin sees it, and the brief for a new one.
 
 **The brief** is a request in the inbox of the agent that makes the model in [docs/HANDOFF.md](docs/HANDOFF.md), one for each model or batch of one kind. Nobody copies prompts between the agents. It says:
 
@@ -149,6 +149,7 @@ What stays on phones and at a distance is still what [docs/HANDOFF.md](docs/HAND
 - Disconnect connections and destroy instances when a mech, match or player goes away.
 - Write strict Luau. Don't use `any` or a cast to silence a type error.
 - Never commit secrets, API keys or `.ROBLOSECURITY` cookies.
+- **Everything has to work with only a controller, as on a console.** Justin asked for this on 2026-12-22. Every action gets a controller button or a button on the screen that a controller can select. A window's close button goes through `Pad.onBack` in `src/client/Pad.luau`, and a hint names its button with `src/client/KeyNames.luau`. A TV draws the screens bigger: give each new `ScreenGui` to `TvScale.fit`, and turn `AbsoluteSize` and `AbsolutePosition` into offsets with `TvScale.size` and `TvScale.at`.
 - **After changing a screen, check it:** nothing overlaps, edges and gaps line up, the right thing is on top, text is readable and not cut off on a phone, a tablet, a PC and a console, and every open, close and press uses the same few durations. Whoever can open Studio looks at it in the device emulator. If you can't, say so in the PR and ask for it in the handoff.
 
 ## Working together

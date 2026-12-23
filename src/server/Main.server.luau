@@ -3,11 +3,21 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 print(`{GameConfig.GameName} server started`)
 
+-- Before anyone can open a crate.
+if workspace:GetAttribute("HoldPartsWithoutModel") == true then
+	local HeldParts = require(ReplicatedStorage.Shared.HeldParts)
+	local PartBlock = require(ReplicatedStorage.Shared.PartBlock)
+	workspace:SetAttribute("HeldParts", HeldParts.write(PartBlock.hasModel))
+end
+
 require(script.Parent.PlayerData).start()
 -- In every place and before anything else, because Roblox counts purchases that nothing answers as handed out.
 require(script.Parent.LimitedShop).start()
 require(script.Parent.Receipts).start()
 require(script.Parent.RandomItemPolicy).start()
+require(script.Parent.PlayTime).start()
+require(script.Parent.FriendsHere).start()
+require(script.Parent.Remotes.Active).start()
 require(script.Parent.Gifts).start()
 require(script.Parent.Remotes.Hangar).start()
 require(script.Parent.Remotes.Tablet).start()
@@ -49,6 +59,7 @@ if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
 		require(script.Parent.Remotes.QuickTravel).start(yard)
 		require(script.Parent.Remotes.ElevatorPanel).start()
 		require(script.Parent.Remotes.Watch).start()
+		require(script.Parent.Remotes.Downtime).start()
 		require(script.Parent.Remotes.SquadSign).start()
 		require(script.Parent.Remotes.Admin).start()
 		require(script.Parent.Remotes.CrateOpening).start()
@@ -57,6 +68,7 @@ if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
 		require(script.Parent.Remotes.PartStore).start()
 		require(script.Parent.Remotes.MarketStall).start()
 		require(script.Parent.Remotes.WearTitle).start()
+		require(script.Parent.Remotes.WearLook).start()
 		require(script.Parent.Remotes.OrderEmotes).start()
 		require(script.Parent.Remotes.RobuxShop).start()
 		require(script.Parent.Remotes.Rig).start()

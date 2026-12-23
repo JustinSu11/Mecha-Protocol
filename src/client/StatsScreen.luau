@@ -10,17 +10,22 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local BuildSummary = require(Shared:WaitForChild("BuildSummary"))
 local Brackets = require(Shared:WaitForChild("Brackets"))
+local ColumnFit = require(Shared:WaitForChild("ColumnFit"))
 local EdgeColumn = require(Shared:WaitForChild("EdgeColumn"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
+local PadPick = require(Shared:WaitForChild("PadPick"))
 local PartInfo = require(Shared:WaitForChild("PartInfo"))
 local PilotStats = require(Shared:WaitForChild("PilotStats"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 local StatsLink = require(script.Parent:WaitForChild("StatsLink"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local StatsScreen = {}
 
@@ -51,6 +56,7 @@ local colors, fonts = ShopUi.colors, ShopUi.fonts
 
 -- `look` is the build as text, so the same mech isn't made again each time its numbers are read.
 type Kept = { at: number, file: PilotStats.File, look: string }
+type ListColumn = ColumnFit.Column & { name: string, read: (PilotStats.Line) -> string }
 
 -- A line of text at a fixed place that never wraps.
 local function text(parent: Instance, content: string, size: number, font: Font?): TextLabel
@@ -82,6 +88,7 @@ local function scrollPanel(parent: Instance): (Frame, ScrollingFrame)
 	panel.Active = true
 	panel.ClipsDescendants = true
 	local scroll = Instance.new("ScrollingFrame")
+	scroll.Selectable = false
 	scroll.BackgroundTransparency = 1
 	scroll.BorderSizePixel = 0
 	scroll.Size = UDim2.fromScale(1, 1)
@@ -190,7 +197,8 @@ function StatsScreen.start()
 	local render: () -> ()
 
 	local function isSmall(): boolean
-		return body.AbsoluteSize.Y + ShopUi.HEADER_HEIGHT < SHORT or body.AbsoluteSize.X < NARROW
+		local size = TvScale.size(body)
+		return size.Y + ShopUi.HEADER_HEIGHT < SHORT or size.X < NARROW
 	end
 	local function pick(big: number, small: number): number
 		return if isSmall() then small else big
@@ -483,7 +491,7 @@ function StatsScreen.start()
 	-- Everyone in this server. Returns how tall the panel is.
 	local function drawList(room: number, width: number): number
 		local pad = pick(14, 9)
-		local columns = {
+		local columns: { ListColumn } = {
 			{
 				name = "LEVEL",
 				wide = pick(70, 46),
@@ -494,6 +502,7 @@ function StatsScreen.start()
 			{
 				name = "WINS",
 				wide = pick(70, 46),
+				drop = 2,
 				read = function(line: PilotStats.Line): string
 					return UiText.number(line.sheet.wins)
 				end,
@@ -501,6 +510,7 @@ function StatsScreen.start()
 			{
 				name = "DESTROYED",
 				wide = pick(100, 76),
+				drop = 1,
 				read = function(line: PilotStats.Line): string
 					return UiText.number(line.sheet.kills)
 				end,
@@ -508,6 +518,7 @@ function StatsScreen.start()
 			{
 				name = "K/D",
 				wide = pick(70, 44),
+				drop = 3,
 				read = function(line: PilotStats.Line): string
 					return PilotStats.ratio(line.sheet)
 				end,
@@ -520,13 +531,11 @@ function StatsScreen.start()
 				end,
 			},
 		}
-		-- Small phones have no room for every number, and an upright one for even fewer.
-		if width < 400 then
-			columns = { columns[1], columns[5] }
-		elseif width < 480 then
-			columns = { columns[1], columns[3], columns[5] }
-		end
 		local seeWide = pick(92, 59)
+		local faceSize = pick(34, 26)
+		local nameAt, buttonRoom, gap = pad + faceSize + pick(12, 8), pad + seeWide + pick(14, 7), pick(8, 5)
+		-- A narrow window has no room for every number, and the names come first.
+		columns = ColumnFit.keep(columns, width - nameAt - buttonRoom, pick(110, 90), gap)
 		local head = ShopUi.tape(listPanel, pick(30, 24))
 		-- Writes one line of cells, from the right. Returns where the free room at the left ends.
 		local function cells(
@@ -536,14 +545,14 @@ function StatsScreen.start()
 			font: Font,
 			color: Color3
 		): number
-			local right = pad + seeWide + pick(14, 7)
+			local right = buttonRoom
 			for at = #columns, 1, -1 do
 				local label = text(parent, read(at), size, font)
 				label.TextColor3 = color
 				label.AnchorPoint = Vector2.new(1, 0)
 				label.Position, label.Size = UDim2.new(1, -right, 0, 0), UDim2.new(0, columns[at].wide, 1, 0)
 				label.TextXAlignment = Enum.TextXAlignment.Right
-				right += columns[at].wide + pick(8, 5)
+				right += columns[at].wide + gap
 			end
 			return right
 		end
@@ -559,6 +568,7 @@ function StatsScreen.start()
 		local tall = math.max(#rows, 1) * rowTall
 		local shown = math.min(tall, room - headTall)
 		local list = Instance.new("ScrollingFrame")
+		list.Selectable = false
 		list.Name = "List"
 		list.BackgroundTransparency = 1
 		list.BorderSizePixel = 0
@@ -589,13 +599,11 @@ function StatsScreen.start()
 			local right = cells(row, function(column)
 				return columns[column].read(line)
 			end, pick(17, 13), fonts.number, ink)
-			local size = pick(34, 26)
-			face(row, line.id, line.name, pad, UDim.new(0.5, 0), size)
-			local x = pad + size + pick(12, 8)
+			face(row, line.id, line.name, pad, UDim.new(0.5, 0), faceSize)
 			local name =
 				text(row, withClan(line.name, line.clan, if isMe then TAG_ON_WHITE else TAG_COLOR), pick(17, 13))
 			name.TextColor3 = ink
-			name.Position, name.Size = UDim2.fromOffset(x, 0), UDim2.new(1, -x - right, 1, 0)
+			name.Position, name.Size = UDim2.fromOffset(nameAt, 0), UDim2.new(1, -nameAt - right, 1, 0)
 			if isMe then
 				local you = text(row, "YOU", pick(14, 11), fonts.title)
 				you.TextColor3 = ink
@@ -637,7 +645,7 @@ function StatsScreen.start()
 		for name, button in tabs do
 			ShopUi.pickTab(button, name == tab)
 		end
-		local size = body.AbsoluteSize
+		local size = TvScale.size(body)
 		local isUpright = size.X < size.Y
 		local isList = tab == HERE and not seen
 		local margin, top = pick(16, 8), pick(14, 8)
@@ -718,10 +726,12 @@ function StatsScreen.start()
 	end
 	for at, name in TABS do
 		local button = tabs[name]
-		if UserInputService.KeyboardEnabled then
-			button.Text = `{name} [{at}]`
-			button.Size += UDim2.fromOffset(22, 0)
-		end
+		local size = button.Size
+		KeyNames.follow(button, function()
+			local onKeys = KeyNames.onKeys()
+			button.Text = if onKeys then `{name} [{at}]` else name
+			button.Size = if onKeys then size + UDim2.fromOffset(22, 0) else size
+		end)
 		button.Activated:Connect(function()
 			open(name)
 		end)
@@ -732,10 +742,13 @@ function StatsScreen.start()
 			open(TABS[at])
 		end
 	end)
+	Pad.tabs(menu.window.frame, function(step)
+		open(TABS[PadPick.step(table.find(TABS, tab) or 1, step, #TABS)])
+	end)
 	menu.toggle.Activated:Connect(function()
 		open(MINE)
 	end)
-	menu.close.Activated:Connect(function()
+	Pad.onBack(menu.close, function()
 		menu.hide()
 	end)
 	back.Activated:Connect(function()

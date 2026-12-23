@@ -1,6 +1,7 @@
 --!strict
 -- The shop's Parts tab, and the button that opens the shop. One row of filters, then
 -- the cards of the parts. Pick one to buy or sell it.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -15,11 +16,13 @@ local StatBars = require(Shared:WaitForChild("StatBars"))
 local StoreList = require(Shared:WaitForChild("StoreList"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local StoreScreen = {}
 
@@ -90,6 +93,7 @@ function StoreScreen.start()
 	local sellButton = Ui.button(panel, "", 21)
 	-- The front page.
 	local filters = Instance.new("ScrollingFrame")
+	filters.Selectable = false
 	filters.Name = "Filters"
 	filters.Size = UDim2.new(1, 0, 0, ROW_HEIGHT)
 	filters.BackgroundTransparency = 1
@@ -150,7 +154,7 @@ function StoreScreen.start()
 			end
 			lines[1] = UiText.colored(lines[1], hex)
 			table.insert(lines, 1, `<font size="24"><b>{UiText.colored(string.upper(part.name), hex)}</b></font>`)
-			table.insert(lines, `<b>You have {have}</b>, {spare} spare.`)
+			table.insert(lines, `<b>You have {have}</b> ({spare} spare)`)
 			if message ~= "" then
 				table.insert(lines, `<b>{UiText.colored(message, Ui.colors.hazard:ToHex())}</b>`)
 			end
@@ -184,7 +188,7 @@ function StoreScreen.start()
 		buyButton.Visible = not isHome
 		sellButton.Visible = id ~= nil and spare > 0 and PartPrices.sell(id) ~= nil
 		filters.Visible, cardGrid.Visible, gradeGrid.Visible = isHome, isHome, isHome and isChoosing
-		local isNarrow = panel.AbsoluteSize.X < NARROW
+		local isNarrow = TvScale.size(panel).X < NARROW
 		fitChip(
 			gradeButton,
 			`Grade: {if grade then Grades.names[grade] else ANY} {if isChoosing then "▲" else "▼"}`,
@@ -204,7 +208,8 @@ function StoreScreen.start()
 		end
 		local shows = isHome and menu.isShown()
 		-- More cards once the end of the list is less than a screen away.
-		local left = panel.AbsoluteCanvasSize.Y - panel.CanvasPosition.Y - panel.AbsoluteSize.Y
+		local scrolled = panel.CanvasPosition.Y * TvScale.now()
+		local left = panel.AbsoluteCanvasSize.Y - scrolled - panel.AbsoluteSize.Y
 		if shows and left < panel.AbsoluteSize.Y and #cards >= math.min(listed, #ids) then
 			listed = math.min(listed + MORE_CARDS, #ids)
 		end
@@ -274,6 +279,12 @@ function StoreScreen.start()
 		have, spare, message = 0, 0, ""
 		panel.CanvasPosition = Vector2.zero
 		ask("look", id)
+		-- With a keyboard or a controller, Roblox would select the lowest button and scroll the part's name away.
+		if GuiService.SelectedObject and picked == id then
+			GuiService.SelectedObject = buyButton
+			task.wait()
+			panel.CanvasPosition = Vector2.zero
+		end
 	end
 	-- Starts the list over with what passes the filters now.
 	local function filter()
@@ -343,7 +354,7 @@ function StoreScreen.start()
 		HangarMenu.open("Featured")
 	end)
 	HangarMenu.addTab(menu, "Parts", open)
-	menu.close.Activated:Connect(function()
+	Pad.onBack(menu.close, function()
 		if picked then
 			picked = nil
 		else

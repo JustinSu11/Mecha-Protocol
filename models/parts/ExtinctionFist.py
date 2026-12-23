@@ -5,14 +5,15 @@ Justin approved the preview on 2026-12-22. Made from scratch together with its e
 import math
 
 from kit.kit import Part, box, frame
-from kit.punch import merge
-from kit.scratch import between, burn, glowing_rock, rock, wander
+from kit.scratch import between, burn, glowing_rock, merge, rock, wander
 from kit.shell import SQUARE, shell
 from mathutils import Matrix, Vector
 
 GRADE = "Extinction"
 COLORS = ("#4f4a47", "#857d74", "#a5672f", "#15161a", "#332c29")
-GLOW = "#ffb070"
+GLOW = "#ff9c84"
+# How many triangles the model has that every mech carries. The whole one shows up close.
+PLAIN = 9000
 
 X, Y = (1, 0, 0), (0, 1, 0)
 SHOULDER, ELBOW, WRIST = (
@@ -182,7 +183,7 @@ def heat(point):
     return between(1.5, 16.5, (INSIDE @ point).z + wander(point, 0.2) * 6 - 3)
 
 
-def light(point):
+def cracks(point):
     """Cracks that get wider toward the front of the fist, until almost all of it glows."""
     warm = heat(point)
     wide = (0.02 + 0.03 * warm + 0.12 * warm**4) * between(0, 0.12, warm) - 0.004
@@ -190,11 +191,11 @@ def light(point):
     return wide - way, wide + way
 
 
-def shade(point):
+def shade(point, _facing=None):
     """The cracks are dim at the wrist and brightest in the middle of the front."""
     if (INSIDE @ point).z < -1:
         return 0.5, 0.35, 0.25
-    deep = max(0, min(light(point))) / (0.03 + 0.12 * heat(point) ** 3)
+    deep = max(0, min(cracks(point))) / (0.03 + 0.12 * heat(point) ** 3)
     much = 0.06 + 0.94 * between(0.08, 0.92, heat(point)) * between(-0.4, 0.7, deep)
     # What is dim is also redder.
     return much, much * (0.6 + 0.4 * much), much * (0.4 + 0.6 * much)
@@ -216,7 +217,7 @@ def hand(p):
         (9.6, 7.8, 7.6),
         4,
         4,
-        light,
+        cracks,
     )
     for s in (1, -1):
         back = [h @ Vector(q) for q in ((s * 3.2, 5.0, 1.4), (s * 4.2, 8.6, 5.0), (s * 4.2, 8.9, 9.0))]
@@ -294,7 +295,7 @@ def hand(p):
         p,
         ("Primary", "Secondary", "Accent", "Hardware"),
         "Glow",
-        light,
+        cracks,
         lambda point: heat(point) > 0.02,
         1.0,
     )

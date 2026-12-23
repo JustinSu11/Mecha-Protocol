@@ -2,6 +2,7 @@
 -- Knows who may buy random items. Some countries don't allow it, and Roblox says who that applies to.
 local Players = game:GetService("Players")
 local PolicyService = game:GetService("PolicyService")
+local Tracking = require(script.Parent.Tracking)
 
 local RandomItemPolicy = {}
 
@@ -36,6 +37,7 @@ function RandomItemPolicy.start()
 				allowed[player] = policy.ArePaidRandomItemsRestricted == false
 				-- The crate screen hides its prices from everyone else.
 				player:SetAttribute("CanBuyCrates", allowed[player])
+				Tracking.event(player, "CrateRules", 1, if allowed[player] then "Allowed" else "Restricted")
 				return
 			end
 			warn(`Checking the policy for {player.UserId} failed: {policy}`)
@@ -44,6 +46,7 @@ function RandomItemPolicy.start()
 			end
 		end
 		allowed[player] = false
+		Tracking.event(player, "CrateRules", 1, "Unknown")
 	end
 	Players.PlayerAdded:Connect(join)
 	for _, player in Players:GetPlayers() do

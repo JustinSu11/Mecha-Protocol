@@ -29,6 +29,8 @@ HUB = 2.61  # radius of the ring around the hub of every weapon's bearing and cl
 # The pieces of a leg, which bend apart in the game: `Primary.Shin` is the shin's mesh in the Primary channel.
 LEG = ("Thigh", "Shin", "Foot")
 ARM = ("Upper", "Fore", "Hand")  # the same for a punching arm
+# The pieces that a scene of the game moves (src/shared/CalmScenes.luau), so they don't roll like wheels.
+LOOSE = ("HaloA", "HaloB", "LawA", "LawB", "LampA", "LampB")
 CREASE = math.radians(32)  # sharper edges stay hard, the rest is shaded smooth
 
 
@@ -97,6 +99,8 @@ class Part:
         self.rays, self.keeps = 1200, 1.0
         # How wide the soft edge on all painted armor is, in studs. Its big faces stay flat.
         self.bevel = 0
+        # Meshes that keep their raw edges, such as `Secondary.Shin` when it is rock.
+        self.raw = ()
 
     @contextmanager
     def group(self, name):
@@ -425,7 +429,7 @@ class Part:
         piece of a leg only counts itself as cover, because the others bend away."""
         self.random.seed(7)
         removed = 0
-        for ending in ("", *(f".{name}" for name in LEG + ARM)):
+        for ending in ("", *(f".{name}" for name in (*LEG, *ARM))):
             everything = [(c, self.mesh[c + ending]) for c in CHANNELS if c + ending in self.mesh]
             if not any(bm.faces for _, bm in everything):
                 continue
@@ -504,7 +508,7 @@ class Part:
             o = bpy.data.objects.new(channel, mesh)
             bpy.context.scene.collection.objects.link(o)
             made.append(o)
-            if self.bevel and channel.split(".")[0] in ("Primary", "Secondary", "Accent"):
+            if self.bevel and channel not in self.raw and channel.split(".")[0] in ("Primary", "Secondary", "Accent"):
                 soft = o.modifiers.new("Soft", "BEVEL")
                 soft.width, soft.segments, soft.harden_normals = self.bevel, 2, True
                 soft.limit_method, soft.angle_limit = "ANGLE", math.radians(28)

@@ -93,7 +93,7 @@ def plating(p, grade, points, sizes, out, lift=2.0, side=(0, 1, 0), section=SECT
     return place
 
 
-def chips(p, count, seed=1, channel="Primary", size=1.0):
+def chips(p, count, seed=1, channel="Primary", size=1.0, into="Detail"):
     """Bare metal where the paint is gone: uneven flakes and scratches on the shells that are there so far, most of them on edges."""
     bm, dice = p.mesh[channel], random.Random(seed)
     if not count or not bm.faces:
@@ -126,4 +126,4 @@ def chips(p, count, seed=1, channel="Primary", size=1.0):
             high.append(at + normal * 0.035)
         flakes.append([low, high])
     for rings in flakes:
-        p.loft("Detail", FLAT, rings)
+        p.loft(into, FLAT, rings)

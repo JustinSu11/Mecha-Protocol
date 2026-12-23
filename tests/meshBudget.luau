@@ -66,6 +66,16 @@ assert(not passes("parts/JunkFrame.glb", "not a model"), "not a model")
 assert(not passes("parts/JunkFrame.glb", glb(1, 0)), "nothing in it")
 assert(not passes("parts/JunkFrame.glb", glb(1, 1, { images = { { uri = "a.png" } } })), "textures")
 assert(not passes("parts/JunkFrame.glb", glb(1, 1, { skins = { { joints = { 0 } } } })), "bones")
+-- Justin allowed bones on 2026-12-22, only for the showpieces that are named, and with no more meshes than other parts.
+local boned = { skins = { { joints = { 0 } } } }
+-- Mechs carry a light model without any, so only the full one has them.
+assert(passes("parts/ForbiddenEmp2Full.glb", glb(1, 6, boned)), "the lightning dragon has bones")
+assert(passes("parts/ForbiddenBlink2Full.glb", glb(1, 6, boned)), "the ice wolf has bones")
+assert(not passes("parts/ForbiddenEmp2Full.glb", glb(1, 7, boned)), "a showpiece has at most 6 meshes")
+assert(not passes("parts/ForbiddenEmp2.glb", glb(1, 1, boned)), "the light dragon has no bones")
+assert(passes("parts/ForbiddenEmp2.glb", glb(1, 6)), "the light dragon fits")
+assert(not passes("parts/ForbiddenEmpFull.glb", glb(1, 1, boned)), "other Forbidden parts have no bones")
+assert(not passes("parts/ForbiddenEmp.glb", glb(1, 1, boned)), "other Forbidden parts have no bones")
 local strip = { { primitives = { { attributes = { POSITION = 0 }, indices = 1, mode = 5 } } } }
 assert(not passes("parts/JunkFrame.glb", glb(1, 1, { meshes = strip })), "triangle strips can't be counted like this")
 

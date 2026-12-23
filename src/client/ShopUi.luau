@@ -3,6 +3,7 @@
 -- buttons and orange for the picked thing, after Robocraft's screens, with the selling patterns of the top Roblox
 -- games: one green buy button and loud grade colors. Justin approved it on 2026-12-21. See "Look of the screens" in
 -- docs/DESIGN.md. It has the same pieces as Ui, so a screen moves over by requiring this module in its place.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -12,8 +13,11 @@ local Grades = require(Shared:WaitForChild("Grades"))
 local GridFit = require(Shared:WaitForChild("GridFit"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local BuyButton = require(script.Parent:WaitForChild("BuyButton"))
+local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local ShopUi = {}
 
@@ -366,6 +370,7 @@ function ShopUi.tabs(parent: Instance, names: { string }): { [string]: TextButto
 	row.BorderSizePixel = 0
 	row.ScrollingDirection = Enum.ScrollingDirection.X
 	row.ScrollBarThickness = 0
+	row.Selectable = false
 	row.AutomaticCanvasSize = Enum.AutomaticSize.X
 	row.CanvasSize = UDim2.new()
 	Ui.pad(row, 10, 6)
@@ -450,6 +455,7 @@ function ShopUi.window(parent: Instance, name: string): Window
 	body.Size = UDim2.new(1, 0, 1, -ShopUi.HEADER_HEIGHT)
 	body.BackgroundTransparency = 1
 	body.Parent = frame
+	Pad.watch(frame, header, close)
 	return { frame = frame, header = header, title = title, close = close, body = body }
 end
 
@@ -487,7 +493,7 @@ function ShopUi.cards(parent: Instance, order: number, isEven: boolean?): Frame
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = grid
 	local function fit()
-		local width = grid.AbsoluteSize.X
+		local width = TvScale.size(grid).X
 		local columns = GridFit.columns(width, ITEM_WIDTH, ITEM_GAP)
 		if width < NARROW then
 			columns = math.min(columns, NARROW_COLUMNS)
@@ -503,7 +509,7 @@ function ShopUi.cards(parent: Instance, order: number, isEven: boolean?): Frame
 	end
 	grid:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 	layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-		grid.Size = UDim2.new(1, 0, 0, layout.AbsoluteContentSize.Y + 2)
+		grid.Size = UDim2.new(1, 0, 0, layout.AbsoluteContentSize.Y / TvScale.now() + 2)
 	end)
 	if isEven then
 		grid.ChildAdded:Connect(function(card)
@@ -599,7 +605,7 @@ function ShopUi.paintArt(art: Frame, color: Color3, tier: number)
 end
 
 -- A picked thing's place on a page: it stands in the world itself, with no box, over a glow of its grade's color.
--- It turns slowly by itself, and a drag turns it by hand. Call `turn` every frame while it shows.
+-- It turns slowly by itself, unless the player asked for less motion, and a drag turns it by hand. Call `turn` every frame while it shows.
 function ShopUi.stand(parent: Instance): Stand
 	local floor = oval(parent, "Floor")
 	floor.Position = UDim2.fromScale(0.5, 0.82)
@@ -614,8 +620,12 @@ function ShopUi.stand(parent: Instance): Stand
 	hint.Position = UDim2.new(0.5, 0, 1, -14)
 	hint.Size = UDim2.fromOffset(120, 20)
 	hint.TextXAlignment = Enum.TextXAlignment.Center
-	hint.TextColor3 = ShopUi.colors.dim
+	hint.TextColor3 = ShopUi.colors.bone
 	ShopUi.outline(hint)
+	-- A controller can't drag.
+	KeyNames.follow(hint, function()
+		hint.Visible = not KeyNames.onPad()
+	end)
 	local angle = PartPreview.TURN
 	local held: InputObject? = nil
 	local lastX = 0
@@ -645,7 +655,7 @@ function ShopUi.stand(parent: Instance): Stand
 			floor.BackgroundColor3 = color
 		end,
 		turn = function(step: number)
-			if not held then
+			if not held and not GuiService.ReducedMotionEnabled then
 				angle += step * STAND_TURN
 			end
 			PartPreview.aim(view, angle)

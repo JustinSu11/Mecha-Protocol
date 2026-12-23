@@ -2,15 +2,22 @@
 -- Lets players on foot watch the live match from the seats in the hangar.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Docks = require(script.Parent.Docks)
 local WatchList = require(script.Parent.WatchList)
 
 local Spectators = {}
 
 -- Seconds between checks for mechs that are gone.
 local TICK = 0.25
+-- How long someone is held still at their dock after watching, in seconds, how often they are brought there again if
+-- it didn't work, and how far from it counts as there, in studs.
+local HOLD, HOME_TRIES, NEAR_HOME = 0.5, 4, 40
 
 -- The seat each spectator sits in.
 local seats: { [Player]: Seat } = {}
+-- Spectators who came straight from their dock and go back there, also when the fight is over.
+local visiting: { [Player]: boolean } = {}
+local allSeats: { Seat } = {}
 local headsets: { [Player]: Model } = {}
 
 -- Points a spectator at a mech. Their device reads the Watching attribute: the mech's name, or "" between fights.
@@ -38,6 +45,42 @@ local function anchor(player: Player, anchored: boolean)
 	if body and body:IsA("BasePart") then
 		body.Anchored = anchored
 	end
+end
+
+-- Without the seat itself, a pilot can stay half seated and unable to walk.
+local function standUp(player: Player)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.Sit = false
+	end
+end
+
+local function isHome(player: Player): boolean
+	local character = player.Character
+	local body = character and character:FindFirstChild("HumanoidRootPart")
+	local rig = Docks.rigPosition(player)
+	return not rig or not body or not body:IsA("BasePart") or (body.Position - rig).Magnitude < NEAR_HOME
+end
+
+-- Brings someone from a seat back to their dock. Their own device moves their pilot, and it can undo a move from the
+-- server that comes right as they get up. Held still, the server decides, and then it looks whether it worked.
+local function goHome(player: Player)
+	for _ = 1, HOME_TRIES do
+		anchor(player, true)
+		Docks.bringHome(player)
+		task.wait(HOLD)
+		if not player.Parent or Docks.piloted(player) or seats[player] then
+			return
+		end
+		anchor(player, false)
+		standUp(player)
+		task.wait(HOLD)
+		if isHome(player) or Docks.piloted(player) or seats[player] then
+			return
+		end
+	end
+	warn(`{player.UserId} couldn't be brought back from the seats`)
 end
 
 local function takeOffHeadset(player: Player)
@@ -86,8 +129,14 @@ local function watchSeat(seat: Seat)
 			seats[left] = nil
 			left:SetAttribute("Watching", nil)
 			left.ReplicationFocus = nil
-			anchor(left, false)
 			takeOffHeadset(left)
+			if visiting[left] then
+				visiting[left] = nil
+				-- Roblox moves them out of the seat first.
+				task.defer(goHome, left)
+			else
+				anchor(left, false)
+			end
 		end
 		local humanoid = seat.Occupant
 		local character = humanoid and humanoid.Parent
@@ -110,6 +159,22 @@ function Spectators.switch(player: Player, step: number)
 	end
 end
 
+-- Puts a player on foot into any free seat. They go back to their dock afterwards.
+function Spectators.sit(player: Player)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not humanoid or seats[player] then
+		return
+	end
+	for _, seat in allSeats do
+		if not seat.Occupant then
+			visiting[player] = true
+			seat:Sit(humanoid)
+			return
+		end
+	end
+end
+
 -- Takes the headset off and stands the player up.
 function Spectators.leave(player: Player)
 	local seat = seats[player]
@@ -125,11 +190,12 @@ function Spectators.start(yard: Model)
 	assert(folder, "Missing SoloYard.HangarRing.SpectatorSeats")
 	for _, item in folder:GetChildren() do
 		if item:IsA("Seat") then
+			table.insert(allSeats, item)
 			watchSeat(item)
 		end
 	end
 	Players.PlayerRemoving:Connect(function(player)
-		seats[player] = nil
+		seats[player], visiting[player] = nil, nil
 		takeOffHeadset(player)
 	end)
 	task.spawn(function()
@@ -137,6 +203,9 @@ function Spectators.start(yard: Model)
 			task.wait(TICK)
 			for player in seats do
 				show(player, 0)
+				if visiting[player] and player:GetAttribute("Watching") == "" then
+					Spectators.leave(player)
+				end
 			end
 		end
 	end)

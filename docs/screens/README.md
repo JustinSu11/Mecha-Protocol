@@ -35,6 +35,7 @@ Approved by Justin on 2026-12-21, with the note that the icons should be models 
 | --- | --- |
 | Hold G: the emote wheel | [wheel](emotes/wheel.jpg) |
 | Looking for a squad | [sign](emotes/sign.jpg) |
+| Your own sign, added by Claude on 2026-12-22 after a playtest. Justin hasn't approved it yet | [own-sign](emotes/own-sign.jpg) |
 | The wheel around a pilot | [interact-wheel](emotes/interact-wheel.jpg) |
 | Teamed up | [joined](emotes/joined.jpg) |
 | In Solo, both ride to Duo | [ride-to-duo](emotes/ride-to-duo.jpg) |
@@ -76,16 +77,37 @@ Approved by Justin on 2026-12-21, after the name tags of Roblox BedWars. In the 
 | --- | --- | --- |
 | Picking a title | [pc](titles/pc.jpg) | [phone](titles/phone.jpg) |
 
+## How the shop moves
+
+Justin asked on 2026-12-22 for new animations on everything players can buy, after the starter pack's. How is Claude's choice. On each screen one thing keeps moving, and the rest lands once and then takes short turns, as in [Brawl Stars' pass offer](https://www.youtube.com/watch?v=L-uAY8jsq7g). A wave comes every 4 seconds. With reduced motion everything stands still.
+
+| Screen | When it opens | After that |
+| --- | --- | --- |
+| Featured | The deal starts as a dark shape and lights up, as in Brawl Stars' starter pack. The small cards follow in turn, and the buy button pops in last | The deal swings in front of bright rays, as items do in Fortnite's shop. The small cards hop in turn, and the buy button beats once |
+| A crate's offers | The crates drop in from the small offer to the big one. The star, the ribbon and the prices are stamped on last | The pile of the best offer rattles and light leaks out behind it, like Overwatch's loot boxes. Then its price beats |
+| Crates and Black Market | The cards light up one after another | Only the light behind each picture swells, as before |
+| Season | The premium row lights up level by level. The level skips slide in, and the pass button pops in last | Rays turn behind the next reward made for the season. A shine runs along the premium row and ends in the pass button, which beats |
+| Limited palettes | Each palette is painted on square by square | A light runs over the squares, one card at a time |
+| Server boosts | The "2x" slams down | The "2x" of each card beats twice, in turns |
+
+Nothing that moves may cover a word: lights cross behind the text, and stars and ribbons come down small beside it. On a phone on its side, the season's two rows, the offers and their prices show without scrolling up or down.
+
+A row further down the page waits until the player scrolls to it. The durations are in `src/client/OfferMotion.luau`: 0.3 seconds to land, 0.15 to light up, 0.32 for a beat and 0.64 for a shine.
+
 ## Extras
 
-Approved by Justin on 2026-12-21. The boost cards come from Steal a Brainrot's server luck card, and the numbered copies from Roblox Marketplace limiteds. In the game all groups share one page. The rays behind every picture take 24 seconds for one turn, and stand still for players who turned on reduced motion.
+Approved by Justin on 2026-12-21. The boost cards come from Steal a Brainrot's server luck card, and the numbered copies from Roblox Marketplace limiteds. The tab has five pages: Starter, Small items, Packs, Looks with the limited palettes, and Boosts. Small items, Packs and Looks come from the plan Justin picked on 2026-12-22. The starter pack and the server boosts got pages of their own on 2026-12-23, because Danny's agent found prices below the edge of a phone on its side (Claude's choice). Starter is gone once the player has the pack, and until then the tab opens on it. On a phone on its side all cards of a page stand in one row, closer together. The rays behind every picture take 24 seconds for one turn, and stand still for players who turned on reduced motion.
 
-The starter pack came on 2026-12-22, in the same approved look, and Justin had the rays moved from the pack to each item inside it, where they turn slowly. The card behind the items is plain. It follows the [packs of Brawl Stars](https://interfaceingame.com/screenshots/brawl-stars-shop/): a picture and a count for everything inside, and one price.
+A mech look has a card on this tab and a page of its own: [in a fight](extras/look-fight-pc.jpg) ([phone](extras/look-fight-phone.jpg)), [arriving](extras/look-arrive-pc.jpg), [destroyed](extras/look-die-pc.jpg), [once worn](extras/look-worn-pc.jpg) and [the card](extras/look-card-pc.jpg). Designed by Claude on 2026-12-22, and shown to Justin the same day. The page shows the look on the player's own mech in the game, not in a film: Valorant's players [were unhappy](https://dexerto.com/valorant/valorant-players-demand-simple-and-clean-skin-preview-2883469) when its preview became a film that didn't show the item they were buying. The mech stands in the hangar with a panel at the side, as in Robocraft's Robot Shop. The section stays hidden until the pieces of a look are in the place.
+
+The starter pack came on 2026-12-22, in the same approved look, and Justin had the rays moved from the pack to each item inside it, where they turn slowly. The card behind the items is plain. He then asked for animations that attract more. How is Claude's choice, after the way [Brawl Stars brings in its starter pack](https://www.youtube.com/watch?v=dSiHkuXX_YM&t=69s): when the page opens, the items pop in one after another, the parts as dark shapes that light up, and the price comes last. The gun is the one thing that keeps moving: it swings from side to side in front of the brightest rays. Every 4 seconds a shine crosses it, the other items hop, and the price beats once. With reduced motion everything stands still. It follows the [packs of Brawl Stars](https://interfaceingame.com/screenshots/brawl-stars-shop/): a picture and a count for everything inside, and one price.
 
 | What | PC | Phone |
 | --- | --- | --- |
-| Starter pack | [pc](extras/starter-pc.jpg) | [phone](extras/starter-phone.jpg) |
+| Starter pack | [pc](extras/starter-pc.jpg) | [phone](extras/starter-phone.jpg), [low phone](extras/starter-phone-small.jpg) (the card gets flatter, so its price shows without scrolling) |
 | Server boosts | [pc](extras/boosts-pc.jpg) | [phone](extras/boosts-phone.jpg) |
+| Small items | [pc](extras/small-pc.jpg) | [phone](extras/small-phone.jpg) |
+| Packs | [pc](extras/packs-pc.jpg) | [phone](extras/packs-phone.jpg) |
 | Limited palettes | [pc](extras/limited-pc.jpg) | [phone](extras/limited-phone.jpg) |
 
 ## The other screens, Robocraft look
@@ -106,6 +128,8 @@ Designed by Claude on 2026-12-21, in the look Justin approved the same day for e
 | Builder, flying | [builder](robocraft/builder.jpg) | yes |
 | Builder, parts open | [builder-parts](robocraft/builder-parts.jpg) | yes |
 | Builder, the four kinds of block | [builder-blocks](robocraft/builder-blocks.jpg) | yes |
+| Builder with a controller, flying | [builder-controller](robocraft/builder-controller.jpg) | the list of keys only |
+| Hangar with a controller | [hangar-controller](robocraft/hangar-controller.jpg) | the line above the menu only |
 | The four kinds on a body, bare and painted | [block-kinds](robocraft/block-kinds.jpg) | the colors, and the patterns once their pictures are uploaded |
 | Builder, painting, with a color for the effects | [paint-effects](robocraft/paint-effects.jpg) | yes, and it matches in Studio on a PC, an iPad and a phone both ways |
 | Watching a fight | [watching](robocraft/watching.jpg) | yes |
@@ -147,7 +171,25 @@ Redesigned by Claude on 2026-12-21 with the roblox-ui-creation skill, in the sho
 | --- | --- |
 | Match rewards tab | [match-rewards](daily/match-rewards.jpg) |
 | Contracts tab | [contracts](daily/contracts.jpg) |
+| Both tabs on an upright phone | [upright](daily/upright.jpg) |
 | Reward at match end (PC left, phone right) | [reward-at-match-end](daily/reward-at-match-end.jpg) |
+
+The upright phone was drawn by Claude on 2026-12-22 in the Robocraft look, because the ten cards got too narrow there and their names broke over several lines. The cards stand on two lines of five and the contracts below each other. That is Claude's choice, not approved by Justin yet. The coins and crates in it are stand-ins.
+
+Time played was drawn by Claude on 2026-12-22 in the Robocraft look, after Justin asked for a daily row for it too. He has seen the picture and hasn't said yes or no yet. The steps come from [Tower Defense Simulator](https://tds.fandom.com/wiki/Playtime_Rewards), and the cards from the match row. The tab for matches is now called Matches, so three tabs fit on an upright phone.
+
+| Screen | PC, phone sideways below, upright phone at the right |
+| --- | --- |
+| Time played tab | [time-played](daily/time-played.jpg) |
+| Matches tab with the week's Warden Crate | [matches-week](daily/matches-week.jpg) |
+| Today's count on DAILY, and what friends add on INVITE | [hangar-counts](daily/hangar-counts.jpg) |
+| The Daily window and the card after a mech is destroyed, with a controller on a TV | [controller](daily/controller.jpg) |
+
+The card after your mech is destroyed was drawn by Claude on 2026-12-22 in the Robocraft look. Justin approved what it does and has seen the picture, but hasn't said yes or no to the look yet.
+
+| Screen | PC above, phone sideways below |
+| --- | --- |
+| Mech destroyed | [mech-destroyed](daily/mech-destroyed.jpg) |
 
 ## Admin panel
 
@@ -211,3 +253,12 @@ Added by Claude on 2026-12-21 to the same Fight frames, after Justin chose Roboc
 ## Fight HUD: knocked over
 
 Added by Claude on 2026-12-21 as the "Knocked over" frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e), after Justin chose that mechs can tip over: a dark panel with KNOCKED OVER in red, then a ring that counts down "Get up in 2", then a gold GET UP button with its key (Space, A on a gamepad, JUMP on a phone). Below the crosshair on a PC, above it on a phone, clear of FIRE. See [Mechs tip over](../DESIGN.md#movement-and-controls). Not approved by Justin yet. Pictures: [PC, ready to get up](hud/knocked-over-pc.jpg), [phone, waiting](hud/knocked-over-phone.jpg).
+
+## Fight HUD: who wrecked you
+
+Designed by Claude on 2026-12-22, for the Wreck banner Justin picked that day. A destroyed player sees it for 4 seconds: the plain plate, or the red one if the other player bought it. It moves down to the edge while the match results are up. The idea comes from [Call of Duty's calling cards](https://callofduty.fandom.com/wiki/Calling_Card) and from [Pixel Gun 3D's kill cam](https://pg3d.wiki.gg/wiki/Kill_Cam_(PG3D)), which shows the destroyed player who did it.
+
+| What | PC | Phone |
+| --- | --- | --- |
+| Plain, for everyone | [pc](hud/wrecked-plain-pc.jpg) | [phone](hud/wrecked-plain-phone.jpg) |
+| Wreck banner | [pc](hud/wrecked-banner-pc.jpg) | [phone](hud/wrecked-banner-phone.jpg) |

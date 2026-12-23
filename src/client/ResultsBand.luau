@@ -9,6 +9,7 @@ local HudText = require(Shared:WaitForChild("HudText"))
 local Scoreboard = require(Shared:WaitForChild("Scoreboard"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local ResultsBand = {}
 
@@ -19,7 +20,8 @@ export type Band = {
 		screen: Vector2,
 		board: { Scoreboard.Row },
 		own: number?,
-		timeLeft: number
+		timeLeft: number,
+		isPracticing: boolean
 	) -> (),
 }
 
@@ -82,7 +84,7 @@ local function tile(parent: Instance, color: Color3, order: number): Tile
 	big.TextXAlignment = Enum.TextXAlignment.Center
 	big.TextScaled = true
 	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = 26
+	TvScale.limit(limit, 26)
 	limit.Parent = big
 	local small = Ui.label(box, "", 13)
 	small.AnchorPoint = Vector2.new(0.5, 1)
@@ -198,7 +200,9 @@ function ResultsBand.create(parent: Instance): Band
 			screen: Vector2,
 			board: { Scoreboard.Row },
 			own: number?,
-			timeLeft: number
+			timeLeft: number,
+			-- They went to a practice arena while the match went on, and stay there.
+			isPracticing: boolean
 		)
 			band.Visible = results ~= nil
 			if not results then
@@ -238,7 +242,7 @@ function ResultsBand.create(parent: Instance): Band
 			bar.frame.Visible = results.levelShare ~= nil
 			bar.set(results.levelShare or 1, Ui.colors.rust)
 			xpText.Text = results.levelText
-			strip.Text = `BACK IN THE HANGAR IN {timeLeft}`
+			strip.Text = `{if isPracticing then "CLOSES" else "BACK IN THE HANGAR"} IN {timeLeft}`
 			strip.TextSize = if isSmall then 14 else 18
 			strip.Size = UDim2.new(1, 0, 0, if isSmall then 22 else 34)
 		end,

@@ -73,6 +73,7 @@ local function plugIn(device: string)
 	local modules: { [string]: any } = {
 		Ability = { of = nothing, LABELS = {} },
 		Boost = Boost,
+		KeyNames = { follow = function() end },
 		EdgeColumn = {
 			middle = function()
 				return 0
@@ -86,6 +87,12 @@ local function plugIn(device: string)
 		},
 		TouchButtons = { bind = nothing, unbind = nothing },
 		Trigger = { arm = nothing },
+		TvScale = {
+			fit = nothing,
+			size = function(shown)
+				return shown.AbsoluteSize
+			end,
+		},
 		MouseLock = {
 			isHeld = function()
 				return isHeld

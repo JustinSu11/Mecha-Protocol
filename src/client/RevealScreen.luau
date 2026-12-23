@@ -3,11 +3,9 @@
 -- with their names, a list at the right and the buttons at the bottom. After Robocraft's crate opening, as Justin
 -- asked on 2026-12-21. A bought part shows alone. A crate shows its three best parts and lists the rest.
 local Players = game:GetService("Players")
-local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
-local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Grades = require(Shared:WaitForChild("Grades"))
 local Parts = require(Shared:WaitForChild("Parts"))
@@ -15,9 +13,11 @@ local PartCount = require(Shared:WaitForChild("PartCount"))
 local RevealLayout = require(Shared:WaitForChild("RevealLayout"))
 local Builder = require(script.Parent:WaitForChild("Builder"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local RevealScreen = {}
 
@@ -56,9 +56,6 @@ local function close()
 	if screen then
 		screen.gui.Enabled = false
 		UiSounds.play("Close")
-		if GuiService.SelectedObject == screen.done then
-			GuiService.SelectedObject = nil
-		end
 	end
 	local back = restore
 	restore = nil
@@ -69,6 +66,7 @@ end
 
 local function make(): Screen
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = "Reveal"
 	-- Above the shop window.
 	gui.DisplayOrder = 10
@@ -139,7 +137,7 @@ local function make(): Screen
 	local lines = 0
 	local function place(rowCount: number): RevealLayout.Layout
 		lines = rowCount
-		local layout = RevealLayout.of(gui.AbsoluteSize.X, gui.AbsoluteSize.Y, rowCount)
+		local layout = RevealLayout.of(TvScale.size(gui).X, TvScale.size(gui).Y, rowCount)
 		banner.Position = UDim2.fromOffset(layout.banner.x, layout.banner.y)
 		banner.Size = UDim2.fromOffset(0, layout.banner.h)
 		banner.TextSize = if layout.isCompact then 17 else 22
@@ -165,7 +163,9 @@ local function make(): Screen
 	end)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
-	done.Activated:Connect(close)
+	Pad.onBack(done, close)
+	-- A controller starts on Collect, never on the button that opens more.
+	Pad.watch(back, nil, done, done)
 	build.Activated:Connect(function()
 		close()
 		HangarMenu.close()
@@ -276,10 +276,6 @@ function RevealScreen.show(ids: { string }, from: string?, openAnother: (() -> (
 	shown.done.Text = if #ids > 1 then "Collect items" else "Collect"
 	if not restore then
 		restore = HangarMenu.tuck()
-	end
-	-- A gamepad starts on Collect, never on the button that opens more.
-	if string.find(UserInputService:GetLastInputType().Name, "Gamepad") then
-		GuiService.SelectedObject = shown.done
 	end
 end
 

@@ -2,8 +2,11 @@
 -- Gives every player a dock where their mech stands, and lets them pilot it from the rig there.
 -- A mech is docked whenever nobody is piloting it: leaving the mech sends it back.
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Looks = require(ReplicatedStorage.Shared.Looks)
 local Collisions = require(script.Parent.Collisions)
+local Funnels = require(script.Parent.Funnels)
 local MechAssembly = require(script.Parent.MechAssembly)
 local MechHealth = require(script.Parent.MechHealth)
 local MoveGuard = require(script.Parent.MoveGuard)
@@ -92,7 +95,12 @@ local function stand(player: Player, bay: Bay)
 		return
 	end
 	local build = save.builds[save.selected]
+	local look = Looks.worn(save.extras)
+	if look then
+		build = Looks.painted(build, look)
+	end
 	local mech = MechAssembly.create(build, groundOf(bay.dock))
+	mech:SetAttribute(Looks.ATTRIBUTE, if look then look.id else nil)
 	mech.Name = tostring(player.UserId)
 	mech:SetAttribute("Pilot", player.DisplayName)
 	mech:SetAttribute("Squad", squad)
@@ -157,6 +165,8 @@ function Docks.dock(player: Player)
 	bay.pilotPrompt.Enabled = true
 	bay.buildPrompt.Enabled = true
 	stand(player, bay)
+	-- Also after a match or a death, or someone who quits in the hangar looks like they quit in the match.
+	Funnels.went(player, "Hangar")
 end
 
 -- Lends a free dock to a bot, if there is one without a mech in it. `leave` runs when a player needs it, and has to give it back at once.
@@ -206,6 +216,12 @@ end
 function Docks.homeOf(player: Player): Vector3?
 	local bay = bays[player]
 	return bay and groundOf(bay.dock).Position
+end
+
+-- Where the player gets into their mech.
+function Docks.rigPosition(player: Player): Vector3?
+	local bay = bays[player]
+	return bay and bay.dock.rig.Position
 end
 
 -- Plugs a player into their docked mech. Returns whether it worked.

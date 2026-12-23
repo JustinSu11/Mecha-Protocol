@@ -6,22 +6,37 @@ local BotPlan = require("../src/server/BotPlan")
 local GameConfig = require("../src/shared/GameConfig")
 local Rewards = require("../src/shared/Rewards")
 
--- A new player who is the only one ready gets enough bots for a match on every level.
+-- A player who is alone gets a match on every level of the game, whatever their own level is and with or without a
+-- bracket. Justin approved this on 2026-12-22.
 for name, level in GameConfig.Levels do
-	assert(1 + BotPlan.count(1, 1, 1, 32) >= level.minReadySquads, `One new player can't start a {name} match`)
-end
--- Never more than the design doc's share of a match, and fewer with every step up.
-for below, share in { [5] = 0.75, [10] = 0.5, [15] = 0.25 } do
-	for ready = 1, 8 do
-		local bots = BotPlan.count(ready, ready, below - 1, 32)
-		assert(bots / (bots + ready) <= share + 1e-9, `{bots} bots with {ready} squads under level {below}`)
-		assert(bots >= BotPlan.count(ready, ready, below, 32))
+	for _, own in { 1, 4, 5, 12, 15, 41, 0 } do
+		local rookieLevel = if own > 0 then own else nil
+		local bots = BotPlan.count(1, 1, rookieLevel, 32, level.minReadySquads)
+		assert(1 + bots >= level.minReadySquads, `A level {own} player can't start a {name} match alone`)
 	end
 end
-assert(BotPlan.count(2, 2, 4, 32) == 6 and BotPlan.count(2, 2, 9, 32) == 2 and BotPlan.count(3, 3, 14, 32) == 1)
-assert(BotPlan.count(8, 8, 15, 32) == 0 and BotPlan.count(0, 5, 1, 32) == 0)
+-- They leave as people come.
+for ready, bots in { 3, 2, 1, 0, 0 } do
+	assert(BotPlan.count(ready, ready, nil, 32, 4) == bots, `{ready} players don't get {bots} bots`)
+	assert(BotPlan.count(ready, ready, 15, 32, 4) == bots, `{ready} players of level 15 don't get {bots} bots`)
+end
+-- Rookies never get more than the design doc's share, unless the match would be too small, and fewer with every step up.
+for below, share in { [5] = 0.75, [10] = 0.5, [15] = 0.25 } do
+	for ready = 1, 8 do
+		local bots = BotPlan.count(ready, ready, below - 1, 32, 4)
+		assert(bots / (bots + ready) <= share + 1e-9 or bots + ready <= 4, `{bots} bots with {ready} under {below}`)
+		assert(bots >= BotPlan.count(ready, ready, below, 32, 4))
+	end
+end
+assert(
+	BotPlan.count(2, 2, 4, 32, 4) == 6 and BotPlan.count(6, 6, 9, 32, 4) == 6 and BotPlan.count(6, 6, 14, 32, 4) == 2
+)
+-- Bots alone never start a match.
+assert(
+	BotPlan.count(8, 8, 15, 32, 4) == 0 and BotPlan.count(0, 5, 1, 32, 4) == 0 and BotPlan.count(0, 5, nil, 32, 4) == 0
+)
 -- Every squad on the server keeps an airlock, also the ones that aren't ready.
-assert(BotPlan.count(10, 20, 1, 32) == 12 and BotPlan.count(16, 16, 1, 16) == 0)
+assert(BotPlan.count(10, 20, 1, 32, 4) == 12 and BotPlan.count(16, 16, 1, 16, 4) == 0)
 
 -- The HUD counts who would go up. The spare bots for one more player don't.
 assert(BotPlan.shown(1, 3, 6, 1) == 4, "Spare bots count as ready")

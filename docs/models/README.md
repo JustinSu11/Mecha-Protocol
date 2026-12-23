@@ -15,7 +15,7 @@ What both agents use, from 2026-12-19:
 - A part's origin is the middle of its block. Each axle that turns has a pivot of its own.
 - A map piece's origin is where its marker stands in the map.
 - **Body parts** (frames, shapes, rods, beams, ram plates): one channel, best Primary, reaches within 0.1 stud of every side of the block, around its middle. That mesh is then the block itself, which saves a moving piece on each of up to 400 parts. Moving pieces, not triangles, are what slows a big fight down, so use as few channels as the look allows.
-- The `.glb` has Y up, normals, UVs and extras. It has no textures, skins, animation, camera or lights.
+- The `.glb` has Y up, normals, UVs and extras. It has no textures, animation, camera or lights, and no skins except on a [showpiece](../DESIGN.md#showpieces).
 
 ## The sheet
 

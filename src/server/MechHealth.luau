@@ -15,6 +15,7 @@ local Repair = require(ReplicatedStorage.Shared.Repair)
 local Shove = require(ReplicatedStorage.Shared.Shove)
 local Fights = require(script.Parent.Fights)
 local MechAssembly = require(script.Parent.MechAssembly)
+local WreckNotice = require(script.Parent.WreckNotice)
 
 local MechHealth = {}
 
@@ -411,6 +412,7 @@ function MechHealth.hitPart(
 	Fights.record(attacker, mech, result.dealt, means, if result.exploded then state.power else nil)
 	breakParts(mech, entry, result.lost)
 	if result.exploded then
+		WreckNotice.send(owner, mech, attacker)
 		entries[mech] = nil
 		local blast = Instance.new("Explosion")
 		blast.Position = mech:GetPivot().Position
