@@ -58,7 +58,7 @@ The rules for the models themselves are in [docs/DESIGN.md](docs/DESIGN.md): the
 - **The line-up.** Before a batch counts as done, render it between parts of the other agent, with the same camera, light and paint and without names. The agent that didn't make the batch says who made which. If it can tell, it says what gave it away, and that gets fixed in the model or in the kit.
 - **Both follow the same steps:** everything below applies to Claude's models too.
 
-**Read the [part direction guide](docs/references/part-direction/README.md) before you design, brief or judge a part.** It has seven words for what Justin likes and turns down, the check that every part passes before Justin sees it, and the brief for a new one.
+**Read the [part direction guide](docs/references/part-direction/README.md) before you design, brief or judge a part.** Grades 1 to 6 look like their grade's name, and themes and effects start at grade 7. It has seven words for what Justin likes and turns down, the check that every part passes before Justin sees it, and the brief for a new one.
 
 **The brief** is a request in the inbox of the agent that makes the model in [docs/HANDOFF.md](docs/HANDOFF.md), one for each model or batch of one kind. Nobody copies prompts between the agents. It says:
 

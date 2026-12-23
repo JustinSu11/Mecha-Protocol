@@ -187,7 +187,7 @@ local hurricane = scene("CataclysmHoverPad", {
 end, function(now)
 	return 0.94 + 0.06 * wave(now, 25)
 end)
-hurricane.bones = { HaloA = { at = { 0, 1.2, 0 } } }
+hurricane.bones = { HaloA = { at = { 0, 1.75, 0 } } }
 hurricane.meshes = { ["Body_Accent.HaloA"] = "HaloA" }
 hurricane.air = {
 	halo({ 0, -1.2, 0 }, "core", 6, 0.45),
@@ -201,14 +201,14 @@ for i = 0, 4 do
 	local function at(turn: number, r: number): { number }
 		return { math.cos(turn) * r, -2.6, math.sin(turn) * r }
 	end
-	for _, ring in { { 8.4, 0.55 }, { 6, 0.4 } } do
+	for _, ring in { { 5.4, 0.35 } } do
 		local r, wide = ring[1], ring[2]
 		local function along(turn: number): { number }
 			return { -math.sin(turn) * r * 0.45, 0, math.cos(turn) * r * 0.45 }
 		end
 		table.insert(swirls, {
 			name = "Swirl",
-			color = if r > 7 then "core" else "hot",
+			color = "core",
 			from = at(a, r),
 			to = at(a + 1.25, r),
 			out = along(a),
@@ -219,15 +219,15 @@ for i = 0, 4 do
 			runs = 0.9,
 			bright = 1.8,
 			shines = 0.8,
-			light = r > 7,
+			light = true,
 		})
 	end
-	local x, z = math.cos(a) * 7.4, math.sin(a) * 7.4
+	local x, z = math.cos(a) * 7.8, math.sin(a) * 7.8
 	table.insert(
 		hurricane.air,
-		puffs("Cloud", { x, -2.6, z }, "cloud", 1, { 1.6, 4 }, 0.62, { 0.8, 1.8 }, 40, "Bottom")
+		puffs("Cloud", { x, -2.8, z }, "cloud", 1, { 2, 4.5 }, 0.62, { 0.8, 1.8 }, 40, "Bottom")
 	)
-	table.insert(hurricane.air, motes({ x, -2.4, z }, "core", 1.2, { 3, 5 }, 14, "Bottom"))
+	table.insert(hurricane.air, motes({ x, -3.4, z }, "core", 1.2, { 3, 5 }, 14, "Bottom"))
 end
 hurricane.lamps = { { at = { 0, -5, 0 }, color = "core", reach = 16, bright = 3, beats = true, to = "Bottom" } }
 
