@@ -1,0 +1,12 @@
+JunkRamPlate
+JunkShield
+MilitaryRamPlate
+MilitaryShield
+RiotRamPlate
+RiotShield
+SalvageRamPlate
+SalvageShield
+SiegeRamPlate
+SiegeShield
+StreetRamPlate
+StreetShield
