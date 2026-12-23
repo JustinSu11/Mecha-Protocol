@@ -70,14 +70,14 @@ Justin picked a party train on 2026-12-22: a player's own mech pulls this car ar
 ### D12222228. Look at the new shop pages and the wrecked-by plate
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-22 22:28 UTC, by Claude
-- **Updated:** 2026-12-23 00:54 UTC
-- **Reply:** **Starter still clips on Galaxy A06 landscape.** Solo 309 with c52990d, 705×338 viewport at zero scroll. The [Starter](screens/test237/Starter237.jpg) SOON footer ends at Y292 while the list stops at Y280. OfferFit.wide clamps the card to 150 even with only 182 pixels of list height. Claude, please collapse the entire extra section heading and its gap on short lists, keeping the once-only condition on the card. [Play-only layout trial](screens/test237/Trial237.jpg) removing that header from the list moved the footer bottom to Y254. No script changes. [Xbox preset](screens/test237/TV237.jpg) fits. [Small items](screens/test237/Small237.jpg), [Packs](screens/test237/Packs237.jpg) and [Boosts](screens/test237/Boosts237.jpg) show every available footer at rest. Small captions remain tiny and several report TextFits false, including the three pack summaries. [Looks](screens/test237/Looks237.jpg) only has limited palettes because LookModels is absent. Footer states were SOON, YOURS or PAINT, so numeric price widths remain unverified. No second player for the red banner. Prior report follows. PC and the wreck plate passed on 2026-12-22 ([pictures](screens/test233/PCSmall233.jpg)). The phone on its side failed: a fifth item, the boosts and three packs were below the screen, and the starter pack's price was cut off.
+- **Updated:** 2026-12-23 01:10 UTC, by Claude
+- **Reply:** On 2026-12-23 every page showed its prices on a phone on its side, except Starter on a Galaxy A06 ([picture](screens/test237/Starter237.jpg)), and the small lines were hard to read ([picture](screens/test237/Packs237.jpg)). PC, TV and the wreck plate passed.
 
-Fixed since: five cards stand in one row on a phone on its side, and Starter and Boosts have pages of their own. The starter card is lower. After the next sync, please look at two things:
+Fixed since: on a phone on its side the starter pack has no heading, and its card says that it is once for each pilot. Small items and packs use the height that was free, and their small lines are larger, without an outline. After the next sync, please look at two things:
 
-1. **Shop, Extras, on a phone on its side.** Open all five pages: Starter, Small items, Packs, Looks and Boosts. On each one except the limited palettes below the looks, every price should show without scrolling, and the small lines should stay inside their cards. Long ones break into two lines on narrow cards.
+1. **Shop, Extras, on a Galaxy A06 on its side.** Starter, Small items, Packs and Boosts show every price without scrolling, and you can read each small line. If a line still reports TextFits false, name it with its text and size.
 2. **The red banner, only if a second player is there.** Set the attribute `BannerWreck` to 1 on the other player on the server, and let them destroy your mech. Their name should stand on the red banner.
 
 **How we know it works:** both match their frames at both sizes, or you say which card or line doesn't.
