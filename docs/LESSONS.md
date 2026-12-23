@@ -116,6 +116,15 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** by eye: whoever posts the answer finds a link beside every "can't", "permanent", price and limit
 - **Repeats:** 0
 
+### L63. Don't ask what any player would expect
+
+- **Meant:** A gun placed on the left side started out backward, and nobody would want that. Asking whether it should point forward cost Justin a question with only one sensible answer. They answered: "Where else would the gun face?"
+- **Sure:** my reading
+- **Do:** If a player would call it a bug whichever way they build, fix it and say so in one line. Keep questions for choices where players could want either way (L1).
+- **From:** Justin, 2026-12-23
+- **Check:** `tests/buildEdit.luau`
+- **Repeats:** 0
+
 ## Models and effects
 
 ### L29. Finished work goes into the game
