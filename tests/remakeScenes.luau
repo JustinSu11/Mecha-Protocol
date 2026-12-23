@@ -218,7 +218,7 @@ for _, id in order do
 	local folder = stage.new("Folder")
 	folder.Name, folder.Parent = "Detail", made.skin
 	stage.run(1)
-	assert(made.block:FindFirstChild("Showpiece"), `{id} without its small pieces shows no effect`)
+	local before = assert(made.block:FindFirstChild("Showpiece"), `{id} without its small pieces shows no effect`)
 	local joints = {}
 	for mesh in ShowpieceScenes[id].meshes or {} do
 		if mesh:find("^Body_Detail") then
@@ -237,6 +237,15 @@ for _, id in order do
 	end
 	for mesh, joint in joints do
 		assert(moved[joint], `{id}: {mesh} stands still after the mech came closer`)
+	end
+	-- In Studio on 2026-12-23 the sparks and the glow of the Cataclysm cannon went out for a moment when that happened.
+	if next(joints) then
+		assert(stage.leaving[before], `{id} blinks when its small pieces come back`)
+		assert(made.block:FindFirstChild("Showpiece") ~= before, `{id} has no new effect after that`)
+		for _, item in before:GetDescendants() do
+			local shines = item:IsA("ParticleEmitter") or item:IsA("Beam") or item:IsA("PointLight")
+			assert(not shines or not item.Enabled, `{id} shows its old effect and the new one`)
+		end
 	end
 	made.block.Position = Vector3.new(5000, 0, 0)
 	stage.run(0.5)
