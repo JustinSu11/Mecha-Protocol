@@ -251,7 +251,7 @@ dozer.bones = { Slide = { at = { 0, 0.85, 0 } } }
 dozer.meshes = { ["Body_Detail.Slide"] = "Slide" }
 local flash = halo({ 1.2, 8.8, -10.6 }, "warm", 6, 0.45)
 flash.rate, flash.lasts = 4, { 0.6, 0.6 }
-flash.isOut = function(now)
+flash.isOut = function(now: number)
 	return now % 1.2 < 0.6
 end
 dozer.air = {
