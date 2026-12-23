@@ -37,7 +37,7 @@ function Showpieces.isReady(id: string): boolean
 		return FullSkin.has(id)
 	end
 	local models = ReplicatedStorage:FindFirstChild("PartModels")
-	return models ~= nil and models:FindFirstChild(id) ~= nil
+	return models ~= nil and models:FindFirstChild(id) ~= nil and (not scene.needsFull or FullSkin.has(id))
 end
 
 -- One that moves already counts as closer, so two at the same distance don't take turns. Laying a fine model over a part costs time.

@@ -72,11 +72,12 @@ for _, x in { -10, 10 } do
 		puffs("Wash", { 0, -15, x }, "dust", 1.2, { 4.5, 12 }, 0.2, { 2, 3.5 }, 80, "Bottom", { 0, 0.6, x * 0.3 })
 	)
 end
-riot.lines = { jet(LAMP, { 0, -20, -9 }, "core", 0.9, 2.6, 0.45, 1.5) }
+local downwash: { ShowpieceKit.Line } = { jet(LAMP, { 0, -20, -9 }, "core", 0.9, 2.6, 0.45, 1.5) }
+riot.lines = downwash
 for i = 0, 9 do
 	local a = 2 * math.pi * (i + 0.5) / 10
 	local x, z = math.cos(a), math.sin(a)
-	table.insert(riot.lines, jet({ x * 8, -3.6, z * 8 }, { x * 13, -20, z * 13 }, "air", 3.5, 8, 0.8, 1))
+	table.insert(downwash, jet({ x * 8, -3.6, z * 8 }, { x * 13, -20, z * 13 }, "air", 3.5, 8, 0.8, 1))
 end
 -- Where the four beacons stand, and which color each one has.
 for i, beacon in { { 0, -8.9 }, { -8.9, 0 }, { 0, 8.9 }, { 8.9, 0 } } do
@@ -284,7 +285,7 @@ god.lamps = {
 }
 
 -- Shop Fan: the work lamp throws a warm cone down, and the fan's draft blows dust and chaff off in slow spirals.
-local LAMP = { 7.3, -1.3, 7 }
+local WORK_LAMP = { 7.3, -1.3, 7 }
 local salvage = scene(
 	"SalvageHoverPad",
 	{
@@ -300,13 +301,13 @@ local salvage = scene(
 	end
 )
 salvage.air = {
-	halo(LAMP, "warm", 4.6, 0.3),
-	halo(LAMP, "hot", 1.8, 0.1),
+	halo(WORK_LAMP, "warm", 4.6, 0.3),
+	halo(WORK_LAMP, "hot", 1.8, 0.1),
 	puffs("Dust", { 0, -10, 0 }, "dust", 5, { 2.4, 6 }, 0.62, { 2.5, 4.5 }, 75, "Bottom"),
 	motes({ 0, -4.4, 0 }, "chaff", 6, { 4, 8 }, 55, "Bottom"),
 }
 salvage.lines = {
-	jet(LAMP, { 9.6, -10, 9.3 }, "warm", 1.6, 5.2, 0.6, 1.5),
+	jet(WORK_LAMP, { 9.6, -10, 9.3 }, "warm", 1.6, 5.2, 0.6, 1.5),
 	jet({ 0, -3, 0 }, { 0, -15, 0 }, "air", 11, 14, 0.86, 0.8),
 }
 local draft: { ShowpieceKit.Band } = {}
