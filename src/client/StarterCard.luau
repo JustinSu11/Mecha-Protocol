@@ -231,7 +231,6 @@ function StarterCard.create(panel: ScrollingFrame, order: number, isShown: () ->
 	row.Parent = panel
 	local card = OfferCard.create(row, 1)
 	card.paint("Gold")
-	card.name.Text = "STARTER PACK"
 	-- Four pictures take the place of the one an offer usually has.
 	card.view.Visible = false
 	card.rays:Destroy()
@@ -275,8 +274,9 @@ function StarterCard.create(panel: ScrollingFrame, order: number, isShown: () ->
 	end
 
 	local function fit()
-		local width, height =
-			OfferFit.wide({ width = TvScale.size(row).X, height = panel.AbsoluteWindowSize.Y / TvScale.now() })
+		local visible = panel.AbsoluteWindowSize.Y / TvScale.now()
+		local width, height = OfferFit.wide({ width = TvScale.size(row).X, height = visible })
+		card.name.Text = if OfferFit.isLow(visible) then "STARTER PACK: ONCE FOR EACH PILOT" else "STARTER PACK"
 		card.button.Size = UDim2.fromOffset(width, height)
 		row.Size = UDim2.new(1, 0, 0, height)
 	end
