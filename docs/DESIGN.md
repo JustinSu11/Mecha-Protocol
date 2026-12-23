@@ -1755,7 +1755,7 @@ When a player gets something good, a small alert slides into the top right corne
 - Boosts for the whole server show above the alerts with the time left, and buying one shows an alert too. See [Server boosts](#server-boosts).
 - If a player opens several crates at once, the server sends one alert for the best part.
 - The server sends the alert. A client can't trigger one.
-- **It shows the odds** of the grade from that crate, such as "0.25% chance". Justin approved rare-drop alerts with their odds on 2026-12-21, after Sol's RNG, whose server messages say "CHANCE OF 1 IN N". Fusing has no odds, so its alert has none.
+- **It shows the odds** of the grade from that crate, such as "0.25% chance". For a Forbidden part from a Kingpin Crate it is the chance that this crate had, after the climb. Justin approved rare-drop alerts with their odds on 2026-12-21, after Sol's RNG, whose server messages say "CHANCE OF 1 IN N". Fusing has no odds, so its alert has none.
 - **A Forbidden part from a crate goes to every server,** through MessagingService, and says so. Lower grades stay in their own server. Claude's choice: one Forbidden pull is rare enough that every player hears of it.
 
 The grades in the table are a proposal.

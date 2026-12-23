@@ -143,9 +143,9 @@ function Crates.goesToEveryServer(grade: number): boolean
 	return grade >= Crates.EVERY_SERVER_FROM
 end
 
--- The chance of a grade from a crate as players read it, such as "0.25%" or "12%".
-function Crates.oddsText(crate: Crate, grade: number): string?
-	local percent = crate.odds[grade]
+-- The chance of a grade from the next crate as players read it, such as "0.25%" or "12%".
+function Crates.oddsText(crate: Crate, grade: number, dry: number?): string?
+	local percent = Crates.odds(crate, dry)[grade]
 	if not percent then
 		return nil
 	end
@@ -334,6 +334,11 @@ function Crates.best(parts: { string }): string
 		end
 	end
 	return best
+end
+
+-- The `dry` that the crate with the best part was rolled with. `before` is the one from before these crates.
+function Crates.dryAtBest(parts: { string }, before: number): number
+	return before + (assert(table.find(parts, Crates.best(parts))) - 1) // (EXTRAS + 1)
 end
 
 return Crates

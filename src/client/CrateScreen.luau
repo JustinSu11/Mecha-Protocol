@@ -221,7 +221,6 @@ function CrateScreen.start()
 	local hadBefore = 0
 	local oddsItems: { Instance } = {}
 	local oddsShown = ""
-	-- Each chance gets its own row, because one long text gets cut off on phones.
 	-- How many crates of this kind in a row didn't hold its best grade, and the part the player marked.
 	local function chase(crate: Crates.Crate): (number, string?)
 		local within = player:GetAttribute("ForbiddenWithin")
@@ -229,6 +228,7 @@ function CrateScreen.start()
 		local dry = if crate.guarantee and typeof(within) == "number" then crate.guarantee - within else 0
 		return dry, if typeof(mark) == "string" then mark else nil
 	end
+	-- Each chance gets its own row, because one long text gets cut off on phones.
 	-- The odds are those of the next crate, so they change with the counter and the mark.
 	local function showOdds(id: string?)
 		local held = workspace:GetAttribute("HeldParts")

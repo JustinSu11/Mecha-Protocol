@@ -225,6 +225,15 @@ assert(math.abs(average - 205.7) < 0.05, `A chase takes {average} crates on aver
 assert(math.abs(last * 100 - 0.56) < 0.005, `{last * 100}% of chases reach crate 300, not 0.56%`)
 assert(left < 1e-12, "A chase went past crate 300")
 
+-- The alert tells the true chance of the crate that held the part: the third of ten opened after 279 is crate 282.
+local bundle: { string } = {}
+for number = 1, 10 do
+	table.insert(bundle, if number == 3 then "ForbiddenLeg2" else "CataclysmLeg")
+	table.move({ "CataclysmThruster", "CataclysmThruster", "CataclysmThruster" }, 1, 3, #bundle + 1, bundle)
+end
+assert(Crates.oddsText(kingpin, 12, Crates.dryAtBest(bundle, 279)) == "4.25%", "The alert has the wrong chance")
+assert(Crates.oddsText(kingpin, 12, 299) == "100%" and Crates.oddsText(kingpin, 12) == "0.25%")
+
 -- 2. The marked part. From crate 281 on a Forbidden part is always that one, whatever kind was picked.
 local mark = "ForbiddenLeg2"
 assert(Crates.canMark(mark) and Crates.canMark("ForbiddenShield") and Crates.canMark("ForbiddenRailgun3"))

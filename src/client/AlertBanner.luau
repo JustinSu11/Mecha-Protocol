@@ -135,7 +135,7 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 			end
 		end)
 	end
-	listen("Alert", function(name: string, partId: string, crateId: string?, everywhere: boolean?)
+	listen("Alert", function(name: string, partId: string, crateId: string?, everywhere: boolean?, dry: number?)
 		local part = Parts.list[partId]
 		local crate = if crateId then Crates.list[crateId] else nil
 		if not part or (crateId and not crate) then
@@ -143,8 +143,8 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 		end
 		local detail = "fused from 10 parts"
 		if crate then
-			-- The odds are the ones on the crate's odds screen, so everyone sees how rare it was.
-			local odds = Crates.oddsText(crate, part.grade)
+			-- The odds that crate had on its odds screen, so everyone sees how rare it was.
+			local odds = Crates.oddsText(crate, part.grade, dry)
 			detail = if odds then `{odds} chance` else crate.name
 			if everywhere then
 				detail ..= " · all servers"
