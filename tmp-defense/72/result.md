@@ -11,7 +11,7 @@ Tested on 2026-12-22 in a local copy: `dev` at d337366a, the real map, daylight,
 | ForbiddenRamPlate | **Ok.** The big arcs are solid. A thin outer arc is a row of dashes. Red light on the block under it. |
 | WarlordBlink | **Ok.** Its purple light doesn't cover the part, and only tints the block a little. |
 | ColossusBlink | **Ok.** |
-| CataclysmBlink | **Ok.** Green light on the block, the strongest of these eleven. |
+| CataclysmBlink | **Ok.** To judge: the swirl in its portal becomes a dark slit on the plain model. Green light on the block, the strongest of these eleven. |
 | ExtinctionBlink | **Ok.** Two things to judge: short white needles stick out into the air around it (the `Needle` bands in `RemakeBlinks.luau`), and on the plain model the blue rings in the tunnel turn into one white glow. |
 | GodBlink | **Ok.** The doorway glows bright from white to orange, but its edges and the shape stay clear. |
 | ForbiddenBlink | **Ok.** The arcs are solid. |
