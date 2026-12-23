@@ -9,6 +9,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local EffectColor = require(Shared:WaitForChild("EffectColor"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local ShowpieceScenes = require(Shared:WaitForChild("ShowpieceScenes"))
 local Nearby = require(script.Parent:WaitForChild("Nearby"))
 local WorkingParts = require(script.Parent:WaitForChild("WorkingParts"))
 
@@ -130,7 +131,15 @@ local LAYERS: { Layer } = {
 local flames: { [BasePart]: Attachment } = {}
 setmetatable(flames, { __mode = "k" })
 
--- A color of the flame, or the same shade of the color that the player gave the part's effects.
+-- The color a flame gets instead of orange: the one the player gave the part's effects, or that of the flame the part has
+-- anyway, so that a blue flame isn't covered by an orange one.
+local function colorOf(block: BasePart): { number }?
+	local picked = EffectColor.of(block:GetAttribute(EffectColor.ATTRIBUTE))
+	local scene = ShowpieceScenes[block.Name]
+	return picked or if scene and scene.burns then scene.colors(nil)[scene.burns] else nil
+end
+
+-- A color of the flame, or the same shade of `picked`.
 local function shade(color: Color3, picked: { number }?): Color3
 	if not picked then
 		return color
@@ -172,7 +181,7 @@ local function flameOn(block: BasePart): Attachment
 	local skin = block:FindFirstChild("Skin")
 	local parent = if skin and skin:IsA("Model") and skin.PrimaryPart then skin.PrimaryPart else block
 	local scale = block.Size.X / USUAL_WIDTH
-	local picked = EffectColor.of(block:GetAttribute(EffectColor.ATTRIBUTE))
+	local picked = colorOf(block)
 	local nozzle = Instance.new("Attachment")
 	nozzle.Name = "ThrusterFlame"
 	-- The model's root is where the block is, so this is the middle of the block's back.
