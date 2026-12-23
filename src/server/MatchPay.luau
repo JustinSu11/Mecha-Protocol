@@ -20,9 +20,8 @@ local MatchPay = {}
 -- What each player got for the match so far, before boosts.
 local paid: { [Player]: Rewards.Payout } = {}
 
--- Call when a new match starts, so the results card doesn't show the last one.
-function MatchPay.forget(player: Player)
-	paid[player] = nil
+-- Forgets what a player got for the last match.
+local function forget(player: Player)
 	for _, name in { "Scrap", "Overtime", "Friends", "XP", "Crates", "Feats", "Contracts", "MatchRewards", "Rank" } do
 		player:SetAttribute(`Earned{name}`, nil)
 	end
@@ -149,6 +148,15 @@ end
 -- Forgets the last match.
 function MatchPay.clear()
 	table.clear(paid)
+end
+
+-- Call when a new match starts, with everyone on the server. Those who sit it out would see the last match's card at
+-- its end otherwise.
+function MatchPay.begin(players: { Player })
+	MatchPay.clear()
+	for _, player in players do
+		forget(player)
+	end
 end
 
 return MatchPay

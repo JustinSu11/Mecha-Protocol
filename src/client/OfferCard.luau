@@ -10,6 +10,7 @@ local BuyButton = require(script.Parent:WaitForChild("BuyButton"))
 local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
 local UiImages = require(script.Parent:WaitForChild("UiImages"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local OfferCard = {}
 
@@ -59,6 +60,8 @@ local FOOT = 0.235
 local DETAIL, DETAIL_FADE = 0.08, 0.38
 -- How wide a letter is on average, as a share of the text size.
 local LETTER = 0.52
+-- The smallest a single small line gets before it breaks, and how much larger two lines may be.
+local SMALLEST, BROKEN = 11, 1.6
 local HOVER, HOVER_TIME = 1.03, 0.09
 -- Where the picture belongs on the card.
 OfferCard.VIEW = UDim2.fromScale(0.5, 0.17)
@@ -204,9 +207,10 @@ function OfferCard.create(parent: Instance, order: number): Offer
 	local words: string? = nil
 	-- How many letters the longest small line has.
 	local longest = 0
+	local rows, isPlated = 1, false
 	local small, big: string? = nil, nil
 	local function fit()
-		local size = button.AbsoluteSize
+		local size = TvScale.size(button)
 		name.TextSize = math.max(math.floor(math.min(size.X * 0.15, size.Y * 0.12)), 12)
 		price.TextSize = math.max(math.floor(math.min(size.Y * FOOT * 0.62, size.X * 0.2)), 14)
 		if words then
@@ -216,7 +220,15 @@ function OfferCard.create(parent: Instance, order: number): Offer
 		price.Text = words or BuyButton.price(cost, currency, price.TextSize)
 		local letters = math.max(math.floor(math.min(size.X * 0.075, size.Y * 0.055)), 12)
 		-- A long line gets a little smaller before it would leave the card.
-		detail.TextSize = math.max(math.min(letters, math.floor((size.X - 16) / (LETTER * math.max(longest, 1)))), 10)
+		local fits = math.floor((size.X - 16) / (LETTER * math.max(longest, 1)))
+		-- On a narrow card a single line breaks into two before it gets too small to read.
+		local isBroken = rows == 1 and fits < SMALLEST
+		if isBroken then
+			fits = math.floor(fits * BROKEN)
+		end
+		detail.TextWrapped = isBroken
+		detail.TextSize = math.max(math.min(letters, fits), 10)
+		detail.Size = UDim2.new(1, if isPlated then -12 else 0, DETAIL * (if isBroken then 2 else rows), 0)
 		best.TextSize = math.max(math.floor(size.Y * 0.06), 11)
 		local wide = size.X * STAR
 		said.Text = `<font size="{math.max(math.floor(wide * 0.18), 9)}">{small or ""}</font>\n`
@@ -286,8 +298,8 @@ function OfferCard.create(parent: Instance, order: number): Offer
 			for _, row in lines do
 				longest = math.max(longest, #row)
 			end
+			rows, isPlated = #lines, onPlate == true
 			fit()
-			detail.Size = UDim2.new(1, if onPlate then -12 else 0, DETAIL * #lines, 0)
 			detail.BackgroundTransparency = if onPlate then DETAIL_FADE else 1
 		end,
 		setSticker = function(first: string?, second: string?)

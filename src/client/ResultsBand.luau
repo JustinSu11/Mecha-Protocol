@@ -9,6 +9,7 @@ local HudText = require(Shared:WaitForChild("HudText"))
 local Scoreboard = require(Shared:WaitForChild("Scoreboard"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local ResultsBand = {}
 
@@ -83,7 +84,7 @@ local function tile(parent: Instance, color: Color3, order: number): Tile
 	big.TextXAlignment = Enum.TextXAlignment.Center
 	big.TextScaled = true
 	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = 26
+	TvScale.limit(limit, 26)
 	limit.Parent = big
 	local small = Ui.label(box, "", 13)
 	small.AnchorPoint = Vector2.new(0.5, 1)

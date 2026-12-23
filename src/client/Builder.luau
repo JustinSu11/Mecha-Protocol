@@ -26,6 +26,8 @@ local MechLayout = require(Shared:WaitForChild("MechLayout"))
 local MechStats = require(Shared:WaitForChild("MechStats"))
 local Paint = require(Shared:WaitForChild("Paint"))
 local PartSources = require(Shared:WaitForChild("PartSources"))
+local PadBuild = require(Shared:WaitForChild("PadBuild"))
+local PadPick = require(Shared:WaitForChild("PadPick"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local Passives = require(Shared:WaitForChild("Passives"))
 local BuilderPaint = require(script.Parent:WaitForChild("BuilderPaint"))
@@ -33,11 +35,13 @@ local BuilderStage = require(script.Parent:WaitForChild("BuilderStage"))
 local BuilderUi = require(script.Parent:WaitForChild("BuilderUi"))
 local Draft = require(script.Parent:WaitForChild("Draft"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local MissingPanel = require(script.Parent:WaitForChild("MissingPanel"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Track = require(script.Parent:WaitForChild("Track"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local Builder = {}
 
@@ -47,6 +51,9 @@ local COPIED = "Copied from the archive. Get the gray parts from the list at the
 	.. "Colors you don't have yet are left off. Exit without saving to keep your old build."
 -- How far the camera turns for each pixel the mouse moves while it looks through the crosshair, compared with a drag.
 local LOOK_SPEED = 0.4
+-- How far a stick pushed all the way turns the camera in a second, in the same pixels.
+local STICK_SPEED = 300
+local PAD = PadBuild.BUTTONS
 local FLY_KEYS = {
 	Enum.KeyCode.W,
 	Enum.KeyCode.A,
@@ -244,12 +251,28 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	local function defaultHint(): string
 		if tool == "Paint" then
 			local text = painter.hint()
+			if KeyNames.onPad() then
+				return (
+					string.gsub(
+						text,
+						"^Click",
+						if looking then KeyNames.pad(PAD.place) else "Close the paints, then point at"
+					)
+				)
+			end
 			return if byTouch then (string.gsub(text, "^Click", "Tap")) else text
 		elseif tool == "Remove" then
 			return if byTouch then "Tap a part to take it off." else "Click a part to take it off."
 		elseif looking then
 			-- The panel with the keys says the rest.
+			if KeyNames.onPad() then
+				return if picked
+					then ""
+					else `Press {KeyNames.pad(PAD.parts)} to pick a part, or {KeyNames.pad(PAD.pick)} on a part to pick up one like it.`
+			end
 			return if picked then "" else "Press Q to pick a part, or F on a part to pick up one like it."
+		elseif KeyNames.onPad() then
+			return `Press {KeyNames.pad(PAD.up)} on a part to see it. Press it again, or {KeyNames.pad(PAD.down)}, to build with it.`
 		elseif drawer == "Parts" then
 			return if byTouch
 				then "Tap a part to see it. Tap it again to build with it."
@@ -336,9 +359,10 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		showTarget()
 	end
 
-	-- The middle of the screen, where the crosshair is, measured like input positions.
+	-- Where the crosshair is drawn, measured like input positions: the middle of the room below Roblox's top bar, which
+	-- is lower than the middle of the whole screen.
 	local function crosshair(): Vector2
-		return camera.ViewportSize / 2 - GuiService:GetGuiInset()
+		return gui.AbsolutePosition + gui.AbsoluteSize / 2
 	end
 
 	-- Looks again at whatever is under the mouse, after the mech or the camera moved.
@@ -356,8 +380,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 
 	local function arrange()
 		local layout = BuilderLayout.of(
-			gui.AbsoluteSize.X,
-			gui.AbsoluteSize.Y,
+			TvScale.size(gui).X,
+			TvScale.size(gui).Y,
 			drawer,
 			tool == "Paint",
 			tab == nil or tab == "Structure"
@@ -371,8 +395,14 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		screen.arrange(layout)
 		missing.arrange(layout)
 		stage.look(looking)
-		local corner, free = gui.AbsolutePosition, layout.free
-		stage.frame({ x = corner.X + free.x, y = corner.Y + free.y, w = free.w, h = free.h })
+		local corner, free, scale = gui.AbsolutePosition, layout.free, TvScale.now()
+		-- The camera counts in screen pixels.
+		stage.frame({
+			x = corner.X + free.x * scale,
+			y = corner.Y + free.y * scale,
+			w = free.w * scale,
+			h = free.h * scale,
+		})
 	end
 
 	-- How many parts nothing joins to the rest of the mech, in words. Nothing if every part is joined.
@@ -642,6 +672,36 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		end
 	end
 
+	-- Turns the part in hand by quarter turns.
+	local function spin(by: number)
+		if tool == "Build" and picked then
+			turn = (turn + by) % 4
+			showTarget()
+		end
+	end
+
+	-- The mouse's left button or the right trigger goes down while the crosshair points.
+	local function startPlacing()
+		byTouch = false
+		local center = crosshair()
+		-- What the click adds counts as swept already.
+		point(center)
+		swept = {}
+		for _, planned in steps do
+			table.insert(swept, planned.spot.position)
+		end
+		holding = true
+		act(center, false)
+	end
+
+	-- The mouse's right button or the left trigger goes down.
+	local function startStrike()
+		byTouch = false
+		strike(crosshair())
+		-- Painting the whole mech happens once.
+		nextStrike = if tool == "Paint" then nil else os.clock() + STRIKE_AFTER
+	end
+
 	local function leave()
 		if not isOpen then
 			return
@@ -651,6 +711,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		Tablet.close()
 		ContextActionService:UnbindAction("BuilderPointer")
 		ContextActionService:UnbindAction("BuilderKeys")
+		ContextActionService:UnbindAction("BuilderPad")
 		RunService:UnbindFromRenderStep("BuilderFly")
 		UserInputService.MouseBehavior = Enum.MouseBehavior.Default
 		UserInputService.MouseIconEnabled = true
@@ -772,6 +833,11 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		end,
 		save = askAndSave,
 		exit = exit,
+		build = function()
+			drawer = nil
+			arrange()
+			refresh()
+		end,
 		pick = pick,
 		tab = function(kind: Parts.Kind?)
 			tab = kind
@@ -817,7 +883,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		end,
 		say = say,
 	})
-	missing = MissingPanel.new(gui, function(id: string, count: number)
+	missing = MissingPanel.new(screen.root, function(id: string, count: number)
 		owned[id] = count
 		refresh()
 	end, function()
@@ -827,6 +893,13 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		HangarMenu.open("Crates")
 	end)
 	table.insert(connections, gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange))
+	-- The keys and the help name the buttons of what the player holds.
+	table.insert(
+		connections,
+		UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(function()
+			refresh()
+		end)
+	)
 
 	local press: Press? = nil
 	local isPinching = false
@@ -863,7 +936,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		end
 		pressed.last = at
 		pressed.travel += moved.Magnitude
-		pressed.isDrag = pressed.isDrag or pressed.travel > TAP_SLOP
+		pressed.isDrag = pressed.isDrag or pressed.travel / TvScale.now() > TAP_SLOP
 		if pressed.isDrag and not isPinching then
 			stage.turn(moved.X, moved.Y)
 		end
@@ -882,27 +955,15 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 					repoint()
 					sweep()
 				elseif kind == Enum.UserInputType.MouseWheel then
-					if tool == "Build" and picked then
-						turn = (turn + (if input.Position.Z > 0 then 1 else 3)) % 4
-						showTarget()
-					end
+					spin(if input.Position.Z > 0 then 1 else 3)
 				elseif state == Enum.UserInputState.Begin then
-					byTouch = false
 					if kind == Enum.UserInputType.MouseButton2 then
-						strike(center)
-						-- Painting the whole mech happens once.
-						nextStrike = if tool == "Paint" then nil else os.clock() + STRIKE_AFTER
+						startStrike()
 					elseif kind == Enum.UserInputType.MouseButton3 then
+						byTouch = false
 						sample(center)
 					else
-						-- What the click adds counts as swept already.
-						point(center)
-						swept = {}
-						for _, planned in steps do
-							table.insert(swept, planned.spot.position)
-						end
-						holding = true
-						act(center, false)
+						startPlacing()
 					end
 				elseif kind == Enum.UserInputType.MouseButton1 then
 					holding = false
@@ -1020,6 +1081,86 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		Enum.ContextActionPriority.High.Value,
 		table.unpack(keys)
 	)
+
+	-- A controller builds through the crosshair. With a list or a question out, Pad has its buttons instead.
+	local flying, turning = Vector3.zero, Vector3.zero
+	local padDown: { [Enum.KeyCode]: boolean } = {}
+	local presses: { [Enum.KeyCode]: () -> () } = {
+		[PAD.place] = startPlacing,
+		[PAD.remove] = startStrike,
+		[PAD.turn] = function()
+			spin(1)
+		end,
+		[PAD.turnBack] = function()
+			spin(3)
+		end,
+		[PAD.pick] = function()
+			sample(crosshair())
+		end,
+		[PAD.parts] = function()
+			drawer = "Parts"
+			arrange()
+			refresh()
+		end,
+		[PAD.paint] = function()
+			-- The paints come out, and once more puts the paint tool away.
+			setTool(if tool == "Paint" then "Build" else "Paint")
+		end,
+		[PAD.mirror] = function()
+			mirror, mirrorLine = PadBuild.nextMirror(mirror, mirrorLine)
+			say(
+				if not mirror
+					then "The mirror is off."
+					elseif mirrorLine == 0 then "The mirror runs through the middle."
+					else "The mirror runs half a cell to the right."
+			)
+			refresh()
+		end,
+		[PAD.undo] = function()
+			step(true)
+		end,
+		[PAD.center] = function()
+			stage.center()
+			repoint()
+		end,
+	}
+	for button, by in { [PAD.slotBefore] = -1, [PAD.slotAfter] = 1 } do
+		presses[button] = function()
+			local at = table.find(slots, picked or "")
+			local id = slots[if at then PadPick.step(at, by, #slots) else 1]
+			if id and not (id == picked and tool == "Build") then
+				pick(id)
+			end
+		end
+	end
+	local padKeys = { Enum.KeyCode.Thumbstick1, Enum.KeyCode.Thumbstick2, PAD.up, PAD.down }
+	for button in presses do
+		table.insert(padKeys, button)
+	end
+	ContextActionService:BindActionAtPriority("BuilderPad", function(_, state, input)
+		local key = input.KeyCode
+		local isUp = state == Enum.UserInputState.End or state == Enum.UserInputState.Cancel
+		if key == Enum.KeyCode.Thumbstick1 then
+			flying = if isUp then Vector3.zero else input.Position
+		elseif key == Enum.KeyCode.Thumbstick2 then
+			turning = if isUp then Vector3.zero else input.Position
+		elseif isUp then
+			padDown[key] = nil
+			if key == PAD.place then
+				holding = false
+			elseif key == PAD.remove then
+				nextStrike = nil
+			end
+		elseif state == Enum.UserInputState.Begin and looking and not screen.asking() then
+			padDown[key] = true
+			local run = presses[key]
+			if run then
+				run()
+			end
+		end
+		return Enum.ContextActionResult.Sink
+	end, false, Enum.ContextActionPriority.High.Value, table.unpack(padKeys))
+
 	RunService:BindToRenderStep("BuilderFly", Enum.RenderPriority.Camera.Value + 1, function(seconds: number)
 		local function pull(...: Enum.KeyCode): number
 			for _, key in { ... } do
@@ -1032,6 +1173,21 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		local right = pull(Enum.KeyCode.D, Enum.KeyCode.Right) - pull(Enum.KeyCode.A, Enum.KeyCode.Left)
 		local forward = pull(Enum.KeyCode.W, Enum.KeyCode.Up) - pull(Enum.KeyCode.S, Enum.KeyCode.Down)
 		local up = pull(Enum.KeyCode.Space) - pull(Enum.KeyCode.LeftShift)
+		if looking and not screen.asking() then
+			local sideways, ahead = PadBuild.stick(flying.X, flying.Y)
+			right += sideways
+			forward += ahead
+			up += (if padDown[PAD.up] then 1 else 0) - (if padDown[PAD.down] then 1 else 0)
+			local lookX, lookY = PadBuild.stick(turning.X, turning.Y)
+			if lookX ~= 0 or lookY ~= 0 then
+				stage.turn(lookX * STICK_SPEED * seconds, -lookY * STICK_SPEED * seconds)
+				repoint()
+				sweep()
+			end
+		else
+			-- A button let go behind a list never says so.
+			table.clear(padDown)
+		end
 		-- The mouse stays in the middle while it steers. Roblox's own camera script can let it go, so this holds it.
 		local free = not looking or screen.asking()
 		UserInputService.MouseBehavior = if free then Enum.MouseBehavior.Default else Enum.MouseBehavior.LockCenter
@@ -1073,6 +1229,7 @@ function Builder.start()
 	end
 	local remotes: Remotes = { load = load, save = save, saveSchemes = saveSchemes }
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = "Builder"
 	gui.ResetOnSpawn = false
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling

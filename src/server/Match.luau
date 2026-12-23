@@ -68,14 +68,15 @@ local function isTooStrong(mech: Model, limit: number): boolean
 	return typeof(power) == "number" and power > limit
 end
 
--- Every piloted mech that stands in an airlock.
-local function findAboard(airlocks: { Model }): { Aboard }
+-- Every piloted mech that stands in an airlock, or that passes another test there.
+local function findAboard(airlocks: { Model }, isThere: ((Model, Model) -> boolean)?): { Aboard }
+	local test = isThere or ArenaLaunch.isAboard
 	local aboard: { Aboard } = {}
 	for _, player in Players:GetPlayers() do
 		local mech = Docks.piloted(player)
 		if mech then
 			for _, airlock in airlocks do
-				if ArenaLaunch.isAboard(airlock, mech) then
+				if test(airlock, mech) then
 					table.insert(aboard, { airlock = airlock, squad = Squads.of(player), player = player, mech = mech })
 				end
 			end
@@ -175,6 +176,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 	local function startLaunch()
 		launched = false
 		failed = false
+		MatchPay.begin(Players:GetPlayers())
 		local squads: { ArenaLaunch.Squad } = {}
 		local riders: { [Model]: { ArenaLaunch.Rider } } = {}
 		for _, entry in findAboard(airlocks) do
@@ -188,7 +190,6 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			local save = PlayerData.get(player)
 			launchedWith[player] = if save then save.builds[save.selected] else nil
 			mech:SetAttribute("InMatch", true)
-			MatchPay.forget(player)
 			MoveGuard.pause(mech)
 			local together = riders[entry.airlock]
 			if not together then
@@ -394,6 +395,14 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			end
 		end
 		claims = ReadyCheck.update(claims, standing)
+		local shutOut: { [Player]: boolean } = {}
+		for _, isThere in if collecting then { ArenaLaunch.isAboard, ArenaLaunch.isAtDoor } else {} do
+			for _, entry in findAboard(airlocks, isThere) do
+				if claims[entry.airlock] ~= nil and claims[entry.airlock] ~= entry.squad then
+					shutOut[entry.player] = true
+				end
+			end
+		end
 
 		local ready = 0
 		local isReady: { [number]: boolean } = {}
@@ -471,6 +480,8 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		published:SetAttribute("Alive", alive)
 		for _, player in Players:GetPlayers() do
 			player:SetAttribute("Ready", isReady[Squads.of(player)] == true)
+			-- Someone else was in this airlock first, so standing in it or at its door doesn't count.
+			player:SetAttribute("AirlockTaken", if shutOut[player] then true else nil)
 			player:SetAttribute("Squadmates", Squads.mates(player))
 			local mech = Docks.piloted(player)
 			player:SetAttribute("PowerLimit", if mech and isTooStrong(mech, limit) then limit else nil)
