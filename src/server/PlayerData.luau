@@ -49,6 +49,8 @@ local saves: { [Player]: SaveRecord.Save } = {}
 local playerStore: DataStore? = nil
 -- Players whose save may be written. In Studio without DataStore access, nobody is on this list.
 local writable: { [Player]: boolean } = {}
+-- Saves of people who left and that aren't stored yet, by user id. If they come back to this server, they go on with it.
+local unstored: { [number]: SaveRecord.Save } = {}
 -- JobId is empty in Studio.
 local server = if game.JobId ~= "" then game.JobId else "studio"
 -- Players who had never played when they joined. Only they go through the onboarding funnel.
@@ -146,11 +148,17 @@ local function load(store: DataStore, player: Player): SaveRecord.Save?
 		local ok, problem = pcall(function()
 			store:UpdateAsync(keyOf(player), function(raw: unknown)
 				status, record = SaveRecord.open(raw, server, os.time())
+				local newer = unstored[player.UserId]
+				-- If this server doesn't have the lock anymore, the stored save is the newer one.
+				if record and newer and SaveRecord.isMine(raw, server) then
+					record.save = newer
+				end
 				-- Returning nothing leaves the stored save as it was.
 				return record
 			end)
 		end)
 		if ok and record then
+			unstored[player.UserId] = nil
 			writable[player] = true
 			return record.save
 		end
@@ -172,6 +180,12 @@ local function load(store: DataStore, player: Player): SaveRecord.Save?
 	return nil
 end
 
+-- Whether the same person is back on this server. Their new visit has the save then.
+local function isBack(player: Player): boolean
+	local now = Players:GetPlayerByUserId(player.UserId)
+	return now ~= nil and now ~= player
+end
+
 -- Returns whether the save was stored, and whether Roblox failed, so trying again may help.
 local function write(store: DataStore, player: Player, leaving: boolean): (boolean, boolean)
 	local save = saves[player]
@@ -182,7 +196,8 @@ local function write(store: DataStore, player: Player, leaving: boolean): (boole
 	local ok, problem = pcall(function()
 		store:UpdateAsync(keyOf(player), function(raw: unknown)
 			-- Roblox may call this more than once, so only the last time counts.
-			stored = SaveRecord.isMine(raw, server)
+			-- Someone who is already back has the save, and this would take it away from them.
+			stored = SaveRecord.isMine(raw, server) and not (leaving and isBack(player))
 			if not stored then
 				return nil
 			end
@@ -197,16 +212,16 @@ local function write(store: DataStore, player: Player, leaving: boolean): (boole
 	return ok and stored, not ok
 end
 
--- Whether the same person is back on this server. Their new visit has the save then.
-local function isBack(player: Player): boolean
-	local now = Players:GetPlayerByUserId(player.UserId)
-	return now ~= nil and now ~= player
-end
-
 -- Stores the save of someone who leaves and hands it back. Roblox sometimes fails once, and nobody saves it later.
 local function release(store: DataStore, player: Player)
+	if writable[player] then
+		unstored[player.UserId] = saves[player]
+	end
 	for try = 1, RELEASE_TRIES do
-		local _, failed = write(store, player, true)
+		local stored, failed = write(store, player, true)
+		if stored then
+			unstored[player.UserId] = nil
+		end
 		if not failed or try == RELEASE_TRIES then
 			return
 		end
