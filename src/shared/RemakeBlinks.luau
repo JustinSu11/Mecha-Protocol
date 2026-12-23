@@ -615,30 +615,32 @@ local function riftJumper(): ShowpieceKit.Scene
 	}
 	local bands: { ShowpieceKit.Band } = {}
 	made.bands = bands
-	-- Streaks of wind: five curl in from behind, five leave in front.
-	for i = 0, 9 do
-		local front = i >= 5
-		local side = if front then -1 else 1
-		local a = (i % 5) / 5 * 2 * math.pi + 0.5
-		local b = a + 1.5 * side
-		local far = { math.cos(a) * 6.8, 0.35 + math.sin(a) * 6.8, side * 8.5 }
-		local near = { math.cos(b) * 0.8, 0.35 + math.sin(b) * 1.6, side * 0.6 }
-		local swirl = { -math.sin(a) * 5 * side, math.cos(a) * 5 * side, -side * 3 }
-		table.insert(bands, {
-			name = "Wind",
-			color = if i % 2 == 0 then "hot" else "warm",
-			from = if front then near else far,
-			to = if front then far else near,
-			out = if front then { 0, 0, -5 } else swirl,
-			into = if front then { -swirl[1], -swirl[2], -5 } else { 0, 0, -5 },
-			wide = if front then { 0.08, 0.6 } else { 0.6, 0.08 },
-			clear = { 0.72, 0.8 },
-			dots = 4,
-			runs = 0.7,
-			bright = 1.4,
-			shines = 0.7,
-			light = i % 2 == 0,
-		})
+	-- Wind: a few wide, faint crescents that wrap close round the ring, from its back to its front.
+	for i = 0, 3 do
+		local a = i * math.pi / 2 + 0.6
+		local sweep = 1.1 -- each half of a streak
+		local r = 6.9 + 0.3 * (i % 2)
+		local pull = 4 / 3 * math.tan(sweep / 4) * r
+		local deep = if i % 2 == 0 then 2.4 else 1.5
+		for half = 0, 1 do
+			local from, to = a + half * sweep, a + (half + 1) * sweep
+			local z0, z1 = deep * (1 - half), -deep * half
+			table.insert(bands, {
+				name = "Wind",
+				color = if i % 2 == 0 then "hot" else "warm",
+				from = { math.cos(from) * r, 0.35 + math.sin(from) * r, z0 },
+				to = { math.cos(to) * r, 0.35 + math.sin(to) * r, z1 },
+				out = { -math.sin(from) * pull, math.cos(from) * pull, -deep / 3 },
+				into = { math.sin(to) * pull, -math.cos(to) * pull, -deep / 3 },
+				wide = if half == 0 then { 0.08, 0.75 } else { 0.75, 0.08 },
+				clear = if half == 0 then { 0.86, 0.72 } else { 0.72, 0.9 },
+				dots = 7,
+				runs = 0.45,
+				bright = 1.2,
+				shines = 0.7,
+				light = i % 2 == 0,
+			})
+		end
 	end
 	-- Tears of light that jump off the edges of the slit.
 	for k = 0, 5 do
@@ -759,12 +761,12 @@ local function vanishingPoint(): ShowpieceKit.Scene
 	return made
 end
 
--- Pillar of Light: the split column stands open as a door of light. Frames of light leave the doorway to the front and the back,
--- motes drift out of it, the gold rings circle it and the keystone floats over it.
+-- Pillar of Light: the split column stands open as a door of light, one soft tall glow. Motes drift out of it to the front and
+-- the back, the gold rings circle it and the keystone floats over it.
 local function pillarOfLight(): ShowpieceKit.Scene
 	local made = scene(
 		"GodBlink",
-		{ hot = { 255, 238, 196 }, warm = { 255, 184, 70 }, core = { 255, 150, 30 }, sky = { 70, 170, 255 } },
+		{ hot = { 255, 232, 200 }, warm = { 255, 156, 70 }, core = { 255, 122, 38 } },
 		function(name, now)
 			if name == "HaloA" then
 				return 0, 0.18 * wave(now, 17), 0, 0, turns(now, 1), 0
@@ -778,55 +780,15 @@ local function pillarOfLight(): ShowpieceKit.Scene
 	made.bones = { HaloA = { at = { 0, 0, 0 } }, LampA = { at = { 0, 6.35, 0 } } }
 	made.meshes = { ["Body_Accent.HaloA"] = "HaloA", ["Body_Accent.LampA"] = "LampA" }
 	made.air = {
-		halo({ 0, -0.4, 1 }, "sky", 4, 0.82),
-		halo({ 0, -0.4, -1 }, "sky", 4, 0.82),
+		halo({ 0, -0.4, 1 }, "warm", 5, 0.84),
+		halo({ 0, -0.4, -1 }, "warm", 5, 0.84),
 		halo({ 0, 6.35, 0 }, "warm", 2.4, 0.5),
 		motes({ 0, -1, 1.5 }, "hot", 2.5, { 1.2, 2.4 }, 40, "Front"),
-		motes({ 0, -1, -1.5 }, "sky", 2.5, { 1.2, 2.4 }, 40, "Back"),
+		motes({ 0, -1, -1.5 }, "warm", 2.5, { 1.2, 2.4 }, 40, "Back"),
 		motes({ 0, 5.5, 0 }, "warm", 3, { 1, 2 }, 30, "Top"),
 	}
-	local bands: { ShowpieceKit.Band } = {}
-	made.bands = bands
-	-- A frame in the shape of the doorway steps out of it, to the front and to the back by turns.
-	local step = 0
-	for _, side in { 1, -1 } do
-		for _, far in { { 0.7, 1.02, 0.25 }, { 1.7, 1.1, 0.55 }, { 2.7, 1.18, 0.75 } } do
-			local out, k, see = far[1] * side, far[2], far[3]
-			local turn = step % 3
-			local function spot(x: number, h: number): { number }
-				return { x * k, -6.2 + (h + 6.2) * k, out }
-			end
-			local pieces = {
-				{ spot(-3, -6), spot(-3, 2.4), { 0, 2.8, 0 }, { 0, 2.8, 0 } },
-				{ spot(-3, 2.4), spot(0, 5.9), { 0, 2.2 * k, 0 }, { 1.6 * k, -0.6 * k, 0 } },
-				{ spot(0, 5.9), spot(3, 2.4), { 1.6 * k, -0.6 * k, 0 }, { 0, -2.2 * k, 0 } },
-				{ spot(3, 2.4), spot(3, -6), { 0, -2.8, 0 }, { 0, -2.8, 0 } },
-			}
-			for _, piece in pieces do
-				table.insert(bands, {
-					name = "Frame",
-					color = "hot",
-					from = piece[1],
-					to = piece[2],
-					out = piece[3],
-					into = piece[4],
-					wide = { 0.22, 0.22 },
-					clear = { see, see },
-					dots = 5,
-					runs = 0,
-					bright = 1.8,
-					shines = 0.6,
-					isOut = function(now: number): boolean
-						return math.floor(now / 0.6) % 3 == turn
-					end,
-					light = side == 1,
-				})
-			end
-			step += 1
-		end
-	end
 	made.lamps = {
-		{ at = { 0, 0, 5 }, color = "sky", reach = 14, bright = 2.5, beats = true },
+		{ at = { 0, 0, 5 }, color = "hot", reach = 14, bright = 2.5, beats = true },
 		{ at = { 0, 0, -5 }, color = "warm", reach = 14, bright = 2.5, beats = true },
 	}
 	return made

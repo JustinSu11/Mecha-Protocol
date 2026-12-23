@@ -7,7 +7,7 @@ PAINTS = dict(Primary="#15131a", Secondary="#30333f", Accent="#7c0a24", Hardware
 ALL = ("Primary", "Secondary", "Accent", "Gold", "Copper", "Red", "Hardware", "Detail", "Ivory", "Foam", "Rock", "Void")
 # The galaxy turns in its cooler with the loose shards, and the twelve sinks of the clock float.
 MESHES = {
-    "Glow.HaloA": [("galaxy", ("Glow",)), ("shard*", ("Glow",))],
+    "Glow.HaloA": [("galaxy", ("Glow",)), ("starfield", ("Glow",)), ("shard*", ("Glow",))],
     "Primary.Slide": [("mark*", ALL)],
     "Glow.Slide": [("mark*", ("Glow",))],
     "Accent": [("*", ("Accent", "Gold", "Copper", "Red"))],
@@ -17,21 +17,27 @@ MESHES = {
 GLOW = "#ff86a0"
 
 
-def stars(point, _facing):
-    """White hot in the middle of the galaxy, pink further out, deep red at the tips of the arms and in the fire behind."""
+def stars(at):
+    """White-hot only in the ring round the dark middle, then pink, rich crimson and deep red at the tips of the arms. The stars
+    between the arms are dim dust."""
+    point = Vector(at)
     at = point - Vector((0, 0, 0.2))
     r = at.length
-    height = abs(at.dot(Vector((0, math.sin(math.radians(50)), math.cos(math.radians(50))))))
-    if r < 5 and height < 0.45:
-        k = max(0, 1 - r / 4)
-        sparkle = 0.25 if noise.noise(point * 4) > 0.3 else 0
-        return (1.0, min(1, 0.12 + 1.1 * k * k + sparkle), min(1, 0.16 + 0.9 * k * k + sparkle))
+    height = at.dot(Vector((0, math.sin(math.radians(50)), math.cos(math.radians(50)))))
+    steps = ((0.16, 0.0, 0.04), (0.55, 0.0, 0.12), (1.0, 0.1, 0.3), (1.0, 0.45, 0.6), (1.0, 0.95, 0.92))
+    if r < 4.6 and abs(height) < 0.6:
+        if height > 0.24:  # the bright stars that stand in front of the arms
+            return steps, 0.95
+        if height < -0.2:  # dust behind the arms
+            return steps, 0.2 + 0.5 * noise.noise(point * 3)
+        hot = max(0.0, 1 - max(0.0, r - 0.9) / 2.9)
+        return steps, 0.14 + 0.8 * hot ** 1.6 + 0.75 * noise.noise(point * 5.3)
     if point.y < -0.8 and r < 4.5:
-        return (0.8, 0.06, 0.12)
-    return (1.0, 0.35, 0.42)
+        return steps, 0.4
+    return ((0.6, 0.0, 0.14), (1.0, 0.3, 0.42)), 0.75
 
 
-SHADES = {"Glow": stars}
+SHADES = {"Glow": lit(GLOW, stars)}
 # How many triangles the model has that every mech carries. The whole one shows up close.
 PLAIN = 9000
 
@@ -139,20 +145,37 @@ def build():
             bm.faces.new((vs[k], vs[(k + 1) % 4], vs[4]))
             bm.faces.new((vs[(k + 1) % 4], vs[k], vs[5]))
 
+    # Each of the two great arms is a bundle of hair-fine threads, with two faint arms between them.
+    def spiral(arm, r): return arm + 3.6 * math.log(r / 0.8)
     for arm in (0, math.pi):
-        ribbon = []
-        for i in range(34):
-            k = i / 33
-            r = .7 + 3.0 * k
-            a = arm + 3.4 * math.log(r / .7)
-            ribbon.append(P(a, r, 0) - C)
-            for j in range(3):
-                spark(a + gr.uniform(-.5, .4) * (1 - .4 * k), r + gr.uniform(-.35, .35), gr.uniform(-.2, .2), gr.uniform(.08, .23) * (1.15 - .5 * k))
-        pipe(g, "Glow", ribbon, lambda t: .26 * (1 - t) + .04, 5, 1)
-    for i in range(60):
-        spark(gr.uniform(0, TAU), gr.uniform(.6, 3.9), gr.uniform(-.25, .25), gr.uniform(.05, .1))
+        for off, lift, r0, r1, wide in ((0.0, 0.05, 0.8, 3.95, 0.13), (0.42, 0.0, 1.0, 3.6, 0.065), (-0.4, -0.02, 1.15, 3.85, 0.065), (0.8, -0.05, 1.5, 3.3, 0.045), (math.pi / 2, -0.1, 1.2, 3.7, 0.04)):
+            line = [P(spiral(arm + off, r0 + (r1 - r0) * i / 18), r0 + (r1 - r0) * i / 18, lift) - C for i in range(19)]
+            pipe(g, "Glow", line, lambda t, w=wide: w * (1 - 0.8 * t) + 0.012, 3, 1)
+    # A ring of white heat round the dark middle, and red cracks over the ember itself.
+    pipe(g, "Glow", [P(TAU * i / 40, 0.86, 0.05) - C for i in range(41)], 0.075, 4, 1)
     for k in range(3):
-        spark(k * TAU / 3, .05, 0, .75)
+        way = [Vector((gr.gauss(0, 1), gr.gauss(0, 1), gr.gauss(0, 1))).normalized() for _ in range(2)]
+        pipe(g, "Glow", [way[0].lerp(way[1], i / 6).normalized() * 0.6 for i in range(7)], 0.035, 3, 1)
+    for bm in (b.node("ember", tuple(C), None, 0).mesh["Hardware"],):
+        bmesh.ops.create_icosphere(bm, subdivisions=3, radius=0.58)
+    # The star dust: many tiny points, thick on the arms and thin between them.
+    f = b.node("starfield", tuple(C), None, 0, ornament=True)
+
+    def mote(a, r, h, size):
+        o = P(a, r, h) - C
+        e1, e2 = D(a) * size, T(a) * size
+        vs = [f.mesh["Glow"].verts.new(v) for v in (o + e1 + N * size * 0.5, o - e1 * 0.5 + e2 + N * size * 0.5, o - e1 * 0.5 - e2 + N * size * 0.5, o - N * size * 0.8)]
+        for i, j, k in ((0, 1, 2), (0, 3, 1), (1, 3, 2), (2, 3, 0)):
+            f.mesh["Glow"].faces.new((vs[i], vs[j], vs[k]))
+
+    for i in range(720):
+        r = 0.95 + 3.0 * gr.random() ** 1.25
+        mote(spiral(math.pi * (i % 2), r) + gr.gauss(0, 0.3), r + gr.gauss(0, 0.1), gr.uniform(-0.1, 0.22) * (1.2 - r / 4), gr.uniform(0.03, 0.085) if i % 17 else 0.15)
+    for i in range(110):
+        r = 1.1 + 3.2 * gr.random() ** 1.1
+        mote(spiral(math.pi * (i % 2), r) + gr.gauss(0, 0.5), r, gr.uniform(0.3, 0.42), 0.13 if i % 9 == 0 else gr.uniform(0.05, 0.085))
+    for i in range(300):
+        mote(gr.uniform(0, TAU), 0.95 + 3.05 * gr.random() ** 0.8, gr.uniform(-0.45, -0.25), gr.uniform(0.035, 0.07))
     # ---- small fittings
     for i in range(12):
         a = TAU * i / 12; q = [n_[1] for n_ in b.nodes if n_[0] == f"mark{i}"][0]; o = P(a, 6.5); hw = rad(9.6 if i % 3 == 0 else 7.4)

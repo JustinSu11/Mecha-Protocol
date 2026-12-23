@@ -17,22 +17,26 @@ GLOW = "#c2ffdc"
 PLAIN = 9000
 
 
-def incense(point, _facing):
-    """The mint light: thin pale threads of smoke in the ball of mist, a slow swirl on the bowl."""
-    if point.z > 0.5 and math.hypot(point.x, point.y) < 2.3:
-        q = point * 1.15 + noise.noise_vector(point * 0.8) * 1.4
-        s = 0.5 + 0.5 * noise.noise(q)
-        thread = max(0.0, 1 - abs(s - 0.5) / 0.11)
-        return (0.04 + 0.9 * thread, 0.34 + 0.66 * thread, 0.24 + 0.68 * thread)
-    if math.hypot(point.x, point.y) < 2.2:
-        a = math.atan2(point.y, point.x) + math.hypot(point.x, point.y) * 1.8
-        s = 0.5 + 0.5 * noise.noise(Vector((math.cos(a) * 2, math.sin(a) * 2, math.hypot(point.x, point.y) * 1.6)))
-        k = min(1.0, max(0.0, (s - 0.35) * 2.4))
-        return (0.1 + 0.6 * k, 0.4 + 0.6 * k, 0.28 + 0.5 * k)
-    return 0.85
+def incense(at):
+    """The mint light: a small pale heart, dark green curls of mist around it, a slow swirl on the bowl."""
+    p = Vector(at)
+    r = math.hypot(p.x, p.y)
+    if p.z > 0.2 and r < 2.3:
+        d = (p - Vector((0, 0, 2.05))).length
+        if d < 1.45:  # the heart: white-hot, with soft green patches
+            steps = ((0.12, 0.85, 0.48), (0.55, 1.0, 0.78), (0.98, 1.0, 0.95))
+            return steps, 0.8 + 0.9 * noise.noise(p * 1.7)
+        steps = ((0.0, 0.1, 0.06), (0.0, 0.3, 0.17), (0.03, 0.62, 0.34), (0.5, 1.0, 0.75))
+        return steps, 0.36 + 0.9 * noise.noise(p * 1.1)
+    if r < 2.2:
+        a = math.atan2(p.y, p.x) + r * 1.8
+        s = 0.5 + 0.5 * noise.noise(Vector((math.cos(a) * 2, math.sin(a) * 2, r * 1.6)))
+        steps = ((0.0, 0.2, 0.12), (0.04, 0.62, 0.36), (0.6, 1.0, 0.82))
+        return steps, (s - 0.35) * 2.4
+    return ((0.1, 0.55, 0.34), (0.75, 1.0, 0.86)), 0.8
 
 
-SHADES = {"Glow": incense}
+SHADES = {"Glow": lit(GLOW, incense)}
 
 
 def build():
@@ -147,7 +151,14 @@ def build():
         q.horn("Gold", [e * 2.55 + Vector((0, 0, .34)), e * 2.62 + Vector((0, 0, .75)), e * 2.28 + Vector((0, 0, 1.1))], [.16, .12, .04], 6)
     for s in (1, -1): spun(q, "Hardware", (0, s * 2.3, 0), (0, s * 3.05, 0), [(0, .24), (1, .2)], 10)
     spun(q, "Glow", (0, 0, -.1), (0, 0, .2), [(0, 2.08), (.5, 1.9), (1, 1.2)], 40)
-    o = b.node("orb", tuple(C + Vector((0, 0, 1.95)))); bmesh.ops.create_icosphere(o.mesh["Glow"], subdivisions=3, radius=1.8)
+    o = b.node("orb", tuple(C + Vector((0, 0, 1.95)))); bmesh.ops.create_icosphere(o.mesh["Glow"], subdivisions=3, radius=1.3)
+    # curls of mist wind around the heart, with gaps between them
+    rc = random.Random(21)
+    for i in range(9):
+        n = Vector((rc.gauss(0, 1), rc.gauss(0, 1), rc.gauss(0, 1))).normalized()
+        u = n.orthogonal().normalized(); v = n.cross(u); a0 = rc.uniform(0, TAU); sweep = rc.uniform(2.0, 3.4); R_ = 1.65 + 0.45 * i / 8
+        pts = [(u * math.cos(a0 + sweep * k / 9) + v * math.sin(a0 + sweep * k / 9)) * (R_ * (1 + 0.12 * math.sin(k * 0.9 + i))) + n * 0.3 * math.sin(k * 0.7) for k in range(10)]
+        pipe(o, "Glow", pts, lambda t: 0.02 + 0.12 * math.sin(math.pi * t), 5, 1)
     # ---- the upper half has come away: six petals and a crown medallion, each afloat
     for i in range(6):
         lc = rad(90 + 60 * i); q = b.node(f"petal{i}", tuple(C)); shift = C

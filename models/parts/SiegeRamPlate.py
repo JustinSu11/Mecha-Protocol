@@ -17,11 +17,26 @@ GLOW = "#ffffff"
 PLAIN = 9000
 
 
-def forge(point, _facing):
-    """The head is still hot from the forge: white-orange at the tips, dull red at the roots and in the seams."""
-    k = min(1, max(0, (point.y / 0.8 - 2.8) / 2.0))
-    k *= 0.8 + 0.4 * noise.noise(point * 1.3)
-    return (0.05 + 0.75 * k ** 1.3, 0.016 + 0.36 * k ** 2, 0.004 + 0.07 * k ** 3)
+STEPS = [(0.10, 0.03, 0.01), (0.30, 0.08, 0.01), (0.66, 0.22, 0.01), (0.96, 0.40, 0.03), (1.0, 0.58, 0.10), (1.0, 0.83, 0.48)]
+
+
+def forge(point, facing):
+    """Hot stone: orange, pale only in the middle of each face, with rough dark crust and edges that cool softly."""
+    y = point.y / 0.788
+    dx, dz = abs(point.x) / (0.96 * 0.978) - 3.2, abs(point.z) / 0.959 - 3.3
+    half = max(0.4, 1.42 - 0.63 * max(0, y - 3.2))
+    u, w = sorted((abs(dx) / half, abs(dz) / half))
+    edge = max(0, min(1, (u - 0.45) / 0.5))
+    root = max(0, min(1, (3.3 - y) / 0.6))
+    cloud = noise.noise(point * 1.7) + 0.6 * noise.noise(point * 3.6)
+    spot = max(0, min(1, (cloud - 0.02) * 1.9))
+    way = 0.68 + 0.22 * noise.noise(point * 0.9 + Vector((7, 1, 3))) - 0.46 * edge - 0.45 * root - 0.4 * spot
+    way += 0.3 * facing.z - 0.16 * abs(facing.x)
+    way -= 0.2 * max(0, 1 - (w - u) / 0.2) * min(1, w * 2)
+    way += 0.2 * max(0, y - 3.9) + 0.3 * max(0, 1 - u * 1.8) * max(0, 1 - abs(y - 3.8))
+    if y < 2.9:
+        way = 0.12 + 0.3 * max(0, noise.noise(point * 1.6))
+    return lit(GLOW, lambda _: (STEPS, way))(point, facing)
 
 
 SHADES = {"Glow": forge}
@@ -74,12 +89,31 @@ def build():
     for z in (-5.0, 5.0):
         for x in (-4.9, 4.9): stud(head, (x, 2.7, z), (0, 1, 0), .34, "Gold")
     def sq(a, y, cx, cz): return [(cx - a, y, cz - a), (cx + a, y, cz - a), (cx + a, y, cz + a), (cx - a, y, cz + a)]
+    def rough(q, cx, cz, n=7):
+        """A hot stone with a knobbly face, fine enough to carry its dark spots."""
+        prof = [(1.28, 2.65), (1.42, 2.8), (1.42, 3.0), (1.12, 3.2), (.99, 3.5), (.86, 3.8), (.73, 4.1), (.6, 4.4), (.46, 4.72), (.34, 4.95), (.1, 5.04)]
+        corners = ((-1, -1), (1, -1), (1, 1), (-1, 1))
+        rings = []
+        for a, y in prof:
+            ring_ = []
+            for k in range(4):
+                (ax, az), (bx, bz) = corners[k], corners[(k + 1) % 4]
+                for i in range(n):
+                    t = i / n
+                    at = Vector((cx + a * (ax + (bx - ax) * t), y, cz + a * (az + (bz - az) * t)))
+                    bump = .13 * noise.noise(at * 2.3) if y > 3.1 else 0
+                    ring_.append((at.x + bump * (ax + bx) / 2, at.y + bump * .5, at.z + bump * (az + bz) / 2))
+            rings.append(ring_)
+        q.loft("Glow", FLAT, rings)
     for ix in (-1, 0, 1):
         for iz in (-1, 0, 1):
             x, z = ix * 3.2, iz * 3.3
             hot = "Glow" if ix and iz else "Secondary"
-            head.loft(hot, FLAT, [sq(1.28, 2.65, x, z), sq(1.42, 2.8, x, z), sq(1.42, 3.0, x, z), sq(1.12, 3.2, x, z), sq(.46, 4.72, x, z), sq(.36, 4.85, x, z)])
-            head.loft("Glow" if ix and iz else "Detail", FLAT, [sq(.52, 4.65, x, z), sq(.5, 4.86, x, z), sq(.32, 5.0, x, z)])
+            if hot == "Glow":
+                rough(head, x, z)
+            else:
+                head.loft(hot, FLAT, [sq(1.28, 2.65, x, z), sq(1.42, 2.8, x, z), sq(1.42, 3.0, x, z), sq(1.12, 3.2, x, z), sq(.46, 4.72, x, z), sq(.36, 4.85, x, z)])
+                head.loft("Detail", FLAT, [sq(.52, 4.65, x, z), sq(.5, 4.86, x, z), sq(.32, 5.0, x, z)])
             for dx, dz in ((-1.2, -1.2), (1.2, -1.2), (-1.2, 1.2), (1.2, 1.2)): stud(head, (x + dx, 3.0, z + dz), (0, 1, 0), .15)
     hb = b.node("seams"); hb.slab("Glow", frame((0, 2.62, 0), X, Z) if False else Matrix.Translation((0, 0, -4.9)), box(-4.7, 2.55, 4.7, 2.84), 9.8, .05)
     # brass frame of the head, with big rivets, and iron cheek straps reaching back over the logs

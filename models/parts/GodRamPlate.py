@@ -19,20 +19,23 @@ GLOW = "#ffc868"
 
 
 def die_face(point, _facing):
-    """The face of the die: rays and rings of gold light, darker between them, brightest in the middle."""
+    """The face of the die: a small hot middle, rich gold around it, deep orange out at the rim."""
     r = math.hypot(point.x, point.z)
     if r > 5.9:
         return 1.0
-    a = math.atan2(point.z, point.x)
-    ray = (0.5 + 0.5 * math.cos(a * 8 + noise.noise(point * 0.7) * 2)) ** 3
-    ring = (0.5 + 0.5 * math.cos(r * 2.4)) ** 4
-    k = min(1, 0.2 + 0.4 * ray + 0.3 * ring + max(0, 1 - r / 4) * 0.7)
-    return (0.5 + 0.5 * k, 0.3 + 0.7 * k, 0.1 + 0.8 * k * k)
+    if point.y > 2.75:  # the light behind the relief stays deep, so the scales stand out in front of it
+        return (0.6, 0.3, 0.04)
+    stops = ((0.0, (1.0, 0.9, 0.55)), (1.7, (1.0, 0.72, 0.3)), (2.6, (0.75, 0.34, 0.05)), (4.2, (0.42, 0.13, 0.01)), (5.9, (0.3, 0.08, 0.006)))
+    for (r0, a), (r1, c) in zip(stops, stops[1:]):
+        if r <= r1:
+            t = (r - r0) / (r1 - r0)
+            return tuple(x + (y - x) * t for x, y in zip(a, c))
+    return stops[-1][1]
 
 
 SHADES = {"Glow": die_face}
 # How many triangles the model has that every mech carries. The whole one shows up close.
-PLAIN = 9000
+PLAIN = 11900
 
 
 def build():
@@ -72,11 +75,17 @@ def build():
         p.slab("Hardware", f, box(-.95, -.6, .95, 1.6, .3), .7, .14); p.slab("Accent", f @ Matrix.Translation((0, 0, .66)), box(-.5, -.35, .5, 1.3, .2), .2, .05)
         spun(p, "Detail", u * 7.7 + yv(-.55), u * 7.7 + yv(.55), [(0, .22), (1, .22)], 10); spun(p, "Hardware", u * 7.7 + yv(-.45), u * 7.7 + yv(-.1), [(0, .52), (1, .48)], 6); p.bolt(frame(u * 6.95 + yv(-.45), (-1, 0, 0), Z), 0, 0, 0, .24, "Detail")
     # ---- the face: a glow under it, rays of steel and ivory with light between them
-    g = b.node("face"); tube(g, "Glow", [(2.46, .05), (2.46, 5.75), (2.52, 5.75), (2.52, .05)], 72)
+    g = b.node("face"); tube(p, "Hardware", [(2.42, .05), (2.42, 5.75), (2.47, 5.75), (2.47, .05)], 48)
+    # narrow rays of light with dark between them, short and long by turns
+    for i in range(16):
+        a = TAU * i / 16 + math.pi / 2 + TAU / 64
+        for r0, r1, h0, h1 in ((1.45, 2.7, .085, .062), (2.7, 4.3, .062, .03)):
+            g.loft("Glow", FLAT, [[tuple(P(r, a + e * h, y)) for r, e, h in ((r0, -1, h0), (r1, -1, h1), (r1, 1, h1), (r0, 1, h0))] for y in (2.47, 2.56)])
+    for r0, r1 in ((1.55, 1.8), (5.62, 5.72)): tube(g, "Glow", [(2.47, r0), (2.47, r1), (2.6, r1), (2.6, r0)], 40)
     N = 32
     for i in range(N):
         a = TAU * i / N + math.pi / 2; w = TAU / N; long = i % 2 == 0
-        sector(p, "Secondary" if long else "Hardware", 1.45, 4.3, a - w * (.42 if long else .46), a + w * (.42 if long else .46), 2.4, 2.85 if long else 2.66, .12, 3)
+        sector(p, "Secondary" if long else "Hardware", 1.45, 4.3, a - w * (.34 if long else .3), a + w * (.34 if long else .3), 2.4, 2.85 if long else 2.66, .12, 3)
         if long: p.slab("Accent", FR(2.98), [(-math.cos(a) * r - (-math.sin(a)) * h, math.sin(a) * r + math.cos(a) * h) for r, h in ((2.2, -.07), (4.0, -.2), (4.15, 0), (4.0, .2), (2.2, .07))], .14, .04) if False else pipe(p, "Gold", [P(2.0, a, 2.85), P(3.1, a, 2.9), P(4.15, a, 2.85)], lambda t: .03 + .07 * t, 6, 1)
     for i in range(16): a = TAU * i / 16 + math.pi / 16; sector(p, "Secondary", 4.48, 5.62, a - .185, a + .185, 2.4, 2.78, .1, 4)
     hoop(p, "Gold", 2.4, 3.2, 1.05, 1.5, .14, 48); spun(p, "Ivory", yv(2.4), yv(2.9), [(0, 1.0), (.7, .95), (1, .6)], 32)
@@ -92,7 +101,7 @@ def build():
         c = Vector((sum(x for x, z in o) / len(o), sum(z for x, z in o) / len(o)))
         ln.slab("Glow", FR(y + .02), [tuple(Vector(q) + (Vector(q) - c).normalized() * grow) for q in o], .14, .02); p.slab(ch, FR(y), o, d, .12)
     def lit_pipe(pts, r, ch="Gold"):
-        pipe(p, ch, pts, r, 10, 4); pipe(ln, "Glow", [(x, y - r * .5, z) for x, y, z in pts], r + .1, 6, 4)
+        pipe(p, ch, pts, r, 10, 4); pipe(ln, "Glow", [(x, y - r - .14, z) for x, y, z in pts], r + .02, 6, 4)
     Y1 = 3.1
     lit_slab("Gold", [(-1.9, -4.35), (1.9, -4.35), (1.6, -3.85), (-1.6, -3.85)], Y1, .65); lit_slab("Gold", [(-1.15, -3.75), (1.15, -3.75), (.75, -3.2), (-.75, -3.2)], Y1, .7)
     lit_slab("Gold", [(-.42, -3.15), (.42, -3.15), (.24, 2.6), (-.24, 2.6)], Y1, .6, .1)

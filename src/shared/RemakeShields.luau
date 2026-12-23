@@ -415,8 +415,8 @@ local function radarDome(): ShowpieceKit.Scene
 	return made
 end
 
--- Rampart: the furnace swells slowly, the iron shutter over its mouth lifts and settles on the heat, embers rise through the clear
--- pane and the light stands out of the five fire mouths between the bastions.
+-- Rampart: the furnace in the slim core swells slowly and lights the gaps between the six points, the iron shutter over its
+-- mouth lifts and settles on the heat, and embers rise through the clear pane.
 local function rampart(): ShowpieceKit.Scene
 	local made = scene(
 		"SiegeShield",
@@ -428,34 +428,16 @@ local function rampart(): ShowpieceKit.Scene
 			return 0.9 + 0.13 * wave(now, 20) + 0.04 * wave(now, 97, 1)
 		end
 	)
-	made.bones = { Slide = { at = { 0, 4.4, 0 } } }
+	made.bones = { Slide = { at = { 0, 4.0, 0 } } }
 	made.meshes = { ["Body_Hardware.Slide"] = "Slide" }
-	local lines: { ShowpieceKit.Line } = {}
-	made.lines = lines
-	-- The fire mouths sit halfway between the bastions, the first one 36 degrees past the front bastion.
-	for k = 0, 4 do
-		local a = math.rad(90 + 36 + 72 * k)
-		local x, z = math.cos(a), -math.sin(a)
-		table.insert(lines, {
-			from = { x * 3.9, -0.9, z * 3.9 },
-			to = { x * 7.4, -0.9, z * 7.4 },
-			color = "warm",
-			wide = 0.8,
-			spreads = 2,
-			bright = 1.3,
-			clear = { 0.72, 1 },
-			streaks = 0.5,
-			speed = 0,
-		})
-	end
 	made.air = {
-		halo({ 0, 4.2, 0 }, "core", 8, 0.7),
-		halo({ 0, 4.6, 0 }, "hot", 3, 0.6),
-		motes({ 0, 6, 0 }, "warm", 8, { 1.2, 2.6 }, 30, "Top"),
+		halo({ 0, -0.6, 0 }, "core", 7, 0.7),
+		halo({ 0, -0.6, 0 }, "warm", 3, 0.66),
+		motes({ 0, 5, 0 }, "warm", 5, { 0.8, 1.6 }, 40, "Top"),
 	}
 	made.lamps = {
-		{ at = { 0, 7.8, 0 }, color = "warm", reach = 14, bright = 3, beats = true },
-		{ at = { 0, -0.9, -8.6 }, color = "core", reach = 8, bright = 2, beats = true, to = "Front" },
+		{ at = { 0, -0.6, -4.5 }, color = "warm", reach = 12, bright = 3, beats = true },
+		{ at = { 0, 7.8, 0 }, color = "core", reach = 8, bright = 2, beats = true },
 	}
 	return made
 end
@@ -549,8 +531,8 @@ local function mountainHeart(): ShowpieceKit.Scene
 	made.bones = { HaloA = { at = { 0, 1, -1.5 } } }
 	made.meshes = { ["Body_Glow.HaloA"] = "HaloA" }
 	made.air = {
-		halo({ 0, 0.5, -0.5 }, "core", 10, 0.72),
-		halo({ 0, -1.6, -1.5 }, "warm", 4.5, 0.62),
+		halo({ 0, 0.5, -0.5 }, "core", 10, 0.78),
+		halo({ 0, -1.6, -1.5 }, "warm", 4, 0.68),
 		motes({ 0, -2, -1 }, "warm", 6, { 1.2, 2.8 }, 35, "Top", { 0, 0.2, -0.3 }),
 		motes({ 0, 0, -1 }, "hot", 3, { 1, 2.2 }, 80, "Front"),
 	}

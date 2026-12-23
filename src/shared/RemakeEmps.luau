@@ -788,7 +788,7 @@ end
 local function thunderstone(): ShowpieceKit.Scene
 	local made = scene(
 		"ColossusEmp",
-		{ hot = { 214, 238, 255 }, warm = { 110, 184, 255 }, core = { 40, 132, 255 }, cloud = { 50, 70, 120 } },
+		{ hot = { 214, 238, 255 }, warm = { 110, 184, 255 }, core = { 40, 132, 255 }, cloud = { 96, 128, 186 } },
 		function(_, now)
 			return 0, 0.2 * wave(now, 22), 0, 0, turns(now, 4), 0
 		end,
@@ -800,10 +800,10 @@ local function thunderstone(): ShowpieceKit.Scene
 	made.meshes = { ["Body_Detail.HaloA"] = "HaloA" }
 	local left, right = { -0.95, 6.55, 0.12 }, { 0.95, 6.55, -0.12 }
 	made.air = {
-		halo({ 0, 6.55, 0 }, "core", 5.5, 0.45),
-		halo({ 0, 6.55, 0 }, "hot", 2.2, 0.25),
-		halo({ 0, 2.5, 0 }, "core", 14, 0.82),
-		halo({ 1.5, 1.2, -3 }, "warm", 3.4, 0.6),
+		halo({ 0, 6.55, 0 }, "core", 4.6, 0.55),
+		halo({ 0, 6.55, 0 }, "hot", 1.8, 0.3),
+		halo({ 0, 2.5, 0 }, "core", 13, 0.88),
+		halo({ 1.5, 1.4, -3.9 }, "hot", 1.3, 0.45),
 		{
 			name = "Sparks",
 			picture = "Dot",
@@ -821,25 +821,30 @@ local function thunderstone(): ShowpieceKit.Scene
 			light = true,
 		},
 	}
-	for _, spot in { { 5, 5.6, 0 }, { -5, 6, 0 }, { 0, 5.4, 5 }, { 0, 6.4, -5 } } do
-		table.insert(made.air, puffs("Cloud", spot, "cloud", 1.4, { 2, 4.2 }, 0.6, { 0.4, 1 }, 90, "Top"))
+	-- The storm mist: a few wide, soft clouds around the free end.
+	for _, spot in { { 4.8, 5.4, 0 }, { -4.8, 6, 0 }, { 0, 5.2, 4.8 }, { 0, 6.6, -3.5 } } do
+		table.insert(made.air, puffs("Cloud", spot, "cloud", 1.3, { 3.6, 6.5 }, 0.28, { 0.3, 0.8 }, 90, "Top"))
 	end
 	local bands: { ShowpieceKit.Band } = {}
 	local function bolt(name: string, points: { { number } }, wide: number, shows: (number) -> boolean)
 		for k = 1, #points - 1 do
 			local a, b = points[k], points[k + 1]
 			local along = { (b[1] - a[1]) / 3, (b[2] - a[2]) / 3, (b[3] - a[3]) / 3 }
+			-- Each stretch of a bolt kinks to one side and back.
+			local jag = if k % 2 == 0 then 0.9 else -0.9
+			local out = { along[1] + jag, along[2], along[3] - jag }
+			local into = { along[1] - jag, along[2], along[3] + jag }
 			for layer, much in { 1, 3.2 } do
 				table.insert(bands, {
 					name = name,
 					color = if layer == 1 then "hot" else "core",
 					from = a,
 					to = b,
-					out = along,
-					into = along,
+					out = out,
+					into = into,
 					wide = { wide * much, wide * much },
 					clear = if layer == 1 then { 0, 0 } else { 0.55, 0.55 },
-					dots = 3,
+					dots = 6,
 					runs = 0,
 					bright = 3,
 					shines = 0.8,
@@ -1003,9 +1008,10 @@ local function hush(): ShowpieceKit.Scene
 	made.bones = { HaloA = { at = { 0, 0.1, 0 } }, HaloB = { at = { 0, 0.1, 0 } } }
 	made.meshes = { ["Body_Primary.HaloA"] = "HaloA", ["Body_Accent.HaloA"] = "HaloA", ["Body_Accent.HaloB"] = "HaloB" }
 	made.air = {
-		halo(orb, "core", 8, 0.55),
-		halo(orb, "warm", 4.2, 0.6),
-		halo({ 0, 4, 0 }, "hot", 1.5, 0.2),
+		-- A wide faint glow fills the shell, and a small bright one marks the heart.
+		halo(orb, "core", 8.5, 0.72),
+		halo(orb, "warm", 5.2, 0.55),
+		halo(orb, "hot", 3, 0.2),
 		puffs("Smoke", { 0, 3.2, 0 }, "smoke", 3.6, { 0.9, 2.8 }, 0.72, { 1.4, 2.2 }, 12, "Top"),
 		motes(orb, "warm", 5, { 1.4, 2.6 }, 180, "Top", { 0, 0.3, 0 }),
 	}
@@ -1091,7 +1097,7 @@ local function hush(): ShowpieceKit.Scene
 		end
 	end
 	made.lamps = {
-		{ at = { 0, 2.4, 0 }, color = "core", reach = 17, bright = 3, beats = true },
+		{ at = { 0, 3.2, 0 }, color = "core", reach = 14, bright = 4.6, beats = true },
 		{ at = { 0, -4, -8 }, color = "warm", reach = 10, bright = 2, beats = true },
 	}
 	return made
@@ -1129,12 +1135,20 @@ local function heatDeath(): ShowpieceKit.Scene
 	made.meshes = { ["Body_Glow.HaloA"] = "HaloA", ["Body_Primary.Slide"] = "Slide", ["Body_Glow.Slide"] = "Slide" }
 	local front = { 0, middle[2] + ny * 1.2, middle[3] + nz * 1.2 }
 	made.air = {
-		halo(front, "hot", 2.4, 0.3),
-		halo(front, "warm", 6.5, 0.6),
-		halo(middle, "core", 15, 0.6),
-		motes(front, "warm", 4, { 1, 2.4 }, 180, "Top"),
-		motes({ 0, 2, -2 }, "hot", 2, { 2, 3.5 }, 100, "Top"),
+		-- Faint glows only, so the galaxy stands on darkness.
+		halo(front, "warm", 5, 0.86),
+		halo(middle, "core", 14, 0.84),
+		motes(front, "warm", 2, { 1, 2.4 }, 180, "Top"),
 	}
+	-- Bright stars that ride round with the galaxy, out along its arms.
+	for i = 0, 5 do
+		local r = 1.5 + 0.42 * i
+		local a = math.pi * (i % 2) + 3.6 * math.log(r / 0.8)
+		local x, up = math.sin(a) * r, math.cos(a) * r
+		-- "Up" in the galaxy's plane leans back, and its face looks to the front.
+		local at = { x, middle[2] - up * nz + ny * 0.4, middle[3] + up * ny + nz * 0.4 }
+		table.insert(made.air, halo(at, "hot", if i % 3 == 0 then 0.85 else 0.6, 0.15, "HaloA"))
+	end
 	table.insert(made.air, {
 		name = "Falling",
 		picture = "Dot",
@@ -1192,11 +1206,11 @@ local function heatDeath(): ShowpieceKit.Scene
 	made.bands = bands
 	local flare: { ShowpieceKit.Line } = {}
 	for _, way in { { 7, 0 }, { -7, 0 }, { 0, 6 }, { 0, -5 } } do
-		table.insert(flare, ray(front, { way[1], front[2] + way[2], front[3] }, "warm", 0.45, 0.35))
+		table.insert(flare, ray(front, { way[1], front[2] + way[2], front[3] }, "warm", 0.3, 0.55))
 	end
 	made.lines = flare
 	made.lamps = {
-		{ at = { 0, 4, -7 }, color = "core", reach = 16, bright = 4, beats = true },
+		{ at = { 0, 4, -7 }, color = "core", reach = 12, bright = 2, beats = true },
 	}
 	return made
 end

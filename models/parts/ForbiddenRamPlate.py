@@ -1,5 +1,7 @@
 """ForbiddenRamPlate, "ContinentSplitter". Forbidden ram plate, "ContinentSplitter": a black steel splitting wedge drives two small continents apart. Real height fields, cliffs cut down to the magma. The front is +y"""
 
+from mathutils.kdtree import KDTree
+
 from kit.remake import *  # noqa: F403
 
 GRADE = "Forbidden"
@@ -7,26 +9,46 @@ PAINTS = dict(Primary="#1c1d23", Secondary="#0b2a44", Accent="#c9471a", Hardware
 LAND = ("Primary", "Secondary", "Accent", "Gold", "Copper", "Red", "Hardware", "Detail", "Ivory", "Foam", "Rock", "Void")
 # The two continents drift apart and back, each with its magma and city lights.
 SIDES = ("land", "shal", "fir", "city", "car", "magma")
+
 MESHES = {
-    "Secondary.Slide": [(name + "L", LAND) for name in SIDES],
-    "Secondary.Fork": [(name + "R", LAND) for name in SIDES],
-    "Glow.Slide": [(name + "L", ("Glow",)) for name in SIDES],
-    "Glow.Fork": [(name + "R", ("Glow",)) for name in SIDES],
+    "Secondary.Slide": [(name + "L", LAND) for name in SIDES] + [("flyL*", LAND)],
+    "Secondary.Fork": [(name + "R", LAND) for name in SIDES] + [("flyR*", LAND)],
+    "Glow.Slide": [(name + "L", ("Glow",)) for name in SIDES] + [("flyL*", ("Glow",))],
+    "Glow.Fork": [(name + "R", ("Glow",)) for name in SIDES] + [("flyR*", ("Glow",))],
     "Primary": [("*", LAND)],
     "Glow": [("*", ("Glow",))],
 }
-GLOW = "#ff9a40"
+GLOW = "#ffffff"
+ORANGE = (1.0, 0.323, 0.051)
+# The corners of the cracks in the rift and their colour: white-hot down the middle of a crack, deep orange under the rock.
+CRACKS = []
+TREE = []
 
 
 def magma(point, _facing):
-    """City lights stay bright. The rift and the cliffs are magma: dark crust with yellow cracks that cool away from the middle."""
+    """City lights stay bright. The cliffs are magma: dark crust with yellow cracks. The rift has its own colours."""
+    at = Vector((point.x / 0.956, point.y / 0.784, point.z / 0.971))
+    if -2.45 < at.y < -2.05 and abs(at.x) < 4.5 and abs(at.z) < 6.5:
+        if not TREE:
+            tree = KDTree(len(CRACKS))
+            for i, (co, _) in enumerate(CRACKS):
+                tree.insert(co, i)
+            tree.balance()
+            TREE.append(tree)
+        _, i, far = TREE[0].find(at)
+        return CRACKS[i][1] if far < 0.3 else (0.11, 0.006, 0.001)
+    for _, place, r in LOOSE:  # the loose blocks only smoulder underneath
+        if (at - Vector(place)).length < r * 1.45:
+            ember = max(0, noise.noise(point * 3.0))
+            return (0.45 + 0.55 * ember, 0.03 + 0.2 * ember, 0.003)
     if point.y > 0.9:
-        return 1.0
+        return ORANGE
     vein = 1 - abs(noise.noise(Vector((point.x * 0.9, point.z * 0.55, point.y * 1.4))) * 2.2)
     vein = max(0, min(1, vein)) ** 3
     patch = 0.5 + 0.5 * noise.noise(point * 0.5)
     k = max(0.04, min(1, vein * 0.85 + (patch - 0.45) * 0.9))
-    return (0.3 + 0.7 * min(1, k * 2.2), 0.02 + 0.95 * k * k, 0.02 + 0.5 * k**4)
+    shares = (0.3 + 0.7 * min(1, k * 2.2), 0.02 + 0.95 * k * k, 0.02 + 0.5 * k**4)
+    return tuple(a * b for a, b in zip(shares, ORANGE))
 
 
 SHADES = {"Glow": magma}
@@ -47,6 +69,96 @@ def rock(p, place, center, size, seed, ch="Rock", sub=3):
                 k -= deep * (1 - x * x)
         q = [max(-0.82, min(0.82, d[i] * min(k, 0.98) * 1.12)) for i in range(3)]
         v.co = place @ (Vector(center) + Vector([q[i] * size[i] for i in range(3)]))
+
+
+# Loose rock that hangs round the pair: side, place, size. Each drifts with its continent.
+LOOSE = [(s, at, r) for s, at, r in (
+    ("L", (-3.4, 3.2, 6.9), .62), ("L", (-2.7, 4.2, 4.9), .3), ("L", (-3.0, 3.6, -6.5), .55), ("L", (-2.5, 4.4, -4.6), .26), ("L", (-11.0, 1.6, 4.4), .5),
+    ("L", (-11.3, 1.0, 1.4), .3), ("L", (-9.6, 2.2, -6.4), .42), ("L", (-7.0, 1.4, -7.4), .28), ("L", (-3.0, 2.2, .9), .24), ("L", (-10.6, 4.0, -3.8), .48), ("L", (-3.3, 4.4, 2.4), .24), ("L", (-10.8, 3.0, 6.6), .4),
+    ("R", (3.1, 3.6, 6.4), .5), ("R", (2.6, 4.4, 7.3), .24), ("R", (3.5, 3.0, -6.9), .66), ("R", (2.7, 4.2, -5.2), .3), ("R", (11.0, 1.2, 3.9), .55),
+    ("R", (11.2, 1.8, -2.4), .34), ("R", (10.6, 4.0, -5.8), .5), ("R", (3.2, 4.4, -2.9), .26), ("R", (10.9, 2.6, .8), .36), ("R", (9.4, 2.0, 6.7), .4), ("R", (7.4, 1.2, 7.4), .24), ("R", (3.0, 2.4, -1.6), .24))]
+
+
+def flying(b, side, at, r):
+    """A broken block of crust, dark on top and still glowing underneath."""
+    i = int(abs(at[0] * 31 + at[2] * 17))
+    q = b.node(f"fly{side}{i}", at, None, 0)
+    r = r * 1.35
+    rs = random.Random(i)
+    rock(q, FLAT, Vector((0, 0, 0)), (r, r * .8, r * rs.uniform(.8, 1.2)), i, "Rock" if i % 3 else "Copper", 1)
+    rock(q, FLAT, Vector((r * .12, -r * .28, -r * .42)), (r * .62,) * 3, i + 1, "Glow", 1)
+
+
+def crack_rift(q):
+    """Plates of dark rock over the melt. The gaps between them are the cracks: each one's own strip of glow, hot in the middle."""
+    rs = random.Random(31)
+    seeds = []
+    for _ in range(900):  # big slabs and small shards, never a regular pattern
+        v = Vector((rs.uniform(-4.3, 4.3), rs.uniform(-6.3, 6.3)))
+        room = .62 + 1.1 * max(0, noise.noise(Vector((v.x * .7, v.y * .7, 5.0))) + .35)
+        if all((v - o).length > room for o in seeds):
+            seeds.append(v)
+    bend = lambda v: v + Vector((noise.noise(Vector((v.x * 1.5, v.y * 1.5, 11.0))), noise.noise(Vector((v.x * 1.5, v.y * 1.5, 17.0))))) * .42
+    bound = [Vector(v) for v in ((-3.4, -6.2), (3.4, -6.2), (4.2, -3.0), (4.2, 3.0), (3.4, 6.2), (-3.4, 6.2), (-4.2, 3.0), (-4.2, -3.0))]
+    bm = q.mesh["Glow"]
+    for n, a in enumerate(seeds):
+        cell = bound
+        for c in seeds:
+            if c is a or (c - a).length > 4.6:
+                continue
+            mid, way = (a + c) / 2, c - a
+            cut = []
+            for k, v in enumerate(cell):
+                w = cell[(k + 1) % len(cell)]
+                dv, dw = (v - mid).dot(way), (w - mid).dot(way)
+                if dv <= 0:
+                    cut.append(v)
+                if (dv < 0 < dw) or (dw < 0 < dv):
+                    cut.append(v.lerp(w, dv / (dv - dw)))
+            cell = cut
+            if not cell:
+                break
+        if len(cell) < 3:
+            continue
+        heart = sum(cell, Vector((0, 0))) / len(cell)
+        edge = []
+        for k, v in enumerate(cell):
+            w = cell[(k + 1) % len(cell)]
+            steps = max(1, int((w - v).length / .3))
+            edge += [v.lerp(w, t / steps) for t in range(steps)]
+        lip, rim, hot = [], [], []
+        for v in edge:
+            wide = max(.012, .085 + .42 * noise.noise(Vector((v.x * .65, v.y * .65, 3.0))) + .08 * noise.noise(Vector((v.x * 3.1, v.y * 3.1, 1.0))))
+            inn = (heart - v).normalized()
+            far = (heart - v).length
+            lip.append(v + inn * min(wide, far * .7))
+            rim.append(v + inn * min(wide + .13, far * .85))
+            heat = max(0, min(1, .58 + 1.6 * noise.noise(Vector((v.x * .55, v.y * .55, 9.0))) - .35 * max(0, abs(v.y) - 3.5) / 2.5))
+            hot.append((1.0, .09 + .8 * heat**3, .004 + .6 * heat**6))
+        P = lambda v, y=-2.19: (bend(v).x, y, bend(v).y)
+        rows = [(edge, hot), (lip, [(.95, .05 + .16 * h[1], .006) for h in hot]), (rim, [(.2, .01, .001)] * len(edge))]
+        verts = []
+        for points, colors in rows:
+            verts.append([bm.verts.new(P(v)) for v in points])
+            CRACKS.extend((Vector(P(v)), c) for v, c in zip(points, colors))
+        m = len(edge)
+        for row in (0, 1):
+            for k in range(m):
+                j = (k + 1) % m
+                f = [verts[row][k], verts[row][j], verts[row + 1][j], verts[row + 1][k]]
+                a_, b_, c_ = (v.co for v in f[:3])
+                if (b_ - a_).cross(c_ - a_).y < 0:
+                    f.reverse()
+                try:
+                    bm.faces.new(f)
+                except ValueError:
+                    pass
+        # the plate itself: a tilted, broken block that stands over the lips of its cracks
+        high = -2.04 + rs.uniform(0, .45)
+        tilt = Vector((rs.uniform(-.18, .18), rs.uniform(-.14, .14)))
+        low = [P(v, -2.17) for v in lip]
+        top = [P(v.lerp(heart, .3), high + (v - heart).dot(tilt) + rs.uniform(-.07, .07)) for v in lip]
+        q.loft("Hardware" if rs.random() < .6 else "Rock", FLAT, [low, top])
 
 
 def build():
@@ -221,6 +333,9 @@ def build():
     label(p, frame((0, -3.95, -6.6), X, Z), 2.6, 1.2, "Detail", 4, 3)
     rf = b.node("rift", (0, 0, 0), None, 0)
     rf.slab("Glow", frame((0, -2.3, 0), X, Z), [(-3.4, -6.2), (3.4, -6.2), (4.2, -3.0), (4.2, 3.0), (3.4, 6.2), (-3.4, 6.2), (-4.2, 3.0), (-4.2, -3.0)], .1, .02)
+    crack_rift(rf)
+    for ch in LOOSE:
+        flying(b, *ch)
     # ---- the wedge: forged black steel, a bowed hardened edge, pointed ends, bolted cheeks, clamping collars
     ZS = (-8.05, -4.2, 0, 4.2, 8.05)
     WW = lambda z: 1.0 - .86 * max(0, abs(z) - 4.2) / 4.25                 # width along the blade

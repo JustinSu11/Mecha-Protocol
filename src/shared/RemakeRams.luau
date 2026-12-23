@@ -265,7 +265,7 @@ end
 local function gateCrusher(): ShowpieceKit.Scene
 	local made = scene(
 		"SiegeRamPlate",
-		{ hot = { 255, 214, 160 }, warm = { 255, 128, 40 }, core = { 255, 80, 14 }, smoke = { 92, 70, 60 } },
+		{ hot = { 255, 214, 160 }, warm = { 255, 146, 36 }, core = { 255, 112, 16 }, smoke = { 92, 70, 60 } },
 		function(_, now)
 			return 0, 0, 0, 0, 0, turns(now, 3)
 		end,
@@ -278,14 +278,14 @@ local function gateCrusher(): ShowpieceKit.Scene
 	local air: { ShowpieceKit.Air } = {}
 	for _, x in { -3.1, 3.1 } do
 		for _, y in { -3.16, 3.16 } do
-			table.insert(air, halo({ x, y, -4.2 }, "core", 4.6, 0.55))
+			table.insert(air, halo({ x, y, -4.2 }, "core", 4.4, 0.74))
 			local embers = motes({ x, y + 0.8, -4 }, "warm", 1.5, { 1, 2.4 }, 35, "Top", { 0, 0.6, 0 })
 			embers.size, embers.lasts = { 0.45, 0.15 }, { 1.6, 2.4 }
 			table.insert(air, embers)
 		end
 		table.insert(air, puffs("Smoke", { x, 4.4, -3 }, "smoke", 2, { 0.9, 3.4 }, 0.7, { 1, 1.8 }, 16, "Top"))
 	end
-	table.insert(air, halo({ 0, 0, -3.6 }, "core", 11, 0.7))
+	table.insert(air, halo({ 0, 0, -3.6 }, "core", 11, 0.84))
 	made.air = air
 	made.lamps = {
 		{ at = { 0, 3.2, -5.8 }, color = "warm", reach = 9, bright = 2, beats = true, to = "Front" },
@@ -482,8 +482,8 @@ local function judgment(): ShowpieceKit.Scene
 	made.bones = { HaloA = { at = { 0, 0, 0 } }, Gleam = { at = { 0, 0, 0 } } }
 	made.meshes = { ["Body_Primary.HaloA"] = "HaloA", ["Body_Glow.HaloA"] = "HaloA" }
 	made.air = {
-		halo({ 0, 0, -4.4 }, "warm", 6, 0.6),
-		halo({ 0, 0, -4.2 }, "core", 16, 0.7),
+		halo({ 0, 0, -4.4 }, "warm", 2.6, 0.78),
+		halo({ 0, 0, -4.2 }, "core", 14, 0.86),
 		motes({ 0, -4, -4.5 }, "warm", 3, { 1, 2.2 }, 60, "Top"),
 		motes({ 0, 6, -3 }, "hot", 2, { 0.6, 1.6 }, 160, "Top"),
 	}
@@ -567,11 +567,11 @@ local function continentSplitter(): ShowpieceKit.Scene
 		["Body_Glow.Fork"] = "Fork",
 	}
 	made.air = {
-		halo({ -2.6, 0, -1 }, "core", 6, 0.6),
-		halo({ 2.6, 0, -1 }, "core", 6, 0.6),
-		motes({ 0, 2, -5 }, "ice", 2.4, { 3, 6 }, 80, "Front", { 0, -3, 0 }),
-		puffs("CloudL", { -6.5, 2.5, -4.6 }, "cloud", 0.8, { 1.2, 2.6 }, 0.65, { 0.3, 0.5 }, 70, "Top"),
-		puffs("CloudR", { 6.5, -1.5, -4.6 }, "cloud", 0.8, { 1.2, 2.6 }, 0.65, { 0.3, 0.5 }, 70, "Top"),
+		halo({ -2.8, 0, -0.6 }, "core", 5, 0.8),
+		halo({ 2.8, 0, -0.6 }, "core", 5, 0.8),
+		motes({ 0, 2, -5 }, "ice", 1.4, { 3, 6 }, 80, "Front", { 0, -3, 0 }),
+		puffs("CloudL", { -6.5, 2.5, -4.6 }, "cloud", 0.45, { 1.2, 2.6 }, 0.65, { 0.3, 0.5 }, 70, "Top"),
+		puffs("CloudR", { 6.5, -1.5, -4.6 }, "cloud", 0.45, { 1.2, 2.6 }, 0.65, { 0.3, 0.5 }, 70, "Top"),
 	}
 	for _, up in { -1, 1 } do
 		table.insert(made.air, {
@@ -580,7 +580,7 @@ local function continentSplitter(): ShowpieceKit.Scene
 			color = "warm",
 			clear = 0.15,
 			at = { 0, up * 7, -1 },
-			rate = 8,
+			rate = 6,
 			lasts = { 0.4, 0.65 },
 			size = { 3.4, 0.6 },
 			speed = { 6, 9 },
@@ -591,25 +591,90 @@ local function continentSplitter(): ShowpieceKit.Scene
 			light = true,
 		})
 	end
+	-- Tongues of flame that lick up out of the cracks on both sides of the wedge.
+	for i, spot in { { -2.7, -4.4 }, { 2.8, -1.8 }, { -3, 0.8 }, { 2.6, 3 } } do
+		table.insert(made.air, {
+			name = "Lick" .. i,
+			picture = "Puff",
+			color = if i % 2 == 0 then "warm" else "core",
+			clear = 0.2,
+			at = { spot[1], spot[2], -1.4 },
+			rate = 7,
+			lasts = { 0.35, 0.6 },
+			size = { 2.6, 0.3 },
+			speed = { 2.5, 5 },
+			spread = 14,
+			to = "Top",
+			shines = true,
+			covers = true,
+			light = i == 1,
+		})
+	end
 	local bands: { ShowpieceKit.Band } = {}
+	-- Flames that stand up out of the widest cracks and flicker.
+	for i, flame in
+		{
+			{ -2.6, -4.6, 2.6, 0.5 },
+			{ 2.9, -3.2, 3.2, -0.6 },
+			{ -3, -0.8, 2.2, -0.4 },
+			{ 2.5, 0.6, 2.8, 0.5 },
+			{ -2.5, 2.4, 2.4, 0.6 },
+			{ 3, 3.6, 1.8, -0.3 },
+		}
+	do
+		local x, y, high, lean = flame[1], flame[2], flame[3], flame[4]
+		for layer, wide in { 1.2, 0.45 } do
+			table.insert(bands, {
+				name = "Flame",
+				color = if layer == 1 then "core" else "warm",
+				from = { x, y, -1.3 - 0.1 * layer },
+				to = { x + lean, y + high / layer ^ 0.4, -1.6 },
+				out = { -lean, high * 0.45, 0 },
+				into = { lean * 0.8, high * 0.35, 0 },
+				wide = { wide, 0.04 },
+				clear = { 0.25, 0.65 },
+				dots = 6,
+				runs = 1.3 + 0.1 * i,
+				bright = 2.2,
+				shines = 0.75,
+				isOut = function(now: number): boolean
+					return (now / 0.7 + i * 0.29) % 1 < 0.82
+				end,
+				light = i == 1 and layer == 1,
+			})
+		end
+	end
 	for _, x in { -1, 1 } do
 		for _, y in { -1, 1 } do
-			-- An arc of fire from an end of the rift over to a continent.
-			table.insert(bands, {
-				name = "Leap",
-				color = "warm",
-				from = { 0, y * 8, -1 },
-				to = { x * 6.5, y * 4.4, -3.6 },
-				out = { x * 3.5, y * 3, -1 },
-				into = { -x * 1, -y * 4, 0 },
-				wide = { 0.7, 0.25 },
-				clear = { 0.15, 0.5 },
-				dots = 8,
-				runs = 0.6,
-				bright = 2,
-				shines = 0.7,
-				light = y == 1,
-			})
+			-- Thin, ragged arcs of fire from an end of the rift over to a continent: a bright one and two wisps that come and go.
+			for i, strand in
+				{
+					{ 6.5, 4.4, 3.5, 3, 0.36, 0.07 },
+					{ 5.2, 5.6, 1.8, 3.8, 0.16, 0.04 },
+					{ 7.4, 2.8, 5, 1.8, 0.04, 0.13 },
+				}
+			do
+				table.insert(bands, {
+					name = "Leap",
+					color = if i == 1 then "warm" else "core",
+					from = { x * (i - 1) * 0.25, y * (8 - (i - 1) * 0.3), -1 },
+					to = { x * strand[1], y * strand[2], -3.6 },
+					out = { x * strand[3], y * strand[4], -1 },
+					into = { -x * (2 - i), -y * (2 + i), 0 },
+					wide = { strand[5], strand[6] },
+					clear = { 0.12 + 0.1 * i, 0.55 },
+					dots = 11,
+					runs = 0.5 + 0.2 * i,
+					bright = 2.4,
+					shines = 0.7,
+					isOut = if i == 1
+						then nil
+						else function(now: number): boolean
+							return (now / 0.9 + i * 0.37 + x * 0.21 + y * 0.13) % 1 < 0.65
+						end,
+					light = y == 1 and i == 1,
+				})
+			end
 		end
 		-- The thin blue air along the outer edge of each world.
 		table.insert(bands, {

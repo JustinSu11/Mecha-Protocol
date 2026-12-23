@@ -16,15 +16,19 @@ MESHES = {
 GLOW = "#a8d8ff"
 
 
-def storm(point, _facing):
-    """Storm glass: deep blue with pale light that branches through it."""
-    vein = max(0.0, 1.0 - abs(noise.noise(point * 0.9 + noise.noise_vector(point * 1.7) * 0.6)) * 4.5)
-    s = 0.5 + 0.5 * noise.noise(point * 0.55)
-    k = min(1, max(0, vein * 0.9 + (s - 0.55) * 1.6))
-    return (0.02 + 0.85 * k * k, 0.14 + 0.74 * k, 0.56 + 0.44 * k)
+def storm(at):
+    """Storm glass: white-hot only in the heart of the wound, rich blue around it, dark gaps between the branches of light."""
+    p = Vector(at)
+    bent = p * 0.85 + noise.noise_vector(p * 1.6) * 0.65
+    vein = max(0.0, 1.0 - abs(noise.noise(bent)) * 5.0)
+    near = max(0.0, 1.0 - (p - Vector((1.5, 2.9, 1.4))).length / 4.4)  # the heart of the wound
+    tip = max(0.0, 1.0 - (p - Vector((0, 0, 6.6))).length / 1.5)  # where the spark jumps
+    way = 0.2 + 0.55 * vein + 0.75 * near * (0.5 + 0.6 * vein) + 0.35 * tip + 0.6 * noise.noise(p * 0.75)
+    steps = ((0.0, 0.02, 0.13), (0.01, 0.13, 0.55), (0.06, 0.4, 1.0), (0.4, 0.74, 1.0), (1.0, 1.0, 1.0))
+    return steps, way
 
 
-SHADES = {"Glow": storm}
+SHADES = {"Glow": lit(GLOW, storm)}
 # How many triangles the model has that every mech carries. The whole one shows up close.
 PLAIN = 9000
 
@@ -62,6 +66,13 @@ def build():
         shard(p, "Rock", body, planes)
     core = b.node("core", (0, 0, 0), None, 0)
     for v in bmesh.ops.create_icosphere(core.mesh["Glow"], subdivisions=4, radius=1)["verts"]: d = v.co.normalized(); v.co = Vector((d.x * RX * .74, d.y * RY * .74, d.z * RZ * .74)) + C0
+    # black splinters stand across the open wound, so the light shows only through the gaps between them
+    rw = random.Random(31)
+    side = WIDE.cross(Vector(Z)).normalized(); up = side.cross(WIDE).normalized()
+    for k, (u, v, turn) in enumerate(((-1.5, 0.7, 0.5), (0.3, -0.9, 2.0), (1.6, 0.9, 1.1), (-0.5, -0.1, 2.7), (0.9, 2.0, 0.1), (-1.0, -1.9, 1.6))):
+        at = sc((WIDE + side * u / 4.5 + up * v / 4.5).normalized() * 0.93) + C0
+        along = side * math.cos(turn) + up * math.sin(turn); across = WIDE.cross(along).normalized(); w = rw.uniform(0.28, 0.4)
+        pipe(p, "Rock", [at - along * 1.15, at + across * 0.25 + WIDE * 0.3, at + along * 1.15], lambda t, w=w: w * (1 - 0.75 * abs(2 * t - 1)) + 0.04, 4, 2)
     # loose splinters of rock that still hang in the cracks
     def cube(bm): bmesh.ops.create_cube(bm, size=2)
     for i in range(34):

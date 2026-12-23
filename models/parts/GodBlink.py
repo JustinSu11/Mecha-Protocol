@@ -14,25 +14,24 @@ MESHES = {
     "Accent": [("*", ("Accent", "Gold", "Copper", "Red", "Detail", "Rock"))],
     "Glow": [("*", ("Glow",))],
 }
-GLOW = "#cfe4ff"
+GLOW = "#ffe6d0"
 # How many triangles the model has that every mech carries. The whole one shows up close.
 PLAIN = 9000
 
 
 def doorway(point, _facing):
-    """The way through: pointed doorways one inside the other, bluer as they go in, down to a white spot."""
+    """One soft tall glow: white in the middle, warm in between, a pinkish gold at the edge."""
     x, z = point.x, point.z
-    up = z - 2.4
-    inside = 3.0 - abs(x) if up <= 0 else (1.0 - math.sqrt(x * x / 9.0 + up * up / 12.25)) * 3.0
-    d = max(0.0, min(inside, z + 6.2))
-    spot = math.exp(-(x * x + (z + 0.4) ** 2) * 0.45)
-    step = (d / 0.75) % 1.0
-    deep = min(1.0, d / 2.6)
-    rim = 1.0 if d < 0.3 or step < 0.34 else 0.0
-    base = (0.05 - 0.04 * deep, 0.22 - 0.16 * deep, 0.62 - 0.3 * deep)
-    edge = (0.45 - 0.25 * deep, 0.66 - 0.28 * deep, 0.9 - 0.15 * deep)
-    lit = tuple(c + (b - c) * rim for c, b in zip(base, edge))
-    return tuple(c + (w - c) * spot for c, w in zip(lit, (1.0, 0.95, 0.82)))
+    half = 3.0 if z <= 2.4 else 3.0 * math.sqrt(max(0.003, 1 - ((z - 2.4) / 3.5) ** 2))
+    side = min(1.0, abs(x) / max(half, 0.6))
+    tall = min(1.0, abs(z + 0.4) / 6.2)
+    t = min(1.0, math.sqrt(side**2 + tall**4))
+    stops = ((0.0, (1.0, 0.94, 0.86)), (0.12, (0.91, 0.76, 0.58)), (0.42, (0.78, 0.43, 0.21)), (0.72, (0.62, 0.22, 0.1)), (1.0, (0.42, 0.1, 0.06)))
+    for (t0, c0), (t1, c1) in zip(stops, stops[1:]):
+        if t <= t1:
+            k = (t - t0) / (t1 - t0)
+            return tuple(a + (b - a) * k for a, b in zip(c0, c1))
+    return stops[-1][1]
 
 
 SHADES = {"Glow": doorway}

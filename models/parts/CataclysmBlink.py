@@ -20,7 +20,7 @@ PLAIN = 9000
 def slit(point, _facing):
     """The hole: dark in the deep with arms of light that wind into the middle, a white hot torn edge, and orange lamps."""
     v = (point.z - 0.35) / 5.0
-    w = 2.3 * max(0.0, 1 - v * v) ** 0.8 + 0.05
+    w = 2.3 * max(0.0, 1 - v * v) ** 0.8 + 0.05 + noise.noise(Vector((v * 6, 0, 1))) * 0.5 * (1 - v**4)
     if abs(point.y) < 0.4 and abs(point.x) < w + 0.4 and abs(v) <= 1.02:
         u = abs(point.x) / w
         r = math.hypot(point.x * 1.9, point.z - 0.35)
@@ -29,8 +29,9 @@ def slit(point, _facing):
         k = max(0.0, arm - 0.55) * 1.8 + max(0.0, u - 0.65) * 1.6
         core = max(0.0, 1 - r / 1.4)
         k = min(1.0, k + core * 0.35)
-        edge = 1.0 if u > 0.84 else 0.0
-        return (0.55 * edge + 0.12 * k * k, min(1.0, 0.03 + 0.55 * k * k + 0.95 * edge), min(1.0, 0.05 + 0.5 * k * k + 0.9 * edge))
+        if u > 0.8:  # the torn edge: bright turquoise
+            return (0.03, 0.92, 0.74)
+        return (0.12 * k * k, min(1.0, 0.03 + 0.55 * k * k), min(1.0, 0.05 + 0.5 * k * k))
     if point.z > 0.35 + 4.6 or math.hypot(point.x, point.z - 0.35) > 5.4 and abs(point.y) > 1.6:
         return (1.0, 0.62, 0.25)
     return (0.45, 0.95, 0.85)
@@ -180,4 +181,12 @@ def build():
             for j in range(NU):
                 q_ = [rows[i][j], rows[i][j + 1], rows[i + 1][j + 1], rows[i + 1][j]]
                 hole_.faces.new(q_ if side < 0 else q_[::-1])
+    # a rim round the torn edge, so its light holds on the small model too
+    ends = [[], []]
+    for i in range(NV + 1):
+        v = i / NV * 2 - 1
+        w = 2.3 * max(0.0, 1 - v * v) ** .8 + .05 + (noise.noise(Vector((v * 6, 0, 1))) * .5) * (1 - v ** 4)
+        for k, sx in enumerate((-1, 1)): ends[k].append(Vector((sx * w, 0, CZ + v * 5.0)))
+    rim = b.node("rim", (0, 0, 0), None, 0)
+    for line in ends: pipe(rim, "Glow", line, lambda t: .14 + .17 * math.sin(math.pi * t), 5, 1)
     return b

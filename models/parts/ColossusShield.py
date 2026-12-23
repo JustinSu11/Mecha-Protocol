@@ -1,5 +1,7 @@
 """ColossusShield, "MountainHeart". Mountain Heart, Living Mountain. A boulder split in two and full of crystals, held by iron clamps with moss-green bronze. y is forward (the split opens that way), z is up"""
 
+from mathutils.kdtree import KDTree
+
 from kit.remake import *  # noqa: F403
 
 GRADE = "Colossus"
@@ -17,16 +19,33 @@ GLOW = "#8cfff0"
 PLAIN = 9000
 
 
+# Every crystal corner, with how far it is from root to tip: the colour runs from deep green up to a pale tip.
+CUT = []
+STEPS = [(0.0, 0.10, 0.07), (0.0, 0.30, 0.21), (0.01, 0.56, 0.43), (0.10, 0.84, 0.68), (0.36, 0.98, 0.84), (0.92, 1.0, 0.98)]
+
+
 def crystals(point, facing):
-    """Cut stones: each facet catches the light its own way, dark at the heart and pale at the tips, with veins inside."""
-    lit = max(0, facing.dot(Vector((0.35, -0.45, 0.82))))
-    other = max(0, facing.dot(Vector((-0.8, -0.55, 0.1))))
-    vein = max(0, noise.noise(point * 1.4) * 1.8)
-    tip = min(1, max(0, (point.z + 5.5) / 9.5))
-    k = min(1, 0.04 + 0.5 * lit**2 + 0.2 * other + 0.4 * vein**2 + 0.3 * tip**2)
-    return (0.06 + 0.7 * k**3, 0.07 + 0.33 * k, 0.07 + 0.33 * k)
+    """Cut stones: every facet has its own corners, so it has one light or dark side of its own; deep green at the root."""
+    at = Vector((point.x / 0.973, point.y / 0.982, point.z))
+    tip = 0.6
+    if CUT:
+        if not TREE:
+            tree = KDTree(len(CUT))
+            for i, (co, _) in enumerate(CUT):
+                tree.insert(co, i)
+            tree.balance()
+            TREE.append(tree)
+        _, i, far = TREE[0].find(at)
+        if far < 0.3:
+            tip = CUT[i][1]
+    side = facing.dot(Vector((-0.55, 0.62, 0.56)).normalized())
+    face = 0.72 if side > 0.6 else 0.42 if side > 0.15 else 0.15 if side > -0.35 else 0.0
+    heart = max(0, 1 - (at - Vector((0, 0.8, -1.6))).length / 3.0)
+    way = face * (0.4 + 0.6 * tip) + 0.32 * tip**2 + 0.45 * heart * tip
+    return lit(GLOW, lambda _: (STEPS, way))(point, facing)
 
 
+TREE = []
 SHADES = {"Glow": crystals}
 
 
@@ -38,7 +57,16 @@ def build():
         """A six-sided prism with a pointed end."""
         d = V3(d).normalized(); u = d.orthogonal().normalized(); v = d.cross(u); base = V3(base); t0 = rr.uniform(0, 1); off = u * rr.uniform(-.25, .25) * r + v * rr.uniform(-.25, .25) * r
         ring_ = lambda h, rad, o=V3((0, 0, 0)): [tuple(base + d * h + o + (u * math.cos(TAU * i / 6 + t0) + v * math.sin(TAU * i / 6 + t0)) * rad * (1 if i % 2 else .86)) for i in range(6)]
-        q.loft("Glow", FLAT, [ring_(-.3, r * .8), ring_(L * (1 - tip), r), ring_(L, r * .04, off)])
+        low, mid, end = ring_(-.3, r * .8), ring_(L * (1 - tip), r), ring_(L, r * .04, off)
+        bm = q.mesh["Glow"]
+        for i in range(6):
+            j = (i + 1) % 6
+            for face in ((low[i], low[j], mid[j], mid[i]), (mid[i], mid[j], end[j], end[i])):
+                vs = [bm.verts.new(c) for c in face]
+                bm.faces.new(vs)
+                for c in face:
+                    h = (V3(c) - base).dot(d)
+                    CUT.append((V3(c), min(1, max(0, h / L))))
     def cluster(base, n_, spread, count, R, Lm, group, seed_off=0):
         """A bunch of crystals in many sizes, leaning out from one spot."""
         n_ = V3(n_).normalized(); u = n_.orthogonal().normalized(); v = n_.cross(u); base = V3(base)
@@ -74,12 +102,12 @@ def build():
                 if rr.random() < .3 and (o.z > 1.5): # moss on the upper stones
                     for j in range(4): m = o + n_ * h * .68 + u * rr.uniform(-.5, .5) + v * rr.uniform(-.5, .5); bmesh.ops.create_icosphere(p.mesh["Accent"], subdivisions=1, radius=1, matrix=Matrix.Translation(m) @ Matrix.Diagonal((rr.uniform(.18, .38), rr.uniform(.18, .38), rr.uniform(.1, .18), 1)))
         # crystals: the cavity is full, and they have broken out through the back in three places
-        for i in range(14):
-            a = TAU * i / 14 + rr.uniform(-.15, .15); o = at(.75, 3.5, a); inward = (C + A * -1.6 - o).normalized()
-            cluster(o, inward, .45, 3, .42, rr.uniform(1.2, 2.3), side * 4 + (i * 4 // 14), i)
-        for i in range(9):
-            a = TAU * i / 9; o = at(2.15, 2.4, a); cluster(o, (C + A * -.4 - o).normalized(), .45, 3, .46, 1.9, side * 4 + (i * 4 // 9), i)
-        cluster(at(2.6, 0, 0), -A, .7, 9, .62, 2.6, side * 4 + 1)
+        for i in range(10):
+            a = TAU * i / 10 + rr.uniform(-.15, .15); o = at(.75, 3.5, a); inward = (C + A * -1.6 - o).normalized()
+            cluster(o, inward, .45, 2, .62, rr.uniform(1.3, 2.6), side * 4 + (i * 4 // 10), i)
+        for i in range(6):
+            a = TAU * i / 6 + .3; o = at(2.15, 2.4, a); cluster(o, (C + A * -.4 - o).normalized(), .45, 2, .7, 2.2, side * 4 + (i * 4 // 6), i)
+        cluster(at(2.6, 0, 0), -A, .7, 6, .85, 2.9, side * 4 + 1)
         for j, h in enumerate(holes):
             n_ = (h - (C + A * .6)).normalized(); cluster(h - n_ * (1.1 if j == 0 else .7), n_, .7, 8 if j == 0 else 6, .5 if j == 0 else .4, .8 if j == 0 else 1.1, side * 4 + 2 + (j % 2), j)
             u = n_.orthogonal().normalized(); v = n_.cross(u); rad = 1.45 if j == 0 else 1.15
@@ -125,7 +153,7 @@ def build():
             for q_ in pts[1:3]: p.bolt(frame(q_ + V3((0, .66 if y > 0 else -.66, 0)), X, Z) if y < 0 else frame(q_ + V3((0, .66, 0)), Z, X), 0, 0, 0, .22)
             p.piston((s * 1.0, y * .9, -5.6), (s * 3.3, y * 1.35, -4.0), .36, .4)
     # the heart: tall crystals that grow up from the foot between the halves
-    cluster((0, .6, -5.2), (0, .08, 1), .46, 13, .95, 7.4, 0, 1.3); cluster((0, 2.6, -5.1), (0, .55, 1), .8, 8, .5, 3.0, 3); cluster((0, -1.8, -5.0), (0, -.45, 1), .6, 7, .55, 3.6, 6)
+    cluster((0, .6, -5.2), (0, .08, 1), .55, 7, 1.45, 8.2, 0, 1.3); cluster((0, 2.6, -5.1), (0, .55, 1), .8, 4, .7, 3.0, 3); cluster((0, -1.8, -5.0), (0, -.45, 1), .6, 4, .75, 3.6, 6)
     spun(p, "Gold", (0, .5, -5.55), (0, .5, -5.0), [(0, 2.3), (.5, 2.45), (1, 2.1)], 12)
     # loose crystals that float in the split
     for i, (x, y, z, r, L) in enumerate(((0, 1.2, 4.0, .5, 1.9), (.6, 3.8, 2.4, .3, 1.1), (-.9, -1.0, 5.3, .28, 1.0), (-.5, 4.9, -.4, .24, .9), (.9, -3.6, 3.6, .25, .95))):
