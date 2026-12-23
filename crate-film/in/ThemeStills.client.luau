@@ -132,7 +132,15 @@ local function sky(word)
 	end
 	warn("STILL no sky", word)
 end
-local function lens(bloom, size, threshold, sunRays, blur, focus, room)
+local function lens(bloom, size, threshold, sunRays, blur, focus, room, tint, contrast, saturation)
+	for _, it in Lighting:GetChildren() do
+		if it:IsA("BloomEffect") or (sunRays and it:IsA("SunRaysEffect")) then
+			set(it, "Enabled", false)
+		end
+	end
+	if tint then
+		make("ColorCorrectionEffect", { Name = "FilmFx", TintColor = tint, Contrast = contrast or 0, Saturation = saturation or 0 }, Lighting)
+	end
 	make("BloomEffect", { Name = "FilmFx", Intensity = bloom, Size = size, Threshold = threshold }, Lighting)
 	if sunRays then
 		make("SunRaysEffect", { Name = "FilmFx", Intensity = sunRays, Spread = 0.9 }, Lighting)
@@ -143,7 +151,9 @@ local function lens(bloom, size, threshold, sunRays, blur, focus, room)
 end
 
 -- ---------- crate and weapon
-local function crate(frame, scale, open, glow)
+local function crate(front, scale, open, glow)
+	-- The crates have their front toward +Z, and everything here looks toward -Z.
+	local frame = front * A(0, math.pi, 0)
 	local model, lid = Cases.create("Kingpin")
 	for _, piece in model:GetDescendants() do
 		if piece:IsA("BasePart") then
@@ -169,6 +179,7 @@ local function weapon(frame, isOutline)
 	body.Anchored = true
 	body.Parent = own
 	own.PrimaryPart = body
+	own:SetAttribute("Height", 20)
 	own.Parent = if isOutline then folder else workspace:WaitForChild("Mechs")
 	table.insert(undo, function()
 		own:Destroy()
@@ -232,7 +243,7 @@ local function bars(x, y, w, h, gap, color, z, turn)
 	end
 end
 local function skip(color, font)
-	words("TAP TO SKIP  >>", 1870, 34, 26, color, font, 9, 0, "Right")
+	words("TAP TO SKIP  >>", 1834, 30, 26, color, font, 9, 0, "Right")
 end
 
 -- ---------- places
@@ -275,6 +286,47 @@ local function grit(at, wide, color, wind, count)
 	})
 end
 
+-- A place on the ground with nothing in the way of the picture. `way` is which way it wants to look, flat.
+local function clearEye(target, way, near, far, high, most, skipThese)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = skipThese or {}
+	local overlap = OverlapParams.new()
+	overlap.FilterDescendantsInstances = { workspace.Terrain, table.unpack(skipThese or {}) }
+	local best, least = nil, math.huge
+	for turn = 0, most, 5 do
+		for _, side in { 1, -1 } do
+			for reach = near, far, 20 do
+				local back = A(0, rad(turn * side), 0) * -way
+				local eye = ground(target + back * reach) + V(0, high, 0)
+				local score = turn * 3 + (reach - near) * 0.25 + math.abs(eye.Y - target.Y) * 0.1
+				if score < least and #workspace:GetPartBoundsInRadius(eye, 34, overlap) == 0 then
+					local clear = true
+					for _, off in { V(0, 0, 0), V(0, 40, 0), V(0, -40, 0), way:Cross(Vector3.yAxis) * 70, way:Cross(Vector3.yAxis) * -70 } do
+						local to = target + off
+						if workspace:Raycast(eye, (to - eye) * 0.92, params) then
+							clear = false
+							break
+						end
+					end
+					if clear then
+						best, least = eye, score
+					end
+				end
+			end
+		end
+	end
+	print("STILL eye", workspace:GetAttribute("Still"), best, least)
+	return best or ground(target - way * near) + V(0, high * 3, 0), best ~= nil
+end
+-- The evening sky of the yard, as gold as it gets.
+local function goldenAir()
+	local air = Lighting:FindFirstChild("YardAir")
+	if air then
+		air.Color, air.Decay, air.Density, air.Haze, air.Glare, air.Offset = hex("#FFB36B"), hex("#C2502A"), 0.36, 2.6, 1.2, 0.1
+	end
+end
+
 local scenes = {}
 
 -- ==================== 1. SALVAGE: the yard's own crane, at sunset
@@ -286,19 +338,20 @@ local function salvageType(small, large, y)
 end
 function scenes.salvage1()
 	sky("sunset")
-	lens(0.7, 30, 1.1, 0.16)
+	goldenAir()
+	lens(0.5, 30, 1.4, 0.2, nil, nil, nil, hex("#FFE6CC"), 0.12, 0.1)
 	local c = crane()
 	hideWreck(c)
 	local right = c.sun:Cross(Vector3.yAxis)
 	local body = CFrame.lookAlong(c.hook - V(0, 46, 0), -c.sun) * A(0, rad(24), rad(-4))
-	crate(body, 8, 0, 6)
+	crate(body, 8, 0, 2)
 	for _, x in { -40, 40 } do
 		for _, z in { -24, 24 } do
 			rod((body * CF(x, 62, z)).Position, c.hook + V(0, 78, 0), 2.2, hex("#2A2320"), 0, Enum.Material.Metal)
 		end
 	end
-	local from = ground(c.hook - c.sun * 470 + right * 60) + V(0, 20, 0)
-	look(from, c.hook + V(0, -40, 0) + right * -40, 52, rad(-3))
+	local from = clearEye(c.hook - V(0, 30, 0), flat(c.sun), 260, 620, 18, 75, { c.model, folder })
+	look(from, c.hook + V(0, -10, 0) + right * -30, 50, rad(-3))
 	dust(ground(c.hook + c.sun * 60), 500, SAND, 0.72, 160, c.sun:Cross(Vector3.yAxis) * 6, 14)
 	dust(from + c.sun * 90 - V(0, 14, 0), 160, SAND, 0.8, 50, right * 8, 12)
 	grit(from + c.sun * 60, 90, GOLD, right * 6, 40)
@@ -308,15 +361,16 @@ function scenes.salvage1()
 end
 function scenes.salvage2()
 	sky("sunset")
-	lens(0.8, 28, 1.05, 0.14, 0.25, 120, 60)
+	goldenAir()
+	lens(0.5, 28, 1.5, 0.14, 0.2, 120, 60, hex("#FFE6CC"), 0.12, 0.1)
 	local c = crane()
 	local right = c.sun:Cross(Vector3.yAxis)
 	local at = ground(c.hook - c.sun * 90)
 	local frame = CFrame.lookAlong(at - V(0, 3, 0), -c.sun) * A(rad(4), rad(-28), rad(3))
-	crate(frame, 6, 0.42, 14)
+	crate(frame, 6, 0.42, 5)
 	look(at - c.sun * 108 + right * 34 + V(0, 20, 0), at + V(0, 34, 0) - right * 6, 46, rad(4))
-	light(at - c.sun * 70 + right * 50 + V(0, 40, 0), hex("#FFD9A8"), 3, 120)
-	light(at + V(0, 50, 0), hex("#FF7A5A"), 6, 70)
+	light(at - c.sun * 70 + right * 50 + V(0, 40, 0), hex("#FFD9A8"), 1.4, 130)
+	light(at + V(0, 50, 0), hex("#FF7A5A"), 3, 70)
 	for i = 1, 7 do
 		local x = (i - 4) * 9
 		strip((frame * CF(x, 38, 8)).Position, (frame * CF(x * 3.4, 120, -20)).Position, 5, 34, if i % 2 == 0 then GRADE else hex("#FFB38A"), seq({ 0, 0.35 }, { 0.5, 0.75 }, { 1, 1 }), 1)
@@ -327,32 +381,34 @@ function scenes.salvage2()
 end
 function scenes.salvage3()
 	sky("sunset")
-	lens(0.6, 40, 1.2)
+	goldenAir()
+	lens(0.5, 40, 1.4, nil, nil, nil, nil, hex("#FFDDBB"), 0.16, 0.12)
 	local c = crane()
-	local eye = ground(c.hook - c.sun * 300) + V(0, 60, 0)
+	local eye = ground(c.hook - c.sun * 300) + V(0, 96, 0)
 	local ahead = (c.sun + V(0, 0.17, 0)).Unit
 	-- The sun, as big as it feels. It hangs behind the wall.
-	local sun = ball(eye + ahead * 3900, 1500, hex("#FFB45E"), 0)
+	local sun = ball(eye + (c.sun + V(0, 0.2, 0)).Unit * 3900, 2300, hex("#FFA64D"), 0)
 	sun.Material = Enum.Material.Neon
-	local at = eye + ahead * 74
+	local at = eye + (c.sun + V(0, 0.2, 0)).Unit * 70
 	weapon(CFrame.lookAlong(at, c.sun:Cross(Vector3.yAxis)) * A(0, rad(12), rad(9)), true)
-	look(eye, eye + ahead * 100, 44, rad(-2))
+	look(eye, eye + (c.sun + V(0, 0.16, 0)).Unit * 100, 44, rad(-2))
 	dust(eye + c.sun * 60 - V(0, 26, 0), 150, SAND, 0.7, 44, c.sun:Cross(Vector3.yAxis) * 10, 20)
 	grit(at, 60, GOLD, c.sun:Cross(Vector3.yAxis) * 14, 90)
 	skip(CREAM, face("Oswald", "Medium"))
 end
 function scenes.salvage4()
 	sky("sunset")
-	lens(0.55, 26, 1.2, 0.08, 0.2, 60, 40)
+	goldenAir()
+	lens(0.5, 26, 1.5, 0.08, 0.15, 60, 40, hex("#FFE6CC"), 0.12, 0.1)
 	local c = crane()
 	local right = c.sun:Cross(Vector3.yAxis)
 	local home = ground(c.hook - c.sun * 90)
 	local frame = CFrame.lookAlong(home, -c.sun) * A(0, rad(-28), 0)
-	crate(frame, 5, 1, 8)
-	local at = home + V(0, 78, 0)
+	crate(frame + c.sun * 46, 4, 1, 3)
+	local at = home + V(0, 84, 0)
 	weapon(CFrame.lookAlong(at, (right + c.sun * 0.35).Unit) * A(rad(8), 0, rad(4)))
-	look(at - c.sun * 62 - right * 10 + V(0, -14, 0), at + right * -13 + V(0, -3, 0), 48, rad(-3))
-	light(at - c.sun * 40 + V(0, 20, 0) - right * 20, hex("#FFD2A0"), 5, 70)
+	look(at - c.sun * 58 - right * 8 + V(0, -10, 0), at + right * -9 + V(0, -5, 0), 48, rad(-3))
+	light(at - c.sun * 40 + V(0, 20, 0) - right * 20, hex("#FFD2A0"), 2.4, 70)
 	light(at - c.sun * 20 + V(0, -20, 0) + right * 30, hex("#8FB8FF"), 2, 60)
 	for i = 0, 8 do
 		local a = i / 9 * math.pi * 2
@@ -454,36 +510,41 @@ local function constellation(frame, scale, strength, glints)
 end
 function scenes.stars1()
 	sky("night")
-	lens(0.9, 34, 1)
-	local eye = ground(V(0, 0, -900)) + V(0, 26, 0)
+	lens(0.6, 34, 1.2)
 	local hit = (corner(0, 3) + corner(1, 4)) / 2
 	hit = V(hit.X, hit.Y, hit.Z)
 	stars(420, V(0, 0, 0))
 	domeLight(hit, 1500, 0.62)
 	local fallen = hit * 0.62 + V(0, 60, 0)
-	strip(hit * 1.35 + V(500, 900, 0), fallen, 4, 90, hex("#FFE7DE"), seq({ 0, 1 }, { 0.6, 0.6 }, { 1, 0 }), 1)
-	strip(hit * 1.35 + V(500, 900, 0), fallen, 30, 260, GRADE, seq({ 0, 1 }, { 0.5, 0.85 }, { 1, 0.45 }), 1)
+	local eye = clearEye(V(fallen.X, 300, fallen.Z), flat(fallen), 700, 1500, 22, 60, { folder })
+	local tail = flat(fallen):Cross(Vector3.yAxis) * 1500 + V(0, 1000, 0)
+	strip(fallen + tail, fallen, 4, 80, hex("#FFE7DE"), seq({ 0, 1 }, { 0.6, 0.6 }, { 1, 0 }), 1)
+	strip(fallen + tail * 0.9, fallen, 20, 230, GRADE, seq({ 0, 1 }, { 0.5, 0.8 }, { 1, 0.35 }), 1)
+	for i = 1, 26 do
+		local q = random:NextNumber(0.05, 0.8)
+		ball(fallen + tail * q + V(random:NextNumber(-70, 70), random:NextNumber(-70, 70), 0) * (0.3 + q), 14 * (1 - q) + 4, if i % 2 == 0 then GRADE else hex("#FFE7DE"), q * 0.8)
+	end
 	ball(fallen, 60, hex("#FFF4EE"), 0)
 	light(fallen, GRADE, 40, 60)
 	glint(fallen, 700, hex("#FFD0C4"))
-	look(eye, V(fallen.X * 0.5 - 180, 560, fallen.Z), 62, rad(3))
+	look(eye, fallen + flat(fallen):Cross(Vector3.yAxis) * 260 - V(0, 170, 0), 62, rad(3))
 	skip(hex("#DDEBFF"), face("Michroma", "Regular"))
 end
 function scenes.stars2()
 	sky("night")
-	lens(0.9, 30, 1)
+	lens(0.5, 30, 1.3)
 	local at = V(0, 520, -300)
-	local frame = CFrame.lookAlong(at, V(0, 0, 1)) * A(rad(-10), rad(24), rad(-6))
+	local frame = CFrame.lookAlong(at, V(0, 0, 1)) * A(rad(10), rad(-24), rad(-6))
 	stars(420, V(0, 0, 0))
 	domeLight(V(-300, 1500, -1900), 1700, 0.5)
-	crate(frame, 6, 0.6, 16)
+	crate(frame, 6, 0.6, 5)
 	for turn = 0, 2 do
 		local last = nil
 		for i = 0, 60 do
 			local q = i / 60
 			local a = turn * math.pi * 2 / 3 + q * 7
 			local out = 8 + q ^ 1.4 * 120
-			local spotAt = (frame * CF(0, 40, 0)).Position + V(math.cos(a) * out, q * 190, math.sin(a) * out)
+			local spotAt = (frame * CF(0, 44, 0)).Position + V(math.cos(a) * out, q * 190, math.sin(a) * out)
 			if last then
 				rod(last, spotAt, 0.5 + 1.1 * (1 - q), if turn == 0 then GRADE else ICE, 0.15 + q * 0.75)
 			end
@@ -493,27 +554,27 @@ function scenes.stars2()
 			last = spotAt
 		end
 	end
-	light(at + V(30, 30, 90), hex("#A9CCFF"), 5, 130)
-	light(at + V(-60, 0, 60), hex("#6C7BFF"), 4, 110)
-	light(at + V(0, 60, 0), hex("#FF8A7A"), 8, 80)
+	light(at + V(50, 60, 150), hex("#A9CCFF"), 2.2, 200)
+	light(at + V(-120, 10, 90), hex("#6C7BFF"), 2.2, 170)
+	light(at + V(0, 70, 0), hex("#FF8A7A"), 3, 80)
 	grit(at + V(0, 80, 0), 90, hex("#FFE3DC"), V(0, 10, 0), 150)
-	look(at + V(26, -26, 122), at + V(0, 42, 0), 50, rad(-5))
+	look(at + V(26, -6, 134), at + V(0, 46, 0), 52, rad(-5))
 	skip(hex("#DDEBFF"), face("Michroma", "Regular"))
 end
 function scenes.stars3()
 	sky("night")
-	lens(1.1, 26, 0.95)
+	lens(0.8, 26, 1.05)
 	stars(420, V(0, 0, 0))
 	domeLight(V(0, 1300, -2600), 900, 0.22)
-	local eye = ground(V(0, 0, 200)) + V(0, 40, 0)
-	local at = V(0, 1040, -1750)
+	local eye = clearEye(V(0, 560, -1200), V(0, 0, -1), 1100, 1800, 40, 40, { folder })
+	local at = V(0, 1120, -1750)
 	constellation(CFrame.lookAt(at, eye) * A(0, math.pi, rad(-10)) * CF(0, 0, 0), 38, 1, 74)
-	look(eye, at - V(0, 120, 0), 56)
+	look(eye, at - V(0, 170, 0), 58)
 	skip(hex("#DDEBFF"), face("Michroma", "Regular"))
 end
 function scenes.stars4()
 	sky("night")
-	lens(0.8, 28, 1.05)
+	lens(0.5, 26, 1.3)
 	stars(420, V(0, 0, 0))
 	domeLight(V(0, 1100, -2500), 1500, 0.4)
 	local eye = V(0, 420, 0)
@@ -560,26 +621,28 @@ local function clearDock()
 end
 -- Big letters that stand in the dock behind whatever is in front of them.
 local function backdrop(text, at, wide, high, color, stroke)
+	-- Text can't be larger than 100 pixels, so a stud gets few of them.
+	local pixels = 120 / high
 	local wall = block(V(wide, high, 0.2), DOCK * at, WHITE, Enum.Material.SmoothPlastic, 1)
-	local surface = make("SurfaceGui", { Face = Enum.NormalId.Front, LightInfluence = 0, Brightness = 1.3, SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud, PixelsPerStud = 12 }, wall)
+	local surface = make("SurfaceGui", { Face = Enum.NormalId.Front, LightInfluence = 0, Brightness = 1, SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud, PixelsPerStud = pixels }, wall)
 	local label = make("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = text, TextScaled = true, FontFace = loud, TextColor3 = color }, surface)
-	make("UIStroke", { Color = stroke, Thickness = 14, LineJoinMode = Enum.LineJoinMode.Miter }, label)
+	make("UIStroke", { Color = stroke, Thickness = 4, LineJoinMode = Enum.LineJoinMode.Miter }, label)
 	return surface, label
 end
 local function onAir()
 	-- Corners of the picture, as in a camera.
 	for _, x in { 46, 1874 } do
-		for _, y in { 46, 1034 } do
+		for _, y in { 84, 1034 } do
 			rect(if x < 900 then x else x - 74, y - 4, 74, 8, WHITE, 0, 0, 5)
 			rect(x - 4, if y < 500 then y else y - 74, 8, 74, WHITE, 0, 0, 5)
 		end
 	end
-	rect(92, 82, 178, 62, GRADE, 0, 0, 6)
-	local dot = rect(112, 102, 22, 22, WHITE, 0, 0, 7)
+	rect(92, 122, 178, 62, GRADE, 0, 0, 6)
+	local dot = rect(112, 142, 22, 22, WHITE, 0, 0, 7)
 	make("UICorner", { CornerRadius = UDim.new(1, 0) }, dot)
-	words("LIVE", 148, 88, 42, WHITE, loud, 7)
-	rect(270, 82, 226, 62, INK, 0, 0, 6)
-	words("DOCK 01", 290, 91, 36, YELLOW, loud, 7)
+	words("LIVE", 148, 128, 42, WHITE, loud, 7)
+	rect(270, 122, 226, 62, INK, 0, 0, 6)
+	words("DOCK 01", 290, 131, 36, YELLOW, loud, 7)
 	skip(WHITE, plainFace)
 end
 local function band(y, turn, color, ink, text, high)
@@ -593,16 +656,16 @@ local function showLight(from, to, color, wide)
 end
 function scenes.show1()
 	clearDock()
-	lens(0.6, 26, 1.1)
-	local frame = DOCK * CF(0, 34, 0) * A(0, rad(-16), rad(2))
-	crate(frame, 4.6, 0, 6)
+	lens(0.35, 22, 1.7)
+	local frame = DOCK * CF(0, 34, 0) * A(0, rad(18), rad(2))
+	crate(frame, 4.6, 0, 1.5)
 	for _, x in { -24, 24 } do
 		rod((frame * CF(x, 36, 0)).Position, (DOCK * CF(0, 186, 0)).Position, 1.2, hex("#24262B"), 0, Enum.Material.Metal)
 	end
 	showLight(V(-86, 148, -70), V(6, 0, 0), YELLOW, 70)
 	showLight(V(86, 148, -70), V(-6, 0, 0), GRADE, 70)
-	light((DOCK * CF(-30, 60, -60)).Position, hex("#FFF2C0"), 4, 110)
-	light((DOCK * CF(60, 40, -30)).Position, GRADE, 5, 80)
+	light((DOCK * CF(-50, 90, -110)).Position, hex("#FFF2C0"), 1.1, 170)
+	light((DOCK * CF(84, 60, -20)).Position, GRADE, 2, 100)
 	look((DOCK * CF(-34, 15, -158)).Position, (DOCK * CF(4, 58, 0)).Position, 54, rad(-5))
 	dots(1330, 640, 16, 11, 40, 2, 40, YELLOW, 3, -6)
 	rect(1180, 1010, 900, 160, YELLOW, -6, 0, 3)
@@ -611,18 +674,18 @@ function scenes.show1()
 end
 function scenes.show2()
 	clearDock()
-	lens(0.7, 24, 1.1)
-	local frame = DOCK * CF(6, 1, 0) * A(0, rad(20), 0)
-	crate(frame, 5, 0.5, 14)
-	backdrop("OPEN!", CF(0, 62, 40) * A(0, 0, rad(6)), 190, 96, YELLOW, INK)
+	lens(0.35, 22, 1.7)
+	local frame = DOCK * CF(6, 1, 0) * A(0, rad(-20), 0)
+	crate(frame, 4.6, 0.6, 4)
+	backdrop("OPEN!", CF(4, 70, 44) * A(0, 0, rad(6)), 210, 92, YELLOW, INK)
 	for i = 1, 6 do
 		local x = (i - 3.5) * 9
 		strip((frame * CF(x, 32, 6)).Position, (frame * CF(x * 3, 96, -8)).Position, 4, 22, if i % 2 == 0 then GRADE else hex("#FFC9BD"), seq({ 0, 0.3 }, { 1, 1 }), 1)
 	end
-	light((DOCK * CF(-30, 40, -60)).Position, hex("#FFF2C0"), 5, 110)
-	light((DOCK * CF(50, 30, -40)).Position, GRADE, 5, 80)
-	light((DOCK * CF(6, 46, 0)).Position, GRADE, 10, 60)
-	look((DOCK * CF(-20, 14, -92)).Position, (DOCK * CF(2, 34, 0)).Position, 58, rad(7))
+	light((DOCK * CF(-50, 70, -110)).Position, hex("#FFF2C0"), 1.2, 170)
+	light((DOCK * CF(84, 40, -30)).Position, GRADE, 2, 100)
+	light((DOCK * CF(6, 58, 4)).Position, GRADE, 4, 60)
+	look((DOCK * CF(-20, 14, -100)).Position, (DOCK * CF(2, 42, 0)).Position, 60, rad(7))
 	grit((DOCK * CF(6, 46, -10)).Position, 50, hex("#FFD9CF"), V(0, 10, 0), 130)
 	rect(-260, -80, 420, 1400, INK, 12, 0, 3)
 	rect(-90, -80, 26, 1400, YELLOW, 12, 0, 4)
@@ -664,32 +727,34 @@ function scenes.show3()
 	behind.TextTransparency = 0.12
 	outline(CREAM, Vector2.new(-18, 16), 5)
 	outline(INK, Vector2.new(0, 0), 6)
-	rect(-120, 60, 1000, 104, INK, -8, 0, 7)
-	big(words("WHAT'S IN IT?", 96, 40, 100, YELLOW, loud, 8, -8), 84)
+	local strap = rect(-120, 90, 1000, 112, INK, -8, 0, 7)
+	big(words("WHAT'S IN IT?", 200, 2, 100, YELLOW, loud, 8, 0, "Left", strap), 84)
 	band(948, 0, INK, CREAM, "RAILGUN", 84)
 	skip(CREAM, plainFace)
 end
 function scenes.show4()
 	clearDock()
-	lens(0.55, 24, 1.15)
-	local at = (DOCK * CF(8, 52, -6)).Position
-	backdrop("FORBIDDEN", CF(0, 60, 46) * A(0, 0, rad(5)), 236, 62, GRADE, INK)
+	lens(0.35, 22, 1.7)
+	local at = (DOCK * CF(6, 74, -16)).Position
+	backdrop("FORBIDDEN", CF(4, 86, 46) * A(0, 0, rad(5)), 250, 56, GRADE, INK)
 	local own = weapon(CFrame.lookAlong(at, V(1, 0.1, -0.42).Unit) * A(0, 0, rad(-6)))
 	make("Highlight", { FillTransparency = 1, OutlineColor = CREAM, OutlineTransparency = 0, DepthMode = Enum.HighlightDepthMode.Occluded, Adornee = own }, own)
-	crate(DOCK * CF(8, 1, 6) * A(0, rad(18), 0), 3.4, 1, 6)
+	crate(DOCK * CF(12, 1, 10) * A(0, rad(-18), 0), 3.4, 1, 2)
 	showLight(V(-86, 148, -50), V(0, 20, 10), YELLOW, 60)
 	showLight(V(86, 148, -50), V(16, 20, 10), GRADE, 60)
-	light(at + V(-14, 18, -34), hex("#FFF6DC"), 6, 80)
-	light(at + V(26, -8, -20), GRADE, 5, 50)
-	look((DOCK * CF(-14, 34, -84)).Position, (DOCK * CF(4, 47, 0)).Position, 56, rad(-4))
+	light(at + V(-24, 30, -50), hex("#FFF6DC"), 1.6, 100)
+	light(at + V(40, -8, -30), GRADE, 2, 70)
+	look((DOCK * CF(-14, 50, -92)).Position, (DOCK * CF(3, 66, 0)).Position, 56, rad(-4))
 	dots(1420, 700, 14, 10, 40, 2, 38, YELLOW, 3, -4)
 	onAir()
-	rect(-60, 806, 1010, 150, INK, -4, 0, 6)
-	rect(-60, 948, 860, 16, YELLOW, -4, 0, 7)
-	big(words("EVENT HORIZON", 74, 806, 100, WHITE, loud, 8, -4), 104)
-	rect(92, 744, 470, 56, YELLOW, -4, 0, 7)
-	words("FORBIDDEN RAILGUN", 112, 748, 38, INK, loud, 8, -4)
-	bars(110, 985, 44, 16, 9, GRADE, 8, -4)
+	local slab = rect(-60, 806, 1080, 150, INK, -4, 0, 6)
+	rect(0, 150, 900, 16, YELLOW, 0, 0, 7, slab)
+	big(words("EVENT HORIZON", 150, 14, 100, WHITE, loud, 8, 0, "Left", slab), 104)
+	local tag = rect(150, -62, 470, 56, YELLOW, 0, 0, 7, slab)
+	words("FORBIDDEN RAILGUN", 20, 5, 38, INK, loud, 8, 0, "Left", tag)
+	for i = 0, 11 do
+		rect(150 + i * 53, 182, 44, 16, GRADE, 0, 0, 8, slab)
+	end
 end
 
 -- ---------- run
@@ -727,6 +792,7 @@ local function run()
 			other.Enabled = false
 		end
 	end
+	game:GetService("ProximityPromptService").Enabled = false
 	folder = make("Folder", { Name = "Still" }, workspace)
 	gui = make("ScreenGui", { Name = "StillGui", IgnoreGuiInset = true, DisplayOrder = 999, ResetOnSpawn = false }, player.PlayerGui)
 	page = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(1920, 1080), BackgroundTransparency = 1 }, gui)
