@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local EdgeColumn = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EdgeColumn"))
 local PadPick = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PadPick"))
+local PageFit = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PageFit"))
 local UiText = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiText"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
@@ -26,7 +27,8 @@ export type Menu = {
 	panel: ScrollingFrame,
 	-- The button in the heading. A screen turns it into "BACK" while it shows a second page.
 	close: TextButton,
-	-- A column at the left for a big 3D view, shown only while `split` is on. The list then takes the rest.
+	-- A column at the left for a big 3D view, shown only while `split` is on. The list then takes the rest. On an upright
+	-- phone, the shop's view is on top instead, and the list below it.
 	-- `foot` leaves that much room below the list.
 	side: Frame,
 	split: (on: boolean, onRight: boolean?, foot: number?) -> (),
@@ -422,6 +424,51 @@ function HangarMenu.create(
 	panel.Active = true
 	-- Where the list starts: a screen may put its own tabs above it before the first split.
 	local firstTop: number? = nil
+	local isSplit, isOnRight, footRoom = false, false, 0
+	-- Works out every size before it changes one, so a page that already fits sets nothing off.
+	local function layOut(on: boolean, onRight: boolean, foot: number)
+		local top = firstTop or panel.Position.Y.Offset
+		firstTop = top
+		local sideAt = UDim2.new(if onRight then 1 - sideShare else 0, 0, 0, top)
+		local sideSize = UDim2.new(sideShare, 0, 1, -top)
+		local listAt = UDim2.new(if on and not onRight then sideShare else 0, 0, 0, top)
+		local listSize = UDim2.new(if on then 1 - sideShare else 1, 0, 1, -top - foot)
+		local tall = math.huge
+		if shop and on then
+			if rows then
+				tall = rows.AbsoluteContentSize.Y / TvScale.now() + 2 * SHOP_INSET
+			end
+			local room = TvScale.size(window.body)
+			local view = PageFit.top(room.X, room.Y - top, room.X * (1 - sideShare) - PAGE_GAP)
+			if view then
+				sideAt = UDim2.fromOffset(0, top)
+				sideSize = UDim2.new(1, 0, 0, view)
+				listAt = UDim2.fromOffset(PAGE_GAP, top + view)
+				listSize = UDim2.new(1, -2 * PAGE_GAP, 1, -top - view - foot - PAGE_GAP)
+			else
+				listAt += UDim2.fromOffset(0, PAGE_GAP)
+				listSize -= UDim2.fromOffset(PAGE_GAP, 2 * PAGE_GAP)
+			end
+		end
+		side.Visible, side.Position, side.Size = on, sideAt, sideSize
+		panel.Position, panel.Size = listAt, listSize
+		if shop then
+			-- A page is one panel beside or below its view, and the hangar behind the picked thing stays clear.
+			panel.BackgroundTransparency = if on then ShopUi.PANEL_FADE else 1
+			frame.BackgroundTransparency = if on then 1 else SHOP_FADE
+			fit.MaxSize = Vector2.new(math.huge, tall)
+		end
+	end
+	local function refit()
+		if isSplit then
+			layOut(isSplit, isOnRight, footRoom)
+		end
+	end
+	-- Turning the phone changes the layout of an open page, and how many lines its text takes.
+	window.body:GetPropertyChangedSignal("AbsoluteSize"):Connect(refit)
+	if rows then
+		rows:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(refit)
+	end
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	local function hide()
@@ -440,24 +487,8 @@ function HangarMenu.create(
 		close = window.close,
 		side = side,
 		split = function(on: boolean, onRight: boolean?, foot: number?)
-			local top = firstTop or panel.Position.Y.Offset
-			firstTop = top
-			side.Visible = on
-			side.Position = UDim2.new(if onRight then 1 - sideShare else 0, 0, 0, top)
-			side.Size = UDim2.new(sideShare, 0, 1, -top)
-			panel.Position = UDim2.new(if on and not onRight then sideShare else 0, 0, 0, top)
-			panel.Size = UDim2.new(if on then 1 - sideShare else 1, 0, 1, -top - (foot or 0))
-			if shop then
-				-- A page is one panel at the right, and the hangar behind the picked thing stays clear.
-				panel.BackgroundTransparency = if on then ShopUi.PANEL_FADE else 1
-				frame.BackgroundTransparency = if on then 1 else SHOP_FADE
-				local tall = if rows then rows.AbsoluteContentSize.Y / TvScale.now() + 2 * SHOP_INSET else math.huge
-				fit.MaxSize = Vector2.new(math.huge, if on then tall else math.huge)
-				if on then
-					panel.Position += UDim2.fromOffset(0, PAGE_GAP)
-					panel.Size -= UDim2.fromOffset(PAGE_GAP, 2 * PAGE_GAP)
-				end
-			end
+			isSplit, isOnRight, footRoom = on, onRight == true, foot or 0
+			layOut(isSplit, isOnRight, footRoom)
 		end,
 		hide = hide,
 		isShown = function()
@@ -521,7 +552,7 @@ function HangarMenu.addTab(menu: Menu, name: string, open: () -> ())
 	scrap.AnchorPoint = Vector2.new(1, 0.5)
 	scrap.Position = UDim2.new(1, -60, 0.5, -1)
 	scrap.Size = UDim2.fromOffset(0, 30)
-	-- On a page, "BACK" sits at the bottom left and an X in the heading closes the whole shop.
+	-- On a page, "BACK" sits at the bottom left of the 3D view and an X in the heading closes the whole shop.
 	local close, header = menu.close, menu.window.header
 	local place = close.Position
 	local leave = ShopUi.button(header, "X")
@@ -536,9 +567,15 @@ function HangarMenu.addTab(menu: Menu, name: string, open: () -> ())
 		leave.Visible = isBack
 		close.Parent = if isBack then menu.window.body else header
 		close.AnchorPoint = if isBack then Vector2.new(0, 1) else leave.AnchorPoint
-		close.Position = if isBack then UDim2.new(0, 14, 1, -12) else place
+		-- A page without the view, such as the parts to choose from, has it at the bottom left of the window.
+		local side = menu.side
+		local bottom = if side.Visible then side.Position.Y + side.Size.Y else UDim.new(1, 0)
+		close.Position = if isBack then UDim2.new(UDim.new(0, 14), bottom - UDim.new(0, 12)) else place
 	end
 	close:GetPropertyChangedSignal("Text"):Connect(placeBack)
+	for _, property in { "Visible", "Size", "Position" } do
+		menu.side:GetPropertyChangedSignal(property):Connect(placeBack)
+	end
 	placeBack()
 	local function showScrap()
 		local held = player:GetAttribute("Scrap")
