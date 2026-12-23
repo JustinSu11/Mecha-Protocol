@@ -79,6 +79,14 @@ for id, scene in remakes do
 	end
 	assert(pictures <= 40, `{id} has {pictures} soft pictures in the air`)
 
+	-- In Studio on 2026-12-22, thin lightning made of dots looked like strings of beads.
+	if id:find("Emp$") or id:find("Blink$") or id:find("Shield$") or id:find("RamPlate$") then
+		for _, band in scene.bands or {} do
+			local isLightning = band.isOut and math.max(band.wide[1], band.wide[2]) <= 0.35
+			assert(not isLightning or band.solid, `{id} has lightning made of dots`)
+		end
+	end
+
 	-- Every mesh it moves is one that its Blender script builds.
 	local script = fs.readFile(`models/parts/{id}.py`)
 	for mesh, bone in scene.meshes or {} do

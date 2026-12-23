@@ -6,7 +6,7 @@ from kit.remake import *  # noqa: F403
 GRADE = "Riot"
 PAINTS = dict(Primary="#c3151f", Secondary="#dfe0e4", Accent="#8d959f", Hardware="#141518", Detail="#c4c9d0", Rock="#8a8078", Gold="#f0b418", Red="#8d0f16", Ivory="#e8e6dc")
 MESHES = {
-    "Detail.LampA": [("shard*", ("Rock", "Secondary", "Hardware"))],
+    "Accent.LampA": [("shard*", ("Rock", "Secondary", "Hardware"))],
     "Primary": [("*", ("Primary",))],
     "Accent": [("*", ("Accent", "Gold", "Copper", "Red"))],
     "Hardware": [("*", ("Hardware", "Void"))],

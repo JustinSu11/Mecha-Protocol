@@ -1215,7 +1215,7 @@ local function heatDeath(): ShowpieceKit.Scene
 	return made
 end
 
-return {
+return SceneTools.clean({
 	carBattery(),
 	fridgeMagnet(),
 	blackout(),
@@ -1227,4 +1227,4 @@ return {
 	deadAir(),
 	hush(),
 	heatDeath(),
-}
+})
