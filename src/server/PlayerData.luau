@@ -200,8 +200,9 @@ local function write(store: DataStore, player: Player, leaving: boolean): (boole
 	local ok, problem = pcall(function()
 		store:UpdateAsync(keyOf(player), function(raw: unknown)
 			-- Roblox may call this more than once, so only the last time counts.
-			-- Someone who is already back has the save, and this would take it away from them.
-			stored = SaveRecord.isMine(raw, server) and not (leaving and isBack(player))
+			-- Someone who is already back has the save, and this would take away what they did since. A slow write of a
+			-- visit that is over must not land either, because they may have come back and left again meanwhile.
+			stored = SaveRecord.isMine(raw, server) and saves[player] == save and not isBack(player)
 			if not stored then
 				return nil
 			end
