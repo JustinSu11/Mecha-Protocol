@@ -30,6 +30,13 @@ local function newPart(class: string): any
 	thing.Destroy = function()
 		thing.parent.children[thing.Name] = nil
 	end
+	local attributes: { [string]: any } = {}
+	thing.SetAttribute = function(_, name: string, value: any)
+		attributes[name] = value
+	end
+	thing.GetAttribute = function(_, name: string)
+		return attributes[name]
+	end
 	thing.children = children
 	return setmetatable(thing, {
 		__newindex = function(self, key: string, value: any)
@@ -1477,7 +1484,8 @@ assert(floatRoot.bounce.Transform == CFrame.identity, "A mech with tracks too sh
 -- `name` is the part, and `long` and `tall` its size next to a width of 10.
 -- The body part over each is shorter than a track, as on the bots' tank.
 local BODY_LONG = 20
-local function carWith(name: string, long: number, tall: number)
+-- `back` is how far the body part sits behind the middle of its wheel or track.
+local function carWith(name: string, long: number, tall: number, back: number?)
 	local car, base = mechWith(3, {})
 	local blocks = {}
 	for _, spot in { { -20, -25 }, { 20, -25 }, { -20, 25 }, { 20, 25 } } do
@@ -1496,7 +1504,9 @@ local function carWith(name: string, long: number, tall: number)
 		}
 		setmetatable(body, {
 			__index = function(_, key: string)
-				return if key == "CFrame" then base.CFrame * CFrame.new(spot[1], tall + 10 - HEIGHT, spot[2]) else nil
+				return if key == "CFrame"
+					then base.CFrame * CFrame.new(spot[1], tall + 10 - HEIGHT, spot[2] + (back or 0))
+					else nil
 			end,
 		})
 		table.insert(blocks, {
@@ -1532,7 +1542,6 @@ local function checkStruts(what: string, block, isWheel: boolean)
 		local top, mouth = one.Position - down * sleeve.Size.X / 2, one.Position + down * sleeve.Size.X / 2
 		local upper, lower = two.Position - down * piston.Size.X / 2, two.Position + down * piston.Size.X / 2
 		local mount, hub = block.CFrame:PointToObjectSpace(top), model:PointToObjectSpace(lower)
-		assert(near(mount.Y, half.Y, 0.01), `{what} has a strut that starts {mount.Y} high, not at the body`)
 		-- All of the round piece that holds it, or it sticks out of the front of the body (Studio, 2026-12-22).
 		local far = math.abs(mount.Z) + block.children[`Yoke{index}`].Size.Y / 2
 		assert(far < BODY_LONG / 2, `{what} has a strut whose top reaches {far} studs along, past the body`)
@@ -1544,6 +1553,30 @@ local function checkStruts(what: string, block, isWheel: boolean)
 		assert((last - upper):Dot(down) > -0.01, `{what} has a piston that came out of its stage`)
 		assert(math.abs(mount.X) > half.X, `{what} has a strut through it`)
 		assert(mount.X * block.offset.Position.X < 0, `{what} has a strut on the outer side`)
+	end
+end
+-- The struts start at the underside of the body part over a wheel or track, where a player sees it: the body comes down with its
+-- wheels. What is as high as that part stays inside it. Struts that leaned to the front of a track came out of the front of a
+-- shorter body, and later ones that started higher did on rough ground (Studio, 2026-12-22).
+local function checkInside(what: string, base, block, isWheel: boolean, back: number)
+	local over = block.offset.Position + Vector3.new(0, block.Size.Y / 2 + 10, back)
+	local body = base.CFrame * base.bounce.Transform * CFrame.new(over)
+	for index = 1, if isWheel then 1 else 2 do
+		local yoke = block.children[`Yoke{index}`]
+		local start = body:PointToObjectSpace(block.CFrame * yoke.children.Hold.C0.Position).Y + 10
+		assert(start > -yoke.Size.Y / 2, `{what} has a strut that starts {-start} studs under the body`)
+		for _, name in { "Sleeve", "Collar", "Stage", "Piston" } do
+			local round = block.children[`{name}{index}`]
+			for x = -10, 10 do
+				for side = -1, 1, 2 do
+					local spot = round.children.Hold.C0 * Vector3.new(x / 20 * round.Size.X, 0, 0)
+					local edge = block.CFrame * (spot + Vector3.new(0, 0, side * round.Size.Y / 2))
+					local at = body:PointToObjectSpace(edge)
+					local out = math.abs(at.Z) - BODY_LONG / 2
+					assert(at.Y < -10 or out < 0, `{what} has a {name} that comes {out} studs out of the body`)
+				end
+			end
+		end
 	end
 end
 local grounds: { [string]: (x: number, z: number) -> number } = {
@@ -1574,8 +1607,8 @@ for name, height in grounds do
 		local car, base, blocks = carWith(kind[1] :: string, kind[2] :: number, kind[3] :: number)
 		local widest, deepest = 0, 0
 		for frame = 1, 240 do
-			-- It stands for a second, then drives at 60 studs a second.
-			local speed = if frame > 60 then 60 else 0
+			-- It stands for a second, then speeds up to 60 studs a second.
+			local speed = 60 * math.clamp((frame - 60) / 24, 0, 1)
 			local at, top = base.Position, -math.huge
 			for x = -31, 31 do
 				for z = -31 - (kind[2] :: number) / 2, 31 + (kind[2] :: number) / 2 do
@@ -1587,6 +1620,7 @@ for name, height in grounds do
 			for _, block in if frame > 30 then blocks else {} do
 				local model, half = block.CFrame * block.drop.C0, block.Size / 2
 				checkStruts(`A {kind[1]} on {name}`, block, isWheel)
+				checkInside(`A {kind[1]} on {name}`, base, block, isWheel, 0)
 				local gap = math.huge
 				for step = 0, 71 do
 					local angle = step / 36 * math.pi
@@ -1623,6 +1657,30 @@ for name, height in grounds do
 		end
 	end
 end
+-- A track that reaches far out in front of the body part over it, as on the test mech in Studio. It lies along a hill, `over`
+-- studs above it.
+for _, back in { -15, -5, 5, 15 } do
+	for _, steep in { -15, 0, 15 } do
+		for _, over in { CLEARANCE, 8, 14 } do
+			hill = function(from, way)
+				local y = -math.tan(math.rad(steep)) * from.Z
+				return if from.Y >= y and from.Y + way.Y <= y
+					then { Position = Vector3.new(from.X, y, from.Z), Normal = Vector3.yAxis }
+					else nil
+			end
+			local car, base, blocks = carWith("JunkTrack", 48, 20, back)
+			base.CFrame = CFrame.Angles(math.rad(steep), 0, 0) * CFrame.new(0, over + HEIGHT, 0)
+			run(car, base, blocks, 3, Vector3.zero, 0)
+			local what = `A JunkTrack {over} studs over a {steep} degree hill, with its body {back} studs back,`
+			for _, block in blocks do
+				checkInside(what, base, block, false, back)
+				local yoke = block.children.Yoke1.children.Hold.C0.Position.Y
+				local under = block.Size.Y / 2 + base.bounce.Transform.Position.Y
+				assert(near(yoke, under, 1), `{what} has a strut that starts {yoke - under} studs up in the body`)
+			end
+		end
+	end
+end
 -- On a mech that leans, and on one that has no ground under it from the start.
 for _, kind in { { "JunkWheel", 24, 24 }, { "JunkTrack", 48, 20 } } do
 	for _, lean in { -24, 0, 24 } do
@@ -1637,6 +1695,13 @@ for _, kind in { { "JunkWheel", 24, 24 }, { "JunkTrack", 48, 20 } } do
 			run(car, base, blocks, 1, Vector3.zero, 0)
 			for _, block in blocks do
 				checkStruts(`A {kind[1]} {up} studs up, leaning {lean} degrees,`, block, kind[1] == "JunkWheel")
+				checkInside(
+					`A {kind[1]} {up} studs up, leaning {lean} degrees,`,
+					base,
+					block,
+					kind[1] == "JunkWheel",
+					0
+				)
 			end
 		end
 	end

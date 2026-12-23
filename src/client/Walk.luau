@@ -222,6 +222,9 @@ type Pace = {
 	-- How far the body settled so its lowest foot reaches the ground, in studs, and how far it should.
 	sag: number,
 	sink: number,
+	-- Where the body is, as a move away from rest, and whether it moved since the struts were last put in place.
+	seat: CFrame,
+	reseats: boolean,
 	-- How far each wheel and track is under its block, in studs, and how far a track is tipped, in radians.
 	drops: { [BasePart]: number },
 	pitches: { [BasePart]: number },
@@ -696,14 +699,15 @@ local function touchDown(
 	if not tip then
 		pitch = approach(pitch, 0, FIND, seconds)
 	end
-	-- Its struts show from the start, also when it hangs in the air.
-	if drop ~= goal or pitch ~= (pace.pitches[block] or 0) or not pace.drops[block] then
+	-- Its struts show from the start, also when it hangs in the air, and they go along when the body moves.
+	if drop ~= goal or pitch ~= (pace.pitches[block] or 0) or not pace.drops[block] or pace.reseats then
 		drop += math.clamp(goal - drop, -DROP_SPEED * seconds, DROP_SPEED * seconds)
 		pace.drops[block], pace.pitches[block] = drop, pitch
 		local below: Vector3 = frame:VectorToObjectSpace(Vector3.yAxis * -drop)
 		local placed = CFrame.new(below) * CFrame.Angles(pitch, 0, 0)
 		move(joint, placed)
-		Suspension.hold(block, placed, travel, Fork.isInward(root.CFrame:ToObjectSpace(frame)), isTrack)
+		local at = root.CFrame:ToObjectSpace(frame)
+		Suspension.hold(block, placed, travel, at:Inverse() * pace.seat * at, Fork.isInward(at), isTrack)
 	end
 	pace.level = pace.level and drop == goal and pitch == (tip or 0)
 	pace.least = math.min(pace.least, drop)
@@ -840,13 +844,15 @@ local function ride(
 	pace.sink = if grounded and pace.least < math.huge then math.max(pace.least, 0) else 0
 	pace.sag = approach(pace.sag, pace.sink, SETTLE, seconds)
 	placed = offGround(mech, CFrame.new(0, -pace.sag, 0) * placed)
-	if body.Transform ~= placed then
+	local moves = body.Transform ~= placed
+	if moves then
 		body.Transform = placed
 	end
 	-- Treads roll while it turns on the spot.
 	pace.resting = grounded
 		and not isHover
 		and not bouncing
+		and not moves
 		and pace.level
 		and pace.found == pace.stood
 		and pace.sag == pace.sink
@@ -891,6 +897,8 @@ local function step(mech: Model, root: BasePart, seconds: number)
 			footings = {},
 			sag = 0,
 			sink = 0,
+			seat = CFrame.identity,
+			reseats = false,
 			drops = {},
 			pitches = {},
 			level = true,
@@ -955,6 +963,10 @@ local function step(mech: Model, root: BasePart, seconds: number)
 	pace.level, pace.least = true, math.huge
 	pace.stood, pace.found = pace.found, false
 	local grounded = isGrounded(mech, root, pace, isOwn, seconds)
+	local motor = root:FindFirstChild("Bounce")
+	local body = if motor and motor:IsA("Motor6D") then motor else nil
+	local seat = if body then body.Transform else CFrame.identity
+	pace.seat, pace.reseats = seat, seat ~= pace.seat
 	-- A mech floats on its air cushion only while every one of its movement parts is a hover pad.
 	local movers, hovers = 0, 0
 	for _, block in WorkingParts.of(mech) do
@@ -1041,8 +1053,6 @@ local function step(mech: Model, root: BasePart, seconds: number)
 	if tight < math.huge then
 		longest, duty = if longest > 0 then math.min(longest, tight) else tight, Gait.SPRAWL.duty
 	end
-	local motor = root:FindFirstChild("Bounce")
-	local body = if motor and motor:IsA("Motor6D") then motor else nil
 	if #legs == 0 then
 		ride(mech, root, pace, body, seconds, movers > 0 and hovers == movers, grounded)
 		return
