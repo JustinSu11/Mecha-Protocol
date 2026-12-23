@@ -1,0 +1,15 @@
+Track struts, second version: Suspension.luau and Walk.luau of 101de1ca, local copy, 2026-12-22 (San Diego)
+"past" = studs a strut is in front of or behind the block, "high" = studs above its underside, "overlap" = least overlap of two stages.
+"yoke in" = least studs the top of the yoke is inside the block over it. Below 0 would be a gap.
+
+                                          frames  out in  past  high  overlap  yoke in  tilt  speed forward / back
+standing, flat                                 1       0  0.00  0.00    10.31     1.87     -  -
+rough ground, 12 s                           712       0  0.00  0.00     7.28     1.61  24.0  47.9 / 44.9
+hard start, then full reverse, flat          300       0  0.00  0.00    10.31     1.79   7.1  45.0 / 45.0
+slope                                        539       0  0.00  0.00     8.62     1.77  35.0  54.1 / 0.5
+bots' tank, rough ground, 12 s               716       0  0.00  0.00     7.71     1.67  23.9  47.9 / 44.9
+long body, four wheels, rough, 12 s          637       0  0.00  0.00     2.62     1.77  25.9  111.9 / 112.5
+
+The strut end stays on the axle in every run (0.00 off). No red lines from Walk or Suspension.
+No strut came out, so the "worst" pictures show the rough run's frame with the yoke least deep in the block, frozen.
+The second mech behind it in those pictures is the real one, which had driven on.
