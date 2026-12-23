@@ -16,7 +16,7 @@ export type Stage = {
 	at: (x: number, y: number, z: number) -> Vector3, -- a point of the stage
 	stand: (x: number, z: number, up: number?) -> Vector3, -- the same on its ground
 	sky: (name: "High" | "Night") -> (), -- High is far above the clouds, Night is over the arena
-	show: (visible: boolean) -> (), -- takes ground, wall, dome and heaps away or brings them back
+	crater: () -> (), -- opens the crater. Until then the ground is whole
 	destroy: () -> (), -- everything back to how it was, also after an error or a skip
 }
 
@@ -46,8 +46,9 @@ local SPOTS = {
 	Vector2.new(54, -205),
 	Vector2.new(-124, -104),
 	Vector2.new(92, -170),
-	Vector2.new(-92, -78),
-	Vector2.new(108, -96),
+	Vector2.new(-150, -190),
+	Vector2.new(165, -205),
+	Vector2.new(24, -300),
 }
 -- Parts that lie in the scrap, clear of where mechs walk.
 local LOST = {
@@ -101,8 +102,8 @@ local function at(x: number, y: number, z: number): Vector3
 	return (middle() * CF(x, y, z)).Position
 end
 
--- How high the ground is: a hollow in the yard with heaps around it, and the crater in its middle.
-local function height(x: number, z: number): number
+-- How high the ground is: a hollow in the yard with heaps around it, and the crater in its middle once it is there.
+local function height(x: number, z: number, isWhole: boolean?): number
 	local far, a = math.sqrt(x * x + z * z), math.atan2(x, -z)
 	local y = 9 * math.noise(x / 170, z / 170, 3)
 		+ 4 * math.noise(x / 52, z / 52, 8)
@@ -113,6 +114,9 @@ local function height(x: number, z: number): number
 		math.cos(a) * 2.2,
 		5
 	))
+	if isWhole then
+		return y
+	end
 	local jag = 1 + 0.14 * math.noise(math.sin(a) * 3, math.cos(a) * 3, 9)
 	local q = far / (62 * jag)
 	if q < 1 then
@@ -129,11 +133,17 @@ end
 
 -- ---------- the ground
 
-type Tile = { region: TerrainRegion, corner: Vector3int16 }
+-- `whole` is how a tile looks before the crate hits it. Only the four around the middle change.
+type Tile = { region: TerrainRegion, whole: TerrainRegion?, corner: Vector3int16 }
 local tiles: { Tile } = {}
 
 -- Works out one tile. A second job writes it, keeps a copy and clears it in the same frame, so nobody ever sees it.
-local function planTile(x: number, z: number)
+local function planTile(
+	x: number,
+	z: number,
+	isWhole: boolean,
+	keep: (region: TerrainRegion, corner: Vector3int16) -> ()
+)
 	local materials: { { { Enum.Material } } } = {}
 	local fills: { { { number } } } = {}
 	table.insert(jobs, function()
@@ -147,7 +157,7 @@ local function planTile(x: number, z: number)
 			end
 			for k = 1, TILE do
 				local own = frame:PointToObjectSpace(V(x + (i - 0.5) * CELL, HEIGHT, z + (k - 0.5) * CELL))
-				local y = height(own.X, own.Z)
+				local y = height(own.X, own.Z, isWhole)
 				for j = 1, LAYERS do
 					local fill = math.clamp((y - (LOW + (j - 1) * CELL)) / CELL, 0, 1)
 					if fill == 0 then
@@ -167,7 +177,7 @@ local function planTile(x: number, z: number)
 		local last = Vector3int16.new(corner.X + TILE - 1, corner.Y + LAYERS - 1, corner.Z + TILE - 1)
 		local copy = terrain:CopyRegion(Region3int16.new(corner, last))
 		terrain:FillRegion(region, CELL, Enum.Material.Air)
-		table.insert(tiles, { region = copy, corner = corner })
+		keep(copy, corner)
 	end)
 end
 
@@ -179,14 +189,30 @@ local function planGround()
 	planned = true
 	for x = -HALF, HALF - 1, TILE * CELL do
 		for z = -HALF, HALF - 1, TILE * CELL do
-			planTile(x, z)
+			local whole: TerrainRegion? = nil
+			if math.max(math.abs(x + TILE * CELL / 2), math.abs(z + TILE * CELL / 2)) < TILE * CELL then
+				planTile(x, z, true, function(region)
+					whole = region
+				end)
+			end
+			planTile(x, z, false, function(region, corner)
+				table.insert(tiles, { region = region, whole = whole, corner = corner })
+			end)
 		end
 	end
 end
 
 local function pasteGround()
 	for _, tile in tiles do
-		workspace.Terrain:PasteRegion(tile.region, tile.corner, true)
+		workspace.Terrain:PasteRegion(tile.whole or tile.region, tile.corner, true)
+	end
+end
+
+local function openCrater()
+	for _, tile in tiles do
+		if tile.whole then
+			workspace.Terrain:PasteRegion(tile.region, tile.corner, true)
+		end
 	end
 end
 
@@ -214,6 +240,13 @@ local standing: Stage? = nil
 local function quiet(part: BasePart)
 	part.Anchored = true
 	part.CanCollide, part.CanQuery, part.CanTouch = false, false, false
+end
+
+-- Broken things don't shine, or they draw the eye away from the crater.
+local function putOut(part: BasePart)
+	if part.Material == Enum.Material.Neon then
+		part.Material, part.Color = Enum.Material.Metal, hex("1C212C")
+	end
 end
 
 local function block(parent: Instance, size: Vector3, frame: CFrame, color: Color3, material: Enum.Material): Part
@@ -365,6 +398,7 @@ local function planHeaps(own: Scene)
 			end
 			local piece = kinds[random:NextInteger(1, #kinds)]:Clone()
 			quiet(piece)
+			putOut(piece)
 			piece.CastShadow = size > 12
 			piece.Size *= size / math.max(piece.Size.X, piece.Size.Y, piece.Size.Z)
 			piece.CFrame = CF(stand(point.X, point.Y, size * 0.1))
@@ -397,6 +431,7 @@ local function addLost(own: Scene, index: number)
 	for _, piece in part:GetDescendants() do
 		if piece:IsA("BasePart") then
 			quiet(piece)
+			putOut(piece)
 		end
 	end
 	part.Parent = own.root
@@ -488,8 +523,22 @@ function FilmStage.prepare()
 	end
 	isPreparing = true
 	local p = FilmPictures
-	local pictures: { string | Instance } =
-		{ p.burn, p.fire, p.shield, p.gap, p.broken, p.dust, p.cone, p.glow, p.flare, p.streak, p.ring, p.wisps }
+	local pictures: { string | Instance } = {
+		p.burn,
+		p.shield,
+		p.gap,
+		p.broken,
+		p.dust,
+		p.cone,
+		p.glow,
+		p.flare,
+		p.streak,
+		p.ring,
+		p.rays,
+		p.blast1,
+		p.blast2,
+		p.heat,
+	}
 	for _, sky in { p.High, p.Night } do
 		for _, side in { sky.Bk, sky.Dn, sky.Ft, sky.Lf, sky.Rt, sky.Up } do
 			table.insert(pictures, side)
@@ -714,34 +763,16 @@ function FilmStage.new(isLight: boolean): Stage
 	local folder = Instance.new("Folder")
 	folder.Name = "FilmStage"
 	local undo: { () -> () } = {}
-	local isShown, isGone = false, false
-
-	local function show(visible: boolean)
-		if isGone or visible == isShown then
-			return
-		end
-		isShown = visible
-		if visible then
-			pasteGround()
-			own.more.Parent = if isLight then nil else own.root
-			own.root.Parent = folder
-			for _, lamp in own.lamps do
-				lamp:Emit(1)
-			end
-		else
-			own.root.Parent = nil
-			clearGround()
-		end
-	end
-
+	local isGone = false
 	local function destroy()
 		if isGone then
 			return
 		end
-		-- The set waits for the next film.
-		show(false)
 		isGone = true
 		standing = nil
+		-- The set waits for the next film.
+		own.root.Parent = nil
+		clearGround()
 		for index = #undo, 1, -1 do
 			undo[index]()
 		end
@@ -757,7 +788,11 @@ function FilmStage.new(isLight: boolean): Stage
 		at = at,
 		stand = stand,
 		sky = function() end,
-		show = show,
+		crater = function()
+			if not isGone then
+				openCrater()
+			end
+		end,
 		destroy = destroy,
 	}
 	standing = stage
@@ -771,7 +806,12 @@ function FilmStage.new(isLight: boolean): Stage
 		end
 		sky("Night")
 		folder.Parent = workspace
-		show(true)
+		pasteGround()
+		own.more.Parent = if isLight then nil else own.root
+		own.root.Parent = folder
+		for _, lamp in own.lamps do
+			lamp:Emit(1)
+		end
 	end)
 	if not worked then
 		destroy()

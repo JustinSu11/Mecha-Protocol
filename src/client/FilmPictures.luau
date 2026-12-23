@@ -20,7 +20,6 @@ return {
 	High = sky("high"),
 	Night = sky("night"),
 	burn = TEST .. "burn.png",
-	fire = TEST .. "fire.png",
 	shield = TEST .. "shield.png",
 	gap = TEST .. "gap.png",
 	broken = TEST .. "broken.png",
@@ -30,5 +29,8 @@ return {
 	flare = TEST .. "flare.png",
 	streak = TEST .. "streak.png",
 	ring = TEST .. "ring.png",
-	wisps = TEST .. "wisps.png",
+	rays = TEST .. "rays.png",
+	blast1 = TEST .. "blast1.png",
+	blast2 = TEST .. "blast2.png",
+	heat = TEST .. "heat.png",
 }

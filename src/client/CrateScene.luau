@@ -34,6 +34,9 @@ local ROOM = Vector3.new(16, 11, 12)
 -- pad above the words.
 local SHORT_BACK, SHORT_DOWN = 1.2, 0.16
 
+-- How often the hangar's buttons look whether a film plays, in seconds. Until they are gone, the screen stays dark.
+local BUTTONS_GONE = 0.25
+
 local playing = false
 
 -- Words on a small plate at the top or bottom edge.
@@ -159,7 +162,7 @@ local function play(place: Place, from: number, ends: number, skipped: () -> boo
 	-- This also closes the hangar windows, and keeps the builder and the rig from taking the camera.
 	ProximityPromptService.Enabled = false
 	camera.CameraType = Enum.CameraType.Scriptable
-	local field = camera.FieldOfView
+	local field, stood = camera.FieldOfView, camera.CFrame
 	hide(mech, true)
 	local started = os.clock()
 	local worked, problem = pcall(function()
@@ -173,7 +176,8 @@ local function play(place: Place, from: number, ends: number, skipped: () -> boo
 		end
 	end)
 	hide(mech, false)
-	camera.FieldOfView = field
+	-- Where the player looked before, because the camera goes on from there.
+	camera.FieldOfView, camera.CFrame = field, stood
 	camera.CameraType = Enum.CameraType.Custom
 	ProximityPromptService.Enabled = true
 	if not worked then
@@ -190,10 +194,11 @@ function CrateScene.play(id: string, best: string)
 	end
 	playing = true
 	local part = Parts.list[best]
-	local shots = CrateFilm.shots(part.grade)
+	local shots, asked = CrateFilm.shots(part.grade), os.clock()
 	local worked, film = pcall(CrateDrop.build, "CrateScene", place.camera, id, best, shots)
 	if worked then
 		local skip, skipped = addSkip(film.gui, film.skipWords)
+		task.wait(asked + BUTTONS_GONE - os.clock())
 		play(place, 0, CrateFilm.length(part.grade), skipped, film.draw)
 		if GuiService.SelectedObject == skip then
 			GuiService.SelectedObject = nil

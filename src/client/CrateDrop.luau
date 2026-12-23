@@ -3,6 +3,7 @@
 -- their mechs out to see what happened, and they find the part. The mech in front is the player's own.
 -- `Shared.CrateFilm` has the timing, `FilmStage` the place, and `FilmMechs` the mechs.
 local GuiService = game:GetService("GuiService")
+local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -35,7 +36,15 @@ local FALLS, LIES = 4.1, 3
 -- When it touches the shield and when it breaks it, as shares of that shot.
 local TOUCHES, BREAKS = 0.24, 0.42
 -- When it hits the ground, as a share of that shot.
-local LANDS = 0.26
+local LANDS = 0.3
+-- How long the explosion takes to become smoke, in seconds.
+local BURNS = 1.2
+-- How far the reveal is over when the camera leaves the close-up and shows the whole part. Lower strengths have no close-up.
+local CLOSE_UP, CLOSE_FROM = 0.3, 3
+-- How long the sound of a crate swells before its loudest moment, for each strength, in seconds. The part appears at that moment.
+local SWELLS = { 0, 0.05, 0.8, 0.6 }
+-- How loud the film is next to the same sounds in a fight.
+local LOUD = 1.8
 -- How fast the mechs walk, in studs per second.
 local WALKS = 34
 -- Pieces of the shield and of scrap that fly, for the highest strength.
@@ -169,8 +178,11 @@ local function build(
 			run()
 		end
 	end
+	-- Plays a sound right where the camera is.
+	local played: { [string]: true } = {}
 	local function sound(what: string)
-		GameSounds.play(what, camera.CFrame.Position)
+		played[what] = true
+		GameSounds.play(what, camera.CFrame.Position, LOUD)
 	end
 	-- Shows a color over the whole picture. `clear` from 0 to 1.
 	local function wash(tint: Color3, clear: number)
@@ -237,6 +249,7 @@ local function build(
 		frontLamp.Color = tint
 		local isNear = clear < 0.5
 		frontLamp.Enabled, warmLamp.Enabled, moonLamp.Enabled = isNear, isNear, isNear
+		GameSounds.keep("Thrust", "CrateFilm", camera.CFrame.Position, LOUD)
 	end
 
 	local scenes: { [CrateFilm.Name]: Scene } = {}
@@ -280,9 +293,6 @@ local function build(
 			folder = own1,
 			draw = function(since: number, lasts: number, now: number)
 				local through = since / lasts
-				once("fall", true, function()
-					sound("MortarFall")
-				end)
 				-- It comes in from behind the camera, hangs there, and races off toward the clouds.
 				local comes, goes = early(share(0, 0.4, through)), late(share(0.72, 1, through))
 				local rest = V(16 + 10 * through, -8 - 4 * through, -118)
@@ -297,6 +307,9 @@ local function build(
 					52 - 5 * drift,
 					-5 - 3 * drift
 				)
+				once("fall", true, function()
+					sound("MortarFall")
+				end)
 				-- Into the clouds.
 				wash(
 					if through < 0.5 then NIGHT else hex("B9C8EE"),
@@ -404,7 +417,10 @@ local function build(
 				flare.set(FilmKit.facing(hit.Position + inward * 12, eye), 700, 700, 1 - glare * 0.9)
 
 				local drift = moved(through)
-				local follow = if isStill then 0 else smooth(share(0, 0.5, after)) * 0.42
+				-- It looks after the crate for a moment, and lets it go.
+				local follow = if isStill
+					then 0
+					else 0.42 * smooth(share(0, 0.5, after)) * (1 - smooth(share(0.84, 1, through)))
 				view(
 					eye + right * -40 * drift + inward * 30 * drift,
 					(hit.Position + inward * 40 - up * 30 - right * 10):Lerp(middle, follow),
@@ -418,19 +434,19 @@ local function build(
 		}
 	end
 
-	-- ---------- what stays after the impact: the hole in the dome, smoke, and light out of the crater
-	local after = folder("After")
-	local holeGap = FilmKit.card(after, FilmPictures.gap, ICY, 1.6)
-	local holeEdge = FilmKit.card(after, FilmPictures.broken, WHITE, 2.4)
+	-- ---------- what stays after the impact: the hole in the dome and the light out of the crater, and smoke
+	local crater, after = folder("Crater"), folder("After")
+	local holeGap = FilmKit.card(crater, FilmPictures.gap, ICY, 1.6)
+	local holeEdge = FilmKit.card(crater, FilmPictures.broken, WHITE, 2.4)
 	holeGap.set(stage.hit * CF(0, 0, 4), 1200, 1200, 0.1)
 	holeEdge.set(stage.hit * CF(0, 0, 8), 1200, 1200, 0)
-	local column = FilmKit.cone(after, FilmPictures.cone, 260, color, 1)
+	local column = FilmKit.cone(crater, FilmPictures.cone, 260, color, 1)
 	column.aim(at(0, -20, 0), at(0, 700, 0))
-	local craterGlow = FilmKit.card(after, FilmPictures.glow, color, 1)
+	local craterGlow = FilmKit.card(crater, FilmPictures.glow, color, 1)
 	local craterLamps: { PointLight } = {}
 	for index = 1, 12 do
 		local a = index * 2.4
-		local lamp = FilmKit.lamp(after, at(math.cos(a) * 34, -6 + (index % 3) * 8, math.sin(a) * 34), color, 0)
+		local lamp = FilmKit.lamp(crater, at(math.cos(a) * 34, -6 + (index % 3) * 8, math.sin(a) * 34), color, 0)
 		table.insert(craterLamps, lamp)
 	end
 	local TRAIL = if isLight then 12 else 24
@@ -466,7 +482,7 @@ local function build(
 		glows = 0,
 		isDust = true,
 	})
-	local embers = FilmKit.air(after, CF(at(0, -10, 0)), V(230, 10, 230), {
+	local embers = FilmKit.air(crater, CF(at(0, -10, 0)), V(230, 10, 230), {
 		image = FilmPictures.glow,
 		color = heat(color, 0.6),
 		lasts = NumberRange.new(3, 6),
@@ -478,10 +494,10 @@ local function build(
 		spread = 30,
 		glows = 1,
 	})
-	-- `glow` is how bright the crater is, from 0 to 1.
-	local function smolder(glow: number, eye: Vector3)
+	-- `glow` is how bright the crater is, and `beam` how bright the light above it, from 0 to 1.
+	local function smolder(glow: number, beam: number, eye: Vector3)
 		haze.Enabled, embers.Enabled = true, true
-		column.beam.Transparency = NumberSequence.new(1 - 0.6 * glow)
+		column.beam.Transparency = NumberSequence.new(1 - 0.6 * beam)
 		craterGlow.set(FilmKit.facing(at(0, 8, 0), eye), 250, 250, 1 - 0.45 * glow)
 		for _, lamp in craterLamps do
 			lamp.Brightness = 5 * glow
@@ -492,54 +508,41 @@ local function build(
 	do
 		local own3 = folder("Impact")
 		local glow = FilmKit.card(own3, FilmPictures.glow, color, 1.4)
-		local core = FilmKit.card(own3, FilmPictures.glow, HOT, 2)
 		local flare = FilmKit.card(own3, FilmPictures.flare, HOT, 1.8)
+		local blast = FilmKit.blast(own3, HOT)
+		-- The line it drew from the dome to the ground.
+		local line = FilmKit.cone(own3, FilmPictures.streak, 90, heat(color, 0.6), 1)
+		line.aim(stage.hit.Position, at(0, 0, 0))
 		local rings: { FilmKit.Card } = {}
 		for _, one in { HOT, color, AMBER } do
 			table.insert(rings, FilmKit.card(own3, FilmPictures.ring, one, 2))
 		end
-		local dust = SMOKE:Lerp(hex("9A93A5"), 0.5)
-		-- A wall of dust that rolls outward, and a crown that is thrown up.
-		local roll = FilmKit.air(own3, CF(at(0, 10, 0)), V(90, 20, 90), {
+		-- A wall of dust that rolls outward.
+		local roll = FilmKit.air(own3, CF(at(0, 8, 0)), V(110, 16, 110), {
 			image = FilmPictures.dust,
-			color = dust,
+			color = hex("57505E"):Lerp(color, 0.14),
 			lasts = NumberRange.new(1.8, 3.2),
-			speed = NumberRange.new(110, 260),
-			from = 30,
-			to = 105,
-			clear = 0.4,
+			speed = NumberRange.new(120, 270),
+			from = 26,
+			to = 84,
+			clear = 0.45,
 			drag = 2.4,
 			glows = 0,
 			isRing = true,
 			isDust = true,
 			isSudden = true,
 		})
-		local crown = FilmKit.air(own3, CF(at(0, -4, 0)), V(50, 4, 50), {
-			image = FilmPictures.dust,
-			color = dust:Lerp(color, 0.55),
-			lasts = NumberRange.new(1.4, 2.6),
-			speed = NumberRange.new(90, 330),
-			from = 22,
-			to = 88,
-			clear = 0.42,
-			spread = 24,
-			drag = 2,
-			pull = V(0, -40, 0),
-			glows = 0.2,
-			isDust = true,
-			isSudden = true,
-		})
-		local sparks = FilmKit.air(own3, CF(at(0, -6, 0)), V(40, 4, 40), {
+		local sparks = FilmKit.air(own3, CF(at(0, -6, 0)), V(30, 4, 30), {
 			image = FilmPictures.glow,
 			color = heat(color, 0.8),
-			lasts = NumberRange.new(0.7, 1.7),
-			speed = NumberRange.new(140, 460),
-			from = 7,
-			to = 1.5,
+			lasts = NumberRange.new(0.35, 1.5),
+			speed = NumberRange.new(60, 640),
+			from = 5,
+			to = 1,
 			clear = 0,
-			spread = 58,
-			drag = 1,
-			pull = V(0, -160, 0),
+			spread = 62,
+			drag = 0.4,
+			pull = V(0, -190, 0),
 			glows = 1,
 			isStreak = true,
 			isSudden = true,
@@ -547,7 +550,7 @@ local function build(
 		local lamps: { PointLight } = {}
 		for index = 1, 10 do
 			local a = index / 10 * math.pi * 2
-			local lamp = FilmKit.lamp(own3, stand(math.sin(a) * 110, -math.cos(a) * 110, 34), AMBER, 0)
+			local lamp = FilmKit.lamp(own3, stand(math.sin(a) * 110, -math.cos(a) * 110, 34), heat(color, 0.35), 0)
 			table.insert(lamps, lamp)
 		end
 		local debris = swarm()
@@ -578,7 +581,7 @@ local function build(
 				local through = since / lasts
 				local lands = LANDS * lasts
 				local drift = moved(through)
-				local eye = stand(-40 + 14 * drift, 262 - 10 * drift, 44 + 8 * drift)
+				local eye = stand(-44 + 30 * drift, 266 - 22 * drift, 40 + 14 * drift)
 				local down = share(0, lands, since) ^ 1.4
 				for index, puff in trail do
 					once(`trail{index}`, down >= index / TRAIL, function()
@@ -592,11 +595,11 @@ local function build(
 				end
 				falling.Parent = if since < lands then kit.folder else nil
 				once("impact", since >= lands, function()
+					stage.crater()
 					sound("Explode")
 					sound("CrateLand")
-					roll:Emit(many(64))
-					crown:Emit(many(44))
-					sparks:Emit(many(150))
+					roll:Emit(many(56))
+					sparks:Emit(many(110))
 				end)
 				local passed = math.max(since - lands, 0)
 				local hasHit = since >= lands
@@ -604,8 +607,15 @@ local function build(
 				local facing = FilmKit.facing(at(0, 26, 0), eye)
 				local grown = early(share(0, 0.25, passed))
 				glow.set(facing, 300 + 300 * grown, 300 + 300 * grown, 1 - 0.8 * bright)
-				core.set(facing, 120 + 190 * grown, 120 + 190 * grown, 1 - bright)
 				flare.set(facing, 900 * grown, 700 * grown, 1 - bright)
+				-- It shoots up, slows down, and stands on the ground of the crater.
+				local tall = 170 + 230 * early(share(0, 1, passed)) * (0.7 + 0.3 * power)
+				local upright = CFrame.lookAt(at(0, 0, 0), eye * V(1, 0, 1) + V(0, at(0, 0, 0).Y, 0))
+					* turned(0, math.pi, 0)
+				local age = if hasHit then passed / BURNS else -1
+				blast(upright * CF(0, tall * (0.5 - FilmKit.BLAST_GROUND) - 6, 0), tall, age, color:Lerp(WHITE, 0.2))
+				line.beam.Transparency =
+					NumberSequence.new(if hasHit then 0.15 + 0.85 * smooth(share(0, 0.7, passed)) else 1)
 				for order, ring in rings do
 					local wave = early(share(0, 0.5 + 0.2 * order, passed))
 					local size = 80 + (420 + 260 * order) * wave
@@ -617,12 +627,12 @@ local function build(
 					)
 				end
 				for _, lamp in lamps do
-					lamp.Brightness = 10 * bright
+					lamp.Brightness = 8 * bright
 				end
 				if hasHit then
 					debris.move(passed, 190)
 				end
-				smolder(if hasHit then 1 else 0, eye)
+				smolder(if hasHit then 1 else 0, if hasHit then share(0.2, 0.9, passed) else 0, eye)
 				view(eye, at(-4, 100 - 14 * smooth(through), 0), 62 - 3 * drift, -4)
 				wash(HOT, if hasHit then 0.3 + share(0, 0.35, passed) else 1)
 			end,
@@ -630,8 +640,8 @@ local function build(
 	end
 
 	-- ---------- the mechs, in the shots after that
-	-- Where each one ends up, which way it is turned, and where on it the lamp sits that looks into the crater.
-	type Post = { x: number, z: number, turn: number }
+	-- Where each one ends up. They look at the crater, or this far to the side of it.
+	type Post = { x: number, z: number, aside: number? }
 	local lampsOn: { { cone: FilmKit.Cone, glow: FilmKit.Card } } = {}
 	local crowd = folder("Crowd")
 	for _ = 2, #actors do
@@ -640,12 +650,15 @@ local function build(
 			glow = FilmKit.card(crowd, FilmPictures.glow, hex("DCE9FF"), 1),
 		})
 	end
-	-- `left` is how many studs they still have to walk to their place.
+	-- `left` is how many studs one still has to walk to its place.
+	local function frameAt(post: Post, left: number): CFrame
+		local turn = math.atan2(post.x, post.z) + (post.aside or 0)
+		local x, z = post.x + math.sin(turn) * left, post.z + math.cos(turn) * left
+		return CF(stand(x, z)) * stage.frame.Rotation * turned(0, turn, 0)
+	end
 	local function gather(posts: { Post }, left: number, eye: Vector3)
 		for order, actor in actors do
-			local post = posts[order]
-			local x, z = post.x + math.sin(post.turn) * left, post.z + math.cos(post.turn) * left
-			local frame = CF(stand(x, z)) * stage.frame.Rotation * turned(0, post.turn, 0)
+			local frame = frameAt(posts[order], left)
 			actor.place(frame)
 			local lamp = lampsOn[order - 1]
 			if lamp then
@@ -655,25 +668,44 @@ local function build(
 			end
 		end
 	end
-	-- Lights on a mech at x, z: the glow of the crater on its front, and the moon on its back.
-	local function lightUp(parent: Instance, x: number, z: number, bright: number)
-		local toward = -V(x, 0, z).Unit
-		for _, up in { 24, 64, 100 } do
-			FilmKit.lamp(parent, stand(x + toward.X * 58, z + toward.Z * 58, up), color, 8 * bright)
-			FilmKit.lamp(parent, stand(x + toward.Z * 58, z - toward.X * 58, up), AMBER, 4 * bright)
-			FilmKit.lamp(parent, stand(x - toward.X * 60, z - toward.Z * 60, up), MOONLIGHT, 4)
+	-- Lights on the mechs in their places: the glow of the crater on their front, and the moon on their back. A weak device only
+	-- lights the first.
+	local function lightUp(parent: Instance, posts: { Post }, bright: number)
+		for order = 1, if isLight then math.min(#actors, 1) else #actors do
+			local x, z = posts[order].x, posts[order].z
+			local toward = -V(x, 0, z).Unit
+			for _, up in { 24, 64, 100 } do
+				FilmKit.lamp(parent, stand(x + toward.X * 58, z + toward.Z * 58, up), color, 5 * bright)
+				FilmKit.lamp(parent, stand(x + toward.Z * 58, z - toward.X * 58, up), HOT, 1.4 * bright)
+				FilmKit.lamp(parent, stand(x - toward.X * 60, z - toward.Z * 60, up), MOONLIGHT, 4)
+			end
 		end
 	end
 
 	-- ---------- 4. the pilots walk out
 	do
 		local own4 = folder("Mechs")
-		local posts = {
-			{ x = 58, z = 104, turn = 0.35 },
-			{ x = -118, z = -150, turn = math.pi - 0.55 },
-			{ x = 54, z = -205, turn = math.pi + 0.2 },
+		local posts: { Post } = {
+			{ x = 58, z = 104, aside = -0.16 },
+			{ x = -118, z = -150 },
+			{ x = 54, z = -205 },
 		}
-		lightUp(own4, 64, 118, 1)
+		lightUp(own4, posts, 1)
+		-- What a foot throws up.
+		local kicked, ground = FilmKit.air(own4, CFrame.identity, V(30, 2, 30), {
+			image = FilmPictures.dust,
+			color = hex("57505E"):Lerp(color, 0.1),
+			lasts = NumberRange.new(0.7, 1.3),
+			speed = NumberRange.new(20, 60),
+			from = 8,
+			to = 34,
+			clear = 0.55,
+			drag = 2.5,
+			glows = 0,
+			isRing = true,
+			isDust = true,
+			isSudden = true,
+		})
 		scenes.Mechs = {
 			folder = own4,
 			draw = function(since: number, lasts: number)
@@ -684,9 +716,13 @@ local function build(
 				for step = 0, 5 do
 					once(`step{step}`, since >= 0.15 + step * 0.52, function()
 						sound("Step")
+						if #actors > 0 then
+							ground.CFrame = frameAt(posts[1], WALKS * (lasts - since))
+							kicked:Emit(many(14))
+						end
 					end)
 				end
-				smolder(1 - 0.2 * through, eye)
+				smolder(1 - 0.2 * through, 1 - 0.2 * through, eye)
 				view(eye, at(4, 60, 0), 58 - 2 * drift, -3)
 				wash(NIGHT, share(0, 0.12, since))
 			end,
@@ -719,12 +755,12 @@ local function build(
 	-- ---------- 5. something floats in the smoke
 	if CrateFilm.starts(shots, "Outline") then
 		local own5 = folder("Outline")
-		local posts = {
-			{ x = 98, z = 86, turn = 0.75 },
-			{ x = -124, z = -104, turn = math.pi - 0.8 },
-			{ x = 92, z = -170, turn = math.pi + 0.5 },
+		local posts: { Post } = {
+			{ x = 98, z = 86 },
+			{ x = -124, z = -104 },
+			{ x = 92, z = -170 },
 		}
-		lightUp(own5, 98, 86, 0.5)
+		lightUp(own5, posts, 0.6)
 		local glow = FilmKit.card(own5, FilmPictures.glow, color, 1.2)
 		local core = FilmKit.card(own5, FilmPictures.glow, HOT, 1.4)
 		local flare = FilmKit.card(own5, FilmPictures.flare, HOT, 1.2)
@@ -737,6 +773,9 @@ local function build(
 				local eye = stand(-30 + 10 * drift, 176 - 34 * drift, 50 - 4 * drift)
 				gather(posts, 0, eye)
 				once("open", true, function()
+					sound("CrateRattle")
+				end)
+				once("swell", since >= lasts - (SWELLS[strength] or 0), function()
 					sound(GameSound.crate(grade))
 				end)
 				local rises = early(share(0.1, 0.8, through))
@@ -749,7 +788,7 @@ local function build(
 				glow.set(facing, 150 + 120 * bright, 150 + 120 * bright, 1 - 0.8 * bright)
 				core.set(facing, 60 + 90 * bright, 60 + 90 * bright, 1 - 0.85 * bright)
 				flare.set(facing, 380 * bright, 300 * bright, 1 - 0.7 * bright)
-				smolder(0.85, eye)
+				smolder(0.85, 0.85, eye)
 				view(eye, at(4, 36, 0), 46 - 2 * drift, -2)
 				wash(NIGHT, share(0, 0.12, since))
 			end,
@@ -759,18 +798,40 @@ local function build(
 	-- ---------- 6. there it is
 	do
 		local own6 = folder("Reveal")
-		local posts = {
-			{ x = -122, z = -104, turn = math.pi - 0.85 },
-			{ x = 146, z = -132, turn = math.pi + 0.85 },
-			{ x = 14, z = -230, turn = math.pi },
+		local posts: { Post } = {
+			{ x = -150, z = -190 },
+			{ x = 165, z = -205 },
+			{ x = 24, z = -300 },
 		}
+		lightUp(own6, posts, 0.7)
 		local far = math.clamp(reach * 1.3, 26, 120)
 		local size = far / 62
 		local rest = V(3 * size, 60, 0)
 		local look = if isLong then V(1, 0.2, 0.5) else V(0.5, 0.08, 1)
+		-- The camera flies along the part first, close by, and then shows all of it.
+		local takes = shots[#shots].lasts
+		local close = if strength >= CLOSE_FROM and not isStill then takes * CLOSE_UP else 0
+		local along = stage.frame:VectorToWorldSpace(if isLong then look else Vector3.xAxis).Unit
+		local toEye = along:Cross(Vector3.yAxis).Unit
+		if toEye:Dot(at(0, 0, 1) - at(0, 0, 0)) < 0 then
+			toEye = -toEye
+		end
+		local long = if isLong then shows.size.Z else shows.size.X
+		local focus = Instance.new("DepthOfFieldEffect")
+		focus.NearIntensity, focus.FarIntensity = 0, 0.5
+		focus.Enabled = false
+		focus.Parent = Lighting
+		table.insert(undo, function()
+			focus:Destroy()
+		end)
+
 		local glow = FilmKit.card(own6, FilmPictures.glow, color, 1)
-		local halo = FilmKit.card(own6, FilmPictures.ring, color:Lerp(HOT, 0.3), 1.8)
+		local rays: { FilmKit.Card } = {}
+		for _, one in { color, color:Lerp(HOT, 0.45) } do
+			table.insert(rays, FilmKit.card(own6, FilmPictures.rays, one, 1.3))
+		end
 		local wave = FilmKit.card(own6, FilmPictures.ring, HOT, 2)
+		local glint = FilmKit.card(own6, FilmPictures.flare, HOT, 1.8)
 		local function lampBeside(x: number, y: number, z: number, one: Color3, bright: number)
 			local spot = rest + V(x, y, z) * math.min(size, 1.4)
 			FilmKit.lamp(own6, at(spot.X, spot.Y, spot.Z), one, bright)
@@ -779,23 +840,30 @@ local function build(
 		lampBeside(-18, 10, 30, hex("B9C8FF"), 3)
 		lampBeside(24, 16, -28, hex("FFC9A8"), 9)
 		lampBeside(-26, 12, -30, color, 8)
-		lampBeside(6, -26, 8, color, 6)
-		for _, side in { -1, 1 } do
-			FilmKit.lamp(own6, at(side * 84, 22, -70), color, 3)
-			FilmKit.lamp(own6, at(side * 88, 104, -70), MOONLIGHT, 5)
-		end
-		-- The smoke is blown away from the part.
-		local blown = FilmKit.air(own6, CF(at(0, 24, -10)), V(60, 16, 60), {
+		lampBeside(6, -26, 8, color, 5)
+		-- Embers that hang all around the part, and mist on the ground.
+		local motes = FilmKit.air(own6, CF(at(0, 62, -30)), V(200, 120, 90), {
+			image = FilmPictures.glow,
+			color = heat(color, 0.7),
+			lasts = NumberRange.new(3, 6),
+			speed = NumberRange.new(3, 14),
+			from = 1.5,
+			to = 0.4,
+			clear = 0,
+			rate = many(24),
+			spread = 40,
+			glows = 1,
+		})
+		local mist = FilmKit.air(own6, CF(at(0, 4, -60)), V(260, 4, 160), {
 			image = FilmPictures.dust,
-			color = SMOKE:Lerp(color, 0.4),
-			lasts = NumberRange.new(1.2, 2.2),
-			speed = NumberRange.new(90, 220),
-			from = 26,
-			to = 80,
-			clear = 0.5,
-			drag = 1.6,
+			color = hex("2A3050"):Lerp(color, 0.18),
+			lasts = NumberRange.new(5, 7),
+			speed = NumberRange.new(2, 8),
+			from = 60,
+			to = 90,
+			clear = 0.72,
+			spread = 80,
 			glows = 0,
-			isRing = true,
 			isDust = true,
 			isSudden = true,
 		})
@@ -807,10 +875,14 @@ local function build(
 		title.ZIndex = 2
 		title.Visible = false
 		title.Parent = page
-		local shade = FilmKit.bar(title, wide / 2, high - 210, wide, 420, NIGHT, 2)
+		local shade = FilmKit.bar(title, wide / 2, high - 230, wide, 460, NIGHT, 2)
 		local fade = Instance.new("UIGradient")
 		fade.Rotation = 90
-		fade.Transparency = NumberSequence.new(1, 0.1)
+		fade.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.45, 0.35),
+			NumberSequenceKeypoint.new(1, 0),
+		})
 		fade.Parent = shade
 		local line = Instance.new("ImageLabel")
 		line.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -823,21 +895,11 @@ local function build(
 		local set = Sets.of[best]
 		local center = Enum.TextXAlignment.Center
 		local middle, most = wide / 2, wide * 0.86
+		local kind = string.upper(if set then set.name else Parts.jobs[best] or part.kind)
 		local lines = {
-			FilmKit.words(title, spaced(Grades.names[grade]), middle, high - 262, 30, most, BOLD, color, 4, center),
-			FilmKit.words(title, spaced(part.name), middle, high - 180, 104, most, THIN, WHITE, 4, center),
-			FilmKit.words(
-				title,
-				string.upper(if set then set.name else Parts.jobs[best] or part.kind),
-				middle,
-				high - 62,
-				26,
-				most,
-				BOLD,
-				hex("CDD6F2"),
-				4,
-				center
-			),
+			FilmKit.words(title, spaced(Grades.names[grade]), middle, high - 272, 42, most, BOLD, color, 4, center),
+			FilmKit.words(title, spaced(part.name), middle, high - 182, 104, most, THIN, WHITE, 4, center),
+			FilmKit.words(title, kind, middle, high - 60, 28, most, BOLD, hex("CDD6F2"), 4, center),
 		}
 		scenes.Reveal = {
 			folder = own6,
@@ -845,64 +907,118 @@ local function build(
 				once("reveal", true, function()
 					black:Destroy()
 					open(0.92)
-					title.Visible = true
-					blown:Emit(many(46))
-					sound("Reveal")
+					motes:Emit(many(70))
+					motes.Enabled = true
+					mist:Emit(many(18))
+					focus.Enabled = true
+					-- The sound of the crate has its loudest moment here. Without an outline before it, it starts here.
 					if not CrateFilm.starts(shots, "Outline") then
 						sound(GameSound.crate(grade))
 					end
 				end)
-				local settled = early(share(0, 0.8, since))
-				local orbit = if isStill then 0 else -0.16 + 0.22 * settled + since * 0.012
-				local away = far * (if isStill then 1 else 1.22 - 0.22 * settled - since * 0.008)
-				local eye = at(math.sin(orbit) * away, 60 - 10 * size, math.cos(orbit) * away)
-				gather(posts, 0, eye)
+				local shown = since - close
+				once("title", shown >= 0, function()
+					title.Visible = true
+					sound("Reveal")
+					local voice = GameSound.voice(best, false)
+					if voice then
+						sound(voice)
+					end
+				end)
+				local settled = if close > 0 then 1 else early(share(0, 0.8, since))
 				local sway = if isStill then 0 else math.sin(since * 0.9)
-				local spot = rest + V(0, sway * 0.7 * size - 9 * size * (1 - settled), 0)
-				shows.block.CFrame = CFrame.lookAlong(
-					at(spot.X, spot.Y, spot.Z),
-					stage.frame:VectorToWorldSpace(look).Unit
-				) * turned(sway * 0.03, sway * 0.05 + 0.5 * (1 - settled), 0)
+				local lift = rest + V(0, sway * 0.7 * size - 9 * size * (1 - settled), 0)
+				local spot = at(lift.X, lift.Y, lift.Z)
+				shows.block.CFrame = CFrame.lookAlong(spot, stage.frame:VectorToWorldSpace(look).Unit)
+					* turned(sway * 0.03, sway * 0.05 + 0.5 * (1 - settled), 0)
 				shows.play(now)
-				local behind = at(spot.X - 11 * size, spot.Y, -34 * size)
-				local facing = FilmKit.facing(behind, eye)
-				glow.set(facing, 230 * size, 230 * size, 0.5)
-				halo.set(facing, 190 * size * settled, 190 * size * settled, 0.35)
-				local grown = early(share(0, 0.7, since))
-				wave.set(facing, 480 * size * grown, 480 * size * grown, 0.1 + 0.9 * grown)
-				smolder(0.7, eye)
-				view(eye, at(0, 60 - 8 * size, 0), 50, 0)
 
-				line.Size = UDim2.fromOffset(1500 * early(share(0.15, 0.6, since)), 300)
+				-- The whole part, slowly passed by.
+				local orbit = if isStill then 0 else -0.16 + 0.22 * settled + math.max(shown, 0) * 0.03
+				local away = far * (if isStill then 1 else 1.22 - 0.22 * settled - math.max(shown, 0) * 0.012)
+				local eye: Vector3, to: Vector3 =
+					at(math.sin(orbit) * away, 60 - 10 * size, math.cos(orbit) * away), at(0, 60 - 8 * size, 0)
+				local field: number, roll: number = 50, 0
+				if shown < 0.6 and close > 0 then
+					local flown = smooth(share(0, close, since)) * 0.92 + 0.08 * share(0, close, since)
+					local leaves = smooth(share(0, 0.6, shown))
+					local near = spot + along * long * (0.4 - 0.52 * flown)
+					local from = near
+						+ toEye * reach * (0.36 + 0.05 * flown)
+						+ along * reach * 0.2 * (1 - flown)
+						+ Vector3.yAxis * reach * (0.16 - 0.14 * flown)
+					eye, to = from:Lerp(eye, leaves), near:Lerp(to, leaves)
+					field, roll = 40 + 10 * leaves, (9 - 5 * flown) * (1 - leaves)
+				end
+				gather(posts, 0, eye)
+				focus.FocusDistance = (eye - spot).Magnitude
+				focus.InFocusRadius = reach * 0.8
+
+				local behind = spot + (spot - eye).Unit * 30 * size
+				local facing = FilmKit.facing(behind, eye)
+				local rich = 0.12 + 0.1 * strength
+				local lit = if close > 0 then 0.5 + 0.5 * smooth(share(0, 0.5, shown)) else settled
+				glow.set(facing, 210 * size, 210 * size, 1 - rich * 0.8 * lit)
+				for order, ray in rays do
+					local wheel = turned(0, 0, now * (if order == 1 then 0.07 else -0.11) + order)
+					local wider = (280 + 50 * order) * size * (0.6 + 0.4 * lit)
+					ray.set(facing * wheel, wider, wider, 1 - rich * 1.5 * lit)
+				end
+				local grown = early(share(0, 0.8, math.max(shown, 0)))
+				wave.set(facing, 480 * size * grown, 480 * size * grown, if shown < 0 then 1 else 0.1 + 0.9 * grown)
+				local shine = if shown < 0 then 0 else 1 - smooth(share(0, 0.7, shown))
+				glint.set(
+					FilmKit.facing(spot + (eye - spot).Unit * reach * 0.4, eye),
+					150 * size,
+					110 * size,
+					1 - shine
+				)
+				smolder(0.35, 0, eye)
+				view(eye, to, field, roll)
+
+				line.Size = UDim2.fromOffset(1500 * early(share(0.15, 0.6, shown)), 300)
 				line.ImageTransparency = 0.2
 				for order, words in lines do
-					local shown = early(share(0.12 + order * 0.1, 0.5 + order * 0.1, since))
-					words.label.TextTransparency = 1 - shown
-					words.scale.Scale = words.size * (1.12 - 0.12 * shown)
+					local comes = early(share(0.12 + order * 0.1, 0.5 + order * 0.1, shown))
+					words.label.TextTransparency = 1 - comes
+					words.scale.Scale = words.size * (1.12 - 0.12 * comes)
 				end
-				shade.BackgroundTransparency = 1 - early(share(0, 0.4, since))
-				wash(HOT:Lerp(color, 0.3), 0.35 + share(0, 0.35, since))
+				shade.BackgroundTransparency = 1 - early(share(0, 0.4, shown))
+				local flash = 0.3 + share(0, 0.4, since)
+				if shown >= 0 and close > 0 then
+					flash = 0.72 + share(0, 0.3, shown)
+				end
+				wash(HOT:Lerp(color, 0.3), flash)
 			end,
 		}
 	end
 
 	local skipWords = FilmKit.words(page, "", wide - 92, 46, 28, 600, BOLD, WHITE, 12, Enum.TextXAlignment.Right).label
-	Ui.stroke(skipWords, NIGHT, 3)
-
-	if scenes.Fall then
-		stage.show(false)
-		stage.sky("High")
-	end
+	local edge = Instance.new("UIStroke")
+	edge.Color, edge.Thickness, edge.Transparency = NIGHT, 2, 0.3
+	edge.Parent = skipWords
+	UserInputService.MouseIconEnabled = false
+	table.insert(undo, function()
+		UserInputService.MouseIconEnabled = true
+		-- A player who skips doesn't hear the rest.
+		if not done.title then
+			for what in played do
+				GameSounds.stop(what)
+			end
+		end
+	end)
+	stage.sky(if scenes.Fall then "High" else "Night")
 
 	-- ---------- every frame
 	-- What stands in the world in each shot, besides its own things.
 	local uses: { [CrateFilm.Name]: { Folder } } = {
 		Fall = { falling },
 		Dome = { falling },
-		Impact = { after },
-		Mechs = { after, crowd },
-		Outline = { after, crowd, find },
-		Reveal = { after, crowd, find },
+		Impact = { crater, after },
+		Mechs = { crater, after, crowd },
+		Outline = { crater, after, crowd, find },
+		-- Without the smoke, so the part stands clear against the sky.
+		Reveal = { crater, crowd, find },
 	}
 	local current: CrateFilm.Name? = nil
 	local function draw(now: number)
@@ -911,13 +1027,12 @@ local function build(
 		if current ~= shot.name then
 			current = shot.name
 			if shot.name ~= "Fall" then
-				stage.show(true)
 				stage.sky("Night")
 			end
 			for _, other in scenes do
 				other.folder.Parent = if other == scene then kit.folder else nil
 			end
-			for _, each in { falling, after, crowd, find } do
+			for _, each in { falling, crater, after, crowd, find } do
 				each.Parent = if table.find(uses[shot.name], each) then kit.folder else nil
 			end
 			shows.model.Parent = if shot.name == "Outline" or shot.name == "Reveal" then kit.folder else nil

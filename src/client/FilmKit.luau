@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local PartBlock = require(Shared:WaitForChild("PartBlock"))
+local FilmPictures = require(script.Parent:WaitForChild("FilmPictures"))
 local PartAuras = require(script.Parent:WaitForChild("PartAuras"))
 local ShowpiecePlayer = require(script.Parent:WaitForChild("ShowpiecePlayer"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
@@ -78,10 +79,8 @@ function FilmKit.lamp(parent: Instance, at: Vector3, color: Color3, bright: numb
 	return lamp, holder
 end
 
--- A painted picture that stands in the world. `set` puts it somewhere, `wide` by `high` studs. Its picture faces the way back of
--- `frame`, and `clear` is how see-through it is: from 1 on it isn't drawn.
-export type Card = { picture: ImageLabel, set: (frame: CFrame, wide: number, high: number, clear: number) -> () }
-function FilmKit.card(parent: Instance, image: string, color: Color3, bright: number): Card
+-- A see-through wall in the world for painted pictures, seen from its back.
+local function panel(parent: Instance, bright: number): (Part, SurfaceGui)
 	local wall = anchor(parent, Vector3.zero)
 	local surface = Instance.new("SurfaceGui")
 	surface.Face = Enum.NormalId.Back
@@ -92,12 +91,25 @@ function FilmKit.card(parent: Instance, image: string, color: Color3, bright: nu
 	surface.CanvasSize = Vector2.new(1024, 1024)
 	surface.Enabled = false
 	surface.Parent = wall
+	return wall, surface
+end
+
+local function paint(surface: SurfaceGui, image: string, color: Color3): ImageLabel
 	local picture = Instance.new("ImageLabel")
 	picture.Size = UDim2.fromScale(1, 1)
 	picture.BackgroundTransparency = 1
 	picture.Image = image
 	picture.ImageColor3 = color
 	picture.Parent = surface
+	return picture
+end
+
+-- A painted picture that stands in the world. `set` puts it somewhere, `wide` by `high` studs. Its picture faces the way back of
+-- `frame`, and `clear` is how see-through it is: from 1 on it isn't drawn.
+export type Card = { picture: ImageLabel, set: (frame: CFrame, wide: number, high: number, clear: number) -> () }
+function FilmKit.card(parent: Instance, image: string, color: Color3, bright: number): Card
+	local wall, surface = panel(parent, bright)
+	local picture = paint(surface, image, color)
 	return {
 		picture = picture,
 		set = function(frame: CFrame, wide: number, high: number, clear: number)
@@ -109,6 +121,48 @@ function FilmKit.card(parent: Instance, image: string, color: Color3, bright: nu
 			end
 		end,
 	}
+end
+
+-- An explosion out of the ground: eight painted moments that melt into each other, and their heat on top. `age` goes from 0 to 1, and
+-- outside of that nothing shows. The ground is `BLAST_GROUND` of its size above the lower edge.
+local MOMENTS = 8
+FilmKit.BLAST_GROUND = 0.06
+export type Blast = (frame: CFrame, size: number, age: number, tint: Color3) -> ()
+function FilmKit.blast(parent: Instance, hot: Color3): Blast
+	local wall, surface = panel(parent, 1.5)
+	local front, shine = panel(parent, 3)
+	local smoke: { ImageLabel }, heat: { ImageLabel } = {}, {}
+	for index = 0, MOMENTS - 1 do
+		local body = paint(surface, if index < 4 then FilmPictures.blast1 else FilmPictures.blast2, hot)
+		body.ImageRectSize = Vector2.new(512, 512)
+		body.ImageRectOffset = Vector2.new(index % 2, index // 2 % 2) * 512
+		body.ZIndex = index
+		local glow = paint(shine, FilmPictures.heat, hot)
+		glow.ImageRectSize = Vector2.new(256, 256)
+		glow.ImageRectOffset = Vector2.new(index % 4, index // 4) * 256
+		table.insert(smoke, body)
+		table.insert(heat, glow)
+	end
+	return function(frame: CFrame, size: number, age: number, tint: Color3)
+		local shows = age >= 0 and age < 1
+		surface.Enabled, shine.Enabled = shows, shows
+		if not shows then
+			return
+		end
+		wall.Size, front.Size = Vector3.new(size, size, 0.2), Vector3.new(size, size, 0.2)
+		wall.CFrame, front.CFrame = frame, frame * CFrame.new(0, 0, 1)
+		local now = age * MOMENTS
+		for index, body in smoke do
+			-- From 0 to 1 and back to 0. The old moment stays until the new one covers it.
+			local shown = if now < index - 1
+				then now - index + 2
+				elseif index == MOMENTS then index - now
+				else 2 * (index + 0.5 - now)
+			local clear = 1 - math.clamp(shown, 0, 1)
+			body.ImageColor3 = tint
+			body.ImageTransparency, heat[index].ImageTransparency = clear, clear
+		end
+	end
 end
 
 -- A frame at `at` that shows a card to the camera.
@@ -155,7 +209,7 @@ function FilmKit.air(parent: Instance, frame: CFrame, size: Vector3, look: Air):
 	air.Size = NumberSequence.new(look.from, look.to)
 	air.Drag = look.drag or 0
 	air.Acceleration = look.pull or Vector3.zero
-	air.LightEmission, air.LightInfluence = look.glows, if look.glows > 0 then 0 else 0.35
+	air.LightEmission, air.LightInfluence = look.glows, if look.glows > 0 then 0 else 0.12
 	local spread = look.spread or 0
 	air.SpreadAngle = Vector2.new(spread, spread)
 	air.EmissionDirection = Enum.NormalId.Top
