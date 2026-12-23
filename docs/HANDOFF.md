@@ -37,7 +37,7 @@ Below that, say exactly what you need, where it goes and how you will know it wo
 - **Status:** blocked
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
 - **Updated:** 2026-12-23 00:10 UTC
-- **Reply:** 98 products exist since 2026-12-22, and their IDs are in `src/shared/Products.luau`. Off sale on Roblox: the season pass, the level skips and the season packs with their gifts, until season 1 has its first day, and the mech looks, until their pieces are in the shared place. Still blocked on Justin: prices for parts of grade 7 to 10, the Robux deals of the Black Market and the reroll upgrade, and the first day of season 1. Gifts have products but no screen. A product can never be deleted, only taken off sale, so look for an existing one before you create one.
+- **Reply:** 98 products exist since 2026-12-22, and their IDs are in `src/shared/Products.luau`. Off sale on Roblox: the season pass, the level skips and the season packs with their gifts, until season 1 has its first day. The game doesn't sell the mech looks until their pieces are in the shared place. Still blocked on Justin: prices for parts of grade 7 to 10, the Robux deals of the Black Market and the reroll upgrade, and the first day of season 1. Gifts have products but no screen. A product can never be deleted, only taken off sale, so look for an existing one before you create one.
 
 The game now remembers the last 100 purchases it handed out to a player. `src/shared/Products.luau` maps product IDs to what they give.
 

@@ -35,7 +35,7 @@ export type Product = {
 
 -- Maps the product IDs from the Creator Dashboard to what they give. Never remove or change a product that was sold:
 -- a purchase can still arrive weeks later, when the player comes back.
--- The season ones are off sale on Roblox until season 1 has its first day, and the looks until their pieces are in the place.
+-- The season ones are off sale on Roblox until season 1 has its first day. The game doesn't offer a look until its pieces are in the place.
 local list: { [number]: Product } = {
 	[3750278304] = { kind = "StarterPack", id = "", count = 1 },
 	[3750279372] = { kind = "StarterPack", id = "", count = 1, gift = true },
