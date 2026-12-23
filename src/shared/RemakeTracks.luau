@@ -395,7 +395,75 @@ for _, x in { -5.4, 5.4 } do
 end
 grinder.lamps = { { at = { 7.6, -2.4, 0 }, color = "warm", reach = 17, bright = 3, beats = true } }
 
+-- Extinction, the march of the frozen mammoth: cold light stands behind it, its breath smokes, snow sprays off the belts and the
+-- black armor rises and sinks over its back.
+local march = scene(
+	"ExtinctionTrack",
+	{ hot = { 224, 244, 255 }, core = { 60, 150, 255 }, warm = { 150, 208, 255 }, snow = { 206, 224, 244 } },
+	function(_, now)
+		return 0, 0.3 * wave(now, 17), 0, 0, 0, 0
+	end,
+	function(now)
+		return 0.94 + 0.08 * wave(now, 24)
+	end
+)
+march.bones = { LawA = { at = { 0, 4, 0 } } }
+march.meshes = { ["Body_Primary.LawA"] = "LawA" }
+march.air = {
+	puffs("Breath", { 0, -4.2, -22.4 }, "snow", 1, { 1, 3.5 }, 0.6, { 1.6, 2.6 }, 12, "Front", { 0, 0.6, 0 }),
+	motes({ 0, 8, 6 }, "hot", 0.6, { 0.6, 1.6 }, 80, "Top", { 0, -0.8, 0 }),
+}
+for _, x in { -5.6, 5.6 } do
+	table.insert(march.air, halo({ x, -7, -5 }, "core", 6, 0.7))
+	table.insert(march.air, halo({ x, -7, 8 }, "core", 6, 0.7))
+	table.insert(march.air, halo({ x * 0.4, 5.5, 4 }, "warm", 8, 0.72))
+	table.insert(
+		march.air,
+		puffs("Snow", { x * 0.7, -8.6, 20 }, "snow", 0.9, { 2, 6 }, 0.45, { 2, 3.5 }, 40, "Back", { 0, 0.6, 0 })
+	)
+end
+march.lamps = {
+	{ at = { 7.6, -5, 0 }, color = "core", reach = 15, bright = 2.5, beats = true },
+	{ at = { -7.6, -5, 0 }, color = "core", reach = 15, bright = 2.5, beats = true },
+}
+
+-- Forbidden, the scorched path: the small sun burns blue-white in the loop, its two orbit rings turn slowly, the dead moons sail
+-- up and down and embers rise from the burnt horizon.
+local world = scene(
+	"ForbiddenTrack",
+	{ hot = { 214, 242, 255 }, core = { 40, 130, 255 }, warm = { 255, 128, 36 }, smoke = { 116, 92, 90 } },
+	function(name, now)
+		if name == "HaloA" then
+			return 0, 0, 0, turns(now, 2), 0, 0
+		end
+		return 0, 0.35 * wave(now, 15), 0, 0, 0, 0
+	end,
+	function(now)
+		return 0.95 + 0.07 * wave(now, 30) + 0.03 * wave(now, 130)
+	end
+)
+world.bones = { HaloA = { at = { 0, -2.07, 0 } }, HaloB = { at = { 0, 7, 0 } } }
+world.meshes = { ["Body_Accent.HaloA"] = "HaloA", ["Body_Secondary.HaloB"] = "HaloB" }
+world.air = {
+	halo({ 2.6, -2.07, 0 }, "core", 10, 0.6),
+	halo({ -2.6, -2.07, 0 }, "core", 10, 0.6),
+	halo({ 4, -2.07, 0 }, "hot", 3.6, 0.45),
+	halo({ -4, -2.07, 0 }, "hot", 3.6, 0.45),
+}
+for _, x in { -5, 5 } do
+	table.insert(world.air, motes({ x, 6, -8 }, "warm", 0.5, { 0.8, 2 }, 40, "Top"))
+	table.insert(world.air, motes({ x, 6, 8 }, "warm", 0.5, { 0.8, 2 }, 40, "Top"))
+	table.insert(
+		world.air,
+		puffs("Ash", { x * 0.7, -8, 20 }, "smoke", 0.8, { 2, 6 }, 0.55, { 1.6, 3 }, 30, "Back", { 0, 0.8, 0 })
+	)
+end
+world.lamps = {
+	{ at = { 7.6, -2.07, 0 }, color = "core", reach = 17, bright = 3, beats = true },
+	{ at = { -7.6, -2.07, 0 }, color = "core", reach = 17, bright = 3, beats = true },
+}
+
 local scenes: { ShowpieceKit.Scene } =
-	{ engine, turbine, fortress, boar, groomer, temple, dozer, police, paver, grinder }
+	{ engine, turbine, fortress, boar, groomer, temple, dozer, police, paver, grinder, march, world }
 
 return scenes
