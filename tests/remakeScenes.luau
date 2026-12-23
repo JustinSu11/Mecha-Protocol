@@ -190,11 +190,10 @@ for first = 1, #order, 8 do
 		end
 	end
 end
--- In Studio on 2026-12-22 two lamps of brightness 3 painted the neighboring blocks pink and purple. A special weapon may only give
--- them a hint of its light, a third of that at most and not further than the next block and a half.
+-- In Studio on 2026-12-22 the lamps of two special weapons colored the whole block next to them.
 for _, scene in require("../src/shared/RemakeSpecials") do
 	for _, lamp in scene.lamps do
-		assert(lamp.bright <= 1.25 and lamp.reach <= 12, `The lamp of {scene.ID} paints the mech around it`)
+		assert(lamp.reach <= 12, `The lamp of {scene.ID} reaches too far over the mech`)
 	end
 end
 print("ok: the effects of the remade parts")

@@ -4,9 +4,9 @@
 local SceneTools = require("./SceneTools")
 local ShowpieceKit = require("./ShowpieceKit")
 
--- The lamps were set in the preview. In Studio they threw a big colored spot and white glints on the blocks around the part, so
--- the game shows this share of their light and reach. The part itself glows through its own meshes.
-local LIGHT, REACH = 0.3, 0.7
+-- The lamps were set in the preview. In Studio they colored whole blocks around the part, so the game shows this share of their
+-- reach. `ShowpieceScenes` dims them, like those of every remade part.
+local REACH = 0.7
 
 local scenes: { ShowpieceKit.Scene } = {
 	require("./Specials/CataclysmDrone"),
@@ -57,7 +57,6 @@ local scenes: { ShowpieceKit.Scene } = {
 
 for _, scene in scenes do
 	for _, lamp in scene.lamps do
-		lamp.bright *= LIGHT
 		lamp.reach *= REACH
 	end
 end
