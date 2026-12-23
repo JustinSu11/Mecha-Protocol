@@ -38,7 +38,9 @@ local loops: { [string]: { [any]: Loop } } = {}
 local idle: { [string]: { Voice } } = {}
 -- Mechs and guns that are gone leave these by themselves.
 local lastHits = setmetatable({} :: { [Model]: { at: number, damage: number } }, { __mode = "k" })
-local voicedAt = setmetatable({} :: { [any]: number }, { __mode = "k" })
+-- A shot and where it lands count for themselves, so that a launcher's blast has its voice right after the shot.
+local firedAt = setmetatable({} :: { [any]: number }, { __mode = "k" })
+local landedAt = setmetatable({} :: { [any]: number }, { __mode = "k" })
 local random = Random.new()
 
 -- The player's volume in Roblox's own menu covers these. The group is for a slider of our own.
@@ -261,6 +263,7 @@ end
 -- a fast one has its voice only now and then.
 function GameSounds.voiced(name: string, id: string, key: any, isHit: boolean, at: Vector3, share: number?)
 	local voice, now, loud = GameSound.voice(id, isHit), os.clock(), share or 1
+	local voicedAt = if isHit then landedAt else firedAt
 	local spoken = voicedAt[key]
 	if not voice or not GameSounds.has(voice) or (spoken and now - spoken < GameSound.VOICE_GAP) then
 		GameSounds.play(name, at, loud)

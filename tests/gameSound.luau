@@ -332,6 +332,20 @@ assert(
 )
 wait(GameSound.VOICE_GAP)
 assert(fire({ gun = loudest }) == 2)
+-- Its hit has a voice too, also right after the shot.
+table.clear(heard)
+sounds.voiced("Burst", special, loudest, true, near)
+assert(#heard == 2 and heard[2].name == GameSound.voice(special, true), "The blast has no voice after the shot")
+-- So does the hit of every gun of a high set.
+for id in Sets.of do
+	local voice = GameSound.voice(id, true)
+	if voice and GameSound.fire(id) and GameSound.isVoice(voice) then
+		wait(1)
+		table.clear(heard)
+		sounds.hit({}, near, 50, id)
+		assert(heard[2] and heard[2].name == voice, `The hit of {id} has no voice`)
+	end
+end
 
 -- Four machine guns on one mech are heard as separate hits, and a harder hit always gets through.
 local target, other = {}, {}

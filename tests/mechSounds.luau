@@ -346,14 +346,23 @@ camera.CFrame.Position, camera.Focus.Position = Vector3.new(0, 8, 1300), Vector3
 pass(0.1)
 assert(kept.Hangar and not kept.Arena, "Behind the hangar door it sounds like the hangar")
 local pilot = mech("7", { id("Cannon") }, {})
-state.set("Phase", "Countdown")
-state.set("TimeLeft", 5)
-assert(said() == "", "Someone who isn't ready hears the countdown")
-player.set("Ready", true)
-for left = 12, 0, -1 do
-	state.set("TimeLeft", left)
+local function count(phase: string, ready: number): string
+	state.set("Phase", phase)
+	state.set("Needed", 8)
+	state.set("Ready", ready)
+	for left = 12, 0, -1 do
+		state.set("TimeLeft", left)
+	end
+	return said() .. " "
 end
-assert(said() .. " " == string.rep("Countdown ", 10))
+assert(count("Countdown", 8) == " ", "Someone who isn't ready hears the countdown")
+player.set("Ready", true)
+assert(count("Countdown", 8) == string.rep("Countdown ", 10))
+-- Most matches launch straight from the break.
+assert(count("Break", 8) == string.rep("Countdown ", 10), "The end of the break is silent")
+assert(count("Break", 7) == " ", "It counts down to a launch that has too few squads")
+assert(count("Waiting", 8) == " " and count("Fight", 8) == " ")
+state.set("Phase", "Break")
 pilot.set("InMatch", true)
 yard.set("LiftState", "Launching")
 pass(1.1)
