@@ -19,7 +19,7 @@ PAINTS = dict(
 )
 # The six lids float as one piece. The rockets share a mesh with the yellow, so that they stay in the outline from far away.
 MESHES = {
-    "Primary.HaloA": [("lid*", None)],
+    "Primary.HaloA": [("lid*", None), ("keeplid*", None)],
     "Primary": [("*", ("Primary",))],
     "Accent": [("*", ("Accent", "Ivory", "Red"))],
     "Hardware": [("*", ("Hardware", "Rock"))],
@@ -127,9 +127,11 @@ def build():
         spun(q, "Hardware", yy(0.69), yy(0.73), [(0, r + 0.01), (0.3, r + 0.09), (0.7, r + 0.09), (1, r)], 18)
         spun(q, "Red", yy(0.47), yy(0.53), [(0, r + 0.005), (0.2, r + 0.05), (0.8, r + 0.05), (1, r + 0.005)], 18)
 
+    # The plain model keeps the collars and the lids as they are, or their edges fray.
+    collars = b.node("keepcollars", soft=0)
     for i, a in enumerate(RING):
         c = at(a, CELL, 0)
-        p.loft(
+        collars.loft(
             "Primary",
             F,
             [hexr(y, r, h, c.x, c.z) for y, r in ((4.8, 2.3), (7.3, 2.3), (7.75, 2.05), (7.75, 1.72), (7.35, 1.58), (5.2, 1.58))],
@@ -146,7 +148,7 @@ def build():
                 p.bolt(face(c + e * 1.88 + yv(7.72), e, t, Y), 0, 0, 0, 0.17)
     # ---- the one in the middle is as thick as two and sticks out of the block
     c0 = V3((0, 0, 0))
-    p.loft("Primary", F, [hexr(y, r, h) for y, r in ((4.8, 2.3), (7.9, 2.3), (8.4, 2.05), (8.4, 1.78), (8.0, 1.66), (5.2, 1.66))])
+    collars.loft("Primary", F, [hexr(y, r, h) for y, r in ((4.8, 2.3), (7.9, 2.3), (8.4, 2.05), (8.4, 1.78), (8.0, 1.66), (5.2, 1.66))])
     hoop(p, "Accent", 7.0, 7.45, 1.9, 2.42, 0.08, 6, Matrix.Rotation(h, 4, "Y"))
     b.node("cell6", yv(5.8)).turned("Glow", (0, 0, 0), (0, 0.1, 0), [(0, 1.62), (1, 1.6)], 6)
     rocket(p, c0, 1.22, 5.4, 11.9)
@@ -298,14 +300,15 @@ def build():
     for i, a in enumerate(RING):
         e, t = out(a)
         tilt = Matrix.Rotation(0.62, 4, V3((math.sin(a), 0, -math.cos(a)))) @ Matrix.Rotation(-a, 4, "Y")
-        q = b.node(f"lid{i}", at(a, CELL + 1.35, 10.35), tilt.to_euler(), 0)
-        LIDS.append((Matrix.Translation(at(a, CELL + 1.35, 10.35)) @ tilt).inverted())
-        q.loft(
+        spot = at(a, CELL + 1.35, 10.35)
+        q, plate = (b.node(name, spot, tilt.to_euler(), 0) for name in (f"lid{i}", f"keeplid{i}"))
+        LIDS.append((Matrix.Translation(spot) @ tilt).inverted())
+        plate.loft(
             "Primary", F, [hexr(y, r, h) for y, r in ((-0.6, 1.4), (-0.46, 1.5), (-0.16, 1.5), (-0.16, 1.92), (0.42, 1.92), (0.6, 1.74))]
         )
-        q.slab("Accent", face((0, 0.56, 0), X, Z, Y), box(-1.5, -0.26, 1.5, 0.26, 0.08), 0.15, 0.04)
+        plate.slab("Accent", face((0, 0.56, 0), X, Z, Y), box(-1.5, -0.26, 1.5, 0.26, 0.08), 0.15, 0.04)
         for s in (-1, 1):
-            q.slab("Accent", face((0, 0.56, s * 0.98), X, Z, Y), box(-0.95, -0.16, 0.95, 0.16, 0.05), 0.12, 0.03)
+            plate.slab("Accent", face((0, 0.56, s * 0.98), X, Z, Y), box(-0.95, -0.16, 0.95, 0.16, 0.05), 0.12, 0.03)
         spun(q, "Hardware", yv(0.55), yv(0.92), [(0, 0.55), (0.55, 0.55), (1, 0.38)], 12)
         spun(q, "Hardware", yv(-0.95), yv(-0.55), [(0, 0.9), (0.4, 1.12), (1, 1.12)], 6)
         spun(q, "Detail", yv(-1.15), yv(-0.9), [(0, 0.3), (0.3, 0.5), (1, 0.5)], 10)
