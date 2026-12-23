@@ -12,6 +12,8 @@ local sleepers: { Sleeper } = {}
 local stored: { [string]: any } = {}
 -- How many of the next writes fail, as they do while Roblox has trouble.
 local failures = 0
+-- How many of the next writes are stored, but their answer gets lost, so they look failed.
+local lostAnswers = 0
 -- How many seconds the next write takes.
 local lag = 0
 
@@ -59,6 +61,10 @@ local store = {
 		local value = change(copy(stored[key]))
 		if value ~= nil then
 			stored[key] = copy(value)
+		end
+		if lostAnswers > 0 then
+			lostAnswers -= 1
+			error("504: The answer took too long")
 		end
 	end,
 }
@@ -275,6 +281,24 @@ pass(5)
 back = server.join(7)
 pass(1)
 assert(server.data.get(back).scrap == 30, `An old save came back: {server.data.get(back).scrap}`)
+
+-- Also not when the first answer on coming back gets lost. The second try then finds this server's own lock.
+player = server.join(8)
+pass(5)
+server.data.earn(player, 100, 0)
+failures = 4
+server.leave(player)
+pass(3600)
+local guest8 = elsewhere.join(8)
+pass(5)
+elsewhere.data.earn(guest8, 30, 0)
+elsewhere.leave(guest8)
+pass(5)
+lostAnswers = 1
+back = server.join(8)
+pass(10)
+assert(lostAnswers == 0, "No answer got lost")
+assert(server.data.get(back).scrap == 30, `An old save came back on the second try: {server.data.get(back).scrap}`)
 
 -- A server that shuts down stores everyone, also with trouble on the way, well inside Roblox's 30 seconds.
 server = newServer("Closing")

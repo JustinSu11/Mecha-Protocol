@@ -150,9 +150,12 @@ local function load(store: DataStore, player: Player): SaveRecord.Save?
 			store:UpdateAsync(keyOf(player), function(raw: unknown)
 				status, record = SaveRecord.open(raw, server, os.time())
 				local newer = unstored[player.UserId]
-				-- If this server doesn't have the lock anymore, the stored save is the newer one.
 				if record and newer and SaveRecord.isMine(raw, server) then
 					record.save = newer
+				elseif record then
+					-- This server didn't have the lock anymore, so the stored save is the newer one. Forget the old one right here:
+					-- if Roblox stores this but its answer gets lost, the next try finds the lock of this server again.
+					unstored[player.UserId] = nil
 				end
 				-- Returning nothing leaves the stored save as it was.
 				return record
