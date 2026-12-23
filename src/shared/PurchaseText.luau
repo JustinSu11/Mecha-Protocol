@@ -2,6 +2,7 @@
 -- What the thanks after a Robux purchase says, and how big it is.
 local Banners = require("./Banners")
 local Crates = require("./Crates")
+local Getaway = require("./Getaway")
 local Looks = require("./Looks")
 local Overtime = require("./Overtime")
 local Packs = require("./Packs")
@@ -40,6 +41,10 @@ function PurchaseText.name(product: Products.Product): string
 		return `{ServerBoost.MULTIPLIER}x {id} for everyone here`
 	elseif kind == "Overtime" then
 		return `Overtime for {count * Overtime.FIGHTS} fights`
+	elseif kind == "Train" then
+		return Getaway.NAME
+	elseif kind == "TrainRide" then
+		return if count == 1 then `One ride with {Getaway.NAME}` else `{count} rides with {Getaway.NAME}`
 	elseif kind == "SeasonSkip" then
 		return if count == 1 then "1 season level" else `{count} season levels`
 	elseif kind == "SeasonPass" then

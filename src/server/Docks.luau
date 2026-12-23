@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local Looks = require(ReplicatedStorage.Shared.Looks)
 local Collisions = require(script.Parent.Collisions)
 local Funnels = require(script.Parent.Funnels)
+local LookLoans = require(script.Parent.LookLoans)
 local MechAssembly = require(script.Parent.MechAssembly)
 local MechHealth = require(script.Parent.MechHealth)
 local MoveGuard = require(script.Parent.MoveGuard)
@@ -95,7 +96,7 @@ local function stand(player: Player, bay: Bay)
 		return
 	end
 	local build = save.builds[save.selected]
-	local look = Looks.worn(save.extras)
+	local look = LookLoans.of(player) or Looks.worn(save.extras)
 	if look then
 		build = Looks.painted(build, look)
 	end
@@ -194,6 +195,12 @@ function Docks.bringHome(player: Player)
 	local bay = bays[player]
 	local character = player.Character
 	if bay and character then
+		-- Or it would move the whole train they ride on. Party notices that they left.
+		local body = character:FindFirstChild("HumanoidRootPart")
+		local hold = body and body:FindFirstChild("RideWeld")
+		if hold then
+			hold:Destroy()
+		end
 		character:PivotTo(rigOf(bay.dock))
 	end
 end

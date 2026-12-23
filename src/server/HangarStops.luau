@@ -28,8 +28,12 @@ end
 function HangarStops.canTravel(player: Player): boolean
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	-- Spectators are held in their seat until they leave it.
-	return Docks.isDocked(player) and humanoid ~= nil and humanoid.Health > 0 and player:GetAttribute("Watching") == nil
+	-- Spectators are held in their seat until they leave it, and riders on the Getaway until they hop off.
+	return Docks.isDocked(player)
+		and humanoid ~= nil
+		and humanoid.Health > 0
+		and player:GetAttribute("Watching") == nil
+		and player:GetAttribute("Riding") == nil
 end
 
 function HangarStops.goHome(player: Player)

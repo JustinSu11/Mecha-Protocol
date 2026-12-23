@@ -42,6 +42,8 @@ for id, product in Products.list do
 		assert(Packs.byId[product.id] and count == 1, `Product {id} isn't a pack`)
 	elseif product.kind == "Look" then
 		assert(Looks.byId[product.id] and count == 1, `Product {id} isn't a mech look`)
+	elseif product.kind == "Train" then
+		assert(product.id == "Dance" and count == 1, `Product {id} isn't a car of the Getaway`)
 	elseif product.kind == "SeasonSkip" then
 		assert(count == 1 or count == 10, `Product {id} doesn't skip 1 or 10 levels`)
 	elseif product.kind == "ServerBoost" then

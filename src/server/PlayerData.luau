@@ -13,6 +13,7 @@ local BlackMarket = require(ReplicatedStorage.Shared.BlackMarket)
 local Crates = require(ReplicatedStorage.Shared.Crates)
 local Emotes = require(ReplicatedStorage.Shared.Emotes)
 local Fusing = require(ReplicatedStorage.Shared.Fusing)
+local Getaway = require(ReplicatedStorage.Shared.Getaway)
 local Levels = require(ReplicatedStorage.Shared.Levels)
 local Overtime = require(ReplicatedStorage.Shared.Overtime)
 local PartPrices = require(ReplicatedStorage.Shared.PartPrices)
@@ -713,6 +714,30 @@ end
 function PlayerData.useOvertime(player: Player, scrap: number): number
 	local save = saves[player]
 	return if save then Overtime.use(save.extras, scrap) else 0
+end
+
+-- Pays for a ride of the Getaway that starts now. False if the player can't call one.
+function PlayerData.payRide(player: Player): boolean
+	local save = saves[player]
+	local paid = save ~= nil and Getaway.pay(save.extras, os.time())
+	if save and paid then
+		publish(player, save)
+	end
+	return paid
+end
+
+-- Gives a rider of the Getaway their gift, once a day. Returns the Scrap.
+function PlayerData.takeRideGift(player: Player): number
+	local save = saves[player]
+	if not save then
+		return 0
+	end
+	local before = totals(save)
+	local gift = Getaway.takeGift(save.extras, os.time() // BlackMarket.DAY)
+	save.scrap += gift
+	report(player, save, before, "Gameplay", "Getaway gift")
+	publish(player, save)
+	return gift
 end
 
 function PlayerData.earn(player: Player, scrap: number, xp: number)

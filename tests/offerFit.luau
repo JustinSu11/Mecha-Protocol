@@ -27,4 +27,14 @@ assert(one == 230 and tall > one * 1.4, `{one} by {tall} on a PC`)
 -- On a phone held upright they break into rows and stay inside the list.
 local across, narrow = OfferFit.cards({ width = 330, height = 600 }, 3)
 assert(across == 2 and across * (narrow + OfferFit.GAP) <= 330, `{across} cards of {narrow} on an upright phone`)
+
+-- The train and its single ride. On a phone on its side both prices show without scrolling, and on a PC both fit.
+for _, room in { { width = 800, height = 290 }, { width = 575, height = 202 }, { width = 1100, height = 520 } } do
+	local fit = OfferFit.pair(room)
+	assert(not fit.isStacked, `the train's cards stand below each other at {room.width}`)
+	assert(fit.big.height + 2 * OfferFit.GAP <= room.height, `the train is {fit.big.height} high in {room.height}`)
+	assert(fit.big.width + fit.small.width + 3 * OfferFit.GAP <= room.width, `the train's cards are too wide`)
+end
+local upright = OfferFit.pair({ width = 330, height = 600 })
+assert(upright.isStacked and upright.big.width <= 330 - 2 * OfferFit.GAP, "the train is too wide on an upright phone")
 print("ok: the offers on a phone and a PC")

@@ -19,6 +19,7 @@ assert(name("Pack", "Welder") == "Welder's pack")
 assert(name("Look", "Overgrown") == "Overgrown mech look")
 assert(name("ServerBoost", "Scrap") == "2x Scrap for everyone here")
 assert(name("Overtime", "") == "Overtime for 5 fights")
+assert(name("Train", "Dance") == "The Getaway" and name("TrainRide", "") == "One ride with The Getaway")
 assert(name("SeasonSkip", "", 10) == "10 season levels" and name("SeasonSkip", "") == "1 season level")
 for _, product in Products.list do
 	assert(PurchaseText.name(product) ~= "", "a product has no name")

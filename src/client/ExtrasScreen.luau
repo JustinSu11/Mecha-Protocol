@@ -1,12 +1,13 @@
 --!strict
--- The shop's Extras tab, in three pages: small items with the server boosts, packs with the starter pack on top until it
--- is bought, and the mech looks with the limited palettes. Each look has a page of its own. Built to the frames in
+-- The shop's Extras tab, in four pages: small items with the server boosts, packs with the starter pack on top until it
+-- is bought, the mech looks with the limited palettes, and the Getaway. Each look has a page of its own. Built to the frames in
 -- docs/screens/extras.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local RunService = game:GetService("RunService")
 local LimitedStock = require(Shared:WaitForChild("LimitedStock"))
+local Getaway = require(Shared:WaitForChild("Getaway"))
 local Looks = require(Shared:WaitForChild("Looks"))
 local MotionSteps = require(Shared:WaitForChild("MotionSteps"))
 local OfferFit = require(Shared:WaitForChild("OfferFit"))
@@ -19,6 +20,7 @@ local ServerBoost = require(Shared:WaitForChild("ServerBoost"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local Builder = require(script.Parent:WaitForChild("Builder"))
 local BuyButton = require(script.Parent:WaitForChild("BuyButton"))
+local GetawayLink = require(script.Parent:WaitForChild("GetawayLink"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local LookPage = require(script.Parent:WaitForChild("LookPage"))
 local LookStage = require(script.Parent:WaitForChild("LookStage"))
@@ -28,6 +30,7 @@ local OfferCard = require(script.Parent:WaitForChild("OfferCard"))
 local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local StarterCard = require(script.Parent:WaitForChild("StarterCard"))
+local TrainPicture = require(script.Parent:WaitForChild("TrainPicture"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local ExtrasScreen = {}
@@ -37,11 +40,12 @@ local REFRESH_EVERY = 0.2
 local FEW = 50
 local INK = Color3.fromHex("#07090c")
 -- The pages, and what the line beside their tabs says.
-local PAGES = { "Small items", "Packs", "Looks" }
+local PAGES = { "Small items", "Packs", "Looks", "Train" }
 local NOTES: { [string]: string } = {
 	["Small items"] = "Yours for good, except Overtime",
 	Packs = "You see everything you get",
 	Looks = "For every mech you build",
+	Train = "Everyone rides free",
 }
 local PACK_TINTS: { [string]: OfferCard.Tint } =
 	{ Welder = "Teal", SeasonStart = "Blue", Looks = "Red", WholeSeason = "Gold" }
@@ -444,6 +448,84 @@ function ExtrasScreen.start()
 	end
 	animatePalettes(paletteRow, panel, sheets, isAt("Looks"))
 
+	-- The Getaway: the car to keep, and one ride. Each card buys, or calls the train once the player can.
+	local trainRow = Instance.new("Frame")
+	trainRow.BackgroundTransparency = 1
+	trainRow.LayoutOrder = 11
+	trainRow.Parent = panel
+	local trainStamps: { Stamp } = {}
+	local function canCall(means: string): boolean
+		return GetawayLink.ride() == nil and Getaway.means(GetawayLink.extras(), os.time()) == means
+	end
+	local function call()
+		menu.hide()
+		GetawayLink.ask("Call")
+	end
+	local train, trainArt = addStamp(trainRow, trainStamps, "Red", Getaway.NAME, function()
+		if canCall("Car") then
+			call()
+		elseif not has(Getaway.CAR) then
+			ask("Train", "Dance")
+		end
+	end)
+	local single, singleArt = addStamp(trainRow, trainStamps, "Steel", "One ride", function()
+		if canCall("Ride") then
+			call()
+		elseif GetawayLink.count(Getaway.RIDES) == 0 then
+			ask("TrainRide", "")
+		end
+	end)
+	for _, card in { train, single } do
+		-- Two lines stand below the picture.
+		card.view.Size -= UDim2.fromScale(0, 0.16)
+	end
+	train.setDetail(
+		"Your own mech pulls a party around the hangar\nRiders get free Scrap from you. Yours for good",
+		true
+	)
+	single.setDetail("Call it once\nKeep it until you do", true)
+	local trainView, singleView = TrainPicture.window(trainArt), TrainPicture.window(singleArt)
+	animateStamps(trainRow, panel, trainStamps, "Train", isAt("Train"))
+
+	local function showTrain(now: number)
+		local ride = GetawayLink.ride()
+		local out = if ride then `OUT: {UiText.clock(ride.left)}` else nil
+		local rests = Getaway.rests(GetawayLink.extras(), now)
+		if not has(Getaway.CAR) then
+			showPrice(train, "Train", "Dance")
+		elseif out then
+			train.setWords(out, false)
+		elseif rests > 0 then
+			train.setWords(`READY IN {UiText.clock(rests)}`, false)
+		else
+			train.setWords("CALL IT", true)
+		end
+		if GetawayLink.count(Getaway.RIDES) == 0 then
+			showPrice(single, "TrainRide", "")
+		elseif out then
+			single.setWords(out, false)
+		else
+			-- The own car goes first while it is ready.
+			single.setWords(if canCall("Ride") then "CALL IT" else "YOURS", canCall("Ride"))
+		end
+		local fit = OfferFit.pair({ width = panel.AbsoluteWindowSize.X, height = panel.AbsoluteWindowSize.Y })
+		local big, small = fit.big, fit.small
+		train.button.Size = UDim2.fromOffset(big.width, big.height)
+		single.button.Size = UDim2.fromOffset(small.width, small.height)
+		if fit.isStacked then
+			train.button.AnchorPoint, single.button.AnchorPoint = Vector2.new(0.5, 0), Vector2.new(0.5, 0)
+			train.button.Position = UDim2.new(0.5, 0, 0, OfferFit.GAP)
+			single.button.Position = UDim2.new(0.5, 0, 0, 2 * OfferFit.GAP + big.height)
+			trainRow.Size = UDim2.new(1, 0, 0, 3 * OfferFit.GAP + big.height + small.height)
+		else
+			local half = (big.width + OfferFit.GAP + small.width) / 2
+			train.button.AnchorPoint, single.button.AnchorPoint = Vector2.new(0, 0.5), Vector2.new(1, 0.5)
+			train.button.Position = UDim2.fromScale(0.5, 0.5) - UDim2.fromOffset(half, 0)
+			single.button.Position = UDim2.fromScale(0.5, 0.5) + UDim2.fromOffset(half, 0)
+			trainRow.Size = UDim2.new(1, 0, 0, big.height + 2 * OfferFit.GAP)
+		end
+	end
+
 	local function showSmall()
 		local pack = nextPalette()
 		if pack and drawnPalette ~= pack.id then
@@ -559,12 +641,14 @@ function ExtrasScreen.start()
 			starterTitle.Visible = isPacks and not hasPack
 			starterRow.Visible = isPacks and not hasPack
 			packRow.Visible = isPacks
+			trainRow.Visible = home and at == "Train"
 			for _, item in { smallRow, boostTitle, boostRow } :: { GuiObject } do
 				item.Visible = isSmall
 			end
 			paletteTitle.Visible, paletteRow.Visible = isLooks, isLooks
 			showSmall()
 			showPacks(now)
+			showTrain(now)
 			local ready = 0
 			for id, each in looks do
 				local isReady = MechLooks.pieces(id) ~= nil
@@ -636,6 +720,12 @@ function ExtrasScreen.start()
 		local shown = at
 		local build = LookPage.load()
 		if not build then
+			return
+		end
+		if shown == "Train" then
+			local look = Looks.worn(GetawayLink.extras())
+			TrainPicture.show(trainView, if look then Looks.painted(build, look) else build)
+			TrainPicture.show(singleView, nil)
 			return
 		end
 		for _, look in Looks.list do
