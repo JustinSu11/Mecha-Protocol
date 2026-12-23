@@ -13,6 +13,7 @@ local Celebration = require(Shared:WaitForChild("Celebration"))
 local Crates = require(Shared:WaitForChild("Crates"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local CrateScene = {}
@@ -150,7 +151,12 @@ local function run(show: Show): boolean
 	skip.Text = ""
 	skip.Parent = gui
 	addPlate(skip, true, string.upper(show.heading), 24)
-	addPlate(skip, false, "TAP ANYWHERE TO SKIP", 18).TextColor3 = Ui.colors.dim
+	local skipWords = addPlate(skip, false, "TAP ANYWHERE TO SKIP", 18)
+	skipWords.TextColor3 = Ui.colors.dim
+	-- No box around the whole screen while a controller has it selected.
+	local noBox = Instance.new("Frame")
+	noBox.BackgroundTransparency = 1
+	skip.SelectionImageObject = noBox
 	-- On a short screen the words move up, clear of the plate below them.
 	local isShort = camera.ViewportSize.Y < AlertLayout.SMALL
 	local wordsAt = if isShort then 0.66 else 0.76
@@ -193,6 +199,17 @@ local function run(show: Show): boolean
 	local mouth = Burst.PAD_HIGH + if crate then crateSize.Y * 0.8 else 0
 	local burst = Burst.build(deckFrame, mouth, grade, color, Celebration.lightShare(id))
 	gui.Parent = player:WaitForChild("PlayerGui")
+	-- A controller's button only skips while the screen is selected.
+	KeyNames.follow(skip, function()
+		local onPad = KeyNames.onPad()
+		local press = if onPad then `PRESS {string.upper(KeyNames.pad(Enum.KeyCode.ButtonA))}` else "TAP ANYWHERE"
+		skipWords.Text = `{press} TO SKIP`
+		if onPad then
+			GuiService.SelectedObject = skip
+		elseif GuiService.SelectedObject == skip then
+			GuiService.SelectedObject = nil
+		end
+	end)
 
 	playing = true
 	local started = os.clock()
@@ -239,6 +256,9 @@ local function run(show: Show): boolean
 	burst.destroy()
 	if crate then
 		crate:Destroy()
+	end
+	if GuiService.SelectedObject == skip then
+		GuiService.SelectedObject = nil
 	end
 	gui:Destroy()
 	hide(mech, false)

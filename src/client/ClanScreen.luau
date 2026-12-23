@@ -18,6 +18,7 @@ local ClanAlert = require(script.Parent:WaitForChild("ClanAlert"))
 local ClanLink = require(script.Parent:WaitForChild("ClanLink"))
 local ClanPodium = require(script.Parent:WaitForChild("ClanPodium"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
@@ -246,7 +247,10 @@ function ClanScreen.start()
 		return false
 	end
 	local function askSure(what: string, words: string): string
-		return if sure == what and os.clock() < sureUntil then "Tap again" else words
+		if sure ~= what or os.clock() >= sureUntil then
+			return words
+		end
+		return if KeyNames.onPad() then `Press {KeyNames.pad(Enum.KeyCode.ButtonA)} again` else "Tap again"
 	end
 
 	local function startClan()
@@ -1000,14 +1004,22 @@ function ClanScreen.start()
 	end
 	for at, name in TABS do
 		local button = tabs[name]
-		if UserInputService.KeyboardEnabled then
-			button.Text = `{name} [{at}]`
-			button.Size += UDim2.fromOffset(22, 0)
-		end
+		local size = button.Size
+		KeyNames.follow(button, function()
+			local onKeys = KeyNames.onKeys()
+			button.Text = if onKeys then `{name} [{at}]` else name
+			button.Size = if onKeys then size + UDim2.fromOffset(22, 0) else size
+		end)
 		button.Activated:Connect(function()
 			go(name)
 		end)
 	end
+	-- A button may be waiting for its second press.
+	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(function()
+		if menu.isShown() then
+			render()
+		end
+	end)
 	UserInputService.InputBegan:Connect(function(input, taken)
 		local at = table.find(TAB_KEYS, input.KeyCode)
 		if at and not taken and menu.isShown() then

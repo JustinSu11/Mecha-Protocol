@@ -4,7 +4,6 @@
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Archive = require(Shared:WaitForChild("Archive"))
 local Brackets = require(Shared:WaitForChild("Brackets"))
@@ -17,6 +16,7 @@ local UiText = require(Shared:WaitForChild("UiText"))
 local Draft = require(script.Parent:WaitForChild("Draft"))
 local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local StatsLink = require(script.Parent:WaitForChild("StatsLink"))
 local Track = require(script.Parent:WaitForChild("Track"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
@@ -50,7 +50,8 @@ end
 -- The key that opens and closes the tablet, and the letter the button shows for it.
 local OPEN_KEY, OPEN_KEY_NAME = Enum.KeyCode.L, "L"
 local REPORT = "REPORT THE NAME OR SHAPE"
-local REPORT_AGAIN = "TAP AGAIN TO REPORT IT"
+-- What follows "TAP" on the report button while it waits for the second press.
+local REPORT_AGAIN = "AGAIN TO REPORT IT"
 -- How tall the row of tabs is, and the gap under it, in pixels.
 local TABS_HEIGHT, GAP = 36, 8
 -- An open list is read again after this many seconds, unless the player is looking at a row.
@@ -177,9 +178,11 @@ function Tablet.start()
 		return worked == true, answer
 	end
 
-	-- Phones have no key to show.
-	local openText = if UserInputService.KeyboardEnabled then `LEADERBOARD ({OPEN_KEY_NAME})` else "LEADERBOARD"
-	local openButton = HangarMenu.edgeButton(gui, openText)
+	-- Only a keyboard has a key for it.
+	local openButton = HangarMenu.edgeButton(gui, "LEADERBOARD")
+	KeyNames.follow(openButton, function()
+		openButton.Text = if KeyNames.onKeys() then `LEADERBOARD ({OPEN_KEY_NAME})` else "LEADERBOARD"
+	end)
 	local canOpen = false
 	local setWanted = HangarMenu.addEdge(openButton, 5, function()
 		openButton.AnchorPoint = Vector2.new(1, 0)
@@ -235,6 +238,18 @@ function Tablet.start()
 	local statsButton = Ui.button(side, "SEE STATS", 4)
 	local reportButton = Ui.button(side, "", 6)
 	reportButton.TextSize = 15
+	local function askAgain()
+		local press = if KeyNames.onPad() then `PRESS {string.upper(KeyNames.pad(Enum.KeyCode.ButtonA))}` else "TAP"
+		reportButton.Text = `{press} {REPORT_AGAIN}`
+	end
+	local function isAsking(): boolean
+		return string.find(reportButton.Text, REPORT_AGAIN, 1, true) ~= nil
+	end
+	KeyNames.follow(reportButton, function()
+		if isAsking() then
+			askAgain()
+		end
+	end)
 	local nameBox = Instance.new("TextBox")
 	nameBox.Size = UDim2.new(1, 0, 0, 40)
 	nameBox.BackgroundColor3 = Ui.colors.ink
@@ -498,8 +513,8 @@ function Tablet.start()
 		if not item or busy then
 			return
 		end
-		if reportButton.Text ~= REPORT_AGAIN then
-			reportButton.Text = REPORT_AGAIN
+		if not isAsking() then
+			askAgain()
 			Ui.tint(reportButton, "Danger")
 			return
 		end

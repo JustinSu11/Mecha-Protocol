@@ -13,6 +13,7 @@ local MechDrive = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild(
 local Parts = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Parts"))
 
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local MechCamera = require(script.Parent:WaitForChild("MechCamera"))
 local MouseLock = require(script.Parent:WaitForChild("MouseLock"))
 local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
@@ -27,6 +28,15 @@ local function addLeaveButton(mech: Model): ScreenGui
 	gui.ResetOnSpawn = false
 	-- The first of the buttons at the left edge. The hangar's own make room while this one shows.
 	local button = HangarMenu.edgeButton(gui, "LEAVE MECH (X)")
+	KeyNames.follow(button, function()
+		local key = if KeyNames.onPad()
+			then KeyNames.pad(Enum.KeyCode.ButtonY)
+			elseif KeyNames.onKeys() then "X"
+			else nil
+		button.Text = if key then `Leave ({key})` else "Leave"
+		-- A PlayStation's "Triangle" needs smaller letters to fit.
+		button.TextSize = if key and #key > 5 then 13 else 18
+	end)
 	local function place()
 		button.Position = UDim2.fromOffset(10, EdgeColumn.middle(0, gui.AbsoluteSize.Y, true))
 	end
