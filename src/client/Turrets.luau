@@ -169,7 +169,7 @@ function Turrets.start()
 			local part = Parts.list[block.Name]
 			if part and part.gun and block:IsA("BasePart") then
 				if part.gun.punch then
-					Arms.move(block, target)
+					Arms.move(mech, block, target)
 					continue
 				end
 				local aims = target and Barrel.muzzle(mech, block, target)

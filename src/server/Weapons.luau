@@ -15,6 +15,7 @@ local Homing = require(ReplicatedStorage.Shared.Homing)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local Passives = require(ReplicatedStorage.Shared.Passives)
 local Punch = require(ReplicatedStorage.Shared.Punch)
+local PunchReach = require(ReplicatedStorage.Shared.PunchReach)
 local Reload = require(ReplicatedStorage.Shared.Reload)
 local Shove = require(ReplicatedStorage.Shared.Shove)
 local Splash = require(ReplicatedStorage.Shared.Splash)
@@ -333,17 +334,15 @@ local function isJammed(mech: Model): boolean
 	return not Ability.isOver(if typeof(jammed) == "number" then jammed else nil, workspace:GetServerTimeNow())
 end
 
--- A punch lands at the end of its wind-up, on what the pilot aims at now. It can miss a mech that got away, and an arm
--- that broke off meanwhile hits nothing.
+-- A punch lands at the end of its wind-up, on what `PunchReach` finds by then. It can miss a mech that got away, and an
+-- arm that broke off meanwhile hits nothing.
 local function strike(mech: Model, block: BasePart, range: number, damage: number, shove: Shove.Shove)
 	local target = mech:GetAttribute("AimAt")
 	if block.Parent ~= mech or mech:GetAttribute("Armed") ~= true or isJammed(mech) or typeof(target) ~= "Vector3" then
 		return
 	end
-	local from = Barrel.base(block)
-	local ray = if Barrel.muzzle(mech, block, target)
-		then Practice.limit(mech, from, (target - from).Unit * range)
-		else nil
+	local from, spot = Barrel.base(block), PunchReach.find(mech, block, target)
+	local ray = spot and Practice.limit(mech, from, (spot - from).Unit * range)
 	if not ray then
 		return
 	end
@@ -424,10 +423,15 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 		if gun.punch and now < (nextPunch[mech] or 0) then
 			continue
 		end
-		local muzzle = Barrel.muzzle(mech, block, target)
+		-- An arm goes for a mech in reach, which can be off the crosshair.
+		local aim = if gun.punch then PunchReach.find(mech, block, target) else target
+		if not aim then
+			continue
+		end
+		local muzzle = Barrel.muzzle(mech, block, aim)
 		-- A punch starts at the shoulder, so it also lands on a mech that is closer than the fist.
 		local from = if gun.punch then Barrel.base(block) else muzzle
-		local ray = from and Practice.limit(mech, from, (target - Barrel.base(block)).Unit * gun.range)
+		local ray = from and Practice.limit(mech, from, (aim - Barrel.base(block)).Unit * gun.range)
 		if not muzzle or not from or not ray then
 			stopCharge(block)
 			continue
