@@ -72,10 +72,10 @@ function PartInfo.lines(id: string): { string }
 	end
 	local skate = part.skate
 	if skate then
-		table.insert(lines, `F switches to skating: speed {show(skate.speed)}, {show(skate.hold * 100)}% of the grip`)
+		table.insert(lines, `Can switch to skating: speed {show(skate.speed)}, {show(skate.hold * 100)}% of the grip`)
 	end
 	if part.jump then
-		table.insert(lines, `The boost key jumps up to {show(part.jump)} studs high`)
+		table.insert(lines, `Boost jumps up to {show(part.jump)} studs high`)
 	end
 	if part.float then
 		table.insert(lines, `Hold boost in the air to hover for {show(part.float)} s`)
@@ -97,8 +97,10 @@ function PartInfo.lines(id: string): { string }
 		table.insert(
 			lines,
 			if ability.name == "Blink"
-				then `Q jumps the mech {show(ability.far)} studs the way it faces`
-				else `Q jams the weapons of enemies within {show(ability.far)} studs for {show(ability.lasts or 0)} s`
+				then `Its ability jumps the mech {show(ability.far)} studs the way it faces`
+				else `Its ability jams the weapons of enemies within {show(ability.far)} studs for {show(
+					ability.lasts or 0
+				)} s`
 		)
 		table.insert(lines, `Works again after {show(ability.wait)} s. A mech can carry one ability part`)
 	end

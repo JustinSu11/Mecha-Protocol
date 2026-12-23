@@ -229,6 +229,12 @@ small.holdsMouse = true
 guided = HudText.guideLines(small, "Walk")
 assert(#guided == 3 and string.find(guided[3].text, "Left Alt", 1, true), "Nothing says how to click SKIP")
 small.holdsMouse = false
+-- The guide's last step sends a new player into an airlock, so they have to learn why a taken one doesn't count.
+small.airlockTaken, small.isReady = true, false
+guided = HudText.guideLines(small, "Walk into an airlock")
+assert(#guided == 3 and guided[2].text == "Walk into an airlock" and guided[3].text == "Airlock taken, use another")
+assert(string.find(HudText.compact(small), "Airlock taken", 1, true), "A phone with little room has to say it too")
+small.airlockTaken = nil
 -- The Power panel never shows the 25% limit while the mech still runs: a hair above it shows 26%.
 assert(select(1, HudText.power(0.2501)) == 26, "Power just above the limit rounds up")
 assert(select(1, HudText.power(1)) == 100 and select(1, HudText.power(0.5)) == 50)
