@@ -1,5 +1,5 @@
 --!strict
--- The effects of the Forbidden cannon and machine gun that were remade from the parts guide, in the format of `RemakeScenes`. The numbers are Claude's choices,
+-- The effects of the Forbidden cannon, machine gun and blade that were remade from the parts guide, in the format of `RemakeScenes`. The numbers are Claude's choices,
 -- taken from the approved previews.
 local SceneTools = require("./SceneTools")
 local ShowpieceKit = require("./ShowpieceKit")
@@ -300,6 +300,66 @@ choir.lamps = {
 	{ at = { -3.6, 0, 5 }, color = "core", reach = 8, bright = 2, beats = true },
 }
 
-local scenes: { ShowpieceKit.Scene } = { world, choir }
+-- Reality Cutter: a sword at the moment it breaks. The light of the blow stands still in the middle, with two waves around it, and the
+-- splinters hang in the air. Everything flares up once a second, like the clock at the root, which can't reach the next tick.
+local BLOW, CLOCK = { 0, -0.5, -4.6 }, 14.4
+local cutter = scene(
+	"ForbiddenBlade",
+	{ hot = { 255, 214, 208 }, core = { 255, 40, 66 }, deep = { 170, 6, 26 } },
+	function(_, now)
+		return 0, 0.12 * wave(now, 13), 0, 0.05 * wave(now, 9), 0, 0
+	end,
+	function(now)
+		return 0.86 + 0.38 * math.exp(-(now % 1) * 5)
+	end
+)
+cutter.bones = { Splinters = { at = BLOW } }
+cutter.meshes = { ["Body_Detail.HaloA"] = "Splinters" }
+cutter.air = {
+	halo(BLOW, "core", 13, 0.72),
+	halo({ 2, -0.5, -4.6 }, "hot", 5, 0.4),
+	halo({ -2, -0.5, -4.6 }, "hot", 5, 0.4),
+	halo({ 1.9, 0, CLOCK }, "deep", 8, 0.86),
+	halo({ -1.9, 0, CLOCK }, "deep", 8, 0.86),
+	puffs("Haze", BLOW, "deep", 1.4, { 2.4, 5 }, 0.72, { 0.2, 0.5 }, 180, "Top"),
+}
+-- Sparks that stopped on their way out.
+for _, x in { 1.6, -1.6 } do
+	for i = 0, 3 do
+		local angle = TAU * (i + 0.4) / 4
+		local spark = motes(
+			{ x, BLOW[2] + 2.6 * math.sin(angle), BLOW[3] + 4 * math.cos(angle) },
+			"hot",
+			0.6,
+			{ 0.05, 0.25 },
+			180,
+			"Top"
+		)
+		table.insert(cutter.air, spark)
+	end
+end
+-- The two waves of the blow, frozen around it on both sides of the blade.
+local waves: { ShowpieceKit.Ring } = {}
+cutter.rings = waves
+for i, radius in { 4.6, 6.6 } do
+	table.insert(waves, {
+		at = BLOW,
+		lean = { 0, math.pi / 2 },
+		color = if i == 1 then "core" else "deep",
+		radius = radius,
+		wide = if i == 1 then 0.9 else 0.6,
+		streaks = 24,
+		turns = 0,
+		bright = 1.4,
+		clear = if i == 1 then 0.35 else 0.5,
+		light = i == 1,
+	})
+end
+cutter.lamps = {
+	{ at = { 3.6, 1.5, -4.6 }, color = "core", reach = 14, bright = 2.2, beats = true },
+	{ at = { -3.6, 1.5, -4.6 }, color = "core", reach = 14, bright = 2.2, beats = true },
+}
+
+local scenes: { ShowpieceKit.Scene } = { world, choir, cutter }
 
 return scenes
