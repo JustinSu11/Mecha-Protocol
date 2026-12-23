@@ -457,4 +457,29 @@ for i = 0, 2 do
 end
 extinction.lamps = { { at = { 6, -2, 0 }, color = "warm", reach = 16, bright = 3, beats = true } }
 
-return { junk, street, riot, warlord, colossus, cataclysm, military, siege, salvage, extinction }
+-- Forbidden, "Wheel of Endings": the two hands jump one tick every second, and the red heart and its light beat with them.
+local function tick(now: number): number
+	return math.exp(-4 * (now % 1))
+end
+local endings = scene(
+	"ForbiddenWheel",
+	{ hot = { 255, 190, 170 }, core = { 255, 40, 56 }, deep = { 170, 8, 30 } },
+	function(_, now)
+		return 0, 0, 0, -2 * math.pi / 120 * (math.floor(now) + math.min(1, (now % 1) / 0.14)), 0, 0
+	end,
+	function(now)
+		return 0.8 + 0.2 * tick(now)
+	end
+)
+endings.rolls = true
+endings.bones = { HaloA = { at = { 0, 0, 0 } } }
+endings.meshes = { ["Body_Accent.HaloA"] = "HaloA" }
+endings.air = {
+	halo({ 3.2, 0, 0 }, "core", 4.2, 0.72),
+	halo({ 1, 0, 0 }, "deep", 17, 0.86),
+	halo({ 4.2, 5.3, 1.1 }, "core", 2, 0.45, "HaloA"),
+	motes({ 1.5, 0, 0 }, "core", 1.4, { 1.6, 3 }, 180, "Top", { 0, 0.5, 0 }),
+}
+endings.lamps = { { at = { 6, -2, 0 }, color = "core", reach = 14, bright = 2.5, beats = true } }
+
+return { junk, street, riot, warlord, colossus, cataclysm, military, siege, salvage, extinction, endings }

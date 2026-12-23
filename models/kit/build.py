@@ -359,6 +359,11 @@ def main():
     if hasattr(module, "GLOW"):
         look = {**look, "Glow": (module.GLOW, "Neon")}
     paint(objects, look)
+    # How far one can see through the meshes of a channel, from 0 to 1.
+    for o in objects:
+        clear = getattr(module, "CLEAR", {}).get(o.name.split(".")[0])
+        if clear:
+            o["clear"] = clear
     for o in objects:
         # A part can say how much of a channel's paint is left at each point, so that heat fades out or snow lies on top. It gets the point and which way the surface faces.
         shades = getattr(module, "SHADES", {})

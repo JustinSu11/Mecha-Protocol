@@ -1,6 +1,6 @@
-"""Riot reverse-joint leg, "Barricade Jumper": a bird's leg built from a riot officer's leg armor over gas struts. Orange thigh
-guard, knee cup and ridged shin guard with white reflective bands, chrome struts behind them, and a broad splayed riot boot with
-steel toe caps. A visor slot under the knee has a light that walks from side to side.
+"""Riot reverse-joint leg, "Barricade Jumper": a bird's leg built from a riot officer's leg armor over gas struts. The thigh is an open frame with two big gas
+struts and their red valves bare in front and a short side flap. The shin wears a tall riot shield with a rubber edge,
+scratches and a large lit window behind a grille, and the boot has steel toe caps. A light walks across the window.
 
 The pieces are a riot kit's thigh protector and hard knee and shin guards (https://danasafetysupply.com/products/15523/view) over
 gas springs with a cylinder, a rod and eyes at the ends
@@ -10,16 +10,23 @@ src/shared/LegSkin.luau, SHAPES.ReverseLeg."""
 from kit.remake import *  # noqa: F403
 
 GRADE = "Riot"
-PAINTS = dict(Primary="#e8641a", Secondary="#343c48", Accent="#ece9df", Hardware="#17181b", Detail="#bfc5cb")
+PAINTS = dict(
+    Primary="#e8641a",
+    Secondary="#343c48",
+    Accent="#ece9df",
+    Hardware="#17181b",
+    Detail="#bfc5cb",
+    Red="#c8281e",
+    Gold="#d9a43a",
+    Ivory="#efe9d8",
+)
 MESHES = {
-    "Primary.Thigh": [("thigh", ("Primary",))],
+    "Primary.Thigh": [("thigh", ("Primary", "Red"))],
     "Secondary.Thigh": [("thigh", ("Secondary", "Hardware"))],
-    "Accent.Thigh": [("thigh", ("Accent",))],
-    "Detail.Thigh": [("thigh", ("Detail",))],
+    "Detail.Thigh": [("thigh", ("Detail", "Accent", "Gold", "Ivory"))],
     "Primary.Shin": [("shin", ("Primary",))],
     "Secondary.Shin": [("shin", ("Secondary", "Hardware"))],
-    "Accent.Shin": [("shin", ("Accent",))],
-    "Detail.Shin": [("shin", ("Detail",))],
+    "Detail.Shin": [("shin", ("Detail", "Accent", "Gold", "Red"))],
     "Glow.Shin": [("visor", None)],
     "Primary.Foot": [("foot", ("Primary",))],
     "Secondary.Foot": [("foot", ("Secondary", "Hardware"))],
@@ -29,9 +36,12 @@ GLOW = "#4fb8d8"
 PLAIN = 9000
 
 
-def lens(_point, _facing):
-    """The strip itself is dim, so that the light that walks along it shows."""
-    return (0.55, 0.62, 0.66)
+def lens(point, _facing):
+    """The window glows brightest in its middle and in five cells, so that it is never one flat color."""
+    near = max(0.0, 1.0 - abs(point.x) / 5.0)
+    cell = 0.5 + 0.5 * math.cos(point.x * TAU / 1.5)
+    share = 0.35 + 0.35 * near + 0.3 * cell * near
+    return (share * 0.75, share * 0.95, min(1.0, share * 1.1))
 
 
 SHADES = {"Glow": lens}
@@ -39,6 +49,11 @@ SHADES = {"Glow": lens}
 V3 = Vector
 # The joints: y is forward, so a knee that bends backward is at -y.
 HIP, KNEE, ANKLE = V3((0, 0, 21.0)), V3((0, -8, 3)), V3((0, 4, -17))
+
+
+def ccw(points):
+    area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(points, points[1:] + points[:1]))
+    return list(points) if area > 0 else list(points)[::-1]
 
 
 def way(a, b):
@@ -74,141 +89,114 @@ def strut(p, a, b, r):
         spun(p, "Detail", e - V3((r * 1.35, 0, 0)), e + V3((r * 1.35, 0, 0)), [(0, r * 0.3), (1, r * 0.3)], 6)
 
 
-def guard(p, a, b, ts, sizes, lift, color="Primary"):
-    """A curved armor plate along the bone, on its front. ts are where it starts and ends."""
-    d, front = way(a, b)
-    points = [a.lerp(b, ts[0]) + front * lift[0], a.lerp(b, (ts[0] + ts[1]) / 2) + front * lift[1], a.lerp(b, ts[1]) + front * lift[2]]
-    return shell(p, color, points, sizes, front, 0, 1, X)
+def plate(p, ch, f, points, z, thick, bevel=0.25):
+    """A flat piece on a face, from z outwards."""
+    p.slab(ch, f @ Matrix.Translation((0, 0, z)), points, thick, bevel)
 
 
 def thigh(p):
+    """An open frame: two big gas struts stand bare in front with their valves, and only a short flap guards each side."""
     spun(p, "Hardware", (0, 0, 25), (0, 0, 23.7), [(0, 4.6), (0.3, 5.1), (1, 4.8)], 32)
     spun(p, "Detail", (0, 0, 23.8), (0, 0, 22.6), [(0, 4.0), (0.5, 4.0), (1, 3.0)], 32)
     boltring(p, (0, 0, 23.65), X, (0, -1, 0), 4.45, 8, 0.32)
     drum(p, HIP, 3.9, 2.4)
     d, front = way(HIP, KNEE)
-    # The bone: a dark box girder from hip to knee.
-    shell(
-        p,
-        "Secondary",
-        [HIP.lerp(KNEE, 0.06), HIP.lerp(KNEE, 0.5), HIP.lerp(KNEE, 0.9)],
-        [(2.4, 2.0), (2.8, 2.4), (2.0, 1.6)],
-        front,
-        0,
-        1,
-        X,
-    )
-    # The thigh guard: a wide orange plate, two white reflective bands, a raised spine and riveted edges.
-    place = guard(p, HIP, KNEE, (0.1, 0.76), [(3.6, 1.0), (5.2, 2.3), (3.8, 1.3)], (2.2, 2.9, 2.0))
-    for t, half in ((0.34, 5.25), (0.68, 4.75)):
-        guard(
-            p,
-            HIP,
-            KNEE,
-            (t - 0.028, t + 0.028),
-            [(half, 2.45), (half, 2.45), (half, 2.45)],
-            (2.85, 2.9, 2.85) if t < 0.5 else (2.6, 2.55, 2.5),
-            "Accent",
-        )
-    pipe(p, "Secondary", [HIP.lerp(KNEE, t) + front * f for t, f in ((0.14, 3.2), (0.3, 5.0), (0.5, 5.4), (0.66, 4.4))], 0.55, 8, 5)
-    for t in (0.18, 0.5, 0.72):
-        for s in (-1, 1):
-            c = HIP.lerp(KNEE, t) + V3((s * 3.6, 0, 0)) + front * (3.6 if t == 0.5 else 3.1)
-            spun(p, "Detail", c, c + front * 0.75, [(0, 0.5), (0.6, 0.45), (1, 0.2)], 10)
-    # A gas strut down each side, and hook straps around the back.
+    # The bone, narrow, behind the struts.
+    bone = [HIP.lerp(KNEE, t) - front * 0.8 for t in (0.05, 0.5, 0.92)]
+    shell(p, "Secondary", bone, [(1.7, 1.5), (1.4, 1.3), (1.8, 1.5)], front, 0, 1, X)
+    # The two gas struts, bare in front: fat black cylinders, chrome rods, orange collars.
     for s in (-1, 1):
-        strut(p, HIP + V3((s * 4.7, -0.6, -1.0)), KNEE + V3((s * 4.7, -0.5, 1.6)), 0.85)
-    for t in (0.28, 0.62):
-        c = HIP.lerp(KNEE, t)
-        pipe(
-            p,
-            "Hardware",
-            [
-                c + V3((4.0, 0, 0)) + front * 1.4,
-                c + V3((2.8, 0, 0)) - front * 2.6,
-                c - front * 3.1,
-                c - V3((2.8, 0, 0)) + -front * 2.6,
-                c - V3((4.0, 0, 0)) + front * 1.4,
-            ],
-            0.55,
-            8,
-            5,
-        )
-        p.slab("Detail", face(c - front * 3.4, X, d, -front), box(-0.9, -0.7, 0.9, 0.7, 0.25), 0.5, 0.15)
-    # A battery pack behind, with cooling ribs and two hoses down to the knee.
-    pack = face(HIP.lerp(KNEE, 0.45) - front * 2.0, X, d, -front)
-    p.slab("Secondary", pack, box(-2.3, -3.4, 2.3, 3.0, 0.7), 1.6, 0.4)
-    for y in (-2.4, -1.2, 0.0, 1.2):
-        p.slab("Detail", pack @ Matrix.Translation((0, y, 1.45)), box(-1.6, -0.3, 1.6, 0.3, 0.15), 0.45, 0.12)
+        a = HIP.lerp(KNEE, 0.08) + front * 3.0 + V3((s * 2.3, 0, 0))
+        b = HIP.lerp(KNEE, 0.93) + front * 2.7 + V3((s * 2.3, 0, 0))
+        strut(p, a, b, 1.55)
+        for t in (0.2, 0.5):
+            c = a.lerp(b, t)
+            spun(p, "Primary", c - d * 0.55, c + d * 0.55, [(0, 1.55), (0.25, 1.95), (0.75, 1.95), (1, 1.55)], 18)
+        # A valve on each cylinder: a brass neck and a red hand wheel.
+        v = a.lerp(b, 0.34) + V3((s * 1.3, 0, 0))
+        tip = v + V3((s * 1.5, 0, 0)) + front * 0.6
+        pipe(p, "Gold", [v, tip], 0.42, 8, 1)
+        ring_ = [tip + V3((0, 0, 0)) + (d * math.cos(TAU * i / 12) + front * math.sin(TAU * i / 12)) * 1.0 for i in range(13)]
+        pipe(p, "Red", ring_, 0.25, 6, 1)
+        for i in (0, 3):
+            pipe(p, "Red", [ring_[i], ring_[i + 6]], 0.18, 6, 1)
+    # The manifold across the tops of the struts, with a gauge, and hoses around the frame to the knee.
+    top = face(HIP.lerp(KNEE, 0.1) + front * 4.4, X, -d, front)
+    plate(p, "Detail", top, box(-3.8, -0.9, 3.8, 0.9, 0.4), 0, 0.9)
+    gauge(p, top @ Matrix.Translation((0, 0, 1.0)), 1.1)
+    for x in (-3.0, 3.0):
+        p.bolt(top, x, 0, 1.0, 0.4, "Hardware")
     for s in (-1, 1):
         braid(
             p,
             [
-                HIP.lerp(KNEE, 0.6) - front * 3.0 + V3((s * 1.2, 0, 0)),
-                HIP.lerp(KNEE, 0.78) - front * 3.8 + V3((s * 2.0, 0, 0)),
-                KNEE + V3((s * 2.2, -0.6, 1.0)),
+                HIP.lerp(KNEE, 0.1) + front * 3.6 + V3((s * 3.6, 0, 0)),
+                HIP.lerp(KNEE, 0.5) - front * 3.4 + V3((s * 3.0, 0, 0)),
+                KNEE + V3((s * 2.6, -0.6, 1.6)),
             ],
-            0.33,
+            0.42,
             "Hardware",
             "Hardware",
         )
+        # The side flap: a shield-shaped plate that hangs from the hip, with a white stripe and a black edge.
+        f = face(HIP.lerp(KNEE, 0.28) + V3((s * 4.9, 0, 0)), front * s, -d, V3((s, 0, 0)))
+        outline = [(-3.0, 4.0), (3.0, 4.0), (3.4, 0.0), (1.4, -4.4), (0.0, -5.4), (-1.4, -4.4), (-3.4, 0.0)]
+        plate(p, "Primary", f, outline, -0.2, 0.75)
+        pipe(p, "Hardware", [f @ V3((x, y, 0.45)) for x, y in outline + outline[:1]], 0.3, 6, 1)
+        plate(p, "Accent", f, [(-3.1, 0.2), (3.1, 1.6), (3.0, 2.8), (-3.2, 1.4)], 0.5, 0.2, 0.05)
+        for x, y in ((-2.2, 3.1), (2.2, 3.1), (0, -3.8)):
+            p.bolt(f, x, y, 0.65, 0.42, "Detail")
+    # A cross brace at the back.
+    for t in (0.3, 0.7):
+        c = HIP.lerp(KNEE, t) - front * 2.2
+        pipe(p, "Detail", [c + V3((-3.4, 0, 0)), c + V3((3.4, 0, 0))], 0.45, 8, 1)
 
 
 def shin(p, visor):
+    """A riot shield worn on the shin: tall, rubber edged, with a large lit window behind a grille."""
     drum(p, KNEE, 4.3, 1.9)
     d, front = way(KNEE, ANKLE)
-    # The knee cup: a pointed orange cap behind the joint, the way a bird's knee points, with a chrome ridge.
     cup = [KNEE + V3((0, 0.0, 3.6)), KNEE + V3((0, -0.9, 1.2)), KNEE + V3((0, -0.3, -2.8))]
-    shell(p, "Primary", cup, [(2.0, 0.5), (3.7, 1.0), (2.5, 0.5)], (0, -1, 0), 0, 1, X)
+    shell(p, "Secondary", cup, [(2.0, 0.5), (3.4, 0.9), (2.3, 0.5)], (0, -1, 0), 0, 1, X)
     pipe(p, "Detail", [q + V3((0, -k, 0)) for q, k in zip(cup, (0.4, 0.95, 0.4))], 0.35, 8, 5)
-    # The bone and the shin guard: a broad orange plate with white bands and three ridges.
-    shell(
-        p,
-        "Secondary",
-        [KNEE.lerp(ANKLE, 0.04), KNEE.lerp(ANKLE, 0.5), KNEE.lerp(ANKLE, 0.93)],
-        [(2.4, 2.0), (2.2, 1.8), (1.7, 1.4)],
-        front,
-        0,
-        1,
-        X,
-    )
-    guard(p, KNEE, ANKLE, (0.27, 0.9), [(5.0, 1.6), (4.6, 2.0), (2.8, 1.1)], (1.8, 2.1, 1.5))
-    for t, half, f in ((0.5, 4.95, 2.25), (0.76, 3.95, 2.0)):
-        guard(p, KNEE, ANKLE, (t - 0.025, t + 0.025), [(half, 2.0), (half, 2.0), (half, 2.0)], (f, f, f), "Accent")
-    for x in (-2.0, 0, 2.0):
-        pipe(
-            p,
-            "Secondary",
-            [KNEE.lerp(ANKLE, t) + front * f + V3((x * w, 0, 0)) for t, f, w in ((0.34, 3.5, 1.1), (0.55, 4.0, 1.0), (0.84, 2.8, 0.6))],
-            0.4,
-            8,
-            5,
-        )
-    for t, x in ((0.33, 3.9), (0.62, 3.8), (0.85, 2.4)):
-        for s in (-1, 1):
-            c = KNEE.lerp(ANKLE, t) + V3((s * x, 0, 0)) + front * 2.9
-            spun(p, "Detail", c, c + front * 0.65, [(0, 0.45), (0.6, 0.4), (1, 0.18)], 10)
-    # The visor: a black housing with a chrome brow and a smoked slot across the top of the shin.
-    at = KNEE.lerp(ANKLE, 0.2) + front * 2.7
-    screen = face(at, X, -d, front)
-    p.slab("Hardware", screen, [(-5.4, -1.3), (5.4, -1.3), (5.7, 0.6), (4.6, 1.5), (-4.6, 1.5), (-5.7, 0.6)], 1.5, 0.3)
-    for y in (-1.25, 1.35):
-        pipe(p, "Detail", [screen @ V3((x, y, 1.45)) for x in (-5.0, 5.0)], 0.3, 8, 1)
-    for x in (-5.0, 5.0):
-        p.bolt(screen, x, 0.1, 1.5, 0.4, "Detail")
-    # The lens strip in the slot, with a brighter cell at each of the five places where the walking light stops.
-    spun(
-        visor, "Glow", screen @ V3((-4.2, 0.05, 1.5)), screen @ V3((4.2, 0.05, 1.5)), [(0, 0.15), (0.05, 0.36), (0.95, 0.36), (1, 0.15)], 12
-    )
-    for x in (-3, -1.5, 0, 1.5, 3):
-        spun(
-            visor,
-            "Glow",
-            screen @ V3((x - 0.45, 0.05, 1.6)),
-            screen @ V3((x + 0.45, 0.05, 1.6)),
-            [(0, 0.3), (0.2, 0.55), (0.8, 0.55), (1, 0.3)],
-            12,
-        )
+    bone = [KNEE.lerp(ANKLE, t) for t in (0.04, 0.5, 0.93)]
+    shell(p, "Secondary", bone, [(2.0, 1.6), (1.7, 1.4), (1.5, 1.2)], front, 0, 1, X)
+    # The shield: a flat middle and two wings bent back.
+    f = face(KNEE.lerp(ANKLE, 0.47) + front * 3.0, X, -d, front)
+    mid = [(-3.4, -9.2), (0, -10.6), (3.4, -9.2), (3.4, 10.0), (-3.4, 10.0)]
+    plate(p, "Primary", f, mid, -0.4, 0.9, 0.2)
+    for s in (-1, 1):
+        wing = f @ Matrix.Translation((s * 3.3, 0, 0.1)) @ Matrix.Rotation(s * 0.42, 4, "Y")
+        pts = [(0, -9.2), (s * 2.0, -7.4), (s * 2.55, 7.6), (s * 1.6, 9.6), (0, 10.0)]
+        plate(p, "Primary", wing, ccw(pts), -0.4, 0.8, 0.2)
+        edge = [wing @ V3((x, y, 0.3)) for x, y in [(s * 0.1, 10.1), (s * 1.6, 9.7), (s * 2.6, 7.6), (s * 2.05, -7.4), (s * 0.1, -9.3)]]
+        pipe(p, "Hardware", edge, 0.5, 8, 1)
+        for y in (-6.4, -1.4, 6.6):
+            p.bolt(wing, s * 1.55, y, 0.45, 0.45, "Detail")
+        # Scratches down to the bare steel.
+        for x, y, long, tilt in ((0.9, -3.8, 2.6, 0.7), (1.3, -4.8, 1.8, 0.7), (0.8, 4.0, 1.5, -0.5)):
+            mark = wing @ Matrix.Translation((s * x, y, 0.4)) @ Matrix.Rotation(s * tilt, 4, "Z")
+            p.slab("Detail", mark, box(-0.09, -long / 2, 0.09, long / 2), 0.1, 0.02)
+    pipe(p, "Hardware", [f @ V3((x, y, 0.3)) for x, y in ((-3.4, 10.1), (3.4, 10.1))], 0.5, 8, 1)
+    pipe(p, "Hardware", [f @ V3((x, y, 0.3)) for x, y in ((-3.4, -9.3), (0, -10.7), (3.4, -9.3))], 0.5, 8, 1)
+    # The window: a chrome frame, the lit pane in two halves of its own, and a grille of black bars.
+    win = f @ Matrix.Translation((0, 4.6, 0.5))
+    frame_ = [(-4.3, -2.9), (4.3, -2.9), (4.7, -2.0), (4.7, 2.6), (3.9, 3.4), (-3.9, 3.4), (-4.7, 2.6), (-4.7, -2.0)]
+    plate(p, "Hardware", win, frame_, -0.1, 0.45, 0.15)
+    visor.slab("Glow", win @ Matrix.Translation((0, 0, 0.3)), [(-3.9, -2.3), (3.9, -2.3), (3.9, 2.8), (-3.9, 2.8)], 0.35, 0.1)
+    pipe(p, "Detail", [win @ V3((x, y, 0.65)) for x, y in frame_ + frame_[:1]], 0.3, 6, 1)
+    for x in (-2.25, -0.75, 0.75, 2.25):
+        pipe(p, "Hardware", [win @ V3((x, y, 0.95)) for y in (-2.6, 3.1)], 0.17, 6, 1)
+    pipe(p, "Hardware", [win @ V3((x, 0.25, 1.05)) for x in (-4.3, 4.3)], 0.2, 6, 1)
+    for x, y in ((-4.0, -2.5), (4.0, -2.5), (-4.0, 3.0), (4.0, 3.0)):
+        p.bolt(win, x, y, 0.55, 0.38, "Detail")
+    # Below it: a slanted reflective band, then a vented grille.
+    plate(p, "Accent", f, [(-3.3, -0.9), (3.3, 0.1), (3.3, 1.2), (-3.3, 0.2)], 0.5, 0.18, 0.04)
+    plate(p, "Secondary", f, box(-2.5, -6.6, 2.5, -2.2, 0.6), 0.45, 0.4, 0.15)
+    for y in (-5.7, -4.4, -3.1):
+        plate(p, "Hardware", f, box(-1.9, y - 0.35, 1.9, y + 0.35, 0.3), 0.85, 0.2, 0.05)
+    for x in (-2.0, 2.0):
+        p.bolt(f, x, -7.8, 0.55, 0.45, "Detail")
     # Gas struts behind the shin: the tendons of the bird's leg, to a fork on the ankle.
     for s in (-1, 1):
         strut(p, KNEE + V3((s * 3.0, -0.6, -2.4)), ANKLE + V3((s * 3.0, -2.3, 1.4)), 0.95)

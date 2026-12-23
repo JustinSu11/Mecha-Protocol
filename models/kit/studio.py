@@ -143,6 +143,8 @@ def meshes_of(path):
         )
         if not extras.get("shadow", True):
             found[-1]["flat"] = True
+        if extras.get("clear"):
+            found[-1]["clear"] = extras["clear"]
         if len(colors) == len(points):
             # A color for each corner, as numbers in a list of the different ones.
             found[-1]["k"], found[-1]["kf"] = listed([colors[i] for i in faces])

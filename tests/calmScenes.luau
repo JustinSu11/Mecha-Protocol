@@ -125,6 +125,9 @@ prop.Name = "WarBanner"
 prop.PrimaryPart = piece("Root", prop, CFrame.new())
 piece("Cloth", prop, CFrame.new(0, 5, 0))
 prop.Parent = stage.models
+-- The world's ring has not fully reached this player yet, and its trail isn't there at all.
+local half = stage.new("Model")
+half.Name, half.Parent = "WorldRing", stage.models
 for _, scene in CalmScenes do
 	for _, name in { scene.ID, `{scene.ID}Full` } do
 		local model = stage.new("Model")
@@ -177,7 +180,7 @@ assert(not cannon.block:FindFirstChild("Showpiece"), "The effect stays on a part
 assert(cannon.joints.LawA.C0 == CFrame.new(0, 0, -3), "The law stays turned")
 assert(cannon.light.Color == Color3.fromRGB(100, 80, 40), "The glow stays dimmed")
 
--- The banners hang on the launcher, and a missing model breaks nothing.
+-- The banners hang on the launcher, and a model that is missing or not whole yet breaks nothing.
 local launcher = add("WarlordLauncher", 60)
 local world = add("ForbiddenSpiderLeg2", 70)
 stage.run(0.5)

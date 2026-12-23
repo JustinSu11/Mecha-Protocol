@@ -201,6 +201,8 @@ local function build(spec): Model
 		part.CFrame = CFrame.new(vector(mesh.p))
 		part.Color = Color3.fromHex(mesh.color)
 		part.Material = (Enum.Material :: any)[mesh.m]
+		-- How far one can see through it, from the CLEAR of its script.
+		part.Transparency = mesh.clear or 0
 		for _, bone in mesh.bones or {} do
 			-- The mesh follows the Bone of the same name inside it.
 			if not part:FindFirstChild(bone[1]) then

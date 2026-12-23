@@ -1,5 +1,5 @@
 --!strict
--- Keeps parts that would show as a plain block out of crates. It is off unless Workspace has the attribute
+-- Keeps parts that would show as a plain block out of crates and the Black Market. It is off unless Workspace has the attribute
 -- HoldPartsWithoutModel, so it can be switched in the place without new code. A part is back as soon as its model is.
 -- The server decides once when it starts, and the odds screen reads the same list, so both always match.
 local Grades = require("./Grades")

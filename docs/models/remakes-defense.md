@@ -79,6 +79,23 @@ Effects: `src/shared/RemakeBlinks.luau`
 | Pillar of Light, `GodBlink` | Column stones that float apart around a door of light | 8,987 / 47,782 |
 | Elsewhere, `ForbiddenBlink` | A hole into another place: inside a cracked ball of black armor lies a night sea with an island and a lighthouse, too far away to fit | 11,983 / 62,731 |
 
+## Legs
+
+Eight legs of the highest grades, made the same way. Effects: `src/shared/RemakeHighLegs.luau`
+
+| Part | Idea | Triangles |
+| --- | --- | --- |
+| Canyon Leaper, `ColossusReverseLeg` | A canyon of banded rock in iron straps, with a teal river that falls through it into a pool on the foot | 9,209 / 61,989 |
+| Tremor Talon, `CataclysmReverseLeg` | An earthquake drum with paper and pens over a cracked, glowing shin and three rock claws | 9,573 / 71,717 |
+| Raptor Leg, `ExtinctionReverseLeg` | The bones of a giant raptor in honey amber, with floating black and bronze armor | 9,041 / 74,500 |
+| Angel's Leap, `GodReverseLeg` | A white recurve bow, drawn to the knee, with feathered wings at the ankle | 9,292 / 49,470 |
+| Gravity's End, `ForbiddenReverseLeg` | Nothing joins thigh and shin but a black hole in the knee | 9,066 / 63,327 |
+| Fossil Fuel, `ExtinctionSkateLeg` | It rolls on a cut ammonite whose chambers hold glowing amber | 9,349 / 79,379 |
+| Winged Sandal, `GodSkateLeg` | A golden sandal with white wings on marble wheels, under a small temple that holds a bolt | 9,183 / 73,700 |
+| Forbidden Speed, `ForbiddenSkateLeg` | So fast that it runs beside itself: see-through magenta and cyan copies slip out in front and behind | 9,409 / 74,469 |
+
+A script can make a paint channel see-through with `CLEAR`, from 0 to 1. `ForbiddenSkateLeg` does.
+
 ## Different from the preview
 
 - To stay within 6 meshes, some parts share a paint channel between two kinds of material. The scripts say which in `MESHES`.

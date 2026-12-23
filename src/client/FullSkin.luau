@@ -15,7 +15,8 @@ export type Cover = { skin: Model, under: { [BasePart]: number }, over: { BasePa
 local function templateOf(id: string): Model?
 	local models = ReplicatedStorage:FindFirstChild("PartModels")
 	local found = models and models:FindFirstChild(id .. Upright.FULL)
-	return if found and found:IsA("Model") then found else nil
+	-- A model that is still on its way to this player can come before its middle does.
+	return if found and found:IsA("Model") and found.PrimaryPart then found else nil
 end
 
 -- Whether this is an arm on the left of a mech, which has a model of its own: `Left` comes after the name of the part.
