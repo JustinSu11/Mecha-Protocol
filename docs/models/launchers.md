@@ -26,7 +26,7 @@ Claude built these on 2026-12-22, three designs in each grade. They replace the 
 | [Powder Keg](launchers/SiegeLauncher.jpg), `SiegeLauncher` | Wide burst | None | A barrel shaped like a barrel. Thick steel staves and hoops, and a mouth as wide as the keg. | 13,695 |
 | [Steel Block](launchers/SiegeLauncher2.jpg), `SiegeLauncher2` | Wide burst | None | A square block of steel with a hole in it: the widest mouth of its rarity, held by four bolts as thick as an arm. | 9,690 |
 | [Three Rods](launchers/SiegeLauncher3.jpg), `SiegeLauncher3` | Wide burst | None | A heavy barrel on three recoil rods, with a muzzle brake as big as an engine block. | 12,519 |
-| [Warlord's Welcome](launchers/WarlordLauncher.jpg), `WarlordLauncher` | Launcher | Red Banner | A revolver bazooka. A long barrel with vent holes behind a thick mouth, and six fat grenades in an open cylinder. | 14,202 |
+| Warlord's Welcome, `WarlordLauncher` | Launcher | Red Banner | A short, wide barrel in red armor with a brass muzzle and four banners, [made from scratch](from-scratch.md). | 23,492 |
 | [Throne Bombard](launchers/WarlordLauncher2.jpg), `WarlordLauncher2` | Launcher | Blood Throne | A short bombard with an eight-sided mouth. A belt of grenades runs over its back and into the side. | 18,021 |
 | [Beast Drums](launchers/WarlordLauncher3.jpg), `WarlordLauncher3` | Launcher | Beastmaster | Two round magazines stand on both sides of one thick ribbed barrel with a cut-off mouth. | 15,342 |
 | [Eruptor](launchers/ColossusLauncher.jpg), `ColossusLauncher` | Rapid | Volcano | A cylinder with five huge grenades behind a short barrel with thick shoulders, like the top of a volcano. | 14,143 |

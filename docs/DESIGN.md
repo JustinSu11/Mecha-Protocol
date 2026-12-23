@@ -260,6 +260,8 @@ In the hangar, an orange plate at the top says what is happening and the time, w
 | The buttons at the left edge | See-through tabs with an orange icon and name, like the kinds in Robocraft's inventory. Leaving the mech is red. On a phone they fold into one hamburger button, which opens them as a grid with icons and names and has a red dot while something in it is new. Justin asked for that on 2026-12-21; the grid is Claude's choice. Leaving the mech stays outside it |
 | FIRE on a phone | A red disc of 84 pixels, nearly twice the other buttons, because a pilot holds it most (Fitts's law). Justin approved it on 2026-12-21. The weapon tiles sit to the left of the buttons |
 | The top of the hangar | An orange plate in the middle says what happens next, such as the next match. The level and the Scrap sit at the top right, with the Leaderboard button below. On a phone there is no room for them there, so they are lines under the orange plate |
+| On a controller | Opening a window selects a button in it. B goes back or closes it, the bumpers change the tab, and the right stick scrolls. On foot, left on the D-pad goes to the buttons at the left edge, and a line above them says so. Hints name the controller's own button. Justin asked for console players on 2026-12-22; these controls are Claude's choice |
+| On a TV | Everything on the screen is drawn bigger, 1.73 times at 1080p, so it shows as much as a small laptop does. Text of 15 pixels then is the 26 that [Microsoft asks for on a console](https://learn.microsoft.com/gaming/accessibility/xbox-accessibility-guidelines/101). Roblox tells a TV apart with [ViewportDisplaySize](https://create.roblox.com/docs/production/publishing/console-guidelines). The scale is Claude's choice |
 
 - **Every screen is designed first, in Figma or with the Claude design skill, then brought into the game.** Justin asked for this on 2026-12-20. The rule is in [AGENTS.md](../AGENTS.md#screens).
 - **Code for the layout, images for the art.** Justin chose this on 2026-12-20. Code builds the layout, the text and the numbers from one shared set of pieces, `src/client/ShopUi.luau`. The textured plates, frames and icons come out of the design as images. Until an image is uploaded and approved by Roblox, the plain coded plate shows in its place, so nothing waits for an asset.
@@ -645,25 +647,27 @@ Justin asked on 2026-12-18 for a build mode that works like Robocraft's: pick a 
 - **Removing a part leaves what it held in place.** A part that nothing joins to the rest of the mech any more turns red and stays, so a player can swap a cube in the middle without losing what is behind it. It joins again once parts lead back to the rest. The numbers on the screen leave loose parts out, the mech isn't ready while it has any, and saving takes them off after a question. Robocraft worked the same way: unconnected cubes stayed in the garage and came off after a warning on the way to a fight ([players on Steam](https://steamcommunity.com/app/301520/discussions/0/43099721556034236)). Justin asked on 2026-12-21 for build mode to work exactly like Robocraft's. The red color is Claude's choice.
 - Undo and redo cover every change: adding, removing, painting and copying a build from the archive. The last 100 changes are kept until the builder closes.
 
-| Action | Mouse and keyboard | Phone |
-| --- | --- | --- |
-| Add the picked part | Click | Tap to see it, tap the same spot again to add it |
-| Add a row | Hold the button and sweep the crosshair | Not on phones |
-| Parts out, or away | Q | PARTS |
-| Turn the part | Scroll or R | ROTATE |
-| Mirror on or off | M | MIRROR |
-| Move the mirror half a cell | [ and ] | Not on phones |
-| Remove a part | Right-click, or X and click | REMOVE, then tap |
-| Remove many parts | Hold the right button and sweep the crosshair | Not on phones |
-| Pick up the kind of part under the pointer | F or middle-click | Pick it in the list of parts |
-| Paint the whole mech | Right-click with PAINT | The button for every part under PAINT |
-| Undo and redo | Z and Y | UNDO and REDO |
-| Build, remove and paint tools | B, X and P | BUILD, REMOVE and PAINT |
-| Quick slots | 1 to 9 | Tap a slot |
-| Look around | Move the mouse, or drag while the parts are out | Drag |
-| Zoom | Scroll while the parts are out | Pinch |
-| Fly the camera | W A S D or the arrow keys, Shift for down, Space for up | Drag and pinch only |
-| Center the camera on the mech | H | CENTER |
+**On a controller** Justin picked "Like Robocraft on Xbox" on 2026-12-22: the right trigger places, the left one removes, the bumpers turn the part, the left stick flies, the right one looks, A and B go up and down, and Y brings out the parts with SAVE and EXIT. Robocraft Infinity did the triggers and A and B this way ([review](https://waytoomany.games/2018/04/15/review-robocraft-infinity-xbox-one/)), and one button took its mirror through the middle, half a cell over and off ([Xbox Wire](https://news.xbox.com/en-us/2018/01/22/robocraft-infinity-getting-started-preview-xbox-one-windows-10/)). The other buttons are Claude's choice. The list of keys at the left shows them all with the names on the player's own controller.
+
+| Action | Mouse and keyboard | Controller | Phone |
+| --- | --- | --- | --- |
+| Add the picked part | Click | Right trigger | Tap to see it, tap the same spot again to add it |
+| Add a row | Hold the button and sweep the crosshair | Hold it and sweep the crosshair | Not on phones |
+| Parts out, or away | Q | Y, and B | PARTS |
+| Turn the part | Scroll or R | The bumpers | ROTATE |
+| Mirror on or off | M | Up on the D-pad | MIRROR |
+| Move the mirror half a cell | [ and ] | Up on the D-pad again. Once more turns it off | Not on phones |
+| Remove a part | Right-click, or X and click | Left trigger | REMOVE, then tap |
+| Remove many parts | Hold the right button and sweep the crosshair | Hold it and sweep the crosshair | Not on phones |
+| Pick up the kind of part under the pointer | F or middle-click | X | Pick it in the list of parts |
+| Paint the whole mech | Right-click with PAINT | Left trigger with PAINT | The button for every part under PAINT |
+| Undo and redo | Z and Y | Down on the D-pad, and REDO | UNDO and REDO |
+| Build, remove and paint tools | B, X and P | Press the left stick for PAINT | BUILD, REMOVE and PAINT |
+| Quick slots | 1 to 9 | Left and right on the D-pad | Tap a slot |
+| Look around | Move the mouse, or drag while the parts are out | Right stick | Drag |
+| Zoom | Scroll while the parts are out | Fly closer | Pinch |
+| Fly the camera | W A S D or the arrow keys, Shift for down, Space for up | Left stick, A for up, B for down | Drag and pinch only |
+| Center the camera on the mech | H | Press the right stick | CENTER |
 
 **The screen**
 
@@ -1463,6 +1467,7 @@ Justin asked for this on 2026-12-22: "Design the parts with their vfx so I can s
 - The effect comes out of the model. Cover the glow, and the theme can still be read.
 - All of a part's effect colors come from one main color, so players can recolor it.
 - Two sets differ in how they move, not only in color. Parts of one set share the idea of their effect.
+- In the game, such a part plays its own effect instead of its set's. It needs no bones, so the closest 8 play at once, and 3 on a phone. [How they work](models/from-scratch.md#their-effects-in-the-game). The current parts get remade the same way: [remakes](models/remakes.md).
 - The shape stays readable on a mech full of rare parts.
 - The game version keeps to the limits on meshes, bones and particles in this chapter, and is compared with the approved preview from the same camera.
 
@@ -1491,6 +1496,7 @@ A few Forbidden parts are a scene of their own instead of a machine with an aura
 - **The fifth is [Unwritten](models/spellbook-pad.md),** the second Forbidden hover pad: an old spellbook that lies open on top of a ring of runes. One page turns by itself, and each pad has a rune circle of about its own size on the ground under it. Justin approved its preview and chose all of that on 2026-12-22, with no big circle under the mech and no loose pages. It joins the mech with its side instead of its top, because the mech would hide the book (Claude's choice, and Justin knows).
 - **The sixth is [Slow Burn](models/volcano-wheel.md),** the second Forbidden wheel: a tire of broken volcanic rock over molten lava, with a whirlpool of lava behind its spokes. Justin approved its preview. The arm that holds it doesn't roll.
 - **The seventh is [Dead Star](models/star-thruster.md),** the second Forbidden thruster: a dying star in a cage of plates, whose fire is drawn off into the nozzle. Justin approved its preview. It burns calmly all the time, and the flame of every thruster comes on top while its pilot boosts.
+- **The eighth is [the black hole railgun](models/black-hole-gun.md),** the Forbidden railgun of Event Horizon: a black hole in a broken ring of armor, with windows full of stars. Justin approved its preview. It replaces the older model of that part.
 - **A showpiece moves little, all the time.** Justin's words, 2026-12-22: the first films of the next ones were "cutscene quality", and they want "minimal movement/animation", like the dragon's breathing, the static and the slight floating of the boulders. So no story, no build-up and no burst (Claude's reading: this counts for every showpiece). The one exception is Justin's: a mirror shield that breaks apart when the shield breaks or goes down. Loose pieces, such as ice shards, stay in place and only float: Justin wants no swirling.
 - **It doesn't have to be a creature.** Justin said so on 2026-12-22.
 - **A showpiece may have bones,** so that it can move like something alive. Justin allowed it on 2026-12-22, only for showpieces that `.lune/meshBudget.luau` names. They still have at most 6 meshes.
@@ -1655,6 +1661,7 @@ There is no Doomsday guarantee for free crates since 2026-12-21: it counted the 
 - When the rolled part has a paid-only version, there is a 50% chance to get that version.
 - **Guarantee:** at least every 300th Kingpin Crate holds a Forbidden part. The odds stay the same until then, and the crate screen shows the counter and the rule before purchase.
 - The odds screen lists every item with its exact odds, including the three smaller parts.
+- **Parts without a model can be kept out of crates.** Claude's choice, 2026-12-22, off by default. With the attribute `HoldPartsWithoutModel` on Workspace, crates skip parts that would show as a plain block. The chance of each grade stays, and the other parts of that grade share theirs. The odds screen shows the new exact odds.
 - **Restricted players can't open paid crates.** They can buy parts up to grade 10 directly in the [Store](#store) instead. Grades 11 and 12 only reach them through Doomsday Crates and fusing.
 - There is no limit on how many paid crates a player can buy.
 - **They are sold in bundles of 1, 3 and 10,** with the bigger ones a little cheaper for each crate. Justin agreed to the bundles on 2026-12-20.
@@ -1946,7 +1953,7 @@ Justin agreed on 2026-12-20 to sell these for 100 Robux or less. The prices are 
 | Overtime | 49 | The normal match Scrap twice, for the next 5 fights that pay any |
 
 - **The starter pack holds nothing random.** Justin approved fixed contents on 2026-12-22. Roblox counts a pack with a crate in it as a [paid random item](https://devforum.roblox.com/t/clarifying-requirements-for-paid-random-items/4654622), which some players can't buy. The parts are Claude's choice: a second kind of gun and a pair of legs, both better than the starter mech's and all of them earnable.
-- It stands on top of the Packs page of the [Extras tab](screens/README.md#extras) with a picture and a count for everything in it, and on Featured, until the player has it.
+- It has a page of its own on the [Extras tab](screens/README.md#extras) with a picture and a count for everything in it, and on Featured, until the player has it.
 - **Overtime is the small item people can buy again.** Justin picked it on 2026-12-22 out of a [plan with pictures](screens/extras/small-pc.jpg). The details are Claude's choice, after Practical Basketball's "2X Coins (5 Games)", which cost 79 Robux that day. Buying it again adds 5 fights. It never doubles looted Scrap, and a fight that pays nothing uses none up. Next to a [server boost](#server-boosts) the two add up, so a fight pays three times the normal Scrap, not four. The results say how much came from it.
 - **The first kill banner is the Wreck banner, for 39 Robux.** Justin picked it on 2026-12-22 out of the same plan. When a mech is destroyed in a match, its pilot sees for 4 seconds who did it. If that player has the banner, their name stands on a red plate with striped ends. Everyone else's name stands on a plain plate ([both plates](screens/README.md#fight-hud-who-wrecked-you)). It shows on its own once bought. How it looks, the time and the plain plate for everyone are Claude's choice, after [Call of Duty's calling cards](https://callofduty.fandom.com/wiki/Calling_Card), which stand behind their owner's name. A bot's kill shows the plain plate.
 - **On the shop's Small items page** the palette and the finish cards show the next one the player doesn't have yet. That is Claude's choice, so the page stays at five cards.

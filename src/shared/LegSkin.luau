@@ -103,6 +103,11 @@ LegSkin.SHAPES = {
 -- Where the cuts go, as shares of the leg's height above its sole. A model can set its own with the number
 -- attributes `Knee` and `Ankle`.
 local KNEE, ANKLE = 0.5, 0.14
+-- The knee and the ankle of a model without a shape whose meshes say which piece they belong to, in studs above its middle.
+local JOINTS: { [string]: { knee: number, ankle: number } } = {
+	CataclysmSkateLeg = { knee = 2.4, ankle = -14.6 },
+	JunkSkateLeg = { knee = 2, ankle = -14 },
+}
 -- A cap this close to the middle of a joint, in studs, goes with the piece below it.
 local ON_JOINT = 0.05
 -- The size of the hidden part that carries a shin or a foot, in studs.
@@ -171,6 +176,17 @@ function LegSkin.split(block: BasePart, skin: Model, root: BasePart, job: string
 		knee = shape.knee.y
 		ankle = if shape.ankle then shape.ankle.y else ankle
 	end
+	local named = false
+	for _, item in skin:GetDescendants() do
+		named = named or (item:IsA("BasePart") and LegSkin.pieceOf(item.Name) ~= nil)
+	end
+	-- A part without its own model wears another one's and bends at that one's joints. The full model of a part has the
+	-- same joints as its plain one.
+	local whose = skin:GetAttribute("Model")
+	local joints = JOINTS[(string.gsub(if typeof(whose) == "string" then whose else block.Name, "Full$", ""))]
+	if not shape and named and joints then
+		knee, ankle = joints.knee, joints.ankle
+	end
 	local thigh: { BasePart }, shin: { BasePart }, foot: { BasePart } = {}, {}, {}
 	for _, item in skin:GetDescendants() do
 		if item:IsA("BasePart") and item ~= root then
@@ -179,7 +195,9 @@ function LegSkin.split(block: BasePart, skin: Model, root: BasePart, job: string
 				local piece = LegSkin.pieceOf(item.Name) or LegSkin.pieceAt(shape, at.X, at.Y, at.Z)
 				table.insert(if piece == "Foot" then foot elseif piece == "Shin" then shin else thigh, item)
 			else
-				table.insert(if at.Y < ankle then foot elseif at.Y < knee then shin else thigh, item)
+				local piece = LegSkin.pieceOf(item.Name)
+					or (if at.Y < ankle then "Foot" elseif at.Y < knee then "Shin" else "Thigh")
+				table.insert(if piece == "Foot" then foot elseif piece == "Shin" then shin else thigh, item)
 			end
 		end
 	end

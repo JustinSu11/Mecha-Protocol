@@ -26,12 +26,16 @@ export type Air = {
 	drag: number?,
 	pull: { number }?,
 	to: string?,
+	-- It starts this far around the spot, on all sides, and falls in.
+	falls: number?,
 	shines: boolean?,
+	-- It also covers what is behind it a little. Light that only adds up is gone in front of a bright sky.
+	covers: boolean?,
 	isOut: ((number) -> boolean)?,
 	light: boolean?,
 }
 -- A band of light from one spot to another. It leaves the first one along `out` and gets to the second one along `into`, and both
--- say in studs how far their pull reaches. Roblox's own soft dot lies on it `dots` times and runs along it `runs` times a second,
+-- say in studs how far their pull reaches. It is always on, or only while `isOut`. Roblox's own soft dot lies on it `dots` times and runs along it `runs` times a second,
 -- and with one dot that stays it is a soft streak. `wide` and `clear` are for its start and its end, and `shines` says how much it
 -- adds its light to what is behind it. Bands that follow each other look like one if their numbers match.
 export type Band = {
@@ -48,6 +52,7 @@ export type Band = {
 	bright: number,
 	shines: number,
 	on: string?,
+	isOut: ((number) -> boolean)?,
 	light: boolean?,
 }
 -- `beats` makes it follow the glow. With `to` it only shines toward that side of the part, in a cone
@@ -62,9 +67,46 @@ export type Lamp = {
 	to: string?,
 	wide: number?,
 }
+-- A ring of soft light around a spot, with `streaks` of light that go around it `turns` times a second. Below zero, they turn the
+-- way that most dust flies. Only one with `light` is on for a light showpiece.
+export type Ring = {
+	at: { number },
+	-- How far it leans around x and z.
+	lean: { number },
+	color: string,
+	radius: number,
+	wide: number,
+	streaks: number,
+	turns: number,
+	bright: number,
+	clear: number,
+	-- Lies in its own plane like a disc, instead of facing the camera.
+	flat: boolean?,
+	light: boolean?,
+}
+-- A soft line of light that fades from its start to its end. Its `streaks` run to its end, `speed` studs a second.
+export type Line = {
+	from: { number },
+	to: { number },
+	color: string,
+	wide: number,
+	bright: number,
+	clear: { number },
+	streaks: number,
+	speed: number,
+	-- How wide it is where it ends, if not the same.
+	spreads: number?,
+	-- Dot is a thin streak, and Puff is soft and wide.
+	picture: string?,
+	light: boolean?,
+}
 -- A flat model that lies on the ground under the part, from PartModels. It fades out up to `reach` studs below, and turns `spin`
 -- radians a second. Its Glow has the color `core`.
 export type Ground = { model: string, reach: number, spin: number, falls: string? }
+-- Another model from PartModels that hangs on a bone, turned by `lean` around x, y and z. It wears the paint of the part.
+export type Prop = { model: string, at: { number }, lean: { number }, on: string }
+-- A ball of clear glass around a spot.
+export type Glass = { at: { number }, radius: number, color: string, clear: number }
 export type Scene = {
 	ID: string,
 	-- Everything starts over after this long.
@@ -81,10 +123,23 @@ export type Scene = {
 	move: (string, number, number) -> (number, number, number, number, number, number),
 	-- How brightly it glows, around 1.
 	glow: (number, number) -> number,
+	-- A color that the glowing meshes are multiplied by, so that the other color of their points goes dark, such as
+	-- the two halves of a light bar.
+	tint: ((number) -> { number })?,
 	air: { Air },
 	bands: { Band }?,
 	lamps: { Lamp },
+	rings: { Ring }?,
+	lines: { Line }?,
 	ground: Ground?,
+	-- Every mech carries the whole model already, so no full one with bones goes over it. Such a scene costs much less.
+	plain: boolean?,
+	-- The meshes of a plain model that a bone moves, by name, such as `Body_Glow.LawA`.
+	meshes: { [string]: string }?,
+	-- The part of a leg that carries the effect, such as `Shin`. Without one, it hangs on the thigh.
+	hangs: string?,
+	props: { Prop }?,
+	glass: Glass?,
 	-- The model rolls, and the effect doesn't roll with it.
 	rolls: boolean?,
 }

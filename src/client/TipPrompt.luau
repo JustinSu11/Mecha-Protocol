@@ -9,6 +9,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local MechDrive = require(Shared:WaitForChild("MechDrive"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local TipPrompt = {}
 
@@ -22,6 +23,7 @@ function TipPrompt.start()
 	local player = Players.LocalPlayer
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = "TipPrompt"
 	gui.ResetOnSpawn = false
 	local panel = Instance.new("Frame")
@@ -78,11 +80,11 @@ function TipPrompt.start()
 		if typeof(left) ~= "number" then
 			return
 		end
-		local small = gui.AbsoluteSize.Y < PHONE_HEIGHT
+		local small = TvScale.size(gui).Y < PHONE_HEIGHT
 		local size = if small then PHONE_SIZE else PC_SIZE
 		panel.Size = UDim2.fromOffset(size.X, size.Y)
 		panel.Position = if small
-			then UDim2.fromOffset(gui.AbsoluteSize.X / 2, PHONE_TOP)
+			then UDim2.fromOffset(TvScale.size(gui).X / 2, PHONE_TOP)
 			else UDim2.fromScale(0.5, PC_AT)
 		title.TextSize = if small then 17 else 26
 		local ready = left <= 0

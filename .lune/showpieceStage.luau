@@ -49,8 +49,15 @@ local function thing(class: string): any
 	end
 	function methods.Clone()
 		local made = thing(class)
-		made.Name = self.Name
+		made.Name, made.Color, made.CFrame = self.Name, self.Color, self.CFrame
 		made.Size = self.Size
+		for _, child in self.children do
+			local copy = child:Clone()
+			copy.Parent = made
+			if child == self.PrimaryPart then
+				made.PrimaryPart = copy
+			end
+		end
 		return made
 	end
 	function methods.Emit(_, count)
@@ -227,10 +234,12 @@ function ShowpieceStage.new()
 	-- The full models with bones, which tests/showpieces.luau tests. Each only exists while its part moves.
 	local bonesOf: { [string]: { string } } = {}
 	stage.new = thing
+	-- The blocks that got finer meshes.
+	stage.laid = {} :: { [any]: boolean }
 	stage.crack = roblox.Color3.fromRGB(12, 34, 56)
 	modules.FullSkin = {
 		has = function(id: string)
-			return stage.isInPlace and bonesOf[id] ~= nil
+			return stage.isInPlace and (bonesOf[id] ~= nil or stage.models:FindFirstChild(`{id}Full`) ~= nil)
 		end,
 		put = function(block)
 			local full = thing("Model")
@@ -242,15 +251,26 @@ function ShowpieceStage.new()
 			glow.Name, cracks.Name, cracks.Color = "Glow", "Cracks", stage.crack
 			cracks.Parent, glow.Parent = glow, full
 			full.Name, full.Parent = "FullSkin", block
-			return { skin = full, under = {} }
+			return { skin = full, under = {}, over = {} }
+		end,
+		-- Only counts, because tests/showpieces.luau tests the finer meshes.
+		lay = function(block, skin)
+			stage.laid[block] = true
+			return { skin = skin, under = {}, over = {} }
 		end,
 		take = function(cover)
-			cover.skin:Destroy()
+			if cover.skin.Name == "FullSkin" then
+				cover.skin:Destroy()
+			end
+			table.clear(stage.laid)
 		end,
 	}
+	-- The parts in these tests aren't painted.
+	modules.FullSkin.paintLike = function() end
 	modules.Showpieces = stage.load("Showpieces")
 
-	-- A mech with only this part on it, whose full model has these bones and something that glows.
+	-- A mech with only this part on it, whose full model has these bones and something that glows. Without bones, the full model has
+	-- to be in `stage.models`.
 	function stage.add(id: string, x: number, bones: { string })
 		local mech, block, skin = thing("Model"), thing("Part"), thing("Model")
 		block.Name, block.Position, block.CFrame = id, Vector3.new(x, 0, 0), CFrame.new(x, 0, 0)
@@ -258,7 +278,7 @@ function ShowpieceStage.new()
 		skin.Name, skin.PrimaryPart = "Skin", thing("Part")
 		skin.PrimaryPart.Name, skin.PrimaryPart.CFrame, skin.PrimaryPart.Parent = "Root", block.CFrame, skin
 		block.LocalTransparencyModifier = 0
-		bonesOf[id] = bones
+		bonesOf[id] = if #bones > 0 then bones else nil
 		skin.Parent, block.Parent, mech.Parent = block, mech, mechs
 		return { mech = mech, block = block, skin = skin }
 	end

@@ -279,8 +279,16 @@ function Rails.start()
 					stop(block)
 					continue
 				end
+				-- A gun in the way of the aim turns see-through (src/client/ClearAim.luau), and its current with it.
+				local hidden = current.holder.LocalTransparencyModifier
 				for _, arc in current.arcs do
 					jump(arc)
+					for _, spot in arc.spots do
+						local piece = spot:FindFirstChildWhichIsA("Beam")
+						if piece then
+							piece.LocalTransparencyModifier = hidden
+						end
+					end
 				end
 			end
 		end

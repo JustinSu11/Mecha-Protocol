@@ -1,6 +1,6 @@
 --!strict
--- The shop's Extras tab, in three pages: small items with the server boosts, packs with the starter pack on top until it
--- is bought, and the mech looks with the limited palettes. Each look has a page of its own. Built to the frames in
+-- The shop's Extras tab, in five pages: the starter pack until it is bought, small items, packs, the mech looks
+-- with the limited palettes, and the server boosts. Each look has a page of its own. Built to the frames in
 -- docs/screens/extras.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -26,9 +26,11 @@ local MechLooks = require(script.Parent:WaitForChild("MechLooks"))
 local OfferArt = require(script.Parent:WaitForChild("OfferArt"))
 local OfferCard = require(script.Parent:WaitForChild("OfferCard"))
 local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local StarterCard = require(script.Parent:WaitForChild("StarterCard"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local ExtrasScreen = {}
 
@@ -37,19 +39,22 @@ local REFRESH_EVERY = 0.2
 local FEW = 50
 local INK = Color3.fromHex("#07090c")
 -- The pages, and what the line beside their tabs says.
-local PAGES = { "Small items", "Packs", "Looks" }
+local STARTER = "Starter"
+local PAGES = { STARTER, "Small items", "Packs", "Looks", "Boosts" }
 local NOTES: { [string]: string } = {
+	[STARTER] = "Once for each pilot",
 	["Small items"] = "Yours for good, except Overtime",
 	Packs = "You see everything you get",
 	Looks = "For every mech you build",
+	Boosts = "For everyone here",
 }
 local PACK_TINTS: { [string]: OfferCard.Tint } =
 	{ Welder = "Teal", SeasonStart = "Blue", Looks = "Red", WholeSeason = "Gold" }
 local PACK_LINES: { [string]: string } = {
 	Welder = "2 palettes and 1 finish\n1 mech slot\n2 Overtimes",
 	SeasonStart = `Season pass\n{Packs.SEASON_START_LEVELS} levels right away\nPlay for the rest`,
-	Looks = "Overgrown\nBlueprint\nFor every mech you build",
-	WholeSeason = "Season pass\nAll levels right away\nEvery reward on both rows",
+	Looks = "Overgrown\nBlueprint\nFor all your mechs",
+	WholeSeason = "Season pass\nAll levels right away\nAll rewards, both rows",
 }
 -- The two looks on the pack's card: where each mech stands, and its size.
 local LOOK_PLACES = { UDim2.fromScale(0.34, 0.36), UDim2.fromScale(0.66, 0.62) }
@@ -59,7 +64,7 @@ local SQUARE = 0.04
 -- How far the "2x" of a boost grows when it beats.
 local BOOST_BEAT = 1.13
 -- From this width there is room for the line beside the tabs, in pixels.
-local NOTE_FROM = 640
+local NOTE_FROM = 720
 local BOOST_TINTS: { [ServerBoost.Kind]: OfferCard.Tint } = { Scrap = "Gold", XP = "Blue" }
 
 -- A row of cards that breaks into more rows on a narrow screen.
@@ -69,7 +74,6 @@ local function addRow(panel: Instance, order: number): Frame
 	row.LayoutOrder = order
 	row.Parent = panel
 	local grid = Instance.new("UIGridLayout")
-	grid.CellPadding = UDim2.fromOffset(OfferFit.GAP, OfferFit.GAP)
 	grid.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	grid.SortOrder = Enum.SortOrder.LayoutOrder
 	grid.Parent = row
@@ -77,16 +81,18 @@ local function addRow(panel: Instance, order: number): Frame
 end
 
 -- Fits the cards and the title above them into the `visible` height of the list, so the prices show without scrolling.
-local function fitRow(row: Frame, count: number, visible: number)
+local function fitRow(row: Frame, count: number, visible: number, hasHeading: boolean)
 	local grid = row:FindFirstChildOfClass("UIGridLayout")
 	if not grid then
 		return
 	end
-	local columns, width, height = OfferFit.cards({ width = row.AbsoluteSize.X, height = visible }, count)
+	local columns, width, height, gap =
+		OfferFit.cards({ width = TvScale.size(row).X, height = visible }, count, hasHeading)
 	grid.CellSize = UDim2.fromOffset(width, height)
+	grid.CellPadding = UDim2.fromOffset(gap, gap)
 	grid.FillDirectionMaxCells = columns
 	local rows = math.ceil(count / columns)
-	row.Size = UDim2.new(1, 0, 0, rows * (height + OfferFit.GAP))
+	row.Size = UDim2.new(1, 0, 0, rows * (height + gap))
 end
 
 type Sheet = { card: OfferCard.Offer, scale: UIScale, swatches: { Frame }, colors: { Color3 } }
@@ -219,7 +225,7 @@ function ExtrasScreen.start()
 		ask("Look", id)
 	end)
 	-- The page whose cards show, unless a look's own page covers them.
-	local at = PAGES[1]
+	local at = "Small items"
 	local function isAt(name: string): () -> boolean
 		return function()
 			return menu.isShown() and page.look() == nil and at == name
@@ -251,7 +257,7 @@ function ExtrasScreen.start()
 	end
 
 	local starterTitle = Ui.section(panel, "Starter pack: once for each pilot", 1)
-	local starterRow, starter = StarterCard.create(panel, 2, isAt("Packs"))
+	local starterRow, starter = StarterCard.create(panel, 2, isAt(STARTER))
 	starter.button.Activated:Connect(function()
 		ask("StarterPack", "")
 	end)
@@ -407,7 +413,7 @@ function ExtrasScreen.start()
 			ask("ServerBoost", kind)
 		end)
 	end
-	animateStamps(boostRow, panel, stamps, "Boosts", isAt("Small items"))
+	animateStamps(boostRow, panel, stamps, "Boosts", isAt("Boosts"))
 
 	local paletteTitle = Ui.section(
 		panel,
@@ -548,20 +554,23 @@ function ExtrasScreen.start()
 			local now = os.time()
 			local hasPack = has("StarterPack")
 			local home = page.look() == nil
-			local isSmall, isPacks, isLooks =
-				home and at == "Small items", home and at == "Packs", home and at == "Looks"
+			if hasPack and at == STARTER then
+				at = "Small items"
+			end
+			tabs[STARTER].Visible = not hasPack
+			local isStarter, isLooks, isBoosts = home and at == STARTER, home and at == "Looks", home and at == "Boosts"
 			for name, tab in tabs do
 				Ui.pickTab(tab, name == at)
 			end
 			note.Text = NOTES[at]
 			-- On an upright phone the tabs need the whole width.
-			note.Visible = home and menu.window.body.AbsoluteSize.X >= NOTE_FROM
-			starterTitle.Visible = isPacks and not hasPack
-			starterRow.Visible = isPacks and not hasPack
-			packRow.Visible = isPacks
-			for _, item in { smallRow, boostTitle, boostRow } :: { GuiObject } do
-				item.Visible = isSmall
-			end
+			note.Visible = home and TvScale.size(menu.window.body).X >= NOTE_FROM
+			-- In a low list the card says it itself, so its price stays in view.
+			starterTitle.Visible = isStarter and not OfferFit.isLow(panel.AbsoluteWindowSize.Y / TvScale.now())
+			starterRow.Visible = isStarter
+			packRow.Visible = home and at == "Packs"
+			smallRow.Visible = home and at == "Small items"
+			boostTitle.Visible, boostRow.Visible = isBoosts, isBoosts
 			paletteTitle.Visible, paletteRow.Visible = isLooks, isLooks
 			showSmall()
 			showPacks(now)
@@ -579,7 +588,7 @@ function ExtrasScreen.start()
 			end
 			lookTitle.Visible = isLooks and ready > 0
 			lookRow.Visible = isLooks and ready > 0
-			fitRow(lookRow, ready, panel.AbsoluteWindowSize.Y)
+			fitRow(lookRow, ready, panel.AbsoluteWindowSize.Y / TvScale.now(), true)
 			local open = page.look()
 			page.refresh(if open then priceOf("Look", open.id) else nil)
 			menu.close.Text = if home then "CLOSE" else "BACK"
@@ -620,17 +629,18 @@ function ExtrasScreen.start()
 					)
 				end
 			end
-			fitRow(smallRow, #smallStamps, panel.AbsoluteWindowSize.Y)
-			fitRow(packRow, countPacks(), panel.AbsoluteWindowSize.Y)
-			fitRow(boostRow, #ServerBoost.KINDS, panel.AbsoluteWindowSize.Y)
-			fitRow(paletteRow, #limited, panel.AbsoluteWindowSize.Y)
+			local visible = panel.AbsoluteWindowSize.Y / TvScale.now()
+			fitRow(smallRow, #smallStamps, visible, false)
+			fitRow(packRow, countPacks(), visible, false)
+			fitRow(boostRow, #ServerBoost.KINDS, visible, true)
+			fitRow(paletteRow, #limited, visible, true)
 		end
 		menu.update(true, true)
 	end
 
 	-- The cards show the player's own mech, as it is now.
 	local function loadStages()
-		if at == "Small items" then
+		if at ~= "Packs" and at ~= "Looks" then
 			return
 		end
 		local shown = at
@@ -660,9 +670,9 @@ function ExtrasScreen.start()
 	HangarMenu.addTab(menu, "Extras", function()
 		menu.show()
 		-- The starter pack is the best offer until the player has it.
-		go(if has("StarterPack") then "Small items" else "Packs")
+		go(if has("StarterPack") then "Small items" else STARTER)
 	end)
-	menu.close.Activated:Connect(function()
+	Pad.onBack(menu.close, function()
 		if page.look() then
 			page.open(nil)
 			refresh()

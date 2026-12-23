@@ -18,6 +18,7 @@ local OfferCard = require(script.Parent:WaitForChild("OfferCard"))
 local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local StarterCard = {}
 
@@ -98,7 +99,7 @@ local function addBox(row: Frame, order: number, share: number, text: string): I
 	name.TextScaled = true
 	name.ZIndex = NAME_LAYER
 	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = 20
+	TvScale.limit(limit, 20)
 	limit.Parent = name
 	return { box = box, art = art, scale = OfferMotion.scale(art), rays = OfferMotion.scale(rays) }
 end
@@ -230,7 +231,6 @@ function StarterCard.create(panel: ScrollingFrame, order: number, isShown: () ->
 	row.Parent = panel
 	local card = OfferCard.create(row, 1)
 	card.paint("Gold")
-	card.name.Text = "STARTER PACK"
 	-- Four pictures take the place of the one an offer usually has.
 	card.view.Visible = false
 	card.rays:Destroy()
@@ -274,7 +274,9 @@ function StarterCard.create(panel: ScrollingFrame, order: number, isShown: () ->
 	end
 
 	local function fit()
-		local width, height = OfferFit.wide({ width = row.AbsoluteSize.X, height = panel.AbsoluteWindowSize.Y })
+		local visible = panel.AbsoluteWindowSize.Y / TvScale.now()
+		local width, height = OfferFit.wide({ width = TvScale.size(row).X, height = visible })
+		card.name.Text = if OfferFit.isLow(visible) then "STARTER PACK: ONCE FOR EACH PILOT" else "STARTER PACK"
 		card.button.Size = UDim2.fromOffset(width, height)
 		row.Size = UDim2.new(1, 0, 0, height)
 	end

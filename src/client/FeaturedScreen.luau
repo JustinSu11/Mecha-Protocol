@@ -19,15 +19,20 @@ local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local MarketScreen = require(script.Parent:WaitForChild("MarketScreen"))
 local OfferCard = require(script.Parent:WaitForChild("OfferCard"))
 local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local FeaturedScreen = {}
 
 local REFRESH_EVERY = 0.2
 -- How many smaller cards sit beside the big one: the next deals, and one for crates. Until a player has the starter pack,
 -- it takes the place of the last deal.
+-- The deal's clock with its words and alone, in pixels.
+local TIMER_WIDTH, CLOCK_WIDTH = 200, 110
+local BUY_WIDTH, CRATES_WIDTH = 84, 150
 local SIDE_CARDS = 4
 -- From this width the big card and the small ones sit side by side. Below it they stack.
 local SIDE_BY_SIDE = 720
@@ -112,7 +117,7 @@ function FeaturedScreen.start()
 	heroName.TextScaled = true
 	heroName.LayoutOrder = 1
 	local nameLimit = Instance.new("UITextSizeConstraint")
-	nameLimit.MaxTextSize = 44
+	TvScale.limit(nameLimit, 44)
 	nameLimit.Parent = heroName
 	local heroLine = Ui.label(words, "", 16)
 	heroLine.Size = UDim2.new(1, 0, 0, 20)
@@ -131,13 +136,14 @@ function FeaturedScreen.start()
 	local actionRow = Ui.list(actions, 10, true)
 	actionRow.VerticalAlignment = Enum.VerticalAlignment.Center
 	local heroButton = Ui.button(actions, "", 1)
-	heroButton.AutomaticSize = Enum.AutomaticSize.X
 	heroButton.TextWrapped = false
-	Ui.pad(heroButton, 18, 0)
 	-- Scarcity: when the deal runs out.
 	local timer = Ui.label(actions, "", 16, Ui.fonts.number)
-	timer.AutomaticSize = Enum.AutomaticSize.X
-	timer.Size = UDim2.fromOffset(0, 40)
+	timer.TextScaled = true
+	timer.TextXAlignment = Enum.TextXAlignment.Center
+	local timerLimit = Instance.new("UITextSizeConstraint")
+	TvScale.limit(timerLimit, 16)
+	timerLimit.Parent = timer
 	timer.BackgroundTransparency = 0
 	timer.BackgroundColor3 = Ui.colors.well
 	timer.TextColor3 = Ui.colors.rust
@@ -170,8 +176,8 @@ function FeaturedScreen.start()
 	end
 
 	local function place()
-		local width = panel.AbsoluteSize.X - 28
-		local visible = panel.AbsoluteSize.Y - 28
+		local width = TvScale.size(panel).X - 28
+		local visible = TvScale.size(panel).Y - 28
 		local isShort = visible < SHORT
 		local isWide = width >= (if isShort then SHORT_SIDE_BY_SIDE else SIDE_BY_SIDE)
 		local sideHeight = 2 * CARD_HEIGHT + GAP
@@ -187,7 +193,7 @@ function FeaturedScreen.start()
 		heroName.Size = if isShort then UDim2.new(0.6, 0, 0, 30) else UDim2.new(1, 0, 0, 44)
 		local button = if isShort then 44 else 56
 		actions.Size = UDim2.new(1, 0, 0, button)
-		heroButton.Size = UDim2.fromOffset(0, button)
+		heroButton.Size = UDim2.fromOffset(heroButton.Size.X.Offset, button)
 		heroButton.TextSize = if isShort then 18 else 22
 		if isWide then
 			top.Size = UDim2.new(1, 0, 0, sideHeight)
@@ -204,6 +210,19 @@ function FeaturedScreen.start()
 	end
 	panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
 	place()
+
+	-- Its width is set, because a buy button that sizes itself to its text grows with its plate on a TV.
+	local function setHero(text: string, width: number)
+		heroButton.Text = text
+		heroButton.Size = UDim2.fromOffset(width, heroButton.Size.Y.Offset)
+	end
+	-- In a narrow card only the time fits beside the button.
+	local function showClock(lead: string, clock: string)
+		local room = TvScale.size(actions).X - heroButton.Size.X.Offset - 10
+		local isFull = room >= TIMER_WIDTH
+		timer.Size = UDim2.fromOffset(if isFull then TIMER_WIDTH else CLOCK_WIDTH, 40)
+		timer.Text = `{if isFull then lead .. " " else ""}<font color="#eef1f5">{clock}</font>`
+	end
 
 	local best: BlackMarket.Offer? = nil
 	local function crateCount(): number
@@ -238,9 +257,9 @@ function FeaturedScreen.start()
 			heroName.Text = part.name
 			heroLine.Text = PartInfo.short(deal.id)
 			heroPrice.Text = `<s>{UiText.number(deal.normal)}</s>  {UiText.number(deal.price)} SCRAP`
-			heroButton.Text = "Buy"
+			setHero("Buy", BUY_WIDTH)
 			Ui.tintBuy(heroButton, deal.price)
-			timer.Text = `Ends in <font color="#eef1f5">{clock}</font>`
+			showClock("Ends in", clock)
 			heroView.Visible, rays.Visible = true, true
 			if shows then
 				PartPreview.part(heroView, deal.id)
@@ -251,9 +270,9 @@ function FeaturedScreen.start()
 			heroName.Text = if #offers > 0 then "You bought every deal" else "Loading deals"
 			heroLine.Text = "New stock comes every day."
 			heroPrice.Text = ""
-			heroButton.Text = "See crates"
+			setHero("See crates", CRATES_WIDTH)
 			Ui.tint(heroButton, "Plain")
-			timer.Text = `New stock in <font color="#eef1f5">{clock}</font>`
+			showClock("New stock in", clock)
 			heroView.Visible, rays.Visible = false, false
 		end
 		-- The next deals, then crates.
@@ -344,7 +363,7 @@ function FeaturedScreen.start()
 		menu.show()
 		refresh()
 	end)
-	menu.close.Activated:Connect(function()
+	Pad.onBack(menu.close, function()
 		menu.hide()
 	end)
 	-- The deal starts as a dark shape, lights up and keeps swinging. Everything around it takes short turns.
