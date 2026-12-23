@@ -109,6 +109,23 @@ storm.lamps = { { at = { 4.4, 0, 0.5 }, color = "pale", reach = 10, bright = 2.5
 -- shows at its own times, ten steps a second.
 local flashes: { ShowpieceKit.Band } = {}
 storm.bands = flashes
+-- The dark middle of the storm. The clouds alone are too thin to see by day, so this wide band fills the glass behind the bolts.
+table.insert(flashes, {
+	name = "Dark",
+	color = "night",
+	from = { 0, 0, -3.6 },
+	to = { 0, 0, 4.6 },
+	out = { 0, 0, 2.8 },
+	into = { 0, 0, 2.8 },
+	wide = { 4.8, 4.8 },
+	clear = { 0.25, 0.25 },
+	dots = 1,
+	runs = 0,
+	solid = true,
+	bright = 1,
+	shines = 0,
+	light = true,
+})
 for i, bolt in
 	{
 		{ { 2.5, 1, -3.4 }, { 2.8, 0.1, -2 }, { 2.6, 0.7, -0.9 }, { 2.9, -0.5, 0.4 }, { 2.5, -0.2, 1.8 } },
