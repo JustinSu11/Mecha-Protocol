@@ -86,6 +86,30 @@ for at, plant in light do
 		"the light version isn't a part of the full one"
 	)
 end
+-- Danny's agent asked on 2026-12-23 for flowers at the end of the front trail from far away: the nose was bare. This tower
+-- stands behind a long, low nose, and the thick of the drift is on the tower.
+local nose: { Cell }, noseTaken: { [string]: boolean } = {}, {}
+for x = -1, 0 do
+	for y = 0, 2 do
+		for z = if y == 2 then 1 else -4, 3 do
+			table.insert(nose, { x = x, y = y, z = z })
+			noseTaken[key(x, y, z)] = true
+		end
+	end
+end
+local grown, farthest = Looks.plants(nose, {}, noseTaken, math.huge), math.huge
+for _, plant in grown do
+	if plant.piece == "Edge" and plant.face == 5 then
+		farthest = math.min(farthest, plant.cell.z)
+	end
+end
+assert(farthest < 1, "this body doesn't test the nose")
+local first = Looks.plants(nose, {}, noseTaken, 4)
+local hasNose = false
+for _, plant in first do
+	hasNose = hasNose or (plant.piece == "Edge" and plant.face == 5 and plant.cell.z == farthest)
+end
+assert(hasNose, "no flowers at the front from far away")
 assert(#Looks.plants({}, {}, {}, Looks.MOST) == 0, "plants on a mech without cubes")
 local onSlopes = 0
 for _, plant in plants do

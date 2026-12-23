@@ -737,7 +737,7 @@ local function runBelt(block: BasePart, gone: number)
 end
 
 -- Rolls the marked wheels of a track as far as the ground under it went along it, and its belt with them, and spins the
--- marked fans of a hover pad by `whirl` radians. `went` is how far the mech itself went, seen from itself. The joints are made by `PartBlock`, and a model without marked pieces has none.
+-- marked fans of a hover pad or the rotor of a drone by `whirl` radians. `went` is how far the mech itself went, seen from itself. The joints are made by `PartBlock`, and a model without marked pieces has none.
 local function spin(pace: Pace, root: BasePart, block: BasePart, job: string, went: Vector3, seconds: number)
 	local isTrack = job == "Track"
 	local name = if isTrack then "Roller" else "Fan"
@@ -773,6 +773,15 @@ local function spin(pace: Pace, root: BasePart, block: BasePart, job: string, we
 		end
 		index += 1
 		link = block:FindFirstChild(`{name}{index}`)
+	end
+end
+
+-- The rotors of drones keep turning on a mech that stands still, because a drone never lands.
+local function spinRotors(pace: Pace, root: BasePart, mech: Model, seconds: number)
+	for _, block in WorkingParts.of(mech) do
+		if Parts.jobs[block.Name] == "Drone" and block:IsA("BasePart") then
+			spin(pace, root, block, "Drone", Vector3.zero, seconds)
+		end
 	end
 end
 
@@ -900,6 +909,8 @@ local function step(mech: Model, root: BasePart, seconds: number)
 		pace.at = root.Position
 		return
 	end
+	pace.whirl = (pace.whirl + FAN_IDLE * seconds) % (2 * math.pi)
+	spinRotors(pace, root, mech, seconds)
 	local jump = root.Position - pace.at
 	local moved = jump * Vector3.new(1, 0, 1)
 	pace.at = root.Position
@@ -940,7 +951,7 @@ local function step(mech: Model, root: BasePart, seconds: number)
 	local tight = math.huge
 	-- A mech that has almost stopped has its feet back where they rest.
 	local fanned = pace.step * math.min((pace.drive.Magnitude + math.abs(pace.turn) * pace.span) / SHUFFLE, 1)
-	pace.whirl = (pace.whirl + (FAN_IDLE + speed * FAN_PER_SPEED) * seconds) % (2 * math.pi)
+	pace.whirl = (pace.whirl + speed * FAN_PER_SPEED * seconds) % (2 * math.pi)
 	pace.level, pace.least = true, math.huge
 	pace.stood, pace.found = pace.found, false
 	local grounded = isGrounded(mech, root, pace, isOwn, seconds)

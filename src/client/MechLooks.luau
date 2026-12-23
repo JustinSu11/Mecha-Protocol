@@ -224,14 +224,17 @@ local function addFlies(mech: Model, root: BasePart): Part?
 	return box
 end
 
--- The plants of Overgrown, and the lit hearts of their flowers if the mech is close by.
+-- The plants of Overgrown, and the lit hearts of their flowers. From far away only the flowers at the front have those.
 local function plantItems(body: Body, isFull: boolean): { Item }
 	local items: { Item } = {}
-	for _, plant in Looks.plants(body.cubes, body.slopes, body.taken, if isFull then Looks.MOST else Looks.MOST_LIGHT) do
-		local at, scale = placeOf(plant)
-		for _, piece in if isFull then { plant.piece, `{plant.piece}Glow` } else { plant.piece :: string } do
+	-- The hearts at the front count as one piece.
+	local most = if isFull then Looks.MOST else Looks.MOST_LIGHT - 1
+	for at, plant in Looks.plants(body.cubes, body.slopes, body.taken, most) do
+		local place, scale = placeOf(plant)
+		local isLit = isFull or (at == 1 and plant.piece == "Edge")
+		for _, piece in if isLit then { plant.piece, `{plant.piece}Glow` } else { plant.piece :: string } do
 			local key = `{piece} {plant.face} {MechLayout.cellKey(plant.cell)}`
-			table.insert(items, { key = key, piece = piece, cell = plant.cell, at = at, scale = scale })
+			table.insert(items, { key = key, piece = piece, cell = plant.cell, at = place, scale = scale })
 		end
 	end
 	return items

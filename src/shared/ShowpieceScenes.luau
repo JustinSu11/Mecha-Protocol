@@ -28,9 +28,21 @@ for _, list in
 		require("./RemakeThrusters"),
 		require("./RemakeStabilizers"),
 		require("./RemakeLegs"),
-		require("./RemakeGuns"),
+		require("./RemakeCannons"),
+		require("./RemakeHeavyCannons"),
+		require("./RemakeMachineGuns"),
+		require("./RemakeHeavyMachineGuns"),
+		require("./RemakeForbiddenGuns"),
+		require("./RemakeLateGuns"),
+		require("./RemakeFlaks"),
+		require("./RemakeHeavyFlaks"),
+		require("./RemakeBlades"),
+		require("./RemakeHeavyBlades"),
 		require("./RemakeSpecials"),
-		require("./RemakeDefense"),
+		require("./RemakeRams"),
+		require("./RemakeShields"),
+		require("./RemakeEmps"),
+		require("./RemakeBlinks"),
 	}
 do
 	for _, scene in list do

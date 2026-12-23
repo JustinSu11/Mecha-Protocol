@@ -36,6 +36,17 @@ Each has 6 meshes. The [Studio notes on the parts made from scratch](from-scratc
 
 **The other movement parts** went through the review loop that Justin asked for on 2026-12-22 ("a loop that will review and approve the part remakes"), and follow the same rules. Their ideas are in the first lines of each script in `models/parts/`.
 
+**The guns and blades** went through the same loop. 43 of them passed on 2026-12-22: 10 cannons, 11 machine guns, 11 flak guns and 11 blades. They keep their name, grade and job, and each has an idea of its own, which its script in `models/parts/` names.
+
+![The game models of the 43 guns and blades up close, with their effects, in the browser](remade-guns.jpg)
+
+- Their effects are in the `Remake...` files for cannons, machine guns, flak guns, blades and the two Forbidden guns in `src/shared/`.
+- **Two parts reach past their block:** the ring of World-Breaker (`ForbiddenCannon`) by up to 3.8 studs, and the masks of Endless Scream (`ForbiddenMachineGun`) by up to 3.2. Pressed into the block, they lost their outline. This is Claude's choice.
+- **What stands still in the game:** the saw chain of the Sawmill and the chain of darts of the Arrow Storm, because each part has 6 meshes and a piece may not jump back.
+- **Not done:** the new punching arms wait for the code that makes them punch.
+
+The [ram plates, shields, EMP and blink parts](remakes-defense.md) have a page of their own.
+
 **Seen in Studio by day, in a local copy:** the first six and eleven more. Belts, wheels, fans, flames and shots work. Gold looks like mustard, pale steam and thin air can't be seen, and lamps that take turns have to go dark themselves (`tint` of a scene). **Not done:** a phone, and the frame rate with 32 mechs in these parts.
 
 A scene only plays once the part's `Full` model is in the place, so an old model never gets a new effect.
