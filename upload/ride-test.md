@@ -26,3 +26,8 @@ In a Studio playtest the tester kit gives every player the car.
 **C. Screens.** The card on board at PC size, as an iPhone 13 on its side, and as Xbox at 1920x1080 with the controller emulator: B hops off. Three stills.
 
 Report pass or fail for each number, exact error texts, and the measured numbers, with stills in `ride-result/` on the PC's branch.
+
+**D. After the first run: getting home (code-ride.rbxl of this commit).** Riders are now held still at their dock for half a second before their device takes over, and `Riding` stays set until then.
+1. Hop off, right after boarding and once on the far side of the ring. Read the player's position on the server AND on their device at 0.1, 0.3, 0.5, 1 and 3 seconds: always within 10 studs of their dock, never near the train. Seconds until they can walk. The left menu is there.
+2. End of the ride on the far side: the same. To save time, shorten the ride on the server for this test only.
+3. Hop off and press Pilot at the rig at once: the player ends up in the mech, held, and can leave it again.
