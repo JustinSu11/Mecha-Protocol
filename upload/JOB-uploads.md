@@ -29,7 +29,8 @@ Order (plugin, batch name):
 23. `upload/specials/last3.rbxmx`, `last3`: 4 models, 24 meshes (ForbiddenSeeker and ForbiddenRepairBeam of tier 12 with their Full). Passed the review on 12-22 at 9:41 PM San Diego. Right after guns9b. They have old meshes with the same names in models/assets.json, so none of the 24 may be skipped.
 24. `upload/guns/MechaGuns9d.rbxmx`, `guns9d`: 2 models, 12 meshes (ForbiddenBlade and its Full, never had a model), see JOB-guns9d.md. Passed the review.
 25. `upload/low/MechaRemakes12.rbxmx`, `remake12`: 18 meshes, repairs of SalvageWheel and SiegeReverseLeg, see `upload/movement/JOB-9.md`. Last of all.
-26. Then `git fetch` this branch and take what is new.
+26. `upload/low/fix3.rbxmx`, `fix3`: 5 models, 28 meshes (JunkDrone, SiegeDrone, MilitaryDrone, MilitaryMissile, MilitarySeeker again: the blades no longer cut the ring, the buckles touch and keep their shape). Their IDs replace the ones from fans1, loose1 and lowspecial1 and 2. Last of all.
+27. Then `git fetch` this branch and take what is new.
 
 **Open the shared place only when you are told that it is free.** The swap has it from 8:14 PM on.
 
