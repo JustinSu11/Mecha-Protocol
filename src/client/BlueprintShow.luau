@@ -26,6 +26,8 @@ local ROLL, ROLL_GAINS = 1.5, 5
 local CELL = 10
 -- How far above the ground the paper, the folded lines and the stamp lie.
 local PAPER_UP, LINES_UP, STAMP_UP = 0.6, 0.4, 0.8
+-- How far the stamp lies from the middle of the sheet toward the viewer. The wreck covers the middle.
+local STAMP_NEAR = 50
 -- From how high the stamp falls, and how much larger it starts.
 local STAMP_FALLS, STAMP_LARGE = 30, 0.9
 -- A line that runs level is drawn from one end to the other while the drawing grows by this much, in studs.
@@ -254,7 +256,7 @@ function BlueprintShow.scrapped(
 			local large = 1 + STAMP_LARGE * (1 - fallen * fallen)
 			for _, flat in stamp do
 				local height = PAPER_UP + STAMP_UP + STAMP_FALLS * (1 - fallen * fallen)
-				put(flat.piece, ground * CFrame.new(flat.x * large, height, 0), Vector3.new(large, 1, large))
+				put(flat.piece, ground * CFrame.new(flat.x * large, height, STAMP_NEAR), Vector3.new(large, 1, large))
 				flat.piece.part.Transparency = if isRolling and flat.x > edge then 1 else 1 - math.min(1, fallen * 2)
 			end
 			if roll then
