@@ -254,4 +254,96 @@ military.lines = {
 }
 military.lamps = { { at = { 0, 0, 11.5 }, color = "warm", reach = 16, bright = 4, beats = true } }
 
-return { street, warlord, extinction, military, volcano }
+-- Welding Tank: a needle of blue-white gas stands out of the cutting nozzle, molten drops fall from its lip, and a thin smoke
+-- trails off where the needle ends.
+local salvage = scene(
+	"SalvageThruster",
+	{
+		hot = { 215, 238, 255 },
+		core = { 50, 140, 255 },
+		deep = { 46, 42, 214 },
+		spark = { 255, 158, 48 },
+		smoke = { 128, 140, 156 },
+	},
+	still,
+	function(now)
+		return 0.93 + 0.07 * wave(now, 113) + 0.03 * wave(now, 271, 1)
+	end
+)
+local drips = motes({ 0, -3.6, 10 }, "spark", 12, { 3, 7 }, 28, "Back", { 0, -15, 0 })
+drips.lasts, drips.size = { 0.7, 1.2 }, { 0.5, 0.2 }
+salvage.air = {
+	halo({ 0, 0, 9.4 }, "core", 6.5, 0.55),
+	halo({ 0, 0, 9 }, "hot", 2.8, 0.15),
+	drips,
+	puffs("Smoke", { 0, 0, 20 }, "smoke", 1.2, { 1, 4 }, 0.7, { 2, 3 }, 10, "Back", { 0, 1.2, 0 }),
+}
+salvage.lines = {
+	jet(8.8, 29, "deep", 4, 1.4, 0.15, 2),
+	jet(8.8, 23, "core", 2.6, 0.6, 0.02, 2.6),
+	jet(8.8, 17, "hot", 1.2, 0.3, 0, 2.4),
+}
+salvage.lamps = { { at = { 0, 0, 11.5 }, color = "core", reach = 15, bright = 3.5, beats = true } }
+
+-- Sprint Burner: a glow walks along the bent pipe from the chamber round the bend to the mouth, and the fire leaves the back.
+local riot = scene(
+	"RiotThruster",
+	{
+		hot = { 255, 232, 176 },
+		warm = { 255, 130, 34 },
+		core = { 214, 40, 22 },
+	},
+	still,
+	function(now)
+		return 0.92 + 0.1 * wave(now, 79) + 0.03 * wave(now, 241, 1)
+	end
+)
+local burn = flame("Flame", 10, "warm", { 6.6, 2.2 }, 0.35, 17)
+burn.at = { 0, -0.6, 10 }
+local sparks = motes({ 0, -0.6, 10 }, "hot", 2.5, { 8, 13 }, 16, "Back")
+sparks.size = { 0.45, 0.2 }
+riot.air = {
+	burn,
+	halo({ 0, -0.6, 9.6 }, "warm", 8, 0.6),
+	halo({ 0, -0.6, 8.8 }, "hot", 3.6, 0.35),
+	sparks,
+}
+local walk: { ShowpieceKit.Band } = {}
+riot.bands = walk
+for _, side in { 2.5, -2.5 } do
+	-- Round the bend on the chamber's side of the pipe, then down the long leg to the mouth.
+	for _, leg in
+		{
+			{ from = { side, 3.5, -1 }, to = { side, 0.2, -4.6 }, out = { 0, 0, -5 }, into = { 0, 0, 4 } },
+			{ from = { side, 0.2, -4.6 }, to = { side, 0.2, 6 }, out = { 0, 0, 3 }, into = { 0, 0, 3 } },
+		}
+	do
+		table.insert(walk, {
+			name = "Walk",
+			color = "hot",
+			from = leg.from,
+			to = leg.to,
+			out = leg.out,
+			into = leg.into,
+			wide = { 2.6, 2.6 },
+			clear = { 0.3, 0.3 },
+			dots = 1,
+			runs = 0.6,
+			bright = 1.8,
+			shines = 1,
+			light = true,
+		})
+	end
+end
+local burning: { ShowpieceKit.Line } = {
+	jet(9.4, 23, "core", 7, 3, 0.35, 1.5),
+	jet(9.4, 19, "warm", 4.6, 1.6, 0.15, 2),
+	jet(9.4, 14.5, "hot", 2.4, 0.6, 0.1, 1.8),
+}
+riot.lines = burning
+for _, line in burning do
+	line.from[2], line.to[2] = -0.6, -0.6
+end
+riot.lamps = { { at = { 0, -0.6, 11.5 }, color = "warm", reach = 16, bright = 4, beats = true } }
+
+return { street, warlord, extinction, military, volcano, salvage, riot }

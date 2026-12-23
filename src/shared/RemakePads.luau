@@ -332,4 +332,55 @@ for i = 0, 3 do
 end
 salvage.lamps = { { at = { 8, -3, 7.6 }, color = "warm", reach = 14, bright = 3, beats = true } }
 
-return { riot, siege, god, salvage, hurricane }
+-- Leaf Blower: the nozzle blows down, dead leaves circle under the rim (HaloA), the engine puffs blue smoke and the intake
+-- shines amber from under the fan.
+local junk = scene("JunkHoverPad", {
+	hot = { 255, 214, 150 },
+	core = { 255, 150, 40 },
+	air = { 226, 228, 232 },
+	dust = { 164, 132, 94 },
+	smoke = { 128, 146, 180 },
+	leaf = { 196, 112, 36 },
+}, function(_, now)
+	return 0, 0.25 * wave(now, 25), 0, 0, turns(now, 4), 0
+end, function(now)
+	return 0.92 + 0.08 * wave(now, 151)
+end)
+junk.bones = { HaloA = { at = { 0, 0, 0 } } }
+junk.meshes = { ["Body_Copper.HaloA"] = "HaloA" }
+junk.air = {
+	halo({ 1, -3.5, -2 }, "core", 4.5, 0.6),
+	puffs("Blast", { 7.3, -4.4, 8.1 }, "air", 2.7, { 2.4, 6 }, 0.5, { 4, 6 }, 8, "Bottom"),
+	puffs("Dust", { 0, -13, 0 }, "dust", 2, { 4, 9 }, 0.45, { 1.5, 3 }, 80, "Bottom"),
+	puffs("Smoke", { -5, -0.9, 10 }, "smoke", 1.4, { 1, 3 }, 0.6, { 1.5, 2.5 }, 20, "Back"),
+	motes({ 1, -4.4, -2 }, "leaf", 1.6, { 3, 6 }, 65, "Bottom"),
+}
+junk.lines = { jet({ 7.3, -3.9, 8.1 }, { 7.3, -18, 8.1 }, "air", 2.6, 5.5, 0.6, 0.9) }
+junk.lamps = { { at = { 1, -5, -2 }, color = "core", reach = 13, bright = 2, beats = true, to = "Bottom" } }
+
+-- Lift Fan: the upper fan (LawA) turns against the spinning lower one, spray boils out from under the skirt on all four sides and
+-- the green deck lights shine.
+local military = scene("MilitaryHoverPad", {
+	hot = { 214, 255, 232 },
+	core = { 40, 230, 130 },
+	spray = { 206, 232, 244 },
+}, function(_, now)
+	return 0, 0, 0, 0, -turns(now, 4), 0
+end, function(now)
+	return 0.9 + 0.08 * wave(now, 46)
+end)
+military.bones = { LawA = { at = { 0, 0, 0 } } }
+military.meshes = { ["Body_Accent.LawA"] = "LawA" }
+military.air = { halo({ 0, -2, 0 }, "core", 6, 0.7) }
+for _, side in { { 1, 0, "Right" }, { -1, 0, "Left" }, { 0, 1, "Back" }, { 0, -1, "Front" } } do
+	local x, z, way = side[1] :: number, side[2] :: number, side[3] :: string
+	table.insert(
+		military.air,
+		puffs("Spray", { x * 9, -4, z * 9 }, "spray", 1.2, { 4, 9 }, 0.44, { 2.5, 4 }, 55, way, { 0, -1, 0 })
+	)
+	table.insert(military.air, halo({ (x + z) * 6.9, -0.2, (z - x) * 6.9 }, "core", 2.4, 0.45))
+end
+military.lines = { jet({ 0, -3, 0 }, { 0, -15, 0 }, "spray", 9, 14, 0.86, 0.8) }
+military.lamps = { { at = { 0, -5, 0 }, color = "core", reach = 14, bright = 2, beats = true, to = "Bottom" } }
+
+return { riot, siege, god, salvage, hurricane, junk, military }
