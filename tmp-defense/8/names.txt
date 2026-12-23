@@ -1,0 +1,16 @@
+CataclysmReverseLeg
+CataclysmReverseLegFull
+ColossusReverseLeg
+ColossusReverseLegFull
+ExtinctionReverseLeg
+ExtinctionReverseLegFull
+ExtinctionSkateLeg
+ExtinctionSkateLegFull
+ForbiddenReverseLeg
+ForbiddenReverseLegFull
+ForbiddenSkateLeg
+ForbiddenSkateLegFull
+GodReverseLeg
+GodReverseLegFull
+GodSkateLeg
+GodSkateLegFull
