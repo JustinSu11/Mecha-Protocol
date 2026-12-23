@@ -11,7 +11,11 @@ Order (plugin, batch name):
 5. `upload/movement/move7.rbxmx`, `move7`: 5 parts, 10 models (the other movement parts of tier 7 and up are already up).
 6. `upload/movement/MechaRemakes8.rbxmx`, `remake8`: 154 meshes, see `upload/movement/JOB-5.md`.
 7. `upload/guns/MechaGuns7c.rbxmx`, `guns7c` (plain flak guns that 7a and 7b skipped, see JOB-guns7c.md), then `MechaGuns8a.rbxmx` and `MechaGuns8b.rbxmx`: remade punching arms of tier 7 and up that passed the review, see the JOB files beside them. The old arms that are on hold are not in there.
-8. Then `git fetch` this branch and take what is new: hover parts and legs follow.
+8. `upload/movement/hover4.rbxmx`, `hover4`: 4 parts, 8 models, 48 meshes.
+9. `upload/movement/MechaRemakes9.rbxmx`, `remake9`: 52 meshes, see `upload/movement/JOB-6.md`.
+10. Then `git fetch` this branch and take what is new.
+
+**Close the shared place by 8:20 PM San Diego time (04:20 UTC), between two packages.** Another job needs it alone for about 30 minutes. Wait until you are told that it is free.
 
 For each group:
 - Take the last group's plugin out of the Plugins folder, put this one in, restart Studio with the shared place open and wait for "every mesh is uploaded".
