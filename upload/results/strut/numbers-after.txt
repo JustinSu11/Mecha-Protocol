@@ -1,0 +1,18 @@
+Track struts with src/client/Suspension.luau of 7ee1b541, local copy, 2026-12-22
+"past" = studs a strut is in front of the front face, "high" = studs above the underside of the block, "overlap" = least overlap of two stages.
+
+Test mech
+  standing, flat                    past 0.00            overlap 10.4
+  hard start, flat                  past 0.00            overlap 10.44  top speed 44.7
+  hard start, then full reverse     past 0.00            overlap 10.03  42.4 forward to 42.4 back
+  up the slope                      past 0.00            overlap  5.55  body tilt 20.6
+  rough ground, 718 frames in 12 s  past 0.92, high 4.98 overlap  2.90  body tilt 24.0
+    out in 11 frames in a row, 0.25 s to 0.42 s after the start, about 46 studs a second
+    worst frame: after-bump.jpg (left track, front strut), the mech frozen in that frame
+    there the sleeve leans about 10 degrees forward in the body, nose down 15 degrees
+The strut end stays on the axle in every run (0.00 off).
+
+Standing on flat ground
+  bots' tank                        past 0.00            overlap 10.44
+  long body with tracks             past 0.00            overlap 10.44
+  long body with four wheels        past 0.00            overlap 11.13
