@@ -1,4 +1,4 @@
-# Package 8: eight legs of tier 9 and up
+# Package 8: eight legs of tier 8 and up
 
 Tested on 2026-12-22 in a local copy: `tmp/defense-test` at db63e624, the real map, daylight, on a PC. 16 models built with 200 meshes, no KEPT, no FAILED. **No red script errors.** These legs had no model before, so nothing was moved away.
 
