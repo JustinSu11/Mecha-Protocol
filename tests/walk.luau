@@ -1852,7 +1852,8 @@ for late = 0, 6 do
 end
 
 -- 32 mechs can walk in view, and looking for the ground under a whole mech is the most expensive thing they do. This player's own
--- looks once in each frame, and one that another player moves 20 times a second at most.
+-- looks once in each frame. The feet of one that another player moves look 20 times a second at most, and its whole body only a few
+-- times while it walks on the ground.
 for name, most in { ["1"] = 60, ["2"] = 21 } do
 	pilot = name
 	local walker, body, walkerLegs = mechWith(3)
@@ -1875,10 +1876,17 @@ for name, most in { ["1"] = 60, ["2"] = 21 } do
 	assert(rays <= most * 2 * 3, `The feet of player {name} looked for the ground {rays} times in a second`)
 	assert(off < 1, `A foot of player {name} went {off} studs into the slope`)
 	assert(
-		checks >= 15 and checks <= most,
+		checks >= 3 and checks <= (if name == "1" then 60 else 5),
 		`The mech of player {name} looked for the ground {checks} times in a second`
 	)
 end
+-- When that one jumps, its body looks again at once.
+pilot, hill = "2", nil
+local jumper, jumperBody, jumperLegs = mechWith(3)
+run(jumper, jumperBody, jumperLegs, 1, Vector3.new(0, 0, -60), 0)
+checks = 0
+run(jumper, jumperBody, jumperLegs, 0.1, Vector3.new(0, 90, -60), 0)
+assert(checks >= 2, `A jump of another player's mech was looked at {checks} times`)
 pilot, hill = "1", nil
 
 print(
