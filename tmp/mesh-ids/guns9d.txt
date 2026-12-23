@@ -1,0 +1,12 @@
+MESH ForbiddenBlade.Primary 108070581748479
+MESH ForbiddenBlade.Secondary 129654860239021
+MESH ForbiddenBlade.Accent 101326645105039
+MESH ForbiddenBlade.Detail 131890425744909
+MESH ForbiddenBlade.Glow 90995638274397
+MESH ForbiddenBlade.Detail.HaloA 112678658636208
+MESH ForbiddenBladeFull.Primary 89226141283357
+MESH ForbiddenBladeFull.Secondary 81287599904952
+MESH ForbiddenBladeFull.Accent 89094337179466
+MESH ForbiddenBladeFull.Detail 71548562514598
+MESH ForbiddenBladeFull.Glow 117159970427301
+MESH ForbiddenBladeFull.Detail.HaloA 71077710979683
