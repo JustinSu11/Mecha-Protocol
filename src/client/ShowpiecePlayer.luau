@@ -18,6 +18,8 @@ local ShowpiecePlayer = {}
 
 -- How quickly a scene goes down, and how quickly it is whole again.
 local BREAKS, MENDS = 3.2, 2.4
+-- The smallest change of the glow that shows.
+local GLOW_STEP = 0.02
 -- Two soft pictures that every Roblox client has.
 local PICTURES: { [string]: string } = {
 	Puff = "rbxasset://textures/particles/smoke_main.dds",
@@ -62,6 +64,8 @@ type Shown = {
 	beams: { Beam },
 	colors: ShowpieceKit.Colors,
 	drawn: number,
+	-- How bright its glowing meshes and lamps are now.
+	glow: number?,
 	-- How see-through the part is on this device, from 0 to 1.
 	hidden: number,
 }
@@ -507,6 +511,11 @@ local function pose(piece: Shown, now: number)
 	for _, item in piece.fading do
 		item.Transparency = math.clamp((down - 0.03) / 0.4, 0, 1)
 	end
+	-- A new color or brightness costs the renderer time, so a step that nobody sees is left out. A scene with a tint changes color without it.
+	if not scene.tint and piece.glow and math.abs(piece.glow - glow) < GLOW_STEP then
+		return
+	end
+	piece.glow = glow
 	local tint = if scene.tint then scene.tint(now) else { 1, 1, 1 }
 	for item, color in piece.glowing do
 		item.Color = Color3.new(
@@ -600,11 +609,14 @@ function ShowpiecePlayer.start()
 				continue
 			end
 			follow(piece)
-			if not piece.isLight or clock - piece.drawn >= Showpieces.LIGHT_EVERY then
+			-- The calm ones move so slowly that every third frame is enough. Moving a joint costs physics time.
+			local isCalm = piece.isLight or piece.scene.plain == true
+			if not isCalm or clock - piece.drawn >= Showpieces.LIGHT_EVERY then
 				local since = math.min(clock - piece.drawn, 0.1)
 				local to = if isDown(piece) then 1 else 0
 				piece.down += (to - piece.down) * (1 - math.exp(-since * if to == 1 then BREAKS else MENDS))
-				piece.drawn = clock
+				-- The first step comes at any time, so that they don't all move in the same frame.
+				piece.drawn = if piece.drawn == 0 then clock - math.random() * Showpieces.LIGHT_EVERY else clock
 				pose(piece, clock % piece.scene.SECONDS)
 			end
 		end
