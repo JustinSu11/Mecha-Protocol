@@ -1,0 +1,22 @@
+20 parts, 40 models, 240 meshes
+specials-try ColossusDrone
+specials-try ColossusMissile
+specials-try WarlordDrone
+specials-try WarlordMissile
+specials-try CataclysmDrone
+specials-try CataclysmRepairBeam
+specials-try CataclysmSeeker
+specials-try ColossusRepairBeam
+specials-try ColossusSeeker
+specials-try ExtinctionMissile
+specials-try ExtinctionRepairBeam
+specials-try ExtinctionSeeker
+specials-try ForbiddenDrone
+specials-try ForbiddenMissile
+specials-try GodDrone
+specials-try GodMissile
+specials-try GodRepairBeam
+specials-try GodSeeker
+specials-try WarlordRepairBeam
+specials-try WarlordSeeker
+NAMES = { "ColossusDrone", "ColossusMissile", "WarlordDrone", "WarlordMissile", "CataclysmDrone", "CataclysmRepairBeam", "CataclysmSeeker", "ColossusRepairBeam", "ColossusSeeker", "ExtinctionMissile", "ExtinctionRepairBeam", "ExtinctionSeeker", "ForbiddenDrone", "ForbiddenMissile", "GodDrone", "GodMissile", "GodRepairBeam", "GodSeeker", "WarlordRepairBeam", "WarlordSeeker" }
