@@ -1725,16 +1725,18 @@ Players can buy a permanent account upgrade for Robux that lets them reroll up t
 
 **Opening a crate**
 
-- Crates drop into the player's dock at mech scale, rattle on a lit pad and burst open. Light leaking through the cracks hints at the grade, and each grade has its own color and sound.
-- **The show matches the rarity, and the hangar stays visible behind it.** Justin decided both on 2026-12-21, wants no confetti because it looks childish, and approved [the design](screens/README.md#a-crate-opening). It is a real scene in the hangar that lights it up, never a picture over the screen. The grade of the best part sets the strength. The four groups are Claude's choice:
-  - Junk to Street: dust and a few sparks.
-  - Riot to Siege: a short beam, more sparks and flying scrap.
-  - Warlord to Cataclysm: a tall beam, two shockwaves and embers.
-  - Extinction to Forbidden: a beam to the roof, lightning and three shockwaves.
-- The opening takes 5 seconds, and the crate bursts after 2.
+- **The film.** Justin chose the story on 2026-12-23: the crate falls from the night sky and breaks through the arena's dome, pilots take their mechs out to see what happened, and they find the part. He wants it as spectacular, detailed and glamorous as the ones of Where Winds Meet, Genshin Impact, Wuthering Waves and Zenless Zone Zero, but with ideas of our own. This replaces the opening in the dock from 2026-12-21.
+  - The mech in front is the player's own. The others belong to players in the same server. (Claude's reading)
+  - It plays in a place that looks like the arena, but isn't it, so nobody has to wait for the map and no fight gets into the picture. Only the player who opens the crate sees it. (Claude's choice)
+  - Shots: the crate falls, breaks the dome, hits the ground, the mechs walk to the crater, the outline of the part shows in the smoke, and the part rises with its name. Junk to Street go without the fall and the outline.
+  - **Nothing that was shown is hidden again.** The outline only comes before the part, and the part stays until the end. Justin asked for this on 2026-12-23.
+- **It gets longer with the grade** of the best part: 5 seconds for Junk to Street, 7 for Riot to Siege, 9 for Warlord to Cataclysm and 12 for Extinction to Forbidden. Rarer parts also get more sparks, dust and pieces. The lengths are Claude's choice.
+- The light starts white and turns to the color of the grade once, before the crate lands. It never hints at another grade.
+- No confetti, because Justin finds it childish, and the camera never shakes.
+- No crate opens by itself. Justin turned auto-open down on 2026-12-23.
 - The server rolls the result before the animation starts. The animation never fakes a near miss.
 - Players can skip it, and can open several crates at once.
-- When the crate bursts, the grade of the best part shows in big letters with its name below. Until then, only the light in the cracks gives the grade away.
+- The grade, the name and the set of the best part show with the part itself. Until then, only the light gives the grade away.
 
 **Server alerts**
 
