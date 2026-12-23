@@ -13,7 +13,9 @@ local function thing(class: string): any
 	local parent = nil
 	local methods = {}
 	function methods.IsA(_, name)
-		return name == class or (name == "BasePart" and (class == "Part" or class == "MeshPart"))
+		return name == class
+			or (name == "BasePart" and (class == "Part" or class == "MeshPart"))
+			or (name == "Light" and (class == "PointLight" or class == "SpotLight"))
 	end
 	function methods.GetChildren()
 		return table.clone(self.children)
@@ -62,6 +64,9 @@ local function thing(class: string): any
 	end
 	function methods.Emit(_, count)
 		self.emitted = (self.emitted or 0) + count
+	end
+	function methods.ClearAllChildren()
+		table.clear(self.children)
 	end
 	function methods.Destroy(object)
 		object.Parent = nil
@@ -126,7 +131,14 @@ function ShowpieceStage.new()
 	function folder.FindFirstChild(_, name: string)
 		return if name == "PartModels" then stage.models else nil
 	end
+	-- What goes away later, with its seconds.
+	stage.leaving = {} :: { [any]: number }
 	local services = {
+		Debris = {
+			AddItem = function(_, item, seconds)
+				stage.leaving[item] = seconds
+			end,
+		},
 		GuiService = calm,
 		ReplicatedStorage = folder,
 		RunService = {
@@ -265,6 +277,10 @@ function ShowpieceStage.new()
 			table.clear(stage.laid)
 		end,
 	}
+	-- Nothing in these tests hangs on the left side of a mech, except a block that says so.
+	modules.FullSkin.isLeft = function(block)
+		return block.isLeft == true
+	end
 	-- The parts in these tests aren't painted.
 	modules.FullSkin.paintLike = function() end
 	modules.Showpieces = stage.load("Showpieces")

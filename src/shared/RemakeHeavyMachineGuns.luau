@@ -1,5 +1,5 @@
 --!strict
--- The effects of the machine guns from Colossus up that were remade from the parts guide, in the format of `RemakeScenes`. The numbers are Claude's choices,
+-- The effects of the machine guns from Warlord up that were remade from the parts guide, in the format of `RemakeScenes`. The numbers are Claude's choices,
 -- taken from the approved previews.
 local SceneTools = require("./SceneTools")
 local ShowpieceKit = require("./ShowpieceKit")
@@ -69,6 +69,30 @@ local function spiral(
 	}
 end
 
+-- War Drum: a roller pump pushes red coolant out of three tanks to the barrels. The light in the tanks beats like a heart: a strong
+-- beat, a weak one, and a pause.
+local drum = scene(
+	"WarlordMachineGun",
+	{ hot = { 255, 96, 80 }, core = { 255, 22, 30 }, mist = { 120, 10, 18 } },
+	function(_, now)
+		return 0, 0, 0, -turns(now, 4), 0, 0
+	end,
+	function(now)
+		local at = now * 0.8 % 1
+		return 0.72 + 0.6 * math.exp(-((at - 0.14) ^ 2) / 0.005) + 0.35 * math.exp(-((at - 0.38) ^ 2) / 0.007)
+	end
+)
+drum.bones = { HaloA = { at = { 0, 0, 1.45 } } }
+drum.meshes = { ["Body_Detail.HaloA"] = "HaloA" }
+drum.air = {
+	halo({ 4.2, 0.4, 8.5 }, "core", 5.5, 0.8),
+	halo({ 4.4, 0, 1.45 }, "core", 5, 0.84),
+	halo({ 2.9, 0, -2.1 }, "core", 4.2, 0.65),
+	halo({ -2.9, 0, -2.1 }, "core", 4.2, 0.65),
+	puffs("Mist", { 2.6, 0, -2.1 }, "mist", 1.6, { 0.9, 2.8 }, 0.6, { 0.5, 1 }, 60, "Top"),
+}
+drum.lamps = { { at = { 5.4, 0, 7 }, color = "core", reach = 11, bright = 1.8, beats = true } }
+
 -- Thunderhead: a storm cloud fills the drum, and thin forked bolts flash in it while the barrels turn through.
 local storm = scene(
 	"ColossusMachineGun",
@@ -109,6 +133,23 @@ storm.lamps = { { at = { 4.4, 0, 0.5 }, color = "pale", reach = 10, bright = 2.5
 -- shows at its own times, ten steps a second.
 local flashes: { ShowpieceKit.Band } = {}
 storm.bands = flashes
+-- The dark middle of the storm. The clouds alone are too thin to see by day, so this wide band fills the glass behind the bolts.
+table.insert(flashes, {
+	name = "Dark",
+	color = "night",
+	from = { 0, 0, -3.6 },
+	to = { 0, 0, 4.6 },
+	out = { 0, 0, 2.8 },
+	into = { 0, 0, 2.8 },
+	wide = { 4.8, 4.8 },
+	clear = { 0.25, 0.25 },
+	dots = 1,
+	runs = 0,
+	solid = true,
+	bright = 1,
+	shines = 0,
+	light = true,
+})
 for i, bolt in
 	{
 		{ { 2.5, 1, -3.4 }, { 2.8, 0.1, -2 }, { 2.6, 0.7, -0.9 }, { 2.9, -0.5, 0.4 }, { 2.5, -0.2, 1.8 } },
@@ -290,4 +331,4 @@ for i = 0, 3 do
 	end
 end
 
-return { storm, firestorm, ashRain, prayers }
+return { drum, storm, firestorm, ashRain, prayers }

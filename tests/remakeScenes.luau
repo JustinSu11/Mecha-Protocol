@@ -2,6 +2,7 @@
 -- Justin on 2026-12-22: "minimal movement/animation", and the looks they approved that day.
 local fs = require("@lune/fs")
 local roblox = require("@lune/roblox")
+local EffectColor = require("../src/shared/EffectColor")
 local Parts = require("../src/shared/Parts")
 local ShowpieceScenes = require("../src/shared/ShowpieceScenes")
 local ShowpieceStage = require("../.lune/showpieceStage")
@@ -94,6 +95,16 @@ for id, scene in remakes do
 	for mesh, bone in scene.meshes or {} do
 		local name = string.match(mesh, "^Body_(%a+%.%a+)$")
 		assert(scene.bones[bone] and name and script:find(`"{name}": `, 1, true), `{id} has no {mesh}`)
+	end
+	-- In Studio on 2026-12-23 the core of two stabilizers stood still, because nothing said which meshes move with it.
+	for name in scene.bones do
+		if script:find(`%.{name}": `) then
+			local moves = false
+			for _, bone in scene.meshes or {} do
+				moves = moves or bone == name
+			end
+			assert(moves, `{id} has pieces for {name}, and none of them moves`)
+		end
 	end
 	local size = Parts.list[id].size
 	for _, lamp in scene.lamps do
@@ -200,6 +211,47 @@ for first = 1, #order, 8 do
 		end
 	end
 end
+-- A mech far away has none of its small pieces. When it comes closer they are back, and they move like the rest.
+local late = 0
+for _, id in order do
+	local made = stage.add(id, 60, {})
+	local folder = stage.new("Folder")
+	folder.Name, folder.Parent = "Detail", made.skin
+	stage.run(1)
+	local before = assert(made.block:FindFirstChild("Showpiece"), `{id} without its small pieces shows no effect`)
+	local joints = {}
+	for mesh in ShowpieceScenes[id].meshes or {} do
+		if mesh:find("^Body_Detail") then
+			local joint = stage.new("Weld")
+			joint.Name, joint.C0, joint.Parent = "Hold", CFrame.new(0, 0, -3), piece(mesh, folder, made.block.CFrame)
+			joints[mesh] = joint
+			late += 1
+		end
+	end
+	local moved: { [any]: boolean } = {}
+	for _, seconds in { 6.1, 1.3 } do
+		stage.run(seconds)
+		for _, joint in joints do
+			moved[joint] = moved[joint] or joint.C0 ~= CFrame.new(0, 0, -3)
+		end
+	end
+	for mesh, joint in joints do
+		assert(moved[joint], `{id}: {mesh} stands still after the mech came closer`)
+	end
+	-- In Studio on 2026-12-23 the sparks and the glow of the Cataclysm cannon went out for a moment when that happened.
+	if next(joints) then
+		assert(stage.leaving[before], `{id} blinks when its small pieces come back`)
+		assert(made.block:FindFirstChild("Showpiece") ~= before, `{id} has no new effect after that`)
+		for _, item in before:GetDescendants() do
+			local shines = item:IsA("ParticleEmitter") or item:IsA("Beam") or item:IsA("PointLight")
+			assert(not shines or not item.Enabled, `{id} shows its old effect and the new one`)
+		end
+	end
+	made.block.Position = Vector3.new(5000, 0, 0)
+	stage.run(0.5)
+end
+assert(late > 0, "No part has small pieces that move")
+
 -- In Studio on 2026-12-22 the threads of light on the God EMP were short dashes in the air.
 for _, scene in require("../src/shared/RemakeEmps") do
 	for _, band in if scene.ID == "GodEmp" then scene.bands or {} else {} do
@@ -213,4 +265,17 @@ for _, scene in require("../src/shared/RemakeSpecials") do
 		assert(lamp.reach <= 12, `The lamp of {scene.ID} reaches too far over the mech`)
 	end
 end
+-- In Studio on 2026-12-22 the orange flame of a boost covered the blue flame that comes out of the God thruster.
+local burning = {}
+for _, file in { "RemakeThrusters", "RemakeWings" } do
+	for _, scene in require(`../src/shared/{file}`) do
+		if scene.burns then
+			local own = assert(scene.colors(nil)[scene.burns], `{scene.ID} burns in a color it doesn't have`)
+			burning[scene.ID] = EffectColor.tint({ 255, 170, 60 }, own)
+		end
+	end
+end
+local blue, rose = burning.GodThruster, burning.CataclysmThruster
+assert(blue and blue[3] > blue[2] and blue[2] > blue[1], "The God thruster boosts with a blue flame")
+assert(rose and rose[1] > rose[3] and rose[3] > rose[2], "The Cataclysm thruster boosts with a rose flame")
 print("ok: the effects of the remade parts")

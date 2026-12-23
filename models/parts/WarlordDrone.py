@@ -3,6 +3,8 @@
 from kit.specials import *  # noqa: F403
 
 GRADE = "Warlord"
+# Where the shots leave: the tip of the gun, nose or nozzle.
+MUZZLE = (0, 3.2, -5.0)
 PAINTS = dict(
     Primary="#47512c",
     Secondary="#41453f",
@@ -15,13 +17,13 @@ PAINTS = dict(
     Gold="#efb519",
     Copper="#b87438",
 )
-# The teeth have a mesh of their own. It is small, so the model that every mech carries keeps them.
+# The propeller has a mesh of its own, so that the game can turn it.
 MESHES = {
+    "Accent.Fan": [("prop", None), ("keepprop", None)],
     "Primary": [("*", ("Primary",))],
-    "Secondary": [("*", ("Secondary", "Ivory"))],
+    "Secondary": [("*", ("Secondary", "Ivory", "Foam"))],
     "Accent": [("*", ("Accent", "Red", "Copper", "Gold"))],
     "Hardware": [("*", ("Hardware", "Rock", "Void", "Detail"))],
-    "Detail": [("*", ("Foam",))],
     "Glow": [("*", ("Glow",))],
 }
 GLOW = "#6cae52"
@@ -141,13 +143,16 @@ def build():
             rings.append([tuple(S(a, y, o)) for a in A] + [tuple(S(a, y, o - th)) for a in reversed(A)])
         p.loft(ch, F, rings)
 
+    # The model that every mech carries keeps the teeth and the eyes whole.
+    face_ = b.node("keep", soft=0)
+
     def tooth(a_base, y0, y1, a_tip, ytip, h=0.26):
         b0, b1, tip = (a_base(y0), y0), (a_base(y1), y1), (a_tip, ytip)
         lo = [S(a, y, 0.08) for a, y in (b0, b1, tip)]
         hi = [S(b0[0], b0[1], h), S(b1[0], b1[1], h), S(tip[0], tip[1], h + 0.08)]
         mid = sum(hi, V_()) / 3
         hi2 = [x.lerp(mid, 0.22) + x.normalized() * 0.06 for x in hi]
-        p.loft("Foam", F, [[tuple(v) for v in lo], [tuple(v) for v in hi], [tuple(v) for v in hi2]])
+        face_.loft("Foam", F, [[tuple(v) for v in lo], [tuple(v) for v in hi], [tuple(v) for v in hi2]])
 
     D = math.pi / 180
     for s in (1, -1):  # one jaw on each flank, the corner of the mouth to the rear
@@ -172,7 +177,7 @@ def build():
         M = lambda pts, k=1.0: [S(mir((27 + z) * D), 1.55 + y, k) for y, z in pts]
 
         def eyeplate(ch, pts, h):
-            p.loft(ch, F, [[tuple(v) for v in M(pts, 0.03)], [tuple(v) for v in M(pts, h)]])
+            face_.loft(ch, F, [[tuple(v) for v in M(pts, 0.03)], [tuple(v) for v in M(pts, h)]])
 
         eyeplate("Red", [(-0.85, -1), (-0.2, -8), (0.7, -6), (0.98, 4), (0.2, 8), (-0.6, 5)], 0.13)
         eyeplate("Ivory", [(-0.65, 0), (-0.15, -5.6), (0.55, -4.2), (0.75, 3), (0.15, 5.6), (-0.4, 3.4)], 0.19)
@@ -284,7 +289,7 @@ def build():
         spun(p, "Hardware", (x - 0.09, -3.9, -1.55), (x + 0.09, -3.9, -1.55), ring(0.55, 0.7, 0.18, 0.03), 14)
     # ---- the engine and cowl drawn in toward the shaft, so wings, propeller and gun stand clear of the drum
     K = 0.72
-    for q_ in [p] + FIRES + [links]:
+    for q_ in [p, face_] + FIRES + [links]:
         for bm in q_.mesh.values():
             for v in bm.verts:
                 v.co.x *= K
@@ -406,6 +411,7 @@ def build():
                 k_ = (r * 0.85 if r <= 1.7 else 1.445 + (r - 1.7) * 1.124) / r
                 v.co.x *= k_
                 v.co.z *= k_
+    balance(b, "prop", "y")
     b.shine = dict(
         Primary=(0.45, 0.46),
         Secondary=(0.7, 0.42),

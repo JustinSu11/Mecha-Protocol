@@ -9,6 +9,7 @@ local Barrel = require(Shared:WaitForChild("Barrel"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local Recoil = require(Shared:WaitForChild("Recoil"))
 local Reload = require(Shared:WaitForChild("Reload"))
+local Arms = require(script.Parent:WaitForChild("Arms"))
 local CameraShake = require(script.Parent:WaitForChild("CameraShake"))
 local Nearby = require(script.Parent:WaitForChild("Nearby"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
@@ -19,17 +20,11 @@ local Turrets = {}
 
 -- Higher turns faster.
 local TURN_RATE = 12
--- A punch at something closer than this, in studs, only makes the fist jump back.
-local CLOSE = 6
-local PISTON_WIDTH = 5
-
--- The rod behind each fist that is out, by the fist's block.
-local pistons: { [BasePart]: Part } = {}
--- The fists that a punch moved and that aren't back in their place yet.
+-- The guns that a shot kicked back and that aren't back in their place yet.
 local away: { [BasePart]: true } = {}
--- The fists that clean up after themselves already.
+-- The guns that clean up after themselves already.
 local watched: { [BasePart]: true } = {}
--- Closer to its place than this, in studs, a fist counts as back.
+-- Closer to its place than this, in studs, a gun counts as back.
 local BACK = 0.01
 
 -- The rotary guns whose barrels are turning. `speed` is a share of the full speed, and `shotAt` is their last shot.
@@ -67,51 +62,8 @@ local function shrink(block: BasePart, now: number)
 	skin:ScaleTo(full * size)
 end
 
--- Draws a rod from where the fist sits to where its model is now.
-local function stretch(block: BasePart, joint: Weld)
-	local piston = pistons[block]
-	local out = joint.C0.Position
-	local length = out.Magnitude
-	if length < 1 or out:Dot(joint.C0.LookVector) < 0 then
-		if piston then
-			piston:Destroy()
-			pistons[block] = nil
-		end
-		return
-	end
-	if not piston then
-		local made = Instance.new("Part")
-		made.Name = "Piston"
-		made.Material = Enum.Material.Metal
-		made.Color = Color3.fromRGB(120, 120, 125)
-		made.Massless = true
-		made.CanCollide = false
-		made.CanTouch = false
-		made.CanQuery = false
-		local hold = Instance.new("Weld")
-		hold.Name = "Hold"
-		-- The model hangs on the mech's body, which bounces with its steps, so the rod does too.
-		hold.Part0 = joint.Part0 or block
-		hold.Part1 = made
-		hold.Parent = made
-		made.Parent = block
-		pistons[block] = made
-		made.Destroying:Once(function()
-			if pistons[block] == made then
-				pistons[block] = nil
-			end
-		end)
-		piston = made
-	end
-	piston.Size = Vector3.new(PISTON_WIDTH, PISTON_WIDTH, length)
-	local hold = piston:FindFirstChild("Hold")
-	if hold and hold:IsA("Weld") then
-		hold.C0 = CFrame.lookAlong(out / 2, out, joint.C0.UpVector)
-	end
-end
-
--- A blend of 1 gets there at once. `lunge` is how far the model jumps forward, in studs. Later turns pull it back.
-local function turn(block: BasePart, target: Vector3?, blend: number, lunge: number?)
+-- A blend of 1 gets there at once.
+local function turn(block: BasePart, target: Vector3?, blend: number)
 	local joint = block:FindFirstChild("SkinJoint")
 	if not joint or not joint:IsA("Weld") then
 		return
@@ -130,25 +82,12 @@ local function turn(block: BasePart, target: Vector3?, blend: number, lunge: num
 		local at = joint.C0:Lerp(goal, blend)
 		joint.C0 = if part and part.gap then Barrel.cleared(block, now, at) else at
 	end
-	if lunge then
-		away[block] = true
-		if not watched[block] then
-			watched[block] = true
-			block.Destroying:Once(function()
-				away[block], watched[block] = nil, nil
-			end)
-		end
-		joint.C0 *= CFrame.new(0, 0, if lunge < CLOSE then CLOSE else -lunge)
-	elseif joint.C0.Position.Magnitude < BACK or joint.C0:FuzzyEq(goal, BACK) then
+	if joint.C0.Position.Magnitude < BACK or joint.C0:FuzzyEq(goal, BACK) then
 		away[block] = nil
-	end
-	if Barrel.isPunch(block) then
-		stretch(block, joint)
 	end
 end
 
--- Kicks a gun's model back along its barrel after it fired `way`, a direction in the world. Later turns pull it back,
--- the same way they pull back a fist.
+-- Kicks a gun's model back along its barrel after it fired `way`, a direction in the world. Later turns pull it back.
 local function kick(block: BasePart, way: Vector3)
 	local part = Parts.list[block.Name]
 	local joint = block:FindFirstChild("SkinJoint")
@@ -214,8 +153,8 @@ function Turrets.start()
 	CameraShake.start()
 	Nearby.animate(function(mech, _, seconds)
 		local armed = mech:GetAttribute("Armed") == true
-		-- A fist that had just punched when the fight ended has to come back first, and barrels have to stop.
-		if not armed and next(away) == nil and next(rotors) == nil then
+		-- An arm that had just punched when the fight ended has to come back first, and barrels have to stop.
+		if not armed and next(away) == nil and next(rotors) == nil and not Arms.isBusy() then
 			return
 		end
 		local blend = 1 - math.exp(-TURN_RATE * seconds)
@@ -229,6 +168,10 @@ function Turrets.start()
 		for _, block in WorkingParts.of(mech) do
 			local part = Parts.list[block.Name]
 			if part and part.gun and block:IsA("BasePart") then
+				if part.gun.punch then
+					Arms.move(block, target)
+					continue
+				end
 				local aims = target and Barrel.muzzle(mech, block, target)
 				turn(block, if aims then target else nil, blend)
 				local rotor = rotors[block]
@@ -240,6 +183,7 @@ function Turrets.start()
 				end
 			end
 		end
+		Arms.settle()
 	end)
 	-- A shot can arrive before the gun has turned, so this puts the barrel where the shot came from.
 	local shown = assert(ReplicatedStorage:WaitForChild("Shots", math.huge))
@@ -253,11 +197,12 @@ function Turrets.start()
 				local path = shot.to - shot.from
 				local part = Parts.list[gun.Name]
 				if not (part and part.gun and part.gun.pellets) then
-					local isPunch = Barrel.isPunch(gun)
-					turn(gun, shot.to, 1, if isPunch then path.Magnitude else nil)
-					if not isPunch then
-						kick(gun, path)
+					if Barrel.isPunch(gun) then
+						Arms.landed(gun, shot.to)
+						continue
 					end
+					turn(gun, shot.to, 1)
+					kick(gun, path)
 				end
 				startRotor(gun)
 			end

@@ -1,60 +1,26 @@
-"""Riot machine gun "Crowd Control": a big clear drum of pepper balls behind four thin barrels, driven by two air bottles. Mech at -x, muzzle +y
+"""Tier 4 Riot machine gun: six thin barrels in two white discs, black receiver with hinged white shields, a caged ammunition drum on the outer side and its belt
 
 Made by gk/convert.py from the approved preview. The mech is at -x, the muzzle at +y."""
 
 import re
 
-import numpy as np
-
-from kit.fine import between, grain
 from kit.remake import *  # noqa: F403
 from mathutils import Euler
+from kit.tier_riot import LOOK, V3, cage, edge, hexrow, hinge, rambar, shield
 
 GRADE = "Riot"
-PAINTS = {
-    "Primary": "#1b46b8",
-    "Secondary": "#e4e8ec",
-    "Accent": "#ffc414",
-    "Hardware": "#14161b",
-    "Detail": "#b9c0c8",
-    "Copper": "#d98a3c",
-    "Red": "#d0262a",
-    "Gold": "#f2b81c",
-    "Ivory": "#e8e4d4",
-    "Foam": "#ff3f98",
-}
+PAINTS = {"Primary": "#1d2127", "Secondary": "#e4e7ea", "Accent": "#e6b41c", "Hardware": "#34383f", "Detail": "#a4abb4"}
 MESHES = {
-    "Accent.HaloA": [("balls*", ("Foam", "Gold"))],
-    "Glow": [("*", ("Glow",))],
-    "Detail": [("*", ("Hardware", "Detail"))],
-    "Secondary": [("*", ("Secondary",))],
-    "Primary": [("*", ("Primary", "Foam", "Red", "Gold", "Copper", "Ivory"))],
     "Accent": [("*", ("Accent",))],
+    "Primary": [("*", ("Primary",))],
+    "Detail": [("*", ("Detail",))],
+    "Hardware": [("*", ("Hardware",))],
+    "Secondary": [("*", ("Secondary",))],
 }
-# Roblox draws Neon with much more contrast by day, so this shows brighter and stronger than it looks here.
-GLOW = "#ad4c78"
 # How many triangles the model has that every mech carries. The whole one shows up close.
 PLAIN = 9000
 # How far the farthest point is from the middle, along each axis.
-OVER = (4.159, 14.054, 4.154)
-# Glass, and pieces that only the effect in the browser can draw.
-GONE = ("glass", "chute")
-
-
-def embers(points, _facing, _base):
-    """Bright and dark places on the light, so that it doesn't look like a flat sticker."""
-    base = np.ones((len(points), 3))
-    much = grain(points, 0.9) * 0.6 + grain(points, 2.3) * 0.4
-    return base * (0.42 + 0.58 * between(0.3, 0.62, much))[:, None]
-
-
-def glimmer(point, facing):
-    """The same at one point, for the plain model. It has too few points for all of it."""
-    return tuple(embers(np.array([point]), facing, None)[0])
-
-
-SHADES = {"Glow": glimmer}
-FINE = {"Glow": (embers, 9000)}
+OVER = (4.124, 14.004, 3.875)
 
 
 def tuck(b, over):
@@ -78,235 +44,141 @@ def tuck(b, over):
 
 
 def build():
-    E2 = across
-    _curve = curve
+    F = FLAT
     b = Remake("RiotMachineGun", (8, 28, 8), PAINTS, MESHES)
     p = b.main
-    rr = random.Random(5)
 
-    def fy(y):
-        return frame((0, y, 0), Z, X)
+    def beam(ch, x0, x1, z0, z1, y0, y1, c=0.3):
+        o = [(x0 + c, z0), (x1 - c, z0), (x1, z0 + c), (x1, z1 - c), (x1 - c, z1), (x0 + c, z1), (x0, z1 - c), (x0, z0 + c)]
+        p.loft(ch, F, [[(x, y0, z) for x, z in o], [(x, y1, z) for x, z in o]], True)
 
-    def fr(a, r, y):  # a plane on the outside at angle a: local x goes around, local y forward
-        e, t = E2(a)
-        return face(e * r + yv(y), t, yv(1), e)
+    def lathe(ch, y0, y1, r, c=0.1, sides=32):
+        spun(p, ch, (0, y0, 0), (0, y1, 0), [(0, r - c), (c / (y1 - y0), r), (1 - c / (y1 - y0), r), (1, r - c)], sides)
 
-    def plate(q, ch, y0, y1, r, a, w, th=0.22, c=0.14):
-        q.slab(ch, fr(a, r, (y0 + y1) / 2), box(-w / 2, -(y1 - y0) / 2, w / 2, (y1 - y0) / 2, c), th, 0.05)
+    def bolts_round(y, r, n, size=0.2, turn=0.0):
+        for i in range(n):
+            a = TAU * i / n + turn
+            e = V3(math.cos(a), 0, math.sin(a))
+            at = V3(0, y, 0) + e * (r - 0.04)
+            spun(p, "Detail", at, at + e * 0.22, [(0, size), (0.7, size), (1, size * 0.65)], 6)
 
-    # ---- the drum: two armored caps, four rails, a hoop in the middle, and an auger inside
-    for y0, y1, s in ((-11.9, -10.6, 1), (-4.0, -2.7, -1)):
-        spun(p, "Primary", yv(y0), yv(y1), [(0, 3.45), (0.14, 3.75), (0.86, 3.75), (1, 3.45)], 48)
-        hoop(p, "Secondary", y0 + 0.42, y0 + 0.88, 3.6, 3.86, 0.1)
-        spun(p, "Hardware", yv(y1 if s > 0 else y0 - 0.28), yv(y1 + 0.28 if s > 0 else y0), [(0, 3.62), (1, 3.62)], 48)
-        for i in range(16):
-            e, t = E2(TAU * (i + 0.5) / 16)
+    # ---- slim receiver
+    beam("Primary", -1.8, 1.5, -1.85, 1.85, -11.6, -2.4, 0.55)
+    for y in (-11.4, -2.7):
+        beam("Hardware", -2.0, 1.7, -2.05, 2.05, y - 0.3, y + 0.3, 0.65)
+    # drive motor at the back, with cooling rings and a caged end
+    lathe("Hardware", -13.2, -11.5, 1.55)
+    for y in (-13.0, -12.55, -12.1):
+        lathe("Detail", y, y + 0.2, 1.75, 0.05, 28)
+    lathe("Accent", -13.45, -13.15, 1.6, 0.06)
+    lathe("Primary", -13.95, -13.4, 1.1)
+    for s in (-1, 1):
+        rambar(p, [(-1.0, -11.6, 2.0 * s), (-1.0, -13.7, 2.7 * s), (1.0, -13.7, 2.7 * s), (1.0, -11.6, 2.0 * s)], 0.24, (1,))
+        braid(p, [(0.3, -13.2, 1.3 * s), (1.9, -12.8, 1.9 * s), (1.9, -11.4, 1.6 * s), (1.2, -10.8, 1.9 * s)], 0.17, "Accent")
+
+    # ---- hinged white shields slanted along the top and bottom edges of the mech side
+    for s in (-1, 1):
+        n = V3(-0.6, 0, 0.8 * s).normalized()
+        up = V3(0.8, 0, 0.6 * s).normalized()
+        shield(p, face(V3(-1.85, -7.0, 2.35 * s), Y, up, n), 8.0, 1.9, "Secondary", "Primary", 0.32, False, False)
+        edge(p, face(V3(-1.85, -7.0, 2.35 * s) + n * 0.5, Y, up, n), 6.6, 0.55)
+        for y in (-9.4, -4.6):
+            hinge(p, face((-0.6, y, 2.0 * s), Y, X, (0, 0, s)), 0, 0.2, 1.1, 0.24, 0.14)
+    # mech side: bearing
+    lug(p, (-3.95, -7.6, 0), (-2.0, -7.6, 0), 1.75)
+    spun(p, "Hardware", (-2.4, -7.6, 0), (-1.7, -7.6, 0), [(0, 1.95), (0.5, 2.05), (1, 2.05)], 8)
+    # underside: a white deck plate with bolts and an ejection chute; a top cover over the feed
+    for s in (-1, 1):
+        deck = face((-0.15, -7.4, 1.85 * s), Y, X, (0, 0, s))
+        p.slab("Secondary", deck, box(-3.4, -1.15, 3.4, 1.15, 0.3), 0.3, 0.08)
+        hexrow(p, deck, (-3.0, -0.8), (3.0, -0.8), 5, 0.32, 0.17)
+        hexrow(p, deck, (-3.0, 0.8), (3.0, 0.8), 5, 0.32, 0.17)
+        if s < 0:
+            for k in range(5):
+                p.slab("Hardware", deck @ Matrix.Translation((-1.6 + k * 0.8, 0, 0.27)), box(-0.18, -0.6, 0.18, 0.6, 0.08), 0.14, 0.03)
+    beam("Hardware", -0.3, 1.7, -3.1, -1.9, -5.2, -3.2, 0.3)
+    beam("Accent", -0.45, 1.85, -3.3, -3.0, -5.35, -3.05, 0.12)
+    beam("Hardware", -0.6, 1.7, 1.9, 2.75, -6.8, -3.0, 0.3)
+    beam("Primary", -0.3, 1.4, 2.6, 3.0, -6.5, -3.3, 0.15)
+
+    # ---- ammunition drum on the outer side, under a mesh cage
+    DY, DZ, DR = -8.7, -0.55, 2.8
+
+    def drum(ch, x0, x1, r, c=0.2, sides=36):
+        spun(p, ch, (x0, DY, DZ), (x1, DY, DZ), [(0, r - c), (c / (x1 - x0), r), (1 - c / (x1 - x0), r), (1, r - c)], sides)
+
+    drum("Hardware", 1.4, 1.9, 2.3)
+    drum("Secondary", 1.85, 3.0, DR, 0.25)
+    drum("Primary", 2.2, 2.65, DR + 0.14, 0.08)
+    drum("Accent", 2.95, 3.2, 2.35, 0.06)
+    drum("Primary", 3.15, 3.4, 1.9, 0.06)
+    drum("Detail", 3.35, 3.7, 0.7, 0.1, 8)
+    for i in range(8):
+        a = TAU * i / 8
+        p.slab(
+            "Hardware",
+            face((3.4, DY + math.cos(a) * 1.35, DZ + math.sin(a) * 1.35), Y, Z, X) @ Matrix.Rotation(a, 4, "Z"),
+            box(-0.35, -0.2, 0.35, 0.2, 0.15),
+            0.16,
+            0.03,
+        )
+    cage(p, face((3.05, DY, DZ), Y, Z, X), 5.5, 4.7, 0.75, 1.0, 0.08, 0.2)
+
+    # ---- belt: cartridges along an arc from the drum up and over into the feed
+    def bez(P, t):
+        return V3(*P[0]) * (1 - t) ** 3 + V3(*P[1]) * 3 * t * (1 - t) ** 2 + V3(*P[2]) * 3 * t * t * (1 - t) + V3(*P[3]) * t**3
+
+    BP = [(2.9, -4.1, -1.9), (4.2, -4.1, 0.6), (3.9, -4.1, 4.5), (0.5, -4.1, 2.8)]
+    for i in range(12):
+        c = bez(BP, i / 11)
+        y = c.y
+        spun(p, "Accent", (c.x, y - 1.3, c.z), (c.x, y + 0.7, c.z), [(0, 0.25), (0.08, 0.3), (0.9, 0.3), (1, 0.24)], 10)
+        spun(p, "Detail", (c.x, y + 0.7, c.z), (c.x, y + 1.6, c.z), [(0, 0.24), (0.5, 0.19), (1, 0.05)], 10)
+        spun(p, "Hardware", (c.x, y - 0.6, c.z), (c.x, y - 0.2, c.z), [(0, 0.3), (0.2, 0.37), (0.8, 0.37), (1, 0.3)], 8)
+    pipe(p, "Hardware", [bez(BP, i / 10) + V3(0, -0.8, 0) for i in range(11)], 0.13, 6, 1)
+    beam("Primary", 1.3, 3.4, -2.8, -1.7, -6.6, -2.9, 0.3)
+    beam("Hardware", 0.4, 2.0, 1.9, 2.6, -5.6, -2.6, 0.25)
+
+    # ---- gun shield at the receiver front: a white plate with cut corners and a warning edge top and bottom
+    beam("Hardware", -2.3, 2.0, -2.4, 2.4, -2.5, -1.7, 0.7)
+    fr = face((0, -1.75, 0), X, Z, Y)
+    p.slab("Secondary", fr, box(-3.3, -3.55, 3.3, 3.55, 1.5), 0.45, 0.12)
+    for s in (-1, 1):
+        edge(p, fr @ Matrix.Translation((0, s * 2.95, 0.48)), 3.3, 0.75)
+        hexrow(p, fr, (s * 2.8, -1.7), (s * 2.8, 1.7), 4, 0.48, 0.2)
+    # ---- the barrel bundle: six thin barrels, a spindle, two holding discs
+    lathe("Hardware", -1.5, 0.1, 2.05, 0.2)
+    bolts_round(-0.7, 2.05, 10)
+    lathe("Hardware", 0, 12.6, 0.5, 0.05, 16)
+    for i in range(6):
+        a = TAU * i / 6 + TAU / 12
+        x, z = math.cos(a) * 1.45, math.sin(a) * 1.45
+        spun(p, "Detail", (x, 0, z), (x, 13.5, z), [(0, 0.38), (1, 0.38)], 14)
+        spun(p, "Hardware", (x, 0.1, z), (x, 2.6, z), [(0, 0.5), (0.05, 0.55), (0.95, 0.55), (1, 0.5)], 14)
+        spun(p, "Hardware", (x, 12.9, z), (x, 14.0, z), [(0, 0.42), (0.12, 0.54), (0.9, 0.54), (0.99, 0.4), (1, 0.2), (0.9, 0.18)], 14)
+    for y in (5.6, 11.6):
+        lathe("Secondary", y, y + 0.8, 2.3, 0.14)
+        lathe("Hardware", y - 0.2, y + 0.02, 2.05, 0.05)
+        lathe("Hardware", y + 0.78, y + 1.0, 2.05, 0.05)
+        lathe("Accent", y + 0.24, y + 0.56, 2.4, 0.05)
+        bolts_round(y + 0.12, 2.3, 9, 0.15, 0.2)
+        bolts_round(y + 0.68, 2.3, 9, 0.15, 0.55)
+        for i in range(6):
+            a = TAU * i / 6 + TAU / 12
             spun(
                 p,
-                "Detail",
-                e * 3.3 + yv(y0 - 0.06 if s > 0 else y1 + 0.06),
-                e * 3.3 + yv(y0 - 0.28 if s > 0 else y1 + 0.28),
-                [(0, 0.2), (0.7, 0.2), (1, 0.12)],
-                6,
+                "Primary",
+                (math.cos(a) * 1.45, y - 0.4, math.sin(a) * 1.45),
+                (math.cos(a) * 1.45, y + 1.2, math.sin(a) * 1.45),
+                [(0, 0.42), (0.15, 0.5), (0.85, 0.5), (1, 0.42)],
+                8,
             )
-    for k in range(4):
-        a = TAU * k / 4 + math.pi / 4
-        e, t = E2(a)
-        p.horn("Detail", [e * 3.55 + yv(-10.8), e * 3.55 + yv(-3.8)], [0.2, 0.2], 10)
-        for y in (-10.3, -7.45, -4.55):
-            plate(p, "Hardware", y - 0.3, y + 0.3, 3.45, a, 1.0, 0.42)
-        for y in (-10.3, -7.45, -4.55):
-            p.bolt(fr(a, 3.87, y), 0, 0, 0, 0.17)
-    hoop(p, "Hardware", -7.6, -7.3, 3.45, 3.68, 0.06)
-    q = b.node("auger", (0, 0, 0))
-    spun(q, "Detail", yv(-10.8), yv(-3.9), [(0, 0.4), (1, 0.4)], 16)
-    pipe(q, "Accent", [Vector((math.cos(i * 0.55) * 0.85, -10.6 + i * 0.11, math.sin(i * 0.55) * 0.85)) for i in range(62)], 0.16, 6, 1)
+    # ---- a ram bar under and over the bundle, from the shield to the first disc
+    for s in (-1, 1):
+        rambar(p, [(1.2, -1.7, 2.8 * s), (1.2, 1.2, 3.55 * s), (1.2, 5.0, 3.0 * s), (1.0, 6.0, 2.0 * s)], 0.27, (1,))
+    chips(p, 8, 5, "Secondary", 0.3)
+    b.shine = dict(**LOOK)
 
-    # the balls: three loose bunches that turn against each other
-    def ball(q, c, r=0.56):
-        q.turned(
-            "Foam" if r > 0.58 else "Gold",
-            c - Vector((0, r, 0)),
-            c + Vector((0, r, 0)),
-            [(0, r * 0.06), (0.07, r * 0.5), (0.2, r * 0.8), (0.35, r * 0.95), (0.5, r), (0.65, r * 0.95), (0.8, r * 0.8), (0.93, r * 0.5), (1, r * 0.06)],
-            14,
-        )
-
-    k = 0
-    for j, (y0, y1) in enumerate(((-10.1, -7.9), (-6.95, -4.7))):
-        for i, (rad, n) in enumerate(((2.7, 12), (1.65, 6))):
-            q = b.node(f"balls{j}{i}", (0, 0, 0), None, 0)
-            for row in range(2):
-                for m in range(n):
-                    a = TAU * (m + 0.5 * row) / n + j + rr.uniform(-0.07, 0.07)
-                    e, t = E2(a)
-                    ball(q, e * (rad + rr.uniform(-0.1, 0.14)) + yv(y0 + (y1 - y0) * (row * 0.8 + 0.1) + rr.uniform(-0.18, 0.18)), 0.6 if i == 0 else 0.55)
-    g = b.node("glass", (0, 0, 0), None, 0)
-    tube(g, "Glow", [(-10.7, 3.42), (-10.7, 3.47), (-3.9, 3.47), (-3.9, 3.42)], 48)
-    # the back cap: a geared motor with vanes, a filling hatch and a hand wheel
-    spun(p, "Hardware", yv(-13.0), yv(-11.9), [(0, 2.2), (0.2, 2.7), (1, 2.9)], 40)
-    for i in range(18):
-        e, t = E2(TAU * i / 18)
-        plate(p, "Detail" if i % 2 else "Hardware", -12.9, -12.0, 2.5, TAU * i / 18, 0.34, 0.5)
-    spun(p, "Accent", yv(-13.55), yv(-12.9), [(0, 1.5), (0.3, 1.8), (1, 1.8)], 32)
-    spun(p, "Hardware", yv(-14.0), yv(-13.5), [(0, 0.55), (0.2, 0.85), (1, 0.85)], 16)
-    boltring(p, yv(-13.55), Z, X, 1.3, 8, 0.15)
-    for i in range(3):
-        e, t = E2(TAU * i / 3)
-        p.horn("Red", [yv(-13.85), e * 1.45 + yv(-13.85)], [0.16, 0.13], 8)
-        spun(p, "Red", e * 1.45 + yv(-14.05), e * 1.45 + yv(-13.65), [(0, 0.2), (0.5, 0.3), (1, 0.2)], 10)
-    # ---- the receiver: a waist of black steel with white armor cheeks
-    spun(p, "Hardware", yv(-2.7), yv(4.0), [(0, 2.3), (0.08, 2.0), (0.92, 2.0), (1, 2.3)], 32)
-    p.slab("Hardware", fy(-2.2), box(-2.35, -1.85, 2.35, 1.85, 0.7), 5.8, 0.2)
-    for z in (1, -1):  # the deck plates, the same above and below: blue with a white lid, louvers and a hazard bar
-        p.slab("Primary", frame((0, -2.0, z * 2.4 - 0.14), X, Y), box(-1.5, 0, 1.5, 5.4, 0.45), 0.34, 0.1)
-        p.slab("Secondary", frame((0, -1.4, z * 2.56 - 0.1), X, Y), box(-1.05, 0, 1.05, 2.3, 0.3), 0.24, 0.06)
-        for i in range(4):
-            p.slab("Hardware", frame((0, -1.1 + i * 0.48, z * 2.72 - 0.06), X, Y), box(-0.72, 0, 0.72, 0.2, 0.05), 0.12, 0.02)
-        stripes(p, face((0, 2.2, z * 2.62), X, Y, (0, 0, z)), 2.2, 1.0, 5, "Accent", "Hardware")
-        for x in (-1.2, 1.2):
-            for y in (-1.6, 1.25, 3.0):
-                p.bolt(face((x, y, z * 2.62), X, Y, (0, 0, z)), 0, 0, 0, 0.14)
-    for y in (-1.55, 2.55):  # armor on the mech side, around the bearing
-        p.slab("Secondary", frame((-2.15, y, 0), (0, -1, 0), Z), box(-0.55, -1.7, 0.55, 1.7, 0.25), 0.26, 0.08)
-        for z in (-1.25, 1.25):
-            p.bolt(face((-2.42, y, z), Y, Z, (-1, 0, 0)), 0, 0, 0, 0.16)
-    s = frame((2.3, 0.7, 0), Y, Z)
-    p.slab("Secondary", s, box(-2.7, -1.45, 2.7, 1.45, 0.5), 0.36, 0.12)
-    p.slab("Primary", s @ Matrix.Translation((-0.9, 0, 0.3)), box(-1.5, -1.15, 1.2, 1.15, 0.3), 0.24, 0.06)
-    p.slab("Accent", s @ Matrix.Translation((1.75, 0, 0.3)), box(-0.7, -1.2, 0.7, 1.2, 0.2), 0.14, 0.03)
-    for i in range(5):
-        p.slab("Hardware", s @ Matrix.Translation((1.75, -0.84 + 0.42 * i, 0.42)), box(-0.5, -0.11, 0.5, 0.11, 0.05), 0.1, 0.02)
-    gauge(p, face((2.9, -1.0, 0.1), Y, Z, X), 0.72, "Accent", "Ivory", 1.9)
-    label(p, face((2.86, 0.35, -0.55), Y, Z, X), 0.9, 0.8, "Accent", 3, 2)
-    for z in (1, -1):  # a rail on the outer side above and below the dial plate
-        p.slab("Primary", frame((1.82, 0.7, z * 1.92), Y, Z), box(-2.7, -0.34, 2.7, 0.34, 0.2), 0.3, 0.08)
-        for y in (-1.5, -0.2, 1.1, 2.4):
-            p.slab("Secondary", frame((2.08, y, z * 1.92), Y, Z), box(-0.4, -0.13, 0.4, 0.13, 0.05), 0.14, 0.03)
-        for y in (-2.1, 3.5):
-            p.bolt(face((2.12, y, z * 1.92), Y, Z, X), 0, 0, 0, 0.15)
-    for y in (-2.45, 3.75):
-        p.slab("Accent", fy(y - 0.2), box(-2.55, -2.05, 2.55, 2.05, 0.8), 0.4, 0.1)
-    lug(p, (-4, 0.4, 0), (-2.0, 0.4, 0), 2.1)
-    p.slab("Primary", frame((-2.45, 0.4, 0), Y, Z), box(-2.4, -1.5, 2.4, 1.5, 0.6), 0.5, 0.15)
-    # the feed: a clear chute from the front cap of the drum into the breech, with balls on their way
-    path = [Vector((2.55, -3.6, -1.6)), Vector((3.25, -2.4, -1.75)), Vector((3.4, -0.4, -1.75)), Vector((3.3, 1.5, -1.6)), Vector((2.3, 2.9, -1.1))]
-    gp = b.node("chute", (0, 0, 0), None, 0)
-    P = pipe(gp, "Glow", path, 0.55, 14, 5)
-    f = b.node("feed", (0, 0, 0), None, 0)
-    C_ = _curve(path, 8)
-    long = [0.0]
-    for u, v in zip(C_, C_[1:]):
-        long.append(long[-1] + (v - u).length)
-
-    def spot(s):
-        i = max(j for j in range(len(C_) - 1) if long[j] <= s)
-        return C_[i].lerp(C_[i + 1], min(1, (s - long[i]) / (long[i + 1] - long[i])))
-
-    for i in range(8):
-        c = spot(long[-1] * (i + 0.5) / 8)
-        p.turned(
-            "Gold" if i % 3 == 2 else "Foam",
-            c - Vector((0, 0.5, 0)),
-            c + Vector((0, 0.5, 0)),
-            [(0, 0.03), (0.07, 0.25), (0.2, 0.4), (0.5, 0.5), (0.8, 0.4), (0.93, 0.25), (1, 0.03)],
-            14,
-        )
-    for k in range(3):
-        way = []
-        for i, c in enumerate(C_):
-            t = (C_[min(i + 1, len(C_) - 1)] - C_[max(i - 1, 0)]).normalized()
-            u = t.cross(Vector(Z)).normalized()
-            v = t.cross(u)
-            way.append(c + (u * math.cos(TAU * k / 3 + 0.5) + v * math.sin(TAU * k / 3 + 0.5)) * 0.62)
-        pipe(p, "Detail", way, 0.13, 6, 1)
-    b.spots["feed"] = [list(c) for c in C_]
-    for i, c in enumerate(C_[::2]):
-        p.turned("Detail", c - Vector((0, 0.01, 0)), c + Vector((0, 0.01, 0)), [(0, 0.1), (1, 0.1)], 6) if False else None
-    for i in (0, len(C_) // 3, 2 * len(C_) // 3, len(C_) - 1):
-        c = C_[i]
-        d = (C_[min(i + 1, len(C_) - 1)] - C_[max(i - 1, 0)]).normalized()
-        tube(
-            p,
-            "Accent" if i in (0, len(C_) - 1) else "Hardware",
-            [(-0.22, 0.52), (-0.22, 0.74), (0.22, 0.74), (0.22, 0.52)],
-            16,
-            along(c, c + d) @ Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1))),
-        )
-    # ---- two air bottles, above and below alike, with valves, straps and braided hoses
-    for z in (1, -1):
-        c = Vector((0, 0, z * 3.05))
-        spun(
-            p, "Accent", c + yv(-1.9), c + yv(4.9), [(0, 0.25), (0.02, 0.6), (0.06, 0.88), (0.12, 0.98), (0.88, 0.98), (0.94, 0.88), (0.98, 0.55), (1, 0.3)], 28
-        )
-        for y in (-1.0, 2.0, 3.9):
-            spun(p, "Hardware", c + yv(y), c + yv(y + 0.42), ring(0.9, 1.1, 0.42, 0.08), 28)
-        for y in (-0.8, 3.9):
-            p.slab("Hardware", frame((0, y, z * 1.9), X, (0, 0, z)), box(-0.55, 0, 0.55, 0.6, 0.1), 0.4, 0.06)
-        spun(p, "Secondary", c + yv(0.1), c + yv(1.1), [(0, 1.01), (1, 1.01)], 28)
-        spun(p, "Copper", c + yv(4.9), c + yv(5.7), [(0, 0.35), (0.2, 0.48), (0.8, 0.48), (1, 0.3)], 8)
-        spun(p, "Red", c + yv(5.7), c + yv(6.0), [(0, 0.55), (1, 0.55)], 10)
-        braid(p, [c + yv(-1.9), c + yv(-2.6) - Vector((0, 0, z * 0.1)), Vector((1.6, -2.4, z * 2.7)), Vector((1.9, -1.2, z * 1.7))], 0.2, "Red", "Detail")
-        braid(p, [c + Vector((0.3, 5.2, 0)), Vector((1.3, 6.0, z * 2.6)), Vector((1.6, 5.0, z * 1.5)), Vector((1.3, 3.9, z * 1.1))], 0.15, "Copper", "Hardware")
-    # ---- the barrels: four thin tubes, far apart, a short vented shroud at the root, one star brace and a muzzle ring
-    for k in range(4):
-        e, t = E2(TAU * k / 4 + math.pi / 4)
-        c = e * 1.42
-        spun(p, "Detail", c + yv(4.0), c + yv(13.3), [(0, 0.31), (1, 0.31)], 20)
-        spun(
-            p,
-            "Hardware",
-            c + yv(12.55),
-            c + yv(13.95),
-            [(0, 0.36), (0.15, 0.5), (0.55, 0.5), (0.6, 0.4), (0.8, 0.4), (0.85, 0.5), (1, 0.46), (1, 0.2), (0.7, 0.18)],
-            20,
-        )
-        spun(p, "Accent", c + yv(12.25), c + yv(12.55), ring(0.3, 0.52, 0.3, 0.06), 20)
-        for y in (6.9, 7.45):
-            spun(p, "Hardware", c + yv(y), c + yv(y + 0.28), ring(0.28, 0.46, 0.28, 0.05), 16)
-    spun(p, "Secondary", yv(4.0), yv(9.4), [(0, 0.34), (1, 0.34)], 16)
-    spun(p, "Hardware", yv(9.4), yv(12.9), [(0, 0.18), (1, 0.18)], 10)
-    spun(p, "Hardware", yv(4.0), yv(6.3), [(0, 1.5), (1, 1.5)], 32)
-    for k in range(8):
-        a = TAU * k / 8
-        plate(p, "Primary", 4.2, 6.3, 1.6, a, 1.24, 0.34, 0.2)
-        plate(p, "Hardware", 4.65, 5.1, 1.9, a, 0.62, 0.1, 0.08)
-        plate(p, "Hardware", 5.45, 5.9, 1.9, a, 0.62, 0.1, 0.08)
-    p.slab("Secondary", fy(6.3), box(-1.95, -1.95, 1.95, 1.95, 0.9), 0.42, 0.12)
-    for x, z in ((0, 1.62), (0, -1.62), (1.62, 0), (-1.62, 0)):
-        p.bolt(face((x, 6.72, z), Z, X, yv(1)), 0, 0, 0, 0.18)
-
-    def brace(y, w, r, ch):  # a star: four arms with a collar around each barrel
-        for k in range(4):
-            e, t = E2(TAU * k / 4 + math.pi / 4)
-            c = e * 1.42
-            spun(p, ch, c + yv(y), c + yv(y + w), ring(0.3, r, w, 0.08), 20)
-            p.slab(
-                ch,
-                frame(yv(y + 0.06) - t * 0.2, e, t) if e.cross(t).dot(yv(1)) > 0 else frame(yv(y + 0.06) + t * 0.2, e, -t),
-                box(0, 0, 1.05, 0.4, 0.05),
-                w - 0.12,
-                0.05,
-            )
-        spun(p, "Hardware", yv(y - 0.12), yv(y + w + 0.12), [(0, 0.4), (0.2, 0.55), (0.8, 0.55), (1, 0.4)], 16)
-
-    brace(9.3, 0.5, 0.56, "Primary")
-    brace(11.3, 0.4, 0.5, "Secondary")
-    b.node("eye", (0, 0, 0), None, 0).turned("Glow", (0, 13.0, 0), (0, 13.25, 0), [(0, 0.34), (1, 0.2)], 16)
-    chips(p, 30, 3, "Primary", 0.5)
-    b.shine = dict(
-        Primary=(0.3, 0.42),
-        Secondary=(0.2, 0.42),
-        Accent=(0.3, 0.38),
-        Hardware=(0.65, 0.42),
-        Detail=(0.92, 0.26),
-        Copper=(0.95, 0.28),
-        Red=(0.2, 0.4),
-        Gold=(0.6, 0.3),
-        Ivory=(0.1, 0.5),
-    )
-
-    b.nodes = [(n, q, *(at, turn)) for n, q, at, turn in b.nodes if n not in GONE]
     # The outer part of the gun gives way where a piece stands past the block, so that the middle keeps its shape.
     tuck(b, OVER)
     # Blender numbers a name that is still taken (Detail.001), and the game would take that mesh for a wheel.

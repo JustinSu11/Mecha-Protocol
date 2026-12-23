@@ -114,11 +114,20 @@ function Launch.survey(yard: Model)
 	local mine = surveys
 	sites = nil
 	task.spawn(function()
-		local found = LiftSites.find(yard, lifts[1].half)
+		local ok, found = pcall(LiftSites.find, yard, lifts[1].half)
+		if not ok then
+			warn(`The search for lift places failed: {found}`)
+		end
 		if mine == surveys then
-			sites = found
+			-- Without places the launch fails and a new break builds another arena, so nobody waits forever.
+			sites = if ok then found else {}
 		end
 	end)
+end
+
+-- Whether the search still runs. A launch has to wait for it: on a new server a quick player is ready before it is done.
+function Launch.isSearching(): boolean
+	return sites == nil
 end
 
 -- A place for each squad, all over the arena and about equally far apart.

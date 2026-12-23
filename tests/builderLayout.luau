@@ -99,6 +99,12 @@ for _, screen in screens do
 			end
 		end
 
+		-- The thanks for a purchase show for a moment, 40 pixels tall. The help under the bar stays readable.
+		local thanks = { x = width / 2 - 150, y = BuilderLayout.thanksTop(layout), w = 300, h = 40 }
+		assert(thanks.y + thanks.h <= height / 2, `{name}: the thanks are not at the top`)
+		assert(not overlap(thanks, layout.bar), `{name}: the thanks cover the bar`)
+		assert(not overlap(thanks, layout.hint), `{name}: the thanks cover the line of help`)
+
 		-- Every edge of a ball in the middle of the mech's room stays inside it. The numbers for the phone are from a
 		-- Galaxy A06 in Studio, where the camera looks at a point above the middle of the panels.
 		local centerX, centerY, focal = width / 2, height / 2 - 29, (height + 58) / 2 / math.tan(math.rad(35))

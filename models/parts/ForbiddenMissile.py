@@ -3,6 +3,8 @@
 from kit.specials import *  # noqa: F403
 
 GRADE = "Forbidden"
+# Where the shots leave: the tip of the gun, nose or nozzle.
+MUZZLE = (1.5, 11.6, 0)
 PAINTS = dict(
     Primary="#1a151b",
     Secondary="#8c0b30",

@@ -388,6 +388,7 @@ end, function(now)
 	return 0.93 + 0.09 * wave(now, 40) + 0.04 * wave(now, 133, 1)
 end)
 eruption.bones = { HaloA = { at = { 0, 0, 2.6 } }, HaloB = { at = { 0, 0, 7.8 } } }
+eruption.burns = "warm"
 eruption.meshes = { ["Body_Accent.HaloA"] = "HaloA", ["Body_Primary.HaloB"] = "HaloB" }
 eruption.air = {
 	flame("Flame", 10, "warm", { 7.4, 2.4 }, 0.4, 18),

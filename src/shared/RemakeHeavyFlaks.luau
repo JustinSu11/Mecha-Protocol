@@ -1,5 +1,5 @@
 --!strict
--- The effects of the flak guns from Siege up that were remade from the parts guide, in the format of `RemakeScenes`. The numbers are Claude's choices,
+-- The effects of the flak guns from Warlord up that were remade from the parts guide, in the format of `RemakeScenes`. The numbers are Claude's choices,
 -- taken from the approved previews.
 local SceneTools = require("./SceneTools")
 local ShowpieceKit = require("./ShowpieceKit")
@@ -413,75 +413,6 @@ icarus.lines = {
 	ray({ AT + 3.4, 0, STAR }, { AT + 3.4, 0, STAR + 7 }, "haze", 1.1, 0.35, 1.3),
 }
 
--- Arrow Storm: the two spoked wheels turn, light runs along the chain with its darts, and the forge behind them boils, throws
--- sparks and smokes a little.
-local ROUND = 3.55
-local FRONT, REAR = 1.9, 10.4
-local storm = scene(
-	"SiegeFlak",
-	{ hot = { 255, 232, 160 }, warm = { 255, 150, 40 }, core = { 255, 104, 16 }, smoke = { 76, 66, 62 } },
-	function(_, now)
-		return 0, 0, 0, turns(now, 4), 0, 0
-	end,
-	function(now)
-		return 0.95 + 0.1 * wave(now, 27) + 0.06 * wave(now, 131, 1)
-	end
-)
-storm.bones = { WheelA = { at = { 2.75, 0, REAR } }, WheelB = { at = { 2.75, 0, FRONT } } }
-storm.meshes = { ["Body_Detail.HaloA"] = "WheelA", ["Body_Detail.HaloB"] = "WheelB" }
-storm.air = {
-	halo({ 4.4, -0.3, 6.1 }, "core", 8.5, 0.62),
-	halo({ 4.2, -0.6, 6.1 }, "hot", 3.4, 0.45),
-	{
-		name = "Embers",
-		picture = "Dot",
-		color = "warm",
-		clear = 0,
-		at = { 2.6, -0.6, 6.1 },
-		rate = 8,
-		lasts = { 1.4, 2.4 },
-		size = { 0.55, 0.15 },
-		speed = { 1.4, 2.8 },
-		spread = 40,
-		pull = { 0.3, 0.6, 0 },
-		to = "Top",
-		shines = true,
-		covers = true,
-		light = true,
-	},
-	puffs("Smoke", { -1.2, 4.6, 1.5 }, "smoke", 2, { 0.9, 2.8 }, 0.72, { 1, 1.6 }, 14, "Top"),
-}
-storm.lamps = { { at = { 5.4, 0, 6 }, color = "warm", reach = 12, bright = 3, beats = true } }
-
--- Light runs along the two straight runs and around the two ends of the chain.
-local chain: { ShowpieceKit.Band } = {}
-storm.bands = chain
-local KAPPA = 4 / 3 * ROUND
-for _, run in
-	{
-		{ { ROUND, REAR }, { ROUND, FRONT }, { 0, -2.8 }, { 0, -2.8 } },
-		{ { ROUND, FRONT }, { -ROUND, FRONT }, { 0, -KAPPA }, { 0, KAPPA } },
-		{ { -ROUND, FRONT }, { -ROUND, REAR }, { 0, 2.8 }, { 0, 2.8 } },
-		{ { -ROUND, REAR }, { ROUND, REAR }, { 0, KAPPA }, { 0, -KAPPA } },
-	}
-do
-	local from, to, out, into = run[1], run[2], run[3], run[4]
-	table.insert(chain, {
-		name = "Chain",
-		color = "hot",
-		from = { 4.3, from[1], from[2] },
-		to = { 4.3, to[1], to[2] },
-		out = { 0, out[1], out[2] },
-		into = { 0, into[1], into[2] },
-		wide = { 0.3, 0.3 },
-		clear = { 0.72, 0.72 },
-		dots = 3,
-		runs = 0.4,
-		bright = 1.2,
-		shines = 0.8,
-	})
-end
-
 -- Empty Sky: the burnt heart turns inside the peeling globe, the beaded ring turns round its waist, sparks leave it through the
 -- torn side and grey ash lifts off.
 local GLOBE = 5.0
@@ -546,4 +477,4 @@ sky.air = {
 }
 sky.lamps = { { at = { 5.6, 0.5, GLOBE }, color = "warm", reach = 14, bright = 3, beats = true } }
 
-return { vulture, meteor, keeper, icarus, storm, sky }
+return { vulture, meteor, keeper, icarus, sky }

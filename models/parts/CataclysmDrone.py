@@ -3,6 +3,8 @@
 from kit.specials import *  # noqa: F403
 
 GRADE = "Cataclysm"
+# Where the shots leave: the tip of the gun, nose or nozzle.
+MUZZLE = (0, 5.9, -2.3)
 PAINTS = dict(
     Primary="#0f2f9e",
     Secondary="#3d414c",

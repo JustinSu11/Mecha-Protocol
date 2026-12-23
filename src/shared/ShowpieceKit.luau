@@ -12,6 +12,8 @@ export type Bone = { at: { number }, on: string? }
 -- Something soft that comes out of a spot. `picture` is Puff or Dot, `clear` is how see-through it is at its thickest, and `to` is
 -- the side of the part it flies to, the front unless it says otherwise. It is always on, or only while `isOut`. Only one with `light` is on for a light showpiece.
 export type Air = {
+	-- The piece of an arm that carries it, if not the one of the whole scene.
+	hangs: string?,
 	name: string,
 	picture: string,
 	color: string,
@@ -39,6 +41,8 @@ export type Air = {
 -- and with one dot that stays it is a soft streak. `wide` and `clear` are for its start and its end, and `shines` says how much it
 -- adds its light to what is behind it. Bands that follow each other look like one if their numbers match.
 export type Band = {
+	-- The piece of an arm that carries it, if not the one of the whole scene.
+	hangs: string?,
 	name: string,
 	color: string,
 	from: { number },
@@ -61,6 +65,8 @@ export type Band = {
 -- of `wide` degrees (150 without it). A lamp that shines on the mech right next
 -- to it mirrors as a white spot there, however weak it is.
 export type Lamp = {
+	-- The piece of an arm that carries it, if not the one of the whole scene.
+	hangs: string?,
 	at: { number },
 	color: string,
 	reach: number,
@@ -72,6 +78,8 @@ export type Lamp = {
 -- A ring of soft light around a spot, with `streaks` of light that go around it `turns` times a second. Below zero, they turn the
 -- way that most dust flies. Only one with `light` is on for a light showpiece.
 export type Ring = {
+	-- The piece of an arm that carries it, if not the one of the whole scene.
+	hangs: string?,
 	at: { number },
 	-- How far it leans around x and z.
 	lean: { number },
@@ -88,6 +96,8 @@ export type Ring = {
 }
 -- A soft line of light that fades from its start to its end. Its `streaks` run to its end, `speed` studs a second.
 export type Line = {
+	-- The piece of an arm that carries it, if not the one of the whole scene.
+	hangs: string?,
 	from: { number },
 	to: { number },
 	color: string,
@@ -138,12 +148,14 @@ export type Scene = {
 	plain: boolean?,
 	-- The meshes of a plain model that a bone moves, by name, such as `Body_Glow.LawA`.
 	meshes: { [string]: string }?,
-	-- The part of a leg that carries the effect, such as `Shin`. Without one, it hangs on the thigh.
+	-- The part of a leg or an arm that carries the effect, such as `Shin` or `Fore`. Without one, it hangs on the thigh or the upper arm.
 	hangs: string?,
 	props: { Prop }?,
 	glass: Glass?,
 	-- The model rolls, and the effect doesn't roll with it.
 	rolls: boolean?,
+	-- The color of a thruster's own flame, when it isn't orange. The big flame while the pilot boosts takes it too.
+	burns: string?,
 }
 
 -- Gives the colors for a palette number. The same number always gives the same table.
@@ -164,6 +176,71 @@ function ShowpieceKit.colors(usual: Colors): (unknown) -> Colors
 		end
 		return made
 	end
+end
+
+local function flip(at: { number }): { number }
+	return { -at[1], at[2], at[3] }
+end
+
+local mirrored: { [Scene]: Scene } = {}
+
+-- The scene of an arm on the left of a mech, whose model is the mirror image of the one on the right. The same scene always gives
+-- the same one.
+function ShowpieceKit.mirror(scene: Scene): Scene
+	local known = mirrored[scene]
+	if known then
+		return known
+	end
+	local made = table.clone(scene)
+	made.bones = {}
+	for name, bone in scene.bones do
+		made.bones[name] = { at = flip(bone.at), on = bone.on }
+	end
+	made.move = function(name: string, now: number, down: number)
+		local x, y, z, turnX, turnY, turnZ = scene.move(name, now, down)
+		return -x, y, z, turnX, -turnY, -turnZ
+	end
+	made.air = {}
+	for i, look in scene.air do
+		local own = table.clone(look)
+		own.at, own.pull = flip(look.at), if look.pull then flip(look.pull) else nil
+		made.air[i] = own
+	end
+	made.lamps = {}
+	for i, look in scene.lamps do
+		local own = table.clone(look)
+		own.at = flip(look.at)
+		made.lamps[i] = own
+	end
+	if scene.bands then
+		local bands: { Band } = {}
+		for i, look in scene.bands do
+			local own = table.clone(look)
+			own.from, own.to, own.out, own.into = flip(look.from), flip(look.to), flip(look.out), flip(look.into)
+			bands[i] = own
+		end
+		made.bands = bands
+	end
+	if scene.lines then
+		local lines: { Line } = {}
+		for i, look in scene.lines do
+			local own = table.clone(look)
+			own.from, own.to = flip(look.from), flip(look.to)
+			lines[i] = own
+		end
+		made.lines = lines
+	end
+	if scene.rings then
+		local rings: { Ring } = {}
+		for i, look in scene.rings do
+			local own = table.clone(look)
+			own.at, own.lean, own.turns = flip(look.at), { look.lean[1], -look.lean[2] }, -look.turns
+			rings[i] = own
+		end
+		made.rings = rings
+	end
+	mirrored[scene] = made
+	return made
 end
 
 return ShowpieceKit

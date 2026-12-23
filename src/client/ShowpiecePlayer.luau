@@ -3,6 +3,7 @@
 -- has a module that says how its bones move, what soft things come out of it and what lights it up. `Shared.ShowpieceScenes` lists
 -- them, and `Showpieces` picks the closest ones, which get their full model. Everywhere else, and for players who asked for less
 -- motion, the light model rests in the same pose.
+local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -18,6 +19,8 @@ local ShowpiecePlayer = {}
 
 -- How quickly a scene goes down, and how quickly it is whole again.
 local BREAKS, MENDS = 3.2, 2.4
+-- How long what is in the air already may drift on after its effect started over, in seconds.
+local LINGERS = 5
 -- The smallest change of the glow that shows.
 local GLOW_STEP = 0.02
 -- Two soft pictures that every Roblox client has.
@@ -70,6 +73,8 @@ type Shown = {
 	glow: number?,
 	-- How see-through the part is on this device, from 0 to 1.
 	hidden: number,
+	-- How many small pieces the model had when this began.
+	fine: number,
 }
 -- The two ends of a band, and where each is while nothing moves.
 type Band = { look: ShowpieceKit.Band, made: Beam, ends: { Attachment }, rests: { CFrame } }
@@ -267,6 +272,12 @@ local function isDown(piece: Shown): boolean
 	return name ~= nil and piece.mech:GetAttribute("Armed") == true and piece.mech:GetAttribute(name) == 0
 end
 
+-- src/client/LightSkins.luau takes the small pieces off distant mechs, and puts them back when they come closer.
+local function finePieces(skin: Model): number
+	local folder = skin:FindFirstChild("Detail")
+	return if folder then #folder:GetChildren() else 0
+end
+
 -- The meshes of a plain model that turn or slide. PartBlock gives each one a joint of its own.
 local function looseOf(scene: ShowpieceKit.Scene, skin: Model): { Loose }
 	local found: { Loose } = {}
@@ -334,6 +345,12 @@ local function addGlass(look: ShowpieceKit.Glass, colors: ShowpieceKit.Colors, h
 	made.Parent = holder
 end
 
+-- The scene of this block. An arm on the left of a mech has the mirror image of the one on the right.
+local function sceneOf(block: BasePart, skin: Model): ShowpieceKit.Scene?
+	local scene = ShowpieceScenes[block.Name]
+	return if scene and FullSkin.isLeft(block, skin) then ShowpieceKit.mirror(scene) else scene
+end
+
 -- Puts the scene on a part. It moves only while it is in `shown`.
 local function build(
 	block: BasePart,
@@ -362,6 +379,27 @@ local function build(
 	local weld = Instance.new("Weld")
 	weld.Part0, weld.Part1, weld.C0 = follows, holder, at
 	weld.Parent = holder
+	-- Some of an arm's effects hang on another piece of it, so each piece gets a holder of its own.
+	local holders: { [string]: Part } = {}
+	local function holderFor(hangs: string?): Part
+		if not hangs or hangs == scene.hangs then
+			return holder
+		end
+		local known, piece = holders[hangs], block:FindFirstChild(hangs)
+		local to = if piece and piece:IsA("BasePart") then piece else near.skin.PrimaryPart
+		if known or not to then
+			return known or holder
+		end
+		local made = holder:Clone()
+		made:ClearAllChildren()
+		made.CFrame = to.CFrame * at
+		local joint = Instance.new("Weld")
+		joint.Part0, joint.Part1, joint.C0 = to, made, at
+		joint.Parent = made
+		made.Parent = holder
+		holders[hangs] = made
+		return made
+	end
 	local glowing: { [BasePart]: Color3 } = {}
 	local folder = cover.skin:FindFirstChild("Glow")
 	for _, item in if folder then folder:GetDescendants() else {} do
@@ -372,30 +410,30 @@ local function build(
 	local air: { Placed<ShowpieceKit.Air, ParticleEmitter> } = {}
 	for _, look in scene.air do
 		if look.light or not near.isLight then
-			local spot = spotAt(look.at, holder)
+			local spot = spotAt(look.at, holderFor(look.hangs))
 			table.insert(air, { look = look, made = airOf(look, colors, spot), spot = spot })
 		end
 	end
 	local bands: { Band } = {}
 	for _, look in scene.bands or {} do
 		if look.light or not near.isLight then
-			table.insert(bands, bandOf(look, colors, holder))
+			table.insert(bands, bandOf(look, colors, holderFor(look.hangs)))
 		end
 	end
 	local lamps: { Placed<ShowpieceKit.Lamp, Light> } = {}
 	for _, look in if near.isLight then {} else scene.lamps do
-		local spot = spotAt(look.at, holder)
+		local spot = spotAt(look.at, holderFor(look.hangs))
 		table.insert(lamps, { look = look, made = lampOf(look, colors, spot), spot = spot })
 	end
 	local beams: { Beam } = {}
 	for _, look in scene.rings or {} do
 		if look.light or not near.isLight then
-			addRing(look, colors, holder, beams)
+			addRing(look, colors, holderFor(look.hangs), beams)
 		end
 	end
 	for _, look in scene.lines or {} do
 		if look.light or not near.isLight then
-			addLine(look, colors, holder, beams)
+			addLine(look, colors, holderFor(look.hangs), beams)
 		end
 	end
 	local fading: { BasePart } = {}
@@ -432,6 +470,7 @@ local function build(
 		colors = colors,
 		drawn = 0,
 		hidden = 0,
+		fine = finePieces(near.skin),
 	}
 end
 
@@ -450,13 +489,30 @@ local function add(block: BasePart, near: Showpieces.Near, scene: ShowpieceKit.S
 	shown[block] = piece
 end
 
-local function remove(block: BasePart)
+-- What drifts in the air goes out by itself if the effect only starts over, so that nobody sees it blink.
+local function letGo(holder: Part)
+	for _, item in holder:GetDescendants() do
+		if item:IsA("ParticleEmitter") or item:IsA("Beam") or item:IsA("Light") then
+			item.Enabled = false
+		elseif item:IsA("BasePart") then
+			item.Transparency = 1
+		end
+	end
+	holder.Name = "OldShowpiece"
+	Debris:AddItem(holder, LINGERS)
+end
+
+local function remove(block: BasePart, startsOver: boolean?)
 	local piece = shown[block]
 	if not piece then
 		return
 	end
 	shown[block] = nil
-	piece.holder:Destroy()
+	if startsOver then
+		letGo(piece.holder)
+	else
+		piece.holder:Destroy()
+	end
 	FullSkin.take(piece.cover)
 	if not piece.scene.plain then
 		return
@@ -572,12 +628,14 @@ local function refresh(mechs: Instance)
 	local wanted = Showpieces.near(mechs)
 	for block, piece in table.clone(shown) do
 		local want = wanted[block]
-		if not want or want.isLight ~= piece.isLight or want.skin ~= piece.skin then
-			remove(block)
+		-- Small pieces that came back stand still until the effect starts over with them.
+		local isSame = want and want.isLight == piece.isLight and want.skin == piece.skin
+		if not isSame or finePieces(piece.skin) ~= piece.fine then
+			remove(block, isSame)
 		end
 	end
 	for block, want in wanted do
-		local scene = ShowpieceScenes[block.Name]
+		local scene = sceneOf(block, want.skin)
 		if scene and not shown[block] then
 			add(block, want, scene)
 		end
@@ -587,7 +645,8 @@ end
 -- Puts the scene on a part that is in no fight, such as in the builder. It rests, and stays until the part goes. Returns whether
 -- the part has one.
 function ShowpiecePlayer.dress(block: BasePart, isLight: boolean): boolean
-	local scene, skin = ShowpieceScenes[block.Name], block:FindFirstChild("Skin")
+	local skin = block:FindFirstChild("Skin")
+	local scene = if skin and skin:IsA("Model") then sceneOf(block, skin) else nil
 	if not scene or not skin or not skin:IsA("Model") or not Showpieces.isReady(block.Name) then
 		return false
 	end

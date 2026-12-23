@@ -3,6 +3,8 @@
 from kit.specials import *  # noqa: F403
 
 GRADE = "Colossus"
+# Where the shots leave: the tip of the gun, nose or nozzle.
+MUZZLE = (0, 5.9, -2.95)
 PAINTS = dict(
     Primary="#1f4a94", Secondary="#5585c8", Accent="#d07a36", Hardware="#14161b", Detail="#b4bcc6", Ivory="#e8edf2", Copper="#d98a44"
 )

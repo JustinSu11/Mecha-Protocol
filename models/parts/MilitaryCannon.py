@@ -1,319 +1,250 @@
-"""Military cannon, "Longbow". The recoil of a shot draws two steel bows, and they push the barrel back. The mech is at -x, the muzzle at +y"""
+"""Military cannon: one heavy barrel in an olive sleeve, box muzzle brake, two recoil cylinders, faceted receiver. Mech at -x
+
+Made by gk/convert.py from the approved preview. The mech is at -x, the muzzle at +y."""
+
+import re
 
 from kit.remake import *  # noqa: F403
+from mathutils import Euler
+from kit.tier_military import FR, V, chevrons, eye, flush, latch, plate, ribbed, row, stencil
 
 GRADE = "Military"
-PAINTS = dict(
-    Primary="#5a6b3a",
-    Secondary="#8d7f56",
-    Accent="#e8761a",
-    Hardware="#17191b",
-    Detail="#b9bdbe",
-    Copper="#d8a044",
-    Red="#c4261d",
-    Gold="#eebc22",
-    Ivory="#e6e2d2",
-)
+PAINTS = {"Primary": "#6f7a4e", "Secondary": "#454d35", "Accent": "#d8d2bd", "Hardware": "#1b1d1c", "Detail": "#8b8f8c"}
 MESHES = {
-    "Glow": [("*", ("Glow",))],
-    "Primary.Slide": [("gun", ("Primary",)), ("cyl*", ("Primary",))],
-    "Detail.Slide": [("gun", None), ("cyl*", None)],
+    "Detail": [("*", ("Detail",))],
+    "Hardware": [("*", ("Hardware",))],
+    "Secondary": [("*", ("Secondary",))],
     "Primary": [("*", ("Primary",))],
-    "Accent": [("*", ("Accent", "Red", "Copper", "Gold", "Ivory", "Secondary"))],
-    "Detail": [("*", ("Detail", "Hardware"))],
+    "Accent": [("*", ("Accent",))],
 }
-# Roblox draws Neon with much more contrast by day, so a glow starts out paler than it should look.
-GLOW = "#ffa860"
 # How many triangles the model has that every mech carries. The whole one shows up close.
 PLAIN = 9000
+# How far the farthest point is from the middle, along each axis.
+OVER = (4.52, 18.154, 5.527)
+
+
+def tuck(b, over):
+    """Presses what stands past the block into its outer part. What hides in the mech behind the mount is cut flat."""
+    for _name, part, at, turn in b.nodes:
+        place = Matrix.Translation(at)
+        if turn:
+            place = place @ Euler(turn).to_matrix().to_4x4()
+        back = place.inverted()
+        for made in part.mesh.values():
+            for v in made.verts:
+                p = place @ v.co
+                for i in range(3):
+                    half = b.size[i] / 2
+                    start = half * 0.62
+                    if i == 0 and p.x < 0:
+                        p.x = max(p.x, -half)
+                    elif over[i] > half and abs(p[i]) > start:
+                        p[i] = math.copysign(start + (abs(p[i]) - start) * (half - start) / (over[i] - start), p[i])
+                v.co = back @ p
 
 
 def build():
+    F = FLAT
     b = Remake("MilitaryCannon", (12, 36, 12), PAINTS, MESHES)
     p = b.main
-    # what stays still: the bearing on the mech's side, the cradle and the riser that holds the bows
-    lug(p, (-6, 0, 0), (-3.0, 0, 0), 3.0)
-    spun(p, "Hardware", (-3.4, 0, 0), (-2.0, 0, 0), [(0, 2.4), (1, 2.9)], 32)
-    for s in (1, -1):  # two rails that the barrel slides in, with an armored cheek on each
-        f = frame((s * 2.05, 0, 0), (0, 1, 0), (0, 0, 1)) if s > 0 else frame((s * 2.05, 0, 0), (0, -1, 0), (0, 0, 1))
-        g = lambda a: a * s
-        p.slab(
-            "Hardware",
-            f,
-            [(g(-11.5), -0.8), (g(8.5), -0.8), (g(9.6), 0), (g(8.5), 0.8), (g(-11.5), 0.8)]
-            if s > 0
-            else [(g(9.6), 0), (g(8.5), -0.8), (g(-11.5), -0.8), (g(-11.5), 0.8), (g(8.5), 0.8)][::-1][::-1],
-            0.5,
-            0.1,
+    p.bevel = 0
+    E = lambda a: V(math.cos(a), 0, math.sin(a))
+    D = math.pi / 180
+
+    def lathe(ch, prof, sides=28, x=0.0, z=0.0):
+        p.loft(ch, F, [[(x + math.cos(TAU * i / sides) * r, y, z + math.sin(TAU * i / sides) * r) for i in range(sides)] for y, r in prof], True)
+
+    def octa(r, y, turn=22.5):
+        return [tuple(E(turn * D + TAU * i / 8) * r + V(0, y, 0)) for i in range(8)]
+
+    def slug(ch, y0, y1, r, c=0.2):
+        p.loft(ch, F, [octa(r - c, y0), octa(r, y0 + c), octa(r, y1 - c), octa(r - c, y1)], True)
+
+    def collar(ch, y0, y1, r, ri, c=0.18):
+        p.loft(ch, F, [octa(r - c, y0), octa(r, y0 + c), octa(r, y1 - c), octa(r - c, y1), octa(ri, y1), octa(ri, y0), octa(r - c, y0)], False)
+
+    def block(ch, y0, y1, x0, x1, z0, z1, c=0.4):
+        p.loft(
+            ch, F, [[(x, y, z) for x, z in box(x0 + i, z0 + i, x1 - i, z1 - i, c)] for y, i in ((y0, 0.18), (y0 + 0.18, 0), (y1 - 0.18, 0), (y1, 0.18))], True
         )
-        if s > 0:
-            cheek = shell(
-                p,
-                "Primary",
-                [(3.0, -9.6, 0), (3.6, -3.5, 0), (3.5, 2.6, 0)],
-                [(1.3, 0.9), (2.1, 1.3), (1.9, 1.2), (1.2, 0.8)],
-                X,
-                0,
-                0.60,
-                Z,
-                SQUARE,
-            )
-            shell(
-                p,
-                "Primary",
-                [(3.0, -9.6, 0), (3.6, -3.5, 0), (3.5, 2.6, 0)],
-                [(1.3, 0.9), (2.1, 1.3), (1.9, 1.2), (1.2, 0.8)],
-                X,
-                0.625,
-                1,
-                Z,
-                SQUARE,
-            )
-            shell(p, "Accent", [(3.67, -4.3, 0), (3.7, -3.9, 0), (3.7, -3.5, 0)], [(2.16, 1.3), (2.16, 1.3)], X, 0, 1, Z, SQUARE)
-    # the riser: a forged block around the barrel, where both bows are clamped
-    for z in (1, -1):
-        fr = frame((-2.3, 5.4, z * 1.9), (1, 0, 0), (0, 0, z))
-        p.slab(
-            "Hardware",
-            frame((-2.2, 7.4, 0), (0, 1, 0), (0, 0, 1)) if z > 0 else frame((-2.2, 7.4, 0), (0, 1, 0), (0, 0, 1)),
-            [(-3.6, 1.2), (1.6, 1.2), (1.9, 1.7), (1.6, 2.5), (-1.0, 2.6), (-3.2, 1.9)]
-            if z > 0
-            else [(-3.6, -1.2), (-3.2, -1.9), (-1.0, -2.6), (1.6, -2.5), (1.9, -1.7), (1.6, -1.2)],
-            4.4,
-            0.22,
-        )
-    hoop(p, "Hardware", 5.2, 9.0, 1.78, 2.3, 0.25, 36)
-    hoop(p, "Secondary", 8.9, 9.6, 1.75, 2.45, 0.2, 36)
+
+    def faces(r, y, idx=range(8), dy=(0,), size=0.16):
+        for i in idx:
+            e = E(i * 45 * D)
+            rr_ = r * math.cos(22.5 * D)
+            for d in dy:
+                flush(p, FR(e * rr_ + V(0, y + d, 0), e, Y), 0, 0, 0, size)
+
+    # ---- the barrel: one thick tube
+    lathe("Hardware", [(-3.4, 2.05), (3.6, 2.05)])
+    lathe("Secondary", [(3.4, 1.7), (11.4, 1.62)])
+    lathe("Detail", [(11.2, 1.75), (14.2, 1.75)])
+    # cooling fins at the root
+    for i in range(5):
+        y = -1.3 + i * 0.86
+        hoop(p, "Hardware" if i % 2 else "Secondary", y, y + 0.42, 1.9, 2.62, 0.12, 48)
+    collar("Primary", -2.5, -1.45, 2.95, 1.9)
+    faces(2.95, -1.98, size=0.2)
+    collar("Primary", 3.0, 4.2, 2.75, 1.6)
+    faces(2.75, 3.6, size=0.18)
+    # thermal sleeve: two olive faceted sections with an exact gap, a bone band between
+    for y0, y1 in ((4.45, 7.35), (7.95, 10.85)):
+        slug("Primary", y0, y1, 2.55, 0.28)
+        for i in (0, 4):
+            e = E(i * 45 * D)
+            f = FR(e * 2.34 + V(0, (y0 + y1) / 2, 0), e, Z)
+            p.slab("Secondary", f, box(-0.55, -1.15, 0.55, 1.15, 0.28), 0.22, 0.08)
+            for v in (-0.75, 0.75):
+                flush(p, f, 0, v, 0.22, 0.15)
+    collar("Accent", 7.4, 7.9, 2.72, 1.5, 0.08)
+    collar("Secondary", 11.0, 11.9, 2.7, 1.3)
+    faces(2.7, 11.45, size=0.16)
+    collar("Accent", 12.45, 12.95, 2.05, 1.6, 0.06)
+    # ---- the muzzle brake: a box with two open ports, open bore
+    collar("Secondary", 13.6, 14.6, 2.6, 1.2, 0.25)
+    faces(2.6, 14.1)
+    lathe("Hardware", [(14.4, 1.35), (17.2, 1.35)], 20)
+    collar("Primary", 15.45, 16.25, 3.1, 1.2, 0.2)
+    faces(3.1, 15.85, size=0.18)
+    collar("Primary", 16.95, 18.0, 3.2, 1.25, 0.28)
+    faces(3.2, 17.45, (1, 2, 3, 5, 6, 7, 0, 4), size=0.18)
+    collar("Accent", 17.75, 17.98, 2.15, 1.25, 0.04)
+    lathe("Hardware", [(17.2, 1.27), (17.3, 1.27)], 20)
+    for s in (-1, 1):
+        block("Primary", 14.3, 17.3, -1.15, 1.15, s * 2.85 - 0.35, s * 2.85 + 0.35, 0.2)
+        for y in (14.9, 16.6):
+            for x in (-0.6, 0.6):
+                flush(p, FR((x, y, s * 3.2), V(0, 0, s), Y), 0, 0, 0, 0.15)
+    # ---- two recoil cylinders, above and below, rods to a yoke on the barrel
+    for s in (-1, 1):
+        z = s * 3.9
+        lathe("Primary", [(-3.2, 0.75), (-2.9, 1.0), (4.6, 1.0), (4.9, 0.8)], 12, 0, z)
+        for y in (-1.9, 3.7):
+            lathe("Secondary", [(y - 0.35, 1.0), (y - 0.25, 1.12), (y + 0.25, 1.12), (y + 0.35, 1.0)], 12, 0, z)
+        lathe("Accent", [(1.0, 0.98), (1.45, 0.98)], 12, 0, z)
+        lathe("Hardware", [(4.8, 0.72), (5.4, 0.6)], 14, 0, z)
+        lathe("Detail", [(5.2, 0.52), (10.2, 0.52)], 10, 0, z)
+        block("Secondary", 9.3, 10.6, -0.85, 0.85, min(s * 2.0, s * 4.7), max(s * 2.0, s * 4.7), 0.3)
+        for x in (-0.86, 0.86):
+            for y in (9.65, 10.25):
+                flush(p, FR((x, y, z), V(x, 0, 0), Z), 0, 0, 0, 0.18)
+        spun(p, "Detail", (0, 10.55, z), (0, 11.0, z), [(0, 0.45), (0.8, 0.45), (1, 0.3)], 6)
+    collar("Hardware", 9.3, 10.6, 2.75, 1.5, 0.15)
+    # ---- cradle cheeks beside the barrel root
+    for s in (-1, 1):
+        f = FR((s * 2.55, -0.1, 0), V(s, 0, 0), Z)
+        pts = [(-3.0, -2.1), (1.5, -2.1), (3.6, -0.9), (3.6, 0.9), (1.5, 2.1), (-3.0, 2.1)]
+        if s < 0:
+            pts = [(-u, v) for u, v in pts][::-1]
+        p.slab("Primary", f, pts, 0.55, 0.16)
+        p.slab("Secondary", f @ Matrix.Translation((-0.9 * s, 0, 0.5)), box(-1.6, -1.15, 1.6, 1.15, 0.4), 0.25, 0.08)
+        for u in (-2.0, 0.2):
+            for v in (-0.75, 0.75):
+                flush(p, f, u * s, v, 0.75, 0.17)
+        for v in (-1.55, 1.55):
+            row(p, f, (-2.5 * s, v), (1.0 * s, v), 0.55, 3, 0.18)
+        spun(p, "Detail", (s * 2.9, 2.3, 0), (s * 3.55, 2.3, 0), [(0, 0.8), (0.6, 0.8), (1, 0.6)], 12)
+        spun(p, "Hardware", (s * 3.5, 2.3, 0), (s * 3.7, 2.3, 0), [(0, 0.35), (1, 0.3)], 6)
+    # ---- the receiver: dark machinery under big olive plates
+    block("Hardware", -16.4, -2.4, -3.0, 3.0, -3.7, 3.7, 1.0)
+    # front and back frames
+    block("Primary", -3.7, -2.4, -3.7, 3.7, -4.4, 4.4, 1.3)
+    block("Primary", -16.6, -15.3, -3.7, 3.7, -4.4, 4.4, 1.3)
+    block("Secondary", -10.1, -9.3, -3.45, 3.45, -4.1, 4.1, 1.1)
+    for y in (-3.05, -15.95):
+        for s in (-1, 1):
+            row(p, FR((s * 3.7, y, 0), V(s, 0, 0), Z), (0, -2.6), (0, 2.6), 0, 5, 0.2)
+            row(p, FR((0, y, s * 4.4), V(0, 0, s), Y), (0, -2.0), (0, 2.0), 0, 4, 0.2)
+
+    # upper and lower plates of the sides
+    def side(s):
+        for y0, y1 in ((-15.1, -10.3), (-9.1, -3.9)):
+            ym = (y0 + y1) / 2
+            L = y1 - y0
+            f = FR((s * 3.0, ym, 0), V(s, 0, 0), Z)
+            plate(p, f, L, 5.6, "Primary", 0.7, 1.0, False, False)
+            for v in (-2.35, 2.35):
+                row(p, f, (-L / 2 + 1.2, v), (L / 2 - 1.2, v), 0.7, 5, 0.17)
+            for z in (-3.05, 3.05):
+                p.slab("Secondary", FR((s * 2.9, ym, z), V(s, 0, 0), Z), box(-L / 2 + 0.3, -0.3, L / 2 - 0.3, 0.3, 0.15), 0.5, 0.1)
+
+    side(1)
+    side(-1)
+    # +x: rear a ribbed box cover with latches, front a stencil hatch
+    ribbed(p, FR((3.7, -12.7, -0.2), X, Z), 4.0, 3.5, "Secondary", 0.45, 3)
+    for y in (-13.8, -11.6):
+        latch(p, FR((4.15, y, 1.45), X, Z), 0.7)
+    f = FR((3.7, -6.5, 0.1), X, Z)
+    p.slab("Secondary", f, box(-2.25, -1.55, 2.25, 1.55, 0.45), 0.35, 0.1)
+    stencil(p, f, "5-07", 1.55, 0.38)
+    stencil(p, f, "5-07", 1.55, 0.42)
+    for u in (-1.9, 1.9):
+        for v in (-1.2, 1.2):
+            flush(p, f, u, v, 0.35, 0.15)
+    chevrons(p, FR((3.7, -5.6, -1.95), X, Z), 2, 0.6)
+    # -x: the bearing to the mech
+    spun(p, "Primary", (-3.5, -9.7, 0), (-4.6, -9.7, 0), [(0, 3.2), (0.6, 3.2), (1, 2.8)], 28)
+    lug(p, (-5.6, -9.7, 0), (-4.4, -9.7, 0), 2.5)
     for i in range(10):
-        e, t = across(TAU * i / 10)
-        p.bolt(frame(e * 2.1 + yv(9.6), Z, X), 0, 0, 0, 0.2)
+        a = TAU * i / 10
+        flush(p, FR((-4.6, -9.7 + math.cos(a) * 2.85, math.sin(a) * 2.85), (-1, 0, 0), Z), 0, 0, 0, 0.16)
+    # top and bottom alike: ribbed covers, latches, lifting eyes
+    for s in (-1, 1):
+        n = V(0, 0, s)
+        for y, L, ch, k in ((-12.7, 4.6, "Primary", 4), (-6.5, 4.8, "Secondary", 4)):
+            ribbed(p, FR((0, y, s * 3.7), n, V(-s, 0, 0)), L, 4.6, ch, 0.55, k)
+            for x in (-2.5, 2.5):
+                latch(p, FR((x, y, s * 3.95), n, V(1 if x > 0 else -1, 0, 0)), 0.55)
+        for y in (-15.95, -3.05):
+            eye(p, (0, y, s * 4.3), n, 0.75, Y)
+    # pipes along the lower and upper corners
+    for s in (-1, 1):
+        for x in (-3.3, 3.3):
+            P = pipe(p, "Detail", [(x * 0.8, -15.4, s * 4.0), (x, -14.4, s * 4.1), (x, -5.0, s * 4.1), (x * 0.8, -3.5, s * 4.0)], 0.3, 8, 4)
+            for y in (-11.6, -7.6):
+                spun(p, "Hardware", (x, y - 0.3, s * 4.1), (x, y + 0.3, s * 4.1), [(0, 0.42), (0.2, 0.52), (0.8, 0.52), (1, 0.42)], 10)
+    # ---- the back: breech buffer, a hatch, grips
+    B = FR((0, -16.6, 0), (0, -1, 0), Z)
+    p.slab("Primary", B, box(-2.9, -3.4, 2.9, 3.4, 0.9), 0.4, 0.14)
+    for x in (-2.35, 2.35):
+        row(p, B, (x, -2.5), (x, 2.5), 0.4, 5, 0.19)
+    spun(p, "Hardware", (0, -16.9, 0), (0, -17.45, 0), [(0, 1.8), (0.7, 1.8), (1, 1.55)], 24)
+    spun(p, "Primary", (0, -17.4, 0), (0, -17.85, 0), [(0, 1.25), (0.7, 1.25), (1, 1.0)], 16)
+    spun(p, "Accent", (0, -17.8, 0), (0, -18.0, 0), [(0, 0.5), (1, 0.42)], 8)
+    boltring(p, (0, -17.45, 0), X, Z, 1.5, 8, 0.17)
+    for z in (-2.6, 2.6):
+        pipe(p, "Detail", [(-1.4, -16.9, z), (-1.3, -17.6, z), (1.3, -17.6, z), (1.4, -16.9, z)], 0.22, 8, 2)
+    # recoil springs on the rods, hoses from the cylinders into the receiver, vent slats, ribs on the bare barrel
+    for s in (-1, 1):
+        z = s * 3.9
+        coil(p, "Hardware", (0, 5.7, z), (0, 9.2, z), 0.78, 8, 0.17, 7, 18)
+        for x in (-1, 1):
+            braid_ = pipe(p, "Hardware", [(x * 0.8, -2.4, z), (x * 1.7, -1.6, z - s * 0.1), (x * 1.75, 0.2, z - s * 0.2), (x * 0.85, 0.9, z)], 0.24, 8, 6)
+            fitting(p, braid_[0], braid_[1] - braid_[0], 0.2, "Accent")
+            fitting(p, braid_[-1], braid_[-2] - braid_[-1], 0.2, "Accent")
+    for x in (-1, 1):
+        for z in (-1, 1):
+            for k in range(4):
+                p.slab("Hardware", FR((x * 3.72, -9.7, z * (0.55 + k * 0.55)), V(x, 0, 0), Z), box(-0.3, -0.14, 0.3, 0.14, 0.08), 0.22, 0.05)
+    for i in range(8):
+        e = E(i * 45 * D)
+        spun(p, "Secondary", e * 1.85 + V(0, 11.8, 0), e * 1.85 + V(0, 13.7, 0), [(0, 0.16), (0.12, 0.28), (0.88, 0.28), (1, 0.16)], 12)
+    for y0 in (-2.62, 2.9, 10.86, 12.32, 14.62, 16.3):
+        hoop(p, "Primary" if y0 < 3 else "Secondary", y0, y0 + 0.14, 1.6, 2.2 if y0 > 12 else 2.45, 0.05, 56)
 
-    # a bow: a pack of steel leaves, the longest outside, held by clips. It leaves the riser forwards, bends out and back, and its tip curls forward again
-    def bow(z):
-        L = [
-            Vector((0, 8.3, z * 2.5)),
-            Vector((0, 6.6, z * 3.0)),
-            Vector((0, 4.2, z * 4.3)),
-            Vector((0, 1.2, z * 5.35)),
-            Vector((0, -2.2, z * 5.75)),
-            Vector((0, -5.0, z * 5.55)),
-            Vector((0, -6.6, z * 5.95)),
-            Vector((0, -7.0, z * 6.6)),
-        ]
-        C = curve(L, 8)
-        from_ = lambda k0, k1: C[int(k0 * (len(C) - 1)) : int(k1 * (len(C) - 1)) + 1]
-        q = b.node(f"bow{'A' if z > 0 else 'B'}", (0, 0, 0), None, 0.04)
-        for j, (k0, k1, w, ch) in enumerate(
-            ((0, 1, 1.5, "Primary"), (0.02, 0.80, 1.75, "Detail"), (0.04, 0.66, 1.75, "Detail"), (0.06, 0.52, 1.75, "Detail"))
-        ):
-            pts = from_(k0, k1)
-            m = len(pts)
-            ws = [w * 2 * (0.36 + 0.64 * min(1, (m - 1 - i) / (m * 0.42)) if True else 1) for i in range(m)]
-            out = []
-            for i, c in enumerate(pts):
-                t = (pts[min(i + 1, m - 1)] - pts[max(i - 1, 0)]).normalized()
-                nn = t.cross(Vector((1, 0, 0)))
-                nn = nn if nn.z * z < 0 else -nn
-                out.append(c + nn * (0.40 * j))
-            q.bent(ch, out, ws, 0.32, X, 0.07)
-        for k, n_ in ((0.36, 4), (0.60, 3), (0.76, 2)):  # the clips that hold the leaves together
-            i = int(k * (len(C) - 1))
-            t = (C[i + 1] - C[i - 1]).normalized()
-            nn = t.cross(Vector((1, 0, 0)))
-            nn = nn if nn.z * z < 0 else -nn
-            c = C[i] + nn * (0.36 * (n_ - 1) / 2)
-            h = 0.36 * n_ / 2 + 0.2
-            f = frame(c - t * 0.38, X, nn) if Vector(X).cross(nn).dot(t) > 0 else frame(c - t * 0.38, -Vector(X), nn)
-            q.band("Hardware", f, box(-2.05, -h, 2.05, h, 0.18), 0, 0.26, 0, 0.76)
-            for s in (1, -1):
-                q.bolt(face(c + Vector((s * 2.03, 0, 0)), Vector((0, 1, 0)), Z, Vector((s, 0, 0))), 0, 0, 0, 0.2)
-        tip = C[-1]
-        spun(
-            q,
-            "Accent",
-            tip + Vector((-0.95, 0.25, -z * 0.35)),
-            tip + Vector((0.95, 0.25, -z * 0.35)),
-            [(0, 0.3), (0.06, 0.55), (0.2, 0.55), (0.27, 0.34), (0.73, 0.34), (0.8, 0.55), (0.94, 0.55), (1, 0.3)],
-            16,
-        )
-        # the clamp on the riser: two U-bolts and a cap
-        for y in (8.0, 6.3):
-            p.horn(
-                "Detail",
-                [(-2.0, y, z * 1.6), (-2.05, y, z * 2.9), (-1.6, y, z * 3.5), (1.6, y, z * 3.5), (2.05, y, z * 2.9), (2.0, y, z * 1.6)],
-                [0.24],
-                8,
-            )
-        p.slab("Hardware", frame((-1.6, 7.6, z * 2.55), X, (0, z, 0)), box(0, -1.35, 3.2, 1.35, 0.3), 0.7, 0.14)
-        return tip + Vector((0, 0.25, -z * 0.35))
+    # The outer part of the gun gives way where a piece stands past the block, so that the middle keeps its shape.
+    tuck(b, OVER)
+    # Blender numbers a name that is still taken (Detail.001), and the game would take that mesh for a wheel.
+    whole = b.finish
 
-    from kit.kit import _curve
+    def finish():
+        objects, removed = whole()
+        names = [re.sub(r"\.\d+$", "", o.name) for o in objects]
+        for o in objects:
+            o.name = o.data.name = "free"
+        for o, name in zip(objects, names, strict=True):
+            o.name = o.data.name = name
+        return objects, removed
 
-    tips = [bow(1), bow(-1)]
-    b.spots["tips"] = [list(t) for t in tips]
-    # what slides: the barrel, slim and stepped, with a jacket, and the breech with two hooks for the strings
-    q = b.node("gun", (0, 0, 0), None, 0.05)
-    tube(q, "Hardware", [(-10, 0.8), (-10, 1.75), (4, 1.75), (4.2, 1.6), (9.8, 1.5), (10.4, 1.25), (21, 1.0), (21, 0.8)], 40)
-    for k, (y0, y1) in enumerate(((10.6, 13.0), (13.2, 15.6))):
-        tube(q, "Primary" if k < 2 else "Primary", [(y0, 1.1), (y0, 1.5), (y0 + 0.12, 1.62), (y1 - 0.12, 1.55), (y1, 1.42), (y1, 1.1)], 8)
-    hoop(q, "Accent", 15.7, 16.0, 1.0, 1.42, 0.08, 40)
-    0 and tube(q, "Hardware", [(18.6, 0.8), (18.6, 1.15), (19.0, 1.65), (19.3, 1.7), (19.4, 1.3), (19.4, 0.8)], 32)
-    tube(q, "Hardware", [(20.3, 0.8), (20.3, 1.3), (20.45, 1.8), (21.1, 1.9), (21.3, 1.7), (21.3, 1.0), (21.1, 0.8)], 32)
-    for i in range(6):
-        e, t = across(TAU * (i + 0.5) / 6)
-        q.slab(
-            "Hardware",
-            frame(e * 0.85 + yv(19.2) - t * 0.22, e, yv(1))
-            if e.cross(yv(1)).dot(t) > 0
-            else frame(e * 0.85 + yv(19.2) + t * 0.22, e, yv(1)),
-            box(0, 0, 0.7, 1.3),
-            0.4,
-            0.05,
-        )
-    # the breech: a square block with a sliding wedge, a lever and the two string hooks
-    q.slab("Primary", frame((0, -15.3, 0), Z, X), box(-2.3, -2.2, 2.3, 2.2, 0.7), 5.2, 0.3)
-    q.slab("Hardware", frame((0, -10.5, 0), Z, X), box(-1.9, -1.85, 1.9, 1.85, 0.5), 1.2, 0.15)
-    q.slab("Hardware", frame((0, -16.2, 0), Z, X), box(-1.9, -1.8, 1.9, 1.8, 0.6), 1.1, 0.2)
-    q.slab("Detail", frame((1.9, -14.3, 0), Y, Z), box(-0.75, -2.55, 0.75, 2.55, 0.2), 0.55, 0.1)
-    q.slab("Accent", frame((2.1, -12.4, 0), Y, Z), box(-0.14, -1.9, 0.14, 1.9, 0.05), 0.24, 0.05)
-    q.horn("Detail", [(2.4, -14.3, 0.8), (3.2, -14.4, 0.9), (3.4, -15.2, 1.0), (3.3, -16.4, 1.0)], [0.26, 0.24, 0.2, 0.3], 8)
-    spun(q, "Accent", (3.3, -16.2, 1.0), (3.28, -17.3, 1.0), [(0, 0.26), (0.2, 0.4), (0.8, 0.42), (1, 0.25)], 12)
-    spun(q, "Detail", yv(-17.0), yv(-16.1), [(0, 0.7), (0.2, 0.95), (0.9, 1.0), (1, 1.3)], 24)
-    hooks = []
-    for z in (1, -1):
-        c = Vector((0, -14.2, z * 2.45))
-        q.slab(
-            "Hardware",
-            frame((-0.9, -14.2, z * 1.9), Y, Z),
-            [(-1.3, -0.1), (1.0, -0.1), (0.5, 1.2), (-0.6, 1.4)] if z > 0 else [(-1.3, 0.1), (-0.6, -1.4), (0.5, -1.2), (1.0, 0.1)],
-            1.8,
-            0.14,
-        )
-        spun(
-            q,
-            "Accent",
-            c + Vector((-1.25, 0, 0)),
-            c + Vector((1.25, 0, 0)),
-            [(0, 0.2), (0.08, 0.42), (0.25, 0.42), (0.3, 0.26), (0.7, 0.26), (0.75, 0.42), (0.92, 0.42), (1, 0.2)],
-            14,
-        )
-        hooks.append(list(c))
-    b.spots["hooks"] = hooks
-    # the strings: three from each hook to the drum at the tip of its bow. The barrel only slides half a stud, mostly along them, so in
-    # the game they slide with it and their ends stay on the drums
-    for tip, hook in zip(tips, hooks, strict=True):
-        way = (Vector(tip) - Vector(hook)).normalized()
-        for x in (-0.6, 0, 0.6):
-            off = Vector((x, 0, 0))
-            pipe(q, "Detail", [Vector(hook) + off, Vector(tip) + way * 0.3 + off], 0.15, 8, 1)
-    # the sight on the cheek: a hooded box with one amber lens, the only light on it
-    s0 = (3.0, 4.6, 0)
-    p.slab("Hardware", frame((3.0, 2.4, 0), Z, X), box(-1.05, -0.9, 1.05, 1.15, 0.3), 3.6, 0.15)
-    spun(p, "Hardware", (3.15, 5.9, 0), (3.15, 6.8, 0), [(0, 0.95), (0.2, 1.0), (0.8, 1.05), (1, 0.95)], 24)
-    tube(p, "Accent", [(6.7, 0.72), (6.7, 0.98), (6.95, 0.98), (6.95, 0.72)], 24, Matrix.Translation((3.15, 0, 0)))
-    l = b.node("lens", (3.15, 6.83, 0), None, 0)
-    spun(l, "Glow", yv(0), yv(0.12), [(0, 0.72), (0.5, 0.66), (1, 0.3)], 20)
-    b.shine = dict(
-        Primary=(0.2, 0.55),
-        Secondary=(0.25, 0.55),
-        Accent=(0.35, 0.4),
-        Detail=(0.92, 0.24),
-        Copper=(0.95, 0.25),
-        Red=(0.2, 0.4),
-        Gold=(0.2, 0.45),
-    )
-    b.shine = dict(
-        Primary=(0.2, 0.55),
-        Secondary=(0.25, 0.55),
-        Accent=(0.35, 0.4),
-        Detail=(0.92, 0.24),
-        Copper=(0.95, 0.25),
-        Red=(0.2, 0.4),
-        Gold=(0.2, 0.45),
-    )
-    MOVE = 0
-    # a ready rack: five brass rounds clipped along each cheek, tips forward, so the gun shows what it fires. Above and below alike
-    for i in range(3):
-        z = (i - 1) * 1.72
-        o = Vector((4.75 - 0.25 * abs(i - 1), -11.0, z))
-        spun(p, "Copper", o, o + yv(4.6), [(0, 0.72), (0.03, 0.80), (0.06, 0.66), (0.09, 0.76), (0.80, 0.72), (0.92, 0.54), (1, 0.52)], 20)
-        spun(
-            p, "Red" if i == 1 else "Accent", o + yv(4.5), o + yv(7.3), [(0, 0.52), (0.2, 0.52), (0.55, 0.40), (0.85, 0.18), (1, 0.05)], 20
-        )
-        spun(p, "Detail", o + yv(4.72), o + yv(4.92), [(0, 0.56), (1, 0.56)], 20)
-        for y in (-10.2, -7.4):
-            tube(p, "Hardware", [(-0.2, 0.74), (-0.2, 0.92), (0.2, 0.92), (0.2, 0.74)], 24, Matrix.Translation(o + yv(y + 11.0)))
-    for y in (-10.2, -7.4):
-        p.slab("Hardware", frame((3.0, y - 0.28, 0), X, Z), box(0, -2.7, 1.2, 2.7, 0.3), 0.56, 0.1)
-    for z in (1, -1):
-        p.slab("Secondary", frame((2.6, -11.6, z * 2.75 - 0.14), X, Y), box(0, 0, 2.6, 7.2, 0.4), 0.28, 0.08)
-        [p.bolt(face((5.2, y, z * 2.75), Y, Z, X), 0, 0, 0, 0.16) for y in (-11.0, -5.2)]
-    # recoil cylinders beside the barrel, in front of the riser
-    for a in (0.75, 2.39, 3.89, 5.53):
-        e, t = across(a)
-        q_ = b.node(f"cyl{int(a * 10)}")
-        spun(q_, "Primary", e * 2.35 + yv(4.6), e * 2.35 + yv(9.6), [(0, 0.5), (0.05, 0.62), (0.9, 0.62), (0.92, 0.72), (1, 0.7)], 16)
-        spun(q_, "Detail", e * 2.35 + yv(9.6), e * 2.35 + yv(13.0), [(0, 0.3), (0.93, 0.3), (0.94, 0.5), (1, 0.45)], 14)
-    # the rangefinder: a long box with a lens at both ends, on the outer side
-    f = face((3.7, 2.4, 0), Z, Y, X)
-    p.slab("Hardware", f, box(-1.25, -2.4, 1.25, 2.4, 0.3), 1.35, 0.15)
-    p.slab("Primary", f @ Matrix.Translation((0, -0.4, 1.2)), box(-1.0, -1.7, 1.0, 1.6, 0.3), 0.35, 0.1)
-    stripes(p, f @ Matrix.Translation((0, 1.75, 1.32)), 2.0, 0.5, 5)
-    label(p, f @ Matrix.Translation((0, -0.4, 1.5)), 1.5, 1.7, "Gold", 4, 8)
-    pipe(p, "Red", [(4.4, 0.2, 0.9), (4.7, -1.4, 1.4), (4.0, -2.8, 1.9), (3.6, -3.6, 1.7)], 0.14, 8, 5)
-    pipe(p, "Gold", [(4.4, 0.2, -0.9), (4.7, -1.4, -1.3), (4.0, -2.8, -1.9), (3.6, -3.6, -1.7)], 0.14, 8, 5)
-    # the barrel jacket: slots, clamp rings, heat fins and a heavy muzzle brake with three baffles
-    tube(q, "Hardware", [(9.6, 1.4), (9.6, 1.95), (10.3, 1.95), (10.3, 1.4)], 32)
-    for k in range(9):
-        tube(
-            q,
-            "Detail" if k % 2 else "Hardware",
-            [
-                (16.2 + k * 0.26, 0.9),
-                (16.2 + k * 0.26, 1.42 if k % 2 else 1.25),
-                (16.2 + k * 0.26 + 0.14, 1.42 if k % 2 else 1.25),
-                (16.2 + k * 0.26 + 0.14, 0.9),
-            ],
-            28,
-        )
-    for y in (18.8, 19.7, 20.6):
-        q.slab("Hardware", frame((0, y - 0.0, 0), Z, X), box(-1.55, -2.1, 1.55, 2.1, 0.55), 0.34, 0.1)
-        q.slab("Accent", frame((0, y + 0.08, 0), Z, X), box(-1.62, -2.17, 1.62, 2.17, 0.58), 0.14, 0.03)
-    for a in (0.6, 2.54, 3.74, 5.68):
-        e, t = across(a)
-        pipe(q, "Detail", [e * 1.55 + yv(18.6), e * 1.55 + yv(21.0)], 0.2, 8, 1)
-    tube(q, "Hardware", [(18.4, 0.8), (18.4, 1.35), (21.2, 1.25), (21.2, 0.8)], 28)
-    for y0 in (10.6, 13.2):
-        for i in range(8):
-            e, t = across(TAU * (i + 0.5) / 8)
-            q.slab("Hardware", face(e * 1.46 + yv(y0 + 1.2), t, yv(1), e), box(-0.22, -0.8, 0.22, 0.8, 0.2), 0.13, 0.03)
-        for i in range(8):
-            e, t = across(TAU * i / 8)
-            q.rivet(face(e * 1.62 + yv(y0 + 0.3), t, yv(1), e), 0, 0, 0, 0.1)
-    # the breech: stripes, a plate with the serial number and grab rails
-    stripes(q, face((2.2, -13.2, 0), Z, Y, X), 3.6, 0.8, 7)
-    label(q, face((-1.2 + 1.2, -12.0, 2.28), X, Y, Z), 2.6, 1.6, "Gold", 3, 4)
-    label(q, face((0, -12.0, -2.28), X, Y, (0, 0, -1)), 2.6, 1.6, "Gold", 3, 5)
-    for z in (1, -1):
-        pipe(q, "Detail", [(1.9, -15.0, z * 2.2), (1.9, -15.0, z * 2.75), (-1.9, -15.0, z * 2.75), (-1.9, -15.0, z * 2.2)], 0.16, 8, 1)
-    g_ = b.node("tracer")
-    [tube(g_, "Glow", [(y, 1.30), (y, 1.36), (y + 1.5, 1.36), (y + 1.5, 1.30)], 28) for y in (11.05, 13.65)]
-    chips(p, 26, 3, "Primary", 0.9)
-    chips(q, 14, 5, "Primary", 0.8)
-    chips(p, 16, 3, "Primary")
-    b.shine = dict(
-        Primary=(0.2, 0.55),
-        Secondary=(0.25, 0.55),
-        Accent=(0.35, 0.4),
-        Detail=(0.92, 0.24),
-        Copper=(0.95, 0.25),
-        Red=(0.2, 0.4),
-        Gold=(0.2, 0.45),
-    )
-    for _n, _p, _at, _t in b.nodes:
-        for _bm in _p.mesh.values():
-            for v in _bm.verts:
-                v.co.y -= 2.0
-    for k in ("tips", "hooks"):
-        b.spots[k] = [[a, c - 2.0, d] for a, c, d in b.spots[k]]
+    b.finish = finish
     return b

@@ -19,6 +19,12 @@ local function templateOf(id: string): Model?
 	return if found and found:IsA("Model") and found.PrimaryPart then found else nil
 end
 
+-- Whether this is an arm on the left of a mech, which has a model of its own: `Left` comes after the name of the part.
+function FullSkin.isLeft(block: BasePart, skin: Model): boolean
+	local whose = skin:GetAttribute("Model")
+	return whose == `{block.Name}Left` or whose == `{block.Name}Left{Upright.FULL}`
+end
+
 function FullSkin.has(id: string): boolean
 	return templateOf(id) ~= nil
 end
@@ -90,7 +96,8 @@ end
 function FullSkin.lay(block: BasePart, skin: Model): Cover
 	local cover: Cover = { skin = skin, under = {}, over = {} }
 	local models = ReplicatedStorage:FindFirstChild("PartModels")
-	local full, plain = templateOf(block.Name), models and models:FindFirstChild(block.Name)
+	local id = if FullSkin.isLeft(block, skin) then `{block.Name}Left` else block.Name
+	local full, plain = templateOf(id), models and models:FindFirstChild(id)
 	local fullRoot = full and full.PrimaryPart
 	local plainRoot = if plain and plain:IsA("Model") then plain.PrimaryPart else nil
 	if not full or not fullRoot or not plain or not plain:IsA("Model") or not plainRoot then

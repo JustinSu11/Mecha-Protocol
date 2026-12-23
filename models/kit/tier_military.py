@@ -70,7 +70,8 @@ def eye(q, at, up, s=1.0, turn=(0, 1, 0)):
     u = (u - up * u.dot(up)).normalized()
     spun(q, "Hardware", at - up * 0.1, at + up * 0.25 * s, [(0, 0.55 * s), (0.7, 0.55 * s), (1, 0.42 * s)], 12)
     spun(q, "Detail", at + up * 0.2 * s, at + up * 0.5 * s, [(0, 0.36 * s), (0.8, 0.36 * s), (1, 0.26 * s)], 6)
-    c = at + up * 0.95 * s
+    # The ring stands in the collar itself: the game model loses the nut, and the ring would float over the gap.
+    c = at + up * 0.68 * s
     q.loop("Detail", [c + u * math.cos(TAU * i / 12) * 0.52 * s + up * math.sin(TAU * i / 12) * 0.52 * s for i in range(12)], 0.16 * s, 8)
 
 
