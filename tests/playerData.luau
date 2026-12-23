@@ -300,6 +300,32 @@ pass(10)
 assert(lostAnswers == 0, "No answer got lost")
 assert(server.data.get(back).scrap == 30, `An old save came back on the second try: {server.data.get(back).scrap}`)
 
+-- An ordinary save of the old visit can be so slow that it only lands after the player came back and saved more. It must
+-- not take that away, also when the new visit is over by then and its own write failed.
+for id, hasLeft in { [9] = false, [10] = true } do
+	player = server.join(id)
+	pass(5)
+	server.data.earn(player, 100, 0)
+	lag = 7
+	spawn(function()
+		server.data.store(player)
+	end)
+	server.leave(player)
+	pass(1)
+	back = server.join(id)
+	pass(4)
+	server.data.earn(back, 500, 0)
+	assert(server.data.store(back), "The new visit can't save")
+	if hasLeft then
+		failures = 4
+		server.leave(back)
+	end
+	pass(20)
+	assert(failures == 0, "The new visit stopped trying too early")
+	local scrap = stored[`player_{id}`].save.scrap
+	assert(scrap == 600, `A slow save of the old visit turned 600 Scrap into {scrap}`)
+end
+
 -- A server that shuts down stores everyone, also with trouble on the way, well inside Roblox's 30 seconds.
 server = newServer("Closing")
 for id = 11, 20 do
