@@ -2,6 +2,7 @@
 -- Justin on 2026-12-22: "minimal movement/animation", and the looks they approved that day.
 local fs = require("@lune/fs")
 local roblox = require("@lune/roblox")
+local EffectColor = require("../src/shared/EffectColor")
 local Parts = require("../src/shared/Parts")
 local ShowpieceScenes = require("../src/shared/ShowpieceScenes")
 local ShowpieceStage = require("../.lune/showpieceStage")
@@ -223,4 +224,17 @@ for _, scene in require("../src/shared/RemakeSpecials") do
 		assert(lamp.reach <= 12, `The lamp of {scene.ID} reaches too far over the mech`)
 	end
 end
+-- In Studio on 2026-12-22 the orange flame of a boost covered the blue flame that comes out of the God thruster.
+local burning = {}
+for _, file in { "RemakeThrusters", "RemakeWings" } do
+	for _, scene in require(`../src/shared/{file}`) do
+		if scene.burns then
+			local own = assert(scene.colors(nil)[scene.burns], `{scene.ID} burns in a color it doesn't have`)
+			burning[scene.ID] = EffectColor.tint({ 255, 170, 60 }, own)
+		end
+	end
+end
+local blue, rose = burning.GodThruster, burning.CataclysmThruster
+assert(blue and blue[3] > blue[2] and blue[2] > blue[1], "The God thruster boosts with a blue flame")
+assert(rose and rose[1] > rose[3] and rose[3] > rose[2], "The Cataclysm thruster boosts with a rose flame")
 print("ok: the effects of the remade parts")

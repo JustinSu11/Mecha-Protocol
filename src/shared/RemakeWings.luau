@@ -67,6 +67,7 @@ end, function(now)
 	return 0.94 + 0.06 * wave(now, BREATH) + 0.03 * wave(now, 101, 1)
 end)
 wings.bones = { HaloA = { at = { HINGE, 0, -1.2 } }, HaloB = { at = { -HINGE, 0, -1.2 } } }
+wings.burns = "core"
 wings.meshes = { ["Body_Glow.HaloA"] = "HaloA", ["Body_Glow.HaloB"] = "HaloB" }
 wings.air = {
 	flame("Flame", "core", { 5, 2.2 }, 0.4, 17),
