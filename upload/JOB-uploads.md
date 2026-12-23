@@ -11,7 +11,7 @@ Order (plugin, batch name). Each folder has a job file with the counts:
 5. `upload/movement/MechaRemakes3.rbxmx`, `remake3`: 96 meshes.
 6. `upload/specials/special2.rbxmx`, `special2`: 40 models, 240 meshes.
 7. `upload/defense/MechaDefense2.rbxmx`, then 3, then 4 (`defense2` and so on).
-8. `upload/guns/MechaGuns2.rbxmx`, 3 and 4 (`guns2` and so on), then `upload/specials/special3.rbxmx`, `special3`: 20 parts, 40 models.
+8. `upload/guns/MechaGuns2.rbxmx`, 3, 4 and 5 (`guns2` and so on), then `upload/specials/special3.rbxmx`, `special3`: 20 parts, 40 models.
 9. `upload/movement/MechaRemakes5.rbxmx`, `remake5`: 192 meshes (JOB-3.md).
 10. Then `git fetch` this branch and take what is new.
 
