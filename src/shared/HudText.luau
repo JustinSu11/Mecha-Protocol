@@ -157,7 +157,7 @@ local function addSquads(lines: { Line }, state: State)
 	add(lines, `{state.ready} ready, {state.needed} needed`)
 	if state.isReady then
 		add(lines, "Your squad is ready", "Good")
-	elseif state.airlockTaken and not state.isReady then
+	elseif state.airlockTaken then
 		add(lines, AIRLOCK_TAKEN, "Warn")
 	else
 		add(lines, "Your squad is not ready", "Warn")
@@ -299,7 +299,7 @@ end
 function HudText.guideLines(state: State, prompt: string): { Line }
 	local lines: { Line } = { describe(state)[1] }
 	add(lines, prompt, "Prize")
-	if state.airlockTaken then
+	if state.airlockTaken and not state.isReady then
 		add(lines, AIRLOCK_TAKEN, "Warn")
 	end
 	if state.holdsMouse then

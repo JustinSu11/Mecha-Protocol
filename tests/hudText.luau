@@ -230,7 +230,7 @@ guided = HudText.guideLines(small, "Walk")
 assert(#guided == 3 and string.find(guided[3].text, "Left Alt", 1, true), "Nothing says how to click SKIP")
 small.holdsMouse = false
 -- The guide's last step sends a new player into an airlock, so they have to learn why a taken one doesn't count.
-small.airlockTaken = true
+small.airlockTaken, small.isReady = true, false
 guided = HudText.guideLines(small, "Walk into an airlock")
 assert(#guided == 3 and guided[2].text == "Walk into an airlock" and guided[3].text == "Airlock taken, use another")
 assert(string.find(HudText.compact(small), "Airlock taken", 1, true), "A phone with little room has to say it too")
