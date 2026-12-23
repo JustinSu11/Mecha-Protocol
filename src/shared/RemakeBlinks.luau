@@ -185,7 +185,7 @@ local function slingshot(): ShowpieceKit.Scene
 			end,
 		})
 	end
-	made.lamps = { { at = { 0, 1, 0 }, color = "core", reach = 16, bright = 4, beats = true } }
+	made.lamps = { { at = { 0, 1, 0 }, color = "core", reach = 11, bright = 1.2, beats = true } }
 	return made
 end
 
@@ -242,7 +242,7 @@ local function breachStep(): ShowpieceKit.Scene
 		end
 	)
 	made.bones = { LampA = { at = { 0, 4, 0 } } }
-	made.meshes = { ["Body_Detail.LampA"] = "LampA" }
+	made.meshes = { ["Body_Accent.LampA"] = "LampA" }
 	made.air = {
 		halo({ 0, 3.3, -0.8 }, "core", 9, 0.7),
 		halo({ 0, 3.3, 0.8 }, "core", 9, 0.7),
@@ -336,7 +336,7 @@ local function quickstep(): ShowpieceKit.Scene
 		end
 	)
 	made.bones = { Slide = { at = { 0, 4, 0 } }, LampA = { at = { 0, 0, 0 } } }
-	made.meshes = { ["Body_Accent.Slide"] = "Slide", ["Body_Detail.LampA"] = "LampA" }
+	made.meshes = { ["Body_Accent.Slide"] = "Slide", ["Body_Accent.LampA"] = "LampA" }
 	made.air = {
 		halo({ 0, -3, 0 }, "core", 4.5, 0.7),
 		motes({ 0, -3.5, 0 }, "warm", 3, { 1, 2 }, 70, "Top", { 0, 0.6, 0 }),
@@ -527,7 +527,7 @@ local function ambush(): ShowpieceKit.Scene
 			light = i % 2 == 0,
 		})
 	end
-	made.lamps = { { at = { 0, 0.6, 0 }, color = "core", reach = 16, bright = 4, beats = true } }
+	made.lamps = { { at = { 0, 0.6, 0 }, color = "core", reach = 13, bright = 2, beats = true } }
 	return made
 end
 
@@ -891,7 +891,7 @@ local function elsewhere(): ShowpieceKit.Scene
 	return made
 end
 
-return {
+return SceneTools.clean({
 	fuseBox(),
 	slingshot(),
 	shortcut(),
@@ -904,4 +904,4 @@ return {
 	vanishingPoint(),
 	pillarOfLight(),
 	elsewhere(),
-}
+})

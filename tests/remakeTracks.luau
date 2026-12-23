@@ -12,7 +12,7 @@ local Recoil = require("../src/shared/Recoil")
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 local MOST = 0.1
 
--- What models/kit/studio.py writes for the six models: where each row of links has its pivot, whether it runs backward, and one
+-- What models/kit/studio.py writes for the models: where each row of links has its pivot, whether it runs backward, and one
 -- link in studs, in radians and on the ground. Then how wide the wheels are where the belt lies on them.
 local TRACKS = {
 	SalvageTrack = {
@@ -68,6 +68,42 @@ local TRACKS = {
 			{ y = -4.6, z = 18.8, back = true, slide = 0, turn = 0.62832, pitch = 2.5067 },
 		},
 		wheels = { 8.4, 8.4 },
+	},
+	StreetTrack = {
+		belts = {
+			{ y = -2.3304, z = 13.2056, back = false, slide = 2.0316, turn = 0.0, pitch = 2.0316 },
+			{ y = -5.7289, z = -13.2056, back = false, slide = 0, turn = 0.62832, pitch = 2.0316 },
+			{ y = -9.1274, z = -13.2056, back = true, slide = 2.0316, turn = 0.0, pitch = 2.0316 },
+			{ y = -5.7289, z = 13.2056, back = true, slide = 0, turn = 0.62832, pitch = 2.0316 },
+		},
+		wheels = { 6.797, 6.797 },
+	},
+	CataclysmTrack = {
+		belts = {
+			{ y = 3.743, z = 16.2525, back = false, slide = 2.5004, turn = 0.0, pitch = 2.5004 },
+			{ y = -2.6595, z = -16.2525, back = false, slide = 0, turn = 0.3927, pitch = 2.5004 },
+			{ y = -9.062, z = -16.2525, back = true, slide = 2.5004, turn = 0.0, pitch = 2.5004 },
+			{ y = -2.6595, z = 16.2525, back = true, slide = 0, turn = 0.3927, pitch = 2.5004 },
+		},
+		wheels = { 12.805, 12.805 },
+	},
+	ExtinctionTrack = {
+		belts = {
+			{ y = -1.1544, z = 16.9312, back = false, slide = 2.2575, turn = 0.0, pitch = 2.2575 },
+			{ y = -5.0025, z = -16.9312, back = false, slide = 0, turn = 0.62832, pitch = 2.2575 },
+			{ y = -8.8504, z = -16.9312, back = true, slide = 2.2575, turn = 0.0, pitch = 2.2575 },
+			{ y = -5.0025, z = 16.9312, back = true, slide = 0, turn = 0.62832, pitch = 2.2575 },
+		},
+		wheels = { 7.696, 7.696 },
+	},
+	ForbiddenTrack = {
+		belts = {
+			{ y = 3.5139, z = 14.416, back = false, slide = 2.4027, turn = 0.0, pitch = 2.4027 },
+			{ y = -2.0723, z = -14.416, back = false, slide = 0, turn = 0.3927, pitch = 2.4027 },
+			{ y = -7.6585, z = -14.416, back = true, slide = 2.4027, turn = 0.0, pitch = 2.4027 },
+			{ y = -2.0723, z = 14.416, back = true, slide = 0, turn = 0.3927, pitch = 2.4027 },
+		},
+		wheels = { 11.172, 11.172 },
 	},
 }
 

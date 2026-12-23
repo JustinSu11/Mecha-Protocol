@@ -54,4 +54,24 @@ for _, deal in all do
 	assert(picks[deal.id], `{deal.id} never comes up`)
 end
 assert(#BlackMarket.pickDeals({ all[1], all[2] }, rolls(1)) == 2 and #BlackMarket.pickDeals({}, rolls(1)) == 0)
+
+-- Held parts, which have no model yet, aren't offered. The stock is still full, even if every part is held.
+local held: { [string]: boolean } = {}
+for id in Parts.list do
+	held[id] = Parts.jobs[id] == "Missile" or Parts.jobs[id] == "Drone"
+end
+for seed = 1, 500 do
+	local offers = BlackMarket.stock(rolls(seed), held)
+	assert(#offers == 5, "Holding parts left empty slots")
+	for _, offer in offers do
+		assert(not held[offer.id], `{offer.id} is held but offered`)
+	end
+end
+for id in held do
+	held[id] = true
+end
+assert(#BlackMarket.stock(rolls(1), held) == 5, "With every part held the market is empty")
+for _, deal in BlackMarket.pickDeals(all, rolls(1), { Part1 = true, Part2 = true }) do
+	assert(deal.id ~= "Part1" and deal.id ~= "Part2", "A held part is a Robux deal")
+end
 print("ok: five different real discounts, the same on every server")

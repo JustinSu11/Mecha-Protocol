@@ -17,15 +17,17 @@ for _, file in fs.readDir("src/shared") do
 		continue
 	end
 	for _, scene in require(`../src/shared/{file:gsub("%.luau$", "")}`) do
+		-- Justin on 2026-12-23: grades 1 to 6 look like their name, and "tier 7 and up thats where our cool designs and effects come in".
+		if Parts.list[scene.ID].grade < 7 then
+			assert(not ShowpieceScenes[scene.ID], `{scene.ID} is below grade 7 and has an effect`)
+			continue
+		end
 		assert(not remakes[scene.ID], `{scene.ID} has two effects`)
 		remakes[scene.ID] = scene
 	end
 end
--- What Justin approved by name on 2026-12-22, and what moves on it.
+-- What Justin approved by name on 2026-12-22 from grade 7 up, and what moves on it.
 local APPROVED = {
-	JunkThruster = {},
-	StreetHoverPad = {},
-	MilitaryCannon = { "Slide" },
 	WarlordRamPlate = {},
 	CataclysmEmp = { "HaloA", "Loops" },
 	GodWheel = { "HaloA" },
@@ -79,6 +81,14 @@ for id, scene in remakes do
 	end
 	assert(pictures <= 40, `{id} has {pictures} soft pictures in the air`)
 
+	-- In Studio on 2026-12-22, thin lightning made of dots looked like strings of beads.
+	if id:find("Emp$") or id:find("Blink$") or id:find("Shield$") or id:find("RamPlate$") then
+		for _, band in scene.bands or {} do
+			local isLightning = band.isOut and math.max(band.wide[1], band.wide[2]) <= 0.35
+			assert(not isLightning or band.solid, `{id} has lightning made of dots`)
+		end
+	end
+
 	-- Every mesh it moves is one that its Blender script builds.
 	local script = fs.readFile(`models/parts/{id}.py`)
 	for mesh, bone in scene.meshes or {} do
@@ -89,6 +99,22 @@ for id, scene in remakes do
 	for _, lamp in scene.lamps do
 		for i = 1, 3 do
 			assert(math.abs(lamp.at[i]) <= size[i] / 2 + 2, `{id} has a lamp far outside`)
+		end
+		-- From 2.5 on, lamps threw hard spots on the ground and the mech by day in Studio.
+		assert(lamp.bright < 2, `{id} has a lamp of {lamp.bright}, too bright by day`)
+	end
+end
+
+-- In Studio on 2026-12-23 a pad whose air goes to the left stopped with an error, and got its meshes laid on again and again.
+local player = fs.readFile("src/client/ShowpiecePlayer.luau")
+for id, scene in remakes do
+	for _, looks in { scene.air, scene.lamps } do
+		for _, look in looks :: { any } do
+			local side = look.to
+			assert(
+				type(side) ~= "string" or player:find(`\n\t{side} = Enum.NormalId.{side},`, 1, true),
+				`{id}: nothing can go to the {side}`
+			)
 		end
 	end
 end
@@ -160,12 +186,6 @@ for first = 1, #order, 8 do
 			assert(moved[joint], `{id}: {mesh} doesn't move`)
 		end
 	end
-	-- The barrel and its strings slide as one piece, backwards.
-	local bow = all.MilitaryCannon and all.MilitaryCannon.joints
-	if bow then
-		assert(bow["Body_Primary.Slide"].C0 == bow["Body_Detail.Slide"].C0, "The strings leave the barrel")
-		assert(bow["Body_Primary.Slide"].C0.Z > -3, "The barrel slides forward")
-	end
 
 	-- When they go far away they stop, and everything goes back.
 	for _, made in all do
@@ -178,6 +198,12 @@ for first = 1, #order, 8 do
 		for mesh, joint in made.joints do
 			assert(joint.C0 == CFrame.new(0, 0, -3), `{id}: {mesh} stays moved`)
 		end
+	end
+end
+-- In Studio on 2026-12-22 the lamps of two special weapons colored the whole block next to them.
+for _, scene in require("../src/shared/RemakeSpecials") do
+	for _, lamp in scene.lamps do
+		assert(lamp.reach <= 12, `The lamp of {scene.ID} reaches too far over the mech`)
 	end
 end
 print("ok: the effects of the remade parts")

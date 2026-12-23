@@ -61,9 +61,9 @@ local function carBattery(): ShowpieceKit.Scene
 	end
 	-- Three shapes of the main arc and two of a thin one, which take turns, so it jumps like a real arc.
 	local shapes = {
-		{ { -0.5, 0.75, 0.2 }, { 0.45, 0.25, -0.2 } },
-		{ { -0.3, -0.15, -0.3 }, { 0.6, 0.85, 0.15 } },
-		{ { -0.65, 0.35, -0.1 }, { 0.2, 0.95, 0.25 } },
+		{ { -0.5, 1.2, 0.3 }, { 0.45, 0.4, -0.3 } },
+		{ { -0.3, -0.25, -0.45 }, { 0.6, 1.35, 0.25 } },
+		{ { -0.65, 0.55, -0.15 }, { 0.2, 1.5, 0.4 } },
 	}
 	local arcs: { ShowpieceKit.Band } = {}
 	for i, shape in shapes do
@@ -79,7 +79,7 @@ local function carBattery(): ShowpieceKit.Scene
 		for k = 1, 3 do
 			local a, b = points[k], points[k + 1]
 			local along = { (b[1] - a[1]) / 3, (b[2] - a[2]) / 3, (b[3] - a[3]) / 3 }
-			for layer, wide in { 0.22, 0.75 } do
+			for layer, wide in { 0.34, 1.1 } do
 				table.insert(arcs, {
 					name = "Arc",
 					color = if layer == 1 then "hot" else "core",
@@ -1215,7 +1215,7 @@ local function heatDeath(): ShowpieceKit.Scene
 	return made
 end
 
-return {
+return SceneTools.clean({
 	carBattery(),
 	fridgeMagnet(),
 	blackout(),
@@ -1227,4 +1227,4 @@ return {
 	deadAir(),
 	hush(),
 	heatDeath(),
-}
+})

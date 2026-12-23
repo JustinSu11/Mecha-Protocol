@@ -1,6 +1,6 @@
 # Parts remade from the parts guide
 
-On 2026-12-22 Justin asked for the current parts to be made again from scratch with the [part direction guide](../references/part-direction/README.md), without looking at the old ones. They approved these six the same day: "A lot better, go ahead". The game models and everything below are Claude's work and choices.
+On 2026-12-22 Justin asked for the current parts to be made again from scratch with the [part direction guide](../references/part-direction/README.md), without looking at the old ones. They approved these six the same day: "A lot better, go ahead". On 2026-12-23 they decided that [grades 1 to 6 look like their name](../DESIGN.md#part-grades), without themes and effects, so Water Heater, Turbo Fan and Longbow below get made again and don't go into the game. The game models and everything below are Claude's work and choices.
 
 ![Approved preview, the game model up close, and the plain game model, from the same cameras](remakes.jpg)
 
@@ -35,6 +35,15 @@ Each has 6 meshes. The [Studio notes on the parts made from scratch](from-scratc
 - While the tiles of the Solar Flare circle, they pass up to about a stud in front of the faces of its block.
 
 **The other movement parts** went through the review loop that Justin asked for on 2026-12-22 ("a loop that will review and approve the part remakes"), and follow the same rules. Their ideas are in the first lines of each script in `models/parts/`.
+
+**The guns and blades** went through the same loop. 43 of them passed on 2026-12-22: 10 cannons, 11 machine guns, 11 flak guns and 11 blades. They keep their name, grade and job, and each has an idea of its own, which its script in `models/parts/` names.
+
+![The game models of the 43 guns and blades up close, with their effects, in the browser](remade-guns.jpg)
+
+- Their effects are in the `Remake...` files for cannons, machine guns, flak guns, blades and the two Forbidden guns in `src/shared/`.
+- **Two parts reach past their block:** the ring of World-Breaker (`ForbiddenCannon`) by up to 3.8 studs, and the masks of Endless Scream (`ForbiddenMachineGun`) by up to 3.2. Pressed into the block, they lost their outline. This is Claude's choice.
+- **What stands still in the game:** the saw chain of the Sawmill and the chain of darts of the Arrow Storm, because each part has 6 meshes and a piece may not jump back.
+- **Not done:** the new punching arms wait for the code that makes them punch.
 
 The [ram plates, shields, EMP and blink parts](remakes-defense.md) have a page of their own.
 

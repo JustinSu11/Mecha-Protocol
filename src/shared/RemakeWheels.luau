@@ -385,4 +385,101 @@ siege.air = {
 }
 siege.lamps = { { at = { 6.5, 0, -6.4 }, color = "warm", reach = 14, bright = 2.5, beats = true } }
 
-return { junk, street, riot, warlord, colossus, cataclysm, military, siege }
+-- Salvage, "Patched Tire": the hub dynamo's colored light walks around the ring of bulbs and swells and dims.
+local salvage = scene(
+	"SalvageWheel",
+	{
+		warm = { 255, 170, 60 },
+		red = { 255, 50, 34 },
+		amber = { 255, 170, 10 },
+		green = { 40, 230, 100 },
+		blue = { 50, 140, 255 },
+		pink = { 255, 50, 180 },
+		dust = { 138, 120, 94 },
+	},
+	around(4),
+	function(now)
+		return 0.9 + 0.22 * wave(now, 46)
+	end
+)
+salvage.rolls = true
+salvage.bones = { Streaks = { at = { 0, 0, 0 } } }
+salvage.air = {
+	halo({ 4.6, 0, 0 }, "warm", 4.4, 0.62),
+	puffs("Dust", { 1, -10.4, 6 }, "dust", 1.4, { 2, 5.4 }, 0.6, { 1.2, 2.4 }, 70, "Top"),
+	puffs("Dust", { 1, -10.4, -6 }, "dust", 1.4, { 2, 5.4 }, 0.6, { 1.2, 2.4 }, 70, "Top"),
+	sparks({ -4.2, 5.4, 5.5 }, "amber", 5, 6, 26),
+}
+for i, color in { "red", "amber", "green", "blue", "pink" } do
+	local a = 2 * math.pi * i / 5
+	table.insert(salvage.air, halo({ 4.2, math.sin(a) * 5.3, math.cos(a) * 5.3 }, color, 3.4, 0.66, "Streaks"))
+end
+salvage.lamps = { { at = { 6, -2, 0 }, color = "warm", reach = 13, bright = 2.5, beats = true } }
+
+-- Extinction, "Comet Wheel": the comet burns in the hub, streaks of its tail run around the rim and throw off fire and embers.
+local extinction = scene(
+	"ExtinctionWheel",
+	{ hot = { 255, 236, 200 }, warm = { 255, 136, 30 }, core = { 255, 60, 12 }, ion = { 60, 150, 255 } },
+	around(4),
+	function(now)
+		return 0.94 + 0.14 * wave(now, 38) + 0.05 * wave(now, 91, 1)
+	end
+)
+extinction.rolls = true
+extinction.bones = { Streaks = { at = { 0, 0, 0 } } }
+-- Flames that stand up off the tail and shrink away.
+local function flame(at: { number }): ShowpieceKit.Air
+	local made = puffs("Fire", at, "core", 2.6, { 3.4, 0.8 }, 0.45, { 2, 3.6 }, 24, "Top")
+	made.lasts, made.shines, made.covers, made.light = { 0.8, 1.2 }, true, true, true
+	return made
+end
+extinction.air = {
+	halo({ 4.9, 0, 0 }, "warm", 6, 0.6),
+	halo({ 2, 0, 0 }, "core", 15, 0.76),
+	flame({ 0, 10.6, 0 }),
+	flame({ 0, 5.6, 9 }),
+	flame({ 0, 5.6, -9 }),
+	sparks({ 1, -10.8, 4 }, "warm", 7, 13, 28),
+	sparks({ 1, -10.8, -4 }, "warm", 7, 13, 28),
+	motes({ 3, 0, 0 }, "hot", 1.6, { 2.4, 4.4 }, 180, "Top"),
+}
+extinction.bands = {}
+for i = 0, 2 do
+	local a = 2 * math.pi * i / 3
+	table.insert(
+		extinction.bands :: { ShowpieceKit.Band },
+		arc("Streaks", "warm", 4.1, 10, a, { 0.9, 0.1 }, { 0.15, 0.9 })
+	)
+	table.insert(
+		extinction.bands :: { ShowpieceKit.Band },
+		arc("Streaks", "ion", 4.9, 5.6, a + 1, { 0.8, 0.2 }, { 0.3, 0.9 })
+	)
+end
+extinction.lamps = { { at = { 6, -2, 0 }, color = "warm", reach = 16, bright = 3, beats = true } }
+
+-- Forbidden, "Wheel of Endings": the two hands jump one tick every second, and the red heart and its light beat with them.
+local function tick(now: number): number
+	return math.exp(-4 * (now % 1))
+end
+local endings = scene(
+	"ForbiddenWheel",
+	{ hot = { 255, 190, 170 }, core = { 255, 40, 56 }, deep = { 170, 8, 30 } },
+	function(_, now)
+		return 0, 0, 0, -2 * math.pi / 120 * (math.floor(now) + math.min(1, (now % 1) / 0.14)), 0, 0
+	end,
+	function(now)
+		return 0.8 + 0.2 * tick(now)
+	end
+)
+endings.rolls = true
+endings.bones = { HaloA = { at = { 0, 0, 0 } } }
+endings.meshes = { ["Body_Accent.HaloA"] = "HaloA" }
+endings.air = {
+	halo({ 3.2, 0, 0 }, "core", 4.2, 0.72),
+	halo({ 1, 0, 0 }, "deep", 17, 0.86),
+	halo({ 4.2, 5.3, 1.1 }, "core", 2, 0.45, "HaloA"),
+	motes({ 1.5, 0, 0 }, "core", 1.4, { 1.6, 3 }, 180, "Top", { 0, 0.5, 0 }),
+}
+endings.lamps = { { at = { 6, -2, 0 }, color = "core", reach = 14, bright = 2.5, beats = true } }
+
+return { junk, street, riot, warlord, colossus, cataclysm, military, siege, salvage, extinction, endings }

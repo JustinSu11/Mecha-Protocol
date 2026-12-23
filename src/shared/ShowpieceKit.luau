@@ -49,6 +49,8 @@ export type Band = {
 	clear: { number },
 	dots: number,
 	runs: number,
+	-- One clean line without the dots, such as lightning or a thin outline.
+	solid: boolean?,
 	bright: number,
 	shines: number,
 	on: string?,

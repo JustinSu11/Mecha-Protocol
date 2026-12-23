@@ -115,7 +115,7 @@ local THICK, THIN = 0.7, 2.2
 -- drift, and away from it.
 local TOPS, EDGES, VINES = { 1, 0.3 }, { 1, 0.3 }, { 0.85, 0 }
 -- Side numbers, as in BuildRules.FACES.
-local TOP = 1
+local TOP, FRONT = 1, 5
 
 -- A number from 0 to 1 that is always the same for the same cell, so a mech looks the same to everyone.
 local function chance(cell: Cell, salt: number): number
@@ -139,8 +139,8 @@ local function beside(cell: Cell, way: MechLayout.Vec): Cell
 end
 
 -- Where plants grow. `cubes` are the cells of the body cubes, `slopes` the upright slopes, and `taken` has the key of
--- every cell with any part in it, so nothing grows into a gun or a leg. Those in the drift come first, so a shorter list is
--- still the same drift.
+-- every cell with any part in it, so nothing grows into a gun or a leg. The flowers over the edge farthest forward come
+-- first, so a mech's nose is never bare from far away. Then those in the drift, so a shorter list is still the same drift.
 function Looks.plants(cubes: { Cell }, slopes: { Slope }, taken: { [string]: boolean }, most: number): { Plant }
 	local isCube: { [string]: boolean } = {}
 	for _, cell in cubes do
@@ -203,6 +203,18 @@ function Looks.plants(cubes: { Cell }, slopes: { Slope }, taken: { [string]: boo
 	table.sort(found, function(a: Found, b: Found)
 		return a.order < b.order
 	end)
+	local foremost: number? = nil
+	for at, one in found do
+		local plant = one.plant
+		if plant.piece == "Edge" and plant.face == FRONT then
+			if not foremost or plant.cell.z < found[foremost].plant.cell.z then
+				foremost = at
+			end
+		end
+	end
+	if foremost then
+		table.insert(found, 1, table.remove(found, foremost) :: Found)
+	end
 	local plants: { Plant } = {}
 	for at = 1, math.min(most, #found) do
 		plants[at] = found[at].plant

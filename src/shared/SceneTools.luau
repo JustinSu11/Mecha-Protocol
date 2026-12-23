@@ -146,4 +146,16 @@ function SceneTools.ray(
 	}
 end
 
+-- Turns thin bands of light into clean lines. In Roblox the dots of a band this thin don't touch, so lightning and outlines looked
+-- like strings of beads. A thin band with a few dots that run along it keeps them.
+function SceneTools.clean(scenes: { ShowpieceKit.Scene }): { ShowpieceKit.Scene }
+	for _, each in scenes do
+		for _, band in each.bands or {} do
+			local isThin = math.max(band.wide[1], band.wide[2]) <= 0.35
+			band.solid = isThin and (band.isOut ~= nil or band.runs == 0 or band.dots >= 8)
+		end
+	end
+	return scenes
+end
+
 return SceneTools
