@@ -9,7 +9,16 @@ export type Step = "start" | "skip" | "end"
 -- `enoughFor` is how many seconds of the break there have been enough squads for a match, without a gap.
 export type State = { phase: Phase, timeLeft: number, waited: number, enoughFor: number?, contested: boolean }
 -- `all` and `ready` count the squads of players. `bots` are the squads of bots that would join the ready ones.
-export type Counts = { all: number, ready: number, bots: number?, needed: number, alive: number, launched: boolean }
+-- While `searching`, the arena still looks for places for its lifts, so a launch has to wait.
+export type Counts = {
+	all: number,
+	ready: number,
+	bots: number?,
+	needed: number,
+	alive: number,
+	launched: boolean,
+	searching: boolean?,
+}
 
 -- Seconds.
 local SHORTEST_BREAK = 10
@@ -92,7 +101,7 @@ function Clock.step(state: State, seconds: number, counts: Counts): Phase?
 			target = math.max(target, math.min(left, SHORTEST_BREAK))
 		end
 		state.timeLeft = math.max(target, 0)
-		if state.timeLeft == 0 then
+		if state.timeLeft == 0 and not (enough and counts.searching) then
 			return enter(state, if enough then "Launch" else "Waiting")
 		end
 	elseif state.phase == "Waiting" then
@@ -100,10 +109,10 @@ function Clock.step(state: State, seconds: number, counts: Counts): Phase?
 			return enter(state, "Countdown")
 		end
 	elseif state.phase == "Countdown" then
-		state.timeLeft = left
+		state.timeLeft = math.max(left, 0)
 		if not enough then
 			return enter(state, "Waiting")
-		elseif left <= 0 then
+		elseif left <= 0 and not counts.searching then
 			return enter(state, "Launch")
 		end
 	elseif state.phase == "Launch" then
