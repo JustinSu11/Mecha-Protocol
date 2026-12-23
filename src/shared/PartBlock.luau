@@ -167,13 +167,16 @@ end
 
 -- What the pieces of a model that turn on their own are marked with, and the name of the link to each one's joint
 -- on the block. `Roller` is a road wheel or sprocket of a track, which Walk rolls with the ground, and `Fan` the fan
--- of a hover pad, which it keeps spinning. A piece turns about its own middle. `Belt` is a row of links of the belt around
--- a track, which goes ahead or bends about its pivot.
+-- of a hover pad or the rotor of a drone, which it keeps spinning. A piece turns about its own middle. `Belt` is a row of links
+-- of the belt around a track, which goes ahead or bends about its pivot.
 local SPINNERS: { [string]: string } = { Roller = "Roller", Fan = "Fan", Belt = "Belt" }
+-- The types whose models can have marked pieces.
+local SPINS: { [string]: boolean } = { Track = true, HoverPad = true, Drone = true }
 
--- Lets the marked pieces of a track or a hover pad turn while the rest of the model stays. Walk finds their joints
--- through `Roller1`, `Roller2` and so on, and `Fan1` or `Belt1` and so on. A model without marked pieces stays one piece.
-local function freeSpinners(block: BasePart, skin: Model, root: BasePart)
+-- Lets the marked pieces of a track, a hover pad or a drone turn while the rest of the model stays. Walk finds their joints
+-- through `Roller1`, `Roller2` and so on, and `Fan1` or `Belt1` and so on. A model without marked pieces stays one piece,
+-- and this returns false.
+local function freeSpinners(block: BasePart, skin: Model, root: BasePart): boolean
 	local isMarked = false
 	for _, item in skin:GetDescendants() do
 		for mark in SPINNERS do
@@ -181,7 +184,7 @@ local function freeSpinners(block: BasePart, skin: Model, root: BasePart)
 		end
 	end
 	if not isMarked then
-		return
+		return false
 	end
 	-- The model came welded together as one. Every piece gets held by the root instead, so none hangs on a wheel.
 	for _, item in skin:GetDescendants() do
@@ -218,6 +221,7 @@ local function freeSpinners(block: BasePart, skin: Model, root: BasePart)
 			end
 		end
 	end
+	return true
 end
 
 -- A shaped cube without its own model yet is shown with Roblox's wedges and blocks in its shape, so players can see which shape
@@ -416,9 +420,7 @@ local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: n
 	joint.Parent = block
 	if LegSkin.JOBS[Parts.jobs[id]] then
 		LegSkin.split(block, skin, root, Parts.jobs[id])
-	elseif Parts.jobs[id] == "Track" or Parts.jobs[id] == "HoverPad" then
-		freeSpinners(block, skin, root)
-	else
+	elseif not (SPINS[Parts.jobs[id]] and freeSpinners(block, skin, root)) then
 		local own = ShowpieceScenes[id]
 		if own and own.meshes then
 			loosen(skin, root)
