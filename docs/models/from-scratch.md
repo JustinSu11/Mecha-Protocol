@@ -35,6 +35,8 @@ Six of them take the place of an older model with the same ID, so names, saves a
 
 **Checked:** `lune run tests/calmScenes` plays them with the real client code. The positions, turns and colors from that code were rendered on the game models in a browser, next to the approved previews.
 
-**Not done:** nobody has seen the models or their effects in Studio, and the frame rate with 32 mechs isn't tested. Roblox draws light and dust differently from the browser, so how strong they are has to be judged there.
+**Tested in Studio on 2026-12-22,** in a local copy on one PC: the shapes, the light and the shots look right by day. In a playtest with 32 walking mechs in view, the parts ran at 44 frames per second, and the older parts in the same spots at 47. With 10 mechs both ran at 60, but the slowest 1% of the frames is slower with the new ones (about 42 against 50).
+
+**Not done:** nobody has tried them on a phone.
 
 **References:** [elephant armor in Leeds](https://smartify.org/artworks/elephant-armour-bargustavan-i-pil), [Gothic windows](https://smarthistory.org/gothic), [Mons Meg, an iron bombard](https://en.wikipedia.org/wiki/Mons_Meg), and the ones in [New parts](../references/new-parts/README.md#real-references).
