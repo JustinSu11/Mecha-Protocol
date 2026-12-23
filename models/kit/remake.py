@@ -217,6 +217,8 @@ class Remake:
                 if name in self.ornaments:
                     marks = o.data.attributes.new("ornament", "INT", "FACE")
                     marks.data.foreach_set("value", [1] * len(o.data.polygons))
+                if name.startswith("keep"):  # clean low shapes that the plain model keeps as they are
+                    o.data.attributes.new("keep", "INT", "FACE").data.foreach_set("value", [1] * len(o.data.polygons))
                 mesh = f"{self._mesh_of('link0', None)}.plain" if name == "plain" else self._mesh_of(name, color)
                 found.setdefault(mesh, []).append((o, color))
         paints, objects = self.look(), []

@@ -123,6 +123,9 @@ export type Scene = {
 	move: (string, number, number) -> (number, number, number, number, number, number),
 	-- How brightly it glows, around 1.
 	glow: (number, number) -> number,
+	-- A color that the glowing meshes are multiplied by, so that the other color of their points goes dark, such as
+	-- the two halves of a light bar.
+	tint: ((number) -> { number })?,
 	air: { Air },
 	bands: { Band }?,
 	lamps: { Lamp },

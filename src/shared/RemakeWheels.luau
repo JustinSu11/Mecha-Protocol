@@ -157,6 +157,10 @@ end
 local function blueTurn(now: number): boolean
 	return not redTurn(now)
 end
+-- Both halves of the lenses are in one mesh each, the cells and the light bar. The tint leaves one color lit and the other dark.
+riot.tint = function(now)
+	return if redTurn(now) then { 1, 0.12, 0.08 } else { 0.1, 0.3, 1 }
+end
 local function flash(at: { number }, color: string, size: number, clear: number, isOut: (number) -> boolean)
 	local light = halo(at, color, size, clear)
 	light.rate, light.lasts, light.isOut = 5, { 0.6, 0.6 }, isOut
@@ -314,4 +318,71 @@ for i = 1, 5 do
 end
 cataclysm.lamps = { { at = { 6, -2, 0 }, color = "core", reach = 16, bright = 3.5, beats = true } }
 
-return { junk, street, riot, warlord, colossus, cataclysm }
+-- Military, "Snow Chains": the sun gear turns over a green-lit gear case, oil drops off the low gears and the chains throw snow.
+local military = scene(
+	"MilitaryWheel",
+	{
+		hot = { 224, 255, 200 },
+		warm = { 70, 236, 104 },
+		oil = { 130, 224, 50 },
+		snow = { 232, 244, 255 },
+		dust = { 158, 152, 140 },
+	},
+	around(4),
+	function(now)
+		return 0.92 + 0.1 * wave(now, 29)
+	end
+)
+military.rolls = true
+military.bones = { HaloA = { at = { 0, 0, 0 } } }
+military.meshes = { ["Body_Detail.HaloA"] = "HaloA" }
+military.air = {
+	halo({ 4.7, 0, 0 }, "warm", 9, 0.76),
+	drips({ 3.9, -4.8, 1.2 }, "oil", 2.5, 0.7, 0.7),
+	drips({ 3.9, -4.8, -1.2 }, "oil", 2.5, 0.7, 0.7),
+	sparks({ 2, -11.2, 5 }, "snow", 9, 11, 26),
+	sparks({ 2, -11.2, -5 }, "snow", 9, 11, 26),
+	puffs("Dust", { 1, -10.4, 7 }, "dust", 2, { 2.4, 6.5 }, 0.5, { 1.2, 2.4 }, 70, "Top"),
+	puffs("Dust", { 1, -10.4, -7 }, "dust", 2, { 2.4, 6.5 }, 0.5, { 1.2, 2.4 }, 70, "Top"),
+}
+military.lamps = { { at = { 6, -3, 0 }, color = "warm", reach = 14, bright = 2.5, beats = true } }
+
+-- Siege, "Juggernaut Wheel": cold light in the cylinder, and steam from the whistle, the dome and, in turn, the two drain cocks.
+local siege = scene(
+	"SiegeWheel",
+	{
+		hot = { 190, 240, 255 },
+		warm = { 80, 196, 255 },
+		steam = { 232, 234, 240 },
+		lamp = { 255, 168, 60 },
+		dust = { 132, 108, 84 },
+	},
+	still,
+	function(now)
+		return 0.92 + 0.14 * wave(now, 30)
+	end
+)
+siege.rolls = true
+local function stroke(sign: number, at: { number }): ShowpieceKit.Air
+	local made = puffs("Drain", at, "steam", 4, { 1.2, 4 }, 0.4, { 1.8, 3 }, 16, "Bottom", { 0, 1.6, 0 })
+	made.lasts = { 0.9, 1.3 }
+	made.isOut = function(now)
+		return sign * wave(now, 30) > 0.2
+	end
+	return made
+end
+siege.air = {
+	halo({ 5, 0, -6.4 }, "warm", 5.5, 0.66),
+	halo({ -5.2, 6.3, -3.5 }, "lamp", 3.2, 0.5),
+	puffs("Whistle", { 3.1, 3.5, 5.3 }, "steam", 2.6, { 1, 4 }, 0.45, { 1.8, 2.8 }, 14, "Top", { 0, 0.4, 0.7 }),
+	puffs("Dome", { 3.1, 0.4, 9.3 }, "steam", 1.6, { 1, 3.4 }, 0.55, { 1.2, 2 }, 16, "Top", { 0, 0.3, 0.7 }),
+	stroke(1, { 3.1, -2.7, -4.4 }),
+	stroke(-1, { 3.1, -2.7, -8.7 }),
+	puffs("Dust", { 1, -10.4, 7 }, "dust", 1.8, { 2.4, 6 }, 0.55, { 1.2, 2.4 }, 70, "Top"),
+	puffs("Dust", { 1, -10.4, -7 }, "dust", 1.8, { 2.4, 6 }, 0.55, { 1.2, 2.4 }, 70, "Top"),
+	sparks({ 2, -11.2, 3 }, "lamp", 4, 10, 28),
+	sparks({ 2, -11.2, -3 }, "lamp", 4, 10, 28),
+}
+siege.lamps = { { at = { 6.5, 0, -6.4 }, color = "warm", reach = 14, bright = 2.5, beats = true } }
+
+return { junk, street, riot, warlord, colossus, cataclysm, military, siege }

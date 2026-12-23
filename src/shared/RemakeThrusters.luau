@@ -83,7 +83,7 @@ street.air = {
 }
 -- The standing knots of a tuned bell.
 for i = 1, 3 do
-	table.insert(street.air, halo({ 0, 0, 9.6 + i * 2.2 }, "hot", 3 - i * 0.5, 0.05 + i * 0.1))
+	table.insert(street.air, halo({ 0, 0, 9.6 + i * 2.4 }, "hot", 3.8 - i * 0.55, 0))
 end
 street.lines = {
 	jet(9.4, 26, "deep", 8.5, 3.5, 0.25, 1.6),
@@ -110,13 +110,15 @@ warlord.air = {
 	flame("Flame", 10, "warm", { 8.4, 2.6 }, 0.2, 18),
 	flame("Ember", 10.4, "core", { 8.4, 3.4 }, 0.5, 14),
 	halo({ 0, 0, 10 }, "warm", 11, 0.55),
-	motes({ 0, -3, 10 }, "hot", 2.4, { 5, 9 }, 24, "Back", { 0, -4, 0 }),
+	halo({ 0, 0, 8.6 }, "warm", 8, 0.1),
+	halo({ 0, 0, 9 }, "hot", 4.6, 0.1),
+	motes({ 0, -3, 10 }, "hot", 1.5, { 5, 9 }, 24, "Back", { 0, -4, 0 }),
 }
 -- The nostrils sit on the flanks and point out and back.
 for _, side in { 1, -1 } do
 	table.insert(
 		warlord.air,
-		puffs("Snort", { side * 5.3, 0, 4.9 }, "smoke", 1.7, { 0.8, 3.4 }, 0.45, { 2, 3 }, 10, "Back", {
+		puffs("Snort", { side * 5.3, 0, 4.9 }, "smoke", 1.3, { 0.8, 3.4 }, 0.45, { 2, 3 }, 10, "Back", {
 			side * 1.1,
 			0.4,
 			0,
@@ -134,14 +136,14 @@ for _, side in { 1, -1 } do
 			name = "Mane",
 			color = if i % 2 == 0 then "warm" else "hot",
 			from = { 0, height, z },
-			to = { 0, height + side * 1.2, z + 4.2 },
-			out = { 0, side * 1.6, 1.4 },
-			into = { 0, -side * 0.5, 1.8 },
-			wide = { 0.9, 0.1 },
-			clear = { 0.1, 1 },
+			to = { 0, height + side * 0.3, z + 5 },
+			out = { 0, side * 0.5, 1.8 },
+			into = { 0, 0, 1.8 },
+			wide = { 0.45, 0.05 },
+			clear = { 0.35, 1 },
 			dots = 2,
 			runs = 0.6,
-			bright = 2.4,
+			bright = 1.6,
 			shines = 0.8,
 			on = "Slide",
 			light = i == 1,
@@ -229,7 +231,7 @@ local BURN = 27
 local military = scene("MilitaryThruster", {
 	hot = { 255, 226, 176 },
 	warm = { 255, 128, 74 },
-	core = { 214, 52, 128 },
+	core = { 166, 56, 232 },
 	smoke = { 150, 130, 132 },
 }, function(_, now)
 	return 0, 0, 0.35 * wave(now, BURN), 0, 0, 0
@@ -239,16 +241,16 @@ end)
 military.bones = { Slide = { at = { 0, 0, 0 } } }
 military.meshes = { ["Body_Secondary.Slide"] = "Slide" }
 military.air = {
-	flame("Flame", 9.4, "warm", { 6.4, 1.6 }, 0.35, 18),
-	flame("Ember", 9.8, "core", { 7, 3 }, 0.6, 14),
-	halo({ 0, 0, 10.2 }, "warm", 8, 0.5),
-	motes({ 0, 0, 10 }, "hot", 4, { 8, 14 }, 10, "Back"),
-	puffs("Heat", { 0, 0, 22 }, "smoke", 1.6, { 3, 7 }, 0.8, { 3, 5 }, 10, "Back"),
+	flame("Flame", 9.4, "warm", { 11.5, 3.4 }, 0.45, 18),
+	flame("Ember", 9.8, "core", { 13, 7 }, 0.7, 14),
+	halo({ 0, 0, 10.2 }, "warm", 12, 0.5),
+	motes({ 0, 0, 10 }, "hot", 5, { 10, 19 }, 30, "Back"),
+	puffs("Heat", { 0, 0, 22 }, "smoke", 1.2, { 3, 8 }, 0.8, { 3, 5 }, 10, "Back"),
 }
 military.lines = {
-	jet(8, 27, "core", 7.6, 2.6, 0.3, 1.5),
-	jet(8, 22, "warm", 5.2, 1.4, 0.1, 2.1),
-	jet(8, 17, "hot", 2.8, 0.5, 0.05, 2.2),
+	jet(8, 27, "core", 13.5, 6, 0.5, 1.4),
+	jet(8, 22, "warm", 9.6, 3, 0.1, 2.1),
+	jet(8, 17, "hot", 4.6, 1, 0.05, 2.2),
 }
 military.lamps = { { at = { 0, 0, 11.5 }, color = "warm", reach = 16, bright = 4, beats = true } }
 

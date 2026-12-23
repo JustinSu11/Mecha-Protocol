@@ -507,8 +507,13 @@ local function pose(piece: Shown, now: number)
 	for _, item in piece.fading do
 		item.Transparency = math.clamp((down - 0.03) / 0.4, 0, 1)
 	end
+	local tint = if scene.tint then scene.tint(now) else { 1, 1, 1 }
 	for item, color in piece.glowing do
-		item.Color = Color3.new(math.min(color.R * glow, 1), math.min(color.G * glow, 1), math.min(color.B * glow, 1))
+		item.Color = Color3.new(
+			math.min(color.R * glow * tint[1], 1),
+			math.min(color.G * glow * tint[2], 1),
+			math.min(color.B * glow * tint[3], 1)
+		)
 	end
 	for _, each in piece.lamps do
 		if each.look.beats then

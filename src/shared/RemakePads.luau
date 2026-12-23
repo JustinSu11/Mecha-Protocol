@@ -50,7 +50,7 @@ local riot = scene(
 		air = { 150, 166, 186 },
 		red = { 255, 40, 30 },
 		blue = { 40, 110, 255 },
-		dust = { 130, 112, 92 },
+		dust = { 196, 174, 146 },
 	},
 	still,
 	function(now)
@@ -63,17 +63,21 @@ riot.air = {
 	halo({ -6, 1.6, 6.9 }, "warm", 3.4, 0.45),
 }
 for _, x in { -10, 10 } do
-	table.insert(riot.air, puffs("Wash", { x, -13, 0 }, "dust", 1.6, { 2.4, 6 }, 0.6, { 3.5, 5.5 }, 40, "Bottom"))
-	table.insert(riot.air, puffs("Wash", { 0, -13, x }, "dust", 1.6, { 2.4, 6 }, 0.6, { 3.5, 5.5 }, 40, "Bottom"))
+	table.insert(
+		riot.air,
+		puffs("Wash", { x, -15, 0 }, "dust", 1.2, { 4.5, 12 }, 0.2, { 2, 3.5 }, 80, "Bottom", { x * 0.3, 0.6, 0 })
+	)
+	table.insert(
+		riot.air,
+		puffs("Wash", { 0, -15, x }, "dust", 1.2, { 4.5, 12 }, 0.2, { 2, 3.5 }, 80, "Bottom", { 0, 0.6, x * 0.3 })
+	)
 end
 riot.lines = { jet(LAMP, { 0, -20, -9 }, "core", 0.9, 2.6, 0.45, 1.5) }
 for i = 0, 9 do
 	local a = 2 * math.pi * (i + 0.5) / 10
 	local x, z = math.cos(a), math.sin(a)
-	table.insert(riot.lines, jet({ x * 8.8, -3.6, z * 8.8 }, { x * 14, -20, z * 14 }, "air", 2.4, 5.5, 0.72, 1))
+	table.insert(riot.lines, jet({ x * 8, -3.6, z * 8 }, { x * 13, -20, z * 13 }, "air", 3.5, 8, 0.8, 1))
 end
-local blades: { ShowpieceKit.Band } = {}
-riot.bands = blades
 -- Where the four beacons stand, and which color each one has.
 for i, beacon in { { 0, -8.9 }, { -8.9, 0 }, { 0, 8.9 }, { 8.9, 0 } } do
 	local x, z = beacon[1], beacon[2]
@@ -81,41 +85,24 @@ for i, beacon in { { 0, -8.9 }, { -8.9, 0 }, { 0, 8.9 }, { 8.9, 0 } } do
 	local light = halo({ x, 1.35, z }, color, 4.6, 0.3)
 	light.isOut = on
 	table.insert(riot.air, light)
-	-- A short blade of light that points outward while its beacon is lit.
-	table.insert(blades, {
+	-- A beam of soft puffs that leaves the beacon and fades to nothing while it is lit.
+	local way = if x > 0 then "Right" elseif x < 0 then "Left" elseif z > 0 then "Back" else "Front"
+	table.insert(riot.air, {
 		name = "Blade",
+		picture = "Puff",
 		color = color,
-		from = { x, 1.3, z },
-		to = { x * 1.55, 1.3, z * 1.55 },
-		out = { x * 0.18, 0, z * 0.18 },
-		into = { x * 0.18, 0, z * 0.18 },
-		wide = { 0.6, 2.4 },
-		clear = { 0.25, 1 },
-		dots = 1,
-		runs = 0,
-		bright = 2,
-		shines = 1,
+		clear = 0.45,
+		at = { x * 1.08, 1.35, z * 1.08 },
+		rate = 4,
+		lasts = { 0.45, 0.55 },
+		size = { 2, 4 },
+		speed = { 9, 11 },
+		spread = 2,
+		to = way,
+		shines = true,
+		covers = true,
 		isOut = on,
 		light = true,
-	})
-end
--- Streaks of air that run down the curtain.
-for i = 0, 11 do
-	local a = 2 * math.pi * i / 12
-	local x, z = math.cos(a), math.sin(a)
-	table.insert(blades, {
-		name = "Gust",
-		color = "hot",
-		from = { x * 9, -3.6, z * 9 },
-		to = { x * 13.5, -17, z * 13.5 },
-		out = { 0, -5, 0 },
-		into = { x * 2.5, -3, z * 2.5 },
-		wide = { 0.25, 0.9 },
-		clear = { 0.62, 1 },
-		dots = 2,
-		runs = 1.4,
-		bright = 1,
-		shines = 0.5,
 	})
 end
 riot.lamps = { { at = { 0, -5.8, 0 }, color = "hot", reach = 14, bright = 2.5, beats = true, to = "Bottom" } }
@@ -139,36 +126,49 @@ local siege = scene(
 siege.air = {
 	halo(CORE, "core", 6, 0.45),
 	halo({ 0, -5, 0 }, "warm", 11, 0.66),
-	puffs("Cloud", { 0, -5, 0 }, "cloud", 4.6, { 8, 13 }, 0.25, { 3, 4.6 }, 24, "Bottom"),
-	puffs("Mist", { 0, -5, 0 }, "warm", 2.6, { 4, 8 }, 0.5, { 3.5, 5.5 }, 28, "Bottom"),
-	motes(CORE, "hot", 3.4, { 3.5, 5.5 }, 32, "Bottom"),
+	puffs("Mist", { 0, -5, 0 }, "warm", 2, { 9, 15 }, 0.6, { 3.5, 5.5 }, 20, "Bottom"),
+	motes(CORE, "hot", 2, { 3.5, 5.5 }, 32, "Bottom"),
 }
+-- The column: cloud from all around under the ring, as wide as the ring.
+for i = 0, 3 do
+	local a = math.pi / 2 * i
+	local at = { math.cos(a) * 6, -6, math.sin(a) * 6 }
+	table.insert(siege.air, puffs("Cloud", at, "warm", 1.8, { 9, 13 }, 0.35, { 3.5, 5 }, 8, "Bottom"))
+end
 local arcs: { ShowpieceKit.Band } = {}
 siege.bands = arcs
-for i = 1, 6 do
-	local a = 2 * math.pi * (i * 2.4 / 6 + 0.04)
-	local x, z = math.cos(a) * 7, math.sin(a) * 7
-	-- Two bends against each other make it jagged.
-	local side = if i % 2 == 0 then 4.2 else -4.2
+for i = 1, 5 do
+	local a = 2 * math.pi * (i * 2 / 5 + 0.04)
 	local function on(now: number): boolean
-		return math.floor(now * 2.5 + i) % 6 < 3
+		return math.floor(now * 2.5 + i * 2) % 5 < 2
 	end
-	for layer, wide in { 0.16, 0.6 } do
+	-- Three short straight strokes from the coil to the lip, each one bent against the last.
+	local points = { CORE }
+	for step, bend in { 1.7, -1.5, 0 } do
+		local r, turn = 2.7 * step, a + bend / (2.7 * step)
+		table.insert(
+			points,
+			{ math.cos(turn) * r, if step == 3 then -4.2 else -5.2 - 1.2 * (step % 2), math.sin(turn) * r }
+		)
+	end
+	for stroke = 1, 3 do
+		local from, to = points[stroke], points[stroke + 1]
+		local along = { (to[1] - from[1]) / 3, (to[2] - from[2]) / 3, (to[3] - from[3]) / 3 }
 		table.insert(arcs, {
 			name = "Arc",
-			color = if layer == 1 then "hot" else "core",
-			from = CORE,
-			to = { x, -3.4, z },
-			out = { -math.sin(a) * side, -2.4, math.cos(a) * side },
-			into = { -math.sin(a) * side, 2.4, math.cos(a) * side },
-			wide = { wide, wide },
-			clear = { if layer == 1 then 0 else 0.4, if layer == 1 then 0.1 else 0.5 },
-			dots = 3,
-			runs = 0.6,
-			bright = if layer == 1 then 2 else 1.2,
-			shines = 0.6,
+			color = "hot",
+			from = from,
+			to = to,
+			out = along,
+			into = along,
+			wide = { 0.45, 0.45 },
+			clear = { 0, 0.05 },
+			dots = 1,
+			runs = 0,
+			bright = 3,
+			shines = 0.8,
 			isOut = on,
-			light = layer == 1,
+			light = true,
 		})
 	end
 end

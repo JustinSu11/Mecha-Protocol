@@ -39,8 +39,8 @@ def gear_case(point, _facing):
     """The oil-wet gear case behind the gears: deep green at the edge, bright where the blackout lamps shine in."""
     r = math.hypot(point.y, point.z)
     n = noise.noise(Vector((point.y * 0.55, point.z * 0.55, 0.3)))
-    hot = min(1, max(0, 0.85 - abs(r - 3.2) * 0.2 + 0.7 * n))
-    return tuple(c + (h - c) * hot for c, h in zip(linear("#08301a"), linear("#4cf070")))
+    hot = min(1, max(0, 0.42 - abs(r - 3.3) * 0.16 + 1.3 * n)) if r < 6.2 else 1.0
+    return tuple(c + (h - c) * hot for c, h in zip(linear("#02120a"), linear("#3cdc5c")))
 
 
 SHADES = {"Glow": gear_case}

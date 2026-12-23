@@ -31,7 +31,9 @@ def police(point, _facing):
     bar = point.x > 3
     red = (point.y > 0) == bar
     a = math.atan2(point.z, point.y)
-    level = 1.0 if bar else 0.55 + 0.3 * abs(math.cos(a * 6))
+    # The cells are dark but for a third of the ring, which is bright in its middle and rolls around with the wheel.
+    third = math.cos((a - math.pi / 2) * 1.5) if abs(a - math.pi / 2) < math.pi / 3 else 0.0
+    level = 1.0 if bar else 0.2 + 0.8 * third
     return tuple(c * level for c in linear("#ff2a20" if red else "#2450ff"))
 
 

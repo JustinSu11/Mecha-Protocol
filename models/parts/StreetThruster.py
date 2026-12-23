@@ -31,8 +31,12 @@ def cold(point, _facing):
     """The sight glass is deep blue, and the bell's lining goes from white deep inside to violet at its lip."""
     if point.y > -4.5:
         return (0.3, 0.2, 0.7) if -3.4 < point.y < -2.0 else (0.45, 0.4, 0.85)
+    # violet at the lip, blue on most of the way, white-blue only at the very bottom
     deep = min(1, max(0, (point.y + 9.5) / 2.6))
-    return (0.45 + 0.55 * deep, 0.07 + 0.93 * deep**2, 0.4 + 0.6 * deep)
+    stops = ((0.0, (0.13, 0.015, 0.36)), (0.45, (0.06, 0.03, 0.55)), (0.72, (0.03, 0.14, 0.75)), (1.0, (0.7, 0.9, 1.0)))
+    for (a, low), (b, high) in zip(stops, stops[1:]):
+        if deep <= b:
+            return tuple(c + (h - c) * (deep - a) / (b - a) for c, h in zip(low, high))
 
 
 SHADES = {"Glow": cold}
@@ -212,7 +216,8 @@ def build():
         p.rivet(frame(radial(a + 0.2, 5.28, -9.8), across(a + 0.2)[1], yv(1)), 0, 0, 0, 0.14)
     # inside: a lining that glows and a spray plate with its holes
     q = b.node("liner")
-    tube(q, "Glow", [(-6.9, 2.05), (-6.9, 2.17), (-9.5, 4.3), (-9.5, 4.18)], 48)
+    steps = [(-6.9 - 2.6 * k / 6, 2.17 + 2.13 * k / 6) for k in range(7)]  # rings between, for the gradient
+    tube(q, "Glow", [(y, r - 0.12) for y, r in steps] + steps[::-1], 48)
     c = b.node("plate", (0, 0, 0))
     spun(c, "Hardware", yv(-6.3), yv(-7.05), [(0, 2.2), (0.6, 2.2), (1, 1.9)], 32)
     spun(c, "Gold", yv(-7.0), yv(-7.55), [(0, 0.75), (0.5, 0.55), (1, 0.12)], 20)

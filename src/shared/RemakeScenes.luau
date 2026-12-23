@@ -156,27 +156,27 @@ turbo.lines = {
 	-- What flows into the snout, from wide to narrow.
 	ray({ SNOUT[1], SNOUT[2], SNOUT[3] }, { SNOUT[1] + 3.4, SNOUT[2], SNOUT[3] - 7.2 }, "warm", 5, 0.55),
 }
--- Streaks that turn down around the cone: each runs along half a turn of a widening spiral.
+-- Three wide, faint bands of air that turn down around the cone.
 local swirls: { ShowpieceKit.Band } = {}
 turbo.bands = swirls
-for i = 0, 3 do
-	local a = i * math.pi / 2
-	local b = a + 2.6
-	local top, low = 3.8, 7.6
+for i = 0, 2 do
+	local a = i * 2 * math.pi / 3
+	local b = a + 1.7
+	local top, low = 3.4, 7
 	table.insert(swirls, {
 		name = "Swirl",
-		color = "hot",
-		from = { WHEEL + math.cos(a) * top, -4, math.sin(a) * top },
-		to = { WHEEL + math.cos(b) * low, -15.5, math.sin(b) * low },
-		out = { -math.sin(a) * 6, -3.5, math.cos(a) * 6 },
-		into = { -math.sin(b) * 8, -3.5, math.cos(b) * 8 },
-		wide = { 0.15, 0.6 },
-		clear = { 0.55, 0.85 },
+		color = "warm",
+		from = { WHEEL + math.cos(a) * top, -4.5, math.sin(a) * top },
+		to = { WHEEL + math.cos(b) * low, -16, math.sin(b) * low },
+		out = { -math.sin(a) * 4, -4, math.cos(a) * 4 },
+		into = { -math.sin(b) * 5, -4, math.cos(b) * 5 },
+		wide = { 2.6, 6.5 },
+		clear = { 0.78, 1 },
 		dots = 1,
-		runs = 0.8 + 0.1 * (i % 2),
-		bright = 1.4,
+		runs = 0.8,
+		bright = 1,
 		shines = 0.8,
-		light = i % 2 == 0,
+		light = true,
 	})
 end
 turbo.lamps = { { at = { WHEEL, -5.5, 0 }, color = "core", reach = 14, bright = 3, beats = true, to = "Bottom" } }
