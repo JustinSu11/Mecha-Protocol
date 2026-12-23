@@ -3,7 +3,7 @@
 local fs = require("@lune/fs")
 local Parts = require("../src/shared/Parts")
 
-local JOBS = { Missile = 12, Seeker = 6, RepairBeam = 6, Drone = 12 }
+local JOBS = { Missile = 12, Seeker = 7, RepairBeam = 6, Drone = 12 }
 
 local marked = { Missile = 0, Seeker = 0, RepairBeam = 0, Drone = 0 }
 for _, file in fs.readDir("models/parts") do
