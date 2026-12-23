@@ -9,6 +9,7 @@ local Barrel = require(Shared:WaitForChild("Barrel"))
 local Bloom = require(Shared:WaitForChild("Bloom"))
 local Energy = require(Shared:WaitForChild("Energy"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local PunchReach = require(Shared:WaitForChild("PunchReach"))
 local WeaponPick = require(Shared:WaitForChild("WeaponPick"))
 local ScreenFit = require(Shared:WaitForChild("ScreenFit"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
@@ -126,8 +127,11 @@ local function check(mech: Model, target: Vector3): (boolean, boolean)
 		local gun = part and part.gun
 		if gun and block:IsA("BasePart") and Parts.jobs[block.Name] == kind then
 			armed = true
-			local near = not gun.punch or (target - Barrel.base(block)).Magnitude <= gun.range
-			if near and Barrel.muzzle(mech, block, target) then
+			-- An arm reaches as soon as the fire button would throw a punch.
+			local reached = if gun.punch
+				then PunchReach.find(mech, block, target)
+				else Barrel.muzzle(mech, block, target)
+			if reached then
 				return true, true
 			end
 		end
