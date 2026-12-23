@@ -44,9 +44,11 @@ local OFFER_TINTS: { OfferCard.Tint } = { "Steel", "Blue", "Gold" }
 local OFFER_GAP, OFFER_TALL, OFFER_MOST = 14, 1.42, 230
 -- The crates of an offer fall in from this high above their place, as a share of the card.
 local ABOVE = UDim2.fromScale(0, 0.9)
--- The part being chased, next to its name, and how wide the button beside it is.
-local MARK_ART, MARK_BUTTON = 64, 96
--- The cards to choose it from are at least this wide.
+-- The part being chased, how wide the button beside it is, and the least room its name needs between or beside them.
+local MARK_ART, MARK_BUTTON, MARK_WORDS = 64, 76, 100
+-- The cards to choose it from end this high above the bottom, because BACK sits there.
+local BACK_ROOM = 56
+-- They are at least this wide.
 local PICK_WIDTH, PICK_GAP = 118, 8
 -- When a wave begins, the best pile rattles. Its price beats this many seconds later.
 local PRICE_BEAT = 0.72
@@ -124,21 +126,34 @@ function CrateScreen.start()
 	markView.Size = UDim2.fromScale(1, 1)
 	markView.ZIndex = 3
 	local markName = Ui.label(chaseRow, "", 17, Ui.fonts.title)
-	markName.Position = UDim2.fromOffset(MARK_ART + 10, 8)
-	markName.Size = UDim2.new(1, -(MARK_ART + MARK_BUTTON + 20), 0, 26)
-	markName.TextWrapped = false
 	markName.TextTruncate = Enum.TextTruncate.AtEnd
 	local markLine = Ui.label(chaseRow, "", 13)
-	markLine.Position = UDim2.fromOffset(MARK_ART + 10, 34)
-	markLine.Size = UDim2.new(1, -(MARK_ART + MARK_BUTTON + 20), 0, 20)
 	markLine.TextColor3 = Ui.colors.dim
-	markLine.TextWrapped = false
+	markLine.TextYAlignment = Enum.TextYAlignment.Top
 	markLine.TextTruncate = Enum.TextTruncate.AtEnd
 	local chooseButton = Ui.button(chaseRow, "", 0)
-	chooseButton.AnchorPoint = Vector2.new(1, 0.5)
-	chooseButton.Position = UDim2.fromScale(1, 0.5)
-	chooseButton.Size = UDim2.fromOffset(MARK_BUTTON, 40)
+	chooseButton.AnchorPoint = Vector2.new(1, 0)
 	chooseButton.TextSize = 15
+	-- On a small phone the button goes below, and on an upright one the words go below the picture too.
+	local function fitChase()
+		local width = TvScale.size(chaseRow).X
+		local isBeside = width >= MARK_ART + 10 + MARK_WORDS + 10 + MARK_BUTTON
+		local isStacked = width < MARK_ART + 10 + MARK_WORDS
+		local x, y = if isStacked then 0 else MARK_ART + 10, if isStacked then MARK_ART + 4 else 6
+		local taken = x + (if isBeside then MARK_BUTTON + 10 else 0)
+		local nameTall = if isStacked then 46 else 26
+		markName.TextWrapped = isStacked
+		markName.Position = UDim2.fromOffset(x, y)
+		markName.Size = UDim2.new(1, -taken, 0, nameTall)
+		markLine.Position = UDim2.fromOffset(x, y + nameTall)
+		markLine.Size = UDim2.new(1, -taken, 0, 32)
+		local below = y + nameTall + 32 + 6
+		chooseButton.Position = UDim2.new(1, 0, 0, if isBeside then (MARK_ART - 40) / 2 else below)
+		chooseButton.Size = if isBeside then UDim2.fromOffset(MARK_BUTTON, 40) else UDim2.new(1, 0, 0, 40)
+		chaseRow.Size = UDim2.new(1, 0, 0, if isBeside then MARK_ART else below + 40)
+	end
+	chaseRow:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitChase)
+	fitChase()
 	local chaseBar = Ui.bar(panel, Ui.colors.rust)
 	chaseBar.frame.Size = UDim2.new(1, 0, 0, 12)
 	chaseBar.frame.LayoutOrder = 13
@@ -162,6 +177,7 @@ function CrateScreen.start()
 	start.Parent = chaseBar.frame
 	local chaseSince = Ui.label(panel, "", 13)
 	chaseSince.Size = UDim2.new(1, 0, 0, 20)
+	chaseSince.AutomaticSize = Enum.AutomaticSize.Y
 	chaseSince.LayoutOrder = 14
 	local chaseText, chaseBox = Ui.card(panel, 15)
 	local chaseItems: { GuiObject } = { chaseTitle, chaseRow, chaseBar.frame, chaseSince, chaseBox }
@@ -426,7 +442,7 @@ function CrateScreen.start()
 		end
 		local isPage = not isHome and not picking
 		showOdds(if isPage then id else nil)
-		menu.split(isPage)
+		menu.split(isPage, false, if picking then BACK_ROOM else 0)
 		kindTitle.Visible = isPage
 		kindGrid.Visible = not isHome
 		offerRow.Visible = false
