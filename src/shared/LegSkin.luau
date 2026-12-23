@@ -105,6 +105,9 @@ LegSkin.SHAPES = {
 local KNEE, ANKLE = 0.5, 0.14
 -- The knee and the ankle of a model without a shape whose meshes say which piece they belong to, in studs above its middle.
 local JOINTS: { [string]: { knee: number, ankle: number } } = {
+	ExtinctionSkateLeg = { knee = 3, ankle = -13 },
+	GodSkateLeg = { knee = 3, ankle = -13 },
+	ForbiddenSkateLeg = { knee = 3, ankle = -13 },
 	CataclysmSkateLeg = { knee = 2.4, ankle = -14.6 },
 	JunkSkateLeg = { knee = 2, ankle = -14 },
 	SalvageSkateLeg = { knee = 3, ankle = -13 },
