@@ -119,6 +119,16 @@ local modules: { [string]: any } = {
 	},
 	FirstFight = {},
 	TouchLayout = TouchLayout,
+	-- Not on a TV, so sizes and places are used as they are.
+	TvScale = {
+		fit = function() end,
+		at = function(point)
+			return point
+		end,
+		size = function(shown)
+			return shown.AbsoluteSize
+		end,
+	},
 }
 local folder: any = {
 	WaitForChild = function(self, name)

@@ -10,6 +10,7 @@ local Brackets = require(Shared:WaitForChild("Brackets"))
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local EdgeColumn = require(Shared:WaitForChild("EdgeColumn"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
+local PadPick = require(Shared:WaitForChild("PadPick"))
 local PartBlock = require(Shared:WaitForChild("PartBlock"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local UiText = require(Shared:WaitForChild("UiText"))
@@ -17,10 +18,12 @@ local Draft = require(script.Parent:WaitForChild("Draft"))
 local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local StatsLink = require(script.Parent:WaitForChild("StatsLink"))
 local Track = require(script.Parent:WaitForChild("Track"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local Tablet = {}
 
@@ -161,6 +164,7 @@ function Tablet.start()
 	end
 	local player = Players.LocalPlayer
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = "Tablet"
 	-- In front of the builder, and behind the alerts.
 	gui.DisplayOrder = 3
@@ -186,7 +190,7 @@ function Tablet.start()
 	local canOpen = false
 	local setWanted = HangarMenu.addEdge(openButton, 5, function()
 		openButton.AnchorPoint = Vector2.new(1, 0)
-		openButton.Position = UDim2.new(1, -10, 0, EdgeColumn.topRight(gui.AbsoluteSize.X, gui.AbsoluteSize.Y))
+		openButton.Position = UDim2.new(1, -10, 0, EdgeColumn.topRight(TvScale.size(gui).X, TvScale.size(gui).Y))
 		openButton.Size = UDim2.fromOffset(160, 40)
 	end)
 
@@ -349,7 +353,7 @@ function Tablet.start()
 			end
 			listed += 1
 			local row = Ui.row(rows, order)
-			Ui.fillRow(row, item.title, item.detail, item.value, gui.AbsoluteSize.X < NARROW)
+			Ui.fillRow(row, item.title, item.detail, item.value, TvScale.size(gui).X < NARROW)
 			-- The top three of the week stand out.
 			local isTop = item.fromBoard and order <= 3
 			row.stripe.BackgroundColor3 = if isTop then Ui.colors.hazard else Ui.colors.line
@@ -369,7 +373,7 @@ function Tablet.start()
 	-- A turned phone gets the other kind of row.
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 		for _, row in shown do
-			Ui.fillRow(row, row.title.Text, row.detail.Text, row.value.Text, gui.AbsoluteSize.X < NARROW)
+			Ui.fillRow(row, row.title.Text, row.detail.Text, row.value.Text, TvScale.size(gui).X < NARROW)
 		end
 	end)
 
@@ -456,6 +460,13 @@ function Tablet.start()
 			openTab(entry[1])
 		end)
 	end
+	Pad.tabs(panel, function(step)
+		local at = 1
+		for order, entry in tabNames do
+			at = if entry[1] == tab then order else at
+		end
+		openTab(tabNames[PadPick.step(at, step, #tabNames)][1])
+	end)
 	local closeButton = window.close
 
 	action.Activated:Connect(function()
@@ -558,7 +569,7 @@ function Tablet.start()
 		openTab("board")
 	end
 	openButton.Activated:Connect(open)
-	closeButton.Activated:Connect(close)
+	Pad.onBack(closeButton, close)
 	-- The key does what the buttons do, and only when one of them could be pressed. Typing a build's name never
 	-- gets here, because a text box keeps its keys.
 	ContextActionService:BindAction("Leaderboard", function(_, state)

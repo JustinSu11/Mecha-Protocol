@@ -12,6 +12,7 @@ local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local PurchaseShow = {}
 
@@ -20,6 +21,7 @@ local WORDS_TIME, WORDS_TOP = 2.5, 60
 
 local function showWords(what: string)
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = "PurchaseThanks"
 	gui.DisplayOrder = 10
 	gui.ResetOnSpawn = false

@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local MechCamera = require(script.Parent:WaitForChild("MechCamera"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local Spectator = {}
 
@@ -63,6 +64,7 @@ function Spectator.start()
 	end
 
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = "Spectator"
 	gui.ResetOnSpawn = false
 	gui.Enabled = false

@@ -128,6 +128,8 @@ Designed by Claude on 2026-12-21, in the look Justin approved the same day for e
 | Builder, flying | [builder](robocraft/builder.jpg) | yes |
 | Builder, parts open | [builder-parts](robocraft/builder-parts.jpg) | yes |
 | Builder, the four kinds of block | [builder-blocks](robocraft/builder-blocks.jpg) | yes |
+| Builder with a controller, flying | [builder-controller](robocraft/builder-controller.jpg) | the list of keys only |
+| Hangar with a controller | [hangar-controller](robocraft/hangar-controller.jpg) | the line above the menu only |
 | The four kinds on a body, bare and painted | [block-kinds](robocraft/block-kinds.jpg) | the colors, and the patterns once their pictures are uploaded |
 | Builder, painting, with a color for the effects | [paint-effects](robocraft/paint-effects.jpg) | yes, and it matches in Studio on a PC, an iPad and a phone both ways |
 | Watching a fight | [watching](robocraft/watching.jpg) | yes |

@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local WreckPlate = {}
 
@@ -43,7 +44,7 @@ local function stripes(plate: Frame, side: number)
 end
 
 local function build(gui: ScreenGui, name: string, banner: string?): Frame
-	local screen = gui.AbsoluteSize
+	local screen = TvScale.size(gui)
 	local isSmall = screen.X < SMALL or screen.Y < SMALL
 	local plate = Instance.new("Frame")
 	plate.AnchorPoint = Vector2.new(0.5, 1)
@@ -93,6 +94,7 @@ function WreckPlate.start()
 		return
 	end
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = "WreckPlate"
 	gui.ResetOnSpawn = false
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")

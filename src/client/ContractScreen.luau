@@ -11,10 +11,12 @@ local MatchRewards = require(Shared:WaitForChild("MatchRewards"))
 local TimeRewards = require(Shared:WaitForChild("TimeRewards"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 
-local PadKeys = require(script.Parent:WaitForChild("PadKeys"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local ContractScreen = {}
 
 local REFRESH_EVERY = 0.2
@@ -68,8 +70,7 @@ end
 -- Keeps a label on its line where it is narrow, with smaller text.
 local function shrink(label: TextLabel)
 	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = label.TextSize
-	limit.MinTextSize = LEAST_TEXT
+	TvScale.limit(limit, label.TextSize, LEAST_TEXT)
 	limit.Parent = label
 	label.TextScaled = true
 end
@@ -373,8 +374,8 @@ local function rewardRow(scroll: ScrollingFrame, page: Frame, words: Words): Rew
 		local small = width < 700
 		local barLeft = if small then 180 else 260
 		played.TextSize, playedWords.TextSize = if small then 28 else 44, if small then 13 else 18
-		playedWords.Position = UDim2.fromOffset(played.TextBounds.X + 8, if small then 4 else 6)
-		local barWidth = width - barLeft - timer.AbsoluteSize.X - 16
+		playedWords.Position = UDim2.fromOffset(played.TextBounds.X / TvScale.now() + 8, if small then 4 else 6)
+		local barWidth = width - barLeft - TvScale.size(timer).X - 16
 		progress.frame.Visible = barWidth >= LEAST_BAR
 		progress.frame.Position = UDim2.new(0, barLeft, 0.5, 0)
 		progress.frame.Size = UDim2.fromOffset(barWidth, if small then 12 else 18)
@@ -383,7 +384,7 @@ local function rewardRow(scroll: ScrollingFrame, page: Frame, words: Words): Rew
 		local nextOne = nextStep(words.steps, count)
 		played.Text = tostring(count)
 		playedWords.Text = `/ {last.at} {words.unit} today`
-		playedWords.Position = UDim2.fromOffset(played.TextBounds.X + 8, playedWords.Position.Y.Offset)
+		playedWords.Position = UDim2.fromOffset(played.TextBounds.X / TvScale.now() + 8, playedWords.Position.Y.Offset)
 		progress.set(UiText.share(math.min(count, last.at), last.at), colors.rust)
 		for _, item in cards do
 			local isEarned = count >= item.reward.at
@@ -479,6 +480,7 @@ function ContractScreen.start()
 	-- Each tab is one page that fills the window. It only scrolls on a short screen.
 	local function page(): (ScrollingFrame, Frame, UIPadding)
 		local scroll = Instance.new("ScrollingFrame")
+		scroll.Selectable = false
 		scroll.BackgroundTransparency = 1
 		scroll.BorderSizePixel = 0
 		scroll.CanvasSize = UDim2.new()
@@ -579,27 +581,22 @@ function ContractScreen.start()
 		local at = table.find(TABS, openTab) or 1
 		pick(TABS[(at - 1 + by) % #TABS + 1])
 	end
-	local listen = PadKeys.create("DailyTabs", {
-		[Enum.KeyCode.ButtonL1] = function()
-			step(-1)
-		end,
-		[Enum.KeyCode.ButtonR1] = function()
-			step(1)
-		end,
-	})
-	local tabKeys: { TextLabel } = {}
+	Pad.tabs(menu.window.frame, step)
 	local tabRow = menu.window.body:FindFirstChild("Tabs")
 	if tabRow then
-		for at, text in { "L1", "R1" } do
-			local key = ShopUi.key(tabRow, text, 22)
+		for at, code in { Enum.KeyCode.ButtonL1, Enum.KeyCode.ButtonR1 } do
+			local key = ShopUi.key(tabRow, "", 22)
 			key.LayoutOrder = if at == 1 then 0 else #TABS + 1
-			tabKeys[at] = key
+			KeyNames.follow(key, function()
+				key.Text = KeyNames.pad(code)
+				key.Visible = KeyNames.onPad()
+			end)
 		end
 	end
 
 	-- Sizes both pages and the reward cards to the window.
 	local function layOut()
-		local area = menu.window.body.AbsoluteSize
+		local area = TvScale.size(menu.window.body)
 		local outside, room = area.X, area.Y - ShopUi.TABS_HEIGHT - 12
 		local lines = DailyFit.lines(outside - 2 * PAGE_SIDES, #MatchRewards.list)
 		local isSlim = lines > 1
@@ -628,10 +625,6 @@ function ContractScreen.start()
 
 	local function refresh()
 		menu.update(true)
-		listen(menu.isShown())
-		for _, key in tabKeys do
-			key.Visible = PadKeys.isUsed()
-		end
 		local held = player:GetAttribute("Scrap")
 		scrap.Text = `SCRAP {UiText.number(if typeof(held) == "number" then held else 0)}`
 		local now = workspace:GetServerTimeNow()
@@ -675,7 +668,7 @@ function ContractScreen.start()
 		menu.show()
 		refresh()
 	end)
-	menu.close.Activated:Connect(function()
+	Pad.onBack(menu.close, function()
 		menu.hide()
 		refresh()
 	end)

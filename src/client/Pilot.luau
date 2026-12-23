@@ -18,12 +18,14 @@ local MechCamera = require(script.Parent:WaitForChild("MechCamera"))
 local MouseLock = require(script.Parent:WaitForChild("MouseLock"))
 local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local Pilot = {}
 
 -- A button for leaving the mech. It hides during a match, when nobody can leave.
 local function addLeaveButton(mech: Model): ScreenGui
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = "LeaveMech"
 	gui.ResetOnSpawn = false
 	-- The first of the buttons at the left edge. The hangar's own make room while this one shows.
@@ -38,7 +40,7 @@ local function addLeaveButton(mech: Model): ScreenGui
 		button.TextSize = if key and #key > 5 then 13 else 18
 	end)
 	local function place()
-		button.Position = UDim2.fromOffset(10, EdgeColumn.middle(0, gui.AbsoluteSize.Y, true))
+		button.Position = UDim2.fromOffset(10, EdgeColumn.middle(0, TvScale.size(gui).Y, true))
 	end
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
 	local function leave()
