@@ -141,20 +141,26 @@ local function newSeat(): any
 end
 local function newPlayer(): any
 	local values: { [string]: any } = {}
+	local body: any = { Position = Vector3.new(900, 0, 0), Anchored = false }
+	function body.IsA()
+		return true
+	end
 	local character: any = {
 		IsA = function()
 			return true
 		end,
-		FindFirstChild = function()
-			return nil
+		FindFirstChild = function(_, name)
+			return if name == "HumanoidRootPart" then body else nil
 		end,
 	}
-	local humanoid = { Parent = character }
+	local humanoid = { Parent = character, Sit = true }
 	character.FindFirstChildOfClass = function()
 		return humanoid
 	end
 	local player = {
+		Parent = "Players",
 		Character = character,
+		body = body,
 		humanoid = humanoid,
 		SetAttribute = function(_, name, value)
 			values[name] = value
@@ -176,11 +182,21 @@ local yard: any = {}
 function yard.FindFirstChild(_, name)
 	return if name == "HangarRing" then yard else folder
 end
-local loop: thread
+local loop: thread, goingHome: thread
 local Spectators = load("Spectators", {
 	Docks = {
+		-- The pilot's own device undoes the first move, and every move while it is free to.
 		bringHome = function(player)
 			table.insert(home, player)
+			if player.body.Anchored and #home > 1 then
+				player.body.Position = Vector3.new(3, 0, 0)
+			end
+		end,
+		rigPosition = function()
+			return Vector3.zero
+		end,
+		piloted = function()
+			return nil
 		end,
 	},
 	WatchList = WatchList,
@@ -209,7 +225,8 @@ local Spectators = load("Spectators", {
 	task = {
 		wait = coroutine.yield,
 		defer = function(run, ...)
-			run(...)
+			goingHome = coroutine.create(run)
+			assert(coroutine.resume(goingHome, ...))
 		end,
 		spawn = function(run)
 			loop = coroutine.create(run)
@@ -242,6 +259,14 @@ assert(
 	#home == 1 and home[1] == sitter and sitter:GetAttribute("Watching") == nil,
 	"They have to go back to their dock"
 )
+assert(sitter.body.Anchored, "Their device could undo the move")
+-- One wait held still, then one free, for each of the two tries.
+for _ = 1, 4 do
+	assert(coroutine.resume(goingHome))
+end
+assert(#home == 2 and sitter.body.Position.X == 3, "They are still at the seats after the first try failed")
+assert(sitter.humanoid.Sit == false, "They sit on nothing at their dock and can't walk")
+assert(not sitter.body.Anchored and coroutine.status(goingHome) == "dead", "They can't walk at their dock")
 assert(walker:GetAttribute("Watching") == "", "Someone who walked there stays until they get up")
 
 print("ok: watching and practicing during a match")

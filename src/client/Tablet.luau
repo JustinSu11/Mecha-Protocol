@@ -602,8 +602,9 @@ function Tablet.start()
 		local step = task.wait(0.05)
 		local onFoot = isOnFoot()
 		-- It sat on top of MATCH OVER on a small window, so it hides while the results are up, like the menu buttons.
-		-- A crate that opens has the screen for itself.
-		local isCovered = HangarMenu.isOpen() or HangarMenu.showsResults() or CrateScene.isPlaying()
+		-- A crate that opens has the screen for itself, and in a spectator seat BACK TO HANGAR is in this corner.
+		local isWatching = player:GetAttribute("Watching") ~= nil
+		local isCovered = HangarMenu.isOpen() or HangarMenu.showsResults() or CrateScene.isPlaying() or isWatching
 		canOpen = onFoot and not panel.Visible and not isCovered
 		setWanted(canOpen)
 		if panel.Visible and not onFoot and not giveBuilder then
