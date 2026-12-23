@@ -1,6 +1,6 @@
 # Parts remade from the parts guide
 
-On 2026-12-22 Justin asked for the current parts to be made again from scratch with the [part direction guide](../references/part-direction/README.md), without looking at the old ones. They approved these six the same day: "A lot better, go ahead". The game models and everything below are Claude's work and choices.
+On 2026-12-22 Justin asked for the current parts to be made again from scratch with the [part direction guide](../references/part-direction/README.md), without looking at the old ones. They approved these six the same day: "A lot better, go ahead". On 2026-12-23 they decided that [grades 1 to 6 look like their name](../DESIGN.md#part-grades), without themes and effects, so Water Heater, Turbo Fan and Longbow below get made again and don't go into the game. The game models and everything below are Claude's work and choices.
 
 ![Approved preview, the game model up close, and the plain game model, from the same cameras](remakes.jpg)
 
