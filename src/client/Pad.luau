@@ -12,11 +12,12 @@ local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local Pad = {}
 
--- `head` is its heading, `back` what B does, and `first` finds where a controller starts. `openedAt` counts up with every
+-- `head` is its heading, `close` its close button, which a page may show outside the heading, `back` what B does, and `first` finds where a controller starts. `openedAt` counts up with every
 -- window that opens, and is nil while this one is closed.
 type Window = {
 	frame: GuiObject,
 	head: GuiObject?,
+	close: GuiButton?,
 	isOpen: () -> boolean,
 	back: () -> (),
 	first: () -> GuiObject?,
@@ -112,7 +113,7 @@ local function enter(window: Window, near: Vector2?)
 			table.insert(spots, {
 				x = at.X,
 				y = at.Y,
-				isHead = window.head ~= nil and item:IsDescendantOf(window.head),
+				isHead = item == window.close or (window.head ~= nil and item:IsDescendantOf(window.head)),
 			})
 		end
 	end
@@ -158,6 +159,7 @@ function Pad.watch(frame: GuiObject, head: GuiObject?, close: GuiButton, first: 
 	add({
 		frame = frame,
 		head = head,
+		close = close,
 		isOpen = function()
 			return isShown(frame)
 		end,

@@ -249,6 +249,7 @@ beat(0.02)
 
 -- A crate's page shows its OPEN button a moment after the card that led there is gone. BACK doesn't keep the selection.
 local page = window()
+page.close.Parent = page.frame -- a page shows BACK below, outside the heading
 page.first.Visible, page.low.Visible = false, false
 page.frame.Visible = true
 beat(0.02)
