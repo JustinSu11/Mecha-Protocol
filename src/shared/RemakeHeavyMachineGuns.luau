@@ -113,7 +113,7 @@ storm.bands = flashes
 table.insert(flashes, {
 	name = "Dark",
 	color = "night",
-	from = { 0, 0, -4 },
+	from = { 0, 0, -3.6 },
 	to = { 0, 0, 4.6 },
 	out = { 0, 0, 2.8 },
 	into = { 0, 0, 2.8 },
