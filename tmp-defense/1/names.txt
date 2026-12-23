@@ -1,0 +1,16 @@
+JunkBlink
+JunkBlinkFull
+JunkEmp
+JunkEmpFull
+RiotBlink
+RiotBlinkFull
+RiotEmp
+RiotEmpFull
+SalvageBlink
+SalvageBlinkFull
+SalvageEmp
+SalvageEmpFull
+StreetBlink
+StreetBlinkFull
+StreetEmp
+StreetEmpFull
