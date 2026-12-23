@@ -6,7 +6,7 @@ One Studio window on this PC opens the shared place and uploads every group's me
 Order (plugin, batch name):
 1. `upload/guns/MechaGuns7a.rbxmx`, `guns7a`: 144 meshes.
 2. `upload/guns/MechaGuns7b.rbxmx`, `guns7b`: 96 meshes.
-3. `upload/specials/special7.rbxmx`, `special7`: 22 parts, 44 models.
+3. `upload/specials/special7.rbxmx`, `special7`: 18 parts, 36 models (ColossusDrone and ColossusMissile are already up from special2).
 4. Then `git fetch` this branch and take what is new: defense, movement and four hover parts follow.
 
 For each group:
