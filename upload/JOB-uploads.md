@@ -2,7 +2,7 @@
 
 One Studio window on this PC opens the shared place and uploads every group's meshes there, one group after another. Upload only: save nothing, change nothing in the place, never publish, never restore a version, never use "Download a Copy". Leave plugins alone that are not from these groups. Another open window with the shared place makes Roblox close the first one, so check before opening. If somebody else has it open, wait and say so.
 
-**Tier 7 and up** (Warlord, Colossus, Cataclysm, Extinction, God, Forbidden): items 1 to 10, all done. **Tiers 1 to 6: only the plain models under `upload/low/`**, in the look Justin approved on 2026-12-23 at 03:24 UTC ("Yeah those low tiers above look good"). Every part in there passed the review. The older remakes of tiers 1 to 6 stay out.
+**Tier 7 and up** (Warlord, Colossus, Cataclysm, Extinction, God, Forbidden): items 1 to 10, all done. **Tiers 1 to 6: only the plain models under `upload/low/` and the packages guns9a and guns9b**, in the look Justin approved on 2026-12-23 at 03:24 UTC ("Yeah those low tiers above look good"). Every part in there passed the review. The older remakes of tiers 1 to 6 stay out.
 Order (plugin, batch name):
 1. `upload/guns/MechaGuns7a.rbxmx`, `guns7a`: 144 meshes.
 2. `upload/guns/MechaGuns7b.rbxmx`, `guns7b`: 96 meshes.
