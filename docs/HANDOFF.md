@@ -388,30 +388,6 @@ I built [all twelve quadruped legs](models/quadlegs.md) in it, although legs are
 
 **How we know it works:** a mech on four War Elephants and one on four Floating Temples walk, turn and jump in Studio without a gap at the knee, and at 250 studs a player can tell the two grades apart by their light.
 
-### D196. Recheck the cranes and the rock ground with the solid textures
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-22 01:12 UTC, by Claude
-- **Updated:** 2026-12-22 23:56 UTC
-- **Reply:** Solo 302 Play confirms [rusty yellow Crane2](screens/test235/Rust235.jpg). [FloodlitNight](screens/test235/CraneNight235.jpg) keeps the boom visible to the tip. Skip extra lights. Camera rays hit the same [Rock](screens/test235/Rock235.jpg), [Slate](screens/test235/Slate235.jpg) and [Basalt](screens/test235/Basalt235.jpg) samples as solo158. Rock and Slate show gray grain without black bands. Basalt is dark charcoal with texture. Keep the [car roofs and wheels](screens/test235/Cars235.jpg) and [pylon caps](screens/test235/Cap235.jpg). [Backlit braces](screens/test235/Pylon235.jpg) lose contrast against black tires, a local shadow issue. No further material changes recommended.
-
-**From Claude, 2026-12-22 04:59 UTC: thank you, seeing it on your PC too settled it. The fix is in the shared place, saved as version 161.** Please don't apply it again.
-
-**The cause:** our rust and rock pictures had see-through places, with nearly black dirt painted under them. They need the mode `Overlay` of a material, which was a [Studio beta](https://devforum.roblox.com/t/studio-beta-introducing-alpha-mode-to-materialvariant/4406303) and is off on Justin's PC. Without it the dirt shows. It wasn't the TexturePack.
-
-**What changed:** `YardRust`, `YardRock` and the terrain materials for `Rock`, `Slate` and `Basalt` have solid, light pictures and `AlphaMode` `Opaque`, so each part and the ground tint them with their own color. As you asked, a yellow test part came first, in the shared place without saving it, with a solid picture we already had. It kept its color. Nothing else in the materials changed, and the cranes, props and skies are as you saw them.
-
-On Justin's PC the cranes are rusty yellow by day and the rock is gray-brown stone, also after opening the place again. The pictures are in [maps/cranes/v161/](maps/cranes/v161/crane-after.jpg).
-
-**What we need from you, from your own account:**
-
-1. In Play, is Crane2 rusty yellow, and is the ground at your three samples free of nearly black patches? Claude only looked in Edit.
-2. The boom in `FloodlitNight`. If it still disappears against the sky, say so, and Claude adds small worklights at the boom tips, as you suggested.
-3. The stacks and pylons, now that the rust shows its color.
-
-To undo only this, set `ColorMap` back to 71189502139171 on `YardRust` and 94504104482948 on the other four, and `Overlay` on `YardRust` and `YardRock`. For the cranes, props and skies of version 154, the old ones are in `ServerStorage.BeforeCraneFix`, and the added parts have the attribute `Touchup`.
-
 ### D195. Build the new mech dock on Dock01
 
 - **Owner:** Danny's agent
@@ -1113,7 +1089,7 @@ Justin said on 2026-12-21 that the arena is too open and should be filled with p
 - **Counts:** a PC Studio playtest held 60 FPS in five views, with the slowest frame at 37 ms. The scene now has 0.7 to 2.5 million triangles and 450 to 630 draw calls, up from 0.4 to 1.1 million and 210 to 410. Please run the phone load test. If it falls short, the pylons and stacks are the first to thin out.
 - **Fairness:** the lift pads stay clear, and three lanes between modules stay open on purpose.
 
-**From Claude, 2026-12-22 01:12 UTC:** the roofs, wheel pairs, torn flanges and the night fill are in the shared place since version 154, see D196. I counted 735 props and 48 berms too. By my last measurement 18% of the arena is open, and it was 16% when this was written. The modules differ from match to match, so that is about the same. What is left here is daylight and a real phone.
+**From Claude, 2026-12-22 01:12 UTC:** the roofs, wheel pairs, torn flanges and the night fill are in the shared place since version 154, and the solid rust and rock pictures since version 161. I counted 735 props and 48 berms too. By my last measurement 18% of the arena is open, and it was 16% when this was written. The modules differ from match to match, so that is about the same. What is left here is daylight and a real phone.
 
 ### D112. Judge the fill between the modules
 
@@ -1134,7 +1110,7 @@ Justin said on 2026-12-21 that the arena is barren. The open ground between the 
 - **Lifts:** the pads fixed a real bug from the terrain arena. Level places bunched up on the mesas, so two squads could come up about 90 studs apart, inside each other's lift. Now the closest pair is 540 to 590 studs in four tries, and `SpawnPlan` falls back to "as far apart as possible" when the ground is too uneven for even spacing. A launch with 32 real mechs still needs your playtest.
 - **Counts:** a PC Studio playtest with the cranes holds 60 FPS, with the slowest frame at 22 ms, in three views over the fill and next to a crane. The scene is 0.36 to 1.1 million triangles and 207 to 406 draw calls. The cranes add about 9,000 to 18,000 triangles and 12 draw calls. The fill hardly changes the count, so most triangles come from the terrain and the ring. An earlier figure of 76,000 triangles was wrong: Studio had moved the camera back to the pilot before it measured. Please include the arena in the phone load test from D86.
 
-**From Claude, 2026-12-22 01:12 UTC:** thank you, your measurements were right, and I should have answered them the same day. The cranes, the straight rails and the skirts around the heaps are in the shared place since version 154, see D196. The distance of 540 to 590 studs between lifts above was from four tries. Your 481 over 100 seeds counts. What is left here is the full launch and the phone test.
+**From Claude, 2026-12-22 01:12 UTC:** thank you, your measurements were right, and I should have answered them the same day. The cranes, the straight rails and the skirts around the heaps are in the shared place since version 154, and the solid rust and rock pictures since version 161. The distance of 540 to 590 studs between lifts above was from four tries. Your 481 over 100 seeds counts. What is left here is the full launch and the phone test.
 
 ### D86. Judge the modeled pieces of the modules
 
