@@ -1,207 +1,98 @@
-"""Riot hover stabilizer, "Steady Hand". The three axis gimbal of a police camera drone that carries a giant spirit level instead of a
-camera: a barrel shaped vial of green liquid between two motors in a thin open ring. The ring rocks and the bubble hunts for the middle.
-The front looks to -y"""
+"""Riot hover stabilizer. A flywheel in a black yoke with white side plates, a slanted shield guard over its top and back, mesh on the
+guard and a striped ram bar in front. y is forward, it is joined at the bottom."""
 
-from kit.remake import *  # noqa: F403
+from kit.tier_riot import *  # noqa: F403
 
 GRADE = "Riot"
-PAINTS = dict(
-    Primary="#1f46a8",
-    Secondary="#e9ecef",
-    Accent="#e2a324",
-    Hardware="#1a1b20",
-    Detail="#c6ccd2",
-    Red="#d8261c",
-)
-MESHES = {
-    "Glow.HaloA": [("liquid", None)],
-    "Glow.LawA": [("bubble", None)],
-    "Detail.HaloA": [("level*", None)],
-    "Primary": [("*", ("Primary", "Secondary", "Red"))],
-    "Accent": [("*", ("Accent", "Detail"))],
-    "Hardware": [("*", ("Hardware",))],
-}
-GLOW = "#f4ffcc"
 PLAIN = 9000
-# The middle of the vial: the ring rocks around the y line through it.
-MID = Vector((0, 0, 0.6))
-# The radius of the glass.
-VIAL = 2.05
+MESHES = meshes()
+MESHES.pop("Glow")
+
+X_, Y_, Z_ = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
+C = Vector((0, 0.3, 0.8))  # the middle of the flywheel
 
 
-def liquid(point, facing):
-    """Fluorescein behind thick glass, with the lamp behind it: almost black along the rim of the glass and in the far ends, deep
-    green low down, and a bright yellow band where the light comes through. A dark gap over it gives the bubble its contrast."""
-    up = (point.z - MID.z) / VIAL
-    end = max(0, (abs(point.x) - 2.0) / 1.2)
-    if up > 0.78:
-        return (0.02, 0.07, 0.02)
-    if up > 0.4:
-        return (0.05, 0.16, 0.01)
-    if up > -0.05:
-        k = 1 - abs(up - 0.25) / 0.3
-        light = (0.08 + 0.34 * k, 0.36 + 0.46 * k, 0.01 + 0.07 * k)
-    elif up > -0.5:
-        light = (0.07, 0.3, 0.0)
-    else:
-        light = (0.015, 0.09, 0.0)
-    return tuple(c * (1 - 0.75 * min(1, end)) for c in light)
-
-
-def air(point, facing):
-    """A clear bubble: you look through its middle into the dark glass, and its skin shines at the rim."""
-    edge = 1 - min(1, abs(facing.y))
-    if facing.z > 0.55 and facing.y < -0.2:
-        return (0.95, 1.0, 0.85)
-    if edge > 0.25:
-        return (0.8, 0.95, 0.6)
-    return (0.05, 0.13, 0.04)
-
-
-SHADES = {"Glow.HaloA": liquid, "Glow.LawA": air}
-
-
-def bar(q, ch, a, b, w, h=None, cut=0.1):
-    h = h or w
-    q.slab(ch, along(a, b), box(-w / 2, -h / 2, w / 2, h / 2, cut), (Vector(b) - Vector(a)).length, min(0.08, w / 4))
-
-
-def V3(a, r, y=0.0):
-    """A point at angle a in the upright plane, counted around the middle of a rocking node."""
-    return Vector((math.cos(a) * r, y, math.sin(a) * r))
-
-
-def motor(q, a, b, r, cap="Primary"):
-    """A flat brushless gimbal motor from a to b: a white can with a black air gap, a colored cap and six screws."""
-    a, b = Vector(a), Vector(b)
-    d = b - a
-    spun(q, "Secondary", a, a + d * 0.4, [(0, r * 0.8), (0.2, r), (1, r)], 24)
-    spun(q, "Hardware", a + d * 0.36, a + d * 0.6, [(0, r * 0.86), (1, r * 0.86)], 24)
-    spun(q, "Secondary", a + d * 0.56, b, [(0, r), (0.7, r), (1, r * 0.84)], 24)
-    spun(q, cap, b - d * 0.04, b + d * 0.1, [(0, r * 0.66), (0.6, r * 0.62), (1, r * 0.45)], 20)
-    n = d.normalized()
-    u = n.orthogonal().normalized()
-    f = frame(b + d * 0.09, u, n.cross(u))
-    for i in range(6):
-        t = TAU * i / 6
-        q.bolt(f, math.cos(t) * r * 0.3, math.sin(t) * r * 0.3, 0, r * 0.09)
+def rad(a):
+    """Away from the axle at the angle a in degrees: 0 is forward, 90 is up."""
+    a = math.radians(a)
+    return Vector((0, math.cos(a), math.sin(a)))
 
 
 def build():
-    b = Remake("RiotHoverStabilizer", (12, 12, 12), PAINTS, MESHES)
-    b.round = (0, 2)
+    b = Remake("RiotHoverStabilizer", (12, 12, 12), COL, MESHES)
+    look(b, **LOOK)
     p = b.main
-    trim = b.node("trim", ornament=True)
-    # the foot: two plates with four rubber vibration dampers between them, a short thick collar
-    p.slab("Hardware", frame((0, 0, -6), X, Y), poly(8, 4.3, TAU / 16), 0.45, 0.12)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            x, y = sx * 2.45, sy * 2.45
-            spun(p, "Hardware", (x, y, -5.6), (x, y, -4.95), [(0, 0.45), (0.25, 0.8), (0.5, 0.88), (0.75, 0.8), (1, 0.45)], 14)
-            p.bolt(frame((x, y, -4.62), X, Y), 0, 0, 0, 0.3)
-    spun(p, "Primary", (0, 0, -5.55), (0, 0, -4.98), [(0, 2.0), (1, 2.0)], 20)
-    p.slab("Primary", frame((0, 0, -5.0), X, Y), poly(8, 3.9, TAU / 16), 0.42, 0.14)
-    stripes(trim, face((0, -3.62, -4.8), X, Z, yv(-1)), 2.6, 0.32, 7, "Secondary", "Hardware")
-    # the yaw motor and the arm that goes back and up to the lamp
-    spun(p, "Secondary", (0, 0.5, -4.62), (0, 0.5, -4.38), [(0, 2.2), (0.6, 2.2), (1, 1.9)], 28)
-    p.bent("Primary", [(0, 0.8, -4.0), (0, 3.4, -4.0), (0, 4.45, -2.9), (0, 4.5, 0.2)], [2.3, 2.1, 1.9, 1.8], 0.8, X, 0.2)
-    p.bent("Secondary", [(0, 3.55, -4.45), (0, 4.8, -3.1), (0, 4.95, -0.9)], [0.7, 0.65, 0.6], 0.25, X, 0.06)
-    # the open yoke: two thick blue half rings that stop short of the top and the bottom, with white armor segments and teeth
-    R = 4.75
-    for s in (-1, 1):
-        mid_a = 0 if s > 0 else math.pi
-        angles = [mid_a + math.radians(-68 + 136 * i / 8) for i in range(9)]
-        p.bent("Primary", [MID + V3(a, R) for a in angles], [0.55, 0.8, 0.95, 1.15, 1.25, 1.15, 0.95, 0.8, 0.55], 0.9, Y, 0.16)
-        for d in (-48, -26, 26, 48):
-            a = mid_a + math.radians(d)
-            e, t = across(a)
-            f = face(MID + V3(a, R + 0.42), t, Y, e)
-            p.slab("Secondary", f, box(-0.55, -0.62, 0.55, 0.62, 0.18), 0.3, 0.09)
-            p.bolt(f, 0, 0, 0.3, 0.2)
-        for d in (-68, 68):  # the capped horns of the yoke
-            a = mid_a + math.radians(d)
-            spun(p, "Accent", MID + V3(a - 0.04, R), MID + V3(a + (0.1 if d * 1 > 0 else -0.1), R), [(0, 0.55), (0.6, 0.62), (1, 0.3)], 12)
-        # a small finned motor where the tube meets the yoke, with its shaft collar
-        x = s * 4.15
-        spun(p, "Hardware", (s * 4.0, 0, MID.z), (s * 5.55, 0, MID.z), [(0, 1.05), (0.1, 1.2), (0.9, 1.2), (1, 1.0)], 20)
-        for i in range(4):
-            x0 = s * (4.3 + i * 0.3)
-            spun(p, "Detail", (x0, 0, MID.z), (x0 + s * 0.12, 0, MID.z), ring(1.1, 1.55, 0.12, 0.03), 20)
-        spun(p, "Red" if s < 0 else "Primary", (s * 5.5, 0, MID.z), (s * 5.95, 0, MID.z), [(0, 0.95), (0.5, 0.9), (1, 0.45)], 18)
-        p.bolt(face((s * 5.97, 0, MID.z), Y, Z, Vector((s, 0, 0))), 0, 0, 0, 0.3)
-        # hoses from the motors down to the foot
-        braid(
-            p, [(s * 5.1, 0.6, MID.z - 1.1), (s * 4.7, 1.0, -2.8), (s * 3.2, 0.8, -4.3), (s * 2.4, 0.6, -4.7)], 0.22, "Accent", "Hardware"
-        )
-    # the lamp behind the vial: a finned housing on the arm with a brass lens ring
-    spun(p, "Hardware", (0, 4.6, MID.z), (0, 2.75, MID.z), [(0, 0.9), (0.4, 1.3), (0.75, 1.9), (1, 2.25)], 24)
-    spun(p, "Accent", (0, 2.75, MID.z), (0, 2.45, MID.z), ring(1.7, 2.4, 0.3, 0.07), 28)
-    for i in range(3):
-        y = 4.0 - i * 0.38
-        spun(p, "Detail", (0, y, MID.z), (0, y - 0.12, MID.z), ring(0.9, 2.0 + i * 0.12, 0.12, 0.03), 24)
-    # the police light bar on an arched bracket over the vial
-    top = MID.z + 4.35
-    p.bent("Hardware", [(0, 3.6, MID.z + 1.2), (0, 3.2, top - 0.5), (0, 1.6, top), (0, -0.2, top)], [0.8, 0.7, 0.65, 0.6], 0.32, X, 0.07)
-    p.slab("Hardware", frame((0, 0, top), X, Y), box(-2.4, -0.62, 2.4, 0.62, 0.3), 0.3, 0.08)
-    for s, ch in ((-1, "Red"), (1, "Primary")):
-        p.slab(ch, frame((s * 1.32, 0, top + 0.26), X, Y), box(-1.0, -0.52, 1.0, 0.52, 0.34), 0.55, 0.24)
-    p.slab("Secondary", frame((0, 0, top + 0.26), X, Y), box(-0.26, -0.56, 0.26, 0.56, 0.1), 0.6, 0.1)
-
-    # everything that rocks with the glass: brass caps, split clamps, the level marks, guard rods and hose stubs
-    q = b.node("level", MID, soft=0.05)
-    for s in (-1, 1):
-        spun(
-            q, "Accent", (s * 2.95, 0, 0), (s * 3.95, 0, 0), [(0, 2.2), (0.12, 2.42), (0.45, 2.42), (0.55, 2.05), (0.8, 2.0), (1, 1.3)], 32
-        )
-        boltring(q, (s * 3.53, 0, 0), Vector((0, s, 0)), Z, 1.65, 8, 0.2)
-        # the split clamp: a steel band with two ears and long bolts
-        spun(q, "Detail", (s * 2.55, 0, 0), (s * 3.05, 0, 0), ring(1.95, 2.55, 0.5, 0.1), 32)
-        for z in (2.62, -2.62):
-            f = face(Vector((s * 2.8, 0, z)), X, Y, Vector((0, 0, 1 if z > 0 else -1)))
-            q.slab("Hardware", f, box(-0.3, -0.55, 0.3, 0.55, 0.12), 0.35, 0.08)
-            for y in (-0.3, 0.3):
-                q.bolt(f, 0, y, 0.35, 0.17)
-    # the engraved scale: a brass rail low on the front with fine marks, and the two tall lines the bubble has to sit between
-    a = math.radians(-38)
-    out_ = Vector((0, -math.cos(a), math.sin(a)))
-    up_ = Vector((0, math.sin(-a), math.cos(a)))
-    f = face(out_ * (VIAL + 0.06), X, up_, out_)
-    q.slab("Accent", f, box(-2.5, -0.42, 2.5, 0.42, 0.1), 0.14, 0.04)
-    for i in range(17):
-        x = -2.24 + i * 0.28
-        tall = 0.34 if i % 4 == 0 else 0.18
-        q.slab("Hardware", f @ Matrix.Translation((x, 0.4 - tall, 0.12)), box(-0.05, -tall, 0.05, tall), 0.06, 0.01)
-    for x in (-1.45, 1.45):
-        spun(q, "Hardware", (x - 0.09, 0, 0), (x + 0.09, 0, 0), ring(1.9, VIAL + 0.17, 0.18, 0.04), 40)
-    for d in (62, 118, 262):
-        a = math.radians(d)
-        off = Vector((0, math.cos(a) * 2.32, math.sin(a) * 2.32))
-        pipe(q, "Detail", [Vector((x, 0, 0)) + off for x in (-2.9, 2.9)], 0.13, 8, 1)
-
-    # the thick glass tube full of liquid, narrow at the waist rings so that the light breaks on it
-    g = b.node("liquid", MID)
-    prof = [(i / 24, VIAL * (0.9 + 0.1 * math.sin(math.pi * i / 24) ** 0.5 if 0 < i < 24 else 0.9)) for i in range(25)]
-    spun(g, "Glow", Vector((-3.0, 0, 0)), Vector((3.0, 0, 0)), prof, 48)
-    # the air bubble, big and clear, on top toward the front, with two little ones that follow it
-    o = Vector((0, -math.cos(0.72), math.sin(0.72))) * 1.9
-    w = b.node("bubble", MID)
-    for x, r in ((0.0, 0.78), (1.35, 0.27), (-1.3, 0.17)):
-        c = o + Vector((x, 0, 0))
-        half = r * (1.45 if x == 0 else 1.0)
-        spun(
-            w,
-            "Glow",
-            c - Vector((half, 0, 0)),
-            c + Vector((half, 0, 0)),
-            [(0, 0.04), (0.06, r * 0.5), (0.18, r * 0.82), (0.35, r), (0.65, r), (0.82, r * 0.82), (0.94, r * 0.5), (1, 0.04)],
-            24,
-        )
-    b.shine = dict(
-        Primary=(0.35, 0.35),
-        Secondary=(0.15, 0.35),
-        Accent=(0.75, 0.35),
-        Detail=(0.85, 0.3),
-        Red=(0.1, 0.35),
+    # base plate, bearing, hex bolts and a warning ring
+    spun(p, "Primary", (0, 0, -6), (0, 0, -4.7), [(0, 5.3), (0.25, 5.7), (0.75, 5.7), (1, 5.2)], 32)
+    for i in range(24):
+        a0, a1 = TAU * i / 24, TAU * (i + 0.96) / 24
+        arc(p, "Accent" if i % 2 else "Hardware", F, 5.05, 5.5, a0, a1, -4.8, -4.5, 0.08, 2)
+    boltring(p, (0, 0, -4.65), X_, Y_, 4.45, 12, 0.34)
+    spun(p, "Hardware", (0, 0, -4.7), (0, 0, -3.95), [(0, 3.9), (0.7, 3.9), (1, 3.5)], 32)
+    spun(p, "Detail", (0, 0, -3.95), (0, 0, -3.55), [(0, 3.3), (0.6, 3.3), (1, 3.0)], 32)
+    boltring(p, (0, 0, -3.55), X_, Y_, 2.6, 8, 0.28)
+    # flywheel: thick rim, spokes, bolts
+    w = [(-1.5, 2.9), (-1.5, 3.65), (-1.1, 4.0), (1.1, 4.0), (1.5, 3.65), (1.5, 2.9), (1.1, 2.65), (-1.1, 2.65)]
+    p.loft("Hardware", F, [[C + X_ * x + rad(360 * i / 32) * r for i in range(32)] for x, r in w + w[:1]], False)
+    p.loft(
+        "Accent",
+        F,
+        [
+            [C + X_ * x + rad(360 * i / 32) * r for i in range(32)]
+            for x, r in ((-0.45, 3.9), (-0.45, 4.12), (0.45, 4.12), (0.45, 3.9), (-0.45, 3.9))
+        ],
+        False,
     )
-    b.spots["mid"] = list(MID)
+    for s in (-1, 1):
+        f = face(C + X_ * s * 0.5, Y_, Z_, (s, 0, 0))
+        for i in range(6):
+            m = Matrix.Rotation(TAU * i / 6 + 0.25, 4, "Z")
+            p.slab("Detail", f @ m, [(0.6, -0.6), (2.85, -0.38), (2.85, 0.38), (0.6, 0.6)], 0.6, 0.14)
+        fr = face(C + X_ * s * 1.45, Y_, Z_, (s, 0, 0))
+        for i in range(12):
+            a = TAU * i / 12
+            p.bolt(fr, math.cos(a) * 3.28, math.sin(a) * 3.28, 0.02, 0.28, "Detail")
+    spun(p, "Secondary", C - X_ * 1.4, C + X_ * 1.4, [(0, 0.9), (0.15, 1.25), (0.85, 1.25), (1, 0.9)], 16)
+    spun(p, "Detail", C - X_ * 4.5, C + X_ * 4.5, [(0, 0.5), (0.04, 0.65), (0.96, 0.65), (1, 0.5)], 14)
+    # yoke arms
+    for s in (-1, 1):
+        f = face(Vector((s * 2.35, 0.3, 0)), Y_ * s, Z_, (s, 0, 0))
+        out = [(-3.1, -4.2), (3.1, -4.2), (1.45, 1.0), (0.9, 1.9), (-0.9, 1.9), (-1.45, 1.0)]
+        p.slab("Primary", f, out, 0.75, 0.16)
+        p.slab("Secondary", f @ Matrix.Translation((0, 0, 0.72)), [(-1.9, -3.0), (1.9, -3.0), (0.95, -0.9), (-0.95, -0.9)], 0.35, 0.09)
+        edge(p, f @ Matrix.Translation((0, -3.55, 0)), 4.6, 0.8, 0.77)
+        for x in (-1, 1):
+            hexrow(p, f, (x * 1.1, -2.6), (x * 0.65, -1.3), 2, 1.07, 0.26)
+        spun(p, "Hardware", C + X_ * s * 3.0, C + X_ * s * 3.75, [(0, 1.45), (0.6, 1.45), (1, 1.2)], 16)
+        spun(p, "Accent", C + X_ * s * 3.75, C + X_ * s * 4.15, [(0, 1.0), (0.6, 1.0), (1, 0.8)], 16)
+        boltring(p, C + X_ * s * 3.75, Y_, Z_, 1.2, 6, 0.2)
+        # cable from the base to the axle
+        pts = [Vector((s * 4.5, -2.4, -4.7)), Vector((s * 5.2, -2.6, -2.4)), Vector((s * 5.0, -0.6, -0.2)), C + X_ * s * 4.3]
+        pipe(p, "Hardware", pts, 0.38, 10, 4)
+        spun(p, "Detail", pts[0] - Z_ * 0.1, pts[0] + Z_ * 0.8, [(0, 0.65), (0.7, 0.6), (1, 0.42)], 12)
+        spun(p, "Detail", C + X_ * s * 4.0, C + X_ * s * 4.75, [(0, 0.6), (0.7, 0.6), (1, 0.4)], 12)
+    # slanted shield plates over the top and the back
+    for k, (a0, a1) in enumerate(((58, 100), (106, 148), (154, 196))):
+        m = (a0 + a1) / 2
+        n = rad(m)
+        up = X_.cross(n).normalized()
+        f = face(C + n * 4.38, X_, up, n)
+        p.slab("Hardware", f @ Matrix.Translation((0, 0, -0.12)), box(-2.35, -1.62, 2.35, 1.62, 0.6), 0.25, 0.06)
+        p.slab("Secondary", f, box(-2.15, -1.48, 2.15, 1.48, 0.55), 0.5, 0.14)
+        for x in (-1.7, 1.7):
+            hexrow(p, f, (x, -0.9), (x, 0.9), 3, 0.5, 0.23)
+        if k == 1:
+            cage(p, f @ Matrix.Translation((0, 0, 0.5)), 2.4, 2.0, 0.38, 0.65, 0.09, 0.17)
+        else:
+            edge(p, f, 2.6, 1.1, 0.52)
+    for s in (-1, 1):
+        pipe(p, "Hardware", [C + X_ * s * 2.35 + rad(a) * 4.25 for a in range(55, 201, 29)], 0.3, 8, 1)
+        for a in (80, 140):
+            pipe(p, "Hardware", [C + X_ * s * 2.9 + rad(a) * 0.9, C + X_ * s * 2.35 + rad(a) * 4.25], 0.32, 8, 1)
+    # ram bar in front
+    rambar(p, [(-3.9, 3.4, -4.6), (-3.9, 5.35, -1.2), (3.9, 5.35, -1.2), (3.9, 3.4, -4.6)], 0.42, (1,))
+    for s in (-1, 1):
+        pipe(p, "Hardware", [(s * 3.0, 1.6, -1.6), (s * 3.9, 5.0, -1.8)], 0.3, 8, 1)
+        clampblock(p, (s * 3.9, 4.6, -2.5), Vector((0, 1.95, 3.4)), 0.42)
+    chips(p, 10, 4, "Secondary", 0.35)
     return b

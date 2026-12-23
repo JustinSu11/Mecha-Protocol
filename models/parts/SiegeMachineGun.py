@@ -1,78 +1,28 @@
-"""Siege machine gun "Hailstorm": a mitrailleuse. Nineteen barrels in a heavy six-sided cage, loaded with a whole plate of cartridges at once. Mech at -x, muzzle +y
+"""Siege machine gun: six thick-walled barrels in two keyed discs, a slim receiver in layered slabs, a heavy drum below with a belt up the +x side
 
 Made by gk/convert.py from the approved preview. The mech is at -x, the muzzle at +y."""
 
 import re
 
-import numpy as np
-
-from kit.fine import between, grain
 from kit.remake import *  # noqa: F403
 from mathutils import Euler
+from kit.tier_siege import LOOK, V, absorber, hugerivet, keyblock, keyring, scars, stack
 
 GRADE = "Siege"
-PAINTS = {
-    "Primary": "#a51d22",
-    "Secondary": "#dbe2ea",
-    "Accent": "#c8892e",
-    "Hardware": "#17191f",
-    "Detail": "#9aa4b0",
-    "Copper": "#d0743a",
-    "Red": "#a51d22",
-    "Gold": "#e9b23c",
-    "Ivory": "#e8e2d0",
-}
+PAINTS = {"Primary": "#3b4046", "Secondary": "#6a7077", "Accent": "#7c2a22", "Hardware": "#121315", "Detail": "#8b8c8a"}
 MESHES = {
-    "Glow": [("*", ("Glow",))],
-    "Detail": [("*", ("Detail",))],
-    "Hardware": [("*", ("Hardware",))],
-    "Secondary": [("*", ("Gold",))],
     "Accent": [("*", ("Accent",))],
-    "Primary": [("*", ("Copper", "Secondary", "Primary"))],
+    "Detail": [("*", ("Detail",))],
+    "Primary": [("*", ("Primary",))],
+    "Hardware": [("*", ("Hardware",))],
+    "Secondary": [("*", ("Secondary",))],
 }
-# Roblox draws Neon with much more contrast by day, so this shows brighter and stronger than it looks here.
-GLOW = "#adadad"
 # How many triangles the model has that every mech carries. The whole one shows up close.
 PLAIN = 9000
+# Where the effect holds its pieces at rest: the place and the turn of each.
+REST = {"keep": ((0.0, 0.0, -0.088), None)}
 # How far the farthest point is from the middle, along each axis.
-OVER = (3.504, 14.004, 3.904)
-# Glass, and pieces that only the effect in the browser can draw.
-GONE = ("hot0", "hot1", "hot2", "hot3", "hot4", "hot5", "hot6")
-
-
-def embers(points, _facing, _base):
-    """Bright and dark places on the light, so that it doesn't look like a flat sticker."""
-    base = np.ones((len(points), 3))
-
-    # Each barrel of the sleeve is white-hot in the middle, deep red at its ends and dark beside its neighbors.
-    def shown(*c):
-        s = np.array(c) / 255 / 2.6 + 55 / 255
-        return ((s + 0.055) / 1.055) ** 2.4 / 0.4165
-
-    S = 0.72
-    mids = np.array([(i * S * math.sqrt(3) / 2, (j + i / 2) * S) for i in range(-2, 3) for j in range(-2, 3) if abs(i + j) <= 2])
-    flat = points[:, [0, 2]]
-    mid = mids[np.argmin(((flat[:, None] - mids[None]) ** 2).sum(2), axis=1)]
-    out, way = mid / np.maximum(np.linalg.norm(mid, axis=1), 0.01)[:, None], flat - mid
-    facing = (way / np.maximum(np.linalg.norm(way, axis=1), 0.01)[:, None] * out).sum(1)
-    across_ = np.interp(facing, [-0.1, 0.45, 0.8, 1.0], [0.0, 0.35, 0.85, 1.0])
-    along_ = np.interp(points[:, 1], [-3.1, -1.8, 0.0, 2.0, 3.6, 5.0], [0.3, 0.55, 1.0, 1.0, 0.55, 0.3])
-    # The plain model keeps only the points at the ends of the sleeve, and this is asked for one point at a time there.
-    along_ = np.full(1, 0.8) if len(points) == 1 else along_
-    heat = np.where(points[:, 1] > 9, 0.6, across_ * along_)
-    stops = np.array([shown(12, 3, 2), shown(110, 6, 3), shown(215, 28, 4), shown(255, 120, 14), shown(255, 250, 222)])
-    return np.stack([np.interp(heat, [0.0, 0.2, 0.45, 0.7, 1.0], stops[:, i]) for i in range(3)], axis=1)
-    much = grain(points, 0.9) * 0.6 + grain(points, 2.3) * 0.4
-    return base * (0.42 + 0.58 * between(0.3, 0.62, much))[:, None]
-
-
-def glimmer(point, facing):
-    """The same at one point, for the plain model. It has too few points for all of it."""
-    return tuple(embers(np.array([point]), facing, None)[0])
-
-
-SHADES = {"Glow": glimmer}
-FINE = {"Glow": (embers, 9000)}
+OVER = (3.913, 14.004, 4.24)
 
 
 def tuck(b, over):
@@ -99,166 +49,189 @@ def build():
     E2 = across
     b = Remake("SiegeMachineGun", (8, 28, 8), PAINTS, MESHES)
     p = b.main
+    p.bevel = 0
+    BZ = 1.15
+    BA = V(0, 0, BZ)
 
-    def fy(y):
-        return frame((0, y, 0), Z, X)
+    def lift(y, z=BZ):
+        return Matrix.Translation((0, y, z))
 
-    def hexp(r, turn=math.pi / 6):
-        return [(math.sin(turn - TAU * i / 6) * r, math.cos(turn - TAU * i / 6) * r) for i in range(6)]  # (z, x) for fy: flat sides look to +x and -x
+    def octa(w, h, c):
+        return [(-w + c, -h), (w - c, -h), (w, -h + c), (w, h - c), (w - c, h), (-w + c, h), (-w, h - c), (-w, -h + c)]
 
-    def hx(a, r, y):
-        return Vector((math.cos(a) * r, y, math.sin(a) * r))
+    def plate(ch, y, t, w, h, c, z=BZ, ch_=0.16):
+        p.slab(ch, face((0, y, z), X, Z, Y), octa(w, h, c), t, ch_)
 
-    def fr(a, r, y):
-        e, t = E2(a)
-        return face(e * r + yv(y), t, yv(1), e)
+    def onface(e, y, off, z=BZ):
+        e = Vector(e)
+        s = Vector(Z) if abs(e.x) > 0.5 else Vector(X)
+        return face(e * off + V(0, y, z), Y, s, e)
 
-    def hplate(q, ch, y, w, r, c=0.14):
-        q.slab(ch, fy(y), hexp(r), w, c)
+    kept = b.node("keep")
+    kept.bevel = 0
 
-    def hring(q, ch, y, w, r, thick=0.55):
-        q.band(ch, fy(y), hexp(r), 0, thick, 0, w)
+    def lowdome(at, out, r):
+        at, n = Vector(at), Vector(out).normalized()
+        spun(kept, "Accent", at - n * 0.05, at + n * r * (0.3 if n.z > 0.5 else 0.6), [(0, r), (1, r * 0.55)], 8)
 
-    # ---- the nineteen barrels on a six-sided grid
-    S = 0.72
-    cells = []
-    for i in range(-2, 3):
-        for j in range(-2, 3):
-            if abs(i + j) <= 2:
-                cells.append((Vector((0, 0, 0)) + Vector(((j + i / 2) * S * math.sqrt(3) / 2 * 0 + i * S * math.sqrt(3) / 2, 0, (j + i / 2) * S))))
-    cells.sort(key=lambda c: (round(c.length, 2), math.atan2(c.z, c.x)))
-    b.spots["cells"] = []
-    for k, c in enumerate(cells):
-        end = 13.9 if c.length < 0.1 else 13.55 if c.length < 1 else 12.75
-        spun(p, "Hardware", c + yv(-5.0), c + yv(7.4), [(0, 0.24), (1, 0.24)], 12)
-        spun(p, "Detail", c + yv(7.4), c + yv(end - 0.6), [(0, 0.25), (1, 0.23)], 12)
-        spun(p, "Hardware", c + yv(end - 0.7), c + yv(end), [(0, 0.25), (0.2, 0.33), (0.9, 0.33), (1, 0.3), (1, 0.2), (0.5, 0.19)], 14)
-        spun(p, "Accent", c + yv(end - 0.12), c + yv(end + 0.02), ring(0.21, 0.29, 0.14, 0.02), 14)
-        for y in (7.9, 10.2 + (end - 12.75)):
-            spun(p, "Accent" if y > 8 else "Hardware", c + yv(y), c + yv(y + 0.3), ring(0.2, 0.3, 0.3, 0.04), 12)
-        q = b.node(f"hot{k}", (0, 0, 0), None, 0)
-        q.turned("Glow", c + yv(-3.1), c + yv(5.0), [(0, 0.26)] + [(t, 0.285) for t in (0.02, 0.22, 0.38, 0.5, 0.7, 0.84, 0.98)] + [(1, 0.26)], 12)
-        tube(q, "Glow", [(end - 0.14, 0.03), (end - 0.14, 0.17), (end - 0.1, 0.17), (end - 0.1, 0.03)], 12, Matrix.Translation((c.x, 0, c.z)))
-        b.spots["cells"].append([c.x, c.z, end])
-    # ---- the cage: heavy six-sided rings, bronze rails on the corners, red armor near the muzzle
-    for y, w, r, ch in ((-4.6, 1.3, 3.0, "Primary"), (0.4, 0.6, 2.7, "Hardware"), (3.9, 0.55, 2.85, "Hardware"), (6.5, 0.9, 2.95, "Primary")):
-        hring(p, ch, y, w, r, 0.72)
-        for k in range(6):
-            a = TAU * k / 6
-            apo = r * 0.866
-            for s in (-1, 1):
-                p.bolt(face(hx(a, apo - 0.1, y + w / 2) + E2(a)[1] * s * r * 0.3, E2(a)[1], yv(1), E2(a)[0]), 0, 0, 0, 0.15)
-    for y in (-3.3, 7.4):
-        hring(p, "Secondary", y, 0.28, 2.82 if y < 0 else 2.75, 0.62)
-    for y in (0.1, 3.62, 6.22):
-        hring(p, "Accent", y, 0.28, 2.62, 0.5)
-    for k in range(6):
-        a = TAU * k / 6 + math.pi / 6
-        e, t = E2(a)
-        p.horn("Accent", [e * 2.5 + yv(-3.6), e * 2.5 + yv(7.0)], [0.2, 0.2], 10)
-        for y in (-1.4, 2.2):
-            p.slab("Hardware", fr(a, 2.25, y), box(-0.34, -0.45, 0.34, 0.45, 0.15), 0.52, 0.1)
-            p.bolt(fr(a, 2.77, y), 0, 0, 0, 0.14)
-        p.slab("Primary", fr(a, 2.38, 5.4), box(-0.62, -1.0, 0.62, 1.0, 0.25), 0.34, 0.1)
-        p.slab("Secondary", fr(a, 2.68, 5.4), box(-0.2, -0.7, 0.2, 0.7, 0.08), 0.14, 0.04)
-    for k in range(6):  # half-length red shutters on the faces above, below and on the back corners, so the barrels show
-        a = TAU * k / 6
-        e, t = E2(a)
-        if k == 0:
-            continue
-        p.slab("Primary", fr(a, 2.05, -2.2), box(-1.0, -1.1, 1.0, 1.1, 0.3), 0.28, 0.1)
-        for i in range(3):
-            p.slab("Hardware", fr(a, 2.3, -2.75 + i * 0.55), box(-0.6, -0.13, 0.6, 0.13, 0.05), 0.12, 0.03)
-    # the muzzle clamp: a thin six-sided plate near the tips, held by three tie rods, so the barrels stay bare in front of the cage
-    hring(p, "Primary", 11.4, 0.5, 2.3, 0.5)
-    hring(p, "Secondary", 11.9, 0.16, 2.12, 0.3)
-    for k in range(3):
-        a = TAU * k / 3 + math.pi / 2
-        e, t = E2(a)
-        p.horn("Accent", [e * 2.55 + yv(7.2), e * 2.05 + yv(11.5)], [0.15, 0.13], 8)
-        spun(p, "Accent", e * 2.0 + yv(11.3), e * 2.0 + yv(12.3), [(0, 0.26), (0.8, 0.26), (1, 0.14)], 8)
-    # ---- the breech: a square iron frame with the loading slot, and the plate that sits in it
-    for y0, w, c in ((-6.0, 1.35, "Primary"), (-9.9, 1.1, "Primary")):
-        p.slab(c, fy(y0), box(-2.75, -2.55, 2.75, 2.55, 0.95), w, 0.24)
-        p.slab("Secondary", fy(y0 + w * 0.35), box(-2.87, -2.67, 2.87, 2.67, 1.0), w * 0.24, 0.05)
-        for x in (-1.9, 1.9):
-            for z in (-2.2, 2.2):
-                p.bolt(face((x, y0, z), Z, X, yv(-1)), 0, 0, 0, 0.2)
-    p.slab("Hardware", fy(-8.8), box(-2.0, -1.9, 2.0, 1.9, 0.6), 2.8, 0.2)
-    hplate(p, "Detail", -7.95, 0.5, 3.1, 0.1)
-    hplate(p, "Hardware", -8.3, 0.35, 2.7, 0.08)
-    for x in (-1.7, 1.7):
-        for z in (-2.3, 2.3):
-            p.horn("Accent", [(x, -9.0, z), (x, -4.8, z)], [0.24, 0.24], 10)
-
-    # ---- three spare loading plates in racks: on the outer side, above and below. Each holds nineteen rounds
-    def magazine(n, u, v):
-        n, u, v = Vector(n), Vector(u), Vector(v)
-        o = n * (2.55 if n.x > 0.5 else 2.95) + yv(-7.55)
-        f = face(o, u, v, n)
-        loc = f.inverted()
-        pts = [(math.cos(TAU * i / 6) * 2.3, math.sin(TAU * i / 6) * 2.3) for i in range(6)]  # flat sides towards the breech caps
-        pts = [(math.cos(TAU * i / 6 + math.pi / 6) * 2.15, math.sin(TAU * i / 6 + math.pi / 6) * 2.15) for i in range(6)]
-        p.slab("Detail", f, pts, 0.42, 0.09)
-        p.band("Hardware", f, pts, 0, 0.26, 0.4, 0.2)
+    # ---- the barrels: six, thick at the root, each with a collar muzzle
+    for i in range(6):
+        e, t = E2(TAU * i / 6)
+        o = BA + e * 1.5
+        spun(p, "Primary", o + yv(-1.6), o + yv(3.0), [(0, 0.56), (1, 0.56)], 18)
+        spun(p, "Detail", o + yv(2.9), o + yv(13.3), [(0, 0.4), (1, 0.4)], 16)
+        spun(p, "Secondary", o + yv(12.7), o + yv(13.95), [(0, 0.44), (0.15, 0.62), (0.9, 0.62), (1, 0.5)], 18)
+        spun(p, "Hardware", o + yv(13.9), o + yv(14.0), [(0, 0.34), (1, 0.3)], 10)
+        for y in (7.4, 10.2):
+            spun(p, "Primary", o + yv(y), o + yv(y + 0.4), [(0, 0.45), (0.2, 0.54), (0.8, 0.54), (1, 0.45)], 12)
+    spun(p, "Hardware", BA + yv(-1.5), BA + yv(12.6), [(0, 0.6), (1, 0.6)], 16)
+    for i in range(6):
+        e, t = E2(TAU * i / 6)
+        o = BA + e * 1.5
+        for y in (0.3, 1.3, 2.3):
+            spun(p, "Secondary", o + yv(y), o + yv(y + 0.35), [(0, 0.57), (0.2, 0.66), (0.8, 0.66), (1, 0.57)], 14)
+    coil(p, "Detail", BA + yv(5.6), BA + yv(10.4), 0.78, 8, 0.16, 6, 12)
+    # ---- two holding discs, thick and keyed
+    for y, w, r in ((4.6, 1.3, 2.55), (11.3, 1.15, 2.45)):
+        keyring(p, (0, y, BZ), Y, r, w, r - 0.9, 6, "Primary", 0, 36)
+        spun(p, "Secondary", BA + yv(y - w * 0.5 - 0.12), BA + yv(y + w * 0.5 + 0.12), [(0, 1.0), (0.15, 1.2), (0.85, 1.2), (1, 1.0)], 20)
         for i in range(6):
-            a = TAU * i / 6 + math.pi / 6
-            p.bolt(f, math.cos(a) * 1.93, math.sin(a) * 1.93, 0.56, 0.11)
-        for i in range(-2, 3):
-            for j in range(-2, 3):
-                if abs(i + j) > 2:
-                    continue
-                x, y = (j + i / 2) * 0.66, i * 0.66 * math.sqrt(3) / 2
-                c = o + (f.to_3x3() @ Vector((x, y, 0)))
-                up = f.to_3x3() @ Vector((0, 0, 1))
-                spun(p, "Hardware", c + up * 0.4, c + up * 0.46, [(0, 0.31), (1, 0.31)], 12)
-                spun(p, "Gold", c + up * 0.42, c + up * 0.9, [(0, 0.27), (0.35, 0.28), (0.4, 0.22), (0.55, 0.22), (0.6, 0.28), (0.9, 0.28), (1, 0.22)], 14)
-                spun(p, "Copper", c + up * 0.89, c + up * 0.95, [(0, 0.1), (1, 0.08)], 10)
-        for s in (-1, 1):  # clips that hold the plate
-            p.slab("Secondary", f @ Matrix.Translation((s * 2.02, 0, 0.1)), box(-0.22, -0.55, 0.22, 0.55, 0.08), 0.7, 0.08)
-            p.bolt(f, s * 2.02, 0, 0.8, 0.14)
+            e, t = E2(TAU * (i + 0.5) / 6)
+            for k in (-1, 1):
+                hugerivet(p, BA + e * 1.95 + yv(y + k * w / 2), (0, k, 0), 0.3)
+    for i in (1, 3, 5):
+        e, t = E2(TAU * i / 6 + TAU / 12)
+        pipe(p, "Primary", [BA + e * 2.05 + yv(-1.2), BA + e * 2.05 + yv(11.3)], 0.26, 8, 1)
+    # ---- barrel root: stepped collar plates
+    plate("Secondary", -2.35, 0.7, 2.75, 2.75, 1.0)
+    plate("Primary", -1.7, 0.5, 2.4, 2.4, 0.9)
+    keyring(p, (0, -0.85, BZ), Y, 2.3, 0.7, 0.8, 6, "Primary", TAU / 12, 32)
+    for x in (-1, 1):
+        for z in (-1, 1):
+            hugerivet(p, (x * 1.95, -1.2, BZ + z * 1.95), (0, 1, 0), 0.34)
+    # ---- the receiver: slim, dark inside, slabs in two layers, gap in the middle
+    p.slab("Hardware", face((0, -12.0, BZ), X, Z, Y), octa(1.75, 2.05, 0.6), 9.7, 0.2)
+    for y in (-7.9, -7.35, -6.8):
+        plate("Detail", y, 0.26, 2.05, 2.3, 0.75, ch_=0.07)
 
-    magazine(X, Y, Z)
-    magazine(Z, Y, X)
-    magazine((0, 0, -1), Y, X)
-    # ---- the rear: a locking screw with a cross of handles, between two gear wheels
-    spun(p, "Hardware", yv(-10.9), yv(-9.9), [(0, 1.9), (0.3, 2.25), (1, 2.25)], 36)
-    spun(p, "Primary", yv(-11.8), yv(-10.8), [(0, 1.5), (0.2, 1.85), (0.9, 1.85), (1, 1.6)], 36)
-    hoop(p, "Secondary", -11.45, -11.15, 1.6, 1.98, 0.08)
-    for i in range(20):
-        e, t = E2(TAU * i / 20)
-        p.slab("Detail", face(e * 2.0 + yv(-10.4), t, yv(1), e), box(-0.14, -0.35, 0.14, 0.35, 0.05), 0.36, 0.05)
-    coil(p, "Detail", yv(-13.4), yv(-11.8), 0.72, 7, 0.16)
-    spun(p, "Hardware", yv(-13.6), yv(-11.7), [(0, 0.6), (1, 0.6)], 20)
-    spun(p, "Accent", yv(-14.0), yv(-13.35), [(0, 0.55), (0.2, 0.95), (0.8, 0.95), (1, 0.75)], 8)
-    for i in range(4):
-        e, t = E2(TAU * i / 4 + math.pi / 4)
-        a = yv(-13.65) + e * 0.8
-        c = yv(-13.45) + e * 2.55
-        p.horn("Detail", [a, c], [0.2, 0.16], 8)
-        spun(p, "Primary", c - e * 0.1, c + e * 0.55, [(0, 0.2), (0.3, 0.36), (0.75, 0.36), (1, 0.18)], 12)
-    for z in (1, -1):
-        pipe(p, "Copper", [(1.5, -11.0, z * 1.9), (2.2, -10.6, z * 2.5), (2.3, -6.0, z * 2.85), (1.9, -4.0, z * 2.3)], 0.15, 8, 5)
-    # the mount
-    lug(p, (-4, -5.3, 0), (-2.3, -5.3, 0), 2.1)
-    p.slab("Secondary", frame((-2.5, -5.3, 0), (0, -1, 0), Z), box(-1.9, -1.7, 1.9, 1.7, 0.7), 0.4, 0.1)
-    chips(p, 34, 9, "Primary", 0.5)
-    b.shine = dict(
-        Primary=(0.35, 0.4),
-        Secondary=(0.35, 0.38),
-        Accent=(0.9, 0.3),
-        Hardware=(0.7, 0.4),
-        Detail=(0.92, 0.28),
-        Copper=(0.95, 0.28),
-        Red=(0.2, 0.4),
-        Gold=(0.92, 0.26),
-        Ivory=(0.1, 0.5),
-    )
+    def wall(e, y0, y1, off, hw, sd):
+        yc = (y0 + y1) / 2
+        L = (y1 - y0) / 2
+        fr = onface(e, yc, off)
+        o = octa(L, hw, 0.6)
+        z = stack(p, fr, o, ("Primary", "Secondary"), 0.42, 0.32, 0)
+        for u, v in ((-L + 0.65, -hw + 0.65), (-L + 0.65, hw - 0.65), (L - 0.65, -hw + 0.65), (L - 0.65, hw - 0.65)):
+            lowdome(fr @ V(u, v, z), e, 0.36)
+        scars(p, fr, 2, max(0.2, L - 1.0), hw - 0.9, z, sd)
 
-    # Its edges stay sharp, because the soft ones cost more triangles than a mesh may have.
-    for _name, part, _at, _turn in b.nodes:
-        part.bevel = 0
-    b.nodes = [(n, q, *(at, turn)) for n, q, at, turn in b.nodes if n not in GONE]
+    for e, off, hw in (((0, 0, 1), 1.85, 1.7), ((-1, 0, 0), 1.55, 1.9)):
+        wall(e, -11.8, -8.2, off, hw, 3)
+        wall(e, -6.4, -2.6, off, hw, 5)
+    # +x side: the feed port between two slabs
+    wall((1, 0, 0), -11.8, -8.2, 1.55, 1.9, 7)
+    wall((1, 0, 0), -3.7, -2.4, 1.55, 1.9, 9)
+    p.slab("Primary", onface((1, 0, 0), -5.9, 1.55) @ Matrix.Translation((0, 1.45, 0)), box(-2.3, -0.45, 2.3, 0.45, 0.2), 1.35, 0.15)
+    for u in (-1.6, 0, 1.6):
+        lowdome(onface((1, 0, 0), -5.9, 2.9) @ V(u, 1.45, 0), X, 0.36)
+    for y in (-7.3, -2.9):
+        keyblock(p, face((2.75, y, BZ - 1.0), Y, Z, X), 1.1, 0.9, 0.45)
+    # corner rails and top carry bar
+    for x in (-1, 1):
+        for z in (-1, 1):
+            pipe(p, "Primary", [(x * 1.85, -12.0, BZ + z * 2.05), (x * 1.85, -2.2, BZ + z * 2.05)], 0.4, 8, 1)
+            for y in (-11.2, -7.3, -3.0):
+                spun(
+                    p, "Accent", (x * 1.85, y - 0.22, BZ + z * 2.05), (x * 1.85, y + 0.22, BZ + z * 2.05), [(0, 0.42), (0.2, 0.54), (0.8, 0.54), (1, 0.42)], 12
+                )
+    for x in (-1.0, 1.0):
+        absorber(p, (x, -10.6, BZ + 2.45), (x, -3.6, BZ + 2.45), 0.34)
+    for y in (-10.9, -3.4):
+        p.slab("Primary", onface((0, 0, 1), y, 1.85), box(-0.45, -1.55, 0.45, 1.55, 0.2), 0.7, 0.14)
+    for z in (-1.0, 1.0):
+        absorber(p, (-2.55, -11.6, BZ + z * 1.25), (-2.55, -7.4, BZ + z * 1.25), 0.36)
+    for k in (-0.35, 0.45):
+        braid(p, [(-1.6, -10.4, -1.0), (-2.9, -9.8 + k, -1.9), (-3.2, -8.2 + k, -2.6), (-2.2, -7.6 + k, -2.6)], 0.24, "Accent")
+        braid(p, [(-1.5, -4.2, -0.6 + k), (-2.6, -3.2, -0.9 + k), (-2.5, -1.9, -0.2 + k), (-1.7, -1.3, 0.1 + k)], 0.24, "Accent")
+    # ---- the back: blast plate, buffer ring and two grips
+    plate("Primary", -12.9, 1.0, 2.6, 2.8, 0.9)
+    bk = face((0, -12.85, BZ), X, Z, (0, -1, 0))
+    stack(p, bk, octa(2.3, 2.5, 0.8), ("Secondary",), 0.4, 0.3, 0)
+    for x in (-1, 1):
+        for z in (-1, 1):
+            hugerivet(p, (x * 1.6, -13.25, BZ + z * 1.75), (0, -1, 0), 0.36)
+    keyring(p, (0, -13.5, BZ), Y, 1.25, 0.5, 0.6, 6, "Primary", 0, 28)
+    hugerivet(p, (0, -13.45, BZ), (0, -1, 0), 0.55, "Detail")
+    # ---- the drum: thick, keyed, below the receiver, its faces to the sides
+    DY, DZ = -7.2, -1.95
+
+    def side(x0, x1, prof, ch, n=32):
+        spun(p, ch, (x0, DY, DZ), (x1, DY, DZ), prof, n)
+
+    side(-2.5, 3.0, [(0, 1.65), (0.03, 1.8), (0.97, 1.8), (1, 1.65)], "Primary")
+    for x in (-2.55, -0.2, 2.2):
+        side(x, x + 0.85, [(0, 1.8), (0.15, 2.15), (0.85, 2.15), (1, 1.8)], "Secondary")
+    for x in (-1.25, 1.3):
+        for i in range(10):
+            a = TAU * i / 10
+            n = V(0, math.cos(a), math.sin(a))
+            hugerivet(p, V(x, DY, DZ) + n * 1.77, n, 0.24)
+    for s, xx in ((-1, 2.75), (1, 3.3)):
+        keyring(p, (s * xx, DY, DZ), X, 1.92, 0.55, 0.55, 8, "Primary", TAU / 12, 28)
+        side(s * (xx - 0.4), s * (xx - 0.05), [(0, 1.35), (1, 1.3)], "Hardware", 24)
+        for i in range(6):
+            a = TAU * i / 6
+            hugerivet(p, (s * (xx - 0.05), DY + math.cos(a) * 0.9, DZ + math.sin(a) * 0.9), (s, 0, 0), 0.22, "Detail")
+        hugerivet(p, (s * (xx - 0.05), DY, DZ), (s, 0, 0), 0.5)
+    # drum cradle: two straps and buttresses
+    for y in (-9.6, -4.8):
+        p.slab("Primary", frame((0, y, -1.2), X, Y), box(-1.7, -0.35, 1.7, 0.35, 0.15), 0.7, 0.14)
+        for x in (-1.3, 1.3):
+            hugerivet(p, (x, y + (-0.35 if y < DY else 0.35), -0.85), (0, -1 if y < DY else 1, 0), 0.24)
+    for y0, y1 in ((-11.9, -9.8), (-4.55, -2.4)):
+        yc = (y0 + y1) / 2
+        L = (y1 - y0) / 2
+        stack(
+            p,
+            onface((0, 0, -1), yc, 1.85),
+            octa(L, 1.75, 0.45),
+            ("Primary", "Secondary"),
+            0.4,
+            0.3,
+            0.26,
+            [(-L + 0.5, -1.15), (-L + 0.5, 1.15), (L - 0.5, -1.15), (L - 0.5, 1.15)],
+        )
+    # ---- the belt: thick shells from the drum up into the feed port on +x
+    path = [Vector(v) for v in ((2.2, 0, -0.35), (3.1, 0, -0.25), (3.4, 0, -0.1), (3.55, 0, 0.8), (3.25, 0, 1.6), (2.6, 0, 1.9), (1.9, 0, 1.9))]
+    seg = [(path[i + 1] - path[i]).length for i in range(len(path) - 1)]
+    total = sum(seg)
+
+    def atlen(d):
+        for i, L in enumerate(seg):
+            if d <= L:
+                return path[i].lerp(path[i + 1], d / L)
+            d -= L
+        return path[-1]
+
+    for k in range(7):
+        c = atlen(total * k / 6) + yv(-5.9)
+        spun(p, "Detail", c + yv(-1.45), c + yv(0.35), [(0, 0.3), (0.05, 0.38), (0.1, 0.3), (0.14, 0.37), (0.8, 0.37), (1, 0.3)], 14)
+        spun(p, "Hardware", c + yv(0.33), c + yv(0.6), [(0, 0.31), (1, 0.31)], 12)
+        spun(p, "Accent", c + yv(0.58), c + yv(1.75), [(0, 0.3), (0.35, 0.29), (0.75, 0.18), (1, 0.04)], 12)
+    for off in (-1.05, -0.05):
+        pipe(p, "Primary", [v + yv(-5.9 + off) for v in path], 0.2, 6, 3)
+    # the drum mouth the belt leaves from
+    p.slab("Primary", frame((2.1, -5.9, -0.85), X, Y), box(-0.6, -1.6, 0.6, 1.6, 0.25), 0.65, 0.15)
+    # ---- the bearing to the mech
+    spun(p, "Hardware", (-4.0, -5.0, BZ), (-2.3, -5.0, BZ), [(0, 1.75), (0.1, 2.0), (0.75, 2.0), (1, 1.7)], 32)
+    keyring(p, (-2.8, -5.0, BZ), X, 2.4, 0.55, 0.55, 6, "Primary", 0, 32)
+    for i in range(6):
+        a = TAU * i / 6
+        hugerivet(p, (-3.9, -5.0 + math.cos(a) * 1.2, BZ + math.sin(a) * 1.2), (-1, 0, 0), 0.22, "Detail")
+    chips(p, 16, 6, "Secondary", 0.6)
+    chips(p, 10, 3, "Primary", 0.45)
+    b.shine = dict(**LOOK)
+
+    b.nodes = [(n, q, *REST.get(n, (at, turn))) for n, q, at, turn in b.nodes]
     # The outer part of the gun gives way where a piece stands past the block, so that the middle keeps its shape.
     tuck(b, OVER)
     # Blender numbers a name that is still taken (Detail.001), and the game would take that mesh for a wheel.

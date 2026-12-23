@@ -1,68 +1,26 @@
-"""Siege flak, "Arrow Storm": a polybolos in steel. A chain drive on two spoked wheels carries finned dart shells into twin barrels, a forge glows behind them. The mech is at -x
+"""Siege flak: two short thick barrels with wide flash cones, a clip of four big shells above and below, a short heavy cradle
 
 Made by gk/convert.py from the approved preview. The mech is at -x, the muzzle at +y."""
 
 import re
 
-import numpy as np
-
-from kit.fine import between, grain
 from kit.remake import *  # noqa: F403
 from mathutils import Euler
+from kit.tier_siege import LOOK, V, absorber, buttress, hugerivet, keyblock, keyring, scars, stack
 
 GRADE = "Siege"
-PAINTS = {
-    "Primary": "#1d4fa8",
-    "Secondary": "#3b4350",
-    "Accent": "#d99a2b",
-    "Hardware": "#15171b",
-    "Detail": "#bcc2c8",
-    "Copper": "#c9733a",
-    "Red": "#c22a1c",
-    "Gold": "#ecba34",
-    "Ivory": "#ece3cc",
-    "Foam": "#a8742f",
-}
+PAINTS = {"Primary": "#3b4046", "Secondary": "#6a7077", "Accent": "#7c2a22", "Hardware": "#121315", "Detail": "#8b8c8a"}
 MESHES = {
-    "Detail.HaloA": [("wheelA", ("Detail", "Gold", "Hardware", "Secondary"))],
-    "Detail.HaloB": [("wheelB", ("Detail", "Gold", "Hardware", "Secondary"))],
-    "Glow": [("*", ("Glow",))],
-    "Detail": [("*", ("Detail", "Foam"))],
-    "Primary": [("*", ("Hardware", "Primary", "Copper", "Ivory"))],
-    "Accent": [("*", ("Gold", "Accent", "Secondary", "Red"))],
+    "Accent": [("*", ("Accent",))],
+    "Primary": [("*", ("Primary",))],
+    "Secondary": [("*", ("Secondary",))],
+    "Hardware": [("*", ("Hardware",))],
+    "Detail": [("*", ("Detail",))],
 }
-# Roblox draws Neon with much more contrast by day, so this shows brighter and stronger than it looks here.
-GLOW = "#ad8c60"
 # How many triangles the model has that every mech carries. The whole one shows up close.
 PLAIN = 9000
-# Where the effect holds its pieces at rest: the place and the turn of each.
-REST = {"bellows": ((-0.5, -11.622, 0.0), (0.0, -0.0, 0.0)), "dart6": ((3.5, -14.159, -0.048), (-4.701482778387332, 0, 0))}
 # How far the farthest point is from the middle, along each axis.
-OVER = (4.504, 15.024, 6.074)
-
-
-def embers(points, _facing, _base):
-    """Bright and dark places on the light, so that it doesn't look like a flat sticker."""
-    base = np.ones((len(points), 3))
-    # The fire in the forge: white-yellow coals at the bottom, orange flames above them and deep red at the top.
-    g = grain(points * (1, 1, 0.55), 1.1) * 0.6 + grain(points, 2.6) * 0.4
-    heat = np.clip(0.5 - points[:, 2] / 4.6, 0, 1) * 0.55 + g * 0.75
-    c = np.array((0.55, 0.08, 0.02)) * np.ones((len(points), 3))
-    c = c + (np.array((1.1, 0.45, 0.05)) - c) * between(0.4, 0.62, heat)[:, None]
-    c = c + (np.array((1.7, 1.2, 0.25)) - c) * between(0.62, 0.82, heat)[:, None]
-    c = c + (np.array((1.8, 1.7, 1.1)) - c) * between(0.84, 0.98, heat)[:, None]
-    base = c
-    much = grain(points, 0.9) * 0.6 + grain(points, 2.3) * 0.4
-    return base * (0.42 + 0.58 * between(0.3, 0.62, much))[:, None]
-
-
-def glimmer(point, facing):
-    """The same at one point, for the plain model. It has too few points for all of it."""
-    return tuple(embers(np.array([point]), facing, None)[0])
-
-
-SHADES = {"Glow": glimmer}
-FINE = {"Glow": (embers, 9000)}
+OVER = (6.237, 15.037, 6.472)
 
 
 def tuck(b, over):
@@ -86,256 +44,155 @@ def tuck(b, over):
 
 
 def build():
-    F = FLAT
     b = Remake("SiegeFlak", (12, 30, 14), PAINTS, MESHES)
     p = b.main
+    p.bevel = 0
+    BX = 2.7
 
-    def yv(y):
-        return Vector((0, y, 0))
+    def along_x(sx):
+        return Matrix.Translation((sx * BX, 0, 0))
 
-    def xv(x):
-        return Vector((x, 0, 0))
+    # ---- the cradle: dark machinery core, layered slabs on both sides, back plate
+    p.slab("Hardware", frame((0, 0, -2.9), X, Y), box(-3.9, -12.8, 3.9, -2.4, 0.6), 5.8, 0.2)
+    for sx in (-1, 1):
+        fr = face((sx * 3.85, -7.6, 0), Y, Z, (sx, 0, 0))
+        z = stack(p, fr, box(-5.3, -3.35, 5.3, 3.35, 1.1), ("Primary", "Secondary"), 0.6, 0.46, 0)
+        for u in (-3.9, 0, 3.9):
+            for v in (-2.05, 2.05):
+                if u or sx > 0:
+                    hugerivet(p, fr @ V(u, v, z), (sx, 0, 0), 0.36)
+        scars(p, fr @ Matrix.Translation((-2.4, 0, 0)), 3, 0.9, 1.0, z, 11 + sx)
+        scars(p, fr @ Matrix.Translation((2.4, 0, 0)), 3, 0.9, 1.0, z, 23 + sx)
+    # +x side: a thick keyed hatch over the breech
+    fr = face((5.05, -7.6, 0), Y, Z, (1, 0, 0))
+    p.slab("Accent", fr, box(-1.55, -2.75, 1.55, 2.75, 0.5), 0.22, 0.06)
+    stack(p, fr @ Matrix.Translation((0, 0, 0.15)), box(-1.3, -2.5, 1.3, 2.5, 0.5), ("Primary",), 0.4, 0, 0)
+    for u in (-0.7, 0.7):
+        for v in (-1.8, 1.8):
+            hugerivet(p, fr @ V(u, v, 0.55), (1, 0, 0), 0.34, "Detail")
+    for v in (-0.6, 0.15, 0.9):
+        p.slab("Hardware", fr @ Matrix.Translation((0, v, 0.5)), box(-0.9, -0.17, 0.9, 0.17, 0.1), 0.12, 0.03)
+    # ---- the round bearing on the mech side
+    spun(p, "Hardware", (-6, -7.6, 0), (-4.9, -7.6, 0), [(0, 2.3), (0.2, 2.95), (0.8, 2.95), (1, 2.6)], 36)
+    spun(p, "Primary", (-5.6, -7.6, 0), (-4.7, -7.6, 0), [(0, 3.15), (0.2, 3.35), (1, 3.35)], 36)
+    for i in range(8):
+        a = TAU * i / 8
+        hugerivet(p, (-5.62, -7.6 + math.cos(a) * 2.75, math.sin(a) * 2.75), (-1, 0, 0), 0.25)
+    # ---- back plate with its own two recoil stops
+    fr = face((0, -12.6, 0), X, Z, (0, -1, 0))
+    z = stack(p, fr, box(-5.0, -3.5, 5.0, 3.5, 1.2), ("Primary", "Secondary"), 0.6, 0.45, 0)
+    for u in (-3.6, 3.6):
+        for v in (-2.2, 2.2):
+            hugerivet(p, fr @ V(u, v, z), (0, -1, 0), 0.42)
+    for sx in (-1, 1):
+        spun(p, "Primary", (sx * 1.7, -13.7, 0), (sx * 1.7, -14.5, 0), [(0, 1.3), (0.7, 1.3), (1, 1.05)], 20)
+        spun(p, "Accent", (sx * 1.7, -14.1, 0), (sx * 1.7, -14.35, 0), [(0, 1.42), (1, 1.42)], 20)
+        spun(p, "Detail", (sx * 1.7, -14.4, 0), (sx * 1.7, -14.95, 0), [(0, 0.7), (0.6, 0.7), (1, 0.4)], 14)
+        braid(p, [(sx * 0.35, -13.8, 2.1), (sx * 0.5, -14.6, 1.2), (sx * 0.5, -14.6, -1.2), (sx * 0.35, -13.8, -2.1)], 0.24, "Accent", "Hardware")
+    # ---- the front shield the barrels come out of
+    fr = face((0, -2.7, 0), X, Z, (0, 1, 0))
+    z = stack(p, fr, box(-5.5, -3.4, 5.5, 3.4, 1.2), ("Primary", "Secondary"), 0.65, 0.42, 0)
+    for u in (-4.6, 4.6):
+        for v in (-2.0, 0, 2.0):
+            hugerivet(p, fr @ V(u, v, z), (0, 1, 0), 0.34)
+    # rivets that must survive the plain model: one low red dome each, no washer
+    kp = b.node("keep")
+    kp.bevel = 0
 
-    def face(o, u, v, n):
-        return frame(o, u, v) if Vector(u).cross(Vector(v)).dot(Vector(n)) > 0 else frame(o, -Vector(u), v)
+    def dome(at, out, r):
+        at, n = Vector(at), Vector(out).normalized()
+        spun(kp, "Accent", at - n * 0.05, at + n * r * 0.8, [(0, r * 1.15), (0.6, r * 0.85), (1, r * 0.3)], 8)
 
-    def tb(q, ch, x, z, prof, sides=28):
-        q.loft(ch, F, [[(x + math.cos(TAU * i / sides) * r, y, z + math.sin(TAU * i / sides) * r) for i in range(sides)] for y, r in prof + prof[:1]], False)
-
-    def xring(q, ch, c, r, th, n=48):
-        pipe(q, ch, [c + Vector((0, math.cos(TAU * i / n) * r, math.sin(TAU * i / n) * r)) for i in range(n + 1)], th, 8, 1)
-
-    R, YA, YB, XC = 3.55, -10.4, -1.9, 3.5
-    b.spots["loop"] = [R, YA, YB, XC]
-    lug(p, (-6, -6.0, 0), (-3.4, -6.0, 0), 2.9)
-    spun(p, "Secondary", (-3.7, -6, 0), (-2.2, -6, 0), [(0, 2.4), (0.4, 3.1), (1, 3.1)], 40)
-    boltring(p, (-2.2, -6, 0), Y, Z, 2.6, 12, 0.18)
-    # ---- the forge: an iron firebox behind the chain, its mouth on the outer side
-    p.slab(
-        "Secondary",
-        frame((-2.4, 0, 0), Y, Z),
-        [(-11.2, -2.3), (-10.4, -2.9), (-1.8, -2.9), (-1.0, -2.3), (-1.0, 2.3), (-1.8, 2.9), (-10.4, 2.9), (-11.2, 2.3)],
-        3.2,
-        0.3,
-    )
-    fg = b.node("forge", (0, 0, 0), None, 0)
-    fg.slab("Glow", frame((0.82, 0, 0), Y, Z), box(-10.0, -2.35, -2.2, 2.35, 0.7), 0.12, 0.02)
-    for z, t in ((2.55, 0.75), (-2.55, 0.75)):
-        p.slab("Primary", frame((0.8, 0, z), Y, Z), box(-10.9, -t / 2 - 0.05, -1.3, t / 2 + 0.05, 0.25), 1.05, 0.16)
-        for i in range(9):
-            p.rivet(face((1.86, -10.4 + i * 1.08, z), Y, Z, X), 0, 0, 0.3, 0.15)
-    for y in (-10.55, -1.65):
-        p.slab("Primary", frame((0.8, y, 0), Y, Z), box(-0.45, -2.3, 0.45, 2.3, 0.15), 1.05, 0.14)
-        for z in (-1.6, -0.55, 0.55, 1.6):
-            p.bolt(face((1.86, y, z), Y, Z, X), 0, 0, 0, 0.2, "Gold")
-    for i in range(5):
-        y = -8.9 + i * 1.45
-        p.slab("Hardware", frame((1.0, y, 0), Y, Z), [(-0.11, -2.4), (0.11, -2.4), (0.16, 0), (0.11, 2.4), (-0.11, 2.4), (-0.16, 0)], 0.28, 0.05)
-    p.slab("Hardware", frame((1.05, 0, 0), Y, Z), box(-10.2, -0.14, -2.0, 0.14, 0.02), 0.3, 0.04)
-    # coals that lie in the mouth
-    d_ = random.Random(5)
-    for i in range(46):
-        y = -9.8 + d_.random() * 7.4
-        z = -2.1 + 1.1 * d_.random() ** 2
-        p.turned(
-            "Hardware", (0.9, y, z), (1.5 + d_.random() * 0.35, y + d_.uniform(-0.2, 0.2), z + d_.uniform(-0.2, 0.2)), [(0, 0.28), (0.5, 0.38), (1, 0.1)], 6
+    # ---- the two barrels
+    for sx in (-1, 1):
+        x = sx * BX
+        spun(p, "Primary", (x, -1.4, 0), (x, 3.6, 0), [(0, 2.05), (0.06, 2.2), (0.2, 2.2), (0.24, 1.92), (0.94, 1.92), (1, 1.6)], 28)
+        keyring(p, (x, 0.5, 0), Y, 2.25, 1.1, 0.5, 6, "Secondary", TAU / 12, 32)
+        spun(p, "Hardware", (x, 3.5, 0), (x, 11.2, 0), [(0, 1.25), (1, 1.25)], 24)
+        spun(p, "Secondary", (x, 3.5, 0), (x, 5.4, 0), [(0, 1.62), (0.85, 1.62), (1, 1.35)], 24)
+        for y in (6.0, 6.85, 7.7):
+            hoop(p, "Primary", y, y + 0.55, 1.2, 1.8, 0.14, 28, along_x(sx))
+        spun(p, "Secondary", (x, 8.4, 0), (x, 11.2, 0), [(0, 1.3), (0.1, 1.55), (1, 1.55)], 24)
+        spun(p, "Accent", (x, 9.1, 0), (x, 9.55, 0), [(0, 1.68), (1, 1.68)], 24)
+        for i in range(8):
+            a = TAU * i / 8 + 0.4
+            n = V(math.cos(a), 0, math.sin(a))
+            hugerivet(p, V(x, 10.3, 0) + n * 1.52, n, 0.24, "Detail")
+        # the flash cone: thick, stepped, dark inside
+        tube(
+            p,
+            "Primary",
+            [(10.7, 1.2), (10.7, 1.85), (11.5, 1.95), (11.6, 1.8), (14.1, 2.35), (14.2, 2.55), (14.9, 2.55), (15, 2.4), (15, 1.95), (11.8, 1.25)],
+            36,
+            along_x(sx),
         )
-    # the back of the firebox, on the mech side: iron straps, a clean-out door and pipes
-    for y in (-9.8, -7.2, -4.6, -2.2):
-        p.slab("Primary", face((-2.45, y, 0), Y, Z, (-1, 0, 0)), box(-0.32, -2.6, 0.32, 2.6, 0.12), 0.3, 0.08)
-        for z in (-2.2, -1.1, 1.1, 2.2):
-            p.rivet(face((-2.76, y, z), Y, Z, (-1, 0, 0)), 0, 0, 0, 0.15)
-    for s in (1, -1):
-        pipe(p, "Copper", [(-2.6, -9.0, s * 1.7), (-3.0, -7.0, s * 2.1), (-3.0, -3.0, s * 2.1), (-2.4, -1.4, s * 1.6)], 0.26, 8, 5)
-        for y in (-8.4, -5.9, -3.4):
-            label(p, face((-2.45, y, s * 0.9), Y, Z, (-1, 0, 0)), 1.6, 1.0, "Accent", 2, int(y * -3))
-    # roof and floor of the firebox: vents and copper flues to the barrels
-    for s in (1, -1):
-        for i in range(6):
-            p.slab("Hardware", frame((-2.0, -9.4 + i * 0.8, s * 2.93), X, Y), box(0, 0, 2.4, 0.34, 0.1), 0.16 if s > 0 else 0.16, 0.04) if s > 0 else p.slab(
-                "Hardware", frame((-2.0, -9.4 + i * 0.8, -3.09), X, Y), box(0, 0, 2.4, 0.34, 0.1), 0.16, 0.04
+        tube(p, "Hardware", [(11.3, 0.7), (11.3, 1.2), (14.97, 1.93), (14.97, 1.78), (11.8, 0.95)], 28, along_x(sx))
+        keyring(p, (x, 11.3, 0), Y, 2.0, 0.8, 0.4, 6, "Secondary", TAU / 12, 32)
+        for i in range(5):
+            a = TAU * i / 5 + math.pi / 2
+            n = V(math.cos(a), 0, math.sin(a))
+            dome(V(x, 14.55, 0) + n * 2.5, n, 0.42)
+        # buttress ribs over and under each jacket
+        for sz in (-1, 1):
+            buttress(p, (x, -1.7, sz * 1.9), (x, 5.2, sz * 1.5), (0, 0, sz), 1.55, 0.7, "Secondary")
+    # ---- between the barrels: two shock absorbers and their yoke
+    for sz in (-1, 1):
+        absorber(p, (0, -1.6, sz * 1.35), (0, 7.3, sz * 1.35), 0.62)
+    p.slab("Primary", frame((0, 7.0, -2.2), X, Y), box(-1.65, 0, 1.65, 0.95, 0.25), 0.65, 0.14)
+    p.slab("Primary", frame((0, 7.0, 1.55), X, Y), box(-1.65, 0, 1.65, 0.95, 0.25), 0.65, 0.14)
+    p.slab("Hardware", frame((0, 7.15, -1.6), X, Y), box(-1.2, 0, 1.2, 0.6, 0.1), 3.2, 0.1)
+    # ---- the two clips of big shells, above and below
+    for sz in (-1, 1):
+        zc = sz * 4.75
+        fr = frame((0, 0, sz * 3.3 - 0.25), X, Y)
+        p.slab("Primary", fr, box(-4.5, -12.4, 4.5, -2.9, 0.7), 0.55, 0.14)
+        for k, x in enumerate((-3.15, -1.05, 1.05, 3.15)):
+            y = -12.6 + (0.25 if k % 2 else 0)
+            spun(
+                p,
+                "Secondary",
+                (x, y, zc),
+                (x, y + 8.1, zc),
+                [(0, 0.9), (0.03, 1.0), (0.07, 1.0), (0.08, 0.76), (0.11, 0.76), (0.12, 0.95), (0.82, 0.93), (0.92, 0.76), (1, 0.76)],
+                20,
             )
-        pipe(p, "Copper", [(-1.6, -3.6, s * 2.8), (-1.7, -2.4, s * 3.7), (-1.5, 0, s * 3.9), (-1.0, 2.0, s * 3.6)], 0.34, 10, 5)
-        for y in (-2.9, -0.6):
-            spun(p, "Accent", (-1.66, y, s * 3.5), (-1.62, y + 0.35, s * 3.6), [(0, 0.46), (1, 0.46)], 12)
-    # ---- the two spoked chain wheels and their rail
-    for name, y in (("wheelA", YA), ("wheelB", YB)):
-        w = b.node(name, (2.75, y, 0), None, 0)
-        O = Vector((0, 0, 0))
-        for x in (-0.0,):
-            w.turned("Secondary", (-0.28, 0, 0), (0.28, 0, 0), [(0, R - 0.5), (0, R - 0.2), (0.5, R - 0.1), (1, R - 0.2), (1, R - 0.5), (0, R - 0.5)], 48)
-        for i in range(18):
-            a = TAU * i / 18
-            u = Vector((0, math.cos(a), math.sin(a)))
-            t = Vector((0, -math.sin(a), math.cos(a)))
-            w.slab("Detail", face(u * (R - 0.25) - xv(0.17), t, u, X), [(-0.3, 0), (0.3, 0), (0.14, 0.55), (-0.14, 0.55)], 0.34, 0.05)
-        for i in range(6):
-            a = TAU * i / 6
-            u = Vector((0, math.cos(a), math.sin(a)))
-            t = Vector((0, -math.sin(a), math.cos(a)))
-            w.slab("Secondary", face(u * 0.5, t, u, X), [(-0.22, 0), (0.22, 0), (0.13, R - 0.9), (-0.13, R - 0.9)], 0.3, 0.06)
-            w.rivet(face(u * (R - 0.36) + xv(0.3), t, u, X), 0, 0, 0.24, 0.12)
-        spun(w, "Hardware", (-0.7, 0, 0), (0.6, 0, 0), [(0, 0.9), (0.2, 1.15), (0.8, 1.15), (1, 0.95)], 24)
-        spun(w, "Gold", (0.55, 0, 0), (1.15, 0, 0), [(0, 0.72), (0.5, 0.62), (1, 0.4)], 8)
-        boltring(w, (0.62, 0, 0), Y, Z, 0.9, 6, 0.13)
-        spun(p, "Hardware", (0.6, y, 0), (2.4, y, 0), [(0, 0.75), (1, 0.65)], 20)
-    # a hub cap on each axle, and a bronze crown over the mouth and under it, so the fire has a frame
-    for y in (YA, YB):
-        spun(p, "Detail", (3.9, y, 0), (4.35, y, 0), [(0, 0.5), (0.6, 0.45), (1, 0.2)], 8)
-    for s_ in (1, -1):
-        for i in range(6):
-            y = -9.0 + i * 1.18
-            p.turned("Gold", (1.3, y, s_ * 3.05), (1.3, y, s_ * 3.05 + s_ * 0.42), [(0, 0.3), (1, 0.12)], 6)
-    # guides the darts run in: a lip above and below each straight run
-    for s in (1, -1):
-        p.slab("Secondary", frame((1.95, 0, s * (R + 0.25)), X, Y), box(0, -9.6, 0.7, -2.6, 0.1), 0.3, 0.07) if s > 0 else p.slab(
-            "Secondary", frame((1.95, 0, -R - 0.55), X, Y), box(0, -9.6, 0.7, -2.6, 0.1), 0.3, 0.07
-        )
-        for y in (-8.9, -6.2, -3.4):
-            p.slab("Hardware", face((1.6, y, s * (R - 0.4)), Y, Z, X), box(-0.3, -0.6, 0.3, 0.9, 0.1), 0.5, 0.08)
-    # ---- one link and one dart; the game lays copies of them along the chain
-    lk = b.node("link", (0, 0, 0), None, 0)
-    for x in (-0.34, 0.34):
-        lk.slab(
-            "Hardware",
-            frame((x - 0.08, 0, 0), Y, Z),
-            [(-0.55, -0.14), (-0.38, -0.3), (0.38, -0.3), (0.55, -0.14), (0.55, 0.14), (0.38, 0.3), (-0.38, 0.3), (-0.55, 0.14)],
-            0.16,
-            0.03,
-        )
-    spun(lk, "Detail", (-0.55, 0.42, 0), (0.55, 0.42, 0), [(0, 0.13), (1, 0.13)], 8)
-    spun(lk, "Detail", (-0.5, -0.42, 0), (0.5, -0.42, 0), [(0, 0.13), (1, 0.13)], 8)
-    dt = b.node("dart", (0, 0, 0), None, 0)
-    spun(dt, "Gold", (0, -0.9, 0), (0, 0.6, 0), [(0, 0.3), (0.08, 0.47), (0.14, 0.38), (0.2, 0.45), (0.9, 0.42), (1, 0.3)], 16)
-    spun(dt, "Red", (0, 0.45, 0), (0, 0.72, 0), [(0, 0.48), (1, 0.48)], 16)
-    spun(dt, "Hardware", (0, -2.2, 0), (0, -0.8, 0), [(0, 0.2), (1, 0.24)], 10)
-    spun(dt, "Detail", (0, 0.7, 0), (0, 1.15, 0), [(0, 0.24), (1, 0.2)], 10)
-    dt.turned("Detail", (0, 1.05, 0), (0, 2.75, 0), [(0, 0.26), (0.2, 0.62), (1, 0.02)], 4)
-    for k in range(3):
-        a = TAU * k / 3
-        u = Vector((math.cos(a), 0, math.sin(a)))
-        dt.slab(
-            "Ivory" if k else "Red", face(u * 0.18 - yv(2.45), Y, u, u.cross(yv(1))), [(0, 0), (1.3, 0), (0.65, 0.72), (-0.15, 0.82), (0.2, 0.35)], 0.1, 0.02
-        )
-    spun(dt, "Hardware", (-0.75, -0.3, 0), (-0.2, -0.3, 0), [(0, 0.28), (1, 0.34)], 8)
-    # ---- the two guns above and below: a breech with a flared mouth for the darts, a long barrel, spring and flash cone
-    tips = []
-    for s in (1, -1):
-        z = s * 4.45
-        prof = [(-0.2, -1.15), (3.6, -1.15), (4.4, -0.8), (4.4, 0.8), (3.6, 1.2), (0.6, 1.2), (-0.2, 0.8)]
-        p.slab("Primary", frame((-1.3, 0, z), Y, Z), [(y, v * s) for y, v in prof][::s], 2.6, 0.28)
-        p.slab("Secondary", frame((1.25, 0, z), Y, Z), box(0.4, -0.7, 3.3, 0.7, 0.25), 0.3, 0.08)
-        for y in (0.75, 2.95):
-            for dz in (-0.45, 0.45):
-                p.rivet(face((1.55, y, z + dz), Y, Z, X), 0, 0, 0, 0.14)
-        # feed throat that the darts enter
-        tb(p, "Accent", XC * 0 + 0, z, [(-1.2, 0.9), (-1.2, 1.15), (-0.2, 0.9), (-0.2, 0.7)])
-        p.slab("Secondary", frame((1.0, 0, s * 3.3), Y, Z), [(-1.3, -0.2), (1.8, -0.2), (1.8, 0.2), (0.2, 0.2)][::1], 1.4, 0.08)
-        tb(p, "Hardware", 0, z, [(4.3, 0.5), (4.3, 1.15), (4.9, 1.2), (5.2, 0.95), (5.2, 0.5)])
-        tb(p, "Hardware", 0, z, [(5.1, 0.25), (5.1, 0.55), (13.0, 0.42), (13.0, 0.25)])
-        spring(p, (0, 5.3, z), (0, 8.9, z), 0.8, 8, 0.15, "Gold", None)
-        for y in (8.9,):
-            tb(p, "Primary", 0, z, [(y, 0.45), (y, 0.98), (y + 0.1, 1.06), (y + 0.55, 1.06), (y + 0.65, 0.96), (y + 0.65, 0.45)])
-            boltring(p, (0, y + 0.66, z), X, Z, 0.76, 6, 0.1, 0, "Detail")
-        for y in (10.2, 10.75, 11.3):
-            tb(p, "Accent", 0, z, [(y, 0.4), (y, 0.68), (y + 0.07, 0.74), (y + 0.25, 0.74), (y + 0.25, 0.4)])
-        for dx in (0.78, -0.78):
-            pipe(p, "Detail", [(dx, 5.0, z), (dx, 9.2, z)], 0.13, 8, 1)
-        # flash cone: eight open slots make it a siege funnel
-        tb(p, "Secondary", 0, z, [(12.5, 0.4), (12.5, 0.72), (13.0, 0.76), (13.0, 0.4)])
-        tb(p, "Hardware", 0, z, [(12.9, 0.45), (12.9, 0.66), (14.7, 1.4), (15.0, 1.4), (15.0, 1.18), (13.2, 0.36)])
-        tb(p, "Accent", 0, z, [(14.45, 1.3), (14.45, 1.52), (14.75, 1.62), (15.02, 1.5), (15.02, 1.38)])
-        for i in range(6):
-            a = TAU * i / 6
-            u = Vector((math.cos(a), 0, math.sin(a)))
-            pipe(p, "Detail", [Vector((0, 13.0, z)) + u * 0.75, Vector((0, 14.55, z)) + u * 1.42], 0.12, 6, 1)
-        tips.append([0, 15.0, z])
-    # ---- the torsion bundle between the guns, as on the old bolt throwers: twisted cords between two bronze washers
-    for x in (0.55, -1.35):
-        for dx, dy in ((0, 0),):
-            coil(p, "Foam", (x, 2.4, -2.75), (x, 2.4, 2.75), 0.55, 5.5, 0.22, 6, 14, 0)
-            coil(p, "Foam", (x, 2.4, -2.75), (x, 2.4, 2.75), 0.55, 5.5, 0.22, 6, 14, math.pi)
-        for s in (1, -1):
-            spun(p, "Accent", (x, 2.4, s * 2.55), (x, 2.4, s * 3.0), [(0, 0.9), (0.3, 1.05), (1, 0.95)], 20)
-            p.slab("Hardware", frame((x - 1.0, 2.4, s * 3.08), X, Y), box(0, -0.22, 2.0, 0.22, 0.08), 0.28, 0.06)
-    for y in (0.9, 3.9):
-        for s in (1, -1):
-            p.slab("Primary", frame((-2.0, y, s * 2.95 - 0.2), X, Y), box(0, -0.3, 3.6, 0.3, 0.12), 0.4, 0.08)
-        p.slab("Hardware", frame((-0.55, y, 0), X, Z), box(-0.18, -2.9, 0.18, 2.9, 0.06), 0.2, 0.04)
-    p.slab("Hardware", frame((-2.3, 2.4, 0), Y, Z), box(-3.6, -0.9, 0.9, 0.9, 0.3), 0.8, 0.15)
-    for y in (0.2, 1.5, 2.8):
-        p.slab("Primary", face((-2.35, y, 0), Y, Z, (-1, 0, 0)), box(-0.4, -1.15, 0.4, 1.15, 0.15), 0.22, 0.06)
-        [p.bolt(face((-2.58, y, z), Y, Z, (-1, 0, 0)), 0, 0, 0, 0.17, "Gold") for z in (-0.75, 0.75)]
-    # the nose between the guns: a bronze guide with a spare bolt head
-    spun(p, "Secondary", (-0.4, 4.0, 0), (-0.4, 5.6, 0), [(0, 1.1), (0.5, 0.9), (1, 0.6)], 20)
-    p.turned("Detail", (-0.4, 5.5, 0), (-0.4, 8.2, 0), [(0, 0.45), (0.3, 0.8), (1, 0.03)], 4)
-    spun(p, "Gold", (-0.4, 5.45, 0), (-0.4, 5.75, 0), [(0, 0.68), (1, 0.68)], 20)
-    # ---- the bellows at the back: it breathes into the forge
-    spun(p, "Hardware", yv(-12.1), yv(-11.1), [(0, 1.0), (1, 1.4)], 24)
-    p.slab("Secondary", frame((-0.5, -12.0, 0), X, Z), box(-2.1, -2.5, 2.1, 2.5, 0.8), 0.45, 0.12)
-    bl = b.node("bellows", (-0.5, -12.2, 0), None, 0)
-    for i in range(5):
-        y = -0.1 - i * 0.5
-        bl.slab("Red", frame((0, y, 0), X, Z), box(-2.0, -2.4, 2.0, 2.4, 0.9), 0.24, 0.1)
-        bl.slab("Hardware", frame((0, y - 0.24, 0), X, Z), box(-1.6, -1.95, 1.6, 1.95, 0.7), 0.28, 0.05)
-    bl.slab("Accent", frame((0, -2.55, 0), X, Z), box(-2.15, -2.55, 2.15, 2.55, 0.9), 0.4, 0.12)
-    for x in (-1.5, 1.5):
-        for z in (-1.8, 1.8):
-            bl.bolt(face((x, -2.96, z), X, Z, (0, -1, 0)), 0, 0, 0, 0.22, "Gold")
-    pipe(bl, "Gold", [(1.0, -2.9, -1.0), (1.0, -3.2, -0.8), (1.0, -3.2, 0.8), (1.0, -2.9, 1.0)], 0.18, 8, 1)
-    # drive gear and crank on the rear wheel's axle, gauge and plates
-    for s in (1, -1):
-        pipe(p, "Hardware", [(1.6, -11.3, s * 2.4), (2.0, -12.6, s * 2.9), (0.5, -13.6, s * 2.7)], 0.2, 8, 4)
-        stripes(p, face((1.9, -3.2, s * 2.55), Y, Z, X), 1.6, 0.5, 4)
-    label(p, face((-0.6, -6.0, 2.95), X, Y, Z), 2.0, 1.4, "Gold", 3, 3)
-    label(p, face((-0.6, -6.0, -2.95), X, Y, (0, 0, -1)), 2.0, 1.4, "Gold", 3, 4)
-    gauge(p, face((1.9, -12.0, 0), Y, Z, X) if False else face((-0.5, -9.2, 3.1), Y, X, Z), 0.75, "Accent")
-    b.spots["tips"] = tips
-    b.shine = dict(
-        Primary=(0.35, 0.4),
-        Secondary=(0.7, 0.42),
-        Accent=(0.9, 0.3),
-        Detail=(0.92, 0.24),
-        Gold=(0.92, 0.26),
-        Copper=(0.95, 0.28),
-        Red=(0.2, 0.45),
-        Foam=(0.05, 0.8),
-        Hardware=(0.6, 0.45),
-        Ivory=(0.05, 0.55),
-    )
-    chips(p, 40, 3, "Primary", 0.8)
+            spun(p, "Primary", (x, y + 8.0, zc), (x, y + 11.6, zc), [(0, 0.84), (0.3, 0.84), (0.6, 0.66), (0.85, 0.38), (1, 0.1)], 20)
+            spun(p, "Accent", (x, y + 8.45, zc), (x, y + 9.0, zc), [(0, 0.9), (1, 0.9)], 20)
+        for y in (-10.0, -5.6):
+            top = sz * 5.45
+            p.slab("Primary", frame((0, y, min(top, top + sz * 0.65)), X, Y), box(-4.5, -0.7, 4.5, 0.7, 0.3), 0.65, 0.16)
+            for x in (-4.45, -2.1, 0, 2.1, 4.45):
+                p.slab("Secondary", frame((x, y, min(sz * 3.4, sz * 5.6)), X, Y), box(-0.28, -0.55, 0.28, 0.55, 0.12), 2.2, 0.07)
+            for x in (-3.15, -1.05, 1.05, 3.15):
+                dome((x, y, sz * 6.1), (0, 0, sz), 0.46)
+    # ---- the mech-side hub: a stepped boss with a ring of key blocks
+    spun(p, "Secondary", (-5.9, -7.6, 0), (-5.6, -7.6, 0), [(0, 1.5), (0.2, 1.7), (1, 1.7)], 28)
+    spun(p, "Primary", (-6.0, -7.6, 0), (-5.8, -7.6, 0), [(0, 0.8), (1, 1.0)], 20)
+    for i in range(6):
+        a = TAU * i / 6 + 0.3
+        hugerivet(p, (-5.82, -7.6 + math.cos(a) * 1.25, math.sin(a) * 1.25), (-1, 0, 0), 0.2, "Detail")
+    # ---- side buttress ribs outside the jackets, and an oxblood band with key blocks over the breech
+    for sx in (-1, 1):
+        buttress(p, (sx * 4.45, -1.7, 0), (sx * 4.45, 5.0, 0), (sx, 0, 0), 1.35, 1.45, "Primary")
+        braid(p, [(sx * 3.6, -2.4, 3.3), (sx * 4.5, 0.2, 3.0), (sx * 3.9, 3.0, 2.0)], 0.28, "Accent", "Hardware")
+        braid(p, [(sx * 3.6, -2.4, -3.3), (sx * 4.5, 0.2, -3.0), (sx * 3.9, 3.0, -2.0)], 0.28, "Accent", "Hardware")
+        for y in (-11.4, -3.8):
+            for sz in (-1, 1):
+                keyblock(p, face((sx * 5.05, y, sz * 2.75), Y, Z, (sx, 0, 0)), 1.1, 1.0, 0.4, "Secondary")
+    # ---- oxblood bands around the barrels' roots and huge rivets on the back of the front shield
+    for sx in (-1, 1):
+        hoop(p, "Accent", -1.45, -0.9, 2.0, 2.4, 0.12, 32, along_x(sx))
+        for sz in (-1, 1):
+            for x in (4.3, 5.0):
+                hugerivet(p, (sx * x, -2.75, sz * 2.0), (0, -1, 0), 0.28)
+        for y in (-8.9, -6.3):
+            p.slab("Accent", frame((sx * 4.4 - 0.25, y, -3.55), X, Y), box(0, 0, 0.5, 0.8, 0.12), 7.1, 0.1)
+    chips(p, 20, 8, "Secondary", 0.6)
+    chips(p, 16, 5, "Primary", 0.6)
+    b.shine = dict(**LOOK)
 
-    # Its edges stay sharp, because the soft ones cost more triangles than a mesh may have.
-    for _name, part, _at, _turn in b.nodes:
-        part.bevel = 0
-    b.nodes = [(n, q, *REST.get(n, (at, turn))) for n, q, at, turn in b.nodes]
     # The outer part of the gun gives way where a piece stands past the block, so that the middle keeps its shape.
     tuck(b, OVER)
-
-    # The browser lays copies of the one link and the one dart along the chain. The game needs them in the model.
-    def along(s, out):
-        low, high, round_ = -10.4, -1.9, 3.55
-        run, s = high - low, s % (2 * (high - low) + 2 * math.pi * round_)
-        if s < run:
-            return low + s, round_ + out, 0.0
-        s -= run
-        if s < math.pi * round_:
-            a = s / round_
-            return high + (round_ + out) * math.sin(a), (round_ + out) * math.cos(a), -a
-        s -= math.pi * round_
-        if s < run:
-            return high - s, -round_ - out, -math.pi
-        a = (s - run) / round_
-        return low - (round_ + out) * math.sin(a), -(round_ + out) * math.cos(a), -math.pi - a
-
-    for name, count, out in (("link", 35, 0.0), ("dart", 7, 0.82)):
-        _, q, _, _ = next(n for n in b.nodes if n[0] == name)
-        b.nodes = [n for n in b.nodes if n[0] != name]
-        for i in range(count):
-            y, z, a = along(i * (17 + 7.1 * math.pi) / count, out)
-            made = b.node(("chain" if name == "link" else name) + str(i), (3.5, y, z), (a, 0, 0), q.bevel)
-            for color, mesh in q.mesh.items():
-                made.mesh[color] = mesh.copy()
     # Blender numbers a name that is still taken (Detail.001), and the game would take that mesh for a wheel.
     whole = b.finish
 

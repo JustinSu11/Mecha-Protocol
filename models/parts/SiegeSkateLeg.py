@@ -1,228 +1,221 @@
-"""Siege skate leg, "Breach Runner". The thigh is a small locomotive boiler with brass bands and a safety valve. The knee carries
-a connecting rod. The shin ends in a red buffer beam with two great sprung buffers and a coupling hook, under a headlamp. The foot
-is a two-axle railway bogie: flanged red wheels, green side frames, axle boxes and leaf springs.
+"""Siege skate leg: stepped slab armor, shock absorbers beside the thigh, a boot of a shin and two riveted iron wheels in a forked truck.
+The joints are those of src/shared/LegSkin.luau: knee = 2, ankle = -14. y is forward, z is up."""
 
-The knee and the ankle turn around the drums at KNEE and ANKLE. No piece reaches across its drum, so the leg can bend."""
-
-from kit.remake import *  # noqa: F403
+from kit.tier_siege import *  # noqa: F403
 
 GRADE = "Siege"
-PAINTS = dict(Primary="#1f7452", Secondary="#3c4248", Accent="#cf2a1c", Hardware="#17181a", Detail="#d6c08a")
+PLAIN = 9000
 MESHES = {
-    "Primary.Thigh": [("thigh", ("Primary",))],
-    "Secondary.Thigh": [("thigh", ("Secondary", "Hardware", "Accent"))],
-    "Detail.Thigh": [("thigh", ("Detail",))],
-    "Primary.Shin": [("shin", ("Primary",))],
-    "Secondary.Shin": [("shin", ("Secondary", "Hardware"))],
-    "Accent.Shin": [("shin", ("Accent",))],
-    "Detail.Shin": [("shin", ("Detail",))],
-    "Glow.Shin": [("shin", ("Glow",))],
-    "Primary.Foot": [("foot", ("Primary", "Accent"))],
-    "Secondary.Foot": [("foot", ("Secondary", "Hardware", "Detail"))],
+    **{
+        f"{mesh}.{piece.title()}": [(piece, colors)]
+        for piece in ("thigh", "shin")
+        for mesh, colors in (
+            ("Primary", ("Primary",)),
+            ("Secondary", ("Secondary",)),
+            ("Accent", ("Accent",)),
+            ("Hardware", ("Hardware", "Detail")),
+        )
+    },
+    "Primary.Foot": [("foot", ("Primary",))],
+    "Hardware.Foot": [("foot", ("Hardware", "Detail"))],
     "Accent.Wheels1": [("wheels1", None)],
     "Accent.Wheels2": [("wheels2", None)],
 }
-GLOW = "#ff9a24"
-PLAIN = 9000
 
-KNEE, ANKLE = 2.0, -13.0
-RADIUS, AXLE, REACH = 3.5, -21.4, 4.0
-Y_ = Vector(Y)
+X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
+HIP, KNEE, ANKLE, AXLE = 20.7, 2.0, -14.0, -21.2
+FRONT = Vector((0, 1, 0))
 
 
-def lamp(point, _facing):
-    share = 1 - min(1, math.hypot(point.x, point.z + 2.6) / 2.4)
-    return (1, 0.55 + 0.45 * share, 0.18 + 0.7 * share)
+def drum(p, z, r, half, ch="Secondary"):
+    """A round joint across the leg: dark core, thick keyed bands and a riveted cap on each side."""
+    at = Vector((0, 0, z))
+    spun(p, "Hardware", at - X * half, at + X * half, [(0, r * 0.8), (0.06, r), (0.94, r), (1, r * 0.8)], 24)
+    for s in (-1, 1):
+        keyring(p, at + X * s * (half - 0.55), X, r + 0.05, 0.9, r * 0.4, 6, ch, 0.3, 24)
+        end = at + X * s * half
+        spun(p, "Primary", end - X * s * 0.1, end + X * s * 0.55, [(0, r * 0.68), (0.6, r * 0.68), (1, r * 0.55)], 20)
+        hugerivet(p, end + X * s * 0.55, X * s, r * 0.25)
+        for i in range(6):
+            t = TAU * i / 6 + 0.5
+            hugerivet(p, end + X * s * 0.55 + (Y * math.cos(t) + Z * math.sin(t)) * r * 0.43, X * s, r * 0.1, "Detail")
 
 
-SHADES = {"Glow": lamp}
-
-
-def upright(p, ch, z0, z1, r, prof=None, sides=32):
-    spun(p, ch, (0, 0, z0), (0, 0, z1), prof or [(0, r * 0.9), (0.06, r), (0.94, r), (1, r * 0.9)], sides)
+def front(p, y, outline, th=0.75, layers=("Primary", "Secondary"), step=0.5, way=1):
+    """Stepped armor that faces forward (way = 1) or back. The outline is in (x, z) and the same left and right."""
+    fr = face(Vector((0, y, 0)), X, Z, FRONT * way)
+    return fr, stack(p, fr, outline, layers, th, step, 0)
 
 
 def thigh(p):
-    # The mounting saddle on top.
-    p.slab("Secondary", frame((0, 0, 23.9), X, Y), box(-4.8, -4.4, 4.8, 4.4, 1.2), 1.1, 0.25)
-    for x in (-3.8, 3.8):
-        for y in (-3.3, 3.3):
-            p.bolt(frame((x, y, 25.0), X, Y), 0, 0, 0, 0.45, "Detail")
-    upright(p, "Hardware", 22.4, 24.0, 3.2)
-    # The boiler, standing on end, with smokebox door rings and brass bands.
-    upright(p, "Primary", 8.2, 22.6, 4.5, [(0, 3.4), (0.06, 4.3), (0.1, 4.5), (0.9, 4.5), (0.94, 4.2), (1, 3.3)], 40)
-    for z in (9.8, 14.0, 18.2, 21.2):
-        upright(p, "Detail", z - 0.3, z + 0.3, 4.85, sides=40)
-        for i in range(12):
-            a = TAU * i / 12 + 0.26
-            c = Vector((math.cos(a) * 4.5, math.sin(a) * 4.5, z + 0.75))
-            d = Vector((math.cos(a), math.sin(a), 0))
-            spun(p, "Secondary", c - d * 0.1, c + d * 0.28, [(0, 0.27), (1, 0.18)], 6)
-    # A round smokebox door on the front, with its wheel to open it and two hinge straps.
-    door = (0, 4.2, 16.1)
-    spun(p, "Secondary", door, (0, 5.4, 16.1), [(0, 3.0), (0.4, 3.0), (0.7, 2.5), (1, 1.2)], 36)
-    boltring(p, (0, 5.05, 16.1), X, Z, 2.6, 10, 0.26)
-    spun(p, "Detail", (0, 5.3, 16.1), (0, 6.3, 16.1), [(0, 0.55), (0.6, 0.4), (1, 0.55)], 12)
-    pipe(p, "Detail", [(math.cos(TAU * i / 20) * 1.25, 6.1, 16.1 + math.sin(TAU * i / 20) * 1.25) for i in range(21)], 0.2, 8, 1)
-    for i in range(4):
-        a = TAU * i / 4 + 0.78
-        pipe(p, "Detail", [(0, 6.1, 16.1), (math.cos(a) * 1.25, 6.1, 16.1 + math.sin(a) * 1.25)], 0.13, 6, 1)
-    # Safety valves and a whistle on the back shoulder.
-    for x in (-2.2, 2.2):
-        spun(p, "Detail", (x, -4.0, 18.5), (x, -5.6, 21.6), [(0, 0.55), (0.6, 0.45), (0.7, 0.8), (0.85, 0.8), (1, 0.3)], 14)
-    # The smokestack behind the boiler, with its flared cap.
-    spun(p, "Secondary", (0, -4.8, 14.0), (0, -5.6, 23.0), [(0, 0.9), (0.08, 1.25), (0.75, 1.15), (0.85, 1.9), (0.95, 1.9), (1, 1.3)], 24)
-    for z, y in ((15.0, -4.9), (19.0, -5.25)):
-        spun(p, "Detail", (0, y, z), (0, y - 0.04, z + 0.5), [(0, 1.4), (0.5, 1.55), (1, 1.4)], 24)
-    # Water tanks on both sides, red edged, with a filler cap.
+    p.slab("Primary", frame(Vector((0, 0, 23.75)), X, Y), box(-5.6, -5.4, 5.6, 5.4, 1.4), 1.25, 0.28)
+    for x in (-4.4, 4.4):
+        for y in (-4.1, 4.1):
+            hugerivet(p, (x, y, 24.7), Z, 0.36)
     for s in (-1, 1):
-        side = frame((s * 4.2, 0, 0), Y_ * s, Z)
-        tank = [(s * y, z) for y, z in ((-3.2, 9.2), (3.0, 9.2), (3.6, 10.4), (3.6, 17.6), (2.4, 19.0), (-3.2, 19.0))][::s]
-        p.slab("Primary", side, tank, 1.5, 0.3)
-        p.slab("Secondary", side @ Matrix.Translation((0, 0, 1.4)), box(-2.4, 10.4, 2.4, 17.4, 0.7), 0.3, 0.1)
-        p.slab("Primary", side @ Matrix.Translation((0, 0, 1.6)), box(-1.7, 11.1, 1.7, 16.7, 0.5), 0.25, 0.08)
-        for y in (-2.0, 2.0):
-            for z in (10.9, 13.9, 16.9):
-                p.bolt(side, y, z, 1.75, 0.24, "Detail")
-        pipe(p, "Detail", [(s * 5.3, -2.8, 9.4), (s * 5.4, -3.8, 7.4), (s * 4.0, -3.4, 4.2), (s * 2.6, -2.0, KNEE + 1.2)], 0.38, 10, 4)
-    # The firebox under the boiler and the two frame plates down to the knee.
-    p.slab("Secondary", frame((0, 0, 6.8), X, Y), box(-3.6, -3.2, 3.6, 3.4, 0.9), 1.5, 0.3)
+        p.slab(
+            "Secondary",
+            frame(Vector((s * 4.75 - 0.4, 0, 0)), Y, Z),
+            [(-3.3, 23.8), (-2.0, 19.8), (0, 19.0), (2.0, 19.8), (3.3, 23.8)],
+            0.8,
+            0.2,
+        )
+        hugerivet(p, (s * 5.15, 0, HIP), X * s, 0.62)
+    drum(p, HIP, 3.0, 4.3)
+    p.slab("Hardware", frame(Vector((0, 1.6, 0)), X, Z), box(-2.5, KNEE + 1.5, 2.5, HIP - 1.5, 0.6), 3.2, 0.25)
+    # front armor in three layers
+    fr, z = front(p, 1.5, [(-2.8, 5.2), (2.8, 5.2), (4.3, 7.0), (4.8, 15.0), (3.2, 17.8), (-3.2, 17.8), (-4.8, 15.0), (-4.3, 7.0)])
+    for x in (-3.1, 3.1):
+        for h in (7.0, 10.4, 14.4):
+            hugerivet(p, fr @ Vector((x, h, 0.75)), Y, 0.34)
+    z2 = stack(p, fr @ Matrix.Translation((0, 0, z - 0.05)), box(-2.0, 7.2, 2.0, 15.8, 0.9), ("Primary",), 0.6, 0.3, 0)
+    for h in (8.6, 11.5, 14.4):
+        hugerivet(p, fr @ Vector((0, h, z + z2 - 0.05)), Y, 0.48)
+    for h in (6.2, 16.6):
+        p.slab("Accent", fr @ Matrix.Translation((0, 0, z - 0.1)), box(-2.6, h - 0.3, 2.6, h + 0.3, 0.15), 0.22, 0.06)
+    scars(p, fr @ Matrix.Translation((-1.2, 10, 0)), 2, 0.2, 2.0, z + z2, 4)
+    # back armor
+    fr, z = front(p, -1.5, box(-3.0, 5.6, 3.0, 17.2, 1.2), way=-1)
+    for x in (-1.6, 1.6):
+        for h in (7.4, 11.4, 15.4):
+            hugerivet(p, fr @ Vector((x, h, z)), -Y, 0.42)
+    # a shock absorber on each side, on blocks
     for s in (-1, 1):
-        side = frame((s * 3.9, 0, 0), Y_ * s, Z)
-        p.slab("Secondary", side, [(s * y, z) for y, z in ((-1.9, 0.4), (1.9, 0.4), (3.0, 7.4), (-3.0, 7.4))][::s], 0.9, 0.25)
-        for z in (4.2, 6.2):
-            p.bolt(side, 0, z, 0.95, 0.4, "Detail")
-    upright(p, "Hardware", 3.6, 7.0, 2.0)
-    lug(p, (-4.8, 0, KNEE), (4.8, 0, KNEE), 2.3)
+        absorber(p, Vector((s * 4.55, -0.4, 4.4)), Vector((s * 4.55, -0.4, 18.0)), 0.95)
+        for h in (4.4, 18.0):
+            p.slab("Primary", frame(Vector((s * 3.2 - 1.0, -1.0, h - 0.8)), X, Y), box(0, 0, 2.0, 2.0, 0.4), 1.6, 0.2)
 
 
 def shin(p):
-    for s in (-1, 1):  # the forks around the knee drum
-        side = frame((s * 4.9, 0, 0), Y_ * s, Z)
-        p.slab("Secondary", side, [(s * y, z) for y, z in ((-1.3, -2.6), (1.3, -2.6), (1.6, 1.6), (0, 2.9), (-1.6, 1.6))][::s], 0.6, 0.18)
-        spun(p, "Detail", (s * 5.4, 0, KNEE), (s * 5.95, 0, KNEE), [(0, 0.8), (1, 0.55)], 8)
-        # The connecting rod from the knee to the ankle, with a round brass end at each.
-        x = s * 5.35
-        p.slab(
-            "Detail",
-            frame((s * 4.9, 0, 0), Y_ * s, Z),
-            [(s * y, z) for y, z in ((-0.5, -12.0), (0.5, -12.0), (0.75, -2.2), (-0.75, -2.2))][::s],
-            0.55,
-            0.15,
-        )
-        spun(p, "Secondary", (s * 4.2, 0, ANKLE), (s * 5.6, 0, ANKLE), [(0, 1.5), (0.75, 1.5), (1, 1.0)], 18)
-        p.bolt(frame((s * 5.6, 0, ANKLE), Y_ * s, Z), 0, 0, 0, 0.55, "Detail")
-    # The armored body of the shin, tapering down, with a hood over the lamp.
-    post = [(-3.4, -2.8), (3.4, -2.8), (4.1, 0.0), (2.6, 2.6), (-2.6, 2.6), (-4.1, 0.0)]
-    p.loft(
-        "Primary",
-        FLAT,
-        [poly_at(z, [(x * k, y * k) for x, y in post]) for z, k in ((-11.4, 0.65), (-7.0, 0.95), (-1.6, 1.15), (-0.4, 0.9))],
+    drum(p, KNEE, 2.9, 4.3)
+    p.slab("Hardware", frame(Vector((0, 1.9, 0)), X, Z), box(-2.4, ANKLE + 0.8, 2.4, KNEE - 1.0, 0.6), 3.8, 0.25)
+    # knee guard
+    fr, z = front(p, 2.6, [(-1.6, -0.2), (1.6, -0.2), (3.3, 1.4), (3.3, 3.4), (1.8, 5.0), (-1.8, 5.0), (-3.3, 3.4), (-3.3, 1.4)])
+    for x in (-1.7, 1.7):
+        for h in (1.2, 3.6):
+            hugerivet(p, fr @ Vector((x, h, z)), Y, 0.4)
+    p.slab("Accent", fr @ Matrix.Translation((0, 0, z - 0.1)), box(-2.2, 2.1, 2.2, 2.7, 0.15), 0.22, 0.06)
+    # the boot: wider toward the bottom
+    o = [(-5.0, -13.6), (5.0, -13.6), (5.4, -11.8), (3.4, -2.8), (2.2, -1.6), (-2.2, -1.6), (-3.4, -2.8), (-5.4, -11.8)]
+    fr, z = front(p, 2.0, o)
+    for x, h in ((-2.3, -3.2), (2.3, -3.2), (-3.2, -7.4), (3.2, -7.4), (-4.1, -12.2), (4.1, -12.2)):
+        hugerivet(p, fr @ Vector((x, h, 0.75)), Y, 0.4)
+    z2 = stack(
+        p, fr @ Matrix.Translation((0, 0, z - 0.05)), [(-2.7, -12.0), (2.7, -12.0), (1.4, -4.0), (-1.4, -4.0)], ("Primary",), 0.55, 0.3, 0
     )
-    for z, k in ((-5.0, 0.98), (-9.6, 0.7)):
-        p.loft("Hardware", FLAT, [poly_at(z + d, [(x * k * 1.07, y * k * 1.1) for x, y in post]) for d in (-0.35, 0.35)])
-    # The headlamp.
-    spun(p, "Secondary", (0, 2.3, -2.6), (0, 4.5, -2.6), [(0, 1.9), (0.5, 2.2), (0.85, 2.45), (1, 2.3)], 32)
-    spun(p, "Glow", (0, 4.3, -2.6), (0, 4.8, -2.6), [(0, 1.85), (0.6, 1.5), (1, 0.7)], 32)
-    pipe(p, "Detail", [(math.cos(TAU * i / 24) * 2.3, 4.55, -2.6 + math.sin(TAU * i / 24) * 2.3) for i in range(25)], 0.24, 8, 1)
-    for a in (-0.9, 0.9):
-        pipe(p, "Hardware", [(a, 4.95, -4.4), (a, 4.95, -0.8)], 0.11, 6, 1)
-    # The buffer beam: a red plank with a brass edge, two sprung buffers and a coupling hook with its chain.
-    beam = face((0, 2.6, -8.0), X, Z, (0, 1, 0))
-    p.slab("Accent", beam, box(-6.0, -1.9, 6.0, 1.7, 0.5), 1.4, 0.3)
-    p.slab("Secondary", beam @ Matrix.Translation((0, 0, -0.5)), box(-4.6, -2.3, 4.6, 2.1, 0.5), 0.7, 0.15)
-    for x in (-5.3, -2.2, -1.2, 1.2, 2.2, 5.3):
-        for z in (-1.15, 0.95):
-            p.bolt(beam, x, z, 1.4, 0.25, "Detail")
+    for h in (-5.4, -8.0, -10.6):
+        hugerivet(p, fr @ Vector((0, h, z + z2 - 0.05)), Y, 0.48)
+    p.slab("Accent", fr @ Matrix.Translation((0, 0, z - 0.1)), box(-3.0, -3.4, 3.0, -2.8, 0.15), 0.22, 0.06)
+    scars(p, fr @ Matrix.Translation((2.5, -10, 0)), 2, 0.3, 1.5, z, 9)
+    fr, z = front(p, -1.9, [(-4.6, -13.4), (4.6, -13.4), (3.0, -2.4), (-3.0, -2.4)], way=-1)
+    for x, h in ((-1.8, -4.2), (1.8, -4.2), (-3.0, -11.8), (3.0, -11.8), (0, -8)):
+        hugerivet(p, fr @ Vector((x, h, z)), -Y, 0.45)
+    # flanks: a buttress rib low down and a slab, with pipes behind
     for s in (-1, 1):
-        x = s * 3.8
-        spun(p, "Hardware", (x, 3.9, -8.1), (x, 5.3, -8.1), [(0, 1.45), (0.3, 1.45), (0.4, 1.1), (1, 1.05)], 24)
-        for k in range(4):  # the coil of the spring
-            y = 4.55 + 0.42 * k
-            spun(p, "Detail", (x, y, -8.1), (x, y + 0.24, -8.1), [(0, 1.0), (0.5, 1.3), (1, 1.0)], 20)
-        spun(p, "Secondary", (x, 5.3, -8.1), (x, 6.6, -8.1), [(0, 0.7), (1, 0.7)], 16)
-        spun(p, "Detail", (x, 6.5, -8.1), (x, 7.6, -8.1), [(0, 0.9), (0.4, 2.0), (0.75, 2.05), (1, 1.5)], 32)
-    pipe(p, "Hardware", [(0, 3.9, -7.6), (0, 5.4, -7.6), (0, 5.9, -8.4), (0, 5.3, -9.0), (0, 4.8, -8.6)], 0.45, 10, 5)
-    for i in range(4):
-        c = Vector((0, 4.8 + 0.12 * i, -9.4 - 0.75 * i))
-        u, v = (Vector(X), Vector(Z)) if i % 2 else (Vector(Y), Vector(Z))
-        pipe(p, "Detail", [c + u * math.cos(TAU * k / 12) * 0.32 + v * math.sin(TAU * k / 12) * 0.55 for k in range(13)], 0.13, 6, 1)
-    # Sand boxes low on both sides with their pipes, and a steam cylinder at the back.
-    for s in (-1, 1):
-        pipe(p, "Detail", [(s * 2.6, -2.4, -2.0), (s * 3.4, -4.6, -4.4), (s * 3.2, -3.6, -9.0), (s * 1.6, -1.8, -11.6)], 0.4, 10, 4)
-    spun(p, "Secondary", (0, -3.6, -1.8), (0, -3.6, -9.0), [(0, 1.0), (0.08, 1.8), (0.85, 1.8), (1, 1.2)], 24)
-    for z in (-3.0, -7.4):
-        spun(p, "Detail", (0, -3.6, z), (0, -3.6, z - 0.5), [(0, 1.9), (0.5, 2.05), (1, 1.9)], 24)
-    lug(p, (-4.2, 0, ANKLE), (4.2, 0, ANKLE), 1.7)
+        side = face(Vector((s * 2.3, 0, 0)), Y, Z, X * s)
+        o = [(-2.0, -13.4), (2.0, -13.4), (2.0, -5.0), (1.0, -3.4), (-1.0, -3.4), (-2.0, -5.0)]
+        flip = 1 if (side.to_3x3() @ X).y > 0 else -1
+        o = [(u * flip, v) for u, v in o] if flip > 0 else [(u * flip, v) for u, v in o][::-1]
+        z = stack(p, side, o, ("Primary", "Secondary"), 0.65, 0.45, 0)
+        for h in (-5.6, -8.6, -11.6):
+            hugerivet(p, side @ Vector((0, h, z)), X * s, 0.48)
+        p.slab("Accent", side @ Matrix.Translation((0, 0, z - 0.08)), box(-1.3, -10.4, 1.3, -9.8), 0.2, 0.05)
+        pipe(
+            p,
+            "Detail",
+            [Vector((s * 2.6, -1.6, 0.8)), Vector((s * 3.4, -2.9, -2.5)), Vector((s * 3.4, -2.9, -9)), Vector((s * 2.6, -2.0, -12.5))],
+            0.42,
+            8,
+            3,
+        )
+        for h in (-4.0, -8.0):
+            spun(p, "Hardware", Vector((s * 3.4, -2.9, h)), Vector((s * 3.4, -2.9, h - 0.6)), [(0, 0.66), (1, 0.66)], 12)
 
 
 def foot(p):
-    # The bolster over the two axles and its pivot.
-    spun(p, "Secondary", (0, 0, -14.6), (0, 0, -16.4), [(0, 1.8), (0.4, 2.0), (0.5, 3.0), (1, 3.2)], 28)
-    p.slab("Secondary", frame((0, 0, -17.2), X, Y), box(-5.0, -2.2, 5.0, 2.2, 0.6), 1.0, 0.25)
+    at = Vector((0, 0, ANKLE))
+    spun(p, "Hardware", at - X * 3.9, at + X * 3.9, [(0, 1.6), (0.08, 2.0), (0.92, 2.0), (1, 1.6)], 24)
     for s in (-1, 1):
-        side = frame((s * 5.0, 0, 0), Y_ * s, Z)
-        rim = [(-7.9, -18.4), (-6.6, -16.6), (-2.8, -16.6), (-1.8, -15.6), (1.8, -15.6), (2.8, -16.6), (6.6, -16.6), (7.9, -18.4)]
-        rim += [(6.4, -18.6), (2.6, -18.4), (1.4, -19.8), (-1.4, -19.8), (-2.6, -18.4), (-6.4, -18.6)]
-        p.slab("Primary", side, rim[::-1], 0.75, 0.22)
-        for y in (-REACH, REACH):
-            # The leaf spring over the axle box.
-            for k in range(3):
-                half = 3.0 - 0.7 * k
-                pipe(
-                    p,
-                    "Detail",
-                    [(s * 5.95, y - half, -18.3 - 0.0 * k), (s * 5.95, y, -19.0 - 0.42 * k), (s * 5.95, y + half, -18.3)],
-                    0.2,
-                    8,
-                    5,
-                )
-            p.slab("Accent", side @ Matrix.Translation((s * 0, 0, 0.3)), box(y - 1.25, AXLE - 1.2, y + 1.25, AXLE + 1.2, 0.45), 0.65, 0.18)
-            spun(p, "Detail", (s * 5.8, y, AXLE), (s * 6.0, y, AXLE), [(0, 0.8), (1, 0.6)], 8)
-        for y in (-5.4, -2.6, 0, 2.6, 5.4):
-            p.bolt(side, y, -17.4 if y else -16.8, 0.75, 0.32, "Detail")
-        # A rail guard at each end, and a brake shoe between the wheels.
-        for e in (-1, 1):
-            pipe(p, "Secondary", [(s * 4.6, e * 7.0, -17.8), (s * 4.0, e * 7.7, -20.6), (s * 3.4, e * 7.8, -23.4)], 0.32, 8, 3)
-        p.slab("Secondary", frame((s * 3.3, 0, 0), Y_ * s, Z), box(-0.55, -22.4, 0.55, -19.4, 0.3), 0.8, 0.15)
-    for y in (-6.6, 6.6):
-        spun(p, "Secondary", (-5.0, y, -17.4), (5.0, y, -17.4), [(0, 0.55), (1, 0.55)], 14)
-
-
-def wheels(p):
-    """A railway wheelset: two flanged wheels on a thick axle, built around the axle."""
+        spun(p, "Primary", at + X * s * 3.7, at + X * s * 4.6, [(0, 1.7), (0.6, 1.7), (1, 1.4)], 20)
+        hugerivet(p, (s * 4.6, 0, ANKLE), X * s, 0.75, "Detail")
+    # the truck: a deck over both wheels and a thick beam on each side from axle to axle
+    p.slab("Primary", frame(Vector((0, 0, -16.7)), X, Y), box(-3.6, -2.4, 3.6, 2.4, 0.7), 1.2, 0.3)
+    p.slab("Hardware", frame(Vector((0, 0, -16.6)), X, Y), box(-2.4, -1.6, 2.4, 1.6, 0.4), 1.8, 0.2)
     for s in (-1, 1):
-        x0, x1 = s * 3.0, s * 4.8
-        # The flange is the larger lip on the inner side.
-        prof = [
-            (0, 2.9),
-            (0.02, 3.95),
-            (0.16, 3.95),
-            (0.26, 3.5),
-            (0.9, 3.38),
-            (1, 3.05),
-            (1, 2.55),
-            (0.72, 2.4),
-            (0.72, 1.3),
-            (0.9, 1.1),
-            (1, 0.8),
+        x0 = 2.85 if s > 0 else -3.95
+        beam = [
+            (-5.3, -22.2),
+            (-3.0, -22.2),
+            (-1.4, -19.6),
+            (1.4, -19.6),
+            (3.0, -22.2),
+            (5.3, -22.2),
+            (5.3, -20.2),
+            (2.6, -16.2),
+            (1.8, -14.0),
+            (-1.8, -14.0),
+            (-2.6, -16.2),
+            (-5.3, -20.2),
         ]
-        spun(p, "Accent", (x0, 0, 0), (x1, 0, 0), prof, 40)
-        for i in range(8):
-            a = TAU * i / 8
-            u = Vector((0, math.cos(a), math.sin(a)))
-            pipe(p, "Accent", [Vector((s * 4.45, 0, 0)) + u * 0.9, Vector((s * 4.55, 0, 0)) + u * 2.6], 0.3, 8, 1)
-        spun(p, "Accent", (s * 4.4, 0, 0), (s * 5.1, 0, 0), [(0, 1.1), (0.6, 1.0), (1, 0.6)], 16)
-    spun(p, "Hardware", (-3.1, 0, 0), (3.1, 0, 0), [(0, 0.95), (0.15, 0.7), (0.85, 0.7), (1, 0.95)], 16)
+        p.slab("Primary", frame(Vector((x0, 0, 0)), Y, Z), beam, 1.1, 0.25)
+        for y in (-4.1, 4.1):
+            spun(p, "Hardware", Vector((s * 3.8, y, AXLE)), Vector((s * 4.7, y, AXLE)), [(0, 1.25), (0.7, 1.25), (1, 1.0)], 16)
+            hugerivet(p, (s * 4.7, y, AXLE), X * s, 0.7, "Detail")
+        for y, h in ((0, -18.0), (-2.2, -17.2), (2.2, -17.2)):
+            hugerivet(p, (s * 3.95, y, h), X * s, 0.45, "Detail")
+    for y in (-4.1, 4.1):
+        spun(p, "Detail", Vector((-3.4, y, AXLE)), Vector((3.4, y, AXLE)), [(0, 0.6), (1, 0.6)], 14)
+        # mudguard: two layers over the wheel, with a stay to the beam
+        place = frame(Vector((0, y, AXLE)), Y, Z)
+        a0, a1 = math.radians(42), math.radians(138)
+        arc(p, "Primary", place, 4.25, 4.95, a0, a1, -2.9, 2.9, 0.2, 10)
+        arc(p, "Hardware", place, 4.9, 5.1, a0 + 0.12, a1 - 0.12, -2.0, 2.0, 0.06, 10)
+        arc(p, "Primary", place, 5.05, 5.55, a0 + 0.2, a1 - 0.2, -2.4, 2.4, 0.16, 10)
+        for a in (math.radians(68), math.radians(112)):
+            for x in (-1.5, 1.5):
+                n = Vector((0, math.cos(a), math.sin(a)))
+                hugerivet(p, Vector((x, y, AXLE)) + n * 5.55, n, 0.36, "Detail")
+        for x in (-2.6, 2.6):
+            p.slab(
+                "Hardware",
+                frame(Vector((x - 0.3, 0, 0)), Y, Z),
+                box(min(y * 0.3, y * 0.75), -17.2, max(y * 0.3, y * 0.75), -16.0, 0.2),
+                0.6,
+                0.12,
+            )
+
+
+def wheel(w):
+    """A solid iron wheel around its axle: a thick tire with keyed cleats, six spokes and a bolted hub on both faces."""
+    o = Vector((0, 0, 0))
+    spun(w, "Hardware", -X * 2.5, X * 2.5, [(0, 3.0), (0.07, 3.6), (0.93, 3.6), (1, 3.0)], 32)
+    for i in range(12):
+        a = TAU * i / 12
+        arc(w, "Primary", frame(o, Y, Z), 3.35, 3.8, a - 0.19, a + 0.19, -2.3, 2.3, 0.14, 3)
+    for s in (-1, 1):
+        keyring(w, X * s * 2.4, X, 2.95, 0.5, 0.7, 0, "Secondary", 0, 32)
+        side = face(X * s * 2.3, Y, Z, X * s)
+        for i in range(6):
+            m = side @ Matrix.Rotation(TAU * i / 6, 4, "Z")
+            w.slab("Secondary", m, [(0.6, -0.55), (2.5, -0.35), (2.5, 0.35), (0.6, 0.55)], 0.55, 0.14)
+            hugerivet(w, m @ Vector((1.85, 0, 0.55)), X * s, 0.28, "Detail")
+        spun(w, "Primary", X * s * 2.3, X * s * 3.15, [(0, 1.15), (0.7, 1.15), (1, 0.9)], 18)
+        hugerivet(w, X * s * 3.15, X * s, 0.5)
 
 
 def build():
-    b = Remake("SiegeSkateLeg", (12, 16, 50), PAINTS, MESHES)
-    b.shine = dict(Primary=(0.25, 0.35), Secondary=(0.6, 0.45), Accent=(0.2, 0.35), Hardware=(0.3, 0.7), Detail=(0.85, 0.28))
-    b.round = (1, 2)
-    thigh(b.node("thigh"))
-    shin(b.node("shin"))
-    foot(b.node("foot"))
-    wheels(b.node("wheels1", at=(0, REACH, AXLE)))
-    wheels(b.node("wheels2", at=(0, -REACH, AXLE)))
+    b = Remake("SiegeSkateLeg", (12, 16, 50), PAINT, MESHES)
+    look(b, **LOOK)
+    for name, make, at in (
+        ("thigh", thigh, (0, 0, HIP)),
+        ("shin", shin, (0, 0, KNEE)),
+        ("foot", foot, (0, 0, ANKLE)),
+    ):
+        node = b.node(name)
+        node.bevel = 0
+        make(node)
+    for name, y in (("wheels1", 4.1), ("wheels2", -4.1)):
+        node = b.node(name, at=(0, y, AXLE))
+        node.bevel = 0
+        wheel(node)
     return b

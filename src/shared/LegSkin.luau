@@ -111,11 +111,11 @@ local JOINTS: { [string]: { knee: number, ankle: number } } = {
 	CataclysmSkateLeg = { knee = 2.4, ankle = -14.6 },
 	ColossusSkateLeg = { knee = 4, ankle = -9 },
 	JunkSkateLeg = { knee = 2, ankle = -14 },
-	SalvageSkateLeg = { knee = 3, ankle = -13 },
-	MilitarySkateLeg = { knee = 2, ankle = -13 },
-	RiotSkateLeg = { knee = 3.9, ankle = -8.7 },
+	SalvageSkateLeg = { knee = 2, ankle = -14 },
+	MilitarySkateLeg = { knee = 2, ankle = -14 },
+	RiotSkateLeg = { knee = 2, ankle = -14 },
 	StreetSkateLeg = { knee = 2, ankle = -14 },
-	SiegeSkateLeg = { knee = 2, ankle = -13 },
+	SiegeSkateLeg = { knee = 2, ankle = -14 },
 	WarlordSkateLeg = { knee = 2.5, ankle = -13 },
 }
 -- A cap this close to the middle of a joint, in studs, goes with the piece below it.

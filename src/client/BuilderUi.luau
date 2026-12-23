@@ -2,6 +2,7 @@
 -- The builder's screen, as in the two Builder frames in docs/screens: a bar with the tools across the top, the mech's
 -- numbers, the quick slots, and a part list like Robocraft's inventory. It only draws what the builder tells it and
 -- reports what was pressed.
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -739,6 +740,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		crosshair.Visible = layout.look
 		place(summaryButton, layout.chip)
 		place(hintHolder, layout.hint)
+		Players.LocalPlayer:SetAttribute("ThanksTop", BuilderLayout.thanksTop(layout))
 		-- On an upright phone the help hangs below the tools. Anywhere else it grows upward.
 		local hangs = layout.chip ~= nil or (compact and layout.cards == nil)
 		hintLabel.AnchorPoint = if hangs then Vector2.zero else Vector2.new(0, 1)
@@ -1110,6 +1112,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 
 	function screen.destroy()
 		isGone = true
+		Players.LocalPlayer:SetAttribute("ThanksTop", nil)
 		root:Destroy()
 	end
 

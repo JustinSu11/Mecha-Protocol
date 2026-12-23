@@ -177,7 +177,8 @@ local SPINS: { [string]: boolean } = { Track = true, HoverPad = true, Drone = tr
 -- Lets the marked pieces of a track, a hover pad or a drone turn while the rest of the model stays. Walk finds their joints
 -- through `Roller1`, `Roller2` and so on, and `Fan1` or `Belt1` and so on. A model without marked pieces stays one piece,
 -- and this returns false.
-local function freeSpinners(block: BasePart, skin: Model, root: BasePart): boolean
+-- A fan turns about its up line. The propeller at the nose of a drone, which is thinnest from front to back, turns about that line.
+local function freeSpinners(block: BasePart, skin: Model, root: BasePart, job: string): boolean
 	local isMarked = false
 	for _, item in skin:GetDescendants() do
 		for mark in SPINNERS do
@@ -203,8 +204,9 @@ local function freeSpinners(block: BasePart, skin: Model, root: BasePart): boole
 			-- Turned to the block's axes about the piece's middle, so a wheel rolls about the block's left to right
 			-- line and a fan spins about its up line, however the piece was turned in the model.
 			local at = root.CFrame:ToObjectSpace(item.CFrame)
-			hold.C0 = CFrame.new(at.Position)
-			hold.C1 = at:ToObjectSpace(CFrame.new(at.Position))
+			local isPropeller = job == "Drone" and item:GetAttribute("Fan") == true and item.Size.Z < item.Size.Y
+			hold.C0 = CFrame.new(at.Position) * CFrame.Angles(if isPropeller then math.pi / 2 else 0, 0, 0)
+			hold.C1 = at:ToObjectSpace(hold.C0)
 			if item:GetAttribute("Belt") == true then
 				hold.C0, hold.C1 = at * item.PivotOffset, item.PivotOffset
 			end
@@ -434,7 +436,7 @@ local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: n
 		LegSkin.split(block, skin, root, Parts.jobs[id])
 	elseif isArm then
 		ArmSkin.split(block, skin, root)
-	elseif not (SPINS[Parts.jobs[id]] and freeSpinners(block, skin, root)) then
+	elseif not (SPINS[Parts.jobs[id]] and freeSpinners(block, skin, root, Parts.jobs[id])) then
 		local own = ShowpieceScenes[id]
 		if own and own.meshes then
 			loosen(skin, root)

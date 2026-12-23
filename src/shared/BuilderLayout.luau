@@ -330,6 +330,11 @@ function BuilderLayout.of(
 	return sideways(width, height, drawer, painting, blocks)
 end
 
+-- How far from the top the thanks for a purchase show, so they cover neither the bar nor the line of help.
+function BuilderLayout.thanksTop(layout: Layout): number
+	return layout.free.y + GAP
+end
+
 -- `centerX` and `centerY` are the point the camera looks at, measured from the same corner as `free`.
 function BuilderLayout.frame(free: Rect, centerX: number, centerY: number, focal: number): Frame
 	return {

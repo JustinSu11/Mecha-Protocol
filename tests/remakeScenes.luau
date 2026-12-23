@@ -95,6 +95,16 @@ for id, scene in remakes do
 		local name = string.match(mesh, "^Body_(%a+%.%a+)$")
 		assert(scene.bones[bone] and name and script:find(`"{name}": `, 1, true), `{id} has no {mesh}`)
 	end
+	-- In Studio on 2026-12-23 the core of two stabilizers stood still, because nothing said which meshes move with it.
+	for name in scene.bones do
+		if script:find(`%.{name}": `) then
+			local moves = false
+			for _, bone in scene.meshes or {} do
+				moves = moves or bone == name
+			end
+			assert(moves, `{id} has pieces for {name}, and none of them moves`)
+		end
+	end
 	local size = Parts.list[id].size
 	for _, lamp in scene.lamps do
 		for i = 1, 3 do

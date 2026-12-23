@@ -1,267 +1,325 @@
-"""Salvage reverse-joint leg, "Car Jack". The thigh and the shin are each a great scissor jack: four blue pressed steel arms
-with geared ends, two yellow trunnions and a long bright threaded rod between them. Thigh and shin meet in a knee that points
-backward like a bird's. It stands on the jack's wide base plate, carries its crank along the thigh, and a caged amber warning
-lamp sits under the hip.
+"""Salvage reverse-joint leg. A thigh armored with plates off three machines, a slim shin with twin rams and a two-toed foot,
+joined with bare steel adapter plates, new bolts and ratchet straps. Joints as in src/shared/LegSkin.luau, SHAPES.ReverseLeg."""
 
-The pieces are those of a scissor jack: base, four channel arms whose ends mesh with gear teeth, pivot pins, a lead screw through
-a threaded collar with its hex end, and the saddle that goes under the car (https://patents.google.com/patent/US5110091).
-The joints are those of src/shared/LegSkin.luau, SHAPES.ReverseLeg."""
-
-from kit.remake import *  # noqa: F403
+from kit.tier_salvage import *  # noqa: F403
 
 GRADE = "Salvage"
-# Jack blue, hazard yellow, greasy black and bright thread steel.
-PAINTS = dict(Primary="#1c66d6", Secondary="#f5b515", Hardware="#1b1a1d", Detail="#c3c9d0", Glow="#ffa21c")
-GLOW = "#ffa21c"
-PLAIN = 9000
-
 MESHES = {
     "Primary.Thigh": [("thigh", ("Primary",))],
     "Secondary.Thigh": [("thigh", ("Secondary",))],
+    "Accent.Thigh": [("thigh", ("Accent", "Gold"))],
     "Hardware.Thigh": [("thigh", ("Hardware",))],
-    "Detail.Thigh": [("thigh", ("Detail",))],
-    "Glow.Thigh": [("thigh", ("Glow",))],
-    "Primary.Shin": [("shin", ("Primary",))],
+    "Detail.Thigh": [("thigh", ("Detail", "Ivory"))],
     "Secondary.Shin": [("shin", ("Secondary",))],
-    "Hardware.Shin": [("shin", ("Hardware",))],
-    "Detail.Shin": [("shin", ("Detail",))],
-    "Primary.Foot": [("foot", ("Primary", "Secondary"))],
-    "Hardware.Foot": [("foot", ("Hardware",))],
-    "Detail.Foot": [("foot", ("Detail",))],
+    "Accent.Shin": [("shin", ("Accent", "Primary"))],
+    "Hardware.Shin": [("shin", ("Hardware", "Gold"))],
+    "Detail.Shin": [("shin", ("Detail", "Ivory"))],
+    "Primary.Foot": [("foot", ("Primary",))],
+    "Accent.Foot": [("foot", ("Accent", "Secondary", "Gold"))],
+    "Hardware.Foot": [("foot", ("Hardware", "Detail", "Ivory"))],
 }
 
-X_, Y_, Z_ = Vector(X), Vector(Y), Vector(Z)
-# The joints: y is forward, so a knee that bends backward is at -y.
-HIP, KNEE, ANKLE = Vector((0, 0, 21.0)), Vector((0, -8, 3)), Vector((0, 4, -17))
+XV, YV, ZV = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
+HIP, KNEE, ANKLE = Vector((0, -1.0, 20.4)), Vector((0, -8, 3)), Vector((0, 4, -17))
 
 
-def lamplight(point, _facing):
-    """The lamp is brightest around its bulb and ribbed like a beacon lens."""
-    share = 0.55 + 0.45 * max(0.0, 1 - abs(point.z - 17.6) / 2.2)
-    share *= 0.8 if int(point.z * 2.6) % 2 else 1.0
-    return (min(1, share * 1.15), share * share, share**3)
+def face_(o, t, u, e):
+    return frame(o, t, u) if Vector(t).cross(Vector(u)).dot(Vector(e)) > 0 else frame(o, -Vector(t), u)
 
 
-SHADES = {"Glow": lamplight}
-
-
-def ccw(points):
-    area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(points, points[1:] + points[:1]))
-    return list(points) if area > 0 else list(points)[::-1]
-
-
-def side(p, ch, x0, x1, points, bevel=0.14):
-    """A plate seen from the side, from x0 to x1, with a (y, z) outline."""
-    p.slab(ch, frame((min(x0, x1), 0, 0), Y, Z), ccw(points), abs(x1 - x0), bevel)
-
-
-def pin(p, at, half, r, cap="Secondary"):
-    """A pivot pin across the leg with a washer and a hex head on each side."""
-    spun(p, "Hardware", at - X_ * half, at + X_ * half, [(0, r * 0.6), (0.04, r), (0.96, r), (1, r * 0.6)], 20)
-    for s in (-1, 1):
-        e = at + X_ * s * half
-        spun(p, cap, e - X_ * s * 0.15, e + X_ * s * 0.3, [(0, r * 0.95), (0.7, r * 0.95), (1, r * 0.75)], 18)
-        spun(p, "Detail", e + X_ * s * 0.25, e + X_ * s * 0.75, [(0, r * 0.5), (0.8, r * 0.5), (1, r * 0.34)], 6)
-
-
-def arm(p, a, b, out, x0, x1):
-    """One pressed steel arm from pivot a to pivot b: a channel with a folded rim, a slot, and a stiffening rib. `out` points away
-    from the middle of the jack. x0 and x1 are its two flanges."""
+def limb(a, b):
     way = (b - a).normalized()
-    across = out - way * out.dot(way)
-    across.normalize()
-    long = (b - a).length
-
-    def at(u, v):
-        q = a + way * u + across * v
-        return (q.y, q.z)
-
-    for s in (-1, 1):
-        outline = [at(-0.6, -1.0), at(long * 0.5, -1.25), at(long + 0.6, -0.9), at(long + 0.6, 0.9), at(long * 0.5, 1.45), at(-0.6, 1.0)]
-        side(p, "Primary", s * x0, s * x1, outline, 0.2)
-        # The dark pressed slot, and a bright folded edge along the outside.
-        side(
-            p,
-            "Hardware",
-            s * (x1 - 0.05),
-            s * (x1 + 0.14),
-            [at(2.2, -0.35), at(long - 2.4, -0.35), at(long - 2.4, 0.4), at(2.2, 0.4)],
-            0.05,
-        )
-        pipe(
-            p,
-            "Primary",
-            [Vector((s * x1, *at(0.4, 1.0))), Vector((s * x1, *at(long * 0.5, 1.42))), Vector((s * x1, *at(long - 0.4, 0.92)))],
-            0.3,
-            8,
-            1,
-        )
-        for u in (1.3, long - 1.4):
-            y, z = at(u, 0.1)
-            p.bolt(frame((s * (x1 + 0.02), y, z), Y_ * s, Z), 0, 0, 0, 0.4, "Detail")
-    # Cross straps join the two flanges, each with a grease nipple, so that the screw shows between them.
-    inner = x0 + 0.1
-    for u in (long * 0.34, long * 0.7):
-        rings = []
-        for du in (-0.85, 0.85):
-            q = a + way * (u + du) + across * 0.95
-            rings.append([q + X_ * sx + across * sv for sx, sv in ((-inner, -0.3), (inner, -0.3), (inner, 0.3), (-inner, 0.3))])
-        p.loft("Primary", FLAT, rings)
-        q = a + way * u + across * 1.2
-        spun(p, "Detail", q, q + across * 0.55, [(0, 0.5), (0.5, 0.45), (0.65, 0.24), (1, 0.2)], 8)
-    brace = [a + way * (long * f) + across * 0.9 for f in (0.36, 0.68)]
-    pipe(p, "Hardware", [brace[0] - X_ * (inner - 0.3), brace[1] + X_ * (inner - 0.3)], 0.3, 8, 1)
+    front = XV.cross(way).normalized()
+    if front.y < 0:
+        front = -front
+    return way, front, lambda t, f=0.0, x=0.0: a.lerp(b, t) + front * f + XV * x
 
 
-def gear(p, at, toward, x0, x1):
-    """The toothed end of an arm, around its pivot, where the two arms of a pair mesh."""
-    way = toward.normalized()
-    base = math.atan2(way.z, way.y)
-    for s in (-1, 1):
-        for i in range(5):
-            a = base + (i - 2) * 0.42
-            d = Vector((0, math.cos(a), math.sin(a)))
-            t = Vector((0, -math.sin(a), math.cos(a)))
-            pts = [at + d * r + t * w for r, w in ((1.0, -0.34), (1.95, -0.18), (1.95, 0.18), (1.0, 0.34))]
-            side(p, "Detail", s * x0, s * x1, [(q.y, q.z) for q in pts], 0.05)
+def side_plate(q, ch, o, way, front, s, pts, depth=0.55):
+    """A plate on the flank `s`, its outline in (studs along the limb, studs to the front) around o."""
+    k = 1 if way.cross(front).dot(XV * s) > 0 else -1
+    f = frame(o, way * k, front)
+    out = [(a * k, b) for a, b in pts]
+    if k < 0:
+        out = out[::-1]
+    q.slab(ch, f, out, depth, 0.16)
+    return f, k
 
 
-def thread(p, a, b, r):
-    """A lead screw: a core and the turns of its square thread."""
-    long = (b - a).length
-    turns = int(long / 0.55)
-    profile = [(0, r * 0.7)]
-    for i in range(turns):
-        u = i / turns
-        profile += [(u + 0.1 / turns, r * 0.76), (u + 0.25 / turns, r), (u + 0.6 / turns, r), (u + 0.75 / turns, r * 0.76)]
-    profile.append((1, r * 0.7))
-    spun(p, "Detail", a, b, profile, 16)
+def flange(q, c, axis, r0, r1, w=0.55, n=10, turn=0.2):
+    """The tier's bolted flange with fewer sides, so that the part stays within its triangles."""
+    c, a = Vector(c), Vector(axis).normalized()
+    f = along(c - a * w / 2, c + a * w / 2)
+    u, v = Vector(f.col[0][:3]), Vector(f.col[1][:3])
+    spun(q, "Ivory", c - a * w / 2, c + a * w / 2, ring(r0, r1, w, 0.12), 22)
+    for i in range(n):
+        t = TAU * i / n + turn
+        d = u * math.cos(t) + v * math.sin(t)
+        for s in (1, -1):
+            o = c + d * (r1 - 0.34) + a * s * (w / 2 - 0.06)
+            q.bolt(frame(o, d, (a * s).cross(d)), 0, 0, 0, 0.21, "Detail")
 
 
-def jack(p, top, low, wide, front_long, back_long):
-    """A scissor jack that stands between the joints `top` and `low`, opened `wide` studs to each side."""
-    way = (low - top).normalized()
-    out = Vector((0, -way.z, way.y))
-    out = out if out.y > 0 else -out
-    mid = top.lerp(low, 0.5)
-    front, back = mid + out * wide, mid - out * wide
-    # Four arms. The two ends of one pair run inside the other's.
-    for end, x0, x1 in ((top, 2.55, 3.2), (low, 3.3, 3.95)):
-        for corner, o in ((front, out), (back, -out)):
-            arm(p, end, corner, o, x0, x1)
-        for corner in (front, back):
-            gear(p, end, corner - end, x0 + 0.1, x1 - 0.1)
-    # The screw through both trunnions, with the thrust collar and hex end in front and a stop behind.
-    a, b = back - out * front_long[1], front + out * front_long[0]
-    thread(p, a, b, 0.82)
-    for corner, s in ((front, 1), (back, -1)):
-        # The trunnion: a yellow block that the screw runs through, hung on pins between the arms.
-        spun(p, "Secondary", corner - X_ * 3.0, corner + X_ * 3.0, [(0, 0.8), (0.08, 1.15), (0.92, 1.15), (1, 0.8)], 18)
-        spun(p, "Secondary", corner - out * 1.5, corner + out * 1.5, [(0, 1.2), (0.12, 1.6), (0.88, 1.6), (1, 1.2)], 8)
-        spun(p, "Hardware", corner + out * s * 1.4, corner + out * s * 2.1, [(0, 1.3), (0.6, 1.3), (1, 1.0)], 8)
-        pin(p, corner, 4.15, 0.9)
-        # A blob of black grease where the thread leaves the block.
-        spun(p, "Hardware", corner - out * s * 1.45, corner - out * s * 2.3, [(0, 1.1), (0.4, 1.18), (0.75, 0.96), (1, 0.82)], 14)
-    spun(p, "Detail", b - out * 0.2, b + out * 0.45, [(0, 1.25), (0.3, 1.45), (0.8, 1.45), (1, 1.1)], 20)
-    spun(p, "Hardware", b + out * 0.4, b + out * 1.5, [(0, 1.0), (0.85, 1.0), (1, 0.7)], 6)
-    loop = [b + out * (2.0 - 0.75 * math.cos(t)) + X_ * 0.85 * math.sin(t) for t in [TAU * i / 12 for i in range(13)]]
-    pipe(p, "Detail", loop, 0.26, 8, 1)
-    spun(p, "Secondary", a - out * 0.5, a + out * 0.2, [(0, 0.8), (0.3, 1.2), (1, 1.2)], 14)
-    return out, mid
+def drum(q, at, r, half, cap):
+    """A joint across the leg: dark drum, a bolted flange and a painted cap on both sides."""
+    spun(
+        q,
+        "Hardware",
+        at - XV * half,
+        at + XV * half,
+        [(0, r * 0.7), (0.06, r * 0.9), (0.2, r * 0.9), (0.22, r * 0.74), (0.78, r * 0.74), (0.8, r * 0.9), (0.94, r * 0.9), (1, r * 0.7)],
+        24,
+    )
+    for s in (1, -1):
+        e = at + XV * s * half
+        flange(q, e + XV * s * 0.15, XV * s, r * 0.55, r, 0.45, 6)
+        spun(q, cap, e + XV * s * 0.2, e + XV * s * 0.85, [(0, r * 0.62), (0.55, r * 0.6), (1, r * 0.42)], 20)
+        spun(q, "Detail", e + XV * s * 0.8, e + XV * s * 1.15, [(0, r * 0.24), (0.7, r * 0.24), (1, r * 0.15)], 6)
+
+
+def ram(q, a, b, r, body):
+    """A hydraulic ram: painted barrel with a gland, chrome rod and two eyes."""
+    a, b = Vector(a), Vector(b)
+    spun(q, body, a, a.lerp(b, 0.6), [(0, r * 0.7), (0.05, r), (0.82, r), (0.84, r * 1.22), (0.97, r * 1.22), (1, r * 0.75)], 18)
+    spun(q, "Detail", a.lerp(b, 0.58), b, [(0, r * 0.52), (1, r * 0.52)], 12)
+    for e in (a, b):
+        spun(q, "Hardware", e - XV * r * 1.1, e + XV * r * 1.1, [(0, r * 0.7), (0.15, r), (0.85, r), (1, r * 0.7)], 14)
+        for s in (1, -1):
+            spun(q, "Detail", e + XV * s * r, e + XV * s * (r + 0.25), [(0, r * 0.45), (1, r * 0.35)], 6)
+    for t in (0.12, 0.46):
+        spun(q, "Ivory", a.lerp(b, t), a.lerp(b, t + 0.035), [(0, r * 1.0), (0.2, r * 1.2), (0.8, r * 1.2), (1, r * 1.0)], 18)
+
+
+def mount(p):
+    adapter(p, frame((0, 0, 25), X, (0, -1, 0)), 11.4, 12.0, 0.7, 1.7, 0.42, (3, 3))
+    p.slab("Primary", frame((0, -0.5, 24.35), X, (0, -1, 0)), box(-4.3, -4.6, 4.3, 4.6, 1.6), 0.75, 0.2)
+    for s in (1, -1):
+        # the yoke: an orange cheek each side of the hip drum, doubled by a steel strap plate
+        f = face_((s * 4.55, 0, 0), Y, Z, X * s if False else (s, 0, 0))
+        k = 1 if f.col[0][1] > 0 else -1
+        pts = [(k * y, z) for y, z in ((-4.6, 23.7), (-3.2, 20.2), (-2.0, 18.6), (0.2, 18.6), (1.6, 20.4), (3.6, 23.7))]
+        p.slab("Primary", f, pts if k > 0 else pts[::-1], 0.55, 0.16)
+        for y, z in ((-3.4, 22.8), (2.4, 22.8), (-0.8, 22.9)):
+            p.bolt(f, k * y, z, 0.55, 0.3, "Detail")
+        twin_bracket(p, (s * 4.0, 4.6, 24.0), (s * 4.7, 1.0, 20.6), 0.55, (s, 0, 0), 0.26, "Ivory", "Accent")
+    drum(p, HIP, 2.9, 4.5, "Accent")
 
 
 def thigh(p):
-    # The hip: the jack's saddle, a U channel with its grooved rubber pads, bolted to the mech.
-    p.slab("Hardware", frame((0, 0, 24.05), X, Y), box(-4.6, -4.2, 4.6, 4.2, 0.9), 0.95, 0.22)
-    for x in (-3.7, 3.7):
-        for y in (-3.1, -1.0, 1.0, 3.1):
-            p.bolt(frame((x, y, 24.6), X, Y), 0, 0, 0, 0.36, "Detail")
-    p.slab("Primary", frame((0, 0, 23.0), X, Y), box(-4.2, -3.6, 4.2, 3.6, 0.8), 1.1, 0.22)
-    for s in (-1, 1):
-        side(p, "Primary", s * 3.35, s * 4.15, [(-3.0, 23.4), (-1.6, 20.0), (0, 19.3), (1.6, 20.0), (3.0, 23.4)], 0.2)
-    pin(p, HIP, 4.4, 1.5)
-    out, mid = jack(p, HIP, KNEE, 3.7, (2.9, 0.8), None)
-    # The caged amber warning lamp on a bracket in front, under the hip.
-    at = Vector((0, 6.4, 16.2))
-    pipe(p, "Hardware", [(0, 1.0, 20.6), (0, 4.6, 19.6), (0, 6.2, 16.6)], 0.6, 8, 3)
-    spun(p, "Hardware", at - Z_ * 0.55, at + Z_ * 0.4, [(0, 1.3), (0.25, 2.2), (0.8, 2.2), (1, 1.9)], 24)
-    spun(p, "Glow", at + Z_ * 0.35, at + Z_ * 3.2, [(0, 1.75), (0.55, 1.7), (0.8, 1.35), (1, 0.4)], 24)
-    for i in range(6):
-        t = TAU * i / 6
-        d = Vector((math.cos(t), math.sin(t), 0))
-        pipe(p, "Detail", [at + d * 2.02 + Z_ * 0.3, at + d * 2.02 + Z_ * 2.5, at + d * 1.2 + Z_ * 3.5, at + Z_ * 3.75], 0.17, 6, 3)
-    spun(p, "Secondary", at + Z_ * 3.55, at + Z_ * 4.1, [(0, 0.8), (0.6, 0.7), (1, 0.3)], 14)
-    # The jack's crank, clipped to one side of the upper arm, and a hose to the lamp on the other.
-    crank = [
-        Vector((4.6, 1.8, 22.3)),
-        Vector((4.6, -1.0, 20.4)),
-        Vector((4.6, -6.2, 10.0)),
-        Vector((4.6, -5.6, 7.6)),
-        Vector((5.0, -3.6, 6.8)),
-    ]
-    pipe(p, "Detail", crank, 0.42, 8, 1)
-    pipe(p, "Secondary", [crank[-1] + Vector((-0.2, -0.2, 0)), crank[-1] + Vector((0.2, 2.4, -0.3))], 0.75, 10, 1)
-    for t in (0.2, 0.8):
-        c = crank[1].lerp(crank[2], t)
-        spun(p, "Hardware", c - Vector((1.9, 0, 0)), c + Vector((0.45, 0, 0)), [(0, 0.45), (0.75, 0.45), (0.8, 0.75), (1, 0.65)], 10)
-    braid(p, [(-2.0, 1.4, 22.6), (-4.9, 4.2, 21.0), (-4.4, 6.0, 18.4), (-1.4, 6.2, 15.8)], 0.28, "Secondary", "Hardware")
+    mount(p)
+    way, front, on = limb(HIP, KNEE)
+    # dark machinery: a spine with ribs
+    p.bent("Hardware", [on(0.08), on(0.5), on(0.9)], [6.2, 6.8, 4.8], 3.8, XV)
+    for t in (0.2, 0.32, 0.44, 0.56, 0.68, 0.8):
+        p.bent("Hardware", [on(t - 0.022), on(t + 0.022)], [7.6, 7.6], 4.5, XV, 0.3)
+    # right flank: an orange door skin with its old number
+    f, k = side_plate(
+        p,
+        "Primary",
+        on(0.46, 0, 3.9),
+        way,
+        front,
+        1,
+        [(-6.6, -2.4), (-4.6, -3.5), (4.4, -3.0), (6.2, -1.2), (5.6, 3.0), (-4.0, 4.3), (-6.6, 2.0)],
+        1.1,
+    )
+    number(p, face_(on(0.47, 0.3, 5.03), way, front, (1, 0, 0)), "27", 3.8, "Secondary", 4, 0.06)
+    for a, b in ((-5.4, -1.5), (-5.4, 1.4), (4.9, -1.2), (4.3, 1.9), (0, -2.0), (0, 2.6)):
+        p.bolt(f, a * k, b, 1.05, 0.3, "Detail")
+    # left flank: truck white, pressed ribs, on a steel adapter
+    f, k = side_plate(
+        p,
+        "Secondary",
+        on(0.45, 0, -3.9),
+        way,
+        front,
+        -1,
+        [(-6.2, -3.2), (3.6, -3.6), (6.4, -1.0), (6.2, 2.6), (2.0, 4.1), (-6.2, 3.5)],
+        0.8,
+    )
+    for v in (-1.3, 0.2, 1.7):
+        p.slab("Secondary", f @ Matrix.Translation((0, v, 0.72)), box(-3.4, -0.34, 3.4, 0.34, 0.3), 0.3, 0.12)
+    adapter(p, f @ Matrix.Translation((-4.7 * k, 0.1, 0.75)), 1.9, 4.4, 0.35, 0.4, 0.24, (2, 2))
+    for a, b in ((4.8, -1.5), (4.8, 1.5)):
+        p.bolt(f, a * k, b, 0.8, 0.32, "Detail")
+    # front: a sea green ribbed guard off another machine
+    g = face_(on(0.47, 2.55), way, XV, front)
+    donor(p, "Accent", g, box(-5.8, -4.0, 5.8, 4.0, 1.4), 0.7)
+    for i in range(4):
+        p.slab("Accent", g @ Matrix.Translation((-2.4 + i * 1.6, 0, 0.62)), box(-0.36, -2.9, 0.36, 2.9, 0.3), 0.42, 0.13)
+    for a in (-4.5, 4.5):
+        adapter(p, g @ Matrix.Translation((a, 0, 0.65)), 1.5, 7.0, 0.32, 0.3, 0.22, (2, 2))
+    # a ratchet strap round all of it, and its buckle
+    for t in (0.72,):
+        loop = [
+            on(t, 3.45, -4.3),
+            on(t, 3.45, 4.3),
+            on(t, 2.5, 5.2),
+            on(t, -2.6, 5.2),
+            on(t, -3.6, 4.0),
+            on(t, -3.6, -4.0),
+            on(t, -2.6, -5.0),
+            on(t, 2.5, -5.0),
+        ]
+        strap(p, loop, way, 1.0, 0.22)
+        ratchet(p, on(t, 1.2, 5.3), front, (1, 0, 0), 0.75)
+    # the ram behind, and two hoses
+    ram(p, on(0.06, -3.7), on(0.74, -3.0), 0.95, "Accent")
+    for t in (0.07, 0.74):
+        p.bent("Ivory", [on(t, -1.6), on(t, -3.6)], [2.6, 1.6], 0.7, XV)
+    for s, c in ((1, "Primary"), (-1, "Accent")):
+        braid(
+            p,
+            [on(0.05, -2.0, s * 3.0), on(0.25, -3.5, s * 3.8), on(0.6, -3.0, s * 3.6), on(0.88, -1.4, s * 2.6)],
+            0.34,
+            "Ivory",
+            "Hardware",
+        )
+    # the knee fork
+    for s in (1, -1):
+        f, k = side_plate(
+            p,
+            "Secondary" if s > 0 else "Primary",
+            on(1.0, 0, s * 4.25) - XV * (0.25),
+            way,
+            front,
+            s,
+            [(-4.6, -1.5), (-0.4, -1.5), (0.9, -0.7), (0.9, 0.7), (-0.4, 1.5), (-4.6, 1.9)],
+            0.5,
+        )
+        for a in (-3.7, -2.3):
+            p.bolt(f, a * k, 0.1, 0.5, 0.3, "Detail")
 
 
 def shin(p):
-    # The knee: a fat pin, and a gear on the middle of it between the two jacks.
-    spun(p, "Hardware", KNEE - X_ * 2.4, KNEE + X_ * 2.4, [(0, 1.4), (0.06, 1.8), (0.94, 1.8), (1, 1.4)], 28)
-    for i in range(14):
-        a = TAU * i / 14
-        d, t = Vector((0, math.cos(a), math.sin(a))), Vector((0, -math.sin(a), math.cos(a)))
-        pts = [KNEE + d * r + t * w for r, w in ((1.55, -0.36), (2.15, -0.2), (2.15, 0.2), (1.55, 0.36))]
-        side(p, "Detail", -0.8, 0.8, [(q.y, q.z) for q in pts], 0.06)
-    pin(p, KNEE, 4.6, 1.55)
-    jack(p, KNEE, ANKLE, 4.2, (2.7, 1.0), None)
+    way, front, on = limb(KNEE, ANKLE)
+    drum(p, KNEE, 1.82, 4.6, "Accent")
+    # neck and two dark rails with crossbars between them
+    p.bent("Hardware", [on(0.0), on(0.16)], [4.4, 3.4], 2.6, XV, 0.4)
+    for s in (1, -1):
+        p.bent("Hardware", [on(0.04, 0.2, s * 1.9), on(0.5, 0.3, s * 1.8), on(0.97, 0.0, s * 1.7)], [0.9, 0.9, 0.9], 1.9, XV, 0.2)
+        twin_bracket(p, on(0.2, -0.4, s * 2.6), on(0.5, 0.6, s * 2.6), 0.4, XV, 0.22, "Ivory", "Accent" if s > 0 else "Primary")
+    for t in (0.17, 0.33, 0.52, 0.7, 0.86):
+        spun(p, "Hardware", on(t, 0, -2.2), on(t, 0, 2.2), [(0, 0.55), (0.1, 0.75), (0.9, 0.75), (1, 0.55)], 12)
+    spun(p, "Ivory", on(0.33, 0.1), on(0.82, 0.1), [(0, 0.5), (0.05, 0.85), (0.95, 0.85), (1, 0.5)], 16)
+    # the front plate: truck white, long, wider low down
+    g = face_(on(0.52, 1.35), way, XV, front)
+    k = 1 if Vector(g.col[0][:3]).dot(way) > 0 else -1
+    pts = [
+        (k * a, b)
+        for a, b in (
+            (-8.6, -1.5),
+            (-6.8, -2.3),
+            (3.0, -3.1),
+            (7.4, -2.4),
+            (8.2, -0.8),
+            (8.2, 0.8),
+            (7.4, 2.4),
+            (3.0, 3.1),
+            (-6.8, 2.3),
+            (-8.6, 1.5),
+        )
+    ]
+    donor(p, "Secondary", g, pts if k > 0 else pts[::-1], 0.75, holes=((-7.3 * k, 0.9), (-7.3 * k, -0.9), (6.9 * k, 1.5), (6.9 * k, -1.5)))
+    for v in (-1.5, 1.5):
+        p.slab("Secondary", g @ Matrix.Translation((-0.4 * k, v, 0.68)), box(-4.8, -0.36, 4.8, 0.36, 0.3), 0.34, 0.13)
+    number(p, face_(on(0.53, 2.13), way, XV, front), "8", 1.9, "Hardware", 6, 0.05)
+    adapter(p, g @ Matrix.Translation((5.2 * k, 0, 0.7)), 1.9, 5.0, 0.36, 0.4, 0.26, (2, 2))
+    adapter(p, g @ Matrix.Translation((-5.8 * k, 0, 0.7)), 1.5, 3.6, 0.36, 0.3, 0.24, (2, 2))
+    # twin rams behind
+    for s in (1, -1):
+        ram(p, on(0.12, -2.4, s * 1.75), on(0.93, -2.1, s * 1.75), 0.8, "Accent")
+    for t in (0.12, 0.93):
+        p.bent("Ivory", [on(t, -0.6), on(t, -2.3)], [4.6, 4.4], 0.6, XV)
+    loop = [on(0.62, 1.95, -3.15), on(0.62, 1.95, 3.15), on(0.62, -3.1, 2.8), on(0.62, -3.1, -2.8)]
+    strap(p, loop, way, 0.9, 0.2)
+    ratchet(p, on(0.62, -0.4, 3.1), front, (1, 0, 0), 0.65)
+    braid(p, [on(0.05, -1.0, 0.6), on(0.3, -0.9, 0.9), on(0.7, -1.1, -0.8), on(0.95, -0.6, -0.9)], 0.32, "Ivory", "Hardware")
+    # the ankle fork
+    for s in (1, -1):
+        f, k = side_plate(
+            p,
+            "Accent",
+            on(1.0, 0, s * 3.85) - XV * 0.25,
+            way,
+            front,
+            s,
+            [(-5.0, -1.4), (-0.6, -1.7), (1.0, -0.8), (1.0, 0.8), (-0.6, 1.7), (-5.0, 1.0)],
+            0.5,
+        )
+        for a in (-4.0, -2.4):
+            p.bolt(f, a * k, -0.1, 0.5, 0.3, "Detail")
 
 
 def foot(p):
-    pin(p, ANKLE, 4.4, 1.6)
-    # The yoke: two tall pressed cheeks that hold the ankle pin, and a bridge.
-    for s in (-1, 1):
-        side(
-            p,
-            "Primary",
-            s * 2.45,
-            s * 3.25,
-            [(-0.2, -23.2), (8.2, -23.2), (6.2, -18.0), (5.4, -15.4), (4.0, -15.0), (2.6, -15.4), (1.6, -18.0)],
-            0.22,
+    drum(p, ANKLE, 2.3, 3.6, "Primary")
+    # the neck down to the sole block
+    p.bent("Hardware", [ANKLE, Vector((0, 3.0, -20.0)), Vector((0, 2.0, -22.6))], [3.6, 3.2, 3.6], 2.6, XV, 0.3)
+    for s in (1, -1):
+        f = face_((s * 1.9, 0, 0), Y, Z, (s, 0, 0))
+        k = 1 if f.col[0][1] > 0 else -1
+        pts = [(k * y, z) for y, z in ((-0.6, -23.0), (5.0, -23.0), (6.0, -20.6), (5.0, -17.6), (3.2, -18.0), (0.2, -20.8))]
+        p.slab("Accent", f, pts if k > 0 else pts[::-1], 0.55, 0.16)
+        for y, z in ((0.9, -22.0), (4.4, -22.0), (4.6, -19.4)):
+            p.bolt(f, k * y, z, 0.55, 0.32, "Detail")
+    ram(p, (0, 0.3, -18.6), (0, -2.6, -22.6), 0.6, "Accent")
+    spun(p, "Hardware", (-5.0, 2.4, -22.8), (5.0, 2.4, -22.8), [(0, 0.8), (0.05, 1.15), (0.95, 1.15), (1, 0.8)], 16)
+    adapter(p, frame((0, 2.2, -23.2), X, Y), 6.4, 5.4, 0.9, 1.0, 0.34, (3, 2))
+    spun(p, "Hardware", (0, 2.2, -25), (0, 2.2, -23.1), [(0, 2.4), (0.2, 2.8), (1, 2.6)], 24)
+
+    def toe(s):
+        x = s * 3.35
+        ch = "Primary" if s > 0 else "Accent"
+        sole = [(x - 1.7, 2.4), (x + 1.7, 2.4), (x + 1.7, 8.0), (x + 0.9, 9.45), (x - 0.9, 9.45), (x - 1.7, 8.0)]
+        p.slab("Hardware", frame((0, 0, -25), X, Y), sole, 1.1, 0.25)
+        p.slab("Ivory", frame((0, 0, -23.95), X, Y), [(a, b) for a, b in sole], 0.4, 0.1)
+
+        def ring_(y, w, h):
+            return [
+                (x - w, y, -23.6),
+                (x + w, y, -23.6),
+                (x + w, y, -23.6 + h * 0.6),
+                (x + w * 0.55, y, -23.6 + h),
+                (x - w * 0.55, y, -23.6 + h),
+                (x - w, y, -23.6 + h * 0.6),
+            ]
+
+        p.loft(
+            ch, F, [ring_(y, w, h) for y, w, h in ((2.9, 1.55, 2.0), (3.3, 1.75, 2.4), (6.4, 1.7, 2.1), (8.6, 1.2, 1.2), (9.1, 0.8, 0.7))]
         )
-        side(p, "Hardware", s * 3.2, s * 3.42, [(2.0, -21.8), (6.4, -21.8), (4.9, -19.2), (3.3, -19.2)], 0.05)
-        for y in (1.2, 6.8):
-            p.bolt(frame((s * 3.27, y, -22.4), Y_ * s, Z), 0, 0, 0, 0.55, "Detail")
-    pipe(p, "Detail", [(-2.6, 4.0, -20.6), (2.6, 4.0, -20.6)], 0.7, 12, 1)
+        for y in (4.0, 6.0):
+            z = -23.6 + (2.35 if y < 5 else 2.15)
+            p.bolt(frame((x, y, z - 0.08), X, Y), -0.5, 0, 0, 0.27, "Detail")
+            p.bolt(frame((x, y, z - 0.08), X, Y), 0.5, 0, 0, 0.27, "Detail")
+        for y in (4.6, 7.4):  # sole clamps
+            for e in (1, -1):
+                p.bolt(face_((x + e * 1.72, y, -24.45), Y, Z, (e, 0, 0)), 0, 0, 0, 0.28, "Detail")
 
-    def plate(z, grow=0.0):
-        pts = [(-4.0, -6.0), (4.0, -6.0), (5.4, -4.2), (5.4, 7.4), (3.6, 9.4), (-3.6, 9.4), (-5.4, 7.4), (-5.4, -4.2)]
-        return [(x * (1 + grow), 1.7 + (y - 1.7) * (1 + grow), z) for x, y in pts]
+    toe(1)
+    toe(-1)
+    # the heel spur
+    p.bent("Hardware", [Vector((0, 1.0, -23.6)), Vector((0, -2.4, -23.7)), Vector((0, -5.0, -24.4))], [3.0, 2.4, 1.6], 1.2, XV, 0.25)
+    p.bent("Primary", [Vector((0, 0.2, -22.5)), Vector((0, -2.4, -22.7)), Vector((0, -4.8, -23.7))], [3.4, 2.8, 1.8], 0.55, XV, 0.18)
+    for y, z in ((-1.2, -22.3), (-2.9, -22.55)):
+        for x in (-0.8, 0.8):
+            p.bolt(frame((x, y, z), X, Y), 0, 0, 0, 0.26, "Detail")
 
-    # The wide base plate with its raised middle, standing on a thick rubber sole.
-    p.loft("Primary", FLAT, [plate(-23.85), plate(-23.2, -0.03), plate(-22.8, -0.14)])
-    p.loft("Hardware", FLAT, [plate(-24.95, -0.02), plate(-24.6, 0.035), plate(-23.8, 0.035)])
-    # Upturned rims down both sides, with their pressed notches.
-    for s in (-1, 1):
-        side(p, "Primary", s * 4.75, s * 5.45, [(-3.6, -23.6), (6.8, -23.6), (6.0, -21.9), (-2.8, -21.9)], 0.2)
-        for y in (-1.6, 1.6, 4.8):
-            p.bolt(frame((s * 5.45, y, -22.7), Y_ * s, Z), 0, 0, 0, 0.48, "Detail")
-    # Yellow warning stripes on the toe and the heel.
-    for y, z in ((7.9, -23.0), (-4.4, -23.0)):
-        p.slab("Secondary", frame((0, y, z), X, Y), box(-3.4, -1.0, 3.4, 1.0, 0.3), 0.45, 0.1)
-        for x in (-2.3, -0.6, 1.1):
-            p.slab("Hardware", frame((x, y, z + 0.45), X, Y), [(0, -0.85), (0.75, -0.85), (1.75, 0.85), (1.0, 0.85)], 0.08, 0.02)
-    for x in (-4.0, 4.0):
-        for y in (-4.6, 7.8):
-            spun(p, "Detail", (x, y, -23.2), (x, y, -22.55), [(0, 0.6), (0.6, 0.55), (1, 0.3)], 8)
+
+# How many triangles the model has that every mech carries.
+PLAIN = 11000
 
 
 def build():
-    b = Remake("SalvageReverseLeg", (12, 20, 50), PAINTS, MESHES)
-    b.shine = dict(Primary=(0.3, 0.35), Secondary=(0.25, 0.4), Hardware=(0.5, 0.45), Detail=(0.9, 0.22))
-    thigh(b.node("thigh"))
-    shin(b.node("shin"))
-    foot(b.node("foot"))
+    b = Remake("SalvageReverseLeg", (12, 20, 50), PAINT, MESHES)
+    look(b, **MAT)
+    nodes = {n: b.node(n) for n in ("thigh", "shin", "foot")}
+    thigh(nodes["thigh"])
+    shin(nodes["shin"])
+    foot(nodes["foot"])
+    for c, n, s in (("Primary", 50, 3), ("Secondary", 30, 5), ("Accent", 30, 8)):
+        chips(nodes["thigh"], n, s, c, 0.8)
+    for c, n, s in (("Secondary", 24, 11), ("Accent", 10, 13)):
+        chips(nodes["shin"], n, s, c, 0.8)
+    for c, n, s in (("Primary", 24, 17), ("Accent", 14, 19)):
+        chips(nodes["foot"], n, s, c, 0.7)
     return b
