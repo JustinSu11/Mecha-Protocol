@@ -733,27 +733,6 @@ local function vanishingPoint(): ShowpieceKit.Scene
 			end
 		end
 	end
-	-- Needles of ice that hang still around it, pointing inward.
-	for i = 0, 11 do
-		local a = i * 2.4
-		local r, z = 7.6 + (i * 7 % 5) * 0.4, (i * 5 % 11 - 5) * 1.5
-		local x, y = math.cos(a) * r, math.max(-5, math.sin(a) * r * 0.85)
-		local much = 0.9 - 0.05 * (i % 6)
-		table.insert(bands, {
-			name = "Needle",
-			color = "hot",
-			from = { x, y, z },
-			to = { x * much, y * much, z * much },
-			out = { -x * 0.03, -y * 0.03, -z * 0.03 },
-			into = { -x * 0.03, -y * 0.03, -z * 0.03 },
-			wide = { 0.22, 0.03 },
-			clear = { 0.1, 0.45 },
-			dots = 4,
-			runs = 0,
-			bright = 1.6,
-			shines = 0.5,
-		})
-	end
 	made.lamps = {
 		{ at = { 0, 0, -7.5 }, color = "warm", reach = 15, bright = 3, beats = true },
 		{ at = { 0, 0, 7.5 }, color = "core", reach = 10, bright = 2.5, beats = true },
