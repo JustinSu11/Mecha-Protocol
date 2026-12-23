@@ -68,6 +68,8 @@ def thigh(p):
     drum(p, HIP, 2.9, 4.3)
     # dark machinery core
     p.slab("Hardware", face(pt(0, -1.6), X, d, n), box(-2.3, 1.5, 2.3, L - 1.5, 0.6), 3.0, 0.25)
+    # its neck ends inside the knee: while the leg walks, the game pulls the two up to 1.4 studs apart
+    p.slab("Hardware", face(pt(0, -1.2), X, d, n), box(-2.9, L - 5.0, 2.9, L + 0.7, 0.3), 2.2, 0.2)
     for x in (-1.3, 0, 1.3):
         pipe(p, "Detail", [pt(2.0, -1.3, x), pt(6, -2.2, x), pt(L - 6, -2.2, x), pt(L - 2, -1.2, x)], 0.36, 8, 3)
     # front armor: three layers

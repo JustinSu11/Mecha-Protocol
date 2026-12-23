@@ -7,7 +7,7 @@ GRADE = "Salvage"
 MESHES = {
     "Detail.Fork": [("main", None)],
     "Primary": [("wheel", ("Primary",))],
-    "Secondary": [("wheel", ("Secondary",))],
+    "Secondary": [("wheel", ("Secondary",)), ("keepwheel", None)],
     "Accent": [("wheel", ("Accent",))],
     "Hardware": [("wheel", ("Hardware", "Gold"))],
     "Detail": [("wheel", ("Detail", "Ivory"))],
@@ -48,8 +48,9 @@ def block(q, ch, a, r0, r1, x0, x1, w0, w1, skew=0.0):
     q.loft(ch, FLAT, rings)
 
 
-def wheel(q):
-    lathe(q, "Hardware", [(-3.0, 8.2), (-3.5, 9.0), (-3.5, 9.9), (-2.9, 10.45), (2.9, 10.45), (3.5, 9.9), (3.5, 9.0), (3.0, 8.2)], 48)
+def wheel(q, whole):
+    """`whole` is what the game model keeps as it is: made coarser, the white rim let the tyre through in thin black slits."""
+    lathe(q, "Hardware", [(-2.6, 8.0), (-3.4, 9.1), (-3.5, 9.9), (-2.9, 10.45), (2.9, 10.45), (3.5, 9.9), (3.4, 9.1), (2.6, 8.0)], 48)
     for i in range(18):  # chunky tread, the two rows out of step
         a = TAU * i / 18
         block(q, "Hardware", a, 10.3, 11.2, -3.4, -0.25, 2.5, 1.9, 0.07)
@@ -57,7 +58,7 @@ def wheel(q):
     lathe(q, "Ivory", [(-2.6, 7.7), (-2.6, 8.35), (2.6, 8.35), (2.6, 7.7)], 36)  # the steel barrel
     for s in (1, -1):
         # the outer rim off a truck: white, dished, with a ring of new bolts
-        lathe(q, "Secondary", [(s * 2.4, 6.3), (s * 3.45, 7.3), (s * 3.75, 7.6), (s * 3.75, 8.5), (s * 3.3, 8.7), (s * 2.4, 8.4)], 36)
+        lathe(whole, "Secondary", [(s * 2.4, 6.3), (s * 3.75, 7.6), (s * 3.75, 8.7), (s * 3.2, 8.95), (s * 2.4, 8.4)], 32)
         for i in range(12):
             e, t = out(TAU * i / 12 + 0.13)
             q.bolt(frame(e * 8.0 + XV * s * 3.7, t, e * s), 0, 0, 0, 0.3, "Detail")
@@ -102,7 +103,7 @@ def build():
     look(b, **MAT)
     p = b.main
     marks = b.node("keep", soft=0)
-    wheel(b.node("wheel", (0, 0, 0)))
+    wheel(b.node("wheel", (0, 0, 0)), b.node("keepwheel", (0, 0, 0), soft=0))
     # ---- mount: a bare adapter plate on an orange block
     top = frame((0, 0, 11.05), (1, 0, 0), (0, 1, 0))
     adapter(p, top, 9.6, 9.0, 0.6, 1.3, 0.38, (4, 4))
