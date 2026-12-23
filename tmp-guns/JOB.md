@@ -12,7 +12,7 @@ The looks passed the review that Justin asked for on 2026-12-22, 23:30 UTC. This
 3. One daylight picture (ClockTime 14) of EACH part's `Full` model, seen like the middle picture in `look/<ID>.jpg`, filling most of the picture: `studio/<ID>.jpg`. The plain model from the same camera: `studio/<ID>-plain.jpg`.
 4. Push these pictures right away, before you go on.
 5. Play by day, and put the package's parts on test mechs. Take one picture of each part from about 40 studs with its effect running: `play/<ID>.jpg`. Shoot each gun once and hit something with each blade.
-6. Look for: a shot that starts beside the barrel or behind its tip, a part facing the wrong way, an effect in the wrong place, light that hides the shape, pieces that stay behind when the mech drives or turns, a jump in shape when the plain model takes over far away, dark slivers, red errors in the output.
+6. Look for: a shot that starts beside the barrel or behind its tip, a part facing the wrong way, an effect in the wrong place, light that hides the shape, a lamp that throws a hard colored spot on the block or the ground (name the part and how strong), pieces that stay behind when the mech drives or turns, a jump in shape when the plain model takes over far away, dark slivers, red errors in the output.
 7. Write one line for each part into `result-<number>.md`: ok, or what is wrong and where. Say which checks you did not do. Push, then take the next package.
 
 Push only to your own branch `tmp/guns-test-results`. Look at every picture yourself before you call a part ok.
