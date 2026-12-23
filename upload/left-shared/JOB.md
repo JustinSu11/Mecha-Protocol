@@ -2,7 +2,7 @@
 
 Justin answered "Yes, upload and swap in" on 2026-12-23 at 16:00 UTC, on the card "Upload the upright left-side weapons after you publish?" in the project thread "Remake all special weapons from scratch". That covers exactly this: 56 new models, 300 meshes, uploaded from this PC into the shared place and saved there, with a backup first. **Never publish, never restore a version, never "Download a Copy".**
 
-**Start only when the thread tells you that Justin has published and that the place is free.** One Studio window has the shared place open. If somebody else has it open, wait and say so.
+**Start now.** On 2026-12-23 at 17:00 UTC Justin chose "Sounds in first" on the card "Put the new sounds in before you publish the alpha?". That card said: "The upright left-side weapons can go into the same build." So this goes in before the publish, and the coordinator gave this thread the save turn. Version 369 is the state to fall back to: note it, change nothing about it. One Studio window has the shared place open. If somebody else has it open, wait and say so.
 
 ## Part 1: upload (10 to 15 minutes, saves nothing)
 1. Take our older upload plugins out of the Plugins folder. Unpack `left2.rbxmx.gz`, put `left2.rbxmx` in, open the shared place and wait for "every mesh is uploaded".
