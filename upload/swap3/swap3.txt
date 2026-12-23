@@ -1,0 +1,36 @@
+34 parts, 37 models, 202 meshes
+guns ForbiddenBlade
+guns JunkBlade
+guns JunkCannon
+guns JunkFlak
+guns JunkMachineGun
+guns MilitaryBlade
+guns MilitaryCannon
+guns MilitaryFlak
+guns MilitaryMachineGun
+guns RiotBlade
+guns RiotCannon
+guns RiotFlak
+guns RiotMachineGun
+guns SalvageBlade
+guns SalvageCannon
+guns SalvageFlak
+guns SalvageMachineGun
+guns SiegeBlade
+guns SiegeCannon
+guns SiegeFlak
+guns SiegeMachineGun
+guns StreetBlade
+guns StreetCannon
+guns StreetFlak
+guns StreetMachineGun
+movement SalvageWheel
+movement SiegeReverseLeg
+specials ForbiddenRepairBeam
+specials ForbiddenSeeker
+specials JunkDrone
+specials MilitaryDrone
+specials MilitaryMissile
+specials MilitarySeeker
+specials SiegeDrone
+NAMES = { "ForbiddenBlade", "JunkBlade", "JunkCannon", "JunkFlak", "JunkMachineGun", "MilitaryBlade", "MilitaryCannon", "MilitaryFlak", "MilitaryMachineGun", "RiotBlade", "RiotCannon", "RiotFlak", "RiotMachineGun", "SalvageBlade", "SalvageCannon", "SalvageFlak", "SalvageMachineGun", "SiegeBlade", "SiegeCannon", "SiegeFlak", "SiegeMachineGun", "StreetBlade", "StreetCannon", "StreetFlak", "StreetMachineGun", "SalvageWheel", "SiegeReverseLeg", "ForbiddenRepairBeam", "ForbiddenSeeker", "JunkDrone", "MilitaryDrone", "MilitaryMissile", "MilitarySeeker", "SiegeDrone" }
