@@ -477,7 +477,12 @@ function HangarMenu.create(
 		update = function(wanted: boolean, whilePiloting: boolean?)
 			local mech = mechs:FindFirstChild(tostring(player.UserId))
 			local piloting = mech ~= nil and mech:GetAttribute("Piloted") == true
-			local allowed = mech ~= nil and mech:GetAttribute("InMatch") ~= true and (whilePiloting or not piloting)
+			-- Nothing covers the fight that a spectator watches.
+			local isWatching = player:GetAttribute("Watching") ~= nil
+			local allowed = mech ~= nil
+				and mech:GetAttribute("InMatch") ~= true
+				and (whilePiloting or not piloting)
+				and not isWatching
 			-- The builder turns prompts off while it is open.
 			local free = allowed and ProximityPromptService.Enabled
 			-- A tucked window waits for the scene in front of it, which also turns prompts off.
