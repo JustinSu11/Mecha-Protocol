@@ -20,6 +20,12 @@ for _, list in
 	{
 		require("./CalmScenes"),
 		require("./RemakeScenes"),
+		require("./RemakeWheels"),
+		require("./RemakeTracks"),
+		require("./RemakePads"),
+		require("./RemakeThrusters"),
+		require("./RemakeStabilizers"),
+		require("./RemakeLegs"),
 		require("./RemakeGuns"),
 		require("./RemakeSpecials"),
 		require("./RemakeDefense"),

@@ -27,6 +27,17 @@ GLOW = "#7fd4ff"
 PLAIN = 9000
 
 
+def cold(point, _facing):
+    """The sight glass is deep blue, and the bell's lining goes from white deep inside to violet at its lip."""
+    if point.y > -4.5:
+        return (0.3, 0.2, 0.7) if -3.4 < point.y < -2.0 else (0.45, 0.4, 0.85)
+    deep = min(1, max(0, (point.y + 9.5) / 2.6))
+    return (0.45 + 0.55 * deep, 0.07 + 0.93 * deep**2, 0.4 + 0.6 * deep)
+
+
+SHADES = {"Glow": cold}
+
+
 def radial(a, r, y):
     """A point at an angle around the thrust axis."""
     return across(a)[0] * r + yv(y)

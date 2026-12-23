@@ -2,6 +2,7 @@
 its spokes and a still caliper that bites it. The axle is x, +x is the outer side, the mech is on top"""
 
 from kit.remake import *  # noqa: F403
+from kit.remake import linear
 
 GRADE = "Street"
 PAINTS = dict(
@@ -21,8 +22,21 @@ MESHES = {
     "Accent": [("*", ("Accent", "Gold", "Red"))],
     "Detail": [("*", ("Detail", "Ivory"))],
 }
-GLOW = "#ff8a4a"
+# The points give the glow its color, so the mesh itself is white.
+GLOW = "#ffffff"
 PLAIN = 9000
+
+
+def brake_heat(point, _facing):
+    """The swept face of the disc: orange in the middle, redder at the hub and the rim, a little uneven."""
+    r = math.hypot(point.y, point.z)
+    a = math.atan2(point.z, point.y)
+    n = noise.noise(Vector((math.cos(a) * 2.5, math.sin(a) * 2.5, r * 0.9)))
+    hot = min(1, max(0, 1.15 - abs(r - 4.35) * 0.4 + 0.5 * n))
+    return tuple(c + (h - c) * hot for c, h in zip(linear("#64140c"), linear("#ff6a26")))
+
+
+SHADES = {"Glow": brake_heat}
 
 
 def W(a, r, x=0):
@@ -151,7 +165,7 @@ def build():
     lathe(w, "Hardware", [(-0.42, 2.0), (-0.42, 5.6), (-0.25, 5.8), (0.25, 5.8), (0.42, 5.6), (0.42, 2.0)], 64)
     hot = b.node("disc", (0, 0, 0), None, 0)
     for s in (1, -1):
-        lathe(hot, "Glow", [(s * 0.4, 2.85), (s * 0.52, 2.9), (s * 0.52, 5.55), (s * 0.4, 5.6)], 64)
+        lathe(hot, "Glow", [(s * 0.4, 2.85), *((s * 0.52, r) for r in (2.9, 3.5, 4.1, 4.7, 5.2, 5.55)), (s * 0.4, 5.6)], 64)
         for i in range(15):
             for k in range(4):
                 a = TAU * i / 15 + k * 0.085

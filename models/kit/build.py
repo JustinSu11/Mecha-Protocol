@@ -17,6 +17,7 @@ from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from kit.fine import close_up  # noqa: E402
 from kit.grades import LOOKS  # noqa: E402
+from kit.remake import row  # noqa: E402
 
 VIEWS = {
     "quarter": ((1.0, 0.95, 0.55), False),
@@ -240,13 +241,18 @@ def without_bits(data):
     return made
 
 
-def thinner(objects, limit):
+def thinner(objects, limit, rows):
     """Takes the tiniest bits off, then points out of the meshes, until the whole model has about `limit` triangles. Small meshes
-    stay as they are."""
+    stay as they are. `rows` are the pieces of a belt as in remake.py, which have a plain link of their own."""
     for o in objects:
-        o.data = without_bits(o.data)
+        if o.name in rows:
+            paint = o.data.materials[0]
+            o.data = row(*rows[o.name])
+            o.data.materials.append(paint)
+        else:
+            o.data = without_bits(o.data)
     counts = {o: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objects}
-    big = {o: count for o, count in counts.items() if count > SMALL}
+    big = {o: count for o, count in counts.items() if count > SMALL and o.name not in rows}
     share = (limit - sum(counts.values()) + sum(big.values())) / max(1, sum(big.values()))
     for o, count in big.items() if share < 1 else ():
         bpy.context.view_layer.objects.active = o
@@ -344,7 +350,7 @@ def main():
         shadows(objects)
     if hasattr(module, "PLAIN"):
         # Every mech carries this one, so a crowd has to stay cheap. The whole model is the one for close up.
-        thinner(objects, module.PLAIN)
+        thinner(objects, module.PLAIN, getattr(part, "rows", {}))
         counts = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objects}
         print("KIT", name, "plain", sum(counts.values()), counts)
     export(out, "parts", name)

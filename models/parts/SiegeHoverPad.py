@@ -29,6 +29,16 @@ FAN_Z = -0.9
 CORNER = 7.55
 
 
+def charge(point, _facing):
+    """The coil burns white, the towers' crowns are bright and the ports in the walls are a calmer teal."""
+    if point.xy.length < 2:
+        return 1
+    return (0.9, 0.6, 0.65) if point.z > -0.2 else (0.55, 0.32, 0.36)
+
+
+SHADES = {"Glow": charge}
+
+
 def around(a, r, z=0.0):
     return Vector((math.cos(a) * r, math.sin(a) * r, z))
 

@@ -20,14 +20,21 @@ MESHES = {
     "Hardware": [("main", ("Hardware", "Detail"))],
     "Glow": [("main", ("Glow",))],
     "Hardware.Belt": [("link*", None)],
-    "Detail.Rod": [("rod", None)],
     "Detail.Roller0": [("roller0", None)],
     "Detail.Roller1": [("roller1", None)],
-    "Detail.Roller2": [("roller2", None)],
-    "Detail.Roller3": [("roller3", None)],
-    "Detail.Roller4": [("roller4", None)],
 }
-GLOW = "#ffa53c"
+GLOW = "#9a8a62"
+FIRE = [(0.6, 0.07, 0.01), (1, 0.38, 0.05), (1, 0.82, 0.34)]
+
+
+def lights(at):
+    # The fireboxes are hot at the bottom. Everything else is calm lamp light.
+    if abs(at.y) < 3 and at.z < 4.6 and abs(at.x) > 4:
+        return FIRE, 1.05 - (at.z - 0.3) / 4.6 + 0.5 * (flicker(at, 0.9) - 0.5)
+    return [(0.95, 0.42, 0.06), (1, 0.62, 0.18)], flicker(at, 0.5)
+
+
+SHADES = {"Glow": lit(GLOW, lights)}
 PLAIN = 9000
 
 # A low, flat belt: the fortress stands on top of it.
@@ -108,6 +115,14 @@ def link(q):
         )
         prism(q, "Hardware", s * 1.5, s * 2.5, [(-h + 0.3, -0.55), (h - 0.3, -0.55), (h - 0.1, -0.05), (-h + 0.1, -0.05)])
     cyl(q, "Detail", -5.2, 5.2, h, 0.0, 0.24, 8, 0.06)
+
+
+def plain_link(q):
+    h = PITCH / 2
+    slab(q, "Hardware", 4.9, [(-h + 0.08, -0.4), (h - 0.08, -0.4), (h - 0.14, 0.4), (-h + 0.14, 0.4)])
+    slab(q, "Hardware", 4.5, [(-0.55, 0.35), (0.35, 0.35), (0.15, 1.0), (-0.35, 1.0)])
+    for s in (-1, 1):
+        slab(q, "Detail", 0.3, [(-h + 0.1, -0.25), (h - 0.1, -0.25), (h - 0.2, 0.55), (-h + 0.2, 0.55)], s * 4.85)
 
 
 def end_wheel(q, teeth):
@@ -395,13 +410,14 @@ def roof(p, b):
 
 def build():
     b = Remake("SiegeTrack", (14, 48, 20), PAINTS, MESHES)
+    b.round = (1, 2)
     p = b.main
     running_gear(p, b)
     casemate(p, b, 8.6, 19.6, True)
     casemate(p, b, -19.6, -8.6, False)
     boiler(p, b)
     roof(p, b)
-    belt(b, LINKS, link)
+    belt(b, LINKS, link, plain_link)
     wheels = [("roller0", (0, -Y0, ZC), R), ("roller1", (0, Y0, ZC), R)]
     wheels += [(f"roller{2 + i}", (0, y, DRIVE_Z), DRIVE_R) for i, y in enumerate(DRIVE_YS)]
     end_wheel(b.node("roller0", wheels[0][1], soft=0), True)
@@ -414,6 +430,8 @@ def build():
     b.spots["belt"] = [LINKS, Y0, ZC, R]
     b.spots["wheels"] = [[name, r] for name, _, r in wheels]
     b.spots["crank"] = CRANK
+    # Its pins ahead of the axles, so that the piston points into the cylinder.
+    b.poses = {"rod": ((0, CRANK, 0), 0), **{name: ((0, 0, 0), -math.pi / 2) for name, _, _ in wheels[2:]}}
     b.shine = dict(
         Primary=(0.45, 0.4),
         Secondary=(0.5, 0.42),

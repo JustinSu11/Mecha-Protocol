@@ -3,6 +3,7 @@ curved scythes on its hub. The hub holds a heart of molten red wax that runs out
 is x, +x is the outer side, the mech is on top"""
 
 from kit.remake import *  # noqa: F403
+from kit.remake import linear
 
 GRADE = "Warlord"
 PAINTS = dict(
@@ -21,8 +22,25 @@ MESHES = {
     "Accent": [("*", ("Accent", "Gold"))],
     "Detail": [("*", ("Detail", "Hardware"))],
 }
-GLOW = "#e0182c"
+# The points give the glow its color, so the mesh itself is white.
+GLOW = "#ffffff"
 PLAIN = 9000
+
+
+def molten_wax(point, _facing):
+    """Red wax: a swirl in the heart, and brighter lumps that run down the spokes and the blades."""
+    r = math.hypot(point.y, point.z)
+    a = math.atan2(point.z, point.y)
+    if r < 2.45:
+        hot = 0.5 + 0.5 * math.sin(a * 3 + 4 * math.log(r + 0.5)) * min(1, r) + 0.35 * max(0, 1 - r / 1.6)
+    else:
+        hot = max(0, math.sin(r * 2.2 + a * 1.3)) ** 2
+    hot = min(1, max(0, hot))
+    low, high = linear("#720a18"), linear("#ff3c38")
+    return tuple(c + (h - c) * hot for c, h in zip(low, high))
+
+
+SHADES = {"Glow": molten_wax}
 SPOKES = 8
 
 
@@ -145,7 +163,7 @@ def hub(w, wax):
         for i in range(16):
             dome(w, "Gold", W(TAU * i / 16, 2.93, s * 3.12), (s, 0, 0), 0.19, 8)
         # the heart behind the rosette
-        spun(wax, "Glow", (s * 2.2, 0, 0), (s * 3.05, 0, 0), [(0, 2.3), (0.6, 2.25), (0.85, 1.7), (1, 0.5)], 48)
+        spun(wax, "Glow", (s * 2.2, 0, 0), (s * 3.05, 0, 0), [(0, 2.3), (0.6, 2.25), (0.75, 2.0), (0.85, 1.7), (0.93, 1.1), (1, 0.5)], 48)
         # the rosette: eight curled tongues of bronze that meet at a boss
         for i in range(8):
             a = TAU * i / 8 + 0.2
