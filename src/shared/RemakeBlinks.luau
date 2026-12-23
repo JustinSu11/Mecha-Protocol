@@ -659,7 +659,7 @@ local function riftJumper(): ShowpieceKit.Scene
 			runs = 0,
 			bright = 2,
 			shines = 0.6,
-			isOut = function(now)
+			isOut = function(now: number)
 				return (now * 0.9 + k * 0.37) % 1 < 0.3
 			end,
 		})
@@ -723,7 +723,7 @@ local function vanishingPoint(): ShowpieceKit.Scene
 					runs = 0,
 					bright = 1.6,
 					shines = 0.7,
-					isOut = function(now)
+					isOut = function(now: number)
 						return (now * 0.55 - ring / 3) % 1 < 0.3
 					end,
 					light = i % 2 == 0,

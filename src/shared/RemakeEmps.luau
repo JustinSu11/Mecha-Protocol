@@ -971,7 +971,7 @@ local function deadAir(): ShowpieceKit.Scene
 			runs = 0,
 			bright = 2,
 			shines = 0.6,
-			isOut = function(now)
+			isOut = function(now: number)
 				return (now * 1.5 + i / 3) % 1 < 0.35
 			end,
 		})
@@ -1084,7 +1084,7 @@ local function hush(): ShowpieceKit.Scene
 				runs = 0,
 				bright = 1.8,
 				shines = 0.6,
-				isOut = function(now)
+				isOut = function(now: number)
 					return (now / 4 - col / 3 - row / 12) % 1 < 0.75
 				end,
 			})

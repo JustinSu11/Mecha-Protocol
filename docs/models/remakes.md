@@ -34,4 +34,6 @@ Each has 6 meshes. The [Studio notes on the parts made from scratch](from-scratc
 - The edges of the burnt tiles are copper and don't glow, because the glow is one mesh that stands still.
 - While the tiles of the Solar Flare circle, they pass up to about a stud in front of the faces of its block.
 
+The [ram plates, shields, EMP and blink parts](remakes-defense.md) have a page of their own.
+
 **Not done:** nobody has seen them in Studio. How strong the light is by day, the look on a phone, and the frame rate with 32 mechs have to be judged there.
