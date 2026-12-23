@@ -3,6 +3,7 @@
 local RunService = game:GetService("RunService")
 local LiftSites = require(script.Parent.LiftSites)
 local Lifts = require(script.Parent.Lifts)
+local ReadyCheck = require(script.Parent.ReadyCheck)
 local SpawnPlan = require(script.Parent.SpawnPlan)
 
 -- Seconds the last part of the ride takes, up into the arena. The arrivals in src/client/LookShows.luau end within it.
@@ -79,6 +80,13 @@ function Launch.isAboard(airlock: Model, model: Model): boolean
 	local source = part(airlock, "Platform")
 	local pos = home(source):PointToObjectSpace(model:GetPivot().Position)
 	return math.abs(pos.X) <= source.Size.X / 2 and math.abs(pos.Z) <= source.Size.Z / 2 and pos.Y >= 0 and pos.Y <= 147
+end
+
+-- Whether a mech stands in front of the airlock, such as when the first one inside blocks the way.
+function Launch.isAtDoor(airlock: Model, model: Model): boolean
+	local door = part(airlock, "HangarDoor")
+	local pos = home(door):PointToObjectSpace(model:GetPivot().Position)
+	return ReadyCheck.isAtDoor(pos.X, pos.Z, door.Size.X)
 end
 
 -- Called only in an empty arena, after the previous roster has been returned.

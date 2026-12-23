@@ -52,7 +52,7 @@ export type State = {
 	needed: number,
 	alive: number,
 	isReady: boolean,
-	-- Whether they stand in an airlock that another squad was in first.
+	-- Whether they stand in an airlock that another squad was in first, or at its door.
 	airlockTaken: boolean?,
 	-- The highest Power allowed here, if the player's mech is above it. 0 otherwise.
 	powerLimit: number,
