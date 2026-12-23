@@ -627,6 +627,180 @@ function scenes.forge3()
 	skip(CREAM, face("Montserrat", "SemiBold"))
 end
 
+
+-- ==================== every set has its own world: Event Horizon
+-- Pictures that were painted for this test. They lie in Studio's own content folder while it runs, so nothing gets uploaded.
+local OWN = "rbxasset://crate-film/"
+local VIOLET, LILAC, ROSE, HONEY = hex("#7A3CFF"), hex("#CDB6FF"), hex("#FF5FB0"), hex("#FFC987")
+local FAR = V(0, 40000, 0)
+-- A picture that stands in the world, as wide and high as it says in studs, and shines by itself.
+local function panel(frame, wide, high, image, color, clear, bright, turn)
+	local wall = block(V(wide, high, 0.2), frame, WHITE, Enum.Material.SmoothPlastic, 1)
+	local surface = make("SurfaceGui", { Face = Enum.NormalId.Back, LightInfluence = 0, Brightness = bright or 1, MaxDistance = 1e6, SizingMode = Enum.SurfaceGuiSizingMode.FixedSize, CanvasSize = Vector2.new(2048, 2048 * high / wide), ClipsDescendants = false }, wall)
+	return make("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = OWN .. image, ImageColor3 = color, ImageTransparency = clear or 0, Rotation = turn or 0 }, surface)
+end
+local function space()
+	for _, name in { "YardSky", "YardAir", "YardGrade" } do
+		local old = Lighting:FindFirstChild(name)
+		if old then
+			old:Destroy()
+		end
+	end
+	local clouds = workspace.Terrain:FindFirstChild("YardClouds")
+	if clouds then
+		clouds.Enabled = false
+	end
+	set(Lighting, "ClockTime", 6.75)
+	set(Lighting, "GeographicLatitude", 0)
+	set(Lighting, "Ambient", hex("#2B2348"))
+	set(Lighting, "OutdoorAmbient", hex("#3A2F63"))
+	set(Lighting, "Brightness", 5)
+	set(Lighting, "ColorShift_Top", hex("#FFB27A"))
+	set(Lighting, "ExposureCompensation", 0)
+	set(Lighting, "EnvironmentSpecularScale", 1)
+	set(Lighting, "EnvironmentDiffuseScale", 0.6)
+	-- The light comes from the hole, so the hole hangs where the sun stands.
+	local sun = Lighting:GetSunDirection()
+	local way = flat(sun)
+	local _, turn = CFrame.lookAlong(V(0, 0, 0), way):ToOrientation()
+	local sides = {}
+	for _, side in { "Bk", "Dn", "Ft", "Lf", "Rt", "Up" } do
+		sides["Skybox" .. side] = `{OWN}sky-{side}.png`
+	end
+	sides.Name, sides.StarCount, sides.CelestialBodiesShown = "FilmFx", 0, false
+	local own = make("Sky", sides, Lighting)
+	pcall(function()
+		own.SkyboxOrientation = V(0, math.deg(turn), 0)
+	end)
+	print("STILL sun", sun, "turn", math.deg(turn))
+	return CFrame.lookAlong(FAR, way)
+end
+-- The black hole, `far` studs away. `right` and `up` say where its middle is, in parts of that distance.
+local function hole(view, far, right, up, wide, bright)
+	local at = (view * CF(right * far, up * far, -far)).Position
+	local frame = CFrame.lookAt(at, view.Position)
+	-- Its picture faces the camera: the back of the wall is what the camera sees.
+	frame *= A(0, math.pi, 0)
+	panel(frame * CF(0, 0, -30), wide * 0.95, wide * 0.95, "glow.png", VIOLET, 0.35, 1)
+	panel(frame * CF(0, 0, -20), wide * 0.55, wide * 0.55, "glow.png", ROSE, 0.45, 1)
+	panel(frame, wide, wide / 2, "hole.png", WHITE, 0, bright or 1.5)
+	panel(frame * CF(-wide * 0.1, -wide * 0.035, 20), wide * 0.9, wide * 0.45, "flare.png", HONEY, 0.15, 2, -13)
+	return at, frame
+end
+local function gas(at, size, color, clear, turn)
+	local _, holder = spot(at)
+	local it = make("ParticleEmitter", {
+		Texture = OWN .. "wisps.png", FlipbookLayout = Enum.ParticleFlipbookLayout.Grid2x2, FlipbookMode = Enum.ParticleFlipbookMode.Random, FlipbookFramerate = NumberRange.new(0), FlipbookStartRandom = true,
+		Rate = 0, Lifetime = NumberRange.new(60), Speed = NumberRange.new(0), Size = NumberSequence.new(size), Color = ColorSequence.new(color), Transparency = NumberSequence.new(clear),
+		Rotation = NumberRange.new(turn or random:NextNumber(0, 360)), LightEmission = 0.8, LightInfluence = 0, LockedToPart = true,
+	}, holder)
+	it:Emit(1)
+end
+local function trail(a, b, wide, color, clear, bend)
+	local from, to = spot(a), spot(b)
+	local out = CFrame.lookAt(a, b) * A(0, math.pi / 2, 0)
+	from.WorldCFrame, to.WorldCFrame = out, CF(b) * out.Rotation * A(0, 0, bend or 0)
+	make("Beam", {
+		Attachment0 = from, Attachment1 = to, Width0 = wide * 0.3, Width1 = wide, Texture = OWN .. "streak.png", TextureMode = Enum.TextureMode.Stretch, TextureLength = 1, TextureSpeed = 0,
+		Color = ColorSequence.new(color), Transparency = NumberSequence.new(clear), LightEmission = 1, LightInfluence = 0, FaceCamera = true, Segments = 30,
+		CurveSize0 = if bend then (a - b).Magnitude * 0.3 else 0, CurveSize1 = if bend then (a - b).Magnitude * 0.3 else 0,
+	}, from.Parent)
+end
+local function dots3(view, count, wide, near, far)
+	for i = 1, count do
+		local deep = near + random:NextNumber() ^ 1.6 * (far - near)
+		local at = (view * CF(random:NextNumber(-wide, wide) * deep, random:NextNumber(-wide, wide) * 0.6 * deep, -deep)).Position
+		local size = deep * random:NextNumber(0.002, 0.008)
+		sprite(at, size * 3, OWN .. "glow.png", if i % 4 == 0 then HONEY elseif i % 4 == 1 then ROSE else LILAC, 0)
+	end
+end
+local PIECES = { "MilitaryCannon", "ColossusFlakFull", "WarlordCannonFull", "RiotFlak", "SiegeCannon", "RiotBlade", "JunkFist", "MilitaryMachineGun", "SiegeFlak" }
+-- What is left of other mechs, on its way into the hole.
+local function wrecks(view, target, list)
+	for i, it in list do
+		local at = view * CF(it[1], it[2], -it[3]) * A(it[4], it[5], it[6])
+		local ok, body = pcall(PartBlock.create, PIECES[(i - 1) % #PIECES + 1], 1, at)
+		if ok and body then
+			body.Anchored = true
+			body.Parent = folder
+			for _, piece in body:GetDescendants() do
+				if piece:IsA("BasePart") and piece.Transparency < 1 then
+					piece.CastShadow = false
+					piece.Color = piece.Color:Lerp(hex("#151022"), 0.55)
+				end
+			end
+			trail(at.Position, at.Position + (target - at.Position).Unit * it[3] * 0.9, 9, if i % 2 == 0 then ROSE else HONEY, 0.35)
+		else
+			print("STILL no part", PIECES[(i - 1) % #PIECES + 1], body)
+		end
+	end
+end
+local function rubble(view, target, count, near, far, keepOut)
+	for i = 1, count do
+		local deep = near + random:NextNumber() ^ 1.4 * (far - near)
+		local x, y = random:NextNumber(-1, 1), random:NextNumber(-0.62, 0.62)
+		if not keepOut or math.abs(x) > keepOut or math.abs(y) > keepOut * 0.7 or deep > 140 then
+			local at = (view * CF(x * deep, y * deep, -deep)).Position
+			local it = scrap(at, deep * random:NextNumber(0.012, 0.05), 0)
+			it.Color = it.Color:Lerp(hex("#241B38"), 0.6)
+			if i % 5 == 0 then
+				trail(at, at + (target - at).Unit * deep * 0.5, deep * 0.02, if i % 2 == 0 then LILAC else HONEY, 0.4)
+			end
+		end
+	end
+end
+
+function scenes.world1()
+	local view = space()
+	lens(0.55, 40, 1.25, nil, 0.12, 66, 60, hex("#FFF7FF"), 0.14, 0.12)
+	local target = hole(view, 1400, 0.17, 0.13, 2040, 1.5)
+	local at = (view * CF(-5, -3, -60)).Position
+	local own = weapon(CFrame.lookAlong(at, (view.LookVector * -0.62 + view.RightVector * -1 + V(0, -0.2, 0)).Unit) * A(0, 0, rad(-10)))
+	print("STILL weapon", own:GetExtentsSize())
+	wrecks(view, target, {
+		{ 74, -34, 120, 0.4, 1.2, 0.5 }, { -92, 48, 170, 2.1, 0.4, 0.9 }, { 30, 64, 210, 0.3, 2.4, 0.2 }, { 120, 30, 250, 1.4, 0.2, 2.2 },
+		{ -150, -40, 260, 0.6, 2.8, 1.1 }, { 60, -90, 270, 2.6, 1.9, 0.4 }, { -40, 110, 330, 1.1, 0.7, 2.4 }, { 190, -60, 380, 0.2, 1.4, 1.7 },
+	})
+	rubble(view, target, 190, 46, 520, 0.42)
+	for i = 1, 16 do
+		local deep = random:NextNumber(150, 620)
+		gas((view * CF(random:NextNumber(-0.8, 0.8) * deep, random:NextNumber(-0.55, 0.3) * deep, -deep)).Position, deep * random:NextNumber(0.4, 0.9), if i % 3 == 0 then ROSE else VIOLET, random:NextNumber(0.55, 0.8))
+	end
+	dots3(view, 150, 0.8, 40, 400)
+	-- Light: a cool key from the front, the hole's own gold from behind, and violet from below.
+	for _, side in { { V(-26, 24, -34), hex("#EAF0FF"), 4 }, { V(14, 10, -30), hex("#BFA8FF"), 3 }, { V(20, 16, -84), HONEY, 14 }, { V(-24, 12, -88), ROSE, 12 }, { V(-6, -26, -56), VIOLET, 8 } } do
+		light((view * CF(side[1])).Position, side[2], side[3], 60)
+	end
+	look(view.Position, (view * CF(0, 0, -100)).Position, 46, rad(0))
+	fade(rect(0, 640, 1920, 440, hex("#07040F"), 0, 0, 1), 1, 0.25, 90)
+	local line = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(960, 968), Size = UDim2.fromOffset(1500, 300), BackgroundTransparency = 1, Image = OWN .. "flare.png", ImageColor3 = hex("#FF8A9A"), ZIndex = 3 }, page)
+	line.ImageTransparency = 0.25
+	words("F O R B I D D E N", 960, 802, 28, hex("#FF6B6B"), face("Montserrat", "Bold"), 4, 0, "Center")
+	big(words("N U L L   L A N C E", 960, 842, 100, WHITE, face("Montserrat", "Light"), 4, 0, "Center"), 104)
+	words("EVENT HORIZON", 960, 992, 24, LILAC, face("Montserrat", "SemiBold"), 4, 0, "Center")
+	skip(CREAM, face("Montserrat", "SemiBold"))
+end
+-- Before it: only its outline in front of the light.
+function scenes.world2()
+	local view = space()
+	lens(0.6, 44, 1.2, nil, nil, nil, nil, hex("#FFF7FF"), 0.16, 0.12)
+	local target = hole(view, 1300, 0, 0.05, 2040, 1.6)
+	local at = (view * CF(-16, -8, -150)).Position
+	weapon(CFrame.lookAlong(at, (view.RightVector * -1 + V(0, -0.23, 0)).Unit) * A(0, 0, 0), true)
+	rubble(view, target, 220, 40, 700, 0.3)
+	wrecks(view, target, {
+		{ 58, 26, 110, 0.4, 1.2, 0.5 }, { -80, 40, 150, 2.1, 0.4, 0.9 }, { 96, -44, 170, 0.3, 2.4, 0.2 }, { -70, -40, 120, 1.4, 0.2, 2.2 },
+		{ -190, 20, 300, 0.6, 2.8, 1.1 }, { 150, 90, 300, 2.6, 1.9, 0.4 },
+	})
+	for i = 1, 14 do
+		local deep = random:NextNumber(200, 700)
+		gas((view * CF(random:NextNumber(-0.9, 0.9) * deep, random:NextNumber(-0.6, -0.1) * deep, -deep)).Position, deep * random:NextNumber(0.4, 1), if i % 3 == 0 then ROSE else VIOLET, random:NextNumber(0.5, 0.8))
+	end
+	dots3(view, 130, 0.9, 30, 500)
+	look(view.Position, (view * CF(0, 0, -100)).Position, 56, rad(0))
+	skip(CREAM, face("Montserrat", "SemiBold"))
+end
+
 -- ---------- run
 local function clear()
 	step = nil
