@@ -7,6 +7,7 @@ from kit.tiers import *  # noqa: F403
 """Tier 5, Military: clean factory steel. Olive faceted plates with exact gaps over dark machinery, rows of flush bolts,
 quick latches, lifting eyes, bone white stencils, ribbed box covers. Reuse for any part type. Run after base.py."""
 COL = dict(Primary="#6f7a4e", Secondary="#454d35", Accent="#d8d2bd", Hardware="#1b1d1c", Detail="#8b8f8c")
+LOOK = dict(Primary=(0.3, 0.5), Secondary=(0.3, 0.55), Accent=(0.1, 0.5), Detail=(0.85, 0.35), Hardware=(0.65, 0.45))
 V = lambda x, y, z: Vector((x, y, z))
 
 

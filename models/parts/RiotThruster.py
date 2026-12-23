@@ -1,173 +1,138 @@
-"""Riot thruster, "Sprint Burner". A valveless pulse jet: one long pipe bent into a U that glows from its own heat, on a riot
-truck's armored cradle. The long leg ends in a great flared mouth, the short one is the intake. The mech is at +y, the flame goes
-to -y"""
+"""Riot thruster. Four hinged shield plates round the engine, mesh cages between them, a ram hoop guards the nozzle. The mech is at +y, the flame goes to -y."""
 
-from kit.remake import *  # noqa: F403
+from kit.tier_riot import *  # noqa: F403
 
 GRADE = "Riot"
-PAINTS = dict(
-    Primary="#24489a",
-    Secondary="#d9dde2",
-    Accent="#f0b41e",
-    Hardware="#1d1d22",
-    Detail="#a9adb6",
-    Copper="#b86a42",
-    Red="#d0261f",
-    Gold="#f0b41e",
-    Ivory="#efe8d6",
-)
-MESHES = {
-    "Primary": [("*", ("Primary",))],
-    "Secondary": [("*", ("Secondary", "Ivory"))],
-    "Accent": [("*", ("Accent", "Red", "Copper", "Gold"))],
-    "Hardware": [("*", ("Hardware",))],
-    "Detail": [("*", ("Detail",))],
-    "Glow": [("*", ("Glow",))],
-}
-GLOW = "#ff7a5a"
-PLAIN = 9000
-LOW, HIGH = -0.6, 3.5  # the middle of the long leg and of the short one
-BEND = 4.8  # where the pipe turns round
+MESHES = meshes()
+MESHES.pop("Glow")
 
 
-def heat(point, _facing):
-    """Pale yellow in the combustion chamber, orange round the bend, dark cherry toward both mouths. Soft patches, as hot steel has."""
-    far = math.dist((point.y, point.z), (3.2, HIGH))
-    if point.y < -6 and point.z < 2.5:  # the lining of the mouth: white-hot deep inside
-        hot = min(1, max(0, (point.y + 10) / 3.6))
-        return (0.32 + 0.68 * hot, 0.03 + 0.92 * hot**1.7, 0.07 + 0.65 * hot**3)
-    cool = min(1, max(0, far / 9 + 0.22 * (flicker(point, 0.7) - 0.5)))
-    return (1 - 0.6 * cool, max(0.06, 0.9 - 1.25 * cool), max(0.08, 0.55 - 1.3 * cool))
-
-
-SHADES = {"Glow": heat}
-
-
-def way():
-    """The middle of the pipe, from the intake's mouth round the bend to the exhaust, with its radius at each point."""
-    mid, turn = (LOW + HIGH) / 2, (HIGH - LOW) / 2
-    pts = [(y, HIGH, r) for y, r in ((-4.6, 1.75), (-4.1, 1.35), (-3.0, 1.15), (-1.2, 1.3), (0.2, 2.0), (1.0, 2.25), (3.0, 2.3))]
-    pts += [(BEND, HIGH, 2.05)]
-    for i in range(1, 12):
-        a = math.pi * i / 12
-        pts.append((BEND + math.sin(a) * turn, mid + math.cos(a) * turn, 2.0 - 0.3 * math.sin(a / 2)))
-    pts += [(y, LOW, r) for y, r in ((BEND, 1.6), (2.0, 1.65), (-1.5, 1.85), (-4.5, 2.1), (-6.4, 2.45))]
-    return [(Vector((0, y, z)), r) for y, z, r in pts]
-
-
-def sleeve(q, ch, pts, grow=0.0):
-    """The pipe through a run of points of `way`, a little thicker by `grow`."""
-    rings = []
-    for i, (c, r) in enumerate(pts):
-        t = (pts[min(i + 1, len(pts) - 1)][0] - pts[max(i - 1, 0)][0]).normalized()
-        u = Vector((1, 0, 0))
-        v = t.cross(u)
-        rings.append([tuple(c + (u * math.cos(TAU * k / 28) + v * math.sin(TAU * k / 28)) * (r + grow)) for k in range(28)])
-    q.loft(ch, FLAT, rings)
-
-
-def collar(p, ch, y, z, r, long=0.5, grow=0.3):
-    hoop(p, ch, y - long / 2, y + long / 2, r - 0.1, r + grow, 0.08, 32, Matrix.Translation((0, 0, z)))
+# How many triangles the model has that every mech carries.
+PLAIN = 11000
 
 
 def build():
-    b = Remake("RiotThruster", (12, 20, 12), PAINTS, MESHES)
+    # Tier 4 Riot thruster: four hinged shield plates round the engine, mesh cages and pipes between them, a tube ram hoop guarding the nozzle
+    b = Remake("RiotThruster", (12, 20, 12), COL, MESHES)
+    look(b, **LOOK)
     p = b.main
-    path = way()
+    E = lambda a: (Vector((math.cos(a), 0, math.sin(a))), Vector((-math.sin(a), 0, math.cos(a))))
 
-    # The pipe: the chamber and the bend are bare hot steel that glows, the two thin ends are plated
-    g = b.node("hot", (0, 0, 0))
-    sleeve(g, "Glow", path[4:23])
-    sleeve(p, "Detail", path[:5])
-    sleeve(p, "Detail", path[22:])
-    # cooling fins round the chamber, flanges with bolts where the pieces meet, and clamps round the bend
-    for y in (0.9, 1.65, 2.4, 3.15, 3.9):
-        collar(p, "Hardware", y, HIGH, 2.3, 0.24, 0.3)
-    for y, z, r in ((0.2, HIGH, 2.0), (4.75, HIGH, 2.1), (4.75, LOW, 1.65), (-1.5, LOW, 1.85)):
-        collar(p, "Detail", y, z, r, 0.55, 0.4)
-        for i in range(8):
-            a = TAU * i / 8 + 0.2
-            at = Vector((math.cos(a) * (r + 0.22), y - 0.28, z + math.sin(a) * (r + 0.22)))
-            p.bolt(face(at, (1, 0, 0), (0, 0, 1), (0, -1, 0)), 0, 0, 0, 0.17)
-    for i in (13, 17):
-        c, r = path[i]
-        t = (path[i + 1][0] - path[i - 1][0]).normalized()
-        spun(p, "Hardware", c - t * 0.25, c + t * 0.25, [(0, r + 0.1), (0.2, r + 0.28), (0.8, r + 0.28), (1, r + 0.1)], 32)
-    for y, r in ((2.6, 1.65), (0.6, 1.72), (-3.0, 1.98), (-4.6, 2.12)):
-        collar(p, "Copper", y, LOW, r, 0.4, 0.14)
-    # the intake's flared mouth, hollow and dark inside
-    hoop(p, "Secondary", -4.95, -4.45, 1.45, 2.05, 0.16, 32, Matrix.Translation((0, 0, HIGH)))
-    spun(p, "Hardware", (0, -4.6, HIGH), (0, -4.0, HIGH), [(0, 1.45), (1, 1.1)], 24)
-    spun(p, "Accent", (0, -4.3, HIGH), (0, -5.3, HIGH), [(0, 0.5), (0.6, 0.4), (1, 0.1)], 16)
+    # ---- square mount plate at the front, warning edge on all four sides, rows of hex bolts
+    def plate(ch, s, y0, y1, c):
+        o = [(-s + c, -s), (s - c, -s), (s, -s + c), (s, s - c), (s - c, s), (-s + c, s), (-s, s - c), (-s, -s + c)]
+        p.loft(ch, F, [[(x, y0, z) for x, z in o], [(x, y1, z) for x, z in o]], True)
 
-    # The exhaust mouth, the widest thing by far: a long flared bell with ribs, two stiffening rings and a striped white lip
-    low = Matrix.Translation((0, 0, LOW))
-    outer = [(-6.0, 2.5), (-7.0, 2.95), (-8.0, 3.75), (-8.9, 4.6), (-9.7, 5.15)]
-    tube(p, "Detail", outer + [(-9.75, 4.85)] + [(y, r - 0.35) for y, r in reversed(outer[:-1])] + [(-6.0, 2.1)], 48, low)
-    hoop(p, "Hardware", -6.35, -5.75, 2.3, 3.05, 0.12, 40, low)
-    hoop(p, "Primary", -8.1, -7.55, 3.2, 3.9, 0.12, 48, low)
-    hoop(p, "Secondary", -10.0, -9.4, 4.8, 5.45, 0.14, 48, low)
-    off = Vector((0, 0, LOW))
-    for i in range(12):
-        a = TAU * i / 12 + 0.26
-        e, t = across(a)
-        p.horn("Copper", [e * (r + 0.03) + yv(y) + off for y, r in outer], [0.12, 0.17, 0.2, 0.17, 0.12], 6)
-        e, t = across(a + 0.26)
-        p.slab("Accent" if i % 2 else "Red", face(e * 5.42 + yv(-9.7) + off, t, yv(1), e), box(-0.6, -0.26, 0.6, 0.26, 0.08), 0.16, 0.03)
-    q = b.node("liner")
-    tube(q, "Glow", [(y, r - 0.55) for y, r in outer[:-1]] + [(y, r - 0.63) for y, r in reversed(outer[:-1])], 40, low)
-    spun(p, "Hardware", (0, -5.6, LOW), (0, -6.3, LOW), [(0, 2.1), (1, 1.6)], 24)
-    for i in range(3):
-        e, t = across(TAU * i / 3 + 0.5)
-        p.horn("Hardware", [e * 0.3 + yv(-7.0) + off, e * 2.6 + yv(-6.7) + off], [0.24, 0.24], 6)
-    spun(p, "Copper", (0, -6.3, LOW), (0, -7.6, LOW), [(0, 0.8), (0.5, 0.6), (1, 0.12)], 16)
-
-    # The mount: a navy plate against the mech with a steel boss, and a riot truck's armored cradle under and beside the pipes
-    p.slab("Primary", frame((0, 9.4, 0.8), (1, 0, 0), (0, 0, 1)), box(-3.8, -4.4, 3.8, 4.4, 1.3), 0.7, 0.15, True)
-    p.slab("Hardware", frame((0, 8.8, 0.8), (1, 0, 0), (0, 0, 1)), box(-2.6, -3.2, 2.6, 3.2, 0.9), 0.55, 0.1, True)
-    for x in (-3.1, 3.1):
-        for z in (-2.5, 4.1):
-            p.bolt(face((x, 9.05, z), (1, 0, 0), (0, 0, 1), (0, -1, 0)), 0, 0, 0, 0.36)
-    for s in (-1, 1):
-        side = face((s * 3.05, 0, 0), (0, s, 0), (0, 0, 1), (s, 0, 0))
-        S = lambda pts: [(s * y, z) for y, z in pts]
-        p.slab(
-            "Primary", side, S([(-3.2, -2.5), (6.6, -3.0), (8.9, -2.0), (8.9, -0.2), (4.0, -0.5), (-2.2, -0.6), (-3.6, -1.4)]), 0.5, 0.14
-        )
-        p.slab("Secondary", side @ Matrix.Translation((0, 0, 0.45)), S([(-2.6, -1.9), (5.8, -2.3), (5.8, -1.6), (-2.6, -1.2)]), 0.16, 0.05)
-        stripes(p, side @ Matrix.Translation((s * 0.6, -0.9, 0.55)), 3.4, 0.7, 6)
-        for y in (-2.8, 3.6, 6.2, 8.3):
-            p.bolt(side, s * y, -2.3, 0.5, 0.24)
-        label(p, side @ Matrix.Translation((s * 6.6, -1.3, 0.45)), 2.0, 1.4, "Secondary", 3, 4)
-        # struts that hold both legs of the pipe
-        for y in (-2.0, 2.6):
-            pipe(p, "Hardware", [(s * 3.1, y, -0.9), (s * 2.4, y, 0.8), (s * 2.0, y, 2.6)], 0.3, 8, 4)
-        pipe(p, "Detail", [(s * 3.3, 8.8, 3.6), (s * 3.2, 4.0, 3.4), (s * 2.6, 0.2, 3.5)], 0.3, 10, 4)
-        # the fuel bottle and its braided line into the chamber
-        a, c = Vector((s * 3.9, 7.6, 1.9)), Vector((s * 3.9, 3.0, 1.9))
-        spun(p, "Red" if s > 0 else "Primary", a, c, [(0, 0.5), (0.08, 0.95), (0.9, 0.95), (1, 0.45)], 20)
-        for y in (6.6, 4.2):
-            spun(p, "Secondary", (s * 3.9, y + 0.22, 1.9), (s * 3.9, y - 0.22, 1.9), [(0, 1.0), (0.2, 1.08), (0.8, 1.08), (1, 1.0)], 20)
-        braid(p, [c, c + Vector((0, -1.0, 0.2)), Vector((s * 3.4, 1.2, 3.0)), Vector((s * 2.3, 0.55, 3.6))], 0.2, "Accent", "Hardware")
-    p.slab("Primary", face((0, 2.2, -3.05), (1, 0, 0), (0, 1, 0), (0, 0, -1)), box(-2.8, -4.6, 2.8, 6.4, 0.9), 0.45, 0.12)
-    p.vent(face((0, 1.2, -3.5), (1, 0, 0), (0, 1, 0), (0, 0, -1)), 3.0, 4.0, 6)
-    # a gauge and a spark plug on top of the chamber, and the blue and red lamps of the truck
-    pipe(p, "Detail", [(0, 2.8, HIGH + 2.2), (0, 2.8, 6.0)], 0.3, 8, 1)
-    spun(p, "Secondary", (0, 2.8, 5.85), (0, 2.8, 6.0), [(0, 0.5), (1, 0.3)], 8)
-    gauge(p, face((0, -0.7, 5.0), (1, 0, 0), (0, 0.6, 0.8), (0, -0.8, 0.6)), 0.9, "Accent")
-    for s, ch in ((-1, "Primary"), (1, "Red")):
-        spun(p, "Hardware", (s * 2.6, 8.4, 4.6), (s * 2.6, 8.4, 5.2), [(0, 0.9), (1, 0.8)], 12)
-        spun(p, ch, (s * 2.6, 8.4, 5.2), (s * 2.6, 8.4, 6.0), [(0, 0.65), (0.6, 0.55), (1, 0.15)], 16)
-
-    b.spots["way"] = [list(c) + [r] for c, r in path]
-    b.shine = dict(
-        Primary=(0.4, 0.36),
-        Secondary=(0.45, 0.4),
-        Accent=(0.35, 0.4),
-        Detail=(0.9, 0.3),
-        Copper=(0.95, 0.3),
-        Red=(0.45, 0.3),
+    plate("Primary", 5.2, 8.6, 10.0, 1.1)
+    plate("Hardware", 4.5, 7.9, 8.7, 0.9)
+    for k in range(4):
+        e, t = E(k * math.pi / 2)
+        edge(p, face(e * 5.22 + Vector((0, 9.3, 0)), t, Y, e), 7.8, 1.0, 0.02)
+        fr = face(Vector((0, 8.6, 0)), X, Z, (0, -1, 0))
+        hexrow(p, fr, (4.5 * e.x - 2.7 * t.x, 4.5 * e.z - 2.7 * t.z), (4.5 * e.x + 2.7 * t.x, 4.5 * e.z + 2.7 * t.z), 4, 0.02, 0.3)
+    # ---- engine body: dark, stepped, with steel bands and bolt rings
+    tube(
+        p,
+        "Hardware",
+        [(-3.0, 1.5), (-3.0, 3.5), (-2.2, 3.5), (-1.9, 3.0), (3.6, 3.0), (4.0, 3.5), (6.4, 3.5), (6.8, 3.0), (8.2, 3.0), (8.2, 1.5)],
+        40,
     )
-    chips(p, 60, 3, "Primary", 0.8)
-    chips(p, 30, 4, "Secondary", 0.7)
+    for y in (-1.2, 0.8, 2.8):
+        hoop(p, "Detail", y, y + 0.55, 2.9, 3.3, 0.12, 40)
+    hoop(p, "Secondary", 4.4, 6.0, 3.4, 3.72, 0.12, 40)
+    hoop(p, "Accent", 3.95, 4.4, 3.4, 3.8, 0.1, 40)
+    for y in (-2.6, 5.2):
+        for i in range(18):
+            e, t = E(TAU * i / 18)
+            r = 3.45 if y < 0 else 3.68
+            spun(p, "Detail", e * r + Vector((0, y, 0)), e * (r + 0.32) + Vector((0, y, 0)), [(0, 0.25), (0.7, 0.25), (1, 0.16)], 6)
+    # ---- four shield plates, flaring a little to the rear
+    tl = math.radians(6)
+    for k in range(4):
+        e, t = E(k * math.pi / 2)
+        up = Vector((0, math.cos(tl), 0)) - e * math.sin(tl)
+        f = face(e * 4.45 + Vector((0, 1.7, 0)), t, up, e)
+        shield(p, f, 5.2, 9.4, "Secondary" if k % 2 == 0 else "Primary", "Primary" if k % 2 == 0 else "Secondary", 0.45)
+        cage(p, f @ Matrix.Translation((0, 1.0, 0.55)), 3.0, 2.6, 0.42, 0.7, 0.09, 0.17)
+        for y in (-2.2, 4.6):
+            pipe(p, "Hardware", [e * 2.9 + Vector((0, y, 0)), e * 4.3 + Vector((0, y, 0))], 0.5, 8, 1)
+    # ---- between the plates: two fuel pipes with clamps, two caged turbine blocks
+    for k, a in enumerate((math.pi / 4, 5 * math.pi / 4)):
+        e, t = E(a)
+        for s in (-0.6, 0.6):
+            pts = [
+                e * 2.8 + t * s + Vector((0, 7.2, 0)),
+                e * 4.4 + t * s + Vector((0, 6.0, 0)),
+                e * 4.4 + t * s + Vector((0, -1.6, 0)),
+                e * 3.2 + t * s + Vector((0, -3.0, 0)),
+            ]
+            pipe(p, "Detail", pts, 0.42, 10, 1)
+            for i in (1, 2):
+                spun(
+                    p,
+                    "Detail",
+                    pts[i] - Vector((0, 0.4, 0)),
+                    pts[i] + Vector((0, 0.4, 0)),
+                    [(0, 0.42), (0.2, 0.58), (0.8, 0.58), (1, 0.42)],
+                    12,
+                )
+            for y, ch in ((3.6, "Accent"), (0.6, "Accent")):
+                spun(
+                    p,
+                    ch,
+                    e * 4.4 + t * s + Vector((0, y, 0)),
+                    e * 4.4 + t * s + Vector((0, y + 0.5, 0)),
+                    [(0, 0.45), (0.15, 0.54), (0.85, 0.54), (1, 0.45)],
+                    12,
+                )
+        for y in (-0.6, 2.0, 4.8):
+            p.slab("Hardware", face(e * 3.9 + Vector((0, y, 0)), t, Y, e), box(-1.35, -0.35, 1.35, 0.35, 0.15), 0.25, 0.06)
+    for a in (3 * math.pi / 4, 7 * math.pi / 4):
+        e, t = E(a)
+        for y in (-0.6, 1.3, 3.2, 5.1):
+            p.slab("Detail", face(e * 2.9 + Vector((0, y, 0)), t, Y, e), box(-1.3, -0.55, 1.3, 0.55, 0.3), 0.8, 0.15)
+        spun(p, "Accent", e * 3.7 + Vector((0, 2.25, 0)), e * 4.15 + Vector((0, 2.25, 0)), [(0, 0.8), (0.6, 0.8), (1, 0.5)], 8)
+        cage(p, face(e * 3.55 + Vector((0, 2.2, 0)), t, Y, e), 2.6, 7.6, 0.95, 0.75, 0.1, 0.2)
+    # ---- nozzle: one big bell, dark inside, petals and burner
+    tube(p, "Primary", [(-2.9, 3.0), (-2.9, 3.8), (-4.2, 3.7), (-8.6, 4.35), (-9.3, 4.45), (-9.3, 3.8), (-7.0, 3.55), (-4.0, 2.6)], 56)
+    hoop(p, "Detail", -10.0, -9.2, 3.5, 4.55, 0.2, 56)
+    hoop(p, "Secondary", -6.3, -4.9, 3.75, 4.32, 0.12, 56)
+    hoop(p, "Accent", -4.9, -4.3, 3.65, 4.3, 0.12, 56)
+    hoop(p, "Hardware", -8.0, -7.3, 3.9, 4.55, 0.15, 56)
+    for i in range(16):
+        e, t = E(TAU * i / 16)
+        fr = face(e * 3.35 + Vector((0, -7.2, 0)), t, (e * 0.12 - Vector((0, 1, 0))), -e)
+        p.slab("Hardware", fr, box(-0.55, -2.3, 0.55, 2.3, 0.2), 0.18, 0.05)
+        spun(p, "Detail", e * 4.45 + Vector((0, -9.6, 0)), e * 4.72 + Vector((0, -9.6, 0)), [(0, 0.24), (0.7, 0.24), (1, 0.15)], 6)
+    tube(p, "Hardware", [(-3.6, 0.05), (-3.6, 2.9), (-2.8, 3.1), (-2.8, 0.05)], 40)
+    hoop(p, "Detail", -4.0, -3.6, 1.7, 2.2, 0.1, 40)
+    hoop(p, "Detail", -4.0, -3.6, 0.6, 1.0, 0.1, 40)
+    spun(p, "Accent", (0, -3.5, 0), (0, -5.0, 0), [(0, 0.6), (0.5, 0.45), (1, 0.06)], 16)
+    for i in range(8):
+        e, t = E(TAU * i / 8)
+        pipe(p, "Detail", [e * 0.6 + Vector((0, -3.9, 0)), e * 2.8 + Vector((0, -3.9, 0))], 0.14, 6, 1)
+    # ---- ram hoop round the nozzle, striped, on four struts
+    RR = 5.15
+    ring_pts = [E(TAU * i / 8 + math.pi / 8)[0] * RR + Vector((0, -8.7, 0)) for i in range(9)]
+    rambar(p, ring_pts, 0.42, (0, 2, 4, 6))
+    for k in range(4):
+        e, t = E(math.pi / 4 + k * math.pi / 2)
+        for s in (-1, 1):
+            a = TAU * (2 * k + 1 + s * 0.5) / 16 * 1.0
+        e * (RR * math.cos(math.pi / 8))
+        for s in (-1, 1):
+            pipe(
+                p,
+                "Hardware",
+                [
+                    e * 3.2 + t * s * 0.9 + Vector((0, -2.6, 0)),
+                    e * 4.9 + t * s * 1.2 + Vector((0, -5.0, 0)),
+                    e * 4.82 + t * s * 1.45 + Vector((0, -8.7, 0)),
+                ],
+                0.33,
+                10,
+                1,
+            )
+            clampblock(p, e * 4.82 + t * s * 1.45 + Vector((0, -8.7, 0)), t, 0.42)
+    chips(p, 16, 4, "Secondary", 0.45)
     return b
