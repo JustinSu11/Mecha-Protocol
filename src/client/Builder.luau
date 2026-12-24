@@ -97,7 +97,8 @@ local NUMBER_KEYS = {
 
 -- What the builder keeps between visits: the mirror, the quick slots and the open tab.
 local mirror = false
--- Where the mirror runs, in half cells right of the middle of the grid. [ and ] move it, as in Robocraft.
+-- Where the mirror runs, in half cells right of the middle of the grid. It goes on in the middle of the mech, and [ and ]
+-- move it, as in Robocraft.
 local mirrorLine = 0
 local slots: { string } = {}
 local tab: Parts.Kind? = nil
@@ -649,6 +650,9 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 
 	local function setMirror()
 		mirror = not mirror
+		if mirror then
+			mirrorLine = BuildEdit.middle(build, spots)
+		end
 		GameSounds.play("Turn")
 		message = ""
 		refresh()
@@ -657,10 +661,11 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	-- Moves the mirror half a cell left or right, and turns it on.
 	local function moveMirror(by: number)
 		local limit = 2 * BuildRules.MAX_CELL
-		mirrorLine = math.clamp(mirrorLine + by, -limit, limit)
+		local middle = BuildEdit.middle(build, spots)
+		mirrorLine = math.clamp((if mirror then mirrorLine else middle) + by, -limit, limit)
 		mirror = true
 		GameSounds.play("Turn")
-		say(if mirrorLine == 0 then "The mirror runs through the middle." else "The mirror moved.")
+		say(if mirrorLine == middle then "The mirror runs through the middle." else "The mirror moved.")
 		refresh()
 	end
 
@@ -1282,11 +1287,13 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 			setTool(if tool == "Paint" then "Build" else "Paint")
 		end,
 		[PAD.mirror] = function()
-			mirror, mirrorLine = PadBuild.nextMirror(mirror, mirrorLine)
+			local middle = BuildEdit.middle(build, spots)
+			local isOn, line = PadBuild.nextMirror(mirror, mirrorLine - middle)
+			mirror, mirrorLine = isOn, middle + line
 			say(
 				if not mirror
 					then "The mirror is off."
-					elseif mirrorLine == 0 then "The mirror runs through the middle."
+					elseif line == 0 then "The mirror runs through the middle."
 					else "The mirror runs half a cell to the right."
 			)
 			refresh()
