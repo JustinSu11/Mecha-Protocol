@@ -26,8 +26,9 @@ local AGAIN_FOR, AGAIN_EVERY, CLOSE = 8, 0.1, 9
 -- walked this far is left alone too.
 local HOLD, SAME, WALKED = 1, 0.99, 2
 
--- Returns which way the camera looks now, or nothing if it had to stay as it was.
-local function aim(character: Model, root: BasePart): Vector3?
+-- Turns the camera to the clearest direction, unless that is still the one it was turned to `before`. Returns the
+-- direction, or nothing if the camera had to stay as it was.
+local function aim(character: Model, root: BasePart, before: number?): number?
 	local camera = workspace.CurrentCamera
 	if not camera then
 		return nil
@@ -63,16 +64,16 @@ local function aim(character: Model, root: BasePart): Vector3?
 		end
 		return free
 	end)
-	if not best then
-		return nil
+	if best and best ~= before then
+		camera.CFrame = CFrame.lookAt(spotAt(best), head)
 	end
-	camera.CFrame = CFrame.lookAt(spotAt(best), head)
-	return camera.CFrame.LookVector
+	return best
 end
 
 -- Turns the camera to a clear spot, and again if something that loads late gets in its way.
 local function turn(character: Model, root: BasePart)
-	local looks, from, began = aim(character, root), root.Position, os.clock()
+	local turned, from, began = aim(character, root), root.Position, os.clock()
+	local looks = workspace.CurrentCamera.CFrame.LookVector
 	while os.clock() < began + AGAIN_FOR do
 		task.wait(AGAIN_EVERY)
 		local camera = workspace.CurrentCamera
@@ -81,12 +82,24 @@ local function turn(character: Model, root: BasePart)
 			return
 		elseif (root.Position - from).Magnitude > WALKED or camera.CameraType ~= Enum.CameraType.Track then
 			return
-		elseif looks and os.clock() > began + HOLD and camera.CFrame.LookVector:Dot(looks) < SAME then
+		elseif turned and os.clock() > began + HOLD and camera.CFrame.LookVector:Dot(looks) < SAME then
 			return
 		elseif (camera.CFrame.Position - root.Position).Magnitude < CLOSE then
-			looks = aim(character, root) or looks
+			-- A player who zoomed in is this close too. Turned back to the same direction every time, they could never
+			-- turn the view slowly.
+			local now = aim(character, root, turned)
+			if now and now ~= turned then
+				turned, looks = now, camera.CFrame.LookVector
+			end
 		end
 	end
+end
+
+-- Whether the camera follows this character now, and not a mech, a wreck or a crate.
+local function follows(character: Model): boolean
+	local camera = workspace.CurrentCamera
+	local subject = camera and camera.CameraSubject
+	return subject ~= nil and subject:IsDescendantOf(character) and camera.CameraType ~= Enum.CameraType.Scriptable
 end
 
 -- How often the camera was turned so far. A new clone can be moved to its rig while the last turn still runs.
@@ -95,10 +108,10 @@ local turns = 0
 -- On a touch screen, Roblox's own camera turns by itself: it goes back to where it was a frame ago, and undid every turn
 -- made here. As `Track` it is the same camera without that.
 local function settle(character: Model, root: BasePart)
-	local camera = workspace.CurrentCamera
-	if not camera or camera.CameraType == Enum.CameraType.Scriptable then
+	if not follows(character) then
 		return
 	end
+	local camera = workspace.CurrentCamera
 	turns += 1
 	local this = turns
 	camera.CameraType = Enum.CameraType.Track
@@ -108,22 +121,25 @@ local function settle(character: Model, root: BasePart)
 	end
 end
 
+-- Turns the camera once it follows a new character, and again when the server puts them at their rig. They can already
+-- stand there the first time this looks.
 local function watch(character: Model)
 	local root = character:WaitForChild("HumanoidRootPart", 10)
 	if not root or not root:IsA("BasePart") then
 		return
 	end
-	local last = root.Position
+	local last, isTurned = root.Position, false
 	local ends = os.clock() + WATCH_FOR
 	while character.Parent and os.clock() < ends do
-		RunService.Heartbeat:Wait()
-		if (root.Position - last).Magnitude > JUMP then
+		local here = root.Position
+		if (not isTurned or (here - last).Magnitude > JUMP) and follows(character) then
+			isTurned = true
 			-- One more frame, so the camera has followed the character to its new place.
 			RunService.RenderStepped:Wait()
 			settle(character, root)
-			return
 		end
-		last = root.Position
+		last = here
+		RunService.Heartbeat:Wait()
 	end
 end
 
@@ -134,9 +150,17 @@ function StartViewClient.clear()
 	RunService.RenderStepped:Wait()
 	local character = Players.LocalPlayer.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
-	local subject = workspace.CurrentCamera.CameraSubject
-	if character and root and root:IsA("BasePart") and subject and subject:IsDescendantOf(character) then
+	if character and root and root:IsA("BasePart") then
 		settle(character, root)
+	end
+end
+
+-- Call when the player stops watching a fight and the camera is back at them. The server may bring them from the seat to
+-- their rig a moment later.
+function StartViewClient.back()
+	local character = Players.LocalPlayer.Character
+	if character then
+		watch(character)
 	end
 end
 

@@ -1,0 +1,132 @@
+-- The bubble around a mech in a fight shows while its shield holds. The client's own code runs here on stand-ins.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local roblox = require("@lune/roblox")
+
+local function signal(): any
+	local new: any = { runs = {} }
+	function new.Connect(_, run)
+		table.insert(new.runs, run)
+	end
+	function new.fire(...)
+		for _, run in new.runs do
+			run(...)
+		end
+	end
+	return new
+end
+
+local measured, bubbles = 0, 0
+local values: { [string]: any } = { Shield = 300, Armed = true }
+local changed: { [string]: any } = {}
+local mech: any = { Name = "8", Parent = true, PrimaryPart = { CFrame = roblox.CFrame.new() } }
+for _, name in { "ChildAdded", "ChildRemoved", "AncestryChanged" } do
+	mech[name] = signal()
+end
+function mech.IsA()
+	return true
+end
+function mech.GetAttribute(_, name)
+	return values[name]
+end
+function mech.GetAttributeChangedSignal(_, name)
+	changed[name] = changed[name] or signal()
+	return changed[name]
+end
+function mech.GetPropertyChangedSignal()
+	return signal()
+end
+function mech.GetBoundingBox()
+	measured += 1
+	return roblox.CFrame.new(), roblox.Vector3.new(60, 90, 60)
+end
+local function set(name: string, value: any)
+	values[name] = value
+	changed[name].fire()
+end
+
+local Instances = {
+	new = function(class: string)
+		if class ~= "Part" then
+			return {}
+		end
+		bubbles += 1
+		return {
+			Destroy = function()
+				bubbles -= 1
+			end,
+		}
+	end,
+}
+local modules: { [string]: any } = {
+	Barrel = {},
+	Bubble = require("../src/shared/Bubble"),
+	Parts = {},
+	Round = { keep = function() end },
+}
+local folder = {
+	WaitForChild = function(_, name)
+		return name
+	end,
+}
+local services: { [string]: any } = {
+	Players = { LocalPlayer = { UserId = 7 } },
+	ReplicatedStorage = {
+		WaitForChild = function()
+			return folder
+		end,
+	},
+}
+local mechs = {
+	ChildAdded = signal(),
+	GetChildren = function()
+		return { mech }
+	end,
+}
+local environment = {
+	game = {
+		GetService = function(_, name)
+			return services[name]
+		end,
+	},
+	script = { Parent = folder },
+	workspace = {
+		WaitForChild = function()
+			return mechs
+		end,
+	},
+	require = function(name)
+		return modules[name]
+	end,
+	Instance = Instances,
+	Color3 = roblox.Color3,
+	Vector3 = roblox.Vector3,
+	Enum = roblox.Enum,
+}
+local Shields = luau.load(fs.readFile("src/client/Shields.luau"), {
+	environment = setmetatable(environment, { __index = getfenv() }),
+})()
+
+Shields.start()
+assert(bubbles == 1, "A mech whose shield holds has no bubble")
+set("Shield", 0)
+assert(bubbles == 0, "The bubble outlived the shield")
+
+-- A broken shield that refills gets its bubble back. While it grows, the mech isn't measured again and again: with 32
+-- big mechs, that would cost frames.
+measured = 0
+for left = 15, 300, 15 do
+	set("Shield", left)
+	assert(bubbles == 1, "A shield that refills has no bubble")
+end
+assert(measured == 1, `The mech was measured {measured} times while its shield refilled`)
+
+set("Cloaked", true)
+assert(bubbles == 0, "The bubble gives a cloaked mech away")
+set("Shield", 200)
+assert(bubbles == 0, "A hit shows the bubble of a cloaked mech")
+set("Cloaked", nil)
+assert(bubbles == 1)
+set("Armed", false)
+assert(bubbles == 0, "The hangar shows a bubble")
+print("ok: the bubble shows while a shield holds, comes back when it refills, and is measured once")
