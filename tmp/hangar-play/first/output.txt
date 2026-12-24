@@ -30,3 +30,13 @@ SPAWN HATCHES
 In the axes of bay 1.5: Spawn01.Hatch 152 x 4 x 152 at (0, -1.91, 2700), top 0.09 over the floor. Platform top 0.00. Both carry a SurfaceGui
 DeckPaint. With the folder SpawnPoints out of Workspace the brown and yellow strips are gone: gate-without-old-spawns.jpg.
 Elevator: around (400, 5, 4058), 4,078 from the middle.
+
+STEP 6, 7 AND 8
+Skies: across, stage and gate with Cloudy and GoldenMorning. The floor is as pale as with Clear.
+Level 1: own keeps its walls and machines, but the numbers 01 and 02 are gone. outside, across and stage lose the gates, the stage, the mechs and most of the ground.
+Level 3: outside is complete. across shows only the giant and the ground. stage shows the stage, but no bays behind it. The ground ends in sea-blue.
+Above: above.jpg, straight down from 9,000 studs.
+Flicker: compared single pictures after a camera move of 1.5 studs right and 0.5 up in gate, targets and stage. The ground and lines looked the same. That is not a check in motion.
+
+TUNE (17510fee), SpawnPoints out of SoloYard, level 21, sky Clear. The counts were the same for all variants:
+YardGroundA 32, YardGroundB 32, YardPlaza 32, YardRoad 32, paint 72, orange 337. Nothing missing.
