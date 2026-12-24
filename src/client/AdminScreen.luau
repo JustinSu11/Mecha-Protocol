@@ -1291,7 +1291,7 @@ function AdminScreen.start()
 			pick(name)
 		end)
 	end
-	-- ADMIN keeps clear of the match lines, the squads and the other buttons, wherever they are on this screen.
+	-- ADMIN keeps clear of the match lines, the squads, invites and the other buttons, wherever they are on this screen.
 	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 	RunService.PreRender:Connect(function()
 		if not open.Visible then
@@ -1311,6 +1311,10 @@ function AdminScreen.start()
 		end
 		local weapons = playerGui:FindFirstChild("WeaponBar")
 		avoid(weapons and weapons:FindFirstChild("Kinds"))
+		for _, name in { "SquadAlert", "ClanAlert" } do
+			local alert = playerGui:FindFirstChild(name)
+			avoid(alert and alert:FindFirstChild("Card"))
+		end
 		for _, control in CollectionService:GetTagged(Ui.CONTROL) do
 			avoid(control)
 		end
