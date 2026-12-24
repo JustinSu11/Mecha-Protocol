@@ -1278,12 +1278,12 @@ Justin heard two versions of four sounds on 2026-12-22 and picked: "I like roblo
 
 Justin decided this on 2026-12-24, after Robocraft: "no collecting scrap in the match to repair since we are following how robocraft does it and giving them health back for kills". Standing still to repair goes too. In a match, two things give health back:
 
-- **A kill.** Destroying a mech repairs the one that did it, at once, with as much health as the destroyed mech has when it is whole. An equal mech repairs everything, and a small one only a bit of a big mech. How much is Claude's proposal, and Justin still has to choose between it and a full repair for every kill. Robocraft's free-for-all, The Pit, [healed the killer completely](https://mmos.com/news/robocraft-challenges-players-to-enter-the-pit), but there everybody came back after 5 seconds.
+- **A kill.** Destroying a mech repairs the one that did it completely and at once, however small the destroyed one was. Justin chose this on 2026-12-24: "However robocraft does it". Robocraft's free-for-all, The Pit, [healed the killer completely](https://mmos.com/news/robocraft-challenges-players-to-enter-the-pit).
 - **A squadmate's repair beam,** see [Weapon types](#combat-and-damage).
 
 The rest:
 
-- **Damaged parts come first, then parts that broke off,** which snap back on once they have all their health. That raises the mech's Power again. What is left over is lost. Repairs never fill a shield.
+- **A repair beam mends damaged parts first, then parts that broke off,** which snap back on once they have all their health. That raises the mech's Power again. Repairs never fill a shield, also not a kill.
 - **Bots heal the same way,** and so does a player who destroys a bot.
 - **Nothing repairs outside the closing circle,** also not a kill. Everybody's targets in the yard repair nothing.
 - **A pilot sees and hears it** (Claude's choice): "Kill repair +2,400" stands under the crosshair for 2.5 seconds ([PC](screens/hud/kill-repair-pc.jpg), [phone](screens/hud/kill-repair-phone.jpg)), and the repair sound plays for about a second.

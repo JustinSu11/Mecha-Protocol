@@ -311,15 +311,15 @@ function MechHealth.repair(mech: Model, health: number?): number
 	return restored
 end
 
--- A kill repairs the mech that made it, with as much health as the destroyed one had when it was whole. It waits until
--- the shot is through, because parts that come back would change the mech in the middle of it.
-local function healForKill(killer: Model, health: number)
+-- A kill repairs the mech that made it completely, however small the destroyed one was. It waits until the shot is
+-- through, because parts that come back would change the mech in the middle of it.
+local function healForKill(killer: Model)
 	task.defer(function()
 		-- It may be gone itself by now, and nothing repairs outside the closing circle.
 		if not entries[killer] or killer:GetAttribute("Outside") == true then
 			return
 		end
-		local given = MechHealth.repair(killer, health)
+		local given = MechHealth.repair(killer)
 		if given >= 1 then
 			-- The pilot's device says so. The time tells it when to stop.
 			killer:SetAttribute("KillHealed", math.floor(given))
@@ -501,7 +501,7 @@ local function damagePart(
 			WreckNotice.send(owner, mech, attacker)
 			-- Everybody's practice target pays nothing, and that goes for health too.
 			if mech:GetAttribute("Target") ~= true then
-				healForKill(attacker, entry.wholeHealth)
+				healForKill(attacker)
 			end
 		end
 		KillFeed.send(mech, attacker)

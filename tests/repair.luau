@@ -40,12 +40,6 @@ assert(state.health[7] == 0 and not state.attached[7], "Parts that fell off have
 joined, restored = Repair.mend(state, math.huge)
 assert(table.concat(joined, " ") == "2 7" and Damage.powerLeft(state) == 1)
 
--- As much health as a mech had when it was whole repairs one of the same build completely, however hurt it is.
-Damage.hit(state, 2, 10000)
-Damage.hit(state, 9, 150)
-Repair.mend(state, Damage.wholeHealth(Damage.new(StarterKit.build)))
-assert(Repair.condition(state) == 1, "An equal mech's health didn't repair everything")
-
 -- An exploded mech can't be repaired.
 state = Damage.new({
 	{ id = "JunkFrame" },

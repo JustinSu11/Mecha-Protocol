@@ -636,8 +636,7 @@ for _, id in { "JunkCube", "HeavyJunkCube", "LightJunkCube", "CompactJunkCube" }
 	assert(covered == "", `{id} shows its pattern through a finish`)
 end
 
--- A kill repairs the mech that made it, with as much health as the destroyed one had when it was whole, as
--- docs/DESIGN.md says. Parts that broke off come back too.
+-- Every kill repairs the mech that made it completely, as docs/DESIGN.md says. Parts that broke off come back too.
 do
 	local starter = load("src/shared/StarterKit").build
 	local function healthOf(parts: any): number
@@ -678,29 +677,26 @@ do
 		return (1 - MechHealth.condition(killer)) * all
 	end
 
-	-- A mech as big as the killer repairs all of it, however it was destroyed. It waits until the shot is through.
-	for _, how in { "Shot", "Ram" } do
+	-- However the other mech was destroyed, and also when it had much less health than the killer lost. It waits until the
+	-- shot is through.
+	for _, case in
+		{
+			{ how = "Shot", spawn = spawnMech, parts = build },
+			{ how = "Ram", spawn = spawnMech, parts = build },
+			{ how = "Shot", spawn = spawnStarter, parts = starter },
+		}
+	do
+		local how = case.how
 		hurtBadly(killer)
 		local gone, before = missing(), MechHealth.condition(killer)
-		destroy(spawnMech(), build, killer, how)
+		assert(gone > healthOf(starter), "The test needs more damage than a starter mech has health")
+		destroy(case.spawn(), case.parts, killer, how)
 		assert(MechHealth.condition(killer) == before, "It healed in the middle of the shot")
 		finishMoment()
 		assert(MechHealth.condition(killer) == 1 and count(covered(killer)) == #build, `A {how} kill left it damaged`)
 		assert(math.abs(killer:GetAttribute("KillHealed") - gone) <= 1, "The pilot reads the wrong number")
 		oneBody(killer)
 	end
-
-	-- A starter mech gives back only the health it had.
-	hurtBadly(killer)
-	local before = missing()
-	killer:SetAttribute("KillHealed", nil)
-	destroy(spawnStarter(), starter, killer, "Shot")
-	finishMoment()
-	assert(before > healthOf(starter), "The test needs more damage than that")
-	-- The last cube may be only partly rebuilt, and until it is whole it stays off.
-	local left = healthOf(starter) - (before - missing())
-	assert(left > -0.01 and left < health, `{left} of the starter mech's health is missing`)
-	assert(killer:GetAttribute("KillHealed") == healthOf(starter))
 
 	-- Everybody's targets in the yard, and a kill from outside the closing circle, repair nothing. Nor does a mech that
 	-- somebody else destroyed.
@@ -710,6 +706,7 @@ do
 		finishMoment()
 		assert(MechHealth.condition(killer) == was, why)
 	end
+	hurtBadly(killer)
 	local target = spawnStarter()
 	target:SetAttribute("Target", true)
 	givesNothing(target, killer, "A target in the yard repaired it")
