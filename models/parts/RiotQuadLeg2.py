@@ -136,8 +136,10 @@ def shin(q):
         rambar(q, [L(0.6, 1.0, s * 2.8), L(3.0, 1.4, s * 4.0), L(8.0, 0.8, s * 3.6), L(11.0, 0.2, s * 2.0)], 0.38)
     # rams and hoses on the inside of the bend
     for s in (-1, 1):
-        ram(q, KNEE + V(0.2, s * 1.9, -3.4), L(7.4, -2.9, s * 1.9), 0.66)
-        side(q, "Hardware", L, [(6.4, -1.2), (8.6, -1.2), (8.0, -3.4), (7.0, -3.4)], s * 1.13, s * 1.62, 0.15)
+        # the rams run in front of the blade and end in an eye on a bracket that stands out of it
+        ram(q, KNEE + V(0.2, s * 1.9, -3.4), L(7.4, -4.3, s * 1.9), 0.66)
+        side(q, "Hardware", L, [(5.9, -1.2), (9.1, -1.2), (8.1, -4.6), (6.9, -4.6)], s * 1.13, s * 1.62, 0.15)
+        hexb(q, L(7.4, -4.3, s * 2.79), (0, s, 0), 0.4, "Accent")
         hose(q, [R(7.0, -3.2, s * 1.6), R(12.0, -5.0, s * 2.8), R(19.0, -4.4, s * 2.8), L(4.0, -2.0, s * 2.0)], 0.4, (0.25, 0.7))
     cyl(q, "Accent", KNEE + V(0.2, -2.7, -3.4), KNEE + V(0.2, 2.7, -3.4), 0.6, 8)
     beam(q, "Hardware", KNEE, KNEE + V(0.2, 0, -3.4), 1.2, 0.8)

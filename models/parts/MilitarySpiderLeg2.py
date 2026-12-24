@@ -6,7 +6,7 @@ the spider legs Justin approved on 2026-12-22. y is sideways across the leg's si
 from parts.MilitarySpiderLeg import *  # noqa: F403
 
 # The middle of the track: from behind the knee, over it, down to the ankle.
-PATH = [P(x, z) for x, z in ((-6.0, 13.0), (-2.4, 14.4), (1.6, 13.0), (4.6, 9.4), (6.8, 5.0), (8.8, 0.4), (10.6, -4.2), (12.0, -9.0), (12.8, -12.4))]
+PATH = [P(x, z) for x, z in ((-6.0, 13.0), (-2.4, 14.4), (1.6, 13.0), (4.6, 9.4), (6.8, 5.0), (8.8, 0.4), (10.6, -4.2), (12.1, -8.6), (13.6, -10.6))]
 WIDE = (3.7, 4.0, 4.2, 4.3, 4.3, 4.2, 4.0, 3.6)
 
 
@@ -115,18 +115,18 @@ def foot(q):
         sec = [(-w, -d * 0.4), (-w * 0.6, -d), (w * 0.6, -d), (w, -d * 0.4), (w, d * 0.4), (w * 0.6, d), (-w * 0.6, d), (-w, d * 0.4)]
         rings.append([P(x + a, z, y) for y, a in sec])
     q.loft("Hardware", I4, rings)
-    for i, (x, z, w) in enumerate(((13.75, -13.0, 2.7), (14.4, -15.2, 2.6), (14.65, -17.2, 1.8))):
+    for i, (x, z, w) in enumerate(((13.75, -13.1, 2.6), (14.3, -15.3, 2.45))):
         d, n = Vector((0.24, 0, -1)).normalized(), Vector((1, 0, 0.24)).normalized()
         across_bar(q, "Primary", (x, 0, z), d, n, w, 0.8, 0.35)
         across_bar(q, "Accent" if i == 1 else "Secondary", P(x, z) + n * 0.36, d, n, w - 0.7, 0.3, 0.14)
         for y in (-w + 0.4, w - 0.4):
             bolt(q, P(x, z, y) + n * 0.33, n, 0.3)
     for s in (-1, 1):
-        cheek(q, "Secondary", [(11.3, -14.3), (13.6, -13.4), (14.2, -16.2), (13.5, -17.6), (12.2, -16.2)], 2.65, s)
-        for x, z in ((12.2, -14.8), (13.3, -14.4), (13.4, -16.6)):
-            bolt(q, (x, s * 2.65, z), (0, s, 0), 0.34)
+        cheek(q, "Secondary", [(11.3, -14.0), (13.5, -13.4), (14.1, -15.6), (13.3, -16.5), (12.0, -15.6)], 2.4, s)
+        for x, z in ((12.4, -15.5), (13.5, -15.4)):
+            bolt(q, (x, s * 2.4, z), (0, s, 0), 0.34)
     cyl(q, "Detail", P(12.5, -16.0, -2.3), P(12.5, -16.0, 2.3), 0.5)
-    ram(q, P(10.4, -12.4), P(12.2, -17.2), 0.5)
+    ram(q, P(10.4, -12.4), P(12.7, -16.2), 0.5)
 
 
 def build():

@@ -89,10 +89,42 @@ class Seg:
         q.loft(ch, I4, rings)
 
 
-def plate_dress(q, k, s, pad="Secondary", number=False, eye=False, vents=True):
-    """What the grade puts on a plate: a raised inner cover, ribs, flush bolt rows, latches on the flanks and a stencil."""
-    s.build(k, pad, 0.2, 0.8, 0.5, 0.34, 0.5, 2)
+def raised(q, k, s, pad, number, vents):
+    """A flat panel on a curved plate, so that what lies on it stays at one height: a stencil, three vent bars or two stripes."""
+    t = 0.5
+    up, out = s.along(t), s.n(t)
+    up = up if up.z > 0 else -up
+    right = up.cross(out).normalized()
+    c = s._lerp(s.p, t) + out * 0.3
+
+    def block(ch, u, v, half_u, half_v, low, high, cut):
+        def ring(d, h):
+            a, b, e = half_u - d, half_v - d, max(cut - d * 0.4, 0.04)
+            o = ((-a + e, -b), (a - e, -b), (a, -b + e), (a, b - e), (a - e, b), (-a + e, b), (-a, b - e), (-a, -b + e))
+            return [c + right * (u + x) + up * (v + y) + out * h for x, y in o]
+
+        k.loft(ch, I4, [ring(0, low), ring(0, high - 0.1), ring(0.1, high)])
+
+    block(pad, 0, 0, 1.55, 1.35, -0.75, 0.25, 0.4)
     if number:
+        digits(k, c + out * 0.27, right, up, "05", 1.6, "Accent")
+    elif vents:
+        for v in (-0.75, 0.0, 0.75):
+            block("Hardware", 0, v, 1.05, 0.22, 0.1, 0.48, 0.1)
+    else:
+        for u in (-0.65, 0.65):
+            block("Accent", u, 0, 0.26, 0.9, 0.1, 0.45, 0.1)
+
+
+def plate_dress(q, k, s, pad="Secondary", number=False, eye=False, vents=True, flat=False):
+    """What the grade puts on a plate: a raised inner cover, ribs, flush bolt rows, latches on the flanks and a stencil."""
+    if flat:
+        raised(q, k, s, pad, number, vents)
+    else:
+        s.build(k, pad, 0.2, 0.8, 0.5, 0.34, 0.5, 2)
+    if flat:
+        pass
+    elif number:
         t = 0.5
         up = s.along(t)
         up = up if up.z > 0 else -up
@@ -113,8 +145,8 @@ def plate_dress(q, k, s, pad="Secondary", number=False, eye=False, vents=True):
         bar(k, "Hardware", base - up * 0.7, base + up * 0.3, 0.16, 0.7)
         bar(k, "Detail", base - up * 0.5 + YY * side * 0.18, base + up * 0.15 + YY * side * 0.18, 0.1, 0.34)
     if eye:
-        t = 0.5
-        at, up = s.at(t, s.w(t) * 0.34, 0.2), s.n(t)
+        t = 0.86 if flat else 0.5
+        at, up = s.at(t, 0 if flat else s.w(t) * 0.34, 0.2), s.n(t)
         cyl(k, "Hardware", at - up * 0.2, at + up * 0.35, 0.45, 8)
         c, a = at + up * 0.62, s.along(t)
         k.loop("Detail", [c + a * math.cos(TAU * i / 8) * 0.42 + up * math.sin(TAU * i / 8) * 0.42 for i in range(8)], 0.15, 5)
@@ -183,7 +215,7 @@ def cable(k, pts, r=0.32):
         cyl(k, "Detail", at - u * 0.3, at + u * 0.3, r * 1.65, 6)
 
 
-def beam(q, k, a, b, half=1.0, deep=0.85, cover=("Primary", "Secondary"), at=(0.3, 0.68), length=0.2):
+def beam(q, k, a, b, half=1.0, deep=0.85, cover=("Primary", "Secondary"), at=(0.3, 0.68), length=0.2, bolts=True):
     """A bone: a black box beam with steel ribs, and bolted army covers round it."""
     a, b = Vector(a), Vector(b)
     u = (b - a).normalized()
@@ -196,7 +228,7 @@ def beam(q, k, a, b, half=1.0, deep=0.85, cover=("Primary", "Secondary"), at=(0.
         c, d = a.lerp(b, t - length / 2), a.lerp(b, t + length / 2)
         bar(k, ch, c, d, half + 0.45, deep + 0.4)
         for s in (-1, 1):
-            for e in (c.lerp(d, 0.2), c.lerp(d, 0.8)):
+            for e in (c.lerp(d, 0.2), c.lerp(d, 0.8)) if bolts else ():
                 bolt(q, e + YY * s * (half + 0.45), (0, s, 0))
             bar(k, "Accent", c.lerp(d, 0.42) + YY * s * (half + 0.5), c.lerp(d, 0.58) + YY * s * (half + 0.5), 0.14, deep + 0.1)
 
@@ -232,14 +264,15 @@ def point(q, k, fork=False):
             for t, y in ((0.28, 2.05), (0.45, 1.8), (0.6, 1.5)):
                 bolt(q, S(t, 0, s * y), (0, s, 0))
     else:
-        slab("Hardware", [(0.0, 1.35, 1.25), (0.3, 1.5, 1.2), (0.7, 0.95, 0.75), (0.93, 0.35, 0.3)])
-        spun(k, "Detail", S(0.9), S(1.0), [(0, 0.42), (1, 0.05)], 8)
+        slab("Hardware", [(0.0, 1.35, 1.25), (0.3, 1.5, 1.2), (0.7, 0.95, 0.75), (1.0, 0.05, 0.06)])
         for s in (-1, 1):
-            k.loft("Primary", I4, [[S(t, x, s * (y + dy)) for x, dy in ((-d, -0.2), (d, -0.2), (d * 0.6, 0.35), (-d * 0.6, 0.35))] for t, d, y in ((0.16, 1.0, 1.22), (0.4, 1.05, 1.15), (0.68, 0.45, 0.8))])
+            k.loft("Primary", I4, [[S(t, x, s * (y + dy)) for x, dy in ((-d, -0.2), (d - 0.15, -0.2), (d - 0.15, 0.35), (-d * 0.6, 0.35))] for t, d, y in ((0.08, 1.45, 1.22), (0.33, 1.55, 1.15), (0.62, 1.15, 0.8))])
             for t, y in ((0.22, 1.55), (0.38, 1.5), (0.55, 1.33)):
                 bolt(q, S(t, 0, s * y), (0, s, 0))
     # the front edge: a bone wear strip on an olive guard, two clamps
-    k.loft("Primary", I4, [[S(t, d + x, y) for x, y in ((-0.3, -0.9), (0.35, -0.55), (0.35, 0.55), (-0.3, 0.9))] for t, d in ((0.08, 1.45), (0.33, 1.55), (0.62, 1.15))])
+    narrow = ((0.08, 1.45, 0.9, 0.55), (0.33, 1.55, 0.9, 0.55), (0.62, 1.15, 0.9, 0.55))
+    guard = narrow if fork else ((0.08, 1.45, 1.69, 1.05), (0.33, 1.55, 1.62, 1.0), (0.62, 1.15, 1.27, 0.79))
+    k.loft("Primary", I4, [[S(t, d + x, y) for x, y in ((-0.3, -w), (0.35, -e), (0.35, e), (-0.3, w))] for t, d, w, e in guard])
     bar(k, "Accent", S(0.15, 1.95), S(0.33, 1.97), 0.3, 0.12)
     for t in (0.14, 0.5):
         bar(k, "Secondary", S(t - 0.035), S(t + 0.035), 2.1 if fork else 1.65, 1.75 if t < 0.3 else 1.45)
@@ -261,7 +294,7 @@ def thigh(q, k):
         big = (0.82, 0.96, 1.0, 0.9)[i]
         s = Seg([arch(t, 3.3), arch(t + 1.6, 4.35), arch(t + 3.4, 4.5), arch(t + 4.9, 3.6)], [2.5 * big, 3.3 * big, 3.45 * big, 3.0 * big], CROWN, 1.25)
         s.build(k, "Primary" if i % 2 == 0 else "Secondary")
-        plate_dress(q, k, s, "Secondary" if i % 2 == 0 else "Primary", number=i == 1, eye=i == 2, vents=i != 3)
+        plate_dress(q, k, s, "Secondary" if i % 2 == 0 else "Primary", number=i == 1, eye=i == 2, vents=i != 3, flat=True)
         for f in (0.28, 0.72):
             p = arch(t + 4.9 * f)
             post(q, k, p, s.at(f, 0, -1.35))
@@ -284,7 +317,7 @@ def shin(q, k):
         ts = [t0 + (t1 - t0) * j / 3 for j in range(4)]
         s = Seg([whole._lerp(whole.p, t) for t in ts], [whole.w(t) for t in ts], (1, 0, 0.4), 1.0)
         s.build(k, "Primary" if i != 2 else "Secondary")
-        plate_dress(q, k, s, "Secondary" if i != 2 else "Primary", number=i == 1, eye=False, vents=i != 3)
+        plate_dress(q, k, s, "Secondary" if i != 2 else "Primary", number=i == 1, eye=False, vents=i != 3, flat=True)
     # the dark rail under the plates, with its clamps, and three brackets down to the bone
     for t0, t1 in ((0.06, 0.34), (0.34, 0.64), (0.64, 0.96)):
         bar(k, "Hardware", whole.at(t0, 0, -1.4), whole.at(t1, 0, -1.4), 1.32, 0.3)

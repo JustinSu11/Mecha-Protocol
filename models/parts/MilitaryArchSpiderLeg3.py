@@ -29,7 +29,7 @@ def ammo(q, k, t0, t1, ch, lid):
     box_(k, "Hardware", t0 + 0.4, t1 - 0.4, 1.3, 2.1, 3.0, 0.2)
     for t in (t0 + 1.0, t1 - 1.0):
         post(q, k, arch(t), arch(t, 1.6), 0.8, 0.7)
-    for t in (t0 + 1.05, t1 - 1.05):
+    for t in (t0 + 0.7, t1 - 0.7):
         # a strap lies round the box, with a buckle on each flank
         for y0 in (-1, 1):
             bar(k, "Accent", arch(t, 2.2, y0 * 3.62), arch(t, 5.45, y0 * 3.62), 0.14, 0.32)
@@ -43,7 +43,7 @@ def ammo(q, k, t0, t1, ch, lid):
         if right.cross(CROWN).dot(YY * side) < 0:
             right = -right
         if t0 < 5:
-            digits(k, arch(m, 3.65, side * 3.48), right, CROWN, "05", 1.8, "Accent")
+            digits(k, arch(m, 3.65, side * 3.48), right, CROWN, "05", 1.5, "Accent")
         else:
             # the other box has a ribbed cover plate in place of the number
             for h in (2.9, 3.7, 4.5):
@@ -54,9 +54,19 @@ def ammo(q, k, t0, t1, ch, lid):
             bar(k, "Hardware", arch(t + d * 0.08, 2.7, y), arch(t + d * 0.08, 4.7, y), 0.34, 0.22)
 
 
+def collar(q, k, whole, t, side):
+    """A dark bolted sleeve that two pieces of a blade slide into."""
+    p, u, n, w = whole._lerp(whole.p, t), whole.along(t), whole.n(t), whole.w(t) + 0.3
+    sec = ((-w + 0.25, -2.15), (w - 0.25, -2.15), (w, -1.9), (w, 0.15), (w - 0.25, 0.4), (-w + 0.25, 0.4), (-w, 0.15), (-w, -1.9))
+    k.loft("Hardware", I4, [[p + u * d + n * h * e + YY * y * e for y, h in sec] for d, e in ((-0.65, 0.88), (-0.5, 1.0), (0.5, 1.0), (0.65, 0.88))])
+    if t < 0.9:  # the sleeves over the two cuts are bolted, the one that closes the end is plain
+        bolt(q, p + n * 0.4, n, 0.4)
+        bolt(q, p - n * 0.9 + YY * side * w, (0, side, 0), 0.4)
+
+
 def thigh(q, k):
     mount(q, k)
-    beam(q, k, HIP + CLIMB * 1.0, KNEE - CLIMB * 1.0, 1.05, 0.9, ("Primary", "Secondary"), (0.2, 0.62), 0.24)
+    beam(q, k, HIP + CLIMB * 1.0, KNEE - CLIMB * 1.0, 1.05, 0.9, ("Primary", "Secondary"), (0.2, 0.62), 0.24, bolts=False)
     ammo(q, k, 3.2, 8.9, "Secondary", "Primary")
     ammo(q, k, 9.9, 15.6, "Primary", "Secondary")
     for y in (-1.7, 1.7):
@@ -66,7 +76,7 @@ def thigh(q, k):
 
 
 HOOD = [(-2.3, 13.6), (-1.0, 16.2), (2.0, 17.5), (5.4, 17.1)]
-FIN = [(3.6, 15.0), (7.5, 9.5), (10.4, 3.8), (12.3, -1.8), (13.1, -7.4)]
+FIN = [(3.6, 15.0), (7.5, 9.5), (10.4, 3.8), (12.1, -0.6), (12.6, -3.6)]  # ends above the ankle disc
 
 
 def shin(q, k):
@@ -81,13 +91,12 @@ def shin(q, k):
     for s in (-1, 1):
         for x, z in ((-0.6, 15.6), (3.0, 16.4)):
             bar(k, "Hardware", KNEE + YY * s * 2.3, P(x, z, s * 2.3), 0.38, 0.6)
-            bolt(q, P(x, z, s * 2.7), (0, s, 0))
-    beam(q, k, KNEE.lerp(ANKLE, 0.05), KNEE.lerp(ANKLE, 0.93), 0.95, 0.75, ("Primary", "Secondary"), (0.33, 0.74), 0.22)
+    beam(q, k, KNEE.lerp(ANKLE, 0.05), KNEE.lerp(ANKLE, 0.93), 0.95, 0.75, ("Primary", "Secondary"), (0.33, 0.74), 0.22, bolts=False)
     # two long blades, one on each flank
     for side in (-1, 1):
         line = [P(x, z, side * 2.5) for x, z in FIN]
         whole = Seg(line, [0.7, 1.0, 1.1, 1.0, 0.7], (1, 0, 0.4), 1.5)
-        for i, (t0, t1) in enumerate(((0.0, 0.32), (0.34, 0.66), (0.68, 1.0))):
+        for i, (t0, t1) in enumerate(((0.0, 0.34), (0.34, 0.67), (0.67, 1.0))):
             ts = [t0 + (t1 - t0) * j / 2 for j in range(3)]
             s = Seg([whole._lerp(whole.p, t) for t in ts], [whole.w(t) for t in ts], (1, 0, 0.4), (1.1, 1.7, 1.4)[i])
             s.build(k, "Primary" if i != 1 else "Secondary", n=2)
@@ -98,13 +107,14 @@ def shin(q, k):
             if i == 1:
                 right = u if u.cross(n).dot(YY * side) > 0 else -u
                 digits(k, c + YY * side * 0.14, right, n, "05", 1.3, "Accent")
-            else:
-                bar(k, "Hardware", c - u * 0.8 + YY * side * 0.16, c + u * 0.8 + YY * side * 0.16, 0.12, 0.22)
-            for t in (0.16,):
-                bolt(q, s.at(t, side * s.w(t), -0.6), (0, side, 0), 0.36)
-            s.bar(k, "Hardware", 0.42, 0.58, 0, s.w(0.5) * 0.55, 0.14)
+            # on the front: a raised rib plate with its bolts
+            s.bar(k, "Secondary" if i != 1 else "Primary", 0.3, 0.7, 0, s.w(0.5) * 0.85, 0.3)
+            for t in (0.44, 0.56):
+                s.bar(k, "Hardware", t - 0.022, t + 0.022, 0, s.w(0.5) * 0.66, 0.24, 0.32)
+        for t in (0.34, 0.67, 0.985):
+            collar(q, k, whole, t, side)
         # cross pins to the bone, each with its clamps
-        for t, at_ in ((0.17, 0.1), (0.5, 0.47), (0.84, 0.82)):
+        for t, at_ in ((0.17, 0.1), (0.5, 0.47), (0.86, 0.76)):
             a = KNEE.lerp(ANKLE, at_)
             b = whole._lerp(whole.p, t) - whole.n(t) * 0.8
             bar(k, "Hardware", a + YY * side * 0.6, b - YY * side * 0.5, 0.5, 0.5)

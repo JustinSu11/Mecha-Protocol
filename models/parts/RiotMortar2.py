@@ -80,6 +80,17 @@ def drum_tube(q):
     q.slab("Accent", g, box(-1.45, -0.42, 1.45, 0.42, 0.12), 0.35, 0.08)
     for x in (-0.9, 0.9):
         q.slab("Detail", g @ Matrix.Translation((x, 0, 0.3)), box(-0.18, -0.55, 0.18, 0.55, 0.06), 0.25, 0.05)
+    # a smaller bolted door on each slanted face beside it, and the yellow band below carried round
+    for deg in (45, 135):
+        f = facet(deg, 5.0, -11.55)
+        q.slab("Secondary", f, box(-1.6, -0.9, 1.6, 0.9, 0.3), 0.55, 0.15)
+        q.slab("Primary", f @ Matrix.Translation((0, 0, 0.5)), box(-0.75, -0.4, 0.75, 0.4, 0.14), 0.2, 0.06)
+        q.slab("Detail", f @ Matrix.Translation((0, 0, 0.67)), box(-0.5, -0.12, 0.5, 0.12), 0.25, 0.05)
+        fbolts(q, f, [(-1.2, -0.52), (1.2, -0.52), (-1.2, 0.52), (1.2, 0.52)], 0.55, 0.22)
+        a = math.radians(deg)
+        n = V(math.cos(a), 0, math.sin(a))
+        g = fr(n * 3.8 + V(0, -12.85, 0), (n + V(0, 1, 0)), (n - V(0, 1, 0)).normalized())
+        q.slab("Accent", g, box(-1.2, -0.42, 1.2, 0.42, 0.12), 0.35, 0.08)
     # the belly: a hatch
     f = facet(270, 5.0, -5.7)
     q.slab("Secondary", f, box(-1.5, -1.4, 1.5, 1.4, 0.4), 0.4, 0.1)

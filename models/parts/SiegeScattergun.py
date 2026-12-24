@@ -118,7 +118,7 @@ def build():
     b = Remake("SiegeScattergun", (12, 24, 10), PAINTS, MESHES)
     b.shine = dict(**LOOK)
     k = b.node("keep", soft=0)
-    m, o = 0.6, 1.45
+    m, o, h = 0.6, 1.45, 1.65  # h: the barrels stand this far above and below, so that sky shows between them
 
     # ---- receiver: a dark core, slab armor on every face, locked with key blocks
     block(k, "Hardware", 2.3, -10.7, -1.4, m - 3.2, m + 3.2, 0.8)
@@ -154,18 +154,16 @@ def build():
 
     # ---- the four barrels, with keyed bands
     for x in (-o, o):
-        for z in (m - o, m + o):
+        for z in (m - h, m + h):
             ball(k, "Hardware", (x, -2.0, z), (x, 11.45, z), 1.15, 12)
             bore(k, x, z, 1.3)
             ball(k, "Primary", (x, 10.5, z), (x, 11.45, z), 1.4, 12)
             ball(k, "Accent", (x, 10.15, z), (x, 10.5, z), 1.32, 10, 0.06)
-            for y in (3.4,):
-                ball(k, "Primary", (x, y, z), (x, y + 0.7, z), 1.35, 10, 0.12)
-    ball(k, "Primary", (0, -1.0, m), (0, 11.1, m), 0.55, 8)
-    block(k, "Detail", 0.55, 10.55, 11.35, m - 0.55, m + 0.55, 0.15)
+            ball(k, "Primary", (x, 7.1, z), (x, 7.6, z), 1.3, 10, 0.1)  # one thin band on the free length
+    ball(k, "Primary", (0, -1.0, m), (0, 4.0, m), 0.55, 8)
 
     # ---- the two thick steel plates, in layers, with huge rivets
-    for y0, y1 in ((-1.7, 0.3), (6.0, 7.8)):
+    for y0, y1 in ((-1.7, 0.3), (2.9, 4.6)):
         block(k, "Secondary", 3.35, y0 + 0.45, y1 - 0.45, m - 3.35, m + 3.35, 1.1)
         block(k, "Primary", 3.0, y0, y0 + 0.55, m - 3.0, m + 3.0, 1.0)
         block(k, "Primary", 3.0, y1 - 0.55, y1, m - 3.0, m + 3.0, 1.0)
@@ -181,22 +179,17 @@ def build():
             keyblock(k, face((0, yc, m + v * 3.3), X, Y, (0, 0, v)), 1.3, 0.75, 0.42, "Primary")
             for x in (-1.85, 1.85):
                 rivet(k, (x, yc, m + v * 3.35), (0, 0, v), 0.36)
-    for s in (-1, 1):
-        keyblock(k, face((s * 3.3, 6.9, m), Z, Y, (s, 0, 0)), 1.5, 0.8, 0.5, "Primary")
 
-    # ---- between the plates: shock absorbers above and below, and an armored pump slide on each flank
+    # ---- between the plates: a short shock absorber above and below, and an armored pump slide on each flank
     for v in (1, -1):
-        for x in (-1.45, 1.45):
-            absorber(k, (x, 0.5, m + v * 3.0), (x, 5.8, m + v * 3.0), 0.6)
-        block(k, "Secondary", 2.3, 2.75, 3.55, m + v * 2.5 - 0.45, m + v * 2.5 + 0.45, 0.2)
+        absorber(k, (0, 0.5, m + v * 2.5), (0, 2.8, m + v * 2.5), 0.6)  # low, in the valley between two barrels
     for s in (-1, 1):
-        fr = face((s * 2.65, 3.2, m), Y, Z, (s, 0, 0))
-        armor(k, fr, 1.8, 1.6, 0.45, spots=False, step=0.35, t=0.38)
-        for u in (-0.85, 0.0, 0.85):
-            k.slab("Primary", fr @ Matrix.Translation((u, 0, 0.82)), box(-0.25, -1.0, 0.25, 1.0, 0.1), 0.34, 0.08)
+        fr = face((s * 2.65, 3.1, m), Y, Z, (s, 0, 0))
+        armor(k, fr, 1.45, 1.6, 0.45, spots=False, step=0.35, t=0.38)
+        for u in (-0.6, 0.0, 0.6):
+            k.slab("Primary", fr @ Matrix.Translation((u, 0, 0.82)), box(-0.2, -1.0, 0.2, 1.0, 0.08), 0.34, 0.08)
         for v in (-0.85, 0.85):
             ball(k, "Detail", (s * 3.0, 0.0, m + v * 1.6), (s * 3.0, 1.6, m + v * 1.6), 0.34, 8, 0.05)
-            ball(k, "Hardware", (s * 3.0, 5.0, m + v * 1.6), (s * 3.0, 6.3, m + v * 1.6), 0.44, 8, 0.06)
 
     bearings(k)
     return b

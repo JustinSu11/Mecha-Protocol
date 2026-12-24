@@ -11,25 +11,33 @@ GUARD = (6.4, 3.8)
 def thigh(q):
     mount(q)
     under_thigh(q)
-    big = Shell([(p.x, p.z) for p in (on(-0.3, 2.3), on(2.6, 4.6), on(6.0, 4.4), on(8.2, 2.7))], [2.6, 4.3, 4.2, 2.9], 1.2, RISE, 0.0)
+    big = Shell([(p.x, p.z) for p in (on(-0.4, 1.0), on(2.6, 4.6), on(6.0, 4.4), on(8.2, 2.7))], [1.8, 4.3, 4.2, 2.9], 1.2, RISE, 0.0)
     big.build(q, "Primary")
     big.rim(q, 0.9, 0.98, "Accent")
-    big.cover(q, 0.2, 0.5, 1.8, ribs=2)
-    big.cover(q, 0.56, 0.82, 1.8, ribs=1)
+    big.cover(q, 0.05, 0.27, 1.5, ribs=3)  # the hatch on the slope down to the hip
+    big.cover(q, 0.37, 0.61, 1.8, ribs=2)
+    big.cover(q, 0.69, 0.86, 1.8, ribs=1)
     small = Shell([(p.x, p.z) for p in (on(7.9, 2.2), on(10.0, 3.1), on(11.9, 2.4))], [2.5, 2.9, 2.2], 1.3, RISE, 0.0)
     small.build(q, "Secondary")
     small.cover(q, 0.2, 0.8, 1.1, "Primary", ribs=2)
-    eye_(q, big.top(0.53, 0, 0.1), big.at(0.53)[2], 0.85)
-    for s in (0.3, 0.45, 0.66):  # cooling slats down both slopes of the guard
-        _, tan, n, w = big.at(s)
+    eye_(q, big.ridge(0.65, 0.1)[0], big.ridge(0.65, 0.1)[1], 0.75)
+    for s0, s1, slats in ((0.4, 0.62, (0.45, 0.57)), (0.7, 0.88, (0.75, 0.83))):  # slats in a plate on each slope of the guard
         for k in (-1, 1):
-            a, b = big.top(s, k * w * 0.68, 0.02), big.top(s, k * w * 0.94, 0.02)
-            prof = ((-0.28, -0.12), (0.28, -0.12), (0.2, 0.14), (-0.2, 0.14))
-            q.loft("Hardware", I4, [[p + tan * u + n * v for u, v in prof] for p in (a, b)])
+            rings = []
+            for s in (s0, s1):
+                _, _, n, w = big.at(s)
+                a, b = big.top(s, k * w * 0.66), big.top(s, k * w * 0.96)
+                rings.append([a - n * 0.15, a + n * 0.15, b + n * 0.15, b - n * 0.15])
+            q.loft("Secondary", I4, rings)
+            for s in slats:
+                _, tan, n, w = big.at(s)
+                a, b = big.top(s, k * w * 0.7, 0.2), big.top(s, k * w * 0.92, 0.2)
+                prof = ((-0.26, -0.15), (0.26, -0.15), (0.2, 0.14), (-0.2, 0.14))
+                q.loft("Hardware", I4, [[p + tan * u + n * v for u, v in prof] for p in (a, b)])
     for s in (-1, 1):
-        pts = [on(1.0, -0.4), on(7.2, -0.5), on(8.0, 2.4), on(6.0, 3.6), on(2.4, 3.6), on(0.6, 1.8)]
+        pts = [on(2.2, -0.4), on(7.2, -0.5), on(8.0, 2.4), on(6.0, 3.6), on(2.6, 3.6), on(0.8, 1.0)]
         cheek(q, "Secondary", [(p.x, p.z) for p in pts], 3.15, s, 1.5)
-        for t, h in ((1.8, 0.2), (4.3, 0.1), (6.8, 0.2), (6.6, 2.4), (2.4, 2.4)):
+        for t, h in ((2.4, 0.2), (4.3, 0.1), (6.8, 0.2), (6.6, 2.4), (2.6, 2.4)):
             p = on(t, h)
             bolt(q, (p.x, s * 3.15, p.z), (0, s, 0), 0.3)
         p = on(4.4, 1.5, s * 3.2)
@@ -68,7 +76,7 @@ def casing(q):
         ):
             cheek(q, "Primary", pts, y, s, 1.0)
             c = Vector((sum(x for x, _ in pts) / len(pts), sum(z for _, z in pts) / len(pts)))
-            for x, z in pts[:4]:
+            for x, z in pts[:3]:
                 bolt(q, (c.x + (x - c.x) * 0.66, s * y, c.y + (z - c.y) * 0.66), (0, s, 0), 0.3)
         flank_number(q, (-1.0, s * 3.25, 11.1), s, "07", 1.8, (1, 0, -0.05))
     # it hangs from the knee on a black web with bare pins
@@ -151,16 +159,16 @@ def foot(q):
         rings.append([P(x + a, z, y) for y, a in sec])
     q.loft("Hardware", I4, rings)
     for s in (-1, 1):
-        cheek(q, "Primary", [(11.0, -11.6), (13.0, -12.0), (14.0, -15.6), (13.7, -18.2), (12.2, -16.0)], 2.35, s, 0.9)
-        for x, z in ((11.8, -12.4), (13.0, -14.6), (13.3, -16.6)):
-            bolt(q, (x, s * 2.35, z), (0, s, 0), 0.34)
-        bar(q, "Accent", P(12.0, -14.2, s * 2.4), P(13.2, -17.0, s * 2.4), 0.14, 0.36)
+        cheek(q, "Primary", [(11.0, -11.6), (13.0, -12.0), (14.2, -15.6), (12.3, -16.4)], 2.2, s, 0.9)
+        for x, z in ((12.4, -15.4), (13.4, -15.0)):
+            bolt(q, (x, s * 2.2, z), (0, s, 0), 0.34)
+        bar(q, "Accent", P(11.9, -13.2, s * 2.25), P(13.2, -14.0, s * 2.25), 0.14, 0.36)
     d, n = Vector((0.27, 0, -1)).normalized(), Vector((1, 0, 0.27)).normalized()
-    across_bar(q, "Secondary", (13.6, 0, -15.4), d, n, 1.9, 1.6, 0.32)
-    for t in (-0.9, 0.9):
-        across_bar(q, "Hardware", P(13.6, -15.4) + d * t + n * 0.34, d, n, 1.2, 0.22, 0.12)
+    across_bar(q, "Secondary", (13.45, 0, -14.8), d, n, 1.9, 1.3, 0.32)
+    for t in (-0.65, 0.65):
+        across_bar(q, "Hardware", P(13.45, -14.8) + d * t + n * 0.34, d, n, 1.2, 0.22, 0.12)
     cyl(q, "Detail", P(12.3, -15.4, -2.0), P(12.3, -15.4, 2.0), 0.45)
-    ram(q, P(10.4, -12.4), P(12.0, -16.6), 0.48)
+    ram(q, P(10.4, -12.4), P(12.4, -16.0), 0.48)
 
 
 def build():

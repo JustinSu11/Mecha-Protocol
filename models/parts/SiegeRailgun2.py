@@ -41,7 +41,7 @@ def build():
             j.can("Accent", (0, y - 0.3, z), (0, y + 0.3, z), r + 0.24)
             j.can("Hardware", (0, y - 1.7, z), (0, y - 1.3, z), r + 0.14)
         # the conductor that looks into the gap
-        j.blk("Detail", -0.35, 0.35, -4.0, 22.0, s * (Z - 1.27), s * (Z - 0.75), 0.1)
+        j.blk("Detail", -0.35, 0.35, -4.0, 22.0, s * (Z - 1.08), s * (Z - 0.7), 0.1)
         for y, r, w, keys in ((-5.2, 1.78, 1.7, True), (6.2, 1.62, 1.5, True), (15.0, 1.42, 1.3, True)):
             ring(j, y, z, r, w, keys)
         # the muzzle: a fat ring, a black mouth and a lip
@@ -57,14 +57,12 @@ def build():
             j.stack(g, y1 - y0, 1.9, 0.5, 0.25, 0.3, 0, lower="Secondary", upper="Primary")
             j.rivets(g, [(-(y1 - y0) / 2 + 0.7, 0), ((y1 - y0) / 2 - 0.7, 0)], 0.5, 0.34)
 
-    # ------------- clamps that join the rails across the gap, with a shock absorber between two of them
+    # ------------- clamps that join the rails across the gap; between them the gap is clear sky
     for y, w, h in ((6.2, 1.4, 1.1), (15.0, 1.2, 1.2)):
         j.blk("Primary", -1.15, 1.15, y - w / 2, y + w / 2, -h, h, 0.3)
         for x in (-1, 1):
             f = j.side(x, 1.15, y, 0)
             j.key(f, w * 0.9, 1.3, 0.3, "Secondary")
-    for x in (-0.75, 0.75):
-        j.absorber((x, 6.6, 0), (x, 14.6, 0), 0.42, 3)
 
     # ------------- the breech: slab armor between and around the rear tubes, three round capacitor cells on each flank
     j.blk("Hardware", -2.2, 2.2, -19.8, -5.6, -1.6, 1.6, 0.4)

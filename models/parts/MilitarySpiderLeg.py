@@ -58,7 +58,8 @@ def cheek(q, ch, pts, y, s, depth=0.6, c=0.2):
 class Shell:
     """One crab segment along a line of the side view. `line` is its outer ridge, `half` its half widths."""
 
-    def __init__(self, line, half, thick, out, lip=0.3):
+    def __init__(self, line, half, thick, out, lip=0.3, facet=False):
+        self.facet = facet  # flat top and two flat sides with hard edges, in place of the soft crown
         self.line = [Vector((x, 0, z)) for x, z in line]
         self.half, self.thick, self.lip = half, thick, lip
         self.out = Vector(out).normalized()
@@ -77,9 +78,31 @@ class Shell:
 
     def top(self, s, y=0.0, h=0.0):
         p, _, n, w = self.at(s)
+        if self.facet:
+            c, dx = self.chamfer(w)
+            return p + n * (h - c * max(0.0, abs(y) - (w - dx)) / dx) + YY * y
         flat = w * 0.62
         keel = 0.25 * (1 - abs(y) / flat) if abs(y) < flat else -0.7 * (abs(y) - flat) / (w - flat)
         return p + n * (keel + h) + YY * y
+
+    def chamfer(self, w):
+        """How far down and how far in the two flat sides of a faceted segment go. Steeper than the crease angle, so they stay hard."""
+        c = min(1.05, self.thick - 0.15)
+        return c, c * 1.2
+
+    def stations(self, s0, s1):
+        """s0, s1 and every corner of the line between them, so that what lies on the segment follows its bends."""
+        k = len(self.line) - 1
+        return [s0] + [i / k for i in range(1, k) if s0 + 0.02 < i / k < s1 - 0.02] + [s1]
+
+    def ridge(self, s, h):
+        """A point over the middle of the segment, and on a corner of the line the way that both sides share."""
+        p, _, n, _ = self.at(s)
+        k = len(self.line) - 1
+        if 0 < s < 1 and abs(s * k - round(s * k)) < 1e-6:
+            n = (self.at(s - 0.02)[2] + self.at(s + 0.02)[2]).normalized()
+        keel = 0.0 if self.facet else 0.25
+        return p + n * (keel + h), n
 
     def build(self, q, ch="Primary", ribs=True):
         rings, stops = [], []
@@ -92,6 +115,9 @@ class Shell:
                 n = (self.at(s - 0.02)[2] + self.at(s + 0.02)[2]).normalized()
             t = self.thick
             sec = [(-w, -t), (-w, -0.7), (-w * 0.62, 0), (0, 0.25), (w * 0.62, 0), (w, -0.7), (w, -t), (w - 0.6, -t - 0.25), (-w + 0.6, -t - 0.25)]
+            if self.facet:
+                c, dx = self.chamfer(w)
+                sec[1:6] = [(-w, -c), (-w + dx, 0), (w - dx, 0), (w, -c)]
             rings.append([p + YY * y + n * h for y, h in sec])
         q.loft(ch, I4, rings)
         if ribs:  # the inside is ribbed too
@@ -108,22 +134,51 @@ class Shell:
         for s in (s0, s1):
             p, tan, n, w = self.at(s)
             sec = [(-w - 0.12, -1.0), (-w - 0.12, -0.65), (-w * 0.62, h), (0, 0.25 + h), (w * 0.62, h), (w + 0.12, -0.65), (w + 0.12, -1.0), (w * 0.62, -0.4), (-w * 0.62, -0.4)]
+            if self.facet:
+                c, dx = self.chamfer(w)
+                sec = [(-w - 0.12, -c - 0.3), (-w - 0.12, -c + 0.08), (-w + dx, h), (w - dx, h), (w + 0.12, -c + 0.08), (w + 0.12, -c - 0.3), (w - dx, -0.4), (-w + dx, -0.4)]
             rings.append([p + YY * y + n * hh for y, hh in sec])
         q.loft(ch, I4, rings)
 
-    def cover(self, q, s0, s1, w, ch="Secondary", ribs=3):
-        """A ribbed box cover on the ridge, with a bolt in every corner."""
-        rings = []
-        for s in (s0, s1):
-            rings.append([self.top(s, y, h) for y, h in ((-w, -0.1), (-w, 0.12), (-w + 0.25, 0.3), (0, 0.4), (w - 0.25, 0.3), (w, 0.12), (w, -0.1))])
-        q.loft(ch, I4, rings)
-        for i in range(ribs):
-            s = s0 + (s1 - s0) * (i + 1) / (ribs + 1)
-            p, tan, n, _ = self.at(s)
-            across_bar(q, "Hardware", self.top(s, 0, 0.36), tan, n, w - 0.4, 0.24, 0.1)
+    def cover(self, q, s0, s1, w, ch="Secondary", ribs=3, lift=0.0):
+        """A box cover on the ridge, with a bolt in every corner. Its vent bars sit in a dark inset."""
+
+        def strip(ch, stops, sec):
+            rings = []
+            for s in stops:
+                c, n = self.ridge(s, lift)
+                rings.append([c + YY * y + n * h for y, h in sec])
+            q.loft(ch, I4, rings)
+
+        strip(ch, self.stations(s0, s1), ((-w, -0.5), (-w, 0.18), (-w + 0.25, 0.35), (w - 0.25, 0.35), (w, 0.18), (w, -0.5)))
+        if ribs:
+            at = [s0 + (s1 - s0) * (i + 1) / (ribs + 1) for i in range(ribs)]
+            length = sum((b - a).length for a, b in zip(self.line, self.line[1:]))
+            a = w - 0.22
+            strip("Hardware", self.stations(at[0] - 0.5 / length, at[-1] + 0.5 / length), ((-a, 0.1), (-a, 0.5), (a, 0.5), (a, 0.1)))
+            for s in at:
+                _, tan, n, _ = self.at(s)
+                c, n = self.ridge(s, 0.53 + lift)
+                across_bar(q, "Accent" if self.facet else "Secondary", c, tan, n, w - 0.5, 0.2, 0.17) if ribs == 1 else across_bar(q, "Hardware", c, tan, n, w - 0.45, 0.24, 0.17)
         for s in (s0 + (s1 - s0) * 0.09, s1 - (s1 - s0) * 0.09):
-            for y in (-w - 0.45, w + 0.45):
+            for y in () if self.facet else (-w - 0.45, w + 0.45):  # a faceted segment has its bolts on its side plates
                 bolt(q, self.top(s, y, -0.02), self.at(s)[2], 0.3)
+
+    def panels(self, q, s0, s1, ch="Secondary", bolts=True):
+        """A raised plate with its own bolts on each flat side of a faceted segment."""
+        for k in (-1, 1):
+
+            def point(s, f, h):
+                p, _, n, w = self.at(s)
+                c, dx = self.chamfer(w)
+                out = (n * dx + YY * k * c).normalized()
+                return p + YY * k * (w - dx * f) - n * c * (1 - f) + out * h
+
+            q.loft(ch, I4, [[point(s, f, h) for f, h in ((0.1, -0.12), (0.1, 0.12), (0.2, 0.22), (0.8, 0.22), (0.9, 0.12), (0.9, -0.12))] for s in self.stations(s0, s1)])
+            for s in (s0 + (s1 - s0) * 0.16, s1 - (s1 - s0) * 0.16) if bolts else ():
+                _, _, n, w = self.at(s)
+                c, dx = self.chamfer(w)
+                bolt(q, point(s, 0.5, 0.2), n * dx + YY * k * c, 0.3)
 
     def latch(self, q, s, y):
         """A quick latch on the ridge, along the leg."""
@@ -285,21 +340,26 @@ def claw_foot(q):
     """One sharp black claw that hooks inward, with a faceted olive shoe and two cheeks."""
     ankle_(q)
     rings = []
-    for x, z, w, d in ((12.1, -13.6, 2.0, 1.6), (13.5, -15.8, 2.0, 1.45), (14.2, -17.8, 1.35, 0.95), (13.9, -20.0, 0.12, 0.1)):
+    for x, z, w, d in ((12.1, -13.6, 2.0, 1.5), (13.4, -15.8, 2.0, 1.0), (14.05, -17.8, 1.35, 0.85), (13.9, -20.0, 0.12, 0.1)):
         sec = [(-w, -d * 0.4), (-w * 0.6, -d), (w * 0.6, -d), (w, -d * 0.4), (w, d * 0.4), (w * 0.6, d), (-w * 0.6, d), (-w, d * 0.4)]
         rings.append([P(x + a, z, y) for y, a in sec])
     q.loft("Hardware", I4, rings)
-    shoe = Shell([(13.4, -12.2), (14.55, -14.9), (14.45, -17.4)], [2.3, 2.5, 1.2], 0.8, (1, 0, 0.3), 0.05)
+    # one collar round the claw, where the shoe ends
+    rings = []
+    for x, z, w, d in ((13.6, -16.0, 2.1, 1.2), (13.7, -16.35, 2.28, 1.35), (13.9, -17.0, 2.0, 1.15), (13.97, -17.25, 1.72, 0.95)):
+        sec = [(-w, -d * 0.4), (-w * 0.6, -d), (w * 0.6, -d), (w, -d * 0.4), (w, d * 0.4), (w * 0.6, d), (-w * 0.6, d), (-w, d * 0.4)]
+        rings.append([P(x + a, z, y) for y, a in sec])
+    q.loft("Secondary", I4, rings)
+    shoe = Shell([(13.4, -12.2), (14.55, -14.9), (14.65, -16.3)], [2.3, 2.5, 2.2], 0.8, (1, 0, 0.3), 0.05, True)
     shoe.build(q, "Primary", False)
-    shoe.rim(q, 0.7, 0.84)
     for s in (-1, 1):
         for t in (0.15, 0.5):
             bolt(q, shoe.top(t, s * 0.9, 0.05), shoe.at(t)[2], 0.32)
-        cheek(q, "Secondary", [(11.3, -14.3), (13.5, -13.6), (14.2, -16.2), (13.5, -17.6), (12.2, -16.2)], 2.6, s)
-        for x, z in ((12.2, -14.8), (13.3, -14.4), (13.4, -16.6)):
-            bolt(q, (x, s * 2.6, z), (0, s, 0), 0.34)
+        cheek(q, "Secondary", [(11.3, -14.0), (13.5, -13.4), (14.1, -15.6), (13.3, -16.4), (12.0, -15.6)], 2.35, s)
+        for x, z in ((12.4, -15.5), (13.5, -15.4)):
+            bolt(q, (x, s * 2.35, z), (0, s, 0), 0.34)
     cyl(q, "Detail", P(12.5, -16.0, -2.2), P(12.5, -16.0, 2.2), 0.5)
-    ram(q, P(10.4, -12.4), P(12.2, -17.2), 0.5)
+    ram(q, P(10.4, -12.4), P(12.7, -16.2), 0.5)
 
 
 # This design: three short thigh shells, a hooked guard over the knee, and three plates down the blade.
@@ -311,37 +371,42 @@ def thigh(q):
     for i, k in enumerate((0.92, 0.98, 1.0)):
         t = 1.4 + i * 3.6
         line = [on(t, 2.0), on(t + 2.2, 2.7 + i * 0.1), on(t + 4.0, 2.55 + i * 0.15)]
-        sh = Shell([(p.x, p.z) for p in line], [2.7 * k, 3.4 * k, 3.6 * k], 1.0, RISE)
+        sh = Shell([(p.x, p.z) for p in line], [2.7 * k, 3.4 * k, 3.6 * k], 1.0, RISE, facet=True)
         sh.build(q, "Primary")
         sh.rim(q, 0.86, 0.98, "Accent" if i == 2 else "Secondary")
         if i == 1:
             sh.cover(q, 0.14, 0.74, 1.25, ribs=3)
         else:
             sh.cover(q, 0.3 if i else 0.12, 0.74, 1.1, ribs=2)
+        sh.panels(q, 0.14, 0.8, bolts=False)
         for s in (-1, 1):
             w = sh.at(0.55)[3]
             pts = [on(t + 0.8, -0.5), on(t + 3.0, -0.4), on(t + 3.2, 1.7), on(t + 0.7, 1.3)]
             cheek(q, "Secondary", [(p.x, p.z) for p in pts], w - 0.05, s, 1.2)
-            for p in (on(t + 1.3, 0.1), on(t + 2.5, 0.9)):
-                bolt(q, (p.x, s * (w - 0.05), p.z), (0, s, 0), 0.3)
+            p = on(t + 1.9, 0.5)
+            bolt(q, (p.x, s * (w - 0.05), p.z), (0, s, 0), 0.34)
     eye_(q, on(3.0, 3.35), RISE, 1.0)
 
 
 def shin(q):
     shin_works(q)
     # the hooked guard over the knee, in two plates
-    g1 = Shell([(-4.9, 13.5), (-2.4, 14.1), (0.7, 13.0)], [2.3, 3.4, 4.0], 1.1, (0, 0, 1), 0.0)
-    g2 = Shell([(0.2, 12.9), (3.0, 10.7), (4.9, 7.4), (5.7, 3.9)], [4.1, 4.3, 4.1, 3.3], 1.1, (1, 0, 0.5))
+    g1 = Shell([(-4.9, 13.4), (-1.9, 14.25), (0.7, 13.0)], [2.3, 3.5, 4.0], 1.3, (0, 0, 1), 0.0, True)
+    g2 = Shell([(0.2, 12.9), (3.9, 10.1), (5.7, 3.9)], [4.1, 4.3, 3.3], 1.3, (1, 0, 0.5), facet=True)
     g1.build(q, "Primary")
     g2.build(q, "Primary")
     g1.rim(q, 0.03, 0.2, "Accent")
     g2.rim(q, 0.86, 0.97, "Accent")
-    g1.cover(q, 0.34, 0.86, 1.4, ribs=2)
-    g2.cover(q, 0.12, 0.48, 1.6, ribs=3)
-    g2.cover(q, 0.58, 0.8, 1.6, ribs=1)
+    g1.cover(q, 0.56, 0.94, 1.6, ribs=2)
+    g2.cover(q, 0.08, 0.42, 1.7, ribs=3)
+    g2.cover(q, 0.58, 0.82, 1.7, ribs=2)
+    g1.panels(q, 0.24, 0.47, bolts=False)
+    g1.panels(q, 0.54, 0.95)
+    g2.panels(q, 0.07, 0.45)
+    g2.panels(q, 0.55, 0.83)
     for y in (-2.3, 2.3):
         g2.latch(q, 0.06, y)
-    eye_(q, g2.top(0.53, 0, 0.1), g2.at(0.53)[2], 0.85)
+    eye_(q, g2.ridge(0.5, 0.1)[0], g2.ridge(0.5, 0.1)[1], 0.85)
     for s in (-1, 1):
         # the guard hangs on two cheek plates from the knee drum
         cheek(q, "Secondary", [(-3.4, 8.2), (-3.0, 12.6), (1.0, 12.4), (2.0, 9.4), (1.2, 5.6), (-0.9, 5.0)], 4.1, s, 0.7)
@@ -362,33 +427,31 @@ def shin(q):
             cyl(q, "Detail", (x, y - 0.35, z), (x, y + 0.35, z), 0.62, 8)
     # the blade: three plates, each over the next
     plates = [
-        Shell([(5.6, 4.6), (7.9, 1.0), (9.4, -2.0)], [3.2, 3.9, 4.2], 1.5, (1, 0, 0.5)),
-        Shell([(9.0, -1.6), (10.8, -5.0), (12.0, -7.4)], [3.8, 4.2, 4.1], 1.5, (1, 0, 0.5)),
-        Shell([(11.7, -7.0), (13.0, -10.2), (13.4, -12.6)], [3.6, 3.5, 2.4], 1.4, (1, 0, 0.4), 0.1),
+        Shell([(5.6, 4.6), (7.9, 1.0), (9.4, -2.0)], [3.2, 3.9, 4.2], 1.5, (1, 0, 0.5), facet=True),
+        Shell([(9.0, -1.6), (10.8, -5.0), (12.0, -7.4)], [3.8, 4.2, 4.1], 1.5, (1, 0, 0.5), facet=True),
+        Shell([(11.7, -7.0), (13.0, -10.2), (13.4, -12.6)], [3.6, 3.5, 2.4], 1.4, (1, 0, 0.4), 0.1, True),
     ]
     for i, sh in enumerate(plates):
         sh.build(q, "Primary")
         sh.rim(q, 0.85, 0.97, "Accent" if i == 1 else "Secondary")
         if i == 1:
-            sh.cover(q, 0.18, 0.75, 1.9, ribs=0)
-            sh.cover(q, 0.3, 0.64, 1.0, "Primary", ribs=0)
+            sh.cover(q, 0.14, 0.76, 2.0, ribs=0)
+            sh.cover(q, 0.24, 0.68, 1.2, "Primary", ribs=2, lift=0.25)
         else:
-            sh.cover(q, 0.2, 0.72, 1.4 - i * 0.15, ribs=2)
-        for y in (-2.7, 2.7):
-            if i:
-                sh.latch(q, 0.05, y)
-    # flank plates that tie the blade to the bone
+            sh.cover(q, 0.16, 0.74, 1.6 - i * 0.15, ribs=2)
+        sh.panels(q, 0.1, 0.46, bolts=i < 2)
+        sh.panels(q, 0.54, 0.8 if i < 2 else 0.72, bolts=i < 2)
+    # flank plates that tie the blade to the bone: each hangs under its front plate, behind an even gap
     for s in (-1, 1):
-        for i, (pts, y) in enumerate((
-            ([(3.4, 3.0), (6.0, 3.6), (8.4, -1.2), (6.8, -2.4)], 3.55),
-            ([(7.2, -3.2), (9.0, -2.4), (11.2, -7.0), (9.8, -8.0)], 3.75),
-            ([(10.0, -8.6), (11.6, -7.8), (12.8, -11.2), (11.4, -11.6)], 3.2),
-        )):
-            cheek(q, "Secondary", pts, y, s, 1.6)
+        for sh, deep in zip(plates, (2.2, 1.9, 1.5)):
+            y = min(sh.at(0.15)[3], sh.at(0.8)[3]) - 0.4
+            ends = [(sh.at(t)[0], sh.at(t)[2]) for t in (0.14, 0.82)]
+            top = [p - n * (sh.thick + 0.12) for p, n in ends]
+            low = [p - n * (sh.thick + deep) for p, n in ends]
+            pts = [(p.x, p.z) for p in (top[0], top[1], low[1], low[0])]
+            cheek(q, "Secondary", pts, y, s, 1.4)
             c = Vector((sum(x for x, _ in pts) / 4, sum(z for _, z in pts) / 4))
-            for x, z in (pts[0], pts[2]):
-                bolt(q, (c.x + (x - c.x) * 0.62, s * y, c.y + (z - c.y) * 0.68), (0, s, 0), 0.3)
-            d = Vector((pts[2][0] - pts[1][0], 0, pts[2][1] - pts[1][1])).normalized()
+            d = (top[1] - top[0]).normalized()
             m = P(c.x, c.y, s * (y + 0.05))
             bar(q, "Hardware", m - d * 1.0, m + d * 1.0, 0.12, 0.3)
 

@@ -49,6 +49,15 @@ def build():
                     rivet(k, at + u * s * 0.65 + n * 0.55, n, 0.34)
             scar(k, n * 4.29 + V(0, 1.45, 0), Y, u, n, 1.0, 0.8)
 
+        # stepped saddle plates on the shoulders of the tube, beside the upper rod
+        for a in (63, 117):
+            n = E(a)
+            u = n.cross(Vector(Y))
+            plate(k, "Secondary", n * 3.7, Y, u, n, oct_(2.35, 0.95, 0.35), 0.45, 0.14)
+            plate(k, "Primary", n * 4.1, Y, u, n, oct_(1.2, 0.65, 0.25), 0.35, 0.1)
+            for y in (-1.8, 1.8):
+                rivet(k, n * 4.15 + V(0, y, 0), n, 0.34)
+
         # ---- the muzzle brake: three thick baffles with open ports between them, bridged at the corners
         for y0, y1, h, ch in ((6.5, 8.3, 5.7, "Primary"), (9.25, 10.9, 5.55, "Secondary"), (11.85, 13.6, 5.9, "Secondary")):
             bored(k, ch, y0, y1, h, 1.8, 3.82, 0.32)
@@ -78,7 +87,8 @@ def build():
         # ---- the three recoil rods: a fat buffer, a bright rod in a spring, ending in the brake
         for a in (90, 225, 315):
             c = E(a) * 5.2
-            pin(k, "Secondary", c + V(0, -8.0, 0), c + V(0, -0.9, 0), 1.08, 10, 0.2)
+            back = -8.0 if a == 90 else -6.9  # the lower two stop short of the grenade crate
+            pin(k, "Secondary", c + V(0, back, 0), c + V(0, -0.9, 0), 1.08, 10, 0.2)
             for y in (-6.2, -3.0):
                 pin(k, "Primary", c + V(0, y - 0.45, 0), c + V(0, y + 0.45, 0), 1.24, 10, 0.12)
                 rod(k, "Accent", c + V(0, y - 0.12, 0), c + V(0, y + 0.12, 0), [(0, 1.3), (1, 1.3)], 10)
@@ -86,7 +96,7 @@ def build():
             rod(k, "Detail", c + V(0, 0.0, 0), c + V(0, 6.9, 0), [(0, 0.58), (1, 0.58)], 10)
             coil(k, "Hardware", c + V(0, 0.3, 0), c + V(0, 5.3, 0), 0.82, 4.5, 0.25, 4, 8)
             pin(k, "Primary", c + V(0, 5.2, 0), c + V(0, 6.6, 0), 1.2, 10, 0.18)
-            rivet(k, c + V(0, -7.9, 0), (0, -1, 0), 0.6)
+            rivet(k, c + V(0, back + 0.1, 0), (0, -1, 0), 0.6)
             # saddles that tie the rod to two bands of the barrel
             n = E(a)
             u = n.cross(Vector(Y))
@@ -136,23 +146,26 @@ def build():
     for y in (-12.35, -9.45):
         for x in (-1.75, 1.75):
             grenade(k, (x, y, -6.15), (0, 0, 1), 1.45, 5.0, "Accent", "Primary")
-    # floor, two clamp frames and the corner posts that carry it all
-    for z, h in ((-6.35, 0.55), (-5.0, 0.5)):
-        if z < -6:
-            plate(k, "Primary", (0, -10.95, z - 0.15), X, Y, Z, oct_(3.55, 2.95, 0.7), h, 0.12)
-        else:
-            for y in (-12.35, -9.45):
-                for s in (-1, 1):
-                    plate(k, "Secondary", (0, y + s * 1.38, z), X, Y, Z, oct_(3.55, 0.27, 0.1), h, 0.08)
-            for x in (-3.4, 0.0, 3.4):
-                plate(k, "Secondary", (x, -10.95, z + 0.03), X, Y, Z, oct_(0.27, 2.85, 0.1), h - 0.06, 0.08)
-    plate(k, "Primary", (0, -10.95, -0.95), X, Y, Z, oct_(3.8, 2.95, 0.7), 1.0, 0.16)
-    for x in (-3.4, 3.4):
-        for y in (-13.45, -8.45):
-            pin(k, "Primary", (x, y, -6.55), (x, y, -0.6), 0.36, 6, 0.08)
-            rivet(k, (x, y, -6.5), (0, 0, -1), 0.42)
-            pin(k, "Hardware", (x, y, -2.75), (x, y, -2.05), 0.5, 6, 0.08)
+    # a slab floor and a slab lid, four thick posts and one thick band: the crate that carries it all
+    for z, h in ((-6.5, 1.05), (-1.4, 1.05)):
+        plate(k, "Primary", (0, -10.95, z), X, Y, Z, oct_(4.45, 2.9, 0.8), h, 0.22)
+        for x in (-2.2, 2.2):
+            for y, way in ((-13.85, -1), (-8.05, 1)):
+                rivet(k, (x, y, z + h / 2), (0, way, 0), 0.44)
+        for s in (-1, 1):
+            for y in (-11.9, -10.0):
+                rivet(k, (s * 4.45, y, z + h / 2), (s, 0, 0), 0.44)
+    for x in (-3.9, 3.9):
+        for y in (-13.3, -8.6):
+            plate(k, "Secondary", (x, y, -5.5), X, Y, Z, oct_(0.65, 0.65, 0.24), 4.2, 0.12)
+            rivet(k, (x, y, -6.45), (0, 0, -1), 0.5)
+    for x in (-3.9, 3.9):
+        plate(k, "Primary", (x, -10.95, -5.4), X, Y, Z, oct_(0.45, 1.8, 0.1), 0.95, 0.14)
+        rivet(k, (x + math.copysign(0.45, x), -10.95, -4.92), (x, 0, 0), 0.34)
+    for y, way in ((-13.3, -1), (-8.6, 1)):
+        plate(k, "Primary", (0, y, -5.4), X, Y, Z, oct_(3.3, 0.45, 0.1), 0.95, 0.14)
+        rivet(k, (0, y + way * 0.45, -4.92), (0, way, 0), 0.34)
     for x in (-1.75, 1.75):
         for y in (-12.35, -9.45):
-            rivet(k, (x, y, -6.5), (0, 0, -1), 0.5)
+            rivet(k, (x, y, -6.45), (0, 0, -1), 0.5)
     return b

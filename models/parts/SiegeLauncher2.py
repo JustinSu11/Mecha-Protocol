@@ -5,7 +5,7 @@ launcher row, photo by manhhai, CC BY (flickr), siege gun, photo by Geoff B, CC 
 
 from kit.remake import *  # noqa: F403
 from kit.tier_siege import LOOK, V  # noqa: F401
-from parts.SiegeLauncher import E, bearing, grenade, oct_, pin, plate, ram, ring, rivet, rod, scar
+from parts.SiegeLauncher import E, bearing, grenade, oct_, pin, plate, ring, rivet, rod, scar
 
 GRADE = "Siege"
 MUZZLE = (0, 13.9, 0)
@@ -45,29 +45,45 @@ def panel(k, n, y, h, half_w, half_l, ch="Secondary", rivets=True, t=0.45, r=0.3
     return at, u
 
 
+def damper(k, n, u):
+    """A short shock absorber that stands on a square foot plate on each of its two walls."""
+    at = n * 4.3 + u
+    for y, way in ((4.38, 1), (8.42, -1)):
+        plate(k, "Secondary", at + V(0, y, 0), X if n.z else Z, n, (0, way, 0), oct_(0.62, 0.62, 0.15), 0.4, 0.1)
+    pin(k, "Primary", at + V(0, 4.7, 0), at + V(0, 6.6, 0), 0.5, 8)
+    rod(k, "Accent", at + V(0, 6.35, 0), at + V(0, 6.75, 0), [(0, 0.58), (1, 0.58)], 8)
+    rod(k, "Detail", at + V(0, 6.7, 0), at + V(0, 8.1, 0), [(0, 0.32), (1, 0.32)], 6)
+
+
 def build():
     b = Remake("SiegeLauncher2", (14, 28, 14), PAINTS, MESHES)
     b.main.bevel = 0
     k = b.node("keep", soft=0)
 
     # ---- the dark core between the blocks, with the deep bore
-    ring(k, "Hardware", -7.2, 8.6, 4.45, 3.5, 8, 0.1, TAU / 16)
-    ring(k, "Hardware", 4.0, 13.7, 3.62, 3.3, 14, 0.04)
+    ring(k, "Hardware", -7.2, 8.6, 3.9, 3.5, 8, 0.1, TAU / 16)
+    ring(k, "Hardware", 4.0, 8.6, 3.62, 3.3, 14, 0.04)
+    ring(k, "Hardware", 8.35, 13.25, 4.45, 3.75, 14, 0.04)
     rod(k, "Hardware", (0, 4.0, 0), (0, 4.6, 0), [(0, 3.4), (1, 3.4)], 14)
     rod(k, "Detail", (0, 4.6, 0), (0, 6.0, 0), [(0, 1.8), (0.5, 1.5), (1, 0.6)], 10)
 
-    # ---- the mouth block: the widest, two stepped layers, an oxblood ring around the bore
-    bored(k, "Secondary", 8.4, 12.9, 5.45, 1.5, 3.82)
-    bored(k, "Primary", 12.85, 13.55, 4.75, 1.6, 3.82, 0.2)
-    ring(k, "Accent", 13.4, 14.0, 4.1, 3.38, 14, 0.1)
+    # ---- the mouth block: the head of the gun, wider than all behind it, with an oxblood ring around the bore
+    bored(k, "Secondary", 8.4, 12.9, 6.65, 2.3, 4.3, 0.4)
+    bored(k, "Primary", 12.85, 13.55, 5.4, 2.4, 4.3, 0.2)
+    ring(k, "Accent", 13.4, 14.0, 4.75, 3.95, 14, 0.1)
     for i in range(8):
-        rivet(k, E(45 * i + 22.5) * 4.55 + V(0, 13.5, 0), (0, 1, 0), 0.36)
+        rivet(k, E(45 * i + 22.5) * 5.15 + V(0, 13.5, 0), (0, 1, 0), 0.36)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            rivet(k, (sx * 4.75, 12.9, sz * 4.75), (0, 1, 0), 0.6)
     for n in SIDES:
-        at, u = panel(k, n, 10.65, 5.45, 2.9, 1.9, "Primary", True, 0.5)
+        at, u = panel(k, n, 10.65, 6.65, 3.0, 1.9, "Primary", False, 0.25)
+        for a in (-1, 1):
+            for c in (-1, 1):
+                rivet(k, at + V(0, a * 1.35, 0) + u * c * 2.45 + n * 0.22, n, 0.24)
         # a keyed block locks the two halves of the slab
-        plate(k, "Secondary", at + n * 0.45, Y, u, n,
-              [(-1.1, -1.0), (-0.4, -0.6), (0.4, -0.6), (1.1, -1.0), (1.1, 1.0), (0.4, 0.6), (-0.4, 0.6), (-1.1, 1.0)], 0.42)
-        rivet(k, at + n * 0.83, n, 0.42, "Detail")
+        plate(k, "Secondary", at + n * 0.2, Y, u, n,
+              [(-1.1, -1.0), (-0.4, -0.6), (0.4, -0.6), (1.1, -1.0), (1.1, 1.0), (0.4, 0.6), (-0.4, 0.6), (-1.1, 1.0)], 0.2, 0.06)
 
     # ---- the middle block, which holds the bearings, and the rear block
     block(k, "Primary", -3.1, 4.4, 4.75, 1.45)
@@ -87,35 +103,33 @@ def build():
             for z in (-2.3, 2.3):
                 rivet(k, n * 5.42 + V(0, y * 0.94, z * 0.94), n, 0.36)
         panel(k, n, -5.9, 4.75, 2.9, 1.1, "Secondary", True, 0.4, 0.32)
-        scar(k, n * 4.73 + V(0, 3.65, -1.0), Y, u, n, 1.2, 1.2)
     bearing(k, 2.3, 5.4)
 
     # ---- the neck: a dark collar and short shock absorbers
-    ring(k, "Secondary", 6.0, 6.8, 4.75, 3.6, 8, 0.2, TAU / 16)
-    ring(k, "Detail", 5.0, 5.35, 4.62, 4.0, 8, 0.08, TAU / 16)
+    ring(k, "Secondary", 6.0, 6.8, 4.05, 3.5, 8, 0.2, TAU / 16)
+    ring(k, "Detail", 5.0, 5.35, 4.0, 3.5, 8, 0.08, TAU / 16)
     for n in SIDES:
         u = n.cross(Vector(Y))
         for s in (-1, 1):
-            ram(k, n * 4.55 + u * s * 1.45 + V(0, 4.3, 0), n * 4.55 + u * s * 1.45 + V(0, 8.55, 0), 0.55)
+            damper(k, n, u * s * 1.45)
 
     # ---- the four great bolts, each through a lug on every block
     for sx in (-1, 1):
         for sz in (-1, 1):
-            c = V(sx * 5.35, 0, sz * 5.35)
-            rod(k, "Detail", c + V(0, -7.4, 0), c + V(0, 12.9, 0), [(0, 0.82), (1, 0.82)], 10)
+            c = V(sx * 4.75, 0, sz * 4.75)
+            rod(k, "Detail", c + V(0, -7.4, 0), c + V(0, 8.6, 0), [(0, 0.82), (1, 0.82)], 10)
             # lugs that reach into the blocks
             inward = V(-sx, 0, -sz).normalized()
             side = inward.cross(Vector(Y))
-            for y, h in ((-5.9, 0.75), (-2.3, 0.55), (3.6, 0.55), (9.15, 0.6)):
-                plate(k, "Secondary" if y < 8 else "Primary", c + V(0, y - h, 0), side, inward, (0, 1, 0),
-                      [(-1.05, -0.95), (1.05, -0.95), (1.05, 0.55), (0.6, 1.75), (-0.6, 1.75), (-1.05, 0.55)], h * 2, 0.14)
+            for y, h in ((-5.9, 0.75), (-2.3, 0.55), (3.6, 0.55)):
+                plate(k, "Secondary", c + V(0, y - h, 0), side, inward, (0, 1, 0),
+                      [(-0.95, -0.85), (0.95, -0.85), (0.95, 0.55), (0.6, 1.75), (-0.6, 1.75), (-0.95, 0.55)], h * 2, 0.14)
             # collars and nuts
             for y in (0.7, 6.4):
                 pin(k, "Hardware", c + V(0, y - 0.5, 0), c + V(0, y + 0.5, 0), 1.04, 10)
                 rod(k, "Accent", c + V(0, y - 0.14, 0), c + V(0, y + 0.14, 0), [(0, 1.13), (1, 1.13)], 10)
-            for y0, y1 in ((-8.25, -7.2), (12.7, 13.75)):
-                pin(k, "Primary", c + V(0, y0, 0), c + V(0, y1, 0), 1.28, 6, 0.2)
-            rivet(k, c + V(0, 13.7, 0), (0, 1, 0), 0.62)
+            for y0, y1 in ((-8.25, -7.2), (7.4, 8.45)):
+                pin(k, "Primary", c + V(0, y0, 0), c + V(0, y1, 0), 1.15, 6, 0.2)
             rivet(k, c + V(0, -8.2, 0), (0, -1, 0), 0.62)
 
     # ---- the breech: lower than the blocks, so the rack sits in its notch

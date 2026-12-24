@@ -95,13 +95,14 @@ def build():
 
     # ---- the wedge body: low at the back, rising to the trunnion
     p.loft("Primary", FLAT, [cross(y, w, lo, hi) for y, w, lo, hi in (
-        (-11.95, 1.9, -1.9, 0.35), (-11.2, 2.35, -2.45, 0.95), (-6.6, 2.35, -2.55, 3.1), (-3.0, 2.35, -2.55, 3.5), (-2.3, 2.1, -2.3, 3.2))])
-    # back plate and butt vents
-    p.slab("Secondary", FR((0, -11.7, -0.75), (0, -1, 0), UP), box(-1.35, -0.85, 1.35, 0.85, 0.3), 0.3, 0.1)
-    for x in (-0.9, 0.9):
-        g.bolt((x, -11.82, -0.75), (0, -1, 0), 0.3)
-    for z in (-1.1, -0.4):
-        p.slab("Hardware", FR((0, -11.85, z), (0, -1, 0), UP), box(-0.45, -0.18, 0.45, 0.18, 0.08), 0.15, 0.04)
+        (-11.6, 1.9, -1.9, 0.35), (-11.2, 2.35, -2.45, 0.95), (-6.6, 2.35, -2.55, 3.1), (-3.0, 2.35, -2.55, 3.5), (-2.3, 2.1, -2.3, 3.2))])
+    # back plate with four bolts, its slots standing proud of it
+    p.slab("Secondary", FR((0, -11.55, -0.75), (0, -1, 0), UP), box(-1.4, -0.9, 1.4, 0.9, 0.3), 0.25, 0.08)
+    for x in (-1.08, 1.08):
+        for z in (-1.3, -0.2):
+            g.bolt((x, -11.8, z), (0, -1, 0), 0.24)
+    for z in (-1.05, -0.45):
+        p.slab("Hardware", FR((0, -11.75, z), (0, -1, 0), UP), box(-0.75, -0.2, 0.75, 0.2, 0.08), 0.23, 0.04)
 
     # the sloping face: a ribbed cover between two edge rails
     slope = V(0, 4.6, 2.15).normalized()
@@ -134,15 +135,15 @@ def build():
         p.slab("Detail", at(-4.85, 2.55), box(-1.45, -0.15, 1.45, 0.15, 0.05), 0.34, 0.06)
         spun(p, "Accent", (s * 2.55, -5.75, 1.75), (s * 2.55, -4.5, 1.75), [(0, 0.42), (1, 0.42)], 10)
         spun(p, "Detail", (s * 2.55, -4.55, 1.75), (s * 2.55, -3.95, 1.75), [(0, 0.47), (1, 0.47)], 10)
-        g.number(at(-3.9, -0.35), 0.06, 0.95)
+        g.number(at(-3.45, 0.2), 0.06, 0.95)
         # three shells lying in open clips that step up the wedge: metal base at the back, bone case forward
         for y, z in ((-10.7, -1.45), (-7.6, -1.45), (-8.6, 0.25)):
             x = s * 2.9
             p.slab("Hardware", at(y + 1.4, z), box(-1.55, -0.82, 1.55, 0.82, 0.25), 0.2, 0.06)
-            # a wide rimmed metal base, a bone case and its dark crimped mouth
+            # a wide rimmed metal base, a bone case closed by a stepped crimp
             spun(p, "Detail", (x, y, z), (x, y + 0.95, z), [(0, 0.82), (0.2, 0.82), (0.24, 0.68), (1, 0.68)], 14)
             spun(p, "Accent", (x, y + 0.92, z), (x, y + 2.8, z), [(0, 0.66), (0.88, 0.66), (1, 0.52)], 14)
-            spun(p, "Hardware", (x, y + 2.76, z), (x, y + 2.9, z), [(0, 0.4), (1, 0.34)], 8)
+            spun(p, "Accent", (x, y + 2.76, z), (x, y + 2.96, z), [(0, 0.42), (1, 0.28)], 8)
             spun(p, "Hardware", (x, y - 0.05, z), (x, y + 0.02, z), [(0, 0.34), (1, 0.34)], 8)
             # the narrow clip over it, on two posts
             p.slab("Secondary", FR((s * 3.5, y + 1.75, z), (s, 0, 0), UP), box(-0.2, -0.86, 0.2, 0.86, 0.1), 0.24, 0.07)
