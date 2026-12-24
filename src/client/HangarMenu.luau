@@ -1,6 +1,6 @@
 --!strict
 -- The windows of the hangar: a button at the left edge for each, and one window open at a time. On a phone the buttons
--- fold into one hamburger button.
+-- fold into one hamburger button, and only the shop keeps its own.
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
@@ -346,6 +346,24 @@ local function hasNews(shown: { Edge }): boolean
 	return false
 end
 
+-- Shows the name of a button beside its icon, or the icon alone in the middle of a square.
+local function nameButton(button: TextButton, isNamed: boolean)
+	button.TextTransparency = if isNamed then 0 else 1
+	local icon = button:FindFirstChild("Icon")
+	if icon and icon:IsA("GuiObject") then
+		local left = if isNamed then ICON_LEFT else (EdgeColumn.HEIGHT - ICON_SIZE) / 2
+		icon.Position = UDim2.new(0, left - NAME_LEFT, 0.5, 0)
+	end
+end
+
+-- Puts the shop's own button in its place on a phone.
+local function placeShop(button: TextButton, screen: Vector2, piloting: boolean)
+	local x, y, width = EdgeColumn.shop(screen.X, screen.Y, piloting)
+	button.Position = UDim2.fromOffset(x, y)
+	button.Size = UDim2.fromOffset(width, EdgeColumn.HEIGHT)
+	nameButton(button, width > EdgeColumn.HEIGHT)
+end
+
 -- Shows and places every button that folds.
 local function arrange()
 	local made = fold
@@ -354,29 +372,35 @@ local function arrange()
 	end
 	local screen = TvScale.size(made.gui)
 	local isFolded, piloting = EdgeColumn.folds(screen.X, screen.Y, HangarMenu.tall()), isPiloting()
+	-- The shop is never one of the folded ones: Justin wants its button in sight on a phone too.
 	local shown: { Edge } = {}
 	for _, edge in edges do
-		if edge.isWanted and not isCovered then
+		if edge.isWanted and not isCovered and edge.button ~= shopButton then
 			table.insert(shown, edge)
 		end
 	end
 	isUnfolded = isUnfolded and isFolded and #shown > 0
 	for _, edge in edges do
-		edge.button.Visible = edge.isWanted and not isCovered and (isUnfolded or not isFolded)
-		if not isFolded then
+		local isShop = edge.button == shopButton
+		edge.button.Visible = edge.isWanted and not isCovered and (isUnfolded or not isFolded or isShop)
+		if isShop and isFolded then
+			placeShop(edge.button, screen, piloting)
+		elseif not isFolded then
+			if isShop then
+				nameButton(edge.button, true)
+			end
 			edge.place()
 		end
 	end
 	made.burger.Visible = isFolded and #shown > 0
 	-- In a mech the D-pad switches weapons.
 	made.hint.Visible = #shown > 0 and not piloting and KeyNames.onPad()
-	local first = EdgeColumn.burger(screen.Y, piloting).y
-	made.hint.Position = UDim2.fromOffset(EdgeColumn.LEFT, first - EdgeColumn.HEIGHT / 2 - HINT_GAP)
+	local burger = EdgeColumn.burger(screen.X, screen.Y, piloting)
+	made.hint.Position = UDim2.fromOffset(EdgeColumn.LEFT, burger.y - EdgeColumn.HEIGHT / 2 - HINT_GAP)
 	made.back.Visible = isUnfolded
 	if not isFolded then
 		return
 	end
-	local burger = EdgeColumn.burger(screen.Y, piloting)
 	made.burger.Position = UDim2.fromOffset(burger.x, burger.y)
 	made.dot.Visible = not isUnfolded and hasNews(shown)
 	-- Three bars, or an X while it is open.
@@ -394,12 +418,12 @@ local function arrange()
 	local half = EdgeColumn.HEIGHT / 2
 	local low, high = Vector2.new(math.huge, math.huge), Vector2.zero
 	for at, edge in shown do
-		local spot = EdgeColumn.folded(at, screen.X, screen.Y, piloting)
+		local x, y, wide = EdgeColumn.folded(at, screen.X, screen.Y, piloting)
 		edge.button.AnchorPoint = Vector2.new(0, 0.5)
-		edge.button.Position = UDim2.fromOffset(spot.x, spot.y)
-		edge.button.Size = UDim2.fromOffset(EdgeColumn.WIDTH, EdgeColumn.HEIGHT)
-		low = low:Min(Vector2.new(spot.x, spot.y - half))
-		high = high:Max(Vector2.new(spot.x + EdgeColumn.WIDTH, spot.y + half))
+		edge.button.Position = UDim2.fromOffset(x, y)
+		edge.button.Size = UDim2.fromOffset(wide, EdgeColumn.HEIGHT)
+		low = low:Min(Vector2.new(x, y - half))
+		high = high:Max(Vector2.new(x + wide, y + half))
 	end
 	made.back.Position = UDim2.fromOffset(low.X - FOLD_PAD, low.Y - FOLD_PAD)
 	made.back.Size = UDim2.fromOffset(high.X - low.X + 2 * FOLD_PAD, high.Y - low.Y + 2 * FOLD_PAD)
@@ -476,7 +500,8 @@ function HangarMenu.cover(isOn: boolean)
 	arrange()
 end
 
--- Adds a button that folds away on a phone, in `order` from the first. Call what it returns to show or hide the button.
+-- Adds a button that folds away on a phone, unless it is the shop's, in `order` from the first. Call what it returns to
+-- show or hide the button.
 function HangarMenu.addEdge(button: TextButton, order: number, place: () -> ()): (isWanted: boolean) -> ()
 	fold = fold or makeFold()
 	local edge: Edge = { button = button, order = order, isWanted = false, place = place }

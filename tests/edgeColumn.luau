@@ -4,7 +4,7 @@ local EdgeColumn = require("../src/shared/EdgeColumn")
 
 -- A thumb's button on a phone and a tablet is 44 high, and the Hangar frame's on a PC 40.
 local TOUCH, MOUSE = 44, 40
-local HALF, WIDTH, THUMB = TOUCH / 2, 150, 96
+local HALF, THUMB = TOUCH / 2, 96
 
 -- Buttons one below the other: none covers the one above it, leaves the top, or is under the thumb.
 local function checkColumn(rows: { number }, height: number, isPiloting: boolean, tall: number)
@@ -20,17 +20,20 @@ local function checkColumn(rows: { number }, height: number, isPiloting: boolean
 end
 
 -- An open folded menu: `count` buttons that are on the screen, off the thumb, and clear of each other, of the button
--- that folds them, and in a mech of the one for leaving.
+-- that folds them, of the shop's own button, and in a mech of the one for leaving.
 local function checkFolded(count: number, width: number, height: number, isPiloting: boolean)
 	local label = `on a screen {width} by {height}{if isPiloting then " in a mech" else ""}`
-	local burger = EdgeColumn.burger(height, isPiloting)
-	local boxes = { { burger.x, burger.y, EdgeColumn.HEIGHT } }
+	local burger = EdgeColumn.burger(width, height, isPiloting)
+	local shopX, shopY, shopWide = EdgeColumn.shop(width, height, isPiloting)
+	assert(shopWide >= TOUCH, `The shop's button is too small for a thumb {label}`)
+	local boxes = { { burger.x, burger.y, EdgeColumn.HEIGHT }, { shopX, shopY, shopWide } }
 	if isPiloting then
-		table.insert(boxes, { 16, EdgeColumn.middle(0, height, true, TOUCH), WIDTH })
+		table.insert(boxes, { burger.x, EdgeColumn.middle(0, height, true, TOUCH), 168 })
 	end
 	for at = 1, count do
-		local spot = EdgeColumn.folded(at, width, height, isPiloting)
-		table.insert(boxes, { spot.x, spot.y, WIDTH })
+		local x, y, wide = EdgeColumn.folded(at, width, height, isPiloting)
+		assert(wide >= 140, `Button {at} is too narrow for its name {label}`)
+		table.insert(boxes, { x, y, wide })
 	end
 	for at, box in boxes do
 		assert(box[1] >= 0 and box[1] + box[3] <= width, `Button {at} runs off the side {label}`)
@@ -48,20 +51,40 @@ local function checkFolded(count: number, width: number, height: number, isPilot
 	end
 end
 
--- Justin asked on 2026-12-21 for the menu buttons to fold into a hamburger menu on phones. There are ten on foot with Settings, and
--- Shop and Invite in a mech. 280 is the Galaxy A06 on its side, the smallest screen measured in Studio.
+-- Justin asked on 2026-12-21 for the menu buttons to fold into a hamburger menu on phones, and on 2026-12-24 for the shop
+-- to keep a button of its own beside it. That leaves nine to fold on foot, and Invite in a mech. 280 is the Galaxy A06 on
+-- its side, the smallest screen measured in Studio.
 for height = 280, 480, 2 do
 	for width = 600, 1000, 20 do
 		assert(EdgeColumn.folds(width, height, TOUCH), `A phone on its side, {width} by {height}, doesn't fold`)
-		checkFolded(10, width, height, false)
-		checkFolded(2, width, height, true)
+		checkFolded(9, width, height, false)
+		checkFolded(1, width, height, true)
 	end
 end
-for width = 340, 480, 10 do
+for width = 320, 480, 10 do
 	for height = 560, 960, 10 do
 		assert(EdgeColumn.folds(width, height, TOUCH), `An upright phone, {width} by {height}, doesn't fold`)
-		checkFolded(10, width, height, false)
-		checkFolded(2, width, height, true)
+		checkFolded(9, width, height, false)
+		checkFolded(1, width, height, true)
+	end
+end
+-- On foot the shop is right beside the hamburger button, with room for "SHOP (112)", which is 57 wide after the 45 of its
+-- icon. On an upright phone the level ends 46 down, and the tip and the match lines, which are as wide as the screen,
+-- start below the two buttons. On its side it has room beside them.
+for _, screen in { { 360, 582 }, { 402, 816 }, { 667, 317 }, { 786, 332 } } do
+	local width, height = screen[1], screen[2]
+	local burger = EdgeColumn.burger(width, height, false)
+	local x, y, wide = EdgeColumn.shop(width, height, false)
+	assert(
+		y == burger.y and x > burger.x + TOUCH and x < burger.x + TOUCH + 10,
+		"The shop isn't beside the other button"
+	)
+	assert(wide >= 45 + 57, "The shop's button cuts off its name")
+	if width < height then
+		assert(y - HALF > 46, "The level covers the shop's button on an upright phone")
+		assert(EdgeColumn.rowEnds(width, height) == y + HALF, "The tip and the match lines start on the shop's button")
+	else
+		assert(EdgeColumn.rowEnds(width, height) == 0, "A phone on its side loses the room beside the two buttons")
 	end
 end
 for _, screen in { { 768, 1024 }, { 1024, 768 }, { 1280, 720 }, { 1920, 1080 } } do
