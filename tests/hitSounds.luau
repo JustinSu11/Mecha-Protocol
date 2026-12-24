@@ -3,6 +3,7 @@
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
+local ShotFx = require("../src/shared/ShotFx")
 local Vector3 = roblox.Vector3
 
 local heard: { string } = {}
@@ -27,7 +28,7 @@ local function gun(id: string): any
 end
 local function block(parent: any, material: string): any
 	return {
-		Instance = { Name = "Block", Parent = parent },
+		Instance = { Name = "Block", Parent = parent, CFrame = roblox.CFrame.new(0, 0, -100) },
 		Position = Vector3.new(0, 0, -100),
 		Normal = Vector3.yAxis,
 		Material = { Name = material },
@@ -36,7 +37,15 @@ end
 
 local stubs: { [string]: any } = {
 	Barrel = {},
-	Bursts = { play = function() end, on = function() end, floor = function() end },
+	Bursts = {
+		look = function(of)
+			return ShotFx.of(of.Name, nil)
+		end,
+		show = function() end,
+		facing = function() end,
+		play = function() end,
+		floor = function() end,
+	},
 	GameSounds = {
 		play = function(name)
 			table.insert(heard, name)
@@ -121,7 +130,14 @@ luau.load(fs.readFile("src/client/Hits.luau"), {
 		},
 		Enum = { RaycastFilterType = { Exclude = 0 } },
 		CFrame = roblox.CFrame,
-		task = { spawn = function() end, delay = function() end },
+		Vector3 = Vector3,
+		task = {
+			spawn = function() end,
+			-- A shot is heard once it gets there.
+			delay = function(_, run, ...)
+				run(...)
+			end,
+		},
 	},
 })().start()
 assert(show and shown, "It doesn't listen for shots")
