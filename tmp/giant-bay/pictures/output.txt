@@ -1,0 +1,159 @@
+=== SERVER ===
+07:52:19
+Output: Mecha Protocol server started
+Warning: The archive can't reach its data stores: You must publish this place to the web to access DataStore.
+Warning: Clans can't reach their data stores: You must publish this place to the web to access DataStore.
+Warning: Studio tester kit: every part, crate and color. It is never saved. Set Workspace TesterKit to false to stop
+Warning: Couldn't look up <player id>'s weekly reward: ServerScriptService.Server.Showcase:59: The archive's data stores couldn't be opened
+Warning: ContentId: rbxassetid://72135107678614 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://72135107678614 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://72135107678614 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://72135107678614 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://72135107678614 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://72135107678614 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://72135107678614 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://72135107678614 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://72135107678614 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Output: BAYTEST PASS the player got the new dock
+Output: BAYTEST the player's mech is now the small one
+Output: BAYTEST the player's mech is now the giant one
+Output: BAYTEST the player's mech is now the lopsided one
+Output: BAYTEST the player's mech is now the small one
+Output: BAYTEST the player's mech is now the giant one
+Output: BAYTEST PASS small, turns 0: 80 wide, 110 high, 58 long, feet at 2, stands in 0 solid pieces (), 789 studs out in 19.3 s, 1 aside, height -1 to 0, leans 0 degrees at most
+Warning: Couldn't look up <player id>'s weekly reward: ServerScriptService.Server.Showcase:59: The archive's data stores couldn't be opened
+Output: BAYTEST PASS lopsided, turns 90: 328 wide, 202 high, 320 long, feet at 2, stands in 0 solid pieces (), 785 studs out in 32.1 s, 1 aside, height -1 to 0, leans 0 degrees at most
+Output: BAYTEST PASS lopsided, turns -90: 328 wide, 202 high, 320 long, feet at 2, stands in 0 solid pieces (), 786 studs out in 32.2 s, 1 aside, height -1 to 5, leans 0 degrees at most
+Output: BAYTEST PASS giant, turns 0: 304 wide, 330 high, 80 long, feet at 2, stands in 0 solid pieces (), 784 studs out in 121 s, 0 aside, height -1 to 0, leans 0 degrees at most
+Output: BAYTEST the player's mech is now the small one
+Output: BAYTEST RESULT done
+Output: BAYTEST the door's 4 leaves are moved
+Output: BAYTEST the door's 4 leaves are moved
+Output: BAYTEST the player's mech is now the giant one
+Output: BAYTEST-NOTE giant drive ends, small drive starts
+Output: BAYTEST the player's mech is now the small one
+Warning: Couldn't look up <player id>'s weekly reward: ServerScriptService.Server.Showcase:59: The archive's data stores couldn't be opened
+
+=== PLAYER'S DEVICE ===
+Output: Mecha Protocol client started
+Warning: ContentId: rbxassetid://72135107678614 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://72135107678614 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://72135107678614 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://72135107678614 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://72135107678614 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://72135107678614 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://72135107678614 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://72135107678614 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://72135107678614 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Output: BAYTEST 116 pieces of the dock have their mesh
+Output: BAYTEST PASS small: walks from the rig onto the platform, at 0.7, 4.4, 0
+Output: BAYTEST PRESS E now, for real: "Go up"
+Warning: [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. Resetting from Enum.CameraType.Custom back to Enum.CameraType.Track
+Output: BAYTEST PASS small: ride up: 96 up, 186 out, 5.7 s, feet -0.01 to 0 off the floor, 0 aside, 0 frames falling, in 0 pieces of the mech at most, now at 0.6, 100.3, -186
+Output: BAYTEST PICTURE small-up: take it, then set the PlayerGui attribute BayGo to true
+Warning: [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. Resetting from Enum.CameraType.Scriptable back to Enum.CameraType.Track
+Output: BAYTEST PASS small: nobody gets off by jumping, 7.8 of 9 out
+Output: BAYTEST PASS small: the lift waits while the pilot is on it
+Output: BAYTEST PRESS E now, for real: "Go down"
+Warning: [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. Resetting from Enum.CameraType.Custom back to Enum.CameraType.Scriptable
+Output: BAYTEST PASS small: ride down: 96 up, 186 out, 5.7 s, feet -0.02 to 0 off the floor, 0 aside, 0 frames falling, in 0 pieces of the mech at most, now at -0.6, 4.4, -0.6
+Output: BAYTEST PASS small: walks off again, at 33.2, 3, -0
+Output: BAYTEST PASS giant: walks from the rig onto the platform, at 1.3, 4.4, 0
+Output: BAYTEST PASS giant: ride up: 316 up, 146 out, 6.3 s, feet -0.02 to 0 off the floor, 0 aside, 0 frames falling, in 0 pieces of the mech at most, now at 1.2, 320.3, -146
+Output: BAYTEST PICTURE giant-up: take it, then set the PlayerGui attribute BayGo to true
+Warning: [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. Resetting from Enum.CameraType.Scriptable back to Enum.CameraType.Custom
+Output: BAYTEST PASS giant: nobody gets off by jumping, 7.8 of 9 out
+Output: BAYTEST PASS giant: the lift waits while the pilot is on it
+Output: BAYTEST PASS giant: ride down: 316 up, 146 out, 6.3 s, feet -0.01 to 0 off the floor, 0 aside, 0 frames falling, in 0 pieces of the mech at most, now at -0.5, 4.4, -0.5
+Output: BAYTEST PASS giant: walks off again, at 32.7, 3, -0
+Output: BAYTEST PASS lopsided: walks from the rig onto the platform, at 1.6, 4.4, 0.1
+Output: BAYTEST PASS lopsided: ride up: 188 up, 26 out, 3.8 s, feet -0.01 to 0 off the floor, 0 aside, 0 frames falling, in 0 pieces of the mech at most, now at 1.5, 192.3, -26
+Output: BAYTEST PICTURE lopsided-up: take it, then set the PlayerGui attribute BayGo to true
+Warning: [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. Resetting from Enum.CameraType.Custom back to Enum.CameraType.Scriptable
+Output: BAYTEST PASS lopsided: nobody gets off by jumping, 7.8 of 9 out
+Output: BAYTEST PASS lopsided: the lift waits while the pilot is on it
+Output: BAYTEST PASS lopsided: ride down: 188 up, 26 out, 3.8 s, feet -0.01 to 0 off the floor, 0 aside, 0 frames falling, in 0 pieces of the mech at most, now at -0.5, 4.4, -0.5
+Output: BAYTEST PASS lopsided: walks off again, at 32.7, 3, -0
+Output: BAYTEST PASS the gate on the ground is shut while the lift is up, at 22.4, 3, 0.4
+Output: BAYTEST PASS the empty lift comes back after 5 s
+Output: BAYTEST PASS the gate opens again, at 0.6, 4.4, 0
+Output: BAYTEST PASS small again: ride up: 96 up, 186 out, 5.7 s, feet -0.01 to 0 off the floor, 0 aside, 0 frames falling, in 0 pieces of the mech at most, now at 0.5, 100.3, -186
+Output: BAYTEST PASS the lift goes down when the mech is rebuilt
+Output: BAYTEST PASS the pilot is still on it when the mech became a giant, at 0.5, 4.4, 0
+Warning: [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. Resetting from Enum.CameraType.Custom back to Enum.CameraType.Scriptable
+Output: BAYTEST CAMERA top of the mech at 55%, feet at 175% of the screen, 75 roof pieces away, eye at -0, 391, 165
+Output: BAYTEST CAMERA top of the mech at 58%, feet at 131% of the screen, 75 roof pieces away, eye at -0, 437, 286
+Output: BAYTEST CAMERA top of the mech at 58%, feet at 127% of the screen, 75 roof pieces away, eye at -0, 445, 304
+Output: BAYTEST CAMERA top of the mech at 58%, feet at 127% of the screen, 75 roof pieces away, eye at -0, 445, 306
+Output: BAYTEST CAMERA top of the mech at 58%, feet at 127% of the screen, 75 roof pieces away, eye at 0, 445, 303
+Output: BAYTEST CAMERA top of the mech at 58%, feet at 126% of the screen, 75 roof pieces away, eye at 0, 448, 302
+Output: BAYTEST CAMERA top of the mech at 58%, feet at 124% of the screen, 75 roof pieces away, eye at 0, 450, 302
+Output: BAYTEST CAMERA top of the mech at 58%, feet at 123% of the screen, 75 roof pieces away, eye at 0, 453, 302
+Output: BAYTEST CAMERA top of the mech at 58%, feet at 122% of the screen, 75 roof pieces away, eye at 0, 455, 302
+Output: BAYTEST CAMERA top of the mech at 58%, feet at 121% of the screen, 75 roof pieces away, eye at 0, 458, 302
+Output: BAYTEST CAMERA top of the mech at 58%, feet at 120% of the screen, 75 roof pieces away, eye at 0, 460, 302
+Output: BAYTEST CAMERA top of the mech at 58%, feet at 119% of the screen, 75 roof pieces away, eye at 0, 463, 302
+Output: BAYTEST CAMERA top of the mech at 58%, feet at 118% of the screen, 75 roof pieces away, eye at 0, 465, 302
+Output: BAYTEST CAMERA top of the mech at 58%, feet at 117% of the screen, 75 roof pieces away, eye at 0, 468, 302
+Output: BAYTEST CAMERA top of the mech at 58%, feet at 116% of the screen, 75 roof pieces away, eye at 0, 470, 302
+Output: BAYTEST CAMERA top of the mech at 58%, feet at 115% of the screen, 75 roof pieces away, eye at 0, 473, 302
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 114% of the screen, 75 roof pieces away, eye at 0, 475, 302
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 114% of the screen, 75 roof pieces away, eye at 0, 478, 302
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 113% of the screen, 75 roof pieces away, eye at 0, 480, 302
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 112% of the screen, 75 roof pieces away, eye at 0, 483, 302
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 111% of the screen, 75 roof pieces away, eye at 0, 486, 302
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 110% of the screen, 75 roof pieces away, eye at 0, 488, 302
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 110% of the screen, 75 roof pieces away, eye at 0, 491, 302
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 109% of the screen, 75 roof pieces away, eye at 0, 493, 302
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 108% of the screen, 75 roof pieces away, eye at 0, 496, 302
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 108% of the screen, 75 roof pieces away, eye at 0, 498, 302
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 107% of the screen, 75 roof pieces away, eye at 0, 501, 302
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 106% of the screen, 75 roof pieces away, eye at 0, 503, 302
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 106% of the screen, 75 roof pieces away, eye at 0, 506, 302
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 105% of the screen, 75 roof pieces away, eye at 0, 508, 302
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 105% of the screen, 75 roof pieces away, eye at 0, 511, 303
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 104% of the screen, 75 roof pieces away, eye at 0, 514, 302
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 104% of the screen, 75 roof pieces away, eye at 0, 516, 302
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 103% of the screen, 75 roof pieces away, eye at 0, 519, 302
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 103% of the screen, 75 roof pieces away, eye at 0, 521, 302
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 102% of the screen, 75 roof pieces away, eye at 0, 524, 302
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 102% of the screen, 75 roof pieces away, eye at 0, 526, 302
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 101% of the screen, 75 roof pieces away, eye at 0, 529, 302
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 101% of the screen, 75 roof pieces away, eye at 0, 531, 302
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 100% of the screen, 75 roof pieces away, eye at 0, 534, 302
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 100% of the screen, 75 roof pieces away, eye at 0, 536, 302
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 99% of the screen, 75 roof pieces away, eye at 0, 539, 302
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 99% of the screen, 75 roof pieces away, eye at 0, 542, 302
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 98% of the screen, 75 roof pieces away, eye at 0, 544, 302
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 98% of the screen, 75 roof pieces away, eye at 0, 547, 302
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 98% of the screen, 75 roof pieces away, eye at 0, 549, 302
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 97% of the screen, 75 roof pieces away, eye at 0, 552, 302
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 97% of the screen, 75 roof pieces away, eye at 0, 554, 302
+Output: BAYTEST CAMERA top of the mech at 60%, feet at 96% of the screen, 75 roof pieces away, eye at 0, 557, 302
+Output: BAYTEST CAMERA top of the mech at 60%, feet at 96% of the screen, 75 roof pieces away, eye at 0, 559, 302
+Output: BAYTEST CAMERA top of the mech at 60%, feet at 96% of the screen, 75 roof pieces away, eye at 0, 562, 302
+Output: BAYTEST CAMERA top of the mech at 60%, feet at 95% of the screen, 75 roof pieces away, eye at 0, 564, 302
+Output: BAYTEST CAMERA top of the mech at 60%, feet at 95% of the screen, 75 roof pieces away, eye at 0, 567, 302
+Output: BAYTEST CAMERA top of the mech at 60%, feet at 95% of the screen, 75 roof pieces away, eye at 0, 570, 302
+Output: BAYTEST CAMERA top of the mech at 60%, feet at 94% of the screen, 75 roof pieces away, eye at 0, 572, 302
+Output: BAYTEST CAMERA top of the mech at 60%, feet at 94% of the screen, 75 roof pieces away, eye at 0, 575, 302
+Output: BAYTEST CAMERA top of the mech at 60%, feet at 94% of the screen, 75 roof pieces away, eye at 0, 577, 302
+Output: BAYTEST CAMERA top of the mech at 60%, feet at 93% of the screen, 75 roof pieces away, eye at 0, 580, 301
+Output: BAYTEST CAMERA top of the mech at 60%, feet at 93% of the screen, 75 roof pieces away, eye at 0, 580, 296
+Output: BAYTEST CAMERA top of the mech at 60%, feet at 93% of the screen, 75 roof pieces away, eye at 0, 580, 290
+Output: BAYTEST CAMERA top of the mech at 60%, feet at 93% of the screen, 75 roof pieces away, eye at 0, 580, 284
+Output: BAYTEST CAMERA top of the mech at 57%, feet at 133% of the screen, 0 roof pieces away, eye at -2, 155, 113
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 99% of the screen, 0 roof pieces away, eye at -2, 192, 209
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 99% of the screen, 0 roof pieces away, eye at -2, 194, 214
+Output: BAYTEST CAMERA top of the mech at 58%, feet at 100% of the screen, 0 roof pieces away, eye at -1, 194, 186
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 98% of the screen, 0 roof pieces away, eye at -1, 194, 146
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 98% of the screen, 0 roof pieces away, eye at -1, 194, 105
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 98% of the screen, 0 roof pieces away, eye at -1, 194, 63
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 98% of the screen, 0 roof pieces away, eye at -1, 194, 21
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 98% of the screen, 0 roof pieces away, eye at -1, 194, -20
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 98% of the screen, 0 roof pieces away, eye at -1, 194, -62
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 98% of the screen, 0 roof pieces away, eye at -1, 194, -104
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 98% of the screen, 0 roof pieces away, eye at -1, 194, -145
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 98% of the screen, 0 roof pieces away, eye at -1, 194, -187
+Output: BAYTEST CAMERA top of the mech at 58%, feet at 98% of the screen, 0 roof pieces away, eye at -2, 194, -217
+Output: BAYTEST CAMERA top of the mech at 59%, feet at 99% of the screen, 0 roof pieces away, eye at -2, 194, -217
