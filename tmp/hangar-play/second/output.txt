@@ -13,3 +13,32 @@ small 80, 110, 58, feet at 2.2
 giant 304, 330, 80, feet at 2
 small 80, 110, 58, feet at 2
 small 80, 110, 58, feet at 2
+
+TERRAIN in Edit: 6635520 cells, also measured at level 1. A ray straight down hits Concrete at -4.0, at 0, 500, 1500, 2500 and 3500 studs from the middle, nothing at 4200.
+
+PLAY, level 21. The account name is replaced by PILOT here and covered in the pictures.
+Red or yellow lines: The archive and the clans can't reach their data stores (unpublished copy), and the weekly reward couldn't be looked up for the same reason.
+PLAYTEST the pilot stands in bay 1, 3964 studs from the middle
+PLAYTEST own bay: ambient 168/161/151, sun 2.30, exposure 0.50, clock 9.6, biggest change of light in one frame 0 %
+PLAYTEST behind the mech: ambient 168/161/151, sun 2.30, exposure 0.50, clock 9.6, biggest change of light in one frame 0 %
+PLAYTEST out in the yard, 10 s: ambient 235/220/205, sun 3.30, exposure 0.50, clock 9.6, biggest change of light in one frame 2 %
+PLAYTEST back in the bay, 10 s: ambient 168/161/151, sun 2.30, exposure 0.50, clock 9.6, biggest change of light in one frame 1 %
+PLAYTEST in front of a screen: ambient 235/220/205, sun 3.30, exposure 0.50, clock 9.6, biggest change of light in one frame 12 % (the camera jumps there from the bay)
+PLAYTEST own mech, small, giant: StageScreen 1 to 4 say "1 | TOP PILOTS | PILOT | K/D 3.9   WINS 38 | MECHS DESTROYED 412", 0 cut off. Screen 1 has a mech of 9, 12 and 368 parts, screens 2 to 4 have 0 parts
+PLAYTEST own mech, small, giant: StageStrip 1 to 4 say "PRESS FIGHT TO PLAY", 0 cut off
+PLAYTEST small: the longest frame while it was built took 33 ms
+PLAYTEST giant: the longest frame while it was built took 34 ms
+
+THE TURNING MECH, measured in every frame for 40 s, giant first, changed to small at 12 s
+0.01 s: mech of 368 parts, transparency 0.00
+13.17 s: mech of 12 parts, transparency 0.85
+fade 0.85 0.77 0.70 0.60 0.52 0.44 0.37 0.31 0.25 0.20 0.15 0.11 0.08 0.05 0.03 0.01 0.00
+2377 frames, longest 57 ms; 933 turning steps, 1198 degrees in all, biggest step 1.73 degrees, longest pause 77 ms
+furthest from the middle: 52 % of the way to the side edge, 77 % to the top or bottom edge
+
+FAR TRIAL (5396de22), Edit, view across
+DockFloor Primary, 489, 0.134, 489
+level 1, parts in the middle: pink yes, green no
+level 1, parts at the camera: pink yes, green no
+level 3, parts in the middle: pink yes, green yes
+level 1 again, right after level 3, with the mesh already loaded: pink yes, green no
