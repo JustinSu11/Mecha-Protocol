@@ -79,8 +79,12 @@ function Overhead.update(middle: Vector3, floor: number, wide: number, back: Vec
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Include
 	params.FilterDescendantsInstances = list
-	-- In the arena, next to the hangar, there is no roof over the mech.
-	if eye > lowest and workspace:Raycast(middle, Vector3.yAxis * AROUND, params) then
+	-- Out in the yard there is no roof over the mech. Right in front of its gate, the camera is still inside behind it.
+	local toCamera = Vector3.new(back.X, eye - middle.Y, back.Z)
+	if
+		eye > lowest
+		and (workspace:Raycast(middle, Vector3.yAxis * AROUND, params) or workspace:Raycast(middle, toCamera, params))
+	then
 		for part in over do
 			away[part] = true
 		end

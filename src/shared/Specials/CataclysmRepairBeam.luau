@@ -151,7 +151,8 @@ for _, side in { 1, -1 } do
 				local round = 0.45 * math.sin(u * math.pi)
 				return 0.4 + 0.1 * u + math.cos(twist) * round,
 					1.2 + 3 * u,
-					side * (2.2 * (1 - u) ^ 1.4 + math.sin(twist) * round * 0.5)
+					-- Its direction is taken just past the end, where a fraction power of a number below zero is no number.
+					side * (2.2 * math.max(0, 1 - u) ^ 1.4 + math.sin(twist) * round * 0.5)
 			end,
 			if i == 1 then "warm" else "pink",
 			function(u: number)

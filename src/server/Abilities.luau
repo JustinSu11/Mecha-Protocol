@@ -87,7 +87,8 @@ end
 local function emp(mech: Model, ability: Parts.Ability, now: number)
 	local middle, far = mech:GetBoundingBox().Position, ability.far + MechSize.beyond(mech)
 	for _, other in MechHealth.enemiesOf(mech) do
-		if (other:GetBoundingBox().Position - middle).Magnitude <= far + MechSize.beyond(other) then
+		local reach = far + MechSize.beyond(other)
+		if (other:GetBoundingBox().Position - middle).Magnitude <= reach then
 			-- A short EMP never ends a longer one early.
 			local jammed = other:GetAttribute("JammedUntil")
 			local ends = now + (ability.lasts or 0)

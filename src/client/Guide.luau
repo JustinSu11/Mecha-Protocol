@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local FirstFight = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("FirstFight"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
@@ -69,6 +70,7 @@ function Guide.read(): (FirstFight.Stage?, string)
 		local point = Trigger.aimPoint(own)
 		hasAimed = point ~= nil and (point - target:GetPivot().Position).Magnitude < ON_TARGET
 	end
+	local match = ReplicatedStorage:FindFirstChild("MatchState")
 	return stage,
 		FirstFight.prompt(stage, {
 			input = readInput(),
@@ -77,6 +79,12 @@ function Guide.read(): (FirstFight.Stage?, string)
 			hasAimed = hasAimed,
 			isRepairing = own ~= nil and own:GetAttribute("Repairing") == true,
 			hasCrateFailed = Guide.hasCrateFailed,
+			hasYard = match ~= nil and match:GetAttribute("HasYard") == true,
+			pad = {
+				open = KeyNames.pad(Enum.KeyCode.ButtonY),
+				fire = KeyNames.pad(Enum.KeyCode.ButtonR2),
+				repair = KeyNames.pad(Enum.KeyCode.ButtonX),
+			},
 		})
 end
 

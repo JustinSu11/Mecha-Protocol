@@ -10,7 +10,6 @@ local BotBrain = require(script.Parent.BotBrain)
 local BotBuilds = require(script.Parent.BotBuilds)
 local Bots = require(script.Parent.Bots)
 local ClearSpot = require(script.Parent.ClearSpot)
-local Collisions = require(script.Parent.Collisions)
 local Docks = require(script.Parent.Docks)
 local MechAssembly = require(script.Parent.MechAssembly)
 local MechHealth = require(script.Parent.MechHealth)
@@ -18,6 +17,7 @@ local Funnels = require(script.Parent.Funnels)
 local PlayerData = require(script.Parent.PlayerData)
 local Practice = require(script.Parent.Practice)
 local PracticeRoute = require(script.Parent.PracticeRoute)
+local PracticeTarget = require(script.Parent.PracticeTarget)
 local Scavenging = require(script.Parent.Scavenging)
 
 local FirstFight = {}
@@ -25,8 +25,8 @@ local FirstFight = {}
 type Visit = {
 	stage: Steps.Stage,
 	target: Model?,
-	-- The practice arena with the target in it.
-	zone: BasePart?,
+	-- The practice arena with the target in it. Nothing in the yard, which has no walls to lead around.
+	zone: ClearSpot.Place?,
 	isDestroyed: boolean,
 	-- How many Rustboxes they had right after getting the free one.
 	rustboxes: number,
@@ -49,18 +49,14 @@ local function addTarget(player: Player, visit: Visit, home: Vector3)
 	local build = BotBuilds.painted(StarterKit.build, BotBuilds.COATS[1])
 	local mech = MechAssembly.create(build, CFrame.lookAt(spot, Vector3.new(home.X, spot.Y, home.Z)))
 	mech.Name = `Target{player.UserId}`
-	mech:SetAttribute("Practice", arena)
-	mech:SetAttribute("Armed", true)
-	MechHealth.add(mech, build, function()
+	PracticeTarget.add(mech, build, arena, player.UserId, function()
 		visit.isDestroyed = true
 	end)
-	Collisions.add(mech)
-	mech.Parent = workspace:FindFirstChild("Mechs")
 	Bots.add(mech, BotBrain.EASIEST, function()
 		local own = Docks.piloted(player)
 		return if own and own:GetAttribute("Practice") == arena then { own } else {}
 	end, true)
-	visit.target, visit.zone = mech, zone
+	visit.target, visit.zone = mech, if arena ~= MechHealth.YARD then zone else nil
 end
 
 -- The nearest airlock without another player's mech in it.
@@ -160,7 +156,7 @@ local function step(yard: Model, player: Player, visit: Visit): boolean
 		visit.seated = character
 	end
 	mech = Docks.piloted(player)
-	if mech and player:GetAttribute("Ready") == true then
+	if mech and visit.zone and player:GetAttribute("Ready") == true then
 		-- They walked past the first fight into an airlock. The way to the target would lead them out again.
 		show(player, nil, nil)
 		return true
@@ -229,7 +225,7 @@ function FirstFight.skip(player: Player)
 	if visit then
 		visits[player] = nil
 		Funnels.skippedFirstFight(player, visit.stage)
-		PlayerData.finishFirstFight(player, false)
+		PlayerData.finishFirstFight(player, visit.isDestroyed)
 	end
 end
 

@@ -4,6 +4,7 @@ local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local SpeedLimit = require("../src/server/SpeedLimit")
+local DomeShape = require("../src/server/DomeShape")
 local Boost = require("../src/shared/Boost")
 local Climb = require("../src/shared/Climb")
 local Flight = require("../src/shared/Flight")
@@ -71,16 +72,39 @@ local MechDrive = luau.load(fs.readFile("src/shared/MechDrive.luau"), {
 	},
 })()
 
+-- The real domes, over a small arena in the middle of the map and the hangar's yard beside it.
+local yard = roblox.Instance.new("Model")
+yard:SetAttribute("ArenaApothem", 3000)
+yard:SetAttribute("HangarMiddle", Vector3.new(0, 0, 7500))
+local ring = roblox.Instance.new("Model")
+ring.Name, ring.Parent = "HangarRing", yard
+ring:SetAttribute("YardRadius", 3202)
+ring:SetAttribute("YardHeight", 1600)
+roblox.implementMethod("Model", "GetPivot", function()
+	return CFrame.new()
+end)
+local Dome = luau.load(fs.readFile("src/server/Dome.luau"), {
+	environment = {
+		require = function()
+			return DomeShape
+		end,
+		script = { Parent = {} },
+		typeof = roblox.typeof or typeof,
+		Instance = roblox.Instance,
+		CFrame = CFrame,
+		Vector3 = Vector3,
+		Color3 = roblox.Color3,
+		Enum = roblox.Enum,
+	},
+})()
+Dome.build(yard)
+
 local heartbeat: (number) -> ()
 local modules: { [string]: any } = {
 	Boost = Boost,
 	Flight = Flight,
 	MechDrive = MechDrive,
-	Dome = {
-		holds = function()
-			return true
-		end,
-	},
+	Dome = Dome,
 	RamSpeed = require("../src/server/RamSpeed"),
 	SpeedLimit = SpeedLimit,
 }
@@ -247,6 +271,47 @@ slider.drive(80, 2, -90)
 onGround = true
 slider.drive(0, 2)
 assert(slider.putBack == 0, `Slid down while stuck: put back {slider.putBack} times`)
+
+-- A hole in the map: it falls out of the arena and lands back where it last stood, once and not again and again.
+local fallen = pilot(60)
+fallen.attributes.InMatch = true
+fallen.drive(60, 3)
+local edge = fallen.root.Position
+onGround = false
+for _ = 1, 600 do
+	fallen.move(0, -90)
+	if fallen.putBack > 0 then
+		break
+	end
+end
+onGround = true
+fallen.drive(0, 3)
+assert(fallen.putBack == 1, `Fell through the ground: put back {fallen.putBack} times`)
+local place = fallen.root.Position
+assert(place.Y == edge.Y and math.abs(place.X - edge.X) < 20, `Fell through the ground at {edge} and is at {place} now`)
+
+-- Justin asked on 2026-12-24 how flying mechs are kept in the hangar's yard. One that gets past the dome there anyway goes back
+-- under it, and one that falls through the floor goes back to where it stood. A map without a yard has neither.
+local function leavesYard(speed: number, climbs: number): any
+	local flyer = pilot(60)
+	flyer.root.CFrame = CFrame.new(0, 16, 7500)
+	flyer.root.Position = flyer.root.CFrame.Position
+	MoveGuard.watch(flyer.mech)
+	flyer.drive(0, 1)
+	onGround = false
+	flyer.drive(speed, 60, climbs)
+	onGround = true
+	return flyer
+end
+assert(leavesYard(0, 55).root.Position.Y > 1800, "A mech is kept under a dome that isn't there")
+Dome.coverYard(yard)
+local flyer = leavesYard(0, 55)
+assert(
+	flyer.putBack > 0 and flyer.root.Position.Y < 1600 + 60 + 55,
+	`It flew out of the yard, up to {flyer.root.Position.Y}`
+)
+local lost = leavesYard(0, -90)
+assert(lost.root.Position.Y > -500, `It fell out of the yard, down to {lost.root.Position.Y}`)
 
 -- Cheating. A whole mech gains nothing from any of this.
 local hack = pilot(60)

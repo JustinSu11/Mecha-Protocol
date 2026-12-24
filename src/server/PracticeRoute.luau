@@ -5,7 +5,7 @@ local PracticeRoute = {}
 -- All in studs. The middle of the ring's lane is this much closer to the middle of the map than an arena's middle.
 local TO_RING = 1523
 -- The corners from the lane into the arena, along the arena's own X and Z. Its front faces the middle of the map. The way in is
--- straight, between two docks. models/map/giant_practice.luau builds it.
+-- straight, between two docks.
 local CORNERS = { { 0, -800 }, { 0, -330 } }
 -- The walkway is round, so the way along it has a corner every so many degrees.
 local BEND = math.rad(3)

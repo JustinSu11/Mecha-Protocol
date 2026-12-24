@@ -76,7 +76,8 @@ function LiftView.start()
 	local own = tostring(Players.LocalPlayer.UserId)
 	local nextLook = 0
 	RunService.PreRender:Connect(function()
-		local mech = if yard:GetAttribute("LiftState") == "Launching" then mechs:FindFirstChild(own) else nil
+		local state = yard:GetAttribute("LiftState")
+		local mech = if state == "Loading" or state == "Launching" then mechs:FindFirstChild(own) else nil
 		local root = mech and mech:IsA("Model") and mech.PrimaryPart
 		local camera = workspace.CurrentCamera
 		local platform: BasePart? = if root then floorOf(yard, root) else nil
