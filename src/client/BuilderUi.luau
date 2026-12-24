@@ -131,9 +131,8 @@ local TRACK_FADE, SLOT_TOP_FADE, SLOT_FADE, EMPTY_FADE = 0.4, 0.15, 0.47, 0.3
 local SLOT_COLOR = 0.53
 -- The bars of the mech's numbers never run out: each is half full at this much, and fills ever slower.
 local HALF_HEALTH, HALF_SPEED, HALF_DAMAGE = 10000, 60, 300
--- The Power on the bar also says the bracket once it is this wide, and the most it may be where that fits beside its
--- name with this gap.
-local WIDE_POWER, POWER_GAP = 190, 8
+-- The Power on the bar also says the bracket once it is this wide.
+local WIDE_POWER = 190
 -- What to press, and what it does, which can be something else with the paint tool. A controller's buttons are named after the one that is connected.
 type KeyLine = { keys: string | { Enum.KeyCode }, words: string, painting: string? }
 local KEYS: { KeyLine } = {
@@ -844,6 +843,28 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		detailRows:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fitDetail)
 	end
 
+	-- The name and the number above the bar, together in the middle of the room. The number goes below the name where the
+	-- two don't fit side by side, as on a small phone, so it always says the most too.
+	local most = math.huge
+	local function placePower()
+		local layout = shownLayout
+		if not layout then
+			return
+		end
+		local top = if layout.compact then SMALL_BAR else BIG_BAR
+		local size = Ui.text(top.power, if layout.compact then top.power else nil)
+		local isStacked = most < math.huge and BuilderLayout.stacksPower(layout.power.w, most, size / TextPx.LINE)
+		local block = (if isStacked then 2 * size else size) + 1 + top.meter
+		for at, label in { powerName, powerValue } do
+			label.TextSize = size
+			label.Position = UDim2.new(0, 0, 0.5, -block // 2 + if isStacked and at == 2 then size else 0)
+			label.Size = UDim2.new(1, 0, 0, size)
+		end
+		powerValue.TextXAlignment = if isStacked then Enum.TextXAlignment.Left else Enum.TextXAlignment.Right
+		powerBar.frame.Position = UDim2.new(0, 0, 0.5, block // 2 - top.meter)
+		powerBar.frame.Size = UDim2.new(1, 0, 0, top.meter)
+	end
+
 	local hasPick, isEmpty = false, false
 	local shownPick: string? = nil
 	local shownKind: Parts.Kind? = nil
@@ -892,16 +913,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		Ui.tint(partsButton, if layout.cards then "Picked" else "Plain")
 		place(power, layout.power)
 		place(clock, layout.clock)
-		local powerSize = Ui.text(top.power, if compact then top.power else nil)
-		-- The name and the number above the bar, together in the middle of the room.
-		local block = powerSize + 1 + top.meter
-		for _, label in { powerName, powerValue } do
-			label.TextSize = powerSize
-			label.Position = UDim2.new(0, 0, 0.5, -block // 2)
-			label.Size = UDim2.new(1, 0, 0, powerSize)
-		end
-		powerBar.frame.Position = UDim2.new(0, 0, 0.5, block // 2 - top.meter)
-		powerBar.frame.Size = UDim2.new(1, 0, 0, top.meter)
+		placePower()
 		search.TextSize = Ui.text(fit.search, if compact then fit.search else nil)
 		crosshair.Position = UDim2.new(0.5, 0, 0.5, strip / 2)
 		crosshair.Visible = layout.look
@@ -1011,14 +1023,12 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 			`{UiText.number(summary.power)} POWER   {string.upper(summary.bracket)}   {summary.parts}/{BuildRules.MAX_PARTS} PARTS   {state}`
 		summaryStripe.BackgroundColor3 = if summary.ready then colors.good else colors.bad
 
-		local most = Brackets.limit(summary.bracket) or math.huge
+		most = Brackets.limit(summary.bracket) or math.huge
 		local room = if shownLayout then shownLayout.power.w else 0
 		powerName.Text = if room >= WIDE_POWER then `POWER · {string.upper(summary.bracket)}` else "POWER"
 		-- The highest bracket has no most.
-		local used, limit = UiText.number(summary.power), if most < math.huge then ` / {UiText.number(most)}` else ""
-		local letters = powerValue.TextSize / TextPx.LINE
-		local wide = TextPx.capitals("POWER", letters) + POWER_GAP + TextPx.number(used .. limit, letters)
-		powerValue.Text = if wide <= room then used .. limit else used
+		powerValue.Text = UiText.number(summary.power) .. if most < math.huge then ` / {UiText.number(most)}` else ""
+		placePower()
 		powerBar.set(if most < math.huge then summary.power / most else 1)
 		local function show(stat: Ui.Stat, value: number, half: number, color: Color3)
 			stat.value.Text = UiText.number(math.round(value))

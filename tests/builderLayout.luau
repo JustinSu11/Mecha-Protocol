@@ -250,4 +250,13 @@ assert(pc.columns == 5 and math.abs(pc.card.w - 159) <= 4 and pc.card.h == 134, 
 assert(BuilderLayout.of(844, 390, "Parts").columns == 5, "the phone frame has five cards a line")
 assert(BuilderLayout.of(359, 718).compact and BuilderLayout.of(705, 338).compact)
 assert(not BuilderLayout.of(1280, 720).compact)
+-- The Power always says the most too. In Studio on 2026-12-24 a Galaxy A06 on its side, 715 wide with Roblox's buttons in
+-- the first 174, only said "460". There "POWER" is 32 pixels wide and "2,500 / 2,500" 67, so the number goes below the
+-- name. Beside it, the two never touch.
+local small = BuilderLayout.of(715, 322, "Parts", false, true, false, 174, 8, true)
+assert(small.power.w < 32 + 4 + 67, `the Power has {small.power.w} pixels, so the two fit side by side now`)
+assert(BuilderLayout.stacksPower(small.power.w, 2500, 34 / 3), "the Power and its most don't fit beside each other")
+assert(small.power.w >= 67, "the number doesn't even fit on a line of its own")
+assert(not BuilderLayout.stacksPower(pc.power.w, 2500, 13), "a PC puts the Power on two lines for nothing")
+assert(not BuilderLayout.stacksPower(110, 2500, 34 / 3), "the number goes below the name though both fit")
 print("ok: the builder fits phones, tablets and monitors without covering the mech")

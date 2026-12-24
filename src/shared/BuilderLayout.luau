@@ -3,6 +3,8 @@
 -- the very top of the screen is always there, beside Roblox's own buttons. While building, the mech has the middle, its numbers sit at the right and the quick slots at
 -- the bottom. The part list opens over the middle: the kinds at the left, the cards, and the picked part at the right.
 local GridFit = require("./GridFit")
+local TextPx = require("./TextPx")
+local UiText = require("./UiText")
 
 local BuilderLayout = {}
 
@@ -418,6 +420,14 @@ end
 -- How far from the top the thanks for a purchase show, so they cover neither the bar nor the line of help.
 function BuilderLayout.thanksTop(layout: Layout): number
 	return layout.free.y + GAP
+end
+
+-- Whether the Power's number goes below its name on the bar, because the two don't fit side by side into `room`. `most`
+-- is the most Power of the bracket, which the number always says too, and `letters` is how tall the letters are.
+function BuilderLayout.stacksPower(room: number, most: number, letters: number): boolean
+	local limit = UiText.number(most)
+	local number = TextPx.number(`{limit} / {limit}`, letters)
+	return TextPx.capitals("POWER", letters) + GAP + number > room
 end
 
 -- `centerX` and `centerY` are the point the camera looks at, measured from the same corner as `free`.

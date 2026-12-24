@@ -123,6 +123,7 @@ local Docks = luau.load(fs.readFile("src/server/Docks.luau"), {
 			new = function()
 				return {
 					SetAttribute = function() end,
+					AddTag = function() end,
 					GetChildren = function()
 						return {}
 					end,
