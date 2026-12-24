@@ -1,5 +1,6 @@
 --!strict
 -- How a build moves. Speed comes from its movement parts against its weight, and turning from how far apart they sit.
+local BodyParts = require("./BodyParts")
 local BuildRules = require("./BuildRules")
 local Flight = require("./Flight")
 local LegSkin = require("./LegSkin")
@@ -124,7 +125,7 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?, known: { 
 		shared += if part.shares then 1 else 0
 		table.insert(keptParts, placed)
 		table.insert(keptSpots, spots[index])
-		if part.kind ~= "Movement" then
+		if BodyParts.has(placed.id) then
 			table.insert(body, placed)
 			table.insert(bodySpots, spots[index])
 		end
@@ -134,7 +135,8 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?, known: { 
 			local back, position = spots[index].back, spots[index].position
 			local x, z = -back.x * part.thrust, -back.z * part.thrust
 			pushX += x
-			pushY -= back.y * part.thrust
+			-- Thrusters that push down do nothing, so they take no lift from the others either.
+			pushY += math.max(0, -back.y * part.thrust)
 			pushZ += z
 			turn += position.z * x - position.x * z
 		end

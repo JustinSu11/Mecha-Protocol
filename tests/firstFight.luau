@@ -5,6 +5,11 @@ local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local Steps = require("../src/shared/FirstFight")
 local StarterKit = require("../src/shared/StarterKit")
+local Damage = require("../src/shared/Damage")
+local Parts = require("../src/shared/Parts")
+local Repair = require("../src/shared/Repair")
+local FirstSteps = require("../src/shared/FirstSteps")
+local FreeRustbox = require("../src/server/FreeRustbox")
 local BotBuilds = require("../src/server/BotBuilds")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
@@ -148,6 +153,8 @@ type World = {
 	destroyTarget: () -> (),
 	hit: boolean,
 	condition: number,
+	-- The player's own mech, with the real damage rules.
+	state: Damage.State,
 	docked: boolean,
 	boards: number,
 	lent: boolean,
@@ -169,12 +176,31 @@ local function play(save: any, isLoading: boolean?): World
 		targets = {},
 		hit = false,
 		condition = 1,
+		state = Damage.new(StarterKit.build),
 		docked = true,
 		boards = 0,
 		lent = false,
 		-- The steps the tracking heard about, each once, in the order they first came.
 		reported = {},
 	}
+	-- A block for every part that is still on the mech, as the real one has them.
+	function world.mech.GetChildren()
+		local blocks = {}
+		for index, placed in world.state.build do
+			if world.state.attached[index] then
+				table.insert(blocks, {
+					Name = placed.id,
+					IsA = function()
+						return true
+					end,
+					GetAttribute = function(_, key)
+						return if key == "Index" then index else nil
+					end,
+				})
+			end
+		end
+		return blocks
+	end
 	local function report(step: string)
 		if not table.find(world.reported, step) then
 			table.insert(world.reported, step)
@@ -244,6 +270,10 @@ local function play(save: any, isLoading: boolean?): World
 			condition = function()
 				return world.condition
 			end,
+			repair = function(mech, seconds, scrap)
+				assert(mech == world.mech)
+				return (Repair.step(world.state, seconds, scrap))
+			end,
 		},
 		PlayerData = {
 			get = function()
@@ -252,11 +282,10 @@ local function play(save: any, isLoading: boolean?): World
 			wait = function()
 				return world.save
 			end,
+			-- What the real one does: the Rustbox, then the first steps.
 			finishFirstFight = function(_, won)
-				if not world.save.firstFightDone then
-					world.save.firstFightDone = true
-					world.save.crates.Rustbox = (world.save.crates.Rustbox or 0) + (if won then 1 else 0)
-				end
+				FreeRustbox.finishFight(world.save, won)
+				FirstSteps.claim(world.save, won)
 			end,
 		},
 		Practice = {
@@ -278,7 +307,7 @@ local function play(save: any, isLoading: boolean?): World
 			end,
 		},
 	}
-	local shared = { StarterKit = StarterKit, FirstFight = Steps }
+	local shared = { StarterKit = StarterKit, FirstFight = Steps, Parts = Parts }
 	local services = {
 		ReplicatedStorage = { Shared = shared },
 		Players = {
@@ -358,7 +387,16 @@ end
 
 local rig = Vector3.new(4, 5, 6)
 local function newSave(): any
-	return { firstFightDone = false, crates = {} }
+	return {
+		firstFightDone = false,
+		crates = {},
+		extras = {},
+		feats = {},
+		builds = { StarterKit.build },
+		selected = 1,
+		scrap = 0,
+		xp = 0,
+	}
 end
 
 -- A whole first fight.
@@ -453,12 +491,29 @@ world.skip()
 assert(not world.tick() and world.guide() == nil and world.targets[1].gone)
 assert(table.find(world.reported, "Skipped at Walk"), "Skipping wasn't tracked")
 assert(world.save.firstFightDone and (world.save.crates.Rustbox or 0) == 0)
+-- Skipping once the target is beaten keeps what beating it gives, once: the Rustbox and the 300 Scrap of its first step.
+world = play(newSave())
+world.condition = 0.5
+world.destroyTarget()
+assert(world.tick() and world.guide() == "Repair")
+world.skip()
+world.skip()
+assert(not world.tick())
+assert(world.save.crates.Rustbox == 1, "Skipping the repair loses the Rustbox")
+assert(world.save.scrap == 300, `Skipping the repair paid {world.save.scrap} Scrap for the target`)
+local again = play(world.save)
+again.skip()
+assert(#again.targets == 0 and world.save.crates.Rustbox == 1 and world.save.scrap == 300, "It paid twice")
+-- Skipping before the target is beaten earns neither.
+world = play(newSave())
+world.skip()
+assert(world.save.scrap == 0 and not world.save.crates.Rustbox)
 -- Skipping at the end keeps the Rustbox.
 world = play(newSave())
 world.destroyTarget()
 assert(world.tick() and world.tick() and world.guide() == "Crate")
 world.skip()
-assert(not world.tick() and world.save.crates.Rustbox == 1)
+assert(not world.tick() and world.save.crates.Rustbox == 1 and world.save.scrap == 300)
 -- A player who leaves takes the target along, and can try again next time.
 world = play(newSave())
 world.player.Parent = nil
@@ -466,4 +521,132 @@ assert(not world.tick() and world.targets[1].gone and not world.save.firstFightD
 -- Nobody gets a second one.
 world = play({ firstFightDone = true, crates = {} })
 assert(#world.targets == 0 and world.guide() == nil and world.boards == 0)
+-- The target can shoot off what they need to beat it. A new player always gets it back, because a valid mech has a way
+-- to move and a way to deal damage.
+local function breakOff(damaged: World, id: string)
+	for index, placed in damaged.state.build do
+		if placed.id == id then
+			Damage.hit(damaged.state, index, 1e4)
+		end
+	end
+end
+local function has(damaged: World, kind: string): boolean
+	for index, placed in damaged.state.build do
+		if damaged.state.attached[index] and Parts.list[placed.id].kind == kind then
+			return true
+		end
+	end
+	return false
+end
+for _, lost in { { "JunkCannon", "Weapon" }, { "JunkLeg", "Movement" } } do
+	world = play(newSave())
+	world.mech:SetAttribute("Practice", "Practice02")
+	world.hit = true
+	assert(world.tick() and world.tick() and world.guide() == "Break")
+	breakOff(world, lost[1])
+	assert(not has(world, lost[2]))
+	assert(world.tick() and has(world, lost[2]), `Stuck without a {lost[2]} part`)
+end
+-- Losing one of the two legs still leaves a way to move, so that stays for the Repair step.
+world = play(newSave())
+world.mech:SetAttribute("Practice", "Practice02")
+assert(world.tick())
+Damage.hit(world.state, 7, 1e4)
+assert(world.tick() and not world.state.attached[7], "The lesson repairs what doesn't keep them from finishing")
+-- Once the target is beaten they repair it themselves.
+breakOff(world, "JunkCannon")
+world.condition = 0.5
+world.destroyTarget()
+assert(world.tick() and world.guide() == "Repair" and not has(world, "Weapon"), "The Repair step is done for them")
+
+-- The target belongs to one new player. Two of them can train in the same practice arena, and nobody else can take
+-- that lesson from them: not by shooting their target, and their target can't hurt anyone else. Real damage code.
+do
+	local Damage = require("../src/shared/Damage")
+	local standIns: { [string]: any } = {
+		Achievements = require("../src/shared/Achievements"),
+		BuildRules = require("../src/shared/BuildRules"),
+		Damage = Damage,
+		Energy = { refill = function() end },
+		FirstFight = Steps,
+		Fights = { record = function() end },
+		MechAssembly = {
+			partsOf = function(block)
+				return { block:GetAttribute("Index") }
+			end,
+		},
+		MechDrive = {},
+		MechStats = {},
+		Passives = require("../src/shared/Passives"),
+		Recoil = require("../src/shared/Recoil"),
+		Repair = require("../src/shared/Repair"),
+		Shove = require("../src/shared/Shove"),
+		WreckNotice = {},
+	}
+	local services = {
+		Debris = {},
+		Players = {
+			GetPlayerByUserId = function()
+				return nil
+			end,
+		},
+		ReplicatedStorage = { Shared = standIns },
+	}
+	local health = luau.load(fs.readFile("src/server/MechHealth.luau"), {
+		environment = {
+			game = {
+				GetService = function(_, name)
+					return services[name]
+				end,
+			},
+			script = { Parent = standIns },
+			require = function(module)
+				return module
+			end,
+			Instance = {
+				new = function()
+					return {}
+				end,
+			},
+			task = { spawn = function() end },
+		},
+	})()
+
+	local function fighter(mech: any): any
+		local blocks = {}
+		for index, placed in StarterKit.build do
+			local block: any = { Name = placed.id }
+			function block.IsA()
+				return true
+			end
+			function block.GetAttribute(_, key)
+				return if key == "Index" then index else nil
+			end
+			table.insert(blocks, block)
+		end
+		function mech.GetChildren()
+			return blocks
+		end
+		mech.Destroying = { Once = function() end }
+		mech:SetAttribute("Armed", true)
+		mech:SetAttribute("Practice", "Practice02")
+		health.add(mech, StarterKit.build, function() end)
+		return mech
+	end
+	world = play(newSave())
+	local mine, theirs = fighter(world.targets[1]), fighter(newThing("8", Vector3.zero))
+	local owner = fighter(newThing("7", Vector3.zero))
+	local function deals(attacker: any, target: any): number
+		return (health.hitPart(target, 1, 1, attacker, "Shot"))
+	end
+	assert(deals(owner, mine) == 1, "A new player can't hurt their own target")
+	assert(deals(theirs, mine) == 0, "Someone else damaged a new player's target")
+	assert(deals(mine, theirs) == 0, "A target damaged someone it doesn't belong to")
+	assert(deals(mine, owner) == 1, "The target can't shoot back")
+	assert(deals(owner, theirs) == 1 and deals(theirs, owner) == 1, "Players in a practice arena can't fight")
+	-- Missiles, arms and abilities go by this, so they don't pick it either.
+	assert(table.find(health.enemiesOf(owner), mine) and table.find(health.enemiesOf(mine), owner))
+	assert(not table.find(health.enemiesOf(theirs), mine), "Their missiles home onto someone else's target")
+	assert(not table.find(health.enemiesOf(mine), theirs), "The target's missiles home onto someone else")
+end
 print("ok: the prompts, the marker and every step of the first fight")

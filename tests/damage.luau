@@ -141,6 +141,27 @@ assert(state.shield == full, "The last fight's damage carried over")
 Damage.hit(state, 3, full)
 assert(Damage.restoreShield(state), "The last fight used up the second wind")
 
+-- A shield refills by itself: it starts after 10 seconds without damage and is full 5 seconds later, broken or not.
+state = Damage.new({ shielded[1], shielded[2], shielded[3] })
+Damage.hit(state, 3, 100)
+assert(not Damage.refillShield(state, 9.9, 1) and state.shield == 200, "It refilled within 10 seconds of a hit")
+assert(Damage.refillShield(state, 10, 1) and near(state.shield, 260), "A fifth of the whole shield comes back a second")
+assert(Damage.refillShield(state, 11, 1) and state.shield == 300 and not Damage.refillShield(state, 12, 1))
+assert(Damage.hit(state, 3, 350).shieldBroke and state.shield == 0)
+for second = 1, 5 do
+	assert(
+		Damage.refillShield(state, 9 + second, 1) and near(state.shield, 60 * second),
+		"A broken shield stayed broken"
+	)
+end
+assert(Damage.hit(state, 3, 300).shieldBroke and state.health[3] == 150, "The refilled shield soaks up damage again")
+-- Repairs never fill it, and without a shield part nothing comes back until a repair brings the part back.
+Damage.hit(state, 2, 1000)
+assert(not state.attached[2] and not Damage.refillShield(state, 60, 1) and state.shield == 0)
+state.attached[2] = true
+assert(Damage.refillShield(state, 60, 1) and near(state.shield, 60), "A repaired shield part doesn't refill")
+assert(not Damage.refillShield(Damage.new(StarterKit.build), 60, 1), "A mech without a shield grew one")
+
 -- Random fights: the attached parts always form one piece, and a fight ends in exactly one explosion.
 local heavy = LoadTestBuild()
 assert(#heavy == BuildRules.MAX_PARTS, "The load test needs a full mech")
@@ -182,6 +203,42 @@ for _ = 1, 20 do
 	assert(explosions == 1, `A long fight had {explosions} explosions`)
 end
 print("ok: collisions, broken parts, losing the first block, the 25% rule, shields and 20 random fights")
+
+-- A blast hits part after part without searching the whole mech each time. On mechs whose cubes hang from each other in
+-- strings, where much falls off, it breaks and drops exactly what hit after hit does.
+for seed = 1, 60 do
+	math.randomseed(seed)
+	local stringy = table.clone(StarterKit.build)
+	local _, taken = MechLayout.cells(stringy)
+	local cell = { x = 0, y = 3, z = 0 }
+	for _ = 1, 1500 do
+		local face = math.random(1, 6)
+		local out = MechLayout.faceOut(face)
+		local next = { x = cell.x + out.x, y = cell.y + out.y, z = cell.z + out.z }
+		local key = MechLayout.cellKey(next)
+		local isInside = math.abs(next.x) <= 5 and next.y >= 3 and next.y <= 8 and math.abs(next.z) <= 5
+		if isInside and not taken[key] and #stringy < 40 + seed * 4 then
+			table.insert(stringy, { id = "JunkCube", cell = next, face = face })
+			taken[key] = #stringy
+			cell = next
+		elseif math.random(1, 3) == 1 then
+			cell = stringy[math.random(1, #stringy)].cell or cell
+		end
+	end
+	local one, all = Damage.new(stringy), Damage.new(stringy)
+	local blast: Damage.Blast = { whole = false }
+	for hit = 1, 3 * #stringy do
+		local index, amount = math.random(1, #stringy), math.random(0, 200)
+		local a, b = Damage.hit(one, index, amount), Damage.hit(all, index, amount, blast)
+		local same = a.dealt == b.dealt
+			and a.exploded == b.exploded
+			and table.concat(a.lost, ",") == table.concat(b.lost, ",")
+		assert(
+			same,
+			`Mech {seed}, hit {hit} on part {index}: {table.concat(a.lost, ",")} and {table.concat(b.lost, ",")}`
+		)
+	end
+end
 
 -- A railgun shot goes on through a part it breaks, with what it has left. A shield or a part that holds stops it.
 assert(Damage.pierces(300, 180, 0) == 120, "300 through a part with 180 health goes on with 120")
