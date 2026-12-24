@@ -46,3 +46,82 @@ On the A06 the crosshair is at 353, 169.5, and its arcs and percent reach from a
 ## Limits
 
 The match state was created by hand. The phones were emulated, and the touches were sent by script. "Outside a match" means the mech without its match mark in the test mode, not a real visit to the practice arena.
+
+## Fifth check: the sliding finger, at ab9c77b
+
+Same setup: a local copy, emulated phones, touches sent by script. **The fix at ab9c77b doesn't stop the stick yet.** A small addition does, tried only in the local copy.
+
+### Touches on a picture, Galaxy A06 on its side, 3 kinds with Blink
+
+Every touch picked its weapon, with one weapon change.
+
+| Touch | ab9c77b: studs moved | ab9c77b: stick | With the addition: studs moved | With the addition: stick |
+|---|---|---|---|---|
+| Short tap, 6 px wobble | 6.2 | appears | 0 | none |
+| 30 px up, about 1 s | 75.8 | appears | 0 | none |
+| 30 px right, about 1 s | 58.9, camera turned 2.5 degrees | appears | 0, camera still | none |
+| 150 px down | 82.3 | appears | 0 | none |
+
+### Why
+
+- `KeepFinger` does what it says: an action bound below it got no Change or End of that finger.
+- Roblox's stick doesn't ask ContextActionService any more. It listens through the Input Action System: `PlayerModule.InputContexts.TransformerContext.ThumbstickAction` (context priority 300, a `TouchPosition` binding).
+- The picture swallows the press, but the stick starts at the finger's next move.
+
+Tried without success: `InputSink.All` on the pictures, and an own `InputContext` with `Sink` on, at priorities 301 and 5000. It got the finger too, but didn't hold it back from the stick.
+
+### What worked, in `src/client/WeaponBar.luau`
+
+After `local fingers`:
+
+```lua
+	-- Roblox's stick while a finger on a picture keeps it off.
+	local stopped: InputAction? = nil
+
+	-- The stick takes its touches from an InputAction, which no sink holds back. One that is already in use goes on.
+	local function stopStick()
+		local action = game:GetService("StarterPlayer"):FindFirstChild("ThumbstickAction", true)
+		if action and action:IsA("InputAction") and action.Enabled then
+			local at: unknown = action:GetState()
+			if typeof(at) ~= "Vector2" or at.X < 0 then
+				action.Enabled = false
+				stopped = action
+			end
+		end
+	end
+```
+
+In the button's `InputBegan`, right after `fingers[input] = true`:
+
+```lua
+				stopStick()
+```
+
+In `UserInputService.InputEnded`, right after `fingers[input] = nil`:
+
+```lua
+		if stopped and next(fingers) == nil then
+			stopped.Enabled = true
+			stopped = nil
+		end
+```
+
+- The lines ran in Studio, but not through `lune run check`.
+- The four touches also passed without `KeepFinger`, so it may not be needed. That was tried with an equivalent test script, not with these exact lines.
+- The action was found under `StarterPlayer` in the running client. If Roblox renames or moves it, the lines do nothing and the old problem comes back.
+- If a touch ever ended without `InputEnded`, the stick would stay off. That didn't happen here, but a call or switching apps during a touch wasn't tested.
+
+### The rest
+
+| What | Tested with | Result |
+|---|---|---|
+| Stick below and beside the row | the addition | PASS, 92 and 81 studs |
+| Second finger slides on a picture while the stick is held | the addition | PASS, picks once, the mech keeps walking |
+| Second finger taps a picture while the stick is held | equivalent test script | PASS, picks once, the mech keeps walking |
+| Stick at the next touch after a slide | the addition | PASS |
+| Row goes away while a picture is held (mech not Armed) | the addition | PASS, the next stick touch and tap work |
+| Picture held first, then a second finger on the stick | equivalent test script | **limit:** the stick doesn't start until the first finger lifts, and the camera turned 19 degrees |
+| iPhone 17 Pro: tap, wobble, 30 px down, 60 px left | ab9c77b | PASS, one weapon change each, 0 studs, camera still |
+| PC 1280x720, mouse click on two pictures | ab9c77b | PASS, one weapon change each |
+| Outside a match, A06 | ab9c77b | PASS, 8 px between Leave (ends at y 143) and the row (starts at y 151) |
+| Output | both | PASS, nothing from WeaponBar |
