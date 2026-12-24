@@ -50,6 +50,9 @@ local function load(path: string): any
 						FindFirstChild = function()
 							return models
 						end,
+						IsClient = function()
+							return false
+						end,
 					}
 				end,
 			},
@@ -131,6 +134,20 @@ local Parts = load("src/shared/Parts")
 local size = Parts.list.JunkCannon.size
 modelOf("JunkCannon", { Primary = { size = Vector3.new(size[1], size[2], size[3]), at = zero } }, BOX)
 assert(PartBlock.create("JunkCannon", 1, frame):FindFirstChild("SkinJoint"), "A gun keeps its joint")
+
+-- Which side of the mech a gun is on goes by the mech, not by the way the mech faces when a repair puts the gun back.
+-- A gun that points up on the left takes the mirrored model, turned half around, so it mirrors the one on the right.
+modelOf("JunkCannonLeft", { Primary = { size = Vector3.new(size[1], size[2], size[3]), at = zero } }, BOX)
+-- On the left side of a block its right side points to the left, and a quarter turn puts its barrel up.
+local upright = CFrame.fromMatrix(zero, -Vector3.xAxis, Vector3.zAxis, -Vector3.yAxis)
+for _, heading in { 0, 90, 180, 270 } do
+	local mech = CFrame.new(300, 20, -40) * CFrame.Angles(0, math.rad(heading), 0)
+	local left = PartBlock.create("JunkCannon", 1, mech * upright, nil, nil, mech)
+	assert(left:GetAttribute("Roll") == 180, `Facing {heading} degrees, the left gun isn't mirrored`)
+	local right = CFrame.fromMatrix(zero, Vector3.xAxis, -Vector3.zAxis, -Vector3.yAxis)
+	local other = PartBlock.create("JunkCannon", 2, mech * right, nil, nil, mech)
+	assert(other:GetAttribute("Roll") == nil, `Facing {heading} degrees, the right gun is mirrored`)
+end
 
 -- Cubes and big cubes have no model, so that they can be joined into fewer blocks. Each shows the pattern of its kind.
 modelOf("JunkFrame", { Primary = { size = Vector3.new(20, 20, 20), at = zero } }, BOX)

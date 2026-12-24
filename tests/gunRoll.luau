@@ -3,6 +3,7 @@
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
+local BuildEdit = require("../src/shared/BuildEdit")
 local MechLayout = require("../src/shared/MechLayout")
 local Parts = require("../src/shared/Parts")
 local ShowpieceKit = require("../src/shared/ShowpieceKit")
@@ -122,6 +123,31 @@ for id in mirrored do
 	end
 	for _, lamp in scene.lamps do
 		assert(lamp.to ~= "Left" and lamp.to ~= "Right", `{id} shines to one side`)
+	end
+end
+-- With the mirror on, the gun on one side is the mirror image of the gun on the other, however it is turned: also pointing
+-- straight up or down, where neither has an upright. Its barrel and its top point the same way, but for left and right.
+for _, id in all do
+	for _, face in { 3, 4 } do
+		for turn = 0, 3 do
+			local at = { cell = { x = 3, y = 0, z = 0 }, face = face }
+			local twin = assert(BuildEdit.mirrorSnap(at))
+			local twinTurn, twinAt = BuildEdit.mirrorTurn(id, at, turn, twin)
+			local function drawn(spot: MechLayout.Spot): CFrame
+				local r, u, b = spot.right, spot.up, spot.back
+				local frame = CFrame.new(0, 0, 0, r.x, u.x, b.x, r.y, u.y, b.y, r.z, u.z, b.z)
+				return frame * CFrame.Angles(0, 0, math.rad(Barrel.roll(id, frame)))
+			end
+			local one = drawn(MechLayout.gridSpot(id, at.cell, at.face, turn))
+			local other = drawn(MechLayout.gridSpot(id, twinAt.cell, twinAt.face, twinTurn))
+			for name, ways in { barrel = { one.LookVector, other.LookVector }, top = { one.UpVector, other.UpVector } } do
+				local mirror = ways[1] * Vector3.new(-1, 1, 1)
+				assert(
+					(mirror - ways[2]).Magnitude < 1e-3,
+					`{id} on face {face}, turned {turn} times: the twin's {name}`
+				)
+			end
+		end
 	end
 end
 print("ok: guns stand upright on both sides of a mech")
