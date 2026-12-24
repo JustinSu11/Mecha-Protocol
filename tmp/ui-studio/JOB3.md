@@ -26,6 +26,8 @@ Draft PR 1327, branch `feat/ui-like-the-artifact`. Justin picked a design on pic
 7. **Flip.** Point at a crate card with "x3" on it: the tag stays white with dark letters. Select a choice on the card after being destroyed with `GuiService.SelectedObject` and a controller as input: the key on it can be read.
 8. **First screens.** Print `workspace.CurrentCamera.ViewportSize` from the first line of a LocalScript in StarterPlayerScripts, in play. It tells whether Roblox really starts with a size of one pixel.
 
+9. **Six finds of your last try, now fixed in this branch.** The red damage flash reaches the edges of an iPhone on its side. The Leaderboard hides the menu buttons on iPad and TV, and they come back when it closes. "MACHINE GUN LOST" and the kill list have a dark plate and can be read on orange sand. Junk names can be read on the shop's and the crate's page. With a controller, Paint starts on the picked color. On a Galaxy A06 the kill list stays clear of the jump button.
+
 ## Report
 
 On your own branch `claude/project-thread-qm7spr`: `report3.md` (a table: step, result, numbers) and `pictures3/` as JPG, at most 1280 wide, upright ones at full height. No account ids or names of real people. Then answer with the branch, the worst five things, and whether your window is closed.
