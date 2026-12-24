@@ -13,6 +13,8 @@ local units = 0
 -- The same for the one partition that each sorted map is on.
 local sortedUnits = 0
 local down = false
+-- Calls on the maps whose name holds this fail.
+local broken: string? = nil
 -- Whether every call pauses, so a test can run two servers in turns or stop one halfway.
 local stepping = false
 -- Runs once, between the read and the write of the next UpdateAsync.
@@ -59,6 +61,9 @@ local function map(name: string)
 			sortedUnits += cost
 		end
 		call(cost)
+		if broken and string.find(name, broken, 1, true) then
+			error("InternalError")
+		end
 	end
 	return {
 		UpdateAsync = function(_, key: string, change: (any, number?) -> (any, number?), life: number)
@@ -89,9 +94,9 @@ local function map(name: string)
 				end
 			end
 		end,
-		SetAsync = function(_, key: string, value: any, life: number)
+		SetAsync = function(_, key: string, value: any, life: number, sortKey: number?)
 			charge(1)
-			write(key, value, nil, life)
+			write(key, value, sortKey, life)
 		end,
 		GetAsync = function(_, key: string)
 			charge(1)
@@ -102,12 +107,22 @@ local function map(name: string)
 			charge(1)
 			data[key] = nil
 		end,
-		GetRangeAsync = function(_, _direction, count: number, _lower: any, upper: { sortKey: number }?)
+		GetRangeAsync = function(
+			_,
+			_direction,
+			count: number,
+			lower: { sortKey: number }?,
+			upper: { sortKey: number }?
+		)
 			assert(count <= 200, "Roblox reads at most 200 items at once")
 			local items = {}
 			for key in data do
 				local item = read(key)
-				if item and (not upper or item.sortKey < upper.sortKey) then
+				if
+					item
+					and (not lower or item.sortKey > lower.sortKey)
+					and (not upper or item.sortKey < upper.sortKey)
+				then
 					table.insert(items, { key = key, value = copy(item.value), sortKey = item.sortKey })
 				end
 			end
@@ -146,7 +161,7 @@ local services = {
 }
 
 -- What one hangar server has: its own copy of the module.
-local function server(level: string?): any
+local function server(level: string?, bracket: string?): any
 	local store = luau.load(fs.readFile("src/server/TicketStore.luau"), {
 		environment = {
 			game = {
@@ -159,15 +174,21 @@ local function server(level: string?): any
 				return module
 			end,
 			Enum = { SortDirection = { Ascending = "Ascending" } },
+			os = {
+				time = function()
+					return now
+				end,
+			},
 		},
 	})()
-	store.setup(level or "Solo", "Rookie")
+	store.setup(level or "Solo", bracket or "Rookie")
 	return store
 end
 
 local function reset()
 	table.clear(maps)
 	now, units, sortedUnits, down, stepping, between, loseAnswer = 1800000000, 0, 0, false, false, nil, false
+	broken = nil
 end
 
 local function ticket(id: string, users: { number }, from: string): MatchMaker.Ticket
@@ -191,6 +212,13 @@ local function leads(store: any, name: string): number
 	local tickets = store.open()
 	if not tickets then
 		return 0
+	end
+	if #tickets > 0 then
+		local placed
+		placed, tickets = MatchMaker.fill(tickets, store.openMatches() or {})
+		for _, place in placed do
+			store.join(place.ticket, place.match)
+		end
 	end
 	local made = MatchMaker.make(tickets, now, 1)
 	for _, match in made do
@@ -450,6 +478,215 @@ do
 	assert(a.plan("broken") == nil, "A broken plan got through")
 end
 
+-- A match that started with room is open to late squads for 60 seconds, and a late squad gets into it.
+local early = 0
+local function started(store: any, count: number): string
+	local list = {}
+	for at = 1, count do
+		early += 1
+		list[at] = ticket(`early{early}`, { 100 + early }, "a")
+		store.refresh(list[at])
+	end
+	assert(store.start({ tickets = list }), "The match didn't start")
+	return `match-{guids}`
+end
+
+local function roomIn(store: any, match: string): number
+	for _, open in store.openMatches() do
+		if open.id == match then
+			return open.room
+		end
+	end
+	return 0
+end
+
+reset()
+a, b = server(), server()
+local first = started(a, 2)
+assert(roomIn(b, first) == 30, "A match of 2 doesn't have room for 30 more")
+local latecomer = ticket("late", { 1 }, "b")
+b.refresh(latecomer)
+assert(b.join(latecomer, first), "A late squad didn't get into an open match")
+assert(b.refresh(latecomer) == first, "A late squad's server doesn't learn of its match")
+assert(#a.open() == 0, "A squad that got into a match is still waiting")
+assert(roomIn(a, first) == 29, "A late squad didn't take a place")
+now += 59
+assert(roomIn(a, first) == 29, "A match closed before 60 seconds")
+now += 1
+assert(roomIn(a, first) == 0, "A match stayed open after 60 seconds, or a join gave it more time")
+local tooLate = ticket("toolate", { 2 }, "b")
+b.refresh(tooLate)
+assert(not b.join(tooLate, first) and b.refresh(tooLate) == nil, "A squad got into a match that isn't open anymore")
+b.keepOpen(first, 45)
+assert(roomIn(a, first) == 0, "An expired match opened again")
+
+-- Each level and bracket has its own open matches. This one has room for 12, which every level could read.
+reset()
+a = server()
+started(a, 20)
+assert(#server("Duo").openMatches() == 0, "A Solo match is open to Duo squads")
+assert(#server("Solo", "Veteran").openMatches() == 0, "A Rookie match is open to another bracket")
+
+-- Once the fight starts, the match stays open for exactly as long as its server says.
+reset()
+a = server()
+first = started(a, 1)
+now += 30
+a.keepOpen(first, 45)
+now += 20
+local one = ticket("one", { 1 }, "a")
+a.refresh(one)
+assert(a.join(one, first), "A match closed while its server kept it open")
+now += 24
+assert(roomIn(a, first) == 30, "A match closed before the 45 seconds of fighting were over")
+now += 1
+assert(roomIn(a, first) == 0, "A match stayed open after the 45 seconds of fighting")
+
+-- A closed match takes nobody, and nothing opens it again, also when it closes while a squad gets in or it is kept open.
+for _, during in { false, true } do
+	reset()
+	a, b = server(), server()
+	first = started(a, 1)
+	one = ticket("one", { 1 }, "a")
+	a.refresh(one)
+	if during then
+		between = function()
+			b.close(first)
+		end
+		a.keepOpen(first, 45)
+		assert(roomIn(a, first) == 0, "Keeping a match open brought it back while it closed")
+		first = started(a, 2)
+		between = function()
+			b.close(first)
+		end
+		assert(not a.join(one, first), "A squad got into a match that closed just before")
+	else
+		b.close(first)
+	end
+	assert(roomIn(a, first) == 0, "A closed match is still open")
+	a.keepOpen(first, 45)
+	assert(roomIn(a, first) == 0, "Keeping a closed match open brought it back")
+	assert(not a.join(one, first) and a.refresh(one) == nil, "A squad got into a closed match")
+	assert(roomIn(a, first) == 0, "A closed match opened again")
+end
+
+-- A full match isn't open, whether it started full or filled up, and two leaders can't take more places than it has.
+reset()
+a = server("Trio")
+local function trio(at: number): MatchMaker.Ticket
+	local squad = ticket(`trio{at}`, { at * 3, at * 3 + 1, at * 3 + 2 }, "a")
+	a.refresh(squad)
+	return squad
+end
+local squads = {}
+for at = 1, 10 do
+	squads[at] = trio(at)
+end
+a.start({ tickets = squads })
+assert(#a.openMatches() == 0, "A full match is open")
+a.keepOpen(`match-{guids}`, 45)
+assert(#a.openMatches() == 0, "A full match opened")
+a.start({ tickets = { trio(11), trio(12), trio(13), trio(14), trio(15), trio(16), trio(17), trio(18), trio(19) } })
+first = `match-{guids}`
+assert(roomIn(a, first) == 1, "A Trio match of 9 squads has room for one more")
+b = server("Trio")
+local rivals = { trio(20), trio(21) }
+local second = false
+between = function()
+	second = b.join(rivals[2], first)
+end
+local firstIn = a.join(rivals[1], first)
+assert(second and not firstIn, "Two leaders took more places than there were")
+assert(a.refresh(rivals[1]) == nil, "A squad without a place was given the match")
+a.keepOpen(first, 45)
+assert(roomIn(a, first) == 0, "A match that filled up opened again")
+
+-- A squad that left the queue, or has another match, isn't given this one.
+reset()
+a = server()
+first = started(a, 1)
+local left = ticket("left", { 1 }, "a")
+a.refresh(left)
+a.cancel("left")
+assert(not a.join(left, first) and a.refresh(left) == nil, "A squad that left got into a match")
+local busy = ticket("busy", { 2 }, "a")
+a.refresh(busy)
+local other = started(a, 1)
+assert(a.join(busy, other), "The squad didn't get into the open match")
+assert(not a.join(busy, first) and a.refresh(busy) == other, "A squad was moved to a second match")
+
+-- A squad that cancelled before the match was made leaves its place to somebody else.
+reset()
+a = server()
+local here, away = ticket("here", { 1 }, "a"), ticket("away", { 2 }, "a")
+a.refresh(here)
+a.refresh(away)
+local seenBoth = a.open()
+a.cancel("away")
+a.start({ tickets = seenBoth })
+assert(roomIn(a, `match-{guids}`) == 31, "The place of a squad that never came isn't open")
+
+-- A match of which nobody comes is never open, and one that only may have started is.
+reset()
+a = server()
+a.refresh(ticket("gone", { 1 }, "a"))
+local nobody = a.open()
+a.cancel("gone")
+a.start({ tickets = nobody })
+assert(#a.openMatches() == 0, "A match of nobody is open")
+a.refresh(ticket("unsure", { 2 }, "a"))
+local unsure = a.open()
+loseAnswer = true
+a.start({ tickets = unsure })
+assert(roomIn(a, `match-{guids}`) == 31, "A match that may have started isn't open")
+
+-- Failing to list a match doesn't stop it, and a failed call claims nothing.
+reset()
+a = server()
+broken = "Open/"
+one = ticket("one", { 1 }, "a")
+a.refresh(one)
+assert(a.start({ tickets = { one } }), "A match didn't start because it couldn't be listed")
+assert(a.refresh(one), "The squad didn't get its match")
+assert(a.openMatches() == nil, "A failed read gave open matches")
+local two = ticket("two", { 2 }, "a")
+a.refresh(two)
+assert(not a.join(two, "match-1"), "A failed join claimed a match")
+a.keepOpen("match-1", 45)
+a.close("match-1")
+
+-- A squad whose server can't reach the queue for a while after it was matched still learns of that match, and doesn't
+-- go back into the queue, since the match takes late players for 90 seconds.
+reset()
+a = server()
+one = ticket("one", { 1 }, "a")
+a.refresh(one)
+a.start({ tickets = a.open() })
+now += 60
+assert(a.refresh(one) == `match-{guids}` and #a.open() == 0, "A matched squad was queued again")
+
+-- Only real listings are read.
+reset()
+a = server()
+local listed = services.MemoryStoreService:GetSortedMap("Open/Solo/Rookie")
+for _, value in
+	{
+		"text",
+		{},
+		{ room = "1", till = now + 60 },
+		{ room = 1.5, till = now + 60 },
+		{ room = -1, till = now + 60 },
+		{ room = 33, till = now + 60 },
+		{ room = 0, till = now + 60 },
+		{ room = 1 },
+	} :: { any }
+do
+	listed:SetAsync("bad", value, 60, now + 60)
+	assert(#a.openMatches() == 0, `A broken listing got through: {serde.encode("json", { value })}`)
+end
+listed:SetAsync(string.rep("a", 100), { room = 1, till = now + 60 }, 60, now + 60)
+assert(#a.openMatches() == 0, "A listing with a too long id got through")
+
 -- The request units of one minute, against Roblox's 1000 + 120 for each player of the game. Every server refreshes
 -- each of its queued squads and asks for the lead every 2 seconds. `back` is how many seconds after their match starts a
 -- player presses FIGHT again, 0 for a queue that is never empty.
@@ -495,6 +732,8 @@ end
 for _, case in
 	{
 		{ name = "1 server, 1 player", servers = 1, each = 1, back = 0 },
+		{ name = "5 servers, 100 players, back 3 minutes after a match starts", servers = 5, each = 20, back = 180 },
+		{ name = "5 servers, 100 players, all of them queued all the time", servers = 5, each = 20, back = 0 },
 		{ name = "20 servers, 600 players, back 3 minutes after a match starts", servers = 20, each = 30, back = 180 },
 		{ name = "20 servers, 600 players, all of them queued all the time", servers = 20, each = 30, back = 0 },
 	}
