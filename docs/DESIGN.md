@@ -127,7 +127,7 @@ Someone who fights alone against bots never sees the card, because that match en
 | Phase   | Length                                                              | What happens                                                                                                                                                                                                            |
 | ------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Break | 10 seconds to 5 minutes, shorter as more squads get ready | Everyone is free in the hangar and practice arenas. Airlocks are open to the hangar, and walking a mech into one marks its squad as ready |
-| Launch | 15 seconds | Starts only once enough squads are ready and the arena has found places for the lifts. The hangar door shuts, the platform sinks under the arena, and every squad is lifted into the arena at a random place at the same moment |
+| Launch | 15 seconds | Starts only once enough squads are ready and the arena has found places for the lifts. While only those places are missing, the screen says "Preparing the arena" instead of a clock at 0:00 (Claude's choice). The hangar door shuts, the platform sinks under the arena, and every squad is lifted into the arena at a random place at the same moment |
 | Fight   | Up to 6 minutes                                                     | Nobody can go back to the hangar until they are destroyed or the match ends                                                                                                                                             |
 | End     | A few seconds                                                       | Survivors return to the hangar and get paid, the win is paid, and the next break starts                                                                                                                                             |
 
@@ -193,7 +193,7 @@ Justin's words, 2026-12-18: "The lifts should take them up at a random place in 
 
 Claude chose these details, so they can change:
 
-- A lift stays at least 580 studs from the hangar ring, and faces roughly toward the middle.
+- A lift stays at least 580 studs from the arena's edge, and faces roughly toward the middle.
 - It stands 1 stud above the ground. The ground isn't cut open: others see the mech rise out of a black opening under the lid, and the rider sees the sky through the shaft.
 - **Walls protect the start.** With 32 mechs at once, nine of ten lifts have a rival in sight. So four steel walls come out of the ground around each lift before its lid opens. They stand 15 studs higher than the tallest mech on it, at least 90, and sink three seconds after everyone is up. They work like the [jet blast deflectors](https://en.wikipedia.org/wiki/Jet_blast_deflector) on an aircraft carrier. The pilot inside sees through their own walls. Justin approved the idea with the arena on 2026-12-24. The heights and seconds are Claude's choice.
 - Places aren't checked for a clear view to other squads.
@@ -315,29 +315,31 @@ Justin approved the filled offer and the filter row on 2026-12-21, and asked for
 
 ### The arena
 
-The arena is a scrapyard wasteland inside the hangar ring, where giant machines came to die. Its wrecks change for every match, so a small set of them gives a huge number of maps.
+The arena is a scrapyard wasteland where giant machines came to die. Its wrecks change for every match, so a small set of them gives a huge number of maps.
 
 **The arena follows Robocraft's map rules.** Justin asked for it on 2026-12-24: "Copy how robocraft designs its terrain and maps", and "The map needs to be more high quality". The same day he saw the plan and tapped "Build this arena". It replaces the battle royale landscape of 2026-12-21 and the pinwheel before it. We take over the rules, never one of Robocraft's maps, models or names. No source gives sizes or drive times, so ours are Claude's choice.
 
 | Robocraft's rule | In our arena |
 | --- | --- |
-| Big shapes of land hide you, not scattered props | Ridges up to 600 studs high, shelves 150 to 300 studs up, a pit 180 deep, and canyons between them |
-| Smooth ground to drive on, dark steep rock where you can't | 86% of the arena can be driven on. Ground is sand and dirt, and everything too steep is layered rock |
+| Big shapes of land hide you, not scattered props | Ridges up to 1,480 studs high, shelves 370 to 750 studs up, a pit 450 deep, and canyons between them |
+| Smooth ground to drive on, dark steep rock where you can't | 87% of the arena can be driven on. Ground is sand and dirt, and everything too steep is layered rock |
 | Dirt roads show the way | A ring road, a loop around the middle, and roads up to the shelves |
-| One huge landmark in the middle | A fallen giant mech, 1,400 studs long. Mechs fight under its ribs and arms |
+| One huge landmark in the middle | A fallen giant mech, 3,500 studs long. Mechs fight under its ribs and arms |
 | Every area has its own character | Ten wreck sites, each with another wreck every match |
 | Shortcuts carry a risk | The gully under the giant, narrow back ways and the pit |
-| Few large pieces and clean ground | No litter and no groves of props. Ninety large pieces stay where they are: scrap walls, fallen towers and boulders at the foot of the cliffs |
+| Few large pieces and clean ground | No litter and no groves of props. About ninety large pieces stay where they are: scrap walls, fallen towers and boulders at the foot of the cliffs |
 
 Sources: the Robocraft wiki on [maps](https://robocraft.fandom.com/wiki/Map) and [map structures](https://robocraft.fandom.com/wiki/Map_Structures), the [maps from above](https://www.moddb.com/games/robocraft/news/robocraft-releases-top-down-view-of-the-multiplayer-maps) on ModDB, and the [Steam pictures](https://store.steampowered.com/app/301520).
+
+**It is 16,000 studs across,** 2.5 times as wide as the arena before it, and everything in it grew with it. Justin asked for that on 2026-12-24: "Make sure our arena is on the same scale as the robocraft maps", and tapped "2.5 times wider". Every mech drives 2.5 times as fast in return (`src/shared/Pace.luau`), so a mech with a speed of 80 in the part tables still crosses it in 84 seconds. The ground and the wrecks are designed on a map of 6,400 studs and stand in the game 2.5 times as large. The lifts, their walls and the pads keep their size.
 
 **It fits every mech up to 330 studs** (see [Scale](#scale)). Measured on the height map with all wrecks in place, and Claude's choice where Justin didn't say it:
 
 - The biggest mech gets to all 32 lift places, whichever wrecks a match brings and however they are turned. Its longest way is at most a quarter longer than without the wrecks.
-- A 100-stud mech gets to every lift place and every site, and finds full cover within 400 studs in 93 of 100 places. The biggest one finds it in 36 of 100. That is the price of its size.
-- About a fifth of the ground is open enough to see 800 studs in half of all directions.
-- 32 marked places are level enough for a lift of 360 studs square. The closest two are 400 studs apart, and the farthest is 2,625 from the middle.
-- The ground in front of every airlock is level, 360 studs wide and 350 deep.
+- A 100-stud mech gets to every lift place and every site, and when it is seen, it finds full cover within 1,000 studs in 97 of 100 places. The biggest one finds it in 86 of 100.
+- Two 100-stud mechs that are 1,000 studs apart see each other in 82 of 100 cases, at 2,250 studs in 41 and at 3,000 studs in 31. For two of the biggest mechs it is 97, 64 and 46.
+- 32 marked places are level enough for a lift of 360 studs square. The closest two are 1,005 studs apart, and the farthest is 6,560 from the middle.
+- The ground gets level toward the edge, with rocks in front of it.
 
 **How a map is built**
 
@@ -358,7 +360,9 @@ Sources: the Robocraft wiki on [maps](https://robocraft.fandom.com/wiki/Map) and
 
 Code only picks, places and turns the wrecks, so adding one should need no code changes.
 
-**How to rebuild it.** `models/map/wrecks.py` makes all wrecks, landmarks and boulders in Blender with one shared sheet of textures (`wreck_textures.py`), and `models/map/wrecks.luau` puts them together in Studio.
+**Every player's device keeps all wrecks loaded,** because they show where a pilot is from the other end of the arena. All of them together are about 160 meshes and 200,000 triangles.
+
+**How to rebuild it.** `models/map/wrecks.py` makes all wrecks, landmarks and boulders in Blender with one shared sheet of textures (`wreck_textures.py`), and `models/map/wrecks.luau` puts them together in Studio. `models/map/arena_export.py` packs the land, and `models/map/arena_ground.luau` writes it into Studio's terrain.
 
 **Map pieces come from Blender too**
 
@@ -416,7 +420,7 @@ The values live in the presets under `ServerStorage.ScrapyardKit.Skies`. The ear
 
 - **The hangar ring** walls in the arena, with guard towers and floodlights on top. Each airlock keeps its forcefield on the arena side as a window, so players in the hangar can watch the fight without a spectator headset. It is see-through but solid: no mech, shot or pilot gets through it in either direction.
 - **Look:** rust and grime, with dull surroundings so painted mechs stand out.
-- **Size:** all three levels use the same ring. The Solo arena spans 6,400 studs between opposite wall faces. Each of the 32 airlocks has a 136-stud hangar door for a mech up to 120 studs wide. See [Scale](#scale).
+- **Size:** all three levels use the same ring. The arena is 16,000 studs across. Each of the 32 airlocks has a 136-stud hangar door for a mech up to 120 studs wide. See [Scale](#scale).
 
 Slot and lane sizes are starting guesses to check in milestone 1.
 
@@ -501,7 +505,7 @@ Bots are mechs driven by the server. They fill matches so that new players don't
 
 The first fight is in the code too. Claude chose these details:
 
-- The target is a painted copy of the starter mech. Each new player gets their own, up to several in one practice arena.
+- The target is a painted copy of the starter mech. Each new player gets their own, up to several in one practice arena. Only that player can damage it, and it damages only them. Shots from others stop on it, and missiles and arms don't pick it.
 - A yellow marker leads along the ring and around each corner into the practice arena, then to the target. It sits at the edge of the screen on the side to turn to, and never covers the prompt. Prompts are shorter on phones. The time to the next match stays above the prompt, and the results card of a match shows as always, because players may ignore the prompts and go fight. The rest of the match text and the alerts stay away meanwhile.
 - Someone who is destroyed wakes up back in their mech and goes on. Someone who leaves their mech is told how to get back in, with the marker on their rig. They stay out until they get in by themselves.
 - If the target never hit the player, there is nothing to repair and that step is left out. Driving out of the practice arena repairs the mech as always and also ends the step.
@@ -901,7 +905,7 @@ Justin said on 2026-12-18 that the game should feel like Robocraft, and to use i
 - **Weight shows.** Each mech has a heft: its weight against what its legs, wheels and the like can carry. The starter mech has 1. More weight on the same legs raises it, up to 1.5, and legs to spare lower it, down to 0.85. A mech with a heft of 1.5 takes 2.25 times as long as the starter to get to the same speed, and one with 0.85 about three quarters as long. Losing a leg in a fight makes a mech feel heavier.
 - **The body rides on the legs like a load on springs.** It tips back when the mech starts, nods forward when it stops and rocks when something shoves it. The starter mech's body tips about 4 degrees on a full start or stop, and no body ever leans more than 8. With more heft, the body sways further and bounces slower and deeper. Only the models move, as with every step: never the camera or the shapes that take hits.
 - **Steps are quick.** See below.
-- **The camera sits as in Robocraft.** Justin asked for its camera angle on 2026-12-22. In [Robocraft's own fight pictures](https://store.steampowered.com/app/301520/Robocraft/) the robot is in the lower half of the screen, its top 62% to 68% of the way down, and the crosshair in the middle is clear of it. So the camera turns around a point above the mech, not around its middle. The top of the mech stays just under the crosshair at every zoom, and rises or falls with what is left of the mech. The view starts two mech heights away, 140 studs at least, looking 12 degrees down. Under a roof it comes down to fit. A spectator gets the same view. The numbers are Claude's choice, measured from those pictures. [Before and after](screens/hud/camera.jpg) is a drawing with plain blocks.
+- **The camera sits as in Robocraft.** Justin asked for its camera angle on 2026-12-22. In [Robocraft's own fight pictures](https://store.steampowered.com/app/301520/Robocraft/) the robot is in the lower half of the screen, its top 62% to 68% of the way down, and the crosshair in the middle is clear of it. So the camera turns around a point above the mech, not around its middle. The top of the mech stays just under the crosshair at every zoom, and rises or falls with what is left of the mech. The view starts two mech heights away, 140 studs at least, looking 12 degrees down. Under a roof it comes down to fit. In its dock, the pilot sees the mech through the dock's back frame, which would hide all of it. A spectator gets the same view. The numbers are Claude's choice, measured from those pictures. [Before and after](screens/hud/camera.jpg) is a drawing with plain blocks.
 - **A mech faces where its pilot aims.** Justin decided this on 2026-12-18: like Robocraft's legs, the body turns toward the crosshair while the mech walks forward, sideways or backward, so a gun fixed to the body follows the crosshair. The mech's turn rate still limits how fast the body comes around, so a wide or heavy build is easier to get behind. These details are Claude's choice: a mech without a pilot turns the way it walks, and a free cursor on a button or menu doesn't turn the mech. After plugging in, the mech keeps facing the way out until the pilot moves the mouse or clicks.
 - **On a PC the mouse turns the view, and the crosshair stays in the middle.** Justin asked for Robocraft's aim on 2026-12-22. In [Robocraft's own fight picture](https://store.steampowered.com/app/301520/Robocraft/) the crosshair is in the exact middle and no cursor shows. Its [manual on Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=1144519684) says the robot faces wherever you aim, the weapons aim at what is under the crosshair, and holding Ctrl frees the cursor. This works from plugging in until the pilot gets out, in the hangar too. The cursor comes back by itself for every window, the shop, the builder, the emote wheel, the chat and Roblox's own menu. Phones and gamepads already aimed with the middle. Claude's choices: **Left Alt** frees the cursor while it is held, because Ctrl is our boost. The match plate says so in the hangar, as text only. The mouse turns the view half a degree for each pixel sideways and 0.4 up or down, times the player's own sensitivity in Roblox's settings.
 - **A shot goes to the block under the crosshair.** On the shooter's screen a mech is a moment behind and its body bounces, so the game also sends which block the player aims at and where on it. The server aims at that same place on its own copy of the mech, and still checks everything in between.

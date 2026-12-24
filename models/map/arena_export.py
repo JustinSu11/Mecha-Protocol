@@ -1,0 +1,139 @@
+"""Packs the land of an arena into Luau modules that arena_ground.luau writes into Studio's terrain.
+
+    python3 arena_export.py <land.npz> <out folder>
+
+The land is designed on a map of 6,400 studs and stands in the game GROW times as large, so a cell of the map is
+CELL * GROW studs wide there. Heights in the modules are in studs of the game. arena_land.py writes the land:
+
+    h       the height at each corner of a cell, 1,601 by 1,601, row by row from the south
+    slope   how steep the ground is there, in degrees
+    roads   points along the middle of all roads: x, y, the number of the road, and 1 if it is a narrow side road
+    pads    x and y of the middle of each lift place
+    sites   x, y and height of each wreck site
+"""
+
+import base64
+import pathlib
+import sys
+
+import numpy as np
+import zstandard
+from scipy import ndimage
+from scipy.spatial import cKDTree
+
+CELL, RADIUS = 4, 3200
+GROW = 2.5
+# Heights are stored in whole eighths of a stud.
+UNIT = 8
+# The ground stays this low at the edge and may rise this much for each stud further in.
+EDGE_TOP, EDGE_RISE = 380, 1.5
+# What the ground is made of, in the order that arena_ground.luau lists it.
+DUST, PATCH, ROAD, RUT, ROCK = range(5)
+# Half of a road's painted width, how far a wheel track is from its middle, and how wide a track is.
+MAIN, SIDE = (92, 46, 11), (44, 22, 7)
+# Darker earth runs along both sides of a road, this wide, so the road doesn't end in a hard line.
+SHOULDER = 9
+# A script holds at most 200,000 characters.
+CHUNK = 190_000
+
+
+def middles(corners):
+    """The map has a height at each corner of a cell. Terrain wants one for each cell, so take the middle."""
+    return (corners[:-1, :-1] + corners[1:, :-1] + corners[:-1, 1:] + corners[1:, 1:]) / 4
+
+
+def noise(shape, size, seed):
+    """Soft noise around 0 with a spread of about 1, with blobs of `size` studs."""
+    field = np.random.default_rng(seed).standard_normal(shape)
+    field = ndimage.gaussian_filter(field, size / CELL / 2, mode="wrap")
+    return field / field.std()
+
+
+def without_specks(mask, smallest):
+    """Takes out patches of fewer cells than `smallest`, and fills holes of that size."""
+    for value in (True, False):
+        labels, _ = ndimage.label(mask == value)
+        small = np.bincount(labels.ravel()) < smallest
+        small[0] = False
+        mask = np.where(small[labels], not value, mask)
+    return mask
+
+
+def paint(height, slope, roads):
+    """What each cell of the ground is made of."""
+    shape = height.shape
+    axis = (np.arange(shape[0]) + 0.5) * CELL - RADIUS
+    east, north = np.meshgrid(axis, axis)
+    cells = np.c_[east.ravel(), north.ravel()]
+    away_from = lambda points: cKDTree(points).query(cells, workers=-1)[0].reshape(shape)
+
+    kind = np.where(noise(shape, 420, 3) + noise(shape, 60, 4) * 0.35 > 0.45, PATCH, DUST).astype(np.uint8)
+    # The edge of a road wanders a little in long bends. Short ones look like torn paper from the height of a cockpit.
+    bends = noise(shape, 110, 1) * 5 + noise(shape, 34, 2) * 1.2
+    soft = noise(shape, 110, 6) * 4
+    # A track gets thinner and stops before the road does, or it ends in a hook.
+    numbers = roads[:, 2]
+    ends = np.concatenate([roads[numbers == n][[0, -1], :2] for n in np.unique(numbers)])
+    thin = np.clip((away_from(ends) - 130) / 160, 0, 1) * np.clip(1.6 + noise(shape, 300, 5), 0, 1)
+    for is_side, (half, track, wide) in ((0, MAIN), (1, SIDE)):
+        away = away_from(roads[roads[:, 3] == is_side][:, :2])
+        kind[(away + bends < half + SHOULDER + noise(shape, 60, 8) * 4) & (kind == DUST)] = PATCH
+        on = away + bends < half
+        kind[on] = ROAD
+        kind[on & (np.abs(away - track + soft) < wide * thin)] = RUT
+
+    # Rock starts where a mech slows down. It reaches a cell further than the steep ground, so no sand hangs over an
+    # edge. A low ledge stays sand: a thin line of rock in it looks like a crack.
+    relief = ndimage.maximum_filter(height, 25) - ndimage.minimum_filter(height, 25)
+    rough = noise(shape, 26, 1) * 5 + noise(shape, 11, 2) * 3
+    steep = (ndimage.maximum_filter(slope, 3) + rough * 0.6 > 36) & (relief > 44)
+    kind[without_specks(ndimage.binary_closing(steep, iterations=2), 110)] = ROCK
+    return kind
+
+
+def grown(z):
+    """A height of the map in studs of the game. The floor at 1 stays where it is."""
+    return 1 + (z - 1) * GROW
+
+
+def packed(height, kind):
+    """The heights as the difference to the cell before, and the materials, as text."""
+    step = np.diff(np.round(height * UNIT).astype(np.int32).ravel(), prepend=0)
+    assert np.abs(step).max() < 32768
+    zigzag = ((step << 1) ^ (step >> 31)).astype(np.uint16)
+    raw = np.concatenate([(zigzag & 255).astype(np.uint8), (zigzag >> 8).astype(np.uint8), kind.ravel()])
+    return base64.b64encode(zstandard.ZstdCompressor(level=19).compress(raw.tobytes())).decode()
+
+
+def vectors(places):
+    """Places as Luau. Roblox's Z runs south."""
+    return ",\n".join(f"\t\tVector3.new({x * GROW:.0f}, {y:.2f}, {-z * GROW:.0f})" for x, z, y in places)
+
+
+def main(source, folder):
+    land = np.load(source)
+    height, slope = middles(land["h"]), middles(land["slope"])
+    side = height.shape[0]
+    axis = (np.arange(side) + 0.5) * CELL - RADIUS
+    inward = np.maximum(RADIUS - np.hypot(axis[None, :], axis[:, None]), 0)
+    kind = paint(height, slope, land["roads"])
+    height = np.minimum(grown(height), EDGE_TOP + EDGE_RISE * inward * GROW)
+
+    out = pathlib.Path(folder)
+    out.mkdir(parents=True, exist_ok=True)
+    text = packed(height, kind)
+    parts = [text[i : i + CHUNK] for i in range(0, len(text), CHUNK)]
+    for i, part in enumerate(parts, 1):
+        (out / f"Data{i}.luau").write_text(f'return "{part}"\n')
+    cell = lambda v: int((v + RADIUS) / CELL)
+    lifts = [(x, y, height[cell(y), cell(x)]) for x, y in land["pads"]]
+    sites = [(x, y, grown(z)) for x, y, z in land["sites"]]
+    (out / "Map.luau").write_text(
+        f"return {{\n\tside = {side},\n\tstep = {CELL * GROW:g},\n\tparts = {len(parts)},\n\tunit = {UNIT},\n"
+        f"\tlifts = {{\n{vectors(lifts)},\n\t}},\n\tsites = {{\n{vectors(sites)},\n\t}},\n}}\n"
+    )
+    print(f"{len(parts)} modules, {len(text)} characters, heights {height.min():.0f} to {height.max():.0f}")
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])

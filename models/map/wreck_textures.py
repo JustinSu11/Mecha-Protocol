@@ -331,7 +331,8 @@ def concrete(seed, slab=False):
         c.high += gone * 6 * (1 - step(2, 5, net))
     stain = running(0.7 * step(0.6, 0.7, c.mid) * (y < 60), 260) * step(0.4, 0.7, c.streak)
     c.paint = mix(c.paint, np.ones((SIDE, SIDE, 3)) * color("4d453d"), stain * 0.6)
-    return c.finish(-0.25)
+    # A wall repeats this cell, and a rust stain on it would show up as a grid.
+    return c.finish(-0.25 if slab else -0.9)
 
 
 DRAW = {
