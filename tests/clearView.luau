@@ -65,6 +65,15 @@ end
 local sheet = part(Vector3.new(2100, 78, 1204), Vector3.new(36, 11, 22))
 local barrel = part(Vector3.new(2090, 82, 1180), Vector3.new(3, 5, 3))
 local mech = part(Vector3.new(2093, 60, 1082), Vector3.new(10, 10, 10))
+-- The box around the whole mech.
+mech.Parent = {
+	IsA = function()
+		return true
+	end,
+	GetBoundingBox = function()
+		return CFrame.new(2093, 82, 1082), Vector3.new(30, 40, 30)
+	end,
+}
 local later = part(Vector3.new(2093, 82, 1200), Vector3.new(40, 40, 4))
 local arena = {
 	DescendantAdded = signal(),
@@ -105,6 +114,7 @@ local ClearView = luau.load(fs.readFile("src/client/ClearView.luau"), {
 				return services[name]
 			end,
 		},
+		Vector3 = roblox.Vector3,
 		workspace = world,
 		os = {
 			clock = function()
@@ -162,6 +172,23 @@ assert(model.LocalTransparencyModifier == 0, "the leg stays see-through after it
 assert(farModel.LocalTransparencyModifier == 1, "a hidden piece shows after its leg came back")
 world.ChildRemoved.fire(leg)
 world.ChildRemoved.fire(other)
+
+-- Small pieces, none of them a tenth of the screen. One at the edge of the mech stays, but not three that hide half of it.
+local over = part(Vector3.new(2093, 85, 1202), Vector3.new(14, 3, 1))
+local under = part(Vector3.new(2093, 79, 1204), Vector3.new(14, 3, 1))
+local beside = part(Vector3.new(2090, 82, 1206), Vector3.new(4, 14, 1))
+arena.DescendantAdded.fire(over)
+run(0.5)
+assert(over.LocalTransparencyModifier == 0, "a small piece at the edge of the mech fades")
+arena.DescendantAdded.fire(under)
+arena.DescendantAdded.fire(beside)
+run(0.5)
+for _, piece in { over, under, beside } do
+	assert(piece.LocalTransparencyModifier > 0.8, "small pieces hide the mech together")
+end
+for _, piece in { over, under, beside } do
+	arena.DescendantRemoving.fire(piece)
+end
 
 arena.DescendantAdded.fire(later)
 run(0.5)

@@ -10,13 +10,15 @@ local ClearView = {}
 -- How see-through a piece in the way gets, and how many seconds that takes.
 local FADED, FADE_TIME = 0.85, 0.2
 local CHECK_EVERY = 0.1
+-- How often the mech is measured, which loses parts in a fight.
+local MEASURE_EVERY = 1
 -- Pieces are kept by the square of the map they stand in, so a look only goes through those around the camera.
 local CELL = 64
 -- Every square gets one number. The map is far less than this many squares wide.
 local ROW = 10000
 -- A shorter piece can't hide much, and a longer one is a wall or the ground.
 local SHORTEST, LONGEST = 12, 160
--- A piece smaller than this share of its distance never covers enough of the screen to look at it closely.
+-- A piece smaller than this share of its distance never covers enough of the screen by itself.
 local TINY = 0.18
 
 local cells: { [number]: { [BasePart]: boolean } } = {}
@@ -29,6 +31,21 @@ local loose: { [BasePart]: boolean } = {}
 type Fade = { now: number, before: { [BasePart]: number } }
 local faded: { [BasePart]: Fade } = {}
 local inWay: { [BasePart]: boolean } = {}
+-- Whether the pieces that cover the mech together are in the way now.
+local mechHidden = false
+-- The mech's box, counted from its root.
+local measured: BasePart?, measuredAt = nil, 0
+local offCenter, mechSize = Vector3.zero, Vector3.zero
+
+local function measure(root: BasePart)
+	local mech = root.Parent
+	if root == measured and os.clock() - measuredAt < MEASURE_EVERY or not mech or not mech:IsA("Model") then
+		return
+	end
+	local box, size = mech:GetBoundingBox()
+	measured, measuredAt = root, os.clock()
+	offCenter, mechSize = box.Position - root.Position, size
+end
 
 local function fadeOf(item: BasePart): Fade
 	local before = { [item] = item.LocalTransparencyModifier }
@@ -109,11 +126,27 @@ end
 local function look(camera: Camera, mech: BasePart)
 	local eye, ahead, screen = camera.CFrame.Position, camera.CFrame.LookVector, camera.ViewportSize
 	local within = math.min(ViewBlock.NEAR, (mech.Position - eye).Magnitude)
+	measure(mech)
+	local lines = ViewBlock.lines(camera.CFrame, mech.Position + offCenter, mechSize)
+	-- The lines to the mech that are blocked, and the pieces that block them.
+	local blocked: { [number]: boolean } = {}
+	local blockers: { BasePart } = {}
 	local now: { [BasePart]: boolean } = {}
 	local function check(item: BasePart)
 		local offset, reach = item.Position - eye, item.Size.Magnitude / 2
 		local far = offset.Magnitude
-		if now[item] ~= nil or far >= within + reach or reach <= TINY * far or offset:Dot(ahead) <= -reach then
+		if now[item] ~= nil or far >= within + reach or offset:Dot(ahead) <= -reach then
+			return
+		end
+		now[item] = false
+		local covers = ViewBlock.blocked(eye, lines, within, item.CFrame, item.Size)
+		if #covers > 0 then
+			table.insert(blockers, item)
+			for _, line in covers do
+				blocked[line] = true
+			end
+		end
+		if reach <= TINY * far then
 			return
 		end
 		local share, isMiddle = ViewBlock.share(
@@ -134,6 +167,16 @@ local function look(camera: Camera, mech: BasePart)
 	for item in loose do
 		if item.CollisionGroup == BROKEN then
 			check(item)
+		end
+	end
+	local covered = 0
+	for _ in blocked do
+		covered += 1
+	end
+	mechHidden = ViewBlock.hidesMech(covered / #lines, mechHidden)
+	if mechHidden then
+		for _, item in blockers do
+			now[item] = true
 		end
 	end
 	table.clear(inWay)
