@@ -4,8 +4,9 @@
 local DomeShape = {}
 
 DomeShape.SIDES = 24
--- The dome starts inside the top of the hangar ring's wall and is this high above that in the middle.
-DomeShape.BASE, DomeShape.HEIGHT = 180, 1500
+-- The dome starts inside the top of the hangar ring's wall and is this high above that in the middle. The openings of the
+-- airlocks are 350 studs high and the wall is 440 (docs/maps/giant-bay.md), so it starts between the two.
+DomeShape.BASE, DomeShape.HEIGHT = 412, 1270
 -- How far up the dome each ring starts, in degrees. A flat panel closes the top.
 local RINGS = { 0, 12, 26, 42, 58, 72 }
 -- A mech may be this far past the dome before it counts as outside.
