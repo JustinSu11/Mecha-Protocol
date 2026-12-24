@@ -9,7 +9,7 @@ import numpy as np
 
 from nature import Landmark, Rock
 from small import *
-from wrecks import METER, round_rail
+from draw import METER, round_rail
 
 KINDS = {
     "pale": dict(code="#ae8d76", rough=0.85, grain=0.2),
@@ -344,7 +344,7 @@ def tent(w, frame, radius=4.0, colors=("red", "bone"), flat=False):
 def stall(w, frame, colors=("teal", "bone"), flat=False):
     r = w.random
     if flat:
-        frame = frame @ PRESSED
+        frame = frame @ FLAT
     w.box("bone", "ribbed", (3.2, 1.0, 1.05), frame @ move(0, -0.7, 0.5), cut=0.04)
     w.box("ochre", "calm", (3.4, 1.2, 0.12), frame @ move(0, -0.7, 1.08))
     w.box(colors[0], "calm", (3.2, 0.16, 2.3), frame @ move(0, 1.1, 1.1))
@@ -517,8 +517,8 @@ def fair(w):
     tent(w, w.at(-112, -256, 0, 8), 3.4, ("teal", "bone"))
     tent(w, w.at(-196, -232, 0, 8), 3.2, ("ochre", "red"), True)
     caravan(w, w.at(-190, -262, 62, 6), "teal")
-    caravan(w, w.at(-96, -238, -24, 6) @ PRESSED, "red")
-    truck(w, w.at(-130, -276, -18, 5) @ PRESSED, "ochre")
+    caravan(w, w.at(-96, -238, -24, 6) @ FLAT, "red")
+    w.put("truck", w.at(-130, -276, -18, 5) @ FLAT, "ochre")
     crates(w, w.at(-150, -262, 0, 3), 9, 7)
     lights(w, ((-204, -250, 0), (-170, -240, 0.1), (-136, -238, 0), (-100, -262, 0.9)))
     tent(w, w.at(-240, -130, 0, 8), 3.6, ("teal", "bone"))
@@ -533,10 +533,10 @@ def fair(w):
     tent(w, w.at(-176, 128, 0, 9), 4.4, ("teal", "ochre"))
     for i, (x, y, t) in enumerate(((-140, 172, 15), (-160, 196, 40), (60, 214, -20), (92, 196, -62), (-222, -62, 80), (230, -108, 110))):
         f = w.at(x, y, t, 6)
-        caravan(w, f @ PRESSED if i in (1, 4) else f, ("red", "teal", "ochre")[i % 3])
+        caravan(w, f @ FLAT if i in (1, 4) else f, ("red", "teal", "ochre")[i % 3])
     for i, (x, y, t) in enumerate(((-236, -188, 35), (-206, -222, 48), (184, -206, -15), (20, 222, 160), (-44, 206, 100))):
         f = w.at(x, y, t, 5)
-        truck(w, f @ PRESSED if i == 3 else f, ("red", "ochre", "teal")[i % 3], ("box", "tank", "box")[i % 3])
+        w.put("truck", f @ FLAT if i == 3 else f, ("red", "ochre", "teal")[i % 3])
     for x, y, count in ((-145, -150, 9), (130, -165, 8), (-120, 170, 9), (-205, -205, 7)):
         crates(w, w.at(x, y, pick.uniform(0, 90), 3), count, 6)
     lights(w, ((-232, -106, 0), (-192, -152, 0), (-148, -168, 0.1), (-128, -228, 0.9), (-88, -198, 0), (-58, -214, 0)))

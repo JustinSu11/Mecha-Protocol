@@ -40,14 +40,14 @@ def camp(w):
         derrick(w, w.at(x, y, a + 180, 12), pick.uniform(14, 17), ("rust", "ochre", "red")[k % 3], (None, 104, None, None, 96)[k % 5])
         for j, (da, far, gone) in enumerate(((6, 268, 0), (9.5, 270, 1), (13, 276, 0))):
             p = around(a + da, far)
-            tank(w, w.at(*p, a, 9), 3.6, pick.uniform(5, 8), ("bone", "sage", "teal")[(j + k) % 3], (j + k) % 4 == 1)
+            w.put("tall_tank", w.at(*p, a, 9) @ (FLAT if (j + k) % 4 == 1 else Matrix()), ("bone", "sage", "teal")[(j + k) % 3])
         p = around(a - 7, 276)
-        truck(w, w.at(*p, a + 80 + pick.uniform(-20, 20), 6) @ (PRESSED if k % 3 == 1 else Matrix()), ("ochre", "teal", "red")[k % 3], ("tank", "earth", "box")[k % 3])
+        w.put(("truck", "dumper")[k % 2], w.at(*p, a + 80 + pick.uniform(-20, 20), 6) @ (FLAT if k % 3 == 1 else Matrix()), ("ochre", "teal", "red")[k % 3])
         p = around(a - 11, 268)
         if k % 3 == 2:
-            flat_house(w, w.at(*p, a + 90, 8), 9, 5, "sage", "slate")
+            w.put("cottage", w.at(*p, a + 90, 8) @ FLAT, "slate")
         else:
-            hut(w, ("bone", "sage")[k % 2], w.at(*p, a + 90, 7), 2)
+            w.put("cabin", w.at(*p, a + 90, 7), ("bone", "sage")[k % 2])
         crates(w, w.at(*around(a + 3, 284), 0, 2), 9, 7)
     mast(w, w.at(*around(-122, 280), 0, 2), 24, "red", 110)
     mast(w, w.at(*around(20, 280), 0, 2), 26, "red")

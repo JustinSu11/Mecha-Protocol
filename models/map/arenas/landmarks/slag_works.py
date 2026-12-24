@@ -12,23 +12,18 @@ from scipy import ndimage as nd
 import folders
 from nature import Landmark, Rock, smoothstep
 from small import *
-from wrecks import METER, Wreck, along
+from draw import METER, Wreck, along
 
 KINDS = {
-    "cream": dict(code="#dccb9a", rough=0.75, grain=0.14),
-    "crust": dict(code="#f1ead0", rough=0.55, grain=0.08),
-    "ochre_stone": dict(code="#c08a35", rough=0.75, grain=0.18),
-    "rust_stone": dict(code="#99492a", rough=0.75, grain=0.18),
-    "moss": dict(code="#6f8430", rough=0.6, grain=0.2),
-    "acid": dict(code="#93d80c", rough=0.08, glow=0.34),
-    "deep_acid": dict(code="#4f9a08", rough=0.05, glow=0.22),
-    "foam": dict(code="#e2ff86", rough=0.3, glow=0.55),
+    "crust": dict(code="#d9d3b4", rough=0.7, grain=0.16),
+    "acid": None,  # the same as in the pools of the map
+    "foam": dict(code="#e4f2b4", rough=0.4, glow=0.2),
 }
 # The landmark's place on the map: LANDMARK has none for this one, so it stands where scene.py and dress.py put it.
 TURNED = 17
 WHERE = (70 * math.cos(math.radians(TURNED)) + 45 * math.sin(math.radians(TURNED)), 70 * math.sin(math.radians(TURNED)) - 45 * math.cos(math.radians(TURNED)))
 # Each step of the terraces: how far out it reaches, how high it is, how many basins go around it and where they start.
-STEPS = [(196, 17, 13, 0.3), (172, 37, 12, 1.7), (146, 58, 11, 0.9), (121, 81, 9, 2.4), (99, 105, 8, 0.2)]
+STEPS = [(192, 11, 12, 0.3), (170, 27, 10, 1.7), (143, 60, 9, 0.9), (124, 74, 8, 2.4), (97, 108, 7, 0.2)]
 DEEP = 5.0  # of a basin under its rim
 # The cones on top: x, y, how high its mouth is, how wide it is below and at the mouth.
 CONES = [(-38, 16, 292, 48, 14), (60, -26, 240, 39, 12), (-66, -38, 204, 32, 11), (34, 68, 238, 31, 11)]
@@ -55,10 +50,11 @@ def mesh(w, kind, points, triangles):
 def edge_of(step, a):
     """How far out a step's rim lies at an angle, and how far it is from the wall between two basins (0 at the wall)."""
     far, _, count, first = STEPS[step]
-    lobe = np.abs(np.sin(a * count / 2 + first + 0.5 * np.sin(a * 3 + step)))
-    # It reaches farther to the southwest, where most of the water runs.
-    lean = 1 + 0.09 * np.cos(a - 3.9) + 0.04 * np.sin(a * 2 + step * 2.1)
-    return far * lean * (0.9 + 0.13 * lobe**0.55), lobe
+    # No basin is as wide as the next one.
+    lobe = np.abs(np.sin(a * count / 2 + first + 1.5 * np.sin(a * 2 + step * 1.3) + 0.4 * np.sin(a * 5 + step)))
+    # It reaches much farther to the southwest, where most of the water runs, and is steep on the other side.
+    lean = 1 + 0.2 * np.cos(a - 3.9) + 0.09 * np.sin(a * 2 + step * 2.1) + 0.05 * np.sin(a * 3 + step * 4.4)
+    return far * lean * (0.86 + 0.18 * lobe**0.6), lobe
 
 
 def terraces(r):
@@ -148,7 +144,6 @@ def streams(w, r):
                     row.append(Vector((cx + math.cos(turned) * far, cy + math.sin(turned) * far, z)))
                 rows.append(row)
             ribbon(w, "acid", rows)
-            ribbon(w, "foam", [[row[1].lerp(row[0], 0.2), row[1].lerp(row[2], 0.2)] for row in rows[2:]])
 
 
 def jets(w):
@@ -201,7 +196,7 @@ def pools(w):
             middle = inner + (rim - inner) * (0.62 + 0.1 * math.sin(a * 17 + k))
             rows.append([Vector((math.cos(a) * far, math.sin(a) * far, level)) for far in (rim - 4.5, middle, inner)])
         ribbon(w, "acid", [row[:2] for row in rows])
-        ribbon(w, "deep_acid", [row[1:] for row in rows])
+        ribbon(w, "acid", [row[1:] for row in rows])
 
 
 def falls(w, r):
@@ -213,7 +208,7 @@ def falls(w, r):
         spots = [a for i, a in enumerate(angles) if i == 0 or a - angles[i - 1] > 0.1]
         for n, a in enumerate(spots):
             facing = math.cos(a - 3.9)
-            if pick.random() > 0.45 + 0.4 * facing:
+            if pick.random() > 0.3 + 0.35 * facing:
                 continue
             a += pick.uniform(-0.07, 0.07)
             rim = float(edge_of(k, a)[0])
@@ -240,8 +235,6 @@ def falls(w, r):
                         row.append(Vector((math.cos(b) * far, math.sin(b) * far, z)))
                     rows.append(row)
                 ribbon(w, "acid", rows)
-                if strand == 1:
-                    ribbon(w, "foam", [[row[1].lerp(row[0], 0.3) * 1.004, row[1].lerp(row[2], 0.3) * 1.004] for row in rows[1:]])
             puddle(w, math.cos(a) * (rim + 9), math.sin(a) * (rim + 9), pick.uniform(9, 16), None if low is None else low + 0.3, "acid")
             puddle(w, math.cos(a) * (rim + 6), math.sin(a) * (rim + 6), pick.uniform(3, 6), None if low is None else low + 0.7, "foam")
 
@@ -260,42 +253,19 @@ def puddle(w, x, y, radius, level=None, kind="acid"):
     mesh(w, kind, points, fan)
     if level is None:
         inner = [p.lerp(points[18], 0.45) + Z * 0.08 for p in points[:18]]
-        mesh(w, "deep_acid", inner + [points[18] + Z * 0.1], fan)
+        mesh(w, "acid", inner + [points[18] + Z * 0.1], fan)
         mesh(w, "crust", [points[18].lerp(p, 1.18) - Z * 0.1 for p in points[:18]] + [points[18] - Z * 0.1], fan)
 
 
-def banded(w, r):
-    """The mound's mesh, painted in the streaks that minerals leave: beds of cream, ochre and rust, and green where the
-    water keeps it wet."""
-    v, f = r.mesh(46000)
-    middle = v[f].mean(1)
-    normal = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
-    up = normal[:, 2] / np.maximum(np.linalg.norm(normal, axis=1), 1e-6)
-    x, y, z = middle.T
-    a = np.arctan2(y, x)
-    n = r.noise
-    height = z + (n.rough(x / 90, y / 90, z / 90, 2) - 0.5) * 16
-    # Streaks that run down: the noise changes around the mound and hardly with height.
-    run = n.rough(np.cos(a) * 9 + 3, np.sin(a) * 9, z / 110, 2)
-    wet = n.rough(np.cos(a) * 6 + 19, np.sin(a) * 6 + 5, z / 80, 2)
-    bed = np.mod(height, 47)
-    kinds = np.full(len(f), "cream", "<U12")
-    kinds[(bed > 10) & (bed < 21)] = "ochre_stone"
-    kinds[(bed > 21) & (bed < 25)] = "rust_stone"
-    kinds[(bed > 36) & (bed < 39)] = "rock"
-    kinds[(run > 0.64) & (bed < 30)] = "rust_stone"
-    kinds[wet > 0.73] = "moss"
-    for _, high, _, _ in STEPS:  # every rim is crusted white, with drips down from it
-        drip = 2.5 + 7 * n(x / 7, y / 7, z * 0) ** 2
-        kinds[(z > high - drip) & (z < high + 1) & (np.hypot(x, y) > 70)] = "crust"
-    kinds[up > 0.72] = "crust"
-    dark, edge = r.shade(v)
-    for kind in np.unique(kinds):
-        faces = f[kinds == kind]
-        used, again = np.unique(faces, return_inverse=True)
-        w.stones.setdefault(str(kind), []).append((v[used], again.reshape(-1, 3), dark[used], edge[used], np.zeros(len(used))))
-    for middle_, size in r.boxes(20.0):
-        w.solid.append({"shape": "Block", "size": [round(float(s), 2) for s in size], "frame": Matrix.Translation(middle_.tolist())})
+def geyser_stone(w, r):
+    """The mound is made of the map's own rock, whose beds of sulfur are yellow. The rims of its basins are paler still."""
+    w.stone(r, most=46000, solid=20.0)
+    v, f, dark, edge, crust = w.stones["rock"].pop()
+    for _, high, _, _ in STEPS:
+        drip = 3 + 8 * r.noise(v[:, 0] / 7, v[:, 1] / 7, v[:, 2] * 0) ** 2
+        rim = smoothstep(high - drip - 2, high - drip + 1, v[:, 2]) * (1 - smoothstep(high + 1, high + 3, v[:, 2]))
+        edge = np.maximum(edge, 1.7 * rim * (np.hypot(v[:, 0], v[:, 1]) > 70))
+    w.stones["rock"].append((v, f, dark, edge, crust))
 
 
 def geyser(w):
@@ -303,7 +273,7 @@ def geyser(w):
     terraces(r)
     cones(r)
     r.wear(((12, 0.8), (7, 0.4)))
-    banded(w, r)
+    geyser_stone(w, r)
     pools(w)
     falls(w, r)
     streams(w, r)
@@ -348,7 +318,7 @@ def pipeline(w, points, paint="teal", thick=0.55, legs=True):
 
 def pump(w, frame, paint="ochre", wrecked=False):
     """A pump on its skid: the motor, the round pump housing, the pipe down into the ground and its box of switches."""
-    f = frame @ PRESSED if wrecked else frame
+    f = frame @ FLAT if wrecked else frame
     w.box("slate", "slab", (6.4, 3.6, 0.5), f @ move(0, 0, 0.15), (0.94, 0.9), bare="b")
     w.tube(paint, "calm", [(0.8, -1.3), (0.95, -1.1), (0.95, 1.1), (0.7, 1.35)], f @ move(-1.2, 0, 1.4) @ turn(90, "Y"), 2, 6, caps="vents")
     for x in (-2.0, -1.5, -1.0, -0.5):
@@ -428,21 +398,21 @@ def works(w):
     pipeline(w, [(-276, -122, 1), (-262, -140, 2.6), (-240, -154, 2.6)], "teal", 0.4)
     wheel_valve(w, w.at(-226, -102, -20, 1) @ move(0, 0, 2.6))
     for x, y, high, paint, pressed in ((-328, -96, 7, "bone", False), (-336, -52, 8, "sage", False), (-318, -10, 6, "teal", True)):
-        tank(w, w.at(x, y, 0, 9), 3.6, high, paint, pressed)
+        w.put("tall_tank", w.at(x, y, 0, 9) @ (FLAT if pressed else Matrix()), paint)
     pipeline(w, [(-322, -96, 2), (-296, -108, 2.4), (-282, -112, 3)], "rust", 0.4)
     pipe_rack(w, w.at(-268, -36, 96, 20), 24, 2)
     for x, y, t, paint in ((-322, -172, 24, "ochre"), (-256, -214, 186, "red"), (-214, -186, 130, "teal")):
-        truck(w, w.at(x, y, t, 9) @ (PRESSED if paint == "teal" else Matrix()), paint, "tank")
-    hut(w, "bone", w.at(-322, -134, 82, 7), 2)
-    hut(w, "sage", w.at(-214, -228, 16, 7))
+        w.put("truck", w.at(x, y, t, 9) @ (FLAT if paint == "teal" else Matrix()), paint)
+    w.put("cabin", w.at(-322, -134, 82, 7), "bone")
+    w.put("cabin", w.at(-214, -228, 16, 7), "sage")
     for x, y, t, roof in ((-290, -226, -30, "red"), (-236, -46, 80, "teal"), (-332, 40, 10, "red")):
-        flat_house(w, w.at(x, y, t, 9), 9, 6, "bone", roof)
+        w.put("cottage", w.at(x, y, t, 9) @ FLAT, roof)
     for x, y, t, gone in ((-250, -122, 20, False), (-300, -146, 110, True), (-228, -200, 200, False), (-296, -70, 0, False), (-204, -124, 0, True), (-340, -200, 40, False)):
         lamp_post(w, w.at(x, y, t, 1), gone)
     for x, y in ((-262, -168), (-312, -208), (-232, -126), (-296, -92), (-268, -196)):
         crates(w, w.at(x, y, r.uniform(0, 90), 6), 9, 4)
     for x, y, paint in ((-236, -212, "red"), (-304, -192, "bone"), (-206, -160, "ochre")):
-        car(w, paint, w.at(x, y, r.uniform(0, 180), 4), x > -280)
+        w.put("sedan", w.at(x, y, r.uniform(0, 180), 4) @ (FLAT if x > -280 else Matrix()), paint)
     for x, y, radius in ((-286, -178, 16), (-270, -38, 13), (-202, -170, 10)):
         puddle(w, x, y, radius)
 
@@ -455,11 +425,11 @@ def works(w):
     crates(w, w.at(-314, -228, 20, 5), 8, 4)
     crates(w, w.at(-330, -190, 60, 5), 7, 3)
 
-    hut(w, "ochre", w.at(-318, -190, 40, 7))
-    flat_house(w, w.at(-298, -232, -16, 9), 9, 6, "bone", "teal")
-    truck(w, w.at(-292, -206, 196, 9), "red", "tank")
-    tank(w, w.at(-340, -176, 0, 9), 3.4, 6, "sage", True)
-    car(w, "teal", w.at(-330, -212, 70, 4))
+    w.put("cabin", w.at(-318, -190, 40, 7), "ochre")
+    w.put("cottage", w.at(-298, -232, -16, 9) @ FLAT, "teal")
+    w.put("truck", w.at(-292, -206, 196, 9), "red")
+    w.put("tall_tank", w.at(-340, -176, 0, 9) @ FLAT, "sage")
+    w.put("sedan", w.at(-330, -212, 70, 4), "teal")
     lamp_post(w, w.at(-322, -240, 30, 1))
     crates(w, w.at(-340, -238, 0, 3), 6, 3)
 
@@ -468,11 +438,11 @@ def works(w):
     derrick(w, w.at(-232, -178, 200, 12), 14, "ochre")
     # Where the crews lived, and what they stored.
     for x, y, t, paint, roof in ((-264, -232, 36, "bone", "red"), (-344, -126, 96, "sage", "teal")):
-        house(w, w.at(x, y, t, 9), 9, 6, 2, paint, roof)
+        w.put("house", w.at(x, y, t, 9), roof)
     for x, y, t, roof in ((-262, -150, 118, "red"), (-322, -224, 50, "slate"), (-296, -160, -8, "teal")):
-        flat_house(w, w.at(x, y, t, 8), 8, 5, "bone", roof)
+        w.put("cottage", w.at(x, y, t, 8) @ FLAT, roof)
     for x, y, t, paint in ((-352, -158, 92, "rust"), (-238, -84, 14, "teal"), (-276, -212, 140, "ochre")):
-        container(w, paint, w.at(x, y, t, 11))
+        w.put("box", w.at(x, y, t, 11), paint)
     for x, y, t in ((-336, -224, 30), (-250, -196, 120), (-310, -142, 80)):
         pipe_stack(w, w.at(x, y, t, 7))
     for x, y, t, gone in ((-348, -190, 70, False), (-270, -168, 200, True), (-308, -240, 10, False)):
@@ -482,7 +452,7 @@ def works(w):
     for x, y in ((302, 20), (264, 90), (286, -16)):
         pipe_stack(w, w.at(x, y, r.uniform(0, 180), 7))
     derrick(w, w.at(282, 150, 300, 12), 15, "red")
-    container(w, "rust", w.at(322, 4, 70, 11))
+    w.put("box", w.at(322, 4, 70, 11), "rust")
 
     for x, y in ((-352, -224), (-334, -250)):
         crates(w, w.at(x, y, 15, 3), 5, 2.5)
@@ -494,12 +464,12 @@ def works(w):
     pump(w, w.at(264, 20, 200, 6), "ochre", True)
     pipeline(w, [(256, 18, 2), (224, 6, 3), (188, -2, 24)], "bone", 0.45)
     for x, y, high, paint in ((318, 36, 7, "bone"), (322, 82, 8, "rust"), (300, 124, 6, "sage")):
-        tank(w, w.at(x, y, 0, 9), 3.6, high, paint, high == 6)
+        w.put("tall_tank", w.at(x, y, 0, 9) @ (FLAT if high == 6 else Matrix()), paint)
     pipeline(w, [(312, 40, 2), (290, 52, 2.6), (280, 62, 2.6)], "rust", 0.4)
-    truck(w, w.at(254, 112, 250, 9), "teal", "tank")
-    truck(w, w.at(292, -36, 20, 9) @ PRESSED, "ochre", "tank")
-    hut(w, "ochre", w.at(312, -6, 94, 7))
-    flat_house(w, w.at(250, -52, 30, 9), 9, 6, "sage", "slate")
+    w.put("truck", w.at(254, 112, 250, 9), "teal")
+    w.put("truck", w.at(292, -36, 20, 9) @ FLAT, "ochre")
+    w.put("cabin", w.at(312, -6, 94, 7), "ochre")
+    w.put("cottage", w.at(250, -52, 30, 9) @ FLAT, "slate")
     for x, y, gone in ((240, 90, False), (296, 6, True), (246, -16, False)):
         lamp_post(w, w.at(x, y, 180, 1), gone)
     crates(w, w.at(278, 100, 30, 6), 10, 4)
@@ -508,12 +478,12 @@ def works(w):
     # The tank farm to the north, fed by a long rack of pipes.
     pipe_rack(w, w.at(96, 278, -14, 24), 30, 3)
     for x, y, high, paint, pressed in ((168, 282, 7, "bone", False), (206, 264, 8, "teal", False), (190, 320, 6, "bone", True)):
-        tank(w, w.at(x, y, 0, 9), 4.0, high, paint, pressed)
+        w.put("tall_tank", w.at(x, y, 0, 9) @ (FLAT if pressed else Matrix()), paint)
     pipeline(w, [(62, 284, 5), (40, 246, 3), (36, 196, 22)])
     pump(w, w.at(34, 270, 100, 6), "red")
-    hut(w, "bone", w.at(136, 326, 186, 7), 2)
-    flat_house(w, w.at(74, 318, -40, 9), 9, 6, "bone", "red")
-    truck(w, w.at(132, 244, 160, 9), "red", "tank")
+    w.put("cabin", w.at(136, 326, 186, 7), "bone")
+    w.put("cottage", w.at(74, 318, -40, 9) @ FLAT, "red")
+    w.put("truck", w.at(132, 244, 160, 9), "red")
     for x, y in ((150, 260), (100, 312)):
         lamp_post(w, w.at(x, y, 90, 1), x > 120)
     mast(w, w.at(236, 306, 0, 2), 26, "red")
@@ -532,5 +502,5 @@ def landmark():
     for kind, (points, triangles) in w.gathered.items():
         v = np.array(points, np.float32)
         n = len(v)
-        w.stones.setdefault(kind, []).append((v, np.array(triangles), np.ones(n), np.zeros(n), np.zeros(n)))
+        w.stones.setdefault(kind, []).append((v, np.array(triangles), np.ones(n), np.zeros(n), np.full(n, float(kind == "acid"))))
     return w

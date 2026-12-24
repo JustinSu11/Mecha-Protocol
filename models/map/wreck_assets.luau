@@ -43,7 +43,13 @@ return function(list: List, ids: { [string]: number })
 	local meshes: { [string]: MeshPart } = {}
 	for _, model in list.models do
 		-- Mechs touch the rocks themselves. The wrecks have solid shapes of their own.
-		local collision = if model.group == "rock" then Enum.CollisionFidelity.Hull else Enum.CollisionFidelity.Box
+		local collision = Enum.CollisionFidelity.Box
+		if model.name == "Arch" then
+			-- A mech walks through it.
+			collision = Enum.CollisionFidelity.PreciseConvexDecomposition
+		elseif model.group == "rock" then
+			collision = Enum.CollisionFidelity.Hull
+		end
 		for _, mesh in model.meshes do
 			meshes[mesh.name] = AssetService:CreateMeshPartAsync(content(mesh.name), {
 				CollisionFidelity = collision,

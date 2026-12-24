@@ -16,7 +16,7 @@ from skimage import measure
 
 import folders
 from looks import LANDMARK
-from wrecks import METER, Wreck
+from draw import METER, Wreck
 
 
 class Noise:
@@ -210,6 +210,17 @@ class Rock:
         return out
 
 
+def earthen(mesh, dark=1.0, edge=0.0, crust=0.0):
+    """What the ground's own material in the pictures wants to know about each point of a rock. A road is far away."""
+    count = len(mesh.vertices)
+    up = np.zeros(count * 3, np.float32)
+    mesh.vertices.foreach_get("normal", up)
+    steep = np.degrees(np.arccos(np.clip(up[2::3], -1, 1)))
+    for name, values in (("steep", steep), ("ao", dark), ("edge", edge), ("road", 400), ("sec", crust)):
+        values = np.broadcast_to(np.asarray(values, np.float32), count).copy()
+        mesh.attributes.new(name, "FLOAT", "POINT").data.foreach_set("value", values)
+
+
 class Landmark(Wreck):
     """A wreck that can also have rock in it. Rock has no paint: it takes the map's own rock, or what its `kind` says.
     `key` is the map it stands on, so that what is small lies right on the ground."""
@@ -307,12 +318,7 @@ class Landmark(Wreck):
                 data.uv_layers.new(name="UVMap")
                 data.shade_smooth()
                 data.set_sharp_from_angle(angle=math.radians(38))
-                up = np.zeros(len(v) * 3, np.float32)
-                data.vertices.foreach_get("normal", up)
-                steep = np.degrees(np.arccos(np.clip(up[2::3], -1, 1)))
-                # The pictures use the ground's own material, which wants to know how far away a road is.
-                for name, values in (("steep", steep), ("ao", dark), ("edge", edge), ("road", np.full(len(v), 400)), ("sec", crust)):
-                    data.attributes.new(name, "FLOAT", "POINT").data.foreach_set("value", np.asarray(values, np.float32))
+                earthen(data, dark, edge, crust)
                 thing = bpy.data.objects.new(data.name, data)
                 bpy.context.scene.collection.objects.link(thing)
                 made.setdefault(kind, []).append(thing)

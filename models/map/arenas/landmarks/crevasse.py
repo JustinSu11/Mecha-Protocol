@@ -9,7 +9,7 @@ import numpy as np
 
 from nature import Landmark, Rock
 from small import *
-from wrecks import METER, Y, along, rail
+from draw import METER, Y, along
 
 # The crystals go from dark to pale. The last one only draws their sharpest edges.
 TINTS = ("deep", "violet", "lilac", "pink", "frost")
@@ -401,8 +401,8 @@ def lamp_post(w, frame, fallen=False):
 
 
 def crystal_truck(w, x, y, turned, paint, pressed=False):
-    frame = w.at(x, y, turned, 9) @ (PRESSED if pressed else Matrix())
-    truck(w, frame, paint, "earth")
+    frame = w.at(x, y, turned, 9) @ (FLAT if pressed else Matrix())
+    w.put("dumper", frame, paint)
     load(w, frame @ move(-1.3, 0, 3.0), 7, 1.5, Vector((2.0, 0.7, 0.5)))
 
 
@@ -415,10 +415,10 @@ def mine(w):
     conveyor(w, w.at(326, -78, 214, 20), 19, 8.5)
     spoil(w, 262, -96, 23, 18)
     for x, y, t, paint in ((422, -148, 100, "sage"), (330, -176, 8, "bone")):
-        hut(w, paint, w.at(x, y, t, 7), 2)
+        w.put("cabin", w.at(x, y, t, 7), paint)
     for x, y, t, roof in ((296, -194, -6, "teal"), (246, -184, 24, "red"), (384, -178, 76, "red"), (188, -140, 80, "teal")):
-        flat_house(w, w.at(x, y, t, 9), 9, 6, "bone", roof)
-    hut(w, "ochre", w.at(404, -190, -32, 7))
+        w.put("cottage", w.at(x, y, t, 9) @ FLAT, roof)
+    w.put("cabin", w.at(404, -190, -32, 7), "ochre")
     crystal_truck(w, 322, -205, 160, "ochre")
     crystal_truck(w, 232, -50, 236, "red", True)
     crystal_truck(w, 424, -92, 60, "teal")
@@ -428,15 +428,15 @@ def mine(w):
     for x, y in ((352, -190), (268, -168), (240, -108), (402, -120), (340, -214)):
         crates(w, w.at(x, y, r.uniform(0, 90), 6), 9, 4)
     for x, y, paint in ((276, -214, "teal"), (198, -116, "red"), (396, -212, "ochre"), (262, -206, "bone")):
-        car(w, paint, w.at(x, y, r.uniform(0, 180), 4), x < 300)
+        w.put("sedan", w.at(x, y, r.uniform(0, 180), 4) @ (FLAT if x < 300 else Matrix()), paint)
 
     # What the last shift left at the road's edge.
     for x, y, t in ((346, -222, 20), (388, -224, 110), (318, -240, 72)):
         crates(w, w.at(x, y, t, 4), 7, 3)
     crystal_truck(w, 382, -208, 188, "red")
-    car(w, "bone", w.at(342, -212, 130, 4))
+    w.put("sedan", w.at(342, -212, 130, 4), "bone")
     railway(w, [(470, -214), (404, -222), (356, -212), (300, -228), (262, -250)], (44, 49, 54), (0,))
-    flat_house(w, w.at(312, -214, -18, 9), 8, 5, "sage", "red")
+    w.put("cottage", w.at(312, -214, -18, 9) @ FLAT, "red")
     lamp_post(w, w.at(374, -232, 160, 1))
 
     # The camp at the fallen beam, on both sides of it.
@@ -445,9 +445,9 @@ def mine(w):
     spoil(w, -438, -176, 24, 15)
     spoil(w, -404, -150, 15, 10)
     for x, y, t, paint in ((-182, -144, 196, "bone"), (-286, -136, 172, "sage")):
-        hut(w, paint, w.at(x, y, t, 7), 1)
+        w.put("cabin", w.at(x, y, t, 7), paint)
     for x, y, t, roof in ((-214, -262, 20, "red"), (-262, -266, -14, "teal"), (-232, -148, 60, "red")):
-        flat_house(w, w.at(x, y, t, 9), 9, 6, "sage", roof)
+        w.put("cottage", w.at(x, y, t, 9) @ FLAT, roof)
     crystal_truck(w, -112, -172, 118, "sage")
     crystal_truck(w, -300, -258, 14, "ochre", True)
     railway(w, [(-92, -232), (-124, -160), (-214, -124), (-320, -118), (-430, -128)], (30, 35, 40.5, 46), (0,))
@@ -459,8 +459,8 @@ def mine(w):
     # A second shaft north of the mound.
     head_frame(w, w.at(316, 314, 250, 12), None, "red")
     spoil(w, 388, 300, 30, 19)
-    hut(w, "bone", w.at(236, 350, 14, 7), 2)
-    flat_house(w, w.at(196, 318, 70, 9), 9, 6, "bone", "teal")
+    w.put("cabin", w.at(236, 350, 14, 7), "bone")
+    w.put("cottage", w.at(196, 318, 70, 9) @ FLAT, "teal")
     crystal_truck(w, 262, 282, 190, "teal")
     for x, y, t in ((214, 288, 0), (292, 358, 200), (360, 344, 150)):
         lamp_post(w, w.at(x, y, t, 1), t == 0)

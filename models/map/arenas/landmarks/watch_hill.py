@@ -11,7 +11,8 @@ import numpy as np
 
 from nature import Landmark, Rock
 from small import *
-from wrecks import METER, along, hand, round_rail
+from draw import METER, along, round_rail
+from wrecks import hand
 
 KINDS = {
     "stone": dict(code="#b0a58a", rough=0.9, grain=0.24),
@@ -380,8 +381,8 @@ def head(w, torso_):
 
 def halo(w, h):
     """The broken wheel of bronze that stands behind its head, and makes its outline."""
-    ring = h @ move(-40, 0, -10)
-    radius, n = 82, 30
+    ring = h @ move(-40, 0, 14)
+    radius, n = 92, 30
     at = lambda i: ring @ Vector((0, math.cos(2 * math.pi * i / n) * radius, math.sin(2 * math.pi * i / n) * radius))
     gone = (3, 4, 5)
     for i in range(n):
@@ -441,12 +442,12 @@ def palm(w, wrist, way, curl, size):
 
 def arms(w, chest):
     left = chest @ Vector((2, 82, 88))
-    elbow = SEAT @ Vector((22, 112, 82))
-    wrist = SEAT @ Vector((66, 74, 126))
+    elbow = SEAT @ Vector((26, 116, 92))
+    wrist = SEAT @ Vector((82, 70, 123))
     long_limb(w, left, elbow, 40, 0.86)
     long_limb(w, elbow, wrist, 36, 1.2)
     # The hand lies over the knee: its fingers point down the shin.
-    end = SEAT @ Vector((108, 62, 112))
+    end = SEAT @ Vector((112, 62, 92))
     palm(w, wrist, end - wrist, -Z, 44)
     # The right arm is gone: a ring of bronze, and what hangs out of it.
     right = chest @ Vector((2, -86, 82))
@@ -551,9 +552,9 @@ def cottage(w, x, y, turned, long=9, flat=False):
     f = w.at(x, y, turned, long)
     roof = w.random.choice(("red", "red", "slate", "teal"))
     if flat:
-        flat_house(w, f, long, 6.5, "bone", roof)
+        w.put("cottage", f @ FLAT, roof)
     else:
-        house(w, f, long, 6.5, w.random.choice((1, 1, 2)), w.random.choice(("bone", "bone", "sage")), roof)
+        w.put(w.random.choice(("cottage", "cottage", "house")), f, roof)
 
 
 def fence(w, points, broken=()):
@@ -573,7 +574,7 @@ def fence(w, points, broken=()):
 
 
 def chapel(w, f):
-    house(w, f, 11, 7.5, 2, "bone", "slate")
+    w.put("house", f, "slate")
     tower = f @ move(-7.2, 0, 0)
     w.box("bone", "concrete", (3.8, 3.8, 10), tower @ move(0, 0, 4.6), (0.92, 0.92), bare="b", cut=0.1)
     for z in (6.2, 9.6):
@@ -636,7 +637,7 @@ def observatory(w, f):
 
 
 def tractor(w, f, paint="red", pressed=False):
-    f = f @ PRESSED if pressed else f
+    f = f @ FLAT if pressed else f
     w.box(paint, "calm", (2.2, 1.0, 0.8), f @ move(0.6, 0, 1.15), (0.92, 0.9), cut=0.1)
     w.box("slate", "machine", (0.2, 0.9, 0.7), f @ move(1.72, 0, 1.15))
     w.box("slate", "machine", (2.6, 0.7, 0.4), f @ move(0, 0, 0.75))
@@ -704,7 +705,7 @@ def village(w):
     for x, y, t, paint, pressed in ((-150, -118, 40, "red", False), (-226, -140, 115, "teal", True), (104, -190, 160, "red", True), (-150, 150, 250, "teal", False)):
         tractor(w, w.at(x, y, t, 3), paint, pressed)
     for x, y, t in ((-160, -196, 20), (-250, 54, 100), (150, -240, 160)):
-        truck(w, w.at(x, y, t, 5), "ochre", "earth")
+        w.put("dumper", w.at(x, y, t, 5), "ochre")
     for x, y, count in ((-128, -150, 9), (-232, 112, 8), (178, -178, 7), (44, -218, 6)):
         bales(w, x, y, count)
     for x, y in ((-194, -44), (-178, -118), (-216, 40), (100, -204), (-188, 148)):

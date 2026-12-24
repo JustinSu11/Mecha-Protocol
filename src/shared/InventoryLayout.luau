@@ -23,8 +23,8 @@ export type Layout = {
 local SHORT, NARROW = 450, 700
 -- The sizes from the design: the edge, the kinds, the picked part, the gap between cards, and a card at its narrowest.
 type Fit = { edge: number, kinds: number, detail: number, gap: number, wide: number, tall: number }
-local BIG: Fit = { edge = 16, kinds = 168, detail = 300, gap = 10, wide = 140, tall = 158 }
-local SMALL: Fit = { edge = 8, kinds = 108, detail = 220, gap = 5, wide = 104, tall = 86 }
+local BIG: Fit = { edge = 16, kinds = 168, detail = 300, gap = 10, wide = 140, tall = 134 }
+local SMALL: Fit = { edge = 8, kinds = 108, detail = 220, gap = 5, wide = 104, tall = 74 }
 -- Room for the scroll bar beside the cards.
 InventoryLayout.BAR = 8
 -- The share of an upright phone that the picked part takes.

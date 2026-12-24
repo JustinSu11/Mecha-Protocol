@@ -95,7 +95,7 @@ def stamp(C):
 for C, _, _ in items:
     stamp(C)
 WALLS = dict(
-    plate_wall=(84, 14), torn_holder=(94, 45), scrap_heap=(79, 43), steel_hall=(70, 22)
+    plate_wall=(86, 14), giant_hand=(46, 38), scrap_heap=(84, 32), giant_leg=(120, 40)
 )  # half length, half width
 wall_made = {k: getattr(W, k)() for k in WALLS}
 WANT_WALLS = 26
@@ -171,7 +171,7 @@ def try_wall(kind, x, y, t):
     return True
 
 
-order = ["steel_hall", "torn_holder", "plate_wall", "scrap_heap"]
+order = ["giant_leg", "scrap_heap", "giant_hand", "plate_wall"]
 # a second round, closer together and turned any way, on maps with little open ground
 for apart, enough in ((340, WANT_WALLS), (250, 20), (200, 16), (330, 14)):
     if apart == 330:
@@ -360,7 +360,7 @@ if TREES:
     loners = total // 12
     top = 1 if TREES in ("snow", "burnt") else 2
     bins = {}
-    TALL = 0.42
+    TALL = 0.2
 
     def clear(x, y, d):
         k = (int(x // 60), int(y // 60))
@@ -378,7 +378,7 @@ if TREES:
             entry(f"Tree:{TREES}:{index}", place(x, y, ground(x, y) - 2, rnd.uniform(0, 6.28)), "tree", (scale,) * 3)
         )
 
-    # a big tree is 25 to 30 meters high, so it reaches a mech's shoulder; the models are drawn 2.4 times as large
+    # a big tree is 12 to 14 meters high, so it reaches a mech's knee; the models are drawn 5 times as large
     centres = []
     tries = 0
     while len(trees) < total - loners and tries < 6000:

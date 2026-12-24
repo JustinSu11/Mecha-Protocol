@@ -646,3 +646,30 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-24
 - **Check:** `tests/skies.luau`
 - **Repeats:** 0
+
+### L76. The mechs are the giants, everywhere
+
+- **Meant:** The arena had a container ship, an oil rig and cooling towers in their real size, all larger than a mech. Each was right on paper, but it made the mechs look small, and players should feel larger than life in them. What people built should look as if a mech could crush it.
+- **Sure:** yes
+- **Do:** Before building anything for a map, put it beside a mech of 100 studs. What people built ends below its hip, and only rock, hills and dead giants are bigger. Pick things that are small in real life too, instead of shrinking large ones, so L68 still holds. The rules are in [How large things in the arena are](maps/arena-scale.md).
+- **From:** Justin, 2026-12-24
+- **Check:** `tests/smallThings.luau`
+- **Repeats:** 0
+
+### L74. Before adding a marker or a hint to the fight, look up whether Robocraft has it
+
+- **Meant:** Every other mech had a blue or red outline, and we asked whether an arrow to the nearest enemy should help new players. Justin doesn't think Robocraft highlights other players, so he wanted that gone, and asked how it tells friend from foe instead.
+- **Sure:** my reading
+- **Do:** Look up how Robocraft solves it first, and show him that. For friend and foe it is a blue tag on squadmates, and a red one only on an enemy someone spotted.
+- **From:** Justin, 2026-12-24
+- **Check:** `tests/spotting.luau`
+- **Repeats:** 0
+
+### L75. A picture he picks is the design, not only its colors
+
+- **Meant:** Justin picked colors on pictures of our own screens. Only the colors went into the game, and the letters, sizes and places stayed old. He wanted the game to look like the picture he picked, in colors and design.
+- **Sure:** yes
+- **Do:** Build the whole picture, then put the game's screen next to it at the same size and list every difference. Letters come out a third too small when a design's pixels go straight into TextSize, so sizes go through `TextPx`. Cards in a grid drop to the next line on screens that are drawn bigger, so grids use `ShopUi.fill` or `TvScale.cell`.
+- **From:** Justin, 2026-12-24
+- **Check:** `tests/textPx.luau`
+- **Repeats:** 0

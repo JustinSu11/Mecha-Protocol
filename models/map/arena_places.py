@@ -36,18 +36,18 @@ BIGGEST, SMALL = 66, 24
 # What hangs higher over the ground than this (350 studs in the game) blocks neither a view nor a mech.
 OVERHEAD = 140
 GIANT = Matrix.Translation((0, -40, 0))
-WALLS = (wrecks.plate_wall, wrecks.torn_holder, wrecks.scrap_heap, wrecks.steel_hall)
+WALLS = (wrecks.plate_wall, wrecks.giant_hand, wrecks.scrap_heap, wrecks.giant_leg)
 SITE_ORDER = (
-    "cooling_tower",
+    "power_plant",
     "container_yard",
     "crushed_cars",
-    "bucket_wheel",
-    "smelter",
-    "tower_block",
+    "quarry",
+    "refinery",
+    "town",
     "tank_farm",
-    "ship_hull",
-    "crane_yard",
-    "radar_dish",
+    "harbor",
+    "building_site",
+    "antennas",
 )
 AXIS = np.linspace(-RADIUS, RADIUS, 2 * RADIUS // CELL + 1)
 
@@ -55,7 +55,7 @@ AXIS = np.linspace(-RADIUS, RADIUS, 2 * RADIUS // CELL + 1)
 def boxes(wreck, frame):
     """The eight corners of each solid box of a wreck that stands at `frame`."""
     found = []
-    for box in wreck.solid:
+    for box in wrecks.shapes(wreck):
         at, half = frame @ box["frame"], [side / 2 for side in box["size"]]
         found.append(
             [at @ Vector((i * half[0], j * half[1], k * half[2])) for i in (-1, 1) for j in (-1, 1) for k in (-1, 1)]
@@ -432,7 +432,7 @@ def check(land, path, part):
             flip = np.array([(1, 0, 0), (0, 0, 1), (0, -1, 0)])
             frame = Matrix.Translation((x, y, height)) @ Matrix((flip.T @ rows @ flip).tolist()).to_4x4()
             circles += land.circles(boxes(pieces[place["piece"]](), frame))
-        elif place["scale"][0] > 0.55:
+        elif place.get("scale", [0])[0] > 0.55:  # the stadium has none, and nobody gets behind it
             circles.append((x, y))
     base = land.with_circles(circles, land.closed)
     shortest = np.maximum(ways(land, base), 300)

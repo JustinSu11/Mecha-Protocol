@@ -24,13 +24,13 @@ SEED = 100 + MAPS.index(NAME)
 rnd = np.random.default_rng(SEED)
 # the two wrecks each map goes without: mostly the ones that look like its own landmark, and a different pair every time
 WITHOUT = dict(
-    dry_dock=("ship_hull", "train_wreck"),
-    glacier=("radar_dish", "crushed_cars"),
-    crevasse=("robot_wreck", "tank_farm"),
-    fairground=("cooling_tower", "smelter"),
-    watch_hill=("crane_yard", "container_yard"),
-    caldera=("bucket_wheel", "tower_block"),
-    slag_works=("smelter", "ship_hull"),
+    dry_dock=("harbor", "refinery"),
+    glacier=("antennas", "quarry"),
+    crevasse=("quarry", "harbor"),
+    fairground=("refinery", "power_plant"),
+    watch_hill=("robot_wreck", "crushed_cars"),
+    caldera=("town", "building_site"),
+    slag_works=("tank_farm", "harbor"),
 )
 TREES = LOOKS[NAME]["trees"]
 # second grounds a wreck wall or a rock can stand on
@@ -229,7 +229,7 @@ def add(cs):
 def circles_of(w, M):
     """Circles that cover each solid box, so the measures know what blocks a view or a mech. What hangs high blocks neither."""
     cell = {}
-    for b in w.solid:
+    for b in W.shapes(w):
         m = M @ b["frame"]
         s = b["size"]
         o = m @ Vector((-s[0] / 2, -s[1] / 2, -s[2] / 2))

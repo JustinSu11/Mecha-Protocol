@@ -18,6 +18,7 @@ OUT = folders.run(MAP)[:-1]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 import wrecks as W, wreckmat
+from nature import earthen
 from looks import LOOKS, LANDMARK
 
 L = LOOKS[MAP]
@@ -534,12 +535,30 @@ def stone_material(kind):
     return None
 
 
+def rocks(wreck):
+    """The rocks to hide behind and the footprints, which every map shares: made of the map's own rock and earth."""
+    if wreck.rocks and "Butte" not in PIECES:
+        for thing in W.rocks():
+            high = np.array([v.co.z for v in thing.data.vertices])
+            deep = 1 - 0.45 * smooth01(1 - high / 22) if thing.name != "Track" else np.where(high < 0.4, 0.55, 1)
+            earthen(thing.data, deep, smooth01((high / high.max() - 0.93) / 0.07) * 0.5 if thing.name != "Track" else 0)
+            thing.data.materials.append(stone_material("rock"))
+            PIECES[thing.name] = thing.data
+            bpy.data.objects.remove(thing)
+    for name, at, size in wreck.rocks:
+        thing = bpy.data.objects.new(name, PIECES[name])
+        thing.matrix_world = at @ Matrix.Diagonal((*size, 1))
+        scene.collection.objects.link(thing)
+
+
 def take(build):
     """Runs build() and returns what it put into the scene, taken out of it again: a piece to copy."""
     before = set(bpy.data.objects)
     result = build()
     if isinstance(result, W.Wreck):
+        W.gather(result)
         wreckmat.place(result, Matrix(), lambda t, s: hazed(t, s), stone_material)
+        rocks(result)
     bpy.context.view_layer.update()
     obs = [o for o in bpy.data.objects if o not in before]
     out = [(o.data, o.matrix_world.copy()) for o in obs if o.type == "MESH"]

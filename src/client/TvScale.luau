@@ -1,14 +1,24 @@
 --!strict
--- Draws our screens bigger on a TV. A UIScale multiplies offsets and text sizes, but AbsoluteSize, AbsolutePosition
+-- Draws our screens bigger on a TV and in a big window: see TvFit. A UIScale multiplies offsets and text sizes, but AbsoluteSize, AbsolutePosition
 -- and input positions stay in real pixels, so code that turns one into an offset divides it here first.
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local TvFit = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("TvFit"))
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local TextPx = require(Shared:WaitForChild("TextPx"))
+local TvFit = require(Shared:WaitForChild("TvFit"))
 
 local TvScale = {}
 
 local NAME = "TvScale"
+
+-- Until Roblox knows how big the screen is, it says one pixel, and every screen would come out as a phone's. The wait has
+-- an end, so that a device that never says still gets its screens.
+local LONGEST_WAIT = 5
+local waited = 0
+while waited < LONGEST_WAIT and (not workspace.CurrentCamera or workspace.CurrentCamera.ViewportSize.X <= 1) do
+	waited += task.wait()
+end
 
 local screens: { [ScreenGui]: true } = {}
 local limits: { [UITextSizeConstraint]: { most: number, least: number } } = {}
@@ -18,12 +28,26 @@ function TvScale.now(): number
 	local camera = workspace.CurrentCamera
 	-- Roblox's docs say to ask this to tell a TV apart, not IsTenFootInterface.
 	local isTv = GuiService.ViewportDisplaySize == Enum.DisplaySize.Large
-	return TvFit.scale(isTv, if camera then camera.ViewportSize.Y else 0)
+	local screen = if camera then camera.ViewportSize else Vector2.zero
+	return TvFit.scale(isTv, screen.X, screen.Y)
+end
+
+-- Whether this is a phone, by its screen's short side.
+function TvScale.isPhone(): boolean
+	local camera = workspace.CurrentCamera
+	local screen = if camera then camera.ViewportSize / TvScale.now() else Vector2.new(1280, 720)
+	return TextPx.isPhone(screen.X, screen.Y)
 end
 
 -- How big something is, in the units that offsets use.
 function TvScale.size(item: GuiBase2d): Vector2
 	return item.AbsoluteSize / TvScale.now()
+end
+
+-- The size of a grid's cells. Under a UIScale a cell can end between two real pixels, and rounding them up would push the
+-- last one of a full line to the next. So they get a little smaller there.
+function TvScale.cell(width: number, height: number): UDim2
+	return UDim2.fromOffset(if TvScale.now() % 1 == 0 then width else width - 2, height)
 end
 
 -- Real screen pixels in the units that offsets use.
@@ -71,10 +95,13 @@ end
 -- this the text stays small on a TV.
 function TvScale.limit(limit: UITextSizeConstraint, most: number, least: number?)
 	local small = least or 1
+	-- A screen may set new sizes many times.
+	if not limits[limit] then
+		limit.Destroying:Connect(function()
+			limits[limit] = nil
+		end)
+	end
 	limits[limit] = { most = most, least = small }
-	limit.Destroying:Connect(function()
-		limits[limit] = nil
-	end)
 	applyLimit(limit, most, small)
 end
 

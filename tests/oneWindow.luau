@@ -171,6 +171,12 @@ modules.TvScale = {
 local buttons: { [string]: any } = {}
 local windows: { [string]: any } = {}
 modules.ShopUi = thing({
+	tall = function(pixels)
+		return pixels
+	end,
+	pick = function(pc)
+		return pc
+	end,
 	button = function(_, text: string)
 		local button = thing()
 		buttons[text] = button
@@ -201,7 +207,7 @@ look()
 local function key()
 	keys.Leaderboard("Leaderboard", roblox.Enum.UserInputState.Begin)
 end
-buttons.LEADERBOARD.fire("Activated")
+buttons.Leaderboard.fire("Activated")
 look()
 assert(Tablet.isOpen(), "the LEADERBOARD button doesn't open the Leaderboard")
 
@@ -261,5 +267,12 @@ assert(second.Enabled, "the player's name stays off after the window closes")
 clan.show()
 look()
 assert(second.Enabled, "the clan window can't show a clan tag over the player's head")
+
+-- The results leave the screen a moment after their phase has ended. The buttons on foot come back after them.
+assert(not HangarMenu.showsResults(), "the results count as up without a match")
+HangarMenu.setResults(true)
+assert(HangarMenu.showsResults(), "the menu covers results that are still on the screen")
+HangarMenu.setResults(false)
+assert(not HangarMenu.showsResults(), "the menu stays hidden after the results")
 
 print("ok: one window at a time")

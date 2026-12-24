@@ -9,8 +9,9 @@ them with a SpecialMesh, the only thing that gets this large.
 
 There is one mesh for the ground, one for everything that always stands on it, one for the wall around the arena and one for each
 wreck, so it moves with the wreck. They are the real things with few triangles, a little below or inside of them, so nobody sees
-them where the real ones are drawn. Their two pictures have no light in them: FarGround is the ground from above in the colors
-of arena_ground.luau, and FarWrecks holds photos of every piece from four sides and from above.
+them where the real ones are drawn. The small things are missing here: a house that a mech crushed would still stand in the
+backdrop. Their two pictures have no light in them: FarGround is the ground from above in the colors of arena_ground.luau, and
+FarWrecks holds photos of every piece from four sides and from above, and the color of the rocks.
 
 land.npz is what arena_export.py takes, and wrecks.json has the arena's `fixed` pieces, as arena_places.py writes them. The list of
 the meshes goes into it as `far`, and the meshes into far.npz in the out folder, where wreck_upload.py takes them from. The map is
@@ -36,6 +37,7 @@ from scipy.sparse.csgraph import connected_components
 from skimage.measure import marching_cubes
 
 import arena_export as land
+import rocks
 import stadium
 import wrecks
 from wrecks import GROW
@@ -47,9 +49,11 @@ STILL, MOVED = 8400, 13300
 LOW, HIGH = -1200, 5500
 # Roblox takes no mesh wider than this.
 WIDEST = 2040
-# So many triangles for the ground, for each boulder, and for each wreck by its name.
-GROUND, ROCK, WRECK = 14000, 70, {"FallenGiant": 5600, "PlateWall": 260, "TornHolder": 420, "ScrapHeap": 260, "SteelHall": 380}
-OTHERS = 2200
+# So many triangles for the ground, for each boulder, for each rock to hide behind, and for each wreck by its name.
+GROUND, BOULDER, ROCK = 14000, 70, 130
+WRECK, OTHERS = {"FallenGiant": 5600, "PlateWall": 260, "GiantHand": 420, "ScrapHeap": 260, "GiantLeg": 380}, 1500
+# What ends below this height is left out, in studs of the map.
+LOWEST = 1.5
 # A loose bit whose share is smaller than this is left out, unless it is the largest one.
 LEAST = 8
 # All trees of a map together get so many, and each at least so few.
@@ -152,14 +156,27 @@ class Far:
 
 
 def loaded(wreck):
-    """All triangles of a piece as one: the places of its corners and the three corners of each."""
+    """All triangles of a piece as one: the places of its corners and the three corners of each. Pavement and rails are too low to
+    be seen from far away, and would take most of the triangles."""
     places, list_ = [], []
     for things in wreck.objects().values():
         for thing in things:
             p, _, _, three = wrecks.triangles(thing)
+            three = [t for t in three if max(p[i][1] for i in t) > LOWEST]
             list_ += [[len(places) + i for i in t] for t in three]
             places += [(x, -z, y) for x, y, z in p]
     return places, list_
+
+
+def joined(thing):
+    """The same of one object."""
+    places, _, _, list_ = wrecks.triangles(thing)
+    return [(x, -z, y) for x, y, z in places], list_
+
+
+def upright(corners):
+    """The way out of a triangle. Rocks get flat faces, because smooth ones look like clay."""
+    return (corners[1] - corners[0]).cross(corners[2] - corners[0]).normalized()
 
 
 def whole(places, list_, gaps):
@@ -384,6 +401,10 @@ def layered(heights):
     return np.array([bright for _, bright in LAYERS])[np.searchsorted(ends, np.mod(heights, ends[-1]), side="right")]
 
 
+def stone(bright, color):
+    return tuple(int(v) for v in np.clip(np.array(color) * bright, 0, 255))
+
+
 def ground_picture(source, colors):
     """The ground from above, a little darker on slopes and in hollows, as the real one looks from far away."""
     middles = land.middles(source["h"])
@@ -401,8 +422,7 @@ def ground_picture(source, colors):
     # Row by row from the south, but a picture starts in the north.
     picture = Image.fromarray(color[::-1].astype(np.uint8)).resize((SIZE, SIZE), Image.LANCZOS)
     for index, bright in enumerate(STONES):
-        stone = tuple(int(v) for v in np.clip(np.array(colors[4]) * bright, 0, 255))
-        picture.paste(stone, (index * SQUARE, 0, (index + 1) * SQUARE, SQUARE))
+        picture.paste(stone(bright, colors[4]), (index * SQUARE, 0, (index + 1) * SQUARE, SQUARE))
     return picture
 
 
@@ -545,7 +565,9 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None):
                 few = sunk(few[0], few[1], tree), kept
             pieces[wreck.name if group in ("module", "fixed") else key] = (group, make, photos, few, tree)
             print(f"{wreck.name}: {len(list_)} triangles, {len(few[1])} in the backdrop", flush=True)
-    sharp = arrange([photo for piece in pieces.values() for photo in piece[2]])
+    # The brightness of the rock's layers side by side, as one more photo.
+    strip = Photo("south", (0, 0, 0), (len(STONES) * 8, 0, 8))
+    sharp = arrange([strip, *(photo for piece in pieces.values() for photo in piece[2])])
     print(f"photos with {sharp} pixels for each stud of the map")
     for name, (group, make, photos, _, _) in pieces.items():
         bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -557,13 +579,34 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None):
                 thing.data.materials.append(looks[paint])
         for photo, picture in zip(photos, take(name, photos, sheets, out)):
             album.paste(Image.fromarray(picture), (photo.at[0] - 2, photo.at[1] - 2))
+    (x, y), (wide, tall) = strip.at, strip.pixels
+    for k, bright in enumerate(STONES):
+        left, right = (x + wide * i // len(STONES) for i in (k, k + 1))
+        album.paste(stone(bright, colors[4]), (left - 2 * (k == 0), y - 2, right + 2 * (k == len(STONES) - 1), y + tall + 2))
     album.save(os.path.join(out, "far_wrecks.png"))
     ground_picture(source, colors).save(os.path.join(out, "far_ground.png"))
 
-    for name, (group, _, photos, few, tree) in pieces.items():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    cliffs = {}
+    for thing in rocks.rocks():
+        places, list_ = joined(thing)
+        few = fewer(places, list_, ROCK)
+        cliffs[thing.name] = sunk(*few, BVHTree.FromPolygons(places, list_)), few[1]
+    for name, (group, make, photos, few, tree) in pieces.items():
         if group == "module":
             far = Far(f"Far{name}", "FarWrecks", MOVED)
             shown(far, photos, *few, tree, Matrix())
+            for kind, frame, size in make().rocks:
+                if kind == "Track":
+                    continue
+                places, list_ = cliffs[kind]
+                places = [frame @ Vector(a * b for a, b in zip(p, size)) * GROW for p in places]
+                # The backdrop shows no shadow between them, so each is a little brighter or darker than the next.
+                first = frame.translation.x * GROW
+                for three in list_:
+                    corners = [places[i] for i in three]
+                    layer = STONES.index(layered(first + sum(p.z for p in corners) / 3))
+                    far.add(corners, [upright(corners)] * 3, [strip.uv(Vector((layer * 8 + 4, 0, 4)))] * 3)
             result.append(far.finish())
 
     earth = Far("FarGround", "FarGround", STILL)
@@ -573,21 +616,21 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None):
         earth.add([places[i] for i in three], [normals[i] for i in three], [ground_uv(places[i]) for i in three])
 
     still, wood = Far("FarLandmarks", "FarWrecks", STILL), Far("FarTrees", "FarWrecks", STILL)
-    rocks = {}
-    for rock in wrecks.boulders():
-        places, _, _, list_ = wrecks.triangles(rock)
-        places = [(x * GROW, -z * GROW, y * GROW) for x, y, z in places]
-        # A map with many rocks has less for each.
-        most = min(ROCK, (wrecks.MOST - GROUND - 100) // max(1, sum(count[name] for name in count if name.startswith("Boulder"))))
-        rocks[rock.name] = fewer(places, list_, most)
+    # A map with many boulders has less for each.
+    lying = sum(1 for place in fixed if place["piece"].startswith("Boulder"))
+    most = min(BOULDER, (wrecks.MOST - GROUND - 100) // max(1, lying))
+    boulders = {}
+    for thing in wrecks.boulders():
+        places, list_ = joined(thing)
+        boulders[thing.name] = fewer([Vector(p) * GROW for p in places], list_, most)
     for place in fixed:
         x, y, z, *turn = place["at"]
         m = np.array(turn).reshape(3, 3)
         # From Roblox's axes back to those of the map.
         axes = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))
         frame = Matrix.Translation((x, -z, y)) @ (axes @ Matrix(m.tolist()) @ axes.transposed()).to_4x4()
-        if place["piece"] in rocks:
-            places, list_ = rocks[place["piece"]]
+        if place["piece"] in boulders:
+            places, list_ = boulders[place["piece"]]
             size = place.get("scale", [1, 1, 1])
             places = [Vector((p.x * size[0], p.y * size[2], p.z * size[1])) for p in places]
             spots = np.array(places)
@@ -599,14 +642,15 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None):
             frame.translation = Vector((x, -z, min(around) + wide[2] / 6))
             for three in list_:
                 corners = [frame @ (places[i] * 0.96) for i in three]
-                # Flat faces, because smooth ones look like clay.
-                normal = (corners[1] - corners[0]).cross(corners[2] - corners[0]).normalized()
-                stone = STONES.index(layered(sum(p.z for p in corners) / 3))
-                earth.add(corners, [normal] * 3, [((stone + 0.5) * SQUARE / SIZE, 1 - 0.5 * SQUARE / SIZE)] * 3)
+                layer = STONES.index(layered(sum(p.z for p in corners) / 3))
+                earth.add(corners, [upright(corners)] * 3, [((layer + 0.5) * SQUARE / SIZE, 1 - 0.5 * SQUARE / SIZE)] * 3)
             continue
         if place["piece"].startswith("Stadium"):
             continue  # The wall has a mesh of its own.
-        group, _, photos, few, tree = pieces[(place["piece"], place["tint"]) if "tint" in place else place["piece"]]
+        key = (place["piece"], place["tint"]) if "tint" in place else place["piece"]
+        if key not in pieces:
+            continue
+        group, _, photos, few, tree = pieces[key]
         wide, high_, deep = place.get("scale", [1, 1, 1])
         frame = Matrix.Translation(frame.translation / GROW) @ frame.to_3x3().to_4x4() @ Matrix.Diagonal((wide, deep, high_, 1))
         shown(wood if group == "tree" else still, photos, *few, tree, frame)

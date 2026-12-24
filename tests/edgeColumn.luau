@@ -2,16 +2,20 @@
 -- Checks that the buttons at the edges fit on every screen, and stay off the thumb that steers.
 local EdgeColumn = require("../src/shared/EdgeColumn")
 
-local HALF, WIDTH, THUMB = EdgeColumn.HEIGHT / 2, 150, 96
+-- A thumb's button on a phone and a tablet is 44 high, and the Hangar frame's on a PC 40.
+local TOUCH, MOUSE = 44, 40
+local HALF, WIDTH, THUMB = TOUCH / 2, 150, 96
 
 -- Buttons one below the other: none covers the one above it, leaves the top, or is under the thumb.
-local function checkColumn(rows: { number }, height: number, isPiloting: boolean)
+local function checkColumn(rows: { number }, height: number, isPiloting: boolean, tall: number)
 	local last = 0
 	for _, row in rows do
-		local y = EdgeColumn.middle(row, height, isPiloting)
-		assert(y - HALF >= last, `Row {row} covers what is above it on a screen {height} high`)
-		assert(y + HALF <= height - THUMB, `Row {row} is under the thumb on a screen {height} high`)
-		last = y + HALF
+		local y = EdgeColumn.middle(row, height, isPiloting, tall)
+		assert(y - tall / 2 >= last, `Row {row} covers what is above it on a screen {height} high`)
+		-- Only a touch screen has a thumb on it. A pilot's own numbers stand at the bottom on every screen.
+		local below = if isPiloting or tall == TOUCH then THUMB else 10
+		assert(y + tall / 2 <= height - below, `Row {row} is too low on a screen {height} high`)
+		last = y + tall / 2
 	end
 end
 
@@ -22,7 +26,7 @@ local function checkFolded(count: number, width: number, height: number, isPilot
 	local burger = EdgeColumn.burger(height, isPiloting)
 	local boxes = { { burger.x, burger.y, EdgeColumn.HEIGHT } }
 	if isPiloting then
-		table.insert(boxes, { 10, EdgeColumn.middle(0, height, true), WIDTH })
+		table.insert(boxes, { 16, EdgeColumn.middle(0, height, true, TOUCH), WIDTH })
 	end
 	for at = 1, count do
 		local spot = EdgeColumn.folded(at, width, height, isPiloting)
@@ -48,46 +52,58 @@ end
 -- Shop and Invite in a mech. 280 is the Galaxy A06 on its side, the smallest screen measured in Studio.
 for height = 280, 480, 2 do
 	for width = 600, 1000, 20 do
-		assert(EdgeColumn.folds(width, height), `A phone on its side, {width} by {height}, doesn't fold`)
+		assert(EdgeColumn.folds(width, height, TOUCH), `A phone on its side, {width} by {height}, doesn't fold`)
 		checkFolded(9, width, height, false)
 		checkFolded(2, width, height, true)
 	end
 end
 for width = 340, 480, 10 do
 	for height = 560, 960, 10 do
-		assert(EdgeColumn.folds(width, height), `An upright phone, {width} by {height}, doesn't fold`)
+		assert(EdgeColumn.folds(width, height, TOUCH), `An upright phone, {width} by {height}, doesn't fold`)
 		checkFolded(9, width, height, false)
 		checkFolded(2, width, height, true)
 	end
 end
 for _, screen in { { 768, 1024 }, { 1024, 768 }, { 1280, 720 }, { 1920, 1080 } } do
-	assert(not EdgeColumn.folds(screen[1], screen[2]), "A tablet or a PC folds its menu")
-end
--- Where they don't fold, all seven rows fit.
-for height = 280, 1400, 2 do
-	if not EdgeColumn.folds(1280, height) then
-		checkColumn({ -3, -2, -1, 0, 1, 2, 3 }, height, false)
+	for _, tall in { TOUCH, MOUSE } do
+		assert(not EdgeColumn.folds(screen[1], screen[2], tall), "A tablet or a PC folds its menu")
 	end
-	checkColumn({ 0, EdgeColumn.pilotRow(0), EdgeColumn.pilotRow(2) }, height, true)
 end
--- Bigger screens keep one column in the middle.
-assert(EdgeColumn.middle(0, 1080, true) == 540 and EdgeColumn.middle(2, 1080, false) == 640)
+-- Where they don't fold, all nine rows fit.
+for _, tall in { TOUCH, MOUSE } do
+	for height = 280, 1400, 2 do
+		if not EdgeColumn.folds(1280, height, tall) then
+			checkColumn({ -3, -2, -1, 0, 1, 2, 3, 4, 5 }, height, false, tall)
+		end
+		checkColumn({ 0, EdgeColumn.pilotRow(0), EdgeColumn.pilotRow(2) }, height, true, tall)
+	end
+end
+-- Bigger screens keep one column in the middle: buttons 40 high with 4 between them, 168 wide and 16 from the edge.
+assert(EdgeColumn.BUTTON == 40 and EdgeColumn.WIDE == 168 and EdgeColumn.LEFT == 16)
+assert(EdgeColumn.middle(1, 720, false) == 360 and EdgeColumn.middle(-3, 720, false) == 360 - 4 * 44)
+assert(EdgeColumn.middle(0, 1080, true) == 540)
 
--- The level and Scrap show at the top right where they fit, and the Leaderboard button goes below them. On a phone on
--- its side and on an upright tablet they stay in the middle, so the button keeps its place at the top.
-assert(EdgeColumn.hasLevel(1280, 720) and EdgeColumn.topRight(1280, 720) == 50)
-for _, screen in { { 844, 390 }, { 390, 844 }, { 768, 1024 }, { 1024, 500 } } do
-	assert(not EdgeColumn.hasLevel(screen[1], screen[2]) and EdgeColumn.topRight(screen[1], screen[2]) == 10)
+-- The level and Scrap stand in the strip at the top right on a PC and on a phone on its side, as in the Hangar frames, so
+-- the tip starts right below the strip. An upright phone and an upright tablet have no room for them there.
+for _, screen in { { 1280, 720 }, { 1920, 1080 }, { 844, 390 }, { 667, 375 }, { 1024, 768 } } do
+	assert(EdgeColumn.hasLevel(screen[1], screen[2]), `no level on a screen {screen[1]} wide`)
 end
--- The clock never touches STATS, which starts 280 from the right edge, and never leaves the screen. A playtest found
--- STATS over the clock at 684 wide (HANDOFF D146). The plate is about 270 wide, and 175 on a phone.
-for width = 500, 2000 do
-	local height = if width < 1000 then 800 else 720
-	local plate = if width < 600 then 175 else 270
-	local middle = EdgeColumn.clock(width, height, plate)
-	assert(middle + plate / 2 < width - 280 and middle - plate / 2 >= 0, `The clock on a screen {width} wide`)
+for _, screen in { { 390, 844 }, { 768, 1024 } } do
+	assert(not EdgeColumn.hasLevel(screen[1], screen[2]), `the level has no room on a screen {screen[1]} wide`)
 end
-assert(EdgeColumn.clock(1280, 720, 270) == 640 and EdgeColumn.clock(390, 844, 175) == 195)
--- With the menu folded there is no STATS at the top, so the clock keeps the middle.
-assert(EdgeColumn.clock(685, 280, 175) == 342.5)
+-- The clock stays in the middle of the screen, unless that puts it over Roblox's own buttons at the left or over the
+-- level at the right. A playtest found a button over the clock at 684 wide (HANDOFF D146).
+for width = 360, 2000 do
+	local plate = if width < 900 then 175 else 270
+	local left = 104
+	local right = if width >= 900 then 300 elseif width >= 640 then 210 else 10
+	local middle = EdgeColumn.clock(width, plate, left, right)
+	assert(middle - plate / 2 >= left, `The clock covers Roblox's buttons on a screen {width} wide`)
+	if plate <= width - left - right then
+		assert(middle + plate / 2 <= width - right, `The clock covers the level on a screen {width} wide`)
+	end
+	if width / 2 - plate / 2 >= left and width / 2 + plate / 2 <= width - right then
+		assert(middle == width / 2, `The clock left the middle of a screen {width} wide for nothing`)
+	end
+end
 print("ok: the buttons at the edges fit on every screen")

@@ -14,15 +14,15 @@ def wave(w):
     along = np.clip((r.x + 330) / 660, 0, 1)
     bend = 46 * np.sin(r.x / 210) + 24 * np.sin(r.x / 90 + 1)  # seen from above it winds
     top = 335 * smoothstep(-0.02, 0.42, along) * (1 - 0.72 * smoothstep(0.62, 1.02, along)) + 26 * np.sin(r.x / 47) * smoothstep(0.1, 0.4, along)
-    y, high = r.y - bend, np.clip(r.z / np.maximum(top, 20), 0, 1.3)
+    y, high = r.y - bend, np.clip(r.z / np.maximum(top, 20), 0, 1)
     # The back rises evenly. The face is hollow and its lip hangs far over the station, towards -Y.
-    back = 118 * (1 - high) ** 1.5 + 12 - 120 * smoothstep(0.45, 1.0, high)
+    back = 118 * (1 - high) ** 1.5 + 34 - 126 * smoothstep(0.45, 1.0, high)
     face = -34 * (1 - high) ** 2 + 62 * np.sin(np.clip(high, 0, 0.62) / 0.62 * math.pi) - 172 * smoothstep(0.52, 1.0, high)
-    middle, half = (back + face) / 2, np.maximum((back - face) / 2, 3)
+    middle, half = (back + face) / 2, np.maximum((back - face) / 2, 13)
     r.d = np.maximum((np.abs(y - middle) - half) * 0.72, (r.z - top) * 0.6).astype(np.float32)
     # Icicles and a torn edge at the lip.
     lip = smoothstep(0.8, 1.0, high)
-    r.d += lip * (r.noise.rough(r.x / 17, r.y / 60, r.z * 0, 2) - 0.42) * 34
+    r.d += lip * (r.noise.rough(r.x / 17, r.y / 60, r.z * 0, 2) - 0.42) * 24
     r.warp(120, 14)
     # Ribs that run up the face and over the lip, as wind and melting cut them.
     ribs = r.noise.rough(r.x / 26, r.y / 160, r.z / 240, 2)
@@ -35,7 +35,7 @@ def wave(w):
 def cabin(w, frame, long=11.0, paint="red", crushed=False):
     """A station module on stilts, with a band of windows, a hatch and its ladder."""
     if crushed:
-        frame = frame @ turn(7, "X") @ PRESSED
+        frame = frame @ turn(7, "X") @ FLAT
     up = 0.4 if crushed else 2.6
     for x in (-long * 0.32, long * 0.32):
         for y in (-1.3, 1.3):
@@ -56,7 +56,7 @@ def cabin(w, frame, long=11.0, paint="red", crushed=False):
 
 def snow_cat(w, frame, paint="orange", pressed=False):
     """A tracked snow truck of 6 m."""
-    f = frame @ PRESSED if pressed else frame
+    f = frame @ FLAT if pressed else frame
     for y in (-1.25, 1.25):
         w.box("slate", "machine", (5.4, 0.8, 1.1), f @ move(0, y, 0.6), (0.82, 1), cut=0.12)
     w.box(paint, "calm", (3.2, 2.2, 1.0), f @ move(-0.9, 0, 1.6), bare="b")
@@ -92,10 +92,10 @@ def station(w):
     for k in range(6):
         dish(w, w.at(72 + k * 17, -120 - (k % 2) * 22, pick.uniform(150, 260), 6), 7, k in (1, 4))
     for k, (x, y) in enumerate(((66, -84), (76, -80), (86, -86), (-168, -120), (-176, -112))):
-        tank(w, w.at(x, y, k * 50, 7), 3, 5, ("bone", "ochre", "teal")[k % 3], k in (1, 3))
+        w.put("tall_tank", w.at(x, y, k * 50, 7) @ (FLAT if k in (1, 3) else Matrix()), ("bone", "ochre", "teal")[k % 3])
     for k in range(12):
         x, y = -170 + k * 9, -160 + (k % 2) * 4
-        container(w, ("teal", "red", "ochre", "bone")[k % 4], w.at(x, y, pick.uniform(-12, 12) + (90 if k % 5 == 2 else 0), 8, True) @ move(0, 0, 1.3))
+        w.put("box", w.at(x, y, pick.uniform(-12, 12) + (90 if k % 5 == 2 else 0), 8, True), ("teal", "red", "ochre", "bone")[k % 4])
     mast(w, w.at(-100, -148, 30, 2), 26, "red")
     mast(w, w.at(56, -140, 200, 2), 24, "red", 112)
     for x, y in ((-90, -124), (0, -124), (60, -100), (-140, -146)):

@@ -22,7 +22,7 @@ local EmoteScreen = {}
 local REFRESH_EVERY = 0.6
 -- The hole in the wheel, as a share of its radius.
 local HOLE = 0.34
-local DONE_WIDTH, DONE_HEIGHT = 72, 36
+local DONE_WIDTH, DONE_HEIGHT = 72, Ui.tall(36)
 
 type Card = { button: TextButton, slot: Frame, name: TextLabel, place: TextLabel, edge: UIStroke, emote: List.Emote }
 
@@ -60,7 +60,7 @@ function EmoteScreen.start()
 	done.AnchorPoint = Vector2.new(1, 0.5)
 	done.Position = UDim2.new(1, -8, 0.5, -1)
 	done.Size = UDim2.fromOffset(DONE_WIDTH, DONE_HEIGHT)
-	done.TextSize = 16
+	done.TextSize = Ui.text(16)
 	Ui.tint(done, "Main")
 	done.Activated:Connect(function()
 		menu.hide()
@@ -71,7 +71,7 @@ function EmoteScreen.start()
 	end)
 
 	local hint = Ui.label(body, "Pick an emote, then pick its place on the wheel. The two swap.", 15)
-	Ui.outline(hint)
+	Ui.plate(hint)
 	-- Takes every click and tap on the wheel.
 	local ring = Instance.new("TextButton")
 	ring.Text = ""
@@ -103,10 +103,10 @@ function EmoteScreen.start()
 			for _, card in cards do
 				if card.emote == emote then
 					card.place.Text = tostring(place)
-					card.edge.Color = if isPicked then Ui.colors.rust else Ui.colors.line
-					card.edge.Thickness = if isPicked then 3 else 1
+					card.edge.Color = if isPicked then Ui.colors.head else Ui.colors.line
+					card.edge.Thickness = if isPicked then 2 else 1
 					for _, label in { card.name, card.place } do
-						label.BackgroundColor3 = if isPicked then Ui.colors.rust else Ui.colors.plate
+						label.BackgroundColor3 = if isPicked then Ui.colors.on else Ui.colors.plate
 						label.TextColor3 = if isPicked then Ui.colors.ink else Ui.colors.bone
 					end
 				end
@@ -165,6 +165,18 @@ function EmoteScreen.start()
 			end)
 			spot.Parent = ring
 		end
+		-- The words in the middle stand on a plate, because the hangar is behind them.
+		local plate = Instance.new("Frame")
+		plate.AnchorPoint = Vector2.new(0.5, 0.5)
+		plate.Position = UDim2.fromScale(0.5, 0.5)
+		plate.Size = UDim2.fromOffset(inner * 2 - 6, inner * 2 - 6)
+		plate.BorderSizePixel = 0
+		plate.BackgroundColor3 = Ui.colors.steel
+		plate.BackgroundTransparency = Ui.PANEL_FADE
+		local round = Instance.new("UICorner")
+		round.CornerRadius = UDim.new(0.5, 0)
+		round.Parent = plate
+		plate.Parent = ring
 		faceName, faceNote = Wheel.middle(ring, inner, isPhone)
 		paint()
 	end
@@ -189,7 +201,7 @@ function EmoteScreen.start()
 		local slot = Instance.new("Frame")
 		slot.BackgroundTransparency = 1
 		slot.Parent = button
-		local name = Ui.label(button, string.upper(emote.label), 17, Ui.fonts.title)
+		local name = Ui.label(button, string.upper(emote.label), 15, Ui.fonts.title)
 		name.AnchorPoint = Vector2.new(0, 1)
 		name.Position = UDim2.fromScale(0, 1)
 		local place = Ui.label(button, "", 14, Ui.fonts.number)
@@ -221,7 +233,7 @@ function EmoteScreen.start()
 			)
 			card.button.Size = UDim2.fromOffset(layout.cardWidth, layout.cardHeight)
 			card.name.Size = UDim2.new(1, 0, 0, bar)
-			card.name.TextSize = if isPhone then 13 else 17
+			card.name.TextSize = Ui.text(if isPhone then 12 else 15)
 			card.slot.Size = UDim2.new(1, 0, 1, -bar)
 			card.slot:ClearAllChildren()
 			EmoteFigure.draw(card.slot, card.emote)
@@ -231,7 +243,7 @@ function EmoteScreen.start()
 			EmoteLayout.COLUMNS * (layout.cardWidth + layout.gap) - layout.gap,
 			EmoteLayout.HINT_HEIGHT
 		)
-		hint.TextSize = if isPhone then 13 else 15
+		hint.TextSize = Ui.text(if isPhone then 11 else 13)
 		outer, inner = layout.outer, layout.outer * HOLE
 		ring.Position = UDim2.fromOffset(layout.wheelX, layout.wheelY)
 		ring.Size = UDim2.fromOffset(outer * 2, outer * 2)

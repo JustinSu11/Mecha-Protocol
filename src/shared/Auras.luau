@@ -186,7 +186,7 @@ local function mortar(colors: Colors, streams: { Stream }, isFull: boolean): Aur
 	}
 end
 
--- The outlines of friends and enemies, blue and red, and how far the color of a ring stays away from both.
+-- The colors that mark friends and enemies, blue and red, and how far the color of a ring stays away from both.
 local OUTLINES, APART = { { 70, 150, 255 }, { 255, 60, 50 } }, 105
 
 -- A ring is paler than the flames. If it still looks like the mark of a friend or an enemy, it gets paler until it doesn't.

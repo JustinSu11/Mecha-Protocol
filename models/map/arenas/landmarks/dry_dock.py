@@ -27,23 +27,22 @@ def harbor(w):
     for k in range(9):
         x, y = -152 + k * 19, -214 - k * 3 + (k % 2) * 3
         f = w.at(x, y, -9 + pick.uniform(-4, 4), 14)
-        paint, roof = ("bone", "sage", "bone", "ochre")[k % 4], ("red", "slate", "teal")[k % 3]
-        (flat_house if k in (2, 3, 6) else house)(w, f, pick.choice((10, 12, 14)), 8, *(() if k in (2, 3, 6) else (pick.choice((1, 2, 2)),)), paint, roof)
+        w.put(pick.choice(("house", "cottage", "shop")), f @ FLAT if k in (2, 3, 6) else f, ("red", "slate", "teal")[k % 3])
     for k in range(6):
         x, y = -150 + k * 22, -240 - k * 3
         f = w.at(x, y, -8, 5)
-        truck(w, f, ("ochre", "teal", "red")[k % 3], ("box", "tank", "earth")[k % 3]) if k not in (1, 4) else truck(w, f @ PRESSED, "red")
+        w.put(("truck", "van", "dumper")[k % 3], f @ FLAT if k in (1, 4) else f, ("ochre", "teal", "red")[k % 3])
     # The pier, with boats that lie on the dry ground on both sides.
     jetty(w, w.at(74, -196, 62, 6), 64, 4.5, 2.6, 0.55)
-    for x, y, t, long, paint, heel in ((44, -170, 80, 17, "teal", 14), (62, -146, 50, 13, "red", -16), (104, -226, 74, 20, "sage", 12), (122, -196, 40, 15, "ochre", -13), (136, -170, 95, 18, "teal", 15)):
-        boat(w, w.at(x, y, t, 5) @ turn(heel, "X") @ move(0, 0, -0.4), long, paint)
+    for x, y, t, name, paint, heel in ((44, -170, 80, "boat", "teal", 14), (62, -146, 50, "boat", "red", -16), (104, -226, 74, "tug", "sage", 12), (122, -196, 40, "boat", "ochre", -13), (136, -170, 95, "tug", "teal", 15)):
+        w.put(name, w.at(x, y, t, 5) @ turn(heel, "X") @ move(0, 0, -0.4), paint)
     # Two freighters: one stepped on in the middle, one still whole.
-    coaster(w, w.at(-6, -112, 14, 20), 60, "teal", 0.52)
-    coaster(w, w.at(96, 74, 116, 16) @ turn(7, "X") @ move(0, 0, -0.8), 54, "red")
-    dock_crane(w, w.at(40, -218, 20, 6))
-    dock_crane(w, w.at(140, -236, 130, 6), "ochre", True)
+    coaster(w, w.at(-6, -112, 14, 20), "teal", True)
+    coaster(w, w.at(96, 74, 116, 16) @ turn(7, "X") @ move(0, 0, -0.8), "red")
+    w.put("quay_crane", w.at(40, -218, 20, 6), "ochre")
+    w.put("quay_crane", w.at(140, -236, 130, 6) @ move(0, 0, 3.4) @ turn(90, "X"), "ochre")
     for i, (x, y, t) in enumerate(((-64, -160, 10), (-52, -150, 34), (-70, -146, 80), (150, -210, 15), (158, -198, 70), (10, -240, 5))):
-        container(w, ("ochre", "teal", "red", "bone")[i % 4], w.at(x, y, t, 6) @ move(0, 0, 1.3))
+        w.put("box", w.at(x, y, t, 6), ("ochre", "teal", "red", "bone")[i % 4])
     mast(w, w.at(-92, -176, 200, 2), 24, "red", 118)
     crates(w, w.at(24, -196, 0, 3), 12, 9)
     crates(w, w.at(-30, -188, 0, 3), 12, 10)
