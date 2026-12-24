@@ -7,11 +7,15 @@ local RunService = game:GetService("RunService")
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
+local TopStrip = require(script.Parent:WaitForChild("TopStrip"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local Feed = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("KillFeed"))
 
 local KillFeed = {}
+
+-- The names of the player's squad and of the others, as in the design.
+local FRIEND, ENEMY = "4fb3ff", "ff7a7d"
 
 type Entry = { line: Feed.Line, at: number }
 
@@ -141,8 +145,8 @@ function KillFeed.start()
 		local most = Feed.letters(screen.X, screen.Y, room)
 		local colors = {
 			plain = Ui.colors.bone:ToHex(),
-			friend = Ui.colors.shield:ToHex(),
-			enemy = Ui.colors.short:ToHex(),
+			friend = FRIEND,
+			enemy = ENEMY,
 		}
 		local wide = 0
 		for at, label in labels do
@@ -151,16 +155,24 @@ function KillFeed.start()
 			if entry then
 				local faded = Feed.fade(now - entry.at) or 1
 				label.Text = Feed.text(entry.line, most, colors)
-				label.TextSize = Ui.text(place.text)
+				label.TextSize = Ui.text(place.text, place.text)
 				label.Size = UDim2.fromOffset(0, place.tall)
 				label.TextTransparency = faded
-				-- From the dark edge of `Ui.outline` to nothing.
-				label.TextStrokeTransparency = 0.3 + 0.7 * faded
+				for _, shadow in label:GetChildren() do
+					if shadow:IsA("UIShadow") then
+						shadow.Transparency = faded
+					end
+				end
 				wide = math.max(wide, TvScale.size(label).X)
 			end
 		end
 		local right = screen.X - place.right
-		local top = Feed.below(place.top, right - wide, right, Feed.MOST * place.tall, blockers)
+		-- As high as the strip with Roblox's buttons, where the list is clear of them.
+		local _, taken = TopStrip.taken(gui)
+		local first = if right - wide >= taken and screen.X - right >= taken
+			then place.top - TopStrip.height()
+			else place.top
+		local top = Feed.below(first, right - wide, right, Feed.MOST * place.tall, blockers)
 		for at, label in labels do
 			label.Position = UDim2.new(1, -place.right, 0, top + (at - 1) * place.tall)
 		end

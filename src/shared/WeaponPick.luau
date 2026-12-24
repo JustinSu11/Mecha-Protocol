@@ -183,7 +183,7 @@ end
 
 -- A kind in the row at the top of a phone, as in the design: how wide it is with its name, the least that a thumb can hit,
 -- and how high it is in all.
-WeaponPick.TOP_WIDTH, WeaponPick.TOP_LEAST, WeaponPick.TOP_HEIGHT = 68, 44, 63
+WeaponPick.TOP_WIDTH, WeaponPick.TOP_LEAST, WeaponPick.TOP_HEIGHT = 82, 44, 63
 -- From the edges of the screen, and to what is beside the row.
 local TOP, LEFT, RIGHT, BESIDE = 4, 24, 10, 8
 -- Where the hamburger button at the left edge ends, with a gap.

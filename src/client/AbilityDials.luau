@@ -1,7 +1,7 @@
 --!strict
 -- The keys a mech can use in a fight, as round dials at the bottom right: spotting, boost, its ability part and repair.
--- A dial's ring fills up while it recovers and is white when it is ready. From the Fight and Tags frames in
--- docs/screens/robocraft.
+-- A dial's ring fills up while it recovers, and the seconds left stand in it until it is ready. From the Fight frames of
+-- the design.
 -- Touch screens have buttons for the same things there, so they don't get the dials.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -20,7 +20,9 @@ local AbilityDials = {}
 
 local REFRESH_EVERY = 0.1
 -- In pixels: a dial, its ring, the gap between dials, how far the row sits from the corner, and the key's plate.
-local SIZE, RING, GAP, EDGE, BOTTOM, KEY_HEIGHT = 60, 3, 18, 24, 30, 20
+local SIZE, RING, GAP, EDGE, BOTTOM, KEY_HEIGHT = 60, 4, 18, 24, 30, 20
+-- The letters of a dial's name and of the seconds in it, and how see-through the dial and the ring's track are.
+local NAME_TEXT, SECONDS_TEXT, FADE, TRACK_FADE = 13, 22, 0.3, 0.4
 local SPOT_KEY, BOOST_KEY, ABILITY_KEY, REPAIR_KEY = "Q", "Ctrl", "E", "R"
 local SPOT_PAD, BOOST_PAD = Enum.KeyCode.ButtonR1, Enum.KeyCode.ButtonL2
 local ABILITY_PAD, REPAIR_PAD = Enum.KeyCode.ButtonL1, Enum.KeyCode.ButtonX
@@ -43,11 +45,11 @@ local function dial(parent: Instance, order: number): Dial
 	local frame = Instance.new("Frame")
 	frame.Size = UDim2.fromOffset(outer, outer)
 	frame.BackgroundColor3 = Ui.colors.steel
-	frame.BackgroundTransparency = 0.4
+	frame.BackgroundTransparency = FADE
 	frame.LayoutOrder = order
 	Ui.corner(frame, 999)
 	frame.Parent = parent
-	circle(frame, Ui.colors.ink)
+	circle(frame, Color3.new()).Transparency = TRACK_FADE
 	-- Cuts the bright ring off from the top, so it seems to fill from the bottom.
 	local cut = Instance.new("Frame")
 	cut.AnchorPoint = Vector2.new(0, 1)
@@ -56,7 +58,7 @@ local function dial(parent: Instance, order: number): Dial
 	cut.ClipsDescendants = true
 	cut.Parent = frame
 	local ring = circle(cut, Ui.colors.bone)
-	local label = Ui.label(frame, "", 14, Ui.fonts.title)
+	local label = Ui.label(frame, "", NAME_TEXT, Ui.fonts.title)
 	label.Size = UDim2.fromScale(1, 1)
 	label.TextXAlignment = Enum.TextXAlignment.Center
 	label.TextWrapped = false
@@ -66,6 +68,9 @@ local function dial(parent: Instance, order: number): Dial
 	return {
 		frame = frame,
 		show = function(text: string, share: number, color: Color3, keyText: string, isOff: boolean?)
+			local isSeconds = tonumber(text) ~= nil
+			label.FontFace = if isSeconds then Ui.fonts.number else Ui.fonts.title
+			label.TextSize = Ui.text(if isSeconds then SECONDS_TEXT else NAME_TEXT)
 			label.Text = text
 			label.TextColor3 = if isOff then Ui.colors.dim else Ui.colors.bone
 			cut.Size = UDim2.fromScale(1, math.clamp(share, 0, 1))
@@ -92,11 +97,12 @@ function AbilityDials.start()
 	-- The row of weapons finds it by this name to keep clear of it.
 	row.Name = "Dials"
 	row.AnchorPoint = Vector2.new(1, 1)
-	row.Position = UDim2.new(1, -EDGE, 1, -BOTTOM)
+	-- Each dial's ring sticks out past its circle, which the design's numbers count.
+	row.Position = UDim2.new(1, -(EDGE - RING), 1, -(BOTTOM - RING))
 	row.AutomaticSize = Enum.AutomaticSize.XY
 	row.BackgroundTransparency = 1
 	row.Parent = gui
-	Ui.list(row, GAP, true)
+	Ui.list(row, GAP - 2 * RING, true)
 	local spot, boost, ability, repair = dial(row, 1), dial(row, 2), dial(row, 3), dial(row, 4)
 	gui.Parent = player:WaitForChild("PlayerGui")
 
@@ -112,8 +118,7 @@ function AbilityDials.start()
 				local now = workspace:GetServerTimeNow()
 				local left = Ability.left(untilTime, now)
 				local done = if left == 0 or not untilTime then 1 else 1 - (untilTime - now) / wait
-				local color = if left == 0 then Ui.colors.bone else Ui.colors.filling
-				which.show(if left == 0 then label else tostring(left), done, color, key)
+				which.show(if left == 0 then label else tostring(left), done, Ui.colors.bone, key)
 			end
 			local spotKey = if onPad then KeyNames.pad(SPOT_PAD) else SPOT_KEY
 			recover(spot, "SPOT", mech:GetAttribute("SpotReadyAt"), Spotting.MISS_WAIT, spotKey)

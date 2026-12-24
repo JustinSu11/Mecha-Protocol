@@ -62,7 +62,7 @@ assert(show("Fight", 60, true, 1) == "Time left 1:00\n1 squad alive")
 local fighter: HudText.Fighter =
 	{ score = 620, dealt = 120, powerLeft = 0.62, shield = 0, scrap = 12, repairing = false }
 local fight = show("Fight", 60, true, 2, fighter)
-assert(fight == "Time left 1:00\n2 squads alive\nScore 620, damage 120\nPower 62%, explodes at 25%\nScrap 12")
+assert(fight == "Time left 1:00\n2 squads alive\nScore 620   Damage 120\nPower 62%, explodes at 25%\nScrap 12")
 fighter = { score = 0, dealt = 0, powerLeft = 0.251, shield = 75, scrap = 3, repairing = true }
 fight = show("Fight", 60, true, 2, fighter)
 assert(string.find(fight, "Power 26%,", 1, true), "It can't show 25% while the mech still works")
@@ -205,7 +205,7 @@ for _, line in beside do
 end
 small.showsLevel = nil
 local level, share, words = HudText.level(small.xp)
-assert(level == 2 and share == 0.4 and words == "100 / 250 XP")
+assert(level == 2 and share == 0.4 and words == "100 / 250")
 small.isReady = true
 assert(find(HudText.lines(small), "Your squad is").tone == "Good")
 for _, line in listed do

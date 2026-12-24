@@ -21,7 +21,7 @@ local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local Crosshair = {}
 
 -- In pixels: how big the whole mark is, how long and thick its ticks are, and the gap they leave around the dot.
-local SIZE, TICK, THICK, GAP = 34, 9, 2, 5
+local SIZE, TICK, THICK, GAP = 38, 9, 2, 7
 
 -- A small bar with a dark edge, so it shows against both sky and scrap.
 local function bar(parent: Instance, width: number, height: number, color: Color3): Frame
@@ -50,7 +50,7 @@ local ENERGY_COLOR = Color3.fromHex("#2ee6c4")
 local BLINK = 0.25
 -- How thick an arc is in pixels, and the shares of the ring's radius it is cut to: where it starts, seen from the
 -- middle, and half its height.
-local ARC, ARC_FROM, ARC_HALF = 4, 0.65, 0.72
+local ARC, ARC_FROM, ARC_HALF = 6, 0.65, 0.72
 
 type Meter = { set: (radius: number, share: number, color: Color3) -> () }
 
@@ -231,8 +231,7 @@ function Crosshair.start()
 		local y = ScreenFit.offset(at.Y - 8, radius * ARC_HALF - 8, 16, screen.Y, 4)
 		percent.Position = UDim2.new(0.5, x, 0.5, y)
 		percent.Text = `{math.floor(energy / Energy.FULL * 100)}%`
-		-- White like the other small texts over the arena. Only the red that blinks when energy runs short colors it.
-		percent.TextColor3 = if color == ENERGY_COLOR then Ui.colors.bone else color
+		percent.TextColor3 = color
 	end)
 end
 

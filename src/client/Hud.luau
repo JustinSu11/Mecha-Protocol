@@ -61,13 +61,27 @@ local HEAD_SIZE, SMALL_HEAD_SIZE, BODY_SIZE = 24, 15, 14
 -- The plate is at least this wide, in pixels.
 local WIDTH, SMALL_WIDTH = 220, 150
 local BAR_HEIGHT = 6
--- The Power panel: its width, how far it sits from the screen's edges, the rows for Power and shield, how many cells
--- the Power has, and the room for its percent and for "Shield 1,200", in pixels.
-local PANEL_WIDTH, PANEL_EDGE, POWER_HEIGHT, SHIELD_HEIGHT = 300, 20, 14, 16
-local CELLS, PERCENT_WIDTH, SHIELD_TEXT = 20, 78, 90
--- The squads' scores: how far from the top, how tall, how thick the bars are, how wide a side is, on a phone too, the
--- room for the clock, and the gap below.
-local TEAM_TOP, TEAM_HEIGHT, TEAM_BAR, TEAM_WIDTH, SMALL_TEAM_WIDTH, CLOCK_WIDTH, TEAM_GAP = 8, 34, 8, 190, 108, 84, 6
+-- Text in the corner of a fight, on a PC and on a phone, as in the design.
+local BARE_SIZE = Ui.pick(14, 11)
+-- The Power panel: its width, how far it sits from the screen's edges, the rows for the percent, the Power and the
+-- shield, how many cells the Power has, and its letters, in pixels as in the design.
+local PANEL_WIDTH, PANEL_EDGE = Ui.pick(300, 190), Ui.pick(20, 10)
+local HEAD_ROW, POWER_HEIGHT, SHIELD_HEIGHT = Ui.pick(32, 22), Ui.pick(14, 9), Ui.pick(18, 16)
+local SHIELD_BAR, PANEL_GAP, CELLS = Ui.pick(5, 4), Ui.pick(4, 3), 20
+local PERCENT_TEXT, POWER_TEXT, LIMIT_TEXT, SHIELD_TEXT =
+	Ui.pick(30, 20), Ui.pick(14, 11), Ui.pick(13, 11), Ui.pick(13, 11)
+-- From the panel to the lines above it.
+local LINES_GAP = Ui.pick(6, 4)
+-- The squads' scores: how far from the top of the screen, how tall, how thick the bars are, how wide a side is, the
+-- room for the clock, the letters of the names, the scores and the clock, and the gap below.
+local TEAMS = {
+	big = { top = 10, height = 40, bar = 8, side = 190, clock = 80, name = 15, score = 20, time = 26 },
+	small = { top = 5, height = 29, bar = 6, side = 96, clock = 52, name = 11, score = 14, time = 17 },
+}
+local TEAM_GAP, TEAM_TOP = 6, 8
+-- The player's squad and the other one, and how see-through the empty part of a bar is.
+local MINE, RIVAL = Color3.fromHex("#4fb3ff"), Color3.fromHex("#ff7a7d")
+local EMPTY = 0.5
 local TONES: { [HudText.Tone]: Color3 } = {
 	Plain = Ui.colors.bone,
 	Good = Ui.colors.good,
@@ -76,7 +90,7 @@ local TONES: { [HudText.Tone]: Color3 } = {
 	Scrap = Ui.colors.scrap,
 	Quiet = Ui.colors.dim,
 	Prize = Ui.colors.head,
-	Shield = Ui.colors.shield,
+	Shield = MINE,
 }
 
 local function number(source: Instance, name: string): number
@@ -209,7 +223,7 @@ local function createPlate(parent: Instance): Plate
 		label.AutomaticSize = Enum.AutomaticSize.XY
 		label.LayoutOrder = at * 2
 		label.TextWrapped = false
-		label.TextStrokeColor3 = Ui.colors.ink
+		Ui.outline(label)
 		local bar = Ui.bar(frame, Ui.colors.meter)
 		bar.frame.LayoutOrder = at * 2 + 1
 		local mark = Instance.new("Frame")
@@ -233,9 +247,10 @@ local function createPlate(parent: Instance): Plate
 			frame.BackgroundTransparency = if isBare then 1 else 0.15
 			edge.Enabled = not isBare
 			block.BackgroundTransparency = if hasHeading then 0 else 1
-			padding.PaddingTop = UDim.new(0, if isSmall or not hasHeading then 2 else 6)
-			padding.PaddingBottom = UDim.new(0, if isSmall or not hasHeading then 3 else 7)
-			padding.PaddingLeft = UDim.new(0, if hasHeading then 14 else 10)
+			padding.PaddingTop = UDim.new(0, if isBare then 0 elseif isSmall or not hasHeading then 2 else 6)
+			padding.PaddingBottom = UDim.new(0, if isBare then 0 elseif isSmall or not hasHeading then 3 else 7)
+			-- In a fight the lines start at the same edge as the Power panel below them.
+			padding.PaddingLeft = UDim.new(0, if isBare then 0 elseif hasHeading then 14 else 10)
 			-- The bars are as wide as the widest line was a moment ago. They can't follow the plate itself, because
 			-- they are part of what makes it wide.
 			local widest = if isSmall then SMALL_WIDTH else WIDTH
@@ -249,11 +264,20 @@ local function createPlate(parent: Instance): Plate
 			for at, line in lines do
 				local made = slot(at)
 				local color = TONES[line.tone]
-				made.label.TextStrokeTransparency = if isBare then 0.3 else 1
+				-- Only letters over the arena need a shadow around them.
+				for _, shadow in made.label:GetChildren() do
+					if shadow:IsA("UIShadow") then
+						shadow.Enabled = isBare
+					end
+				end
 				made.label.Text = if at == 1 and hasHeading then string.upper(line.text) else line.text
 				made.label.TextColor3 = color
 				made.label.TextSize = Ui.text(
-					if at > 1 or not hasHeading then BODY_SIZE elseif isSmall then SMALL_HEAD_SIZE else HEAD_SIZE
+					if isBare
+						then BARE_SIZE
+						elseif at > 1 or not hasHeading then BODY_SIZE
+						elseif isSmall then SMALL_HEAD_SIZE
+						else HEAD_SIZE
 				)
 				-- The heading's own type is tall, and a phone on its side has no height to spare.
 				made.label.FontFace = if at == 1 and not isSmall and hasHeading then Ui.fonts.title else Ui.fonts.strong
@@ -286,10 +310,10 @@ local function createPlate(parent: Instance): Plate
 	}
 end
 
--- The Power and shield of the player's own mech during a fight, at the bottom left as in Robocraft: a big percent over
+-- The Power and shield of the player's own mech during a fight, at the bottom left as in the design: a big percent over
 -- a row of white cells, with a red line where the mech explodes. No box around it, so the arena shows. On a touch
 -- screen the thumbstick has the bottom left, so it sits at the bottom middle there.
-type Panel = { show: (fighter: HudText.Fighter?) -> () }
+type Panel = { frame: Frame, show: (fighter: HudText.Fighter?) -> () }
 
 local function createPanel(parent: ScreenGui): Panel
 	local frame = Instance.new("Frame")
@@ -311,7 +335,7 @@ local function createPanel(parent: ScreenGui): Panel
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(place)
 	frame.Visible = false
 	frame.Parent = parent
-	Ui.list(frame, 4)
+	Ui.list(frame, PANEL_GAP)
 	local function row(height: number, order: number): Frame
 		local made = Instance.new("Frame")
 		made.BackgroundTransparency = 1
@@ -329,17 +353,18 @@ local function createPanel(parent: ScreenGui): Panel
 		Ui.outline(label)
 		return label
 	end
-	local head = row(30, 1)
-	local percentText = text(head, "", 30, Ui.fonts.number, Ui.colors.bone)
-	local name = text(head, "POWER", 14, Ui.fonts.title, Ui.colors.bone)
-	name.Position = UDim2.fromOffset(PERCENT_WIDTH, -4)
-	local limit = text(head, "explodes at 25%", 13, Ui.fonts.strong, Ui.colors.warn)
-	limit.Position = UDim2.fromOffset(0, -4)
+	local head = row(HEAD_ROW, 1)
+	local percentText = text(head, "", PERCENT_TEXT, Ui.fonts.number, Ui.colors.bone)
+	local name = text(head, "POWER", POWER_TEXT, Ui.fonts.title, Ui.colors.bone)
+	-- The word stands right after the percent, however wide that is.
+	local function placeName()
+		name.Position = UDim2.fromOffset(TvScale.at(percentText.TextBounds).X + 8, -Ui.pick(4, 2))
+	end
+	percentText:GetPropertyChangedSignal("TextBounds"):Connect(placeName)
+	placeName()
+	local limit = text(head, "explodes at 25%", LIMIT_TEXT, Ui.fonts.strong, RIVAL)
+	limit.Position = UDim2.fromOffset(0, -Ui.pick(4, 2))
 	limit.TextXAlignment = Enum.TextXAlignment.Right
-	-- Yellow, as in the design. Red was hard to read on the orange ground, and the outline keeps it apart from the
-	-- yellow stripes of the launch pads.
-	limit.TextStrokeTransparency = 0
-	Ui.stroke(limit, Ui.colors.ink, 1.5).ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
 
 	local power = row(POWER_HEIGHT, 2)
 	local cells: { Frame } = {}
@@ -355,21 +380,32 @@ local function createPanel(parent: ScreenGui): Panel
 	mark.AnchorPoint = Vector2.new(0.5, 0.5)
 	mark.Position = UDim2.new(0.25, -1, 0.5, 0)
 	mark.Size = UDim2.new(0, 2, 1, 6)
-	mark.BackgroundColor3 = Ui.colors.short
+	mark.BackgroundColor3 = RIVAL
 	mark.BorderSizePixel = 0
 	mark.ZIndex = 2
-	Ui.stroke(mark, Ui.colors.ink, 1)
 	mark.Parent = power
 
 	local shieldRow = row(SHIELD_HEIGHT, 3)
-	local shield = Ui.bar(shieldRow, Ui.colors.shield)
+	local shield = Ui.bar(shieldRow, MINE)
 	shield.frame.AnchorPoint = Vector2.new(0, 0.5)
 	shield.frame.Position = UDim2.fromScale(0, 0.5)
-	shield.frame.Size = UDim2.new(1, -SHIELD_TEXT, 0, 5)
-	local shieldText = text(shieldRow, "", 13, Ui.fonts.number, Ui.colors.shield)
+	shield.frame.BackgroundColor3 = Color3.new()
+	shield.frame.BackgroundTransparency = EMPTY
+	local edge = shield.frame:FindFirstChildOfClass("UIStroke")
+	if edge then
+		edge.Enabled = false
+	end
+	local shieldText = text(shieldRow, "", SHIELD_TEXT, Ui.fonts.number, MINE)
 	shieldText.TextXAlignment = Enum.TextXAlignment.Right
+	-- The bar ends before the number, whatever its width.
+	local function fitShield()
+		shield.frame.Size = UDim2.new(1, -TvScale.at(shieldText.TextBounds).X - 6, 0, SHIELD_BAR)
+	end
+	shieldText:GetPropertyChangedSignal("TextBounds"):Connect(fitShield)
+	fitShield()
 
 	return {
+		frame = frame,
 		show = function(fighter: HudText.Fighter?)
 			frame.Visible = fighter ~= nil
 			if not fighter then
@@ -385,12 +421,12 @@ local function createPanel(parent: ScreenGui): Panel
 			percentText.TextColor3 = color
 			local full = math.ceil(fighter.powerLeft * CELLS - 1e-6)
 			for at, cell in cells do
-				cell.BackgroundColor3 = if at <= full then color else Ui.colors.ink
+				cell.BackgroundColor3 = if at <= full then color else Color3.new()
 				cell.BackgroundTransparency = if at <= full then 0 else 0.45
 			end
 			shieldRow.Visible = fighter.shield > 0
-			shield.set(if fighter.shieldFull > 0 then fighter.shield / fighter.shieldFull else 0, Ui.colors.shield)
-			shieldText.Text = `Shield {fighter.shield}`
+			shield.set(if fighter.shieldFull > 0 then fighter.shield / fighter.shieldFull else 0, MINE)
+			shieldText.Text = `Shield {UiText.number(fighter.shield)}`
 		end,
 	}
 end
@@ -400,26 +436,26 @@ local function isPanelLine(line: HudText.Line): boolean
 	return line.mark ~= nil or line.tone == "Shield"
 end
 
--- The squads' scores at the top during a fight, as in Robocraft: the player's squad in blue at the left, the best other
--- squad in red at the right, and the time left between them. The bars share out the points the two have together.
+-- The squads' scores at the top during a fight, as in the design: the player's squad in blue at the left, the best
+-- other squad in red at the right, and the time left between them. The bars share out the points the two have together.
+-- They lie in the strip beside Roblox's own buttons, where there is room between those.
 type Teams = {
 	frame: Frame,
 	show: (own: Scoreboard.Squad?, rival: Scoreboard.Squad?, time: string, isSmall: boolean) -> (),
 }
-type Side = { frame: Frame, name: TextLabel, score: TextLabel, fill: Frame }
+type Side = { frame: Frame, name: TextLabel, score: TextLabel, track: Frame, fill: Frame }
 
-local function createTeams(parent: Instance): Teams
+local function createTeams(parent: ScreenGui): Teams
 	local frame = Instance.new("Frame")
 	-- The ADMIN button finds it by this name to keep clear of it.
 	frame.Name = "SquadScores"
 	frame.AnchorPoint = Vector2.new(0.5, 0)
-	frame.Position = UDim2.new(0.5, 0, 0, TEAM_TOP)
 	frame.BackgroundTransparency = 1
 	frame.Visible = false
 	frame.Parent = parent
-	local clock = Ui.label(frame, "", 26, Ui.fonts.number)
-	clock.Size = UDim2.fromScale(1, 1)
+	local clock = Ui.label(frame, "", TEAMS.big.time, Ui.fonts.number)
 	clock.TextXAlignment = Enum.TextXAlignment.Center
+	clock.TextYAlignment = Enum.TextYAlignment.Bottom
 	clock.TextWrapped = false
 	Ui.outline(clock)
 	-- `right` is 1 for the side right of the clock and 0 for the left one. The scores and the fills start at the clock.
@@ -429,25 +465,23 @@ local function createTeams(parent: Instance): Teams
 		holder.Position = UDim2.fromScale(right, 0)
 		holder.BackgroundTransparency = 1
 		holder.Parent = frame
-		local function label(size: number, font: Font, atRight: boolean): TextLabel
-			local made = Ui.label(holder, "", size, font)
-			made.Size = UDim2.new(1, 0, 1, -TEAM_BAR)
+		local function label(font: Font, atRight: boolean): TextLabel
+			local made = Ui.label(holder, "", TEAMS.big.name, font)
 			made.TextXAlignment = if atRight then Enum.TextXAlignment.Right else Enum.TextXAlignment.Left
+			made.TextYAlignment = Enum.TextYAlignment.Bottom
 			made.TextWrapped = false
 			Ui.outline(made)
 			return made
 		end
-		-- The name stays white, because the squad's blue is the color of the sky. The bar under it has the squad's color.
-		local name = label(15, Ui.fonts.title, right == 1)
-		local score = label(20, Ui.fonts.number, right == 0)
+		local name = label(Ui.fonts.title, right == 1)
+		name.TextColor3 = color
+		local score = label(Ui.fonts.number, right == 0)
 		local track = Instance.new("Frame")
 		track.AnchorPoint = Vector2.new(0, 1)
 		track.Position = UDim2.fromScale(0, 1)
-		track.Size = UDim2.new(1, 0, 0, TEAM_BAR)
-		track.BackgroundColor3 = Ui.colors.ink
-		track.BackgroundTransparency = 0.45
+		track.BackgroundColor3 = Color3.new()
+		track.BackgroundTransparency = EMPTY
 		track.BorderSizePixel = 0
-		Ui.stroke(track, Ui.colors.ink, 1)
 		track.Parent = holder
 		local fill = Instance.new("Frame")
 		fill.AnchorPoint = Vector2.new(1 - right, 0)
@@ -455,9 +489,9 @@ local function createTeams(parent: Instance): Teams
 		fill.BackgroundColor3 = color
 		fill.BorderSizePixel = 0
 		fill.Parent = track
-		return { frame = holder, name = name, score = score, fill = fill }
+		return { frame = holder, name = name, score = score, track = track, fill = fill }
 	end
-	local mine, theirs = side(0, Ui.colors.shield), side(1, Ui.colors.short)
+	local mine, theirs = side(0, MINE), side(1, RIVAL)
 	mine.name.Text = "YOUR SQUAD"
 	return {
 		frame = frame,
@@ -466,14 +500,25 @@ local function createTeams(parent: Instance): Teams
 			if not own then
 				return
 			end
-			local width = if isSmall then SMALL_TEAM_WIDTH else TEAM_WIDTH
-			frame.Size = UDim2.fromOffset(2 * width + CLOCK_WIDTH, TEAM_HEIGHT)
+			local fit = if isSmall then TEAMS.small else TEAMS.big
+			local whole = 2 * fit.side + fit.clock
+			frame.Size = UDim2.fromOffset(whole, fit.height)
+			local before, after = TopStrip.taken(parent)
+			local hasRoom = (TvScale.size(parent).X - whole) / 2 >= math.max(before, after)
+			frame.Position = UDim2.new(0.5, 0, 0, if hasRoom then fit.top - TopStrip.height() else TEAM_TOP)
 			clock.Text = time
-			clock.TextSize = Ui.text(if isSmall then 18 else 26)
+			clock.TextSize = Ui.text(fit.time, fit.time)
+			-- The clock's digits stand on the line of the bars' lower edge.
+			clock.Position = UDim2.fromOffset(0, math.floor(fit.time / 6))
+			clock.Size = UDim2.fromScale(1, 1)
 			for _, each in { mine, theirs } do
-				each.frame.Size = UDim2.new(0, width, 1, 0)
-				each.name.TextSize = Ui.text(if isSmall then 12 else 15)
-				each.score.TextSize = Ui.text(if isSmall then 15 else 20)
+				each.frame.Size = UDim2.new(0, fit.side, 1, 0)
+				for _, label in { each.name, each.score } do
+					label.Size = UDim2.new(1, 0, 1, -fit.bar - 1)
+				end
+				each.name.TextSize = Ui.text(fit.name, fit.name)
+				each.score.TextSize = Ui.text(fit.score, fit.score)
+				each.track.Size = UDim2.new(1, 0, 0, fit.bar)
 			end
 			local all = own.score + (if rival then rival.score else 0)
 			mine.score.Text = UiText.number(own.score)
@@ -712,7 +757,13 @@ function Hud.start()
 		end
 		local rival = if ownScore and ownSquad then Scoreboard.rival(board, ownSquad) else nil
 		teams.show(ownScore, rival, HudText.clock(shown.timeLeft), isNarrow or isShort)
-		local teamRoom = if ownScore then TEAM_HEIGHT + TEAM_GAP else 0
+		-- How far below the usual place of the plate it has to start, to stay clear of the scores.
+		local teamRoom = 0
+		if ownScore then
+			local scores = teams.frame
+			local ends = scores.Position.Y.Offset + scores.Size.Y.Offset
+			teamRoom = math.max(0, ends + TEAM_GAP - 0.02 * screen.Y)
+		end
 		-- The clock between the squads says the time, so the plate's first line would say it twice.
 		if ownScore and #lines > 0 then
 			table.remove(lines, 1)
@@ -740,13 +791,18 @@ function Hud.start()
 		plate.show(lines, isNarrow or isShort, if isNarrow then screen.X - LINE_MARGIN else math.huge, look)
 		-- In a fight the lines go to the corner, out of the way of the arena.
 		local isAside = fighter ~= nil and (isShort or (ownScore ~= nil and not isNarrow))
-		top.AnchorPoint = Vector2.new(if isAside then 0 else 0.5, 0)
-		top.Position = if isAside then UDim2.new(0, SIDE, 0.02, 0) else UDim2.new(0.5, 0, 0.02, teamRoom)
+		-- With a mouse or a controller the Power is in the corner, and the lines stand right above it.
+		local isAbove = hasPanel and ownScore ~= nil and UserInputService.PreferredInput ~= Enum.PreferredInput.Touch
+		top.AnchorPoint = Vector2.new(if isAside or isAbove then 0 else 0.5, if isAbove then 1 else 0)
+		top.Position = if isAbove
+			then UDim2.new(0, PANEL_EDGE, 1, -(PANEL_EDGE + TvScale.size(panel.frame).Y + LINES_GAP))
+			elseif isAside then UDim2.new(0, SIDE, 0.02, 0)
+			else UDim2.new(0.5, 0, 0.02, teamRoom)
 		if shownNews ~= "" and string.find(join(lines), shownNews, 1, true) then
 			newsSeen += REFRESH_EVERY
 		end
 		local gap = if isShort then SHORT_ALERT_GAP else ALERT_GAP
-		local isOver = #lines > 0 and not (isAside and ownScore ~= nil)
+		local isOver = #lines > 0 and not (isAbove or (isAside and ownScore ~= nil))
 		local below = teamRoom + (if isOver then TvScale.size(plate.frame).Y + gap else 0)
 		if hasCard then
 			local band = resultsBand.frame

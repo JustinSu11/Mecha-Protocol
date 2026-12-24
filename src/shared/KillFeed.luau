@@ -68,8 +68,8 @@ end
 
 function KillFeed.place(width: number, height: number): Place
 	return if width < SMALL or height < SMALL
-		then { top = 6, right = 8, text = 12, tall = 14 }
-		else { top = 12, right = 16, text = 15, tall = 20 }
+		then { top = 6, right = 8, text = 11, tall = 14 }
+		else { top = 12, right = 16, text = 14, tall = 21 }
 end
 
 -- How many letters each name gets where a line has `room` pixels.

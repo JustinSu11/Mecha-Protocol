@@ -56,7 +56,7 @@ function TipPrompt.start()
 	panel.BackgroundTransparency = Ui.PANEL_FADE
 	panel.Visible = false
 	panel.Parent = gui
-	Ui.corner(panel, 18)
+	Ui.corner(panel, 2)
 	Ui.stroke(panel)
 	local title = Ui.label(panel, "KNOCKED OVER", 26, Ui.fonts.title)
 	title.TextColor3 = Ui.colors.short

@@ -90,27 +90,24 @@ function FightFeedback.start()
 	for _, corner in { { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } } do
 		addMark(marks, corner[1], corner[2])
 	end
-	local count = Ui.label(gui, "", 18, Ui.fonts.number)
+	local count = Ui.label(gui, "", 16, Ui.fonts.title)
 	count.Size = UDim2.fromOffset(90, 22)
 	count.TextColor3 = Ui.colors.head
-	count.TextStrokeColor3 = Ui.colors.ink
-	count.TextStrokeTransparency = 0
+	Ui.outline(count)
 	count.TextWrapped = false
 	count.Visible = false
-	local status = Ui.label(gui, "", 16, Ui.fonts.number)
+	local status = Ui.label(gui, "", 16, Ui.fonts.title)
 	status.AnchorPoint = Vector2.new(0.5, 0)
 	status.Size = UDim2.fromOffset(FightFeel.STATUS.width, FightFeel.STATUS.height)
-	status.TextStrokeColor3 = Ui.colors.ink
-	status.TextStrokeTransparency = 0
+	Ui.outline(status)
 	status.TextXAlignment = Enum.TextXAlignment.Center
 	status.TextWrapped = false
 	status.Visible = false
-	local notice = Ui.label(gui, "", 16, Ui.fonts.number)
+	local notice = Ui.label(gui, "", 16, Ui.fonts.title)
 	notice.AnchorPoint = Vector2.new(0.5, 1)
 	notice.Size = UDim2.fromOffset(LOST_WIDTH, LOST_HEIGHT)
 	notice.TextColor3 = Ui.colors.short
-	notice.TextStrokeColor3 = Ui.colors.ink
-	notice.TextStrokeTransparency = 0
+	Ui.outline(notice)
 	notice.TextXAlignment = Enum.TextXAlignment.Center
 	notice.TextYAlignment = Enum.TextYAlignment.Bottom
 	notice.TextWrapped = false
@@ -204,7 +201,7 @@ function FightFeedback.start()
 			else Ui.colors.bone
 		if spot then
 			marks.Position = UDim2.fromOffset(spot.X, spot.Y)
-			count.Position = UDim2.fromOffset(spot.X + 24, spot.Y - 30)
+			count.Position = UDim2.fromOffset(spot.X + 52, spot.Y - 30)
 			count.Text = `+{counted}`
 			local rebuilding = squadmate and squadmate:GetAttribute("Rebuilding")
 			status.Text = if jammed > 0
