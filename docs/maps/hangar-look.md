@@ -22,9 +22,11 @@ Justin asked on 2026-12-24: "Hangar needs to not look like just one texture and 
 3. **Colors:** white armor `#c8c5bc`, graphite, and orange `#e8761e`. Orange is for what moves, warns or carries a load. White never goes above that value, so white mechs still stand out.
 4. **Bright:** a view of the bay averages 115 to 140 of 255, and nothing on a wall or the roof is near black. Lighting itself belongs to the lighting scripts.
 5. **Depth is modeled, dirt is not painted on.** Plates differ in thickness and have beveled edges. Wear stays on edges and in floor marks, because blotches in the middle of a plate read as stone.
-6. **Room for the biggest mech:** nothing in the lane, on the turntable, in front of the pilot's rig, or thicker than 3 studs in the way to the lift. No piece of this look is solid.
+6. **Soft shadows are pieces.** Roblox's ambient light throws none, so `WallShade` darkens the foot of a wall and the space under its ledges, `MarkBlob` the floor under props, and the sides of a plate are dark.
+7. **Room for the biggest mech:** nothing in the lane, on the turntable, in front of the pilot's rig, or thicker than 3 studs in the way to the lift. No piece of this look is solid.
 
 ## Files
 
 - [bay_textures.py](../../models/map/bay_textures.py) draws the four pictures: the trim sheet (its rows are in `ROWS`), the floor, the painted marks and the displays. All of them are our own.
 - [bay.py](../../models/map/bay.py) models the pieces and says in `layout()` where each one goes. `python bay.py -- <folder>` writes a `.glb` for each piece and `layout.json`.
+- [bay_look.luau](../../models/map/bay_look.luau) puts the pieces of a bay in front of the plain parts of `giant_bay.luau`, in Studio.
