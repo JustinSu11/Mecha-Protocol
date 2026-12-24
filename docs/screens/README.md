@@ -2,6 +2,24 @@
 
 Every screen is designed before it is built. See [Screens](../../AGENTS.md#screens). This folder holds a picture of each designed frame, so both agents can see it without opening the design itself.
 
+## The colors
+
+Justin picked "Dark gray, green shop" from three sets on 2026-12-24, on our own screens. These pictures show the colors that count now. Everywhere else in this folder, only the layout still counts: slate blue is dark grey now, and orange is white, or green where it sells. What each color is for stands in [Look of the screens](../DESIGN.md#look-of-the-screens).
+
+- **From [War Robots](https://store.steampowered.com/app/767560/War_Robots/):** one bright button against quiet panels.
+- **From [The Crew Motorfest](https://store.steampowered.com/app/2698940/The_Crew_Motorfest/):** few colors, so the menu stays out of the way.
+- **From [Metaphor: ReFantazio](https://store.steampowered.com/app/2679460/Metaphor_ReFantazio/):** only how the colors of a button switch under the pointer.
+- **Readable for everyone:** a contrast of 4.5 to 1 for small text and 3 to 1 for big text, and never a color alone, after the Xbox guidelines [102](https://learn.microsoft.com/gaming/accessibility/xbox-accessibility-guidelines/102) and [103](https://learn.microsoft.com/gaming/accessibility/xbox-accessibility-guidelines/103).
+
+| Screen | PC above, phone sideways below |
+| --- | --- |
+| Hangar | [hangar](colors/hangar.jpg) |
+| Featured | [shop](colors/shop.jpg) |
+| Builder | [builder](colors/builder.jpg) |
+| Fight | [fight](colors/fight.jpg) |
+| Parts tab of the shop, in the same colors. Justin hasn't seen this one yet | [parts](colors/parts.jpg) |
+| End of a match, in the same colors. Justin hasn't seen this one yet | [results](colors/results.jpg) |
+
 ## Shop, Robocraft look
 
 Drafted by Claude on 2026-12-21, after Justin asked for screens more like Robocraft's that still sell like the top Roblox games. Approved by Justin on 2026-12-21. The design is [this canvas](https://claude.ai/artifact/WSzwGWp2JAQuozyn6vQKUw), which only Justin can open. The line icons stand where the game shows its own models. Prices in [PRICE] are not set in the design, and the other numbers are sample data.
