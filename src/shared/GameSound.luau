@@ -6,6 +6,7 @@
 local Grades = require("./Grades")
 local Parts = require("./Parts")
 local Sets = require("./Sets")
+local ShotKind = require("./ShotKind")
 local SoundFiles = require("./SoundFiles")
 
 local GameSound = {}
@@ -131,6 +132,31 @@ local REACH: { [string]: Reach } = {
 	MirrorBreak = { farthest = 1500, most = 2 },
 }
 
+-- The guns that shoot energy or plasma have a sound of their own in place of the one for bullets, and so do their hits.
+-- It is heard as far and as loud as that one.
+GameSound.INSTEAD = {
+	CannonPlasma = "Cannon",
+	CannonHitPlasma = "CannonHit",
+	MachineGunEnergy = "MachineGun",
+	MachineGunPlasma = "MachineGun",
+	ScattergunEnergy = "Scattergun",
+	ScattergunPlasma = "Scattergun",
+	MortarPlasma = "Mortar",
+	LauncherEnergy = "Launcher",
+	LauncherPlasma = "Launcher",
+	FlakEnergy = "Flak",
+	FlakPlasma = "Flak",
+	MissileEnergy = "Missile",
+	DroneEnergy = "Drone",
+	HitEnergy = "Hit",
+	HitPlasma = "Hit",
+	BurstEnergy = "MortarBurst",
+	BurstPlasma = "MortarBurst",
+} :: { [string]: string }
+for name, plain in GameSound.INSTEAD do
+	REACH[name] = REACH[plain]
+end
+
 -- The sets of Extinction-Grade and above have a voice of their own: "IceAgeFire" and "IceAgeHit" for Ice Age. The weapons
 -- of a set share it, and it plays on top of the normal sound.
 GameSound.VOICES_FROM = 10
@@ -206,19 +232,28 @@ local HEAVY: { [string]: string } = { Cannon = "CannonHit", Missile = "HeavyHit"
 -- after every shot. The file of `MachineGunTail` starts this late in the last shot's echo.
 GameSound.STOPPED = 0.22
 
+-- The sound that energy or plasma has instead of `name`, or `plain` for bullets and until that sound has a file.
+local function ofKind(id: string, name: string, plain: string): string
+	local own = GameSound.list[`{name}{ShotKind.of(id)}`]
+	return if own and own.takes[1].asset ~= 0 then `{name}{ShotKind.of(id)}` else plain
+end
+
 -- The sound of a gun's shot, by the ID of the part. An arm is heard when it swings, and a repair beam hums while it is on.
 function GameSound.fire(id: string): string?
-	return FIRES[Parts.jobs[id] or ""]
+	local plain = FIRES[Parts.jobs[id] or ""]
+	return if plain then ofKind(id, plain, plain) else nil
 end
 
 -- The sound of its shot on armor.
 function GameSound.armor(id: string): string
-	return HEAVY[Parts.jobs[id] or ""] or "Hit"
+	local plain = HEAVY[Parts.jobs[id] or ""] or "Hit"
+	return ofKind(id, if plain == "CannonHit" then plain else "Hit", plain)
 end
 
 -- The sound of its shell going off. `inAir` is for flak next to a mech that flies.
 function GameSound.burst(id: string, inAir: boolean): string
-	return if inAir then "FlakBurst" elseif Parts.jobs[id] == "Mortar" then "MortarBurst" else "Burst"
+	local plain = if inAir then "FlakBurst" elseif Parts.jobs[id] == "Mortar" then "MortarBurst" else "Burst"
+	return ofKind(id, "Burst", plain)
 end
 
 -- A voice is this much louder than the sound it plays on, in decibels. The four that aren't quieter play on something long
@@ -247,6 +282,9 @@ local LOUD: { [string]: number } = {
 	MortarBurst = 1,
 	FlakBurst = -4,
 }
+for name, plain in GameSound.INSTEAD do
+	OVER[name], LOUD[name] = OVER[plain], LOUD[plain]
+end
 -- A fast gun's voice comes at most this often, in seconds.
 GameSound.VOICE_GAP = 0.5
 
