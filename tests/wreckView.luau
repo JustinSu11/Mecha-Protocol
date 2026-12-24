@@ -45,9 +45,11 @@ local services: { [string]: any } = {
 		end,
 	},
 	RunService = {
-		BindToRenderStep = function(_, _, _, step)
-			drawing = step
-			step()
+		BindToRenderStep = function(_, name, _, step)
+			if name == "LastView" then
+				drawing = step
+				step()
+			end
 		end,
 		UnbindFromRenderStep = function()
 			drawing = nil
@@ -75,11 +77,15 @@ local MechCamera = luau.load(luau.compile(fs.readFile("src/client/MechCamera.lua
 		workspace = { CurrentCamera = camera },
 		script = { Parent = { WaitForChild = function() end } },
 		require = function()
-			return {}
+			return {
+				start = function()
+					return 140
+				end,
+			}
 		end,
 		Enum = {
 			CameraType = { Custom = "Custom", Scriptable = "Scriptable" },
-			RenderPriority = { Last = { Value = 2000 } },
+			RenderPriority = { Camera = { Value = 200 }, Last = { Value = 2000 } },
 		},
 		Vector3 = { zAxis = {} },
 		os = {
@@ -87,7 +93,7 @@ local MechCamera = luau.load(luau.compile(fs.readFile("src/client/MechCamera.lua
 				return clock
 			end,
 		},
-		task = { delay = function() end },
+		task = { delay = function() end, spawn = function() end },
 	},
 })()
 
@@ -146,5 +152,17 @@ assert(added == nil and camera.CameraType == "Custom", "It waits for a new clone
 assert(not drawing, "The view is still held after the pilot got out")
 assert(camera.CameraSubject == player.Character.humanoid, "The camera isn't on the pilot who got out")
 assert(frames <= 12, `A pilot who got out waits {frames} frames for the camera`)
+
+-- WATCH and PRACTICE on the card after a death can put the camera on another mech before this is done.
+start(0)
+waiting = coroutine.create(MechCamera.leave)
+assert(coroutine.resume(waiting))
+local watched = { Name = "Root of the mech they watch" }
+MechCamera.follow({}, watched)
+player.Character = newBody(100)
+assert(coroutine.resume(added :: thread, player.Character))
+assert(coroutine.status(waiting) == "dead" and camera.CameraType == "Custom", "The view stayed at the wreck")
+assert(camera.CameraSubject == watched, "The camera left the mech that the player watches")
+assert(player.CameraMaxZoomDistance > 14, "The camera is as close to the watched mech as to a pilot on foot")
 
 print("wreckView: ok")
