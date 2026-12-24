@@ -164,13 +164,15 @@ function FeaturedScreen.start()
 	local cards: { Ui.Item } = {}
 	-- What each small card opens.
 	local opens: { string } = {}
+	-- The part or crate each one shows, to open just that.
+	local items: { [number]: string? } = {}
 	for at = 1, SIDE_CARDS do
 		local card = Ui.item(side, at)
 		cards[at] = card
 		card.button.Activated:Connect(function()
 			if opens[at] then
 				menu.hide()
-				HangarMenu.open(opens[at])
+				HangarMenu.open(opens[at], items[at])
 			end
 		end)
 	end
@@ -282,6 +284,7 @@ function FeaturedScreen.start()
 		for at, card in cards do
 			local offer = open[at + 1]
 			card.tag.Visible = false
+			items[at] = nil
 			if at == SIDE_CARDS - 1 and packPrice then
 				local shown = Purchases.STARTER_PARTS[1].id
 				opens[at] = "Extras"
@@ -295,7 +298,7 @@ function FeaturedScreen.start()
 				end
 			elseif at < SIDE_CARDS and offer then
 				local part = Parts.list[offer.id]
-				opens[at] = "Black Market"
+				opens[at], items[at] = "Black Market", offer.id
 				card.button.Visible = true
 				Ui.grade(card, part.grade)
 				card.name.Text = part.name
@@ -317,6 +320,7 @@ function FeaturedScreen.start()
 			elseif at == SIDE_CARDS then
 				local crate = Crates.list[SHOWN_CRATE]
 				opens[at] = "Crates"
+				items[at] = if crates > 0 then nil else SHOWN_CRATE
 				card.button.Visible = crate ~= nil
 				if crate then
 					Ui.grade(card, Crates.usualGrade(crate))

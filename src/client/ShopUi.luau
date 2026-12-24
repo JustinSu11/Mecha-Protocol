@@ -592,13 +592,15 @@ function ShopUi.art(art: Frame)
 	spot.Size = UDim2.fromScale(1, 0.9)
 	-- The light swells and shrinks, so every card moves.
 	local swell = Instance.new("UIScale")
-	swell.Scale = SWELL_FROM
+	swell.Scale = if GuiService.ReducedMotionEnabled then 1 else SWELL_FROM
 	swell.Parent = spot
-	TweenService:Create(
-		swell,
-		TweenInfo.new(SWELL_TIME, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
-		{ Scale = SWELL_TO }
-	):Play()
+	if not GuiService.ReducedMotionEnabled then
+		TweenService:Create(
+			swell,
+			TweenInfo.new(SWELL_TIME, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+			{ Scale = SWELL_TO }
+		):Play()
+	end
 	-- One pixel in, so the card's own edge doesn't cut it off.
 	local edge = Instance.new("Frame")
 	edge.Name = "Edge"
@@ -795,9 +797,13 @@ function ShopUi.grade(item: Item, grade: number, muted: boolean?)
 		light.Offset = Vector2.new(-1, 0)
 		light.Parent = band
 		band.Parent = art
-		TweenService:Create(light, TweenInfo.new(SHINE_TIME, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1), {
-			Offset = Vector2.new(1, 0),
-		}):Play()
+		if not GuiService.ReducedMotionEnabled then
+			TweenService
+				:Create(light, TweenInfo.new(SHINE_TIME, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1), {
+					Offset = Vector2.new(1, 0),
+				})
+				:Play()
+		end
 	elseif tier ~= 3 and shine then
 		shine:Destroy()
 	end
