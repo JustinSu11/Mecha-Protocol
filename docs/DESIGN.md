@@ -108,8 +108,8 @@ The lobby is one giant connected mech hangar: a ring of 32 docks around one yard
 **Dying isn't dead time.** Justin approved this on 2026-12-22. As soon as the new clone is awake, a small card at the bottom says what the match paid and offers three things, each at once:
 
 - **Watch** puts them in a free spectator seat. They go back to their dock when they take the headset off or the fight ends (Claude's choice).
-- **Practice** plugs them into their mech in the nearest practice arena.
-- **On a controller** the three are left and right on the D-pad and B, and the card shows that (Claude's choice). Justin asked on 2026-12-22 to keep console players in mind too.
+- **Fight again** queues them for the next match, in white as the card's first choice. It took the place of Practice (Claude's choice).
+- **On a controller** they are a click of the right stick, left on the D-pad and B, and the card shows that (Claude's choice). Justin asked on 2026-12-22 to keep console players in mind too.
 - **Hangar** closes the card. The plan called this one Leave, but there is nothing left to leave by then (Claude's choice).
 
 The card only comes once for each destroyed mech, and never covers the middle of the screen. A match reward that came with the pay is on it, instead of on a card of its own.
@@ -172,7 +172,12 @@ Justin decided on 2026-12-24: "what if we removed the ready up thing and just ha
 - **The results** close after 10 seconds, or at once when everyone who was in the match and is still on the server has queued again.
 - **A match needs the minimum number of squads** for its level. [Bots](#bots) make up the difference, so this only holds a match back while an admin has set their number.
 
-The server's side is in the code. The button itself isn't designed yet.
+How it shows, after the design's hangar frames. The places and keys are Claude's choice:
+
+- **A white plate at the bottom middle,** with who comes along under it. Once queued it is a dark plate with the time to the match, who is in, and CANCEL. A reason against queueing shows under it.
+- **In a mech** the weapons have the bottom, so a smaller plate sits at the top middle.
+- **Keys:** Enter, or a click of the right stick on a controller. That click queues and leaves again, and doesn't zoom the camera while the button shows.
+- It is only there in a hangar with a yard. It stays away behind windows, during the first fight until its last step, and while the card of a destroyed mech is up.
 
 **Who goes into the match**
 
@@ -279,7 +284,7 @@ Match information is on each player's HUD, not on screens in the world, so it is
 
 | When | What the HUD shows |
 | --- | --- |
-| Break | "Starts in 0:12" while anyone is queued, the players and bots, such as "4 players and 12 bots", and whether you are queued |
+| Break | Once you are queued, the [FIGHT plate](#match-cycle) says the time to the match and the pilots and bots. Where it doesn't show, a plate says "Starts in 0:12" while anyone is queued |
 | Launch | Time until the platform reaches the arena |
 | Fight, in the arena | Time left, squads still alive, your squad's score, the Scrap you hold, the damage you have dealt, and how much of your mech's Power is left, such as "62%, explodes at 25%" |
 | Fight, in the hangar or spectating | Time left and squads still alive |
@@ -339,7 +344,7 @@ The older design is the [shop in Robocraft's look](https://claude.ai/artifact/WS
 | Text | Oswald in capitals for headings and buttons, Titillium Web for the rest. Roblox ships both |
 | The buttons at the left edge | See-through tabs with a white icon and name, like the kinds in Robocraft's inventory. Only the shop is solid green. Leaving the mech is red. On a phone they fold into one hamburger button, which opens them as a grid with icons and names and has a red dot while something in it is new. Justin asked for that on 2026-12-21; the grid is Claude's choice. Leaving the mech stays outside it |
 | FIRE on a phone | A red disc of 84 pixels, nearly twice the other buttons, because a pilot holds it most (Fitts's law). Justin approved it on 2026-12-21. The weapon tiles sit above it at the top right |
-| The top of the hangar | A dark plate in the middle says what happens next, such as the next match. The level, its bar and the Scrap sit at the top right, with a small card for the next step below. An upright phone has no room for them there, so they are lines under the plate |
+| The top of the hangar | A dark plate in the middle says what happens next, such as the next match. The level in its border, its bar and the Scrap sit at the top right, with the [part to work toward](#a-part-to-work-toward) and a small card for the next step below. On an upright phone they stand under Roblox's own buttons |
 | On a controller | Opening a window selects a button in it. B goes back or closes it, the bumpers change the tab, and the right stick scrolls, also sideways along a row such as the season's levels. On foot, left on the D-pad goes to the buttons at the left edge, and a line above them says so. Hints name the controller's own button. Justin asked for console players on 2026-12-22; these controls are Claude's choice |
 | On a TV | Everything on the screen is drawn bigger, 1.73 times at 1080p, so it shows as much as a small laptop does. Text of 15 pixels then is the 26 that [Microsoft asks for on a console](https://learn.microsoft.com/gaming/accessibility/xbox-accessibility-guidelines/101). Roblox tells a TV apart with [ViewportDisplaySize](https://create.roblox.com/docs/production/publishing/console-guidelines). The scale is Claude's choice |
 | On a phone | A button is at least 44 pixels high and wide, as [Apple asks](https://developer.apple.com/design/human-interface-guidelines/buttons), and letters are at least 11. A PC and a TV keep the sizes of the frames. The numbers are Claude's choice |
@@ -2028,7 +2033,7 @@ A player can pick one part to work toward. People work faster for a reward the c
 - **It shows the Scrap still missing and about how many good fights that is,** such as "3,600 Scrap to go, about 3 good fights", then "Ready to buy". A good fight is the decent one in [the pay table](#builder-and-validity-rules), 1,600 Scrap, and at least 1 is said. The bar is their Scrap out of the price.
 - **It ends by itself** once they get another copy, bought or found. Selling or fusing a copy first doesn't stop that.
 - **It never pushes.** No timer and no "almost there", and without a goal nothing shows.
-- **The screen isn't designed or built yet.**
+- **In the hangar** a card under the Scrap shows the part, the Scrap out of its price and what is still missing. Pressing it opens the part in the shop. A phone hides it while the weapons are out.
 
 ### Shop plan
 
@@ -2400,7 +2405,7 @@ Justin asked on 2026-12-21 for a statistics page, and for a way to inspect other
 
 ## Settings
 
-Players can turn these down or up. The server keeps them in the save, so they follow the player to every device. The window to change them still has to be designed. Which settings there are, and their ranges, are Claude's choice, after the basic list of the [Game Accessibility Guidelines](https://gameaccessibilityguidelines.com/basic/): volume controls for each kind of sound, a setting for how fast the view turns, and less flashing.
+Players can turn these down or up. The server keeps them in the save, so they follow the player to every device. SETTINGS, the last button at the left edge, opens the window on foot. On a controller, left and right change the picked value. Which settings there are, and their ranges, are Claude's choice, after the basic list of the [Game Accessibility Guidelines](https://gameaccessibilityguidelines.com/basic/): volume controls for each kind of sound, a setting for how fast the view turns, and less flashing.
 
 | Setting | Values | Default | What it changes |
 | --- | --- | --- | --- |

@@ -52,8 +52,9 @@ local NOTE_FOR = 4
 
 export type FightButton = {
 	-- Call often. `hasYard` is whether the map queues players, `covered` whether something else has the screen, and
-	-- `state` what the match is doing. `head` is the match plate at the top, to stay below it.
-	update: (hasYard: boolean, covered: boolean, state: HudText.State, head: GuiObject) -> (),
+	-- `state` what the match is doing. `head` is the match plate at the top, to stay below it, and `cards` where the
+	-- level row ends, where that stands under the strip.
+	update: (hasYard: boolean, covered: boolean, state: HudText.State, head: GuiObject, cards: number) -> (),
 	-- Asks to queue or to leave the queue. A "no" shows its reason under the plate.
 	ask: (join: boolean) -> (),
 }
@@ -205,7 +206,7 @@ function FightButton.create(gui: ScreenGui): FightButton
 		end
 	end)
 
-	local function update(hasYard: boolean, covered: boolean, state: HudText.State, head: GuiObject)
+	local function update(hasYard: boolean, covered: boolean, state: HudText.State, head: GuiObject, cards: number)
 		local mechs = workspace:FindFirstChild("Mechs")
 		local mech = mechs and mechs:FindFirstChild(tostring(player.UserId))
 		local lesson = player:GetAttribute("Guide")
@@ -299,6 +300,9 @@ function FightButton.create(gui: ScreenGui): FightButton
 			end
 			if head.Visible then
 				y = math.max(y, head.Size.Y.Offset - TopStrip.height() + HEAD_GAP)
+			end
+			if cards > 0 then
+				y = math.max(y, cards + HEAD_GAP)
 			end
 			column.AnchorPoint = Vector2.new(0.5, 0)
 			column.Position = UDim2.new(0.5, 0, 0, y)

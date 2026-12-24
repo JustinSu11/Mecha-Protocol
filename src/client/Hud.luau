@@ -814,7 +814,11 @@ function Hud.start()
 		-- On its own it isn't the heading of the plate.
 		local isAlone = notice ~= nil and lines[1] == notice
 		local look: PlateLook = if ownScore then "Bare" elseif head or isAlone then "Lines" else "Full"
-		plate.show(lines, isNarrow or isShort, if isNarrow then screen.X - LINE_MARGIN else math.huge, look)
+		-- Beside the level and the cards below it, the lines keep as much room on the other side, to stay centered.
+		local beside = if showsLevel and HangarHead.width() > 0
+			then screen.X - 2 * (HangarHead.width() + HEAD_GAP)
+			else math.huge
+		plate.show(lines, isNarrow or isShort, if isNarrow then screen.X - LINE_MARGIN else beside, look)
 		-- In a fight the lines go to the corner, out of the way of the arena.
 		local isAside = fighter ~= nil and (isShort or (ownScore ~= nil and not isNarrow))
 		-- With a mouse or a controller the Power is in the corner, and the lines stand right above it.
@@ -855,7 +859,8 @@ function Hud.start()
 		end
 		-- Windows, the builder, the match results and the day's match reward need the room, so alerts wait for them. They
 		-- also wait until a destroyed pilot is awake again, because the results come a moment after the death.
-		local isBusy = step ~= nil or inElevator or isOpening or hasCard or HangarMenu.isOpen() or Tablet.isOpen()
+		local isInFront = inElevator or isOpening or hasCard or HangarMenu.isOpen() or Tablet.isOpen()
+		local isBusy = step ~= nil or isInFront
 		local mustWait = isBusy
 			or hasReward
 			or not isAwake(player)
@@ -870,12 +875,17 @@ function Hud.start()
 		updateAfterDeath(shown.phase, shown.earned, isCovered, screen)
 		updateAlert(fighter ~= nil, mustWait, screen, screen.Y * 0.02 + below, invite)
 		-- Last, when the results and the card of a destroyed mech have decided whether they are up.
-		local isHidden = isCovered
+		-- A first fight's step doesn't count here: its last one is to press FIGHT, and the button knows which.
+		local isHidden = isInFront
+			or Wheel.isOpen()
+			or not ProximityPromptService.Enabled
 			or hasReward == true
 			or isWatching
 			or resultsBand.frame.Visible
 			or AfterDeath.room() > 0
-		fightButton.update(shown.hasYard == true, isHidden, table.clone(shown), nextMatch.frame)
+		local isUnderStrip = showsLevel and not EdgeColumn.hasLevel(screen.X, screen.Y)
+		local cards = if isUnderStrip then HangarHead.below(gui) else 0
+		fightButton.update(shown.hasYard == true, isHidden, table.clone(shown), nextMatch.frame, cards)
 	end
 	gui.Parent = playerGui
 	alertGui.Parent = gui.Parent

@@ -383,6 +383,11 @@ function HangarHead.tip(gui: ScreenGui): Tip
 	}
 end
 
+-- How much of the strip the level and the Scrap take from the right, and nothing where they aren't up there.
+function HangarHead.width(): number
+	return rowWidth
+end
+
 -- Where the next card at the right starts, below what this file shows there, in pixels from the top of `gui`.
 function HangarHead.below(gui: ScreenGui): number
 	return under(gui, { "level", "goal", "tip" })
