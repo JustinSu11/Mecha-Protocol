@@ -128,8 +128,17 @@ local function world(count: number, needed: number?)
 	local lifts: { any } = {}
 	-- What runs beside the match loop. Each waits on every frame, so the test can look at things meanwhile.
 	local threads: { thread } = {}
-	local made: any =
-		{ breaks = false, bots = {}, cantBoard = {}, slow = {}, asked = {}, ready = 0, boards = 0, stopped = 0 }
+	local made: any = {
+		breaks = false,
+		bots = {},
+		cantBoard = {},
+		slow = {},
+		asked = {},
+		ready = 0,
+		boards = 0,
+		stopped = 0,
+		placed = 0,
+	}
 	made.save = {
 		xp = 0,
 		feats = {},
@@ -244,9 +253,15 @@ local function world(count: number, needed: number?)
 			end
 			return lifts
 		end,
-		remove = noop,
+		remove = function(lift)
+			if lift.hole then
+				lift.hole = nil
+				made.placed -= 1
+			end
+		end,
 		place = function(_, lift, site)
-			made.placed = (made.placed or 0) + 1
+			made.placed += 1
+			lift.hole = {}
 			if made.breaks and made.placed == 2 then
 				error("The second lift broke")
 			end
@@ -593,7 +608,7 @@ local function ride(w: any, riders: { any }): (number, number)
 		from[mech] = mech.frame
 	end
 	local lowest: { [any]: number } = {}
-	local came = 0
+	local came, dug = 0, 0
 	repeat
 		local state = w.yard:GetAttribute("LiftState")
 		if state == "Loading" then
@@ -606,8 +621,11 @@ local function ride(w: any, riders: { any }): (number, number)
 				table.insert(shown, left)
 			end
 		end
-		-- The bots come into the world one after the other. Fifteen at once stopped the game for a second in Studio, where everyone
-		-- saw it.
+		-- The lifts get dug into the arena one after the other. Sixteen at once stopped the game for a second in Studio, right before
+		-- the loading screen came. Each lift brings its bots into the world.
+		assert(w.placed == 0 or covered > 1, "A lift was dug before the loading screen covered it")
+		assert(w.placed - dug <= 1, "Several lifts were dug at once")
+		dug = w.placed
 		local there = 0
 		for _, bot in w.bots do
 			there += if bot.Parent then 1 else 0
@@ -615,6 +633,12 @@ local function ride(w: any, riders: { any }): (number, number)
 		assert(there == 0 or covered > 1, "A bot came into the world before the loading screen covered it")
 		assert(there - came <= 1, "Several bots came into the world at once")
 		assert(there == #w.bots or state ~= "Launching", "The screen went away before all bots were there")
+		-- The pilot of a mech as high as the shaft looks out from right under the lid (Studio, 2026-12-24).
+		for index = 1, if state == "Launching" then dug else 0 do
+			local lift = w.lifts[index]
+			local lid = lift.platform.CFrame:PointToObjectSpace(lift.hatch.CFrame.Position)
+			assert(lid.Y < 0, "The loading screen went away while a lid was still over its lift")
+		end
 		came = there
 		for _, mech in riders do
 			local isGone = mech.frame ~= from[mech]
@@ -684,7 +708,7 @@ for index = 1, 7 do
 end
 local covered, up = ride(w, riders)
 assert(covered >= 4 and covered < 5, `The loading screen stayed {covered} seconds with everything loaded`)
-assert(up >= 6 and up < 7.5, `The ride up took {up} seconds`)
+assert(up >= 4.5 and up < 6, `The ride up took {up} seconds`)
 for index, mech in riders do
 	local lift = w.lifts[if index > 3 then 3 else index].platform
 	standsOn(mech, lift, `Rider {index}`)
@@ -730,7 +754,7 @@ for _, slow in { { 6, 7, 8 }, { 500, 9, 9.6 } } do
 	w.launch()
 	covered, up = ride(w, both)
 	assert(covered >= slow[2] - 1 and covered <= slow[3], `The loading screen stayed {covered} seconds`)
-	assert(up < 7.5 and w.yard:GetAttribute("LiftState") == "Raised")
+	assert(up < 6 and w.yard:GetAttribute("LiftState") == "Raised")
 end
 
 -- A mech that is still parked in its dock goes too. Justin's FIGHT button can be pressed anywhere.
@@ -777,6 +801,17 @@ ride(w, all)
 for index, mech in all do
 	standsOn(mech, w.lifts[index].platform, `Player {index} of 32`)
 end
+
+-- After the match, the ground gets put back one lift at a time as well.
+assert(w.placed == 32)
+run = coroutine.create(w.arena.reset)
+repeat
+	local before = w.placed
+	local ok, problem = coroutine.resume(run, w.yard)
+	assert(ok, problem)
+	assert(before - w.placed <= 1, "Several lifts left the arena at once")
+until coroutine.status(run) == "dead"
+assert(w.placed == 0 and w.yard:GetAttribute("LiftState") == "Ready")
 
 -- A launch that breaks sends the mechs home, so the next break can start.
 w = world(2)

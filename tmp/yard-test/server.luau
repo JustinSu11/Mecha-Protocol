@@ -41,6 +41,12 @@ if typeof(middle) ~= "Vector3" then
 	say("FAIL the hangar isn't built: run setup in Edit first")
 	return
 end
+-- Every step that stops the server for a moment.
+RunService.Heartbeat:Connect(function(step)
+	if step > 0.12 then
+		say(`SLOW server step of {math.round(step * 1000)} ms, lifts "{yard:GetAttribute("LiftState")}"`)
+	end
+end)
 local ask = Instance.new("RemoteFunction")
 ask.Name = "YardAsk"
 ask.Parent = Trial
@@ -437,7 +443,7 @@ local function match(what, name, least, place)
 	)
 	task.wait(0.5)
 	local shows = state:GetAttribute("TimeLeft")
-	check(shows == 5 or shows == 6, `{what}: the countdown shows {shows} s on the way up`)
+	check(shows == 4 or shows == 5, `{what}: the countdown shows {shows} s on the way up`)
 	onLifts(`{what}, when the screen goes away`)
 	local done, took = wait(function()
 		return yard:GetAttribute("LiftState") == "Raised"

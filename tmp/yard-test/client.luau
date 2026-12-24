@@ -128,6 +128,11 @@ local function record()
 	recording = false
 end
 
+RunService.RenderStepped:Connect(function(step)
+	if step > 0.12 then
+		print(`YARDTEST SLOW frame of {math.round(step * 1000)} ms, lifts "{yard:GetAttribute("LiftState")}"`)
+	end
+end)
 ask.OnClientInvoke = function(what, value)
 	if what == "record" then
 		task.spawn(record)
