@@ -19,6 +19,7 @@ local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local CrateScene = {}
 
 local Burst = require(script.Parent:WaitForChild("CrateBurst"))
+local CrateAction = require(script.Parent:WaitForChild("CrateAction"))
 local CrateDrop = require(script.Parent:WaitForChild("CrateDrop"))
 local FilmStage = require(script.Parent:WaitForChild("FilmStage"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
@@ -197,12 +198,18 @@ function CrateScene.play(id: string, best: string)
 	ProximityPromptService.Enabled = false
 	local part = Parts.list[best]
 	local shots, asked = CrateFilm.shots(part.grade), os.clock()
-	local worked, film = pcall(CrateDrop.build, "CrateScene", place.camera, id, best, shots)
+	local isAction = CrateAction.has(best)
+	local worked, film = pcall(function(): CrateDrop.Film
+		return if isAction
+			then CrateAction.build("CrateScene", place.camera, id, best)
+			else CrateDrop.build("CrateScene", place.camera, id, best, shots)
+	end)
 	if worked then
 		local skip, skipped = addSkip(film.gui, film.skipWords)
 		-- At least a few frames, so the crate has loaded behind the dark screen.
 		task.wait(math.max(asked + BUTTONS_GONE - os.clock(), 0.25))
-		play(place, 0, CrateFilm.length(part.grade), skipped, film.draw)
+		local ends = if isAction then CrateAction.LENGTH else CrateFilm.length(part.grade)
+		play(place, 0, ends, skipped, film.draw)
 		if GuiService.SelectedObject == skip then
 			GuiService.SelectedObject = nil
 		end

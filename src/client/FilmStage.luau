@@ -15,7 +15,7 @@ export type Stage = {
 	folder: Folder, -- everything of the stage that shows stands in here
 	at: (x: number, y: number, z: number) -> Vector3, -- a point of the stage
 	stand: (x: number, z: number, up: number?) -> Vector3, -- the same on its ground
-	sky: (name: "High" | "Night") -> (), -- High is far above the clouds, Night is over the arena
+	sky: (name: SkyName) -> (), -- High is far above the clouds, Night is over the arena
 	tune: (stops: number, moon: number) -> (), -- how much brighter the whole picture is, in stops, and the share of moonlight
 	ribs: (isShown: boolean) -> (), -- the lines of the dome
 	crater: () -> (), -- opens the crater. Until then the ground is whole
@@ -550,7 +550,10 @@ function FilmStage.prepare()
 		p.blast2,
 		p.heat,
 	}
-	for _, sky in { p.High, p.Night } do
+	for _, picture in p.Action do
+		table.insert(pictures, picture)
+	end
+	for _, sky in { p.High, p.Night, p.Dawn } do
 		for _, side in { sky.Bk, sky.Dn, sky.Ft, sky.Lf, sky.Rt, sky.Up } do
 			table.insert(pictures, side)
 		end
@@ -616,7 +619,11 @@ local function makeSky(pictures: FilmPictures.Sky): Sky
 end
 
 -- Puts the film's light on. `undo` gets what takes it back.
-local function light(undo: { () -> () }): ((name: "High" | "Night") -> (), (stops: number, moon: number) -> ())
+export type SkyName = "High" | "Night" | "Dawn"
+local function light(undo: { () -> () }): ((name: SkyName) -> (), (stops: number, moon: number) -> (), (
+	clock: number,
+	latitude: number
+) -> ())
 	local function signal(property: string): RBXScriptSignal
 		return Lighting:GetPropertyChangedSignal(property)
 	end
@@ -630,12 +637,12 @@ local function light(undo: { () -> () }): ((name: "High" | "Night") -> (), (stop
 		table.insert(undo, release)
 		return change
 	end
-	number("ClockTime", function()
+	local clockTime = number("ClockTime", function()
 		return Lighting.ClockTime
 	end, function(value)
 		Lighting.ClockTime = value
 	end, CLOCK)
-	number("GeographicLatitude", function()
+	local latitude = number("GeographicLatitude", function()
 		return Lighting.GeographicLatitude
 	end, function(value)
 		Lighting.GeographicLatitude = value
@@ -727,6 +734,7 @@ local function light(undo: { () -> () }): ((name: "High" | "Night") -> (), (stop
 	end)
 
 	local high, night = makeSky(FilmPictures.High), makeSky(FilmPictures.Night)
+	local dawn = makeSky(FilmPictures.Dawn)
 	local air = Instance.new("Atmosphere")
 	air.Name = "FilmAir"
 	air.Density, air.Offset, air.Glare, air.Haze = 0.17, 0, 0, 0
@@ -737,18 +745,31 @@ local function light(undo: { () -> () }): ((name: "High" | "Night") -> (), (stop
 	grade.Name = "FilmGrade"
 	bloom.Parent, grade.Parent = Lighting, Lighting
 	table.insert(undo, function()
-		local made: { Instance } = { high, night, air, bloom, grade }
+		local made: { Instance } = { high, night, dawn, air, bloom, grade }
 		for _, item in made do
 			item:Destroy()
 		end
 	end)
 
-	local base = 0
-	local function sky(name: "High" | "Night")
+	local base, shines = 0, MOON
+	local function sky(name: SkyName)
 		local isHigh = name == "High"
 		high.Parent = if isHigh then Lighting else nil
-		night.Parent = if isHigh then nil else Lighting
-		air.Parent = if isHigh then nil else Lighting
+		night.Parent = if name == "Night" then Lighting else nil
+		dawn.Parent = if name == "Dawn" then Lighting else nil
+		air.Parent = if name == "Night" then Lighting else nil
+		shines = MOON
+		if name == "Dawn" then
+			-- Violet in the shade and gold in the light, like the painted clouds.
+			ambient(hex("5A4F96"))
+			outdoor(hex("7C70BC"))
+			shift(hex("6A4426"))
+			base, shines = 0, 3.4
+			exposure(base)
+			bloom.Intensity, bloom.Size, bloom.Threshold = 0.5, 34, 1.3
+			grade.TintColor, grade.Contrast, grade.Saturation = Color3.new(1, 1, 1), 0.14, 0.12
+			return
+		end
 		-- High up the light is almost white, or a golden crate looks green.
 		ambient(if isHigh then hex("2A2B36") else AMBIENT)
 		outdoor(if isHigh then hex("3B3D4C") else OUTDOOR)
@@ -764,10 +785,15 @@ local function light(undo: { () -> () }): ((name: "High" | "Night") -> (), (stop
 	end
 	local function tune(stops: number, moon: number)
 		exposure(base + stops)
-		moonlight(MOON * moon)
+		moonlight(shines * moon)
 	end
-	return sky, tune
+	return sky, tune, function(clock: number, tilt: number)
+		clockTime(clock)
+		latitude(tilt)
+	end
 end
+FilmStage.light = light
+FilmStage.middle = middle
 
 -- ---------- the stage
 
@@ -828,7 +854,7 @@ function FilmStage.new(isLight: boolean): Stage
 	local worked, problem = pcall(function()
 		Lighting:SetAttribute("FilmStage", true)
 		local sky, tune = light(undo)
-		stage.sky = function(name: "High" | "Night")
+		stage.sky = function(name: SkyName)
 			if not isGone then
 				sky(name)
 			end

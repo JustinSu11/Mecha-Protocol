@@ -16,9 +16,28 @@ local function sky(name: string): Sky
 	}
 end
 
+-- For the film in which the mech uses its new part.
+local action: { [string]: string } = {
+	moon = TEST .. "moon.png",
+	cracks = TEST .. "moon-cracks.png",
+	core = TEST .. "moon-core.png",
+	chunks1 = TEST .. "moon-chunks1.png",
+	chunks2 = TEST .. "moon-chunks2.png",
+	chunks3 = TEST .. "moon-chunks3.png",
+	chunks4 = TEST .. "moon-chunks4.png",
+	speed = TEST .. "speed.png",
+	burst = TEST .. "burst.png",
+	slash = TEST .. "slash.png",
+	shock = TEST .. "shock.png",
+	beam = TEST .. "beam.png",
+	star = TEST .. "stars4.png",
+}
+
 return {
+	Action = action,
 	High = sky("high"),
 	Night = sky("night"),
+	Dawn = sky("dawn"),
 	burn = TEST .. "burn.png",
 	shield = TEST .. "shield.png",
 	gap = TEST .. "gap.png",
