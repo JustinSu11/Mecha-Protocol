@@ -66,7 +66,7 @@ local parts: { [string]: { string } } = {
 		"Worldstrider",
 	},
 	SpiderLeg = {
-		"Rake Crawler",
+		"Hull Crawler",
 		"Alley Crawler",
 		"Picket Crawler",
 		"Recon Crawler",

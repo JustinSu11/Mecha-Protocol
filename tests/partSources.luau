@@ -29,7 +29,7 @@ assert(#PartSources.missing(StarterKit.build, StarterKit.owned, 1) == 0)
 local oneLeg = table.clone(StarterKit.owned)
 oneLeg.JunkLeg = 1
 local lines = PartSources.missing(StarterKit.build, oneLeg, 99)
-assert(#lines == 1 and lines[1] == "1 x Crane Leg: 320 Scrap in the shop", lines[1])
+assert(#lines == 1 and lines[1] == "1 x Patchwork Leg: 320 Scrap in the shop", lines[1])
 -- Justin asked for a button that gets each missing part: Scrap where it is sold, else Robux, else its best crate.
 local function never(_: number): boolean
 	return false

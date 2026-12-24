@@ -3,12 +3,13 @@
 Builds every part and writes src/shared/PartEdgesLegs.luau and PartEdgesOther.luau, because Studio takes at most 200,000 letters
 in one script: for each mesh that gets painted, its longest edges that can be seen
 best from outside. The game draws each one with a stretched bar, so a new part needs no upload for this. Run it again after a
-model changes or a part is added. It takes the names of parts to look at only those, and then writes nothing.
+model changes or a part is added. It takes the names of parts to draw only those, and keeps the lines of all others.
 """
 
 import importlib
 import math
 import os
+import re
 import sys
 from multiprocessing import Pool
 
@@ -18,6 +19,8 @@ CHANNELS = ("Primary", "Secondary", "Accent")
 # The body's own shapes get their lines from src/shared/Drawing.luau, and these are no parts.
 SKIP = ("Cube", "Slope", "Frame", "Corner", "Inner", "Round", "Rod", "Elbow", "Hub", "Cone", "Point", "Pyramid")
 SKIP += ("Crate", "Rustbox", "Lockbox")
+# Guns and legs always have lines, also when their light model is made by hand.
+DRAWN = ("Leg", "Launcher", "Mortar", "Railgun", "Scattergun")
 # The most edges of one part, the shortest one in studs, and how sharp it has to be.
 MOST, SHORTEST, SHARP = 48, 1.1, math.radians(20)
 # A curve may be off by this much, and two edges side by side need this much room, both in studs.
@@ -74,10 +77,13 @@ def edges_of(name):
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     module = importlib.import_module(f"parts.{name}")
-    if hasattr(module, "light"):
+    if hasattr(module, "light") and not name.rstrip("23").endswith(DRAWN):
         # A showpiece has a scene of its own that moves, so it stays without lines.
         return name, 0, {}
     objects, _ = module.build().finish()
+    if hasattr(module, "light"):
+        # The model that every mech carries.
+        objects = module.light(objects)
     points, faces, found = [], [], []
     for made in objects:
         start = len(points)
@@ -165,17 +171,30 @@ def edges_of(name):
 
 
 def main():
-    names = sys.argv[1:]
     files = sorted(f[:-3] for f in os.listdir(os.path.join(HERE, "parts")) if f.endswith(".py") and f != "__init__.py")
-    wanted = names or [f for f in files if not f.rstrip("23").endswith(SKIP)]
-    made = []
+    files = [f for f in files if not f.rstrip("23").endswith(SKIP)]
+    made = {**read("PartEdgesLegs"), **read("PartEdgesOther")} if sys.argv[1:] else {}
     with Pool(maxtasksperchild=8) as pool:
-        for name, count, meshes in pool.imap(edges_of, wanted):
+        for name, count, meshes in pool.imap(edges_of, sys.argv[1:] or files):
             print("EDGES", name, count, {mesh: len(text) // 12 for mesh, text in meshes.items()}, flush=True)
-            made.append((name, meshes))
-    if not names:
-        write("PartEdgesLegs", [part for part in made if "Leg" in part[0]])
-        write("PartEdgesOther", [part for part in made if "Leg" not in part[0]])
+            made[name] = meshes
+    write("PartEdgesLegs", [part for part in sorted(made.items()) if "Leg" in part[0]])
+    write("PartEdgesOther", [part for part in sorted(made.items()) if "Leg" not in part[0]])
+
+
+def path_of(file):
+    return os.path.join(os.path.dirname(HERE), "src", "shared", f"{file}.luau")
+
+
+def read(file):
+    """The lines that a file has now."""
+    made = {}
+    for line in open(path_of(file)):
+        if part := re.fullmatch(r"\t(\w+) = \{\n", line):
+            meshes = made[part[1]] = {}
+        elif mesh := re.fullmatch(r'\t\t(?:\["(.+?)"\]|(\w+)) = "(.*)",\n', line):
+            meshes[mesh[1] or mesh[2]] = mesh[3].replace("\\\\", "\\")
+    return made
 
 
 def write(file, made):
@@ -195,7 +214,7 @@ def write(file, made):
                 lines.append(f'\t\t{key} = "{text}",')
             lines.append("\t},")
     lines += ["}", "", f"return {file}", ""]
-    with open(os.path.join(os.path.dirname(HERE), "src", "shared", f"{file}.luau"), "w") as out:
+    with open(path_of(file), "w") as out:
         out.write("\n".join(lines))
 
 
