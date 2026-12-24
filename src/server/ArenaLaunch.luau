@@ -11,8 +11,9 @@ local SpawnPlan = require(script.Parent.SpawnPlan)
 
 -- How high above the platform a mech's pivot can be while it stands on it, in studs. A bigger mech's can be higher.
 local HIGHEST = 147
--- Seconds the floor over a lift takes to slide open.
-local OPEN = 1.5
+-- Seconds the lid over a lift takes to slide open, and how far under the lowered platform it then waits, in studs. The floor of the
+-- shaft is a little deeper.
+local OPEN, LID_UNDER = 1.5, 15
 -- Seconds the last part of the ride takes, up into the arena. The arrivals in src/client/LookShows.luau end within it.
 local RISE = 4.5
 -- Seconds the doors of the airlocks take to shut, and the platforms to go down.
@@ -43,8 +44,8 @@ local lifts: { Lifts.Lift } = {}
 -- Where a lift can come up in the arena as it is now, or nothing while the search still runs.
 local sites: { CFrame }? = nil
 local surveys = 0
--- Seconds until the lifts are up, once a loading screen has gone away.
-local ride = 0
+-- Seconds until the lifts are up, once a loading screen has gone away. Otherwise nothing.
+local ride: number? = nil
 
 local function group(parent: Instance, name: string): Model
 	local item = parent:FindFirstChild(name)
@@ -145,7 +146,7 @@ end
 -- Seconds until the lifts are up. Nothing while a loading screen covers the way to them, because nobody knows then how long the
 -- slowest device takes, and nothing in a hangar whose platforms go down, where the ride always takes as long as the match clock says.
 function Launch.timeLeft(): number?
-	return if ride > 0 then ride else nil
+	return ride
 end
 
 -- Called only in an empty arena, after the previous roster has been returned.
@@ -212,7 +213,8 @@ local function travel(trips: { Trip }, seconds: number, move: (Trip, number) -> 
 	repeat
 		local passed = RunService.Heartbeat:Wait()
 		elapsed += passed
-		ride = math.max(ride - passed, 0)
+		local left = ride
+		ride = if left then math.max(left - passed, 0) else nil
 		local t = math.min(1, elapsed / seconds)
 		local amount = t * t * (3 - 2 * t)
 		for _, trip in trips do
@@ -360,6 +362,10 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 			trip.hatch.CFrame = home(trip.hatch) * CFrame.new((trip.hatch.Size.X + 6) * t, -5 * math.min(1, t * 5), 0)
 		end)
 		for _, trip in trips do
+			-- Beside its shaft, the lid is only just under the ground. Devices draw far ground coarser, and it showed through.
+			trip.hatch.CFrame = home(trip.hatch) - down - Vector3.yAxis * LID_UNDER
+		end
+		for _, trip in trips do
 			for _, passenger in trip.passengers do
 				-- Mech looks have an arrival of their own while the lift comes up.
 				passenger.model:SetAttribute("RisesTo", (home(trip.platform) * passenger.offset).Position)
@@ -390,7 +396,7 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 			end
 		end
 	end
-	ride = 0
+	ride = nil
 	if not ok then
 		yard:SetAttribute("LiftState", "Aborted")
 		Launch.reset(yard)

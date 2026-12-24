@@ -1,6 +1,7 @@
 --!strict
 -- Opens the ground above the player's own lift while it goes up, so they see the sky from the shaft. The ground is
--- only hidden on this player's device. Everyone else sees the lift come out of a black opening.
+-- only hidden on this player's device. Everyone else sees the lift come out of a black opening, or looks down the shaft where
+-- the ground is terrain (src/server/Lifts.luau).
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
