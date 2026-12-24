@@ -18,8 +18,8 @@ local Nearby = require(script.Parent:WaitForChild("Nearby"))
 local SmallThings = {}
 
 local TAG = "SmallThings"
--- The things of a wreck stand while the camera is this close to it, in studs, and go away this much farther out. Beyond that
--- the far backdrop shows them. Phones show fewer.
+-- The things of a wreck stand while the camera is this close to it, in studs, and go away this much farther out. Phones
+-- show fewer.
 local NEAR, PHONE_NEAR, STAYS = 3600, 1800, 400
 -- How many things one frame may put up.
 local BUILDS = 20
