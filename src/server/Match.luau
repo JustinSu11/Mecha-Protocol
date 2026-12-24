@@ -23,6 +23,7 @@ local Queue = require(script.Parent.Queue)
 local ReadyCheck = require(script.Parent.ReadyCheck)
 local Scavenging = require(script.Parent.Scavenging)
 local Squads = require(script.Parent.Squads)
+local TryDrive = require(script.Parent.TryDrive)
 local Standings = require(script.Parent.Standings)
 
 local Match = {}
@@ -230,6 +231,10 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 					if why then
 						Queue.keep(player, why)
 						return
+					end
+					-- They started a test drive after they were seated. It never goes into a match.
+					if TryDrive.stop(player) then
+						Muster.seat(player)
 					end
 					-- They got into it just before the countdown ended.
 					local mech = Docks.piloted(player)
@@ -666,11 +671,15 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 				-- `Mustering` tells their screen to save the builder and to close it and the windows.
 				local isGoing = untilLaunch <= CALL_AHEAD and Queue.isIn(player) and not Queue.refusal(player)
 				player:SetAttribute("Mustering", if isGoing then true else nil)
-				if isGoing and untilLaunch <= SEAT_AHEAD and not seating[player] and not Docks.piloted(player) then
+				local isAway = player:GetAttribute("Testing") ~= nil or TryDrive.isOn(player)
+				local isToSeat = isAway or not Docks.piloted(player)
+				if isGoing and untilLaunch <= SEAT_AHEAD and not seating[player] and isToSeat then
 					seating[player] = true
 					-- It can wait for them to get out of a seat, so each player has a thread of their own.
 					task.spawn(function()
 						guard(`Seating {player.UserId}`, function()
+							-- A test drive or a tried part never goes into a match.
+							TryDrive.stop(player)
 							Muster.seat(player)
 						end)
 						seating[player] = nil
@@ -680,7 +689,9 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 				player:SetAttribute("AirlockTaken", if shutOut[player] then true else nil)
 				player:SetAttribute("Squadmates", Squads.mates(player))
 				local mech = Docks.piloted(player)
-				player:SetAttribute("PowerLimit", if mech and isTooStrong(mech, limit) then limit else nil)
+				-- The Power limit doesn't matter while they only try a part in the yard.
+				local isOver = mech and not TryDrive.isOn(player) and isTooStrong(mech, limit)
+				player:SetAttribute("PowerLimit", if isOver then limit else nil)
 			end)
 		end
 	end

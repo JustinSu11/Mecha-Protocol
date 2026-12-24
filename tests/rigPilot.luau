@@ -37,6 +37,7 @@ local player: any = {
 		return nil
 	end,
 	CharacterAdded = { Connect = function() end },
+	SetAttribute = function() end,
 }
 
 -- A thing that takes any call and gives nothing back.

@@ -144,6 +144,7 @@ local world = StandIns.server({
 		end,
 	},
 	["server/Tracking"] = StandIns.silent(),
+	["server/TryDrive"] = watched("TryDrive", { forget = function() end }, { stop = { true } }),
 	["server/Weapons"] = watched("Weapons", { onPunch = function() end, onSpill = function() end }, { fire = { {} } }),
 })
 
@@ -423,7 +424,9 @@ local REAL: { [string]: { any } } = {
 	Stats = { "here" },
 	Tablet = { "board" },
 	Thrust = { true },
+	TestDrive = { true },
 	TradePart = { "buy", "JunkCannon" },
+	TryPart = { "SalvageCannon" },
 	Watch = { 1 },
 	WearLook = { "" },
 	WearTitle = { "" },

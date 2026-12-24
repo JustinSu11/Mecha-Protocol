@@ -137,6 +137,18 @@ It is one shared, round place in the middle of the hangar, where everyone waits 
 - **Nobody flies out.** Justin asked twice on 2026-12-24 how flying mechs are kept in. The same see-through forcefield as over the arena closes the yard about 1,600 studs up. Mechs, blinks and shots stop at it, and the server puts a mech back that gets past it (Claude's answer to him, with Claude's numbers).
 - The map turns the yard on with the number attributes `YardRadius` and `YardHeight` on `SoloYard.HangarRing`. Its middle is the Vector3 attribute `HangarMiddle` on `SoloYard`, a point on the floor, or else the model's pivot. Without the two numbers there is no yard. Each target is marked by one anchored, invisible part in `SoloYard.HangarRing.YardTargets`: the target stands on the floor below the part's middle, facing the way the part looks. Without the folder there are no targets.
 
+#### Test drive and trying a part
+
+Justin approved both on 2026-12-24: "TEST in the builder: one press and you drive your build in the yard, with targets. BACK TO BUILD returns you to the same spot." and "TRY IT on a part's page puts it on your own mech for a minute in the yard." The buttons are still to be designed. The server side and the rules are in, and what follows is Claude's choice:
+
+- **TEST** saves the build as the builder's save does, then puts the player into their mech and the mech on a free spot near the practice targets, facing them. BACK TO BUILD docks the mech, stands the pilot at their rig and opens the builder with the same build, camera and tool.
+- **A build that isn't fit to leave the dock is refused** with the reason. So is anyone in a match or in their first fight. On a map without a yard it says "Practice opens with the new hangar".
+- **TRY IT** works for parts that the store or a Robux page sells. The part takes the place of one of the same type, size and mount, and every copy of that part on the mech, so a pair of legs stays a pair. With several such parts, the one there is most of goes. A mech with none says "Your mech has nothing this can replace".
+- **The minute starts when the mech stands in the yard.** After it, the mech is back in its dock with the player's own build. Leaving the mech ends it early.
+- **Nothing is owned or saved by trying.** Selling, fusing and saving see only what the player has.
+- **Neither one signs up for a match.** Whoever queues with FIGHT while on one is taken out of it just before the match starts and goes in with their own mech. A mech with a tried part can never go into a match (Claude's choice).
+- **The bracket's Power limit doesn't matter** for a tried part. There is no pressure wording and no timer sound.
+
 ### Match cycle
 
 | Phase  | Length | What happens |
@@ -170,6 +182,7 @@ Justin's words, 2026-12-24 at 11:30 UTC: "No animation then just take the player
 - **Nothing they build is lost.** Changes are saved as usual. A build that can't be saved as it is, such as one with loose parts or one that isn't ready, is not saved: they fight in the mech they saved last, and the changes wait in the builder for their next visit (until they leave the game).
 - **Whoever isn't in a mech at the launch,** such as a pilot who is dead just then, stays queued for the next match and is told why.
 - A mech that isn't queued stays where it is, and so do pilots on foot.
+- **Queueing during a [test drive or a trial](#test-drive-and-trying-a-part) is allowed.** It ends before they are seated, so that mech never goes into a match (Claude's choice).
 
 **Entering the arena**
 

@@ -70,11 +70,15 @@ export type Stage = {
 	look: (on: boolean) -> (),
 	center: () -> (),
 	frame: (free: BuilderLayout.Rect) -> (),
+	save: () -> View,
+	restore: (view: View) -> (),
 	destroy: () -> (),
 }
 
 -- A placed part on the stage. `tried` is whether it was offered an aura when it was made.
 type Placed = { block: BasePart, tried: boolean, hasAura: boolean }
+-- Where the camera is, to come back to it. `eye` is set while it looks through the crosshair.
+export type View = { yaw: number, pitch: number, distance: number, focus: Vector3, eye: Vector3? }
 
 -- `turn` is which way it was turned when it was made.
 type Shown = {
@@ -619,6 +623,16 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 		local before = fitting(view)
 		room = free
 		distance = within(distance * fitting(seen()) / before)
+		aim()
+	end
+
+	function stage.save(): View
+		return { yaw = yaw, pitch = pitch, distance = distance, focus = focus, eye = eye }
+	end
+
+	function stage.restore(saved: View)
+		yaw, pitch, distance, focus, eye = saved.yaw, saved.pitch, saved.distance, saved.focus, saved.eye
+		follows = false
 		aim()
 	end
 

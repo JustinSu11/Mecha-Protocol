@@ -48,6 +48,7 @@ end
 
 local builds = 0
 local player: any = { UserId = 1, DisplayName = "Pilot1", CharacterAdded = signal, GetAttribute = function() end }
+player.SetAttribute = function() end
 local function server(path: string, modules: { [string]: any }, services: { [string]: any }, made: (string) -> any): any
 	local names: { [string]: string } = {}
 	for name in modules do

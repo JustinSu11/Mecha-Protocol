@@ -4,6 +4,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
 local Visits = require(ReplicatedStorage.Shared.Visits)
 local DockPlan = require(ReplicatedStorage.Shared.DockPlan)
 local Looks = require(ReplicatedStorage.Shared.Looks)
@@ -118,8 +119,8 @@ function Docks.setInRig(pilot: Model, inRig: boolean)
 	end
 end
 
--- Puts a new mech from the player's saved build in their dock.
-local function stand(player: Player, bay: Bay)
+-- Puts a new mech from the player's saved build in their dock, or from `instead`, which isn't saved.
+local function stand(player: Player, bay: Bay, instead: BuildRules.Build?)
 	clear(bay)
 	-- This can take a moment. The player can be gone by then, or be in a mech from a faster call.
 	local squad = Squads.of(player)
@@ -131,7 +132,7 @@ local function stand(player: Player, bay: Bay)
 	if not save then
 		return
 	end
-	local build = save.builds[save.selected]
+	local build = instead or save.builds[save.selected]
 	local look = Looks.worn(save.extras)
 	if look then
 		build = Looks.painted(build, look)
@@ -190,13 +191,17 @@ function Docks.isOutOfMatch(player: Player): boolean
 	return Docks.isDocked(player) or (mech ~= nil and mech:GetAttribute("InMatch") ~= true)
 end
 
--- Ends piloting and puts a full-health mech in the dock.
-function Docks.dock(player: Player)
+-- Ends piloting and puts a full-health mech in the dock. `instead` is a build to stand there in place of the saved one.
+function Docks.dock(player: Player, instead: BuildRules.Build?)
 	local bay = bays[player]
 	if not bay then
 		return
 	end
 	bay.piloting = false
+	-- A test drive or a tried part is over once the mech is docked again. See TryDrive.
+	player:SetAttribute("Testing", nil)
+	player:SetAttribute("Trying", nil)
+	player:SetAttribute("TryEndsAt", nil)
 	local body = bodyOf(player.Character)
 	if body then
 		body.Anchored = false
@@ -207,7 +212,7 @@ function Docks.dock(player: Player)
 	player.ReplicationFocus = nil
 	bay.pilotPrompt.Enabled = true
 	bay.buildPrompt.Enabled = true
-	stand(player, bay)
+	stand(player, bay, instead)
 	-- Also after a match or a death, or someone who quits in the hangar looks like they quit in the match.
 	Funnels.went(player, "Hangar")
 end

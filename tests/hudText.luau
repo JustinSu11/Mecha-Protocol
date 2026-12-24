@@ -60,6 +60,7 @@ local function inYard(isReady: boolean, powerLimit: number, players: number?, pr
 		alive = 0,
 		isReady = isReady,
 		hasYard = true,
+		testing = testing,
 		powerLimit = powerLimit,
 		problem = problem,
 		mates = "",
@@ -85,6 +86,10 @@ assert(
 )
 assert(string.find(said(inYard(false, 2500)), "Take parts off: 2,500 Power at most", 1, true))
 assert(string.find(said(inYard(true, 0, 1, "Your mech isn't ready")), "Your mech isn't ready", 1, true))
+-- Someone on a test drive may queue, and reads that the drive ends when the match starts.
+local driving = inYard(true, 0)
+driving.testing = true
+assert(string.find(said(driving), "test drive ends when your match starts", 1, true), said(driving))
 -- With nobody queued there is no clock to read.
 local nobody = said(inYard(false, 0, 0))
 assert(HudText.firstLine(nobody) == "No match starting yet" and not string.find(nobody, "players", 1, true), nobody)

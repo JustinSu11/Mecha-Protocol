@@ -117,6 +117,19 @@ function Builder.showClock(text: string): boolean
 	return write ~= nil
 end
 
+-- What a test drive comes back to: the tool, the part in hand and the camera.
+export type Visit = {
+	tool: BuilderUi.Tool,
+	picked: string?,
+	turn: number,
+	block: string,
+	drawer: BuilderLayout.Drawer?,
+	view: BuilderStage.View,
+}
+
+-- Set while the builder is open. See Builder.leaveFor.
+local leaveForOpen: ((go: () -> string?) -> Visit?)? = nil
+
 type Remotes = { load: RemoteFunction, save: RemoteFunction, saveSchemes: RemoteFunction }
 -- A mouse button or a finger held down. A finger is told apart from the others by its own input.
 type Press = { kind: Enum.UserInputType, input: InputObject, travel: number, last: Vector2, isDrag: boolean }
@@ -186,7 +199,15 @@ local function sameSnap(a: BuildEdit.Snap?, b: BuildEdit.Snap?): boolean
 end
 
 -- `inHand` is the part it starts with, such as one that just came out of a crate. With `painting`, the paints are out.
-local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: string?, painting: boolean?)
+-- With a `visit`, it comes back to how that one was left.
+local function open(
+	gui: ScreenGui,
+	remotes: Remotes,
+	closed: () -> (),
+	inHand: string?,
+	painting: boolean?,
+	visit: Visit?
+)
 	local camera = workspace.CurrentCamera
 	local ok, rawOwned, rawBuild, rawSchemes = pcall(function()
 		return remotes.load:InvokeServer()
@@ -809,6 +830,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 			return
 		end
 		isOpen = false
+		leaveForOpen = nil
 		UiSounds.play("Close")
 		Tablet.close()
 		ContextActionService:UnbindAction("BuilderPointer")
@@ -905,6 +927,35 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 			{ text = "LEAVE WITHOUT SAVING", look = "Danger", run = leave },
 			{ text = "KEEP BUILDING", look = "Plain", run = function() end },
 		})
+	end
+
+	leaveForOpen = function(go: () -> string?): Visit?
+		if saving or screen.asking() then
+			return nil
+		end
+		local alone = looseText()
+		if alone then
+			say(`{alone}. Join them again or take them off first.`, true)
+			return nil
+		end
+		if build ~= saved and not save() then
+			return nil
+		end
+		local left: Visit = {
+			tool = tool,
+			picked = picked,
+			turn = turn,
+			block = block,
+			drawer = drawer,
+			view = stage.save(),
+		}
+		local problem = go()
+		if problem then
+			say(problem, true)
+			return nil
+		end
+		leave()
+		return left
 	end
 
 	-- Brings out what a copied build still needs. The numbers come out too, which frees the mouse.
@@ -1358,6 +1409,14 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 		setTool("Paint")
 	end
 	stage.center()
+	if visit then
+		tool, picked, turn, block, drawer = visit.tool, visit.picked, visit.turn, visit.block, visit.drawer
+		arrange()
+		refresh()
+		stage.restore(visit.view)
+		-- The player may have changed what they play with meanwhile.
+		stage.look(looking)
+	end
 	-- The call may have come while the build was loading.
 	task.spawn(muster)
 end
@@ -1371,6 +1430,13 @@ function Builder.putAway(isUnsaved: () -> boolean, isLoose: boolean, save: () ->
 	if isUnsaved() then
 		keep()
 	end
+end
+
+-- Saves the open build, asks `go` to take the player away and closes the builder. Returns what to come back to, or
+-- nothing if it stays open: the builder isn't open, the build wasn't saved, or `go` returned why not.
+function Builder.leaveFor(go: () -> string?): Visit?
+	local run = leaveForOpen
+	return if run then run(go) else nil
 end
 
 -- Why the builder can't open right now, or nothing. Only a mech in its dock can be changed, so nothing built from the
@@ -1389,11 +1455,11 @@ end
 
 -- Opens the builder without the prompt at the rig, such as from the shop. Does nothing before it has started.
 -- `inHand` is the part to start with, and with `painting` the paints are out.
-local openNow: ((inHand: string?, painting: boolean?) -> ())? = nil
-function Builder.open(inHand: string?, painting: boolean?)
+local openNow: ((inHand: string?, painting: boolean?, visit: Visit?) -> ())? = nil
+function Builder.open(inHand: string?, painting: boolean?, visit: Visit?)
 	local start = openNow
 	if start then
-		start(inHand, painting)
+		start(inHand, painting, visit)
 	end
 end
 
@@ -1411,7 +1477,7 @@ function Builder.start()
 	gui.ResetOnSpawn = false
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-	openNow = function(inHand: string?, painting: boolean?)
+	openNow = function(inHand: string?, painting: boolean?, visit: Visit?)
 		-- Prompts are off while the builder is open, so it never opens twice.
 		if not ProximityPromptService.Enabled or Builder.refusal() then
 			return
@@ -1421,7 +1487,7 @@ function Builder.start()
 		UiSounds.play("Open")
 		open(gui, remotes, function()
 			ProximityPromptService.Enabled = true
-		end, inHand, painting)
+		end, inHand, painting, visit)
 	end
 	ProximityPromptService.PromptTriggered:Connect(function(prompt)
 		local start = openNow

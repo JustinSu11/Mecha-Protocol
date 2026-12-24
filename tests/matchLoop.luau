@@ -216,6 +216,11 @@ modules.PlayerData = {
 		return {}
 	end,
 }
+modules.TryDrive = {
+	isOn = function(player: any)
+		return player:GetAttribute("Trying") ~= nil
+	end,
+}
 modules.Squads = {
 	of = function(player)
 		return player.UserId
