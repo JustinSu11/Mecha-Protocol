@@ -227,9 +227,7 @@ function LoadingScreen.start()
 		end
 	end
 
-	-- Who was queued and how many bots would come, as the break last said. By the time the lifts load, the server has
-	-- emptied the queue.
-	local queued: { [Player]: boolean } = {}
+	-- How many bots would come, as the break last said.
 	local bots = 0
 
 	local function going(): { Pilot }
@@ -241,10 +239,10 @@ function LoadingScreen.start()
 		local found: { Pilot } = {}
 		for _, other in Players:GetPlayers() do
 			local mech = mechs:FindFirstChild(tostring(other.UserId))
-			-- Another player's mech may not have arrived on this device, so those who were queued count too.
+			-- Another player's mech may not be on this device, so the server says on the player who goes up.
 			local isIn = other == player
 				or (mech ~= nil and mech:GetAttribute("InMatch") == true)
-				or (queued[other] == true and other:GetAttribute("Ready") ~= true)
+				or other:GetAttribute("Riding") == true
 			if isIn then
 				local xp = other:GetAttribute("XP")
 				local title = other:GetAttribute("Title")
@@ -374,10 +372,6 @@ function LoadingScreen.start()
 	RunService.PreRender:Connect(function()
 		local now = os.clock()
 		if state:GetAttribute("Phase") == "Break" then
-			table.clear(queued)
-			for _, other in Players:GetPlayers() do
-				queued[other] = other:GetAttribute("Ready") == true or nil
-			end
 			local said = state:GetAttribute("Bots")
 			bots = if type(said) == "number" then said else 0
 		end
