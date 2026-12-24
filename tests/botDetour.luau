@@ -81,6 +81,9 @@ local environment: { [string]: any } = {
 				NextNumber = function()
 					return 0
 				end,
+				NextInteger = function(_, low)
+					return low
+				end,
 			}
 		end,
 	},
@@ -376,7 +379,8 @@ for _, steer in { "strafe", "car", "tank" } do
 	mech.Parent, mech.PrimaryPart = nil, nil
 end
 
--- Out of a very long dead end it backs so far that the look back to its enemy gets too long for one shape cast.
+-- Out of a very long dead end it doesn't back all the way in one go. In a match on 2026-12-24 a bot backed about 2,000
+-- studs along the edge of the arena, away from everyone. After 300 studs it tries something else first.
 walls = {
 	{ at = Vector3.new(0, 0, -45), size = Vector3.new(130, 0, 10) },
 	{ at = Vector3.new(-50, 0, 960), size = Vector3.new(10, 0, 2000) },
@@ -387,17 +391,23 @@ local enemy = newMech("strafe", Vector3.new(0, 0, -350), Vector3.new(0, 0, 1))
 Bots.add(mech, { miss = 0, reaction = 0, repairsBelow = 0 }, function()
 	return { mech, enemy }
 end)
+local backed, farthest = 0, 0
 for _ = 1, 40 / FRAME do
+	local before = mech.PrimaryPart.Position.Z
 	run(mech)
+	local gone = mech.PrimaryPart.Position.Z - before
+	backed = if gone > 0 then backed + gone else 0
+	farthest = math.max(farthest, backed)
 end
-assert(mech.PrimaryPart.Position.Z > 1024, "The bot didn't back far enough out of the dead end for this test")
+assert(farthest > 100, "The bot never backed out of the dead end")
+assert(farthest < 400, `The bot backed {farthest // 1} studs in one go`)
 
 -- The new arena's ridges are up to 2,000 studs long, and no bot sees where one ends. It measures the arena first, and
 -- then goes straight to the closer end instead of feeling its way along the rock. The way is about 1,800 studs.
 walls = { { at = Vector3.new(300, 0, -300), size = Vector3.new(2000, 0, 250) } }
 -- Every map of the rotation stands at a place of its own, so the arena says where its middle is. Without that it is the
--- middle of the yard.
-local function survey(yard, middle)
+-- middle of the yard. The next arena is 16,000 studs across, so its squares are wider.
+local function survey(yard, middle, apothem)
 	local arena = {
 		IsDescendantOf = ground.IsDescendantOf,
 		GetAttribute = function(_, name)
@@ -409,15 +419,20 @@ local function survey(yard, middle)
 			return if name == "Arena" then arena else ground
 		end,
 		GetAttribute = function()
-			return 2000
+			return apothem
 		end,
 		GetPivot = function()
 			return CFrame.new(yard)
 		end,
 	})
 end
-for _, place in { { yard = Vector3.zero }, { yard = Vector3.new(-16200, 0, 0), middle = Vector3.zero } } do
-	survey(place.yard, place.middle)
+for _, place in
+	{
+		{ yard = Vector3.zero, apothem = 2000 },
+		{ yard = Vector3.new(-16200, 0, 0), middle = Vector3.zero, apothem = 8000 },
+	}
+do
+	survey(place.yard, place.middle, place.apothem)
 	for _, steer in { "strafe", "car", "tank" } do
 		chase(steer, Vector3.zero, Vector3.new(0, 0, -600), "never got around a ridge of 2,000 studs")
 	end
@@ -447,7 +462,11 @@ environment.workspace.Raycast = function(_, from, way)
 	return nil
 end
 -- How far a Junk-Grade Bucket of Bolts and Scrapshot reach, from the table of weapon numbers in DESIGN.
-local GUNS = { car = { id = "JunkScattergun", reach = 750 }, tank = { id = "JunkCannon", reach = 2260 } }
+local GUNS = {
+	car = { id = "JunkScattergun", reach = 750 },
+	tank = { id = "JunkCannon", reach = 2260 },
+	strafe = { id = "JunkCannon", reach = 2260 },
+}
 local function duel(steer: string, enemyAt)
 	local gunned = newMech(steer, Vector3.zero, Vector3.new(0, 0, -1))
 	local blocks = {
@@ -470,7 +489,7 @@ local function duel(steer: string, enemyAt)
 end
 -- The ridge is gone, so the bots measure again. Else they still walk around it, and now and then don't get there in time.
 walls = {}
-survey(Vector3.zero)
+survey(Vector3.zero, nil, 2000)
 for _, steer in { "car", "tank" } do
 	for _, start in { 200, 700, 1500 } do
 		local gunned, enemy = duel(steer, Vector3.new(0, 0, -start))
@@ -505,21 +524,40 @@ for _, steer in { "car", "tank" } do
 	end
 end
 
--- A wall right behind it, with its enemy close in front: it backs into the wall and has to find another way to move.
-for _, steer in { "car", "tank" } do
-	walls = { { at = Vector3.new(0, 0, WIDE + 10), size = Vector3.new(2000, 0, 10) } }
-	local gunned = duel(steer, Vector3.new(0, 0, -120))
+-- The longest that a bot doesn't get `studs` away in 40 seconds of a fight, in seconds.
+local function longestStay(steer: string, enemyAt, studs: number): number
+	local gunned = duel(steer, enemyAt)
 	local from, still, longest = Vector3.zero, 0, 0
 	for _ = 1, 40 / FRAME do
 		run(gunned)
 		still += FRAME
-		if (gunned.PrimaryPart.Position - from).Magnitude > 8 then
+		if (gunned.PrimaryPart.Position - from).Magnitude > studs then
 			from, still = gunned.PrimaryPart.Position, 0
 		end
 		longest = math.max(longest, still)
 	end
-	assert(longest < 4, `A {steer} bot with a wall behind it stood still for {longest // 1} seconds`)
 	gunned.Parent, gunned.PrimaryPart = nil, nil
+	return longest
+end
+-- A wall right behind it, with its enemy close in front: it backs into the wall and has to find another way to move.
+for _, steer in { "car", "tank" } do
+	walls = { { at = Vector3.new(0, 0, WIDE + 10), size = Vector3.new(2000, 0, 10) } }
+	local longest = longestStay(steer, Vector3.new(0, 0, -120), 8)
+	assert(longest < 4, `A {steer} bot with a wall behind it stood still for {longest // 1} seconds`)
+end
+-- Wrecks behind it and on both sides, and its enemy far off in front. In a match on 2026-12-24 a bot on legs stepped to the
+-- side and back between them for 28 seconds, although the way ahead was free. Once it has room to turn, and once it only
+-- just fits.
+for _, gap in { 7, 3 } do
+	for _, steer in { "strafe", "car", "tank" } do
+		walls = {
+			{ at = Vector3.new(0, 0, WIDE + 8), size = Vector3.new(130, 0, 10) },
+			{ at = Vector3.new(-WIDE - gap - 5, 0, 0), size = Vector3.new(10, 0, 100) },
+			{ at = Vector3.new(WIDE + gap + 5, 0, 0), size = Vector3.new(10, 0, 100) },
+		}
+		local longest = longestStay(steer, Vector3.new(0, 0, -1200), 40)
+		assert(longest < 10, `A {steer} bot between three wrecks stood still for {longest // 1} seconds`)
+	end
 end
 
 -- Two bots that hunt each other around a wreck have to find each other and fight ("Bots walk up to enemies, circle and
@@ -548,10 +586,24 @@ pick.suited, pick.step = pick.ids, function()
 end
 Bots = loadServer("Bots")
 local FIGHT = 40
+-- A bot decides ten times a second. With this many frames that is exactly every second one.
+FRAME = 1 / 20
+-- Both choose their way by chance, so one fight says little, and every change to the bots brings other luck. The limits are
+-- halfway between bots that always went the same way around (nobody shot for 30 seconds in 46% of 200 fights on legs and
+-- 53% on tracks, and they shot 44% and 40% of the time) and those of 2026-12-24 (4% and 15%, 66% and 60%). When ten fights
+-- miss them it plays more, up to 60. By those numbers, bots as good as these fail once in 1,000 runs.
+local ROUND, MOST = 10, 60
+local SILENT, FIRING = 0.35, 0.49
 for _, steer in { "strafe", "tank" } do
 	local firing, fights, silent = 0, 0, 0
-	for _, wreck in { Vector3.new(60, 0, 60), Vector3.new(150, 0, 150) } do
-		for seed = 1, 5 do
+	local function isFine(): boolean
+		return silent <= fights * SILENT and firing / fights / FIGHT >= FIRING
+	end
+	for seed = 1, MOST / 2 do
+		if fights > 0 and fights % ROUND == 0 and isFine() then
+			break
+		end
+		for _, wreck in { Vector3.new(60, 0, 60), Vector3.new(150, 0, 150) } do
 			math.randomseed(seed)
 			local half = wreck.X // 2
 			walls = { { at = Vector3.new(math.random(-half, half), 0, 0), size = wreck } }
@@ -601,12 +653,8 @@ for _, steer in { "strafe", "tank" } do
 			end
 		end
 	end
-	-- Both choose their way by chance, and Lune goes through the two bots in any order, so a run differs a little from the
-	-- next. The limits are halfway between two measurements on 2026-12-24: bots that always went the same way around were
-	-- silent in 5 or 6 of 10 fights and shot 29 to 33% of the time, today's in 1 or 2 fights and 51 to 59% of the time.
-	assert(silent <= fights * 0.35, `In {silent} of {fights} fights of {steer} bots nobody shot for 30 seconds`)
-	local share = firing / fights / FIGHT
-	assert(share >= 0.42, `{steer} bots around a wreck shot only {share * 100 // 1}% of the time`)
+	local share = `{firing / fights / FIGHT * 100 // 1}% of the time`
+	assert(isFine(), `{steer} bots around a wreck: nobody shot in {silent} of {fights} fights, and they shot {share}`)
 end
 
 print("ok: bots on wheels, tracks and legs get around a wall, in the hangar and in a fight, and vehicles keep moving")
