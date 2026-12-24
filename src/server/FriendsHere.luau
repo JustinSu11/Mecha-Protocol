@@ -9,6 +9,8 @@ local FriendsHere = {}
 
 -- The friends of each player on this server, both ways round.
 local friendsOf: { [Player]: { [Player]: boolean } } = {}
+-- The user IDs that Roblox named as each player's friends.
+local idsOf: { [Player]: { [number]: boolean } } = {}
 
 local function show(player: Player)
 	local count = 0
@@ -47,6 +49,7 @@ local function add(player: Player)
 	if not own then
 		return
 	end
+	idsOf[player] = ids
 	for other, theirs in friendsOf do
 		if ids[other.UserId] then
 			own[other], theirs[player] = true, true
@@ -54,6 +57,15 @@ local function add(player: Player)
 		end
 	end
 	show(player)
+end
+
+-- Whether two players here are Roblox friends, as far as it is known yet. It never waits for Roblox: until it has
+-- answered for one of them, what it said about the other one counts.
+function FriendsHere.are(a: Player, b: Player): boolean
+	local own, ofA, ofB = friendsOf[a], idsOf[a], idsOf[b]
+	return (own ~= nil and own[b] == true)
+		or (ofA ~= nil and ofA[b.UserId] == true)
+		or (ofB ~= nil and ofB[a.UserId] == true)
 end
 
 -- How many of the player's friends are here.
@@ -68,7 +80,7 @@ function FriendsHere.start()
 		task.spawn(add, player)
 	end
 	Players.PlayerRemoving:Connect(function(player)
-		friendsOf[player] = nil
+		friendsOf[player], idsOf[player] = nil, nil
 		for other, theirs in friendsOf do
 			if theirs[player] then
 				theirs[player] = nil
