@@ -40,6 +40,8 @@ local spots = TouchLayout.spots(small)
 assert(spots.Ability.y == -70 and spots.Boost.y == -6 and spots.Repair.y == 58)
 assert(spots.Emote, "The Emote button has no place, so Roblox may put it on Jump")
 assert(spots.Skate.y == -6)
+-- Spot is right beside Boost, as in docs/screens/robocraft/tags.jpg.
+assert(spots.Spot.y == spots.Boost.y and spots.Spot.x + SIZE + 16 == spots.Boost.x)
 -- The design draws Fire at 84 pixels, and Justin approved it on 2026-12-21. A playtest found it at 48, like the rest.
 assert(spots.Fire.size == 84 and spots.Boost.size == 48)
 for _, screen in { { 685, 280 }, { 750, 323 }, { 844, 390 }, { 390, 760 } } do
@@ -51,6 +53,10 @@ end
 
 -- From the narrowest frame seen on an upright phone to a wide one, with each size and place that Roblox gives Jump.
 for width = 100, 400, 5 do
+	-- Roblox's stick takes the left 40% of the screen, and its frame for buttons starts at 70%.
+	local screen = width / 0.3
+	local spot = TouchLayout.spots({ width = width, top = -200, bottom = 140 }).Spot
+	assert(0.7 * screen + spot.x >= 0.4 * screen, `Spot is under the stick on a screen {screen} wide`)
 	for height = 280, 900, 20 do
 		local top = 140 - height
 		check({ width = width, top = top, bottom = 140 }, 0, `{width} by {height} without Jump`)
@@ -91,3 +97,31 @@ for width = 480, 1400, 20 do
 	end
 end
 print("ok: the pilot's buttons stay on screen, apart and clear of Jump")
+
+-- The Power bar is 300 pixels wide in the middle of a touch screen and 68 high. On an upright phone the thumbstick lay
+-- over "100%" and Jump over "explodes at 25%" (seen in Studio on 2026-12-24), so it has to keep clear of both.
+local BAR_WIDE, BAR_HIGH, EDGE = 300, 68, 20
+for _, screen in { { 402, 778 }, { 360, 740 }, { 360, 640 }, { 750, 381 }, { 640, 360 }, { 600, 960 }, { 820, 1180 } } do
+	local width, height = screen[1], screen[2]
+	local label = `{width} by {height}`
+	local jump, side, up = 70, 95, 90
+	if math.min(width, height) > 500 then
+		jump, side, up = 120, 170, 210
+	end
+	local bottom = height - TouchLayout.middleUp(width, height, BAR_WIDE, EDGE)
+	local right = (width + BAR_WIDE) / 2
+	-- The thumbstick takes the same room at the left, so one side stands for both.
+	assert(right <= width - side or bottom <= height - up, `The Power bar runs under Jump on {label}`)
+	assert(bottom <= height - EDGE and bottom - BAR_HIGH >= height / 2, `The Power bar isn't at the bottom on {label}`)
+	if right <= width - side - 8 then
+		assert(bottom == height - EDGE, `The Power bar leaves the edge without a need on {label}`)
+	end
+	local left, top = width * 0.7, height / 2
+	local at = { x = width - side - left, y = height - up - top, size = jump }
+	local spots = TouchLayout.spots({ width = width - left, top = -top, bottom = height - top, jump = at })
+	for _, name in { "Boost", "Repair", "Fire", "Sink" } do
+		local spot = spots[name]
+		local apart = left + spot.x >= right or top + spot.y + spot.size <= bottom - BAR_HIGH
+		assert(apart, `The Power bar covers {name} on {label}`)
+	end
+end

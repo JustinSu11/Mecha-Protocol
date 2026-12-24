@@ -1,6 +1,6 @@
 --!strict
 -- Shows where the player's guns aim: four pale ticks around a dot when at least one can reach it, and a red cross
--- when none can.
+-- when none can, also once every gun has broken off.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -22,7 +22,7 @@ local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local Crosshair = {}
 
 -- In pixels: how big the whole mark is, how long and thick its ticks are, and the gap they leave around the dot.
-local SIZE, TICK, THICK, GAP = 34, 9, 2, 5
+local SIZE, TICK, THICK, GAP = 38, 9, 2, 7
 -- Seconds the ticks take to slide out when a railgun leaves the ground, and back when it lands.
 local EASE = 0.15
 -- How often it looks whether the mech is off the ground, in seconds.
@@ -55,7 +55,7 @@ local ENERGY_COLOR = Color3.fromHex("#2ee6c4")
 local BLINK = 0.25
 -- How thick an arc is in pixels, and the shares of the ring's radius it is cut to: where it starts, seen from the
 -- middle, and half its height.
-local ARC, ARC_FROM, ARC_HALF = 4, 0.65, 0.72
+local ARC, ARC_FROM, ARC_HALF = 6, 0.65, 0.72
 
 type Meter = { set: (radius: number, share: number, color: Color3) -> () }
 
@@ -174,8 +174,10 @@ function Crosshair.start()
 	}
 	bar(cross, THICK + 1, SIZE - 8, Ui.colors.bad).Rotation = 45
 	bar(cross, THICK + 1, SIZE - 8, Ui.colors.bad).Rotation = -45
-	local meters = { meter(mark, -1), meter(mark, 1) }
-	local percent = Ui.label(mark, "", 13, Ui.fonts.number)
+	-- The energy, which means nothing without a gun.
+	local readout = group(mark)
+	local meters = { meter(readout, -1), meter(readout, 1) }
+	local percent = Ui.label(readout, "", 13, Ui.fonts.number)
 	percent.AnchorPoint = Vector2.new(0, 0.5)
 	percent.Size = UDim2.fromOffset(44, 16)
 	percent.TextXAlignment = Enum.TextXAlignment.Left
@@ -199,7 +201,11 @@ function Crosshair.start()
 			return
 		end
 		local armed, reaches = check(mech, target)
-		mark.Visible = armed
+		-- With every gun shot off, the cross stays, so the pilot still sees where they look.
+		local guns = Carried.of(mech)
+		local isDisarmed = #guns.carried == 0 and WeaponPick.hasGun(guns.all)
+		mark.Visible = armed or isDisarmed
+		readout.Visible = not isDisarmed
 		local at = TvScale.at(spot)
 		mark.Position = UDim2.fromOffset(at.X, at.Y)
 		ticks.Visible = reaches
@@ -244,8 +250,7 @@ function Crosshair.start()
 		local y = ScreenFit.offset(at.Y - 8, radius * ARC_HALF - 8, 16, screen.Y, 4)
 		percent.Position = UDim2.new(0.5, x, 0.5, y)
 		percent.Text = `{math.floor(energy / Energy.FULL * 100)}%`
-		-- White like the other small texts over the arena. Only the red that blinks when energy runs short colors it.
-		percent.TextColor3 = if color == ENERGY_COLOR then Ui.colors.bone else color
+		percent.TextColor3 = color
 	end)
 end
 

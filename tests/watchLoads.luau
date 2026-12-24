@@ -107,6 +107,7 @@ local services: { [string]: any } = {
 		GetPlayerFromCharacter = function()
 			return player
 		end,
+		GetPlayerByUserId = function() end,
 		PlayerRemoving = { Connect = function() end },
 	},
 	ReplicatedStorage = { FindFirstChild = function() end },
@@ -118,6 +119,13 @@ local modules: { [string]: any } = {
 		end,
 		bringHome = function() end,
 	},
+	-- Nobody in the fight is a squadmate or a friend. Whom one sees first is in tests/downtime.luau.
+	FriendsHere = {
+		are = function()
+			return false
+		end,
+	},
+	Squads = { of = function() end },
 	WatchList = require("../src/server/WatchList"),
 }
 local Spectators: any = luau.load(fs.readFile("src/server/Spectators.luau"), {
@@ -127,7 +135,9 @@ local Spectators: any = luau.load(fs.readFile("src/server/Spectators.luau"), {
 				return services[name]
 			end,
 		},
-		script = { Parent = { Docks = "Docks", WatchList = "WatchList" } },
+		script = {
+			Parent = { Docks = "Docks", FriendsHere = "FriendsHere", Squads = "Squads", WatchList = "WatchList" },
+		},
 		require = function(name: string)
 			return modules[name]
 		end,

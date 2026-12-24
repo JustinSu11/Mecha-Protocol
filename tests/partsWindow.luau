@@ -67,6 +67,7 @@ local built: { string } = {}
 local isBuilt: { [string]: boolean } = {}
 local cards: { [string]: any } = {}
 local PartCard = {
+	paint = function() end,
 	create = function(_, id: string)
 		local card = {
 			button = thing(),
@@ -128,6 +129,23 @@ local shelf: any = nil
 local SIZE = roblox.Vector2.new(844, 280)
 local modules: { [string]: any } = {
 	ShopUi = thing({
+		pick = function(pc)
+			return pc
+		end,
+		text = function(design)
+			return design
+		end,
+		HEADER_HEIGHT = 52,
+		TABS_HEIGHT = 46,
+		wholeTabs = function()
+			return 200
+		end,
+		leastTabs = function()
+			return 150
+		end,
+		tall = function(pixels)
+			return math.max(pixels, 44)
+		end,
 		tabs = function(_, names)
 			for _, name in names do
 				tabs[name] = thing()
@@ -146,6 +164,12 @@ local modules: { [string]: any } = {
 	KindColumn = KindColumn,
 	Pad = Pad,
 	PartCard = PartCard,
+	TopStrip = {
+		taken = function()
+			return 0, 0
+		end,
+		follow = function() end,
+	},
 	TvScale = {
 		now = function()
 			return 1
@@ -153,6 +177,7 @@ local modules: { [string]: any } = {
 		size = function()
 			return SIZE
 		end,
+		cell = roblox.UDim2.fromOffset,
 	},
 }
 -- Every thread that waits for the next frame, and the main loop's own wait.

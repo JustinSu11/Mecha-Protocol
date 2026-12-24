@@ -42,14 +42,14 @@ function Tablet.start()
 		busy[player] = nil
 	end)
 
-	-- Returns whether it worked, then the answer or a problem to show.
+	-- Returns whether it worked, then the answer or a problem to show. The board also comes with a line about the viewer.
 	ask.OnServerInvoke = function(
 		player: Player,
 		action: unknown,
 		a: unknown,
 		b: unknown,
 		c: unknown
-	): (boolean, unknown)
+	): (boolean, ...unknown)
 		if type(action) ~= "string" then
 			return false, "That isn't a request"
 		end
@@ -69,10 +69,19 @@ function Tablet.start()
 
 		local answer: unknown = nil
 		local problem: string? = nil
+		local you: string? = nil
 		busy[player] = true
 		local ok, failure = pcall(function()
 			if action == "board" then
-				answer = Showcase.board(player.UserId)
+				local rows = Showcase.board(player.UserId)
+				answer = rows
+				-- The board still shows if only the viewer's own score can't be read.
+				local read, line = pcall(Showcase.ownLine, player.UserId, rows)
+				if read then
+					you = line
+				else
+					warn(`The board couldn't read the score of {player.UserId}: {line}`)
+				end
 			elseif action == "browse" and (a == "copies" or a == "newest") then
 				answer = Showcase.browse(a, player.UserId)
 			elseif action == "uploads" and type(a) == "number" and isUserId(a) then
@@ -134,7 +143,7 @@ function Tablet.start()
 		if problem then
 			return false, problem
 		end
-		return true, answer
+		return true, answer, you
 	end
 end
 

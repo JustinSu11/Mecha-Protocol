@@ -153,6 +153,7 @@ function Elevator.start(yard: Model, here: string)
 	for index, name in names do
 		local prompt = Instance.new("ProximityPrompt")
 		prompt.Name = "ElevatorPrompt"
+		prompt.Style = Enum.ProximityPromptStyle.Custom
 		prompt.ActionText = name
 		prompt.ObjectText = "Elevator"
 		prompt.KeyboardKeyCode = KEYS[index]

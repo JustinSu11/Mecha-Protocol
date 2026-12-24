@@ -52,3 +52,19 @@ assert(top == 273, "The line has to go above the crosshair")
 _, top = FightFeel.statusSpot(179.5, 327, 359, 718, { { left = 300, right = 348, top = 366, bottom = 414 } })
 assert(top == 361, "A button beside the line moved it")
 print("ok: the line under the crosshair stays on the screen, hit flashes fade and the low Power pulse stays in range")
+
+-- A pilot whose gun broke off reads which kind, and without any gun left what they can still do.
+local WeaponPick = require("../src/shared/WeaponPick")
+local before = WeaponPick.guns({ "JunkCannon", "JunkMachineGun", "JunkMachineGun", "JunkRepairBeam" })
+assert(#before == 3, "A repair beam harms nothing, so it isn't a gun")
+local after = WeaponPick.guns({ "JunkMachineGun", "JunkRepairBeam" })
+local gone = WeaponPick.lost(before, after)
+assert(FightFeel.lostGuns(gone, #after, true, 100) == "2 GUNS LOST", "Many at once are one line")
+assert(FightFeel.lostGuns({ "Cannon" }, 1, true, 100) == "CANNON LOST")
+assert(FightFeel.lostGuns({}, 0, true, 100) == nil, "Nothing broke off")
+local last = "CANNON LOST: NO GUNS LEFT\nRam them, or "
+assert(FightFeel.lostGuns({ "Cannon" }, 0, true, 100) == last .. "stand still and repair")
+assert(FightFeel.lostGuns({ "Cannon" }, 0, true, 0) == last .. "find Scrap to repair", "Only Scrap repairs")
+assert(FightFeel.lostGuns({ "Cannon" }, 0, false, 0) == last .. "leave the arena to repair", "Practice arenas")
+-- A mech that never had a gun has lost none, so its crosshair stays away.
+assert(WeaponPick.hasGun({ "Cannon" }) and not WeaponPick.hasGun({ "" }) and not WeaponPick.hasGun({ "RepairBeam" }))
