@@ -1,5 +1,6 @@
 --!strict
 local Parts = require("../src/shared/Parts")
+local MechLayout = require("../src/shared/MechLayout")
 local Splash = require("../src/shared/Splash")
 
 assert(Splash.share(0, 30) == 1 and Splash.share(30, 30) == 0.25 and Splash.share(30.1, 30) == 0)
@@ -26,3 +27,5 @@ end
 local wide, quick = Parts.list.StreetLauncher.gun, Parts.list.StreetMortar.gun
 assert(wide and wide.splash == 45 and quick and quick.lob == 1.2 and quick.splash == 50)
 print("ok: bursts get weaker toward the edge, and a mortar can be dodged")
+-- It starts above the tallest mech, or it would come out of the middle of one.
+assert(Splash.DROP > MechLayout.MAX_SIZE)
