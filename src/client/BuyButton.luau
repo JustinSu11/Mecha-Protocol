@@ -1,7 +1,8 @@
 --!strict
 -- The green buy button Justin approved on 2026-12-21: a thick glossy plate with the price as its biggest text, which
 -- drops onto its lower edge when pressed. Its green is the one Justin picked on 2026-12-24 for everything that sells, and
--- it flips to white like every other button, but keeps its green edge. It covers a plain button, so a screen still only sets the button's Text.
+-- it flips to white like every other button, but keeps its green edge. It covers a plain button, so a screen still only
+-- sets the button's Text.
 -- Roblox can't slant a frame, so the plate is a white image that Danny's agent made, tinted for each layer.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
