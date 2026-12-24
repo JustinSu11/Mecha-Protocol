@@ -14,6 +14,7 @@ local PartPrices = require(Shared:WaitForChild("PartPrices"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local StatBars = require(Shared:WaitForChild("StatBars"))
+local CardPictures = require(script.Parent:WaitForChild("CardPictures"))
 local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local KindColumn = require(script.Parent:WaitForChild("KindColumn"))
@@ -473,6 +474,16 @@ function InventoryScreen.start()
 		return count
 	end
 
+	local drawCards = CardPictures.create(shelf, function(id)
+		cards[id].draw()
+	end, function()
+		-- A hidden page doesn't build its 3D windows.
+		if not latest or tab ~= "Parts" or not menu.isShown() then
+			return nil, nil
+		end
+		return latest.columns, latest.card.h + latest.gap
+	end)
+
 	local function refreshList()
 		local ids = Inventory.stock(owned, kind)
 		if picked and not table.find(ids, picked) then
@@ -516,16 +527,13 @@ function InventoryScreen.start()
 			card.button.Visible = true
 			card.setCount(UiText.number(owned[id]))
 			card.pick(id == pick)
-			-- A hidden page doesn't build its 3D windows.
-			if menu.isShown() then
-				card.draw()
-			end
 		end
 		for id, card in cards do
 			if not listed[id] then
 				card.button.Visible = false
 			end
 		end
+		drawCards(ids)
 	end
 
 	local function refresh()

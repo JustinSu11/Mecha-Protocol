@@ -13,6 +13,7 @@ local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
 local Guide = require(script.Parent:WaitForChild("Guide"))
 local HangarHead = require(script.Parent:WaitForChild("HangarHead"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local MatchRewardPopup = require(script.Parent:WaitForChild("MatchRewardPopup"))
 local MouseLock = require(script.Parent:WaitForChild("MouseLock"))
 local PadKeys = require(script.Parent:WaitForChild("PadKeys"))
 local ResultsBand = require(script.Parent:WaitForChild("ResultsBand"))
@@ -135,6 +136,12 @@ local function readAbility(player: Player): { label: string, wait: number }?
 	end
 	local wait = Ability.left(number(mech, "AbilityReadyAt"), workspace:GetServerTimeNow())
 	return { label = Ability.LABELS[ability.name], wait = wait }
+end
+
+-- Whether the pilot is alive. After their mech is destroyed they are not, until they wake up as a new clone.
+local function isAwake(player: Player): boolean
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	return humanoid ~= nil and humanoid.Health > 0
 end
 
 -- Whether the player stands in the elevator, where the choices and the countdown need the room.
@@ -621,8 +628,10 @@ function Hud.start()
 		if step then
 			lines = HudText.guideLines(shown, prompt)
 		end
-		-- Prompts are off in scenes and the builder. The first line has the time. The rest would be in the way.
-		if (not ProximityPromptService.Enabled or inElevator) and #lines > 1 then
+		-- Prompts are off in scenes and the builder. The first line has the time. The rest would be in the way, and also
+		-- behind the card for a match reward.
+		local hasReward = MatchRewardPopup.isOpen()
+		if (not ProximityPromptService.Enabled or inElevator or hasReward) and #lines > 1 then
 			lines = { lines[1] }
 		end
 		-- The builder has a place for that line on its own bar.
@@ -730,9 +739,14 @@ function Hud.start()
 		else
 			Guide.keepClear(nil)
 		end
-		-- Windows, the builder and the match results need the room, so alerts wait for them.
+		-- Windows, the builder, the match results and the day's match reward need the room, so alerts wait for them. They
+		-- also wait until a destroyed pilot is awake again, because the results come a moment after the death.
 		local isBusy = step ~= nil or inElevator or isOpening or hasCard or HangarMenu.isOpen() or Tablet.isOpen()
-		local mustWait = isBusy or not ProximityPromptService.Enabled or (isTight and phase == "End")
+		local mustWait = isBusy
+			or hasReward
+			or not isAwake(player)
+			or not ProximityPromptService.Enabled
+			or (isTight and phase == "End")
 		local invite = 0
 		for _, name in { "ClanAlert", "SquadAlert" } do
 			local inviteGui = playerGui:FindFirstChild(name)
