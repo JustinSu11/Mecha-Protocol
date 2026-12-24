@@ -1158,6 +1158,7 @@ Claude's choices: the button's place, the amounts the panel can give at once (10
 
 - **Levels are the main path.** Fixed unlocks let players plan a build. Boxes are a bonus on top.
 - **The first match always reaches level 2, and level 2 gives a machine gun.** Justin chose this on 2026-12-23 as part of [the plan for a new player's first hour](#the-first-hour). A first match that would pay less than the 200 XP it takes is topped up to 200, also without damage dealt. It still pays no Scrap then. Level 3 gives the two wheels that level 2 gave before.
+- **A new level says what it gave.** Back in the hangar, a small alert in the top right corner names the level and its part, with a picture (Claude's choice). The results card only has room to count levels.
 - **XP for each level** (starting values): level 2 takes 200 XP, about one decent fight, and each level after that takes 50 more than the one before. There are 41 levels so far, about 235 decent fights in all. Together they give every kind of Junk-Grade part, and higher grades join the end of the list once those parts exist.
 - **Rarity:** every part has one of 12 grades. See [Part grades](#part-grades).
 - **Duplicates are kept,** because builds need every copy. Players can sell spares for Scrap.
