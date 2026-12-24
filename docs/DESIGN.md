@@ -430,7 +430,7 @@ Justin chose four changes on 2026-12-23, after a [comparison with the most playe
 
 - **A new player starts plugged into their starter mech** at their own dock, not on foot. The starter kit already passes the validity checks.
 - **Short HUD prompts lead them to the nearest practice arena,** one step at a time: walk, aim, fire, then repair. Each prompt goes away as soon as the player does what it says. There are no cutscenes and no text to read before playing.
-- **A target mech waits in that practice arena.** It is a bot on the easiest settings in a Junk-Grade build. It stands its ground and shoots back (Claude's choice). The player shoots parts off it until it explodes, then repairs their own mech once. Scrap for that one repair is handed to them, because practice arenas have none.
+- **A target mech waits in that practice arena.** It is a bot on the easiest settings in a Junk-Grade build. It stands its ground and shoots back (Claude's choice). The player shoots parts off it until it explodes, then repairs their own mech once. Scrap for that one repair is handed to them, because practice arenas have none. **They can always finish it:** if the target shoots off their last weapon or their last movement part before it explodes, their whole mech is repaired at once, for free (Claude's choice).
 - **It ends with a reward:** one free Rustbox. One press takes them out of their mech, and the Rustbox drops in at their dock and opens by itself. It always holds a weapon, so there is something to put on (Claude's choice). Roblox advises ending the first session on [a moment of joy](https://create.roblox.com/docs/production/game-design/onboarding). The Rustbox is given once per account and is part of what Justin agreed to.
 - **Then the HUD points to an airlock** and shows the time left in the break.
 - **The prompt goes away while the player is ready in an airlock,** also when they walked past the first fight, so it never leads them out again (Claude's choice).
@@ -498,7 +498,7 @@ Bots are mechs driven by the server. They fill matches so that new players don't
 
 The first fight is in the code too. Claude chose these details:
 
-- The target is a painted copy of the starter mech. Each new player gets their own, up to several in one practice arena.
+- The target is a painted copy of the starter mech. Each new player gets their own, up to several in one practice arena. Only that player can damage it, and it damages only them. Shots from others stop on it, and missiles and arms don't pick it.
 - A yellow marker leads along the ring and around each corner into the practice arena, then to the target. It sits at the edge of the screen on the side to turn to, and never covers the prompt. Prompts are shorter on phones. The time to the next match stays above the prompt, and the results card of a match shows as always, because players may ignore the prompts and go fight. The rest of the match text and the alerts stay away meanwhile.
 - Someone who is destroyed wakes up back in their mech and goes on. Someone who leaves their mech is told how to get back in, with the marker on their rig. They stay out until they get in by themselves.
 - If the target never hit the player, there is nothing to repair and that step is left out. Driving out of the practice arena repairs the mech as always and also ends the step.
