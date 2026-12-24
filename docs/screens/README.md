@@ -4,7 +4,7 @@ Every screen is designed before it is built. See [Screens](../../AGENTS.md#scree
 
 ## The colors
 
-Justin picked "Dark gray, green shop" from three sets on 2026-12-24, on our own screens. These pictures show the colors that count now. Everywhere else in this folder, only the layout still counts: slate blue is dark grey now, and orange is white, or green where it sells. What each color is for stands in [Look of the screens](../DESIGN.md#look-of-the-screens).
+Justin picked "Dark gray, green shop" from three sets on 2026-12-24, on our own screens. The same day he asked for the screens to look like these pictures "with colors and design", so their layout counts too. Everywhere else in this folder only what is on a screen still counts: slate blue is dark grey now, and orange is white, or green where it sells. What each color is for stands in [Look of the screens](../DESIGN.md#look-of-the-screens).
 
 - **From [War Robots](https://store.steampowered.com/app/767560/War_Robots/):** one bright button against quiet panels.
 - **From [The Crew Motorfest](https://store.steampowered.com/app/2698940/The_Crew_Motorfest/):** few colors, so the menu stays out of the way.
@@ -19,6 +19,27 @@ Justin picked "Dark gray, green shop" from three sets on 2026-12-24, on our own 
 | Fight | [fight](colors/fight.jpg) |
 | Parts tab of the shop, in the same colors. Justin hasn't seen this one yet | [parts](colors/parts.jpg) |
 | End of a match, in the same colors. Justin hasn't seen this one yet | [results](colors/results.jpg) |
+
+## The game in this design
+
+What the game's own code draws since 2026-12-24, next to the pictures above. Drawn without Roblox by a stand-in, so the letters and shadows can differ a little in the game, and the models on the cards are samples. Justin asked for this look and hasn't seen these pictures yet.
+
+| Screen | PC above, phone sideways below |
+| --- | --- |
+| Hangar | [hangar](game/hangar.jpg) |
+| Featured | [featured](game/featured.jpg) |
+| Parts tab of the shop | [parts](game/parts.jpg) |
+| Builder | [builder](game/builder.jpg) |
+| Builder with the parts out | [builder-parts](game/builder-parts.jpg) |
+| Fight | [fight](game/fight.jpg) |
+| End of a match | [results](game/results.jpg) |
+
+Claude's choices, not Justin's:
+
+- On a phone the hangar's buttons stay folded into one hamburger button, as Justin asked on 2026-12-21. The design shows them open.
+- FIRE and the other touch buttons keep their places, where a thumb already knows them.
+- The X has no "[ESC]" beside it, because Esc opens Roblox's own menu.
+- The timers of offers sit on a dark plate, so they can be read on any picture.
 
 ## Shop, Robocraft look
 

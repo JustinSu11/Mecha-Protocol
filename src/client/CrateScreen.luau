@@ -250,7 +250,7 @@ function CrateScreen.start()
 	local pickCards: { [string]: PartCard.Card } = {}
 	local crateTitle = Ui.section(panel, "Crates", 310)
 	-- All six crates side by side on a PC.
-	local crateGrid = Ui.cards(panel, 311, false, Ui.pick(180, 150))
+	local crateGrid = Ui.cards(panel, 311, not TvScale.isPhone(), Ui.pick(170, 150))
 
 	-- Why a try to buy failed, right above the button that was pressed.
 	local failText = Ui.label(panel, "", 15, Ui.fonts.strong)

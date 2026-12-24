@@ -652,11 +652,9 @@ function ShopUi.fill(
 	gap: number,
 	tall: (wide: number) -> number
 )
-	local scale, width = TvScale.now(), math.max(math.floor(grid.AbsoluteSize.X), 1)
-	local between = math.round(gap * scale)
-	local wide = GridFit.cell(width - 1, columns, between)
-	layout.CellPadding = UDim2.new(between / width, 0, 0, gap)
-	layout.CellSize = UDim2.new(wide / width, 0, 0, tall(wide / scale))
+	local wide, between = GridFit.shares(grid.AbsoluteSize.X, columns, gap * TvScale.now())
+	layout.CellPadding = UDim2.new(between, 0, 0, gap)
+	layout.CellSize = UDim2.new(wide, 0, 0, tall(wide * TvScale.size(grid).X))
 end
 
 -- A grid of shop cards that is as tall as its cards. As many fit on a line as the width allows, and at least two.

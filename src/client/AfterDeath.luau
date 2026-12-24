@@ -12,8 +12,8 @@ local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local AfterDeath = {}
 
--- Below this many pixels of width or height, everything is smaller.
-local SMALL = 600
+-- Below this many pixels of width, or of height, everything is smaller. A TV is 590 high.
+local SMALL, SHORT = 600, 500
 local WIDE, HIGH, SMALL_WIDE, SMALL_HIGH = 560, 178, 400, 118
 -- From the bottom of the screen. An upright phone has its thumbstick and jump button there.
 local BOTTOM, SMALL_BOTTOM, ABOVE_THUMBS = 30, 10, 170
@@ -126,7 +126,7 @@ function AfterDeath.create(parent: Instance): (string, HudText.Earned?, boolean,
 			return
 		end
 		local isNarrow = screen.X < SMALL
-		local isSmall = isNarrow or screen.Y < SMALL
+		local isSmall = isNarrow or screen.Y < SHORT
 		local width, height = if isSmall then SMALL_WIDE else WIDE, if isSmall then SMALL_HIGH else HIGH
 		width = math.min(width, screen.X - 20)
 		card.Size = UDim2.fromOffset(width, height)

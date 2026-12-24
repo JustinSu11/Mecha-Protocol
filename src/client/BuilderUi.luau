@@ -365,9 +365,9 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		calls.drawer("Parts")
 	end)
 	-- Pressing the tool in hand puts it away.
-	for tool: Tool, button in { Paint = paintButton, Remove = removeButton } :: { [Tool]: TextButton } do
+	for which: Tool, button in { Paint = paintButton, Remove = removeButton } :: { [Tool]: TextButton } do
 		button.Activated:Connect(function()
-			calls.tool(if shownTool == tool then "Build" else tool)
+			calls.tool(if shownTool == which then "Build" else which)
 		end)
 	end
 	onPress(mirrorButton, calls.mirror)

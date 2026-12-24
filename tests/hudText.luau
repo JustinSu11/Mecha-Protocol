@@ -365,4 +365,33 @@ do
 	rings, heard = HudText.chime(match({}, { "Damage" }), heard, false)
 	assert(rings, "The sound is lost after the crate")
 end
+
+-- The card at the right of the hangar says what to do next, only between matches: the next first step, or else what the
+-- next level gives.
+local function tip(phase: string, step: any): (string?, string)
+	return HudText.tip({
+		phase = phase,
+		timeLeft = 9,
+		ready = 5,
+		needed = 8,
+		alive = 0,
+		isReady = false,
+		powerLimit = 0,
+		mates = "",
+		winner = "",
+		practiceShield = 0,
+		bank = 340,
+		xp = 300,
+		news = "",
+		nextStep = step,
+	})
+end
+local paint = { done = 2, name = "Paint your mech", how = "Paint it in the builder and save", reward = "300 Scrap" }
+for _, phase in { "Break", "Waiting", "Countdown" } do
+	local title, detail = tip(phase, paint)
+	assert(title == "Paint your mech" and detail == "Paint it in the builder and save for 300 Scrap", detail)
+	title, detail = tip(phase, nil)
+	assert(title == "Reach level 3" and detail == "You get 2 x Bald Tire", detail)
+end
+assert(tip("Fight", paint) == nil, "The tip covers the view of a match")
 print("ok: HUD text for every phase")
