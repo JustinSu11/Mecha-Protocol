@@ -237,7 +237,7 @@ Match information is on each player's HUD, not on screens in the world, so it is
 
 The server owns the timers and counts. The HUD only displays them, and it has to stay readable on a phone.
 
-In the hangar, an orange plate at the top says what is happening and the time, with the other lines on a plate below it. Lines are colored by what they mean: green for good news, yellow for a warning, red for danger, brass for Scrap and blue for the shield. In a fight the plate goes away, as in Robocraft, so the arena shows. The squads' scores are two thin bars at the top with the clock between them, and the other lines float in the top left corner. Power is a big percent over a row of white cells at the bottom left, or at the bottom middle on a touch screen, where the thumbstick has the left. A red line marks 25%, where the mech explodes, and the cells turn yellow and then red. The shield is a thin blue bar below. On a keyboard or gamepad, round dials at the bottom right show the boost, the ability and the repair with their keys. The end of a match is a dark band across the arena. The level line has a bar for the XP to the next level. The crosshair is four ticks around a dot, and turns into a red cross when no weapon can reach the target.
+In the hangar, an orange plate at the top says what is happening and the time, with the other lines on a plate below it. Lines are colored by what they mean: green for good news, yellow for a warning, red for danger, brass for Scrap and blue for the shield. In a fight the plate goes away, as in Robocraft, so the arena shows. The squads' scores are two thin bars at the top with the clock between them, and the other lines float in the top left corner. Power is a big percent over a row of white cells at the bottom left, or at the bottom middle on a touch screen, where the thumbstick has the left. A red line marks 25%, where the mech explodes, and the cells turn yellow and then red. Text that floats over the arena is white or yellow with a dark outline, never the blue of the sky or the orange of the ground (Claude's choice, since every sky is bright). The shield is a thin blue bar below. On a keyboard or gamepad, round dials at the bottom right show the boost, the ability and the repair with their keys. The end of a match is a dark band across the arena. The level line has a bar for the XP to the next level. The crosshair is four ticks around a dot, and turns into a red cross when no weapon can reach the target.
 
 **The end of a match gets its own card,** like the top games' results: VICTORY! in gold, DEFEAT, or MATCH OVER when nobody won, in big letters, who won, a tile each for the Scrap, the XP and anything new, such as crates and levels, and the level bar. Under them, a table lists every fighter by score, with their damage: the player's squad in blue, the others in red, and the player's own row lit. The table is as long as the screen has room for, 8 rows or 3 on a small one. Someone further down takes its last row, with their place before their name (Claude's choice). It takes the place of the results lines in the plate. During a fight, two pills above the plate show the player's squad's score and the best other squad's, like the team scores of the top games. When your own mech was wrecked, the view stays at the wreck behind the results, until you wake up as a new clone in the hangar (Claude's choice, after a playtest on 2026-12-24 showed the inside of the dead pilot there). The view in the hangar then starts on the side where the rig hides the least of the pilot, also when you join (Claude's choice).
 
@@ -388,30 +388,29 @@ Like the limits for parts, these are our own starting numbers, to adjust after t
 
 **Skies**
 
-The sky changes every match. Each one is a preset of sky, light, clouds and haze:
+**Every match plays in bright daylight.** Justin said on 2026-12-24 that a dark sky doesn't feel good to play on, and that the game should be bright, the way casinos keep their floors lit. So the floodlit night, the toxic pall and the rust sunset are gone. The sky still changes every match. Each one sets the sun, the light in the shade, the clouds and the haze:
 
 | Sky | Look |
 | --- | --- |
-| Clear | Bright, open blue sky |
-| Cloudy | Blue sky with drifting clouds |
-| Toxic pall | Dark gray cover with a green hue |
-| Rust sunset | Low orange sun through dust |
-| Floodlit night | Dark sky, with the ring's floodlights lighting the yard |
+| Clear | Open blue sky, high sun, few clouds |
+| Cloudy | Blue sky with big white clouds, the softest shadows |
+| Golden morning | Warm light from a lower sun, golden haze on the horizon |
 
-Skies change the mood, not the fairness. Haze never hides a mech at fighting distance, and everyone in a match gets the same sky.
+Claude picked the three skies. Justin approved their look the same day, from pictures next to the dark ones, and chose not to keep the dark ones as a rare variant. Skies change the mood, not the fairness. Haze never hides a mech at fighting distance, and everyone in a match gets the same sky.
 
-**How the yard is lit.** Justin said on 2026-12-21 that the map's lighting needs work. The earlier skies lit the yard almost as brightly in shade as in sun, so it looked flat. Now every sky follows Roblox's guide to [lighting outdoor scenes](https://create.roblox.com/docs/tutorials/use-case-tutorials/lighting/enhance-outdoor-environments) and the dusty-wasteland look of art breakdowns such as [Steel Hunters' environment](https://gamedeveloper.com/design/environment-composition-iteration-in-steel-hunters) and [80.lv on moody lighting](https://80.lv/articles/building-moody-lighting-for-environments):
+**How bright is bright.** On a scale from 0 to 255, the fight pictures on [Robocraft's store page](https://store.steampowered.com/app/301520) average 79 to 152. Our night averaged 16 to 26, and even on the old clear sky the ground averaged only 63 to 83. Every new sky has to reach these numbers in Studio, from cockpit height (Claude's choice):
 
-- shade is much darker than sunlight, so terrain, wrecks and mechs cast shadows that read
-- the sun stands lower, so shadows are longer
-- the haze stays thin nearby and thickens in the distance, tinted with dust
-- the colors are muted, so the dull yard sets off the painted mechs
-- a faint sun shaft effect shows where the sun is
-- the sky is Roblox's own sky, drawn from the haze and the time of day, instead of a fixed picture, so a sunset sky is orange and a night sky is dark
+- the whole picture averages at least 110, and its lower half at least 90
+- less than 3% of the picture is nearly black (below 25), and less than 1% pure white
+- **the shade is light too.** Shadows still show where things stand, but a dark mech keeps its shape in one. [Team Fortress 2](https://www.cs.princeton.edu/courses/archive/fall07/cos597B/papers/mitchell-team-fortress.pdf) does the same: its shadows "go to cool, not black"
+- the sun stands at least 30 degrees high, so heaps don't shade the whole ground
+- the sky is blue and the colors are lively, and a painted mech is still the most colorful thing in view
 
-The values live in the presets under `ServerStorage.ScrapyardKit.Skies`. The earlier ones are kept in `ServerStorage.LightingBefore20261221` to roll back to. The values are Claude's choice, for Danny's agent to judge.
+The casinos that Justin means follow the "playground" style of Roger Thomas and Steve Wynn: open, light rooms with daylight instead of a dark maze. [Almost all modern casinos do](https://www.casino.org/news/vegas-myths-busted-casinos-sunlight-and-clocks-to-trick-gamblers/).
 
-**The hangar is equally bright on every sky.** Justin said on 2026-12-21 that the hangar's lighting needs work too, and that the garage is too dark overall. The skies light the whole place at once, so while a player's camera is inside the ring, their own device evens the light out. It fades when they leave through an airlock, and the arena keeps the light of its sky. White light on the mech in its dock makes it the brightest thing in view, as in Robocraft's early garage. The numbers are Claude's choice: see [the hangar page](maps/hangar.md#how-bright-it-is).
+The values live in `src/shared/Skies.luau`. The presets under `ServerStorage.ScrapyardKit.Skies` are no longer used. They stay in the place so that an older version still runs.
+
+**The hangar is equally bright on every sky.** Justin said on 2026-12-21 that the hangar's lighting needs work too, and that the garage is too dark overall. While a player's camera is inside the ring, their own device lights the hangar in neutral white, brighter than before since 2026-12-24. The sky's haze and tint go off in there too. All of it fades back when they leave through an airlock, and the arena keeps the light of its sky. White light on the mech in its dock makes it the brightest thing in view, as in Robocraft's early garage. The numbers are Claude's choice: see [the hangar page](maps/hangar.md#how-bright-it-is).
 
 **Always the same**
 
@@ -1094,7 +1093,7 @@ A shield part soaks up damage for the whole mech until it breaks. After that, hi
 - **It needs its part.** A mech that lost its shield part has nothing to refill until a repair brings the part back. Repairs themselves never fill a shield.
 - **Second wind works under fire.** A broken shield with this passive comes back 10 seconds after it broke even while the mech keeps getting hit, once per match.
 - Damage to a shield counts toward the attacker's score.
-- The HUD shows how much the player's own shield can still take. Other mechs show a bubble in a fight while their shield holds.
+- The HUD shows how much the player's own shield can still take. Other mechs show a bubble in a fight while their shield holds. It is a deeper blue than the sky, and its bright edge has a dark line around it, so it shows in front of the sky and the ground alike (Claude's choice).
 
 ### What a fight shows
 
