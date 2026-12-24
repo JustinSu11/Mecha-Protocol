@@ -39,9 +39,15 @@ local environment = {
 	Enum = roblox.Enum,
 	UDim2 = roblox.UDim2,
 	Font = roblox.Font,
+	script = { Parent = { giant_plan = "giant_plan" } },
 }
 local function run(path: string)
 	return luau.load(fs.readFile(path), { debugName = path, environment = environment })()
+end
+
+GiantBayKit.plan = run("models/map/giant_plan.luau")
+function environment.require()
+	return GiantBayKit.plan
 end
 
 -- What the scripts look for in the old hangar ring: a bay, its dock and its airlock.
@@ -64,7 +70,8 @@ local function oldRing(slots: { number })
 		local dock = add("Model", `Dock{two}`, ring.Docks)
 		add("Folder", `Bay{two}`, ring.Concourse)
 		for _, name in { "MechSpot", "MechOrigin", "Rig", "PilotSpawn" } do
-			add("Part", name, dock).CFrame = GiantBayKit.turn(slot) * CFrame.new(0, 0.2, 3656)
+			add("Part", name, dock).CFrame = CFrame.Angles(0, math.rad((slot - 1) * 11.25), 0)
+				* CFrame.new(0, 0.2, 3656)
 		end
 		local rig = add("Folder", "PilotRig", dock)
 		for _, name in { "Umbilical", "Umbilical", "Emitter" } do
@@ -99,9 +106,9 @@ local tools = {
 	plan = DockPlan,
 }
 
--- Which way a bay is turned.
-function GiantBayKit.turn(slot: number): CFrame
-	return CFrame.Angles(0, math.rad((slot - 1) * 11.25), 0)
+-- Which way a bay is turned. `beside` goes that many bays along its hall.
+function GiantBayKit.turn(slot: number, beside: number?): CFrame
+	return CFrame.Angles(0, math.rad(GiantBayKit.plan.turn(slot, beside)), 0)
 end
 
 -- One bay with a wall at both ends. Returns which way it is turned, the ring of the hangar, the dock and the airlock. With

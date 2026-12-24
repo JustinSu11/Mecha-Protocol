@@ -10,7 +10,8 @@ local Vector3 = roblox.Vector3
 
 local MECH = 330
 -- Distances from the middle of the arena, in studs.
-local ARENA, DOOR, DOCK, WALL = 3202, 3575, 4170, 4480
+local ARENA = GiantBayKit.plan.ARENA
+local DOOR, DOCK, WALL = ARENA + 373, ARENA + 968, ARENA + 1278
 
 for _, slot in { 1, 22 } do
 	local turn, ring, dock, lock = GiantBayKit.build(slot)

@@ -9,7 +9,7 @@ local AssetService = game:GetService("AssetService")
 
 local V = Vector3.new
 -- From the middle of the arena to the middle of a dock, where the layout counts from.
-local DOCK = 4170
+local DOCK = 8970
 -- What the modeled pieces take the place of. The other plain parts stay as the dark ground behind them.
 local HIDDEN = { RoofBeam = true, HallLamp = true, DoorLeaf = true, HangarDoor = true, PierFoot = true }
 local GROUND = { Wall = "#3A3E43", Lintel = "#3A3E43", Pier = "#6E7071", Roof = "#33373A" }
@@ -84,7 +84,7 @@ return function(list, ids)
 		source[name] = part
 	end
 
-	return function(yard, slot, practice)
+	return function(yard, slot, practice, ending)
 		local ring = yard.HangarRing
 		local two = string.format("%02d", slot)
 		local shell = ring[`Shell{two}`]
@@ -107,7 +107,7 @@ return function(list, ids)
 		local look = Instance.new("Model")
 		look.Name = `Look{two}`
 		look:SetAttribute("Slot", slot)
-		local layout = list.layouts[practice or if slot % 2 == 0 then "Even" else "Odd"]
+		local layout = list.layouts[practice or if ending == "Left" then "First" else "Last"]
 		for _, item in layout do
 			-- "Mark#1" is the first digit of the bay's number.
 			local name = string.gsub(item.piece, "#(%d)", function(digit)

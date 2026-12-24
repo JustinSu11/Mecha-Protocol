@@ -9,17 +9,20 @@ local GiantBayKit = require("../.lune/giantBayKit")
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 
 local MECH = 330
-local SLOT = 3
+-- The practice arena of the first hall lies between its two middle bays.
+local SLOT = 2
 -- Distances from the middle of the match arena, in studs: the middle of the lane, a dock and the outer wall.
-local LANE, DOCK, WALL = 3755, 4170, 4480
-local RING = 32
+local ARENA = GiantBayKit.plan.ARENA
+local LANE, DOCK, WALL = ARENA + 553, ARENA + 968, ARENA + 1278
+-- Half the angle between two bays of a hall.
+local HALF_TURN = math.rad(GiantBayKit.plan.STEP / 2)
 
 local Entrances = luau.load(fs.readFile("models/map/entrances.luau"))()
 local ClearSpot = fs.readFile("src/server/ClearSpot.luau")
 
 -- The way in runs beside the line between the two bays, towards the next one, clear of the lift of the first.
 local ASIDE = 20
-local between = CFrame.Angles(0, math.rad((SLOT - 0.5) * 360 / RING), 0) * CFrame.new(ASIDE, 0, 0)
+local between = GiantBayKit.turn(SLOT, 0.5) * CFrame.new(ASIDE, 0, 0)
 local zone, stop
 local solids, ofDocks = {}, {}
 -- Each side of the way in belongs to another bay.
@@ -145,9 +148,9 @@ for _, case in { { MECH, 320 }, { 120, 480 } } do
 	local size, seen = case[1], case[2]
 	local boxes = {}
 	for _, s in { -1, 1 } do
-		local turned = CFrame.Angles(0, s * math.pi / RING, 0)
+		local turned = CFrame.Angles(0, s * HALF_TURN, 0)
 		local at = turned * Vector3.new(0, 0, DOCK)
-		local wide = size / 2 * (math.cos(math.pi / RING) + math.sin(math.pi / RING))
+		local wide = size / 2 * (math.cos(HALF_TURN) + math.sin(HALF_TURN))
 		table.insert(boxes, {
 			name = `A mech of {size}`,
 			left = at.X - wide,
@@ -164,5 +167,5 @@ end
 
 -- Pilots on foot arrive beside the way in, clear of the lane.
 local stands = between:Inverse() * stop.CFrame.Position
-assert(stands.Z > 3936 and stands.Z < WALL and math.abs(stands.X) < 180, "The travel stop is in the wrong place")
+assert(stands.Z > ARENA + 734 and stands.Z < WALL and math.abs(stands.X) < 180, "The travel stop is in the wrong place")
 print("ok: the biggest mech gets into a practice arena between two docks, and only through its doorway")

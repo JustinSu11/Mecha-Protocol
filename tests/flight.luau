@@ -53,7 +53,8 @@ local _, _, jumped = fly(0, 140, 0, 0, 1)
 assert(math.abs(jumped - 140 ^ 2 / (2 * GRAVITY)) < 2, `It jumped {jumped} studs`)
 
 -- The dome has no gaps: each ring starts where the last one ends, and neighbors meet along their whole height.
-local RADIUS = 3222
+-- The arena is 16,000 studs wide, since Justin picked "2.5 times wider" on 2026-12-24, and the dome starts 22 further out.
+local RADIUS = 8022
 local panels, corners = DomeShape.panels(RADIUS), DomeShape.corners(RADIUS)
 assert(#corners == #panels + 1)
 local reach = math.cos(math.pi / DomeShape.SIDES)
@@ -76,14 +77,14 @@ local function heightAt(out: number): number
 	end
 	return corners[#corners].y
 end
--- The tallest wreck is about 640 studs high and can stand 2,900 studs out. A mech has to fit above it.
-assert(heightAt(2900) > 760, `Only {heightAt(2900)} studs of room near the wall`)
+-- The highest hill is about 1,600 studs high and can stand 6,000 studs out. The biggest mech, 330 studs tall, has to fit above it.
+assert(heightAt(6000) > 1600 + 330 + 70, `The dome is only {heightAt(6000)} studs high over the hills`)
 
 -- The server agrees with the panels about what is inside.
-for out = 0, 3200, 100 do
+for out = 0, 8000, 100 do
 	assert(DomeShape.holds(RADIUS, out, heightAt(out) - 1), `A mech under the dome at {out} counts as outside`)
 	assert(not DomeShape.holds(RADIUS, out, heightAt(out) + 400), `A mech above the dome at {out} counts as inside`)
 end
-assert(DomeShape.holds(RADIUS, 3400, 0), "Mechs in the airlocks are below the dome")
+assert(DomeShape.holds(RADIUS, 8200, 0), "Mechs in the airlocks are below the dome")
 assert(not DomeShape.holds(RADIUS, 0, 0 / 0), "A broken height has to fail")
 print("ok: climbing, hovering out of a fall, the fastest fall, jumps, and a dome without gaps")

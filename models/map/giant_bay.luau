@@ -21,10 +21,10 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local V = Vector3.new
 
-local BAYS = 32
-local HALF_TURN = math.pi / BAYS
--- Distances from the middle of the arena.
-local ARENA, DOOR, DOCK, WALL = 3202, 3575, 4170, 4480
+local Plan = require(script.Parent.giant_plan)
+-- Half the angle between two bays of a hall.
+local HALF_TURN = math.rad(Plan.STEP / 2)
+local ARENA, DOOR, DOCK, WALL = Plan.ARENA, Plan.DOOR, Plan.DOCK, Plan.WALL
 -- The way of a mech from the dock to the lift: how wide and how high.
 local WIDE, HIGH = 360, 350
 -- The plate of the roof, and the lowest edge of the beams under it.
@@ -53,7 +53,7 @@ return function(yard, slot, options)
 	local two = string.format("%02d", slot)
 	local dock, lock = ring.Docks[`Dock{two}`], ring.Airlocks[`Airlock{two}`]
 	-- The bay's own axes: x along the hall, y up, z away from the arena, and 0 at the middle of the arena.
-	local bay = CFrame.new(yard:GetPivot().Position) * dock.MechSpot.CFrame.Rotation
+	local bay = CFrame.new(yard:GetPivot().Position) * CFrame.Angles(0, math.rad(Plan.turn(slot)), 0)
 
 	local leftovers = ServerStorage:FindFirstChild("HangarLeftovers") or Instance.new("Folder")
 	leftovers.Name = "HangarLeftovers"

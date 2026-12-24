@@ -92,7 +92,7 @@ local function look()
 		assert(math.abs(off - 1.7) < 0.01, `The modeled side of a leaf is {off} studs from its leaf`)
 	end
 	local at = turn:Inverse() * place.Position
-	if at.Z < 3000 then
+	if at.Z < 7500 then
 		return
 	end
 	local isShut = true
@@ -160,7 +160,20 @@ local Launch = luau.load(luau.compile(fs.readFile("src/server/ArenaLaunch.luau")
 Launch.reset(yard)
 Launch.survey(yard)
 assert(Launch.isAboard(lock, mech), "The mech stands on the platform, but isn't counted as aboard")
-Launch.launch(yard, { { airlock = lock, riders = { { model = mech } } } })
+-- A mech this tall that gets in while the door closes is found too, wherever its CPU sits, on the floor and in the pit.
+local stood = place
+for _, height in { 5, 325 } do
+	place = stood + Vector3.yAxis * (height - MECH / 2)
+	assert(Launch.isAboard(lock, mech) and Launch.isOver(lock, mech), `Not found with its CPU {height} studs up`)
+	place -= Vector3.yAxis * 352
+	assert(not Launch.isAboard(lock, mech) and Launch.isOver(lock, mech), `Not found in the pit, CPU {height} studs up`)
+end
+place = stood
+local sweeps = 0
+Launch.launch(yard, { { airlock = lock, riders = { { model = mech } } } }, function()
+	sweeps += 1
+end)
+assert(sweeps == 2, "Nobody looks for mechs that got in late")
 look()
 assert(isShutBefore, "The door never closed")
 assert(deepest > MECH, `The mech is only {deepest} studs down when it leaves for the arena, so its top still shows`)
