@@ -12,14 +12,17 @@ local TICK = 0.25
 -- How long someone is held still at their dock after watching, in seconds, how often they are brought there again if
 -- it didn't work, and how far from it counts as there, in studs.
 local HOLD, HOME_TRIES, NEAR_HOME = 0.5, 4, 40
--- How far above a seat the middle of someone in it is, in studs.
+-- How long someone may take to be in the seat they sit down in, in seconds, and how close is there, in studs.
+local SIT_WITHIN, IN_SEAT = 1, 0.1
+-- About how far above a seat the middle of someone in it is, in studs. Roblox moves them exactly into it.
 local SITTING = 2
 
 -- The seat each spectator sits in.
 local seats: { [Player]: Seat } = {}
 -- Spectators who came straight from their dock and go back there, also when the fight is over.
 local visiting: { [Player]: boolean } = {}
-local allSeats: { Seat } = {}
+-- `check` looks who sits in it now.
+local allSeats: { { seat: Seat, check: () -> () } } = {}
 local headsets: { [Player]: Model } = {}
 
 -- Points a spectator at a mech. Their device reads the Watching attribute: the mech's name, or "" between fights.
@@ -122,12 +125,38 @@ local function putOnHeadset(player: Player)
 	headsets[player] = headset
 end
 
+-- The seat can unload on the player's device while they watch something far away, so they are held still. Before they
+-- are really in the seat, that would hold them at their dock or a few steps in front of it.
+local function holdIn(player: Player, seat: Seat)
+	local ends = os.clock() + SIT_WITHIN
+	repeat
+		task.wait()
+		local weld = seat:FindFirstChild("SeatWeld")
+		local body = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		if weld and weld:IsA("Weld") and body and body:IsA("BasePart") then
+			local place = seat.CFrame * weld.C0 * weld.C1:Inverse()
+			if (body.Position - place.Position).Magnitude < IN_SEAT then
+				break
+			end
+		end
+	until seats[player] ~= seat or os.clock() > ends
+	if seats[player] == seat then
+		anchor(player, true)
+	end
+end
+
 local function watchSeat(seat: Seat)
 	local sitting: Player? = nil
-	seat:GetPropertyChangedSignal("Occupant"):Connect(function()
+	local function check()
+		local humanoid = seat.Occupant
+		local character = humanoid and humanoid.Parent
+		local player = if character and character:IsA("Model") then Players:GetPlayerFromCharacter(character) else nil
 		local left = sitting
+		if player == left then
+			return
+		end
+		sitting = player
 		if left then
-			sitting = nil
 			seats[left] = nil
 			left:SetAttribute("Watching", nil)
 			left.ReplicationFocus = nil
@@ -140,18 +169,15 @@ local function watchSeat(seat: Seat)
 				anchor(left, false)
 			end
 		end
-		local humanoid = seat.Occupant
-		local character = humanoid and humanoid.Parent
-		local player = if character and character:IsA("Model") then Players:GetPlayerFromCharacter(character) else nil
 		if player then
-			sitting = player
 			seats[player] = seat
-			-- The seat can unload on the player's device while they watch something far away.
-			anchor(player, true)
+			task.spawn(holdIn, player, seat)
 			putOnHeadset(player)
 			show(player, 0)
 		end
-	end)
+	end
+	seat:GetPropertyChangedSignal("Occupant"):Connect(check)
+	table.insert(allSeats, { seat = seat, check = check })
 end
 
 -- Moves a spectator to the next mech (1) or the one before (-1).
@@ -168,12 +194,15 @@ function Spectators.sit(player: Player)
 	if not character or not humanoid or seats[player] then
 		return
 	end
-	for _, seat in allSeats do
+	for _, item in allSeats do
+		local seat = item.seat
 		if not seat.Occupant then
 			visiting[player] = true
-			-- Anchored as soon as they sit, they would stay at their dock, where the seat doesn't reach.
+			-- The seat is far from their dock.
 			character:PivotTo(seat.CFrame * CFrame.new(0, seat.Size.Y / 2 + SITTING, 0))
 			seat:Sit(humanoid)
+			-- Roblox only says so a moment later, and until then the player could still get into their mech.
+			item.check()
 			return
 		end
 	end
@@ -194,7 +223,6 @@ function Spectators.start(yard: Model)
 	assert(folder, "Missing SoloYard.HangarRing.SpectatorSeats")
 	for _, item in folder:GetChildren() do
 		if item:IsA("Seat") then
-			table.insert(allSeats, item)
 			watchSeat(item)
 		end
 	end

@@ -68,10 +68,12 @@ watching = nil
 look()
 assert(prompt.MaxActivationDistance == 10, "After watching, the player can't get into their mech")
 
--- The server doesn't trust that.
+-- The server doesn't trust that. Pressed together with WATCH, E still got them into their mech, and took the seat along.
 local docks = fs.readFile("src/server/Docks.luau")
-local from = assert(string.find(docks, "function Docks.plugIn", 1, true))
-local to = assert(string.find(docks, "\nend\n", from, true))
-assert(string.find(string.sub(docks, from, to), '"Watching") == nil', 1, true), "The server lets a spectator pilot")
+local from = assert(string.find(docks, "function Docks.board", 1, true))
+local to = assert(string.find(docks, "bay.piloting = true", from, true))
+local before = string.sub(docks, from, to)
+assert(string.find(before, '"Watching") ~= nil', 1, true), "The server lets a spectator pilot")
+assert(string.find(before, "humanoid.SeatPart", 1, true), "The server lets someone in a seat pilot")
 
 print("hangarPrompts: ok")
