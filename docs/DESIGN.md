@@ -2250,7 +2250,7 @@ The board pays each player once a week, even if they rejoin or switch servers. T
 
 - The server handles every upload, copy, removal and report, and checks the build again on upload and on copy.
 - The client only sends a build ID or an archive entry ID, never a build to copy.
-- Uploads and copies are rate-limited, such as one upload every 30 seconds and one copy every 5 seconds per player.
+- Uploads and copies are rate-limited, such as one upload every 30 seconds and one copy every 5 seconds per player. A refused or failed upload doesn't count: the next try only waits 3 seconds (Claude's choice).
 - The archive and leaderboard are shared across all servers. The archive goes in a data store with an ordered data store for the copy count, and the weekly board uses an ordered data store keyed by week. All calls are wrapped in `pcall`, and the tablet shows a "try again" message on failure.
 - A leaderboard build is saved with the player's score at the end of each match, so the board shows the build that earned the score.
 
