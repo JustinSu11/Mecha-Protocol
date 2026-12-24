@@ -2,7 +2,7 @@
 -- What the game sounds like, without any Roblox objects: how far each sound is heard, how many of it play at once, and
 -- which one a gun, a hit or a crate makes. `SoundFiles` has our own recordings. The sounds of buttons and windows are
 -- in `UiSound`. `src/client/GameSounds.luau` plays all of this.
--- Justin picked the railgun, the machine gun, the cannon and the hit by ear on 2026-12-22. Every number is Claude's choice.
+-- Justin picks the fight sounds by ear. The cannon is the one he picked on 2026-12-24. Every number is Claude's choice.
 local Grades = require("./Grades")
 local Parts = require("./Parts")
 local Sets = require("./Sets")
@@ -10,18 +10,8 @@ local SoundFiles = require("./SoundFiles")
 
 local GameSound = {}
 
--- One recording. `skip` is the silence at its start, in seconds of the recording. After `hold` seconds it dies away, and
--- `fade` is how long it takes to lose about two thirds of its loudness. Without them it plays to its end.
-export type Layer = {
-	-- The uploaded file. 0 stays silent.
-	asset: number,
-	volume: number,
-	delay: number?,
-	skip: number?,
-	speed: number?,
-	hold: number?,
-	fade: number?,
-}
+-- One recording. `asset` is the uploaded file, and 0 stays silent.
+export type Take = { asset: number, volume: number }
 -- Where and how often a sound is heard.
 type Reach = {
 	-- From how far it is heard, in studs. For a gun that is as far as its Junk-Grade version shoots, so a pilot hears
@@ -38,34 +28,20 @@ type Reach = {
 	slow: boolean?,
 }
 export type Sound = Reach & {
-	-- They take turns, so that a fast gun doesn't repeat one recording. All layers of a take play together.
-	takes: { { Layer } },
+	-- They take turns, so that a fast gun doesn't repeat one recording.
+	takes: { Take },
 }
 
 -- A pilot's camera is at most 320 studs from their own mech, so their own guns are always at full volume.
 GameSound.NEAR = 320
-
--- Free recordings in the Creator Store, all by ProSoundEffects.
-local CANNON: { Layer } = {
-	-- Galil Assault Rifle 2, an octave down: the crack
-	{ asset = 9114551147, volume = 0.36, skip = 0.001, speed = 0.5, hold = 0.06, fade = 0.06 },
-	-- Dirt Explosion 2: the blast
-	{ asset = 9114086964, volume = 0.31, skip = 0.009, speed = 0.7, hold = 0.18, fade = 0.2 },
-	-- Explosion Soft Crack 1: a huge drum
-	{ asset = 9114362943, volume = 0.64, skip = 0.006, speed = 0.75, hold = 0.35, fade = 0.3 },
-	-- Thruster Blast 2: the thump
-	{ asset = 9120006282, volume = 0.61, skip = 0.048, speed = 0.85, hold = 0.3, fade = 0.3 },
-	-- Thunder Lightning 1: the echo
-	{ asset = 9120020146, volume = 0.3, delay = 0.1, skip = 0.655, speed = 0.9, hold = 0.6, fade = 0.5 },
-	-- Steel Door 6: the breech shuts
-	{ asset = 9119630452, volume = 0.1, delay = 0.55, skip = 0.1, speed = 0.8, hold = 0.15, fade = 0.15 },
-}
 
 local REACH: { [string]: Reach } = {
 	-- Guns
 	Railgun = { farthest = 3500, most = 4 },
 	Cannon = { farthest = 2000, most = 4 },
 	MachineGun = { farthest = 1200, most = 12 },
+	-- The last shot rolls away once a mech's machine guns stop.
+	MachineGunTail = { farthest = 1200, most = 4 },
 	Scattergun = { farthest = 500, most = 4 },
 	Flak = { farthest = 2500, most = 4 },
 	Launcher = { farthest = 1500, most = 4 },
@@ -79,6 +55,7 @@ local REACH: { [string]: Reach } = {
 	-- Hits and blasts
 	Hit = { farthest = 1000, most = 8 },
 	HeavyHit = { farthest = 1500, most = 4 },
+	CannonHit = { farthest = 2000, most = 4 },
 	Blade = { farthest = 600, most = 3, gap = 0.1 },
 	Ram = { farthest = 1000, most = 3, gap = 0.2 },
 	Burst = { farthest = 1500, most = 4, gap = 0.05 },
@@ -174,12 +151,9 @@ end
 
 GameSound.list = {} :: { [string]: Sound }
 for name, reach in REACH do
-	local takes: { { Layer } } = {}
+	local takes: { Take } = {}
 	for _, file in SoundFiles[name] or {} do
-		table.insert(takes, { { asset = file[1], volume = file[2] } })
-	end
-	if name == "Cannon" then
-		takes = { CANNON }
+		table.insert(takes, { asset = file[1], volume = file[2] })
 	end
 	GameSound.list[name] = {
 		takes = takes,
@@ -225,8 +199,12 @@ local FIRES: { [string]: string } = {
 	Seeker = "Seeker",
 	Drone = "Drone",
 }
--- What lands on armor with a deep blow instead of the ring of a bullet.
-local HEAVY: { [string]: true } = { Cannon = true, Missile = true, Fist = true }
+-- What lands on armor with a blow of its own instead of the ring of a bullet.
+local HEAVY: { [string]: string } = { Cannon = "CannonHit", Missile = "HeavyHit", Fist = "HeavyHit" }
+
+-- A fast machine gun fires every 0.15 seconds, so after this many without a shot it has stopped. The slow ones stop
+-- after every shot. The file of `MachineGunTail` starts this late in the last shot's echo.
+GameSound.STOPPED = 0.22
 
 -- The sound of a gun's shot, by the ID of the part. An arm is heard when it swings, and a repair beam hums while it is on.
 function GameSound.fire(id: string): string?
@@ -235,7 +213,7 @@ end
 
 -- The sound of its shot on armor.
 function GameSound.armor(id: string): string
-	return if HEAVY[Parts.jobs[id] or ""] then "HeavyHit" else "Hit"
+	return HEAVY[Parts.jobs[id] or ""] or "Hit"
 end
 
 -- The sound of its shell going off. `inAir` is for flak next to a mech that flies.
@@ -250,7 +228,7 @@ local USUALLY_OVER = -3
 -- How loud those sounds are next to the cannon, in decibels, as `SoundFiles` has them.
 local LOUD: { [string]: number } = {
 	Railgun = -1,
-	MachineGun = -7,
+	MachineGun = -13,
 	Scattergun = -2,
 	Flak = -5,
 	Launcher = -4,
@@ -261,8 +239,9 @@ local LOUD: { [string]: number } = {
 	Punch = -8,
 	Emp = 0,
 	Blink = -5,
-	Hit = -6,
+	Hit = 0,
 	HeavyHit = -2,
+	CannonHit = -2,
 	Blade = -5,
 	Burst = -1,
 	MortarBurst = 1,

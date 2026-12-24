@@ -15,8 +15,6 @@ local GameSounds = {}
 
 -- Each sound varies this much in pitch, so that repeats don't sound like a machine.
 local VARY = 0.04
--- An "Exponential" tween halves ten times. This makes it lose two thirds in one `fade`, like the mix Justin heard.
-local HALVES = 10 * math.log(2)
 -- A loop that nobody asked for in this many seconds fades out, so none goes on after its mech is gone.
 local KEPT = 0.25
 -- Seconds a loop takes to come and go, and one that goes on in the background of a whole place.
@@ -24,10 +22,8 @@ local FADE, SLOW_FADE = 0.15, 1.5
 -- Seconds a sound takes to die away when it is cut off.
 local CUT = 0.1
 
-type Playing = { layer: GameSound.Layer, sound: Sound, fading: Tween? }
--- What plays one take, at a place in the world if it has one. `shot` tells a delayed layer whether its shot is still the
--- last one.
-type Voice = { spot: Attachment?, playing: { Playing }, shot: number }
+-- What plays one take, at a place in the world if it has one.
+type Voice = { spot: Attachment?, sound: Sound, volume: number, fading: Tween? }
 type Loop = { at: Vector3?, share: number, askedAt: number, now: number, voice: Voice? }
 
 local voices: { [string]: { Voice } } = {}
@@ -41,6 +37,8 @@ local lastHits = setmetatable({} :: { [Model]: { at: number, damage: number } },
 -- A shot and where it lands count for themselves, so that a launcher's blast has its voice right after the shot.
 local firedAt = setmetatable({} :: { [any]: number }, { __mode = "k" })
 local landedAt = setmetatable({} :: { [any]: number }, { __mode = "k" })
+-- The last shot of the machine guns of each mech that fires them now.
+local bursts: { [Instance]: { at: Vector3, shotAt: number } } = {}
 local random = Random.new()
 
 -- The player's volume in Roblox's own menu covers these. The group is for a slider of our own.
@@ -55,41 +53,32 @@ local function group(): SoundGroup
 	return new
 end
 
-local function newVoice(name: string, take: { GameSound.Layer }): Voice
+local function newVoice(name: string, take: GameSound.Take): Voice
 	local entry = GameSound.list[name]
+	local sound = Instance.new("Sound")
+	sound.Name = name
+	sound.SoundId = `rbxassetid://{take.asset}`
+	sound.Looped = entry.loops == true
+	sound.SoundGroup = group()
 	local spot: Attachment? = nil
 	if entry.farthest then
 		local made = Instance.new("Attachment")
 		made.Name = `Sound{name}`
 		made.Parent = workspace.Terrain
 		spot = made
+		sound.RollOffMode = Enum.RollOffMode.InverseTapered
+		sound.RollOffMinDistance = entry.near or GameSound.NEAR
+		sound.RollOffMaxDistance = entry.farthest
 	end
-	local playing: { Playing } = {}
-	for _, layer in take do
-		if layer.asset == 0 then
-			continue
-		end
-		local sound = Instance.new("Sound")
-		sound.Name = name
-		sound.SoundId = `rbxassetid://{layer.asset}`
-		sound.Looped = entry.loops == true
-		if entry.farthest then
-			sound.RollOffMode = Enum.RollOffMode.InverseTapered
-			sound.RollOffMinDistance = entry.near or GameSound.NEAR
-			sound.RollOffMaxDistance = entry.farthest
-		end
-		sound.SoundGroup = group()
-		sound.Parent = spot or SoundService
-		table.insert(playing, { layer = layer, sound = sound })
-	end
-	return { spot = spot, playing = playing, shot = 0 }
+	sound.Parent = spot or SoundService
+	return { spot = spot, sound = sound, volume = take.volume }
 end
 
 -- Whether a sound has a file. Until then, what played before it can stay.
 function GameSounds.has(name: string): boolean
 	local entry = GameSound.list[name]
 	local take = entry and entry.takes[1]
-	return take ~= nil and take[1] ~= nil and take[1].asset ~= 0
+	return take ~= nil and take.asset ~= 0
 end
 
 -- The voice number `index` of a sound. Each one is made when it is first needed.
@@ -100,22 +89,6 @@ local function voiceAt(name: string, index: number): Voice
 	local voice = list[index] or newVoice(name, takes[(index - 1) % #takes + 1])
 	list[index] = voice
 	return voice
-end
-
-local function start(each: Playing, share: number, pitch: number)
-	local layer, sound = each.layer, each.sound
-	sound.Volume = layer.volume * share
-	sound.PlaybackSpeed = (layer.speed or 1) * pitch
-	-- `Play` starts from here.
-	sound.TimePosition = layer.skip or 0
-	sound:Play()
-	if layer.hold and layer.fade then
-		local out = Enum.EasingDirection.Out
-		local info = TweenInfo.new(layer.fade * HALVES, Enum.EasingStyle.Exponential, out, 0, false, layer.hold)
-		local fading = TweenService:Create(sound, info, { Volume = 0 })
-		each.fading = fading
-		fading:Play()
-	end
 end
 
 local function isInReach(name: string, at: Vector3?): boolean
@@ -140,44 +113,30 @@ function GameSounds.play(name: string, at: Vector3?, share: number?): boolean
 	local index = (nextVoice[name] or 0) % math.max(entry.most, #entry.takes) + 1
 	nextVoice[name] = index
 	local voice = voiceAt(name, index)
-	voice.shot += 1
-	local shot = voice.shot
 	if voice.spot and at then
 		voice.spot.WorldPosition = at
 	end
-	local pitch = 1 + random:NextNumber(-VARY, VARY)
-	for _, each in voice.playing do
-		if each.fading then
-			each.fading:Cancel()
-			each.fading = nil
-		end
-		each.sound:Stop()
-		local delay = each.layer.delay
-		if delay then
-			task.delay(delay, function()
-				if voice.shot == shot then
-					start(each, share or 1, pitch)
-				end
-			end)
-		else
-			start(each, share or 1, pitch)
-		end
+	if voice.fading then
+		voice.fading:Cancel()
+		voice.fading = nil
 	end
+	local sound = voice.sound
+	sound:Stop()
+	sound.Volume = voice.volume * (share or 1)
+	sound.PlaybackSpeed = 1 + random:NextNumber(-VARY, VARY)
+	sound:Play()
 	return true
 end
 
 -- Cuts a sound off, such as when the player skips what it belongs to.
 function GameSounds.stop(name: string)
 	for _, voice in voices[name] or {} do
-		voice.shot += 1
-		for _, each in voice.playing do
-			local fading = TweenService:Create(each.sound, TweenInfo.new(CUT), { Volume = 0 })
-			if each.fading then
-				each.fading:Cancel()
-			end
-			each.fading = fading
-			fading:Play()
+		if voice.fading then
+			voice.fading:Cancel()
 		end
+		local fading = TweenService:Create(voice.sound, TweenInfo.new(CUT), { Volume = 0 })
+		voice.fading = fading
+		fading:Play()
 	end
 end
 
@@ -232,15 +191,11 @@ local function runLoops(seconds: number)
 				local free = table.remove(idle[name] or {})
 				local made = free or newVoice(name, GameSound.list[name].takes[1])
 				loop.voice, voice = made, made
-				for _, each in made.playing do
-					each.sound.PlaybackSpeed = 1 + random:NextNumber(-VARY, VARY)
-					each.sound:Play()
-				end
+				made.sound.PlaybackSpeed = 1 + random:NextNumber(-VARY, VARY)
+				made.sound:Play()
 			end
 			if voice and loop.now <= 0 then
-				for _, each in voice.playing do
-					each.sound:Stop()
-				end
+				voice.sound:Stop()
 				idle[name] = idle[name] or {}
 				table.insert(idle[name], voice)
 				loop.voice = nil
@@ -248,9 +203,7 @@ local function runLoops(seconds: number)
 				if voice.spot and loop.at then
 					voice.spot.WorldPosition = loop.at
 				end
-				for _, each in voice.playing do
-					each.sound.Volume = each.layer.volume * loop.now
-				end
+				voice.sound.Volume = voice.volume * loop.now
 			end
 			if loop.now <= 0 and now - loop.askedAt > KEPT then
 				list[key] = nil
@@ -285,6 +238,17 @@ function GameSounds.hit(mech: Model, at: Vector3, damage: number, id: string)
 	GameSounds.voiced(GameSound.armor(id), id, mech, true, at, GameSound.hit(damage))
 end
 
+-- The last shot of a mech's machine guns rolls away once none of them fires any more.
+local function endBursts()
+	local now = os.clock()
+	for mech, last in bursts do
+		if now - last.shotAt >= GameSound.STOPPED then
+			bursts[mech] = nil
+			GameSounds.play("MachineGunTail", last.at)
+		end
+	end
+end
+
 local function preload()
 	-- The voices of the rare sets come last, because most players never meet them.
 	local common: { Instance }, rare: { Instance } = {}, {}
@@ -301,9 +265,7 @@ local function preload()
 			else
 				voice = voiceAt(name, index)
 			end
-			for _, each in voice.playing do
-				table.insert(if GameSound.isVoice(name) then rare else common, each.sound)
-			end
+			table.insert(if GameSound.isVoice(name) then rare else common, voice.sound)
 		end
 	end
 	ContentProvider:PreloadAsync(common)
@@ -313,7 +275,10 @@ end
 function GameSounds.start()
 	-- Loads the files before the first shot.
 	task.spawn(preload)
-	RunService.Heartbeat:Connect(runLoops)
+	RunService.Heartbeat:Connect(function(seconds: number)
+		runLoops(seconds)
+		endBursts()
+	end)
 	local shown = assert(ReplicatedStorage:WaitForChild("Shots", math.huge))
 	if shown:IsA("UnreliableRemoteEvent") then
 		shown.OnClientEvent:Connect(function(shots: { Barrel.Shot })
@@ -325,6 +290,9 @@ function GameSounds.start()
 				if gun and name and not fired[gun] then
 					fired[gun] = true
 					GameSounds.voiced(name, gun.Name, gun, false, gun.Position)
+					if name == "MachineGun" then
+						bursts[gun.Parent or gun] = { at = gun.Position, shotAt = os.clock() }
+					end
 				end
 			end
 		end)

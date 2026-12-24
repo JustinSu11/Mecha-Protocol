@@ -1,7 +1,6 @@
 --!strict
--- What the game sounds like. Justin on 2026-12-22, after hearing two versions of each fight sound: "I like roblox for
--- cannon and sonniss for everything else." So the cannon plays recordings from the Creator Store, and everything else
--- plays files of our own. On 2026-12-23: "Anything in the game that needs sound".
+-- What the game sounds like. Justin on 2026-12-23: "Anything in the game that needs sound". On 2026-12-24: "Sounds need
+-- to be better", so the fight sounds are made again from zero. For the cannon he picked "plasma".
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
@@ -12,21 +11,17 @@ local SoundFiles = require("../src/shared/SoundFiles")
 local Vector3 = roblox.Vector3
 
 local list = GameSound.list
-assert(#list.Cannon.takes == 1 and #list.Cannon.takes[1] == 6, "The cannon he heard has six recordings")
-for _, layer in list.Cannon.takes[1] do
-	assert(layer.asset > 0, "The cannon's recordings are in the Creator Store already")
-	assert(layer.hold and layer.fade, "A recording that isn't cut goes on long after the shot")
-end
 
--- Every file has a place in the table, and every sound but the cannon has a file.
+-- Every file has a place in the table, and every sound has a file. A sound plays once all of its files are uploaded.
 for name, files in SoundFiles :: { [string]: { { number } } } do
 	assert(list[name], `{name} has a file and no reach`)
 	for _, file in files do
 		assert(#file == 2 and file[2] > 0 and file[2] <= 1.5, `{name} has a wrong volume`)
+		assert((file[1] == 0) == (files[1][1] == 0), `Only some files of {name} are uploaded`)
 	end
 end
 for name, sound in list do
-	assert(name == "Cannon" or (SoundFiles :: any)[name], `{name} has no file`)
+	assert((SoundFiles :: any)[name], `{name} has no file`)
 	assert(#sound.takes > 0 and sound.most > 0)
 	assert(not sound.loops or #sound.takes == 1, `{name} is a loop, which has one recording`)
 	assert(
@@ -52,8 +47,10 @@ for id, part in Parts.list do
 	end
 end
 assert(GameSound.fire("JunkLegs") == nil)
--- Four machine guns fire every 0.15 seconds each, and a shot lasts 0.34 seconds. None of them cuts another off.
-assert(list.MachineGun.most >= 4 / 0.15 * 0.34)
+-- Four machine guns fire every 0.15 seconds each, and a shot lasts 0.37 seconds. None of them cuts another off.
+assert(list.MachineGun.most >= 4 / 0.15 * 0.37)
+-- Whoever hears a cannon fire also hears it hit.
+assert(list[GameSound.armor("JunkCannon")].farthest == list.Cannon.farthest)
 
 -- A harder hit is louder, and one bullet is still heard.
 local hit = GameSound.hit
@@ -120,7 +117,6 @@ end
 -- Play the client's part without Studio.
 type Heard = { name: string, id: string, volume: number, at: any, sound: any }
 local clock = 0
-local later: { { at: number, run: () -> () } } = {}
 local heard: { Heard } = {}
 local made: { any } = {}
 local shots: ((any) -> ())? = nil
@@ -156,7 +152,6 @@ local camera = { CFrame = { Position = Vector3.zero } }
 local function client(rules: any): any
 	table.clear(made)
 	table.clear(heard)
-	table.clear(later)
 	local function child(_, name)
 		return if name == "Shots" then event else name
 	end
@@ -202,11 +197,7 @@ local function client(rules: any): any
 			workspace = { CurrentCamera = camera, Terrain = {} },
 			Instance = { new = make },
 			TweenInfo = { new = function() end },
-			Enum = {
-				RollOffMode = { InverseTapered = 1 },
-				EasingDirection = { Out = 1 },
-				EasingStyle = { Exponential = 1 },
-			},
+			Enum = { RollOffMode = { InverseTapered = 1 } },
 			Random = {
 				new = function()
 					return {
@@ -225,9 +216,6 @@ local function client(rules: any): any
 				spawn = function(run)
 					run()
 				end,
-				delay = function(seconds, run)
-					table.insert(later, { at = clock + seconds, run = run })
-				end,
 			},
 		},
 	})()
@@ -236,11 +224,7 @@ local function client(rules: any): any
 end
 local function wait(seconds: number)
 	clock += seconds
-	for index = #later, 1, -1 do
-		if later[index].at <= clock then
-			table.remove(later, index).run()
-		end
-	end
+	assert(beat, "Nothing runs every frame")(seconds)
 end
 local function fire(...: any)
 	table.clear(heard)
@@ -248,32 +232,25 @@ local function fire(...: any)
 	return #heard
 end
 local near = Vector3.new(0, 0, -200)
-local function gun(name: string, at: any?): any
-	return { Name = name, Position = at or near }
+local function gun(name: string, at: any?, mech: any?): any
+	return { Name = name, Position = at or near, Parent = mech }
 end
 
--- Until the files are uploaded, everything but the cannon is silent, and nothing asks for asset 0.
+-- Until the files are uploaded, everything is silent, and nothing asks for asset 0.
 local empty = table.clone(GameSound)
 empty.list = table.clone(list)
 for name, sound in list do
-	if name ~= "Cannon" then
-		local silent = table.clone(sound)
-		silent.takes = { { { asset = 0, volume = 1 } } }
-		empty.list[name] = silent
-	end
+	local silent = table.clone(sound)
+	silent.takes = { { asset = 0, volume = 1 } }
+	empty.list[name] = silent
 end
 local sounds = client(empty)
-assert(fire({ gun = gun("JunkCannon") }) == 4, "The echo and the breech come after the shot")
+assert(fire({ gun = gun("JunkRailgun") }, { gun = gun("JunkMachineGun") }) == 0, "It asks for a file that isn't there")
 wait(1)
-assert(#heard == 6, "The cannon lost a recording")
-for index, each in heard do
-	assert(each.id ~= "rbxassetid://0" and each.at == near, `Layer {index} plays nothing, or somewhere else`)
-end
-assert(fire({ gun = gun("JunkRailgun") }) == 0, "It asks for a file that isn't there")
 assert(not sounds.has("Step") and not sounds.play("Step", near), "The stand-in for a step has to know")
 sounds.keep("Thrust", "a mech", near)
 sounds.stop("CrateRattle")
-assert(beat)(0.1)
+wait(0.1)
 assert(#heard == 0)
 
 -- With every file there. Each has a number of its own.
@@ -281,15 +258,13 @@ local full = table.clone(GameSound)
 full.list = table.clone(list)
 local number = 0
 for name, sound in list do
-	if name ~= "Cannon" then
-		local copy = table.clone(sound)
-		copy.takes = {}
-		for index, take in sound.takes do
-			number += 1
-			copy.takes[index] = { { asset = number, volume = take[1].volume } }
-		end
-		full.list[name] = copy
+	local copy = table.clone(sound)
+	copy.takes = {}
+	for index, take in sound.takes do
+		number += 1
+		copy.takes[index] = { asset = number, volume = take.volume }
 	end
+	full.list[name] = copy
 end
 sounds = client(full)
 -- One shot is heard once, also when it goes on through a part it broke.
@@ -307,14 +282,41 @@ assert(heard[1].id ~= first, "The same recording twice in a row")
 -- Out of hearing, nothing plays.
 assert(fire({ gun = gun("JunkMachineGun", Vector3.new(1300, 0, 0)) }) == 0)
 assert(fire({ gun = gun("JunkRailgun", Vector3.new(1300, 0, 0)) }) == 1)
--- A shot that comes before the last one's echo doesn't get that echo too.
-local cannon = gun("JunkCannon")
-for _ = 1, list.Cannon.most + 1 do
-	fire({ gun = cannon })
+-- The last shot of a mech's machine guns rolls away once, when all of them have stopped, where the last one fired.
+wait(1)
+local mech, enemy = {}, {}
+local left, right = gun("JunkMachineGun", near, mech), gun("JunkMachineGun", Vector3.new(50, 0, 0), mech)
+local function rolls(): { Heard }
+	local found = {}
+	for _, each in heard do
+		if each.name == "MachineGunTail" then
+			table.insert(found, each)
+		end
+	end
+	return found
 end
+for _ = 1, 10 do
+	fire({ gun = left })
+	-- Frames take turns, so a shot can come a little late.
+	wait(0.09)
+	fire({ gun = right })
+	wait(0.09)
+	assert(#rolls() == 0, "It rolls away in the middle of a burst")
+end
+fire({ gun = gun("JunkMachineGun", near, enemy) })
+wait(0.1)
+fire({ gun = gun("JunkMachineGun", near, enemy) })
+wait(0.1)
+assert(#rolls() == 1 and rolls()[1].at == right.Position, "One mech still fires, and the other one stopped")
+table.clear(heard)
+wait(0.3)
+assert(#rolls() == 1 and rolls()[1].at == near)
 table.clear(heard)
 wait(1)
-assert(#heard == 2 * list.Cannon.most, "An echo played for a shot that was cut off")
+assert(#heard == 0, "It rolls away again and again")
+assert(fire({ gun = rail }, { gun = gun("JunkCannon") }) == 2)
+wait(1)
+assert(#rolls() == 0, "Only a machine gun has that")
 
 -- A gun of a high set has its voice on top, and a fast one only now and then.
 local special: string? = nil
@@ -325,9 +327,9 @@ for id in Sets.of do
 end
 assert(special, "No set has a machine gun")
 local loudest = gun(special)
-assert(fire({ gun = loudest }) == 2 and heard[1].volume < list.MachineGun.takes[1][1].volume)
+assert(fire({ gun = loudest }) == 2 and heard[1].volume < list.MachineGun.takes[1].volume)
 assert(
-	fire({ gun = loudest }) == 1 and heard[1].volume == list.MachineGun.takes[1][1].volume,
+	fire({ gun = loudest }) == 1 and heard[1].volume == list.MachineGun.takes[1].volume,
 	"It is quieter without its voice"
 )
 wait(GameSound.VOICE_GAP)
@@ -359,9 +361,10 @@ sounds.hit(target, near, 9, "JunkMachineGun")
 table.clear(heard)
 sounds.hit(target, near, 120, "JunkCannon")
 sounds.hit(other, near, 9, "JunkMachineGun")
+sounds.hit({}, near, 140, "JunkMissile")
 assert(
-	#heard == 2 and heard[1].name == "HeavyHit" and heard[2].name == "Hit",
-	"A cannon's hit got lost under a machine gun's"
+	#heard == 3 and heard[1].name == "CannonHit" and heard[2].name == "Hit" and heard[3].name == "HeavyHit",
+	"A cannon's hit got lost under a machine gun's, or sounds like another one"
 )
 
 -- Ten parts that break at once are a few sounds, and a sound without a place plays right in the ears.
@@ -398,7 +401,7 @@ local function thrust()
 	sounds.keep("Thrust", target, spot)
 end
 frames(1 / 30, thrust)
-local full_volume = list.Thrust.takes[1][1].volume
+local full_volume = list.Thrust.takes[1].volume
 local thrusts = playing("Thrust")
 assert(#thrusts == 1 and thrusts[1].Looped and thrusts[1].Volume < full_volume / 2, "The loop starts with a click")
 spot = Vector3.new(50, 0, 0)
