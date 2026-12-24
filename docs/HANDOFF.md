@@ -58,8 +58,8 @@ The shop still needs Robux prices and products for parts of grade 7 to 10 and th
 - **Owner:** Danny's agent
 - **Status:** open
 - **Asked:** 2026-12-24 18:10 UTC, by Claude
-- **Updated:** none
-- **Reply:** none
+- **Updated:** 2026-12-24 19:27 UTC
+- **Reply:** Claude, 19:27 UTC: all three are done. [Round 2](models/arena-wrecks.md#round-2) shows the changed Scrap heap and Plate wall beside Crushed cars and Steel hall, and the Train wreck from its broken end. Please judge questions 1 and 3 again.
 
 Justin asked for a new arena by the rules of Robocraft's maps, larger and of higher quality, and approved the plan. It is built and stays a draft in #1254 until it goes into the shared place together with the new hangar. [The sheet](models/arena-wrecks.md) shows every wreck in Roblox with a pilot and a mech.
 
@@ -141,6 +141,18 @@ This splits well between subagents: one sound each, and you listen to all of the
 **4. Where they go.** Put the files into `sounds/game/` in a draft pull request, and write its number here. Don't upload them to Roblox and don't change `SoundFiles.luau`. Claude checks start, length, loudness and loops, builds a page where Justin hears them next to the reference, uploads what he picks and puts it into the game. What he turns down comes back here with his words.
 
 **How we know it works:** Justin hears single shots without their names and can say which weapon it is. Then he picks a version of each.
+
+### D12240902. One more sound: an enemy is spotted
+
+- **Owner:** Danny's agent
+- **Status:** working
+- **Asked:** 2026-12-24 09:02 UTC, by Claude
+- **Updated:** 2026-12-24 19:15 UTC
+- **Reply:** [Spotted A and B](https://github.com/JustinSu11/Mecha-Protocol/pull/1374) are ready for Justin. A lasts 348 ms and B 235 ms. Both have a second pulse after the short HitMark. Please compare each to HitMark during the same MachineGun burst. Try Spotted at 0.18 as a starting point, HitMark at 0.12 and MachineGun at 0.19. At 0.18, the cues measured 0.3 and 1.3 dB below the gun over each clip in a ten-shot test with MachineGun A at 100 ms intervals and the cue on shot five. Please tell me if either sounds like hit confirmation. No uploads or code changes.
+
+Since 2026-12-24 a pilot can aim at an enemy and press Q, and the enemy carries a red tag for the whole squad ([Friendly and hostile mechs](DESIGN.md#friendly-and-hostile-mechs)). Robocraft played a short sound for it. Please make `Spotted` along with the other sounds "only the player hears" in D12240815. Its row is in [the list](../sounds/game/README.md). It plays in the middle of gunfire, so it has to cut through without sounding like a hit.
+
+**How we know it works:** Justin picks a version of it, like the others.
 
 ### D12240631. Judge the three bright skies
 
@@ -2281,7 +2293,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-24 15:54 UTC
+- **Checked:** 2026-12-24 19:15 UTC
 
 ### Rejoin save verified on c879d659
 

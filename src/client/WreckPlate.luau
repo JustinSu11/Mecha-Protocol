@@ -12,7 +12,7 @@ local WreckPlate = {}
 -- Seconds it stays, and how often it checks whether something else needs the room.
 local SHOWN_FOR, CHECK_EVERY = 4, 0.1
 -- Below this many pixels of width or height, it is smaller.
-local SMALL = 600
+local SMALL, SHORT = 600, 500
 -- How far it sits from the bottom, as a share of the screen. The match results need the middle, so it moves down then.
 local HIGH, LOW = 0.24, 0.04
 local DARK_RED, RED = Color3.fromHex("#5d0709"), Color3.fromHex("#c91c28")
@@ -45,7 +45,7 @@ end
 
 local function build(gui: ScreenGui, name: string, banner: string?): Frame
 	local screen = TvScale.size(gui)
-	local isSmall = screen.X < SMALL or screen.Y < SMALL
+	local isSmall = screen.X < SMALL or screen.Y < SHORT
 	local plate = Instance.new("Frame")
 	plate.AnchorPoint = Vector2.new(0.5, 1)
 	plate.Size = if isSmall then UDim2.fromOffset(300, 60) else UDim2.fromOffset(460, 92)
@@ -68,7 +68,7 @@ local function build(gui: ScreenGui, name: string, banner: string?): Frame
 		plate.BackgroundTransparency = Ui.PANEL_FADE
 		local edge = Instance.new("Frame")
 		edge.Size = UDim2.new(0, 4, 1, 0)
-		edge.BackgroundColor3 = Ui.colors.rust
+		edge.BackgroundColor3 = Ui.colors.head
 		edge.BorderSizePixel = 0
 		edge.Parent = plate
 	end
