@@ -1297,6 +1297,8 @@ Justin asked on 2026-12-21 to test the published game too, while it is private. 
 - **Match & me:** start the fight now, skip the break, end the fight with the normal pay; set how many squads of bots join each match, or none; announce to this server or every server; shut down the server; god mode and hiding for yourself; refill your kit, or play one visit as a new player: nothing you do or buy in it is kept, and your own save is back the time after.
 - **Bans:** ban someone who isn't here by username or user ID, and a list of who is banned with Unban.
 
+**Testing a move between servers.** TEST MOVING, under Match & me, moves the admin to a new server and back ten times and shows how long it took, before each match gets a server of its own. With the 6 second lift ride, 9 of 10 moves into the arena within 20 seconds is fast enough and over 40 is not worth it, as Justin approved on 2026-12-24. In between it is slower than hoped but still worth it (Claude's choice, like the whole tool).
+
 Claude's choices: the button's place, the amounts the panel can give at once (100 parts or crates, 10 million Scrap, 1 million XP), and that bots follow the match's own bracket (the design's bracket list was left out).
 
 | Source         | What it gives                                                                                   | Costs             |
