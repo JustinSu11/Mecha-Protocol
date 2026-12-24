@@ -52,12 +52,12 @@ return {
 	turns = { 50, 0, -28, 0, 4, -40, 0, 0, 20, 35 },
 	kinds = {
 		{ material = Enum.Material.Snow, color = Color3.fromRGB(97, 105, 111) },
-		{ material = Enum.Material.Ground, color = Color3.fromRGB(110, 135, 166) },
-		{ material = Enum.Material.Mud, color = Color3.fromRGB(100, 121, 146) },
-		{ material = Enum.Material.Salt, color = Color3.fromRGB(88, 106, 128) },
-		{ material = Enum.Material.Rock, color = Color3.fromRGB(105, 154, 205) },
-		{ material = Enum.Material.Slate, color = Color3.fromRGB(87, 128, 171) },
-		{ material = Enum.Material.Basalt, color = Color3.fromRGB(125, 183, 244) },
+		{ material = Enum.Material.Ground, color = Color3.fromRGB(114, 133, 150) },
+		{ material = Enum.Material.Mud, color = Color3.fromRGB(105, 119, 132) },
+		{ material = Enum.Material.Salt, color = Color3.fromRGB(92, 105, 115) },
+		{ material = Enum.Material.Rock, color = Color3.fromRGB(118, 165, 217) },
+		{ material = Enum.Material.Slate, color = Color3.fromRGB(98, 137, 180) },
+		{ material = Enum.Material.Basalt, color = Color3.fromRGB(140, 196, 255) },
 		{ material = Enum.Material.Glacier, color = Color3.fromRGB(43, 100, 109) },
 	},
 }
