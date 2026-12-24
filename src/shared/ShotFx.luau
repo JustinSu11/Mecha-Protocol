@@ -115,6 +115,7 @@ local function billow(lasts: number, from: number, to: number): Layer
 		to = to,
 		count = 1,
 		speed = 0,
+		light = true,
 	}
 end
 -- The flame starts at the tip of the barrel, also when it is at its biggest. Its picture is empty below 0.24 of its height.
@@ -722,7 +723,7 @@ local bolts: { [string]: Bolt } = {
 	Cannon = { wide = 2.6, long = 70, bright = 7, smoke = 0.55 },
 	MachineGun = { wide = 0.9, long = 46, bright = 6 },
 	Scattergun = { wide = 0.7, long = 28, bright = 6 },
-	Launcher = { wide = 3, long = 12, bright = 5, smoke = 0.8 },
+	Launcher = { wide = 3, long = 26, bright = 5, smoke = 0.8 },
 	Flak = { wide = 1.5, long = 60, bright = 7, smoke = 0.35 },
 	Seeker = { wide = 0.9, long = 24, bright = 6, smoke = 0.3 },
 	Drone = { wide = 0.7, long = 40, bright = 6 },

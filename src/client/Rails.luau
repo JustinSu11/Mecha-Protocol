@@ -35,9 +35,10 @@ local GLOWS = {
 	{ 1.2, 0.65 },
 	{ 1.5, 0.75 },
 	{ 1.85, 0.84 },
-	{ 2.3, 0.9 },
-	{ 2.8, 0.93 },
-	{ 3.4, 0.95 },
+	{ 2.2, 0.82 },
+	{ 2.6, 0.87 },
+	{ 3, 0.91 },
+	{ 3.5, 0.94 },
 }
 local DARK = 7
 -- The beam fades over this many studs at both ends, instead of ending in a straight line. A short one has a third left.

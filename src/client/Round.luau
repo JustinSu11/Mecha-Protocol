@@ -16,6 +16,9 @@ local SHELL_FILL, EDGE, SOFT_EDGE, SOFT_CLEAR = 0.85, 2, 6, 0.75
 local SOFT_FILLS = 0.96
 -- How far the bright edge is toward white.
 local EDGE_WHITE = 0.5
+-- A solid circle fades between these shares of its height, from its top. It stands upright in the middle of its ball, so
+-- on the ground its color would end in a straight line.
+local FADES_FROM, FADES_TO = 0.3, 0.55
 -- Close to the ball the circle would grow without end. It never gets wider than this many times the ball.
 local MOST_WIDE = 4
 
@@ -55,6 +58,17 @@ function Round.keep(ball: BasePart, look: Look)
 	local softLine = if soft then edge(soft, SOFT_EDGE) else nil
 	if soft then
 		soft.BackgroundTransparency = 1
+	end
+	if not isShell then
+		local fade = Instance.new("UIGradient")
+		fade.Rotation = 90
+		fade.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0),
+			NumberSequenceKeypoint.new(FADES_FROM, 0),
+			NumberSequenceKeypoint.new(FADES_TO, 1),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		fade.Parent = body
 	end
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	local connection: RBXScriptConnection
