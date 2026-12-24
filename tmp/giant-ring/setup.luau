@@ -13,6 +13,7 @@ return function()
 		return parts
 	end
 	local said = { `before: {count(yard.HangarRing)} parts in the ring` }
+	local Plan = require(Trial.giant_plan)
 	local ids = require(Trial.ids)
 	require(Trial.giant_ring)(yard, {
 		bay = require(Trial.giant_bay),
@@ -32,8 +33,8 @@ return function()
 	params.MaxParts = 200
 	local left = {}
 	for slot = 1, 32 do
-		local bay = CFrame.new(yard:GetPivot().Position) * CFrame.Angles(0, math.rad((slot - 1) * 11.25), 0)
-		for _, part in workspace:GetPartBoundsInBox(bay * CFrame.new(0, 190, 3850), Vector3.new(700, 370, 1260), params) do
+		local bay = CFrame.new(yard:GetPivot().Position) * CFrame.Angles(0, math.rad(Plan.turn(slot)), 0)
+		for _, part in workspace:GetPartBoundsInBox(bay * CFrame.new(0, 190, Plan.DOCK - 320), Vector3.new(700, 370, 1260), params) do
 			local name = part:GetFullName()
 			left[name] = (left[name] or 0) + 1
 		end
