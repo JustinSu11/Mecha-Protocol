@@ -73,6 +73,26 @@ local SHOP_FADE = 0.75
 -- The room inside the shop's list and around the panel of a page.
 local SHOP_INSET, PAGE_GAP = 14, 10
 
+-- The windows are see-through, so the name over the player's own head would stand right behind their text. The clan
+-- window needs it: it shows a new clan tag over that head.
+local KEEPS_NAME = "Clan"
+local hiddenName: BillboardGui? = nil
+
+local function hideName()
+	local character = Players.LocalPlayer.Character
+	local head = character and character:FindFirstChild("Head")
+	local tag = head and head:FindFirstChild("PilotTag")
+	if tag and tag:IsA("BillboardGui") and tag.Enabled then
+		tag.Enabled, hiddenName = false, tag
+	end
+end
+
+local function showName()
+	if hiddenName then
+		hiddenName.Enabled, hiddenName = true, nil
+	end
+end
+
 -- Puts each window in the part of the screen that is free, in pixels from the bottom.
 local fitWindows: { (foot: number) -> () } = {}
 
@@ -486,6 +506,7 @@ function HangarMenu.create(
 		frame.Visible = false
 		if opened == frame then
 			opened, hideOpened = nil, nil
+			showName()
 		end
 	end
 	return {
@@ -512,6 +533,9 @@ function HangarMenu.create(
 				end
 				opened, hideOpened, isShopOpen = frame, hide, shop == true
 				frame.Visible = true
+				if name ~= KEEPS_NAME then
+					hideName()
+				end
 				Ui.pop(frame)
 				UiSounds.play("Open")
 				Track.screen(name)
@@ -531,6 +555,10 @@ function HangarMenu.create(
 			-- A tucked window waits for the scene in front of it, which also turns prompts off.
 			if not free and tucked ~= frame then
 				hide()
+			end
+			-- Also for a new body, which gets a name of its own.
+			if opened == frame and name ~= KEEPS_NAME then
+				hideName()
 			end
 			canOpen = free and wanted and not opened and not HangarMenu.showsResults()
 			setWanted(canOpen)
