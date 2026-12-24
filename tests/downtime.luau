@@ -225,9 +225,23 @@ local Spectators = load("Spectators", {
 		end,
 	},
 	WatchList = WatchList,
+	-- Nobody here is a friend or a squadmate of the one mech in the fight.
+	FriendsHere = {
+		are = function()
+			return false
+		end,
+	},
+	Squads = {
+		of = function()
+			return 1
+		end,
+	},
 }, {
 	Players = {
 		PlayerRemoving = { Connect = function() end },
+		GetPlayerByUserId = function()
+			return nil
+		end,
 		GetPlayerFromCharacter = function(_, character)
 			return players[character]
 		end,
