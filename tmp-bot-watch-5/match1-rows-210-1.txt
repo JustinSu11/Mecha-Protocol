@@ -1,0 +1,60 @@
+181,Bent Anvil,-559 213 -594,45 5 -39,near 1050,Lucky Walrus,1050,blind,Chunk<stack<Props<Cover at 397,0/9,hunts,spot -330 147 -790,2/57,shots 5,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.08
+181,Lucky Walrus,-118 136 -1544,-29 -50 -1,near 1050,Bent Anvil,1050,blind,Chunk<stack<Props<Cover at 610,0/3,hunts,spot -50 213 -1530,3/59,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+182,Bent Anvil,-520 213 -639,25 -3 -55,near 990,Lucky Walrus,990,sees,clear,8/9,fights,spot -,2/57,shots 2,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.08
+182,Lucky Walrus,-90 152 -1529,48 -11 23,near 990,Bent Anvil,990,sees,clear,3/3,fights,spot -,3/59,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+183,Bent Anvil,-511 214 -684,-52 15 -29,near 948,Lucky Walrus,948,sees,Pipe<chimney<Props<Cover at 835,4/9,fights,spot -,2/57,shots 8,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.08
+183,Lucky Walrus,-47 161 -1509,4 10 -1,near 948,Bent Anvil,948,blind,Pipe<chimney<Props<Cover at 93,0/3,hunts,spot -170 212 -1510,3/59,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+184,Bent Anvil,-545 215 -710,35 0 2,near 938,Lucky Walrus,938,sees,Slab<stack<Props<Cover at 278,1/9,fights,spot -,2/57,shots 4,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.08
+184,Lucky Walrus,-84 156 -1525,-21 -31 -12,near 938,Bent Anvil,938,blind,Chunk<stack<Props<Cover at 612,0/3,hunts,spot -50 215 -1530,3/56,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+185,Bent Anvil,-501 215 -727,-11 0 -30,near 905,Lucky Walrus,905,sees,clear,4/9,fights,spot -,2/57,shots 3,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.08
+185,Lucky Walrus,-51 157 -1512,48 15 27,near 905,Bent Anvil,905,sees,clear,0/3,fights,spot -,3/56,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+186,Bent Anvil,-469 215 -718,53 0 27,near 890,Lucky Walrus,890,sees,clear,6/9,fights,spot -,2/57,shots 5,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.08
+186,Lucky Walrus,-62 169 -1508,-51 22 -7,near 890,Bent Anvil,890,sees,clear,2/3,fights,spot -,3/56,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.59
+187,Bent Anvil,-413 215 -693,56 0 20,near 890,Lucky Walrus,890,sees,clear,9/9,fights,spot -,2/57,shots 7,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.08
+187,Lucky Walrus,-116 153 -1531,-57 -20 -21,near 890,Bent Anvil,890,sees,clear,3/3,fights,spot -,3/56,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.58
+188,Bent Anvil,-354 204 -676,58 -64 14,near 893,Lucky Walrus,893,sees,clear,7/9,fights,spot -,2/57,shots 7,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.08
+188,Lucky Walrus,-175 125 -1548,-59 -31 -13,near 893,Bent Anvil,893,sees,clear,3/3,fights,spot -,3/56,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.58
+189,Bent Anvil,-294 195 -667,59 -2 4,near 894,Lucky Walrus,894,sees,clear,7/9,fights,spot -,2/57,shots 6,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.08
+189,Lucky Walrus,-235 113 -1556,-60 1 -5,near 894,Bent Anvil,894,sees,clear,3/3,fights,spot -,3/56,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.58
+190,Bent Anvil,-233 195 -667,59 -1 -4,near 895,Lucky Walrus,895,sees,clear,7/9,fights,spot -,2/57,shots 7,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.08
+190,Lucky Walrus,-296 115 -1556,-60 3 3,near 895,Bent Anvil,895,sees,clear,3/3,fights,spot -,3/56,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.58
+191,Bent Anvil,-173 195 -675,58 -1 -12,near 895,Lucky Walrus,895,sees,clear,7/9,fights,spot -,2/57,shots 7,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.08
+191,Lucky Walrus,-356 119 -1548,-57 17 11,near 895,Bent Anvil,895,sees,clear,3/3,fights,spot -,3/56,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.58
+192,Bent Anvil,-114 195 -691,56 -1 -20,near 894,Lucky Walrus,894,sees,clear,9/9,fights,spot -,2/57,shots 7,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.08
+192,Lucky Walrus,-408 152 -1534,-47 28 15,near 894,Bent Anvil,894,sees,clear,3/3,fights,spot -,3/56,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.57
+193,Bent Anvil,-58 194 -714,53 -1 -27,near 894,Lucky Walrus,894,sees,clear,8/9,fights,spot -,2/57,shots 6,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.08
+193,Lucky Walrus,-456 176 -1514,-46 40 21,near 894,Bent Anvil,894,sees,clear,3/3,fights,spot -,3/56,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.57
+194,Bent Anvil,-7 206 -743,45 27 -30,near 894,Lucky Walrus,894,sees,clear,7/9,fights,spot -,2/57,shots 7,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.08
+194,Lucky Walrus,-499 209 -1490,-41 27 26,near 894,Bent Anvil,894,sees,clear,3/3,fights,spot -,3/56,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.57
+195,Bent Anvil,36 230 -775,41 16 -35,near 895,Lucky Walrus,895,sees,clear,8/9,fights,spot -,2/57,shots 7,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.08
+195,Lucky Walrus,-536 257 -1463,-33 59 27,near 895,Bent Anvil,895,sees,clear,3/3,fights,spot -,3/56,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.57
+196,Bent Anvil,76 250 -811,37 26 -38,near 897,Lucky Walrus,897,sees,clear,5/9,fights,spot -,2/57,shots 6,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.08
+196,Lucky Walrus,-568 312 -1433,-30 59 29,near 897,Bent Anvil,897,sees,clear,3/3,fights,spot -,3/56,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.57
+197,Bent Anvil,66 248 -800,-42 -24 43,near 878,Lucky Walrus,878,sees,Slab<stack<Props<Cover at 722,2/9,fights,spot -,2/50,shots 7,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.08
+197,Lucky Walrus,-569 326 -1402,43 -14 36,near 878,Bent Anvil,878,blind,Slab<stack<Props<Cover at 118,0/3,hunts,spot -550 252 -1410,3/55,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.56
+198,Bent Anvil,22 224 -758,-45 -24 40,near 834,Lucky Walrus,834,sees,Chunk<stack<Props<Cover at 725,2/9,fights,spot -,2/50,shots 7,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.08
+198,Lucky Walrus,-527 319 -1379,27 -1 -8,near 834,Bent Anvil,834,blind,Slab<stack<Props<Cover at 69,0/3,hunts,spot -530 228 -1410,3/54,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.56
+199,Bent Anvil,-25 196 -720,-50 -28 33,near 830,Lucky Walrus,830,sees,clear,9/9,fights,spot -,2/50,shots 7,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.08
+199,Lucky Walrus,-488 308 -1400,49 -23 -34,near 830,Bent Anvil,830,sees,clear,3/3,fights,spot -,3/54,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.56
+200,Bent Anvil,-77 195 -690,-54 1 26,near 826,Lucky Walrus,826,sees,clear,9/9,fights,spot -,2/50,shots 6,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.08
+200,Lucky Walrus,-435 264 -1431,53 -54 -27,near 826,Bent Anvil,826,sees,clear,3/3,fights,spot -,3/54,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.56
+201,Bent Anvil,-133 195 -667,-58 0 18,near 826,Lucky Walrus,826,sees,clear,8/9,fights,spot -,2/50,shots 7,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.08
+201,Lucky Walrus,-379 174 -1455,57 -1 -19,near 826,Bent Anvil,826,sees,clear,3/3,fights,spot -,3/54,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.56
+202,Bent Anvil,-192 195 -653,-60 0 9,near 827,Lucky Walrus,827,sees,clear,9/9,fights,spot -,2/50,shots 7,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.08
+202,Lucky Walrus,-320 174 -1469,59 -1 -10,near 827,Bent Anvil,827,sees,clear,3/3,fights,spot -,3/54,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.55
+203,Bent Anvil,-252 195 -647,-60 0 0,near 827,Lucky Walrus,827,sees,clear,9/9,fights,spot -,2/50,shots 6,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.08
+203,Lucky Walrus,-260 174 -1475,59 0 -1,near 827,Bent Anvil,827,sees,clear,3/3,fights,spot -,3/54,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.55
+204,Bent Anvil,-312 196 -650,-60 1 -8,near 828,Lucky Walrus,828,sees,clear,9/9,fights,spot -,2/50,shots 5,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.08
+204,Lucky Walrus,-201 174 -1472,59 4 7,near 828,Bent Anvil,828,sees,clear,3/3,fights,spot -,3/54,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.55
+205,Bent Anvil,-371 199 -662,-57 4 -16,near 829,Lucky Walrus,829,sees,clear,9/9,fights,spot -,2/50,shots 2,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.08
+205,Lucky Walrus,-142 178 -1460,50 59 14,near 829,Bent Anvil,829,sees,clear,3/3,fights,spot -,3/54,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.55
+206,Bent Anvil,-427 207 -682,-53 33 -22,near 835,Lucky Walrus,835,sees,clear,7/9,fights,spot -,2/50,shots 3,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.08
+206,Lucky Walrus,-104 193 -1453,12 -1 -5,near 835,Bent Anvil,835,sees,clear,3/3,fights,spot -,3/54,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.55
+207,Bent Anvil,-479 215 -706,-53 0 -27,near 840,Lucky Walrus,840,sees,clear,6/9,fights,spot -,2/50,shots 3,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.08
+207,Lucky Walrus,-97 193 -1454,2 -1 -2,near 840,Bent Anvil,840,sees,clear,3/3,fights,spot -,3/54,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.55
+208,Bent Anvil,-528 215 -733,-11 0 -18,near 843,Lucky Walrus,843,blind,Slab<stack<Props<Cover at 252,0/9,hunts,spot -330 192 -790,2/51,shots 2,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.08
+208,Lucky Walrus,-93 192 -1455,2 -1 -1,near 843,Bent Anvil,843,sees,Slab<stack<Props<Cover at 568,2/3,fights,spot -,3/54,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.55
+209,Bent Anvil,-482 215 -732,52 0 28,near 822,Lucky Walrus,822,sees,clear,6/9,fights,spot -,2/51,shots 3,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.08
+209,Lucky Walrus,-93 192 -1456,-2 -1 -1,near 822,Bent Anvil,822,sees,clear,3/3,fights,spot -,3/54,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.55
+210,Bent Anvil,-427 215 -705,55 0 23,near 802,Lucky Walrus,802,sees,clear,9/9,fights,spot -,2/51,shots 7,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.08
+210,Lucky Walrus,-122 190 -1447,-19 59 24,near 802,Bent Anvil,802,sees,clear,3/3,detour 6,spot -,3/54,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.53

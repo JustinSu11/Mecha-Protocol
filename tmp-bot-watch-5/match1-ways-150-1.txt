@@ -1,0 +1,10 @@
+229.7 way of 798 studs: 39 spots, 9.9 ms busy, waited 0.05 s, 0 in line, longest frame 2.1 ms, moved 0
+234.6 way of 758 studs: 37 spots, 0.5 ms busy, waited 0.00 s, 0 in line, longest frame 0.0 ms, moved 0
+235.3 way of 715 studs: 33 spots, 1.7 ms busy, waited 0.00 s, 0 in line, longest frame 0.0 ms, moved 0
+235.9 way of 601 studs: 34 spots, 7.3 ms busy, waited 0.03 s, 0 in line, longest frame 2.1 ms, moved 0
+236.3 way of 710 studs: 36 spots, 1.6 ms busy, waited 0.00 s, 0 in line, longest frame 0.0 ms, moved 0
+239.1 way of 564 studs: 27 spots, 0.4 ms busy, waited 0.00 s, 0 in line, longest frame 0.0 ms, moved 0
+249.2 way of 605 studs: 33 spots, 1.1 ms busy, waited 0.00 s, 0 in line, longest frame 0.0 ms, moved 0
+249.2 way of 605 studs: 33 spots, 3.2 ms busy, waited 0.00 s, 0 in line, longest frame 3.1 ms, moved 0
+252.8 way of 2784 studs: 120 spots, 17.2 ms busy, waited 0.12 s, 0 in line, longest frame 2.1 ms, moved 8
+254.3 way of 641 studs: 29 spots, 2.5 ms busy, waited 0.00 s, 0 in line, longest frame 2.4 ms, moved 0

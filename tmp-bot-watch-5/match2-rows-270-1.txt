@@ -1,0 +1,60 @@
+241,Bent Magpie,-1109 160 238,-11 23 -84,near 2652,Mad Ferret,2652,blind,Outer flange<Skid<Well11<Spawn11 at 152,0/8,hunts,spot -1110 134 230,2/156,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+241,Mad Ferret,-559 137 -2357,55 4 3,near 2652,Bent Magpie,2652,blind,Terrain at 751,0/8,hunts,spot -430 154 -2350,3/407,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.32
+242,Bent Magpie,-1117 173 209,-20 0 -49,near 2635,Mad Ferret,2635,blind,Terrain at 582,0/8,hunts,spot -1130 142 170,2/133,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+242,Mad Ferret,-501 142 -2354,58 0 3,near 2635,Bent Magpie,2635,blind,Terrain at 799,0/8,hunts,spot -430 173 -2350,3/407,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.32
+243,Bent Magpie,-1134 176 133,-7 0 -73,near 2585,Mad Ferret,2585,blind,Terrain at 489,0/8,hunts,spot -1110 155 110,2/133,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+243,Mad Ferret,-445 156 -2359,53 10 -15,near 2585,Bent Magpie,2585,blind,Terrain at 828,0/8,hunts,spot -430 176 -2370,3/407,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.32
+244,Bent Magpie,-1114 176 155,8 -1 -6,near 2641,Mad Ferret,2641,blind,Girder<wheel<Dressing<Arena at 606,0/8,hunts,spot -1110 165 110,2/133,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+244,Mad Ferret,-406 163 -2390,15 -14 -51,near 2641,Bent Magpie,2641,blind,Barrel<tires<Dressing<Arena at 811,0/8,hunts,spot -410 176 -2410,3/407,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.32
+245,Bent Magpie,-1108 183 139,13 -5 -12,near 2684,Mad Ferret,2684,blind,Lump<wheel<Dressing<Arena at 550,0/8,backs,spot -1090 151 70,2/133,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 0.99,0.45
+245,Mad Ferret,-392 153 -2448,9 9 -58,near 2684,Bent Magpie,2684,blind,Barrel<tires<Dressing<Arena at 871,0/8,hunts,spot -350 186 -2710,3/407,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.32
+246,Bent Magpie,-1114 185 146,-21 54 29,near 2751,Mad Ferret,2751,blind,Lump<wheel<Dressing<Arena at 553,0/8,backs,spot -1110 159 110,3/139,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 0.99,0.45
+246,Mad Ferret,-383 159 -2506,9 -12 -59,near 2751,Bent Magpie,2751,blind,Barrel<tires<Dressing<Arena at 925,0/8,hunts,spot -350 184 -2710,3/407,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.32
+247,Bent Magpie,-1121 176 156,0 -1 0,near 2821,Mad Ferret,2821,blind,Tire<tires<Dressing<Arena at 695,0/8,waits,spot -1110 164 110,3/139,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 0,0.45
+247,Mad Ferret,-373 171 -2565,8 19 -55,near 2821,Bent Magpie,2821,blind,Barrel<tires<Dressing<Arena at 986,0/8,hunts,spot -350 177 -2710,3/407,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.32
+248,Bent Magpie,-1121 176 156,0 -1 0,near 2879,Mad Ferret,2879,blind,Tire<tires<Dressing<Arena at 695,0/8,waits,spot -1110 176 110,3/139,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 0,0.45
+248,Mad Ferret,-364 175 -2622,9 -2 -59,near 2879,Bent Magpie,2879,blind,Barrel<tires<Dressing<Arena at 1049,0/8,hunts,spot -350 176 -2710,3/407,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.32
+249,Bent Magpie,-1121 176 156,0 0 0,near 2939,Mad Ferret,2939,blind,Tire<tires<Dressing<Arena at 695,0/8,waits,spot -1110 148 110,3/139,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 0,0.45
+249,Mad Ferret,-355 147 -2682,6 -61 -60,near 2939,Bent Magpie,2939,blind,Barrel<tires<Dressing<Arena at 1102,0/8,hunts,spot -370 176 -2790,3/407,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.32
+250,Bent Magpie,-1121 176 156,0 0 0,near 2996,Mad Ferret,2996,blind,Terrain at 501,0/8,waits,spot -1110 118 110,3/139,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 0,0.45
+250,Mad Ferret,-363 118 -2742,-9 -1 -60,near 2996,Bent Magpie,2996,blind,Terrain at 1204,0/8,hunts,spot -370 176 -2790,3/407,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.32
+251,Bent Magpie,-1117 176 151,14 -1 -26,near 3047,Mad Ferret,3047,blind,Terrain at 494,0/8,hunts,spot -1110 117 110,3/139,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+251,Mad Ferret,-370 116 -2803,-1 -9 -60,near 3047,Bent Magpie,3047,blind,Terrain at 188,0/8,hunts,spot -370 176 -2830,3/407,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.32
+252,Bent Magpie,-1091 177 93,42 2 -70,near 3043,Mad Ferret,3043,blind,Terrain at 441,0/8,hunts,spot -830 104 -290,3/139,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+252,Mad Ferret,-372 102 -2863,-1 -17 -60,near 3043,Bent Magpie,3043,blind,Terrain at 206,0/8,hunts,spot -370 176 -2890,3/407,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.32
+253,Bent Magpie,-1041 178 24,50 -2 -68,near 3021,Mad Ferret,3021,blind,Tire<tires<Dressing<Arena at 548,0/8,hunts,spot -490 84 -710,3/139,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+253,Mad Ferret,-362 84 -2919,-13 -15 -45,near 3021,Bent Magpie,3021,blind,Terrain at 245,0/8,hunts,spot -390 178 -2950,3/407,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.32
+254,Bent Magpie,-990 178 -44,50 -1 -68,near 2965,Mad Ferret,2965,blind,Tire<tires<Dressing<Arena at 467,0/8,hunts,spot -610 78 -550,2/150,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+254,Mad Ferret,-388 74 -2945,16 10 30,near 2965,Bent Magpie,2965,blind,Terrain at 260,0/8,hunts,spot -350 178 -2910,3/155,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.32
+255,Bent Magpie,-939 178 -112,50 0 -68,near 2863,Mad Ferret,2863,blind,Terrain at 631,0/8,hunts,spot -610 88 -550,2/150,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+255,Mad Ferret,-355 90 -2914,22 12 41,near 2863,Bent Magpie,2863,blind,Terrain at 253,0/8,hunts,spot -350 178 -2890,3/155,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.32
+256,Bent Magpie,-888 176 -180,50 -3 -68,near 2762,Mad Ferret,2762,blind,Terrain at 563,0/8,hunts,spot -610 96 -550,2/150,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+256,Mad Ferret,-332 98 -2885,4 10 46,near 2762,Bent Magpie,2762,blind,Terrain at 283,0/8,hunts,spot -350 177 -2870,3/155,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.32
+257,Bent Magpie,-836 171 -249,50 -1 -68,near 2637,Mad Ferret,2637,blind,Terrain at 465,0/8,hunts,spot -610 106 -550,2/150,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+257,Mad Ferret,-337 110 -2838,-16 10 53,near 2637,Bent Magpie,2637,blind,Terrain at 1310,0/8,hunts,spot -350 171 -2790,3/143,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.32
+258,Bent Magpie,-786 191 -317,50 39 -68,near 2506,Mad Ferret,2506,blind,Terrain at 396,0/8,hunts,spot -610 116 -550,2/150,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+258,Mad Ferret,-355 117 -2785,-22 2 53,near 2506,Bent Magpie,2506,blind,Terrain at 1289,0/8,hunts,spot -370 182 -2770,3/143,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.32
+259,Bent Magpie,-734 227 -385,50 3 -68,near 2371,Mad Ferret,2371,blind,Terrain at 336,0/8,hunts,spot -610 117 -550,2/150,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+259,Mad Ferret,-367 117 -2726,-12 0 58,near 2371,Bent Magpie,2371,blind,Terrain at 1269,0/8,hunts,spot -370 220 -2710,3/143,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.32
+260,Bent Magpie,-683 230 -453,50 0 -68,near 2247,Mad Ferret,2247,blind,Terrain at 295,0/8,hunts,spot -610 142 -550,2/150,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+260,Mad Ferret,-360 154 -2676,-16 21 45,near 2247,Bent Magpie,2247,blind,Terrain at 1283,0/8,hunts,spot -370 230 -2650,3/123,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.32
+261,Bent Magpie,-632 229 -522,50 -1 -68,near 2120,Mad Ferret,2120,blind,Terrain at 329,0/8,hunts,spot -610 175 -550,2/110,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+261,Mad Ferret,-366 176 -2625,-6 6 52,near 2120,Bent Magpie,2120,blind,Terrain at 1228,0/8,hunts,spot -390 229 -2410,3/123,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.32
+262,Bent Magpie,-574 211 -585,62 -28 -58,near 1992,Mad Ferret,1992,blind,Terrain at 305,0/8,hunts,spot -350 174 -790,2/110,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+262,Mad Ferret,-373 173 -2567,-7 -14 59,near 1992,Bent Magpie,1992,blind,Terrain at 1157,0/8,hunts,spot -390 213 -2410,3/123,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.32
+263,Bent Magpie,-509 179 -641,64 -30 -55,near 1870,Mad Ferret,1870,blind,Terrain at 250,0/8,hunts,spot -330 159 -790,2/110,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+263,Mad Ferret,-380 159 -2507,-7 -1 59,near 1870,Bent Magpie,1870,blind,Terrain at 1090,0/8,hunts,spot -390 181 -2410,3/99,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.32
+264,Bent Magpie,-444 173 -695,64 0 -55,near 1753,Mad Ferret,1753,blind,Terrain at 196,0/8,hunts,spot -330 154 -790,2/110,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+264,Mad Ferret,-386 154 -2447,-7 -10 59,near 1753,Bent Magpie,1753,blind,Terrain at 1057,0/8,hunts,spot -390 173 -2410,3/99,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.32
+265,Bent Magpie,-378 173 -751,64 0 -55,near 1640,Mad Ferret,1640,blind,Chunk<stack<Props<Cover at 201,0/8,hunts,spot -330 164 -790,2/110,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+265,Mad Ferret,-398 165 -2391,-21 13 50,near 1640,Bent Magpie,1640,blind,Chunk<stack<Props<Cover at 1411,0/8,hunts,spot -410 173 -2370,3/99,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.32
+266,Bent Magpie,-315 173 -809,45 0 -74,near 1552,Mad Ferret,1552,sees,clear,6/8,fights,spot -230 169 -1030,2/82,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+266,Mad Ferret,-425 163 -2357,-60 -18 3,near 1552,Bent Magpie,1552,sees,clear,5/8,fights,spot -,3/99,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.32
+267,Bent Magpie,-286 155 -888,27 -82 -81,near 1476,Mad Ferret,1476,blind,Lump<heap<Dressing<Arena at 201,0/8,hunts,spot -230 148 -1050,2/82,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+267,Mad Ferret,-485 147 -2351,-60 -17 7,near 1476,Bent Magpie,1476,sees,Lump<heap<Dressing<Arena at 1232,2/8,fights,spot -,3/99,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.32
+268,Bent Magpie,-258 139 -970,27 -6 -81,near 1374,Mad Ferret,1374,sees,clear,6/8,fights,spot -230 146 -1050,2/82,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+268,Mad Ferret,-498 149 -2323,55 14 1,near 1374,Bent Magpie,1374,sees,clear,5/8,fights,spot -,3/76,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.32
+269,Bent Magpie,-231 136 -1052,14 -1 -85,near 1297,Mad Ferret,1297,sees,clear,8/8,fights,spot -230 160 -1210,2/82,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+269,Mad Ferret,-442 162 -2332,55 13 -10,near 1297,Bent Magpie,1297,sees,clear,8/8,fights,spot -,3/76,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.32
+270,Bent Magpie,-232 136 -1138,-14 -1 -84,near 1213,Mad Ferret,1213,sees,clear,7/8,fights,spot -270 173 -1370,2/82,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+270,Mad Ferret,-386 177 -2340,54 12 -8,near 1213,Bent Magpie,1213,sees,clear,8/8,fights,spot -,3/76,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.32

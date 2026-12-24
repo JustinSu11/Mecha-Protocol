@@ -1,0 +1,123 @@
+181,Bent Magpie,-1365 82 845,77 8 32,near 376,Sleepy Pigeon,376,sees,clear,3/3,fights,spot -,2/34,shots 5,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.50
+181,Stubborn Magpie,-615 113 954,-25 -1 19,near 758,Crooked Goose,838,sees,clear,9/9,fights,spot -,3/548,shots 6,guns 2,movers 1,speed 31.638723634396975,fly 0,up,up 1,dir 1,0.30
+181,Sleepy Pigeon,-1238 -67 523,0 -1 0,near 376,Bent Magpie,376,sees,clear,7/8,detour 24,spot -,2/20,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.13
+181,Mad Ferret,-211 178 -1105,-25 -1 51,near 1701,Crooked Goose,1701,sees,clear,9/9,fights,spot -,3/460,shots 2,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+181,Crooked Goose,-1100 393 329,0 59 0,near 517,Sleepy Pigeon,517,sees,clear,3/3,fights,spot -,3/58,shots 4,guns 2,movers 0,speed 0,fly 60,up,up 1,dir 1,0.32
+181,Rusty Toaster,1893 77 -2332,-43 -15 -42,near 2437,Crooked Goose,4016,blind,Girder<frame<Dressing<Arena at 184,0/9,hunts,spot 1690 369 -2530,3/296,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+182,Bent Magpie,-1283 88 867,76 40 8,near 380,Sleepy Pigeon,380,blind,Terrain at 32,0/3,hunts,spot -1250 -66 570,2/18,shots 5,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.50
+182,Stubborn Magpie,-641 113 973,-26 -1 18,near 651,Crooked Goose,841,sees,clear,8/8,fights,spot -,3/548,shots 7,guns 2,movers 1,speed 31.638723634396975,fly 0,up,up 1,dir 1,0.30
+182,Sleepy Pigeon,-1238 -66 523,0 -1 0,near 380,Bent Magpie,380,blind,Terrain at 254,0/8,detour 24,spot -1230 85 550,2/18,shots 1,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.13
+182,Mad Ferret,-243 177 -1053,-32 0 51,near 1641,Crooked Goose,1641,sees,clear,8/8,fights,spot -,3/460,shots 2,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+182,Crooked Goose,-1100 402 329,0 -1 0,near 524,Sleepy Pigeon,524,sees,clear,3/3,fights,spot -,3/58,shots 9,guns 2,movers 0,speed 0,fly 41.666666666666664,up,up 1,dir 1,0.22
+182,Rusty Toaster,1849 65 -2374,-43 -7 -42,near 2477,Crooked Goose,4014,blind,Slab<wall<Dressing<Arena at 235,0/8,hunts,spot 1690 402 -2530,3/296,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+183,Bent Magpie,-1274 113 873,-32 -3 -21,near 394,Sleepy Pigeon,394,blind,Terrain at 49,0/3,hunts,spot -1310 -66 810,2/18,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.50
+183,Stubborn Magpie,-667 113 991,-27 -1 17,near 618,Crooked Goose,830,sees,clear,7/7,fights,spot -,3/548,shots 6,guns 2,movers 1,speed 31.638723634396975,fly 0,up,up 1,dir 1,0.30
+183,Sleepy Pigeon,-1238 -66 523,0 0 0,near 394,Bent Magpie,394,blind,Terrain at 260,0/8,detour out 24,spot -1230 112 550,2/18,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.12
+183,Mad Ferret,-279 181 -1010,-50 8 3,near 1581,Crooked Goose,1581,sees,clear,7/7,fights,spot -,3/460,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+183,Crooked Goose,-1100 367 329,0 -116 0,near 493,Sleepy Pigeon,493,sees,clear,3/3,fights,spot -,3/58,shots 3,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.17
+183,Rusty Toaster,1806 63 -2416,-43 -1 -42,near 2518,Crooked Goose,4009,blind,Armor<wall<Dressing<Arena at 184,0/7,hunts,spot 1690 387 -2530,3/296,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+184,Bent Magpie,-1334 84 848,-78 0 -34,near 577,Crooked Goose,577,sees,clear,5/6,fights,spot -,2/18,shots 3,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.46
+184,Stubborn Magpie,-694 113 1008,-28 1 16,near 660,Crooked Goose,793,sees,clear,5/6,fights,spot -,3/548,shots 7,guns 2,movers 1,speed 31.638723634396975,fly 0,up,up 1,dir 1,0.30
+184,Mad Ferret,-306 183 -1024,-9 -12 13,near 1569,Crooked Goose,1569,blind,Terrain at 553,0/6,hunts,spot -290 241 -1150,3/460,shots 2,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+184,Crooked Goose,-1100 181 329,0 -201 0,near 577,Bent Magpie,577,blind,clear,8/8,hunts,spot 290 88 -470,3/58,shots 2,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.14
+184,Rusty Toaster,1762 62 -2459,-43 0 -42,near 2520,Crooked Goose,3997,blind,Armor<wall<Dressing<Arena at 138,0/6,hunts,spot 1690 201 -2530,3/296,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+185,Bent Magpie,-1409 81 808,-72 0 -45,near 572,Crooked Goose,572,sees,clear,6/6,fights,spot -,2/18,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.46
+185,Stubborn Magpie,-721 118 1024,-27 5 14,near 721,Crooked Goose,791,sees,clear,6/6,fights,spot -,3/548,shots 7,guns 2,movers 1,speed 31.638723634396975,fly 0,up,up 1,dir 1,0.30
+185,Mad Ferret,-269 180 -1009,54 -10 26,near 1576,Crooked Goose,1576,blind,Terrain at 508,0/6,hunts,spot -230 132 -990,3/471,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+185,Crooked Goose,-1100 132 329,0 0 0,near 572,Bent Magpie,572,sees,clear,8/8,fights,spot -,3/38,shots 3,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.13
+185,Rusty Toaster,1720 62 -2501,-43 -1 -42,near 2488,Crooked Goose,3995,blind,Beam<pylon<Props<Cover at 143,0/6,hunts,spot 1690 132 -2530,3/296,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+186,Bent Magpie,-1478 83 757,-64 -1 -56,near 572,Crooked Goose,572,sees,clear,6/6,fights,spot -,2/18,shots 6,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+186,Stubborn Magpie,-748 129 1038,-26 12 12,near 783,Crooked Goose,791,sees,clear,6/6,fights,spot -,3/548,shots 1,guns 2,movers 1,speed 31.638723634396975,fly 0,up,up 1,dir 1,0.30
+186,Mad Ferret,-226 178 -976,27 0 -1,near 1571,Crooked Goose,1571,blind,Terrain at 478,0/6,hunts,spot -210 132 -1030,3/471,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+186,Crooked Goose,-1100 132 329,0 0 0,near 572,Bent Magpie,572,sees,clear,8/8,fights,spot -,3/38,shots 11,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.13
+186,Rusty Toaster,1672 62 -2539,-56 0 -23,near 2461,Crooked Goose,3989,blind,Pipe<chimney<Props<Cover at 252,0/6,hunts,spot 1190 132 -2730,3/296,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+187,Bent Magpie,-1538 79 696,-55 -1 -65,near 573,Crooked Goose,573,sees,clear,6/6,fights,spot -,2/18,shots 4,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+187,Stubborn Magpie,-774 139 1050,-27 5 11,near 791,Crooked Goose,791,sees,clear,6/6,fights,spot -,3/548,shots 0,guns 2,movers 1,speed 31.638723634396975,fly 0,up,up 1,dir 1,0.30
+187,Mad Ferret,-219 178 -1026,2 -1 -60,near 1617,Crooked Goose,1617,blind,Terrain at 530,0/6,hunts,spot -210 132 -1230,3/471,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+187,Crooked Goose,-1100 132 329,0 0 0,near 573,Bent Magpie,573,sees,clear,8/8,backs,spot -,3/38,shots 3,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.12
+187,Rusty Toaster,1616 62 -2561,-56 0 -23,near 2394,Crooked Goose,3966,blind,Chunk<stack<Props<Cover at 279,0/6,hunts,spot 1190 132 -2730,3/296,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+188,Bent Magpie,-1568 79 654,4 -1 -8,near 891,Stubborn Magpie,891,blind,Terrain at 342,0/7,hunts,spot -1230 141 910,2/62,shots 1,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+188,Stubborn Magpie,-772 140 1052,22 -2 8,near 891,Bent Magpie,891,blind,Terrain at 460,0/8,hunts,spot -730 79 1090,3/65,shots 0,guns 2,movers 1,speed 31.638723634396975,fly 0,up,up 1,dir 1,0.30
+188,Mad Ferret,-216 178 -1087,3 -1 -60,near 2206,Stubborn Magpie,2210,blind,Terrain at 589,0/7,hunts,spot -210 142 -1190,3/469,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+188,Rusty Toaster,1559 62 -2584,-56 -1 -23,near 2324,Mad Ferret,2324,blind,Terrain at 489,0/8,hunts,spot 1190 178 -2730,3/196,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+189,Bent Magpie,-1528 79 682,67 0 51,near 873,Stubborn Magpie,873,blind,Terrain at 292,0/7,hunts,spot -1230 131 910,2/62,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+189,Stubborn Magpie,-748 130 1071,28 -13 14,near 873,Bent Magpie,873,blind,Terrain at 488,0/8,hunts,spot -710 79 1090,3/65,shots 0,guns 2,movers 1,speed 31.638723634396975,fly 0,up,up 1,dir 1,0.30
+189,Mad Ferret,-213 178 -1148,3 -1 -60,near 2254,Stubborn Magpie,2283,blind,Terrain at 641,0/7,hunts,spot -210 133 -1190,3/469,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+189,Rusty Toaster,1502 62 -2606,-56 -1 -23,near 2254,Mad Ferret,2254,blind,Terrain at 521,0/8,hunts,spot 1190 178 -2730,3/196,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+190,Bent Magpie,-1460 80 734,67 6 51,near 819,Stubborn Magpie,819,blind,Terrain at 209,0/7,hunts,spot -1230 118 910,2/62,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+190,Stubborn Magpie,-716 118 1078,31 -3 -5,near 819,Bent Magpie,819,blind,Terrain at 514,0/8,hunts,spot -650 79 1070,3/65,shots 0,guns 2,movers 1,speed 31.638723634396975,fly 0,up,up 1,dir 1,0.30
+190,Mad Ferret,-223 179 -1205,-21 0 -57,near 2196,Stubborn Magpie,2337,blind,Terrain at 682,0/7,hunts,spot -310 119 -1450,3/469,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+190,Rusty Toaster,1446 62 -2629,-56 -1 -23,near 2196,Mad Ferret,2196,blind,Terrain at 1007,0/8,hunts,spot 1190 178 -2730,3/196,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+191,Bent Magpie,-1391 81 786,67 -1 51,near 763,Stubborn Magpie,763,blind,Terrain at 130,0/7,hunts,spot -1230 113 910,2/62,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+191,Stubborn Magpie,-685 113 1074,31 -1 -5,near 763,Bent Magpie,763,blind,Terrain at 542,1/8,hunts,spot -650 81 1070,3/52,shots 0,guns 2,movers 1,speed 31.638723634396975,fly 0,up,up 1,dir 1,0.30
+191,Mad Ferret,-244 179 -1263,-21 0 -57,near 2146,Stubborn Magpie,2378,blind,Terrain at 725,0/7,hunts,spot -310 113 -1450,3/469,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+191,Rusty Toaster,1389 62 -2651,-56 -1 -23,near 2146,Mad Ferret,2146,blind,Chunk<stack<Props<Cover at 336,0/8,hunts,spot 1190 179 -2730,3/196,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+192,Bent Magpie,-1324 79 839,59 31 59,near 692,Stubborn Magpie,692,sees,clear,6/7,fights,spot -,2/62,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+192,Stubborn Magpie,-682 127 1095,-11 31 25,near 692,Bent Magpie,692,sees,clear,6/8,fights,spot -,3/52,shots 0,guns 2,movers 1,speed 31.638723634396975,fly 0,up,up 1,dir 1,0.30
+192,Mad Ferret,-264 178 -1320,-21 -1 -57,near 2094,Stubborn Magpie,2451,blind,Terrain at 780,0/7,hunts,spot -310 127 -1450,3/469,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+192,Rusty Toaster,1332 62 -2672,-57 0 -21,near 2094,Mad Ferret,2094,blind,Armor<Berm<Cover<Arena at 465,0/8,hunts,spot 1170 178 -2730,3/196,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+193,Bent Magpie,-1299 84 917,-11 3 80,near 645,Stubborn Magpie,645,sees,clear,3/7,fights,spot -,2/62,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+193,Stubborn Magpie,-691 160 1118,-8 12 22,near 645,Bent Magpie,645,sees,clear,8/8,fights,spot -,3/52,shots 5,guns 2,movers 1,speed 31.638723634396975,fly 0,up,up 1,dir 1,0.30
+193,Mad Ferret,-285 179 -1378,-21 0 -57,near 2043,Stubborn Magpie,2528,blind,Terrain at 847,0/7,hunts,spot -310 160 -1450,3/469,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+193,Rusty Toaster,1275 62 -2694,-56 0 -23,near 2043,Mad Ferret,2043,blind,Beam<pylon<Props<Cover at 186,0/8,hunts,spot 1090 179 -2770,3/164,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+194,Bent Magpie,-1322 104 977,-25 0 -39,near 653,Stubborn Magpie,653,blind,Pipe<chimney<Props<Cover at 315,0/7,hunts,spot -1170 170 910,2/62,shots 2,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+194,Stubborn Magpie,-690 170 1131,15 -5 -13,near 653,Bent Magpie,653,blind,Beam<pylon<Props<Cover at 207,0/8,hunts,spot -630 102 1050,3/50,shots 2,guns 2,movers 1,speed 31.638723634396975,fly 0,up,up 1,dir 1,0.30
+194,Mad Ferret,-305 179 -1435,-28 0 -50,near 1994,Stubborn Magpie,2594,blind,Chunk<stack<Props<Cover at 448,0/7,hunts,spot -330 170 -1470,3/469,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+194,Rusty Toaster,1218 62 -2717,-57 0 -21,near 1994,Mad Ferret,1994,blind,Pipe<chimney<Props<Cover at 134,0/8,hunts,spot 1070 179 -2770,3/164,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+195,Bent Magpie,-1316 94 938,21 -27 -64,near 662,Stubborn Magpie,662,sees,clear,7/7,fights,spot -,2/62,shots 3,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+195,Stubborn Magpie,-676 143 1105,7 -12 -31,near 662,Bent Magpie,662,sees,clear,8/8,fights,spot -,3/50,shots 3,guns 2,movers 1,speed 31.638723634396975,fly 0,up,up 1,dir 1,0.29
+195,Mad Ferret,-343 174 -1482,-41 -1 -44,near 1962,Stubborn Magpie,2608,blind,Chunk<stack<Props<Cover at 354,0/7,hunts,spot -410 143 -1490,3/469,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+195,Rusty Toaster,1162 62 -2737,-57 0 -21,near 1962,Mad Ferret,1962,blind,Terrain at 276,0/8,hunts,spot 1070 174 -2770,3/164,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+196,Bent Magpie,-1291 87 858,27 24 -80,near 661,Stubborn Magpie,661,sees,clear,7/7,fights,spot -,2/62,shots 5,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+196,Stubborn Magpie,-667 121 1074,10 -17 -30,near 661,Bent Magpie,661,sees,clear,6/8,fights,spot -,3/50,shots 7,guns 2,movers 1,speed 31.638723634396975,fly 0,up,up 1,dir 1,0.29
+196,Mad Ferret,-403 174 -1491,-58 -1 -8,near 1972,Stubborn Magpie,2579,blind,Terrain at 116,0/7,hunts,spot -450 121 -2330,3/469,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+196,Rusty Toaster,1104 62 -2758,-57 0 -21,near 1972,Mad Ferret,1972,blind,Pipe<chimney<Props<Cover at 125,0/8,hunts,spot 1070 174 -2770,3/164,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+197,Bent Magpie,-1299 97 831,5 21 17,near 678,Stubborn Magpie,678,blind,Terrain at 55,0/3,hunts,spot -1230 82 910,2/44,shots 1,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+197,Stubborn Magpie,-659 52 1052,10 -200 -30,near 678,Bent Magpie,678,blind,JunkFrame at 1,0/8,hunts,spot -610 95 910,3/50,shots 5,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.17
+197,Mad Ferret,-414 149 -1543,-3 -28 -60,near 1911,Stubborn Magpie,2607,blind,Terrain at 136,0/3,hunts,spot -450 82 -2330,3/469,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+197,Rusty Toaster,1046 62 -2775,-59 0 -16,near 1911,Mad Ferret,1911,blind,Terrain at 189,0/8,hunts,spot 910 151 -2810,3/164,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+198,Bent Magpie,-1299 84 884,-22 -4 81,near 662,Stubborn Magpie,662,sees,Terrain at 358,2/3,fights,spot -,2/44,shots 4,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+198,Stubborn Magpie,-659 43 1050,0 0 0,near 662,Bent Magpie,662,blind,clear,5/8,hunts,spot -610 85 910,3/50,shots 2,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.17
+198,Mad Ferret,-417 124 -1604,-3 -17 -60,near 1839,Stubborn Magpie,2665,blind,Terrain at 168,0/3,hunts,spot -450 43 -2330,3/469,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+198,Rusty Toaster,987 62 -2790,-54 0 -23,near 1839,Mad Ferret,1839,blind,Beam<pylon<Props<Cover at 137,0/8,hunts,spot 830 124 -2870,3/134,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+199,Bent Magpie,-1316 100 968,-11 12 83,near 664,Stubborn Magpie,664,sees,Terrain at 420,3/3,fights,spot -,2/44,shots 5,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+199,Stubborn Magpie,-659 43 1050,0 0 0,near 664,Bent Magpie,664,sees,clear,8/8,fights,spot -,3/50,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.15
+199,Mad Ferret,-420 118 -1665,-3 1 -60,near 1778,Stubborn Magpie,2725,blind,Terrain at 221,0/3,hunts,spot -450 43 -2330,3/469,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+199,Rusty Toaster,933 62 -2818,-54 0 -28,near 1778,Mad Ferret,1778,blind,Armor<wall<Dressing<Arena at 482,0/8,hunts,spot 830 118 -2870,3/134,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+200,Bent Magpie,-1322 104 985,-1 0 -1,near 669,Stubborn Magpie,669,sees,Terrain at 432,3/3,fights,spot -,2/44,shots 5,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+200,Stubborn Magpie,-659 43 1050,0 -1 0,near 669,Bent Magpie,669,sees,clear,7/8,backs,spot -,3/50,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.14
+200,Mad Ferret,-423 118 -1724,-3 0 -60,near 1718,Stubborn Magpie,2784,blind,Terrain at 275,0/3,hunts,spot -450 43 -2330,3/469,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+200,Rusty Toaster,879 62 -2845,-57 0 -22,near 1718,Mad Ferret,1718,blind,Slab<stack<Props<Cover at 219,0/8,hunts,spot 810 118 -2870,3/134,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+201,Bent Magpie,-1323 104 985,-1 0 0,near 669,Stubborn Magpie,669,sees,Terrain at 430,3/3,fights,spot -,2/44,shots 5,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+201,Stubborn Magpie,-659 43 1050,0 -1 0,near 669,Bent Magpie,669,sees,clear,6/8,fights,spot -,3/50,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.14
+201,Mad Ferret,-426 118 -1785,-3 0 -60,near 1648,Rusty Toaster,1648,blind,Beam<frame<Dressing<Arena at 1311,0/10,hunts,spot -450 62 -2330,3/118,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+201,Rusty Toaster,821 62 -2863,-59 0 -14,near 1648,Mad Ferret,1648,blind,Chunk<stack<Props<Cover at 104,0/8,hunts,spot 790 118 -2870,3/134,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+202,Bent Magpie,-1323 104 985,-1 0 0,near 669,Stubborn Magpie,669,sees,Terrain at 432,3/3,backs,spot -,2/44,shots 5,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 0.99,0.45
+202,Stubborn Magpie,-659 43 1050,0 0 0,near 669,Bent Magpie,669,sees,clear,7/8,backs,spot -,3/50,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.12
+202,Mad Ferret,-430 118 -1844,-8 0 -59,near 1578,Rusty Toaster,1578,blind,Slab<stack<Props<Cover at 1369,0/10,hunts,spot -450 62 -2330,3/118,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+202,Rusty Toaster,762 62 -2878,-59 0 -15,near 1578,Mad Ferret,1578,blind,Slab<stack<Props<Cover at 190,0/8,hunts,spot 470 118 -2950,3/134,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+203,Bent Magpie,-1329 102 969,4 -12 -46,near 677,Stubborn Magpie,677,sees,Terrain at 435,3/3,fights,spot -,2/44,shots 5,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+203,Stubborn Magpie,-659 43 1050,0 -1 0,near 677,Bent Magpie,677,sees,clear,8/8,fights,spot -,3/50,shots 5,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.11
+203,Mad Ferret,-433 115 -1905,-3 -1 -60,near 1505,Rusty Toaster,1505,blind,Terrain at 387,0/10,hunts,spot -450 62 -2330,3/118,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+203,Rusty Toaster,702 62 -2893,-59 0 -15,near 1505,Mad Ferret,1505,blind,Pipe<chimney<Props<Cover at 249,0/8,hunts,spot 470 115 -2950,3/110,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+204,Bent Magpie,-1313 85 898,19 -3 -79,near 2994,Mad Ferret,2994,blind,Terrain at 601,0/8,hunts,spot -1350 118 690,2/153,shots 4,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+204,Mad Ferret,-435 118 -1966,-3 0 -60,near 1432,Rusty Toaster,1432,blind,Terrain at 269,0/10,hunts,spot -450 62 -2330,3/118,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+204,Rusty Toaster,643 62 -2907,-59 0 -15,near 1432,Mad Ferret,1432,blind,Chunk<stack<Props<Cover at 200,0/8,hunts,spot 470 117 -2950,3/110,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+205,Bent Magpie,-1322 95 814,-20 -4 -83,near 2974,Mad Ferret,2974,blind,Terrain at 550,0/8,hunts,spot -1350 118 690,2/153,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+205,Mad Ferret,-438 118 -2026,-3 0 -60,near 1360,Rusty Toaster,1360,blind,Terrain at 194,0/10,hunts,spot -450 62 -2330,3/96,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+205,Rusty Toaster,584 62 -2922,-59 0 -15,near 1360,Mad Ferret,1360,blind,Terrain at 869,0/8,hunts,spot 470 118 -2950,3/110,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+206,Bent Magpie,-1343 62 731,-15 -5 -84,near 2957,Mad Ferret,2957,blind,Slab<stack<Props<Cover at 216,0/8,hunts,spot -1350 130 690,2/152,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+206,Mad Ferret,-440 138 -2084,-3 25 -54,near 1288,Rusty Toaster,1288,blind,Core<Wreckage<Wreckage<Slot02 at 180,0/10,hunts,spot -450 62 -2330,3/96,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+206,Rusty Toaster,524 62 -2935,-59 0 -13,near 1288,Mad Ferret,1288,blind,Chunk<stack<Props<Cover at 122,0/8,hunts,spot 450 130 -2950,3/88,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+207,Bent Magpie,-1371 54 650,-32 -21 -79,near 2941,Mad Ferret,2941,blind,Terrain at 354,0/8,hunts,spot -1410 149 550,2/152,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+207,Mad Ferret,-443 151 -2139,-3 8 -57,near 1213,Rusty Toaster,1213,blind,Core<Wreckage<Wreckage<Slot02 at 129,0/10,hunts,spot -450 62 -2330,3/96,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+207,Rusty Toaster,464 62 -2941,-60 0 -1,near 1213,Mad Ferret,1213,blind,Pipe<chimney<Props<Cover at 227,0/8,hunts,spot -310 149 -2950,3/88,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+208,Bent Magpie,-1400 64 571,-1 5 11,near 2929,Mad Ferret,2929,blind,Terrain at 173,0/8,hunts,spot -1410 158 530,2/152,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+208,Mad Ferret,-445 161 -2197,-3 9 -57,near 1133,Rusty Toaster,1133,blind,Core<Wreckage<Wreckage<Slot02 at 117,0/10,hunts,spot -450 62 -2330,3/79,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+208,Rusty Toaster,403 62 -2942,-60 0 -1,near 1133,Mad Ferret,1133,blind,Core<Wreckage<Wreckage<Slot02 at 812,0/8,hunts,spot -310 158 -2950,3/88,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+209,Bent Magpie,-1403 67 569,9 0 1,near 2982,Mad Ferret,2982,blind,Terrain at 170,0/8,hunts,spot -1390 164 450,2/152,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.45
+209,Mad Ferret,-447 164 -2256,-3 5 -59,near 1051,Rusty Toaster,1051,blind,Core<Wreckage<Wreckage<Slot02 at 199,0/10,hunts,spot -450 62 -2330,3/79,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+209,Rusty Toaster,342 62 -2943,-60 0 -1,near 1051,Mad Ferret,1051,blind,Pipe<chimney<Props<Cover at 399,0/8,hunts,spot -310 164 -2950,3/71,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+210,Bent Magpie,-1402 65 570,-18 4 8,near 3040,Mad Ferret,3040,blind,Terrain at 159,0/8,backs,spot -1410 166 470,2/151,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 0.99,0.45
+210,Mad Ferret,-450 166 -2316,0 -1 -58,near 968,Rusty Toaster,968,blind,Beam<Berm<Cover<Arena at 356,0/10,hunts,spot -430 64 -2370,3/63,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+210,Rusty Toaster,281 64 -2943,-60 5 -1,near 968,Mad Ferret,968,blind,Terrain at 355,0/8,hunts,spot -310 166 -2950,3/71,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62

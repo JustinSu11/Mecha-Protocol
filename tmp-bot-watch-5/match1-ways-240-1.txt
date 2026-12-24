@@ -1,0 +1,3 @@
+319.9 way of 826 studs: 49 spots, 0.5 ms busy, waited 0.00 s, 0 in line, longest frame 0.0 ms, moved 0
+329.2 way of 863 studs: 54 spots, 5.0 ms busy, waited 0.02 s, 1 in line, longest frame 2.6 ms, moved 1
+329.2 way of 863 studs: 60 spots, 1.1 ms busy, waited 0.01 s, 0 in line, longest frame 2.6 ms, moved 1

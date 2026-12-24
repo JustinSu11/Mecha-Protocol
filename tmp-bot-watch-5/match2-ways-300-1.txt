@@ -1,0 +1,2 @@
+812.2 way of 1111 studs: 63 spots, 1.0 ms busy, waited 0.00 s, 0 in line, longest frame 0.0 ms, moved 0
+823.0 way of 647 studs: 34 spots, 9.7 ms busy, waited 0.05 s, 0 in line, longest frame 2.0 ms, moved 0

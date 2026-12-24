@@ -1,0 +1,202 @@
+151,Sleepy Anvil,2267 37 -1084,103 2 22,near 422,Hungry Toaster,-,sees,-,-,fights,spot -,3/33,shots 8,guns 1,movers 2,speed 110,fly 0,up,up 0.99,dir 1,0.16
+151,Bent Magpie,-2208 158 1184,20 1 63,near 257,Salty Moose,257,sees,Girder<frame<Dressing<Arena at 140,2/9,fights,spot -,2/26,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 0.99,0.52
+151,Lucky Bucket,-146 160 -418,-4 -6 -50,near 491,Crooked Goose,491,blind,Lump<pylon<Props<Cover at 171,0/11,hunts,spot -150 408 -490,3/60,shots 0,guns 0,movers 1,speed 50,fly 0,up,up 1,dir 1,0.24
+151,Stubborn Magpie,-151 54 713,-1 57 54,near 1115,Lucky Bucket,1135,blind,Chunk<stack<Props<Cover at 177,0/7,hunts,spot -150 160 730,3/545,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.32
+151,Sleepy Pigeon,-1674 150 461,56 -9 21,near 826,Salty Moose,826,sees,clear,8/9,fights,spot -,3/83,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.50
+151,Mad Ferret,-13 118 -2092,-5 -1 59,near 1679,Lucky Bucket,1679,sees,clear,7/7,fights,spot -,3/111,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+151,Salty Moose,-1971 249 1226,-54 12 10,near 257,Bent Magpie,257,blind,Girder<frame<Dressing<Arena at 92,0/9,hunts,spot -2010 157 1230,3/26,shots 0,guns 0,movers 2,speed 61.10875352031171,fly 0,up,up 0.89,dir 1,0.26
+151,Crooked Goose,244 417 -264,-40 55 -9,near 491,Lucky Bucket,491,blind,Slab<stack<Props<Cover at 197,0/7,hunts,spot -,3/58,shots 0,guns 2,movers 2,speed 60,fly 55.55555555555556,up,up 1,dir 1,0.51
+151,Rusty Toaster,2689 63 -1097,40 -2 33,near 422,Sleepy Anvil,422,sees,clear,7/7,fights,spot -,3/67,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.62
+152,Sleepy Anvil,2366 54 -1096,76 36 -64,near 364,Rusty Toaster,364,sees,clear,6/10,fights,spot -,3/33,shots 0,guns 1,movers 2,speed 110,fly 0,up,up 0.96,dir 1,0.16
+152,Bent Magpie,-2217 161 1216,-2 0 -8,near 255,Salty Moose,255,sees,clear,6/9,fights,spot -,2/26,shots 9,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 0.99,0.52
+152,Lucky Bucket,-149 154 -468,-4 -6 -50,near 499,Crooked Goose,499,blind,Slab<stack<Props<Cover at 127,0/11,hunts,spot -150 469 -490,3/60,shots 0,guns 0,movers 1,speed 50,fly 0,up,up 1,dir 1,0.24
+152,Stubborn Magpie,-171 57 763,-39 -39 52,near 1187,Lucky Bucket,1235,blind,Chunk<stack<Props<Cover at 276,0/7,hunts,spot -190 155 790,3/527,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.32
+152,Sleepy Pigeon,-1618 137 486,54 -18 25,near 839,Salty Moose,839,sees,clear,7/9,fights,spot -,3/83,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.50
+152,Mad Ferret,-11 120 -2038,39 0 15,near 1575,Lucky Bucket,1575,sees,clear,7/7,fights,spot -,3/111,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+152,Salty Moose,-1982 260 1232,-3 0 2,near 255,Bent Magpie,255,sees,clear,9/9,fights,spot -2030 160 1230,3/26,shots 0,guns 0,movers 2,speed 61.10875352031171,fly 0,up,up 0.81,dir 1,0.25
+152,Crooked Goose,191 473 -288,-54 55 -28,near 499,Lucky Bucket,499,blind,Chunk<stack<Props<Cover at 183,0/7,hunts,spot -,3/58,shots 0,guns 2,movers 2,speed 60,fly 55.55555555555556,up,up 1,dir 1,0.51
+152,Rusty Toaster,2729 63 -1121,38 -1 -45,near 364,Sleepy Anvil,364,sees,clear,4/7,fights,spot -,3/67,shots 3,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.62
+153,Sleepy Anvil,2397 52 -1111,12 -4 2,near 372,Rusty Toaster,372,sees,Core<Landmark<Wreckage<Slot12 at 80,2/10,fights,spot -,3/22,shots 8,guns 1,movers 2,speed 110,fly 0,up,up 1,dir 1,0.16
+153,Bent Magpie,-2221 158 1190,-18 -1 -51,near 261,Salty Moose,261,sees,clear,5/9,fights,spot -,2/26,shots 10,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 0.99,0.52
+153,Lucky Bucket,-144 167 -516,14 24 -45,near 487,Crooked Goose,487,blind,Chunk<stack<Props<Cover at 154,2/11,hunts,spot -70 496 -750,3/60,shots 0,guns 0,movers 1,speed 50,fly 0,up,up 1,dir 1,0.24
+153,Stubborn Magpie,-217 72 797,-41 59 7,near 1255,Lucky Bucket,1319,blind,Terrain at 349,0/7,hunts,spot -250 164 770,3/527,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.32
+153,Sleepy Pigeon,-1564 120 514,52 -5 29,near 845,Salty Moose,845,sees,clear,8/9,fights,spot -,3/83,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.50
+153,Mad Ferret,48 120 -2031,59 0 7,near 1527,Lucky Bucket,1527,sees,Body<Freight<Lost Cargo<Slot14 at 935,5/7,fights,spot -,3/111,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+153,Salty Moose,-1985 261 1234,-2 -2 1,near 261,Bent Magpie,261,sees,clear,7/9,fights,spot -2030 158 1230,3/26,shots 0,guns 0,movers 2,speed 61.10875352031171,fly 0,up,up 0.8,dir 1,0.20
+153,Crooked Goose,143 510 -324,-51 55 -33,near 487,Lucky Bucket,487,blind,Slab<stack<Props<Cover at 287,0/7,hunts,spot -,3/58,shots 0,guns 2,movers 2,speed 60,fly 55.55555555555556,up,up 1,dir 1,0.51
+153,Rusty Toaster,2769 62 -1115,42 -1 41,near 372,Sleepy Anvil,372,sees,Core<Landmark<Wreckage<Slot12 at 270,2/7,fights,spot -,3/22,shots 10,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.62
+154,Bent Magpie,-2246 153 1135,9 -3 -22,near 300,Salty Moose,300,sees,Girder<frame<Dressing<Arena at 177,3/9,fights,spot -,2/26,shots 10,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 0.99,0.52
+154,Lucky Bucket,-130 177 -562,14 0 -47,near 500,Crooked Goose,500,sees,clear,11/11,fights,spot -70 560 -750,3/44,shots 0,guns 0,movers 1,speed 50,fly 0,up,up 1,dir 1,0.22
+154,Stubborn Magpie,-257 82 789,-7 4 1,near 1278,Lucky Bucket,1360,blind,Terrain at 346,0/7,hunts,spot -290 176 790,3/527,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.32
+154,Sleepy Pigeon,-1512 120 547,49 -1 33,near 845,Salty Moose,845,sees,clear,8/9,fights,spot -,3/83,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.50
+154,Mad Ferret,109 120 -2023,58 9 9,near 1480,Lucky Bucket,1480,sees,Body<Freight<Lost Cargo<Slot14 at 910,4/7,fights,spot -,3/111,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+154,Salty Moose,-1983 259 1234,16 -6 -1,near 300,Bent Magpie,300,blind,Girder<frame<Dressing<Arena at 101,1/9,detour 6,spot -2030 156 1230,3/26,shots 0,guns 0,movers 2,speed 61.10875352031171,fly 0,up,up 0.81,dir 1,0.19
+154,Crooked Goose,99 567 -347,-41 55 1,near 500,Lucky Bucket,500,sees,clear,7/7,fights,spot -,3/58,shots 8,guns 2,movers 2,speed 60,fly 55.55555555555556,up,up 1,dir 1,0.51
+154,Rusty Toaster,2803 62 -1078,-5 0 10,near 2846,Crooked Goose,2846,sees,clear,11/11,fights,spot 2530 549 -1030,3/22,shots 9,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+155,Bent Magpie,-2233 152 1126,17 5 22,near 315,Salty Moose,315,blind,Beam<frame<Dressing<Arena at 160,0/9,hunts,spot -2210 241 1210,2/26,shots 6,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.52
+155,Lucky Bucket,-115 175 -610,14 -9 -48,near 527,Crooked Goose,527,sees,clear,11/11,fights,spot -70 584 -750,3/44,shots 0,guns 0,movers 1,speed 50,fly 0,up,up 1,dir 1,0.21
+155,Stubborn Magpie,-258 83 789,0 0 0,near 1223,Lucky Bucket,1409,blind,Terrain at 346,0/7,hunts,spot -290 177 790,3/527,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.32
+155,Sleepy Pigeon,-1463 120 582,47 -1 36,near 801,Salty Moose,801,sees,clear,9/9,fights,spot -,3/83,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.50
+155,Mad Ferret,125 126 -2010,-56 -6 -1,near 1420,Lucky Bucket,1420,blind,Drum<chimney<Props<Cover at 482,1/7,hunts,spot 70 176 -2010,3/82,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+155,Salty Moose,-1942 238 1214,26 -19 -24,near 315,Bent Magpie,315,blind,Chunk<stack<Props<Cover at 50,0/9,detour 6,spot -2030 153 1230,3/26,shots 0,guns 0,movers 2,speed 61.10875352031171,fly 0,up,up 0.85,dir 1,0.15
+155,Crooked Goose,52 584 -321,-52 -1 30,near 527,Lucky Bucket,527,sees,clear,7/7,fights,spot -,3/58,shots 14,guns 2,movers 2,speed 60,fly 55.55555555555556,up,up 1,dir 1,0.51
+155,Rusty Toaster,2766 62 -1088,-31 0 -52,near 2797,Crooked Goose,2867,sees,clear,11/11,fights,spot 2610 584 -1350,3/308,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+156,Bent Magpie,-2217 158 1178,14 1 66,near 291,Salty Moose,291,blind,Slab<stack<Props<Cover at 79,0/9,hunts,spot -2210 236 1210,2/26,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.52
+156,Lucky Bucket,-100 147 -658,5 -27 -38,near 574,Crooked Goose,574,sees,clear,11/11,fights,spot -150 584 -470,3/37,shots 0,guns 0,movers 1,speed 50,fly 0,up,up 1,dir 1,0.20
+156,Stubborn Magpie,-258 83 789,-1 -1 0,near 1168,Lucky Bucket,1457,blind,Terrain at 342,0/7,waits,spot -290 155 790,3/527,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 0,0.32
+156,Sleepy Pigeon,-1412 112 607,45 -12 38,near 827,Salty Moose,827,sees,clear,9/9,fights,spot -,3/83,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.50
+156,Mad Ferret,68 120 -2013,-40 -1 30,near 1365,Lucky Bucket,1365,blind,Terrain at 821,0/7,hunts,spot 50 155 -1990,3/82,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+156,Salty Moose,-1941 236 1230,-6 -4 54,near 291,Bent Magpie,291,blind,Terrain at 82,0/9,detour 6,spot -1970 156 1230,3/24,shots 0,guns 0,movers 2,speed 61.10875352031171,fly 0,up,up 0.88,dir 1,0.15
+156,Crooked Goose,-4 584 -298,-58 -1 15,near 574,Lucky Bucket,574,sees,clear,7/7,fights,spot -,3/58,shots 13,guns 2,movers 2,speed 60,fly 55.55555555555556,up,up 1,dir 1,0.51
+156,Rusty Toaster,2734 62 -1140,-31 -1 -52,near 2805,Crooked Goose,2912,sees,clear,11/11,fights,spot 2610 584 -1350,3/308,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+157,Bent Magpie,-2202 162 1236,29 8 31,near 269,Salty Moose,269,sees,clear,2/9,fights,spot -,2/26,shots 4,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 0.99,0.52
+157,Lucky Bucket,-111 147 -628,-13 1 48,near 528,Crooked Goose,528,sees,clear,11/11,fights,spot -150 551 -470,3/37,shots 0,guns 0,movers 1,speed 50,fly 0,up,up 1,dir 1,0.19
+157,Stubborn Magpie,-258 83 789,0 -1 -1,near 1117,Lucky Bucket,1425,blind,Terrain at 342,0/7,waits,spot -290 147 790,3/509,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 0,0.32
+157,Sleepy Pigeon,-1366 95 647,44 -23 40,near 879,Salty Moose,879,sees,clear,9/9,fights,spot -,3/83,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.50
+157,Mad Ferret,53 120 -1969,21 -1 21,near 1351,Lucky Bucket,1351,blind,Terrain at 783,0/7,hunts,spot -50 147 -1590,3/82,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+157,Salty Moose,-1949 239 1289,-10 14 53,near 269,Bent Magpie,269,sees,clear,6/9,detour 6,spot -1990 160 1230,3/24,shots 0,guns 0,movers 2,speed 61.10875352031171,fly 0,up,up 0.84,dir 1,0.15
+157,Crooked Goose,-64 547 -285,-60 -61 8,near 528,Lucky Bucket,528,sees,clear,7/7,fights,spot -,3/58,shots 10,guns 2,movers 2,speed 60,fly 55.55555555555556,up,up 1,dir 1,0.51
+157,Rusty Toaster,2704 70 -1192,-30 8 -50,near 2762,Crooked Goose,2951,blind,Core<Landmark<Wreckage<Slot12 at 213,0/11,hunts,spot 2610 569 -1350,3/308,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+158,Bent Magpie,-2174 162 1279,50 -14 45,near 1005,Sleepy Pigeon,1005,blind,Terrain at 83,0/9,hunts,spot -2050 84 1390,2/51,shots 2,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.52
+158,Lucky Bucket,-123 148 -578,-11 0 48,near 453,Crooked Goose,453,sees,clear,11/11,fights,spot -150 491 -450,3/16,shots 0,guns 0,movers 1,speed 50,fly 0,up,up 1,dir 1,0.17
+158,Stubborn Magpie,-258 83 789,0 0 0,near 1108,Lucky Bucket,1375,blind,Terrain at 342,0/6,waits,spot -290 148 790,3/509,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 0,0.32
+158,Sleepy Pigeon,-1362 90 690,-38 31 41,near 1005,Bent Magpie,1005,blind,Terrain at 665,0/9,hunts,spot -1830 163 1210,3/55,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.50
+158,Mad Ferret,26 120 -1932,-60 -1 -7,near 1362,Lucky Bucket,1362,sees,Body<Freight<Lost Cargo<Slot14 at 833,2/6,fights,spot -,3/82,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+158,Crooked Goose,-120 486 -275,-42 -61 27,near 453,Lucky Bucket,453,sees,clear,6/6,fights,spot -,3/58,shots 4,guns 2,movers 2,speed 60,fly 55.55555555555556,up,up 1,dir 0.99,0.51
+158,Rusty Toaster,2674 78 -1242,-30 8 -50,near 2736,Crooked Goose,2984,blind,Core<Landmark<Wreckage<Slot12 at 166,0/11,hunts,spot 2610 497 -1350,3/308,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+159,Bent Magpie,-2123 154 1325,50 -26 45,near 937,Sleepy Pigeon,937,blind,Terrain at 65,0/9,hunts,spot -2050 111 1390,2/51,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.52
+159,Lucky Bucket,-129 150 -528,-6 1 49,near 402,Crooked Goose,402,sees,clear,11/11,fights,spot -,3/16,shots 0,guns 0,movers 1,speed 50,fly 0,up,up 1,dir 1,0.17
+159,Stubborn Magpie,-258 83 789,0 0 0,near 1085,Lucky Bucket,1325,blind,Terrain at 342,0/6,waits,spot -290 149 790,3/509,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 0,0.32
+159,Sleepy Pigeon,-1399 115 731,-36 17 39,near 937,Bent Magpie,937,blind,Terrain at 647,0/9,hunts,spot -1830 158 1210,3/55,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.50
+159,Mad Ferret,-35 120 -1938,-60 -1 -5,near 1413,Lucky Bucket,1413,sees,clear,5/6,fights,spot -,3/82,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+159,Crooked Goose,-165 425 -236,-47 -61 37,near 402,Lucky Bucket,402,sees,clear,6/6,fights,spot -,3/58,shots 3,guns 2,movers 2,speed 60,fly 55.55555555555556,up,up 1,dir 0.99,0.51
+159,Rusty Toaster,2646 108 -1289,-26 19 -44,near 2758,Crooked Goose,3018,blind,Slab<stack<Props<Cover at 1502,0/11,hunts,spot 2610 437 -1350,3/308,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+160,Bent Magpie,-2071 139 1371,50 -15 45,near 872,Sleepy Pigeon,872,blind,Terrain at 65,0/9,hunts,spot -2050 123 1390,2/51,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.52
+160,Lucky Bucket,-139 153 -478,-13 4 47,near 364,Crooked Goose,364,sees,clear,11/11,fights,spot -,3/16,shots 0,guns 0,movers 1,speed 50,fly 0,up,up 1,dir 1,0.17
+160,Stubborn Magpie,-258 83 789,0 -1 0,near 1035,Lucky Bucket,1275,blind,Terrain at 343,0/6,hunts,spot -290 153 790,3/509,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.32
+160,Sleepy Pigeon,-1436 123 772,-40 0 41,near 872,Bent Magpie,872,blind,Terrain at 626,0/9,hunts,spot -1790 139 1150,3/45,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.50
+160,Mad Ferret,-63 121 -1909,1 -1 59,near 1432,Lucky Bucket,1432,blind,Drum<chimney<Props<Cover at 472,0/6,hunts,spot -50 153 -1510,3/82,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+160,Crooked Goose,-215 378 -202,-52 -1 29,near 364,Lucky Bucket,364,sees,clear,6/6,fights,spot -,3/58,shots 4,guns 2,movers 2,speed 60,fly 55.55555555555556,up,up 1,dir 0.99,0.51
+160,Rusty Toaster,2621 139 -1332,-26 8 -44,near 2745,Crooked Goose,3061,blind,Slab<stack<Props<Cover at 1494,0/11,hunts,spot 2610 378 -1350,3/308,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+161,Bent Magpie,-2009 116 1401,67 2 0,near 790,Sleepy Pigeon,790,blind,Terrain at 88,0/9,hunts,spot -1910 125 1390,2/38,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.52
+161,Lucky Bucket,-155 158 -431,-20 4 44,near 377,Crooked Goose,377,sees,clear,11/11,fights,spot -,3/16,shots 0,guns 0,movers 1,speed 50,fly 0,up,up 1,dir 1,0.17
+161,Stubborn Magpie,-258 83 789,0 -1 0,near 1020,Lucky Bucket,1227,blind,Terrain at 345,0/6,hunts,spot -290 157 790,3/519,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.32
+161,Sleepy Pigeon,-1477 125 815,-41 0 43,near 790,Bent Magpie,790,blind,Terrain at 338,0/9,hunts,spot -1790 117 1150,3/45,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.50
+161,Mad Ferret,-61 107 -1848,1 -30 59,near 1420,Lucky Bucket,1420,blind,Drum<chimney<Props<Cover at 410,0/6,hunts,spot -50 156 -1510,3/82,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+161,Crooked Goose,-269 411 -176,-56 55 21,near 377,Lucky Bucket,377,sees,clear,6/6,fights,spot -,3/58,shots 4,guns 2,movers 2,speed 60,fly 55.55555555555556,up,up 1,dir 0.99,0.51
+161,Rusty Toaster,2597 140 -1383,-22 0 -55,near 2698,Crooked Goose,3121,sees,clear,7/11,fights,spot 2430 398 -1810,3/308,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+162,Bent Magpie,-1940 118 1393,67 23 -8,near 725,Sleepy Pigeon,725,blind,Terrain at 63,0/9,hunts,spot -1910 125 1390,2/38,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.52
+162,Lucky Bucket,-178 162 -387,-27 4 41,near 409,Crooked Goose,409,sees,clear,11/11,fights,spot -,3/16,shots 0,guns 0,movers 1,speed 50,fly 0,up,up 1,dir 1,0.16
+162,Stubborn Magpie,-234 73 784,12 -15 -42,near 1026,Lucky Bucket,1176,blind,Terrain at 336,0/5,detour 6,spot -290 162 790,3/519,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.32
+162,Sleepy Pigeon,-1496 125 819,-8 0 -59,near 725,Bent Magpie,725,sees,Terrain at 327,1/9,fights,spot -,3/45,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.50
+162,Mad Ferret,-59 91 -1787,1 -60 59,near 1406,Lucky Bucket,1406,blind,Terrain at 310,0/5,hunts,spot -50 161 -1510,3/82,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+162,Crooked Goose,-327 468 -158,-58 55 12,near 409,Lucky Bucket,409,sees,clear,4/5,fights,spot -,3/58,shots 3,guns 2,movers 2,speed 60,fly 55.55555555555556,up,up 1,dir 0.99,0.51
+162,Rusty Toaster,2575 130 -1439,-22 -29 -56,near 2657,Crooked Goose,3189,sees,clear,11/11,fights,spot 2430 454 -1810,3/308,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+163,Bent Magpie,-1901 127 1375,4 0 2,near 731,Sleepy Pigeon,731,sees,clear,7/9,fights,spot -,2/38,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.52
+163,Stubborn Magpie,-234 6 720,-1 -6 -65,near 1024,Lucky Bucket,-,blind,-,-,detour 6,spot -290 164 790,3/519,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.32
+163,Sleepy Pigeon,-1507 125 760,-13 0 -59,near 731,Bent Magpie,731,sees,clear,6/9,fights,spot -,3/45,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.50
+163,Mad Ferret,-57 87 -1726,1 -1 59,near 1667,Lucky Bucket,-,blind,-,-,hunts,spot -50 164 -1510,3/76,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+163,Crooked Goose,-386 524 -150,-60 55 3,near 1024,Lucky Bucket,-,sees,-,-,fights,spot -,3/58,shots 4,guns 2,movers 2,speed 60,fly 55.55555555555556,up,up 1,dir 0.99,0.51
+163,Rusty Toaster,2553 117 -1496,-22 0 -56,near 2620,Crooked Goose,3257,sees,clear,11/11,fights,spot 2430 504 -1810,3/299,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+164,Bent Magpie,-1900 127 1376,0 0 0,near 774,Sleepy Pigeon,774,sees,Outer flange<Skid<Well15<Spawn15 at 144,3/9,fights,spot -,2/38,shots 5,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.52
+164,Stubborn Magpie,-234 35 687,-1 59 -4,near 952,Crooked Goose,952,sees,Pipe<chimney<Props<Cover at 336,1/11,detour 6,spot -,3/530,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.32
+164,Sleepy Pigeon,-1521 121 701,-16 -1 -58,near 774,Bent Magpie,774,sees,Outer flange<Skid<Well15<Spawn15 at 507,2/9,fights,spot -,3/45,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.50
+164,Mad Ferret,-70 87 -1666,-14 -1 58,near 1643,Crooked Goose,1643,sees,clear,11/11,fights,spot -,3/76,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+164,Crooked Goose,-417 512 -117,-1 -61 58,near 952,Stubborn Magpie,952,blind,Pipe<chimney<Props<Cover at 587,2/8,hunts,spot -,3/58,shots 0,guns 2,movers 2,speed 60,fly 55.55555555555556,up,up 1,dir 1,0.51
+164,Rusty Toaster,2530 97 -1553,-22 -39 -56,near 2602,Crooked Goose,3304,sees,clear,11/11,fights,spot 2430 529 -1810,3/299,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+165,Bent Magpie,-1897 130 1380,18 26 18,near 805,Sleepy Pigeon,805,sees,JunkFrame at 776,5/8,detour 6,spot -,2/38,shots 10,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.52
+165,Stubborn Magpie,-234 23 687,-1 -18 -4,near 939,Crooked Goose,939,sees,Chunk<stack<Props<Cover at 22,1/11,detour 6,spot -,3/530,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.32
+165,Sleepy Pigeon,-1546 122 655,-37 1 2,near 805,Bent Magpie,805,blind,JunkFrame at 8,0/9,hunts,spot -1770 127 950,3/37,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.49
+165,Mad Ferret,-83 88 -1607,-14 0 58,near 1621,Crooked Goose,1621,sees,clear,11/11,fights,spot -,3/76,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+165,Crooked Goose,-447 514 -85,-58 55 15,near 939,Stubborn Magpie,939,sees,Chunk<stack<Props<Cover at 915,2/8,fights,spot -,3/58,shots 0,guns 2,movers 2,speed 60,fly 55.55555555555556,up,up 1,dir 1,0.51
+165,Rusty Toaster,2508 63 -1609,-22 -9 -56,near 2591,Crooked Goose,3355,sees,clear,11/11,fights,spot 2430 498 -1810,3/299,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+166,Bent Magpie,-1868 138 1367,28 14 -44,near 784,Sleepy Pigeon,784,sees,clear,6/8,fights,spot -,2/38,shots 11,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.52
+166,Stubborn Magpie,-234 36 687,-1 -26 1,near 963,Crooked Goose,963,sees,clear,11/11,detour 6,spot -,3/548,shots 1,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.32
+166,Sleepy Pigeon,-1540 122 654,55 0 -21,near 784,Bent Magpie,784,sees,clear,7/9,fights,spot -,3/37,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.48
+166,Mad Ferret,-97 120 -1553,-13 34 47,near 1605,Crooked Goose,1605,sees,Skull cap<Fractured helmet<Landmark<Wreckage at 1308,2/11,fights,spot -,3/76,shots 2,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+166,Crooked Goose,-505 571 -67,-57 55 19,near 963,Stubborn Magpie,963,sees,clear,6/8,fights,spot -,3/58,shots 11,guns 2,movers 2,speed 60,fly 55.55555555555556,up,up 1,dir 1,0.51
+166,Rusty Toaster,2486 63 -1666,-22 -1 -56,near 2585,Crooked Goose,3429,sees,Chunk<stack<Props<Cover at 1004,3/11,fights,spot 2430 554 -1810,3/299,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+167,Bent Magpie,-1838 144 1307,31 5 -61,near 761,Sleepy Pigeon,761,sees,clear,7/8,fights,spot -,2/38,shots 11,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.52
+167,Stubborn Magpie,-234 38 687,-1 -3 1,near 932,Crooked Goose,932,sees,clear,11/11,detour 6,spot -,3/548,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.32
+167,Sleepy Pigeon,-1483 118 635,56 -1 -18,near 761,Bent Magpie,761,sees,clear,9/9,fights,spot -,3/37,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 0.99,dir 0.99,0.45
+167,Mad Ferret,-94 158 -1523,43 30 -8,near 1611,Crooked Goose,1611,blind,Skull cap<Fractured helmet<Landmark<Wreckage at 1260,0/11,hunts,spot -50 555 -1530,3/87,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+167,Crooked Goose,-542 554 -26,-46 -61 30,near 932,Stubborn Magpie,932,sees,clear,7/8,fights,spot -,3/58,shots 14,guns 2,movers 2,speed 60,fly 55.55555555555556,up,up 1,dir 1,0.51
+167,Rusty Toaster,2464 62 -1723,-22 0 -56,near 2567,Crooked Goose,3486,blind,Slab<stack<Props<Cover at 960,0/11,hunts,spot 2430 567 -1810,3/299,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+168,Bent Magpie,-1804 145 1247,35 0 -59,near 734,Sleepy Pigeon,734,sees,clear,8/8,fights,spot -,2/38,shots 10,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.52
+168,Stubborn Magpie,-254 21 701,-59 1 28,near 912,Crooked Goose,912,sees,clear,11/11,fights,spot -,3/548,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.31
+168,Sleepy Pigeon,-1425 115 618,57 -11 -15,near 734,Bent Magpie,734,sees,clear,9/9,fights,spot -,3/37,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.44
+168,Mad Ferret,-52 163 -1518,1 4 8,near 1646,Crooked Goose,1646,blind,Pipe<chimney<Props<Cover at 97,0/11,hunts,spot -170 495 -1510,3/87,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+168,Crooked Goose,-596 493 0,-54 -61 26,near 912,Stubborn Magpie,912,sees,clear,7/8,fights,spot -,3/58,shots 3,guns 2,movers 2,speed 60,fly 55.55555555555556,up,up 1,dir 1,0.51
+168,Rusty Toaster,2442 62 -1780,-22 0 -56,near 2509,Crooked Goose,3547,blind,Beam<pylon<Props<Cover at 104,0/11,hunts,spot 2430 495 -1810,3/299,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+169,Bent Magpie,-1763 145 1192,56 -1 -36,near 710,Sleepy Pigeon,710,sees,clear,8/8,fights,spot -,2/38,shots 10,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.52
+169,Stubborn Magpie,-308 46 728,-44 59 21,near 875,Crooked Goose,875,sees,clear,11/11,fights,spot -,3/548,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.31
+169,Sleepy Pigeon,-1366 97 605,58 -23 -12,near 710,Bent Magpie,710,sees,clear,9/9,fights,spot -,3/37,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 0.99,dir 0.99,0.41
+169,Mad Ferret,-99 168 -1515,-55 5 3,near 1660,Crooked Goose,1660,blind,Bearing<Starboard ribs<Landmark<Wreckage at 1028,0/11,hunts,spot -170 453 -1510,3/87,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+169,Crooked Goose,-651 442 27,-54 -5 26,near 875,Stubborn Magpie,875,sees,clear,8/8,fights,spot -,3/58,shots 4,guns 2,movers 2,speed 60,fly 55.55555555555556,up,up 1,dir 1,0.51
+169,Rusty Toaster,2407 62 -1828,-43 0 -42,near 2527,Crooked Goose,3597,blind,Chunk<stack<Props<Cover at 529,0/11,hunts,spot 1770 453 -2450,3/299,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+170,Bent Magpie,-1706 145 1188,56 -1 26,near 719,Sleepy Pigeon,719,sees,clear,8/8,fights,spot -,2/38,shots 10,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.52
+170,Stubborn Magpie,-338 108 747,-43 59 22,near 852,Crooked Goose,852,sees,clear,11/11,fights,spot -,3/548,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.31
+170,Sleepy Pigeon,-1306 65 594,58 -18 -12,near 719,Bent Magpie,719,sees,clear,7/9,fights,spot -,3/37,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.41
+170,Mad Ferret,-153 173 -1499,-54 5 22,near 1670,Crooked Goose,1670,blind,Axle<Starboard ribs<Landmark<Wreckage at 1029,0/11,hunts,spot -170 442 -1490,3/85,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+170,Crooked Goose,-706 442 54,-54 -1 28,near 852,Stubborn Magpie,852,sees,clear,8/8,fights,spot -,3/58,shots 2,guns 2,movers 2,speed 60,fly 55.55555555555556,up,up 1,dir 1,0.51
+170,Rusty Toaster,2364 62 -1871,-43 0 -42,near 2546,Crooked Goose,3642,blind,Terrain at 232,0/11,hunts,spot 1690 442 -2530,3/299,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+171,Bent Magpie,-1664 145 1187,38 0 -32,near 744,Sleepy Pigeon,744,sees,clear,4/8,fights,spot -,2/38,shots 10,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.52
+171,Stubborn Magpie,-366 116 761,-24 0 13,near 864,Crooked Goose,864,sees,clear,11/11,fights,spot -,3/548,shots 5,guns 2,movers 1,speed 31.638723634396975,fly 0,up,up 1,dir 1,0.31
+171,Sleepy Pigeon,-1247 21 582,58 -29 -11,near 744,Bent Magpie,744,sees,clear,3/9,fights,spot -,3/37,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.39
+171,Mad Ferret,-185 176 -1452,-4 1 59,near 1667,Crooked Goose,1667,blind,Scapula<Starboard ribs<Landmark<Wreckage at 1018,0/11,hunts,spot -210 467 -990,3/85,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+171,Crooked Goose,-759 482 84,-52 55 29,near 836,Stubborn Magpie,864,sees,clear,7/7,fights,spot -,3/58,shots 4,guns 2,movers 2,speed 60,fly 55.55555555555556,up,up 1,dir 1,0.51
+171,Rusty Toaster,2320 62 -1914,-43 0 -42,near 2550,Crooked Goose,3694,blind,Terrain at 201,0/11,hunts,spot 1690 467 -2530,3/299,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+172,Bent Magpie,-1639 145 1143,30 7 -60,near 720,Sleepy Pigeon,720,sees,JunkFrame at 707,3/3,fights,spot -,2/34,shots 5,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.50
+172,Stubborn Magpie,-391 117 776,-26 8 15,near 874,Crooked Goose,883,sees,clear,11/11,fights,spot -,3/548,shots 7,guns 2,movers 1,speed 31.638723634396975,fly 0,up,up 1,dir 1,0.31
+172,Sleepy Pigeon,-1232 12 563,-9 -36 -55,near 720,Bent Magpie,720,sees,clear,3/8,fights,spot -,3/37,shots 1,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.16
+172,Mad Ferret,-189 179 -1392,-4 0 59,near 1667,Crooked Goose,1667,blind,Backpack<Starboard ribs<Landmark<Wreckage at 1003,0/11,hunts,spot -210 523 -990,3/85,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+172,Crooked Goose,-811 526 115,-51 -1 32,near 800,Stubborn Magpie,883,sees,clear,7/7,fights,spot -,3/58,shots 3,guns 2,movers 2,speed 60,fly 55.55555555555556,up,up 1,dir 1,0.51
+172,Rusty Toaster,2276 62 -1956,-43 -1 -42,near 2531,Crooked Goose,3746,blind,Terrain at 893,0/11,hunts,spot 1690 523 -2530,3/299,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+173,Bent Magpie,-1613 166 1083,20 -5 -56,near 711,Sleepy Pigeon,711,blind,Terrain at 320,0/3,hunts,spot -1670 -63 1070,2/34,shots 4,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.50
+173,Stubborn Magpie,-416 120 793,-26 -1 17,near 881,Crooked Goose,881,sees,clear,11/11,fights,spot -,3/548,shots 7,guns 2,movers 1,speed 31.638723634396975,fly 0,up,up 1,dir 1,0.31
+173,Sleepy Pigeon,-1238 -64 524,0 3 -20,near 711,Bent Magpie,711,blind,Terrain at 204,0/8,hunts,spot -1230 166 590,3/37,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.15
+173,Mad Ferret,-192 178 -1331,-4 -1 59,near 1661,Crooked Goose,1661,blind,Reactor socket<Spinal chassis<Landmark<Wreckage at 1074,1/11,hunts,spot -210 526 -990,3/85,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+173,Crooked Goose,-862 526 149,-50 -1 34,near 793,Stubborn Magpie,881,sees,clear,7/7,fights,spot -,3/58,shots 3,guns 2,movers 2,speed 60,fly 55.55555555555556,up,up 1,dir 1,0.51
+173,Rusty Toaster,2233 62 -1999,-43 -1 -42,near 2517,Crooked Goose,3795,blind,Rod<pipes<Dressing<Arena at 280,0/11,hunts,spot 1690 526 -2530,3/299,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+174,Bent Magpie,-1644 133 1024,-37 -11 -77,near 674,Sleepy Pigeon,674,blind,Platform<Spawn23<SpawnPoints<SoloYard at 236,0/3,hunts,spot -1650 -65 1010,2/34,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.50
+174,Stubborn Magpie,-442 119 811,-26 -1 18,near 866,Crooked Goose,882,sees,clear,11/11,fights,spot -,3/548,shots 6,guns 2,movers 1,speed 31.638723634396975,fly 0,up,up 1,dir 1,0.31
+174,Sleepy Pigeon,-1238 -65 523,0 -3 0,near 674,Bent Magpie,674,blind,Terrain at 74,0/8,hunts,spot -1230 142 590,3/37,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.15
+174,Mad Ferret,-216 178 -1276,-26 -1 54,near 1654,Crooked Goose,1654,sees,clear,7/11,fights,spot -,3/85,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+174,Crooked Goose,-912 526 185,-49 -1 35,near 755,Stubborn Magpie,882,sees,clear,7/7,fights,spot -,3/58,shots 4,guns 2,movers 2,speed 60,fly 55.55555555555556,up,up 1,dir 1,0.51
+174,Rusty Toaster,2189 62 -2042,-43 0 -42,near 2526,Crooked Goose,3845,blind,Pipe<pipes<Dressing<Arena at 266,0/11,hunts,spot 1690 526 -2530,3/296,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+175,Bent Magpie,-1662 82 954,4 0 -58,near 622,Sleepy Pigeon,622,blind,Platform<Spawn23<SpawnPoints<SoloYard at 79,0/3,hunts,spot -1250 -66 570,2/34,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.50
+175,Stubborn Magpie,-467 120 831,-25 1 19,near 850,Crooked Goose,882,sees,clear,10/10,fights,spot -,3/548,shots 8,guns 2,movers 1,speed 31.638723634396975,fly 0,up,up 1,dir 1,0.30
+175,Sleepy Pigeon,-1238 -66 523,0 -2 0,near 622,Bent Magpie,622,blind,Terrain at 47,0/8,detour 6,spot -1230 91 550,2/26,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.15
+175,Mad Ferret,-243 179 -1221,-27 0 53,near 1648,Crooked Goose,1648,sees,clear,10/10,fights,spot -,3/85,shots 2,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+175,Crooked Goose,-959 526 222,-41 -1 31,near 719,Stubborn Magpie,882,sees,clear,7/7,fights,spot -,3/58,shots 3,guns 2,movers 1,speed 35.96253902185224,fly 60,up,up 1,dir 1,0.47
+175,Rusty Toaster,2146 62 -2084,-43 -1 -42,near 2542,Crooked Goose,3895,blind,Pipe<pipes<Dressing<Arena at 165,0/10,hunts,spot 1690 526 -2530,3/296,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+176,Bent Magpie,-1623 83 898,63 0 -56,near 557,Sleepy Pigeon,557,blind,Platform<Spawn23<SpawnPoints<SoloYard at 71,0/3,hunts,spot -1250 -66 570,2/34,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.50
+176,Stubborn Magpie,-492 119 851,-25 -2 20,near 836,Crooked Goose,877,sees,clear,10/10,fights,spot -,3/548,shots 1,guns 2,movers 1,speed 31.638723634396975,fly 0,up,up 1,dir 1,0.30
+176,Sleepy Pigeon,-1238 -66 523,0 -2 0,near 557,Bent Magpie,557,blind,Terrain at 48,0/8,detour 6,spot -1230 83 550,2/26,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.15
+176,Mad Ferret,-270 178 -1168,-28 0 53,near 1620,Crooked Goose,1620,sees,clear,10/10,fights,spot -,3/85,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+176,Crooked Goose,-989 516 245,-28 -57 22,near 691,Stubborn Magpie,877,sees,clear,7/7,fights,spot -,3/58,shots 4,guns 2,movers 1,speed 35.96253902185224,fly 60,up,up 1,dir 1,0.41
+176,Rusty Toaster,2103 69 -2126,-42 12 -41,near 2561,Crooked Goose,3921,blind,Terrain at 220,0/10,hunts,spot 1690 525 -2530,3/296,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+177,Bent Magpie,-1559 82 841,63 -1 -56,near 475,Sleepy Pigeon,475,blind,Platform<Spawn23<SpawnPoints<SoloYard at 60,0/3,hunts,spot -1250 -67 570,2/34,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.50
+177,Stubborn Magpie,-516 119 871,-25 -1 20,near 822,Crooked Goose,873,sees,clear,10/10,fights,spot -,3/548,shots 0,guns 2,movers 1,speed 31.638723634396975,fly 0,up,up 1,dir 1,0.30
+177,Sleepy Pigeon,-1238 -67 523,0 0 0,near 475,Bent Magpie,475,blind,Terrain at 62,0/8,detour 12,spot -1230 82 550,2/20,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.15
+177,Mad Ferret,-286 178 -1137,0 0 0,near 1617,Crooked Goose,1617,sees,clear,10/10,fights,spot -,3/85,shots 2,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+177,Crooked Goose,-1017 506 269,-28 -7 22,near 664,Stubborn Magpie,873,sees,clear,7/7,fights,spot -,3/58,shots 2,guns 2,movers 1,speed 35.96253902185224,fly 60,up,up 1,dir 1,0.41
+177,Rusty Toaster,2062 83 -2166,-40 12 -40,near 2565,Crooked Goose,3947,blind,Chunk<stack<Props<Cover at 171,0/10,hunts,spot 1690 506 -2530,3/296,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+178,Bent Magpie,-1494 83 784,63 0 -56,near 394,Sleepy Pigeon,394,blind,Terrain at 60,0/3,hunts,spot -1250 -66 570,2/34,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.50
+178,Stubborn Magpie,-541 119 892,-25 0 20,near 810,Crooked Goose,851,sees,clear,10/10,fights,spot -,3/548,shots 0,guns 2,movers 1,speed 31.638723634396975,fly 0,up,up 1,dir 1,0.30
+178,Sleepy Pigeon,-1238 -66 523,0 1 0,near 394,Bent Magpie,394,blind,Terrain at 96,1/8,detour 12,spot -1230 83 550,2/20,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.15
+178,Mad Ferret,-286 178 -1137,0 0 0,near 1640,Crooked Goose,1640,sees,clear,10/10,fights,spot -,3/85,shots 2,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+178,Crooked Goose,-1045 452 292,-28 -61 23,near 599,Stubborn Magpie,851,sees,clear,7/7,fights,spot -,3/58,shots 4,guns 2,movers 1,speed 35.96253902185224,fly 60,up,up 1,dir 1,0.41
+178,Rusty Toaster,2022 96 -2205,-41 13 -40,near 2544,Crooked Goose,3970,blind,Terrain at 201,0/10,hunts,spot 1690 455 -2530,3/296,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+179,Bent Magpie,-1440 81 760,29 -3 9,near 343,Sleepy Pigeon,343,sees,clear,3/3,fights,spot -,2/34,shots 0,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 0.99,0.50
+179,Stubborn Magpie,-566 119 913,-25 -1 20,near 798,Crooked Goose,829,sees,clear,10/10,fights,spot -,3/548,shots 0,guns 2,movers 1,speed 31.638723634396975,fly 0,up,up 1,dir 1,0.30
+179,Sleepy Pigeon,-1238 -66 523,0 -1 0,near 343,Bent Magpie,343,sees,clear,6/8,detour out 24,spot -,2/20,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.15
+179,Mad Ferret,-282 178 -1149,-14 -4 -52,near 1677,Crooked Goose,1677,sees,clear,5/10,detour 6,spot -,3/85,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+179,Crooked Goose,-1073 391 316,-28 -61 23,near 528,Stubborn Magpie,829,sees,clear,7/7,fights,spot -,3/58,shots 3,guns 2,movers 1,speed 35.96253902185224,fly 60,up,up 1,dir 1,0.41
+179,Rusty Toaster,1980 99 -2247,-43 0 -42,near 2515,Crooked Goose,3996,blind,Beam<frame<Dressing<Arena at 164,0/10,hunts,spot 1690 407 -2530,3/296,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+180,Bent Magpie,-1424 83 803,25 0 54,near 368,Sleepy Pigeon,368,sees,clear,3/3,fights,spot -,2/34,shots 3,guns 1,movers 2,speed 84.5496618013528,fly 0,up,up 1,dir 1,0.50
+180,Stubborn Magpie,-590 119 933,-25 -4 20,near 789,Crooked Goose,818,sees,clear,10/10,fights,spot -,3/548,shots 0,guns 2,movers 1,speed 31.638723634396975,fly 0,up,up 1,dir 1,0.30
+180,Sleepy Pigeon,-1238 -66 523,0 -2 0,near 368,Bent Magpie,368,sees,clear,5/8,detour out 24,spot -,2/20,shots 1,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.15
+180,Mad Ferret,-245 178 -1144,52 -1 28,near 1713,Crooked Goose,1713,sees,clear,10/10,detour 6,spot -,3/460,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.47
+180,Crooked Goose,-1099 342 332,-12 1 -6,near 472,Sleepy Pigeon,472,sees,clear,3/3,fights,spot -,3/58,shots 3,guns 2,movers 1,speed 35.96253902185224,fly 60,up,up 1,dir 0.99,0.41
+180,Rusty Toaster,1936 92 -2289,-43 -22 -42,near 2464,Crooked Goose,4017,blind,Terrain at 221,0/10,hunts,spot 1690 342 -2530,3/296,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62

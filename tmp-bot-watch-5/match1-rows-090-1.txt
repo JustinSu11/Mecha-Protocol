@@ -1,0 +1,191 @@
+61,Greasy Moose,-1033 125 906,-52 0 30,near 219,Bent Anvil,219,sees,clear,10/10,fights,spot -1170 157 990,3/11,shots 7,guns 3,movers 2,speed 60,fly 0,up,up 1,dir 1,0.74
+61,Lucky Wrench,-572 276 -1457,-38 56 -25,near 559,Stubborn Pigeon,559,sees,clear,10/10,fights,spot -,3/11,shots 2,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.33
+61,Stubborn Pigeon,-52 94 -1558,2 59 54,near 459,Stubborn Gasket,459,blind,Terrain at 87,0/9,hunts,spot -50 178 -1510,3/57,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.93
+61,Stubborn Gasket,321 178 -1304,-60 0 8,near 459,Stubborn Pigeon,459,blind,Terrain at 223,0/10,hunts,spot 90 85 -1270,3/49,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.64
+61,Loud Walrus,1871 60 -924,4 -1 -55,near 1600,Stubborn Gasket,1600,blind,Terrain at 602,0/9,hunts,spot 1890 178 -1130,3/117,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,1.00
+61,Bent Anvil,-1209 157 1033,-1 1 -2,near 219,Greasy Moose,219,sees,clear,10/10,fights,spot -,3/44,shots 4,guns 2,movers 2,speed 60,fly 0,up,up 0.99,dir 0.99,0.84
+61,Lucky Walrus,-1135 63 -2702,50 -1 -30,near 1382,Lucky Wrench,1382,blind,Armor<wall<Dressing<Arena at 324,0/5,hunts,spot -910 272 -2850,3/122,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+62,Greasy Moose,-1085 125 938,-52 -1 30,near 160,Bent Anvil,160,sees,clear,10/10,fights,spot -1170 157 990,3/11,shots 6,guns 3,movers 2,speed 60,fly 0,up,up 1,dir 1,0.73
+62,Lucky Wrench,-614 265 -1490,-44 -61 -41,near 575,Stubborn Pigeon,575,sees,clear,10/10,fights,spot -,3/11,shots 1,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.33
+62,Stubborn Pigeon,-54 132 -1505,-35 -4 18,near 382,Stubborn Gasket,382,blind,Terrain at 98,0/9,hunts,spot -170 182 -1510,3/39,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.88
+62,Stubborn Gasket,262 185 -1295,-56 26 8,near 382,Stubborn Pigeon,382,blind,Armor<Berm<Cover<Arena at 200,0/10,hunts,spot 90 129 -1270,3/49,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.64
+62,Loud Walrus,1876 52 -980,4 0 -55,near 1650,Stubborn Gasket,1650,blind,Pipe<chimney<Props<Cover at 414,0/9,hunts,spot 1890 182 -1130,3/117,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,1.00
+62,Bent Anvil,-1210 156 1033,-2 -3 0,near 160,Greasy Moose,160,sees,clear,10/10,fights,spot -,3/44,shots 2,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.83
+62,Lucky Walrus,-1084 63 -2736,50 -1 -34,near 1346,Lucky Wrench,1346,blind,Chunk<stack<Props<Cover at 225,0/5,hunts,spot -910 273 -2850,3/122,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+63,Greasy Moose,-1137 125 969,-52 1 30,near 101,Bent Anvil,101,sees,clear,10/10,fights,spot -1170 155 990,3/11,shots 0,guns 3,movers 2,speed 60,fly 0,up,up 1,dir 1,0.72
+63,Lucky Wrench,-656 251 -1533,-41 -1 -44,near 560,Stubborn Pigeon,560,sees,clear,10/10,fights,spot -,3/11,shots 2,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.33
+63,Stubborn Pigeon,-108 135 -1504,-54 3 9,near 388,Stubborn Gasket,388,sees,Armor<Berm<Cover<Arena at 186,3/9,fights,spot -,3/39,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 0.99,0.78
+63,Stubborn Gasket,207 206 -1288,-54 20 7,near 388,Stubborn Pigeon,388,blind,Armor<Berm<Cover<Arena at 189,3/10,hunts,spot 90 135 -1270,3/49,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.64
+63,Loud Walrus,1880 52 -1036,3 0 -55,near 1699,Stubborn Gasket,1699,blind,Terrain at 324,0/9,hunts,spot 1890 204 -1170,3/117,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,1.00
+63,Bent Anvil,-1211 155 1032,-2 0 -2,near 101,Greasy Moose,101,sees,clear,10/10,backs,spot -,3/44,shots 4,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.83
+63,Lucky Walrus,-1033 63 -2770,50 -1 -34,near 1306,Lucky Wrench,1306,blind,Terrain at 254,0/5,hunts,spot -910 251 -2850,3/122,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+64,Greasy Moose,-1182 135 1004,-34 10 17,near 45,Bent Anvil,45,sees,clear,10/10,fights,spot -,3/4,shots 0,guns 3,movers 2,speed 60,fly 0,up,up 1,dir 1,0.70
+64,Lucky Wrench,-695 201 -1580,-35 11 -48,near 544,Stubborn Pigeon,544,sees,clear,10/10,fights,spot -,3/11,shots 2,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.33
+64,Stubborn Pigeon,-162 136 -1490,-43 -1 27,near 411,Stubborn Gasket,411,sees,Beam<pylon<Props<Cover at 252,4/9,fights,spot -,3/39,shots 1,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 0.99,0.78
+64,Stubborn Gasket,188 209 -1286,-55 14 14,near 411,Stubborn Pigeon,411,blind,Beam<pylon<Props<Cover at 139,0/10,hunts,spot 130 135 -1270,3/32,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.64
+64,Loud Walrus,1884 65 -1091,3 21 -55,near 1713,Stubborn Gasket,1713,blind,Girder<heap<Dressing<Arena at 75,0/9,hunts,spot 1890 207 -1170,3/117,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,1.00
+64,Bent Anvil,-1211 157 1031,2 18 -6,near 45,Greasy Moose,45,sees,clear,10/10,backs,spot -,3/44,shots 4,guns 2,movers 2,speed 60,fly 0,up,up 0.99,dir 0.99,0.75
+64,Lucky Walrus,-982 63 -2803,49 1 -34,near 1264,Lucky Wrench,1264,blind,Terrain at 242,0/5,hunts,spot -910 201 -2850,3/122,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+65,Greasy Moose,-1196 129 990,-12 -12 -26,near 48,Bent Anvil,48,sees,clear,10/10,fights,spot -,3/4,shots 0,guns 3,movers 2,speed 60,fly 0,up,up 0.99,dir 1,0.69
+65,Lucky Wrench,-726 226 -1625,-32 -12 -45,near 567,Stubborn Pigeon,567,sees,clear,10/10,fights,spot -,3/11,shots 2,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.33
+65,Stubborn Pigeon,-174 134 -1529,-6 -1 -55,near 457,Stubborn Gasket,457,sees,clear,7/9,fights,spot -,3/39,shots 6,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 0.99,0.63
+65,Stubborn Gasket,171 233 -1245,5 28 50,near 457,Stubborn Pigeon,457,sees,clear,10/10,fights,spot -,3/32,shots 2,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.64
+65,Loud Walrus,1888 107 -1147,3 59 -55,near 1724,Stubborn Gasket,1724,blind,Terrain at 291,0/9,hunts,spot 1890 229 -1170,3/117,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,1.00
+65,Bent Anvil,-1223 158 1018,-9 -8 -18,near 48,Greasy Moose,48,sees,clear,10/10,fights,spot -,3/44,shots 3,guns 2,movers 2,speed 60,fly 0,up,up 0.99,dir 0.99,0.69
+65,Lucky Walrus,-932 67 -2836,47 7 -34,near 1239,Lucky Wrench,1239,blind,Terrain at 289,0/5,hunts,spot -770 227 -2950,3/106,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+66,Greasy Moose,-1230 127 951,-45 1 -41,near 50,Bent Anvil,50,sees,clear,7/7,fights,spot -,3/4,shots 0,guns 3,movers 2,speed 60,fly 0,up,up 1,dir 1,0.68
+66,Lucky Wrench,-760 213 -1672,-35 -42 -49,near 622,Stubborn Pigeon,622,sees,clear,10/10,fights,spot -,3/11,shots 1,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.33
+66,Stubborn Pigeon,-155 99 -1574,41 -61 -37,near 526,Stubborn Gasket,526,sees,clear,8/9,fights,spot -,3/39,shots 7,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.49
+66,Stubborn Gasket,172 262 -1195,-4 28 49,near 526,Stubborn Pigeon,526,sees,clear,10/10,fights,spot -,3/32,shots 2,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.64
+66,Loud Walrus,1868 133 -1194,-38 4 -41,near 1700,Stubborn Gasket,1700,blind,Terrain at 270,0/9,hunts,spot 1610 261 -1470,3/117,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,1.00
+66,Bent Anvil,-1257 157 981,-46 -3 -42,near 50,Greasy Moose,50,sees,clear,6/10,fights,spot -,3/44,shots 3,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.51
+66,Lucky Walrus,-884 72 -2870,47 2 -34,near 1213,Lucky Wrench,1213,blind,Terrain at 350,0/5,hunts,spot -770 223 -2950,3/106,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+67,Greasy Moose,-1274 126 910,-44 -1 -41,near 49,Bent Anvil,49,sees,clear,7/7,fights,spot -,3/4,shots 0,guns 3,movers 2,speed 60,fly 0,up,up 1,dir 1,0.68
+67,Lucky Wrench,-795 190 -1721,-35 -12 -49,near 703,Stubborn Pigeon,703,sees,clear,9/9,fights,spot -,3/11,shots 2,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.33
+67,Stubborn Pigeon,-110 77 -1607,46 -29 -29,near 568,Stubborn Gasket,568,sees,clear,7/9,fights,spot -,3/39,shots 6,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.31
+67,Stubborn Gasket,164 275 -1150,-14 0 2,near 568,Stubborn Pigeon,568,sees,clear,6/9,fights,spot -,3/32,shots 2,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.64
+67,Loud Walrus,1830 134 -1235,-38 0 -41,near 1673,Stubborn Gasket,1673,blind,Slab<stack<Props<Cover at 194,0/9,hunts,spot 1610 275 -1470,3/117,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,1.00
+67,Bent Anvil,-1302 154 940,-43 -11 -41,near 49,Greasy Moose,49,sees,clear,10/10,fights,spot -,3/44,shots 0,guns 1,movers 1,speed 60,fly 0,up,up 0.99,dir 0.99,0.46
+67,Lucky Walrus,-835 73 -2905,48 -1 -35,near 1190,Lucky Wrench,1190,blind,Slab<Berm<Cover<Arena at 344,0/5,hunts,spot -770 195 -2950,3/106,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+68,Greasy Moose,-1316 126 874,-48 0 -37,near 53,Bent Anvil,53,sees,JunkFrame at 20,3/6,fights,spot -,3/4,shots 1,guns 3,movers 2,speed 60,fly 0,up,up 1,dir 1,0.68
+68,Lucky Wrench,-822 176 -1768,-23 -20 -50,near 771,Stubborn Pigeon,771,sees,clear,9/9,fights,spot -,3/11,shots 2,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.33
+68,Stubborn Pigeon,-75 58 -1620,-13 60 2,near 556,Stubborn Gasket,556,blind,Armor<Berm<Cover<Arena at 274,2/9,hunts,spot -50 275 -1510,3/42,shots 4,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.31
+68,Stubborn Gasket,146 275 -1157,-42 -1 -35,near 556,Stubborn Pigeon,556,blind,Armor<Berm<Cover<Arena at 270,1/9,hunts,spot 30 54 -1270,3/41,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.64
+68,Loud Walrus,1792 134 -1275,-38 0 -41,near 1655,Stubborn Gasket,1655,blind,Terrain at 176,0/9,hunts,spot 1610 275 -1470,3/117,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,1.00
+68,Bent Anvil,-1347 129 918,-51 3 -2,near 53,Greasy Moose,53,blind,JunkFrame at 13,4/10,hunts,spot -,3/44,shots 1,guns 1,movers 1,speed 60,fly 0,up,up 0.99,dir 1,0.44
+68,Lucky Walrus,-783 71 -2936,58 4 -13,near 1172,Lucky Wrench,1172,blind,Beam<pylon<Props<Cover at 290,0/5,hunts,spot -770 182 -2950,3/90,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+69,Greasy Moose,-1341 128 874,-2 3 59,near 73,Bent Anvil,73,sees,clear,6/6,fights,spot -,3/4,shots 5,guns 3,movers 2,speed 60,fly 0,up,up 1,dir 1,0.66
+69,Lucky Wrench,-854 154 -1820,-29 -17 -53,near 780,Stubborn Pigeon,780,sees,clear,8/8,fights,spot -,3/11,shots 1,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.33
+69,Stubborn Pigeon,-109 78 -1597,-49 59 25,near 543,Stubborn Gasket,543,sees,clear,9/9,fights,spot -,3/42,shots 6,guns 1,movers 3,speed 55,fly 0,up,up 1,dir 1,0.25
+69,Stubborn Gasket,122 274 -1145,-19 0 56,near 543,Stubborn Pigeon,543,sees,clear,8/8,fights,spot -,3/41,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.64
+69,Loud Walrus,1754 134 -1316,-38 0 -41,near 1646,Stubborn Gasket,1646,blind,Terrain at 135,0/9,hunts,spot 1610 274 -1470,3/117,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,1.00
+69,Bent Anvil,-1339 133 947,39 17 41,near 73,Greasy Moose,73,sees,clear,10/10,fights,spot -,3/44,shots 7,guns 1,movers 1,speed 60,fly 0,up,up 0.99,dir 0.99,0.42
+69,Lucky Walrus,-741 70 -2947,-10 -12 -6,near 1135,Lucky Wrench,1135,sees,clear,5/5,fights,spot -,3/90,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+70,Greasy Moose,-1325 128 921,30 4 51,near 66,Bent Anvil,66,sees,clear,6/6,fights,spot -,3/4,shots 6,guns 3,movers 2,speed 60,fly 0,up,up 0.99,dir 1,0.64
+70,Lucky Wrench,-879 160 -1873,-23 0 -55,near 789,Stubborn Pigeon,789,sees,JunkSpiderLeg3 at 747,1/5,fights,spot -,3/11,shots 2,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.33
+70,Stubborn Pigeon,-154 82 -1570,-9 -18 8,near 534,Stubborn Gasket,534,sees,clear,9/9,fights,spot -110 274 -1570,3/40,shots 4,guns 0,movers 2,speed 55,fly 0,up,up 1,dir 1,0.06
+70,Stubborn Gasket,107 274 -1145,-14 0 0,near 534,Stubborn Pigeon,534,sees,clear,5/5,fights,spot -,3/41,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.64
+70,Loud Walrus,1715 134 -1357,-38 0 -41,near 1628,Stubborn Gasket,1628,blind,Terrain at 95,0/9,hunts,spot 1610 274 -1470,3/117,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,1.00
+70,Bent Anvil,-1288 134 976,57 -16 14,near 66,Greasy Moose,66,sees,clear,10/10,fights,spot -,3/44,shots 6,guns 1,movers 1,speed 60,fly 0,up,up 0.99,dir 0.99,0.40
+70,Lucky Walrus,-734 69 -2955,58 0 -7,near 1095,Lucky Wrench,1095,blind,clear,5/5,hunts,spot -590 160 -2970,3/90,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+71,Greasy Moose,-1281 140 957,38 -1 37,near 55,Bent Anvil,55,sees,clear,6/6,fights,spot -,3/4,shots 6,guns 3,movers 2,speed 60,fly 0,up,up 1,dir 1,0.63
+71,Lucky Wrench,-896 167 -1915,-3 12 2,near 856,Stubborn Pigeon,856,sees,clear,5/5,fights,spot -,3/11,shots 2,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.33
+71,Stubborn Pigeon,-123 58 -1564,50 26 20,near 519,Stubborn Gasket,519,blind,Terrain at 66,0/9,hunts,spot -90 275 -1550,3/40,shots 0,guns 0,movers 2,speed 55,fly 0,up,up 1,dir 1,0.03
+71,Stubborn Gasket,91 275 -1143,-19 0 4,near 519,Stubborn Pigeon,519,sees,Terrain at 398,2/5,fights,spot -,3/41,shots 2,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.64
+71,Loud Walrus,1677 148 -1398,-38 59 -41,near 1611,Stubborn Gasket,1611,blind,Terrain at 69,0/9,hunts,spot 1610 274 -1470,3/117,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,1.00
+71,Bent Anvil,-1229 126 968,51 -8 -29,near 55,Greasy Moose,55,sees,clear,10/10,fights,spot -,3/44,shots 2,guns 1,movers 1,speed 60,fly 0,up,up 0.99,dir 0.99,0.38
+71,Lucky Walrus,-674 69 -2949,56 15 -15,near 1061,Lucky Wrench,1061,blind,Pipe<chimney<Props<Cover at 102,0/5,hunts,spot -590 163 -2970,3/90,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+72,Greasy Moose,-1249 132 958,44 -11 -38,near 61,Bent Anvil,61,sees,clear,6/6,fights,spot -,3/4,shots 6,guns 3,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+72,Lucky Wrench,-898 172 -1914,1 1 2,near 1089,Lucky Walrus,1089,blind,Slab<stack<Props<Cover at 658,0/9,hunts,spot -890 71 -1830,2/73,shots 1,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.33
+72,Stubborn Gasket,70 275 -1139,-27 -1 6,near 1243,Lucky Wrench,1243,sees,clear,5/5,fights,spot -,3/41,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.64
+72,Loud Walrus,1640 186 -1438,-41 17 -37,near 1600,Stubborn Gasket,1600,blind,Terrain at 102,0/9,hunts,spot 1590 275 -1470,3/84,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,1.00
+72,Bent Anvil,-1203 142 920,5 45 -51,near 61,Greasy Moose,61,sees,clear,10/10,fights,spot -,3/44,shots 3,guns 1,movers 1,speed 60,fly 0,up,up 0.99,dir 0.99,0.36
+72,Lucky Walrus,-618 71 -2962,59 -2 -5,near 1089,Lucky Wrench,1089,blind,Slab<Berm<Cover<Arena at 148,0/5,hunts,spot -510 172 -2970,3/83,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+73,Greasy Moose,-1212 133 912,52 10 -26,near 49,Bent Anvil,49,sees,JunkFrame at 40,3/3,fights,spot -,3/4,shots 3,guns 3,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+73,Lucky Wrench,-893 161 -1875,3 -1 59,near 1145,Lucky Walrus,1145,blind,Pipe<chimney<Props<Cover at 755,0/9,hunts,spot -890 71 -1830,2/73,shots 0,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.33
+73,Stubborn Gasket,32 267 -1141,-38 -13 7,near 1186,Lucky Wrench,1186,sees,clear,5/5,fights,spot -,3/41,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.64
+73,Loud Walrus,1591 207 -1465,-50 6 -24,near 1593,Stubborn Gasket,1593,sees,clear,9/9,fights,spot 1570 270 -1470,3/84,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,1.00
+73,Bent Anvil,-1212 163 873,-4 -2 -33,near 49,Greasy Moose,49,sees,clear,9/10,fights,spot -,3/44,shots 2,guns 1,movers 1,speed 60,fly 0,up,up 0.97,dir 0.99,0.21
+73,Lucky Walrus,-557 71 -2967,59 -1 -5,near 1145,Lucky Wrench,1145,blind,Slab<Berm<Cover<Arena at 111,0/5,hunts,spot -510 161 -2970,3/83,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+74,Greasy Moose,-1183 159 888,-26 59 -13,near 77,Bent Anvil,77,sees,clear,3/3,fights,spot -1210 135 930,3/9,shots 0,guns 3,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+74,Lucky Wrench,-888 168 -1818,23 -1 34,near 1134,Lucky Walrus,1218,blind,Terrain at 885,0/9,hunts,spot -810 72 -1910,2/73,shots 0,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.33
+74,Stubborn Gasket,-5 262 -1111,-38 -1 46,near 1134,Lucky Wrench,1134,sees,clear,5/5,fights,spot -,3/41,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.64
+74,Loud Walrus,1536 215 -1472,-55 0 -5,near 1583,Stubborn Gasket,1583,sees,clear,6/9,fights,spot 830 262 -1530,3/84,shots 1,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,1.00
+74,Bent Anvil,-1251 132 866,-54 -61 24,near 77,Greasy Moose,77,sees,clear,9/10,fights,spot -,3/44,shots 0,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.21
+74,Lucky Walrus,-497 73 -2967,58 5 9,near 1218,Lucky Wrench,1218,blind,Terrain at 192,0/5,hunts,spot -390 168 -2950,3/83,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+75,Greasy Moose,-1135 132 922,26 -60 1,near 169,Bent Anvil,169,sees,clear,3/3,fights,spot -,3/9,shots 1,guns 3,movers 2,speed 60,fly 0,up,up 0.99,dir 1,0.60
+75,Lucky Wrench,-859 173 -1842,21 41 -48,near 1128,Lucky Walrus,1196,blind,Terrain at 839,0/9,hunts,spot -810 77 -1950,2/73,shots 0,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.33
+75,Stubborn Gasket,-45 257 -1065,-42 -13 43,near 1128,Lucky Wrench,1128,sees,clear,5/5,fights,spot -,3/41,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.64
+75,Loud Walrus,1480 215 -1477,-55 -1 -5,near 1580,Stubborn Gasket,1580,blind,Core<Landmark<Wreckage<Slot14 at 1349,0/9,hunts,spot 830 258 -1530,3/84,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,1.00
+75,Bent Anvil,-1303 127 897,-49 -11 34,near 169,Greasy Moose,169,sees,clear,10/10,fights,spot -,3/44,shots 6,guns 1,movers 1,speed 60,fly 0,up,up 0.96,dir 0.99,0.16
+75,Lucky Walrus,-438 78 -2958,57 3 9,near 1196,Lucky Wrench,1196,blind,Drum<chimney<Props<Cover at 168,0/5,hunts,spot -390 160 -2950,3/83,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+76,Greasy Moose,-1127 126 922,16 -7 3,near 219,Bent Anvil,219,sees,clear,3/3,fights,spot -,3/9,shots 0,guns 3,movers 2,speed 60,fly 0,up,up 1,dir 1,0.59
+76,Lucky Wrench,-832 163 -1895,25 -4 -55,near 1147,Lucky Walrus,1147,blind,Terrain at 793,0/9,hunts,spot -530 80 -2530,2/58,shots 0,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.29
+76,Stubborn Gasket,-89 237 -1023,-46 -19 39,near 1147,Lucky Wrench,1147,sees,clear,5/5,fights,spot -,3/41,shots 2,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.64
+76,Loud Walrus,1424 203 -1481,-55 -28 -5,near 1581,Stubborn Gasket,1581,blind,Core<Landmark<Wreckage<Slot14 at 1237,0/9,hunts,spot 830 243 -1530,3/84,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,1.00
+76,Bent Anvil,-1346 134 937,-38 9 42,near 219,Greasy Moose,219,sees,clear,10/10,fights,spot -,3/44,shots 7,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.16
+76,Lucky Walrus,-380 81 -2947,56 4 15,near 1147,Lucky Wrench,1147,blind,Terrain at 243,0/5,hunts,spot -370 163 -2930,3/83,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+77,Greasy Moose,-1142 130 929,-17 1 0,near 244,Bent Anvil,244,sees,clear,3/3,fights,spot -1370 142 930,3/15,shots 1,guns 3,movers 2,speed 60,fly 0,up,up 1,dir 1,0.57
+77,Lucky Wrench,-785 134 -1915,55 -9 23,near 1079,Lucky Walrus,1079,sees,Terrain at 728,1/9,fights,spot -,2/58,shots 1,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.29
+77,Stubborn Gasket,-137 207 -986,-49 -32 34,near 1134,Lucky Wrench,1134,sees,Slab<Berm<Cover<Arena at 479,1/5,fights,spot -,3/41,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.64
+77,Loud Walrus,1368 177 -1486,-55 -16 -5,near 1587,Stubborn Gasket,1587,blind,Terrain at 1187,0/9,hunts,spot 830 216 -1530,3/82,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,1.00
+77,Bent Anvil,-1381 145 982,-31 13 46,near 244,Greasy Moose,244,sees,clear,10/10,fights,spot -,3/44,shots 6,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.16
+77,Lucky Walrus,-359 87 -2906,13 19 55,near 1079,Lucky Wrench,1079,blind,Terrain at 247,0/5,hunts,spot -350 142 -2870,3/83,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+78,Greasy Moose,-1148 131 929,14 -2 0,near 280,Bent Anvil,280,sees,clear,2/3,fights,spot -1370 154 930,3/15,shots 2,guns 3,movers 2,speed 60,fly 0,up,up 1,dir 1,0.56
+78,Lucky Wrench,-729 124 -1891,55 -3 22,near 1030,Lucky Walrus,1030,sees,Terrain at 578,1/9,fights,spot -,2/58,shots 2,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.29
+78,Stubborn Gasket,-122 214 -1003,44 30 -31,near 1079,Lucky Wrench,1079,sees,clear,5/5,fights,spot -,3/54,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.64
+78,Loud Walrus,1313 174 -1490,-55 -1 -5,near 1515,Stubborn Gasket,1515,blind,Terrain at 1150,0/9,hunts,spot 830 207 -1530,3/82,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,1.00
+78,Bent Anvil,-1408 157 1033,-22 24 50,near 280,Greasy Moose,280,sees,clear,10/10,fights,spot -,3/44,shots 8,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.16
+78,Lucky Walrus,-351 105 -2849,2 45 55,near 1030,Lucky Wrench,1030,blind,Terrain at 201,0/5,hunts,spot -350 124 -2810,3/53,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+79,Greasy Moose,-1140 129 929,3 0 0,near 322,Bent Anvil,322,sees,clear,3/3,fights,spot -1370 195 930,3/15,shots 6,guns 3,movers 2,speed 60,fly 0,up,up 1,dir 1,0.55
+79,Lucky Wrench,-679 119 -1863,25 -1 53,near 986,Lucky Walrus,986,sees,Terrain at 517,1/9,fights,spot -,2/58,shots 1,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.29
+79,Stubborn Gasket,-78 241 -1033,42 21 -31,near 1031,Lucky Wrench,1031,sees,clear,5/5,fights,spot -,3/54,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.64
+79,Loud Walrus,1257 162 -1495,-55 -12 -5,near 1415,Stubborn Gasket,1415,blind,Vessel<Cistern<Dry Season<Slot03 at 614,0/9,hunts,spot 830 239 -1530,3/82,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,1.00
+79,Bent Anvil,-1426 203 1060,-15 59 39,near 322,Greasy Moose,322,sees,clear,10/10,fights,spot -,3/44,shots 6,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.15
+79,Lucky Walrus,-350 118 -2793,1 0 56,near 986,Lucky Wrench,986,blind,Terrain at 185,0/5,hunts,spot -350 119 -2790,3/53,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 0.99,dir 1,0.99
+80,Greasy Moose,-1122 118 916,41 -53 -35,near 355,Bent Anvil,355,sees,clear,3/3,backs,spot -,3/15,shots 7,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.08
+80,Lucky Wrench,-665 119 -1868,11 -1 -59,near 919,Lucky Walrus,919,blind,Terrain at 494,0/9,hunts,spot -530 118 -2530,2/50,shots 0,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.29
+80,Stubborn Gasket,-36 261 -1065,42 10 -34,near 1029,Lucky Wrench,1029,sees,clear,5/5,fights,spot -,3/54,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.64
+80,Loud Walrus,1201 147 -1500,-55 -14 -5,near 1316,Stubborn Gasket,1316,blind,Vessel<Cistern<Dry Season<Slot03 at 523,0/9,hunts,spot 830 255 -1530,3/82,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,1.00
+80,Bent Anvil,-1427 228 1064,-1 -4 -1,near 355,Greasy Moose,355,sees,JunkFrame at 339,3/3,fights,spot -,3/44,shots 4,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.15
+80,Lucky Walrus,-365 118 -2737,-13 -2 57,near 919,Lucky Wrench,919,blind,Terrain at 197,0/5,hunts,spot -370 120 -2710,3/53,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+81,Greasy Moose,-1102 55 899,1 -4 -1,near 403,Bent Anvil,403,sees,JunkLeg at 16,2/3,fights,spot -,3/15,shots 7,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.08
+81,Lucky Wrench,-653 120 -1928,11 0 -59,near 812,Lucky Walrus,812,blind,Core<Landmark<Wreckage<Slot02 at 549,0/9,hunts,spot -530 138 -2530,2/50,shots 0,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.29
+81,Stubborn Gasket,-7 269 -1095,-3 -8 -26,near 1065,Lucky Wrench,1065,sees,clear,5/5,fights,spot -,3/54,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.64
+81,Loud Walrus,1145 135 -1504,-55 -1 -5,near 1230,Stubborn Gasket,1230,blind,Vessel<Cistern<Dry Season<Slot03 at 463,0/9,hunts,spot 810 270 -1530,3/82,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,1.00
+81,Bent Anvil,-1427 227 1064,-1 -1 0,near 403,Greasy Moose,403,sees,JunkLeg at 385,2/3,fights,spot -,3/44,shots 3,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.15
+81,Lucky Walrus,-356 148 -2683,12 59 47,near 812,Lucky Wrench,812,blind,Core<Landmark<Wreckage<Slot02 at 196,0/5,hunts,spot -350 119 -2670,3/53,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+82,Greasy Moose,-1102 54 899,0 -1 0,near 404,Bent Anvil,404,sees,clear,3/3,fights,spot -,3/15,shots 7,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.08
+82,Lucky Wrench,-641 120 -1988,11 0 -59,near 715,Lucky Walrus,715,blind,Core<Landmark<Wreckage<Slot02 at 501,0/9,hunts,spot -530 160 -2530,2/50,shots 0,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.29
+82,Stubborn Gasket,20 266 -1129,2 0 -10,near 1093,Lucky Wrench,1093,sees,clear,5/5,fights,spot -,3/54,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.64
+82,Loud Walrus,1090 136 -1508,-55 0 -5,near 1142,Stubborn Gasket,1142,blind,Vessel<Cistern<Dry Season<Slot03 at 424,0/9,hunts,spot 810 266 -1530,3/82,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,1.00
+82,Bent Anvil,-1436 220 1055,-27 -12 -18,near 404,Greasy Moose,404,sees,Terrain at 386,3/3,backs,spot -,3/44,shots 3,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.14
+82,Lucky Walrus,-377 160 -2651,-49 9 26,near 715,Lucky Wrench,715,blind,Core<Landmark<Wreckage<Slot02 at 165,0/5,hunts,spot -490 120 -2590,3/53,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+83,Greasy Moose,-1102 54 899,0 -1 0,near 433,Bent Anvil,433,sees,clear,3/3,backs,spot -,3/15,shots 5,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.08
+83,Lucky Wrench,-644 123 -2031,-51 0 4,near 643,Lucky Walrus,643,sees,clear,6/9,fights,spot -,2/34,shots 0,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.29
+83,Stubborn Gasket,49 263 -1160,47 -1 -38,near 1054,Lucky Wrench,1121,sees,clear,5/5,fights,spot -,3/54,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.64
+83,Loud Walrus,1034 136 -1513,-55 12 -5,near 1054,Stubborn Gasket,1054,blind,Vessel<Cistern<Dry Season<Slot03 at 384,0/9,hunts,spot 810 263 -1530,3/57,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,1.00
+83,Bent Anvil,-1489 195 1033,-54 -44 -26,near 433,Greasy Moose,433,sees,Terrain at 411,2/3,fights,spot -,3/44,shots 3,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.13
+83,Lucky Walrus,-419 184 -2631,-9 4 -13,near 643,Lucky Wrench,643,sees,clear,5/5,fights,spot -,3/53,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.99
+84,Greasy Moose,-1102 54 899,0 -1 0,near 461,Bent Anvil,461,sees,clear,2/3,backs,spot -,3/15,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.08
+84,Lucky Wrench,-700 122 -2010,-57 -1 19,near 720,Lucky Walrus,720,sees,Core<Landmark<Wreckage<Slot02 at 526,3/9,fights,spot -,2/34,shots 2,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.29
+84,Stubborn Gasket,94 255 -1200,43 -10 -42,near 944,Lucky Wrench,1142,sees,clear,5/5,fights,spot -,3/54,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.64
+84,Loud Walrus,978 158 -1517,-55 25 -5,near 944,Stubborn Gasket,944,blind,Vessel<Cistern<Dry Season<Slot03 at 344,2/9,hunts,spot 810 255 -1530,3/57,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,1.00
+84,Bent Anvil,-1542 146 1004,-50 45 -31,near 461,Greasy Moose,461,sees,Terrain at 425,1/3,fights,spot -,3/44,shots 3,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.13
+84,Lucky Walrus,-377 172 -2653,56 -28 -20,near 720,Lucky Wrench,720,sees,Core<Landmark<Wreckage<Slot02 at 180,0/5,fights,spot -,3/53,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.99
+85,Greasy Moose,-1102 54 899,0 -1 0,near 485,Bent Anvil,485,sees,clear,3/3,backs,spot -,3/15,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.08
+85,Lucky Wrench,-727 121 -1982,17 -6 56,near 740,Lucky Walrus,740,sees,Core<Landmark<Wreckage<Slot02 at 566,4/9,fights,spot -,2/34,shots 1,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.29
+85,Stubborn Gasket,114 246 -1231,-39 -9 -17,near 906,Lucky Wrench,1133,blind,Pipe<chimney<Props<Cover at 266,0/5,hunts,spot -30 122 -1270,3/53,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.64
+85,Loud Walrus,955 176 -1563,-21 1 -52,near 906,Stubborn Gasket,906,sees,clear,8/9,fights,spot -,3/57,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,1.00
+85,Bent Anvil,-1578 125 960,-9 -7 -60,near 485,Greasy Moose,485,sees,Terrain at 433,1/3,fights,spot -,3/44,shots 3,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.13
+85,Lucky Walrus,-385 168 -2636,-49 34 20,near 740,Lucky Wrench,740,blind,Core<Landmark<Wreckage<Slot02 at 164,2/5,hunts,spot -490 122 -2590,3/53,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+86,Greasy Moose,-1102 54 899,0 -1 0,near 485,Bent Anvil,485,sees,clear,1/3,backs,spot -,3/15,shots 1,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.08
+86,Lucky Wrench,-706 118 -1925,22 0 54,near 801,Lucky Walrus,801,sees,clear,6/9,fights,spot -,2/34,shots 2,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.29
+86,Stubborn Gasket,69 243 -1214,-39 22 41,near 954,Lucky Wrench,1059,sees,clear,5/5,fights,spot -,3/53,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.64
+86,Loud Walrus,933 176 -1615,-23 0 -51,near 954,Stubborn Gasket,954,sees,clear,9/9,fights,spot -,3/57,shots 5,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,1.00
+86,Bent Anvil,-1582 123 899,-1 -1 -60,near 485,Greasy Moose,485,sees,Terrain at 415,3/3,fights,spot -,3/44,shots 3,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.13
+86,Lucky Walrus,-408 172 -2668,-23 -22 -55,near 801,Lucky Wrench,801,sees,clear,5/5,fights,spot -,3/53,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.99
+87,Greasy Moose,-1102 54 899,0 -1 0,near 486,Bent Anvil,486,sees,clear,3/3,backs,spot -,3/15,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.08
+87,Lucky Wrench,-679 119 -1871,29 -1 51,near 852,Lucky Walrus,852,sees,clear,9/9,fights,spot -,2/34,shots 2,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.29
+87,Stubborn Gasket,30 253 -1172,-41 -1 41,near 967,Lucky Wrench,1004,sees,clear,5/5,fights,spot -,3/53,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.64
+87,Loud Walrus,888 186 -1612,-49 2 25,near 967,Stubborn Gasket,967,sees,clear,9/9,fights,spot -,3/57,shots 6,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,1.00
+87,Bent Anvil,-1579 123 839,6 -1 -60,near 486,Greasy Moose,486,sees,Terrain at 347,2/3,fights,spot -,3/44,shots 3,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.13
+87,Lucky Walrus,-459 185 -2691,-52 23 -15,near 852,Lucky Wrench,852,sees,clear,5/5,fights,spot -,3/53,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.94
+88,Greasy Moose,-1102 55 899,0 0 0,near 486,Bent Anvil,486,sees,clear,3/3,backs,spot -,3/15,shots 2,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.08
+88,Lucky Wrench,-647 121 -1821,34 0 47,near 896,Lucky Walrus,896,sees,clear,9/9,fights,spot -,2/34,shots 1,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.29
+88,Stubborn Gasket,-14 253 -1130,-44 -1 40,near 946,Lucky Wrench,946,sees,clear,5/5,fights,spot -,3/53,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.64
+88,Loud Walrus,838 186 -1587,-49 0 25,near 968,Stubborn Gasket,968,sees,clear,9/9,fights,spot -,3/57,shots 7,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,1.00
+88,Bent Anvil,-1568 123 779,14 -1 -59,near 486,Greasy Moose,486,sees,Terrain at 317,1/3,fights,spot -,3/44,shots 3,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.13
+88,Lucky Walrus,-511 209 -2703,-53 -1 -9,near 896,Lucky Wrench,896,sees,clear,5/5,fights,spot -,3/53,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.94
+89,Greasy Moose,-1102 55 899,0 0 0,near 470,Bent Anvil,470,sees,clear,3/3,backs,spot -,3/15,shots 6,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.08
+89,Lucky Wrench,-611 127 -1775,36 15 42,near 887,Lucky Walrus,940,sees,clear,8/9,fights,spot -,2/34,shots 2,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.29
+89,Stubborn Gasket,-59 250 -1091,-47 -18 37,near 887,Lucky Wrench,887,sees,clear,5/5,fights,spot -,3/53,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.64
+89,Loud Walrus,790 186 -1560,-49 0 26,near 972,Stubborn Gasket,972,sees,clear,9/9,fights,spot -,3/57,shots 7,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,1.00
+89,Bent Anvil,-1539 123 739,52 0 25,near 470,Greasy Moose,470,blind,Terrain at 285,0/3,hunts,spot -1230 55 910,2/23,shots 1,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.13
+89,Lucky Walrus,-535 208 -2709,-1 -2 -5,near 940,Lucky Wrench,940,sees,clear,5/5,fights,spot -,3/53,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.94
+90,Greasy Moose,-1102 55 899,0 0 0,near 416,Bent Anvil,416,sees,Terrain at 42,2/3,backs,spot -,3/15,shots 8,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.08
+90,Lucky Wrench,-572 117 -1731,40 -1 43,near 828,Lucky Walrus,986,sees,clear,8/9,fights,spot -,2/34,shots 2,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.29
+90,Stubborn Gasket,-108 224 -1054,-50 -22 34,near 828,Lucky Wrench,828,sees,clear,5/5,fights,spot -,3/53,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.64
+90,Loud Walrus,741 186 -1533,-48 0 27,near 975,Stubborn Gasket,975,sees,clear,7/9,fights,spot -,3/57,shots 7,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,1.00
+90,Bent Anvil,-1491 123 767,7 0 26,near 416,Greasy Moose,416,sees,Terrain at 237,1/3,fights,spot -,2/23,shots 2,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.13
+90,Lucky Walrus,-536 207 -2713,-1 -1 -3,near 986,Lucky Wrench,986,sees,clear,5/5,fights,spot -,3/53,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.94
