@@ -41,7 +41,8 @@ IndoorLight.GIANT = {
 	doors = 373,
 }
 -- The sun stays where it is until the view has gone this far around the ring, in degrees. Then it moves to the bay there.
-local FOLLOWS = 45
+-- A hall of four bays is about 16 degrees long and the next one starts 29 degrees farther, so it never moves inside a hall.
+local FOLLOWS = 22
 -- How far the earth leans, in degrees. At noon, Roblox's sun stands straight above this latitude.
 local EARTH_LEANS = 23.5
 

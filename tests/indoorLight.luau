@@ -94,7 +94,7 @@ for slot = 1, 32 do
 end
 
 -- Going in, the sky's sun goes out first, and only then the bay's comes up. It never jumps from one place to the other.
-local north, east = Vector3.new(0, 0, 1), Vector3.new(1, 0, 0)
+local north = Vector3.new(0, 0, 1)
 local share, over = 1, nil
 local moved = false
 for _ = 1, 60 do
@@ -107,9 +107,14 @@ for _ = 1, 60 do
 	share, over = after, place
 end
 assert(moved and share == 1 and over == north, "The bay's own sun shines in the end")
-local near = Vector3.new(math.sin(math.rad(20)), 0, math.cos(math.rad(20)))
-assert(IndoorLight.moveSun(1, north, near, 1 / 60) == 1, "Two bays farther, the sun stays as it is")
-assert(IndoorLight.moveSun(1, north, east, 1 / 60) < 1, "A quarter of the ring farther, it moves along")
+-- The bays stand in 8 halls of 4, 5.25 degrees apart (models/map/giant_plan.luau). No light may change while a player walks
+-- or drives through a hall, and every hall gets the sun from its own side.
+local function around(degrees: number): Vector3
+	return Vector3.new(math.sin(math.rad(degrees)), 0, math.cos(math.rad(degrees)))
+end
+local LONG = 3 * 5.25
+assert(IndoorLight.moveSun(1, north, around(LONG), 1 / 60) == 1, "The sun moves inside a hall")
+assert(IndoorLight.moveSun(1, north, around(45 - LONG), 1 / 60) < 1, "The next hall has the sun of the one before")
 assert(IndoorLight.moveSun(1, north, nil, 1 / 60) < 1, "On the way out, it goes back to the sky")
 print("ok: the bays for mechs of 33 cubes have a sun of their own")
 
