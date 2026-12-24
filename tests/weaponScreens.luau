@@ -227,7 +227,7 @@ load("src/client/WeaponBar").start()
 load("src/client/Crosshair").start()
 local function frame()
 	for _, run in frames do
-		run()
+		run(1 / 60)
 	end
 end
 -- The names in the weapon row, as a player reads them.
