@@ -3,7 +3,9 @@
 -- builder looked like is only kept for this visit to the game. The player attribute `Testing` says whether a test drive
 -- is on, and `Trying` and `TryEndsAt` which part is tried and until when.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
 local Builder = require(script.Parent:WaitForChild("Builder"))
+local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 
 local TestDrive = {}
 
@@ -36,10 +38,30 @@ function TestDrive.start()
 	end
 end
 
--- Puts the mech back in its dock and opens the builder as it was. Returns whether it worked, and why not.
+-- The docked mech can reach this device a moment after the server's answer, and the shop hides until it has.
+local TRIES, BETWEEN = 8, 0.3
+
+-- Opens the shop at the part `id`.
+function TestDrive.showPart(id: string)
+	task.spawn(function()
+		for _ = 1, TRIES do
+			HangarMenu.open("Parts", id)
+			task.wait(BETWEEN)
+			if HangarMenu.isOpen() then
+				return
+			end
+		end
+	end)
+end
+
+-- Puts the mech back in its dock. A test drive opens the builder as it was, and a try the shop at that part. Returns
+-- whether it worked, and why not.
 function TestDrive.back(): (boolean, string?)
+	local tried = Players.LocalPlayer:GetAttribute("Trying")
 	local worked, problem = ask(ReplicatedStorage:WaitForChild("TestDrive", 10), false)
-	if worked then
+	if worked and type(tried) == "string" then
+		TestDrive.showPart(tried)
+	elseif worked then
 		Builder.open(nil, false, visit)
 		visit = nil
 	end

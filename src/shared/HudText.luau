@@ -115,6 +115,9 @@ export type Results = {
 	levelText: string,
 }
 
+-- Also under the bar of a test drive.
+HudText.TEST_ENDS = "Your test drive ends when your match starts"
+
 -- Seconds as minutes and seconds, such as 2:05.
 local function clock(seconds: number): string
 	return string.format("%d:%02d", seconds // 60, seconds % 60)
@@ -219,7 +222,7 @@ local function addQueue(lines: { Line }, state: State)
 		add(lines, "Press FIGHT to play", "Warn")
 	end
 	if state.testing then
-		add(lines, "Your test drive ends when your match starts", "Quiet")
+		add(lines, HudText.TEST_ENDS, "Quiet")
 	end
 	if state.problem then
 		add(lines, state.problem, "Bad")

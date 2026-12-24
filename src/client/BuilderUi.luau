@@ -45,6 +45,8 @@ export type Calls = {
 	archive: () -> (),
 	save: () -> (),
 	exit: () -> (),
+	-- Drives the draft in the yard.
+	test: () -> (),
 	skipTips: () -> (),
 	-- Puts the lists away, to build through the crosshair.
 	build: () -> (),
@@ -243,7 +245,9 @@ local function tool(parent: Instance, name: string, order: number): TextButton
 end
 
 local function toolWidth(name: string, key: string?, text: number, side: number): number
-	return 2 * side + TextPx.capitals(name, text) + if key then 2 * text else 0
+	-- A key of one letter takes the room of two, and a longer name, such as "Hold R3", what it needs.
+	local beside = if not key then 0 elseif #key == 1 then 2 * text else TextPx.capitals(`[{key}]`, KEY_TEXT) + text
+	return 2 * side + TextPx.capitals(name, text) + beside
 end
 
 -- Buttons side by side in `rect`, each as wide as its name needs, against the left end or the right one. Where they don't
@@ -344,8 +348,9 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	local paintButton = tool(root, "PAINT", 2)
 	local mirrorButton = tool(root, "MIRROR", 3)
 	local undoButton = tool(root, "UNDO", 4)
-	local exitButton = tool(root, "EXIT", 5)
-	local saveButton = tool(root, "SAVE", 6)
+	local testButton = tool(root, "TEST", 5)
+	local exitButton = tool(root, "EXIT", 6)
+	local saveButton = tool(root, "SAVE", 7)
 	local removeButton = tool(more.frame, "REMOVE", 1)
 	local rotateButton = tool(more.frame, "ROTATE", 2)
 	local redoButton = tool(more.frame, "REDO", 3)
@@ -380,6 +385,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	onPress(archiveButton, calls.archive)
 	onPress(saveButton, calls.save)
 	onPress(exitButton, calls.exit)
+	onPress(testButton, calls.test)
 	Ui.tint(exitButton, "Danger")
 
 	-- The Power, against the most its bracket takes, and the match clock.
@@ -876,7 +882,13 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 			named(undoButton, "UNDO", top.side),
 		}, layout.tools, top, compact, false, isUpright)
 		-- SAVE's word changes, and the longest keeps it from moving its neighbors.
+		-- A controller holds the right stick down to test, and no other button says so.
+		local testKey = if KeyNames.onPad() then `Hold {KeyNames.pad(PAD.center)}` elseif hasKeys then "T" else nil
+		-- An upright phone has no room for the triangle beside the word.
+		local test: Named =
+			{ button = testButton, name = if isUpright then "TEST" else "▶ TEST", key = testKey, side = top.side }
 		placeTools({
+			test,
 			named(exitButton, "EXIT", top.side),
 			named(saveButton, "SAVE", top.save),
 		}, layout.ends, top, compact, true, isUpright)

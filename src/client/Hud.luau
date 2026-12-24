@@ -714,8 +714,12 @@ function Hud.start()
 		if isOpening then
 			lines = {}
 		end
+		-- On a test drive the bar at the top says what is going on. See TestBar.
+		if shown.testing then
+			lines = {}
+		end
 		local isFree = ProximityPromptService.Enabled and not HangarMenu.isOpen() and not Tablet.isOpen()
-		if showsLevel and isFree and not inElevator and not isOpening then
+		if showsLevel and isFree and not inElevator and not isOpening and not shown.testing then
 			local level, share, words = HudText.level(shown.xp)
 			levelRow.show(level, share, words, shown.bank)
 			-- In a practice arena a phone has the weapons there.
