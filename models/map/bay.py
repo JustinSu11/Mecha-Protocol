@@ -115,7 +115,7 @@ class Mesh:
         # Stripes of 128 pixels go on in the next piece.
         if row == "hazard" and u0 is not None and long > 256:
             long = round(long / 128) * 128
-        u0 = self.pick.random() if u0 is None else u0
+        u0 = self.pick.random() if u0 is None else (9 - long / 2) % 256 / N if u0 == "middle" else u0
         # A lamp on the sheet is 256 pixels long, with a dark gap at its start. A short piece shows only the lit part.
         if row in ("cool", "warm") and long < 220:
             u0 = (int(u0 * 8) * 256 + 18 + u0 * 8 % 1 * (220 - long)) / N
@@ -165,8 +165,9 @@ class Mesh:
         """A slab on a wall, by its lower left corner."""
         self.slab((x + wide / 2, y + high / 2, z), (1, 0, 0), (0, 1, 0), wide, high, thick, **more)
 
-    def block(self, middle, size, rows="plain white", bevel=0.6, turn=None, scale=1.0, skip=""):
-        """A chamfered box. `rows` is one row, or a dict with rows for its sides: front, back, left, right, top, bottom."""
+    def block(self, middle, size, rows="plain white", bevel=0.6, turn=None, scale=1.0, skip="", lamps=None):
+        """A chamfered box. `rows` is one row, or a dict with rows for its sides: front, back, left, right, top, bottom. With `lamps`
+        "middle", the gap between two lamps is in the middle of its side."""
         x, y, z = (s / 2 for s in size)
         m = turn or (lambda v: v)
         sides = {
@@ -184,7 +185,7 @@ class Mesh:
                 continue
             c = lambda s, t: add(middle, m(add(add(tuple(o * far for o in out), right, s * (wide / 2 - b)), up, t * (high / 2 - b))))
             long = wide < high * 0.75 and not look(side).startswith("plain")
-            uv = self.row_uv(look(side), high if long else wide, wide if long else high, scale)
+            uv = self.row_uv(look(side), high if long else wide, wide if long else high, scale, lamps if look(side) in ("cool", "warm") else None)
             uv = [uv[3], uv[0], uv[1], uv[2]] if long else uv
             self.face([c(-1, -1), c(1, -1), c(1, 1), c(-1, 1)], uv, [m(out)] * 4)
         # Twelve chamfers and eight corners.
@@ -214,7 +215,7 @@ class Mesh:
         the end that `along` points to, and `rows` the row of each of its edges."""
         n = len(profile)
         at = lambda p, d: add(add(add(start, side, p[0]), up, p[1]), along, d)
-        u0 = self.pick.random() if u0 is None else u0
+        u0 = self.pick.random() if u0 is None else (9 - long / 2) % 256 / N if u0 == "middle" else u0
         for i in range(n):
             j = (i + 1) % n
             if not rows[i]:
