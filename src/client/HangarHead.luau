@@ -205,4 +205,10 @@ function HangarHead.tip(gui: ScreenGui): Tip
 	}
 end
 
+-- Where the next card at the right starts, below what this file shows there, in pixels from the top of `gui`.
+function HangarHead.below(gui: ScreenGui): number
+	local screen = TvScale.size(gui)
+	return EdgeColumn.topRight(screen.X, screen.Y)
+end
+
 return HangarHead
