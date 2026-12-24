@@ -762,7 +762,14 @@ function Hud.start()
 		if isSaid and #lines > 0 then
 			table.remove(lines, 1)
 		end
-		local isFree = ProximityPromptService.Enabled and not HangarMenu.isOpen() and not Tablet.isOpen()
+		-- The band takes the place of the results lines, and of the plates below.
+		local results = HudText.results(shown)
+		resultsBand.show(results, shown, screen, coversResults)
+		local hasCard = resultsBand.frame.Visible
+		local isFree = not hasCard
+			and ProximityPromptService.Enabled
+			and not HangarMenu.isOpen()
+			and not Tablet.isOpen()
 		local isThere = showsLevel and isFree and not inElevator and not isOpening and not shown.testing
 		if HudText.showsProgress(player:GetAttribute("XP") ~= nil, isThere) then
 			local level, share, words = HudText.level(shown.xp)
@@ -793,10 +800,6 @@ function Hud.start()
 			end
 			lines = kept
 		end
-		-- The band takes the place of the results lines.
-		local results = HudText.results(shown)
-		resultsBand.show(results, shown, screen, coversResults)
-		local hasCard = resultsBand.frame.Visible
 		-- The squads' scores show during the player's own fight, above the plate.
 		local ownScore: Scoreboard.Squad? = nil
 		if hasPanel and ownSquad then
