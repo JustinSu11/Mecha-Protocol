@@ -44,7 +44,7 @@ local function slabs(): { Slab }
 	return list
 end
 
--- What clock and latitude let the sun shine from `way`. Only the engine knows, so it tries them all. Nothing is drawn meanwhile.
+-- Which clock and latitude let the sun shine from `way`. Only the engine knows, so it tries them all. Nothing is drawn meanwhile.
 local function hourOf(way: Vector3): (number, number)
 	local clock, latitude = Lighting.ClockTime, Lighting.GeographicLatitude
 	local best, hour, tilt = -math.huge, 9, 0
@@ -113,7 +113,7 @@ function FilmPeak.new(isLight: boolean, suns: { Vector3 }): Peak
 			terrain:FillBlock(
 				frame * CF(slab.x, slab.y, slab.z) * lean * CF(0, -slab.size.Y / 2, 0),
 				slab.size,
-				Enum.Material.Rock
+				Enum.Material.Basalt
 			)
 		end
 
@@ -128,7 +128,8 @@ function FilmPeak.new(isLight: boolean, suns: { Vector3 }): Peak
 		for index = 1, if #kinds > 0 then SCRAP // (if isLight then 2 else 1) else 0 do
 			local piece = kinds[random:NextInteger(1, #kinds)]:Clone()
 			if piece:IsA("BasePart") then
-				local a = index * 2.4
+				-- All around, but not in front, where the cameras look from below.
+				local a = math.pi + (index / SCRAP * 2 - 1) * 2.2
 				local far = random:NextNumber(70, 92)
 				piece.Anchored = true
 				piece.CanCollide, piece.CanQuery, piece.CanTouch = false, false, false

@@ -31,6 +31,7 @@ local action: { [string]: string } = {
 	shock = TEST .. "shock.png",
 	beam = TEST .. "beam.png",
 	star = TEST .. "stars4.png",
+	meteor = TEST .. "meteor.png",
 }
 
 return {
