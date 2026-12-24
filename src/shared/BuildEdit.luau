@@ -160,6 +160,9 @@ end
 -- middle of the grid, 1 the middle of the cell to the right of it, 2 the side of that cell.
 local HALF = MechLayout.CELL / 2
 
+-- The side of a block that faces the ground, see `BuildRules.FACES`.
+local UNDER = assert(table.find(BuildRules.FACES, "Bottom"), "Blocks need a side that faces the ground")
+
 -- The same direction on the other side of the mirror.
 local function mirrored(v: MechLayout.Vec): MechLayout.Vec
 	return { x = -v.x, y = v.y, z = v.z }
@@ -173,6 +176,8 @@ end
 local function dot(a: MechLayout.Vec, b: MechLayout.Vec): number
 	return a.x * b.x + a.y * b.y + a.z * b.z
 end
+
+local PAST_EDGE = "That is past the edge of the building space"
 
 -- What the player points at with `point` on part `index`, on the side whose outward direction is `normal`: the cell next
 -- to that side, like a new cube in Robocraft. A thin part such as a ram plate fills only part of
@@ -208,9 +213,51 @@ function BuildEdit.targetAt(
 	end
 	local limit = BuildRules.MAX_CELL
 	if math.abs(cell.x) > limit or math.abs(cell.y) > limit or math.abs(cell.z) > limit then
-		return nil, "That is past the edge of the building space"
+		return nil, PAST_EDGE
 	end
 	return { cell = cell, face = face, point = point }, nil
+end
+
+-- What a click there aims part `id` at. A part that only goes underneath, such as a track or a two-legged leg, goes under
+-- the blocks that are pointed at, from whichever side: nobody can point at the underside of a mech that lies on the floor.
+function BuildEdit.aimAt(
+	build: BuildRules.Build,
+	id: string,
+	index: number,
+	point: MechLayout.Vec,
+	normal: MechLayout.Vec
+): (Aim?, string?)
+	local aim, why = BuildEdit.targetAt(build, index, point, normal)
+	if not aim or MechLayout.goesOn(id, aim.face) or not MechLayout.goesOn(id, UNDER) then
+		return aim, why
+	end
+	if not MechLayout.holds(build[index].id) then
+		return aim, nil
+	end
+	local _, taken = MechLayout.cells(build)
+	local out = MechLayout.faceOut(aim.face)
+	local cell = { x = aim.cell.x - out.x, y = aim.cell.y - out.y, z = aim.cell.z - out.z }
+	local middle = MechLayout.cellMiddle(cell)
+	-- Down through the blocks that stand on each other, to the lowest one.
+	local below: number? = index
+	while below and MechLayout.holds(build[below].id) do
+		cell = { x = cell.x, y = cell.y - 1, z = cell.z }
+		below = taken[MechLayout.cellKey(cell)]
+	end
+	if math.abs(cell.y) > BuildRules.MAX_CELL then
+		return nil, PAST_EDGE
+	end
+	return {
+		cell = cell,
+		face = UNDER,
+		-- Where along the block it was pointed at still counts, but not that it was on its front or its left.
+		point = {
+			x = if out.x == 0 then point.x else middle.x,
+			y = MechLayout.cellMiddle(cell).y + MechLayout.CELL / 2,
+			z = if out.z == 0 then point.z else middle.z,
+		},
+	},
+		nil
 end
 
 -- How much closer the middle of a block counts than anything else on it, in studs. So pointing anywhere near the middle

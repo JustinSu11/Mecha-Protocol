@@ -281,6 +281,9 @@ local function open(
 	local pointer: Vector2? = nil
 	-- What the picked part would go on, and what adding it there would do.
 	local target: BuildEdit.Aim? = nil
+	-- What the crosshair or the pointer is on right after a click added a part. Another one hardly ever fits there, and a red
+	-- copy would look as if the click had failed. So nothing shows until the player points elsewhere or clicks again.
+	local justAdded, quiet = false, nil :: BuildEdit.Aim?
 	local steps: { BuildEdit.Step } = {}
 	-- Why nothing can go where the player points, when there is no spot to show it on.
 	local noRoom: string? = nil
@@ -392,9 +395,17 @@ local function open(
 
 	-- Shows the part about to be added, or outlines the part a click would change.
 	local function showTarget()
+		if justAdded then
+			justAdded, quiet = false, target
+		end
 		local id = picked
+		local held = if tool == "Build" and id then Parts.list[id] else nil
+		stage.leaveRoom(if held and held.kind == "Movement" and not held.hover then held.size[2] else 0)
 		if tool == "Build" and id and target then
 			steps = BuildEdit.plan(build, spots, id, target, turn, mirror and not ready, owned, mirrorLine)
+			if sameAim(quiet, target) and steps[1] and steps[1].blocked then
+				steps = {}
+			end
 			local ghosts: { BuilderStage.Ghost } = {}
 			for _, step in steps do
 				table.insert(ghosts, { spot = step.spot, ok = step.blocked == nil })
@@ -436,7 +447,7 @@ local function open(
 		target, noRoom = nil, nil
 		if hit and tool == "Build" and picked and hit.index then
 			-- Like a cube in Robocraft, the part goes in the cell next to the side that is pointed at.
-			target, noRoom = BuildEdit.targetAt(build, hit.index, hit.point, hit.normal)
+			target, noRoom = BuildEdit.aimAt(build, picked, hit.index, hit.point, hit.normal)
 		end
 		if ready and not (at and isCovered(at)) then
 			target, noRoom = ready, nil
@@ -710,6 +721,7 @@ local function open(
 			table.insert(placed, planned.spot.position)
 		end
 		swept = placed
+		justAdded = true
 		change(BuildEdit.commit(build, id, steps))
 		GameSounds.play("Place")
 	end
@@ -717,6 +729,7 @@ local function open(
 	-- The main click or tap.
 	local function act(at: Vector2, touch: boolean)
 		byTouch = touch
+		quiet = nil
 		point(at)
 		if tool == "Remove" then
 			if hovered then
@@ -751,6 +764,7 @@ local function open(
 				if isNew and Inventory.count(changed, picked) >= BuildRules.have(owned, picked) then
 					picked = nil
 				end
+				justAdded = not touch
 				change(changed)
 				GameSounds.play("Place")
 			end

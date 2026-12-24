@@ -38,6 +38,11 @@ local services: { [string]: any } = {
 }
 local siblings: { [string]: any } = {
 	BotBrain = require("../src/server/BotBrain"),
+	-- Nothing is in the way in this test.
+	ArenaWays = {
+		toward = function() end,
+		forget = function() end,
+	},
 	Detour = {
 		needed = function()
 			return false

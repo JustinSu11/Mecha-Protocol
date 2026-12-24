@@ -830,6 +830,7 @@ local Bots = luau.load(fs.readFile("src/server/Bots.luau"), {
 		script = {
 			Parent = {
 				BotBrain = require("../src/server/BotBrain"),
+				ArenaWays = { toward = never, forget = never },
 				Detour = { needed = never },
 				Remotes = { Fire = {} },
 				-- No circle closes here.

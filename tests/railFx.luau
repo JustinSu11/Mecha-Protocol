@@ -27,6 +27,10 @@ for index, grade in GRADES do
 	assert(look.arcsLight < look.arcs or look.arcs == 1, `{id}: a phone draws as much as a PC`)
 	-- The old line of every gun was 1 stud wide, next to a mech of about 100.
 	assert(look.wide >= 3, `{id}: its beam is as thin as the shot of any other gun`)
+	-- On 2026-12-24 the beam was pale in front of the bright sky.
+	for channel = 1, 3 do
+		assert(look.dark[channel] <= look.color[channel] / 2, `{id}: its beam has no dark edge`)
+	end
 	if index >= 7 then
 		local set = assert(Sets.of[id], `{id} is in no set`)
 		assert(table.concat(look.color, ",") == table.concat(set.color, ","), `{id}: its shot isn't in its set's color`)

@@ -1,11 +1,14 @@
--- Checks every effect in `Shared.Vfx` against the eight layers of AGENTS.md, the phone budget and the game's colors,
--- and that every gun's shot gets the effect that fits what it does.
+-- Checks every effect in `Shared.Vfx` and `Shared.ShotFx` against the eight layers of AGENTS.md, the phone budget and the
+-- game's colors, that every gun shoots and hits in a way that fits what it does, and that its shot and its hit fit
+-- together.
 local fs = require("@lune/fs")
 local roblox = require("@lune/roblox")
 local Bubble = require("../src/shared/Bubble")
 local Damage = require("../src/shared/Damage")
 local Parts = require("../src/shared/Parts")
-local RailFx = require("../src/shared/RailFx")
+local FxImages = require("../src/shared/FxImages")
+local Sets = require("../src/shared/Sets")
+local ShotFx = require("../src/shared/ShotFx")
 local Vfx = require("../src/shared/Vfx")
 
 local KINDS = { Ball = true, Puffs = true, Ring = true, Line = true, Light = true }
@@ -23,12 +26,14 @@ local function apart(a: { number }, b: { number }): number
 end
 
 local function check(name: string, effect: Vfx.Effect)
-	local byNumber: { [number]: Vfx.Layer } = {}
-	local last = 0
+	-- A layer can have several parts, such as the flash of a blast and the streak of light through it.
+	local byNumber: { [number]: { Vfx.Layer } } = {}
+	local last = 1
 	for _, layer in effect.layers do
-		assert(layer.layer > last and layer.layer <= 8, `{name}: its layers are in order, 1 to 8, each once`)
+		assert(layer.layer >= last and layer.layer <= 8, `{name}: its layers are in order, 1 to 8`)
 		last = layer.layer
-		byNumber[layer.layer] = layer
+		byNumber[layer.layer] = byNumber[layer.layer] or {}
+		table.insert(byNumber[layer.layer], layer)
 		assert(KINDS[layer.kind], `{name}: layer {layer.layer} is of no known kind`)
 		assert(layer.at >= 0 and layer.lasts > 0, `{name}: layer {layer.layer} never shows`)
 		assert(#layer.color == 3, `{name}: layer {layer.layer} has no color`)
@@ -51,8 +56,11 @@ local function check(name: string, effect: Vfx.Effect)
 			assert(reason and #reason >= 20, `{name}: it has no {what}, and doesn't say why`)
 		end
 	end
-	local core, body, dark, tail, glow = byNumber[1], byNumber[2], byNumber[3], byNumber[7], byNumber[8]
-	assert(core and body and dark and tail, `{name}: every effect has a core, a body, a dark copy and a tail`)
+	assert(
+		byNumber[1] and byNumber[2] and byNumber[3] and byNumber[7],
+		`{name}: it needs a core, body, dark copy and tail`
+	)
+	local core, body, tail = byNumber[1][1], byNumber[2][1], byNumber[7][#byNumber[7]]
 	-- The core comes first and goes first, and the tail goes last, so the effect fades instead of popping off.
 	for _, layer in effect.layers do
 		assert(core.at <= layer.at and ends(core) <= ends(layer), `{name}: its core outlasts layer {layer.layer}`)
@@ -60,45 +68,62 @@ local function check(name: string, effect: Vfx.Effect)
 	end
 	assert(tail.at >= ends(core), `{name}: its tail starts before the core is gone`)
 	assert(ends(tail) == Vfx.length(effect))
-	assert(brightness(dark.color) < brightness(body.color) / 2, `{name}: its dark copy isn't darker than its body`)
+	for _, dark in byNumber[3] do
+		assert(brightness(dark.color) < brightness(body.color) / 2, `{name}: its dark copy isn't darker than its body`)
+	end
 	assert(core.light, `{name}: nothing of it is left on a phone`)
-	if glow then
+	for _, glow in byNumber[8] or {} do
 		assert(glow.kind == "Light" and glow.at == core.at, `{name}: its light isn't timed to its core`)
 		assert(glow.to <= 60, `{name}: Roblox lights reach 60 studs`)
 	end
 	assert(Vfx.puffs(effect, false) <= Vfx.MOST_PUFFS, `{name}: too many particles`)
 	assert(Vfx.puffs(effect, true) <= Vfx.MOST_LIGHT_PUFFS, `{name}: too many particles for a phone`)
 	-- One that plays many times a second has no light, because many of them show at once.
-	assert(not (effect.often and glow and name ~= "Mend"), `{name}: a light for every shot`)
+	assert(not (effect.often and byNumber[8] and name ~= "Mend"), `{name}: a light for every shot`)
 end
 local count = 0
-for name, effect in Vfx.effects do
-	count += 1
-	check(name, effect)
+for _, list in { Vfx.effects, ShotFx.muzzles, ShotFx.hits } do
+	for name, effect in list do
+		count += 1
+		check(name, effect)
+	end
 end
-for id, look in RailFx.looks do
-	check(`the burst of {id}`, look.burst)
+assert(count == 23, "An effect was added or removed: update this test and docs/DESIGN.md")
+
+-- Justin wants bright skies (2026-12-24). A picture that only adds light turns white in front of a cloud, so every one
+-- mostly covers what is behind it.
+for name, picture in Vfx.pictures do
+	assert(picture.glow <= 0.5, `{name} disappears in front of a bright sky`)
 end
+
+-- A picture that isn't in Roblox shows nothing at all.
+for name, picture in Vfx.pictures do
+	for _, sheet in picture.sheets do
+		assert(FxImages[sheet], `The picture {sheet} of {name} isn't uploaded`)
+	end
+end
+assert(FxImages.Ring, "The ring of dust isn't uploaded")
+
 -- With a shared limit, four jammed mechs each went dark for up to 1.25 seconds.
 assert(not Vfx.effects.Jammed.often, "Every jammed mech shows its arcs, however many there are")
-assert(count == 13, "An effect was added or removed: update this test and docs/DESIGN.md")
 
--- Every gun in the game gets an effect that fits what it does.
-local function ring(name: string): Vfx.Layer
-	for _, layer in Vfx.effects[name].layers do
-		if layer.kind == "Ring" then
+local function find(effect: Vfx.Effect, kind: Vfx.Kind): Vfx.Layer
+	for _, layer in effect.layers do
+		if layer.kind == kind then
 			return layer
 		end
 	end
-	error(`{name} has no ring`)
+	error(`It has no {kind}`)
 end
+local emp = find(Vfx.effects.Emp, "Ring")
 -- A small mech's dust spreads as far as a big one's.
-assert(ring("Wreck").fixed and ring("Wreck").to == 2 * 130, "The dust of a wreck always ends 130 studs out")
+local wreck = find(ShotFx.hits.Wreck, "Ring")
+assert(wreck.fixed and wreck.to == 2 * 130, "The dust of a wreck always ends 130 studs out")
 -- A ring that shows a reach grows with the effect.
-assert(not ring("Burst").fixed and not ring("Emp").fixed)
+assert(not find(ShotFx.hits.Burst, "Ring").fixed and not emp.fixed)
 for _, layer in Vfx.effects.Emp.layers do
 	if layer.layer == 2 or layer.layer == 3 then
-		local isTimed = layer.at == ring("Emp").at and layer.lasts == ring("Emp").lasts
+		local isTimed = layer.at == emp.at and layer.lasts == emp.lasts
 		assert(isTimed, "The shell of an EMP and its ring arrive together")
 	end
 end
@@ -120,52 +145,130 @@ for _, layer in Vfx.effects.BlinkOut.layers do
 	end
 end
 
+-- Every gun in the game fires, flies and hits in a way that fits what it does.
+local function has(effect: Vfx.Effect, puff: string): boolean
+	for _, layer in effect.layers do
+		if layer.puff == puff then
+			return true
+		end
+	end
+	return false
+end
+local HITS = {
+	Cannon = "Slug",
+	MachineGun = "Hit",
+	Scattergun = "Hit",
+	Seeker = "Hit",
+	Drone = "Hit",
+	Flak = "Hit",
+	Railgun = "Rail",
+	Missile = "Missile",
+	Fist = "Punch",
+	Launcher = "Burst",
+	Mortar = "Burst",
+}
 local guns = 0
 for id, part in Parts.list do
-	local gun, ability = part.gun, part.ability
-	if gun then
+	local gun, ability, kind = part.gun, part.ability, Parts.jobs[id]
+	if gun and gun.mend then
+		assert(not ShotFx.of(id, nil) and not ShotFx.hit(id, false), `{id}: a repair beam has its own look`)
+	elseif gun then
 		guns += 1
-		local onSurface, scale = Vfx.hit(gun, false)
-		local inAir, airScale = Vfx.hit(gun, true)
-		assert(onSurface == nil or Vfx.effects[onSurface], `{id}: no such effect`)
-		assert(inAir == nil or Vfx.effects[inAir], `{id}: no such effect`)
-		if gun.mend then
-			assert(not onSurface and not inAir, `{id}: a repair beam shows no hit`)
-		elseif gun.splash then
+		local look = assert(ShotFx.of(id, nil), `{id}: its shots look like nothing`)
+		local onSurface, scale = ShotFx.hit(id, false)
+		local inAir, airScale = ShotFx.hit(id, true)
+		assert(onSurface == HITS[kind], `{id}: a {kind} hits like a {onSurface}`)
+		assert(look.hits[onSurface] and scale >= 0.5 and scale <= 2, `{id}: no such effect`)
+		if gun.splash then
 			-- The ring ends exactly where the damage does.
-			assert(onSurface == "Burst" and math.abs(ring("Burst").to * scale - 2 * gun.splash) < 0.01, id)
-			assert(inAir == "AirBurst" and airScale > 0, `{id}: a shell bursts in the air too`)
-		elseif gun.flak then
-			-- A short practice zone can end a shot in the air, so only the server knows whether it went off.
-			assert(onSurface == "Hit" and inAir == nil, `{id}: flak that found nobody bursts`)
-			for _, isClear in { true, false } do
-				assert(Vfx.hit(gun, isClear, true) == "AirBurst", `{id}: flak next to a mech in the air bursts`)
-			end
+			local ring = find(look.hits.Burst, "Ring")
+			assert(math.abs(ring.to * scale - 2 * gun.splash) < 0.01, `{id}: its ring isn't as wide as its damage`)
+			assert(inAir == "AirBurst" and look.hits.AirBurst and airScale > 0, `{id}: a shell bursts in the air too`)
 		else
-			assert(onSurface and not inAir, `{id}: a shot shows where it lands, and nowhere else`)
-			local isHeavy = gun.punch or (gun.cooldown >= 1 and not gun.pellets)
-			assert((onSurface == "Slug") == isHeavy, `{id}: a slow, hard shot hits heavier than a fast one`)
-			assert(scale >= 1 and scale <= 1.6, id)
+			-- A short practice zone can end a flak shell in the air, so only the server knows whether it went off.
+			assert(not inAir, `{id}: a shot shows where it lands, and nowhere else`)
 		end
-		local flash = Vfx.muzzle(gun)
-		assert(flash >= 0.7 and flash <= 3, `{id}: its flash at the barrel is out of range`)
+		if gun.flak then
+			for _, isClear in { true, false } do
+				local name, size = ShotFx.hit(id, isClear, true)
+				assert(name == "AirBurst" and look.hits.AirBurst, `{id}: flak next to a mech in the air bursts`)
+				assert(math.abs(size * 60 - gun.flak) < 0.01, `{id}: its cloud isn't as big as its damage`)
+			end
+		end
+		-- A fist has no barrel. A railgun has a beam, and a missile or a lobbed shell has a body that flies.
+		assert((look.muzzle == nil) == (gun.punch == true), `{id}: a gun flashes, a fist doesn't`)
+		local hasBody = gun.fly or gun.lob or gun.punch or kind == "Railgun"
+		assert((look.bolt == nil) == (hasBody ~= nil and hasBody ~= false), `{id}: its shot can't be seen, or twice`)
+		-- Justin on 2026-12-22: a railgun is energy, "less explosiony".
+		if kind == "Railgun" then
+			assert(has(look.hits.Rail, "Arc") and not has(look.hits.Rail, "Blaze"), `{id}: it hits like a bomb`)
+		end
+		-- Grades 1 to 6 burn like fire, and only the higher ones have a color of their own (Justin, 2026-12-23). A player can
+		-- pick another one for any part (Justin, 2026-12-22).
+		if part.grade <= 6 then
+			local r, g, b = table.unpack(look.glow)
+			assert(r > g and g > b, `{id}: a plain gun has a special effect`)
+		else
+			local set = Sets.of[id].color
+			local tallest, most = 1, 1
+			for i = 2, 3 do
+				tallest = if set[i] > set[tallest] then i else tallest
+				most = if look.glow[i] > look.glow[most] then i else most
+			end
+			assert(look.glow[most] == look.glow[tallest], `{id}: it isn't in the color of its set`)
+		end
+		local green = assert(ShotFx.of(id, 10))
+		assert(green.glow[2] > green.glow[1] and green.glow[2] > green.glow[3], `{id}: Toxic isn't green`)
+		for _, colored in { look, green } do
+			if colored.muzzle then
+				check(`the muzzle of {id}`, colored.muzzle)
+			end
+			for name, effect in colored.hits do
+				check(`{name} of {id}`, effect)
+			end
+		end
 	end
 	if ability and ability.name == "Emp" then
-		local reach = ring("Emp").to * ability.far / 200
+		local reach = emp.to * ability.far / 200
 		assert(math.abs(reach - 2 * ability.far) < 0.01, `{id}: the ring of its EMP ends where its reach does`)
 	end
 end
 assert(guns > 100, "The guns are gone")
 local junk = Parts.list
-assert(select(2, Vfx.hit(junk.JunkRailgun.gun, false)) > select(2, Vfx.hit(junk.JunkCannon.gun, false)))
-assert(Vfx.muzzle(junk.JunkRailgun.gun) > Vfx.muzzle(junk.JunkCannon.gun))
-assert(Vfx.muzzle(junk.JunkCannon.gun) > Vfx.muzzle(junk.JunkMachineGun.gun))
-assert(Vfx.hit(junk.JunkFist.gun, false) == "Slug" and Vfx.hit(junk.JunkFist.gun, true) == nil)
+-- The core of a hit grows with what the shot does.
+local function core(id: string): number
+	local name, scale = ShotFx.hit(id, false)
+	return (ShotFx.of(id, nil) :: ShotFx.Look).hits[name :: string].layers[1].to * scale
+end
+assert(core("JunkMachineGun") < core("JunkFist") and core("JunkFist") < core("JunkCannon"))
+assert(core("JunkCannon") < core("JunkRailgun") and core("JunkCannon") < core("GodCannon"))
+
+-- A hit shows when the head of the shot gets there, never before. The server has dealt the damage by then, so it may
+-- only be a moment.
+for kind, bolt in ShotFx.bolts do
+	for _, distance in { 1, 30, 200, 700, 2500, 5000 } do
+		local flight = ShotFx.flight(`Junk{kind}`, distance)
+		assert(flight >= 0 and flight <= 0.1, `{kind}: its hit at {distance} studs comes {flight} seconds late`)
+		assert(
+			math.abs(ShotFx.fly(bolt, distance, flight) - distance) < 0.01,
+			`{kind}: it hits before its shot is there`
+		)
+		local before = 0
+		for step = 0, 60 do
+			local head, tail = ShotFx.fly(bolt, distance, step / 60)
+			assert(tail >= 0 and tail <= head and head <= distance and head >= before, `{kind}: its shot jumps`)
+			before = head
+		end
+		assert(select(2, ShotFx.fly(bolt, distance, 1)) == distance, `{kind}: its shot never ends`)
+		assert(select(2, ShotFx.fly(bolt, distance, 0)) < distance, `{kind}: its shot never shows`)
+	end
+end
+assert(ShotFx.flight("JunkMissile", 500) == 0 and ShotFx.flight("JunkRailgun", 500) == 0)
 
 -- A kick with a plain foot is the usual clash. Harder ones throw more sparks, up to a point.
 local _, kick = Damage.clash(junk.JunkLeg, junk.JunkFrame, 60, 0, 1, 1)
-assert(math.abs(Vfx.clash(kick) - 1) < 0.01, `A kick deals {kick}`)
-assert(Vfx.clash(5) < 1 and Vfx.clash(300) > 1.5 and Vfx.clash(1e4) == 2)
+assert(math.abs(ShotFx.clash(kick) - 1) < 0.01, `A kick deals {kick}`)
+assert(ShotFx.clash(5) < 1 and ShotFx.clash(300) > 1.5 and ShotFx.clash(1e4) == 2)
 
 -- A shield ripples on its bubble, between the shooter and the part that was hit.
 local Vector3 = roblox.Vector3
@@ -216,7 +319,9 @@ for _, radius in { 12, 50, 110 } do
 end
 
 -- Justin ruled out camera shake. No effect here may move the view.
-for _, file in { "Bursts", "Hits", "AbilityEffects", "Menders", "Shells", "Missiles", "Turrets", "GradeEffects" } do
+for _, file in
+	{ "Bursts", "Hits", "AbilityEffects", "Menders", "Shells", "Missiles", "Tracers", "Turrets", "GradeEffects" }
+do
 	local source = fs.readFile(`src/client/{file}.luau`)
 	local movesView = string.find(source, "CameraShake", 1, true) or string.find(source, "[Cc]amera%.CFrame%s*[%+%*]?=")
 	assert(not movesView, `{file} moves or shakes the view`)
