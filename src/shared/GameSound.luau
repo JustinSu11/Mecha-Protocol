@@ -59,6 +59,7 @@ local REACH: { [string]: Reach } = {
 	Hit = { farthest = 1000, most = 8 },
 	HeavyHit = { farthest = 1500, most = 4 },
 	CannonHit = { farthest = 2000, most = 4 },
+	CannonGround = { farthest = 2000, most = 4 },
 	RailgunHit = { farthest = 2000, most = 4 },
 	Blade = { farthest = 600, most = 3, gap = 0.1 },
 	Ram = { farthest = 1000, most = 3, gap = 0.2 },
@@ -183,7 +184,7 @@ for id, part in Parts.list do
 end
 -- The tail is the machine gun's own echo, and whoever hears a cannon fire also hears it hit.
 REACH.MachineGunTail.farthest = REACH.MachineGun.farthest
-REACH.CannonHit.farthest = REACH.Cannon.farthest
+REACH.CannonHit.farthest, REACH.CannonGround.farthest = REACH.Cannon.farthest, REACH.Cannon.farthest
 
 GameSound.list = {} :: { [string]: Sound }
 for name, reach in REACH do
@@ -235,10 +236,25 @@ local LANDS: { [string]: string } = {
 -- A fast machine gun fires every 0.15 seconds, so after this many without a shot it has stopped. The slow ones stop
 -- after every shot. The file of `MachineGunTail` starts this late in the last shot's echo.
 GameSound.STOPPED = 0.22
+-- Four machine guns on a mech take turns and fire 27 times a second, which blurs into an echo. So one shot of a mech is
+-- heard at most this often, in seconds, and it is louder for the shots in between.
+GameSound.TOGETHER = 0.06
+local LOUDEST_TOGETHER = 1.4
+
+-- How loud a shot is that stands for itself and the `missed` ones before it.
+function GameSound.together(missed: number): number
+	return math.min(math.sqrt(1 + missed), LOUDEST_TOGETHER)
+end
 
 -- The sound of its shot on armor.
 function GameSound.armor(id: string): string
 	return LANDS[Parts.jobs[id] or ""] or "Hit"
+end
+
+-- The sound of its shot on something that isn't a mech, such as a wreck. Only a cannon's shell is heard there. Justin on
+-- 2026-12-24: "if it hits metal than B if it hits terrain then A".
+function GameSound.scenery(id: string, isTerrain: boolean): string?
+	return if Parts.jobs[id] ~= "Cannon" then nil elseif isTerrain then "CannonGround" else "CannonHit"
 end
 
 -- The sound of its shell going off. `inAir` is for flak next to a mech that flies.

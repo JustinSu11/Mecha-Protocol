@@ -104,6 +104,12 @@ for _, name in { "Railgun", "MachineGun", "Emp", "Hit", "Blade", "Drone" } do
 	assert(down < 1 and down > 0.5 and over > 0 and over <= 1, `{name} drowns in its voice`)
 end
 
+-- Justin on 2026-12-24, on a cannon's shell: "if it hits metal than B if it hits terrain then A".
+assert(GameSound.armor("JunkCannon") == "CannonHit" and GameSound.scenery("JunkCannon", false) == "CannonHit")
+assert(GameSound.scenery("JunkCannon", true) == "CannonGround")
+assert(GameSound.scenery("JunkMachineGun", true) == nil and GameSound.scenery("JunkRailgun", false) == nil)
+assert(list.CannonGround.farthest == list.Cannon.farthest, "Whoever hears a cannon fire also hears it land")
+
 -- Every sound that the client asks for by name exists, and every sound is asked for somewhere.
 local sources = fs.readFile("src/shared/GameSound.luau")
 for _, file in fs.readDir("src/client") do
@@ -292,6 +298,17 @@ sounds.stop("CrateRattle")
 wait(0.1)
 assert(#heard == 0)
 
+-- A railgun's hit has no file of its own yet, so it sounds like a bullet's.
+local waiting = table.clone(GameSound)
+waiting.list = table.clone(list)
+waiting.list.Hit = table.clone(list.Hit)
+waiting.list.Hit.takes = { { asset = 1, volume = 1 } }
+waiting.list.RailgunHit = table.clone(list.RailgunHit)
+waiting.list.RailgunHit.takes = { { asset = 0, volume = 1 } }
+sounds = client(waiting)
+sounds.hit({}, near, 50, "JunkRailgun")
+assert(#heard == 1 and heard[1].name == "Hit", "A railgun's hit is silent until it has a file")
+
 -- With every file there. Each has a number of its own.
 local full = table.clone(GameSound)
 full.list = table.clone(list)
@@ -316,6 +333,7 @@ assert(fire({ gun = gun("JunkRepairBeam") }) == 0 and fire({ gun = gun("JunkFist
 local rivet = gun("JunkMachineGun")
 fire({ gun = rivet })
 local first = heard[1].id
+wait(0.15)
 fire({ gun = rivet })
 assert(heard[1].id ~= first, "The same recording twice in a row")
 -- Out of hearing, nothing plays.
@@ -357,6 +375,33 @@ assert(fire({ gun = rail }, { gun = gun("JunkCannon") }) == 2)
 wait(1)
 assert(#rolls() == 0, "Only a machine gun has that")
 
+-- Four machine guns on a mech fire 27 times a second. They are heard as one fast gun, not as an echo, and are louder than
+-- one gun alone. Another mech's gun counts for itself.
+local four = {}
+for index = 1, 4 do
+	four[index] = gun("JunkMachineGun", near, mech)
+end
+local loud, times = 0, 0
+for shot = 0, 26 do
+	times += fire({ gun = four[shot % 4 + 1] })
+	loud = if heard[1] then heard[1].volume else loud
+	wait(1 / 27)
+end
+local alone = list.MachineGun.takes[1].volume
+assert(times >= 9 and times <= 17, `{times} shots in a second`)
+assert(loud > 1.2 * alone and loud < 1.5 * alone, "Four guns are as loud as one, or far too loud")
+wait(0.1)
+fire({ gun = four[1] }, { gun = gun("JunkMachineGun", near, enemy) })
+assert(#heard == 2 and heard[2].volume == alone, "One mech's gun silences another's")
+wait(1)
+table.clear(heard)
+for _ = 1, 6 do
+	fire({ gun = left })
+	assert(#heard == 1 and heard[1].volume == alone, "A gun that fires alone loses a shot")
+	wait(0.15)
+end
+wait(1)
+
 -- A gun of a high set has its voice on top, and a fast one only now and then.
 local special: string? = nil
 for id in Sets.of do
@@ -367,6 +412,7 @@ end
 assert(special, "No set has a machine gun")
 local loudest = gun(special)
 assert(fire({ gun = loudest }) == 2 and heard[1].volume < list.MachineGun.takes[1].volume)
+wait(0.15)
 assert(
 	fire({ gun = loudest }) == 1 and heard[1].volume == list.MachineGun.takes[1].volume,
 	"It is quieter without its voice"

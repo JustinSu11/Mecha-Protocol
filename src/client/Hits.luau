@@ -51,7 +51,7 @@ local function hasOwn(id: string, grade: number): boolean
 end
 
 -- What a shot sounds like on whatever it hit, which is what it shows there. A shell that bursts is already heard, and
--- plain ground stays silent.
+-- the ground stays silent under all but a cannon's shell.
 local function hear(
 	shot: Barrel.Shot,
 	stats: Parts.Gun,
@@ -66,10 +66,17 @@ local function hear(
 		return
 	end
 	local mech = mechOf(block)
-	if not gun or not mech or mech == gun.Parent or stats.mend then
+	if not gun or mech == gun.Parent or stats.mend then
 		return
 	end
 	local damage = Recoil.shotDamage(stats)
+	if not mech then
+		local scenery = GameSound.scenery(gun.Name, block:IsA("Terrain"))
+		if scenery then
+			GameSounds.play(scenery, hit.Position, GameSound.hit(damage))
+		end
+		return
+	end
 	if ripples then
 		GameSounds.play("ShieldHit", hit.Position, GameSound.hit(damage))
 	end

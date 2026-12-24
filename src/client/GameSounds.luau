@@ -46,7 +46,7 @@ local lastHits = setmetatable({} :: { [Model]: { at: number, damage: number } },
 local firedAt = setmetatable({} :: { [any]: number }, { __mode = "k" })
 local landedAt = setmetatable({} :: { [any]: number }, { __mode = "k" })
 -- The last shot of the machine guns of each mech that fires them now.
-local bursts: { [Instance]: { at: Vector3, shotAt: number } } = {}
+local bursts: { [Instance]: { at: Vector3, shotAt: number, heardAt: number, missed: number } } = {}
 local random = Random.new()
 
 local function group(name: string, parent: Instance): SoundGroup
@@ -292,7 +292,22 @@ function GameSounds.hit(mech: Model, at: Vector3, damage: number, id: string)
 		return
 	end
 	lastHits[mech] = { at = now, damage = damage }
-	GameSounds.voiced(GameSound.armor(id), id, mech, true, at, GameSound.hit(damage))
+	local name = GameSound.armor(id)
+	GameSounds.voiced(if GameSounds.has(name) then name else "Hit", id, mech, true, at, GameSound.hit(damage))
+end
+
+-- A shot of a machine gun. All those of one mech are heard as one gun that fires fast.
+local function rattle(gun: BasePart)
+	local mech, now = gun.Parent or gun, os.clock()
+	local burst = bursts[mech] or { at = gun.Position, shotAt = now, heardAt = -math.huge, missed = 0 }
+	bursts[mech] = burst
+	burst.at, burst.shotAt = gun.Position, now
+	if now - burst.heardAt < GameSound.TOGETHER then
+		burst.missed += 1
+		return
+	end
+	GameSounds.voiced("MachineGun", gun.Name, gun, false, gun.Position, GameSound.together(burst.missed))
+	burst.heardAt, burst.missed = now, 0
 end
 
 -- Makes the rest quieter while a warning plays, and brings it back after.
@@ -355,9 +370,10 @@ function GameSounds.start()
 				local name = gun and GameSound.fire(gun.Name)
 				if gun and name and not fired[gun] then
 					fired[gun] = true
-					GameSounds.voiced(name, gun.Name, gun, false, gun.Position)
 					if name == "MachineGun" then
-						bursts[gun.Parent or gun] = { at = gun.Position, shotAt = os.clock() }
+						rattle(gun)
+					else
+						GameSounds.voiced(name, gun.Name, gun, false, gun.Position)
 					end
 				end
 			end
