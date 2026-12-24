@@ -569,6 +569,29 @@ def shaft_panel(kind):
     return m
 
 
+def shaft_top():
+    """The wall over the shaft panels, up to the ceiling 44 studs higher. It also closes the ends of the shaft over its two openings."""
+    m = Mesh("ShaftTop")
+    m.plate(-62, 0, 124, 9, 0, 2.4, face="beam", bevel=0.6)
+    m.packed(-62, 9.5, 124, 34, GRAPHITE, (1, 2.2))
+    return m
+
+
+def shaft_beam():
+    """110 studs of a girder between two panels of the ceiling over the platform. It starts at x 0."""
+    m = Mesh("RoofShaftBeam")
+    m.block((55, -6.5, 0), (110, 13, 17), {"front": "beam", "back": "beam", "bottom": "beam", "all": "plain graphite"}, 1, skip="leftright")
+    return m
+
+
+def shaft_sill():
+    """The strip of floor between the platform and the lane, 360 by 9. The door closes just before it."""
+    m = Mesh("FloorSill")
+    for x in (-120, 0, 120):
+        m.slab((x, 0.06, 0), (1, 0, 0), (0, 0, -1), 119.4, 9, 0.3, face="beam", bevel=0.1)
+    return m
+
+
 def backing():
     """110 studs of plain dark wall behind the fields. On weak devices Roblox hides the plain parts of giant_bay.luau, which are too
     far away, and then the sky showed between the modeled pieces."""
@@ -1291,7 +1314,7 @@ def mirrored(m):
 
 def pieces():
     made = [field_low(k) for k in ("Shutter", "Vents", "Pipes", "Tanks")] + [field_mid(k) for k in "ABC"] + [field_high(k) for k in ("Plain", "Armor")]
-    made += [field_glass(), field_shade(), rib(), riser(), pier_nose(), pier_side(), *map(shaft_panel, "ABC"), backing(), roof_backing(), launch_deck(), launch_floor(), roof_seam(), door_frame(), door_lintel(), door_leaf("A"), door_leaf("B"), truss(), roof_panel("Skylight"), roof_panel("Ducts"), lamp_bank(), spine(), roof_arm(), trench(), runway(90), runway(134), track(), floor_seam(), stage_light(), floor_ring(True), floor_ring(False), floor_line()]
+    made += [field_glass(), field_shade(), rib(), riser(), pier_nose(), pier_side(), *map(shaft_panel, "ABC"), shaft_top(), shaft_beam(), shaft_sill(), backing(), roof_backing(), launch_deck(), launch_floor(), roof_seam(), door_frame(), door_lintel(), door_leaf("A"), door_leaf("B"), truss(), roof_panel("Skylight"), roof_panel("Ducts"), lamp_bank(), spine(), roof_arm(), trench(), runway(90), runway(134), track(), floor_seam(), stage_light(), floor_ring(True), floor_ring(False), floor_line()]
     made += [floor_piece("FloorLane", DOOR, DOOR + 361, 0.05, LANE), floor_piece("FloorBay", DOOR + 361, WALL, 0.05, APRON)]
     made += [robot_arm(), reach_arm(), gantry(), hauler(), barrier(), screen_frame()] + [cargo(k) for k in ("Crates", "Tanks", "Reel", "Bench")]
     made += [mark(str(i), 60) for i in range(10)] + [mark(k, w) for k, w in SIZES.items()] + [picture(f"Screen{k}", box, 94) for k, box in SCREENS.items()]
@@ -1364,6 +1387,7 @@ def everything(version):
         for k in range(3):
             for y in (0, 175):
                 at(f"ShaftPanel{'ABC'[(k + (y > 0) + (s > 0)) % 3]}", s * WIDE / 2, y, DOOR - 62 - 124 * k, -s * 90)
+            at("ShaftTop", s * WIDE / 2, HIGH, DOOR - 62 - 124 * k, -s * 90)
         rest = half(DOOR) - WIDE / 2
         at("Backing", s * (WIDE / 2 + rest / 2), 0, DOOR, wide=rest / PITCH)
     # Between the last ribs of two bays.
@@ -1371,10 +1395,14 @@ def everything(version):
     for k in range(4):
         at(f"DoorLeaf{'AB'[k % 2]}", 0, HIGH - 87.5 * (k + 1), DOOR - 5 - 3.5 * k, leaf=k)
     at("MarkLift", 0, HIGH + 20, DOOR + 18.6, scale=0.94)
-    # Lamps over the airlock.
+    # The ceiling over the platform, and the wall over its two openings. The leaves of the open door hang behind the one of them.
     for k in range(3):
-        for x in (-120, 0, 120):
+        for x in (-WIDE / 2, -60, 60):
             at("RoofSkylight", x, HIGH + 44, DOOR - 76 - 119 * k, wide=120 / PITCH)
+            at("RoofShaftBeam", x, HIGH + 44, DOOR - 17 - 119 * k, wide=120 / PITCH)
+        at("ShaftTop", 120 * (k - 1), HIGH, DOOR - 17, 180, wide=120 / 124)
+        at("ShaftTop", 120 * (k - 1), HIGH, RING + 16, 0, wide=120 / 124)
+    at("FloorSill", 0, 0, DOOR - 4.5)
     # Roof.
     beams = [DOOR + 60 + 120 * k for k in range(8)]
     for i, z in enumerate(beams):
