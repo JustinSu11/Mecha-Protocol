@@ -15,6 +15,9 @@ ZC, RO, RI = 95.0, 115.0, 103.0  # middle of the lying tube (sunk 20), its outer
 TEAR = (-472.0, -285.0)
 X0 = -522.5  # where the lying tube starts, behind the engines
 
+# The paints of cars and containers: no red and teal, which would each add two meshes to a model that long.
+FREIGHT = ("ochre", "bone", "orange", "bone", "slate", "orange")
+
 
 M = 1 / METER.to_scale()[0]  # meters in one stud
 

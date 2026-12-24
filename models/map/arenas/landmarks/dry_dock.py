@@ -16,6 +16,9 @@ LOW = -36.0
 LEVELS = (LOW, -10, 16, 42, 66, 88, 104, 130, 156, 182, 206, DECK)
 M = 1 / METER.to_scale()[0]  # meters in one stud
 
+# The paints of cars and containers: no orange, which would add two meshes to a model that long.
+FREIGHT = ("ochre", "red", "teal", "bone", "slate", "ochre")
+
 
 def meters(x, y, z):
     """A frame at a place in studs, for the kit's people-sized parts, which take meters."""
@@ -632,7 +635,7 @@ def lifeboats(w, side):
         for k in range(4):
             x = 667 + k * 22
             boat = move(x, y, z + 5) @ turn(90, "Y")
-            w.tube("orange", "plain", [(0.3, -7), (1.7, -5), (2.1, 0), (1.7, 5), (0.3, 7)], boat, 4, 2)
+            w.tube("ochre", "plain", [(0.3, -7), (1.7, -5), (2.1, 0), (1.7, 5), (0.3, 7)], boat, 4, 2)
             w.box("bone", "plain", (6, 2.6, 1.2), move(x, y, z + 7.2), (0.8, 0.7))
             for dx in (-5, 5):
                 w.rod("slate", (x + dx, y - side * 4, z), (x + dx, y - side * 3, z + 9), 0.5)

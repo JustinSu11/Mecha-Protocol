@@ -4,6 +4,8 @@
 -- ground of every slot goes back to how the map has it.
 local RunService = game:GetService("RunService")
 
+local ArenaPlan = require(script.Parent.ArenaPlan)
+
 local Ground = {}
 
 -- Terrain is made of cells this many studs wide.
@@ -19,7 +21,7 @@ local function cell(v: number): number
 end
 
 -- Keeps the ground of every slot the first time, while no module has changed it yet.
-function Ground.restore(yard: Model, places: { { x: number, z: number, y: number? } }, slotSize: number)
+function Ground.restore(yard: Model, places: { ArenaPlan.Place }, slotSize: number)
 	local terrain = workspace.Terrain
 	if not saved then
 		local list: { Saved } = {}

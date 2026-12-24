@@ -2448,7 +2448,14 @@ def halves(places, part):
     slabs = [[] for _ in range(count)]
     for three in part:
         slabs[min(count - 1, int((middle(three) - low) / long_[k] * count))].append(three)
-    return [slab for slab in slabs if slab]
+    # A thing with a gap in it can do with fewer, if each starts at the first triangle that doesn't fit into the one before.
+    fewer, end = [], -math.inf
+    for three in sorted(part, key=lambda three: min(places[i][k] for i in three)):
+        if max(places[i][k] for i in three) > end:
+            fewer.append([])
+            end = min(places[i][k] for i in three) + LONGEST
+        fewer[-1].append(three)
+    return min([slab for slab in slabs if slab], fewer, key=len)
 
 
 def frame(matrix):
