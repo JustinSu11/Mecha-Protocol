@@ -160,7 +160,7 @@ def trunk(w):
     r.warp(46, 6)
     r.wear(((34, 2.6),))
     depth = furrows(r, limbs)
-    w.stone(r, "bark", 42000, 14.0)
+    w.stone(r, "bark", 26000, 14.0)
     # Deep in its furrows the bark is dark, and its ridges are bleached.
     v, f, dark, edge, crust = w.stones["bark"].pop()
     each = np.column_stack([v, dark, edge, crust, nd.map_coordinates(depth, ((v - r.low) / r.step).T, order=1, mode="nearest")])
