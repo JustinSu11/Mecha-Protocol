@@ -6,7 +6,7 @@ A pilot is 5 studs tall in the game. Read as a person of 1.75 meters, that makes
 
 1. **Next to a pilot everything keeps its real size.** Justin asked for this earlier the same day, after seeing tanks whose stairs a mech could have climbed. What changes is which things we show: a coaster of 65 meters instead of a container ship, houses with two floors instead of tower blocks.
 2. **Nothing that people built is higher than the hip of a normal mech,** 50 studs or 17 meters. Thin masts, chimneys and cranes go up to 80 studs. Long things may be longer than a mech if they are flat, such as a train or a quay.
-3. **Only nature and dead giants are bigger than a mech:** rock, hills, and robots like the fallen giant in the middle. They are the cover, together with heaps of small things: a hill of crushed cars or containers may be as high as cover needs, because each piece of it is small.
+3. **Only nature and dead giants are bigger than a mech:** rock, hills, and robots like the fallen giant in the middle. They are the cover, together with heaps of small things: a hill of crushed cars or containers may be as high as cover needs, because each piece of it is small. The steps of the quarry are rock too: the upper one is 74 studs high, less than a normal mech.
 4. **Small things stand in groups,** such as a street, a harbor or a row of tanks, so a mech stands in a tiny town.
 5. **Everything shows that mechs were here.** Footprints run through the streets, with houses flat inside them and leaning ones beside them. Ships are broken over a rock, a train lies around one like a belt, cranes are bent.
 6. **What was made for mechs has the size of a mech:** the lifts, the walls around them and the stadium.
