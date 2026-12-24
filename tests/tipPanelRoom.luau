@@ -75,6 +75,11 @@ local mech = {
 	end,
 }
 local modules: { [string]: any } = {
+	ShopUi = setmetatable({
+		tall = function(pixels)
+			return math.max(pixels, 44)
+		end,
+	}, { __index = anything() }),
 	TvScale = {
 		fit = function() end,
 		at = function(point)

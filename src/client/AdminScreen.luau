@@ -19,6 +19,7 @@ local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local AdminScreen = {}
@@ -45,7 +46,7 @@ local RELOAD_EVERY = 2
 local SLIDE = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 
 local PURPLE = Color3.fromHex("#c18cff")
-local SWITCH_OFF, SWITCH_ON = Color3.fromHex("#3a414d"), Color3.fromHex("#f7941d")
+local SWITCH_OFF = Color3.fromHex("#3a414d")
 -- The colors of the round letters in front of names, picked by the name.
 local FACES = { "#ff8a3d", "#3d7bff", "#33d14a", "#b45cff", "#ff5c8a", "#2ec4d6" }
 local TABS = { "Players", "Match & me", "Bans" }
@@ -69,12 +70,11 @@ local function flex(item: GuiObject)
 	grow.Parent = item
 end
 
--- A see-through frame with nothing but a list in it.
+-- A see-through frame with nothing but a list in it. The caller gives it a height.
 local function holder(parent: Instance, order: number, sideways: boolean?, gap: number?): (Frame, UIListLayout)
 	local frame = Instance.new("Frame")
 	frame.BackgroundTransparency = 1
 	frame.Size = UDim2.fromScale(1, 0)
-	frame.AutomaticSize = Enum.AutomaticSize.Y
 	frame.LayoutOrder = order
 	frame.Parent = parent
 	local layout = Ui.list(frame, gap or 10, sideways)
@@ -85,7 +85,6 @@ end
 -- A row of controls, `height` pixels tall.
 local function line(parent: Instance, order: number, height: number?): Frame
 	local frame = holder(parent, order, true)
-	frame.AutomaticSize = Enum.AutomaticSize.None
 	frame.Size = UDim2.new(1, 0, 0, height or 40)
 	return frame
 end
@@ -94,6 +93,7 @@ end
 local function buttonRow(parent: Instance, order: number): Frame
 	local frame, layout = holder(parent, order, true)
 	layout.Wraps = true
+	Ui.hug(frame, layout, Enum.AutomaticSize.Y)
 	return frame
 end
 
@@ -113,8 +113,8 @@ local function note(parent: Instance, text: string, order: number): TextLabel
 	local label = Ui.label(parent, text, 14)
 	label.TextColor3 = Ui.colors.dim
 	label.Size = UDim2.fromScale(1, 0)
-	label.AutomaticSize = Enum.AutomaticSize.Y
 	label.LayoutOrder = order
+	Ui.fitText(label)
 	return label
 end
 
@@ -122,13 +122,12 @@ local function card(parent: Instance, title: string, order: number): Frame
 	local frame = Instance.new("Frame")
 	frame.BorderSizePixel = 0
 	frame.Size = UDim2.fromScale(1, 0)
-	frame.AutomaticSize = Enum.AutomaticSize.Y
 	frame.LayoutOrder = order
 	frame.BackgroundColor3 = Ui.colors.plate
 	Ui.corner(frame, 14)
 	Ui.stroke(frame)
 	Ui.pad(frame, 18, 14)
-	Ui.list(frame, 8)
+	Ui.hug(frame, Ui.list(frame, 8), Enum.AutomaticSize.Y)
 	frame.Parent = parent
 	if title ~= "" then
 		caption(frame, title, 0)
@@ -139,7 +138,7 @@ end
 local function button(parent: Instance, text: string, look: Ui.Look, width: number, order: number): TextButton
 	local made = Ui.button(parent, text, order)
 	made.Size = UDim2.fromOffset(width, 40)
-	made.TextSize = 17
+	made.TextSize = Ui.text(17)
 	Ui.tint(made, look)
 	return made
 end
@@ -150,7 +149,7 @@ local function input(parent: Instance, hint: string, order: number): TextBox
 	box.BorderSizePixel = 0
 	box.Size = UDim2.new(1, 0, 0, 40)
 	box.FontFace = Ui.fonts.strong
-	box.TextSize = 16
+	box.TextSize = Ui.text(16)
 	box.TextColor3 = Ui.colors.bone
 	box.PlaceholderText = hint
 	box.PlaceholderColor3 = Ui.colors.dim
@@ -203,14 +202,14 @@ local function switch(parent: Instance, text: string, order: number, changed: (o
 	local knob = Instance.new("Frame")
 	knob.AnchorPoint = Vector2.new(0, 0.5)
 	knob.Size = UDim2.fromOffset(20, 20)
-	knob.BackgroundColor3 = Color3.new(1, 1, 1)
 	knob.BorderSizePixel = 0
 	Ui.corner(knob, 999)
 	knob.Parent = track
 	local isOn = false
 	local function show(on: boolean)
 		isOn = on
-		track.BackgroundColor3 = if on then SWITCH_ON else SWITCH_OFF
+		track.BackgroundColor3 = if on then Ui.colors.on else SWITCH_OFF
+		knob.BackgroundColor3 = if on then Ui.colors.ink else Ui.colors.head
 		TweenService:Create(knob, SLIDE, { Position = UDim2.new(0, if on then 30 else 4, 0.5, 0) }):Play()
 	end
 	show(false)
@@ -224,7 +223,6 @@ end
 -- A number with a minus and a plus button. Returns a function that reads it.
 local function stepper(parent: Instance, start: number, low: number, high: number, order: number): () -> number
 	local frame = holder(parent, order, true, 6)
-	frame.AutomaticSize = Enum.AutomaticSize.None
 	frame.Size = UDim2.fromOffset(124, 40)
 	local value = start
 	local less = button(frame, "-", "Plain", 36, 1)
@@ -256,7 +254,7 @@ local function choice(parent: Instance, names: { string }, picked: number, order
 	end
 	for index, name in names do
 		local made = button(parent, name, "Plain", 62 + 8 * #name, order + index)
-		made.TextSize = 15
+		made.TextSize = Ui.text(15)
 		made.Size = UDim2.fromOffset(made.Size.X.Offset, 34)
 		made.Activated:Connect(function()
 			picked = index
@@ -367,7 +365,6 @@ local function startBanner(player: Player)
 	label.AnchorPoint = Vector2.new(0.5, 0)
 	label.Position = UDim2.new(0.5, 0, 0, 12)
 	label.Size = UDim2.new(1, -40, 0, 0)
-	label.AutomaticSize = Enum.AutomaticSize.Y
 	label.BackgroundTransparency = 0
 	label.TextXAlignment = Enum.TextXAlignment.Center
 	label.Visible = false
@@ -375,6 +372,7 @@ local function startBanner(player: Player)
 	Ui.corner(label, 14)
 	Ui.stroke(label)
 	Ui.pad(label, 18, 12)
+	Ui.fitText(label)
 	local limit = Instance.new("UISizeConstraint")
 	limit.MaxSize = Vector2.new(760, math.huge)
 	limit.Parent = label
@@ -430,14 +428,14 @@ function AdminScreen.start()
 	local open = Ui.button(gui, "ADMIN")
 	open:AddTag(Ui.CONTROL)
 	open.Size = UDim2.fromOffset(96, 44)
-	open.TextSize = 16
+	open.TextSize = Ui.text(16)
 	Ui.flat(open)
 	open.BackgroundColor3 = PURPLE
 	open.TextColor3 = Ui.colors.ink
 	-- The builder and the crate scene turn prompts off while they are up, and the button would cover the builder's bar.
-	-- It would also cover the heading of a hangar window.
+	-- It would also cover the heading of a hangar window or the leaderboard.
 	RunService.PreRender:Connect(function()
-		open.Visible = ProximityPromptService.Enabled and not HangarMenu.isOpen()
+		open.Visible = ProximityPromptService.Enabled and not HangarMenu.isOpen() and not Tablet.isOpen()
 	end)
 
 	local stage = Instance.new("Frame")
@@ -476,7 +474,6 @@ function AdminScreen.start()
 		local row = buttonRow(parent, order)
 		local words = note(row, text, 1)
 		table.insert(arranges, function(isNarrow)
-			words.AutomaticSize = if isNarrow then Enum.AutomaticSize.Y else Enum.AutomaticSize.None
 			words.Size = if isNarrow then UDim2.fromScale(1, 0) else UDim2.fromOffset(NOTE_WIDTH, height)
 		end)
 		flex(words)
@@ -499,7 +496,6 @@ function AdminScreen.start()
 	Ui.corner(only, 2)
 	Ui.stroke(only)
 	local tabRow, tabLayout = holder(window.header, 0, true)
-	tabRow.AutomaticSize = Enum.AutomaticSize.None
 	tabRow.AnchorPoint = Vector2.new(1, 0.5)
 	tabRow.Position = UDim2.new(1, -66, 0.5, -2)
 	tabRow.Size = UDim2.new(1, -360, 0, 48)
@@ -515,7 +511,7 @@ function AdminScreen.start()
 		local tab = button(tabRow, name, "Plain", 0, index)
 		table.insert(arranges, function(isNarrow)
 			tab.Size = UDim2.fromOffset(if isNarrow then 24 + 8 * #name else 40 + 11 * #name, 44)
-			tab.TextSize = if isNarrow then 15 else 18
+			tab.TextSize = Ui.text(if isNarrow then 15 else 18)
 		end)
 		tabs[name] = tab
 		local page = Instance.new("Frame")
@@ -611,13 +607,13 @@ function AdminScreen.start()
 	local function confirm(question: string, yes: string, act: () -> ())
 		closeCover()
 		coverCard.Size = UDim2.fromScale(0.9, 0)
-		coverCard.AutomaticSize = Enum.AutomaticSize.Y
 		Ui.pad(coverCard, 22, 18)
-		Ui.list(coverCard, 14)
+		Ui.hug(coverCard, Ui.list(coverCard, 14), Enum.AutomaticSize.Y)
 		local words = Ui.label(coverCard, question, 18, Ui.fonts.strong)
 		words.Size = UDim2.fromScale(1, 0)
-		words.AutomaticSize = Enum.AutomaticSize.Y
+		Ui.fitText(words)
 		local row, layout = holder(coverCard, 2, true)
+		Ui.hug(row, layout, Enum.AutomaticSize.Y)
 		layout.HorizontalAlignment = Enum.HorizontalAlignment.Right
 		local cancel = button(row, "CANCEL", "Plain", 100, 1)
 		local go = button(row, yes, "Danger", 40 + 11 * #yes, 2)
@@ -639,13 +635,12 @@ function AdminScreen.start()
 		shown.TextWrapped = false
 		shown.TextTruncate = Enum.TextTruncate.AtEnd
 		shown.FontFace = Ui.fonts.strong
-		shown.TextSize = 16
+		shown.TextSize = Ui.text(16)
 		Ui.flat(shown)
 		shown.BackgroundColor3 = Ui.colors.well
 		Ui.pad(shown, 14, 0)
 		shown.Activated:Connect(function()
 			closeCover()
-			coverCard.AutomaticSize = Enum.AutomaticSize.None
 			coverCard.Size = UDim2.fromScale(0.9, 0.86)
 			local search = input(coverCard, "Search", 0)
 			search.Position = UDim2.fromOffset(14, 14)
@@ -657,7 +652,7 @@ function AdminScreen.start()
 			for index, option in options do
 				local row = button(list, option.name, "Plain", 0, index)
 				row.Size = UDim2.new(1, -4, 0, 36)
-				row.TextSize = 15
+				row.TextSize = Ui.text(15)
 				row.FontFace = Ui.fonts.strong
 				row.TextXAlignment = Enum.TextXAlignment.Left
 				row.TextWrapped = false
@@ -711,7 +706,6 @@ function AdminScreen.start()
 	local whoFace = face(whoRow, "?", 48, 1)
 	local whoText, whoTextLayout = holder(whoRow, 2, false, 2)
 	whoTextLayout.VerticalAlignment = Enum.VerticalAlignment.Center
-	whoText.AutomaticSize = Enum.AutomaticSize.None
 	whoText.Size = UDim2.fromScale(0, 1)
 	flex(whoText)
 	local whoName = Ui.label(whoText, "Pick a player", 22, Ui.fonts.title)
@@ -736,13 +730,14 @@ function AdminScreen.start()
 
 	local pair, pairLayout = holder(detail, 2, true, 14)
 	pairLayout.VerticalAlignment = Enum.VerticalAlignment.Top
+	Ui.hug(pair, pairLayout, Enum.AutomaticSize.Y)
 	local give = card(pair, "GIVE", 1)
 	local move = card(pair, "MOVE AND HEAL", 2)
 	pair:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 		local wide = TvScale.size(pair).X / scale.Scale >= SIDE_BY_SIDE
 		pairLayout.FillDirection = if wide then Enum.FillDirection.Horizontal else Enum.FillDirection.Vertical
-		give.Size = if wide then UDim2.new(0.6, -7, 0, 0) else UDim2.fromScale(1, 0)
-		move.Size = if wide then UDim2.new(0.4, -7, 0, 0) else UDim2.fromScale(1, 0)
+		give.Size = UDim2.new(if wide then UDim.new(0.6, -7) else UDim.new(1, 0), give.Size.Y)
+		move.Size = UDim2.new(if wide then UDim.new(0.4, -7) else UDim.new(1, 0), move.Size.Y)
 	end)
 
 	local function targetId(): number?
@@ -972,7 +967,7 @@ function AdminScreen.start()
 				Ui.corner(row, 12)
 				Ui.stroke(row)
 				if picked then
-					row.BackgroundColor3 = Ui.colors.rust
+					row.BackgroundColor3 = Ui.colors.on
 				else
 					row.BackgroundColor3 = Ui.colors.plate
 				end
@@ -986,7 +981,6 @@ function AdminScreen.start()
 				face(row, entry.name, 36, 1, entry.left ~= nil)
 				local words, wordsLayout = holder(row, 2, false, 0)
 				wordsLayout.VerticalAlignment = Enum.VerticalAlignment.Center
-				words.AutomaticSize = Enum.AutomaticSize.None
 				words.Size = UDim2.fromScale(0, 1)
 				flex(words)
 				local name = Ui.label(words, entry.name, 17, Ui.fonts.title)
@@ -1221,7 +1215,6 @@ function AdminScreen.start()
 				row.Parent = banned
 				face(row, entry.name, 36, 1, true)
 				local words = holder(row, 2, false, 0)
-				words.AutomaticSize = Enum.AutomaticSize.None
 				words.Size = UDim2.fromScale(0, 1)
 				flex(words)
 				local name = Ui.label(words, entry.name, 17, Ui.fonts.title)
@@ -1319,7 +1312,7 @@ function AdminScreen.start()
 			avoid(control)
 		end
 		local screen = TvScale.size(gui)
-		local corner = EdgeColumn.admin(screen.X, screen.Y)
+		local corner = EdgeColumn.admin(screen.X, screen.Y, HangarMenu.tall())
 		local home: ScreenFit.Box = { x = corner.x, y = corner.y, width = 96, height = 44 }
 		open.Position = UDim2.fromOffset(ScreenFit.free(home, blockers, screen.X, screen.Y - THUMB, 8))
 	end)

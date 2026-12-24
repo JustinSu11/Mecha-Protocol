@@ -5,6 +5,7 @@ local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local Boost = require("../src/shared/Boost")
+local TextPx = require("../src/shared/TextPx")
 
 local Enum, CFrame, Vector3 = roblox.Enum, roblox.CFrame, roblox.Vector3
 local AHEAD, BESIDE, BACK = Vector3.new(0, 0, -1), Vector3.new(1, 0, 0), Vector3.new(0, 0, 1)
@@ -83,7 +84,15 @@ local function plugIn(device: string)
 			end,
 		},
 		Parts = { list = {} },
+		ShopUi = {
+			text = function(design: number)
+				return TextPx.size(design, device == Touch)
+			end,
+		},
 		HangarMenu = {
+			tall = function()
+				return 44
+			end,
 			edgeButton = function()
 				return item({})
 			end,

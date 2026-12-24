@@ -3,6 +3,8 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Docks = require(script.Parent.Docks)
+local FriendsHere = require(script.Parent.FriendsHere)
+local Squads = require(script.Parent.Squads)
 local WatchList = require(script.Parent.WatchList)
 
 local Spectators = {}
@@ -61,6 +63,9 @@ local function show(player: Player, step: number)
 	local fighting: { string } = {}
 	local roots: { [string]: BasePart } = {}
 	local models: { [string]: Model } = {}
+	-- Whom the spectator sees first: a squadmate, or else a friend.
+	local closeness: { [string]: number } = {}
+	local squad = Squads.of(player)
 	local mechs = workspace:FindFirstChild("Mechs")
 	for _, mech in if mechs then mechs:GetChildren() else {} do
 		local root = if mech:IsA("Model") then mech.PrimaryPart else nil
@@ -72,10 +77,16 @@ local function show(player: Player, step: number)
 		then
 			table.insert(fighting, mech.Name)
 			roots[mech.Name], models[mech.Name] = root, mech
+			local pilot = Players:GetPlayerByUserId(tonumber(mech.Name) or 0)
+			if mech:GetAttribute("Squad") == squad then
+				closeness[mech.Name] = 1
+			elseif pilot and FriendsHere.are(player, pilot) then
+				closeness[mech.Name] = 2
+			end
 		end
 	end
 	local current = player:GetAttribute("Watching")
-	local name = WatchList.pick(fighting, if typeof(current) == "string" then current else "", step)
+	local name = WatchList.pick(fighting, if typeof(current) == "string" then current else "", step, closeness)
 	player:SetAttribute("Watching", name or "")
 	-- Loads the world around the mech instead of around the seat.
 	player.ReplicationFocus = if name then roots[name] else nil

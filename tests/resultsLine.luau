@@ -8,7 +8,7 @@ local roblox = require("@lune/roblox")
 local function nothing() end
 local pieces: { any } = {}
 local function piece(): any
-	local made = setmetatable({}, {
+	local made = setmetatable({ Size = roblox.UDim2.new() }, {
 		__index = function()
 			return nothing
 		end,
@@ -24,6 +24,9 @@ local Ui: any = setmetatable({
 		end,
 	}),
 	fonts = {},
+	text = function(size: number)
+		return size
+	end,
 	bar = function()
 		return { frame = piece(), set = nothing }
 	end,
@@ -42,6 +45,7 @@ local modules: { [string]: any } = {
 	UiText = { number = tostring },
 	ShopUi = Ui,
 	TvScale = { limit = nothing },
+	UiImages = { icon = nothing },
 }
 local folder: any = {}
 function folder.WaitForChild(_, name: string): any
