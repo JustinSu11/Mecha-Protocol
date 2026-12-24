@@ -421,6 +421,32 @@ back = after.join(77)
 pass(5)
 assert(back:GetAttribute(FirstBuild.DONE) ~= nil, "The tips come back on the next visit")
 
+-- The first steps get paid on their own as a new player does them, once, and the alerts hear of every one of them.
+local stepsServer = newServer("Steps")
+player = stepsServer.join(78)
+pass(5)
+stepsServer.data.finishFirstFight(player, true)
+assert(player:GetAttribute("Scrap") == 300 and player:GetAttribute("StepTarget") == 1, "The target paid nothing")
+assert(player:GetAttribute("EarnedSteps") == "Target", "The target has no alert")
+stepsServer.data.recordFeats(player, {
+	power = 500,
+	damage = 100,
+	kills = { { targetPower = 500, means = "Shot" } },
+	won = false,
+})
+stepsServer.data.earn(player, 0, 200)
+assert(player:GetAttribute("EarnedSteps") == "Target Kill Match", `Alerts: {player:GetAttribute("EarnedSteps")}`)
+assert(player:GetAttribute("Scrap") == 1300, `{player:GetAttribute("Scrap")} Scrap instead of 1,300`)
+stepsServer.data.earn(player, 0, 50)
+assert(player:GetAttribute("Scrap") == 1300 and player:GetAttribute("EarnedSteps") == "Target Kill Match")
+stepsServer.leave(player)
+pass(20)
+back = after.join(78)
+pass(5)
+after.data.earn(back, 0, 0)
+assert(back:GetAttribute("Scrap") == 1300 and back:GetAttribute("StepKill") == 1, "The steps start over")
+assert(back:GetAttribute("EarnedSteps") == nil, "Old steps show again on the next visit")
+
 -- The server keeps the Kingpin counter and the mark, and opens ten Wardens as one batch.
 server = newServer("Crates")
 player = server.join(30)

@@ -9,6 +9,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AlertLayout = require(Shared:WaitForChild("AlertLayout"))
 local Crates = require(Shared:WaitForChild("Crates"))
 local EdgeColumn = require(Shared:WaitForChild("EdgeColumn"))
+local FirstSteps = require(Shared:WaitForChild("FirstSteps"))
 local GameSound = require(Shared:WaitForChild("GameSound"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local MatchRewards = require(Shared:WaitForChild("MatchRewards"))
@@ -194,6 +195,23 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 		end
 	end)
 
+	-- The IDs of all first steps done on this visit, in one text. The ones after `stepsSeen` are new.
+	local firstSteps: { FirstSteps.Step } = {}
+	local stepsSeen = 0
+	local function readSteps()
+		local ids = player:GetAttribute("EarnedSteps")
+		local list = if type(ids) == "string" then string.split(ids, " ") else {}
+		for at = stepsSeen + 1, #list do
+			local step = FirstSteps.get(list[at])
+			if step then
+				table.insert(firstSteps, step)
+			end
+		end
+		stepsSeen = #list
+	end
+	player:GetAttributeChangedSignal("EarnedSteps"):Connect(readSteps)
+	readSteps()
+
 	return function(inMatch: boolean, mustWait: boolean, screen: Vector2, textEnds: number, cornerEnds: number)
 		local now = os.clock()
 		local passed = now - lastCall
@@ -225,6 +243,17 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 			})
 		end
 		table.clear(timeRewards)
+		for _, step in firstSteps do
+			add({
+				text = `{step.name}: done`,
+				detail = `First steps. You got {if step.crate then "a " else ""}{MatchRewards.describe(step)}`,
+				color = if step.crate then Ui.colors.rust else Ui.colors.scrap,
+				mark = "✓",
+				lasts = SHOWN_FOR,
+				sound = "Reward",
+			})
+		end
+		table.clear(firstSteps)
 		local layout = AlertLayout.of(screen.X, screen.Y)
 		local buttonsEnd = EdgeColumn.topRight(screen.X, screen.Y) + BUTTONS_HIGH
 		local top = math.max(buttonsEnd, if layout.isBelow then textEnds else 0, cornerEnds)

@@ -424,7 +424,7 @@ A new player should be shooting within about a minute and in a real match within
 
 ### The first hour
 
-Justin chose four changes on 2026-12-23, after a [comparison with the most played Roblox games](https://claude.ai/artifact/39XHnzxEn1kiVH8KKUCvca): a guided first part, a list of six starter jobs, [easier bots](#bots) in the first three matches, and [level 2 after the first match](#parts-and-progression).
+Justin chose four changes on 2026-12-23, after a [comparison with the most played Roblox games](https://claude.ai/artifact/39XHnzxEn1kiVH8KKUCvca): [a guided first part](#first-time-tips), [a list of six starter jobs](#first-steps), [easier bots](#bots) in the first three matches, and [level 2 after the first match](#parts-and-progression).
 
 ### The first fight
 
@@ -447,6 +447,23 @@ Justin asked on 2026-12-23 for help that comes in pieces: "It cant be super long
 - **The first new gun goes on with one click.** Justin approved this on 2026-12-24 as part of the onboarding plan. PUT IT ON MY MECH is the main button after the free Rustbox. The builder opens with the gun in hand, and it glows on the mech, as the partner of the gun that is there. One click, tap or press anywhere puts it on, and SAVE is next. The mouse stays free on this visit, so SAVE and EXIT are one click away. SKIP beside the tip puts the tips away until the player's next visit to the game (Claude's choices). [The frames](screens/builder/first-part.jpg).
 - **They point to a new part first.** If the player owns a part that isn't on the mech, such as one from their first crate, the list opens on its kind and the ring marks it. Otherwise it marks a free block (Claude's choice).
 - **The practice fight stays before the first match.** Justin chose the plan with it on 2026-12-24, to play it and "see what we like". Tips for starting a match, the first fight and the first repair are not planned apart from it.
+
+### First steps
+
+Six jobs that a new player does once, so there is always something to do next. Justin approved the list on 2026-12-24. RIVALS has [one-time Beginner Tasks](https://rivalswiki.wiki/guides/getting-started/), and Adopt Me! [replaced its tutorial with a reward list](https://bloxgamer.com/guides/adopt-me-beginner-guide-how-to-earn-bucks-and-raise-your-first-pets/). The amounts are Claude's choice: all six together are a bit more than one good match pays.
+
+| Job | Done when | Gives |
+| --- | --- | --- |
+| Beat the target | the target of the first fight is beaten, or any mech is destroyed | 300 Scrap |
+| Put a part on | the saved mech has more of any part than the starter mech | 300 Scrap |
+| Finish a match | the first match paid out | 500 Scrap |
+| Destroy a mech | in a match, bots count | 500 Scrap |
+| Paint your mech | the saved mech has paint or a finish | 300 Scrap |
+| Reach level 3 | | Rustbox |
+
+- **Any order, no time limit, and nothing waits for them.** Each reward comes by itself, with an alert once the player is back in the hangar.
+- **The next job is always on the hangar screen,** in one line under the time to the next match. The target is never the next one while another is left, because it only stands there in the first fight (Claude's choice).
+- **All six are on the first tab of the DAILY window,** which opens there until the last one is done. Then the tab goes away (Claude's choice). [The frames](screens/daily/first-steps.jpg).
 
 ### Bots
 
@@ -1215,7 +1232,7 @@ A row of rewards for playing more matches in a day, so there is always a reason 
 - **Only matches count,** and only ones where the player dealt damage, as for contracts. Nobody earns it by standing still.
 - **Each reward comes by itself** at the end of the match that earns it, and the match results name it.
 - **It starts again at 00:00 UTC,** with the contracts. Missing a day costs nothing, and nothing carries over.
-- **The DAILY window** has three tabs, Matches, [Time played](#time-played) and Contracts, in the shop's look. Matches shows today's count out of 10 with a bar, the time until the reset, and all ten rewards as cards in one row, each with its match underneath. Earned ones get a tick. The next one gets a gold ring and a "1 MORE!" tag, because people push harder the closer the next reward looks (goal-gradient effect). Lockboxes are gold. The 10th is bigger, purple and glowing, with a FINAL tag. Green stays for buying only. The Contracts tab shows the three contracts as cards, and has a red dot until the player has looked at the day's three. The DAILY button itself shows today's matches, such as 3/10. On a controller, L1 and R1 go through the tabs. What comes next and the weekly crate stay in sight at the bottom while the cards scroll, and only a little of the hangar shows through the window, so small text stays readable (both Claude's choice). The design is in [docs/screens](screens/README.md#daily-match-rewards-and-contracts).
+- **The DAILY window** has three tabs, and [First steps](#first-steps) before them for new players: Matches, [Time played](#time-played) and Contracts, in the shop's look. Matches shows today's count out of 10 with a bar, the time until the reset, and all ten rewards as cards in one row, each with its match underneath. Earned ones get a tick. The next one gets a gold ring and a "1 MORE!" tag, because people push harder the closer the next reward looks (goal-gradient effect). Lockboxes are gold. The 10th is bigger, purple and glowing, with a FINAL tag. Green stays for buying only. The Contracts tab shows the three contracts as cards, and has a red dot until the player has looked at the day's three. The DAILY button itself shows today's matches, such as 3/10. On a controller, L1 and R1 go through the tabs. What comes next and the weekly crate stay in sight at the bottom while the cards scroll, and only a little of the hangar shows through the window, so small text stays readable (both Claude's choice). The design is in [docs/screens](screens/README.md#daily-match-rewards-and-contracts).
 - **At the end of a match that earns one,** a card pops in over the results with light rays behind it: "MATCH 5 REWARD!", what it gave, the bar and what comes next.
 - References: Roblox's [Engagement Rewards](https://create.roblox.com/docs/resources/feature-packages/engagement-rewards) package, which lists every reward and its state; [daily reward calendars](https://www.gamedeveloper.com/business/the-science-craft-of-designing-daily-rewards-and-why-ftp-games-need-them) such as Cookie Run, which show the whole schedule ahead; and the backlash when [Fortnite's Winterfest](https://www.altchar.com/game-news/fortnite-winterfest-rewards-now-require-daily-logins-to-unlock-everything-aBtl87r0EEIf) made missed days lost, which is why nothing is lost here.
 - Not decided: a holiday part on the last reward in December. See [Holiday items](#holiday-items).
@@ -2297,6 +2314,7 @@ Roblox publishes [the eight signals](https://create.roblox.com/docs/discovery#ke
   - **Matches:** the seconds waited in an airlock, how many real players went up, the seconds in the match, damage with the main weapon, kills, Scrap, won or lost with the main movement part, dying, what a player did after it (watch, practice or stay in the hangar), and leaving during a match. The main part is the type with the most Power on the mech.
   - **Building:** what was wrong with a build the server refused, and parts fused.
   - **Daily rewards:** finishing the day's match rewards, and each time played reward.
+  - **First steps:** each of the six starter jobs, when a player finishes it.
   - **Friends:** each match with a friend, friends who joined, squad signs, squad invites and teaming up, clans founded, clan invites, joining and leaving a clan, and gifts sent.
   - **Shop:** each screen opened, crates opened, Robux spent, and whether the player's country allows paid crates.
 - **Levels:** each account level reached.
