@@ -99,7 +99,7 @@ The lobby is one giant connected mech hangar, built as a ring around the arena. 
 
 **Spectating happens in a seating area in the hangar.** Pilots on foot sit down and put on a headset, and their view switches to a player in the live match. This is for players who lost, skipped the match or joined late.
 
-- They can switch between the players still fighting and take the headset off at any time.
+- They can switch between the players still fighting and take the headset off at any time. The watched mech always loads, however far away it fights. If that takes more than 2 seconds, the plate with the name says LOADING, and a seat somebody got out of takes nobody for 6 seconds, so they can walk off (Claude's choice).
 - They see the fight from the mech's own view or from a camera following the mech.
 - When the mech they watch is destroyed, the view stays there until the next one is on screen. It also stays on the last mech while the one they switch to loads (Claude's choice).
 - Their character stays in the seat with the headset on, where others in the hangar can see it.
