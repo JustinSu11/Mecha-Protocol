@@ -761,7 +761,12 @@ function CrateScreen.start()
 			end
 		end,
 	})
-	HangarMenu.addTab(menu, "Crates", function()
+	HangarMenu.addTab(menu, "Crates", function(item: string?)
+		if item and hasPage(item) then
+			viewing = item
+			hadBefore = count(item)
+			panel.CanvasPosition = Vector2.zero
+		end
 		picking = false
 		menu.show()
 		refresh()

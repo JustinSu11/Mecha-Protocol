@@ -1871,6 +1871,7 @@ Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and lef
 - **Placeholders:** the five Robux deals of the Black Market are locked cards that say COMING SOON until their products exist, and so are the two Robux crates. After that a crate's page sells it in up to three sizes, below all the odds, at the price Roblox reports. The Robux crates don't show for players where paid random items are restricted. A part or crate without a model yet shows as a plain block.
 
 - The button shows in the hangar and the practice arenas. It is hidden during a match, from the moment the hangar door shuts.
+- **The first page's cards** open what they show: a deal's card opens the Black Market with that part picked, and the Rustbox card opens the Rustbox's page. "Open your crates" opens the list of crates.
 - The player's Scrap shows at the top of every tab.
 - The window has to work on a phone.
 

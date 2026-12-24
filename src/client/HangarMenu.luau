@@ -51,7 +51,7 @@ local isShopOpen = false
 
 -- The tabs of the shop window, and what opens each one. The shop opens on the first.
 local TABS = { "Featured", "Parts", "Crates", "Black Market", "Extras", "Season" }
-local openTab: { [string]: () -> () } = {}
+local openTab: { [string]: (item: string?) -> () } = {}
 -- Every window's row of tabs, to put the red dots on all of them.
 local tabRows: { { open: string, tabs: { [string]: TextButton } } } = {}
 local news: { [string]: boolean } = {}
@@ -561,7 +561,7 @@ end
 
 -- Makes a window one of the shop's tabs: the tabs and the player's Scrap go in the heading.
 -- The window must be made with `shop`.
-function HangarMenu.addTab(menu: Menu, name: string, open: () -> ())
+function HangarMenu.addTab(menu: Menu, name: string, open: (item: string?) -> ())
 	local player = Players.LocalPlayer
 	menu.window.title.Text = "Shop"
 	menu.window.title.Size = UDim2.new(0, SHOP_NAME, 1, -2)
@@ -624,8 +624,8 @@ function HangarMenu.addTab(menu: Menu, name: string, open: () -> ())
 		row:GetPropertyChangedSignal("AbsoluteCanvasSize"):Connect(showTab)
 		row:GetPropertyChangedSignal("AbsoluteSize"):Connect(showTab)
 	end
-	openTab[name] = function()
-		open()
+	openTab[name] = function(item: string?)
+		open(item)
 		showTab()
 		-- The row has no places for its tabs until the open window has been drawn once.
 		task.delay(0, showTab)
@@ -662,11 +662,12 @@ function HangarMenu.addTab(menu: Menu, name: string, open: () -> ())
 	end
 end
 
--- Opens one of the shop's tabs, such as "Featured".
-function HangarMenu.open(name: string)
+-- Opens one of the shop's tabs, such as "Featured". With an `item`, such as a part's or a crate's id, the tab opens on
+-- it, if it knows how.
+function HangarMenu.open(name: string, item: string?)
 	local show = openTab[name]
 	if show then
-		show()
+		show(item)
 	end
 end
 
