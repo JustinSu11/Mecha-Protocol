@@ -31,9 +31,8 @@ export type Held = {
 	-- Holds it off its mount: the position is in studs along the copy's own right, up and back, and the turn is around the
 	-- part's middle. `CFrame.identity` is mounted.
 	slide: (away: CFrame) -> (),
-	-- Takes other weapons and gadgets out of the picture that stand in front of it or right beside it, as seen from `eye`. The body
-	-- and what the mech moves on always stay. Without `eye` all of it comes back.
-	clear: (eye: Vector3?) -> (),
+	-- Takes every other weapon and gadget out of the picture, or brings them back. The body and what the mech moves on always stay.
+	alone: (isAlone: boolean) -> (),
 	destroy: () -> (),
 }
 
@@ -235,7 +234,7 @@ function FilmEquip.put(actor: FilmMechs.Actor, id: string, isLight: boolean): He
 	end
 	-- What it hides, and whether each piece of it was switched on before.
 	local hidden: { [Instance]: boolean } = {}
-	local function clear(eye: Vector3?)
+	local function alone(isAlone: boolean)
 		for item, wasOn in hidden do
 			if item:IsA("BasePart") then
 				item.LocalTransparencyModifier = 0
@@ -244,20 +243,12 @@ function FilmEquip.put(actor: FilmMechs.Actor, id: string, isLight: boolean): He
 			end
 		end
 		table.clear(hidden)
-		if not eye then
+		if not isAlone then
 			return
 		end
-		-- Everything that is not well behind the new part. A gun right beside it takes the eye just as much as one in front.
-		local way = block.Position - eye
-		local behind = way.Magnitude + math.max(shown.size.X, shown.size.Y, shown.size.Z) / 2
 		for _, other in blocks do
 			local kind = Parts.list[other.Name].kind
-			if
-				other.Parent == nil
-				or kind == "Structure"
-				or kind == "Movement"
-				or (other.Position - eye):Dot(way.Unit) > behind
-			then
+			if other.Parent == nil or kind == "Structure" or kind == "Movement" then
 				continue
 			end
 			local pieces = other:GetDescendants()
@@ -286,7 +277,7 @@ function FilmEquip.put(actor: FilmMechs.Actor, id: string, isLight: boolean): He
 		play = shown.play,
 		aim = aim,
 		slide = slide,
-		clear = clear,
+		alone = alone,
 		destroy = destroy,
 	}
 end

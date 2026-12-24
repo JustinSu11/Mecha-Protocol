@@ -890,7 +890,7 @@ local function build(
 		)
 		lamp(1, tip.Position + tip.LookVector * 14, color:Lerp(GOLD, grows), 3 + 6 * grows)
 		once("charge", true, function()
-			held.clear(eye)
+			held.alone(true)
 			-- No stone rises between the camera and the barrel.
 			local toEye = (eye - seen).Unit
 			for _, stone in stones do
@@ -954,7 +954,7 @@ local function build(
 		lamp(2, at(outer * 78, 46, -64), hex("FF9A4A"), 3)
 		lift(aimedFrom or tip.Position, 1, since, now)
 		once("fires", true, function()
-			held.clear()
+			held.alone(false)
 			sound("Railgun")
 			sound("Explode")
 			sound(GameSound.voice(best, false))
@@ -1106,14 +1106,11 @@ local function build(
 		-- camera keeps gliding around it until the end.
 		local pulls = moved(early(share(0, 0.45, since)))
 		local glides = moved(share(0, ENDS - POSTER, since))
-		local function from(pulled: number, glided: number): Vector3
-			return at(
-				((-36 + 18 * broad) - 14 * (1 - pulled) - 13 * glided) * outer,
-				(80 + 8 * (1 - pulled) + 5 * glided) * tall,
-				(62 + (20 - 10 * broad) * pulled - 3 * glided) * tall
-			)
-		end
-		local eye = from(pulls, glides)
+		local eye = at(
+			((-36 + 18 * broad) - 14 * (1 - pulls) - 13 * glides) * outer,
+			(80 + 8 * (1 - pulls) + 5 * glides) * tall,
+			(62 + (20 - 10 * broad) * pulls - 3 * glides) * tall
+		)
 		-- The barrel comes up, still heavy, and the whole mech rolls its weight from one leg to the other.
 		local raises = heaves(since - 0.15, 4.6, 1.7)
 		local rolls = if isStill then 0 else math.sin(since * 1.7)
@@ -1139,11 +1136,6 @@ local function build(
 		hotBox[1].Position = tip.Position
 		hotBox[2].CFrame = held.block.CFrame * CF(0, held.size.Y * 0.3, held.size.Z * 0.2)
 		hot[1].Enabled, hot[2].Enabled = true, since < 2.4
-		once("clears", true, function()
-			-- It still turns now, so this measures from where the camera would be if it had already come to rest.
-			local rests = face(-6, math.pi + 0.3 * outer)
-			held.clear(frame * rests:Inverse() * from(1, 0.5))
-		end)
 		local toEye = (eye - gun).Unit
 		lamp(1, gun + toEye * 34 + V(0, 22, 0), IVORY, 1.9)
 		lamp(2, gun + toEye * 26 - V(0, 26, 0), hex("FFC49A"), 0.9)
@@ -1155,6 +1147,7 @@ local function build(
 		lamp(6, at(-46, 100 * tall, -40), FIRE, 3 * burns)
 		light = 0.62
 		once("poster", true, function()
+			held.alone(true)
 			sound("LevelUp", 2)
 			sound("AlertRare", 2)
 		end)
