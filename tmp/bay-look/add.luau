@@ -15,7 +15,7 @@ local function add(class, name, parent)
 	made.Parent = parent
 	return made
 end
-local box = add("Folder", "BayLook", map:GetService("ServerStorage"))
+local box = add("Folder", "BayLook", map:GetService("ReplicatedStorage"))
 for name, path in
 	{
 		look = HERE .. "look.luau",
@@ -23,7 +23,7 @@ for name, path in
 		view = HERE .. "view.luau",
 		scene = HERE .. "scene.luau",
 		gunner = HERE .. "gunner.luau",
-		station = HERE .. "station.luau",
+		station = "models/map/station.luau",
 		bay_look = "models/map/bay_look.luau",
 	}
 do

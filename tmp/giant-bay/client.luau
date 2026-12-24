@@ -16,29 +16,71 @@ local V = Vector3.new
 local dock = workspace:WaitForChild("SoloYard"):WaitForChild("HangarRing"):WaitForChild("Docks"):WaitForChild("Dock22")
 local ground = dock:WaitForChild("MechSpot").CFrame
 
-local ok, meshes = pcall(function()
-	return (require(Trial:WaitForChild("meshes"))(Trial:WaitForChild("Jobs")))
+local began = os.clock()
+local ok, made = pcall(function()
+	return require(ReplicatedStorage:WaitForChild("BayLook"):WaitForChild("make"))()
 end)
 if not ok then
-	say(`FAIL the meshes: {meshes}`)
+	say(`FAIL the meshes: {made}`)
 end
-local seen, shown = {}, 0
+say(`{if ok then made.said else "nothing"}, {math.round(os.clock() - began)} s on the player's side`)
+-- The same floor colors as in bay_look.luau.
+local FLOOR = { ["DockFloor Primary"] = "#5B5F63", ["DockFloor Secondary"] = "#7B8084" }
+local seen, shown, missing = {}, 0, {}
+-- Meshes and pictures made in memory don't reach the player's side by themselves, so it puts its own on the same parts.
 local function dress(part)
-	local mesh = ok and part:IsA("MeshPart") and not seen[part] and part:GetAttribute("DockPiece")
-	local source = mesh and meshes[string.gsub(if part.Name == "Clamp" then "DockClamp Glow" else part.Name, " ", ".")]
-	if source then
-		seen[part] = true
-		local size = part.Size
-		part:ApplyMesh(source)
-		part.Size = size
-		shown += 1
+	if not ok or seen[part] or not part:IsA("MeshPart") then
+		return
+	end
+	local isDock = part:GetAttribute("DockPiece") ~= nil
+	local name = if part.Name == "Clamp" then "DockClamp Glow" else part.Name
+	local source = made.source[if isDock then string.gsub(name, " ", ".") else name]
+	if not source then
+		if isDock then
+			missing[name] = true
+		end
+		return
+	end
+	seen[part] = true
+	local size = part.Size
+	part:ApplyMesh(source)
+	part.Size = size
+	shown += 1
+	local skin = source:FindFirstChildOfClass("SurfaceAppearance")
+	if isDock and not string.match(name, "Glow") then
+		local isLift = string.match(name, "^Lift") or string.match(name, "^DockGate")
+		skin = if FLOOR[name] then made.looks.floor elseif isLift then made.looks.machine else made.looks.trim
+	end
+	if skin then
+		skin = skin:Clone()
+		if FLOOR[name] then
+			skin.Color = Color3.fromHex(FLOOR[name])
+		end
+		for _, old in part:GetChildren() do
+			if old:IsA("SurfaceAppearance") then
+				old:Destroy()
+			end
+		end
+		skin.Parent = part
+	end
+end
+local ring = dock.Parent.Parent
+for _, two in { "21", "22", "23" } do
+	for _, room in { ring:WaitForChild(`Look{two}`), ring.Airlocks:WaitForChild(`Airlock{two}`) } do
+		room.DescendantAdded:Connect(dress)
+		for _, part in room:GetDescendants() do
+			dress(part)
+		end
 	end
 end
 dock.DescendantAdded:Connect(dress)
 for _, part in dock:GetDescendants() do
 	dress(part)
 end
-say(`{shown} pieces of the dock have their mesh`)
+for name in missing do
+	say(`FAIL no mesh for {name}`)
+end
+say(`{shown} pieces of the bay have their mesh`)
 
 -- Where the camera stands and what it looks at, in the dock's axes.
 local VIEWS = {
@@ -49,6 +91,7 @@ local VIEWS = {
 	{ V(-230, 40, -100), V(0, 170, -700) }, -- from the dock to the door
 	{ V(203, 12, -240), V(0, 120, 0) }, -- over the pilot's shoulder at the rig
 	{ V(-330, 20, -330), V(60, 170, 20) }, -- from the floor, low
+	{ V(0, 12, -380), V(0, 335, -600) }, -- the top edge of the closed door
 }
 local gui = player:WaitForChild("PlayerGui")
 local view = nil
@@ -102,11 +145,15 @@ task.spawn(function()
 			for _, part in game:GetService("CollectionService"):GetTagged("Overhead") do
 				away += if part.LocalTransparencyModifier == 1 then 1 else 0
 			end
+			local behind = 0
+			for _, part in game:GetService("CollectionService"):GetTagged("BehindMech") do
+				behind += if part.LocalTransparencyModifier == 1 then 1 else 0
+			end
 			local tall = camera.ViewportSize.Y
 			local eye = ground:PointToObjectSpace(camera.CFrame.Position)
 			local now = `CAMERA top of the mech at {math.round(top / tall * 100)}%, feet at {math.round(
 				feet / tall * 100
-			)}% of the screen, {away} roof pieces away, eye at {math.round(eye.X)}, {math.round(eye.Y)}, {math.round(
+			)}% of the screen, {away} roof pieces and {behind} behind the mech away, eye at {math.round(eye.X)}, {math.round(eye.Y)}, {math.round(
 				eye.Z
 			)}`
 			if now ~= told then

@@ -57,7 +57,7 @@ return function(yard, slot, layout, source, looks)
 		local leaf = item.leaf and leaves[item.leaf + 1]
 		if leaf then
 			-- The layout has the door closed, and in the place it is open.
-			at += V(0, leaf.Position.Y - leaf.Size.Y / 2 - at.Position.Y, 0)
+			at += V(0, leaf.CFrame.Position.Y - leaf.Size.Y / 2 - at.Position.Y, 0)
 		end
 		part.CFrame = at * CFrame.new(mesh:GetAttribute("Middle") * stretch)
 		-- The light in the hangar comes from one side through the roof. Only what stands in the hall throws a shadow.

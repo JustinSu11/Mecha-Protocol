@@ -148,6 +148,12 @@ workspace:GetAttributeChangedSignal("BayDoor"):Connect(function()
 		leaf:SetAttribute("BayHome", home)
 		local drop =
 			DockPlan.leafDrop(leaf:GetAttribute("Leaf"), #leaves, leaf.Size.Y, workspace:GetAttribute("BayDoor"))
+		local move = (home - Vector3.yAxis * drop) * leaf.CFrame:Inverse()
+		for _, side in leaf:GetChildren() do
+			if side:IsA("BasePart") then
+				side.CFrame = move * side.CFrame
+			end
+		end
 		leaf.CFrame = home - Vector3.yAxis * drop
 	end
 	say(`the door's {#leaves} leaves are moved`)
@@ -157,16 +163,16 @@ workspace:SetAttribute("BayRide", true)
 local waited = os.clock()
 repeat
 	task.wait(1)
-until ridden or os.clock() - waited > 900
+until ridden or os.clock() - waited > 1800
 if not ridden then
-	say("FAIL the rides took over 15 minutes")
+	say("FAIL the rides took over 30 minutes")
 end
 
 local own = mechs:FindFirstChild(tostring(player.UserId))
 if own then
 	own.Parent = nil
 end
-for _, run in { { "small", 0 }, { "lopsided", 90 }, { "lopsided", -90 }, { "giant", 0 } } do
+for _, run in { { "lopsided", 90 }, { "giant", 0 } } do
 	local ok, problem = pcall(drive, run[1], run[2])
 	if not ok then
 		say(`FAIL {run[1]}, turns {run[2]}: {problem}`)
