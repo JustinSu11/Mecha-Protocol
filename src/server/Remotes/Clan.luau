@@ -84,7 +84,11 @@ function Clan.start()
 			end
 		end)
 		busy[player] = nil
-		times.any, times[action] = now, now
+		times.any = now
+		-- Only actions with a wait of their own are noted, so made-up names can't pile up.
+		if Clans.REQUEST_WAIT[action] then
+			times[action] = now
+		end
 		if not ok then
 			warn(`Clan request {action} from {player.UserId} failed: {failure}`)
 			return false, TRY_AGAIN

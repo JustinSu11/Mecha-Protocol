@@ -1,5 +1,6 @@
 --!strict
 local BuildRules = require("../src/shared/BuildRules")
+local Flight = require("../src/shared/Flight")
 local LoadTestBuild = require("../src/shared/LoadTestBuild")
 local MechLayout = require("../src/shared/MechLayout")
 local MechStats = require("../src/shared/MechStats")
@@ -83,17 +84,30 @@ local jumper = MechStats.of({ { id = "JunkFrame" }, { id = "JunkThruster", paren
 assert(jumper.jump == 140 and math.abs(jumper.push.z) < 1e-6, "A light mech jumps at the limit")
 local pressed = MechStats.of({ { id = "JunkFrame" }, { id = "JunkThruster", parent = 1, snap = 1 } })
 assert(pressed.jump == 0, "Pushing down isn't a jump")
+-- DESIGN.md: thrusters that push down do nothing. So one on top takes nothing from the one underneath.
+local both = MechStats.of({
+	{ id = "JunkFrame" },
+	{ id = "JunkThruster", parent = 1, snap = 6 },
+	{ id = "JunkThruster", parent = 1, snap = 1 },
+})
+assert(both.jump > 0 and both.fly > 0, "A thruster on top stopped the one underneath")
 
 -- The same thrusters carry it for as long as they fire. A heavier mech rises more slowly.
 assert(starter.fly == 0 and math.abs(boosted.fly) < 1e-6 and pressed.fly == 0)
 assert(jumper.fly == 60, "A light mech rises at the limit")
-local flyer = with(function(build)
-	for _, at in { { 2, 0, 0, 4 }, { -2, 0, 0, 3 }, { 0, 2, 0, 1 }, { -1, 1, 0, 3 }, { 0, 1, 1, 6 }, { 0, 1, -1, 5 } } do
-		table.insert(build, { id = "JunkFrame", cell = { x = at[1], y = at[2], z = at[3] }, face = at[4] })
-	end
-	table.insert(build, { id = "JunkThruster", cell = { x = 0, y = -1, z = 0 }, face = 2 })
-end)
-assert(flyer.fly > 0 and flyer.fly < 60, "Any thruster that pushes up lifts a mech")
+-- DESIGN.md: one Junk-Grade thruster, with a thrust of 5,000, flies up to 250 of weight, so it carries the starter mech.
+-- `blocks` more frames go on top.
+local function flyer(blocks: number): MechStats.Stats
+	return with(function(build)
+		for y = 2, blocks + 1 do
+			table.insert(build, { id = "JunkFrame", cell = { x = 0, y = y, z = 0 }, face = 1 })
+		end
+		table.insert(build, { id = "JunkThruster", cell = { x = 0, y = -1, z = 0 }, face = 2 })
+	end)
+end
+local light, heavy = flyer(0), flyer(8)
+assert(light.weight < 250 and Flight.canFly(light.fly) and light.fly < 60, "One thruster flies the starter mech")
+assert(heavy.weight > 250 and heavy.fly > 0 and not Flight.canFly(heavy.fly), "It doesn't fly a heavy one")
 
 -- A hover mech with a frame on the left and a thruster behind that.
 local function spinner(movement: string, extra: string?): BuildRules.Build

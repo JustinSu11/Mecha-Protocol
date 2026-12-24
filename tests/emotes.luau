@@ -46,4 +46,150 @@ for name, sent in
 do
 	assert(Emotes.readOrder(sent) == nil, `The server took a wheel with {name}`)
 end
+-- Plugging into the mech at the rig ends a dance and its music, also without a step. Runs the real
+-- src/client/Emotes.luau.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+
+local beat: () -> ()
+local stopped, music = 0, 0
+local options: { any }
+local onPress: (string, unknown) -> ()
+local track = {
+	Play = function() end,
+	Stop = function()
+		stopped += 1
+	end,
+	Destroy = function() end,
+	Ended = { Once = function() end },
+}
+local root = { Anchored = false }
+local humanoid = {
+	Health = 100,
+	RootPart = root,
+	MoveDirection = { Magnitude = 0 },
+	Jump = false,
+	IsDescendantOf = function()
+		return true
+	end,
+	FindFirstChildOfClass = function()
+		return {
+			LoadAnimation = function()
+				return track
+			end,
+		}
+	end,
+}
+local statsLink = { canOpen = true }
+local modules: { [unknown]: any } = {
+	Emotes = Emotes,
+	EmoteFigure = { load = function() end },
+	EmoteScreen = {
+		order = function()
+			return Emotes.list
+		end,
+	},
+	GameSounds = {
+		play = function() end,
+		keep = function()
+			music += 1
+		end,
+	},
+	SquadSigns = { stop = function() end },
+	StatsLink = statsLink,
+	TouchButtons = {
+		bind = function(_, _, _, run)
+			onPress = run
+		end,
+		unbind = function() end,
+	},
+	Track = { screen = function() end },
+	Wheel = {
+		create = function()
+			return {
+				show = function(shown)
+					options = shown
+				end,
+				hide = function() end,
+				isShown = function()
+					return false
+				end,
+			}
+		end,
+	},
+}
+local named = {
+	WaitForChild = function(_, name: string)
+		return name
+	end,
+}
+local services: { [string]: any } = {
+	Players = {
+		LocalPlayer = {
+			Character = {
+				FindFirstChildOfClass = function()
+					return humanoid
+				end,
+			},
+		},
+	},
+	ReplicatedStorage = {
+		WaitForChild = function()
+			return named
+		end,
+		GetAttribute = function()
+			return true
+		end,
+	},
+	RunService = {
+		Heartbeat = {
+			Connect = function(_, run)
+				beat = run
+			end,
+		},
+	},
+}
+local states = {
+	UserInputState = { Begin = {} },
+	ContextActionResult = { Sink = {} },
+	AnimationPriority = { Action = {} },
+	KeyCode = {},
+}
+local Screen = luau.load(fs.readFile("src/client/Emotes.luau"), {
+	debugName = "Emotes",
+	environment = {
+		game = {
+			GetService = function(_, name: string)
+				return services[name]
+			end,
+		},
+		script = { Parent = named },
+		require = function(name: string)
+			return modules[name]
+		end,
+		task = { spawn = function() end },
+		Instance = {
+			new = function()
+				return {}
+			end,
+		},
+		Enum = states,
+	},
+})()
+Screen.start()
+beat()
+onPress("Emote", states.UserInputState.Begin)
+for index, emote in Emotes.list do
+	if emote.id == "Dance" then
+		options[index].act()
+	end
+end
+beat()
+assert(stopped == 0 and music == 1, "a pilot who stands doesn't dance")
+-- At the rig the server holds the body still and no key is down. The buttons for on foot go away.
+root.Anchored, statsLink.canOpen, music = true, false, 0
+beat()
+beat()
+assert(stopped == 1, "the pilot keeps dancing in the rig")
+assert(music == 0, "the dance music plays on in the mech")
 print("ok: the emotes on the wheel")

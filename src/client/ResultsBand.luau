@@ -1,6 +1,6 @@
 --!strict
 -- The end of a match: a dark band across the arena with the result, every fighter's score, what the player took home
--- and an orange strip with the time until the hangar. The arena stays visible above and below it, as in Robocraft.
+-- and an orange strip with the time until it closes. The arena stays visible above and below it, as in Robocraft.
 -- From the Results frames in docs/screens/robocraft.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -20,8 +20,7 @@ export type Band = {
 		screen: Vector2,
 		board: { Scoreboard.Row },
 		own: number?,
-		timeLeft: number,
-		isPracticing: boolean
+		timeLeft: number
 	) -> (),
 }
 
@@ -202,6 +201,24 @@ function ResultsBand.create(parent: Instance): Band
 		end
 	end
 
+	-- The band is see-through, and the name over the player's own head would stand right behind its title.
+	local hidden: BillboardGui? = nil
+	local function hideName(isHidden: boolean)
+		if not isHidden then
+			if hidden then
+				hidden.Enabled = true
+				hidden = nil
+			end
+			return
+		end
+		local character = Players.LocalPlayer.Character
+		local head = character and character:FindFirstChild("Head")
+		local tag = head and head:FindFirstChild("PilotTag")
+		if tag and tag:IsA("BillboardGui") and tag.Enabled then
+			tag.Enabled, hidden = false, tag
+		end
+	end
+
 	return {
 		frame = band,
 		show = function(
@@ -209,10 +226,9 @@ function ResultsBand.create(parent: Instance): Band
 			screen: Vector2,
 			board: { Scoreboard.Row },
 			own: number?,
-			timeLeft: number,
-			-- They went to a practice arena while the match went on, and stay there.
-			isPracticing: boolean
+			timeLeft: number
 		)
+			hideName(results ~= nil)
 			band.Visible = results ~= nil
 			if not results then
 				return
@@ -251,7 +267,8 @@ function ResultsBand.create(parent: Instance): Band
 			bar.frame.Visible = results.levelShare ~= nil
 			bar.set(results.levelShare or 1, Ui.colors.rust)
 			xpText.Text = results.levelText
-			strip.Text = `{if isPracticing then "CLOSES" else "BACK IN THE HANGAR"} IN {timeLeft}`
+			-- Not a trip to the hangar: winners are there already, and the destroyed wake up on their own time.
+			strip.Text = `CLOSES IN {timeLeft}`
 			strip.TextSize = if isSmall then 14 else 18
 			strip.Size = UDim2.new(1, 0, 0, if isSmall then 22 else 34)
 		end,

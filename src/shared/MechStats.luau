@@ -16,7 +16,8 @@ local MechStats = {}
 -- Jump is how fast its legs, a Spring or thrusters that push up throw the mech off the ground, in studs per second.
 -- Skate is how it moves while it skates, or nothing if it can't.
 -- Float is for how many seconds its legs let it hover after that, before it has to land again.
--- Fly is how fast those thrusters lift it for as long as they fire, in studs per second.
+-- Fly is their lift, what pushes the mech up divided by its weight: how fast they raise it while jump is held, in studs
+-- per second. Under Flight.LEAST_LIFT it is too heavy to fly.
 -- Climb is the share of its speed it keeps on a 45 degree slope.
 -- Hold is how hard it holds its course. At 1 it speeds up, stops and resists a push at the normal rate.
 -- Heft is how heavy it is for what carries it: 1 for the starter mech, more with more weight on each leg or wheel.
@@ -135,7 +136,8 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?, known: { 
 			local back, position = spots[index].back, spots[index].position
 			local x, z = -back.x * part.thrust, -back.z * part.thrust
 			pushX += x
-			pushY -= back.y * part.thrust
+			-- Thrusters that push down do nothing, so they take no lift from the others either.
+			pushY += math.max(0, -back.y * part.thrust)
 			pushZ += z
 			turn += position.z * x - position.x * z
 		end

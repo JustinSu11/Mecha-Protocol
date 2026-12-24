@@ -29,6 +29,9 @@ for _, name in { "ChildAdded", "ChildRemoved" } do
 	end)
 end
 
+-- Takes away the particles that are still in the air. None are drawn here.
+roblox.implementMethod("ParticleEmitter", "Clear", function() end)
+
 local mechs, replicated = Instance.new("Folder"), Instance.new("Folder")
 local models, pieces = Instance.new("Folder"), Instance.new("Model")
 models.Name, models.Parent = "LookModels", replicated
@@ -299,6 +302,49 @@ for _ in crossed do
 end
 assert(count == 4, `the light crossed {count} of 4 walls`)
 assert(glowed and brightest > 0.95, "the light passed the gun without lighting it")
+
+-- A cloaked mech is invisible, so from the first frame on nothing on it lights up or gives off particles. Cloaks.luau only
+-- hides parts and pictures.
+local function shines(item): number
+	local found = 0
+	for _, part in item:GetDescendants() do
+		if (part:IsA("Beam") or part:IsA("ParticleEmitter")) and part.Enabled then
+			found += 1
+		end
+	end
+	return found
+end
+for _, look in { "Blueprint", "Overgrown" } do
+	mech:SetAttribute("Look", look)
+	-- The next look around dresses it, and then it is in the middle of lighting up.
+	fire(heartbeat, "Beat", 1)
+	local lit = false
+	for _ = 1, 100 do
+		fire(heartbeat, "Beat", 0.05)
+		lit = lit or shines(mech) > 0
+	end
+	assert(lit, `nothing on a {look} mech lights up`)
+	-- Right after a look around, and while the light crosses a wall, is when the next look is furthest away.
+	fire(heartbeat, "Beat", 1)
+	for _ = 1, 100 do
+		if shines(mech) > 0 then
+			break
+		end
+		fire(heartbeat, "Beat", 0.05)
+	end
+	mech:SetAttribute("Cloaked", true)
+	for frame = 1, 40 do
+		fire(heartbeat, "Beat", 0.05)
+		assert(shines(mech) == 0, `a cloaked {look} mech still lights up, {frame} frames after it cloaked`)
+	end
+	mech:SetAttribute("Cloaked", nil)
+	local back = false
+	for _ = 1, 100 do
+		fire(heartbeat, "Beat", 0.05)
+		back = back or shines(mech) > 0
+	end
+	assert(back, `a {look} mech stays dark after its cloak ends`)
+end
 camera.CFrame = FRAME * CFrame.new(0, 0, 2000)
 fire(heartbeat, "Beat", 1)
 assert(#plantsOn(left) == 0 and grids() == 0, "a drawing on a mech 2,000 studs away")

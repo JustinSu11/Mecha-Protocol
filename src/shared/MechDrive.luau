@@ -77,6 +77,8 @@ local HELD_SHARE, HELD_BOB = 0.25, 5
 local crouches: { [Model]: number } = {}
 -- How high over the ground each hover mech floats now, when its pilot has moved it.
 local lifts: { [Model]: number } = {}
+-- The same for the hover mechs that this device only watches, as the ground under them shows it.
+local seenGaps: { [Model]: number } = {}
 -- How fast each mech is spinning from its thrusters, in radians per second.
 local spins: { [Model]: number } = {}
 -- Mechs that can't jump again until the boost key goes up.
@@ -192,8 +194,8 @@ local function slopeStep(mech: Model, root: BasePart, seconds: number): Vector3
 end
 
 -- How far the ground is below the root, measured at the highest point under the feet. On a slope that is the highest
--- one over ground that faces `up`.
-local function groundBelow(mech: Model, root: BasePart, height: number, up: Vector3): number?
+-- one over ground that faces `up`. It looks `deeper` studs further down than usual.
+local function groundBelow(mech: Model, root: BasePart, height: number, up: Vector3, deeper: number?): number?
 	local low, high = mech:GetAttribute("FeetLow"), mech:GetAttribute("FeetHigh")
 	assert(typeof(low) == "Vector3" and typeof(high) == "Vector3", "Missing mech feet")
 	local middle = (low + high) / 2
@@ -203,7 +205,8 @@ local function groundBelow(mech: Model, root: BasePart, height: number, up: Vect
 		* flatFacing(root)
 		* CFrame.new(middle.X, 0, middle.Z)
 	local size = Vector3.new(high.X - low.X + LOOK_AHEAD * 2, 1, high.Z - low.Z + LOOK_AHEAD * 2)
-	local hit = workspace:Blockcast(start, size, Vector3.yAxis * -(SWEEP_FROM + REACH), groundParams(mech))
+	local hit =
+		workspace:Blockcast(start, size, Vector3.yAxis * -(SWEEP_FROM + REACH + (deeper or 0)), groundParams(mech))
 	if hit and up ~= Vector3.yAxis then
 		-- Where the bottom of the box is right under the root when it touches the ground.
 		return height - SWEEP_FROM + 0.5 / up.Y + hit.Distance
@@ -281,6 +284,13 @@ end
 
 -- Whether a mech has ground under its feet. Its legs use this to know when to step and when it lands.
 function MechDrive.grounded(mech: Model, root: BasePart): boolean
+	if not driven[mech] and number(mech, "HoverGap") > 0 then
+		-- Its pilot raises and sinks it, and only their device knows how far. The ground under it shows it here.
+		local feet = number(mech, "Height") + CLEARANCE
+		local below = groundBelow(mech, root, feet, Vector3.yAxis, MechDrive.HOVER_MOST)
+		seenGaps[mech] = if below then math.clamp(below - feet, 0, MechDrive.HOVER_MOST) else nil
+		return below ~= nil
+	end
 	local slope = slopes[mech] or Vector3.yAxis
 	if not driven[mech] then
 		-- On a narrow bridge every corner can be past the edge while the wheels stand on it. The box below finds that.
@@ -295,7 +305,7 @@ end
 -- How high a mech on nothing but hover pads floats over the ground now. 0 for anything else.
 function MechDrive.hoverGap(mech: Model): number
 	local gap = number(mech, "HoverGap")
-	return if gap > 0 then lifts[mech] or gap else 0
+	return if gap > 0 then lifts[mech] or seenGaps[mech] or gap else 0
 end
 
 -- How far a mech's body has dropped from crouching, in studs. 0 for a mech standing up.
@@ -305,7 +315,12 @@ end
 
 -- Lowers or raises a mech on legs toward where its pilot wants it.
 local function crouchStep(mech: Model, seconds: number, sinking: boolean)
-	local full = if mech:GetAttribute("CanCrouch") == true then number(mech, "Height") * MechDrive.CROUCH_SHARE else 0
+	-- With the last leg gone there is nothing to stand up with, so it is up at once.
+	if mech:GetAttribute("CanCrouch") ~= true then
+		crouches[mech] = nil
+		return
+	end
+	local full = number(mech, "Height") * MechDrive.CROUCH_SHARE
 	local goal = if sinking then full else 0
 	local depth = crouches[mech] or 0
 	local change = full / MechDrive.CROUCH_TIME * seconds
@@ -511,6 +526,7 @@ function MechDrive.forget(mech: Model)
 	hangs[mech] = nil
 	trails[mech] = nil
 	lifts[mech] = nil
+	seenGaps[mech] = nil
 	crouches[mech] = nil
 	tips[mech] = nil
 	headings[mech] = nil
