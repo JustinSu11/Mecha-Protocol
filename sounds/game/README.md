@@ -28,6 +28,7 @@ Justin on 2026-12-24: "Some of our weapons are actual bullets, where some of our
 | --- | --- | --- | --- |
 | `Cannon` | A cannon fires, every 2.5 seconds | 2.5 s | 1 |
 | `CannonHit` | Its shell lands on armor. New: until it exists, `HeavyHit` plays | 3 s | 1 |
+| `CannonGround` | Its shell lands on the ground or a wall. New | 3 s | 1 |
 | `Railgun` | A railgun fires, every 6 seconds | 2.5 s | 1 |
 | `MachineGun` | One shot. Each gun fires every 0.15 seconds, and many guns fire at once | 0.4 s | 4 |
 | `MachineGunTail` | The echo after the last shot of a burst. New: the game starts it 0.2 seconds after that shot | 1.5 s | 1 |

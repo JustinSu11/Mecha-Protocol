@@ -81,11 +81,21 @@ The kind of weapon decides, and [the list](../sounds/game/README.md#bullets-or-e
 - "Robocraft sounds would work too", as something to learn from next to Armored Core. Listen to [Robocraft's heavy plasma](https://www.youtube.com/watch?v=xQIC307wyCM), [every weapon of Armored Core 6](https://www.youtube.com/watch?v=VqdD0zY-KL0) and [a mech that blows up in it](https://www.youtube.com/watch?v=WdcZfCgfmMI&t=122s). Copy the feel, never the audio.
 - He hears every sound before it goes into the game.
 
-**3. What to make.** The list has all 125 sounds with 143 files: when each one plays, how long it is and how many takes it needs. It also has the rules for the files. The order is Claude's choice:
+**3. What to make.** The list has all 126 sounds with 144 files: when each one plays, how long it is and how many takes it needs. It also has the rules for the files. The order is Claude's choice:
 
-1. **Done and with Justin:** your 26 files from #1272, all of which passed our check. They are on a page with a blind test, next to the references. His picks and misses come here.
-2. **Now, you don't have to wait for his picks:** the sounds that tell a player what to do next, in two versions each. First `LowPower`, `MissileLock`, `PartBreak` and `Kill`. Then five new ones: `HitSelf`, `PartLost`, `EnergyEmpty`, `BoostEmpty` and `AbilityReady`. A review of the whole game found that a player can't hear any of those five moments. From #1245 on, the game lowers all other sounds of the fight by 6 dB while the first beat of `LowPower` plays.
-3. **After his verdict,** in the direction he liked: the other weapons and hits, then movement.
+1. **Now, first: four sounds again,** in two versions each. Justin heard your 26 files on 2026-12-24 at 10:02 UTC and named **6 of 6 weapons right** without seeing their names, so the direction is right. The numbers compare your files with the same moments in Armored Core 6, over the first half second.
+
+   | Sound | Justin | What we measured |
+   | --- | --- | --- |
+   | `Cannon` | B | Done, it goes into the game |
+   | `CannonHit` | "I actually think each is good but depends on what it hits, if it hits metal than B if it hits terrain then A" | Done: B is `CannonHit`, A becomes the new `CannonGround` |
+   | `Railgun` | "Too hard on the ears, it makes me cringe" | A has 72% of its energy above 3 kHz and B 31%. The laser cannon in Armored Core has 2%, and 93% below 200 Hz. Keep it electric, but put the weight low and let the crackle sit quietly on top |
+   | `RailgunHit` | "Still pretty hard on the ears" | The same: A has 16% above 3 kHz, B 41% |
+   | `MachineGun`, `MachineGunTail` | "When multiple play its a weird echo that sounds generated." | Our fault, not yours: our page played your ending four times at once, 37 milliseconds apart. Please wait, he hears the same files again with that fixed |
+   | `Hit` | "B is closer to what I want but not deep enough" | B's three takes differ: 5%, 11% and 26% above 3 kHz. Take 1 is the deepest. All three should be at least that deep, and heavier |
+   | `Explode` | "A is closer to what I want but the ending sounds like you threw something big into water or a wave crashing" | From 1 to 2 seconds the rumble drops away and a wash of noise stands alone. Keep the first second. End on the low rumble with single pieces of steel falling, no wash |
+2. **At the same time:** the sounds that tell a player what to do next, in two versions each. First `LowPower`, `MissileLock`, `PartBreak` and `Kill`. Then five new ones: `HitSelf`, `PartLost`, `EnergyEmpty`, `BoostEmpty` and `AbilityReady`. A review of the whole game found that a player can't hear any of those five moments. From #1245 on, the game lowers all other sounds of the fight by 6 dB while the first beat of `LowPower` plays.
+3. **After those:** the other weapons and hits, then movement.
 4. Everything else, one group of the list at a time.
 
 This splits well between subagents: one sound each, and you listen to all of them together at the end. They have to sound like one game.
