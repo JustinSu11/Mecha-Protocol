@@ -253,6 +253,10 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	-- The snap the picked part would go on, and what adding it there would do.
 	local target: BuildEdit.Snap? = nil
 	local steps: { BuildEdit.Step } = {}
+	-- Why nothing can go where the player points, when there is no spot to show it on.
+	local noRoom: string? = nil
+	-- Whether this hold of the right button already said a part stays.
+	local toldStays = false
 	-- On a phone, the first tap shows the part and the second one on the same spot adds it.
 	local armed: BuildEdit.Snap? = nil
 	-- The placed part under the pointer.
@@ -338,6 +342,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 			screen.hint(first.blocked, true)
 		elseif second and second.blocked then
 			screen.hint(`The mirrored side is left out: {string.lower(second.blocked)}`, true)
+		elseif noRoom then
+			screen.hint(noRoom, true)
 		elseif message ~= "" then
 			screen.hint(message, isWarning)
 		else
@@ -398,13 +404,13 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	local function point(at: Vector2?)
 		pointer = at
 		local hit = if at then hitAt(at) else nil
-		target = nil
+		target, noRoom = nil, nil
 		if hit and tool == "Build" and picked and hit.index then
 			-- Like a cube in Robocraft, the part goes in the cell next to the side that is pointed at.
-			target = BuildEdit.targetAt(build, hit.index, hit.point, hit.normal)
+			target, noRoom = BuildEdit.targetAt(build, hit.index, hit.point, hit.normal)
 		end
 		if ready and not (at and isCovered(at)) then
-			target = ready
+			target, noRoom = ready, nil
 		end
 		hovered = if hit then hit.index else nil
 		showTarget()
@@ -422,7 +428,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 			point(crosshair())
 		elseif byTouch then
 			-- A phone has no pointer, but a part waiting for its second tap stays where it is.
-			pointer, hovered, target = nil, nil, ready or armed
+			pointer, hovered, target, noRoom = nil, nil, ready or armed, nil
 			showTarget()
 		else
 			point(pointer)
@@ -565,7 +571,11 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 		local twin = if mirror then BuildEdit.twin(build, spots, index, mirrorLine) else nil
 		local changed = BuildEdit.remove(build, index, twin)
 		if changed == build then
-			say("The last block stays, so there is something to build on.", true)
+			-- A held button keeps trying, and says it only once.
+			if not (nextStrike and toldStays) then
+				toldStays = true
+				say("The last block stays, so there is something to build on.", true)
+			end
 			return
 		end
 		change(changed)
@@ -680,6 +690,10 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 			message = ""
 			showHint()
 		elseif target then
+			-- The hint already says why. Only a click or tap makes the sound, never a sweep.
+			if BuildEdit.refusal(steps) then
+				UiSounds.play("Failure")
+			end
 			if touch and not ready and not sameSnap(armed, target) then
 				armed = target
 				showHint()
@@ -697,6 +711,9 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 		else
 			-- A tap on nothing puts the waiting part away.
 			armed = nil
+			if noRoom then
+				UiSounds.play("Failure")
+			end
 			showHint()
 		end
 	end
@@ -771,6 +788,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	-- The mouse's right button or the left trigger goes down.
 	local function startStrike()
 		byTouch = false
+		nextStrike, toldStays = nil, false
 		strike(crosshair())
 		-- Painting the whole mech happens once.
 		nextStrike = if tool == "Paint" then nil else os.clock() + STRIKE_AFTER
