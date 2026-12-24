@@ -1,7 +1,9 @@
--- The big screens in the yard, as docs/maps/yard-look.md says: the mechs of the ten best pilots of the week take turns of 12
--- seconds, and players in a match aren't told about them. The server's real code runs, Roblox is a stand-in.
+-- The big screens in the yard, as docs/maps/yard-look.md says: the three top performers of the lobby take turns of 12 seconds,
+-- by their stats, and players in a match neither get turns nor are told about them. The server's real code runs, Roblox is a
+-- stand-in.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
+local PilotStats = require("../src/shared/PilotStats")
 local YardShow = require("../src/shared/YardShow")
 
 -- The strips below the screens, as on docs/screens/yard/strip.jpg.
@@ -14,30 +16,82 @@ assert(says(3, 0) == "NEXT FIGHT | NOW | 3 PILOTS IN")
 assert(says(3, nil) == "NEXT FIGHT | SOON | 3 PILOTS IN", "The clock of a running match isn't the one of the next")
 assert(says(0, 42) == "PRESS FIGHT TO PLAY")
 
--- The week's board, the best first. A pilot whose mech isn't stored has no build.
-type Row = { rank: number, owner: number, ownerName: string, score: number, build: any }
-local board: { Row } = {}
-local isDown = false
-local players: { { UserId: number, isOut: boolean } } = {}
-local told: { [number]: { YardShow.Turn } } = {}
+local function line(id: number, fights: number, kills: number, deaths: number): PilotStats.Line
+	local sheet: PilotStats.Sheet = {
+		level = 1,
+		fights = fights,
+		wins = 38,
+		kills = kills,
+		guns = 0,
+		rams = 0,
+		blades = 0,
+		fists = 0,
+		giants = 0,
+		deaths = deaths,
+		damage = 0,
+	}
+	return { id = id, name = `Pilot{id}`, sheet = sheet, power = 0 }
+end
+local function order(lines: { PilotStats.Line }): string
+	local ids = {}
+	for _, one in YardShow.ranked(lines) do
+		table.insert(ids, one.id)
+	end
+	return table.concat(ids, " ")
+end
+-- K/D counts, not how long somebody has played. Never having died counts as one death.
+assert(order({ line(1, 200, 300, 200), line(2, 20, 60, 20), line(3, 9, 4, 0) }) == "3 2 1")
+assert(
+	order({ line(1, 10, 20, 10), line(2, 40, 80, 40) }) == "2 1",
+	"With the same K/D, more mechs destroyed is better"
+)
+assert(order({ line(1, 1, 3, 0), line(2, 5, 5, 5) }) == "2 1", "One lucky fight beats a pilot with five")
+assert(order({ line(1, 50, 0, 50), line(2, 1, 1, 9) }) == "2", "Nobody gets up there without destroying a mech")
+local notes = YardShow.notes(line(1, 60, 412, 105).sheet)
+assert(notes[1] == "K/D 3.9   WINS 38" and notes[2] == "MECHS DESTROYED 412", table.concat(notes, " | "))
+
+type Fake = { UserId: number, inMatch: boolean?, broken: boolean?, look: string?, line: PilotStats.Line }
+local players: { Fake } = {}
+local told: { [number]: { any } } = {}
 local tagged = 4
 local loop: thread? = nil
+local checked = 0
 local modules: { [string]: any } = {
+	BuildRules = {},
+	PilotStats = PilotStats,
 	YardShow = YardShow,
+	Looks = {
+		worn = function(extras)
+			return extras.look
+		end,
+		painted = function(build, look)
+			return { whose = build.whose, look = look }
+		end,
+	},
 	MechLayout = {
 		problems = function(build)
+			checked += 1
 			return if build.broken then { "It falls apart" } else {}
 		end,
 	},
 	Docks = {
 		isOutOfMatch = function(player)
-			return player.isOut
+			return not player.inMatch
 		end,
 	},
-	Showcase = {
-		board = function()
-			assert(not isDown, "The data store can't be reached")
-			return board
+	PilotFiles = {
+		here = function()
+			local lines = {}
+			for _, player in players do
+				table.insert(lines, player.line)
+			end
+			return lines
+		end,
+	},
+	PlayerData = {
+		get = function(player)
+			local build = { whose = player.UserId, broken = player.broken }
+			return { extras = { look = player.look }, builds = { {}, build }, selected = 2 }
 		end,
 	},
 }
@@ -60,16 +114,13 @@ local services: { [string]: any } = {
 	},
 	ReplicatedStorage = { Shared = byName },
 }
-local made, warned = 0, 0
+local made = 0
 local server = luau.load(luau.compile(fs.readFile("src/server/YardShow.luau")), {
 	debugName = "src/server/YardShow.luau",
 	environment = {
 		script = { Parent = byName },
 		require = function(name)
 			return assert(modules[name], name)
-		end,
-		warn = function()
-			warned += 1
 		end,
 		game = {
 			GetService = function(_, name)
@@ -82,7 +133,7 @@ local server = luau.load(luau.compile(fs.readFile("src/server/YardShow.luau")), 
 				return {
 					FireClient = function(_, player, turn)
 						told[player.UserId] = told[player.UserId] or {}
-						table.insert(told[player.UserId], turn)
+						table.insert(told[player.UserId], turn or "nobody")
 					end,
 				}
 			end,
@@ -103,52 +154,47 @@ local function step()
 	assert(coroutine.resume(assert(loop)))
 end
 
+local function add(id: number, kills: number): Fake
+	local player: Fake = { UserId = id, line = line(id, 10, kills, 10) }
+	table.insert(players, player)
+	return player
+end
+
 tagged = 0
 server.start()
 assert(made == 0 and loop == nil, "A map without the screens has no show")
 tagged = 4
 
--- Two of the first twelve can't be shown: one mech isn't stored, and one falls apart.
-for rank = 1, 14 do
-	table.insert(board, {
-		rank = rank,
-		owner = rank * 10,
-		ownerName = `Pilot{rank}`,
-		score = 1000 - rank,
-		build = if rank == 2 then nil else { broken = rank == 5 },
-	})
-end
-players = { { UserId = 1, isOut = true }, { UserId = 2, isOut = false } }
+add(1, 10)
+add(2, 50).look = "Gold"
+add(3, 40).broken = true
+add(4, 90).inMatch = true
+add(5, 30)
+add(6, 20)
+add(7, 0)
 server.start()
-for _ = 1, 10 do
+for _ = 1, 3 do
 	step()
 end
-local seen = told[1]
-assert(told[2] == nil, "A player in a match is told about the yard")
-local places = {}
+local seen = told[7]
+assert(told[4] == nil, "A player in a match is told about the yard")
+assert(#seen == 4 and #told[1] == 4, "Everybody in the lobby is told about each turn")
+local shown = {}
 for _, turn in seen do
-	table.insert(places, turn.place)
-	assert(turn.count == 10, "Only the ten best get turns")
+	table.insert(shown, `{turn.id}:{turn.place}/{turn.count}`)
+	assert(turn.build.whose == turn.id, "Somebody else's mech")
 end
-assert(table.concat(places, " ") == "1 3 4 6 7 8 9 10 11 12 1", table.concat(places, " "))
-assert(seen[2].name == "Pilot3" and seen[2].id == 30 and seen[2].score == 997 and seen[2].at == 2)
-assert(seen[2].note == "No. 3 this week")
+assert(table.concat(shown, " ") == "2:1/3 5:2/3 6:3/3 2:1/3", table.concat(shown, " "))
+assert(seen[1].build.look == "Gold", "A mech shows without the look its pilot wears")
+assert(seen[2].build.look == nil and seen[2].name == "Pilot5")
+-- Working out a big mech takes a while, so it only happens for those who could be shown.
+assert(checked == 4 * 4, `{checked} mechs were worked out in 4 turns`)
 
--- The board of a new week starts empty, and the round goes on once somebody has scored.
-board = {}
+-- Everyone who was good enough leaves, and then everyone.
+players = { players[7] }
 step()
-assert(#seen == 11, "An empty board shows somebody")
-board = { { rank = 1, owner = 7, ownerName = "Moth", score = 5, build = {} } }
+assert(seen[5] == "nobody", "Someone who left stays on the screens")
+players = {}
 step()
-step()
-assert(#seen == 13 and seen[12].id == 7 and seen[13].id == 7 and seen[13].count == 1)
 
--- Without the data store nothing new comes, and nothing stops.
-isDown = true
-step()
-assert(#seen == 13 and warned == 1)
-isDown = false
-step()
-assert(#seen == 14)
-
-print("ok: the ten best pilots of the week take turns on the big screens")
+print("ok: the lobby's top performers take turns on the big screens")

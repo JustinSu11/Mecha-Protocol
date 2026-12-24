@@ -1,5 +1,5 @@
 --!strict
--- Draws the big screens on the yard's stage: the mechs of the best pilots, one at a time, turning, with a name beside it, and below it
+-- Draws the big screens on the yard's stage: the mechs of the lobby's top performers, one at a time, turning, with a name beside it, and below it
 -- when the next match starts. The frames are mechs.jpg and strip.jpg in docs/screens/yard, and their sizes are twice the ones
 -- here. Each device builds the mech itself, and only for screens that it can see. src/server/YardShow.luau says whose turn it is.
 local CollectionService = game:GetService("CollectionService")
@@ -11,7 +11,6 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
-local UiText = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiText"))
 local YardShow = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("YardShow"))
 
 local YardScreens = {}
@@ -36,7 +35,7 @@ type Screen = {
 	part: BasePart,
 	gui: SurfaceGui,
 	view: ViewportFrame,
-	write: (YardShow.Turn) -> (),
+	write: (YardShow.Turn?) -> (),
 	-- The turn that the text is about, the one whose mech stands in the window since `from`, and the one being built.
 	written: YardShow.Turn?,
 	shown: YardShow.Turn?,
@@ -156,8 +155,7 @@ local function draw(part: BasePart): Screen
 	-- As tall as letters of 66 pixels, which only a long name gets smaller than.
 	local name = label(wall, 150, 98, 66, BOLD, WHITE)
 	name.TextScaled = true
-	local note = label(wall, 248, 40, 31, Ui.fonts.title, SOFT)
-	local score = label(wall, 290, 40, 31, Ui.fonts.title, SOFT)
+	local notes = { label(wall, 248, 40, 31, Ui.fonts.title, SOFT), label(wall, 290, 40, 31, Ui.fonts.title, SOFT) }
 	local dashes = box(wall, 32, 404, COLUMN, 5, WHITE)
 	dashes.BackgroundTransparency = 1
 
@@ -168,14 +166,17 @@ local function draw(part: BasePart): Screen
 		from = 0,
 		seen = false,
 		write = function(now)
-			number.Text = tostring(now.place)
-			name.Text, note.Text = string.upper(now.name), string.upper(now.note)
-			score.Text = `{UiText.number(now.score)} POINTS`
+			number.Text = if now then tostring(now.place) else ""
+			name.Text = if now then string.upper(now.name) else "NOBODY YET"
+			for index, note in notes do
+				note.Text = if now then now.notes[index] or "" else ""
+			end
 			dashes:ClearAllChildren()
-			local step = math.min(DASH + DASH_GAP, COLUMN / now.count)
+			if not now then
+				return
+			end
 			for at = 1, if now.count > 1 then now.count else 0 do
-				local gap = math.min(DASH_GAP, step / 4)
-				box(dashes, (at - 1) * step, 0, step - gap, 5, if at == now.at then WHITE else DIM)
+				box(dashes, (at - 1) * (DASH + DASH_GAP), 0, DASH, 5, if at == now.place then WHITE else DIM)
 			end
 		end,
 	}
@@ -250,12 +251,20 @@ local function checkAll()
 	end
 end
 
--- A mech that nobody changed since stays as it stands, such as when only one pilot has scored this week.
-local function receive(new: YardShow.Turn)
+-- A mech that nobody changed since stays as it stands, such as when only one pilot is good enough.
+local function receive(new: YardShow.Turn?)
 	local old = turn
+	if not new then
+		turn = nil
+		for _, screen in screens do
+			screen.building, screen.shown, screen.written = nil, nil, nil
+			PartPreview.clear(screen.view)
+			screen.write(nil)
+		end
+		return
+	end
 	if old and old.id == new.id and HttpService:JSONEncode(old.build) == HttpService:JSONEncode(new.build) then
-		old.name, old.place, old.note, old.score = new.name, new.place, new.note, new.score
-		old.at, old.count = new.at, new.count
+		old.name, old.place, old.count, old.notes = new.name, new.place, new.count, new.notes
 		for _, screen in screens do
 			if screen.written == old then
 				screen.write(old)
