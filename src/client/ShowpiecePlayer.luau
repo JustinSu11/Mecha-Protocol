@@ -149,7 +149,9 @@ end
 
 -- Turned so that its x axis points along `way`, which is where a beam leaves.
 local function facing(at: { number }, way: { number }): CFrame
-	local from, along = vector(at), vector(way).Unit
+	local from, along = vector(at), vector(way)
+	-- A straight band leaves along no way at all, and the unit of that is no number. Without a bend any way will do.
+	along = if along.Magnitude > 0 then along.Unit else Vector3.xAxis
 	local up = if math.abs(along.Y) < 0.9 then Vector3.yAxis else Vector3.xAxis
 	return CFrame.lookAt(from, from + along, up) * CFrame.Angles(0, math.pi / 2, 0)
 end
