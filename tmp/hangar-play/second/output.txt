@@ -1,0 +1,15 @@
+Second look at the yard, 2026-12-24. Code b311acfd, package 4b4079ee, local copy only.
+
+SETUP
+moved 23216 parts of the arena, the middle is at 0, 0, 0
+51 meshes with 237350 triangles made in memory in 6 s
+the foundry stands behind the ring
+8141 meshes and 3598 plain parts in the ring, 843 of the plain ones can be seen
+HangarMiddle 0, 0, 0, 30 s
+STILL THERE: 21 lines, all of them SoloYard.Elevator, plus WalkthroughStart x1
+
+MECHS
+small 80, 110, 58, feet at 2.2
+giant 304, 330, 80, feet at 2
+small 80, 110, 58, feet at 2
+small 80, 110, 58, feet at 2
