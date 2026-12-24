@@ -1,6 +1,6 @@
 --!nocheck
 -- Builds a bay of the hangar the way models/map/giant_bay.luau and models/map/dock.luau do in Studio, on a stand-in for the
--- place. tests/giantBay.luau, tests/giantCamera.luau and tests/giantLaunch.luau share it.
+-- place. The tests of the new hangar share it.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
@@ -44,42 +44,107 @@ local function run(path: string)
 	return luau.load(fs.readFile(path), { debugName = path, environment = environment })()
 end
 
--- Returns which way the bay is turned, the ring of the hangar, the dock and the airlock. With `practice`, the bay has a way
--- into a practice arena on that side, "Left" or "Right", and the arena stands behind it.
-function GiantBayKit.build(slot: number, practice: string?)
-	local turn = CFrame.Angles(0, math.rad((slot - 1) * 11.25), 0)
+-- What the scripts look for in the old hangar ring: a bay, its dock and its airlock.
+local function oldRing(slots: { number })
 	local yard = add("Model", "SoloYard")
 	local ring = add("Model", "HangarRing", yard)
-	local two = string.format("%02d", slot)
-	local dock = add("Model", `Dock{two}`, add("Folder", "Docks", ring))
-	local lock = add("Model", `Airlock{two}`, add("Model", "Airlocks", ring))
-	add("Folder", `Bay{two}`, add("Folder", "Concourse", ring))
-	for _, name in { "MechSpot", "MechOrigin", "Rig", "PilotSpawn" } do
-		add("Part", name, dock).CFrame = turn * CFrame.new(0, 0.2, 3656)
+	for name, class in
+		{
+			Docks = "Folder",
+			Airlocks = "Model",
+			Concourse = "Folder",
+			PracticeArenas = "Folder",
+			TravelStops = "Folder",
+		}
+	do
+		add(class, name, ring)
 	end
-	local rig = add("Folder", "PilotRig", dock)
-	for _, name in { "Umbilical", "Umbilical", "Emitter" } do
-		add("Part", name, rig)
-	end
-	add("Part", "BuildHere", add("Folder", "BuilderControls", dock))
-	for _, name in { "Platform", "HangarDoor", "Forcefield", "ReadyCenter", "Exit" } do
-		add("Part", name, lock).CanCollide = name == "Platform" or name == "HangarDoor"
-	end
-	run("models/map/giant_bay.luau")(yard, slot, { ends = { "Left", "Right" }, practice = practice })
-	if practice then
-		local arena = add("Model", "Practice01", add("Folder", "PracticeArenas", ring))
-		add("Part", "Zone", arena)
-		add("Part", "Practice arena 1", add("Folder", "TravelStops", ring))
-		run("models/map/giant_practice.luau")(yard, if practice == "Right" then slot else slot - 1, "Practice01")
-	end
-	local meshes, ids = run("models/map/dock_meshes.luau"), {}
-	for name, channels in meshes do
-		for channel in channels do
-			ids[`{name}.{channel}`] = Instance.new("MeshPart")
+	for _, slot in slots do
+		local two = string.format("%02d", slot)
+		local dock = add("Model", `Dock{two}`, ring.Docks)
+		add("Folder", `Bay{two}`, ring.Concourse)
+		for _, name in { "MechSpot", "MechOrigin", "Rig", "PilotSpawn" } do
+			add("Part", name, dock).CFrame = GiantBayKit.turn(slot) * CFrame.new(0, 0.2, 3656)
+		end
+		local rig = add("Folder", "PilotRig", dock)
+		for _, name in { "Umbilical", "Umbilical", "Emitter" } do
+			add("Part", name, rig)
+		end
+		add("Part", "BuildHere", add("Folder", "BuilderControls", dock))
+		local lock = add("Model", `Airlock{two}`, ring.Airlocks)
+		for _, name in { "Platform", "HangarDoor", "Forcefield", "ReadyCenter", "Exit" } do
+			add("Part", name, lock).CanCollide = name == "Platform" or name == "HangarDoor"
 		end
 	end
-	run("models/map/dock.luau")(dock, meshes, ids, DockPlan, { practice = practice })
-	return turn, ring, dock, lock
+	return yard, ring
+end
+
+local function addPractice(ring, index: number)
+	add("Part", "Zone", add("Model", string.format("Practice%02d", index), ring.PracticeArenas))
+	add("Part", `Practice arena {index}`, ring.TravelStops)
+end
+
+local meshes, ids = run("models/map/dock_meshes.luau"), {}
+for name, channels in meshes do
+	for channel in channels do
+		ids[`{name}.{channel}`] = Instance.new("MeshPart")
+	end
+end
+local tools = {
+	bay = run("models/map/giant_bay.luau"),
+	practice = run("models/map/giant_practice.luau"),
+	dock = run("models/map/dock.luau"),
+	meshes = meshes,
+	ids = ids,
+	plan = DockPlan,
+}
+
+-- Which way a bay is turned.
+function GiantBayKit.turn(slot: number): CFrame
+	return CFrame.Angles(0, math.rad((slot - 1) * 11.25), 0)
+end
+
+-- One bay with a wall at both ends. Returns which way it is turned, the ring of the hangar, the dock and the airlock. With
+-- `practice`, the bay has a way into a practice arena on that side, "Left" or "Right", and the arena stands behind it.
+function GiantBayKit.build(slot: number, practice: string?)
+	local yard, ring = oldRing({ slot })
+	local two = string.format("%02d", slot)
+	local dock = ring.Docks[`Dock{two}`]
+	tools.bay(yard, slot, { ends = { "Left", "Right" }, practice = practice })
+	if practice then
+		addPractice(ring, 1)
+		tools.practice(yard, if practice == "Right" then slot else slot - 1, "Practice01")
+	end
+	tools.dock(dock, meshes, ids, DockPlan, { practice = practice })
+	return GiantBayKit.turn(slot), ring, dock, ring.Airlocks[`Airlock{two}`]
+end
+
+-- All 32 bays and the practice arenas, as models/map/giant_ring.luau builds them. `furnish` puts more of the old place into the
+-- yard, and models/map/giant_outside.luau then moves that. Returns the yard and each block of ground that got cleared.
+function GiantBayKit.whole(furnish)
+	local slots = {}
+	for slot = 1, 32 do
+		slots[slot] = slot
+	end
+	local yard, ring = oldRing(slots)
+	for index = 1, 8 do
+		addPractice(ring, index)
+	end
+	local start = furnish(yard)
+	local cleared = {}
+	services.Workspace = {
+		Terrain = {
+			FillBlock = function(_, frame: CFrame, size: Vector3)
+				table.insert(cleared, { CFrame = frame, Size = size })
+			end,
+		},
+		FindFirstChild = function()
+			return start
+		end,
+	}
+	run("models/map/giant_ring.luau")(yard, tools)
+	run("models/map/giant_outside.luau")(yard)
+	return yard, cleared
 end
 
 export type Box = { name: string, low: Vector3, high: Vector3, part: any }

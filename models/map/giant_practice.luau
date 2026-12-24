@@ -18,6 +18,9 @@ local WIDE, HIGH = 360, 350
 -- biggest one. Shots end there too.
 local ACROSS, TALL, TOP = 1500, 440, 900
 local THICK = 16
+-- How far the way in runs beside the line between the two bays, towards the next one: the lift in the dock of bay `slot` stands
+-- closer to that line than anything in the next bay. giant_bay.luau has the same number.
+local ASIDE = 20
 -- Where pilots on foot arrive with the Travel menu: beside the way in, out of the lane.
 local STOP = V(150, 0.05, 4440)
 
@@ -25,9 +28,9 @@ local CONCRETE, STEEL, GROUND = Color3.fromHex("#8A857B"), Color3.fromHex("#6A68
 
 return function(yard, slot, name)
 	local ring = yard.HangarRing
-	-- The arena's own axes: x to the right on the way in, y up, z away from the match arena, 0 at its middle.
+	-- The arena's own axes: x towards the next bay, y up, z away from the match arena, 0 at its middle.
 	local turn = math.rad((slot - 0.5) * 360 / BAYS)
-	local frame = CFrame.new(yard:GetPivot().Position) * CFrame.Angles(0, turn, 0)
+	local frame = CFrame.new(yard:GetPivot().Position) * CFrame.Angles(0, turn, 0) * CFrame.new(ASIDE, 0, 0)
 
 	local leftovers = ServerStorage:FindFirstChild("HangarLeftovers") or Instance.new("Folder")
 	leftovers.Name = "HangarLeftovers"

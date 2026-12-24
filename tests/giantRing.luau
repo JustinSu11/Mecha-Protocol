@@ -1,0 +1,215 @@
+--!nocheck
+-- The whole new hangar, as models/map/giant_ring.luau and giant_outside.luau build it out of the old one: the biggest mech walks
+-- all the way around in the lane with ground under it, nothing of the old scenery stands in a hall or a practice arena, and what
+-- pilots use on foot, the elevator and the spectators' gallery, can be reached and is in no mech's way.
+local roblox = require("@lune/roblox")
+local GiantBayKit = require("../.lune/giantBayKit")
+local CFrame, Vector3, Instance = roblox.CFrame, roblox.Vector3, roblox.Instance
+
+local MECH = 330
+-- Distances from the middle of the match arena, in studs: the two sides of the lane, a dock, the end of the hall and of a
+-- practice arena.
+local INNER, OUTER, DOCK, HALL, FAR = 3575, 3936, 4170, 4496, 5936
+local ROOF = 452
+local PRACTICE = { 3, 8, 11, 15, 20, 25, 28, 31 }
+
+-- Stand-ins for what the place had on 2026-12-24: where, how big, and in the axes of which bay.
+local old = {}
+local function put(parent, name: string, slot: number, x0, y0, z0, x1, y1, z1)
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Size = Vector3.new(x1 - x0, y1 - y0, z1 - z0)
+	part.CFrame = GiantBayKit.turn(slot) * CFrame.new((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)
+	part.Parent = parent
+	table.insert(old, part)
+	return part
+end
+local function group(name: string, parent)
+	local made = Instance.new("Model")
+	made.Name = name
+	made.Parent = parent
+	return made
+end
+local SMELTERS = { 3, 5, 6, 8, 11, 12, 15, 17, 20, 22, 23, 25, 26, 28, 29 }
+local elevator, elevatorStop, gallery, galleryStop, start
+local yard, cleared = GiantBayKit.whole(function(place)
+	local ring, perimeter, foundry = place.HangarRing, group("Perimeter", place), group("Distant foundry", place)
+	for slot = 1, 32 do
+		local fence = group(string.format("Fence%02d", slot), perimeter)
+		put(fence, "Fence post", slot, -2, 224, 3212, 2, 266, 3216)
+		put(fence, "Wire", slot, -318, 240, 3213, 318, 242, 3215)
+		put(fence, "Fence post", slot, -2, 224, 3714, 2, 266, 3718)
+		put(fence, "Wire", slot, -367, 249, 3715, 367, 251, 3717)
+		local works = group(string.format("PowerWorks%02d", slot), perimeter)
+		put(works, "Exhaust", slot, 139, 236, 3256, 209, 245, 3330)
+		put(works, "Service pipe", slot, 107, 236, 3356, 115, 243, 3736)
+	end
+	for index = 1, 8 do
+		put(group(`Watch0{index}`, perimeter), "Grating", 4 * index - 1, -65, 236, 3219, 65, 486, 3304)
+	end
+	for _, number in SMELTERS do
+		local building = group(string.format("Smelter%02d", number), foundry)
+		-- The bay that it stood behind.
+		local slot = number + 1
+		put(building, "Mill", slot, -242, -50, 3960, 244, 405, 4224)
+		put(building, "Smokestack", slot, -160, 245, 4060, -120, 780, 4100)
+	end
+	elevator = put(group("Elevator", place), "Crown", 1, 148, 0, 3560, 192, 32, 3588)
+	elevatorStop = put(ring.TravelStops, "Elevator", 1, 164, 0, 3542, 176, 0.1, 3554)
+	gallery = put(group("SpectatorSeats", ring), "Backplane", 1, 103, 0, 3356, 179, 19, 3357)
+	galleryStop = put(ring.TravelStops, "Spectator area", 1, 131.5, 0, 3388, 143.5, 0.1, 3400)
+	start = put(nil, "WalkthroughStart", 1, -3.5, 0, 3407.5, 3.5, 0.2, 3414.5)
+	return start
+end)
+local ring = yard.HangarRing
+
+local solids = {}
+for _, part in ring:GetDescendants() do
+	if part:IsA("BasePart") and part.CanCollide then
+		table.insert(solids, part)
+	end
+end
+assert(#solids > 32 * 20, `Only {#solids} solid parts`)
+
+for slot = 1, 32 do
+	-- Half a bay to each side of its middle, in steps small enough that every spot of the lane gets looked at.
+	for _, turned in { 0, 0.25, 0.5, 0.75 } do
+		local axes = GiantBayKit.turn(slot + turned)
+		-- The lane has a corner between two bays, where its middle is a little further out.
+		local lane = (INNER + OUTER) / 2 / math.cos(math.rad(math.min(turned, 1 - turned) * 11.25))
+		local floors = {}
+		for _, part in solids do
+			local box = GiantBayKit.boxOf(axes, part)
+			if box.high.Z > INNER and box.low.Z < OUTER and math.abs(box.low.X + box.high.X) < 900 then
+				local isClear = box.high.Y <= 1
+					or box.low.Y >= MECH + 5
+					or box.low.X >= 100
+					or box.high.X <= -100
+					or box.low.Z >= lane + MECH / 2
+					or box.high.Z <= lane - MECH / 2
+				assert(isClear, `The biggest mech hits {box.name} in the lane at bay {slot + turned}`)
+				if math.abs(box.high.Y) < 0.05 then
+					table.insert(floors, part)
+				end
+			end
+		end
+		for z = INNER + 5, OUTER, 40 do
+			local hasGround = false
+			for _, part in floors do
+				local at = part.CFrame:PointToObjectSpace(axes * Vector3.new(0, 0, z))
+				local size = part.Size / 2
+				hasGround = hasGround
+					or (part:IsA("WedgePart") or math.max(math.abs(at.X) - size.X, math.abs(at.Z) - size.Z) < 0.1)
+			end
+			assert(hasGround, `A hole in the lane at bay {slot + turned}, {z}`)
+		end
+	end
+end
+
+-- The scenery stands on the roof or behind the walls.
+local function corners(part): { Vector3 }
+	local found, half = {}, part.Size / 2
+	for _, x in { -1, 0, 1 } do
+		for _, y in { -1, 1 } do
+			for _, z in { -1, 0, 1 } do
+				table.insert(found, part.CFrame * Vector3.new(x * half.X, y * half.Y, z * half.Z))
+			end
+		end
+	end
+	return found
+end
+-- And no corner of a practice arena stands in a building.
+for _, building in yard["Distant foundry"]:GetChildren() do
+	for _, room in ring.PracticeArenas:GetChildren() do
+		for _, corner in corners(room["Side wall"]) do
+			local at = building.Mill.CFrame:PointToObjectSpace(corner)
+			local half = building.Mill.Size / 2
+			assert(
+				math.abs(at.X) > half.X or math.abs(at.Z) > half.Z,
+				`{room.Name} reaches into {building.Name} of the foundry`
+			)
+		end
+	end
+end
+local highest = 0
+for _, part in old do
+	if not part:IsDescendantOf(yard.Perimeter) and not part:IsDescendantOf(yard["Distant foundry"]) then
+		continue
+	end
+	for _, corner in corners(part) do
+		for slot = 1, 32 do
+			local at = GiantBayKit.turn(slot):Inverse() * corner
+			local isInside = at.Z > 0 and math.abs(at.X) <= at.Z * math.tan(math.pi / 32) and at.Z < HALL
+			assert(not isInside or corner.Y >= ROOF - 13, `{part:GetFullName()} stands in the hall of bay {slot}`)
+			if table.find(PRACTICE, slot) then
+				at = GiantBayKit.turn(slot + 0.5):Inverse() * corner
+				local isRoom = math.abs(at.X - 20) < 766 and at.Z > HALL and at.Z < FAR
+				assert(not isRoom, `{part:GetFullName()} stands in the practice arena behind bay {slot}`)
+			end
+		end
+	end
+	if part.Name == "Smokestack" then
+		-- From the middle of the arena, the chimneys show over the fence on the roof.
+		local top = part.CFrame.Position
+		local far = math.sqrt(top.X ^ 2 + top.Z ^ 2)
+		highest += if (top.Y + part.Size.Y / 2) / far > (ROOF + 30) / 3202 then 1 else 0
+	end
+end
+assert(highest == #SMELTERS, `Only {highest} of {#SMELTERS} chimneys can be seen from the arena`)
+
+-- Pilots walk from the lane to the elevator and to the gallery, which stand beside no dock's way out.
+for name, pair in { elevator = { elevator, elevatorStop }, gallery = { gallery, galleryStop } } do
+	local piece, stop = pair[1], pair[2]
+	local far = Vector3.new(piece.CFrame.Position.X, 0, piece.CFrame.Position.Z).Magnitude
+	local before = Vector3.new(stop.CFrame.Position.X, 0, stop.CFrame.Position.Z).Magnitude
+	assert(before > OUTER and before < far, `The way to the {name} isn't on the side of the lane`)
+	for slot = 0, 2 do
+		local box = GiantBayKit.boxOf(GiantBayKit.turn(slot), piece)
+		assert(math.max(box.low.X, -box.high.X) > 180, `The {name} is in the way of the mech of bay {slot}`)
+	end
+	for _, solid in solids do
+		local axes = CFrame.new(piece.CFrame.Position) * piece.CFrame.Rotation
+		local box = GiantBayKit.boxOf(axes, solid)
+		local half = piece.Size / 2
+		local isApart = solid == piece
+			or solid == stop
+			or box.high.Y < 0.3 - half.Y
+			or box.low.Y > half.Y
+			or box.low.X > half.X
+			or box.high.X < -half.X
+			or box.low.Z > half.Z
+			or box.high.Z < -half.Z
+		assert(isApart, `The {name} stands in {box.name}`)
+	end
+end
+local at = start.CFrame.Position
+assert(math.abs(at.X) > MECH / 2 + 5 and at.Z > OUTER and at.Z < DOCK, "Players start in the way of a mech")
+
+-- The old ground goes wherever a mech walks, and the ground of the match arena stays.
+local function isCleared(at: Vector3): boolean
+	for _, block in cleared do
+		local inside = block.CFrame:PointToObjectSpace(at)
+		local half = block.Size / 2
+		if math.abs(inside.X) <= half.X and math.abs(inside.Y) <= half.Y and math.abs(inside.Z) <= half.Z then
+			return true
+		end
+	end
+	return false
+end
+for turn = 0, 360, 1.25 do
+	local axes = CFrame.Angles(0, math.rad(turn), 0)
+	for _, z in { 3300, 3600, 3900, 4200, 4450 } do
+		assert(isCleared(axes * Vector3.new(0, 5, z)), `Old ground is left at {turn} degrees, {z}`)
+	end
+	assert(not isCleared(axes * Vector3.new(0, 5, 3170)), "The ground of the arena is gone")
+end
+for _, slot in PRACTICE do
+	for x = -740, 740, 148 do
+		for z = 4500, 5900, 200 do
+			assert(isCleared(GiantBayKit.turn(slot + 0.5) * Vector3.new(x, 5, z)), `Old ground in practice at {x}, {z}`)
+		end
+	end
+end
+print(
+	`ok: the biggest mech walks around the whole ring, and the old scenery stands clear of 32 bays and 8 practice arenas`
+)
