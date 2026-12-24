@@ -1442,7 +1442,8 @@ def main():
             x, y, fwd = shots["scale"]
             z = ground_at(x, y) + 3.4
             f = math.radians(fwd)
-            camera((x, y, z), (x + math.cos(f) * 100, y + math.sin(f) * 100, z + 13), 68)
+            tx, ty = x + math.cos(f) * 100, y + math.sin(f) * 100
+            camera((x, y, z), (tx, ty, max(z, ground_at(tx, ty)) + 13), 68)
             place_scale(x, y, fwd)
             scene.camera.data.clip_start = 0.5
             print("scale camera", shots["scale"])
