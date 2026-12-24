@@ -21,6 +21,7 @@ local PlayerData = require(script.Parent.PlayerData)
 local ReadyCheck = require(script.Parent.ReadyCheck)
 local Scavenging = require(script.Parent.Scavenging)
 local Squads = require(script.Parent.Squads)
+local TryDrive = require(script.Parent.TryDrive)
 local Standings = require(script.Parent.Standings)
 
 local Match = {}
@@ -101,7 +102,7 @@ local function findAboard(airlocks: { Model }, isThere: ((Model, Model) -> boole
 end
 
 -- Every piloted mech that may play and is out in the hangar's yard. `place` is any of the places there. Whoever is still in their
--- first fight doesn't get pulled into a match (Claude's choice).
+-- first fight doesn't get pulled into a match, nor does a test drive (Claude's choice). A tried part must never get there.
 local function findInYard(place: Model, limit: number): { Aboard }
 	local found: { Aboard } = {}
 	for _, player in Players:GetPlayers() do
@@ -111,6 +112,8 @@ local function findInYard(place: Model, limit: number): { Aboard }
 				mech
 				and mech:GetAttribute("Practice") == MechHealth.YARD
 				and (lesson == nil or lesson == "Airlock")
+				and player:GetAttribute("Testing") == nil
+				and not TryDrive.isOn(player)
 				and not isTooStrong(mech, limit)
 			then
 				table.insert(found, { airlock = place, squad = Squads.of(player), player = player, mech = mech })
@@ -618,7 +621,9 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 				player:SetAttribute("AirlockTaken", if shutOut[player] then true else nil)
 				player:SetAttribute("Squadmates", Squads.mates(player))
 				local mech = Docks.piloted(player)
-				player:SetAttribute("PowerLimit", if mech and isTooStrong(mech, limit) then limit else nil)
+				-- The Power limit doesn't matter while they only try a part in the yard.
+				local isOver = mech and not TryDrive.isOn(player) and isTooStrong(mech, limit)
+				player:SetAttribute("PowerLimit", if isOver then limit else nil)
 			end)
 		end
 	end

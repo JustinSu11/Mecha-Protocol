@@ -137,6 +137,18 @@ It is one shared, round place in the middle of the hangar, where everyone waits 
 - **Nobody flies out.** Justin asked twice on 2026-12-24 how flying mechs are kept in. The same see-through forcefield as over the arena closes the yard about 1,600 studs up. Mechs, blinks and shots stop at it, and the server puts a mech back that gets past it (Claude's answer to him, with Claude's numbers).
 - The map turns the yard on with the number attributes `YardRadius` and `YardHeight` on `SoloYard.HangarRing`. Its middle is the Vector3 attribute `HangarMiddle` on `SoloYard`, a point on the floor, or else the model's pivot. Without the two numbers there is no yard. Each target is marked by one anchored, invisible part in `SoloYard.HangarRing.YardTargets`: the target stands on the floor below the part's middle, facing the way the part looks. Without the folder there are no targets.
 
+#### Test drive and trying a part
+
+Justin approved both on 2026-12-24: "TEST in the builder: one press and you drive your build in the yard, with targets. BACK TO BUILD returns you to the same spot." and "TRY IT on a part's page puts it on your own mech for a minute in the yard." The buttons are still to be designed. The server side and the rules are in, and what follows is Claude's choice:
+
+- **TEST** saves the build as the builder's save does, then puts the player into their mech and the mech on a free spot near the practice targets, facing them. BACK TO BUILD docks the mech, stands the pilot at their rig and opens the builder with the same build, camera and tool.
+- **A build that isn't fit to leave the dock is refused** with the reason. So is anyone in a match or in their first fight. On a map without a yard it says "Practice opens with the new hangar".
+- **TRY IT** works for parts that the store or a Robux page sells. The part takes the place of one of the same type, size and mount, and every copy of that part on the mech, so a pair of legs stays a pair. With several such parts, the one there is most of goes. A mech with none says "Your mech has nothing this can replace".
+- **The minute starts when the mech stands in the yard.** After it, the mech is back in its dock with the player's own build. Leaving the mech ends it early.
+- **Nothing is owned or saved by trying.** Selling, fusing and saving see only what the player has.
+- **Neither one signs up for a match.** A mech with a tried part can never go into one: whatever takes mechs into a match has to end the trial first or leave that mech out.
+- **The bracket's Power limit doesn't matter** for a tried part. There is no pressure wording and no timer sound.
+
 ### Match cycle
 
 | Phase   | Length                                                              | What happens                                                                                                                                                                                                            |
@@ -175,7 +187,7 @@ Justin's words, 2026-12-24: "the mechs still sit in the docks and you pilot them
 
 **A FIGHT button replaces this.** Justin asked for it on 2026-12-24 at 11:21 UTC: "what if we removed the ready up thing and just have a fight button that will queue players up for a match". It is being built on its own branch and goes into the game together with the yard. Until it is in, the rules below decide.
 
-- **A squad counts as ready while at least one of its mechs is in the yard.** Anyone who isn't out there when the launch starts sits this match out. Driving back into the dock backs out.
+- **A squad counts as ready while at least one of its mechs is in the yard.** Anyone who isn't out there when the launch starts sits this match out. Driving back into the dock backs out. A [test drive](#test-drive-and-trying-a-part) doesn't count.
 - **A match needs the minimum number of ready squads** for its level. If the break ends with too few, the match waits. Once enough squads are ready, a 10-second countdown runs and then the launch starts. If squads back out and drop the count below the minimum, the countdown stops.
 - Someone who is still in their [first fight](#the-first-fight) isn't pulled into a match, though the target of it stands in the yard. They count once they opened the Rustbox or skipped the rest (Claude's choice).
 - A mech with too much Power for the server doesn't count and just stays in the yard (Claude's choice).

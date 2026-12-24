@@ -225,6 +225,11 @@ modules.PlayerData = setmetatable({
 		return { xp = 0, feats = {}, builds = { {} }, selected = 1 }
 	end,
 }, { __index = nothing })
+modules.TryDrive = {
+	isOn = function(player: any)
+		return player:GetAttribute("Trying") ~= nil
+	end,
+}
 modules.Squads = {
 	of = function(player)
 		return player.UserId

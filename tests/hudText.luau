@@ -52,7 +52,7 @@ local shutOut = HudText.format({
 })
 assert(shutOut == "Launching in 0:09\n5 ready, 4 needed\nAirlock taken, use another", shutOut)
 -- In a hangar with a yard, whoever isn't ready has to know how to join. A mech that is too powerful can't join that way.
-local function inYard(isReady: boolean, powerLimit: number): string
+local function inYard(isReady: boolean, powerLimit: number, testing: boolean?): string
 	return HudText.format({
 		phase = "Countdown",
 		timeLeft = 9,
@@ -61,6 +61,7 @@ local function inYard(isReady: boolean, powerLimit: number): string
 		alive = 0,
 		isReady = isReady,
 		hasYard = true,
+		testing = testing,
 		powerLimit = powerLimit,
 		mates = "",
 		winner = "",
@@ -73,6 +74,8 @@ end
 assert(inYard(false, 0) == "Launching in 0:09\n5 ready, 4 needed\nDrive into the yard to join")
 assert(inYard(true, 0) == "Launching in 0:09\n5 ready, 4 needed\nYour squad is ready")
 assert(not string.find(inYard(false, 2500), "Drive into"), "A mech that can't join is told to drive into the yard")
+-- Someone on a test drive is in the yard already, and isn't going into the match.
+assert(inYard(false, 0, true) == "Launching in 0:09\n5 ready, 4 needed\nA test drive doesn't join the match")
 local refused = "Above the 2500 Power limit"
 assert(show("Countdown", 9, false, 6) == `Launching in 0:09\n{squads}\n{refused}`)
 local practice = show("Waiting", 0, true, 5)

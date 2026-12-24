@@ -110,6 +110,14 @@ function Practice.limit(mech: Model, from: Vector3, path: Vector3): Vector3?
 	return path * Bounds.shareInside(placeIn(zone, from), Bounds.along(list(path), axesOf(zone)), list(zone.Size))
 end
 
+-- The middle of the hangar's round yard and how far it reaches, or nothing on a map without one.
+function Practice.yard(): (Vector3?, number?)
+	if round then
+		return round.middle, round.radius
+	end
+	return nil, nil
+end
+
 -- Where to put a mech or a target for a player at `position`, and the name of that place: the yard's side that is
 -- nearest, or without a yard the practice arena that is nearest.
 function Practice.nearest(position: Vector3): (ClearSpot.Place, string)

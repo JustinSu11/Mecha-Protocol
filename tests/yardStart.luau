@@ -268,6 +268,11 @@ local function world(count: number, needed: number?)
 			return { xp = 0, feats = {}, builds = { {} }, selected = 1 }
 		end,
 	}, { __index = nothing })
+	modules.TryDrive = {
+		isOn = function(player: any)
+			return player:GetAttribute("Trying") ~= nil
+		end,
+	}
 	modules.Squads = {
 		of = function(player)
 			return squadOf[player.UserId] or player.UserId
@@ -391,6 +396,16 @@ assert(not w.isReady(3), "A pilot on foot counts as ready")
 assert(not w.isReady(4), "A new player gets pulled out of the first fight")
 assert(w.isReady(5), "A new player who is done with the first fight has to count")
 assert(w.isReady(6) and w.state:GetAttribute("Ready") == 3)
+-- A test drive is no sign-up, and a mech with a part that is only tried must never go into a match.
+for mark, value in { Testing = true, Trying = "SalvageLeg" } do
+	w.players[1]:SetAttribute(mark, value)
+	w.drive(1, OUT)
+	w.tick()
+	assert(not w.isReady(1) and w.state:GetAttribute("Ready") == 3, `A mech that is {mark} counts as ready`)
+	w.players[1]:SetAttribute(mark, nil)
+	w.drive(1, DOCK)
+	w.tick()
+end
 
 -- The ride. Justin decided on 2026-12-24: "instead of the floor opening up they just get a loading screen and then spawn into a lift
 -- bringing them up into the arena". Player 1 has the biggest mech, lopsided, high up in the air and tilted. Player 2 is still in

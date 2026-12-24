@@ -75,6 +75,7 @@ if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
 		require(script.Parent.Remotes.OrderEmotes).start()
 		require(script.Parent.Remotes.RobuxShop).start()
 		require(script.Parent.Remotes.Rig).start()
+		require(script.Parent.Remotes.TestDrive).start()
 		require(script.Parent.Remotes.Mend).start()
 		require(script.Parent.Remotes.Skate).start(Docks.piloted)
 		require(script.Parent.Remotes.Thrust).start(Docks.piloted)

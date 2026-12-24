@@ -156,6 +156,11 @@ local function play(count: number, leaving: number, bots: number, needed: number
 			end
 		end,
 	})
+	modules.TryDrive = {
+		isOn = function(player: any)
+			return player:GetAttribute("Trying") ~= nil
+		end,
+	}
 	modules.Squads = {
 		of = function(player)
 			return player.UserId
