@@ -38,6 +38,7 @@ CHANNELS = {
     "DockDecks Glow": [(0, "warm")],
     "DockSpine Secondary": BLACK,
     "DockSpine Detail": BLACK,
+    "DockDesk Primary": [(0, "plain graphite")],
     "DockDesk Secondary": BLACK,
     "DockProps Primary": [(0, "steel")],
     "DockProps Secondary": ORANGE,
@@ -160,6 +161,10 @@ def skin(piece, name, points, normals, faces):
             scale = high * PX / (b - a)
         middle = (a + b) / 2
         u0 = pick.random()
+        # As in bay.py: a short piece of a lamp keeps clear of the dark gaps between two lamps.
+        wide = long * PX / scale
+        if row in ("cool", "warm") and wide < 220:
+            u0 = (int(u0 * 8) * 256 + 18 + u0 * 8 % 1 * (220 - wide)) / N
         source += used.tolist()
         uvs += list(zip(u0 + (s - s.min()) * PX / scale / N, (middle - (t - (t.min() + t.max()) / 2) * PX / scale) / N))
         made.append(back.reshape(-1, 3) + len(source) - len(used))

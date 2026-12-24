@@ -287,15 +287,18 @@ return function(dock, meshes, ids, plan, options)
 		local gui = Instance.new("SurfaceGui")
 		gui.Face = face
 		gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-		-- TextScaled stops at 100 pixels, so 2 for each stud lets a number fill a board of 50 studs.
-		gui.PixelsPerStud = if size.X > 30 then 2 else 40
+		-- Text stops at 100 pixels, and TextScaled leaves room around it. So the bay's number gets a size of its own: 60
+		-- studs, with digits about 42 high.
+		local big = size.X > 30
+		gui.PixelsPerStud = if big then 100 / 60 else 40
 		gui.LightInfluence = if face == Enum.NormalId.Top then 1 else 0
 		gui.MaxDistance = 1500
 		local label = Instance.new("TextLabel")
 		label.Size = UDim2.fromScale(1, 1)
 		label.BackgroundTransparency = 1
 		label.FontFace = Font.fromEnum(Enum.Font.GothamBlack)
-		label.TextScaled = true
+		label.TextScaled = not big
+		label.TextSize = 100
 		label.TextColor3 = color
 		label.Text = text
 		label.Parent = gui

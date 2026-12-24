@@ -385,6 +385,7 @@ MARKS |= {
     "scuff": (768, 768, 512, 512),
     "keep": (1280, 768, 768, 256),
     "bay": (1280, 1024, 768, 256),
+    "practice": (0, 1280, 512, 128),
     "crest": (512, 1280, 512, 512),
     "strip": (1024, 1280, 1024, 128),
     "shade": (1024, 1408, 768, 192),
@@ -426,6 +427,7 @@ def marks(folder):
     draw("bay", lambda d, w, h: d.text((w / 2, h / 2), "BAY", 255, font(280, HEAVY), "mm"), white)
     draw("strip", lambda d, w, h: [d.polygon([(k * 128 - 64, h), (k * 128, h), (k * 128 + 128, 0), (k * 128 + 64, 0)], 255) for k in range(-1, 9)], yellow)
     draw("lift", lambda d, w, h: d.text((w / 2, h / 2), "ARENA LIFT", 255, font(150, HEAVY), "mm"), white)
+    draw("practice", lambda d, w, h: d.text((w / 2, h / 2), "PRACTICE", 255, font(96, HEAVY), "mm"), white)
     draw("danger", lambda d, w, h: (d.polygon([(24, h - 24), (134, 30), (244, h - 24)], 255), d.polygon([(134, 80), (120, 170), (148, 170)], 0), d.ellipse([122, 184, 146, 208], 0), d.text((280, h / 2), "MOVING MECHS", 255, font(92, HEAVY), "lm")), yellow)
     draw("lane", lambda d, w, h: d.text((w / 2, h / 2), "MECH LANE", 255, font(150, HEAVY), "mm"), white)
 
