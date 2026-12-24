@@ -25,7 +25,6 @@ PLAN = open(os.path.join(HERE, "giant_plan.luau"), encoding="utf-8").read()
 RING, STEP = (float(re.search(rf"^Plan\.{name} = ([\d.]+)$", PLAN, re.M)[1]) for name in ("ARENA", "STEP"))
 DOOR, DOCK, WALL = (RING + float(re.search(rf"^Plan\.{name} = Plan\.ARENA \+ (\d+)$", PLAN, re.M)[1]) for name in ("DOOR", "DOCK", "WALL"))
 RING, DOOR, WALL = RING - DOCK, DOOR - DOCK, WALL - DOCK
-PAD = 2300 - DOCK  # the middle of the launch pad in the yard
 ROOF, BEAMS = 440, 394
 WIDE, HIGH = 360, 350
 STAGE = 0.4  # the top of the turntable
@@ -647,46 +646,6 @@ def roof_backing():
     return m
 
 
-def launch_deck():
-    """What lies on the launch pad that takes a mech down to the arena, 360 by 360, its front to -z: a warning edge, a strip of lamps,
-    plates, and a ring to stand in. Mechs walk on it, so nothing is higher than half a stud."""
-    m = Mesh("LaunchDeck")
-    lay = lambda x, z, wide, high, thick, turn=0.0, **more: m.slab((x, 0.1, z), (math.cos(turn), 0, -math.sin(turn)), (-math.sin(turn), 0, -math.cos(turn)), wide, high, thick, bevel=0.1, **more)
-    for k in range(4):
-        q = math.pi / 2 * k
-        go = lambda x, z: (x * math.cos(q) + z * math.sin(q), z * math.cos(q) - x * math.sin(q))
-        lay(*go(0, 173), 359, 13, 0.4, q, face="hazard", u0=0.0)
-        lay(*go(0, 164), 340, 3, 0.35, q, face="steel")
-        for x in (-104, 0, 104):
-            lay(*go(x, 157), 78, 6, 0.3, q, face="cool")
-        lay(*go(132, 132), 42, 42, 0.35, q, face="plain white", cut=12)
-        lay(*go(132, 132), 22, 22, 0.45, q, face="graphite")
-        # Plates between the corners and the ring.
-        for x in (-78, -26, 26, 78):
-            lay(*go(x, 131), 50, 40, 0.25, q, cell=GRAPHITE[(k + int(x / 52 + 2)) % len(GRAPHITE)])
-    # The ring, and four wedges that point at its middle.
-    count = 32
-    for k in range(count):
-        q = 2 * math.pi * (k + 0.5) / count
-        lay(math.sin(q) * 104, math.cos(q) * 104, 104 * 2 * math.tan(math.pi / count) + 0.4, 5, 0.3, q, face="plain white")
-        if k % 2:
-            lay(math.sin(q) * 97, math.cos(q) * 97, 14, 2.4, 0.3, q, face="cool")
-    for k in range(4):
-        q = math.pi / 2 * k
-        for i in range(3):
-            lay(math.sin(q) * (78 - i * 13), math.cos(q) * (78 - i * 13), 24 - i * 6, 6, 0.3, q, face="plain orange", cut=2)
-    return m
-
-
-def launch_floor():
-    """The floor under it."""
-    m = Mesh("LaunchFloor", "floor")
-    m.tint = LANE
-    corners = [(-178, 178), (178, 178), (178, -178), (-178, -178)]
-    m.face([(x, 0.1, z) for x, z in corners], [(x / 128, -z / 128) for x, z in corners], [(0, 1, 0)] * 4)
-    return m
-
-
 def riser():
     """A supply pipe from floor to roof, where the door walls of two bays meet."""
     m = Mesh("WallRiser")
@@ -707,7 +666,7 @@ def roof_seam():
 
 
 def door_frame():
-    """Half of the frame around the lift's door, from its opening at x 0 outwards. The other half is mirrored."""
+    """Half of the frame around the gate to the yard, from its opening at x 0 outwards. The other half is mirrored."""
     m = Mesh("DoorFrame")
     top = HIGH
     outline = [(0, 0), (0, 14), (8, 26), (26, 26), (36, 12), (36, 0)]
@@ -721,36 +680,18 @@ def door_frame():
 
 
 def door_lintel():
-    """Half of the lintel, with the housing of the door leaves. It is a piece of its own because it hangs over the mechs."""
+    """Half of the lintel over the gate. It is a piece of its own because it hangs over the mechs."""
     m = Mesh("DoorLintel")
     top, lap = HIGH, 1.6
     # The halves meet at -WIDE / 2. Each reaches over the middle by its chamfer, or a bright line shows between them.
-    # The lip under it reaches back to the top leaf, or a dark slot shows over the closed door.
-    m.block((-WIDE / 4 - 0.2, top + 0.9, 3.05), (WIDE / 2 + 0.4, 2, 9.9), {"front": "beam", "bottom": "plain graphite", "all": "plain graphite"}, 0.4)
+    # The lip under it reaches back to the wall over the gate (ShaftTop), or a dark slot shows between them.
+    m.block((-WIDE / 4 - 0.2, top + 0.9, -4.75), (WIDE / 2 + 0.4, 2, 25.5), {"front": "beam", "bottom": "plain graphite", "all": "plain graphite"}, 0.4)
     m.plate(-WIDE / 2 - lap, top + 2, 108 + lap, 34, 0, 18, face="plain graphite", bevel=lap)
     m.packed(-WIDE / 2 + 109, top + 2, WIDE / 2 - 109, 34, GRAPHITE, (13, 17))
     m.packed(-WIDE / 2, top + 58, WIDE / 2, 32, VENT[1:] + GRAPHITE, (5, 9))
     m.plate(-WIDE / 2 - lap, top + 37, WIDE / 2 + lap, 20, 0, 22, face="beam", bevel=lap, scale=2)
     for k in range(3):
         m.plate(-50 - k * 58, top + 44, 40, 5, 22, 1.2, face="warm", bevel=0.3)
-    return m
-
-
-def door_leaf(kind):
-    """One of the four leaves, 360 by 87.5, in two versions. They slide behind each other, so nothing stands out more than 3 studs."""
-    m = Mesh(f"DoorLeaf{kind}")
-    # A stud higher than its share, so no light falls between two leaves.
-    m.plate(-WIDE / 2, 0, WIDE, 88.5, 0, 0.6, face="dark", bevel=0.1)
-    m.packed(-WIDE / 2, 13, WIDE, 60, WHITE[:1] + WHITE[2:], (2.4, 3), 1.2, cut=6)
-    m.plate(-WIDE / 2, 0, WIDE, 13, 0, 2.6, face="hazard", bevel=0.8)
-    m.plate(-WIDE / 2, 73, WIDE, 15.5, 0, 2.6, face="beam", bevel=0.8, scale=1.6)
-    # Its other side, for whoever stands on the lift. Flat, because the next leaf slides past half a stud behind it.
-    back = Mesh(m.name + "Back")
-    back.plate(-WIDE / 2, 0, WIDE, 88.5, 0, 0.1, face="dark", bevel=0.02)
-    back.plate(-WIDE / 2, 0, WIDE, 11, 0.1, 0.3, face="hazard", bevel=0.1)
-    back.packed(-WIDE / 2, 12, WIDE, 62, GRAPHITE if kind == "A" else WHITE, (0.3, 0.32), 1.2, 0.1, cut=6)
-    back.plate(-WIDE / 2, 75, WIDE, 13.5, 0.1, 0.3, face="beam", bevel=0.1, scale=1.6)
-    m.take(back, {"at": (0, 0, 0), "turn": 180})
     return m
 
 
@@ -1353,7 +1294,7 @@ def mirrored(m):
 
 def pieces():
     made = [field_low(k) for k in ("Shutter", "Vents", "Pipes", "Tanks")] + [field_mid(k) for k in "ABC"] + [field_high(k) for k in ("Plain", "Armor")]
-    made += [field_glass(), field_shade(), rib(), riser(), pier_nose(), pier_side(), *map(shaft_panel, "ABC"), shaft_top(), shaft_beam(), way_floor(), way_edge(), sign(), backing(), roof_backing(), launch_deck(), launch_floor(), roof_seam(), door_frame(), door_lintel(), door_leaf("A"), door_leaf("B"), truss(), roof_panel("Skylight"), roof_panel("Ducts"), lamp_bank(), spine(), roof_arm(), trench(), runway(90), runway(134), track(), floor_seam(), stage_light(), floor_ring(True), floor_ring(False), floor_line()]
+    made += [field_glass(), field_shade(), rib(), riser(), pier_nose(), pier_side(), *map(shaft_panel, "ABC"), shaft_top(), shaft_beam(), way_floor(), way_edge(), sign(), backing(), roof_backing(), roof_seam(), door_frame(), door_lintel(), truss(), roof_panel("Skylight"), roof_panel("Ducts"), lamp_bank(), spine(), roof_arm(), trench(), runway(90), runway(134), track(), floor_seam(), stage_light(), floor_ring(True), floor_ring(False), floor_line()]
     made += [floor_piece("FloorLane", DOOR, DOOR + 361, 0.05, LANE), floor_piece("FloorBay", DOOR + 361, WALL, 0.05, APRON)]
     made += [robot_arm(), reach_arm(), gantry(), hauler(), barrier(), screen_frame()] + [cargo(k) for k in ("Crates", "Tanks", "Reel", "Bench")]
     made += [mark(str(i), 60) for i in range(10)] + [mark(k, w) for k, w in SIZES.items()] + [picture(f"Screen{k}", box, 94) for k, box in SCREENS.items()]
@@ -1368,9 +1309,8 @@ VERSIONS = ("Odd", "Even")
 
 
 def everything(version):
-    """Every piece of one bay: its name, its place, its turn around y in degrees, and more: scale, wide (stretched along x),
-    flat (lying on the floor), leaf (of the door) and deck (on the launch pad). The two digits of its number are Mark#1 and
-    Mark#2."""
+    """Every piece of one bay: its name, its place, its turn around y in degrees, and more: scale, wide (stretched along x) and
+    flat (lying on the floor). The two digits of its number are Mark#1 and Mark#2."""
     pick = random.Random(version)
     put = []
 
@@ -1431,13 +1371,12 @@ def everything(version):
         at("Backing", s * (WIDE / 2 + rest / 2), 0, DOOR, wide=rest / PITCH)
     # Between the last ribs of two bays.
     at("WallRiser", -half(DOOR), 0, DOOR, -lean)
-    for k in range(4):
-        at(f"DoorLeaf{'AB'[k % 2]}", 0, HIGH - 87.5 * (k + 1), DOOR - 5 - 3.5 * k, leaf=k)
     at("RoofSign", 0, HIGH + 19, DOOR + 17.6)
-    # The ceiling over the way to the yard, and the wall over its two openings. The leaves of the open door hang behind the one of them.
+    # The ceiling over the way to the yard, and the wall over its two openings.
     for k in range(3):
         for x in (-WIDE / 2, -60, 60):
-            at("RoofSkylight", x, HIGH + 44, DOOR - 76 - 119 * k, wide=120 / PITCH)
+            # They overlap a little, or light falls through where two of them meet.
+            at("RoofSkylight", x - 0.2, HIGH + 44, DOOR - 76 - 119 * k, wide=120.4 / PITCH)
             at("RoofShaftBeam", x, HIGH + 44, DOOR - 17 - 119 * k, wide=120 / PITCH)
         at("ShaftTop", 120 * (k - 1), HIGH, DOOR - 17, 180, wide=120 / 124)
         at("ShaftTop", 120 * (k - 1), HIGH, RING + 16, 0, wide=120 / 124)
@@ -1467,9 +1406,6 @@ def everything(version):
         for z in (DOOR + 150, -150, 40):
             at("RoofArm" if s > 0 else "RoofArmMirror", 0, 0, z)
     at("RoofBacking", 0, 0, 0)
-    # The launch pad out in the yard, which takes a mech down to the arena. What lies on it goes down with it.
-    for name in ("LaunchFloor", "LaunchDeck"):
-        at(name, 0, 0, PAD, deck=True)
     at("FloorLane", 0, 0, 0)
     at("FloorBay", 0, 0, 0)
     for z in (DOOR + 34, DOOR + 357):
@@ -1559,7 +1495,7 @@ MOST = 18000  # triangles in one mesh. Roblox takes 20,000.
 def part_of(item):
     """Which large mesh a piece belongs to, or None for what moves, stands on the floor or carries the bay's number."""
     name = item["piece"]
-    if name.startswith(("DoorLeaf", "Launch", "Prop", "Mark#")):
+    if name.startswith(("Prop", "Mark#")):
         return None
     if name in ("FloorLane", "FloorWay"):
         return "FloorLane"

@@ -7,8 +7,9 @@
 local AssetService = game:GetService("AssetService")
 
 local V = Vector3.new
+local Plan = require(script.Parent.giant_plan)
 -- From the middle of the ring to the middle of a dock, where the layout counts from.
-local DOCK = require(script.Parent.giant_plan).DOCK
+local DOCK = Plan.DOCK
 -- What the modeled pieces take the place of. The other plain parts stay as the dark ground behind them.
 local HIDDEN =
 	{ RoofBeam = true, HallLamp = true, DoorLeaf = true, HangarDoor = true, PierFoot = true, WallFoot = true }
@@ -88,7 +89,7 @@ return function(list, ids)
 		local ring = yard.HangarRing
 		local two = string.format("%02d", slot)
 		local shell = ring[`Shell{two}`]
-		local bay = CFrame.new(yard:GetPivot().Position)
+		local bay = CFrame.new(Plan.middle(yard))
 		-- A shell without its dock lost its MechSpot, so the bay's direction comes from its lintel.
 		bay *= shell.Lintel.CFrame.Rotation
 
