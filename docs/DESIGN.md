@@ -1155,6 +1155,7 @@ Scrap lies around the arena for players to loot. During a match, they choose bet
 - **Repairing:** a player can spend looted Scrap to restore damaged parts. Bringing back a part that broke off costs more, and raises the mech's remaining Power again. A mech that has exploded can't be repaired.
 - **One key repairs.** Pressing the repair key starts repairing, and pressing it again stops. Touch and controller players get a button for it.
 - **Repair time matches the damage.** The more HP there is to restore, the longer it takes. A scratch is quick and a wrecked mech is slow.
+- **A pilot reads why nothing happens** (Claude's choice). In a match, without Scrap, the repair dial is grey and says NO SCRAP. While repairing, a line under the crosshair says to stay still. When a repair stops by itself, the line says why for a moment: moving, hit, out of Scrap or fully repaired.
 - **Finished repairs are kept.** HP comes back bit by bit, and Scrap is spent at the same pace. If a repair is interrupted, everything restored so far stays, and the next repair carries on from there. That includes progress on a part that broke off, which reattaches once its repair is done.
 - **Taking it home:** Scrap a player still holds when the match ends is added to their normal match rewards.
 - **Only looted Scrap pays for repairs.** Scrap saved from earlier matches can't be used in a fight, and Scrap boosters raise only the normal match reward, not what a player loots. Otherwise rich or paying players could buy a win, which breaks pillar 3.
