@@ -116,6 +116,11 @@ assert(HudText.comes("Ana, Danny, Kim") == "Ana, Danny and Kim come with you")
 
 -- When the FIGHT plate shows: in a map with a yard, but not in a player's first fight before its last step, not while
 -- they fight in a match, and not while something else has the screen.
+-- A save that is still loading has no level and no Scrap to show yet.
+assert(HudText.showsProgress(true, true))
+assert(not HudText.showsProgress(false, true), "Level 1 and no Scrap show before the save is there")
+assert(not HudText.showsProgress(true, false))
+
 local function shows(change: (HudText.FightFacts) -> ()): boolean
 	local facts: HudText.FightFacts = { hasYard = true, loaded = true, inMatch = false, covered = false }
 	change(facts)

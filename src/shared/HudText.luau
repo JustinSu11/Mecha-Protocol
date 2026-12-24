@@ -306,6 +306,12 @@ function HudText.showsFight(facts: FightFacts): boolean
 	return facts.hasYard and facts.loaded and isTaught and not facts.inMatch and not facts.covered
 end
 
+-- Whether the level, the Scrap and what the next level gives show in the hangar. `place` is whether there is room for
+-- them now. Never before the save is there: a player of level 40 would read Level 1 and no Scrap.
+function HudText.showsProgress(loaded: boolean, place: boolean): boolean
+	return loaded and place
+end
+
 -- What the plate of a queued player says: the clock while it counts down to the match, a heading and a line.
 export type Waiting = { clock: string?, title: string, detail: string? }
 

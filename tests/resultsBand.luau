@@ -52,6 +52,10 @@ local player: any = {
 	end,
 }
 local back: () -> () = nothing
+local holdsPad: () -> boolean = function()
+	return false
+end
+local isWindowOpen = false
 local stepBack: () -> () = nothing
 local firstSelected: () -> any = function()
 	return nil
@@ -71,6 +75,16 @@ local modules: { [string]: any } = {
 			return true, nil
 		end,
 	},
+	HangarMenu = {
+		isOpen = function()
+			return isWindowOpen
+		end,
+	},
+	Tablet = {
+		isOpen = function()
+			return false
+		end,
+	},
 	LevelBadge = {
 		create = function(parent)
 			return { frame = thing(parent), show = nothing }
@@ -80,8 +94,8 @@ local modules: { [string]: any } = {
 		onBack = function(_, run)
 			back = run
 		end,
-		panel = function(_, _, run, first)
-			stepBack, firstSelected = run, first
+		panel = function(_, isOpen, run, first)
+			holdsPad, stepBack, firstSelected = isOpen, run, first
 		end,
 	},
 	PartPreview = { part = nothing, crate = nothing },
@@ -219,6 +233,12 @@ assert(services.GuiService.TouchControlsEnabled == false, "The jump button lies 
 assert(find("Back in the hangar by itself in") and find("<b>8</b>"), "Nothing says when it closes")
 assert(firstSelected() == find("Fight again"), "A controller doesn't start on FIGHT AGAIN")
 
+-- A window of the hangar lies over the band, so a controller and its B stay with the window.
+assert(holdsPad(), "A controller can't use the results")
+isWindowOpen = true
+assert(not holdsPad(), "A controller is taken from the open window to the results behind it")
+isWindowOpen = false
+
 -- FIGHT AGAIN queues, says so with the clock, and can be cancelled.
 press("Fight again")
 assert(#asked == 1 and asked[1] == true, "FIGHT AGAIN didn't queue")
@@ -249,11 +269,15 @@ back()
 assert(not band.frame.Visible, "BACK TO HANGAR doesn't close")
 
 -- Scores that are being read stay open after the server's results end, until the next match starts.
+state.board, state.squad = { { squad = 1, id = 7, score = 90, dealt = 40, alive = true, name = "Pat" } }, 1
 nextResults()
 press("Everyone's scores")
+-- With the break the server empties its scoreboard. The table being read keeps who fought.
+state.board, state.squad = {}, nil
 state.phase, state.timeLeft = "Break", 20
 show()
 assert(band.frame.Visible and find("PLAYER") and not find("Back in the hangar"), "The scores closed under the reader")
+assert(find("Pat"), "The scores emptied under the reader")
 state.phase = "Launch"
 show()
 assert(not band.frame.Visible, "The scores stay over the launch")

@@ -761,7 +761,8 @@ function Hud.start()
 			table.remove(lines, 1)
 		end
 		local isFree = ProximityPromptService.Enabled and not HangarMenu.isOpen() and not Tablet.isOpen()
-		if showsLevel and isFree and not inElevator and not isOpening and not shown.testing then
+		local isThere = showsLevel and isFree and not inElevator and not isOpening and not shown.testing
+		if HudText.showsProgress(player:GetAttribute("XP") ~= nil, isThere) then
 			local level, share, words = HudText.level(shown.xp)
 			levelRow.show(level, share, words, shown.bank)
 			-- With weapons out in the yard, a phone has them there.
