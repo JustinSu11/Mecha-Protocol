@@ -125,6 +125,7 @@ local world = StandIns.server({
 		copy = { {} },
 	}),
 	["server/Spectators"] = watched("Spectators", {}),
+	["server/Spotters"] = watched("Spotters", { start = function() end }),
 	["server/SquadFinder"] = watched(
 		"SquadFinder",
 		{ start = function() end, isOpen = yes },
@@ -411,6 +412,7 @@ local REAL: { [string]: { any } } = {
 	Skate = {},
 	SkipFirstFight = {},
 	SpareParts = {},
+	Spot = { Vector3.new(1, 2, 3), Vector3.new(0, 0, -1) },
 	SquadInvite = { "invite", 2 },
 	SquadSign = { "look" },
 	Stats = { "here" },
