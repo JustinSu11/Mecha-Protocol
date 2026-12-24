@@ -17,65 +17,103 @@ for _, x in { -TOWER / 2, TOWER / 2 } do
 	end
 end
 
--- The closest that the platform, railings included, gets to a mech that wide and deep.
-local function room(reach: number, width: number, depth: number): number
+local function block(x: number, y: number, z: number, width: number, height: number, depth: number)
+	return { at = Vector3.new(x, y, z), half = Vector3.new(width, height, depth) / 2 }
+end
+-- A mech that is one box, standing in the middle of its dock.
+local function box(width: number, tall: number, depth: number)
+	return { block(0, tall / 2, 0, width, tall, depth) }
+end
+-- How far a box around the lift's own axes is from the closest part of a mech, or 0 if it touches one.
+local function room(
+	blocks,
+	height: number,
+	reach: number,
+	low: number,
+	high: number,
+	from: number,
+	to: number,
+	half: number
+)
 	local closest = math.huge
-	for x = -DockPlan.LIFT_HALF, DockPlan.LIFT_HALF, 3 do
-		for z = -DockPlan.LIFT_HALF, DockPlan.LIFT_HALF, 3 do
-			local at = tower * Vector3.new(x, 0, z - reach)
-			local besideX, besideZ = math.max(math.abs(at.X) - width / 2, 0), math.max(math.abs(at.Z) - depth / 2, 0)
-			closest = math.min(closest, math.sqrt(besideX ^ 2 + besideZ ^ 2))
+	for _, part in blocks do
+		if part.at.Y + part.half.Y <= height + low or part.at.Y - part.half.Y >= height + high then
+			continue
+		end
+		for x = -half, half, half / 3 do
+			for z = from, to, 3 do
+				local at = tower * Vector3.new(x, 0, z - reach)
+				local besideX = math.max(math.abs(at.X - part.at.X) - part.half.X, 0)
+				local besideZ = math.max(math.abs(at.Z - part.at.Z) - part.half.Z, 0)
+				closest = math.min(closest, math.sqrt(besideX ^ 2 + besideZ ^ 2))
+			end
 		end
 	end
 	return closest
 end
+-- The platform with its railings and pilots, and the truss that it hangs from.
+local function platformRoom(blocks, height: number, reach: number): number
+	local half = DockPlan.LIFT_HALF
+	return room(blocks, height, reach, 0, 11, -half, half, half)
+end
+local function armRoom(blocks, height: number, reach: number): number
+	return room(blocks, height, reach, 14, 21, -DockPlan.LIFT_HALF, 100, 5)
+end
 
-for _, size in
+for name, blocks in
 	{
-		{ 20, 30, 20 },
-		{ 58, 110, 80 },
-		{ 80, 110, 58 },
-		{ 120, 120, 120 },
-		{ 330, 50, 330 },
-		{ 330, 200, 60 },
-		{ 60, 200, 330 },
-		{ 304, 330, 80 },
-		{ 330, 330, 330 },
+		["a tiny one"] = box(20, 30, 20),
+		["58 x 110 x 80"] = box(58, 110, 80),
+		["80 x 110 x 58"] = box(80, 110, 58),
+		["120 in every direction"] = box(120, 120, 120),
+		["a flat one"] = box(330, 50, 330),
+		["a wide one"] = box(330, 200, 60),
+		["a long one"] = box(60, 200, 330),
+		["a giant"] = box(304, 330, 80),
+		["the biggest"] = box(330, 330, 330),
+		-- As in the Studio test of 2026-12-24, where the lift stopped next to its own tower, far from the gun.
+		["a table with a gun on a mast"] = { block(0, 90, 0, 328, 30, 320), block(20, 150, 0, 20, 104, 20) },
+		["a mast beside the lift"] = { block(0, 60, 0, 80, 120, 80), block(130, 100, -90, 20, 200, 20) },
+		["wide shoulders and a small head"] = { block(0, 140, 0, 300, 280, 80), block(0, 305, 0, 40, 50, 40) },
 	}
 do
-	local width, tall, depth = table.unpack(size)
-	local name = `{width} x {tall} x {depth}`
-	local height, reach = DockPlan.liftStop(width, tall, depth)
+	local tall = 0
+	for _, part in blocks do
+		tall = math.max(tall, part.at.Y + part.half.Y)
+	end
+	local height, reach = DockPlan.liftStop(blocks)
 	local floor = height + DockPlan.LIFT_FLOOR
 	-- The pilot stands at the top of the mech, not over it or far below.
 	local eyes = floor + PILOT
-	assert(eyes <= tall + 6 and eyes > tall - 25, `The lift stops at {floor} for a mech of {name}`)
-	local close = room(reach, width, depth)
-	assert(close > 8, `The platform is {close} studs from a mech of {name}`)
-	assert(close < 50, `The pilot is {close} studs away from a mech of {name}`)
+	assert(eyes <= tall + 6 and eyes > tall - 25, `The lift stops at {floor} for {name}`)
+	local close = platformRoom(blocks, height, reach)
+	assert(close > 8, `The platform is {close} studs from {name}`)
+	assert(close < 50, `The pilot is {close} studs away from the top of {name}`)
 
 	local time = DockPlan.liftTime(height, reach)
-	assert(time > 1 and time < 7, `The lift takes {time} seconds for a mech of {name}`)
+	assert(time > 1 and time < 8, `The lift takes {time} seconds for {name}`)
 	local y, out = DockPlan.liftAt(height, reach, true, 0)
 	assert(y == 0 and out == 0, "It starts on the ground")
 	y, out = DockPlan.liftAt(height, reach, true, time * 3)
 	assert(math.abs(y - height) < 1e-6 and math.abs(out - reach) < 1e-6, "It arrives and stays there")
 	y, out = DockPlan.liftAt(height, reach, false, time * 3)
 	assert(y == 0 and out == 0, "It comes back to the ground")
-	for step = 0, 40 do
-		y, out = DockPlan.liftAt(height, reach, true, time * step / 40)
+	for step = 0, 60 do
+		y, out = DockPlan.liftAt(height, reach, true, time * step / 60)
 		assert(y >= 0 and y <= height + 1e-6 and out >= 0 and out <= reach + 1e-6, "It goes past its stop")
-		-- Pilots stand at the rig and the desk next to it, and the tower is closed for 8 studs.
-		assert(out == 0 or y >= 7, `The platform slides out {y} studs above the ground, with a mech of {name}`)
-		local downY, downOut = DockPlan.liftAt(height, reach, false, time * (1 - step / 40))
+		local free = math.min(platformRoom(blocks, y, out), armRoom(blocks, y, out))
+		assert(free > 5, `The lift gets within {free} studs of {name} on its way, {y} up and {out} out`)
+		local downY, downOut = DockPlan.liftAt(height, reach, false, time * (1 - step / 60))
 		assert(math.abs(downY - y) < 1e-6 and math.abs(downOut - out) < 1e-6, "It takes another way down than up")
 	end
 end
 
 -- It waits on the ground until a mech has driven out: its back is 165 studs behind its middle.
-assert(DockPlan.isNear(Vector3.new(0, 100, 0)) and DockPlan.isNear(Vector3.new(30, 100, -MECH / 2 - 100)))
-assert(not DockPlan.isNear(Vector3.new(0, 100, -595)), "The lift waits for a mech in the airlock")
-assert(not DockPlan.isNear(Vector3.new(820, 100, 0)), "The lift looks at the mech of the next bay")
+assert(DockPlan.isNear(Vector3.new(0, 100, 0), MECH) and DockPlan.isNear(Vector3.new(30, 100, -MECH / 2 - 100), MECH))
+assert(not DockPlan.isNear(Vector3.new(0, 100, -595), MECH), "The lift waits for a mech in the airlock")
+assert(not DockPlan.isNear(Vector3.new(820, 100, 0), MECH), "The lift looks at the mech of the next bay")
+-- The lane past the docks starts 180 studs in front of their middle.
+assert(not DockPlan.isNear(Vector3.new(0, 60, -270), 120), "A mech that walks past in the lane brings the lift down")
 
 -- Justin's mech got stuck on a catwalk of its dock on 2026-12-24. A mech turns around its CPU, so a lopsided one swings
 -- out of the middle, and in Studio the posts hooked one that turned before it drove out. So mechs go through every piece

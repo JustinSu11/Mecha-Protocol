@@ -1,7 +1,7 @@
 --!nocheck
 -- What the pilot of a mech sees on the way out of its bay, with the real camera in the real bay. A mech can be 330 studs tall
 -- since 2026-12-24, and the beams of the roof are at 394. In Studio its pilot barely saw the mech, and after a minute the
--- screen was black.
+-- screen was black. Then the back of the bay's number covered most of it.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
@@ -27,6 +27,15 @@ for _, part in ring:GetDescendants() do
 	end
 end
 assert(#tagged > 15, `Only {#tagged} parts hang over the bay`)
+-- What stands behind the mech in its dock, with the number of the bay, which isn't solid.
+local behind, backdrop = {}, {}
+for _, part in dock:GetDescendants() do
+	if part:HasTag("BehindMech") then
+		table.insert(behind, part)
+		table.insert(backdrop, GiantBayKit.boxOf(turn, part))
+	end
+end
+assert(#behind > 2, "The spine of the dock isn't marked")
 
 -- How far a ball gets along `line` before it touches the box, or nothing. One that starts inside doesn't touch it, as in
 -- Roblox.
@@ -46,9 +55,9 @@ local function cast(box, from, radius: number, line): number?
 	return if enter < leave and enter >= 0 and enter <= 1 then enter * line.Magnitude else nil
 end
 -- What `sees` lets through, the ball does too.
-local function nearest(from, radius: number, line, sees: (any) -> boolean): (number?, any)
+local function nearest(from, radius: number, line, sees: (any) -> boolean, boxes): (number?, any)
 	local best, hit = nil, nil
-	for _, box in solids do
+	for _, box in boxes or solids do
 		if sees(box.part) then
 			local distance = cast(box, from, radius, line)
 			if distance and (not best or distance < best) then
@@ -92,30 +101,34 @@ world = {
 	end,
 }
 -- Lune's parts don't have the transparency that a device gives them.
-local stands = {}
-for _, part in tagged do
-	table.insert(
-		stands,
-		setmetatable({ real = part }, {
-			__index = function(_, key)
-				if key == "IsA" then
-					return function()
-						return true
+local function standsFor(parts)
+	local stands = {}
+	for _, part in parts do
+		table.insert(
+			stands,
+			setmetatable({ real = part }, {
+				__index = function(_, key)
+					if key == "IsA" then
+						return function()
+							return true
+						end
 					end
-				end
-				return if key == "Position" then part.CFrame.Position else part[key]
-			end,
-			__newindex = function(_, key, value)
-				assert(key == "LocalTransparencyModifier")
-				hidden[part] = value
-			end,
-		})
-	)
+					return if key == "Position" then part.CFrame.Position else part[key]
+				end,
+				__newindex = function(_, key, value)
+					assert(key == "LocalTransparencyModifier")
+					hidden[part] = value
+				end,
+			})
+		)
+	end
+	return stands
 end
+local stands = { Overhead = standsFor(tagged), BehindMech = standsFor(behind) }
 local services = {
 	CollectionService = {
 		GetTagged = function(_, tag)
-			return if tag == "Overhead" then stands else {}
+			return stands[tag] or {}
 		end,
 	},
 	Players = {
@@ -262,6 +275,13 @@ do
 		return eye, down, cover
 	end
 	local function check(eye, down: number, cover, where: string)
+		for _, x in { -0.4, 0, 0.4 } do
+			for _, y in { -0.4, 0, 0.4 } do
+				local line = at + Vector3.new(x * size.X, y * size.Y, size.Z / 2) - eye
+				local _, back = nearest(eye, 0, line, isVisible, backdrop)
+				assert(not back, `{back and back.Name} covers a mech of {name} {where}`)
+			end
+		end
 		assert(not cover, `{cover and cover:GetFullName()} covers a mech of {name} {where}`)
 		assert(down > 0.5 and down < 0.9, `The top of a mech of {name} is {down} down the screen {where}`)
 		for _, box in solids do
@@ -282,11 +302,16 @@ do
 	for _ = 1, 30 do
 		draw(0)
 	end
+	local waiting, waitingDown, waitingCover = draw(0)
+	check(waiting, waitingDown, waitingCover, "in its dock")
 	while at.Z > PLATFORM do
 		local eye, down, cover = draw(SPEED)
 		check(eye, down, cover, `{math.floor(DOCK - at.Z)} studs from its dock`)
 	end
-	local isOpen = next(modules.Overhead.away) ~= nil
+	local isOpen = false
+	for _, part in tagged do
+		isOpen = isOpen or not isVisible(part)
+	end
 	assert(isOpen == (size.Y >= 200), `The roof over a mech of {name} is {if isOpen then "away" else "there"}`)
 
 	-- The door closes behind it in 2 seconds. Then the camera is in the airlock too.
@@ -305,8 +330,10 @@ do
 	-- Without a mech to follow, the roof is back.
 	camera.CameraSubject = {}
 	step(FRAME)
-	for _, part in tagged do
-		assert(isVisible(part), "The roof stays away after the pilot left")
+	for _, parts in { tagged, behind } do
+		for _, part in parts do
+			assert(isVisible(part), `{part.Name} stays away after the pilot left`)
+		end
 	end
 end
 print("ok: the pilot of a mech of any size sees it from above and behind, all the way from its dock to the lift")

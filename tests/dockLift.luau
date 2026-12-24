@@ -164,26 +164,47 @@ local function isOnPlatform(): boolean
 	return math.abs(at.X) < 9 and math.abs(at.Z) < 9 and math.abs(at.Y - PILOT - 0.5) < 0.3
 end
 
-for _, size in { Vector3.new(80, 110, 58), Vector3.new(328, 202, 320), Vector3.new(304, 330, 80) } do
-	local name = `{size.X} x {size.Y} x {size.Z}`
-	local piloted = false
-	local middle = ground * CFrame.new(0, size.Y / 2, 0)
-	mechs = {
-		{
-			IsA = function()
-				return true
-			end,
-			GetPivot = function()
-				return middle
-			end,
-			GetBoundingBox = function()
-				return middle, size
-			end,
+-- A mech in the dock, made of blocks: the middle and the size of each one.
+local function newMech(blocks: { { any } })
+	local mech = { PrimaryPart = { Anchored = true, Position = ground * Vector3.new(0, 60, 0) } }
+	function mech.IsA()
+		return true
+	end
+	function mech.GetAttribute()
+		return 330
+	end
+	local parts = {}
+	for index, block in blocks do
+		parts[index] = {
+			CFrame = ground * CFrame.new(block[1]),
+			Size = block[2],
+			IsA = mech.IsA,
 			GetAttribute = function()
-				return piloted
+				return index
 			end,
+		}
+	end
+	function mech.GetChildren()
+		return parts
+	end
+	return mech
+end
+
+for name, blocks in
+	{
+		["80 x 110 x 58"] = { { Vector3.new(0, 55, 0), Vector3.new(80, 110, 58) } },
+		["304 x 330 x 80"] = { { Vector3.new(0, 165, 0), Vector3.new(304, 330, 80) } },
+		-- The last one is the highest.
+		["a table with a gun on a mast"] = {
+			{ Vector3.new(0, 90, 0), Vector3.new(328, 30, 320) },
+			{ Vector3.new(20, 150, 0), Vector3.new(20, 104, 20) },
 		},
 	}
+do
+	local mech = newMech(blocks)
+	mechs = { mech }
+	local middle, size = blocks[#blocks][1], blocks[#blocks][2]
+	local tall = middle.Y + size.Y / 2
 	wait(1)
 	assert(
 		math.abs(floor() - DockPlan.LIFT_FLOOR) < 0.01 and not areShut(),
@@ -200,9 +221,9 @@ for _, size in { Vector3.new(80, 110, 58), Vector3.new(328, 202, 320), Vector3.n
 		assert(areShut() or floor() < DockPlan.LIFT_FLOOR + 0.01, "A gate is open while the lift is up")
 	end)
 	local up = floor()
-	assert(math.abs(up - math.min(size.Y - 15, 320)) < 1, `It stops at {up}, at a mech of {name}`)
+	assert(math.abs(up - math.min(tall - 15, 320)) < 1, `It stops at {up}, at a mech of {name}`)
 	local beside = ground:PointToObjectSpace(root.Position)
-	local away = math.max(math.abs(beside.X) - size.X / 2, math.abs(beside.Z) - size.Z / 2)
+	local away = math.max(math.abs(beside.X - middle.X) - size.X / 2, math.abs(beside.Z - middle.Z) - size.Z / 2)
 	assert(away > 5 and away < 45, `The pilot is {away} studs from a mech of {name}`)
 	assert((dock.LiftPosts.Platform.CFrame.Position - root.Position).Magnitude < 18, "The button is out of reach")
 	assert(top.Enabled, "There is no way down")
@@ -219,7 +240,7 @@ for _, size in { Vector3.new(80, 110, 58), Vector3.new(328, 202, 320), Vector3.n
 	-- With nobody on it, it comes down by itself, and it can be called.
 	put(ground * Vector3.new(203, 3, -211))
 	presses.Ground()
-	wait(7)
+	wait(7.5)
 	assert(floor() > 20, "It comes down before anybody can get on")
 	wait(12)
 	assert(math.abs(floor() - DockPlan.LIFT_FLOOR) < 0.01, "It stays up with nobody on it")
@@ -228,7 +249,7 @@ for _, size in { Vector3.new(80, 110, 58), Vector3.new(328, 202, 320), Vector3.n
 	put(tower * Vector3.new(0, DockPlan.LIFT_FLOOR + PILOT, 0))
 	presses.Ground()
 	wait(8)
-	piloted = true
+	mech.PrimaryPart.Anchored = false
 	wait(8)
 	assert(
 		math.abs(floor() - DockPlan.LIFT_FLOOR) < 0.01 and isOnPlatform(),
@@ -237,6 +258,16 @@ for _, size in { Vector3.new(80, 110, 58), Vector3.new(328, 202, 320), Vector3.n
 	presses.Ground()
 	wait(3)
 	assert(floor() < 2, "It goes up in front of a mech that leaves")
+
+	-- The mech is rebuilt while a pilot is up there. The lift brings them down, away from the new one.
+	mechs = { newMech(blocks) }
+	wait(1)
+	presses.Ground()
+	wait(8)
+	assert(floor() > 20, "It doesn't go up for the next mech")
+	mechs = { newMech({ { Vector3.new(0, 165, 0), Vector3.new(330, 330, 330) } }) }
+	wait(9)
+	assert(floor() < 2 and isOnPlatform(), "It stays up beside a mech that was rebuilt")
 	put(ground * Vector3.new(203, 3, -211))
 end
 print("ok: the lift takes a pilot to the head of their mech and back, and is out of the way when a mech leaves")

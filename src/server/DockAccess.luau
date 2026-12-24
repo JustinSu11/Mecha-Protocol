@@ -13,11 +13,9 @@ local EVERY = 0.25
 -- How long the platform waits up there with nobody on it, in seconds.
 local WAIT = 3
 -- What the lift goes to while no mech stands in the dock: the size of the mechs that most players build.
-local TYPICAL = Vector3.new(80, 100, 80)
+local TYPICAL: DockPlan.Block = { at = Vector3.new(0, 50, 0), half = Vector3.new(40, 50, 40) }
 -- From a button to a player anywhere on the platform, or in front of the gate on the ground.
 local BUTTON_REACH = 18
--- A mech that is rebuilt while the lift is up can need another stop. How much that may differ, in studs.
-local CLOSE_ENOUGH = 2
 
 type Lift = {
 	model: Instance,
@@ -26,6 +24,8 @@ type Lift = {
 	tower: CFrame,
 	height: number,
 	reach: number,
+	-- The mech that it went up for.
+	mech: Model?,
 	isUp: boolean,
 	-- When it left the ground or its stop, on the server's clock.
 	since: number,
@@ -43,43 +43,48 @@ local function rootOf(player: Player): BasePart?
 	return if character and humanoid and humanoid.Health > 0 then character.PrimaryPart else nil
 end
 
--- The mechs in the hall that `lift` belongs to, near enough to matter to it.
-local function mechsAt(lift: Lift): { Model }
-	local found: { Model } = {}
+-- The mech that stands in the dock of `lift`, and whether one drives right there, such as one that leaves. Parked mechs are
+-- anchored.
+local function look(lift: Lift): (Model?, boolean)
+	local parked: Model? = nil
+	local isBusy = false
 	local mechs = workspace:FindFirstChild("Mechs")
 	for _, mech in if mechs then mechs:GetChildren() else {} do
-		if mech:IsA("Model") and DockPlan.isNear(lift.ground:PointToObjectSpace(mech:GetPivot().Position)) then
-			table.insert(found, mech)
+		local root = if mech:IsA("Model") then mech.PrimaryPart else nil
+		if not mech:IsA("Model") or not root then
+			continue
+		end
+		local long = mech:GetAttribute("Size")
+		local at = lift.ground:PointToObjectSpace(root.Position)
+		if DockPlan.isNear(at, if type(long) == "number" then long else 0) then
+			if root.Anchored then
+				parked = mech
+			else
+				isBusy = true
+			end
 		end
 	end
-	return found
+	return parked, isBusy
 end
 
 -- How far up and how far out the platform has to go for the mech in the dock.
 local function stopFor(lift: Lift, mech: Model?): (number, number)
-	if not mech then
-		return DockPlan.liftStop(TYPICAL.X, TYPICAL.Y, TYPICAL.Z)
-	end
-	local box, size = mech:GetBoundingBox()
-	local frame = lift.ground:ToObjectSpace(box)
-	local right, up, look = frame.RightVector * size.X, frame.UpVector * size.Y, frame.LookVector * size.Z
-	local wide = math.abs(right.X) + math.abs(up.X) + math.abs(look.X)
-	local high = math.abs(right.Y) + math.abs(up.Y) + math.abs(look.Y)
-	local deep = math.abs(right.Z) + math.abs(up.Z) + math.abs(look.Z)
-	return DockPlan.liftStop(
-		wide + 2 * math.abs(frame.Position.X),
-		frame.Position.Y + high / 2,
-		deep + 2 * math.abs(frame.Position.Z)
-	)
-end
-
-local function isPiloted(mechs: { Model }): boolean
-	for _, mech in mechs do
-		if mech:GetAttribute("Piloted") == true then
-			return true
+	local blocks: { DockPlan.Block } = {}
+	for _, item in if mech then mech:GetChildren() else {} do
+		if item:IsA("BasePart") and item:GetAttribute("Index") then
+			local frame, size = lift.ground:ToObjectSpace(item.CFrame), item.Size
+			local right, up, back = frame.RightVector * size.X, frame.UpVector * size.Y, frame.LookVector * size.Z
+			table.insert(blocks, {
+				at = frame.Position,
+				half = Vector3.new(
+					math.abs(right.X) + math.abs(up.X) + math.abs(back.X),
+					math.abs(right.Y) + math.abs(up.Y) + math.abs(back.Y),
+					math.abs(right.Z) + math.abs(up.Z) + math.abs(back.Z)
+				) / 2,
+			})
 		end
 	end
-	return false
+	return DockPlan.liftStop(if #blocks > 0 then blocks else { TYPICAL })
 end
 
 local function isMoving(lift: Lift): boolean
@@ -98,11 +103,12 @@ local function send(lift: Lift)
 		return
 	end
 	if not lift.isUp then
-		local mechs = mechsAt(lift)
-		if isPiloted(mechs) then
+		local mech, isBusy = look(lift)
+		if isBusy then
 			return
 		end
-		lift.height, lift.reach = stopFor(lift, mechs[1])
+		lift.mech = mech
+		lift.height, lift.reach = stopFor(lift, mech)
 		lift.post.CFrame = lift.tower * CFrame.new(0, lift.height + DockPlan.LIFT_FLOOR + 4, -lift.reach)
 	end
 	lift.isUp = not lift.isUp
@@ -127,18 +133,14 @@ local function buttonOn(post: BasePart, text: string): ProximityPrompt
 	return prompt
 end
 
-local function look(lift: Lift)
+local function check(lift: Lift)
 	show(lift)
 	if not lift.isUp or isMoving(lift) then
 		return
 	end
-	local mechs = mechsAt(lift)
-	local height, reach = stopFor(lift, mechs[1])
-	if
-		isPiloted(mechs)
-		or math.abs(height - lift.height) > CLOSE_ENOUGH
-		or math.abs(reach - lift.reach) > CLOSE_ENOUGH
-	then
+	local mech, isBusy = look(lift)
+	-- A mech that was rebuilt is a new one.
+	if isBusy or mech ~= lift.mech then
 		send(lift)
 		return
 	end
@@ -172,6 +174,7 @@ function DockAccess.start(yard: Model)
 				tower = spot.CFrame * CFrame.lookAt(middle, Vector3.zero),
 				height = 0,
 				reach = 0,
+				mech = nil,
 				isUp = false,
 				since = 0,
 				emptyAt = nil,
@@ -196,7 +199,7 @@ function DockAccess.start(yard: Model)
 		while true do
 			task.wait(EVERY)
 			for _, lift in lifts do
-				look(lift)
+				check(lift)
 			end
 		end
 	end)
