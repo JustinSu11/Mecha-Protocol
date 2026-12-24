@@ -152,7 +152,11 @@ local function legs(name)
 			local points, long = {}, 0
 			for index = 1, #path.way, 2 do
 				local at = V(path.way[index], 0, path.way[index + 1])
-				long += if #points > 0 then (at - points[#points]).Magnitude else 0
+				local step = if #points > 0 then (at - points[#points]).Magnitude else 1
+				if step < 1 then
+					continue
+				end
+				long += if #points > 0 then step else 0
 				table.insert(points, at)
 				if long > LONGEST then
 					table.insert(list, { name = `{name} tour {tour}`, points = points, long = long })
@@ -207,6 +211,7 @@ local function drive(name)
 	local speed = list[1]:GetAttribute("Speed")
 	local size = list[1]:GetExtentsSize()
 	say(`{#runs} {name} mechs start, speed {round(speed)}, size {round(size.X)} x {round(size.Y)} x {round(size.Z)}`)
+	local near = if name == "giant" then 60 else 150
 	local began = os.clock()
 	for _, run in runs do
 		letGo(run.mech)
@@ -217,13 +222,23 @@ local function drive(name)
 		local now = os.clock()
 		for _, run in runs do
 			local root = run.mech.PrimaryPart
+			if not root then
+				-- Deleted, most likely because it fell under FallenPartsDestroyHeight.
+				if not run.lost then
+					run.lost, run.stuck = true, run.stuck + 1
+					left -= if run.done then 0 else 1
+					run.done = false
+					say(`LOST {run.name} at step {run.next} of {#run.points}`)
+				end
+				continue
+			end
 			if run.done then
 				MechDrive.step(run.mech, Vector3.zero, seconds, false, root.CFrame.LookVector)
 				continue
 			end
 			local position = root.Position
 			local flat = flatOf(position) - flatOf(middle)
-			while run.next < #run.points and (run.points[run.next] - flat).Magnitude < 150 do
+			while run.next < #run.points and (run.points[run.next] - flat).Magnitude < near do
 				run.next += 1
 			end
 			local way = run.points[run.next] - flat
@@ -245,11 +260,19 @@ local function drive(name)
 			if (position - run.from).Magnitude > 30 then
 				run.from, run.since = position, now
 			elseif now - run.since > 5 then
-				run.stuck += 1
+				-- Two test mechs whose ways cross don't make way for each other. That says nothing about the arena.
+				local met = false
+				for _, other in runs do
+					local body = other ~= run and other.mech.PrimaryPart
+					met = met or body and (body.Position - position).Magnitude < 420 or false
+				end
+				run.stuck += if met then 0 else 1
 				say(
-					`STUCK {run.name} at {round(flat.X)}, {round(position.Y - middle.Y)}, {round(flat.Z)}, step {run.next} of {#run.points}, leans {round(
-						tilt
-					)}, touches: {touched(run.mech)}`
+					`{if met then "MET another" else "STUCK"} {run.name} at {round(flat.X)}, {round(
+						position.Y - middle.Y
+					)}, {round(flat.Z)}, step {run.next} of {#run.points}, leans {round(tilt)}, touches: {touched(
+						run.mech
+					)}`
 				)
 				-- Put it two steps on, so the rest of the way gets tested, too.
 				run.next = math.min(run.next + 2, #run.points)
@@ -351,7 +374,15 @@ local function fight()
 			end
 			far += near
 			local ground = groundAt(at.X, at.Z)
-			under += if not ground or at.Y < ground then 1 else 0
+			if not ground or at.Y < ground then
+				under += 1
+				table.insert(
+					lines,
+					`{mech.Name} at {round(at.X - middle.X)}, {round(at.Y - middle.Y)}, {round(at.Z - middle.Z)}, UNDER the ground at {round(
+						(ground or -9999) - middle.Y
+					)}`
+				)
+			end
 			lying += if lean(root) > 60 then 1 else 0
 			local was = last[mech]
 			if was and (at - was).Magnitude < 40 then
@@ -361,7 +392,9 @@ local function fight()
 					lines,
 					`{mech.Name} at {round(at.X - middle.X)}, {round(at.Z - middle.Z)}, nearest rival {round(near)}, touches {touched(
 						mech
-					)}`
+					)}, speed {round(mech:GetAttribute("Speed") or 0)}, {round(MechHealth.condition(mech) * 100)}% whole, {mech:GetAttribute(
+						"Scrap"
+					)} Scrap{if mech:GetAttribute("Repairing") then ", repairing" else ""}`
 				)
 			end
 			last[mech] = at
