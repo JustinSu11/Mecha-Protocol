@@ -385,7 +385,6 @@ MARKS |= {
     "scuff": (768, 768, 512, 512),
     "keep": (1280, 768, 768, 256),
     "bay": (1280, 1024, 768, 256),
-    "fans": (0, 1280, 512, 512),
     "crest": (512, 1280, 512, 512),
     "strip": (1024, 1280, 1024, 128),
     "shade": (1024, 1408, 768, 192),
@@ -444,7 +443,6 @@ def marks(folder):
         d.polygon([(c + 60, c + 30), (c + 118, c + 30), (c + 88, c - 40)], 255)
 
     draw("crest", crest, white)
-    draw("fans", lambda d, w, h: [d.pieslice([20, 20, w - 20, h - 20], k * 60, k * 60 + 30, 255) for k in range(6)], yellow)
     # Paint on a floor gets driven over.
     alpha *= 1 - 0.7 * step(0.66, 0.76, worn) * step(0.45, 0.7, big)
     alpha *= 0.94

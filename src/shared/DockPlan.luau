@@ -10,7 +10,7 @@ DockPlan.CLEAR = 165
 DockPlan.SIDE = 240
 
 -- The lift takes a pilot up to the head of their mech, as in MechWarrior 5, which Justin asked for on 2026-12-24. Its
--- platform goes up in a tower beside the way out and then slides towards the mech, so a pilot gets close to a small one too.
+-- platform goes up in a tower beside the way out and then slides towards the mech, so a pilot gets close to any of them.
 -- The numbers are Claude's choice.
 -- The middle of the tower.
 DockPlan.LIFT_X, DockPlan.LIFT_Z = 215, -150
@@ -20,12 +20,15 @@ DockPlan.LIFT_HALF, DockPlan.LIFT_FLOOR = 9, 1.2
 DockPlan.REACH = 190
 -- The platform stops this far below the top of the mech, but never lower or higher than these.
 local BELOW_TOP, LOWEST, HIGHEST = 15, 30, 320
--- How much room there is between the middle of the platform and the mech.
+-- How much room there is between the middle of the platform and the closest part of the mech.
 local GAP = 26
--- It starts to slide after this share of the way, when it is clear of the ground.
-local SLIDE_FROM = 0.35
--- Studs per second, on average, and the shortest ride in seconds.
-local SPEED, SHORTEST = 50, 1.5
+-- What moves sideways: from just below the platform's floor to the top of its arm.
+local UNDER, OVER = 2, 21
+-- Studs per second, on average, and how hard it starts and stops at most, in studs per second squared.
+local SPEED, PUSH = 70, 100
+
+-- A part of the mech in the dock, in the dock's axes: its middle, and half its size.
+export type Block = { at: Vector3, half: Vector3 }
 
 local function ease(t: number): number
 	local x = math.clamp(t, 0, 1)
@@ -44,9 +47,10 @@ function DockPlan.isInTheWay(frame: CFrame, size: Vector3): boolean
 	return math.abs(frame.Position.X) - half < DockPlan.SIDE
 end
 
--- Whether a mech at `at` is still in its dock, or so close that the lift would be in its way.
-function DockPlan.isNear(at: Vector3): boolean
-	return math.abs(at.X) < DockPlan.SIDE and math.abs(at.Z) < 2 * DockPlan.CLEAR
+-- Whether a mech at `at` that is this `long` is still in its dock, or so close that the lift would be in its way.
+function DockPlan.isNear(at: Vector3, long: number): boolean
+	local lift = math.abs(DockPlan.LIFT_Z) + 22
+	return math.abs(at.X) < DockPlan.SIDE and math.abs(at.Z) < lift + long / 2
 end
 
 -- How far each leaf of the hangar door overlaps the next one, in studs, so no light shines through.
@@ -60,38 +64,51 @@ function DockPlan.leafDrop(leaf: number, leaves: number, height: number, shut: n
 	return step * math.min(leaf, leaves * shut)
 end
 
--- How far the lift goes up, and how far it slides out, for a mech this wide and deep whose top is this high.
-function DockPlan.liftStop(width: number, top: number, depth: number): (number, number)
-	local height = math.clamp(top - BELOW_TOP, LOWEST, HIGHEST) - DockPlan.LIFT_FLOOR
+-- How far the lift goes up, and how far it slides out after that, for a mech made of these blocks.
+function DockPlan.liftStop(blocks: { Block }): (number, number)
+	local top = 0
+	for _, block in blocks do
+		top = math.max(top, block.at.Y + block.half.Y)
+	end
+	local floor = math.clamp(top - BELOW_TOP, LOWEST, HIGHEST)
 	local x, z = DockPlan.LIFT_X, DockPlan.LIFT_Z
 	local far = math.sqrt(x * x + z * z)
-	local reach = 0
-	while reach < DockPlan.REACH do
-		-- Where the middle of the platform would be a stud further on its way to the middle of the dock.
-		local left = 1 - (reach + 1) / far
-		local besideX = math.max(math.abs(x * left) - width / 2, 0)
-		local besideZ = math.max(math.abs(z * left) - depth / 2, 0)
-		if math.sqrt(besideX * besideX + besideZ * besideZ) < GAP then
-			break
+	local reach = DockPlan.REACH
+	for _, block in blocks do
+		local at, half = block.at, block.half
+		-- The platform passes over everything that is lower.
+		if at.Y + half.Y < floor - UNDER or at.Y - half.Y > floor + OVER then
+			continue
 		end
-		reach += 1
+		for out = 0, reach do
+			-- Where the middle of the platform is then, on its way to the middle of the dock.
+			local left = 1 - out / far
+			local besideX = math.max(math.abs(x * left - at.X) - half.X, 0)
+			local besideZ = math.max(math.abs(z * left - at.Z) - half.Z, 0)
+			if besideX * besideX + besideZ * besideZ < GAP * GAP then
+				reach = math.max(out - 1, 0)
+				break
+			end
+		end
 	end
-	return height, reach
+	return floor - DockPlan.LIFT_FLOOR, reach
+end
+
+local function moveTime(way: number): number
+	return math.max(way / SPEED, math.sqrt(6 * way / PUSH))
 end
 
 -- How long the lift takes from the ground to such a stop, or back, in seconds.
 function DockPlan.liftTime(height: number, reach: number): number
-	return math.max(math.max(height, reach / (1 - SLIDE_FROM)) / SPEED, SHORTEST)
+	return moveTime(height) + moveTime(reach)
 end
 
 -- How high the platform is and how far out, `elapsed` seconds after it left the ground for its stop, or left its stop
--- for the ground.
+-- for the ground. It only slides at its full height, so it never meets a part of the mech that is lower.
 function DockPlan.liftAt(height: number, reach: number, isUp: boolean, elapsed: number): (number, number)
-	local way = math.clamp(elapsed / DockPlan.liftTime(height, reach), 0, 1)
-	if not isUp then
-		way = 1 - way
-	end
-	return height * ease(way), reach * ease((way - SLIDE_FROM) / (1 - SLIDE_FROM))
+	local passed = if isUp then elapsed else DockPlan.liftTime(height, reach) - elapsed
+	local rises, slides = moveTime(height), moveTime(reach)
+	return height * ease(passed / math.max(rises, 0.01)), reach * ease((passed - rises) / math.max(slides, 0.01))
 end
 
 return DockPlan
