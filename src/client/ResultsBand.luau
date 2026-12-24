@@ -245,8 +245,7 @@ function ResultsBand.create(parent: Instance): Band
 			extras.frame.Visible = hasExtras
 			extras.big.Text = results.extras
 			level.Text = `LEVEL {results.level}`
-			bar.frame.Visible = results.levelShare ~= nil
-			bar.set(results.levelShare or 1, Ui.colors.rust)
+			bar.set(results.levelShare, Ui.colors.rust)
 			xpText.Text = results.levelText
 			-- Not a trip to the hangar: winners are there already, and the destroyed wake up on their own time.
 			strip.Text = `CLOSES IN {timeLeft}`

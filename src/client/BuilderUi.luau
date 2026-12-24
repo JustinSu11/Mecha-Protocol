@@ -983,7 +983,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		isEmpty = #view.entries == 0
 		empty.Text = if search.Text ~= ""
 			then "No part of yours matches that."
-			else "Nothing here yet. Fights, levels, crates and the shop give parts."
+			else "Nothing here yet. Fights, crates and the shop give parts."
 		table.clear(listed)
 		local isShown: { [string]: boolean } = {}
 		for at, entry in view.entries do

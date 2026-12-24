@@ -25,7 +25,7 @@ end
 
 local pause = show("Break", 155, false, 0)
 local squads = "5 ready, 8 needed\nYour squad is not ready"
-local progress = "Your Scrap: 340\nLevel 2, 100 of 250 XP\nNext: 2 x Bald Tire"
+local progress = "Your Scrap: 340\nLevel 2, 100 of 250 XP\nNext: Rustbox"
 assert(pause == `Next match in 2:35\n{squads}\n{progress}`)
 assert(show("Waiting", 0, true, 0) == "Waiting for more squads\n5 ready, 8 needed\nYour squad is ready")
 local withLee = show("Waiting", 0, true, 3)
@@ -69,7 +69,7 @@ assert(string.find(fight, "Power 26%,", 1, true), "It can't show 25% while the m
 assert(string.find(fight, "explodes at 25%\nShield 75\nScrap 3, repairing", 1, true))
 local finish = show("End", 5, true, 1)
 local feat = "Last One Standing! You got Subwoofer"
-local loot = `You earned 110 Scrap and 220 XP\nNew crate: Warden Crate\n{feat}\nLevel 2! You got Rivet Gun`
+local loot = `You earned 110 Scrap and 220 XP\nNew crate: Warden Crate\n{feat}\nLevel 2: Rustbox`
 assert(finish == `Match over\nDana wins\n{loot}`)
 assert(show("End", 5, false, 0) == "Match over\nNobody won")
 assert(HudText.firstLine(pause) == "Next match in 2:35" and HudText.firstLine("") == "")

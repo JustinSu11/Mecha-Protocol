@@ -28,8 +28,9 @@ end
 for id in Crates.list do
 	assert(save.crates[id] == 50, `{save.crates[id] or 0} {id} crates instead of 50`)
 end
--- The last account level, with its rewards given.
-assert(save.level == Levels.HIGHEST, `Level {save.level} is not the last one`)
+-- Level 120, the level of the last title and border, with its titles given.
+assert(save.level == 120 and Levels.at(save.xp) == 120, `Level {save.level} is not 120`)
+assert(save.extras.TitleTheForbidden == 1, "The last level title is missing")
 -- Enough Scrap to buy anything in the store many times.
 assert(save.scrap >= 1000000, "Not enough Scrap")
 -- Every color and finish can be used.

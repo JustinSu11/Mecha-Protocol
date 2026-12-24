@@ -959,7 +959,7 @@ function PlayerData.start()
 			-- attribute decides, and false gives an admin a normal save too.
 			TesterKit.fill(save)
 		end
-		-- Levels added since they last played may have rewards waiting.
+		-- Levels and titles added since they last played may be waiting.
 		Levels.claim(save)
 		Achievements.claim(save)
 		saves[player] = save

@@ -180,14 +180,28 @@ for _, row in tableOf({ "Place", "Reward" }) do
 	end
 end
 
--- Account levels
-local levels, fights = string.match(doc, "There are (%d+) levels so far, about (%d+) decent fights in all")
-assert(levels and fights, "The design doc doesn't say how many levels there are")
-same("The number of levels", Levels.HIGHEST, tonumber(levels))
-local needed = Levels.xpFor(Levels.HIGHEST) / 200
-if math.abs(needed - numberIn(fights)) > 5 then
-	same("The number of decent fights to the last level", needed, numberIn(fights))
+-- Account levels: which crate each gives, and what the curve comes to.
+for _, row in tableOf({ "Levels", "Crate for each level" }) do
+	local first, last = string.match(row[1], "^(%d+) to (%d+)$")
+	local from = tonumber(first) or numberIn(row[1])
+	-- "30 and every 10th after" is a rule of its own, over the range it stands in.
+	local every = if string.find(row[1], "every 10th", 1, true) then 10 else 1
+	local upTo = tonumber(last) or from + 100
+	for level = from, upTo, every do
+		if every == 1 and level >= 30 and level % 10 == 0 then
+			continue
+		end
+		same(`The crate of level {level}`, Crates.list[Levels.crate(level)].name, row[2])
+	end
 end
+local first, step, most, from = string.match(
+	doc,
+	"level 2 takes (%d+) XP, about one decent fight, and each level after it takes (%d+) more, up to ([%d,]+) XP at level (%d+)"
+)
+assert(first and step and most and from, "The design doc doesn't say how much XP levels take")
+same("The XP for level 2", Levels.xpFor(2), numberIn(first))
+same("The XP each level adds", Levels.xpFor(3) - 2 * Levels.xpFor(2), numberIn(step))
+same("The XP of a late level", Levels.xpFor(numberIn(from) + 5) - Levels.xpFor(numberIn(from) + 4), numberIn(most))
 
 -- The Junk-Grade numbers of every weapon, written out from the table under "Combat and damage".
 type Numbers = { [string]: number }

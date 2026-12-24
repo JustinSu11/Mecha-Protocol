@@ -17,7 +17,7 @@ local EDGE, LEVEL_WIDTH, LEVEL_HEIGHT, GAP, BAR = 10, 170, 32, 14, 4
 
 export type Tag = { frame: Frame, show: (text: string?, isSmall: boolean) -> () }
 export type Level = {
-	show: (level: number, share: number?, text: string, scrap: string) -> (),
+	show: (level: number, share: number, text: string, scrap: string) -> (),
 	hide: () -> (),
 }
 
@@ -120,11 +120,11 @@ function HangarHead.level(parent: Instance): Level
 	held.Size = UDim2.fromOffset(0, LEVEL_HEIGHT)
 	held.LayoutOrder = 2
 	return {
-		show = function(at: number, share: number?, words: string, scrap: string)
+		show = function(at: number, share: number, words: string, scrap: string)
 			row.Visible = true
 			level.Text = `LEVEL {at}`
 			xp.Text = words
-			bar.set(share or 1)
+			bar.set(share)
 			held.Text = `SCRAP {scrap}`
 		end,
 		hide = function()

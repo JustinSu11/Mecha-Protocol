@@ -606,6 +606,8 @@ assert(back:GetAttribute("EarnedSteps") == nil, "Old steps show again on the nex
 stored.player_79 = copy(stored.player_78)
 stored.player_79.lock = nil
 local older = stored.player_79.save
+-- 5000 XP is level 12, already paid, so the only Rustbox to come is the step's.
+older.level = 12
 older.xp, older.scrap, older.crates.Rustbox, older.feats = 5000, 0, 0, { Kills = 12 }
 for key in older.extras do
 	if string.match(key, "^Step") then
