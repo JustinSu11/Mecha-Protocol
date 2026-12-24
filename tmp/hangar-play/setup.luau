@@ -1,6 +1,6 @@
 --!nocheck
 -- Test only. Run once in the Edit session of the local copy: moves the old arena out of the middle, builds the whole new hangar
--- with its yard there and dresses it with the uploaded pieces.
+-- with its yard there and dresses it. What isn't uploaded yet is made in memory, see make.luau.
 local ServerStorage = game:GetService("ServerStorage")
 local Trial = script.Parent
 -- As far away as docs/maps/giant-bay.md puts the arenas. Its ground doesn't come along, so no match can be played here.
@@ -32,7 +32,8 @@ return function()
 	workspace.Terrain:Clear()
 	table.insert(said, `moved {moved} parts of the arena, the middle is at {yard:GetPivot().Position}`)
 
-	local ids = require(Trial.ids)
+	local ids, pieces = require(Trial.make)()
+	table.insert(said, pieces)
 	require(Trial.giant_ring)(yard, {
 		bay = require(Trial.giant_bay),
 		yard = require(Trial.giant_yard),
