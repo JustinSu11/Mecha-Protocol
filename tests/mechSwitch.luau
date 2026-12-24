@@ -151,9 +151,9 @@ assert(bare.problem, "A mech that can't fight looks fine")
 assert(MechCards.of(StarterKit.build, {}).problem, "A mech with parts they don't have looks fine")
 
 -- The frame: on a PC and a phone on its side, three mechs and the card that sells a slot stand in one line, and each
--- card fits below the heading. An upright phone has two on a line.
-for _, screen in { { 1920, 1080 }, { 1280, 720 }, { 844, 390 }, { 705, 360 }, { 390, 844 }, { 359, 718 } } do
-	local width, height = screen[1], screen[2] - 52
+-- card fits below Roblox's top bar and the heading, down to its button. An upright phone has two on a line.
+for _, screen in { { 1920, 1080 }, { 1280, 720 }, { 844, 390 }, { 705, 338 }, { 685, 338 }, { 390, 844 }, { 359, 718 } } do
+	local width, height = screen[1], screen[2] - 58 - 52
 	local fit = MechCards.fit(width, height)
 	local across = if width > height then 4 else 2
 	assert(across * fit.card.w + (across - 1) * fit.gap <= width - 2 * fit.edge, `{width}: the cards don't fit`)
