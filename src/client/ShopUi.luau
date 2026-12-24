@@ -85,6 +85,9 @@ ShopUi.PANEL_FADE = 0.12
 ShopUi.HEADER_HEIGHT = 52
 -- A tab's height, and its width: room for its name at about this many pixels a letter.
 local TAB_HEIGHT, TAB_ROOM, TAB_LETTER = 34, 26, 8.5
+local TAB_TEXT, TAB_SIDES, TAB_GAP = 16, 10, 4
+-- How small tabs get where they don't fit, as a share of their size. Their letters are 12 pixels then.
+local TAB_LEAST = 0.75
 -- The orange line under a window's heading, and the darker bottom edge of a button.
 local RULE, LIP = 2, 3
 -- Every corner is this round at most. Dots, coins and switches ask for ROUND or more and stay circles.
@@ -361,6 +364,11 @@ end
 -- A grid of buttons to choose between, `perRow` to a line. Returns the box to put `count` of them in.
 ShopUi.grid = Ui.grid
 
+-- A set width from the name's length: a dot sticking out would make an automatic width grow.
+local function tabWidth(name: string): number
+	return math.ceil(TAB_ROOM + TAB_LETTER * #name)
+end
+
 -- A row of tabs. Returns its buttons by name. The caller marks the open one with `pickTab`.
 function ShopUi.tabs(parent: Instance, names: { string }): { [string]: TextButton }
 	local row = Instance.new("ScrollingFrame")
@@ -373,16 +381,15 @@ function ShopUi.tabs(parent: Instance, names: { string }): { [string]: TextButto
 	row.Selectable = false
 	row.AutomaticCanvasSize = Enum.AutomaticSize.X
 	row.CanvasSize = UDim2.new()
-	Ui.pad(row, 10, 6)
-	local layout = Ui.list(row, 4, true)
+	Ui.pad(row, TAB_SIDES, 6)
+	local layout = Ui.list(row, TAB_GAP, true)
 	layout.VerticalAlignment = Enum.VerticalAlignment.Center
 	row.Parent = parent
 	local buttons: { [string]: TextButton } = {}
 	for index, name in names do
 		local tab = ShopUi.button(row, name, index)
-		-- A set width from the name's length: a dot sticking out would make an automatic width grow.
-		tab.Size = UDim2.fromOffset(math.ceil(TAB_ROOM + TAB_LETTER * #name), TAB_HEIGHT)
-		tab.TextSize = 16
+		tab.Size = UDim2.fromOffset(tabWidth(name), TAB_HEIGHT)
+		tab.TextSize = TAB_TEXT
 		tab.TextWrapped = false
 		-- The red dot for something new, on the tab's top right corner.
 		local dot = Instance.new("Frame")
@@ -399,6 +406,22 @@ function ShopUi.tabs(parent: Instance, names: { string }): { [string]: TextButto
 		buttons[name] = tab
 	end
 	return buttons
+end
+
+-- Makes the tabs smaller, letters too, where the ones that show don't fit side by side into `width`.
+function ShopUi.fitTabs(buttons: { [string]: TextButton }, width: number)
+	local room, needed = width - 2 * TAB_SIDES + TAB_GAP, 0
+	for name, tab in buttons do
+		if tab.Visible then
+			room -= TAB_GAP
+			needed += tabWidth(name)
+		end
+	end
+	local share = math.clamp(room / needed, TAB_LEAST, 1)
+	for name, tab in buttons do
+		tab.Size = UDim2.fromOffset(math.floor(tabWidth(name) * share), TAB_HEIGHT)
+		tab.TextSize = math.floor(TAB_TEXT * share)
+	end
 end
 
 -- Shows a tab as the open one, orange with black text, or dark like the rest.

@@ -196,6 +196,7 @@ Time played was drawn by Claude on 2026-12-22 in the Robocraft look, after Justi
 
 | Screen | PC, phone sideways below, upright phone at the right |
 | --- | --- |
+| A new player's first steps, and the next one in the hangar | [first-steps](daily/first-steps.jpg) |
 | Time played tab | [time-played](daily/time-played.jpg) |
 | Matches tab with the week's Warden Crate | [matches-week](daily/matches-week.jpg) |
 | Today's count on DAILY, and what friends add on INVITE | [hangar-counts](daily/hangar-counts.jpg) |

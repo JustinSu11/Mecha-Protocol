@@ -1,12 +1,13 @@
 --!strict
--- The Daily window: today's rewards for matches and for time played, and today's three contracts, each on a tab, in the
--- shop's look. Built to the frames in docs/screens/daily/. Code draws the plates and icons until their images are uploaded.
+-- The Daily window: a new player's first steps until they are done, today's rewards for matches and for time played, and
+-- today's three contracts, each on a tab, in the shop's look. Built to the frames in docs/screens/daily/. Code draws the plates and icons until their images are uploaded.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Achievements = require(Shared:WaitForChild("Achievements"))
 local Contracts = require(Shared:WaitForChild("Contracts"))
 local DailyFit = require(Shared:WaitForChild("DailyFit"))
+local FirstSteps = require(Shared:WaitForChild("FirstSteps"))
 local MatchRewards = require(Shared:WaitForChild("MatchRewards"))
 local TimeRewards = require(Shared:WaitForChild("TimeRewards"))
 local UiText = require(Shared:WaitForChild("UiText"))
@@ -20,8 +21,8 @@ local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local ContractScreen = {}
 
 local REFRESH_EVERY = 0.2
-local MATCHES, TIME, CONTRACTS = "Matches", "Time played", "Contracts"
-local TABS = { MATCHES, TIME, CONTRACTS }
+local STEPS, MATCHES, TIME, CONTRACTS = "First steps", "Matches", "Time played", "Contracts"
+local TABS = { STEPS, MATCHES, TIME, CONTRACTS }
 local colors = ShopUi.colors
 -- The 10th reward is the last of the day, so it is bigger, purple and glows (rarity that gets louder).
 local BEST_FILL = { Color3.fromHex("#7a4dff"), Color3.fromHex("#3f1fa8") }
@@ -38,6 +39,8 @@ local WEEK_WIDTH, WARDEN_COLOR = 480, Color3.fromHex("#c77dff")
 local PAGE_SIDES, PAGE_SIDES_SLIM, RULE_HEIGHT_SLIM = 20, 10, 40
 -- A shorter progress bar than this says nothing, so it hides.
 local LEAST_BAR = 60
+-- The gaps between a new player's first steps, and the least height of one before the page scrolls.
+local STEP_GAP, LEAST_STEP = 10, 76
 -- Where the middle of a reward's picture is on its card. On a card narrower than SMALL_CARD it moves up for the text.
 -- Its tick is smaller too, as in the phone frame.
 local ICON_Y, ICON_Y_SMALL, SMALL_CARD, SMALL_TICK = 0.4, 0.32, 64, 0.7
@@ -423,6 +426,100 @@ local function rewardRow(scroll: ScrollingFrame, page: Frame, words: Words): Rew
 	return { timer = timer, layOut = layOut, refresh = refresh }
 end
 
+type Page = { layOut: (width: number, room: number, isSlim: boolean) -> (), refresh: () -> boolean }
+
+-- A new player's six jobs as cards, with the next one marked. `refresh` returns whether any is left.
+local function stepsPage(scroll: ScrollingFrame, page: Frame): Page
+	local done, words, top, timer = topLine(page)
+	timer:Destroy()
+	words.Text = `/ {#FirstSteps.list} done`
+	local grid = Instance.new("Frame")
+	grid.BackgroundTransparency = 1
+	grid.Parent = page
+	local cells = Instance.new("UIGridLayout")
+	cells.SortOrder = Enum.SortOrder.LayoutOrder
+	cells.CellPadding = UDim2.fromOffset(STEP_GAP, STEP_GAP)
+	cells.Parent = grid
+	type StepCard = { card: Frame, stroke: UIStroke, name: TextLabel, how: TextLabel, tick: Frame, nextTag: TextLabel }
+	local cards: { [string]: StepCard } = {}
+	for order, step in FirstSteps.list do
+		local card = ShopUi.panel(grid)
+		card.LayoutOrder = order
+		ShopUi.pad(card, 14, 8)
+		local name = ShopUi.label(card, string.upper(step.name), 22, ShopUi.fonts.title)
+		name.Size = UDim2.new(1, -64, 0, 26)
+		ShopUi.outline(name)
+		shrink(name)
+		local how = ShopUi.label(card, step.how, 15)
+		how.Position = UDim2.fromOffset(0, 26)
+		how.Size = UDim2.new(1, 0, 0, 18)
+		how.TextColor3 = colors.dim
+		shrink(how)
+		local gives = ShopUi.label(card, string.upper(MatchRewards.describe(step)), 18, ShopUi.fonts.title)
+		gives.AnchorPoint = Vector2.new(0, 1)
+		gives.Position = UDim2.fromScale(0, 1)
+		gives.Size = UDim2.new(1, 0, 0, 20)
+		gives.TextColor3 = if step.crate then Color3.new(1, 1, 1) else colors.scrap
+		shrink(gives)
+		local nextTag = pill(card, "NEXT", colors.rust, colors.ink, 13)
+		nextTag.AnchorPoint = Vector2.new(1, 0)
+		nextTag.Position = UDim2.fromScale(1, 0)
+		local disc = tick(card)
+		disc.Position = UDim2.fromScale(1, 0)
+		cards[step.id] = {
+			card = card,
+			stroke = card:FindFirstChildOfClass("UIStroke") :: UIStroke,
+			name = name,
+			how = how,
+			tick = disc,
+			nextTag = nextTag,
+		}
+	end
+	local rule = ShopUi.label(page, "Any order, no time limit. Rewards arrive on their own.", 14)
+	rule.TextXAlignment = Enum.TextXAlignment.Center
+	rule.TextColor3 = colors.dim
+	shrink(rule)
+	return {
+		layOut = function(width: number, room: number, isSlim: boolean)
+			local across = if isSlim then 1 else 3
+			local down = math.ceil(#FirstSteps.list / across)
+			local isShort = room < DailyFit.LEAST_HEIGHT or isSlim
+			local head = if isShort then 34 else TOP_HEIGHT
+			local free = room - head - 6 - RULE_HEIGHT - 6
+			local tall = math.max(LEAST_STEP, (free - (down - 1) * STEP_GAP) // down)
+			local wide = (width - (across - 1) * STEP_GAP) // across
+			local gridHeight = down * tall + (down - 1) * STEP_GAP
+			done.TextSize, words.TextSize = if isShort then 28 else 44, if isShort then 13 else 18
+			words.Position = UDim2.fromOffset(done.TextBounds.X / TvScale.now() + 8, if isShort then 4 else 6)
+			top.Size = UDim2.new(1, 0, 0, head)
+			grid.Position = UDim2.fromOffset(0, head + 6)
+			grid.Size = UDim2.fromOffset(width, gridHeight)
+			cells.CellSize = UDim2.fromOffset(wide, tall)
+			rule.Position = UDim2.fromOffset(0, head + 6 + gridHeight + 6)
+			rule.Size = UDim2.new(1, 0, 0, RULE_HEIGHT)
+			local content = head + 6 + gridHeight + 6 + RULE_HEIGHT + 12
+			page.Size, scroll.CanvasSize = UDim2.new(1, 0, 0, content), UDim2.fromOffset(0, content)
+			scroll.Size = UDim2.new(1, 0, 1, -ShopUi.TABS_HEIGHT)
+		end,
+		refresh = function(): boolean
+			local player = Players.LocalPlayer
+			local function isDone(id: string): boolean
+				return player:GetAttribute(FirstSteps.key(id)) ~= nil
+			end
+			local count, following = FirstSteps.progress(isDone)
+			done.Text = tostring(count)
+			for id, item in cards do
+				local isNext = following ~= nil and following.id == id
+				item.tick.Visible, item.nextTag.Visible = isDone(id), isNext
+				fill(item.card, if isDone(id) then EARNED_FILL else CARD_FILL)
+				item.stroke.Color = if isNext then colors.rust else colors.line
+				item.stroke.Thickness = if isNext then 5 else 3
+			end
+			return following ~= nil
+		end,
+	}
+end
+
 local MATCH_WORDS: Words = {
 	steps = {},
 	unit = "matches",
@@ -500,10 +597,15 @@ function ContractScreen.start()
 	end
 	menu.panel.Visible = false
 	menu.window.frame.BackgroundTransparency = FADE
+	local stepsScroll, stepsFrame, stepsSides = page()
 	local matchScroll, matchPage, matchSides = page()
 	local timeScroll, timePage, timeSides = page()
 	local contractsScroll, contractsPage, contractsSides = page()
 
+	local steps = stepsPage(stepsScroll, stepsFrame)
+	-- Only while a job is left, and not before the save has loaded.
+	local hasSteps = false
+	tabs[STEPS].Visible = false
 	local matches, minutes = rewardRow(matchScroll, matchPage, MATCH_WORDS), rewardRow(timeScroll, timePage, TIME_WORDS)
 
 	-- Contracts.
@@ -557,17 +659,21 @@ function ContractScreen.start()
 	contractRule.TextColor3 = colors.dim
 	shrink(contractRule)
 
-	local openTab = TABS[1]
+	local openTab = MATCHES
 	local seenDay = -1
 	local function pick(name: string)
 		openTab = name
 		for other, tab in tabs do
 			ShopUi.pickTab(tab, other == name)
 		end
+		stepsScroll.Visible = name == STEPS
 		matchScroll.Visible = name == MATCHES
 		timeScroll.Visible = name == TIME
 		contractsScroll.Visible = name == CONTRACTS
-		subtitle.Text = if name == CONTRACTS then "Three jobs, three crates" else "Play more, get more"
+		subtitle.Text = if name == CONTRACTS
+			then "Three jobs, three crates"
+			elseif name == STEPS then "Six jobs to get you going"
+			else "Play more, get more"
 	end
 	for name, tab in tabs do
 		tab.Activated:Connect(function()
@@ -579,7 +685,10 @@ function ContractScreen.start()
 	-- A controller goes through the tabs with the two buttons at its top edge, as console games do.
 	local function step(by: number)
 		local at = table.find(TABS, openTab) or 1
-		pick(TABS[(at - 1 + by) % #TABS + 1])
+		repeat
+			at = (at - 1 + by) % #TABS + 1
+		until TABS[at] ~= STEPS or hasSteps
+		pick(TABS[at])
 	end
 	Pad.tabs(menu.window.frame, step)
 	local tabRow = menu.window.body:FindFirstChild("Tabs")
@@ -598,15 +707,17 @@ function ContractScreen.start()
 	local function layOut()
 		local area = TvScale.size(menu.window.body)
 		local outside, room = area.X, area.Y - ShopUi.TABS_HEIGHT - 12
+		ShopUi.fitTabs(tabs, outside)
 		local lines = DailyFit.lines(outside - 2 * PAGE_SIDES, #MatchRewards.list)
 		local isSlim = lines > 1
 		local sides = if isSlim then PAGE_SIDES_SLIM else PAGE_SIDES
-		for _, item in { matchSides, timeSides, contractsSides } do
+		for _, item in { stepsSides, matchSides, timeSides, contractsSides } do
 			item.PaddingLeft, item.PaddingRight = UDim.new(0, sides), UDim.new(0, sides)
 		end
 		local width = outside - 2 * sides
 		local ruleHeight = if isSlim then RULE_HEIGHT_SLIM else RULE_HEIGHT
 		local tall = math.max(room, if isSlim then DailyFit.LEAST_CONTRACTS else DailyFit.LEAST_HEIGHT)
+		steps.layOut(width, room, isSlim)
 		matches.layOut(width, room, lines, ruleHeight, sides)
 		minutes.layOut(width, room, lines, ruleHeight, sides)
 		contractsPage.Size, contractsScroll.CanvasSize = UDim2.new(1, 0, 0, tall + 12), UDim2.fromOffset(0, tall + 12)
@@ -639,6 +750,19 @@ function ContractScreen.start()
 			local value = if isCurrent then player:GetAttribute(name) else nil
 			return if typeof(value) == "number" then value else 0
 		end
+		-- The window starts on the first steps, and that tab goes away once the last one is done and it is closed.
+		local isLeft = steps.refresh() and held ~= nil
+		if isLeft and not hasSteps then
+			hasSteps = true
+			tabs[STEPS].Visible = true
+			layOut()
+			pick(STEPS)
+		elseif hasSteps and not isLeft and not menu.isShown() then
+			hasSteps = false
+			tabs[STEPS].Visible = false
+			layOut()
+			pick(MATCHES)
+		end
 		local most = MATCH_WORDS.steps[#MATCH_WORDS.steps].at
 		HangarMenu.note(menu.toggle, `{math.min(today("MatchesToday"), most)}/{most}`, colors.bone)
 		if not menu.isShown() then
@@ -666,6 +790,10 @@ function ContractScreen.start()
 	end
 	menu.toggle.Activated:Connect(function()
 		menu.show()
+		-- It opens on the first steps until the last one is done.
+		if hasSteps then
+			pick(STEPS)
+		end
 		refresh()
 	end)
 	Pad.onBack(menu.close, function()

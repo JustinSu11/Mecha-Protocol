@@ -25,7 +25,9 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Ability = require(Shared:WaitForChild("Ability"))
 local AlertLayout = require(Shared:WaitForChild("AlertLayout"))
 local EdgeColumn = require(Shared:WaitForChild("EdgeColumn"))
+local FirstSteps = require(Shared:WaitForChild("FirstSteps"))
 local HudText = require(Shared:WaitForChild("HudText"))
+local MatchRewards = require(Shared:WaitForChild("MatchRewards"))
 local Scoreboard = require(Shared:WaitForChild("Scoreboard"))
 local UiText = require(Shared:WaitForChild("UiText"))
 
@@ -478,6 +480,17 @@ local function join(lines: { HudText.Line }): string
 	return table.concat(texts, "\n")
 end
 
+-- The next of the first steps, for the line in the hangar. Nothing before the save has loaded or once all are done.
+local function readNextStep(player: Player): { done: number, name: string, reward: string }?
+	if player:GetAttribute("XP") == nil then
+		return nil
+	end
+	local done, step = FirstSteps.progress(function(id)
+		return player:GetAttribute(FirstSteps.key(id)) ~= nil
+	end)
+	return if step then { done = done, name = step.name, reward = MatchRewards.describe(step) } else nil
+end
+
 function Hud.start()
 	local player = Players.LocalPlayer
 	-- The server only publishes this when the map can run matches.
@@ -597,6 +610,7 @@ function Hud.start()
 			boost = if hasDials then nil else readBoost(player),
 			won = player:GetAttribute("Won") == true,
 			showsLevel = showsLevel,
+			nextStep = if isTight then nil else readNextStep(player),
 		}
 		local full = HudText.format(shown)
 		local hasNews = shownNews ~= "" and string.find(full, shownNews, 1, true) ~= nil
