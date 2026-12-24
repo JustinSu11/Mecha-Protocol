@@ -14,6 +14,8 @@ local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local Spectator = {}
 
 local REFRESH_EVERY = 0.1
+-- After this many seconds without the next mech, the plate says that it is still loading.
+local SAYS_LOADING = 2
 -- How long after leaving a seat the pilot is helped to stand up, in seconds.
 local STAND_WITHIN = 5
 
@@ -131,6 +133,7 @@ function Spectator.start()
 
 	local shown: BasePart? = nil
 	local leftAt = -math.huge
+	local loadingFor = 0
 	while true do
 		local watching = player:GetAttribute("Watching")
 		local isSeated = typeof(watching) == "string"
@@ -172,7 +175,10 @@ function Spectator.start()
 		if isBack then
 			task.spawn(StartView.back)
 		end
-		if not isLoading then
+		loadingFor = if isLoading then loadingFor + REFRESH_EVERY else 0
+		if loadingFor > SAYS_LOADING then
+			what.Text, name.Text = "", "LOADING"
+		elseif not isLoading then
 			local pilot = mech and mech:GetAttribute("Pilot")
 			what.Text = if typeof(pilot) == "string" then "Watching" else ""
 			name.Text = if typeof(pilot) == "string" then string.upper(pilot) else "WAITING FOR A FIGHT"
