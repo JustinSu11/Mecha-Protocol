@@ -26,4 +26,3 @@ About 20 minutes, in Play, in your own window, on a local copy of an older saved
 
 Report: all `FLYTEST` lines, every red error, the place you used, what you saw in the pictures, and what you skipped or changed.
 
-**Known before you start:** the left wing of a plane sits upside down for now (it's a plain block, so you may not see it), and mechs on nothing but rotors or wings don't lean yet. Both are being fixed. Don't report them.
