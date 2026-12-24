@@ -9,6 +9,7 @@ local Flight = require("../src/shared/Flight")
 local MechLayout = require("../src/shared/MechLayout")
 local MechStats = require("../src/shared/MechStats")
 local Parts = require("../src/shared/Parts")
+local StarterKit = require("../src/shared/StarterKit")
 local Steering = require("../src/shared/Steering")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
@@ -108,6 +109,8 @@ local function mechWith(jump: number, float: number)
 		HoverGap = 0,
 		FeetLow = Vector3.new(-10, -HEIGHT, -10),
 		FeetHigh = Vector3.new(10, 0, 10),
+		BodyLow = Vector3.new(-10, -HEIGHT / 2, -10),
+		BodyHigh = Vector3.new(10, HEIGHT / 2, 10),
 		Speed = 60,
 		Climb = 1,
 		Push = Vector3.zero,
@@ -238,7 +241,8 @@ do
 		end
 		return highest
 	end
-	local hung, hungRoot, hungMove = mechWith(0, 0)
+	local hung, hungRoot, hungMove, hungStats = mechWith(0, 0)
+	hungStats.BodyLow = Vector3.new(-10, BELLY - HEIGHT, -7)
 	local function hang()
 		hungRoot.Position = Vector3.new(0, HEIGHT + GIRDER - BELLY, 0)
 		hungRoot.CFrame = CFrame.new(hungRoot.Position)
@@ -256,12 +260,82 @@ do
 	hang()
 	walk(hung, hungRoot, hungMove, Vector3.zero, 2)
 	assert(math.abs(hungRoot.Position.Y - HEIGHT - 3) < 0.5, "A mech whose pilot stands still stays where it hangs")
+	-- A mech that lost everything it walks on has nothing to push with, so it stays there too.
+	hang()
+	hungStats.Speed = 0
+	walk(hung, hungRoot, hungMove, Vector3.new(0, 0, 1), 2)
+	assert(math.abs(hungRoot.Position.Y - HEIGHT - 3) < 0.5, "A mech without legs isn't lifted")
+	hungStats.Speed = 60
 	-- Nor does walking on level ground, or coming down from a jump, ever lift it.
 	environment.workspace.Blockcast = flat
 	hungRoot.Position = Vector3.new(0, HEIGHT + 30, 100)
 	local top = walk(hung, hungRoot, hungMove, Vector3.new(0, 0, 1), 3)
 	assert(top <= 30.1, `It rose to {top} studs while it fell`)
 	assert(hungRoot.Position.Y < HEIGHT + 2, "It lands as before")
+end
+
+-- A mech that walks off a ledge can catch its body on the lip. It gets off without flying up, however far its pilot pushes
+-- the stick. The ledge is 200 high and ends at 0, and the mech walks toward negative Z.
+do
+	local LEDGE, RUB = 200, 0.3
+	local flat = environment.workspace.Blockcast
+	environment.workspace.Blockcast = function(_, start, size, way)
+		local bottom = start.Position.Y - 0.5
+		local isOver = start.Position.Z + size.Z / 2 >= 0 and bottom >= LEDGE
+		local top = if isOver then LEDGE else 0
+		return if bottom + way.Y <= top then { Position = Vector3.new(0, top, 0), Distance = bottom - top } else nil
+	end
+	local function toVector(vec): any
+		return Vector3.new(vec.x, vec.y, vec.z)
+	end
+	local builds = table.clone(BotBuilds.list)
+	table.insert(builds, StarterKit.build)
+	local caught = 0
+	for index, build in builds do
+		local shape = MechStats.of(build)
+		for _, share in { 1, 0.5, 0.25 } do
+			local walker, walkerRoot, walkerMove, walkerStats = mechWith(0, 0)
+			walkerStats.Height, walkerStats.Speed = shape.height, shape.speed
+			walkerStats.FeetLow, walkerStats.FeetHigh = toVector(shape.feetLow), toVector(shape.feetHigh)
+			walkerStats.BodyLow, walkerStats.BodyHigh = toVector(shape.bodyLow), toVector(shape.bodyHigh)
+			walkerRoot.Position = Vector3.new(0, LEDGE + shape.height + 1, 30 - shape.feetLow.z)
+			walkerRoot.CFrame = CFrame.new(walkerRoot.Position)
+			local top, isCaught = 0, false
+			for _ = 1, 12 / FRAME do
+				MechDrive.step(walker, Vector3.new(0, 0, -share), FRAME, false)
+				for _ = 1, math.round(FRAME / TICK) do
+					local now, at = walkerRoot.AssemblyLinearVelocity, walkerRoot.Position
+					local most = walkerMove.MaxAxesForce / walkerRoot.AssemblyMass * TICK
+					local goal = walkerMove.VectorVelocity
+					local fallen = now.Y - GRAVITY * TICK
+					local up = fallen + math.clamp(goal.Y - fallen, -most.Y, most.Y)
+					local along = now.Z + math.clamp(goal.Z - now.Z, -most.Z, most.Z)
+					-- The back of the body rests on the lip and rubs on it.
+					local feet, belly = at.Y - shape.height, at.Y + shape.bodyLow.y
+					local isOnLip = belly <= LEDGE and belly > LEDGE - 4 and at.Z + shape.bodyHigh.z >= 0
+					if isOnLip and up < 0 then
+						local rub = -up * RUB
+						along -= math.clamp(along, -rub, rub)
+						up, isCaught = 0, true
+					end
+					local floor = if at.Z + shape.feetHigh.z >= 0 and feet >= LEDGE - 1 then LEDGE else 0
+					if feet <= floor and up < 0 then
+						up = 0
+					end
+					walkerRoot.AssemblyLinearVelocity = Vector3.new(0, up, along)
+					walkerRoot.Position = at + Vector3.new(0, up, along) * TICK
+					walkerRoot.CFrame = CFrame.new(walkerRoot.Position)
+					top = math.max(top, walkerRoot.Position.Y - shape.height - LEDGE)
+				end
+			end
+			local who = `Build {index} with the stick at {share}`
+			assert(top < 3, `{who} rose {top} studs over the ledge it walked off`)
+			assert(walkerRoot.Position.Y < shape.height + 2, `{who} is still {walkerRoot.Position.Y} studs up`)
+			caught += if isCaught then 1 else 0
+		end
+	end
+	assert(caught > 0, "None of the mechs caught its body on the lip, so this tested nothing")
+	environment.workspace.Blockcast = flat
 end
 
 -- Skating is faster and grips less, but only with legs that can do it.

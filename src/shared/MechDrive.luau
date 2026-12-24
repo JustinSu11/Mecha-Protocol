@@ -64,7 +64,7 @@ MechDrive.CROUCH_TIME = 0.3
 
 -- A body that lies on something between its legs, such as a girder, keeps its feet off the ground. When it wants to walk
 -- and its feet hang more than HANG_GAP studs too high without sinking for HANG_TIME seconds, its legs push it up at
--- HANG_RISE studs a second, until its feet are over what it hung on or it is as high above that as it stands tall.
+-- HANG_RISE studs a second, until its feet are as high as what is under its body, or nothing is.
 local HANG_GAP, HANG_TIME, HANG_RISE = 1.5, 0.3, 20
 -- Up to this many studs a second, up or down, counts as not sinking.
 local HANG_STILL = 1
@@ -82,9 +82,8 @@ local rising: { [Model]: boolean } = {}
 -- For how many seconds each mech has hovered on its legs since it last stood on the ground.
 local floated: { [Model]: number } = {}
 
--- For how many seconds each mech has hung on something, and how high it was when its legs began to push it up.
-type Hang = { seconds: number, from: number? }
-local hangs: { [Model]: Hang } = {}
+-- For how many seconds each mech has hung on something.
+local hangs: { [Model]: number } = {}
 
 -- Where each mech last stood, how high the ground was there, and how steep the way up has been.
 type Trail = { position: Vector3, ground: number, slope: number }
@@ -399,27 +398,36 @@ local function floatStep(mech: Model, isOnGround: boolean, seconds: number, pres
 	return true
 end
 
+-- Whether something under a mech's body reaches higher than its feet, so the body can hang on it.
+local function isOverSomething(mech: Model, root: BasePart): boolean
+	local low, high = mech:GetAttribute("BodyLow"), mech:GetAttribute("BodyHigh")
+	assert(typeof(low) == "Vector3" and typeof(high) == "Vector3", "Missing mech body")
+	local middle, height = (low + high) / 2, number(mech, "Height")
+	local start = CFrame.new(root.Position + Vector3.yAxis * (low.Y + SWEEP_FROM))
+		* flatFacing(root)
+		* CFrame.new(middle.X, 0, middle.Z)
+	local size = Vector3.new(high.X - low.X, 1, high.Z - low.Z)
+	-- The bottom of the box ends at the feet.
+	local down = Vector3.yAxis * -(low.Y + SWEEP_FROM + height - 0.5)
+	return workspace:Blockcast(start, size, down, groundParams(mech)) ~= nil
+end
+
 -- Whether a mech pushes itself up off something its body hangs on. `high` is how far its feet are above where they should
 -- be, and `wants` is whether it should be walking and falling freely.
 local function hangStep(mech: Model, root: BasePart, high: number, wants: boolean, seconds: number): boolean
-	local hang: Hang = hangs[mech] or { seconds = 0, from = nil }
+	local hung = hangs[mech] or 0
 	local isStill = math.abs(root.AssemblyLinearVelocity.Y) < HANG_STILL
-	if not wants or high <= HANG_GAP or not (hang.from or isStill) then
+	if not wants or high <= HANG_GAP or not (isStill or hung >= HANG_TIME) then
 		hangs[mech] = nil
 		return false
 	end
-	hangs[mech] = hang
-	hang.seconds += seconds
-	if hang.seconds < HANG_TIME then
-		return false
-	end
-	local from = hang.from or root.Position.Y
-	hang.from = from
-	if root.Position.Y - from > number(mech, "Height") then
+	hung += seconds
+	if hung >= HANG_TIME and not isOverSomething(mech, root) then
 		hangs[mech] = nil
 		return false
 	end
-	return true
+	hangs[mech] = hung
+	return hung >= HANG_TIME
 end
 
 -- The share of its speed a mech keeps on the ground it is climbing.
@@ -590,8 +598,9 @@ function MechDrive.step(
 	if rise == 0 and not goingUp and floatStep(mech, ground ~= nil, seconds, up) then
 		rise = FLOAT_RISE
 	end
-	-- Hover pads have nothing to push with.
-	local wants = wish.Magnitude > 0.1 and not goingUp and rise == 0 and not down and number(mech, "HoverGap") == 0
+	-- Hover pads have nothing to push with, and neither has a mech that lost everything it moves with.
+	local canPush = number(mech, "HoverGap") == 0 and number(mech, "Speed") > 0
+	local wants = canPush and wish.Magnitude > 0.1 and not goingUp and rise == 0 and not down
 	if hangStep(mech, root, if ground then ground - height else math.huge, wants, seconds) then
 		local _, pull = Flight.vertical(root.AssemblyLinearVelocity.Y, HANG_RISE, workspace.Gravity, seconds)
 		move.VectorVelocity = Vector3.new(velocity.X, HANG_RISE, velocity.Z)
