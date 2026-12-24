@@ -52,7 +52,7 @@ local LINE, WINDOW, COLUMNS = 200, 500, 3
 for _, tv in { false, true } do
 	isTv = tv
 	local name = if tv then "On a TV" else "On a PC"
-	local bigger = TvFit.scale(tv, 1080)
+	local bigger = TvScale.now()
 	assert(if tv then bigger > 1.7 else bigger == 1, "The stand-in screen has the wrong size")
 	local list: any = { CanvasPosition = Vector2.zero, AbsoluteSize = Vector2.new(400, WINDOW) * bigger }
 

@@ -1,7 +1,6 @@
 --!strict
--- Draws our screens bigger on a TV. A UIScale multiplies offsets and text sizes, but AbsoluteSize, AbsolutePosition,
--- a list's CanvasPosition and input positions stay in real pixels, so code that turns one into an offset divides it here
--- first. For CanvasPosition that was measured in Studio at the size of a TV: 100 of it moved a list by 100 real pixels.
+-- Draws our screens bigger on a TV. A UIScale multiplies offsets and text sizes, but AbsoluteSize, AbsolutePosition
+-- and input positions stay in real pixels, so code that turns one into an offset divides it here first.
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -27,7 +26,8 @@ function TvScale.size(item: GuiBase2d): Vector2
 	return item.AbsoluteSize / TvScale.now()
 end
 
--- Real screen pixels in the units that offsets use.
+-- Real screen pixels in the units that offsets use. A list's CanvasPosition is in real pixels too: in Studio, at the size
+-- of a TV, 100 of it moved a list by 100 real pixels.
 function TvScale.at(point: Vector2): Vector2
 	return point / TvScale.now()
 end
