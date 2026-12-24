@@ -1312,9 +1312,9 @@ local function step(mech: Model, root: BasePart, seconds: number)
 				-- A foot that is left too far behind takes a step of its own. So does one the mech walked over: right under
 				-- its hip, the knee would whip around.
 				local hipHigh = hipAt.Y - sole.Y
-				local out = (arm + fans[index]).Unit
+				local away = (arm + fans[index]).Unit
 				local isFar = ((arm + place) * FLAT).Magnitude > TOO_FAR * hipHigh
-					or (arm + place):Dot(out) < WALKED_OVER * hipHigh
+					or (arm + place):Dot(away) < WALKED_OVER * hipHigh
 				local left = math.exp(-CATCH_UP * seconds)
 				local rise = from.Y * left
 				if isFar then
@@ -1325,7 +1325,7 @@ local function step(mech: Model, root: BasePart, seconds: number)
 				local flat = if isUp then from * left else place - stepped
 				if isUp then
 					-- In the air it never gets closer than that.
-					flat += out * math.max(WALKED_OVER * hipHigh - (arm + stepped + flat):Dot(out), 0)
+					flat += away * math.max(WALKED_OVER * hipHigh - (arm + stepped + flat):Dot(away), 0)
 				end
 				local remains = Vector3.new(flat.X, rise, flat.Z)
 				stepped += remains * FLAT
