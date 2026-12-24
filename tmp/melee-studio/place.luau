@@ -47,18 +47,16 @@ end
 
 if mode == "play" then
 	-- Buzzsaw and Gorilla get a cloaking part, only in this test place.
+	local mechs = require("./builds")
 	local ready = at(map, { "ReplicatedStorage", "Shared", "ReadyBuilds" })
-	local source = ready.Source
-	for last, cloak in
-		{
-			['{ id = "JunkBlade", parent = 9, cell = { x = -2, y = 0, z = 1 }, face = 3 },'] = '{ id = "JunkCloak", parent = 1, cell = { x = -1, y = 1, z = -1 }, face = 1 },',
-			['{ id = "JunkFist", parent = 6, cell = { x = -4, y = 1, z = 1 }, face = 3 },'] = '{ id = "JunkCloak", parent = 8, cell = { x = -1, y = 4, z = -1 }, face = 1 },',
-		}
-	do
-		local from, to = string.find(source, last, 1, true)
-		assert(from and to, "ReadyBuilds changed: " .. last)
-		source = string.sub(source, 1, to) .. "\n" .. cloak .. string.sub(source, to + 1)
+	local cloaked = "local read = game:GetService('HttpService')\n"
+	for slot, name in { "buzzsawCloak", "gorillaCloak" } do
+		cloaked ..= `ReadyBuilds.list[{slot}].build = read:JSONDecode([==[{serde.encode("json", mechs[name])}]==])\n`
 	end
+	local source, count = string.gsub(ready.Source, "return ReadyBuilds%s*$", function()
+		return cloaked .. "return ReadyBuilds\n"
+	end)
+	assert(count == 1, "ReadyBuilds changed")
 	ready.Source = source
 	for _, name in { "MeleeTest", "MechTest", "BotTest" } do
 		map:GetService("Workspace"):SetAttribute(name, nil)
