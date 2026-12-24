@@ -36,7 +36,7 @@ local TOUCHING = 10
 local HIT_LATELY = 2
 -- A melee bot boosts until its enemy is this many studs away, or on wheels or tracks, which take longer to turn back, this
 -- many. It starts with at least this share of its meter.
-local BOOSTS_BEYOND, DRIVES_BEYOND, BOOSTS_FROM = 100, 150, 0.5
+local BOOSTS_BEYOND, DRIVES_BEYOND, BOOSTS_FROM = 100, 150 * 2.5, 0.5
 
 -- `roll` goes from 0 to 1, so the bots in one match differ a little.
 function BotBrain.skill(roll: number): Skill
