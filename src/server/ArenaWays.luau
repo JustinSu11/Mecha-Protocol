@@ -23,8 +23,8 @@ local GOAL_MOVED = 150
 type Way = {
 	goal: Vector3,
 	spots: { WayGrid.Spot },
-	-- How many squares it has around it on this way.
-	room: number,
+	-- How much room it has to each side on this way, in studs.
+	half: number,
 	index: number,
 	planAt: number,
 	lookAt: number,
@@ -116,10 +116,10 @@ function ArenaWays.forget(mech: Model)
 	ways[mech] = nil
 end
 
--- How many squares a mech wants around it.
-local function roomFor(mech: Model): number
+-- How far a mech reaches to each side, whichever way it turns, in studs.
+local function halfOf(mech: Model): number
 	local size = mech:GetExtentsSize()
-	return math.max(1, math.round((math.max(size.X, size.Z) + CELL) / 2 / CELL))
+	return math.max(size.X, size.Z) / 2
 end
 
 -- The next spot on the way to `goal`, or nothing when the mech can go straight there or nobody knows a way.
@@ -132,8 +132,8 @@ function ArenaWays.toward(mech: Model, from: Vector3, goal: Vector3, now: number
 	if old and now < old.lookAt then
 		return old.spot
 	end
-	local room = roomFor(mech)
-	if WayGrid.isStraight(map, from.X, from.Z, goal.X, goal.Z, room) then
+	local half = halfOf(mech)
+	if WayGrid.isStraight(map, from.X, from.Z, goal.X, goal.Z, half) then
 		ways[mech] = nil
 		return nil
 	end
@@ -141,18 +141,20 @@ function ArenaWays.toward(mech: Model, from: Vector3, goal: Vector3, now: number
 	if old and now < old.planAt and (old.goal - goal).Magnitude <= GOAL_MOVED then
 		way = old
 	else
-		-- A mech that is too big for every way takes the widest one.
-		local spots: { WayGrid.Spot } = {}
-		repeat
-			spots = WayGrid.find(map, from.X, from.Z, goal.X, goal.Z, room) or {}
+		-- How many squares it wants around it. A mech that is too big for every way takes the widest one.
+		local wanted = math.max(1, math.round(half / CELL + 0.5))
+		local room = wanted
+		local spots = WayGrid.find(map, from.X, from.Z, goal.X, goal.Z, room) or {}
+		while #spots == 0 and room > 1 do
 			room -= 1
-		until #spots > 0 or room == 0
+			spots = WayGrid.find(map, from.X, from.Z, goal.X, goal.Z, room) or {}
+		end
 		-- Not all bots plan in the same frame.
 		local planAt = now + PLAN_EVERY * (0.8 + 0.4 * math.random())
 		way = {
 			goal = goal,
 			spots = spots,
-			room = room + 1,
+			half = if room < wanted then (room - 0.5) * CELL else half,
 			index = 1,
 			planAt = planAt,
 			lookAt = 0,
@@ -166,7 +168,7 @@ function ArenaWays.toward(mech: Model, from: Vector3, goal: Vector3, now: number
 		local ahead = spots[way.index + 1]
 		local here = spots[way.index]
 		local isThere = Vector3.new(here.x - from.X, 0, here.z - from.Z).Magnitude < CELL / 2
-		if not isThere and not WayGrid.isStraight(map, from.X, from.Z, ahead.x, ahead.z, way.room) then
+		if not isThere and not WayGrid.isStraight(map, from.X, from.Z, ahead.x, ahead.z, way.half) then
 			break
 		end
 		way.index += 1
