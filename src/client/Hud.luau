@@ -577,7 +577,7 @@ function Hud.start()
 	local panel = createPanel(gui)
 	local nextMatch = HangarHead.tag(gui)
 	local levelRow = HangarHead.level(gui)
-	local goal = HangarHead.goal(gui)
+	local goalCard = HangarHead.goal(gui)
 	local tip = HangarHead.tip(gui)
 	local resultsBand = ResultsBand.create(gui)
 	local teams = createTeams(gui)
@@ -765,8 +765,7 @@ function Hud.start()
 			local own = ownMech(player)
 			local isArmed = own ~= nil and own:GetAttribute("Armed") == true
 			local onTouch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
-			local picked = player:GetAttribute("PartGoal")
-			goal.show(if type(picked) == "string" and not (isArmed and onTouch) then picked else nil, shown.bank)
+			goalCard.show(if isArmed and onTouch then nil else shown.goal, shown.bank)
 			if isArmed then
 				tip.show(nil, "")
 			else
@@ -774,7 +773,7 @@ function Hud.start()
 			end
 		else
 			levelRow.hide()
-			goal.show(nil, 0)
+			goalCard.show(nil, 0)
 			tip.show(nil, "")
 		end
 		local hasPanel = fighter ~= nil and step == nil and not isOpening

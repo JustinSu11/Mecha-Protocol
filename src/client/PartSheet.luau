@@ -174,7 +174,8 @@ function PartSheet.row(parent: Instance, order: number, buy: TextButton): Row
 	drop.Size = UDim2.fromOffset(DROP, DROP)
 	drop.TextSize = Ui.text(15, 13)
 	local right = CHECK + DROP + 14
-	local head, gap = Ui.text(15, 12) + 4, pick(4, 2)
+	local head = Ui.text(15, 12) + 4
+	local gap = pick(4, 2)
 	title.Position = UDim2.fromOffset(CHECK, pick(6, 3))
 	title.Size = UDim2.new(1, -right, 0, head)
 	bar.frame.Position = UDim2.fromOffset(CHECK, pick(6, 3) + head + gap)
