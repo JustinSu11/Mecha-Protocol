@@ -15,6 +15,13 @@ export type Plan = { level: string, bracket: string, tickets: { Ticket } }
 
 -- A ticket whose server stops refreshing it is gone after this many seconds, so a crashed server holds nobody.
 local TICKET_LIFE = 15
+-- A match's mark stays as long as the match takes late players, so a server that couldn't reach the queue for a while
+-- still learns of it, instead of queueing the squad a second time.
+local MARK_LIFE = 90
+-- A new match is listed as open this long, until its own server says when the fight started.
+local OPEN_LIFE = 60
+-- How long a listing is stored. Its own end time is what closes it, since a write can't keep the time an item had left.
+local LISTING_LIFE = 120
 -- A leader that stops renewing is replaced after this many seconds.
 local LEAD_LIFE = 6
 local PLAN_LIFE = 600
@@ -26,7 +33,8 @@ local SPENT = 1e12
 
 local level, bracket = "", ""
 
--- Call once before anything else but `plan` and `finish`: which queue this hangar server is in.
+-- Call once before anything else but `plan` and `finish`: which queue this hangar server is in, or a match's server
+-- was filled from.
 function TicketStore.setup(ownLevel: string, ownBracket: string)
 	assert(GameConfig.Levels[ownLevel], "No such level")
 	level, bracket = ownLevel, ownBracket
@@ -35,6 +43,13 @@ end
 local function queue(): MemoryStoreSortedMap
 	assert(level ~= "", "TicketStore.setup wasn't called")
 	return MemoryStoreService:GetSortedMap(`Fight/{level}/{bracket}`)
+end
+
+-- The matches that already started and still take squads. The sort key is when a listing ends, and 0 once it is full or
+-- closed, so reading the open ones costs nothing for the others.
+local function listings(): MemoryStoreSortedMap
+	assert(level ~= "", "TicketStore.setup wasn't called")
+	return MemoryStoreService:GetSortedMap(`Open/{level}/{bracket}`)
 end
 
 local function plans(): MemoryStoreHashMap
@@ -82,6 +97,42 @@ end
 
 local function squadSize(): number
 	return GameConfig.Levels[level].squadSize
+end
+
+-- The room in squads and the end time of a listing.
+local function readListing(raw: unknown): (number?, number)
+	if type(raw) ~= "table" then
+		return nil, 0
+	end
+	local data = raw :: { [string]: unknown }
+	local room, till = data.room, data.till
+	if not isCount(room) or (room :: number) > MatchMaker.MOST // squadSize() or not isCount(till) then
+		return nil, 0
+	end
+	return room :: number, till :: number
+end
+
+local function listing(room: number, till: number): ({ room: number, till: number }, number)
+	return { room = room, till = till }, if room > 0 then till else 0
+end
+
+-- Writes the match into the ticket, unless it was cancelled, expired or has another one. Returns the ticket if it
+-- surely has the match now, and whether the call worked.
+local function mark(ticketId: string, match: string): (Ticket?, boolean)
+	local taken: Ticket? = nil
+	local ok = pcall(function()
+		queue():UpdateAsync(ticketId, function(raw: unknown): (any, any)
+			taken = nil
+			local stored = readTicket(raw, squadSize())
+			if not stored or (stored.match and stored.match ~= match) then
+				return nil
+			end
+			stored.match = match
+			taken = stored
+			return stored, SPENT
+		end, MARK_LIFE)
+	end)
+	return if ok then taken else nil, ok
 end
 
 -- Puts the squad in the queue, or keeps it there. Returns the match it has by now, and whether the call worked. A
@@ -172,19 +223,7 @@ function TicketStore.start(match: MatchMaker.Match): boolean
 	local coming: { Ticket } = {}
 	local marked = false
 	for _, ticket in match.tickets do
-		local taken: Ticket? = nil
-		local ok = pcall(function()
-			queue():UpdateAsync(ticket.id, function(raw: unknown): (any, any)
-				taken = nil
-				local stored = readTicket(raw, squadSize())
-				if not stored or (stored.match and stored.match ~= id) then
-					return nil
-				end
-				stored.match = id
-				taken = stored
-				return stored, SPENT
-			end, TICKET_LIFE)
-		end)
+		local taken, ok = mark(ticket.id, id)
 		if not ok then
 			-- The mark may be stored with only the answer lost. Expecting someone who never comes does less harm than
 			-- turning away someone who does.
@@ -198,8 +237,77 @@ function TicketStore.start(match: MatchMaker.Match): boolean
 		TicketStore.finish(id)
 	else
 		write(coming)
+		local room = MatchMaker.MOST // squadSize() - #coming
+		if room > 0 then
+			-- Without the listing the match only gets no late players.
+			pcall(function()
+				local value, sortKey = listing(room, os.time() + OPEN_LIFE)
+				listings():SetAsync(id, value, LISTING_LIFE, sortKey)
+			end)
+		end
 	end
 	return marked
+end
+
+-- The matches of this queue that still take squads, or nothing if they couldn't be read.
+function TicketStore.openMatches(): { MatchMaker.Open }?
+	local ok, items = pcall(function()
+		return listings():GetRangeAsync(Enum.SortDirection.Ascending, MOST_READ, { sortKey = os.time() })
+	end)
+	if not ok then
+		return nil
+	end
+	local open: { MatchMaker.Open } = {}
+	for _, item in items :: { { key: string, value: unknown } } do
+		local room = readListing(item.value)
+		if isId(item.key) and room and room > 0 then
+			table.insert(open, { id = item.key, room = room })
+		end
+	end
+	return open
+end
+
+-- Takes one place in an open match for this squad. Returns whether the squad surely has that match now. A place taken
+-- for a squad that left meanwhile stays empty, which only means a bot stays.
+function TicketStore.join(ticket: Ticket, id: string): boolean
+	local placed = false
+	local ok = pcall(function()
+		listings():UpdateAsync(id, function(raw: unknown): (any, any)
+			placed = false
+			local room, till = readListing(raw)
+			if not room or room == 0 or till <= os.time() then
+				return nil
+			end
+			placed = true
+			return listing(room - 1, till)
+		end, LISTING_LIFE)
+	end)
+	if not ok or not placed then
+		return false
+	end
+	return mark(ticket.id, id) ~= nil
+end
+
+-- For the match's own server when the fight starts: the match stays open this many more seconds.
+function TicketStore.keepOpen(id: string, seconds: number)
+	pcall(function()
+		listings():UpdateAsync(id, function(raw: unknown): (any, any)
+			local room, till = readListing(raw)
+			if not room or room == 0 or till <= os.time() then
+				return nil
+			end
+			return listing(room, os.time() + seconds)
+		end, LISTING_LIFE)
+	end)
+end
+
+-- The match takes nobody anymore. It is written as closed rather than removed: Roblox says that an update is run again
+-- when another server wrote meanwhile, but not that it is after a removal.
+function TicketStore.close(id: string)
+	pcall(function()
+		local value, sortKey = listing(0, 0)
+		listings():SetAsync(id, value, LISTING_LIFE, sortKey)
+	end)
 end
 
 -- Who is coming to this match, or nothing if there is no such plan or it couldn't be read.

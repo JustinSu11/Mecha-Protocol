@@ -67,4 +67,26 @@ local taken = squads(1, 1, 100, "h")
 taken[1].match = "m"
 assert(#MatchMaker.make(taken, 200, 1) == 0, "A squad got a second match")
 
+-- A match that already started takes waiting squads, the one with the most players first, oldest squad first.
+local queued = squads(4, 1, 100, "new")
+table.insert(queued, squads(1, 1, 90, "old")[1])
+local open = { { id = "empty", room = 20 }, { id = "full", room = 0 }, { id = "busy", room = 2 } }
+local placed, rest = MatchMaker.fill(queued, open)
+assert(#placed == 5 and #rest == 0, "A squad waited although a started match had room")
+assert(placed[1].ticket.since == 90, "The oldest squad didn't go first")
+assert(placed[1].match == "busy" and placed[2].match == "busy", "The fullest match didn't get the next squads")
+for at = 3, 5 do
+	assert(placed[at].match == "empty", "A match took more squads than it had room for")
+end
+assert(open[1].id == "empty" and open[3].room == 2, "Filling changed the list it was given")
+
+-- Who doesn't fit stays for a new match, and a squad that has a match is left alone.
+queued = squads(3, 3, 100, "t")
+queued[1].match = "m"
+placed, rest = MatchMaker.fill(queued, { { id = "one", room = 1 } })
+assert(#placed == 1 and placed[1].ticket == queued[2], "A match with room for one squad didn't get the next one")
+assert(#rest == 1 and rest[1] == queued[3], "The squad without a place isn't left for a new match")
+placed, rest = MatchMaker.fill(queued, {})
+assert(#placed == 0 and #rest == 2, "A squad got into a match that isn't there")
+
 print("matchMaker: ok")

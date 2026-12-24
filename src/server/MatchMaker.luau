@@ -7,14 +7,16 @@ local MatchMaker = {}
 -- is set once they have one.
 export type Ticket = { id: string, users: { number }, since: number, server: string, match: string? }
 export type Match = { tickets: { Ticket } }
+-- A match that already started and still takes squads. `room` is how many.
+export type Open = { id: string, room: number }
 
 -- The most mechs in a match.
 MatchMaker.MOST = 32
 -- A match that isn't full starts once its oldest squad has waited this many seconds. Bots fill the rest.
 local PATIENCE = 20
 
--- The matches to start now. A squad is never split, and one without a match here stays for the next one.
-function MatchMaker.make(tickets: { Ticket }, now: number, squadSize: number): { Match }
+-- The squads without a match, in the order they pressed FIGHT.
+local function inOrder(tickets: { Ticket }): { Ticket }
 	local waiting: { Ticket } = {}
 	for _, ticket in tickets do
 		if not ticket.match then
@@ -27,6 +29,37 @@ function MatchMaker.make(tickets: { Ticket }, now: number, squadSize: number): {
 		end
 		return a.id < b.id
 	end)
+	return waiting
+end
+
+-- Puts waiting squads into matches that already started, the fullest first. Call before `make`, which gets the rest.
+function MatchMaker.fill(tickets: { Ticket }, open: { Open }): ({ { ticket: Ticket, match: string } }, { Ticket })
+	-- The one with the least room has the most players.
+	local fullest = table.clone(open)
+	table.sort(fullest, function(a: Open, b: Open)
+		if a.room ~= b.room then
+			return a.room < b.room
+		end
+		return a.id < b.id
+	end)
+	local waiting = inOrder(tickets)
+	local placed: { { ticket: Ticket, match: string } } = {}
+	local at = 1
+	for _, match in fullest do
+		for _ = 1, match.room do
+			if at > #waiting then
+				break
+			end
+			table.insert(placed, { ticket = waiting[at], match = match.id })
+			at += 1
+		end
+	end
+	return placed, table.move(waiting, at, #waiting, 1, {})
+end
+
+-- The matches to start now. A squad is never split, and one without a match here stays for the next one.
+function MatchMaker.make(tickets: { Ticket }, now: number, squadSize: number): { Match }
+	local waiting = inOrder(tickets)
 	-- Counted in squads, so there is room for each of them to be full.
 	local room = MatchMaker.MOST // squadSize
 	local matches: { Match } = {}
