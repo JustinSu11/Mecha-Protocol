@@ -119,6 +119,13 @@ Clock.step(state, 0.25, counts(0, 1, true))
 assert(untilChange(state, counts(0, 1), 60) == nil)
 assert(Clock.step(state, 0.25, counts(0, 0)) == "End")
 
+-- Every rival left while the lifts rode up. The last squad has won, and isn't locked in the arena until the timer ends.
+state = { phase = "Launch", timeLeft = 0, waited = 0, contested = false }
+local left = counts(0, 1, true)
+left.boarded = 4
+assert(Clock.step(state, 0.25, left) == "Fight")
+assert(Clock.step(state, 0.25, left) == "End", "The last squad was locked in the arena")
+
 -- A failed launch goes back to a full break.
 state = { phase = "Launch", timeLeft = 3, waited = 0, contested = false }
 Clock.restart(state)
