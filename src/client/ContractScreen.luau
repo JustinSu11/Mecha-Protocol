@@ -707,6 +707,7 @@ function ContractScreen.start()
 	local function layOut()
 		local area = TvScale.size(menu.window.body)
 		local outside, room = area.X, area.Y - ShopUi.TABS_HEIGHT - 12
+		ShopUi.fitTabs(tabs, outside)
 		local lines = DailyFit.lines(outside - 2 * PAGE_SIDES, #MatchRewards.list)
 		local isSlim = lines > 1
 		local sides = if isSlim then PAGE_SIDES_SLIM else PAGE_SIDES
@@ -754,10 +755,12 @@ function ContractScreen.start()
 		if isLeft and not hasSteps then
 			hasSteps = true
 			tabs[STEPS].Visible = true
+			layOut()
 			pick(STEPS)
 		elseif hasSteps and not isLeft and not menu.isShown() then
 			hasSteps = false
 			tabs[STEPS].Visible = false
+			layOut()
 			pick(MATCHES)
 		end
 		local most = MATCH_WORDS.steps[#MATCH_WORDS.steps].at
@@ -787,6 +790,10 @@ function ContractScreen.start()
 	end
 	menu.toggle.Activated:Connect(function()
 		menu.show()
+		-- It opens on the first steps until the last one is done.
+		if hasSteps then
+			pick(STEPS)
+		end
 		refresh()
 	end)
 	Pad.onBack(menu.close, function()

@@ -777,6 +777,7 @@ function PlayerData.give(player: Player, kind: AdminActions.GiveKind, id: string
 		Levels.claim(save)
 	end
 	publish(player, save)
+	giveSteps(player, save)
 	return true
 end
 
@@ -915,6 +916,8 @@ function PlayerData.start()
 		end
 		Tracking.step(player, "Daily", "Played today", `Day {os.time() // Contracts.DAY}`)
 		publish(player, save)
+		-- Someone who played before there were first steps gets the ones they have done already.
+		giveSteps(player, save)
 		if not player.Parent then
 			-- They left while it was loading, so hand it back right away.
 			release(store, player)
