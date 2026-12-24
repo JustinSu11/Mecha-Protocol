@@ -9,6 +9,15 @@ local stores: { [string]: { [string]: any } } = {}
 local updating = false
 -- What another server saves in the middle of the next update of a store, by store name.
 local rivals: { [string]: any } = {}
+-- What goes wrong with the next updates of a store, by store name: "down" stores nothing and fails, "lost" stores it and
+-- fails all the same, and "ok" works.
+local trouble: { [string]: { string } } = {}
+
+-- Seconds that passed since the test began.
+local passed = 0
+local function now(): number
+	return os.time() + passed
+end
 
 local function copy(value: any): any
 	return if type(value) == "table" then serde.decode("json", serde.encode("json", value)) else value
@@ -17,17 +26,19 @@ end
 local function store(name: string)
 	local data = stores[name] or {}
 	stores[name] = data
+	-- When each key was last stored.
+	local stored: { [string]: number } = {}
 	local function noWaiting()
 		assert(not updating, "A store was used inside UpdateAsync")
 	end
 	return {
 		GetAsync = function(_, key: string)
 			noWaiting()
-			return copy(data[key])
+			return copy(data[key]), { UpdatedTime = (stored[key] or 0) * 1000 }
 		end,
 		SetAsync = function(_, key: string, value: any)
 			noWaiting()
-			data[key] = copy(value)
+			data[key], stored[key] = copy(value), now()
 		end,
 		RemoveAsync = function(_, key: string)
 			noWaiting()
@@ -35,15 +46,22 @@ local function store(name: string)
 		end,
 		UpdateAsync = function(_, key: string, change: (any) -> any)
 			noWaiting()
+			local goes = table.remove(trouble[name] or {}, 1)
+			if goes == "down" then
+				error("502: API Services rejected the request")
+			end
 			updating = true
 			local result = change(copy(data[key]))
 			if rivals[name] ~= nil then
-				data[key], rivals[name] = rivals[name], nil
+				data[key], stored[key], rivals[name] = rivals[name], now(), nil
 				result = change(copy(data[key]))
 			end
 			updating = false
 			if result ~= nil then
-				data[key] = copy(result)
+				data[key], stored[key] = copy(result), now()
+			end
+			if goes == "lost" then
+				error("504: The answer took too long")
 			end
 		end,
 	}
@@ -123,6 +141,7 @@ local ClanHall = luau.load(fs.readFile("src/server/ClanHall.luau"), {
 				return (services :: any)[name]
 			end,
 		},
+		os = { time = now, clock = os.clock },
 		Instance = {
 			new = function()
 				return { FireClient = function() end }
@@ -190,5 +209,61 @@ assert(total == 240 and stores.ClanBoard_7[id] == 240, "The board and the roster
 stores.Clans[id].roles["4"] = nil
 ClanHall.addScore(member, 1000)
 assert(stores.ClanBoard_7[id] == 240, "A removed pilot scored for the clan")
+
+-- A paid clan stays when the data store saves the purchase's use and reports a failure all the same.
+local unlucky = join(10)
+ClanHall.credit(10, "d")
+trouble.ClanPilots = { "lost" }
+assert(pcall(ClanHall.found, unlucky, "Last Sparks", "SPRK"), "A clan that was stored counts as failed")
+assert(unlucky:GetAttribute("ClanTag") == "SPRK", "The clan they paid for is gone")
+assert(unlucky:GetAttribute("ClanCredits") == 0, "The used purchase still shows")
+assert(stores.Clans[unlucky:GetAttribute("ClanId")] ~= nil and stores.ClanTags.SPRK ~= nil, "The clan was removed")
+
+-- When nothing was saved, the tag is free again and the purchase is still there for the next try.
+local again = join(11)
+ClanHall.credit(11, "e")
+trouble.ClanPilots = { "down" }
+assert(not pcall(ClanHall.found, again, "Cold Welders", "COLD"), "A clan that wasn't stored counts as started")
+assert(stores.ClanTags.COLD == nil, "The tag stayed taken")
+assert(ClanHall.found(again, "Cold Welders", "COLD") == nil, "The purchase was lost")
+
+-- Nobody can tell whether it was saved, and it was: the clan stays theirs, and they pay only once. Trying again shows it.
+local dark = join(12)
+ClanHall.credit(12, "f")
+trouble.ClanPilots = { "lost", "down" }
+assert(not pcall(ClanHall.found, dark, "Night Shift", "DARK"), "The failure wasn't reported")
+local kept = stores.ClanPilots.user_12.clan
+assert(kept and stores.Clans[kept] and stores.ClanTags.DARK == kept, "The clan they paid for was removed")
+assert(ClanHall.found(dark, "Night Shift", "DARK") == "Leave your clan first", "Trying again doesn't find the clan")
+assert(dark:GetAttribute("ClanTag") == "DARK" and dark:GetAttribute("ClanCredits") == 0, "The clan doesn't show")
+local _, isNew = ClanHall.credit(12, "f")
+assert(not isNew and #stores.ClanPilots.user_12.credits == 0, "The same purchase counted twice")
+
+-- Nobody can tell, and it wasn't saved: they still have the purchase and can start a clan with it.
+local faint = join(13)
+ClanHall.credit(13, "g")
+trouble.ClanPilots = { "down", "down" }
+assert(not pcall(ClanHall.found, faint, "Dim Lamps", "DIM"), "The failure wasn't reported")
+assert(#stores.ClanPilots.user_13.credits == 1, "The purchase was used up without a clan")
+assert(ClanHall.found(faint, "Dim Lanterns", "DIM2") == nil, "The purchase can't be used anymore")
+-- The tag of the failed try isn't lost for everyone: it stays taken only as long as someone could still be starting it.
+local other = join(14)
+ClanHall.credit(14, "h")
+assert(
+	ClanHall.found(other, "Dim Bulbs", "DIM") == "That tag is taken",
+	"Someone took a tag while its clan was starting"
+)
+passed += 3600
+assert(ClanHall.found(other, "Dim Bulbs", "DIM") == nil, "A failed start keeps its tag forever")
+local dims = 0
+for _, clan in stores.Clans do
+	dims += if clan.tag == "DIM" then 1 else 0
+end
+assert(dims == 1, `{dims} clans have the same tag`)
+-- A clan with just its leader keeps its tag, and so does one with more pilots.
+ClanHall.credit(13, "i")
+assert(ClanHall.leave(faint) == nil)
+assert(ClanHall.found(faint, "Bulb Thieves", "DIM") == "That tag is taken", "Someone took the tag of a clan of one")
+assert(ClanHall.found(faint, "Clan Thieves", stores.Clans[id].tag) == "That tag is taken", "A clan's tag was taken")
 
 print("clanHall: ok")
