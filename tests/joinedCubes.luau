@@ -1,4 +1,5 @@
--- Runs the real MechAssembly and MechHealth on a mech whose cubes share blocks. Only the physics is a stand-in.
+-- Runs the real MechAssembly and MechHealth on a mech whose cubes share blocks. Only the physics and the clock are
+-- stand-ins.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
@@ -25,9 +26,22 @@ end)
 roblox.implementMethod("Model", "GetPivot", function(model)
 	return model.PrimaryPart.CFrame
 end)
-roblox.implementProperty("Instance", "Destroying", function()
-	return { Once = nothing }
+-- Lune doesn't say when something is destroyed, so `remove` does.
+local leaving: { [any]: { () -> () } } = {}
+roblox.implementProperty("Instance", "Destroying", function(item)
+	return {
+		Once = function(_, run: () -> ())
+			leaving[item] = leaving[item] or {}
+			table.insert(leaving[item], run)
+		end,
+	}
 end, nothing)
+local function remove(mech: any)
+	for _, run in leaving[mech] do
+		run()
+	end
+	mech:Destroy()
+end
 
 -- What waits for the end of the moment, as task.defer does.
 local deferred: { () -> () } = {}
@@ -39,7 +53,53 @@ local function finishMoment()
 	end
 end
 
+-- What runs beside the game all the time, as task.spawn starts it. `pass` lets time go by in steps of 0.05 seconds.
+local clock = 1000
+local loops: { { run: thread, since: number, wakes: number } } = {}
+local function resume(loop: any, passed: number?)
+	local ok, wait = coroutine.resume(loop.run, passed)
+	assert(ok, wait)
+	loop.since, loop.wakes = clock, clock + (wait or math.huge)
+end
+local function pass(seconds: number)
+	for _ = 1, math.round(seconds / 0.05) do
+		clock += 0.05
+		for _, loop in loops do
+			if clock >= loop.wakes - 1e-6 then
+				resume(loop, clock - loop.since)
+			end
+		end
+	end
+end
+
 local world = Instance.new("Model")
+-- Where a shot lands, and the blocks near it. A test says what they are.
+local shot: any = nil
+roblox.implementMethod("Model", "Raycast", function()
+	return shot
+end)
+roblox.implementMethod("Model", "GetPartBoundsInRadius", function(_, at, radius)
+	local found = {}
+	for _, mech in world:GetChildren() do
+		for _, block in if mech:IsA("Model") then mech:GetChildren() else {} do
+			if block:IsA("BasePart") and block:GetAttribute("Index") then
+				local spot = block.CFrame:PointToObjectSpace(at)
+				local over = spot:Max(-block.Size / 2):Min(block.Size / 2) - spot
+				if over.Magnitude <= radius then
+					table.insert(found, block)
+				end
+			end
+		end
+	end
+	return found
+end)
+-- A mortar or flak asks how big the other mechs are.
+roblox.implementMethod("Model", "GetBoundingBox", function(model)
+	return model.PrimaryPart.CFrame, Vector3.one * 100
+end)
+roblox.implementMethod("Model", "GetServerTimeNow", function()
+	return 0
+end)
 local loaded: { [string]: any } = {}
 local load: (path: string) -> any
 local function folder(path: string)
@@ -75,10 +135,29 @@ function load(path: string): any
 			},
 			script = { Parent = folder("src/server") },
 			workspace = world,
+			OverlapParams = {
+				new = function()
+					return {}
+				end,
+			},
+			RaycastParams = {
+				new = function()
+					return {}
+				end,
+			},
+			os = {
+				clock = function()
+					return clock
+				end,
+			},
 			task = {
-				spawn = nothing,
+				spawn = function(run: () -> ())
+					local loop = { run = coroutine.create(run), since = clock, wakes = 0 }
+					table.insert(loops, loop)
+					resume(loop)
+				end,
 				delay = nothing,
-				wait = nothing,
+				wait = coroutine.yield,
 				defer = function(run: () -> ())
 					table.insert(deferred, run)
 				end,
@@ -125,6 +204,11 @@ function load(path: string): any
 end
 loaded["src/server/Fights"] = { record = nothing }
 loaded["src/shared/MechDrive"] = { tip = nothing }
+loaded["src/server/Practice"] = {
+	limit = function(_: any, _: any, path: any)
+		return path
+	end,
+}
 
 local MechAssembly, MechHealth = load("src/server/MechAssembly"), load("src/server/MechHealth")
 local build = load("src/shared/LoadTestBuild")()
@@ -178,17 +262,36 @@ assert(count(whole) == #build, "A part of the build is missing")
 -- The benchmark held 60 frames per second with about a sixth of the blocks. A fifth leaves some room.
 assert(#blocksOf(mech) <= #build / 5, `{#build} parts became {#blocksOf(mech)} blocks`)
 
--- The whole body takes every step as one piece: whatever shows without a model of its own hangs on the part that Walk
--- moves. Also after a repair, below.
-local function oneBody(mech: any)
+-- The whole body takes every step as one piece: whatever shows of it hangs on the part that Walk moves, and only legs, wheels and
+-- tracks don't. Also after a repair, below. A part with a model of its own moves by that model.
+local function oneBody(mech: any): number
+	local onBody = 0
 	for _, block in blocksOf(mech) do
-		if Parts.list[build[block:GetAttribute("Index")].id].kind == "Structure" then
-			local on = block:FindFirstChildOfClass("WeldConstraint").Part0
-			assert(on.Name == "Body", `Block {block:GetAttribute("Index")} stands still on {on.Name}`)
+		local joint = block:FindFirstChild("SkinJoint")
+		local on = (joint or block:FindFirstChildOfClass("WeldConstraint")).Part0
+		if on.Name == "Mount" then
+			on = on:FindFirstChildOfClass("WeldConstraint").Part0
 		end
+		local isGround = string.find(block.Name, "Leg")
+			or string.find(block.Name, "Wheel")
+			or string.find(block.Name, "Track")
+		assert((on.Name == "Body") == not isGround, `{block.Name} hangs on {on.Name}`)
+		onBody += if isGround then 0 else 1
 	end
+	return onBody
 end
-oneBody(mech)
+assert(oneBody(mech) > 10)
+-- Hover pads float with the body, alone or next to legs. When they stayed behind, they came loose from the cubes over them.
+for _, other in { "JunkHoverPad", "JunkLeg", "JunkWheel", "JunkTrack" } do
+	local hovering = MechAssembly.create({
+		{ id = "JunkFrame" },
+		{ id = "JunkHoverPad", parent = 1, snap = 6 },
+		{ id = other, parent = 1, snap = 2 },
+		{ id = "JunkCannon", parent = 1, snap = 1 },
+	}, CFrame.new(0, 100, 0))
+	assert(oneBody(hovering) == if other == "JunkHoverPad" then 4 else 3, `A pad next to a {other}`)
+	hovering:Destroy()
+end
 
 -- A shot breaks the cube it lands on, and nothing else in that block. A shot at the same spot then finds what is behind.
 local shared, target
@@ -217,6 +320,37 @@ for _, item in world:GetChildren() do
 end
 assert(MechHealth.hitPart(mech, target.index, 5, shooter, "Shot") == 0, "A lost part takes no more damage")
 
+-- The HUD fills the shield's bar next to what the shield can take when full. Without the stronger of two shields that is
+-- what the weaker one takes. A Junk shield takes 300, and the Forbidden one 55% more for its grade and 20% less for its
+-- style.
+local BuildEdit = load("src/shared/BuildEdit")
+local twice = load("src/shared/StarterKit").build
+for id, at in
+	{
+		JunkShield = { cell = { x = 0, y = 3, z = 0 }, face = 1 },
+		ForbiddenShield = { cell = { x = -4, y = 0, z = 0 }, face = 3 },
+	}
+do
+	twice = BuildEdit.add(twice, id, at)
+end
+local double = MechAssembly.create(twice, CFrame.new())
+double:SetAttribute("Armed", true)
+double.Parent = world
+MechHealth.add(double, twice, nothing)
+assert(double:GetAttribute("Shield") == 372 and double:GetAttribute("ShieldFull") == 372)
+MechHealth.hitPart(double, 1, 372, shooter, "Shot")
+assert(double:GetAttribute("Shield") == 0 and double:GetAttribute("ShieldFull") == 372, "A broken shield is no smaller")
+for index, placed in twice do
+	if placed.id == "ForbiddenShield" then
+		MechHealth.hitPart(double, index, 1000, shooter, "Shot")
+	end
+end
+assert(
+	double.Parent and double:GetAttribute("ShieldFull") == 300,
+	"The bar still counts the shield part that broke off"
+)
+double.Parent = nil
+
 -- A repaired cube shares a block again, so a repaired mech costs no more to move than a new one.
 local fixed = spawnMech()
 local fresh = #blocksOf(fixed)
@@ -238,7 +372,7 @@ assert(count(covered(fixed)) == #build, "Every part is back")
 assert(#blocksOf(fixed) <= fresh * 1.25, `{fresh} blocks became {#blocksOf(fixed)} after the repair`)
 oneBody(fixed)
 finishMoment()
-fixed:Destroy()
+remove(fixed)
 
 -- One blast that breaks many cubes works out how the mech moves once, not once for each cube.
 local MechStats = load("src/shared/MechStats")
@@ -264,7 +398,7 @@ for index in build do
 end
 assert(math.abs(blasted:GetAttribute("Speed") - realStats(build, kept).speed) < 1e-3, "Its speed fits what is left")
 MechStats.of = realStats
-blasted:Destroy()
+remove(blasted)
 
 -- Shoot the whole mech to pieces, part by part. No part is ever in two blocks, and the mech explodes in the end.
 local fought = 0
@@ -284,6 +418,179 @@ while mech.Parent and fought < 2000 do
 	end
 end
 assert(not mech.Parent, "The mech explodes in the end")
+
+-- One shell that bursts on a big mech splits each block it reaches once, not once for every cube it breaks, which held
+-- up the server for a tenth of a second and more.
+do
+	local Weapons = load("src/server/Weapons")
+	local struck = spawnMech()
+	-- Away from the other mechs of this test.
+	struck:PivotTo(CFrame.new(-2000, 0, 0))
+	local gunner = spawnMech()
+	gunner:PivotTo(CFrame.new(2000, 0, 0))
+	-- A launcher over the gunner's mech.
+	local launcher = Instance.new("Part")
+	launcher.Name = "ForbiddenLauncher"
+	launcher.CFrame = gunner:GetPivot() * CFrame.new(0, 100, 0)
+	launcher.Position = launcher.CFrame.Position
+	launcher.Size = Vector3.one * 10
+	launcher:SetAttribute("Index", 1000)
+	launcher:SetAttribute("Reach", 180)
+	launcher.Parent = gunner
+	gunner:SetAttribute("Weapon", Parts.jobs.ForbiddenLauncher)
+	-- As if the gunner's mech was built with it.
+	gunner:SetAttribute("Kinds", Parts.jobs.ForbiddenLauncher)
+	local before: { [any]: boolean } = {}
+	for _, block in blocksOf(struck) do
+		before[block] = true
+	end
+	local realSplit, splits = MechAssembly.split, 0
+	MechAssembly.split = function(mech, parts, block, out)
+		if mech == struck then
+			assert(before[block], "A block that this blast had already split was split again")
+			before[block] = nil
+			splits += 1
+		end
+		return realSplit(mech, parts, block, out)
+	end
+	local at = struck:GetPivot().Position
+	shot = { Position = at, Instance = blocksOf(struck)[1], Distance = 100 }
+	local standing = count(covered(struck))
+	Weapons.fire(gunner, at, 1)
+	MechAssembly.split = realSplit
+	assert(splits > 0 and count(covered(struck)) < standing - 10, "The shell broke many cubes")
+	finishMoment()
+	remove(struck)
+	remove(gunner)
+end
+
+-- A blast is quicker than hitting part after part, but breaks, drops and shields the same.
+do
+	-- A starter mech with shields, one with every cube it can have, and one whose cubes hang from each other in strings,
+	-- so much falls off when one breaks.
+	local stringy = table.clone(load("src/shared/StarterKit").build)
+	local BuildRules, MechLayout = load("src/shared/BuildRules"), load("src/shared/MechLayout")
+	local _, taken = MechLayout.cells(stringy)
+	math.randomseed(7)
+	local cell = { x = 0, y = 3, z = 0 }
+	for _ = 1, 4000 do
+		local face = math.random(1, 6)
+		local out = MechLayout.faceOut(face)
+		local next = { x = cell.x + out.x, y = cell.y + out.y, z = cell.z + out.z }
+		local key = MechLayout.cellKey(next)
+		local isInside = math.abs(next.x) <= 5 and next.y >= 3 and next.y <= 9 and math.abs(next.z) <= 5
+		if isInside and not taken[key] and #stringy < BuildRules.MAX_PARTS / 2 then
+			table.insert(stringy, { id = "JunkCube", cell = next, face = face })
+			taken[key] = #stringy
+			cell = next
+		elseif math.random(1, 4) == 1 then
+			local placed = stringy[math.random(1, #stringy)]
+			cell = placed.cell or cell
+		end
+	end
+
+	local parts = load("src/shared/Parts")
+	local function seen(mech: any): string
+		local alive = covered(mech)
+		local bits = {}
+		for index = 1, 400 do
+			bits[index] = if alive[index] then "1" else "0"
+		end
+		return `{table.concat(bits)} {mech:GetAttribute("Shield")} {mech:GetAttribute("Hits")} {mech:GetAttribute(
+			"PowerLeft"
+		)} {mech:GetAttribute("Rebuilding")}`
+	end
+	for round, design in { twice, build, stringy, stringy, stringy } do
+		local one, all = MechAssembly.create(design, CFrame.new()), MechAssembly.create(design, CFrame.new())
+		for _, mech in { one, all } do
+			mech:SetAttribute("Armed", true)
+			mech.Parent = world
+			MechHealth.add(mech, design, nothing)
+		end
+		math.randomseed(round)
+		for wave = 1, 40 do
+			if not one.Parent then
+				break
+			end
+			local blast = {}
+			for _ = 1, 30 do
+				local index = math.random(1, #design)
+				local amount = math.random(1, 2 * parts.list.JunkCube.health)
+				if not one.Parent then
+					break
+				end
+				local dealt, soaked = MechHealth.hitPart(one, index, amount, shooter, "Shot")
+				local together, held = MechHealth.hitPart(all, index, amount, shooter, "Shot", nil, blast)
+				assert(
+					dealt == together and soaked == held,
+					`Round {round}, wave {wave}: part {index} took less or more`
+				)
+			end
+			MechHealth.settle(blast)
+			assert((one.Parent == nil) == (all.Parent == nil), `Round {round}, wave {wave}: only one mech exploded`)
+			if one.Parent then
+				assert(seen(one) == seen(all), `Round {round}, wave {wave}: {seen(one)} and {seen(all)}`)
+			end
+		end
+		finishMoment()
+		for _, mech in { one, all } do
+			if mech.Parent then
+				remove(mech)
+			end
+		end
+	end
+end
+
+-- A mech stands in the middle of its spot, also when its builder added everything on one side. Until 2026-12-24 it stood
+-- by the middle of the grid, so a mech of the biggest size could stand inside a catwalk 64 studs away.
+do
+	local cells = {}
+	for x = -2, 8, 2 do
+		for z = -2, 8, 2 do
+			table.insert(cells, { id = "JunkFrame", cell = { x = x, y = 0, z = z }, face = 1 })
+		end
+	end
+	table.insert(cells, { id = "JunkLeg", cell = { x = 0, y = -1, z = 0 }, face = 2 })
+	local ground = CFrame.new(300, 5, -200) * CFrame.Angles(0, math.rad(90), 0)
+	local lopsided = MechAssembly.create(cells, ground)
+	local low, high = Vector3.one * math.huge, Vector3.one * -math.huge
+	for _, block in blocksOf(lopsided) do
+		local at, half = ground:ToObjectSpace(block.CFrame), block.Size / 2
+		low, high = low:Min(at.Position - half), high:Max(at.Position + half)
+	end
+	assert(math.abs(high.X - low.X - 120) < 0.1 and math.abs(high.Z - low.Z - 120) < 0.1, "It is as wide as can be")
+	assert(high.X < 64 and low.X > -64 and high.Z < 64, `It stands {high.X} right, {-low.X} left, {high.Z} behind`)
+	assert(low.Y > 0 and low.Y < 5, `Its feet are {low.Y} studs over the ground`)
+end
+
+-- In a fight a shield refills 10 seconds after the last hit and is full 5 seconds later. Another hit starts the wait
+-- again. The mech's Shield attribute, which every screen reads, follows.
+local atop = { cell = { x = 0, y = 3, z = 0 }, face = 1 }
+local covering = load("src/shared/BuildEdit").add(load("src/shared/StarterKit").build, "JunkShield", atop)
+local guarded = MechAssembly.create(covering, CFrame.new())
+guarded:SetAttribute("Armed", true)
+guarded.Parent = world
+MechHealth.add(guarded, covering, nothing)
+local function shieldLeft(): number
+	return guarded:GetAttribute("Shield")
+end
+assert(shieldLeft() == 300)
+MechHealth.hitPart(guarded, 1, 300, shooter, "Shot")
+assert(shieldLeft() == 0, "The shield broke")
+pass(9)
+MechHealth.hitPart(guarded, 1, 1, shooter, "Shot")
+pass(9.8)
+assert(shieldLeft() == 0, "A hit starts the 10 seconds again")
+pass(2.7)
+assert(shieldLeft() > 100 and shieldLeft() < 200, `Half full after 12.5 seconds, not {shieldLeft()} of 300`)
+MechHealth.hitPart(guarded, 1, 50, shooter, "Shot")
+local after = shieldLeft()
+pass(9.8)
+assert(shieldLeft() == after, "A hit stops the refill")
+pass(5.5)
+assert(shieldLeft() == 300, "The shield is full again")
+remove(guarded)
+
 -- An unpainted block shows its kind by its color and its pattern. Paint changes the color and keeps the pattern, as
 -- Justin approved on 2026-12-22, and a finish the player picks goes over it.
 local PartBlock = load("src/shared/PartBlock")
@@ -305,4 +612,6 @@ for _, id in { "JunkCube", "HeavyJunkCube", "LightJunkCube", "CompactJunkCube" }
 	assert(covered == "", `{id} shows its pattern through a finish`)
 end
 
-print(`ok: {#build} parts in {#blocksOf(shooter)} blocks, single cubes that break out of them, and a fight to the end`)
+print(
+	`ok: {#build} parts in {#blocksOf(shooter)} blocks, single cubes that break out of them, a fight to the end, and a shield that refills`
+)

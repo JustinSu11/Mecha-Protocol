@@ -83,6 +83,13 @@ local jumper = MechStats.of({ { id = "JunkFrame" }, { id = "JunkThruster", paren
 assert(jumper.jump == 140 and math.abs(jumper.push.z) < 1e-6, "A light mech jumps at the limit")
 local pressed = MechStats.of({ { id = "JunkFrame" }, { id = "JunkThruster", parent = 1, snap = 1 } })
 assert(pressed.jump == 0, "Pushing down isn't a jump")
+-- DESIGN.md: thrusters that push down do nothing. So one on top takes nothing from the one underneath.
+local both = MechStats.of({
+	{ id = "JunkFrame" },
+	{ id = "JunkThruster", parent = 1, snap = 6 },
+	{ id = "JunkThruster", parent = 1, snap = 1 },
+})
+assert(both.jump > 0 and both.fly > 0, "A thruster on top stopped the one underneath")
 
 -- The same thrusters carry it for as long as they fire. A heavier mech rises more slowly.
 assert(starter.fly == 0 and math.abs(boosted.fly) < 1e-6 and pressed.fly == 0)
@@ -261,6 +268,12 @@ local padsOnTop = MechStats.of({
 })
 assert(padsOnTop.weight <= padsOnTop.carry, "Two pads carry this mech")
 assert(padsOnTop.hoverGap == 8, `Pads on top hold the mech {padsOnTop.hoverGap} studs up`)
+-- Pads float along with the body, so the box that may never dip into the ground holds them too.
+local onPads = MechStats.of({ { id = "JunkFrame" }, { id = "JunkHoverPad", parent = 1, snap = 6 } })
+assert(
+	onPads.bodyLow.y < -10 and onPads.bodyLow.y == onPads.feetLow.y,
+	`The body ends {onPads.bodyLow.y - onPads.feetLow.y} studs over its pads`
+)
 -- Pads that carry less than the mech weighs sink to the ground, as Robocraft's hover blades stop hovering when overloaded.
 local sunk = {
 	{ id = "JunkFrame" },
