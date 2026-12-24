@@ -362,12 +362,10 @@ function Docks.start(yard: Model)
 	for _, model in folder:GetChildren() do
 		table.insert(free, readDock(model))
 	end
-	-- The number post of each bay stands beside the way out, where it would hook a mech like a post of the dock.
-	local concourse = ring:FindFirstChild("Concourse")
-	for _, bay in if concourse then concourse:GetChildren() else {} do
-		local post = bay:FindFirstChild("Signpost")
-		if post and post:IsA("BasePart") then
-			post.CollisionGroup = MechAssembly.DOCKS
+	-- The plinths of the hall's walls keep only pilots on foot away. They would trip a mech that drives along a wall.
+	for _, item in ring:GetDescendants() do
+		if item:IsA("BasePart") and item.Name == DockPlan.WALL_FOOT then
+			item.CollisionGroup = MechAssembly.DOCKS
 		end
 	end
 

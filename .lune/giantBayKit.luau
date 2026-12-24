@@ -166,13 +166,15 @@ function GiantBayKit.boxOf(turn: CFrame, part): Box
 	return { name = part:GetFullName(), low = frame.Position - half, high = frame.Position + half, part = part }
 end
 
--- Everything solid in the bay. Mechs go through what belongs to a dock (src/server/Docks.luau), so `forMechs` leaves that out.
+-- Everything solid in the bay. Mechs go through what belongs to a dock and through the plinths of the walls
+-- (src/server/Docks.luau), so `forMechs` leaves those out.
 function GiantBayKit.solids(turn: CFrame, ring, dock, forMechs: boolean): { Box }
 	local solids: { Box } = {}
 	for _, part in ring:GetDescendants() do
 		if part:IsA("BasePart") and part.CanCollide then
 			local frame = dock.MechSpot.CFrame:ToObjectSpace(part.CFrame)
-			if not (forMechs and part:IsDescendantOf(dock) and DockPlan.isInTheWay(frame, part.Size)) then
+			local isDock = part:IsDescendantOf(dock) and DockPlan.isInTheWay(frame, part.Size)
+			if not (forMechs and (isDock or part.Name == DockPlan.WALL_FOOT)) then
 				table.insert(solids, GiantBayKit.boxOf(turn, part))
 			end
 		end
