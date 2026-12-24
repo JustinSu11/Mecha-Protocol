@@ -20,24 +20,25 @@ local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local MarketScreen = {}
 
+-- Its name in the shop's row of tabs.
+MarketScreen.TAB = "Black Market"
+
 local REFRESH_EVERY = 0.2
 local TRY_AGAIN_AFTER = 5
 
 -- Today's stock, for the Featured tab too. Filled once the server has answered.
 local today: { offers: { BlackMarket.Offer }, bought: { [string]: number }, changesAt: number } =
 	{ offers = {}, bought = {}, changesAt = 0 }
-local buyNow: ((offer: BlackMarket.Offer) -> ())? = nil
+local buyNow: ((offer: BlackMarket.Offer) -> boolean)? = nil
 
 -- Today's Scrap offers, the ones the player bought, and how many seconds until new stock. Empty until loaded.
 function MarketScreen.today(): ({ BlackMarket.Offer }, { [string]: number }, number)
 	return today.offers, today.bought, today.changesAt - os.clock()
 end
 
--- Buys one of today's Scrap offers, as the tab's own buy button does.
-function MarketScreen.buy(offer: BlackMarket.Offer)
-	if buyNow then
-		buyNow(offer)
-	end
+-- Buys one of today's Scrap offers, as the tab's own buy button does. Returns whether it worked.
+function MarketScreen.buy(offer: BlackMarket.Offer): boolean
+	return buyNow ~= nil and buyNow(offer)
 end
 
 function MarketScreen.start()
@@ -46,7 +47,7 @@ function MarketScreen.start()
 	if not ask:IsA("RemoteFunction") or not buyProduct:IsA("RemoteFunction") then
 		return
 	end
-	local menu = HangarMenu.create("Black Market", 0, true, true)
+	local menu = HangarMenu.create(MarketScreen.TAB, 0, true, true)
 	-- The Shop button opens this window instead.
 	menu.toggle:Destroy()
 
@@ -64,11 +65,7 @@ function MarketScreen.start()
 	local buyButton = Ui.button(menu.panel, "", 3)
 	Ui.tint(buyButton, "Hot")
 	-- The same TRY IT and goal as on a part's page.
-	local row = PartSheet.row(menu.panel, 3, buyButton)
-	-- The list here has no panel behind it, and the line under the buttons has to be readable over the hangar.
-	row.frame.BackgroundColor3 = Ui.colors.steel
-	row.frame.BackgroundTransparency = Ui.PANEL_FADE
-	Ui.pad(row.frame, 8)
+	local row = PartSheet.row(menu.panel, 3, buyButton, MarketScreen.TAB)
 	Ui.section(menu.panel, "For Scrap: each one once, until new stock", 4)
 	local dealGrid = Ui.cards(menu.panel, 5)
 	local cards: { Ui.Item } = {}
@@ -162,7 +159,7 @@ function MarketScreen.start()
 			end
 		end
 		premiumTitle.Text = if isOpen then "For Robux: grades 7 to 10" else "For Robux, grades 7 to 10: coming soon"
-		HangarMenu.markNew("Black Market", stock ~= seen)
+		HangarMenu.markNew(MarketScreen.TAB, stock ~= seen)
 		menu.update(true, true)
 	end
 
@@ -178,10 +175,10 @@ function MarketScreen.start()
 		end
 	end
 
-	-- Loads today's offers, and buys one first if it is given.
-	local function load(offer: BlackMarket.Offer?)
+	-- Loads today's offers, and buys one first if it is given. Returns whether that worked.
+	local function load(offer: BlackMarket.Offer?): boolean
 		if busy then
-			return
+			return false
 		end
 		busy = true
 		local sent, worked, nowOffers, nowBought, left, nowDeals = pcall(function()
@@ -219,6 +216,7 @@ function MarketScreen.start()
 			wanted = nil
 		end
 		refresh()
+		return sent and worked == true
 	end
 
 	for index = 1, BlackMarket.SCRAP_OFFERS do
@@ -279,9 +277,9 @@ function MarketScreen.start()
 		end
 	end
 	OfferMotion.lightUp(dealGrid, views, function()
-		return if menu.isShown() then "Black Market" else nil
+		return if menu.isShown() then MarketScreen.TAB else nil
 	end)
-	HangarMenu.addTab(menu, "Black Market", function(item: string?)
+	HangarMenu.addTab(menu, MarketScreen.TAB, function(item: string?)
 		message = ""
 		seen = stock
 		menu.show()

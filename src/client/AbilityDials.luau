@@ -100,10 +100,9 @@ function AbilityDials.start()
 	row.AnchorPoint = Vector2.new(1, 1)
 	-- Each dial's ring sticks out past its circle, which the design's numbers count.
 	row.Position = UDim2.new(1, -(EDGE - RING), 1, -(BOTTOM - RING))
-	row.AutomaticSize = Enum.AutomaticSize.XY
 	row.BackgroundTransparency = 1
 	row.Parent = gui
-	Ui.list(row, GAP - 2 * RING, true)
+	Ui.hug(row, Ui.list(row, GAP - 2 * RING, true), Enum.AutomaticSize.XY)
 	local spot, boost, ability, repair = dial(row, 1), dial(row, 2), dial(row, 3), dial(row, 4)
 	gui.Parent = player:WaitForChild("PlayerGui")
 

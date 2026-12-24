@@ -24,6 +24,11 @@ local function blocked(at, room: number): boolean
 end
 
 local clock = 0
+local ground = {
+	IsDescendantOf = function()
+		return false
+	end,
+}
 local ticks: { (number) -> () } = {}
 local function none() end
 local environment: { [string]: any } = {
@@ -35,8 +40,10 @@ local environment: { [string]: any } = {
 		Raycast = none,
 		Blockcast = function(_, start, size, way)
 			if way.Y < 0 then
-				-- The ground is at 0.
-				return if start.Position.Y + way.Y <= 0 then { Position = Vector3.zero } else nil
+				-- The ground is at 0. From high up, where the arena gets measured, the walls are ridges.
+				local isRidge = start.Position.Y > 500 and blocked(start.Position, size.X / 2)
+				local top = Vector3.new(0, if isRidge then 300 else 0, 0)
+				return if start.Position.Y + way.Y <= 0 then { Position = top, Instance = ground } else nil
 			end
 			-- Roblox refuses a longer one and only warns about it.
 			assert(way.Magnitude <= 1024, `A shape cast of {way.Magnitude // 1} studs is too long`)
@@ -55,7 +62,12 @@ local environment: { [string]: any } = {
 			return {}
 		end,
 	},
-	Enum = { RaycastFilterType = { Exclude = 1 } },
+	Enum = { RaycastFilterType = { Exclude = 1, Include = 2 } },
+	task = {
+		spawn = function(run)
+			run()
+		end,
+	},
 	CFrame = CFrame,
 	Vector3 = Vector3,
 	os = {
@@ -118,6 +130,7 @@ local services: { [string]: any } = {
 	},
 }
 local siblings: { [string]: any } = {
+	WayGrid = require("../src/server/WayGrid"),
 	BotBrain = require("../src/server/BotBrain"),
 	Remotes = { Fire = {} },
 	-- No circle closes here.
@@ -155,6 +168,8 @@ local function loadServer(name: string): any
 	})
 end
 siblings.Detour = loadServer("Detour")
+-- Until an arena gets measured, nobody knows a way and every mech goes straight.
+siblings.ArenaWays = loadServer("ArenaWays")
 local BotWalk, Bots = loadServer("BotWalk"), loadServer("Bots")
 
 -- A mech with the numbers of one of the bots' own builds, at `at` and pointing along `look`.
@@ -392,6 +407,37 @@ end
 -- It looks 200 studs further than it backed out.
 assert(farthest > 1024 - 200, "The bot didn't back far enough out of the dead end for this test")
 
+-- The new arena's ridges are up to 2,000 studs long, and no bot sees where one ends. It measures the arena first, and
+-- then goes straight to the closer end instead of feeling its way along the rock. The way is about 1,800 studs.
+walls = { { at = Vector3.new(300, 0, -300), size = Vector3.new(2000, 0, 250) } }
+-- Every map of the rotation stands at a place of its own, so the arena says where its middle is. Without that it is the
+-- middle of the yard.
+local function survey(yard, middle)
+	local arena = {
+		IsDescendantOf = ground.IsDescendantOf,
+		GetAttribute = function(_, name)
+			return if name == "Middle" then middle else nil
+		end,
+	}
+	siblings.ArenaWays.survey({
+		FindFirstChild = function(_, name)
+			return if name == "Arena" then arena else ground
+		end,
+		GetAttribute = function()
+			return 2000
+		end,
+		GetPivot = function()
+			return CFrame.new(yard)
+		end,
+	})
+end
+for _, place in { { yard = Vector3.zero }, { yard = Vector3.new(-16200, 0, 0), middle = Vector3.zero } } do
+	survey(place.yard, place.middle)
+	for _, steer in { "strafe", "car", "tank" } do
+		chase(steer, Vector3.zero, Vector3.new(0, 0, -600), "never got around a ridge of 2,000 studs")
+	end
+end
+
 mech.Parent, mech.PrimaryPart = nil, nil
 
 -- "Bots walk up to enemies, circle and shoot them" (DESIGN, "Bots"), on wheels and tracks too. A car bot with shotguns and
@@ -437,9 +483,11 @@ local function duel(steer: string, enemyAt)
 	end)
 	return gunned, enemy
 end
+-- The ridge is gone, so the bots measure again. Else they still walk around it, and now and then don't get there in time.
+walls = {}
+survey(Vector3.zero)
 for _, steer in { "car", "tank" } do
 	for _, start in { 200, 700, 1500 } do
-		walls = {}
 		local gunned, enemy = duel(steer, Vector3.new(0, 0, -start))
 		local case = `A {steer} bot that started {start} studs off`
 		for _ = 1, 20 / FRAME do

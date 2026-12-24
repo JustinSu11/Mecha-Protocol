@@ -292,7 +292,7 @@ Designed by Claude on 2026-12-21 in the Robocraft look, with layouts after Roboc
 
 ## Icons
 
-`icons/` holds the menu icons from the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e): white with a dark outline on a transparent 256 × 256 picture, so the button's own color shows behind them. Once uploaded to Roblox, their ids go in `src/client/UiImages.luau`.
+`icons/` holds the menu icons from the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e): white with a dark outline on a transparent 256 × 256 picture, so the button's own color shows behind them. Claude drew the one of the Leaderboard on 2026-12-24 to match them, because the design has none for it. Once uploaded to Roblox, their ids go in `src/client/UiImages.luau`.
 
 ## Fight HUD: weapon energy
 

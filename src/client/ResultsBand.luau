@@ -10,10 +10,12 @@ local HudText = require(Shared:WaitForChild("HudText"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local Scoreboard = require(Shared:WaitForChild("Scoreboard"))
 local UiText = require(Shared:WaitForChild("UiText"))
+local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local FightQueue = require(script.Parent:WaitForChild("FightQueue"))
 local LevelBadge = require(script.Parent:WaitForChild("LevelBadge"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
+local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local UiImages = require(script.Parent:WaitForChild("UiImages"))
@@ -229,13 +231,13 @@ function ResultsBand.create(parent: Instance): Band
 	for at = 1, 3 do
 		local cell = clear(small)
 		cell.LayoutOrder = at
-		cell.AutomaticSize = Enum.AutomaticSize.X
 		cell.Size = UDim2.fromScale(0, 1)
+		Ui.hug(cell, Ui.list(cell, 0), Enum.AutomaticSize.X)
 		local value = words(cell, 22, 14, Ui.fonts.number)
 		fitted(value, pick(26, 17))
 		local label = words(cell, 14, 11, nil, colors.dim)
 		fitted(label, pick(17, 14))
-		label.Position = UDim2.fromOffset(0, pick(26, 17))
+		label.LayoutOrder = 1
 		numbers[at] = { frame = cell, value = value, label = label }
 	end
 
@@ -304,7 +306,12 @@ function ResultsBand.create(parent: Instance): Band
 	local isAsking = false
 	local last: HudText.Results? = nil
 	local lastState: HudText.State? = nil
+	-- The fighters of those results, and the player's squad. The server empties its scoreboard as the break starts.
+	local lastBoard: { Scoreboard.Row } = {}
+	local lastSquad: number? = nil
 	local lastScreen, lastCovered = Vector2.zero, false
+	-- Whether someone was reading the scores when the server's results ended.
+	local isKept = false
 
 	-- The band is see-through, and the name over the player's own head would stand right behind its title.
 	local hidden: BillboardGui? = nil
@@ -603,7 +610,7 @@ function ResultsBand.create(parent: Instance): Band
 			)
 		end
 		if scores.Visible then
-			showTable(state.board or {}, state.squad, scores.Size.Y.Offset)
+			showTable(lastBoard, lastSquad, scores.Size.Y.Offset)
 		end
 	end
 
@@ -645,8 +652,9 @@ function ResultsBand.create(parent: Instance): Band
 	Pad.onBack(back, close)
 	Pad.panel(
 		band,
+		-- A window of the hangar or the tablet lies over the band, and a controller stays in there.
 		function()
-			return true
+			return not HangarMenu.isOpen() and not Tablet.isOpen()
 		end,
 		stepBack,
 		function()
@@ -657,12 +665,17 @@ function ResultsBand.create(parent: Instance): Band
 	return {
 		frame = band,
 		show = function(results: HudText.Results?, state: HudText.State, screen: Vector2, isCovered: boolean)
-			-- Scores that are being read stay open after the server's results end, until the next match starts.
-			local isHeld = not results and isScores and not isClosed and state.phase == "Break"
+			-- With the scores being read, the band stays open after the server's results end, until it is closed or the
+			-- next match starts. Going back from the scores to the rewards isn't closing it.
+			isKept = not results and (isScores or isKept) and not isClosed and state.phase == "Break"
 			if results then
 				last = results
-			elseif not isHeld then
+				if state.board and #state.board > 0 then
+					lastBoard, lastSquad = state.board, state.squad
+				end
+			elseif not isKept then
 				last, refusal, queuedAt = nil, nil, nil
+				lastBoard, lastSquad = {}, nil
 				isClosed, isScores = false, false
 			end
 			lastState, lastScreen, lastCovered = state, screen, isCovered

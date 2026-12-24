@@ -83,20 +83,20 @@ local function label(parent: Instance, order: number, font: Font): TextLabel
 end
 
 local function redEdge(parent: Instance, size: UDim2, anchor: Vector2, turn: number): Frame
-	local made = Instance.new("Frame")
-	made.Name = "CloseEdge"
-	made.AnchorPoint = anchor
-	made.Position = UDim2.fromScale(anchor.X, anchor.Y)
-	made.Size = size
-	made.BackgroundColor3 = Ui.colors.bad
-	made.BorderSizePixel = 0
-	made.Visible = false
+	local edge = Instance.new("Frame")
+	edge.Name = "CloseEdge"
+	edge.AnchorPoint = anchor
+	edge.Position = UDim2.fromScale(anchor.X, anchor.Y)
+	edge.Size = size
+	edge.BackgroundColor3 = Ui.colors.bad
+	edge.BorderSizePixel = 0
+	edge.Visible = false
 	local shade = Instance.new("UIGradient")
 	shade.Transparency = NumberSequence.new(0, 1)
 	shade.Rotation = turn
-	shade.Parent = made
-	made.Parent = parent
-	return made
+	shade.Parent = edge
+	edge.Parent = parent
+	return edge
 end
 
 function CloseWarning.start()
@@ -115,8 +115,6 @@ function CloseWarning.start()
 	banner.Name = "Banner"
 	banner.AnchorPoint = Vector2.new(0.5, 0)
 	banner.BorderSizePixel = 0
-	banner.AutomaticSize = Enum.AutomaticSize.XY
-	banner.Size = UDim2.new()
 	Ui.corner(banner, 2)
 	banner.Parent = gui
 	local stripe = Instance.new("Frame")
@@ -126,23 +124,26 @@ function CloseWarning.start()
 	stripe.Parent = banner
 	local row = Instance.new("Frame")
 	row.BackgroundTransparency = 1
-	row.AutomaticSize = Enum.AutomaticSize.XY
-	row.Size = UDim2.new()
 	row.Parent = banner
-	Ui.list(row, ROOM, true).VerticalAlignment = Enum.VerticalAlignment.Center
 	local padding = Instance.new("UIPadding")
 	padding.PaddingLeft, padding.PaddingRight = UDim.new(0, ROOM), UDim.new(0, pick(18, 11))
 	padding.PaddingTop, padding.PaddingBottom = UDim.new(0, ENDS), UDim.new(0, ENDS)
 	padding.Parent = row
+	local inRow = Ui.list(row, ROOM, true)
+	inRow.VerticalAlignment = Enum.VerticalAlignment.Center
+	local function fitBanner()
+		banner.Size = row.Size
+	end
+	row:GetPropertyChangedSignal("Size"):Connect(fitBanner)
+	Ui.hug(row, inRow, Enum.AutomaticSize.XY)
+	fitBanner()
 	local icon, iconLines = drawing(row, ICON, 3)
 	icon.LayoutOrder = 1
 	local text = Instance.new("Frame")
 	text.BackgroundTransparency = 1
-	text.AutomaticSize = Enum.AutomaticSize.XY
-	text.Size = UDim2.new()
 	text.LayoutOrder = 2
 	text.Parent = row
-	Ui.list(text, 0)
+	Ui.hug(text, Ui.list(text, 0), Enum.AutomaticSize.XY)
 	local head = label(text, 1, Ui.fonts.title)
 	local under = label(text, 2, Ui.fonts.body)
 	local arrow, arrowLines = drawing(row, ARROW, 1)

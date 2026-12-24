@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local BlackMarket = require(Shared:WaitForChild("BlackMarket"))
 local PartPrices = require(Shared:WaitForChild("PartPrices"))
 local Products = require(Shared:WaitForChild("Products"))
 local TestBarState = require(Shared:WaitForChild("TestBarState"))
@@ -14,6 +15,7 @@ local UiText = require(Shared:WaitForChild("UiText"))
 local Builder = require(script.Parent:WaitForChild("Builder"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
+local MarketScreen = require(script.Parent:WaitForChild("MarketScreen"))
 local PadKeys = require(script.Parent:WaitForChild("PadKeys"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
@@ -25,6 +27,12 @@ local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local TestBar = {}
+
+-- Where the bar and the line under it end, in pixels from the very top. 0 while it is away.
+local ends = 0
+function TestBar.ends(): number
+	return ends
+end
 
 local REFRESH_EVERY = 0.2
 -- While the mech is piloted, D-pad left and right switch the weapons. Up and down only do something on foot.
@@ -47,16 +55,40 @@ local function bodyWidth(text: string, size: number): number
 	return math.ceil((utf8.len(text) or #text) * size * 0.5)
 end
 
+local FAILED = "That didn't work. Check your Scrap and try again."
+
 local function number(player: Player, name: string): number?
 	local value = player:GetAttribute(name)
 	return if type(value) == "number" then value else nil
 end
 
--- What the shop asks for a part, as the buy button reads it. Nothing while it has no price.
+-- Today's Black Market offer, if the part was tried from there.
+local function marketOffer(id: string): BlackMarket.Offer?
+	local offers, bought = MarketScreen.today()
+	return TestBarState.offer(id, offers, bought)
+end
+
+local function isFromMarket(): boolean
+	return TestDrive.triedFrom() == MarketScreen.TAB
+end
+
+-- What a part costs in Scrap on the page it was tried from.
+local function scrapPrice(id: string): number?
+	if isFromMarket() then
+		local offer = marketOffer(id)
+		return offer and offer.price
+	end
+	return PartPrices.buy(id)
+end
+
+-- What that page asks for a part, as the buy button reads it. Nothing while it has no price. A Robux deal of the Black
+-- Market is only sold on its own page.
 local function price(id: string): string?
-	local scrap = PartPrices.buy(id)
+	local scrap = scrapPrice(id)
 	if scrap then
 		return `BUY FOR {UiText.number(scrap)} SCRAP`
+	elseif isFromMarket() then
+		return nil
 	end
 	local offer = Products.offers("Part", id)[1]
 	local robux = offer and RobuxPrices.get(offer.product)
@@ -134,7 +166,12 @@ function TestBar.start()
 			return
 		end
 		busy = true
-		if PartPrices.buy(id) then
+		local offer = if isFromMarket() then marketOffer(id) else nil
+		if offer then
+			if not MarketScreen.buy(offer) then
+				say(FAILED)
+			end
+		elseif PartPrices.buy(id) then
 			local trade = ReplicatedStorage:WaitForChild("TradePart", 10)
 			local sent, worked = false, false :: unknown
 			if trade and trade:IsA("RemoteFunction") then
@@ -146,7 +183,7 @@ function TestBar.start()
 				RevealScreen.show({ id })
 			else
 				UiSounds.play("Failure")
-				say("That didn't work. Check your Scrap and try again.")
+				say(FAILED)
 			end
 		else
 			local product = ReplicatedStorage:WaitForChild("BuyProduct", 10)
@@ -259,12 +296,12 @@ function TestBar.start()
 		if cost and tried then
 			buy.TextSize = size(BUY)
 			buy.Text = cost
-			Ui.tintBuy(buy, PartPrices.buy(tried))
+			Ui.tintBuy(buy, scrapPrice(tried))
 			buy.Position = UDim2.fromOffset(titleWidth + backWidth, 0)
 			buy.Size = UDim2.fromOffset(buyWidth, spot.h)
 		end
 
-		local words = if os.clock() < saidUntil then said else bar.note
+		local words: string? = if os.clock() < saidUntil then said else nil
 		-- How to reach the buy button, where the bar can't say it itself. A held mouse needs Left Alt first.
 		if not words and cost then
 			words = if KeyNames.onPad()
@@ -278,6 +315,7 @@ function TestBar.start()
 		note.Position = UDim2.fromOffset(spot.x + wide // 2, spot.y + spot.h + 4)
 		note.AutomaticSize = Enum.AutomaticSize.X
 		note.Size = UDim2.fromOffset(0, NOTE_TALL)
+		ends = spot.y + spot.h + if words then 4 + NOTE_TALL else 0
 	end
 
 	local function refresh()
@@ -296,13 +334,14 @@ function TestBar.start()
 		elseif not testing then
 			mech, asked = nil, false
 		end
-		shown = TestBarState.of(testing, trying, mech, endsAt, now, player:GetAttribute("Ready") == true)
+		shown = TestBarState.of(testing, trying, mech, endsAt, now)
 		local listens = TestBarState.listens(testing, trying, UserInputService:GetFocusedTextBox() ~= nil)
 		-- Windows and the tablet take the view, and a controller needs its D-pad to move around in them.
 		local isShown = shown ~= nil and not HangarMenu.isOpen() and not Tablet.isOpen() and not RevealScreen.isOpen()
 		listen(listens and isShown)
 		listenBuy(listens and isShown and trying ~= nil)
 		gui.Enabled = isShown
+		ends = 0
 		if shown and isShown then
 			draw(shown)
 		end
@@ -310,7 +349,7 @@ function TestBar.start()
 
 	gui.Parent = player:WaitForChild("PlayerGui")
 	TopStrip.follow(root, refresh)
-	for _, name in { "Testing", "Trying", "TryEndsAt", "Ready" } do
+	for _, name in { "Testing", "Trying", "TryEndsAt" } do
 		player:GetAttributeChangedSignal(name):Connect(refresh)
 	end
 	while true do

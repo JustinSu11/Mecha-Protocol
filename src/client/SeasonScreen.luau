@@ -42,6 +42,8 @@ local SKIPS = { 1, 10 }
 local SKIP_SHARES, BUTTONS, LOW_BUTTONS, NOTE = { 0.25, 0.29 }, 0.62, 0.72, 0.36
 -- How many of a palette's colors its picture shows.
 local SWATCHES = 4
+-- The room around the levels for the outline of the one the player is on, and how thick the bar below them is.
+local OUTLINE, TRACK_BAR = 3, 6
 -- The premium row lights up level by level, this many seconds apart, for at most this many levels, and how see-through
 -- that light starts. A shine runs along the row at the same pace.
 local LEVEL_AFTER, MOST_LIT = 0.07, 24
@@ -58,6 +60,14 @@ type Column = { frame: Frame, number: TextLabel, edge: UIStroke, free: Cell, pre
 local function held(name: string): number
 	local value = Players.LocalPlayer:GetAttribute(name)
 	return if typeof(value) == "number" then value else 0
+end
+
+-- Keeps the levels, and the names of the two tracks beside them, clear of the bar, which cut off the premium cards.
+local function padTrack(frame: GuiObject, sides: number)
+	local padding = Instance.new("UIPadding")
+	padding.PaddingLeft, padding.PaddingRight = UDim.new(0, sides), UDim.new(0, sides)
+	padding.PaddingTop, padding.PaddingBottom = UDim.new(0, OUTLINE), UDim.new(0, OUTLINE + TRACK_BAR)
+	padding.Parent = frame
 end
 
 local function centered(parent: Instance, text: string, size: number, height: number, order: number): TextLabel
@@ -245,16 +255,15 @@ function SeasonScreen.start()
 	local names = Instance.new("Frame")
 	names.BackgroundTransparency = 1
 	names.Parent = tracks
-	Ui.pad(names, 0, 3)
+	padTrack(names, 0)
 	local track = Instance.new("ScrollingFrame")
 	track.Selectable = false
 	track.BackgroundTransparency = 1
 	track.BorderSizePixel = 0
 	track.ScrollingDirection = Enum.ScrollingDirection.X
-	track.ScrollBarThickness = 6
+	track.ScrollBarThickness = TRACK_BAR
 	track.ScrollBarImageColor3 = Ui.colors.dim
-	-- Room for the outline of the level the player is on.
-	Ui.pad(track, 3, 3)
+	padTrack(track, OUTLINE)
 	track.CanvasSize = UDim2.fromOffset(Season.LEVELS * (COLUMN + GAP) + GAP, 0)
 	track.Parent = tracks
 	Ui.list(track, GAP, true)

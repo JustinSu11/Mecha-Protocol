@@ -83,6 +83,8 @@ local ROW_HEIGHT, STACKED_HEIGHT = 52, 72
 local VALUE_WIDTH = 112
 local DETAIL_LINE = 18
 local HEADER_HEIGHT = 44
+-- The room above and below the text in a box of text.
+local CARD_ENDS = 8
 -- How tall a row of tabs is.
 Ui.TABS_HEIGHT = 38
 -- The tag of buttons and marks that the marker of the first fight stays out of.
@@ -136,6 +138,29 @@ function Ui.list(parent: Instance, gap: number, sideways: boolean?): UIListLayou
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = parent
 	return layout
+end
+
+-- Keeps a box as big as the list in it, across, down or both ways. Call it once the box has its padding. Roblox's own
+-- AutomaticSize counts a UIScale twice: at a scale of 1.5 a box came out 1.5 times too tall in Studio.
+function Ui.hug(box: GuiObject, list: UIListLayout, ways: Enum.AutomaticSize)
+	local around = box:FindFirstChildOfClass("UIPadding")
+	local function fit()
+		local holds = list.AbsoluteContentSize / TvScale.of(box)
+		local width, height = UDim.new(0, math.ceil(holds.X)), UDim.new(0, math.ceil(holds.Y))
+		if around then
+			width += around.PaddingLeft + around.PaddingRight
+			height += around.PaddingTop + around.PaddingBottom
+		end
+		box.Size = UDim2.new(
+			if ways == Enum.AutomaticSize.Y then box.Size.X else width,
+			if ways == Enum.AutomaticSize.X then box.Size.Y else height
+		)
+	end
+	list:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fit)
+	if around then
+		around.Changed:Connect(fit)
+	end
+	fit()
 end
 
 -- Plain text with no background. It wraps, and starts at the left.
@@ -385,37 +410,54 @@ function Ui.textWidth(text: string, font: Font, size: number): number?
 end
 
 -- Keeps a label as tall as its text, whenever the text or the width changes. AutomaticSize cuts long wrapped text
--- off. `least` keeps short ones big enough to tap. The label has to be as wide as its parent.
+-- off, and more so under a UIScale. `least` keeps short ones big enough to tap. The label keeps its width.
 function Ui.fitText(label: TextLabel | TextButton, least: number?)
 	local latest, width = 0, 0
+	local function widthOf(): number
+		return label.AbsoluteSize.X / TvScale.of(label)
+	end
 	local function measure()
 		latest += 1
 		local this = latest
-		width = TvScale.size(label).X
-		if width <= 0 then
+		width = widthOf()
+		local around = label:FindFirstChildOfClass("UIPadding")
+		local sides = if around then around.PaddingLeft.Offset + around.PaddingRight.Offset else 0
+		local ends = if around then around.PaddingTop.Offset + around.PaddingBottom.Offset else 0
+		local room = width - sides
+		if room <= 0 then
 			return
 		end
 		local params = Instance.new("GetTextBoundsParams")
 		params.Text = label.Text
 		params.Font = label.FontFace
 		params.Size = label.TextSize
-		params.Width = width
+		params.Width = room
 		params.RichText = label.RichText
 		local ok, bounds = pcall(function()
 			return TextService:GetTextBoundsAsync(params)
 		end)
 		-- Measuring takes a moment, and the text may have changed since.
 		if ok and this == latest then
-			label.Size = UDim2.new(1, 0, 0, math.max(math.ceil(bounds.Y) + 4, least or 0))
+			local height = math.max(math.ceil(bounds.Y) + 4 + ends, least or 0)
+			label.Size = UDim2.new(label.Size.X, UDim.new(0, height))
 		end
 	end
 	label:GetPropertyChangedSignal("Text"):Connect(measure)
 	label:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-		if TvScale.size(label).X ~= width then
+		if widthOf() ~= width then
 			measure()
 		end
 	end)
 	task.spawn(measure)
+end
+
+-- Keeps a box as tall as the one label in it, which `fitText` sizes, with `ends` pixels above and below. See `Ui.hug`.
+function Ui.hugText(box: GuiObject, label: TextLabel, ends: number)
+	local function fit()
+		box.Size = UDim2.new(1, 0, 0, label.Size.Y.Offset + 2 * ends)
+	end
+	label:GetPropertyChangedSignal("Size"):Connect(fit)
+	fit()
 end
 
 -- A dark box of text that is as tall as its words, for explaining things. The text reads color and bold tags, so
@@ -423,15 +465,14 @@ end
 function Ui.card(parent: Instance, order: number): (TextLabel, Frame)
 	local card = Ui.panel(parent)
 	card.BackgroundColor3 = Ui.colors.ink
-	card.Size = UDim2.fromScale(1, 0)
-	card.AutomaticSize = Enum.AutomaticSize.Y
 	card.LayoutOrder = order
-	Ui.pad(card, 10, 8)
+	Ui.pad(card, 10, CARD_ENDS)
 	local label = Ui.label(card, "", 15)
 	label.Size = UDim2.new(1, 0, 0, 20)
 	label.RichText = true
 	label.TextYAlignment = Enum.TextYAlignment.Top
 	Ui.fitText(label)
+	Ui.hugText(card, label, CARD_ENDS)
 	return label, card
 end
 

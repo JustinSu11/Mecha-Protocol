@@ -99,7 +99,8 @@ local NUMBER_KEYS = {
 
 -- What the builder keeps between visits: the mirror, the quick slots and the open tab.
 local mirror = false
--- Where the mirror runs, in half cells right of the middle of the grid. [ and ] move it, as in Robocraft.
+-- Where the mirror runs, in half cells right of the middle of the grid. It goes on in the middle of the mech, and [ and ]
+-- move it, as in Robocraft.
 local mirrorLine = 0
 local slots: { string } = {}
 local tab: Parts.Kind? = nil
@@ -140,6 +141,11 @@ local leaveForOpen: ((go: () -> string?) -> Visit?)? = nil
 type Remotes = { load: RemoteFunction, save: RemoteFunction, saveSchemes: RemoteFunction }
 -- A mouse button or a finger held down. A finger is told apart from the others by its own input.
 type Press = { kind: Enum.UserInputType, input: InputObject, travel: number, last: Vector2, isDrag: boolean }
+
+-- Whether this is still the finger or the mouse button that started the press.
+local function isSame(press: Press, input: InputObject): boolean
+	return press.kind == input.UserInputType and (press.kind ~= Enum.UserInputType.Touch or press.input == input)
+end
 
 -- What the boost key will do, so nobody spins by accident.
 local function describeThrust(stats: MechStats.Stats): string?
@@ -237,6 +243,8 @@ local function open(
 	-- The build the server has. Any other build has changes to save.
 	local saved = firstBuild
 	local saving = false
+	-- The first thing that keeps the server from taking the build, loose parts left out.
+	local lacks: string? = nil
 	local isOpen = true
 
 	local tool: BuilderUi.Tool = "Build"
@@ -281,6 +289,9 @@ local function open(
 	local pointer: Vector2? = nil
 	-- What the picked part would go on, and what adding it there would do.
 	local target: BuildEdit.Aim? = nil
+	-- What the crosshair or the pointer is on right after a click added a part. Another one hardly ever fits there, and a red
+	-- copy would look as if the click had failed. So nothing shows until the player points elsewhere or clicks again.
+	local justAdded, quiet = false, nil :: BuildEdit.Aim?
 	local steps: { BuildEdit.Step } = {}
 	-- Why nothing can go where the player points, when there is no spot to show it on.
 	local noRoom: string? = nil
@@ -392,9 +403,17 @@ local function open(
 
 	-- Shows the part about to be added, or outlines the part a click would change.
 	local function showTarget()
+		if justAdded then
+			justAdded, quiet = false, target
+		end
 		local id = picked
+		local held = if tool == "Build" and id then Parts.list[id] else nil
+		stage.leaveRoom(if held and held.kind == "Movement" and not held.hover then held.size[2] else 0)
 		if tool == "Build" and id and target then
 			steps = BuildEdit.plan(build, spots, id, target, turn, mirror and not ready, owned, mirrorLine)
+			if sameAim(quiet, target) and steps[1] and steps[1].blocked then
+				steps = {}
+			end
 			local ghosts: { BuilderStage.Ghost } = {}
 			for _, step in steps do
 				table.insert(ghosts, { spot = step.spot, ok = step.blocked == nil })
@@ -436,7 +455,7 @@ local function open(
 		target, noRoom = nil, nil
 		if hit and tool == "Build" and picked and hit.index then
 			-- Like a cube in Robocraft, the part goes in the cell next to the side that is pointed at.
-			target, noRoom = BuildEdit.targetAt(build, hit.index, hit.point, hit.normal)
+			target, noRoom = BuildEdit.aimAt(build, picked, hit.index, hit.point, hit.normal)
 		end
 		if ready and not (at and isCovered(at)) then
 			target, noRoom = ready, nil
@@ -558,6 +577,7 @@ local function open(
 		local first = FirstBuild.part(entries)
 		suggested = if first then first.id else nil
 		local summary = BuildSummary.of(whole, owned, wholeSpots, stats)
+		lacks = summary.problems[1]
 		local alone: { string } = {}
 		for index, placed in build do
 			if loose[index] then
@@ -661,6 +681,9 @@ local function open(
 
 	local function setMirror()
 		mirror = not mirror
+		if mirror then
+			mirrorLine = BuildEdit.middle(build, spots)
+		end
 		GameSounds.play("Turn")
 		message = ""
 		refresh()
@@ -669,10 +692,11 @@ local function open(
 	-- Moves the mirror half a cell left or right, and turns it on.
 	local function moveMirror(by: number)
 		local limit = 2 * BuildRules.MAX_CELL
-		mirrorLine = math.clamp(mirrorLine + by, -limit, limit)
+		local middle = BuildEdit.middle(build, spots)
+		mirrorLine = math.clamp((if mirror then mirrorLine else middle) + by, -limit, limit)
 		mirror = true
 		GameSounds.play("Turn")
-		say(if mirrorLine == 0 then "The mirror runs through the middle." else "The mirror moved.")
+		say(if mirrorLine == middle then "The mirror runs through the middle." else "The mirror moved.")
 		refresh()
 	end
 
@@ -710,6 +734,7 @@ local function open(
 			table.insert(placed, planned.spot.position)
 		end
 		swept = placed
+		justAdded = true
 		change(BuildEdit.commit(build, id, steps))
 		GameSounds.play("Place")
 	end
@@ -717,6 +742,7 @@ local function open(
 	-- The main click or tap.
 	local function act(at: Vector2, touch: boolean)
 		byTouch = touch
+		quiet = nil
 		point(at)
 		if tool == "Remove" then
 			if hovered then
@@ -751,6 +777,7 @@ local function open(
 				if isNew and Inventory.count(changed, picked) >= BuildRules.have(owned, picked) then
 					picked = nil
 				end
+				justAdded = not touch
 				change(changed)
 				GameSounds.play("Place")
 			end
@@ -927,6 +954,16 @@ local function open(
 			leave()
 			return
 		end
+		local keep = { text = "KEEP BUILDING", look = "Plain", run = function() end }
+		local lose = { text = "LEAVE WITHOUT SAVING", look = "Danger", run = leave }
+		if lacks then
+			keep.look = "Main"
+			screen.confirm(
+				`This mech can't be saved yet. {lacks}. If you leave now, the changes are lost.`,
+				{ keep, lose }
+			)
+			return
+		end
 		local alone = looseText()
 		local question = "Leave without saving? The changes to this mech will be lost."
 		screen.confirm(if alone then `{question} {alone}, and saving takes them off.` else question, {
@@ -939,8 +976,8 @@ local function open(
 					end
 				end,
 			},
-			{ text = "LEAVE WITHOUT SAVING", look = "Danger", run = leave },
-			{ text = "KEEP BUILDING", look = "Plain", run = function() end },
+			lose,
+			keep,
 		})
 	end
 
@@ -1100,21 +1137,35 @@ local function open(
 	local pinchedFrom = 0
 	local function onPinch(scale: number, state: Enum.UserInputState)
 		if state == Enum.UserInputState.Begin then
-			isPinching = true
 			pinchedFrom = stage.reach()
-			if press then
-				press.isDrag = true
-			end
 		elseif state == Enum.UserInputState.Change then
 			stage.setReach(pinchedFrom / math.max(scale, 0.05))
-		else
-			isPinching = false
+		end
+		isPinching = state == Enum.UserInputState.Begin or state == Enum.UserInputState.Change
+		if press and isPinching then
+			press.isDrag = true
 		end
 	end
 	table.insert(
 		connections,
 		UserInputService.TouchPinch:Connect(function(_, scale, _, state)
 			onPinch(scale, state)
+		end)
+	)
+	-- Roblox doesn't tell an action about a finger or a mouse button that lets go over a button of the screen. Such a press
+	-- would never end, and nothing could be tapped any more. The action goes first, so a tap still counts.
+	table.insert(
+		connections,
+		UserInputService.InputEnded:Connect(function(input)
+			local ended = press
+			if not ended or not isSame(ended, input) then
+				return
+			end
+			task.defer(function()
+				if press == ended then
+					press = nil
+				end
+			end)
 		end)
 	)
 
@@ -1178,9 +1229,11 @@ local function open(
 				end
 			elseif state == Enum.UserInputState.Begin then
 				if not press then
-					press = { kind = kind, input = input, travel = 0, last = at, isDrag = isPinching }
+					-- Nor does a pinch always say that it is over.
+					isPinching = false
+					press = { kind = kind, input = input, travel = 0, last = at, isDrag = false }
 				end
-			elseif press and press.kind == kind and (kind ~= Enum.UserInputType.Touch or press.input == input) then
+			elseif press and isSame(press, input) then
 				if state == Enum.UserInputState.Change then
 					drag(at, input.Delta)
 				else
@@ -1309,11 +1362,13 @@ local function open(
 			setTool(if tool == "Paint" then "Build" else "Paint")
 		end,
 		[PAD.mirror] = function()
-			mirror, mirrorLine = PadBuild.nextMirror(mirror, mirrorLine)
+			local middle = BuildEdit.middle(build, spots)
+			local isOn, line = PadBuild.nextMirror(mirror, mirrorLine - middle)
+			mirror, mirrorLine = isOn, middle + line
 			say(
 				if not mirror
 					then "The mirror is off."
-					elseif mirrorLine == 0 then "The mirror runs through the middle."
+					elseif line == 0 then "The mirror runs through the middle."
 					else "The mirror runs half a cell to the right."
 			)
 			refresh()

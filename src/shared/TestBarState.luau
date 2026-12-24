@@ -1,6 +1,7 @@
 --!strict
 -- What the bar at the top of the yard says during a test drive or while a part is tried, and where it goes. TestBar
 -- draws it.
+local BlackMarket = require("./BlackMarket")
 local HudText = require("./HudText")
 local Parts = require("./Parts")
 
@@ -15,19 +16,10 @@ export type Bar = {
 	clock: string?,
 	back: string,
 	-- Under the bar, while they wait for a match.
-	note: string?,
 }
 
 -- `trying` is the id of the part, and `endsAt` when the server takes it off. `mech` is which of their mechs is out.
-function TestBarState.of(
-	testing: boolean,
-	trying: string?,
-	mech: number?,
-	endsAt: number?,
-	now: number,
-	queued: boolean
-): Bar?
-	local note = if queued then HudText.TEST_ENDS else nil
+function TestBarState.of(testing: boolean, trying: string?, mech: number?, endsAt: number?, now: number): Bar?
 	local part = trying and Parts.list[trying]
 	if part then
 		return {
@@ -35,7 +27,6 @@ function TestBarState.of(
 			title = `TRYING {string.upper(part.name)}`,
 			clock = if endsAt then HudText.clock(math.max(0, math.ceil(endsAt - now))) else nil,
 			back = "BACK TO SHOP",
-			note = note,
 		}
 	elseif testing then
 		return {
@@ -43,8 +34,18 @@ function TestBarState.of(
 			title = if mech then `TESTING MECH {mech}` else "TESTING YOUR MECH",
 			detail = "Nobody can hurt you in the yard",
 			back = "BACK TO BUILD",
-			note = note,
 		}
+	end
+	return nil
+end
+
+-- The Black Market's offer for a part that was tried from there, unless it is gone or already bought. The usual price
+-- would cost them more than the page they came from.
+function TestBarState.offer(id: string, offers: { BlackMarket.Offer }, bought: { [string]: number }): BlackMarket.Offer?
+	for _, offer in offers do
+		if offer.id == id and not bought[id] then
+			return offer
+		end
 	end
 	return nil
 end

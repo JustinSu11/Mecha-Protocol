@@ -30,12 +30,8 @@ function Queue.open(highest: number)
 	end)
 end
 
--- Why this player can't go into a match, in words for them, or nothing if they can.
-function Queue.refusal(player: Player): string?
-	local most = limit
-	if not most then
-		return "Walk into an airlock to join"
-	end
+-- Why this player can't come now, whatever their mech is like, or nothing.
+local function away(player: Player): string?
 	local save = PlayerData.get(player)
 	if not save then
 		return "Your save is still loading"
@@ -48,6 +44,20 @@ function Queue.refusal(player: Player): string?
 	local lesson = player:GetAttribute("Guide")
 	if not save.firstFightDone or (lesson ~= nil and lesson ~= "Airlock") then
 		return "Finish or skip your first fight"
+	end
+	return nil
+end
+
+-- Why this player can't go into a match, in words for them, or nothing if they can.
+function Queue.refusal(player: Player): string?
+	local most = limit
+	if not most then
+		return "Walk into an airlock to join"
+	end
+	local why = away(player)
+	local save = PlayerData.get(player)
+	if why or not save then
+		return why
 	end
 	-- The check that keeps a mech in its dock. The layout can only be worked out once the rest is fine.
 	local build = save.builds[save.selected]
@@ -74,6 +84,19 @@ function Queue.join(player: Player): (boolean, string?)
 		end
 	end
 	return true, nil
+end
+
+-- The squadmates whom a press of FIGHT queues too, by name. Asked all the time, so it doesn't look at their mechs.
+function Queue.coming(player: Player): string
+	local names: { string } = {}
+	local squad = Squads.of(player)
+	for _, other in Players:GetPlayers() do
+		if other ~= player and Squads.of(other) == squad and not away(other) then
+			table.insert(names, other.DisplayName)
+		end
+	end
+	table.sort(names)
+	return table.concat(names, ", ")
 end
 
 -- Takes only this player out.

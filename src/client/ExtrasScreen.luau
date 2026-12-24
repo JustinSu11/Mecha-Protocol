@@ -43,11 +43,10 @@ local FEW = 50
 -- room above them and at the sides of the window.
 local CHIP_HEIGHT, CHIP_ROOM, CHIP_GAP = Ui.tall(Ui.pick(30, 28)), Ui.pick(12, 9), Ui.pick(4, 3)
 local CHIP_TOP, CHIP_SIDE, CHIP_TEXT = Ui.pick(10, 6), Ui.pick(16, 8), Ui.pick(13, 11)
--- The pages, and what the line beside their tabs says.
+-- The pages, and what the line beside their tabs says. The starter pack's heading says it all.
 local STARTER = "Starter"
 local PAGES = { STARTER, "Small items", "Packs", "Looks", "Boosts" }
 local NOTES: { [string]: string } = {
-	[STARTER] = "Once for each pilot",
 	["Small items"] = "Yours for good, except Overtime",
 	Packs = "You see everything you get",
 	Looks = "For every mech you build",
@@ -589,9 +588,9 @@ function ExtrasScreen.start()
 			for name, tab in tabs do
 				Ui.pickTab(tab, name == at)
 			end
-			note.Text = NOTES[at]
+			note.Text = NOTES[at] or ""
 			-- On an upright phone the tabs need the whole width.
-			note.Visible = home and TvScale.size(menu.window.body).X >= NOTE_FROM
+			note.Visible = home and NOTES[at] ~= nil and TvScale.size(menu.window.body).X >= NOTE_FROM
 			-- In a low list the card says it itself, so its price stays in view.
 			starterTitle.Visible = isStarter and not OfferFit.isLow(panel.AbsoluteWindowSize.Y / TvScale.now())
 			starterRow.Visible = isStarter

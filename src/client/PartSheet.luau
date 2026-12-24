@@ -14,6 +14,7 @@ local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local PartGoalAsk = require(script.Parent:WaitForChild("PartGoalAsk"))
 local TestDrive = require(script.Parent:WaitForChild("TestDrive"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local PartSheet = {}
@@ -34,6 +35,10 @@ local pick = Ui.pick
 local STRIP, NAME, BLURB = pick(24, 18), pick(44, 24), pick(15, 11)
 local GAP, BAR_GAP = pick(14, 4), pick(9, 2)
 local BUTTON, TRY_WIDTH, BUTTON_GAP = Ui.tall(pick(54, 42)), pick(150, 116), pick(8, 6)
+-- The least room "BUY 24,000 SCRAP" needs. On a page as narrow as an upright tablet's, TRY IT gets smaller for it.
+local BUY_LEAST = pick(170, 130)
+-- The room around the row where it has a plate of its own.
+local PLATE_ROOM = 8
 local GOAL, GOAL_WORDS = Ui.tall(pick(52, 40)), pick(14, 11)
 -- The goal's box is taller while its words need a line of their own under the bar.
 local GOAL_SAVING = Ui.tall(pick(70, 52))
@@ -43,15 +48,17 @@ local WIDEST = pick(560, 420)
 local TRY_NOTE = `Try it: {TryPart.SECONDS} seconds in the yard, on your own mech.`
 local GOAL_FAILED = "That didn't work. Try again."
 
--- A box as tall as what is in it, one thing under another.
-local function stack(parent: Instance, order: number, gap: number): Frame
+-- A box as tall as what is in it, one thing under another, with `room` around it.
+local function stack(parent: Instance, order: number, gap: number, room: number?): Frame
 	local frame = Instance.new("Frame")
 	frame.BackgroundTransparency = 1
 	frame.Size = UDim2.fromScale(1, 0)
-	frame.AutomaticSize = Enum.AutomaticSize.Y
 	frame.LayoutOrder = order
-	Ui.list(frame, gap)
 	frame.Parent = parent
+	if room then
+		Ui.pad(frame, room)
+	end
+	Ui.hug(frame, Ui.list(frame, gap), Enum.AutomaticSize.Y)
 	return frame
 end
 
@@ -59,8 +66,8 @@ local function line(parent: Instance, letters: number, font: Font, order: number
 	local label = Ui.label(parent, "", letters, font)
 	label.TextSize = Ui.text(letters, letters)
 	label.Size = UDim2.fromScale(1, 0)
-	label.AutomaticSize = Enum.AutomaticSize.Y
 	label.LayoutOrder = order
+	Ui.fitText(label)
 	return label
 end
 
@@ -129,10 +136,16 @@ function PartSheet.head(parent: Instance, order: number): Head
 	}
 end
 
--- `buy` is the screen's own buy button. It moves into the row, and the screen still sets its words and color.
-function PartSheet.row(parent: Instance, order: number, buy: TextButton): Row
+-- `buy` is the screen's own buy button. It moves into the row, and the screen still sets its words and color. `tab` is
+-- the shop's tab it stands in, if that isn't Parts, so a tried part leads back there and costs the same.
+function PartSheet.row(parent: Instance, order: number, buy: TextButton, tab: string?): Row
 	local player = Players.LocalPlayer
-	local frame = stack(parent, order, GAP)
+	local frame = stack(parent, order, GAP, if tab then PLATE_ROOM else nil)
+	if tab then
+		-- The list there has no panel behind it, and the line under the buttons has to be readable over the hangar.
+		frame.BackgroundColor3 = Ui.colors.steel
+		frame.BackgroundTransparency = Ui.PANEL_FADE
+	end
 	local widest = Instance.new("UISizeConstraint")
 	widest.MaxSize = Vector2.new(WIDEST, math.huge)
 	widest.Parent = frame
@@ -187,7 +200,6 @@ function PartSheet.row(parent: Instance, order: number, buy: TextButton): Row
 	buttons.LayoutOrder = 2
 	buttons.Parent = frame
 	local try = Ui.button(buttons, "TRY IT", 1)
-	try.Size = UDim2.fromOffset(TRY_WIDTH, BUTTON)
 	try.TextSize = Ui.text(22, 16)
 	buy.Parent = buttons
 	buy.TextSize = Ui.text(22, 16)
@@ -219,8 +231,10 @@ function PartSheet.row(parent: Instance, order: number, buy: TextButton): Row
 		end
 		local canTry = TryPart.isSold(id)
 		try.Visible = canTry
-		buy.Position = UDim2.fromOffset(if canTry then TRY_WIDTH + BUTTON_GAP else 0, 0)
-		buy.Size = UDim2.new(1, if canTry then -TRY_WIDTH - BUTTON_GAP else 0, 0, BUTTON)
+		local tryWide = math.min(TRY_WIDTH, TvScale.size(buttons).X - BUTTON_GAP - BUY_LEAST)
+		try.Size = UDim2.fromOffset(tryWide, BUTTON)
+		buy.Position = UDim2.fromOffset(if canTry then tryWide + BUTTON_GAP else 0, 0)
+		buy.Size = UDim2.new(1, if canTry then -tryWide - BUTTON_GAP else 0, 0, BUTTON)
 		local said = problem or told or (if canTry then TRY_NOTE else nil)
 		note.Text = said or ""
 		note.TextColor3 = if problem then Ui.colors.short elseif told then Ui.colors.head else Ui.colors.dim
@@ -256,7 +270,7 @@ function PartSheet.row(parent: Instance, order: number, buy: TextButton): Row
 	end)
 	try.Activated:Connect(function()
 		press(function(id)
-			local worked, why = TestDrive.try(id)
+			local worked, why = TestDrive.try(id, tab)
 			if not worked then
 				return why or GOAL_FAILED
 			end
@@ -266,6 +280,9 @@ function PartSheet.row(parent: Instance, order: number, buy: TextButton): Row
 		end)
 	end)
 	player:GetAttributeChangedSignal("PartGoal"):Connect(function()
+		draw()
+	end)
+	buttons:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 		draw()
 	end)
 

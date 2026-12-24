@@ -56,8 +56,7 @@ function SettingsScreen.start()
 	space.Parent = list
 	local panel = Ui.panel(list)
 	panel.LayoutOrder = 1
-	panel.AutomaticSize = Enum.AutomaticSize.Y
-	Ui.list(panel, 0)
+	Ui.hug(panel, Ui.list(panel, 0), Enum.AutomaticSize.Y)
 
 	local function text(parent: Instance, words: string, size: number, font: Font?): TextLabel
 		local label = Ui.label(parent, words, size, font)
@@ -83,12 +82,12 @@ function SettingsScreen.start()
 		head.BackgroundTransparency = 1
 		head.Parent = holder
 		local name = text(head, string.upper(words.name), NAME_TEXT, Ui.fonts.title)
-		name.Size = UDim2.new(1, 0, 0.56, 0)
+		name.Size = UDim2.fromScale(1, 0.56)
 		name.TextYAlignment = Enum.TextYAlignment.Bottom
 		local line = text(head, words.line, SUB_TEXT)
 		line.TextColor3 = Ui.colors.dim
 		line.Position = UDim2.fromScale(0, 0.56)
-		line.Size = UDim2.new(1, 0, 0.44, 0)
+		line.Size = UDim2.fromScale(1, 0.44)
 		line.TextYAlignment = Enum.TextYAlignment.Top
 		local controls = Instance.new("Frame")
 		controls.BackgroundTransparency = 1

@@ -76,7 +76,6 @@ function Spectator.start()
 	local row = Instance.new("Frame")
 	row.AnchorPoint = Vector2.new(0.5, 1)
 	row.Position = UDim2.new(0.5, 0, 1, -EDGE)
-	row.AutomaticSize = Enum.AutomaticSize.XY
 	row.BackgroundTransparency = 1
 	row.Parent = gui
 	local layout = Instance.new("UIListLayout")
@@ -84,6 +83,7 @@ function Spectator.start()
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Padding = UDim.new(0, GAP)
 	layout.Parent = row
+	Ui.hug(row, layout, Enum.AutomaticSize.XY)
 	local previous = button(row, "<", HEIGHT, function()
 		ask(-1)
 	end)

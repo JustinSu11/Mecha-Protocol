@@ -13,6 +13,7 @@ local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local PadKeys = require(script.Parent:WaitForChild("PadKeys"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local TestBar = require(script.Parent:WaitForChild("TestBar"))
 local TopStrip = require(script.Parent:WaitForChild("TopStrip"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
@@ -79,11 +80,11 @@ function FightButton.create(gui: ScreenGui): FightButton
 	local column = Instance.new("Frame")
 	column.Name = "Fight"
 	column.BackgroundTransparency = 1
-	column.AutomaticSize = Enum.AutomaticSize.XY
 	column.Visible = false
 	column.Parent = gui
 	local layout = Ui.list(column, GAP)
 	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	Ui.hug(column, layout, Enum.AutomaticSize.XY)
 
 	-- The key or button that does the same, in a thin box: Enter, or a controller's own name for it.
 	local function keyBox(parent: GuiObject, color: () -> Color3): (TextLabel, () -> ())
@@ -270,33 +271,32 @@ function FightButton.create(gui: ScreenGui): FightButton
 
 		local problem = player:GetAttribute("QueueProblem")
 		local isAway = player:GetAttribute("Testing") == true or player:GetAttribute("Trying") ~= nil
-		local mates = player:GetAttribute("Squadmates")
+		local mates = player:GetAttribute("Coming")
 		local line, color = "", Ui.colors.bone
 		if os.clock() < noteUntil then
 			line, color = note, Ui.colors.warn
 		elseif type(problem) == "string" and problem ~= "" then
 			line, color = problem, Ui.colors.warn
 		elseif waiting then
-			line = if isAway
-				then "Your test drive ends when your match starts"
-				else "You can build and shop while you wait"
+			line = if isAway then HudText.TEST_ENDS else "You can build and shop while you wait"
 		else
 			line = HudText.comes(if type(mates) == "string" then mates else "") or ""
 		end
 		under.Visible = line ~= ""
 		under.Text = line
 		under.TextColor3 = color
-		-- A long reason takes two lines on a narrow phone.
-		local isLong = TextPx.capitals(line, LINE_TEXT) > screen.X - 40
-		under.TextWrapped = isLong
-		under.AutomaticSize = if isLong then Enum.AutomaticSize.Y else Enum.AutomaticSize.X
-		under.Size = UDim2.fromOffset(if isLong then screen.X - 24 else 0, Ui.text(LINE_TEXT, LINE_TEXT) + 6)
+		-- A long reason takes more than one line on a narrow phone.
+		local lines = math.ceil(TextPx.capitals(line, LINE_TEXT) / (screen.X - 40))
+		under.TextWrapped = lines > 1
+		under.AutomaticSize = if lines > 1 then Enum.AutomaticSize.None else Enum.AutomaticSize.X
+		local underTall = math.max(lines, 1) * Ui.text(LINE_TEXT, LINE_TEXT) + 6
+		under.Size = UDim2.fromOffset(if lines > 1 then screen.X - 24 else 0, underTall)
 
-		local tall = fit.tall + if under.Visible then GAP + Ui.text(LINE_TEXT, LINE_TEXT) + 6 else 0
+		local tall = fit.tall + if under.Visible then GAP + underTall else 0
 		if onTop then
 			local y = TOP
 			if player:GetAttribute("Testing") == true or player:GetAttribute("Trying") ~= nil then
-				y = UNDER_BAR - TopStrip.height()
+				y = math.max(UNDER_BAR, TestBar.ends() + 4) - TopStrip.height()
 			end
 			if head.Visible then
 				y = math.max(y, head.Size.Y.Offset - TopStrip.height() + HEAD_GAP)

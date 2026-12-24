@@ -63,10 +63,8 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 
 	local chips = Instance.new("Frame")
 	chips.BackgroundTransparency = 1
-	chips.AutomaticSize = Enum.AutomaticSize.XY
-	chips.Size = UDim2.new()
 	chips.Parent = corner
-	Ui.list(chips, GAP, true)
+	Ui.hug(chips, Ui.list(chips, GAP, true), Enum.AutomaticSize.XY)
 	local timers: { [ServerBoost.Kind]: TextLabel } = {}
 	for order, kind in ServerBoost.KINDS do
 		local chip = Ui.label(chips, "", 14, Ui.fonts.number)

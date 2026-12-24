@@ -116,6 +116,11 @@ assert(HudText.comes("Ana, Danny, Kim") == "Ana, Danny and Kim come with you")
 
 -- When the FIGHT plate shows: in a map with a yard, but not in a player's first fight before its last step, not while
 -- they fight in a match, and not while something else has the screen.
+-- A save that is still loading has no level and no Scrap to show yet.
+assert(HudText.showsProgress(true, true))
+assert(not HudText.showsProgress(false, true), "Level 1 and no Scrap show before the save is there")
+assert(not HudText.showsProgress(true, false))
+
 local function shows(change: (HudText.FightFacts) -> ()): boolean
 	local facts: HudText.FightFacts = { hasYard = true, loaded = true, inMatch = false, covered = false }
 	change(facts)
@@ -519,6 +524,14 @@ do
 	assert(watched.watched and watched.title == "MATCH OVER" and watched.line == "Kestrel wins" and watched.big == "")
 	base.phase = "Fight"
 	assert(HudText.results(base) == nil, "No card during a fight")
+
+	-- A visitor goes back to their dock when the fight ends, and still gets the winner and the scores.
+	local isWatched = HudText.watched(false, "Fight", true)
+	base.phase, base.watching = "End", HudText.watched(isWatched, "End", false)
+	assert(results().watched, "A visitor who was taken home gets no card")
+	assert(not HudText.watched(true, "Fight", false), "Someone who took the headset off still counts as watching")
+	assert(not HudText.watched(true, "Break", false), "Watching carries over to the next match")
+	assert(not HudText.watched(false, "End", false), "Someone who never watched gets a card")
 
 	-- FIGHT AGAIN: not queued, refused, waiting for the results to end, and counting down to the match.
 	base.phase, base.timeLeft, base.players, base.bots = "End", 8, 4, 12

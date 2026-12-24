@@ -445,9 +445,15 @@ w.leave(3)
 w.tick()
 assert(not w.isQueued(2) and w.state:GetAttribute("TimeLeft") == 0, "The clock goes on with an empty queue")
 
--- One press queues the squad, and pressing again takes only that player out. Whoever can't come stays out.
+-- One press queues the squad, and pressing again takes only that player out. Whoever can't come stays out, and the line
+-- under FIGHT that says who comes along doesn't name them.
 w.squadOf[2], w.squadOf[3] = 1, 1
+w.tick()
+assert(w.players[2]:GetAttribute("Coming") == "Player1, Player3", w.players[2]:GetAttribute("Coming"))
+assert(w.players[4]:GetAttribute("Coming") == "", "Someone from another squad comes along")
 w.players[3]:SetAttribute("Guide", "Break")
+w.tick()
+assert(w.players[2]:GetAttribute("Coming") == "Player1", "A squadmate in the first fight is named")
 assert(w.queue(2))
 assert(w.isQueued(1) and w.isQueued(2), "The squad didn't queue with them")
 assert(not w.isQueued(3), "Someone in their first fight was queued")
@@ -649,6 +655,17 @@ w.launch()
 local late = w.drive(7, OUT)
 local stayed = { [home] = home.frame, [pupil] = pupil.frame, [late] = late.frame }
 local riders = { giant, over, mates[1], mates[2] }
+-- The loading screen lists the squad and the other pilots who come. A device may not have their mechs, so the server says
+-- it on each of them, from the moment the screen comes up.
+assert(w.yard:GetAttribute("LiftState") == "Loading")
+w.tick()
+for index = 1, 7 do
+	local goes = index == 1 or index == 2 or index == 4 or index == 5
+	assert(
+		(w.players[index]:GetAttribute("Riding") == true) == goes,
+		`The loading screen can't tell whether player {index} comes`
+	)
+end
 local covered, up = ride(w, riders)
 assert(covered >= 4 and covered < 5, `The loading screen stayed {covered} seconds with everything loaded`)
 assert(up >= 6 and up < 7.5, `The ride up took {up} seconds`)
@@ -676,6 +693,15 @@ for mech, frame in stayed do
 	assert(mech:GetAttribute("InMatch") == nil)
 end
 assert(next(w.docked) == nil, "Someone was sent home from the yard")
+-- The next break starts with nobody on the way.
+w.command("end")
+w.tick()
+w.command("end")
+w.tick(4 * 11)
+assert(w.state:GetAttribute("Phase") == "Break")
+for index = 1, 7 do
+	assert(w.players[index]:GetAttribute("Riding") == nil, `Player {index} still counts as on the way up`)
+end
 
 -- A slow device gets more time, and all lifts still come up together. One that never gets there holds nobody up for long.
 for _, slow in { { 6, 7, 8 }, { 500, 9, 9.6 } } do

@@ -185,6 +185,9 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 	local seating: { [Player]: boolean } = {}
 
 	local function startBreak()
+		for _, player in Players:GetPlayers() do
+			player:SetAttribute("Riding", nil)
+		end
 		table.clear(fighters)
 		table.clear(squadOf)
 		table.clear(launchedWith)
@@ -208,6 +211,8 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			local save = PlayerData.get(player)
 			launchedWith[player] = if save then save.builds[save.selected] else nil
 			mech:SetAttribute("InMatch", true)
+			-- Their mech may not be on another player's device, so the loading screen reads this off the player.
+			player:SetAttribute("Riding", true)
 			MoveGuard.pause(mech)
 			local together = riders[squad]
 			if not together then
@@ -220,6 +225,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		-- Whoever didn't make it sits this match out, away from the floor that drops.
 		local function leaveOut(player: Player)
 			fighters[player], squadOf[player] = nil, nil
+			player:SetAttribute("Riding", nil)
 			guard(`Docking {player.UserId}`, function()
 				Docks.dock(player)
 			end)
@@ -689,6 +695,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 				-- Someone else was in this airlock first, so standing in it or at its door doesn't count.
 				player:SetAttribute("AirlockTaken", if shutOut[player] then true else nil)
 				player:SetAttribute("Squadmates", Squads.mates(player))
+				player:SetAttribute("Coming", Queue.coming(player))
 				local mech = Docks.piloted(player)
 				-- The Power limit doesn't matter while they only try a part in the yard.
 				local isOver = mech and not TryDrive.isOn(player) and isTooStrong(mech, limit)

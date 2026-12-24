@@ -44,7 +44,6 @@ local function line(parent: Instance, row: LevelShow.Row, order: number)
 	local frame = Instance.new("Frame")
 	frame.BackgroundTransparency = 1
 	frame.Size = UDim2.new(1, 0, 0, ART_TALL)
-	frame.AutomaticSize = Enum.AutomaticSize.Y
 	frame.LayoutOrder = order
 	frame.Parent = parent
 	local art = Instance.new("Frame")
@@ -67,19 +66,24 @@ local function line(parent: Instance, row: LevelShow.Row, order: number)
 	end
 	local words = Instance.new("Frame")
 	words.BackgroundTransparency = 1
-	words.Position = UDim2.fromOffset(ART_WIDE + GAP, 0)
-	words.Size = UDim2.new(1, -ART_WIDE - GAP, 0, ART_TALL)
-	words.AutomaticSize = Enum.AutomaticSize.Y
+	words.AnchorPoint = Vector2.new(0, 0.5)
+	words.Position = UDim2.new(0, ART_WIDE + GAP, 0.5, 0)
+	words.Size = UDim2.new(1, -ART_WIDE - GAP, 0, 0)
 	words.Parent = frame
-	Ui.list(words, 0).VerticalAlignment = Enum.VerticalAlignment.Center
+	-- `fitText` makes each label 4 pixels taller than its words, which would push the two apart.
+	Ui.hug(words, Ui.list(words, -4), Enum.AutomaticSize.Y)
+	-- Long words make the line taller than its picture.
+	words:GetPropertyChangedSignal("Size"):Connect(function()
+		frame.Size = UDim2.new(1, 0, 0, math.max(ART_TALL, words.Size.Y.Offset))
+	end)
 	for at, text in { string.upper(row.name), row.detail } do
 		local size = if at == 1 then NAME else DETAIL
 		local label = Ui.label(words, text, size, if at == 1 then Ui.fonts.title else Ui.fonts.body)
 		label.TextSize = Ui.text(size, size)
 		label.TextColor3 = if at == 1 then Ui.colors.bone else Ui.colors.dim
 		label.Size = UDim2.fromScale(1, 0)
-		label.AutomaticSize = Enum.AutomaticSize.Y
 		label.LayoutOrder = at
+		Ui.fitText(label)
 	end
 end
 
@@ -98,10 +102,9 @@ function LevelCard.start()
 	panel.Active = true
 	panel.AnchorPoint = Vector2.new(1, 0)
 	panel.Size = UDim2.fromOffset(WIDTH, 0)
-	panel.AutomaticSize = Enum.AutomaticSize.Y
 	panel.Visible = false
 	Ui.pad(panel, ROOM, ROOM)
-	Ui.list(panel, GAP)
+	Ui.hug(panel, Ui.list(panel, GAP), Enum.AutomaticSize.Y)
 	local playerGui = player:WaitForChild("PlayerGui")
 	gui.Parent = playerGui
 
@@ -123,10 +126,9 @@ function LevelCard.start()
 	local rows = Instance.new("Frame")
 	rows.BackgroundTransparency = 1
 	rows.Size = UDim2.fromScale(1, 0)
-	rows.AutomaticSize = Enum.AutomaticSize.Y
 	rows.LayoutOrder = 2
 	rows.Parent = panel
-	Ui.list(rows, GAP)
+	Ui.hug(rows, Ui.list(rows, GAP), Enum.AutomaticSize.Y)
 	local open = Ui.button(panel, "", 3)
 	open.Size = UDim2.new(1, 0, 0, Ui.tall(BUTTON))
 	open.TextSize = Ui.text(pick(17, 13), pick(17, 13))
