@@ -5,6 +5,7 @@ local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local SpeedLimit = require("../src/server/SpeedLimit")
 local DomeShape = require("../src/server/DomeShape")
+local Arenas = require("../src/shared/Arenas")
 local Boost = require("../src/shared/Boost")
 local Climb = require("../src/shared/Climb")
 local Flight = require("../src/shared/Flight")
@@ -85,10 +86,15 @@ roblox.implementMethod("Model", "GetPivot", function()
 end)
 local Dome = luau.load(fs.readFile("src/server/Dome.luau"), {
 	environment = {
-		require = function()
-			return DomeShape
+		require = function(name: string)
+			return if name == "Arenas" then Arenas else DomeShape
 		end,
-		script = { Parent = {} },
+		script = { Parent = { DomeShape = "DomeShape" } },
+		game = {
+			GetService = function()
+				return { Shared = { Arenas = "Arenas" } }
+			end,
+		},
 		typeof = roblox.typeof or typeof,
 		Instance = roblox.Instance,
 		CFrame = CFrame,

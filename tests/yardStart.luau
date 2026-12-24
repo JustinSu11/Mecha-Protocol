@@ -134,6 +134,7 @@ local function world(count: number, needed: number?)
 		ReplicatedStorage = {
 			Shared = {
 				Achievements = require("../src/shared/Achievements"),
+				Arenas = require("../src/shared/Arenas"),
 				Brackets = require("../src/shared/Brackets"),
 				BuildRules = {},
 				DockPlan = require("../src/shared/DockPlan"),
