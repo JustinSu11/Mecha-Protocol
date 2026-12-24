@@ -118,12 +118,16 @@ function AbilityDials.start()
 				local now = workspace:GetServerTimeNow()
 				local wait = Ability.left(untilTime, now)
 				local done = if wait == 0 or not untilTime then 1 else 1 - (untilTime - now) / found.wait
-				ability.show(
-					if wait == 0 then string.upper(Ability.LABELS[found.name]) else tostring(wait),
-					done,
-					if wait == 0 then Ui.colors.bone else Ui.colors.rust,
-					if onPad then KeyNames.pad(ABILITY_PAD) else ABILITY_KEY
-				)
+				local text = if wait == 0 then string.upper(Ability.LABELS[found.name]) else tostring(wait)
+				local color = if wait == 0 then Ui.colors.bone else Ui.colors.rust
+				-- A cloak that is on counts down what is left of it instead.
+				if found.name == "Cloak" and found.lasts and mech:GetAttribute("CloakSeen") ~= nil then
+					local energy = mech:GetAttribute("EnergyLeft")
+					local seconds, part =
+						Ability.cloakLeft(if typeof(energy) == "number" then energy else 0, found.lasts)
+					text, done, color = tostring(seconds), part, Ui.colors.good
+				end
+				ability.show(text, done, color, if onPad then KeyNames.pad(ABILITY_PAD) else ABILITY_KEY)
 			end
 
 			local isRepairing = mech:GetAttribute("Repairing") == true

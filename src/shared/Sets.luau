@@ -76,7 +76,7 @@ Sets.list = {
 		-- Slow indigo flames and smoke with amber sparks blinking in it.
 		name = "Night Raid",
 		grade = 7,
-		kinds = { "Blink", "Emp", "SkateLeg", "ReverseLeg", "Seeker", "HoverStabilizer", "Blade" },
+		kinds = { "Blink", "Emp", "SkateLeg", "ReverseLeg", "Seeker", "HoverStabilizer", "Blade", "Cloak" },
 		color = { 90, 92, 255 },
 		spark = { 255, 192, 64 },
 		body = { puff = "Fire", rate = 8, lasts = 1.3, from = 4.5, to = 1, rise = 7, fall = 0, shine = 0.5, clear = 0.4 },
@@ -143,7 +143,7 @@ Sets.list = {
 		-- Cold blue flames that barely rise, over white fog that sinks, with snow.
 		name = "Glacier",
 		grade = 8,
-		kinds = { "Track", "RamPlate", "SkateLeg", "Blink", "Seeker" },
+		kinds = { "Track", "RamPlate", "SkateLeg", "Blink", "Seeker", "Cloak" },
 		color = { 110, 165, 235 },
 		spark = { 255, 255, 255 },
 		body = { puff = "Fire", rate = 7, lasts = 1.8, from = 4.5, to = 2, rise = 2, fall = 0, shine = 0.4, clear = 0.45 },
@@ -188,7 +188,7 @@ Sets.list = {
 		-- Pink and yellow fire twisting like a tornado.
 		name = "Firestorm",
 		grade = 9,
-		kinds = { "MachineGun", "Launcher", "RepairBeam", "Emp", "Flak", "Thruster", "Wheel" },
+		kinds = { "MachineGun", "Launcher", "RepairBeam", "Emp", "Flak", "Thruster", "Wheel", "Cloak" },
 		color = { 255, 70, 120 },
 		spark = { 255, 230, 80 },
 		body = { puff = "Fire", rate = 18, lasts = 0.7, from = 5, to = 2, rise = 26, fall = 0, shine = 0.9, clear = 0.3, spin = 420 },
@@ -254,7 +254,7 @@ Sets.list = {
 		-- Tall ghost-green flames with a dark trail.
 		name = "Reaper",
 		grade = 10,
-		kinds = { "Blade", "Seeker", "SpiderLeg", "Missile", "ArchSpiderLeg" },
+		kinds = { "Blade", "Seeker", "SpiderLeg", "Missile", "ArchSpiderLeg", "Cloak" },
 		color = { 70, 230, 120 },
 		spark = { 210, 255, 215 },
 		body = { puff = "Fire", rate = 15, lasts = 1.5, from = 5.5, to = 1, rise = 13, fall = 0, shine = 0.6, clear = 0.4, tall = 1 },
@@ -287,7 +287,7 @@ Sets.list = {
 		-- Golden rays that swell and shrink.
 		name = "Sunrise",
 		grade = 11,
-		kinds = { "Launcher", "Wheel", "Mortar", "Flak", "ArchSpiderLeg" },
+		kinds = { "Launcher", "Wheel", "Mortar", "Flak", "ArchSpiderLeg", "Cloak" },
 		color = { 255, 200, 0 },
 		spark = { 255, 245, 180 },
 		body = { puff = "Fire", rate = 18, lasts = 1.4, from = 8, to = 5, rise = 5, fall = 0, shine = 1, clear = 0.5 },
@@ -367,7 +367,7 @@ Sets.list = {
 		-- Magenta and cyan copies that glitch in and out.
 		name = "Forbidden Knowledge",
 		grade = 12,
-		kinds = { "Blade", "Blink", "SkateLeg", "Shield", "Leg" },
+		kinds = { "Blade", "Blink", "SkateLeg", "Shield", "Leg", "Cloak" },
 		color = { 255, 70, 230 },
 		spark = { 120, 255, 230 },
 		body = { puff = "Fire", rate = 40, lasts = 0.4, from = 7, to = 7, rise = 0, fall = 0, shine = 0.9, clear = 0.4 },

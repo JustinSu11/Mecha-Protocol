@@ -61,8 +61,9 @@ export type Gun = {
 	carries: number?,
 }
 -- What a part does when its pilot presses the ability key. `wait` is the seconds until it works again, and `far` how
--- many studs it reaches: the jump of a blink, or the radius of an EMP. `lasts` is how long an EMP jams weapons.
-export type Ability = { name: "Blink" | "Emp", wait: number, far: number, lasts: number? }
+-- many studs it reaches: the jump of a blink, or the radius of an EMP. `lasts` is how long an EMP jams weapons. A cloak
+-- hides its mech for `lasts` seconds with full weapon energy, and `far` is from how close others see it shimmer.
+export type Ability = { name: "Blink" | "Emp" | "Cloak", wait: number, far: number, lasts: number? }
 -- How a leg with wheels in its foot moves while it skates. The numbers mean the same as the ones it has for walking.
 export type Skate = { speed: number, hold: number, climb: number }
 export type Part = {
@@ -707,6 +708,19 @@ local list: { [string]: Part } = {
 		mount = "Bottom",
 		snaps = {},
 	},
+	JunkCloak = {
+		name = "Shower Curtain",
+		kind = "Utility",
+		grade = 1,
+		power = 110,
+		health = 180,
+		weight = 20,
+		size = { 14, 14, 14 },
+		-- How long and how soon again are from Robocraft's Ghost, in its last version.
+		ability = { name = "Cloak", wait = 10, far = 200, lasts = 15.5 },
+		mount = "Bottom",
+		snaps = {},
+	},
 	JunkThruster = {
 		name = "Water Heater",
 		kind = "Utility",
@@ -782,11 +796,14 @@ local function improve(junk: Part, grade: number, name: string, style: Styles.St
 	part.hold = sets.hold or junk.hold
 	part.steady = sets.steady or junk.steady
 	if junk.ability then
-		-- A higher grade reaches further. How often it works and how long it lasts only change with the style.
+		-- A higher grade reaches further, or hides the mech for longer. Everything else only changes with the style.
 		local ability = table.clone(junk.ability)
-		ability.far = math.round(ability.far * strength * (times.far or 1))
+		local isCloak = ability.name == "Cloak"
+		ability.far = math.round(ability.far * (if isCloak then 1 else strength) * (times.far or 1))
 		ability.wait *= times.wait or 1
-		ability.lasts = if ability.lasts then ability.lasts * (times.lasts or 1) else nil
+		ability.lasts = if ability.lasts
+			then ability.lasts * (if isCloak then strength else 1) * (times.lasts or 1)
+			else nil
 		part.ability = ability
 	end
 	if junk.gun then

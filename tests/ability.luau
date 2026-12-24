@@ -8,6 +8,31 @@ local blink, emp = Parts.list.JunkBlink.ability, Parts.list.JunkEmp.ability
 assert(blink and blink.name == "Blink" and blink.far == 150 and blink.wait == 12 and not blink.lasts)
 assert(emp and emp.name == "Emp" and emp.far == 200 and emp.wait == 25 and emp.lasts == 3)
 -- An EMP is ready far less often than it jams, so a mech can't keep another one silent.
+-- A cloak hides for 15.5 s with full energy at grade 1 and 5% longer each grade, times the style, as in Robocraft. It
+-- works again 10 s after it ends, and others see it shimmer within 200 studs, 100 with the style "Deep cloak".
+local cloak = Parts.list.JunkCloak.ability
+assert(cloak and cloak.name == "Cloak" and cloak.lasts == 15.5 and cloak.wait == 10 and cloak.far == 200)
+assert(Ability.LABELS.Cloak == "Cloak" and Ability.of({ "JunkFrame", "JunkCloak" }) == cloak)
+for id, expected in
+	{
+		SalvageCloak = { lasts = 15.5 * 1.05 * 1.3, wait = 15, far = 200 },
+		StreetCloak = { lasts = 15.5 * 1.1 * 0.8, wait = 6, far = 200 },
+		RiotCloak = { lasts = 15.5 * 1.15, wait = 10, far = 100 },
+		ForbiddenCloak = { lasts = 15.5 * 1.55, wait = 10, far = 200 },
+	}
+do
+	local has = Parts.list[id].ability
+	assert(has and has.lasts and math.abs(has.lasts - expected.lasts) < 1e-9, `{id} lasts {has and has.lasts}`)
+	assert(has.wait == expected.wait and has.far == expected.far, `{id} waits {has.wait}, seen {has.far}`)
+end
+-- What the HUD counts down: the energy left divided by what the cloak takes a second, and the share of the pool left.
+for _, case in
+	{ { 100, 15.5, 16, 1 }, { 50, 15.5, 8, 0.5 }, { 100 - 100 / 15.5 * 3.5, 15.5, 12, 12 / 15.5 }, { 0, 20, 0, 0 } }
+do
+	local seconds, share = Ability.cloakLeft(case[1], case[2])
+	assert(seconds == case[3] and math.abs(share - case[4]) < 1e-9, `{case[1]} energy shows {seconds} s, {share}`)
+end
+
 for id, part in Parts.list do
 	local ability = part.ability
 	assert(not ability or ability.name ~= "Emp" or (ability.lasts or 0) * 4 < ability.wait, `{id} jams too often`)
@@ -41,6 +66,8 @@ local RULE = "A mech can only carry one ability part"
 assert(not string.find(with({ "JunkBlink" }), RULE, 1, true), with({ "JunkBlink" }))
 assert(string.find(with({ "JunkBlink", "JunkEmp" }), RULE, 1, true), "Blink and EMP on one mech")
 assert(string.find(with({ "JunkBlink", "JunkBlink" }), RULE, 1, true), "Two blinks on one mech")
+assert(not string.find(with({ "JunkCloak" }), RULE, 1, true), with({ "JunkCloak" }))
+assert(string.find(with({ "JunkBlink", "JunkCloak" }), RULE, 1, true), "Blink and cloak on one mech")
 -- The builder says so in its Parts check, so its five checks still agree with the rules.
 local BuildSummary = require("../src/shared/BuildSummary")
 local doubled = table.clone(StarterKit.build)

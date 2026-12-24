@@ -72,7 +72,8 @@ function ClearAim.start()
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
 	RunService.PreRender:Connect(function()
 		local mech = mechs:FindFirstChild(own)
-		local isCloaked = mech ~= nil and mech:GetAttribute("Cloaked") == true
+		-- Also while a cloak is still fading out, which sets every part until it is done.
+		local isCloaked = mech ~= nil and (mech:GetAttribute("Cloaked") == true or Cloaks.isFading(mech))
 		if mech and mech:IsA("Model") and not isCloaked and mech:GetAttribute("Armed") == true then
 			fadeInTheWay(mech)
 		end

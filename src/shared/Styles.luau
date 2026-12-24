@@ -466,6 +466,30 @@ local list: { [string]: Set } = {
 			},
 		},
 	},
+	Cloak = {
+		order = "ABCDDACBCBDA",
+		styles = {
+			{ name = "Cloak" },
+			{
+				name = "Long cloak",
+				gains = "Hides the mech for 30% longer",
+				pays = "Takes 50% longer to work again",
+				times = { lasts = 1.3, wait = 1.5 },
+			},
+			{
+				name = "Quick cloak",
+				gains = "Works again 40% sooner",
+				pays = "Hides the mech for 20% less time",
+				times = { wait = 0.6, lasts = 0.8 },
+			},
+			{
+				name = "Deep cloak",
+				gains = "Shimmers only within half the distance",
+				pays = "50% heavier",
+				times = { far = 0.5, weight = 1.5 },
+			},
+		},
+	},
 	MachineGun = {
 		order = "ADCBBCDAABDC",
 		styles = {

@@ -81,7 +81,7 @@ for id, look in RailFx.looks do
 end
 -- With a shared limit, four jammed mechs each went dark for up to 1.25 seconds.
 assert(not Vfx.effects.Jammed.often, "Every jammed mech shows its arcs, however many there are")
-assert(count == 13, "An effect was added or removed: update this test and docs/DESIGN.md")
+assert(count == 15, "An effect was added or removed: update this test and docs/DESIGN.md")
 
 -- Every gun in the game gets an effect that fits what it does.
 local function ring(name: string): Vfx.Layer
@@ -119,6 +119,19 @@ for _, layer in Vfx.effects.BlinkOut.layers do
 		assert(layer.halo and apart(layer.halo, layer.color) > 100, "The line of a blink has no violet glow around it")
 	end
 end
+
+-- A cloak going on gives the mech away for no longer than half a second: a skin that closes in, with nothing on the
+-- ground. Going off it opens outward, and is brighter.
+local on, off = Vfx.effects.CloakOn, Vfx.effects.CloakOff
+assert(Vfx.length(on) <= 0.5 + 1e-9, "A cloak that goes on shows too long")
+for _, each in { { on, false }, { off, true } } do
+	local skin = each[1].layers[2]
+	assert(skin.layer == 2 and skin.look == "ForceField" and (skin.to > skin.from) == each[2], "The skin goes wrong")
+	for _, layer in each[1].layers do
+		assert(layer.kind ~= "Ring", "A ring on the ground shows where a cloaking mech stands")
+	end
+end
+assert(off.layers[1].to > on.layers[1].from and off.layers[1].to > on.layers[1].to, "Going off isn't brighter")
 
 local guns = 0
 for id, part in Parts.list do

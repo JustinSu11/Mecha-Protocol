@@ -80,6 +80,10 @@ local function seek(mech: Model, from: Vector3, path: Vector3, degrees: number, 
 	local best = -1
 	local bestHit: RaycastResult? = nil
 	for _, other in MechHealth.enemiesOf(mech) do
+		-- It can't lock what nobody can see.
+		if other:GetAttribute("Cloaked") == true then
+			continue
+		end
 		local to = other:GetBoundingBox().Position - from
 		local straightness = to.Unit:Dot(path.Unit)
 		if to.Magnitude <= path.Magnitude and straightness > best and Aim.within(straightness, degrees) then
@@ -510,7 +514,14 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 				end
 			elseif gun.fly then
 				local other = hit and hit.Instance.Parent
-				if hit and other and other:IsA("Model") and table.find(MechHealth.enemiesOf(mech), other) then
+				-- Aimed right at it or not, nothing locks a cloaked mech.
+				if
+					hit
+					and other
+					and other:IsA("Model")
+					and other:GetAttribute("Cloaked") ~= true
+					and table.find(MechHealth.enemiesOf(mech), other)
+				then
 					chases = hit.Instance
 				end
 				local flight = Homing.launch(muzzle, to, path.Magnitude, gun.fly, chases)

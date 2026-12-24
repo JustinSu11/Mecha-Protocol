@@ -34,6 +34,9 @@ local function fire(away: any, velocity: any, each: ((number, any) -> ())?): (an
 	function mech.IsA()
 		return true
 	end
+	function mech.GetAttribute(self: any, name: string)
+		return if name == "Cloaked" then self.cloaked else nil
+	end
 	local block: any = { Position = away, Parent = mech, GetAttribute = function() end }
 	local flight = Homing.launch(Vector3.zero, away, range, speed, block)
 	local time = 0
@@ -87,6 +90,21 @@ hit = fire(Vector3.new(800, 0, 0), Vector3.new(0, 0, 90), function()
 end)
 assert(hit == nil, "It chases a mech that is gone")
 
+-- A mech that cloaks is lost: the missile flies on straight, also when the mech can be seen again a moment later.
+for _, seenAgain in { math.huge, 0.5 } do
+	local ended: any = nil
+	hit = fire(Vector3.new(800, 0, 0), Vector3.new(0, 0, 90), function(time, block)
+		mech.cloaked = time < seenAgain
+		ended = block
+	end)
+	assert(hit == nil and ended, `A missile followed a cloaked mech, seen again after {seenAgain} s`)
+end
+-- One that cloaked right before it was hit is still hit by what flies at where it is.
+hit = fire(Vector3.new(400, 0, 0), Vector3.zero, function()
+	mech.cloaked = true
+end)
+assert(hit and hit.mech, "A cloak stops a missile that was already on its way there")
+
 -- It never turns faster than it may, also when the target is right behind it.
 for _, to in { Vector3.zAxis, -Vector3.xAxis, Vector3.new(-1, 0.01, 0), Vector3.yAxis } do
 	local turned = Homing.turn(Vector3.xAxis, to, 10)
@@ -114,4 +132,4 @@ for step = 0, 240 do
 	assert(before == nil or (shown - before).Magnitude < 0.5, "A missile jumps")
 	before = shown
 end
-print("ok: missiles catch moving mechs, and cover, a blink or a long run shakes them off")
+print("ok: missiles catch moving mechs, and cover, a blink, a cloak or a long run shakes them off")

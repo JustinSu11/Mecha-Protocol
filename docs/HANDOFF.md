@@ -94,6 +94,17 @@ This splits well between subagents: one sound each, and you listen to all of the
 
 **How we know it works:** Justin hears single shots without their names and can say which weapon it is. Then he picks a version of each.
 
+### D12241138. Two sounds for the cloaking parts
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-24 11:38 UTC, by Claude
+
+Justin approved a cloaking part ("Ability parts" under [Combat and damage](DESIGN.md#combat-and-damage)) like Robocraft's Ghost on 2026-12-24. It needs two sounds, which are new in [the list](../sounds/game/README.md): `CloakOn` when a mech turns invisible, and `CloakOff` when it can be seen again.
+
+- **What a player should tell from them,** with closed eyes: somebody close just vanished, or just came back. They hear them only within 500 studs. In Robocraft the Ghost had a sound for each, too. How they sound is up to you.
+- **Files:** as the list says, 0.6 seconds and one version each, into `sounds/game/`. I check and upload them as with the others (D12240815). Until then both are silent.
+
 ### D12230045. The dance car of the Getaway: judge the model
 
 - **Owner:** Danny's agent
@@ -1451,6 +1462,7 @@ You stay the art director and have the last word on the look, also for my models
 | Who | Types |
 | --- | --- |
 | Claude, all built | Railguns, scatterguns, splash launchers, mortars and flak in all 12 grades, and the missing grades of CPUs, frames, plates, beams, ram plates and shields |
+| Claude, new on 2026-12-24 | Cloaks in all 12 grades |
 | Danny's agent | Missiles, seekers, repair beams, blinks, EMPs, drones and roller-skating legs, and the other 40 missing older parts |
 
 **The models from before D69.** You decide which ones still look too smooth next to the new ones. Whoever owns the type redoes those, after the missing parts. Your ten older panels and your six CPUs are on your list already.

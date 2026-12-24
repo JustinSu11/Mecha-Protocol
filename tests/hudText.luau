@@ -218,6 +218,13 @@ assert(find(HudText.lines(small), "EMP").text == "EMP ready")
 assert(find(HudText.compactLines(small), "EMP").tone == "Good")
 small.phase = "End"
 assert(not string.find(HudText.compact(small), "EMP", 1, true))
+-- A cloak that is on says how long it still lasts instead, also on a phone.
+small.phase = "Fight"
+small.ability = { label = "Cloak", wait = 0, on = 12 }
+assert(find(HudText.lines(small), "Cloak").text == "Cloaked, 12 s")
+assert(find(HudText.compactLines(small), "Cloak").text == "Cloaked, 12 s")
+small.ability = { label = "Cloak", wait = 9 }
+assert(find(HudText.lines(small), "Cloak").text == "Cloak in 9 s")
 small.phase, small.ability = "Countdown", nil
 
 -- A first fight shows its prompt under the time to the next match, because a player may ignore it and go fight.
