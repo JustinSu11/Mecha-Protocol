@@ -606,7 +606,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		end
 
 		published:SetAttribute("Phase", clock.phase)
-		published:SetAttribute("TimeLeft", math.ceil(clock.timeLeft))
+		published:SetAttribute("TimeLeft", math.ceil(ArenaLaunch.timeLeft() or clock.timeLeft))
 		published:SetAttribute("Ready", shown)
 		published:SetAttribute("Needed", needed)
 		published:SetAttribute("Alive", alive)

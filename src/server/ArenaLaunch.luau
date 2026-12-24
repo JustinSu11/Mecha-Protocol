@@ -11,6 +11,8 @@ local SpawnPlan = require(script.Parent.SpawnPlan)
 
 -- How high above the platform a mech's pivot can be while it stands on it, in studs. A bigger mech's can be higher.
 local HIGHEST = 147
+-- Seconds the floor over a lift takes to slide open.
+local OPEN = 1.5
 -- Seconds the last part of the ride takes, up into the arena. The arrivals in src/client/LookShows.luau end within it.
 local RISE = 4.5
 -- Seconds the doors of the airlocks take to shut, and the platforms to go down.
@@ -41,6 +43,8 @@ local lifts: { Lifts.Lift } = {}
 -- Where a lift can come up in the arena as it is now, or nothing while the search still runs.
 local sites: { CFrame }? = nil
 local surveys = 0
+-- Seconds until the lifts are up, once a loading screen has gone away.
+local ride = 0
 
 local function group(parent: Instance, name: string): Model
 	local item = parent:FindFirstChild(name)
@@ -138,6 +142,12 @@ function Launch.isRunning(yard: Model): boolean
 	return state == "Loading" or state == "Launching"
 end
 
+-- Seconds until the lifts are up. Nothing while a loading screen covers the way to them, because nobody knows then how long the
+-- slowest device takes, and nothing in a hangar whose platforms go down, where the ride always takes as long as the match clock says.
+function Launch.timeLeft(): number?
+	return if ride > 0 then ride else nil
+end
+
 -- Called only in an empty arena, after the previous roster has been returned.
 function Launch.reset(yard: Model)
 	assert(not Launch.isRunning(yard), "Launch in progress")
@@ -200,7 +210,9 @@ local function travel(trips: { Trip }, seconds: number, move: (Trip, number) -> 
 	-- One clock and one final update for the whole roster, even on slow frames.
 	local elapsed = 0
 	repeat
-		elapsed += RunService.Heartbeat:Wait()
+		local passed = RunService.Heartbeat:Wait()
+		elapsed += passed
+		ride = math.max(ride - passed, 0)
 		local t = math.min(1, elapsed / seconds)
 		local amount = t * t * (3 - 2 * t)
 		for _, trip in trips do
@@ -326,6 +338,7 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 			while waited < LOAD_LEAST or (loading > 0 and waited < LOAD_MOST) do
 				waited += task.wait()
 			end
+			ride = OPEN + RISE
 			yard:SetAttribute("LiftState", "Launching")
 		else
 			travel(trips, SHUT, function(trip, t)
@@ -343,7 +356,7 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 				carry(trip, home(trip.platform) - down)
 			end
 		end
-		travel(trips, 1.5, function(trip, t)
+		travel(trips, OPEN, function(trip, t)
 			trip.hatch.CFrame = home(trip.hatch) * CFrame.new((trip.hatch.Size.X + 6) * t, -5 * math.min(1, t * 5), 0)
 		end)
 		for _, trip in trips do
@@ -377,6 +390,7 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 			end
 		end
 	end
+	ride = 0
 	if not ok then
 		yard:SetAttribute("LiftState", "Aborted")
 		Launch.reset(yard)
