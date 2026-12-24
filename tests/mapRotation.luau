@@ -1,42 +1,14 @@
 --!strict
--- The game rotates through the arena maps: a different one after every match, all of them before any comes back.
-local Maps = require("../src/shared/Maps")
+-- The game rotates through as many arena maps as Robocraft had, 8, and each match gets the one its players haven't been
+-- on for the longest time.
 local MapRotation = require("../src/server/MapRotation")
+local Maps = require("../src/shared/Maps")
 
-local function dice(seed: number): MapRotation.Roll
+local function dice(seed: number): (number) -> number
 	local random = seed
 	return function(count: number): number
 		random = (random * 48271) % 2147483647
 		return random % count + 1
-	end
-end
-
-local function set(ids: { string }): { [string]: boolean }
-	local found: { [string]: boolean } = {}
-	for _, id in ids do
-		assert(not found[id], `{id} came twice in one round`)
-		found[id] = true
-	end
-	return found
-end
-
--- Draws `count` maps, and checks that `peek` told each of them.
-local function play(state: MapRotation.State, ids: { string }, count: number): { string }
-	local played: { string } = {}
-	for _ = 1, count do
-		local told = MapRotation.peek(state, ids)
-		assert(MapRotation.peek(state, ids) == told, "Looking twice changed the next map")
-		local map = MapRotation.next(state, ids)
-		assert(map == told, `Peek told {told}, but {map} came`)
-		assert(table.find(ids, map), `{map} is not a map`)
-		table.insert(played, map)
-	end
-	return played
-end
-
-local function noRepeat(played: { string })
-	for at = 2, #played do
-		assert(played[at] ~= played[at - 1], `{played[at]} twice in a row`)
 	end
 end
 
@@ -53,188 +25,97 @@ local season1 = {
 }
 local ids = Maps.inSeason(1)
 assert(#ids == 8, `Season 1 has {#ids} maps`)
-local names: { [string]: boolean } = {}
 for id, name in season1 do
 	assert(table.find(ids, id), `{id} is missing`)
-	assert(Maps.name(id) == name, `{id} is called {Maps.name(id)}`)
-	assert(not names[name])
-	names[name] = true
+	local map = Maps.get(id)
+	assert(map and map.name == name, `{id} has another name`)
 end
-assert(Maps.name("Nowhere") == nil)
--- A new season adds 1 to 3 maps and takes none away, and no two maps share a name.
-local last = #ids
-for season = 2, 10 do
-	local more = Maps.inSeason(season)
-	assert(#more >= last and #more <= last + 3)
-	for _, id in ids do
-		assert(table.find(more, id))
-	end
-	last = #more
+assert(Maps.get("Nowhere") == nil)
+
+-- A new season adds 1 to 3 maps and takes none away.
+local seasons: { [number]: number } = {}
+for _, map in Maps.list do
+	seasons[map.season] = (seasons[map.season] or 0) + 1
 end
-local every: { [string]: boolean } = {}
-for _, id in Maps.inSeason(math.huge) do
-	local name = Maps.name(id)
-	assert(name and name ~= "" and not every[name], `{id} has no name of its own`)
-	every[name] = true
+for season, count in seasons do
+	assert(season == 1 or count <= 3, `Season {season} adds {count} maps`)
 end
 
--- Every round shows all 8 once, over 1,000 matches and many seeds, and never one twice in a row.
-for seed = 1, 300 do
-	local played = play(MapRotation.new(ids, dice(seed)), ids, 1000)
-	noRepeat(played)
-	for start = 1, #played, 8 do
-		set(table.move(played, start, start + 7, 1, {}))
+-- No two maps share an id, a name or a place.
+local taken: { [string | number]: boolean } = {}
+for _, map in Maps.list do
+	for _, value in { map.id :: string | number, map.name, map.place } do
+		assert(value == 0 or not taken[value], `{value} is there twice`)
+		taken[value] = true
 	end
 end
 
--- A server starts on a random map.
+-- Plays `count` matches with the same players, who remember their last `remember` maps.
+local function play(
+	maps: { string },
+	histories: { { string } },
+	count: number,
+	remember: number,
+	seed: number
+): { string }
+	local roll = dice(seed)
+	local played: { string } = {}
+	for _ = 1, count do
+		local map = MapRotation.forMatch(maps, histories, roll)
+		assert(table.find(maps, map), `{map} is not a map`)
+		table.insert(played, map)
+		for _, history in histories do
+			table.insert(history, map)
+			if #history > remember then
+				table.remove(history, 1)
+			end
+		end
+	end
+	return played
+end
+
+-- A player who is alone, or a squad that stays together, gets all 8 before one comes back.
+for seed = 1, 200 do
+	for _, players in { 1, 3 } do
+		local histories: { { string } } = {}
+		for index = 1, players do
+			histories[index] = {}
+		end
+		local played = play(ids, histories, 80, 7, seed)
+		for at = 1, #played do
+			for before = math.max(1, at - 7), at - 1 do
+				assert(played[at] ~= played[before], `{played[at]} came back after {at - before} matches`)
+			end
+		end
+	end
+end
+
+-- Nobody has to start on the same map.
 local firsts: { [string]: boolean } = {}
 for seed = 1, 300 do
-	firsts[MapRotation.next(MapRotation.new(ids, dice(seed * 7919)), ids)] = true
+	firsts[MapRotation.forMatch(ids, { {} }, dice(seed * 7919))] = true
 end
 for _, id in ids do
-	assert(firsts[id], `No server started on {id}`)
+	assert(firsts[id], `Nobody started on {id}`)
 end
--- Unless it is told which one to start on. The round still has every map once.
+
+-- Players who were on different maps get one that is new to all of them, as long as there is one.
+local others = { { "Mechyard", "DryDock", "Glacier" }, { "Caldera", "Crevasse" }, { "WatchHill", "SlagWorks" } }
 for seed = 1, 50 do
-	local played = play(MapRotation.new(ids, dice(seed), "Caldera"), ids, 8)
-	assert(played[1] == "Caldera")
-	set(played)
+	assert(MapRotation.forMatch(ids, others, dice(seed)) == "Fairground")
+end
+-- And else never the one that most of them have just come from.
+local tired = { { "Mechyard", "DryDock" }, { "Mechyard", "DryDock" }, { "DryDock", "Mechyard" } }
+for seed = 1, 50 do
+	assert(MapRotation.forMatch({ "Mechyard", "DryDock" }, tired, dice(seed)) == "Mechyard")
 end
 
--- A season adds 3 maps in the middle of a round: they are part of this round.
-local more = table.clone(ids)
-for _, id in { "NewA", "NewB", "NewC" } do
-	table.insert(more, id)
-end
-local places: { [number]: boolean } = {}
-for seed = 1, 300 do
-	for before = 1, 7 do
-		local state = MapRotation.new(ids, dice(seed))
-		local played = play(state, ids, before)
-		-- What was looked at before the maps were added still comes.
-		local told = MapRotation.peek(state, ids)
-		assert(MapRotation.peek(state, more) == told)
-		local rest = play(state, more, 11 - before)
-		assert(rest[1] == told)
-		for at, map in rest do
-			table.insert(played, map)
-			if map == "NewA" then
-				places[before + at] = true
-			end
-		end
-		assert(#played == 11)
-		set(played)
-		local later = play(state, more, 22)
-		set(table.move(later, 1, 11, 1, {}))
-		set(table.move(later, 12, 22, 1, {}))
-		table.insert(later, 1, played[11])
-		noRepeat(later)
-	end
-end
-for at = 3, 11 do
-	assert(places[at], `A new map never came as number {at} of the round`)
-end
+-- A new map of the next season comes up at once for players who know all the others.
+local known = table.clone(ids)
+table.insert(ids, "NewOne")
+assert(MapRotation.forMatch(ids, { known }, dice(5)) == "NewOne")
 
--- A map that is removed drops out, also when it was the next one.
-for seed = 1, 300 do
-	local state = MapRotation.new(ids, dice(seed))
-	local played = play(state, ids, seed % 8)
-	local gone = MapRotation.peek(state, ids)
-	local fewer = table.clone(ids)
-	table.remove(fewer, table.find(fewer, gone) :: number)
-	local rest = play(state, fewer, 7 - #played)
-	for _, map in rest do
-		table.insert(played, map)
-	end
-	set(played)
-	assert(not table.find(played, gone))
-	local later = play(state, fewer, 70)
-	for start = 1, 70, 7 do
-		set(table.move(later, start, start + 6, 1, {}))
-	end
-	noRepeat(later)
-end
+-- One map is enough, and a map that is gone from the game doesn't come back.
+assert(MapRotation.forMatch({ "Mechyard" }, { { "Mechyard" }, { "OldOne" } }, dice(3)) == "Mechyard")
 
--- Any change of the maps, down to two of them, never shows one twice in a row, and peek still holds.
-for seed = 1, 500 do
-	local roll = dice(seed)
-	local state = MapRotation.new(ids, roll)
-	local played: { string } = {}
-	for _ = 1, 100 do
-		local now: { string } = {}
-		for _, id in ids do
-			if roll(2) == 1 then
-				table.insert(now, id)
-			end
-		end
-		if #now < 2 then
-			now = { "Mechyard", "DryDock" }
-		end
-		table.insert(played, play(state, now, 1)[1])
-	end
-	noRepeat(played)
-end
-
--- One map is played again and again. None is an error that says why.
-local one = { "Mechyard" }
-for _, map in play(MapRotation.new(one, dice(1)), one, 5) do
-	assert(map == "Mechyard")
-end
-local shrunk = MapRotation.new(ids, dice(1))
-play(shrunk, ids, 3)
-play(shrunk, one, 3)
-for _, broken in
-	{
-		function()
-			MapRotation.new({}, dice(1))
-		end,
-		function()
-			MapRotation.next(shrunk, {})
-		end,
-		function()
-			MapRotation.peek(shrunk, {})
-		end,
-	}
-do
-	local ok, message = pcall(broken)
-	assert(not ok and string.find(tostring(message), "no map to play"), tostring(message))
-end
-
--- A map whose ground isn't ready is passed over, and comes as soon as it is. Until then the others take turns, and the
--- same one never twice in a row.
-for seed = 1, 300 do
-	local state = MapRotation.new(ids, dice(seed))
-	local late = MapRotation.peek(state, ids)
-	local ready: { [string]: boolean } = {}
-	for _, id in ids do
-		ready[id] = id ~= late
-	end
-	local function isReady(id: string): boolean
-		return ready[id]
-	end
-	local played: { string } = {}
-	for _ = 1, 20 do
-		local map = MapRotation.take(state, ids, isReady)
-		assert(map and map ~= late, `{map} came`)
-		table.insert(played, map)
-		assert(MapRotation.peek(state, ids) == late, "The passed over map lost its place")
-	end
-	noRepeat(played)
-	-- The first 7 are all the others.
-	set(table.move(played, 1, 7, 1, {}))
-	ready[late] = true
-	assert(MapRotation.take(state, ids, isReady) == late)
-end
--- With one ready map, it is taken once, and then there is nothing to switch to.
-local alone = MapRotation.new(ids, dice(1), "Mechyard")
-local function onlyDock(id: string): boolean
-	return id == "DryDock"
-end
-assert(MapRotation.take(alone, ids, onlyDock) == "DryDock")
-for _ = 1, 5 do
-	assert(MapRotation.take(alone, ids, onlyDock) == nil)
-	assert(MapRotation.peek(alone, ids) == "Mechyard")
-end
-
-print("ok: map rotation, every map once a round, never twice in a row, new and removed maps, peek")
+print("ok: map rotation, all 8 maps before one comes back")

@@ -7,7 +7,6 @@ local TweenService = game:GetService("TweenService")
 local Arenas = require(ReplicatedStorage.Shared.Arenas)
 local Skies = require(ReplicatedStorage.Shared.Skies)
 local Ground = require(script.Parent.ArenaGround)
-local ArenaMaps = require(script.Parent.ArenaMaps)
 local Plan = require(script.Parent.ArenaPlan)
 local Launch = require(script.Parent.ArenaLaunch)
 
@@ -148,16 +147,15 @@ function Rotation.prepareBreak(yard: Model)
 	assert(typeof(sky) == "string", "Missing current sky name")
 	local slotSize = yard:GetAttribute("SlotSize")
 	assert(typeof(slotSize) == "number", "Missing SoloYard.SlotSize")
-	-- Check every template first, so a broken one can't remove the playable map. Which of them come is only known once
-	-- the map has changed, so this is all of them.
-	local available = names(modules)
-	assert(#available >= 2, "The yard needs multiple modules")
-	local templates: { [string]: Model } = {}
-	for _, name in available do
-		local template = child(modules, name)
-		assert(template:IsA("Model") and template.PrimaryPart, `Missing module pivot for {name}`)
-		assert(#child(template, "ScrapSpots"):GetChildren() > 0, `Missing Scrap spots in {name}`)
-		templates[name] = template
+	local places = slotPlaces(yard, arena, slotSize)
+	local plan = Plan.nextLayout(names(modules), Skies.names(), previous, sky, slotSize, places)
+	-- Check every template first, so a broken one can't remove the playable map.
+	local templates: { Model } = {}
+	for index, choice in plan.slots do
+		local template = child(modules, choice.module)
+		assert(template:IsA("Model") and template.PrimaryPart, `Missing module pivot for {choice.module}`)
+		assert(#child(template, "ScrapSpots"):GetChildren() > 0, `Missing Scrap spots in {choice.module}`)
+		templates[index] = template
 	end
 	Launch.reset(yard)
 	local clear: { [BasePart]: number } = {}
@@ -167,21 +165,17 @@ function Rotation.prepareBreak(yard: Model)
 	end
 	yard:SetAttribute("Frosted", true)
 	task.wait(FROST_TIME)
+	applySky(Skies.list[plan.sky])
+	current:SetAttribute("Sky", plan.sky)
 	for _, slot in old do
 		RunService.Heartbeat:Wait()
 		slot:Destroy()
 	end
 	-- The banks of the last modules were turned into terrain. Put the ground back the way the map has it.
-	Ground.restore()
-	ArenaMaps.switch(yard)
-	local places = slotPlaces(yard, arena, slotSize)
-	local plan = Plan.nextLayout(available, Skies.names(), previous, sky, slotSize, places)
-	applySky(Skies.list[plan.sky])
-	current:SetAttribute("Sky", plan.sky)
-	local frame = Arenas.frame(yard)
+	Ground.restore(yard, places, slotSize)
 	for index, choice in plan.slots do
 		RunService.Heartbeat:Wait()
-		local slot = templates[choice.module]:Clone()
+		local slot = templates[index]:Clone()
 		slot.Name = string.format("Slot%02d", index)
 		slot:SetAttribute("Slot", index)
 		slot:SetAttribute("ModuleId", choice.module)
@@ -190,7 +184,11 @@ function Rotation.prepareBreak(yard: Model)
 		for _, marker in markers do
 			marker:SetAttribute("ScrapWeight", choice.scrapWeight / #markers)
 		end
-		slot:PivotTo(frame * CFrame.new(choice.x, choice.y, choice.z) * CFrame.Angles(0, choice.turns * math.pi / 2, 0))
+		slot:PivotTo(
+			Arenas.frame(yard)
+				* CFrame.new(choice.x, choice.y, choice.z)
+				* CFrame.Angles(0, choice.turns * math.pi / 2, 0)
+		)
 		-- Building it and adding it to the world each take a moment, so they get their own frames.
 		RunService.Heartbeat:Wait()
 		slot.Parent = current

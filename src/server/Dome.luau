@@ -15,7 +15,7 @@ local COLOR = Color3.fromRGB(128, 204, 217)
 -- Faint, so the sky stays clear. The ribs between the panels show where the dome is.
 local PANEL_CLEAR, RIB_CLEAR = 0.95, 0.7
 
-type Field = { middle: CFrame, radius: number, height: number, dome: Model }
+type Field = { middle: CFrame, radius: number, height: number }
 
 local arena: Field? = nil
 -- Nothing on a map without a yard.
@@ -45,7 +45,8 @@ local function addRib(dome: Model, from: Vector3, to: Vector3)
 	rib.CanQuery = false
 end
 
-local function raise(yard: Model, center: CFrame, radius: number, height: number): Field
+local function raise(yard: Model, field: Field)
+	local center, radius, height = field.middle, field.radius, field.height
 	local dome = Instance.new("Model")
 	dome.Name = "Dome"
 	-- Every device keeps all of it, or a far side that isn't loaded would let its pilot through.
@@ -72,7 +73,6 @@ local function raise(yard: Model, center: CFrame, radius: number, height: number
 	local top = corners[#corners]
 	add(dome, "Panel", Vector3.new(top.out * 2, THICK, top.out * 2), center * CFrame.new(0, top.y, 0))
 	dome.Parent = yard
-	return { middle = center, radius = radius, height = height, dome = dome }
 end
 
 -- Call once, when the map is complete.
@@ -82,23 +82,9 @@ function Dome.build(yard: Model)
 	local center = Arenas.frame(yard)
 	-- Devices can't work this out themselves, because they don't load all of the yard.
 	yard:SetAttribute("Middle", center.Position)
-	arena = raise(yard, center, apothem + INTO_WALL, DomeShape.ARENA)
-end
-
--- Takes the arena's dome to where the arena is now.
-function Dome.move(yard: Model)
-	local field = arena
-	if not field then
-		return
-	end
-	local center = Arenas.frame(yard)
-	for _, part in field.dome:GetChildren() do
-		if part:IsA("BasePart") then
-			part.CFrame = center * field.middle:ToObjectSpace(part.CFrame)
-		end
-	end
-	field.middle = center
-	yard:SetAttribute("Middle", center.Position)
+	local field = { middle = center, radius = apothem + INTO_WALL, height = DomeShape.ARENA }
+	arena = field
+	raise(yard, field)
 end
 
 -- Covers the hangar's yard, if the map has one. It closes where the weapons stop working (Practice.luau).
@@ -110,7 +96,9 @@ function Dome.coverYard(yard: Model)
 	if typeof(wide) ~= "number" or typeof(top) ~= "number" or typeof(center) ~= "Vector3" then
 		return
 	end
-	hangar = raise(yard, CFrame.new(center), wide + INTO_WALL, top - DomeShape.BASE)
+	local field = { middle = CFrame.new(center), radius = wide + INTO_WALL, height = top - DomeShape.BASE }
+	hangar = field
+	raise(yard, field)
 end
 
 -- Whether a mech at this place is under the dome it belongs to: the arena's in a match, and the yard's otherwise.
