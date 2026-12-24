@@ -1302,7 +1302,7 @@ function AdminScreen.start()
 			end
 		end
 		local hud = playerGui:FindFirstChild("MatchHud")
-		for _, name in { "MatchPlate", "SquadScores", "NextMatch", "Skip" } do
+		for _, name in { "MatchPlate", "SquadScores", "NextMatch", "LevelAndScrap", "Skip" } do
 			avoid(hud and hud:FindFirstChild(name, true))
 		end
 		local weapons = playerGui:FindFirstChild("WeaponBar")

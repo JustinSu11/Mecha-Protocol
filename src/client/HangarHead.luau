@@ -96,10 +96,13 @@ local function setEnd(name: string, at: number?)
 	end
 end
 
--- Where a card starts below the ones in `names`.
+-- Where a card starts below the ones in `names`, and below the row of buttons that an upright phone has under the level.
 local function under(gui: ScreenGui, names: { string }): number
 	local screen = TvScale.size(gui)
-	local top = EdgeColumn.topRight(screen.X, screen.Y)
+	local top, row = EdgeColumn.topRight(screen.X, screen.Y), ends.menu
+	if row then
+		top = math.max(top, row + STACK)
+	end
 	for _, name in names do
 		local at = ends[name]
 		if at then
@@ -400,6 +403,13 @@ function HangarHead.tip(gui: ScreenGui): Tip
 			words.Text = said
 		end,
 	}
+end
+
+-- Says whether the player is on foot, where an upright phone has its menu's button and the shop's below the level.
+function HangarHead.onFoot(gui: ScreenGui, isOnFoot: boolean)
+	local screen = TvScale.size(gui)
+	local row = EdgeColumn.rowEnds(screen.X, screen.Y)
+	setEnd("menu", if isOnFoot and row > 0 then row else nil)
 end
 
 -- Where the next card at the right starts, below what this file shows there, in pixels from the top of `gui`.

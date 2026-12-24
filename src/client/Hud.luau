@@ -780,11 +780,12 @@ function Hud.start()
 			and not HangarMenu.isOpen()
 			and not Tablet.isOpen()
 		local isThere = showsLevel and isFree and not inElevator and not isOpening and not shown.testing
+		local own = ownMech(player)
+		HangarHead.onFoot(gui, own == nil or own:GetAttribute("Piloted") ~= true)
 		if HudText.showsProgress(player:GetAttribute("XP") ~= nil, isThere) then
 			local level, share, words = HudText.level(shown.xp)
 			levelRow.show(level, share, words, shown.bank)
 			-- With weapons out in the yard, a phone has them there.
-			local own = ownMech(player)
 			local isArmed = own ~= nil and own:GetAttribute("Armed") == true
 			local onTouch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 			goalCard.show(if isArmed and onTouch then nil else shown.goal, shown.bank)
