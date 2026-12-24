@@ -89,16 +89,23 @@ local function turn(character: Model, root: BasePart)
 	end
 end
 
+-- Whether the camera follows this character now, and not a mech, a wreck or a crate.
+local function follows(character: Model): boolean
+	local camera = workspace.CurrentCamera
+	local subject = camera and camera.CameraSubject
+	return subject ~= nil and subject:IsDescendantOf(character) and camera.CameraType ~= Enum.CameraType.Scriptable
+end
+
 -- How often the camera was turned so far. A new clone can be moved to its rig while the last turn still runs.
 local turns = 0
 
 -- On a touch screen, Roblox's own camera turns by itself: it goes back to where it was a frame ago, and undid every turn
 -- made here. As `Track` it is the same camera without that.
 local function settle(character: Model, root: BasePart)
-	local camera = workspace.CurrentCamera
-	if not camera or camera.CameraType == Enum.CameraType.Scriptable then
+	if not follows(character) then
 		return
 	end
+	local camera = workspace.CurrentCamera
 	turns += 1
 	local this = turns
 	camera.CameraType = Enum.CameraType.Track
@@ -108,22 +115,25 @@ local function settle(character: Model, root: BasePart)
 	end
 end
 
+-- Turns the camera once it follows a new character, and again when the server puts them at their rig. They can already
+-- stand there the first time this looks.
 local function watch(character: Model)
 	local root = character:WaitForChild("HumanoidRootPart", 10)
 	if not root or not root:IsA("BasePart") then
 		return
 	end
-	local last = root.Position
+	local last, isTurned = root.Position, false
 	local ends = os.clock() + WATCH_FOR
 	while character.Parent and os.clock() < ends do
-		RunService.Heartbeat:Wait()
-		if (root.Position - last).Magnitude > JUMP then
+		local here = root.Position
+		if (not isTurned or (here - last).Magnitude > JUMP) and follows(character) then
+			isTurned = true
 			-- One more frame, so the camera has followed the character to its new place.
 			RunService.RenderStepped:Wait()
 			settle(character, root)
-			return
 		end
-		last = root.Position
+		last = here
+		RunService.Heartbeat:Wait()
 	end
 end
 
@@ -134,8 +144,7 @@ function StartViewClient.clear()
 	RunService.RenderStepped:Wait()
 	local character = Players.LocalPlayer.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
-	local subject = workspace.CurrentCamera.CameraSubject
-	if character and root and root:IsA("BasePart") and subject and subject:IsDescendantOf(character) then
+	if character and root and root:IsA("BasePart") then
 		settle(character, root)
 	end
 end
