@@ -89,6 +89,8 @@ local function duel(index: number, melee: string, other: string, round_: number)
 	local cloaked, cloaks, wasOn, saw = 0, 0, false, {}
 	local firstHit: number?, leftAtFirst, energyAtFirst = nil, 1, 100
 	local hitting, before, emptiest, charge = 0, 0, 100, nil :: number?
+	-- How often it had to come back after more than a second without a hit: it slid past or got pushed off.
+	local hitAt, returns = 0, 0
 	while not one.goneAt and not two.goneAt and os.clock() - start < CAP do
 		local a, b = one.mech.PrimaryPart, two.mech.PrimaryPart
 		local isOn = one.mech:GetAttribute("Cloaked") == true
@@ -115,6 +117,10 @@ local function duel(index: number, melee: string, other: string, round_: number)
 			end
 			hitting += seconds
 			before = dealt
+			if os.clock() - hitAt > 1 and hitAt > 0 then
+				returns += 1
+			end
+			hitAt = os.clock()
 		end
 		if firstHit and not charge and os.clock() - start - firstHit > 0.5 then
 			charge = dealt
@@ -131,7 +137,7 @@ local function duel(index: number, melee: string, other: string, round_: number)
 		`| first hit {if firstHit
 			then `{round(firstHit :: number)} s with {round(leftAtFirst * 100)}% of itself and {round(energyAtFirst)} energy left`
 			else "never"}`,
-		`| {round(charge or 0)} damage in the first half second, {round(before)} in all, hitting for {round(hitting)} s`,
+		`| {round(charge or 0)} damage in the first half second, {round(before)} in all, hitting for {round(hitting)} s, came back {returns} times`,
 		`| least energy {round(emptiest)}`,
 		`| cloaked {cloaks} times, {round(cloaked)} s, seen again {table.concat(saw, ", ")}`,
 		`| left: itself {round(powerLeft(one) * 100)}%, the other {round(powerLeft(two) * 100)}%`
