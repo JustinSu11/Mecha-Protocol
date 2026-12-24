@@ -23,7 +23,8 @@ local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local Pilot = {}
 
--- A button for leaving the mech. It hides during a match, when nobody can leave.
+-- A button for leaving the mech. It hides during a match, when nobody can leave, and behind an open window, such as the
+-- shop, which is see-through.
 local function addLeaveButton(mech: Model): ScreenGui
 	local gui = Instance.new("ScreenGui")
 	TvScale.fit(gui)
@@ -58,9 +59,12 @@ local function addLeaveButton(mech: Model): ScreenGui
 		return Enum.ContextActionResult.Sink
 	end, false, Enum.KeyCode.X, Enum.KeyCode.ButtonY)
 	local function refresh()
-		gui.Enabled = mech:GetAttribute("InMatch") ~= true
+		gui.Enabled = mech:GetAttribute("InMatch") ~= true and not HangarMenu.isOpen()
 	end
-	mech:GetAttributeChangedSignal("InMatch"):Connect(refresh)
+	local looking = RunService.Heartbeat:Connect(refresh)
+	gui.Destroying:Once(function()
+		looking:Disconnect()
+	end)
 	refresh()
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	place()

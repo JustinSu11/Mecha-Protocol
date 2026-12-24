@@ -440,11 +440,11 @@ function ExtrasScreen.start()
 		end
 		table.insert(sheets, { card = card, scale = scale, swatches = swatches, colors = colors })
 		card.button.Activated:Connect(function()
-			if player:GetAttribute(`Palette{pack.id}`) ~= nil then
-				menu.hide()
-				Builder.open()
-			else
+			if player:GetAttribute(`Palette{pack.id}`) == nil then
 				ask("Palette", pack.id)
+			elseif not Builder.refusal() then
+				menu.hide()
+				Builder.open(nil, true)
 			end
 		end)
 	end
@@ -610,8 +610,10 @@ function ExtrasScreen.start()
 				if type(copy) == "number" then
 					card.paint("Teal")
 					card.setSticker("YOURS", `#{copy}`)
-					card.setDetail(`Your copy: #{copy} of {LimitedStock.COPIES}`)
-					card.setWords("PAINT", true)
+					-- From the cockpit the builder stays shut, and the card says why.
+					local refused = Builder.refusal()
+					card.setDetail(refused or `Your copy: #{copy} of {LimitedStock.COPIES}`, refused ~= nil)
+					card.setWords("PAINT", refused == nil)
 				elseif left == 0 then
 					card.paint("Steel")
 					card.setSticker(nil, nil)

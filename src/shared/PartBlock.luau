@@ -470,7 +470,15 @@ function PartBlock.frame(spot: MechLayout.Spot): CFrame
 end
 
 -- `index` is the part's place in the build. The model is placed along with the block, so don't move it afterward.
-function PartBlock.create(id: string, index: number, frame: CFrame, coat: Paint.Coat?, finish: number?): BasePart
+-- `middle` is the mech's own frame, when `frame` is in the world and the mech can face any way.
+function PartBlock.create(
+	id: string,
+	index: number,
+	frame: CFrame,
+	coat: Paint.Coat?,
+	finish: number?,
+	middle: CFrame?
+): BasePart
 	local part = Parts.list[id]
 	local size = Vector3.new(part.size[1], part.size[2], part.size[3])
 	local whole = fused(id, size, frame, coat, finish)
@@ -496,12 +504,14 @@ function PartBlock.create(id: string, index: number, frame: CFrame, coat: Paint.
 	if effects ~= 0 then
 		block:SetAttribute(EffectColor.ATTRIBUTE, effects)
 	end
-	local roll = Barrel.roll(id, frame)
+	-- How the part sits on its mech.
+	local own = if middle then middle:ToObjectSpace(frame) else frame
+	local roll = Barrel.roll(id, own)
 	-- Without its mirror image, a gun stays the way its foot holds it.
 	if roll > 0 and (leftOf(id) or not Barrel.isMirrored(id)) then
 		block:SetAttribute("Roll", roll)
 	end
-	local scene = Upright.of(id, frame)
+	local scene = Upright.of(id, own)
 	if scene then
 		block:SetAttribute(Upright.ATTRIBUTE, scene)
 	end

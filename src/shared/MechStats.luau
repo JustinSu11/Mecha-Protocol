@@ -16,7 +16,8 @@ local MechStats = {}
 -- Jump is how fast its legs, a Spring or thrusters that push up throw the mech off the ground, in studs per second.
 -- Skate is how it moves while it skates, or nothing if it can't.
 -- Float is for how many seconds its legs let it hover after that, before it has to land again.
--- Fly is how fast those thrusters, rotors and wings lift it, in studs per second.
+-- Fly is their lift, what thrusters that push up, rotors and wings lift divided by its weight: how fast they raise it
+-- while jump is held, in studs per second. Under Flight.LEAST_LIFT it is too heavy to fly.
 -- AirSpeed is how fast it goes while its rotors and wings fly it, and 0 without any. Speed is for the ground.
 -- Glides says that wings do at least half of that lifting, so it flies where its pilot looks.
 -- Climb is the share of its speed it keeps on a 45 degree slope.
@@ -157,7 +158,8 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?, known: { 
 			local back, position = spots[index].back, spots[index].position
 			local x, z = -back.x * part.thrust, -back.z * part.thrust
 			pushX += x
-			pushY -= back.y * part.thrust
+			-- Thrusters that push down do nothing, so they take no lift from the others either.
+			pushY += math.max(0, -back.y * part.thrust)
 			pushZ += z
 			turn += position.z * x - position.x * z
 		end

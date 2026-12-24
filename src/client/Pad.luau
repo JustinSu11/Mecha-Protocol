@@ -1,6 +1,6 @@
 --!strict
 -- Lets a controller use every window. While one is open, a button in it is always selected, B goes back, the bumpers
--- change its tab and the right stick scrolls it. On foot, left on the D-pad goes to the menu buttons.
+-- change its tab and the right stick scrolls it, also sideways. On foot, left on the D-pad goes to the menu buttons.
 local ContextActionService = game:GetService("ContextActionService")
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -23,6 +23,7 @@ type Window = {
 	back: () -> (),
 	first: () -> GuiObject?,
 	turnTab: ((step: number) -> ())?,
+	stepBack: (() -> boolean)?,
 	openedAt: number?,
 }
 
@@ -39,7 +40,7 @@ local inMenu = false
 local linked = 0
 local current: Window? = nil
 local last: Vector2? = nil
-local scrolling = 0
+local scrolling, sliding = 0, 0
 -- The button that was selected last, to see that it went away. Roblox then selects any other one by itself.
 local held: GuiObject? = nil
 -- Until when a heading's button, picked for want of another, gives way to one that shows up a moment later.
@@ -207,6 +208,16 @@ function Pad.tabs(frame: GuiObject, turnTab: (step: number) -> ())
 	end
 end
 
+-- For a watched window with pages inside: `stepBack` leaves the page that is open and returns true, or returns false
+-- on the first page, where B closes the window.
+function Pad.steps(frame: GuiObject, stepBack: () -> boolean)
+	for _, window in windows do
+		if window.frame == frame then
+			window.stepBack = stepBack
+		end
+	end
+end
+
 -- Adds a button to the ones that left on the D-pad reaches on foot.
 function Pad.addMenu(button: GuiButton)
 	table.insert(menu, button)
@@ -271,12 +282,17 @@ end
 local function onPad(_: string, state: Enum.UserInputState, input: InputObject): Enum.ContextActionResult
 	local window, key = current, input.KeyCode
 	if key == Enum.KeyCode.Thumbstick2 then
-		local push = input.Position.Y
-		scrolling = if state ~= Enum.UserInputState.End and math.abs(push) > STICK_REST then -push else 0
+		local function push(axis: number): number
+			return if state ~= Enum.UserInputState.End and math.abs(axis) > STICK_REST then axis else 0
+		end
+		scrolling, sliding = -push(input.Position.Y), push(input.Position.X)
 	elseif window and state == Enum.UserInputState.Begin then
 		local turnTab = window.turnTab
 		if key == Enum.KeyCode.ButtonB then
-			window.back()
+			local stepBack = window.stepBack
+			if not (stepBack and stepBack()) then
+				window.back()
+			end
 		elseif turnTab and key == Enum.KeyCode.ButtonL1 then
 			turnTab(-1)
 			-- The new tab starts on its own first button.
@@ -289,16 +305,23 @@ local function onPad(_: string, state: Enum.UserInputState, input: InputObject):
 	return Enum.ContextActionResult.Sink
 end
 
--- The list the right stick moves: the one around the selected button, or the biggest one in the window.
-local function listOf(window: Window): ScrollingFrame?
+-- The list the right stick moves up and down, or sideways: the one around the selected button, or the biggest one in the
+-- window. The heading's row of tabs never slides, because the bumpers turn those.
+local function listOf(window: Window, isSideways: boolean): ScrollingFrame?
+	local function fits(list: ScrollingFrame): boolean
+		if (list.ScrollingDirection == Enum.ScrollingDirection.X) ~= isSideways then
+			return false
+		end
+		return not (isSideways and window.head ~= nil and list:IsDescendantOf(window.head))
+	end
 	local selected = GuiService.SelectedObject
 	local around = if selected then selected:FindFirstAncestorOfClass("ScrollingFrame") else nil
-	if around and around.ScrollingDirection ~= Enum.ScrollingDirection.X and around:IsDescendantOf(window.frame) then
+	if around and fits(around) and around:IsDescendantOf(window.frame) then
 		return around
 	end
 	local biggest: ScrollingFrame? = nil
 	for _, item in window.frame:GetDescendants() do
-		if item:IsA("ScrollingFrame") and item.ScrollingDirection ~= Enum.ScrollingDirection.X and isShown(item) then
+		if item:IsA("ScrollingFrame") and fits(item) and isShown(item) then
 			if not biggest or item.AbsoluteSize.Y > biggest.AbsoluteSize.Y then
 				biggest = item
 			end
@@ -326,7 +349,7 @@ local function step(seconds: number)
 	end
 	if open ~= current then
 		local before = current
-		current, last, held, scrolling = open, nil, nil, 0
+		current, last, held, scrolling, sliding = open, nil, nil, 0, 0
 		if inMenu then
 			leaveMenu()
 		end
@@ -365,9 +388,15 @@ local function step(seconds: number)
 		enter(open, last)
 	end
 	if scrolling ~= 0 then
-		local list = listOf(open)
+		local list = listOf(open, false)
 		if list then
 			list.CanvasPosition += Vector2.new(0, scrolling * SCROLL_SPEED * seconds)
+		end
+	end
+	if sliding ~= 0 then
+		local list = listOf(open, true)
+		if list then
+			list.CanvasPosition += Vector2.new(sliding * SCROLL_SPEED * seconds, 0)
 		end
 	end
 end
