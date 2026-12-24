@@ -159,6 +159,8 @@ export type Results = {
 
 -- What stands where FIGHT AGAIN was. Without `clock` they aren't queued, and `problem` says why the last press failed.
 export type Again = { problem: string?, clock: string?, title: string, sub: string }
+-- Also under the bar of a test drive.
+HudText.TEST_ENDS = "Your test drive ends when your match starts"
 
 -- Seconds as minutes and seconds, such as 2:05.
 local function clock(seconds: number): string
@@ -272,7 +274,7 @@ local function addQueue(lines: { Line }, state: State)
 		add(lines, "Your squad is not ready", "Warn")
 	end
 	if state.testing then
-		add(lines, "Your test drive ends when your match starts", "Quiet")
+		add(lines, HudText.TEST_ENDS, "Quiet")
 	end
 	if state.problem then
 		add(lines, state.problem, "Bad")

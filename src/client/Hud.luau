@@ -748,13 +748,17 @@ function Hud.start()
 		if isOpening then
 			lines = {}
 		end
+		-- On a test drive the bar at the top says what is going on. See TestBar.
+		if shown.testing then
+			lines = {}
+		end
 		-- The FIGHT plate says when the next match starts, so the top of the screen doesn't say it too.
 		local isSaid = FightButton.isShown() and shown.phase == "Break" and not isInBuilder
 		if isSaid and #lines > 0 then
 			table.remove(lines, 1)
 		end
 		local isFree = ProximityPromptService.Enabled and not HangarMenu.isOpen() and not Tablet.isOpen()
-		if showsLevel and isFree and not inElevator and not isOpening then
+		if showsLevel and isFree and not inElevator and not isOpening and not shown.testing then
 			local level, share, words = HudText.level(shown.xp)
 			levelRow.show(level, share, words, shown.bank)
 			-- With weapons out in the yard, a phone has them there.

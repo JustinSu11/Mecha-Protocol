@@ -81,6 +81,7 @@ local TOOL_KEYS = {
 	Enum.KeyCode.F,
 	Enum.KeyCode.H,
 	Enum.KeyCode.Q,
+	Enum.KeyCode.T,
 	Enum.KeyCode.LeftBracket,
 	Enum.KeyCode.RightBracket,
 }
@@ -104,6 +105,12 @@ local slots: { string } = {}
 local tab: Parts.Kind? = nil
 -- Whether the player put the tips for new players away. They come back on the next visit to the game.
 local hasSkipped = false
+
+-- What TEST does. TestBar sets it, because the test drive comes back to the builder.
+local testDrive: (() -> ())? = nil
+function Builder.onTest(run: () -> ())
+	testDrive = run
+end
 
 -- Writes on the open builder's bar.
 local setClock: ((text: string) -> ())? = nil
@@ -931,6 +938,14 @@ local function open(
 		})
 	end
 
+	-- Saves and drives out. It waits for the server, so it gets a thread of its own.
+	local function test()
+		local run = testDrive
+		if run and not screen.asking() then
+			task.spawn(run)
+		end
+	end
+
 	leaveForOpen = function(go: () -> string?): Visit?
 		if saving or screen.asking() then
 			return nil
@@ -992,6 +1007,7 @@ local function open(
 		end,
 		save = askAndSave,
 		exit = exit,
+		test = test,
 		skipTips = function()
 			hasSkipped, isNew, ready = true, false, nil
 			repoint()
@@ -1233,6 +1249,8 @@ local function open(
 			if at then
 				sample(at)
 			end
+		elseif key == Enum.KeyCode.T then
+			test()
 		elseif key == Enum.KeyCode.H then
 			stage.center()
 			repoint()
@@ -1261,6 +1279,8 @@ local function open(
 	-- A controller builds through the crosshair. With a list or a question out, Pad has its buttons instead.
 	local flying, turning = Vector3.zero, Vector3.zero
 	local padDown: { [Enum.KeyCode]: boolean } = {}
+	-- How often the right stick was pushed down, so only the push that is still held starts a test drive.
+	local centerPresses = 0
 	local presses: { [Enum.KeyCode]: () -> () } = {
 		[PAD.place] = startPlacing,
 		[PAD.remove] = startStrike,
@@ -1295,9 +1315,17 @@ local function open(
 		[PAD.undo] = function()
 			step(true)
 		end,
+		-- A push centers the view. Held down, it also tests: every other button builds.
 		[PAD.center] = function()
 			stage.center()
 			repoint()
+			centerPresses += 1
+			local this = centerPresses
+			task.delay(PadBuild.TEST_HOLD, function()
+				if isOpen and looking and padDown[PAD.center] and this == centerPresses then
+					test()
+				end
+			end)
 		end,
 	}
 	for button, by in { [PAD.slotBefore] = -1, [PAD.slotAfter] = 1 } do

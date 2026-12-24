@@ -79,7 +79,7 @@ for _, screen in screens do
 		-- Every button stays wide and tall enough to press, and the clock and the Power stay readable.
 		local gap = BuilderLayout.BUTTON_GAP
 		assert(GridFit.cell(layout.tools.w, BuilderLayout.TOOLS, gap) >= 52, `{name}: the tools are too narrow`)
-		assert(GridFit.cell(layout.ends.w, 2, gap) >= 52, `{name}: EXIT and SAVE are too narrow`)
+		assert(GridFit.cell(layout.ends.w, 3, gap) >= 52, `{name}: TEST, EXIT and SAVE are too narrow`)
 		assert(layout.tools.h >= 34 and layout.ends.h >= 34, `{name}: the bar's buttons are too short`)
 		assert(layout.power.w >= 100 and layout.clock.w >= 90, `{name}: the Power or the clock is too narrow`)
 		local more = layout.more
