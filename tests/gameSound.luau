@@ -31,7 +31,8 @@ for name, sound in list do
 	)
 end
 
--- Every gun is heard, in every grade and design, as far away as it can hit.
+-- Every gun is heard, in every grade and design, by whoever it can hit, with their camera 320 studs behind their mech. A
+-- sound has faded to nothing at its farthest, so it carries at least 1.25 times as far as that.
 for id, part in Parts.list do
 	local gun = part.gun
 	if not gun then
@@ -42,11 +43,10 @@ for id, part in Parts.list do
 	local fire = GameSound.fire(id)
 	assert((fire ~= nil) ~= isElsewhere, `{id} has the wrong sound`)
 	assert(list[GameSound.armor(id)] and list[GameSound.burst(id, true)] and list[GameSound.burst(id, false)])
-	if id == `Junk{job}` then
-		local farthest = list[fire or if gun.mend then "RepairBeam" else "Punch"].farthest
-		assert(farthest and farthest >= gun.range, `{id} hits from out of hearing`)
-	end
+	local farthest = list[fire or if gun.mend then "RepairBeam" else "Punch"].farthest
+	assert(farthest and farthest >= 1.25 * (gun.range + 320), `{id} hits from out of hearing`)
 end
+assert(list.MachineGunTail.farthest == list.MachineGun.farthest, "The tail is lost before the shots are")
 assert(GameSound.fire("JunkLegs") == nil)
 -- Four machine guns fire every 0.15 seconds each, and a shot lasts 0.37 seconds. None of them cuts another off.
 assert(list.MachineGun.most >= 4 / 0.15 * 0.37)
@@ -141,8 +141,24 @@ local heard: { Heard } = {}
 local made: { any } = {}
 local shots: ((any) -> ())? = nil
 local beat: ((number) -> ())? = nil
+local instances: { any } = {}
 local function make(class: string)
 	local new: { [string]: any } = { ClassName = class, Playing = false }
+	table.insert(instances, new)
+	if class == "Sound" then
+		-- As long as the low Power beat.
+		new.TimeLength = 0.6
+	elseif class == "SoundGroup" then
+		new.Volume = 0.5
+	end
+	function new.FindFirstChild(_, name)
+		for _, child in instances do
+			if child.Parent == new and child.Name == name then
+				return child
+			end
+		end
+		return nil
+	end
 	function new.IsA(_, name)
 		return name == class
 	end
@@ -170,6 +186,7 @@ event.OnClientEvent = {
 }
 local camera = { CFrame = { Position = Vector3.zero } }
 local function client(rules: any): any
+	table.clear(instances)
 	table.clear(made)
 	table.clear(heard)
 	local function child(_, name)
@@ -189,11 +206,7 @@ local function client(rules: any): any
 				end,
 			},
 		},
-		SoundService = {
-			FindFirstChild = function()
-				return nil
-			end,
-		},
+		SoundService = make("SoundService"),
 		TweenService = {
 			Create = function(_, sound, _, goal)
 				local tween = make("Tween")
@@ -255,6 +268,12 @@ local near = Vector3.new(0, 0, -200)
 local function gun(name: string, at: any?, mech: any?): any
 	return { Name = name, Position = at or near, Parent = mech }
 end
+-- The stand-in's sounds play until they are stopped, so this ends all of them.
+local function finish()
+	for _, sound in made do
+		sound.Playing = false
+	end
+end
 
 -- Until the files are uploaded, everything is silent, and nothing asks for asset 0.
 local empty = table.clone(GameSound)
@@ -300,8 +319,8 @@ local first = heard[1].id
 fire({ gun = rivet })
 assert(heard[1].id ~= first, "The same recording twice in a row")
 -- Out of hearing, nothing plays.
-assert(fire({ gun = gun("JunkMachineGun", Vector3.new(1300, 0, 0)) }) == 0)
-assert(fire({ gun = gun("JunkRailgun", Vector3.new(1300, 0, 0)) }) == 1)
+assert(fire({ gun = gun("JunkMachineGun", Vector3.new(3000, 0, 0)) }) == 0)
+assert(fire({ gun = gun("JunkRailgun", Vector3.new(3000, 0, 0)) }) == 1)
 -- The last shot of a mech's machine guns rolls away once, when all of them have stopped, where the last one fired.
 wait(1)
 local mech, enemy = {}, {}
@@ -456,4 +475,99 @@ assert(#playing("Thrust") == 0)
 sounds.play("CrateRattle")
 sounds.stop("CrateRattle")
 assert(playing("CrateRattle")[1].FadesTo == 0)
+
+-- A far sound never cuts off a near one. Nearer than `near`, every sound is at full volume and counts as near.
+sounds = client(full)
+local voiceCount = list.MachineGun.most
+local far = Vector3.new(1500, 0, 0)
+local function shoot(at: any?): Heard?
+	table.clear(heard)
+	assert(sounds.play("MachineGun", at), "It has a file, also when it is dropped")
+	return heard[1]
+end
+local function fill(at: any, count: number?): { Heard }
+	local shot = {}
+	for _ = 1, count or voiceCount do
+		table.insert(shot, (assert(shoot(at), "A shot is missing")))
+	end
+	return shot
+end
+local filled = fill(near)
+assert(not shoot(far), "A far shot cuts off a near one")
+for _, each in filled do
+	assert(each.sound.Playing and each.sound.Parent.WorldPosition == near, "A near shot started again")
+end
+-- With one far one among them, a near shot takes its place, and leaves the near ones.
+finish()
+fill(near, 5)
+local distant = assert(shoot(far))
+fill(near, voiceCount - 6)
+local nearer = shoot(near)
+assert(nearer and nearer.sound == distant.sound, "It doesn't take the far one's place")
+-- A free voice is used, also by a far shot.
+finish()
+filled = fill(near)
+local ended = filled[8].sound
+ended.Playing = false
+local used = shoot(far)
+assert(used and used.sound == ended, "The free voice isn't used")
+-- Within `near`, all count as the same, and a mech that walks away a little doesn't lose its shots.
+finish()
+fill(Vector3.new(100, 0, 0))
+assert(shoot(Vector3.new(300, 0, 0)), "Two sounds at full volume aren't equal")
+finish()
+fill(Vector3.new(730, 0, 0))
+assert(shoot(Vector3.new(790, 0, 0)), "A mech that walks away loses its shots")
+-- A sound that is dropped doesn't count for the gap.
+for _ = 1, list.PartBreak.most do
+	wait(1)
+	sounds.play("PartBreak", near)
+end
+wait(1)
+table.clear(heard)
+sounds.play("PartBreak", Vector3.new(1100, 0, 0))
+assert(#heard == 0)
+sounds.play("PartBreak", near)
+assert(#heard == 1, "A sound that never played holds the next one back")
+
+-- The player's own warning is heard over the fight: the rest drops by 6 dB under it.
+assert(list.LowPower.warns and not list.MissileLock.warns)
+sounds = client(full)
+local all: any = nil
+for _, each in instances do
+	if each.ClassName == "SoundGroup" and each.Name == "Game" then
+		all = each
+	end
+end
+assert(all, "There is no group for the game's sounds")
+local rest = assert(all.FindFirstChild(nil, "Rest"), "There is no group for the rest")
+local function isAt(volume: number): boolean
+	return math.abs(rest.Volume - volume) < 0.02
+end
+frames(0.1)
+assert(isAt(1), "The fight is quieter without a warning")
+table.clear(heard)
+sounds.play("LowPower")
+sounds.play("Kill")
+assert(heard[1].sound.SoundGroup == all and heard[2].sound.SoundGroup == rest, "The warning drops with the rest")
+frames(0.1)
+assert(isAt(0.5), `The rest is at {rest.Volume} under a warning`)
+frames(0.4)
+assert(isAt(0.5), "The rest comes back before the warning ends")
+frames(0.3)
+assert(rest.Volume > 0.55 and rest.Volume < 0.95, "The rest jumps back")
+frames(0.45)
+assert(isAt(1), "The rest stays quiet after the warning")
+-- The beats that follow don't quiet it again, also when they go on for longer than 5 seconds.
+for _ = 1, 6 do
+	sounds.play("LowPower")
+	frames(0.2)
+	assert(isAt(1), "Every beat quiets the fight")
+	frames(1.05)
+end
+frames(4)
+sounds.play("LowPower")
+frames(0.1)
+assert(isAt(0.5), "A new warning after a pause isn't heard over the fight")
+
 print("ok: every sound has a file, a place and a use, and loops end by themselves")

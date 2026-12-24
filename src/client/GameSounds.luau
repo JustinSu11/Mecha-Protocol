@@ -21,14 +21,22 @@ local KEPT = 0.25
 local FADE, SLOW_FADE = 0.15, 1.5
 -- Seconds a sound takes to die away when it is cut off.
 local CUT = 0.1
+-- One sound only counts as farther than another by steps of this many studs, so that a mech that slowly walks away
+-- doesn't lose its shots.
+local STEP = 100
+-- While a warning plays, everything else drops by 6 dB. Seconds it takes to drop and to come back.
+local QUIET, DOWN, UP = 10 ^ (-6 / 20), 0.05, 0.4
+-- A warning that repeats only quiets the rest the first time: again once it wasn't heard for this many seconds.
+local ROW = 5
 
 -- What plays one take, at a place in the world if it has one.
-type Voice = { spot: Attachment?, sound: Sound, volume: number, fading: Tween? }
+type Voice = { spot: Attachment?, sound: Sound, volume: number, far: number, fading: Tween? }
 type Loop = { at: Vector3?, share: number, askedAt: number, now: number, voice: Voice? }
 
 local voices: { [string]: { Voice } } = {}
-local nextVoice: { [string]: number } = {}
+local lastVoice: { [string]: number } = {}
 local playedAt: { [string]: number } = {}
+local quietUntil = 0
 local loops: { [string]: { [any]: Loop } } = {}
 -- Voices of loops that ended, for the next one.
 local idle: { [string]: { Voice } } = {}
@@ -41,16 +49,26 @@ local landedAt = setmetatable({} :: { [any]: number }, { __mode = "k" })
 local bursts: { [Instance]: { at: Vector3, shotAt: number } } = {}
 local random = Random.new()
 
--- The player's volume in Roblox's own menu covers these. The group is for a slider of our own.
-local function group(): SoundGroup
-	local found = SoundService:FindFirstChild("Game")
+local function group(name: string, parent: Instance): SoundGroup
+	local found = parent:FindFirstChild(name)
 	if found and found:IsA("SoundGroup") then
 		return found
 	end
 	local new = Instance.new("SoundGroup")
-	new.Name = "Game"
-	new.Parent = SoundService
+	new.Name = name
+	new.Volume = 1
+	new.Parent = parent
 	return new
+end
+
+-- The player's volume in Roblox's own menu covers these. The group "Game" is for a slider of our own.
+local function allGroup(): SoundGroup
+	return group("Game", SoundService)
+end
+
+-- Everything but the warnings is in here, so that it can be quieter under one.
+local function restGroup(): SoundGroup
+	return group("Rest", allGroup())
 end
 
 local function newVoice(name: string, take: GameSound.Take): Voice
@@ -59,7 +77,7 @@ local function newVoice(name: string, take: GameSound.Take): Voice
 	sound.Name = name
 	sound.SoundId = `rbxassetid://{take.asset}`
 	sound.Looped = entry.loops == true
-	sound.SoundGroup = group()
+	sound.SoundGroup = if entry.warns then allGroup() else restGroup()
 	local spot: Attachment? = nil
 	if entry.farthest then
 		local made = Instance.new("Attachment")
@@ -71,7 +89,7 @@ local function newVoice(name: string, take: GameSound.Take): Voice
 		sound.RollOffMaxDistance = entry.farthest
 	end
 	sound.Parent = spot or SoundService
-	return { spot = spot, sound = sound, volume = take.volume }
+	return { spot = spot, sound = sound, volume = take.volume, far = 0 }
 end
 
 -- Whether a sound has a file. Until then, what played before it can stay.
@@ -99,6 +117,37 @@ local function isInReach(name: string, at: Vector3?): boolean
 	return at ~= nil and camera ~= nil and (at - camera.CFrame.Position).Magnitude <= farthest
 end
 
+-- How many steps a sound at `at` is beyond where it is at full volume. A sound without a place is never far.
+local function farness(name: string, at: Vector3?): number
+	local entry, camera = GameSound.list[name], workspace.CurrentCamera
+	if not entry.farthest or not at or not camera then
+		return 0
+	end
+	local beyond = (at - camera.CFrame.Position).Magnitude - (entry.near or GameSound.NEAR)
+	return math.max(math.floor(beyond / STEP), 0)
+end
+
+-- The number of the voice for a new sound that is `far` away, in turn from the one after the last: the first free one,
+-- or else the first that is farther than the new sound, or else the first that is just as far. Nil if all are nearer.
+local function pickVoice(name: string, far: number): number?
+	local entry, list = GameSound.list[name], voices[name] or {}
+	local count, last = math.max(entry.most, #entry.takes), lastVoice[name] or 0
+	local farther: number?, same: number? = nil, nil
+	for offset = 0, count - 1 do
+		local index = (last + offset) % count + 1
+		local voice = list[index]
+		if not voice or not voice.sound.Playing then
+			return index
+		end
+		if voice.far > far then
+			farther = farther or index
+		elseif voice.far == far then
+			same = same or index
+		end
+	end
+	return farther or same
+end
+
 -- Plays a sound once, at a place in the world if it has one. `share` is how loud it is next to its usual volume. Returns
 -- whether the sound has a file, also when it is too far away to hear.
 function GameSounds.play(name: string, at: Vector3?, share: number?): boolean
@@ -109,10 +158,15 @@ function GameSounds.play(name: string, at: Vector3?, share: number?): boolean
 	if not isInReach(name, at) or (entry.gap and now - (playedAt[name] or -math.huge) < entry.gap) then
 		return true
 	end
-	playedAt[name] = now
-	local index = (nextVoice[name] or 0) % math.max(entry.most, #entry.takes) + 1
-	nextVoice[name] = index
+	local far = farness(name, at)
+	local index = pickVoice(name, far)
+	if not index then
+		return true
+	end
+	local since = now - (playedAt[name] or -math.huge)
+	playedAt[name], lastVoice[name] = now, index
 	local voice = voiceAt(name, index)
+	voice.far = far
 	if voice.spot and at then
 		voice.spot.WorldPosition = at
 	end
@@ -125,6 +179,9 @@ function GameSounds.play(name: string, at: Vector3?, share: number?): boolean
 	sound.Volume = voice.volume * (share or 1)
 	sound.PlaybackSpeed = 1 + random:NextNumber(-VARY, VARY)
 	sound:Play()
+	if entry.warns and since >= ROW then
+		quietUntil = math.max(quietUntil, now + sound.TimeLength)
+	end
 	return true
 end
 
@@ -238,6 +295,14 @@ function GameSounds.hit(mech: Model, at: Vector3, damage: number, id: string)
 	GameSounds.voiced(GameSound.armor(id), id, mech, true, at, GameSound.hit(damage))
 end
 
+-- Makes the rest quieter while a warning plays, and brings it back after.
+local function duck(seconds: number)
+	local rest, down = restGroup(), os.clock() < quietUntil
+	local goal = if down then QUIET else 1
+	local change = (1 - QUIET) * seconds / (if down then DOWN else UP)
+	rest.Volume += math.clamp(goal - rest.Volume, -change, change)
+end
+
 -- The last shot of a mech's machine guns rolls away once none of them fires any more.
 local function endBursts()
 	local now = os.clock()
@@ -278,6 +343,7 @@ function GameSounds.start()
 	RunService.Heartbeat:Connect(function(seconds: number)
 		runLoops(seconds)
 		endBursts()
+		duck(seconds)
 	end)
 	local shown = assert(ReplicatedStorage:WaitForChild("Shots", math.huge))
 	if shown:IsA("UnreliableRemoteEvent") then

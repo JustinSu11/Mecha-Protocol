@@ -14,18 +14,21 @@ local GameSound = {}
 export type Take = { asset: number, volume: number }
 -- Where and how often a sound is heard.
 type Reach = {
-	-- From how far it is heard, in studs. For a gun that is as far as its Junk-Grade version shoots, so a pilot hears
-	-- whatever can hit them. Without it, the sound has no place in the world and only this player hears it.
+	-- From how far it is heard, in studs. A gun's sound carries farther than any gun with it shoots (see `CARRIES`), so a
+	-- pilot hears whatever can hit them. Without it, the sound has no place in the world and only this player hears it.
 	farthest: number?,
 	-- Full volume up to this many studs from the camera. Without it, `NEAR`.
 	near: number?,
-	-- How many of them play at once. One more cuts off the oldest. For a loop, only the closest play.
+	-- How many of them play at once. One more cuts off one that isn't nearer to the camera, and isn't played if all are
+	-- nearer. For a loop, only the closest play.
 	most: number,
 	-- The least seconds between two of them, so that ten parts that break at once aren't ten times as loud.
 	gap: number?,
 	loops: boolean?,
 	-- For a loop in the background of a whole place, which comes and goes slowly.
 	slow: boolean?,
+	-- A warning to this player. Everything else is quieter while it plays.
+	warns: boolean?,
 }
 export type Sound = Reach & {
 	-- They take turns, so that a fast gun doesn't repeat one recording.
@@ -74,7 +77,7 @@ local REACH: { [string]: Reach } = {
 	Jammed = { farthest = 500, most = 4 },
 	Repair = { farthest = 400, most = 2, loops = true },
 	Scrap = { most = 1 },
-	LowPower = { most = 1 },
+	LowPower = { most = 1, warns = true },
 	HitMark = { most = 2, gap = 0.08 },
 	DomeHit = { farthest = 1500, most = 3, gap = 0.1 },
 	-- Movement. A step is loud next to the mech and not across the arena.
@@ -150,6 +153,38 @@ for _, set in Sets.list do
 	end
 end
 
+local FIRES: { [string]: string } = {
+	Railgun = "Railgun",
+	Cannon = "Cannon",
+	MachineGun = "MachineGun",
+	Scattergun = "Scattergun",
+	Flak = "Flak",
+	Launcher = "Launcher",
+	Mortar = "Mortar",
+	Missile = "Missile",
+	Seeker = "Seeker",
+	Drone = "Drone",
+}
+
+-- The sound of a gun's shot, by the ID of the part. An arm is heard when it swings, and a repair beam hums while it is on.
+function GameSound.fire(id: string): string?
+	return FIRES[Parts.jobs[id] or ""]
+end
+
+-- A gun's sound carries this many times as far as the gun can be from the camera of whoever it hits, because the sound
+-- has faded to nothing at `farthest`. The camera is up to `NEAR` behind their mech.
+local CARRIES = 1.25
+for id, part in Parts.list do
+	local gun = part.gun
+	if gun then
+		local reach = REACH[GameSound.fire(id) or if gun.mend then "RepairBeam" else "Punch"]
+		reach.farthest = math.max(reach.farthest or 0, CARRIES * (gun.range + GameSound.NEAR))
+	end
+end
+-- The tail is the machine gun's own echo, and whoever hears a cannon fire also hears it hit.
+REACH.MachineGunTail.farthest = REACH.MachineGun.farthest
+REACH.CannonHit.farthest = REACH.Cannon.farthest
+
 GameSound.list = {} :: { [string]: Sound }
 for name, reach in REACH do
 	local takes: { Take } = {}
@@ -164,6 +199,7 @@ for name, reach in REACH do
 		gap = reach.gap,
 		loops = reach.loops,
 		slow = reach.slow,
+		warns = reach.warns,
 	}
 end
 
@@ -188,18 +224,6 @@ function GameSound.isHeard(damage: number, since: number, last: number): boolean
 	return since >= GameSound.HIT_GAP or damage > last
 end
 
-local FIRES: { [string]: string } = {
-	Railgun = "Railgun",
-	Cannon = "Cannon",
-	MachineGun = "MachineGun",
-	Scattergun = "Scattergun",
-	Flak = "Flak",
-	Launcher = "Launcher",
-	Mortar = "Mortar",
-	Missile = "Missile",
-	Seeker = "Seeker",
-	Drone = "Drone",
-}
 -- What lands on armor with a sound of its own instead of the ring of a bullet. A railgun shoots energy.
 local LANDS: { [string]: string } = {
 	Cannon = "CannonHit",
@@ -211,11 +235,6 @@ local LANDS: { [string]: string } = {
 -- A fast machine gun fires every 0.15 seconds, so after this many without a shot it has stopped. The slow ones stop
 -- after every shot. The file of `MachineGunTail` starts this late in the last shot's echo.
 GameSound.STOPPED = 0.22
-
--- The sound of a gun's shot, by the ID of the part. An arm is heard when it swings, and a repair beam hums while it is on.
-function GameSound.fire(id: string): string?
-	return FIRES[Parts.jobs[id] or ""]
-end
 
 -- The sound of its shot on armor.
 function GameSound.armor(id: string): string
