@@ -5,9 +5,9 @@ local Parts = require("../src/shared/Parts")
 local Products = require("../src/shared/Products")
 local StarterKit = require("../src/shared/StarterKit")
 
--- Levels 2 and 4 give Bald Tires. Once both are reached, the shop is what is left.
-assert(PartSources.describe("JunkWheel", 1) == "level 2 or 320 Scrap in the shop")
-assert(PartSources.describe("JunkWheel", 2) == "level 4 or 320 Scrap in the shop")
+-- Levels 3 and 4 give Bald Tires. Once both are reached, the shop is what is left.
+assert(PartSources.describe("JunkWheel", 1) == "level 3 or 320 Scrap in the shop")
+assert(PartSources.describe("JunkWheel", 3) == "level 4 or 320 Scrap in the shop")
 assert(PartSources.describe("JunkWheel", 4) == "320 Scrap in the shop")
 for id, part in Parts.list do
 	if BuildRules.FREE[id] then
