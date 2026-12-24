@@ -39,16 +39,31 @@ local environment = {
 	Enum = roblox.Enum,
 	UDim2 = roblox.UDim2,
 	Font = roblox.Font,
-	script = { Parent = { giant_plan = "giant_plan" } },
+	script = { Parent = { giant_plan = "giant_plan", look_kit = "look_kit" } },
 }
 local function run(path: string)
 	return luau.load(fs.readFile(path), { debugName = path, environment = environment })()
 end
 
 GiantBayKit.plan = run("models/map/giant_plan.luau")
-function environment.require()
-	return GiantBayKit.plan
+function environment.require(name: string)
+	return if name == "giant_plan" then GiantBayKit.plan else run(`models/map/{name}.luau`)
 end
+
+-- What bay_look.luau or yard_look.luau makes of a list of pieces: the function that dresses a bay or the yard. Every mesh is as large
+-- as the uploaded one.
+function GiantBayKit.dresser(name: string, list)
+	local ids = {}
+	for piece, info in list.pieces do
+		ids[piece] = Instance.new("MeshPart")
+		ids[piece].Size = Vector3.new(table.unpack(info.size))
+	end
+	for _, look in { "BayTrim", "BayFloor", "BayMarks", "BayScreens", "YardGround" } do
+		ids[look] = Instance.new("SurfaceAppearance")
+	end
+	return run(`models/map/{name}.luau`)(list, ids)
+end
+GiantBayKit.services = services
 
 -- What the scripts look for in the old hangar ring: a bay, its dock and its airlock.
 local function oldRing(slots: { number })

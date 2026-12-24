@@ -1,7 +1,7 @@
 """Packs every mesh of the hangar for its upload (docs/maps/hangar-look.md).
 
 python bay_upload.py <folder with the .glb files of dock.py> <plugin.rbxmx> writes a Studio plugin that carries the meshes of
-bay.py, its lift, and the dock's meshes with their picture coordinates from dock_skin.py, as far as they have no ID in
+bay.py and yard_kit.py, the lift, and the dock's meshes with their picture coordinates from dock_skin.py, as far as they have no ID in
 models/assets.json yet. After changing a mesh, take its ID out of there. bay_upload.luau is what the plugin runs: in the game's
 place it uploads each mesh once and changes nothing there. The IDs go into models/assets.json, next to those of the pictures of
 bay_textures.py, which Studio's own image upload takes.
@@ -19,6 +19,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "../kit"))
 import bay  # noqa: E402
 import dock_skin  # noqa: E402
+import yard_kit  # noqa: E402
 from plugin import UPLOAD_PLACE, item  # noqa: E402
 
 # One corner is 28 bytes: three floats for its place, three short numbers for its normal and a spare, two floats for its picture.
@@ -28,7 +29,7 @@ LONG = 190000  # Roblox allows 200,000 letters in one value.
 
 def meshes(dock):
     """Every mesh by its name in models/assets.json: points, normals, uvs counted from the top, and triangles."""
-    for m in [*bay.placed().values(), *bay.lift()]:
+    for m in [*{**bay.placed(), **yard_kit.placed()}.values(), *bay.lift()]:
         points, normals, uvs, faces = [], [], [], []
         for face, uv, normal in zip(m.faces, m.uvs, m.normals):
             n = len(points)
