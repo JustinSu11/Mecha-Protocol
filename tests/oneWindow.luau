@@ -268,4 +268,11 @@ clan.show()
 look()
 assert(second.Enabled, "the clan window can't show a clan tag over the player's head")
 
+-- The results leave the screen a moment after their phase has ended. The buttons on foot come back after them.
+assert(not HangarMenu.showsResults(), "the results count as up without a match")
+HangarMenu.setResults(true)
+assert(HangarMenu.showsResults(), "the menu covers results that are still on the screen")
+HangarMenu.setResults(false)
+assert(not HangarMenu.showsResults(), "the menu stays hidden after the results")
+
 print("ok: one window at a time")
