@@ -130,6 +130,9 @@ local dock = {
 	FindFirstChild = function(_, name: string)
 		return if name == "BuilderControls" then controls else spot
 	end,
+	GetDescendants = function()
+		return {}
+	end,
 }
 local yard = {
 	FindFirstChild = function()
