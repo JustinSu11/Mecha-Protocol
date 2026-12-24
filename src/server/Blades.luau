@@ -16,6 +16,9 @@ local Blades = {}
 -- A blade that touches nothing looks again after this many seconds.
 local LOOK_AGAIN = 0.1
 
+-- When a blade may cut next, and whether it cut the last time it was due, so that it is in contact now.
+type Edge = { at: number, cuts: boolean }
+
 -- The part of an enemy that a blade touches, the closest to its middle, and where.
 local function touched(mech: Model, blade: BasePart): (Model?, number, Vector3)
 	local params = OverlapParams.new()
@@ -42,7 +45,7 @@ local function touched(mech: Model, blade: BasePart): (Model?, number, Vector3)
 end
 
 -- Cuts once with every blade of this mech that is due, touches something and can pay for it.
-local function cut(mech: Model, due: { [BasePart]: number }, sparks: UnreliableRemoteEvent, now: number)
+local function cut(mech: Model, edges: { [BasePart]: Edge }, sparks: UnreliableRemoteEvent, now: number)
 	local clock = workspace:GetServerTimeNow()
 	local jammed = mech:GetAttribute("JammedUntil")
 	if
@@ -51,22 +54,19 @@ local function cut(mech: Model, due: { [BasePart]: number }, sparks: UnreliableR
 	then
 		return
 	end
-	local count = 0
-	for _ in due do
-		count += 1
-	end
-	local every = Saw.every(count)
-	for blade, at in table.clone(due) do
+	for blade, edge in table.clone(edges) do
+		local at = edge.at
 		-- An earlier one may have ended the fight.
 		if now < at or not mech.Parent then
 			continue
 		end
-		due[blade] = now + LOOK_AGAIN
+		edge.at = now + LOOK_AGAIN
 		local energy = Energy.of(mech, clock)
 		if energy < Saw.ENERGY then
 			continue
 		end
 		local other, index, spot = touched(mech, blade)
+		edge.cuts = false
 		local damage = Parts.list[blade.Name].cut
 		if not other or not damage then
 			continue
@@ -75,7 +75,13 @@ local function cut(mech: Model, due: { [BasePart]: number }, sparks: UnreliableR
 		if MechHealth.hitPart(other, index, damage, mech, "Blade", shove, nil, Saw.CARRIES) <= 0 then
 			continue
 		end
-		due[blade] = Reload.next(at, now, every)
+		edge.cuts = true
+		-- Only blades that touch something share the cuts, so one that hangs in the air takes none from the others.
+		local count = 0
+		for _, each in edges do
+			count += if each.cuts then 1 else 0
+		end
+		edge.at = Reload.next(at, now, Saw.every(count))
 		mech:SetAttribute("EnergyLeft", energy - Saw.ENERGY)
 		mech:SetAttribute("EnergySpentAt", clock)
 		local passive = Passives.of(blade.Name)
@@ -88,14 +94,13 @@ end
 
 -- Call once for every mech that can fight. `sparks` tells every device where a blade cuts.
 function Blades.add(mech: Model, sparks: UnreliableRemoteEvent)
-	-- When each blade may cut next.
-	local due: { [BasePart]: number } = {}
+	local edges: { [BasePart]: Edge } = {}
 	local function watch(block: Instance)
 		if block:IsA("BasePart") and Parts.jobs[block.Name] == "Blade" then
-			due[block] = 0
+			edges[block] = { at = 0, cuts = false }
 			-- A blade that broke off cuts nothing.
 			block:GetPropertyChangedSignal("Parent"):Once(function()
-				due[block] = nil
+				edges[block] = nil
 			end)
 		end
 	end
@@ -105,8 +110,8 @@ function Blades.add(mech: Model, sparks: UnreliableRemoteEvent)
 	-- Repairs can add blades later.
 	local added = mech.ChildAdded:Connect(watch)
 	local step = RunService.Heartbeat:Connect(function()
-		if next(due) then
-			cut(mech, due, sparks, os.clock())
+		if next(edges) then
+			cut(mech, edges, sparks, os.clock())
 		end
 	end)
 	mech.Destroying:Once(function()
