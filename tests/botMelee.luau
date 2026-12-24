@@ -72,6 +72,8 @@ local services: { [string]: any } = {
 	},
 }
 local siblings: { [string]: any } = {
+	-- Nothing stands in the way, so it goes straight for its goal.
+	ArenaWays = { toward = function() end },
 	BotBrain = BotBrain,
 	Detour = {
 		needed = function()
