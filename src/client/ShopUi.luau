@@ -822,10 +822,14 @@ function ShopUi.grade(item: Item, grade: number, muted: boolean?)
 	item.name.TextColor3 = if muted then ShopUi.colors.dim else ShopUi.colors.bone
 end
 
--- Sets a card's price. A price the player can't pay yet turns red and gets a lock, for who can't see the red.
+-- Writes a price. One the player can't pay yet turns red and gets a lock, for who can't see the red.
+function ShopUi.writePrice(label: TextLabel, text: string, canPay: boolean?)
+	label.Text = if canPay == false then `🔒 {text}` else text
+	label.TextColor3 = if canPay == false then ShopUi.colors.short else ShopUi.colors.scrap
+end
+
 function ShopUi.setPrice(item: Item, text: string, canPay: boolean?)
-	item.price.Text = if canPay == false then `🔒 {text}` else text
-	item.price.TextColor3 = if canPay == false then ShopUi.colors.short else ShopUi.colors.scrap
+	ShopUi.writePrice(item.price, text, canPay)
 end
 
 -- Kept so screens built for Ui still work. The shop's tags sit on the picture, so nothing moves.

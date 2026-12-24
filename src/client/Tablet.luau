@@ -231,7 +231,7 @@ function Tablet.start()
 	side.Size = UDim2.new(0.45, 0, 1, -top)
 	local view = Instance.new("ViewportFrame")
 	view.Size = UDim2.new(1, 0, 0, 200)
-	view.BackgroundColor3 = Ui.colors.ink
+	view.BackgroundColor3 = Ui.colors.well
 	view.BorderSizePixel = 0
 	view.LayoutOrder = 1
 	Ui.stroke(view)

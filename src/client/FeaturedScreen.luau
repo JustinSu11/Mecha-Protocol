@@ -255,7 +255,8 @@ function FeaturedScreen.start()
 			heroTag.Text = `TODAY'S BEST DEAL  -{off(deal)}%`
 			heroName.Text = part.name
 			heroLine.Text = PartInfo.short(deal.id)
-			heroPrice.Text = `<s>{UiText.number(deal.normal)}</s>  {UiText.number(deal.price)} SCRAP`
+			local normal = UiText.colored(`<s>{UiText.number(deal.normal)}</s>`, Ui.colors.bone:ToHex())
+			Ui.writePrice(heroPrice, `{normal}  {UiText.number(deal.price)} SCRAP`, Ui.scrap() >= deal.price)
 			setHero("Buy", BUY_WIDTH)
 			Ui.tintBuy(heroButton, deal.price)
 			showClock("Ends in", clock)

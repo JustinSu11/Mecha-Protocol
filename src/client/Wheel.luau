@@ -77,8 +77,13 @@ local STICK_PUSH = 0.5
 -- Above the weapon bar and the other things that use the number keys.
 local PRIORITY = Enum.ContextActionPriority.High.Value + 1
 
-export type Wedge =
-	{ paint: (fill: Color3, line: Color3) -> (), label: TextLabel, picture: ImageLabel?, option: Option }
+export type Wedge = {
+	paint: (fill: Color3, line: Color3) -> (),
+	label: TextLabel,
+	picture: ImageLabel?,
+	figure: Frame?,
+	option: Option,
+}
 
 -- How many wheels are open.
 local openCount = 0
@@ -153,7 +158,7 @@ function Wheel.wedge(
 	layout.VerticalAlignment = Enum.VerticalAlignment.Center
 
 	local textSize = if isPhone then 12 else 15
-	local picture: ImageLabel? = nil
+	local picture: ImageLabel?, figure: Frame? = nil, nil
 	local image = option.icon and UiImages.icon(option.icon)
 	if option.draw then
 		local slot = Instance.new("Frame")
@@ -161,6 +166,7 @@ function Wheel.wedge(
 		slot.Size = UDim2.new(1, 0, 1, -(textSize + 6))
 		slot.Parent = box
 		option.draw(slot)
+		figure = slot
 	elseif image then
 		local made = Instance.new("ImageLabel")
 		made.BackgroundTransparency = 1
@@ -184,6 +190,7 @@ function Wheel.wedge(
 	return {
 		label = label,
 		picture = picture,
+		figure = figure,
 		option = option,
 		paint = function(fill, line)
 			for _, path in fills do
@@ -209,6 +216,11 @@ function Wheel.light(wedge: Wedge, isLit: boolean)
 	end
 	if wedge.picture then
 		wedge.picture.ImageColor3 = wedge.label.TextColor3
+	end
+	-- A pale figure would disappear on a white wedge.
+	local view = wedge.figure and wedge.figure:FindFirstChildOfClass("ViewportFrame")
+	if view then
+		view.ImageColor3 = if isLit and not option.isOff then Ui.colors.raised else Color3.new(1, 1, 1)
 	end
 end
 

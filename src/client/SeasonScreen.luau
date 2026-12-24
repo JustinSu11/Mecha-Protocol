@@ -232,6 +232,7 @@ function SeasonScreen.start()
 	local names = Instance.new("Frame")
 	names.BackgroundTransparency = 1
 	names.Parent = tracks
+	Ui.pad(names, 0, 3)
 	local track = Instance.new("ScrollingFrame")
 	track.Selectable = false
 	track.BackgroundTransparency = 1
@@ -248,6 +249,10 @@ function SeasonScreen.start()
 	for at, text in { "Free", "Premium" } do
 		rows[at] = Ui.label(names, string.upper(text), 17, Ui.fonts.title)
 		rows[at].TextColor3 = Ui.colors.head
+		-- As dark as the rewards beside it, so it can be read over anything in the hangar.
+		rows[at].BackgroundColor3 = Ui.colors.steel
+		rows[at].BackgroundTransparency = Ui.PANEL_FADE
+		rows[at].TextXAlignment = Enum.TextXAlignment.Center
 	end
 
 	local columns: { Column } = {}
@@ -341,10 +346,10 @@ function SeasonScreen.start()
 		local room = whole - 2 * around - above - below - 2 * gap
 		isLow = room < ROOMY_TRACKS
 		local tall = math.max(LEAST_TRACKS, room)
-		local strip = if isLow then LOW_STRIP else STRIP
+		local strip, between = if isLow then LOW_STRIP else STRIP, if isLow then GAP / 2 else GAP
 		for at, label in rows do
-			label.Position = UDim2.new(0, 0, (at - 1) / 2, if at == 1 then strip else strip / 2)
-			label.Size = UDim2.new(1, 0, 0.5, -strip / 2)
+			label.Position = UDim2.new(0, 0, (at - 1) / 2, between + if at == 1 then strip else strip / 2)
+			label.Size = UDim2.new(1, -GAP, 0.5, -strip / 2 - between)
 		end
 		buttons.Size = UDim2.fromScale(if isShort then LOW_BUTTONS else BUTTONS, 1)
 		note.Size = UDim2.fromScale(if isShort then 1 - LOW_BUTTONS - 0.02 else NOTE, 1)
