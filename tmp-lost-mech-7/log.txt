@@ -1,0 +1,40 @@
+JOB7: can a player leave the map or get stuck
+Code: tmp/next-all 83b7d6aa, local copy. Starter mech plus one Junk Thruster under the middle frame: lift 27.6 (20 is enough to fly), speed 60.
+Times are in seconds, places are x, y, z in studs.
+
+1. FALL OUT OF THE WORLD, NO MATCH (put at y -450 by the server)
+hangar:          mech gone and pilot dead at 0.85, new mech in the dock and pilot home at 4.11
+practice arena:  mech gone and pilot dead at 0.77, new mech in the dock and pilot home at 4.12
+Menu, new mech and CLIMB IN seen both times. The clone number stayed at 1.
+
+2. IN A MATCH WITH 6 BOTS (god mode on for the mech, ground at y 126)
+300 under the ground (y -174): back up after 1.96, lowest y -452
+300 again            (y -174): back up after 1.97, lowest y -447
+390 under the ground (y -264): back up after 1.48, lowest y -421
+480 under the ground (y -354): back up after 1.13, lowest y -439
+put at y -498:                 back up after 0.23
+mech deleted on the server (the case of JOB6): results after 0.08, new mech and pilot docked after 3.39, Break after 5.44
+
+3. UP IN A PRACTICE ARENA, SPACE HELD FOR 30 S (Practice08)
+61 high at the start, 130 after 2 s, 179 after 4 s, then stopped by Practice08.Lid (underside at y 210) until the end.
+Rays up every 20 studs in all 8 practice arenas: no spot with open sky.
+
+4. GAPS IN THE HANGAR
+A box is moved through all the space it can reach from dock 01, against everything a mech collides with:
+box 16 (two grids), 18, 27, 36 and 44 studs wide: the hangar, the halls and the practice arenas are reached, never the outside.
+(A first run of box 16 seemed to leak. It stood exactly against a wall, and such a cast skips that wall. Two shifted grids: 0 leaks.)
+Doors and airlocks were closed as they are outside a match.
+Flown with W and boost, Space let go first:
+top of the inner wall, bright slit (285, 189, 3440): stopped at z 3386 by LeftRevetment.Partition and the roof
+roof corner by the slit:                            stopped at (152, 176, 3388) by the same wall
+above the door of Airlock01:                        stopped at (0, 167, 3395) by its DoorHousing
+hall to Practice08, toward the outside:             stopped at (-1403, 149, 3958) by Practice08.Deflector and Entry roof
+With Space still held against a roof, W and boost moved the mech less than 4 studs in 12 s.
+Sky shows through a slit at about (285, 212, 3356), between the inner wall and the roof. It is solid.
+
+5. LEAVE OUTSIDE (put there by the server, because no way out was found)
+on the hangar roof (0, 297, 3600): X, docked after 0.22
+in the air outside (0, 798, 6500): X, docked after 0.20
+Driven off the roof outward: falls beside the map, gone below y -500, afterwards docked with a new mech.
+
+RED ERRORS: none. Warnings as before: data stores and clans not reachable in a local copy, weekly reward, tester kit, one picture not found.
