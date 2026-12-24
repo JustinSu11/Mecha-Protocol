@@ -103,6 +103,25 @@ for name, bad in { number = 7, ["a God part"] = "GodRailgun", ["no part"] = "Ban
 	assert(result == "ok" and opened and opened.save.kingpinMark == nil, `A mark that is {name} did harm`)
 	assert(opened.save.kingpinDry == 17)
 end
+-- The part a player works toward is saved too, and is only a wish like the mark: a bad one is dropped.
+assert(hunter.save.goal == nil and hunter.save.goalHad == nil, "A save without a goal got one")
+record.save.goal, record.save.goalHad = "JunkCannon", 1
+local _, saver = SaveRecord.open(stored(record), "A", 1000)
+assert(saver and saver.save.goal == "JunkCannon" and saver.save.goalHad == 1, "The goal got lost")
+for name, bad in { number = 7, ["a God part"] = "GodRailgun", ["no part"] = "Banana" } do
+	local data = stored(record.save) :: { [string]: unknown }
+	data.goal = bad
+	local result, opened = SaveRecord.open({ save = data }, "A", 1000)
+	assert(result == "ok" and opened and opened.save.goal == nil, `A goal that is {name} did harm`)
+end
+for name, bad in { text = "one", negative = -1 } do
+	local data = stored(record.save) :: { [string]: unknown }
+	data.goalHad = bad
+	local result, opened = SaveRecord.open({ save = data }, "A", 1000)
+	assert(result == "ok" and opened and opened.save.goal == "JunkCannon", `A count that is {name} did harm`)
+	assert(opened.save.goalHad == opened.save.owned.JunkCannon)
+end
+record.save.goal, record.save.goalHad = nil, nil
 local nineteen = stored(record.save) :: { [string]: unknown }
 nineteen.version, nineteen.kingpinMark = 19, nil
 local nineteenStatus, grown = SaveRecord.open({ save = nineteen }, "A", 1000)

@@ -18,6 +18,7 @@ local Fusing = require(ReplicatedStorage.Shared.Fusing)
 local HeldParts = require(ReplicatedStorage.Shared.HeldParts)
 local Levels = require(ReplicatedStorage.Shared.Levels)
 local Overtime = require(ReplicatedStorage.Shared.Overtime)
+local PartGoal = require(ReplicatedStorage.Shared.PartGoal)
 local PartPrices = require(ReplicatedStorage.Shared.PartPrices)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local PilotRanks = require(ReplicatedStorage.Shared.PilotRanks)
@@ -369,6 +370,9 @@ end
 
 -- Shows the player what they have. The HUD and the crate screen read these.
 local function publish(player: Player, save: SaveRecord.Save)
+	-- Everything that gives or takes parts ends up here.
+	PartGoal.settle(save)
+	player:SetAttribute("PartGoal", save.goal)
 	player:SetAttribute("Scrap", save.scrap)
 	player:SetAttribute("XP", save.xp)
 	for id in Crates.list do
@@ -633,6 +637,7 @@ function PlayerData.fuse(player: Player, target: string, used: { [string]: numbe
 	end
 	save.owned[target] = (save.owned[target] or 0) + 1
 	report(player, save, before, "Fusing", "Fuse")
+	publish(player, save)
 	Tracking.event(player, "PartsFused", 1, Parts.list[target] and `Grade {Parts.list[target].grade}` or nil)
 	return nil
 end
@@ -753,6 +758,16 @@ function PlayerData.markForbidden(player: Player, id: string): boolean
 		return false
 	end
 	save.kingpinMark = if id == "" then nil else id
+	publish(player, save)
+	return true
+end
+
+-- Picks the part the player works toward, or clears it with "". False if Scrap can't buy it.
+function PlayerData.setPartGoal(player: Player, id: string): boolean
+	local save = saves[player]
+	if not save or not PartGoal.pick(save, id) then
+		return false
+	end
 	publish(player, save)
 	return true
 end

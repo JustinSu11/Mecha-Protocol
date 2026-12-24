@@ -653,6 +653,21 @@ save.crates.Warden, roll = 10, 0.999
 won = assert(server.data.openCrates(player, "Warden", "Weapon", true))
 assert(string.match(won[37], "^Siege") and save.kingpinDry == 0, `The tenth of ten Wardens was {won[37]}`)
 
+-- The part they work toward shows on the player and ends once they buy it, win it or are given one.
+assert(not server.data.setPartGoal(player, "GodCannon"), "A part Scrap can't buy became a goal")
+assert(not server.data.setPartGoal(player, "Banana") and player:GetAttribute("PartGoal") == nil)
+assert(server.data.setPartGoal(player, "JunkCannon") and player:GetAttribute("PartGoal") == "JunkCannon")
+assert(server.data.setPartGoal(player, "") and player:GetAttribute("PartGoal") == nil and save.goal == nil)
+assert(server.data.setPartGoal(player, "JunkCannon"))
+save.scrap = 320
+assert(server.data.buyPart(player, "JunkCannon"))
+assert(player:GetAttribute("PartGoal") == nil and save.goal == nil, "Buying the part didn't end the goal")
+-- After selling a copy, the next one still ends it.
+assert(server.data.setPartGoal(player, "JunkCannon"))
+assert(server.data.sellPart(player, "JunkCannon") and save.goal == "JunkCannon")
+assert(server.data.give(player, "Part", "JunkCannon", 1))
+assert(save.goal == nil and player:GetAttribute("PartGoal") == nil, "The goal got stuck after a sale")
+
 -- An admin plays one visit as a new player and then has their old save back, complete.
 local Products = require("../src/shared/Products")
 local StarterKit = require("../src/shared/StarterKit")

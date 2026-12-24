@@ -4,6 +4,7 @@ local BuildRules = require("./BuildRules")
 local MechLayout = require("./MechLayout")
 local OldParts = require("./OldParts")
 local OldPlates = require("./OldPlates")
+local PartGoal = require("./PartGoal")
 local Contracts = require("./Contracts")
 local Crates = require("./Crates")
 local Paint = require("./Paint")
@@ -41,6 +42,9 @@ export type Save = {
 	kingpinDry: number,
 	-- The Forbidden part they are chasing with Kingpin Crates, if they marked one. See the climb in Crates.
 	kingpinMark: string?,
+	-- The part they work toward, and how many copies they had when they picked it. See PartGoal.
+	goal: string?,
+	goalHad: number?,
 	-- How far they are with today's contracts. See Contracts.
 	daily: Contracts.Daily,
 	-- Whether they finished or skipped their first fight, so neither it nor its free Rustbox comes back.
@@ -72,6 +76,7 @@ export type Record = { save: Save, lock: Lock? }
 -- Version 19 added the color of the effects to paint and schemes. `Paint.read` adds it to older ones.
 -- kingpinMark has no version of its own: it is optional, and servers from before it open the save and ignore it. A higher
 -- number would make them refuse the save, so nobody could go back to an older version of the game.
+-- goal and goalHad are optional in the same way.
 local VERSION = 19
 -- Roblox only sends a purchase again until it was confirmed, so old ones can go.
 SaveRecord.MOST_RECEIPTS = 100
@@ -263,6 +268,14 @@ local function readSave(raw: unknown): Save?
 	-- Only a wish, so a bad one is dropped and the save still opens. Older saves have none.
 	local mark = data.kingpinMark
 	local kingpinMark = if type(mark) == "string" and Crates.canMark(mark) then mark else nil
+	-- Only a wish too. A bad count starts over at what they own now.
+	local wish = data.goal
+	local goal = if type(wish) == "string" and PartGoal.canPick(wish) then wish else nil
+	local had = data.goalHad
+	local goalHad = if not goal
+		then nil
+		elseif type(had) == "number" and isCount(had) then had
+		else owned and owned[goal] or 0
 	local daily: Contracts.Daily? = if version < 15 then { day = 0, progress = {} } else readDaily(data.daily)
 	if not daily then
 		return nil
@@ -319,6 +332,8 @@ local function readSave(raw: unknown): Save?
 		receipts = receipts,
 		kingpinDry = kingpinDry,
 		kingpinMark = kingpinMark,
+		goal = goal,
+		goalHad = goalHad,
 		daily = daily,
 		firstFightDone = firstFightDone,
 		extras = extras,
