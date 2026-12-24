@@ -1,35 +1,40 @@
-"""python data.py <folder with the pictures of bay_textures.py>: packs pieces, pictures and layouts for look.luau. Test only."""
-import base64, json, math, os, struct, sys
+"""python data.py <folder with the pictures of bay_textures.py> <folder with the .glb files of dock.py>: packs pieces, pictures
+and layouts for look.luau. Test only."""
+import base64, json, os, sys
 import numpy as np, zstandard
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "../../models/map"))
-import bay
-T, OUT = sys.argv[1], os.path.join(HERE, "data"); SIDE = 1024  # the largest EditableImage
+import bay, dock_skin
+T, DOCK, OUT = sys.argv[1], sys.argv[2], os.path.join(HERE, "data"); SIDE = 1024  # the largest EditableImage
+for f in os.listdir(OUT): os.remove(os.path.join(OUT, f))
 def write(name, raw):
     open(os.path.join(OUT, name + ".txt"), "wb").write(base64.b64encode(zstandard.ZstdCompressor(level=19).compress(raw)))
-flat = {"WallShade", "WallGlass", "FloorLane", "FloorBay", "FloorWalk", "FloorRing", "FloorLine", "FloorTrench", "FloorTrack", "StageLight"}
 layouts = {str(k): bay.layout(k) for k in (21, 22, 23)}
 used = {p["piece"] for l in layouts.values() for p in l}
 blob, list_ = bytearray(), []
-for m in bay.pieces():
+# A corner is 24 bytes: three floats for its place, three signed bytes for its normal and one spare, two floats for its picture.
+CORNER = np.dtype([("p", "<f4", 3), ("n", "i1", 4), ("uv", "<f4", 2)])
+def put(name, points, normals, uvs, tris, **more):
+    points, normals = np.asarray(points, np.float64), np.asarray(normals, np.float64)
+    low, high = points.min(0), points.max(0); mid = (low + high) / 2
+    c = np.zeros(len(points), CORNER)
+    c["p"] = np.round(points - mid, 3); c["n"][:, :3] = np.round(normals / np.linalg.norm(normals, axis=1, keepdims=True) * 127); c["uv"] = np.round(uvs, 5)
+    c, back = np.unique(c.view("V24"), return_inverse=True); tris = back.reshape(-1)[np.asarray(tris)].astype("<u2")
+    assert len(c) < 60000 and len(tris) <= 20000, name
+    list_.append(dict(name=name, at=len(blob), verts=len(c), tris=len(tris), middle=mid.tolist(), **more))
+    blob.extend(c.tobytes() + tris.tobytes() + b"\0" * (-(len(tris) * 6) % 4))
+for m in {m.name: m for m in bay.pieces() + bay.joined(0) + bay.joined(1)}.values():
     if m.name not in used: continue
-    low = [min(p[k] for p in m.points) for k in range(3)]; high = [max(p[k] for p in m.points) for k in range(3)]
-    mid = [(a + b) / 2 for a, b in zip(low, high)]
-    seen, verts, tris = {}, [], []
-    for face, uvs, normals in zip(m.faces, m.uvs, m.normals):
-        ids = []
-        for i, uv, n in zip(face, uvs, normals):
-            n = bay.unit(n)
-            # Roblox counts v from the top.
-            key = tuple(round(c, 5) for c in (*(p - q for p, q in zip(m.points[i], mid)), *n, uv[0], 1 - uv[1]))
-            if key not in seen: seen[key] = len(verts); verts.append(key)
-            ids.append(seen[key])
-        tris += [(ids[0], ids[k], ids[k + 1]) for k in range(1, len(ids) - 1)]
-    assert len(verts) < 60000 and len(tris) <= 20000, m.name
-    list_.append(dict(name=m.name, sheet=m.sheet, tint=m.tint, at=len(blob), verts=len(verts), tris=len(tris), middle=mid, shadow=m.sheet == "trim" and m.name not in flat))
-    blob += np.array(verts, "<f4").tobytes() + np.array(tris, "<u2").tobytes()
+    points, normals, uvs, tris = [], [], [], []
+    for face, uv, normal in zip(m.faces, m.uvs, m.normals):
+        n = len(points); points += [m.points[i] for i in face]; normals += normal; uvs += [(u, 1 - v) for u, v in uv]  # Roblox counts v from the top
+        tris += [(n, n + k, n + k + 1) for k in range(1, len(face) - 1)]
+    put(m.name, points, normals, uvs, tris, sheet=m.sheet, tint=m.tint)
+for file in sorted(os.listdir(DOCK)):
+    for name, mesh in dock_skin.read(os.path.join(DOCK, file)).items():
+        put(f"{file[:-4]}.{name.split('.')[0]}", *dock_skin.skin(file[:-4], name, *mesh), sheet="dock")
 write("meshes", bytes(blob)); json.dump(dict(pieces=list_, layouts=layouts), open(os.path.join(OUT, "list.json"), "w"), separators=(",", ":"))
-tint = np.array([int(bay_c, 16) / 255 for bay_c in ("e8", "76", "1e")])
+tint = np.array([int(c, 16) / 255 for c in ("e8", "76", "1e")])
 for name in ("trim_color", "trim_normal", "trim_rough", "trim_metal", "trim_glow", "floor_color", "floor_normal", "floor_rough", "marks_color", "screens_color"):
     a = Image.open(f"{T}/{name}.png")
     if name == "trim_color":  # the orange baked in: only the real upload uses the tint mask
@@ -37,4 +42,4 @@ for name in ("trim_color", "trim_normal", "trim_rough", "trim_metal", "trim_glow
     a = a.convert("RGBA").resize((SIDE, SIDE), Image.LANCZOS); b = np.asarray(a).copy()
     if name != "marks_color": b[..., 3] = 255
     write(name, b.tobytes())
-print(len(list_), "pieces", sum(p["tris"] for p in list_), "triangles;", {f: os.path.getsize(os.path.join(OUT, f)) // 1000 for f in sorted(os.listdir(OUT))})
+print(len(list_), "meshes", sum(p["tris"] for p in list_), "triangles;", {f: os.path.getsize(os.path.join(OUT, f)) // 1000 for f in sorted(os.listdir(OUT))})

@@ -16,7 +16,14 @@ local function add(class, name, parent)
 	return made
 end
 local box = add("Folder", "BayLook", map:GetService("ServerStorage"))
-for name, path in { look = HERE .. "look.luau", view = HERE .. "view.luau", bay_look = "models/map/bay_look.luau" } do
+for name, path in
+	{
+		look = HERE .. "look.luau",
+		make = HERE .. "make.luau",
+		view = HERE .. "view.luau",
+		bay_look = "models/map/bay_look.luau",
+	}
+do
 	add("ModuleScript", name, box).Source = fs.readFile(path)
 end
 for _, file in fs.readDir(HERE .. "data") do
