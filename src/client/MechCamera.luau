@@ -8,14 +8,13 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CameraBoom = require(Shared:WaitForChild("CameraBoom"))
 local CameraFrame = require(Shared:WaitForChild("CameraFrame"))
+local MechSize = require(Shared:WaitForChild("MechSize"))
 local MouseAim = require(Shared:WaitForChild("MouseAim"))
 local LiftView = require(script.Parent:WaitForChild("LiftView"))
 local MouseLock = require(script.Parent:WaitForChild("MouseLock"))
 
 local MechCamera = {}
 
--- How far the camera sits from the mech, in studs.
-local NEAREST, FARTHEST = 140, 320
 local HOLD_VIEW = 0.5
 -- How far it sits from the pilot when they are back on foot. StartView starts there too.
 local ON_FOOT = 14
@@ -31,8 +30,9 @@ local LOOK_AHEAD = { 0.15, 0.3, 0.45, 0.6 }
 -- How often it measures the mech, which loses parts in a fight, in seconds.
 local MEASURE_EVERY = 0.25
 
--- The mech the camera follows now.
+-- The mech the camera follows now, and how close and how far the camera sits from it, in studs.
 local followed: BasePart? = nil
+local nearest, farthest = CameraFrame.range(0)
 local guarding = false
 -- Which way the camera has to look until a moment on the clock.
 local heading, holdUntil = Vector3.zAxis, 0
@@ -157,7 +157,7 @@ local function guard()
 		end
 		top = CameraBoom.settle(top, reaches, step)
 		-- Right after it starts to follow a mech, the camera can still be far away.
-		wanted = math.min(math.max(wanted, distance), FARTHEST)
+		wanted = math.min(math.max(wanted, distance), farthest)
 		local line, params = way * wanted, wallParams()
 		-- A roof or a crane over the mech keeps the camera below it.
 		local rise = Vector3.yAxis * CameraFrame.lift(top, wanted)
@@ -186,7 +186,7 @@ local function guard()
 		blocked = blocked or clear < wanted
 		-- On a lift, the ground closes again below the camera and Roblox's camera snaps in, though the shaft is clear.
 		local held = blocked or next(LiftView.ground) ~= nil
-		wanted = math.min(CameraBoom.zoom(wanted, distance, NEAREST, held), FARTHEST)
+		wanted = math.min(CameraBoom.zoom(wanted, distance, nearest, held), farthest)
 		length = CameraBoom.next(length, wanted, clear, ahead, step)
 		camera.CFrame += pivot + way * length - camera.CFrame.Position
 	end)
@@ -211,14 +211,15 @@ function MechCamera.follow(mech: Model, root: BasePart)
 	if not camera then
 		return
 	end
+	nearest, farthest = CameraFrame.range(MechSize.beyond(mech))
 	-- Raise the far limit first, because the near one can't go above it.
-	player.CameraMaxZoomDistance = FARTHEST
+	player.CameraMaxZoomDistance = farthest
 	-- The near limit pushes the camera out to where it starts, and then goes back so the player can zoom in.
 	local _, tall = measure(root)
-	player.CameraMinZoomDistance = CameraFrame.start(tall, NEAREST, FARTHEST)
+	player.CameraMinZoomDistance = CameraFrame.start(tall, nearest, farthest)
 	task.delay(HOLD_VIEW, function()
 		if followed == root then
-			player.CameraMinZoomDistance = NEAREST
+			player.CameraMinZoomDistance = nearest
 		end
 	end)
 	camera.CameraSubject = root

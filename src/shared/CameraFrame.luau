@@ -8,12 +8,22 @@ local CameraFrame = {}
 local BELOW = 0.17
 -- How far away the camera starts, in heights of the mech, so the feet are on the screen too.
 local AWAY = 2
+-- The closest and the farthest the camera goes, in studs, for a mech of up to 120 studs.
+local NEAREST, FARTHEST = 140, 320
+-- How much closer and farther it goes for each stud that a bigger mech sticks out past that. The corners stick out more
+-- than the sides, so the closest view stays outside of them. The farthest one shows the mech as big as before.
+local CLOSER, FARTHER = 1.45, 16 / 3
 -- How far down the camera looks at the start, in radians.
 CameraFrame.TILT = math.rad(12)
 
 -- How high above the mech's middle the camera turns. `top` is how high the mech reaches above its middle.
 function CameraFrame.lift(top: number, distance: number): number
 	return math.max(top, 0) + BELOW * distance
+end
+
+-- The closest and the farthest the camera goes for a mech that sticks out this many studs `beyond` one of 120 studs.
+function CameraFrame.range(beyond: number): (number, number)
+	return NEAREST + CLOSER * beyond, FARTHEST + FARTHER * beyond
 end
 
 -- How far away the camera starts for a mech this tall.

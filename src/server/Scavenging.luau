@@ -2,6 +2,7 @@
 -- Scrap in the arena during a match: picking it up, dropping it when destroyed, and spending it on repairs.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local MechSize = require(ReplicatedStorage.Shared.MechSize)
 local MechHealth = require(script.Parent.MechHealth)
 
 local Scavenging = {}
@@ -11,7 +12,7 @@ type Pile = { amount: number, model: Model }
 type Purse = { scrap: number, position: Vector3, repairingSince: number?, isLent: boolean }
 
 local CHECK_EVERY = 0.1
--- How close a mech has to get to a pile, measured along the ground.
+-- How close a mech has to get to a pile, measured along the ground. A bigger mech reaches farther.
 local REACH = 45
 -- How far the middle of a pile sits above the ground.
 local PILE_HEIGHT = 3.7
@@ -71,8 +72,9 @@ local function update(mech: Model, purse: Purse, seconds: number)
 		return
 	end
 	purse.position = root.Position
+	local reach = REACH + MechSize.beyond(mech)
 	for pile in piles do
-		if not purse.isLent and flat(pile.model:GetPivot().Position - root.Position) < REACH then
+		if not purse.isLent and flat(pile.model:GetPivot().Position - root.Position) < reach then
 			piles[pile] = nil
 			pile.model:Destroy()
 			purse.scrap += pile.amount
