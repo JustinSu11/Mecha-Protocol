@@ -25,6 +25,8 @@ local POP_TIME = 0.45
 local WIDE, HIGH, MIDDLE, MARGIN = 440, 330, 0.56, 12
 -- The room at the card's sides, the plate with the reward, its line on top and its picture, in pixels.
 local SIDE, PLATE_AT, PLATE_HIGH, EDGE, ICON = 16, 60, 148, 3, 48
+-- How often it looks whether the player is in their mech, in seconds.
+local LOOK_EVERY = 0.1
 -- A crate's color, and how much of the reward's color the top of its plate has.
 local CRATE_COLOR, TINT = Color3.fromHex("#c77dff"), 0.27
 
@@ -166,7 +168,13 @@ function MatchRewardPopup.start()
 	-- The server sets the match counts of the rewards a match earned as soon as the player is out, which can be a moment
 	-- before the match ends. It clears them at the next launch.
 	local state = ReplicatedStorage:WaitForChild("MatchState")
-	local isTold = false
+	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
+	local isTold, wasPiloting = false, false
+	-- In the mech the mouse is locked and turns the view, so nobody could press Nice!, and FIGHT waited behind the card.
+	local function isPiloting(): boolean
+		local mech = mechs:FindFirstChild(tostring(player.UserId))
+		return mech ~= nil and mech:GetAttribute("Piloted") == true
+	end
 	local function check()
 		local earned = player:GetAttribute("EarnedMatchRewards")
 		if typeof(earned) ~= "string" or earned == "" then
@@ -179,7 +187,7 @@ function MatchRewardPopup.start()
 		local phase = state:GetAttribute("Phase")
 		-- The scores on the results can stay open into the break.
 		local isOver = player:GetAttribute("ResultsUp") == true
-		if isTold or isOver or phase == "Fight" or phase == "End" or AfterDeath.wasShown() then
+		if isTold or isOver or isPiloting() or phase == "Fight" or phase == "End" or AfterDeath.wasShown() then
 			return
 		end
 		local matches = tonumber(string.split(earned, " ")[1])
@@ -191,6 +199,16 @@ function MatchRewardPopup.start()
 	player:GetAttributeChangedSignal("EarnedMatchRewards"):Connect(check)
 	player:GetAttributeChangedSignal("ResultsUp"):Connect(check)
 	state:GetAttributeChangedSignal("Phase"):Connect(check)
+	while true do
+		local now = isPiloting()
+		if now and not wasPiloting then
+			hide()
+		elseif wasPiloting and not now then
+			check()
+		end
+		wasPiloting = now
+		task.wait(LOOK_EVERY)
+	end
 end
 
 return MatchRewardPopup

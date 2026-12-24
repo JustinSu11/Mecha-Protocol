@@ -21,6 +21,7 @@ local StatBars = require(Shared:WaitForChild("StatBars"))
 local TextPx = require(Shared:WaitForChild("TextPx"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local BlockRow = require(script.Parent:WaitForChild("BlockRow"))
+local CardFill = require(script.Parent:WaitForChild("CardFill"))
 local CardPictures = require(script.Parent:WaitForChild("CardPictures"))
 local KindColumn = require(script.Parent:WaitForChild("KindColumn"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
@@ -815,8 +816,11 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	local shownLayout: BuilderLayout.Layout? = nil
 	-- What SAVE says, which the bar puts back after it sizes its buttons.
 	local saveWord = "SAVE"
-	-- The parts in the list, in order. Only listed cards build their 3D windows, and only while the list is open.
+	-- The parts of the list as the builder last gave them, in order, and the IDs of those that have their card by now. Only
+	-- they build their 3D windows. Both happen only while the list is open.
+	local entries: { Inventory.Entry } = {}
 	local listed: { string } = {}
+	local shownPick: string? = nil
 	local isGone = false
 	local drawPictures = CardPictures.create(cardList, function(id)
 		cards[id].draw()
@@ -838,6 +842,51 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 			blocks.draw()
 		end
 		drawPictures(table.clone(listed))
+	end
+	-- Returns whether the card had to be made.
+	local function showCard(id: string, at: number): boolean
+		local entry, old = entries[at], cards[id]
+		local card = old or PartCard.create(cardList, id)
+		if not old then
+			card.button.Activated:Connect(function()
+				-- Pressing the part in hand again closes the list, to build with it.
+				if shownPick == id then
+					calls.drawer("Parts")
+				else
+					calls.pick(id)
+				end
+			end)
+			card.resize(shownLayout ~= nil and shownLayout.compact)
+			cards[id] = card
+		end
+		card.button.LayoutOrder = at
+		card.button.Visible = true
+		-- A part with no copies left is grey, but can still be picked to see what it does.
+		card.setCount(if entry.left == math.huge then "FREE" else UiText.number(entry.left), entry.left > 0)
+		card.pick(id == shownPick)
+		return old == nil
+	end
+	local fillCards = CardFill.create(showCard, function()
+		return not isGone and shownLayout ~= nil and shownLayout.cards ~= nil
+	end, function(count: number)
+		table.clear(listed)
+		for at = 1, count do
+			listed[at] = entries[at].id
+		end
+		drawCards()
+	end)
+	local function showCards()
+		local ids: { string }, isShown: { [string]: boolean } = {}, {}
+		for at, entry in entries do
+			ids[at] = entry.id
+			isShown[entry.id] = true
+		end
+		for id, card in cards do
+			if not isShown[id] then
+				card.button.Visible = false
+			end
+		end
+		fillCards(ids)
 	end
 
 	local screen = {} :: Screen
@@ -882,7 +931,6 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	end
 
 	local hasPick, isEmpty = false, false
-	local shownPick: string? = nil
 	local shownKind: Parts.Kind? = nil
 	-- FIGHT stands in the clock's place, beside TEST and as tall as it, or below the bar on a small phone. Queued, it says
 	-- the time to the match, and a press leaves the queue.
@@ -1050,7 +1098,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 			end
 		end
 		if list and not wasOpen then
-			drawCards()
+			showCards()
 		end
 	end
 
@@ -1191,39 +1239,10 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		empty.Text = if search.Text ~= ""
 			then "No part of yours matches that."
 			else "Nothing here yet. Fights, crates and the shop give parts."
-		table.clear(listed)
-		local isShown: { [string]: boolean } = {}
-		for at, entry in view.entries do
-			local id = entry.id
-			listed[at] = id
-			isShown[id] = true
-			local made = cards[id]
-			if not made then
-				made = PartCard.create(cardList, id)
-				made.button.Activated:Connect(function()
-					-- Pressing the part in hand again closes the list, to build with it.
-					if shownPick == id then
-						calls.drawer("Parts")
-					else
-						calls.pick(id)
-					end
-				end)
-				cards[id] = made
-			end
-			made.button.LayoutOrder = at
-			made.button.Visible = true
-			-- A part with no copies left is grey, but can still be picked to see what it does.
-			made.setCount(if entry.left == math.huge then "FREE" else UiText.number(entry.left), entry.left > 0)
-			made.pick(id == picked)
-		end
-		for id, made in cards do
-			if not isShown[id] then
-				made.button.Visible = false
-			end
-		end
+		entries = view.entries
 		shownPick = picked
 		tag.Visible = picked ~= nil and view.tool == "Build"
-		drawCards()
+		showCards()
 
 		table.clear(slotIds)
 		for at, slot in slots do

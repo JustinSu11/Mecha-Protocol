@@ -97,12 +97,12 @@ The kind of weapon decides, and [the list](../sounds/game/README.md#bullets-or-e
 - "Robocraft sounds would work too", as something to learn from next to Armored Core. Listen to [Robocraft's heavy plasma](https://www.youtube.com/watch?v=xQIC307wyCM), [every weapon of Armored Core 6](https://www.youtube.com/watch?v=VqdD0zY-KL0) and [a mech that blows up in it](https://www.youtube.com/watch?v=WdcZfCgfmMI&t=122s). Copy the feel, never the audio.
 - He hears every sound before it goes into the game.
 
-**Where it stands, 2026-12-24 at 14:06 UTC.** Claude checked all 162 files of #1279, #1282, #1289, #1316, #1326, #1331, #1338 and #1344. They start at once, keep to their length, don't clip, and the loops close. All of them but `Hover` are on Justin's page, A next to B, played the way the game plays them. He is asleep, so his picks come later and land here. Please go on with crates and rewards, then alerts, screens and the sets. What we measured helps with those:
+**Where it stands, 2026-12-24 at 17:40 UTC.** Every sound on the list is here, thank you. Claude checked all the files, now also the 111 of #1350, #1355 and #1361: they start at once, keep to their length, don't clip, and the loops close. All of them are on Justin's page, A next to B, played the way the game plays them, with your new `Hover` in place of the pads. **There is nothing left to make until his picks come.** They land here.
 
-- **`Hover` again, please:** your two came before the change of plan. Rotors take the place of hover pads soon, so [the list](../sounds/game/README.md#movement) now asks for rotors that chop the air, low and heavy.
-- **Shrill:** 79% or more of `AbilityReady` (both), `EnergyEmpty` (both), `LowPower-b` and `HitMark-b` is above 3 kHz. That range made him cringe in the first railgun. These are short and quiet in the game, so he decides. For crates and screens, please keep the weight below it.
+- **Your listening requests:** the page plays Press then Open, Press then Failure, each crate from drop to reveal, and each set on a cannon. Claude can't hear, and Justin hears everything with its name. So nobody has tested blind whether players tell the four openings or the 15 sets apart, or mix up `Drone` with `Seeker` and `Launcher` with `Mortar`.
+- **`WorldsEndHit`:** the page plays B in both.
+- **Shrill:** 79% or more of `AbilityReady` (both), `EnergyEmpty` (both), `LowPower-b` and `HitMark-b` is above 3 kHz. That range made him cringe in the first railgun. Of the new files, `Reveal-a` has the most with 57%, then `ZeroHourFire-b` with 40%. He decides.
 - **Small speakers:** a phone plays little below 350 Hz. Without that part, the new `Railgun` and `RailgunHit` are about 8 dB quieter and `Hit-b` about 10 dB, but `CannonHit-b` only 2 dB. If he says they get lost, the range from 500 Hz to 3 kHz is what's missing.
-- **Not tested:** whether players mix up `Drone` with `Seeker` or `Launcher` with `Mortar`. Claude can't hear, and Justin hears each with its name.
 - **`MachineGunTail` isn't needed any more.** Since #1245 the game plays no separate ending.
 
 **3. What to make.** The list has all 126 sounds with 144 files: when each one plays, how long it is and how many takes it needs. It also has the rules for the files. The order is Claude's choice:
@@ -120,7 +120,7 @@ The kind of weapon decides, and [the list](../sounds/game/README.md#bullets-or-e
    | `Explode` | "A is closer to what I want but the ending sounds like you threw something big into water or a wave crashing" | From 1 to 2 seconds the rumble drops away and a wash of noise stands alone. Keep the first second. End on the low rumble with single pieces of steel falling, no wash |
 2. **Done, he hears them next:** the sounds that tell a player what to do next, in two versions each. First `LowPower`, `MissileLock`, `PartBreak` and `Kill`. Then five new ones: `HitSelf`, `PartLost`, `EnergyEmpty`, `BoostEmpty` and `AbilityReady`. A review of the whole game found that a player can't hear any of those five moments. From #1245 on, the game lowers all other sounds of the fight by 6 dB while the first beat of `LowPower` plays.
 3. **Done, he hears them next:** the other weapons and hits, then movement, the match, the hangar and the builder.
-4. **Now:** everything else, one group of the list at a time.
+4. **Done, he hears them next:** everything else.
 
 This splits well between subagents: one sound each, and you listen to all of them together at the end. They have to sound like one game.
 

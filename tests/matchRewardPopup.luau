@@ -145,6 +145,16 @@ local services: { [string]: any } = {
 		end,
 	},
 }
+local mech: any = nil
+local workspace = {
+	WaitForChild = function()
+		return {
+			FindFirstChild = function()
+				return mech
+			end,
+		}
+	end,
+}
 local Popup = luau.load(luau.compile(fs.readFile("src/client/MatchRewardPopup.luau")), {
 	environment = {
 		game = {
@@ -177,9 +187,16 @@ local Popup = luau.load(luau.compile(fs.readFile("src/client/MatchRewardPopup.lu
 		UDim = roblox.UDim,
 		Color3 = roblox.Color3,
 		TweenInfo = { new = function() end },
+		workspace = workspace,
+		task = { wait = coroutine.yield },
 	},
 })()
-Popup.start()
+local running = coroutine.create(Popup.start)
+-- The card looks around a few times a second.
+local function look()
+	assert(coroutine.resume(running))
+end
+look()
 
 local function phase(name: string)
 	state:SetAttribute("Phase", name)
@@ -235,6 +252,34 @@ wasOnDeathCard = true
 phase("End")
 phase("Break")
 assert(not card.Visible, "The reward gets a second card")
+
+-- In the second Studio try on 2026-12-24 the card stayed open when the player got into the mech. The mouse is locked
+-- there and turns the view, so nobody could press Nice!, and FIGHT stayed hidden behind the card.
+local function climb(isIn: boolean)
+	mech = holder()
+	mech:SetAttribute("Piloted", isIn)
+	look()
+end
+climb(false)
+fight()
+phase("End")
+pay()
+phase("Break")
+assert(card.Visible)
+climb(true)
+assert(not card.Visible and not Popup.isOpen(), "The card stays in front of someone who drives")
+climb(false)
+assert(not card.Visible, "The card comes a second time")
+-- Someone who is in the mech already gets it once they are out.
+fight()
+phase("End")
+climb(true)
+pay()
+phase("Break")
+assert(not card.Visible, "The card comes up in front of someone who drives")
+climb(false)
+assert(card.Visible, "The card never comes for someone who was in the mech")
+nice.Activated.fire()
 
 -- Its edges on an upright phone, a phone on its side and a computer, below Roblox's own bar.
 for _, size in { { X = 389, Y = 704 }, { X = 360, Y = 582 }, { X = 844, Y = 332 }, { X = 1920, Y = 1022 } } do
