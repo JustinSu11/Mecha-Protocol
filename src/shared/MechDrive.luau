@@ -288,7 +288,12 @@ end
 
 -- Lowers or raises a mech on legs toward where its pilot wants it.
 local function crouchStep(mech: Model, seconds: number, sinking: boolean)
-	local full = if mech:GetAttribute("CanCrouch") == true then number(mech, "Height") * MechDrive.CROUCH_SHARE else 0
+	-- With the last leg gone there is nothing to stand up with, so it is up at once.
+	if mech:GetAttribute("CanCrouch") ~= true then
+		crouches[mech] = nil
+		return
+	end
+	local full = number(mech, "Height") * MechDrive.CROUCH_SHARE
 	local goal = if sinking then full else 0
 	local depth = crouches[mech] or 0
 	local change = full / MechDrive.CROUCH_TIME * seconds
