@@ -454,9 +454,8 @@ def foot(q):
     u = (b - a).normalized()
     at = lambda t: a.lerp(b, t)
     lathe(q, "Hardware", at(0.05), at(0.45), [(0, 1.5), (1, 1.2)], 10)
-    for t, r, ch in ((0.16, 1.85, "Accent"), (0.23, 1.6, "Primary"), (0.4, 1.55, "Accent")):
+    for t, r, ch in ((0.16, 1.85, "Accent"), (0.23, 1.6, "Primary")):
         lathe(q, ch, at(t) - u * 0.4, at(t) + u * 0.4, [(0, r - 0.2), (0.3, r), (0.7, r), (1, r - 0.2)], 12)
-    lathe(q, "Secondary", at(0.25), at(0.38), [(0, 1.45), (1, 1.4)], 12)
     lathe(q, "Detail", at(0.43), at(0.62), [(0, 1.3), (1, 0.98)], 10)
     lathe(q, "Copper", at(0.615), at(0.68), [(0, 1.05), (1, 0.94)], 10)
     lathe(q, "Foam", at(0.675), at(0.72), [(0, 0.98), (1, 0.9)], 10)
@@ -470,7 +469,7 @@ def foot(q):
         solid(q, "Secondary", [[ab(d, h, s * y) for d, h in ((2.0, 0.45), (2.0, 1.15), (5.2, 0.8), (5.2, 0.3))] for y in (2.35, 2.62)])
         for d, h in ((3.1, -0.55), (4.5, -0.45)):
             bolt(q, ab(d, h, s * 2.42), SIDE * s, 0.3)
-    solid(q, "Primary", [[ab(d, h, y) for d, h in ((0.8, 1.6), (1.4, 2.5), (4.6, 1.95), (6.4, 0.95), (4.4, 1.0))] for y in (-0.9, 0.9)])
+    solid(q, "Primary", [[ab(d, h, y) for d, h in ((0.8, 1.6), (1.4, 2.5), (5.2, 1.85), (5.2, 0.95), (4.4, 1.0))] for y in (-0.9, 0.9)])
     for y in (-0.42, 0.42):
         solid(q, "Secondary", [[ab(d, h, y + dy) for d, h in ((1.6, 2.4), (1.6, 2.68), (4.5, 2.2), (4.5, 1.92))] for dy in (-0.22, 0.22)])
 

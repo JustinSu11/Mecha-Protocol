@@ -70,6 +70,15 @@ def thigh(q):
             for k in (0.2, 0.4, 0.6, 0.8):
                 c = a0.lerp(a1, k)
                 pipe(q, "Detail", [c - up * 0.62 + n * 0.4, c + up * 0.62 + n * 0.4], 0.12, 4, 1)
+    # a raised hatch with a slot and four bolts on the top of each guard sleeve
+    for t0, t1 in ((8.3, 12.2), (15.0, 18.6)):
+        for ch, x, lo, hi, cut in (("Hardware", 1.35, -0.25, 0.14, 0.35), ("Secondary", 1.15, 0.0, 0.42, 0.55)):
+            q.loft(ch, I4, [[skin(t, 0.0, baton_r(t) + 0.3)[0] + YY * y + CROWN * h for y, h in ((-x, lo - 0.25), (x, lo - 0.25), (x - 0.2, hi), (-x + 0.2, hi))] for t in (t0 + cut, t1 - cut)])
+        a, b_ = (skin(t, 0.0, baton_r(t) + 0.3)[0] + CROWN * 0.44 for t in (t0 + 1.3, t1 - 1.3))
+        bar(q, "Primary", a, b_, 0.3, 0.2)
+        for t in (t0 + 0.95, t1 - 0.95):
+            for y in (-0.68, 0.68):
+                hexb(q, skin(t, 0.0, baton_r(t) + 0.3)[0] + CROWN * 0.42 + YY * y, CROWN, 0.3, "Detail")
     for s in (-1, 1):
         # ram bars along both flanks, on bolted lugs
         tube(q, [on(3.0, 0.0, s * 2.4), on(6.0, 0.3, s * 3.05), on(14.0, 0.5, s * 2.85), on(20.4, 1.4, s * 2.0)], 0.34, (0.25, 0.5, 0.75))
@@ -122,6 +131,18 @@ def shin(q):
         bar(q, "Detail", below(t - 0.3), below(t + 0.3), 1.25, 1.05)
 
 
+def band(q, ch, b, t0, t1, out):
+    """A closed collar with the blade's own section, `out` larger all round."""
+    ts = sorted({t0, t1} | {i / (len(b.s) - 1) for i in range(len(b.s)) if t0 < i / (len(b.s) - 1) < t1})
+    rings = []
+    for t in ts:
+        p, n, _, w, hi, lo = b.get(t)
+        w, hi, lo, c = w + out, hi + out, lo - out, 0.4
+        sec = [(-w, lo + c), (-w, hi - c), (-w + c, hi), (w - c, hi), (w, hi - c), (w, lo + c), (w - c, lo), (-w + c, lo)]
+        rings.append([p + YY * y + n * h for y, h in sec])
+    q.loft(ch, I4, rings)
+
+
 def foot(q):
     """A hook that bends inward into the ground."""
     bearing(q, ANKLE, 2.4, 1.75)
@@ -147,9 +168,8 @@ def foot(q):
         plate(q, "Secondary", [(10.8, -5.6), (12.0, -5.6), (13.1, -9.2), (12.7, -10.0), (11.4, -9.2), (10.8, -7.2)], s * 2.25, s * 2.75)
         for x, z in ((11.3, -8.2), (12.4, -9.3)):
             hexb(q, (x, s * 2.75, z), (0, s, 0), 0.34)
-    for t, r, ch in ((0.56, 1.45, "Accent"), (0.66, 1.3, "Primary"), (0.75, 1.1, "Accent")):
-        c, u = claw.get(t)[0], claw.get(t)[2]
-        cyl(q, ch, c - u * 0.45, c + u * 0.45, r, 10)
+    for t0, t1, ch in ((0.52, 0.6, "Accent"), (0.615, 0.695, "Primary"), (0.71, 0.79, "Accent")):
+        band(q, ch, claw, t0, t1, 0.25 if ch == "Accent" else 0.18)
 
 
 def build():

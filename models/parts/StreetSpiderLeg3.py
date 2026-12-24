@@ -105,7 +105,8 @@ def shin(q):
             if i:
                 for t in (t0 + 0.1, (t0 + t1) / 2, t1 - 0.07):
                     hole(q, B.flank(t, 0.26, s * y1), 0, 0, 0, 0.5)
-            for t in (t0 + 0.08, t1 - 0.04):
+            # the two lower covers have a hole at the top, so their top bolt is left out
+            for t in ((t1 - 0.04,) if i else (t0 + 0.08, t1 - 0.04)):
                 bolt(q, B(t, 0.42, s * y1), SIDE * s, 0.32)
             if not i:
                 hole(q, B.flank(0.27, 0.26, s * y1), 0, 0, 0, 0.5)
@@ -130,7 +131,7 @@ def shin(q):
     # the yoke that carries the ankle
     for s in (1, -1):
         solid(q, "Detail", [[V(x, s * y, z) for x, z in ((10.6, -10.4), (13.2, -10.6), (13.0, -13.0), (11.0, -13.0))] for y in (1.5, 2.4)])
-    rod(q, "Accent", B(0.96, 0.5, -2.9), B(0.96, 0.5, 2.9), 0.55, 8)
+    rod(q, "Accent", B(0.96, 0.5, -2.0), B(0.96, 0.5, 2.0), 0.55, 8)  # its ends stay inside the yoke plates
 
 
 def foot(q):

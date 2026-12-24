@@ -20,14 +20,17 @@ def round_along(g, ch, x, z, prof, sides=14):
 def build():
     g = Army("MilitaryRailgun2")
 
-    # ---------------- the drum: a dark spindle, six bone white cells around it and two olive end plates
+    # ---------------- the drum: a dark spindle, six dark olive cells around it and two olive end plates
     round_along(g, "Hardware", 0, 0, [(-22.0, 1.9), (-7.2, 1.9)], 12)
     for i in range(6):
         a = TAU * i / 6
         x, z = math.cos(a) * 3.2, math.sin(a) * 3.2
-        round_along(g, "Accent", x, z, [(-20.6, 1.32), (-7.4, 1.32)])
-        for y in (-17.6, -11.0):
-            round_along(g, "Secondary", x, z, [(y, 1.45), (y + 0.7, 1.45)])
+        round_along(g, "Secondary", x, z, [(-20.6, 1.32), (-7.4, 1.32)])
+        # grey end caps, and one thin bone band on each half
+        for y0, y1 in ((-20.45, -19.5), (-8.55, -7.55)):
+            round_along(g, "Detail", x, z, [(y0, 1.45), (y1, 1.45)])
+        for y in (-17.4, -11.0):
+            round_along(g, "Accent", x, z, [(y, 1.44), (y + 0.4, 1.44)])
     # the middle plate that holds all six
     round_along(g, "Primary", 0, 0, [(-14.9, 4.4), (-14.55, 4.75), (-13.45, 4.75), (-13.1, 4.4)], 12)
     for i in range(6):
@@ -39,7 +42,7 @@ def build():
         out = V(math.cos(a), 0, math.sin(a))
         g.bolt(out * 4.73 + V(0, -14.0, 0), out, 0.32)
     for y0, y1, r in ((-22.0, -20.3, 4.65), (-7.7, -6.0, 4.55)):
-        round_along(g, "Secondary" if y0 < -10 else "Primary", 0, 0, [(y0, r - 0.45), (y0 + 0.35, r), (y1 - 0.35, r), (y1, r - 0.45)], 12)
+        round_along(g, "Primary", 0, 0, [(y0, r - 0.45), (y0 + 0.35, r), (y1 - 0.35, r), (y1, r - 0.45)], 12)
         for i in range(6):
             a = TAU * (i + 0.5) / 6
             out = V(math.cos(a), 0, math.sin(a))
@@ -112,12 +115,15 @@ def build():
             if t * s < 0:
                 pts = pts[::-1]
             g.k.slab("Primary", f, pts, 0.85, 0.18)
-            for y, z in ((5.9, 2.0), (10.6, 2.0), (7.0, 3.0)):
+            for y, z in ((5.9, 2.0), (10.6, 2.0), (6.6, 3.0)):
                 g.bolt((t * 2.55, y, s * z), (t, 0, 0), 0.28)
-            g.slab("Hardware", FR((t * 2.5, 8.4, s * 2.2), (t, 0, 0), Z), 2.6, 0.7, 0.2, 0.0, 0.05)
+            if s < 0:
+                g.slab("Hardware", FR((t * 2.5, 8.4, s * 2.2), (t, 0, 0), Z), 2.6, 0.7, 0.2, 0.0, 0.05)
         round_along(g, "Accent", 0, s * 2.15, [(18.55, 1.0), (19.25, 1.0)], 14)
-    g.number(FR((2.58, 8.4, 2.95), X, Z), "05", 0.9, 0.02)
-    g.number(FR((-2.58, 8.4, 2.95), (-1, 0, 0), Z), "05", 0.9, 0.02)
+    # the number on a dark backing, in the middle of each upper cheek
+    for t in (1, -1):
+        g.slab("Hardware", FR((t * 2.5, 8.4, 2.4), (t, 0, 0), Z), 2.3, 1.35, 0.22, 0.2, 0.05)
+        g.number(FR((t * 2.74, 8.4, 2.4), (t, 0, 0), Z), "05", 0.85, 0.02)
     g.conductors(-1.8, 20.8, 1.2)
     g.clamp(4.6, 1.95, 2.8, "Primary")
     g.clamp(12.7, 1.75, 2.6, "Primary")

@@ -114,15 +114,17 @@ class Blade:
             rings.append([self.mid(u) + YY * y + self.n(u) * h for y, h in o])
         q.loft(ch, I4, rings)
 
-    def shield(self, q, ch, u0, u1, grow=1.0, lift=0.0, t=0.8, keel=0.3, steps=3, flare=0.3, k=1.0):
-        """One plate over a face, a little higher at its lower end. k = -1 puts it on the inner face."""
+    def shield(self, q, ch, u0, u1, grow=1.0, lift=0.0, t=0.8, keel=0.3, steps=3, flare=0.3, k=1.0, tip=1.0):
+        """One plate over a face, a little higher at its lower end. k = -1 puts it on the inner face.
+        tip: how much of its section is left at u0; a small number ends it in a point."""
         rings = []
         for j in range(steps + 1):
             s = j / steps
             u = u0 + (u1 - u0) * s
-            w = self.w(u) * grow
+            f = tip if j == 0 else 1.0
+            w = self.w(u) * grow * f
             c = min(0.45, w * 0.4)
-            sec = [(-w, -t), (-w, -c), (-w + c, 0), (0, keel), (w - c, 0), (w, -c), (w, -t)]
+            sec = [(-w, -t * f), (-w, -c), (-w + c, 0), (0, keel * f), (w - c, 0), (w, -c), (w, -t * f)]
             rings.append([self.at(u, k, y, (h + lift + flare * s) * k) for y, h in sec])
         q.loft(ch, I4, rings)
 
@@ -204,18 +206,16 @@ def hinge(q, at, along=YY, w=2.0, r=0.45):
 
 
 def ram(q, a, b, r, marks=(0.22, 0.42, 0.82)):
-    """A hydraulic ram with eyes, a gland, clamps and a warning sleeve, so no stretch of it is bare."""
+    """A hydraulic ram with eyes, a yellow gland, a sleeve and dark clamps, so no stretch of it is bare."""
     a, b = Vector(a), Vector(b)
     u = (b - a).normalized()
     m = a.lerp(b, 0.6)
     cyl(q, "Hardware", a, m, r, 10, 0.05)
     cyl(q, "Accent", m - u * 0.45, m + u * 0.35, r * 1.36, 10)
     cyl(q, "Detail", m, b, r * 0.64, 8, 0.02)
-    for t, ch, rr, half in ((marks[0], "Detail", r * 1.28, 0.4), (marks[1], "Secondary", r * 1.18, 0.75), (marks[2], "Hardware", r * 1.0, 0.4)):
+    for t, ch, rr, half in ((marks[0], "Detail", r * 1.28, 0.4), (marks[1], "Hardware", r * 1.3, 0.75), (marks[2], "Hardware", r * 1.0, 0.4)):
         p = a.lerp(b, t)
         cyl(q, ch, p - u * half, p + u * half, rr, 10)
-    p = a.lerp(b, marks[1])
-    cyl(q, "Accent", p - u * 0.2, p + u * 0.2, r * 1.3, 10)
     for e in (a, b):
         cyl(q, "Detail", e - YY * r * 1.45, e + YY * r * 1.45, r * 0.95, 8)
 
@@ -235,7 +235,7 @@ def hose(q, pts, r=0.34, every=2.8):
                 break
             left -= d
         at, u = a.lerp(b, left / d), (b - a).normalized()
-        cyl(q, "Accent" if i % 2 == 0 else "Detail", at - u * 0.4, at + u * 0.4, r * 1.7)
+        cyl(q, "Hardware", at - u * 0.4, at + u * 0.4, r * 1.7)
 
 
 def hub(q, at, half, r, n=5, cap="Accent"):
@@ -314,17 +314,33 @@ def point(q, wide=1.0, inner=True):
     """The one sharp tip: a black spike, a white guard on its outer face and yellow cheeks."""
     hub(q, ANKLE, 2.5, 1.95)
     rings = []
-    for x, z, w, d in ((12.0, -13.6, 1.9, 1.6), (13.0, -16.0, 2.0, 1.4), (13.75, -18.0, 1.15, 0.9), (13.96, -20.0, 0.12, 0.1)):
-        sec = [(-w, -d * 0.4), (-w * 0.6, -d), (w * 0.6, -d), (w, -d * 0.4), (w, d * 0.4), (w * 0.6, d), (-w * 0.6, d), (-w, d * 0.4)]
+    # its outer face stays behind the guard
+    for x, z, w, din, dout in ((12.0, -13.6, 1.9, 1.6, 1.3), (13.0, -16.0, 1.9, 1.4, 0.75), (13.6, -18.0, 1.2, 0.95, 0.55), (13.96, -20.0, 0.12, 0.1, 0.1)):
+        sec = [(-w, -din * 0.4), (-w * 0.6, -din), (w * 0.6, -din), (w, -din * 0.4), (w, dout * 0.4), (w * 0.6, dout), (-w * 0.6, dout), (-w, dout * 0.4)]
         rings.append([P(x + a, z, y * wide) for y, a in sec])
     q.loft("Hardware", I4, rings)
-    guard = Blade([(12.9, -12.0), (13.9, -14.6), (14.3, -16.8), (14.15, -18.2)], [0.5, 0.6, 0.5, 0.25], [2.0 * wide, 2.5 * wide, 1.8 * wide, 0.9], (1, 0, 0.2))
-    guard.shield(q, "Secondary", 0.0, 1.0, keel=0.3, t=0.9, flare=0.0)
-    band_on(q, guard, 0.36, 1.3, 3.6 * wide, 3, lift=0.45)
-    for y in (-0.9, 0.9):
-        guard.bolt(q, 0.0, 1.0, 0.66, y, keel=0.3, flare=0.0)
-        guard.bolt(q, 0.0, 1.0, 0.09, y * 1.5, keel=0.3, flare=0.0)
+    # the white guard: whole, from a straight edge under the ankle drum down to the yellow collar
+    face = ((14.02, 14.55, -14.55, 2.15), (14.05, 14.8, -15.7, 2.3), (13.95, 14.55, -17.45, 1.9))
+    rings = []
+    for x0, x1, z, w in face:
+        w *= wide
+        sec = [(-w, x0), (w, x0), (w, x1 - 0.22), (w - 0.35, x1), (-w + 0.35, x1), (-w, x1 - 0.22)]
+        rings.append([P(x, z, y) for y, x in sec])
+    q.loft("Secondary", I4, rings)
+    # the collar that closes it above the tip
+    rings = []
+    for x0, x1, z, w in ((12.9, 14.55, -17.3, 2.05), (13.05, 14.75, -17.65, 2.15), (13.2, 14.55, -18.15, 1.8)):
+        w *= wide
+        sec = [(-w, x0), (w, x0), (w, x1 - 0.25), (w - 0.3, x1), (-w + 0.3, x1), (-w, x1 - 0.25)]
+        rings.append([P(x, z, y) for y, x in sec])
+    q.loft("Accent", I4, rings)
+    stripe(q, P(14.95, -15.75), YY, (0, 0, 1), 3.5 * wide, 1.25, 3)
+    for y in (-1.4, 1.4):
+        hexb(q, (14.55, y * wide, -14.85), (1, 0, 0), 0.32)
+        hexb(q, (14.6, y * wide, -16.8), (1, 0, 0), 0.32)
     for s in (-1, 1):
+        # ties the guard to the tip
+        beam(q, "Hardware", P(12.9, -15.2, s * 0.9), P(14.2, -15.2, s * 0.9), 0.4, 0.5)
         side(q, "Accent", [(10.9, -13.9), (13.3, -13.7), (13.9, -16.0), (13.1, -17.5), (11.6, -15.6)], s * 1.7 * wide, s * 2.6 * wide)
         side(q, "Primary", [(11.8, -14.6), (13.0, -14.6), (13.3, -16.0), (12.5, -15.9)], s * 2.5 * wide, s * 2.85 * wide, 0.1)
         for x, z in ((11.5, -14.3), (12.9, -14.2), (13.2, -16.6)):
@@ -383,7 +399,7 @@ def shin(q):
     # four pickets, each over the next, the top one ending in a point
     cuts = ((0.0, 0.27, 1.0, 0.0), (0.24, 0.5, 1.05, 0.12), (0.47, 0.75, 1.05, 0.12), (0.72, 0.98, 1.08, 0.05))
     for i, (u0, u1, grow, lift) in enumerate(cuts):
-        b.shield(q, "Accent" if i == 0 else "Secondary", u0, u1, grow, lift, 0.75, 0.35)
+        b.shield(q, "Accent" if i == 0 else "Secondary", u0, u1, grow, lift, 0.75, 0.35, tip=0.12 if i == 0 else 1.0)
         if i:
             w = b.w((u0 + u1) / 2) * grow * 0.62
             for y in (-w, w):

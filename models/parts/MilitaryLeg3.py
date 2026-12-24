@@ -105,11 +105,17 @@ def shin(q):
     armor(q, "Primary", front_line, [2.0, 2.45, 2.0], 1.5, c=0.7)
     splint_face(q, front_line, 2.1, 1)
     back_line = [(mid(z) - d, z) for z, d in ((-2.6, 3.9), (-9.6, 4.6), (-16.8, 3.9))]
-    armor(q, "Secondary", back_line, [1.6, 2.0, 1.6], 1.5, -1, c=0.6)
-    for z in (-2.6 - 1.0, -12.4, -15.6):
-        slabc(q, "Primary" if z > -14 else "Accent", on(back_line, z, 0.0, 0.0, -1), 2.6, 1.9 if z == -12.4 else 0.8, 0.3, 0.2, 0.0)
+    armor(q, "Secondary", back_line, [2.0, 2.35, 2.0], 1.5, -1, c=0.3)
+    # the back splint, the side a player sees from behind: a lighter raised panel with two framed vents, bolts down both edges
+    line, w = cut(back_line, [1.1, 1.45, 1.1], -3.5, -15.4)
+    armor(q, "Primary", line, w, 0.4, -1, c=0.18, lift=0.24)
+    for z in (-6.4, -12.4):
+        cover(q, on(back_line, z, 0.24, 0.0, -1), 1.9, 3.0, "Secondary", 3, 0.3)
+    slabc(q, "Accent", on(back_line, -16.1, 0.0, 0.0, -1), 2.0, 0.55, 0.22, 0, 0.05)
     for s in (-1, 1):
-        rowz(q, back_line, s * 1.2, (-5.6, -8.2, -14.0), 0.3, -1)
+        for z, x in ((-3.3, 1.55), (-6.4, 1.75), (-9.4, 1.9), (-12.4, 1.75), (-15.4, 1.55)):
+            rowz(q, back_line, s * x, (z,), 0.27, -1)
+    for s in (-1, 1):
         pts = [(mid(-2.6) - 1.6, -2.6), (mid(-2.6) + 1.6, -2.6), (mid(-9.6) + 2.1, -9.6), (mid(-16.8) + 1.6, -16.8), (mid(-16.8) - 1.6, -16.8), (mid(-9.6) - 2.1, -9.6)]
         side(q, "Primary", pts, s * 2.3, s * 4.6, 0.5)
         for z, ch in ((-7.2, "Secondary"), (-12.4, "Secondary")):

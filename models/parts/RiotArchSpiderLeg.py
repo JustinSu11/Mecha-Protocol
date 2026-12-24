@@ -162,7 +162,7 @@ def ram(q, a, b, r, at=(0.3, 0.8)):
     cyl(q, "Hardware", p - u * 0.35, p + u * 0.35, r * 1.15, 8)
 
 
-def tube(q, pts, r=0.36, clamps=(), sides=5):
+def tube(q, pts, r=0.36, clamps=(), sides=5, ch="Accent"):
     """A tube ram bar with a bright clamp at each share in `clamps`."""
     path = pipe(q, "Hardware", [Vector(p) for p in pts], r, sides, 1)
     lengths = [(b - a).length for a, b in zip(path, path[1:])]
@@ -175,7 +175,7 @@ def tube(q, pts, r=0.36, clamps=(), sides=5):
             left -= d
         p, u = a.lerp(b, min(left / d, 1)), (b - a).normalized()
         end = i == 0 or i == len(clamps) + 1
-        cyl(q, "Detail" if end or i % 2 else "Accent", p - u * 0.38, p + u * 0.38, r * 1.6, 7)
+        cyl(q, "Detail" if end or i % 2 else ch, p - u * 0.38, p + u * 0.38, r * 1.6, 7)
 
 
 def banded(q, at, half, r):
@@ -208,7 +208,7 @@ def guard(q, origin, along, w, h, s, lift=0.5, nx=3, ny=2):
         pipe(q, "Detail", [T(-a, y, lift + 0.1), T(a, y, lift + 0.1)], 0.16, 3, 1)
     for x in (-a, a):
         for y in (-b, b):
-            cyl(q, "Accent", T(x, y, -0.25), T(x, y, lift + 0.36), 0.42, 6)
+            cyl(q, "Hardware", T(x, y, -0.25), T(x, y, lift + 0.36), 0.42, 6)
         cyl(q, "Hardware", o + u * x - n * abs(o.y), T(x, 0, 0), 0.34, 6)
 
 
@@ -250,11 +250,11 @@ def window(q, b, t0, t1, wide=0.6):
         pipe(q, "Detail", [b.at(t, 0.52, -w * 0.85), b.at(t, 0.52, w * 0.85)], 0.13, 4, 1)
 
 
-def backing(q, b, ts):
+def backing(q, b, ts, chs=("Detail", "Accent")):
     """Bolted cross straps on the inner face of a blade."""
     for i, t in enumerate(ts):
         p, n, d, w, _, lo = b.get(t)
-        for u, ch, h in ((w * 0.95, "Accent" if i % 2 else "Detail", 0.3),):
+        for u, ch, h in ((w * 0.95, chs[i % 2], 0.3),):
             bar(q, ch, p + n * (lo - 0.42) - d * h, p + n * (lo - 0.42) + d * h, u, 0.24)
         hexb(q, p + n * (lo - 0.66), -n, 0.32)
 
@@ -350,9 +350,6 @@ def shin(q):
         tube(q, [P(0.4, 11.4, s * 2.6), P(3.4, 4.8, s * 2.7), P(7.4, -3.2, s * 2.4), P(10.0, -6.0, s * 2.2)], 0.28, (0.2, 0.45, 0.72))
     for t in (5.4, 9.8, 14.2, 18.6):
         bar(q, "Detail", below(t - 0.3), below(t + 0.3), 1.25, 1.05)
-    # a ram bar down the outer face of the lower shield
-    tube(q, [b.at(0.66, 0.2), b.at(0.7, 0.85), b.at(0.93, 0.85), b.at(0.97, 0.2)], 0.3, (0.33, 0.66))
-
 
 def foot(q):
     bearing(q, ANKLE, 2.4, 1.75)
@@ -363,11 +360,11 @@ def foot(q):
     for t, r, ch in ((0.3, 1.65, "Detail"), (0.52, 1.5, "Accent"), (0.62, 1.3, "Primary"), (0.72, 1.12, "Accent")):
         c = a.lerp(tip, t)
         cyl(q, ch, c - u * 0.4, c + u * 0.4, r, 10)
-    toe = Blade([(12.6, -5.4, 1.0, 0.3, -0.5), (13.5, -9.4, 1.8, 0.55, -0.5), (13.9, -13.2, 1.4, 0.4, -0.45), (14.2, -16.6, 0.45, 0.15, -0.3)], (1, 0, 0.2))
+    toe = Blade([(12.6, -5.4, 1.0, 0.3, -0.5), (13.5, -9.4, 1.8, 0.55, -0.5), (13.85, -13.0, 1.45, 0.4, -0.45)], (1, 0, 0.2))
     toe.body(q, "Secondary", n=4)
-    toe.body(q, "Primary", 0.24, 0.62, wide=0.55, lift=0.2, thick=0.35, n=2, c=0.15)
-    hazard(q, toe.frame(0.73, 0.06), 2.2, 0.8, 3)
-    for t in (0.14, 0.66):
+    toe.body(q, "Primary", 0.3, 0.68, wide=0.55, lift=0.2, thick=0.35, n=2, c=0.15)
+    hazard(q, toe.frame(0.86, 0.06), 2.5, 0.8, 3)
+    for t in (0.16, 0.72):
         _, n, _, w, _, _ = toe.get(t)
         for s in (-1, 1):
             hexb(q, toe.at(t, 0.05, s * w * 0.65), n, 0.28)

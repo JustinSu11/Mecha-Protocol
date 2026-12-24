@@ -146,18 +146,26 @@ def shell(q, a, b, r, body="Primary"):
 
 
 def foot(q, r=7.55, plates=8, turn=0.0):
-    """The round foot: a black sole, an olive deck, faceted rim plates with exact gaps, bolts and a ribbed underside."""
+    """The round foot: a black sole, an olive deck, one even ring of rim plates that follows both, and a bolt seated in every one."""
     post(q, "Hardware", 0, 0, [(-9.65, r - 0.75), (-9.4, r - 0.35), (-9.0, r - 0.35)], 24)
     post(q, "Primary", 0, 0, [(-9.15, r - 0.45), (-8.8, r - 0.4), (-8.5, r - 0.85)], 24)
+    side15, half = TAU / 24, math.cos(TAU / 48)
+    out, gap = r + 0.2, 0.03
+
+    def chord(a, rr):
+        """The point radius on the flat side of the 24-sided foot at angle a."""
+        return rr * half / math.cos((a % side15) - side15 / 2)
+
+    n = 24 // plates
     for i in range(plates):
-        a = TAU * i / plates + turn
-        step = TAU / plates
-        arcblock(q, "Secondary", -9.55, -8.65, r - 0.55, r + 0.22, a + 0.04, a + step - 0.04)
-        for k in (0.27, 0.73):
-            t = a + step * k
-            bolt(q, (math.cos(t) * (r + 0.12), math.sin(t) * (r + 0.12), -9.1), (math.cos(t), math.sin(t), 0), 0.3)
-        t = a + step / 2
-        bolt(q, (math.cos(t) * (r - 1.25), math.sin(t) * (r - 1.25), -8.45), (0, 0, 1), 0.38)
+        k = i * n + round(turn / side15)
+        angles = [k * side15 + gap] + [(k + j) * side15 for j in range(1, n)] + [(k + n) * side15 - gap]
+        q.loft("Secondary", I4, [[(math.cos(a) * chord(a, rr), math.sin(a) * chord(a, rr), z) for rr, z in ((r - 0.75, -9.55), (out, -9.55), (out, -8.8), (out - 0.15, -8.65), (r - 0.75, -8.65))] for a in angles])
+        for j in (0, n - 1):
+            t = (k + j + 0.5) * side15
+            bolt(q, (math.cos(t) * out * half, math.sin(t) * out * half, -9.1), (math.cos(t), math.sin(t), 0), 0.3)
+        t = (k + n / 2) * side15
+        bolt(q, (math.cos(t) * (r - 1.3), math.sin(t) * (r - 1.3), -8.48), (0, 0, 1), 0.38)
     under(q, r)
 
 
@@ -200,18 +208,29 @@ def barrel(q):
     # the dark core of the pipe
     lathe(q, "Hardware", [(-12.8, 4.5), (-6.4, 4.5), (-2.4, 4.3)], 16)
     # cooling fins behind the mouth
-    for i, y in enumerate((-4.35, -3.75, -3.15)):
-        lathe(q, "Detail" if i == 1 else "Primary", [(y, 4.2), (y, 5.05), (y + 0.18, 5.15), (y + 0.36, 5.05), (y + 0.36, 4.2)], 16, caps=False)
+    for ch, y in (("Primary", -4.35), ("Detail", -3.45)):
+        lathe(q, ch, [(y, 4.2), (y, 5.0), (y + 0.15, 5.12), (y + 0.3, 5.12), (y + 0.45, 5.0), (y + 0.45, 4.2)], 16, caps=False)
     # the trunnion band
-    ring(q, "Secondary", -9.0, -4.9, 5.05, 4.3, 0.35, 16)
-    ring(q, "Accent", -5.45, -5.1, 5.2, 4.8, 0.08, 16)
+    ring(q, "Secondary", -9.0, -5.55, 5.05, 4.3, 0.35, 16)
+    ring(q, "Accent", -5.35, -4.95, 5.15, 4.3, 0.08, 16)
+    # raised armor segments on the belly between the cheeks, front and back, with dark gaps between them
+    for deg, w in ((230, 2.8), (270, 2.8), (310, 2.8), (33, 2.0), (147, 2.0)):
+        a = math.radians(deg)
+        n = V(math.cos(a), 0, math.sin(a))
+        f = fr(n * 4.9 + V(0, -7.25, 0), (0, 1, 0), n)
+        q.slab("Primary", f, box(-w / 2, -1.55, w / 2, 1.55, 0.4), 0.6, 0.14)
+        if deg == 270:
+            slab(q, "Secondary", f @ Matrix.Translation((0, 0, 0.55)), -0.85, -0.8, 0.85, 0.8, 0.25, 0.25, 0.08)
+        bolts(q, f, [(sx * (w / 2 - 0.4), sx * 1.1) for sx in (-1, 1)], 0.6, 0.28)
     # faceted olive plates with exact gaps on the rear half
     for i in range(8):
         a = TAU * i / 8 + TAU / 16
         n = V(math.cos(a), 0, math.sin(a))
         f = fr(n * 4.35 + V(0, -10.6, 0), (0, 1, 0), n)
         q.slab("Primary", f, box(-1.62, -1.4, 1.62, 1.4, 0.45), 0.55, 0.16)
-        if i % 2:
+        if n.z < -0.9:
+            pass  # these two lie on the gear box, out of sight
+        elif i % 2:
             slab(q, "Secondary", f @ Matrix.Translation((0, 0, 0.48)), -0.95, -0.75, 0.95, 0.75, 0.3, 0.25, 0.08)
             bolts(q, f, [(-0.5, 0), (0.5, 0)], 0.78, 0.24)
         else:
@@ -221,8 +240,8 @@ def barrel(q):
     lathe(q, "Primary", [(-14.2, 2.9), (-13.6, 4.2), (-12.7, 4.6)], 8, TAU / 16)
     lathe(q, "Hardware", [(-14.55, 1.7), (-14.2, 2.0), (-14.0, 2.0)], 14)
     lathe(q, "Detail", [(-14.9, 0.8), (-14.5, 1.0)], 6)
-    for i in range(6):
-        a = TAU * i / 6
+    for i in range(4):
+        a = TAU * i / 4 + 0.4
         bolt(q, (math.cos(a) * 2.45, -14.2, math.sin(a) * 2.45), (0, -1, 0), 0.32)
     for deg in (270,):
         a = math.radians(deg)
@@ -239,6 +258,17 @@ def barrel(q):
         a = math.radians(deg)
         n = V(math.cos(a), 0, math.sin(a))
         eye(q, n * 5.45 + V(0, -1.2, 0), n, (0, 1, 0))
+    # armor segments round the rest of the collar
+    for deg in (0, 90, 180):
+        a = math.radians(deg)
+        n = V(math.cos(a), 0, math.sin(a))
+        f = fr(n * 5.4 + V(0, -1.3, 0), (0, 1, 0), n)
+        slab(q, "Secondary", f, -1.6, -0.95, 1.6, 0.95, 0.3, 0.25)
+        if deg == 90:
+            for v in (-0.4, 0.3):
+                slab(q, "Hardware", f @ Matrix.Translation((0, v, 0.1)), -1.0, -0.2, 1.0, 0.2, 0.3, 0, 0.05)
+        else:
+            chevrons(q, f, 2, 1.1, 0.28)
     # small ribbed vents on the mouth flanks
     for deg in (225, 315):
         a = math.radians(deg)
@@ -252,9 +282,9 @@ def recoil(q):
     """Two recoil cylinders on the back of the pipe, rods into lugs on the mouth."""
     z = 6.25
     for x in (-2.0, 2.0):
-        lathe(q, "Secondary", [(-12.6, 0.8), (-12.2, 1.2), (-5.4, 1.2), (-5.1, 0.95)], 14, x=x, z=z)
+        lathe(q, "Secondary", [(-12.6, 0.8), (-12.2, 1.2), (-5.4, 1.2), (-5.1, 0.95)], 12, x=x, z=z)
         for y in (-11.4, -7.0):
-            lathe(q, "Primary", [(y - 0.45, 1.2), (y - 0.3, 1.42), (y + 0.3, 1.42), (y + 0.45, 1.2)], 14, x=x, z=z)
+            lathe(q, "Primary", [(y - 0.45, 1.2), (y - 0.3, 1.42), (y + 0.3, 1.42), (y + 0.45, 1.2)], 12, x=x, z=z)
         lathe(q, "Hardware", [(-5.15, 0.85), (-4.5, 0.85), (-4.3, 0.7)], 10, x=x, z=z)
         lathe(q, "Detail", [(-4.4, 0.55), (-1.5, 0.55)], 8, x=x, z=z)
         lathe(q, "Accent", [(-3.3, 0.8), (-2.8, 0.8)], 10, x=x, z=z)
@@ -286,7 +316,7 @@ def cheek(q, s):
         bolt(q, at + V(s * 7.35, math.cos(t) * 1.42, math.sin(t) * 1.42), X, 0.25)
     # a cap strap over the trunnion, held by a latch below it
     side(q, "Primary", [(-1.9, -1.9), (2.9, -1.9), (2.2, -1.0), (-1.2, -1.0)], s * 6.1, s * 7.1, 0.18)
-    eye(q, (s * 5.65, -4.1, -4.2), (0, -0.7, 0.72), (0, 1, 0), 0.9)
+    eye(q, (s * 5.65, -4.1, -4.2), (0, -0.7, 0.72), (0, 1, 0), 0.75)
     latch(q, fr((s * 6.4, -3.7, -6.6), (0, 0.45, 0.9), (s, 0, 0)), 0.85)
     latch(q, fr((s * 6.4, 3.8, -6.6), (0, -0.4, 0.9), (s, 0, 0)), 0.85)
 

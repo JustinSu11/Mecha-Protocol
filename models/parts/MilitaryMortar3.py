@@ -134,6 +134,15 @@ def piston(q, s):
     beam(q, "Primary", lug, b + V(-s * 0.5, 0, 0), 1.2, 1.6)
 
 
+def bracket(q, at):
+    """A solid arm at ground height from the round foot out to a foot that stands beside it."""
+    a = math.atan2(at[1], at[0])
+    u, x = V(math.cos(a), math.sin(a), 0), V(-math.sin(a), math.cos(a), 0)
+    far = math.hypot(at[0], at[1])
+    q.loft("Secondary", I4, [[u * d + x * i + V(0, 0, z) for i, z in ((-1.2, -9.55), (1.2, -9.55), (1.2, -8.85), (1.0, -8.6), (-1.0, -8.6), (-1.2, -8.85))] for d in (5.6, far)])
+    bolt(q, u * 7.95 + V(0, 0, -8.6), (0, 0, 1), 0.34)
+
+
 def build():
     b = Remake("MilitaryMortar3", (16, 20, 20), PAINTS, MESHES)
     b.main.bevel = 0
@@ -145,6 +154,8 @@ def build():
     for s in (-1, 1):
         frame_side(q, s)
         piston(q, s)
+        for at in ((s * 5.7, 7.0), (s * 6.0, -6.6)):
+            bracket(q, at)
     # cross shaft between the two pivots and a ribbed box between the rear legs
     cyl(q, "Detail", (-4.4, HUB.y, HUB.z), (4.4, HUB.y, HUB.z), 0.8, 10)
     slab(q, "Primary", fr((0, -5.6, -8.6), (0, 1, 0), (0, 0, 1)), -3.7, -1.7, 3.7, 1.7, 2.0, 0.5, 0.25)

@@ -141,6 +141,7 @@ def build():
     g.band("Hardware", 9.3, 10.4, 3.7, 2.8, 0.25)
     g.ring8("Primary", [(10.3, 3.45), (10.8, 3.55), (13.0, 4.1)], 2.9)
     g.band("Secondary", 12.85, 13.75, 4.25, 2.78, 0.22)
+    g.ring8("Hardware", [(10.4, 2.98), (13.72, 2.98)], 2.62)
     g.ring("Accent", 13.65, 13.98, 2.9, 3.35, 0.08, 16)
     for i in range(8):
         g.bolt(E(45 * i) * 3.65 + V(0, 13.75, 0), (0, 1, 0), 0.26)
@@ -180,21 +181,21 @@ def build():
             g.slots(f @ Matrix.Translation((0, 0, 0.2)), 3, 1.0, 0.55, h=0.26)
 
     # ---- rear: ribbed neck, a clamp collar with latches, and the blast cone
-    for i in range(3):
+    for i in range(2):
         y = -9.0 + i * 0.6
         g.ring("Detail" if i == 1 else "Hardware", y, y + 0.34, 2.8, 3.3, 0.08, 12)
     g.band("Secondary", -10.4, -9.2, 3.65, 2.8, 0.3)
-    g.band("Accent", -7.7, -7.3, 3.35, 2.8, 0.08)
+    g.band("Accent", -7.86, -7.42, 3.45, 2.8, 0.08)
     for a in (0, 180, 270):
         g.latch(g.face_at(a, 3.65 * C8, -9.75), 0.85)
     g.ring8("Primary", [(-13.3, 4.05), (-10.9, 3.15), (-10.4, 3.15)], 2.8)
     g.band("Secondary", -14.0, -13.15, 4.35, 3.1, 0.22)
-    tube(p, "Hardware", [(-13.9, 3.15), (-11.4, 2.3), (-11.4, 2.05), (-13.9, 2.9)], 14, T)
+    g.ring8("Hardware", [(-13.9, 3.15), (-13.1, 3.0), (-11.3, 2.75)], 2.3)
     g.ring("Accent", -13.98, -13.7, 3.25, 3.65, 0.07, 14)
     for i in range(1, 8, 2):
         g.bolt(E(45 * i) * 3.9 + V(0, -14.0, 0), (0, -1, 0), 0.26)
     for a in (0, 90, 180, 270):
-        g.slots(FR(E(a) * 3.62 * C8 + V(0, -12.0, 0), E(a) * 2.4 + V(0, -0.9, 0), Y), 3, 1.2, 0.65, h=0.3)
+        g.slots(FR(E(a) * (3.56 * C8 - 0.1) + V(0, -12.0, 0), E(a) * 2.4 + V(0, 0.9 * C8, 0), Y), 3, 1.2, 0.65, h=0.3)
 
     # ---- the feed: a round drum on edge above the tube, five fat grenades through each face
     dy, dz = -3.0, 3.7

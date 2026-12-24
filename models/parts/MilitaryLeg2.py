@@ -54,12 +54,21 @@ def front_bolts(q, w, rows):
             bolt(q, (x, y - 0.05, z), (0, 1, 0), 0.32)
 
 
+def flank(q, s, y, z, top, low, w0, w1):
+    """A frame on the flat flank of a band (see `band` for top, low, w0, w1): u across, v up."""
+    h = top - low
+    za, zb = top - h * 0.35, low + 0.5
+    x = w0 + (w1 - w0) * (za - z) / (za - zb) if z <= za else w0 - 0.45 * (z - za) / (top - za)
+    lean = (w1 - w0) / (za - zb) if z <= za else 0.45 / (top - za)
+    return FR(V(s * x, y, z), V(s, 0, lean).normalized(), (0, 0, 1))
+
+
 def thigh(q):
     mount(q)
     drum(q, HIP, 4.9, 2.9)
     guard(q, HIP, 2.9, 2.7, -0.45, 0.85)
-    bar(q, "Hardware", (0, -1.2, 19.0), (0, 2.4, 3.6), 2.6, 2.0, 2.2, 1.6)
-    side(q, "Hardware", [(-0.8, 21.4), (2.0, 21.4), (5.4, 5.4), (1.4, 5.0), (-1.4, 14)], -2.6, 2.6, 0.3)
+    bar(q, "Hardware", (0, -0.6, 19.0), (0, 2.9, 3.6), 2.6, 1.3, 2.2, 1.1)
+    side(q, "Hardware", [(-0.8, 21.4), (2.0, 21.4), (5.4, 5.4), (2.6, 5.0), (0.0, 14)], -2.6, 2.6, 0.3)
     #     ch, top, low, w0, w1, split top/low, front mid/low, back mid/low
     band(q, "Primary", 22.4, 16.8, 4.4, 5.3, -0.4, 0.4, 4.6, 5.9, -2.6, -2.2)
     band(q, "Secondary", 16.4, 10.9, 4.0, 4.9, 0.4, 1.4, 5.5, 6.6, -1.6, -0.9)
@@ -74,8 +83,25 @@ def thigh(q):
     front_bolts(q, 3.35, [(5.0, 20.6), (5.75, 18.4)])
     front_bolts(q, 3.15, [(5.75, 14.8), (6.45, 12.2)])
     front_bolts(q, 2.65, [(6.55, 9.0), (7.2, 6.6)])
+    # the flanks: a vent on the top wrap, a hatch on the middle one, a stencil on the low one, bolts along each lower lip
     for s in (-1, 1):
-        buckle(q, s * 5.0, 0.1, 18.6, s, 1.1)
+        f = flank(q, s, 2.35, 20.2, 22.4, 16.8, 4.4, 5.3)
+        cover(q, f, 2.0, 2.0, "Secondary", 3, 0.3)
+        f = flank(q, s, 3.75, 13.6, 16.4, 10.9, 4.0, 4.9)
+        slabc(q, "Hardware", f, 2.56, 3.16, 0.16, 0, 0.05)
+        slabc(q, "Primary", f, 2.2, 2.8, 0.4)
+        slabc(q, "Accent", f @ Matrix.Translation((0, -0.6, 0.34)), 1.2, 0.45, 0.2, 0, 0.05)
+        for u, v in ((-0.7, 0.95), (0.7, 0.95)):
+            bolt(q, f @ V(u, v, 0.4), f.to_3x3() @ V(0, 0, 1), 0.24)
+        f = flank(q, s, 4.65, 7.7, 10.5, 4.6, 3.6, 4.5)
+        slabc(q, "Hardware", f, 2.5, 2.4, 0.3, 0.3)
+        stencil(q, f, "12", 1.3, 0.3)
+        for y, z, a in ((1.9, 17.6, (22.4, 16.8, 4.4, 5.3)), (3.2, 17.6, (22.4, 16.8, 4.4, 5.3)), (3.0, 11.6, (16.4, 10.9, 4.0, 4.9)),
+                        (4.4, 11.6, (16.4, 10.9, 4.0, 4.9)), (4.0, 5.4, (10.5, 4.6, 3.6, 4.5)), (5.3, 5.4, (10.5, 4.6, 3.6, 4.5))):
+            f = flank(q, s, y, z, *a)
+            bolt(q, f @ V(0, 0, 0), f.to_3x3() @ V(0, 0, 1), 0.28)
+    for s in (-1, 1):
+        buckle(q, s * 5.0, 2.45, 18.4, s, 0.85)
         buckle(q, s * 4.6, 1.1, 12.9, s)
         buckle(q, s * 4.2, 2.1, 6.9, s)
     ring_eye(q, (0, 2.6, 22.3), (0, 0.2, 1), 0.7, (1, 0, 0))
@@ -111,7 +137,7 @@ def shin(q):
         y = 2.3 - i * 0.66
         k = (0.9, 1.0, 0.98, 0.93, 0.86)[i]
         ch = "Secondary" if i % 2 else "Primary"
-        band(q, ch, top, low, 4.3 * k, 5.2 * k, y - 1.4, y - 1.7, y + 3.3 * k, y + 3.6 * k, y - 5.6 - 0.5 * k, y - 6.0 - 0.4 * k)
+        band(q, ch, top, low, 4.3 * k, 5.2 * k, y - 1.4, y - 1.7, y + 3.3 * k, y + 3.6 * k, y - 4.5 - 0.5 * k, y - 4.9 - 0.4 * k)
         mid = (top + low) / 2
         for s in (-1, 1):
             bolt(q, (s * 2.9 * k, y + 3.4 * k, mid), (0, 1, 0), 0.32)
@@ -124,10 +150,23 @@ def shin(q):
                 slabc(q, "Detail", f @ Matrix.Translation((x, 0, 0.26)), 0.45, 0.8, 0.14, 0, 0.04)
         for s in (-1, 1):
             buckle(q, s * (5.2 * k - 0.35), y - 1.55, mid - 0.2, s, 0.85)
-        # the calf: cooling slats on each back shell
-        back = y - 5.8 - 0.45 * k
-        for dz in (-0.35, 0.45):
-            side(q, "Hardware", [(back - 0.28, mid + dz - 0.22), (back + 0.3, mid + dz - 0.22), (back + 0.3, mid + dz + 0.22), (back - 0.28, mid + dz + 0.22)], -2.0 * k, 2.0 * k, 0.1)
+        # the back shells, on both sides of the ram: vents, hatches and bone bars in turn
+        back = y - 4.5 - 0.5 * k
+        for x in (-2.15 * k, 2.15 * k):
+            f = FR((x, back - 0.08, mid - 0.1), (0, -1, 0), (0, 0, 1))
+            if i in (0, 3):
+                for dz in (-0.4, 0.4):
+                    slabc(q, "Hardware", f @ Matrix.Translation((0, dz, 0)), 1.9, 0.42, 0.32, 0, 0.06)
+            elif i in (1, 4):
+                slabc(q, "Primary" if i == 1 else "Secondary", f, 2.0, 1.6, 0.4, 0.3)
+                for u in (-0.6, 0.6):
+                    bolt(q, f @ V(u, 0, 0.4), (0, -1, 0), 0.26)
+            else:
+                slabc(q, "Hardware", f, 2.1, 1.3, 0.26, 0, 0.05)
+                slabc(q, "Accent", f @ Matrix.Translation((0, 0, 0.24)), 1.6, 0.5, 0.2, 0, 0.05)
+    # the ram behind the shin: a lug out of the knee drum at the top, one into the heel at the bottom
+    bar(q, "Hardware", (0, 0.8, 0.4), (0, -3.2, -0.6), 0.9, 0.7)
+    ram(q, (0, -3.2, -0.6), (0, -7.0, -19.0), 0.6, (0.14, 0.3, 0.45, 0.84))
     # a stencil on the second wrap, a lifting eye, hoses down the gap
     f = FR((0, 5.25, -6.35), (0, 1, 0.1), (0, 0, 1))
     slabc(q, "Hardware", f, 4.0, 2.2, 0.3, 0.3)
@@ -155,6 +194,7 @@ def foot(q):
         for s in (-1, 1):
             rowz(q, line, s * (w[1] - 0.9), (z + 0.45,), 0.32)
         slabc(q, "Accent", on(line, z + 0.55), 2.8, 0.45, 0.16, 0, 0.05)
+    bar(q, "Hardware", (0, -7.0, -19.0), (0, -5.4, -21.6), 0.9, 0.75)
     heel = [(-1.0, -19.6), (-4.6, -20.6), (-7.5, -23.0)]
     armor(q, "Primary", heel, [3.0, 3.8, 3.0], 1.4, -1, c=0.6)
     cover(q, on(heel, -21.6, 0.0, 0.0, -1), 4.2, 2.4, "Secondary", 3, 0.3, False)

@@ -5,6 +5,8 @@ the spider legs Justin approved on 2026-12-22. y is sideways across the leg's si
 
 from parts.RiotArchSpiderLeg import *  # noqa: F403
 
+GREY = ("Detail", "Hardware")
+
 GRADE = "Riot"
 PLAIN = 9800
 
@@ -18,9 +20,32 @@ def along_shin(*stations):
 
 
 REAR = along_thigh((0.6, 2.2, 2.7, -0.9), (5.8, 4.8, 3.9, -1.2), (11.4, 6.5, 3.9, -1.1))
-FORE = along_thigh((9.4, 5.0, 3.7, -0.9), (16.8, 4.5, 4.1, -1.2), (24.9, -0.6, 2.2, -0.7))
+FORE = along_thigh((9.4, 5.0, 3.7, -0.9), (16.8, 4.9, 4.1, -1.2), (24.9, -0.6, 2.2, -0.7))
 KNEECAP = along_shin((-1.0, 3.3, 1.8, -0.8), (2.2, 4.0, 2.5, -1.1), (5.8, 2.5, 1.6, -0.8))
 LOWPLATE = along_shin((8.4, 2.3, 1.9, -0.9), (12.8, 3.9, 3.2, -1.3), (17.4, 4.0, 3.0, -1.3), (21.6, 2.4, 1.9, -0.9))
+
+
+def edge(q, pts, r=0.33):
+    """A shield's edge tube: 1.5 studs of yellow, 1 stud of black wrap, and so on."""
+    path = pipe(q, "Accent", pts, r, 5, 1)
+    lengths = [(b - a).length for a, b in zip(path, path[1:])]
+    total = sum(lengths)
+
+    def at(left):
+        for a, b, d in zip(path, path[1:], lengths):
+            if left <= d + 1e-6:
+                break
+            left -= d
+        return a.lerp(b, min(max(left / d, 0), 1)), (b - a).normalized()
+
+    count = max(1, round((total - 1.0) / 2.5))
+    gap = (total - (count + 1) * 1.0) / count
+    for i in range(count + 1):
+        s = i * (1.0 + gap)
+        a, b = at(s)[0], at(s + 1.0)[0]
+        u = (b - a).normalized() * 0.2
+        # the end wraps cap the tube, a little proud of its cut end
+        cyl(q, "Primary", a - u if i == 0 else a, b + u if i == count else b, r * 1.6, 5)
 
 
 def wall(q, b, t0, t1, win=None, stripe=None, bolts=3, rail=True, n=3):
@@ -30,21 +55,26 @@ def wall(q, b, t0, t1, win=None, stripe=None, bolts=3, rail=True, n=3):
     span = t1 - t0
     if rail:
         for s in (-1, 1):
-            pts = [t0 + span * k for k in (0.05, 0.35, 0.65, 0.95)]
-            pipe(q, "Accent", [b.at(t, 0.0, s * b.get(t)[3] * 0.99) for t in pts], 0.34, 5, 1)
-            for t in (pts[0], (t0 + t1) / 2, pts[3]):
-                p = b.at(t, 0.0, s * b.get(t)[3] * 0.99)
-                cyl(q, "Primary", p - b.get(t)[2] * 0.3, p + b.get(t)[2] * 0.3, 0.52, 5)
+            a, z = t0 + span * 0.05, t0 + span * 0.95
+            # a point at every bend of the shield, so the edge follows it
+            ts = sorted({a, z} | {i / (len(b.s) - 1) for i in range(len(b.s)) if a < i / (len(b.s) - 1) < z})
+            edge(q, [b.at(t, 0.0, s * b.get(t)[3] * 0.99) for t in ts])
     if win:
         window(q, b, t0 + span * win[0], t0 + span * win[1], 0.55)
     if stripe is not None:
         t = t0 + span * stripe
         hazard(q, b.frame(t, 0.14), b.get(t)[3] * 1.6, 0.95, 4)
+    face_ts = [t0 + 0.02 + (span - 0.04) * j / n for j in range(n + 1)]
     for i in range(bolts):
         t = t0 + span * (i + 0.5) / bolts
+        if stripe is not None and abs(t - t0 - span * stripe) < span * 0.1:
+            t = t0 + span * (stripe + (0.13 if stripe < 0.5 else -0.13))
+        j = max(k for k in range(n) if face_ts[k] <= t)
+        u = (t - face_ts[j]) / (face_ts[j + 1] - face_ts[j])
         _, nn, _, w, _, _ = b.get(t)
         for s in (-1, 1):
-            hexb(q, b.at(t, 0.12, s * w * 0.72), nn, 0.3)
+            p, q_ = (b.at(x, 0.12, s * b.get(x)[3] * 0.7) for x in face_ts[j:j + 2])
+            hexb(q, p.lerp(q_, u) + nn * 0.1, nn, 0.34)
 
 
 def post(q, foot_, head, half):
@@ -54,7 +84,7 @@ def post(q, foot_, head, half):
     bar(q, "Hardware", foot_, head, 0.9, 0.55)
     side_ = u.cross(YY).normalized()
     cyl(q, "Detail", head - YY * half, head + YY * half, 0.45, 8)
-    bar(q, "Accent", foot_ - u * 0.3, foot_ + u * 0.7, 1.35, 1.1)
+    bar(q, "Hardware", foot_ - u * 0.3, foot_ + u * 0.7, 1.35, 1.1)
     for s in (-1, 1):
         cyl(q, "Primary", head + YY * s * (half - 0.5), head + YY * s * (half + 0.2), 0.66, 6)
         hexb(q, foot_.lerp(head, 0.55) + YY * s * 0.9, (0, s, 0), 0.3)
@@ -65,24 +95,24 @@ def thigh(q):
     bearing(q, HIP, 3.0, 2.2)
     banded(q, HIP, 3.0, 2.2)
     bar(q, "Hardware", on(0.4), on(18.8), 1.15, 0.95)
-    for t, h, half in ((4.4, 3.2, 2.6), (10.4, 4.6, 3.0), (16.6, 3.0, 3.0)):
+    for t, h, half in ((4.4, 3.2, 2.6), (10.4, 4.6, 3.0), (16.6, 3.4, 3.0)):
         post(q, on(t, 0.0), on(t, h), half)
     # a truss between the posts, open to the sky
     for a, b_ in ((on(4.6, 0.6), on(10.2, 4.6)), (on(10.6, 4.4), on(16.4, 0.6))):
         bar(q, "Hardware", a, b_, 0.55, 0.36)
-        cyl(q, "Accent", a.lerp(b_, 0.5) - YY * 0.85, a.lerp(b_, 0.5) + YY * 0.85, 0.5, 8)
-    wall(q, REAR, 0.0, 1.0, win=(0.36, 0.76), stripe=0.17, bolts=3)
+        cyl(q, "Detail", a.lerp(b_, 0.5) - YY * 0.85, a.lerp(b_, 0.5) + YY * 0.85, 0.5, 8)
+    wall(q, REAR, 0.0, 1.0, win=(0.36, 0.76), stripe=0.17, bolts=2)
     wall(q, FORE, 0.0, 1.0, win=(0.2, 0.52), stripe=0.68, bolts=3, n=4)
     knuckles(q, REAR.at(0.96, -1.6), 4.0, 0.55)
     knuckles(q, REAR.at(0.02, 0.0), 2.6, 0.45)
     # a tube spine under the shields, so their inner faces are not bare
     for b in (REAR, FORE):
         for s in (-1, 1):
-            tube(q, [b.at(t, b.get(t)[5] - 0.2, s * 1.7) for t in (0.14, 0.5, 0.86)], 0.26, (0.5,))
-    backing(q, REAR, (0.14, 0.62, 0.84))
-    backing(q, FORE, (0.3, 0.66, 0.86))
+            tube(q, [b.at(t, b.get(t)[5] - 0.2, s * 1.7) for t in (0.14, 0.5, 0.86)], 0.26, (0.5,), ch="Detail")
+    backing(q, REAR, (0.14, 0.62, 0.84), GREY)
+    backing(q, FORE, (0.3, 0.66, 0.86), GREY)
     for s in (-1, 1):
-        tube(q, [on(1.6, -0.6, s * 2.0), on(6.0, -1.3, s * 2.3), on(13.0, -1.2, s * 2.3), on(17.4, -0.2, s * 2.0)], 0.32, (0.22, 0.5, 0.76))
+        tube(q, [on(1.6, -0.6, s * 2.0), on(6.0, -1.3, s * 2.3), on(13.0, -1.2, s * 2.3), on(17.4, -0.2, s * 2.0)], 0.32, (0.22, 0.5, 0.76), ch="Detail")
         guard(q, on(8.6, -1.2, s * 2.4), CLIMB, 4.6, 2.3, s, 0.6, 4, 1)
         ram(q, on(1.0, -2.5, s * 1.4), on(14.8, -2.3, s * 1.4), 0.55)
     for t in (1.0, 14.8):
@@ -101,14 +131,14 @@ def shin(q):
     wall(q, LOWPLATE, 0.0, 1.0, win=(0.3, 0.64), stripe=0.82, bolts=3, n=5)
     hazard(q, LOWPLATE.frame(0.14, 0.14), LOWPLATE.get(0.14)[3] * 1.6, 0.95, 4)
     knuckles(q, LOWPLATE.at(0.02, 0.1), 2.6, 0.45)
-    backing(q, LOWPLATE, (0.14, 0.5, 0.88))
-    backing(q, KNEECAP, (0.2, 0.8))
+    backing(q, LOWPLATE, (0.14, 0.5, 0.88), GREY)
+    backing(q, KNEECAP, (0.8,), GREY)
     for s in (-1, 1):
         a, c = P(0.9, 11.8, s * 1.55), P(8.5, -1.4, s * 1.55)
         ram(q, a, c, 0.5)
         a, c = P(0.9, 11.8, s * 2.3), P(8.5, -1.4, s * 2.3)
         guard(q, a.lerp(c, 0.56), c - a, 4.8, 2.4, s, 0.7, 4, 1)
-        tube(q, [P(0.4, 11.4, s * 2.6), P(3.4, 4.8, s * 2.7), P(7.4, -3.2, s * 2.4), P(10.0, -6.0, s * 2.2)], 0.3, (0.2, 0.45, 0.72))
+        tube(q, [P(0.4, 11.4, s * 2.6), P(3.4, 4.8, s * 2.7), P(7.4, -3.2, s * 2.4), P(10.0, -6.0, s * 2.2)], 0.3, (0.2, 0.45, 0.72), ch="Detail")
     for t in (5.4, 9.8, 14.2, 19.6):
         bar(q, "Detail", below(t - 0.3), below(t + 0.3), 1.25, 1.05)
 

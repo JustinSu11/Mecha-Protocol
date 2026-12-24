@@ -323,11 +323,12 @@ def thigh(q):
         if i == 0:
             cover(q, F.frame(n / 2, 0.4), 2.9, 2.7, "Hardware", 3)
         elif i == 1:
-            number(q, F.frame(n / 2, 0.42), "05", 2.3, 0.02)
+            number(q, FR(F(n / 2, 0.42), F.n, F.u), "05", 2.3, 0.02)  # reads right from behind
         else:
             slit(q, F.frame(n / 2 + 0.2, 0.4), 3.8, 1.3)
         for s in (-1, 1):
-            bolts(q, F, [(t, s * (w - 0.8)) for t in (0.7, n / 2, n - 0.7)], 0.02, 0.3)
+            for t in (0.7, n / 2, n - 0.7):  # on the cut shoulder of the roof
+                bolt(q, F(t, -0.36, s * (w - 0.9)), F.n * 1.3 + YY * s * 1.1, 0.3)
             # flank armor: a skirt plate with a bone strip and a latch
             side(q, other, A, [(t0 + 0.4, hf - 1.6), (t1 - 0.3, hf - 1.4), (t1 - 1.0, -0.7), (t0 + 1.2, -0.7)], s * (w - 0.3), s * (w + 0.45), 0.2)
             latch(q, A.flank((t0 + t1) / 2, 0.55, s * (w + 0.45)), 0.75)
@@ -337,7 +338,49 @@ def thigh(q):
 
 
 # (t0, t1, half width top and bottom, back, front top and bottom)
-SKIRTS = ((-1.3, 10.3, 3.4, 4.5, 1.0, 4.7, 5.5), (11.1, 21.3, 3.5, 4.9, 0.3, 3.4, 5.6), (22.1, 31.2, 3.7, 5.1, -0.7, 2.3, 4.6))
+SKIRTS = ((11.1, 21.3, 3.5, 4.9, 0.3, 3.4, 5.6), (22.1, 31.2, 3.7, 5.1, -0.7, 2.3, 4.6))
+
+
+H = Axis((-7.2, 0, 15.6), (4.4, 0, 10.45))  # the top shell: a wide hood that lies across the knee
+
+
+def hood(q):
+    n = H.len
+    shell_(q, H, ((0, 2.7, -0.9, 0.9), (0.9, 3.5, -1.6, 1.6), (n - 0.8, 4.7, -1.6, 1.6), (n, 4.35, -1.3, 1.25)))
+    F = Axis(H(0.9, 1.6), H(n - 0.8, 1.6))
+    m = F.len
+    flat(q, "Secondary", F, oct_(0.3, m - 1.7, 2.1, 2.9, 0.6), -0.15, 0.45)
+    slit(q, F.frame(2.6, 0.45), 3.8, 1.4)
+    chevron(q, F.frame(m - 4.1, 0.45), 1.1)
+    for s in (-1, 1):
+        bolts(q, F, [(t, s * (1.95 + 0.07 * t)) for t in (m - 2.4,)], 0.45, 0.3)
+    # the thick lip, and its edge that hangs over the next shell
+    flat(q, "Secondary", F, oct_(m - 1.4, m + 0.9, 3.7, 3.9, 0.4), -0.25, 0.55)
+    bolts(q, F, [(m - 0.5, y) for y in (-2.7, -0.9, 0.9, 2.7)], 0.55, 0.3)
+    side(q, "Secondary", H, [(n - 0.5, 1.7), (n + 0.55, 1.35), (n + 0.75, -1.6), (n - 0.25, -1.6)], -3.9, 3.9, 0.25)
+    for y in (-2.6, 2.6):
+        bolt(q, H(n + 0.7, -0.6, y), H.u, 0.34)
+
+    def wide(t):
+        return 3.5 + 1.2 * min(max((t - 0.9) / (n - 1.7), 0), 1)
+
+    for s in (-1, 1):
+        pts = [(1.2, -1.3), (n - 2.6, -1.3), (n - 2.1, 0.75), (1.7, 0.75)]
+        q.loft("Secondary", I4, [[H(t, h, s * (wide(t) + o)) for t, h in pts] for o in (-0.2, 0.45)])
+        q.loft("Detail", I4, [[H(t, h, s * (wide(t) + o)) for t, h in ((n - 1.75, -1.25), (n - 1.05, -1.25), (n - 1.05, 0.55), (n - 1.75, 0.55))] for o in (-0.15, 0.35)])
+        latch(q, H.flank(3.3, -0.3, s * (wide(3.3) + 0.45)), 0.8)
+        for j in range(3):
+            t = 5.8 + j * 1.25
+            q.loft("Hardware", I4, [[H(a, h, s * (wide(a) + o)) for a, h in ((t, -1.05), (t + 0.6, -1.05), (t + 0.9, 0.5), (t + 0.3, 0.5))] for o in (0.3, 0.75)])
+    # the back of the hood: a ribbed hatch behind the knee and one in front of it, and a row of bolts on each edge
+    for t, w, h in ((2.6, 4.6, 3.0), (9.6, 5.8, 3.0)):
+        cover(q, FR(H(t, -1.55), -H.n, H.u), w, h, "Secondary", 2)
+    for s in (-1, 1):
+        bolts(q, H, [(t, s * (2.6 + 0.13 * t)) for t in (6.4, 11.0)], -1.6, 0.34)
+    # the black yoke that carries the hood on the knee and on the blade
+    side(q, "Hardware", H, [(3.9, -1.4), (7.9, -1.4), (7.0, -3.0), (4.8, -3.0)], -2.2, 2.2, 0.3)
+    for s in (-1, 1):
+        beam(q, "Hardware", B(9.0, 0.6, s * 1.2), H(10.2, -1.4, s * 1.2), 0.5, 0.7)
 
 
 def shin(q):
@@ -347,11 +390,12 @@ def shin(q):
     for t, h, w in ((10.7, 1.6, 3.0), (21.7, 1.0, 3.6)):
         beam(q, "Hardware", B(t - 0.8, h), B(t + 0.8, h), w, 1.2)
         for s in (-1, 1):
-            cyl(q, "Detail", B(t, h + 0.6, s * (w - 0.4)), B(t, h + 0.6, s * (w + 0.55)), 0.75, 8)
+            cyl(q, "Detail", B(t, h + 0.6, s * (w - 0.4)), B(t, h + 0.6, s * (w + 0.55)), 0.75, 6)
             bolt(q, B(t, h + 0.6, s * (w + 0.55)), (0, s, 0), 0.34)
         for y in (-1.4, 1.4):
-            cyl(q, "Detail", B(t - 0.9, h + 1.5, y), B(t + 0.9, h + 1.5, y), 0.5, 8)
-    for i, (t0, t1, w0, w1, hb, f0, f1) in enumerate(SKIRTS):
+            cyl(q, "Detail", B(t - 0.9, h + 1.5, y), B(t + 0.9, h + 1.5, y), 0.5, 6)
+    hood(q)
+    for i, (t0, t1, w0, w1, hb, f0, f1) in enumerate(SKIRTS, 1):
         shell_(q, B, ((t0, w0 - 0.55, hb + 0.4, f0 - 0.9), (t0 + 0.7, w0, hb, f0), (t1 - 0.5, w1, hb, f1), (t1, w1 - 0.35, hb + 0.25, f1 - 0.35)))
         # the thick lip on the lower edge
         k = (t1 - t0 - 0.5) / (t1 - t0 - 1.2)
@@ -368,7 +412,7 @@ def shin(q):
         # flank armor with a gap to the lip, a ribbed cover and latches
         for s in (-1, 1):
             pts = [(t0 + 1.0, hb + 0.35), (t1 - 2.0, hb + 0.35), (t1 - 1.6, f1 - 1.45), (t0 + 1.3, f0 - 1.2)]
-            q.loft("Accent" if i == 1 else "Secondary", I4, [[B(t, h, s * (wide(t) + o)) for t, h in pts] for o in (-0.15, 0.45)])
+            q.loft("Accent" if i == 2 else "Secondary", I4, [[B(t, h, s * (wide(t) + o)) for t, h in pts] for o in (-0.15, 0.45)])
             q.loft("Detail", I4, [[B(t, h, s * (wide(t) + o)) for t, h in ((t1 - 1.45, hb + 0.3), (t1 - 0.75, hb + 0.3), (t1 - 0.75, f1 - 1.4), (t1 - 1.45, f1 - 1.45))] for o in (-0.1, 0.35)])
             tm = (t0 + t1) / 2
             mid = (hb + (f0 + f1) / 2 - 1.0) / 2 + 0.1
@@ -379,11 +423,7 @@ def shin(q):
             for t in (t1 - 2.5,):
                 bolt(q, B(t, hb + 0.9, s * (wide(t) + 0.45)), (0, s, 0), 0.3)
         # what each skirt carries on its face
-        if i == 0:
-            flat(q, "Secondary", F, oct_(1.0, n - 2.2, 2.0, 2.6, 0.7), -0.15, 0.45)
-            slit(q, F.frame(3.3, 0.45), 3.8, 1.4)
-            chevron(q, F.frame(n - 3.7, 0.45), 1.1)
-        elif i == 1:
+        if i == 1:
             flat(q, "Secondary", F, oct_(0.9, n - 2.3, 2.9, 3.5, 0.8), -0.15, 0.45)
             number(q, F.frame(2.8, 0.45), "05", 2.6, 0.02)
             cover(q, F.frame(n - 3.1, 0.45), 4.6, 2.0, "Hardware", 2)
@@ -394,18 +434,18 @@ def shin(q):
             flat(q, "Accent", F, oct_(n - 3.8, n - 2.9, 2.4, 2.4, 0.2), 0.35, 0.65, 0.08)
         # the back of the hood: a ribbed cover on each side of the frame
         for s in (-1, 1):
-            a = t0 + (1.2 if i else 0.9)
-            flat(q, "Secondary", B, [(a, s * 0.4), (t1 - 1.2, s * 0.4), (t1 - 1.2, s * (w0 - 0.2)), (a, s * (w0 - 0.6))], hb + 0.45 - 0.2 * (not i), hb - 0.55 - 0.1 * (s > 0 and not i))
-            for t in (t0 + 2.2, (t0 + t1) / 2, t1 - 2.2):
+            a = t0 + 1.2
+            flat(q, "Secondary", B, [(a, s * 0.4), (t1 - 1.2, s * 0.4), (t1 - 1.2, s * (w0 - 0.2)), (a, s * (w0 - 0.6))], hb + 0.45, hb - 0.55)
+            for t in (t0 + 2.2, t1 - 2.2):
                 bolt(q, B(t, hb - 0.6, s * (w0 - 1.3)), -B.n, 0.34)
     for s in (-1, 1):
         eye(q, B(13.2, 3.5, s * 3.2), B.n, 0.85, B.u)
     keel(q, B, 12.0, 30.2, -4.0, -1.0, 1.4, 3)
     for s in (-1, 1):
         ram(q, B(10.0, -4.4, s * 2.6), B(27.6, -3.3, s * 2.6), 0.68)
-        cyl(q, "Hardware", B(27.6, -3.3, s * 1.2), B(27.6, -3.3, s * 3.3), 0.75, 8)
+        cyl(q, "Hardware", B(27.6, -3.3, s * 1.2), B(27.6, -3.3, s * 3.3), 0.75, 6)
         hose(q, [B(5.0, 0.2, s * 2.2), B(12.0, -2.4, s * 3.9), B(19.0, -2.2, s * 3.9), B(24.0, -0.8, s * 2.6)], 0.36)
-    cyl(q, "Detail", B(10.0, -4.4, -3.3), B(10.0, -4.4, 3.3), 0.6, 8)
+    cyl(q, "Detail", B(10.0, -4.4, -3.3), B(10.0, -4.4, 3.3), 0.6, 6)
     side(q, "Hardware", B, [(9.0, -1.0), (12.6, -1.0), (10.8, -4.6), (9.4, -4.6)], -0.8, 0.8, 0.2)
     collar(q)
 
@@ -415,13 +455,13 @@ def foot(q):
     A = Axis(ANKLE, TIP)
     n = A.len
     ankle(q, 2.3, 1.8)
-    side(q, "Hardware", A, [(0.2, -1.5), (3.0, -1.6), (3.0, 1.4), (0.2, 1.4)], -1.7, 1.7, 0.3)
+    side(q, "Hardware", A, [(0.2, -1.5), (3.0, -1.6), (3.0, 0.95), (0.2, 0.95)], -1.7, 1.7, 0.3)
     cyl(q, "Detail", A(2.3, -0.2, -3.1), A(2.3, -0.2, 3.1), 0.75, 10)
     for s in (-1, 1):
         y = s * 1.75
-        rows = ((1.2, -1.5, 1.5, 0.75), (4.6, -1.5, 1.2, 0.7), (n, -0.15, 0.2, 0.12))
+        rows = ((1.2, -1.5, 1.05, 0.62), (3.2, -1.5, 1.05, 0.68), (6.0, -1.1, 0.55, 0.42), (n - 0.35, -0.2, 0.1, 0.08))
         q.loft("Hardware", I4, [[A(t, h, y + dy) for h, dy in ((a, -w), (b, -w), (b, w), (a, w))] for t, a, b, w in rows])
-        blade = ((0.3, 1.0, 2.0, 0.8), (3.2, 1.0, 2.9, 1.05), (6.0, 0.5, 1.6, 0.6), (n - 0.3, 0.05, 0.4, 0.15))
+        blade = ((0.3, 1.0, 2.0, 0.8), (3.2, 1.0, 2.9, 1.05), (6.0, 0.5, 1.6, 0.6), (n, 0.0, 0.3, 0.12))
         q.loft("Primary", I4, [[A(t, h, y + dy) for h, dy in ((a, -w), (b, -w * 0.5), (b, w * 0.5), (a, w))] for t, a, b, w in blade])
         F = Axis(A(0.3, 2.0, y), A(3.2, 2.9, y))
         flat(q, "Secondary", F, oct_(0.4, F.len - 0.2, 0.55, 0.65, 0.2), -0.15, 0.35, 0.1)
@@ -429,7 +469,7 @@ def foot(q):
             bolt(q, F(t, 0.35), F.n, 0.3)
         side(q, "Secondary", A, [(1.0, -0.9), (3.6, -0.9), (5.0, 0.6), (1.0, 0.8)], y + s * 0.55, y + s * 1.15, 0.18)
         bolt(q, A(2.0, -0.1, y + s * 1.15), (0, s, 0), 0.4, "Accent")
-        side(q, "Accent", A, [(5.2, -0.5), (6.1, -0.35), (6.1, 0.5), (5.2, 0.7)], y - 0.75, y + 0.75, 0.12)
+        side(q, "Accent", A, [(5.2, -1.4), (6.1, -1.2), (6.1, 0.4), (5.2, 0.55)], y - 0.64, y + 0.64, 0.12)
 
 
 def build():

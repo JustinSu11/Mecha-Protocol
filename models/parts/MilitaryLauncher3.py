@@ -46,6 +46,7 @@ def build():
     g.band("Secondary", 9.2, 10.4, 4.0, 2.75, 0.3)
     g.band("Secondary", 10.9, 12.1, 4.0, 2.75, 0.3)
     g.band("Primary", 12.6, 13.9, 4.1, 2.85, 0.3)
+    g.ring8("Hardware", [(9.3, 2.93), (13.84, 2.93)], 2.45)
     g.ring("Accent", 13.78, 13.99, 2.9, 3.35, 0.06, 16)
     for y in (10.35, 12.05):
         g.ring("Hardware", y, y + 0.62, 2.75, 3.15, 0.08, 12)
@@ -93,6 +94,11 @@ def build():
         # steel bands around the breech
         p.loft("Detail" if y < -8 else "Secondary", FLAT, [cross(y - 0.35, 3.75, -3.75, 3.45), cross(y + 0.35, 3.75, -3.75, 3.45)])
 
+    f = FR((0, -8.7, -4.5), (0, 0, -1), Y)
+    p.slab("Secondary", f, box(-1.75, -2.05, 1.75, 2.05, 0.45), 0.42, 0.14)
+    g.slots(f @ Matrix.Translation((0, 0, 0.38)), 4, 2.0, 0.8, h=0.36)
+    g.bolts(f, [(sx * 1.35, sy * 1.6) for sx in (-1, 1) for sy in (-1, 1)], 0.42, 0.25)
+
     # ---- the cradle under the barrel
     p.loft("Secondary", FLAT, [cross(y, w, lo, -2.4, 0.6) for y, w, lo in ((-5.0, 1.9, -4.5), (-4.0, 1.9, -4.6), (7.0, 1.6, -4.2), (7.8, 1.3, -3.6))])
     for y in (-2.4, 1.4, 5.2):
@@ -110,9 +116,10 @@ def build():
         boot = [(3.45, 0.7)] + [(3.7 + 0.7 * i + dy, r) for i in range(5) for dy, r in ((0.0, 0.95), (0.35, 0.65))] + [(7.3, 0.7)]
         g.lathe("Hardware", boot, 8, x, z)
         g.lathe("Accent", [(7.2, 0.82), (7.55, 0.82)], 10, x, z)
-        g.lathe("Detail", [(7.5, 0.52), (9.0, 0.52)], 8, x, z)
-        p.slab("Primary", FR((s * 2.72, 9.6, -3.3), Z, Y), box(-0.82, -0.75, 0.82, 0.75, 0.25), 1.2, 0.18)
-        g.bolt((x, 9.6, -2.1), (0, 0, 1), 0.3)
+        g.lathe("Detail", [(7.5, 0.52), (9.2, 0.52)], 8, x, z)
+        p.slab("Primary", FR((x, 9.45, -4.75), Z, Y), box(-0.62, -0.7, 0.62, 0.7, 0.25), 1.85, 0.18)
+        spun(p, "Hardware", (s * 3.5, 9.45, z), (s * 3.82, 9.45, z), [(0, 0.55), (1, 0.55)], 10)
+        g.bolt((s * 3.82, 9.45, z), (s, 0, 0), 0.34)
 
     # ---- the clip: three fat grenades dropped in from above, between two end frames
     for x, z in ((-1.3, 3.6), (1.3, 3.6), (0.0, 5.65)):

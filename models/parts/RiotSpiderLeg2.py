@@ -139,11 +139,15 @@ def shin(q):
         for t in (0.735, 0.835):
             hexb(q, c.at(t, deg, 0.58), c.way(deg), 0.36)
     c.hazard(q, 0.875, 0.935, 0.45, 12)
-    c.ring(q, "Detail", 0.962, 0.99, 0.4)
+    c.ring(q, "Detail", 0.962, 0.99, 0.4, 10)
+    # white side plates with a black slot and four bolts
     for s in (-1, 1):
-        for t0, t1 in ((0.445, 0.575), (0.715, 0.855)):
-            c.shell(q, "Primary", t0 + 0.012, t1 - 0.012, s * 80, s * 108, -0.15, 0.38, 2)
-            hexb(q, c.at((t0 + t1) / 2, s * 94, 0.38), c.way(s * 94), 0.36)
+        for t0, t1 in ((0.445, 0.575), (0.715, 0.862)):
+            c.shell(q, "Secondary", t0 + 0.008, t1 - 0.008, s * 68, s * 120, -0.15, 0.42, 2)
+            c.shell(q, "Primary", t0 + 0.035, t1 - 0.035, s * 89, s * 99, 0.2, 0.86, 1)
+            for t in (t0 + 0.022, t1 - 0.022):
+                for deg in (77, 111):
+                    hexb(q, c.at(t, s * deg, 0.34), c.way(s * deg), 0.34)
     for t0, t1 in ((0.445, 0.575), (0.715, 0.855)):
         for deg in (148, 212):
             c.shell(q, "Hardware", t0, t1, deg - 9, deg + 9, -0.15, 0.45, 1)

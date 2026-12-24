@@ -18,6 +18,7 @@ def thigh(q):
     under_rams(q)
     shell_(q, A, ((2.4, 2.2, -0.3, 1.7), (3.2, 2.6, -1.0, 2.3), (9.2, 3.5, -1.5, 4.0)))
     shell_(q, A, ((9.6, 3.55, -1.5, 4.1), (14.4, 4.2, -1.6, 6.3), (15.3, 3.7, -0.9, 5.6)))
+    cover(q, FR(A(15.3, 2.35), A.u, A.n), 4.8, 4.2, "Secondary", 3)  # the end face toward the knee
     # a bone collar round the wedge
     shell_(q, A, ((8.7, 3.8, -1.7, 4.25), (10.1, 4.0, -1.7, 4.75)), "Accent")
     for s in (-1, 1):
@@ -142,7 +143,13 @@ def shin(q):
                 q.slab("Detail", f @ Matrix.Translation((0, y, 0.34)), box(-0.75, -0.22, 0.75, 0.22, 0.08), 0.28, 0.08)
         # the long bone rail on both flanks, on its stanchions
         for s in (-1, 1):
-            rail(q, "Accent", s, t0 + 0.5, t1 - 0.3, 0.55, 0.0, 0.65)
+            a0, a1 = t0 + 0.5, t1 - 0.3
+            rail(q, "Accent", s, a0, a1, 0.55, 0.0, 0.65)
+            for k in (1, 2):
+                t = t0 + 2.2 + (t1 - t0 - 4.2) * k / 3
+                rail(q, "Detail", s, t - 0.2, t + 0.2, 0.7, 0.0, 0.65)
+            for t in (a0, a1):  # one clean cap over each end
+                rail(q, "Hardware", s, t - 0.3, t + 0.3, 0.77, 0.0, 0.65)
             for t in (t0 + 2.2, t1 - 2.0):
                 w = hull_at(t)[0]
                 block(q, "Hardware", B, [(t - 0.4, *sorted((s * (w - 0.2), s * (w + 1.35))), mid(t) - 0.75, mid(t) + 0.75),
@@ -171,8 +178,6 @@ def shin(q):
         bolt(q, B(1.4, hull_at(1.4)[1] - 0.5, y), -B.n, 0.36, "Hardware")
     # the stem: a steel cutwater at the top of the bow
     block(q, "Detail", B, [(-1.3, -0.5, 0.5, 2.9, 4.7), (0.2, -0.7, 0.7, 3.4, 5.9), (3.0, -0.55, 0.55, 5.9, 7.2)], 0.2)
-    for s in (-1, 1):
-        eye(q, B(0.8, 3.6, s * 2.1), -B.u + YY * s * 0.5, 0.75, B.n)
     keel(q, B, 12.0, 30.2, -4.0, -0.9, 1.4, 3)
     for s in (-1, 1):
         ram(q, B(10.0, -4.4, s * 2.6), B(27.6, -3.3, s * 2.6), 0.68)
@@ -184,14 +189,24 @@ def shin(q):
 
 
 def foot(q):
-    """A broad spear head with a ridge, down to one point."""
+    """A broad spear head with a ridge, down to one point: the plates lie on the black blade and end where it ends."""
     A = Axis(ANKLE, TIP)
     n = A.len
+
+    def face(t):
+        """The front of the olive plate, which dips toward the point with the blade under it."""
+        return 1.9 - 1.8 * max(t - 5.2, 0) / (n - 5.2)
+
+    def plate(ch, rows, c):
+        """A plate through rows of (t, half width, under, over), its long edges cut."""
+        q.loft(ch, I4, [[A(t, h, y) for y, h in ((-w, h0), (w, h0), (w, h1 - c), (w - min(c, w * 0.6), h1), (-w + min(c, w * 0.6), h1), (-w, h1 - c))]
+                        for t, w, h0, h1 in rows])
+
     ankle(q, 2.3, 1.8)
-    side(q, "Hardware", A, [(0.2, -1.7), (2.8, -1.9), (n, -0.1), (4.4, 1.2), (0.2, 1.3)], -1.05, 1.05, 0.25)
-    flat(q, "Primary", A, [(-0.4, -2.2), (2.8, -3.7), (5.2, -2.5), (n - 0.1, -0.2), (n - 0.1, 0.2), (5.2, 2.5), (2.8, 3.7), (-0.4, 2.2)], 0.9, 1.9, 0.35)
-    flat(q, "Secondary", A, [(0.2, -1.7), (2.8, -2.9), (4.8, -2.0), (6.9, -0.35), (6.9, 0.35), (4.8, 2.0), (2.8, 2.9), (0.2, 1.7)], 1.75, 2.35, 0.22)
-    flat(q, "Accent", A, [(1.0, -0.5), (5.4, -0.35), (6.3, 0), (5.4, 0.35), (1.0, 0.5)], 2.25, 2.8, 0.14)
+    plate("Hardware", [(0.2, 1.05, -1.7, 1.2), (2.8, 1.05, -1.9, 1.2), (5.2, 0.95, -1.3, 1.15), (n, 0.1, -0.22, 0.02)], 0.25)
+    plate("Primary", [(-0.4, 2.2, 0.9, 1.9), (2.8, 3.7, 0.9, 1.9), (5.2, 2.5, 0.9, 1.9), (n, 0.12, -0.2, face(n))], 0.35)
+    plate("Secondary", [(0.2, 1.7, 1.75, 2.35), (2.8, 2.9, 1.75, 2.35), (4.8, 2.0, 1.75, 2.35), (5.2, 1.7, 1.75, 2.35), (6.9, 0.35, face(6.9) - 0.15, face(6.9) + 0.45)], 0.22)
+    plate("Accent", [(1.0, 0.5, 2.25, 2.8), (5.2, 0.36, 2.25, 2.8), (6.4, 0.1, face(6.4) + 0.3, face(6.4) + 0.85)], 0.14)
     for s in (-1, 1):
         for t, y in ((1.2, 1.3), (3.4, 1.9)):
             bolt(q, A(t, 2.35, s * y), A.n, 0.36)

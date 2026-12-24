@@ -114,9 +114,9 @@ def shin(q):
                 bolt(q, at(t, 1.3, s * 3.88), (0, s, 0), 0.34)
                 bolt(q, at(t, 2.45, s * 2.6), front, 0.32)
     for s in (1, -1):
-        solid(q, "Secondary", [[at(t, n, s * y) for n, y in ((-0.9, 3.15), (-0.9, 3.6), (1.2, 3.6), (1.2, 3.15))] for t in (0.42, 0.6)])
+        solid(q, "Secondary", [[at(t, n, s * y) for n, y in ((-0.9, 3.15), (-0.9, 3.85), (1.2, 3.85), (1.2, 3.15))] for t in (0.42, 0.6)])
         for t in (0.455, 0.51, 0.565):
-            strip(q, "Hardware", face(at(t, 0.15, s * 3.6), front, -d, SIDE * s), 0, 0, 1.6, 0.55, 0.0, 0.12)
+            strip(q, "Hardware", face(at(t, 0.15, s * 3.85), front, -d, SIDE * s), 0, 0, 1.6, 0.55, 0.0, 0.12)
     # the coil-over across the inside of the bend
     c, e = P(-1.0, 8.4), P(7.4, -2.4)
     coilover(q, c, e, 1.05, 6)
@@ -135,8 +135,8 @@ def foot(q):
     L = (b - a).length
     lathe(q, "Hardware", ab(0.6, 0), ab(3.0, 0), [(0, 1.9), (1, 1.6)], 10)
     lathe(q, "Accent", ab(1.6, 0), ab(2.5, 0), [(0, 1.9), (0.5, 2.15), (1, 1.9)], 12)
-    # one broad blade: a chrome edge, a cobalt cheek on each side, a white stripe and drilled holes
-    solid(q, "Detail", [[ab(d, h, y * w) for d, h in ((2.0, 1.7), (5.0, 2.3), (10.0, 1.1), (L, 0.0), (8.0, -1.2), (2.4, -1.6))] for y, w in ((-1, 0.75), (1, 0.75))])
+    # one broad blade, ending inside the heat ring: a chrome edge, a cobalt cheek on each side, a white stripe and drilled holes
+    solid(q, "Detail", [[ab(d, h, y * w) for d, h in ((2.0, 1.7), (5.0, 2.3), (10.0, 1.1), (11.3, 0.7), (11.3, -0.55), (8.0, -1.2), (2.4, -1.6))] for y, w in ((-1, 0.75), (1, 0.75))])
     for s in (1, -1):
         solid(q, "Primary", [[ab(d, h, s * y) for d, h in ((2.4, 1.5), (5.0, 2.0), (9.6, 0.9), (10.8, 0.25), (7.6, -0.9), (2.8, -1.3))] for y in (0.65, 1.25)])
         solid(q, "Secondary", [[ab(d, h, s * y) for d, h in ((3.0, 0.85), (3.0, 1.45), (9.4, 0.65), (9.4, 0.3))] for y in (1.2, 1.45)])

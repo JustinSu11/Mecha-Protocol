@@ -5,7 +5,7 @@ the spider legs Justin approved on 2026-12-22. x is out, y is sideways across th
 
 from kit.tier_riot import *  # noqa: F403
 from parts.RiotSpiderLeg import (
-    ANKLE, CH, KNEE, MESHES, P, RISE, WAY, YY, Blade, band_on, beam, bone, cyl, hexb, hinge, hub, mesh, mount, node_build, on, point, rams_thigh, shin_rams,
+    ANKLE, CH, I4, KNEE, MESHES, P, RISE, WAY, YY, Blade, band_on, beam, bone, cyl, hexb, hinge, hub, mesh, mount, node_build, on, point, rams_thigh, shin_rams,
     thigh_core,
 )  # fmt: skip
 
@@ -29,7 +29,7 @@ def thigh(q):
     a.core(q, "Primary", 0.04, 0.96, 0.8, 0.72)
     # the domed guard: three white lames, each over the next, black cheeks with a yellow plate
     for i, (u0, u1, grow, lift) in enumerate(((0.05, 0.36, 0.93, 0.0), (0.32, 0.68, 1.04, 0.14), (0.64, 1.0, 1.0, 0.0))):
-        a.shield(q, "Secondary", u0, u1, grow, lift, 0.85, 0.35)
+        a.shield(q, "Secondary", u0, u1, grow, lift, 0.6, 0.35)
         w = a.w((u0 + u1) / 2) * grow * 0.66
         for y in (-w, w):
             for u in (u0 + 0.06, u1 - 0.05):
@@ -42,17 +42,17 @@ def thigh(q):
     band_on(q, a, 0.17, 1.4, 4.4, 4, lift=0.75)
     band_on(q, a, 0.84, 1.3, 4.0, 3, lift=0.75)
     for s in (-1, 1):
-        a.flank(q, "Primary", 0.14, 0.86, -0.75, 0.5, s, 0.6, 1.0, 0.18, 4)
+        a.flank(q, "Primary", 0.14, 0.86, -0.75, 0.32, s, 0.6, 1.0, 0.18, 4)
         a.flank(q, "Accent", 0.34, 0.66, -0.45, 0.2, s, 0.9, 1.14, 0.12, 2)
-        for u, k, y1 in ((0.2, 0.1, 1.0), (0.2, -0.5, 1.0), (0.8, 0.1, 1.0), (0.8, -0.5, 1.0), (0.42, -0.15, 1.14), (0.58, -0.15, 1.14)):
+        for u, k, y1 in ((0.2, 0.0, 1.0), (0.2, -0.5, 1.0), (0.8, 0.0, 1.0), (0.8, -0.5, 1.0), (0.42, -0.15, 1.14), (0.58, -0.15, 1.14)):
             hexb(q, a.on_flank(0.14, 0.86, u, k, s, y1) if y1 == 1.0 else a.on_flank(0.34, 0.66, u, k, s, y1), (0, s, 0), 0.36)
     # a second lame behind it, before the knee
-    b = Blade([on(7.6, 0.6), on(9.8, 1.5), on(12.0, 0.9)], [1.4, 1.9, 1.2], [2.2, 2.7, 1.8], RISE)
-    b.shield(q, "Secondary", 0.0, 1.0, 1.0, 0.35, 1.4, 0.3)
+    b = Blade([on(7.6, 0.6), on(9.8, 1.5), on(12.0, 0.9)], [1.4, 1.9, 1.2], [1.9, 2.25, 1.6], RISE)
+    b.shield(q, "Secondary", 0.0, 1.0, 1.0, 0.35, 0.8, 0.3)
     b.shield(q, "Primary", 0.3, 0.66, 0.6, 0.62, 0.4, 0.3, 1, 0.1)
     for y in (-1.6, 1.6):
         for u in (0.15,):
-            b.bolt(q, 0.0, 1.0, u, y, grow=1.0, lift=0.35, keel=0.3)
+            b.bolt(q, 0.0, 1.0, u, y * 0.85, grow=1.0, lift=0.35, keel=0.3)
     rams_thigh(q, 0.15)
 
 
@@ -73,9 +73,16 @@ def shin(q):
             um = (u0 + u1) / 2
             pts = [v.at(t, 1.0, s * (v.w(t) - 0.15), 0.12) for t in (u0, um, u1)]
             pipe(q, "Hardware", pts, 0.5, 6, 1)
-            for t, p in ((u0 + 0.02, pts[0]), (u1 - 0.02, pts[2])):
-                d = v.way(t)
-                cyl(q, "Detail", v.at(t, 1.0, s * (v.w(t) - 0.15), 0.12) - d * 0.4, v.at(t, 1.0, s * (v.w(t) - 0.15), 0.12) + d * 0.4, 0.68)
+            # steel standoff brackets, one every 2.5 studs, each with a bolted foot on the plate
+            for p0, p1 in zip(pts, pts[1:]):
+                d = (p1 - p0).normalized()
+                n = d.cross(YY).normalized()
+                n = n if n.dot(v.n(um)) > 0 else -n
+                count = max(1, round((p1 - p0).length / 2.5))
+                for i in range(count):
+                    m = p0.lerp(p1, (i + 0.5) / count)
+                    rings = [[m + d * x + YY * s * y + n * z for y, z in ((-1.35, -0.55), (0.66, -0.55), (0.66, 0.66), (-0.5, 0.66), (-1.35, 0.1))] for x in (-0.36, 0.36)]
+                    q.loft("Detail", I4, rings)
     band_on(q, v, 0.075, 1.7, 5.0, 4, lift=0.6)
     band_on(q, v, 0.9, 1.8, 5.4, 4, lift=0.62)
     for u0, u1, grow, lift, us, ys in (

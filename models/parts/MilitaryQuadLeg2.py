@@ -119,8 +119,23 @@ def shin(q):
     for t0, t1, w in ((0.8, 6.4, 4.4), (16.8, 22.2, 4.4), (23.4, 28.8, 4.0)):
         for s in (-1, 1):
             flat(q, "Secondary", B, [(t0, s * 0.3), (t1, s * 0.3), (t1, s * (w - 0.2)), (t0 + 0.8, s * w), (t0, s * (w - 0.8))], 1.0, -0.85 + 0.1 * (s > 0), 0.3)
-            for t in (t0 + 0.9, t1 - 0.9):
-                bolt(q, B(t, -0.85, s * (w - 0.9)), -B.n, 0.36)
+            h = -0.85 + 0.1 * (s > 0)
+            if t0 > 1:
+                for t in (t0 + 0.9, t1 - 0.9):
+                    bolt(q, B(t, -0.85, s * (w - 0.9)), -B.n, 0.36)
+                continue
+            # the top end, seen from behind: a ribbed vent on one side, a framed hatch on the other, even bolts
+            for t in (1.6, 3.55, 5.5):
+                for y in (0.68, 3.95 if t > 2 else 3.6):
+                    bolt(q, B(t, h, s * y), -B.n, 0.28)
+            f = FR(B(3.6, h - 0.05, s * 2.3), -B.n, -B.u)
+            q.slab("Hardware", f, box(-1.2, -2.3, 1.2, 2.3, 0.35), 0.42, 0.14)
+            if s > 0:
+                for y in (-1.3, 0, 1.3):
+                    q.slab("Detail", f @ Matrix.Translation((0, y, 0.34)), box(-0.85, -0.32, 0.85, 0.32, 0.1), 0.34, 0.1)
+            else:
+                q.slab("Primary", f @ Matrix.Translation((0, 0, 0.3)), box(-0.85, -1.9, 0.85, 1.9, 0.25), 0.36, 0.1)
+                latch(q, f @ Matrix.Translation((0, 0.2, 0.55)), 0.85)
     keel(q, B, 12.0, 30.2, -4.0, -0.9, 1.4, 3)
     for s in (-1, 1):
         ram(q, B(10.0, -4.4, s * 2.6), B(27.6, -3.3, s * 2.6), 0.68)
@@ -151,7 +166,12 @@ def foot(q):
         side(q, "Secondary", A, [(1.0, -1.0), (3.0, -0.4), (5.2, 0.8), (4.2, 1.6), (1.0, 1.0)], s * 1.2, s * 1.95, 0.2)
         bolt(q, A(2.1, 0.2, s * 1.95), (0, s, 0), 0.42, "Accent")
         bolt(q, A(3.9, 0.9, s * 1.95), (0, s, 0), 0.3)
-    cyl(q, "Detail", A(2.0, -1.3, -1.45), A(2.0, -1.3, 1.45), 0.6, 8)
+    # a bone ridge down the lower plate, and a bolt on each side of it
+    for a, b, w in (((4.5, 3.3), (6.2, 2.54), 0.36), ((6.2, 2.54), (7.5, 1.06), 0.3)):
+        R = Axis(A(*a), A(*b))
+        flat(q, "Accent", R, oct_(0.02, R.len, w, w * 0.8, 0.1), -0.2, 0.36, 0.1)
+    for y in (-0.95, 0.95):
+        bolt(q, A(5.2, 2.99, y), Axis(A(4.2, 3.45), A(6.2, 2.55)).n, 0.3)
 
 
 def build():
