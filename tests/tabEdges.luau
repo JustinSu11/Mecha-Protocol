@@ -89,6 +89,10 @@ local ShopUi = thing({
 	pick = function(pc: number, phone: number)
 		return if onPhone then phone else pc
 	end,
+	tall = function(pixels: number)
+		return if onPhone then 44 else pixels
+	end,
+	PANEL_FADE = 0.2,
 	text = function(design: number)
 		return design * 1.5
 	end,
@@ -164,7 +168,10 @@ local function load(file: string, modules: { [string]: any }): any
 				GetService = function()
 					return thing({
 						WaitForChild = function(self, name: string)
-							return if name == "Shared" then self else name
+							return if name == "Shared"
+								then self
+								elseif name == "BuyProduct" then thing({}, "RemoteFunction")
+								else name
 						end,
 					})
 				end,
@@ -323,6 +330,43 @@ for _, width in { 667, 715, 750, 874 } do
 	local _, right = ends(shopTabs(width, 302, 174), width)
 	-- The close button is 44 wide with 8 on each side of it.
 	assert(right <= width - 8 - 44 - 8 - scrapWide, `the tabs end at {right}, on the Scrap ({width} wide)`)
+end
+
+-- The head of the Season page: the season's name stands above the XP bar. On a phone on its side the bar cut off the "y"
+-- of "Mechyard" in Studio on 2026-12-24. A PC, a phone on its side and an upright one.
+for _, try in { { 1280, 620, 13 }, { 750, 290, 11 }, { 402, 620, 11 } } do
+	local width, height, design = try[1], try[2], try[3]
+	screen, onPhone = roblox.Vector2.new(width, height), width < 1000
+	local body = thing({}, "Frame")
+	local Season = load("SeasonScreen", {
+		ShopUi = ShopUi,
+		TvScale = TvScale,
+		OfferMotion = thing({ FIRST = 0.2, BETWEEN = 0.18, PRICE_AT = 1 }),
+		HangarMenu = thing({
+			create = function()
+				return thing({
+					window = thing({ body = body }),
+					toggle = thing(),
+					panel = thing(),
+					update = function()
+						error(STOP, 0)
+					end,
+				})
+			end,
+		}),
+	})
+	local _, problem = pcall(Season.start)
+	assert(problem == STOP, problem)
+	local head = body.children[1].children[1]
+	local name, bar = head.children[4], nil
+	for _, child in head.children do
+		if child.class == "Frame" then
+			bar = child
+		end
+	end
+	local letters = name.Position.Y.Offset + name.Size.Y.Offset / 2 + design * 1.5 / 2
+	local top = head.Size.Y.Offset + bar.Position.Y.Offset - bar.Size.Y.Offset
+	assert(letters <= top, `the bar covers {letters - top} pixels of the season's name on a page {width} wide`)
 end
 
 print("ok: the tabs start where the rows below them start, and end before the Scrap")
