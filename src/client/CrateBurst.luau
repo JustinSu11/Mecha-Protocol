@@ -9,6 +9,7 @@ local Celebration = require(Shared:WaitForChild("Celebration"))
 local GameSound = require(Shared:WaitForChild("GameSound"))
 local Bursts = require(script.Parent:WaitForChild("Bursts"))
 local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
+local PlayerSettings = require(script.Parent:WaitForChild("PlayerSettings"))
 
 local CrateBurst = {}
 
@@ -44,6 +45,8 @@ function CrateBurst.build(root: CFrame, mouth: number, grade: number, color: Col
 	local look = Celebration.look(grade)
 	local strength = math.ceil(grade / 3)
 	local isStill = GuiService.ReducedMotionEnabled
+	-- No lightning and no flicker, which both flash.
+	local isSteady = isStill or PlayerSettings.hasFewerFlashes()
 	local isLight = isStill or UserInputService.PreferredInput == Enum.PreferredInput.Touch
 	local pale = color:Lerp(Color3.new(1, 1, 1), 0.5)
 	local random = Random.new()
@@ -181,7 +184,7 @@ function CrateBurst.build(root: CFrame, mouth: number, grade: number, color: Col
 	end
 
 	local bolts: { Bolt } = {}
-	for _ = 1, if isStill then 0 else count(look.bolts) do
+	for _ = 1, if isSteady then 0 else count(look.bolts) do
 		local bolt: Bolt = { pieces = {}, at = -1 }
 		for at = 1, BOLT_PIECES * 2 do
 			-- A white core and a wider glow around it.
@@ -253,8 +256,9 @@ function CrateBurst.build(root: CFrame, mouth: number, grade: number, color: Col
 			end
 		end
 		local charge, glow = Celebration.charge(now), Celebration.glow(now)
-		local flicker = if isStill then 1 else 0.88 + 0.12 * math.sin(now * 37) * math.sin(now * 23)
-		lamp.Brightness = look.light * lightShare * (if since < 0 then charge * 0.3 else glow) * flicker
+		local flicker = if isSteady then 1 else 0.88 + 0.12 * math.sin(now * 37) * math.sin(now * 23)
+		local shine = look.light * lightShare * (if since < 0 then charge * 0.3 else glow) * flicker
+		lamp.Brightness = PlayerSettings.flash(shine)
 		for _, strip in rim do
 			strip.Color = color:Lerp(Color3.new(), 0.6 * (1 - math.max(charge, glow)))
 		end

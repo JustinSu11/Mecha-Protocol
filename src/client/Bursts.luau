@@ -11,6 +11,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Bubble = require(Shared:WaitForChild("Bubble"))
 local Vfx = require(Shared:WaitForChild("Vfx"))
+local PlayerSettings = require(script.Parent:WaitForChild("PlayerSettings"))
 local Round = require(script.Parent:WaitForChild("Round"))
 
 local Bursts = {}
@@ -66,7 +67,8 @@ local function ball(layer: Vfx.Layer, at: CFrame, scale: number)
 	part.Material = MATERIALS[layer.look or "Neon"]
 	part.Color = colorOf(layer)
 	-- A dull ball is the dark copy behind a see-through one, so it starts mostly clear.
-	part.Transparency = if layer.look == "Smoke" then 0.7 else 0
+	-- With fewer flashes, a glowing ball shows through.
+	part.Transparency = if layer.look == "Smoke" then 0.7 elseif layer.look then 0 else 1 - PlayerSettings.flash(1)
 	part.Size = Vector3.one * layer.from * scale
 	part.CFrame = at
 	part.Parent = workspace
@@ -242,7 +244,7 @@ end
 local function light(layer: Vfx.Layer, spot: Attachment, scale: number)
 	local lamp = Instance.new("PointLight")
 	lamp.Color = colorOf(layer)
-	lamp.Brightness = layer.from
+	lamp.Brightness = PlayerSettings.flash(layer.from)
 	lamp.Range = math.min(layer.to * scale, LIGHT_REACH)
 	lamp.Parent = spot
 	TweenService:Create(lamp, TweenInfo.new(layer.lasts, LINEAR), { Brightness = 0 }):Play()

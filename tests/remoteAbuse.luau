@@ -418,6 +418,7 @@ local REAL: { [string]: { any } } = {
 	Repair = {},
 	SaveBuild = { {} },
 	SaveSchemes = { {} },
+	SaveSettings = { {} },
 	ScreenOpened = { "Shop" },
 	InputUsed = { "Touch" },
 	SelectMech = { 1 },

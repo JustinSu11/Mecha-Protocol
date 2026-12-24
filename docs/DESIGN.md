@@ -2396,6 +2396,21 @@ Justin asked on 2026-12-21 for a statistics page, and for a way to inspect other
 - **Their mech:** the build they have selected now, to look at only. It can't be copied from here, like on the leaderboard.
 - **Looking up:** pilots and uploads that need a new read from the saves are limited to 10 at once and then one every 3 seconds for each player, and none while the server has few reads left, so nobody can stall saving. Claude's choice.
 
+## Settings
+
+Players can turn these down or up. The server keeps them in the save, so they follow the player to every device. The window to change them still has to be designed. Which settings there are, and their ranges, are Claude's choice, after the basic list of the [Game Accessibility Guidelines](https://gameaccessibilityguidelines.com/basic/): volume controls for each kind of sound, a setting for how fast the view turns, and less flashing.
+
+| Setting | Values | Default | What it changes |
+| --- | --- | --- | --- |
+| Game sounds | 0% to 100% in steps of 10 | 100% | Guns, hits, steps and everything else that happens in the game |
+| Menu sounds | 0% to 100% in steps of 10 | 100% | The sounds of the screens |
+| Look speed | 20% to 200% in steps of 10 | 100% | How fast mouse, stick and touch turn the view of a mech |
+| Fewer flashes | Off or on | Off | The red edge on a hit, the glow and light of bursts and of an opening crate, and no lightning there |
+
+- **Fewer flashes makes flashes softer and never removes them,** so nobody misses that they were hit.
+- **A player's volume multiplies the game's own,** so what the game turns down under a warning still works.
+- There is no music yet, so it has no volume. When music comes, it gets one.
+
 ## Clans
 
 **Justin, 2026-12-21:** "you can pay to start like a clan or something in the game and clan members would get a tag for the clan. So there will be clans with clan tags and then the cosmetics would be titles." He chose a tag, a roster and a weekly clan board, without clan wars. The rest below is Claude's choice, told to Justin on 2026-12-21, taken from Blade Ball (400 Robux, invite only), Mini War (499 Robux, 20 to 50 pilots, clan board) and Pet Simulator 99 (clan ticket, leader and officers invite and kick).

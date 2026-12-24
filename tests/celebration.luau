@@ -92,7 +92,17 @@ local settings = { ReducedMotionEnabled = false }
 local input = { PreferredInput = rb.Enum.PreferredInput.KeyboardAndMouse }
 local shown = 0
 local heard: { string } = {}
+-- Whether the player asked for fewer flashes.
+local fewer = false
 local modules = {
+	PlayerSettings = {
+		hasFewerFlashes = function()
+			return fewer
+		end,
+		flash = function(strength: number)
+			return if fewer then strength / 2 else strength
+		end,
+	},
 	Celebration = Celebration,
 	GameSound = GameSound,
 	Bursts = {
@@ -194,6 +204,33 @@ for _, device in { "PC", "Phone", "Still" } do
 end
 -- Thanking for a purchase starts later, without a crate that lands or rattles. One that is skipped stops rattling.
 table.clear(heard)
+-- Fewer flashes: the best crate opens without its lightning and with less light, and still opens.
+do
+	input.PreferredInput, settings.ReducedMotionEnabled = rb.Enum.PreferredInput.KeyboardAndMouse, false
+	local function opened(asked: boolean): (number, number)
+		fewer = asked
+		local burst = CrateBurst.build(rb.CFrame.new(50, 20, -70), 8, 12, rb.Color3.new(1, 0.2, 0.2), 1)
+		local brightest = 0
+		for frame = 0, 300 do
+			burst.update(frame / 60)
+			for _, item in terrain:GetDescendants() do
+				if item:IsA("PointLight") then
+					brightest = math.max(brightest, item.Brightness)
+				end
+			end
+		end
+		local parts = #world.CrateBurst:GetChildren()
+		burst.destroy()
+		fewer = false
+		return parts, brightest
+	end
+	local parts, bright = opened(false)
+	local softParts, soft = opened(true)
+	assert(softParts < parts, "The lightning still flashes")
+	assert(soft > 0 and soft < bright, `The light went from {bright} to {soft}`)
+	table.clear(heard)
+end
+
 local thanks = CrateBurst.build(rb.CFrame.new(50, 20, -70), 8, 1, rb.Color3.new(1, 0.2, 0.2), 1)
 for frame = 60, 90 do
 	thanks.update(frame / 60)
