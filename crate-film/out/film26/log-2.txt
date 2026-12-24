@@ -1,0 +1,35 @@
+CreatorOutput] FILM loaded
+CreatorOutput] FILM before: clock 11.00 bright 0.00 exposure 0.65 fx Lamp glow,Sun shafts,YardAir,YardGrade,YardSky
+CreatorOutput] FILM built in 468 ms
+CreatorOutput] FILM second 0: 61 frames, worst 45 ms
+CreatorOutput] FILM second 1: 60 frames, worst 21 ms
+CreatorOutput] FILM second 2: 60 frames, worst 21 ms
+CreatorOutput] FILM second 3: 60 frames, worst 21 ms
+CreatorOutput] FILM second 4: 60 frames, worst 20 ms
+CreatorOutput] FILM second 5: 59 frames, worst 52 ms
+CreatorOutput] FILM second 6: 60 frames, worst 20 ms
+CreatorOutput] FILM second 7: 60 frames, worst 20 ms
+CreatorOutput] FILM second 8: 60 frames, worst 19 ms
+CreatorOutput] FILM second 9: 60 frames, worst 20 ms
+CreatorOutput] FILM second 10: 60 frames, worst 20 ms
+CreatorOutput] FILM second 11: 60 frames, worst 27 ms
+CreatorOutput] FILM second 12: 60 frames, worst 20 ms
+CreatorOutput] FILM second 13: 60 frames, worst 20 ms
+CreatorOutput] FILM after: clock 11.00 bright 0.00 exposure 0.65 fx Lamp glow,Sun shafts,YardAir,YardGrade,YardSky left: nil nil nil copies 0 Enum.CameraType.Custom
+CreatorOutput] FILM before: clock 11.00 bright 0.00 exposure 0.65 fx Lamp glow,Sun shafts,YardAir,YardGrade,YardSky
+CreatorOutput] FILM built in 223 ms
+CreatorOutput] FILM second 0: 62 frames, worst 29 ms
+CreatorOutput] FILM second 1: 60 frames, worst 21 ms
+CreatorOutput] FILM second 2: 60 frames, worst 22 ms
+CreatorOutput] FILM second 3: 60 frames, worst 20 ms
+CreatorOutput] FILM second 4: 60 frames, worst 21 ms
+CreatorOutput] FILM second 5: 60 frames, worst 20 ms
+CreatorOutput] FILM second 6: 60 frames, worst 20 ms
+CreatorOutput] FILM second 7: 60 frames, worst 21 ms
+CreatorOutput] FILM second 8: 60 frames, worst 20 ms
+CreatorOutput] FILM second 9: 60 frames, worst 20 ms
+CreatorOutput] FILM second 10: 60 frames, worst 23 ms
+CreatorOutput] FILM second 11: 60 frames, worst 24 ms
+CreatorOutput] FILM second 12: 60 frames, worst 22 ms
+CreatorOutput] FILM second 13: 60 frames, worst 19 ms
+CreatorOutput] FILM after: clock 11.00 bright 0.00 exposure 0.65 fx Lamp glow,Sun shafts,YardAir,YardGrade,YardSky left: nil nil nil copies 0 Enum.CameraType.Custom
