@@ -25,3 +25,187 @@ edit-air   Ground         (181, 192, 194)  from 5 places
 edit-air   Mud            (162, 179, 190)  from 54 places
 edit-air   Rock           (137, 185, 213)  from 19 places
 edit-air   Glacier (ice)  (96, 192, 203)  from 75 places
+
+DRIVES (step 6, in Play; lines collected from the console while it ran, so in the order I read them)
+small mechs: all 17 arrived, none fell, 15 PASS, 2 FAIL (each stuck once, after two mechs had met near there)
+giants: stopped at the 12-minute limit with 6 of 22 done, none fell, 3 STUCK. The second half of their routes is NOT tested.
+ARENATEST the ground stands under 32 of 32 lift places 0.1 s after the server started
+ARENATEST starts
+ARENATEST 17 small mechs start, speed 103, size 80 x 110 x 58
+ARENATEST small: 16 of 17 still drive after 1 s
+ARENATEST the player's side shows 3568 meshes of the wrecks
+ARENATEST small: 16 of 17 still drive after 21 s
+ARENATEST MET another small tour 7 at -5210, 425, -569, step 22 of 93, leans 0, touches: Testsmall
+ARENATEST STUCK small tour 7 at -5227, 424, -549, step 22 of 41, leans 0, touches: only ground
+ARENATEST small: 15 of 17 still drive after 41 s
+ARENATEST MET another small tour 7 at -5456, 424, -332, step 39 of 91, leans 0, touches: Testsmall
+ARENATEST STUCK small tour 8 at -5420, 425, -348, step 45 of 76, leans 0, touches: only ground
+ARENATEST small: 13 of 17 still drive after 61 s
+ARENATEST small: 12 of 17 still drive after 82 s
+ARENATEST small: 10 of 17 still drive after 102 s
+ARENATEST small: 1 of 17 still drive after 122 s
+ARENATEST PASS small tour 1: 12522 studs in 112 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 1: 6974 studs in 66 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 2: 12514 studs in 113 s, stuck 0, fell 0, leans 2 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 2: 2998 studs in 29 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 3: 11580 studs in 104 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 4: 10563 studs in 98 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 5: 12547 studs in 118 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 5: 12568 studs in 117 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 5: 5382 studs in 53 s, stuck 0, fell 0, leans 5 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 6: 12574 studs in 117 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 6: 63 studs in 0 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 7: 12517 studs in 119 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 7: 12562 studs in 123 s, stuck 0, fell 0, leans 4 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 7: 12609 studs in 121 s, stuck 0, fell 0, leans 5 at most, middle at least 51 over the ground
+ARENATEST FAIL small tour 7: 5745 studs in 56 s, stuck 1, fell 0, leans 3 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 8: 12568 studs in 118 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST FAIL small tour 8: 9838 studs in 89 s, stuck 1, fell 0, leans 2 at most, middle at least 51 over the ground
+ARENATEST 22 giant mechs start, speed 16, size 304 x 330 x 80
+ARENATEST giant: 22 of 22 still drive after 1 s
+ARENATEST MET another giant tour 14 at 2106, 75, -3886, step 3 of 97, leans 0, touches: Testgiant
+ARENATEST MET another giant tour 13 at 2130, 75, -3987, step 3 of 100, leans 0, touches: only ground
+ARENATEST giant: 22 of 22 still drive after 21 s
+ARENATEST giant: 22 of 22 still drive after 41 s
+ARENATEST the player's side has 3568 meshes, the farthest 13486 studs off
+ARENATEST giant: 22 of 22 still drive after 61 s
+ARENATEST giant: 22 of 22 still drive after 81 s
+ARENATEST MET another giant tour 13 at 2406, 74, -2303, step 14 of 94, leans 1, touches: Testgiant
+ARENATEST MET another giant tour 13 at 2404, 75, -2401, step 16 of 100, leans 0, touches: only ground
+ARENATEST giant: 21 of 22 still drive after 102 s
+ARENATEST giant: 20 of 22 still drive after 122 s
+ARENATEST giant: 20 of 22 still drive after 143 s
+ARENATEST giant: 19 of 22 still drive after 163 s
+ARENATEST giant: 18 of 22 still drive after 183 s
+ARENATEST giant: 18 of 22 still drive after 204 s
+ARENATEST giant: 18 of 22 still drive after 224 s
+ARENATEST giant: 18 of 22 still drive after 244 s
+ARENATEST giant: 18 of 22 still drive after 265 s
+ARENATEST MET another giant tour 15 at -5406, 426, -354, step 35 of 51, leans 0, touches: Testgiant
+ARENATEST STUCK giant tour 15 at -5341, 426, -419, step 32 of 91, leans 0, touches: only ground
+ARENATEST MET another giant tour 15 at 601, 418, 568, step 35 of 97, leans 0, touches: Testgiant
+ARENATEST giant: 17 of 22 still drive after 285 s
+ARENATEST giant: 17 of 22 still drive after 306 s
+ARENATEST giant: 17 of 22 still drive after 326 s
+ARENATEST giant: 17 of 22 still drive after 346 s
+ARENATEST MET another giant tour 15 at 71, 90, 2146, step 49 of 97, leans 0, touches: Testgiant
+ARENATEST MET another giant tour 14 at -33, 90, 2162, step 47 of 97, leans 0, touches: only ground
+ARENATEST giant: 17 of 22 still drive after 367 s
+ARENATEST giant: 17 of 22 still drive after 387 s
+ARENATEST STUCK giant tour 11 at 880, 61, 6419, step 51 of 96, leans 0, touches: only ground
+ARENATEST giant: 17 of 22 still drive after 407 s
+ARENATEST giant: 16 of 22 still drive after 428 s
+ARENATEST giant: 16 of 22 still drive after 448 s
+ARENATEST STUCK giant tour 13 at 5196, 70, -4446, step 63 of 94, leans 0, touches: only ground
+ARENATEST giant: 16 of 22 still drive after 468 s
+ARENATEST MET another giant tour 13 at 4809, 112, 1939, step 62 of 100, leans 0, touches: Testgiant
+ARENATEST MET another giant tour 13 at 4721, 126, 1940, step 67 of 100, leans 0, touches: only ground
+ARENATEST giant: 16 of 22 still drive after 489 s
+ARENATEST MET another giant tour 12 at 5596, 59, 1884, step 59 of 81, leans 0, touches: Testgiant
+ARENATEST MET another giant tour 13 at 5508, 57, 1861, step 73 of 100, leans 0, touches: only ground
+ARENATEST giant: 16 of 22 still drive after 509 s
+ARENATEST giant: 16 of 22 still drive after 529 s
+ARENATEST giant: 16 of 22 still drive after 550 s
+ARENATEST giant: 16 of 22 still drive after 570 s
+ARENATEST giant: 16 of 22 still drive after 591 s
+
+FIGHT (second Play with the Workspace attribute ArenaSkip = true, which leaves out the drives; never saved)
+ARENATEST fight 10 s: 32 bots, nearest rival 1119 studs off on average, 0 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST fight 20 s: 31 bots, nearest rival 793 studs off on average, 1 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST fight 30 s: 32 bots, nearest rival 576 studs off on average, 1 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 1 under the ground
+ARENATEST   still: Bot12 at -6518, 6, -298, UNDER the ground at 11
+ARENATEST fight 40 s: 31 bots, nearest rival 534 studs off on average, 5 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST fight 50 s: 32 bots, nearest rival 398 studs off on average, 6 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 1 under the ground
+ARENATEST   still: Bot4 at -3501, 2, 3833, UNDER the ground at 10
+ARENATEST   still: Bot9 at 2192, 5371, nearest rival 533, touches CraneYard, speed 125, 59% whole, 36 Scrap, repairing, Scrap at -7762, 338, -5055 from it, goal 73 20 901 (Bot25), next spot 73 901, goes 0.1 1, sees nothing, range 2500, no detour, no loot for 0 s, fires false
+ARENATEST fight 60 s: 32 bots, nearest rival 462 studs off on average, 8 wrecked, 2 moved under 40 studs in 10 s, 0 lie, 1 under the ground
+ARENATEST   still: Bot32 at -2308, 20, 2364, UNDER the ground at 28
+ARENATEST   still: Bot20 at 2990, 4625, nearest rival 129, touches CraneYard, speed 150, 82% whole, 200 Scrap, Scrap at -937, -65, -1507 from it, goal -114 -29 -47 (Bot24), next spot -114 -47, goes 0.4 0.9, sees it for 0.3 s, range 2000, no detour, no loot for 0 s, fires false
+ARENATEST   still: Bot24 at 2873, 4577, nearest rival 129, touches only ground, speed 113, 88% whole, 200 Scrap, Scrap at -821, -37, -1458 from it, goal 113 28 46 (Bot20), next spot 113 46, goes -1 0.3, sees it for 0.3 s, range 1200, no detour, no loot for 0 s, fires false
+ARENATEST fight 70 s: 30 bots, nearest rival 501 studs off on average, 12 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 1 under the ground
+ARENATEST   still: Bot3 at -1425, -5658, nearest rival 476, touches only ground, speed 275, 97% whole, 200 Scrap, Scrap at 207, -36, -343 from it, goal -4 -21 -488 (Bot15), next spot -4 -488, goes 0.6 -0.8, sees it for 3.2 s, range 500, no detour, no loot for 0 s, fires false
+ARENATEST   still: Bot32 at -1047, 37, 2364, UNDER the ground at 45
+ARENATEST fight 80 s: 32 bots, nearest rival 665 studs off on average, 15 wrecked, 2 moved under 40 studs in 10 s, 0 lie, 1 under the ground
+ARENATEST   still: Bot9 at 2020, 5287, nearest rival 75, touches CraneYard, speed 125, 62% whole, 0 Scrap, Scrap at 2243, -12, -1283 from it, goal -34 8 69 (Bot25), next spot -34 69, goes -0.3 -0.9, sees it for 0 s, range 2500, no detour, no loot for 0 s, fires false
+ARENATEST   still: Bot32 at -93, 31, 2364, UNDER the ground at 38
+ARENATEST   still: Bot25 at 1987, 5354, nearest rival 75, touches CraneYard, speed 138, 70% whole, 0 Scrap, Scrap at 2275, -21, -1351 from it, goal 33 -9 -70 (Bot9), next spot 33 -70, goes -0.9 0.3, sees it for 0 s, range 1200, no detour, no loot for 0 s, fires false
+ARENATEST fight 90 s: 31 bots, nearest rival 715 studs off on average, 18 wrecked, 6 moved under 40 studs in 10 s, 0 lie, 1 under the ground
+ARENATEST   still: Bot9 at 2023, 5252, nearest rival 111, touches CraneYard, speed 125, 62% whole, 0 Scrap, Scrap at 2239, -12, -1249 from it, goal -47 8 104 (Bot25), next spot -47 104, goes -0.4 0.9, sees nothing, range 2500, no detour, no loot for 0 s, fires false
+ARENATEST   still: Bot32 at -88, 31, 2343, UNDER the ground at 38
+ARENATEST   still: Bot32 at -88, 2343, nearest rival 73, touches only ground, speed 0, 10% whole, 577 Scrap, Scrap at 4350, -22, 1661 from it, goal -71 23 23 (Bot29), next spot -71 23, goes 0.4 -0.9, sees it for 7.9 s, range 1200, no detour, no loot for 8 s, fires true
+ARENATEST   still: Bot14 at -3041, 3630, nearest rival 609, touches only ground, speed 113, 70% whole, 238 Scrap, Scrap at -2529, -267, -3315 from it, goal -130 -574 -127 (Bot26), next spot -130 -127, goes -0.7 -0.7, sees nothing, range 1200, no detour, no loot for 0 s, fires false
+ARENATEST   still: Bot2 at -4030, -5585, nearest rival 2507, touches only ground, speed 0, 49% whole, 400 Scrap, Scrap at -311, 6, -33 from it, goal 2462 63 -480 (Bot18), next spot 2462 -480, goes -0.8 -0.6, sees it for 0.1 s, range 1200, no detour, no loot for 9 s, fires false
+ARENATEST   still: Bot25 at 1979, 5354, nearest rival 111, touches CraneYard, speed 138, 70% whole, 0 Scrap, Scrap at 2283, -21, -1351 from it, goal 46 -9 -105 (Bot9), next spot 46 -105, goes 0.4 -0.9, sees nothing, range 1200, no detour, no loot for 0 s, fires false
+ARENATEST   still: Bot29 at -154, 2365, nearest rival 73, touches only ground, speed 95, 35% whole, 200 Scrap, Scrap at 4416, -46, 1639 from it, goal 70 -24 -24 (Bot32), next spot 70 -24, goes 0.9 -0.3, sees nothing, range 1200, no detour, no loot for 7 s, fires false
+ARENATEST fight 100 s: 32 bots, nearest rival 526 studs off on average, 19 wrecked, 4 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST   still: Bot30 at -4961, -203, nearest rival 482, touches CoolingTower, speed 150, 86% whole, 225 Scrap, Scrap at -609, -76, 519 from it, goal -609 -76 521 (Scrap), next spot -609 521, goes -0.8 0.7, sees nothing, range 2000, no detour, no loot for 0 s, fires false
+ARENATEST   still: Bot9 at 2022, 5240, nearest rival 126, touches CraneYard, speed 125, 62% whole, 0 Scrap, Scrap at 2241, -12, -1236 from it, goal -52 8 119 (Bot25), next spot -52 119, goes -0.4 0.9, sees nothing, range 2500, no detour, no loot for 0 s, fires false
+ARENATEST   still: Bot2 at -4030, -5585, nearest rival 566, touches only ground, speed 0, 42% whole, 400 Scrap, Scrap at -311, 5, -33 from it, goal 509 68 235 (Bot28), next spot 509 235, goes -0.9 0.3, sees it for 2.4 s, range 1200, no detour, no loot for 9 s, fires true
+ARENATEST   still: Bot25 at 1972, 5356, nearest rival 126, touches CraneYard, speed 138, 70% whole, 0 Scrap, Scrap at 2290, -21, -1352 from it, goal 51 -9 -120 (Bot9), next spot 51 -120, goes 0.4 -0.9, sees nothing, range 1200, no detour, no loot for 0 s, fires false
+ARENATEST fight 110 s: 32 bots, nearest rival 593 studs off on average, 22 wrecked, 2 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST   still: Bot2 at -4030, -5585, nearest rival 415, touches only ground, speed 0, 35% whole, 369 Scrap, Scrap at -311, 6, -33 from it, goal -397 71 -12 (Bot28), next spot -397 -12, goes 0.7 0.7, sees it for 0.8 s, range 1200, no detour, no loot for 5 s, fires false
+ARENATEST   still: Bot1 at 3563, 3603, nearest rival 712, touches only ground, speed 150, 56% whole, 400 Scrap, Scrap at 699, -70, 400 from it, goal -69 3 805 (Bot20), next spot -69 805, goes 1 0.1, sees it for 4.3 s, range 1200, no detour, no loot for 0 s, fires true
+ARENATEST fight 120 s: 31 bots, nearest rival 509 studs off on average, 24 wrecked, 3 moved under 40 studs in 10 s, 1 lie, 0 under the ground
+ARENATEST   still: Bot8 at 4273, 3715, nearest rival 478, touches TankFarm, speed 135, 54% whole, 200 Scrap, Scrap at -10, -64, 288 from it, goal -371 125 -258 (Bot1), next spot -371 -258, goes 0.3 -1, sees it for 9.7 s, range 1200, detour, no loot for 6 s, fires true
+ARENATEST   still: Bot13 at 3721, -1386, nearest rival 296, touches only ground, speed 144, 37% whole, 19 Scrap, repairing, Scrap at 541, -485, 5389 from it, goal -11 148 -198 (Bot19), next spot -11 -198, goes -0.1 -1, sees nothing, range 500, no detour, no loot for 0 s, fires false
+ARENATEST   still: Bot19 at 3716, -1589, nearest rival 296, touches Boulder2, Boulder1, speed 104, 76% whole, 190 Scrap, repairing, Scrap at 547, -699, 5593 from it, goal 17 -163 199 (Bot13), next spot 17 199, goes 0.1 1, sees nothing, range 1200, no detour, no loot for 0 s, fires false
+ARENATEST fight 130 s: 29 bots, nearest rival 476 studs off on average, 28 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST fight 140 s: 32 bots, nearest rival 591 studs off on average, 31 wrecked, 4 moved under 40 studs in 10 s, 0 lie, 1 under the ground
+ARENATEST   still: Bot22 at 7620, -1247, nearest rival 44, touches only ground, speed 0, 15% whole, 400 Scrap, Scrap at -3358, -50, 5250 from it, goal 8 -35 -28 (Bot5), next spot 8 -28, goes 1 -0.3, sees it for 13 s, range 1200, no detour, no loot for 7 s, fires true
+ARENATEST   still: Bot5 at 7628, -1274, nearest rival 44, touches StadiumStand, speed 138, 18% whole, 200 Scrap, Scrap at -3366, -16, 5277 from it, goal -9 34 27 (Bot22), next spot -9 27, goes 1 -0.2, sees it for 13 s, range 10, no detour, no loot for 5 s, fires false
+ARENATEST   still: Bot1 at 4300, 3309, nearest rival 337, touches TankFarm, speed 150, 38% whole, 171 Scrap, repairing, Scrap at -37, -61, 695 from it, goal -38 -61 694 (Scrap), next spot -38 694, goes -0.1 1, sees nothing, range 1200, no detour, no loot for 0 s, fires false
+ARENATEST   still: Bot19 at 3739, -1524, nearest rival 308, touches Boulder2, Boulder1, speed 104, 72% whole, 0 Scrap, Scrap at 523, -686, 5527 from it, goal -198 -93 218 (Bot13), next spot -198 218, goes 1 -0, sees it for 0.1 s, range 1200, no detour, no loot for 7 s, fires false
+ARENATEST   still: Bot32 at -2245, 18, 1971, UNDER the ground at 26
+ARENATEST fight 150 s: 31 bots, nearest rival 567 studs off on average, 34 wrecked, 2 moved under 40 studs in 10 s, 0 lie, 1 under the ground
+ARENATEST   still: Bot1 at 4300, 3309, nearest rival 495, touches TankFarm, speed 150, 53% whole, 10 Scrap, repairing, Scrap at -1244, -57, 2103 from it, goal -38 -61 694 (Scrap), next spot -38 694, goes -0.1 1, sees nothing, range 1200, no detour, no loot for 0 s, fires false
+ARENATEST   still: Bot32 at -2245, 1971, nearest rival 55, touches only ground, speed 0, 10% whole, 977 Scrap, Scrap at 5301, -6, 3441 from it, goal -18 48 -21 (Bot21), next spot -18 -21, goes -1 0.2, sees it for 10.5 s, range 1200, no detour, no loot for 8 s, fires true
+ARENATEST the fight ran 157 s, 34 wrecked, the worst bot stood still 4 of 15 times
+ARENATEST RESULT done, the bots fight on
+
+FRAME RATE (1920x1080, frame rate capped near 60, render CPU and GPU always read 0)
+A second Studio window was open: in Edit at first, no answer from about 19:51 UTC, in Play by about 19:53 UTC.
+Lines after about 19:51 UTC may be affected by it.
+over, everything, 1: 37 FPS, frame 27.3 ms, slowest 1% 111.7 ms, render CPU 0, GPU 0, 1038 draws, 1315k triangles, quality QualityLevel10
+over, no mechs, 1: 59 FPS, frame 16.8 ms, slowest 1% 21.3 ms, render CPU 0, GPU 0, 1036 draws, 1314k triangles, quality QualityLevel10
+over, no wrecks, 1: 57 FPS, frame 17.4 ms, slowest 1% 65.9 ms, render CPU 0, GPU 0, 933 draws, 769k triangles, quality QualityLevel10
+over, everything, 2: 57 FPS, frame 17.4 ms, slowest 1% 60.8 ms, render CPU 0, GPU 0, 1048 draws, 1319k triangles, quality QualityLevel10
+over, no mechs, 2: 59 FPS, frame 17.1 ms, slowest 1% 27.3 ms, render CPU 0, GPU 0, 1036 draws, 1314k triangles, quality QualityLevel10
+over, no wrecks, 2: 58 FPS, frame 17.3 ms, slowest 1% 57.6 ms, render CPU 0, GPU 0, 933 draws, 769k triangles, quality QualityLevel10
+over, everything, 3: 55 FPS, frame 18.3 ms, slowest 1% 65.5 ms, render CPU 0, GPU 0, 1037 draws, 1314k triangles, quality QualityLevel10
+over, no mechs, 3: 59 FPS, frame 16.9 ms, slowest 1% 21.1 ms, render CPU 0, GPU 0, 1036 draws, 1314k triangles, quality QualityLevel10
+over, no wrecks, 3: 55 FPS, frame 18.1 ms, slowest 1% 66.2 ms, render CPU 0, GPU 0, 939 draws, 770k triangles, quality QualityLevel10
+hero, everything, 1: 53 FPS, frame 18.8 ms, slowest 1% 51.6 ms, render CPU 0, GPU 0, 635 draws, 1103k triangles, quality QualityLevel10
+hero, no mechs, 1: 59 FPS, frame 17 ms, slowest 1% 24.7 ms, render CPU 0, GPU 0, 635 draws, 1103k triangles, quality QualityLevel10
+hero, no wrecks, 1: 57 FPS, frame 17.6 ms, slowest 1% 65.6 ms, render CPU 0, GPU 0, 542 draws, 474k triangles, quality QualityLevel10
+hero, everything, 2: 58 FPS, frame 17.1 ms, slowest 1% 60.6 ms, render CPU 0, GPU 0, 635 draws, 1103k triangles, quality QualityLevel10
+hero, no mechs, 2: 59 FPS, frame 16.8 ms, slowest 1% 22.1 ms, render CPU 0, GPU 0, 635 draws, 1103k triangles, quality QualityLevel10
+hero, no wrecks, 2: 59 FPS, frame 17 ms, slowest 1% 21.5 ms, render CPU 0, GPU 0, 542 draws, 474k triangles, quality QualityLevel10
+hero, everything, 3: 59 FPS, frame 16.9 ms, slowest 1% 20.4 ms, render CPU 0, GPU 0, 635 draws, 1103k triangles, quality QualityLevel10
+hero, no mechs, 3: 59 FPS, frame 16.9 ms, slowest 1% 30.5 ms, render CPU 0, GPU 0, 635 draws, 1103k triangles, quality QualityLevel10
+hero, no wrecks, 3: 60 FPS, frame 16.7 ms, slowest 1% 20 ms, render CPU 0, GPU 0, 544 draws, 474k triangles, quality QualityLevel10
+play, everything, 1: 39 FPS, frame 25.9 ms, slowest 1% 73.2 ms, render CPU 0, GPU 0, 1729 draws, 1735k triangles, quality QualityLevel10
+play, no mechs, 1: 57 FPS, frame 17.6 ms, slowest 1% 65.2 ms, render CPU 0, GPU 0, 932 draws, 1220k triangles, quality QualityLevel10
+play, no wrecks, 1: 31 FPS, frame 32.6 ms, slowest 1% 141.6 ms, render CPU 0, GPU 0, 1590 draws, 1133k triangles, quality QualityLevel10
+play, everything, 2: 59 FPS, frame 17.1 ms, slowest 1% 61.2 ms, render CPU 0, GPU 0, 949 draws, 1230k triangles, quality QualityLevel10
+play, no mechs, 2: 57 FPS, frame 17.6 ms, slowest 1% 51.2 ms, render CPU 0, GPU 0, 932 draws, 1220k triangles, quality QualityLevel10
+play, no wrecks, 2: 59 FPS, frame 16.8 ms, slowest 1% 26 ms, render CPU 0, GPU 0, 824 draws, 616k triangles, quality QualityLevel10
+play, everything, 3: 59 FPS, frame 16.9 ms, slowest 1% 21.4 ms, render CPU 0, GPU 0, 934 draws, 1221k triangles, quality QualityLevel10
+play, no mechs, 3: 59 FPS, frame 17 ms, slowest 1% 20.8 ms, render CPU 0, GPU 0, 937 draws, 1221k triangles, quality QualityLevel10
+play, no wrecks, 3: 59 FPS, frame 17 ms, slowest 1% 22.1 ms, render CPU 0, GPU 0, 815 draws, 608k triangles, quality QualityLevel10
+air, everything, 1: 59 FPS, frame 16.8 ms, slowest 1% 23.3 ms, render CPU 0, GPU 0, 1610 draws, 2077k triangles, quality QualityLevel10
+air, no mechs, 1: 60 FPS, frame 16.7 ms, slowest 1% 23.2 ms, render CPU 0, GPU 0, 1647 draws, 1967k triangles, quality QualityLevel10
+air, no wrecks, 1: 60 FPS, frame 16.7 ms, slowest 1% 23.3 ms, render CPU 0, GPU 0, 1458 draws, 811k triangles, quality QualityLevel10
+air, everything, 2: 59 FPS, frame 16.9 ms, slowest 1% 19.9 ms, render CPU 0, GPU 0, 1635 draws, 1914k triangles, quality QualityLevel10
+air, no mechs, 2: 59 FPS, frame 16.8 ms, slowest 1% 24.1 ms, render CPU 0, GPU 0, 1635 draws, 1914k triangles, quality QualityLevel10
+air, no wrecks, 2: 58 FPS, frame 17.1 ms, slowest 1% 57.4 ms, render CPU 0, GPU 0, 1484 draws, 652k triangles, quality QualityLevel10
+air, everything, 3: 59 FPS, frame 17 ms, slowest 1% 26.2 ms, render CPU 0, GPU 0, 1633 draws, 1914k triangles, quality QualityLevel10
+air, no mechs, 3: 59 FPS, frame 17 ms, slowest 1% 25.2 ms, render CPU 0, GPU 0, 1633 draws, 1914k triangles, quality QualityLevel10
+air, no wrecks, 3: 59 FPS, frame 17 ms, slowest 1% 21.8 ms, render CPU 0, GPU 0, 1490 draws, 653k triangles, quality QualityLevel10
+
+SCENE (step 8): mech 92 studs tall, pilot 5.2 studs tall
+Warnings "No asset content representation found": 115134932731396, 98062665205018, 93628933324185
+
+FAR COPY (step 10): 538 pieces, 67,879 triangles, 23 s, no error
+
+CHANGED IN THE SCRIPTS: Colors.luau, only in the open window: yard.Arena:GetAttribute("Middle") is nil here,
+so (yard.Arena:GetAttribute("Middle") or yard:GetPivot().Position)

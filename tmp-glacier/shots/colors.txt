@@ -1,0 +1,73 @@
+COLOR ROW (step 9). The camera's picture is turned by 180 degrees: Sand is on the right, plastic is above the line.
+Average color of the middle half of each square: terrain | plain plastic
+
+gray: given (128, 128, 128)
+  Sand         195,191,187    | 222,221,219
+  Ground       194,190,186    | 222,221,219
+  Mud          194,191,186    | 222,221,219
+  Salt         194,190,186    | 222,221,219
+  Rock         177,173,167    | 222,221,219
+  Slate        178,173,168    | 222,220,220
+  Basalt       177,173,167    | 222,220,221
+  Snow         206,206,206    | 221,220,218
+  Glacier      209,210,211    | 221,220,218
+  LeafyGrass   190,186,183    | 221,219,220
+  Limestone    215,214,212    | 221,219,219
+  Pavement     210,210,210    | 220,218,219
+  CrackedLava  109,113,124    | 220,218,219
+  not changed by the test: blue boulder 169,206,226, telescope beam 238,175,112, yellow cap 231,197,63
+
+blue: given (80, 140, 200)
+  Sand         120,204,234    | 220,239,243
+  Ground       119,204,234    | 220,239,243
+  Mud          120,204,234    | 220,239,243
+  Salt         119,204,234    | 220,239,243
+  Rock         102,187,225    | 219,240,243
+  Slate        103,188,225    | 219,240,243
+  Basalt       102,187,224    | 218,240,243
+  Snow         151,224,241    | 216,240,243
+  Glacier      159,220,239    | 215,239,243
+  LeafyGrass   141,197,224    | 214,239,243
+  Limestone    183,231,241    | 214,239,243
+  Pavement     167,218,237    | 211,239,243
+  CrackedLava  96,116,141     | 211,239,243
+  not changed by the test: blue boulder 169,207,227, telescope beam 237,177,121, yellow cap 231,197,64
+
+light: given (220, 220, 220)
+  Sand         238,233,230    | 249,244,241
+  Ground       238,233,230    | 249,244,241
+  Mud          238,233,230    | 249,244,241
+  Salt         238,233,230    | 249,244,241
+  Rock         231,226,222    | 249,244,241
+  Slate        231,226,222    | 249,244,241
+  Basalt       231,226,222    | 249,244,241
+  Snow         247,243,240    | 249,244,241
+  Glacier      246,242,239    | 249,244,241
+  LeafyGrass   229,225,222    | 249,244,241
+  Limestone    248,243,240    | 249,244,241
+  Pavement     243,239,236    | 249,244,241
+  CrackedLava  128,132,143    | 249,244,241
+  not changed by the test: blue boulder 179,210,228, telescope beam 238,191,149, yellow cap 231,197,66
+
+TUNED GROUND (step 9b), final numbers for SetMaterialColor after three corrections. Rock, Slate and Basalt unchanged.
+            Color3          measured (mean)  wanted
+  Snow      155,171,191     221,227,233      225,234,245   blue 12 short
+  Ground    144,174,227     205,215,220      208,221,236   blue 16 short (air view only, 5 places)
+  Mud       115,134,157     174,193,209      176,196,216
+  Salt      90,107,134      155,178,201      150,172,196
+  Glacier   53,109,132      116,199,218      115,200,222
+Next step the script proposes, not tried: Snow 158,177,201, Ground 146,179,243
+No pixel in the four tuned pictures has all three channels at 240 or more.
+
+FAR COPY (step 10), measured at the pixels where the real arena shows that material, so edges can be mixed
+Snow    hero (170, 184, 195) from 19, brightest place 199
+Snow    air  (182, 193, 201) from 15, brightest place 199
+Ground  air  (185, 194, 197) from 5, brightest place 190
+Mud     hero (160, 174, 185) from 55, brightest place 190
+Mud     air  (176, 187, 196) from 54, brightest place 192
+Salt    hero (165, 179, 188) from 16, brightest place 182
+Salt    air  (164, 176, 183) from 52, brightest place 186
+Glacier hero (110, 196, 207) from 184, brightest place 181
+Glacier air  (102, 194, 205) from 75, brightest place 122
+Rock    hero (142, 181, 200) from 70, brightest place 190
+Rock    air  (130, 171, 192) from 19, brightest place 187
