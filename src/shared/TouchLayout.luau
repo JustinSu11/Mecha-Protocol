@@ -7,6 +7,10 @@ TouchLayout.SIZE = 48
 TouchLayout.FIRE_SIZE = 84
 -- From the top of one row to the next, and the least room to Roblox's own Jump button.
 local ROW, GAP = 64, 8
+-- How far the outer edges of Jump are from the right and the bottom of the screen, on a phone and on anything bigger.
+-- The thumbstick is as far from the left. Roblox takes the big one when both sides are longer than this, in pixels.
+local BIG_SCREEN = 500
+local JUMP_SIDE, JUMP_UP, BIG_JUMP_SIDE, BIG_JUMP_UP = 95, 90, 170, 210
 
 export type Spot = { x: number, y: number, size: number }
 -- What there is around that frame, counted from its top left like the spots. `width` goes to the right of the screen
@@ -57,6 +61,17 @@ function TouchLayout.spots(room: Room): { [string]: Spot }
 		-- Only a pilot on foot has this one, and they have none of the others.
 		Emote = emote,
 	}
+end
+
+-- How far from the bottom of the screen something `wide` pixels wide in the middle sits: `edge`, or above the
+-- thumbstick and Jump where a phone is too narrow to have it between them.
+function TouchLayout.middleUp(width: number, height: number, wide: number, edge: number): number
+	local isBig = math.min(width, height) > BIG_SCREEN
+	local side = if isBig then BIG_JUMP_SIDE else JUMP_SIDE
+	if (width - wide) / 2 >= side + GAP then
+		return edge
+	end
+	return (if isBig then BIG_JUMP_UP else JUMP_UP) + GAP
 end
 
 return TouchLayout

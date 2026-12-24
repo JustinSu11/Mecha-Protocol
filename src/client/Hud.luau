@@ -30,6 +30,7 @@ local FirstSteps = require(Shared:WaitForChild("FirstSteps"))
 local HudText = require(Shared:WaitForChild("HudText"))
 local MatchRewards = require(Shared:WaitForChild("MatchRewards"))
 local Scoreboard = require(Shared:WaitForChild("Scoreboard"))
+local TouchLayout = require(Shared:WaitForChild("TouchLayout"))
 local UiText = require(Shared:WaitForChild("UiText"))
 
 local Hud = {}
@@ -288,7 +289,7 @@ end
 -- screen the thumbstick has the bottom left, so it sits at the bottom middle there.
 type Panel = { show: (fighter: HudText.Fighter?) -> () }
 
-local function createPanel(parent: Instance): Panel
+local function createPanel(parent: ScreenGui): Panel
 	local frame = Instance.new("Frame")
 	frame.Name = "PowerPanel"
 	frame.BackgroundTransparency = 1
@@ -299,9 +300,12 @@ local function createPanel(parent: Instance): Panel
 	local function place()
 		local onTouch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 		frame.AnchorPoint = Vector2.new(if onTouch then 0.5 else 0, 1)
-		frame.Position = if onTouch then UDim2.new(0.5, 0, 1, -PANEL_EDGE) else UDim2.new(0, PANEL_EDGE, 1, -PANEL_EDGE)
+		local screen = TvScale.size(parent)
+		local up = TouchLayout.middleUp(screen.X, screen.Y, PANEL_WIDTH, PANEL_EDGE)
+		frame.Position = if onTouch then UDim2.new(0.5, 0, 1, -up) else UDim2.new(0, PANEL_EDGE, 1, -PANEL_EDGE)
 	end
 	place()
+	parent:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(place)
 	frame.Visible = false
 	frame.Parent = parent
