@@ -76,7 +76,8 @@ assert(count(buzzsaw, "Blade") >= 6 and weapons(buzzsaw) == count(buzzsaw, "Blad
 assert(count(buzzsaw, "Wheel") >= 4 and Archive.movesBy(buzzsaw, "Wheel"))
 assert(count(gorilla, "Fist") == 4 and weapons(gorilla) == 4 and Archive.movesBy(gorilla, "Leg"))
 
--- The blades reach past everything else in front, on both sides, and over the top of the front edge.
+-- All blades reach past everything else in front, from a low car up to the chest of a mech on legs, without a gap that a
+-- part of 20 studs fits through.
 do
 	local spots = MechLayout.place(buzzsaw)
 	local rest: BuildRules.Build, restSpots: { MechLayout.Spot } = {}, {}
@@ -86,20 +87,24 @@ do
 			table.insert(restSpots, spots[index])
 		end
 	end
-	local low, high = MechLayout.bounds(rest, restSpots)
-	local front, left, right, over = 0, 0, 0, 0
+	local low = MechLayout.bounds(rest, restSpots)
+	local ground = MechLayout.bounds(buzzsaw, spots).y
+	local heights: { number } = {}
 	for index, placed in buzzsaw do
-		if Parts.jobs[placed.id] ~= "Blade" then
-			continue
+		if Parts.jobs[placed.id] == "Blade" then
+			local from = MechLayout.bounds({ placed }, { spots[index] })
+			assert(from.z < low.z - 20, "A blade doesn't reach out in front")
+			table.insert(heights, spots[index].position.y - ground)
 		end
-		local from, to = MechLayout.bounds({ placed }, { spots[index] })
-		front += if from.z < low.z then 1 else 0
-		left += if from.x < low.x then 1 else 0
-		right += if to.x > high.x then 1 else 0
-		-- Above the middle of the front edge's blocks, and out past it.
-		over += if from.z < low.z and spots[index].position.y > high.y - MechLayout.CELL then 1 else 0
 	end
-	assert(front >= 2 and left >= 1 and right >= 1 and over >= 1, `Blades: {front} {left} {right} {over}`)
+	table.sort(heights)
+	assert(heights[1] <= 30, `The lowest blade is {heights[1]} studs up, over a low car`)
+	for index = 2, #heights do
+		assert(heights[index] - heights[index - 1] <= 20, "The blades leave a gap")
+	end
+	-- The chest of the starter mech, the lowest block that isn't a leg, begins as high as its legs are long.
+	local chest = Parts.list.JunkLeg.size[2]
+	assert(heights[#heights] >= chest + 20, `The highest blade is only {heights[#heights]} studs up`)
 end
 
 -- Losing any one part takes at most one blade with it.
