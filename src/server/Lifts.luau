@@ -157,9 +157,10 @@ function Lifts.place(yard: Model, lift: Lift, site: CFrame)
 		math.ceil((at.Z + reach) / CELL)
 	)
 	lift.hole = { corner = corner, ground = terrain:CopyRegion(Region3int16.new(corner, far)) }
+	-- The two blocks share one layer of cells and no more: digging takes long, about 40 ms for a shaft of 360 by 360 by 352.
 	terrain:FillBlock(
-		site * CFrame.new(0, (CELL * 2 - half.Y) / 2, 0),
-		Vector3.new(half.X * 2 - CELL, half.Y + CELL * 2, half.Z * 2 - CELL),
+		site * CFrame.new(0, (CELL - CRUST) / 2, 0),
+		Vector3.new(half.X * 2 - CELL, CRUST + CELL * 3, half.Z * 2 - CELL),
 		Enum.Material.Air
 	)
 	terrain:FillBlock(
