@@ -32,7 +32,8 @@ end
 
 local clock, writes = 0, 0
 local deferred: { () -> () } = {}
-local function part(): any
+-- `on` is the part that it sits on, if any.
+local function part(on: any?): any
 	local values: { [string]: any } = { LocalTransparencyModifier = 0 }
 	local made = setmetatable({}, {
 		__index = function(_, name)
@@ -45,6 +46,9 @@ local function part(): any
 	}) :: any
 	rawset(made, "IsA", function(_, class)
 		return class == "BasePart"
+	end)
+	rawset(made, "FindFirstAncestorWhichIsA", function()
+		return on
 	end)
 	return made
 end
@@ -236,6 +240,17 @@ end
 wait(1)
 assert(writes == 0, `{writes} writes without a cloak`)
 
+-- What arrives on a part is as see-through as that part, cloak or not: a finer mesh on a gun that is faded in front of the
+-- crosshair must not bring the gun back into view.
+local faded = part()
+other.DescendantAdded.fire(faded)
+assert(faded.LocalTransparencyModifier == 0, "A part that arrives on a mech without a cloak is hidden")
+faded.LocalTransparencyModifier = 1
+local onHidden = part(faded)
+other.DescendantAdded.fire(onHidden)
+assert(onHidden.LocalTransparencyModifier == 1, "A finer mesh shows on a part that is hidden")
+writes = 0
+
 -- From afar another mech is gone, faded in 0.25 s and not at once. The own mech stays see-through.
 cloak(other, 200)
 cloak(own, 200)
@@ -269,6 +284,11 @@ table.remove(other.parts)
 other.DescendantRemoving.fire(repaired)
 wait(0.5)
 assert(repaired.LocalTransparencyModifier == 0, "A part that broke off stays hidden")
+
+local mesh = part(other.parts[1])
+other.DescendantAdded.fire(mesh)
+assert(mesh.LocalTransparencyModifier == shown(other), "A finer mesh shows on a cloaked mech")
+other.DescendantRemoving.fire(mesh)
 
 -- Without a mech in the fight, it counts from the camera.
 own:SetAttribute("Armed", nil)
