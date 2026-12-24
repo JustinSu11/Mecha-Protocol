@@ -330,6 +330,8 @@ local function wakeUp(player: Player, character: Model)
 	if player.Character == character and bays[player] == bay then
 		Docks.dock(player)
 		Docks.bringHome(player)
+		-- Their device keeps the view at their wreck until now.
+		character:SetAttribute("Home", true)
 	end
 end
 
