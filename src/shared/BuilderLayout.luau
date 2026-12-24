@@ -330,6 +330,18 @@ function BuilderLayout.of(
 	return sideways(width, height, drawer, painting, blocks)
 end
 
+-- The row for a tip of a new player's first visit. It takes the line of help's place: it hangs down from the same top
+-- edge under the tools of a phone, and grows up from the same bottom edge anywhere else.
+function BuilderLayout.tip(layout: Layout): Rect
+	local hint = layout.hint
+	local tall = if layout.look then 36 else 28
+	if not layout.compact then
+		return { x = hint.x, y = hint.y + hint.h - tall, w = hint.w, h = tall }
+	end
+	tall = math.min(tall, hint.h)
+	return { x = hint.x, y = if layout.cards then hint.y + hint.h - tall else hint.y, w = hint.w, h = tall }
+end
+
 -- How far from the top the thanks for a purchase show, so they cover neither the bar nor the line of help.
 function BuilderLayout.thanksTop(layout: Layout): number
 	return layout.free.y + GAP

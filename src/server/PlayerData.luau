@@ -12,6 +12,7 @@ local MatchRewards = require(ReplicatedStorage.Shared.MatchRewards)
 local BlackMarket = require(ReplicatedStorage.Shared.BlackMarket)
 local Crates = require(ReplicatedStorage.Shared.Crates)
 local Emotes = require(ReplicatedStorage.Shared.Emotes)
+local FirstBuild = require(ReplicatedStorage.Shared.FirstBuild)
 local Fusing = require(ReplicatedStorage.Shared.Fusing)
 local HeldParts = require(ReplicatedStorage.Shared.HeldParts)
 local Levels = require(ReplicatedStorage.Shared.Levels)
@@ -501,6 +502,15 @@ function PlayerData.finishFirstFight(player: Player, won: boolean)
 	if FreeRustbox.finishFight(save, won) then
 		report(player, save, before, "Onboarding", "First fight")
 		publish(player, save)
+	end
+end
+
+-- Remembers that the player saved a mech, so the builder's tips for new players stay away from now on.
+function PlayerData.markBuilt(player: Player)
+	local save = saves[player]
+	if save then
+		save.extras[FirstBuild.DONE] = 1
+		player:SetAttribute(FirstBuild.DONE, 1)
 	end
 end
 

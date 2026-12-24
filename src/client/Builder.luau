@@ -20,6 +20,7 @@ local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local BuildSummary = require(Shared:WaitForChild("BuildSummary"))
 local Chassis = require(Shared:WaitForChild("Chassis"))
 local ColorLocks = require(Shared:WaitForChild("ColorLocks"))
+local FirstBuild = require(Shared:WaitForChild("FirstBuild"))
 local Inventory = require(Shared:WaitForChild("Inventory"))
 local Levels = require(Shared:WaitForChild("Levels"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
@@ -213,7 +214,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	-- The kind of body block the part list shows.
 	local block = Chassis.KINDS[1].name
 	-- Where the mouse is, or where the last tap was. A phone has no pointer between taps.
-	local byTouch = UserInputService.TouchEnabled and not UserInputService.MouseEnabled
+	local byTouch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 	-- Like Robocraft's garage, building starts with the part list closed. A computer has the crosshair out then.
 	local drawer: BuilderLayout.Drawer? = nil
 	-- Whether the mouse steers the camera and the crosshair points, because the panels are put away.
@@ -225,6 +226,15 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	-- When the held right button takes off the next part. Nothing while it is up.
 	local nextStrike: number? = nil
 	local message, isWarning = if copied then COPIED else "", false
+	-- Whether to show the tips for someone who has never saved a mech. A copied build has its own help.
+	local isNew = not copied and Players.LocalPlayer:GetAttribute(FirstBuild.DONE) == nil
+	-- The part that the tips mark until they pick one.
+	local suggested: string? = nil
+	if isNew then
+		-- Free blocks would hide a part they just got, so the list opens on its kind.
+		local fresh = FirstBuild.part(Inventory.entries(owned, build))
+		tab = if fresh and fresh.left < math.huge then Parts.list[fresh.id].kind else nil
+	end
 
 	local pointer: Vector2? = nil
 	-- The snap the picked part would go on, and what adding it there would do.
@@ -290,9 +300,29 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		return "Click to add it, or hold and sweep to add a row. R turns it, M mirrors, [ and ] move the mirror."
 	end
 
+	local function firstTip(): FirstBuild.Tip?
+		if not isNew or tool ~= "Build" then
+			return nil
+		end
+		return FirstBuild.tip({
+			input = if KeyNames.onPad() then "Gamepad" elseif byTouch then "Touch" else "Keys",
+			hasPart = picked ~= nil,
+			hasAdded = FirstBuild.hasAdded(saved, build),
+			isListOpen = drawer == "Parts",
+			isFlying = looking,
+			isWaiting = armed ~= nil,
+			pad = {
+				parts = KeyNames.pad(PAD.parts),
+				choose = KeyNames.pad(Enum.KeyCode.ButtonA),
+				place = KeyNames.pad(PAD.place),
+			},
+		})
+	end
+
 	-- A blocked part says why. Otherwise the last message stays until the next change, and help fills the gaps.
 	local function showHint()
 		local first, second = steps[1], steps[2]
+		local tip: FirstBuild.Tip? = nil
 		if first and first.blocked then
 			screen.hint(first.blocked, true)
 		elseif second and second.blocked then
@@ -300,8 +330,10 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		elseif message ~= "" then
 			screen.hint(message, isWarning)
 		else
-			screen.hint(defaultHint(), false)
+			tip = firstTip()
+			screen.hint(if tip then "" else defaultHint(), false)
 		end
+		screen.tip(tip, picked or suggested)
 	end
 
 	local function say(text: string, warning: boolean?)
@@ -456,6 +488,9 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		for _, line in Passives.describe(whole) do
 			table.insert(notes, line)
 		end
+		local entries = Inventory.entries(owned, build, tab, search, block)
+		local first = FirstBuild.part(entries)
+		suggested = if first then first.id else nil
 		local summary = BuildSummary.of(whole, owned)
 		local alone = looseText()
 		if alone then
@@ -472,7 +507,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			picked = picked,
 			kind = tab,
 			block = block,
-			entries = Inventory.entries(owned, build, tab, search, block),
+			entries = entries,
 			slots = slots,
 			left = left,
 			summary = summary,
@@ -630,6 +665,10 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			end
 			local changed = BuildEdit.commit(build, picked, steps)
 			if changed ~= build then
+				-- With their only one on the mech, a new player goes on to SAVE instead of reading that none is left.
+				if isNew and Inventory.count(changed, picked) >= BuildRules.have(owned, picked) then
+					picked = nil
+				end
 				change(changed)
 				GameSounds.play("Place")
 			end
@@ -763,6 +802,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		UiSounds.result(taken)
 		if taken then
 			saved = sending
+			isNew = false
 			message, isWarning = "Saved. Your mech in the dock is rebuilt.", false
 		elseif sent and type(answer) == "table" then
 			message, isWarning = "Not saved: " .. table.concat(answer, ". "), true

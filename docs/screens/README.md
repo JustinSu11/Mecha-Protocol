@@ -56,6 +56,14 @@ Approved by Justin on 2026-12-21, after Robocraft's Robot Shop, whose side panel
 | --- | --- |
 | What a copied build still needs | [missing-parts](builder/missing-parts.jpg) |
 
+## First-time tips
+
+Justin asked for short tips that show only the first time on 2026-12-23. Claude drew them, and Justin hasn't judged the look yet. They follow Roblox's [onboarding techniques](https://create.roblox.com/docs/production/game-design/onboarding-techniques): help comes when a player gets to a place, and Hello Kitty Cafe marks the button to press. The parts on the cards are sample icons.
+
+| What | Computer, phone sideways, controller |
+| --- | --- |
+| The builder: pick a part, put it on, save | [first-build](builder/first-build.jpg) |
+
 ## Alerts and boosts
 
 Approved by Justin on 2026-12-21, with the note that the first alerts got in the way too much. They are small lines in the top right corner, after the server messages of Sol's RNG. The scene behind them is only a sketch, and the panels use the lighter slate blue in the game.

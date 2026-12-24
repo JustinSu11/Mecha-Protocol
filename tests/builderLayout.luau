@@ -99,6 +99,16 @@ for _, screen in screens do
 			end
 		end
 
+		-- A new player's tip has room for a line of text and covers nothing, only the line of help, whose place it takes.
+		-- There are no tips for painting.
+		local tip = BuilderLayout.tip(layout)
+		if not open.isPainting then
+			assert(tip.h >= 22 and tip.w >= 300, `{name}: the tip has no room`)
+			for at, rect in panels do
+				assert(at == "hint" or not overlap(tip, rect), `{name}: the tip covers {at}`)
+			end
+		end
+
 		-- The thanks for a purchase show for a moment, 40 pixels tall. The help under the bar stays readable.
 		local thanks = { x = width / 2 - 150, y = BuilderLayout.thanksTop(layout), w = 300, h = 40 }
 		assert(thanks.y + thanks.h <= height / 2, `{name}: the thanks are not at the top`)

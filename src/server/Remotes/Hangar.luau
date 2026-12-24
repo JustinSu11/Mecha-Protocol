@@ -74,6 +74,7 @@ function Hangar.start()
 		end
 		if #problems == 0 then
 			data.builds[data.selected] = build
+			PlayerData.markBuilt(player)
 			Docks.dock(player)
 			Funnels.savedBuild(player)
 		else
