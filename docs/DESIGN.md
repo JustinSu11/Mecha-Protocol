@@ -505,7 +505,8 @@ Bots are mechs driven by the server. They fill matches so that new players don't
   - A mech counts as melee while its blades and punching arms are at least as many as its other guns. Repair beams don't count. What is still on the mech decides, so a bot goes back to keeping its distance when its last blade or arm breaks off, or when the guns outnumber them.
   - A melee bot drives straight at its enemy and pushes into it, instead of circling at a distance. Its guns still fire on the way.
   - **Blades can't miss, so a weaker bot lets go sooner.** The easiest bot stays on its enemy for 0.3 seconds, then backs out for 1.5 seconds and comes again. The hardest stays for 4 seconds. In a player's first three matches no bot stays longer than 1.2 seconds.
-  - While it is against its enemy and has cut, punched or fired in the last 2 seconds, it isn't stuck. Otherwise the usual rules for a stuck bot apply, so it goes around a wall, and backs out and comes again if it hits nothing.
+  - While it is against its enemy and has cut, punched or fired in the last 2 seconds, it isn't stuck. Otherwise the usual rules for a stuck bot apply, so it goes around a wall, and backs out and comes again if it hits nothing, also while it slides along its enemy.
+  - Within 400 studs it goes for the closest thing that is left of its enemy, not for its middle. In a Studio test on 2026-12-24, half-destroyed mechs with an empty middle left Buzzsaw cutting the air beside them for 30 seconds and more.
   - It doesn't look for edges. A bot follows an enemy that was pushed off a ledge down to it.
   - It can't reach a mech that flies, so on the ground it counts one as four times as far away as it is. It goes for enemies on the ground first, and under a flyer only when nobody else is near.
 - **Bots don't adjust to one player during a fight.** A bot that eases off a losing player was considered and left out.

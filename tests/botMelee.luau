@@ -184,6 +184,8 @@ local function newMech(ids: { string }, at): any
 			Name = id,
 			Parent = mech,
 			Position = at,
+			CFrame = CFrame.new(at),
+			Size = Vector3.one * 10,
 			IsA = function()
 				return true
 			end,
@@ -291,6 +293,40 @@ do
 	against = true
 	assert(not pushes(mech, 5), "A melee bot pushed on without ever hitting")
 	leave(mech)
+end
+-- The same while it slides along its enemy, too fast to count as stuck anywhere else.
+do
+	local mech = meet(blades, 80)
+	against = true
+	local backed = false
+	for _ = 1, 50 do
+		mech.PrimaryPart.Position += Vector3.new(1, 0, 0)
+		think(THINK)
+		clock += THINK
+		backed = backed or mech.direction.Z > 0
+	end
+	assert(backed, "A melee bot slid along its enemy without hitting it")
+	leave(mech)
+end
+-- It goes for the closest thing that is left of its enemy, where the middle of the enemy can be empty.
+for _, ids in { blades, fists } do
+	for _, distance in { 60, 150 } do
+		driving, way, against = false, true, false
+		local enemy = newMech({ "JunkFrame", "JunkFrame" }, Vector3.new(0, 0, -distance))
+		for index, side in { 90, 50 } do
+			enemy.blocks[index].CFrame = CFrame.new(side, 0, -distance)
+		end
+		local mech = newMech(ids, Vector3.zero)
+		Bots.add(mech, { miss = 0, reaction = 0.4, repairsBelow = 0, holds = math.huge }, function()
+			return { enemy }
+		end)
+		clock += THINK
+		think(THINK)
+		-- The near corner of the closer block, which is 10 studs wide.
+		local way = Vector3.new(45, 0, 5 - distance).Unit
+		assert((mech.direction - way).Magnitude < 1e-3, `{ids[1]} at {distance} studs: it went for {mech.direction}`)
+		leave(mech)
+	end
 end
 -- Against a wall that is in the way, it still goes around, also if it shot something just now.
 do

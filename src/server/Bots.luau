@@ -96,6 +96,8 @@ local CALM_AFTER, STILL = 3, 3
 -- A flying bot looks for higher ground and walls this far ahead, so it has time to get over them. It looks down from
 -- this far above its middle, in studs.
 local FLY_LOOK, LOOK_FROM = 300, 300
+-- A melee bot this many studs from the middle of its enemy goes for what is left of it.
+local CLOSE = 400
 -- The longest ray down to the ground, and the longest shape cast that Roblox allows.
 local FAR_DOWN, FARTHEST = 4000, 1024
 -- Blades and fists don't reach up to a mech that flies, so for a melee bot on the ground it counts as this many times as
@@ -126,19 +128,33 @@ local function isAgainst(mech: Model, target: Model): boolean
 	return #workspace:GetPartBoundsInBox(frame, size + Vector3.one * 2 * Saw.REACH, params) > 0
 end
 
--- Whether a melee bot is on its enemy and hitting it, which is where it wants to stand.
-local function isOnEnemy(mech: Model, target: Model, isMelee: boolean): boolean
-	local spentAt = mech:GetAttribute("EnergySpentAt")
-	local sinceHit = if typeof(spentAt) == "number" then workspace:GetServerTimeNow() - spentAt else math.huge
-	return BotBrain.isHitting(isMelee, sinceHit) and isAgainst(mech, target)
-end
-
 local function canSee(mech: Model, from: Vector3, target: Model, to: Vector3): boolean
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { mech }
 	local hit = workspace:Raycast(from, to - from, params)
 	return hit == nil or hit.Instance:IsDescendantOf(target)
+end
+
+-- The spot on what is left of the target that is closest to `from`. Nothing solid may be left around its middle.
+local function closestSpot(target: Model, from: Vector3): Vector3?
+	local spot: Vector3?, least = nil, math.huge
+	for _, block in target:GetChildren() do
+		if block:IsA("BasePart") and block:GetAttribute("Index") ~= nil then
+			local inside, half = block.CFrame:PointToObjectSpace(from), block.Size / 2
+			local at = block.CFrame
+				* Vector3.new(
+					math.clamp(inside.X, -half.X, half.X),
+					math.clamp(inside.Y, -half.Y, half.Y),
+					math.clamp(inside.Z, -half.Z, half.Z)
+				)
+			local away = (at - from).Magnitude
+			if away < least then
+				spot, least = at, away
+			end
+		end
+	end
+	return spot
 end
 
 local function anyPart(target: Model): BasePart?
@@ -357,12 +373,12 @@ local function think(mech: Model, bot: Bot, now: number)
 	end
 
 	local distance = (goal - position).Magnitude
+	local left = if isMelee and sees and target and distance <= CLOSE then closestSpot(target, position) else nil
+	local at = left or goal
 	-- Rock and wrecks can stand between it and its goal, so it goes from one free spot to the next. In a fight it faces its
 	-- target. One in the air flies over all of it.
 	local isFighting = bot.stays or (sees and distance <= range)
-	local spot = if isFighting or MechDrive.isFlying(mech)
-		then goal
-		else ArenaWays.toward(mech, position, goal, now) or goal
+	local spot = if isFighting or MechDrive.isFlying(mech) then at else ArenaWays.toward(mech, position, at, now) or at
 	local far = (spot - position).Magnitude
 	local x, z = Aim.toward(spot.X - position.X, spot.Z - position.Z)
 	local toward = if x and z then Vector3.new(x, 0, z) else root.CFrame.LookVector
@@ -382,14 +398,18 @@ local function think(mech: Model, bot: Bot, now: number)
 	else
 		bot.gear = 1
 	end
-	local isOn = sees and target ~= nil and isOnEnemy(mech, target, isMelee)
+	local touches = isMelee and sees and target ~= nil and isAgainst(mech, target)
+	local spentAt = mech:GetAttribute("EnergySpentAt")
+	local sinceHit = if typeof(spentAt) == "number" then workspace:GetServerTimeNow() - spentAt else math.huge
+	-- Where a melee bot wants to stand. One that slides along its enemy without hitting it is stuck.
+	local isOn = touches and BotBrain.isHitting(isMelee, sinceHit)
 	bot.onSince = if isOn then bot.onSince or now else nil
 	local speed = mech:GetAttribute("Speed")
 	assert(typeof(speed) == "number", "Missing mech attribute Speed")
 	local least = if sees then STUCK_STUDS else math.max(STUCK_STUDS, speed * STUCK_AFTER * SLIDING)
 	if bot.stays then
 		bot.direction = Vector3.zero
-	elseif isOn or (position - bot.movedFrom).Magnitude > least then
+	elseif isOn or (not touches and (position - bot.movedFrom).Magnitude > least) then
 		bot.movedFrom, bot.movedAt = position, now
 		if bot.onSince and now - bot.onSince > bot.skill.holds and now >= bot.backOutUntil then
 			bot.backOutUntil, bot.onSince = now + BACK_OUT_FOR, nil

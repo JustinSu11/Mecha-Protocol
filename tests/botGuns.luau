@@ -34,6 +34,7 @@ local services: { [string]: any } = {
 			},
 			Parts = require("../src/shared/Parts"),
 			PunchReach = PunchReach,
+			Saw = require("../src/shared/Saw"),
 			WeaponPick = require("../src/shared/WeaponPick"),
 		},
 	},
@@ -97,13 +98,27 @@ local Bots = luau.load(fs.readFile("src/server/Bots.luau"), {
 		require = function(module)
 			return module
 		end,
-		workspace = { Raycast = function() end },
+		workspace = {
+			Raycast = function() end,
+			GetServerTimeNow = function()
+				return clock
+			end,
+			-- Nobody ever touches.
+			GetPartBoundsInBox = function()
+				return {}
+			end,
+		},
 		RaycastParams = {
 			new = function()
 				return {}
 			end,
 		},
-		Enum = { RaycastFilterType = { Exclude = 1 } },
+		OverlapParams = {
+			new = function()
+				return {}
+			end,
+		},
+		Enum = { RaycastFilterType = { Exclude = 1, Include = 2 } },
 		Vector3 = Vector3,
 		os = {
 			clock = function()
@@ -141,6 +156,8 @@ local function newMech(ids: { string }, at): any
 			Name = id,
 			Parent = mech,
 			Position = at,
+			CFrame = CFrame.new(at),
+			Size = Vector3.one * 10,
 			IsA = function()
 				return true
 			end,
@@ -157,6 +174,9 @@ local function newMech(ids: { string }, at): any
 	end
 	mech.SetAttribute = function(_, name, value)
 		attributes[name] = value
+	end
+	mech.GetBoundingBox = function()
+		return CFrame.new(at), Vector3.one * 100
 	end
 	return mech
 end
