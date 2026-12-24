@@ -66,6 +66,11 @@ function Damage.new(build: BuildRules.Build): State
 	}
 end
 
+-- What the mech's shield can take when it is full, with the shield parts that are still on.
+function Damage.fullShield(state: State): number
+	return strongestShield(state.build, state.attached)
+end
+
 -- How much health all its parts have together when none is hurt.
 function Damage.wholeHealth(state: State): number
 	local whole = 0
