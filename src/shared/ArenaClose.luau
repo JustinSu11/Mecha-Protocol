@@ -1,6 +1,8 @@
 --!strict
 -- The safe ground that shrinks in the last two minutes of a fight, as in docs/DESIGN.md, without any Roblox objects.
 -- The server drains whoever is outside, and a client draws the same circle from the published plan.
+local UiText = require("./UiText")
+
 local ArenaClose = {}
 
 -- A place over the ground. How high it is doesn't matter.
@@ -116,6 +118,82 @@ end
 -- How far a place is from the circle's middle.
 function ArenaClose.out(plan: Plan, at: Spot): number
 	return distance(plan.middle, at)
+end
+
+-- The radius at the server's time `now`, on a screen that knows when the circle starts to move, as ArenaStorm
+-- publishes it.
+function ArenaClose.radiusAt(plan: Plan, movesAt: number, now: number): number
+	return ArenaClose.radius(plan, ArenaClose.MOVES_AT - (now - movesAt))
+end
+
+-- Which way the nearest safe ground lies, seen along the camera's look over the ground: degrees to turn right from
+-- straight ahead. The nearest safe ground of a place outside is always toward the middle.
+function ArenaClose.bearing(at: Spot, middle: Spot, lookX: number, lookZ: number): number
+	local x, z = middle.x - at.x, middle.z - at.z
+	return math.deg(math.atan2(z * lookX - x * lookZ, x * lookX + z * lookZ))
+end
+
+-- Distances are said in tens of studs, so the number doesn't flicker while a mech walks.
+local function studs(far: number): number
+	return math.max(math.floor(far / 10 + 0.5) * 10, 10)
+end
+
+-- What the warning says while the circle stands still before it starts to move. Nothing once it moves.
+function ArenaClose.warning(movesAt: number, now: number): string?
+	local left = math.ceil(movesAt - now)
+	return if left > 0 then `The arena closes in {UiText.clock(left)}` else nil
+end
+
+function ArenaClose.insideWords(toEdge: number): string
+	return `You are inside, {studs(toEdge)} studs from the edge`
+end
+
+function ArenaClose.outsideWords(pastEdge: number): string
+	return `Outside: get back in, {studs(pastEdge)} studs`
+end
+
+ArenaClose.OUTSIDE_COSTS = `You lose {ArenaClose.DRAIN * 100}% health a second and can't repair`
+
+export type Box = { left: number, right: number, top: number, bottom: number }
+
+-- Where the warning's plate goes: its left and top edge. It stands in the middle, `top` down the screen, unless
+-- something of the fight's own screen is there. Then it moves aside to the free room between, or else below.
+function ArenaClose.place(
+	screen: number,
+	width: number,
+	height: number,
+	top: number,
+	boxes: { Box },
+	gap: number
+): (number, number)
+	-- Each round that is hit passes at least one box, so this many rounds are enough.
+	for _ = 1, #boxes + 1 do
+		local from, to = gap, screen - gap
+		local below = top
+		local middle = (screen - width) / 2
+		local isHit = false
+		for _, box in boxes do
+			if box.bottom <= top or box.top >= top + height then
+				continue
+			end
+			if box.right > middle - gap and box.left < middle + width + gap then
+				isHit = true
+			end
+			if (box.left + box.right) / 2 < screen / 2 then
+				from = math.max(from, box.right + gap)
+			else
+				to = math.min(to, box.left - gap)
+			end
+			below = math.max(below, box.bottom + gap)
+		end
+		if not isHit then
+			return middle, top
+		elseif to - from >= width then
+			return math.clamp(middle, from, to - width), top
+		end
+		top = below
+	end
+	return (screen - width) / 2, top
 end
 
 return ArenaClose

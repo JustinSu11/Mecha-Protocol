@@ -25,6 +25,7 @@ type Entry = { line: Feed.Line, at: number }
 -- What other screens keep at the top, which the list stays clear of. "" means everything in that screen.
 local IN_THE_WAY = {
 	{ screen = "MatchHud", pieces = { "MatchPlate", "SquadScores", "NextMatch" } },
+	{ screen = "CloseWarning", pieces = { "Banner" } },
 	{ screen = "WeaponBar", pieces = { "Kinds" } },
 	{ screen = "Alerts", pieces = { "Alerts" } },
 	{ screen = "Spectator", pieces = { "" } },

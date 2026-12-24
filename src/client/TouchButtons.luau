@@ -168,6 +168,16 @@ local function addButton(name: string, title: string, handler: Handler)
 	image.Parent = area
 end
 
+-- Changes what a button says, and greys it out while it can't be used.
+function TouchButtons.say(name: string, title: string, isOff: boolean)
+	local button = buttons[name]
+	if button then
+		button.label.Text = string.upper(title)
+		button.label.TextTransparency = if isOff then 0.45 else 0
+		button.image.BackgroundTransparency = if isOff then 0.6 else FADE
+	end
+end
+
 -- Where the buttons are now, in offset pixels from `corner`, which is in screen pixels. Empty while the player isn't on touch.
 function TouchButtons.boxes(corner: Vector2): { FirstFight.Box }
 	local boxes: { FirstFight.Box } = {}
