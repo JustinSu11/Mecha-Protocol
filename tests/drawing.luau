@@ -1,6 +1,9 @@
 --!strict
 -- The drawing on a mech with the Blueprint look: every outer edge of the body has one line, nothing is drawn inside the
 -- body, and the measurements say how big the sides really are.
+local fs = require("@lune/fs")
+local serde = require("@lune/serde")
+
 local Drawing = require("../src/shared/Drawing")
 local Looks = require("../src/shared/Looks")
 local MechLayout = require("../src/shared/MechLayout")
@@ -116,10 +119,13 @@ assert(math.abs(leaning[1].high.z - leaning[1].low.z) == 10, "the light on a slo
 
 -- Every gun and leg in the game has edges to draw, inside its own block, with the longest first.
 local Parts = require("../src/shared/Parts")
-local DRAWN = { Leg = true, SpiderLeg = true, ArchSpiderLeg = true, QuadLeg = true, Railgun = true, Launcher = true }
+local GUNS = { "Cannon", "Flak", "Launcher", "MachineGun", "Mortar", "Railgun", "Scattergun" }
+local function isDrawn(job: string): boolean
+	return string.match(job, "Leg$") ~= nil or table.find(GUNS, job) ~= nil
+end
 local checked = 0
 for id, part in Parts.list do
-	if DRAWN[Parts.jobs[id]] then
+	if isDrawn(Parts.jobs[id]) then
 		checked += 1
 		local edges = Drawing.partLines(id, 1000)
 		assert(#edges >= 8, `{#edges} edges on {id}. Run models/looks/edges.py`)
@@ -131,12 +137,21 @@ for id, part in Parts.list do
 			before = long
 			for axis, size in { x = part.size[1], y = part.size[2], z = part.size[3] } do
 				local reach = math.max(math.abs((edge.from :: any)[axis]), math.abs((edge.to :: any)[axis]))
-				assert(reach <= size / 2 + 0.5, `an edge outside of {id}`)
+				-- The black hole gun has a ring that is wider than its block. Justin approved it that way.
+				local most = if id == "ForbiddenRailgun" then math.max(size, 23) else size
+				assert(reach <= most / 2 + 0.5, `an edge outside of {id}`)
 			end
 		end
 		assert(#Drawing.partLines(id, 5) == 5, "more edges than asked for")
 	end
 end
-assert(checked > 100, `only {checked} parts checked`)
+assert(checked > 250, `only {checked} parts checked`)
+-- A line lies on a mesh that its part really has. One left over from an older model would be missing, or hang in the air.
+local assets: { [string]: number } = serde.decode("json", fs.readFile("models/assets.json"))
+for id in Parts.list do
+	for _, line in Drawing.partLines(id, 1000) do
+		assert(assets[`{id}.{line.mesh}`], `{id} has no mesh {line.mesh}. Run models/looks/edges.py {id}`)
+	end
+end
 assert(#Drawing.partLines("NoSuchPart", 10) == 0, "edges on a part that doesn't exist")
 print("drawing: ok")
