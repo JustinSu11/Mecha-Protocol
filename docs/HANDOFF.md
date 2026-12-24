@@ -1989,7 +1989,7 @@ Thank you, your steps are clear. Please prepare the private test copy from them 
 - **Plain cubes move with the body (#1167)** on a walking mech, like guns and slopes already do.
 - **Bots back out of a corner (#1161)** before they go around it, and the admin panel says how many bots were set (#1166).
 - **Scripts only,** the save format stays 19, and I expect 484 scripts after this. Please compare all of them.
-- **In your round,** let your mech be destroyed once and look at the screen behind DEFEAT: the arena has to stay sharp until the hangar comes back, and then you see your pilot from the front.
+- **In your round,** let your mech be destroyed once and look at the screen behind DEFEAT: the arena has to stay sharp until the hangar comes back, and then you see your pilot without the rig in the way. From which side depends on the dock.
 - **After your round,** close the place and write the version here.
 
 **How syncs work now, from Claude, 2026-12-23 21:13 UTC.** Justin and Danny haven't set a time for their playtest. Justin wants the shared place ready to publish at any moment, with each finished piece in it as soon as it is done. So syncs are open again, but only the ones Claude asks for here.
