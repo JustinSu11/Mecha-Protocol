@@ -445,9 +445,15 @@ w.leave(3)
 w.tick()
 assert(not w.isQueued(2) and w.state:GetAttribute("TimeLeft") == 0, "The clock goes on with an empty queue")
 
--- One press queues the squad, and pressing again takes only that player out. Whoever can't come stays out.
+-- One press queues the squad, and pressing again takes only that player out. Whoever can't come stays out, and the line
+-- under FIGHT that says who comes along doesn't name them.
 w.squadOf[2], w.squadOf[3] = 1, 1
+w.tick()
+assert(w.players[2]:GetAttribute("Coming") == "Player1, Player3", w.players[2]:GetAttribute("Coming"))
+assert(w.players[4]:GetAttribute("Coming") == "", "Someone from another squad comes along")
 w.players[3]:SetAttribute("Guide", "Break")
+w.tick()
+assert(w.players[2]:GetAttribute("Coming") == "Player1", "A squadmate in the first fight is named")
 assert(w.queue(2))
 assert(w.isQueued(1) and w.isQueued(2), "The squad didn't queue with them")
 assert(not w.isQueued(3), "Someone in their first fight was queued")

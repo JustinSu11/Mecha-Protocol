@@ -695,6 +695,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 				-- Someone else was in this airlock first, so standing in it or at its door doesn't count.
 				player:SetAttribute("AirlockTaken", if shutOut[player] then true else nil)
 				player:SetAttribute("Squadmates", Squads.mates(player))
+				player:SetAttribute("Coming", Queue.coming(player))
 				local mech = Docks.piloted(player)
 				-- The Power limit doesn't matter while they only try a part in the yard.
 				local isOver = mech and not TryDrive.isOn(player) and isTooStrong(mech, limit)

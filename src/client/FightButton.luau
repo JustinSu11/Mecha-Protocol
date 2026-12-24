@@ -270,7 +270,7 @@ function FightButton.create(gui: ScreenGui): FightButton
 
 		local problem = player:GetAttribute("QueueProblem")
 		local isAway = player:GetAttribute("Testing") == true or player:GetAttribute("Trying") ~= nil
-		local mates = player:GetAttribute("Squadmates")
+		local mates = player:GetAttribute("Coming")
 		local line, color = "", Ui.colors.bone
 		if os.clock() < noteUntil then
 			line, color = note, Ui.colors.warn
