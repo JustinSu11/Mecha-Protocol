@@ -1,0 +1,57 @@
+Game commit 8eb6d5d4, 2026-12-24. All red errors and all HEAL lines, in order. PLAYER is the test player.
+HEAL ready
+HEAL repair Grumpy Anvil +21 health now 100.0% Power now 1
+HEAL pay out 0 kills, 21 dealt, 0 mended, stood 23 s won false normal 83 Scrap 10 XP shown 83 Scrap 10 XP
+HEAL pay finish 0 kills, 21 dealt, 0 mended, stood 23 s won false normal 83 Scrap 10 XP shown 83 Scrap 10 XP
+HEAL repair Lucky Walrus +442 health now 100.0% Power now 1
+HEAL repair Scrappy Anvil +118 health now 100.0% Power now 1
+HEAL pay out 0 kills, 489 dealt, 0 mended, stood 60 s won false normal 298 Scrap 37 XP shown 298 Scrap 37 XP
+HEAL pay finish 0 kills, 489 dealt, 0 mended, stood 60 s won false normal 298 Scrap 37 XP shown 298 Scrap 37 XP
+HEAL ready
+HEAL hurt PLAYER Power now 0.42857142857142855 health 46.5%
+HEAL hurt Lucky Walrus Power now 0.47435897435897434 health 20.4%
+HEAL hurt PLAYER Power now 0.8809523809523809 health 73.9%
+HEAL hurt Rusty Pigeon Power now 0.39436619718309857 health 43.5%
+HEAL repair PLAYER +897 health now 100.0% Power now 1
+HEAL hurt PLAYER Power now 0.8809523809523809 health 73.9%
+HEAL pay finish 2 kills, 1268 dealt, 0 mended, stood 276 s won true normal 2248 Scrap 281 XP shown 2248 Scrap 281 XP
+HEAL hurt Bent Wrench Power now 0.39436619718309857 health 43.5%
+HEAL hurt Bent Wrench Power now 0.39436619718309857 health 33.7%
+HEAL hurt PLAYER Power now 0.8809523809523809 health 73.9%
+HEAL hurt PLAYER Power now 0.8809523809523809 health 53.8%
+HEAL hurt Dusty Kettle Power now 0.35714285714285715 health 59.8%
+HEAL repair PLAYER +1520 health now 100.0% Power now 1
+HEAL leaves now PLAYER stands nil
+CreatorError] Error: Server Kick Message: Test of leaving in a fight; Metadata: 
+HEAL pay out 2 kills, 904 dealt, 0 mended, stood 49 s won false normal 724 Scrap 90 XP shown 724 Scrap 90 XP
+HEAL ready
+HEAL repair Killer starter +1156 health now 100.0% Power now 1
+HEAL load starter 9 parts health 52.5% to 100.0% blocks 9 whole, 5 hurt, 9 after worst step 18.2 ms in a quiet second, 19.1 ms in the second of the kill moved 50.6 studs, upright 1.0
+HEAL repair Killer full +8672 health now 100.0% Power now 1
+HEAL load full 400 parts health 42.0% to 100.0% blocks 72 whole, 52 hurt, 72 after worst step 18.1 ms in a quiet second, 27.0 ms in the second of the kill moved 24.4 studs, upright 1.0
+HEAL repair Killer huge +33792 health now 100.0% Power now 1
+HEAL load huge 238 parts health 44.7% to 100.0% blocks 238 whole, 106 hurt, 238 after worst step 18.0 ms in a quiet second, 19.0 ms in the second of the kill moved 30.6 studs, upright 1.0
+HEAL repair Killer lopsided +22528 health now 100.0% Power now 1
+HEAL load lopsided 158 parts health 44.6% to 100.0% blocks 158 whole, 70 hurt, 158 after worst step 18.0 ms in a quiet second, 19.4 ms in the second of the kill moved 29.8 studs, upright 1.0
+HEAL load done
+HEAL repair Killer starter +1156 health now 100.0% Power now 1
+HEAL load starter 9 parts health 52.5% to 100.0% blocks 9 whole, 5 hurt, 9 after worst step 19.2 ms in a quiet second, 18.1 ms in the second of the kill moved 50.6 studs, upright 1.0
+HEAL repair Killer full +8672 health now 100.0% Power now 1
+HEAL load full 400 parts health 42.0% to 100.0% blocks 72 whole, 52 hurt, 72 after worst step 18.9 ms in a quiet second, 30.8 ms in the second of the kill moved 25.9 studs, upright 1.0
+HEAL repair Killer huge +33792 health now 100.0% Power now 1
+HEAL load huge 238 parts health 44.7% to 100.0% blocks 238 whole, 106 hurt, 238 after worst step 18.2 ms in a quiet second, 24.0 ms in the second of the kill moved 29.8 studs, upright 1.0
+HEAL repair Killer lopsided +22528 health now 100.0% Power now 1
+HEAL load lopsided 158 parts health 44.6% to 100.0% blocks 158 whole, 70 hurt, 158 after worst step 18.0 ms in a quiet second, 18.9 ms in the second of the kill moved 69.5 studs, upright 1.0
+HEAL load done
+HEAL ready
+HEAL hurt PLAYER Power now 0.8809523809523809 health 73.9%
+HEAL hurt Hungry Otter Power now 0.4383561643835616 health 48.4%
+HEAL hurt Hungry Otter Power now 0.4383561643835616 health 40.2%
+HEAL hurt Hungry Otter Power now 0.4383561643835616 health 20.7%
+HEAL hurt Hungry Otter Power now 0.3287671232876712 health 19.5%
+HEAL repair PLAYER +860 health now 100.0% Power now 1
+HEAL pay out 1 kills, 180 dealt, 0 mended, stood 39 s won false normal 386 Scrap 48 XP shown 386 Scrap 48 XP
+HEAL ready
+HEAL ready
+HEAL hurt TargetPLAYER Power now 1 health 100.0%
+HEAL repair PLAYER +856 health now 100.0% Power now 1
