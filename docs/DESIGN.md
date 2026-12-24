@@ -1877,6 +1877,7 @@ Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and lef
 - **Comparing:** under the bars, the page compares the part with the same kind of part on the mech in the player's dock, such as railgun with railgun, under "Better" and "Worse", as in the [approved picture](screens/shop-robocraft/part-page.jpg). Guns compare by damage a second, more Power and more weight count as worse, and a mech without that kind of part shows nothing (Claude's choices).
 
 - The button shows in the hangar and the practice arenas. It is hidden during a match, from the moment the hangar door shuts.
+- **The first page's cards** open what they show: a deal's card opens the Black Market with that part picked, and the Rustbox card opens the Rustbox's page. "Open your crates" opens the list of crates.
 - The player's Scrap shows at the top of every tab.
 - The window has to work on a phone.
 
