@@ -197,8 +197,10 @@ end
 local function describe(state: State): { Line }
 	local lines: { Line } = {}
 	local time = clock(state.timeLeft)
+	-- Out of time and still here: the arena is looking for places for its lifts, which takes a few seconds.
+	local isPreparing = state.timeLeft == 0
 	if state.phase == "Break" then
-		add(lines, `Next match in {time}`)
+		add(lines, if isPreparing then "Preparing the arena" else `Next match in {time}`)
 		addSquads(lines, state)
 		addStep(lines, state)
 		if not state.showsLevel then
@@ -210,7 +212,7 @@ local function describe(state: State): { Line }
 		addSquads(lines, state)
 		addStep(lines, state)
 	elseif state.phase == "Countdown" then
-		add(lines, `Launching in {time}`)
+		add(lines, if isPreparing then "Preparing the arena" else `Launching in {time}`)
 		addSquads(lines, state)
 	elseif state.phase == "Launch" then
 		add(lines, `Reaching the arena in {time}`)
