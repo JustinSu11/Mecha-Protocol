@@ -178,6 +178,8 @@ local function add(id: string, x: number)
 	return made
 end
 
+-- The kinds of beams that lie flat somewhere.
+local flat: { [string]: boolean } = {}
 local order = {}
 for id in remakes do
 	table.insert(order, id)
@@ -207,6 +209,20 @@ for first = 1, #order, 8 do
 		assert(shown:FindFirstChildWhichIsA("ParticleEmitter"), `{id} has nothing in the air`)
 		for mesh, joint in made.joints do
 			assert(moved[joint], `{id}: {mesh} doesn't move`)
+		end
+		-- Roblox draws a beam that doesn't face the camera as wide as the y axis of its attachments, measured in Studio on
+		-- 2026-12-24. So for a ring that axis lies in its plane, and for a ribbon of smoke level with the ground. Before, they
+		-- stood upright and showed as straight edges.
+		for _, beam in shown:GetDescendants() do
+			if beam:IsA("Beam") and not beam.FaceCamera then
+				local start, stop = beam.Attachment0.CFrame, beam.Attachment1.CFrame
+				local out = (stop.Position - start.Position).Unit
+				local lies = if beam.Name == "Ring"
+					then math.abs(start.UpVector:Dot(out)) > 0.99
+					else math.abs(start.UpVector.Y) < 0.3
+				assert(lies, `{id}: a flat {beam.Name} stands upright`)
+				flat[beam.Name] = true
+			end
 		end
 	end
 
@@ -263,6 +279,7 @@ for _, id in order do
 	stage.run(0.5)
 end
 assert(late > 0, "No part has small pieces that move")
+assert(flat.Ring and flat.Ribbon, "No part has a flat ring and a flat ribbon")
 
 -- In Studio on 2026-12-22 the threads of light on the God EMP were short dashes in the air.
 for _, scene in require("../src/shared/RemakeEmps") do

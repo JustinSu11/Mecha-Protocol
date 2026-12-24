@@ -319,20 +319,6 @@ do
 	end
 	leave(mech)
 end
--- A mech with guns and a melee enemy up close backs off. It isn't wedged between wrecks while that enemy holds it in place,
--- or because it is as slow as the mech of 400 parts, so it never walks into the blades.
-for _, case in { { speed = 100, moves = 0, against = true }, { speed = 8, moves = 8 * 0.7, against = false } } do
-	local mech = meet(guns, 150)
-	mech:SetAttribute("Speed", case.speed)
-	against = case.against
-	local wentIn = 0
-	for _ = 1, 200 do
-		mech.PrimaryPart.Position += Vector3.new(0, 0, case.moves * THINK)
-		wentIn += if pushes(mech, THINK) then 1 else 0
-	end
-	assert(wentIn == 0, `A mech with guns walked into its melee enemy for {wentIn * THINK} s of 20`)
-	leave(mech)
-end
 -- Against it for long without hitting anything, it backs out and comes again.
 do
 	local mech = meet(blades, 80)

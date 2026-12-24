@@ -9,8 +9,6 @@ local Server = ServerScriptService:WaitForChild("Server") :: any
 local Abilities = require(Server.Abilities) :: any
 local BotBrain = require(Server.BotBrain) :: any
 local Bots = require(Server.Bots) :: any
--- The bots of the fifth turn (36fbbdb), to see whether they still win as often.
-local BotsOld = require(Server.BotsOld) :: any
 local Collisions = require(Server.Collisions) :: any
 local Fights = require(Server.Fights) :: any
 local MechAssembly = require(Server.MechAssembly) :: any
@@ -98,7 +96,7 @@ local function nearest(mech: Model, other: Model): number
 	return least
 end
 
-type Arm = { name: string, cage: boolean?, lead: boolean?, bots: boolean? }
+type Arm = { name: string, good: boolean? }
 local function duel(index: number, melee: string, other: string, round_: number, arm: Arm?)
 	-- Far from the arena, or bots walk around the wrecks that stand on the ground under this floor.
 	local middle = Vector3.new(20000 + index * 900, FLOOR, 0)
@@ -119,10 +117,11 @@ local function duel(index: number, melee: string, other: string, round_: number,
 	local ground = CFrame.new(middle + Vector3.new(0, 1, -APART / 2)) * CFrame.Angles(0, math.pi, 0)
 	local two = spawnMech(`Other{index}`, builds[other], ground, false)
 	for _, fighter in { one, two } do
-		fighter.mech:SetAttribute("OldCage", if arm and arm.cage then true else nil)
-		fighter.mech:SetAttribute("NoLead", if arm and arm.lead then true else nil)
-		local driver = if arm and arm.bots then BotsOld else Bots
-		driver.add(fighter.mech, BotBrain.skill(0.5), function()
+		local skill = table.clone(BotBrain.skill(if arm and arm.good then 1 else 0.5))
+		if arm and arm.good then
+			skill.holds = math.huge
+		end
+		Bots.add(fighter.mech, skill, function()
 			return { one.mech, two.mech }
 		end)
 	end
@@ -186,7 +185,7 @@ local function duel(index: number, melee: string, other: string, round_: number,
 			end
 			hitAt = os.clock()
 		end
-		if arm and round_ <= 2 and a and b and os.clock() - tracedAt > 0.5 then
+		if arm and round_ == 1 and a and b and os.clock() - tracedAt > 0.5 then
 			tracedAt = os.clock()
 			local from, to = a.Position - middle, b.Position - middle
 			local look = a.CFrame.LookVector
@@ -275,26 +274,24 @@ local function watchFrom(at: Vector3)
 	end
 end
 
--- What made Buzzsaw worse against the mech of 400 parts since the fifth turn. The versions take turns, so that whatever else
--- changes meanwhile meets all of them.
-local ARMS: { Arm } = {
-	{ name = "before", cage = true },
-	{ name = "fixed" },
-	{ name = "before-nolead", cage = true, lead = true },
-	{ name = "fixed-nolead", lead = true },
-	{ name = "fifth-turn", bots = true },
-}
-local function runArms()
+-- Buzzsaw and Gorilla against mechs with guns on the same body and with as much Power, and against `full`. "medium": both
+-- sides are bots of medium skill. "good": both are the best bots, and the melee mech never lets go, as a player wouldn't.
+local LEVELS: { Arm } = { { name = "medium" }, { name = "good", good = true } }
+local function runEqual()
 	watchFrom(Vector3.new(20900, FLOOR + 60, 0))
 	local jobs: { { any } } = {}
 	for run = 1, 4 do
-		for _, melee in { "buzzsaw", "buzzsawCloak" } do
-			for _, arm in ARMS do
-				table.insert(jobs, { melee, run, arm })
+		for _, other in { "gunCar", "gunWalker", "full" } do
+			for _, melee in { "buzzsaw", "buzzsawCloak", "gorilla", "gorillaCloak" } do
+				for _, level in LEVELS do
+					if other ~= "full" or level.good then
+						table.insert(jobs, { melee, other, run, level })
+					end
+				end
 			end
 		end
 	end
-	say(`{#jobs} duels against full, {AT_ONCE} at a time`)
+	say(`{#jobs} duels, {AT_ONCE} at a time`)
 	local nextJob, busy = 1, 0
 	for lane = 1, AT_ONCE do
 		busy += 1
@@ -302,7 +299,7 @@ local function runArms()
 			while jobs[nextJob] do
 				local job = jobs[nextJob]
 				nextJob += 1
-				duel(lane, job[1], "full", job[2], job[3])
+				duel(lane, job[1], job[2], job[3], job[4])
 				task.wait(2)
 			end
 			busy -= 1
@@ -311,7 +308,7 @@ local function runArms()
 	while busy > 0 do
 		task.wait(0.5)
 	end
-	say("RESULT arms done")
+	say("RESULT equal done")
 end
 
 local function runDuels()
@@ -399,8 +396,8 @@ end
 
 local mode = workspace:GetAttribute("MeleeTest")
 task.wait(12)
-if workspace:GetAttribute("MeleeArms") then
-	runArms()
+if workspace:GetAttribute("MeleeEqual") then
+	runEqual()
 elseif mode == "duels" then
 	runDuels()
 elseif mode == "look" then
