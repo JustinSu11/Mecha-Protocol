@@ -104,4 +104,11 @@ Fights.record(me, player, 100, "Shot", 500)
 assert(Fights.score(me) == 1400 and Fights.rankedScore(me) == 600)
 Fights.clear()
 assert(Fights.score(me) == 0 and Fights.rankedScore(me) == 0)
+-- Bots are easy in a player's first three matches, also when someone else in the match has fought many.
+for fought = 0, 2 do
+	assert(BotPlan.isEasy({ fought }), `Hard bots after {fought} matches`)
+	assert(BotPlan.isEasy({ 500, fought }) and BotPlan.isEasy({ fought, 500 }), "A veteran makes the bots hard")
+end
+assert(not BotPlan.isEasy({ 3 }) and not BotPlan.isEasy({ 3, 500 }), "Bots stay easy after three matches")
+
 print("ok: the share of bots by level, ready squads, airlocks, names, and bots kept off the leaderboard")

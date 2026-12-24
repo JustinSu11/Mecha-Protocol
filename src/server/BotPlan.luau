@@ -9,6 +9,7 @@ local SHARES = {
 	{ below = 10, share = 1 / 2 },
 	{ below = 15, share = 1 / 4 },
 }
+local EASY_MATCHES = 3
 -- Roblox doesn't allow spaces in usernames, so these can never be a real account's.
 local FIRST = {
 	"Rusty",
@@ -62,6 +63,17 @@ function BotPlan.count(ready: number, everyone: number, rookieLevel: number?, ai
 		end
 	end
 	return math.clamp(airlocks - math.max(everyone, ready), 0, wanted)
+end
+
+-- Whether a match gets easy bots: while anyone in it has fought fewer than three matches, so the newest player decides,
+-- as with the share of bots. `fought` is how many matches each player in it has dealt damage in.
+function BotPlan.isEasy(fought: { number }): boolean
+	for _, matches in fought do
+		if matches < EASY_MATCHES then
+			return true
+		end
+	end
+	return false
 end
 
 -- The number of ready squads on the HUD: the players' and the bots that would come along, not the spare ones. While no
