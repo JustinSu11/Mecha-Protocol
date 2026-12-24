@@ -18,6 +18,12 @@ local unreadable: { [string]: number } = {}
 local waiting: { thread } = {}
 local pauses: { number } = {}
 
+-- Seconds that passed since the test began.
+local passed = 0
+local function now(): number
+	return os.time() + passed
+end
+
 local function copy(value: any): any
 	return if type(value) == "table" then serde.decode("json", serde.encode("json", value)) else value
 end
@@ -25,6 +31,8 @@ end
 local function store(name: string)
 	local data = stores[name] or {}
 	stores[name] = data
+	-- When each key was last stored.
+	local stored: { [string]: number } = {}
 	local function noWaiting()
 		assert(not updating, "A store was used inside UpdateAsync")
 	end
@@ -35,11 +43,11 @@ local function store(name: string)
 				unreadable[name] -= 1
 				error("502: API Services rejected the request")
 			end
-			return copy(data[key])
+			return copy(data[key]), { UpdatedTime = (stored[key] or 0) * 1000 }
 		end,
 		SetAsync = function(_, key: string, value: any)
 			noWaiting()
-			data[key] = copy(value)
+			data[key], stored[key] = copy(value), now()
 		end,
 		RemoveAsync = function(_, key: string)
 			noWaiting()
@@ -54,12 +62,12 @@ local function store(name: string)
 			updating = true
 			local result = change(copy(data[key]))
 			if rivals[name] ~= nil then
-				data[key], rivals[name] = rivals[name], nil
+				data[key], stored[key], rivals[name] = rivals[name], now(), nil
 				result = change(copy(data[key]))
 			end
 			updating = false
 			if result ~= nil then
-				data[key] = copy(result)
+				data[key], stored[key] = copy(result), now()
 			end
 			if goes == "lost" then
 				error("504: The answer took too long")
@@ -147,6 +155,7 @@ local ClanHall = luau.load(fs.readFile("src/server/ClanHall.luau"), {
 				return (services :: any)[name]
 			end,
 		},
+		os = { time = now, clock = os.clock },
 		Instance = {
 			new = function()
 				return { FireClient = function() end }
@@ -336,5 +345,24 @@ assert(ClanHall.disband(boss) == "That clan is gone" and boss:GetAttribute("Clan
 ClanHall.credit(29, "i")
 assert(ClanHall.found(third, "New Dawn", "DAWN") == nil, "A closed clan still stops them starting one")
 assert(third:GetAttribute("ClanTag") == "DAWN")
+-- The tag of the failed try isn't lost for everyone: it stays taken only as long as someone could still be starting it.
+local other = join(14)
+ClanHall.credit(14, "h")
+assert(
+	ClanHall.found(other, "Dim Bulbs", "DIM") == "That tag is taken",
+	"Someone took a tag while its clan was starting"
+)
+passed += 3600
+assert(ClanHall.found(other, "Dim Bulbs", "DIM") == nil, "A failed start keeps its tag forever")
+local dims = 0
+for _, clan in stores.Clans do
+	dims += if clan.tag == "DIM" then 1 else 0
+end
+assert(dims == 1, `{dims} clans have the same tag`)
+-- A clan with just its leader keeps its tag, and so does one with more pilots.
+ClanHall.credit(13, "i")
+assert(ClanHall.leave(faint) == nil)
+assert(ClanHall.found(faint, "Bulb Thieves", "DIM") == "That tag is taken", "Someone took the tag of a clan of one")
+assert(ClanHall.found(faint, "Clan Thieves", stores.Clans[id].tag) == "That tag is taken", "A clan's tag was taken")
 
 print("clanHall: ok")
