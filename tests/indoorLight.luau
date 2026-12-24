@@ -2,21 +2,9 @@ local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 
-local environment = setmetatable({ Color3 = roblox.Color3 }, { __index = getfenv() })
+local environment = setmetatable({ Color3 = roblox.Color3, Vector3 = roblox.Vector3 }, { __index = getfenv() })
 local IndoorLight = luau.load(fs.readFile("src/shared/IndoorLight.luau"), { environment = environment })()
 local Vector3 = roblox.Vector3
-
--- The skies and their order from bright to dark are the ones DESIGN.md lists under Skies.
-local last
-for _, sky in { "Clear", "Cloudy", "Rust sunset", "Floodlit night" } do
-	local stops = IndoorLight.stops(sky)
-	assert(stops ~= 0, `{sky} has no brightness for the hangar`)
-	assert(not last or stops > last, `{sky} is darker than the sky before it, so the hangar needs more light`)
-	last = stops
-end
-assert(IndoorLight.stops("Toxic pall") > IndoorLight.stops("Clear"), "Toxic pall is darker than a clear sky")
-assert(IndoorLight.stops("ToxicPall") == IndoorLight.stops("Toxic pall"), "Spacing in the name doesn't matter")
-assert(IndoorLight.stops("Murim mist") == 0, "A sky nobody measured leaves the light alone")
 
 -- The Solo arena spans 6,400 studs between opposite walls, and the docks stand behind the wall.
 assert(not IndoorLight.isInside(Vector3.new(0, 60, 0), 3200), "The middle of the arena is outside")
@@ -56,6 +44,80 @@ end
 assert(blend == 0, "Outside, the sky's own light is back")
 assert(IndoorLight.step(0.99, true, 1) == 1, "A slow frame doesn't overshoot")
 print("ok: the hangar keeps its light on every sky")
+
+-- The hangar for mechs of 33 cubes is a ring around an open yard, far from the arenas. Seen from the yard's middle its doors
+-- stand at 3,575 studs, a dock is at 4,170 and the outer wall at 4,480, and its roof is 440 high, as
+-- docs/maps/giant-bay.md says.
+local function sees(cameraAt: number, cameraUp: number, focusAt: number, focusUp: number): boolean
+	return IndoorLight.isGiantView(Vector3.new(0, cameraUp, cameraAt), Vector3.new(0, focusUp, focusAt))
+end
+assert(not sees(300, 200, 0, 100), "The yard has the light of the sky")
+assert(not sees(3500, 200, 3400, 100), "A mech in its airlock looks out into the light of the yard")
+assert(not sees(3700, 200, 3400, 100), "So does one whose camera is still behind the door")
+assert(sees(3600, 20, 3700, 8), "Just behind the door is inside")
+assert(sees(3700, 600, 4170, 160), "A pilot who looks down at a big mech from above the roof sees its bay lit")
+assert(sees(4700, 250, 4170, 160), "So does one whose camera backs out through the outer wall")
+assert(not sees(4170, 4000, 4100, 4000), "High above the hangar is outside")
+assert(not sees(16300, 200, 16200, 100), "An arena far behind the hangar has the light of its sky")
+
+-- Where Roblox puts the sun. The numbers were measured in Studio with Lighting:GetSunDirection() on 2026-12-24.
+local function direction(clock: number, latitude: number)
+	local turn, lean = math.rad(clock * 15), math.rad(latitude - 23.5)
+	return Vector3.new(math.sin(turn) * math.cos(lean), -math.cos(turn) * math.cos(lean), math.sin(lean))
+end
+for _, seen in
+	{
+		{ 6, 0, Vector3.new(0.91706, 0, -0.39875) },
+		{ 12, 23.5, Vector3.new(0, 1, 0) },
+		{ 12, -30, Vector3.new(0, 0.59483, -0.80385) },
+		{ 14.5, 41.733, Vector3.new(-0.57819, 0.75352, 0.3129) },
+		{ 10, -20, Vector3.new(0.36269, 0.6282, -0.68835) },
+		{ 8, 67, Vector3.new(0.62819, 0.36268, 0.68836) },
+	}
+do
+	assert((direction(seen[1], seen[2]) - seen[3]).Magnitude < 0.001, `The sun at {seen[1]}, {seen[2]} is elsewhere`)
+end
+
+-- The sun stands up, to the side and toward the yard, in every bay alike.
+for slot = 1, 32 do
+	local angle = math.rad(slot * 360 / 32)
+	local outward = Vector3.new(math.sin(angle), 0, math.cos(angle))
+	-- To the right of someone who looks into the bay from the yard is the hall's -x, as in a map CFrame.
+	local along = Vector3.new(0, 1, 0):Cross(outward)
+	local clock, latitude = IndoorLight.sunOver(outward)
+	assert(
+		clock > 6 and clock < 18 and math.abs(latitude) <= 90,
+		`Bay {slot}: Roblox has no sun at {clock}, {latitude}`
+	)
+	local sun = direction(clock, latitude)
+	for name, share in { along = { along, 0.55 }, up = { Vector3.new(0, 1, 0), 0.72 }, out = { outward, -0.42 } } do
+		assert(math.abs(sun:Dot(share[1]) - share[2]) < 0.01, `Bay {slot}: the sun is off {name}`)
+	end
+end
+
+-- Going in, the sky's sun goes out first, and only then the bay's comes up. It never jumps from one place to the other.
+local north = Vector3.new(0, 0, 1)
+local share, over = 1, nil
+local moved = false
+for _ = 1, 60 do
+	local after, place = IndoorLight.moveSun(share, over, north, 1 / 60)
+	assert(math.abs(after - share) < 0.1, "The sun fades without a jump")
+	if place ~= over then
+		assert(after == 0, "The sun only moves while it is out")
+		moved = true
+	end
+	share, over = after, place
+end
+assert(moved and share == 1 and over == north, "The bay's own sun shines in the end")
+-- The 32 bays stand side by side, 11.25 degrees apart. A look into the next bay may not change the light, and the far side
+-- of the ring gets the sun from its own side.
+local function around(degrees: number): Vector3
+	return Vector3.new(math.sin(math.rad(degrees)), 0, math.cos(math.rad(degrees)))
+end
+assert(IndoorLight.moveSun(1, north, around(11.25), 1 / 60) == 1, "The sun moves for the next bay")
+assert(IndoorLight.moveSun(1, north, around(90), 1 / 60) < 1, "A quarter of the ring farther, it stays behind")
+assert(IndoorLight.moveSun(1, north, nil, 1 / 60) < 1, "On the way out, it goes back to the sky")
+print("ok: the bays for mechs of 33 cubes have a sun of their own")
 
 -- Build mode stands in a closed gray bay. Roblox cuts every part off at 2,048 studs a side, and the sky showed through the
 -- gaps when the walls were meant to be longer.

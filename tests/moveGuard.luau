@@ -4,6 +4,7 @@ local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local SpeedLimit = require("../src/server/SpeedLimit")
+local DomeShape = require("../src/server/DomeShape")
 local Boost = require("../src/shared/Boost")
 local Climb = require("../src/shared/Climb")
 local Flight = require("../src/shared/Flight")
@@ -76,9 +77,13 @@ local modules: { [string]: any } = {
 	Boost = Boost,
 	Flight = Flight,
 	MechDrive = MechDrive,
+	-- The real shape of the dome, over a small arena.
 	Dome = {
-		holds = function()
-			return true
+		holds = function(place: any)
+			return DomeShape.holds(3000, 0, place.Y)
+		end,
+		isUnder = function(place: any)
+			return place.Y < -DomeShape.DEEPEST
 		end,
 	},
 	RamSpeed = require("../src/server/RamSpeed"),
@@ -247,6 +252,24 @@ slider.drive(80, 2, -90)
 onGround = true
 slider.drive(0, 2)
 assert(slider.putBack == 0, `Slid down while stuck: put back {slider.putBack} times`)
+
+-- A hole in the map: it falls out of the arena and lands back where it last stood, once and not again and again.
+local fallen = pilot(60)
+fallen.attributes.InMatch = true
+fallen.drive(60, 3)
+local edge = fallen.root.Position
+onGround = false
+for _ = 1, 600 do
+	fallen.move(0, -90)
+	if fallen.putBack > 0 then
+		break
+	end
+end
+onGround = true
+fallen.drive(0, 3)
+assert(fallen.putBack == 1, `Fell through the ground: put back {fallen.putBack} times`)
+local place = fallen.root.Position
+assert(place.Y == edge.Y and math.abs(place.X - edge.X) < 20, `Fell through the ground at {edge} and is at {place} now`)
 
 -- Cheating. A whole mech gains nothing from any of this.
 local hack = pilot(60)

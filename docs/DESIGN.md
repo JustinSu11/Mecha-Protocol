@@ -87,7 +87,7 @@ The target is about 32 players per server. Trio has 33 so that every squad can b
 
 ### The hangar ring
 
-The lobby is one giant connected mech hangar, built as a ring around the arena. Since Justin made the arena 2.5 times wider on 2026-12-24, the docks stand in eight halls of four, with plain wall between the halls, so that neighbors still see each other. That is Claude's proposal, and Justin hasn't picked yet between it and one connected ring with the docks far apart. The numbers are in [the hangar bay](maps/giant-bay.md). Players can:
+The lobby is one giant connected mech hangar, built as a ring around the arena. Players can:
 
 - See each other and each other's mechs.
 - Build and paint their mech while it is docked at their own hangar dock. Nothing needs repairing here, because damage never carries over.
@@ -127,7 +127,7 @@ Someone who fights alone against bots never sees the card, because that match en
 | Phase   | Length                                                              | What happens                                                                                                                                                                                                            |
 | ------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Break | 10 seconds to 5 minutes, shorter as more squads get ready | Everyone is free in the hangar and practice arenas. Airlocks are open to the hangar, and walking a mech into one marks its squad as ready |
-| Launch | 15 seconds | Starts only once enough squads are ready and the arena has found places for the lifts. The hangar door shuts, the platform sinks under the arena, and every squad is lifted into the arena at a random place at the same moment |
+| Launch | 15 seconds | Starts only once enough squads are ready and the arena has found places for the lifts. While only those places are missing, the screen says "Preparing the arena" instead of a clock at 0:00 (Claude's choice). The hangar door shuts, the platform sinks under the arena, and every squad is lifted into the arena at a random place at the same moment |
 | Fight   | Up to 6 minutes                                                     | Nobody can go back to the hangar until they are destroyed or the match ends                                                                                                                                             |
 | End     | A few seconds                                                       | Survivors return to the hangar and get paid, the win is paid, and the next break starts                                                                                                                                             |
 
@@ -156,7 +156,7 @@ The more squads are ready, the shorter the break. It is 5 minutes when no squad 
 
 **Airlock rules**
 
-- Airlocks sit on the inside of the ring, four side by side in each hall, and the halls at even spacing. There is one per squad, so Solo has the most and Trio the fewest.
+- Airlocks sit at even spacing around the inside of the ring. There is one per squad, so Solo has the most and Trio the fewest.
 - The first squad member to enter claims that airlock for the squad. Other squads must use another one.
 - Players can back out until the hangar door shuts. After that, everyone inside is in the match.
 - The door takes 2 seconds to shut. In the code, who goes up is settled as it starts to close, so a mech or pilot that gets in during those seconds goes back to the dock instead of riding down (Claude's choice).
@@ -179,9 +179,9 @@ The airlock and the arena are in the same server, so the server simply moves the
 Justin's words, 2026-12-18: "Thrusters should let a mech fly but there should be a forcefield dome around the arena so that the sky stay visible but players cant fly out of the arena".
 
 - A forcefield closes the arena from the top of the hangar ring's wall all the way over. Mechs and shots don't get through, and the sky shows through it.
-- Claude's choices: it is about 3,560 studs high in the middle, so mechs can fly over the tallest hills and wrecks. The panels are almost invisible, and thin glowing ribs show where they are. It has the color of the airlock windows. Where a shot hits it, a thin ring spreads from 4 to 24 studs wide and fades.
+- Claude's choices: it is about 1,600 studs high in the middle, so mechs can fly over the tallest wrecks. The panels are almost invisible, and thin glowing ribs show where they are. It has the color of the airlock windows. Where a shot hits it, a thin ring spreads from 4 to 24 studs wide and fades.
 - The airlock windows frost over while the arena changes between matches, so nobody watches it empty and fill up. They clear once the new arena stands and has arrived on the player's own device, which can take up to 3 seconds longer on a slow connection.
-- The server makes it when it starts, so every level has it. It also puts a mech back if a cheating player gets past it.
+- The server makes it when it starts, so every level has it. It also puts a mech back if a cheating player gets past it, or sinks more than 420 studs under the arena's floor, where nobody could hit it. From down there a mech goes back to where it last stood on the ground, so one that fell through a hole in the map isn't lost either (Claude's choices).
 
 **Where the lifts come up**
 
@@ -212,7 +212,7 @@ Claude chose these details, so they can change:
 - `SoloYard.Arena.ModuleSlots` holds one anchored, invisible part in the middle of each slot that gets a new module every match. Their names set their order. Without this folder, only the 4 by 4 grid in the middle changes.
 - A lift's `Platform` is at least as wide and as long as an airlock's. Both face the way the squad should look.
 - `SoloYard.HangarRing.Docks` holds one model per dock, with two anchored parts: `Rig`, where the pilot stands, and `MechSpot`, the floor under the mech. `BuilderControls.BuildHere` is where the pilot opens the builder.
-- **The new dock** wraps two walkways around the back and sides of the mech, with stairs, a lift and a bridge that closes in front of its face. Justin approved it on 2026-12-21, for Dock 01 first. [The dock page](maps/dock-design.md) has the layout. The bridge is open unless someone is on the upper walkway, and opens when someone plugs into the mech (Claude's choice). In the bay for mechs of 33 cubes, a lift takes the place of all this, as described further down.
+- **The new dock** wraps two walkways around the back and sides of the mech, with stairs, a lift and a bridge that closes in front of its face. Justin approved it on 2026-12-21, for Dock 01 first. [The dock page](maps/dock-design.md) has the layout. The bridge is open unless someone is on the upper walkway, and opens when someone plugs into the mech (Claude's choice).
 - **A mech never gets stuck in its dock.** Justin's got caught on the catwalk on 2026-12-24. A mech stands in the middle of its spot, however lopsided it is built, and goes through everything that belongs to a dock: walkways, railings, bridge, posts, stairs, lift and rig, and the number post of the bay. It goes through the hangar's elevator too, which stands beside Dock 01: a wide mech that turned there jumped up onto its roof (Claude's choice, 2026-12-24). Pilots on foot still stand on all of it. The shelves beside a dock, the hangar's walls and other mechs stay solid. Letting mechs through is Claude's choice: a mech turns around its CPU, so a lopsided one swings out of the middle, and in Studio the posts of the new dock hooked one that turned before it drove out. It counts for the old docks too.
 - **A dock never hides an entrance.** Justin asked for this on 2026-12-21. A dock next to a practice arena stands at least 150 studs beside its doorway, and the doorway can be seen from 480 studs away on the walkway (the numbers are Claude's choice). `tests/entrances.luau` checks this against [the exported layout](maps/hangar-layout.json), so export it again with `models/map/layout.luau` after moving anything on the ring.
 - `SoloYard.HangarRing.PracticeArenas` holds one model per practice arena. Each has an invisible part named `Zone` that fills the space where weapons work. Shots stop at its edge.
@@ -237,7 +237,7 @@ Match information is on each player's HUD, not on screens in the world, so it is
 
 The server owns the timers and counts. The HUD only displays them, and it has to stay readable on a phone.
 
-In the hangar, an orange plate at the top says what is happening and the time, with the other lines on a plate below it. Lines are colored by what they mean: green for good news, yellow for a warning, red for danger, brass for Scrap and blue for the shield. In a fight the plate goes away, as in Robocraft, so the arena shows. The squads' scores are two thin bars at the top with the clock between them, and the other lines float in the top left corner. Power is a big percent over a row of white cells at the bottom left, or at the bottom middle on a touch screen, where the thumbstick has the left. A red line marks 25%, where the mech explodes, and the cells turn yellow and then red. The shield is a thin blue bar below. On a keyboard or gamepad, round dials at the bottom right show the boost, the ability and the repair with their keys. The end of a match is a dark band across the arena. The level line has a bar for the XP to the next level. The crosshair is four ticks around a dot, and turns into a red cross when no weapon can reach the target.
+In the hangar, an orange plate at the top says what is happening and the time, with the other lines on a plate below it. Lines are colored by what they mean: green for good news, yellow for a warning, red for danger, brass for Scrap and blue for the shield. In a fight the plate goes away, as in Robocraft, so the arena shows. The squads' scores are two thin bars at the top with the clock between them, and the other lines float in the top left corner. Power is a big percent over a row of white cells at the bottom left, or at the bottom middle on a touch screen, where the thumbstick has the left. A red line marks 25%, where the mech explodes, and the cells turn yellow and then red. Text that floats over the arena is white or yellow with a dark outline, never the blue of the sky or the orange of the ground (Claude's choice, since every sky is bright). The shield is a thin blue bar below. On a keyboard or gamepad, round dials at the bottom right show the boost, the ability and the repair with their keys. The end of a match is a dark band across the arena. The level line has a bar for the XP to the next level. The crosshair is four ticks around a dot, and turns into a red cross when no weapon can reach the target.
 
 **The end of a match gets its own card,** like the top games' results: VICTORY! in gold, DEFEAT, or MATCH OVER when nobody won, in big letters, who won, a tile each for the Scrap, the XP and anything new, such as crates and levels, and the level bar. Under them, a table lists every fighter by score, with their damage: the player's squad in blue, the others in red, and the player's own row lit. The table is as long as the screen has room for, 8 rows or 3 on a small one. Someone further down takes its last row, with their place before their name (Claude's choice). It takes the place of the results lines in the plate. During a fight, two pills above the plate show the player's squad's score and the best other squad's, like the team scores of the top games. When your own mech was wrecked, the view stays at the wreck behind the results, until you wake up as a new clone in the hangar (Claude's choice, after a playtest on 2026-12-24 showed the inside of the dead pilot there). The view in the hangar then starts on the side where the rig hides the least of the pilot, also when you join (Claude's choice).
 
@@ -371,7 +371,7 @@ Justin decided this on 2026-12-18. The map gets the same level of detail as the 
 | Medium pieces, such as a car wreck, container or lamp mast | At most 4 meshes |
 | Large pieces, such as a crane or a wrecked robot | At most 12 meshes |
 | Triangles | No limit. Report the count of each piece, and of the whole map in one view |
-| Custom textures | A few shared ones for the whole map: one sheet of metal strips and at most three ground materials. The hangar has four of its own: a trim sheet, the floor, painted marks and displays (Claude's choice, 2026-12-24, see [How the hangar looks](maps/hangar-look.md)). Never one for a single piece. Part models still have none |
+| Custom textures | A few shared ones for the whole map: one sheet of metal strips and at most three ground materials. The hangar has three of its own: floor, wall and steel (Claude's choice, 2026-12-21). Never one for a single piece. Part models still have none |
 
 Like the limits for parts, these are our own starting numbers, to adjust after the load test.
 
@@ -388,36 +388,35 @@ Like the limits for parts, these are our own starting numbers, to adjust after t
 
 **Skies**
 
-The sky changes every match. Each one is a preset of sky, light, clouds and haze:
+**Every match plays in bright daylight.** Justin said on 2026-12-24 that a dark sky doesn't feel good to play on, and that the game should be bright, the way casinos keep their floors lit. So the floodlit night, the toxic pall and the rust sunset are gone. The sky still changes every match. Each one sets the sun, the light in the shade, the clouds and the haze:
 
 | Sky | Look |
 | --- | --- |
-| Clear | Bright, open blue sky |
-| Cloudy | Blue sky with drifting clouds |
-| Toxic pall | Dark gray cover with a green hue |
-| Rust sunset | Low orange sun through dust |
-| Floodlit night | Dark sky, with the ring's floodlights lighting the yard |
+| Clear | Open blue sky, high sun, few clouds |
+| Cloudy | Blue sky with big white clouds, the softest shadows |
+| Golden morning | Warm light from a lower sun, golden haze on the horizon |
 
-Skies change the mood, not the fairness. Haze never hides a mech at fighting distance, and everyone in a match gets the same sky.
+Claude picked the three skies. Justin approved their look the same day, from pictures next to the dark ones, and chose not to keep the dark ones as a rare variant. Skies change the mood, not the fairness. Haze never hides a mech at fighting distance or on the far side of the hangar's yard, 6,400 studs away, where it keeps at least 70% of its contrast (Claude's choice of number). Everyone in a match gets the same sky.
 
-**How the yard is lit.** Justin said on 2026-12-21 that the map's lighting needs work. The earlier skies lit the yard almost as brightly in shade as in sun, so it looked flat. Now every sky follows Roblox's guide to [lighting outdoor scenes](https://create.roblox.com/docs/tutorials/use-case-tutorials/lighting/enhance-outdoor-environments) and the dusty-wasteland look of art breakdowns such as [Steel Hunters' environment](https://gamedeveloper.com/design/environment-composition-iteration-in-steel-hunters) and [80.lv on moody lighting](https://80.lv/articles/building-moody-lighting-for-environments):
+**How bright is bright.** On a scale from 0 to 255, the fight pictures on [Robocraft's store page](https://store.steampowered.com/app/301520) average 79 to 152. Our night averaged 16 to 26, and even on the old clear sky the ground averaged only 63 to 83. Every new sky has to reach these numbers in Studio, from cockpit height (Claude's choice):
 
-- shade is much darker than sunlight, so terrain, wrecks and mechs cast shadows that read
-- the sun stands lower, so shadows are longer
-- the haze stays thin nearby and thickens in the distance, tinted with dust
-- the colors are muted, so the dull yard sets off the painted mechs
-- a faint sun shaft effect shows where the sun is
-- the sky is Roblox's own sky, drawn from the haze and the time of day, instead of a fixed picture, so a sunset sky is orange and a night sky is dark
+- the whole picture averages at least 110, and its lower half at least 90
+- less than 3% of the picture is nearly black (below 25), and less than 1% pure white
+- **the shade is light too.** Shadows still show where things stand, but a dark mech keeps its shape in one. [Team Fortress 2](https://www.cs.princeton.edu/courses/archive/fall07/cos597B/papers/mitchell-team-fortress.pdf) does the same: its shadows "go to cool, not black"
+- the sun stands at least 30 degrees high, so heaps don't shade the whole ground
+- the sky is blue and the colors are lively, and a painted mech is still the most colorful thing in view
 
-The values live in the presets under `ServerStorage.ScrapyardKit.Skies`. The earlier ones are kept in `ServerStorage.LightingBefore20261221` to roll back to. The values are Claude's choice, for Danny's agent to judge.
+The casinos that Justin means follow the "playground" style of Roger Thomas and Steve Wynn: open, light rooms with daylight instead of a dark maze. [Almost all modern casinos do](https://www.casino.org/news/vegas-myths-busted-casinos-sunlight-and-clocks-to-trick-gamblers/).
 
-**The hangar is equally bright on every sky.** Justin said on 2026-12-21 that the hangar's lighting needs work too, and that the garage is too dark overall. The skies light the whole place at once, so while a player's camera is inside the ring, their own device evens the light out. It fades when they leave through an airlock, and the arena keeps the light of its sky. White light on the mech in its dock makes it the brightest thing in view, as in Robocraft's early garage. The numbers are Claude's choice: see [the hangar page](maps/hangar.md#how-bright-it-is).
+The values live in `src/shared/Skies.luau`. The presets under `ServerStorage.ScrapyardKit.Skies` are no longer used. They stay in the place so that an older version still runs.
+
+**The hangar is equally bright on every sky.** Justin said on 2026-12-21 that the hangar's lighting needs work too, and that the garage is too dark overall. While a player's camera is inside the ring, their own device lights the hangar in neutral white, brighter than before since 2026-12-24. The sky's haze and tint go off in there too. All of it fades back when they leave through an airlock, and the arena keeps the light of its sky. White light on the mech in its dock makes it the brightest thing in view, as in Robocraft's early garage. The numbers are Claude's choice: see [the hangar page](maps/hangar.md#how-bright-it-is).
 
 **Always the same**
 
 - **The hangar ring** walls in the arena, with guard towers and floodlights on top. Each airlock keeps its forcefield on the arena side as a window, so players in the hangar can watch the fight without a spectator headset. It is see-through but solid: no mech, shot or pilot gets through it in either direction.
 - **Look:** rust and grime, with dull surroundings so painted mechs stand out.
-- **Size:** all three levels use the same ring. The Solo arena spans 16,000 studs between opposite wall faces, 2.5 times as many as before. Justin chose that on 2026-12-24, so the biggest mechs get as much room as in Robocraft. Each of the 32 airlocks has a hangar door 360 studs wide and 350 high, for a mech up to 330 studs in every direction. See [Scale](#scale).
+- **Size:** all three levels use the same ring. The Solo arena spans 6,400 studs between opposite wall faces. Each of the 32 airlocks has a 136-stud hangar door for a mech up to 120 studs wide. See [Scale](#scale).
 
 Slot and lane sizes are starting guesses to check in milestone 1.
 
@@ -437,7 +436,7 @@ Justin chose four changes on 2026-12-23, after a [comparison with the most playe
 - **It ends with a reward:** one free Rustbox. One press takes them out of their mech, and the Rustbox drops in at their dock and opens by itself. It always holds a weapon, so there is something to put on (Claude's choice). Roblox advises ending the first session on [a moment of joy](https://create.roblox.com/docs/production/game-design/onboarding). The Rustbox is given once per account and is part of what Justin agreed to.
 - **Then the HUD points to an airlock** and shows the time left in the break.
 - **The prompt goes away while the player is ready in an airlock,** also when they walked past the first fight, so it never leads them out again (Claude's choice).
-- A player can skip the first fight, and it never comes back after it is finished or skipped. On a controller they hold R1 for 0.6 seconds, so nobody skips by accident next to the trigger (Claude's choice). **Nobody loses the free Rustbox:** a player who skips or ignores the first fight gets it after their first real match, and the match results name it. Justin approved this on 2026-12-22.
+- A player can skip the first fight, and it never comes back after it is finished or skipped. On a controller they hold R1 for 0.6 seconds, so nobody skips by accident next to the trigger (Claude's choice). **Nobody loses the free Rustbox:** a player who skips or ignores the first fight gets it after their first real match, and the match results name it. Justin approved this on 2026-12-22. Someone who skips after the target is beaten has earned it, and gets it at once, with the [first step](#first-steps) for beating the target (Claude's reading).
 - The first fight gives no XP, no achievements and nothing besides the Rustbox.
 
 ### First-time tips
@@ -501,7 +500,7 @@ Bots are mechs driven by the server. They fill matches so that new players don't
 
 The first fight is in the code too. Claude chose these details:
 
-- The target is a painted copy of the starter mech. Each new player gets their own, up to several in one practice arena.
+- The target is a painted copy of the starter mech. Each new player gets their own, up to several in one practice arena. Only that player can damage it, and it damages only them. Shots from others stop on it, and missiles and arms don't pick it.
 - A yellow marker leads along the ring and around each corner into the practice arena, then to the target. It sits at the edge of the screen on the side to turn to, and never covers the prompt. Prompts are shorter on phones. The time to the next match stays above the prompt, and the results card of a match shows as always, because players may ignore the prompts and go fight. The rest of the match text and the alerts stay away meanwhile.
 - Someone who is destroyed wakes up back in their mech and goes on. Someone who leaves their mech is told how to get back in, with the marker on their rig. They stay out until they get in by themselves.
 - If the target never hit the player, there is nothing to repair and that step is left out. Driving out of the practice arena repairs the mech as always and also ends the step.
@@ -544,7 +543,7 @@ Mechs tower over pilots the way giant robots do in Power Rangers. A pilot standi
 - **Starting size:** a typical mech is about 100 studs tall, around 20 times a 5-stud pilot. The builder allows up to 120 studs in each direction.
 - **The hangar is built for both sizes.** Every dock fits the largest mech.
 - **The piloting rig is on the ground floor of the dock,** and so are the builder controls. Players never need stairs, lifts or catwalks to pilot or build.
-- **Every dock has a lift to the head of the mech.** Justin asked for it on 2026-12-24, like the one in MechWarrior 5, in place of the catwalks that every dock has had. It is optional, for getting a close look at the upper parts and showing off the size. It comes with [the bay for mechs of 33 cubes](maps/giant-bay.md), and until then the docks keep their walkways.
+- **Every dock has catwalks around the mech.** They are optional, for getting a close look at the upper parts and showing off the size.
 - **Getting around on foot:** pilots need trams or quick travel between docks, the spectator area, the practice arenas and the elevator. The wider ring makes a full lap on foot impractical. For now, a Travel menu takes players on foot to their own dock or any stop placed in the map.
 - **It has to feel heavy.** Slow, weighty steps, dust and deep sound sell the size more than extra height does. Steps never shake the camera.
 - **Numbers to redo:** mech speeds, weapon ranges and the collision damage numbers were written before the size was set. Milestone 1 retunes them at full scale.
@@ -900,7 +899,7 @@ Justin said on 2026-12-18 that the game should feel like Robocraft, and to use i
 - **Weight shows.** Each mech has a heft: its weight against what its legs, wheels and the like can carry. The starter mech has 1. More weight on the same legs raises it, up to 1.5, and legs to spare lower it, down to 0.85. A mech with a heft of 1.5 takes 2.25 times as long as the starter to get to the same speed, and one with 0.85 about three quarters as long. Losing a leg in a fight makes a mech feel heavier.
 - **The body rides on the legs like a load on springs.** It tips back when the mech starts, nods forward when it stops and rocks when something shoves it. The starter mech's body tips about 4 degrees on a full start or stop, and no body ever leans more than 8. With more heft, the body sways further and bounces slower and deeper. Only the models move, as with every step: never the camera or the shapes that take hits.
 - **Steps are quick.** See below.
-- **The camera sits as in Robocraft.** Justin asked for its camera angle on 2026-12-22. In [Robocraft's own fight pictures](https://store.steampowered.com/app/301520/Robocraft/) the robot is in the lower half of the screen, its top 62% to 68% of the way down, and the crosshair in the middle is clear of it. So the camera turns around a point above the mech, not around its middle. The top of the mech stays just under the crosshair at every zoom, and rises or falls with what is left of the mech. The view starts two mech heights away, 140 studs at least, looking 12 degrees down. A mech bigger than 120 studs moves both ends of the zoom, 140 and 320 studs, farther out with its size, up to 292 and 880 for one of 330 (Claude's choice, since Justin picked 33 cubes on 2026-12-24). Under a roof it comes down to fit. In a hangar bay, a mech that is too tall for that, from about 19 cubes up, loses the roof on its own pilot's screen instead, and the spine and number behind a dock go away there while they are in front of the camera (Claude's choice). A spectator gets the same view. The numbers are Claude's choice, measured from those pictures. [Before and after](screens/hud/camera.jpg) is a drawing with plain blocks.
+- **The camera sits as in Robocraft.** Justin asked for its camera angle on 2026-12-22. In [Robocraft's own fight pictures](https://store.steampowered.com/app/301520/Robocraft/) the robot is in the lower half of the screen, its top 62% to 68% of the way down, and the crosshair in the middle is clear of it. So the camera turns around a point above the mech, not around its middle. The top of the mech stays just under the crosshair at every zoom, and rises or falls with what is left of the mech. The view starts two mech heights away, 140 studs at least, looking 12 degrees down. Under a roof it comes down to fit. In its dock, the pilot sees the mech through the dock's back frame, which would hide all of it. A spectator gets the same view. The numbers are Claude's choice, measured from those pictures. [Before and after](screens/hud/camera.jpg) is a drawing with plain blocks.
 - **A mech faces where its pilot aims.** Justin decided this on 2026-12-18: like Robocraft's legs, the body turns toward the crosshair while the mech walks forward, sideways or backward, so a gun fixed to the body follows the crosshair. The mech's turn rate still limits how fast the body comes around, so a wide or heavy build is easier to get behind. These details are Claude's choice: a mech without a pilot turns the way it walks, and a free cursor on a button or menu doesn't turn the mech. After plugging in, the mech keeps facing the way out until the pilot moves the mouse or clicks.
 - **On a PC the mouse turns the view, and the crosshair stays in the middle.** Justin asked for Robocraft's aim on 2026-12-22. In [Robocraft's own fight picture](https://store.steampowered.com/app/301520/Robocraft/) the crosshair is in the exact middle and no cursor shows. Its [manual on Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=1144519684) says the robot faces wherever you aim, the weapons aim at what is under the crosshair, and holding Ctrl frees the cursor. This works from plugging in until the pilot gets out, in the hangar too. The cursor comes back by itself for every window, the shop, the builder, the emote wheel, the chat and Roblox's own menu. Phones and gamepads already aimed with the middle. Claude's choices: **Left Alt** frees the cursor while it is held, because Ctrl is our boost. The match plate says so in the hangar, as text only. The mouse turns the view half a degree for each pixel sideways and 0.4 up or down, times the player's own sensitivity in Roblox's settings.
 - **A shot goes to the block under the crosshair.** On the shooter's screen a mech is a moment behind and its body bounces, so the game also sends which block the player aims at and where on it. The server aims at that same place on its own copy of the mech, and still checks everything in between.
@@ -1019,7 +1018,7 @@ Two utility parts do something when the pilot presses the ability key, Q on a ke
 
 - **One ability part per mech.** Justin decided this on 2026-12-19. A build with two of them isn't valid, whether they are the same kind or not, so a pilot picks between getting away and switching others off. The builder says so in its Parts check.
 - **A blink jumps the mech 150 studs the way it faces,** and works again after 12 seconds. It stops 2 studs short of anything in the way of the upper 70% of the mech, so it passes over low scrap and never through a wall or the dome. Up a hill of up to 45 degrees it follows the slope, for the same 150 studs. Anything steeper counts as a wall. Following the slope and the 45 degrees are Claude's choice. In a practice arena it stops at the edge.
-- **An EMP switches off the weapons of every enemy mech within 200 studs for 3 seconds,** and works again after 25. Jammed mechs can still move, repair and use their own ability. It does nothing to squadmates. The distance is from middle to middle, plus what either mech sticks out past one of 120 studs, or two of the biggest could never reach each other. Scrap is picked up from farther away the same way (both Claude's choice).
+- **An EMP switches off the weapons of every enemy mech within 200 studs for 3 seconds,** and works again after 25. Jammed mechs can still move, repair and use their own ability. It does nothing to squadmates.
 - **A higher grade reaches further.** How often an ability works and how long an EMP lasts only change with the style.
 - **Like weapons, abilities only work in the arena and the practice arenas.** A part that broke off doesn't work until it is repaired.
 - Every number here, the key, and what a blink passes over are Claude's choices, to tune in playtests. The HUD says "Blink ready" or "Blink in 7 s", and a pilot hit by an EMP reads "Weapons jammed, 3 s" under the crosshair (Claude's choices too). What both look like when they go off is under [What a fight shows](#what-a-fight-shows).
@@ -1093,7 +1092,7 @@ A shield part soaks up damage for the whole mech until it breaks. After that, hi
 - **It needs its part.** A mech that lost its shield part has nothing to refill until a repair brings the part back. Repairs themselves never fill a shield.
 - **Second wind works under fire.** A broken shield with this passive comes back 10 seconds after it broke even while the mech keeps getting hit, once per match.
 - Damage to a shield counts toward the attacker's score.
-- The HUD shows how much the player's own shield can still take. Other mechs show a bubble in a fight while their shield holds.
+- The HUD shows how much the player's own shield can still take. Other mechs show a bubble in a fight while their shield holds. It is a deeper blue than the sky, and its bright edge has a dark line around it, so it shows in front of the sky and the ground alike (Claude's choice).
 
 ### What a fight shows
 
