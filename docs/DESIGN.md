@@ -558,7 +558,7 @@ The builder is free-form, with no body template. **Mechs are built from cubes on
 | Part type | What it does                                 | Examples                            |
 | --------- | -------------------------------------------- | ----------------------------------- |
 | Structure | Body and armor; adds HP and weight           | Cube, frame, ram plate              |
-| Movement | Moves the mech. Comes ready-made, so there is nothing to assemble | Leg, reverse-joint leg, quadruped leg, roller-skating leg, spider leg in two shapes, wheel, track, hover pad |
+| Movement | Moves the mech. Comes ready-made, so there is nothing to assemble | Leg, reverse-joint leg, quadruped leg, roller-skating leg, spider leg in two shapes, wheel, track, hover pad, rotor, wing |
 | Weapon    | Deals damage on purpose                      | Cannon, blade, fist, drone          |
 | Utility | Everything else | Thruster, hover stabilizer, shield, power core |
 
@@ -573,7 +573,7 @@ The builder is free-form, with no body template. **Mechs are built from cubes on
 **The three checks**
 
 1. **One piece:** every part is joined to the rest. No loose parts. A [drone](#combat-and-damage) floats beside the mech, but it still belongs to the side it was put on.
-2. **Movement:** at least one movement part, placed so it can reach the ground ([which sides each one goes on](#build-mode)). Hover pads count wherever they sit, because they float on air (Justin, 2026-12-21). Thrusters and stabilizers only support movement, so they don't count on their own.
+2. **Movement:** at least one movement part, placed so it can reach the ground ([which sides each one goes on](#build-mode)). Hover pads count wherever they sit, because they float on air (Justin, 2026-12-21), and so do rotors and wings (Claude's choice). Thrusters and stabilizers only support movement, so they don't count on their own.
 3. **Damage:** at least one weapon part. Ramming alone does not count.
 
 **Power is a measure, not a limit**
@@ -683,6 +683,8 @@ Justin asked on 2026-12-18 for a build mode that works like Robocraft's: pick a 
   | Legs, reverse-joint legs, skating legs, wheels, tracks | The underside of a block |
   | Quadruped legs, spider legs | The left, right, front or back of a block |
   | Hover pads | Any side. They always lie flat and blow at the ground |
+  | Rotors | The top of a block, always upright |
+  | Wings | The left or right of a block, mirrored on the left like other side parts |
 
   Robocraft's [tracks](https://robocraft.fandom.com/wiki/Tank_Tracks) went on the left and right of a block. Ours and our wheels hang from a mounting plate on their top, so they go underneath (Claude's choice). Turning a part that goes underneath, or a hover pad, spins it flat. Quadruped and spider legs always stand the same way up, but half a turn moves one down, so the mech stands higher on it. Turning Unwritten on a side does nothing, because its arm has to stay against the mech.
 
@@ -742,6 +744,8 @@ Movement parts come ready-made. A player snaps on a whole leg or wheel, and it a
 | Wheels | Fastest on flat ground | Slow on heaps and rough scrap |
 | Tracks | Toughest, carry the most, good at pushing and hard to push | Slowest, can't jump |
 | Hover pads | Fast, glide over rough ground, quick sideways moves | Fragile, drift, easy to knock around |
+| Rotors | Fly, hover in place, carry more than wings | Slower than wings, wide, only go on top |
+| Wings | Fly fast, climb and dive along the view | Lift less and break sooner than rotors, fly at half speed sideways and backward |
 
 **The seven movement types Justin wants**
 
@@ -812,7 +816,26 @@ A thruster pushes from the spot it is attached to, so an off-center one turns th
 - The game adds up all thruster pushes into one force and one turn on the mech's body. It doesn't simulate each part.
 - **Starting values:** one Junk-Grade thruster adds about 30 studs per second to the starter mech, and all thrusters together add at most 80. Spins stop at 8 radians per second, a little over one turn a second. Anything but hover pads keeps 15% of a spin, and a hover stabilizer keeps 25%.
 - **Jumps:** thrusters that push up throw the mech off the ground once each time the jump key is pressed. Lighter mechs jump higher, up to about 50 studs. Thrusters that push down do nothing.
-- **Flying:** as long as the jump key is held, the same thrusters keep lifting the mech, and the sink key makes them let go. Letting go drops it, and pressing again catches it. These details are Claude's choice, to tune in playtests: there is no fuel, any thruster that pushes up is enough, and the lift is its thrust divided by the mech's weight, up to 60 studs a second. One Junk-Grade thruster lifts the starter mech at close to 30. In the air a mech steers at its normal speed but drifts like one on hover pads. It never falls faster than 200 studs a second.
+- **Flying:** thrusters that push up let a mech fly. Justin chose on 2026-12-24 that a flyer holds its height, that one too heavy for what lifts it sinks, and that flying has a top. The rest is Claude's choice, to tune in playtests: there is no fuel, and the lift is what pushes the mech up, divided by its weight, up to 60 studs a second. Holding the jump key for a quarter of a second takes it off the ground, and pressing it in the air catches a falling mech. Holding it rises, letting go holds the height, and the sink key takes it down at 60 studs a second until it lands. With a lift under 20 the mech is too heavy to fly and sinks. It can fly up to 1,800 studs over the arena's floor, and its lift fades over the last 100. One Junk-Grade thruster lifts the starter mech at close to 30. In the air a mech steers at its normal speed but drifts like one on hover pads. It never falls faster than 200 studs a second.
+
+**Rotors and wings**
+
+Justin decided on 2026-12-24 that rotors and wings come into the game, as in Robocraft, and that they take the place of hover pads. He approved the look of the samples the same day. Hover pads are still in the game until a change of its own takes them out. How they work follows [the plan](https://claude.ai/artifact/MFJSJiaPQT7YvFzV8JKvVv) for how Robocraft does it; the rules and numbers below are Claude's choices, to tune in playtests. Their models come later, so each is a plain block for now.
+
+| Junk-Grade | Power | Health | Weight | Speed | Carries | Size (wide, high, deep) | Mounts at |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Rotor | 160 | 580 | 20 | 88 | 150 | 60, 20, 60 | The middle of its bottom |
+| Wing | 100 | 215 | 10 | 115 | 125 | 60, 10, 30 | The middle of its inner end |
+
+- **Higher grades grow as other movement parts do,** and have the styles in [the part roster](#part-roster).
+- **They lift as much as they carry.** A mech's lift is the thrust that pushes it up, plus 20 for each unit of weight that its rotors and wings carry, divided by its weight, up to 60. So a mech exactly as heavy as they carry just flies, and one half as heavy rises at 40 studs a second. The rest is as for thrusters that push up: hold jump to rise, it holds its height, sink takes it down, one too heavy sinks, and the dome's ceiling holds.
+- **Floating:** a mech on nothing but rotors and wings, also together with hover pads, floats 8 studs over the ground while it isn't flying, so it never drags. One too heavy for what they carry sits on the ground. The jump and sink keys don't change that gap. It has no jump, so the jump key takes it off at once, and after landing it floats at 8 studs again.
+- **With legs, wheels or tracks** the mech stands on those and takes off by holding jump. On the ground it moves at the speed of its slowest ground part: rotors and wings neither slow nor speed it up there, what they carry doesn't help the others, and they don't change how it steers, jumps or crouches.
+- **Air speed:** while it flies, a mech with rotors or wings moves at the speed of its slowest rotor or wing, with the same loss for too much weight. A mech that only flies on thrusters keeps its ground speed in the air.
+- **They don't grip the ground,** so floating mechs drift and spin freely like ones on hover pads.
+- **Wings fly where you look.** This counts for a mech whose wings lift at least half of what its rotors and wings lift together. While it flies and its pilot pushes forward, it also climbs or dives the way the camera looks: forward and up is up along the view. It never climbs faster than 60 studs a second or dives faster than 120, and it slows down rather than leaves the view. Sideways and backward it goes at half speed. With no direction held it brakes and hovers. Jump and sink still win when held, and diving into the ground just lands it.
+- **Losing them in a fight:** fewer rotors and wings carry less, so the mech sinks when what is left can't carry it.
+- Blades that a model marks `Fan` spin about the part's up line, slowly on the ground and fast in the air. Rotors blow dust off the ground as hover pads do, and both hum like them until they have sounds of their own.
 
 **Robocraft's keys**
 
@@ -820,14 +843,14 @@ Justin chose on 2026-12-21 to use Robocraft's keys exactly ([Robocraft's Manual 
 
 | Key | Computer | Gamepad | Phone | What it does |
 | --- | --- | --- | --- | --- |
-| Jump | Space | A | Roblox's own Jump button | Legs jump, quadruped legs hover after the jump, thrusters that push up lift the mech, and hover pads rise |
-| Sink | Shift | Left stick click | A Sink button, on a mech on nothing but hover pads or on legs without skates | Hover pads sink, flying thrusters let go, and legs crouch |
+| Jump | Space | A | Roblox's own Jump button | Legs jump, quadruped legs hover after the jump, thrusters that push up, rotors and wings lift the mech, and hover pads rise |
+| Sink | Shift | Left stick click | A Sink button, on a mech in the air, on nothing but hover pads or on legs without skates | Hover pads sink, a mech in the air goes down, and legs crouch |
 | Boost | Ctrl | Left trigger | The Boost button | The sprint meter, and thrusters that push along or spin the mech |
 
 - **Every leg jumps,** as Robocraft's mech legs do: plain legs about 20 studs, spider legs 15, skating legs 12, on top of the reverse-joint legs' 35 and quadruped legs' 18. Mixed with wheels or hover pads the jump gets lower, and tracks still stop it. A Spring now only matters to a mech without jumping legs. The heights are Claude's choice.
 - **Hover pads change height,** as Robocraft's hovers do: they start at 8 studs, as Justin chose, and rise or sink 20 studs a second between 2 and 40 studs over the ground. Above 25 studs the mech counts as off the ground, so flak bursts on it. These numbers are Claude's choice.
 - **Legs crouch,** as Robocraft's mech legs do: while a mech on nothing but legs holds the sink key, its body drops 35% of its height in 0.3 seconds and it walks at half speed, so less of it shows over cover. Its knees bend so the feet stay on the ground, every player sees it, and its legs stop colliding until it stands up. The numbers are Claude's choice, to tune in playtests.
-- The phone's Sink button takes the Skate button's place, since a mech that has it never has skating legs. A flyer on a phone sinks by letting go of Jump.
+- The phone's Sink button takes the Skate button's place, since a mech that has it never has skating legs. A flyer on a phone has it too, while it is in the air.
 
 **Mechs tip over**
 
@@ -852,7 +875,7 @@ How many of its lives a walker falls in at least once, against one enemy of its 
 Against two enemies it is 36% to 77%. A narrow tank falls in up to 2% of its lives and a car in none, even against two enemies. Against machine guns nothing falls.
 
 - The model is BattleTech, where [20 or more damage in one turn](https://lehi-innovation.github.io/boardgame-rules/rules/battletech/) can make a mech fall, and Armored Core 6, where [heavy weapons fill the stagger meter much faster than fast ones, and it drains after a few seconds without a hit](https://www.escapistmagazine.com/how-stagger-meter-work-armored-core-6/). All the numbers above are Claude's choice.
-- **Fast wheels lean out of hard turns,** as Robocraft's wheels are "prone to tipping over" at their high speeds. A mech that drives like a car, on nothing but wheels, leans away from the middle of a turn as hard as the turn pulls it sideways: a steady one leans about 25 degrees in its hardest turn at full speed and stays up with its outer wheels on the ground, and the most top-heavy one rolls over. Legs, tracks and hover pads don't. The amount is Claude's choice.
+- **Fast wheels lean out of hard turns,** as Robocraft's wheels are "prone to tipping over" at their high speeds. A mech that drives like a car, on nothing but wheels, leans away from the middle of a turn as hard as the turn pulls it sideways: a steady one leans about 25 degrees in its hardest turn at full speed and stays up with its outer wheels on the ground, and the most top-heavy one rolls over. Legs, tracks, hover pads, rotors and wings don't. The amount is Claude's choice.
 - **Past 45 degrees it falls onto its side,** along the ground that is there, also on a hill. Lying there it can't drive, turn, jump or boost, and nothing holds it up. Its guns still fire. Its legs stop stepping and hold their pose.
 - **After 3 seconds its pilot can get up** with the jump key: Space, the gamepad's A or Roblox's Jump button, or a tap on the GET UP button. It rights itself in a second. The prompt is the "Knocked over" frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e).
 - The pilot's own device moves its mech, so the server tells that device about each push. Bots tip on the server, and get up as soon as the 3 seconds are over.
@@ -947,6 +970,7 @@ Justin asked for animation on everything that moves on 2026-12-21, after Robocra
 - **A mech on nothing but wheels and tracks lies along the ground,** up to 35 degrees steep, so on a hill its wheels stay under it. Its solid blocks and its guns turn with it. Mechs on legs stay level. This is Claude's choice, after a playtest where a level car hung over a hill with its wheels 27 studs up.
 - **Wheels and tracks stand on the ground, each on its own.** The solid blocks of a mech ride 1 stud over the highest ground under it, so they never scrape and slow it down. The model of each wheel or track goes down from there to the ground below it, by up to 80% of its height, like on a suspension. One whose ground is further down hangs that far while the others stand. A track also tips up to 15 degrees further than the mech to lie along a slope. The body settles as far as the wheel that went down the least. In the air they go back up to the body. Dark shock struts, like those of a landing gear, hold it on the side toward the middle of the mech: one for a wheel and two for a track. They start at the underside of the body and go along when it settles or sways. A track's struts stand upright and at least 2 studs in from the front and the back of the body over it, so they never stick out of a body shorter than the track, also on rough ground. Each has three stages that slide out of one another as the wheel goes down, so none looks loose. The struts are Claude's choice.
 - **Hover pads move with the body,** as one piece with the blocks they hang on, whether the mech has only pads or legs, wheels and tracks too. Justin named parts that move apart from the rest of the mech on 2026-12-24. They never dip into the ground.
+- **Rotors and wings ride as hover pads do:** they move with the body, and a mech on nothing but them and hover pads bobs and banks.
 - **Hover pads spin their fans.** Pieces marked `Fan` spin about the pad's up line, 12 radians a second while the mech stands and faster as it goes.
 - **Hover pads blow dust away.** Justin asked on 2026-12-22 for "vfx showing the dust being blown away", like the dust that legs kick up. Puffs start on the ground just outside each pad, where the air under a [helicopter](https://ntrs.nasa.gov/citations/20190001362) is fastest too, and shoot out along the ground in every direction. They have the color of the ground under them, mixed with the dust of a step and a quarter paler, so they show against it, and over water they are spray. Justin saw three strengths and asked for lighter dust than the middle one, so the puffs stay thin and never hide what is behind them. The rest is Claude's choice: the dust is full up to 8 studs over the ground and gets less until it stops at 40 studs. A mech that floats on the spot blows half as much as one that moves. Each mech makes at most 55 puffs a second, or 24 on phones and from 400 studs away, and none from 800 studs. A cloaked mech leaves none for other players.
 - Only the models move, never the camera or the blocks that take hits.
@@ -1218,7 +1242,7 @@ Claude's choices: the button's place, the amounts the panel can give at once (10
 - **Levels are the main path.** Fixed unlocks let players plan a build. Boxes are a bonus on top.
 - **The first match always reaches level 2, and level 2 gives a machine gun.** Justin chose this on 2026-12-23 as part of [the plan for a new player's first hour](#the-first-hour). A first match that would pay less than the 200 XP it takes is topped up to 200, also without damage dealt. It still pays no Scrap then. Level 3 gives the two wheels that level 2 gave before.
 - **A new level says what it gave.** Back in the hangar, a small alert in the top right corner names the level and its part, with a picture (Claude's choice). The results card only has room to count levels.
-- **XP for each level** (starting values): level 2 takes 200 XP, about one decent fight, and each level after that takes 50 more than the one before. There are 41 levels so far, about 235 decent fights in all. Together they give every kind of Junk-Grade part, and higher grades join the end of the list once those parts exist.
+- **XP for each level** (starting values): level 2 takes 200 XP, about one decent fight, and each level after that takes 50 more than the one before. There are 43 levels so far, about 257 decent fights in all. Together they give every kind of Junk-Grade part, and higher grades join the end of the list once those parts exist.
 - **Rarity:** every part has one of 12 grades. See [Part grades](#part-grades).
 - **Duplicates are kept,** because builds need every copy. Players can sell spares for Scrap.
 - **Basic parts are cheap.** Body blocks are free, and low-grade structure parts cost very little Scrap.
@@ -1358,6 +1382,14 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 | Hover pads | Racer | 20% faster | 30% less health | Flat and swept, vents at the back | Turbo Fan (Street), Storm Fan (Siege), Hurricane Pad (Cataclysm) |
 | Hover pads | Lifter | Carries 40% more | 20% slower | Two stacked fans | Downwash (Riot), Lift Fan (Military), Ascension (God) |
 | Hover pads | Glider | Drifts about half as much | 10% slower | Steering fins around the rim | Shop Fan (Salvage), Cyclone Pad (Colossus), Dead Sky (Extinction) |
+| Rotors | Rotor | Nothing special | Nothing | One ring of blades on a mast | Weed Whacker (Junk), Battle Standard (Warlord), Amber Gyre (Extinction) |
+| Rotors | Racer | 20% faster | 30% less health | Swept, narrow blades | Box Fan (Salvage), Atlas Rotor (Colossus), Cyclone Blades (Cataclysm) |
+| Rotors | Lifter | Carries 40% more | 20% slower | Two stacked rings of blades | Crowd Chopper (Riot), Sky Crane (Siege), Widowmaker (Forbidden) |
+| Rotors | Armored | 30% more health | 20% slower | A guard ring around the blades | Whirlybird (Street), Airlift (Military), Halo of Dawn (God) |
+| Wings | Wing | Nothing special | Nothing | A plain straight wing | Car Door (Junk), Stone Condor (Colossus), Cinder Wing (Extinction) |
+| Wings | Swift | 20% faster | 30% less health | A thin wing swept back | Riot Kite (Riot), Strike Wing (Military), Glory Wing (God) |
+| Wings | Lifter | Carries 40% more | 20% slower | A double deck | Cardboard Glider (Street), Siege Glider (Siege), Last Siren (Cataclysm) |
+| Wings | Sturdy | 50% more health | 20% slower | A thick, armored leading edge | Ironing Board (Salvage), Night Talon (Warlord), Impossible Angle (Forbidden) |
 
 **Weapons**
 

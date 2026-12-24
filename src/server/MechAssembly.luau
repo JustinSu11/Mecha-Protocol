@@ -55,6 +55,8 @@ function MechAssembly.setStats(mech: Model, stats: MechStats.Stats)
 	mech:SetAttribute("Spin", stats.spin)
 	mech:SetAttribute("Jump", stats.jump)
 	mech:SetAttribute("Fly", stats.fly)
+	mech:SetAttribute("AirSpeed", stats.airSpeed)
+	mech:SetAttribute("Glides", stats.glides)
 	mech:SetAttribute("Float", stats.float)
 	local skate = stats.skate
 	mech:SetAttribute("SkateSpeed", if skate then skate.speed else 0)

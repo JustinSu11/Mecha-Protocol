@@ -187,11 +187,14 @@ end
 
 -- Whether a part can sit on side number `face` of another. Arms only go on the left and the right, like shoulders.
 -- Movement parts only go where they can stand on the ground, as in Robocraft (Justin, 2026-12-24): those that join with
--- their top go underneath, and those that join with their side go around the mech. Hover pads go anywhere.
+-- their top go underneath, and those that join with their side go around the mech. Hover pads go anywhere. Rotors only
+-- go on top, and wings only on the left and the right.
 local function sits(part: Parts.Part, face: number): boolean
 	local side = BuildRules.FACES[face]
 	if isArm(part) then
 		return side == "Left" or side == "Right"
+	elseif part.lifts then
+		return if part.mount == "Bottom" then side == "Top" else side == "Left" or side == "Right"
 	elseif part.kind == "Movement" and not part.hover then
 		return if part.mount == "Top" then side == "Bottom" else side ~= "Top" and side ~= "Bottom"
 	end
@@ -202,9 +205,10 @@ function MechLayout.goesOn(id: string, face: number): boolean
 	return sits(partOf(id), face)
 end
 
--- The same with `old` for mechs from before 2026-12-24, when movement parts went on any side.
+-- The same with `old` for mechs from before 2026-12-24, when movement parts went on any side. There were no rotors or
+-- wings then.
 local function allows(part: Parts.Part, face: number, old: boolean?): boolean
-	return sits(part, face) or (old == true and part.kind == "Movement")
+	return sits(part, face) or (old == true and part.kind == "Movement" and not part.lifts)
 end
 
 -- How many quarter turns a part gets when the player turned it `turns` times. A leg on the side of a mech stands upright,
@@ -212,7 +216,7 @@ end
 -- saved before 2026-12-24 can have those, see `stand`.
 function MechLayout.turned(id: string, face: number, turns: number): number
 	local part = partOf(id)
-	local isTilted = part.kind == "Movement" and part.mount ~= "Top" and not part.hover and turns % 2 == 1
+	local isTilted = part.kind == "Movement" and part.mount == "Left" and not part.hover and turns % 2 == 1
 	return if isTilted and sits(part, face) then 0 else turns
 end
 
@@ -243,10 +247,10 @@ local function spotOn(
 		-- On the left, half a turn makes its front the front of the mech. Its model stands upright there, see
 		-- `Barrel.roll`.
 		spins = if out.x < 0 then 2 else 0
-	elseif part.kind == "Movement" and not old and sits(part, face) then
+	elseif part.kind == "Movement" and (part.lifts or not old) and sits(part, face) then
 		if from.y ~= 0 or out.y ~= 0 then
 			to, around = from, FACES.Bottom
-		elseif part.hover or spins % 2 == 0 then
+		elseif part.hover or part.lifts or spins % 2 == 0 then
 			-- Half a turn used to hang it upside down from its cell. It stands up in those same cells instead, so a mech
 			-- that stood on such legs still does.
 			sinks = spins % 4 == 2
@@ -1006,13 +1010,19 @@ function MechLayout.overlaps(build: BuildRules.Build, spots: { Spot }, id: strin
 	return false
 end
 
--- Whether a movement part stands on the ground, which is as low as the lowest part. A hover pad anywhere counts.
+-- Whether a movement part holds the mech up without standing on the ground: a hover pad, a rotor or a wing.
+local function floats(part: Parts.Part): boolean
+	return part.hover == true or part.lifts == true
+end
+
+-- Whether a movement part stands on the ground, which is as low as the lowest part. A hover pad, a rotor or a wing
+-- anywhere counts.
 function MechLayout.grounded(build: BuildRules.Build, spots: { Spot }): boolean
 	local low = MechLayout.bounds(build, spots)
 	for index, placed in build do
 		local part = partOf(placed.id)
-		-- Hover pads float on air, so like Robocraft's hovers they count wherever they sit.
-		if Parts.jobs[placed.id] == "HoverPad" then
+		-- Like Robocraft's hovers and fliers, they count wherever they sit.
+		if floats(part) then
 			return true
 		end
 		if part.kind == "Movement" and reach(part, spots[index]).y <= low.y + 0.01 then
@@ -1026,13 +1036,13 @@ end
 local HANGS = 2
 
 -- How far the highest leg, wheel or track hangs above the ground, or nothing if all of them stand on it. The shorter
--- legs of a mixed set hang in the air. Hover pads never touch the ground, so they don't count.
+-- legs of a mixed set hang in the air. Hover pads, rotors and wings never touch the ground, so they don't count.
 function MechLayout.hanging(build: BuildRules.Build, spots: { Spot }): number?
 	local low = MechLayout.bounds(build, spots)
 	local most = 0
 	for index, placed in build do
 		local part = partOf(placed.id)
-		if part.kind == "Movement" and Parts.jobs[placed.id] ~= "HoverPad" then
+		if part.kind == "Movement" and not floats(part) then
 			most = math.max(most, reach(part, spots[index]).y - low.y)
 		end
 	end

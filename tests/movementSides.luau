@@ -30,7 +30,11 @@ local STANDS: { [string]: { number } } = {
 	SpiderLeg = { LEFT, RIGHT, FRONT, BACK },
 	ArchSpiderLeg = { LEFT, RIGHT, FRONT, BACK },
 	HoverPad = { TOP, UNDER, LEFT, RIGHT, FRONT, BACK },
+	Rotor = { TOP },
+	Wing = { LEFT, RIGHT },
 }
+-- What a side that a part can't go on says.
+local SAYS: { [string]: string } = { Rotor = "only go on top", Wing = "only go on the left or right" }
 
 -- One frame, which fills cells -1 and 0 up and across and 0 and 1 back, so its sides are 10 studs from its middle.
 local core: BuildRules.Build = { { id = "JunkFrame", cell = cell(-1, -1, 0), face = 1 } }
@@ -61,7 +65,8 @@ for id, part in Parts.list do
 			local where = `{id} on side {at.face}, turned {turns} times`
 			local step = BuildEdit.plan(core, coreSpots, id, at, turns, false, plenty)[1]
 			if not table.find(sides, at.face) then
-				assert(step.blocked and string.find(step.blocked, "reach the ground"), `{where}: {step.blocked}`)
+				local says = SAYS[Parts.jobs[id]] or "reach the ground"
+				assert(step.blocked and string.find(step.blocked, says), `{where}: {step.blocked}`)
 				continue
 			end
 			assert(not step.blocked, `{where} is refused: {step.blocked}`)
@@ -232,7 +237,8 @@ local function roll(most: number): number
 end
 local MOVERS: { string } = {}
 for id, part in Parts.list do
-	if part.kind == "Movement" and part.grade == 1 then
+	-- Without rotors and wings, which no mech saved before they came can have. tests/rotorsWings.luau has their sides.
+	if part.kind == "Movement" and part.grade == 1 and not part.lifts then
 		table.insert(MOVERS, id)
 	end
 end

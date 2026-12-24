@@ -73,6 +73,12 @@ local function shareDealt(mech: Model, motion: Motion): number
 	local share = if MechHealth.hasPassive(mech, "Crush") then Passives.CRUSH_SHARE else 1
 	local own = mech:GetAttribute(if MechDrive.isSkating(mech) then "SkateSpeed" else "Speed")
 	if typeof(own) == "number" and MechHealth.hasPassive(mech, "Ramjet") then
+		local air = mech:GetAttribute("AirSpeed")
+		local root = mech.PrimaryPart
+		-- Off the ground, its rotors or wings are what carry it.
+		if typeof(air) == "number" and air > 0 and root and not MechDrive.grounded(mech, root) then
+			own = air
+		end
 		local velocity = motion.velocity
 		share *= Passives.ramjet(Vector3.new(velocity.X, 0, velocity.Z).Magnitude, own)
 	end

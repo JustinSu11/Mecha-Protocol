@@ -98,6 +98,8 @@ export type Part = {
 	shares: boolean?,
 	-- Hover pads only: how well a mech on these holds its course, where 1 is as well as on legs.
 	hold: number?,
+	-- Rotors and wings only: lifts as much weight as it carries, so the mech flies.
+	lifts: boolean?,
 	-- Shaped chassis pieces only, like Robocraft's: which shape it has. Only its mount and its snaps hold other parts.
 	shape: Shape?,
 	-- The share of a spin that is left with this part on. Only one counts.
@@ -517,6 +519,37 @@ local list: { [string]: Part } = {
 		hover = true,
 		hold = 0.4,
 		mount = "Top",
+		snaps = {},
+	},
+	-- Rotors and wings, as in Robocraft. Justin decided on 2026-12-24 that they come in. The numbers are Claude's choice.
+	JunkRotor = {
+		name = "Weed Whacker",
+		kind = "Movement",
+		grade = 1,
+		power = 160,
+		health = 580,
+		weight = 20,
+		size = { 60, 20, 60 },
+		speed = 88,
+		carry = 150,
+		lifts = true,
+		hold = 0.4,
+		mount = "Bottom",
+		snaps = {},
+	},
+	JunkWing = {
+		name = "Car Door",
+		kind = "Movement",
+		grade = 1,
+		power = 100,
+		health = 215,
+		weight = 10,
+		size = { 60, 10, 30 },
+		speed = 115,
+		carry = 125,
+		lifts = true,
+		hold = 0.4,
+		mount = "Left",
 		snaps = {},
 	},
 	JunkCannon = {

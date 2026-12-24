@@ -1,12 +1,25 @@
 --!strict
 -- The named sets of docs/references/effects/sets.md: every part of grades 7 to 12 is in exactly one of 30 sets, five in each
--- grade and seven parts in each, less the parts that left the game, and a set has a way to move and a weapon.
+-- grade and seven parts in each, less the parts that left the game, plus the rotor or wing that joined six of them on
+-- 2026-12-24, and a set has a way to move and a weapon.
 local fs = require("@lune/fs")
 
 local Parts = require("../src/shared/Parts")
 local Sets = require("../src/shared/Sets")
 
-local MOVES = { "Leg", "ReverseLeg", "QuadLeg", "SpiderLeg", "ArchSpiderLeg", "SkateLeg", "Wheel", "Track", "HoverPad" }
+local MOVES = {
+	"Leg",
+	"ReverseLeg",
+	"QuadLeg",
+	"SpiderLeg",
+	"ArchSpiderLeg",
+	"SkateLeg",
+	"Wheel",
+	"Track",
+	"HoverPad",
+	"Rotor",
+	"Wing",
+}
 -- stylua: ignore
 local WEAPONS = {
 	"Cannon", "MachineGun", "Railgun", "Scattergun", "Launcher", "Mortar", "Flak", "Missile", "Seeker", "Drone", "RepairBeam",
@@ -22,6 +35,10 @@ local LOST: { [string]: number } = {
 	Pilgrim = 1, Nightmare = 1, ["World's End"] = 1, ["Zero Hour"] = 1, ["Forbidden Knowledge"] = 2, ["Event Horizon"] = 2,
 }
 
+-- The sets that rotors and wings joined, as Justin's request for them put it.
+local ROTORS = { "Red Banner", "Titan", "Hurricane", "Fossil", "Sunrise", "Nightmare" }
+local WINGS = { "Night Raid", "Living Mountain", "Doomsday", "Ashfall", "Seraph", "Forbidden Knowledge" }
+
 local perGrade: { [number]: number } = {}
 local names: { [string]: boolean } = {}
 local rows: { [string]: string } = {}
@@ -35,7 +52,10 @@ for _, set in Sets.list do
 	assert(not names[set.name], `Two sets are called {set.name}`)
 	names[set.name] = true
 	perGrade[set.grade] = (perGrade[set.grade] or 0) + 1
-	local parts = 7 - (LOST[set.name] or 0)
+	local rotor, wing = table.find(ROTORS, set.name) ~= nil, table.find(WINGS, set.name) ~= nil
+	assert((table.find(set.kinds, "Rotor") ~= nil) == rotor, `{set.name} and rotors`)
+	assert((table.find(set.kinds, "Wing") ~= nil) == wing, `{set.name} and wings`)
+	local parts = 7 - (LOST[set.name] or 0) + (if rotor or wing then 1 else 0)
 	assert(#set.kinds == parts, `{set.name} doesn't have {parts} parts`)
 	local moves, weapons = 0, 0
 	for _, kind in set.kinds do
@@ -69,5 +89,5 @@ for id, part in Parts.list do
 		)
 	end
 end
-assert(count == 168)
-print("ok: 168 parts in 30 named sets, each with a way to move and a weapon")
+assert(count == 180)
+print("ok: 180 parts in 30 named sets, each with a way to move and a weapon")

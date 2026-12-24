@@ -131,6 +131,7 @@ local function pilot(speed: number, hold: number?, push: number?)
 		Heft = 1,
 		Height = 15,
 		HoverGap = 0,
+		AirSpeed = 0,
 		FeetLow = Vector3.new(-10, -15, -10),
 		FeetHigh = Vector3.new(10, 0, 10),
 	}
@@ -318,6 +319,16 @@ for _ = 1, 30 do
 	crawler.drive(110, 1, -50)
 end
 assert(crawler.x() - from < 500, `A stuck cheater got {crawler.x() - from} studs in a minute`)
+-- A mech on wings goes 115 studs a second in the air while its legs only walk at 60 (Justin, 2026-12-24: rotors and
+-- wings come in). The server lets it, and puts back one that goes that fast with nothing that flies.
+local winged = pilot(60)
+winged.attributes.AirSpeed = 115
+winged.drive(115, 5)
+assert(winged.putBack == 0, `Flying at 115 studs a second: put back {winged.putBack} times`)
+local walker = pilot(60)
+walker.drive(115, 5)
+assert(walker.putBack > 0, "A walker at 115 studs a second wasn't put back")
+
 print(
 	`ok: lost wheels, pads and thrusters, the air, shoves and slides; cheats get {math.round(ground)} studs, {math.round(
 		air

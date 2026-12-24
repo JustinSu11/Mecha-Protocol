@@ -295,6 +295,11 @@ local function blocked(
 		if part.kind ~= "Movement" then
 			return "Arms go on the left or right side of a mech"
 		end
+		if part.lifts then
+			return if part.mount == "Bottom"
+				then "Rotors only go on top of a block"
+				else "Wings only go on the left or right side of a block"
+		end
 		return `It has to reach the ground. Put it {if part.mount == "Top" then "under" else "on the side of"} a block`
 	end
 	local spot, cells = MechLayout.gridSpot(id, at.cell, at.face, turn)

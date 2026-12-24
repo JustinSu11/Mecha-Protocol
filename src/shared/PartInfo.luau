@@ -93,6 +93,12 @@ function PartInfo.lines(id: string): { string }
 	if part.hover then
 		table.insert(lines, "Glides over the ground, so the mech drifts and spins freely")
 	end
+	if part.lifts and part.carry then
+		table.insert(lines, `Lifts {show(part.carry)} weight. Hold jump to fly, at {show(part.speed or 0)} speed`)
+		if Parts.jobs[id] == "Wing" then
+			table.insert(lines, "Flies where you look, if wings do half the lifting or more")
+		end
+	end
 	local ability = part.ability
 	if ability then
 		table.insert(

@@ -37,11 +37,16 @@ local SHOVE_REACH = 40
 
 local watched: { [Model]: Watch } = {}
 
--- How fast a mech's own parts take it, flat: its movement parts, and what its thrusters add.
+-- How fast a mech's own parts take it, flat: its movement parts, on the ground or flying, and what its thrusters add.
 local function speeds(mech: Model): (number, number)
 	local walk, skate, push = mech:GetAttribute("Speed"), mech:GetAttribute("SkateSpeed"), mech:GetAttribute("Push")
-	-- A mech that stops skating keeps rolling for a moment, so the faster of the two always counts.
-	local top = math.max(if typeof(walk) == "number" then walk else 0, if typeof(skate) == "number" then skate else 0)
+	local air = mech:GetAttribute("AirSpeed")
+	-- A mech that stops skating or lands keeps going for a moment, so the fastest always counts.
+	local top = math.max(
+		if typeof(walk) == "number" then walk else 0,
+		if typeof(skate) == "number" then skate else 0,
+		if typeof(air) == "number" then air else 0
+	)
 	-- Pilots can fire their thrusters at any time.
 	return top, if typeof(push) == "Vector3" then push.Magnitude else 0
 end

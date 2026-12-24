@@ -196,10 +196,10 @@ local function pilot(mech: Model)
 		return Enum.ContextActionResult.Sink
 	end, false, Enum.KeyCode.Space, Enum.KeyCode.ButtonA)
 	-- A mech on nothing but hover pads, on legs without skates or in the air gets a Sink button on a touch screen, in the
-	-- Skate button's place.
+	-- Skate button's place. One on rotors or wings can't sink while it floats, so it only has it in the air.
 	local function arrangeSink()
 		local gap, skate = mech:GetAttribute("HoverGap"), mech:GetAttribute("SkateSpeed")
-		local floats = typeof(gap) == "number" and gap > 0
+		local floats = typeof(gap) == "number" and gap > 0 and mech:GetAttribute("AirSpeed") == 0
 		local skates = typeof(skate) == "number" and skate > 0
 		local kneels = mech:GetAttribute("CanCrouch") == true and not skates
 		local flies = MechDrive.isFlying(mech)
@@ -314,10 +314,13 @@ local function pilot(mech: Model)
 		local direction = if humanoid then humanoid.MoveDirection else Vector3.zero
 		local usesMouse = UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
 		local camera = workspace.CurrentCamera
+		-- Where it looks, with the height, which wings fly along.
+		local looking: Vector3? = nil
 		if camera and (hasPointed or not usesMouse) then
 			-- The crosshair is in the middle and the camera right behind the mech. So the view itself is the way to the
 			-- target, also when the crosshair is on the ground or a wall close to the mech.
 			local look = camera.CFrame.LookVector
+			looking = look
 			local flat = Vector3.new(look.X, 0, look.Z)
 			if flat.Magnitude > 0.01 then
 				aimed = flat.Unit
@@ -331,7 +334,7 @@ local function pilot(mech: Model)
 		local sprinting = Boost.step(meter, seconds, boosting, direction.Magnitude > 0.1)
 		-- Only this device reads it, for the HUD.
 		mech:SetAttribute("BoostLeft", meter.left)
-		MechDrive.step(mech, direction, seconds, boosting, aimed, sprinting, jumping, sinking)
+		MechDrive.step(mech, direction, seconds, boosting, aimed, sprinting, jumping, sinking, looking)
 		-- It can take off, land or lose its thrusters without a key.
 		tellThrust()
 		arrangeSink()

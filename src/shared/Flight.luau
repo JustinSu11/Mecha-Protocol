@@ -1,5 +1,5 @@
 --!strict
--- How thrusters that push up carry a mech, and how fast it may fall. Justin chose on 2026-12-24 that a flyer holds its
+-- How thrusters that push up, rotors and wings carry a mech, and how fast it may fall. Justin chose on 2026-12-24 that a flyer holds its
 -- height, that one too heavy for what lifts it sinks, and that flying has a top. The numbers are Claude's choice, to
 -- tune in playtests.
 local Flight = {}
@@ -40,6 +40,12 @@ function Flight.aim(lift: number, up: boolean, down: boolean, room: number): num
 		return math.max(room, -Flight.SINK)
 	end
 	return if up then lift * math.min(room / FADE, 1) else 0
+end
+
+-- How fast a mech on wings climbs, or dives if negative, when the way its pilot looks takes it at `climb`. `room` is as
+-- for `aim`.
+function Flight.glide(climb: number, room: number): number
+	return math.clamp(climb, -2 * Flight.SINK, Flight.MAX_RISE * math.clamp(room / FADE, 0, 1))
 end
 
 -- `speed` is how fast the mech rises now and `aim` how fast it should, or -MAX_FALL while nothing carries it.

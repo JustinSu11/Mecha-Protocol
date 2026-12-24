@@ -173,6 +173,24 @@ local list: { [string]: Set } = {
 			},
 		},
 	},
+	Rotor = {
+		order = "ABDCDCABBADC",
+		styles = {
+			{ name = "Rotor" },
+			{ name = "Racer", gains = "20% faster", pays = "30% less health", times = { speed = 1.2, health = 0.7 } },
+			{ name = "Lifter", gains = "Carries 40% more", pays = "20% slower", times = { carry = 1.4, speed = 0.8 } },
+			{ name = "Armored", gains = "30% more health", pays = "20% slower", times = { health = 1.3, speed = 0.8 } },
+		},
+	},
+	Wing = {
+		order = "ADCBBCDACABD",
+		styles = {
+			{ name = "Wing" },
+			{ name = "Swift", gains = "20% faster", pays = "30% less health", times = { speed = 1.2, health = 0.7 } },
+			{ name = "Lifter", gains = "Carries 40% more", pays = "20% slower", times = { carry = 1.4, speed = 0.8 } },
+			{ name = "Sturdy", gains = "50% more health", pays = "20% slower", times = { health = 1.5, speed = 0.8 } },
+		},
+	},
 	Cannon = {
 		order = "ACDBBDCAABCD",
 		styles = {

@@ -107,6 +107,7 @@ local function mechWith(jump: number, float: number)
 	local stats: { [string]: any } = {
 		Height = HEIGHT,
 		HoverGap = 0,
+		AirSpeed = 0,
 		FeetLow = Vector3.new(-10, -HEIGHT, -10),
 		FeetHigh = Vector3.new(10, 0, 10),
 		BodyLow = Vector3.new(-10, -HEIGHT / 2, -10),
@@ -879,3 +880,147 @@ assert(MechDrive.tipWait(bot) == nil, "A bot gets up by itself once the wait is 
 assert(math.abs(botMove.VectorVelocity.Z + 60) < 1e-3, "It walks on toward the enemy, not backward as if it were stuck")
 
 print("ok: bots that get up, skating, jumps, hovering on legs and pads, landing and boosting")
+
+-- Rotors and wings (Justin, 2026-12-24). A mech on nothing but them floats 8 studs up, like on hover pads.
+local function flyer(air: number, lift: number, glides: boolean?)
+	local mech, root, move, stats = mechWith(0, 0)
+	stats.AirSpeed, stats.Speed, stats.Fly = air, air, lift
+	stats.Glides, stats.HoverGap = glides == true, 8
+	return mech, root, move, stats
+end
+-- Runs it for `seconds` with keys held, moving along the ground too. It can't go under the ground.
+local function pilotFor(mech, root, move, seconds: number, way: Vector3, jump: boolean, sink: boolean, look: Vector3?)
+	for _ = 1, math.round(seconds / FRAME) do
+		MechDrive.step(mech, way, FRAME, false, nil, nil, jump, sink, look)
+		for _ = 1, math.round(FRAME / TICK) do
+			local fallen = root.AssemblyLinearVelocity.Y - GRAVITY * TICK
+			local most = move.MaxAxesForce.Y / root.AssemblyMass * TICK
+			local speed = fallen + math.clamp(move.VectorVelocity.Y - fallen, -most, most)
+			local at = root.Position + Vector3.new(0, speed * TICK, 0)
+			if at.Y < HEIGHT and speed < 0 then
+				at, speed = Vector3.new(at.X, HEIGHT, at.Z), 0
+			end
+			root.AssemblyLinearVelocity = Vector3.new(0, speed, 0)
+			root.Position = at
+			root.CFrame = CFrame.new(at)
+		end
+	end
+end
+-- How far its lowest point is over the ground.
+local function over(root): number
+	return root.Position.Y - HEIGHT
+end
+local still = Vector3.zero
+local function looking(degrees: number): Vector3
+	return Vector3.new(0, math.sin(math.rad(degrees)), -math.cos(math.rad(degrees)))
+end
+local function isGoing(move, x: number, y: number, z: number): boolean
+	return (move.VectorVelocity - Vector3.new(x, y, z)).Magnitude < 0.05
+end
+
+local rotor, rotorRoot, rotorMove = flyer(88, 40)
+pilotFor(rotor, rotorRoot, rotorMove, 2, still, false, false)
+assert(math.abs(over(rotorRoot) - 9) < 0.5, `It floats {over(rotorRoot)} studs up, not 8 plus the usual 1`)
+assert(not MechDrive.isFlying(rotor), "A floating mech isn't flying")
+-- It takes off at once, and the key doesn't change the gap.
+pilotFor(rotor, rotorRoot, rotorMove, FRAME, still, true, false)
+assert(MechDrive.isFlying(rotor), "A mech without a jump takes off without a wait")
+assert(MechDrive.hoverGap(rotor) == 8, "The jump key doesn't change the gap")
+pilotFor(rotor, rotorRoot, rotorMove, 2, still, true, false)
+local high = over(rotorRoot)
+assert(high > 60 and high < 100, `It rose {high} studs in 2 seconds at 40 a second`)
+pilotFor(rotor, rotorRoot, rotorMove, 1, still, false, false)
+high = over(rotorRoot)
+pilotFor(rotor, rotorRoot, rotorMove, 2, still, false, false)
+assert(MechDrive.isFlying(rotor) and math.abs(over(rotorRoot) - high) < 0.5, "It holds its height")
+-- Without wings it keeps level however its pilot looks.
+pilotFor(rotor, rotorRoot, rotorMove, FRAME, looking(0), false, false, looking(45))
+assert(isGoing(rotorMove, 0, 0, -88), `It flew at {rotorMove.VectorVelocity}, not level at 88`)
+pilotFor(rotor, rotorRoot, rotorMove, 4, still, false, true)
+assert(not MechDrive.isFlying(rotor) and math.abs(over(rotorRoot) - 9) < 0.5, "It lands and floats at 8 again")
+assert(MechDrive.hoverGap(rotor) == 8, "The sink key doesn't change the gap")
+
+-- Legs with a rotor stand on the ground. A tap only jumps, and holding the key takes off.
+local hybrid, hybridRoot, hybridMove, hybridStats = mechWith(math.sqrt(2 * GRAVITY * 20), 0)
+hybridStats.AirSpeed, hybridStats.Fly = 115, 40
+pilotFor(hybrid, hybridRoot, hybridMove, 0.1, still, true, false)
+assert(not MechDrive.isFlying(hybrid), "A short press is only a jump")
+pilotFor(hybrid, hybridRoot, hybridMove, 3, still, false, false)
+assert(not MechDrive.isFlying(hybrid) and math.abs(over(hybridRoot) - 1) < 0.5, "It stands on its legs again")
+local ahead = Vector3.new(0, 0, -1)
+pilotFor(hybrid, hybridRoot, hybridMove, FRAME, ahead, false, false)
+assert(isGoing(hybridMove, 0, hybridMove.VectorVelocity.Y, -60), "On the ground it walks at its legs' speed")
+pilotFor(hybrid, hybridRoot, hybridMove, 2, still, true, false)
+assert(MechDrive.isFlying(hybrid) and over(hybridRoot) > 50, "Holding jump takes off with the rotor")
+pilotFor(hybrid, hybridRoot, hybridMove, FRAME, ahead, false, false)
+assert(isGoing(hybridMove, 0, 0, -115), `In the air it went at {hybridMove.VectorVelocity}, not 115`)
+-- A mech that only flies on thrusters keeps its ground speed in the air.
+local rocket, rocketRoot, rocketMove, rocketStats = mechWith(50, 0)
+rocketStats.Fly = 40
+pilotFor(rocket, rocketRoot, rocketMove, 2, still, true, false)
+pilotFor(rocket, rocketRoot, rocketMove, FRAME, ahead, false, false)
+assert(MechDrive.isFlying(rocket) and isGoing(rocketMove, 0, 0, -60), "A thruster flyer keeps its ground speed")
+-- Wheels with a rotor drive like a car on the ground, but go any way in the air.
+local car, carRoot, carMove, carStats = mechWith(0, 0)
+carStats.Steer, carStats.AirSpeed, carStats.Fly = "car", 88, 40
+pilotFor(car, carRoot, carMove, 2, still, true, false)
+pilotFor(car, carRoot, carMove, FRAME, Vector3.new(1, 0, 0), false, false)
+assert(isGoing(carMove, 88, 0, 0), "In the air nothing grips, so it goes sideways")
+
+-- Wings fly where their pilot looks.
+local wing, wingRoot, wingMove = flyer(115, 40, true)
+local function cruise(way: Vector3, look: Vector3, jump: boolean?, sink: boolean?)
+	pilotFor(wing, wingRoot, wingMove, FRAME, way, jump == true, sink == true, look)
+end
+pilotFor(wing, wingRoot, wingMove, 3, still, true, false, looking(0))
+local start = over(wingRoot)
+-- Forward and 30 degrees up: along the view at full speed.
+cruise(ahead, looking(30))
+local across = math.cos(math.rad(30)) * 115
+assert(isGoing(wingMove, 0, 57.5, -across), `Looking 30 degrees up it went at {wingMove.VectorVelocity}`)
+pilotFor(wing, wingRoot, wingMove, 1, ahead, false, false, looking(30))
+assert(over(wingRoot) > start + 45, "It climbs along the view")
+-- Steeper, it would climb faster than 60, so it slows down along the view.
+cruise(ahead, looking(60))
+assert(isGoing(wingMove, 0, 60, -60 / math.tan(math.rad(60))), `Looking 60 up: {wingMove.VectorVelocity}`)
+cruise(ahead, looking(-30))
+assert(isGoing(wingMove, 0, -57.5, -across), `Looking 30 degrees down it went at {wingMove.VectorVelocity}`)
+cruise(ahead, looking(-80))
+assert(math.abs(wingMove.VectorVelocity.Y + 115 * math.sin(math.rad(80))) < 0.05, "A dive under 120 is along the view")
+-- A faster wing would dive faster than 120 studs a second there, so it slows down along the view.
+local fast, fastRoot, fastMove = flyer(138, 40, true)
+pilotFor(fast, fastRoot, fastMove, 3, still, true, false)
+pilotFor(fast, fastRoot, fastMove, FRAME, ahead, false, false, looking(-80))
+assert(math.abs(fastMove.VectorVelocity.Y + 120) < 0.05, `A steep dive went at {fastMove.VectorVelocity}`)
+-- No direction: it brakes and hovers, wherever the pilot looks.
+cruise(still, looking(45))
+assert(isGoing(wingMove, 0, 0, 0), `With no direction held it went at {wingMove.VectorVelocity}`)
+assert(wingMove.MaxAxesForce.X > 0, "It brakes in the air")
+cruise(Vector3.new(1, 0, 0), looking(45))
+assert(isGoing(wingMove, 57.5, 0, 0), `Sideways it went at {wingMove.VectorVelocity}, not half speed`)
+cruise(-ahead, looking(45))
+assert(isGoing(wingMove, 0, 0, 57.5), `Backward it went at {wingMove.VectorVelocity}, not level at half speed`)
+-- Jump and sink win over the view.
+cruise(ahead, looking(-30), true)
+assert(isGoing(wingMove, 0, 40, -115), `Jump held, looking down: {wingMove.VectorVelocity}`)
+cruise(ahead, looking(30), false, true)
+assert(isGoing(wingMove, 0, -60, -115), `Sink held, looking up: {wingMove.VectorVelocity}`)
+-- The ceiling still holds.
+local ceiling, ceilingRoot, ceilingMove, ceilingStats = flyer(115, 40, true)
+ceilingStats.Ceiling = 200
+pilotFor(ceiling, ceilingRoot, ceilingMove, 2, still, true, false)
+pilotFor(ceiling, ceilingRoot, ceilingMove, 6, ahead, false, false, looking(45))
+assert(over(ceilingRoot) <= 201 and over(ceilingRoot) > 150, `It climbed to {over(ceilingRoot)} under a ceiling of 200`)
+-- Diving into the ground just lands it.
+pilotFor(wing, wingRoot, wingMove, 8, ahead, false, false, looking(-45))
+assert(not MechDrive.isFlying(wing) and math.abs(over(wingRoot) - 9) < 1, `It landed {over(wingRoot)} studs up`)
+
+-- What is left after a fight can't carry it: it sinks, however its pilot looks.
+local hurt, hurtRoot, hurtMove, hurtStats = flyer(115, 40, true)
+pilotFor(hurt, hurtRoot, hurtMove, 3, still, true, false)
+start = over(hurtRoot)
+hurtStats.Fly = 12
+pilotFor(hurt, hurtRoot, hurtMove, 1, ahead, false, false, looking(45))
+assert(over(hurtRoot) < start - 20, "A mech that is too heavy sinks")
+
+print("ok: rotors and wings float at 8, take off at once, fly at their own speed, and wings fly along the view")
