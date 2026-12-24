@@ -265,7 +265,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 		end
 	end
 
-	local stage = BuilderStage.new(camera)
+	-- The mech would hide a glowing spot on its left side from the usual view.
+	local stage = BuilderStage.new(camera, ready ~= nil and ready.cell.x < 0)
 	local connections: { RBXScriptConnection } = {}
 	local screen: BuilderUi.Screen
 	local painter: BuilderPaint.Painter

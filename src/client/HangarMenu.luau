@@ -527,6 +527,12 @@ function HangarMenu.create(
 	}
 end
 
+-- How far down the buttons of an open folded menu reach on a phone, and 0 while it is closed.
+function HangarMenu.foldEnds(): number
+	local made = fold
+	return if made and made.back.Visible then made.back.Position.Y.Offset + made.back.Size.Y.Offset else 0
+end
+
 -- Hides the open window for a moment, for a scene in front of the hangar. Call what it returns to bring it back.
 function HangarMenu.tuck(): () -> ()
 	local frame = opened

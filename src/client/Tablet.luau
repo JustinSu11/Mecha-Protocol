@@ -3,6 +3,7 @@
 -- Opens on foot with the LEADERBOARD button or its key, or from the builder. Leaderboard builds are view only; copying only works through the archive.
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Archive = require(Shared:WaitForChild("Archive"))
@@ -604,7 +605,9 @@ function Tablet.start()
 		-- It sat on top of MATCH OVER on a small window, so it hides while the results are up, like the menu buttons.
 		-- A crate that opens has the screen for itself, and in a spectator seat BACK TO HANGAR is in this corner.
 		local isWatching = player:GetAttribute("Watching") ~= nil
-		local isCovered = HangarMenu.isOpen() or HangarMenu.showsResults() or CrateScene.isPlaying() or isWatching
+		-- Prompts are off while a screen such as the new parts from a crate has the hangar for itself.
+		local isAlone = CrateScene.isPlaying() or not ProximityPromptService.Enabled
+		local isCovered = HangarMenu.isOpen() or HangarMenu.showsResults() or isAlone or isWatching
 		canOpen = onFoot and not panel.Visible and not isCovered
 		setWanted(canOpen)
 		if panel.Visible and not onFoot and not giveBuilder then

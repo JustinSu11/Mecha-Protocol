@@ -446,7 +446,7 @@ local function stepsPage(scroll: ScrollingFrame, page: Frame): Page
 		local card = ShopUi.panel(grid)
 		card.LayoutOrder = order
 		ShopUi.pad(card, 14, 8)
-		local name = ShopUi.label(card, step.name, 22, ShopUi.fonts.title)
+		local name = ShopUi.label(card, string.upper(step.name), 22, ShopUi.fonts.title)
 		name.Size = UDim2.new(1, -64, 0, 26)
 		ShopUi.outline(name)
 		shrink(name)
