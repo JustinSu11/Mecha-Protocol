@@ -14,7 +14,9 @@ local function part(name: string): any
 	}
 end
 local body = { part("HumanoidRootPart"), part("Head"), part("UpperTorso") }
-local humanoid = { Health = 100 }
+-- A pilot stands in the rig by its height.
+body[1].Size = roblox.Vector3.new(2, 2, 1)
+local humanoid = { Health = 100, HipHeight = 2 }
 local character = {
 	PivotTo = function() end,
 	GetDescendants = function()
