@@ -363,7 +363,7 @@ local function open(
 		if first and first.blocked then
 			screen.hint(first.blocked, true)
 		elseif second and second.blocked then
-			screen.hint(`The mirrored side is left out: {string.lower(second.blocked)}`, true)
+			screen.hint(BuildEdit.mirrorHint(second.blocked), true)
 		elseif noRoom then
 			screen.hint(noRoom, true)
 		elseif message ~= "" then
@@ -551,11 +551,13 @@ local function open(
 		local first = FirstBuild.part(entries)
 		suggested = if first then first.id else nil
 		local summary = BuildSummary.of(whole, owned, wholeSpots, stats)
-		local alone = looseText()
-		if alone then
-			summary.ready = false
-			table.insert(summary.problems, 1, `{alone}. Join them again, or saving takes them off`)
+		local alone: { string } = {}
+		for index, placed in build do
+			if loose[index] then
+				table.insert(alone, placed.id)
+			end
 		end
+		BuildSummary.loose(summary, alone)
 		screen.render({
 			tool = tool,
 			mirror = mirror,
