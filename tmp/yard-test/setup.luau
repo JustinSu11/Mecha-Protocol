@@ -97,6 +97,17 @@ return function()
 	local ring = yard.HangarRing
 	local said = { flatten(yard) }
 	local Plan = require(Trial.giant_plan)
+	-- Its upload waits for Justin's yes. Until then an unseen part takes the place of a mesh that has no id.
+	local ids = table.clone(require(Trial.ids))
+	for name, channels in require(Trial.dock_meshes) do
+		for channel in channels do
+			local key = `{name}.{channel}`
+			if not ids[key] then
+				ids[key] = Instance.new("MeshPart")
+				table.insert(said, `no upload yet: {key}`)
+			end
+		end
+	end
 	table.insert(
 		said,
 		require(Trial.giant_ring)(yard, {
@@ -105,11 +116,11 @@ return function()
 			dock = require(Trial.dock),
 			station = require(Trial.station),
 			meshes = require(Trial.dock_meshes),
-			ids = require(Trial.ids),
+			ids = ids,
 			plan = require(ReplicatedStorage.Shared.DockPlan),
 		})
 	)
-	table.insert(said, tostring(require(Trial.giant_outside)(yard)))
+	require(Trial.giant_outside)(yard)
 	local moved = (yard:GetPivot().Position - pivot.Position).Magnitude
 	table.insert(said, `{if moved < 0.1 then "ok" else "FAIL"}: the pivot of SoloYard moved {moved} studs`)
 	-- If nobody ever set it, Roblox takes the middle of all parts.
