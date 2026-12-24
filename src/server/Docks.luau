@@ -82,6 +82,16 @@ local function clear(bay: Bay)
 	end
 end
 
+-- Lets mechs through a pilot who is plugged into a rig: a wide, low one stood on its pilot's head there and jumped.
+-- Pilots on foot are as solid to mechs as before.
+function Docks.setInRig(pilot: Model, inRig: boolean)
+	for _, item in pilot:GetDescendants() do
+		if item:IsA("BasePart") then
+			item.CollisionGroup = if inRig then MechAssembly.DOCKS else "Default"
+		end
+	end
+end
+
 -- Puts a new mech from the player's saved build in their dock.
 local function stand(player: Player, bay: Bay)
 	clear(bay)
@@ -165,6 +175,9 @@ function Docks.dock(player: Player)
 	if body then
 		body.Anchored = false
 	end
+	if player.Character then
+		Docks.setInRig(player.Character, false)
+	end
 	player.ReplicationFocus = nil
 	bay.pilotPrompt.Enabled = true
 	bay.buildPrompt.Enabled = true
@@ -242,6 +255,9 @@ function Docks.board(player: Player): boolean
 	bay.buildPrompt.Enabled = false
 	Docks.bringHome(player)
 	body.Anchored = true
+	if player.Character then
+		Docks.setInRig(player.Character, true)
+	end
 	player.ReplicationFocus = root
 	Docks.handOver(player, mech)
 	mech:SetAttribute("Piloted", true)

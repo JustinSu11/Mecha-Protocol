@@ -8,7 +8,12 @@ local function lend()
 	return { rig = "Rig" }
 end
 local returned: { [any]: boolean } = {}
+-- The pilots that mechs go through.
+local plugged: { [any]: boolean } = {}
 local Docks = {
+	setInRig = function(body, inRig: boolean)
+		plugged[body] = inRig
+	end,
 	takeBack = function(loan)
 		assert(not returned[loan], "A dock came back twice")
 		returned[loan] = true
@@ -113,6 +118,7 @@ BotPilots.seat(first, "Rusty Otter", lend())
 BotPilots.seat(second, "Loud Goose", lend())
 assert(docks == -2 and seated() == 2 and BotPilots.list()[made[1]] == first)
 assert(made[1].Name == "Rusty Otter" and made[1].humanoid.DisplayName == "Rusty Otter" and made[1].place == "Rig")
+assert(plugged[made[1]] and plugged[made[2]], "A mech can stand on the head of a bot's pilot in its rig")
 
 -- The pilot dies with the mech, and the dock is free again a little later.
 BotPilots.die(first)
