@@ -628,8 +628,8 @@ for _, job in { "SpiderLeg", "ArchSpiderLeg" } do
 					planted[index] = spot
 				end
 			end
+			assert(table.find(up, false), `A spider mech had every foot in the air {name}`)
 			for index = 1, 4 do
-				assert(not (up[index] and up[index + 2]), `Two legs next to each other were up at once {name}`)
 				assert(tips[index + 2].Z > tips[index].Z + 1, `A leg crossed the one behind it {name}`)
 				-- A shin's armor is as deep as its block, 12 studs.
 				for step, z in shins[index] do
@@ -824,6 +824,69 @@ for job, top in TOP do
 			go("standing after landing", 0.5, Vector3.zero, 0)
 		end
 		hill = nil
+	end
+end
+
+-- Legs never step so quickly that they flicker, however close together they sit: Justin saw that on a spider mech on
+-- 2026-12-24, while it walked and while it turned. Mech Revolution's spider legs take 0.57 seconds for a step, and Justin
+-- wants ours slower. The mechs here turn at 2 radians a second, the most a mech can, and go at their legs' top speeds.
+grounded = true
+for _, job in { "SpiderLeg", "QuadLeg" } do
+	local size = Parts.list[`Junk{job}`].size
+	local tip, top = at(LegSkin.SHAPES[job].tip), TOP[job]
+	-- How far apart the legs on a side sit in studs, and how many there are on each side.
+	for _, row in { { 10, 3 }, { 10, 5 }, { 20, 3 }, { 20, 4 }, { 50, 2 } } do
+		for name, way in
+			{
+				ahead = { Vector3.new(0, 0, -top), 0 },
+				sideways = { Vector3.new(top, 0, 0), 0 },
+				["turning on the spot"] = { Vector3.zero, 2 },
+				["ahead in a turn"] = { Vector3.new(0, 0, -top), 1.5 },
+				["sideways in a turn"] = { Vector3.new(top, 0, 0), -1.5 },
+			}
+		do
+			local mech, body, mechLegs = mechWith(3, table.create(row[2] * 2, 0))
+			local tall = size[2] / 2
+			mech.GetAttribute = function(_, child: string)
+				return if child == "Height" then tall else nil
+			end
+			for index, block in mechLegs do
+				local isRight = index % 2 == 1
+				block.Name = `Junk{job}`
+				block.Size = Vector3.new(size[1], size[2], size[3])
+				block.offset = CFrame.new(
+					(size[1] / 2 + 10) * (if isRight then 1 else -1),
+					0,
+					(math.ceil(index / 2) - (row[2] + 1) / 2) * row[1]
+				) * CFrame.Angles(0, if isRight then 0 else math.pi, 0)
+			end
+			run(mech, body, mechLegs, 1.5, way[1], way[2])
+			local steps, slid = 0, 0
+			local stood: { [number]: any } = {}
+			run(mech, body, mechLegs, 3, way[1], way[2], function()
+				local down = 0
+				for index, block in mechLegs do
+					local _, _, foot = frames(block)
+					local spot = block.CFrame * (foot * tip)
+					local isDown = spot.Y - (body.CFrame.Position.Y - tall) < 0.02
+					if isDown and stood[index] then
+						slid = math.max(slid, (spot - stood[index]).Magnitude)
+					end
+					steps += if stood[index] and not isDown then 1 else 0
+					down += if isDown then 1 else 0
+					stood[index] = if isDown then spot else nil
+				end
+				assert(down > 0, `Every {job} was in the air {name}`)
+			end)
+			local found = `{row[2]} {job}s on each side, {row[1]} studs apart, {name}`
+			-- One more, for a step that began just before.
+			local most = math.ceil(3 / 0.57) + 1
+			assert(steps / #mechLegs <= most, `{found} took {steps / #mechLegs} steps in 3 seconds`)
+			assert(steps / #mechLegs >= 1, `{found} took only {steps / #mechLegs} steps in 3 seconds`)
+			if name == "ahead" or name == "turning on the spot" then
+				assert(slid < 0.1, `{found}: a standing foot slid {slid} studs in a frame`)
+			end
+		end
 	end
 end
 
