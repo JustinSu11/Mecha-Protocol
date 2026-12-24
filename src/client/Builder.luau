@@ -182,7 +182,7 @@ end
 -- In seconds.
 local STRIKE_AFTER, STRIKE_EVERY = 0.35, 0.12
 
-local function sameSnap(a: BuildEdit.Snap?, b: BuildEdit.Snap?): boolean
+local function sameAim(a: BuildEdit.Aim?, b: BuildEdit.Aim?): boolean
 	return a ~= nil and b ~= nil and a.face == b.face and MechLayout.cellKey(a.cell) == MechLayout.cellKey(b.cell)
 end
 
@@ -242,7 +242,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	end
 	-- Where a new player's first part goes with a single click, wherever they point. Nothing once it is on or they
 	-- did something else.
-	local ready: BuildEdit.Snap? = nil
+	local ready: BuildEdit.Aim? = nil
 	if inHand and not copied then
 		picked = inHand
 		slots = Inventory.remember(slots, inHand)
@@ -252,11 +252,14 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	local isGuided = ready ~= nil
 
 	local pointer: Vector2? = nil
-	-- The snap the picked part would go on, and what adding it there would do.
-	local target: BuildEdit.Snap? = nil
+	-- What the picked part would go on, and what adding it there would do.
+	local target: BuildEdit.Aim? = nil
+	-- What the crosshair or the pointer is on right after a click added a part. Another one hardly ever fits there, and a red
+	-- copy would look as if the click had failed. So nothing shows until the player points elsewhere or clicks again.
+	local justAdded, quiet = false, nil :: BuildEdit.Aim?
 	local steps: { BuildEdit.Step } = {}
 	-- On a phone, the first tap shows the part and the second one on the same spot adds it.
-	local armed: BuildEdit.Snap? = nil
+	local armed: BuildEdit.Aim? = nil
 	-- The placed part under the pointer.
 	local hovered: number? = nil
 
@@ -359,9 +362,17 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 
 	-- Shows the part about to be added, or outlines the part a click would change.
 	local function showTarget()
+		if justAdded then
+			justAdded, quiet = false, target
+		end
 		local id = picked
+		local held = if tool == "Build" and id then Parts.list[id] else nil
+		stage.leaveRoom(if held and held.kind == "Movement" and not held.hover then held.size[2] else 0)
 		if tool == "Build" and id and target then
 			steps = BuildEdit.plan(build, spots, id, target, turn, mirror and not ready, owned, mirrorLine)
+			if sameAim(quiet, target) and steps[1] and steps[1].blocked then
+				steps = {}
+			end
 			local ghosts: { BuilderStage.Ghost } = {}
 			for _, step in steps do
 				table.insert(ghosts, { spot = step.spot, ok = step.blocked == nil })
@@ -403,7 +414,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 		target = nil
 		if hit and tool == "Build" and picked and hit.index then
 			-- Like a cube in Robocraft, the part goes in the cell next to the side that is pointed at.
-			target = BuildEdit.targetAt(build, hit.index, hit.point, hit.normal)
+			target = BuildEdit.aimAt(build, picked, hit.index, hit.point, hit.normal)
 		end
 		if ready and not (at and isCovered(at)) then
 			target = ready
@@ -662,6 +673,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 			table.insert(placed, planned.spot.position)
 		end
 		swept = placed
+		justAdded = true
 		change(BuildEdit.commit(build, id, steps))
 		GameSounds.play("Place")
 	end
@@ -669,6 +681,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	-- The main click or tap.
 	local function act(at: Vector2, touch: boolean)
 		byTouch = touch
+		quiet = nil
 		point(at)
 		if tool == "Remove" then
 			if hovered then
@@ -682,10 +695,15 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 			message = ""
 			showHint()
 		elseif target then
-			if touch and not ready and not sameSnap(armed, target) then
-				armed = target
-				showHint()
-				return
+			if touch and not ready then
+				if not sameAim(armed, target) then
+					armed = target
+					showHint()
+					return
+				end
+				-- A finger never hits the same point twice, so the part goes exactly where the first tap showed it.
+				target = armed
+				showTarget()
 			end
 			local changed = BuildEdit.commit(build, picked, steps)
 			if changed ~= build then
@@ -693,6 +711,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 				if isNew and Inventory.count(changed, picked) >= BuildRules.have(owned, picked) then
 					picked = nil
 				end
+				justAdded = not touch
 				change(changed)
 				GameSounds.play("Place")
 			end
