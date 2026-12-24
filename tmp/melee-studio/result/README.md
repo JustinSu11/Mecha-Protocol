@@ -36,3 +36,18 @@ How it was driven: W held, and a script turned the camera to the bot by at most 
 See-through parts: the crosshair was held on the cloaking part and then on a blade, 10 s each. All their pieces stayed see-through in every one of about 600 frames each, and nothing popped back (`play/see-through-cloak-part.jpg`).
 
 **3.4 iPhone 17 Pro, sideways** (`play/phone.jpg`, `play/phone-cloaked.jpg`). The Cloak button is there, above Boost and Repair. While cloaked, the button doesn't change: the seconds only stand in small green text at the top left. The FIRE button also shows, although this mech has no gun. Tapping Cloak could not be tested: the button only takes real touches and the test tool sends mouse clicks.
+
+## 2. The duels, normal speed
+All 40 ran, every line is in `duels-normal.txt`. No red errors on the server or the client.
+
+| Melee mech | Won | Lost | Nobody after 100 s |
+|---|---|---|---|
+| Buzzsaw | 6 | 2 | 2 |
+| Buzzsaw with a cloak | 8 | 1 | 1 |
+| Gorilla | 0 | 9 | 1 |
+| Gorilla with a cloak | 2 | 7 | 1 |
+
+- Buzzsaw loses mostly against `lopsided`. With the cloak it lands its first hit at 13.1 to 13.5 s with 100% of itself left, every time.
+- Gorilla never landed a hit in 3 of its 10 duels (`guns` runs 2 and 3, `lopsided` run 1), and it always ends with no energy.
+- Gorilla's cloak runs out before it arrives: in every duel it showed again after about 15.6 s, 244 to 253 studs away.
+- `duels/gorilla.jpg`: the arms hang from the shoulders. `duels/buzzsaw.jpg`: cutting. `duels/buzzsaw-wedged.jpg`: against the big mech Buzzsaw can end up inside it and stand there, seen for about 5 s in one duel.
