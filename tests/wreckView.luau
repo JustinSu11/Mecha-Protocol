@@ -8,6 +8,8 @@ local luau = require("@lune/luau")
 local clock, frames = 0, 0
 local beat: (() -> ())? = nil
 local added: thread? = nil
+-- What runs every frame.
+local drawing: (() -> ())? = nil
 local player: any = {
 	CharacterAdded = {
 		Wait = function()
@@ -17,18 +19,20 @@ local player: any = {
 	},
 }
 local camera: any = {}
--- With `late`, its Humanoid arrives a few frames after the body, as on a slow connection.
+-- With `late`, what the camera needs of it arrives after the body itself. In Studio the camera went back too early, and
+-- the inside of the wreck flashed up for two frames.
 local function newBody(health: number, late: boolean?): any
 	local humanoid = { Health = health }
-	local arrived = not late
+	local arrived: { [string]: boolean } = if late then {} else { Humanoid = true }
 	return {
 		humanoid = humanoid,
+		arrived = arrived,
 		FindFirstChildOfClass = function()
-			return if arrived then humanoid else nil
+			return if arrived.Humanoid then humanoid else nil
 		end,
 		WaitForChild = function(_, name: string)
-			assert(name == "Humanoid", `Waits for {name}`)
-			arrived = true
+			assert(camera.CameraType == "Scriptable", `The view left the wreck before the clone's {name} was there`)
+			arrived[name] = true
 			return humanoid
 		end,
 	}
@@ -41,6 +45,13 @@ local services: { [string]: any } = {
 		end,
 	},
 	RunService = {
+		BindToRenderStep = function(_, _, _, step)
+			drawing = step
+			step()
+		end,
+		UnbindFromRenderStep = function()
+			drawing = nil
+		end,
 		Heartbeat = {
 			Wait = function()
 				frames += 1
@@ -66,7 +77,10 @@ local MechCamera = luau.load(luau.compile(fs.readFile("src/client/MechCamera.lua
 		require = function()
 			return {}
 		end,
-		Enum = { CameraType = { Custom = "Custom", Scriptable = "Scriptable" } },
+		Enum = {
+			CameraType = { Custom = "Custom", Scriptable = "Scriptable" },
+			RenderPriority = { Last = { Value = 2000 } },
+		},
 		Vector3 = { zAxis = {} },
 		os = {
 			clock = function()
@@ -81,7 +95,7 @@ local mech = { Name = "Root of the mech" }
 local function start(health: number)
 	player.Character = newBody(health)
 	player.CameraMaxZoomDistance = 320
-	camera.CameraType, camera.CameraSubject = "Custom", mech
+	camera.CameraType, camera.CameraSubject, camera.CFrame = "Custom", mech, "at the wreck"
 	added, beat, frames = nil, nil, 0
 end
 
@@ -91,9 +105,10 @@ local dead = player.Character
 beat = function()
 	dead.humanoid.Health = 0
 end
-local isBack: boolean? = nil
+local isBack = false
 local waiting = coroutine.create(function()
-	isBack = MechCamera.leave()
+	MechCamera.leave()
+	isBack = true
 end)
 assert(coroutine.resume(waiting))
 assert(added, "It doesn't wait for the new clone")
@@ -101,16 +116,24 @@ assert(
 	camera.CameraType == "Scriptable" and camera.CameraSubject == mech,
 	"The view left the wreck before the clone woke up"
 )
+-- Roblox can take the camera back by itself when the clone spawns.
+camera.CameraType, camera.CFrame = "Custom", "somewhere else"
+assert(drawing, "Nothing holds the view at the wreck")
+drawing()
+assert(camera.CFrame == "at the wreck", "Roblox took the view away from the wreck")
 player.Character = newBody(100, true)
 assert(coroutine.resume(added :: thread, player.Character))
-assert(isBack == false, "It says the view is at the pilot already, though the clone still has to get to the rig")
-assert(camera.CameraType == "Custom", "The view stayed at the wreck after the clone woke up")
+assert(isBack, "It never comes back from the wreck")
+for _, name in { "Humanoid", "HumanoidRootPart", "Head" } do
+	assert(player.Character.arrived[name], `The camera goes to a clone without its {name}`)
+end
+assert(not drawing and camera.CameraType == "Custom", "The view stayed at the wreck after the clone woke up")
 assert(camera.CameraSubject == player.Character.humanoid, "The camera isn't on the new clone")
 assert(player.CameraMaxZoomDistance <= 14, "The camera stays as far out as it was for the mech")
 
 -- Getting out alive, for example at the end of a won match.
 start(100)
-assert(MechCamera.leave() == true, "The view isn't back at a pilot who got out alive")
+MechCamera.leave()
 assert(added == nil and camera.CameraType == "Custom", "It waits for a new clone though the pilot is alive")
 assert(camera.CameraSubject == player.Character.humanoid, "The camera isn't on the pilot who got out")
 assert(frames <= 12, `A pilot who got out waits {frames} frames for the camera`)

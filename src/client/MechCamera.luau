@@ -248,10 +248,10 @@ function MechCamera.release()
 	end
 end
 
--- Call when the player's own mech is gone. Returns whether the camera is back at the pilot. If the mech was wrecked, the
+-- Call when the player's own mech is gone. It returns once the camera is back at the pilot. If the mech was wrecked, the
 -- pilot died with it, and the camera would sit inside the body in the rig. So it stays at the wreck then, until they
 -- wake up as a new clone.
-function MechCamera.leave(): boolean
+function MechCamera.leave()
 	followed = nil
 	local player, camera = Players.LocalPlayer, workspace.CurrentCamera
 	local character = player.Character
@@ -262,17 +262,23 @@ function MechCamera.leave(): boolean
 	end
 	if not camera or not humanoid or humanoid.Health > 0 then
 		MechCamera.release()
-		return true
+		return
 	end
-	camera.CameraType = Enum.CameraType.Scriptable
+	-- Every frame, in case Roblox sets the camera itself when the clone spawns.
+	local wreck = camera.CFrame
+	RunService:BindToRenderStep("WreckView", Enum.RenderPriority.Last.Value, function()
+		camera.CameraType, camera.CFrame = Enum.CameraType.Scriptable, wreck
+	end)
 	local clone = if player.Character == character then player.CharacterAdded:Wait() else player.Character
 	if clone then
-		-- On a slow connection it comes after the body, and the camera needs it.
-		clone:WaitForChild("Humanoid", 10)
+		-- They can arrive later than the clone itself. Without them Roblox's camera zooms into the wreck for a moment.
+		for _, name in { "Humanoid", "HumanoidRootPart", "Head" } do
+			clone:WaitForChild(name, 10)
+		end
 	end
+	RunService:UnbindFromRenderStep("WreckView")
 	camera.CameraType = Enum.CameraType.Custom
 	MechCamera.release()
-	return false
 end
 
 return MechCamera
