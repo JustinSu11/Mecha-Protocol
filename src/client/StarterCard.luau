@@ -82,11 +82,11 @@ local function addBox(row: Frame, order: number, share: number, text: string, co
 	art.BackgroundTransparency = 1
 	local name = Ui.label(box, text, NAME_TEXT, Ui.fonts.title)
 	name.TextXAlignment = Enum.TextXAlignment.Center
-	name.TextWrapped = false
 	Ui.outline(name)
 	name.AnchorPoint = Vector2.new(0.5, 1)
 	name.Position = UDim2.fromScale(0.5, 0.97)
 	name.Size = UDim2.fromScale(0.94, 0.2)
+	-- Keep the wrapping that this turns on. Without it Roblox scales by the height alone and cuts a long name off.
 	name.TextScaled = true
 	name.ZIndex = NAME_LAYER
 	local limit = Instance.new("UITextSizeConstraint")
@@ -273,7 +273,6 @@ function StarterCard.create(panel: ScrollingFrame, order: number, isShown: () ->
 		for _, item in shown do
 			local label = item.box:FindFirstChildOfClass("TextLabel")
 			if label then
-				label.TextWrapped = isNarrow
 				label.Size = UDim2.fromScale(0.94, if isNarrow then 0.3 else 0.2)
 			end
 		end
