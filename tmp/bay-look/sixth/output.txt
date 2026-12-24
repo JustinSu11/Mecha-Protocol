@@ -1,0 +1,32 @@
+Sixth look, commit c7ac3c5c, Edit session, highest quality level (21), light day. Uploaded: 62 meshes and 10 pictures. In memory: 45 meshes.
+
+LOOK(): true, nothing changed in any script. 45 meshes, 331643 triangles, made in 5 s, 39 s in all.
+Each of the 32 bays and docks was built. Parts of each bay, repeating every four: 49, 40, 44, 45. Instances of each dock: 364, 280, 275, 364 (Dock01: 368).
+Practice arenas 01 to 08 between bays 2/3, 6/7, 10/11, 14/15, 18/19, 22/23, 26/27, 30/31, 20 parts each.
+Ring wall: 160 parts. Outer ground: 160 parts. 4 buildings of the foundry stand behind a practice arena.
+
+RED LINES, all right after look(), none later:
+  ContentId: rbxassethash://564f78e38e75f65f5cc223105eea7a46 failed due to: Request must have a PlaceId set.
+  ContentId: rbxassethash://6f5317ba70f2c0169bc1b77725b146c8 failed due to: Request must have a PlaceId set.
+  ContentId: rbxassethash://28aafc61970a0a0ff0c48c888ef6bd3c failed due to: Request must have a PlaceId set.
+  ContentId: rbxassethash://0f5cba406eb359a988650c30eadd25f0 failed due to: Request must have a PlaceId set.
+Not known what they belong to. No piece without its picture was seen in the views.
+
+scene("gunner"): 124 x 110 x 66, lift 95.8 up and 187 out
+
+PICTURES
+Colors: the same as fifth/final.jpg by eye.
+Sharpness: close-lettering.jpg is the CAUTION tank of trim, camera at 9 degrees. It looks like trim_color.png made smaller to 1024, not like
+the file at 2048. The pictures in memory of the fifth look were 1024 too. Not proven: Studio may also load a smaller version by itself.
+The scratches in the letters are in trim_color.png itself.
+Number: digits 95 px of 140 px board height, 68 percent.
+
+RAYS
+ending, the beige above the pipes on the end wall: HangarRing.Shell21.EndWall, #8a857b, Metal.
+corner, below the edge of the arena's ground: no hit within 9000 studs, so open air.
+
+STATS                  hall        high
+SceneTriangleCount     3848889     1069277
+SceneDrawcallCount     690         320
+GetTotalMemoryUsageMb  5187        5205
+Fifth look, for comparison: hall 1916316 and 315, high 1061857 and 264.
