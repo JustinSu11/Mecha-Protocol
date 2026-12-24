@@ -337,4 +337,27 @@ do
 	docked.phase, docked.holdsMouse = "Waiting", false
 	assert(not string.find(HudText.format(docked), "Left Alt", 1, true), "The hint shows with a free cursor")
 end
+-- A finished contract or achievement rings the reward sound once, several at once too, and never over a crate opening.
+do
+	local function match(feats: { string }, contracts: { string }): HudText.Earned
+		return { scrap = 0, xp = 0, crates = {}, feats = feats, contracts = contracts, matchRewards = {} }
+	end
+	local rings, heard = HudText.chime(nil, 0, false)
+	assert(not rings, "A sound before any match")
+	rings, heard = HudText.chime(match({}, {}), heard, false)
+	assert(not rings, "A sound for a match that finished nothing")
+	local two = match({ "FirstKill" }, { "Damage" })
+	rings, heard = HudText.chime(two, heard, false)
+	assert(rings, "Finishing a contract and an achievement makes no sound")
+	rings, heard = HudText.chime(two, heard, false)
+	assert(not rings, "The sound plays again for the same ones")
+	rings, heard = HudText.chime(match({ "FirstKill", "Wins1" }, { "Damage" }), heard, false)
+	assert(rings, "The win finished one more, and it makes no sound")
+	-- The next match starts, and finishes one while the player opens a crate.
+	rings, heard = HudText.chime(nil, heard, false)
+	rings, heard = HudText.chime(match({}, { "Damage" }), heard, true)
+	assert(not rings, "The sound plays over the crate")
+	rings, heard = HudText.chime(match({}, { "Damage" }), heard, false)
+	assert(rings, "The sound is lost after the crate")
+end
 print("ok: HUD text for every phase")

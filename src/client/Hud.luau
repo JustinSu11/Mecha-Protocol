@@ -10,6 +10,7 @@ local AfterDeath = require(script.Parent:WaitForChild("AfterDeath"))
 local AlertBanner = require(script.Parent:WaitForChild("AlertBanner"))
 local Builder = require(script.Parent:WaitForChild("Builder"))
 local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
+local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local Guide = require(script.Parent:WaitForChild("Guide"))
 local HangarHead = require(script.Parent:WaitForChild("HangarHead"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
@@ -578,6 +579,9 @@ function Hud.start()
 		return if newsSeen < NEWS_FOR then news else ""
 	end
 
+	-- How many contracts and achievements the reward sound has rung for.
+	local heard = 0
+
 	local function refresh()
 		local fighter = readFighter(player)
 		local screen, inElevator = TvScale.size(alertGui), isInElevator(player)
@@ -624,6 +628,11 @@ function Hud.start()
 			showsLevel = showsLevel,
 			nextStep = if isTight then nil else readNextStep(player),
 		}
+		local rings
+		rings, heard = HudText.chime(shown.earned, heard, isOpening)
+		if rings then
+			GameSounds.play("Reward")
+		end
 		local full = HudText.format(shown)
 		local hasNews = shownNews ~= "" and string.find(full, shownNews, 1, true) ~= nil
 		local isCompact = isTight or ((isNarrow or isShort) and hasNews)
