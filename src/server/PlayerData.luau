@@ -220,6 +220,8 @@ local function write(store: DataStore, player: Player, leaving: boolean): (boole
 	if not save or not writable[player] then
 		return false, false
 	end
+	-- Rewards, sales, purchases and admins all add up, and every one of them is stored from here.
+	SaveRecord.clamp(save)
 	local stored = false
 	local ok, problem = pcall(function()
 		store:UpdateAsync(keyOf(player), function(raw: unknown)
