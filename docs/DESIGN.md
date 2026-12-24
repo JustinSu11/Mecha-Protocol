@@ -835,7 +835,7 @@ Justin asked on 2026-12-21 for movement to play like Robocraft's, as a true spir
 - **A mech on wheels and tracks, with at least one track, turns like a tank:** also only along its body, but at its full turn rate standing still and at half of it at full speed.
 - **Everything else strafes,** as before: legs of every kind, hover pads, and any mix with one of them.
 - In the air nothing grips, so this only applies on the ground. Thrusters still push the way they face.
-- Bots follow the same rules. A bot on wheels drives at what it aims at. When something blocks it, it backs off while it turns, drives along the obstacle until the way is clear, and tries the other side if that fails (Claude's choice).
+- Bots follow the same rules. A bot on wheels drives at what it aims at. When something blocks it, it backs off while it turns, drives along the obstacle until the way is clear, and tries the other side if that fails, for longer each time. Bots on legs or hover pads do the same without backing off (Claude's choice).
 - The quarter, the half and how the mix is sorted are Claude's choices, to tune in playtests.
 
 **Boost**

@@ -1,6 +1,6 @@
 --!strict
--- How a bot on wheels or tracks gets around something in its way. It can't step aside as legs do, so it backs off while
--- it turns, drives along the obstacle until the way to its goal is clear, and then turns back.
+-- How a bot gets around something in its way: it goes along the obstacle until the way to its goal is clear, and then
+-- turns back. Wheels and tracks can't step aside as legs do, so they first back off while they turn.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
 
@@ -10,15 +10,17 @@ export type Detour = {
 	-- The flat way it drives along the obstacle.
 	along: Vector3,
 	turned: boolean,
+	lasts: number,
 	endsAt: number,
 }
 
--- How far ahead a bot looks for something in its way, and the room it wants on each side, in studs.
-local LOOK, ROOM = 120, 5
+-- How far ahead a bot looks for something in its way, and the room it wants on each side, in studs. It backs off by up to
+-- 100 studs before it drives along the obstacle, and still has to see it from there.
+local LOOK, ROOM = 200, 5
 -- It stops backing off once this much of the way it points is along the obstacle.
 local TURNED = 0.7
--- It gives up on a side after this many seconds.
-local LONGEST = 6
+-- It gives up on a side after this many seconds, and stays twice as long on the next one, up to the longest.
+local SHORTEST, LONGEST = 6, 24
 
 -- Whether it steers like a vehicle, which can't move sideways.
 function Detour.needed(mech: Model): boolean
@@ -43,9 +45,15 @@ function Detour.isClear(mech: Model, root: BasePart, toward: Vector3, distance: 
 	return workspace:Blockcast(from, size, toward * math.min(distance, LOOK), params) == nil
 end
 
--- `side` is 1 or -1, for the two ways around.
-function Detour.start(toward: Vector3, side: number, now: number): Detour
-	return { along = Vector3.new(-toward.Z, 0, toward.X) * side, turned = false, endsAt = now + LONGEST }
+-- `side` is 1 or -1, for the two ways around. `failed` is the try before, if that one gave up.
+function Detour.start(mech: Model, toward: Vector3, side: number, now: number, failed: Detour?): Detour
+	local lasts = if failed then math.min(failed.lasts * 2, LONGEST) else SHORTEST
+	return {
+		along = Vector3.new(-toward.Z, 0, toward.X) * side,
+		turned = not Detour.needed(mech),
+		lasts = lasts,
+		endsAt = now + lasts,
+	}
 end
 
 -- Which way to go and to face now, or nothing once it is past the obstacle or gave up.

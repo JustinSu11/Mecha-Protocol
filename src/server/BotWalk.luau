@@ -124,7 +124,7 @@ local function step(mech: Model, walk: Walk, seconds: number)
 	elseif now - walk.movedAt > STUCK_AFTER then
 		walk.side = -walk.side
 		if Detour.needed(mech) and not Detour.isClear(mech, root, toward, distance) then
-			walk.detour = Detour.start(toward, walk.side, now)
+			walk.detour = Detour.start(mech, toward, walk.side, now)
 		else
 			walk.aroundUntil = now + GO_AROUND_FOR
 		end
