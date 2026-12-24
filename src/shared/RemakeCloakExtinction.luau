@@ -208,8 +208,16 @@ local function shroud(): ShowpieceKit.Scene
 		})
 	end
 	-- The smoke closes to one black band round the hem, green in its middle. It takes two layers everywhere to be black by day,
-	-- and one of each pair covers where the other one fades.
-	local function band(color: string, wide: number, streaks: number, clear: number, phase: number): ShowpieceKit.Ring
+	-- and one of each pair covers where the other one fades. The wide pair lies flat, so it stays a slim band in front of the
+	-- base. Seen from its edge it is gone, and there the narrow pair that faces the camera is left.
+	local function band(
+		color: string,
+		wide: number,
+		streaks: number,
+		clear: number,
+		phase: number,
+		flat: boolean
+	): ShowpieceKit.Ring
 		return {
 			at = { 0, -3.8, 0 },
 			lean = { 0.06, 0.1 },
@@ -220,17 +228,18 @@ local function shroud(): ShowpieceKit.Scene
 			turns = -0.04,
 			bright = 1,
 			clear = clear,
+			flat = flat,
 			soft = true,
 			phase = phase,
 			light = true,
 		}
 	end
 	made.rings = {
-		band("dark", 2.2, 6, 0, 0),
-		band("dark", 2.2, 6, 0, 0.5),
-		band("dark", 3, 4, 0, 0.25),
-		band("dark", 3, 4, 0, 0.75),
-		band("core", 0.9, 3, 0.4, 0),
+		band("dark", 3.4, 6, 0, 0, true),
+		band("dark", 3.4, 6, 0, 0.5, true),
+		band("dark", 1.3, 4, 0, 0.25, false),
+		band("dark", 1.3, 4, 0, 0.75, false),
+		band("core", 0.7, 3, 0.5, 0, false),
 	}
 	made.lamps = { { at = { 0, 1.5, 0 }, color = "warm", reach = 12, bright = 1.8, beats = true } }
 	return made
