@@ -132,6 +132,8 @@ function Fights.stats(mech: Model): (BestStat.Stats?, { BestStat.Stats })
 			-- Whoever still stands outlives someone who is out, also when both round to the same second.
 			if own.fell and not tally.fell then
 				theirs.survived = math.max(theirs.survived, mine.survived + 1)
+			elseif tally.fell and not own.fell then
+				theirs.survived = math.min(theirs.survived, mine.survived - 1)
 			end
 			table.insert(others, theirs)
 		end
