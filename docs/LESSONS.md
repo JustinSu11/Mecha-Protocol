@@ -632,7 +632,7 @@ A lesson has a heading with the next free number and these lines:
 ### L74. Before adding a marker or a hint to the fight, look up whether Robocraft has it
 
 - **Meant:** Every other mech had a blue or red outline, and we asked whether an arrow to the nearest enemy should help new players. Justin doesn't think Robocraft highlights other players, so he wanted that gone, and asked how it tells friend from foe instead.
-- **Sure:** yes for the outlines. No arrow is my reading
+- **Sure:** my reading
 - **Do:** Look up how Robocraft solves it first, and show him that. For friend and foe it is a blue tag on squadmates, and a red one only on an enemy someone spotted.
 - **From:** Justin, 2026-12-24
 - **Check:** `tests/spotting.luau`
