@@ -39,23 +39,30 @@ local function short(name: string, most: number): string
 	return string.sub(name, 1, (utf8.offset(name, most) :: number) - 1) .. "…"
 end
 
--- The line in rich text, with no name longer than `most` letters. The colors are hex codes.
-function KillFeed.text(line: Line, most: number, colors: Colors): string
+-- The line in rich text, with no more than `both` letters for the two names together and `most` for one. What a short
+-- name leaves over goes to the other one. The colors are hex codes.
+function KillFeed.text(line: Line, both: number, most: number, colors: Colors): string
+	local function length(name: string?, side: Side?): number
+		return if side == "You" or not name then #"You" else utf8.len(name) or #name
+	end
+	local function share(other: string?, side: Side?): number
+		return math.clamp(math.max(both // 2, both - length(other, side)), LEAST_NAME, most)
+	end
 	local function paint(words: string, color: string): string
 		return UiText.colored(words, color)
 	end
-	local function who(name: string, side: Side?, you: string): string
-		local words = if side == "You" then you else UiText.escape(short(name, most))
+	local function who(name: string, side: Side?, you: string, letters: number): string
+		local words = if side == "You" then you else UiText.escape(short(name, letters))
 		return paint(words, if side == "Theirs" then colors.enemy else colors.friend)
 	end
 	local killer = line.killer
 	if not killer then
 		local verb = if line.victimSide == "You" then " were destroyed" else " was destroyed"
-		return who(line.victim, line.victimSide, "You") .. paint(verb, colors.plain)
+		return who(line.victim, line.victimSide, "You", share(nil, nil)) .. paint(verb, colors.plain)
 	end
-	return who(killer, line.killerSide, "You")
+	return who(killer, line.killerSide, "You", share(line.victim, line.victimSide))
 		.. paint(" destroyed ", colors.plain)
-		.. who(line.victim, line.victimSide, "you")
+		.. who(line.victim, line.victimSide, "you", share(killer, line.killerSide))
 end
 
 -- How see-through a line is `age` seconds after it came, from 0 to 1. Nothing once it is gone.
@@ -72,11 +79,10 @@ function KillFeed.place(width: number, height: number): Place
 		else { top = 12, right = 16, text = 14, tall = 21 }
 end
 
--- How many letters each name gets where a line has `room` pixels.
-function KillFeed.letters(width: number, height: number, room: number): number
+-- How many letters the two names get together where a line has `room` pixels, and how many one of them gets at most.
+function KillFeed.letters(width: number, height: number, room: number): (number, number)
 	local most = if width < SMALL or height < SMALL then SMALL_NAME else NAME
-	local fits = math.floor((room / (KillFeed.place(width, height).text * LETTER) - BETWEEN) / 2)
-	return math.clamp(fits, LEAST_NAME, most)
+	return math.floor(room / (KillFeed.place(width, height).text * LETTER)) - BETWEEN, most
 end
 
 -- How far down a list from `left` to `right` and `height` tall starts: at `top`, or below whatever is in its way.

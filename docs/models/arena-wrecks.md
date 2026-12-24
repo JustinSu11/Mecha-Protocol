@@ -12,6 +12,19 @@ Claude built these on 2026-12-24 for the new arena ([#1254](https://github.com/J
 
 ![The harbor before and after, with a pilot of 5 studs and a mech of 100](arena-wrecks-size.jpg)
 
+## Quarry and Building site again
+
+The [critique of the new wrecks](README.md#results) passed ten of the twelve. These two could be mistaken from the air: the quarry for open desert, the building site for the town. Below, both stand beside the town at the same height and zoom. Guess first, the answer is under the picture.
+
+![Three wrecks without names, each from the side and from straight above](arena-wrecks-3.jpg)
+
+1 is the building site, 2 the town and 3 the quarry.
+
+- **Quarry:** two steps run around the pit in a horseshoe, 13 and 26 m high like the ledges they replace. They are sawn, so every lip is straight and square to the others, and here and there a few blocks are gone from one. Quarries for building stone [cut in benches of 10 m or more](https://www.epiroc.com/en/applications/construction/quarrying-and-surface-construction/dimension-stone-industry), smaller ones in lower ones. The cut is much paler than the rock around it, [as at Carrara](https://science.nasa.gov/earth/earth-observatory/carrara-marble-quarries-6936/). The rocks behind it are still weathered.
+- **Building site:** one large building now, whose bare frames stand in an L of about 145 by 100 m around a slab. The next frames would have stood on the foundations at both ends. The crane that a mech bent hangs in the corner between the arms. That a crane stands inside of the building's outline or right beside it is [usual](https://pages.mtu.edu/~amlan/ce4333/fall_06/site_layout.pdf). The L itself is our own idea, we found no source for one.
+
+The sizes, the rocks around them and the ways through stayed: a mech of 100 studs finds as much cover as before, and all 32 lifts can be reached in every mix of wrecks we tried. The color of the cut stone hasn't been seen in Roblox yet.
+
 ## Round 2
 
 These answered the [first critique](README.md#results), before the wrecks changed size. The Scrap heap and the Plate wall are still like this, and the Train wreck is a new one now. These are renders in Blender with the same shapes and pictures as in the game, because nothing here has been in Roblox yet. Pilot and mech have the same sizes as above.
