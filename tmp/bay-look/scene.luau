@@ -1,12 +1,13 @@
 --!nocheck
 -- Test only, in the Edit session: require(scene)("gunner") puts that mech into dock 22, runs the lift up to its head with a pilot on
 -- it, and the two service arms up to its sides. "small" and "giant" are other mechs, "empty" clears the dock.
+-- require(scene)("gunner", 1) also closes the door, and 0 opens it.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 local V = Vector3.new
-local rests, arms, stage = nil, {}, nil
+local rests, arms, stage, homes = nil, {}, nil, {}
 
-return function(name)
+return function(name, shut)
 	local ring = workspace.SoloYard.HangarRing
 	local dock, plan = ring.Docks.Dock22, require(ReplicatedStorage.Shared.DockPlan)
 	local ground = dock.MechSpot.CFrame
@@ -49,8 +50,51 @@ return function(name)
 		local box, size = mech:GetBoundingBox()
 		local middle = ground:PointToObjectSpace(box.Position)
 		half = math.abs(middle.X) + size.X / 2
-		height, reach = plan.liftStop(2 * half, middle.Y + size.Y / 2, 2 * math.abs(middle.Z) + size.Z)
+		-- As stopFor() in DockAccess.luau.
+		local blocks = {}
+		for _, item in mech:GetChildren() do
+			if item:IsA("BasePart") and item:GetAttribute("Index") then
+				local frame, wide = ground:ToObjectSpace(item.CFrame), item.Size
+				local right, up, back = frame.RightVector * wide.X, frame.UpVector * wide.Y, frame.LookVector * wide.Z
+				table.insert(blocks, {
+					at = frame.Position,
+					half = (right:Abs() + up:Abs() + back:Abs()) / 2,
+				})
+				-- Only a player's own device puts the legs' models on, so here they are set by hand.
+				local id = build[item:GetAttribute("Index")].id
+				local model = ReplicatedStorage.PartModels:FindFirstChild(id)
+				if string.find(id, "Leg") and model then
+					local leg = model:Clone()
+					leg.Parent = mech
+					leg:PivotTo(item.CFrame)
+					for _, piece in leg:GetDescendants() do
+						if piece:IsA("BasePart") then
+							piece.Anchored = true
+						end
+					end
+					item.Transparency = 1
+				end
+			end
+		end
+		height, reach = plan.liftStop(blocks)
 		said = `{name}: {size}, lift {height} up and {reach} out`
+	end
+	if shut then
+		local leaves = {}
+		for _, leaf in ring.Airlocks.Airlock22:GetChildren() do
+			if leaf:GetAttribute("Leaf") then
+				table.insert(leaves, leaf)
+			end
+		end
+		for _, leaf in leaves do
+			local drop = V(0, plan.leafDrop(leaf:GetAttribute("Leaf"), #leaves, leaf.Size.Y, shut), 0)
+			for _, part in { leaf, unpack(leaf:GetChildren()) } do
+				if part:IsA("BasePart") then
+					homes[part] = homes[part] or part.CFrame
+					part.CFrame = homes[part] - drop
+				end
+			end
+		end
 	end
 	for part, rest in rests do
 		part.CFrame = tower * CFrame.new(0, height, -reach * rest[2]) * tower:Inverse() * rest[1]
