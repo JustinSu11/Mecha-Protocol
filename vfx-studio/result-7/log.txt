@@ -1,0 +1,11 @@
+Seventh look, 24 December 2026, tmp/vfx-fps 31d6535d, local copy, one player. Other Studio windows were in playtests.
+bolts-early.jpg was asked for 0.01 s after the shot, bolts-0.2s.jpg after 0.23 s, bolts-late.jpg after 0.34 s.
+bolts-end-enlarged.jpg is the far end cut out of bolts-early.jpg (top) and bolts-late.jpg (bottom), enlarged 6 times.
+
+Dark edge of the blue beam (brightness 0 to 255, at x 1500):
+right after the shot: down to 155 above and 153 below, the open sky above is about 175. In result-6 it was 172 and 172.
+almost gone: down to about 161 on both sides, the sky is 176 to 188. The core is 181, so by then the beam is a darker blue
+band with a thin pale line in it. It can be seen, but it is faint.
+Far end: no step in the glow of either beam, both fade out evenly. No stripes and no gaps.
+Not checked: the end at the gun, the flash covers it.
+No errors from the effect scripts, only the loading warnings for 16 pictures at the start.
