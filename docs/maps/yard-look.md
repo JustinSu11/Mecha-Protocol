@@ -49,4 +49,4 @@ So [yard_far.py](../../models/map/yard_far.py) makes a far backdrop: the fronts,
 - **What hangs over a mech is a piece of its own,** with the tag `Overhead`.
 - **Mechs that are too far away still vanish.** No backdrop can fix that.
 
-The box around a huge flat `SpecialMesh` was tried in Studio and works at level 1. The backdrop itself was **not seen in Studio yet**, because a `SpecialMesh` only takes uploaded meshes.
+The trick was tried in Studio on 2026-12-24 with a mesh of the lift, blown up to 6,400 studs. At level 1 it is drawn in all eight directions while the camera is inside its box, and not at all once the box starts 700 studs over the camera. The backdrop itself was **not seen in Studio yet**, because a `SpecialMesh` only takes uploaded meshes.
