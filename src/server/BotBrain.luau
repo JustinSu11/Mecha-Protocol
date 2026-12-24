@@ -37,6 +37,9 @@ local HIT_LATELY = 2
 -- A melee bot boosts until its enemy is this many studs away, or on wheels or tracks, which take longer to turn back, this
 -- many. It starts with at least this share of its meter.
 local BOOSTS_BEYOND, DRIVES_BEYOND, BOOSTS_FROM = 100, 150 * 2.5, 0.5
+-- A melee bot on wheels or tracks backs up when its enemy is more than this many studs inside the tightest circle it can
+-- drive, until it points at it as closely as this, in radians.
+local INSIDE, LINED_UP = 10, math.rad(20)
 -- A flying bot wants its feet this many studs over the ground, each one a bit differently, and lets them be this far
 -- off before it rises or sinks. It stays this far under its ceiling.
 local CRUISE_LOW, CRUISE_HIGH, CRUISE_SLACK = 100, 140, 10
@@ -170,6 +173,18 @@ function BotBrain.gear(distance: number, range: number, gear: number): number
 		return -1
 	end
 	return gear
+end
+
+-- The gear of a melee bot on wheels or tracks on its way to a spot `far` studs away and `off` radians to one side. Ahead it
+-- can't turn to anything inside `circle`, the radius of the tightest circle it drives, and would go around it forever.
+-- So it backs up until it points at it.
+function BotBrain.lineUp(far: number, off: number, circle: number, gear: number): number
+	if gear < 0 then
+		return if off > LINED_UP then -1 else 1
+	end
+	local aside, ahead = far * math.sin(off), far * math.cos(off)
+	local inside = circle - math.sqrt((aside - circle) ^ 2 + ahead ^ 2)
+	return if inside > INSIDE then -1 else 1
 end
 
 -- Which way it points while it weaves, as shares toward the target and sideways around it, like `walk`. `side` is 1 or

@@ -5,6 +5,7 @@ local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local BotBrain = require("../src/server/BotBrain")
 local Parts = require("../src/shared/Parts")
+local Steering = require("../src/shared/Steering")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 local THINK = 0.1
@@ -45,7 +46,7 @@ end
 local clock = 0
 local think: (number) -> ()
 local driving, way, against = false, true, false
-local detours = 0
+local detours, aimed = 0, nil :: any
 local services: { [string]: any } = {
 	ReplicatedStorage = {
 		Shared = {
@@ -63,10 +64,15 @@ local services: { [string]: any } = {
 				end,
 			},
 			Parts = Parts,
-			PunchReach = { find = function() end },
+			-- Every punch gets there.
+			PunchReach = {
+				find = function(_, _, at)
+					return at
+				end,
+			},
 			Pace = require("../src/shared/Pace"),
 			Saw = require("../src/shared/Saw"),
-			Steering = require("../src/shared/Steering"),
+			Steering = Steering,
 			WeaponPick = require("../src/shared/WeaponPick"),
 		},
 	},
@@ -115,7 +121,8 @@ local siblings: { [string]: any } = {
 		isAirborne = function()
 			return false
 		end,
-		fire = function()
+		fire = function(_, at)
+			aimed = at
 			return {}
 		end,
 	},
@@ -336,6 +343,8 @@ for steer, share in { car = 0.4, tank = 0, strafe = 1 } do
 	for _, side in { 0, 20, 40, 90, 180 } do
 		local mech = meet(blades, 200)
 		mech:SetAttribute("Steer", steer)
+		mech:SetAttribute("TurnRate", 2)
+		driving = steer ~= "strafe"
 		mech.PrimaryPart.CFrame = CFrame.Angles(0, math.rad(side), 0)
 		think(THINK)
 		local wanted = if side > 30 then share else 1
@@ -344,6 +353,83 @@ for steer, share in { car = 0.4, tank = 0, strafe = 1 } do
 			`{steer}, {side} degrees: {mech.direction.Magnitude}`
 		)
 		leave(mech)
+	end
+end
+-- On wheels it can't turn to an enemy that is inside its turning circle, and circled some for more than a minute in a
+-- Studio test on 2026-12-24. Buzzsaw is as fast and turns as fast as this one, and reaches 45 to 60 studs ahead with its
+-- blades. Wherever the enemy is, it has to get its blades to it within 8 seconds.
+do
+	local speed, turnRate, tick = 275, 2, 1 / 30
+	for _, distance in { 30, 50, 70, 100, 150 } do
+		for side = -180, 170, 10 do
+			local mech = meet(blades, 0)
+			mech:SetAttribute("Steer", "car")
+			mech:SetAttribute("Speed", speed)
+			mech:SetAttribute("TurnRate", turnRate)
+			driving = true
+			local root = mech.PrimaryPart
+			local heading, going, seconds = math.rad(side), speed, 0
+			root.Position = Vector3.new(0, 0, distance)
+			while true do
+				root.CFrame = CFrame.Angles(0, heading, 0)
+				local ahead = root.CFrame.LookVector
+				local path = Vector3.zero - root.Position
+				local far, aside = path:Dot(ahead), path:Cross(ahead).Magnitude
+				if far > 40 and far < 65 and aside < 10 then
+					break
+				end
+				seconds += tick
+				assert(seconds < 8, `From {distance} studs and {side} degrees off it never got to its enemy`)
+				clock += tick
+				think(tick)
+				-- It thinks ten times a second, and doesn't turn before the first time.
+				local facing = mech.facing or ahead
+				local wanted = math.atan2(-facing.X, -facing.Z)
+				local off = (wanted - heading + math.pi) % (2 * math.pi) - math.pi
+				local turn = turnRate * Steering.turn("car", math.abs(going) / speed) * tick
+				heading += math.clamp(off, -turn, turn)
+				local push = Steering.drive("car", mech.direction, ahead, facing):Dot(ahead) * speed
+				going += math.clamp(push - going, -375 * tick, 375 * tick)
+				root.Position += ahead * going * tick
+			end
+			leave(mech)
+		end
+	end
+end
+-- Up close it takes its enemy's weapons first, the closest one, and stays on it until it breaks off. A bot with guns
+-- shoots at any part, as before, and here that is always the first one.
+do
+	local function aim(ids: { string }, distance: number): any
+		driving, way, against = false, true, true
+		local enemy = newMech({ "JunkFrame", "JunkCannon", "JunkMachineGun" }, Vector3.new(0, 0, -distance))
+		for index, x in { 0, 40, -20 } do
+			enemy.blocks[index].Position = Vector3.new(x, 0, -distance)
+			enemy.blocks[index].CFrame = CFrame.new(x, 0, -distance)
+		end
+		local mech = newMech(ids, Vector3.zero)
+		Bots.add(mech, { miss = 0, reaction = 0, repairsBelow = 0, holds = math.huge }, function()
+			return { enemy }
+		end)
+		pushes(mech, 1, true)
+		return mech, enemy
+	end
+	local mech, enemy = aim(fists, 100)
+	assert(aimed.X == -20, `It aims at {aimed}, not at the closest weapon`)
+	-- The other one gets closer, as when they circle each other.
+	mech.PrimaryPart.Position = Vector3.new(60, 0, 0)
+	pushes(mech, 2, true)
+	assert(aimed.X == -20, "It let go of a weapon before that broke off")
+	table.remove(enemy.blocks, 3).Parent = nil
+	pushes(mech, 0.2, true)
+	assert(aimed.X == 40, "It didn't go on to the next weapon")
+	table.remove(enemy.blocks, 2).Parent = nil
+	pushes(mech, 0.2, true)
+	assert(aimed.X == 0, "Without weapons left it has to aim at the rest")
+	leave(mech)
+	for _, ids in { fists, guns } do
+		local other = aim(ids, if ids == fists then 900 else 100)
+		assert(aimed.X == 0, `{ids[1]} aims at {aimed}`)
+		leave(other)
 	end
 end
 -- Against a wall that is in the way, it still goes around, also if it shot something just now.

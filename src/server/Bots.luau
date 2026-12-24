@@ -46,8 +46,8 @@ type Bot = {
 	direction: Vector3,
 	facing: Vector3?,
 	side: number,
-	-- Whether it drives ahead (1) or backward (-1) while it weaves on wheels or tracks, and until when it has to go ahead,
-	-- because it backed into something.
+	-- Whether it drives ahead (1) or backward (-1) on wheels or tracks, while it weaves or lines up with its enemy, and
+	-- until when it has to go ahead, because it backed into something.
 	gear: number,
 	aheadUntil: number,
 	-- Where it last got anywhere, and until when it backs out of a dead end.
@@ -140,11 +140,14 @@ local function canSee(mech: Model, from: Vector3, target: Model, to: Vector3): b
 	return hit == nil or hit.Instance:IsDescendantOf(target)
 end
 
--- The spot on what is left of the target that is closest to `from`. Nothing solid may be left around its middle.
-local function closestSpot(target: Model, from: Vector3): Vector3?
-	local spot: Vector3?, least = nil, math.huge
+-- What is left of the target closest to `from`, and the closest spot on it. Nothing solid may be left around its middle.
+-- With `weapons`, only its guns, blades and arms count.
+local function closest(target: Model, from: Vector3, weapons: boolean): { part: BasePart, spot: Vector3 }?
+	local best: { part: BasePart, spot: Vector3 }?, least = nil, math.huge
 	for _, block in target:GetChildren() do
-		if block:IsA("BasePart") and block:GetAttribute("Index") ~= nil then
+		local part = Parts.list[block.Name]
+		local counts = not weapons or part ~= nil and (part.gun ~= nil or part.cut ~= nil)
+		if counts and block:IsA("BasePart") and block:GetAttribute("Index") ~= nil then
 			local inside, half = block.CFrame:PointToObjectSpace(from), block.Size / 2
 			local at = block.CFrame
 				* Vector3.new(
@@ -154,11 +157,11 @@ local function closestSpot(target: Model, from: Vector3): Vector3?
 				)
 			local away = (at - from).Magnitude
 			if away < least then
-				spot, least = at, away
+				best, least = { part = block, spot = at }, away
 			end
 		end
 	end
-	return spot
+	return best
 end
 
 local function anyPart(target: Model): BasePart?
@@ -215,10 +218,16 @@ local function weaponFor(mech: Model, bot: Bot, target: Model, at: Vector3, now:
 	return if #kinds > 0 then bot.kind else nil
 end
 
-local function shoot(mech: Model, bot: Bot, target: Model, distance: number, now: number)
-	local part = bot.aimPart
-	if not part or part.Parent ~= target or now >= bot.aimAgainAt then
-		part = anyPart(target)
+local function shoot(mech: Model, bot: Bot, target: Model, distance: number, isMelee: boolean, now: number)
+	local root, part = mech.PrimaryPart, bot.aimPart
+	local isGone = not part or part.Parent ~= target
+	if isGone or now >= bot.aimAgainAt then
+		-- Up close, a melee bot takes its enemy's weapons first. While it hits it, it stays on one until that breaks off.
+		if isGone or not bot.onSince then
+			local isClose = isMelee and distance <= CLOSE
+			local weapon = if isClose and root then closest(target, root.Position, true) else nil
+			part = if weapon then weapon.part else anyPart(target)
+		end
 		bot.aimPart = part
 		bot.aimAgainAt = now + AIM_AGAIN_AFTER
 		local function off(): number
@@ -377,8 +386,8 @@ local function think(mech: Model, bot: Bot, now: number)
 	end
 
 	local distance = (goal - position).Magnitude
-	local left = if isMelee and sees and target and distance <= CLOSE then closestSpot(target, position) else nil
-	local at = left or goal
+	local left = if isMelee and sees and target and distance <= CLOSE then closest(target, position, false) else nil
+	local at = if left then left.spot else goal
 	-- Rock and wrecks can stand between it and its goal, so it goes from one free spot to the next. In a fight it faces its
 	-- target. One in the air flies over all of it.
 	local isFighting = bot.stays or (sees and distance <= range)
@@ -399,7 +408,7 @@ local function think(mech: Model, bot: Bot, now: number)
 		local along, across = BotBrain.weave(bot.side, bot.gear)
 		local facing = toward * along + Vector3.new(-toward.Z, 0, toward.X) * across
 		bot.direction, bot.facing = facing * bot.gear, facing
-	else
+	elseif not isMelee then
 		bot.gear = 1
 	end
 	local touches = isMelee and sees and target ~= nil and isAgainst(mech, target)
@@ -408,19 +417,28 @@ local function think(mech: Model, bot: Bot, now: number)
 	-- Where a melee bot wants to stand. One that slides along its enemy without hitting it is stuck.
 	local isOn = touches and BotBrain.isHitting(isMelee, sinceHit)
 	bot.onSince = if isOn then bot.onSince or now else nil
-	local steer = mech:GetAttribute("Steer")
-	if isMelee and sees and not isOn and now >= bot.backOutUntil and typeof(steer) == "string" then
-		if root.CFrame.LookVector:Dot(toward) < AHEAD then
-			-- On wheels or tracks it would need so much room at full speed that it circles around its enemy.
-			bot.direction *= Steering.easy(steer)
-		end
-	end
 	local speed = mech:GetAttribute("Speed")
 	assert(typeof(speed) == "number", "Missing mech attribute Speed")
+	if isMelee then
+		local steer, turnRate = mech:GetAttribute("Steer"), mech:GetAttribute("TurnRate")
+		local isFree = sees and spot == at and not isOn and now >= math.max(bot.backOutUntil, bot.aheadUntil)
+		if isFree and Detour.needed(mech) and typeof(steer) == "string" and typeof(turnRate) == "number" then
+			local forward = root.CFrame.LookVector
+			local flat = Vector3.new(forward.X, 0, forward.Z)
+			local off = if flat.Magnitude > 0.1 then math.acos(math.clamp(flat.Unit:Dot(toward), -1, 1)) else 0
+			local flatFar = ((spot - position) * Vector3.new(1, 0, 1)).Magnitude
+			-- The slowest way to turn as fast as it can takes the least room. Until it points at its enemy it drives like that.
+			local easy = Steering.easy(steer)
+			bot.gear = BotBrain.lineUp(flatFar, off, speed * easy / (turnRate * Steering.turn(steer, easy)), bot.gear)
+			bot.direction *= bot.gear * (if bot.gear < 0 or math.cos(off) < AHEAD then easy else 1)
+		else
+			bot.gear = 1
+		end
+	end
 	local least = if sees then STUCK_STUDS else math.max(STUCK_STUDS, speed * STUCK_AFTER * SLIDING)
 	if bot.stays then
 		bot.direction = Vector3.zero
-	elseif isOn or (not touches and (position - bot.movedFrom).Magnitude > least) then
+	elseif isOn or ((not touches or bot.gear < 0) and (position - bot.movedFrom).Magnitude > least) then
 		bot.movedFrom, bot.movedAt = position, now
 		if bot.onSince and now - bot.onSince > bot.skill.holds and now >= bot.backOutUntil then
 			bot.backOutUntil, bot.onSince = now + BACK_OUT_FOR, nil
@@ -455,7 +473,12 @@ local function think(mech: Model, bot: Bot, now: number)
 		end
 	end
 
-	local isClosingIn = sees and isMelee and not bot.stays and not bot.detour and now >= bot.backOutUntil
+	local isClosingIn = sees
+		and isMelee
+		and not bot.stays
+		and not bot.detour
+		and now >= bot.backOutUntil
+		and bot.gear > 0
 	local strafes = mech:GetAttribute("Steer") == "strafe"
 	boost(mech, bot, BotBrain.boosts(isClosingIn, distance, strafes, bot.meter.left, bot.boosts))
 
@@ -465,7 +488,7 @@ local function think(mech: Model, bot: Bot, now: number)
 	end
 
 	if target and sees and bot.seenAt and now - bot.seenAt >= bot.skill.reaction then
-		shoot(mech, bot, target, distance, now)
+		shoot(mech, bot, target, distance, isMelee, now)
 	else
 		holdFire(mech, bot)
 	end
