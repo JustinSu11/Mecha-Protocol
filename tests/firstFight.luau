@@ -5,6 +5,8 @@ local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local Steps = require("../src/shared/FirstFight")
 local StarterKit = require("../src/shared/StarterKit")
+local FirstSteps = require("../src/shared/FirstSteps")
+local FreeRustbox = require("../src/server/FreeRustbox")
 local BotBuilds = require("../src/server/BotBuilds")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
@@ -252,11 +254,10 @@ local function play(save: any, isLoading: boolean?): World
 			wait = function()
 				return world.save
 			end,
+			-- What the real one does: the Rustbox, then the first steps.
 			finishFirstFight = function(_, won)
-				if not world.save.firstFightDone then
-					world.save.firstFightDone = true
-					world.save.crates.Rustbox = (world.save.crates.Rustbox or 0) + (if won then 1 else 0)
-				end
+				FreeRustbox.finishFight(world.save, won)
+				FirstSteps.claim(world.save, won)
 			end,
 		},
 		Practice = {
@@ -358,7 +359,16 @@ end
 
 local rig = Vector3.new(4, 5, 6)
 local function newSave(): any
-	return { firstFightDone = false, crates = {} }
+	return {
+		firstFightDone = false,
+		crates = {},
+		extras = {},
+		feats = {},
+		builds = { StarterKit.build },
+		selected = 1,
+		scrap = 0,
+		xp = 0,
+	}
 end
 
 -- A whole first fight.
@@ -453,12 +463,29 @@ world.skip()
 assert(not world.tick() and world.guide() == nil and world.targets[1].gone)
 assert(table.find(world.reported, "Skipped at Walk"), "Skipping wasn't tracked")
 assert(world.save.firstFightDone and (world.save.crates.Rustbox or 0) == 0)
+-- Skipping once the target is beaten keeps what beating it gives, once: the Rustbox and the 300 Scrap of its first step.
+world = play(newSave())
+world.condition = 0.5
+world.destroyTarget()
+assert(world.tick() and world.guide() == "Repair")
+world.skip()
+world.skip()
+assert(not world.tick())
+assert(world.save.crates.Rustbox == 1, "Skipping the repair loses the Rustbox")
+assert(world.save.scrap == 300, `Skipping the repair paid {world.save.scrap} Scrap for the target`)
+local again = play(world.save)
+again.skip()
+assert(#again.targets == 0 and world.save.crates.Rustbox == 1 and world.save.scrap == 300, "It paid twice")
+-- Skipping before the target is beaten earns neither.
+world = play(newSave())
+world.skip()
+assert(world.save.scrap == 0 and not world.save.crates.Rustbox)
 -- Skipping at the end keeps the Rustbox.
 world = play(newSave())
 world.destroyTarget()
 assert(world.tick() and world.tick() and world.guide() == "Crate")
 world.skip()
-assert(not world.tick() and world.save.crates.Rustbox == 1)
+assert(not world.tick() and world.save.crates.Rustbox == 1 and world.save.scrap == 300)
 -- A player who leaves takes the target along, and can try again next time.
 world = play(newSave())
 world.player.Parent = nil
