@@ -167,11 +167,13 @@ end
 local level, fight = { right = 392, top = 10, bottom = 48 }, { right = 346, top = 56, bottom = 113 }
 local away = { right = 0, top = 0, bottom = 0 }
 local function inYard(pieces: { WeaponPick.Piece }): number
+	local scores, first = WeaponPick.together(pieces)
 	local _, y = WeaponPick.atTop(3, {
 		width = 402,
 		crosshair = 379,
 		lines = away,
-		scores = WeaponPick.together(pieces),
+		scores = scores,
+		first = first,
 		leave = away,
 		buttons = {},
 	})
@@ -180,6 +182,8 @@ end
 assert(inYard({ fight, level, away }) >= 113, "FIGHT covers the weapons on an upright phone")
 assert(inYard({ away, level, away }) >= 48, "The level row covers the weapons on an upright phone")
 assert(inYard({ away, away, { right = 346, top = 142, bottom = 199 } }) + 63 < 74, "The weapons left the top")
+local tablet = inYard({ { right = 392, top = -44, bottom = 7 } })
+assert(tablet >= 7 and tablet < 16, "A tablet's level row touches the weapons, or pushes them away")
 -- Twelve kinds on a 684 wide window covered the Scrap (HANDOFF D92). They start below the match lines.
 local x, y = atTop(most, 684, 443, true, {})
 assert(x < 160 and y == 80, "Twelve kinds start below the match lines")
