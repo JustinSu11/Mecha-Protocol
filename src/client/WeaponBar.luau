@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local WeaponPick = require(Shared:WaitForChild("WeaponPick"))
+local Carried = require(script.Parent:WaitForChild("Carried"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
@@ -105,6 +106,8 @@ function WeaponBar.start()
 	end
 
 	local tiles: { Tile } = {}
+	-- The kinds of the whole build, whose places are their keys, and those the mech still has a gun of.
+	local all: { string } = {}
 	local kinds: { string } = {}
 	-- What the player picked last, shown at once while the server catches up.
 	local wanted: string? = nil
@@ -163,8 +166,8 @@ function WeaponBar.start()
 		ContextActionService:BindAction("PickWeapon", function(_, state, input)
 			if state == Enum.UserInputState.Begin then
 				local at = table.find(KEYS, input.KeyCode)
-				if at and kinds[at] then
-					pick(kinds[at])
+				if at and table.find(kinds, all[at]) then
+					pick(all[at])
 				end
 			end
 			return Enum.ContextActionResult.Sink
@@ -186,8 +189,10 @@ function WeaponBar.start()
 		if mech ~= current then
 			current, wanted = mech, nil
 		end
-		local ids = if mech then WeaponPick.ids(mech) else {}
-		kinds = WeaponPick.kinds(ids)
+		local read = if mech then Carried.of(mech) else nil
+		local guns = if read then read.guns else {}
+		all = if read then read.all else {}
+		kinds = if read then read.carried else {}
 		local shown = #kinds >= 2
 		row.Visible = shown
 		bind(shown)
@@ -229,7 +234,7 @@ function WeaponBar.start()
 			local made = tiles[at] or tile(at)
 			tiles[at] = made
 			local count, shownPart = 0, ""
-			for _, id in ids do
+			for _, id in guns do
 				if WeaponPick.kindOf(id) == kind then
 					count += 1
 					-- The first by name, so the picture stays the same from one frame to the next.
@@ -251,9 +256,11 @@ function WeaponBar.start()
 			made.name.Visible = picked or wide == usual
 			made.name.Size = UDim2.fromOffset(usual, 16)
 			made.name.TextSize = if small then 11 else 13
-			made.name.TextColor3 = if picked then Ui.colors.rust else Ui.colors.bone
+			made.name.TextColor3 = if picked then Ui.colors.scrap else Ui.colors.bone
+			local key = table.find(all, kind) or at
+			made.badge.Text = tostring(key)
 			-- A controller steps through the kinds, so no button picks one by itself.
-			made.badge.Visible = not small and at <= #KEYS and KeyNames.onKeys()
+			made.badge.Visible = not small and key <= #KEYS and KeyNames.onKeys()
 		end
 		for at = #kinds + 1, #tiles do
 			tiles[at].button.Visible = false

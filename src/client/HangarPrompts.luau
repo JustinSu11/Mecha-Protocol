@@ -1,6 +1,7 @@
 --!strict
 -- Hides the hangar's prompts where they are no use: another pilot's rig and build controls, which only their owner can
--- use, and every prompt behind an open window or wheel. PlayerMenu looks after its own.
+-- use, and every prompt behind an open window or wheel or while the player watches a fight. PlayerMenu looks after its
+-- own.
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
@@ -19,7 +20,9 @@ function HangarPrompts.start()
 	local shown: { [ProximityPrompt]: true } = {}
 
 	local function isCovered(): boolean
-		return HangarMenu.isOpen() or Tablet.isOpen() or Wheel.isOpen()
+		-- E switches to the next mech while watching.
+		local isWatching = player:GetAttribute("Watching") ~= nil
+		return isWatching or HangarMenu.isOpen() or Tablet.isOpen() or Wheel.isOpen()
 	end
 	local function hide(prompt: ProximityPrompt)
 		if not hidden[prompt] then
