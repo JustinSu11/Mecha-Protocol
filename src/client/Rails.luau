@@ -35,9 +35,10 @@ local GLOWS = {
 	{ 1.2, 0.65 },
 	{ 1.5, 0.75 },
 	{ 1.85, 0.84 },
-	{ 2.3, 0.9 },
-	{ 2.8, 0.93 },
-	{ 3.4, 0.95 },
+	{ 2.2, 0.82 },
+	{ 2.6, 0.87 },
+	{ 3, 0.91 },
+	{ 3.5, 0.94 },
 }
 local DARK = 7
 -- The beam fades over this many studs at both ends, instead of ending in a straight line. A short one has a third left.
@@ -210,13 +211,13 @@ local function beam(look: RailFx.Look, from: Vector3, to: Vector3, isLight: bool
 		if index == 1 then
 			continue
 		end
-		local start, finish = spots[index - 1], spots[index]
-		local core = strip(start, finish, WHITE, look.wide / 3, true)
+		local before, after = spots[index - 1], spots[index]
+		local core = strip(before, after, WHITE, look.wide / 3, true)
 		core.ZOffset = 0.1
 		local glows = {}
 		for order, glow in GLOWS do
 			local color = if order >= DARK then look.dark else look.color
-			local made = strip(start, finish, rgb(color), look.wide * glow[1], false)
+			local made = strip(before, after, rgb(color), look.wide * glow[1], false)
 			made.ZOffset = -0.1 * order
 			table.insert(glows, made)
 		end

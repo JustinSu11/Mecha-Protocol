@@ -35,7 +35,7 @@ RailFx.STRAY, RailFx.SKEW = 0.5, 2.5
 -- The most guns with current at once, on this device and on a phone.
 RailFx.MOST_GUNS, RailFx.MOST_GUNS_LIGHT = 8, 4
 -- How long the core of the beam and the glow around it stay, in seconds.
-RailFx.CORE_LASTS, RailFx.GLOW_LASTS = 0.18, 0.55
+RailFx.CORE_LASTS, RailFx.GLOW_LASTS = 0.35, 0.55
 -- The distance between two rings, in studs, and how far the thread reaches.
 RailFx.RING_GAP, RailFx.THREAD = 9, 60
 
