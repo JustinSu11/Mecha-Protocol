@@ -47,6 +47,27 @@ CrateDrop.build = function(name, camera, id, best, list)
 	return film
 end
 
+local CrateAction = require(script.Parent:WaitForChild("CrateAction"))
+local buildAction = CrateAction.build
+CrateAction.build = function(...)
+	shots = nil
+	local before = os.clock()
+	local film = buildAction(...)
+	print(("FILM built in %.0f ms"):format((os.clock() - before) * 1000))
+	local draw, last, second, count, worst = film.draw, nil, 0, 0, 0
+	film.draw = function(now)
+		local at = os.clock()
+		draw(now)
+		worst = math.max(worst, at - (last or at))
+		last, count = at, count + 1
+		if now // 1 > second then
+			print(("FILM second %d: %d frames, worst %.0f ms"):format(second, count, worst * 1000))
+			second, count, worst = now // 1, 0, 0
+		end
+	end
+	return film
+end
+
 local function light()
 	local names = {}
 	for _, it in Lighting:GetChildren() do
