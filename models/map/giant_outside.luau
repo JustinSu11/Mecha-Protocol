@@ -128,12 +128,4 @@ return function(yard)
 			Workspace.Terrain:FillBlock(bay * CFrame.new(0, 226, out), V(900, 460, 960), Air)
 		end
 	end
-	-- The basement under the yard. Its corners reach under the ground outside, where nobody sees them.
-	local COLUMNS, ROWS, SIZE = 8, 9, V(904, 492, 808)
-	for column = 1, COLUMNS do
-		for row = 1, ROWS do
-			local x, z = (column - (COLUMNS + 1) / 2) * SIZE.X, (row - (ROWS + 1) / 2) * SIZE.Z
-			Workspace.Terrain:FillBlock(Plan.middle(yard) * CFrame.new(x, -4 - SIZE.Y / 2, z), SIZE, Air)
-		end
-	end
 end

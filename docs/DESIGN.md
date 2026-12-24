@@ -39,7 +39,7 @@ The table ties each system to the story. These are first ideas to change freely.
 | Match          | A fight announced on every prisoner's screen                                                                    |
 | Squads         | Prisoners who agreed to watch each other's backs                                                                |
 | Hangar ring    | The prison block around the yard, where prisoners live and build                                                |
-| The start | The point of no return. The ground opens under every mech in the yard, shuffles the prisoners and lifts them into the fight |
+| The start | The point of no return. The screen goes to the loading picture, and the prisoners come up on lifts, shuffled, into the fight |
 | Piloting | A prisoner is wired into a rig, and the mech copies their movements |
 | Losing a fight | The mech's death travels back through the rig and kills the pilot |
 | Coming back | A fresh clone of the pilot wakes up in the hangar. Their saved build is untouched and ready to use at full health |
@@ -142,7 +142,7 @@ It is one shared, round place in the middle of the hangar, where everyone waits 
 | Phase   | Length                                                              | What happens                                                                                                                                                                                                            |
 | ------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Break | 10 seconds to 5 minutes, shorter as more squads get ready | Everyone is free in the hangar and the yard. Piloting a mech out into the yard marks its squad as ready |
-| Launch | 15 seconds | Starts only once enough squads are ready and the arena has found places for the lifts. While only those places are missing, the screen says "Preparing the arena" instead of a clock at 0:00 (Claude's choice). A hatch opens under every mech in the yard, all of them sink at once, and every squad is lifted into the arena at a random place at the same moment |
+| Launch | 15 seconds | Starts only once enough squads are ready and the arena has found places for the lifts. While only those places are missing, the screen says "Preparing the arena" instead of a clock at 0:00 (Claude's choice). Everyone who goes gets a loading screen, and then every squad is lifted into the arena at a random place at the same moment |
 | Fight   | Up to 6 minutes                                                     | Nobody can go back to the hangar until they are destroyed or the match ends                                                                                                                                             |
 | End     | A few seconds                                                       | Survivors return to the hangar and get paid, the win is paid, and the next break starts                                                                                                                                             |
 
@@ -173,6 +173,8 @@ The more squads are ready, the shorter the break. It is 5 minutes when no squad 
 
 Justin's words, 2026-12-24: "the mechs still sit in the docks and you pilot them out into the yard when ready". Being out there in a mech is all it takes: everyone in the yard in a mech goes into the next match, and players still in their dock or on foot sit it out.
 
+**A FIGHT button replaces this.** Justin asked for it on 2026-12-24 at 11:21 UTC: "what if we removed the ready up thing and just have a fight button that will queue players up for a match". It is being built on its own branch and goes into the game together with the yard. Until it is in, the rules below decide.
+
 - **A squad counts as ready while at least one of its mechs is in the yard.** Anyone who isn't out there when the launch starts sits this match out. Driving back into the dock backs out.
 - **A match needs the minimum number of ready squads** for its level. If the break ends with too few, the match waits. Once enough squads are ready, a 10-second countdown runs and then the launch starts. If squads back out and drop the count below the minimum, the countdown stops.
 - Someone who is still in their [first fight](#the-first-fight) isn't pulled into a match, though the target of it stands in the yard. They count once they opened the Rustbox or skipped the rest (Claude's choice).
@@ -181,15 +183,15 @@ Justin's words, 2026-12-24: "the mechs still sit in the docks and you pilot them
 
 **Entering the arena**
 
-How a mech gets from the yard into the arena is Claude's design, after the plates that lift the tributes into the arena in The Hunger Games, which Justin named for the [arenas](#the-arena):
+Justin's words, 2026-12-24 at 11:30 UTC: "instead of the floor opening up they just get a loading screen and then spawn into a lift bringing them up into the arena". Nothing opens or sinks in the hangar. The seconds are Claude's choice:
 
-1. A dark, round hatch with a glowing orange rim opens on the ground under each mech, wherever it stands. A mech in the air is set down on it first, and one above the stage comes down beside it. Together that takes 3 seconds.
-2. All mechs sink through their hatches at once, in 4 seconds. The floor isn't really cut open, so nobody else can fall in. A dark basement under the yard hides the empty sky below the map.
+1. The loading screen covers the view of everyone who goes into the match, wherever they are in the hangar. It has 1 second for that.
+2. Behind it, the server puts each mech on its lift, upright and with its feet on the platform. The screen stays for at least 3 more seconds and at most 8, until the arena is loaded on every player's device. It goes away for everyone at the same moment.
 3. The server picks a random place in the arena for each squad. Nobody is told where the others are.
 4. All lifts rise at the same moment, and weapons turn on when they lock into place. A squad always comes up together on one lift. The bots of the match are on theirs already.
 5. The raised platforms stay where they are for the whole match. They show where squads came up, so players can play detective and track each other down.
 
-The yard and the arena are in the same server, so the server simply moves the mechs while they are out of sight. It should load the area around the new spot on each player's device first, so nobody rises into an empty map.
+The yard and the arena are in the same server, so the server simply moves the mechs while the loading screen covers the view.
 
 **A map with airlocks still works as before,** until the new hangar is in the game: a squad is ready while one of its mechs stands in an airlock that no other squad was in first, the door shuts in 2 seconds, and the floor sinks with everyone on it. The code tells the two apart by the `HangarDoor` in the airlock models.
 
@@ -228,7 +230,6 @@ Claude chose these details, so they can change:
 
 - `SoloYard.SpawnPoints` holds one lift per squad. Each is a model with two anchored parts: `Platform`, placed where it sits when raised, and `Hatch`, the lid over its shaft. Its shaft is the model under it in `SoloYard.Arena.Shafts`. The server takes the lifts off the map when it starts, closes the holes they leave and puts each one somewhere else every match.
 - `SoloYard.HangarRing.Airlocks` holds one model per squad with an anchored part named `Platform`. In a hangar with a yard that part is an unseen marker on the floor, straight ahead of a dock, and new players get led to it. In a map with airlocks it is their floor, and a second part named `HangarDoor` closes the airlock off from the hangar. Place that door where it sits when open. The code lowers it by its own height to close it.
-- `SoloYard.HangarRing` has the number attribute `StageRadius` if a stage stands in the middle of the yard, so no hatch opens on it.
 - `SoloYard.Arena.ModuleSlots` holds one anchored, invisible part in the middle of each slot that gets a new module every match. Their names set their order. Without this folder, only the 4 by 4 grid in the middle changes.
 - A lift's `Platform` is at least as wide and as long as an airlock's. Both face the way the squad should look.
 - `SoloYard.HangarRing.Docks` holds one model per dock, with two anchored parts: `Rig`, where the pilot stands, and `MechSpot`, the floor under the mech. `BuilderControls.BuildHere` is where the pilot opens the builder.

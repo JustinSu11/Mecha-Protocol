@@ -34,8 +34,9 @@ for _, slot in { 1, 22 } do
 			{ "in its dock", -turning, turning, DOCK - turning, DOCK + turning },
 			{ "on its way to the door", -turning, turning, DOOR, DOCK },
 			{ "in the lane", -half * 2, half * 2, DOOR, DOOR + MECH + 20 },
-			{ "through the gate", -half - 5, half + 5, ARENA, DOOR },
-			{ "in the yard", -turning, turning, WAIT, ARENA },
+			-- The frame of the gate stands 50 studs out into the yard, and is as wide open as the gate.
+			{ "through the gate", -half - 5, half + 5, ARENA - 50, DOOR },
+			{ "in the yard", -turning, turning, WAIT, ARENA - 50 },
 			{ "at its waiting place", -turning, turning, WAIT - turning, WAIT + turning },
 		}
 	do
