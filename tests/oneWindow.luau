@@ -173,6 +173,9 @@ modules.ShopUi = thing({
 	tall = function(pixels)
 		return pixels
 	end,
+	pick = function(pc)
+		return pc
+	end,
 	button = function(_, text: string)
 		local button = thing()
 		buttons[text] = button
