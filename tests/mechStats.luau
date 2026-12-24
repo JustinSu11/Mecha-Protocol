@@ -261,6 +261,12 @@ local padsOnTop = MechStats.of({
 })
 assert(padsOnTop.weight <= padsOnTop.carry, "Two pads carry this mech")
 assert(padsOnTop.hoverGap == 8, `Pads on top hold the mech {padsOnTop.hoverGap} studs up`)
+-- Pads float along with the body, so the box that may never dip into the ground holds them too.
+local onPads = MechStats.of({ { id = "JunkFrame" }, { id = "JunkHoverPad", parent = 1, snap = 6 } })
+assert(
+	onPads.bodyLow.y < -10 and onPads.bodyLow.y == onPads.feetLow.y,
+	`The body ends {onPads.bodyLow.y - onPads.feetLow.y} studs over its pads`
+)
 -- Pads that carry less than the mech weighs sink to the ground, as Robocraft's hover blades stop hovering when overloaded.
 local sunk = {
 	{ id = "JunkFrame" },

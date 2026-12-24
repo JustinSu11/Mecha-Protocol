@@ -78,9 +78,17 @@ local function watch(mech: Instance)
 		bubble = made
 		shapes[mech] = { root = root, offset = root.CFrame:ToObjectSpace(box), width = made.Size.X, brokeAt = nil }
 	end
-	for _, name in { "Shield", "Armed", "Cloaked" } do
+	for _, name in { "Armed", "Cloaked" } do
 		mech:GetAttributeChangedSignal(name):Connect(refresh)
 	end
+	mech:GetAttributeChangedSignal("Shield"):Connect(function()
+		-- The bubble looks the same however much the shield holds. One that refills changes four times a second, and
+		-- measuring a big mech each time would cost frames.
+		local left = mech:GetAttribute("Shield")
+		if (typeof(left) == "number" and left > 0) ~= (bubble ~= nil) then
+			refresh()
+		end
+	end)
 	mech:GetPropertyChangedSignal("PrimaryPart"):Connect(refresh)
 	-- A mech can arrive here before its parts do, so it is measured again once they came. They come many at a time.
 	local waiting = false
