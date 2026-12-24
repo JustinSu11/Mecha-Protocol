@@ -168,6 +168,20 @@ function Look.roll(yard)
 	layout.Parent = yard.Arena
 end
 
+-- Puts another module on one site, for a look at the two that a roll leaves out.
+function Look.swap(yard, index, name)
+	local layout = yard.Arena.Layout
+	local old = layout:FindFirstChild(string.format("Slot%02d", index))
+	local module = ServerStorage.ScrapyardKit.Modules[name]:Clone()
+	module.Name = old.Name
+	module:SetAttribute("Slot", index)
+	module:SetAttribute("ModuleId", name)
+	module:PivotTo(old:GetPivot())
+	old:Destroy()
+	module.Parent = layout
+	return module
+end
+
 -- How much stands in the arena.
 function Look.count(yard)
 	local meshes, solids = 0, 0

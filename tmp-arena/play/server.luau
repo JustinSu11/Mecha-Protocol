@@ -13,10 +13,12 @@ local Server = script.Parent.Server
 local Trial = ReplicatedStorage:WaitForChild("ArenaPlay")
 local Builds = require(Trial.builds)
 local Paths = require(Trial.paths)
+local Scenes = require(Trial.scenes)
 local Look = require(ServerStorage.NewArena.Look)
 local Map = require(ServerStorage.NewArena.Map)
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
 local ArenaWays = require(Server.ArenaWays)
+local BlastWalls = require(Server.BlastWalls)
 local BotBrain = require(Server.BotBrain)
 local BotBuilds = require(Server.BotBuilds)
 local Bots = require(Server.Bots)
@@ -78,7 +80,7 @@ end
 -- 1. Far from the middle of the world. A flat plate high above the arena at each place, with a small and a huge mech.
 local function farOut()
 	local plates, runs = {}, {}
-	for index, x in { 0, 8000, 16000, 24000 } do
+	for index, x in { 0, 16200, 24000, 36000, 48600 } do
 		local plate = Instance.new("Part")
 		plate.Name = "FarPlate"
 		plate.Anchored = true
@@ -387,6 +389,208 @@ focus.Parent = workspace
 local player = Players:GetPlayers()[1] or Players.PlayerAdded:Wait()
 player.ReplicationFocus = focus
 local follow = nil
+
+-- A pilot and a mech beside one object, to judge its size by (play/scenes.luau). First set ArenaStop, so no bot walks in.
+local cast = {}
+local function standing(place, one)
+	local at = place * V(one[1], 0, one[2])
+	local ground = V(at.X, groundAt(at.X, at.Z), at.Z)
+	return CFrame.lookAt(ground, ground + place:VectorToWorldSpace(V(one[3], 0, one[4])))
+end
+local function bodyFor()
+	local folder = ServerStorage:FindFirstChild("PilotLooks")
+	local look = folder and folder:GetChildren()[1]
+	if look then
+		return look:Clone()
+	end
+	local suit = Instance.new("HumanoidDescription")
+	for _, name in { "Torso", "LeftArm", "RightArm", "LeftLeg", "RightLeg" } do
+		suit[name .. "Color"] = Color3.fromRGB(224, 110, 30)
+	end
+	suit.HeadColor = Color3.fromRGB(217, 162, 124)
+	return Players:CreateHumanoidModelFromDescriptionAsync(suit, Enum.HumanoidRigType.R15)
+end
+local usual = nil
+local function scene(name)
+	for _, thing in cast do
+		thing:Destroy()
+	end
+	table.clear(cast)
+	local plan = assert(Scenes[name], `there is no scene {name}`)
+	local object
+	for _, model in yard.Arena[if plan.fixed then "Landmarks" else "Layout"]:GetChildren() do
+		if (model:GetAttribute("ModuleId") or model.Name) == plan.piece then
+			object = model
+			break
+		end
+	end
+	if not object then
+		-- This match left it out, so it stands in for the one at site 10.
+		object = Look.swap(yard, 10, plan.piece)
+		task.wait(3)
+	end
+	-- Only its turn around the upright counts, and the ground says how high everything stands.
+	local pivot = object:GetPivot()
+	local way = pivot.LookVector
+	local place = CFrame.lookAt(pivot.Position, pivot.Position + V(way.X, 0, way.Z))
+	if not usual then
+		-- The bot whose mech is closest to 100 studs tall, the usual size.
+		local closest = math.huge
+		for index, build in BotBuilds.list do
+			local mech = MechAssembly.create(build, CFrame.identity)
+			local tall = mech:GetExtentsSize().Y
+			mech:Destroy()
+			if math.abs(tall - 100) < closest then
+				closest, usual = math.abs(tall - 100), index
+			end
+		end
+	end
+	for index, one in plan.mechs do
+		local build = BotBuilds.painted(BotBuilds.list[usual], BotBuilds.COATS[(index - 1) % #BotBuilds.COATS + 1])
+		local mech = MechAssembly.create(build, standing(place, one))
+		mech.Name = "SceneMech" .. index
+		mech:SetAttribute("Squad", 9000 + index)
+		mech.PrimaryPart.Anchored = true
+		mech.Parent = mechs
+		table.insert(cast, mech)
+		say(`scene {name}: the mech is {round(mech:GetExtentsSize().Y)} studs tall`)
+	end
+	for _, one in plan.pilots do
+		local body = bodyFor()
+		body.Name = "ScenePilot"
+		local at = standing(place, one)
+		body:PivotTo(at)
+		local box, size = body:GetBoundingBox()
+		body:PivotTo(body:GetPivot() + Vector3.yAxis * (at.Position.Y - box.Position.Y + size.Y / 2))
+		local humanoid = body:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+		end
+		body:FindFirstChild("HumanoidRootPart").Anchored = true
+		body.Parent = workspace
+		table.insert(cast, body)
+		say(`scene {name}: the pilot is {string.format("%.1f", size.Y)} studs tall`)
+	end
+	local from, at = place * plan.from, place * plan.at
+	from = V(from.X, groundAt(from.X, from.Z) + plan.from.Y, from.Z)
+	at = V(at.X, from.Y - plan.from.Y + plan.at.Y, at.Z)
+	focus.Position = from
+	workspace:SetAttribute("ViewAt", at)
+	workspace:SetAttribute("ViewWide", plan.wide)
+	workspace:SetAttribute("ViewFrom", from)
+end
+
+-- A mech that walks to a place the way bots do, with the camera behind it: ArenaWalk = Vector3 from the arena's middle.
+workspace:GetAttributeChangedSignal("ArenaWalk"):Connect(function()
+	local to = workspace:GetAttribute("ArenaWalk")
+	if typeof(to) ~= "Vector3" then
+		return
+	end
+	local goal = V(middle.X + to.X, groundAt(middle.X + to.X, middle.Z + to.Z), middle.Z + to.Z)
+	local start, nearest = nil, math.huge
+	for _, lift in Map.lifts do
+		local gap = (flatOf(middle + lift) - flatOf(goal)).Magnitude
+		if gap > 1200 and gap < nearest then
+			start, nearest = middle + lift, gap
+		end
+	end
+	local mech = make("small", CFrame.lookAt(start, V(goal.X, start.Y, goal.Z)), 9500)
+	mech.Name = "Walker"
+	task.wait(1)
+	letGo(mech)
+	workspace:SetAttribute("ArenaView", "Walker")
+	local began = os.clock()
+	local step
+	step = RunService.PreSimulation:Connect(function(seconds)
+		local at = mech.PrimaryPart.Position
+		local gap = flatOf(goal) - flatOf(at)
+		if gap.Magnitude < 80 or os.clock() - began > 90 then
+			step:Disconnect()
+			mech.PrimaryPart.Anchored = true
+			say(`the walker stopped {round(gap.Magnitude)} studs from its goal after {round(os.clock() - began)} s`)
+			return
+		end
+		local spot = ArenaWays.toward(mech, at, goal, os.clock()) or goal
+		local way = (flatOf(spot) - flatOf(at)).Unit
+		MechDrive.getUp(mech)
+		MechDrive.step(mech, way, seconds, false, way)
+	end)
+end)
+
+-- The walls around the lifts at the start: ArenaWalls = true puts them up around the first eight lift places, with a mech in
+-- each, and false lets them sink. The player's side shows them where they stand first, so nobody sees them move here.
+local rings, boxes, riders = {}, {}, {}
+workspace:GetAttributeChangedSignal("ArenaWalls"):Connect(function()
+	local up = workspace:GetAttribute("ArenaWalls")
+	if up then
+		for index = 1, 8 do
+			local at = middle + Map.lifts[index]
+			local ground = CFrame.lookAt(at, V(middle.X, at.Y, middle.Z))
+			local mech = make("small", ground, 9600 + index)
+			table.insert(riders, mech)
+			local lift = Instance.new("Model")
+			lift.Name = "TestLift" .. index
+			local ring = BlastWalls.build(lift, ground, V(180, 176, 180), mech:GetExtentsSize().Y)
+			BlastWalls.move(ring, 1)
+			lift.Parent = yard.Arena
+			table.insert(rings, ring)
+			table.insert(boxes, lift)
+			-- What keeps a wall from standing on the ground: how far its foot is off it at the four sides.
+			local gaps = {}
+			for _, side in { V(190, 0, 0), V(-190, 0, 0), V(0, 0, 190), V(0, 0, -190) } do
+				local foot = ground * side
+				table.insert(gaps, round((groundAt(foot.X, foot.Z) or -9999) - at.Y))
+			end
+			say(
+				`walls {index}: {round(ring.rise)} studs high, the mech is {round(mech:GetExtentsSize().Y)}, the ground under the four sides is {table.concat(
+					gaps,
+					", "
+				)} studs off the lift's`
+			)
+		end
+	elseif #rings > 0 then
+		local began = os.clock()
+		BlastWalls.drop(rings)
+		while rings[1].model.Parent and os.clock() - began < 10 do
+			task.wait(0.5)
+			say(
+				`walls after {string.format("%.1f", os.clock() - began)} s: {round(
+					rings[1].root.Position.Y - rings[1].up.Position.Y
+				)} studs below their full height`
+			)
+		end
+		for _, lift in boxes do
+			lift:Destroy()
+		end
+		remove(riders)
+		table.clear(rings)
+		table.clear(boxes)
+	end
+end)
+
+-- Writes ground far away while the match goes on, the way a change of map would.
+workspace:GetAttributeChangedSignal("ArenaFarWrite"):Connect(function()
+	local count = workspace:GetAttribute("ArenaFarWrite")
+	if typeof(count) ~= "number" then
+		return
+	end
+	local old = yard.Arena:GetAttribute("Middle")
+	local slowest, frames, began = 0, 0, os.clock()
+	local beat = RunService.Heartbeat:Connect(function(seconds)
+		slowest, frames = math.max(slowest, seconds), frames + 1
+	end)
+	yard.Arena:SetAttribute("Middle", middle + V(32400, 0, 0))
+	local ok, problem = pcall(require(ServerStorage.NewArena.Ground).write, yard, count)
+	yard.Arena:SetAttribute("Middle", old)
+	beat:Disconnect()
+	local took = os.clock() - began
+	say(
+		`ground far away: {count} squares in {string.format("%.1f", took)} s, the server ran {round(frames / took)} steps a second, the slowest took {round(
+			slowest * 1000
+		)} ms{if ok then "" else ", " .. tostring(problem)}`
+	)
+end)
+
 workspace:GetAttributeChangedSignal("ArenaView"):Connect(function()
 	local view = workspace:GetAttribute("ArenaView")
 	follow = nil
@@ -398,6 +602,23 @@ workspace:GetAttributeChangedSignal("ArenaView"):Connect(function()
 	if bot then
 		-- From behind and above its shoulder, the way its pilot would see it.
 		follow = bot
+		return
+	end
+	local shown = typeof(view) == "string" and string.match(view, "^scene:(%w+)$")
+	if shown then
+		scene(shown)
+		return
+	end
+	-- "walls:3" shows the walls around lift 3 from outside, "in:3" from over the mech's shoulder.
+	local where, number = string.match(tostring(view), "^(%a+):(%d+)$")
+	if where then
+		local lift = middle + Map.lifts[tonumber(number)]
+		local ground = CFrame.lookAt(lift, V(middle.X, lift.Y, middle.Z))
+		local from = ground * (if where == "in" then V(40, 125, 165) else V(420, 330, -560))
+		focus.Position = from
+		workspace:SetAttribute("ViewAt", ground * (if where == "in" then V(0, 80, -180) else V(0, 40, 0)))
+		workspace:SetAttribute("ViewWide", 70)
+		workspace:SetAttribute("ViewFrom", from)
 		return
 	end
 	local from, at, wide = Look.view(yard, view)
@@ -437,4 +658,25 @@ workspace:GetAttributeChangedSignal("ArenaStop"):Connect(function()
 	for _, mech in targets() do
 		mech:Destroy()
 	end
+end)
+
+-- 5. Speed, only when the PC is quiet: set the attribute ArenaSpeed on Workspace. The bots fight on meanwhile. The player's
+-- side measures each view with everything, without the wrecks and without the mechs, three times in turn.
+workspace:GetAttributeChangedSignal("ArenaSpeed"):Connect(function()
+	if not workspace:GetAttribute("ArenaSpeed") then
+		return
+	end
+	for _, view in { "over", "low", "giant", "flats", "air" } do
+		workspace:SetAttribute("ArenaView", view)
+		task.wait(3)
+		for turn = 1, 3 do
+			for _, mode in { "everything", "no wrecks", "no mechs" } do
+				workspace:SetAttribute("SpeedOf", `{view}, {mode}, {turn}`)
+				task.wait(5)
+			end
+		end
+	end
+	workspace:SetAttribute("SpeedOf", nil)
+	workspace:SetAttribute("ArenaSpeed", nil)
+	say("SPEED done")
 end)

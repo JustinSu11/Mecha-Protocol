@@ -86,6 +86,9 @@ task.spawn(function()
 		part.Transparency = 1
 		part.CastShadow = false
 		copy.Parent = shown
+		part.Destroying:Once(function()
+			copy:Destroy()
+		end)
 		count += 1
 	end
 	local arena = workspace.SoloYard.Arena
@@ -94,4 +97,47 @@ task.spawn(function()
 		show(part)
 	end
 	print(`ARENATEST the player's side shows {count} meshes of the wrecks`)
+end)
+-- Speed: how long frames take in a view, with and without the wrecks or the mechs. The first second of each turn is not
+-- counted, because things load then.
+local StatsService = game:GetService("Stats")
+workspace:GetAttributeChangedSignal("SpeedOf"):Connect(function()
+	local what = workspace:GetAttribute("SpeedOf")
+	local wrecks = workspace:FindFirstChild("ShownWrecks")
+		or game:GetService("ReplicatedStorage"):FindFirstChild("ShownWrecks")
+	local mode = what and string.split(what, ", ")[2]
+	if wrecks then
+		wrecks.Parent = if mode == "no wrecks" then game:GetService("ReplicatedStorage") else workspace
+	end
+	for _, mech in workspace.Mechs:GetDescendants() do
+		if mech:IsA("BasePart") then
+			mech.LocalTransparencyModifier = if mode == "no mechs" then 1 else 0
+		end
+	end
+	if not what then
+		return
+	end
+	task.wait(1)
+	local frames, cpu, gpu = {}, 0, 0
+	local ends = os.clock() + 3.8
+	while os.clock() < ends and workspace:GetAttribute("SpeedOf") == what do
+		table.insert(frames, RunService.RenderStepped:Wait())
+		cpu += StatsService.RenderCPUFrameTime
+		gpu += StatsService.RenderGPUFrameTime
+	end
+	table.sort(frames)
+	local sum = 0
+	for _, seconds in frames do
+		sum += seconds
+	end
+	local function ms(value)
+		return math.round(value * 10000) / 10
+	end
+	print(
+		`ARENATEST SPEED {what}: {math.round(#frames / sum)} FPS, frame {ms(sum / #frames)} ms, slowest 1% {ms(
+			frames[math.max(1, math.ceil(#frames * 0.99))]
+		)} ms, render CPU {math.round(cpu / #frames * 10) / 10}, GPU {math.round(gpu / #frames * 10) / 10}, {StatsService.SceneDrawcallCount} draws, {math.round(
+			StatsService.SceneTriangleCount / 1000
+		)}k triangles, quality {UserSettings():GetService("UserGameSettings").SavedQualityLevel.Name}`
+	)
 end)
