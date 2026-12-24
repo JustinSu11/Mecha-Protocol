@@ -167,6 +167,23 @@ BotBuilds.list = {
 		{ id = "JunkFlak", parent = 4, cell = { x = 1, y = 2, z = 0 }, face = 4, half = 4 },
 		{ id = "JunkCannon", parent = 4, cell = { x = -2, y = 2, z = 1 }, face = 3, turn = 2 },
 	},
+	-- A flyer on legs with two machine guns. Its four thrusters hang under its front and back blocks, so they push up, and
+	-- it still flies after one is shot off.
+	{
+		{ id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1, grid = 10 },
+		{ id = "JunkFrame", parent = 1, cell = { x = 1, y = 0, z = 0 }, face = 4 },
+		{ id = "JunkFrame", parent = 1, cell = { x = -2, y = -1, z = 0 }, face = 3 },
+		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 0, z = -2 }, face = 5 },
+		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = -1, z = 1 }, face = 6 },
+		{ id = "JunkLeg", parent = 2, cell = { x = 2, y = -2, z = 0 }, face = 2 },
+		{ id = "JunkMachineGun", parent = 2, cell = { x = 3, y = -1, z = 0 }, face = 4 },
+		{ id = "JunkLeg", parent = 3, cell = { x = -3, y = -2, z = 0 }, face = 2 },
+		{ id = "JunkMachineGun", parent = 3, cell = { x = -4, y = -1, z = 0 }, face = 3, turn = 2 },
+		{ id = "JunkThruster", parent = 4, cell = { x = 0, y = -2, z = -2 }, face = 2 },
+		{ id = "JunkThruster", parent = 4, cell = { x = -1, y = -2, z = -2 }, face = 2 },
+		{ id = "JunkThruster", parent = 5, cell = { x = 0, y = -2, z = 2 }, face = 2 },
+		{ id = "JunkThruster", parent = 5, cell = { x = -1, y = -2, z = 2 }, face = 2 },
+	},
 } :: { Build }
 
 -- Colors for the Primary, Secondary and Accent pieces, from the part of the palette that everyone has.

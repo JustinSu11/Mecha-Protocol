@@ -667,8 +667,10 @@ function MechDrive.step(
 	local push = root.AssemblyMass * MechDrive.braking(mech)
 	local goingUp = jumpStep(mech, root, ground ~= nil, up)
 	local aim = flyStep(mech, root, ground ~= nil, up, down, seconds)
-	-- The way up from a jump doesn't count against the time it can hover. Thrusters that lift it go first.
-	if not aim and not goingUp and floatStep(mech, ground ~= nil, seconds, up) then
+	-- The way up from a jump doesn't count against the time it can hover. Thrusters that lift it go first, and ones too
+	-- weak for that only slow its fall once it can't hover anymore.
+	local isLifted = aim ~= nil and Flight.canFly(number(mech, "Fly"))
+	if not isLifted and not goingUp and floatStep(mech, ground ~= nil, seconds, up) then
 		aim = FLOAT_RISE
 	end
 	-- Hover pads have nothing to push with, and neither has a mech that lost everything it moves with.
