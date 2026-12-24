@@ -147,6 +147,12 @@ function MechAssembly.release(block: BasePart)
 	end
 end
 
+-- What the solid blocks of the body hang on, so all of them move with every step and no gap opens between them.
+local function bodyOf(root: BasePart): BasePart
+	local body = root:FindFirstChild("Body")
+	return if body and body:IsA("BasePart") then body else root
+end
+
 -- Adds one part of the build to a mech, wherever the mech is now.
 function MechAssembly.attach(mech: Model, build: BuildRules.Build, index: number, spot: MechLayout.Spot): BasePart
 	local root = mech.PrimaryPart
@@ -167,10 +173,9 @@ function MechAssembly.attach(mech: Model, build: BuildRules.Build, index: number
 	block:SetAttribute("Reach", Aim.reach(placed.id))
 	block.Massless = true
 	block.CollisionGroup = "Mechs"
-	local body = root:FindFirstChild("Body")
 	-- A body part whose mesh is its block bounces as a whole with every step.
 	local bounces = Parts.list[placed.id].kind == "Structure" and not block:FindFirstChild("SkinJoint")
-	PartBlock.weld(if bounces and body and body:IsA("BasePart") then body else root, block)
+	PartBlock.weld(if bounces then bodyOf(root) else root, block)
 	block.Parent = mech
 	return block
 end
@@ -239,7 +244,7 @@ function MechAssembly.join(mech: Model, build: BuildRules.Build, indices: { numb
 		block:SetAttribute("Cubes", #parts)
 		block.Massless = true
 		block.CollisionGroup = "Mechs"
-		PartBlock.weld(root, block)
+		PartBlock.weld(bodyOf(root), block)
 		if #parts > 1 then
 			joined[block] = parts
 			block.Destroying:Once(function()
