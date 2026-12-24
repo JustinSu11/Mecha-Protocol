@@ -3,6 +3,8 @@
 -- when the player went on to another part before the answer arrived.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
+local TextPx = require("../src/shared/TextPx")
+local TouchSize = require("../src/shared/TouchSize")
 
 -- A stand-in for anything on the screen. It takes every property and remembers who listens to a press.
 local function thing(): any
@@ -43,11 +45,14 @@ local Ui = {
 	gradeColor = function()
 		return color
 	end,
+	gradeText = function()
+		return color
+	end,
 	stand = function()
 		return { view = thing(), paint = function() end, turn = function() end }
 	end,
-	card = function()
-		return info, thing()
+	card = function(_, order: number)
+		return if order == 2 then info else thing(), thing()
 	end,
 	stat = function()
 		return { frame = thing(), name = thing(), value = thing(), bar = { set = function() end } }
@@ -72,6 +77,19 @@ local Ui = {
 	setPrice = function() end,
 	scrap = function()
 		return 0
+	end,
+	-- The sizes of a PC.
+	tall = function(pixels: number)
+		return TouchSize.button(pixels, false)
+	end,
+	pick = function(pc: number)
+		return pc
+	end,
+	headline = function(name: string)
+		return name
+	end,
+	text = function(design: number, phone: number?)
+		return TextPx.size(design, false, phone)
 	end,
 }
 local nothing = function() end
@@ -101,6 +119,8 @@ local stubs: { [string]: any } = {
 			back = run
 		end,
 	},
+	-- No mech in the dock, so nothing to compare with.
+	LookPage = { load = nothing },
 	PartPreview = { part = nothing, clear = nothing },
 	RevealScreen = {
 		show = function(parts: { string })
@@ -158,6 +178,9 @@ local screen = luau.load(fs.readFile("src/client/StoreScreen.luau"), {
 			return stubs[name] or (require :: any)(`../src/shared/{name}`)
 		end,
 		task = {
+			spawn = function(run)
+				run()
+			end,
 			wait = function()
 				coroutine.yield()
 			end,
@@ -166,7 +189,7 @@ local screen = luau.load(fs.readFile("src/client/StoreScreen.luau"), {
 			end,
 		},
 		Instance = { new = thing },
-		UDim2 = { new = thing, fromOffset = thing },
+		UDim2 = { new = thing, fromOffset = thing, fromScale = thing },
 		Vector2 = { zero = { X = 0, Y = 0 } },
 		Enum = setmetatable({}, {
 			__index = function()

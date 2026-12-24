@@ -11,7 +11,6 @@ local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local BuildSummary = require(Shared:WaitForChild("BuildSummary"))
 local Brackets = require(Shared:WaitForChild("Brackets"))
 local ColumnFit = require(Shared:WaitForChild("ColumnFit"))
-local EdgeColumn = require(Shared:WaitForChild("EdgeColumn"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
 local PadPick = require(Shared:WaitForChild("PadPick"))
 local PartInfo = require(Shared:WaitForChild("PartInfo"))
@@ -39,17 +38,14 @@ local TAG_COLOR, TITLE_COLOR = "7FE0FF", "F0BE28"
 local TAG_ON_WHITE = "0B5A73"
 -- Screens lower or narrower than this get the phone's sizes, in pixels.
 local SHORT, NARROW = 500, 700
-local TITLE_WIDTH, CLOSE_WIDTH = 74, 60
+-- The room between the window's name and its tabs, and what the close button takes at the right.
+local TITLE_GAP, CLOSE_WIDTH = ShopUi.pick(16, 10), 60
 -- What the server said is asked for again after this many seconds.
 local KEEP = 20
 -- And after this many when it failed.
 local RETRY = 5
 -- On an upright phone: the share of the height for the mech, and for the numbers under it.
 local STAND_SHARE, STATS_SHARE = 0.32, 0.4
--- Where Tablet puts the Leaderboard button: how wide it is on a big screen and on an upright phone, and below which
--- width it moves. This button goes beside it.
-local BOARD_WIDTH = 160
-local BUTTON_WIDTH = 104
 local FAILED = "That didn't work. Try again in a minute."
 
 local colors, fonts = ShopUi.colors, ShopUi.fonts
@@ -112,14 +108,14 @@ end
 local function addBars(button: TextButton)
 	local padding = button:FindFirstChildOfClass("UIPadding")
 	if padding then
-		padding.PaddingLeft = UDim.new(0, 40)
+		padding.PaddingLeft = UDim.new(0, 45)
 	end
 	for at, tall in { 9, 18, 13 } do
 		local bar = Instance.new("Frame")
 		bar.AnchorPoint = Vector2.new(0, 1)
-		bar.Position = UDim2.new(0, -32 + at * 6, 0.5, 9)
+		bar.Position = UDim2.new(0, -34 + at * 6, 0.5, 9)
 		bar.Size = UDim2.fromOffset(4, tall)
-		bar.BackgroundColor3 = colors.rust
+		bar.BackgroundColor3 = colors.bone
 		bar.BorderSizePixel = 0
 		bar.Parent = button
 	end
@@ -142,39 +138,65 @@ end
 
 function StatsScreen.start()
 	local player = Players.LocalPlayer
-	-- Its button sits beside Leaderboard, below the column's buttons where they fold. See Tablet.
-	local menu = HangarMenu.create("Stats", 4, true, true, function(toggle, screen)
-		toggle.AnchorPoint = Vector2.new(1, 0)
-		toggle.Position = UDim2.new(1, -16 - BOARD_WIDTH, 0, EdgeColumn.topRight(screen.X, screen.Y))
-		toggle.Size = UDim2.fromOffset(BUTTON_WIDTH, 40)
-	end)
+	local menu = HangarMenu.create("Stats", 4, true, true)
 	local window, body = menu.window, menu.window.body
 	-- The hangar stays clear, and the player can still look around in it.
 	window.frame.BackgroundTransparency = 1
 	window.frame.Active = false
 	menu.panel.Visible = false
 	addBars(menu.toggle)
-	window.title.Size = UDim2.new(0, TITLE_WIDTH, 1, -2)
 	local tabs = ShopUi.tabs(window.header, TABS)
 	local tabRow = window.header:FindFirstChild("Tabs")
 	if tabRow and tabRow:IsA("ScrollingFrame") then
-		tabRow.Position = UDim2.fromOffset(TITLE_WIDTH, 0)
-		tabRow.Size = UDim2.new(1, -TITLE_WIDTH - CLOSE_WIDTH, 1, -2)
+		-- The heading lies beside Roblox's own buttons, so the tabs start after the window's name. They shrink until
+		-- all of them show, and where even that isn't enough, on an upright phone, the name makes room for them.
+		local title = window.title
+		local named = ShopUi.textWidth(title.Text, title.FontFace, title.TextSize) or title.TextSize * 3
+		local keys: { [string]: string } = {}
+		for at, name in TABS do
+			keys[name] = tostring(at)
+		end
+		local function placeTabs()
+			local left = title.Position.X.Offset
+			local beside = TvScale.size(window.frame).X - left - CLOSE_WIDTH
+			local isNamed = beside - named - TITLE_GAP >= ShopUi.leastTabs(TABS)
+			title.Visible = isNamed
+			if isNamed then
+				left += named + TITLE_GAP
+				beside -= named + TITLE_GAP
+			end
+			tabRow.Position = UDim2.fromOffset(left, 0)
+			tabRow.Size = UDim2.fromOffset(beside, ShopUi.HEADER_HEIGHT - 2)
+			ShopUi.fitTabs(tabs, beside, if KeyNames.onKeys() then keys else nil)
+		end
+		title:GetPropertyChangedSignal("Position"):Connect(placeTabs)
+		window.frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeTabs)
+		KeyNames.follow(tabRow, placeTabs)
+		placeTabs()
 	end
 
 	local stage = Instance.new("Frame")
 	stage.BackgroundTransparency = 1
 	stage.Parent = body
 	local stand = ShopUi.stand(stage)
-	stand.paint(colors.rust)
+	stand.paint(colors.line)
 	-- The name over the mech beside the list, and what the window is waiting for or couldn't do.
-	local caption = text(body, "", 22)
-	caption.TextXAlignment = Enum.TextXAlignment.Center
-	local under = text(body, "", 15)
+	local namePlate = Instance.new("Frame")
+	namePlate.AnchorPoint = Vector2.new(0.5, 0)
+	namePlate.BackgroundColor3 = colors.steel
+	namePlate.BackgroundTransparency = ShopUi.PANEL_FADE
+	ShopUi.pad(namePlate, 10, 2)
+	local plateList = ShopUi.list(namePlate, 0)
+	plateList.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	ShopUi.hug(namePlate, plateList, Enum.AutomaticSize.XY)
+	namePlate.Parent = body
+	local caption, under = text(namePlate, "", 22), text(namePlate, "", 15)
 	under.TextColor3 = colors.dim
-	under.TextXAlignment = Enum.TextXAlignment.Center
-	ShopUi.outline(caption)
-	ShopUi.outline(under)
+	for order, label in { caption, under } do
+		label.LayoutOrder = order
+		label.Size = UDim2.new()
+		label.AutomaticSize = Enum.AutomaticSize.XY
+	end
 	local mechPanel, mechBox = scrollPanel(body)
 	local statsPanel, statsBox = scrollPanel(body)
 	local listPanel = ShopUi.panel(body)
@@ -295,14 +317,14 @@ function StatsScreen.start()
 		local tall = pick(30, 24)
 		local bar = ShopUi.tape(parent, tall)
 		local label = text(bar, string.upper(words), pick(15, 12), fonts.title)
-		label.TextColor3 = colors.ink
+		label.TextColor3 = colors.head
 		label.Position = UDim2.fromOffset(pick(12, 8), 0)
 		label.Size = UDim2.new(1, -pick(24, 16), 1, 0)
 		return tall
 	end
 	-- A name at the left and a number at the right of the same line.
 	local function pair(parent: Instance, y: number, tall: number, left: number, name: string, value: string): TextLabel
-		local pad, size = pick(12, 8), pick(14, 11)
+		local pad, size = pick(12, 8), pick(14, 12)
 		local label = text(parent, UiText.escape(name), size)
 		label.Position, label.Size = UDim2.fromOffset(left, y), UDim2.new(1, -left - pad - 70, 0, tall)
 		local number = text(parent, value, size, fonts.number)
@@ -322,7 +344,9 @@ function StatsScreen.start()
 			return y + 24 + pad
 		end
 		local power = BuildRules.power(build)
-		local small = `<font size="{pick(14, 11)}" color="#cdd6e0"> POWER · {string.upper(Brackets.of(power))}</font>`
+		local small = `<font size="{ShopUi.text(pick(13, 11))}" color="#{colors.dim:ToHex()}"> POWER · {string.upper(
+			Brackets.of(power)
+		)}</font>`
 		local top = text(mechBox, UiText.number(power) .. small, pick(30, 18), fonts.number)
 		top.Position, top.Size = UDim2.fromOffset(pad, y), UDim2.new(1, -2 * pad, 0, pick(34, 21))
 		y += pick(38, 23)
@@ -366,16 +390,16 @@ function StatsScreen.start()
 		name.Position = UDim2.fromOffset(x, tall / 2 + pick(5, 3))
 		name.Size = UDim2.new(1, -x - right, 0, pick(30, 20))
 		local title = if file.title then `{UiText.colored(UiText.escape(file.title), TITLE_COLOR)} · ` else ""
-		local clone = text(statsBox, `{title}Clone #{file.clone}`, pick(14, 11))
+		local clone = text(statsBox, `{title}Clone #{file.clone}`, pick(14, 12))
 		clone.TextColor3 = colors.dim
 		clone.Position = UDim2.fromOffset(x, tall / 2 + pick(5, 3))
 		clone.Size = UDim2.new(1, -x - right, 0, pick(20, 15))
-		local level = box(statsBox, 0, 0, UDim.new(0, badge), pick(50, 34), colors.rust)
+		local level = box(statsBox, 0, 0, UDim.new(0, badge), pick(50, 34), colors.on)
 		level.AnchorPoint = Vector2.new(1, 0.5)
 		level.Position = UDim2.new(1, -pad, 0, tall / 2)
 		for _, part in
 			{
-				{ words = "LEVEL", size = pick(13, 11), font = fonts.title, y = 0, share = 0.42 },
+				{ words = "LEVEL", size = pick(13, 12), font = fonts.title, y = 0, share = 0.42 },
 				{ words = tostring(sheet.level), size = pick(26, 16), font = fonts.number, y = 0.38, share = 0.6 },
 			}
 		do
@@ -421,11 +445,11 @@ function StatsScreen.start()
 			frame.Position = UDim2.new(if isRight then 0.5 else 0, if isRight then gap / 2 else pad, 0, y)
 			local line = box(frame, 0, tileTall - 2, UDim.new(1, 0), 2, colors.line)
 			line.ZIndex = 2
-			local head = text(frame, tile[1], pick(13, 11), fonts.title)
+			local head = text(frame, tile[1], pick(13, 12), fonts.title)
 			head.TextColor3 = colors.dim
 			local big = text(frame, tile[2], pick(32, 20), fonts.number)
-			big.TextColor3 = if at == 1 then colors.rust else Color3.new(1, 1, 1)
-			local low = text(frame, tile[3], pick(13, 11))
+			big.TextColor3 = colors.head
+			local low = text(frame, tile[3], pick(13, 12))
 			low.TextColor3 = colors.dim
 			local from = pick(8, 4)
 			for index, label in { head, big, low } do
@@ -440,7 +464,7 @@ function StatsScreen.start()
 
 		y += pick(4, 0)
 		local heading = text(statsBox, "HOW THEY WERE DESTROYED", pick(15, 12), fonts.title)
-		heading.TextColor3 = colors.rust
+		heading.TextColor3 = colors.head
 		heading.Position, heading.Size = UDim2.fromOffset(pad, y), UDim2.new(1, -2 * pad, 0, pick(26, 17))
 		y += pick(28, 18)
 		local ways = {
@@ -452,7 +476,7 @@ function StatsScreen.start()
 		local most = math.max(sheet.guns, sheet.rams, sheet.blades, sheet.fists)
 		local names, counts, rowTall = pick(94, 69), pick(54, 41), pick(26, 17)
 		for _, way in ways do
-			local label = text(statsBox, way.name, pick(14, 11), fonts.title)
+			local label = text(statsBox, way.name, pick(14, 12), fonts.title)
 			label.Position, label.Size = UDim2.fromOffset(pad, y), UDim2.fromOffset(names - 6, rowTall)
 			local thick = pick(10, 7)
 			local track = box(
@@ -463,7 +487,7 @@ function StatsScreen.start()
 				thick,
 				colors.well
 			)
-			local fill = box(track, 0, 0, UDim.new(UiText.share(way.count, math.max(most, 1)), 0), thick, colors.rust)
+			local fill = box(track, 0, 0, UDim.new(UiText.share(way.count, math.max(most, 1)), 0), thick, colors.meter)
 			fill.Name = "Fill"
 			local number = text(statsBox, UiText.number(way.count), pick(15, 12), fonts.number)
 			number.AnchorPoint = Vector2.new(1, 0)
@@ -475,7 +499,7 @@ function StatsScreen.start()
 		local giants = text(
 			statsBox,
 			`<font color="#ffffff"><b>{UiText.number(sheet.giants)}</b></font> had at least twice {whose} Power`,
-			pick(14, 11)
+			pick(14, 12)
 		)
 		giants.TextColor3 = colors.dim
 		giants.Position, giants.Size = UDim2.fromOffset(pad, y + 2), UDim2.new(1, -2 * pad, 0, pick(22, 16))
@@ -535,7 +559,7 @@ function StatsScreen.start()
 		local faceSize = pick(34, 26)
 		local nameAt, buttonRoom, gap = pad + faceSize + pick(12, 8), pad + seeWide + pick(14, 7), pick(8, 5)
 		-- A narrow window has no room for every number, and the names come first.
-		columns = ColumnFit.keep(columns, width - nameAt - buttonRoom, pick(110, 90), gap)
+		columns = ColumnFit.keep(columns, width - nameAt - buttonRoom, pick(200, 90), gap)
 		local head = ShopUi.tape(listPanel, pick(30, 24))
 		-- Writes one line of cells, from the right. Returns where the free room at the left ends.
 		local function cells(
@@ -558,13 +582,13 @@ function StatsScreen.start()
 		end
 		local headRight = cells(head, function(at)
 			return columns[at].name
-		end, pick(14, 11), fonts.title, colors.ink)
-		local pilotHead = text(head, "PILOT", pick(14, 11), fonts.title)
-		pilotHead.TextColor3 = colors.ink
+		end, pick(14, 12), fonts.title, colors.head)
+		local pilotHead = text(head, "PILOT", pick(14, 12), fonts.title)
+		pilotHead.TextColor3 = colors.head
 		pilotHead.Position, pilotHead.Size = UDim2.fromOffset(pad, 0), UDim2.new(1, -pad - headRight, 1, 0)
 
 		local rows = lines or {}
-		local rowTall, headTall = pick(52, 40), pick(30, 24)
+		local rowTall, headTall = math.max(pick(52, 40), ShopUi.tall(0) + 4), pick(30, 24)
 		local tall = math.max(#rows, 1) * rowTall
 		local shown = math.min(tall, room - headTall)
 		local list = Instance.new("ScrollingFrame")
@@ -592,7 +616,7 @@ function StatsScreen.start()
 			row:AddTag(UiSounds.PRESSABLE)
 			row.BorderSizePixel = 0
 			row.Position, row.Size = UDim2.fromOffset(0, (at - 1) * rowTall), UDim2.new(1, 0, 0, rowTall)
-			row.BackgroundColor3 = if isMe then colors.bone else colors.rust
+			row.BackgroundColor3 = colors.on
 			row.BackgroundTransparency = if isMe then 0 elseif line.id == picked then 0.88 else 1
 			row.Parent = list
 			box(row, 0, rowTall - 1, UDim.new(1, 0), 1, colors.line)
@@ -601,20 +625,21 @@ function StatsScreen.start()
 			end, pick(17, 13), fonts.number, ink)
 			face(row, line.id, line.name, pad, UDim.new(0.5, 0), faceSize)
 			local name =
-				text(row, withClan(line.name, line.clan, if isMe then TAG_ON_WHITE else TAG_COLOR), pick(17, 13))
+				text(row, withClan(line.name, line.clan, if isMe then TAG_ON_WHITE else TAG_COLOR), pick(15, 13))
 			name.TextColor3 = ink
 			name.Position, name.Size = UDim2.fromOffset(nameAt, 0), UDim2.new(1, -nameAt - right, 1, 0)
 			if isMe then
-				local you = text(row, "YOU", pick(14, 11), fonts.title)
+				local you = text(row, "YOU", pick(14, 12), fonts.title)
 				you.TextColor3 = ink
 				you.AnchorPoint = Vector2.new(1, 0)
 				you.Position, you.Size = UDim2.new(1, -pad, 0, 0), UDim2.new(0, seeWide, 1, 0)
 				you.TextXAlignment = Enum.TextXAlignment.Center
 			else
 				local see = ShopUi.button(row, "See")
-				see.TextSize = pick(15, 12)
+				see.TextSize = ShopUi.text(pick(15, 12))
 				see.AnchorPoint = Vector2.new(1, 0.5)
-				see.Position, see.Size = UDim2.new(1, -pad, 0.5, 0), UDim2.fromOffset(seeWide, pick(34, 30))
+				see.Position, see.Size =
+					UDim2.new(1, -pad, 0.5, 0), UDim2.fromOffset(seeWide, ShopUi.tall(pick(34, 30)))
 				ShopUi.tint(see, if line.id == picked then "Main" else "Plain")
 				see.Activated:Connect(function()
 					picked = line.id
@@ -653,8 +678,9 @@ function StatsScreen.start()
 		local file = if id and kept[id] then kept[id].file else nil
 		local room = size.Y - top - margin
 		back.Visible = tab == HERE and seen ~= nil
-		back.TextSize = pick(15, 12)
-		back.Position, back.Size = UDim2.new(0, margin, 1, -margin), UDim2.fromOffset(pick(136, 112), pick(34, 32))
+		back.TextSize = ShopUi.text(pick(15, 12))
+		back.Position, back.Size =
+			UDim2.new(0, margin, 1, -margin), UDim2.fromOffset(pick(136, 112), ShopUi.tall(pick(34, 32)))
 		local backRoom = if back.Visible then back.Size.Y.Offset + pick(10, 6) else 0
 
 		-- The free part of the screen, where the mech stands: from `left` to `right`, and how tall it is.
@@ -697,10 +723,8 @@ function StatsScreen.start()
 		stage.Position, stage.Size = UDim2.fromOffset(left, 0), UDim2.fromOffset(right - left, standTall)
 
 		-- Words over the mech: whose it is beside the list, or why nothing is there yet.
-		caption.TextSize, under.TextSize = pick(22, 14), pick(15, 11)
-		caption.Position, caption.Size = UDim2.fromOffset(left, top + 4), UDim2.fromOffset(right - left, pick(28, 18))
-		under.Position = UDim2.fromOffset(left, top + 4 + pick(28, 18))
-		under.Size = UDim2.fromOffset(right - left, pick(20, 15))
+		caption.TextSize, under.TextSize = ShopUi.text(pick(16, 13)), ShopUi.text(pick(13, 11))
+		namePlate.Position = UDim2.fromOffset(math.floor((left + right) / 2), top + 4)
 		if file and isList then
 			caption.Text = withClan(file.name, file.clan, TAG_COLOR)
 			local power = UiText.number(BuildRules.power(file.build))
@@ -709,6 +733,8 @@ function StatsScreen.start()
 			caption.Text = ""
 			under.Text = if file then "" elseif problem then UiText.escape(problem) elseif id then "Loading..." else ""
 		end
+		caption.Visible, under.Visible = caption.Text ~= "", under.Text ~= ""
+		namePlate.Visible = caption.Visible or under.Visible
 		if file and #MechLayout.problems(file.build) == 0 then
 			PartPreview.build(stand.view, kept[file.id].look, file.build)
 			stage.Visible = true
@@ -724,14 +750,8 @@ function StatsScreen.start()
 		render()
 		load()
 	end
-	for at, name in TABS do
+	for _, name in TABS do
 		local button = tabs[name]
-		local size = button.Size
-		KeyNames.follow(button, function()
-			local onKeys = KeyNames.onKeys()
-			button.Text = if onKeys then `{name} [{at}]` else name
-			button.Size = if onKeys then size + UDim2.fromOffset(22, 0) else size
-		end)
 		button.Activated:Connect(function()
 			open(name)
 		end)

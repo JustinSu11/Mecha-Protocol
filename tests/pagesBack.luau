@@ -175,6 +175,9 @@ end
 local function ui(): any
 	return thing({
 		HEADER_HEIGHT = 48,
+		tall = function(size: number)
+			return size
+		end,
 		tabs = function()
 			return thing()
 		end,

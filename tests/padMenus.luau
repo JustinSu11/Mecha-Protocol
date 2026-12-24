@@ -148,6 +148,9 @@ local Pad = luau.load(luau.compile(fs.readFile("src/client/Pad.luau")), {
 					at = function(point)
 						return point / tvScale
 					end,
+					now = function()
+						return tvScale
+					end,
 				}
 				else {
 					onPad = function()
@@ -377,6 +380,13 @@ for _, selected in { season.first, tab } do
 	push(0, -1)
 	assert(rows.CanvasPosition.Y > 0 and rows.CanvasPosition.X == 0, "down doesn't scroll the list")
 	assert(levels.CanvasPosition == Vector2.zero and tabs.CanvasPosition == Vector2.zero, "down moved a sideways list")
+	-- A list scrolls in real pixels, and a TV draws everything bigger.
+	local before, normal = rows.CanvasPosition.Y, tvScale
+	tvScale = 2 * normal
+	rows.CanvasPosition = Vector2.zero
+	push(0, -1)
+	assert(math.abs(rows.CanvasPosition.Y - 2 * before) < 1, "a list scrolls slower on a TV")
+	tvScale = normal
 end
 -- A resting stick that sits a little off moves nothing.
 levels.CanvasPosition, rows.CanvasPosition = Vector2.zero, Vector2.zero

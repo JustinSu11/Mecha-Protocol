@@ -9,6 +9,7 @@ local Contracts = require(Shared:WaitForChild("Contracts"))
 local DailyFit = require(Shared:WaitForChild("DailyFit"))
 local FirstSteps = require(Shared:WaitForChild("FirstSteps"))
 local MatchRewards = require(Shared:WaitForChild("MatchRewards"))
+local ScreenColors = require(Shared:WaitForChild("ScreenColors"))
 local TimeRewards = require(Shared:WaitForChild("TimeRewards"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
@@ -26,13 +27,15 @@ local TABS = { STEPS, MATCHES, TIME, CONTRACTS }
 local colors = ShopUi.colors
 -- The 10th reward is the last of the day, so it is bigger, purple and glows (rarity that gets louder).
 local BEST_FILL = { Color3.fromHex("#7a4dff"), Color3.fromHex("#3f1fa8") }
-local CARD_FILL = { Color3.fromHex("#46586c"), Color3.fromHex("#364759") }
-local EARNED_FILL = { Color3.fromHex("#364759"), Color3.fromHex("#263444") }
+local CARD_FILL = { Color3.fromHex(ScreenColors.looks.Plain.color), colors.plate }
+local EARNED_FILL = { colors.plate, colors.steel }
 local TOP_HEIGHT, LABEL_HEIGHT, RULE_HEIGHT, FOOT_HEIGHT = 56, 26, 22, 30
 -- The room below what comes next, and how much of the hangar shows through the window. The bright parts of the hangar
 -- made small text hard to read through the shop's clearer one.
 local FOOT_GAP, FADE = 6, 0.06
-local LEAST_TEXT = 10
+local LEAST_TEXT = ShopUi.text(11)
+-- The room between the things in the heading, and how tall the Scrap's panel is there.
+local HEAD_GAP, SCRAP_HEIGHT = 8, ShopUi.pick(30, 24)
 -- The strip with the week's Warden Crate, in the color of its best grade.
 local WEEK_WIDTH, WARDEN_COLOR = 480, Color3.fromHex("#c77dff")
 -- The room at the sides of a page, and on an upright phone. There the rule under the cards takes two lines.
@@ -92,7 +95,7 @@ local function tick(parent: Instance): Frame
 	local mark = ShopUi.label(disc, "✓", 18, ShopUi.fonts.title)
 	mark.Size = UDim2.fromScale(1, 1)
 	mark.TextXAlignment = Enum.TextXAlignment.Center
-	mark.TextColor3 = colors.good
+	mark.TextColor3 = colors.ink
 	mark.ZIndex = 3
 	disc.Parent = parent
 	return disc
@@ -159,7 +162,7 @@ local function rewardCard(parent: Instance, reward: Step, name: string, isBest: 
 	fill(card, if isBest then BEST_FILL else CARD_FILL)
 	local stroke = card:FindFirstChildOfClass("UIStroke") :: UIStroke
 	local picture = icon(card, reward)
-	local gives = ShopUi.label(card, "", 22, ShopUi.fonts.number)
+	local gives = ShopUi.label(card, "", ShopUi.pick(16, 14), ShopUi.fonts.number)
 	gives.AnchorPoint = Vector2.new(0, 1)
 	gives.Position = UDim2.new(0, 0, 1, if reward.scrap then -26 else -14)
 	gives.Size = UDim2.new(1, 0, 0, 26)
@@ -170,17 +173,17 @@ local function rewardCard(parent: Instance, reward: Step, name: string, isBest: 
 		gives.TextColor3 = colors.scrap
 		local unit = ShopUi.label(card, "Scrap", 13)
 		unit.AnchorPoint = Vector2.new(0, 1)
-		unit.Position = UDim2.new(0, 0, 1, -10)
-		unit.Size = UDim2.new(1, 0, 0, 16)
+		unit.Position = UDim2.new(0, 0, 1, -8)
+		unit.Size = UDim2.new(1, 0, 0, 20)
 		unit.TextXAlignment = Enum.TextXAlignment.Center
 		unit.TextColor3 = colors.dim
 	else
 		gives.Text = MatchRewards.describe(reward)
 		gives.FontFace = ShopUi.fonts.title
-		gives.TextSize = 20
+		gives.TextSize = ShopUi.text(ShopUi.pick(15, 12))
 	end
 	shrink(gives)
-	local more = pill(card, "", colors.hazard, colors.ink, 13)
+	local more = pill(card, "", colors.on, colors.ink, 13)
 	more.AnchorPoint = Vector2.new(0.5, 0.5)
 	more.Position = UDim2.fromScale(0.5, 0)
 	more.ZIndex = 3
@@ -192,7 +195,7 @@ local function rewardCard(parent: Instance, reward: Step, name: string, isBest: 
 		tag.ZIndex = 3
 		best = tag
 	end
-	local match = ShopUi.label(holder, string.upper(name), 16, ShopUi.fonts.title)
+	local match = ShopUi.label(holder, string.upper(name), ShopUi.pick(15, 12), ShopUi.fonts.title)
 	match.AnchorPoint = Vector2.new(0, 1)
 	match.Position = UDim2.fromScale(0, 1)
 	match.Size = UDim2.new(1, 0, 0, LABEL_HEIGHT - 4)
@@ -221,15 +224,15 @@ local function topLine(parent: Instance): (TextLabel, TextLabel, Frame, TextLabe
 	top.BackgroundTransparency = 1
 	top.Size = UDim2.new(1, 0, 0, TOP_HEIGHT)
 	top.Parent = parent
-	local count = ShopUi.label(top, "0", 44, ShopUi.fonts.number)
+	local count = ShopUi.label(top, "0", ShopUi.pick(24, 20), ShopUi.fonts.number)
 	count.Size = UDim2.new(0, 60, 1, 0)
 	count.TextWrapped = false
-	local words = ShopUi.label(top, "", 18, ShopUi.fonts.title)
-	words.Position = UDim2.fromOffset(52, 6)
-	words.Size = UDim2.new(0, 200, 1, -6)
+	local words = ShopUi.label(top, "", ShopUi.pick(16, 13), ShopUi.fonts.title)
+	words.Position = UDim2.fromOffset(ShopUi.pick(24, 20), 3)
+	words.Size = UDim2.new(0, 200, 1, -3)
 	words.TextColor3 = colors.dim
 	words.TextWrapped = false
-	local timer = pill(top, "", colors.well, colors.rust, 16)
+	local timer = pill(top, "", colors.well, colors.head, 13)
 	timer.AnchorPoint = Vector2.new(1, 0.5)
 	timer.Position = UDim2.fromScale(1, 0.5)
 	timer.RichText = true
@@ -275,7 +278,7 @@ local function rewardRow(scroll: ScrollingFrame, page: Frame, words: Words): Rew
 	scroll:GetPropertyChangedSignal("Visible"):Connect(matchTab)
 	matchTab()
 	local played, playedWords, top, timer = topLine(page)
-	local progress = ShopUi.bar(top, colors.rust)
+	local progress = ShopUi.bar(top, colors.meter)
 	progress.frame.AnchorPoint = Vector2.new(0, 0.5)
 	progress.frame.Position = UDim2.new(0, 260, 0.5, 0)
 	-- The second line is only for upright phones.
@@ -376,8 +379,7 @@ local function rewardRow(scroll: ScrollingFrame, page: Frame, words: Words): Rew
 
 		local small = width < 700
 		local barLeft = if small then 180 else 260
-		played.TextSize, playedWords.TextSize = if small then 28 else 44, if small then 13 else 18
-		playedWords.Position = UDim2.fromOffset(played.TextBounds.X / TvScale.now() + 8, if small then 4 else 6)
+		playedWords.Position = UDim2.fromOffset(played.TextBounds.X / TvScale.now() + 8, if small then 2 else 3)
 		local barWidth = width - barLeft - TvScale.size(timer).X - 16
 		progress.frame.Visible = barWidth >= LEAST_BAR
 		progress.frame.Position = UDim2.new(0, barLeft, 0.5, 0)
@@ -388,7 +390,7 @@ local function rewardRow(scroll: ScrollingFrame, page: Frame, words: Words): Rew
 		played.Text = tostring(count)
 		playedWords.Text = `/ {last.at} {words.unit} today`
 		playedWords.Position = UDim2.fromOffset(played.TextBounds.X / TvScale.now() + 8, playedWords.Position.Y.Offset)
-		progress.set(UiText.share(math.min(count, last.at), last.at), colors.rust)
+		progress.set(UiText.share(math.min(count, last.at), last.at), colors.meter)
 		for _, item in cards do
 			local isEarned = count >= item.reward.at
 			local isNext = nextOne == item.reward
@@ -404,9 +406,9 @@ local function rewardRow(scroll: ScrollingFrame, page: Frame, words: Words): Rew
 			end
 			-- The best one glows purple until it is earned. In gold it looked like the next one.
 			local glows = isNext or (item.best ~= nil and not isEarned)
-			item.stroke.Color = if isNext then colors.rust elseif glows then WARDEN_COLOR else colors.line
-			item.stroke.Thickness = if isNext then 5 elseif glows then 4 else 3
-			item.match.TextColor3 = if isNext then colors.rust elseif isEarned then colors.good else colors.dim
+			item.stroke.Color = if isNext then colors.head elseif glows then WARDEN_COLOR else colors.line
+			item.stroke.Thickness = if glows then 2 else 1
+			item.match.TextColor3 = if isNext then colors.head elseif isEarned then colors.good else colors.dim
 		end
 		if weekBar and weekCount then
 			local player = Players.LocalPlayer
@@ -446,22 +448,23 @@ local function stepsPage(scroll: ScrollingFrame, page: Frame): Page
 		local card = ShopUi.panel(grid)
 		card.LayoutOrder = order
 		ShopUi.pad(card, 14, 8)
-		local name = ShopUi.label(card, string.upper(step.name), 22, ShopUi.fonts.title)
+		local name = ShopUi.label(card, string.upper(step.name), ShopUi.pick(16, 13), ShopUi.fonts.title)
 		name.Size = UDim2.new(1, -64, 0, 26)
 		ShopUi.outline(name)
 		shrink(name)
-		local how = ShopUi.label(card, step.how, 15)
+		local how = ShopUi.label(card, step.how, ShopUi.pick(13, 11))
 		how.Position = UDim2.fromOffset(0, 26)
-		how.Size = UDim2.new(1, 0, 0, 18)
+		how.Size = UDim2.new(1, 0, 0, ShopUi.text(ShopUi.pick(13, 11)))
 		how.TextColor3 = colors.dim
 		shrink(how)
-		local gives = ShopUi.label(card, string.upper(MatchRewards.describe(step)), 18, ShopUi.fonts.title)
+		local gives =
+			ShopUi.label(card, string.upper(MatchRewards.describe(step)), ShopUi.pick(14, 12), ShopUi.fonts.title)
 		gives.AnchorPoint = Vector2.new(0, 1)
 		gives.Position = UDim2.fromScale(0, 1)
 		gives.Size = UDim2.new(1, 0, 0, 20)
 		gives.TextColor3 = if step.crate then Color3.new(1, 1, 1) else colors.scrap
 		shrink(gives)
-		local nextTag = pill(card, "NEXT", colors.rust, colors.ink, 13)
+		local nextTag = pill(card, "NEXT", colors.on, colors.ink, 13)
 		nextTag.AnchorPoint = Vector2.new(1, 0)
 		nextTag.Position = UDim2.fromScale(1, 0)
 		local disc = tick(card)
@@ -489,12 +492,11 @@ local function stepsPage(scroll: ScrollingFrame, page: Frame): Page
 			local tall = math.max(LEAST_STEP, (free - (down - 1) * STEP_GAP) // down)
 			local wide = (width - (across - 1) * STEP_GAP) // across
 			local gridHeight = down * tall + (down - 1) * STEP_GAP
-			done.TextSize, words.TextSize = if isShort then 28 else 44, if isShort then 13 else 18
-			words.Position = UDim2.fromOffset(done.TextBounds.X / TvScale.now() + 8, if isShort then 4 else 6)
+			words.Position = UDim2.fromOffset(done.TextBounds.X / TvScale.now() + 8, if isShort then 2 else 3)
 			top.Size = UDim2.new(1, 0, 0, head)
 			grid.Position = UDim2.fromOffset(0, head + 6)
 			grid.Size = UDim2.fromOffset(width, gridHeight)
-			cells.CellSize = UDim2.fromOffset(wide, tall)
+			cells.CellSize = TvScale.cell(wide, tall)
 			rule.Position = UDim2.fromOffset(0, head + 6 + gridHeight + 6)
 			rule.Size = UDim2.new(1, 0, 0, RULE_HEIGHT)
 			local content = head + 6 + gridHeight + 6 + RULE_HEIGHT + 12
@@ -512,8 +514,8 @@ local function stepsPage(scroll: ScrollingFrame, page: Frame): Page
 				local isNext = following ~= nil and following.id == id
 				item.tick.Visible, item.nextTag.Visible = isDone(id), isNext
 				fill(item.card, if isDone(id) then EARNED_FILL else CARD_FILL)
-				item.stroke.Color = if isNext then colors.rust else colors.line
-				item.stroke.Thickness = if isNext then 5 else 3
+				item.stroke.Color = if isNext then colors.head else colors.line
+				item.stroke.Thickness = if isNext then 2 else 1
 			end
 			return following ~= nil
 		end,
@@ -530,7 +532,7 @@ local MATCH_WORDS: Words = {
 		return `{left} MORE!`
 	end,
 	away = function(left)
-		return `after <b><font color="#f7941d">{left} more {if left == 1 then "match" else "matches"}</font></b>`
+		return `after <b><font color="#ffffff">{left} more {if left == 1 then "match" else "matches"}</font></b>`
 	end,
 	rule = "Only matches where you deal damage count. Rewards arrive on their own.",
 	hasWeek = true,
@@ -548,7 +550,7 @@ local TIME_WORDS: Words = {
 		return `{left} MIN LEFT`
 	end,
 	away = function(left)
-		return `in <b><font color="#f7941d">{left} {if left == 1 then "minute" else "minutes"}</font></b>`
+		return `in <b><font color="#ffffff">{left} {if left == 1 then "minute" else "minutes"}</font></b>`
 	end,
 	rule = "Counts in the hangar, the builder and in fights. It pauses when you step away. Rewards arrive on their own.",
 	hasWeek = false,
@@ -559,17 +561,15 @@ end
 
 function ContractScreen.start()
 	local player = Players.LocalPlayer
-	local menu = HangarMenu.create("Daily", -3, true, true)
-	local scrap = ShopUi.scrapPill(menu.window.header)
+	local menu = HangarMenu.create("Daily", -1, true, true)
+	local scrap, writeScrap = ShopUi.scrapPill(menu.window.header)
 	scrap.AnchorPoint = Vector2.new(1, 0.5)
-	scrap.Position = UDim2.new(1, -66, 0.5, -2)
-	scrap.Size = UDim2.fromOffset(0, 40)
+	scrap.Size = UDim2.fromOffset(0, SCRAP_HEIGHT)
 	menu.panel.Position = UDim2.fromOffset(0, ShopUi.TABS_HEIGHT)
 	menu.panel.Size = UDim2.new(1, 0, 1, -ShopUi.TABS_HEIGHT)
 	local tabs = ShopUi.tabs(menu.window.body, TABS)
-	local subtitle = ShopUi.label(menu.window.header, "", 15)
-	subtitle.Position = UDim2.fromOffset(110, 0)
-	subtitle.Size = UDim2.new(0.4, 0, 1, -4)
+	local subtitle = ShopUi.label(menu.window.header, "", 13)
+	subtitle.Size = UDim2.new(0.4, 0, 1, -2)
 	subtitle.TextColor3 = colors.dim
 	subtitle.TextWrapped = false
 	subtitle.TextTruncate = Enum.TextTruncate.AtEnd
@@ -583,7 +583,7 @@ function ContractScreen.start()
 		scroll.CanvasSize = UDim2.new()
 		scroll.ScrollingDirection = Enum.ScrollingDirection.Y
 		scroll.ScrollBarThickness = 6
-		scroll.ScrollBarImageColor3 = colors.rust
+		scroll.ScrollBarImageColor3 = colors.dim
 		scroll.Position = UDim2.fromOffset(0, ShopUi.TABS_HEIGHT)
 		scroll.Size = UDim2.new(1, 0, 1, -ShopUi.TABS_HEIGHT)
 		scroll.Parent = menu.window.body
@@ -595,6 +595,18 @@ function ContractScreen.start()
 		frame.Parent = scroll
 		return scroll, frame, sides
 	end
+	-- The heading lies beside Roblox's own buttons, so the line under the name starts after it, and the Scrap stands
+	-- left of the close button.
+	local title, close = menu.window.title, menu.close
+	local titleWidth = ShopUi.textWidth(title.Text, title.FontFace, title.TextSize) or title.TextSize * 3
+	local function placeHead()
+		subtitle.Position = UDim2.fromOffset(title.Position.X.Offset + titleWidth + HEAD_GAP, 0)
+		local at = close.Position
+		scrap.Position = UDim2.new(at.X.Scale, at.X.Offset - close.Size.X.Offset - HEAD_GAP, at.Y.Scale, at.Y.Offset)
+	end
+	title:GetPropertyChangedSignal("Position"):Connect(placeHead)
+	close:GetPropertyChangedSignal("Position"):Connect(placeHead)
+	placeHead()
 	menu.panel.Visible = false
 	menu.window.frame.BackgroundTransparency = FADE
 	local stepsScroll, stepsFrame, stepsSides = page()
@@ -625,22 +637,22 @@ function ContractScreen.start()
 		card.LayoutOrder = order
 		fill(card, CARD_FILL)
 		ShopUi.pad(card, 16, 14)
-		local tier = pill(card, tierName, colors.well, colors.rust, 13)
-		local name = ShopUi.label(card, "", 22, ShopUi.fonts.title)
+		local tier = pill(card, tierName, colors.well, colors.head, 13)
+		local name = ShopUi.label(card, "", ShopUi.pick(16, 13), ShopUi.fonts.title)
 		name.Position = UDim2.fromOffset(0, 30)
 		name.Size = UDim2.new(1, -30, 0, 54)
 		name.TextYAlignment = Enum.TextYAlignment.Top
 		ShopUi.outline(name)
-		ShopUi.fitText(name, 14)
-		local bar = ShopUi.bar(card, colors.rust)
+		ShopUi.fitText(name, 11)
+		local bar = ShopUi.bar(card, colors.meter)
 		bar.frame.Position = UDim2.fromOffset(0, 90)
 		bar.frame.Size = UDim2.new(1, 0, 0, 16)
-		local count = ShopUi.label(card, "", 15, ShopUi.fonts.number)
+		local count = ShopUi.label(card, "", 13, ShopUi.fonts.number)
 		count.Position = UDim2.fromOffset(0, 112)
 		count.Size = UDim2.new(1, 0, 0, 20)
 		count.RichText = true
 		shrink(count)
-		local gives = ShopUi.label(card, "Gives  <b>Rustbox</b>", 16)
+		local gives = ShopUi.label(card, "Gives  <b>Rustbox</b>", 13)
 		gives.AnchorPoint = Vector2.new(0, 1)
 		gives.Position = UDim2.fromScale(0, 1)
 		gives.Size = UDim2.new(1, 0, 0, 22)
@@ -703,11 +715,10 @@ function ContractScreen.start()
 		end
 	end
 
-	-- Sizes both pages and the reward cards to the window.
+	-- Sizes both pages and the reward cards to the window. The tabs start where the rows below them start.
 	local function layOut()
 		local area = TvScale.size(menu.window.body)
 		local outside, room = area.X, area.Y - ShopUi.TABS_HEIGHT - 12
-		ShopUi.fitTabs(tabs, outside)
 		local lines = DailyFit.lines(outside - 2 * PAGE_SIDES, #MatchRewards.list)
 		local isSlim = lines > 1
 		local sides = if isSlim then PAGE_SIDES_SLIM else PAGE_SIDES
@@ -715,6 +726,10 @@ function ContractScreen.start()
 			item.PaddingLeft, item.PaddingRight = UDim.new(0, sides), UDim.new(0, sides)
 		end
 		local width = outside - 2 * sides
+		if tabRow and tabRow:IsA("ScrollingFrame") then
+			tabRow.Position, tabRow.Size = UDim2.fromOffset(sides, 0), UDim2.fromOffset(width, ShopUi.TABS_HEIGHT)
+		end
+		ShopUi.fitTabs(tabs, width)
 		local ruleHeight = if isSlim then RULE_HEIGHT_SLIM else RULE_HEIGHT
 		local tall = math.max(room, if isSlim then DailyFit.LEAST_CONTRACTS else DailyFit.LEAST_HEIGHT)
 		steps.layOut(width, room, isSlim)
@@ -737,7 +752,7 @@ function ContractScreen.start()
 	local function refresh()
 		menu.update(true)
 		local held = player:GetAttribute("Scrap")
-		scrap.Text = `SCRAP {UiText.number(if typeof(held) == "number" then held else 0)}`
+		writeScrap(if typeof(held) == "number" then held else 0)
 		local now = workspace:GetServerTimeNow()
 		local day = now // Contracts.DAY
 		local isCurrent = player:GetAttribute("ContractDay") == day
@@ -746,6 +761,8 @@ function ContractScreen.start()
 			seenDay = day
 		end
 		ShopUi.markNew(tabs[CONTRACTS], seenDay ~= day and openTab ~= CONTRACTS)
+		-- The DAILY button shows it too, or a player would never know to look inside.
+		HangarMenu.dot(menu.toggle, seenDay ~= day)
 		local function today(name: string): number
 			local value = if isCurrent then player:GetAttribute(name) else nil
 			return if typeof(value) == "number" then value else 0
@@ -781,7 +798,7 @@ function ContractScreen.start()
 			finished += if isDone then 1 else 0
 			local card = contractCards[order]
 			card.name.Text = item.name
-			card.bar.set(UiText.share(have, item.goal), colors.rust)
+			card.bar.set(UiText.share(have, item.goal), colors.meter)
 			card.count.Text =
 				`{UiText.number(have)} / {UiText.number(item.goal)}  <font color="#a7b0bc">{Achievements.FEATS[item.feat]}</font>`
 			card.tick.Visible = isDone

@@ -6,41 +6,43 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local Crates = require(Shared:WaitForChild("Crates"))
 local Grades = require(Shared:WaitForChild("Grades"))
+local PartCompare = require(Shared:WaitForChild("PartCompare"))
 local PartInfo = require(Shared:WaitForChild("PartInfo"))
 local PartPrices = require(Shared:WaitForChild("PartPrices"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local Products = require(Shared:WaitForChild("Products"))
 local StatBars = require(Shared:WaitForChild("StatBars"))
 local StoreList = require(Shared:WaitForChild("StoreList"))
+local TextPx = require(Shared:WaitForChild("TextPx"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local LookPage = require(script.Parent:WaitForChild("LookPage"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
-local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local StoreScreen = {}
 
 local REFRESH_EVERY = 0.2
 local HIGHEST_GRADE = 12
-local ANY = "Any"
--- The row of filters: its height, the room in a chip beside its letters on a phone and on a bigger screen, and how wide
--- a letter is. A narrower list than NARROW gets the phone's.
-local ROW_HEIGHT, CHIP_ROOM, CHIP_ROOM_WIDE, LETTER, NARROW = 44, 16, 28, 9, 900
--- Shorter names, so the whole row fits on a phone.
-local SHORT_NAMES: { [string]: string } = { Structure = "Body", Movement = "Move" }
+local ALL = "All"
+-- The row of filters: how high a chip is, its letters and the room at each side of them, in the pixels of the design's
+-- frames. A thumb gets a higher chip.
+local CHIP_HEIGHT, CHIP_TEXT, CHIP_SIDES = Ui.tall(30), Ui.pick(13, 11), Ui.pick(10, 6)
 -- How many cards the list starts with, and how many more each time the player nears its end. All of them at once would
 -- be hundreds.
 local MORE_CARDS = 24
 -- The server refuses a look that comes right after another one, so it is asked again this many seconds later.
 local LOOK_AGAIN_AFTER = 0.2
--- The types the cards can be cut down to. A chip for any of them comes first.
-local KINDS: { Parts.Kind } = { "Structure", "Movement", "Weapon", "Utility" }
+-- The types the cards can be cut down to, in the order of the builder's list. A chip for all of them comes first.
+local KINDS: { Parts.Kind } = { "Weapon", "Movement", "Structure", "Utility" }
+local KIND_NAMES: { [Parts.Kind]: string } = { Weapon = "Weapons" }
 
 -- What a part costs, such as "320 SCRAP". Returns nothing for a Robux part that isn't for sale yet.
 local function price(id: string): string?
@@ -66,7 +68,7 @@ function StoreScreen.start()
 		return
 	end
 
-	local menu = HangarMenu.create("Shop", 0, true, true)
+	local menu = HangarMenu.create("Shop", -3, true, true)
 	local panel = menu.panel
 
 	-- The parts that pass the filters, and how many of them have a card so far.
@@ -88,16 +90,25 @@ function StoreScreen.start()
 	for at = 1, StatBars.MOST do
 		stats[at] = Ui.stat(panel, 2 + at)
 	end
-	local buyButton = Ui.button(panel, "", 20)
+	-- Under the bars: how the part compares with the one on the player's mech.
+	local versus, versusCard = Ui.card(panel, 15)
+	-- The mech in the player's dock, or nothing until the server has sent it.
+	local mech: BuildRules.Build? = nil
+	local function loadMech()
+		task.spawn(function()
+			mech = LookPage.load()
+		end)
+	end
+	local buyButton = Ui.button(menu.actions, "", 1)
 	buyButton.Size = UDim2.new(1, 0, 0, 60)
-	buyButton.TextSize = 24
+	buyButton.TextSize = Ui.text(24)
 	Ui.tint(buyButton, "Hot")
-	local sellButton = Ui.button(panel, "", 21)
+	local sellButton = Ui.button(menu.actions, "", 2)
 	-- The front page.
 	local filters = Instance.new("ScrollingFrame")
 	filters.Selectable = false
 	filters.Name = "Filters"
-	filters.Size = UDim2.new(1, 0, 0, ROW_HEIGHT)
+	filters.Size = UDim2.new(1, 0, 0, CHIP_HEIGHT)
 	filters.BackgroundTransparency = 1
 	filters.BorderSizePixel = 0
 	filters.ScrollingDirection = Enum.ScrollingDirection.X
@@ -107,10 +118,10 @@ function StoreScreen.start()
 	filters.LayoutOrder = 30
 	filters.Parent = panel
 	Ui.list(filters, 4, true)
-	local gradeButton = Ui.button(filters, "", 0)
+	local gradeButton = Ui.button(filters, "", #KINDS + 2)
 	gradeButton.TextWrapped = false
 	Ui.flat(gradeButton)
-	-- By grade, with Any at 0.
+	-- By grade, with All at 0.
 	local gradeGrid = Ui.grid(panel, HIGHEST_GRADE + 1, 4, 31)
 	local gradeButtons: { [number]: TextButton } = {}
 	local kindChips: { [string]: TextButton } = {}
@@ -136,29 +147,26 @@ function StoreScreen.start()
 	end
 
 	-- A chip is as wide as its name. A set width keeps the row steady.
-	local function fitChip(chip: TextButton, text: string, isNarrow: boolean)
+	local function fitChip(chip: TextButton, text: string)
 		chip.Text = text
-		chip.TextSize = if isNarrow then 15 else 17
-		chip.Size = UDim2.fromOffset(
-			(if isNarrow then CHIP_ROOM else CHIP_ROOM_WIDE) + LETTER * (utf8.len(text) or 0),
-			ROW_HEIGHT
-		)
+		chip.TextSize = Ui.text(CHIP_TEXT, CHIP_TEXT)
+		chip.Size = UDim2.fromOffset(2 * CHIP_SIDES + TextPx.capitals(text, CHIP_TEXT), CHIP_HEIGHT)
 	end
 
 	local function refresh()
 		local id = picked
 		local part = id and Parts.list[id]
 		if id and part then
-			local hex = Grades.colors[part.grade]
+			local hex = Ui.gradeText(part.grade):ToHex()
 			local lines = PartInfo.lines(id)
 			for at, line in lines do
 				lines[at] = UiText.escape(line)
 			end
 			lines[1] = UiText.colored(lines[1], hex)
-			table.insert(lines, 1, `<font size="24"><b>{UiText.colored(string.upper(part.name), hex)}</b></font>`)
+			table.insert(lines, 1, Ui.headline(part.name, hex))
 			table.insert(lines, `<b>You have {have}</b> ({spare} spare)`)
 			if message ~= "" then
-				table.insert(lines, `<b>{UiText.colored(message, Ui.colors.hazard:ToHex())}</b>`)
+				table.insert(lines, `<b>{UiText.colored(message, Ui.colors.head:ToHex())}</b>`)
 			end
 			info.Text = table.concat(lines, "\n")
 			local cost = price(id)
@@ -183,6 +191,19 @@ function StoreScreen.start()
 				stat.bar.set(bar.share, Ui.gradeColor(part.grade))
 			end
 		end
+		local mine = if id and mech then PartCompare.mine(id, mech) else nil
+		local compared = if id
+				and part
+				and mine
+			then PartCompare.text(
+				Parts.list[mine].name,
+				PartCompare.changes(part, Parts.list[mine]),
+				Ui.colors.good:ToHex(),
+				Ui.colors.short:ToHex()
+			)
+			else nil
+		versusCard.Visible = compared ~= nil
+		versus.Text = compared or ""
 		local isHome = id == nil
 		menu.close.Text = if isHome then "CLOSE" else "BACK"
 		menu.split(not isHome)
@@ -190,28 +211,21 @@ function StoreScreen.start()
 		buyButton.Visible = not isHome
 		sellButton.Visible = id ~= nil and spare > 0 and PartPrices.sell(id) ~= nil
 		filters.Visible, cardGrid.Visible, gradeGrid.Visible = isHome, isHome, isHome and isChoosing
-		local isNarrow = TvScale.size(panel).X < NARROW
-		fitChip(
-			gradeButton,
-			`Grade: {if grade then Grades.names[grade] else ANY} {if isChoosing then "▲" else "▼"}`,
-			isNarrow
-		)
+		fitChip(gradeButton, `{if grade then Grades.names[grade] else "Grade"} {if isChoosing then "▲" else "▼"}`)
 		for at, chip in gradeButtons do
-			local color = if at == 0 then Ui.colors.rust else Ui.gradeColor(at)
+			local color = if at == 0 then Ui.colors.on else Ui.gradeColor(at)
 			local isPicked = at == (grade or 0)
 			chip.BackgroundColor3 = if isPicked then color else Ui.colors.plate
 			chip.TextColor3 = if isPicked then Ui.colors.ink elseif at == 0 then Ui.colors.bone else color
 		end
-		gradeButton.BackgroundColor3 = if grade then Ui.gradeColor(grade) else Ui.colors.rust
-		gradeButton.TextColor3 = Ui.colors.ink
+		gradeButton.BackgroundColor3 = if grade then Ui.gradeColor(grade) else Ui.colors.raised
+		gradeButton.TextColor3 = if grade then Ui.colors.ink else Ui.colors.bone
 		for name, chip in kindChips do
-			fitChip(chip, if isNarrow then SHORT_NAMES[name] or name else name, isNarrow)
-			Ui.tint(chip, if name == (kind or ANY) then "Picked" else "Plain")
+			Ui.tint(chip, if name == (kind or ALL) then "Picked" else "Plain")
 		end
 		local shows = isHome and menu.isShown()
 		-- More cards once the end of the list is less than a screen away.
-		local scrolled = panel.CanvasPosition.Y * TvScale.now()
-		local left = panel.AbsoluteCanvasSize.Y - scrolled - panel.AbsoluteSize.Y
+		local left = panel.AbsoluteCanvasSize.Y - panel.CanvasPosition.Y - panel.AbsoluteSize.Y
 		if shows and left < panel.AbsoluteSize.Y and #cards >= math.min(listed, #ids) then
 			listed = math.min(listed + MORE_CARDS, #ids)
 		end
@@ -233,7 +247,7 @@ function StoreScreen.start()
 			PartPreview.part(card.view, cardId)
 			Ui.grade(card, listing.grade)
 			card.name.Text = listing.name
-			card.detail.Text = `{listing.kind}, Power {listing.power}`
+			card.detail.Text = PartInfo.short(cardId)
 			local scrap = PartPrices.buy(cardId)
 			Ui.setPrice(
 				card,
@@ -297,6 +311,8 @@ function StoreScreen.start()
 		picked = id
 		have, spare, message = 0, 0, ""
 		panel.CanvasPosition = Vector2.zero
+		-- The mech can have changed since the last part.
+		loadMech()
 		ask("look", id)
 		-- With a keyboard or a controller, Roblox would select the lowest button and scroll the part's name away.
 		if GuiService.SelectedObject and picked == id then
@@ -317,8 +333,8 @@ function StoreScreen.start()
 		refresh()
 	end)
 	for at = 0, HIGHEST_GRADE do
-		local chip = Ui.button(gradeGrid, if at == 0 then ANY else Grades.names[at], at)
-		chip.TextSize = 15
+		local chip = Ui.button(gradeGrid, if at == 0 then ALL else Grades.names[at], at)
+		chip.TextSize = Ui.text(CHIP_TEXT, CHIP_TEXT)
 		-- Its grade's own color, not a fade.
 		Ui.flat(chip)
 		gradeButtons[at] = chip
@@ -329,15 +345,16 @@ function StoreScreen.start()
 		end)
 	end
 	local function addChip(name: string, order: number, shows: Parts.Kind?)
-		local chip = Ui.button(filters, name, order)
+		local chip = Ui.button(filters, "", order)
 		chip.TextWrapped = false
+		fitChip(chip, if shows then KIND_NAMES[shows] or name else name)
 		kindChips[name] = chip
 		chip.Activated:Connect(function()
 			kind = shows
 			filter()
 		end)
 	end
-	addChip(ANY, 1, nil)
+	addChip(ALL, 1, nil)
 	for order, name in KINDS do
 		addChip(name, order + 1, name)
 	end
@@ -365,6 +382,9 @@ function StoreScreen.start()
 		end
 	end)
 	local function open()
+		if picked then
+			loadMech()
+		end
 		menu.show()
 		refresh()
 	end

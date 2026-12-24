@@ -68,6 +68,9 @@ local modules: { [string]: any } = {
 		panel = piece,
 		label = piece,
 		button = piece,
+		text = function(size: number)
+			return size
+		end,
 		key = function(_, text: string)
 			local made = piece()
 			made.Text = text
@@ -97,6 +100,7 @@ local folder: any = {}
 function folder.WaitForChild(_, name: string): any
 	return if name == "Shared" then folder else name
 end
+folder.FindFirstChild = nothing
 services.ReplicatedStorage = folder
 local function load(path: string): any
 	local environment: { [string]: any } = {

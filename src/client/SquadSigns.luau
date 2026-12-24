@@ -76,7 +76,7 @@ local function bend(character: Model, limb: string, name: string, transform: CFr
 	end
 end
 
--- A small person: orange for a taken place, an outline for an open one.
+-- A small person: white for a taken place, an outline for an open one.
 local function pip(parent: Instance, size: number, isTaken: boolean, order: number)
 	local box = Instance.new("Frame")
 	box.BackgroundTransparency = 1
@@ -94,10 +94,10 @@ local function pip(parent: Instance, size: number, isTaken: boolean, order: numb
 		shape.Position = piece.at
 		shape.Size = piece.size
 		shape.BorderSizePixel = 0
-		shape.BackgroundColor3 = Ui.colors.rust
+		shape.BackgroundColor3 = Ui.colors.head
 		shape.BackgroundTransparency = if isTaken then 0 else 1
 		Ui.corner(shape, 999)
-		Ui.stroke(shape, if isTaken then Ui.colors.rust else Ui.colors.dim, 1)
+		Ui.stroke(shape, if isTaken then Ui.colors.head else Ui.colors.dim, 1)
 		shape.Parent = box
 	end
 end
@@ -109,12 +109,12 @@ local function drawSign(parent: Instance, have: number, places: number, isPhone:
 	panel.BackgroundColor3 = Ui.colors.well
 	panel.BackgroundTransparency = Ui.PANEL_FADE
 	panel.BorderSizePixel = 0
-	Ui.stroke(panel, Ui.colors.rust, 2)
+	Ui.stroke(panel, Ui.colors.head, 2)
 	panel.Parent = parent
 	local title = Ui.label(panel, "LOOKING FOR SQUAD", if isPhone then 14 else 20, Ui.fonts.title)
 	title.Size = UDim2.fromScale(1, 0.46)
 	title.BackgroundTransparency = 0
-	title.BackgroundColor3 = Ui.colors.rust
+	title.BackgroundColor3 = Ui.colors.on
 	title.TextColor3 = Ui.colors.ink
 	title.TextXAlignment = Enum.TextXAlignment.Center
 	title.TextWrapped = false
@@ -249,7 +249,7 @@ local function makeBar(playerGui: Instance): (name: string?, ends: number?, mess
 	ring.AnchorPoint = Vector2.new(0, 0.5)
 	ring.BackgroundTransparency = 1
 	Ui.corner(ring, 999)
-	Ui.stroke(ring, Ui.colors.rust, 3)
+	Ui.stroke(ring, Ui.colors.head, 3)
 	ring.Parent = bar
 	local count = Ui.label(ring, "", 24, Ui.fonts.number)
 	count.Size = UDim2.fromScale(1, 1)
@@ -259,7 +259,7 @@ local function makeBar(playerGui: Instance): (name: string?, ends: number?, mess
 	title.TextTruncate = Enum.TextTruncate.AtEnd
 	local detail = Ui.label(bar, "Solo has no squads, so you two ride up together", 15)
 	detail.TextColor3 = Ui.colors.dim
-	detail.TextWrapped = false
+	detail.TextWrapped = true
 	detail.TextTruncate = Enum.TextTruncate.AtEnd
 	local stay = Ui.button(bar, "Stay")
 	stay:AddTag(Ui.CONTROL)
@@ -273,25 +273,30 @@ local function makeBar(playerGui: Instance): (name: string?, ends: number?, mess
 	end)
 
 	local function place()
-		local isPhone = TvScale.size(gui).Y < PHONE_HEIGHT
+		local screen = TvScale.size(gui)
+		-- An upright phone is as narrow as the others are low.
+		local isPhone = math.min(screen.X, screen.Y) < PHONE_HEIGHT
 		local isRide = endsAt ~= nil
 		local round, edge = if isPhone then 40 else 54, if isPhone then 8 else 14
 		local left = if isRide then edge * 2 + round else edge
 		local right = if isRide then (if isPhone then 76 else 92) + edge * 2 else edge
-		local below, tall = if isPhone then 8 else 18, if isRide then round + edge * 2 else 48
+		local wide = math.min(if isPhone then 400 else 520, screen.X - 2 * edge)
+		-- On the smallest phones the second line takes two.
+		local extra = if isRide and wide < 390 then 18 else 0
+		local below, tall = if isPhone then 8 else 18, if isRide then round + edge * 2 + extra else 48
 		bar.Position = UDim2.new(0.5, 0, 1, -below)
-		bar.Size = UDim2.fromOffset(if isPhone then 360 else 520, tall)
+		bar.Size = UDim2.fromOffset(wide, tall)
 		-- An open window ends above the countdown. A message goes away by itself.
 		HangarMenu.setFoot(if isRide then below + tall else 0)
 		ring.Visible, detail.Visible, stay.Visible = isRide, isRide, isRide
 		ring.Position, ring.Size = UDim2.new(0, edge, 0.5, 0), UDim2.fromOffset(round, round)
-		count.TextSize = if isPhone then 17 else 24
-		title.TextSize, detail.TextSize = if isPhone then 15 else 21, if isPhone then 12 else 15
+		count.TextSize = Ui.text(if isPhone then 17 else 24)
+		title.TextSize, detail.TextSize = Ui.text(21, 15), Ui.text(15, 11)
 		title.TextXAlignment = if isRide then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
-		title.Position = UDim2.new(0, left, if isRide then 0.14 else 0, 0)
-		title.Size = UDim2.new(1, -left - right, if isRide then 0.4 else 1, 0)
-		detail.Position = UDim2.new(0, left, 0.54, 0)
-		detail.Size = UDim2.new(1, -left - right, 0.32, 0)
+		title.Position = UDim2.new(0, left, if isRide then 0.08 else 0, 0)
+		title.Size = UDim2.new(1, -left - right, if isRide then 0.5 else 1, if isRide then -extra / 2 else 0)
+		detail.Position = UDim2.new(0, left, 0.58, -extra / 2)
+		detail.Size = UDim2.new(1, -left - right, 0.34, extra / 2 + extra / 4)
 		stay.Position = UDim2.new(1, -edge, 0.5, 0)
 		stay.Size = UDim2.fromOffset(if isPhone then 76 else 92, 44)
 	end
