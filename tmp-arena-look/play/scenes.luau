@@ -40,11 +40,11 @@ return {
 	quarry = {
 		piece = "Quarry",
 		fixed = false,
-		from = Vector3.new(114.3, 8.0, 468.6),
-		at = Vector3.new(28.6, 39.9, 114.3),
+		from = Vector3.new(177.1, 8.0, 68.6),
+		at = Vector3.new(-142.9, 44.6, -200.0),
 		wide = 84,
-		mechs = { { 11.4, 308.6, -0.985, 0.174 } },
-		pilots = { { 102.9, 444.3, -0.342, -0.940 } },
+		mechs = { { 22.9, -45.7, 0.866, -0.500 } },
+		pilots = { { 151.4, 58.6, 0.866, -0.500 } },
 	},
 	town = {
 		piece = "Town",
@@ -67,11 +67,11 @@ return {
 	buildingsite = {
 		piece = "BuildingSite",
 		fixed = false,
-		from = Vector3.new(-400.0, 8.0, 274.3),
-		at = Vector3.new(-171.4, 33.9, 85.7),
+		from = Vector3.new(28.6, 8.0, 222.9),
+		at = Vector3.new(-200.0, 41.6, -85.7),
 		wide = 84,
-		mechs = { { -234.3, 177.1, -0.643, -0.766 } },
-		pilots = { { -377.1, 261.4, 0.766, -0.643 } },
+		mechs = { { -97.1, 68.6, -0.500, 0.866 } },
+		pilots = { { 8.6, 207.1, -0.643, -0.766 } },
 	},
 	refinery = {
 		piece = "Refinery",

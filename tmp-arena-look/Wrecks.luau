@@ -18,6 +18,9 @@ local ServerStorage = game:GetService("ServerStorage")
 
 -- The rock of the ground (arena_ground.luau). The terrain's texture override colors parts of this material, too.
 local ROCK = Color3.fromRGB(118, 92, 70)
+-- Where a quarry cut into the rock, it's fresh and pale (STONE in draw.py). The ground doesn't use Limestone, so its colors stay
+-- off this one.
+local STONE = Color3.fromRGB(179, 164, 140)
 -- The dust of the ground, for the footprints of mechs.
 local DUST = Color3.fromRGB(150, 100, 62)
 
@@ -98,6 +101,8 @@ return function(
 			part.Material, part.Color = Enum.Material.Rock, ROCK
 		elseif item.group == "track" then
 			part.Material, part.Color = Enum.Material.Ground, DUST
+		elseif mesh.paint == "stone" then
+			part.Material, part.Color = Enum.Material.Limestone, STONE
 		end
 		local look = mesh.paint and looks[mesh.paint]
 		if look then

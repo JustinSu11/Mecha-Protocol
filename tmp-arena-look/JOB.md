@@ -33,6 +33,8 @@ over them stamps them flat or knocks them over. The models and pictures are uplo
    a mech. The pilot has to be about 5 studs, the mech 90 to 110. `antennas` and `robotwreck` first put their wreck on site 10. Look at
    every picture before you push it: pilot and mech stand on the ground and are visible, and nothing hides the camera. If one doesn't,
    move it in `play/scenes.luau` and say what you moved.
+   In `quarry`, the straight steps are cut stone in the material Limestone, which nobody has seen in Roblox with this color yet. Say
+   whether they look like pale, freshly cut rock, or like snow, plastic or sand.
 6. Small things near and far: `ArenaView` = `"6"` (the town from 1,050 studs away) and `"over"`. Do the houses appear all at once or pop
    up while you look? Then the lowest graphics: `settings().Rendering.QualityLevel = Enum.QualityLevel.Level01`, pictures of `over`, `low`,
    `edge` and `6` as `level1-<name>.jpg`. The far backdrop has to show there: hills, wrecks and the stadium in the distance, no hole
