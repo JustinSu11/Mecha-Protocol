@@ -311,7 +311,8 @@ local function think(mech: Model, bot: Bot, now: number)
 	end
 
 	local isClosingIn = sees and isMelee and not bot.stays and not bot.detour and now >= bot.backOutUntil
-	boost(mech, bot, BotBrain.boosts(isClosingIn, distance, bot.meter.left, bot.boosts))
+	local strafes = mech:GetAttribute("Steer") == "strafe"
+	boost(mech, bot, BotBrain.boosts(isClosingIn, distance, strafes, bot.meter.left, bot.boosts))
 
 	if target and bot.seenAt and now - bot.seenAt >= bot.skill.reaction then
 		shoot(mech, bot, target, distance, now)
