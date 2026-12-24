@@ -6,7 +6,7 @@
 -- ReplicatedStorage.Shared.DockPlan. `options.side` is -1 for a dock whose pilot station is on its other side, and
 -- `options.racks` is false where a practice entrance needs the room.
 --
--- The parts the code looks for keep their names: Rig, MechSpot, BuilderControls.BuildHere, PilotSpawn, 12 Tick.Clamp,
+-- The parts the code looks for keep their names: Rig, MechSpot, BuilderControls.BuildHere, PilotSpawn, 20 Tick.Clamp,
 -- PilotRig.Umbilical and PilotRig.Emitter. Everything it takes away goes to ServerStorage.HangarLeftovers. Running it
 -- again replaces only what it made.
 
@@ -26,6 +26,8 @@ local GONE = {
 	"Guide",
 	"Standing zone",
 	"Pad edge",
+	-- The old crane and its lamps hang lower than the biggest mech.
+	"Dressing",
 }
 -- What stays of the pilot rig and the builder desk: what the code uses, and the paint swatches.
 local KEPT = { Umbilical = true, Emitter = true, PlugIn = true, BuildHere = true, ["Paint swatch"] = true }
@@ -33,9 +35,8 @@ local PLATED =
 	{ DockDecks = true, DockBridge = true, DockStairs = true, DockLift = true, DockLiftCar = true, DockRack = true }
 -- Pieces that a pilot sees up close, so they get the finer steel.
 local CLOSE = { DockRig = true, DockDesk = true, DockProps = true, DockClamp = true, DockGate = true }
--- dock.py drew each half of the bridge this long, which left 4 studs open in the middle. The meshes are stretched by 3% from
--- the walkway, so the halves meet.
-local BRIDGE_DRAWN = 62
+-- dock.py draws each half of the bridge 2 studs short. The meshes are stretched from the walkway, so the halves meet.
+local BRIDGE_SHORT = 2
 local LAMP = Color3.fromHex("#FFF1DC")
 local COOL = Color3.fromHex("#DFE7EA")
 -- Parts on the shelves, by their name in ReplicatedStorage.PartModels.
@@ -47,6 +48,11 @@ local templates = {}
 local function template(ids, key)
 	if not templates[key] then
 		local id = assert(ids[key], `{key} has no uploaded mesh`)
+		-- A mesh that isn't uploaded yet comes as a part, to try the dock out.
+		if typeof(id) == "Instance" then
+			templates[key] = id
+			return id
+		end
 		for attempt = 1, 5 do
 			local ok, part = pcall(function()
 				return AssetService:CreateMeshPartAsync(Content.fromAssetId(id), {
@@ -99,15 +105,6 @@ return function(dock, meshes, ids, plan, options)
 			if not KEPT[item.Name] then
 				item.Parent = old
 			end
-		end
-	end
-	-- The lamps that hung where the upper walkway is now, with their rods, whose middle is at 160 since place.luau raised
-	-- them. The crane, at 181, and the roof stay.
-	local dressing = dock:FindFirstChild("Dressing")
-	for _, item in if dressing then dressing:GetChildren() else {} do
-		local at = ground:PointToObjectSpace(item.Position)
-		if math.abs(at.X) > 60 and math.abs(at.X) < 90 and (at.Y < 170 or item.Size.X < 30) then
-			item.Parent = old
 		end
 	end
 	local reserve = bay and bay:FindFirstChild("Reserve")
@@ -182,11 +179,11 @@ return function(dock, meshes, ids, plan, options)
 		piece(name, frame)
 	end
 	-- Between the stairs and the front column, clear of the floor number and the signpost of the bay.
-	piece("DockProps", frame, CFrame.new(-124, 0, -36))
+	piece("DockProps", frame, CFrame.new(-212, 0, -186))
 
 	local solids = group("Solids")
 	local LOW, HIGH, IN, OUT = plan.LOW, plan.HIGH, plan.IN, plan.OUT
-	local FRONT, BACK = plan.FRONT, plan.BACK
+	local FRONT, BACK, TOP = plan.FRONT, plan.BACK, plan.TOP
 	-- A floor from one corner to the other, with its top at `y`.
 	local function floor(parent, x0, z0, x1, z1, y)
 		solid(parent, V((x0 + x1) / 2, y - 0.5, (z0 + z1) / 2), V(math.abs(x1 - x0), 1, math.abs(z1 - z0)), "Floor")
@@ -197,13 +194,13 @@ return function(dock, meshes, ids, plan, options)
 		solid(parent, CFrame.lookAt((a + b) / 2, b), V(0.6, 4.8, (b - a).Magnitude), "Railing")
 	end
 	for _, s in { -1, 1 } do
-		for _, z in { -50, 14, 80 } do
-			solid(solids, V(s * 92, 75, z), V(13, 150, 14), "Column")
-			solid(solids, V(s * 92, 2.5, z), V(22, 5, 24), "Column")
+		for _, z in plan.COLUMNS do
+			solid(solids, V(s * plan.COLUMN, TOP / 2, z), V(19.5, TOP, 21), "Column")
+			solid(solids, V(s * plan.COLUMN, 2.5, z), V(33, 5, 36), "Foot")
 		end
-		solid(solids, V(s * 40, 95, 93), V(20, 190, 22), "Column")
-		for _, level in { { y = LOW, front = -44 }, { y = HIGH, front = FRONT } } do
-			local y, front = level.y, level.front
+		solid(solids, V(s * 40, (TOP + 40) / 2, BACK + 11), V(20, TOP + 40, 22), "Column")
+		for _, y in plan.LEVELS do
+			local front = if y == LOW then plan.LOW_FRONT else FRONT
 			floor(solids, s * IN, front, s * OUT, BACK, y)
 			rail(solids, s * (OUT - 0.6), front, s * (OUT - 0.6), 26, y)
 			rail(solids, s * (OUT - 0.6), 44, s * (OUT - 0.6), BACK, y)
@@ -211,17 +208,19 @@ return function(dock, meshes, ids, plan, options)
 			rail(solids, s * IN, front + 0.6, s * OUT, front + 0.6, y)
 		end
 	end
-	for _, y in { LOW, HIGH } do
+	for _, y in plan.LEVELS do
 		floor(solids, -IN, IN, IN, BACK, y)
 		rail(solids, -IN, IN + 0.6, IN, IN + 0.6, y)
 		rail(solids, -IN, BACK - 0.6, IN, BACK - 0.6, y)
 	end
 
-	-- The stairs are ramps to walk on, with a railing on both sides.
-	for _, level in { { 0, LOW }, { LOW, HIGH } } do
-		local low, high = level[1], level[2]
+	-- The stairs are ramps to walk on, with a railing on both sides. They have a landing every 36 studs, and every second
+	-- one leads to a walkway.
+	local off = 82 - OUT
+	local low = 0
+	for high = 44, HIGH, 36 do
 		local middle = (low + high) / 2
-		for _, flight in { { -119, 34, 0, low, middle }, { -107, 0, 34, middle, high } } do
+		for _, flight in { { off - 119, 34, 0, low, middle }, { off - 107, 0, 34, middle, high } } do
 			local x, z0, z1, y0, y1 = table.unpack(flight)
 			local a, b = V(x, y0, z0), V(x, y1, z1)
 			local tilt = CFrame.lookAt((a + b) / 2, b)
@@ -230,25 +229,34 @@ return function(dock, meshes, ids, plan, options)
 				solid(solids, tilt * CFrame.new(s, 2.4, 0), V(0.6, 4.8, (b - a).Magnitude), "Railing")
 			end
 		end
-		floor(solids, -125, -11, -101, 0, middle)
-		rail(solids, -124.6, -10.6, -101.4, -10.6, middle)
-		rail(solids, -124.6, -10.6, -124.6, 0, middle)
-		rail(solids, -101.4, -10.6, -101.4, 0, middle)
-		floor(solids, -125, 34, -OUT, 45, high)
-		rail(solids, -124.6, 44.6, -OUT, 44.6, high)
-		rail(solids, -124.6, 34.6, -124.6, 44.6, high)
-		rail(solids, -101, 34.4, -OUT, 34.4, high)
-		if high == HIGH then
-			rail(solids, -124.6, 34.4, -113, 34.4, high)
+		floor(solids, off - 125, -11, off - 101, 0, middle)
+		rail(solids, off - 124.6, -10.6, off - 101.4, -10.6, middle)
+		rail(solids, off - 124.6, -10.6, off - 124.6, 0, middle)
+		rail(solids, off - 101.4, -10.6, off - 101.4, 0, middle)
+		-- Without a walkway at this height, the landing ends beside the stairs.
+		local leads = table.find(plan.LEVELS, high) ~= nil
+		local edge = if leads then -OUT else off - 101
+		floor(solids, off - 125, 34, edge, 45, high)
+		rail(solids, off - 124.6, 44.6, edge, 44.6, high)
+		rail(solids, off - 124.6, 34.6, off - 124.6, 44.6, high)
+		if leads then
+			rail(solids, off - 101, 34.4, -OUT, 34.4, high)
+		else
+			rail(solids, off - 101.4, 34.6, off - 101.4, 44.6, high)
 		end
+		if high == HIGH then
+			rail(solids, off - 124.6, 34.4, off - 113, 34.4, high)
+		end
+		low = high
 	end
 
 	-- The lift: walls around the shaft, a gate at each stop, and its car.
 	local X, Z = plan.LIFT_X, plan.LIFT_Z
-	solid(solids, V(X + 11.5, 55, Z), V(1, 110, 24), "Shaft")
-	solid(solids, V(X, 55, Z - 11.5), V(24, 110, 1), "Shaft")
-	solid(solids, V(X, 55, Z + 11.5), V(24, 110, 1), "Shaft")
-	for _, y in { LOW, HIGH } do
+	local shaft = HIGH + 30
+	solid(solids, V(X + 11.5, shaft / 2, Z), V(1, shaft, 24), "Shaft")
+	solid(solids, V(X, shaft / 2, Z - 11.5), V(24, shaft, 1), "Shaft")
+	solid(solids, V(X, shaft / 2, Z + 11.5), V(24, shaft, 1), "Shaft")
+	for _, y in plan.LEVELS do
 		floor(solids, OUT, Z - 8, X - 9.6, Z + 10, y)
 		rail(solids, OUT, 26.2, X - 11, 26.2, y)
 		rail(solids, OUT, 43.8, X - 11, 43.8, y)
@@ -273,7 +281,7 @@ return function(dock, meshes, ids, plan, options)
 	local around = MIDDLE * CFrame.Angles(0, math.pi, 0) * MIDDLE:Inverse()
 	for name, s in { BridgeRight = 1, BridgeLeft = -1 } do
 		local half = group(name)
-		piece("DockBridge", half, if s == 1 then nil else around, plan.IN / BRIDGE_DRAWN)
+		piece("DockBridge", half, if s == 1 then nil else around, plan.IN / (plan.IN - BRIDGE_SHORT))
 		floor(half, 0, FRONT, s * IN, FRONT + 18, HIGH)
 		rail(half, 0, FRONT + 0.6, s * IN, FRONT + 0.6, HIGH)
 		rail(half, 0, FRONT + 17.4, s * IN, FRONT + 17.4, HIGH)
@@ -288,10 +296,10 @@ return function(dock, meshes, ids, plan, options)
 		solid(barriers, V(s * (IN + 0.6), HIGH + 5, plan.HINGE_Z), V(0.6, 8, 18), "Solid")
 	end
 
-	-- The clamps around the floor. The four in the way out are only flat lamps.
-	for k = 0, 11 do
-		local angle = math.rad(30 * k + 15)
-		local place = CFrame.new(73 * math.cos(angle), 0.2, 73 * math.sin(angle)) * CFrame.Angles(0, -angle, 0)
+	-- The clamps around the floor. The ones in the way out are only flat lamps.
+	for k = 0, 19 do
+		local angle = math.rad(18 * k + 9)
+		local place = CFrame.new(205 * math.cos(angle), 0.2, 205 * math.sin(angle)) * CFrame.Angles(0, -angle, 0)
 		local tick = group("Tick")
 		if math.sin(angle) > -0.6 then
 			piece("DockClamp", tick, place).Glow.Name = "Clamp"
@@ -314,7 +322,7 @@ return function(dock, meshes, ids, plan, options)
 	local function station(x, z)
 		return CFrame.lookAt(V(side * x, 0, z), V(0, 0, 0))
 	end
-	local rig = station(95, -91)
+	local rig = station(203, -211)
 	piece("DockRig", dock.PilotRig, rig)
 	-- The marker faces the pilot's back (src/server/Docks.luau).
 	dock.Rig.CFrame = ground * rig * CFrame.new(0, 4, 0) * CFrame.Angles(0, math.pi, 0)
@@ -333,7 +341,7 @@ return function(dock, meshes, ids, plan, options)
 			arm = -1
 		end
 	end
-	local desk = station(108.5, -77.5)
+	local desk = station(216.5, -197.5)
 	local board = piece("DockDesk", dock.BuilderControls, desk).Primary
 	dock.BuilderControls.BuildHere.CFrame = ground * desk * CFrame.new(0, 4, 5)
 	solid(solids, desk * CFrame.new(0, 3, 0), V(17, 6, 6), "Desk")
@@ -370,31 +378,30 @@ return function(dock, meshes, ids, plan, options)
 		label.Parent = gui
 		gui.Parent = part
 	end
-	sign("Bay number", CFrame.new(0, 157, 77.2), V(70, 30, 0.2), number, Enum.NormalId.Front, COOL)
+	sign("Bay number", CFrame.new(0, 352, BACK - 4.8), V(119, 51, 0.2), number, Enum.NormalId.Front, COOL)
 	sign(
 		"Floor number",
-		CFrame.new(-126, 0.15, -92) * CFrame.Angles(0, math.pi / 2, 0),
-		V(56, 0.2, 36),
+		CFrame.new(-263, 0.15, -231) * CFrame.Angles(0, math.pi / 2, 0),
+		V(90, 0.2, 58),
 		number,
 		Enum.NormalId.Top,
 		COOL
 	)
 	sign("Build sign", desk * CFrame.new(0, 9.4, -2.2), V(15, 5.6, 0.2), "BUILD", Enum.NormalId.Back, COOL)
 
-	-- Roblox lights reach 120 studs, so these hang low enough to reach the mech's chest.
-	for _, s in { -1, 1 } do
-		for index, z in { -40, 8, 62 } do
-			local source = solid(frame, CFrame.lookAt(V(s * 76, 116, z), V(0, 40, z * 0.3)), V(1, 1, 1), "Work light")
+	-- Roblox lights reach 120 studs, and the walkways are farther than that from a small mech. So these hang in the air,
+	-- without a lamp around them, one row for each height a mech can have.
+	for _, y in { 130, 230, 330 } do
+		for _, s in { -1, 1 } do
+			local source = solid(frame, CFrame.lookAt(V(s * 85, y, -70), V(0, y - 80, 0)), V(1, 1, 1), "Work light")
 			source.CanCollide, source.CanQuery = false, false
 			local light = Instance.new("SpotLight")
 			light.Face = Enum.NormalId.Front
 			light.Color = LAMP
-			-- Three of them meet on each side of the mech. Any brighter, and white cubes lose their plate lines there, at 7
-			-- on a cloudy day and at 4 in the floodlit night, whose exposure is higher.
 			light.Brightness = 2
 			light.Range = 120
-			light.Angle = 70
-			light.Shadows = index == 1
+			light.Angle = 90
+			light.Shadows = false
 			light.Parent = source
 		end
 	end
@@ -402,9 +409,9 @@ return function(dock, meshes, ids, plan, options)
 	if options.racks ~= false then
 		for _, s in { -1, 1 } do
 			local rack = group("Rack")
-			local by = CFrame.new(s * 236, 0, 59)
+			local by = CFrame.new(s * 325, 0, 250)
 			piece("DockRack", rack, by)
-			solid(rack, V(s * 236, 63, 59), V(140, 126, 70), "Shelves")
+			solid(rack, V(s * 325, 63, 250), V(140, 126, 70), "Shelves")
 			for index = 0, 3 do
 				local name = SHELVED[(index + (if s == 1 then 2 else 0)) % #SHELVED + 1]
 				local model = ReplicatedStorage.PartModels:FindFirstChild(name)

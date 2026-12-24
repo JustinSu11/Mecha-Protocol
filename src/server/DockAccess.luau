@@ -12,10 +12,11 @@ local DockAccess = {}
 
 -- Seconds between two looks at who is where.
 local EVERY = 0.25
-local NAMES = { "Hangar floor", "Lower walkway", "Upper walkway" }
+local NAMES = { "Hangar floor", "Lower walkway", "Middle walkway", "Upper walkway" }
 local KEYS = {
 	{ Enum.KeyCode.E, Enum.KeyCode.ButtonX },
 	{ Enum.KeyCode.R, Enum.KeyCode.ButtonY },
+	{ Enum.KeyCode.F, Enum.KeyCode.DPadUp },
 }
 
 type Button = { prompt: ProximityPrompt, stop: number, to: number }
@@ -62,7 +63,7 @@ local function startLift(model: Instance, stops: Instance)
 			prompt.ActionText = NAMES[to]
 			prompt.KeyboardKeyCode, prompt.GamepadKeyCode = KEYS[index][1], KEYS[index][2]
 			prompt.Exclusivity = Enum.ProximityPromptExclusivity.AlwaysShow
-			prompt.UIOffset = Vector2.new(0, (index - 1.5) * 80)
+			prompt.UIOffset = Vector2.new(0, (index - 2) * 80)
 			-- From the back wall of the shaft to someone in front of the gate.
 			prompt.MaxActivationDistance = 26
 			prompt.RequiresLineOfSight = false

@@ -1,6 +1,8 @@
 --!strict
 -- The match controller owns readiness and calls launch once with the locked-in roster.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local DockPlan = require(ReplicatedStorage.Shared.DockPlan)
 local LiftSites = require(script.Parent.LiftSites)
 local Lifts = require(script.Parent.Lifts)
 local ReadyCheck = require(script.Parent.ReadyCheck)
@@ -14,7 +16,7 @@ export type Rider = { model: Model, player: Player? }
 export type Squad = { airlock: Model, riders: { Rider } }
 type Passenger = { model: Model, root: BasePart, anchored: boolean, offset: CFrame }
 type Trip = {
-	door: BasePart,
+	leaves: { BasePart },
 	source: BasePart,
 	platform: BasePart,
 	hatch: BasePart,
@@ -45,6 +47,27 @@ local function home(p: BasePart): CFrame
 	end
 	p:SetAttribute("Home", p.CFrame)
 	return p.CFrame
+end
+
+-- The leaves of an airlock's door. HangarDoor is the one that reaches the floor.
+local function leavesOf(lock: Model): { BasePart }
+	local leaves = { part(lock, "HangarDoor") }
+	for _, item in lock:GetChildren() do
+		local name: string = item.Name
+		if name == "DoorLeaf" and item:IsA("BasePart") then
+			table.insert(leaves, item)
+		end
+	end
+	return leaves
+end
+
+-- `shut` goes from 0, with the way out free, to 1.
+local function moveDoor(leaves: { BasePart }, shut: number)
+	for _, leaf in leaves do
+		local index = leaf:GetAttribute("Leaf")
+		local drop = DockPlan.leafDrop(if type(index) == "number" then index else 1, #leaves, leaf.Size.Y, shut)
+		leaf.CFrame = home(leaf) - Vector3.yAxis * drop
+	end
 end
 
 local function deck(p: BasePart, goal: CFrame)
@@ -101,9 +124,8 @@ function Launch.reset(yard: Model)
 	end
 	for _, lock in group(group(yard, "HangarRing"), "Airlocks"):GetChildren() do
 		local source = part(lock, "Platform")
-		local door = part(lock, "HangarDoor")
 		deck(source, home(source))
-		door.CFrame = home(door)
+		moveDoor(leavesOf(lock :: Model), 0)
 	end
 	yard:SetAttribute("LiftState", "Ready")
 end
@@ -209,7 +231,7 @@ function Launch.launch(yard: Model, squads: { Squad })
 			table.insert(passengers, { model = model, root = root, anchored = root.Anchored, offset = offset })
 		end
 		trips[i] = {
-			door = part(lock, "HangarDoor"),
+			leaves = leavesOf(lock),
 			source = source,
 			platform = platform,
 			hatch = lifts[i].hatch,
@@ -240,7 +262,7 @@ function Launch.launch(yard: Model, squads: { Squad })
 			end
 		end
 		travel(trips, 2, function(trip, t)
-			trip.door.CFrame = home(trip.door) - Vector3.yAxis * trip.door.Size.Y * t
+			moveDoor(trip.leaves, t)
 		end)
 		travel(trips, 5, function(trip, t)
 			local frame = home(trip.source) - down * t
