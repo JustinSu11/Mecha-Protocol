@@ -250,6 +250,41 @@ local punching =
 	BuildEdit.commit(wide, "JunkFist", pointAt(wide, "JunkFist", 1, RIGHT, onSide(wide, 1, RIGHT), 0, true))
 assert(#punching == 3 and punching[2].half ~= nil and punching[3].half ~= nil, "Both arms sit half a cell over")
 assert(Archive.same(punching, assert(MechLayout.read(punching))), "Reading moved an arm")
+-- When one arm has no room and has to move to another side, those that fit stay. These two end 53 studs under the middle of
+-- the mech, and its wheel 54.
+local walker: BuildRules.Build = { { id = "JunkFrame", cell = cell(-1, 0, 0), face = TOP, grid = BuildRules.GRID } }
+for z = -2, -8, -2 do
+	table.insert(walker, { id = "JunkFrame", cell = cell(-1, 1, z), face = FRONT })
+end
+for y = -1, -3, -1 do
+	table.insert(walker, { id = "JunkCube", cell = cell(0, y, 0), face = UNDER })
+end
+table.insert(walker, { id = "JunkWheel", cell = cell(0, -4, 0), face = UNDER })
+walker = assert(MechLayout.read(walker))
+walker = BuildEdit.commit(walker, "JunkFist", pointAt(walker, "JunkFist", 1, RIGHT, onSide(walker, 1, RIGHT), 0, true))
+local crowded = table.clone(walker)
+local arms = 0
+for _, placed in walker do
+	if placed.id == "JunkFist" then
+		arms += 1
+		if arms == 1 then
+			table.insert(crowded, { id = placed.id, parent = 1, cell = placed.cell, face = placed.face })
+		end
+	end
+end
+assert(arms == 2 and #MechLayout.problems(walker) <= 1, "The walker needs two arms")
+local rearmed = assert(MechLayout.read(crowded))
+assert(#rearmed == #crowded, "The third arm found no side")
+for index, spot in MechLayout.place(walker) do
+	local kept = false
+	for other, now in MechLayout.place(rearmed) do
+		local off = math.abs(now.position.x - spot.position.x)
+			+ math.abs(now.position.y - spot.position.y)
+			+ math.abs(now.position.z - spot.position.z)
+		kept = kept or (rearmed[other].id == walker[index].id and near(off, 0))
+	end
+	assert(kept, `{walker[index].id} had room and moved`)
+end
 local whole = table.clone(track)
 whole[#whole] = table.clone(onTrack)
 whole[#whole].half = nil

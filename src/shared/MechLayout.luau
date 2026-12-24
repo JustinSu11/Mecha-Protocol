@@ -1406,6 +1406,7 @@ local function rearm(bare: BuildRules.Build, arms: BuildRules.Build): BuildRules
 	local build = table.clone(bare)
 	local spots = MechLayout.place(build)
 	local each, taken = MechLayout.cells(build)
+	local room = MechLayout.roomOf(each)
 	local low, high = MechLayout.bounds(build, spots)
 	-- The bottom of the mech's lowest leg, wheel or track, and whether an arm below it would leave the mech in the air.
 	local feet, floats = math.huge, false
@@ -1421,35 +1422,39 @@ local function rearm(bare: BuildRules.Build, arms: BuildRules.Build): BuildRules
 	local count = BuildRules.partCount(build)
 
 	-- Puts the arm at this cell if it can go there and reaches no lower than `floor`.
-	local function put(arm: BuildRules.Placed, cell: Cell, face: number, floor: number): boolean
+	local function put(arm: BuildRules.Placed, cell: Cell, face: number, floor: number, half: number?): boolean
 		local part, out = partOf(arm.id), MechLayout.faceOut(face)
 		if not sits(part, face) or count >= BuildRules.MAX_PARTS then
 			return false
 		end
-		local spot, cells = MechLayout.gridSpot(arm.id, cell, face, arm.turn)
+		local spot, cells = MechLayout.gridSpot(arm.id, cell, face, arm.turn, false, half)
 		local partLow, partHigh = reach(part, spot)
 		local from = vec(math.min(low.x, partLow.x), math.min(low.y, partLow.y), math.min(low.z, partLow.z))
 		local to = vec(math.max(high.x, partHigh.x), math.max(high.y, partHigh.y), math.max(high.z, partHigh.z))
 		if math.max(to.x - from.x, to.y - from.y, to.z - from.z) > MechLayout.MAX_SIZE or partLow.y < floor - 0.01 then
 			return false
 		end
+		if not isFree(room, cells) then
+			return false
+		end
 		local held = false
 		for _, c in cells do
-			if taken[cellKey(c)] or math.max(math.abs(c.x), math.abs(c.y), math.abs(c.z)) > BuildRules.MAX_CELL then
+			if math.max(math.abs(c.x), math.abs(c.y), math.abs(c.z)) > BuildRules.MAX_CELL then
 				return false
 			end
-			local below = taken[cellKey(shifted(c, vec(-out.x, -out.y, -out.z)))]
-			held = held or (below ~= nil and MechLayout.holdsToward(build, below, out))
+			for _, whole in reached(c) do
+				local below = taken[cellKey(shifted(whole, vec(-out.x, -out.y, -out.z)))]
+				held = held or (below ~= nil and MechLayout.holdsToward(build, below, out))
+			end
 		end
 		if not held then
 			return false
 		end
 		local there = table.clone(arm)
 		there.cell, there.face, there.parent, there.snap, there.grid = cell, face, nil, nil, nil
+		there.half = half
 		table.insert(build, there)
-		for _, c in cells do
-			taken[cellKey(c)] = #build
-		end
+		fill(room, cells)
 		low, high = from, to
 		count += part.counts or 1
 		return true
@@ -1457,7 +1462,7 @@ local function rearm(bare: BuildRules.Build, arms: BuildRules.Build): BuildRules
 
 	local homeless: BuildRules.Build = {}
 	for _, arm in arms do
-		if not (arm.cell and arm.face and put(arm, arm.cell, arm.face, ground)) then
+		if not (arm.cell and arm.face and put(arm, arm.cell, arm.face, ground, arm.half)) then
 			table.insert(homeless, arm)
 		end
 	end
