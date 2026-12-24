@@ -970,6 +970,7 @@ Damage is per part: each part has its own HP, and a destroyed part breaks off al
   - **Saved mechs** still load. An old fist that has no place as an arm, such as one on the front, goes back to its owner, and the rest of the mech stays as it was.
 - The same two parts can only trade collision damage once every 0.5 seconds, so grinding against someone is not a damage beam.
 - The server decides every hit, so a cheating player cannot fake damage.
+- A player's device says how fast its mech moves, so in a ram the server counts it as moving and spinning no faster than the server saw it move over the last half second, with a little room for lag. A mech that stands still can't claim speed (Claude's choice).
 
 **How guns and hits look**
 

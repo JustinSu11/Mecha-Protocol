@@ -81,6 +81,7 @@ local modules: { [string]: any } = {
 			return true
 		end,
 	},
+	RamSpeed = require("../src/server/RamSpeed"),
 	SpeedLimit = SpeedLimit,
 }
 local MoveGuard = luau.load(fs.readFile("src/server/MoveGuard.luau"), {
@@ -88,7 +89,7 @@ local MoveGuard = luau.load(fs.readFile("src/server/MoveGuard.luau"), {
 		require = function(name: string)
 			return assert(modules[name], name)
 		end,
-		script = { Parent = { Dome = "Dome", SpeedLimit = "SpeedLimit" } },
+		script = { Parent = { Dome = "Dome", RamSpeed = "RamSpeed", SpeedLimit = "SpeedLimit" } },
 		game = {
 			GetService = function(_, name: string): any
 				if name == "RunService" then
