@@ -30,7 +30,8 @@ ROWS = {
     "cell": (1216, 1344),
     "plain white": (1344, 1376),
     "plain orange": (1376, 1408),
-    "grate": (1408, 1536),
+    "grate": (1408, 1504),
+    "edge": (1504, 1536),
     "beam": (1536, 1664),
     "pipes": (1664, 1792),
     "hazard": (1792, 1888),
@@ -41,7 +42,7 @@ ROWS = {
     "steel": (2016, 2048),
 }
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-WHITE, GRAPHITE, ORANGE, HAZARD, BLACK, STEEL = (color(c) for c in ("c8c5bc", "50565c", "f4efe6", "f0b429", "202326", "a9adb0"))
+WHITE, GRAPHITE, ORANGE, HAZARD, BLACK, STEEL = (color(c) for c in ("bdbab2", "4c5054", "f4efe6", "f0b429", "202326", "a9adb0"))
 ORANGE_TINT = color("e8761e")
 
 
@@ -83,21 +84,21 @@ class Sheet:
             return at, np.maximum(np.maximum(dx, dy), (dx + dy + cut) * 0.7071)
         return at, np.hypot(np.maximum(dx + r, 0), np.maximum(dy + r, 0)) + np.minimum(np.maximum(dx + r, dy + r), 0) - r
 
-    def groove(self, x0, y0, x1, y1, r=6.0, cut=0.0, width=5.0, deep=9.0, worn=0.6, dark=0.85):
+    def groove(self, x0, y0, x1, y1, r=6.0, cut=0.0, width=4.0, deep=9.0, worn=0.35, dark=0.62):
         """A gap around a plate, with bare steel on its lips."""
-        at, d = self.box(x0, y0, x1, y1, r, cut)
+        at, d = self.box(x0, y0, x1, y1, r, cut, 64)
         inside = 1 - step(width * 0.35, width * 0.5 + 1, np.abs(d))
         self.high[at] = self.high[at] - deep * inside
         lip = step(width * 0.5, width * 0.5 + 1.5, np.abs(d)) * (1 - step(width * 0.5 + 2, width * 0.5 + 8, np.abs(d)))
         chip = lip * step(0.64, 0.72, self.wear[at]) * worn
         self.bare(at, chip)
         # Dust and shadow gather beside the gap.
-        near = 1 - step(0, 26, np.abs(d))
-        self.paint[at] *= (1 - 0.10 * near)[..., None]
+        near = 1 - step(0, 60, np.abs(d))
+        self.paint[at] *= (1 - 0.16 * near)[..., None]
         self.paint[at] = mix(self.paint[at], BLACK, inside * dark)
         self.rough[at] = np.where(inside > 0.5, 0.85, self.rough[at])
 
-    def raised(self, x0, y0, x1, y1, r=5.0, cut=0.0, high=8.0, paint=None, worn=0.7, slope=4.0, rough=None, metal=None):
+    def raised(self, x0, y0, x1, y1, r=5.0, cut=0.0, high=8.0, paint=None, worn=0.4, slope=4.0, rough=None, metal=None):
         """A plate that stands out, or one sunk in when `high` is negative."""
         at, d = self.box(x0, y0, x1, y1, r, cut)
         on = 1 - step(-slope, 0, d)
@@ -219,7 +220,7 @@ def trim(folder):
     x = 0
     for i, w in enumerate([352, 480, 256, 544, 416]):
         s.paint[a:b, x : x + w] *= 1 + pick.uniform(-0.08, 0.06)
-        s.groove(x + 3, a + 5, x + w - 3, b - 5, 7, 22 if i in (1, 3) else 0, dark=0.95)
+        s.groove(x + 3, a + 5, x + w - 3, b - 5, 7, 22 if i in (1, 3) else 0, dark=0.75)
         for cx in (x + 22, x + w - 22):
             for cy in (a + 40, (a + b) // 2, b - 40):
                 s.bolt(cx, cy, 5)
@@ -276,6 +277,8 @@ def trim(folder):
     s.fill("plain white", WHITE, 0.46)
     s.fill("plain orange", ORANGE, 0.42)
     s.fill("plain graphite", GRAPHITE, 0.5, 0.15)
+    # The chamfers of everything dark. Bright steel there drew a white line around each plate, like a cartoon.
+    s.fill("edge", GRAPHITE * 1.35, 0.42, 0.3)
     s.tint[slice(*ROWS["plain orange"])] = 1
 
     # Bar grating over a dark pit.
@@ -334,24 +337,34 @@ def trim(folder):
 
 
 def floor(folder):
-    """Polished concrete in cast fields, with cut joints. No blotches: the big changes are soft, and marks lie on top."""
+    """Polished concrete in cast fields, with cut joints. Each field has its own age, is darker toward its joints and rubbed
+    bright where feet and tracks go. No hard blotches: those read as stone on Dock 01."""
     s = Sheet(seed=211)
     s.paint[:] = color("9a9b99")
-    s.rough[:] = 0.36
+    s.rough[:] = 0.34
     pick = np.random.default_rng(5)
     grain = noise(215, 300, 1000, (N, N))
-    s.paint *= (1 + 0.10 * (grain - 0.5))[..., None]
+    cloud, broad = noise(216, 3, 60, (N, N)), noise(217, 1, 5, (N, N))
+    s.paint *= (1 + 0.10 * (grain - 0.5) + 0.20 * (cloud - 0.5) + 0.18 * (broad - 0.5))[..., None]
+    s.rough += 0.26 * (cloud - 0.5)
     for i in range(4):
         for j in range(4):
             at = np.s_[i * 512 : i * 512 + 512, j * 512 : j * 512 + 512]
-            s.paint[at] *= 1 + pick.uniform(-0.035, 0.035)
-            s.rough[at] += pick.uniform(-0.05, 0.05)
-    for axis, line in ((s.x, 0), (s.y, 0)):
+            s.paint[at] *= 1 + pick.uniform(-0.09, 0.07)
+            s.rough[at] += pick.uniform(-0.07, 0.07)
+    for axis in (s.x, s.y):
         d = np.abs((axis + 256) % 512 - 256)
-        gap = 1 - step(2, 4, d)
+        gap = 1 - step(1.5, 3.5, d)
         s.high -= 6 * gap
-        s.paint *= (1 - 0.72 * gap - 0.07 * (1 - step(4, 40, d)))[..., None]
-        s.rough += 0.3 * gap
+        # Dirt gathers along the joint, wider in some places than in others.
+        s.paint *= (1 - 0.55 * gap - 0.20 * (1 - step(4, 30 + 90 * cloud, d)))[..., None]
+        s.rough += 0.3 * gap + 0.12 * (1 - step(4, 60, d))
+    # Four bolts where the fields meet, for the plates below.
+    for i in range(4):
+        for j in range(4):
+            for u in (-1, 1):
+                for v in (-1, 1):
+                    s.bolt((j * 512 + u * 34) % N, min(max(i * 512 + v * 34, 34), N - 34), 6, 3)
     # Hairline turns of a polishing machine show in the shine only.
     for _ in range(26):
         cx, cy, r = pick.uniform(0, N), pick.uniform(0, N), pick.uniform(90, 260)
