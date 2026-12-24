@@ -28,12 +28,13 @@ local ARC_CLEAR = 0.45
 local THREAD_STEP, THREAD_TURN, THREAD_OUT = 2, 0.9, 2.2
 -- The glow of the beam from its middle to its edge: how wide each strip of it is, as a share of `look.wide`, and how
 -- see-through it starts. The last one is dark, so that the beam stands out from a bright sky.
-local GLOWS = { { 1.8, 0 }, { 3.2, 0.2 }, { 5, 0.45 } }
+local GLOWS = { { 1.8, 0 }, { 3.2, 0.1 }, { 6, 0 } }
 local DARK = 3
 -- These strips are soft on both sides. They show a slice this thin out of the middle of a round glow.
 local SLICE = 0.01
--- The beam fades over this many studs at both ends, instead of ending in a straight line. A short one has a third left.
-local FADES = 14
+-- The beam fades over about this many studs at both ends, instead of ending in a straight line. A short one has a third
+-- left. Roblox reads how see-through a beam is only at the ends of its segments, so a fade takes whole segments.
+local FADES, SEGMENTS = 14, 60
 local WHITE = Color3.new(1, 1, 1)
 
 type Arc = { spots: { Attachment } }
@@ -186,44 +187,34 @@ local function spotAt(position: Vector3): Attachment
 	return spot
 end
 
--- Where the pieces of a beam of this length begin and end, in studs from the gun. Its first and its last piece are the
--- ones that fade. Roblox reads how see-through a beam is only at its ends, so a fade needs a piece of its own.
-local function corners(length: number): { number }
-	local fades = math.min(FADES, length / 3)
-	local solid = length - 2 * fades
-	local found = { 0 }
-	local count = Barrel.sections(solid)
-	for index = 0, count do
-		table.insert(found, fades + solid * index / count)
-	end
-	table.insert(found, length)
-	return found
-end
-
 -- The beam of one shot, from the muzzle to where it ended. The thread around it only shows up close.
 local function beam(look: RailFx.Look, from: Vector3, to: Vector3, isLight: boolean)
 	local spots: { Attachment } = {}
-	-- Each piece of the beam has a white core and the strips of its glow. It is clear at the ends that fade.
+	-- Each piece of the beam has a white core and the strips of its glow. The first and the last one fade.
 	local pieces: { { core: Beam, glows: { Beam }, isFirst: boolean, isLast: boolean } } = {}
 	local threads: { Beam } = {}
 	local length = (to - from).Magnitude
-	local ends = corners(length)
-	for index, along in ends do
-		table.insert(spots, spotAt(from:Lerp(to, along / length)))
+	local sections = Barrel.sections(length)
+	-- The share of a piece that fades.
+	local share = math.ceil(math.min(FADES, length / 3) / (length / sections) * SEGMENTS) / SEGMENTS
+	for index = 1, sections + 1 do
+		table.insert(spots, spotAt(from:Lerp(to, (index - 1) / sections)))
 		if index == 1 then
 			continue
 		end
 		local before, after = spots[index - 1], spots[index]
 		local core = strip(before, after, WHITE, look.wide / 3, true)
 		core.ZOffset = 0.1
+		core.Segments = SEGMENTS
 		local glows = {}
 		for order, glow in GLOWS do
 			local color = if order >= DARK then look.dark else look.color
 			local made = softStrip(before, after, rgb(color), look.wide * glow[1])
 			made.ZOffset = -0.1 * order
+			made.Segments = SEGMENTS
 			table.insert(glows, made)
 		end
-		table.insert(pieces, { core = core, glows = glows, isFirst = index == 2, isLast = index == #ends })
+		table.insert(pieces, { core = core, glows = glows, isFirst = index == 2, isLast = index == sections + 1 })
 	end
 	if look.winds and not isLight then
 		local frame = CFrame.lookAt(from, to)
@@ -250,7 +241,12 @@ local function beam(look: RailFx.Look, from: Vector3, to: Vector3, isLight: bool
 		local glowAge = math.min(age / RailFx.GLOW_LASTS, 1)
 		for _, piece in pieces do
 			local function fading(clear: number): NumberSequence
-				return NumberSequence.new(if piece.isFirst then 1 else clear, if piece.isLast then 1 else clear)
+				return NumberSequence.new({
+					NumberSequenceKeypoint.new(0, if piece.isFirst then 1 else clear),
+					NumberSequenceKeypoint.new(share, clear),
+					NumberSequenceKeypoint.new(1 - share, clear),
+					NumberSequenceKeypoint.new(1, if piece.isLast then 1 else clear),
+				})
 			end
 			local thin = look.wide / 3 * (1 - 0.7 * coreAge)
 			piece.core.Width0, piece.core.Width1 = thin, thin
