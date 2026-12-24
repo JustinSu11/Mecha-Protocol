@@ -97,7 +97,7 @@ The lobby is one giant connected mech hangar, built as a ring around the arena. 
 
 **There is one practice arena for every four squads:** 8 in Solo, 4 in Duo and 3 in Trio. They are spread around the ring so one is always close. Each is a small, plain copy of the same arena. There is no limit on how many squads can be in one.
 
-**Spectating happens in a seating area in the hangar.** Pilots on foot sit down and put on a headset, and their view switches to a player in the live match. This is for players who lost, skipped the match or joined late.
+**Spectating happens in a seating area in the hangar.** Pilots on foot sit down and put on a headset, and their view switches to a player in the live match: first a squadmate who is still fighting, else a friend on this server, else any pilot (Claude's choice). This is for players who lost, skipped the match or joined late.
 
 - They can switch between the players still fighting and take the headset off at any time.
 - They see the fight from the mech's own view or from a camera following the mech.
