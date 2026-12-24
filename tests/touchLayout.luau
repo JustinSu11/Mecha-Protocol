@@ -81,9 +81,9 @@ local function besideJump(width: number, height: number, label: string)
 	assert(emote.y + SIZE == jump.y + size, `Emote isn't level with the bottom of Jump on {label}`)
 	if EdgeColumn.folds(width, height) then
 		for at = 1, 9 do
-			local spot = EdgeColumn.folded(at, width, height, false)
+			local spotX, spotY, wide = EdgeColumn.folded(at, width, height, false)
 			local x, y = left + emote.x, top + emote.y
-			local apart = x >= spot.x + 150 or y >= spot.y + 22 or y + SIZE <= spot.y - 22
+			local apart = x >= spotX + wide or x + SIZE <= spotX or y >= spotY + 22 or y + SIZE <= spotY - 22
 			assert(apart, `Emote covers button {at} of the open menu on {label}`)
 		end
 	end

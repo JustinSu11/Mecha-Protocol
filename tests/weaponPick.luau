@@ -78,7 +78,7 @@ assert(start == 640 - 260, "and five on a common one")
 
 -- At the top, as on a phone. Screens are measured below Roblox's own bar, which is 58 high. The scores are 300 wide in the
 -- middle and end 42 down, or 464 wide on a big screen. The match lines at the left end at 160 and 80. In the practice
--- arena there are no scores, the line is in the middle, and Leave and the hamburger button are at the left edge.
+-- arena there are no scores, the line is in the middle, and Leave, the shop and the hamburger button are at the left edge.
 local EdgeColumn = require("../src/shared/EdgeColumn")
 local TouchLayout = require("../src/shared/TouchLayout")
 local function atTop(count: number, width: number, height: number, isMatch: boolean, names: { string })
@@ -109,8 +109,10 @@ local function atTop(count: number, width: number, height: number, isMatch: bool
 	local leave = if isMatch then none else { right = 160, top = middle - half, bottom = middle + half }
 	if not isMatch then
 		table.insert(buttons, { left = 10, right = 160, top = leave.top, bottom = leave.bottom })
-		local burger = EdgeColumn.burger(height, true)
+		local burger = EdgeColumn.burger(width, height, true)
 		table.insert(buttons, { left = 10, right = 54, top = burger.y - half, bottom = burger.y + half })
+		local shopX, shopY, shopWide = EdgeColumn.shop(width, height, true)
+		table.insert(buttons, { left = shopX, right = shopX + shopWide, top = shopY - half, bottom = shopY + half })
 	end
 	local x, y, each = WeaponPick.atTop(count, {
 		width = width,

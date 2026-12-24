@@ -278,8 +278,10 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 		table.clear(firstSteps)
 		local layout = AlertLayout.of(screen.X, screen.Y)
 		local tipEnds = if parent:IsA("GuiBase2d") then TipEdge.of(parent) else 0
-		-- An upright phone has no room for them beside the open menu either.
-		local menuEnds = if screen.X < screen.Y then HangarMenu.foldEnds() else 0
+		-- An upright phone has no room for them beside the menu either.
+		local menuEnds = if screen.X < screen.Y
+			then math.max(EdgeColumn.rowEnds(screen.X, screen.Y), HangarMenu.foldEnds())
+			else 0
 		local above = math.max(tipEnds, if layout.isBelow then textEnds else 0, cornerEnds, menuEnds)
 		local top = math.max(EdgeColumn.topRight(screen.X, screen.Y), above + GAP)
 		corner.Position = UDim2.new(1, -layout.right, 0, top)
