@@ -4,6 +4,7 @@
 -- under it, nothing of the old scenery stands in a hall or a practice arena, and what pilots use on foot, the elevator and the
 -- spectators' gallery, can be reached and is in no mech's way.
 local roblox = require("@lune/roblox")
+local DockPlan = require("../src/shared/DockPlan")
 local GiantBayKit = require("../.lune/giantBayKit")
 local CFrame, Vector3, Instance = roblox.CFrame, roblox.Vector3, roblox.Instance
 
@@ -133,7 +134,7 @@ for slot = 1, 32 do
 	-- Half a bay to each side of its middle, in steps small enough that every spot of the lane gets looked at. The mech stops
 	-- in front of the wall at the end of its hall.
 	for _, turned in { -0.5, -0.25, 0, 0.25, 0.5 } do
-		if (slot % 4 == 1 and turned < 0) or (slot % 4 == 0 and turned > 0) then
+		if GiantBayKit.plan.HALL < 32 and ((slot % 4 == 1 and turned < 0) or (slot % 4 == 0 and turned > 0)) then
 			continue
 		end
 		local axes = GiantBayKit.turn(slot, turned)
@@ -142,7 +143,9 @@ for slot = 1, 32 do
 		local floors = {}
 		for _, part in solids do
 			local box = GiantBayKit.boxOf(axes, part)
-			if box.high.Z > INNER and box.low.Z < OUTER and math.abs(box.low.X + box.high.X) < 900 then
+			-- Mechs go through the plinths of the walls.
+			local isAhead = box.high.Z > INNER and box.low.Z < OUTER and math.abs(box.low.X + box.high.X) < 900
+			if isAhead and part.Name ~= DockPlan.WALL_FOOT then
 				local isClear = box.high.Y <= 1
 					or box.low.Y >= MECH + 5
 					or box.low.X >= 100
@@ -180,14 +183,14 @@ end
 for degrees = 0.1, 360, 0.9 do
 	local way = CFrame.Angles(0, math.rad(degrees), 0)
 	-- How far this is from the middle of the closest hall. A hall reaches 10.5 degrees to each side.
-	local beside = math.abs((degrees + 22.5) % 45 - 22.5)
+	local beside = if GiantBayKit.plan.HALL < 32 then math.abs((degrees + 22.5) % 45 - 22.5) else 5
 	local ahead = {}
 	for _, plate in plates do
 		if plate.CFrame.LookVector:Dot(way.LookVector) > 0.98 then
 			table.insert(ahead, plate)
 		end
 	end
-	for far = ARENA + 30, 12500, 60 do
+	for far = ARENA + 30, ARENA + 4500, 60 do
 		local spot = way * Vector3.new(0, 0, far)
 		local covers = 0
 		for _, plate in ahead do

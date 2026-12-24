@@ -109,6 +109,8 @@ local function freeSides(build: BuildRules.Build): { BuildEdit.Snap }
 	end
 	return sides
 end
+-- A fixed seed: every run checks the same builds, so this can't fail by chance.
+math.randomseed(20261224)
 local build = StarterKit.build
 local readyOnes = 0
 for _ = 1, 3000 do

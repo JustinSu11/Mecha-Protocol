@@ -12,26 +12,28 @@ import json
 import math
 import os
 import random
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from bay_textures import MARKS, N, PX, ROWS  # noqa: E402
 
-# The hall, from docs/maps/giant-bay.md and giant_plan.luau, counted from the middle of the dock at 8,970 studs.
-DOCK = 8970
-DOOR, WALL, ROOF, BEAMS = 8375 - DOCK, 9280 - DOCK, 440, 394
+# The hall. Where it stands comes from giant_plan.luau, and the rest from docs/maps/giant-bay.md. Lengths count from the middle of
+# the dock, and only DOCK from the middle of the ring.
+PLAN = open(os.path.join(HERE, "giant_plan.luau"), encoding="utf-8").read()
+RING, STEP = (float(re.search(rf"^Plan\.{name} = ([\d.]+)$", PLAN, re.M)[1]) for name in ("ARENA", "STEP"))
+DOOR, DOCK, WALL = (RING + float(re.search(rf"^Plan\.{name} = Plan\.ARENA \+ (\d+)$", PLAN, re.M)[1]) for name in ("DOOR", "DOCK", "WALL"))
+RING, DOOR, WALL = RING - DOCK, DOOR - DOCK, WALL - DOCK
+ROOF, BEAMS = 440, 394
 WIDE, HIGH = 360, 350
 STAGE = 0.4  # the top of the turntable
 # The floor is one picture in three colors.
 LANE, APRON, WALK = "#6d7479", "#d2d0ca", "#565d62"
 # Machines are yellow and the walls' accents orange, as in MechWarrior 5. Both are the same picture in another tint.
 MACHINE = "#f0ac18"
-# Half of the angle between two bays of a hall.
-TURN = math.tan(math.radians(5.25 / 2))
-# How far the middle of the way into a practice arena lies from the line between its two bays, towards the next bay, so it stays
-# clear of the lift. giant_bay.luau has the same number.
-ASIDE = 20
+# Half of the angle between two bays.
+TURN = math.tan(math.radians(STEP / 2))
 FIELD, RIB = 86, 24  # a wall is made of fields between ribs, 110 studs apart
 PITCH = FIELD + RIB
 
@@ -219,6 +221,8 @@ class Mesh:
                 continue
             a, b = profile[i], profile[j]
             uv = self.row_uv(rows[i], long, math.dist(a, b), 1.0, u0)
+            if rows[i] in ("white", "graphite", "orange"):
+                uv = [uv[1], uv[0], uv[3], uv[2]]  # These rows have lettering, which reads from the far end to the start.
             self.face([at(a, long), at(a, 0), at(b, 0), at(b, long)], [uv[1], uv[0], uv[3], uv[2]])
         if caps:
             low = [min(p[k] for p in profile) for k in (0, 1)]
@@ -542,14 +546,21 @@ def pier_side():
     return m
 
 
-def shaft_panel():
-    """A stretch of the way to the lift, 124 by 175. Never thicker than 3 studs, because the largest mech has 15 on each side."""
-    m = Mesh("ShaftPanel")
+def shaft_panel(kind):
+    """A stretch of the way to the lift, 124 by 175. Never thicker than 3 studs, because the largest mech has 15 on each side. The
+    three kinds have the same bands and other plates in them."""
+    m = Mesh(f"ShaftPanel{kind}")
     m.plate(-62, 0, 124, 175, 0, 0.8, face="plain graphite", bevel=0.2)
     m.plate(-61, 1, 122, 14, 0.8, 2, face="hazard", bevel=0.5)
     m.packed(-61, 16, 122, 44, GRAPHITE, (1.6, 2.8))
     m.packed(-61, 68, 122, 58, WHITE, (1.6, 2.8))
-    m.packed(-61, 134, 122, 40, GRAPHITE, (1.6, 2.8))
+    if kind == "B":
+        m.packed(-61, 134, 84, 40, GRAPHITE, (1.6, 2.8))
+        m.plate(25, 137, 35, 34, 0.8, 1.8, face="plain orange", bevel=0.8, cut=4)
+        for k in range(3):
+            m.plate(32, 143 + k * 8, 21, 4, 2.4, 0.5, face="dark", bevel=0.2)
+    else:
+        m.packed(-61, 134, 122, 40, GRAPHITE, (1.6, 2.8))
     # The lamps end before the closed door, or they shine through beside it.
     for y in (61, 127):
         m.plate(-42, y, 84, 6, 0.8, 1.6, face="cool", bevel=0.4)
@@ -558,23 +569,59 @@ def shaft_panel():
     return m
 
 
-def way_floor():
-    """The floor between the hall and a practice arena. It lies just under the hall's, where the two meet."""
-    m = Mesh("WayFloor", "floor")
-    m.tint = LANE
-    corners = [(-WIDE / 2, 466), (WIDE / 2, 466), (WIDE / 2, 290), (-WIDE / 2, 290)]
-    m.face([(x, -0.03, z) for x, z in corners], [(x / 128, -z / 128) for x, z in corners], [(0, 1, 0)] * 4)
+def backing():
+    """110 studs of plain dark wall behind the fields. On weak devices Roblox hides the plain parts of giant_bay.luau, which are too
+    far away, and then the sky showed between the modeled pieces."""
+    m = Mesh("Backing")
+    m.quad((0, ROOF / 2, 0.3), (1, 0, 0), (0, 1, 0), PITCH, ROOF, m.row_uv("plain graphite", PITCH, ROOF, 1.0, 0.0))
     return m
 
 
-def way_ceiling():
-    """The underside of the wall over a doorway to a practice arena, with two rows of lamps. It starts at z 0."""
-    m = Mesh("WayCeiling")
-    down = lambda x, z, wide, high, thick, **more: m.slab((x, HIGH, z), (1, 0, 0), (0, 0, 1), wide, high, thick, **more)
-    for x in (-120, 0, 120):
-        down(x, 80, 118, 158, 0.6, face="plain graphite", bevel=0.3)
-        for z in (45, 115):
-            down(x, z, 90, 6, 1.6, face="cool", bevel=0.4)
+def roof_backing():
+    """The same for the roof of a bay, just under the plain one."""
+    m = Mesh("RoofBacking")
+    half = lambda z: (z + DOCK) * TURN
+    m.face([(-half(DOOR), ROOF - 0.3, DOOR), (half(DOOR), ROOF - 0.3, DOOR), (half(WALL), ROOF - 0.3, WALL), (-half(WALL), ROOF - 0.3, WALL)], m.row_uv("plain graphite", 100, 100, 1.0, 0.0), [(0, -1, 0)] * 4)
+    return m
+
+
+def launch_deck():
+    """What lies on the platform that takes a mech down to the arena, 360 by 360, its front to -z: a warning edge, a strip of lamps,
+    plates, and a ring to stand in. Mechs walk on it, so nothing is higher than half a stud."""
+    m = Mesh("LaunchDeck")
+    lay = lambda x, z, wide, high, thick, turn=0.0, **more: m.slab((x, 0.1, z), (math.cos(turn), 0, -math.sin(turn)), (-math.sin(turn), 0, -math.cos(turn)), wide, high, thick, bevel=0.1, **more)
+    for k in range(4):
+        q = math.pi / 2 * k
+        go = lambda x, z: (x * math.cos(q) + z * math.sin(q), z * math.cos(q) - x * math.sin(q))
+        lay(*go(0, 173), 359, 13, 0.4, q, face="hazard", u0=0.0)
+        lay(*go(0, 164), 340, 3, 0.35, q, face="steel")
+        for x in (-104, 0, 104):
+            lay(*go(x, 157), 78, 6, 0.3, q, face="cool")
+        lay(*go(132, 132), 42, 42, 0.35, q, face="plain white", cut=12)
+        lay(*go(132, 132), 22, 22, 0.45, q, face="graphite")
+        # Plates between the corners and the ring.
+        for x in (-78, -26, 26, 78):
+            lay(*go(x, 131), 50, 40, 0.25, q, cell=GRAPHITE[(k + int(x / 52 + 2)) % len(GRAPHITE)])
+    # The ring, and four wedges that point at its middle.
+    count = 32
+    for k in range(count):
+        q = 2 * math.pi * (k + 0.5) / count
+        lay(math.sin(q) * 104, math.cos(q) * 104, 104 * 2 * math.tan(math.pi / count) + 0.4, 5, 0.3, q, face="plain white")
+        if k % 2:
+            lay(math.sin(q) * 97, math.cos(q) * 97, 14, 2.4, 0.3, q, face="cool")
+    for k in range(4):
+        q = math.pi / 2 * k
+        for i in range(3):
+            lay(math.sin(q) * (78 - i * 13), math.cos(q) * (78 - i * 13), 24 - i * 6, 6, 0.3, q, face="plain orange", cut=2)
+    return m
+
+
+def launch_floor():
+    """The floor under it."""
+    m = Mesh("LaunchFloor", "floor")
+    m.tint = LANE
+    corners = [(-178, 178), (178, 178), (178, -178), (-178, -178)]
+    m.face([(x, 0.1, z) for x, z in corners], [(x / 128, -z / 128) for x, z in corners], [(0, 1, 0)] * 4)
     return m
 
 
@@ -1081,13 +1128,12 @@ def lift_platform():
     m.block((-6.2, 4.5, -7.3), (3.4, 0.4, 2.2), {"top": "cool", "all": "plain graphite"}, 0.1, tip)
     for s in (-1, 1):
         m.block((s * 7.4, 3.6, -9.6), (2.4, 1.3, 1), {"back": "warm", "all": "plain graphite"}, 0.2)
-        # The two posts it hangs from stand at its corners, so they don't hide the pilot from their own camera, which is about 12
-        # studs behind them and 4 above. The beam between them passes under the drive when the arm is in.
+        # The two posts it hangs from stand at its corners, with nothing between them, so they don't hide the pilot or the mech from
+        # the pilot's own camera, which is about 12 studs behind them and 4 above.
         m.block((s * 8.4, 6.4, 7.9), (0.9, 11, 1.2), "plain white", 0.2)
         m.block((s * 8.4, 1.9, 7.9), (1.4, 2.2, 1.8), "plain graphite", 0.3)
         m.block((s * 3, 14, 7.8), (1.2, 4.2, 1.4), "plain white", 0.2)
         lattice(m, s * 3, 15.7, 18.3, -8.4, 99, "white", 0.4, 7)
-    m.block((0, 11.7, 7.8), (17.7, 0.9, 1.5), "plain orange", 0.2)
     for k in range(13):
         m.block((0, 18.4, -7 + k * 8.6), (6, 0.7, 0.9), "plain white", 0.15)
     m.block((0, 17, -8.6), (7.6, 4, 1.4), "plain graphite", 0.4)
@@ -1245,7 +1291,7 @@ def mirrored(m):
 
 def pieces():
     made = [field_low(k) for k in ("Shutter", "Vents", "Pipes", "Tanks")] + [field_mid(k) for k in "ABC"] + [field_high(k) for k in ("Plain", "Armor")]
-    made += [field_glass(), field_shade(), rib(), riser(), way_floor(), way_ceiling(), pier_nose(), pier_side(), shaft_panel(), roof_seam(), door_frame(), door_lintel(), door_leaf("A"), door_leaf("B"), truss(), roof_panel("Skylight"), roof_panel("Ducts"), lamp_bank(), spine(), roof_arm(), trench(), runway(90), runway(134), track(), floor_seam(), stage_light(), floor_ring(True), floor_ring(False), floor_line()]
+    made += [field_glass(), field_shade(), rib(), riser(), pier_nose(), pier_side(), *map(shaft_panel, "ABC"), backing(), roof_backing(), launch_deck(), launch_floor(), roof_seam(), door_frame(), door_lintel(), door_leaf("A"), door_leaf("B"), truss(), roof_panel("Skylight"), roof_panel("Ducts"), lamp_bank(), spine(), roof_arm(), trench(), runway(90), runway(134), track(), floor_seam(), stage_light(), floor_ring(True), floor_ring(False), floor_line()]
     made += [floor_piece("FloorLane", DOOR, DOOR + 361, 0.05, LANE), floor_piece("FloorBay", DOOR + 361, WALL, 0.05, APRON)]
     made += [robot_arm(), reach_arm(), gantry(), hauler(), barrier(), screen_frame()] + [cargo(k) for k in ("Crates", "Tanks", "Reel", "Bench")]
     made += [mark(str(i), 60) for i in range(10)] + [mark(k, w) for k, w in SIZES.items()] + [picture(f"Screen{k}", box, 94) for k, box in SCREENS.items()]
@@ -1255,59 +1301,48 @@ def pieces():
 # ---- where everything goes
 
 
-# The four bays of a hall. The first and the last one have a wall on their outer side, where the hall ends. Between the other two
-# runs the way into a practice arena, as in giant_practice.luau: on the right of one and on the left of the other. So each of the
-# four has walls of its own, and no two neighbors look the same.
-VERSIONS = ("First", "Right", "Left", "Last")
+# Two versions of the bay take turns around the ring, so no two neighbors have the same walls.
+VERSIONS = ("Odd", "Even")
 
 
 def everything(version):
     """Every piece of one bay: its name, its place, its turn around y in degrees, and more: scale, wide (stretched along x),
-    flat (lying on the floor) and leaf (of the door). The two digits of its number are Mark#1 and Mark#2."""
+    flat (lying on the floor), leaf (of the door) and deck (on the platform). The two digits of its number are Mark#1 and
+    Mark#2."""
     pick = random.Random(version)
     put = []
-    gap = {"Left": -1, "Right": 1}.get(version, 0)
-    stop = {"First": -1, "Last": 1}.get(version, 0)
 
     def at(name, x, y, z, turn=0, **more):
-        # Half of the way in belongs to this bay. Paint on the floor can stay.
-        if gap and z > DOOR + 361 and name.startswith(("Wall", "Pier", "Prop", "Screen", "Mark")) and (name == "MarkBlob" or not more.get("flat")):
-            if (half(z) - gap * x) * math.cos(math.atan(TURN)) < WIDE / 2 - gap * ASIDE + 50:
-                return False
         put.append({"piece": name, "at": (x, y, z), "turn": turn, **more})
-        return True
 
     half = lambda z: (z + DOCK) * TURN
     lows, mids, highs = ["Shutter", "Vents", "Pipes", "Tanks"], ["A", "B", "C"], ["Plain", "Armor"]
     seen = {}
 
-    def field(x, z, turn, group, high=None, wide=1.0, low=None):
+    def field(x, z, turn, group, high=None, wide=1.0):
         """One field. It never has the bottom or the middle of the field beside it."""
-        low = low or pick.choice([k for k in lows if k != seen.get((group, "low"))])
+        low = pick.choice([k for k in lows if k != seen.get((group, "low"))])
         mid = pick.choice([k for k in mids if k != seen.get((group, "mid"))])
         seen[group, "low"], seen[group, "mid"] = low, mid
         for name in (f"WallLow{low}", f"WallMid{mid}", "WallGlass", "WallShade", f"WallHigh{high or pick.choice(highs)}"):
-            placed = at(name, x, 0, z, turn, wide=wide)
-        return placed
+            at(name, x, 0, z, turn, wide=wide)
 
     # The wall behind the dock faces the arena, so it is turned around. Its seven fields fill the space between the piers.
     pitch = (2 * (half(WALL) - 15) - RIB) / 7
-    fields = [k for k in range(-3, 4) if field(k * pitch, WALL, 180, "back", "Plain" if abs(k) == 2 else "Armor", (pitch - RIB) / FIELD)]
+    for k in range(-3, 4):
+        field(k * pitch, WALL, 180, "back", "Plain" if abs(k) == 2 else "Armor", (pitch - RIB) / FIELD)
     for k in range(-4, 4):
         at("WallRib", (k + 0.5) * pitch, 0, WALL, 180)
-    if version == "Right":
-        # Between the last upright of the wall and the frame of the doorway, which is 38 wide. On the other side the two touch.
-        last, frame = 1.5 * pitch + RIB / 2, half(WALL) - (WIDE / 2 - ASIDE + 38)
-        put.append({"piece": "WallRiser", "at": ((last + frame) / 2 - 4, 0, WALL), "turn": 180, "wide": 1.25})
+    at("Backing", 0, 0, WALL, 180, wide=2 * half(WALL) / PITCH)
     # The bay's number, as high as a mech, on the plain armor to both sides of the dock.
-    for k in [k for k in (-2, 2) if k in fields]:
+    for k in (-2, 2):
         for i in (0, 1):
             at(f"Mark#{i + 1}", k * pitch + (18 if i == 0 else -18), 307, WALL - 6.3, 180, scale=0.62)
     # Piers between two bays. They stand on the line to the next bay: each bay makes the front of the pier on its left, and
     # the flanks that face it on both sides.
     lean = math.degrees(math.atan(TURN))
     side = lambda s, along, off: (s * (half(along) - off * math.cos(math.radians(lean))), along + off * math.sin(math.radians(lean)))
-    for near, turn in ((WALL - 135, 180), (WALL - 365, 180), (WALL - 295, 0)) if stop != -1 else ():
+    for near, turn in ((WALL - 135, 180), (WALL - 365, 180), (WALL - 295, 0)):
         x, z = side(-1, near, 0)
         at("PierNose", x, 0, z, turn - lean)
         if near != WALL - 295:
@@ -1318,14 +1353,6 @@ def everything(version):
         field(x, z, -s * 90 + s * lean, f"pier{s}")
         x, z = side(s, WALL - 117, 15)
         at("WallRib", x, 0, z, -s * 90 + s * lean)
-        if s == stop:
-            # The end of the hall. The rails of the lane run out under a shutter.
-            for k in range(1, 8):
-                x, z = side(s, WALL - 62 - PITCH * k, 15)
-                field(x, z, -s * 90 + s * lean, f"pier{s}", low="Shutter" if k == 6 else None)
-                x, z = side(s, WALL - 117 - PITCH * k, 15)
-                at("WallRib", x, 0, z, -s * 90 + s * lean)
-            continue
         x, z = side(s, WALL - 330, 15)
         at("PierSide", x, 0, z, -s * 90 + s * lean)
     # The wall with the door.
@@ -1336,14 +1363,11 @@ def everything(version):
         at("WallRib", s * 331, 0, DOOR)
         for k in range(3):
             for y in (0, 175):
-                at("ShaftPanel", s * WIDE / 2, y, DOOR - 62 - 124 * k, -s * 90)
-    if stop != -1:
-        # Between the last ribs of two bays: a pipe, or one more field where there is room for it.
-        rest = 2 * (half(DOOR) - 331 - RIB / 2)
-        if rest < FIELD / 2:
-            at("WallRiser", -half(DOOR), 0, DOOR, -lean)
-        else:
-            field(-half(DOOR), DOOR, -lean, "front-1", wide=rest / FIELD)
+                at(f"ShaftPanel{'ABC'[(k + (y > 0) + (s > 0)) % 3]}", s * WIDE / 2, y, DOOR - 62 - 124 * k, -s * 90)
+        rest = half(DOOR) - WIDE / 2
+        at("Backing", s * (WIDE / 2 + rest / 2), 0, DOOR, wide=rest / PITCH)
+    # Between the last ribs of two bays.
+    at("WallRiser", -half(DOOR), 0, DOOR, -lean)
     for k in range(4):
         at(f"DoorLeaf{'AB'[k % 2]}", 0, HIGH - 87.5 * (k + 1), DOOR - 5 - 3.5 * k, leaf=k)
     at("MarkLift", 0, HIGH + 20, DOOR + 18.6, scale=0.94)
@@ -1371,6 +1395,10 @@ def everything(version):
     for s in (-1, 1):
         for z in (DOOR + 150, -150, 40):
             at("RoofArm" if s > 0 else "RoofArmMirror", 0, 0, z)
+    at("RoofBacking", 0, 0, 0)
+    # The platform that takes a mech down to the arena. What lies on it goes down with it.
+    for name in ("LaunchFloor", "LaunchDeck"):
+        at(name, 0, 0, RING + 4 + 180, deck=True)
     at("FloorLane", 0, 0, 0)
     at("FloorBay", 0, 0, 0)
     for z in (DOOR + 34, DOOR + 357):
@@ -1414,9 +1442,9 @@ def everything(version):
         at("FloorWalk", 0, 0, 0, 45 * k)
     flat("MarkCrest", 0, 0, 180, STAGE + 0.15, scale=3.6)
     flat("MarkLane", -230, lane, 0, scale=0.9)
-    flat("MarkBay", -250, -228 - 60, 180, scale=0.72)
+    flat("MarkBay", -240, -228 - 60, 180, scale=0.66)
     for i in (0, 1):
-        flat(f"Mark#{i + 1}", -322 - i * 46, -228 - 60, 180, scale=0.8)
+        flat(f"Mark#{i + 1}", -311 - i * 41, -228 - 60, 180, scale=0.72)
     # Props stand in the pockets beside the dock and by the walls, never in the lane, the dock or the way to the door.
     for s in (-1, 1):
         # The arms drive up to the mech. They wait here while no mech is in.
@@ -1451,21 +1479,6 @@ def everything(version):
     return put
 
 
-def way_in():
-    """The doorway to a practice arena, between two bays. It counts from the same place as a bay, with z along the line between them
-    and x from its own middle, which lies ASIDE from that line."""
-    front, deep = WALL - 4, 160  # the wall of giant_practice.luau
-    put = [{"piece": "WayFloor", "at": (0, 0, 0), "turn": 0}, {"piece": "WayCeiling", "at": (0, 0, front), "turn": 0}]
-    put.append({"piece": "MarkPractice", "at": (0, HIGH + 20, front - 18.6), "turn": 180, "scale": 0.94})
-    for s in (-1, 1):
-        for name in ("DoorFrame", "DoorLintel"):
-            put.append({"piece": name if s < 0 else f"{name}Mirror", "at": (s * WIDE / 2, 0, front), "turn": 180})
-        for y in (0, 175):
-            put.append({"piece": "ShaftPanel", "at": (s * WIDE / 2, y, front + deep / 2), "turn": -s * 90, "wide": deep / 124})
-        put.append({"piece": "MarkArrow", "at": (s * 110, 0.16, front - 70), "turn": 180, "flat": True, "scale": 0.9})
-    return put
-
-
 # At its lowest graphics level Roblox draws nothing whose nearest point is more than 500 studs away (tried in Studio on
 # 2026-12-24), and in a bay most walls are. So all that stands still is joined into large meshes that each reach through the
 # whole bay: the camera is always inside them. The same bays of every hall use the same ones. It also costs far fewer draw calls.
@@ -1475,21 +1488,22 @@ MOST = 18000  # triangles in one mesh. Roblox takes 20,000.
 def part_of(item):
     """Which large mesh a piece belongs to, or None for what moves, stands on the floor or carries the bay's number."""
     name = item["piece"]
-    if name.startswith(("DoorLeaf", "Prop", "Mark#")):
+    if name.startswith(("DoorLeaf", "Launch", "Prop", "Mark#")):
         return None
-    if name in ("FloorLane", "FloorBay", "WayFloor"):
+    if name in ("FloorLane", "FloorBay"):
         return name
     # What hangs over the mechs. The game can hide it for a pilot whose mech is too tall for the room.
-    if name.startswith(("Roof", "DoorLintel")) or name in ("MarkLift", "MarkPractice", "WayCeiling"):
+    if name.startswith(("Roof", "DoorLintel")) or name == "MarkLift":
         return "Roof"
     return "Ground" if name.startswith(("Floor", "StageLight")) or item.get("flat") else "Walls"
 
 
-def join(items, version):
-    """The large meshes for these pieces, in the axes that the pieces count from. `version` says what each part's name ends with."""
+@functools.cache
+def joined(version):
+    """The large meshes of one version of the bay, in the axes that its pieces count from. Only the walls differ."""
     source, groups = {m.name: m for m in pieces()}, {}
     size_of = lambda m: sum(len(f) - 2 for f in m.faces)
-    for item in items:
+    for item in everything(version):
         part = part_of(item)
         if part:
             m = source[item["piece"]]
@@ -1498,8 +1512,7 @@ def join(items, version):
     for (part, sheet, tint), items in groups.items():
         bins = math.ceil(sum(size_of(m) for _, m in items) / MOST)
         kind = part + ("Machine" if tint == MACHINE else "" if sheet == "trim" else sheet.capitalize())
-        end = version.get(kind, version.get(part, ""))
-        name = lambda i: f"Bay{kind}{end}{i + 1 if bins > 1 else ''}"
+        name = lambda i: f"Bay{kind}{version if part == 'Walls' else ''}{i + 1 if bins > 1 else ''}"
         big = [Mesh(name(i), sheet) for i in range(bins)]
         # The largest first, each into the emptiest mesh, so every mesh gets pieces from all over the bay.
         for item, m in sorted(items, key=lambda t: -size_of(t[1])):
@@ -1510,32 +1523,9 @@ def join(items, version):
     return made
 
 
-@functools.cache
-def joined(version):
-    """The large meshes of one version of the bay."""
-    return join(everything(version), {"Walls": version, "GroundMarks": version if version in ("Left", "Right") else ""})
-
-
-@functools.cache
-def joined_way():
-    made = join(way_in(), dict.fromkeys(("Walls", "Ground", "Roof"), "Way"))
-    for m in made:
-        if m.name == "BayRoofWay":
-            # A speck under the floor by the lane. On the lowest graphics level Roblox hides what is over about 500 studs away at its
-            # nearest point, and then the lintel was gone for a pilot who drove up to it.
-            m.face([(0, -4, 0), (0.1, -4, 0), (0, -4, 0.1)], [(0, 0)] * 3, [(0, 1, 0)] * 3)
-    return made
-
-
 def layout(version):
-    """What gets placed in a bay: the large meshes of its version, and the pieces that are not part of them. The bay with the way
-    in on its right also places the doorway."""
+    """What gets placed in a bay: the large meshes of its version, and the pieces that are not part of them."""
     put = [{"piece": m.name, "at": (0, 0, 0), "turn": 0} for m in joined(version)]
-    if version == "Right":
-        # Half a bay further around the arena, and ASIDE from there.
-        q = math.atan(TURN)
-        x, z = DOCK * math.sin(q) + ASIDE * math.cos(q), DOCK * math.cos(q) - ASIDE * math.sin(q) - DOCK
-        put += [{"piece": m.name, "at": (x, 0, z), "turn": math.degrees(q)} for m in joined_way()]
     return put + [item for item in everything(version) if part_of(item) is None]
 
 
@@ -1553,7 +1543,7 @@ def to_blender(m):
 
 def placed():
     """Every mesh that a hangar needs, once."""
-    large = [m for version in VERSIONS for m in joined(version)] + joined_way()
+    large = [m for version in VERSIONS for m in joined(version)]
     used = {item["piece"] for version in VERSIONS for item in layout(version)} | {f"Mark{digit}" for digit in range(10)}
     return {m.name: m for m in pieces() + large if m.name in used}
 

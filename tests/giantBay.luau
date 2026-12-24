@@ -6,7 +6,7 @@ local roblox = require("@lune/roblox")
 local GiantBayKit = require("../.lune/giantBayKit")
 local DockPlan = require("../src/shared/DockPlan")
 local DomeShape = require("../src/server/DomeShape")
-local Vector3 = roblox.Vector3
+local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 
 local MECH = 330
 -- Distances from the middle of the arena, in studs.
@@ -56,6 +56,38 @@ for _, slot in { 1, 22 } do
 					)
 			end
 			assert(isGround, `A hole in the floor of bay {slot} at {x}, {z}`)
+		end
+	end
+
+	-- The modeled walls of the hall stand 30 studs in front of the plain ones, with a plinth 56 high. A pilot on foot stops in
+	-- front of it at every wall, and still walks through the door to the lift. This bay has a wall at both ends.
+	local forPilots = GiantBayKit.solids(CFrame.new(), ring, dock, false)
+	local function isSolid(x: number, y: number, z: number): boolean
+		for _, box in forPilots do
+			local at, size = box.part.CFrame:PointToObjectSpace(turn * Vector3.new(x, y, z)), box.part.Size / 2
+			if math.abs(at.X) < size.X and math.abs(at.Y) < size.Y and math.abs(at.Z) < size.Z then
+				return true
+			end
+		end
+		return false
+	end
+	for _, y in { 3, 30, 54 } do
+		for _, into in { 2, 15, 28 } do
+			for x = 200, 340, 35 do
+				assert(
+					isSolid(x, y, DOOR + into) and isSolid(-x, y, DOOR + into),
+					`Pilots get into the door's wall at {x}`
+				)
+				assert(
+					isSolid(x, y, WALL - into) and isSolid(-x, y, WALL - into),
+					`Pilots get into the outer wall at {x}`
+				)
+			end
+			for z = DOOR + 50, WALL - 50, 60 do
+				local edge = z * math.tan(math.rad(GiantBayKit.plan.STEP / 2)) - 5 - into
+				assert(isSolid(edge, y, z) and isSolid(-edge, y, z), `Pilots get into the end wall at {z}`)
+			end
+			assert(not isSolid(0, y, DOOR + into) and not isSolid(170, y, DOOR + into), "Pilots can't leave the hall")
 		end
 	end
 

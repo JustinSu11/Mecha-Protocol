@@ -2,16 +2,16 @@
 -- Puts the modeled pieces of docs/maps/hangar-look.md in front of the plain parts that giant_bay.luau built.
 --
 -- `local dress = require(bay_look)(require(bay_pieces), ids)` loads the meshes and pictures by their uploads in models/assets.json.
--- `dress(yard, slot, practice)` then dresses one bay and its dock. `practice` is "Left" or "Right" if a way into a practice
--- arena runs past the bay there, as in giant_bay.luau. Build the bay and its dock first. Nothing this places is solid.
+-- `dress(yard, slot)` then dresses one bay and its dock. Build them first. Nothing this places is solid.
 -- Running it again replaces only what it made. A mesh or a look that isn't uploaded yet can come as an Instance, to try it out.
 local AssetService = game:GetService("AssetService")
 
 local V = Vector3.new
--- From the middle of the arena to the middle of a dock, where the layout counts from.
-local DOCK = 8970
+-- From the middle of the ring to the middle of a dock, where the layout counts from.
+local DOCK = require(script.Parent.giant_plan).DOCK
 -- What the modeled pieces take the place of. The other plain parts stay as the dark ground behind them.
-local HIDDEN = { RoofBeam = true, HallLamp = true, DoorLeaf = true, HangarDoor = true, PierFoot = true }
+local HIDDEN =
+	{ RoofBeam = true, HallLamp = true, DoorLeaf = true, HangarDoor = true, PierFoot = true, WallFoot = true }
 local GROUND = { Wall = "#3A3E43", Lintel = "#3A3E43", Pier = "#6E7071", Roof = "#33373A" }
 -- The plates in the dock's floor take the floor's picture. FLOOR in dock_skin.py has the same two.
 local DOCK_FLOOR = { ["DockFloor Primary"] = "#5B5F63", ["DockFloor Secondary"] = "#7B8084" }
@@ -84,7 +84,7 @@ return function(list, ids)
 		source[name] = part
 	end
 
-	return function(yard, slot, practice, ending)
+	return function(yard, slot)
 		local ring = yard.HangarRing
 		local two = string.format("%02d", slot)
 		local shell = ring[`Shell{two}`]
@@ -96,9 +96,12 @@ return function(list, ids)
 		if old then
 			old:Destroy()
 		end
-		-- A modeled leaf hangs under its plain one, so it comes down with the door. ArenaLaunch.luau moves both.
+		-- A modeled leaf hangs under its plain one, so it comes down with the door, and what lies on the platform hangs under that.
+		-- ArenaLaunch.luau moves both.
+		local lock = ring.Airlocks[`Airlock{two}`]
+		lock.Platform:ClearAllChildren()
 		local leaves = {}
-		for _, leaf in ring.Airlocks[`Airlock{two}`]:GetChildren() do
+		for _, leaf in lock:GetChildren() do
 			if leaf:GetAttribute("Leaf") then
 				leaf:ClearAllChildren()
 				leaves[leaf:GetAttribute("Leaf")] = leaf
@@ -107,7 +110,7 @@ return function(list, ids)
 		local look = Instance.new("Model")
 		look.Name = `Look{two}`
 		look:SetAttribute("Slot", slot)
-		local layout = list.layouts[practice or if ending == "Left" then "First" else "Last"]
+		local layout = list.layouts[if slot % 2 == 1 then "Odd" else "Even"]
 		for _, item in layout do
 			-- "Mark#1" is the first digit of the bay's number.
 			local name = string.gsub(item.piece, "#(%d)", function(digit)
@@ -146,9 +149,9 @@ return function(list, ids)
 			if item.leaf or string.match(name, "^BayRoof") then
 				part:AddTag("Overhead")
 			end
-			part.Parent = leaf or look
+			part.Parent = leaf or (if item.deck then lock.Platform else look)
 		end
-		for _, room in { shell, ring.Airlocks[`Airlock{two}`] } do
+		for _, room in { shell, lock } do
 			for _, part in room:GetChildren() do
 				if part:IsA("BasePart") then
 					if room == shell then

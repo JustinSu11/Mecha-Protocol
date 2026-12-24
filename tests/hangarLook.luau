@@ -1,7 +1,7 @@
 --!nocheck
 -- The modeled pieces on all 32 bays, as models/map/bay_look.luau places them by docs/maps/hangar-look.md: every bay shows its own
--- number, the four leaves of its door come down with the plain ones, one arm on each side waits for the mech unless a way into a
--- practice arena runs there, the ends of each hall are closed, and none of it is solid.
+-- number, the four leaves of its door come down with the plain ones, what lies on its platform goes down with that, one arm on
+-- each side waits for the mech, no two neighbors have the same walls, and none of it is solid.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
@@ -30,6 +30,10 @@ local make = luau.load(fs.readFile("models/map/bay_look.luau"), {
 		Vector3 = Vector3,
 		Color3 = roblox.Color3,
 		Enum = roblox.Enum,
+		script = { Parent = {} },
+		require = function()
+			return Plan
+		end,
 	},
 })()
 
@@ -44,15 +48,15 @@ end)
 local ring = yard.HangarRing
 local dress = make(list, ids)
 for slot = 1, 32 do
-	dress(yard, slot, Plan.practiceOf(slot), Plan.endOf(slot))
+	dress(yard, slot)
 end
 
+local before
 for slot = 1, 32 do
 	local two = string.format("%02d", slot)
 	local look = ring[`Look{two}`]
 	local dock = ring.Docks[`Dock{two}`].MechSpot.CFrame
-	local way, ending = Plan.practiceOf(slot), Plan.endOf(slot)
-	local digits, arms, walls = {}, {}, {}
+	local digits, arms, walls = {}, {}, nil
 	for _, part in look:GetChildren() do
 		assert(not part.CanCollide and not part.CanQuery, `{part.Name} in bay {two} is solid`)
 		local digit = string.match(part.Name, "^Mark(%d)$")
@@ -61,8 +65,8 @@ for slot = 1, 32 do
 		if digit and at.Y > 200 then
 			table.insert(digits, { digit = digit, x = -at.X })
 		end
-		if string.match(part.Name, "^BayWalls") and part.Name ~= "BayWallsWay" then
-			walls[string.match(part.Name, "^BayWalls(%u%l+)%d*$") or ""] = true
+		if string.match(part.Name, "^BayWalls%u%l+%d*$") then
+			walls = string.match(part.Name, "%u%l+%d*$")
 			assert(math.abs(at.X) < 80, `the walls of bay {two} are somewhere else`)
 		end
 		if part:HasTag("ServiceArm") then
@@ -82,10 +86,32 @@ for slot = 1, 32 do
 	for _, item in digits do
 		shown ..= item.digit
 	end
-	assert(shown == if way then two else two .. two, `bay {two} shows {shown}`)
-	assert(walls[way or if ending == "Left" then "First" else "Last"], `bay {two} has the walls of another bay`)
-	for _, side in { "Left", "Right" } do
-		assert((arms[side] == true) == (way ~= side), `bay {two} has the wrong arms`)
+	assert(shown == two .. two, `bay {two} shows {shown}`)
+	assert(walls and walls ~= before, `bay {two} has the walls of the bay before it`)
+	before = walls
+	assert(arms.Left and arms.Right, `bay {two} has no two arms`)
+
+	-- The plain part that stops pilots at the foot of the walls stays solid, behind the modeled plinth.
+	local feet = 0
+	for _, part in ring[`Shell{two}`]:GetChildren() do
+		if part.Name == "WallFoot" then
+			assert(
+				part.Transparency == 1 and part.CanCollide,
+				`bay {two} shows a plain foot of a wall, or lets pilots through`
+			)
+			feet += 1
+		end
+	end
+	assert(feet > 0, `bay {two} has no foot at its walls`)
+
+	-- The plates on the platform lie flush with the hangar's floor, or feet sink in or float.
+	local platform = ring.Airlocks[`Airlock{two}`].Platform
+	local plates = platform:GetChildren()
+	assert(#plates == 2, `platform {two} has {#plates} modeled pieces`)
+	for _, plate in plates do
+		local gap = platform.CFrame:PointToObjectSpace(plate.CFrame.Position) - Vector3.new(0, platform.Size.Y / 2, 0)
+		assert(math.abs(gap.X) < 0.1 and math.abs(gap.Z) < 0.1, `{plate.Name} lies beside platform {two}`)
+		assert(gap.Y > 0 and gap.Y < 0.5, `{plate.Name} lies {gap.Y} above platform {two}`)
 	end
 
 	local leaves = 0
@@ -99,13 +125,4 @@ for slot = 1, 32 do
 	assert(leaves == 4, `door {two} has {leaves} leaves`)
 end
 
--- The doorway of a practice arena stands between its two bays, a little towards the second one.
-for _, slot in Plan.PRACTICE do
-	local way = ring[string.format("Look%02d", slot)].BayWallsWay
-	local at = (CFrame.Angles(0, math.rad(Plan.turn(slot, 0.5)), 0)):PointToObjectSpace(way.CFrame.Position)
-	assert(
-		math.abs(at.X - 20) < 1 and at.Z > Plan.DOCK,
-		`the doorway after bay {slot} stands {at.X} studs beside its line`
-	)
-end
-print("ok: all 32 bays show their number, their door, their arms, their walls and their doorways")
+print("ok: all 32 bays show their number, their door, their platform, their arms and their walls")
