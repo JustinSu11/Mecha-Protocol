@@ -11,6 +11,7 @@ local ArenaRotation = require(script.Parent.ArenaRotation)
 local BotPlan = require(script.Parent.BotPlan)
 local BotSquads = require(script.Parent.BotSquads)
 local Docks = require(script.Parent.Docks)
+local Dome = require(script.Parent.Dome)
 local Fights = require(script.Parent.Fights)
 local Funnels = require(script.Parent.Funnels)
 local MatchClock = require(script.Parent.MatchClock)
@@ -237,6 +238,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 				local save = PlayerData.get(player)
 				launchedWith[player] = if save then save.builds[save.selected] else nil
 				mech:SetAttribute("InMatch", true)
+				mech:SetAttribute("Ceiling", Dome.ceiling())
 				MoveGuard.pause(mech)
 				local together = riders[entry.squad]
 				if not together then

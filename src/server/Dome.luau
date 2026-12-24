@@ -1,7 +1,10 @@
 --!strict
 -- See-through forcefields over the arena and the hangar's yard. Mechs can fly under them, and neither they nor their
 -- shots get out.
-local Arenas = require(game:GetService("ReplicatedStorage").Shared.Arenas)
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Arenas = require(ReplicatedStorage.Shared.Arenas)
+local Flight = require(ReplicatedStorage.Shared.Flight)
 local DomeShape = require(script.Parent.DomeShape)
 
 local Dome = {}
@@ -20,6 +23,7 @@ type Field = { middle: CFrame, radius: number, height: number }
 local arena: Field? = nil
 -- Nothing on a map without a yard.
 local hangar: Field? = nil
+local built: Model? = nil
 
 local function add(dome: Model, name: string, size: Vector3, frame: CFrame): Part
 	local part = Instance.new("Part")
@@ -45,7 +49,7 @@ local function addRib(dome: Model, from: Vector3, to: Vector3)
 	rib.CanQuery = false
 end
 
-local function raise(yard: Model, field: Field)
+local function raise(yard: Model, field: Field): Model
 	local center, radius, height = field.middle, field.radius, field.height
 	local dome = Instance.new("Model")
 	dome.Name = "Dome"
@@ -73,6 +77,17 @@ local function raise(yard: Model, field: Field)
 	local top = corners[#corners]
 	add(dome, "Panel", Vector3.new(top.out * 2, THICK, top.out * 2), center * CFrame.new(0, top.y, 0))
 	dome.Parent = yard
+	return dome
+end
+
+-- The forcefield over the arena, once it is built. Bots leave it out when they look for the ground.
+function Dome.model(): Model?
+	return built
+end
+
+-- How high the feet of a mech can get over the arena, in the world.
+function Dome.ceiling(): number?
+	return if arena then arena.middle.Y + Flight.CEILING else nil
 end
 
 -- Call once, when the map is complete.
@@ -84,7 +99,7 @@ function Dome.build(yard: Model)
 	yard:SetAttribute("Middle", center.Position)
 	local field = { middle = center, radius = apothem + INTO_WALL, height = DomeShape.ARENA }
 	arena = field
-	raise(yard, field)
+	built = raise(yard, field)
 end
 
 -- Covers the hangar's yard, if the map has one. It closes where the weapons stop working (Practice.luau).

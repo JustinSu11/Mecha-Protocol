@@ -53,4 +53,23 @@ for _, side in { -1, 1 } do
 		assert(across * gear * side > 0, "Weaving doesn't take it around its target")
 	end
 end
-print("ok: bots pick a target, miss by their skill, repair when it is safe and keep their distance")
+-- A flying bot stays about 90 to 150 studs over what is under it, a bit differently for each one.
+assert(BotBrain.cruise(0) < BotBrain.cruise(1), "All bots fly at the same height")
+for _, roll in { 0, 0.5, 1 } do
+	local cruise = BotBrain.cruise(roll)
+	local function keys(over: number, room: number?): string
+		local jump, sink = BotBrain.fly(over, cruise, room or 1700)
+		assert(not (jump and sink), "A bot holds jump and sink at once")
+		return if jump then "jump" elseif sink then "sink" else "neither"
+	end
+	assert(cruise > 90 and cruise < 150)
+	assert(keys(0) == "jump", "It doesn't take off")
+	assert(keys(89) == "jump" and keys(151) == "sink", "It leaves 90 to 150 studs")
+	assert(keys(cruise) == "neither", "It never holds its height")
+	-- Ground or a wall ahead that is higher than it flies makes `over` negative.
+	assert(keys(-80) == "jump")
+	-- Near its ceiling it doesn't rise, and right under it, it comes down.
+	assert(keys(50, 150) ~= "jump", "It rises close to its ceiling")
+	assert(keys(120, 50) == "sink")
+end
+print("ok: bots pick a target, miss by their skill, repair when it is safe, keep their distance and fly")

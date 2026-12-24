@@ -23,6 +23,12 @@ local WEAVE = 40
 local WEAVE_NEAR = 0.7
 -- With less Scrap than this, a repair isn't worth standing still for.
 local LEAST_SCRAP = 20
+-- A flying bot wants its feet this many studs over the ground, each one a bit differently, and lets them be this far
+-- off before it rises or sinks. It stays this far under its ceiling.
+local CRUISE_LOW, CRUISE_HIGH, CRUISE_SLACK = 100, 140, 10
+local HEADROOM = 200
+-- Its feet are at least this far over the ground ahead by the time it gets there.
+local CLEAR = 20
 
 -- `roll` goes from 0 to 1, so the bots in one match differ a little.
 function BotBrain.skill(roll: number): Skill
@@ -61,6 +67,25 @@ end
 -- it sees no enemy and wasn't hit for a moment.
 function BotBrain.wantsRepair(skill: Skill, condition: number, scrap: number, isSafe: boolean): boolean
 	return isSafe and scrap >= LEAST_SCRAP and condition < skill.repairsBelow
+end
+
+-- How high over the ground a flying bot wants to be, in studs. `roll` goes from 0 to 1.
+function BotBrain.cruise(roll: number): number
+	return CRUISE_LOW + (CRUISE_HIGH - CRUISE_LOW) * roll
+end
+
+-- Whether a flying bot holds jump, to rise, and whether it holds sink. With neither it keeps its height. `over` is how
+-- high its feet are over the ground under it and ahead of it, `cruise` how high it wants to be, and `room` how far its
+-- feet are under its ceiling, all in studs.
+function BotBrain.fly(over: number, cruise: number, room: number): (boolean, boolean)
+	local goal = math.min(cruise, over + room - HEADROOM)
+	return over < goal - CRUISE_SLACK, over > goal + CRUISE_SLACK
+end
+
+-- Whether a bot in the air has to rise on the spot first, because it would fly into the ground ahead. `over` is how high its
+-- feet are over that, `lift` and `speed` how fast it rises and flies, and `away` how far ahead it can count on.
+function BotBrain.risesFirst(over: number, lift: number, speed: number, away: number): boolean
+	return (CLEAR - over) / lift > away / speed
 end
 
 -- Where to walk, as shares of full speed: toward the target, and sideways around it. `side` is 1 or -1.

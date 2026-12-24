@@ -30,7 +30,11 @@ local STANDS: { [string]: { number } } = {
 	SpiderLeg = { LEFT, RIGHT, FRONT, BACK },
 	ArchSpiderLeg = { LEFT, RIGHT, FRONT, BACK },
 	HoverPad = { TOP, UNDER, LEFT, RIGHT, FRONT, BACK },
+	Rotor = { TOP },
+	Wing = { LEFT, RIGHT },
 }
+-- What a side that a part can't go on says.
+local SAYS: { [string]: string } = { Rotor = "only go on top", Wing = "only go on the left or right" }
 
 -- One frame, which fills cells -1 and 0 up and across and 0 and 1 back, so its sides are 10 studs from its middle.
 local core: BuildRules.Build = { { id = "JunkFrame", cell = cell(-1, -1, 0), face = 1 } }
@@ -61,11 +65,15 @@ for id, part in Parts.list do
 			local where = `{id} on side {at.face}, turned {turns} times`
 			local step = BuildEdit.plan(core, coreSpots, id, at, turns, false, plenty)[1]
 			if not table.find(sides, at.face) then
-				assert(step.blocked and string.find(step.blocked, "reach the ground"), `{where}: {step.blocked}`)
+				local says = SAYS[Parts.jobs[id]] or "reach the ground"
+				assert(step.blocked and string.find(step.blocked, says), `{where}: {step.blocked}`)
 				continue
 			end
 			assert(not step.blocked, `{where} is refused: {step.blocked}`)
-			assert(step.spot.up.y == 1, `{where} doesn't stand upright`)
+			-- The block of a wing on the left is upside down with its front ahead, and its mirror image stands upright in
+			-- it, see tests/partBlock.luau.
+			local up = if Parts.jobs[id] == "Wing" and at.face == LEFT then -1 else 1
+			assert(step.spot.up.y == up, `{where} doesn't stand upright`)
 			checked += 1
 			-- It touches the block it sits on.
 			local low, high = MechLayout.bounds({ { id = id } }, { step.spot })
@@ -77,7 +85,7 @@ for id, part in Parts.list do
 			assert(near(gap, 10), `{where} is {gap - 10} studs from the block`)
 			-- It stays there once it is on, and the mech drives.
 			local placed = BuildEdit.commit(core, id, { step })
-			assert(#placed == 2 and MechLayout.place(placed)[2].up.y == 1, where)
+			assert(#placed == 2 and MechLayout.place(placed)[2].up.y == up, where)
 			assert(near(MechLayout.place(placed)[2].position.x, step.spot.position.x), where)
 			-- Its twin on the other side of the mech is its mirror image.
 			local pair = BuildEdit.plan(core, coreSpots, id, at, turns, true, plenty)
@@ -89,7 +97,10 @@ for id, part in Parts.list do
 						and at.face ~= UNDER
 					then near(two.right.x, -one.right.x) and near(two.right.z, one.right.z)
 					else near(two.back.x, -one.back.x) and near(two.back.z, one.back.z)
-				assert(two.up.y == 1 and isTwin, `{where}: its twin faces another way`)
+				assert(
+					two.up.y == (if Parts.jobs[id] == "Wing" then -one.up.y else 1) and isTwin,
+					`{where}: its twin faces another way`
+				)
 				assert(near(two.position.x, -one.position.x) and near(two.position.z, one.position.z), where)
 				assert(near(two.position.y, one.position.y), where)
 			end
@@ -232,7 +243,8 @@ local function roll(most: number): number
 end
 local MOVERS: { string } = {}
 for id, part in Parts.list do
-	if part.kind == "Movement" and part.grade == 1 then
+	-- Without rotors and wings, which no mech saved before they came can have. tests/rotorsWings.luau has their sides.
+	if part.kind == "Movement" and part.grade == 1 and not part.lifts then
 		table.insert(MOVERS, id)
 	end
 end

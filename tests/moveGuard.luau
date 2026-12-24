@@ -87,12 +87,12 @@ end)
 local Dome = luau.load(fs.readFile("src/server/Dome.luau"), {
 	environment = {
 		require = function(name: string)
-			return if name == "Arenas" then Arenas else DomeShape
+			return if name == "Arenas" then Arenas elseif name == "Flight" then Flight else DomeShape
 		end,
 		script = { Parent = { DomeShape = "DomeShape" } },
 		game = {
 			GetService = function()
-				return { Shared = { Arenas = "Arenas" } }
+				return { Shared = { Arenas = "Arenas", Flight = "Flight" } }
 			end,
 		},
 		typeof = roblox.typeof or typeof,
@@ -153,6 +153,7 @@ local function pilot(speed: number, hold: number?, push: number?)
 		Heft = 1,
 		Height = 15,
 		HoverGap = 0,
+		AirSpeed = 0,
 		FeetLow = Vector3.new(-10, -15, -10),
 		FeetHigh = Vector3.new(10, 0, 10),
 	}
@@ -296,6 +297,29 @@ assert(fallen.putBack == 1, `Fell through the ground: put back {fallen.putBack} 
 local place = fallen.root.Position
 assert(place.Y == edge.Y and math.abs(place.X - edge.X) < 20, `Fell through the ground at {edge} and is at {place} now`)
 
+-- No mech flies higher than 1,800 studs over the arena's floor, here at 0. One in a match that climbs more than 100 studs
+-- over that is put back, and one at the top or just over it isn't. The feet of these mechs are 15 studs under their
+-- middle, and they climb no faster than a mech may.
+for _, high in { 1800, 1895, 1960 } do
+	local flyer = pilot(60)
+	flyer.attributes.InMatch = true
+	flyer.root.Position = Vector3.new(0, 1740 + 15, 0)
+	flyer.root.CFrame = CFrame.new(flyer.root.Position)
+	-- The guard starts watching where it is now.
+	MoveGuard.pause(flyer.mech)
+	MoveGuard.watch(flyer.mech)
+	onGround = false
+	flyer.drive(0, (high - 1740) / 50, 50)
+	flyer.drive(0, 3)
+	onGround = true
+	local feet = flyer.root.Position.Y - 15
+	if high <= 1900 then
+		assert(flyer.putBack == 0, `With its feet {high} studs up it was put back {flyer.putBack} times`)
+	else
+		assert(flyer.putBack > 0 and feet <= 1901, `A mech that climbed to {high} studs is at {feet}`)
+	end
+end
+
 -- Justin asked on 2026-12-24 how flying mechs are kept in the hangar's yard. One that gets past the dome there anyway goes back
 -- under it, and one that falls through the floor goes back to where it stood. A map without a yard has neither.
 local function leavesYard(speed: number, climbs: number): any
@@ -363,6 +387,16 @@ for _ = 1, 30 do
 	crawler.drive(110, 1, -50)
 end
 assert(crawler.x() - from < 500, `A stuck cheater got {crawler.x() - from} studs in a minute`)
+-- A mech on wings goes 115 studs a second in the air while its legs only walk at 60 (Justin, 2026-12-24: rotors and
+-- wings come in). The server lets it, and puts back one that goes that fast with nothing that flies.
+local winged = pilot(60)
+winged.attributes.AirSpeed = 115
+winged.drive(115, 5)
+assert(winged.putBack == 0, `Flying at 115 studs a second: put back {winged.putBack} times`)
+local walker = pilot(60)
+walker.drive(115, 5)
+assert(walker.putBack > 0, "A walker at 115 studs a second wasn't put back")
+
 print(
 	`ok: lost wheels, pads and thrusters, the air, shoves and slides; cheats get {math.round(ground)} studs, {math.round(
 		air

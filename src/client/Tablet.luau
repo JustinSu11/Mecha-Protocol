@@ -62,7 +62,8 @@ local TABS_HEIGHT, GAP = 36, 8
 local REFRESH_AFTER = 300
 -- Below this width, in pixels, the open button joins the menu at the left.
 local NARROW = 500
-local MOVEMENT_NAMES = { Leg = "legs", Wheel = "wheels", Track = "tracks", HoverPad = "hover pads" }
+local MOVEMENT_NAMES =
+	{ Leg = "legs", Wheel = "wheels", Track = "tracks", HoverPad = "hover pads", Rotor = "rotors", Wing = "wings" }
 
 -- One line in the list, from the leaderboard or the archive. `detail` and `value` are the smaller texts of its row.
 type Item = {

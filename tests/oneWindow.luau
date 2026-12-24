@@ -1,5 +1,6 @@
 -- One window at a time in the hangar: a window that opens from the edge takes the place of the Leaderboard, and the
--- Leaderboard's key doesn't open it behind a window. Runs the real src/client/HangarMenu.luau and Tablet.luau.
+-- Leaderboard's key doesn't open it behind a window. The windows are see-through, so the player's own name is off while
+-- one is open, or it stands behind the text. The clan window keeps it, to show a new clan tag. Runs the real src/client/HangarMenu.luau and Tablet.luau.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
@@ -222,5 +223,43 @@ assert(Tablet.isOpen(), "L doesn't open the Leaderboard")
 clan.show()
 look()
 assert(windows.Clan.Visible and not Tablet.isOpen(), "the clan window opened behind the Leaderboard")
+
+clan.hide()
+
+-- A pilot with a name over their head.
+local function body(): (any, any)
+	local tag = thing({
+		Enabled = true,
+		IsA = function()
+			return true
+		end,
+	})
+	local head = thing({
+		FindFirstChild = function(_, name: string)
+			return if name == "PilotTag" then tag else nil
+		end,
+	})
+	return thing({
+		FindFirstChild = function(_, name: string)
+			return if name == "Head" then head else nil
+		end,
+		FindFirstChildOfClass = function()
+			return humanoid
+		end,
+	}),
+		tag
+end
+local first, second
+player.Character, first = body()
+shop.show()
+assert(not first.Enabled, "the player's name stands behind the window's text")
+player.Character, second = body()
+look()
+assert(not second.Enabled, "a new body's name stands behind the window's text")
+shop.hide()
+assert(second.Enabled, "the player's name stays off after the window closes")
+clan.show()
+look()
+assert(second.Enabled, "the clan window can't show a clan tag over the player's head")
 
 print("ok: one window at a time")

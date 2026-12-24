@@ -16,7 +16,7 @@ local MechSounds = {}
 
 -- A mech that leaves the ground faster than this, in studs per second, jumped. A slower one walked off an edge.
 local JUMPS = 12
--- How loud hover pads are while the mech floats on the spot. They reach full volume at full speed.
+-- How loud hover pads, rotors and wings are while the mech floats on the spot. They reach full volume at full speed.
 local HUM = 0.6
 
 -- What a mech has, counted again when it gains or loses a part.
@@ -40,7 +40,7 @@ local function count(blocks: { BasePart }): Has
 		local job, part = Parts.jobs[block.Name], Parts.list[block.Name]
 		has.wheels = has.wheels or job == "Wheel"
 		has.tracks = has.tracks or job == "Track"
-		has.pads = has.pads or part.hover ~= nil
+		has.pads = has.pads or part.hover ~= nil or part.lifts ~= nil
 		has.thrusters = has.thrusters or part.thrust ~= nil
 		if part.gun and part.gun.charge then
 			table.insert(has.launchers, block)
@@ -53,11 +53,16 @@ local function isHidden(mech: Instance): boolean
 	return mech:GetAttribute("Cloaked") == true and mech.Name ~= tostring(Players.LocalPlayer.UserId)
 end
 
+-- Whether its thrusters push it along or lift it.
+local function fires(mech: Instance): boolean
+	return mech:GetAttribute("Thrusting") == true or mech:GetAttribute("Lifting") == true
+end
+
 local function move(mech: Model, root: BasePart, before: Before)
 	local has, at, velocity = before.has, root.Position, root.AssemblyLinearVelocity
 	-- On a lift, the mech is carried.
 	local isCarried = root.Anchored
-	local thrusts = mech:GetAttribute("Thrusting") == true and has.thrusters and not isCarried
+	local thrusts = fires(mech) and has.thrusters and not isCarried
 	if thrusts then
 		if not before.thrusts then
 			GameSounds.play("ThrustStart", at)
@@ -72,7 +77,7 @@ local function move(mech: Model, root: BasePart, before: Before)
 		if share > 0 then
 			GameSounds.play("Land", at, share)
 		end
-	elseif before.stands and not stands and velocity.Y > JUMPS and not thrusts then
+	elseif before.stands and not stands and velocity.Y > JUMPS and not thrusts and not mech:GetAttribute("Lifting") then
 		GameSounds.play("Jump", at)
 	end
 	before.fall = if stands then 0 else math.max(before.fall, -velocity.Y)
@@ -121,7 +126,7 @@ local function hear(mech: Model, root: BasePart)
 	before.at = root.Position
 	if isHidden(mech) then
 		-- It isn't heard landing or lighting its thrusters at the moment its cloak ends.
-		before.thrusts, before.stands, before.fall = mech:GetAttribute("Thrusting") == true, true, 0
+		before.thrusts, before.stands, before.fall = fires(mech), true, 0
 		return
 	end
 	move(mech, root, before)

@@ -99,7 +99,7 @@ function BuildSummary.of(build: BuildRules.Build, owned: { [string]: number }): 
 			name = "Movement",
 			ok = moves and grounded,
 			text = if not moves
-				then "Add legs, wheels, treads or a hover pad"
+				then "Add legs, wheels, treads, rotors, wings or a hover pad"
 				elseif grounded then "Reaches the ground"
 				else "No movement part reaches the ground",
 		},

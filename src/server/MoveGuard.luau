@@ -30,16 +30,23 @@ local LAG = 0.75
 local MOST_AIR = 4
 -- A mech that can't drive still gets moved a little, such as when it is knocked over, in studs per second.
 local CREEP = 4
+-- How far a mech can get over the highest place it can fly before it is put back, in studs. Lag and a ram can do that.
+local OVER_CEILING = 100
 -- A mech this close to one that can't drive can be what moves it, in studs.
 local SHOVE_REACH = 40
 
 local watched: { [Model]: Watch } = {}
 
--- How fast a mech's own parts take it, flat: its movement parts, and what its thrusters add.
+-- How fast a mech's own parts take it, flat: its movement parts, on the ground or flying, and what its thrusters add.
 local function speeds(mech: Model): (number, number)
 	local walk, skate, push = mech:GetAttribute("Speed"), mech:GetAttribute("SkateSpeed"), mech:GetAttribute("Push")
-	-- A mech that stops skating keeps rolling for a moment, so the faster of the two always counts.
-	local top = math.max(if typeof(walk) == "number" then walk else 0, if typeof(skate) == "number" then skate else 0)
+	local air = mech:GetAttribute("AirSpeed")
+	-- A mech that stops skating or lands keeps going for a moment, so the fastest always counts.
+	local top = math.max(
+		if typeof(walk) == "number" then walk else 0,
+		if typeof(skate) == "number" then skate else 0,
+		if typeof(air) == "number" then air else 0
+	)
 	-- Pilots can fire their thrusters at any time.
 	return top, if typeof(push) == "Vector3" then push.Magnitude else 0
 end
@@ -92,7 +99,10 @@ RunService.Heartbeat:Connect(function(seconds)
 		local moved = root.Position - watch.good.Position
 		local flat = Vector3.new(moved.X, 0, moved.Z).Magnitude
 		local inMatch = mech:GetAttribute("InMatch") == true
-		local inside = Dome.holds(root.Position, inMatch)
+		local ceiling, height = Dome.ceiling(), mech:GetAttribute("Height")
+		local feet = root.Position.Y - (if typeof(height) == "number" then height else 0)
+		local isLow = not ceiling or feet <= ceiling + OVER_CEILING
+		local inside = (not inMatch or isLow) and Dome.holds(root.Position, inMatch)
 		local stuck = topSpeed + boost == 0
 		if stuck and flat > 1 then
 			local shove = shoveSpeed(mech)

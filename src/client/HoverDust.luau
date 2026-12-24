@@ -1,5 +1,5 @@
 --!strict
--- Hover pads blow the dust under them away over the ground, in the color of that ground. Looks only, on every screen.
+-- Hover pads and rotors blow the dust under them away over the ground, in the color of that ground. Looks only, on every screen.
 -- It looks like the dust of a mech's steps in Stomp, but it keeps coming and hugs the ground.
 -- Of the eight layers in AGENTS.md this has the body, motion, contact, debris and tail. Moving air has no bright core and
 -- no light, and thin dust with a dark copy behind it looks like smoke.
@@ -109,7 +109,7 @@ local function blow(mech: Model, root: BasePart, cloud: Cloud, block: BasePart, 
 	local out = Vector3.new(x, 0, z)
 	local from = block.Position + out
 	local height, floats = mech:GetAttribute("Height"), mech:GetAttribute("HoverGap")
-	-- A mech on nothing but pads floats on the air under its lowest block, wherever its pads sit.
+	-- A mech on nothing but pads, rotors and wings floats on the air under its lowest block, wherever its pads sit.
 	local lowest = block.Position.Y - block.Size.Y / 2
 	if typeof(height) == "number" and typeof(floats) == "number" and floats > 0 then
 		lowest = math.min(lowest, root.Position.Y - height)
@@ -157,7 +157,7 @@ function HoverDust.start()
 		table.clear(pads)
 		for _, block in WorkingParts.of(mech) do
 			local part = Parts.list[block.Name]
-			if part and part.hover then
+			if part and (part.hover or Parts.jobs[block.Name] == "Rotor") then
 				table.insert(pads, block)
 			end
 		end
