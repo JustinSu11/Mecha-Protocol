@@ -517,15 +517,15 @@ local list: { [string]: Set } = {
 				name = "Cleaver",
 				gains = "25% more damage",
 				pays = "60% heavier",
-				times = { impact = 1.25, cut = 1.25, weight = 1.6 },
+				times = { cut = 1.25, weight = 1.6 },
 			},
 			{
 				name = "Razor",
 				gains = "40% lighter",
 				pays = "15% less damage",
-				times = { weight = 0.6, impact = 0.85, cut = 0.85 },
+				times = { weight = 0.6, cut = 0.85 },
 			},
-			{ name = "Shredder", pays = "15% less damage", passive = "Shred", times = { impact = 0.85, cut = 0.85 } },
+			{ name = "Shredder", pays = "15% less damage", passive = "Shred", times = { cut = 0.85 } },
 		},
 	},
 	Fist = {
