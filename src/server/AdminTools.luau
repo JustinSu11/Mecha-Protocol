@@ -104,7 +104,8 @@ function AdminTools.players(): Result
 	end
 	local now = os.time()
 	for userId, entry in left do
-		if now - (entry.left or 0) > REMEMBER_LEFT then
+		-- Someone who is back is listed with the players in this server.
+		if now - (entry.left or 0) > REMEMBER_LEFT or find(userId) then
 			left[userId] = nil
 		else
 			table.insert(list, entry)

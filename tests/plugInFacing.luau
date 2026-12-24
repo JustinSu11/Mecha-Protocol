@@ -51,6 +51,7 @@ local function item(fields: { [string]: any }): any
 	end
 	self.ChildAdded, self.ChildRemoved, self.AncestryChanged = signal(), signal(), signal()
 	self.Activated, self.OnClientEvent = signal(), signal()
+	self.Destroying = { Once = function() end }
 	for name, value in fields do
 		self[name] = value
 	end
@@ -66,7 +67,9 @@ local function plugIn(device: string)
 	function mech:WaitForChild()
 		return root
 	end
-	local steps, changed, began = signal(), signal(), signal()
+	local steps, changed, began, frames = signal(), signal(), signal(), signal()
+	local isWindowOpen = false
+	local screens: { any } = {}
 	local faced: any = nil
 	local looked = 0
 	local nothing = function() end
@@ -83,6 +86,9 @@ local function plugIn(device: string)
 		HangarMenu = {
 			edgeButton = function()
 				return item({})
+			end,
+			isOpen = function()
+				return isWindowOpen
 			end,
 		},
 		TouchButtons = { bind = nothing, unbind = nothing, show = nothing },
@@ -148,7 +154,7 @@ local function plugIn(device: string)
 			}),
 		},
 		ReplicatedStorage = replicated,
-		RunService = { PreSimulation = steps },
+		RunService = { PreSimulation = steps, Heartbeat = frames },
 		UserInputService = input,
 	}
 	local mechs = item({ children = { mech } })
@@ -166,7 +172,9 @@ local function plugIn(device: string)
 			UDim2 = roblox.UDim2,
 			Instance = {
 				new = function()
-					return item({ AbsoluteSize = { X = 1000, Y = 600 } })
+					local made = item({ AbsoluteSize = { X = 1000, Y = 600 } })
+					table.insert(screens, made)
+					return made
 				end,
 			},
 			game = {
@@ -209,6 +217,17 @@ local function plugIn(device: string)
 		move = function()
 			changed.fire({ UserInputType = Enum.UserInputType.MouseMovement }, false)
 		end,
+		-- Whether the button to leave the mech shows, with a window such as the shop open or not.
+		canLeave = function(isOpen: boolean): boolean
+			isWindowOpen = isOpen
+			frames.fire(1 / 60)
+			for _, made in screens do
+				if made.Name == "LeaveMech" then
+					return made.Enabled
+				end
+			end
+			error("There is no button to leave the mech")
+		end,
 		click = function(onMenu: boolean)
 			began.fire({ UserInputType = Enum.UserInputType.MouseButton1 }, onMenu)
 		end,
@@ -250,4 +269,12 @@ assert(same(lifted.facing(), BACK), "the mech turns back to where it faced befor
 -- A phone aims with the middle of the screen, so the mech follows the view from the start.
 assert(same(plugIn(Touch).facing(), BESIDE), "a mech on a phone doesn't follow the view")
 
-print("ok: after plugging in, the mech faces the way out until its pilot aims")
+-- The shop is see-through, so the button to leave the mech hides behind it.
+local shopping = plugIn(Touch)
+assert(shopping.canLeave(false), "The button to leave the mech doesn't show")
+assert(not shopping.canLeave(true), "The button to leave the mech shows through the shop")
+assert(shopping.canLeave(false), "The button to leave the mech doesn't come back after the shop closes")
+
+print(
+	"ok: after plugging in, the mech faces the way out until its pilot aims, and the leave button hides behind the shop"
+)

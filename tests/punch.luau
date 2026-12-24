@@ -126,14 +126,26 @@ for _, face in { 1, 2, 5, 6 } do
 	assert(step.blocked == "Arms go on the left or right side of a mech", `Side {face}: {step.blocked}`)
 end
 
--- A mech saved with the small fists still loads. One in front of the mech has no place any more, so it goes back to its
--- owner, and everything else stays where it was.
+-- A mech saved with the small fists still loads. One in front of the mech has no place any more, so it goes to the side
+-- nearest to where it was, and everything else stays where it was.
 local saved = table.clone(StarterKit.build)
 table.insert(saved, { id = "JunkFist", parent = 5, cell = { x = -1, y = -1, z = -4 }, face = 5 })
 local loaded = assert(MechLayout.read(saved), "A mech with an old fist doesn't load")
-assert(#loaded == #StarterKit.build and #MechLayout.problems(loaded) == 0, "The rest of the mech changed")
+assert(#loaded == #StarterKit.build + 1 and #MechLayout.problems(loaded) == 0, "The fist or a part of the mech is gone")
+local function place(placed: BuildRules.Placed): string
+	local at = placed.cell :: BuildRules.Cell
+	return `{placed.id} {at.x} {at.y} {at.z}`
+end
+local there: { [string]: boolean } = {}
 for _, placed in loaded do
-	assert(placed.id ~= "JunkFist")
+	there[place(placed)] = true
+	if placed.id == "JunkFist" then
+		assert(placed.face == 3 or placed.face == 4, "The arm isn't on a side")
+		assert((placed.cell :: BuildRules.Cell).z < 0, "The arm went to the back")
+	end
+end
+for _, placed in StarterKit.build do
+	assert(there[place(placed)], `The {placed.id} moved`)
 end
 
 -- The build screen counts four arms at full and any more at nothing: 120 damage a second each.

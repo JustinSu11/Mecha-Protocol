@@ -491,6 +491,21 @@ end
 assert(MechDrive.hoverGap(pad) == 2, "Sinking stops 2 studs over the ground")
 assert(MechDrive.hoverGap(car) == 0, "Only hover mechs float")
 
+-- Only the pilot's device knows how high their pads hold the mech. Everyone else goes by the ground under it, or the body
+-- they draw would dip into the ground under a mech that sank to 2 studs (DESIGN.md: hover pads never dip into it).
+local sunkPad, sunkRoot, _sunkMove, sunkStats = mechWith(0, 0)
+sunkStats.HoverGap = 8
+for _, studs in { 2, 8, 30, 40, 2 } do
+	sunkRoot.Position = Vector3.new(0, HEIGHT + 1 + studs, 0)
+	sunkRoot.CFrame = CFrame.new(sunkRoot.Position)
+	assert(Watching.grounded(sunkPad, sunkRoot), `Others see a hover mech {studs} studs up in the air`)
+	local seen = Watching.hoverGap(sunkPad)
+	assert(math.abs(seen - studs) < 1e-6, `Others take a hover mech {studs} studs up for {seen} studs up`)
+end
+-- A mech on legs stands on the ground for everyone.
+local walker, walkerRoot = mechWith(0, 0)
+assert(Watching.grounded(walker, walkerRoot) and Watching.hoverGap(walker) == 0, "Legs don't float")
+
 -- Legs crouch with the sink key, as Robocraft's mech legs do: the body drops 35% of its height in 0.3 seconds, and
 -- the mech walks at half speed. Anything that isn't all legs doesn't crouch.
 local kneeler, _kneelRoot, kneelMove, kneelStats = mechWith(0, 0)
@@ -512,6 +527,13 @@ for _ = 1, 30 do
 	MechDrive.step(car, north, FRAME, false, north, nil, false, true)
 end
 assert(MechDrive.crouchDepth(car) == 0, "Wheels don't crouch")
+-- The last leg is shot off while it crouches. A mech without legs isn't crouched, or it would sink into the ground.
+for _ = 1, 30 do
+	MechDrive.step(kneeler, Vector3.zero, FRAME, false, nil, nil, false, true)
+end
+kneelStats.CanCrouch = false
+MechDrive.step(kneeler, Vector3.zero, FRAME, false, nil, nil, false, false)
+assert(MechDrive.crouchDepth(kneeler) == 0, "It stayed crouched after losing its legs")
 
 -- A mech knocked onto its side lies there: it can't drive, and nothing holds it up. After 3 seconds the jump key rights
 -- it, as Robocraft's flip-back timer does, and then it drives again.

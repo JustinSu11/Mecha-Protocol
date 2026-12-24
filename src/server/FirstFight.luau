@@ -51,6 +51,8 @@ local function addTarget(player: Player, visit: Visit, home: Vector3)
 	mech.Name = `Target{player.UserId}`
 	mech:SetAttribute("Practice", arena)
 	mech:SetAttribute("Armed", true)
+	-- Only this player can damage it, and it only them.
+	mech:SetAttribute("TargetOf", player.UserId)
 	MechHealth.add(mech, build, function()
 		visit.isDestroyed = true
 	end)
@@ -229,7 +231,7 @@ function FirstFight.skip(player: Player)
 	if visit then
 		visits[player] = nil
 		Funnels.skippedFirstFight(player, visit.stage)
-		PlayerData.finishFirstFight(player, false)
+		PlayerData.finishFirstFight(player, visit.isDestroyed)
 	end
 end
 
