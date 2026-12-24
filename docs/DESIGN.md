@@ -259,6 +259,46 @@ Claude chose these details, so they can change:
 
 **The elevator:** players walk in and one of them picks a level. The others get 10 seconds to step in or out, then the doors shut and everyone inside goes there. Players can only ride on foot, so their mech is docked.
 
+#### Matches on their own servers
+
+Justin chose this on 2026-12-24 after reading [what match servers do to the loop](https://claude.ai/artifact/6Yv8YeCzSMhyf6v7Zk4rJY): every match gets its own server, filled with players from all hangar servers. **It is switched off** until we measured in the published game how long the move takes: good is 20 seconds or less in 9 of 10 tries, from the end of the countdown to moving in the arena, and over 40 seconds it isn't worth it. The attribute `MatchServers` = true on Workspace switches it on. It never runs in Studio, in a private server or on a map with airlocks. There, FIGHT works as described above.
+
+What that page promises:
+
+- **FIGHT waits up to 20 seconds,** or gets into a match that started less than 45 seconds ago. Whoever comes late takes a bot's place.
+- **The loading screen lasts as long as the move.** It shows our own picture instead of Roblox's. Then the lift goes up as always.
+- **Whoever is out** goes back to a hangar server, or presses FIGHT AGAIN at once. FIGHT AGAIN goes straight from one match into the next, with one loading screen.
+- **Squads always travel together.**
+- **If the move fails 5 times,** the match runs on the hangar server, the way FIGHT works without match servers.
+
+The rest is Claude's choice:
+
+*The shared queue*
+
+- Each level and bracket has its own queue. A squad is queued, matched and moved as one. If somebody joins or leaves a queued squad, it keeps the time it has waited.
+- Squads go in the order they pressed FIGHT. A match starts at once when it is full, and otherwise once its oldest squad has waited 20 seconds. Bots fill the empty places.
+- A match that already started comes first. If several have room, the one with the most players gets the next squad.
+- A match holds at most 32 mechs, so a Trio match takes 10 squads, not the 11 of the [table above](#match-modes).
+- One server at a time makes the matches. If it stops, another takes over within 6 seconds. A squad on a server that crashed leaves the queue after 15 seconds.
+- A squad can leave the queue until it has a match.
+- If the shared queue can't be reached for as long as a player waits, 20 seconds, they are queued on their own server instead.
+
+*Getting there*
+
+- The builder saves and closes first, as before a launch on the hangar server. Then the server stores the player's save and gives it up, and only after that they move. From that moment on nothing they have can change on the old server, so nothing is lost or handed out twice. A purchase that arrives just then is handed out on the next server.
+- The match's server gets each player into their mech as soon as their save is there. It goes as soon as everyone it expects is ready, and at most 8 seconds after the first one is. Whoever comes after that is late and joins like someone who pressed FIGHT late.
+
+*Late players*
+
+- They come up on a lift of their own, as far from every other mech as the ground allows, behind the same loading screen. A squad of bots leaves the match at that moment: the one that has dealt the least damage. If there are no bots left, nobody leaves.
+- They get paid as everyone, and how long they survived counts from when they came up.
+- A match that is over, or that is older than 90 seconds, takes nobody anymore. Whoever arrives then is queued again, with the time they already waited.
+
+*After the match*
+
+- HANGAR on the card of a destroyed mech, and BACK on the results, move the player's squad to a hangar server at once. Everyone who hasn't pressed anything goes when the results close. Roblox picks the hangar server, and prefers those with friends and many players.
+- In a squad nobody can press FIGHT AGAIN while a squadmate they came with still fights, because the squad travels together.
+
 ### The arena closes in
 
 Justin approved this on 2026-12-24: "In the last two minutes the safe ground shrinks, so the last squads meet". The model is [Fortnite's storm](https://www.hotspawn.com/fortnite/guide/fortnite-storm-mechanics): players first see where it will end, then it moves. The numbers and details here are Claude's choices, to tune in playtests.
