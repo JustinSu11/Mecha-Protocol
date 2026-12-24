@@ -8,6 +8,8 @@ local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+-- First, so it notes the time the scripts started before the other modules load. See its top.
+local MoveTest = require(script.Parent:WaitForChild("MoveTest"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AdminActions = require(Shared:WaitForChild("AdminActions"))
 local Crates = require(Shared:WaitForChild("Crates"))
@@ -416,6 +418,7 @@ function AdminScreen.start()
 		return
 	end
 	local admin: RemoteFunction = remote
+	task.spawn(MoveTest.start, admin)
 
 	local gui = Instance.new("ScreenGui")
 	TvScale.fit(gui)
@@ -1087,6 +1090,19 @@ function AdminScreen.start()
 	button(serverEnd, "SHUT DOWN", "Danger", 140, 2).Activated:Connect(function()
 		confirm("Shut down this server? Everyone in it is sent out, you too.", "SHUT DOWN", function()
 			run({ action = "shutdown" })
+		end)
+	end)
+
+	local moveEnd = noteRow(
+		server,
+		"Moves you to a new server and back ten times and shows how long it took. Takes about five minutes.",
+		3,
+		48
+	)
+	button(moveEnd, "TEST MOVING", "Main", 170, 2).Activated:Connect(function()
+		confirm("Start the test? Keep the game open for about five minutes.", "TEST MOVING", function()
+			frame.Visible = false
+			MoveTest.begin()
 		end)
 	end)
 
