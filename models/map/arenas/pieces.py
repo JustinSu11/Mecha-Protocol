@@ -1,10 +1,11 @@
 """Lists what stands on a map for wrecks.luau: python3 pieces.py <map>
 
 Writes <map>/pieces.json, in the same form as wrecks.json: `models` has this map's own landmark and trees, `fixed` has the
-place of everything that stands there in every match, with the stadium wall around it, and `rock` is the color of its boulders.
-A mesh of a tree has no paint but its own colors, and the `tint` of its place says which one it takes. The scrap walls, rocks
-and wrecks come from wrecks.py and are the same on every map. The meshes themselves go into <map>/glb/, for `lune run models`
-and the upload.
+place of everything that stands there in every match, with the stadium wall around it, and `colors` says which rock, dust and
+cut stone the map has. The landmark's own stone has no paint but a material of Roblox and a color, and a tree has one color for
+each of its tints: the `tint` of its place says which one it takes. The scrap walls, rocks and wrecks come from wrecks.py and
+are the same on every map. The meshes themselves go into <map>/glb/, for `lune run models` and the upload. Needs what pack.py
+wrote.
 """
 
 import json
@@ -28,7 +29,7 @@ class Tree:
 
     def __init__(self, kind, index):
         self.kind, self.index, self.name = kind, index, f"Tree{kind.title()}{index + 1}"
-        self.solid, self.spots = [], []
+        self.solid, self.spots, self.props, self.rocks = [], [], [], []
 
     def objects(self):
         made = {}
@@ -41,6 +42,39 @@ class Tree:
         return made
 
 
+def stones(name):
+    """What the landmark's own stone is made of in Roblox, by its name: a material and a color."""
+    with open(folders.run(name) + "looks.json") as file:
+        kinds = json.load(file)["kinds"]
+    code = lambda color: "#" + "".join(f"{round(v):02x}" for v in color)
+    made = {"rock": next((material, code(color)) for material, color in kinds if material == "Rock")}
+    for kind, words in getattr(import_module(name), "KINDS", {}).items():
+        if words is None:  # the map's second ground, which comes last
+            made[kind] = (kinds[-1][0], code(kinds[-1][1]))
+        else:  # what shines on its own is made of Neon, which shows its color as it is
+            made[kind] = ("Neon", words["code"]) if words.get("glow", 0) > 1 else ("Plastic", hexed(words["code"]))
+    return made
+
+
+def regrouped(thing, groups):
+    """The same landmark or tree, but with some of its paints under another name, or in one mesh with another paint."""
+    objects = thing.objects
+
+    def renamed():
+        made = {}
+        for paint, things in objects().items():
+            made.setdefault(groups.get(paint, paint), []).extend(things)
+        return made
+
+    thing.objects = renamed
+    return thing
+
+
+def landmark(name):
+    module = import_module(name)
+    return regrouped(module.landmark(), getattr(module, "SAME", {}))
+
+
 def trees(name):
     """Every tree that a map can have, by the name it has in fixed.json."""
     kind = LOOKS[name]["trees"]
@@ -48,29 +82,43 @@ def trees(name):
 
 
 def main(name):
-    run = folders.run(name)
+    run, look, stone = folders.run(name), usual(name), stones(name)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     names = {key: make().name for key, make in wrecks.FIXED.items()}
     listed, count = [], {}
+
+    def add(about, meshes, size):
+        listed.append(about)
+        wrecks.save(run + f"glb/map/{size}/{about['name']}.glb", meshes)
+        count[about["name"]] = (len(meshes), sum(len(m[5]) for m in meshes))
+
     for key, group, thing in [
-        (name, "fixed", import_module(name).landmark()),
+        (name, "fixed", landmark(name)),
         *((key, "tree", tree) for key, tree in trees(name).items()),
     ]:
         names[key] = thing.name
         meshes = list(wrecks.pieces(thing, GROW))
-        about = {"group": group, **wrecks.describe(thing, GROW)}
         if group == "tree":
-            about["material"] = "Wood"
+            about = {"group": group, **wrecks.describe(thing, GROW), "material": "Wood"}
             colors = flora.tints(thing.kind)
             about["meshes"] = [
                 {"name": m[0], "colors": [hexed(tint[m[1]]) for tint in colors], "middle": wrecks.middle(m[2])}
                 for m in meshes
             ]
-        else:
-            about["meshes"] = [{"name": m[0], "paint": m[1], "middle": wrecks.middle(m[2])} for m in meshes]
-        listed.append(about)
-        wrecks.save(run + f"glb/map/{'large' if group == 'fixed' else 'medium'}/{thing.name}.glb", meshes)
-        count[thing.name] = (len(meshes), sum(len(m[5]) for m in meshes))
+            add(about, meshes, "medium")
+            continue
+        # A landmark is two models in the same place: the stone, with everything that is solid, and what people built on it.
+        unknown = {m[1] for m in meshes} - {*stone, *wrecks.PAINT, "stone"}
+        assert not unknown, f"no paint is called {unknown}"
+        nature, built = [m for m in meshes if m[1] in stone], [m for m in meshes if m[1] not in stone]
+        about = {"group": group, **wrecks.describe(thing, GROW), "material": "Concrete"}
+        about["meshes"] = [
+            {"name": m[0], "middle": wrecks.middle(m[2])} | dict(zip(("material", "color"), stone[m[1]])) for m in nature
+        ]
+        add(about, nature, "large")
+        about = {"group": group, "name": thing.name + "Camp", "material": "Metal", "solid": [], "scrap": []}
+        about["meshes"] = [{"name": m[0], "paint": m[1], "middle": wrecks.middle(m[2])} for m in built]
+        add(about, built, "large")
     fixed = []
     with open(run + "fixed.json") as file:
         for thing in json.load(file):
@@ -90,13 +138,23 @@ def main(name):
             if thing["kind"] == "tree":
                 place["tint"] = flora.grove(x, y) % len(flora.tints(LOOKS[name]["trees"])) + 1
             fixed.append(place)
+            if thing["piece"] == name:
+                fixed.append({**place, "piece": place["piece"] + "Camp"})
     known = {m["name"] for m in listed} | set(names.values()) | {rock.name for rock in wrecks.boulders()}
     lost = {place["piece"] for place in fixed} - known
     assert not lost, f"nobody makes {lost}"
     fixed += stadium.places()
     with open(run + "pieces.json", "w") as file:
         json.dump(
-            {"rock": hexed(usual(name)["rock"], "Rock"), "models": listed, "fixed": fixed},
+            {
+                "colors": {
+                    "rock": hexed(look["rock"], "Rock"),
+                    "dust": hexed(look["road"], "Ground"),
+                    "stone": hexed(look["stone"]),
+                },
+                "models": listed,
+                "fixed": fixed,
+            },
             file,
             separators=(",", ":"),
         )

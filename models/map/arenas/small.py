@@ -35,7 +35,7 @@ def lattice(w, paint, frame, low, high, foot, head, tall, step=2.6, thick=0.22):
             w.bar(paint, "steel", corner(p, a), corner(q, b), thick * 0.8)
 
 
-def derrick(w, frame, tall=17.0, paint="rust", kicked=None):
+def derrick(w, frame, tall=17.0, paint="red", kicked=None):
     """A drill tower on its floor, with pipes standing in it and a shed for the engine. `kicked` is how far over its top hangs."""
     w.box("slate", "steel", (9, 9, 0.5), frame @ move(0, 0, 3))
     for x in (-4, 4):
@@ -93,6 +93,6 @@ def crates(w, frame, count=8, spread=6.0):
     for _ in range(count):
         at = frame @ move(r.uniform(-spread, spread), r.uniform(-spread, spread)) @ turn(r.uniform(0, 180))
         if r.random() < 0.5:
-            w.box(r.choice(("ochre", "rust", "sage")), "old", (1.3, 1.1, 1.0), at @ move(0, 0, 0.45), bare="b")
+            w.box(r.choice(("ochre", "red", "sage")), "old", (1.3, 1.1, 1.0), at @ move(0, 0, 0.45), bare="b")
         else:
             w.tube(r.choice(("teal", "red", "ochre")), "calm", [(0.36, 0), (0.36, 1.0)], at, 1, 6, caps="steel")

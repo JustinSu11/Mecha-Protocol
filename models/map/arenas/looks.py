@@ -194,4 +194,6 @@ def usual(name):
     bare = mixed(*look["rock"][:2], 0.7)
     found = GROUND.get(name, dict(ground=look["ground"][0], road=look["road"][0], rock=bare))
     # Half way to the palette, so cliffs stand out from the ground.
-    return found | {"rock": mixed(found["rock"], bare, 0.5)}
+    rock = mixed(found["rock"], bare, 0.5)
+    # Where a quarry was cut into that rock, it's fresh and pale.
+    return found | {"rock": rock, "stone": mixed(rock, "#ffffff", 0.4)}

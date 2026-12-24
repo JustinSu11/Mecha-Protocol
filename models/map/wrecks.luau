@@ -6,11 +6,12 @@
 --                          and the wall for the lifts into ScrapyardKit.BlastWall
 --   wrecks.small()         puts the small things (houses, buses, cranes) into ReplicatedStorage.SmallThings. Each player's
 --                          device stands them up around the wrecks (src/client/SmallThings.luau)
---   wrecks.landmarks(yard) puts the fallen giant, the scrap walls, the rocks and the stadium wall into the yard's
+--   wrecks.landmarks(yard) puts the landmark, the scrap walls, the rocks, the trees and the stadium wall into the yard's
 --                          Arena.Landmarks, around the arena's attribute Middle, or else the middle of the yard
 --
--- list: wrecks.json, and in `fixed` the place of each landmark. meshes: a MeshPart for each mesh, by name. looks: a
--- SurfaceAppearance for each paint. far: the meshes of the far backdrop, which only exist as uploaded assets, so a test with
+-- list: wrecks.json, and in `fixed` the place of each landmark. A map with a landmark, trees and ground of its own adds them
+-- to `models` and `colors` (arenas/pieces.py). meshes: a MeshPart for each mesh, by name. looks: a SurfaceAppearance for each
+-- paint. far: the meshes of the far backdrop, which only exist as uploaded assets, so a test with
 -- meshes made in memory leaves it out.
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -23,8 +24,18 @@ local ROCK = Color3.fromRGB(118, 92, 70)
 local STONE = Color3.fromRGB(150, 137, 116)
 -- The dust of the ground, for the footprints of mechs.
 local DUST = Color3.fromRGB(150, 100, 62)
+-- How deep the foot of a tree is in the ground.
+local FOOT = 5
 
-export type Mesh = { name: string, paint: string?, middle: { number } }
+-- A mesh without paint can have a material and a color, or one color for each tint that its place can ask for.
+export type Mesh = {
+	name: string,
+	paint: string?,
+	material: string?,
+	color: string?,
+	colors: { string }?,
+	middle: { number },
+}
 export type Solid = { shape: string, size: { number }, at: { number } }
 -- One of the pieces that wrecks share: where it stands, how much it's stretched, and the color of its paint.
 export type Shared = { piece: string, at: { number }, scale: { number }?, paint: string? }
@@ -40,8 +51,12 @@ export type Item = {
 	falls: boolean?,
 	rocks: { Shared }?,
 }
-export type Place = { piece: string, at: { number }, scale: { number }? }
-export type List = { models: { Item }, fixed: { Place } }
+export type Place = { piece: string, at: { number }, scale: { number }?, tint: number? }
+export type List = {
+	models: { Item },
+	fixed: { Place },
+	colors: { rock: string, dust: string, stone: string }?,
+}
 
 local function vector(list: { number }): Vector3
 	return Vector3.new(list[1], list[2], list[3])
@@ -64,6 +79,9 @@ return function(
 	for _, item in list.models do
 		items[item.name] = item
 	end
+	local rockColor = if list.colors then Color3.fromHex(list.colors.rock) else ROCK
+	local dustColor = if list.colors then Color3.fromHex(list.colors.dust) else DUST
+	local stoneColor = if list.colors then Color3.fromHex(list.colors.stone) else STONE
 
 	-- What a weak phone sees of a piece from far away (arena_far.py). It lies inside of the real one, and its mesh is as large
 	-- as the arena, so it's drawn on every device.
@@ -86,7 +104,7 @@ return function(
 	end
 
 	-- One mesh of a piece, around the piece's own middle.
-	local function shown(item: Item, mesh: Mesh): MeshPart
+	local function shown(item: Item, mesh: Mesh, tint: number?): MeshPart
 		local part = meshes[mesh.name]:Clone()
 		part.Name = mesh.name
 		part.Position = vector(mesh.middle)
@@ -98,11 +116,15 @@ return function(
 		part.Material = Enum.Material.Metal
 		part.Color = Color3.new(1, 1, 1)
 		if isRock then
-			part.Material, part.Color = Enum.Material.Rock, ROCK
+			part.Material, part.Color = Enum.Material.Rock, rockColor
 		elseif item.group == "track" then
-			part.Material, part.Color = Enum.Material.Ground, DUST
+			part.Material, part.Color = Enum.Material.Ground, dustColor
 		elseif mesh.paint == "stone" then
-			part.Material, part.Color = Enum.Material.Limestone, STONE
+			part.Material, part.Color = Enum.Material.Limestone, stoneColor
+		elseif mesh.colors then
+			part.Material, part.Color = Enum.Material.Plastic, Color3.fromHex(mesh.colors[tint or 1])
+		elseif mesh.material and mesh.color then
+			part.Material, part.Color = (Enum.Material :: any)[mesh.material], Color3.fromHex(mesh.color)
 		end
 		local look = mesh.paint and looks[mesh.paint]
 		if look then
@@ -113,7 +135,7 @@ return function(
 
 	-- One wreck around the middle of the ground under it: the meshes that players see, the solid shapes that mechs and
 	-- shots touch, and the marks where Scrap can come up.
-	local function build(item: Item): Model
+	local function build(item: Item, tint: number?): Model
 		local model = Instance.new("Model")
 		model.Name = item.name
 		-- Every player's device keeps all of them, or the far ones would be missing on the horizon.
@@ -127,7 +149,7 @@ return function(
 		root.Parent = model
 		model.PrimaryPart = root
 		for _, mesh in item.meshes do
-			shown(item, mesh).Parent = model
+			shown(item, mesh, tint).Parent = model
 		end
 		for _, rock in item.rocks or {} do
 			local kind = items[rock.piece]
@@ -184,12 +206,13 @@ return function(
 		return model
 	end
 
-	-- Where a rock lies on the ground: its lowest third is in it, also where the ground is lowest under it.
-	local function seated(at: CFrame, rock: Model): CFrame
+	-- Where a rock or a tree stands on the ground. The lowest third of a rock is in it, also where the ground is lowest under
+	-- it. Of a tree only the foot counts.
+	local function seated(at: CFrame, model: Model, isTree: boolean): CFrame
 		local ground = RaycastParams.new()
 		ground.FilterType = Enum.RaycastFilterType.Include
 		ground.FilterDescendantsInstances = { workspace.Terrain }
-		local size = rock:GetExtentsSize()
+		local size = if isTree then Vector3.zero else model:GetExtentsSize()
 		local lowest = math.huge
 		for _, side in { Vector3.zero, Vector3.xAxis, -Vector3.xAxis, Vector3.zAxis, -Vector3.zAxis } do
 			local over = at.Position + side * size * 0.35 + Vector3.yAxis * 500
@@ -198,8 +221,8 @@ return function(
 				lowest = math.min(lowest, hit.Position.Y)
 			end
 		end
-		assert(lowest < math.huge, "There is no ground under a rock")
-		return at.Rotation + Vector3.new(at.X, lowest + size.Y / 6, at.Z)
+		assert(lowest < math.huge, `There is no ground under a {model.Name}`)
+		return at.Rotation + Vector3.new(at.X, lowest + (if isTree then -FOOT else size.Y / 6), at.Z)
 	end
 
 	local Wrecks = {}
@@ -268,8 +291,9 @@ return function(
 		folder.Name = "Landmarks"
 		local made: { [string]: Model } = {}
 		for _, place in list.fixed do
-			made[place.piece] = made[place.piece] or build(items[place.piece])
-			local model = made[place.piece]:Clone()
+			local key = `{place.piece} {place.tint}`
+			made[key] = made[key] or build(items[place.piece], place.tint)
+			local model = made[key]:Clone()
 			if place.scale then
 				for _, part in model:GetChildren() do
 					if part:IsA("MeshPart") then
@@ -279,8 +303,9 @@ return function(
 				end
 			end
 			local at = CFrame.new(table.unpack(place.at)) + middle
-			if items[place.piece].group == "rock" then
-				at = seated(at, model)
+			local group = items[place.piece].group
+			if group == "rock" or group == "tree" then
+				at = seated(at, model, group == "tree")
 			end
 			model:PivotTo(at)
 			model.Parent = folder
@@ -289,7 +314,7 @@ return function(
 		local always = Instance.new("Model")
 		always.Name = "Backdrop"
 		always.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
-		for _, name in { "Ground", "Landmarks", "Edge" } do
+		for _, name in { "Ground", "Landmarks", "Trees", "Edge" } do
 			local simple = backdrop(name, CFrame.new(middle))
 			if simple then
 				simple.Parent = always

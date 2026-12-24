@@ -66,7 +66,7 @@ def paint_material(name, finish=None):
     mix.blend_type = "MULTIPLY"
     l.new(c.outputs[1], mix.inputs[0])
     l.new(c.outputs[0], mix.inputs[6])
-    mix.inputs[7].default_value = lin(W.PAINT.get(name, "#999999"))
+    mix.inputs[7].default_value = lin(W.PAINT[name])
     r, k = tex("rough", True), tex("normal", True)
     nm = n.new("ShaderNodeNormalMap")
     l.new(k.outputs[0], nm.inputs["Color"])

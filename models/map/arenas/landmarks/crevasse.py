@@ -21,6 +21,8 @@ KINDS = {
     "frost": dict(code="#f4d3f8", rough=0.12, glow=0.22),
     "spoil": dict(code="#7a639f", rough=0.95),
 }
+# What gets into the same mesh in Roblox, because it has the same color there.
+SAME = {"spoil": "rock"}
 # The tint at a crystal's foot, middle and top.
 LIGHT, DEEP = (1, 2, 3), (0, 1, 2)
 STUD = METER.to_scale()[0]
@@ -321,7 +323,7 @@ def railway(w, points, train=(), derailed=()):
         way = (q - p).normalized()
         side = Vector((-way.y, way.x, 0)).normalized()
         heading = math.degrees(math.atan2(way.y, way.x))
-        w.box("rust", "old", (0.35, 2.0, 0.16), METERS @ Matrix.Translation((p + q) / 2 - Z * 0.3) @ turn(heading) @ METER, bare="b")
+        w.box("red", "old", (0.35, 2.0, 0.16), METERS @ Matrix.Translation((p + q) / 2 - Z * 0.3) @ turn(heading) @ METER, bare="b")
         for s in (-0.65, 0.65):
             w.rod("slate", METERS @ (p + side * s), METERS @ (q + side * s), 0.11)
     for k, far in enumerate(train):
@@ -335,7 +337,7 @@ def railway(w, points, train=(), derailed=()):
         if k == len(train) - 1:
             loco(w, frame)
         else:
-            wagon(w, frame, ("teal", "rust", "red")[k % 3], k not in derailed)
+            wagon(w, frame, ("teal", "orange", "red")[k % 3], k not in derailed)
 
 
 def conveyor(w, frame, long=20.0, high=8.0, fallen=False):

@@ -37,7 +37,7 @@ def camp(w):
     around = lambda a, far: (math.cos(math.radians(a)) * far, math.sin(math.radians(a)) * far)
     for k, a in enumerate(range(-140, 220, 40)):
         x, y = around(a, 272)
-        derrick(w, w.at(x, y, a + 180, 12), pick.uniform(14, 17), ("rust", "ochre", "red")[k % 3], (None, 104, None, None, 96)[k % 5])
+        derrick(w, w.at(x, y, a + 180, 12), pick.uniform(14, 17), ("red", "ochre", "orange")[k % 3], (None, 104, None, None, 96)[k % 5])
         for j, (da, far, gone) in enumerate(((6, 268, 0), (9.5, 270, 1), (13, 276, 0))):
             p = around(a + da, far)
             w.put("tall_tank", w.at(*p, a, 9) @ (FLAT if (j + k) % 4 == 1 else Matrix()), ("bone", "sage", "teal")[(j + k) % 3])

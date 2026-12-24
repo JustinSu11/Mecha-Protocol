@@ -15,7 +15,7 @@ from draw import METER, along, round_rail
 from wrecks import hand
 
 KINDS = {
-    "stone": dict(code="#b0a58a", rough=0.9, grain=0.24),
+    "granite": dict(code="#b0a58a", rough=0.9, grain=0.24),
     "worn": dict(code="#8e8771", rough=0.92, grain=0.3),
     "pale": dict(code="#c7bea2", rough=0.88, grain=0.18),
     "lichen": dict(code="#8d9a5c", rough=0.95, grain=0.35),
@@ -27,6 +27,8 @@ KINDS = {
     "eye": dict(code="#10161f", rough=0.08),
     "glint": dict(code="#eef6ff", rough=0.3, glow=0.5),
 }
+# What gets into the same mesh in Roblox, where a model has at most 12.
+SAME = {"shade": "moss"}
 
 # The giant counts in its own frame: x is the way it looks, to the south-west, and z is 0 on the top of the hill.
 SEAT = move(34, 30, -9) @ turn(222)
@@ -177,7 +179,7 @@ def nest(w, at, wide):
         a = r.uniform(0, 6.3)
         p = ring(a, wide * r.uniform(0.6, 1.0), r.uniform(0, wide * 0.3))
         q = ring(a + r.uniform(0.6, 1.5), wide * r.uniform(0.6, 1.2), r.uniform(0, wide * 0.42))
-        w.rod("rust", p, q, 0.7)
+        w.rod("red", p, q, 0.7)
     for k in range(3):
         w.tube("bone", "calm", [(0.2, 0), (1.5, 1.0), (1.3, 2.4), (0.2, 3.4)], move(*ring(k * 2.1, wide * 0.3, 0.6)), 1, 6)
 
@@ -210,7 +212,7 @@ def masonry(w, frame, rings, block=22.0, depth=2.4, ends=True):
         n = max(1, round(math.hypot(r1 - r0, z1 - z0) / (block * 1.1)))
         split += [(r0 + (r1 - r0) * i / n, z0 + (z1 - z0) * i / n) for i in range(1, n + 1)]
     at = lambda a, far, z: frame @ Vector((math.cos(a) * far, math.sin(a) * far, z))
-    made = {kind: ([], []) for kind in ("stone", "worn", "pale", "lichen", "seam")}
+    made = {kind: ([], []) for kind in ("granite", "worn", "pale", "lichen", "seam")}
 
     def quad(kind, a, b, c, d):
         verts, faces = made[kind]
@@ -230,7 +232,7 @@ def masonry(w, frame, rings, block=22.0, depth=2.4, ends=True):
                 continue
             # Lichen grows where the rain stays: on what faces up.
             up = (at(mid, 1, 0) - at(mid, 0, 0)).normalized().z + (z1 - z0 < 0.5 * abs(r1 - r0))
-            kind = "lichen" if r.random() < max(0.05, up * 0.7) else r.choices(("stone", "worn", "pale"), (5, 2, 2))[0]
+            kind = "lichen" if r.random() < max(0.05, up * 0.7) else r.choices(("granite", "worn", "pale"), (5, 2, 2))[0]
             out = r.uniform(-0.6, 1.0)
             gap = 0.5 / max(r0, r1, 8)
             high = math.hypot(r1 - r0, z1 - z0)
@@ -257,10 +259,10 @@ def masonry(w, frame, rings, block=22.0, depth=2.4, ends=True):
 
 
 def dome(w, paint, frame, radius, high, steps=5):
-    """A round cap on a frame: a helmet or a shoulder. Its paint may be "stone"."""
+    """A round cap on a frame: a helmet or a shoulder. Its paint may be "granite"."""
     angles = [1.3 * i / steps for i in range(steps + 1)]
     rings = [(radius * math.cos(a), high * math.sin(a) / math.sin(1.3)) for a in angles]
-    if paint == "stone":
+    if paint == "granite":
         masonry(w, frame, rings)
     else:
         w.tube(paint, "shell", rings, frame, 8, 3, caps="shell")
@@ -288,7 +290,7 @@ def cables(w, p, way, count, long):
         a = p + Vector((r.uniform(-14, 14), r.uniform(-14, 14), r.uniform(-16, 14)))
         b = a + way * r.uniform(0.3, 0.6) * long + Vector((r.uniform(-6, 6), r.uniform(-6, 6), r.uniform(-12, 2)))
         c = b + way * r.uniform(0, 0.2) * long - Z * r.uniform(0.3, 0.7) * long
-        paint = ("slate", "rust", "ochre")[i % 3]
+        paint = ("slate", "red", "ochre")[i % 3]
         w.bar(paint, "steel", a, b, 2.6)
         w.bar(paint, "rust", b, c, 1.7)
 
@@ -350,7 +352,7 @@ def head(w, torso_):
     # Bowed a little: from the torso's lean back it nods forward, and tilts its eye down to the valley.
     h = neck @ move(8, 0, 56) @ turn(24, "Y") @ turn(-7, "X")
     masonry(w, h, [(30, -44), (44, -36), (49, -20), (49, 8)], 20, ends=False)
-    dome(w, "stone", h @ move(0, 0, 8), 49, 42)
+    dome(w, "granite", h @ move(0, 0, 8), 49, 42)
     band(w, "ochre", h, 49, 9, 9, 20)
     band(w, "sage", h, 43, -37, 6, 12)
     w.block((86, 92, 90), h)
@@ -400,14 +402,14 @@ def halo(w, h):
     for i in (gone[0], gone[-1] + 1):  # its torn ends
         p = at(i)
         for _ in range(3):
-            w.bar("rust", "rust", p, p + Vector((w.random.uniform(-9, 9), w.random.uniform(-9, 9), w.random.uniform(-11, 7))), 2.4)
+            w.bar("red", "rust", p, p + Vector((w.random.uniform(-9, 9), w.random.uniform(-9, 9), w.random.uniform(-11, 7))), 2.4)
 
 
 def shoulder(w, frame, side):
     """A round pauldron with two plates under it, in the landmark."""
     s = frame @ move(2, side * 76, 88) @ turn(-side * 16, "X")
     w.tube("slate", "machine", [(26, -20), (30, 0)], s, 6, 4)
-    dome(w, "stone", s, 40, 32)
+    dome(w, "granite", s, 40, 32)
     band(w, "ochre", s, 39, 1, 8, 14)
     w.tube("sage", "armor", [(34, -20), (39, -5)], s, 8, 3)
     return s
@@ -568,9 +570,9 @@ def fence(w, points, broken=()):
             down = n in broken
             n += 1
             up = Z * (0.12 if down else 1.0)
-            w.bar("rust", "steel", a - Z * 0.3, a + up * 1.2 + Vector((0.8 if down else 0, 0, 0)), 0.18)
+            w.bar("red", "steel", a - Z * 0.3, a + up * 1.2 + Vector((0.8 if down else 0, 0, 0)), 0.18)
             for h in (0.6, 1.05):
-                w.rod("rust", a + up * h, b + up * h, 0.1)
+                w.rod("red", a + up * h, b + up * h, 0.1)
 
 
 def chapel(w, f):
@@ -585,7 +587,7 @@ def chapel(w, f):
     w.tube("slate", "calm", [(2.7, 9.7), (1.4, 11.6), (0.12, 14.0)], tower @ turn(45), 4, 1)
     w.rod("ochre", tower @ Vector((0, 0, 13.8)), tower @ Vector((0, 0, 15.2)), 0.14)
     w.rod("ochre", tower @ Vector((-0.45, 0, 14.6)), tower @ Vector((0.45, 0, 14.6)), 0.14)
-    door(w, f @ move(5.5, 0, 0), "rust", 1.5, 2.6)
+    door(w, f @ move(5.5, 0, 0), "red", 1.5, 2.6)
 
 
 def windmill(w, f):
@@ -594,7 +596,7 @@ def windmill(w, f):
     for z, r in ((1.2, 3.1), (8.9, 2.3)):
         w.tube("slate", "steel", [(r, z), (r + 0.18, z + 0.15), (r, z + 0.3)], f, 8, 2)
     w.tube("red", "calm", [(2.55, 9.2), (2.2, 10.2), (1.2, 11.2), (0.12, 11.7)], f, 8, 2)
-    door(w, f @ move(3.02, 0, 0), "rust", 1.0, 2.0)
+    door(w, f @ move(3.02, 0, 0), "red", 1.0, 2.0)
     for z, a in ((3.4, 40), (6.2, -35)):
         w.box("slate", "machine", (0.3, 0.8, 1.0), f @ turn(a) @ move(2.95 - z * 0.09, 0, z))
     hub = Vector((3.0, 0, 9.6))
@@ -604,12 +606,12 @@ def windmill(w, f):
         way = Vector((0, math.cos(a), math.sin(a)))
         side = Vector((0, -math.sin(a), math.cos(a)))
         long = 5.6 if k != 2 else 2.6  # one sail broke off
-        w.bar("rust", "steel", f @ hub, f @ (hub + way * long), 0.22)
+        w.bar("red", "steel", f @ hub, f @ (hub + way * long), 0.22)
         for i in range(int(long / 0.8)):
             p = hub + way * (1.2 + i * 0.75)
             if (p - hub).length <= long:
-                w.rod("rust", f @ p, f @ (p + side * 1.35), 0.08)
-        w.rod("rust", f @ (hub + way * 1.2 + side * 1.35), f @ (hub + way * long + side * 1.35), 0.08)
+                w.rod("red", f @ p, f @ (p + side * 1.35), 0.08)
+        w.rod("red", f @ (hub + way * 1.2 + side * 1.35), f @ (hub + way * long + side * 1.35), 0.08)
         pts = [f @ (hub + way * s + side * t) for s, t in ((1.3, 0.12), (long * 0.9, 0.12), (long * 0.9, 1.25), (1.3, 1.25))]
         w.face("bone", "calm", pts)
         w.face("bone", "calm", [pts[1], pts[0], pts[3], pts[2]])
@@ -629,7 +631,7 @@ def observatory(w, f):
     p, q = f @ Vector((0, 0, 5.0)), f @ Vector((3.6, 0, 7.4))
     w.pipe("ochre", "steel", p, q, 0.42, 1, 8)
     w.pipe("slate", "steel", p.lerp(q, 0.92), p.lerp(q, 1.04), 0.55, 1, 8)
-    door(w, f @ turn(-70) @ move(2.76, 0, 0), "rust", 1.0, 2.1)
+    door(w, f @ turn(-70) @ move(2.76, 0, 0), "red", 1.0, 2.1)
     for a in (25, 115, 160, 215):
         w.box("slate", "machine", (0.14, 0.7, 1.0), f @ turn(a) @ move(2.75, 0, 2.4))
     w.box("bone", "steel", (3.4, 5, 0.3), f @ move(0, -4.6, 0.1))
@@ -662,7 +664,7 @@ def bales(w, x, y, count):
         f = w.at(px, py, r.uniform(0, 180), 2)
         lie = f @ move(0, 0, 0.7) @ turn(90, "X")
         w.tube("ochre", "old", [(0.55, -0.62), (0.75, -0.5), (0.75, 0.5), (0.55, 0.62)], lie, 3, 3, caps="old")
-        w.tube("rust", "steel", [(0.77, -0.2), (0.77, -0.12)], lie, 3, 3)
+        w.tube("red", "steel", [(0.77, -0.2), (0.77, -0.12)], lie, 3, 3)
 
 
 def village(w):

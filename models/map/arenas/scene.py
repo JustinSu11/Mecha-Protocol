@@ -19,7 +19,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 import wrecks as W, wreckmat
 from nature import earthen
-from looks import LOOKS, LANDMARK, HERO
+from looks import LOOKS, LANDMARK, HERO, usual
 
 L = LOOKS[MAP]
 R = 3200
@@ -523,7 +523,8 @@ def module(name, path):
 
 
 # What else a landmark is made of, by its name, from KINDS in the landmark's file: the words of flat_mat, or None for the ground.
-STONES = {}
+# "stone" is what the quarries cut out of the map's rock.
+STONES = {"stone": dict(code=usual(MAP)["stone"], rough=0.95, grain=0.1)}
 
 
 def stone_material(kind):

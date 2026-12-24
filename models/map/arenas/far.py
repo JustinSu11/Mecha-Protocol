@@ -7,7 +7,6 @@ pack.py and pieces.py wrote, adds the list `far` to <map>/pieces.json and puts t
 
 import json
 import sys
-from importlib import import_module
 
 import folders
 import bpy  # noqa: F401  before arena_far, which takes mathutils from it
@@ -15,8 +14,8 @@ import numpy as np
 
 import arena_far
 import flora
-from looks import hexed, seen
-from pieces import Tree, trees
+from looks import hexed, seen, usual
+from pieces import Tree, landmark, regrouped, stones, trees
 
 
 class Tinted(Tree):
@@ -40,9 +39,21 @@ def main(name):
     for tree in trees(name).values():
         for number, tint in enumerate(flora.tints(tree.kind), 1):
             kinds[tree.name, number] = lambda tree=tree, tint=tint: Tinted(tree, tint)
-    landmark = import_module(name).landmark
+    # The landmark's own stone, in the color that its material shows.
+    shows = {}
+    for kind, (material, code) in stones(name).items():
+        color = seen(material, [int(code[i : i + 2], 16) for i in (1, 3, 5)])
+        shows[kind] = "#" + "".join(f"{round(v):02x}" for v in color)
+
     made = arena_far.build(
-        np.load(run + "land.npz"), listed["fixed"], str(folders.OUT / "tex"), run + "far", colors, landmark, kinds
+        np.load(run + "land.npz"),
+        listed["fixed"],
+        str(folders.OUT / "tex"),
+        run + "far",
+        colors,
+        lambda: regrouped(landmark(name), shows),
+        kinds,
+        hexed(usual(name)["stone"]),
     )
     arena_far.save(made, listed, run + "pieces.json", run + "far")
 

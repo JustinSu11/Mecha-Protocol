@@ -340,7 +340,7 @@ def pump_house(w, frame, paint="bone", roof="teal"):
     for x in (-1.8, 0):
         w.box("slate", "machine", (1.1, 0.12, 1.0), frame @ move(x, -2.52, 2.2))
     door(w, frame @ move(1.9, -2.5) @ turn(-90), "slate")
-    w.tube("rust", "calm", [(0.45, 3.4), (0.45, 6.4)], frame @ move(2.0, 1.2, 0), 1, 8)
+    w.tube("red", "calm", [(0.45, 3.4), (0.45, 6.4)], frame @ move(2.0, 1.2, 0), 1, 8)
     w.tube("slate", "steel", [(0.45, 6.2), (0.75, 6.5), (0.3, 6.9)], frame @ move(2.0, 1.2, 0), 1, 8, caps="steel")
     pump(w, frame @ move(0, -5.4, 0), "ochre")
     pump(w, frame @ move(-7.4, -0.4, 0) @ turn(90), "red")
@@ -357,7 +357,7 @@ def pipe_rack(w, frame, long=24.0, broken=None):
             w.bar("slate", "steel", f @ Vector((0, y, -0.6)), f @ Vector((0, y, 4.6)), 0.34)
         for z in (3.0, 4.6):
             w.bar("slate", "steel", f @ Vector((0, -2.2, z)), f @ Vector((0, 2.2, z)), 0.28)
-    for y, paint, z in ((-1.2, "teal", 4.95), (0.2, "bone", 4.95), (1.3, "rust", 3.35)):
+    for y, paint, z in ((-1.2, "teal", 4.95), (0.2, "bone", 4.95), (1.3, "red", 3.35)):
         for i in range(count):
             a = Vector((i * 6 - long / 2, y, 0.3 if down(i) else z))
             b = Vector(((i + 1) * 6 - long / 2, y, 0.3 if down(i + 1) else z))
@@ -375,7 +375,7 @@ def pipe_stack(w, frame):
     for k, (side, up) in enumerate(((-1.1, 0), (0, 0), (1.1, 0), (-0.55, 0.9), (0.55, 0.9), (0, 1.8))):
         a = frame @ Vector((-3 + (k % 3) * 0.3, side, 0.8 + up))
         b = frame @ Vector((3 + (k % 3) * 0.3, side, 0.8 + up))
-        paint = ("rust", "teal", "rust", "slate")[k % 4]
+        paint = ("red", "teal", "red", "slate")[k % 4]
         w.tube(paint, "calm", [(0.5, 0), (0.5, (b - a).length)], along(a, b), 1, 8, caps="machine")
         w.tube("slate", "steel", [(0.5, 0), (0.66, 0.1), (0.66, 0.35), (0.5, 0.45)], along(a, b), 1, 8)
 
@@ -399,7 +399,7 @@ def works(w):
     wheel_valve(w, w.at(-226, -102, -20, 1) @ move(0, 0, 2.6))
     for x, y, high, paint, pressed in ((-328, -96, 7, "bone", False), (-336, -52, 8, "sage", False), (-318, -10, 6, "teal", True)):
         w.put("tall_tank", w.at(x, y, 0, 9) @ (FLAT if pressed else Matrix()), paint)
-    pipeline(w, [(-322, -96, 2), (-296, -108, 2.4), (-282, -112, 3)], "rust", 0.4)
+    pipeline(w, [(-322, -96, 2), (-296, -108, 2.4), (-282, -112, 3)], "red", 0.4)
     pipe_rack(w, w.at(-268, -36, 96, 20), 24, 2)
     for x, y, t, paint in ((-322, -172, 24, "ochre"), (-256, -214, 186, "red"), (-214, -186, 130, "teal")):
         w.put("truck", w.at(x, y, t, 9) @ (FLAT if paint == "teal" else Matrix()), paint)
@@ -434,14 +434,14 @@ def works(w):
     crates(w, w.at(-340, -238, 0, 3), 6, 3)
 
     # The wells that are left, with their drill towers: the mound began as one of these.
-    derrick(w, w.at(-278, -140, 30, 12), 15, "rust", 102)
+    derrick(w, w.at(-278, -140, 30, 12), 15, "red", 102)
     derrick(w, w.at(-232, -178, 200, 12), 14, "ochre")
     # Where the crews lived, and what they stored.
     for x, y, t, paint, roof in ((-264, -232, 36, "bone", "red"), (-344, -126, 96, "sage", "teal")):
         w.put("house", w.at(x, y, t, 9), roof)
     for x, y, t, roof in ((-262, -150, 118, "red"), (-322, -224, 50, "slate"), (-296, -160, -8, "teal")):
         w.put("cottage", w.at(x, y, t, 8) @ FLAT, roof)
-    for x, y, t, paint in ((-352, -158, 92, "rust"), (-238, -84, 14, "teal"), (-276, -212, 140, "ochre")):
+    for x, y, t, paint in ((-352, -158, 92, "red"), (-238, -84, 14, "teal"), (-276, -212, 140, "ochre")):
         w.put("box", w.at(x, y, t, 11), paint)
     for x, y, t in ((-336, -224, 30), (-250, -196, 120), (-310, -142, 80)):
         pipe_stack(w, w.at(x, y, t, 7))
@@ -452,7 +452,7 @@ def works(w):
     for x, y in ((302, 20), (264, 90), (286, -16)):
         pipe_stack(w, w.at(x, y, r.uniform(0, 180), 7))
     derrick(w, w.at(282, 150, 300, 12), 15, "red")
-    w.put("box", w.at(322, 4, 70, 11), "rust")
+    w.put("box", w.at(322, 4, 70, 11), "red")
 
     for x, y in ((-352, -224), (-334, -250)):
         crates(w, w.at(x, y, 15, 3), 5, 2.5)
@@ -463,9 +463,9 @@ def works(w):
     pipeline(w, [(250, 62, 3), (222, 52, 3), (184, 40, 24)])
     pump(w, w.at(264, 20, 200, 6), "ochre", True)
     pipeline(w, [(256, 18, 2), (224, 6, 3), (188, -2, 24)], "bone", 0.45)
-    for x, y, high, paint in ((318, 36, 7, "bone"), (322, 82, 8, "rust"), (300, 124, 6, "sage")):
+    for x, y, high, paint in ((318, 36, 7, "bone"), (322, 82, 8, "red"), (300, 124, 6, "sage")):
         w.put("tall_tank", w.at(x, y, 0, 9) @ (FLAT if high == 6 else Matrix()), paint)
-    pipeline(w, [(312, 40, 2), (290, 52, 2.6), (280, 62, 2.6)], "rust", 0.4)
+    pipeline(w, [(312, 40, 2), (290, 52, 2.6), (280, 62, 2.6)], "red", 0.4)
     w.put("truck", w.at(254, 112, 250, 9), "teal")
     w.put("truck", w.at(292, -36, 20, 9) @ FLAT, "ochre")
     w.put("cabin", w.at(312, -6, 94, 7), "ochre")
