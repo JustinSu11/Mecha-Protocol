@@ -282,20 +282,28 @@ environment.workspace.Raycast = function(_, from, way)
 		},
 	}
 end
-for _, steer in { "car", "tank" } do
-	walls = { { at = Vector3.new(0, 0, -155), size = Vector3.new(70, 0, 10) } }
-	local mech = newMech(steer, Vector3.zero, Vector3.new(0, 0, -1))
-	local enemy = newMech(steer, Vector3.new(0, 0, -350), Vector3.new(0, 0, 1))
-	Bots.add(mech, { miss = 0, reaction = 0, repairsBelow = 0 }, function()
-		return { mech, enemy }
-	end)
-	local seconds, nearest = 0, math.huge
-	while nearest > 100 and seconds < 40 do
-		run(mech)
-		seconds += FRAME
-		nearest = math.min(nearest, (enemy.PrimaryPart.Position - mech.PrimaryPart.Position).Magnitude)
+-- The arena's wrecks and heaps are a few hundred studs wide, and a match lasts minutes, so nobody may wait a minute for a
+-- bot. The bot starts in front of the middle of the wall, which is the longest way around, and a bit beside it.
+for _, steer in { "strafe", "car", "tank" } do
+	for _, width in { 70, 140, 300, 500 } do
+		for _, aside in { 0, 40 } do
+			walls = { { at = Vector3.new(aside, 0, -155), size = Vector3.new(width, 0, 10) } }
+			local mech = newMech(steer, Vector3.zero, Vector3.new(0, 0, -1))
+			local enemy = newMech(steer, Vector3.new(0, 0, -350), Vector3.new(0, 0, 1))
+			Bots.add(mech, { miss = 0, reaction = 0, repairsBelow = 0 }, function()
+				return { mech, enemy }
+			end)
+			local seconds, nearest = 0, math.huge
+			while nearest > 100 and seconds < 60 do
+				run(mech)
+				seconds += FRAME
+				nearest = math.min(nearest, (enemy.PrimaryPart.Position - mech.PrimaryPart.Position).Magnitude)
+			end
+			assert(nearest <= 100, `A {steer} bot {aside} beside the middle never got around a wall of {width} studs`)
+			-- The loop drives every bot there is, so this one stops thinking about it.
+			mech.Parent, mech.PrimaryPart = nil, nil
+		end
 	end
-	assert(nearest <= 100, `A {steer} bot never got around the wall to its enemy`)
 end
 
 print("ok: bots on wheels, tracks and legs get around a wall, in the hangar and in a fight")
