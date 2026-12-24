@@ -23,15 +23,33 @@ from kit.build import paint  # noqa: E402
 from kit.kit import Part, along, box, frame  # noqa: E402
 from kit.studio import meshes_of  # noqa: E402
 
-LOW, HIGH = 44, 80  # the floors of the two walkways
-IN, OUT = 64, 82  # inner and outer edge of the walkways beside the mech, which has 60 to each side
-WIDE = OUT - IN
-FRONT, BACK = -82, 82  # where the upper walkway ends in front and behind
-LOW_FRONT = -44  # the lower one stops earlier, so the pilot on the floor sees the whole mech
-COLUMN = 92
-TOP = 150
-BRIDGE = 62  # length of one half. dock.luau stretches it to 64, so the halves meet: change both together
-LIFT = (114, 34)
+# A dock comes in three sizes, one for each size of mech, and the bay shows the one its mech needs. All of them have stairs with a
+# landing every STEP studs, so a walkway can only be at one of those heights.
+STEP = 36
+SIZES = {
+    # room: what the mech has to each side of the middle. levels: the floors of the walkways. top: the height of the columns.
+    # columns: where they stand along the dock. steel: how much thicker they are. board: middle and size of the bay number.
+    "": dict(room=60, levels=(44, 80), top=150, columns=(-50, 14, 80), steel=1.0, board=(157, 1.0), rings=((31, 53, 12), (54, 76.5, 24))),
+    "Large": dict(room=100, levels=(80, 152), top=240, columns=(-86, -10, 32, 116), steel=1.25, board=(247, 1.3), rings=((31, 53, 12), (54, 76.5, 24), (77.5, 104, 30), (105, 134, 40))),
+    "Giant": dict(room=165, levels=(80, 152, 224), top=344, columns=(-150, -58, 14, 98, 181), steel=1.5, board=(352, 1.7), rings=((31, 53, 12), (54, 76.5, 24), (77.5, 104, 30), (105, 134, 40), (135, 168, 48), (169, 202, 60), (203, 236, 72))),
+}
+WIDE = 18  # of every walkway
+
+
+def use(size):
+    """Sets the numbers of one size for the functions below."""
+    global NAME, LEVELS, LOW, HIGH, IN, OUT, FRONT, BACK, LOW_FRONT, COLUMN, COLUMNS, TOP, BRIDGE, LIFT, HEAVY, SPINE, BOARD, RINGS
+    its = SIZES[size]
+    NAME, LEVELS, COLUMNS, TOP, HEAVY, BOARD, RINGS = size, its["levels"], its["columns"], its["top"], its["steel"], its["board"], its["rings"]
+    LOW, HIGH = LEVELS[0], LEVELS[-1]
+    IN = its["room"] + 4  # inner and outer edge of the walkways beside the mech
+    OUT = IN + WIDE
+    FRONT, BACK = -OUT, OUT  # where the upper walkway ends in front and behind
+    LOW_FRONT = 38 - OUT  # the lowest one stops earlier, so the pilot on the floor sees the whole mech
+    COLUMN = OUT + 10
+    BRIDGE = IN - 2  # length of one half. dock.luau stretches it, so the halves meet: change both together
+    LIFT = (OUT + 32, 34)
+    SPINE = BACK + 11
 
 SOOT, EDGE, OCHRE, RED = "#3a3c3e", "#6a6865", "#b77b30", "#8c3a22"
 DECK, STEEL, WARM, COOL, AMBER = "#565554", "#8f9190", "#fff1dc", "#dfe7ea", "#ff8a24"
@@ -140,50 +158,55 @@ def sides():
 
 
 def dock_frame():
-    p = Piece("DockFrame", (240, 160, 160), 3)
+    p = Piece("DockFrame" + NAME, (240, 160, 160), 3)
+    w, d = 11 * HEAVY, 13 * HEAVY
     for s in sides():
-        for z in (-50, 14, 80):
-            m, _ = p.girder("Primary", (s * COLUMN, 5, z), (s * COLUMN, TOP, z), 11, 13, up=(1, 0, 0), ribs=18)
-            p.splice(m, 60, 11, 13)
-            p.splice(m, 112, 11, 13)
-            p.plate("Secondary", (s * COLUMN, 2.5, z), (22, 5, 24), 1.2)
-            p.plate("Hardware", (s * COLUMN, 5.6, z), (17, 1.2, 19), 0.3)
+        for z in COLUMNS:
+            m, _ = p.girder("Primary", (s * COLUMN, 5, z), (s * COLUMN, TOP, z), w, d, up=(1, 0, 0), ribs=18 * HEAVY)
+            for i in range(int((TOP - 38) / 52)):
+                p.splice(m, 60 + 52 * i, w, d)
+            p.plate("Secondary", (s * COLUMN, 2.5, z), (22 * HEAVY, 5, 24 * HEAVY), 1.2)
+            p.plate("Hardware", (s * COLUMN, 5.6, z), (17 * HEAVY, 1.2, 19 * HEAVY), 0.3)
             for dx in (-7, 7):
                 for dz in (-8, 8):
-                    p.bolt(frame(R(s * COLUMN + dx, 6.2, z + dz), (1, 0, 0), (0, 1, 0)), 0, 0, 0, 1.1)
-            for y in (LOW, HIGH):
+                    p.bolt(frame(R(s * COLUMN + dx * HEAVY, 6.2, z + dz * HEAVY), (1, 0, 0), (0, 1, 0)), 0, 0, 0, 1.1)
+            for y in LEVELS:
                 # The bracket that carries each walkway.
-                p.girder("Hardware", (s * 87, y - 24, z), (s * (IN + 3), y - 5.4, z), 3, 4.5)
-                p.girder("Primary", (s * 87, y - 7, z), (s * (IN + 1), y - 7, z), 4, 3.2)
-        for a, b in ((-50, 14), (14, 80)):
-            for low, high in ((9, LOW - 8), (HIGH + 14, TOP - 8)):
-                p.girder("Hardware", (s * 94.4, low, a + 5), (s * 94.4, high, b - 5), 3, 4, up=(1, 0, 0))
-                p.girder("Hardware", (s * 97.4, high, a + 5), (s * 97.4, low, b - 5), 3, 4, up=(1, 0, 0))
-        p.girder("Primary", (s * COLUMN, TOP + 6, -60), (s * COLUMN, TOP + 6, 92), 11, 13, ribs=16)
-        for z in (-40, 8, 62):
-            back = p.lamp((s * 80, 121, z), (0, 40, z * 0.3))
-            p.turned("Hardware", R(s * 87, 126, z), back, [(0, 1.4), (0.1, 1.4), (0.12, 0.9), (0.9, 0.9), (1, 1.5)], 14)
+                p.girder("Hardware", (s * (OUT + 5), y - 24, z), (s * (IN + 3), y - 5.4, z), 3, 4.5)
+                p.girder("Primary", (s * (OUT + 5), y - 7, z), (s * (IN + 1), y - 7, z), 4, 3.2)
+        # Crosses between the columns, in every gap that is high enough for people and walkways.
+        gaps = [(9, LOW - 8)] + [(a + 14, b - 8) for a, b in zip(LEVELS, LEVELS[1:]) if b - a > STEP] + [(HIGH + 14, TOP - 8)]
+        for a, b in zip(COLUMNS, COLUMNS[1:]):
+            for low, high in gaps:
+                p.girder("Hardware", (s * (OUT + 12.4), low, a + 5), (s * (OUT + 12.4), high, b - 5), 3 * HEAVY, 4 * HEAVY, up=(1, 0, 0))
+                p.girder("Hardware", (s * (OUT + 15.4), high, a + 5), (s * (OUT + 15.4), low, b - 5), 3 * HEAVY, 4 * HEAVY, up=(1, 0, 0))
+        p.girder("Primary", (s * COLUMN, TOP + 6, COLUMNS[0] - 10), (s * COLUMN, TOP + 6, COLUMNS[-1] + 12), w, d, ribs=16 * HEAVY)
+        lamps = (-40, 8, 62) if NAME == "" else [(a + b) / 2 for a, b in zip(COLUMNS, COLUMNS[1:])]
+        for z in lamps:
+            back = p.lamp((s * (OUT - 2), TOP - 29, z), (0, TOP / 3.75, z * 0.3))
+            p.turned("Hardware", R(s * (OUT + 5), TOP - 24, z), back, [(0, 1.4), (0.1, 1.4), (0.12, 0.9), (0.9, 0.9), (1, 1.5)], 14)
         # Ties to the spine behind the mech, under the board with the number.
-        for y in (30, 126):
-            p.girder("Primary", (s * (COLUMN - 5), y, 86), (s * 49, y, 90), 6, 8, ribs=12)
+        for y in (30, TOP - 24):
+            p.girder("Primary", (s * (COLUMN - 5), y, SPINE - 7), (s * 49, y, SPINE - 3), 6, 8, ribs=12)
     return p, {"Primary": SOOT, "Secondary": RED, "Hardware": EDGE, "Detail": STEEL, "Glow": WARM}
 
 
 def dock_strips():
     """The cool lights that show the way out: one up each front column, and the lane on the floor."""
-    p = Piece("DockStrips", (240, 130, 170), 4)
+    p = Piece("DockStrips" + NAME, (240, 130, 170), 4)
+    z = COLUMNS[0] - 6.5 * HEAVY - 1.1
     for s in sides():
-        p.plate("Glow", (s * COLUMN, 78, -57.6), (2.6, 60, 1.2), 0.3)
-        p.plate("Glow", (s * COLUMN, 27, -57.6), (2.6, 26, 1.2), 0.3)
-        for y0, y1 in ((47, 109), (13, 41)):
-            p.plate("Primary", (s * COLUMN, (y0 + y1) / 2, -57.2), (5, y1 - y0, 1.2), 0.3)
-        p.plate("Glow", (s * 52, 0.25, -150), (3, 0.4, 130), 0.1)
+        for y0, y1 in [(47, 109), (13, 41)] + [(y, y + 62) for y in range(115, TOP - 80, 68)]:
+            p.plate("Glow", (s * COLUMN, (y0 + y1) / 2, z), (2.6 * HEAVY, y1 - y0 - 2, 1.2), 0.3)
+            p.plate("Primary", (s * COLUMN, (y0 + y1) / 2, z + 0.4), (5 * HEAVY, y1 - y0, 1.2), 0.3)
+        p.plate("Glow", (s * (IN - 12), 0.25, FRONT - 68), (3 * HEAVY, 0.4, 130), 0.1)
     return p, {"Glow": COOL, "Primary": SOOT}
 
 
 def dock_decks():
-    p = Piece("DockDecks", (170, 50, 170), 5)
-    for y, front in ((LOW, LOW_FRONT), (HIGH, FRONT)):
+    p = Piece("DockDecks" + NAME, (170, 50, 170), 5)
+    for y in LEVELS:
+        front = LOW_FRONT if y == LOW else FRONT
         for s in sides():
             p.deck(s * IN, front, s * OUT, BACK, y)
             inner, outer = s * (IN + 0.6), s * (OUT - 0.6)
@@ -199,18 +222,18 @@ def dock_decks():
     for s in sides():
         # The post that carries half a bridge, and its bracket down to the front column.
         p.turned("Accent", R(s * (IN + WIDE / 2), HIGH - 15, FRONT + WIDE / 2), R(s * (IN + WIDE / 2), HIGH - 5.4, FRONT + WIDE / 2), [(0, 1.6), (0.1, 2.8), (0.9, 2.8), (1, 2.2)], 24)
-        p.girder("Hardware", (s * 88, HIGH - 26, -55), (s * (IN + 8), HIGH - 5.4, FRONT + 6), 4, 5)
+        p.girder("Hardware", (s * (OUT + 6), HIGH - 26, COLUMNS[0] - 5), (s * (IN + 8), HIGH - 5.4, FRONT + 6), 4 * HEAVY, 5 * HEAVY)
     return p, {"Primary": SOOT, "Secondary": DECK, "Accent": OCHRE, "Hardware": EDGE, "Glow": WARM}
 
 
 def dock_bridge():
     """Half of the bridge, closed, on the right side. It turns on the post under the front end of the upper walkway. Turned half around it is the left half."""
-    p = Piece("DockBridge", (70, 30, 24), 6)
+    p = Piece("DockBridge" + NAME, (70, 30, 24), 6)
     a, z = IN - BRIDGE, FRONT + WIDE / 2
     p.deck(a + 1.2, FRONT, IN - 0.2, FRONT + WIDE, HIGH, light=False)
-    count = 6
+    count = round(BRIDGE / 10.4)
     long = BRIDGE - 1.5
-    deep = lambda t: 5.6 + 11 * t
+    deep = lambda t: 5.6 + 11 * HEAVY * HEAVY * t
     for s in sides():
         zz = z + s * (WIDE / 2 - 1)
         p.rail((a + 1.2, z + s * (WIDE / 2 - 0.6)), (IN - 0.4, z + s * (WIDE / 2 - 0.6)), HIGH)
@@ -232,17 +255,20 @@ def dock_bridge():
 
 
 def dock_stairs():
-    p = Piece("DockStairs", (50, 100, 70), 7)
-    x0, x1 = -101, -125
+    p = Piece("DockStairs" + NAME, (50, 100, 70), 7)
+    # Its flights stand still here and move out with the walkways below.
+    off = 82 - OUT
+    x0, x1 = off - 101, off - 125
+    stops = list(range(44, HIGH + 1, STEP))
     for x in (x0, x1):
         for z in (-10, 46):
             p.girder("Primary", (x, 1, z), (x, HIGH + 10, z), 4, 4.6, ribs=22)
             p.plate("Hardware", (x, 0.8, z), (7.5, 1.6, 7.5), 0.4)
-        for y in (LOW, HIGH):
+        for y in stops:
             p.girder("Hardware", (x, y - 2.6, -8), (x, y - 2.6, 44), 1.6, 2.4)
-    for low, high in ((0, LOW), (LOW, HIGH)):
+    for low, high in zip([0] + stops, stops):
         middle = (low + high) / 2
-        for x, z0, z1, y0, y1 in ((-119, 34, 0, low, middle), (-107, 0, 34, middle, high)):
+        for x, z0, z1, y0, y1 in ((off - 119, 34, 0, low, middle), (off - 107, 0, 34, middle, high)):
             for s in sides():
                 p.girder("Primary", (x + s * 5, y0 - 1, z0), (x + s * 5, y1 - 1, z1), 1, 2.6, ends=False)
                 p.rail((x + s * 5, z0), (x + s * 5, z1), y0, y1)
@@ -250,26 +276,33 @@ def dock_stairs():
             for i in range(steps):
                 t = (i + 0.5) / steps
                 p.plate("Secondary", (x, y0 + (y1 - y0) * (i + 1) / steps - 0.25, z0 + (z1 - z0) * t), (9.4, 0.5, 34 / steps + 0.35), 0.1)
-        p.plate("Secondary", (-113, middle - 0.5, -5.5), (24, 1, 11), 0.2)
-        p.rail((-124.5, -10.6), (-101.5, -10.6), middle)
-        p.rail((-124.6, -10.6), (-124.6, 0), middle)
-        p.rail((-101.4, -10.6), (-101.4, 0), middle)
+        p.plate("Secondary", (off - 113, middle - 0.5, -5.5), (24, 1, 11), 0.2)
+        p.rail((off - 124.5, -10.6), (off - 101.5, -10.6), middle)
+        p.rail((off - 124.6, -10.6), (off - 124.6, 0), middle)
+        p.rail((off - 101.4, -10.6), (off - 101.4, 0), middle)
+        if high not in LEVELS:
+            # Nothing to step off to: the landing only turns around.
+            p.plate("Secondary", (off - 113, high - 0.5, 39.5), (24, 1, 11), 0.2)
+            p.rail((off - 124.6, 44.6), (off - 101.4, 44.6), high)
+            p.rail((off - 124.6, 34.6), (off - 124.6, 44.6), high)
+            p.rail((off - 101.4, 34.6), (off - 101.4, 44.6), high)
+            continue
         # The landing reaches over to the walkway.
-        p.plate("Secondary", (-103.5, high - 0.5, 39.5), (43, 1, 11), 0.2)
+        p.plate("Secondary", (off - 103.5, high - 0.5, 39.5), (43, 1, 11), 0.2)
         for z in (35, 44):
-            p.girder("Hardware", (-125, high - 2.2, z), (-OUT, high - 2.2, z), 1.4, 2.4, ends=False)
-        p.rail((-124.6, 44.6), (-OUT, 44.6), high)
-        p.rail((-124.6, 34.6), (-124.6, 44.6), high)
-        p.rail((-101, 34.4), (-OUT, 34.4), high)
+            p.girder("Hardware", (off - 125, high - 2.2, z), (-OUT, high - 2.2, z), 1.4, 2.4, ends=False)
+        p.rail((off - 124.6, 44.6), (-OUT, 44.6), high)
+        p.rail((off - 124.6, 34.6), (off - 124.6, 44.6), high)
+        p.rail((off - 101, 34.4), (-OUT, 34.4), high)
         if high == HIGH:
-            p.rail((-124.6, 34.4), (-113, 34.4), high)
+            p.rail((off - 124.6, 34.4), (off - 113, 34.4), high)
     return p, {"Primary": SOOT, "Secondary": DECK, "Accent": OCHRE, "Hardware": EDGE}
 
 
 def dock_lift():
-    p = Piece("DockLift", (50, 120, 40), 8)
+    p = Piece("DockLift" + NAME, (50, 120, 40), 8)
     cx, cz = LIFT
-    stops = (22, LOW + 14, HIGH + 14, HIGH + 22)
+    stops = (22, *(y + 14 for y in range(44, HIGH + 1, STEP)), HIGH + 22)
     for x in (cx - 11.5, cx + 11.5):
         for z in (cz - 11.5, cz + 11.5):
             p.girder("Primary", (x, 1, z), (x, HIGH + 24, z), 3, 3.4)
@@ -288,7 +321,7 @@ def dock_lift():
         p.plate("Hardware", (cx + s * 7.4, HIGH + 28.4, cz), (2, 5, 6), 0.4)
     p.plate("Hardware", (cx + 10.5, HIGH + 28.6, cz + 1), (4, 5.4, 9), 0.6)
     p.plate("Primary", (cx, 0.35, cz), (26, 0.7, 26), 0.2)
-    for y in (LOW, HIGH):
+    for y in LEVELS:
         p.plate("Secondary", ((OUT + cx - 10) / 2, y - 0.5, 35), (cx - 10 - OUT + 1, 1, 18), 0.2)
         for z in (26.2, 43.8):
             p.girder("Hardware", (OUT - 1, y - 2.2, z), (cx - 11, y - 2.2, z), 1.4, 2.4, ends=False)
@@ -325,43 +358,47 @@ def dock_gate():
 
 
 def dock_spine():
-    p = Piece("DockSpine", (110, 190, 70), 10)
+    p = Piece("DockSpine" + NAME, (110, 190, 70), 10)
+    board, big = BOARD
+    # Where the couplings reach for the mech: the middle of its back.
+    grip = 66 if NAME == "" else LEVELS[-2] + 22
     for s in sides():
-        m, _ = p.girder("Primary", (s * 40, 4, 93), (s * 40, 190, 93), 18, 20, up=(0, 0, 1), ribs=20)
-        p.plate("Hardware", (s * 40, 2, 93), (26, 4, 27), 1)
-        for y in (62, 118):
-            p.plate("Hardware", (s * 40, y, 93), (21, 6, 23), 0.8)
+        m, _ = p.girder("Primary", (s * 40, 4, SPINE), (s * 40, TOP + 40, SPINE), 18, 20, up=(0, 0, 1), ribs=20)
+        p.plate("Hardware", (s * 40, 2, SPINE), (26, 4, 27), 1)
+        for y in range(62, TOP - 30, 56):
+            p.plate("Hardware", (s * 40, y, SPINE), (21, 6, 23), 0.8)
         for k in range(3):
-            p.hose([R(s * (22 + k * 4), 4, 84), R(s * (22 + k * 4), 60, 84 + k), R(s * (22 + k * 3.5), 112, 84), R(s * (24 + k * 3), 134, 86)], 1.2, sides=10)
-        # The power couplings that reach for the mech's back, under the upper walkway.
-        p.girder("Accent", (s * 22, 66, 90), (s * 17, 66, 50), 6, 6, ribs=9)
-        p.turned("Primary", R(s * 17, 66, 51), R(s * 17, 66, 41), [(0, 4), (0.1, 5.6), (0.35, 5.6), (0.4, 4.6), (0.6, 4.6), (0.65, 6), (0.95, 6), (1, 5)], 32)
-        p.piston(R(s * 28, 51, 88), R(s * 19, 62, 62), 1.8)
-        p.hose([R(s * 26, 74, 88), R(s * 25, 60, 78), R(s * 21, 57, 64), R(s * 17.5, 61.5, 53)], 1.5, sides=10)
-    for low in (10, 100):
-        p.girder("Hardware", (-32, low, 95), (32, low + 34, 95), 5, 6, up=(0, 0, 1))
-        p.girder("Hardware", (32, low, 91), (-32, low + 34, 91), 5, 6, up=(0, 0, 1))
-    for y in (50, 94, 136):
-        p.girder("Primary", (-32, y, 93), (32, y, 93), 9, 9, ribs=10)
+            p.hose([R(s * (22 + k * 4), 4, SPINE - 9), R(s * (22 + k * 4), 60, SPINE - 9 + k), R(s * (22 + k * 3.5), TOP - 38, SPINE - 9), R(s * (24 + k * 3), TOP - 16, SPINE - 7)], 1.2, sides=10)
+        # The power couplings that reach for the mech's back, under a walkway.
+        p.girder("Accent", (s * 22, grip, SPINE - 3), (s * 17, grip, SPINE - 43), 6, 6, ribs=9)
+        p.turned("Primary", R(s * 17, grip, SPINE - 42), R(s * 17, grip, SPINE - 52), [(0, 4), (0.1, 5.6), (0.35, 5.6), (0.4, 4.6), (0.6, 4.6), (0.65, 6), (0.95, 6), (1, 5)], 32)
+        p.piston(R(s * 28, grip - 15, SPINE - 5), R(s * 19, grip - 4, SPINE - 31), 1.8)
+        p.hose([R(s * 26, grip + 8, SPINE - 5), R(s * 25, grip - 6, SPINE - 15), R(s * 21, grip - 9, SPINE - 29), R(s * 17.5, grip - 4.5, SPINE - 40)], 1.5, sides=10)
+    for low in range(10, TOP - 40, 90):
+        p.girder("Hardware", (-32, low, SPINE + 2), (32, low + 34, SPINE + 2), 5, 6, up=(0, 0, 1))
+        p.girder("Hardware", (32, low, SPINE - 2), (-32, low + 34, SPINE - 2), 5, 6, up=(0, 0, 1))
+    for y in (50, 94, 136) if NAME == "" else range(50, TOP - 20, 45):
+        p.girder("Primary", (-32, y, SPINE), (32, y, SPINE), 9, 9, ribs=10)
     # The board with the bay number. The number itself is a sign in Studio.
-    p.slab("Primary", frame(R(0, 157, 84), (-1, 0, 0), (0, 0, 1)), box(-46, -22, 46, 22, 4), 6, 1, both=True)
-    p.band("Hardware", frame(R(0, 157, 78), (-1, 0, 0), (0, 0, 1)), box(-46, -22, 46, 22, 4), 1.4, 4, 0, 1)
-    p.slab("Secondary", frame(R(0, 157, 78), (-1, 0, 0), (0, 0, 1)), box(-41, -17, 41, 17, 2), 0.5, 0.15)
+    p.slab("Primary", frame(R(0, board, SPINE - 9), (-1, 0, 0), (0, 0, 1)), box(-46 * big, -22 * big, 46 * big, 22 * big, 4), 6, 1, both=True)
+    p.band("Hardware", frame(R(0, board, SPINE - 15), (-1, 0, 0), (0, 0, 1)), box(-46 * big, -22 * big, 46 * big, 22 * big, 4), 1.4, 4, 0, 1)
+    p.slab("Secondary", frame(R(0, board, SPINE - 15), (-1, 0, 0), (0, 0, 1)), box(5 - 46 * big, 5 - 22 * big, 46 * big - 5, 22 * big - 5, 2), 0.5, 0.15)
     for s in sides():
-        p.plate("Glow", (s * 50, 157, 79), (2.4, 40, 3), 0.4)
-        p.plate("Primary", (s * 50, 157, 82), (5, 42, 4), 0.6)
-        for y in (145, 169):
-            p.girder("Hardware", (s * 30, y, 90), (s * 30, y, 88), 6, 6)
+        p.plate("Glow", (s * (46 * big + 4), board, SPINE - 14), (2.4, 40 * big, 3), 0.4)
+        p.plate("Primary", (s * (46 * big + 4), board, SPINE - 11), (5, 42 * big, 4), 0.6)
+        for y in (board - 12, board + 12):
+            p.girder("Hardware", (s * 30, y, SPINE - 3), (s * 30, y, SPINE - 5), 6, 6)
     return p, {"Primary": SOOT, "Secondary": "#242628", "Accent": OCHRE, "Hardware": EDGE, "Detail": "#1f2022", "Glow": COOL}
 
 
 def dock_floor():
     """The turntable: a low round deck of plates, a slotted ring around it and the marks for the clamps."""
-    p = Piece("DockFloor", (170, 3, 170), 11)
-    p.turned("Primary", R(0, 0, 0), R(0, 0.9, 0), [(0, 85), (0.5, 85), (1, 84.2)], 96)
-    p.turned("Hardware", R(0, 0.5, 0), R(0, 1.15, 0), [(0, 78), (0.6, 78), (1, 77.4)], 96)
+    p = Piece("DockFloor" + NAME, (170, 3, 170), 11)
+    edge = RINGS[-1][1] + 8.5
+    p.turned("Primary", R(0, 0, 0), R(0, 0.9, 0), [(0, edge), (0.5, edge), (1, edge - 0.8)], 96)
+    p.turned("Hardware", R(0, 0.5, 0), R(0, 1.15, 0), [(0, edge - 7), (0.6, edge - 7), (1, edge - 7.6)], 96)
     up = lambda x, z, turn=0.0: frame(R(x, 1.1, z), (1, 0, 0), (0, 1, 0)) @ Matrix.Rotation(turn, 4, "Z")
-    for ring, (r0, r1, count) in enumerate(((31, 53, 12), (54, 76.5, 24))):
+    for r0, r1, count in RINGS:
         for i in range(count):
             a0, a1 = 2 * math.pi * i / count, 2 * math.pi * (i + 1) / count
             gap0, gap1 = 0.35 / r0, 0.35 / r1
@@ -373,9 +410,10 @@ def dock_floor():
     for i in range(12):
         a = 2 * math.pi * i / 12
         p.bolt(up(math.cos(a) * 21, math.sin(a) * 21), 0, 0, 0.5, 1)
-    for i in range(24):
-        a = 2 * math.pi * (i + 0.5) / 24
-        at = frame(R(math.cos(a) * 81, 0.8, math.sin(a) * 81), R(math.cos(a), 0, math.sin(a)), R(math.sin(a), 0, -math.cos(a)))
+    marks = 24 if NAME == "" else RINGS[-1][2]
+    for i in range(marks):
+        a = 2 * math.pi * (i + 0.5) / marks
+        at = frame(R(math.cos(a) * (edge - 4), 0.8, math.sin(a) * (edge - 4)), R(math.cos(a), 0, math.sin(a)), R(math.sin(a), 0, -math.cos(a)))
         p.slab("Accent", at, box(-2, -5, 2, 5, 0.6), 0.45, 0.15)
     # Pressed almost flat, because mechs stand on the hangar floor itself and roll over this.
     for bm in p.mesh.values():
@@ -485,7 +523,9 @@ def dock_kit():
     return p, {"Primary": "#6d6f70", "Secondary": OCHRE, "Accent": RED, "Hardware": EDGE, "Detail": "#2a2b2d"}
 
 
-PIECES = (dock_frame, dock_strips, dock_decks, dock_bridge, dock_stairs, dock_lift, dock_car, dock_gate, dock_spine, dock_floor, dock_clamp, dock_rack, dock_rig, dock_desk, dock_kit)
+SIZED = (dock_frame, dock_strips, dock_decks, dock_bridge, dock_stairs, dock_lift, dock_spine, dock_floor)
+PIECES = [(make, "") for make in (dock_frame, dock_strips, dock_decks, dock_bridge, dock_stairs, dock_lift, dock_car, dock_gate, dock_spine, dock_floor, dock_clamp, dock_rack, dock_rig, dock_desk, dock_kit)]
+PIECES += [(make, size) for size in SIZES if size for make in SIZED]
 
 
 def main():
@@ -495,9 +535,10 @@ def main():
     os.makedirs(folder, exist_ok=True)
     os.makedirs(jobs, exist_ok=True)
     names, lines = [], []
-    for make in PIECES:
-        if only and make.__name__ not in only:
+    for make, size in PIECES:
+        if only and make.__name__ + size not in only:
             continue
+        use(size)
         bpy.ops.wm.read_factory_settings(use_empty=True)
         p, colors = make()
         objects, _ = p.finish()
