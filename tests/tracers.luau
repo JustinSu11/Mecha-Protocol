@@ -36,6 +36,7 @@ local function folder(items: { [string]: any }): any
 	}
 end
 local services: { [string]: any } = {
+	Players = { LocalPlayer = { UserId = 1 } },
 	ReplicatedStorage = folder({ Shared = folder(shared) }),
 	RunService = {
 		PreRender = {
@@ -104,16 +105,17 @@ local function picture(seconds: number): { any }
 	end
 	return shown
 end
-local function gun(id: string): any
+local function gun(id: string, owner: string?): any
 	return {
 		Name = id,
+		Parent = { Name = owner or "2" },
 		GetAttribute = function()
 			return nil
 		end,
 	}
 end
-local function shot(id: string, from, to)
-	return { gun = gun(id), from = from, to = to }
+local function shot(id: string, from, to, owner: string?)
+	return { gun = gun(id, owner), from = from, to = to }
 end
 picture(0.016)
 
@@ -200,7 +202,26 @@ assert(#picture(0.016) == 0 and #beams <= made, "Shots pile up while the game is
 for _ = 1, 1000 do
 	Tracers.show({ shot("JunkMachineGun", Vector3.zero, far) })
 end
-assert(#picture(0.016) >= 200 and #beams <= 1000, "A big fight has no limit")
+local crowd = #picture(0.016)
+assert(crowd >= 200 and #beams <= 1000, "A big fight has no limit")
+-- In it, players still see the shots of their own mech, also of one with 50 guns.
+Tracers.show({ shot("JunkMachineGun", Vector3.zero, far, "1") })
+local each = #picture(0) - crowd
+assert(each > 0, "In a big fight, the player's own shots don't show")
+for _ = 2, 50 do
+	Tracers.show({ shot("JunkMachineGun", Vector3.zero, far, "1") })
+end
+assert(#picture(0) == crowd + 50 * each, "In a big fight, some guns of the player's own mech show no shots")
+for _ = 1, 3 do
+	picture(5)
+end
+-- And their own guns don't hide the shots that come at them.
+for _ = 1, 1000 do
+	Tracers.show({ shot("JunkMachineGun", Vector3.zero, far, "1") })
+end
+local ownOnly = #picture(0)
+Tracers.show({ shot("JunkMachineGun", Vector3.zero, far) })
+assert(#picture(0) == ownOnly + each, "The player's own guns hide the shots of others")
 
 -- When the fight is over, nothing of it stays behind. On 2026-12-24 484 spots were still there a minute later.
 for _ = 1, 20 * 60 do

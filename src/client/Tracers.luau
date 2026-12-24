@@ -2,6 +2,7 @@
 -- Draws the shots in the air: a white-hot head that pulls a thin tail of its color from the barrel to where the shot
 -- ends, and for the big ones a line of smoke that stays behind. `Shared.ShotFx` has the look of each gun. Every shot
 -- shows for at least one picture, however slow the device is.
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -15,8 +16,9 @@ local Tracers = {}
 
 -- A shot of a gun that isn't in this player's world.
 local PLAIN = "JunkMachineGun"
--- How many shots are in the air at once, at most.
-local MOST = 150
+-- How many shots are in the air at once, at most, and how many of them the player's own mech or all others together can
+-- have. So the player always sees their own shots, and the ones that come at them.
+local MOST, MOST_OF_ONE_SIDE = 150, 100
 -- Nothing is drawn while the game is minimized. After this many seconds without a picture, new shots don't show, so
 -- they can't pile up.
 local STOPPED = 2
@@ -45,12 +47,14 @@ type Flying = {
 	-- Seconds since its first picture.
 	age: number?,
 	isLight: boolean,
+	isOwn: boolean,
 }
 
 local flying: { [Flying]: true } = {}
 -- The strips that wait for the next shot, and since when. The ones that wait longest are first.
 local free: { { strips: Strips, since: number } } = {}
-local count = 0
+-- How many shots are in the air, of the player's own mech and of all others.
+local counts: { [boolean]: number } = { [true] = 0, [false] = 0 }
 local drawnAt = os.clock()
 
 local function rgb(color: { number }): Color3
@@ -138,11 +142,16 @@ function Tracers.show(shots: { Barrel.Shot })
 	if os.clock() - drawnAt > STOPPED then
 		return
 	end
+	local own = tostring(Players.LocalPlayer.UserId)
 	for _, shot in shots do
 		local gun, path = shot.gun, shot.to - shot.from
 		local look = if gun then ShotFx.of(gun.Name, gun:GetAttribute(EffectColor.ATTRIBUTE)) else ShotFx.of(PLAIN, nil)
 		local bolt = look and look.bolt
-		if not look or not bolt or path.Magnitude < 0.05 or count >= MOST then
+		if not look or not bolt or path.Magnitude < 0.05 then
+			continue
+		end
+		local isOwn = gun ~= nil and gun.Parent ~= nil and gun.Parent.Name == own
+		if counts[true] + counts[false] >= MOST or counts[isOwn] >= MOST_OF_ONE_SIDE then
 			continue
 		end
 		local last = table.remove(free)
@@ -154,7 +163,7 @@ function Tracers.show(shots: { Barrel.Shot })
 		strips.glow.Color = ColorSequence.new(rgb(look.glow))
 		strips.spots[1].WorldPosition = shot.from
 		local _, isLight = Bursts.seen(shot.from)
-		count += 1
+		counts[isOwn] += 1
 		local one: Flying = {
 			strips = strips,
 			from = shot.from,
@@ -162,6 +171,7 @@ function Tracers.show(shots: { Barrel.Shot })
 			distance = path.Magnitude,
 			bolt = bolt,
 			isLight = isLight,
+			isOwn = isOwn,
 			age = nil,
 		}
 		flying[one] = true
@@ -176,7 +186,7 @@ function Tracers.start()
 		for shot in table.clone(flying) do
 			if move(shot, seconds, eye) then
 				flying[shot] = nil
-				count -= 1
+				counts[shot.isOwn] -= 1
 				table.insert(free, { strips = shot.strips, since = drawnAt })
 			end
 		end

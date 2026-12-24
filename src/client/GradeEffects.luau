@@ -315,6 +315,10 @@ local function play(source: Instance, at: CFrame, seconds: number, only: { [stri
 end
 
 local function burst(source: Instance, position: Vector3, normal: Vector3)
+	if impacts >= MOST_IMPACTS then
+		-- Shots that were fired together get there together.
+		return
+	end
 	local isLight = UserInputService.PreferredInput == Enum.PreferredInput.Touch or GuiService.ReducedMotionEnabled
 	local up = if math.abs(normal.Y) > 0.99 then Vector3.xAxis else Vector3.yAxis
 	playImpact(source, position)
@@ -354,6 +358,9 @@ end
 
 -- A thin ring that spreads over the forcefield.
 local function ring(position: Vector3, normal: Vector3)
+	if impacts >= MOST_IMPACTS then
+		return
+	end
 	local up = if math.abs(normal.Y) > 0.99 then Vector3.xAxis else Vector3.yAxis
 	local part = Instance.new("Part")
 	part.Anchored = true
@@ -449,8 +456,7 @@ local function showImpact(folder: Instance, shot: Barrel.Shot)
 		end
 	end
 	-- Only a part's own effect. `Hits` shows every other hit in the color of the gun's set.
-	-- The ring may have taken the last space.
-	local source = if impacts < MOST_IMPACTS then ownTemplate(folder, gun.Name, "Impact") else nil
+	local source = ownTemplate(folder, gun.Name, "Impact")
 	if source then
 		if isMend then
 			gun:SetAttribute("MarkedAt", os.clock())
