@@ -138,13 +138,19 @@ function HangarMenu.close()
 	end
 end
 
--- Whether one of the windows is open.
+-- The HUD says here whether the results are still on the screen. It takes them off a moment after the phase has ended.
+local resultsUp = false
+function HangarMenu.setResults(isUp: boolean)
+	resultsUp = isUp
+end
+
 -- Whether the match results are up. They need the room, so the buttons on foot hide meanwhile.
 function HangarMenu.showsResults(): boolean
 	local state = ReplicatedStorage:FindFirstChild("MatchState")
-	return state ~= nil and state:GetAttribute("Phase") == "End"
+	return resultsUp or (state ~= nil and state:GetAttribute("Phase") == "End")
 end
 
+-- Whether one of the windows is open.
 function HangarMenu.isOpen(): boolean
 	return opened ~= nil
 end
