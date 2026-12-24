@@ -217,6 +217,37 @@ for _, item in world:GetChildren() do
 end
 assert(MechHealth.hitPart(mech, target.index, 5, shooter, "Shot") == 0, "A lost part takes no more damage")
 
+-- The HUD fills the shield's bar next to what the shield can take when full. Without the stronger of two shields that is
+-- what the weaker one takes. A Junk shield takes 300, and the Forbidden one 55% more for its grade and 20% less for its
+-- style.
+local BuildEdit = load("src/shared/BuildEdit")
+local twice = load("src/shared/StarterKit").build
+for id, at in
+	{
+		JunkShield = { cell = { x = 0, y = 3, z = 0 }, face = 1 },
+		ForbiddenShield = { cell = { x = -4, y = 0, z = 0 }, face = 3 },
+	}
+do
+	twice = BuildEdit.add(twice, id, at)
+end
+local double = MechAssembly.create(twice, CFrame.new())
+double:SetAttribute("Armed", true)
+double.Parent = world
+MechHealth.add(double, twice, nothing)
+assert(double:GetAttribute("Shield") == 372 and double:GetAttribute("ShieldFull") == 372)
+MechHealth.hitPart(double, 1, 372, shooter, "Shot")
+assert(double:GetAttribute("Shield") == 0 and double:GetAttribute("ShieldFull") == 372, "A broken shield is no smaller")
+for index, placed in twice do
+	if placed.id == "ForbiddenShield" then
+		MechHealth.hitPart(double, index, 1000, shooter, "Shot")
+	end
+end
+assert(
+	double.Parent and double:GetAttribute("ShieldFull") == 300,
+	"The bar still counts the shield part that broke off"
+)
+double.Parent = nil
+
 -- A repaired cube shares a block again, so a repaired mech costs no more to move than a new one.
 local fixed = spawnMech()
 local fresh = #blocksOf(fixed)
