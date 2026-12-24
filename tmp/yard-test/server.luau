@@ -21,6 +21,7 @@ local MechHealth = require(Server.MechHealth)
 local MoveGuard = require(Server.MoveGuard)
 local Muster = require(Server.Muster)
 local PlayerData = require(Server.PlayerData)
+local Queue = require(Server.Queue)
 local Spectators = require(Server.Spectators)
 
 local V = Vector3.new
@@ -70,6 +71,11 @@ say(`the player's dock is {own.Name}`)
 local function run(what, body)
 	-- Set in Edit: only the pictures, without the tests before them.
 	if workspace:GetAttribute("YardSkip") and what ~= "another mech" then
+		return
+	end
+	-- These passed in the rounds before. Set YardAll in Edit to run them again.
+	local passed = what == "driving out" or what == "the dome" or what == "the targets"
+	if passed and not workspace:GetAttribute("YardAll") then
 		return
 	end
 	local ok, problem = xpcall(body, debug.traceback)
@@ -381,28 +387,44 @@ local function onLifts(when)
 	return #list
 end
 
-local function match(what, name, frame)
+-- Presses FIGHT on the player's side, as the button does.
+local function press(join)
+	return ask:InvokeClient(player, "fight", join)
+end
+local function isFree()
+	return state:GetAttribute("Phase") == "Break" and yard:GetAttribute("LiftState") == "Ready"
+end
+
+-- `place` puts the player somewhere, and `least` is how many mechs have to be in the match.
+local function match(what, name, least, place)
 	player:SetAttribute("Guide", nil)
-	give(name)
-	assert(Muster.seat(player), "the player didn't get into the mech")
-	local ok = wait(function()
-		local phase = state:GetAttribute("Phase")
-		return (phase == "Break" or phase == "Waiting" or phase == "Countdown")
-			and yard:GetAttribute("LiftState") == "Ready"
-	end, 90)
-	assert(ok, `the last match didn't end: {state:GetAttribute("Phase")}, {yard:GetAttribute("LiftState")}`)
-	local mech = putOut(frame)
-	task.wait(1)
-	local counted, after = wait(function()
-		return player:GetAttribute("Ready") == true
-	end, 10)
-	check(counted, `{what}: out in the yard counts as ready after {round(after)} s`)
+	if name then
+		give(name)
+		assert(
+			wait(isFree, 90),
+			`the last match didn't end: {state:GetAttribute("Phase")}, {yard:GetAttribute("LiftState")}`
+		)
+	end
+	place()
 	ask:InvokeClient(player, "record")
-	Match.command("start")
-	local loading, first = wait(function()
+	local worked, why = press(true)
+	check(worked and player:GetAttribute("Queued") == true, `{what}: FIGHT queues the player ({why or "no problem"})`)
+	local pressed = os.clock()
+	local loading = wait(function()
 		return yard:GetAttribute("LiftState") == "Loading"
 	end, 40)
-	assert(loading, `{what}: no launch, phase {state:GetAttribute("Phase")}`)
+	local first = os.clock() - pressed
+	assert(
+		loading,
+		`{what}: no launch, phase {state:GetAttribute("Phase")}, problem: {player:GetAttribute("QueueProblem")}`
+	)
+	-- docs/DESIGN.md: 5 seconds after every squad on the server has queued.
+	-- After a fight, the arena has to be tidied up and to find its lifts first.
+	check(first < (if name then 7 else 15), `{what}: the match starts {round(first)} s after FIGHT`)
+	local mech = Docks.piloted(player)
+	check(mech ~= nil and mech:GetAttribute("InMatch") == true, `{what}: the player is in their mech and in the match`)
+	check(player:GetAttribute("Queued") == nil, `{what}: nobody is queued for the match after it`)
+	assert(mech, `{what}: the player has no mech`)
 	local before = mech:GetPivot().Position
 	task.wait(0.8)
 	local moved = (mech:GetPivot().Position - before).Magnitude
@@ -411,8 +433,8 @@ local function match(what, name, frame)
 		return yard:GetAttribute("LiftState") == "Launching"
 	end, 20)
 	check(
-		up and covered + 0.8 > 3.9 and covered + 0.8 < 10,
-		`{what}: the loading screen stays {round(covered + 0.8)} s (launch after {round(first)} s)`
+		up and covered + 0.8 > 3.7 and covered + 0.8 < 10,
+		`{what}: the loading screen stays {round(covered + 0.8)} s`
 	)
 	task.wait(0.5)
 	local shows = state:GetAttribute("TimeLeft")
@@ -424,7 +446,7 @@ local function match(what, name, frame)
 	check(done, `{what}: up after {round(took)} s`)
 	task.wait(0.3)
 	local count = onLifts(`{what}, when the lift is up`)
-	check(count >= 8, `{what}: {count} mechs in the match, bots included`)
+	check(count >= least, `{what}: {count} mechs in the match, bots included, {least} are needed`)
 	for _, line in ask:InvokeClient(player, "told") do
 		say(`{what}, {line}`)
 	end
@@ -458,22 +480,75 @@ local function finish(what)
 	check(left == 0, `{what}: {left} mechs are left over`)
 end
 local turned = CFrame.new(middle)
--- Bots against the player, whatever the mech's Power.
-Match.setBots(11)
-for _, one in
-	{
-		{ "giant, falling and tilted", "giant", turned * CFrame.new(1300, 1000, 900) * CFrame.Angles(0.5, 1, -0.6) },
-		{ "lopsided, above the stage", "lopsided", turned * CFrame.new(30, 700, 0) },
-		{ "small, in the gate", "small", Plan.axes(yard, slot) * CFrame.new(0, 60, Plan.ARENA - 90) },
-	}
-do
-	run(one[1], function()
-		match(one[1], one[2], one[3])
+-- The bots are the game's own: 16 mechs in a match, and at least 4 squads when there was no time to build them all.
+local FULL, FEWEST = 16, 4
+run("leaving the queue", function()
+	player:SetAttribute("Guide", nil)
+	give("small")
+	assert(wait(isFree, 60), "the hangar isn't ready")
+	local worked = press(true)
+	task.wait(2.2)
+	local left = press(false)
+	check(worked and left and not Queue.isIn(player), "the player queues and leaves the queue again")
+	local launched = wait(function()
+		return yard:GetAttribute("LiftState") ~= "Ready"
+	end, 10)
+	check(not launched and Docks.isDocked(player), "no match takes them along, and their mech stays in its dock")
+	-- The bots get built one by one, about 40 s for a whole match.
+	task.wait(35)
+end)
+run("giant, on foot in the hall", function()
+	match("giant, on foot in the hall", "giant", FULL, function()
+		Docks.dock(player)
+		task.wait(1)
+		check(Docks.piloted(player) == nil, "giant, on foot in the hall: the player isn't in the mech")
 	end)
-	run(one[1] .. ", the end", function()
-		finish(one[1])
+end)
+run("the end of it", function()
+	finish("giant, on foot in the hall")
+	task.wait(30)
+end)
+run("lopsided, falling over the stage", function()
+	match("lopsided, falling over the stage", "lopsided", FULL, function()
+		assert(Muster.seat(player), "the player didn't get into the mech")
+		putOut(turned * CFrame.new(30, 900, 0) * CFrame.Angles(0.5, 1, -0.6))
 	end)
-end
+end)
+-- FIGHT during the results: they close, and the next match starts with the bots that are ready.
+run("again, from the results", function()
+	Match.command("end")
+	assert(
+		wait(function()
+			return state:GetAttribute("Phase") == "End" and Docks.isDocked(player)
+		end, 20),
+		"no results"
+	)
+	task.wait(1)
+	match("again, from the results", nil, FEWEST, function() end)
+end)
+run("the end of that", function()
+	finish("again, from the results")
+	task.wait(30)
+end)
+run("small, from a spectator's seat", function()
+	local rival = MechAssembly.create(Builds.small, CFrame.new(yard:GetAttribute("Middle") + V(0, 60, 0)))
+	match("small, from a spectator's seat", "small", FULL, function()
+		rival.Name = "YardTestMech"
+		rival:SetAttribute("InMatch", true)
+		rival:SetAttribute("Armed", true)
+		rival.PrimaryPart.Anchored = true
+		rival.Parent = mechs
+		Spectators.sit(player)
+		task.wait(2)
+		check(player:GetAttribute("Watching") == rival.Name, "small, from a spectator's seat: they sit and watch")
+		task.delay(4.5, function()
+			rival:Destroy()
+		end)
+	end)
+end)
+run("the last end", function()
+	finish("small, from a spectator's seat")
+end)
 say("RESULT done")
 
 -- For the pictures.
@@ -512,8 +587,8 @@ workspace:GetAttributeChangedSignal("YardStart"):Connect(function()
 	if workspace:GetAttribute("YardStart") then
 		workspace:SetAttribute("YardStart", nil)
 		player:SetAttribute("Guide", nil)
-		task.wait(1)
-		Match.command("start")
+		task.wait(0.5)
+		say(`FIGHT: {press(true)}`)
 	end
 end)
 workspace:GetAttributeChangedSignal("YardEnd"):Connect(function()

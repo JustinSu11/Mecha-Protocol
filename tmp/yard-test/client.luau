@@ -95,6 +95,8 @@ ask.OnClientInvoke = function(what, value)
 			task.wait(0.1)
 		end
 		return lines
+	elseif what == "fight" then
+		return ReplicatedStorage:WaitForChild("Fight"):InvokeServer(value)
 	elseif what == "jump" then
 		local mech = own()
 		if mech and mech.PrimaryPart then
