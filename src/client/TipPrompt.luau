@@ -37,7 +37,7 @@ local function place(screen: Vector2, size: Vector2, isSmall: boolean, row: Box?
 	end
 	local taken = if lines and lines.bottom > y then lines.right else 0
 	local moved = row.left - GAP - size.X / 2
-	if moved - size.X / 2 >= taken + GAP then
+	if moved - size.X / 2 >= taken then
 		return moved, y
 	end
 	return x, row.bottom + GAP

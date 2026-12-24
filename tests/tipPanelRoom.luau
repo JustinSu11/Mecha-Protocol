@@ -150,6 +150,10 @@ local plain = show(750, 381, nil, nil)
 assert(math.abs(plain.x + plain.w / 2 - 375) < 1, "it isn't in the middle without a row")
 
 local LINES = { x = 8, y = 8, w = 180, h = 90 }
+-- In the same playtest the lines ended at 212, just left of the room the panel needs.
+local tight = show(750, 381, { x = 387, y = 62, w = 156, h = 63 }, { x = 62, y = 72, w = 150, h = 84 })
+assert(tight.y == plain.y and tight.x >= 212, "it goes below the row though there is room at the left")
+
 local PLACES: { { name: string, w: number, h: number, row: Box } } = {
 	{ name = "iPhone 17 Pro, four kinds", w = 750, h = 381, row = { x = 387, y = 62, w = 312, h = 63 } },
 	{ name = "iPhone 17 Pro, two kinds", w = 750, h = 381, row = { x = 543, y = 62, w = 156, h = 63 } },
