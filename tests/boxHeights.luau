@@ -202,5 +202,9 @@ for _, file in fs.readDir("src/client") do
 			assert(not string.find(code, `%f[%w_]{name}%.AutomaticSize =`), `{file}: {name} needs Ui.hug instead`)
 		end
 	end
+	-- A list scrolls in real pixels: in Studio at a TV's size, 100 of CanvasPosition moved it by 100 of them.
+	for line in string.gmatch(code, "CanvasPosition = [^\n]*") do
+		assert(not string.find(line, "/ TvScale", 1, true), `{file} scrolls too little on a TV: {line}`)
+	end
 end
 print("ok: boxes are as big as what is in them on every screen")

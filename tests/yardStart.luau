@@ -754,6 +754,8 @@ standsOn(far, w.lifts[2].platform, "A mech from the yard")
 w = world(2)
 local gone, stays = w.drive(1, OUT), w.drive(2, Vector3.new(0, 0, -3000))
 w.bots = { newMech(Vector3.new(100, 100, 100), Vector3.zero) }
+w.queue(1)
+w.queue(2)
 w.tick()
 w.launch()
 gone.Parent = nil
