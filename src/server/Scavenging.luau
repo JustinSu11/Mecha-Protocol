@@ -82,9 +82,11 @@ local function update(mech: Model, purse: Purse, seconds: number)
 	end
 	local since = purse.repairingSince
 	if since then
-		-- Moving or taking damage interrupts a repair. What was restored stays.
+		-- Moving or taking damage interrupts a repair, and none works outside the closing circle. What was restored stays.
 		local moving = flat(root.AssemblyLinearVelocity) > STILL
-		local spent = if moving or MechHealth.hitSince(mech, since)
+		local spent = if moving
+				or mech:GetAttribute("Outside") == true
+				or MechHealth.hitSince(mech, since)
 			then 0
 			else MechHealth.repair(mech, seconds, purse.scrap)
 		purse.scrap -= spent

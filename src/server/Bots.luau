@@ -9,6 +9,7 @@ local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local PunchReach = require(ReplicatedStorage.Shared.PunchReach)
 local WeaponPick = require(ReplicatedStorage.Shared.WeaponPick)
+local ArenaStorm = require(script.Parent.ArenaStorm)
 local BotBrain = require(script.Parent.BotBrain)
 local Detour = require(script.Parent.Detour)
 local Fire = require(script.Parent.Remotes.Fire)
@@ -52,6 +53,8 @@ type Bot = {
 	noLootUntil: number,
 	-- Whether it stands its ground and only turns and shoots.
 	stays: boolean,
+	-- Whether it is on its way back into the closing circle.
+	returns: boolean,
 }
 
 -- Seconds between decisions, the same as a player holding the trigger.
@@ -208,13 +211,17 @@ local function think(mech: Model, bot: Bot, now: number)
 		bot.target, bot.seenAt = target, nil
 	end
 	local body = target and target.PrimaryPart
-	local sees = target ~= nil and body ~= nil and canSee(mech, position, target, body.Position)
+	-- Outside the closing circle it walks back first, and only then fights on.
+	local back = if bot.stays then nil else ArenaStorm.way(mech, bot.returns)
+	bot.returns = back ~= nil
+	local sees = not back and target ~= nil and body ~= nil and canSee(mech, position, target, body.Position)
 	bot.seenAt = if sees then bot.seenAt or now else nil
-	local goal = if body then body.Position else nil
-	if not sees and not bot.stays and now >= bot.noLootUntil then
-		goal = Scavenging.nearest(position, LOOT_REACH) or goal
+	local goal = back or if body then body.Position else nil
+	if not back and not sees and not bot.stays and now >= bot.noLootUntil then
+		local pile = Scavenging.nearest(position, LOOT_REACH)
+		goal = if pile and ArenaStorm.holds(pile) then pile else goal
 	end
-	local isResting = rest(mech, bot, root, sees, now)
+	local isResting = not back and rest(mech, bot, root, sees, now)
 	if not goal or isResting then
 		bot.direction, bot.facing = Vector3.zero, nil
 		bot.movedFrom, bot.movedAt = position, now
@@ -306,6 +313,7 @@ function Bots.add(mech: Model, skill: BotBrain.Skill, targets: () -> { Model }, 
 		failed = nil,
 		noLootUntil = 0,
 		stays = stays == true,
+		returns = false,
 	}
 	mech.Destroying:Once(function()
 		bots[mech] = nil

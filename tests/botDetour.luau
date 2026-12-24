@@ -114,6 +114,13 @@ local services: { [string]: any } = {
 local siblings: { [string]: any } = {
 	BotBrain = require("../src/server/BotBrain"),
 	Remotes = { Fire = {} },
+	-- No circle closes here.
+	ArenaStorm = {
+		way = none,
+		holds = function()
+			return true
+		end,
+	},
 	MechHealth = {
 		hitSince = none,
 		condition = function()
