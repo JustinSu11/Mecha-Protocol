@@ -1,0 +1,88 @@
+--!strict
+-- The skies of the arena, one a match. All of them are bright daylight: Justin said on 2026-12-24 that a dark sky
+-- doesn't feel good to play on, and that the game should be lit like a casino floor. The values are Claude's choice,
+-- tuned in Studio at the highest graphics quality until the pictures were as bright as Robocraft's.
+local Skies = {}
+
+export type Sky = {
+	-- The time of day in hours, which places the sun.
+	clock: number,
+	sun: number,
+	-- What lights the shade: under a roof, and in the open.
+	ambient: Color3,
+	outdoors: Color3,
+	wind: Vector3,
+	clouds: { cover: number, density: number, color: Color3 },
+	air: { density: number, haze: number, glare: number, color: Color3, decay: Color3 },
+	grade: { contrast: number, saturation: number, tint: Color3 },
+}
+
+-- The same for every sky, because the hangar's light builds on them. In stops: 1 doubles the light.
+Skies.EXPOSURE = 0.5
+-- How much the light of the sky itself fills the shade and shows on metal, from 0 to 1. More of it on metal, or bluer air,
+-- makes black paint look navy.
+Skies.DIFFUSE = 0.6
+Skies.SPECULAR = 0.4
+
+Skies.list = {
+	Clear = {
+		clock = 13.6,
+		sun = 3.6,
+		ambient = Color3.fromRGB(200, 194, 188),
+		outdoors = Color3.fromRGB(222, 216, 210),
+		wind = Vector3.new(4, 0, 1),
+		clouds = { cover = 0.3, density = 0.3, color = Color3.fromRGB(255, 255, 255) },
+		air = {
+			density = 0.16,
+			haze = 0.5,
+			glare = 0,
+			color = Color3.fromRGB(242, 228, 210),
+			decay = Color3.fromRGB(200, 184, 170),
+		},
+		grade = { contrast = -0.05, saturation = 0.16, tint = Color3.fromRGB(255, 250, 248) },
+	},
+	Cloudy = {
+		clock = 11,
+		sun = 3.3,
+		ambient = Color3.fromRGB(235, 220, 205),
+		outdoors = Color3.fromRGB(250, 236, 222),
+		wind = Vector3.new(21, 0, 5),
+		clouds = { cover = 0.62, density = 0.45, color = Color3.fromRGB(246, 246, 250) },
+		air = {
+			density = 0.16,
+			haze = 0.5,
+			glare = 0,
+			color = Color3.fromRGB(242, 228, 210),
+			decay = Color3.fromRGB(200, 184, 170),
+		},
+		grade = { contrast = -0.05, saturation = 0.14, tint = Color3.fromRGB(255, 251, 250) },
+	},
+	GoldenMorning = {
+		clock = 8.8,
+		sun = 3.7,
+		ambient = Color3.fromRGB(188, 176, 168),
+		outdoors = Color3.fromRGB(210, 196, 186),
+		wind = Vector3.new(8, 0, 3),
+		clouds = { cover = 0.5, density = 0.4, color = Color3.fromRGB(255, 232, 200) },
+		air = {
+			density = 0.22,
+			haze = 1.5,
+			glare = 0.25,
+			color = Color3.fromRGB(255, 212, 160),
+			decay = Color3.fromRGB(244, 180, 118),
+		},
+		grade = { contrast = 0.06, saturation = 0.18, tint = Color3.fromRGB(255, 244, 230) },
+	},
+} :: { [string]: Sky }
+
+-- Their names in a fixed order.
+function Skies.names(): { string }
+	local names = {}
+	for name in Skies.list do
+		table.insert(names, name)
+	end
+	table.sort(names)
+	return names
+end
+
+return Skies

@@ -104,6 +104,21 @@ This splits well between subagents: one sound each, and you listen to all of the
 
 **How we know it works:** Justin hears single shots without their names and can say which weapon it is. Then he picks a version of each.
 
+### D12240631. Judge the three bright skies
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-24 06:31 UTC, by Claude
+- **Updated:** 2026-12-24 06:31 UTC
+- **Reply:** none yet
+
+Justin said on 2026-12-24: "Maybe remove dark sky because it doesnt feel good to play on. The game needs to be bright like how casinos keep their areas lit". So the night, the toxic pall and the rust sunset leave the game, and three bright skies take their place. The rules are under **Skies** in [The arena](DESIGN.md#the-arena). The values moved out of the map into `src/shared/Skies.luau`, so a script sync brings them and the map needs no edit.
+
+- **Please judge the look** after this lands in a synced version: Clear, Cloudy and GoldenMorning from cockpit height, and the hangar on each. Do the heaps still look heavy, and does a painted mech still stand out?
+- **Leave `ServerStorage.ScrapyardKit.Skies` in the place.** Nothing reads it any more, but an older version needs it if we ever go back to one.
+
+**How we know it works:** you say yes, or name the sky and what should change in it.
+
 ### D12230045. The dance car of the Getaway: judge the model
 
 - **Owner:** Danny's agent
