@@ -95,7 +95,7 @@ local function watch(character: Model)
 end
 
 -- Call once the camera is back at the player after piloting. It still looks where it did around the mech, which can leave
--- it against the rig's seat.
+-- it against the rig's seat, or in front of a new clone.
 function StartViewClient.clear()
 	RunService.RenderStepped:Wait()
 	local character = Players.LocalPlayer.Character
