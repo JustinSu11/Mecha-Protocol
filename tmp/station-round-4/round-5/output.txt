@@ -1,0 +1,19 @@
+Pilot rig check, round 5. Code e9902489, local copy, 2026-12-24. Heights in studs.
+Only change in the copy: BotPilots.seat also writes down the values it reads, as attributes. The bots came from the admin panel's
+bot setting (3 squads), so the game seated them itself.
+station.luau: 32 docks, 0 errors.
+
+Player (HipHeight 2.108, root 2.100), 120 frames each. Lowest corner of the feet against the plate's top:
+  Dock06 plugged in  root 3.158 over the plate, feet -0.239 to -0.219 (round 4: root 3.000, feet -0.377 to -0.400)
+  Dock06 after X     root 3.158, feet -0.065 to -0.047
+  Dock01 plugged in  root 3.158, feet +0.058 to +0.070 (round 4: root 3.000, feet -0.089)
+  Dock01 after X     root 3.158, feet -0.062 to -0.047
+The feet are tilted while plugged in, so the lowest corner of the box is not the visible sole.
+
+Bots' pilots, read on the server. HipHeight and root as BotPilots.seat read them before the body was in Workspace, then afterwards:
+  Dock05  2.192 / 2.000, then 2.192 / 2.000, root 3.192 over the base, feet 0.000
+  Dock26  2.192 / 2.000, then 2.192 / 2.000, root 3.192 over the base, feet 0.000
+  Dock08  2.192 / 2.000, then 2.192 / 2.000, root 3.192 over the base, feet 0.000
+  Dock05 on the client, 120 frames: the same, feet 0.000
+This copy has no ServerStorage.PilotLooks, so these are the plain bodies. Pilots from PilotLooks were not tested.
+Console: no red line from the project's scripts. The local copy can't reach the data stores, which is expected.
