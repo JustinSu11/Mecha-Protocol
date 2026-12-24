@@ -125,7 +125,8 @@ local Bots = luau.load(fs.readFile("src/server/Bots.luau"), {
 })()
 
 local function newMech(ids: { string }, at): any
-	local attributes: { [string]: any } = {}
+	-- The game gives every mech its speed when it builds it.
+	local attributes: { [string]: any } = { Speed = 100 }
 	local root = {
 		Position = at,
 		CFrame = CFrame.new(at),
