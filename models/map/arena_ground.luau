@@ -50,8 +50,9 @@ local STUDS = { Rock = 190, Slate = 150, Basalt = 168, Sand = 120, Ground = 100,
 local DIRT = { 138594951876413, 116356885889742, 77770858762318 }
 -- Rock lies in layers that wave a little: from the bottom up, how thick each is in studs.
 local LAYERS = { { 110, ROCK }, { 36, DARK }, { 84, ROCK }, { 32, LIGHT }, { 60, ROCK }, { 20, DARK } }
--- Under this many cells of sand comes rock, or a cliff shows a stripe of sand all the way down.
-local SKIN = 3
+-- Under this many cells of sand comes rock, or a cliff shows a stripe of sand all the way down. From far away Roblox draws the
+-- ground from larger cells, and with only 3 of them the pale rock underneath showed as spots on the roads.
+local SKIN = 8
 -- Roblox draws the ground this many studs over the cells that are filled (measured in Studio on 2026-12-24).
 local OVER = 2
 

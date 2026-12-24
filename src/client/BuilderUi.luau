@@ -1134,7 +1134,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		root,
 		function()
 			local layout = shownLayout
-			return layout ~= nil and layout.look == false and not layout.compact
+			return layout ~= nil and layout.look == false
 		end,
 		calls.build,
 		function()

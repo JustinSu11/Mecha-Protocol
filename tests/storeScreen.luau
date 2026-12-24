@@ -1,0 +1,242 @@
+--!strict
+-- Runs the real Parts tab of the shop with a server that answers late. A part's page shows that part's own count, also
+-- when the player went on to another part before the answer arrived.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+
+-- A stand-in for anything on the screen. It takes every property and remembers who listens to a press.
+local function thing(): any
+	local made: any = { AbsolutePosition = { X = 0, Y = 0 }, AbsoluteSize = { X = 1000, Y = 800 } }
+	made.AbsoluteCanvasSize, made.CanvasPosition = { X = 0, Y = 0 }, { X = 0, Y = 0 }
+	made.Activated = {
+		Connect = function(_, run)
+			made.press = run
+		end,
+	}
+	made.GetAttributeChangedSignal = function()
+		return { Connect = function() end }
+	end
+	made.GetPropertyChangedSignal = made.GetAttributeChangedSignal
+	return made
+end
+local color = {
+	ToHex = function()
+		return "ffffff"
+	end,
+}
+
+local buttons: { any } = {}
+local cards: { any } = {}
+local info = thing()
+local back: () -> () = function() end
+local revealed: { { string } } = {}
+local later: { () -> () } = {}
+-- Each question the server hasn't answered yet.
+local asked: { { action: string, id: string, run: thread } } = {}
+
+local Ui = {
+	colors = setmetatable({}, {
+		__index = function()
+			return color
+		end,
+	}),
+	gradeColor = function()
+		return color
+	end,
+	stand = function()
+		return { view = thing(), paint = function() end, turn = function() end }
+	end,
+	card = function()
+		return info, thing()
+	end,
+	stat = function()
+		return { frame = thing(), name = thing(), value = thing(), bar = { set = function() end } }
+	end,
+	button = function()
+		local button = thing()
+		table.insert(buttons, button)
+		return button
+	end,
+	item = function()
+		local card = { button = thing(), view = thing(), name = thing(), detail = thing() }
+		table.insert(cards, card)
+		return card
+	end,
+	grid = thing,
+	cards = thing,
+	list = thing,
+	flat = function() end,
+	tint = function() end,
+	tintBuy = function() end,
+	grade = function() end,
+	setPrice = function() end,
+	scrap = function()
+		return 0
+	end,
+}
+local nothing = function() end
+local stubs: { [string]: any } = {
+	ShopUi = Ui,
+	HangarMenu = {
+		create = function()
+			return {
+				panel = thing(),
+				side = thing(),
+				toggle = thing(),
+				close = thing(),
+				show = nothing,
+				hide = nothing,
+				split = nothing,
+				update = nothing,
+				isShown = function()
+					return true
+				end,
+			}
+		end,
+		addTab = nothing,
+		open = nothing,
+	},
+	Pad = {
+		onBack = function(_, run)
+			back = run
+		end,
+	},
+	PartPreview = { part = nothing, clear = nothing },
+	RevealScreen = {
+		show = function(parts: { string })
+			table.insert(revealed, parts)
+		end,
+	},
+	RobuxPrices = { get = function() end },
+	UiSounds = { play = nothing },
+	TvScale = {
+		size = function()
+			return { X = 1000, Y = 800 }
+		end,
+		now = function()
+			return 1
+		end,
+	},
+}
+local trade = {
+	IsA = function()
+		return true
+	end,
+	InvokeServer = function(_, action: string, id: string)
+		table.insert(asked, { action = action, id = id, run = coroutine.running() })
+		return coroutine.yield()
+	end,
+}
+local player = thing()
+player.GetAttribute = function() end
+local function named()
+	return {
+		WaitForChild = function(_, name: string)
+			return name
+		end,
+	}
+end
+local services: { [string]: any } = {
+	Players = { LocalPlayer = player },
+	ReplicatedStorage = {
+		WaitForChild = function(_, name: string)
+			return if name == "Shared" then named() else trade
+		end,
+	},
+	GuiService = {},
+	RunService = { PreRender = { Connect = nothing } },
+}
+local screen = luau.load(fs.readFile("src/client/StoreScreen.luau"), {
+	environment = {
+		game = {
+			GetService = function(_, name: string)
+				return services[name]
+			end,
+		},
+		script = { Parent = named() },
+		require = function(name: string): any
+			return stubs[name] or (require :: any)(`../src/shared/{name}`)
+		end,
+		task = {
+			wait = function()
+				coroutine.yield()
+			end,
+			delay = function(_, run)
+				table.insert(later, run)
+			end,
+		},
+		Instance = { new = thing },
+		UDim2 = { new = thing, fromOffset = thing },
+		Vector2 = { zero = { X = 0, Y = 0 } },
+		Enum = setmetatable({}, {
+			__index = function()
+				return setmetatable({}, {
+					__index = function()
+						return {}
+					end,
+				})
+			end,
+		}),
+		workspace = thing(),
+	},
+})()
+
+-- Runs something a player does, in a thread of its own as Roblox does.
+local function does(run: (...any) -> ...any)
+	assert(coroutine.resume(coroutine.create(run)))
+end
+local drawing = coroutine.create(screen.start)
+assert(coroutine.resume(drawing))
+assert(#cards > 1, "No cards to pick from")
+
+-- The server's answer arrives, and then the screen draws itself again, as it does every moment.
+local function answer(worked: boolean, have: number, spare: number)
+	local question = assert(table.remove(asked, 1), "Nothing was asked")
+	assert(coroutine.resume(question.run, worked, have, spare))
+	assert(coroutine.resume(drawing))
+end
+local function sellButton(): any
+	for _, button in buttons do
+		if button.Visible and button.Text and string.find(button.Text, "SELL A SPARE") then
+			return button
+		end
+	end
+	return nil
+end
+
+-- Part A, BACK before the answer, then part B. A's answer arrives on B's page.
+does(cards[1].button.press)
+local first = asked[1].id
+does(back)
+does(cards[2].button.press)
+answer(true, 7, 3)
+assert(string.find(info.Text, "You have 0", 1, true), "Part B shows part A's count")
+assert(not sellButton(), "Part B offers to sell part A's spare")
+assert(#asked == 1 and asked[1].id ~= first and asked[1].action == "look", "Part B's count was never asked for")
+answer(true, 2, 1)
+assert(string.find(info.Text, "You have 2</b> (1 spare)", 1, true), "Part B's own count never showed")
+assert(sellButton(), "Part B's spare can't be sold")
+
+-- A look the server refuses, because two came too close together, says nothing about Scrap and is asked again.
+does(back)
+does(cards[1].button.press)
+answer(false, 0, 0)
+assert(not string.find(info.Text, "didn't work"), "Only looking at a part showed an error")
+assert(#later == 1, "A refused look was never asked again")
+does(later[1])
+answer(true, 5, 0)
+assert(string.find(info.Text, "You have 5", 1, true))
+
+-- A part bought just before going back is still shown, and its count stays off the next page.
+does(back)
+does(cards[1].button.press)
+answer(true, 0, 0)
+local buy = buttons[1]
+does(buy.press)
+assert(#asked == 1 and asked[1].action == "buy", "The BUY button asked nothing")
+does(back)
+does(cards[2].button.press)
+answer(true, 1, 0)
+assert(#revealed == 1 and revealed[1][1] == first, "The bought part was never shown")
+assert(string.find(info.Text, "You have 0", 1, true) and not string.find(info.Text, "Bought"), "B shows A's purchase")
+print("ok: each part's page shows its own count, also with late answers")
