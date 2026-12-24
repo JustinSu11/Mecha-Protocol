@@ -17,9 +17,11 @@ local RING = 32
 local Entrances = luau.load(fs.readFile("models/map/entrances.luau"))()
 local ClearSpot = fs.readFile("src/server/ClearSpot.luau")
 
-local between = CFrame.Angles(0, math.rad((SLOT - 0.5) * 360 / RING), 0)
+-- The way in runs beside the line between the two bays, towards the next one, clear of the lift of the first.
+local ASIDE = 20
+local between = CFrame.Angles(0, math.rad((SLOT - 0.5) * 360 / RING), 0) * CFrame.new(ASIDE, 0, 0)
 local zone, stop
-local solids = {}
+local solids, ofDocks = {}, {}
 -- Each side of the way in belongs to another bay.
 for slot, side in { [SLOT] = "Right", [SLOT + 1] = "Left" } do
 	local _, ring, dock = GiantBayKit.build(slot, side)
@@ -29,6 +31,11 @@ for slot, side in { [SLOT] = "Right", [SLOT + 1] = "Left" } do
 		if not (solid.part.Name == "EndWall") and not (isPractice and slot ~= SLOT) then
 			solid.isPractice = isPractice
 			table.insert(solids, solid)
+		end
+	end
+	for _, solid in GiantBayKit.solids(between, ring, dock, false) do
+		if solid.part:IsDescendantOf(dock) then
+			table.insert(ofDocks, solid)
 		end
 	end
 	if slot == SLOT then
@@ -48,6 +55,12 @@ for _, solid in solids do
 		or solid.high.Z <= LANE
 		or solid.low.Z >= far.low.Z + 100
 	assert(isClear, `The biggest mech hits {solid.name} on its way into practice, {solid.low} to {solid.high}`)
+end
+
+-- It goes through the pieces of a dock, but that looks wrong, so none of them stands in its way either.
+for _, solid in ofDocks do
+	local isClear = solid.high.Y <= 1 or solid.high.X <= -half or solid.low.X >= half
+	assert(isClear, `The biggest mech walks through {solid.name} on its way into practice, {solid.low} to {solid.high}`)
 end
 
 -- There is ground under it from the lane to the far wall, and it is level.

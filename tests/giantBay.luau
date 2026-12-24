@@ -5,6 +5,7 @@
 local roblox = require("@lune/roblox")
 local GiantBayKit = require("../.lune/giantBayKit")
 local DockPlan = require("../src/shared/DockPlan")
+local DomeShape = require("../src/server/DomeShape")
 local Vector3 = roblox.Vector3
 
 local MECH = 330
@@ -56,6 +57,31 @@ for _, slot in { 1, 22 } do
 			assert(isGround, `A hole in the floor of bay {slot} at {x}, {z}`)
 		end
 	end
+
+	-- Nothing gets out of the arena above or beside the window of the airlock, up to the top of the wall.
+	local front = GiantBayKit.solids(turn, ring, dock, true)
+	table.insert(front, GiantBayKit.boxOf(turn, lock.Forcefield))
+	for x = -310, 310, 20 do
+		for y = 3, 439, 4 do
+			local isShut = false
+			for _, solid in front do
+				isShut = isShut
+					or (
+						solid.low.Z < ARENA + 20
+						and solid.low.X <= x
+						and solid.high.X >= x
+						and solid.low.Y <= y
+						and solid.high.Y >= y
+					)
+			end
+			assert(isShut, `The arena's side of bay {slot} is open at {x}, {y} studs up`)
+		end
+	end
+	-- The dome starts inside that wall, over the opening, or the biggest mech stands in it on the platform.
+	for _, corner in DomeShape.corners(ARENA + 22) do
+		assert(corner.y > 350 + 40, "The dome hangs in the airlock")
+	end
+	assert(DomeShape.corners(ARENA + 22)[1].y < 440, "There is a gap between the wall and the dome")
 
 	-- The dock stands where the mech does, and the door closes the whole doorway once every leaf is down.
 	local spot = turn:Inverse() * dock.MechSpot.CFrame.Position
