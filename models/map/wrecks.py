@@ -80,6 +80,7 @@ class Wreck:
         self.spots = []
         self.base, self.span = base, span
         self.trim = 1.0  # makes the cut edges of a scaled piece smaller
+        self.quiet = 0  # how many faces still can't have letters
         self.coarse = 1.0  # makes the plates of armor() larger, so there are fewer
 
     def _mesh(self, paint, cut):
@@ -95,6 +96,10 @@ class Wreck:
             return (column + 0.012) / 4, (3 - row + b) / 4, (column + c) / 4, (3 - row + b + 0.46) / 4
         whole = min(wide, tall) >= WHOLE * self.span and max(wide, tall) / min(wide, tall) <= LONG and kind != "skin"
         name = self.random.choice(names) if whole or kind == "front" else names[0]
+        self.quiet = max(self.quiet - 1, 0)
+        again = name == "code" and self.quiet > 0  # the same letters twice, side by side, look like a mistake
+        if name == "code":
+            name, self.quiet = "split" if again else name, 24
         column, row = CELLS[name]
         a, b, c, d = 0.012, 0.012, 0.988, 0.988
         if kind == "skin":  # plates around a middle: each takes another corner of the cell, or their rust makes a flower
@@ -104,7 +109,7 @@ class Wreck:
             w, h = min(wide / self.span, 0.9), min(tall / self.span, 0.9)
             a, b = self.random.uniform(0.05, 0.95 - w), self.random.uniform(0.05, 0.95 - h)
             c, d = a + w, b + h
-        if name in MIRRORED and self.random.random() < 0.5:
+        if name in MIRRORED and not again and self.random.random() < 0.5:
             a, c = c, a
         return (column + a) / 4, (3 - row + b) / 4, (column + c) / 4, (3 - row + d) / 4
 
