@@ -1,7 +1,7 @@
 --!strict
 -- The screen over the hangar while the lifts load (docs/screens/ten): the arena's name, a tip, who goes into the match
 -- and the steps of getting there. It also covers a move to another server and back, where a copy of it is what Roblox
--- shows (src/first puts that up on the other side). It covers everything, Roblox's top bar too, and can't stay: see
+-- shows (Arrival puts that up on the other side). It covers everything, Roblox's top bar too, and can't stay: see
 -- Loading.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")

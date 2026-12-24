@@ -7,7 +7,7 @@ local Loading = {}
 -- from the moment it starts until the screen has gone. Nobody may be stuck behind it.
 Loading.MOST = 15
 Loading.MOVE_MOST = 90
--- The name of the copy of the screen that travels along with a move. src/first looks for the same one.
+-- The name of the copy of the screen that travels along with a move. Arrival looks for the same one.
 Loading.SCREEN = "MoveScreen"
 -- The big words on the way back.
 Loading.HOME = "Back to the hangar"
