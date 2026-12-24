@@ -1,0 +1,303 @@
+===== ROUND 5 (de3c30fe): setup in Edit
+SETUP ROUND FIVE 15 s (bay and dock lines left out)
+flat arena, 3200 studs to its edge, 32 lifts of 360 by 360, 352 deep
+no upload yet: LiftPlatform.Trim
+without the look, 53 pieces aren't uploaded
+Yard: 543 parts
+Outer ground: 40 parts
+ok: the pivot of SoloYard moved 0 studs
+LiftDepth 352, HangarMiddle 0, 0, 0
+done in 16 s
+
+===== ROUND 5, SERVER: automatic test until 17:43:25, then by hand. Times are UTC. The FAIL lines come from resetting YardMech by hand
+SERVER LOG ROUND FIVE FINAL
+17:39:07 WARN The archive can't reach its data stores: You must publish this place to the web to access DataStore.
+17:39:07 WARN Clans can't reach their data stores: You must publish this place to the web to access DataStore.
+17:39:07 YARDTEST SLOW server step of 752 ms, lifts "Ready"
+17:39:08 WARN Studio tester kit: every part, crate and color. It is never saved. Set Workspace TesterKit to false to stop
+17:39:08 YARDTEST SLOW server step of 165 ms, lifts "Ready"
+17:39:08 WARN Couldn't look up <player>'s weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+17:39:08 YARDTEST PASS the player has a dock after 0.5 s
+17:39:10 YARDTEST SLOW server step of 1310 ms, lifts "Ready"
+17:39:10 YARDTEST SLOW server step of 336 ms, lifts "Ready"
+17:39:11 YARDTEST SLOW server step of 1221 ms, lifts "Ready"
+17:39:11 WARN ContentId: rbxassetid://139075292832531 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+17:39:11 WARN ContentId: rbxassetid://100486839126555 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+17:39:11 WARN ContentId: rbxassetid://93628933324185 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+17:39:11 WARN ContentId: rbxassetid://131402405520618 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+17:39:11 WARN ContentId: rbxassetid://76566575554849 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+17:39:11 WARN ContentId: rbxassetid://119946395987867 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+17:39:11 WARN ContentId: rbxassetid://124147885145102 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+17:39:11 WARN ContentId: rbxassetid://98062665205018 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+17:39:11 WARN ContentId: rbxassetid://115134932731396 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+17:39:11 WARN ContentId: rbxassetid://79215389122954 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+17:39:11 WARN ContentId: rbxassetid://118525144999552 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+17:39:11 WARN ContentId: rbxassetid://75355545018276 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+17:39:11 WARN ContentId: rbxassetid://88757158912102 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+17:39:11 WARN ContentId: rbxassetid://79668707617903 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+17:39:11 WARN ContentId: rbxassetid://106170659087943 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+17:39:11 WARN ContentId: rbxassetid://81263855969006 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+17:39:11 YARDTEST SLOW server step of 242 ms, lifts "Ready"
+17:39:15 YARDTEST the player's dock is Dock01
+17:39:15 YARDTEST PASS 8 of 8 practice targets stand in the yard
+17:39:15 YARDTEST PASS no bots in the hangar (0: )
+17:39:15 YARDTEST PASS the match knows that this map has a yard
+17:39:16 YARDTEST PASS from the floor in 0 s
+17:39:18 YARDTEST SLOW server step of 131 ms, lifts "Ready"
+17:39:18 YARDTEST SLOW server step of 139 ms, lifts "Ready"
+17:39:18 YARDTEST SLOW server step of 120 ms, lifts "Ready"
+17:39:19 YARDTEST SLOW server step of 136 ms, lifts "Ready"
+17:39:20 YARDTEST the spectator sits 1997 studs from their dock
+17:39:21 YARDTEST PASS from a spectator's seat in 0.6 s (seated first: true)
+17:39:25 YARDTEST PASS the player queues and leaves the queue again
+17:39:35 YARDTEST PASS no match takes them along, and their mech stays in its dock
+17:40:12 YARDTEST PASS giant, on foot in the hall: the player isn't in the mech
+17:40:13 YARDTEST PASS giant, on foot in the hall: FIGHT queues the player (no problem)
+17:40:18 YARDTEST PASS giant, on foot in the hall: the match starts 5.5 s after FIGHT
+17:40:18 YARDTEST PASS giant, on foot in the hall: the player is in their mech and in the match
+17:40:19 YARDTEST PASS giant, on foot in the hall: the mech moved 0 studs before the loading screen covers it
+17:40:23 YARDTEST PASS giant, on foot in the hall: the loading screen stays 4.8 s
+17:40:23 YARDTEST PASS giant, on foot in the hall: the countdown shows 5 s on the way up
+17:40:23 YARDTEST PASS giant, on foot in the hall, when the screen goes away: 16 mechs, 0 without a lift, feet at most 2 studs off (<player>, hover gap 0), leaning 0 degrees, 0 studs over the edge
+17:40:27 YARDTEST PASS giant, on foot in the hall: up after 4 s
+17:40:28 YARDTEST PASS giant, on foot in the hall, when the lift is up: 16 mechs, 0 without a lift, feet at most 1 studs off (Mad Piston, hover gap 0), leaning 0 degrees, 0 studs over the edge
+17:40:28 YARDTEST PASS giant, on foot in the hall: nobody is queued for the match after it
+17:40:28 YARDTEST PASS giant, on foot in the hall: 16 mechs in the match, bots included, 16 are needed
+17:40:28 YARDTEST giant, on foot in the hall, the player's side at "Loading" (5.7 s): camera 491 studs from the mech, under it Floor 51 studs down, 0 lifts are loaded, the arena's edge not
+17:40:28 YARDTEST giant, on foot in the hall, PASS the loading screen hides the jump to the arena
+17:40:28 YARDTEST giant, on foot in the hall, the player's side sees the mech jump 1 s after the start of "Loading"
+17:40:28 YARDTEST giant, on foot in the hall, the player's side at "Launching" (10.4 s): camera 712 studs from the mech, under it Platform 52 studs down, 16 lifts are loaded, the arena's edge not
+17:40:28 YARDTEST giant, on foot in the hall, the player's side at "Raised" (14.9 s): camera 832 studs from the mech, under it Platform 52 studs down, 16 lifts are loaded, the arena's edge too
+17:40:28 YARDTEST giant, on foot in the hall, PASS the loading screen comes 0 s after "Loading"
+17:40:28 YARDTEST giant, on foot in the hall, PASS the loading screen goes away 0 s after "Launching"
+17:40:28 YARDTEST giant, on foot in the hall, the camera is at most 832 studs from the mech on the way up
+17:40:28 YARDTEST giant, on foot in the hall, the longest frame during "Loading" takes 139 ms
+17:40:28 YARDTEST giant, on foot in the hall, the longest frame during "Launching" takes 35 ms
+17:40:28 YARDTEST giant, on foot in the hall, the longest frame during "Raised" takes 73 ms
+17:40:28 YARDTEST giant, on foot in the hall, the longest frame during "Ready" takes 68 ms
+17:40:34 YARDTEST PASS giant, on foot in the hall: 6 s into the fight the mech is at height 54
+17:40:34 YARDTEST SLOW server step of 166 ms, lifts "Raised"
+17:40:47 YARDTEST PASS giant, on foot in the hall: the mech is back in its dock (53 studs from its middle)
+17:40:47 YARDTEST PASS giant, on foot in the hall: 0 mechs are left over
+17:41:18 YARDTEST PASS lopsided, falling over the stage: FIGHT queues the player (no problem)
+17:41:24 YARDTEST PASS lopsided, falling over the stage: the match starts 5.5 s after FIGHT
+17:41:24 YARDTEST PASS lopsided, falling over the stage: the player is in their mech and in the match
+17:41:24 YARDTEST PASS lopsided, falling over the stage: the mech moved 0 studs before the loading screen covers it
+17:41:26 YARDTEST SLOW server step of 251 ms, lifts "Loading"
+17:41:26 YARDTEST SLOW server step of 134 ms, lifts "Loading"
+17:41:26 YARDTEST SLOW server step of 133 ms, lifts "Loading"
+17:41:27 YARDTEST SLOW server step of 135 ms, lifts "Loading"
+17:41:29 YARDTEST PASS lopsided, falling over the stage: the loading screen stays 5.2 s
+17:41:29 YARDTEST PASS lopsided, falling over the stage: the countdown shows 5 s on the way up
+17:41:29 YARDTEST PASS lopsided, falling over the stage, when the screen goes away: 16 mechs, 0 without a lift, feet at most 2 studs off (Sleepy Kettle, hover gap 0), leaning 0 degrees, 0 studs over the edge
+17:41:33 YARDTEST PASS lopsided, falling over the stage: up after 4 s
+17:41:34 YARDTEST SLOW server step of 127 ms, lifts "Raised"
+17:41:34 YARDTEST PASS lopsided, falling over the stage, when the lift is up: 16 mechs, 0 without a lift, feet at most 1 studs off (Bent Otter, hover gap 8), leaning 0 degrees, 0 studs over the edge
+17:41:34 YARDTEST PASS lopsided, falling over the stage: nobody is queued for the match after it
+17:41:34 YARDTEST PASS lopsided, falling over the stage: 16 mechs in the match, bots included, 16 are needed
+17:41:34 YARDTEST lopsided, falling over the stage, the player's side at "Loading" (5.6 s): camera 696 studs from the mech, under it StageGuard 51 studs down, 0 lifts are loaded, the arena's edge not
+17:41:34 YARDTEST lopsided, falling over the stage, PASS the loading screen hides the jump to the arena
+17:41:34 YARDTEST lopsided, falling over the stage, the player's side sees the mech jump 1.1 s after the start of "Loading"
+17:41:34 YARDTEST lopsided, falling over the stage, the player's side at "Launching" (10.8 s): camera 758 studs from the mech, under it Platform 52 studs down, 16 lifts are loaded, the arena's edge too
+17:41:34 YARDTEST lopsided, falling over the stage, the player's side at "Raised" (15.3 s): camera 758 studs from the mech, under it Platform 52 studs down, 16 lifts are loaded, the arena's edge too
+17:41:34 YARDTEST lopsided, falling over the stage, PASS the loading screen comes 0 s after "Loading"
+17:41:34 YARDTEST lopsided, falling over the stage, PASS the loading screen goes away 0 s after "Launching"
+17:41:34 YARDTEST lopsided, falling over the stage, the camera is at most 758 studs from the mech on the way up
+17:41:34 YARDTEST lopsided, falling over the stage, the longest frame during "Loading" takes 252 ms
+17:41:34 YARDTEST lopsided, falling over the stage, the longest frame during "Launching" takes 25 ms
+17:41:34 YARDTEST lopsided, falling over the stage, the longest frame during "Raised" takes 88 ms
+17:41:34 YARDTEST lopsided, falling over the stage, the longest frame during "Ready" takes 32 ms
+17:41:40 YARDTEST PASS lopsided, falling over the stage: 6 s into the fight the mech is at height 54
+17:41:40 WARN The leaderboard missed <player>'s score: You must publish this place to the web to access DataStore.
+17:41:41 YARDTEST PASS again, from the results: FIGHT queues the player (no problem)
+17:41:49 YARDTEST PASS again, from the results: the match starts 7.9 s after FIGHT
+17:41:49 YARDTEST PASS again, from the results: the player is in their mech and in the match
+17:41:49 YARDTEST PASS again, from the results: the mech moved 0 studs before the loading screen covers it
+17:41:51 YARDTEST SLOW server step of 148 ms, lifts "Loading"
+17:41:53 YARDTEST PASS again, from the results: the loading screen stays 4.5 s
+17:41:54 YARDTEST PASS again, from the results: the countdown shows 5 s on the way up
+17:41:54 YARDTEST PASS again, from the results, when the screen goes away: 8 mechs, 0 without a lift, feet at most 2 studs off (<player>, hover gap 0), leaning 0 degrees, 0 studs over the edge
+17:41:58 YARDTEST PASS again, from the results: up after 4 s
+17:41:58 YARDTEST PASS again, from the results, when the lift is up: 8 mechs, 0 without a lift, feet at most 1.6 studs off (<player>, hover gap 0), leaning 0 degrees, 0 studs over the edge
+17:41:58 YARDTEST PASS again, from the results: nobody is queued for the match after it
+17:41:58 YARDTEST PASS again, from the results: 8 mechs in the match, bots included, 4 are needed
+17:41:58 YARDTEST again, from the results, the player's side at "Ready" (0.7 s): camera 381 studs from the mech, under it Floor 52 studs down, 0 lifts are loaded, the arena's edge not
+17:41:58 YARDTEST again, from the results, the player's side at "Loading" (7.9 s): camera 494 studs from the mech, under it Floor 51 studs down, 0 lifts are loaded, the arena's edge not
+17:41:58 YARDTEST again, from the results, PASS the loading screen hides the jump to the arena
+17:41:58 YARDTEST again, from the results, the player's side sees the mech jump 1.1 s after the start of "Loading"
+17:41:58 YARDTEST again, from the results, the player's side at "Launching" (12.5 s): camera 437 studs from the mech, under it Platform 52 studs down, 8 lifts are loaded, the arena's edge too
+17:41:58 YARDTEST again, from the results, the player's side at "Raised" (17 s): camera 499 studs from the mech, under it Platform 52 studs down, 8 lifts are loaded, the arena's edge too
+17:41:58 YARDTEST again, from the results, PASS the loading screen comes 0 s after "Loading"
+17:41:58 YARDTEST again, from the results, PASS the loading screen goes away 0 s after "Launching"
+17:41:58 YARDTEST again, from the results, the camera is at most 499 studs from the mech on the way up
+17:41:58 YARDTEST again, from the results, the longest frame during "Raised" takes 48 ms
+17:41:58 YARDTEST again, from the results, the longest frame during "Launching" takes 22 ms
+17:41:58 YARDTEST again, from the results, the longest frame during "Loading" takes 125 ms
+17:41:58 YARDTEST again, from the results, the longest frame during "Ready" takes 46 ms
+17:42:04 YARDTEST PASS again, from the results: 6 s into the fight the mech is at height 54
+17:42:18 YARDTEST PASS again, from the results: the mech is back in its dock (225 studs from its middle)
+17:42:18 YARDTEST PASS again, from the results: 0 mechs are left over
+17:42:51 YARDTEST PASS small, from a spectator's seat: they sit and watch
+17:42:51 YARDTEST PASS small, from a spectator's seat: FIGHT queues the player (no problem)
+17:42:56 YARDTEST PASS small, from a spectator's seat: the match starts 5.4 s after FIGHT
+17:42:56 YARDTEST PASS small, from a spectator's seat: the player is in their mech and in the match
+17:42:57 YARDTEST PASS small, from a spectator's seat: the mech moved 0 studs before the loading screen covers it
+17:43:01 YARDTEST PASS small, from a spectator's seat: the loading screen stays 4.8 s
+17:43:02 YARDTEST PASS small, from a spectator's seat: the countdown shows 5 s on the way up
+17:43:02 YARDTEST PASS small, from a spectator's seat, when the screen goes away: 16 mechs, 0 without a lift, feet at most 2 studs off (<player>, hover gap 0), leaning 0 degrees, 0 studs over the edge
+17:43:06 YARDTEST PASS small, from a spectator's seat: up after 4 s
+17:43:06 YARDTEST PASS small, from a spectator's seat, when the lift is up: 16 mechs, 0 without a lift, feet at most 1 studs off (Crooked Ferret, hover gap 8), leaning 0 degrees, 0 studs over the edge
+17:43:06 YARDTEST PASS small, from a spectator's seat: nobody is queued for the match after it
+17:43:06 YARDTEST PASS small, from a spectator's seat: 16 mechs in the match, bots included, 16 are needed
+17:43:06 YARDTEST small, from a spectator's seat, the player's side at "Loading" (5.5 s): camera 248 studs from the mech, under it Floor 51 studs down, 0 lifts are loaded, the arena's edge not
+17:43:06 YARDTEST small, from a spectator's seat, PASS the loading screen hides the jump to the arena
+17:43:06 YARDTEST small, from a spectator's seat, the player's side sees the mech jump 1 s after the start of "Loading"
+17:43:06 YARDTEST small, from a spectator's seat, the player's side at "Launching" (10.3 s): camera 223 studs from the mech, under it Platform 52 studs down, 16 lifts are loaded, the arena's edge too
+17:43:06 YARDTEST small, from a spectator's seat, the player's side at "Raised" (14.8 s): camera 258 studs from the mech, under it Platform 52 studs down, 16 lifts are loaded, the arena's edge too
+17:43:06 YARDTEST small, from a spectator's seat, PASS the loading screen comes 0 s after "Loading"
+17:43:06 YARDTEST small, from a spectator's seat, PASS the loading screen goes away 0 s after "Launching"
+17:43:06 YARDTEST small, from a spectator's seat, the camera is at most 258 studs from the mech on the way up
+17:43:06 YARDTEST small, from a spectator's seat, the longest frame during "Loading" takes 105 ms
+17:43:06 YARDTEST small, from a spectator's seat, the longest frame during "Launching" takes 26 ms
+17:43:06 YARDTEST small, from a spectator's seat, the longest frame during "Raised" takes 52 ms
+17:43:06 YARDTEST small, from a spectator's seat, the longest frame during "Ready" takes 64 ms
+17:43:12 YARDTEST PASS small, from a spectator's seat: 6 s into the fight the mech is at height 54
+17:43:25 YARDTEST PASS small, from a spectator's seat: the mech is back in its dock (52 studs from its middle)
+17:43:25 YARDTEST PASS small, from a spectator's seat: 0 mechs are left over
+17:43:25 YARDTEST RESULT done
+17:43:25 YARDTEST ready for pictures
+17:43:27 YARDTEST the mech stands in its dock
+17:44:07 WARN Couldn't look up <player>'s weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+17:44:07 YARDTEST SLOW server step of 352 ms, lifts "Ready"
+17:44:17 YARDTEST SLOW server step of 211 ms, lifts "Ready"
+17:44:36 YARDTEST SLOW server step of 224 ms, lifts "Ready"
+17:44:40 YARDTEST the mech is out in the yard
+17:45:01 YARDTEST FAIL another mech stopped: ServerScriptService.YardTest:121: invalid argument #1 to 'clone' (table expected, got nil)
+ServerScriptService.YardTest:121 function give
+ServerScriptService.YardTest:591
+ServerScriptService.YardTest:94
+
+17:45:02 YARDTEST the mech is out in the yard
+17:45:20 YARDTEST SLOW server step of 124 ms, lifts "Raised"
+17:45:42 WARN The leaderboard missed <player>'s score: You must publish this place to the web to access DataStore.
+17:47:03 YARDTEST FAIL another mech stopped: ServerScriptService.YardTest:121: invalid argument #1 to 'clone' (table expected, got nil)
+ServerScriptService.YardTest:121 function give
+ServerScriptService.YardTest:591
+ServerScriptService.YardTest:94
+
+17:47:04 YARDTEST the mech is out in the yard
+17:48:52 YARDTEST FIGHT: true
+17:49:07 WARN Couldn't look up <player>'s weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+17:51:22 YARDTEST SLOW server step of 146 ms, lifts "Raised"
+17:51:33 YARDTEST FAIL another mech stopped: ServerScriptService.YardTest:121: invalid argument #1 to 'clone' (table expected, got nil)
+ServerScriptService.YardTest:121 function give
+ServerScriptService.YardTest:591
+ServerScriptService.YardTest:94
+
+17:51:34 YARDTEST the mech is out in the yard
+17:51:38 YARDTEST FIGHT: true
+17:51:46 YARDTEST SLOW server step of 128 ms, lifts "Loading"
+17:51:54 YARDTEST SLOW server step of 124 ms, lifts "Raised"
+17:51:57 YARDTEST PASS the player's mech is a wreck
+17:52:21 YARDTEST SLOW server step of 192 ms, lifts "Ready"
+17:54:07 WARN Couldn't look up <player>'s weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+17:54:39 YARDTEST SLOW server step of 201 ms, lifts "Ready"
+17:55:15 YARDTEST SLOW server step of 228 ms, lifts "Ready"
+17:55:31 YARDTEST the mech stands in its dock
+17:58:00 YARDTEST FAIL another mech stopped: ServerScriptService.YardTest:121: invalid argument #1 to 'clone' (table expected, got nil)
+ServerScriptService.YardTest:121 function give
+ServerScriptService.YardTest:591
+ServerScriptService.YardTest:94
+
+17:58:01 YARDTEST the mech is out in the yard
+17:58:03 YARDTEST FIGHT: true
+17:58:30 WARN The leaderboard missed <player>'s score: You must publish this place to the web to access DataStore.
+17:58:30 YARDTEST SLOW server step of 228 ms, lifts "Raised"
+17:58:57 YARDTEST FAIL another mech stopped: ServerScriptService.YardTest:121: invalid argument #1 to 'clone' (table expected, got nil)
+ServerScriptService.YardTest:121 function give
+ServerScriptService.YardTest:591
+ServerScriptService.YardTest:94
+
+17:58:58 YARDTEST the mech is out in the yard
+17:58:59 YARDTEST FIGHT: true
+17:59:07 WARN Couldn't look up <player>'s weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+
+===== ROUND 5, CLIENT
+CLIENT LOG ROUND FIVE FINAL
+17:39:11 YARDTEST SLOW frame of 1222 ms, lifts "Ready"
+17:39:11 WARN ContentId: rbxassetid://139075292832531 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+17:39:11 WARN ContentId: rbxassetid://100486839126555 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+17:39:11 WARN ContentId: rbxassetid://93628933324185 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+17:39:11 WARN ContentId: rbxassetid://131402405520618 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+17:39:11 WARN ContentId: rbxassetid://76566575554849 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+17:39:11 WARN ContentId: rbxassetid://119946395987867 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+17:39:11 WARN ContentId: rbxassetid://124147885145102 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+17:39:11 WARN ContentId: rbxassetid://98062665205018 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+17:39:11 WARN ContentId: rbxassetid://115134932731396 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+17:39:11 WARN ContentId: rbxassetid://79215389122954 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+17:39:11 WARN ContentId: rbxassetid://118525144999552 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+17:39:11 WARN ContentId: rbxassetid://75355545018276 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+17:39:11 WARN ContentId: rbxassetid://88757158912102 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+17:39:11 WARN ContentId: rbxassetid://79668707617903 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+17:39:11 WARN ContentId: rbxassetid://106170659087943 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+17:39:11 WARN ContentId: rbxassetid://81263855969006 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+17:39:11 YARDTEST SLOW frame of 190 ms, lifts "Ready"
+17:39:12 YARDTEST SLOW frame of 135 ms, lifts "Ready"
+17:39:18 YARDTEST SLOW frame of 127 ms, lifts "Ready"
+17:39:18 YARDTEST SLOW frame of 125 ms, lifts "Ready"
+17:39:18 YARDTEST SLOW frame of 124 ms, lifts "Ready"
+17:39:18 YARDTEST SLOW frame of 142 ms, lifts "Ready"
+17:39:19 YARDTEST SLOW frame of 155 ms, lifts "Ready"
+17:39:19 YARDTEST SLOW frame of 156 ms, lifts "Ready"
+17:40:19 YARDTEST SLOW frame of 139 ms, lifts "Loading"
+17:40:34 YARDTEST SLOW frame of 173 ms, lifts "Raised"
+17:41:26 YARDTEST SLOW frame of 136 ms, lifts "Loading"
+17:41:26 YARDTEST SLOW frame of 252 ms, lifts "Loading"
+17:41:26 YARDTEST SLOW frame of 136 ms, lifts "Loading"
+17:41:26 YARDTEST SLOW frame of 137 ms, lifts "Loading"
+17:41:27 YARDTEST SLOW frame of 167 ms, lifts "Loading"
+17:41:40 YARDTEST SLOW frame of 121 ms, lifts "Raised"
+17:41:51 YARDTEST SLOW frame of 125 ms, lifts "Loading"
+17:44:07 YARDTEST SLOW frame of 331 ms, lifts "Ready"
+17:44:17 YARDTEST SLOW frame of 197 ms, lifts "Ready"
+17:44:36 YARDTEST SLOW frame of 210 ms, lifts "Ready"
+17:45:13 YARDTEST SLOW frame of 152 ms, lifts "Loading"
+17:45:42 YARDTEST SLOW frame of 126 ms, lifts "Raised"
+17:51:22 YARDTEST SLOW frame of 136 ms, lifts "Raised"
+17:51:46 YARDTEST SLOW frame of 188 ms, lifts "Loading"
+17:51:54 YARDTEST SLOW frame of 182 ms, lifts "Raised"
+17:51:59 WARN [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. Resetting from Enum.CameraType.Track back to Enum.CameraType.Scriptable
+17:52:21 YARDTEST SLOW frame of 187 ms, lifts "Ready"
+17:54:39 YARDTEST SLOW frame of 193 ms, lifts "Ready"
+17:55:00 YARDTEST SLOW frame of 157 ms, lifts "Raised"
+17:55:15 YARDTEST SLOW frame of 221 ms, lifts "Ready"
+17:57:29 WARN [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. Resetting from Enum.CameraType.Custom back to Enum.CameraType.Track
+17:58:30 YARDTEST SLOW frame of 228 ms, lifts "Raised"
+17:59:07 YARDTEST SLOW frame of 143 ms, lifts "Loading"
+
+===== ROUND 5: why the first view does not turn
+VIEW CHECK ROUND FIVE
+Dock01 rig 0.2 away, desk -14.335915565490723, -0.9079079627990723, 2.9519262313842773
+step 0.44: free 8 of 9, blocked no, near no, hits Arm
+step -0.44: free 8 of 9, blocked no, near no, hits Arm
+step 0.00: free 9 of 9, blocked no, near no, hits 
+step 1.00: free 7 of 9, blocked no, near no, hits Arm,Arm
+step -1.00: free 7 of 9, blocked no, near no, hits Arm,Arm
+step 2.00: free 5 of 9, blocked Workspace.SoloYard.HangarRing.Docks.Dock01.Solids.Arm, near no, hits Arm,Arm,Arm,Arm
+step -2.00: free 5 of 9, blocked Workspace.SoloYard.HangarRing.Docks.Dock01.Solids.Arm, near no, hits Arm,Arm,Arm,Arm
+step 3.00: free 7 of 9, blocked no, near no, hits Arm,Arm
+step -3.00: free 7 of 9, blocked no, near no, hits Arm,Arm
+step 4.00: free 9 of 9, blocked no, near no, hits 
+
+===== ROUND 5, CLIENT: camera type after TEST
+CAMERA ROUND FIVE 17:44:39 Scriptable at 136.1112518310547, 9048.0810546875, 192.53192138671875 look -0.5540323257446289, -0.258819043636322, -0.7912400960922241
+17:44:29 Custom
+17:44:36 Scriptable
+17:44:36 Custom
+17:44:36 Scriptable
+
+===== ROUND 5: FIGHT in the builder and TRY IT
+FIGHT BUILDER MOUSE 17:54:07 Raised in the arena, Power 727 of 727
+FIGHT BUILDER ENTER 17:54:59 Raised in the arena, Power 732 of 732; 17:55:11 Break
+TRY IT WHEEL 17:57:20 SiegeWheel true nil
+TRY IT RAILGUN 17:57:29 RiotRailgun2 true nil
