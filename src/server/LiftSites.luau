@@ -21,8 +21,19 @@ local DEEPEST = 200
 local TURN = 0.8
 -- The map marks level ground it keeps free for a lift with parts that have this tag.
 local PAD = "LiftPad"
--- How long to work in one frame, in seconds.
-local BUDGET = 0.003
+-- How long to work in one frame, in seconds. The whole search is about 3 seconds of work, and when every squad is ready
+-- the break leaves it only 4 or 5 seconds. Nobody fights in a break, so it may take most of a frame.
+local BUDGET = 0.012
+
+local started = 0
+
+-- Goes on in the next frame when this one has had its share.
+local function rest()
+	if os.clock() - started > BUDGET then
+		RunService.Heartbeat:Wait()
+		started = os.clock()
+	end
+end
 
 -- The height of the ground under a lift, or nothing if it doesn't fit there.
 local function level(frame: CFrame, half: Vector3, rays: RaycastParams): number?
@@ -32,6 +43,7 @@ local function level(frame: CFrame, half: Vector3, rays: RaycastParams): number?
 	for _, skip in { 4, 1 } do
 		for a = 0, across, skip do
 			for b = 0, along, skip do
+				rest()
 				local x, z = half.X * (2 * a / across - 1), half.Z * (2 * b / along - 1)
 				local hit = workspace:Raycast(frame * Vector3.new(x, SKY, z), Vector3.yAxis * (-SKY - DEEPEST), rays)
 				if not hit then
@@ -79,12 +91,8 @@ function LiftSites.find(yard: Model, half: Vector3): { CFrame }
 	local middle = yard:GetPivot()
 	local random = Random.new()
 	local sites: { CFrame } = {}
-	local started = os.clock()
+	started = os.clock()
 	local function try(x: number, z: number, turn: number)
-		if os.clock() - started > BUDGET then
-			RunService.Heartbeat:Wait()
-			started = os.clock()
-		end
 		local frame = middle * CFrame.new(x, 0, z) * CFrame.Angles(0, turn, 0)
 		local high = level(frame, room, rays)
 		if high and isClear(frame, room, high, boxes) then
