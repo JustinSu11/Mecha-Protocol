@@ -6,7 +6,7 @@ local AssetService = game:GetService("AssetService")
 local V = Vector3.new
 
 -- The walls' accents are orange and the machines yellow. The pictures say where, and this says which color.
-local ORANGE, YELLOW = Color3.fromHex("#E8761E"), Color3.fromHex("#F0AC18")
+local ORANGE, YELLOW = Color3.fromHex("#DC5412"), Color3.fromHex("#D9880C")
 
 local LookKit = {}
 
@@ -71,6 +71,10 @@ end
 function LookKit.sources(list, ids, looks)
 	local source = {}
 	for name, piece in list.pieces do
+		-- The far backdrop isn't made of mesh parts (yard_look.luau).
+		if piece.sheet == "far" then
+			continue
+		end
 		local part = load(assert(ids[name], `no mesh for {name}`)):Clone()
 		local off = (part.Size - V(table.unpack(piece.size))).Magnitude
 		assert(off < 0.1, `the uploaded {name} is of another version: its size is {off} studs off`)

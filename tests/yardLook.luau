@@ -111,15 +111,56 @@ for slot = 1, 32 do
 	assert(math.abs(reached - EDGE) < 0.01, `The ground ends {reached} studs out in front of gate {slot}`)
 end
 
+-- Weak phones see nothing whose box is more than 500 studs away, so the box of every piece of the far backdrop is around every place
+-- where a camera can be: to the outer wall of the hangar, and as high as mechs fly over the stage.
+local WALL, FLY = 4480, 1200
+local seen = { YardFarBays = {}, YardFarOver = {}, YardFarStage = {} }
+for _, part in look:GetChildren() do
+	local slots = seen[part.Name]
+	if not slots then
+		continue
+	end
+	local mesh, piece = part:FindFirstChildOfClass("SpecialMesh"), list.pieces[part.Name]
+	local size = Vector3.new(table.unpack(piece.size)) * mesh.Scale
+	local middle = part.CFrame * CFrame.new(mesh.Offset)
+	for turn = 0, 315, 45 do
+		for _, high in { 5, FLY } do
+			local eye = CFrame.Angles(0, math.rad(turn), 0) * Vector3.new(0, high, WALL)
+			local at = middle:PointToObjectSpace(eye)
+			assert(
+				math.abs(at.X) <= size.X / 2 and math.abs(at.Y) <= size.Y / 2 and math.abs(at.Z) <= size.Z / 2,
+				`{part.Name} vanishes for a camera at {eye}`
+			)
+		end
+	end
+	assert(not part.CastShadow, `{part.Name} throws a shadow over the hangar`)
+	-- One piece stands for two bays.
+	local way = middle.LookVector * -1
+	slots[math.round(math.deg(math.atan2(way.X, way.Z)) / 11.25) % 32 + 1] = true
+	if part.Name == "YardFarOver" then
+		assert(part:HasTag("Overhead"), "The far backdrop covers a tall mech in its gate")
+	end
+end
+for slot = 1, 31, 2 do
+	assert(seen.YardFarBays[slot] and seen.YardFarOver[slot], `Bays {slot} and {slot + 1} are missing from far away`)
+end
+assert(seen.YardFarStage[1], "The stage is missing from far away")
+
 -- The strips for text look out over the yard, like the screens over them.
 local strips = 0
 for _, part in look:GetChildren() do
 	if part.Name == "StageStrip" then
 		strips += 1
+		assert(part:HasTag("StageStrip"), "The game can't find a strip")
 		local at = part.CFrame.Position
 		assert(part.CFrame.LookVector:Dot(Vector3.new(at.X, 0, at.Z).Unit) > 0.999, "A strip looks the wrong way")
 	end
 end
+local screens = 0
+for _, part in ring.Yard:GetChildren() do
+	screens += if part:HasTag("StageScreen") then 1 else 0
+end
+assert(screens == 4, `The game finds {screens} of the four screens`)
 assert(strips == 4, `The stage has {strips} strips for text`)
 
 print(`ok: the yard shows {#look:GetChildren()} pieces, all 32 gates have their number, and no mech walks into a model`)

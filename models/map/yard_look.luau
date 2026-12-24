@@ -27,6 +27,30 @@ local HIDDEN = {
 -- The strip below each screen: its size, and its middle in the axes of the bay that the screen looks at.
 local STRIP, STRIP_AT = V(460, 34, 1), V(0, 194, 268)
 
+-- A piece of the far backdrop (yard_far.py), in the axes `frame`. Only a SpecialMesh gets as wide as the hangar, and Roblox draws it
+-- on every device because its box is all around the camera. The part itself stands where the game looks for it.
+local function far(list, ids, item, frame)
+	local at = V(table.unpack(item.at))
+	local part = Instance.new("Part")
+	part.Name = item.piece
+	part.Anchored, part.CastShadow = true, false
+	part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
+	part.Size = Vector3.one
+	part.CFrame = frame * CFrame.new(at)
+	part.Material = Enum.Material.SmoothPlastic
+	local mesh = Instance.new("SpecialMesh")
+	mesh.MeshType = Enum.MeshType.FileMesh
+	mesh.MeshId = `rbxassetid://{ids[item.piece]}`
+	mesh.TextureId = `rbxassetid://{ids["YardFar.Color"]}`
+	mesh.Scale = Vector3.one * item.scale
+	mesh.Offset = V(table.unpack(list.pieces[item.piece].middle)) * item.scale - at
+	mesh.Parent = part
+	if item.over then
+		part:AddTag("Overhead")
+	end
+	return part
+end
+
 return function(list, ids)
 	local source = LookKit.sources(list, ids, LookKit.looks(ids))
 
@@ -52,6 +76,11 @@ return function(list, ids)
 				part.Parent = look
 			end
 		end
+		for _, item in list.layouts.Far do
+			for slot = item.first, Plan.BAYS, item.every do
+				far(list, ids, item, Plan.axes(yard, slot)).Parent = look
+			end
+		end
 		for index = 1, 4 do
 			local strip = Instance.new("Part")
 			strip.Name = "StageStrip"
@@ -64,12 +93,16 @@ return function(list, ids)
 				* CFrame.Angles(0, math.pi, 0)
 			strip.Color, strip.Material = Color3.fromHex("#101214"), Enum.Material.SmoothPlastic
 			strip:SetAttribute("Index", index)
+			strip:AddTag("StageStrip")
 			strip.Parent = look
 		end
 
 		for _, part in ring.Yard:GetChildren() do
 			if HIDDEN[part.Name] then
 				part.Transparency, part.CastShadow = 1, false
+			elseif part.Name == "StageScreen" then
+				-- For src/client/YardScreens.luau, which draws on it.
+				part:AddTag("StageScreen")
 			end
 		end
 		-- The guard towers, the wire and the floodlights of the yard take the place of those that stood on the old roof.
