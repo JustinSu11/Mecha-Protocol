@@ -1,6 +1,6 @@
 --!strict
 -- Shows where the player's guns aim: four pale ticks around a dot when at least one can reach it, and a red cross
--- when none can.
+-- when none can, also once every gun has broken off.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -169,8 +169,10 @@ function Crosshair.start()
 	}
 	bar(cross, THICK + 1, SIZE - 8, Ui.colors.bad).Rotation = 45
 	bar(cross, THICK + 1, SIZE - 8, Ui.colors.bad).Rotation = -45
-	local meters = { meter(mark, -1), meter(mark, 1) }
-	local percent = Ui.label(mark, "", 13, Ui.fonts.number)
+	-- The energy, which means nothing without a gun.
+	local readout = group(mark)
+	local meters = { meter(readout, -1), meter(readout, 1) }
+	local percent = Ui.label(readout, "", 13, Ui.fonts.number)
 	percent.AnchorPoint = Vector2.new(0, 0.5)
 	percent.Size = UDim2.fromOffset(44, 16)
 	percent.TextXAlignment = Enum.TextXAlignment.Left
@@ -189,7 +191,11 @@ function Crosshair.start()
 			return
 		end
 		local armed, reaches = check(mech, target)
-		mark.Visible = armed
+		-- With every gun shot off, the cross stays, so the pilot still sees where they look.
+		local guns = Carried.of(mech)
+		local isDisarmed = #guns.carried == 0 and WeaponPick.hasGun(guns.all)
+		mark.Visible = armed or isDisarmed
+		readout.Visible = not isDisarmed
 		local at = TvScale.at(spot)
 		mark.Position = UDim2.fromOffset(at.X, at.Y)
 		ticks.Visible = reaches

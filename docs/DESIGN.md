@@ -1055,6 +1055,7 @@ Only one kind of weapon fires at a time, as in Robocraft. Justin chose this on 2
 - **A mech that loses every gun of its picked kind** fires its first kind left. Once it fires that one, it stays on it, also when a repair brings the old kind back.
 - **Fists, blades and repair beams:** fists and repair beams are kinds like any gun. Blades and rams always work, since they hit by touch.
 - The crosshair and the energy arcs only count the picked kind.
+- **A gun that breaks off is named** (Claude's choice): a line over the crosshair says "CANNON LOST", or how many guns when several go at once. After the last one it says what is left to do: ram, and stand still to repair, find Scrap first, or leave a practice arena. The crosshair then stays as the red cross, without the energy arcs, so the pilot still sees where they look.
 - **Bots switch too** (Claude's choice). A bot punches when an arm can reach its enemy. Otherwise it takes turns, 5 seconds each, with the guns that reach: flak against a mech in the air, a mortar against one that stands still, and either of those on other mechs only when nothing else reaches. It holds its fire when nothing reaches.
 
 **Weapon energy**
