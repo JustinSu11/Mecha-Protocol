@@ -27,6 +27,9 @@ export type Result = { lost: { number }, exploded: boolean, dealt: number, soake
 
 -- A mech explodes with this share of its Power left, or less.
 Damage.EXPLODES_AT = 0.25
+-- A shield refills by itself once the mech took no damage for this many seconds, and goes from empty to full in this many.
+Damage.SHIELD_WAIT = 10
+Damage.SHIELD_REFILL = 5
 -- Closing speeds below this are free bumps, in studs per second.
 local SAFE_SPEED = 20
 local USUAL_IMPACT = 2
@@ -63,6 +66,11 @@ function Damage.new(build: BuildRules.Build): State
 	}
 end
 
+-- What the mech's shield can take when it is full, with the shield parts that are still on.
+function Damage.fullShield(state: State): number
+	return strongestShield(state.build, state.attached)
+end
+
 -- How much health all its parts have together when none is hurt.
 function Damage.wholeHealth(state: State): number
 	local whole = 0
@@ -92,6 +100,20 @@ function Damage.restoreShield(state: State): boolean
 	end
 	state.secondWind = false
 	state.shield = strongest * Passives.SECOND_WIND_SHARE
+	return true
+end
+
+-- Refills the shield for `seconds`, a broken one too, if a shield part is still attached. `quiet` is how long the mech took
+-- no damage. Returns whether the shield grew.
+function Damage.refillShield(state: State, quiet: number, seconds: number): boolean
+	if quiet < Damage.SHIELD_WAIT then
+		return false
+	end
+	local full = strongestShield(state.build, state.attached)
+	if state.shield >= full then
+		return false
+	end
+	state.shield = math.min(full, state.shield + full / Damage.SHIELD_REFILL * seconds)
 	return true
 end
 
