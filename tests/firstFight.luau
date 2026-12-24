@@ -5,6 +5,9 @@ local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local Steps = require("../src/shared/FirstFight")
 local StarterKit = require("../src/shared/StarterKit")
+local Damage = require("../src/shared/Damage")
+local Parts = require("../src/shared/Parts")
+local Repair = require("../src/shared/Repair")
 local BotBuilds = require("../src/server/BotBuilds")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
@@ -148,6 +151,8 @@ type World = {
 	destroyTarget: () -> (),
 	hit: boolean,
 	condition: number,
+	-- The player's own mech, with the real damage rules.
+	state: Damage.State,
 	docked: boolean,
 	boards: number,
 	lent: boolean,
@@ -169,12 +174,31 @@ local function play(save: any, isLoading: boolean?): World
 		targets = {},
 		hit = false,
 		condition = 1,
+		state = Damage.new(StarterKit.build),
 		docked = true,
 		boards = 0,
 		lent = false,
 		-- The steps the tracking heard about, each once, in the order they first came.
 		reported = {},
 	}
+	-- A block for every part that is still on the mech, as the real one has them.
+	function world.mech.GetChildren()
+		local blocks = {}
+		for index, placed in world.state.build do
+			if world.state.attached[index] then
+				table.insert(blocks, {
+					Name = placed.id,
+					IsA = function()
+						return true
+					end,
+					GetAttribute = function(_, key)
+						return if key == "Index" then index else nil
+					end,
+				})
+			end
+		end
+		return blocks
+	end
 	local function report(step: string)
 		if not table.find(world.reported, step) then
 			table.insert(world.reported, step)
@@ -244,6 +268,10 @@ local function play(save: any, isLoading: boolean?): World
 			condition = function()
 				return world.condition
 			end,
+			repair = function(mech, seconds, scrap)
+				assert(mech == world.mech)
+				return (Repair.step(world.state, seconds, scrap))
+			end,
 		},
 		PlayerData = {
 			get = function()
@@ -278,7 +306,7 @@ local function play(save: any, isLoading: boolean?): World
 			end,
 		},
 	}
-	local shared = { StarterKit = StarterKit, FirstFight = Steps }
+	local shared = { StarterKit = StarterKit, FirstFight = Steps, Parts = Parts }
 	local services = {
 		ReplicatedStorage = { Shared = shared },
 		Players = {
@@ -466,6 +494,43 @@ assert(not world.tick() and world.targets[1].gone and not world.save.firstFightD
 -- Nobody gets a second one.
 world = play({ firstFightDone = true, crates = {} })
 assert(#world.targets == 0 and world.guide() == nil and world.boards == 0)
+-- The target can shoot off what they need to beat it. A new player always gets it back, because a valid mech has a way
+-- to move and a way to deal damage.
+local function breakOff(damaged: World, id: string)
+	for index, placed in damaged.state.build do
+		if placed.id == id then
+			Damage.hit(damaged.state, index, 1e4)
+		end
+	end
+end
+local function has(damaged: World, kind: string): boolean
+	for index, placed in damaged.state.build do
+		if damaged.state.attached[index] and Parts.list[placed.id].kind == kind then
+			return true
+		end
+	end
+	return false
+end
+for _, lost in { { "JunkCannon", "Weapon" }, { "JunkLeg", "Movement" } } do
+	world = play(newSave())
+	world.mech:SetAttribute("Practice", "Practice02")
+	world.hit = true
+	assert(world.tick() and world.tick() and world.guide() == "Break")
+	breakOff(world, lost[1])
+	assert(not has(world, lost[2]))
+	assert(world.tick() and has(world, lost[2]), `Stuck without a {lost[2]} part`)
+end
+-- Losing one of the two legs still leaves a way to move, so that stays for the Repair step.
+world = play(newSave())
+world.mech:SetAttribute("Practice", "Practice02")
+assert(world.tick())
+Damage.hit(world.state, 7, 1e4)
+assert(world.tick() and not world.state.attached[7], "The lesson repairs what doesn't keep them from finishing")
+-- Once the target is beaten they repair it themselves.
+breakOff(world, "JunkCannon")
+world.condition = 0.5
+world.destroyTarget()
+assert(world.tick() and world.guide() == "Repair" and not has(world, "Weapon"), "The Repair step is done for them")
 
 -- The target belongs to one new player. Two of them can train in the same practice arena, and nobody else can take
 -- that lesson from them: not by shooting their target, and their target can't hurt anyone else. Real damage code.
