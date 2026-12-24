@@ -69,6 +69,9 @@ local HANG_GAP, HANG_TIME, HANG_RISE = 1.5, 0.3, 20
 -- Up to this many studs a second, up or down, counts as not sinking.
 local HANG_STILL = 1
 
+-- A mech that sinks slower than this share of the speed it should sink at is held by something under its body.
+local HELD_SHARE = 0.25
+
 -- How far each mech's body has dropped from crouching, in studs.
 local crouches: { [Model]: number } = {}
 -- How high over the ground each hover mech floats now, when its pilot has moved it.
@@ -611,9 +614,9 @@ function MechDrive.step(
 		local going = root.AssemblyLinearVelocity
 		local climb = -(going.X * slope.X + going.Z * slope.Z) / slope.Y
 		local lift = math.clamp((height - ground) * gain + climb, -LIFT_SPEED, LIFT_SPEED)
-		-- When it should sink and doesn't, its body lies on something, such as the edge of a ledge. Its legs don't press it
-		-- onto that, or it would stick there. It rests with its own weight and slides off.
-		local isHeld = lift < -HANG_STILL and math.abs(going.Y) < HANG_STILL
+		-- When it sinks much slower than it should, its body lies on something, such as the edge of a ledge. Its legs don't
+		-- press it onto that, or it would stick there. It rests with its own weight and slides off.
+		local isHeld = lift < -HANG_STILL and going.Y > lift * HELD_SHARE
 		move.VectorVelocity = Vector3.new(velocity.X, lift, velocity.Z)
 		move.MaxAxesForce = Vector3.new(push, if isHeld then 0 else root.AssemblyMass * 2000, push)
 	else
