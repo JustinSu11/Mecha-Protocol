@@ -1,0 +1,70 @@
+# Every FLYTEST line, in order
+2026-12-24T15:13:07.073Z FLYTEST info: the place has its own JunkRotor model
+2026-12-24T15:13:12.474Z FLYTEST starts
+2026-12-24T15:13:50.304Z FLYTEST bots: Fly4 STUCK for 10 s at 11.564453125, 191.295654296875, -842.318359375, feet 131.3, tilt 0.0, flying true
+2026-12-24T15:13:52.104Z FLYTEST bots: Walk2 was wrecked
+2026-12-24T15:13:52.136Z FLYTEST bots: Fly2 STUCK for 10 s at 2.681640625, 189.468994140625, -1148.162109375, feet 129.5, tilt 0.0, flying true
+2026-12-24T15:14:10.702Z FLYTEST bots: Walk3 was wrecked
+2026-12-24T15:14:11.903Z FLYTEST bots: Fly3 was wrecked
+2026-12-24T15:14:15.367Z FLYTEST bots: Walk1 STUCK for 10 s at 153.267578125, 61.000244140625, -686.05859375, feet 1.0, tilt 0.1, flying false
+2026-12-24T15:14:44.218Z FLYTEST bot | Fly4 | in the air 100% | mean height when up 221.0 | highest 434.6 | hits 173, damage 1548 | stuck 1 | upside down 0
+2026-12-24T15:14:44.218Z FLYTEST ok | bots: Fly4 flies | measured 90 s | expected most of 90 s
+2026-12-24T15:14:44.218Z FLYTEST ok | bots: Fly4 flies at its height | measured 434.6 | expected 100 to 140 over ground
+2026-12-24T15:14:44.218Z FLYTEST bot | Fly2 | in the air 100% | mean height when up 203.7 | highest 435.2 | hits 210, damage 1890 | stuck 1 | upside down 0
+2026-12-24T15:14:44.218Z FLYTEST ok | bots: Fly2 flies | measured 90 s | expected most of 90 s
+2026-12-24T15:14:44.218Z FLYTEST ok | bots: Fly2 flies at its height | measured 435.2 | expected 100 to 140 over ground
+2026-12-24T15:14:44.218Z FLYTEST bot | Fly1 | in the air 100% | mean height when up 153.7 | highest 419.9 | hits 273, damage 1631 | stuck 0 | upside down 0
+2026-12-24T15:14:44.218Z FLYTEST ok | bots: Fly1 flies | measured 90 s | expected most of 90 s
+2026-12-24T15:14:44.219Z FLYTEST ok | bots: Fly1 flies at its height | measured 419.9 | expected 100 to 140 over ground
+2026-12-24T15:14:44.219Z FLYTEST bot | Fly3 | in the air 83% | mean height when up 116.4 | highest 164.5 | hits 367, damage 2221 | stuck 0 | upside down 0
+2026-12-24T15:14:44.219Z FLYTEST ok | bots: Fly3 flies | measured 72 s | expected most of 90 s
+2026-12-24T15:14:44.219Z FLYTEST ok | bots: Fly3 flies at its height | measured 164.5 | expected 100 to 140 over ground
+2026-12-24T15:14:44.219Z FLYTEST bot | Walk2 | in the air 2% | mean height when up 46.4 | highest 68.2 | hits 193, damage 3042 | stuck 0 | upside down 0
+2026-12-24T15:14:44.219Z FLYTEST bot | Walk3 | in the air 0% | mean height when up 0.0 | highest 7.8 | hits 100, damage 1750 | stuck 0 | upside down 0
+2026-12-24T15:14:44.219Z FLYTEST bot | Walk4 | in the air 0% | mean height when up 0.0 | highest 3.0 | hits 91, damage 2467 | stuck 0 | upside down 0
+2026-12-24T15:14:44.219Z FLYTEST bot | Walk1 | in the air 0% | mean height when up 0.0 | highest 6.1 | hits 294, damage 2636 | stuck 1 | upside down 0
+2026-12-24T15:14:44.219Z FLYTEST ok | bots: none flies into the cliff | measured 0 times | expected 0
+2026-12-24T15:14:44.219Z FLYTEST ok | bots: flyers land hits | measured 1023 | expected more than 0
+2026-12-24T15:14:44.219Z FLYTEST FAIL | bots: none gets stuck | measured 3 times | expected 0
+2026-12-24T15:14:44.219Z FLYTEST ok | bots: none ends upside down | measured 0 times | expected 0
+2026-12-24T15:14:44.219Z FLYTEST bots: 3 wrecked in 90 s
+2026-12-24T15:14:44.225Z FLYTEST bots done
+2026-12-24T15:14:44.225Z FLYTEST pilot run starts (client)
+2026-12-24T15:14:44.365Z FLYTEST pilot: --- fourRotor
+2026-12-24T15:14:50.700Z FLYTEST pilot: fourRotor at rest: feet 9.0, flying false, Sink button hidden, blades 6.0 rad/s on 4 parts, camera type Custom
+2026-12-24T15:14:52.717Z FLYTEST pilot: fourRotor standing still, camera: turns 0.0 deg and moves 0.0 studs against the mech in one frame at most, mech between 96.4% and 96.6% down the screen, mech snapped 0 times
+2026-12-24T15:14:55.831Z FLYTEST pilot: fourRotor tap of Space: up to 9.9, flew true
+2026-12-24T15:14:59.866Z FLYTEST pilot: fourRotor Space held: rises 30.1 studs/s (Fly 30.2), flying true, Lifting true, Sink button shown
+2026-12-24T15:14:59.866Z FLYTEST pilot: fourRotor climbing, camera: turns 0.0 deg and moves 0.0 studs against the mech in one frame at most, mech between 96.4% and 96.6% down the screen, mech snapped 0 times
+2026-12-24T15:15:00.882Z FLYTEST pilot: fourRotor in the air: blades 30.0 rad/s on 4 parts
+2026-12-24T15:15:06.398Z FLYTEST pilot: fourRotor let go: height changes 0.0 in 4 s, body leans -0.1 deg right, -0.0 deg forward
+2026-12-24T15:15:06.399Z FLYTEST pilot: fourRotor hovering, camera: turns 0.0 deg and moves 0.0 studs against the mech in one frame at most, mech between 96.4% and 96.6% down the screen, mech snapped 0 times
+2026-12-24T15:15:10.415Z FLYTEST pilot: fourRotor W: 88.0 studs/s (AirSpeed 88.0), body leans 0.7 deg right, 6.0 deg forward
+2026-12-24T15:15:10.415Z FLYTEST pilot: fourRotor flying ahead, camera: turns 0.0 deg and moves 0.1 studs against the mech in one frame at most, mech between 96.4% and 102.1% down the screen, mech snapped 0 times
+2026-12-24T15:15:14.433Z FLYTEST pilot: fourRotor A: 87.9 studs/s, body leans -5.3 deg right, 0.0 deg forward
+2026-12-24T15:15:17.982Z FLYTEST pilot: fourRotor D: 83.5 studs/s, body leans 6.5 deg right, 0.0 deg forward
+2026-12-24T15:15:20.983Z FLYTEST pilot: fourRotor mouse to the right while flying: mech turned 78.8 deg, body leans 5.8 deg right, 3.2 deg forward
+2026-12-24T15:15:20.983Z FLYTEST pilot: fourRotor turning, camera: turns 2.9 deg and moves 10.1 studs against the mech in one frame at most, mech between 98.6% and 101.5% down the screen, mech snapped 0 times
+2026-12-24T15:15:25.099Z FLYTEST pilot: fourRotor Shift from 130.1: down 60.0 studs/s, landed true, feet 9.0, Sink button hidden, crouched 0.0
+2026-12-24T15:15:28.131Z FLYTEST pilot: fourRotor after landing: feet 9.0 (was 9.0), blades 6.0 rad/s on 4 parts
+2026-12-24T15:15:28.132Z FLYTEST pilot: fourRotor landing, camera: turns 0.0 deg and moves 0.0 studs against the mech in one frame at most, mech between 96.4% and 96.6% down the screen, mech snapped 0 times
+2026-12-24T15:15:45.663Z FLYTEST views ready: workspace:SetAttribute("FlyView", "<mech> side|front|top|quarter near|far")
+2026-12-24T15:15:45.663Z FLYTEST server checks: 11 ok, 1 FAIL
+2026-12-24T15:15:45.664Z FLYTEST RESULT done
+
+# Railgun shots, measured on the client. The number after 'feet y' is the height of the mech's root, not its feet: 3051 standing, 3245 in the air.
+2026-12-24T15:18:41.890Z RAILTEST feet y 3051 | off the aim 0.00 deg | lands 0.0 studs from the crosshair spot, 433 studs away
+2026-12-24T15:18:44.972Z RAILTEST feet y 3051 | off the aim 0.00 deg | lands 0.0 studs from the crosshair spot, 433 studs away
+2026-12-24T15:18:47.973Z RAILTEST feet y 3051 | off the aim 0.00 deg | lands 0.0 studs from the crosshair spot, 433 studs away
+2026-12-24T15:18:50.939Z RAILTEST feet y 3051 | off the aim 0.00 deg | lands 0.0 studs from the crosshair spot, 433 studs away
+2026-12-24T15:18:58.105Z RAILTEST feet y 3245 | off the aim 1.52 deg | lands 104.6 studs from the crosshair spot, 1363 studs away
+2026-12-24T15:19:01.222Z RAILTEST feet y 3245 | off the aim 1.89 deg | lands 172.7 studs from the crosshair spot, 1363 studs away
+2026-12-24T15:19:04.205Z RAILTEST feet y 3245 | off the aim 2.32 deg | lands 313.4 studs from the crosshair spot, 1363 studs away
+2026-12-24T15:19:07.173Z RAILTEST feet y 3245 | off the aim 2.65 deg | lands 77.2 studs from the crosshair spot, 1363 studs away
+
+# Red script errors in the log: 3
+# Creator warnings:
+2026-12-24T15:10:58.181Z Warning: Failed to apply StyleRule property 'CornerRadius' from '>> .RoundedCorner8 ::UICorner': Unable to cast string to UDim
+2026-12-24T15:10:58.181Z Warning: Failed to apply StyleRule property 'CornerRadius' from '>> .RoundedCorner8 ::UICorner': Unable to cast string to UDim
+2026-12-24T15:10:58.181Z Warning: Failed to apply StyleRule property 'CornerRadius' from '>> .RoundedCorner8 ::UICorner': Unable to cast string to UDim
+2026-12-24T15:10:58.181Z Warning: Failed to apply StyleRule property 'CornerRadius' from '>> .RoundedCorner8 ::UICorner': Unable to cast string to UDim
