@@ -211,12 +211,13 @@ function BuildEdit.targetAt(build: BuildRules.Build, index: number, point: MechL
 	return { cell = cell, face = face, point = point }
 end
 
--- The block that part `index` hangs from, nearest to `point`, and the cell of it that the part is on.
-local function hungOn(build: BuildRules.Build, index: number, point: MechLayout.Vec): (number?, MechLayout.Cell?)
-	local face = build[index].face
-	if not face then
-		return nil, nil
-	end
+-- The block that part `index` hangs from by its side `face`, nearest to `point`, and the cell of it that the part is on.
+local function hungOn(
+	build: BuildRules.Build,
+	index: number,
+	face: number,
+	point: MechLayout.Vec
+): (number?, MechLayout.Cell?)
 	local out = MechLayout.faceOut(face)
 	local each, taken = MechLayout.cells(build)
 	local best: number?, on: MechLayout.Cell?, bestDistance = nil, nil, math.huge
@@ -238,8 +239,8 @@ end
 -- So pointing at one with another in hand counts as pointing at the block it hangs from, on the side it hangs on, or
 -- on the side pointed at if `id` can't go there.
 --
--- A part that only goes underneath, such as a track or a two-legged leg, goes under
--- the blocks that are pointed at, from whichever side: nobody can point at the underside of a mech that lies on the floor.
+-- A part that only goes underneath, such as a track or a two-legged leg, goes under the blocks that are pointed at,
+-- from whichever side: nobody can point at the underside of a mech that lies on the floor.
 function BuildEdit.aimAt(
 	build: BuildRules.Build,
 	id: string,
@@ -247,14 +248,13 @@ function BuildEdit.aimAt(
 	point: MechLayout.Vec,
 	normal: MechLayout.Vec
 ): Aim?
-	local pointed = build[index].id
+	local pointed, face = build[index].id, build[index].face
 	-- Legs, wheels, tracks and pads hold nothing.
 	local isHung = not MechLayout.holds(pointed) and Parts.list[pointed].kind == "Movement"
-	if isHung and Parts.list[id].kind == "Movement" then
+	if isHung and face and Parts.list[id].kind == "Movement" then
 		local spot = MechLayout.place(build)[index].position
-		local block, on = hungOn(build, index, spot)
+		local block, on = hungOn(build, index, face, spot)
 		if block and on then
-			local face = assert(build[index].face)
 			local middle = MechLayout.cellMiddle(on)
 			-- On the side it hangs on, the copy goes right where this part is.
 			local toward = spot
