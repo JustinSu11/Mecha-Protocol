@@ -1,0 +1,467 @@
+VALUES BEFORE THE CHANGE. Read in Edit from a local copy of the place (saved version 411 scripts).
+
+== a. Lighting, its children and Terrain's Clouds ==
+[Lighting] Lighting
+  attribute RBX_LightingTechnologyUnifiedMigration = true
+  attribute RBX_OriginalTechnologyOnFileLoad = 3.000
+  Ambient = (0.290, 0.282, 0.282) = rgb 74,72,72
+  AmbientOcclusionIntensity = 1.000
+  Archivable = true
+  Brightness = 3.000
+  ClassName = Lighting
+  ClockTime = 15.400
+  ColorShift_Bottom = (0.000, 0.000, 0.000) = rgb 0,0,0
+  ColorShift_Top = (0.000, 0.000, 0.000) = rgb 0,0,0
+  EnvironmentDiffuseScale = 0.350
+  EnvironmentSpecularScale = 0.520
+  ExposureCompensation = 0.180
+  ExtendLightRangeTo120 = <not readable by scripts>
+  FogColor = (0.780, 0.671, 0.545) = rgb 199,171,139
+  FogEnd = 3680.000
+  FogStart = 760.000
+  GeographicLatitude = 29.000
+  GlobalShadows = true
+  LightAttenuationMode = Enum.LightAttenuationMode.Legacy
+  LightingStyle = Enum.LightingStyle.Realistic
+  Name = Lighting
+  OutdoorAmbient = (0.431, 0.416, 0.400) = rgb 110,106,102
+  Outlines = false
+  PrioritizeLightingQuality = true
+  ShadowColor = (0.700, 0.700, 0.720) = rgb 178,178,184
+  ShadowSoftness = 0.280
+  TimeOfDay = 15:24:00
+  [BloomEffect] Lighting.Lamp glow
+    Archivable = true
+    ClassName = BloomEffect
+    Enabled = true
+    Intensity = 0.180
+    Name = Lamp glow
+    Size = 20.000
+    Threshold = 1.600
+  [SunRaysEffect] Lighting.Sun shafts
+    Archivable = true
+    ClassName = SunRaysEffect
+    Enabled = true
+    Intensity = 0.050
+    Name = Sun shafts
+    Spread = 0.550
+  [Sky] Lighting.YardSky
+    Archivable = true
+    CelestialBodiesShown = true
+    ClassName = Sky
+    MoonAngularSize = 14.000
+    MoonTextureContent = Content{SourceType=Uri, Uri=rbxasset://sky/moon.jpg}
+    MoonTextureId = rbxasset://sky/moon.jpg
+    Name = YardSky
+    SkyboxBackContent = Content{SourceType=None}
+    SkyboxBk = 
+    SkyboxDn = 
+    SkyboxDownContent = Content{SourceType=None}
+    SkyboxFrontContent = Content{SourceType=None}
+    SkyboxFt = 
+    SkyboxLeftContent = Content{SourceType=None}
+    SkyboxLf = 
+    SkyboxOrientation = (0.000, 0.000, 0.000)
+    SkyboxRightContent = Content{SourceType=None}
+    SkyboxRt = 
+    SkyboxUp = 
+    SkyboxUpContent = Content{SourceType=None}
+    StarCount = 1000.000
+    SunAngularSize = 11.000
+    SunTextureContent = Content{SourceType=Uri, Uri=rbxasset://sky/sun.jpg}
+    SunTextureId = rbxasset://sky/sun.jpg
+  [Atmosphere] Lighting.YardAir
+    Archivable = true
+    ClassName = Atmosphere
+    Color = (0.776, 0.659, 0.502) = rgb 198,168,128
+    Decay = (0.588, 0.463, 0.329) = rgb 150,118,84
+    Density = 0.230
+    Glare = 0.200
+    Haze = 0.500
+    Name = YardAir
+    Offset = 0.300
+    StartDistance = 0.000
+  [ColorCorrectionEffect] Lighting.YardGrade
+    Archivable = true
+    Brightness = 0.000
+    ClassName = ColorCorrectionEffect
+    ColorLutContent = Content{SourceType=None}
+    ColorLutIntensity = 1.000
+    Contrast = 0.140
+    Enabled = true
+    Name = YardGrade
+    Saturation = -0.120
+    TintColor = (1.000, 0.965, 0.910) = rgb 255,246,232
+  [Clouds] Workspace.Terrain.YardClouds
+    Archivable = true
+    ClassName = Clouds
+    Color = (0.647, 0.722, 0.859) = rgb 165,184,219
+    Cover = 0.000
+    Density = 0.000
+    Enabled = false
+    Name = YardClouds
+
+workspace.GlobalWind = (4.000, 0.000, 1.000)
+
+== b. ServerStorage.ScrapyardKit.Skies ==
+
+[Folder] ServerStorage.ScrapyardKit.Skies.Clear
+  attribute Ambient = (0.290, 0.282, 0.282) = rgb 74,72,72
+  attribute Brightness = 3.000
+  attribute ClockTime = 15.400
+  attribute CloudColor = (0.647, 0.722, 0.859) = rgb 165,184,219
+  attribute CloudCover = 0.000
+  attribute CloudDensity = 0.000
+  attribute OutdoorAmbient = (0.431, 0.416, 0.400) = rgb 110,106,102
+  attribute Wind = (4.000, 0.000, 1.000)
+  Archivable = true
+  ClassName = Folder
+  ExplorerIconContent = Content{SourceType=None}
+  IconTint = (0.000, 0.000, 0.000) = rgb 0,0,0
+  Name = Clear
+  [Sky] ServerStorage.ScrapyardKit.Skies.Clear.YardSky
+    Archivable = true
+    CelestialBodiesShown = true
+    ClassName = Sky
+    MoonAngularSize = 14.000
+    MoonTextureContent = Content{SourceType=Uri, Uri=rbxasset://sky/moon.jpg}
+    MoonTextureId = rbxasset://sky/moon.jpg
+    Name = YardSky
+    SkyboxBackContent = Content{SourceType=None}
+    SkyboxBk = 
+    SkyboxDn = 
+    SkyboxDownContent = Content{SourceType=None}
+    SkyboxFrontContent = Content{SourceType=None}
+    SkyboxFt = 
+    SkyboxLeftContent = Content{SourceType=None}
+    SkyboxLf = 
+    SkyboxOrientation = (0.000, 0.000, 0.000)
+    SkyboxRightContent = Content{SourceType=None}
+    SkyboxRt = 
+    SkyboxUp = 
+    SkyboxUpContent = Content{SourceType=None}
+    StarCount = 1000.000
+    SunAngularSize = 11.000
+    SunTextureContent = Content{SourceType=Uri, Uri=rbxasset://sky/sun.jpg}
+    SunTextureId = rbxasset://sky/sun.jpg
+  [Atmosphere] ServerStorage.ScrapyardKit.Skies.Clear.YardAir
+    Archivable = true
+    ClassName = Atmosphere
+    Color = (0.776, 0.659, 0.502) = rgb 198,168,128
+    Decay = (0.588, 0.463, 0.329) = rgb 150,118,84
+    Density = 0.230
+    Glare = 0.200
+    Haze = 0.500
+    Name = YardAir
+    Offset = 0.300
+    StartDistance = 0.000
+  [ColorCorrectionEffect] ServerStorage.ScrapyardKit.Skies.Clear.YardGrade
+    Archivable = true
+    Brightness = 0.000
+    ClassName = ColorCorrectionEffect
+    ColorLutContent = Content{SourceType=None}
+    ColorLutIntensity = 1.000
+    Contrast = 0.140
+    Enabled = true
+    Name = YardGrade
+    Saturation = -0.120
+    TintColor = (1.000, 0.965, 0.910) = rgb 255,246,232
+
+[Folder] ServerStorage.ScrapyardKit.Skies.Cloudy
+  attribute Ambient = (0.298, 0.298, 0.306) = rgb 76,76,78
+  attribute Brightness = 2.200
+  attribute ClockTime = 14.500
+  attribute CloudColor = (0.882, 0.898, 0.914) = rgb 225,229,233
+  attribute CloudCover = 0.640
+  attribute CloudDensity = 0.580
+  attribute OutdoorAmbient = (0.455, 0.455, 0.455) = rgb 116,116,116
+  attribute Wind = (21.000, 0.000, 5.250)
+  Archivable = true
+  ClassName = Folder
+  ExplorerIconContent = Content{SourceType=None}
+  IconTint = (0.000, 0.000, 0.000) = rgb 0,0,0
+  Name = Cloudy
+  [Sky] ServerStorage.ScrapyardKit.Skies.Cloudy.YardSky
+    Archivable = true
+    CelestialBodiesShown = true
+    ClassName = Sky
+    MoonAngularSize = 14.000
+    MoonTextureContent = Content{SourceType=Uri, Uri=rbxasset://sky/moon.jpg}
+    MoonTextureId = rbxasset://sky/moon.jpg
+    Name = YardSky
+    SkyboxBackContent = Content{SourceType=None}
+    SkyboxBk = 
+    SkyboxDn = 
+    SkyboxDownContent = Content{SourceType=None}
+    SkyboxFrontContent = Content{SourceType=None}
+    SkyboxFt = 
+    SkyboxLeftContent = Content{SourceType=None}
+    SkyboxLf = 
+    SkyboxOrientation = (0.000, 0.000, 0.000)
+    SkyboxRightContent = Content{SourceType=None}
+    SkyboxRt = 
+    SkyboxUp = 
+    SkyboxUpContent = Content{SourceType=None}
+    StarCount = 1000.000
+    SunAngularSize = 11.000
+    SunTextureContent = Content{SourceType=Uri, Uri=rbxasset://sky/sun.jpg}
+    SunTextureId = rbxasset://sky/sun.jpg
+  [Atmosphere] ServerStorage.ScrapyardKit.Skies.Cloudy.YardAir
+    Archivable = true
+    ClassName = Atmosphere
+    Color = (0.729, 0.722, 0.690) = rgb 186,184,176
+    Decay = (0.463, 0.455, 0.424) = rgb 118,116,108
+    Density = 0.250
+    Glare = 0.000
+    Haze = 0.600
+    Name = YardAir
+    Offset = 0.300
+    StartDistance = 0.000
+  [ColorCorrectionEffect] ServerStorage.ScrapyardKit.Skies.Cloudy.YardGrade
+    Archivable = true
+    Brightness = 0.000
+    ClassName = ColorCorrectionEffect
+    ColorLutContent = Content{SourceType=None}
+    ColorLutIntensity = 1.000
+    Contrast = 0.120
+    Enabled = true
+    Name = YardGrade
+    Saturation = -0.150
+    TintColor = (0.941, 0.957, 0.980) = rgb 240,244,250
+
+[Folder] ServerStorage.ScrapyardKit.Skies.ToxicPall
+  attribute Ambient = (0.259, 0.282, 0.235) = rgb 66,72,60
+  attribute Brightness = 1.600
+  attribute ClockTime = 14.800
+  attribute CloudColor = (0.396, 0.439, 0.380) = rgb 101,112,97
+  attribute CloudCover = 0.990
+  attribute CloudDensity = 0.890
+  attribute OutdoorAmbient = (0.392, 0.431, 0.353) = rgb 100,110,90
+  attribute Wind = (13.000, 0.000, 3.250)
+  Archivable = true
+  ClassName = Folder
+  ExplorerIconContent = Content{SourceType=None}
+  IconTint = (0.000, 0.000, 0.000) = rgb 0,0,0
+  Name = ToxicPall
+  [Sky] ServerStorage.ScrapyardKit.Skies.ToxicPall.YardSky
+    Archivable = true
+    CelestialBodiesShown = false
+    ClassName = Sky
+    MoonAngularSize = 14.000
+    MoonTextureContent = Content{SourceType=Uri, Uri=rbxasset://sky/moon.jpg}
+    MoonTextureId = rbxasset://sky/moon.jpg
+    Name = YardSky
+    SkyboxBackContent = Content{SourceType=None}
+    SkyboxBk = 
+    SkyboxDn = 
+    SkyboxDownContent = Content{SourceType=None}
+    SkyboxFrontContent = Content{SourceType=None}
+    SkyboxFt = 
+    SkyboxLeftContent = Content{SourceType=None}
+    SkyboxLf = 
+    SkyboxOrientation = (0.000, 0.000, 0.000)
+    SkyboxRightContent = Content{SourceType=None}
+    SkyboxRt = 
+    SkyboxUp = 
+    SkyboxUpContent = Content{SourceType=None}
+    StarCount = 1000.000
+    SunAngularSize = 11.000
+    SunTextureContent = Content{SourceType=Uri, Uri=rbxasset://sky/sun.jpg}
+    SunTextureId = rbxasset://sky/sun.jpg
+  [Atmosphere] ServerStorage.ScrapyardKit.Skies.ToxicPall.YardAir
+    Archivable = true
+    ClassName = Atmosphere
+    Color = (0.627, 0.651, 0.463) = rgb 160,166,118
+    Decay = (0.353, 0.392, 0.267) = rgb 90,100,68
+    Density = 0.250
+    Glare = 0.000
+    Haze = 0.600
+    Name = YardAir
+    Offset = 0.300
+    StartDistance = 0.000
+  [ColorCorrectionEffect] ServerStorage.ScrapyardKit.Skies.ToxicPall.YardGrade
+    Archivable = true
+    Brightness = 0.000
+    ClassName = ColorCorrectionEffect
+    ColorLutContent = Content{SourceType=None}
+    ColorLutIntensity = 1.000
+    Contrast = 0.140
+    Enabled = true
+    Name = YardGrade
+    Saturation = -0.120
+    TintColor = (0.871, 0.941, 0.804) = rgb 222,240,205
+
+[Folder] ServerStorage.ScrapyardKit.Skies.RustSunset
+  attribute Ambient = (0.376, 0.302, 0.271) = rgb 96,77,69
+  attribute Brightness = 3.000
+  attribute ClockTime = 17.600
+  attribute CloudColor = (0.800, 0.529, 0.388) = rgb 204,135,99
+  attribute CloudCover = 0.320
+  attribute CloudDensity = 0.610
+  attribute OutdoorAmbient = (0.588, 0.459, 0.384) = rgb 150,117,98
+  attribute Wind = (12.000, 0.000, 3.000)
+  Archivable = true
+  ClassName = Folder
+  ExplorerIconContent = Content{SourceType=None}
+  IconTint = (0.000, 0.000, 0.000) = rgb 0,0,0
+  Name = RustSunset
+  [Sky] ServerStorage.ScrapyardKit.Skies.RustSunset.YardSky
+    Archivable = true
+    CelestialBodiesShown = true
+    ClassName = Sky
+    MoonAngularSize = 14.000
+    MoonTextureContent = Content{SourceType=Uri, Uri=rbxasset://sky/moon.jpg}
+    MoonTextureId = rbxasset://sky/moon.jpg
+    Name = YardSky
+    SkyboxBackContent = Content{SourceType=None}
+    SkyboxBk = 
+    SkyboxDn = 
+    SkyboxDownContent = Content{SourceType=None}
+    SkyboxFrontContent = Content{SourceType=None}
+    SkyboxFt = 
+    SkyboxLeftContent = Content{SourceType=None}
+    SkyboxLf = 
+    SkyboxOrientation = (0.000, 0.000, 0.000)
+    SkyboxRightContent = Content{SourceType=None}
+    SkyboxRt = 
+    SkyboxUp = 
+    SkyboxUpContent = Content{SourceType=None}
+    StarCount = 1000.000
+    SunAngularSize = 19.000
+    SunTextureContent = Content{SourceType=Uri, Uri=rbxasset://sky/sun.jpg}
+    SunTextureId = rbxasset://sky/sun.jpg
+  [Atmosphere] ServerStorage.ScrapyardKit.Skies.RustSunset.YardAir
+    Archivable = true
+    ClassName = Atmosphere
+    Color = (0.925, 0.651, 0.431) = rgb 236,166,110
+    Decay = (0.588, 0.337, 0.227) = rgb 150,86,58
+    Density = 0.240
+    Glare = 0.500
+    Haze = 1.000
+    Name = YardAir
+    Offset = 0.300
+    StartDistance = 0.000
+  [ColorCorrectionEffect] ServerStorage.ScrapyardKit.Skies.RustSunset.YardGrade
+    Archivable = true
+    Brightness = 0.000
+    ClassName = ColorCorrectionEffect
+    ColorLutContent = Content{SourceType=None}
+    ColorLutIntensity = 1.000
+    Contrast = 0.150
+    Enabled = true
+    Name = YardGrade
+    Saturation = -0.060
+    TintColor = (1.000, 0.910, 0.824) = rgb 255,232,210
+
+[Folder] ServerStorage.ScrapyardKit.Skies.FloodlitNight
+  attribute Ambient = (0.588, 0.620, 0.745) = rgb 150,158,190
+  attribute Brightness = 3.000
+  attribute ClockTime = 22.500
+  attribute CloudColor = (0.357, 0.412, 0.608) = rgb 91,105,155
+  attribute CloudCover = 0.190
+  attribute CloudDensity = 0.380
+  attribute OutdoorAmbient = (0.784, 0.831, 0.941) = rgb 200,212,240
+  attribute Wind = (7.000, 0.000, 1.750)
+  Archivable = true
+  ClassName = Folder
+  ExplorerIconContent = Content{SourceType=None}
+  IconTint = (0.000, 0.000, 0.000) = rgb 0,0,0
+  Name = FloodlitNight
+  [Sky] ServerStorage.ScrapyardKit.Skies.FloodlitNight.YardSky
+    Archivable = true
+    CelestialBodiesShown = true
+    ClassName = Sky
+    MoonAngularSize = 14.000
+    MoonTextureContent = Content{SourceType=Uri, Uri=rbxasset://sky/moon.jpg}
+    MoonTextureId = rbxasset://sky/moon.jpg
+    Name = YardSky
+    SkyboxBackContent = Content{SourceType=None}
+    SkyboxBk = 
+    SkyboxDn = 
+    SkyboxDownContent = Content{SourceType=None}
+    SkyboxFrontContent = Content{SourceType=None}
+    SkyboxFt = 
+    SkyboxLeftContent = Content{SourceType=None}
+    SkyboxLf = 
+    SkyboxOrientation = (0.000, 0.000, 0.000)
+    SkyboxRightContent = Content{SourceType=None}
+    SkyboxRt = 
+    SkyboxUp = 
+    SkyboxUpContent = Content{SourceType=None}
+    StarCount = 2800.000
+    SunAngularSize = 11.000
+    SunTextureContent = Content{SourceType=Uri, Uri=rbxasset://sky/sun.jpg}
+    SunTextureId = rbxasset://sky/sun.jpg
+  [Atmosphere] ServerStorage.ScrapyardKit.Skies.FloodlitNight.YardAir
+    Archivable = true
+    ClassName = Atmosphere
+    Color = (0.204, 0.243, 0.329) = rgb 52,62,84
+    Decay = (0.118, 0.141, 0.196) = rgb 30,36,50
+    Density = 0.180
+    Glare = 0.000
+    Haze = 0.300
+    Name = YardAir
+    Offset = 0.350
+    StartDistance = 0.000
+  [ColorCorrectionEffect] ServerStorage.ScrapyardKit.Skies.FloodlitNight.YardGrade
+    Archivable = true
+    Brightness = 0.000
+    ClassName = ColorCorrectionEffect
+    ColorLutContent = Content{SourceType=None}
+    ColorLutIntensity = 1.000
+    Contrast = 0.120
+    Enabled = true
+    Name = YardGrade
+    Saturation = -0.100
+    TintColor = (0.843, 0.894, 1.000) = rgb 215,228,255
+
+== c. Lights ==
+Workspace.SoloYard.HangarRing: 1122 lights
+  64x Arena flood | PointLight | Brightness 3.000 | Range 120.000 | Color (0.788, 0.839, 0.871) = rgb 201,214,222 | Enabled true | Shadows false
+  128x Dash | PointLight | Brightness 2.640 | Range 120.000 | Color (1.000, 0.945, 0.863) = rgb 255,241,220 | Enabled true | Shadows false
+  32x Emitter | PointLight | Brightness 2.200 | Range 28.000 | Color (1.000, 0.769, 0.549) = rgb 255,196,140 | Enabled true | Shadows false
+  64x Footlight | PointLight | Brightness 1.500 | Range 120.000 | Color (0.788, 0.839, 0.871) = rgb 201,214,222 | Enabled true | Shadows false
+  64x GuideLight | PointLight | Brightness 1.350 | Range 120.000 | Color (0.788, 0.839, 0.871) = rgb 201,214,222 | Enabled true | Shadows false
+  32x Key light | PointLight | Brightness 1.500 | Range 17.000 | Color (1.000, 0.769, 0.549) = rgb 255,196,140 | Enabled true | Shadows false
+  64x Locator | PointLight | Brightness 2.880 | Range 120.000 | Color (1.000, 0.945, 0.863) = rgb 255,241,220 | Enabled true | Shadows false
+  64x Perimeter flood | PointLight | Brightness 2.450 | Range 120.000 | Color (0.788, 0.839, 0.871) = rgb 201,214,222 | Enabled true | Shadows false
+  32x SafetyBar | PointLight | Brightness 1.350 | Range 60.000 | Color (1.000, 0.678, 0.196) = rgb 255,173,50 | Enabled true | Shadows false
+  32x SignLamp | PointLight | Brightness 2.320 | Range 92.000 | Color (1.000, 0.945, 0.863) = rgb 255,241,220 | Enabled true | Shadows false
+  64x Source | SpotLight | Brightness 10.000 | Range 120.000 | Color (1.000, 0.945, 0.863) = rgb 255,241,220 | Enabled true | Shadows false | Angle 65.000 Face Right
+  64x Source | SpotLight | Brightness 10.000 | Range 120.000 | Color (1.000, 0.945, 0.863) = rgb 255,241,220 | Enabled true | Shadows true | Angle 65.000 Face Right
+  32x Sparks | PointLight | Brightness 2.500 | Range 30.000 | Color (1.000, 0.667, 0.353) = rgb 255,170,90 | Enabled true | Shadows false
+  32x Strip | PointLight | Brightness 2.720 | Range 60.000 | Color (1.000, 0.769, 0.549) = rgb 255,196,140 | Enabled true | Shadows false
+  16x Strip | PointLight | Brightness 3.200 | Range 60.000 | Color (1.000, 0.678, 0.196) = rgb 255,173,50 | Enabled true | Shadows false
+  16x Strip | PointLight | Brightness 3.200 | Range 60.000 | Color (1.000, 0.769, 0.549) = rgb 255,196,140 | Enabled true | Shadows false
+  16x Strip | PointLight | Brightness 4.000 | Range 60.000 | Color (1.000, 0.678, 0.196) = rgb 255,173,50 | Enabled true | Shadows false
+  48x Strip | PointLight | Brightness 4.000 | Range 60.000 | Color (1.000, 0.769, 0.549) = rgb 255,196,140 | Enabled true | Shadows false
+  80x Strip | PointLight | Brightness 4.800 | Range 60.000 | Color (1.000, 0.769, 0.549) = rgb 255,196,140 | Enabled true | Shadows false
+  2x Task light | SurfaceLight | Brightness 1.100 | Range 22.000 | Color (1.000, 0.945, 0.863) = rgb 255,241,220 | Enabled true | Shadows false | Angle 126.000 Face Bottom
+  32x TaskLight | PointLight | Brightness 4.000 | Range 120.000 | Color (1.000, 0.945, 0.863) = rgb 255,241,220 | Enabled true | Shadows false
+  48x Utility light | PointLight | Brightness 2.720 | Range 120.000 | Color (1.000, 0.945, 0.863) = rgb 255,241,220 | Enabled true | Shadows false
+  64x Walk light | PointLight | Brightness 1.200 | Range 53.000 | Color (1.000, 0.769, 0.549) = rgb 255,196,140 | Enabled true | Shadows false
+  32x WorkLight | PointLight | Brightness 1.500 | Range 120.000 | Color (0.788, 0.839, 0.871) = rgb 201,214,222 | Enabled true | Shadows false
+Workspace.SoloYard.Arena: 5 lights
+  1x Monocular lens | PointLight | Brightness 2.000 | Range 48.000 | Color (1.000, 0.392, 0.118) = rgb 255,100,30 | Enabled true | Shadows false
+  4x Underlight | PointLight | Brightness 2.000 | Range 60.000 | Color (1.000, 0.890, 0.710) = rgb 255,227,181 | Enabled true | Shadows false
+
+== d. SoloYard ==
+ArenaApothem = 3200.000
+Middle = nil
+SlotSize = 800.000
+(Middle is nil in Edit: the server sets it when the game starts.)
+Arena.Layout current Sky = Clear
+SoloYard:GetPivot() = CFrame(0.000, 0.000, 0.000, 1.000, 0.000, 0.000, 0.000, 1.000, 0.000, 0.000, 0.000, 1.000)
+In Play the server set Middle = (0, 0, 0).
+
+== Pictures ==
+Graphics quality: QualityLevel and EditQualityLevel = Level21, the highest fixed level. Field of view 70. 1920 x 1080.
+A, B, C, D and F were taken in Edit, E in Play (HangarLight active).
+
+Mean brightness of each picture, 0 (black) to 255 (white). "low" is the lower half of the frame, which is mostly ground.
+E includes the game's screens.
+Clear         A 95 (low 68)  B 112 (low 71)  C 124 (low 84)  D 83 (low 63)  E 102 (low 102)  F 100 (low 82)
+Cloudy        A 90 (low 59)  B 114 (low 76)  C 128 (low 88)  D 89 (low 68)  E 107 (low 106)  F 104 (low 82)
+ToxicPall     A 50 (low 39)  B 58 (low 43)  C 69 (low 62)  D 63 (low 42)  E 102 (low 101)  F 56 (low 52)
+RustSunset    A 69 (low 31)  B 77 (low 28)  C 95 (low 54)  D 60 (low 35)  E 105 (low 105)  F 67 (low 40)
+FloodlitNight A 27 (low 38)  B 23 (low 37)  C 17 (low 30)  D 25 (low 26)  E 113 (low 115)  F 26 (low 40)
