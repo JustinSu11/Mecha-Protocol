@@ -156,8 +156,17 @@ local function facing(at: { number }, way: { number }): CFrame
 	return CFrame.lookAt(from, from + along, up) * CFrame.Angles(0, math.pi / 2, 0)
 end
 
+-- Only for the Studio test: whether flat beams are built for a width along the y axis of their attachments, or as before.
+local byY = workspace:GetAttribute("FlatByZ") ~= true
+
 local function bandOf(look: ShowpieceKit.Band, colors: ShowpieceKit.Colors, holder: Part): Band
 	local rests = { facing(look.from, look.out), facing(look.to, look.into) }
+	if look.flat and byY then
+		-- A beam that doesn't face the camera is as wide as the y axis of its attachments, so that one lies down.
+		for i, rest in rests do
+			rests[i] = rest * CFrame.Angles(math.pi / 2, 0, 0)
+		end
+	end
 	local ends = {}
 	for i, rest in rests do
 		local spot = Instance.new("Attachment")
@@ -219,9 +228,10 @@ local function addRing(look: ShowpieceKit.Ring, colors: ShowpieceKit.Colors, hol
 	local middle = CFrame.new(vector(look.at)) * CFrame.Angles(look.lean[1], 0, look.lean[2])
 	local right, up = Vector3.xAxis, Vector3.zAxis
 	-- A beam that doesn't face the camera is as wide as the z axis of its attachments, so that one points away from the middle.
-	local across = if look.flat then Vector3.yAxis else right
+	local isTurned = look.flat and not byY
+	local across = if isTurned then Vector3.yAxis else right
 	local left = middle * CFrame.fromMatrix(right * -look.radius, up, across)
-	local other = middle * CFrame.fromMatrix(right * look.radius, -up, if look.flat then across else -right)
+	local other = middle * CFrame.fromMatrix(right * look.radius, -up, if isTurned then across else -right)
 	for half = 1, 2 do
 		local from, to = if half == 1 then left else other, if half == 1 then other else left
 		local made = beamOf(from, to, colors[look.color], look.wide, look.bright, holder)

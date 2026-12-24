@@ -120,6 +120,8 @@ local builds: { [string]: any } = {
 for _, grade in GRADES do
 	builds["look" .. grade] = with(starter(), grade .. "Cloak")
 end
+builds.lookRailgun = with(starter(), "ForbiddenRailgun")
+builds.lookSeeker = with(starter(), "CataclysmSeeker")
 builds.lookHuge = huge()
 builds.lookLopsided = with(lopsided(), "JunkCloak")
 return builds
