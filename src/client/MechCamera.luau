@@ -255,9 +255,9 @@ function MechCamera.leave()
 	followed = nil
 	local player, camera = Players.LocalPlayer, workspace.CurrentCamera
 	-- Every frame, because Roblox's camera would zoom into the wreck, and can come back by itself when the clone spawns.
-	local view = camera.CFrame
+	local last = camera.CFrame
 	RunService:BindToRenderStep("LastView", Enum.RenderPriority.Last.Value, function()
-		camera.CameraType, camera.CFrame = Enum.CameraType.Scriptable, view
+		camera.CameraType, camera.CFrame = Enum.CameraType.Scriptable, last
 	end)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
