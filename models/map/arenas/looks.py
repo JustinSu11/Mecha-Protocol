@@ -120,12 +120,12 @@ LANDMARK = {
 
 
 # The bright skies in Roblox make every color a good deal lighter, so a color is this much darker there than in the pictures. The
-# first arena's sand gets (103, 66, 36) after its texture, and shows as (198, 150, 102).
+# first arena's sand gets about (100, 67, 40) after its texture, and shows as (198, 150, 102).
 DARKER = 0.55
 # The yard's own textures (arena_materials.luau) darken the color that the ground gets, and turn it brown: so much of red, green
 # and blue is left in linear light, measured by the first arena's thread in pictures from Roblox (arena_far.py). To see a violet
 # rock, it has to get more blue than that. Roblox's own textures, such as snow, aren't measured yet and count as 1.
-DIRT, STONE = (0.72, 0.59, 0.45), (0.46, 0.36, 0.26)
+DIRT, STONE = (0.66, 0.61, 0.56), (0.36, 0.31, 0.23)
 LEFT = {"Sand": DIRT, "Ground": DIRT, "Mud": DIRT, "Salt": DIRT, "Rock": STONE, "Slate": STONE, "Basalt": STONE}
 
 
