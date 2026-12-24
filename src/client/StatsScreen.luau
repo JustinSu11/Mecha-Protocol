@@ -181,13 +181,21 @@ function StatsScreen.start()
 	local stand = ShopUi.stand(stage)
 	stand.paint(colors.line)
 	-- The name over the mech beside the list, and what the window is waiting for or couldn't do.
-	local caption = text(body, "", 22)
-	caption.TextXAlignment = Enum.TextXAlignment.Center
-	local under = text(body, "", 15)
+	local words = Instance.new("Frame")
+	words.AnchorPoint = Vector2.new(0.5, 0)
+	words.AutomaticSize = Enum.AutomaticSize.XY
+	words.BackgroundColor3 = colors.steel
+	words.BackgroundTransparency = ShopUi.PANEL_FADE
+	ShopUi.pad(words, 10, 2)
+	ShopUi.list(words, 0).HorizontalAlignment = Enum.HorizontalAlignment.Center
+	words.Parent = body
+	local caption, under = text(words, "", 22), text(words, "", 15)
 	under.TextColor3 = colors.dim
-	under.TextXAlignment = Enum.TextXAlignment.Center
-	ShopUi.outline(caption)
-	ShopUi.outline(under)
+	for order, label in { caption, under } do
+		label.LayoutOrder = order
+		label.Size = UDim2.new()
+		label.AutomaticSize = Enum.AutomaticSize.XY
+	end
 	local mechPanel, mechBox = scrollPanel(body)
 	local statsPanel, statsBox = scrollPanel(body)
 	local listPanel = ShopUi.panel(body)
@@ -715,9 +723,7 @@ function StatsScreen.start()
 
 		-- Words over the mech: whose it is beside the list, or why nothing is there yet.
 		caption.TextSize, under.TextSize = ShopUi.text(pick(16, 13)), ShopUi.text(pick(13, 11))
-		caption.Position, caption.Size = UDim2.fromOffset(left, top + 4), UDim2.fromOffset(right - left, pick(28, 18))
-		under.Position = UDim2.fromOffset(left, top + 4 + pick(28, 18))
-		under.Size = UDim2.fromOffset(right - left, pick(20, 15))
+		words.Position = UDim2.fromOffset(math.floor((left + right) / 2), top + 4)
 		if file and isList then
 			caption.Text = withClan(file.name, file.clan, TAG_COLOR)
 			local power = UiText.number(BuildRules.power(file.build))
@@ -726,6 +732,8 @@ function StatsScreen.start()
 			caption.Text = ""
 			under.Text = if file then "" elseif problem then UiText.escape(problem) elseif id then "Loading..." else ""
 		end
+		caption.Visible, under.Visible = caption.Text ~= "", under.Text ~= ""
+		words.Visible = caption.Visible or under.Visible
 		if file and #MechLayout.problems(file.build) == 0 then
 			PartPreview.build(stand.view, kept[file.id].look, file.build)
 			stage.Visible = true

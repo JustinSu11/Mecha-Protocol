@@ -67,7 +67,7 @@ function MechList.new(parent: Instance, isShown: () -> boolean): Page
 	frame.Parent = parent
 	local help = Ui.label(frame, HELP, 15)
 	help.TextXAlignment = Enum.TextXAlignment.Center
-	Ui.outline(help)
+	Ui.plate(help)
 	local shelf = Instance.new("ScrollingFrame")
 	shelf.Selectable = false
 	shelf.BackgroundTransparency = 1

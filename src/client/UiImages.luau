@@ -30,7 +30,6 @@ UiImages.icons = {
 	KindUtility = "",
 	-- White masks for tinting. Use a horizontal slice at x=16..240 and the full 128 height.
 	BuyPlate = "113476064234255",
-	OfferRays = "97816051728779",
 } :: { [string]: string }
 
 -- The image of `name`, ready for an ImageLabel, or nothing while it isn't uploaded.

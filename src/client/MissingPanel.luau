@@ -22,7 +22,6 @@ local MissingPanel = {}
 type Sizes = { width: number, head: number, row: number, button: number, all: number, text: number }
 local BIG: Sizes = { width = 340, head = 34, row = 52, button = 120, all = Ui.tall(38), text = 15 }
 local SMALL: Sizes = { width = 300, head = Ui.tall(30), row = Ui.tall(42), button = 108, all = Ui.tall(34), text = 12 }
-local GAP = 8
 -- Seconds between two purchases of "Get all". The server takes no faster ones.
 local BUY_EVERY = 0.2
 -- Seconds until the Robux prices have certainly arrived.
@@ -290,7 +289,8 @@ function MissingPanel.new(parent: Instance, changed: (id: string, count: number)
 			sizes = if layout.compact then SMALL else BIG
 			local room = layout.free
 			free = room.h
-			panel.Position = UDim2.new(1, -GAP, 0, room.y)
+			-- Beside the mech's numbers, never on top of them.
+			panel.Position = UDim2.fromOffset(room.x + room.w, room.y)
 			update()
 		end,
 		open = function()

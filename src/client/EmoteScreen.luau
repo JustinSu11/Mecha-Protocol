@@ -71,7 +71,7 @@ function EmoteScreen.start()
 	end)
 
 	local hint = Ui.label(body, "Pick an emote, then pick its place on the wheel. The two swap.", 15)
-	Ui.outline(hint)
+	Ui.plate(hint)
 	-- Takes every click and tap on the wheel.
 	local ring = Instance.new("TextButton")
 	ring.Text = ""
@@ -165,6 +165,18 @@ function EmoteScreen.start()
 			end)
 			spot.Parent = ring
 		end
+		-- The words in the middle stand on a plate, because the hangar is behind them.
+		local plate = Instance.new("Frame")
+		plate.AnchorPoint = Vector2.new(0.5, 0.5)
+		plate.Position = UDim2.fromScale(0.5, 0.5)
+		plate.Size = UDim2.fromOffset(inner * 2 - 6, inner * 2 - 6)
+		plate.BorderSizePixel = 0
+		plate.BackgroundColor3 = Ui.colors.steel
+		plate.BackgroundTransparency = Ui.PANEL_FADE
+		local round = Instance.new("UICorner")
+		round.CornerRadius = UDim.new(0.5, 0)
+		round.Parent = plate
+		plate.Parent = ring
 		faceName, faceNote = Wheel.middle(ring, inner, isPhone)
 		paint()
 	end

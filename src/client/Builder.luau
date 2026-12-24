@@ -50,8 +50,8 @@ local Builder = {}
 
 -- Moving further than this while pressing turns the camera instead of clicking, in pixels.
 local TAP_SLOP = 10
-local COPIED = "Copied from the archive. Get the gray parts from the list at the right or remove them, then save. "
-	.. "Colors you don't have yet are left off. Exit without saving to keep your old build."
+local COPIED = "Get the gray parts from the list or remove them, then save. Colors you don't have are left off. "
+	.. "Exit without saving to keep your old build."
 -- How far the camera turns for each pixel the mouse moves while it looks through the crosshair, compared with a drag.
 local LOOK_SPEED = 0.4
 -- How far a stick pushed all the way turns the camera in a second, in the same pixels.

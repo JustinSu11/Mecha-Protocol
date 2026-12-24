@@ -235,6 +235,26 @@ function ShopUi.label(parent: Instance, text: string, size: number?, font: Font?
 	return label
 end
 
+-- Puts a dark plate behind words that float over the hangar, whose busy walls make them hard to read. With `fits` the
+-- plate is only as wide as the words, and the label's position is the edge that its anchor names.
+function ShopUi.plate(label: TextLabel, fits: boolean?)
+	label.BackgroundColor3 = ShopUi.colors.steel
+	label.BackgroundTransparency = ShopUi.PANEL_FADE
+	ShopUi.pad(label, 8, 0)
+	if fits then
+		label.TextWrapped = false
+		label.AutomaticSize = Enum.AutomaticSize.X
+		label.Size = UDim2.new(0, 0, label.Size.Y.Scale, label.Size.Y.Offset)
+	end
+end
+
+-- The name of a part, a crate or a look at the top of its page, as rich text: heavy capitals, 24 pixels high on a PC.
+function ShopUi.headline(name: string, hex: string?): string
+	local raised =
+		`<font face="Oswald" weight="600" size="{ShopUi.text(24)}">{UiText.escape(string.upper(name))}</font>`
+	return if hex then UiText.colored(raised, hex) else raised
+end
+
 -- A white plate with the name of a key on it, as wide as the name and at least a square.
 function ShopUi.key(parent: Instance, text: string, height: number): TextLabel
 	local key = Ui.label(parent, text, 13, ShopUi.fonts.number)
@@ -625,7 +645,7 @@ end
 
 -- A grid of shop cards that is as tall as its cards. As many fit on a line as the width allows, and at least two.
 -- With `isEven`, it uses fewer columns if that fills every line.
-function ShopUi.cards(parent: Instance, order: number, isEven: boolean?): Frame
+function ShopUi.cards(parent: Instance, order: number, isEven: boolean?, least: number?): Frame
 	local grid = Instance.new("Frame")
 	grid.Size = UDim2.new(1, 0, 0, ITEM_STRIP + ITEM_PLATE)
 	grid.BackgroundTransparency = 1
@@ -636,7 +656,7 @@ function ShopUi.cards(parent: Instance, order: number, isEven: boolean?): Frame
 	layout.Parent = grid
 	local function fit()
 		local width = TvScale.size(grid).X
-		local columns = GridFit.columns(width, ITEM_WIDTH, ITEM_GAP)
+		local columns = GridFit.columns(width, least or ITEM_WIDTH, ITEM_GAP)
 		if IS_PHONE then
 			columns = math.min(columns, PHONE_COLUMNS)
 		end
@@ -837,13 +857,11 @@ function ShopUi.stand(parent: Instance): Stand
 	view.Size = UDim2.new(1, 0, 1, -48)
 	-- Dragging it must not turn the camera.
 	view.Active = true
-	local hint = ShopUi.label(parent, "Drag to turn", 14)
+	local hint = ShopUi.label(parent, "Drag to turn", 13)
 	hint.AnchorPoint = Vector2.new(0.5, 1)
 	hint.Position = UDim2.new(0.5, 0, 1, -14)
-	hint.Size = UDim2.fromOffset(120, 20)
-	hint.TextXAlignment = Enum.TextXAlignment.Center
-	hint.TextColor3 = ShopUi.colors.bone
-	ShopUi.outline(hint)
+	hint.Size = UDim2.fromOffset(0, ShopUi.pick(26, 22))
+	ShopUi.plate(hint, true)
 	-- A controller can't drag.
 	KeyNames.follow(hint, function()
 		hint.Visible = not KeyNames.onPad()
@@ -1007,12 +1025,16 @@ function ShopUi.grade(item: Item, grade: number, muted: boolean?)
 	item.name.TextColor3 = if muted then ShopUi.colors.dim else ShopUi.colors.bone
 end
 
--- Writes a price, such as "14,400 SCRAP", with a gear instead of the word. `old` is the price it had before a deal. A
--- price the player can't pay yet turns red and gets a lock, for who can't see the red. Anything that is no price in
--- Scrap stays as it is written.
+-- Writes a price, such as "14,400 SCRAP", with a gear instead of the word, and one in Robux in white with Roblox's own
+-- icon. A crate can have both, with the Scrap first. `old` is the price it had before a deal. A price the player can't
+-- pay yet turns red and gets a lock, for who can't see the red. Anything that is no price stays as it is written.
 function ShopUi.writePrice(label: TextLabel, text: string, canPay: boolean?, old: number?)
 	local offer = BuyText.read(text)
-	local isScrap = offer ~= nil and offer.currency == "Scrap" and offer.words == ""
+	local isRobux = offer ~= nil and offer.currency == "Robux" and offer.words == ""
+	-- What a crate says after the number, where a gear can stand before it instead.
+	local both = string.gsub(text, BuyText.SMALL_SCRAP, "")
+	local isBoth = both ~= text
+	local isScrap = isBoth or (offer ~= nil and offer.currency == "Scrap" and offer.words == "")
 	local letters = label.TextSize / TextPx.LINE
 	local was = label:FindFirstChild("Old")
 	local icon = label:FindFirstChild("Coin")
@@ -1046,9 +1068,19 @@ function ShopUi.writePrice(label: TextLabel, text: string, canPay: boolean?, old
 		crossed.Position = UDim2.fromOffset(-before, 0)
 		crossed.Size = UDim2.new(0, left, 1, 0)
 	end
-	local shown = if coin and isScrap and offer then offer.price else text
+	local shown = text
+	if coin and isBoth then
+		shown = both
+	elseif offer and isRobux then
+		shown = `{BuyText.ROBUX} {offer.price}`
+	elseif offer and coin and isScrap then
+		shown = offer.price
+	end
 	label.Text = if canPay == false then `{shown} 🔒` else shown
-	label.TextColor3 = if canPay == false then ShopUi.colors.short else ShopUi.colors.scrap
+	label.TextColor3 = if canPay == false
+		then ShopUi.colors.short
+		elseif isRobux and not isBoth then ShopUi.colors.bone
+		else ShopUi.colors.scrap
 end
 
 function ShopUi.setPrice(item: Item, text: string, canPay: boolean?, old: number?)

@@ -22,16 +22,14 @@ local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local StarterCard = {}
 
 -- The row of items on the card, in shares of its height, and the gap between two items in shares of its width.
-local TOP, TALL, GAP = 0.175, 0.77, 0.01
+local TOP, TALL, GAP = 0.235, 0.72, 0.01
 -- The gun is longer than the rest, so its box is this much wider.
 local WIDE_SHARE = 1.5
 local COLUMNS = 4
+-- How much the price grows with each wave.
+local FOOT_BEAT = 1.015
 -- How much of its grade's color the foot of the gun's box has.
 local HERO_SHARE = 0.73
--- The rays in a box: how see-through they are, and how large, in shares of the box's height. The gun's are brighter and
--- larger.
-local RAYS_FADE, RAYS_SIZE = 0.75, 1.7
-local HERO_RAYS_FADE, HERO_RAYS_SIZE = 0.6, 2.3
 -- The most an item's name is, in design pixels.
 local NAME_TEXT = Ui.pick(15, 12)
 -- On a card narrower than this, as on an upright phone, it is taller and an item's name takes two lines.
@@ -39,8 +37,8 @@ local NARROW, NARROW_TALL = 500, 280
 -- Where an item's picture belongs in its box, and how far it hops, as a share of the box.
 local ART, HOP = UDim2.fromScale(0.5, 0.4), 0.09
 -- The shop's window draws by ZIndex alone, whatever a piece sits in, so every piece of a picture needs its own above the
--- rays.
-local RAYS_LAYER, ART_LAYER, NAME_LAYER = 2, 3, 4
+-- box.
+local ART_LAYER, NAME_LAYER = 3, 4
 -- Where the gun glints, as shares of its box, and how large, as a share of the box's height.
 local GLINTS = {
 	{ x = 0.12, y = 0.24, size = 0.24 },
@@ -49,7 +47,7 @@ local GLINTS = {
 	{ x = 0.32, y = 0.64, size = 0.16 },
 }
 
-type Item = { box: Frame, art: Frame, scale: UIScale, rays: UIScale }
+type Item = { box: Frame, art: Frame, scale: UIScale }
 
 local function layer(parent: Instance, zIndex: number): Frame
 	local frame = Instance.new("Frame")
@@ -60,7 +58,7 @@ local function layer(parent: Instance, zIndex: number): Frame
 	return frame
 end
 
--- One item's box: rays, then its picture (`art`), then its count and name.
+-- One item's box: its picture (`art`), then its count and name.
 local function addBox(row: Frame, order: number, share: number, text: string, color: Color3?): Item
 	local isHero = order == 1
 	local box = layer(row, 1)
@@ -78,13 +76,6 @@ local function addBox(row: Frame, order: number, share: number, text: string, co
 		fill.Rotation = 90
 		fill.Parent = box
 	end
-	local rays = OfferCard.rays(box, UDim2.fromScale(0.5, 0.4))
-	local size = if isHero then HERO_RAYS_SIZE else RAYS_SIZE
-	rays.ImageColor3 = color or Ui.colors.head
-	rays.ImageTransparency = if isHero then HERO_RAYS_FADE else RAYS_FADE
-	rays.Size = UDim2.fromScale(size, size)
-	rays.SizeConstraint = Enum.SizeConstraint.RelativeYY
-	rays.ZIndex = RAYS_LAYER
 	local art = layer(box, ART_LAYER)
 	art.AnchorPoint = Vector2.new(0.5, 0.4)
 	art.Position = ART
@@ -101,13 +92,12 @@ local function addBox(row: Frame, order: number, share: number, text: string, co
 	local limit = Instance.new("UITextSizeConstraint")
 	TvScale.limit(limit, Ui.text(NAME_TEXT, NAME_TEXT))
 	limit.Parent = name
-	return { box = box, art = art, scale = OfferMotion.scale(art), rays = OfferMotion.scale(rays) }
+	return { box = box, art = art, scale = OfferMotion.scale(art) }
 end
 
 -- Makes an item land: it pops up, and a part starts as a black shape and then gets its colors.
 local function land(item: Item)
 	OfferMotion.pop(item.scale)
-	OfferMotion.burst(item.rays)
 	for _, piece in item.art:GetDescendants() do
 		if piece:IsA("ViewportFrame") then
 			OfferMotion.light(piece)
@@ -194,7 +184,8 @@ local function animate(
 		at = #items * OfferMotion.BETWEEN,
 		run = function()
 			card.shine()
-			OfferMotion.beat(card.footScale)
+			-- The bar is as wide as the card, so a normal beat would stick out far at its sides.
+			OfferMotion.beat(card.footScale, FOOT_BEAT)
 		end,
 	})
 	for order, glint in GLINTS do
@@ -213,7 +204,7 @@ local function animate(
 		ready = function()
 			card.footScale.Scale = 0
 			for _, item in items do
-				item.scale.Scale, item.rays.Scale = 0, 0
+				item.scale.Scale = 0
 			end
 		end,
 		move = function(time)

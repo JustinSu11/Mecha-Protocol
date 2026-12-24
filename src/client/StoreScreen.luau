@@ -164,11 +164,7 @@ function StoreScreen.start()
 				lines[at] = UiText.escape(line)
 			end
 			lines[1] = UiText.colored(lines[1], hex)
-			table.insert(
-				lines,
-				1,
-				`<font size="{Ui.text(24, 19)}"><b>{UiText.colored(string.upper(part.name), hex)}</b></font>`
-			)
+			table.insert(lines, 1, Ui.headline(part.name, hex))
 			table.insert(lines, `<b>You have {have}</b> ({spare} spare)`)
 			if message ~= "" then
 				table.insert(lines, `<b>{UiText.colored(message, Ui.colors.head:ToHex())}</b>`)

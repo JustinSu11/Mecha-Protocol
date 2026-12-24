@@ -267,12 +267,8 @@ function ExtrasScreen.start()
 	local note = Ui.label(menu.window.body, "", 13)
 	note.AnchorPoint = Vector2.new(1, 0)
 	note.Position = UDim2.new(1, -CHIP_SIDE, 0, CHIP_TOP)
-	note.Size = UDim2.new(0.4, 0, 0, CHIP_HEIGHT)
-	-- It floats over the hangar.
-	Ui.outline(note)
-	note.TextXAlignment = Enum.TextXAlignment.Right
-	note.TextWrapped = false
-	note.TextTruncate = Enum.TextTruncate.AtEnd
+	note.Size = UDim2.fromOffset(0, CHIP_HEIGHT)
+	Ui.plate(note, true)
 	panel.Position = UDim2.fromOffset(0, CHIP_TOP + CHIP_HEIGHT)
 	panel.Size = UDim2.new(1, 0, 1, -CHIP_TOP - CHIP_HEIGHT)
 	-- The price at a card's foot. Without a product it isn't for sale yet.

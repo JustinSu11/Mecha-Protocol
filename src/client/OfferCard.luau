@@ -2,7 +2,6 @@
 -- An offer: the whole card is the buy button, with a big picture, a name and a price at its foot. Justin approved it on
 -- 2026-12-21, after the shops of Brawl Stars, Blade Ball and Pet Simulator 99, and on 2026-12-24 the flat look of the
 -- shop's cards, which it has now: a light behind the picture and a ribbon for a deal. A screen moves it with OfferMotion.
-local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local BuyText = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("BuyText"))
@@ -13,7 +12,6 @@ local HoverFlip = require(script.Parent:WaitForChild("HoverFlip"))
 local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
-local UiImages = require(script.Parent:WaitForChild("UiImages"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local OfferCard = {}
@@ -69,8 +67,8 @@ local FOOT = 0.235
 local DETAIL, DETAIL_FADE = 0.08, 0.38
 -- How wide a letter is on average, as a share of the text size.
 local LETTER = 0.52
--- How much of the card's width a name has beside a ribbon.
-local BESIDE_RIBBON = 0.62
+-- How much of the card's width a name has, and how much beside a ribbon.
+local NAME_WIDTH, BESIDE_RIBBON = 0.88, 0.62
 -- The smallest a single small line gets before it breaks, and how much larger two lines may be.
 local SMALLEST, BROKEN = 12, 1.6
 -- How high a small line is for its text.
@@ -83,8 +81,6 @@ local VIEW_TOP = 0.2
 OfferCard.VIEW = UDim2.fromScale(0.5, VIEW_TOP)
 -- The strip on the best offer, as a share of the card's height.
 local BEST = 0.09
--- How see-through the rays are, and how many seconds one turn takes. They fade out before the edge of the card.
-local RAYS_FADE, RAYS_TIME = 0.72, 24
 
 local function box(parent: Instance, name: string): Frame
 	local frame = Instance.new("Frame")
@@ -92,26 +88,6 @@ local function box(parent: Instance, name: string): Frame
 	frame.BorderSizePixel = 0
 	frame.Parent = parent
 	return frame
-end
-
--- Sun rays that turn slowly around a point of `parent`, or stand still for players who asked for less movement.
-function OfferCard.rays(parent: Instance, position: UDim2): ImageLabel
-	local rays = Instance.new("ImageLabel")
-	rays.Name = "Rays"
-	rays.AnchorPoint = Vector2.new(0.5, 0.5)
-	rays.Position = position
-	rays.Size = UDim2.fromScale(1, 1)
-	rays.SizeConstraint = Enum.SizeConstraint.RelativeXX
-	rays.BackgroundTransparency = 1
-	rays.Image = UiImages.icon("OfferRays") or ""
-	rays.ImageTransparency = RAYS_FADE
-	rays.Parent = parent
-	if not GuiService.ReducedMotionEnabled then
-		TweenService:Create(rays, TweenInfo.new(RAYS_TIME, Enum.EasingStyle.Linear, Enum.EasingDirection.In, -1), {
-			Rotation = 360,
-		}):Play()
-	end
-	return rays
 end
 
 function OfferCard.create(parent: Instance, order: number): Offer
@@ -206,11 +182,10 @@ function OfferCard.create(parent: Instance, order: number): Offer
 	local function fit()
 		local size = TvScale.size(button)
 		name.TextSize = Ui.text(math.max(math.floor(math.min(size.X * 0.15, size.Y * 0.12)), 12))
-		if sticker.Visible and sticker.Rotation ~= 0 then
-			-- A ribbon across the corner covers the end of a long name.
-			local fitting = size.X * BESIDE_RIBBON / math.max(TextPx.capitals(name.Text, 1), 1)
-			name.TextSize = math.min(name.TextSize, Ui.text(math.max(fitting, 11), math.max(fitting, 11)))
-		end
+		-- A long name gets smaller before it touches the edges, and sooner beside a ribbon, which covers its end.
+		local share = if sticker.Visible and sticker.Rotation ~= 0 then BESIDE_RIBBON else NAME_WIDTH
+		local fitting = math.max(size.X * share / math.max(TextPx.capitals(name.Text, 1), 1), 11)
+		name.TextSize = math.min(name.TextSize, Ui.text(fitting, fitting))
 		price.TextSize = Ui.text(math.max(math.floor(math.min(size.Y * FOOT * 0.62, size.X * 0.2)), 14))
 		if words then
 			-- Long words, such as "NEXT SEASON", get smaller so they stay on the card.
@@ -230,6 +205,8 @@ function OfferCard.create(parent: Instance, order: number): Offer
 		local lines = if isBroken then 2 else rows
 		local high = math.max(size.Y * DETAIL, detail.TextSize * LINE)
 		detail.Size = UDim2.new(1, if isPlated then -12 else 0, 0, math.ceil(high * lines))
+		-- The picture stands above a plate, never behind it.
+		view.Size = UDim2.new(1, -4, 1 - VIEW_TOP, if isPlated then -math.ceil(high * lines) - 4 else 0)
 		best.TextSize = math.max(math.floor(size.Y * BEST), Ui.text(11))
 		local under = if ribbon.Visible then BEST else 0
 		name.Position = UDim2.fromScale(0, under + 0.02)

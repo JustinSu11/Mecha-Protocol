@@ -94,8 +94,8 @@ function LookPage.create(menu: HangarMenu.Menu, order: number, ask: (id: string)
 	note.AnchorPoint = Vector2.new(0.5, 1)
 	-- Both stand above the middle, clear of the buttons for the moments on a low screen.
 	note.Position = UDim2.new(0.5, 0, 0.5, -28)
-	note.Size = UDim2.new(1, 0, 0, 28)
-	note.TextXAlignment = Enum.TextXAlignment.Center
+	note.Size = UDim2.fromOffset(0, 32)
+	Ui.plate(note, true)
 	Ui.outline(note)
 	local again = Ui.button(menu.side, "TRY AGAIN", 1)
 	again.AnchorPoint = Vector2.new(0.5, 0)
@@ -133,7 +133,7 @@ function LookPage.create(menu: HangarMenu.Menu, order: number, ask: (id: string)
 			return
 		end
 		local lines = {
-			`<font face="Oswald" size="{Ui.text(24)}">{string.upper(look.name)}</font>`,
+			Ui.headline(look.name),
 			"This is your mech. A look works on every mech you build.",
 			"",
 		}

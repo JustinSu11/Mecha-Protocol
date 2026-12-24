@@ -35,6 +35,8 @@ local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local CrateScreen = {}
 
 local REFRESH_EVERY = 0.2
+-- The chip that takes the mark off the part being chased.
+local NO_MARK = "NO MARK"
 -- Cheapest first. The last two are the Robux crates, which only hold their place until they have products.
 local ORDER = { "Rustbox", "Lockbox", "Warden", "Doomsday", "Contraband", "Kingpin" }
 local SMALL_ROW = 32
@@ -46,7 +48,7 @@ local CHIP_HEIGHT, CHIP_ROOM, CHIP_GAP, CHIP_TEXT = Ui.tall(Ui.pick(30, 28)), Ui
 local CHANCE_WIDTH, NAMES_WIDTH = 74, 260
 -- The most ways to buy one Robux crate, such as 1, 5 or 10 at once.
 local MOST_OFFERS = 3
--- The names of the smaller sizes. The biggest has the red BEST ribbon and says how many it holds.
+-- The names of the smaller sizes. The biggest has the BEST strip and says how many it holds.
 local OFFER_NAMES = { "GOOD", "BETTER" }
 -- The offers' colors from the smallest to the best, and how tall one is for its width.
 local OFFER_TINTS: { OfferCard.Tint } = { "Steel", "Blue", "Gold" }
@@ -67,9 +69,11 @@ local function percent(value: number): string
 	return (string.gsub(string.gsub(string.format("%.4f", value), "0+$", ""), "%.$", "")) .. "%"
 end
 
--- A crate's or a chosen part's name, as the heading of its page.
-local function heading(text: string): string
-	return `<font face="Oswald" size="{Ui.text(24)}">{string.upper(text)}</font>`
+-- Makes a button one of the chips in a row, as wide as its words.
+local function chip(button: TextButton, words: string)
+	button.TextSize = Ui.text(CHIP_TEXT, 11)
+	button.TextWrapped = false
+	button.Size = UDim2.fromOffset(TextPx.capitals(words, Ui.pick(CHIP_TEXT, 11)) + 2 * CHIP_ROOM, CHIP_HEIGHT)
 end
 
 -- Text that stands straight on a page's panel, with no box of its own inside it.
@@ -226,9 +230,8 @@ function CrateScreen.start()
 	local chaseItems: { GuiObject } = { chaseTitle, chaseRow, chaseBar.frame, chaseSince, chaseBox }
 
 	-- The cards to choose the chased part from, over the whole width of the shop.
-	local noMarkButton = Ui.button(panel, "NO MARK", 16)
-	noMarkButton.Size = UDim2.fromOffset(Ui.pick(140, 110), SMALL)
-	noMarkButton.TextSize = Ui.text(15, 12)
+	local noMarkButton = Ui.button(kindRow, NO_MARK, #Crates.CHOICES + 1)
+	chip(noMarkButton, NO_MARK)
 	local pickGrid = Instance.new("Frame")
 	pickGrid.BackgroundTransparency = 1
 	pickGrid.LayoutOrder = 17
@@ -247,7 +250,8 @@ function CrateScreen.start()
 	pickLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fitPicks)
 	local pickCards: { [string]: PartCard.Card } = {}
 	local crateTitle = Ui.section(panel, "Crates", 310)
-	local crateGrid = Ui.cards(panel, 311)
+	-- All six crates side by side on a PC.
+	local crateGrid = Ui.cards(panel, 311, false, Ui.pick(180, 150))
 
 	-- Why a try to buy failed, right above the button that was pressed.
 	local failText = Ui.label(panel, "", 15, Ui.fonts.strong)
@@ -540,7 +544,7 @@ function CrateScreen.start()
 		pickGrid.Visible = picking
 		if picking then
 			openButton.Visible, openManyButton.Visible, buyButton.Visible = false, false, false
-			info.Text = `{heading("Choose the part you chase")}\n`
+			info.Text = `{Ui.headline("Choose the part you chase")}\n`
 				.. `From crate {climb.from} a {Grades.names[#Grades.names]} part from the Kingpin Crate is always this one. `
 				.. "You can change it at any time."
 			showPicks()
@@ -601,7 +605,7 @@ function CrateScreen.start()
 				panel.CanvasPosition = Vector2.zero
 			end
 			hadBefore = have
-			info.Text = `{UiText.colored(heading(crate.name), hex)}\n`
+			info.Text = `{Ui.headline(crate.name, hex)}\n`
 				.. (if note and note.worked then `<b>{UiText.colored(note.text, Ui.colors.good:ToHex())}</b>\n` else "")
 				.. `<b>You have {have} to open.</b> Each one holds 1 {string.lower(choice)} part and 3 smaller parts.\n`
 				.. (if short > 0
@@ -632,9 +636,7 @@ function CrateScreen.start()
 
 	for order, name in Crates.CHOICES do
 		local item = Ui.button(kindRow, string.upper(name), order)
-		item.TextSize = Ui.text(CHIP_TEXT, 11)
-		item.TextWrapped = false
-		item.Size = UDim2.fromOffset(TextPx.capitals(name, Ui.pick(CHIP_TEXT, 11)) + 2 * CHIP_ROOM, CHIP_HEIGHT)
+		chip(item, name)
 		choices[name] = item
 		item.Activated:Connect(function()
 			if picking then

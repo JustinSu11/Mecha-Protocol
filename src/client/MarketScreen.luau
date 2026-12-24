@@ -125,8 +125,7 @@ function MarketScreen.start()
 				lines[at] = UiText.escape(line)
 			end
 			lines[1] = UiText.colored(lines[1], hex)
-			local name = `<font face="Oswald" size="{Ui.text(24)}">{string.upper(part.name)}</font>`
-			about = `\n{UiText.colored(name, hex)}\n` .. table.concat(lines, "\n")
+			about = `\n{Ui.headline(part.name, hex)}\n` .. table.concat(lines, "\n")
 			local cost = if offer then `{UiText.number(offer.price)} SCRAP` else `{UiText.number(robux or 0)} ROBUX`
 			Ui.tintBuy(buyButton, offer and offer.price)
 			buyButton.Text = `BUY {string.upper(part.name)} FOR {cost}`

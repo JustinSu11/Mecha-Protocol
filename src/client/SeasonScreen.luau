@@ -311,8 +311,7 @@ function SeasonScreen.start()
 	foot.BackgroundTransparency = 1
 	foot.Parent = page
 	local note = Ui.label(foot, "", 14)
-	-- It floats over the hangar.
-	Ui.outline(note)
+	Ui.plate(note)
 	note.TextTruncate = Enum.TextTruncate.AtEnd
 	note.TextColor3 = Ui.colors.bone
 	local buttons = Instance.new("Frame")

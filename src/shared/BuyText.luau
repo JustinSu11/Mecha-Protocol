@@ -8,6 +8,8 @@ export type Currency = "Robux" | "Scrap"
 -- Such as "BUY", "1,600" and Scrap.
 export type Offer = { words: string, price: string, currency: Currency }
 
+-- The small word after a crate's price in Scrap, where its price in Robux follows.
+BuyText.SMALL_SCRAP = ' <font size="11">SCRAP</font>'
 -- Roblox's own letter for the Robux icon.
 BuyText.ROBUX = utf8.char(0xE002)
 
@@ -60,7 +62,7 @@ function BuyText.crate(
 		return "NOT FOR SALE", false
 	elseif scrap and robux then
 		-- The word is small so both fit on a phone's card.
-		local first = `{UiText.number(scrap)} <font size="11">SCRAP</font>`
+		local first = UiText.number(scrap) .. BuyText.SMALL_SCRAP
 		local second = `{BuyText.ROBUX} {UiText.number(robux)}`
 		first = if scrapHex then UiText.colored(first, scrapHex) else first
 		second = if robuxHex then UiText.colored(second, robuxHex) else second

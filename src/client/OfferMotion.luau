@@ -174,12 +174,6 @@ function OfferMotion.lightUp(owner: GuiObject, views: { ViewportFrame }, page: (
 	})
 end
 
--- Brings something from nothing to its size in the moment the picture lights up.
-function OfferMotion.burst(scale: UIScale)
-	scale.Scale = 0
-	TweenService:Create(scale, LIGHT, { Scale = 1 }):Play()
-end
-
 -- A frame of light over something. It starts at `from`, how see-through it is, and fades out.
 function OfferMotion.flash(cover: Frame, from: number)
 	cover.BackgroundTransparency = from
