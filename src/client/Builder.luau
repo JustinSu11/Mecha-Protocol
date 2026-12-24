@@ -665,6 +665,10 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			end
 			local changed = BuildEdit.commit(build, picked, steps)
 			if changed ~= build then
+				-- With their only one on the mech, a new player goes on to SAVE instead of reading that none is left.
+				if isNew and Inventory.count(changed, picked) >= BuildRules.have(owned, picked) then
+					picked = nil
+				end
 				change(changed)
 				GameSounds.play("Place")
 			end

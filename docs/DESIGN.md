@@ -440,7 +440,7 @@ Justin asked on 2026-12-23 for help that comes in pieces: "It cant be super long
 - **In the builder: pick a part, put it on, save.** One line says the next step, numbered 1/3 to 3/3, and a white ring pulses around what to press, as Hello Kitty Cafe marks its buttons on that page. The words fit the keyboard, the touch screen or the controller in use. [The frames](screens/builder/first-build.jpg).
 - **The tips never block anything.** They take the place of the builder's line of help and cover nothing else. A warning, such as a part that doesn't fit, shows instead until it is solved.
 - **They are for players who have never saved a mech.** Someone who leaves without saving sees them again, and after the first save they never come back (Claude's choice).
-- **They point to a new part first.** If the player owns a part that isn't on the mech, such as one from their first crate, the list opens on its kind and the ring marks it. Otherwise it marks a free block (Claude's choice).
+- **They point to a new part first.** If the player owns a part that isn't on the mech, such as one from their first crate, the list opens on its kind and the ring marks it. Otherwise it marks a free block (Claude's choice). Once their only copy of a part is on the mech, their hand is empty, so the tip goes on to SAVE instead of a warning that none is left.
 - **Not decided yet:** whether the practice fight above stays before the first match. The tips for starting a match, the first fight and the first repair wait for that.
 
 ### Bots
