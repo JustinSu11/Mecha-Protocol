@@ -38,7 +38,8 @@ local TAG_COLOR, TITLE_COLOR = "7FE0FF", "F0BE28"
 local TAG_ON_WHITE = "0B5A73"
 -- Screens lower or narrower than this get the phone's sizes, in pixels.
 local SHORT, NARROW = 500, 700
-local TITLE_WIDTH, CLOSE_WIDTH = 74, 60
+-- The room between the window's name and its tabs, and what the close button takes at the right.
+local TITLE_GAP, CLOSE_WIDTH = ShopUi.pick(16, 10), 60
 -- What the server said is asked for again after this many seconds.
 local KEEP = 20
 -- And after this many when it failed.
@@ -144,12 +145,19 @@ function StatsScreen.start()
 	window.frame.Active = false
 	menu.panel.Visible = false
 	addBars(menu.toggle)
-	window.title.Size = UDim2.new(0, TITLE_WIDTH, 1, -2)
 	local tabs = ShopUi.tabs(window.header, TABS)
 	local tabRow = window.header:FindFirstChild("Tabs")
 	if tabRow and tabRow:IsA("ScrollingFrame") then
-		tabRow.Position = UDim2.fromOffset(TITLE_WIDTH, 0)
-		tabRow.Size = UDim2.new(1, -TITLE_WIDTH - CLOSE_WIDTH, 1, -2)
+		-- The heading lies beside Roblox's own buttons, so the tabs start after the window's name.
+		local title = window.title
+		local named = ShopUi.textWidth(title.Text, title.FontFace, title.TextSize) or title.TextSize * 3
+		local function placeTabs()
+			local left = title.Position.X.Offset + named + TITLE_GAP
+			tabRow.Position = UDim2.fromOffset(left, 0)
+			tabRow.Size = UDim2.new(1, -left - CLOSE_WIDTH, 1, -2)
+		end
+		title:GetPropertyChangedSignal("Position"):Connect(placeTabs)
+		placeTabs()
 	end
 
 	local stage = Instance.new("Frame")
@@ -312,7 +320,7 @@ function StatsScreen.start()
 			return y + 24 + pad
 		end
 		local power = BuildRules.power(build)
-		local small = `<font size="{pick(14, 12)}" color="#{colors.dim:ToHex()}"> POWER · {string.upper(
+		local small = `<font size="{ShopUi.text(pick(13, 11))}" color="#{colors.dim:ToHex()}"> POWER · {string.upper(
 			Brackets.of(power)
 		)}</font>`
 		local top = text(mechBox, UiText.number(power) .. small, pick(30, 18), fonts.number)
@@ -691,7 +699,7 @@ function StatsScreen.start()
 		stage.Position, stage.Size = UDim2.fromOffset(left, 0), UDim2.fromOffset(right - left, standTall)
 
 		-- Words over the mech: whose it is beside the list, or why nothing is there yet.
-		caption.TextSize, under.TextSize = pick(22, 14), pick(15, 12)
+		caption.TextSize, under.TextSize = ShopUi.text(pick(16, 13)), ShopUi.text(pick(13, 11))
 		caption.Position, caption.Size = UDim2.fromOffset(left, top + 4), UDim2.fromOffset(right - left, pick(28, 18))
 		under.Position = UDim2.fromOffset(left, top + 4 + pick(28, 18))
 		under.Size = UDim2.fromOffset(right - left, pick(20, 15))
