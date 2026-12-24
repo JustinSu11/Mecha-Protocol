@@ -86,7 +86,7 @@ local function aim(character: Model, root: BasePart, before: number?): number?
 				end
 			end
 		end
-		return free
+		return free / (#ASIDE * #UP)
 	end, toDesk(root))
 	if best and best ~= before then
 		camera.CFrame = CFrame.lookAt(spotAt(best), head)

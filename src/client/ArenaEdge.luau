@@ -22,11 +22,13 @@ local HIGH, DEEP = 600, 100
 local STRIPES, STRIPE, STRIPE_EVERY = 40, 12, 24
 -- The line's width and how high it stands.
 local LINE_WIDE, LINE_HIGH = 7, 5
--- How see-through the wall and the posts at its joints are from afar and up close. The camera hangs up to 320 studs
--- behind a mech, so every piece between the two counts as close, and nothing lies over the mech and what it shoots at.
-local WALL_FAR, WALL_NEAR = 0.62, 0.95
-local POST_FAR, POST_NEAR = 0.45, 0.85
-local NEAR, FAR = 350, 900
+-- How see-through the wall and the posts at its joints are up close and from afar, and from how far on. The camera hangs
+-- up to 320 studs behind a mech, so every piece between the two counts as close, and nothing lies over the mech and
+-- what it shoots at. In the smallest circle the wall is around the whole view, 700 studs away, so it is still thin
+-- there: the posts and the line on the ground show it.
+local NEAR, CLEAR = 350, 0.95
+local WALL_FAR, WALL_SEE = 1800, 0.7
+local POST_FAR, POST_SEE = 900, 0.45
 -- How often the circle is looked at again, in seconds.
 local EVERY = 0.1
 
@@ -69,9 +71,9 @@ function ArenaEdge.start()
 	local state = assert(ReplicatedStorage:WaitForChild("MatchState", math.huge))
 	local folder = Instance.new("Folder")
 	folder.Name = "ArenaEdge"
-	local walls = many(folder, PIECES, PALE, WALL_FAR, Enum.Material.Neon)
+	local walls = many(folder, PIECES, PALE, WALL_SEE, Enum.Material.Neon)
 	local rims = many(folder, PIECES, WHITE, 0.1, Enum.Material.Neon)
-	local posts = many(folder, PIECES, WHITE, POST_FAR, Enum.Material.Neon)
+	local posts = many(folder, PIECES, WHITE, POST_SEE, Enum.Material.Neon)
 	local lines = many(folder, STEPS, PALE, 0, Enum.Material.Neon)
 	local stripes = many(folder, STRIPES, Ui.colors.ink, 0, Enum.Material.SmoothPlastic)
 
@@ -154,8 +156,8 @@ function ArenaEdge.start()
 			local turn = piece / PIECES * 2 * math.pi
 			return Vector3.new(math.cos(turn), 0, math.sin(turn)) * radius
 		end
-		local function fade(item: Part, away: number, far: number, near: number)
-			local see = far + (near - far) * math.clamp((FAR - away) / (FAR - NEAR), 0, 1)
+		local function fade(item: Part, away: number, far: number, least: number)
+			local see = least + (CLEAR - least) * math.clamp((far - away) / (far - NEAR), 0, 1)
 			if math.abs(item.Transparency - see) > 0.01 then
 				item.Transparency = see
 			end
@@ -164,8 +166,8 @@ function ArenaEdge.start()
 			local a, b = corner(piece - 1), corner(piece)
 			local along = b - a
 			local closest = a + along * math.clamp((eye - a):Dot(along) / along:Dot(along), 0, 1)
-			fade(walls[piece], (eye - closest).Magnitude, WALL_FAR, WALL_NEAR)
-			fade(posts[piece], (eye - a).Magnitude, POST_FAR, POST_NEAR)
+			fade(walls[piece], (eye - closest).Magnitude, WALL_FAR, WALL_SEE)
+			fade(posts[piece], (eye - a).Magnitude, POST_FAR, POST_SEE)
 		end
 	end
 

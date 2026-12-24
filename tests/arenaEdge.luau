@@ -165,7 +165,9 @@ check(700)
 assert(#made == count, "parts are moved, never made again")
 
 -- In the running game on 2026-12-24 the wall turned the whole view yellow once it was near, or between the camera and
--- the player's mech, which can be 320 studs apart. Up close it is almost clear, and from afar it is still a wall.
+-- the player's mech, which can be 320 studs apart. Up close it is almost clear, and its posts too, because one of them
+-- stood right in the crosshair. From the middle of the smallest circle it is all around the view, 700 studs away, and
+-- colored the sky and the ground behind it yellow in the second try. So only the posts and the line show it there.
 local function look(eye: any)
 	camera.CFrame = CFrame.new(eye)
 	tick()
@@ -176,12 +178,11 @@ local function look(eye: any)
 			local away = Vector3.new(math.max(math.abs(from.X) - part.Size.X / 2, 0), 0, from.Z).Magnitude
 			if away <= 320 then
 				close += 1
-				assert(part.Transparency >= 0.8, `a piece {away} studs away is only {part.Transparency} see-through`)
-				assert(part.Size.X < 20 or part.Transparency >= 0.9, "the wall colors the view up close")
+				assert(part.Transparency >= 0.9, `a piece {away} studs away is only {part.Transparency} see-through`)
 				assert(part.Transparency < 1, "the wall is gone up close")
 			elseif away >= 1000 then
 				distant += 1
-				assert(part.Transparency < 0.7, `the wall can't be seen from {away} studs`)
+				assert(part.Transparency < 0.85, `the wall can't be seen from {away} studs`)
 			end
 		end
 	end
@@ -199,7 +200,11 @@ look(Vector3.new(-700, 120, 0))
 camera.CFrame = CFrame.new(0, 100, 0)
 tick()
 for _, part in made do
-	assert(part.Transparency < 0.8, "the wall fades though the camera is in the middle")
+	if part.Size.Y >= 330 and part.Size.X > 20 then
+		assert(part.Transparency >= 0.87, `the wall colors the whole view: {part.Transparency}`)
+	else
+		assert(part.Transparency < 0.7, "the posts and the line don't show the wall from the middle")
+	end
 end
 camera.CFrame = CFrame.new(1500, 100, 0)
 

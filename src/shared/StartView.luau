@@ -1,7 +1,7 @@
 --!strict
--- Where the camera starts when a player arrives at their rig in the hangar: where the least stands in the way. Between
--- equally clear spots, the one behind them and turned a little to the builder's desk comes first, then straight behind,
--- then the nearest sides, and in front of them last.
+-- Where the camera starts when a player arrives at their rig in the hangar: behind them and turned a little to the
+-- builder's desk, if that is clear enough. Otherwise where the least stands in the way, and between equally clear spots
+-- straight behind comes first, then the nearest sides, and in front of them last.
 local StartView = {}
 
 -- How many directions around the player are tried.
@@ -9,6 +9,8 @@ StartView.DIRECTIONS = 8
 -- How far the first choice is turned to the builder's desk, in degrees. Straight from behind, the menu at the left edge
 -- covers the desk's BUILD sign.
 local TO_DESK = 20
+-- How much of that view has to be free.
+local ENOUGH = 0.75
 
 -- The order to try them in, as steps around the player away from straight behind, which is 0.
 function StartView.order(): { number }
@@ -28,14 +30,14 @@ function StartView.toDesk(isLeft: boolean): number
 end
 
 -- The clearest direction, or nothing if the player can't be seen from anywhere. `clear` says how much of the view in a
--- direction is free, and 0 rules it out. `first` is a step to try before the others.
+-- direction is free, from 0, which rules it out, to 1. `first` is a step that wins as soon as it is clear enough: a post
+-- of the rig at the edge of it doesn't matter, but one in front of the player does.
 function StartView.pick(clear: (number) -> number, first: number?): number?
-	local steps = StartView.order()
-	if first then
-		table.insert(steps, 1, first)
+	if first and clear(first) >= ENOUGH then
+		return first
 	end
 	local best: number?, most = nil, 0
-	for _, step in steps do
+	for _, step in StartView.order() do
 		local free = clear(step)
 		if free > most then
 			best, most = step, free
