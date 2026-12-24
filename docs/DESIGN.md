@@ -120,7 +120,15 @@ Someone who fights alone against bots never sees the card, because that match en
 
 **A mech can't leave its dock unless it's valid.** The dock stays locked until the mech passes the three validity checks, uses only parts the player owns and is within the size and part limits, and the builder shows what is missing. The server runs the check, so every mech walking around the hangar, practice arena or airlocks is already valid. Pilots can always unplug from the rig and leave the dock on foot, except during a match. Unplugging sends the mech back to its dock.
 
-**Weapons only work in the arena and the practice arenas.** Everywhere else, including the hangar, airlocks and elevator, they are disabled: they can't fire, and ramming does no damage. The server enforces this by where the mech is, so a cheating player can't turn weapons back on.
+**Weapons only work in the arena, the practice arenas and the yard.** Everywhere else, including the hangar, airlocks and elevator, they are disabled: they can't fire, and ramming does no damage. The server enforces this by where the mech is, so a cheating player can't turn weapons back on.
+
+**The yard** is one shared, round place in the middle of the hangar, where everyone waits until the match starts. Justin decided on 2026-12-24: "The yard will be weapons damage off so they can still shoot and fly and move and test their mechs and weapons but they can also just hangout too in their mechs." What follows is Claude's choice of how that works:
+
+- Every weapon and ability works there with all its effects.
+- Nothing a player does changes another player's mech: no damage, no lost shield or parts, no EMP, no knocking over, no repair beam and no Scrap. Mechs still bump into each other. Their own weapons don't hurt them either.
+- Practice targets take damage from everyone. The target of a new player's first fight is theirs alone: only they can hurt it, and it can hurt only them.
+- Shots stop at the yard's edge. A mech that leaves is disarmed and back at full health.
+- The map turns the yard on with the number attributes `YardRadius` and `YardHeight` on `SoloYard.HangarRing`. Its middle is the Vector3 attribute `HangarMiddle` on `SoloYard`, a point on the floor, or else the model's pivot. Without the two numbers there is no yard.
 
 ### Match cycle
 

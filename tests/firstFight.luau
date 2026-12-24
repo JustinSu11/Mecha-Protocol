@@ -394,6 +394,7 @@ local world = play(newSave())
 assert(world.boards == 1 and world.guide() == "Walk", "A new player starts in their mech")
 local target = world.targets[1]
 assert(#world.targets == 1 and target.Name == "Target7" and target:GetAttribute("Armed") == true)
+assert(target:GetAttribute("Target") == 7, "Somebody else could hurt this target in the yard")
 assert((target.at - zone.Position).Magnitude > 110, "The target stands in the scrap")
 assert(#target.enemies() == 0, "The target shoots someone who isn't there yet")
 assert(world.tick() and world.player:GetAttribute("GuideAt") == corner, "The marker doesn't lead around the walls")

@@ -19,6 +19,9 @@ local WreckNotice = require(script.Parent.WreckNotice)
 
 local MechHealth = {}
 
+-- What a mech's Practice attribute says in the hangar's shared yard.
+MechHealth.YARD = "Yard"
+
 type Entry = {
 	state: Damage.State,
 	blocks: { BasePart },
@@ -67,6 +70,27 @@ local function push(mech: Model, target: BasePart, attacker: Model, share: numbe
 	else
 		MechDrive.tip(mech, way.Unit, share, light)
 	end
+end
+
+-- Whether what `attacker` does may change `victim`: its health, its shield, its weapons or how it stands. Both have to
+-- be in the same practice arena, or both in a match. In the yard only practice targets can be hurt. A target's `Target`
+-- attribute is true if it is everybody's. With a player's user ID, only that player can hurt it, and it can hurt only
+-- their mech.
+function MechHealth.mayHurt(attacker: Model, victim: Model): boolean
+	local place = victim:GetAttribute("Practice")
+	if place ~= attacker:GetAttribute("Practice") then
+		return false
+	end
+	if place ~= MechHealth.YARD then
+		return true
+	end
+	-- A player's mech is named after their user ID.
+	local prey = attacker:GetAttribute("Target")
+	if typeof(prey) == "number" then
+		return victim.Name == tostring(prey)
+	end
+	local target = victim:GetAttribute("Target")
+	return target == true or (typeof(target) == "number" and attacker.Name == tostring(target))
 end
 
 -- Every mech that can take damage right now.
@@ -293,7 +317,9 @@ function MechHealth.mend(target: Instance, amount: number, healer: Model): boole
 	if squad == nil or squad ~= healer:GetAttribute("Squad") then
 		return false
 	end
-	if mech:GetAttribute("Practice") ~= healer:GetAttribute("Practice") then
+	local place = mech:GetAttribute("Practice")
+	-- In the yard nobody changes another player's mech, and that goes for repairs too.
+	if place ~= healer:GetAttribute("Practice") or place == MechHealth.YARD then
 		return false
 	end
 	local state = entry.state
@@ -374,8 +400,7 @@ function MechHealth.hitPart(
 	if owner and owner:GetAttribute("AdminGod") == true then
 		return 0, 0
 	end
-	-- Mechs in a practice arena only fight others in the same one. In a match, neither has this attribute.
-	if mech:GetAttribute("Practice") ~= attacker:GetAttribute("Practice") then
+	if not MechHealth.mayHurt(attacker, mech) then
 		return 0, 0
 	end
 	local squad = mech:GetAttribute("Squad")
