@@ -96,6 +96,7 @@ local function readFighter(player: Player): HudText.Fighter?
 		dealt = number(mech, "Dealt"),
 		powerLeft = number(mech, "PowerLeft"),
 		shield = number(mech, "Shield"),
+		shieldFull = number(mech, "ShieldFull"),
 		scrap = number(mech, "Scrap"),
 		repairing = mech:GetAttribute("Repairing") == true,
 	}
@@ -352,17 +353,13 @@ local function createPanel(parent: Instance): Panel
 	shield.frame.Size = UDim2.new(1, -SHIELD_TEXT, 0, 5)
 	local shieldText = text(shieldRow, "", 13, Ui.fonts.number, Ui.colors.shield)
 	shieldText.TextXAlignment = Enum.TextXAlignment.Right
-	-- A shield starts the fight full, so the most it held this fight fills its bar.
-	local fullShield = 0
 
 	return {
 		show = function(fighter: HudText.Fighter?)
 			frame.Visible = fighter ~= nil
 			if not fighter then
-				fullShield = 0
 				return
 			end
-			fullShield = math.max(fullShield, fighter.shield)
 			local percent, tone = HudText.power(fighter.powerLeft)
 			percentText.Text = `{percent}%`
 			-- White while all is well, then the color of how worried the player should be.
@@ -374,7 +371,7 @@ local function createPanel(parent: Instance): Panel
 				cell.BackgroundTransparency = if at <= full then 0 else 0.45
 			end
 			shieldRow.Visible = fighter.shield > 0
-			shield.set(if fullShield > 0 then fighter.shield / fullShield else 0, Ui.colors.shield)
+			shield.set(if fighter.shieldFull > 0 then fighter.shield / fighter.shieldFull else 0, Ui.colors.shield)
 			shieldText.Text = `Shield {fighter.shield}`
 		end,
 	}
