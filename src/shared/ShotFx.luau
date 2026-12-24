@@ -8,6 +8,7 @@ local EffectColor = require("./EffectColor")
 local Parts = require("./Parts")
 local RailFx = require("./RailFx")
 local Sets = require("./Sets")
+local ShotKind = require("./ShotKind")
 local Vfx = require("./Vfx")
 
 local ShotFx = {}
@@ -702,6 +703,86 @@ local hits: { [string]: (tone: Tone) -> Effect } = {
 	end,
 }
 
+-- What a gun shoots shows in its effects too (`ShotKind`). Everything above is a bullet or a shell that burns. The other
+-- two are the same effects with other layers in the place of the fire, so a gun keeps the size and the pace of its type.
+-- Energy is lightning: arcs that jump and crawl, with no flames and almost no smoke.
+local function electric(tone: Tone, layer: Layer): { Layer }
+	local size, puff = layer.to, layer.puff
+	if puff == "Jet" or puff == "Blaze" then
+		local isJet = puff == "Jet"
+		local lasts = if isJet then math.max(layer.lasts * 1.6, 0.12) else 0.5
+		local glow = burst("Glow", tone.fire, lasts * 0.6, size * 1.1, size * 0.8, true)
+		glow.layer, glow.at, glow.ahead = 2, layer.at, if isJet then size * 0.2 else nil
+		local arcs = table.clone(layer)
+		arcs.puff, arcs.lasts, arcs.color = "Arc", lasts, tone.fire
+		arcs.from, arcs.to = size * 0.35, size * 0.6
+		arcs.count = if isJet then 3 else 7
+		arcs.speed, arcs.spread, arcs.drag = size * 0.9, if isJet then 25 else 80, 3
+		arcs.ahead = size * 0.15
+		local white = table.clone(arcs)
+		white.color, white.lasts, white.count = tone.hot, lasts * 0.6, math.ceil((arcs.count :: number) / 2)
+		return { glow, arcs, white }
+	elseif puff == "Glow" and layer.layer == 2 then
+		-- A small hit has no flames to begin with.
+		local arcs = table.clone(layer)
+		arcs.puff, arcs.lasts, arcs.from, arcs.to = "Arc", 0.22, size * 0.6, size
+		arcs.count, arcs.speed, arcs.spread = 3, size, 80
+		return { layer, arcs }
+	elseif puff == "Billow" then
+		return { haze(3, 0.05, 0.9, size * 0.3, size * 0.6, 2, size * 0.4, 60, 0.55) }
+	elseif puff == "Haze" and layer.layer ~= 5 then
+		local thin = table.clone(layer)
+		thin.clear = 0.75 + (layer.clear or 0) / 4
+		return { thin }
+	end
+	return { layer }
+end
+-- Plasma is burning gas: a glowing ball that hangs for a moment, wisps that swirl off it and cool in its own color, and
+-- drops instead of splinters. No black smoke.
+local function molten(tone: Tone, layer: Layer): { Layer }
+	local size, puff = layer.to, layer.puff
+	if puff == "Jet" or puff == "Blaze" then
+		local isJet = puff == "Jet"
+		local lasts = if isJet then layer.lasts * 2.2 else layer.lasts * 0.6
+		local glow = burst("Glow", tone.fire, lasts * 1.2, size * 1.1, size * 1.4, true)
+		glow.layer, glow.at, glow.ahead = 2, layer.at, size * 0.2
+		local orb = burst("Orb", tone.hot, lasts, size * 0.62, size * 0.4, true)
+		orb.at, orb.ahead = layer.at, size * 0.2
+		local gas = table.clone(layer)
+		gas.puff, gas.lasts, gas.cools, gas.clear = "Gas", lasts * 1.6, tone.ember, 0.35
+		gas.from, gas.to, gas.ahead = size * 0.3, size * 0.75, size * 0.15
+		gas.count = if isJet then 3 else 6
+		gas.speed, gas.spread, gas.drag = size * (if isJet then 0.9 else 1.2), if isJet then 20 else 85, 5
+		if isJet then
+			return { glow, orb, gas, layer }
+		end
+		local core = table.clone(layer)
+		core.from, core.to, core.lasts = layer.from * 0.7, size * 0.7, layer.lasts * 0.6
+		return { glow, orb, gas, core }
+	elseif puff == "Glow" and layer.layer == 2 then
+		-- A small hit has no flames to begin with.
+		local orb = burst("Orb", tone.hot, layer.lasts * 1.8, size * 0.8, size * 0.5)
+		local gas = table.clone(layer)
+		gas.puff, gas.lasts, gas.cools, gas.clear = "Gas", 0.4, tone.ember, 0.3
+		gas.from, gas.to = size * 0.4, size * 0.9
+		gas.count, gas.speed, gas.spread, gas.drag = 2, size, 80, 5
+		return { layer, orb, gas }
+	elseif puff == "Billow" then
+		return {}
+	elseif puff == "Haze" and layer.layer ~= 5 and layer.layer ~= 6 then
+		local thin = table.clone(layer)
+		thin.color, thin.clear = tone.cold, 0.5 + (layer.clear or 0) / 2
+		return { thin }
+	elseif puff == "Shard" then
+		local drops = table.clone(layer)
+		drops.puff, drops.color, drops.cools = "Ember", tone.hot, tone.ember
+		drops.from, drops.to = layer.from * 1.3, layer.from * 0.7
+		return { drops }
+	end
+	return { layer }
+end
+local TURNS: { [string]: (tone: Tone, layer: Layer) -> { Layer } } = { Energy = electric, Plasma = molten }
+
 -- `ShotFx.hit` says which of these a shot leaves.
 local hitsOf: { [string]: { string } } = {
 	Cannon = { "Slug" },
@@ -746,14 +827,29 @@ end
 
 -- Every effect in every color, made when it is first needed and then played again and again. `color` is missing for fire.
 local effects: { [string]: Effect } = {}
-local function effect(makers: { [string]: (tone: Tone) -> Effect }, name: string, color: Color?): Effect
+local function effect(
+	makers: { [string]: (tone: Tone) -> Effect },
+	name: string,
+	color: Color?,
+	shoots: ShotKind.Kind?
+): Effect
 	local key =
-		`{if makers == muzzles then "Muzzle" else ""}{name} {if color then table.concat(color, ",") else "fire"}`
+		`{if makers == muzzles then "Muzzle" else ""}{name} {if color then table.concat(color, ",") else "fire"} {shoots}`
 	local known = effects[key]
 	if known then
 		return known
 	end
-	local made = makers[name](if color then toned(color) else FIRE)
+	local tone = if color then toned(color) else FIRE
+	local made = makers[name](tone)
+	-- A railgun is made of current already.
+	local turn = if name ~= "Railgun" and name ~= "Rail" then TURNS[shoots or "Bullet"] else nil
+	if turn then
+		local layers: { Layer } = {}
+		for _, layer in made.layers do
+			table.move(turn(tone, layer), 1, 9, #layers + 1, layers)
+		end
+		made.layers = layers
+	end
 	made.kept = true
 	for _, layer in made.layers do
 		-- The flames at a barrel move with the gun, and a dent with the part that has it.
@@ -791,15 +887,15 @@ function ShotFx.of(id: string, paint: unknown): Look?
 	local set, current = Sets.of[id], RailFx.of(id, paint)
 	local color = if current then current.color else EffectColor.of(paint) or (if set then set.color else nil)
 	local tone = if color then toned(color) else FIRE
-	local muzzle = MUZZLES[kind] or kind
+	local muzzle, shoots = MUZZLES[kind] or kind, ShotKind.of(id)
 	local made: { [string]: Effect } = {}
 	for _, name in hitsOf[kind] do
-		made[name] = effect(hits, name, color)
+		made[name] = effect(hits, name, color, shoots)
 	end
 	local look: Look = {
 		hot = tone.hot,
 		glow = tone.fire,
-		muzzle = if muzzles[muzzle] then effect(muzzles, muzzle, color) else nil,
+		muzzle = if muzzles[muzzle] then effect(muzzles, muzzle, color, shoots) else nil,
 		bolt = bolts[kind],
 		hits = made,
 		strength = 1 + PER_GRADE * (part.grade - 1),

@@ -113,6 +113,9 @@ Vfx.pictures = {
 	},
 	-- Thin smoke with soft edges.
 	Haze = { sheets = { "Haze" }, grid = 4, glow = 0, bright = 1, spin = 25, fades = 0.4, order = -4 },
+	-- Plasma: the same wisps, glowing, and the ball of light that they swirl around.
+	Gas = { sheets = { "Haze" }, grid = 4, glow = 0.45, bright = 1.5, spin = 70, fades = 0.3, order = 1 },
+	Orb = { sheets = { "Glow" }, grid = 1, glow = 0.4, bright = 5, fades = 0.35, order = 2 },
 	-- Torn flames out of a barrel, seen from the side and from the front.
 	Jet = { sheets = { "Jet1", "Jet2" }, grid = 2, glow = 0.1, bright = 4.5, streak = true, fades = 0.6, order = 1 },
 	Star = { sheets = { "Star" }, grid = 2, glow = 0.4, bright = 9, fades = 0.6, order = 2 },
