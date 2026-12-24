@@ -26,6 +26,8 @@ local KEEP_SPENT = 20
 -- the second number.
 local LOAD_AGAIN_AFTER = 5
 local LOAD_AGAIN_AT_MOST = 80
+-- Starting a clan takes seconds. A tag that nobody's clan has after this many seconds was left by a failed start.
+local UNFINISHED_AFTER = 600
 
 local stores: { clans: DataStore, tags: DataStore, pilots: DataStore }? = nil
 local cache: { [string]: { time: number, clan: Clans.Clan? } } = {}
@@ -206,6 +208,20 @@ function ClanHall.credit(user: number, purchase: string): (boolean, boolean)
 	return true, isNew
 end
 
+-- Whether a tag is held by a clan nobody is in: the clan is gone, or its only pilot's record doesn't point at it, because
+-- starting it failed and it couldn't be removed. `age` is how many seconds the tag has been taken.
+local function isAbandoned(id: string, age: number): boolean
+	if age < UNFINISHED_AFTER then
+		return false
+	end
+	local clan = readClan(id, true)
+	local leader = if clan then Clans.leader(clan) else nil
+	if clan and Clans.size(clan) > (if leader then 1 else 0) then
+		return false
+	end
+	return not leader or readRecord(reach().pilots:GetAsync(keyOf(leader))).clan ~= id
+end
+
 -- Starts a clan with a paid purchase. Returns a problem to show, or nothing if it worked.
 function ClanHall.found(player: Player, rawName: string, rawTag: string): string?
 	local name, tag = Clans.cleanName(rawName), Clans.cleanTag(rawTag)
@@ -229,7 +245,8 @@ function ClanHall.found(player: Player, rawName: string, rawTag: string): string
 		return "Leave your clan first"
 	end
 	-- Before the purchase, so nobody pays for a tag they can't have.
-	if reach().tags:GetAsync(tag) ~= nil then
+	local owner, info = reach().tags:GetAsync(tag)
+	if owner ~= nil and not isAbandoned(owner, os.time() - info.UpdatedTime / 1000) then
 		return "That tag is taken"
 	elseif #before.credits == 0 then
 		return "NeedsPurchase"
@@ -239,7 +256,7 @@ function ClanHall.found(player: Player, rawName: string, rawTag: string): string
 	local claimed = false
 	s.tags:UpdateAsync(tag, function(old: unknown)
 		claimed = false
-		if old ~= nil then
+		if old ~= owner then
 			return nil
 		end
 		claimed = true
@@ -247,6 +264,9 @@ function ClanHall.found(player: Player, rawName: string, rawTag: string): string
 	end)
 	if not claimed then
 		return "That tag is taken"
+	end
+	if owner then
+		pcall(s.clans.RemoveAsync, s.clans, owner)
 	end
 	local clan = Clans.new(id, name, tag, player.UserId, os.time())
 	local problem: string? = nil
