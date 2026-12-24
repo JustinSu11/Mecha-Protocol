@@ -78,6 +78,12 @@ local MechCamera = luau.load(luau.compile(fs.readFile("src/client/MechCamera.lua
 		script = { Parent = { WaitForChild = function() end } },
 		require = function()
 			return {
+				beyond = function()
+					return 0
+				end,
+				range = function()
+					return 140, 320
+				end,
 				start = function()
 					return 140
 				end,
