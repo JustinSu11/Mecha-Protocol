@@ -31,7 +31,7 @@ local function place(yard: Instance, state: Instance): string?
 		return "Hangar"
 	end
 	local camera = workspace.CurrentCamera
-	-- The hangar with a yard is a place of its own, and a mech is in it until it comes up in the arena.
+	-- The hangar with a yard is a place of its own, far from the arenas.
 	local yardMiddle = yard:GetAttribute("HangarMiddle")
 	if camera and typeof(yardMiddle) == "Vector3" then
 		return if IndoorLight.isHome(camera.Focus.Position - yardMiddle) then "Hangar" else "Arena"

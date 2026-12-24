@@ -73,8 +73,7 @@ function IndoorLight.isGiantView(camera: Vector3, focus: Vector3): boolean
 	return far(camera) > giant.gates and far(focus) > giant.gates and far(focus) < giant.wall and focus.Y < giant.roof
 end
 
--- Whether the view is anywhere in that hangar and not in an arena: in a bay, in the yard, or in the basement under it, which
--- mechs sink into on their way to a match.
+-- Whether the view is anywhere in that hangar, in a bay or in the yard, and not in an arena.
 function IndoorLight.isHome(focus: Vector3): boolean
 	return far(focus) < IndoorLight.GIANT.ends
 end

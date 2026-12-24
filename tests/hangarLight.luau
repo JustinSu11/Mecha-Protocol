@@ -98,14 +98,9 @@ assert(watch(Vector3.new(0, 100, 3300), 2) >= bay - 0.001, "The sun goes out on 
 assert(Lighting.ClockTime == clock and Lighting.GeographicLatitude == latitude, "The sun jumps on the way out")
 assert(Lighting.Brightness == sky.sun and Lighting.Ambient == sky.ambient, "The yard has the light of the sky")
 
--- When the match starts, the mech sinks into the basement. Nothing may change around it.
-for _, deep in { -50, -250, -490 } do
-	assert(watch(Vector3.new(0, deep, 2300), 1) == sky.sun, "The light changes while a mech sinks")
-end
-assert(Lighting.ClockTime == clock, "The sun jumps while a mech sinks")
-
--- In the arena, the match's own sky is there from the first frame, with its sun in its own place.
-assert(watch(Vector3.new(0, 100, 16200), 0) == sky.sun, "The arena starts too dark")
+-- The view jumps to the shaft of a lift under the arena while a loading screen covers it. The match's own sky is there from
+-- the first frame, with its sun in its own place.
+assert(watch(Vector3.new(0, -300, 16200), 0) == sky.sun, "The arena starts too dark")
 assert(Lighting.ClockTime == sky.clock and Lighting.GeographicLatitude == 29, "The arena has the hangar's sun")
 
 -- Back at a dock on another side, its own light is there from the first frame too.

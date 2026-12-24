@@ -58,10 +58,9 @@ assert(sees(3700, 600, 4170, 160), "A pilot who looks down at a big mech from ab
 assert(sees(4700, 250, 4170, 160), "So does one whose camera backs out through the outer wall")
 assert(not sees(4170, 4000, 4100, 4000), "High above the hangar is outside")
 
--- The arenas stand 16,200 studs from the hangar, middle to middle, and come no closer than 8,100. A mech sinks up to 490
--- studs under the yard on its way there.
+-- The arenas stand 16,200 studs from the hangar, middle to middle, and come no closer than 8,100.
 assert(IndoorLight.isHome(Vector3.new(0, 100, 4170)), "A dock belongs to the hangar")
-assert(IndoorLight.isHome(Vector3.new(2300, -490, 0)), "So does the basement")
+assert(IndoorLight.isHome(Vector3.new(2300, 100, 0)), "So does the yard")
 assert(not IndoorLight.isHome(Vector3.new(0, 100, 16200)), "An arena doesn't")
 assert(not IndoorLight.isHome(Vector3.new(0, 100, 8200)), "Its edge on the side of the hangar doesn't either")
 
