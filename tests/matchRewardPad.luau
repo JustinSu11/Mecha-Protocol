@@ -236,6 +236,9 @@ local function press(key: any)
 	run("PadWindow", Enum.UserInputState.Begin, { KeyCode = key })
 	step()
 end
+local function isShown(): boolean
+	return gui.Enabled ~= false and card.Visible ~= false
+end
 -- A match that the player survived ends and earns the first reward.
 local function earn()
 	GuiService.SelectedObject = nil
@@ -248,16 +251,16 @@ local function earn()
 end
 
 earn()
-assert(gui.Enabled, "No card")
+assert(isShown(), "No card")
 assert(GuiService.SelectedObject == nice, "A controller can't reach Nice!")
 press(Enum.KeyCode.ButtonB)
-assert(not gui.Enabled, "B doesn't close the card")
+assert(not isShown(), "B doesn't close the card")
 
 -- Pressing the button gives the controller back to the game.
 earn()
 nice.Activated.fire()
 step()
-assert(not gui.Enabled and bound.PadWindow == nil, "The closed card keeps the controller")
+assert(not isShown() and bound.PadWindow == nil, "The closed card keeps the controller")
 
 -- A crate's scene and the screen with its parts cover the card, so it waits for them.
 scene = true
