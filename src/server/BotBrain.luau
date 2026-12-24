@@ -31,12 +31,12 @@ local WEAVE_NEAR, WEAVE_FAR = 0.7, 0.74
 -- With less Scrap than this, a repair isn't worth standing still for.
 local LEAST_SCRAP = 20
 -- How close a mech gets for its blades to touch, and one without any weapon.
-local TOUCHING = 10
+BotBrain.TOUCHING = 10
 -- A bot against its enemy that last used a weapon within this many seconds is fighting, and isn't stuck.
 local HIT_LATELY = 2
--- A melee bot boosts until its enemy is this many studs away, or on wheels or tracks, which take longer to turn back, this
--- many. It starts with at least this share of its meter.
-local BOOSTS_BEYOND, DRIVES_BEYOND, BOOSTS_FROM = 100, 150 * 2.5, 0.5
+-- A melee bot boosts until the closest part of its enemy is this many studs away, or on wheels or tracks, which take longer
+-- to turn back, until its middle is this many. It starts with at least this share of its meter.
+local BOOSTS_BEYOND, DRIVES_BEYOND, BOOSTS_FROM = 60, 150 * 2.5, 0.5
 -- A melee bot on wheels or tracks backs up when its enemy is more than this many studs inside the tightest circle it can
 -- drive, until it points at it as closely as this, in radians.
 local INSIDE, LINED_UP = 10, math.rad(20)
@@ -105,7 +105,7 @@ function BotBrain.range(parts: { Fitted }): (number, boolean)
 		end
 		if part.cut then
 			melee += 1
-			close = math.min(close, TOUCHING)
+			close = math.min(close, BotBrain.TOUCHING)
 		elseif gun and gun.punch then
 			melee += 1
 			close = math.min(close, gun.range)
@@ -116,7 +116,7 @@ function BotBrain.range(parts: { Fitted }): (number, boolean)
 	if melee > 0 and melee >= guns then
 		return close, true
 	end
-	return if all == math.huge then TOUCHING else BotBrain.distance(all), false
+	return if all == math.huge then BotBrain.TOUCHING else BotBrain.distance(all), false
 end
 
 -- Whether a melee bot that is against its enemy is fighting there, and so doesn't count as stuck. `sinceHit` is how many
@@ -155,8 +155,8 @@ function BotBrain.walk(distance: number, range: number, side: number, isMelee: b
 	return 0, side
 end
 
--- Whether a bot holds the boost key: a melee bot on its way in does, as a player would. `far` is how many studs are left,
--- from middle to middle. It lets go close to its enemy, or it shoots past, and once `meter` is empty, or it never fills
+-- Whether a bot holds the boost key: a melee bot on its way in does, as a player would. `far` is how many studs are left.
+-- It lets go close to its enemy, or it shoots past, and once `meter` is empty, or it never fills
 -- again. `strafes` is whether it walks any way it likes, and `isOn` whether it holds the key now.
 function BotBrain.boosts(isClosingIn: boolean, far: number, strafes: boolean, meter: number, isOn: boolean): boolean
 	local closest = if strafes then BOOSTS_BEYOND else DRIVES_BEYOND

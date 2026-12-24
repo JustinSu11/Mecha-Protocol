@@ -177,7 +177,7 @@ local function bandOf(look: ShowpieceKit.Band, colors: ShowpieceKit.Colors, hold
 	made.TextureLength, made.TextureSpeed = look.dots, look.runs
 	made.Brightness, made.LightEmission, made.LightInfluence = look.bright, look.shines, 0
 	made.Segments = 12
-	made.FaceCamera = true
+	made.FaceCamera = not look.flat
 	made.Enabled = look.isOut == nil
 	made.Parent = holder
 	return { look = look, made = made, ends = ends, rests = rests }

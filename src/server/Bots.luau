@@ -41,6 +41,8 @@ type Bot = {
 	kindAt: number,
 	-- The part it shoots at, how far off its aim is, and when it picks both again.
 	aimPart: BasePart?,
+	-- The weapon of its target that a melee bot goes for, once it is close.
+	weapon: BasePart?,
 	aimOff: Vector3,
 	aimAgainAt: number,
 	direction: Vector3,
@@ -107,6 +109,8 @@ local FAR_DOWN, FARTHEST = 4000, 1024
 local OVERHEAD = 4
 -- It drives at full speed once it points this close at its enemy: the cosine of 30 degrees.
 local AHEAD = math.cos(math.rad(30))
+-- On wheels or tracks a melee bot drives at where its enemy will be after this many seconds.
+local LEAD = 0.25
 
 local bots: { [Model]: Bot } = {}
 local random = Random.new()
@@ -140,6 +144,17 @@ local function canSee(mech: Model, from: Vector3, target: Model, to: Vector3): b
 	return hit == nil or hit.Instance:IsDescendantOf(target)
 end
 
+-- The spot on a part that is closest to `from`.
+local function spotOn(block: BasePart, from: Vector3): Vector3
+	local inside, half = block.CFrame:PointToObjectSpace(from), block.Size / 2
+	return block.CFrame
+		* Vector3.new(
+			math.clamp(inside.X, -half.X, half.X),
+			math.clamp(inside.Y, -half.Y, half.Y),
+			math.clamp(inside.Z, -half.Z, half.Z)
+		)
+end
+
 -- What is left of the target closest to `from`, and the closest spot on it. Nothing solid may be left around its middle.
 -- With `weapons`, only its guns, blades and arms count.
 local function closest(target: Model, from: Vector3, weapons: boolean): { part: BasePart, spot: Vector3 }?
@@ -148,13 +163,7 @@ local function closest(target: Model, from: Vector3, weapons: boolean): { part: 
 		local part = Parts.list[block.Name]
 		local counts = not weapons or part ~= nil and (part.gun ~= nil or part.cut ~= nil)
 		if counts and block:IsA("BasePart") and block:GetAttribute("Index") ~= nil then
-			local inside, half = block.CFrame:PointToObjectSpace(from), block.Size / 2
-			local at = block.CFrame
-				* Vector3.new(
-					math.clamp(inside.X, -half.X, half.X),
-					math.clamp(inside.Y, -half.Y, half.Y),
-					math.clamp(inside.Z, -half.Z, half.Z)
-				)
+			local at = spotOn(block, from)
 			local away = (at - from).Magnitude
 			if away < least then
 				best, least = { part = block, spot = at }, away
@@ -218,16 +227,10 @@ local function weaponFor(mech: Model, bot: Bot, target: Model, at: Vector3, now:
 	return if #kinds > 0 then bot.kind else nil
 end
 
-local function shoot(mech: Model, bot: Bot, target: Model, distance: number, isMelee: boolean, now: number)
-	local root, part = mech.PrimaryPart, bot.aimPart
-	local isGone = not part or part.Parent ~= target
-	if isGone or now >= bot.aimAgainAt then
-		-- Up close, a melee bot takes its enemy's weapons first. While it hits it, it stays on one until that breaks off.
-		if isGone or not bot.onSince then
-			local isClose = isMelee and distance <= CLOSE
-			local weapon = if isClose and root then closest(target, root.Position, true) else nil
-			part = if weapon then weapon.part else anyPart(target)
-		end
+local function shoot(mech: Model, bot: Bot, target: Model, distance: number, now: number)
+	local part = bot.aimPart
+	if not part or part.Parent ~= target or now >= bot.aimAgainAt then
+		part = bot.weapon or anyPart(target)
 		bot.aimPart = part
 		bot.aimAgainAt = now + AIM_AGAIN_AFTER
 		local function off(): number
@@ -361,7 +364,14 @@ local function think(mech: Model, bot: Bot, now: number)
 		bot.target, bot.seenAt = target, nil
 	end
 	local body = target and target.PrimaryPart
-	local sees = target ~= nil and body ~= nil and canSee(mech, position, target, body.Position)
+	local left: { part: BasePart, spot: Vector3 }? = nil
+	if isMelee and target and body and (body.Position - position).Magnitude <= CLOSE then
+		left = closest(target, position, false)
+	end
+	-- The middle of a mech that lost its legs can be under the ground.
+	local sees = target ~= nil
+		and body ~= nil
+		and (canSee(mech, position, target, body.Position) or left ~= nil and canSee(mech, position, target, left.spot))
 	if sees then
 		bot.seenAt, bot.sawAt = bot.seenAt or now, now
 	elseif bot.saw then
@@ -386,8 +396,22 @@ local function think(mech: Model, bot: Bot, now: number)
 	end
 
 	local distance = (goal - position).Magnitude
-	local left = if isMelee and sees and target and distance <= CLOSE then closest(target, position, false) else nil
-	local at = if left then left.spot else goal
+	local at = goal
+	if sees and left and target then
+		-- It takes its enemy's weapons first. While it hits it, it stays on one until that breaks off.
+		if not bot.weapon or bot.weapon.Parent ~= target or not bot.onSince then
+			local armed = closest(target, position, true)
+			bot.weapon = if armed then armed.part else nil
+		end
+		-- An arm only aims to its front, so the mech has to face that weapon. Blades have to touch, whatever it is.
+		at = if bot.weapon and range > BotBrain.TOUCHING then spotOn(bot.weapon, position) else left.spot
+	else
+		bot.weapon = nil
+	end
+	if sees and isMelee and body and Detour.needed(mech) then
+		-- It can only drive in curves, so it cuts off the way of an enemy that moves.
+		at += body.AssemblyLinearVelocity * Vector3.new(1, 0, 1) * LEAD
+	end
 	-- Rock and wrecks can stand between it and its goal, so it goes from one free spot to the next. In a fight it faces its
 	-- target. One in the air flies over all of it.
 	local isFighting = bot.stays or (sees and distance <= range)
@@ -480,7 +504,8 @@ local function think(mech: Model, bot: Bot, now: number)
 		and now >= bot.backOutUntil
 		and bot.gear > 0
 	local strafes = mech:GetAttribute("Steer") == "strafe"
-	boost(mech, bot, BotBrain.boosts(isClosingIn, distance, strafes, bot.meter.left, bot.boosts))
+	local gap = if left and strafes then (left.spot - position).Magnitude else distance
+	boost(mech, bot, BotBrain.boosts(isClosingIn, gap, strafes, bot.meter.left, bot.boosts))
 
 	if now < bot.waitUntil and not sees then
 		bot.direction = Vector3.zero
@@ -488,7 +513,7 @@ local function think(mech: Model, bot: Bot, now: number)
 	end
 
 	if target and sees and bot.seenAt and now - bot.seenAt >= bot.skill.reaction then
-		shoot(mech, bot, target, distance, isMelee, now)
+		shoot(mech, bot, target, distance, now)
 	else
 		holdFire(mech, bot)
 	end
@@ -513,6 +538,7 @@ function Bots.add(mech: Model, skill: BotBrain.Skill, targets: () -> { Model }, 
 		kind = nil,
 		kindAt = 0,
 		aimPart = nil,
+		weapon = nil,
 		aimOff = Vector3.zero,
 		aimAgainAt = 0,
 		direction = Vector3.zero,
