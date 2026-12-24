@@ -6,7 +6,7 @@ writes a Studio plugin that carries every mesh of wrecks.py, stadium.py and aren
 models/assets.json yet. After changing a mesh, take its ID out of there. wreck_upload.luau is what the plugin runs: in the
 game's place it uploads each mesh once and changes nothing there. The IDs go into models/assets.json, next to those of the
 pictures, which Studio's own image upload takes: WreckColor, WreckNormal, WreckRough and WreckMetal of wreck_textures.py,
-StadiumCrowd of stadium_textures.py and StadiumScreen, a picture of the arena, and FarWrecks and FarGround of arena_far.py.
+StadiumCrowd of stadium_textures.py and StadiumScreen, a picture of the arena, and FarWrecks and FarGroundColor of arena_far.py.
 wreck_assets.luau reads them.
 """
 

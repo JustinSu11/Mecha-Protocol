@@ -10,7 +10,7 @@ them with a SpecialMesh, the only thing that gets this large.
 There is one mesh for the ground, one for everything that always stands on it, one for the wall around the arena and one for each
 wreck, so it moves with the wreck. They are the real things with few triangles, a little below or inside of them, so nobody sees
 them where the real ones are drawn. The small things are missing here: a house that a mech crushed would still stand in the
-backdrop. Their two pictures have no light in them: FarGround is the ground from above in the colors of arena_ground.luau, and
+backdrop. Their two pictures have no light in them: FarGroundColor is the ground from above in the colors of arena_ground.luau, and
 FarWrecks holds photos of every piece from four sides and from above, and the color of the rocks.
 
 land.npz is what arena_export.py takes, and wrecks.json has the arena's `fixed` pieces, as arena_places.py writes them. The list of
@@ -581,7 +581,7 @@ def build(source, fixed, sheets, out):
                     far.add(corners, [upright(corners)] * 3, [strip.uv(Vector((layer * 8 + 4, 0, 4)))] * 3)
             result.append(far.finish())
 
-    earth = Far("FarGround", "FarGround", STILL)
+    earth = Far("FarGround", "FarGroundColor", STILL)
     places, list_ = ground(high)
     normals = smooth(places, list_)
     for three in list_:
@@ -628,6 +628,8 @@ def build(source, fixed, sheets, out):
         print(f"{about['name']}: {len(mesh[5])} triangles, uploaded at 1 to {about['scale']}")
         if len(mesh[5]) > wrecks.MOST:
             raise ValueError(f"{about['name']} has too many triangles for one mesh")
+        if any(about["name"] == other["picture"] for other, _ in result):
+            raise ValueError(f"{about['name']} is a mesh and a picture, but models/assets.json has one ID for a name")
     return result
 
 
