@@ -1,46 +1,47 @@
-# Hear every sound once, in a local copy
+# Hear the new cannon in a fight, in a local copy
 
 Local copy only. Never open, save, sync or publish the shared place, never switch the branch of `D:\projects\Mecha-Protocol`,
-and close only the Studio window you opened. Another thread is working in the shared place right now, so leave its window
-alone. If something refuses, stop and report it word for word.
+and close only the Studio window you opened. Other threads may have windows open, so leave those alone. If something refuses,
+stop and report it word for word. No recording of the screen.
 
 ## Build the place (in a new temporary folder)
 
-1. In the project folder: `git fetch origin feat/fight-sounds tmp/sound-test`. Then `git archive origin/feat/fight-sounds src default.project.json rokit.toml` into the temporary folder, and `git archive origin/tmp/sound-test tmp-sound-test` next to it.
-2. Copy `tmp-sound-test/SoundFiles.luau` over `src/shared/SoundFiles.luau`, and `tmp-sound-test/SoundLog.client.luau` into `src/client/`. Only in the temporary folder. The recordings in it are free ones of the Creator Store that stand in for ours, so every sound is the wrong recording. That is meant.
-3. `rojo build -o code.rbxl`, then `lune run tmp-sound-test/place.luau <copy of a map> code.rbxl sound-test.rbxl`. Take the newest local map you have. The newer it is, the better: the one of last night's checks, or the maps named in earlier jobs.
-4. Open `sound-test.rbxl` in a second Studio window.
+1. In the project folder: `git fetch origin feat/fight-sounds-from-zero tmp/cannon-test`. Then `git archive origin/feat/fight-sounds-from-zero src default.project.json rokit.toml` into the temporary folder, and `git archive origin/tmp/cannon-test tmp-sound-test` next to it.
+2. Copy `tmp-sound-test/SoundLog.client.luau` into `src/client/`. Only in the temporary folder.
+3. `rojo build -o code.rbxl`, then `lune run tmp-sound-test/place.luau <copy of a map> code.rbxl cannon-test.rbxl`. Take the newest local map you have.
+4. Open `cannon-test.rbxl` in a Studio window of its own.
 
-`workspace.SoundLog` on the client counts what plays. Its attributes: each name with how often it started, `<Name>Most`, `AllMost`, `LoopsNow`, `Names`. Read them in the client's datamodel.
+`workspace.SoundLog` on the client counts what plays. Its attributes: each sound's name with how often it started, `<Name>Most`, `AllMost`, `Names`, `Ended`, `Stuck`, `Files`, `Fastest`. Read them in the client's datamodel.
 
-## Run A: a fight without anyone clicking (about 4 minutes)
+## Run A: the files (1 minute)
 
-Set the workspace attributes `MechTest = 0` and `BotTest = 10` in Edit, then play with one player. Stay until bots have fired, broken parts off, exploded and used abilities. Every minute, read `Names`, `AllMost` and `LoopsNow`.
+Play with one player. After 15 seconds read `Files`. Pass: all three say `loaded=true`, with lengths of about 2.27, 2.48 and 1.35 seconds. If one isn't loaded from a local place, write down the exact line in Output and go on.
 
-- Pass: Railgun, Cannon, MachineGun and whichever other guns the bots carry, Hit, HeavyHit, Burst, ShieldHit, ShieldBreak, PartBreak, Explode, Step, Arena or Hangar are in `Names`.
-- Pass: `AllMost` stays below 100. Report the number.
-- Then drive your own mech by script or by keys: jump, thrust for 3 seconds, stop. Pass: Jump, ThrustStart and Thrust are heard, and `Thrust` leaves `LoopsNow` within a second after you stop.
-- Destroy all bot mechs on the server. Pass: a second later, `LoopsNow` has no Thrust, Hover, Wheels, Tracks, Skate, Repair or RepairBeam from them.
+## Run B: a fight of bots (about 5 minutes)
 
-## Run B: hangar, builder, crates and a match (about 12 minutes)
+Set the workspace attributes `MechTest = 0` and `BotTest = 10` in Edit, then play with one player. Read the attributes every minute. If the bots carry no cannons, give the player's mech one in the simplest way you know (tester kit, or a build of blocks and two Junk cannons).
 
-Remove `MechTest` and `BotTest`, set `Bracket = "Rookie"`, and play with one player. The tester kit gives every part and crate in Studio.
+- Pass: `Names` has Cannon, CannonHit, MachineGun, Hit and Explode.
+- Pass: `Stuck` is missing or 0 while `Ended` is above 50. It means that a sound says it stopped once it has ended.
+- Pass: `AllMost` stays below 100.
+- Pass: no error or warning from GameSounds, Hits or MechSounds in Output, and no sound that failed to load.
 
-1. In the hangar: `LoopsNow` has Hangar and not Arena.
-2. Plug in and out of the rig: PlugIn, Unplug.
-3. Builder: place, turn, mirror, remove, undo, paint a part: Place, Turn, Remove, Paint.
-4. Open one cheap and one expensive crate, and skip one while it rattles: CrateLand, CrateRattle, one CrateOpen, Reveal. The rattle stops when it is skipped. Fuse something if it is quick: Fuse.
-5. Travel to another place in the hangar: Travel. An emote and a dance: Emote, and Dance in `LoopsNow` only while it goes on.
-6. Ready up for a match and ride the lift: Countdown (about 10), DoorShut once, Lift in `LoopsNow` until the ride ends, FightStart once. In the arena `LoopsNow` has Arena and not Hangar.
-7. Fight: HitMark, Kill and Scrap if you get that far. End the match early on the server if there is a simple way: Win or Lose, then LevelUp if the level rose.
+## Run C: what a cannon's shell hits (about 5 minutes)
+
+With a cannon on the player's mech, or by calling the same server code that fires a gun:
+
+1. Three shots at the ground. Pass: `CannonGround` rises by one per shot, `CannonHit` doesn't.
+2. Three shots at a wreck or a wall of steel. Pass: `CannonHit` rises by one per shot, `CannonGround` doesn't.
+3. Three shots at a mech's armor. Pass: `CannonHit` rises.
+4. Three shots at the sky. Pass: neither rises (the dome's own sound, DomeHit, may).
+5. If it is quick: a mech with four machine guns fires for 5 seconds with no other machine gun near. Read `Fastest` after it. Pass: at most 17.
 
 If a step takes more than three tries, skip it and say so. Don't change the game's code to get past it.
 
 ## Report
 
-- Every line in Output that is an error or a warning from our scripts, word for word, above all from GameSounds, MechSounds, MatchSounds, Hits or a sound that failed to load.
-- For run A and B: `Names`, all counts and `<Name>Most`, `AllMost`.
+- `Files`, and for runs B and C all counts, `AllMost`, `Ended`, `Stuck`, `Fastest`.
 - Each pass or fail above, and what you skipped.
-- Anything that sounded or behaved wrong: a sound that started again and again, a loop that didn't stop, a sound at the wrong moment.
+- Every error or warning from our scripts, word for word.
 
-At the end: `save_place` (the local file), then `close_place`. Nothing gets committed or pushed.
+At the end, close the window you opened. Nothing gets committed or pushed.

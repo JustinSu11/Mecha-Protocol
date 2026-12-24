@@ -26,6 +26,14 @@ local function watch(sound: Instance)
 		log:SetAttribute(sound.Name, before + 1)
 	end
 	sound.Played:Connect(count)
+	-- "Stuck" counts sounds that ended by themselves but still say that they play.
+	sound.Ended:Connect(function()
+		task.wait(0.1)
+		log:SetAttribute("Ended", (log:GetAttribute("Ended") or 0) + 1)
+		if sound.Playing and sound.TimePosition == 0 then
+			log:SetAttribute("Stuck", (log:GetAttribute("Stuck") or 0) + 1)
+		end
+	end)
 	if sound.Playing then
 		count()
 	end
@@ -63,5 +71,32 @@ RunService.Heartbeat:Connect(function()
 	local text = table.concat(loops, " ")
 	if text ~= log:GetAttribute("LoopsNow") then
 		log:SetAttribute("LoopsNow", text)
+	end
+end)
+
+-- "Cannon", "CannonHit" and "CannonGround" with their asset and whether it loaded, in the attribute "Files".
+task.spawn(function()
+	local files = {}
+	for _, name in { "Cannon", "CannonHit", "CannonGround" } do
+		local probe = Instance.new("Sound")
+		probe.Name = "Probe"
+		probe.SoundId = `rbxassetid://{GameSound.list[name].takes[1].asset}`
+		probe.Parent = log
+		game:GetService("ContentProvider"):PreloadAsync({ probe })
+		table.insert(files, `{name} {probe.SoundId} loaded={probe.IsLoaded} length={probe.TimeLength}`)
+	end
+	log:SetAttribute("Files", table.concat(files, "; "))
+end)
+
+-- "Fastest": the most machine gun shots heard from one voice pool in one second.
+local shots: { number } = {}
+log:GetAttributeChangedSignal("MachineGun"):Connect(function()
+	local now = os.clock()
+	table.insert(shots, now)
+	while shots[1] < now - 1 do
+		table.remove(shots, 1)
+	end
+	if #shots > (log:GetAttribute("Fastest") or 0) then
+		log:SetAttribute("Fastest", #shots)
 	end
 end)
