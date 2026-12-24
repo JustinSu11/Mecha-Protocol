@@ -148,6 +148,24 @@ function Barrel.isMirrored(id: string): boolean
 	return HELD_ON_ONE_SIDE[Parts.jobs[id]] == true and (Parts.list[id].grade <= TOP_UP_TO or WITH_TOP[id] == true)
 end
 
+-- What a gun turns around when it aims away from straight ahead, in the space of its block. Nothing for one that turns around
+-- its own up, as most do. `frame` and `roll` are where it goes on its mech and how far its model turned, as in `Barrel.roll`.
+function Barrel.axis(id: string, frame: CFrame, roll: number): Vector3?
+	local part = Parts.list[id]
+	-- Mortars, arms and drones turn in ways of their own.
+	if not part.gun or part.gun.lob or part.gun.punch or part.gap then
+		return nil
+	end
+	local top = frame:VectorToObjectSpace(Vector3.yAxis)
+	if math.abs(top.Z) > 0.99 then
+		-- It points straight up or down until it aims. One on the left without a mirror image hangs upside down on its foot.
+		local isOver = (frame * CFrame.Angles(0, 0, math.rad(roll))).RightVector.X < -0.99
+		return if isOver then -top else top
+	end
+	-- On its side, such as on the roof, it turns on its foot, which is on its left.
+	return if roll == 0 and math.abs(top.X) > 0.99 then Vector3.xAxis else nil
+end
+
 -- How far the model of a gun turns around its own barrel to stand upright, in the space of its block. `frame` is where the
 -- block goes on a mech that stands upright, seen from that mech. Every gun is mounted by its left side, so without this
 -- it hangs upside down on the left of a mech and lies on its side on the roof.
@@ -220,13 +238,21 @@ function Barrel.facing(block: BasePart, target: Vector3): CFrame
 	if typeof(reach) == "number" then
 		toward = Barrel.shown(toward, reach)
 	end
-	local up = if math.abs(toward.Unit:Dot(rest.UpVector)) > 0.99 then rest.RightVector else rest.UpVector
-	-- A drone floats, so it stays upright however its snap is turned. Straight up and down have no upright.
-	if part and part.gap then
-		local sky = block.CFrame:VectorToObjectSpace(Vector3.yAxis)
-		up = if math.abs(toward.Unit:Dot(sky)) < 0.9999 then sky else block.CFrame:VectorToObjectSpace(Vector3.zAxis)
+	toward = toward.Unit
+	-- Which side of it stays up, and which one while it points right along that. Then it shows what it would after coming
+	-- from straight ahead.
+	local up, along = rest.UpVector, Vector3.zAxis * toward:Dot(rest.UpVector)
+	local axis = block:GetAttribute("Axis")
+	if typeof(axis) == "Vector3" then
+		-- Its foot stays down on the roof, so there its side keeps to the axis and not its top.
+		up, along = if math.abs(axis.X) > 0.5 then axis:Cross(toward) else axis, rest.UpVector
 	end
-	return CFrame.lookAt(Vector3.zero, toward, up)
+	-- A drone floats, so it stays upright however its snap is turned.
+	if part and part.gap then
+		up = block.CFrame:VectorToObjectSpace(Vector3.yAxis)
+		along = block.CFrame:VectorToObjectSpace(Vector3.zAxis)
+	end
+	return CFrame.lookAt(Vector3.zero, toward, if up:Cross(toward).Magnitude < 0.014 then along else up)
 end
 
 -- Where the model of a part hangs. It rides on the mech's body, which bounces with every step, but its block doesn't.
