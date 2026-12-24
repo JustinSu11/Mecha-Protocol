@@ -1,0 +1,491 @@
+-- Test only, never part of the game. Plays through the hangar's yard by itself and prints YARDTEST lines: getting into the mech, the
+-- way out of the dock, the dome, the targets, and matches that start from the yard. Afterwards it stays on for pictures:
+-- - Workspace.YardView = number: a view of client.luau, 0 gives the game's own camera back.
+-- - Workspace.YardMech = "small" | "giant" | "lopsided": the player's mech, already out in the yard.
+-- - Workspace.YardStart = true: starts a match. Workspace.YardEnd = true: ends it. Workspace.SlowRise = seconds for the ride up.
+-- - Workspace.YardCrowd = true: twelve parked mechs all over the yard, as if other players were there.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Server = script.Parent.Server
+local Trial = ReplicatedStorage.YardTrial
+local Builds = require(Trial.builds)
+local Plan = require(Trial.giant_plan)
+local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
+local Docks = require(Server.Docks)
+local Dome = require(Server.Dome)
+local FirstFight = require(Server.FirstFight)
+local Match = require(Server.Match)
+local MechAssembly = require(Server.MechAssembly)
+local MechHealth = require(Server.MechHealth)
+local MoveGuard = require(Server.MoveGuard)
+local Muster = require(Server.Muster)
+local PlayerData = require(Server.PlayerData)
+local Spectators = require(Server.Spectators)
+
+local V = Vector3.new
+local function say(text)
+	print("YARDTEST " .. text)
+end
+local function check(ok, text)
+	say(`{if ok then "PASS" else "FAIL"} {text}`)
+end
+local function round(number)
+	return math.round(number * 10) / 10
+end
+local yard = workspace.SoloYard
+local ring = yard.HangarRing
+local middle = yard:GetAttribute("HangarMiddle")
+if typeof(middle) ~= "Vector3" then
+	say("FAIL the hangar isn't built: run setup in Edit first")
+	return
+end
+local ask = Instance.new("RemoteFunction")
+ask.Name = "YardAsk"
+ask.Parent = Trial
+
+local mechs = workspace:WaitForChild("Mechs", 120)
+local player = Players:GetPlayers()[1] or Players.PlayerAdded:Wait()
+local waited = os.clock()
+repeat
+	task.wait(0.5)
+until (Docks.homeOf(player) and Docks.isDocked(player)) or os.clock() - waited > 120
+check(Docks.isDocked(player), `the player has a dock after {round(os.clock() - waited)} s`)
+task.wait(6)
+FirstFight.skip(player)
+task.wait(1)
+local state = ReplicatedStorage:WaitForChild("MatchState")
+
+local own, near = nil, math.huge
+for _, dock in ring.Docks:GetChildren() do
+	local far = (dock.MechSpot.Position - Docks.homeOf(player)).Magnitude
+	if far < near then
+		own, near = dock, far
+	end
+end
+local slot = tonumber(string.match(own.Name, "%d+"))
+local ground = own.MechSpot.CFrame * CFrame.new(0, own.MechSpot.Size.Y / 2, 0)
+say(`the player's dock is {own.Name}`)
+
+local function run(what, body)
+	local ok, problem = xpcall(body, debug.traceback)
+	if not ok then
+		say(`FAIL {what} stopped: {problem}`)
+	end
+end
+
+-- How deep the solid parts of a mech reach, and the middle of its box.
+local function boxOf(mech)
+	local box, size = mech:GetBoundingBox()
+	local low, high = math.huge, -math.huge
+	for _, part in mech:GetChildren() do
+		if part:IsA("BasePart") and part:GetAttribute("Index") then
+			local frame, half = part.CFrame, part.Size / 2
+			local reach = math.abs(frame.RightVector.Y) * half.X
+				+ math.abs(frame.UpVector.Y) * half.Y
+				+ math.abs(frame.LookVector.Y) * half.Z
+			low, high = math.min(low, frame.Position.Y - reach), math.max(high, frame.Position.Y + reach)
+		end
+	end
+	return box, size, low, high
+end
+local function lean(mech)
+	return math.deg(math.acos(math.clamp(mech.PrimaryPart.CFrame.UpVector.Y, -1, 1)))
+end
+
+local function give(name)
+	local save = PlayerData.get(player)
+	save.builds[save.selected] = table.clone(Builds[name])
+	Docks.dock(player)
+	Docks.bringHome(player)
+	task.wait(1)
+end
+-- Puts the player's mech somewhere in the yard and leaves it to the player's device.
+local function putOut(frame)
+	local mech = assert(Docks.piloted(player), "the player isn't in the mech")
+	MoveGuard.pause(mech)
+	mech:PivotTo(frame)
+	MoveGuard.watch(mech)
+	return mech
+end
+
+run("the hangar", function()
+	local targets, others = 0, {}
+	for _, mech in mechs:GetChildren() do
+		if mech:GetAttribute("Target") then
+			targets += 1
+		elseif mech.Name ~= tostring(player.UserId) then
+			table.insert(others, mech.Name)
+		end
+	end
+	check(targets == 8, `{targets} of 8 practice targets stand in the yard`)
+	check(#others == 0, `no bots in the hangar ({#others}: {table.concat(others, ", ")})`)
+	check(state:GetAttribute("HasYard") == true, "the match knows that this map has a yard")
+end)
+
+run("getting into the mech", function()
+	give("small")
+	local began = os.clock()
+	check(Muster.seat(player) and Docks.piloted(player) ~= nil, `from the floor in {round(os.clock() - began)} s`)
+	Docks.dock(player)
+	task.wait(1)
+	Spectators.sit(player)
+	task.wait(3)
+	local sat = player:GetAttribute("Watching") ~= nil
+	began = os.clock()
+	local worked = Muster.seat(player)
+	check(
+		sat and worked and Docks.piloted(player) ~= nil,
+		`from a spectator's seat in {round(os.clock() - began)} s (seated first: {sat})`
+	)
+	Docks.dock(player)
+	task.wait(1)
+end)
+
+-- Drives a mech without a pilot out of the player's dock, through the gate, to a place well inside the yard.
+local OUT = Plan.DOCK - 2300
+local function drive(name, turn)
+	local mech = MechAssembly.create(Builds[name], ground)
+	mech.Name = "YardTestMech"
+	mech.Parent = mechs
+	local root = mech.PrimaryPart
+	root.Anchored = false
+	root:SetNetworkOwner(nil)
+	local start = ground:PointToObjectSpace(root.Position)
+	local out = ground.LookVector
+	local direction, facing = Vector3.zero, out
+	local highest, lowest, tilt = start.Y, start.Y, 0
+	local stepping = RunService.PreSimulation:Connect(function(seconds)
+		MechDrive.step(mech, direction, seconds, false, facing)
+		local y = ground:PointToObjectSpace(root.Position).Y
+		highest, lowest = math.max(highest, y), math.min(lowest, y)
+		tilt = math.max(tilt, lean(mech))
+	end)
+	local turning = math.rad(math.abs(turn)) / mech:GetAttribute("TurnRate")
+	if turn ~= 0 then
+		facing = (ground * CFrame.Angles(0, -math.rad(turn), 0)).LookVector
+		task.wait(turning + 3)
+	end
+	facing, direction = out, out
+	local began, most, gone = os.clock(), OUT / mech:GetAttribute("Speed") * 2 + turning + 5, 0
+	repeat
+		task.wait(0.1)
+		gone = start.Z - ground:PointToObjectSpace(root.Position).Z
+	until gone >= OUT or os.clock() - began > most
+	local took = os.clock() - began
+	stepping:Disconnect()
+	local at = ground:PointToObjectSpace(root.Position)
+	check(
+		gone >= OUT and tilt < 20,
+		`{name}, turns {turn}: {math.round(gone)} studs from its dock into the yard in {round(took)} s, `
+			.. `{math.round(at.X - start.X)} aside, height {round(lowest - start.Y)} to {round(highest - start.Y)}, `
+			.. `leans {math.round(tilt)} degrees at most`
+	)
+	MechDrive.forget(mech)
+	mech:Destroy()
+	task.wait(0.5)
+end
+run("driving out", function()
+	local mech = mechs:FindFirstChild(tostring(player.UserId))
+	if mech then
+		mech.Parent = nil
+	end
+	drive("small", 0)
+	drive("lopsided", 90)
+	drive("giant", 0)
+	if mech then
+		mech.Parent = mechs
+	end
+end)
+
+run("the dome", function()
+	-- Mechs that nobody guards fly at the forcefield from inside, faster than any mech can.
+	local out, worst = 0, 0
+	local tries = 0
+	for _, name in { "small", "giant" } do
+		for index = 0, 9 do
+			local around, up = index * 0.63, math.rad(({ 8, 25, 45, 65, 88 })[index % 5 + 1])
+			local way = V(math.cos(around) * math.cos(up), math.sin(up), math.sin(around) * math.cos(up))
+			local mech = MechAssembly.create(Builds[name], CFrame.new(middle + way * 900 + V(0, 250, 0)))
+			mech.Name = "YardTestMech"
+			mech.Parent = mechs
+			local root = mech.PrimaryPart
+			root.Anchored = false
+			root:SetNetworkOwner(nil)
+			local left = 0
+			local began = os.clock()
+			while os.clock() - began < 6 do
+				root.AssemblyLinearVelocity = way * 420
+				RunService.Heartbeat:Wait()
+				if not Dome.holds(root.Position, false) then
+					left += 1
+					worst = math.max(worst, (root.Position - middle).Magnitude)
+				end
+			end
+			tries += 1
+			if left > 0 then
+				out += 1
+				say(
+					`{name} got past the dome toward {math.round(math.deg(around))} degrees, {math.round(math.deg(up))} up`
+				)
+			end
+			mech:Destroy()
+		end
+	end
+	check(
+		out == 0,
+		`{tries - out} of {tries} mechs at 420 studs a second stayed under the dome (farthest {math.round(worst)})`
+	)
+	-- A player who cheats jumps out of it. The server has to put them back.
+	-- As long as somebody is in their first fight, no match takes them along.
+	player:SetAttribute("Guide", "Aim")
+	give("small")
+	assert(Muster.seat(player), "the player didn't get into the mech")
+	local mech = putOut(CFrame.new(middle + V(0, 60, 2000)))
+	task.wait(2)
+	for _, jump in { V(0, 2600, 0), V(0, 0, 3000), V(0, -900, 0) } do
+		ask:InvokeClient(player, "jump", jump)
+		task.wait(2.5)
+		local at = mech.PrimaryPart.Position
+		check(
+			Dome.holds(at, false) and not Dome.isUnder(at, false),
+			`the server put back a mech that jumped by {jump}: now {math.round((at - middle).X)}, {math.round(
+				(at - middle).Y
+			)}, {math.round((at - middle).Z)} from the middle`
+		)
+	end
+end)
+
+run("the targets", function()
+	local target = mechs:FindFirstChild("YardTarget1")
+	assert(target, "there is no target 1")
+	local spot = target:GetPivot().Position
+	local inward = ((middle - spot) * V(1, 0, 1)).Unit
+	-- 300 studs beside it, toward the middle, looking at it.
+	local stand = spot + inward * 300
+	stand = V(stand.X, middle.Y + 60, stand.Z)
+	putOut(CFrame.lookAt(stand, V(spot.X, stand.Y, spot.Z)))
+	-- Somebody else's mech right beside the target.
+	local other = MechAssembly.create(
+		Builds.small,
+		CFrame.new(middle.X, middle.Y, middle.Z) * CFrame.new(spot - middle + inward:Cross(Vector3.yAxis) * 160)
+	)
+	other.Name = "YardTestMech"
+	other:SetAttribute("Practice", MechHealth.YARD)
+	other:SetAttribute("Armed", true)
+	other.PrimaryPart.Anchored = true
+	MechHealth.add(other, Builds.small, function() end)
+	other.Parent = mechs
+	task.wait(4)
+	say(
+		`weapons are on in the yard: {Docks.piloted(player):GetAttribute("Armed")}, place {Docks.piloted(player)
+			:GetAttribute("Practice")}`
+	)
+	ask:InvokeClient(player, "fire", target)
+	check(
+		MechHealth.condition(target) < 1,
+		`the target is at {math.round(MechHealth.condition(target) * 100)}% after 8 s of fire`
+	)
+	ask:InvokeClient(player, "fire", other)
+	check(
+		MechHealth.condition(other) == 1,
+		`another player's mech is at {math.round(MechHealth.condition(other) * 100)}% after 8 s of fire`
+	)
+	other:Destroy()
+	task.wait(22)
+	local again = mechs:FindFirstChild("YardTarget1")
+	check(again ~= nil and MechHealth.condition(again) == 1, "the target is whole again 22 s later")
+end)
+
+-- Waits until `test` holds, for at most so many seconds.
+local function wait(test, most)
+	local began = os.clock()
+	while not test() and os.clock() - began < most do
+		task.wait(0.05)
+	end
+	return test(), os.clock() - began
+end
+local function liftUnder(mech)
+	for _, lift in yard.SpawnPoints:GetChildren() do
+		local platform = lift.Platform
+		local at = platform.CFrame:PointToObjectSpace(mech:GetBoundingBox().Position)
+		if math.abs(at.X) < platform.Size.X / 2 and math.abs(at.Z) < platform.Size.Z / 2 then
+			return platform
+		end
+	end
+	return nil
+end
+local function fighters()
+	local list = {}
+	for _, mech in mechs:GetChildren() do
+		if mech:GetAttribute("InMatch") == true or mech == Docks.piloted(player) then
+			table.insert(list, mech)
+		end
+	end
+	return list
+end
+-- Every mech of the match against its lift: how far its feet are off the floor, how much it leans, how far it sticks out.
+local function onLifts(when)
+	local list = fighters()
+	local gap, most, over, lost = 0, 0, 0, 0
+	for _, mech in list do
+		local platform = liftUnder(mech)
+		if not platform then
+			lost += 1
+			continue
+		end
+		local _, _, low = boxOf(mech)
+		gap = math.max(gap, math.abs(low - (platform.Position.Y + platform.Size.Y / 2)))
+		most = math.max(most, lean(mech))
+		for _, part in mech:GetChildren() do
+			if part:IsA("BasePart") and part:GetAttribute("Index") then
+				local at = platform.CFrame:PointToObjectSpace(part.Position)
+				over = math.max(over, math.abs(at.X) - platform.Size.X / 2, math.abs(at.Z) - platform.Size.Z / 2)
+			end
+		end
+	end
+	check(
+		lost == 0 and gap < 8 and most < 6 and over <= 0,
+		`{when}: {#list} mechs, {lost} without a lift, feet at most {round(gap)} studs off the floor, leaning {round(
+			most
+		)} degrees, ` .. `{round(over)} studs over the edge`
+	)
+	return #list
+end
+
+local function match(what, name, frame)
+	player:SetAttribute("Guide", nil)
+	give(name)
+	assert(Muster.seat(player), "the player didn't get into the mech")
+	local ok = wait(function()
+		local phase = state:GetAttribute("Phase")
+		return (phase == "Break" or phase == "Waiting" or phase == "Countdown")
+			and yard:GetAttribute("LiftState") == "Ready"
+	end, 90)
+	assert(ok, `the last match didn't end: {state:GetAttribute("Phase")}, {yard:GetAttribute("LiftState")}`)
+	local mech = putOut(frame)
+	task.wait(1)
+	local counted, after = wait(function()
+		return player:GetAttribute("Ready") == true
+	end, 10)
+	check(counted, `{what}: out in the yard counts as ready after {round(after)} s`)
+	ask:InvokeClient(player, "record")
+	Match.command("start")
+	local loading, first = wait(function()
+		return yard:GetAttribute("LiftState") == "Loading"
+	end, 40)
+	assert(loading, `{what}: no launch, phase {state:GetAttribute("Phase")}`)
+	local before = mech:GetPivot().Position
+	task.wait(0.8)
+	local moved = (mech:GetPivot().Position - before).Magnitude
+	check(moved < 60, `{what}: the mech moved {round(moved)} studs before the loading screen covers it`)
+	local up, covered = wait(function()
+		return yard:GetAttribute("LiftState") == "Launching"
+	end, 20)
+	check(
+		up and covered + 0.8 > 3.9 and covered + 0.8 < 10,
+		`{what}: the loading screen stays {round(covered + 0.8)} s (launch after {round(first)} s)`
+	)
+	onLifts(`{what}, when the screen goes away`)
+	local done, took = wait(function()
+		return yard:GetAttribute("LiftState") == "Raised"
+	end, 90)
+	check(done, `{what}: up after {round(took)} s`)
+	task.wait(0.3)
+	local count = onLifts(`{what}, when the lift is up`)
+	check(count >= 4, `{what}: {count} mechs in the match, bots included`)
+	for _, line in ask:InvokeClient(player, "told") do
+		say(`{what}, {line}`)
+	end
+	task.wait(6)
+	local mine = Docks.piloted(player)
+	check(
+		mine == nil or (Dome.holds(mine.PrimaryPart.Position, true) and mine.PrimaryPart.Position.Y > -20),
+		`{what}: 6 s into the fight the mech is {if mine
+			then `at height {math.round(mine.PrimaryPart.Position.Y)}`
+			else "gone"}`
+	)
+end
+local function finish(what)
+	Match.command("end")
+	local back = wait(function()
+		return Docks.isDocked(player)
+			and state:GetAttribute("Phase") ~= "Fight"
+			and state:GetAttribute("Phase") ~= "End"
+	end, 60)
+	task.wait(3)
+	local mech = mechs:FindFirstChild(tostring(player.UserId))
+	local far = if mech then (mech:GetPivot().Position - Docks.homeOf(player)).Magnitude else math.huge
+	local left = 0
+	for _, item in mechs:GetChildren() do
+		if item ~= mech and not item:GetAttribute("Target") then
+			left += 1
+		end
+	end
+	check(back and far < 400, `{what}: the mech is back in its dock ({round(far)} studs from its middle)`)
+	check(left == 0, `{what}: {left} mechs are left over`)
+end
+local turned = CFrame.new(middle)
+for _, one in
+	{
+		{ "giant, falling and tilted", "giant", turned * CFrame.new(1300, 1000, 900) * CFrame.Angles(0.5, 1, -0.6) },
+		{ "lopsided, above the stage", "lopsided", turned * CFrame.new(30, 700, 0) },
+		{ "small, in the gate", "small", Plan.axes(yard, slot) * CFrame.new(0, 60, Plan.ARENA - 90) },
+	}
+do
+	run(one[1], function()
+		match(one[1], one[2], one[3])
+	end)
+	run(one[1] .. ", the end", function()
+		finish(one[1])
+	end)
+end
+say("RESULT done")
+
+-- For the pictures.
+local function crowd()
+	local kinds = { "giant", "small", "small", "lopsided", "small", "giant" }
+	for index = 1, 12 do
+		local frame = turned * CFrame.Angles(0, index * 0.52 + 0.2, 0) * CFrame.new(0, 0, 1500 + index % 3 * 420)
+		local mech = MechAssembly.create(Builds[kinds[index % #kinds + 1]], frame * CFrame.Angles(0, index * 1.1, 0))
+		mech.Name = "Crowd" .. index
+		mech.PrimaryPart.Anchored = true
+		mech.Parent = mechs
+		task.wait()
+	end
+end
+workspace:GetAttributeChangedSignal("YardCrowd"):Connect(function()
+	for _, mech in mechs:GetChildren() do
+		if string.match(mech.Name, "^Crowd") then
+			mech:Destroy()
+		end
+	end
+	if workspace:GetAttribute("YardCrowd") then
+		crowd()
+	end
+end)
+workspace:GetAttributeChangedSignal("YardMech"):Connect(function()
+	run("another mech", function()
+		give(workspace:GetAttribute("YardMech"))
+		assert(Muster.seat(player), "the player didn't get into the mech")
+		-- No match takes it along until YardStart.
+		player:SetAttribute("Guide", "Aim")
+		putOut(Plan.axes(yard, slot) * CFrame.new(0, 180, 2000))
+		say("the mech is out in the yard")
+	end)
+end)
+workspace:GetAttributeChangedSignal("YardStart"):Connect(function()
+	if workspace:GetAttribute("YardStart") then
+		workspace:SetAttribute("YardStart", nil)
+		player:SetAttribute("Guide", nil)
+		task.wait(1)
+		Match.command("start")
+	end
+end)
+workspace:GetAttributeChangedSignal("YardEnd"):Connect(function()
+	if workspace:GetAttribute("YardEnd") then
+		workspace:SetAttribute("YardEnd", nil)
+		Match.command("end")
+	end
+end)
+say("ready for pictures")

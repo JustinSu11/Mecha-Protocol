@@ -1,0 +1,131 @@
+-- Run once in the Edit session of the local copy: makes the old arena flat, with lifts for the biggest mechs, and builds the whole
+-- new hangar 16,200 studs beside it.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+local Trial = script.Parent
+local V = Vector3.new
+local WIDE, DEEP = 360, 352
+
+-- A flat arena, because the new one isn't in this copy: only its ground, its lifts and two empty modules.
+local function flatten(yard)
+	local middle, reach = yard:GetPivot().Position, yard:GetAttribute("ArenaApothem") + 300
+	local oldDepth = yard:GetAttribute("LiftDepth")
+	workspace.Terrain:Clear()
+	local STEP = 500
+	for x = -reach, reach, STEP do
+		for z = -reach, reach, STEP do
+			workspace.Terrain:FillBlock(
+				CFrame.new(middle + V(x, -20, z)),
+				V(STEP, 40, STEP),
+				if (x // STEP + z // STEP) % 2 == 0 then Enum.Material.Ground else Enum.Material.Sand
+			)
+		end
+		task.wait()
+	end
+	for _, item in yard.Arena:GetChildren() do
+		if item.Name == "Layout" then
+			item:ClearAllChildren()
+		elseif item.Name ~= "Shafts" then
+			item:Destroy()
+		end
+	end
+	local modules = ServerStorage.ScrapyardKit.Modules
+	modules:ClearAllChildren()
+	for _, name in { "FlatA", "FlatB" } do
+		local module = Instance.new("Model")
+		module.Name = name
+		local base = Instance.new("Part")
+		base.Name, base.Size, base.Anchored, base.CanCollide = "Base", V(4, 1, 4), true, false
+		base.CanQuery, base.CFrame = false, CFrame.new()
+		base.Parent = module
+		module.PrimaryPart = base
+		local spots = Instance.new("Folder")
+		spots.Name = "ScrapSpots"
+		for index = 1, 4 do
+			local mark = Instance.new("Part")
+			mark.Name, mark.Size, mark.Anchored, mark.CanCollide = "Spot" .. index, V(1, 1, 1), true, false
+			mark.CanQuery, mark.Transparency = false, 1
+			mark.CFrame = CFrame.new(math.cos(index * 1.57) * 90, 3, math.sin(index * 1.57) * 90)
+			mark.Parent = spots
+		end
+		spots.Parent = module
+		module.Parent = modules
+	end
+	-- The lifts are 136 by 144 and get as wide as in the new arena.
+	local grown = 0
+	for _, lift in yard.SpawnPoints:GetChildren() do
+		local platform = lift.Platform
+		local frame = platform.CFrame * CFrame.new(0, platform.Size.Y / 2, 0)
+		local size = platform.Size
+		local wide, long, deep = WIDE / size.X, WIDE / size.Z, DEEP / oldDepth
+		local shaft
+		for _, item in yard.Arena.Shafts:GetChildren() do
+			local off = item:GetBoundingBox().Position - platform.Position
+			if V(off.X, 0, off.Z).Magnitude < 20 then
+				shaft = item
+			end
+		end
+		for _, group in { lift, assert(shaft, "a lift has no shaft") } do
+			local scale = V(wide, if group == shaft then deep else 1, long)
+			for _, part in group:GetDescendants() do
+				if part:IsA("BasePart") then
+					local offset = frame:ToObjectSpace(part.CFrame)
+					local old = part.Size
+					part.Size = V(
+						old.X * (offset.XVector * scale).Magnitude,
+						old.Y * (offset.YVector * scale).Magnitude,
+						old.Z * (offset.ZVector * scale).Magnitude
+					)
+					part.CFrame = frame * (CFrame.new(offset.Position * scale) * offset.Rotation)
+				end
+			end
+		end
+		grown += 1
+	end
+	return `flat arena, {math.round(reach)} studs to its edge, {grown} lifts of {WIDE} by {WIDE}, {DEEP} deep`
+end
+
+return function()
+	local began = os.clock()
+	local yard = workspace.SoloYard
+	local pivot = yard:GetPivot()
+	local ring = yard.HangarRing
+	local said = { flatten(yard) }
+	local Plan = require(Trial.giant_plan)
+	table.insert(
+		said,
+		require(Trial.giant_ring)(yard, {
+			bay = require(Trial.giant_bay),
+			yard = require(Trial.giant_yard),
+			dock = require(Trial.dock),
+			station = require(Trial.station),
+			meshes = require(Trial.dock_meshes),
+			ids = require(Trial.ids),
+			plan = require(ReplicatedStorage.Shared.DockPlan),
+		})
+	)
+	table.insert(said, tostring(require(Trial.giant_outside)(yard)))
+	local moved = (yard:GetPivot().Position - pivot.Position).Magnitude
+	table.insert(said, `{if moved < 0.1 then "ok" else "FAIL"}: the pivot of SoloYard moved {moved} studs`)
+	table.insert(said, `LiftDepth {yard:GetAttribute("LiftDepth")}, HangarMiddle {yard:GetAttribute("HangarMiddle")}`)
+	-- Anything of the old place that stands where a mech goes: in the yard, and from there to the wall behind each dock.
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { ring, workspace.Terrain }
+	params.MaxParts = 200
+	local left = {}
+	for slot = 1, 32 do
+		for _, box in { { 700, Plan.DOCK - 320, 1260 }, { 640, 1700, 2900 } } do
+			local frame = Plan.axes(yard, slot) * CFrame.new(0, 190, box[2])
+			for _, part in workspace:GetPartBoundsInBox(frame, V(box[1], 370, box[3]), params) do
+				local name = string.gsub(part:GetFullName(), "%d+", "#")
+				left[name] = (left[name] or 0) + 1
+			end
+		end
+	end
+	for name, times in left do
+		table.insert(said, `STILL THERE: {name} x{times}`)
+	end
+	table.insert(said, `done in {math.round(os.clock() - began)} s`)
+	return table.concat(said, "\n")
+end
