@@ -97,6 +97,9 @@ local folder: any = {}
 function folder.WaitForChild(_, name: string): any
 	return if name == "Shared" then folder else name
 end
+function folder.FindFirstChild(): any
+	return nil
+end
 services.ReplicatedStorage = folder
 local function load(path: string): any
 	local environment: { [string]: any } = {

@@ -115,7 +115,7 @@ end
 -- Called once at the start of each break, after clearing the arena. Swaps one module at a time, so the server never
 -- stops for all of them at once. Returns when the new arena stands, after a second or two.
 function Rotation.prepareBreak(yard: Model)
-	assert(yard:GetAttribute("LiftState") ~= "Launching", "Launch in progress")
+	assert(not Launch.isRunning(yard), "Launch in progress")
 	local kit = child(ServerStorage, "ScrapyardKit")
 	local modules = child(kit, "Modules")
 	local arena = child(yard, "Arena")
@@ -133,6 +133,10 @@ function Rotation.prepareBreak(yard: Model)
 	assert(#locks == yard:GetAttribute("Airlocks"), "Missing airlock")
 	local windows: { BasePart } = {}
 	for _, lock in locks do
+		-- A place in the hangar's yard has no window.
+		if lock:IsA("Model") and Launch.isInYard(lock) then
+			continue
+		end
 		local gate = lock:FindFirstChild("Forcefield")
 		assert(
 			gate and gate:IsA("BasePart") and gate.CanCollide and gate.CanQuery and gate.Transparency < 1,

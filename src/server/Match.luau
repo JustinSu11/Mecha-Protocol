@@ -100,6 +100,26 @@ local function findAboard(airlocks: { Model }, isThere: ((Model, Model) -> boole
 	return aboard
 end
 
+-- Every piloted mech that may play and is out in the hangar's yard. `place` is any of the places there. Whoever is still in their
+-- first fight doesn't get pulled into a match (Claude's choice).
+local function findInYard(place: Model, limit: number): { Aboard }
+	local found: { Aboard } = {}
+	for _, player in Players:GetPlayers() do
+		guard(`Looking for {player.UserId} in the yard`, function()
+			local mech, lesson = Docks.piloted(player), player:GetAttribute("Guide")
+			if
+				mech
+				and mech:GetAttribute("Practice") == MechHealth.YARD
+				and (lesson == nil or lesson == "Airlock")
+				and not isTooStrong(mech, limit)
+			then
+				table.insert(found, { airlock = place, squad = Squads.of(player), player = player, mech = mech })
+			end
+		end)
+	end
+	return found
+end
+
 -- Moves pilots on foot out of the airlocks, because the floor drops.
 local function clearOnFoot(airlocks: { Model })
 	for _, player in Players:GetPlayers() do
@@ -139,10 +159,17 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 	end
 
 	local limit = readLimit()
+	-- Justin decided on 2026-12-24 that mechs stay parked in the docks, and that whoever drives out into the yard goes into the
+	-- next match. Such a map has no airlocks to stand in.
+	local hasYard = ArenaLaunch.isInYard(airlocks[1])
+	local function findWaiting(): { Aboard }
+		return if hasYard then findInYard(airlocks[1], limit) else findAboard(airlocks)
+	end
 
 	-- Attributes replicate to every client, so the HUD needs no remotes.
 	local published = Instance.new("Folder")
 	published.Name = "MatchState"
+	published:SetAttribute("HasYard", hasYard)
 	published.Parent = ReplicatedStorage
 
 	local clock = MatchClock.new()
@@ -197,11 +224,11 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		failed = false
 		MatchPay.begin(Players:GetPlayers())
 		local squads: { ArenaLaunch.Squad } = {}
-		local riders: { [Model]: { ArenaLaunch.Rider } } = {}
-		for _, entry in findAboard(airlocks) do
+		local riders: { [number]: { ArenaLaunch.Rider } } = {}
+		for _, entry in findWaiting() do
 			local player, mech = entry.player, entry.mech
 			local isIn = guard(`Boarding {player.UserId}`, function()
-				if claims[entry.airlock] ~= entry.squad or isTooStrong(mech, limit) then
+				if not hasYard and (claims[entry.airlock] ~= entry.squad or isTooStrong(mech, limit)) then
 					-- It can't come along, and the floor is about to drop.
 					Docks.dock(player)
 					return
@@ -211,10 +238,10 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 				launchedWith[player] = if save then save.builds[save.selected] else nil
 				mech:SetAttribute("InMatch", true)
 				MoveGuard.pause(mech)
-				local together = riders[entry.airlock]
+				local together = riders[entry.squad]
 				if not together then
 					together = {}
-					riders[entry.airlock] = together
+					riders[entry.squad] = together
 					table.insert(squads, { airlock = entry.airlock, riders = together })
 				end
 				table.insert(together, { model = mech, player = player })
@@ -227,7 +254,9 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 				end)
 			end
 		end
-		clearOnFoot(airlocks)
+		if not hasYard then
+			clearOnFoot(airlocks)
+		end
 		Funnels.launched(squadOf)
 		local players: { Player } = {}
 		for player in fighters do
@@ -241,8 +270,11 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			table.insert(squads, { airlock = squad.airlock, riders = together })
 		end
 		boarded = #squads
-		-- Whoever drove or walked in while the door closed isn't going, and would be left in the pit.
+		-- Whoever drove or walked in while the door closed isn't going, and would be left in the pit. The yard has no pits.
 		local function sweep()
+			if hasYard then
+				return
+			end
 			local used: { Model } = {}
 			for _, squad in squads do
 				table.insert(used, squad.airlock)
@@ -461,16 +493,26 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		local collecting = clock.phase == "Break" or clock.phase == "Waiting" or clock.phase == "Countdown"
 		local standing: { { airlock: Model, squad: number } } = {}
 		local waiting: { Player } = {}
-		for _, entry in if collecting then findAboard(airlocks) else {} do
+		for _, entry in if collecting then findWaiting() else {} do
 			if not isTooStrong(entry.mech, limit) then
 				table.insert(standing, { airlock = entry.airlock, squad = entry.squad })
 				table.insert(waiting, entry.player)
 				Funnels.inAirlock(entry.player)
 			end
 		end
-		claims = ReadyCheck.update(claims, standing)
+		local isReady: { [number]: boolean } = {}
+		if hasYard then
+			for _, entry in standing do
+				isReady[entry.squad] = true
+			end
+		else
+			claims = ReadyCheck.update(claims, standing)
+			for _, squad in claims do
+				isReady[squad] = true
+			end
+		end
 		local shutOut: { [Player]: boolean } = {}
-		for _, isThere in if collecting then { ArenaLaunch.isAboard, ArenaLaunch.isAtDoor } else {} do
+		for _, isThere in if collecting and not hasYard then { ArenaLaunch.isAboard, ArenaLaunch.isAtDoor } else {} do
 			for _, entry in findAboard(airlocks, isThere) do
 				if claims[entry.airlock] ~= nil and claims[entry.airlock] ~= entry.squad then
 					shutOut[entry.player] = true
@@ -479,10 +521,8 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		end
 
 		local ready = 0
-		local isReady: { [number]: boolean } = {}
-		for _, squad in claims do
+		for _ in isReady do
 			ready += 1
-			isReady[squad] = true
 		end
 		local bots = countBots(waiting, ready, #airlocks, needed)
 		local shown = ready + bots

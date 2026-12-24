@@ -57,6 +57,8 @@ export type State = {
 	isReady: boolean,
 	-- Whether they stand in an airlock that another squad was in first, or at its door.
 	airlockTaken: boolean?,
+	-- Whether the hangar has a yard in place of airlocks.
+	hasYard: boolean?,
 	-- The highest Power allowed here, if the player's mech is above it. 0 otherwise.
 	powerLimit: number,
 	-- The names of the player's squadmates. Empty if they have none.
@@ -163,6 +165,8 @@ local function addSquads(lines: { Line }, state: State)
 		add(lines, "Your squad is ready", "Good")
 	elseif state.airlockTaken then
 		add(lines, AIRLOCK_TAKEN, "Warn")
+	elseif state.hasYard and state.powerLimit == 0 then
+		add(lines, "Drive into the yard to join", "Warn")
 	else
 		add(lines, "Your squad is not ready", "Warn")
 	end

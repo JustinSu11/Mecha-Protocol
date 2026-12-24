@@ -149,6 +149,7 @@ local function server(setup: Setup): any
 			Shared = {
 				Arenas = "shared/Arenas",
 				Maps = "shared/Maps",
+				MechSize = "shared/MechSize",
 				Season = "shared/Season",
 				Skies = "shared/Skies",
 			},
@@ -489,7 +490,7 @@ end
 local domed = server({ maps = SEASON_1, saved = "Mechyard" })
 local Dome = domed.load("server/Dome")
 Dome.build(domed.yard)
-assert(Dome.holds(Vector3.new(0, 100, 0)))
+assert(Dome.holds(Vector3.new(0, 100, 0), true))
 local parts = domed.yard.Dome:GetChildren()
 local stood = parts[1].CFrame.Position
 domed.maps = domed.load("server/ArenaMaps")
@@ -499,13 +500,16 @@ for _ = 1, 3 do
 	local map = switch(domed)
 	local middle = middleOf(table.find(SEASON_1, map) :: number)
 	assert((parts[1].CFrame.Position - (stood + middle)).Magnitude < 0.1, "The dome didn't move with the arena")
-	assert(Dome.holds(middle + Vector3.new(0, 100, 0)) and Dome.holds(middle + Vector3.new(3000, 100, 0)))
+	local function holds(offset: Vector3): boolean
+		return Dome.holds(middle + offset, true)
+	end
+	assert(holds(Vector3.new(0, 100, 0)) and holds(Vector3.new(3000, 100, 0)))
 	-- Under the dome's foot the wall keeps mechs in, so these are above it.
-	assert(not Dome.holds(middle + Vector3.new(3400, 1000, 0)) and not Dome.holds(Vector3.new(0, 1000, 0)))
-	assert(Dome.isUnder(middle - Vector3.new(0, 1000, 0)) and not Dome.isUnder(middle))
+	assert(not holds(Vector3.new(3400, 1000, 0)) and not Dome.holds(Vector3.new(0, 1000, 0), true))
+	assert(Dome.isUnder(middle - Vector3.new(0, 1000, 0), true) and not Dome.isUnder(middle, true))
+	-- The light and the sounds take everything farther away from here for the hangar.
+	assert(domed.yard:GetAttribute("Middle") == middle, "Devices don't know where the arena is")
 end
--- The yard's own middle is the hangar's, for the light and the sounds.
-assert(domed.yard:GetAttribute("Middle") == Vector3.new())
 
 -- A break builds the modules at the new map's slots, around its middle. The launch measures from there, too.
 local breaking = server({ maps = SEASON_1, saved = "Mechyard" })

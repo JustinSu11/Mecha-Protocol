@@ -606,6 +606,7 @@ function Hud.start()
 			alive = number(state, "Alive"),
 			isReady = player:GetAttribute("Ready") == true,
 			airlockTaken = player:GetAttribute("AirlockTaken") == true,
+			hasYard = state:GetAttribute("HasYard") == true,
 			powerLimit = if isTight then 0 else number(player, "PowerLimit"),
 			mates = if typeof(mates) == "string" then mates else "",
 			winner = if isNarrow or isShort then HudText.shortWinner(winners) else winners,

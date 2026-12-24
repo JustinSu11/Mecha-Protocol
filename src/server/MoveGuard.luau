@@ -1,5 +1,5 @@
 --!strict
--- Puts a mech back when its pilot's device moves it faster than its parts allow, or out of the arena's dome.
+-- Puts a mech back when its pilot's device moves it faster than its parts allow, or out of the dome over the arena or the yard.
 local RunService = game:GetService("RunService")
 local Boost = require(game:GetService("ReplicatedStorage").Shared.Boost)
 local Flight = require(game:GetService("ReplicatedStorage").Shared.Flight)
@@ -92,7 +92,7 @@ RunService.Heartbeat:Connect(function(seconds)
 		local moved = root.Position - watch.good.Position
 		local flat = Vector3.new(moved.X, 0, moved.Z).Magnitude
 		local inMatch = mech:GetAttribute("InMatch") == true
-		local inside = not inMatch or Dome.holds(root.Position)
+		local inside = Dome.holds(root.Position, inMatch)
 		local stuck = topSpeed + boost == 0
 		if stuck and flat > 1 then
 			local shove = shoveSpeed(mech)
@@ -114,11 +114,11 @@ RunService.Heartbeat:Connect(function(seconds)
 		if inside and SpeedLimit.allows(watch.allowance, travelled, moved.Y, watch.sinceCheck, fastest) then
 			watch.good = root.CFrame
 			watch.low = if stuck then math.min(watch.low, root.Position.Y) else root.Position.Y
-			if inMatch and MechDrive.grounded(mech, root) then
+			if MechDrive.grounded(mech, root) then
 				watch.stood = root.CFrame
 			end
 		else
-			if inMatch and Dome.isUnder(root.Position) then
+			if Dome.isUnder(root.Position, inMatch) then
 				-- Every place it was at lately is on the way down, so it goes back up to the ground.
 				watch.good = watch.stood
 			end

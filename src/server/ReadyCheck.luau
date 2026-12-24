@@ -7,9 +7,10 @@ local DOOR_REACH = 130
 -- The gap between the platform and the door.
 local DOOR_GAP = 10
 
--- Whether a mech waits at an airlock's door: `across` from the middle of the door, `out` of it into the hangar.
-function ReadyCheck.isAtDoor(across: number, out: number, doorWidth: number): boolean
-	return math.abs(across) <= doorWidth / 2 and out >= -DOOR_GAP and out <= DOOR_REACH
+-- Whether a mech waits at an airlock's door: `across` from the middle of the door, `out` of it into the hangar. A bigger
+-- mech can't get its middle as close, so it counts from `beyond` studs farther out.
+function ReadyCheck.isAtDoor(across: number, out: number, doorWidth: number, beyond: number): boolean
+	return math.abs(across) <= doorWidth / 2 and out >= -DOOR_GAP and out <= DOOR_REACH + beyond
 end
 
 -- `aboard` lists every mech standing in an airlock. The first squad in claims the airlock and

@@ -232,7 +232,7 @@ function ArenaMaps.switch(yard: Model)
 	if wall then
 		put(wall, arena, "ArenaWall", middle)
 	end
-	Dome.move(Arenas.frame(yard))
+	Dome.move(yard)
 end
 
 return ArenaMaps
