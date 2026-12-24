@@ -262,6 +262,8 @@ Designed by Claude on 2026-12-21 with the roblox-ui-creation skill, in the shop'
 | Match & me | [match-pc](admin/AdminMatch.jpg) | [match-phone](admin/AdminMatchPhone.jpg) |
 | Bans | [bans-pc](admin/AdminBans.jpg) | [bans-phone](admin/AdminBansPhone.jpg) |
 
+[The move test](admin/AdminMoveTest.jpg), PC at the left and phone at the right: the TEST MOVING row in the This server card, the bar while it runs and the result card. The whole design is Claude's choice.
+
 ## Clans
 
 Designed by Claude on 2026-12-21 in the Robocraft look, with layouts after the clan screens of Mini War and Blade Ball. Approved by Justin on 2026-12-21. The design is [this canvas](https://claude.ai/artifact/JSigqX1JaEoxXFqS12feSb), which only Justin can open. Names and numbers are sample data. The rules are in [Clans](../DESIGN.md#clans).
