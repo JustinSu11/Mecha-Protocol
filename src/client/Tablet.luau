@@ -234,7 +234,7 @@ function Tablet.start()
 	side.Position = UDim2.new(1, 0, 0, top)
 	side.Size = UDim2.new(0.45, 0, 1, -top)
 	local view = Instance.new("ViewportFrame")
-	view.Size = UDim2.new(1, 0, 0, 200)
+	view.Size = UDim2.new(1, 0, 0, Ui.pick(200, 120))
 	view.BackgroundColor3 = Ui.colors.well
 	view.BorderSizePixel = 0
 	view.LayoutOrder = 1
@@ -329,7 +329,7 @@ function Tablet.start()
 			status.Text = if listed == 0 then "Nothing here yet." else "Pick a row to see the build."
 			return
 		end
-		local heading = `<font size="19"><b>{UiText.escape(item.title)}</b></font>`
+		local heading = `<font size="{Ui.text(15)}"><b>{UiText.escape(item.title)}</b></font>`
 		local lines = { heading, UiText.escape(`{item.detail}{if item.fromBoard then ":" else ","} {item.value}`) }
 		table.insert(lines, if item.build then partList(item.build) else "No ranked build this week.")
 		status.Text = table.concat(lines, "\n")

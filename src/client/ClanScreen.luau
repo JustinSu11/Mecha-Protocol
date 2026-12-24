@@ -46,7 +46,8 @@ local SHORT = 500
 local NARROW = 1000
 -- The most of a wide screen's width the panel takes, so the pilot has room beside it. It is the phone design's share.
 local PANEL_SHARE = 0.62
-local TITLE_WIDTH, CLOSE_WIDTH = 74, 60
+-- The room between the window's name and its tabs, and what the close button takes at the right.
+local TITLE_GAP, CLOSE_WIDTH = ShopUi.pick(16, 10), 60
 -- How long a problem stays, and how long a button that can't be undone waits for its second tap, in seconds.
 local NOTE_TIME, SURE_TIME = 5, 3
 -- Read the board and the clan again after this many seconds while the window is open.
@@ -116,12 +117,34 @@ function ClanScreen.start()
 	window.frame.BackgroundTransparency = 1
 	window.frame.Active = false
 	menu.panel.Visible = false
-	window.title.Size = UDim2.new(0, TITLE_WIDTH, 1, -2)
 	local tabs = ShopUi.tabs(window.header, TABS)
 	local tabRow = window.header:FindFirstChild("Tabs")
 	if tabRow and tabRow:IsA("ScrollingFrame") then
-		tabRow.Position = UDim2.fromOffset(TITLE_WIDTH, 0)
-		tabRow.Size = UDim2.new(1, -TITLE_WIDTH - CLOSE_WIDTH, 1, -2)
+		-- The heading lies beside Roblox's own buttons, so the tabs start after the window's name. They shrink until
+		-- all of them show, and where even that isn't enough, on an upright phone, the name makes room for them.
+		local title = window.title
+		local named = ShopUi.textWidth(title.Text, title.FontFace, title.TextSize) or title.TextSize * 3
+		local keys: { [string]: string } = {}
+		for at, name in TABS do
+			keys[name] = tostring(at)
+		end
+		local function placeTabs()
+			local left = title.Position.X.Offset
+			local beside = TvScale.size(window.frame).X - left - CLOSE_WIDTH
+			local isNamed = beside - named - TITLE_GAP >= ShopUi.leastTabs(TABS)
+			title.Visible = isNamed
+			if isNamed then
+				left += named + TITLE_GAP
+				beside -= named + TITLE_GAP
+			end
+			tabRow.Position = UDim2.fromOffset(left, 0)
+			tabRow.Size = UDim2.fromOffset(beside, ShopUi.HEADER_HEIGHT - 2)
+			ShopUi.fitTabs(tabs, beside, if KeyNames.onKeys() then keys else nil)
+		end
+		title:GetPropertyChangedSignal("Position"):Connect(placeTabs)
+		window.frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeTabs)
+		KeyNames.follow(tabRow, placeTabs)
+		placeTabs()
 	end
 	local toggleDot = Instance.new("Frame")
 	toggleDot.Name = "New"
@@ -334,11 +357,11 @@ function ClanScreen.start()
 	end
 	-- Two lines of text in a row: a name and something quieter under it.
 	local function words(row: Frame, x: number, right: number, name: string, under: string): TextLabel
-		local top = text(row, name, pick(17, 14))
+		local top = text(row, name, pick(15, 13))
 		top.AnchorPoint = Vector2.new(0, 1)
 		top.Position = UDim2.new(0, x, 0.5, pick(3, 2))
 		top.Size = UDim2.new(1, -x - right, 0, pick(22, 18))
-		local low = text(row, under, pick(13, 12))
+		local low = text(row, under, pick(13, 11))
 		low.TextColor3 = colors.dim
 		low.Position = UDim2.new(0, x, 0.5, pick(3, 2))
 		low.Size = UDim2.new(1, -x - right, 0, pick(16, 14))
@@ -406,12 +429,12 @@ function ClanScreen.start()
 		local top = pick(80, 52)
 		local name = text(
 			panel,
-			`{UiText.escape(string.upper(clan.name))} <font size="{pick(22, 14)}">{tagText(clan.tag)}</font>`,
-			pick(28, 18),
+			`{UiText.escape(string.upper(clan.name))} <font size="{ShopUi.text(pick(16, 13))}">{tagText(clan.tag)}</font>`,
+			pick(24, 18),
 			fonts.title
 		)
-		name.Position = UDim2.fromOffset(pad, pick(10, 5))
-		name.Size = UDim2.new(1, -pad - pick(110, 86), 0, pick(38, 24))
+		name.Position = UDim2.fromOffset(pad, pick(8, 3))
+		name.Size = UDim2.new(1, -pad - pick(110, 86), 0, ShopUi.text(pick(24, 18)))
 		local rank: number? = nil
 		for _, row in board or {} do
 			if row.id == clan.id then
@@ -442,7 +465,7 @@ function ClanScreen.start()
 			local label = text(panel, title, pick(13, 12), fonts.title)
 			label.TextColor3 = colors.dim
 			label.Position = UDim2.fromOffset(pick(60, 43), top)
-			label.Size = UDim2.new(1, -pick(60, 43) - pick(60, 47), 0, head)
+			label.Size = UDim2.new(1, -pick(60, 43) - pad - ShopUi.tall(34) - 8, 0, head)
 			label.TextXAlignment = if at == 1 then Enum.TextXAlignment.Left else Enum.TextXAlignment.Right
 		end
 		-- Rows and the foot leave a little room around the buttons in them.
@@ -465,9 +488,10 @@ function ClanScreen.start()
 				then colors.head
 				elseif pilot.role == "Officer" then colors.bone
 				else colors.dim
-			local points = text(row, UiText.number(pilot.score), pick(17, 14), fonts.number)
+			local points = text(row, UiText.number(pilot.score), pick(15, 13), fonts.number)
 			points.AnchorPoint = Vector2.new(1, 0)
-			points.Position = UDim2.new(1, -pick(60, 47), 0, 0)
+			-- Left of the button that opens a row, which is at least a thumb wide on touch.
+			points.Position = UDim2.new(1, -pad - ShopUi.tall(34) - 8, 0, 0)
 			points.Size = UDim2.new(0, 120, 1, 0)
 			points.TextXAlignment = Enum.TextXAlignment.Right
 			if #actions > 0 then
@@ -782,7 +806,7 @@ function ClanScreen.start()
 				`{UiText.escape(row.name)} {tagText(row.tag)}`,
 				`{row.size}/{Clans.MAX_MEMBERS} pilots`
 			)
-			local points = text(holder, UiText.number(row.score), pick(18, 14), fonts.number)
+			local points = text(holder, UiText.number(row.score), pick(15, 13), fonts.number)
 			points.AnchorPoint = Vector2.new(1, 0)
 			points.Position, points.Size = UDim2.new(1, -pad, 0, 0), UDim2.new(0, 140, 1, 0)
 			points.TextXAlignment = Enum.TextXAlignment.Right
@@ -826,7 +850,9 @@ function ClanScreen.start()
 	local function invitesPage(): number
 		local _, top = strip("Clan invites")
 		local open = ClanLink.invites()
-		local tall, foot, pad = pick(74, 52), pick(46, 38), pick(14, 9)
+		local tall, pad = pick(74, 52), pick(14, 9)
+		-- Room around the button in the foot.
+		local foot = math.max(pick(46, 38), ShopUi.tall(0) + 4)
 		local list, bottom = listAt(top, math.max(#open, 1) * tall, foot)
 		if #open == 0 then
 			local empty = text(line(list, 0, tall), "No invites right now", pick(15, 12))
@@ -841,7 +867,7 @@ function ClanScreen.start()
 			no.Position = UDim2.new(1, -pad - join.Size.X.Offset - 8, 0.5, 0)
 			local right = 2 * pad + join.Size.X.Offset + no.Size.X.Offset + 8
 			local name =
-				text(row, `{UiText.escape(string.upper(invite.name))} {tagText(invite.tag)}`, pick(20, 15), fonts.title)
+				text(row, `{UiText.escape(string.upper(invite.name))} {tagText(invite.tag)}`, pick(15, 13), fonts.title)
 			name.AnchorPoint = Vector2.new(0, 1)
 			name.Position = UDim2.new(0, pad, 0.5, 3)
 			name.Size = UDim2.new(1, -pad - right, 0, pick(28, 20))
@@ -1009,14 +1035,8 @@ function ClanScreen.start()
 			load()
 		end
 	end
-	for at, name in TABS do
+	for _, name in TABS do
 		local button = tabs[name]
-		local size = button.Size
-		KeyNames.follow(button, function()
-			local onKeys = KeyNames.onKeys()
-			button.Text = if onKeys then `{name} [{at}]` else name
-			button.Size = if onKeys then size + UDim2.fromOffset(22, 0) else size
-		end)
 		button.Activated:Connect(function()
 			go(name)
 		end)
