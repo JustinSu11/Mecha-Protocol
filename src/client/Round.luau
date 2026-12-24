@@ -17,6 +17,8 @@ local SHELL_FILL, EDGE, SOFT_EDGE, SOFT_CLEAR = 0.85, 2, 6, 0.75
 local SOFT_FILLS = 0.96
 -- How far the bright edge is toward white.
 local EDGE_WHITE = 0.5
+-- The dark line around the bright one, as text on the HUD has. Without it the edge disappears in front of a bright sky.
+local DARK_EDGE, EDGE_BLACK = 2, 0.6
 -- The fill of a dome and of a solid circle fades between these shares of its height, from its top. The circle stands
 -- upright in the middle of its ball, so on the ground its color would end in a straight line.
 local FADES_FROM, FADES_TO = 0.3, 0.55
@@ -55,6 +57,12 @@ function Round.keep(ball: BasePart, look: Look)
 	local isShell = look ~= "Solid"
 	local body = circle(gui, 1)
 	local line = if isShell then edge(body, EDGE) else nil
+	local dark = if isShell then circle(body, 1) else nil
+	local darkLine = if dark then edge(dark, DARK_EDGE) else nil
+	if dark then
+		dark.BackgroundTransparency = 1
+		dark.Size += UDim2.fromOffset(2 * EDGE, 2 * EDGE)
+	end
 	local soft = if isShell then circle(body, SOFT_FILLS) else nil
 	local softLine = if soft then edge(soft, SOFT_EDGE) else nil
 	if soft then
@@ -95,7 +103,9 @@ function Round.keep(ball: BasePart, look: Look)
 		body.BackgroundColor3 = ball.Color
 		body.BackgroundTransparency = 1 - solid * (if isShell then 1 - SHELL_FILL else 1)
 		local bright = ball.Color:Lerp(Color3.new(1, 1, 1), EDGE_WHITE)
-		if line and softLine then
+		if line and darkLine and softLine then
+			darkLine.Color = ball.Color:Lerp(Color3.new(), EDGE_BLACK)
+			darkLine.Transparency = 1 - solid
 			line.Color = bright
 			line.Transparency = 1 - solid
 			softLine.Color = ball.Color

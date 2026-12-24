@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Achievements = require(ReplicatedStorage.Shared.Achievements)
 local Damage = require(ReplicatedStorage.Shared.Damage)
+local FirstFight = require(ReplicatedStorage.Shared.FirstFight)
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local Passives = require(ReplicatedStorage.Shared.Passives)
@@ -126,6 +127,10 @@ local function touched(mech: Model, block: BasePart, other: BasePart)
 		return
 	end
 	if squad ~= nil and squad == otherMech:GetAttribute("Squad") then
+		return
+	end
+	-- No sparks and no shred either between someone and another player's first target.
+	if not FirstFight.mayTrade(mech, otherMech) then
 		return
 	end
 	local part, otherPart = Parts.list[block.Name], Parts.list[other.Name]

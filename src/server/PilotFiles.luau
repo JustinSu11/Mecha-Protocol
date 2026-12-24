@@ -54,6 +54,16 @@ local function readElsewhere(id: number): PilotStats.File?
 	}
 end
 
+local function isFresh(id: number): boolean
+	local found = kept[id]
+	return found ~= nil and os.clock() - found.time < KEEP_FOR
+end
+
+-- Whether asking for this pilot reads nothing from the data stores.
+function PilotFiles.knows(id: number): boolean
+	return Players:GetPlayerByUserId(id) ~= nil or isFresh(id)
+end
+
 -- One pilot, here or anywhere else. Nothing if they never played. Throws if the data store can't be reached.
 function PilotFiles.of(id: number): PilotStats.File?
 	local player = Players:GetPlayerByUserId(id)
@@ -71,9 +81,8 @@ function PilotFiles.of(id: number): PilotStats.File?
 			}
 			else nil
 	end
-	local found = kept[id]
-	if found and os.clock() - found.time < KEEP_FOR then
-		return found.file
+	if isFresh(id) then
+		return kept[id].file
 	end
 	local file = readElsewhere(id)
 	if not kept[id] then
