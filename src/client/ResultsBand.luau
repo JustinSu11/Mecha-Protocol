@@ -304,6 +304,9 @@ function ResultsBand.create(parent: Instance): Band
 	local isAsking = false
 	local last: HudText.Results? = nil
 	local lastState: HudText.State? = nil
+	-- The fighters of those results, and the player's squad. The server empties its scoreboard as the break starts.
+	local lastBoard: { Scoreboard.Row } = {}
+	local lastSquad: number? = nil
 	local lastScreen, lastCovered = Vector2.zero, false
 
 	-- The band is see-through, and the name over the player's own head would stand right behind its title.
@@ -603,7 +606,7 @@ function ResultsBand.create(parent: Instance): Band
 			)
 		end
 		if scores.Visible then
-			showTable(state.board or {}, state.squad, scores.Size.Y.Offset)
+			showTable(lastBoard, lastSquad, scores.Size.Y.Offset)
 		end
 	end
 
@@ -661,8 +664,12 @@ function ResultsBand.create(parent: Instance): Band
 			local isHeld = not results and isScores and not isClosed and state.phase == "Break"
 			if results then
 				last = results
+				if state.board and #state.board > 0 then
+					lastBoard, lastSquad = state.board, state.squad
+				end
 			elseif not isHeld then
 				last, refusal, queuedAt = nil, nil, nil
+				lastBoard, lastSquad = {}, nil
 				isClosed, isScores = false, false
 			end
 			lastState, lastScreen, lastCovered = state, screen, isCovered

@@ -249,11 +249,15 @@ back()
 assert(not band.frame.Visible, "BACK TO HANGAR doesn't close")
 
 -- Scores that are being read stay open after the server's results end, until the next match starts.
+state.board, state.squad = { { squad = 1, id = 7, score = 90, dealt = 40, alive = true, name = "Pat" } }, 1
 nextResults()
 press("Everyone's scores")
+-- With the break the server empties its scoreboard. The table being read keeps who fought.
+state.board, state.squad = {}, nil
 state.phase, state.timeLeft = "Break", 20
 show()
 assert(band.frame.Visible and find("PLAYER") and not find("Back in the hangar"), "The scores closed under the reader")
+assert(find("Pat"), "The scores emptied under the reader")
 state.phase = "Launch"
 show()
 assert(not band.frame.Visible, "The scores stay over the launch")
