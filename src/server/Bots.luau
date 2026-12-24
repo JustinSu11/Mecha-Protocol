@@ -33,6 +33,10 @@ type Bot = {
 	direction: Vector3,
 	facing: Vector3?,
 	side: number,
+	-- Whether it drives ahead (1) or backward (-1) while it weaves on wheels or tracks, and until when it has to go ahead,
+	-- because it backed into something.
+	gear: number,
+	aheadUntil: number,
 	-- Where it last got anywhere, and until when it backs out of a dead end.
 	movedFrom: Vector3,
 	movedAt: number,
@@ -187,13 +191,22 @@ local function think(mech: Model, bot: Bot, now: number)
 	local x, z = Aim.toward(goal.X - position.X, goal.Z - position.Z)
 	local toward = if x and z then Vector3.new(x, 0, z) else root.CFrame.LookVector
 	bot.facing = if x then toward else nil
+	local range = rangeOf(mech)
 	local ahead, aside = 1, 0
 	if now < bot.backOutUntil then
 		ahead, aside = -0.7, bot.side * 0.7
 	elseif sees then
-		ahead, aside = BotBrain.walk(distance, rangeOf(mech), bot.side)
+		ahead, aside = BotBrain.walk(distance, range, bot.side)
 	end
 	bot.direction = toward * ahead + Vector3.new(-toward.Z, 0, toward.X) * aside
+	if sees and distance <= range and now >= bot.backOutUntil and Detour.needed(mech) then
+		bot.gear = if now < bot.aheadUntil then 1 else BotBrain.gear(distance, range, bot.gear)
+		local along, across = BotBrain.weave(bot.side, bot.gear)
+		local facing = toward * along + Vector3.new(-toward.Z, 0, toward.X) * across
+		bot.direction, bot.facing = facing * bot.gear, facing
+	else
+		bot.gear = 1
+	end
 	if bot.stays then
 		bot.direction = Vector3.zero
 	elseif (position - bot.movedFrom).Magnitude > STUCK_STUDS then
@@ -202,6 +215,9 @@ local function think(mech: Model, bot: Bot, now: number)
 		bot.side = -bot.side
 		if not Detour.isClear(mech, root, toward, distance, target) then
 			bot.detour = Detour.start(mech, root, toward, bot.side, now, bot.detour or bot.failed)
+		elseif bot.gear < 0 then
+			-- Something is behind it, so backing out would only push into that.
+			bot.aheadUntil = now + BACK_OUT_FOR
 		else
 			bot.backOutUntil = now + BACK_OUT_FOR
 		end
@@ -244,6 +260,8 @@ function Bots.add(mech: Model, skill: BotBrain.Skill, targets: () -> { Model }, 
 		direction = Vector3.zero,
 		facing = nil,
 		side = if random:NextNumber() < 0.5 then 1 else -1,
+		gear = 1,
+		aheadUntil = 0,
 		movedFrom = root.Position,
 		movedAt = os.clock(),
 		backOutUntil = 0,
