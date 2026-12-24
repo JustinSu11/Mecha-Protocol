@@ -273,25 +273,28 @@ local function makeBar(playerGui: Instance): (name: string?, ends: number?, mess
 	end)
 
 	local function place()
-		local isPhone = TvScale.size(gui).Y < PHONE_HEIGHT
+		local screen = TvScale.size(gui)
+		-- An upright phone is as narrow as the others are low.
+		local isPhone = math.min(screen.X, screen.Y) < PHONE_HEIGHT
 		local isRide = endsAt ~= nil
 		local round, edge = if isPhone then 40 else 54, if isPhone then 8 else 14
 		local left = if isRide then edge * 2 + round else edge
 		local right = if isRide then (if isPhone then 76 else 92) + edge * 2 else edge
 		local below, tall = if isPhone then 8 else 18, if isRide then round + edge * 2 else 48
 		bar.Position = UDim2.new(0.5, 0, 1, -below)
-		bar.Size = UDim2.fromOffset(if isPhone then 360 else 520, tall)
+		local wide = math.min(if isPhone then 400 else 520, screen.X - 2 * edge)
+		bar.Size = UDim2.fromOffset(wide, tall)
 		-- An open window ends above the countdown. A message goes away by itself.
 		HangarMenu.setFoot(if isRide then below + tall else 0)
 		ring.Visible, detail.Visible, stay.Visible = isRide, isRide, isRide
 		ring.Position, ring.Size = UDim2.new(0, edge, 0.5, 0), UDim2.fromOffset(round, round)
 		count.TextSize = Ui.text(if isPhone then 17 else 24)
-		title.TextSize, detail.TextSize = if isPhone then 15 else 21, if isPhone then 12 else 15
+		title.TextSize, detail.TextSize = Ui.text(21, 15), Ui.text(15, 11)
 		title.TextXAlignment = if isRide then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
-		title.Position = UDim2.new(0, left, if isRide then 0.14 else 0, 0)
-		title.Size = UDim2.new(1, -left - right, if isRide then 0.4 else 1, 0)
-		detail.Position = UDim2.new(0, left, 0.54, 0)
-		detail.Size = UDim2.new(1, -left - right, 0.32, 0)
+		title.Position = UDim2.new(0, left, if isRide then 0.08 else 0, 0)
+		title.Size = UDim2.new(1, -left - right, if isRide then 0.5 else 1, 0)
+		detail.Position = UDim2.new(0, left, 0.58, 0)
+		detail.Size = UDim2.new(1, -left - right, 0.34, 0)
 		stay.Position = UDim2.new(1, -edge, 0.5, 0)
 		stay.Size = UDim2.fromOffset(if isPhone then 76 else 92, 44)
 	end
