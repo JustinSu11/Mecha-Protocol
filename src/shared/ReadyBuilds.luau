@@ -88,7 +88,7 @@ ReadyBuilds.list = {
 	{
 		id = "ready-gorilla",
 		name = "Gorilla",
-		build = painted({ 3, 2, 4 }, {
+		build = painted({ 2, 3, 6 }, {
 			{ id = "CompactJunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1, grid = 10 },
 			{ id = "CompactJunkCube", parent = 1, cell = { x = 1, y = -1, z = 0 }, face = 4 },
 			{ id = "CompactJunkCube", parent = 1, cell = { x = -2, y = -1, z = 0 }, face = 3 },
