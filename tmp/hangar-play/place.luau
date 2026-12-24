@@ -48,7 +48,7 @@ local trial = roblox.Instance.new("Folder")
 trial.Name = "HangarPlay"
 trial.Parent = map:GetService("ReplicatedStorage")
 add("ModuleScript", "builds", fs.readFile(HERE .. "builds.luau"), trial)
-for _, name in { "setup", "views", "make", "edit" } do
+for _, name in { "setup", "views", "make", "edit", "tune" } do
 	add("ModuleScript", name, fs.readFile(HERE .. name .. ".luau"), trial)
 end
 add("Script", "HangarPlay", fs.readFile(HERE .. "server.luau"), map:GetService("ServerScriptService"))

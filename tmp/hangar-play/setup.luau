@@ -5,7 +5,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Trial = script.Parent
 -- As far away as docs/maps/giant-bay.md puts the arenas. Its ground doesn't come along, so no match can be played here.
 local AWAY = Vector3.new(16200, 0, 0)
-local STAYS = { HangarRing = true, Perimeter = true, ["Distant foundry"] = true, Elevator = true, SpawnPoints = true }
+local STAYS = { HangarRing = true, Perimeter = true, ["Distant foundry"] = true, Elevator = true }
 
 return function()
 	local began = os.clock()
@@ -20,7 +20,9 @@ return function()
 		if STAYS[group.Name] then
 			continue
 		end
-		for _, part in { group, table.unpack(group:GetDescendants()) } do
+		local parts = group:GetDescendants()
+		table.insert(parts, group)
+		for _, part in parts do
 			if part:IsA("BasePart") then
 				part.CFrame += AWAY
 				moved += 1
