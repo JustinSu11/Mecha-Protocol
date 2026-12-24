@@ -78,9 +78,12 @@ local RESUME, CATCH_UP = 30, 8
 -- leg per second.
 local TOO_FAR, WALKED_OVER, HOP = 1.8, 0.36, 1
 -- The fastest such a foot goes, seen from the mech, in lengths of its leg per second. When the mech suddenly turns the other
--- way, its feet would jump to the other end of their step. Close to the hip, where the thigh turns the most, a foot goes
--- slower, down to this share of it.
-local SWIFTEST, SLOWEST = 12, 0.3
+-- way, its feet would jump to the other end of their step.
+local SWIFTEST = 12
+-- The fastest the thigh of a lifted leg turns, in radians per second: 15 degrees in a frame at 60 a second. In Mech
+-- Revolution a thigh turns about 15.5 at most, and in our own calm steps 14 to 17. A mech that walks to the side whips its legs
+-- over their hips, so at `STRAFE` studs per second they may turn twice as fast.
+local WHIP, STRAFE = math.rad(15) * 60, 60
 -- A foot higher than this share of its leg's length is in the air.
 local OFF_GROUND = 0.03
 -- A foot that lands with less force than this makes no stomp. A walking step has 1.
@@ -1260,6 +1263,8 @@ local function step(mech: Model, root: BasePart, seconds: number)
 		local rest = RESTS[Parts.jobs[block.Name]]
 		local pole = if rest then rest.pole else turnTo * -Vector3.zAxis
 		local stepped = fans[index] + ahead(pace, sole, flow, size * full * reach)
+		-- Where the foot was on the last frame, and where the walk wants it now.
+		local last: Vector3?, planned: Vector3? = pace.places[block], nil
 		if halting and wide then
 			-- The feet stay where they stand until it is their turn.
 			local stance = pace.stances[block] or Vector3.zero
@@ -1294,9 +1299,9 @@ local function step(mech: Model, root: BasePart, seconds: number)
 				stepped += to.Unit * far - at
 			end
 			stepped += Vector3.xAxis * math.sign(sole.X) * pace.air * SPREAD * length
-			local planned = stepped + Vector3.yAxis * edge
+			local wanted = stepped + Vector3.yAxis * edge
+			planned = wanted
 			-- How far the ground went under it in this frame.
-			local last: Vector3? = pace.places[block]
 			local place = last or Vector3.zero
 			local spot = sole - fans[index] + place
 			local passed = passedBy(spot, gone * grip, turning * grip * seconds)
@@ -1305,8 +1310,11 @@ local function step(mech: Model, root: BasePart, seconds: number)
 				stepped -= passed
 			end
 			local late: Vector3? = pace.behinds[block]
-			if resumed then
-				late = place - stepped - Vector3.yAxis * edge
+			local off = place - wanted
+			-- A foot that stands stays there when the mech turns the other way, until its next step.
+			local isStanding = last and last.Y == 0 and edge == 0 and pace.air == 0
+			if resumed or (isStanding and not late and off.Magnitude > 0.1) then
+				late = off
 			end
 			if late then
 				local from: Vector3 = late
@@ -1328,19 +1336,19 @@ local function step(mech: Model, root: BasePart, seconds: number)
 					-- In the air it never gets closer than that.
 					flat += away * math.max(WALKED_OVER * hipHigh - (arm + stepped + flat):Dot(away), 0)
 				end
-				local remains = Vector3.new(flat.X, rise, flat.Z)
+				-- One that is almost down lands, instead of sinking ever slower.
+				local remains = Vector3.new(flat.X, if isUp or isFar then rise else 0, flat.Z)
 				stepped += remains * FLAT
-				edge = math.max(edge + rise, 0)
+				edge = math.max(edge + remains.Y, 0)
 				pace.behinds[block] = if isUp and remains.Magnitude < 0.1 then nil else remains
 			end
 			local goal = stepped + Vector3.yAxis * edge
 			if last then
-				local near = math.clamp(((arm + last) * FLAT).Magnitude / (hipAt.Y - sole.Y), SLOWEST, 1)
-				local most = SWIFTEST * near * length * seconds
+				local most = SWIFTEST * length * seconds
 				if (goal - last).Magnitude > most then
 					goal = last + (goal - last).Unit * most
 					stepped, edge = goal * FLAT, goal.Y
-					pace.behinds[block] = goal - planned
+					pace.behinds[block] = goal - wanted
 				end
 			end
 			pace.stances[block] = goal
@@ -1348,9 +1356,7 @@ local function step(mech: Model, root: BasePart, seconds: number)
 				pace.first = orders[index] % 2
 			end
 		end
-		if wide then
-			pace.places[block] = stepped + Vector3.yAxis * edge
-		end
+		local goal = stepped + Vector3.yAxis * edge
 		stepped += Vector3.yAxis * sunk
 		if push > 0 then
 			-- One half of the legs pushes off while the other half glides.
@@ -1378,19 +1384,35 @@ local function step(mech: Model, root: BasePart, seconds: number)
 		end
 		local shift = turnTo * stepped
 		local hip = root.CFrame:PointToObjectSpace(block.CFrame * hipRest)
-		local room = pose(
-			block,
-			joint,
-			shift,
-			turnTo * (bounced * hip - hip),
-			heading,
-			up,
-			pole,
-			edge,
-			effort * roll,
-			pace.yaw,
-			tilt
-		)
+		local carried = turnTo * (bounced * hip - hip)
+		local room = pose(block, joint, shift, carried, heading, up, pole, edge, effort * roll, pace.yaw, tilt)
+		if wide then
+			if last and (last.Y > 0 or edge > 0) then
+				-- A lifted foot only goes as much of its way as its thigh may turn in this frame.
+				local most, way = WHIP * (1 + math.abs(pace.drive.X) / STRAFE) * seconds, goal - last
+				local part = 1
+				for _ = 1, 4 do
+					local _, by = joint.C0.Rotation:ToObjectSpace(turned[joint].Rotation):ToAxisAngle()
+					if by <= most then
+						break
+					end
+					part *= most / by
+					local less = way * (part - 1)
+					local to = shift + turnTo * (less * FLAT)
+					edge = goal.Y + less.Y
+					room = pose(block, joint, to, carried, heading, up, pole, edge, effort * roll, pace.yaw, tilt)
+				end
+				if part < 1 then
+					goal = last + way * part
+					stepped += way * (part - 1) * FLAT
+					shift = turnTo * stepped
+					if planned then
+						pace.stances[block], pace.behinds[block] = goal, goal - planned
+					end
+				end
+			end
+			pace.places[block] = goal
+		end
 		if pace.footings[block] and pace.air == 0 then
 			pace.sink = math.max(math.min(pace.sink, pace.sag + room), -MOST_SAG * length)
 		end

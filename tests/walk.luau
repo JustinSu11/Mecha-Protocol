@@ -889,37 +889,53 @@ for _, job in { "SpiderLeg", "QuadLeg" } do
 end
 
 -- A pilot who looks left and right quickly turns the mech back and forth. In Studio, the legs of a spider mech snapped to
--- another pose within two frames then, a thigh by 49 degrees in one. At most 40 is Claude's choice.
-for _, count in { 3, 4 } do
-	local mech, body, mechLegs = mechWith(3, table.create(count * 2, 0))
-	mech.GetAttribute = function(_, child: string)
-		return if child == "Height" then 20 else nil
-	end
-	for index, block in mechLegs do
-		local isRight = index % 2 == 1
-		block.Name = "JunkSpiderLeg"
-		block.Size = Vector3.new(30, 40, 12)
-		block.offset = CFrame.new(if isRight then 25 else -25, 0, (math.ceil(index / 2) - (count + 1) / 2) * 10)
-			* CFrame.Angles(0, if isRight then 0 else math.pi, 0)
-	end
-	run(mech, body, mechLegs, 1.5, Vector3.new(50, 0, 0), 0)
-	local before: { [number]: any } = {}
-	local turn, speed = 0, 50
-	for frame = 1, 156 do
-		local isLeft = frame / 60 * 2.5 % 2 < 1
-		turn += math.clamp((if isLeft then 2 else -2) - turn, -0.5, 0.5)
-		speed = math.max(speed - 2.5, 0)
-		run(mech, body, mechLegs, FRAME, Vector3.new(speed, 0, 0), turn)
-		for index, block in mechLegs do
-			local thigh = frames(block)
-			if before[index] then
-				local turned = turnBetween(before[index], thigh, Vector3.xAxis)
-				assert(
-					turned < 40,
-					`A thigh snapped by {turned} degrees in a frame while its mech looked left and right`
-				)
+-- another pose then, a thigh by 46 degrees in a frame. In Mech Revolution one turns about 15.5 in 1/60 of a second at most,
+-- as traced from video. The feet on the ground stay where they are. Two studs, a fiftieth of a mech's height, is Claude's
+-- choice.
+for _, job in { "SpiderLeg", "QuadLeg" } do
+	for _, gap in { 10, 20 } do
+		for _, every in { 0.35, 0.6, 1.2 } do
+			-- How far apart the two ways are that the pilot looks, in radians.
+			for _, apart in { 0.7, 3 } do
+				local mech, body, mechLegs = mechWith(3, table.create(6, 0))
+				local size, tip = Parts.list["Junk" .. job].size, at(LegSkin.SHAPES[job].tip)
+				mech.GetAttribute = function(_, child: string)
+					return if child == "Height" then size[2] / 2 else nil
+				end
+				for index, block in mechLegs do
+					local isRight = index % 2 == 1
+					block.Name = "Junk" .. job
+					block.Size = Vector3.new(size[1], size[2], size[3])
+					block.offset = CFrame.new(if isRight then 25 else -25, 0, (math.ceil(index / 2) - 2) * gap)
+						* CFrame.Angles(0, if isRight then 0 else math.pi, 0)
+				end
+				run(mech, body, mechLegs, 0.5, Vector3.zero, 0)
+				local thighs: { [number]: any }, spots: { [number]: any } = {}, {}
+				local facing, most, slid = 0, 0, 0
+				for frame = 1, 360 do
+					local goal = if frame * FRAME // every % 2 == 0 then apart / 2 else -apart / 2
+					-- A mech turns at most this fast, and faster the further it has to go, as in the game.
+					local turn = math.clamp((goal - facing) * 15, -2, 2)
+					facing += turn * FRAME
+					run(mech, body, mechLegs, FRAME, Vector3.zero, turn)
+					for index, block in mechLegs do
+						local thigh, _, foot = frames(block)
+						if thighs[index] then
+							most = math.max(most, (turnBetween(thighs[index], thigh, Vector3.xAxis)))
+						end
+						thighs[index] = thigh
+						local spot = block.CFrame * (foot * tip)
+						local isDown = spot.Y - (body.CFrame.Position.Y - size[2] / 2) < 0.02
+						if isDown and spots[index] then
+							slid = math.max(slid, (spot - spots[index]).Magnitude)
+						end
+						spots[index] = if isDown then spot else nil
+					end
+				end
+				local found = `{job}s {gap} studs apart, looking {apart} radians to the other side every {every} s`
+				assert(most <= 15.5, `{found}: a thigh turned {most} degrees in a frame`)
+				assert(slid < 2, `{found}: a standing foot slid {slid} studs in a frame`)
 			end
-			before[index] = thigh
 		end
 	end
 end
