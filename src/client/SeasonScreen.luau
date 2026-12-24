@@ -447,8 +447,9 @@ function SeasonScreen.start()
 	-- The columns that show in the row now: the first one, and how many.
 	local function inView(): (number, number)
 		local wide = COLUMN + GAP
-		local first = track.CanvasPosition.X // wide + 1
-		local last = math.ceil((track.CanvasPosition.X + track.AbsoluteWindowSize.X / TvScale.now()) / wide)
+		local left = track.CanvasPosition.X / TvScale.now()
+		local first = left // wide + 1
+		local last = math.ceil((left + track.AbsoluteWindowSize.X / TvScale.now()) / wide)
 		return first, math.clamp(math.min(last, Season.LEVELS) - first + 1, 0, MOST_LIT)
 	end
 	-- What is hidden until its turn comes, so a scroll in between can't leave anything out.
@@ -521,7 +522,8 @@ function SeasonScreen.start()
 		menu.show()
 		refresh()
 		-- Starts a little before the level the player is on.
-		track.CanvasPosition = Vector2.new(math.max(0, held("SeasonLevel") - 3) * (COLUMN + GAP), 0)
+		local start = math.max(0, held("SeasonLevel") - 3) * (COLUMN + GAP)
+		track.CanvasPosition = Vector2.new(start * TvScale.now(), 0)
 	end)
 	Pad.onBack(menu.close, function()
 		menu.hide()

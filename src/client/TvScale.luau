@@ -1,6 +1,7 @@
 --!strict
--- Draws our screens bigger on a TV. A UIScale multiplies offsets and text sizes, but AbsoluteSize, AbsolutePosition
--- and input positions stay in real pixels, so code that turns one into an offset divides it here first.
+-- Draws our screens bigger on a TV. A UIScale multiplies offsets and text sizes, but AbsoluteSize, AbsolutePosition,
+-- a list's CanvasPosition and input positions stay in real pixels, so code that turns one into an offset divides it here
+-- first. For CanvasPosition that was measured in Studio at the size of a TV: 100 of it moved a list by 100 real pixels.
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
