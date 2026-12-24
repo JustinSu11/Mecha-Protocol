@@ -610,11 +610,12 @@ for _, steer in { "strafe", "tank" } do
 			end
 		end
 	end
-	-- Both choose their way by chance, so now and then they pick the same one a few times in a row. It was half of the
-	-- fights when they didn't.
-	assert(silent <= fights / 5, `In {silent} of {fights} fights of {steer} bots nobody shot for 30 seconds`)
+	-- Both choose their way by chance, and Lune goes through the two bots in any order, so a run differs a little from the
+	-- next. The limits are halfway between two measurements on 2026-12-24: bots that always went the same way around were
+	-- silent in 5 or 6 of 10 fights and shot 29 to 33% of the time, today's in 1 or 2 fights and 51 to 59% of the time.
+	assert(silent <= fights * 0.35, `In {silent} of {fights} fights of {steer} bots nobody shot for 30 seconds`)
 	local share = firing / fights / FIGHT
-	assert(share >= 0.5, `{steer} bots around a wreck shot only {share * 100 // 1}% of the time`)
+	assert(share >= 0.42, `{steer} bots around a wreck shot only {share * 100 // 1}% of the time`)
 end
 
 print("ok: bots on wheels, tracks and legs get around a wall, in the hangar and in a fight, and vehicles keep moving")
