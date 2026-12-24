@@ -2,7 +2,7 @@
 
 About 40 minutes. New in this copy: the FIGHT button, the queue, the loading screen, the results with FIGHT AGAIN, and an arena that closes in at the end of a fight. None of it ran in Studio before.
 
-**Rules.** The same as in JOB.md: local copy only, never the shared place, no uploads, drive C at least 20 GB free, one window of your own, no frame rates. **At most two Studio windows may be open on this PC while one plays.** If two others are open, wait and tell me.
+**Rules.** The same as in JOB.md: local copy only, never the shared place, no uploads, drive C at least 20 GB free and at least 14 GB of memory free before you open Studio, one window of your own, no frame rates. **At most two Studio windows may be open on this PC while one plays.** If two others are open, wait and tell me.
 
 1. New temporary folder, `git archive origin/tmp/yard-test`, build `code.rbxl` and `yard.rbxl` as in JOB.md, open it, run the setup in Edit, save under the same local name.
 2. Press Play and wait for `YARDTEST RESULT done` (about 6 minutes). It presses FIGHT by itself. Keep every YARDTEST line and every red error or warning that isn't from Roblox itself, with its time. If a test stops, let the rest run.
