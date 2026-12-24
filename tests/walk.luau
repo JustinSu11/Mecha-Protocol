@@ -2,6 +2,7 @@
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
+local BodyParts = require("../src/shared/BodyParts")
 local Fork = require("../src/shared/Fork")
 local Gait = require("../src/shared/Gait")
 local LegSkin = require("../src/shared/LegSkin")
@@ -65,6 +66,9 @@ local modules: { [string]: any } = {
 			return skating
 		end,
 		crouchDepth = function()
+			return 0
+		end,
+		hoverGap = function()
 			return 0
 		end,
 		CROUCH_SHARE = 0.35,
@@ -138,7 +142,7 @@ modules.Suspension = luau.load(fs.readFile("src/client/Suspension.luau"), {
 			end,
 		},
 		require = function(module: { module: string })
-			return if module.module == "Parts" then Parts else Fork
+			return ({ BodyParts = BodyParts, Fork = Fork, Parts = Parts } :: any)[module.module]
 		end,
 		Instance = { new = newPart },
 		Enum = { PartType = {}, Material = {} },
@@ -1501,11 +1505,16 @@ local function carWith(name: string, long: number, tall: number, back: number?)
 			Name = "JunkFrame",
 			Size = Vector3.new(20, 20, BODY_LONG),
 			IsA = axle.IsA,
+			FindFirstChild = function() end,
 		}
 		setmetatable(body, {
 			__index = function(_, key: string)
 				return if key == "CFrame"
-					then base.CFrame * CFrame.new(spot[1], tall + 10 - HEIGHT, spot[2] + (back or 0))
+					then base.CFrame * base.bounce.Transform * CFrame.new(
+						spot[1],
+						tall + 10 - HEIGHT,
+						spot[2] + (back or 0)
+					)
 					else nil
 			end,
 		})
@@ -1677,6 +1686,31 @@ for _, back in { -15, -5, 5, 15 } do
 				local yoke = block.children.Yoke1.children.Hold.C0.Position.Y
 				local under = block.Size.Y / 2 + base.bounce.Transform.Position.Y
 				assert(near(yoke, under, 1), `{what} has a strut that starts {yoke - under} studs up in the body`)
+			end
+		end
+	end
+end
+-- A strut that is put up while the body is off its place, such as after a repair on the run, holds the same spot of the body as
+-- one that was put up at rest.
+hill = function(from, way)
+	return if from.Y + way.Y <= 0 then { Position = Vector3.new(from.X, 0, from.Z), Normal = Vector3.yAxis } else nil
+end
+for _, back in { -15, 15 } do
+	for _, away in
+		{ CFrame.new(0, 3.5, 0), CFrame.new(0, 2, 4), CFrame.new(0, 2, 0) * CFrame.Angles(math.rad(5), 0, 0) }
+	do
+		local car, base, blocks = carWith("JunkTrack", 48, 20, back)
+		run(car, base, blocks, 1, Vector3.zero, 0)
+		base.bounce.Transform = away
+		for _, block in blocks do
+			local rest = { block.children.Yoke1, block.children.Yoke2 }
+			table.clear(block.children)
+			local seat = block.offset:Inverse() * away * block.offset
+			modules.Suspension.hold(block, block.drop.C0, 16, seat, block.offset.Position.X < 0, true)
+			for index, yoke in rest do
+				local spot = block.children[`Yoke{index}`].children.Hold:GetAttribute("Spot")
+				local want = yoke.children.Hold:GetAttribute("Spot")
+				assert(near(spot, want, 0.01), `A strut under a moving body stands at {spot} instead of {want}`)
 			end
 		end
 	end
