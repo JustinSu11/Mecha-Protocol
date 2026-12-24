@@ -24,6 +24,14 @@ local CHOICES = {
 	{ name = "Hangar", detail = "Build and shop", code = Enum.KeyCode.ButtonB, pad = "B" },
 }
 
+-- Whether the card was on screen since the player's mech was destroyed.
+local wasShown = false
+
+-- Whether the player already saw here what their last match paid.
+function AfterDeath.wasShown(): boolean
+	return wasShown
+end
+
 type Choice = { button: TextButton, name: TextLabel, detail: TextLabel, key: TextLabel }
 
 -- Whether the player stands in the hangar, awake and out of their mech.
@@ -95,12 +103,13 @@ function AfterDeath.create(parent: Instance): (string, HudText.Earned?, boolean,
 	return function(phase: string, earned: HudText.Earned?, isBusy: boolean, screen: Vector2)
 		if not earned then
 			-- A new match started for them.
-			isDone = false
+			isDone, wasShown = false, false
 		elseif phase ~= "Fight" then
 			-- The results card says it all, and the next match may go on without them.
 			isDone = true
 		end
 		card.Visible = earned ~= nil and not isDone and not isBusy and isOnFoot(player)
+		wasShown = wasShown or card.Visible
 		listen(card.Visible)
 		if not card.Visible or not earned then
 			return
