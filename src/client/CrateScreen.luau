@@ -1,6 +1,7 @@
 --!strict
 -- The shop's Crates tab: a card for every crate, and a page for each with its odds, where it is opened and bought.
 -- The server decides what is inside.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -84,6 +85,8 @@ function CrateScreen.start()
 	local busy = false
 	-- The crate whose page is on the screen. Players can only buy from there, so they always see the odds first.
 	local viewing: string? = nil
+	-- How the last try to buy on this page went.
+	local bought: { id: string, worked: boolean, text: string }? = nil
 	-- Whether the player is choosing the part to chase, and which kind of part the cards show.
 	local picking = false
 	local pickKind = choice
@@ -207,6 +210,12 @@ function CrateScreen.start()
 	local crateTitle = Ui.section(panel, "Crates", 310)
 	local crateGrid = Ui.cards(panel, 311, true)
 
+	-- Why a try to buy failed, right above the button that was pressed.
+	local failText = Ui.label(panel, "", 15, Ui.fonts.strong)
+	failText.Size = UDim2.new(1, 0, 0, 20)
+	failText.AutomaticSize = Enum.AutomaticSize.Y
+	failText.TextColor3 = Ui.colors.short
+	failText.LayoutOrder = 999
 	-- The last thing on a crate's page, so players scroll past every chance before they can buy.
 	local buyButton = Ui.button(panel, "", 1000)
 	buyButton.Size = UDim2.new(1, 0, 0, 60)
@@ -465,6 +474,9 @@ function CrateScreen.start()
 		kindTitle.Visible = isPage
 		kindGrid.Visible = not isHome
 		offerRow.Visible = false
+		local note = if bought and isPage and bought.id == id then bought else nil
+		failText.Visible = note ~= nil and not note.worked
+		failText.Text = if note then note.text else ""
 		local promise = if id and isPage then Crates.list[id].promise else nil
 		promiseBox.Visible = promise ~= nil
 		if promise then
@@ -546,6 +558,7 @@ function CrateScreen.start()
 			end
 			hadBefore = have
 			info.Text = `<font size="24"><b>{UiText.colored(crate.name, hex)}</b></font>\n`
+				.. (if note and note.worked then `<b>{UiText.colored(note.text, Ui.colors.good:ToHex())}</b>\n` else "")
 				.. `<b>You have {have} to open.</b> Each one holds 1 {string.lower(choice)} part and 3 smaller parts.\n`
 				.. (if short > 0
 					then UiText.colored(
@@ -592,6 +605,7 @@ function CrateScreen.start()
 			return
 		end
 		busy = true
+		bought = nil
 		local sent, parts = pcall(function()
 			return open:InvokeServer(id, choice, many)
 		end)
@@ -662,6 +676,7 @@ function CrateScreen.start()
 		card.button.Activated:Connect(function()
 			if hasPage(id) then
 				viewing = id
+				bought = nil
 				hadBefore = count(id)
 				panel.CanvasPosition = Vector2.zero
 				refresh()
@@ -674,16 +689,24 @@ function CrateScreen.start()
 			return
 		end
 		busy = true
-		local sent, bought = pcall(function()
+		local sent, answer = pcall(function()
 			return buy:InvokeServer(id)
 		end)
 		busy = false
-		UiSounds.result(sent and bought == true)
-		local name = Crates.list[id].name
-		message = if sent and bought == true then `You bought a {name}.` else `You can't buy a {name} right now.`
-		viewing = nil
-		panel.CanvasPosition = Vector2.zero
+		local worked = sent and answer == true
+		UiSounds.result(worked)
+		local crate = Crates.list[id]
+		local short = if crate.price then crate.price - Ui.scrap() else 0
+		bought = { id = id, worked = worked, text = BuyText.crateBought(crate.name, worked, short) }
+		-- The page stays. After a purchase it goes to the top, where the button to open the crate is.
+		if worked and viewing == id then
+			panel.CanvasPosition = Vector2.zero
+		end
 		refresh()
+		-- A keyboard's or a controller's selection moves to that button too.
+		if worked and viewing == id and GuiService.SelectedObject and openButton.Visible then
+			GuiService.SelectedObject = openButton
+		end
 	end)
 	for at, card in offers do
 		card.button.Activated:Connect(function()
@@ -770,6 +793,7 @@ function CrateScreen.start()
 	})
 	HangarMenu.addTab(menu, "Crates", function()
 		picking = false
+		bought = nil
 		menu.show()
 		refresh()
 	end)
