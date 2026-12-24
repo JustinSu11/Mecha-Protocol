@@ -22,7 +22,8 @@ local HATCH_ROOM = 12
 
 local Launch = {}
 export type Rider = { model: Model, player: Player? }
-export type Squad = { airlock: Model, riders: { Rider } }
+-- `isBelow` is for bots in a hangar with a yard: they wait out of sight and are on their lift before it comes up.
+export type Squad = { airlock: Model, riders: { Rider }, isBelow: boolean? }
 -- `start` is where the mech was, and `stand` where it stands on the floor of the yard. In an airlock it stands already.
 type Passenger = {
 	model: Model,
@@ -39,6 +40,7 @@ type Trip = {
 	platform: BasePart,
 	hatch: BasePart,
 	passengers: { Passenger },
+	isBelow: boolean,
 }
 
 local lifts: { Lifts.Lift } = {}
@@ -80,7 +82,7 @@ local function moveWhole(p: BasePart, goal: CFrame)
 end
 
 -- Whether this is a place in the hangar's yard and no airlock. Since Justin's choice of 2026-12-24, a map with a yard has no
--- airlocks: mechs sink into the ground from wherever they are in the yard. These places are only where bots wait.
+-- airlocks: mechs sink into the ground from wherever they are in the yard. These places only show new players where to go.
 function Launch.isInYard(airlock: Model): boolean
 	return airlock:FindFirstChild("HangarDoor") == nil
 end
@@ -324,7 +326,7 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 				anchored = root.Anchored,
 				offset = offset,
 				start = start,
-				stand = if isInYard then standAt(yard, model, floor) else nil,
+				stand = if isInYard and not squad.isBelow then standAt(yard, model, floor) else nil,
 			})
 		end
 		trips[i] = {
@@ -333,6 +335,7 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 			platform = platform,
 			hatch = lifts[i].hatch,
 			passengers = passengers,
+			isBelow = squad.isBelow == true,
 		}
 	end
 
@@ -341,6 +344,9 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 		for index, trip in trips do
 			Lifts.place(yard, lifts[index], places[index])
 			trip.platform.CFrame = home(trip.platform) - down
+			if trip.isBelow then
+				carry(trip, trip.platform.CFrame)
+			end
 		end
 		for index, trip in trips do
 			for j, passenger in trip.passengers do
@@ -361,7 +367,9 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 		local isInYard = Launch.isInYard(squads[1].airlock)
 		openHatches(trips)
 		travel(trips, if isInYard then SET_DOWN else SHUT, function(trip, t)
-			if isInYard then
+			if trip.isBelow then
+				return
+			elseif isInYard then
 				place(trip, function(passenger)
 					return passenger.start:Lerp(passenger.stand or passenger.start, t)
 				end)
@@ -371,7 +379,9 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 		end)
 		sweep()
 		travel(trips, if isInYard then YARD_SINK else SINK, function(trip, t)
-			if isInYard then
+			if trip.isBelow then
+				return
+			elseif isInYard then
 				place(trip, function(passenger)
 					return (passenger.stand or passenger.start) - down * t
 				end)

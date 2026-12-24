@@ -65,7 +65,7 @@ What stands in the yard is Claude's choice, and so are all its numbers.
 
 - **The way to the match** (Claude's choice): when it starts, a hatch opens under each mech where it stands, and the mech sinks 352 studs, so the tallest one is gone. The code does that. The floor itself has no holes, and the gates always stay open.
 - **The basement** (Claude's choice) is a dark room under the whole yard, so a pilot who sinks doesn't look into empty sky. Its walls stand past the end of the yard, because a mech of 330 studs at the edge reaches 3,435. It is solid, because the camera only stops at solid parts.
-- **Waiting places:** bots wait there for the match, and new players get led there. Each one is an unseen mark, `Platform` in the model `AirlockNN`. A player can wait anywhere in the yard.
+- **Waiting places:** new players get led there. Each one is an unseen mark, `Platform` in the model `AirlockNN`. A player can wait anywhere in the yard.
 - **The stage is for pilots on foot.** They get there with the stop "Stage" in the Travel menu. An unseen wall over its rail keeps them on the deck. It goes up to the top of the screens and has a lid, so a mech that flies can't end up between the screens and the edge. Shots at the stage end at it too.
 - **A forcefield dome keeps flying mechs in.** It closes 1,600 studs up, and [Dome.luau](../../src/server/Dome.luau) builds it when the game starts.
 - **Weapons work up to the top of the dome.** A mech of 330 studs that stands on top of the stage reaches 885.
