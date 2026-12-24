@@ -341,7 +341,7 @@ Sources: the Robocraft wiki on [maps](https://robocraft.fandom.com/wiki/Map) and
 - 32 marked places are level enough for a lift of 360 studs square. The closest two are 1,005 studs apart, and the farthest is 6,560 from the middle.
 - The ground gets level toward the edge, with rocks in front of it.
 
-**A stadium stands around it,** 48 straight pieces with seven decks of spectators, floodlight towers and big screens. The story behind it is Justin's (2026-12-24): "this prison is just a game to people. The arena works like the hunger games how theres a different arena, its just built after every match". That it is a stadium, and how it looks, is Claude's choice. It is 1,075 studs high, far higher than a real one, so it closes the view from everywhere, and its seats, boxes and doors have the size of people. It is the same on every map.
+**A stadium stands around it,** 48 straight pieces with seven decks of spectators, floodlight towers and big screens. The story behind it is Justin's (2026-12-24): "this prison is just a game to people. The arena works like the hunger games how theres a different arena, its just built after every match". That it is a stadium, and how it looks, is Claude's choice. It is 1,075 studs high, far higher than a real one, so it closes the view from everywhere, and its seats, boxes and doors have the size of people. The crowd stands on steps, so it can be seen from the ground. It is the same on every map.
 
 **How a map is built**
 
@@ -359,11 +359,12 @@ Sources: the Robocraft wiki on [maps](https://robocraft.fandom.com/wiki/Map) and
 - **No dead ends and nothing closed off.** Every space a mech can enter has at least two ways out.
 - **It marks its own Scrap spots.** The server spreads the same total amount of Scrap every match, with more on the four sites closest to the middle.
 - **It is built from solid, anchored models,** not piles of loose parts. Only mechs and the pieces that break off them move.
+- **No stain or letter shows twice side by side** (Claude's choice, after the first pictures from Roblox). Sheets of steel each show another piece of their texture, and a heap of cars has real depth instead of a print on a flat wall.
 - Its colors are few and strong on dull rust: bone, ochre, dark red, teal, sage and slate. The names and numbers painted on them are our own.
 
 Code only picks, places and turns the wrecks, so adding one should need no code changes.
 
-**Every player's device keeps all wrecks loaded,** because they show where a pilot is from the other end of the arena. In a match that is about 235 meshes and 600,000 triangles.
+**Every player's device keeps all wrecks loaded,** because they show where a pilot is from the other end of the arena. In a match that is about 520 meshes and 1,000,000 triangles, a third of them the stadium. The load test decides whether that is too many.
 
 **Weak phones see a simple copy of what is far away.** At its lowest graphics levels Roblox draws no ground and no model whose nearest point is more than 500 to 1,600 studs away, so a player would stand on a small island under an empty sky. `models/map/arena_far.py` makes a backdrop of the whole arena with about 57,000 triangles: the ground, the landmarks, the stadium, and one piece for each wreck, which moves with it. Each piece is a mesh that is as large as the arena, because Roblox always draws a mesh that the camera is inside of. The copy lies a little below the real ground and inside of the real wrecks, so nobody sees it where those are drawn. Mechs still vanish at that distance on such a phone.
 

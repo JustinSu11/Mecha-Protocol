@@ -33,6 +33,8 @@ BOARD, DECK_RUN, DECK_RISE, PITCH, BOXES = 3.0, 18.0, 20.0, 30.0, 8.5
 BOXED = (1, 3)
 DECKS = [(11.0 + 12.0 * k, 137.0 + PITCH * k + BOXES * sum(b < k for b in BOXED)) for k in range(7)]
 FLOOR = 4.1
+STEPS, STANDING = 5, 4.6
+NOSE = 3.3  # how far the steps stand out from the line that a deck rises along
 ARCADES = (10, 76, 150, 224, 298)  # the feet of the outside's storeys of arched windows
 # Bright places of the live picture (its 0 to 1). The ribbon boards are part of the "screen" mesh and show a patch each.
 PATCHES = ((0.375, 0.905), (0.805, 0.155), (0.555, 0.455), (0.855, 0.865))
@@ -161,19 +163,32 @@ def deck(w, k, y, z):
         )
     foot, top = (y + 0.3, z + BOARD), (y + DECK_RUN, z + BOARD + DECK_RISE)
     quad(w, "bone", "calm", -hw(y), hw(y), y - 0.2, z + BOARD + 1.04, y - 0.2, z + BOARD + 1.24)  # the front rail
-    slope = math.hypot(top[0] - foot[0], top[1] - foot[1])
-    shift = dice.random()
-    pts = [(-hw(foot[0]), foot[0], foot[1]), (hw(foot[0]), foot[0], foot[1]), (hw(top[0]), top[0], top[1]), (-hw(top[0]), top[0], top[1])]
-    free(w, "crowd", pts, [(p[0] / TILE + shift, v / TILE + k * 0.37) for p, v in zip(pts, (0, 0, slope, slope))])
+    shift, seen = dice.random(), k * 0.37
+
+    def people(a, b):  # a band of the crowd from a = (y, z) up to b
+        nonlocal seen
+        high = math.hypot(b[0] - a[0], b[1] - a[1]) / TILE
+        pts = [(-hw(a[0]), *a), (hw(a[0]), *a), (hw(b[0]), *b), (-hw(b[0]), *b)]
+        free(w, "crowd", pts, [(p[0] / TILE + shift, seen + v) for p, v in zip(pts, (0, 0, high, high))])
+        seen += high
+
+    # In steps, because a mech looks up at the stands and would see a flat slope only as a thin line.
+    run, rise = (top[0] - foot[0]) / STEPS, (top[1] - foot[1]) / STEPS
+    for i in range(STEPS):
+        y0, z0 = foot[0] + run * i, foot[1] + rise * i
+        people((y0, z0), (y0 + run * 0.15, z0 + rise))
+        people((y0 + run * 0.15, z0 + rise), (y0 + run, z0 + rise))
     on = lambda t: (foot[0] + (top[0] - foot[0]) * t, foot[1] + (top[1] - foot[1]) * t)
     for x in (-145, -87, -29, 29, 87, 145):  # tunnel mouths, 3 high
         x += (k % 2) * 14 - 7
         (ya, za), (_, zb) = on(0.36), on(0.36 + 3.0 / DECK_RISE)
-        quad(w, "slate", "machine", x - 2.6, x + 2.6, ya - 0.5, za, ya - 0.5, zb)
-        quad(w, "bone", "calm", x - 3.2, x + 3.2, ya - 0.7, zb, ya - 0.7, zb + 0.8)
+        ya -= NOSE
+        quad(w, "slate", "machine", x - 2.6, x + 2.6, ya, za, ya, zb)
+        quad(w, "bone", "calm", x - 3.2, x + 3.2, ya - 0.2, zb, ya - 0.2, zb + 0.8)
     # The walk behind, dark under the next deck, with thin columns and doors.
     end = z + PITCH
-    strip(w, "red", "machine", top, (top[0], end))
+    strip(w, "red", "machine", (top[0], top[1] + STANDING), (top[0], end))
+    people(top, (top[0] - 0.02, top[1] + STANDING))  # those who stand behind the last row
     for i in range(-7, 8):
         rect(w, "bone", "calm", i * 26, top[0] - 0.3, top[1], 1.1, end - top[1])
     strip(w, "bone", "calm", (top[0] - 0.4, top[1] + 1.0), (top[0] - 0.4, top[1] + 1.35))
@@ -208,7 +223,12 @@ def seats(w):
             w.face(
                 "bone",
                 "slab",
-                [(xa - 1.6, a[0] - 0.5, a[1]), (xa + 1.6, a[0] - 0.5, a[1]), (xb + 1.6, b[0] - 0.5, b[1]), (xb - 1.6, b[0] - 0.5, b[1])],
+                [
+                    (xa - 1.6, a[0] - NOSE, a[1]),
+                    (xa + 1.6, a[0] - NOSE, a[1]),
+                    (xb + 1.6, b[0] - NOSE, b[1]),
+                    (xb - 1.6, b[0] - NOSE, b[1]),
+                ],
                 0.0,
             )
     # Behind the top deck.
