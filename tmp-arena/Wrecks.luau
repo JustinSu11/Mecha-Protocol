@@ -64,7 +64,7 @@ return function(
 		part.Anchored = true
 		part.CastShadow = false
 		part.CanCollide, part.CanQuery, part.CanTouch = false, false, false
-		part.Material = Enum.Material.SmoothPlastic
+		part.Material = Enum.Material.Plastic
 		mesh:Clone().Parent = part
 		return part
 	end
