@@ -240,7 +240,12 @@ function WeaponBar.start()
 				-- It is in the middle of the whole screen, which starts above this one.
 				crosshair = (screen.Y - TvScale.at(GuiService:GetGuiInset()).Y) / 2,
 				lines = piece("MatchHud", "MatchPlate"),
-				scores = piece("MatchHud", "SquadScores"),
+				-- In the yard, FIGHT is where a fight has the scores, and an upright phone has the level above it.
+				scores = WeaponPick.together({
+					piece("MatchHud", "SquadScores"),
+					piece("MatchHud", "LevelAndScrap"),
+					piece("MatchHud", "Fight"),
+				}),
 				leave = piece("LeaveMech", "Leave"),
 				buttons = TouchButtons.boxes(gui.AbsolutePosition),
 			})

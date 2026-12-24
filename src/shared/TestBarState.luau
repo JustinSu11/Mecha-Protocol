@@ -16,19 +16,10 @@ export type Bar = {
 	clock: string?,
 	back: string,
 	-- Under the bar, while they wait for a match.
-	note: string?,
 }
 
 -- `trying` is the id of the part, and `endsAt` when the server takes it off. `mech` is which of their mechs is out.
-function TestBarState.of(
-	testing: boolean,
-	trying: string?,
-	mech: number?,
-	endsAt: number?,
-	now: number,
-	queued: boolean
-): Bar?
-	local note = if queued then HudText.TEST_ENDS else nil
+function TestBarState.of(testing: boolean, trying: string?, mech: number?, endsAt: number?, now: number): Bar?
 	local part = trying and Parts.list[trying]
 	if part then
 		return {
@@ -36,7 +27,6 @@ function TestBarState.of(
 			title = `TRYING {string.upper(part.name)}`,
 			clock = if endsAt then HudText.clock(math.max(0, math.ceil(endsAt - now))) else nil,
 			back = "BACK TO SHOP",
-			note = note,
 		}
 	elseif testing then
 		return {
@@ -44,7 +34,6 @@ function TestBarState.of(
 			title = if mech then `TESTING MECH {mech}` else "TESTING YOUR MECH",
 			detail = "Nobody can hurt you in the yard",
 			back = "BACK TO BUILD",
-			note = note,
 		}
 	end
 	return nil

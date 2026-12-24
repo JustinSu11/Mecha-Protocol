@@ -4,23 +4,22 @@ local Parts = require("../src/shared/Parts")
 local TestBarState = require("../src/shared/TestBarState")
 
 -- A test drive.
-local bar = TestBarState.of(true, nil, 1, nil, 100, false)
+local bar = TestBarState.of(true, nil, 1, nil, 100)
 assert(bar and bar.kind == "Test", "a test drive shows the bar")
 assert(bar.title == "TESTING MECH 1")
 assert(bar.detail == "Nobody can hurt you in the yard")
 assert(bar.back == "BACK TO BUILD")
-assert(bar.clock == nil and bar.note == nil)
-assert((assert(TestBarState.of(true, nil, nil, nil, 100, false))).title == "TESTING YOUR MECH")
-assert((assert(TestBarState.of(true, nil, 2, nil, 100, true))).note == "Your test drive ends when your match starts")
+assert(bar.clock == nil)
+assert((assert(TestBarState.of(true, nil, nil, nil, 100))).title == "TESTING YOUR MECH")
 
 -- A tried part: 42 seconds left of the 60.
-local tried = assert(TestBarState.of(false, "SiegeMissile", 1, 142, 100, false))
+local tried = assert(TestBarState.of(false, "SiegeMissile", 1, 142, 100))
 assert(tried.kind == "Try" and tried.title == "TRYING " .. string.upper(Parts.list.SiegeMissile.name))
 assert(tried.clock == "0:42" and tried.back == "BACK TO SHOP" and tried.detail == nil)
-assert((assert(TestBarState.of(false, "SiegeMissile", nil, 160, 100, false))).clock == "1:00")
-assert((assert(TestBarState.of(false, "SiegeMissile", nil, 100.2, 100, false))).clock == "0:01")
-assert((assert(TestBarState.of(false, "SiegeMissile", nil, 99, 100, false))).clock == "0:00")
-assert(TestBarState.of(false, nil, 1, nil, 100, true) == nil, "nothing shows in the hangar")
+assert((assert(TestBarState.of(false, "SiegeMissile", nil, 160, 100))).clock == "1:00")
+assert((assert(TestBarState.of(false, "SiegeMissile", nil, 100.2, 100))).clock == "0:01")
+assert((assert(TestBarState.of(false, "SiegeMissile", nil, 99, 100))).clock == "0:00")
+assert(TestBarState.of(false, nil, 1, nil, 100) == nil, "nothing shows in the hangar")
 
 -- A part tried from the Black Market costs what its offer there says, and nothing once that is bought or gone.
 local offers = { { id = "SiegeMissile", price = 600, normal = 1000 }, { id = "RustyCube", price = 5, normal = 10 } }

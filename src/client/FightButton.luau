@@ -13,6 +13,7 @@ local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local PadKeys = require(script.Parent:WaitForChild("PadKeys"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local TestBar = require(script.Parent:WaitForChild("TestBar"))
 local TopStrip = require(script.Parent:WaitForChild("TopStrip"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
@@ -277,9 +278,7 @@ function FightButton.create(gui: ScreenGui): FightButton
 		elseif type(problem) == "string" and problem ~= "" then
 			line, color = problem, Ui.colors.warn
 		elseif waiting then
-			line = if isAway
-				then "Your test drive ends when your match starts"
-				else "You can build and shop while you wait"
+			line = if isAway then HudText.TEST_ENDS else "You can build and shop while you wait"
 		else
 			line = HudText.comes(if type(mates) == "string" then mates else "") or ""
 		end
@@ -296,7 +295,7 @@ function FightButton.create(gui: ScreenGui): FightButton
 		if onTop then
 			local y = TOP
 			if player:GetAttribute("Testing") == true or player:GetAttribute("Trying") ~= nil then
-				y = UNDER_BAR - TopStrip.height()
+				y = math.max(UNDER_BAR, TestBar.ends() + 4) - TopStrip.height()
 			end
 			if head.Visible then
 				y = math.max(y, head.Size.Y.Offset - TopStrip.height() + HEAD_GAP)

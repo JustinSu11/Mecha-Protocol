@@ -203,6 +203,22 @@ export type Around = {
 	buttons: { { left: number, right: number, top: number, bottom: number } },
 }
 
+-- One piece for all `pieces` in the middle of the top that leave no room for the row above them or between them.
+function WeaponPick.together(pieces: { Piece }): Piece
+	local sorted = table.clone(pieces)
+	table.sort(sorted, function(a: Piece, b: Piece)
+		return a.top < b.top
+	end)
+	local all: Piece = { right = 0, top = 0, bottom = 0 }
+	for _, piece in sorted do
+		-- What ends above the row's usual place isn't in its way.
+		if piece.bottom > TOP and piece.top < all.bottom + WeaponPick.TOP_HEIGHT + 2 * BESIDE then
+			all.right, all.bottom = math.max(all.right, piece.right), math.max(all.bottom, piece.bottom)
+		end
+	end
+	return all
+end
+
 -- Where the row of `count` kinds starts at the top of a screen, and how wide each is: at the right beside the scores, as
 -- in the design. A small phone has no room there above Fire, so the row goes below the scores: right of the crosshair,
 -- or else left of it, below the match lines.

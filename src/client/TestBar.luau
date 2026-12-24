@@ -28,6 +28,12 @@ local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local TestBar = {}
 
+-- Where the bar and the line under it end, in pixels from the very top. 0 while it is away.
+local ends = 0
+function TestBar.ends(): number
+	return ends
+end
+
 local REFRESH_EVERY = 0.2
 -- While the mech is piloted, D-pad left and right switch the weapons. Up and down only do something on foot.
 local KEY, PAD, BUY_PAD = Enum.KeyCode.T, Enum.KeyCode.DPadUp, Enum.KeyCode.DPadDown
@@ -295,7 +301,7 @@ function TestBar.start()
 			buy.Size = UDim2.fromOffset(buyWidth, spot.h)
 		end
 
-		local words = if os.clock() < saidUntil then said else bar.note
+		local words: string? = if os.clock() < saidUntil then said else nil
 		-- How to reach the buy button, where the bar can't say it itself. A held mouse needs Left Alt first.
 		if not words and cost then
 			words = if KeyNames.onPad()
@@ -309,6 +315,7 @@ function TestBar.start()
 		note.Position = UDim2.fromOffset(spot.x + wide // 2, spot.y + spot.h + 4)
 		note.AutomaticSize = Enum.AutomaticSize.X
 		note.Size = UDim2.fromOffset(0, NOTE_TALL)
+		ends = spot.y + spot.h + if words then 4 + NOTE_TALL else 0
 	end
 
 	local function refresh()
@@ -327,13 +334,14 @@ function TestBar.start()
 		elseif not testing then
 			mech, asked = nil, false
 		end
-		shown = TestBarState.of(testing, trying, mech, endsAt, now, player:GetAttribute("Ready") == true)
+		shown = TestBarState.of(testing, trying, mech, endsAt, now)
 		local listens = TestBarState.listens(testing, trying, UserInputService:GetFocusedTextBox() ~= nil)
 		-- Windows and the tablet take the view, and a controller needs its D-pad to move around in them.
 		local isShown = shown ~= nil and not HangarMenu.isOpen() and not Tablet.isOpen() and not RevealScreen.isOpen()
 		listen(listens and isShown)
 		listenBuy(listens and isShown and trying ~= nil)
 		gui.Enabled = isShown
+		ends = 0
 		if shown and isShown then
 			draw(shown)
 		end
@@ -341,7 +349,7 @@ function TestBar.start()
 
 	gui.Parent = player:WaitForChild("PlayerGui")
 	TopStrip.follow(root, refresh)
-	for _, name in { "Testing", "Trying", "TryEndsAt", "Ready" } do
+	for _, name in { "Testing", "Trying", "TryEndsAt" } do
 		player:GetAttributeChangedSignal(name):Connect(refresh)
 	end
 	while true do

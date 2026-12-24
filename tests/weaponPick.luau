@@ -162,6 +162,24 @@ for _, screen in { { 706, 281 }, { 686, 281 }, { 667, 317 }, { 750, 324 } } do
 		end
 	end
 end
+-- In the yard on an upright phone the level row and FIGHT covered the weapons. The row goes below both. A plate that
+-- starts further down, as below the bar of a test drive, leaves the row at the top.
+local level, fight = { right = 392, top = 10, bottom = 48 }, { right = 346, top = 56, bottom = 113 }
+local away = { right = 0, top = 0, bottom = 0 }
+local function inYard(pieces: { WeaponPick.Piece }): number
+	local _, y = WeaponPick.atTop(3, {
+		width = 402,
+		crosshair = 379,
+		lines = away,
+		scores = WeaponPick.together(pieces),
+		leave = away,
+		buttons = {},
+	})
+	return y
+end
+assert(inYard({ fight, level, away }) >= 113, "FIGHT covers the weapons on an upright phone")
+assert(inYard({ away, level, away }) >= 48, "The level row covers the weapons on an upright phone")
+assert(inYard({ away, away, { right = 346, top = 142, bottom = 199 } }) + 63 < 74, "The weapons left the top")
 -- Twelve kinds on a 684 wide window covered the Scrap (HANDOFF D92). They start below the match lines.
 local x, y = atTop(most, 684, 443, true, {})
 assert(x < 160 and y == 80, "Twelve kinds start below the match lines")
