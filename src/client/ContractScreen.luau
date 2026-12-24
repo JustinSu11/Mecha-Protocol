@@ -426,7 +426,7 @@ local function rewardRow(scroll: ScrollingFrame, page: Frame, words: Words): Rew
 	return { timer = timer, layOut = layOut, refresh = refresh }
 end
 
-type Page = { layOut: (width: number, room: number, isSlim: boolean, sides: number) -> (), refresh: () -> boolean }
+type Page = { layOut: (width: number, room: number, isSlim: boolean) -> (), refresh: () -> boolean }
 
 -- A new player's six jobs as cards, with the next one marked. `refresh` returns whether any is left.
 local function stepsPage(scroll: ScrollingFrame, page: Frame): Page
@@ -480,7 +480,7 @@ local function stepsPage(scroll: ScrollingFrame, page: Frame): Page
 	rule.TextColor3 = colors.dim
 	shrink(rule)
 	return {
-		layOut = function(width: number, room: number, isSlim: boolean, sides: number)
+		layOut = function(width: number, room: number, isSlim: boolean)
 			local across = if isSlim then 1 else 3
 			local down = math.ceil(#FirstSteps.list / across)
 			local isShort = room < DailyFit.LEAST_HEIGHT or isSlim
@@ -716,7 +716,7 @@ function ContractScreen.start()
 		local width = outside - 2 * sides
 		local ruleHeight = if isSlim then RULE_HEIGHT_SLIM else RULE_HEIGHT
 		local tall = math.max(room, if isSlim then DailyFit.LEAST_CONTRACTS else DailyFit.LEAST_HEIGHT)
-		steps.layOut(width, room, isSlim, sides)
+		steps.layOut(width, room, isSlim)
 		matches.layOut(width, room, lines, ruleHeight, sides)
 		minutes.layOut(width, room, lines, ruleHeight, sides)
 		contractsPage.Size, contractsScroll.CanvasSize = UDim2.new(1, 0, 0, tall + 12), UDim2.fromOffset(0, tall + 12)
