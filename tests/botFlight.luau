@@ -15,6 +15,11 @@ local WIDE = 30
 local ground = function(_z: number): number
 	return 0
 end
+-- Something that hangs in the air, from `low` to `high` and between two places along z.
+local hanging: { near: number, far: number, low: number, high: number }? = nil
+local function isUnder(near: number, far: number): boolean
+	return hanging ~= nil and near <= hanging.far and far >= hanging.near
+end
 -- The highest ground under a strip of z that a cast from `from` down to `to` hits. Like Roblox, it misses what it
 -- starts inside of.
 local function highest(near: number, far: number, from: number, to: number): number?
@@ -24,6 +29,9 @@ local function highest(near: number, far: number, from: number, to: number): num
 		if at <= from and at >= to and (not best or at > best) then
 			best = at
 		end
+	end
+	if hanging and isUnder(near, far) and hanging.high <= from and hanging.high >= to then
+		best = math.max(best or hanging.high, hanging.high)
 	end
 	return best
 end
@@ -54,11 +62,15 @@ local environment: { [string]: any } = {
 			return if at then { Position = Vector3.new(from.X, at, from.Z) } else nil
 		end,
 		Blockcast = function(_, start, size, way)
-			if way.Y >= 0 then
-				return nil
-			end
 			local half = (math.abs(start.RightVector.Z) * size.X + math.abs(start.LookVector.Z) * size.Z) / 2
 			local from = start.Position
+			if way.Y >= 0 then
+				local isHit = hanging
+					and isUnder(from.Z - half, from.Z + half)
+					and hanging.low >= from.Y
+					and hanging.low <= from.Y + way.Y
+				return if hanging and isHit then { Distance = hanging.low - from.Y } else nil
+			end
 			local at = highest(from.Z - half, from.Z + half, from.Y, from.Y + way.Y)
 			return if at then { Position = Vector3.new(from.X, at, from.Z), Distance = from.Y - at } else nil
 		end,
@@ -280,6 +292,12 @@ local function frame(mech)
 		position = Vector3.new(position.X, floor + stats.height, position.Z)
 		velocity = Vector3.new(velocity.X, math.max(velocity.Y, 0), velocity.Z)
 	end
+	-- Its top ends as far over its middle as its feet are under it.
+	local top = position.Y + stats.height
+	if hanging and isUnder(position.Z - WIDE, position.Z + WIDE) and top > hanging.low and position.Y < hanging.low then
+		position = Vector3.new(position.X, hanging.low - stats.height, position.Z)
+		velocity = Vector3.new(velocity.X, math.min(velocity.Y, 0), velocity.Z)
+	end
 	root.Position, root.AssemblyLinearVelocity = position, velocity
 	root.CFrame = CFrame.new(position)
 end
@@ -379,6 +397,20 @@ for _ = 1, 20 / FRAME do
 	assert(feet(mech) < 150, `It flies {feet(mech) // 1} studs up under a ceiling of 250`)
 end
 retire(mech)
+
+-- "Bots walk up to enemies" (DESIGN, "Bots"). One that starts under a hanging wreck, 800 studs long, flies out from under
+-- it toward its enemy. In a test on 2026-12-24 it took the top of the wreck for the ground, and pressed against its
+-- underside for a minute.
+for _, low in { 200, 434 } do
+	local under = fight(0.5)
+	local start = under.PrimaryPart.Position.Z
+	hanging = { near = start - 400, far = start + 400, low = low, high = low + 60 }
+	run(under, 6 + 2 * 400 / stats.speed)
+	local way = start - under.PrimaryPart.Position.Z
+	assert(way > 400, `Under a wreck that hangs at {low} studs, it only got {way // 1} studs far`)
+	hanging = nil
+	retire(under)
+end
 
 -- One that was told to walk, as in a new player's first matches, stays on the ground.
 local walker = fight(0.5, true)
