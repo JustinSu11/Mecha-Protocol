@@ -23,7 +23,7 @@ local COST_STEP = 50
 -- From this level on every level takes the same, so the next one is never out of reach.
 local STEADY_FROM = 41
 -- Level 2 also gives this gun, so a new player's first match changes how they fight. Justin chose that on 2026-12-23.
-local FIRST_GUN = "JunkMachineGun"
+Levels.FIRST_GUN = "JunkMachineGun"
 local STEADY_COST = FIRST_COST + COST_STEP * (STEADY_FROM - 2)
 
 -- All the XP it takes to reach a level from nothing.
@@ -62,7 +62,7 @@ end
 -- What a level gives besides its crate, such as "title Salvager and a new border". Only level 2 and every tenth level do.
 function Levels.extra(level: number): string?
 	if level == 2 then
-		return `a {Parts.list[FIRST_GUN].name}`
+		return `a {Parts.list[Levels.FIRST_GUN].name}`
 	end
 	if level < 10 or level % 10 ~= 0 then
 		return nil
@@ -80,7 +80,8 @@ function Levels.claim(progress: Progress)
 		local crate = Levels.crate(progress.level)
 		progress.crates[crate] = (progress.crates[crate] or 0) + 1
 		if progress.level == 2 then
-			progress.owned[FIRST_GUN] = (progress.owned[FIRST_GUN] or 0) + 1
+			local gun = Levels.FIRST_GUN
+			progress.owned[gun] = (progress.owned[gun] or 0) + 1
 		end
 	end
 	-- By the level they have, not the ones just paid, so players who passed a title before it existed get it too.

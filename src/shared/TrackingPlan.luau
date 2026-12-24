@@ -151,6 +151,7 @@ TrackingPlan.screens = {
 	"Season",
 	"Inventory",
 	"Achievements",
+	"Borders",
 	"Daily",
 	"Travel",
 	"Invite",
