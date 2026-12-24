@@ -42,6 +42,28 @@ function WeaponPick.kinds(ids: { string }): { string }
 	return kinds
 end
 
+-- Every kind the mech was built with, in the order of its keys. The server writes it on the mech, because a gun that
+-- is shot off is gone from it.
+function WeaponPick.all(mech: Instance): { string }
+	local written = mech:GetAttribute("Kinds")
+	if type(written) ~= "string" then
+		return WeaponPick.kinds(WeaponPick.ids(mech))
+	end
+	return string.split(written, " ")
+end
+
+-- The kinds the mech still has a gun of, in the order of the whole build.
+function WeaponPick.carried(mech: Instance): { string }
+	local left = WeaponPick.kinds(WeaponPick.ids(mech))
+	local kinds: { string } = {}
+	for _, kind in WeaponPick.all(mech) do
+		if table.find(left, kind) then
+			table.insert(kinds, kind)
+		end
+	end
+	return kinds
+end
+
 -- The kind of weapon a part is, or nothing if it isn't a weapon.
 function WeaponPick.kindOf(id: string): string?
 	local part = Parts.list[id]

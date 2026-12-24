@@ -410,7 +410,11 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 	local energy = Energy.of(mech, clock)
 	local spent = false
 	-- Only the picked kind of weapon fires, as in Robocraft.
-	local firing = WeaponPick.firing(WeaponPick.kinds(WeaponPick.ids(mech)), mech:GetAttribute("Weapon"))
+	local firing = WeaponPick.firing(WeaponPick.carried(mech), mech:GetAttribute("Weapon"))
+	-- It stays on this kind, also when a repair brings back one that comes before it.
+	if firing then
+		mech:SetAttribute("Weapon", firing)
+	end
 	-- How far machine-gun shots spread now, from how long they have been firing.
 	local spray = Bloom.of(mech, clock)
 	for _, block in mech:GetChildren() do
