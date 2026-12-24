@@ -57,6 +57,9 @@ local function mechNamed(name: string, z: number): any
 	local attributes: { [string]: any } = { Armed = true }
 	local changed: { [string]: any } = {}
 	local mech: any = { Name = name, Parent = "Mechs", parts = { part(), part() } }
+	for _, each in mech.parts do
+		rawset(each, "Parent", mech)
+	end
 	mech.PrimaryPart = { Position = Vector3.new(0, 50, z) }
 	mech.DescendantAdded, mech.DescendantRemoving = signal(), signal()
 	mech.ChildAdded, mech.ChildRemoved = signal(), signal()
@@ -277,6 +280,7 @@ assert(writes <= 2 * 10 * 4 and writes > 20, `{writes / 2} updates in 4 s`)
 
 -- A part that comes now is as see-through, and one that breaks off shows again and stays so.
 local repaired = part()
+rawset(repaired, "Parent", other)
 table.insert(other.parts, repaired)
 other.DescendantAdded.fire(repaired)
 assert(repaired.LocalTransparencyModifier >= 0.88)
@@ -285,14 +289,20 @@ other.DescendantRemoving.fire(repaired)
 wait(0.5)
 assert(repaired.LocalTransparencyModifier == 0, "A part that broke off stays hidden")
 
+-- A leg is many meshes behind each other. Each of them is fainter than a body block, or the leg gives the cloak away.
 local mesh = part(other.parts[1])
+rawset(mesh, "Parent", other.parts[1])
 other.DescendantAdded.fire(mesh)
-assert(mesh.LocalTransparencyModifier == shown(other), "A finer mesh shows on a cloaked mech")
-other.DescendantRemoving.fire(mesh)
+for _ = 1, 2 / FRAME do
+	wait(FRAME)
+	local shows, pieceShows = 1 - shown(other), 1 - mesh.LocalTransparencyModifier
+	assert(pieceShows > 0 and pieceShows < shows / 2, `A piece shows {pieceShows}, and a block {shows}`)
+end
 
 -- Without a mech in the fight, it counts from the camera.
 own:SetAttribute("Armed", nil)
 wait(0.5)
+assert(mesh.LocalTransparencyModifier == 1, "A piece shows on a mech that is gone")
 assert(shown(other) == 1, "A mech in the hangar still counts as the place of its pilot")
 camera.CFrame = CFrame.new(0, 50, -300)
 wait(0.5)
@@ -306,6 +316,7 @@ wait(0.1)
 assert(shown(other) > 0.2 and Cloaks.isFading(other), "It jumps back")
 wait(0.3)
 assert(shown(other) == 0 and not Cloaks.isFading(other))
+assert(mesh.LocalTransparencyModifier == 0, "A piece stays see-through after the cloak")
 assert(#played == 1 and played[1].name == "CloakOff")
 uncloak(own)
 wait(0.4)

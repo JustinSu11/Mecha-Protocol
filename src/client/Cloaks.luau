@@ -16,6 +16,9 @@ local FADE_TIME = 0.25
 local SHIMMER, WAVER, WAVE_TIME = 0.91, 0.03, 2
 -- How often a shimmer wavers, and how often the distance to it is looked at, in seconds.
 local STEP = 0.1
+-- A model is many meshes behind each other, so a leg shows much more than a body block that is as see-through. The fainter a
+-- mech gets, the closer the pieces of a model come to this share of what shows of a block.
+local PIECE = 0.4
 
 -- A mech that is cloaked or still fading back. `items` is everything in it that can be see-through, and `shown` is how
 -- see-through it is now. `seen` is from how many studs others see a shimmer, set only by a cloaking part and kept until
@@ -36,6 +39,12 @@ local function setHidden(item: Instance, hidden: number)
 	end
 end
 
+-- Hides something of a cloaked mech: a block, which is right in the mech, or a piece of a block's model.
+local function cloakItem(mech: Instance, item: Instance, hidden: number)
+	local shows = 1 - hidden
+	setHidden(item, if item.Parent == mech then hidden else 1 - shows * (PIECE + (1 - PIECE) * shows))
+end
+
 -- Sets how see-through a thing and everything in it is, from 0 for not at all to 1.
 function Cloaks.fade(root: Instance, hidden: number)
 	setHidden(root, hidden)
@@ -49,13 +58,13 @@ function Cloaks.isFading(mech: Instance): boolean
 	return cloaks[mech] ~= nil
 end
 
-local function show(cloak: Cloak, hidden: number)
+local function show(mech: Instance, cloak: Cloak, hidden: number)
 	if hidden == cloak.shown then
 		return
 	end
 	cloak.shown = hidden
 	for item in cloak.items do
-		setHidden(item, hidden)
+		cloakItem(mech, item, hidden)
 	end
 end
 
@@ -86,15 +95,17 @@ local function begin(mech: Instance): Cloak
 	return cloak
 end
 
--- A mech can arrive already cloaked, and its parts can arrive later than the mech. What a part gets later, such as a finer
--- mesh, is as see-through as the part is by then, because more than a cloak hides parts.
+-- A mech can arrive already cloaked, and its parts can arrive later than the mech. Without a cloak, what a part gets later,
+-- such as a finer mesh, is as see-through as the part is by then, because more than a cloak hides parts.
 local function arrive(mech: Instance, item: Instance)
 	local cloak = cloaks[mech]
-	local part = item:FindFirstAncestorWhichIsA("BasePart")
-	if cloak and (item:IsA("BasePart") or item:IsA("Decal")) then
+	if not cloak then
+		local part = item:FindFirstAncestorWhichIsA("BasePart")
+		setHidden(item, if part then part.LocalTransparencyModifier else 0)
+	elseif item:IsA("BasePart") or item:IsA("Decal") then
 		cloak.items[item] = true
+		cloakItem(mech, item, cloak.shown)
 	end
-	setHidden(item, if part then part.LocalTransparencyModifier elseif cloak then cloak.shown else 0)
 end
 
 -- Where this player looks on from: their own mech while it is in a fight, or else the camera.
@@ -147,7 +158,7 @@ function Cloaks.start()
 		local cloak = cloaks[mech]
 		if cloak then
 			cloak.target = targetOf(mechs, mech, cloak, own)
-			show(cloak, cloak.target)
+			show(mech, cloak, cloak.target)
 		end
 		return function()
 			connection:Disconnect()
@@ -155,7 +166,7 @@ function Cloaks.start()
 			-- A mech that streams out keeps what was set here, and may come back without its cloak.
 			local left = cloaks[mech]
 			if left then
-				show(left, 0)
+				show(mech, left, 0)
 				forget(mech)
 			end
 		end
@@ -185,7 +196,7 @@ function Cloaks.start()
 			-- A shimmer that wavers moves so little that it is only written now and then.
 			local isWaver = math.abs(gap) <= 2 * WAVER and cloak.target > OWN and cloak.target < 1
 			if isDue or not isWaver then
-				show(cloak, if math.abs(gap) <= step then cloak.target else cloak.shown + math.sign(gap) * step)
+				show(mech, cloak, if math.abs(gap) <= step then cloak.target else cloak.shown + math.sign(gap) * step)
 			end
 			if not isCloaked and cloak.shown == 0 then
 				forget(mech)
