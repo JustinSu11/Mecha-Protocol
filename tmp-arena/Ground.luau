@@ -191,7 +191,7 @@ local function survey(x0, x1, z0, z1, take)
 	for z = z0, z1 do
 		local near, back, here, ahead = weights(z)
 		-- Each row of the map is worked out once for all columns.
-		for row = filled + 1, math.min(near + 1, last) do
+		for row = filled + 1, math.clamp(near + 1, first, last) do
 			local base = (last - row) * Map.side
 			local h, r = table.create(wide), table.create(wide)
 			for i = 1, wide do
