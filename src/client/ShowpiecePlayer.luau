@@ -230,6 +230,7 @@ local function addRing(look: ShowpieceKit.Ring, colors: ShowpieceKit.Colors, hol
 		made.CurveSize0, made.CurveSize1 = look.radius * HALF_CIRCLE, look.radius * HALF_CIRCLE
 		made.Segments = 16
 		made.Transparency = NumberSequence.new(look.clear)
+		made.Texture = if look.soft then PICTURES.Puff else PICTURES.Dot
 		made.TextureMode = Enum.TextureMode.Wrap
 		made.TextureLength = 2 * math.pi * look.radius / look.streaks
 		made.TextureSpeed = look.turns * look.streaks
