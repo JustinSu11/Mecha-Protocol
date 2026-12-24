@@ -448,11 +448,13 @@ function Wheel.create(setup: {
 	local function build(options: { Option })
 		ring:ClearAllChildren()
 		wedges, faceName, faceNote = {}, nil, nil
-		local isPhone = TvScale.size(catcher).Y < PHONE_HEIGHT
+		-- The short side, so the wheel fits an upright phone too.
+		local short = math.min(TvScale.size(catcher).X, TvScale.size(catcher).Y)
+		local isPhone = short < PHONE_HEIGHT
 		showHints()
 		-- Everyone else has a key to close it.
 		close.Visible = isPhone and anchor == nil
-		outer, inner = WheelShape.radii(TvScale.size(catcher).Y, isPhone, anchor ~= nil)
+		outer, inner = WheelShape.radii(short, isPhone, anchor ~= nil)
 		ring.Size = UDim2.fromOffset(outer * 2, outer * 2)
 		for index, option in options do
 			table.insert(wedges, Wheel.wedge(ring, outer, inner, index, #options, option, isPhone))

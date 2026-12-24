@@ -228,8 +228,8 @@ local function topLine(parent: Instance): (TextLabel, TextLabel, Frame, TextLabe
 	count.Size = UDim2.new(0, 60, 1, 0)
 	count.TextWrapped = false
 	local words = ShopUi.label(top, "", ShopUi.pick(16, 13), ShopUi.fonts.title)
-	words.Position = UDim2.fromOffset(52, 6)
-	words.Size = UDim2.new(0, 200, 1, -6)
+	words.Position = UDim2.fromOffset(ShopUi.pick(24, 20), 3)
+	words.Size = UDim2.new(0, 200, 1, -3)
 	words.TextColor3 = colors.dim
 	words.TextWrapped = false
 	local timer = pill(top, "", colors.well, colors.head, 13)

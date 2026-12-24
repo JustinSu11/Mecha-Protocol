@@ -148,15 +148,30 @@ function StatsScreen.start()
 	local tabs = ShopUi.tabs(window.header, TABS)
 	local tabRow = window.header:FindFirstChild("Tabs")
 	if tabRow and tabRow:IsA("ScrollingFrame") then
-		-- The heading lies beside Roblox's own buttons, so the tabs start after the window's name.
+		-- The heading lies beside Roblox's own buttons, so the tabs start after the window's name. They shrink until
+		-- all of them show, and where even that isn't enough, on an upright phone, the name makes room for them.
 		local title = window.title
 		local named = ShopUi.textWidth(title.Text, title.FontFace, title.TextSize) or title.TextSize * 3
+		local keys: { [string]: string } = {}
+		for at, name in TABS do
+			keys[name] = tostring(at)
+		end
 		local function placeTabs()
-			local left = title.Position.X.Offset + named + TITLE_GAP
+			local left = title.Position.X.Offset
+			local beside = TvScale.size(window.frame).X - left - CLOSE_WIDTH
+			local isNamed = beside - named - TITLE_GAP >= ShopUi.leastTabs(TABS)
+			title.Visible = isNamed
+			if isNamed then
+				left += named + TITLE_GAP
+				beside -= named + TITLE_GAP
+			end
 			tabRow.Position = UDim2.fromOffset(left, 0)
-			tabRow.Size = UDim2.new(1, -left - CLOSE_WIDTH, 1, -2)
+			tabRow.Size = UDim2.fromOffset(beside, ShopUi.HEADER_HEIGHT - 2)
+			ShopUi.fitTabs(tabs, beside, if KeyNames.onKeys() then keys else nil)
 		end
 		title:GetPropertyChangedSignal("Position"):Connect(placeTabs)
+		window.frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeTabs)
+		KeyNames.follow(tabRow, placeTabs)
 		placeTabs()
 	end
 
@@ -535,7 +550,7 @@ function StatsScreen.start()
 		local faceSize = pick(34, 26)
 		local nameAt, buttonRoom, gap = pad + faceSize + pick(12, 8), pad + seeWide + pick(14, 7), pick(8, 5)
 		-- A narrow window has no room for every number, and the names come first.
-		columns = ColumnFit.keep(columns, width - nameAt - buttonRoom, pick(110, 90), gap)
+		columns = ColumnFit.keep(columns, width - nameAt - buttonRoom, pick(200, 90), gap)
 		local head = ShopUi.tape(listPanel, pick(30, 24))
 		-- Writes one line of cells, from the right. Returns where the free room at the left ends.
 		local function cells(
@@ -601,7 +616,7 @@ function StatsScreen.start()
 			end, pick(17, 13), fonts.number, ink)
 			face(row, line.id, line.name, pad, UDim.new(0.5, 0), faceSize)
 			local name =
-				text(row, withClan(line.name, line.clan, if isMe then TAG_ON_WHITE else TAG_COLOR), pick(17, 13))
+				text(row, withClan(line.name, line.clan, if isMe then TAG_ON_WHITE else TAG_COLOR), pick(15, 13))
 			name.TextColor3 = ink
 			name.Position, name.Size = UDim2.fromOffset(nameAt, 0), UDim2.new(1, -nameAt - right, 1, 0)
 			if isMe then
@@ -726,14 +741,8 @@ function StatsScreen.start()
 		render()
 		load()
 	end
-	for at, name in TABS do
+	for _, name in TABS do
 		local button = tabs[name]
-		local size = button.Size
-		KeyNames.follow(button, function()
-			local onKeys = KeyNames.onKeys()
-			button.Text = if onKeys then `{name} [{at}]` else name
-			button.Size = if onKeys then size + UDim2.fromOffset(22, 0) else size
-		end)
 		button.Activated:Connect(function()
 			open(name)
 		end)
