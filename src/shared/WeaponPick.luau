@@ -211,8 +211,8 @@ function WeaponPick.together(pieces: { Piece }): Piece
 	end)
 	local all: Piece = { right = 0, top = 0, bottom = 0 }
 	for _, piece in sorted do
-		-- What ends above the row's usual place isn't in its way.
-		if piece.bottom > TOP and piece.top < all.bottom + WeaponPick.TOP_HEIGHT + 2 * BESIDE then
+		-- The level row of a tablet ends just above the weapons' circles, so it isn't in their way.
+		if piece.bottom > BESIDE and piece.top < all.bottom + WeaponPick.TOP_HEIGHT + 2 * BESIDE then
 			all.right, all.bottom = math.max(all.right, piece.right), math.max(all.bottom, piece.bottom)
 		end
 	end
