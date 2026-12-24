@@ -8,6 +8,8 @@ local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 local StartView = require("../src/shared/StartView")
 
 local DISTANCE = 14
+-- How far from the pilot the player has zoomed out.
+local zoom = DISTANCE
 local clock = 0
 local during: (() -> ())? = nil
 local root: any = {
@@ -42,7 +44,7 @@ local function frame()
 	if camera.CameraType ~= "Scriptable" then
 		looked = if camera.CameraType == "Custom" then looked else camera.CFrame.LookVector
 		local head = root.Position + Vector3.new(0, 2, 0)
-		camera.CFrame = CFrame.lookAt(head - looked * DISTANCE, head)
+		camera.CFrame = CFrame.lookAt(head - looked * zoom, head)
 	end
 	if during then
 		during()
@@ -196,5 +198,39 @@ end
 StartViewClient.start()
 assert(kept, "It took the camera away from the mech that a new player starts in")
 camera.CameraSubject = pilot
+
+-- On 2026-12-24 a player who had zoomed in couldn't turn the view slowly for the first 8 seconds. It snapped back.
+join()
+zoom = 6
+began = clock
+local turned = 0
+during = function()
+	if clock > began + 1.2 and turned < 90 then
+		-- 30 degrees a second.
+		turned += 0.5
+		camera.CFrame *= CFrame.Angles(0, math.rad(0.5), 0)
+		looked = camera.CFrame.LookVector
+	end
+end
+StartViewClient.clear()
+while turned < 90 do
+	frame()
+end
+look = camera.CFrame.LookVector:Dot(root.CFrame.LookVector)
+assert(math.abs(look) < 0.1, `Turned by 90 degrees, a view from close by still looks {look} where the pilot looks`)
+zoom = DISTANCE
+
+-- After watching a fight, the server brings the pilot from the seat to their rig. The view can be blocked there.
+start()
+began = clock
+root.Position = spawnedAt
+during = function()
+	if clock > began + 0.3 then
+		root.Position, blocked = home, closedBehind
+	end
+end
+StartViewClient.back()
+look = camera.CFrame.LookVector:Dot(root.CFrame.LookVector)
+assert(look < 0.1, `After watching, the view looks through the back of the rig: {look}`)
 
 print("hangarView: ok")

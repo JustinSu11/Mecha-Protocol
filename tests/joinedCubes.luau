@@ -1,4 +1,5 @@
--- Runs the real MechAssembly and MechHealth on a mech whose cubes share blocks. Only the physics is a stand-in.
+-- Runs the real MechAssembly and MechHealth on a mech whose cubes share blocks. Only the physics and the clock are
+-- stand-ins.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
@@ -25,9 +26,19 @@ end)
 roblox.implementMethod("Model", "GetPivot", function(model)
 	return model.PrimaryPart.CFrame
 end)
-roblox.implementProperty("Instance", "Destroying", function()
-	return { Once = nothing }
+-- Lune doesn't say when something is destroyed, so `remove` does.
+local leaving: { [any]: () -> () } = {}
+roblox.implementProperty("Instance", "Destroying", function(item)
+	return {
+		Once = function(_, run: () -> ())
+			leaving[item] = run
+		end,
+	}
 end, nothing)
+local function remove(mech: any)
+	leaving[mech]()
+	mech:Destroy()
+end
 
 -- What waits for the end of the moment, as task.defer does.
 local deferred: { () -> () } = {}
@@ -36,6 +47,25 @@ local function finishMoment()
 	deferred = {}
 	for _, run in now do
 		run()
+	end
+end
+
+-- What runs beside the game all the time, as task.spawn starts it. `pass` lets time go by in steps of 0.05 seconds.
+local clock = 1000
+local loops: { { run: thread, since: number, wakes: number } } = {}
+local function resume(loop: any, passed: number?)
+	local ok, wait = coroutine.resume(loop.run, passed)
+	assert(ok, wait)
+	loop.since, loop.wakes = clock, clock + (wait or math.huge)
+end
+local function pass(seconds: number)
+	for _ = 1, math.round(seconds / 0.05) do
+		clock += 0.05
+		for _, loop in loops do
+			if clock >= loop.wakes - 1e-6 then
+				resume(loop, clock - loop.since)
+			end
+		end
 	end
 end
 
@@ -75,10 +105,19 @@ function load(path: string): any
 			},
 			script = { Parent = folder("src/server") },
 			workspace = world,
+			os = {
+				clock = function()
+					return clock
+				end,
+			},
 			task = {
-				spawn = nothing,
+				spawn = function(run: () -> ())
+					local loop = { run = coroutine.create(run), since = clock, wakes = 0 }
+					table.insert(loops, loop)
+					resume(loop)
+				end,
 				delay = nothing,
-				wait = nothing,
+				wait = coroutine.yield,
 				defer = function(run: () -> ())
 					table.insert(deferred, run)
 				end,
@@ -178,17 +217,36 @@ assert(count(whole) == #build, "A part of the build is missing")
 -- The benchmark held 60 frames per second with about a sixth of the blocks. A fifth leaves some room.
 assert(#blocksOf(mech) <= #build / 5, `{#build} parts became {#blocksOf(mech)} blocks`)
 
--- The whole body takes every step as one piece: whatever shows without a model of its own hangs on the part that Walk
--- moves. Also after a repair, below.
-local function oneBody(mech: any)
+-- The whole body takes every step as one piece: whatever shows of it hangs on the part that Walk moves, and only legs, wheels and
+-- tracks don't. Also after a repair, below. A part with a model of its own moves by that model.
+local function oneBody(mech: any): number
+	local onBody = 0
 	for _, block in blocksOf(mech) do
-		if Parts.list[build[block:GetAttribute("Index")].id].kind == "Structure" then
-			local on = block:FindFirstChildOfClass("WeldConstraint").Part0
-			assert(on.Name == "Body", `Block {block:GetAttribute("Index")} stands still on {on.Name}`)
+		local joint = block:FindFirstChild("SkinJoint")
+		local on = (joint or block:FindFirstChildOfClass("WeldConstraint")).Part0
+		if on.Name == "Mount" then
+			on = on:FindFirstChildOfClass("WeldConstraint").Part0
 		end
+		local isGround = string.find(block.Name, "Leg")
+			or string.find(block.Name, "Wheel")
+			or string.find(block.Name, "Track")
+		assert((on.Name == "Body") == not isGround, `{block.Name} hangs on {on.Name}`)
+		onBody += if isGround then 0 else 1
 	end
+	return onBody
 end
-oneBody(mech)
+assert(oneBody(mech) > 10)
+-- Hover pads float with the body, alone or next to legs. When they stayed behind, they came loose from the cubes over them.
+for _, other in { "JunkHoverPad", "JunkLeg", "JunkWheel", "JunkTrack" } do
+	local hovering = MechAssembly.create({
+		{ id = "JunkFrame" },
+		{ id = "JunkHoverPad", parent = 1, snap = 6 },
+		{ id = other, parent = 1, snap = 2 },
+		{ id = "JunkCannon", parent = 1, snap = 1 },
+	}, CFrame.new(0, 100, 0))
+	assert(oneBody(hovering) == if other == "JunkHoverPad" then 4 else 3, `A pad next to a {other}`)
+	hovering:Destroy()
+end
 
 -- A shot breaks the cube it lands on, and nothing else in that block. A shot at the same spot then finds what is behind.
 local shared, target
@@ -238,7 +296,7 @@ assert(count(covered(fixed)) == #build, "Every part is back")
 assert(#blocksOf(fixed) <= fresh * 1.25, `{fresh} blocks became {#blocksOf(fixed)} after the repair`)
 oneBody(fixed)
 finishMoment()
-fixed:Destroy()
+remove(fixed)
 
 -- One blast that breaks many cubes works out how the mech moves once, not once for each cube.
 local MechStats = load("src/shared/MechStats")
@@ -264,7 +322,7 @@ for index in build do
 end
 assert(math.abs(blasted:GetAttribute("Speed") - realStats(build, kept).speed) < 1e-3, "Its speed fits what is left")
 MechStats.of = realStats
-blasted:Destroy()
+remove(blasted)
 
 -- Shoot the whole mech to pieces, part by part. No part is ever in two blocks, and the mech explodes in the end.
 local fought = 0
@@ -307,6 +365,34 @@ do
 	assert(low.Y > 0 and low.Y < 5, `Its feet are {low.Y} studs over the ground`)
 end
 
+-- In a fight a shield refills 10 seconds after the last hit and is full 5 seconds later. Another hit starts the wait
+-- again. The mech's Shield attribute, which every screen reads, follows.
+local atop = { cell = { x = 0, y = 3, z = 0 }, face = 1 }
+local covering = load("src/shared/BuildEdit").add(load("src/shared/StarterKit").build, "JunkShield", atop)
+local guarded = MechAssembly.create(covering, CFrame.new())
+guarded:SetAttribute("Armed", true)
+guarded.Parent = world
+MechHealth.add(guarded, covering, nothing)
+local function shieldLeft(): number
+	return guarded:GetAttribute("Shield")
+end
+assert(shieldLeft() == 300)
+MechHealth.hitPart(guarded, 1, 300, shooter, "Shot")
+assert(shieldLeft() == 0, "The shield broke")
+pass(9)
+MechHealth.hitPart(guarded, 1, 1, shooter, "Shot")
+pass(9.8)
+assert(shieldLeft() == 0, "A hit starts the 10 seconds again")
+pass(2.7)
+assert(shieldLeft() > 100 and shieldLeft() < 200, `Half full after 12.5 seconds, not {shieldLeft()} of 300`)
+MechHealth.hitPart(guarded, 1, 50, shooter, "Shot")
+local after = shieldLeft()
+pass(9.8)
+assert(shieldLeft() == after, "A hit stops the refill")
+pass(5.5)
+assert(shieldLeft() == 300, "The shield is full again")
+remove(guarded)
+
 -- An unpainted block shows its kind by its color and its pattern. Paint changes the color and keeps the pattern, as
 -- Justin approved on 2026-12-22, and a finish the player picks goes over it.
 local PartBlock = load("src/shared/PartBlock")
@@ -328,4 +414,6 @@ for _, id in { "JunkCube", "HeavyJunkCube", "LightJunkCube", "CompactJunkCube" }
 	assert(covered == "", `{id} shows its pattern through a finish`)
 end
 
-print(`ok: {#build} parts in {#blocksOf(shooter)} blocks, single cubes that break out of them, and a fight to the end`)
+print(
+	`ok: {#build} parts in {#blocksOf(shooter)} blocks, single cubes that break out of them, a fight to the end, and a shield that refills`
+)
