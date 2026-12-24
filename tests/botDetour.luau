@@ -403,19 +403,29 @@ assert(farthest > 1024 - 200, "The bot didn't back far enough out of the dead en
 -- The new arena's ridges are up to 2,000 studs long, and no bot sees where one ends. It measures the arena first, and
 -- then goes straight to the closer end instead of feeling its way along the rock. The way is about 1,800 studs.
 walls = { { at = Vector3.new(300, 0, -300), size = Vector3.new(2000, 0, 250) } }
-siblings.ArenaWays.survey({
-	FindFirstChild = function()
-		return ground
-	end,
-	GetAttribute = function()
-		return 2000
-	end,
-	GetPivot = function()
-		return CFrame.new()
-	end,
-})
-for _, steer in { "strafe", "car", "tank" } do
-	chase(steer, Vector3.zero, Vector3.new(0, 0, -600), "never got around a ridge of 2,000 studs")
+-- Every map of the rotation stands at a place of its own, so the arena says where its middle is. Without that it is the
+-- middle of the yard.
+for _, place in { { yard = Vector3.zero }, { yard = Vector3.new(-16200, 0, 0), middle = Vector3.zero } } do
+	local arena = {
+		IsDescendantOf = ground.IsDescendantOf,
+		GetAttribute = function(_, name)
+			return if name == "Middle" then place.middle else nil
+		end,
+	}
+	siblings.ArenaWays.survey({
+		FindFirstChild = function(_, name)
+			return if name == "Arena" then arena else ground
+		end,
+		GetAttribute = function()
+			return 2000
+		end,
+		GetPivot = function()
+			return CFrame.new(place.yard)
+		end,
+	})
+	for _, steer in { "strafe", "car", "tank" } do
+		chase(steer, Vector3.zero, Vector3.new(0, 0, -600), "never got around a ridge of 2,000 studs")
+	end
 end
 
 mech.Parent, mech.PrimaryPart = nil, nil

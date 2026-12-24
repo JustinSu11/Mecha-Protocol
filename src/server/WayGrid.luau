@@ -25,15 +25,28 @@ local AROUND = {
 	{ -1, -1, math.sqrt(2) },
 }
 
--- `heights` has a row of cells along X for each step along Z. A cell without ground is `false`.
-function WayGrid.new(steps: number, cell: number, x: number, z: number, heights: { number | false }): Grid
-	assert(#heights == steps * steps, "A way grid needs a height for each cell")
+-- `heights` has a row of cells along X for each step along Z. A cell without ground is `false`. `roofs` says how many
+-- studs are free under what hangs over a cell, or is huge under the open sky, and `tall` is how high the mech is.
+function WayGrid.new(
+	steps: number,
+	cell: number,
+	x: number,
+	z: number,
+	heights: { number | false },
+	roofs: { number },
+	tall: number
+): Grid
+	assert(#heights == steps * steps and #roofs == #heights, "A way grid needs a height and a roof for each cell")
+	-- What a mech can stand on: ground with enough room over it.
+	local function groundAt(index: number): number | false
+		return if roofs[index] >= tall then heights[index] else false
+	end
 	local room: { number } = table.create(steps * steps, math.huge)
 	local edge: { number } = {}
 	for row = 0, steps - 1 do
 		for column = 0, steps - 1 do
 			local index = row * steps + column + 1
-			local height = heights[index]
+			local height = groundAt(index)
 			local isOpen = true
 			for _, side in SIDES do
 				local a, b = column + side[1], row + side[2]
@@ -41,7 +54,7 @@ function WayGrid.new(steps: number, cell: number, x: number, z: number, heights:
 						and a < steps
 						and b >= 0
 						and b < steps
-					then heights[b * steps + a + 1]
+					then groundAt(b * steps + a + 1)
 					else false
 				local isLevel = typeof(height) == "number"
 					and typeof(other) == "number"

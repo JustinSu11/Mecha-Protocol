@@ -484,7 +484,7 @@ Bots are mechs driven by the server. They fill matches so that new players don't
 - **Bots drive saved builds** that Claude makes with the builder, 10 to 20 for a start, at Rookie Power and from parts a new player could own. Later the [build archive](#build-archive) can supply more.
 - **Bots don't adjust to one player during a fight.** A bot that eases off a losing player was considered and left out.
 - **The match ends once no player is left in it,** so nobody waits while bots fight on (Claude's choice).
-- **Bots know their way around.** Before each match the server measures the arena's ground. A bot that can't go straight to its goal plans a way around ridges and wrecks with room for its own size, and only turns to its target once that is in range. That is Claude's choice, so nobody finds a bot walking into a cliff.
+- **Bots know their way around.** Before each match the server measures the arena's ground. A bot that can't go straight to its goal plans a way around ridges and wrecks with room for its own size, or under a wreck that hangs high enough for it, and only turns to its target once that is in range. That is Claude's choice, so nobody finds a bot walking into a cliff.
 - The server drives every bot. Bots use no chat, own nothing and are never saved.
 
 **Roblox's rules.** Roblox's [Community Standards](https://about.roblox.com/community-standards) have no rule about computer-driven characters that look like players (checked 2026-12-19). The nearest rules forbid "misleading content" and "impersonating individuals". To stay clear of both:

@@ -5,15 +5,22 @@ local WayGrid = require("../src/server/WayGrid")
 local STEPS, CELL = 40, 50
 local WIDE = STEPS * CELL
 
--- A grid from a picture of the ground: `height` gives the height at a place, or nothing where there is no ground.
-local function build(height: (number, number) -> number | false): WayGrid.Grid
-	local heights: { number | false } = {}
+-- A grid from a picture of the ground: `height` gives the height at a place, or nothing where there is no ground. `roof`
+-- gives how much is free under what hangs there, and `tall` is the height of the mech.
+local function build(
+	height: (number, number) -> number | false,
+	roof: ((number, number) -> number)?,
+	tall: number?
+): WayGrid.Grid
+	local heights: { number | false }, roofs: { number } = {}, {}
 	for row = 0, STEPS - 1 do
 		for column = 0, STEPS - 1 do
-			table.insert(heights, height((column + 0.5) * CELL, (row + 0.5) * CELL))
+			local x, z = (column + 0.5) * CELL, (row + 0.5) * CELL
+			table.insert(heights, height(x, z))
+			table.insert(roofs, if roof then roof(x, z) else math.huge)
 		end
 	end
-	return WayGrid.new(STEPS, CELL, 0, 0, heights)
+	return WayGrid.new(STEPS, CELL, 0, 0, heights, roofs, tall or 0)
 end
 
 -- How long the way is, from the place it starts to its last spot.
@@ -105,3 +112,21 @@ near(crossing(4), 1500, 200, "A big mech takes the wide gap")
 local beside = WayGrid.find(ridge, 600, 200, 880, 200, 2)
 assert(beside, "It walks up to a goal beside a cliff")
 assert(beside[#beside].x < 880 and beside[#beside].x > 600, "It stops where it still fits")
+
+-- A wreck lies across the arena and hangs 200 studs over the ground. Past its end the sky is open.
+local function bridge(x: number, z: number): number
+	return if math.abs(x - 1000) < 100 and z < 1500 then 200 else math.huge
+end
+local function level(): number
+	return 0
+end
+local low, high = build(level, bridge, 150), build(level, bridge, 330)
+assert(WayGrid.isStraight(low, 200, 400, 1800, 400, 50), "A normal mech walks through under the wreck")
+assert(not WayGrid.isStraight(high, 200, 400, 1800, 400, 50), "The tallest mech doesn't fit under it")
+local past = WayGrid.find(high, 600, 400, 1400, 400, 1)
+assert(past, "The tallest mech finds the way around the wreck")
+local reach = 0
+for _, spot in past do
+	reach = math.max(reach, spot.z)
+end
+assert(reach >= 1500, `The tallest mech goes around the wreck's end, not through at {reach}`)
