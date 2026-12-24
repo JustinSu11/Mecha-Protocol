@@ -305,14 +305,9 @@ local function rattle(gun: BasePart)
 		return
 	end
 	rattles[mech] = { at = now, missed = 0 }
-	GameSounds.voiced(
-		"MachineGun",
-		gun.Name,
-		gun,
-		false,
-		gun.Position,
-		GameSound.together(if last then last.missed else 0)
-	)
+	-- What was missed at the end of an earlier burst doesn't count.
+	local missed = if last and now - last.at < 2 * GameSound.TOGETHER then last.missed else 0
+	GameSounds.voiced("MachineGun", gun.Name, gun, false, gun.Position, GameSound.together(missed))
 end
 
 -- Makes the rest quieter while a warning plays, and brings it back after.
