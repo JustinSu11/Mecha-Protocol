@@ -1,7 +1,8 @@
 -- Test only, never part of the game. Plays through the hangar's yard by itself and prints YARDTEST lines: getting into the mech, the
 -- way out of the dock, the dome, the targets, and matches that start from the yard. Afterwards it stays on for pictures:
 -- - Workspace.YardView = number: a view of client.luau, 0 gives the game's own camera back.
--- - Workspace.YardMech = "small" | "giant" | "lopsided": the player's mech, already out in the yard.
+-- - Workspace.YardMech = "small" | "giant" | "lopsided" | "flyer": the player's mech, already out in the yard. The flyer's
+--   height and speed are printed for 40 seconds.
 -- - Workspace.YardStart = true: starts a match. Workspace.YardEnd = true: ends it. Workspace.SlowRise = seconds for the ride up.
 -- - Workspace.YardDock = the same names, or "starter": the player's mech, left in the dock with the player on foot beside it.
 -- - Workspace.YardLose = true: a bot wrecks the player's mech in the arena, and 4 seconds later the match ends.
@@ -18,6 +19,12 @@ local Trial = ReplicatedStorage.YardTrial
 local Builds = require(Trial.builds)
 local Plan = require(Trial.giant_plan)
 Builds.starter = require(ReplicatedStorage.Shared.StarterKit).build
+-- The bots' own flying mech.
+for _, build in require(Server.BotBuilds).list do
+	if require(ReplicatedStorage.Shared.MechStats).of(build).fly > 0 then
+		Builds.flyer = Builds.flyer or build
+	end
+end
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
 local Docks = require(Server.Docks)
 local Dome = require(Server.Dome)
@@ -594,6 +601,28 @@ workspace:GetAttributeChangedSignal("YardMech"):Connect(function()
 		player:SetAttribute("Guide", "Aim")
 		putOut(Plan.axes(yard, slot) * CFrame.new(0, 180, 2000))
 		say("the mech is out in the yard")
+		if workspace:GetAttribute("YardMech") == "flyer" then
+			local mech = assert(Docks.piloted(player), "the player isn't in the mech")
+			say(
+				`the flyer has a lift of {round(mech:GetAttribute("Fly"))} and drives at {round(
+					mech:GetAttribute("Speed")
+				)}`
+			)
+			local floor = Plan.axes(yard, slot).Position.Y
+			for tick = 1, 160 do
+				local root = mech.PrimaryPart
+				if not root or not mech.Parent then
+					break
+				end
+				say(
+					`FLY {tick / 4} s: feet {math.round(root.Position.Y - mech:GetAttribute("Height") - floor)} studs up, `
+						.. `{math.round(root.AssemblyLinearVelocity.Y)} up, {math.round(
+							(root.AssemblyLinearVelocity * V(1, 0, 1)).Magnitude
+						)} ahead{if mech:GetAttribute("Lifting") then ", lifting" else ""}`
+				)
+				task.wait(0.25)
+			end
+		end
 	end)
 end)
 workspace:GetAttributeChangedSignal("YardDock"):Connect(function()
