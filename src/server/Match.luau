@@ -160,6 +160,8 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 	local launchedWith: { [Player]: BuildRules.Build } = {}
 	local launched = false
 	local failed = false
+	-- How many squads went up, bots too.
+	local boarded = 0
 
 	local function startBreak()
 		table.clear(fighters)
@@ -212,6 +214,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			end
 			table.insert(squads, { airlock = squad.airlock, riders = together })
 		end
+		boarded = #squads
 		task.spawn(function()
 			local ok, problem = pcall(ArenaLaunch.launch, yard, squads)
 			if ok then
@@ -450,6 +453,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 				needed = if forced then math.min(needed, math.max(ready, 1)) else needed,
 				-- Nobody has to wait for bots that fight on among themselves.
 				alive = if hasPlayers then alive else 0,
+				boarded = boarded,
 				launched = launched,
 				searching = ArenaLaunch.isSearching(),
 			})
