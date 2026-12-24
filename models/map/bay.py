@@ -25,6 +25,7 @@ PLAN = open(os.path.join(HERE, "giant_plan.luau"), encoding="utf-8").read()
 RING, STEP = (float(re.search(rf"^Plan\.{name} = ([\d.]+)$", PLAN, re.M)[1]) for name in ("ARENA", "STEP"))
 DOOR, DOCK, WALL = (RING + float(re.search(rf"^Plan\.{name} = Plan\.ARENA \+ (\d+)$", PLAN, re.M)[1]) for name in ("DOOR", "DOCK", "WALL"))
 RING, DOOR, WALL = RING - DOCK, DOOR - DOCK, WALL - DOCK
+PAD = 2300 - DOCK  # the middle of the launch pad in the yard
 ROOF, BEAMS = 440, 394
 WIDE, HIGH = 360, 350
 STAGE = 0.4  # the top of the turntable
@@ -578,17 +579,55 @@ def shaft_top():
 
 
 def shaft_beam():
-    """110 studs of a girder between two panels of the ceiling over the platform. It starts at x 0."""
+    """110 studs of a girder between two panels of the ceiling over the way to the yard. It starts at x 0."""
     m = Mesh("RoofShaftBeam")
     m.block((55, -6.5, 0), (110, 13, 17), {"front": "beam", "back": "beam", "bottom": "beam", "all": "plain graphite"}, 1, skip="leftright")
     return m
 
 
-def shaft_sill():
-    """The strip of floor between the platform and the lane, 360 by 9. The door closes just before it."""
-    m = Mesh("FloorSill")
+def way_floor():
+    """The floor of the way from the lane out to the yard, as wide as the door."""
+    m = Mesh("FloorWay", "floor")
+    m.tint = LANE
+    corners = [(-WIDE / 2, DOOR), (WIDE / 2, DOOR), (WIDE / 2, RING), (-WIDE / 2, RING)]
+    m.face([(x, 0.05, z) for x, z in corners], [(x / 128, -z / 128) for x, z in corners], [(0, 1, 0)] * 4)
+    return m
+
+
+def way_edge():
+    """The end of that floor, where the yard begins: a warning strip, 360 by 12, with lamps in it."""
+    m = Mesh("FloorEdge")
     for x in (-120, 0, 120):
-        m.slab((x, 0.06, 0), (1, 0, 0), (0, 0, -1), 119.4, 9, 0.3, face="beam", bevel=0.1)
+        m.slab((x, 0.05, 6), (1, 0, 0), (0, 0, -1), 119.6, 12, 0.36, face="hazard", bevel=0.1, u0=0.0)
+        m.slab((x, 0.05, 14.2), (1, 0, 0), (0, 0, -1), 84, 4, 0.36, face="cool", bevel=0.1)
+    return m
+
+
+def sign():
+    """YARD over the door, in lit letters 24 high on the plate that the lintel has for them. The middle is at 0."""
+    m = Mesh("RoofSign")
+    deep = 2.6
+    flip = lambda shape: [(-x, y) for x, y in reversed(shape)]
+    under = lambda shape: [(x, -y) for x, y in reversed(shape)]
+    box = lambda x0, y0, x1, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    # Each letter is made of flat shapes that share their edges, counted from its own middle.
+    arm = [(-10.5, 12), (-2.7, -1.5), (0, -1.5), (0, 4.4), (-4.3, 12)]
+    leg = [(-10.5, -12), (-4.7, -12), (0, 5.2), (0, 12), (-3.1, 12)]
+    stem, bend = box(-9, -12, -3.6, 12), [(1.5, 7), (3.6, 5), (9, 6.6), (3.6, 12), (1.5, 12)]
+    letters = {
+        "Y": [arm, flip(arm), box(-2.7, -12, 2.7, -1.5)],
+        "A": [leg, flip(leg), [(-3.2, -6.5), (3.2, -6.5), (2, -2), (-2, -2)]],
+        "R": [stem, box(-3.6, 7, 1.5, 12), [(1.5, 7), (3.6, 5.8), (9, 7.4), (4, 12), (1.5, 12)], [(3.6, 3.6), (9, 2), (9, 7.4), (3.6, 5.8)], [(1.5, 2.4), (1.5, -2.6), (4, -2.6), (9, 2), (3.6, 3.6)], box(-3.6, -2.6, 1.5, 2.4), [(-1.4, -2.6), (3.4, -12), (9.8, -12), (4.6, -2.6)]],
+        "D": [stem, box(-3.6, 7, 1.5, 12), bend, [(3.6, -5), (9, -6.6), (9, 6.6), (3.6, 5)], under(bend), box(-3.6, -12, 1.5, -7)],
+    }
+    lit = m.row_uv("cool", 24, 4, u0=0.1)
+    for x, letter in zip((-46, -16, 14, 44), "YARD"):
+        for shape in letters[letter]:
+            put = lambda p: (lit[0][0] + (lit[1][0] - lit[0][0]) * (p[0] / 24 + 0.5), lit[0][1] + (lit[3][1] - lit[0][1]) * (p[1] / 48 + 0.5))
+            m.face([(x + a, b, deep) for a, b in shape], [put(q) for q in shape], [(0, 0, 1)] * len(shape))
+            for a, b in zip(shape, shape[1:] + shape[:1]):
+                out = unit((b[1] - a[1], a[0] - b[0], 0))
+                m.face([(x + a[0], a[1], 0), (x + b[0], b[1], 0), (x + b[0], b[1], deep), (x + a[0], a[1], deep)], m.row_uv("steel", math.dist(a, b), deep), [out] * 4)
     return m
 
 
@@ -609,7 +648,7 @@ def roof_backing():
 
 
 def launch_deck():
-    """What lies on the platform that takes a mech down to the arena, 360 by 360, its front to -z: a warning edge, a strip of lamps,
+    """What lies on the launch pad that takes a mech down to the arena, 360 by 360, its front to -z: a warning edge, a strip of lamps,
     plates, and a ring to stand in. Mechs walk on it, so nothing is higher than half a stud."""
     m = Mesh("LaunchDeck")
     lay = lambda x, z, wide, high, thick, turn=0.0, **more: m.slab((x, 0.1, z), (math.cos(turn), 0, -math.sin(turn)), (-math.sin(turn), 0, -math.cos(turn)), wide, high, thick, bevel=0.1, **more)
@@ -1314,7 +1353,7 @@ def mirrored(m):
 
 def pieces():
     made = [field_low(k) for k in ("Shutter", "Vents", "Pipes", "Tanks")] + [field_mid(k) for k in "ABC"] + [field_high(k) for k in ("Plain", "Armor")]
-    made += [field_glass(), field_shade(), rib(), riser(), pier_nose(), pier_side(), *map(shaft_panel, "ABC"), shaft_top(), shaft_beam(), shaft_sill(), backing(), roof_backing(), launch_deck(), launch_floor(), roof_seam(), door_frame(), door_lintel(), door_leaf("A"), door_leaf("B"), truss(), roof_panel("Skylight"), roof_panel("Ducts"), lamp_bank(), spine(), roof_arm(), trench(), runway(90), runway(134), track(), floor_seam(), stage_light(), floor_ring(True), floor_ring(False), floor_line()]
+    made += [field_glass(), field_shade(), rib(), riser(), pier_nose(), pier_side(), *map(shaft_panel, "ABC"), shaft_top(), shaft_beam(), way_floor(), way_edge(), sign(), backing(), roof_backing(), launch_deck(), launch_floor(), roof_seam(), door_frame(), door_lintel(), door_leaf("A"), door_leaf("B"), truss(), roof_panel("Skylight"), roof_panel("Ducts"), lamp_bank(), spine(), roof_arm(), trench(), runway(90), runway(134), track(), floor_seam(), stage_light(), floor_ring(True), floor_ring(False), floor_line()]
     made += [floor_piece("FloorLane", DOOR, DOOR + 361, 0.05, LANE), floor_piece("FloorBay", DOOR + 361, WALL, 0.05, APRON)]
     made += [robot_arm(), reach_arm(), gantry(), hauler(), barrier(), screen_frame()] + [cargo(k) for k in ("Crates", "Tanks", "Reel", "Bench")]
     made += [mark(str(i), 60) for i in range(10)] + [mark(k, w) for k, w in SIZES.items()] + [picture(f"Screen{k}", box, 94) for k, box in SCREENS.items()]
@@ -1330,7 +1369,7 @@ VERSIONS = ("Odd", "Even")
 
 def everything(version):
     """Every piece of one bay: its name, its place, its turn around y in degrees, and more: scale, wide (stretched along x),
-    flat (lying on the floor), leaf (of the door) and deck (on the platform). The two digits of its number are Mark#1 and
+    flat (lying on the floor), leaf (of the door) and deck (on the launch pad). The two digits of its number are Mark#1 and
     Mark#2."""
     pick = random.Random(version)
     put = []
@@ -1394,15 +1433,19 @@ def everything(version):
     at("WallRiser", -half(DOOR), 0, DOOR, -lean)
     for k in range(4):
         at(f"DoorLeaf{'AB'[k % 2]}", 0, HIGH - 87.5 * (k + 1), DOOR - 5 - 3.5 * k, leaf=k)
-    at("MarkLift", 0, HIGH + 20, DOOR + 18.6, scale=0.94)
-    # The ceiling over the platform, and the wall over its two openings. The leaves of the open door hang behind the one of them.
+    at("RoofSign", 0, HIGH + 19, DOOR + 17.6)
+    # The ceiling over the way to the yard, and the wall over its two openings. The leaves of the open door hang behind the one of them.
     for k in range(3):
         for x in (-WIDE / 2, -60, 60):
             at("RoofSkylight", x, HIGH + 44, DOOR - 76 - 119 * k, wide=120 / PITCH)
             at("RoofShaftBeam", x, HIGH + 44, DOOR - 17 - 119 * k, wide=120 / PITCH)
         at("ShaftTop", 120 * (k - 1), HIGH, DOOR - 17, 180, wide=120 / 124)
         at("ShaftTop", 120 * (k - 1), HIGH, RING + 16, 0, wide=120 / 124)
-    at("FloorSill", 0, 0, DOOR - 4.5)
+    # The way out to the yard: the runway goes on to its end.
+    at("FloorWay", 0, 0, 0)
+    at("FloorEdge", 0, 0, RING)
+    for name, z in (("FloorRunway90", 17), ("FloorRunway134", 107.6), ("FloorRunway134", 242.4)):
+        at(name, 0, 0, RING + z)
     # Roof.
     beams = [DOOR + 60 + 120 * k for k in range(8)]
     for i, z in enumerate(beams):
@@ -1424,9 +1467,9 @@ def everything(version):
         for z in (DOOR + 150, -150, 40):
             at("RoofArm" if s > 0 else "RoofArmMirror", 0, 0, z)
     at("RoofBacking", 0, 0, 0)
-    # The platform that takes a mech down to the arena. What lies on it goes down with it.
+    # The launch pad out in the yard, which takes a mech down to the arena. What lies on it goes down with it.
     for name in ("LaunchFloor", "LaunchDeck"):
-        at(name, 0, 0, RING + 4 + 180, deck=True)
+        at(name, 0, 0, PAD, deck=True)
     at("FloorLane", 0, 0, 0)
     at("FloorBay", 0, 0, 0)
     for z in (DOOR + 34, DOOR + 357):
@@ -1518,10 +1561,12 @@ def part_of(item):
     name = item["piece"]
     if name.startswith(("DoorLeaf", "Launch", "Prop", "Mark#")):
         return None
-    if name in ("FloorLane", "FloorBay"):
+    if name in ("FloorLane", "FloorWay"):
+        return "FloorLane"
+    if name == "FloorBay":
         return name
     # What hangs over the mechs. The game can hide it for a pilot whose mech is too tall for the room.
-    if name.startswith(("Roof", "DoorLintel")) or name == "MarkLift":
+    if name.startswith(("Roof", "DoorLintel")):
         return "Roof"
     return "Ground" if name.startswith(("Floor", "StageLight")) or item.get("flat") else "Walls"
 
@@ -1548,6 +1593,7 @@ def joined(version):
         for m in big:
             m.tint = tint
         made += big
+    assert len({m.name for m in made}) == len(made)
     return made
 
 
