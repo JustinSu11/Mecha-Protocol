@@ -307,6 +307,15 @@ begin()
 other(30, 0, nil, 60):SetAttribute("Cloaked", true)
 assert(not pull(fighter(), over), "An arm finds a cloaked mech")
 
+-- It leaves another new player's first target alone, and punches their own.
+for _, entry in { { name = "7", punches = true }, { name = "8", punches = false } } do
+	begin()
+	local mine = fighter()
+	mine.Name = entry.name
+	other(30, 0, nil, 60):SetAttribute("TargetOf", 7)
+	assert((pull(mine, over) ~= nil) == entry.punches, `The arm of player {entry.name} and the target of player 7`)
+end
+
 -- A mech that gets away during the wind-up isn't hit.
 begin()
 enemy = other(40)

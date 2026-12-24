@@ -44,9 +44,11 @@ function BuyText.read(text: string): Offer?
 end
 
 -- What a crate's card says it costs, and whether that is a price. `canBuy` is false where Roblox restricts paid random
--- items. Those players never see a price, because the shop would refuse them.
-function BuyText.crate(scrap: number?, robux: number?, canBuy: boolean): (string, boolean)
-	if not canBuy then
+-- items, and nothing while Roblox hasn't answered. Those players never see a price, because the shop would refuse them.
+function BuyText.crate(scrap: number?, robux: number?, canBuy: boolean?): (string, boolean)
+	if canBuy == nil then
+		return "CHECKING", false
+	elseif not canBuy then
 		return "NOT FOR SALE", false
 	elseif robux then
 		return `{UiText.number(robux)} ROBUX`, true

@@ -52,6 +52,14 @@ local function process(receipt: Receipt): Enum.ProductPurchaseDecision
 		return later
 	end
 	local receiver = if product.gift then PlayerData.receiverOf(player, productId) else nil
+	-- Crates wait until it is known whether the buyer may have them, and Roblox sends the purchase again.
+	local mayHave: boolean? = true
+	if product.kind == "Crate" and not receiver and not PlayerData.hasPurchase(player, id) then
+		mayHave = RandomItemPolicy.wait(player)
+		if mayHave == nil then
+			return later
+		end
+	end
 	-- Roblox can send a purchase again, and only the first time is tracked.
 	local isNew = not PlayerData.hasPurchase(player, id)
 	if isNew then
@@ -67,7 +75,7 @@ local function process(receipt: Receipt): Enum.ProductPurchaseDecision
 		PlayerData.noteGift(player, id, productId)
 	else
 		-- A gift whose receiver isn't known stays with the buyer, so it is never lost.
-		PlayerData.addPurchase(player, id, product, not RandomItemPolicy.wait(player), number)
+		PlayerData.addPurchase(player, id, product, mayHave == false, number)
 		-- A boost is for the server the buyer is on now. Only the first time counts, so it never runs twice here.
 		if isNew and product.kind == "ServerBoost" then
 			ServerBoosts.add(player, product.id)

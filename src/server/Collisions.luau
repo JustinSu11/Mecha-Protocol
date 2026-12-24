@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Achievements = require(ReplicatedStorage.Shared.Achievements)
 local Damage = require(ReplicatedStorage.Shared.Damage)
+local FirstFight = require(ReplicatedStorage.Shared.FirstFight)
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local Passives = require(ReplicatedStorage.Shared.Passives)
@@ -90,6 +91,13 @@ end
 
 type Clash = { mech: Model, index: number, damage: number, by: Model, with: BasePart }
 
+-- Whether these two parts traded damage a moment ago.
+local function justTraded(mech: Model, index: number, otherMech: Model, otherIndex: number, now: number): boolean
+	local hits = lastHit[mech]
+	local on = hits and hits[otherMech]
+	return on ~= nil and now - (on[`{index} {otherIndex}`] or 0) < REPEAT_AFTER
+end
+
 -- Whether these two parts haven't traded damage a moment ago. Touched runs once for each side, so both remember it.
 local function isNew(mech: Model, index: number, otherMech: Model, otherIndex: number, now: number): boolean
 	local hits, otherHits = lastHit[mech], lastHit[otherMech]
@@ -98,11 +106,10 @@ local function isNew(mech: Model, index: number, otherMech: Model, otherIndex: n
 	end
 	local on, otherOn = hits[otherMech] or {}, otherHits[mech] or {}
 	hits[otherMech], otherHits[mech] = on, otherOn
-	local key = `{index} {otherIndex}`
-	if now - (on[key] or 0) < REPEAT_AFTER then
+	if justTraded(mech, index, otherMech, otherIndex, now) then
 		return false
 	end
-	on[key], otherOn[`{otherIndex} {index}`] = now, now
+	on[`{index} {otherIndex}`], otherOn[`{otherIndex} {index}`] = now, now
 	return true
 end
 
@@ -122,6 +129,10 @@ local function touched(mech: Model, block: BasePart, other: BasePart)
 	if squad ~= nil and squad == otherMech:GetAttribute("Squad") then
 		return
 	end
+	-- No sparks and no shred either between someone and another player's first target.
+	if not FirstFight.mayTrade(mech, otherMech) then
+		return
+	end
 	local part, otherPart = Parts.list[block.Name], Parts.list[other.Name]
 	if not part or not otherPart then
 		return
@@ -131,7 +142,11 @@ local function touched(mech: Model, block: BasePart, other: BasePart)
 	local hardest, spot = 0, block.Position
 	local now = os.clock()
 	local motion, otherMotion = motionOf(mech), motionOf(otherMech)
-	for _, pair in Contact.pairs(MechHealth.boxes(block), MechHealth.boxes(other)) do
+	-- Mechs that grind touch many times a second, so what just traded is dropped before it is worked out.
+	local found = Contact.pairs(MechHealth.boxes(block), MechHealth.boxes(other), function(index, otherIndex)
+		return justTraded(mech, index, otherMech, otherIndex, now)
+	end)
+	for _, pair in found do
 		local line = pair.other.frame.Position - pair.one.frame.Position
 		if line.Magnitude < 0.01 or not isNew(mech, pair.one.index, otherMech, pair.other.index, now) then
 			continue

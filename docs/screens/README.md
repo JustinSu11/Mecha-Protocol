@@ -174,7 +174,7 @@ Designed by Claude on 2026-12-20 with the Claude design skill, and redone the sa
 | Extras tab | [extras-pc](shop/extras-pc.jpg) | [extras-phone](shop/extras-phone.jpg) |
 | Season tab | [season-pc](shop/season-pc.jpg) | [season-phone](shop/season-phone.jpg) |
 | Choosing a friend for a gift | [gift-pc](shop/gift-pc.jpg) | [gift-phone](shop/gift-phone.jpg) |
-| Switching saved mechs | [slots-pc](shop/slots-pc.jpg) | [slots-phone](shop/slots-phone.jpg) |
+| Switching saved mechs, on the Mechs tab of the parts window. Redrawn by Claude on 2026-12-24 in the Robocraft look: Claude's choice, not approved by Justin yet. The mech drawings stand where the game shows the player's own mechs | [slots-pc](shop/slots-pc.jpg) | [slots-phone](shop/slots-phone.jpg) |
 | After buying | [reveal-pc](shop/reveal-pc.jpg) | [reveal-phone](shop/reveal-phone.jpg) |
 
 Not approved by Justin yet.
