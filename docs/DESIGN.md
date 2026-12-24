@@ -133,6 +133,19 @@ Someone who fights alone against bots never sees the card, because that match en
 
 The launch, fight and end lengths are starting guesses to tune in playtests.
 
+#### Players from all servers
+
+Justin decided on 2026-12-24 that a FIGHT button queues players, in place of getting ready, and that every match gets its own server, filled from all hangar servers. **It isn't switched on yet:** the rules and the shared queue are in the code, and nothing uses them.
+
+The rest is Claude's choice:
+
+- Each level and bracket has its own queue. A squad is queued, matched and moved as one.
+- Squads go in the order they pressed FIGHT. A match starts at once when it is full, and otherwise once its oldest squad has waited 20 seconds. Bots fill the empty places.
+- A match holds at most 32 mechs, so a Trio match takes 10 squads, not the 11 of the [table above](#match-modes).
+- One hangar server at a time makes the matches. If it stops, another takes over within 6 seconds. A squad on a server that crashed leaves the queue after 15 seconds.
+- A squad can leave the queue until it has a match.
+- A match's server must not wait for everyone it was told about, because a squad may never arrive.
+
 **Break length**
 
 The more squads are ready, the shorter the break. It is 5 minutes when no squad is ready and 10 seconds when every squad on the level is ready:
