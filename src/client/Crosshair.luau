@@ -101,7 +101,7 @@ end
 
 -- The kind of weapon that fires now. Only that kind counts for the mark and the energy.
 local function firingKind(mech: Model): string?
-	return WeaponPick.firing(WeaponPick.kinds(WeaponPick.ids(mech)), mech:GetAttribute("Weapon"))
+	return WeaponPick.firing(WeaponPick.carried(mech), mech:GetAttribute("Weapon"))
 end
 
 -- What the cheapest shot of the mech's firing guns costs, or nothing when it has no gun left.

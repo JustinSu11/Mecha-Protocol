@@ -134,7 +134,7 @@ for slot = 1, 32 do
 	-- Half a bay to each side of its middle, in steps small enough that every spot of the lane gets looked at. The mech stops
 	-- in front of the wall at the end of its hall.
 	for _, turned in { -0.5, -0.25, 0, 0.25, 0.5 } do
-		if (slot % 4 == 1 and turned < 0) or (slot % 4 == 0 and turned > 0) then
+		if GiantBayKit.plan.HALL < 32 and ((slot % 4 == 1 and turned < 0) or (slot % 4 == 0 and turned > 0)) then
 			continue
 		end
 		local axes = GiantBayKit.turn(slot, turned)
@@ -183,14 +183,14 @@ end
 for degrees = 0.1, 360, 0.9 do
 	local way = CFrame.Angles(0, math.rad(degrees), 0)
 	-- How far this is from the middle of the closest hall. A hall reaches 10.5 degrees to each side.
-	local beside = math.abs((degrees + 22.5) % 45 - 22.5)
+	local beside = if GiantBayKit.plan.HALL < 32 then math.abs((degrees + 22.5) % 45 - 22.5) else 5
 	local ahead = {}
 	for _, plate in plates do
 		if plate.CFrame.LookVector:Dot(way.LookVector) > 0.98 then
 			table.insert(ahead, plate)
 		end
 	end
-	for far = ARENA + 30, 12500, 60 do
+	for far = ARENA + 30, ARENA + 4500, 60 do
 		local spot = way * Vector3.new(0, 0, far)
 		local covers = 0
 		for _, plate in ahead do
