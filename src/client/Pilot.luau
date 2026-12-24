@@ -204,8 +204,8 @@ local function pilot(mech: Model)
 	local function arrangeSink()
 		local gap, skate = mech:GetAttribute("HoverGap"), mech:GetAttribute("SkateSpeed")
 		local floats = typeof(gap) == "number" and gap > 0
-		local skates = typeof(skate) == "number" and skate > 0
-		local kneels = mech:GetAttribute("CanCrouch") == true and not skates
+		local canSkate = typeof(skate) == "number" and skate > 0
+		local kneels = mech:GetAttribute("CanCrouch") == true and not canSkate
 		local flies = MechDrive.isFlying(mech)
 		TouchButtons.show("Skate", not flies)
 		TouchButtons.show("Sink", flies or floats or kneels)
