@@ -57,6 +57,9 @@ export type Band = {
 	solid: boolean?,
 	-- Soft like smoke, instead of the dot with its rays.
 	soft: boolean?,
+	-- Lies flat, instead of facing the camera. A wide one that bends around something ends in a straight edge at its sides if
+	-- it faces the camera.
+	flat: boolean?,
 	bright: number,
 	shines: number,
 	on: string?,
