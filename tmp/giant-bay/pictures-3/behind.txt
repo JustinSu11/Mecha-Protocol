@@ -1,0 +1,677 @@
+SoloYard/Arena/Layout/Slot12	Model	parts 12	meshes 5	radius 3029 to 3281	height -45 to 29	middle 2787, -1542	angle 119.0
+SoloYard/Arena/Layout/Slot13	Model	parts 135	meshes 94	radius 3083 to 3375	height -48 to 129	middle -2433, 2131	angle 311.2
+SoloYard/Distant foundry/Smelter03/Crown	Part	parts 2	meshes 0	radius 4009 to 4134	height 605 to 803	middle 2263, 3382	angle 33.8
+SoloYard/Distant foundry/Smelter03/Furnace slat	Part	parts 3	meshes 0	radius 3883 to 3992	height 346 to 355	middle 2187, 3273	angle 33.8
+SoloYard/Distant foundry/Smelter03/Jacket	Part	parts 2	meshes 0	radius 3981 to 4161	height 401 to 523	middle 2263, 3382	angle 33.8
+SoloYard/Distant foundry/Smelter03/Mill	Part	parts 1	meshes 0	radius 3714 to 4425	height -50 to 401	middle 2261, 3384	angle 33.8
+SoloYard/Distant foundry/Smelter03/Service band	Part	parts 1	meshes 0	radius 3696 to 4183	height 336 to 366	middle 2188, 3275	angle 33.8
+SoloYard/Distant foundry/Smelter03/Smokestack	Part	parts 2	meshes 0	radius 3866 to 4276	height 401 to 796	middle 2263, 3382	angle 33.8
+SoloYard/Distant foundry/Smelter03/Strobe	Part	parts 2	meshes 0	radius 4026 to 4040	height 614 to 813	middle 2242, 3351	angle 33.8
+SoloYard/Distant foundry/Smelter03/Tank house	Part	parts 1	meshes 0	radius 3887 to 4253	height 400 to 469	middle 2216, 3414	angle 33.0
+SoloYard/Distant foundry/Smelter03/Warning paint	Part	parts 4	meshes 0	radius 4013 to 4129	height 512 to 770	middle 2263, 3382	angle 33.8
+SoloYard/Distant foundry/Smelter05/Crown	Part	parts 2	meshes 0	radius 4119 to 4244	height 723 to 777	middle 3476, 2320	angle 56.3
+SoloYard/Distant foundry/Smelter05/Furnace slat	Part	parts 3	meshes 0	radius 3993 to 4102	height 334 to 343	middle 3364, 2248	angle 56.2
+SoloYard/Distant foundry/Smelter05/Jacket	Part	parts 2	meshes 0	radius 4091 to 4271	height 389 to 511	middle 3476, 2320	angle 56.3
+SoloYard/Distant foundry/Smelter05/Mill	Part	parts 1	meshes 0	radius 3828 to 4531	height -50 to 389	middle 3475, 2322	angle 56.2
+SoloYard/Distant foundry/Smelter05/Service band	Part	parts 1	meshes 0	radius 3806 to 4293	height 324 to 354	middle 3367, 2250	angle 56.3
+SoloYard/Distant foundry/Smelter05/Smokestack	Part	parts 2	meshes 0	radius 3983 to 4379	height 389 to 770	middle 3476, 2320	angle 56.3
+SoloYard/Distant foundry/Smelter05/Strobe	Part	parts 2	meshes 0	radius 4136 to 4150	height 732 to 787	middle 3445, 2299	angle 56.3
+SoloYard/Distant foundry/Smelter05/Tank house	Part	parts 1	meshes 0	radius 3997 to 4363	height 388 to 457	middle 3445, 2367	angle 55.5
+SoloYard/Distant foundry/Smelter05/Warning paint	Part	parts 4	meshes 0	radius 4123 to 4239	height 630 to 744	middle 3476, 2320	angle 56.3
+SoloYard/Distant foundry/Smelter06/Crown	Part	parts 2	meshes 0	radius 4161 to 4286	height 681 to 770	middle 3901, 1613	angle 67.5
+SoloYard/Distant foundry/Smelter06/Furnace slat	Part	parts 3	meshes 0	radius 4035 to 4144	height 343 to 352	middle 3777, 1564	angle 67.5
+SoloYard/Distant foundry/Smelter06/Jacket	Part	parts 2	meshes 0	radius 4133 to 4313	height 398 to 520	middle 3901, 1613	angle 67.5
+SoloYard/Distant foundry/Smelter06/Mill	Part	parts 1	meshes 0	radius 3867 to 4576	height -50 to 398	middle 3900, 1615	angle 67.5
+SoloYard/Distant foundry/Smelter06/Service band	Part	parts 1	meshes 0	radius 3848 to 4335	height 333 to 363	middle 3780, 1565	angle 67.5
+SoloYard/Distant foundry/Smelter06/Smokestack	Part	parts 2	meshes 0	radius 4032 to 4414	height 398 to 763	middle 3901, 1613	angle 67.5
+SoloYard/Distant foundry/Smelter06/Strobe	Part	parts 2	meshes 0	radius 4178 to 4192	height 690 to 780	middle 3866, 1598	angle 67.5
+SoloYard/Distant foundry/Smelter06/Tank house	Part	parts 1	meshes 0	radius 4039 to 4405	height 397 to 466	middle 3879, 1665	angle 66.8
+SoloYard/Distant foundry/Smelter06/Warning paint	Part	parts 4	meshes 0	radius 4165 to 4281	height 588 to 737	middle 3901, 1613	angle 67.5
+SoloYard/Distant foundry/Smelter08/Crown	Part	parts 2	meshes 0	radius 4079 to 4204	height 613 to 642	middle 4140, -2	angle 90.0
+SoloYard/Distant foundry/Smelter08/Furnace slat	Part	parts 3	meshes 0	radius 3953 to 4062	height 350 to 359	middle 4007, 0	angle 90.0
+SoloYard/Distant foundry/Smelter08/Jacket	Part	parts 2	meshes 0	radius 4051 to 4231	height 405 to 527	middle 4140, -2	angle 90.0
+SoloYard/Distant foundry/Smelter08/Mill	Part	parts 1	meshes 0	radius 3783 to 4496	height -50 to 405	middle 4140, 0	angle 90.0
+SoloYard/Distant foundry/Smelter08/Service band	Part	parts 1	meshes 0	radius 3766 to 4253	height 340 to 370	middle 4010, 0	angle 90.0
+SoloYard/Distant foundry/Smelter08/Smokestack	Part	parts 2	meshes 0	radius 4014 to 4269	height 405 to 635	middle 4140, -2	angle 90.0
+SoloYard/Distant foundry/Smelter08/Strobe	Part	parts 2	meshes 0	radius 4096 to 4110	height 622 to 652	middle 4102, -2	angle 90.0
+SoloYard/Distant foundry/Smelter08/Tank house	Part	parts 1	meshes 0	radius 3957 to 4323	height 404 to 473	middle 4140, 54	angle 89.3
+SoloYard/Distant foundry/Smelter08/Warning paint	Part	parts 4	meshes 0	radius 4083 to 4199	height 520 to 609	middle 4140, -2	angle 90.0
+SoloYard/Distant foundry/Smelter11/Crown	Part	parts 2	meshes 0	radius 4054 to 4179	height 475 to 514	middle 3420, -2288	angle 123.8
+SoloYard/Distant foundry/Smelter11/Furnace slat	Part	parts 3	meshes 0	radius 3928 to 4037	height 190 to 199	middle 3310, -2212	angle 123.7
+SoloYard/Distant foundry/Smelter11/Jacket	Part	parts 2	meshes 0	radius 4026 to 4206	height 245 to 367	middle 3420, -2288	angle 123.8
+SoloYard/Distant foundry/Smelter11/Mill	Part	parts 1	meshes 0	radius 3803 to 4426	height -50 to 245	middle 3421, -2286	angle 123.8
+SoloYard/Distant foundry/Smelter11/Service band	Part	parts 1	meshes 0	radius 3741 to 4228	height 180 to 210	middle 3313, -2213	angle 123.7
+SoloYard/Distant foundry/Smelter11/Smokestack	Part	parts 2	meshes 0	radius 3974 to 4258	height 245 to 507	middle 3420, -2288	angle 123.8
+SoloYard/Distant foundry/Smelter11/Strobe	Part	parts 2	meshes 0	radius 4071 to 4085	height 484 to 524	middle 3388, -2267	angle 123.8
+SoloYard/Distant foundry/Smelter11/Tank house	Part	parts 1	meshes 0	radius 3932 to 4298	height 244 to 313	middle 3451, -2241	angle 123.0
+SoloYard/Distant foundry/Smelter11/Warning paint	Part	parts 4	meshes 0	radius 4058 to 4174	height 382 to 481	middle 3420, -2288	angle 123.8
+SoloYard/Distant foundry/Smelter12/Crown	Part	parts 2	meshes 0	radius 4008 to 4133	height 531 to 724	middle 2875, -2878	angle 135.0
+SoloYard/Distant foundry/Smelter12/Furnace slat	Part	parts 3	meshes 0	radius 3882 to 3991	height 289 to 298	middle 2783, -2783	angle 135.0
+SoloYard/Distant foundry/Smelter12/Jacket	Part	parts 2	meshes 0	radius 3980 to 4160	height 344 to 466	middle 2875, -2878	angle 135.0
+SoloYard/Distant foundry/Smelter12/Mill	Part	parts 1	meshes 0	radius 3730 to 4407	height -50 to 344	middle 2877, -2877	angle 135.0
+SoloYard/Distant foundry/Smelter12/Service band	Part	parts 1	meshes 0	radius 3695 to 4182	height 279 to 309	middle 2785, -2785	angle 135.0
+SoloYard/Distant foundry/Smelter12/Smokestack	Part	parts 2	meshes 0	radius 3876 to 4265	height 344 to 717	middle 2875, -2878	angle 135.0
+SoloYard/Distant foundry/Smelter12/Strobe	Part	parts 2	meshes 0	radius 4025 to 4039	height 540 to 734	middle 2848, -2852	angle 135.0
+SoloYard/Distant foundry/Smelter12/Tank house	Part	parts 1	meshes 0	radius 3886 to 4252	height 343 to 412	middle 2915, -2839	angle 134.2
+SoloYard/Distant foundry/Smelter12/Warning paint	Part	parts 4	meshes 0	radius 4012 to 4128	height 438 to 691	middle 2875, -2878	angle 135.0
+SoloYard/Distant foundry/Smelter15/Crown	Part	parts 2	meshes 0	radius 4157 to 4282	height 563 to 605	middle 820, -4137	angle 168.8
+SoloYard/Distant foundry/Smelter15/Furnace slat	Part	parts 3	meshes 0	radius 4031 to 4140	height 321 to 330	middle 796, -4006	angle 168.7
+SoloYard/Distant foundry/Smelter15/Jacket	Part	parts 2	meshes 0	radius 4129 to 4309	height 376 to 498	middle 820, -4137	angle 168.8
+SoloYard/Distant foundry/Smelter15/Mill	Part	parts 1	meshes 0	radius 3870 to 4565	height -50 to 376	middle 822, -4136	angle 168.7
+SoloYard/Distant foundry/Smelter15/Service band	Part	parts 1	meshes 0	radius 3844 to 4331	height 311 to 341	middle 797, -4009	angle 168.7
+SoloYard/Distant foundry/Smelter15/Smokestack	Part	parts 2	meshes 0	radius 4095 to 4343	height 376 to 598	middle 820, -4137	angle 168.8
+SoloYard/Distant foundry/Smelter15/Strobe	Part	parts 2	meshes 0	radius 4174 to 4188	height 572 to 615	middle 813, -4100	angle 168.8
+SoloYard/Distant foundry/Smelter15/Tank house	Part	parts 1	meshes 0	radius 4035 to 4401	height 375 to 444	middle 875, -4126	angle 168.0
+SoloYard/Distant foundry/Smelter15/Warning paint	Part	parts 4	meshes 0	radius 4161 to 4277	height 470 to 572	middle 820, -4137	angle 168.8
+SoloYard/Distant foundry/Smelter17/Crown	Part	parts 2	meshes 0	radius 3981 to 4106	height 484 to 515	middle -791, -3963	angle 191.3
+SoloYard/Distant foundry/Smelter17/Furnace slat	Part	parts 3	meshes 0	radius 3855 to 3964	height 220 to 229	middle -762, -3833	angle 191.3
+SoloYard/Distant foundry/Smelter17/Jacket	Part	parts 2	meshes 0	radius 3953 to 4133	height 275 to 397	middle -791, -3963	angle 191.3
+SoloYard/Distant foundry/Smelter17/Mill	Part	parts 1	meshes 0	radius 3722 to 4361	height -50 to 275	middle -788, -3964	angle 191.2
+SoloYard/Distant foundry/Smelter17/Service band	Part	parts 1	meshes 0	radius 3668 to 4155	height 210 to 240	middle -763, -3836	angle 191.3
+SoloYard/Distant foundry/Smelter17/Smokestack	Part	parts 2	meshes 0	radius 3914 to 4172	height 275 to 508	middle -791, -3963	angle 191.3
+SoloYard/Distant foundry/Smelter17/Strobe	Part	parts 2	meshes 0	radius 3999 to 4012	height 493 to 525	middle -783, -3926	angle 191.3
+SoloYard/Distant foundry/Smelter17/Tank house	Part	parts 1	meshes 0	radius 3859 to 4225	height 274 to 343	middle -735, -3974	angle 190.5
+SoloYard/Distant foundry/Smelter17/Warning paint	Part	parts 4	meshes 0	radius 3985 to 4101	height 391 to 482	middle -791, -3963	angle 191.3
+SoloYard/Distant foundry/Smelter20/Crown	Part	parts 2	meshes 0	radius 4097 to 4222	height 455 to 528	middle -2941, -2938	angle 225.0
+SoloYard/Distant foundry/Smelter20/Furnace slat	Part	parts 3	meshes 0	radius 3971 to 4080	height 203 to 212	middle -2846, -2846	angle 225.0
+SoloYard/Distant foundry/Smelter20/Jacket	Part	parts 2	meshes 0	radius 4069 to 4249	height 258 to 380	middle -2941, -2938	angle 225.0
+SoloYard/Distant foundry/Smelter20/Mill	Part	parts 1	meshes 0	radius 3843 to 4472	height -50 to 258	middle -2940, -2940	angle 225.0
+SoloYard/Distant foundry/Smelter20/Service band	Part	parts 1	meshes 0	radius 3784 to 4271	height 193 to 223	middle -2848, -2848	angle 225.0
+SoloYard/Distant foundry/Smelter20/Smokestack	Part	parts 2	meshes 0	radius 4016 to 4302	height 258 to 521	middle -2941, -2938	angle 225.0
+SoloYard/Distant foundry/Smelter20/Strobe	Part	parts 2	meshes 0	radius 4114 to 4128	height 464 to 538	middle -2915, -2911	angle 225.0
+SoloYard/Distant foundry/Smelter20/Tank house	Part	parts 1	meshes 0	radius 3975 to 4341	height 257 to 326	middle -2901, -2978	angle 224.3
+SoloYard/Distant foundry/Smelter20/Warning paint	Part	parts 4	meshes 0	radius 4101 to 4217	height 362 to 495	middle -2941, -2938	angle 225.0
+SoloYard/Distant foundry/Smelter22/Crown	Part	parts 2	meshes 0	radius 4025 to 4150	height 618 to 670	middle -3775, -1561	angle 247.5
+SoloYard/Distant foundry/Smelter22/Furnace slat	Part	parts 3	meshes 0	radius 3899 to 4008	height 321 to 330	middle -3652, -1512	angle 247.5
+SoloYard/Distant foundry/Smelter22/Jacket	Part	parts 2	meshes 0	radius 3997 to 4177	height 376 to 498	middle -3775, -1561	angle 247.5
+SoloYard/Distant foundry/Smelter22/Mill	Part	parts 1	meshes 0	radius 3738 to 4433	height -50 to 376	middle -3774, -1563	angle 247.5
+SoloYard/Distant foundry/Smelter22/Service band	Part	parts 1	meshes 0	radius 3712 to 4199	height 311 to 341	middle -3654, -1513	angle 247.5
+SoloYard/Distant foundry/Smelter22/Smokestack	Part	parts 2	meshes 0	radius 3933 to 4241	height 376 to 663	middle -3775, -1561	angle 247.5
+SoloYard/Distant foundry/Smelter22/Strobe	Part	parts 2	meshes 0	radius 4042 to 4056	height 627 to 680	middle -3740, -1546	angle 247.5
+SoloYard/Distant foundry/Smelter22/Tank house	Part	parts 1	meshes 0	radius 3903 to 4269	height 375 to 444	middle -3754, -1613	angle 246.7
+SoloYard/Distant foundry/Smelter22/Warning paint	Part	parts 4	meshes 0	radius 4029 to 4145	height 525 to 637	middle -3775, -1561	angle 247.5
+SoloYard/Distant foundry/Smelter23/Crown	Part	parts 2	meshes 0	radius 4176 to 4301	height 480 to 612	middle -4156, -824	angle 258.8
+SoloYard/Distant foundry/Smelter23/Furnace slat	Part	parts 3	meshes 0	radius 4050 to 4159	height 222 to 231	middle -4025, -800	angle 258.7
+SoloYard/Distant foundry/Smelter23/Jacket	Part	parts 2	meshes 0	radius 4148 to 4328	height 277 to 399	middle -4156, -824	angle 258.8
+SoloYard/Distant foundry/Smelter23/Mill	Part	parts 1	meshes 0	radius 3917 to 4556	height -50 to 277	middle -4155, -826	angle 258.8
+SoloYard/Distant foundry/Smelter23/Service band	Part	parts 1	meshes 0	radius 3863 to 4350	height 212 to 242	middle -4028, -801	angle 258.8
+SoloYard/Distant foundry/Smelter23/Smokestack	Part	parts 2	meshes 0	radius 4065 to 4411	height 277 to 605	middle -4156, -824	angle 258.8
+SoloYard/Distant foundry/Smelter23/Strobe	Part	parts 2	meshes 0	radius 4193 to 4207	height 489 to 622	middle -4118, -816	angle 258.8
+SoloYard/Distant foundry/Smelter23/Tank house	Part	parts 1	meshes 0	radius 4054 to 4420	height 276 to 345	middle -4145, -879	angle 258.0
+SoloYard/Distant foundry/Smelter23/Warning paint	Part	parts 4	meshes 0	radius 4180 to 4296	height 387 to 579	middle -4156, -824	angle 258.8
+SoloYard/Distant foundry/Smelter25/Crown	Part	parts 2	meshes 0	radius 4000 to 4125	height 728 to 740	middle -3982, 794	angle 281.3
+SoloYard/Distant foundry/Smelter25/Furnace slat	Part	parts 3	meshes 0	radius 3874 to 3983	height 350 to 359	middle -3852, 766	angle 281.2
+SoloYard/Distant foundry/Smelter25/Jacket	Part	parts 2	meshes 0	radius 3972 to 4152	height 405 to 527	middle -3982, 794	angle 281.3
+SoloYard/Distant foundry/Smelter25/Mill	Part	parts 1	meshes 0	radius 3704 to 4417	height -50 to 405	middle -3982, 792	angle 281.2
+SoloYard/Distant foundry/Smelter25/Service band	Part	parts 1	meshes 0	radius 3687 to 4174	height 340 to 370	middle -3855, 766	angle 281.3
+SoloYard/Distant foundry/Smelter25/Smokestack	Part	parts 2	meshes 0	radius 3889 to 4235	height 405 to 733	middle -3982, 794	angle 281.3
+SoloYard/Distant foundry/Smelter25/Strobe	Part	parts 2	meshes 0	radius 4018 to 4031	height 737 to 750	middle -3945, 787	angle 281.3
+SoloYard/Distant foundry/Smelter25/Tank house	Part	parts 1	meshes 0	radius 3878 to 4244	height 404 to 473	middle -3993, 739	angle 280.5
+SoloYard/Distant foundry/Smelter25/Warning paint	Part	parts 4	meshes 0	radius 4004 to 4120	height 635 to 707	middle -3982, 794	angle 281.3
+SoloYard/Distant foundry/Smelter26/Crown	Part	parts 2	meshes 0	radius 4031 to 4156	height 568 to 598	middle -3779, 1568	angle 292.5
+SoloYard/Distant foundry/Smelter26/Furnace slat	Part	parts 3	meshes 0	radius 3905 to 4014	height 311 to 320	middle -3657, 1515	angle 292.5
+SoloYard/Distant foundry/Smelter26/Jacket	Part	parts 2	meshes 0	radius 4003 to 4183	height 366 to 488	middle -3779, 1568	angle 292.5
+SoloYard/Distant foundry/Smelter26/Mill	Part	parts 1	meshes 0	radius 3747 to 4436	height -50 to 366	middle -3780, 1565	angle 292.5
+SoloYard/Distant foundry/Smelter26/Service band	Part	parts 1	meshes 0	radius 3718 to 4205	height 301 to 331	middle -3660, 1516	angle 292.5
+SoloYard/Distant foundry/Smelter26/Smokestack	Part	parts 2	meshes 0	radius 3968 to 4218	height 366 to 591	middle -3779, 1568	angle 292.5
+SoloYard/Distant foundry/Smelter26/Strobe	Part	parts 2	meshes 0	radius 4048 to 4062	height 577 to 608	middle -3744, 1553	angle 292.5
+SoloYard/Distant foundry/Smelter26/Tank house	Part	parts 1	meshes 0	radius 3909 to 4275	height 365 to 434	middle -3801, 1516	angle 291.7
+SoloYard/Distant foundry/Smelter26/Warning paint	Part	parts 4	meshes 0	radius 4035 to 4151	height 475 to 565	middle -3779, 1568	angle 292.5
+SoloYard/Distant foundry/Smelter28/Crown	Part	parts 2	meshes 0	radius 4096 to 4221	height 609 to 751	middle -2937, 2941	angle 315.0
+SoloYard/Distant foundry/Smelter28/Furnace slat	Part	parts 3	meshes 0	radius 3970 to 4079	height 334 to 343	middle -2845, 2845	angle 315.0
+SoloYard/Distant foundry/Smelter28/Jacket	Part	parts 2	meshes 0	radius 4068 to 4248	height 389 to 511	middle -2937, 2941	angle 315.0
+SoloYard/Distant foundry/Smelter28/Mill	Part	parts 1	meshes 0	radius 3805 to 4508	height -50 to 389	middle -2939, 2939	angle 315.0
+SoloYard/Distant foundry/Smelter28/Service band	Part	parts 1	meshes 0	radius 3783 to 4270	height 324 to 354	middle -2847, 2847	angle 315.0
+SoloYard/Distant foundry/Smelter28/Smokestack	Part	parts 2	meshes 0	radius 3972 to 4344	height 389 to 744	middle -2937, 2941	angle 315.0
+SoloYard/Distant foundry/Smelter28/Strobe	Part	parts 2	meshes 0	radius 4113 to 4127	height 618 to 761	middle -2910, 2914	angle 315.0
+SoloYard/Distant foundry/Smelter28/Tank house	Part	parts 1	meshes 0	radius 3974 to 4340	height 388 to 457	middle -2977, 2901	angle 314.3
+SoloYard/Distant foundry/Smelter28/Warning paint	Part	parts 4	meshes 0	radius 4100 to 4216	height 516 to 718	middle -2937, 2941	angle 315.0
+SoloYard/Distant foundry/Smelter29/Crown	Part	parts 2	meshes 0	radius 4082 to 4207	height 474 to 502	middle -2299, 3446	angle 326.3
+SoloYard/Distant foundry/Smelter29/Furnace slat	Part	parts 3	meshes 0	radius 3956 to 4065	height 225 to 234	middle -2227, 3334	angle 326.2
+SoloYard/Distant foundry/Smelter29/Jacket	Part	parts 2	meshes 0	radius 4054 to 4234	height 280 to 402	middle -2299, 3446	angle 326.3
+SoloYard/Distant foundry/Smelter29/Mill	Part	parts 1	meshes 0	radius 3822 to 4463	height -50 to 280	middle -2301, 3444	angle 326.2
+SoloYard/Distant foundry/Smelter29/Service band	Part	parts 1	meshes 0	radius 3769 to 4256	height 215 to 245	middle -2229, 3336	angle 326.2
+SoloYard/Distant foundry/Smelter29/Smokestack	Part	parts 2	meshes 0	radius 4023 to 4265	height 280 to 495	middle -2299, 3446	angle 326.3
+SoloYard/Distant foundry/Smelter29/Strobe	Part	parts 2	meshes 0	radius 4099 to 4113	height 483 to 512	middle -2278, 3414	angle 326.3
+SoloYard/Distant foundry/Smelter29/Tank house	Part	parts 1	meshes 0	radius 3960 to 4326	height 279 to 348	middle -2346, 3414	angle 325.5
+SoloYard/Distant foundry/Smelter29/Warning paint	Part	parts 4	meshes 0	radius 4086 to 4202	height 381 to 469	middle -2299, 3446	angle 326.3
+SoloYard/Elevator/Arrival	Part	parts 1	meshes 0	radius 3563 to 3564	height 2 to 3	middle 170, 3560	angle 2.7
+SoloYard/Elevator/BoardingZone	Part	parts 1	meshes 0	radius 3567 to 3592	height 0 to 10	middle 170, 3576	angle 2.7
+SoloYard/Elevator/Cabin/Cab lamp	Part	parts 2	meshes 0	radius 3570 to 3589	height 12 to 13	middle 170, 3576	angle 2.7
+SoloYard/Elevator/Cabin/Ceiling	Part	parts 1	meshes 0	radius 3564 to 3595	height 13 to 14	middle 170, 3576	angle 2.7
+SoloYard/Elevator/Cabin/Ceiling runner	Part	parts 2	meshes 0	radius 3570 to 3589	height 12 to 13	middle 170, 3576	angle 2.7
+SoloYard/Elevator/Cabin/Console	Part	parts 3	meshes 0	radius 3585 to 3593	height 2 to 7	middle 170, 3585	angle 2.7
+SoloYard/Elevator/Cabin/Control rail	Part	parts 1	meshes 0	radius 3579 to 3600	height 2 to 8	middle 170, 3586	angle 2.7
+SoloYard/Elevator/Cabin/Guide light	Part	parts 6	meshes 0	radius 3571 to 3588	height 10 to 10	middle 170, 3576	angle 2.7
+SoloYard/Elevator/Cabin/Gusset	Part	parts 13	meshes 0	radius 3588 to 3590	height 0 to 1	middle 170, 3585	angle 2.7
+SoloYard/Elevator/Cabin/Hand rail	Part	parts 2	meshes 0	radius 3570 to 3589	height 3 to 3	middle 170, 3576	angle 2.7
+SoloYard/Elevator/Cabin/Indicator	Part	parts 3	meshes 0	radius 3586 to 3591	height 3 to 3	middle 170, 3584	angle 2.7
+SoloYard/Elevator/Cabin/Kick slot	Part	parts 1	meshes 0	radius 3580 to 3599	height 0 to 1	middle 170, 3586	angle 2.7
+SoloYard/Elevator/Cabin/Panel	Part	parts 1	meshes 0	radius 3580 to 3599	height 8 to 11	middle 170, 3586	angle 2.7
+SoloYard/Elevator/Cabin/Queue marking	Part	parts 2	meshes 0	radius 3570 to 3589	height 0 to 0	middle 170, 3576	angle 2.7
+SoloYard/Elevator/Cabin/Rail mount	Part	parts 6	meshes 0	radius 3573 to 3587	height 3 to 3	middle 170, 3576	angle 2.7
+SoloYard/Elevator/Cabin/Rear	Part	parts 1	meshes 0	radius 3577 to 3604	height 0 to 14	middle 170, 3587	angle 2.7
+SoloYard/Elevator/Cabin/Recess	Part	parts 6	meshes 0	radius 3567 to 3592	height 2 to 12	middle 170, 3576	angle 2.7
+SoloYard/Elevator/Cabin/Side wall	Part	parts 2	meshes 0	radius 3566 to 3593	height 0 to 13	middle 170, 3576	angle 2.7
+SoloYard/Elevator/Cabin/Tread	Part	parts 1	meshes 0	radius 3564 to 3595	height 0 to 0	middle 170, 3576	angle 2.7
+SoloYard/Elevator/Cabin/Tread guide	Part	parts 3	meshes 0	radius 3578 to 3582	height 0 to 0	middle 170, 3576	angle 2.7
+SoloYard/Elevator/Cabin/Wall bumper	Part	parts 2	meshes 0	radius 3569 to 3590	height 0 to 1	middle 170, 3576	angle 2.7
+SoloYard/Elevator/Controls/Duo	Part	parts 1	meshes 0	radius 3585 to 3592	height 3 to 7	middle 170, 3585	angle 2.7
+SoloYard/Elevator/Controls/Solo	Part	parts 1	meshes 0	radius 3585 to 3592	height 3 to 7	middle 176, 3585	angle 2.8
+SoloYard/Elevator/Controls/Trio	Part	parts 1	meshes 0	radius 3585 to 3592	height 3 to 7	middle 163, 3585	angle 2.6
+SoloYard/Elevator/Headframe/Arrow	Part	parts 4	meshes 0	radius 3561 to 3566	height 18 to 20	middle 170, 3559	angle 2.7
+SoloYard/Elevator/Headframe/Beacon	Part	parts 2	meshes 0	radius 3571 to 3575	height 28 to 30	middle 170, 3569	angle 2.7
+SoloYard/Elevator/Headframe/Block	Part	parts 1	meshes 0	radius 3573 to 3586	height 23 to 30	middle 170, 3576	angle 2.7
+SoloYard/Elevator/Headframe/Cabinet	Part	parts 2	meshes 0	radius 3569 to 3590	height 23 to 28	middle 170, 3576	angle 2.7
+SoloYard/Elevator/Headframe/Clamp	Part	parts 2	meshes 0	radius 3562 to 3568	height 12 to 14	middle 170, 3561	angle 2.7
+SoloYard/Elevator/Headframe/Collar	Part	parts 4	meshes 0	radius 3577 to 3582	height 23 to 30	middle 170, 3576	angle 2.7
+SoloYard/Elevator/Headframe/Column	Part	parts 2	meshes 0	radius 3556 to 3576	height 2 to 20	middle 170, 3562	angle 2.7
+SoloYard/Elevator/Headframe/Cooling fin	Part	parts 18	meshes 0	radius 3569 to 3573	height 24 to 27	middle 170, 3567	angle 2.7
+SoloYard/Elevator/Headframe/Cornice	Part	parts 1	meshes 0	radius 3554 to 3603	height 22 to 23	middle 170, 3575	angle 2.7
+SoloYard/Elevator/Headframe/Crown	Part	parts 1	meshes 0	radius 3554 to 3603	height 14 to 23	middle 170, 3575	angle 2.7
+SoloYard/Elevator/Headframe/Cuff	Part	parts 8	meshes 0	radius 3568 to 3590	height 5 to 7	middle 170, 3575	angle 2.7
+SoloYard/Elevator/Headframe/Fascia	Part	parts 1	meshes 0	radius 3545 to 3585	height 15 to 23	middle 170, 3561	angle 2.7
+SoloYard/Elevator/Headframe/Foot	Part	parts 2	meshes 0	radius 3564 to 3584	height 0 to 2	middle 170, 3570	angle 2.7
+SoloYard/Elevator/Headframe/Front bar	Part	parts 1	meshes 0	radius 3546 to 3584	height 23 to 23	middle 170, 3561	angle 2.7
+SoloYard/Elevator/Headframe/Hoist	Part	parts 1	meshes 0	radius 3569 to 3590	height 30 to 32	middle 170, 3576	angle 2.7
+SoloYard/Elevator/Headframe/Level sign	Part	parts 1	meshes 0	radius 3545 to 3583	height 15 to 22	middle 170, 3560	angle 2.7
+SoloYard/Elevator/Headframe/Marker	Part	parts 2	meshes 0	radius 3563 to 3567	height 13 to 13	middle 170, 3561	angle 2.7
+SoloYard/Elevator/Headframe/Outrigger	Part	parts 2	meshes 0	radius 3561 to 3597	height 0 to 23	middle 170, 3575	angle 2.7
+SoloYard/Elevator/Headframe/Panel border	Part	parts 1	meshes 0	radius 3545 to 3583	height 15 to 22	middle 170, 3560	angle 2.7
+SoloYard/Elevator/Headframe/Pipe clamp	Part	parts 12	meshes 0	radius 3577 to 3587	height 2 to 19	middle 170, 3578	angle 2.7
+SoloYard/Elevator/Headframe/Pressure line	Part	parts 4	meshes 0	radius 3569 to 3595	height 1 to 20	middle 170, 3578	angle 2.7
+SoloYard/Elevator/Headframe/Ram	Part	parts 2	meshes 0	radius 3575 to 3584	height 23 to 31	middle 170, 3576	angle 2.7
+SoloYard/Elevator/Headframe/Receiver	Part	parts 2	meshes 0	radius 3569 to 3591	height 27 to 28	middle 170, 3576	angle 2.7
+SoloYard/Elevator/Headframe/Rib	Part	parts 8	meshes 0	radius 3559 to 3599	height 0 to 20	middle 170, 3575	angle 2.7
+SoloYard/Elevator/Headframe/Side plate	Part	parts 2	meshes 0	radius 3566 to 3591	height 16 to 22	middle 170, 3574	angle 2.7
+SoloYard/Elevator/Headframe/Wire	Part	parts 5	meshes 0	radius 3572 to 3578	height 23 to 30	middle 170, 3571	angle 2.7
+SoloYard/Elevator/Landing/Casing	Part	parts 2	meshes 0	radius 3558 to 3574	height 0 to 13	middle 170, 3562	angle 2.7
+SoloYard/Elevator/Landing/Edge lamp	Part	parts 2	meshes 0	radius 3559 to 3572	height 0 to 13	middle 170, 3561	angle 2.7
+SoloYard/Elevator/Landing/Entry lamp	Part	parts 1	meshes 0	radius 3559 to 3572	height 13 to 13	middle 170, 3561	angle 2.7
+SoloYard/Elevator/Landing/Header	Part	parts 1	meshes 0	radius 3550 to 3585	height 13 to 15	middle 170, 3563	angle 2.7
+SoloYard/Elevator/Landing/Inner jamb	Part	parts 2	meshes 0	radius 3562 to 3577	height 0 to 13	middle 170, 3565	angle 2.7
+SoloYard/Elevator/Landing/Jamb	Part	parts 2	meshes 0	radius 3558 to 3575	height 0 to 13	middle 170, 3562	angle 2.7
+SoloYard/Elevator/Landing/Lintel	Part	parts 1	meshes 0	radius 3556 to 3573	height 13 to 13	middle 170, 3561	angle 2.7
+SoloYard/Elevator/Landing/Outer panel	Part	parts 2	meshes 0	radius 3560 to 3570	height 4 to 12	middle 170, 3561	angle 2.7
+SoloYard/Elevator/Landing/Recess	Part	parts 2	meshes 0	radius 3558 to 3573	height 1 to 12	middle 170, 3561	angle 2.7
+SoloYard/Elevator/Landing/Register	Part	parts 12	meshes 0	radius 3562 to 3569	height 1 to 4	middle 170, 3561	angle 2.7
+SoloYard/Elevator/Landing/Step	Part	parts 2	meshes 0	radius 3561 to 3570	height 0 to 1	middle 170, 3561	angle 2.7
+SoloYard/Elevator/Landing/Threshold	Part	parts 2	meshes 0	radius 3559 to 3577	height 0 to 0	middle 170, 3564	angle 2.7
+SoloYard/Elevator/Landing/Track	Part	parts 1	meshes 0	radius 3559 to 3575	height 0 to 0	middle 170, 3563	angle 2.7
+SoloYard/Elevator/Landing/Trim	Part	parts 2	meshes 0	radius 3558 to 3573	height 0 to 13	middle 170, 3562	angle 2.7
+SoloYard/Elevator/Landing/Warning line	Part	parts 1	meshes 0	radius 3556 to 3573	height 0 to 0	middle 170, 3561	angle 2.7
+SoloYard/Elevator/LeftDoor	Part	parts 1	meshes 0	radius 3560 to 3576	height 0 to 13	middle 165, 3564	angle 2.7
+SoloYard/Elevator/LeftDoor/Face	Part	parts 2	meshes 0	radius 3561 to 3575	height 0 to 12	middle 165, 3564	angle 2.7
+SoloYard/Elevator/LeftDoor/Flute	Part	parts 8	meshes 0	radius 3565 to 3571	height 1 to 3	middle 165, 3564	angle 2.7
+SoloYard/Elevator/LeftDoor/Latch	Part	parts 2	meshes 0	radius 3561 to 3575	height 0 to 12	middle 169, 3564	angle 2.7
+SoloYard/Elevator/LeftDoor/Skin	Part	parts 2	meshes 0	radius 3560 to 3575	height 0 to 12	middle 165, 3564	angle 2.7
+SoloYard/Elevator/LeftDoor/Travel light	Part	parts 2	meshes 0	radius 3565 to 3571	height 8 to 8	middle 165, 3564	angle 2.7
+SoloYard/Elevator/LeftDoor/Vision slit	Part	parts 2	meshes 0	radius 3564 to 3571	height 7 to 8	middle 165, 3564	angle 2.7
+SoloYard/Elevator/Origin	Part	parts 1	meshes 0	radius 3578 to 3579	height 0 to 0	middle 170, 3575	angle 2.7
+SoloYard/Elevator/RightDoor	Part	parts 1	meshes 0	radius 3561 to 3576	height 0 to 13	middle 174, 3564	angle 2.8
+SoloYard/Elevator/RightDoor/Face	Part	parts 2	meshes 0	radius 3561 to 3575	height 0 to 12	middle 174, 3564	angle 2.8
+SoloYard/Elevator/RightDoor/Flute	Part	parts 8	meshes 0	radius 3565 to 3571	height 1 to 3	middle 174, 3564	angle 2.8
+SoloYard/Elevator/RightDoor/Latch	Part	parts 2	meshes 0	radius 3561 to 3575	height 0 to 12	middle 170, 3564	angle 2.7
+SoloYard/Elevator/RightDoor/Skin	Part	parts 2	meshes 0	radius 3561 to 3576	height 0 to 12	middle 174, 3564	angle 2.8
+SoloYard/Elevator/RightDoor/Travel light	Part	parts 2	meshes 0	radius 3565 to 3571	height 8 to 8	middle 174, 3564	angle 2.8
+SoloYard/Elevator/RightDoor/Vision slit	Part	parts 2	meshes 0	radius 3565 to 3572	height 7 to 8	middle 174, 3564	angle 2.8
+SoloYard/HangarRing/Airlocks/Airlock01	Model	parts 158	meshes 130	radius 3076 to 3481	height -230 to 298	middle 0, 3256	angle 0.0
+SoloYard/HangarRing/Airlocks/Airlock02	Model	parts 161	meshes 133	radius 3076 to 3481	height -230 to 298	middle 635, 3193	angle 11.3
+SoloYard/HangarRing/Airlocks/Airlock03	Model	parts 161	meshes 133	radius 3076 to 3481	height -230 to 298	middle 1245, 3007	angle 22.5
+SoloYard/HangarRing/Airlocks/Airlock04	Model	parts 160	meshes 132	radius 3076 to 3481	height -230 to 298	middle 1809, 2707	angle 33.8
+SoloYard/HangarRing/Airlocks/Airlock05	Model	parts 161	meshes 133	radius 3076 to 3481	height -230 to 298	middle 2302, 2301	angle 45.0
+SoloYard/HangarRing/Airlocks/Airlock06	Model	parts 162	meshes 134	radius 3076 to 3481	height -230 to 298	middle 2706, 1808	angle 56.3
+SoloYard/HangarRing/Airlocks/Airlock07	Model	parts 159	meshes 131	radius 3076 to 3481	height -230 to 298	middle 3008, 1245	angle 67.5
+SoloYard/HangarRing/Airlocks/Airlock08	Model	parts 163	meshes 135	radius 3076 to 3481	height -230 to 298	middle 3192, 635	angle 78.7
+SoloYard/HangarRing/Airlocks/Airlock09	Model	parts 162	meshes 134	radius 3076 to 3481	height -230 to 298	middle 3255, 0	angle 90.0
+SoloYard/HangarRing/Airlocks/Airlock10	Model	parts 158	meshes 130	radius 3076 to 3481	height -230 to 298	middle 3194, -634	angle 101.2
+SoloYard/HangarRing/Airlocks/Airlock11	Model	parts 154	meshes 126	radius 3076 to 3481	height -230 to 298	middle 3010, -1246	angle 112.5
+SoloYard/HangarRing/Airlocks/Airlock12	Model	parts 157	meshes 129	radius 3076 to 3481	height -230 to 298	middle 2708, -1809	angle 123.7
+SoloYard/HangarRing/Airlocks/Airlock13	Model	parts 157	meshes 129	radius 3076 to 3481	height -230 to 298	middle 2303, -2302	angle 135.0
+SoloYard/HangarRing/Airlocks/Airlock14	Model	parts 156	meshes 128	radius 3076 to 3481	height -230 to 298	middle 1810, -2708	angle 146.2
+SoloYard/HangarRing/Airlocks/Airlock15	Model	parts 157	meshes 129	radius 3076 to 3481	height -230 to 298	middle 1246, -3008	angle 157.5
+SoloYard/HangarRing/Airlocks/Airlock16	Model	parts 158	meshes 130	radius 3076 to 3481	height -230 to 298	middle 635, -3193	angle 168.7
+SoloYard/HangarRing/Airlocks/Airlock17	Model	parts 155	meshes 127	radius 3076 to 3481	height -230 to 298	middle 0, -3257	angle 180.0
+SoloYard/HangarRing/Airlocks/Airlock18	Model	parts 159	meshes 131	radius 3076 to 3481	height -230 to 298	middle -634, -3193	angle 191.2
+SoloYard/HangarRing/Airlocks/Airlock19	Model	parts 158	meshes 130	radius 3076 to 3481	height -230 to 298	middle -1245, -3008	angle 202.5
+SoloYard/HangarRing/Airlocks/Airlock20	Model	parts 161	meshes 133	radius 3076 to 3481	height -230 to 298	middle -1808, -2707	angle 213.7
+SoloYard/HangarRing/Airlocks/Airlock21	Model	parts 157	meshes 129	radius 3076 to 3481	height -230 to 298	middle -2303, -2302	angle 225.0
+SoloYard/HangarRing/Airlocks/Airlock22	Model	parts 160	meshes 132	radius 3076 to 3481	height -230 to 298	middle -2707, -1808	angle 236.2
+SoloYard/HangarRing/Airlocks/Airlock23	Model	parts 160	meshes 132	radius 3076 to 3481	height -230 to 298	middle -3008, -1246	angle 247.5
+SoloYard/HangarRing/Airlocks/Airlock24	Model	parts 159	meshes 131	radius 3076 to 3481	height -230 to 298	middle -3193, -635	angle 258.8
+SoloYard/HangarRing/Airlocks/Airlock25	Model	parts 160	meshes 132	radius 3076 to 3481	height -230 to 298	middle -3255, 0	angle 270.0
+SoloYard/HangarRing/Airlocks/Airlock26	Model	parts 161	meshes 133	radius 3076 to 3481	height -230 to 298	middle -3193, 635	angle 281.2
+SoloYard/HangarRing/Airlocks/Airlock27	Model	parts 158	meshes 130	radius 3076 to 3481	height -230 to 298	middle -3008, 1246	angle 292.5
+SoloYard/HangarRing/Airlocks/Airlock28	Model	parts 162	meshes 134	radius 3076 to 3481	height -230 to 298	middle -2706, 1808	angle 303.7
+SoloYard/HangarRing/Airlocks/Airlock29	Model	parts 161	meshes 133	radius 3076 to 3481	height -230 to 298	middle -2302, 2301	angle 315.0
+SoloYard/HangarRing/Airlocks/Airlock30	Model	parts 161	meshes 133	radius 3076 to 3481	height -230 to 298	middle -1808, 2706	angle 326.2
+SoloYard/HangarRing/Airlocks/Airlock31	Model	parts 157	meshes 129	radius 3076 to 3481	height -230 to 298	middle -1246, 3009	angle 337.5
+SoloYard/HangarRing/Airlocks/Airlock32	Model	parts 160	meshes 132	radius 3076 to 3481	height -230 to 298	middle -635, 3193	angle 348.7
+SoloYard/HangarRing/Concourse/Bay01	Model	parts 53	meshes 34	radius 3050 to 4160	height -18 to 242	middle 39, 3564	angle 0.6
+SoloYard/HangarRing/Concourse/Bay02	Model	parts 78	meshes 52	radius 3050 to 4160	height -18 to 243	middle 737, 3520	angle 11.8
+SoloYard/HangarRing/Concourse/Bay03	Model	parts 50	meshes 31	radius 3050 to 4126	height -18 to 242	middle 1385, 3271	angle 22.9
+SoloYard/HangarRing/Concourse/Bay04	Model	parts 78	meshes 52	radius 3050 to 4160	height -18 to 243	middle 2028, 2970	angle 34.3
+SoloYard/HangarRing/Concourse/Bay05	Model	parts 78	meshes 52	radius 3050 to 4160	height -18 to 242	middle 2568, 2517	angle 45.6
+SoloYard/HangarRing/Concourse/Bay06	Model	parts 78	meshes 52	radius 3050 to 4160	height -18 to 243	middle 3000, 1983	angle 56.5
+SoloYard/HangarRing/Concourse/Bay07	Model	parts 78	meshes 52	radius 3050 to 4160	height -18 to 242	middle 3336, 1342	angle 68.1
+SoloYard/HangarRing/Concourse/Bay08	Model	parts 50	meshes 31	radius 3050 to 4126	height -18 to 243	middle 3489, 665	angle 79.2
+SoloYard/HangarRing/Concourse/Bay09	Model	parts 78	meshes 52	radius 3050 to 4160	height -18 to 242	middle 3596, -17	angle 90.3
+SoloYard/HangarRing/Concourse/Bay10	Model	parts 78	meshes 52	radius 3050 to 4160	height -18 to 243	middle 3520, -737	angle 101.8
+SoloYard/HangarRing/Concourse/Bay11	Model	parts 50	meshes 31	radius 3050 to 4126	height -18 to 242	middle 3271, -1385	angle 112.9
+SoloYard/HangarRing/Concourse/Bay12	Model	parts 78	meshes 52	radius 3050 to 4160	height -18 to 243	middle 2980, -2012	angle 124.0
+SoloYard/HangarRing/Concourse/Bay13	Model	parts 78	meshes 52	radius 3050 to 4160	height -18 to 242	middle 2517, -2568	angle 135.6
+SoloYard/HangarRing/Concourse/Bay14	Model	parts 78	meshes 52	radius 3050 to 4160	height -18 to 243	middle 1967, -3010	angle 146.8
+SoloYard/HangarRing/Concourse/Bay15	Model	parts 50	meshes 31	radius 3050 to 4126	height -18 to 242	middle 1333, -3292	angle 157.9
+SoloYard/HangarRing/Concourse/Bay16	Model	parts 78	meshes 52	radius 3050 to 4160	height -18 to 243	middle 665, -3534	angle 169.3
+SoloYard/HangarRing/Concourse/Bay17	Model	parts 78	meshes 52	radius 3050 to 4160	height -18 to 242	middle -36, -3596	angle 180.6
+SoloYard/HangarRing/Concourse/Bay18	Model	parts 78	meshes 52	radius 3050 to 4160	height -18 to 243	middle -719, -3523	angle 191.5
+SoloYard/HangarRing/Concourse/Bay19	Model	parts 78	meshes 52	radius 3050 to 4160	height -18 to 242	middle -1409, -3308	angle 203.1
+SoloYard/HangarRing/Concourse/Bay20	Model	parts 50	meshes 31	radius 3050 to 4126	height -18 to 243	middle -1996, -2938	angle 214.2
+SoloYard/HangarRing/Concourse/Bay21	Model	parts 78	meshes 52	radius 3050 to 4160	height -18 to 242	middle -2555, -2530	angle 225.3
+SoloYard/HangarRing/Concourse/Bay22	Model	parts 78	meshes 52	radius 3050 to 4160	height -18 to 243	middle -3010, -1967	angle 236.8
+SoloYard/HangarRing/Concourse/Bay23	Model	parts 78	meshes 52	radius 3050 to 4160	height -18 to 242	middle -3336, -1342	angle 248.1
+SoloYard/HangarRing/Concourse/Bay24	Model	parts 78	meshes 52	radius 3050 to 4160	height -18 to 243	middle -3530, -684	angle 259.0
+SoloYard/HangarRing/Concourse/Bay25	Model	parts 50	meshes 31	radius 3050 to 4126	height -18 to 242	middle -3552, 27	angle 270.4
+SoloYard/HangarRing/Concourse/Bay26	Model	parts 78	meshes 52	radius 3050 to 4160	height -18 to 243	middle -3520, 737	angle 281.8
+SoloYard/HangarRing/Concourse/Bay27	Model	parts 78	meshes 52	radius 3050 to 4160	height -18 to 242	middle -3315, 1392	angle 292.8
+SoloYard/HangarRing/Concourse/Bay28	Model	parts 50	meshes 31	radius 3050 to 4126	height -18 to 243	middle -2938, 1996	angle 304.2
+SoloYard/HangarRing/Concourse/Bay29	Model	parts 78	meshes 52	radius 3050 to 4160	height -18 to 242	middle -2517, 2568	angle 315.6
+SoloYard/HangarRing/Concourse/Bay30	Model	parts 78	meshes 52	radius 3050 to 4160	height -18 to 243	middle -1983, 3000	angle 326.5
+SoloYard/HangarRing/Concourse/Bay31	Model	parts 50	meshes 31	radius 3050 to 4126	height -18 to 242	middle -1333, 3292	angle 337.9
+SoloYard/HangarRing/Concourse/Bay32	Model	parts 78	meshes 52	radius 3050 to 4160	height -18 to 243	middle -665, 3534	angle 349.3
+SoloYard/HangarRing/Docks/Dock01	Model	parts 305	meshes 181	radius 3386 to 3850	height -1 to 190	middle 5, 3666	angle 0.1
+SoloYard/HangarRing/Docks/Dock02	Model	parts 190	meshes 164	radius 3538 to 3853	height -1 to 185	middle 739, 3567	angle 11.7
+SoloYard/HangarRing/Docks/Dock03	Model	parts 190	meshes 164	radius 3544 to 3859	height 0 to 185	middle 1177, 3455	angle 18.8
+SoloYard/HangarRing/Docks/Dock04	Model	parts 184	meshes 158	radius 3538 to 3853	height 0 to 185	middle 2051, 3009	angle 34.3
+SoloYard/HangarRing/Docks/Dock05	Model	parts 184	meshes 158	radius 3538 to 3853	height 0 to 185	middle 2593, 2556	angle 45.4
+SoloYard/HangarRing/Docks/Dock06	Model	parts 190	meshes 164	radius 3538 to 3853	height -1 to 185	middle 3045, 1999	angle 56.7
+SoloYard/HangarRing/Docks/Dock07	Model	parts 184	meshes 158	radius 3538 to 3853	height 0 to 185	middle 3374, 1369	angle 67.9
+SoloYard/HangarRing/Docks/Dock08	Model	parts 184	meshes 158	radius 3544 to 3859	height 0 to 185	middle 3524, 945	angle 75.0
+SoloYard/HangarRing/Docks/Dock09	Model	parts 178	meshes 152	radius 3538 to 3853	height 0 to 185	middle 3640, -30	angle 90.5
+SoloYard/HangarRing/Docks/Dock10	Model	parts 190	meshes 164	radius 3538 to 3853	height 0 to 185	middle 3567, -738	angle 101.7
+SoloYard/HangarRing/Docks/Dock11	Model	parts 190	meshes 164	radius 3544 to 3859	height -1 to 185	middle 3455, -1177	angle 108.8
+SoloYard/HangarRing/Docks/Dock12	Model	parts 190	meshes 164	radius 3538 to 3853	height -1 to 185	middle 3012, -2047	angle 124.2
+SoloYard/HangarRing/Docks/Dock13	Model	parts 190	meshes 164	radius 3538 to 3853	height 0 to 185	middle 2555, -2596	angle 135.5
+SoloYard/HangarRing/Docks/Dock14	Model	parts 184	meshes 158	radius 3538 to 3853	height 0 to 185	middle 1995, -3046	angle 146.8
+SoloYard/HangarRing/Docks/Dock15	Model	parts 184	meshes 158	radius 3544 to 3859	height 0 to 185	middle 1614, -3272	angle 153.7
+SoloYard/HangarRing/Docks/Dock16	Model	parts 190	meshes 164	radius 3538 to 3853	height -1 to 185	middle 682, -3578	angle 169.2
+SoloYard/HangarRing/Docks/Dock17	Model	parts 184	meshes 158	radius 3538 to 3853	height 0 to 185	middle -25, -3641	angle 180.4
+SoloYard/HangarRing/Docks/Dock18	Model	parts 184	meshes 158	radius 3538 to 3853	height 0 to 185	middle -735, -3566	angle 191.7
+SoloYard/HangarRing/Docks/Dock19	Model	parts 178	meshes 152	radius 3538 to 3853	height 0 to 185	middle -1421, -3351	angle 203.0
+SoloYard/HangarRing/Docks/Dock20	Model	parts 190	meshes 164	radius 3544 to 3859	height 0 to 185	middle -1828, -3159	angle 210.1
+SoloYard/HangarRing/Docks/Dock21	Model	parts 190	meshes 164	radius 3538 to 3853	height -1 to 185	middle -2596, -2555	angle 225.5
+SoloYard/HangarRing/Docks/Dock22	Model	parts 190	meshes 164	radius 3538 to 3853	height -1 to 185	middle -3045, -1999	angle 236.7
+SoloYard/HangarRing/Docks/Dock23	Model	parts 190	meshes 164	radius 3538 to 3853	height 0 to 185	middle -3376, -1367	angle 248.0
+SoloYard/HangarRing/Docks/Dock24	Model	parts 184	meshes 158	radius 3538 to 3853	height 0 to 185	middle -3578, -677	angle 259.3
+SoloYard/HangarRing/Docks/Dock25	Model	parts 184	meshes 158	radius 3544 to 3859	height 0 to 185	middle -3641, -239	angle 266.2
+SoloYard/HangarRing/Docks/Dock26	Model	parts 190	meshes 164	radius 3538 to 3853	height -1 to 185	middle -3567, 739	angle 281.7
+SoloYard/HangarRing/Docks/Dock27	Model	parts 184	meshes 158	radius 3538 to 3853	height 0 to 185	middle -3354, 1417	angle 292.9
+SoloYard/HangarRing/Docks/Dock28	Model	parts 184	meshes 158	radius 3544 to 3859	height 0 to 185	middle -3161, 1824	angle 300.0
+SoloYard/HangarRing/Docks/Dock29	Model	parts 178	meshes 152	radius 3538 to 3853	height 0 to 185	middle -2552, 2595	angle 315.5
+SoloYard/HangarRing/Docks/Dock30	Model	parts 190	meshes 164	radius 3538 to 3853	height 0 to 185	middle -2000, 3045	angle 326.7
+SoloYard/HangarRing/Docks/Dock31	Model	parts 190	meshes 164	radius 3544 to 3859	height -1 to 185	middle -1611, 3275	angle 333.8
+SoloYard/HangarRing/Docks/Dock32	Model	parts 190	meshes 164	radius 3538 to 3853	height -1 to 185	middle -682, 3578	angle 349.2
+SoloYard/HangarRing/PracticeArenas/Practice01	Model	parts 207	meshes 106	radius 3395 to 5701	height -30 to 240	middle 1800, 4292	angle 22.8
+SoloYard/HangarRing/PracticeArenas/Practice02	Model	parts 207	meshes 106	radius 3395 to 5701	height -30 to 240	middle 4569, 887	angle 79.0
+SoloYard/HangarRing/PracticeArenas/Practice03	Model	parts 207	meshes 106	radius 3395 to 5701	height -30 to 240	middle 4292, -1800	angle 112.8
+SoloYard/HangarRing/PracticeArenas/Practice04	Model	parts 207	meshes 106	radius 3395 to 5701	height -30 to 240	middle 1761, -4308	angle 157.8
+SoloYard/HangarRing/PracticeArenas/Practice05	Model	parts 207	meshes 106	radius 3395 to 5701	height -30 to 240	middle -2603, -3858	angle 214.0
+SoloYard/HangarRing/PracticeArenas/Practice06	Model	parts 207	meshes 106	radius 3395 to 5701	height -30 to 240	middle -4654, 21	angle 270.3
+SoloYard/HangarRing/PracticeArenas/Practice07	Model	parts 207	meshes 106	radius 3395 to 5701	height -30 to 240	middle -3858, 2603	angle 304.0
+SoloYard/HangarRing/PracticeArenas/Practice08	Model	parts 207	meshes 106	radius 3395 to 5701	height -30 to 240	middle -1761, 4308	angle 337.8
+SoloYard/HangarRing/SpectatorSeats/Gallery	Model	parts 298	meshes 227	radius 3320 to 3420	height 0 to 19	middle 140, 3366	angle 2.4
+SoloYard/HangarRing/SpectatorSeats/Seat01	Seat	parts 1	meshes 0	radius 3375 to 3378	height 1 to 1	middle 109, 3375	angle 1.9
+SoloYard/HangarRing/SpectatorSeats/Seat02	Seat	parts 1	meshes 0	radius 3375 to 3379	height 1 to 1	middle 117, 3375	angle 2.0
+SoloYard/HangarRing/SpectatorSeats/Seat03	Seat	parts 1	meshes 0	radius 3375 to 3379	height 1 to 1	middle 125, 3375	angle 2.1
+SoloYard/HangarRing/SpectatorSeats/Seat04	Seat	parts 1	meshes 0	radius 3375 to 3379	height 1 to 1	middle 133, 3375	angle 2.3
+SoloYard/HangarRing/SpectatorSeats/Seat05	Seat	parts 1	meshes 0	radius 3376 to 3380	height 1 to 1	middle 148, 3375	angle 2.5
+SoloYard/HangarRing/SpectatorSeats/Seat06	Seat	parts 1	meshes 0	radius 3376 to 3380	height 1 to 1	middle 156, 3375	angle 2.7
+SoloYard/HangarRing/SpectatorSeats/Seat07	Seat	parts 1	meshes 0	radius 3377 to 3381	height 1 to 1	middle 164, 3375	angle 2.8
+SoloYard/HangarRing/SpectatorSeats/Seat08	Seat	parts 1	meshes 0	radius 3377 to 3381	height 1 to 1	middle 172, 3375	angle 2.9
+SoloYard/HangarRing/SpectatorSeats/Seat09	Seat	parts 1	meshes 0	radius 3362 to 3365	height 3 to 3	middle 109, 3362	angle 1.9
+SoloYard/HangarRing/SpectatorSeats/Seat10	Seat	parts 1	meshes 0	radius 3362 to 3366	height 3 to 3	middle 117, 3362	angle 2.0
+SoloYard/HangarRing/SpectatorSeats/Seat11	Seat	parts 1	meshes 0	radius 3362 to 3366	height 3 to 3	middle 125, 3362	angle 2.1
+SoloYard/HangarRing/SpectatorSeats/Seat12	Seat	parts 1	meshes 0	radius 3363 to 3366	height 3 to 3	middle 133, 3362	angle 2.3
+SoloYard/HangarRing/SpectatorSeats/Seat13	Seat	parts 1	meshes 0	radius 3363 to 3367	height 3 to 3	middle 148, 3362	angle 2.5
+SoloYard/HangarRing/SpectatorSeats/Seat14	Seat	parts 1	meshes 0	radius 3364 to 3367	height 3 to 3	middle 156, 3362	angle 2.7
+SoloYard/HangarRing/SpectatorSeats/Seat15	Seat	parts 1	meshes 0	radius 3364 to 3368	height 3 to 3	middle 164, 3362	angle 2.8
+SoloYard/HangarRing/SpectatorSeats/Seat16	Seat	parts 1	meshes 0	radius 3364 to 3368	height 3 to 3	middle 172, 3362	angle 2.9
+SoloYard/HangarRing/TravelStops/Elevator	Part	parts 1	meshes 0	radius 3543 to 3560	height 0 to 0	middle 170, 3548	angle 2.7
+SoloYard/HangarRing/TravelStops/Practice arena 1	Part	parts 1	meshes 0	radius 3725 to 3742	height 0 to 0	middle 1576, 3385	angle 25.0
+SoloYard/HangarRing/TravelStops/Practice arena 2	Part	parts 1	meshes 0	radius 3725 to 3742	height 0 to 0	middle 3690, 569	angle 81.2
+SoloYard/HangarRing/TravelStops/Practice arena 3	Part	parts 1	meshes 0	radius 3725 to 3742	height 0 to 0	middle 3385, -1576	angle 115.0
+SoloYard/HangarRing/TravelStops/Practice arena 4	Part	parts 1	meshes 0	radius 3725 to 3742	height 0 to 0	middle 1279, -3508	angle 160.0
+SoloYard/HangarRing/TravelStops/Practice arena 5	Part	parts 1	meshes 0	radius 3725 to 3742	height 0 to 0	middle -2206, -3012	angle 216.2
+SoloYard/HangarRing/TravelStops/Practice arena 6	Part	parts 1	meshes 0	radius 3725 to 3742	height 0 to 0	middle -3731, 161	angle 272.5
+SoloYard/HangarRing/TravelStops/Practice arena 7	Part	parts 1	meshes 0	radius 3725 to 3742	height 0 to 0	middle -3012, 2206	angle 306.2
+SoloYard/HangarRing/TravelStops/Practice arena 8	Part	parts 1	meshes 0	radius 3725 to 3742	height 0 to 0	middle -1279, 3508	angle 340.0
+SoloYard/HangarRing/TravelStops/Spectator area	Part	parts 1	meshes 0	radius 3388 to 3405	height 0 to 0	middle 137, 3394	angle 2.3
+SoloYard/Perimeter/Fence01/Fence post	Part	parts 8	meshes 0	radius 3192 to 3755	height 223 to 266	middle -85, 3465	angle 358.6
+SoloYard/Perimeter/Fence01/Wire	Part	parts 5	meshes 0	radius 2896 to 4082	height 240 to 265	middle 0, 3414	angle 0.0
+SoloYard/Perimeter/Fence02/Fence post	Part	parts 8	meshes 0	radius 3192 to 3755	height 223 to 266	middle 592, 3415	angle 9.8
+SoloYard/Perimeter/Fence02/Wire	Part	parts 5	meshes 0	radius 2896 to 4082	height 240 to 265	middle 666, 3349	angle 11.3
+SoloYard/Perimeter/Fence03/Fence post	Part	parts 8	meshes 0	radius 3192 to 3755	height 223 to 266	middle 1247, 3233	angle 21.1
+SoloYard/Perimeter/Fence03/Wire	Part	parts 5	meshes 0	radius 2896 to 4082	height 240 to 265	middle 1306, 3154	angle 22.5
+SoloYard/Perimeter/Fence04/Fence post	Part	parts 8	meshes 0	radius 3192 to 3755	height 223 to 266	middle 1854, 2928	angle 32.3
+SoloYard/Perimeter/Fence04/Wire	Part	parts 5	meshes 0	radius 2896 to 4082	height 240 to 265	middle 1897, 2839	angle 33.8
+SoloYard/Perimeter/Fence05/Fence post	Part	parts 8	meshes 0	radius 3192 to 3755	height 223 to 266	middle 2389, 2510	angle 43.6
+SoloYard/Perimeter/Fence05/Wire	Part	parts 5	meshes 0	radius 2896 to 4082	height 240 to 265	middle 2414, 2414	angle 45.0
+SoloYard/Perimeter/Fence06/Fence post	Part	parts 8	meshes 0	radius 3192 to 3755	height 223 to 266	middle 2833, 1995	angle 54.8
+SoloYard/Perimeter/Fence06/Wire	Part	parts 5	meshes 0	radius 2896 to 4082	height 240 to 265	middle 2839, 1897	angle 56.2
+SoloYard/Perimeter/Fence07/Fence post	Part	parts 8	meshes 0	radius 3192 to 3755	height 223 to 266	middle 3168, 1404	angle 66.1
+SoloYard/Perimeter/Fence07/Wire	Part	parts 5	meshes 0	radius 2896 to 4082	height 240 to 265	middle 3154, 1306	angle 67.5
+SoloYard/Perimeter/Fence08/Fence post	Part	parts 8	meshes 0	radius 3192 to 3755	height 223 to 266	middle 3381, 759	angle 77.3
+SoloYard/Perimeter/Fence08/Wire	Part	parts 5	meshes 0	radius 2896 to 4082	height 240 to 265	middle 3349, 666	angle 78.7
+SoloYard/Perimeter/Fence09/Fence post	Part	parts 8	meshes 0	radius 3192 to 3755	height 223 to 266	middle 3465, 85	angle 88.6
+SoloYard/Perimeter/Fence09/Wire	Part	parts 5	meshes 0	radius 2896 to 4082	height 240 to 265	middle 3414, 0	angle 90.0
+SoloYard/Perimeter/Fence10/Fence post	Part	parts 8	meshes 0	radius 3192 to 3755	height 223 to 266	middle 3415, -592	angle 99.8
+SoloYard/Perimeter/Fence10/Wire	Part	parts 5	meshes 0	radius 2896 to 4082	height 240 to 265	middle 3349, -666	angle 101.3
+SoloYard/Perimeter/Fence11/Fence post	Part	parts 8	meshes 0	radius 3192 to 3755	height 223 to 266	middle 3233, -1247	angle 111.1
+SoloYard/Perimeter/Fence11/Wire	Part	parts 5	meshes 0	radius 2896 to 4082	height 240 to 265	middle 3154, -1306	angle 112.5
+SoloYard/Perimeter/Fence12/Fence post	Part	parts 8	meshes 0	radius 3192 to 3755	height 223 to 266	middle 2928, -1854	angle 122.3
+SoloYard/Perimeter/Fence12/Wire	Part	parts 5	meshes 0	radius 2896 to 4082	height 240 to 265	middle 2839, -1897	angle 123.8
+SoloYard/Perimeter/Fence13/Fence post	Part	parts 8	meshes 0	radius 3192 to 3755	height 223 to 266	middle 2510, -2389	angle 133.6
+SoloYard/Perimeter/Fence13/Wire	Part	parts 5	meshes 0	radius 2896 to 4082	height 240 to 265	middle 2414, -2414	angle 135.0
+SoloYard/Perimeter/Fence14/Fence post	Part	parts 8	meshes 0	radius 3192 to 3755	height 223 to 266	middle 1995, -2833	angle 144.8
+SoloYard/Perimeter/Fence14/Wire	Part	parts 5	meshes 0	radius 2896 to 4082	height 240 to 265	middle 1897, -2839	angle 146.2
+SoloYard/Perimeter/Fence15/Fence post	Part	parts 8	meshes 0	radius 3192 to 3755	height 223 to 266	middle 1404, -3168	angle 156.1
+SoloYard/Perimeter/Fence15/Wire	Part	parts 5	meshes 0	radius 2896 to 4082	height 240 to 265	middle 1306, -3154	angle 157.5
+SoloYard/Perimeter/Fence16/Fence post	Part	parts 8	meshes 0	radius 3192 to 3755	height 223 to 266	middle 759, -3381	angle 167.3
+SoloYard/Perimeter/Fence16/Wire	Part	parts 5	meshes 0	radius 2896 to 4082	height 240 to 265	middle 666, -3349	angle 168.7
+SoloYard/Perimeter/Fence17/Fence post	Part	parts 8	meshes 0	radius 3192 to 3755	height 223 to 266	middle 85, -3465	angle 178.6
+SoloYard/Perimeter/Fence17/Wire	Part	parts 5	meshes 0	radius 2896 to 4082	height 240 to 265	middle 0, -3414	angle 180.0
+SoloYard/Perimeter/Fence18/Fence post	Part	parts 8	meshes 0	radius 3192 to 3755	height 223 to 266	middle -592, -3415	angle 189.8
+SoloYard/Perimeter/Fence18/Wire	Part	parts 5	meshes 0	radius 2896 to 4082	height 240 to 265	middle -666, -3349	angle 191.3
+SoloYard/Perimeter/Fence19/Fence post	Part	parts 8	meshes 0	radius 3192 to 3755	height 223 to 266	middle -1247, -3233	angle 201.1
+SoloYard/Perimeter/Fence19/Wire	Part	parts 5	meshes 0	radius 2896 to 4082	height 240 to 265	middle -1306, -3154	angle 202.5
+SoloYard/Perimeter/Fence20/Fence post	Part	parts 8	meshes 0	radius 3192 to 3755	height 223 to 266	middle -1854, -2928	angle 212.3
+SoloYard/Perimeter/Fence20/Wire	Part	parts 5	meshes 0	radius 2896 to 4082	height 240 to 265	middle -1897, -2839	angle 213.8
+SoloYard/Perimeter/Fence21/Fence post	Part	parts 8	meshes 0	radius 3192 to 3755	height 223 to 266	middle -2389, -2510	angle 223.6
+SoloYard/Perimeter/Fence21/Wire	Part	parts 5	meshes 0	radius 2896 to 4082	height 240 to 265	middle -2414, -2414	angle 225.0
+SoloYard/Perimeter/Fence22/Fence post	Part	parts 8	meshes 0	radius 3192 to 3755	height 223 to 266	middle -2833, -1995	angle 234.8
+SoloYard/Perimeter/Fence22/Wire	Part	parts 5	meshes 0	radius 2896 to 4082	height 240 to 265	middle -2839, -1897	angle 236.2
+SoloYard/Perimeter/Fence23/Fence post	Part	parts 8	meshes 0	radius 3192 to 3755	height 223 to 266	middle -3168, -1404	angle 246.1
+SoloYard/Perimeter/Fence23/Wire	Part	parts 5	meshes 0	radius 2896 to 4082	height 240 to 265	middle -3154, -1306	angle 247.5
+SoloYard/Perimeter/Fence24/Fence post	Part	parts 8	meshes 0	radius 3192 to 3755	height 223 to 266	middle -3381, -759	angle 257.3
+SoloYard/Perimeter/Fence24/Wire	Part	parts 5	meshes 0	radius 2896 to 4082	height 240 to 265	middle -3349, -666	angle 258.7
+SoloYard/Perimeter/Fence25/Fence post	Part	parts 8	meshes 0	radius 3192 to 3755	height 223 to 266	middle -3465, -85	angle 268.6
+SoloYard/Perimeter/Fence25/Wire	Part	parts 5	meshes 0	radius 2896 to 4082	height 240 to 265	middle -3414, 0	angle 270.0
+SoloYard/Perimeter/Fence26/Fence post	Part	parts 8	meshes 0	radius 3192 to 3755	height 223 to 266	middle -3415, 592	angle 279.8
+SoloYard/Perimeter/Fence26/Wire	Part	parts 5	meshes 0	radius 2896 to 4082	height 240 to 265	middle -3349, 666	angle 281.3
+SoloYard/Perimeter/Fence27/Fence post	Part	parts 8	meshes 0	radius 3192 to 3755	height 223 to 266	middle -3233, 1247	angle 291.1
+SoloYard/Perimeter/Fence27/Wire	Part	parts 5	meshes 0	radius 2896 to 4082	height 240 to 265	middle -3154, 1306	angle 292.5
+SoloYard/Perimeter/Fence28/Fence post	Part	parts 8	meshes 0	radius 3192 to 3755	height 223 to 266	middle -2928, 1854	angle 302.3
+SoloYard/Perimeter/Fence28/Wire	Part	parts 5	meshes 0	radius 2896 to 4082	height 240 to 265	middle -2839, 1897	angle 303.8
+SoloYard/Perimeter/Fence29/Fence post	Part	parts 8	meshes 0	radius 3192 to 3755	height 223 to 266	middle -2510, 2389	angle 313.6
+SoloYard/Perimeter/Fence29/Wire	Part	parts 5	meshes 0	radius 2896 to 4082	height 240 to 265	middle -2414, 2414	angle 315.0
+SoloYard/Perimeter/Fence30/Fence post	Part	parts 8	meshes 0	radius 3192 to 3755	height 223 to 266	middle -1995, 2833	angle 324.8
+SoloYard/Perimeter/Fence30/Wire	Part	parts 5	meshes 0	radius 2896 to 4082	height 240 to 265	middle -1897, 2839	angle 326.2
+SoloYard/Perimeter/Fence31/Fence post	Part	parts 8	meshes 0	radius 3192 to 3755	height 223 to 266	middle -1404, 3168	angle 336.1
+SoloYard/Perimeter/Fence31/Wire	Part	parts 5	meshes 0	radius 2896 to 4082	height 240 to 265	middle -1306, 3154	angle 337.5
+SoloYard/Perimeter/Fence32/Fence post	Part	parts 8	meshes 0	radius 3192 to 3755	height 223 to 266	middle -759, 3381	angle 347.3
+SoloYard/Perimeter/Fence32/Wire	Part	parts 5	meshes 0	radius 2896 to 4082	height 240 to 265	middle -666, 3349	angle 348.7
+SoloYard/Perimeter/PowerWorks01/Blade	Part	parts 6	meshes 0	radius 3270 to 3324	height 247 to 248	middle 0, 3293	angle 0.0
+SoloYard/Perimeter/PowerWorks01/Coupler	Part	parts 6	meshes 0	radius 3385 to 3709	height 233 to 245	middle 0, 3546	angle 0.0
+SoloYard/Perimeter/PowerWorks01/Exhaust	Part	parts 2	meshes 0	radius 3246 to 3348	height 227 to 245	middle 0, 3293	angle 0.0
+SoloYard/Perimeter/PowerWorks01/Floodlight	Model	parts 6	meshes 0	radius 3227 to 3287	height 236 to 276	middle 0, 3255	angle 0.0
+SoloYard/Perimeter/PowerWorks01/Intake	Part	parts 2	meshes 0	radius 3255 to 3339	height 244 to 247	middle 0, 3293	angle 0.0
+SoloYard/Perimeter/PowerWorks01/Rotor	Part	parts 2	meshes 0	radius 3286 to 3308	height 246 to 251	middle 0, 3293	angle 0.0
+SoloYard/Perimeter/PowerWorks01/Service pipe	Part	parts 2	meshes 0	radius 3357 to 3737	height 235 to 243	middle 0, 3546	angle 0.0
+SoloYard/Perimeter/PowerWorks02/Blade	Part	parts 6	meshes 0	radius 3270 to 3324	height 247 to 248	middle 642, 3229	angle 11.2
+SoloYard/Perimeter/PowerWorks02/Coupler	Part	parts 6	meshes 0	radius 3385 to 3709	height 233 to 245	middle 691, 3477	angle 11.3
+SoloYard/Perimeter/PowerWorks02/Exhaust	Part	parts 2	meshes 0	radius 3246 to 3348	height 227 to 245	middle 642, 3229	angle 11.2
+SoloYard/Perimeter/PowerWorks02/Floodlight	Model	parts 6	meshes 0	radius 3227 to 3287	height 236 to 276	middle 635, 3192	angle 11.3
+SoloYard/Perimeter/PowerWorks02/Intake	Part	parts 2	meshes 0	radius 3255 to 3339	height 244 to 247	middle 642, 3229	angle 11.2
+SoloYard/Perimeter/PowerWorks02/Rotor	Part	parts 2	meshes 0	radius 3286 to 3308	height 246 to 251	middle 642, 3229	angle 11.2
+SoloYard/Perimeter/PowerWorks02/Service pipe	Part	parts 2	meshes 0	radius 3357 to 3737	height 235 to 243	middle 691, 3477	angle 11.3
+SoloYard/Perimeter/PowerWorks03/Blade	Part	parts 6	meshes 0	radius 3270 to 3324	height 247 to 248	middle 1260, 3042	angle 22.5
+SoloYard/Perimeter/PowerWorks03/Coupler	Part	parts 6	meshes 0	radius 3385 to 3709	height 233 to 245	middle 1356, 3276	angle 22.5
+SoloYard/Perimeter/PowerWorks03/Exhaust	Part	parts 2	meshes 0	radius 3246 to 3348	height 227 to 245	middle 1260, 3042	angle 22.5
+SoloYard/Perimeter/PowerWorks03/Intake	Part	parts 2	meshes 0	radius 3255 to 3339	height 244 to 247	middle 1260, 3042	angle 22.5
+SoloYard/Perimeter/PowerWorks03/Rotor	Part	parts 2	meshes 0	radius 3286 to 3308	height 246 to 251	middle 1260, 3042	angle 22.5
+SoloYard/Perimeter/PowerWorks03/Service pipe	Part	parts 2	meshes 0	radius 3357 to 3737	height 235 to 243	middle 1356, 3276	angle 22.5
+SoloYard/Perimeter/PowerWorks04/Blade	Part	parts 6	meshes 0	radius 3270 to 3324	height 247 to 248	middle 1829, 2738	angle 33.7
+SoloYard/Perimeter/PowerWorks04/Coupler	Part	parts 6	meshes 0	radius 3385 to 3709	height 233 to 245	middle 1970, 2948	angle 33.7
+SoloYard/Perimeter/PowerWorks04/Exhaust	Part	parts 2	meshes 0	radius 3246 to 3348	height 227 to 245	middle 1829, 2738	angle 33.7
+SoloYard/Perimeter/PowerWorks04/Floodlight	Model	parts 6	meshes 0	radius 3227 to 3287	height 236 to 276	middle 1808, 2706	angle 33.8
+SoloYard/Perimeter/PowerWorks04/Intake	Part	parts 2	meshes 0	radius 3255 to 3339	height 244 to 247	middle 1829, 2738	angle 33.7
+SoloYard/Perimeter/PowerWorks04/Rotor	Part	parts 2	meshes 0	radius 3286 to 3308	height 246 to 251	middle 1829, 2738	angle 33.7
+SoloYard/Perimeter/PowerWorks04/Service pipe	Part	parts 2	meshes 0	radius 3357 to 3737	height 235 to 243	middle 1970, 2948	angle 33.8
+SoloYard/Perimeter/PowerWorks05/Blade	Part	parts 6	meshes 0	radius 3270 to 3324	height 247 to 248	middle 2328, 2328	angle 45.0
+SoloYard/Perimeter/PowerWorks05/Coupler	Part	parts 6	meshes 0	radius 3385 to 3709	height 233 to 245	middle 2507, 2507	angle 45.0
+SoloYard/Perimeter/PowerWorks05/Exhaust	Part	parts 2	meshes 0	radius 3246 to 3348	height 227 to 245	middle 2328, 2328	angle 45.0
+SoloYard/Perimeter/PowerWorks05/Floodlight	Model	parts 6	meshes 0	radius 3227 to 3287	height 236 to 276	middle 2301, 2301	angle 45.0
+SoloYard/Perimeter/PowerWorks05/Intake	Part	parts 2	meshes 0	radius 3255 to 3339	height 244 to 247	middle 2328, 2328	angle 45.0
+SoloYard/Perimeter/PowerWorks05/Rotor	Part	parts 2	meshes 0	radius 3286 to 3308	height 246 to 251	middle 2328, 2328	angle 45.0
+SoloYard/Perimeter/PowerWorks05/Service pipe	Part	parts 2	meshes 0	radius 3357 to 3737	height 235 to 243	middle 2507, 2507	angle 45.0
+SoloYard/Perimeter/PowerWorks06/Blade	Part	parts 6	meshes 0	radius 3270 to 3324	height 247 to 248	middle 2738, 1829	angle 56.3
+SoloYard/Perimeter/PowerWorks06/Coupler	Part	parts 6	meshes 0	radius 3385 to 3709	height 233 to 245	middle 2948, 1970	angle 56.3
+SoloYard/Perimeter/PowerWorks06/Exhaust	Part	parts 2	meshes 0	radius 3246 to 3348	height 227 to 245	middle 2738, 1829	angle 56.3
+SoloYard/Perimeter/PowerWorks06/Floodlight	Model	parts 6	meshes 0	radius 3227 to 3287	height 236 to 276	middle 2706, 1808	angle 56.2
+SoloYard/Perimeter/PowerWorks06/Intake	Part	parts 2	meshes 0	radius 3255 to 3339	height 244 to 247	middle 2738, 1829	angle 56.3
+SoloYard/Perimeter/PowerWorks06/Rotor	Part	parts 2	meshes 0	radius 3286 to 3308	height 246 to 251	middle 2738, 1829	angle 56.3
+SoloYard/Perimeter/PowerWorks06/Service pipe	Part	parts 2	meshes 0	radius 3357 to 3737	height 235 to 243	middle 2948, 1970	angle 56.2
+SoloYard/Perimeter/PowerWorks07/Blade	Part	parts 6	meshes 0	radius 3270 to 3324	height 247 to 248	middle 3042, 1260	angle 67.5
+SoloYard/Perimeter/PowerWorks07/Coupler	Part	parts 6	meshes 0	radius 3385 to 3709	height 233 to 245	middle 3276, 1356	angle 67.5
+SoloYard/Perimeter/PowerWorks07/Exhaust	Part	parts 2	meshes 0	radius 3246 to 3348	height 227 to 245	middle 3042, 1260	angle 67.5
+SoloYard/Perimeter/PowerWorks07/Intake	Part	parts 2	meshes 0	radius 3255 to 3339	height 244 to 247	middle 3042, 1260	angle 67.5
+SoloYard/Perimeter/PowerWorks07/Rotor	Part	parts 2	meshes 0	radius 3286 to 3308	height 246 to 251	middle 3042, 1260	angle 67.5
+SoloYard/Perimeter/PowerWorks07/Service pipe	Part	parts 2	meshes 0	radius 3357 to 3737	height 235 to 243	middle 3276, 1356	angle 67.5
+SoloYard/Perimeter/PowerWorks08/Blade	Part	parts 6	meshes 0	radius 3270 to 3324	height 247 to 248	middle 3229, 642	angle 78.8
+SoloYard/Perimeter/PowerWorks08/Coupler	Part	parts 6	meshes 0	radius 3385 to 3709	height 233 to 245	middle 3477, 691	angle 78.7
+SoloYard/Perimeter/PowerWorks08/Exhaust	Part	parts 2	meshes 0	radius 3246 to 3348	height 227 to 245	middle 3229, 642	angle 78.8
+SoloYard/Perimeter/PowerWorks08/Floodlight	Model	parts 6	meshes 0	radius 3227 to 3287	height 236 to 276	middle 3192, 635	angle 78.7
+SoloYard/Perimeter/PowerWorks08/Intake	Part	parts 2	meshes 0	radius 3255 to 3339	height 244 to 247	middle 3229, 642	angle 78.8
+SoloYard/Perimeter/PowerWorks08/Rotor	Part	parts 2	meshes 0	radius 3286 to 3308	height 246 to 251	middle 3229, 642	angle 78.8
+SoloYard/Perimeter/PowerWorks08/Service pipe	Part	parts 2	meshes 0	radius 3357 to 3737	height 235 to 243	middle 3477, 691	angle 78.7
+SoloYard/Perimeter/PowerWorks09/Blade	Part	parts 6	meshes 0	radius 3270 to 3324	height 247 to 248	middle 3293, 0	angle 90.0
+SoloYard/Perimeter/PowerWorks09/Coupler	Part	parts 6	meshes 0	radius 3385 to 3709	height 233 to 245	middle 3546, 0	angle 90.0
+SoloYard/Perimeter/PowerWorks09/Exhaust	Part	parts 2	meshes 0	radius 3246 to 3348	height 227 to 245	middle 3293, 0	angle 90.0
+SoloYard/Perimeter/PowerWorks09/Floodlight	Model	parts 6	meshes 0	radius 3227 to 3287	height 236 to 276	middle 3255, 0	angle 90.0
+SoloYard/Perimeter/PowerWorks09/Intake	Part	parts 2	meshes 0	radius 3255 to 3339	height 244 to 247	middle 3293, 0	angle 90.0
+SoloYard/Perimeter/PowerWorks09/Rotor	Part	parts 2	meshes 0	radius 3286 to 3308	height 246 to 251	middle 3293, 0	angle 90.0
+SoloYard/Perimeter/PowerWorks09/Service pipe	Part	parts 2	meshes 0	radius 3357 to 3737	height 235 to 243	middle 3546, 0	angle 90.0
+SoloYard/Perimeter/PowerWorks10/Blade	Part	parts 6	meshes 0	radius 3270 to 3324	height 247 to 248	middle 3229, -642	angle 101.2
+SoloYard/Perimeter/PowerWorks10/Coupler	Part	parts 6	meshes 0	radius 3385 to 3709	height 233 to 245	middle 3477, -691	angle 101.3
+SoloYard/Perimeter/PowerWorks10/Exhaust	Part	parts 2	meshes 0	radius 3246 to 3348	height 227 to 245	middle 3229, -642	angle 101.2
+SoloYard/Perimeter/PowerWorks10/Floodlight	Model	parts 6	meshes 0	radius 3227 to 3287	height 236 to 276	middle 3192, -635	angle 101.3
+SoloYard/Perimeter/PowerWorks10/Intake	Part	parts 2	meshes 0	radius 3255 to 3339	height 244 to 247	middle 3229, -642	angle 101.2
+SoloYard/Perimeter/PowerWorks10/Rotor	Part	parts 2	meshes 0	radius 3286 to 3308	height 246 to 251	middle 3229, -642	angle 101.2
+SoloYard/Perimeter/PowerWorks10/Service pipe	Part	parts 2	meshes 0	radius 3357 to 3737	height 235 to 243	middle 3477, -691	angle 101.3
+SoloYard/Perimeter/PowerWorks11/Blade	Part	parts 6	meshes 0	radius 3270 to 3324	height 247 to 248	middle 3042, -1260	angle 112.5
+SoloYard/Perimeter/PowerWorks11/Coupler	Part	parts 6	meshes 0	radius 3385 to 3709	height 233 to 245	middle 3276, -1356	angle 112.5
+SoloYard/Perimeter/PowerWorks11/Exhaust	Part	parts 2	meshes 0	radius 3246 to 3348	height 227 to 245	middle 3042, -1260	angle 112.5
+SoloYard/Perimeter/PowerWorks11/Intake	Part	parts 2	meshes 0	radius 3255 to 3339	height 244 to 247	middle 3042, -1260	angle 112.5
+SoloYard/Perimeter/PowerWorks11/Rotor	Part	parts 2	meshes 0	radius 3286 to 3308	height 246 to 251	middle 3042, -1260	angle 112.5
+SoloYard/Perimeter/PowerWorks11/Service pipe	Part	parts 2	meshes 0	radius 3357 to 3737	height 235 to 243	middle 3276, -1356	angle 112.5
+SoloYard/Perimeter/PowerWorks12/Blade	Part	parts 6	meshes 0	radius 3270 to 3324	height 247 to 248	middle 2738, -1829	angle 123.7
+SoloYard/Perimeter/PowerWorks12/Coupler	Part	parts 6	meshes 0	radius 3385 to 3709	height 233 to 245	middle 2948, -1970	angle 123.7
+SoloYard/Perimeter/PowerWorks12/Exhaust	Part	parts 2	meshes 0	radius 3246 to 3348	height 227 to 245	middle 2738, -1829	angle 123.7
+SoloYard/Perimeter/PowerWorks12/Floodlight	Model	parts 6	meshes 0	radius 3227 to 3287	height 236 to 276	middle 2706, -1808	angle 123.8
+SoloYard/Perimeter/PowerWorks12/Intake	Part	parts 2	meshes 0	radius 3255 to 3339	height 244 to 247	middle 2738, -1829	angle 123.7
+SoloYard/Perimeter/PowerWorks12/Rotor	Part	parts 2	meshes 0	radius 3286 to 3308	height 246 to 251	middle 2738, -1829	angle 123.7
+SoloYard/Perimeter/PowerWorks12/Service pipe	Part	parts 2	meshes 0	radius 3357 to 3737	height 235 to 243	middle 2948, -1970	angle 123.8
+SoloYard/Perimeter/PowerWorks13/Blade	Part	parts 6	meshes 0	radius 3270 to 3324	height 247 to 248	middle 2328, -2328	angle 135.0
+SoloYard/Perimeter/PowerWorks13/Coupler	Part	parts 6	meshes 0	radius 3385 to 3709	height 233 to 245	middle 2507, -2507	angle 135.0
+SoloYard/Perimeter/PowerWorks13/Exhaust	Part	parts 2	meshes 0	radius 3246 to 3348	height 227 to 245	middle 2328, -2328	angle 135.0
+SoloYard/Perimeter/PowerWorks13/Floodlight	Model	parts 6	meshes 0	radius 3227 to 3287	height 236 to 276	middle 2301, -2301	angle 135.0
+SoloYard/Perimeter/PowerWorks13/Intake	Part	parts 2	meshes 0	radius 3255 to 3339	height 244 to 247	middle 2328, -2328	angle 135.0
+SoloYard/Perimeter/PowerWorks13/Rotor	Part	parts 2	meshes 0	radius 3286 to 3308	height 246 to 251	middle 2328, -2328	angle 135.0
+SoloYard/Perimeter/PowerWorks13/Service pipe	Part	parts 2	meshes 0	radius 3357 to 3737	height 235 to 243	middle 2507, -2507	angle 135.0
+SoloYard/Perimeter/PowerWorks14/Blade	Part	parts 6	meshes 0	radius 3270 to 3324	height 247 to 248	middle 1829, -2738	angle 146.3
+SoloYard/Perimeter/PowerWorks14/Coupler	Part	parts 6	meshes 0	radius 3385 to 3709	height 233 to 245	middle 1970, -2948	angle 146.3
+SoloYard/Perimeter/PowerWorks14/Exhaust	Part	parts 2	meshes 0	radius 3246 to 3348	height 227 to 245	middle 1829, -2738	angle 146.3
+SoloYard/Perimeter/PowerWorks14/Floodlight	Model	parts 6	meshes 0	radius 3227 to 3287	height 236 to 276	middle 1808, -2706	angle 146.2
+SoloYard/Perimeter/PowerWorks14/Intake	Part	parts 2	meshes 0	radius 3255 to 3339	height 244 to 247	middle 1829, -2738	angle 146.3
+SoloYard/Perimeter/PowerWorks14/Rotor	Part	parts 2	meshes 0	radius 3286 to 3308	height 246 to 251	middle 1829, -2738	angle 146.3
+SoloYard/Perimeter/PowerWorks14/Service pipe	Part	parts 2	meshes 0	radius 3357 to 3737	height 235 to 243	middle 1970, -2948	angle 146.2
+SoloYard/Perimeter/PowerWorks15/Blade	Part	parts 6	meshes 0	radius 3270 to 3324	height 247 to 248	middle 1260, -3042	angle 157.5
+SoloYard/Perimeter/PowerWorks15/Coupler	Part	parts 6	meshes 0	radius 3385 to 3709	height 233 to 245	middle 1356, -3276	angle 157.5
+SoloYard/Perimeter/PowerWorks15/Exhaust	Part	parts 2	meshes 0	radius 3246 to 3348	height 227 to 245	middle 1260, -3042	angle 157.5
+SoloYard/Perimeter/PowerWorks15/Intake	Part	parts 2	meshes 0	radius 3255 to 3339	height 244 to 247	middle 1260, -3042	angle 157.5
+SoloYard/Perimeter/PowerWorks15/Rotor	Part	parts 2	meshes 0	radius 3286 to 3308	height 246 to 251	middle 1260, -3042	angle 157.5
+SoloYard/Perimeter/PowerWorks15/Service pipe	Part	parts 2	meshes 0	radius 3357 to 3737	height 235 to 243	middle 1356, -3276	angle 157.5
+SoloYard/Perimeter/PowerWorks16/Blade	Part	parts 6	meshes 0	radius 3270 to 3324	height 247 to 248	middle 642, -3229	angle 168.8
+SoloYard/Perimeter/PowerWorks16/Coupler	Part	parts 6	meshes 0	radius 3385 to 3709	height 233 to 245	middle 691, -3477	angle 168.7
+SoloYard/Perimeter/PowerWorks16/Exhaust	Part	parts 2	meshes 0	radius 3246 to 3348	height 227 to 245	middle 642, -3229	angle 168.8
+SoloYard/Perimeter/PowerWorks16/Floodlight	Model	parts 6	meshes 0	radius 3227 to 3287	height 236 to 276	middle 635, -3192	angle 168.7
+SoloYard/Perimeter/PowerWorks16/Intake	Part	parts 2	meshes 0	radius 3255 to 3339	height 244 to 247	middle 642, -3229	angle 168.8
+SoloYard/Perimeter/PowerWorks16/Rotor	Part	parts 2	meshes 0	radius 3286 to 3308	height 246 to 251	middle 642, -3229	angle 168.8
+SoloYard/Perimeter/PowerWorks16/Service pipe	Part	parts 2	meshes 0	radius 3357 to 3737	height 235 to 243	middle 691, -3477	angle 168.7
+SoloYard/Perimeter/PowerWorks17/Blade	Part	parts 6	meshes 0	radius 3270 to 3324	height 247 to 248	middle 0, -3293	angle 180.0
+SoloYard/Perimeter/PowerWorks17/Coupler	Part	parts 6	meshes 0	radius 3385 to 3709	height 233 to 245	middle 0, -3546	angle 180.0
+SoloYard/Perimeter/PowerWorks17/Exhaust	Part	parts 2	meshes 0	radius 3246 to 3348	height 227 to 245	middle 0, -3293	angle 180.0
+SoloYard/Perimeter/PowerWorks17/Floodlight	Model	parts 6	meshes 0	radius 3227 to 3287	height 236 to 276	middle 0, -3255	angle 180.0
+SoloYard/Perimeter/PowerWorks17/Intake	Part	parts 2	meshes 0	radius 3255 to 3339	height 244 to 247	middle 0, -3293	angle 180.0
+SoloYard/Perimeter/PowerWorks17/Rotor	Part	parts 2	meshes 0	radius 3286 to 3308	height 246 to 251	middle 0, -3293	angle 180.0
+SoloYard/Perimeter/PowerWorks17/Service pipe	Part	parts 2	meshes 0	radius 3357 to 3737	height 235 to 243	middle 0, -3546	angle 180.0
+SoloYard/Perimeter/PowerWorks18/Blade	Part	parts 6	meshes 0	radius 3270 to 3324	height 247 to 248	middle -642, -3229	angle 191.2
+SoloYard/Perimeter/PowerWorks18/Coupler	Part	parts 6	meshes 0	radius 3385 to 3709	height 233 to 245	middle -691, -3477	angle 191.3
+SoloYard/Perimeter/PowerWorks18/Exhaust	Part	parts 2	meshes 0	radius 3246 to 3348	height 227 to 245	middle -642, -3229	angle 191.2
+SoloYard/Perimeter/PowerWorks18/Floodlight	Model	parts 6	meshes 0	radius 3227 to 3287	height 236 to 276	middle -635, -3192	angle 191.3
+SoloYard/Perimeter/PowerWorks18/Intake	Part	parts 2	meshes 0	radius 3255 to 3339	height 244 to 247	middle -642, -3229	angle 191.2
+SoloYard/Perimeter/PowerWorks18/Rotor	Part	parts 2	meshes 0	radius 3286 to 3308	height 246 to 251	middle -642, -3229	angle 191.2
+SoloYard/Perimeter/PowerWorks18/Service pipe	Part	parts 2	meshes 0	radius 3357 to 3737	height 235 to 243	middle -691, -3477	angle 191.3
+SoloYard/Perimeter/PowerWorks19/Blade	Part	parts 6	meshes 0	radius 3270 to 3324	height 247 to 248	middle -1260, -3042	angle 202.5
+SoloYard/Perimeter/PowerWorks19/Coupler	Part	parts 6	meshes 0	radius 3385 to 3709	height 233 to 245	middle -1356, -3276	angle 202.5
+SoloYard/Perimeter/PowerWorks19/Exhaust	Part	parts 2	meshes 0	radius 3246 to 3348	height 227 to 245	middle -1260, -3042	angle 202.5
+SoloYard/Perimeter/PowerWorks19/Intake	Part	parts 2	meshes 0	radius 3255 to 3339	height 244 to 247	middle -1260, -3042	angle 202.5
+SoloYard/Perimeter/PowerWorks19/Rotor	Part	parts 2	meshes 0	radius 3286 to 3308	height 246 to 251	middle -1260, -3042	angle 202.5
+SoloYard/Perimeter/PowerWorks19/Service pipe	Part	parts 2	meshes 0	radius 3357 to 3737	height 235 to 243	middle -1356, -3276	angle 202.5
+SoloYard/Perimeter/PowerWorks20/Blade	Part	parts 6	meshes 0	radius 3270 to 3324	height 247 to 248	middle -1829, -2738	angle 213.7
+SoloYard/Perimeter/PowerWorks20/Coupler	Part	parts 6	meshes 0	radius 3385 to 3709	height 233 to 245	middle -1970, -2948	angle 213.7
+SoloYard/Perimeter/PowerWorks20/Exhaust	Part	parts 2	meshes 0	radius 3246 to 3348	height 227 to 245	middle -1829, -2738	angle 213.7
+SoloYard/Perimeter/PowerWorks20/Floodlight	Model	parts 6	meshes 0	radius 3227 to 3287	height 236 to 276	middle -1808, -2706	angle 213.8
+SoloYard/Perimeter/PowerWorks20/Intake	Part	parts 2	meshes 0	radius 3255 to 3339	height 244 to 247	middle -1829, -2738	angle 213.7
+SoloYard/Perimeter/PowerWorks20/Rotor	Part	parts 2	meshes 0	radius 3286 to 3308	height 246 to 251	middle -1829, -2738	angle 213.7
+SoloYard/Perimeter/PowerWorks20/Service pipe	Part	parts 2	meshes 0	radius 3357 to 3737	height 235 to 243	middle -1970, -2948	angle 213.8
+SoloYard/Perimeter/PowerWorks21/Blade	Part	parts 6	meshes 0	radius 3270 to 3324	height 247 to 248	middle -2328, -2328	angle 225.0
+SoloYard/Perimeter/PowerWorks21/Coupler	Part	parts 6	meshes 0	radius 3385 to 3709	height 233 to 245	middle -2507, -2507	angle 225.0
+SoloYard/Perimeter/PowerWorks21/Exhaust	Part	parts 2	meshes 0	radius 3246 to 3348	height 227 to 245	middle -2328, -2328	angle 225.0
+SoloYard/Perimeter/PowerWorks21/Floodlight	Model	parts 6	meshes 0	radius 3227 to 3287	height 236 to 276	middle -2301, -2301	angle 225.0
+SoloYard/Perimeter/PowerWorks21/Intake	Part	parts 2	meshes 0	radius 3255 to 3339	height 244 to 247	middle -2328, -2328	angle 225.0
+SoloYard/Perimeter/PowerWorks21/Rotor	Part	parts 2	meshes 0	radius 3286 to 3308	height 246 to 251	middle -2328, -2328	angle 225.0
+SoloYard/Perimeter/PowerWorks21/Service pipe	Part	parts 2	meshes 0	radius 3357 to 3737	height 235 to 243	middle -2507, -2507	angle 225.0
+SoloYard/Perimeter/PowerWorks22/Blade	Part	parts 6	meshes 0	radius 3270 to 3324	height 247 to 248	middle -2738, -1829	angle 236.3
+SoloYard/Perimeter/PowerWorks22/Coupler	Part	parts 6	meshes 0	radius 3385 to 3709	height 233 to 245	middle -2948, -1970	angle 236.3
+SoloYard/Perimeter/PowerWorks22/Exhaust	Part	parts 2	meshes 0	radius 3246 to 3348	height 227 to 245	middle -2738, -1829	angle 236.3
+SoloYard/Perimeter/PowerWorks22/Floodlight	Model	parts 6	meshes 0	radius 3227 to 3287	height 236 to 276	middle -2706, -1808	angle 236.2
+SoloYard/Perimeter/PowerWorks22/Intake	Part	parts 2	meshes 0	radius 3255 to 3339	height 244 to 247	middle -2738, -1829	angle 236.3
+SoloYard/Perimeter/PowerWorks22/Rotor	Part	parts 2	meshes 0	radius 3286 to 3308	height 246 to 251	middle -2738, -1829	angle 236.3
+SoloYard/Perimeter/PowerWorks22/Service pipe	Part	parts 2	meshes 0	radius 3357 to 3737	height 235 to 243	middle -2948, -1970	angle 236.2
+SoloYard/Perimeter/PowerWorks23/Blade	Part	parts 6	meshes 0	radius 3270 to 3324	height 247 to 248	middle -3042, -1260	angle 247.5
+SoloYard/Perimeter/PowerWorks23/Coupler	Part	parts 6	meshes 0	radius 3385 to 3709	height 233 to 245	middle -3276, -1356	angle 247.5
+SoloYard/Perimeter/PowerWorks23/Exhaust	Part	parts 2	meshes 0	radius 3246 to 3348	height 227 to 245	middle -3042, -1260	angle 247.5
+SoloYard/Perimeter/PowerWorks23/Intake	Part	parts 2	meshes 0	radius 3255 to 3339	height 244 to 247	middle -3042, -1260	angle 247.5
+SoloYard/Perimeter/PowerWorks23/Rotor	Part	parts 2	meshes 0	radius 3286 to 3308	height 246 to 251	middle -3042, -1260	angle 247.5
+SoloYard/Perimeter/PowerWorks23/Service pipe	Part	parts 2	meshes 0	radius 3357 to 3737	height 235 to 243	middle -3276, -1356	angle 247.5
+SoloYard/Perimeter/PowerWorks24/Blade	Part	parts 6	meshes 0	radius 3270 to 3324	height 247 to 248	middle -3229, -642	angle 258.8
+SoloYard/Perimeter/PowerWorks24/Coupler	Part	parts 6	meshes 0	radius 3385 to 3709	height 233 to 245	middle -3477, -691	angle 258.7
+SoloYard/Perimeter/PowerWorks24/Exhaust	Part	parts 2	meshes 0	radius 3246 to 3348	height 227 to 245	middle -3229, -642	angle 258.8
+SoloYard/Perimeter/PowerWorks24/Floodlight	Model	parts 6	meshes 0	radius 3227 to 3287	height 236 to 276	middle -3192, -635	angle 258.7
+SoloYard/Perimeter/PowerWorks24/Intake	Part	parts 2	meshes 0	radius 3255 to 3339	height 244 to 247	middle -3229, -642	angle 258.8
+SoloYard/Perimeter/PowerWorks24/Rotor	Part	parts 2	meshes 0	radius 3286 to 3308	height 246 to 251	middle -3229, -642	angle 258.8
+SoloYard/Perimeter/PowerWorks24/Service pipe	Part	parts 2	meshes 0	radius 3357 to 3737	height 235 to 243	middle -3477, -691	angle 258.7
+SoloYard/Perimeter/PowerWorks25/Blade	Part	parts 6	meshes 0	radius 3270 to 3324	height 247 to 248	middle -3293, 0	angle 270.0
+SoloYard/Perimeter/PowerWorks25/Coupler	Part	parts 6	meshes 0	radius 3385 to 3709	height 233 to 245	middle -3546, 0	angle 270.0
+SoloYard/Perimeter/PowerWorks25/Exhaust	Part	parts 2	meshes 0	radius 3246 to 3348	height 227 to 245	middle -3293, 0	angle 270.0
+SoloYard/Perimeter/PowerWorks25/Floodlight	Model	parts 6	meshes 0	radius 3227 to 3287	height 236 to 276	middle -3255, 0	angle 270.0
+SoloYard/Perimeter/PowerWorks25/Intake	Part	parts 2	meshes 0	radius 3255 to 3339	height 244 to 247	middle -3293, 0	angle 270.0
+SoloYard/Perimeter/PowerWorks25/Rotor	Part	parts 2	meshes 0	radius 3286 to 3308	height 246 to 251	middle -3293, 0	angle 270.0
+SoloYard/Perimeter/PowerWorks25/Service pipe	Part	parts 2	meshes 0	radius 3357 to 3737	height 235 to 243	middle -3546, 0	angle 270.0
+SoloYard/Perimeter/PowerWorks26/Blade	Part	parts 6	meshes 0	radius 3270 to 3324	height 247 to 248	middle -3229, 642	angle 281.2
+SoloYard/Perimeter/PowerWorks26/Coupler	Part	parts 6	meshes 0	radius 3385 to 3709	height 233 to 245	middle -3477, 691	angle 281.3
+SoloYard/Perimeter/PowerWorks26/Exhaust	Part	parts 2	meshes 0	radius 3246 to 3348	height 227 to 245	middle -3229, 642	angle 281.2
+SoloYard/Perimeter/PowerWorks26/Floodlight	Model	parts 6	meshes 0	radius 3227 to 3287	height 236 to 276	middle -3192, 635	angle 281.3
+SoloYard/Perimeter/PowerWorks26/Intake	Part	parts 2	meshes 0	radius 3255 to 3339	height 244 to 247	middle -3229, 642	angle 281.2
+SoloYard/Perimeter/PowerWorks26/Rotor	Part	parts 2	meshes 0	radius 3286 to 3308	height 246 to 251	middle -3229, 642	angle 281.2
+SoloYard/Perimeter/PowerWorks26/Service pipe	Part	parts 2	meshes 0	radius 3357 to 3737	height 235 to 243	middle -3477, 691	angle 281.3
+SoloYard/Perimeter/PowerWorks27/Blade	Part	parts 6	meshes 0	radius 3270 to 3324	height 247 to 248	middle -3042, 1260	angle 292.5
+SoloYard/Perimeter/PowerWorks27/Coupler	Part	parts 6	meshes 0	radius 3385 to 3709	height 233 to 245	middle -3276, 1356	angle 292.5
+SoloYard/Perimeter/PowerWorks27/Exhaust	Part	parts 2	meshes 0	radius 3246 to 3348	height 227 to 245	middle -3042, 1260	angle 292.5
+SoloYard/Perimeter/PowerWorks27/Intake	Part	parts 2	meshes 0	radius 3255 to 3339	height 244 to 247	middle -3042, 1260	angle 292.5
+SoloYard/Perimeter/PowerWorks27/Rotor	Part	parts 2	meshes 0	radius 3286 to 3308	height 246 to 251	middle -3042, 1260	angle 292.5
+SoloYard/Perimeter/PowerWorks27/Service pipe	Part	parts 2	meshes 0	radius 3357 to 3737	height 235 to 243	middle -3276, 1356	angle 292.5
+SoloYard/Perimeter/PowerWorks28/Blade	Part	parts 6	meshes 0	radius 3270 to 3324	height 247 to 248	middle -2738, 1829	angle 303.7
+SoloYard/Perimeter/PowerWorks28/Coupler	Part	parts 6	meshes 0	radius 3385 to 3709	height 233 to 245	middle -2948, 1970	angle 303.7
+SoloYard/Perimeter/PowerWorks28/Exhaust	Part	parts 2	meshes 0	radius 3246 to 3348	height 227 to 245	middle -2738, 1829	angle 303.7
+SoloYard/Perimeter/PowerWorks28/Floodlight	Model	parts 6	meshes 0	radius 3227 to 3287	height 236 to 276	middle -2706, 1808	angle 303.8
+SoloYard/Perimeter/PowerWorks28/Intake	Part	parts 2	meshes 0	radius 3255 to 3339	height 244 to 247	middle -2738, 1829	angle 303.7
+SoloYard/Perimeter/PowerWorks28/Rotor	Part	parts 2	meshes 0	radius 3286 to 3308	height 246 to 251	middle -2738, 1829	angle 303.7
+SoloYard/Perimeter/PowerWorks28/Service pipe	Part	parts 2	meshes 0	radius 3357 to 3737	height 235 to 243	middle -2948, 1970	angle 303.8
+SoloYard/Perimeter/PowerWorks29/Blade	Part	parts 6	meshes 0	radius 3270 to 3324	height 247 to 248	middle -2328, 2328	angle 315.0
+SoloYard/Perimeter/PowerWorks29/Coupler	Part	parts 6	meshes 0	radius 3385 to 3709	height 233 to 245	middle -2507, 2507	angle 315.0
+SoloYard/Perimeter/PowerWorks29/Exhaust	Part	parts 2	meshes 0	radius 3246 to 3348	height 227 to 245	middle -2328, 2328	angle 315.0
+SoloYard/Perimeter/PowerWorks29/Floodlight	Model	parts 6	meshes 0	radius 3227 to 3287	height 236 to 276	middle -2301, 2301	angle 315.0
+SoloYard/Perimeter/PowerWorks29/Intake	Part	parts 2	meshes 0	radius 3255 to 3339	height 244 to 247	middle -2328, 2328	angle 315.0
+SoloYard/Perimeter/PowerWorks29/Rotor	Part	parts 2	meshes 0	radius 3286 to 3308	height 246 to 251	middle -2328, 2328	angle 315.0
+SoloYard/Perimeter/PowerWorks29/Service pipe	Part	parts 2	meshes 0	radius 3357 to 3737	height 235 to 243	middle -2507, 2507	angle 315.0
+SoloYard/Perimeter/PowerWorks30/Blade	Part	parts 6	meshes 0	radius 3270 to 3324	height 247 to 248	middle -1829, 2738	angle 326.3
+SoloYard/Perimeter/PowerWorks30/Coupler	Part	parts 6	meshes 0	radius 3385 to 3709	height 233 to 245	middle -1970, 2948	angle 326.3
+SoloYard/Perimeter/PowerWorks30/Exhaust	Part	parts 2	meshes 0	radius 3246 to 3348	height 227 to 245	middle -1829, 2738	angle 326.3
+SoloYard/Perimeter/PowerWorks30/Floodlight	Model	parts 6	meshes 0	radius 3227 to 3287	height 236 to 276	middle -1808, 2706	angle 326.2
+SoloYard/Perimeter/PowerWorks30/Intake	Part	parts 2	meshes 0	radius 3255 to 3339	height 244 to 247	middle -1829, 2738	angle 326.3
+SoloYard/Perimeter/PowerWorks30/Rotor	Part	parts 2	meshes 0	radius 3286 to 3308	height 246 to 251	middle -1829, 2738	angle 326.3
+SoloYard/Perimeter/PowerWorks30/Service pipe	Part	parts 2	meshes 0	radius 3357 to 3737	height 235 to 243	middle -1970, 2948	angle 326.2
+SoloYard/Perimeter/PowerWorks31/Blade	Part	parts 6	meshes 0	radius 3270 to 3324	height 247 to 248	middle -1260, 3042	angle 337.5
+SoloYard/Perimeter/PowerWorks31/Coupler	Part	parts 6	meshes 0	radius 3385 to 3709	height 233 to 245	middle -1356, 3276	angle 337.5
+SoloYard/Perimeter/PowerWorks31/Exhaust	Part	parts 2	meshes 0	radius 3246 to 3348	height 227 to 245	middle -1260, 3042	angle 337.5
+SoloYard/Perimeter/PowerWorks31/Intake	Part	parts 2	meshes 0	radius 3255 to 3339	height 244 to 247	middle -1260, 3042	angle 337.5
+SoloYard/Perimeter/PowerWorks31/Rotor	Part	parts 2	meshes 0	radius 3286 to 3308	height 246 to 251	middle -1260, 3042	angle 337.5
+SoloYard/Perimeter/PowerWorks31/Service pipe	Part	parts 2	meshes 0	radius 3357 to 3737	height 235 to 243	middle -1356, 3276	angle 337.5
+SoloYard/Perimeter/PowerWorks32/Blade	Part	parts 6	meshes 0	radius 3270 to 3324	height 247 to 248	middle -642, 3229	angle 348.8
+SoloYard/Perimeter/PowerWorks32/Coupler	Part	parts 6	meshes 0	radius 3385 to 3709	height 233 to 245	middle -691, 3477	angle 348.7
+SoloYard/Perimeter/PowerWorks32/Exhaust	Part	parts 2	meshes 0	radius 3246 to 3348	height 227 to 245	middle -642, 3229	angle 348.8
+SoloYard/Perimeter/PowerWorks32/Floodlight	Model	parts 6	meshes 0	radius 3227 to 3287	height 236 to 276	middle -635, 3192	angle 348.7
+SoloYard/Perimeter/PowerWorks32/Intake	Part	parts 2	meshes 0	radius 3255 to 3339	height 244 to 247	middle -642, 3229	angle 348.8
+SoloYard/Perimeter/PowerWorks32/Rotor	Part	parts 2	meshes 0	radius 3286 to 3308	height 246 to 251	middle -642, 3229	angle 348.8
+SoloYard/Perimeter/PowerWorks32/Service pipe	Part	parts 2	meshes 0	radius 3357 to 3737	height 235 to 243	middle -691, 3477	angle 348.7
+SoloYard/Perimeter/Watch01/Cantilever	Model	parts 15	meshes 0	radius 3197 to 3347	height 236 to 345	middle 1253, 3025	angle 22.5
+SoloYard/Perimeter/Watch01/Floodlight	Model	parts 22	meshes 0	radius 3198 to 3273	height 393 to 444	middle 1238, 2989	angle 22.5
+SoloYard/Perimeter/Watch01/Gallery	Model	parts 16	meshes 0	radius 3153 to 3366	height 341 to 355	middle 1247, 3010	angle 22.5
+SoloYard/Perimeter/Watch01/Observation post	Model	parts 14	meshes 0	radius 3160 to 3332	height 348 to 395	middle 1242, 2999	angle 22.5
+SoloYard/Perimeter/Watch01/Relay	Model	parts 7	meshes 0	radius 3255 to 3301	height 394 to 478	middle 1239, 3034	angle 22.2
+SoloYard/Perimeter/Watch01/Surveillance	Model	parts 6	meshes 0	radius 3199 to 3251	height 307 to 338	middle 1235, 2976	angle 22.5
+SoloYard/Perimeter/Watch02/Cantilever	Model	parts 15	meshes 0	radius 3197 to 3347	height 236 to 345	middle 3025, 1253	angle 67.5
+SoloYard/Perimeter/Watch02/Floodlight	Model	parts 22	meshes 0	radius 3198 to 3273	height 393 to 444	middle 2989, 1238	angle 67.5
+SoloYard/Perimeter/Watch02/Gallery	Model	parts 16	meshes 0	radius 3153 to 3366	height 341 to 355	middle 3010, 1247	angle 67.5
+SoloYard/Perimeter/Watch02/Observation post	Model	parts 14	meshes 0	radius 3160 to 3332	height 348 to 395	middle 2999, 1242	angle 67.5
+SoloYard/Perimeter/Watch02/Relay	Model	parts 7	meshes 0	radius 3255 to 3301	height 394 to 467	middle 3034, 1239	angle 67.8
+SoloYard/Perimeter/Watch02/Surveillance	Model	parts 6	meshes 0	radius 3199 to 3251	height 307 to 338	middle 2976, 1235	angle 67.5
+SoloYard/Perimeter/Watch03/Cantilever	Model	parts 15	meshes 0	radius 3197 to 3347	height 236 to 345	middle 3025, -1253	angle 112.5
+SoloYard/Perimeter/Watch03/Floodlight	Model	parts 22	meshes 0	radius 3198 to 3273	height 393 to 444	middle 2989, -1238	angle 112.5
+SoloYard/Perimeter/Watch03/Gallery	Model	parts 16	meshes 0	radius 3153 to 3366	height 341 to 355	middle 3010, -1247	angle 112.5
+SoloYard/Perimeter/Watch03/Observation post	Model	parts 14	meshes 0	radius 3160 to 3332	height 348 to 395	middle 2999, -1242	angle 112.5
+SoloYard/Perimeter/Watch03/Relay	Model	parts 7	meshes 0	radius 3251 to 3304	height 394 to 486	middle 3034, -1239	angle 112.2
+SoloYard/Perimeter/Watch03/Surveillance	Model	parts 6	meshes 0	radius 3199 to 3251	height 307 to 338	middle 2976, -1235	angle 112.5
+SoloYard/Perimeter/Watch04/Cantilever	Model	parts 15	meshes 0	radius 3197 to 3347	height 236 to 345	middle 1253, -3025	angle 157.5
+SoloYard/Perimeter/Watch04/Floodlight	Model	parts 22	meshes 0	radius 3198 to 3273	height 393 to 444	middle 1238, -2989	angle 157.5
+SoloYard/Perimeter/Watch04/Gallery	Model	parts 16	meshes 0	radius 3153 to 3366	height 341 to 355	middle 1247, -3010	angle 157.5
+SoloYard/Perimeter/Watch04/Observation post	Model	parts 14	meshes 0	radius 3160 to 3332	height 348 to 395	middle 1242, -2999	angle 157.5
+SoloYard/Perimeter/Watch04/Relay	Model	parts 7	meshes 0	radius 3255 to 3301	height 394 to 473	middle 1239, -3034	angle 157.8
+SoloYard/Perimeter/Watch04/Surveillance	Model	parts 6	meshes 0	radius 3199 to 3251	height 307 to 338	middle 1235, -2976	angle 157.5
+SoloYard/Perimeter/Watch05/Cantilever	Model	parts 15	meshes 0	radius 3197 to 3347	height 236 to 345	middle -1253, -3025	angle 202.5
+SoloYard/Perimeter/Watch05/Floodlight	Model	parts 22	meshes 0	radius 3198 to 3273	height 393 to 444	middle -1238, -2989	angle 202.5
+SoloYard/Perimeter/Watch05/Gallery	Model	parts 16	meshes 0	radius 3153 to 3366	height 341 to 355	middle -1247, -3010	angle 202.5
+SoloYard/Perimeter/Watch05/Observation post	Model	parts 14	meshes 0	radius 3160 to 3332	height 348 to 395	middle -1242, -2999	angle 202.5
+SoloYard/Perimeter/Watch05/Relay	Model	parts 7	meshes 0	radius 3255 to 3301	height 394 to 478	middle -1239, -3034	angle 202.2
+SoloYard/Perimeter/Watch05/Surveillance	Model	parts 6	meshes 0	radius 3199 to 3251	height 307 to 338	middle -1235, -2976	angle 202.5
+SoloYard/Perimeter/Watch06/Cantilever	Model	parts 15	meshes 0	radius 3197 to 3347	height 236 to 345	middle -3025, -1253	angle 247.5
+SoloYard/Perimeter/Watch06/Floodlight	Model	parts 22	meshes 0	radius 3198 to 3273	height 393 to 444	middle -2989, -1238	angle 247.5
+SoloYard/Perimeter/Watch06/Gallery	Model	parts 16	meshes 0	radius 3153 to 3366	height 341 to 355	middle -3010, -1247	angle 247.5
+SoloYard/Perimeter/Watch06/Observation post	Model	parts 14	meshes 0	radius 3160 to 3332	height 348 to 395	middle -2999, -1242	angle 247.5
+SoloYard/Perimeter/Watch06/Relay	Model	parts 7	meshes 0	radius 3255 to 3301	height 394 to 467	middle -3034, -1239	angle 247.8
+SoloYard/Perimeter/Watch06/Surveillance	Model	parts 6	meshes 0	radius 3199 to 3251	height 307 to 338	middle -2976, -1235	angle 247.5
+SoloYard/Perimeter/Watch07/Cantilever	Model	parts 15	meshes 0	radius 3197 to 3347	height 236 to 345	middle -3025, 1253	angle 292.5
+SoloYard/Perimeter/Watch07/Floodlight	Model	parts 22	meshes 0	radius 3198 to 3273	height 393 to 444	middle -2989, 1238	angle 292.5
+SoloYard/Perimeter/Watch07/Gallery	Model	parts 16	meshes 0	radius 3153 to 3366	height 341 to 355	middle -3010, 1247	angle 292.5
+SoloYard/Perimeter/Watch07/Observation post	Model	parts 14	meshes 0	radius 3160 to 3332	height 348 to 395	middle -2999, 1242	angle 292.5
+SoloYard/Perimeter/Watch07/Relay	Model	parts 7	meshes 0	radius 3251 to 3304	height 394 to 486	middle -3034, 1239	angle 292.2
+SoloYard/Perimeter/Watch07/Surveillance	Model	parts 6	meshes 0	radius 3199 to 3251	height 307 to 338	middle -2976, 1235	angle 292.5
+SoloYard/Perimeter/Watch08/Cantilever	Model	parts 15	meshes 0	radius 3197 to 3347	height 236 to 345	middle -1253, 3025	angle 337.5
+SoloYard/Perimeter/Watch08/Floodlight	Model	parts 22	meshes 0	radius 3198 to 3273	height 393 to 444	middle -1238, 2989	angle 337.5
+SoloYard/Perimeter/Watch08/Gallery	Model	parts 16	meshes 0	radius 3153 to 3366	height 341 to 355	middle -1247, 3010	angle 337.5
+SoloYard/Perimeter/Watch08/Observation post	Model	parts 14	meshes 0	radius 3160 to 3332	height 348 to 395	middle -1242, 2999	angle 337.5
+SoloYard/Perimeter/Watch08/Relay	Model	parts 7	meshes 0	radius 3255 to 3301	height 394 to 473	middle -1239, 3034	angle 337.8
+SoloYard/Perimeter/Watch08/Surveillance	Model	parts 6	meshes 0	radius 3199 to 3251	height 307 to 338	middle -1235, 2976	angle 337.5
+WalkthroughStart	SpawnLocation	parts 1	meshes 0	radius 3406 to 3415	height 0 to 0	middle 0, 3411	angle 0.0
