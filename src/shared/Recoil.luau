@@ -41,7 +41,7 @@ end
 -- world. Its muzzle tips up also when the model lies on its side, as on the roof, or hangs upside down.
 function Recoil.move(shown: CFrame, back: number, climb: number): CFrame
 	local sky = shown:VectorToObjectSpace(Vector3.yAxis)
-	local across = -Vector3.zAxis:Cross(sky)
+	local across = sky:Cross(Vector3.zAxis)
 	-- Straight up and down have no higher side.
 	local around = if across.Magnitude > 0.01 then across.Unit else Vector3.xAxis
 	return CFrame.new(0, 0, back) * CFrame.fromAxisAngle(around, climb)
