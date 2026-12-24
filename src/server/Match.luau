@@ -589,6 +589,9 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 				guard("Clearing the Scrap", Scavenging.finish)
 				returnFighters()
 			elseif entered == "Break" then
+				-- Changing the arena takes a few seconds, so the results close before it starts.
+				published:SetAttribute("Phase", clock.phase)
+				published:SetAttribute("TimeLeft", math.ceil(clock.timeLeft))
 				guard("Starting the break", startBreak)
 			end
 		end

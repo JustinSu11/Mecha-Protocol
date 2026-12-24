@@ -24,6 +24,8 @@ export type View = {
 	hasCrateFailed: boolean,
 	-- Whether the hangar has a yard in place of airlocks.
 	hasYard: boolean?,
+	-- The names of the buttons on the player's controller.
+	pad: { open: string, fire: string, repair: string },
 }
 
 -- How far the middle of the marker stays from the edges of the screen and from what else is on it, in pixels.
@@ -73,7 +75,7 @@ function FirstFight.prompt(stage: Stage, view: View): string
 		if view.isPiloting then
 			return if isTouch
 				then "Tap Leave: open your Rustbox"
-				else `Press {pick(input, "X", "", "Y")} to open your free Rustbox`
+				else `Press {pick(input, "X", "", view.pad.open)} to open your free Rustbox`
 		elseif not view.hasCrateFailed then
 			return "Here comes your free Rustbox"
 		end
@@ -86,7 +88,7 @@ function FirstFight.prompt(stage: Stage, view: View): string
 			else `Walk to the marker with {pick(input, "W A S D", "", "the left stick")}`
 	elseif stage == "Aim" then
 		return if view.hasAimed
-			then pick(input, "Hold the left mouse button to fire", "Hold Fire", "Hold RT to fire")
+			then pick(input, "Hold the left mouse button to fire", "Hold Fire", `Hold {view.pad.fire} to fire`)
 			elseif isTouch then "Aim at the red mech"
 			else "Put your crosshair on the red mech"
 	elseif stage == "Break" then
@@ -95,7 +97,7 @@ function FirstFight.prompt(stage: Stage, view: View): string
 		return if view.isRepairing
 			then "Repairing, stay still"
 			elseif isTouch then "Stand still and tap Repair"
-			else `Stand still and {pick(input, "press R", "", "press X")} to repair`
+			else `Stand still and {pick(input, "press R", "", `press {view.pad.repair}`)} to repair`
 	elseif view.hasYard then
 		return if isTouch then "Drive into the yard" else "Drive into the yard for a real match"
 	end
