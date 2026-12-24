@@ -44,8 +44,8 @@ for number, build in builds do
 	local spots = MechLayout.place(build)
 	for index, placed in build do
 		local part = Parts.list[placed.id]
-		-- The front of a mech is at minus z. A blade may face any side, because it cuts whatever touches it.
-		if part.gun and spots[index].back.z < 0.99 then
+		-- The front of a mech is at minus z.
+		if part.kind == "Weapon" and spots[index].back.z < 0.99 then
 			report(`part {index}, {placed.id}, doesn't face forward`)
 		end
 	end
