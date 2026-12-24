@@ -81,7 +81,7 @@ end
 
 -- How far off a bot wants to be, in studs, for the parts its mech still has, and whether it fights up close. It does
 -- while its blades and punching arms are at least as many as its other guns, and then has to get as close as the one with
--- the shortest reach needs. Otherwise it stands where all its guns hit.
+-- the shortest reach needs. Otherwise it stands where all its guns hit, and not farther than the bot can aim.
 function BotBrain.range(parts: { Fitted }): (number, boolean)
 	local melee, guns = 0, 0
 	local close, all = math.huge, math.huge

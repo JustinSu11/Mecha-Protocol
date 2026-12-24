@@ -278,8 +278,7 @@ table.clear(hits)
 pass(1)
 assert(#hits == 0, "The blade of a mech that is gone still cut")
 
--- Four blades in contact cut 14.2 times a second. They empty the pool of 100 at 1.38 a cut, which takes about 5 seconds
--- while nothing comes back, and then they can't go on at that pace.
+-- Four blades in contact cut 14.2 times a second, at 1.38 energy a cut out of a pool of 100.
 clear()
 local blocks: { Block } = {}
 for i = 1, 4 do
@@ -293,10 +292,14 @@ end
 mech(wall)
 pass(3)
 assert(near(#hits, 3 * 14.2, 4), `Four blades cut {#hits} times in 3 seconds`)
-assert(near(Energy.of(saw, clock), 100 - 1.38 * #hits, 0.01), "Every cut costs 1.38 energy")
+-- Every cut costs 1.38 energy, and the pool refills meanwhile, from empty to full in 10 seconds.
+local wanted = 100 - 1.38 * #hits + 3 * 10
+assert(near(Energy.of(saw, clock), wanted, 2), `{Energy.of(saw, clock)} energy is left instead of {wanted}`)
+-- Four blades run dry after about 10 seconds. Then they cut as often as the refill pays for.
+pass(10)
 table.clear(hits)
-pass(20)
-assert(#hits < 20 * 14.2 * 0.6, `Blades never ran out of energy: {#hits} cuts in 20 seconds`)
+pass(10)
+assert(near(#hits, 10 * 10 / 1.38, 5), `Empty blades cut {#hits} times in 10 seconds`)
 
 -- What it can't hurt costs it nothing.
 clear()

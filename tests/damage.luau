@@ -18,7 +18,7 @@ assert(near(struck, 80) and near(striker, 24), "A kick with a plain foot")
 struck, striker = Damage.collision(Parts.list.JunkRamPlate, 60)
 assert(near(struck, 120) and near(striker, 12), "A charge with a ram plate")
 struck, striker = Damage.collision(Parts.list.JunkBlade, 60)
-assert(struck > 120 and near(striker, struck * 0.1), "A blade hits hardest and takes 10% back")
+assert(near(struck, 80) and near(striker, 8), "A charge with a blade: blades are for cutting, ram plates for ramming")
 
 -- Only a part that moves in counts as striking. When both charge, both do.
 local leg, ram = Parts.list.JunkLeg, Parts.list.JunkRamPlate
