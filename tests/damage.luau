@@ -204,6 +204,42 @@ for _ = 1, 20 do
 end
 print("ok: collisions, broken parts, losing the first block, the 25% rule, shields and 20 random fights")
 
+-- A blast hits part after part without searching the whole mech each time. On mechs whose cubes hang from each other in
+-- strings, where much falls off, it breaks and drops exactly what hit after hit does.
+for seed = 1, 60 do
+	math.randomseed(seed)
+	local stringy = table.clone(StarterKit.build)
+	local _, taken = MechLayout.cells(stringy)
+	local cell = { x = 0, y = 3, z = 0 }
+	for _ = 1, 1500 do
+		local face = math.random(1, 6)
+		local out = MechLayout.faceOut(face)
+		local next = { x = cell.x + out.x, y = cell.y + out.y, z = cell.z + out.z }
+		local key = MechLayout.cellKey(next)
+		local isInside = math.abs(next.x) <= 5 and next.y >= 3 and next.y <= 8 and math.abs(next.z) <= 5
+		if isInside and not taken[key] and #stringy < 40 + seed * 4 then
+			table.insert(stringy, { id = "JunkCube", cell = next, face = face })
+			taken[key] = #stringy
+			cell = next
+		elseif math.random(1, 3) == 1 then
+			cell = stringy[math.random(1, #stringy)].cell or cell
+		end
+	end
+	local one, all = Damage.new(stringy), Damage.new(stringy)
+	local blast: Damage.Blast = { whole = false }
+	for hit = 1, 3 * #stringy do
+		local index, amount = math.random(1, #stringy), math.random(0, 200)
+		local a, b = Damage.hit(one, index, amount), Damage.hit(all, index, amount, blast)
+		local same = a.dealt == b.dealt
+			and a.exploded == b.exploded
+			and table.concat(a.lost, ",") == table.concat(b.lost, ",")
+		assert(
+			same,
+			`Mech {seed}, hit {hit} on part {index}: {table.concat(a.lost, ",")} and {table.concat(b.lost, ",")}`
+		)
+	end
+end
+
 -- A railgun shot goes on through a part it breaks, with what it has left. A shield or a part that holds stops it.
 assert(Damage.pierces(300, 180, 0) == 120, "300 through a part with 180 health goes on with 120")
 assert(Damage.pierces(300, 300, 0) == 0, "A part that takes it all stops the shot")
