@@ -36,6 +36,8 @@ local function run(player: Player, request: AdminActions.Request): AdminTools.Re
 		return AdminTools.announce(player, request.text, request.everywhere)
 	elseif request.action == "match" then
 		return AdminTools.match(request.step)
+	elseif request.action == "move" then
+		return AdminTools.move(player, request.step)
 	elseif request.action == "bots" then
 		return AdminTools.bots(request.squads)
 	elseif request.action == "hide" then
