@@ -157,7 +157,7 @@ In the hangar, the Leaderboard button stays, below the level, and the first step
 
 What the game does differently in the builder: REMOVE, ROTATE, REDO, CENTER and ARCHIVE have buttons of their own, so phones can reach them. The time left in the match sits on the bar. The kinds use the same small part pictures as the parts window, and there is no red dot. An upright phone has no quick slots.
 
-What the game does differently in a fight: there is no list of who destroyed whom yet, and the score and the damage sit in the top left corner with the other lines.
+What the game does differently in a fight: the score and the damage sit in the top left corner with the other lines. The list of who destroyed whom is at the top right as in the picture, with the newest line at the bottom (Claude's choice). It moves below whatever else is up there, such as the weapons on an upright phone.
 
 ## Shop
 
