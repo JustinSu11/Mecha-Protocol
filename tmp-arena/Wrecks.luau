@@ -1,14 +1,15 @@
 -- Builds the wrecks of the arena in Studio from what wrecks.py wrote. Run it from a script that has the meshes and the
 -- looks: made in memory for a test, or from their asset IDs.
 --
---   local wrecks = require(folder.wrecks)(list, meshes, looks)
+--   local wrecks = require(folder.wrecks)(list, meshes, looks, far)
 --   wrecks.kit()           puts the modules into ServerStorage.ScrapyardKit.Modules, where ArenaRotation takes them from,
 --                          and the wall for the lifts into ScrapyardKit.BlastWall
---   wrecks.landmarks(yard) puts the fallen giant, the scrap walls and the rocks into the yard's Arena.Landmarks, around
---                          the arena's attribute Middle, or else the middle of the yard
+--   wrecks.landmarks(yard) puts the fallen giant, the scrap walls, the rocks and the stadium wall into the yard's
+--                          Arena.Landmarks, around the arena's attribute Middle, or else the middle of the yard
 --
 -- list: wrecks.json, and in `fixed` the place of each landmark. meshes: a MeshPart for each mesh, by name. looks: a
--- SurfaceAppearance for each paint.
+-- SurfaceAppearance for each paint. far: the meshes of the far backdrop, which only exist as uploaded assets, so a test with
+-- meshes made in memory leaves it out.
 local ServerStorage = game:GetService("ServerStorage")
 
 -- The rock of the ground (arena_ground.luau). The terrain's texture override colors parts of this material, too.
@@ -38,10 +39,34 @@ local function hidden(part: BasePart)
 	part.CanTouch = false
 end
 
-return function(list: List, meshes: { [string]: MeshPart }, looks: { [string]: SurfaceAppearance })
+return function(
+	list: List,
+	meshes: { [string]: MeshPart },
+	looks: { [string]: SurfaceAppearance },
+	far: { [string]: SpecialMesh }?
+)
 	local items: { [string]: Item } = {}
 	for _, item in list.models do
 		items[item.name] = item
+	end
+
+	-- What a weak phone sees of a piece from far away (arena_far.py). It lies inside of the real one, and its mesh is as large
+	-- as the arena, so it's drawn on every device.
+	local function backdrop(name: string, at: CFrame): Part?
+		local mesh = far and far[`Far{name}`]
+		if not mesh then
+			return nil
+		end
+		local part = Instance.new("Part")
+		part.Name = `Far{name}`
+		part.Size = Vector3.one
+		part.CFrame = at
+		part.Anchored = true
+		part.CastShadow = false
+		part.CanCollide, part.CanQuery, part.CanTouch = false, false, false
+		part.Material = Enum.Material.SmoothPlastic
+		mesh:Clone().Parent = part
+		return part
 	end
 
 	-- One wreck around the middle of the ground under it: the meshes that players see, the solid shapes that mechs and
@@ -93,6 +118,10 @@ return function(list: List, meshes: { [string]: MeshPart }, looks: { [string]: S
 				part.Parent = solid
 			end
 			solid.Parent = model
+		end
+		local simple = backdrop(item.name, CFrame.identity)
+		if simple then
+			simple.Parent = model
 		end
 		if #item.scrap > 0 then
 			local spots = Instance.new("Folder")
@@ -178,6 +207,17 @@ return function(list: List, meshes: { [string]: MeshPart }, looks: { [string]: S
 			model:PivotTo(at)
 			model.Parent = folder
 		end
+		-- What always stands in the arena has one backdrop for all of it, which has to reach players wherever they are.
+		local always = Instance.new("Model")
+		always.Name = "Backdrop"
+		always.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
+		for _, name in { "Ground", "Landmarks", "Edge" } do
+			local simple = backdrop(name, CFrame.new(middle))
+			if simple then
+				simple.Parent = always
+			end
+		end
+		always.Parent = folder
 		folder.Parent = arena
 		return #folder:GetChildren()
 	end

@@ -12,16 +12,16 @@ local SIDE = 1024
 local LEVELS = 7
 local made
 
-local function text(name)
-	local folder, all = Box.Pack[name], {}
+local function text(name, from)
+	local folder, all = Box[from or "Pack"][name], {}
 	for index = 1, #folder:GetChildren() do
 		all[index] = folder[tostring(index)].Value
 	end
 	return table.concat(all)
 end
 
-local function unpacked(name)
-	local packed = EncodingService:Base64Decode(buffer.fromstring(text(name)))
+local function unpacked(name, from)
+	local packed = EncodingService:Base64Decode(buffer.fromstring(text(name, from)))
 	return EncodingService:DecompressBuffer(packed, Enum.CompressionAlgorithm.Zstd)
 end
 
@@ -126,6 +126,7 @@ return function()
 	made.looks = looks
 	made.levels = levels
 	made.meshes = meshes
+	made.mesh, made.text, made.unpacked = mesh, text, unpacked
 	made.paints = {}
 	for _, item in list.models do
 		for _, own in item.meshes do

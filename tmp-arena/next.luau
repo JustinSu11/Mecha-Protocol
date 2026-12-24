@@ -31,20 +31,24 @@ end
 -- The arena's scripts and its packed wrecks.
 local folder = storage:FindFirstChild("NewArena")
 assert(folder, "this file has no arena")
-for _, name in { "Ground", "Map", "Look", "Make", "Wrecks", "Data1", "Data2", "Data3", "Data4", "Data5", "Data6" } do
+for _, name in
+	{ "Ground", "Map", "Look", "Make", "FarTest", "Wrecks", "Data1", "Data2", "Data3", "Data4", "Data5", "Data6" }
+do
 	add("ModuleScript", name, name .. ".luau", folder)
 end
 -- Roblox allows 200,000 letters in one value.
 local LONG = 190000
-local pack = add("Folder", "Pack", nil, folder)
-for _, file in fs.readDir("pack") do
-	local text = fs.readFile("pack/" .. file)
-	local item = add("Folder", string.match(file, "^%w+"), nil, pack)
-	for index = 1, math.ceil(#text / LONG) do
-		local value = roblox.Instance.new("StringValue")
-		value.Name = tostring(index)
-		value.Value = string.sub(text, (index - 1) * LONG + 1, index * LONG)
-		value.Parent = item
+for name, from in { Pack = "pack", FarPack = "farpack" } do
+	local pack = add("Folder", name, nil, folder)
+	for _, file in fs.readDir(from) do
+		local text = fs.readFile(`{from}/{file}`)
+		local item = add("Folder", string.match(file, "^%w+"), nil, pack)
+		for index = 1, math.ceil(#text / LONG) do
+			local value = roblox.Instance.new("StringValue")
+			value.Name = tostring(index)
+			value.Value = string.sub(text, (index - 1) * LONG + 1, index * LONG)
+			value.Parent = item
+		end
 	end
 end
 -- The player's side makes the wrecks once more, because what is made in memory doesn't reach it.
