@@ -3,32 +3,15 @@
 -- ID 0 is not uploaded yet and stays silent. The volumes make every sound as loud next to the cannon as on the page
 -- that Justin and Danny pick from. When each one plays is in `GameSound`.
 return {
-	-- These seven wait for the new files from Danny's agent.
+	-- These eight wait for the new files from Danny's agent.
 	Cannon = { { 0, 0.41 } },
 	CannonHit = { { 0, 0.33 } },
 	Railgun = { { 0, 0.37 } },
+	RailgunHit = { { 0, 0.33 } },
 	MachineGun = { { 0, 0.09 }, { 0, 0.09 }, { 0, 0.09 }, { 0, 0.09 } },
 	MachineGunTail = { { 0, 0.13 } },
 	Hit = { { 0, 0.41 }, { 0, 0.41 }, { 0, 0.41 } },
 	Explode = { { 0, 0.52 } },
-	-- The same for guns that shoot energy or plasma. Until they have a file, those guns sound like the ones with bullets.
-	CannonPlasma = { { 0, 0.41 } },
-	CannonHitPlasma = { { 0, 0.33 } },
-	MachineGunEnergy = { { 0, 0.09 }, { 0, 0.09 }, { 0, 0.09 }, { 0, 0.09 } },
-	MachineGunPlasma = { { 0, 0.09 }, { 0, 0.09 }, { 0, 0.09 }, { 0, 0.09 } },
-	ScattergunEnergy = { { 0, 0.45 } },
-	ScattergunPlasma = { { 0, 0.45 } },
-	MortarPlasma = { { 0, 0.32 } },
-	LauncherEnergy = { { 0, 0.35 } },
-	LauncherPlasma = { { 0, 0.35 } },
-	FlakEnergy = { { 0, 0.46 } },
-	FlakPlasma = { { 0, 0.46 } },
-	MissileEnergy = { { 0, 0.23 } },
-	DroneEnergy = { { 0, 0.13 }, { 0, 0.17 }, { 0, 0.14 } },
-	HitEnergy = { { 0, 0.41 }, { 0, 0.41 }, { 0, 0.41 } },
-	HitPlasma = { { 0, 0.41 }, { 0, 0.41 }, { 0, 0.41 } },
-	BurstEnergy = { { 0, 0.48 } },
-	BurstPlasma = { { 0, 0.48 } },
 	Scattergun = { { 96482565669976, 0.45 } },
 	Flak = { { 107419864782814, 0.46 } },
 	Launcher = { { 127078529787334, 0.35 } },

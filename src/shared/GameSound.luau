@@ -6,7 +6,6 @@
 local Grades = require("./Grades")
 local Parts = require("./Parts")
 local Sets = require("./Sets")
-local ShotKind = require("./ShotKind")
 local SoundFiles = require("./SoundFiles")
 
 local GameSound = {}
@@ -57,6 +56,7 @@ local REACH: { [string]: Reach } = {
 	Hit = { farthest = 1000, most = 8 },
 	HeavyHit = { farthest = 1500, most = 4 },
 	CannonHit = { farthest = 2000, most = 4 },
+	RailgunHit = { farthest = 2000, most = 4 },
 	Blade = { farthest = 600, most = 3, gap = 0.1 },
 	Ram = { farthest = 1000, most = 3, gap = 0.2 },
 	Burst = { farthest = 1500, most = 4, gap = 0.05 },
@@ -132,31 +132,6 @@ local REACH: { [string]: Reach } = {
 	MirrorBreak = { farthest = 1500, most = 2 },
 }
 
--- The guns that shoot energy or plasma have a sound of their own in place of the one for bullets, and so do their hits.
--- It is heard as far and as loud as that one.
-GameSound.INSTEAD = {
-	CannonPlasma = "Cannon",
-	CannonHitPlasma = "CannonHit",
-	MachineGunEnergy = "MachineGun",
-	MachineGunPlasma = "MachineGun",
-	ScattergunEnergy = "Scattergun",
-	ScattergunPlasma = "Scattergun",
-	MortarPlasma = "Mortar",
-	LauncherEnergy = "Launcher",
-	LauncherPlasma = "Launcher",
-	FlakEnergy = "Flak",
-	FlakPlasma = "Flak",
-	MissileEnergy = "Missile",
-	DroneEnergy = "Drone",
-	HitEnergy = "Hit",
-	HitPlasma = "Hit",
-	BurstEnergy = "MortarBurst",
-	BurstPlasma = "MortarBurst",
-} :: { [string]: string }
-for name, plain in GameSound.INSTEAD do
-	REACH[name] = REACH[plain]
-end
-
 -- The sets of Extinction-Grade and above have a voice of their own: "IceAgeFire" and "IceAgeHit" for Ice Age. The weapons
 -- of a set share it, and it plays on top of the normal sound.
 GameSound.VOICES_FROM = 10
@@ -225,35 +200,31 @@ local FIRES: { [string]: string } = {
 	Seeker = "Seeker",
 	Drone = "Drone",
 }
--- What lands on armor with a blow of its own instead of the ring of a bullet.
-local HEAVY: { [string]: string } = { Cannon = "CannonHit", Missile = "HeavyHit", Fist = "HeavyHit" }
+-- What lands on armor with a sound of its own instead of the ring of a bullet. A railgun shoots energy.
+local LANDS: { [string]: string } = {
+	Cannon = "CannonHit",
+	Railgun = "RailgunHit",
+	Missile = "HeavyHit",
+	Fist = "HeavyHit",
+}
 
 -- A fast machine gun fires every 0.15 seconds, so after this many without a shot it has stopped. The slow ones stop
 -- after every shot. The file of `MachineGunTail` starts this late in the last shot's echo.
 GameSound.STOPPED = 0.22
 
--- The sound that energy or plasma has instead of `name`, or `plain` for bullets and until that sound has a file.
-local function ofKind(id: string, name: string, plain: string): string
-	local own = GameSound.list[`{name}{ShotKind.of(id)}`]
-	return if own and own.takes[1].asset ~= 0 then `{name}{ShotKind.of(id)}` else plain
-end
-
 -- The sound of a gun's shot, by the ID of the part. An arm is heard when it swings, and a repair beam hums while it is on.
 function GameSound.fire(id: string): string?
-	local plain = FIRES[Parts.jobs[id] or ""]
-	return if plain then ofKind(id, plain, plain) else nil
+	return FIRES[Parts.jobs[id] or ""]
 end
 
 -- The sound of its shot on armor.
 function GameSound.armor(id: string): string
-	local plain = HEAVY[Parts.jobs[id] or ""] or "Hit"
-	return ofKind(id, if plain == "CannonHit" then plain else "Hit", plain)
+	return LANDS[Parts.jobs[id] or ""] or "Hit"
 end
 
 -- The sound of its shell going off. `inAir` is for flak next to a mech that flies.
 function GameSound.burst(id: string, inAir: boolean): string
-	local plain = if inAir then "FlakBurst" elseif Parts.jobs[id] == "Mortar" then "MortarBurst" else "Burst"
-	return ofKind(id, "Burst", plain)
+	return if inAir then "FlakBurst" elseif Parts.jobs[id] == "Mortar" then "MortarBurst" else "Burst"
 end
 
 -- A voice is this much louder than the sound it plays on, in decibels. The four that aren't quieter play on something long
@@ -277,14 +248,12 @@ local LOUD: { [string]: number } = {
 	Hit = 0,
 	HeavyHit = -2,
 	CannonHit = -2,
+	RailgunHit = -2,
 	Blade = -5,
 	Burst = -1,
 	MortarBurst = 1,
 	FlakBurst = -4,
 }
-for name, plain in GameSound.INSTEAD do
-	OVER[name], LOUD[name] = OVER[plain], LOUD[plain]
-end
 -- A fast gun's voice comes at most this often, in seconds.
 GameSound.VOICE_GAP = 0.5
 

@@ -7,7 +7,6 @@ local roblox = require("@lune/roblox")
 local GameSound = require("../src/shared/GameSound")
 local Parts = require("../src/shared/Parts")
 local Sets = require("../src/shared/Sets")
-local ShotKind = require("../src/shared/ShotKind")
 local SoundFiles = require("../src/shared/SoundFiles")
 local UiSound = require("../src/shared/UiSound")
 local Vector3 = roblox.Vector3
@@ -54,38 +53,14 @@ assert(list.MachineGun.most >= 4 / 0.15 * 0.37)
 -- Whoever hears a cannon fire also hears it hit.
 assert(list[GameSound.armor("JunkCannon")].farthest == list.Cannon.farthest)
 
--- A gun sounds like what it shoots, and so does its hit. Justin on 2026-12-24: "Some of our weapons are actual bullets,
--- where some of our weapons are energy and plasma [...] their weapon sounds should sound like that too."
-local function heardFrom(id: string): { string }
-	return { GameSound.fire(id) or "", GameSound.armor(id), GameSound.burst(id, true), GameSound.burst(id, false) }
-end
-for name in GameSound.INSTEAD do
-	list[name].takes[1].asset = 0
-end
-for id in ShotKind.guns do
-	for _, name in heardFrom(id) do
-		assert(name == "" or not GameSound.INSTEAD[name], `{id} is silent, because {name} has no file yet`)
-	end
-end
-for name in GameSound.INSTEAD do
-	list[name].takes[1].asset = 1
-end
-local played: { [string]: true } = {}
+-- A railgun is energy, so nothing it does sounds like a bullet, and nothing that shoots bullets sounds like it. Justin on
+-- 2026-12-24: "Some of our weapons are actual bullets, where some of our weapons are energy and plasma [...] I meant the
+-- part name like cannon vs railgun".
 for id, part in Parts.list do
-	if not part.gun or part.gun.mend or part.gun.punch then
-		continue
+	if part.gun then
+		local isRail = Parts.jobs[id] == "Railgun"
+		assert((GameSound.fire(id) == "Railgun") == isRail and (GameSound.armor(id) == "RailgunHit") == isRail, id)
 	end
-	local kind = ShotKind.of(id)
-	for _, name in heardFrom(id) do
-		played[name] = true
-		local own = string.match(name, "Energy$") or string.match(name, "Plasma$") or "Bullet"
-		assert(own == kind or name == "Railgun", `{part.name} shoots {kind} and plays {name}`)
-	end
-end
-for name, plain in GameSound.INSTEAD do
-	assert(played[name], `No gun plays {name}`)
-	assert(#list[name].takes == #list[plain].takes, `{name} has other takes than {plain}`)
-	list[name].takes[1].asset = (SoundFiles :: any)[name][1][1]
 end
 
 -- A harder hit is louder, and one bullet is still heard.
@@ -145,7 +120,7 @@ for _, file in fs.readDir("src/client") do
 	end
 end
 for name in list do
-	if not GameSound.isVoice(name) and not GameSound.INSTEAD[name] then
+	if not GameSound.isVoice(name) then
 		assert(string.find(sources, `"{name}"`, 1, true), `Nothing plays {name}`)
 	end
 end
