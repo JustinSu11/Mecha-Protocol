@@ -24,7 +24,7 @@ Melee won 52 of 96 (54%). Before: 51 of 80 (64%).
 | Gorilla | 4/6 (2/6) | 1/6 (3/4) | 6/6 (4/4) | 0/6 (0/6) |
 | Gorilla, cloaked | 3/6 (5/6) | 4/6 (2/4) | 5/6 (4/4) | 0/6 (0/6) |
 
-**Nearly the whole drop is Buzzsaw against `full`: 1 of 12, before 9 of 12.** Buzzsaw took the gun of `full` off in 2 of 12 duels, before in 9 of 12. It now dies first, mostly after 29 to 53 s, with `full` at 35 to 78%. Two things changed at once, Buzzsaw driving ahead of its enemy and PR 1390, so this test can't say which one did it. Without `full`, Buzzsaw won 28 of 36 (before 22 of 28) and Gorilla 23 of 36 (before 20 of 28): about the same.
+**Nearly the whole drop is Buzzsaw against `full`: 1 of 12, before 9 of 12.** Buzzsaw took the gun of `full` off in 2 of 12 duels, before in 9 of 12. It now dies first, mostly after 29 to 53 s, with `full` at 51 to 78%. Two things changed at once, Buzzsaw driving ahead of its enemy and PR 1390, so this test can't say which one did it. Without `full`, Buzzsaw won 28 of 36 (before 22 of 28) and Gorilla 23 of 36 (before 20 of 28): about the same.
 
 ## Times in seconds
 
@@ -76,7 +76,7 @@ Gone since last turn: Gorilla standing still beside a `full` without legs while 
 
 - `ext-9-a.jpg`, `ext-9-b.jpg`: as delivered. I didn't use the try with 5.5 and 2.5, because it isn't too thin.
 - A little slimmer than `ext-8` and the base shows a bit better. **The straight vertical edges at the left and right are still there.** The front left is still more green than black.
-- **They come from the flat ribbons.** I hid the ribbons group by group in the playtest: `ext-9-ribbons-hidden.jpg`, from left to right without the ribbons with a big curve (all the rings), without the flat ones (4.0/2.0 and the rings of 3.4), and with only the flat ones. Without the flat ones the edges are gone; with only them they are clearest. I didn't separate the 4.0/2.0 from the 3.4 ones at first hand, but the left picture has no 3.4 rings and still shows a short edge at the left and right.
+- **They come from the flat ribbons.** I hid the ribbons group by group in the playtest: `ext-9-ribbons-hidden.jpg`. Left: without the narrow rings (1.3 and 0.7). Middle: without all the flat ones (the ribbons of 4 to 2 and the rings of 3.4). Right: without the other ribbons, so the flat ones and the narrow rings are left. In the middle the edges are gone, on the right they are clearest. I hid the two kinds of flat ones together, so I can't say which of them does it.
 
 ## Changed by me
 
