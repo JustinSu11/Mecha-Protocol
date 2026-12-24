@@ -16,7 +16,12 @@ Draft PR 1327, branch `feat/ui-like-the-artifact`. Justin picked a design on pic
 
 ## Second try, after the stop at 13:09 UTC
 
-Fetch this branch again and build the game from it anew. Start with step 6, because it needs a fresh join, then go on with step 2 where you stopped (PC hangar and Awards are done), then 3, 4, 9, 7, 5. Step 8 is done. New since then: the tabs in Daily start 20 pixels in, like the rows below them, and on an upright phone the shop's tabs start 8 pixels in, like its cards.
+Fetch this branch again and build the game from it anew. Start with step 6, because it needs a fresh join, then A, then go on with step 2 where you stopped (PC hangar and Awards are done), then 3, 4, B, 9, 7, 5. Step 8 is done. New since then: the tabs in Daily start 20 pixels in, like the rows below them, and on an upright phone the shop's tabs start 8 pixels in, like its cards.
+
+Two new steps, both matter as much as 1 to 4:
+
+- **A. Build like a new player,** in the new screens: an upside down T of five cubes, a track under its middle with one click, two legs with the mirror. Once on a PC with the mouse, once in the iPhone emulator with two taps for each part. Every click has to say what happened: the part is there, or a red line says why not.
+- **B. Spotting is never blocked by mistake.** The server now checks that a pilot's camera can be where their device says. Put your mech on flat ground, right in front of a wreck, with its back to a ridge or slope, beside a wall and under a crane or roof, with a practice mech in plain sight. Turn the camera all the way around in steps of 45 degrees at the closest and the farthest zoom, aim at the mech and press Q (or fire the `Spot` remote from the client with the real camera). Count presses and red tags. Where the crosshair is on the mech and it stays without a tag and without "Nobody spotted", write down both positions.
 
 Step 10, one minute, on the server in edit mode: something in the place asks for `rbxassetid://nil`, as a picture and as a sound. No script in `src/` builds that address, so it is saved in the map. This names it:
 
