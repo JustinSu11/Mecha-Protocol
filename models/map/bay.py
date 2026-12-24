@@ -1,0 +1,915 @@
+"""The modeled pieces of the big hangar bay (docs/maps/hangar-look.md): walls, ribs, piers, door, roof, floor and what stands around.
+
+python bay.py -- <out folder> writes one .glb for each piece. Every piece is one mesh that takes all its materials from the
+trim sheet of bay_textures.py, so the whole bay costs a handful of textures. layout() says where each piece goes.
+
+Everything is written in the bay's Roblox axes: x along the hall, y up, z away from the arena, with 0 on the floor in the
+middle of the dock. A wall piece is written against its wall: x along it, y up and z out of it into the room.
+"""
+
+import json
+import math
+import os
+import random
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from bay_textures import MARKS, N, PX, ROWS  # noqa: E402
+
+# The hall, from docs/maps/giant-bay.md, counted from the middle of the dock at 4,170 studs.
+DOCK = 4170
+DOOR, WALL, ROOF, BEAMS = 3575 - DOCK, 4480 - DOCK, 440, 394
+WIDE, HIGH = 360, 350
+STAGE = 0.4  # the top of the turntable
+TURN = math.tan(math.pi / 32)
+FIELD, RIB = 86, 24  # a wall is made of fields between ribs, 110 studs apart
+PITCH = FIELD + RIB
+
+# The plates drawn on the sheet, in pixels: x, y, width, height. A modeled plate takes one of them whole, so no seam gets cut.
+WHITE = [(0, 0, 408, 512), (408, 0, 296, 512), (704, 0, 520, 512), (1224, 0, 328, 512), (1552, 0, 496, 512)]
+GRAPHITE = [(0, 512, 352, 320), (352, 512, 480, 320), (832, 512, 256, 320), (1088, 512, 544, 320), (1632, 512, 416, 320)]
+ORANGE = [(0, 832, 512, 192), (512, 832, 384, 192), (896, 832, 640, 192), (1536, 832, 512, 192)]
+VENT = [(0, 1024, 256, 192), (0, 1024, 512, 192)]
+
+
+def add(a, b, s=1.0):
+    return tuple(p + q * s for p, q in zip(a, b))
+
+
+def cross(a, b):
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def unit(a):
+    long = math.sqrt(sum(p * p for p in a)) or 1
+    return tuple(p / long for p in a)
+
+
+class Mesh:
+    """Faces with a place on the trim sheet. `sheet` names the picture it uses."""
+
+    def __init__(self, name, sheet="trim"):
+        self.name, self.sheet = name, sheet
+        self.points, self.faces, self.uvs, self.normals = [], [], [], []
+        self.pick = random.Random(name)
+
+    def face(self, points, uvs, normals=None):
+        """Corners against the clock, seen from outside. With normals, those say where outside is: Roblox hides the back of a face."""
+        if normals is None:
+            n = unit(cross(add(points[1], points[0], -1), add(points[2], points[0], -1)))
+            normals = [n] * len(points)
+        else:
+            winding = [sum(cross(p, q)[k] for p, q in zip(points, points[1:] + points[:1])) for k in range(3)]
+            if sum(w * sum(n[k] for n in normals) for k, w in enumerate(winding)) < 0:
+                points, uvs, normals = points[::-1], uvs[::-1], normals[::-1]
+        start = len(self.points)
+        self.points += points
+        self.faces.append(list(range(start, start + len(points))))
+        self.uvs.append(uvs)
+        self.normals.append(normals)
+
+    def row_uv(self, row, wide, high, scale=1.0, u0=None):
+        """The corners of a face on a row that runs sideways. It is cropped or shrunk, never stretched."""
+        a, b = ROWS[row]
+        a, b = a + 5, b - 5
+        need = high * PX / scale
+        if need > b - a:
+            scale, need = scale * need / (b - a), b - a
+        middle = (a + b) / 2 if need > (b - a) * 0.6 or row.startswith("plain") or row in ("dark", "steel") else a + need / 2
+        u0 = self.pick.random() if u0 is None else u0
+        u1 = u0 + wide * PX / scale / N
+        v0, v1 = 1 - (middle + need / 2) / N, 1 - (middle - need / 2) / N
+        return [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
+
+    def cell_uv(self, cell, inset=5):
+        x, y, w, h = cell
+        u0, u1, v0, v1 = (x + inset) / N, (x + w - inset) / N, 1 - (y + h - inset) / N, 1 - (y + inset) / N
+        return [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
+
+    def quad(self, middle, right, up, wide, high, uvs):
+        c = lambda s, t: add(add(middle, right, s * wide / 2), up, t * high / 2)
+        self.face([c(-1, -1), c(1, -1), c(1, 1), c(-1, 1)], uvs)
+
+    def slab(self, middle, right, up, wide, high, thick, face="plain white", side="plain graphite", bevel=0.8, cell=None, scale=1.0, back=False, cut=0.0, u0=None):
+        """A plate with chamfered edges. `middle` is on its back. `cut` takes its corners off."""
+        out = unit(cross(right, up))
+        bevel = min(bevel, thick * 0.6, wide * 0.3, high * 0.3)
+        if cut:
+            ring = lambda i: [(-wide / 2 + i, -high / 2 + cut), (-wide / 2 + cut, -high / 2 + i), (wide / 2 - cut, -high / 2 + i), (wide / 2 - i, -high / 2 + cut), (wide / 2 - i, high / 2 - cut), (wide / 2 - cut, high / 2 - i), (-wide / 2 + cut, high / 2 - i), (-wide / 2 + i, high / 2 - cut)]
+        else:
+            ring = lambda i: [(-wide / 2 + i, -high / 2 + i), (wide / 2 - i, -high / 2 + i), (wide / 2 - i, high / 2 - i), (-wide / 2 + i, high / 2 - i)]
+        at = lambda p, z: add(add(add(middle, right, p[0]), up, p[1]), out, z)
+        low, top, face_ring = ring(0), ring(0), ring(bevel)
+        n = len(low)
+        uv = self.cell_uv(cell) if cell else self.row_uv(face, wide, high, scale, u0)
+        put = lambda p: (uv[0][0] + (uv[1][0] - uv[0][0]) * (p[0] / wide + 0.5), uv[0][1] + (uv[3][1] - uv[0][1]) * (p[1] / high + 0.5))
+        self.face([at(p, thick) for p in face_ring], [put(p) for p in face_ring], [out] * n)
+        for i in range(n):
+            j = (i + 1) % n
+            a, b = low[i], low[j]
+            long = math.dist(a, b)
+            along = unit(add(at(b, 0), at(a, 0), -1))
+            to = unit(cross(along, out))
+            # The chamfer takes its light from both faces it joins, so the edge looks round. It wears down to steel.
+            uvs = self.row_uv("steel", long, 1.6)
+            self.face([at(top[i], thick - bevel), at(top[j], thick - bevel), at(face_ring[j], thick), at(face_ring[i], thick)], uvs, [to, to, out, out])
+            if thick - bevel > 0.05:
+                self.face([at(a, 0), at(b, 0), at(top[j], thick - bevel), at(top[i], thick - bevel)], self.row_uv(side, long, thick - bevel), [to] * 4)
+        if back:
+            self.face([at(p, 0) for p in reversed(low)], [put(p) for p in reversed(low)], [tuple(-c for c in out)] * n)
+
+    def plate(self, x, y, wide, high, z=0.0, thick=3.0, **more):
+        """A slab on a wall, by its lower left corner."""
+        self.slab((x + wide / 2, y + high / 2, z), (1, 0, 0), (0, 1, 0), wide, high, thick, **more)
+
+    def block(self, middle, size, rows="plain white", bevel=0.6, turn=None, scale=1.0, skip=""):
+        """A chamfered box. `rows` is one row, or a dict with rows for its sides: front, back, left, right, top, bottom."""
+        x, y, z = (s / 2 for s in size)
+        m = turn or (lambda v: v)
+        sides = {
+            "front": ((0, 0, 1), (1, 0, 0), (0, 1, 0), size[0], size[1], z),
+            "back": ((0, 0, -1), (-1, 0, 0), (0, 1, 0), size[0], size[1], z),
+            "right": ((1, 0, 0), (0, 0, -1), (0, 1, 0), size[2], size[1], x),
+            "left": ((-1, 0, 0), (0, 0, 1), (0, 1, 0), size[2], size[1], x),
+            "top": ((0, 1, 0), (1, 0, 0), (0, 0, -1), size[0], size[2], y),
+            "bottom": ((0, -1, 0), (1, 0, 0), (0, 0, 1), size[0], size[2], y),
+        }
+        b = min(bevel, x * 0.6, y * 0.6, z * 0.6)
+        look = lambda side: rows if isinstance(rows, str) else rows.get(side, rows.get("all", "plain graphite"))
+        for side, (out, right, up, wide, high, far) in sides.items():
+            if side in skip:
+                continue
+            c = lambda s, t: add(middle, m(add(add(tuple(o * far for o in out), right, s * (wide / 2 - b)), up, t * (high / 2 - b))))
+            long = wide < high * 0.75 and not look(side).startswith("plain")
+            uv = self.row_uv(look(side), high if long else wide, wide if long else high, scale)
+            uv = [uv[3], uv[0], uv[1], uv[2]] if long else uv
+            self.face([c(-1, -1), c(1, -1), c(1, 1), c(-1, 1)], uv, [m(out)] * 4)
+        # Twelve chamfers and eight corners.
+        for i in range(3):
+            j, k = (i + 1) % 3, (i + 2) % 3
+            h = (x, y, z)
+            for sj in (-1, 1):
+                for sk in (-1, 1):
+                    p = lambda si, onj: add(middle, m(tuple({i: si * (h[i] - b), j: sj * (h[j] - (0 if onj else b)), k: sk * (h[k] - (b if onj else 0))}[q] for q in range(3))))
+                    nj, nk = (m(tuple(s if q == w else 0 for q in range(3))) for w, s in ((j, sj), (k, sk)))
+                    pts, ns = [p(-1, True), p(1, True), p(1, False), p(-1, False)], [nj, nj, nk, nk]
+                    if sj * sk < 0:
+                        pts, ns = pts[::-1], ns[::-1]
+                    self.face(pts, self.row_uv("steel", size[i], 1.6), ns)
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                for sz in (-1, 1):
+                    pts = [(sx * x, sy * (y - b), sz * (z - b)), (sx * (x - b), sy * y, sz * (z - b)), (sx * (x - b), sy * (y - b), sz * z)]
+                    ns = [(sx, 0, 0), (0, sy, 0), (0, 0, sz)]
+                    if sx * sy * sz < 0:
+                        pts, ns = pts[::-1], ns[::-1]
+                    self.face([add(middle, m(q)) for q in pts], self.row_uv("steel", 1, 1)[:3], [m(q) for q in ns])
+
+    def sweep(self, profile, start, along, long, side, up, rows, caps=True, u0=None):
+        """Runs an outline along a line. `profile` holds points (s, t) on `side` and `up`, against the clock when seen from
+        the end that `along` points to, and `rows` the row of each of its edges."""
+        n = len(profile)
+        at = lambda p, d: add(add(add(start, side, p[0]), up, p[1]), along, d)
+        u0 = self.pick.random() if u0 is None else u0
+        for i in range(n):
+            j = (i + 1) % n
+            if not rows[i]:
+                continue
+            a, b = profile[i], profile[j]
+            uv = self.row_uv(rows[i], long, math.dist(a, b), 1.0, u0)
+            self.face([at(a, long), at(a, 0), at(b, 0), at(b, long)], [uv[1], uv[0], uv[3], uv[2]])
+        if caps:
+            low = [min(p[k] for p in profile) for k in (0, 1)]
+            size = [max(p[k] for p in profile) - low[k] or 1 for k in (0, 1)]
+            uv = self.row_uv("plain graphite", size[0], size[1])
+            put = lambda p: (uv[0][0] + (uv[1][0] - uv[0][0]) * (p[0] - low[0]) / size[0], uv[0][1] + (uv[3][1] - uv[0][1]) * (p[1] - low[1]) / size[1])
+            self.face([at(p, long) for p in profile], [put(p) for p in profile], [along] * n)
+            self.face([at(p, 0) for p in reversed(profile)], [put(p) for p in reversed(profile)], [tuple(-c for c in along)] * n)
+
+    def tube(self, points, r, row="plain white", sides=12, bends=5, collar=0.0, caps=True):
+        """A pipe through the points, round at its bends. `collar` puts a flange on it every so many studs."""
+        path = [points[0]]
+        for a, b, c in zip(points, points[1:], points[2:]):
+            q = min(r * 3, math.dist(a, b) * 0.45, math.dist(b, c) * 0.45)
+            s, e = add(b, unit(add(a, b, -1)), q), add(b, unit(add(c, b, -1)), q)
+            for k in range(bends + 1):
+                t = k / bends
+                path.append(tuple((1 - t) ** 2 * s[i] + 2 * t * (1 - t) * b[i] + t * t * e[i] for i in range(3)))
+        path.append(points[-1])
+        rings, far = [], 0.0
+        side = None
+        for i, p in enumerate(path):
+            d = unit(add(path[min(i + 1, len(path) - 1)], path[max(i - 1, 0)], -1))
+            if side is None:
+                side = unit(cross(d, (0, 1, 0) if abs(d[1]) < 0.9 else (1, 0, 0)))
+            side = unit(add(side, d, -sum(s * q for s, q in zip(side, d))))
+            up = cross(d, side)
+            rings.append(([add((0, 0, 0), add(tuple(c * math.cos(2 * math.pi * k / sides) for c in side), up, math.sin(2 * math.pi * k / sides))) for k in range(sides)], p, far))
+            far += math.dist(p, path[i + 1]) if i + 1 < len(path) else 0
+        a, b = ROWS[row]
+        a, b = a + 5, b - 5
+        for (n0, p0, d0), (n1, p1, d1) in zip(rings, rings[1:]):
+            for k in range(sides):
+                j = (k + 1) % sides
+                v = [1 - (a + (b - a) * abs(2 * (q / sides) - 1)) / N for q in (k, k + 1)]
+                u = [d * PX / N for d in (d0, d1)]
+                self.face([add(p0, n0[j], r), add(p0, n0[k], r), add(p1, n1[k], r), add(p1, n1[j], r)], [(u[0], v[1]), (u[0], v[0]), (u[1], v[0]), (u[1], v[1])], [n0[j], n0[k], n1[k], n1[j]])
+        if caps:
+            for (n, p, _), out in ((rings[0], add(path[0], path[1], -1)), (rings[-1], add(path[-1], path[-2], -1))):
+                self.face([add(p, q, r) for q in n], [self.row_uv("steel", 1, 1)[0]] * sides, [unit(out)] * sides)
+        if collar:
+            for p, q in zip(points, points[1:]):
+                d, long = unit(add(q, p, -1)), math.dist(p, q)
+                count = max(int(long // collar), 1)
+                for k in range(count):
+                    c = add(p, d, long * (k + 0.5) / count)
+                    self.tube([add(c, d, -r * 0.35), add(c, d, r * 0.35)], r * 1.28, "steel", sides)
+
+    def drum(self, a, b, r, row="plain orange", sides=28, cap="plain graphite", rim=0.06):
+        """A round body with a chamfer at both ends and a face to look at."""
+        d, long = unit(add(b, a, -1)), math.dist(a, b)
+        side = unit(cross(d, (0, 1, 0) if abs(d[1]) < 0.9 else (1, 0, 0)))
+        up = cross(d, side)
+        way = [add(tuple(c * math.cos(2 * math.pi * k / sides) for c in side), up, math.sin(2 * math.pi * k / sides)) for k in range(sides)]
+        e = min(r * rim * 2, long * 0.3)
+        steps = [(0, r - e), (e, r), (long - e, r), (long, r - e)]
+        ring = lambda i: [add(add(a, d, steps[i][0]), w, steps[i][1]) for w in way]
+        lean = [tuple(-c for c in d), None, None, d]
+        for i, look in ((0, "steel"), (1, row), (2, "steel")):
+            p, q = ring(i), ring(i + 1)
+            uv = self.row_uv(look, 2 * math.pi * r, max(math.dist(steps[i], steps[i + 1]), 0.1))
+            for k in range(sides):
+                j = (k + 1) % sides
+                u = [uv[0][0] + (uv[1][0] - uv[0][0]) * t / sides for t in (k, k + 1)]
+                n = lambda w, w2: [lean[i] or way[w], lean[i] or way[w2]] if i == 0 else [way[w], way[w2]]
+                m = lambda w, w2: [lean[i + 1] or way[w], lean[i + 1] or way[w2]]
+                self.face([p[j], p[k], q[k], q[j]], [(u[1], uv[0][1]), (u[0], uv[0][1]), (u[0], uv[3][1]), (u[1], uv[3][1])], n(j, k) + m(k, j))
+        uv = self.row_uv(cap, 2 * r, 2 * r)
+        for i, sign in ((0, 1), (3, -1)):
+            pts = ring(i)[::sign]
+            put = [(uv[0][0] + (uv[1][0] - uv[0][0]) * (0.5 + 0.5 * math.cos(2 * math.pi * k / sides)), uv[0][1] + (uv[3][1] - uv[0][1]) * (0.5 + 0.5 * math.sin(2 * math.pi * k / sides))) for k in range(sides)]
+            self.face(pts, put, [tuple(-c * sign for c in d)] * sides)
+
+    def packed(self, x0, y0, wide, high, cells, thick=(3, 6), gap=0.8, z=0.0, cut=0.0):
+        """Fills a stretch of wall with whole plates of the sheet, each with its own thickness."""
+        row, width = [], 0.0
+        while width < wide * 0.93:
+            fit = [c for c in cells if width + high * c[2] / c[3] < wide * 1.16 and (not row or c != row[-1])]
+            if not fit:
+                break
+            c = self.pick.choice(fit)
+            row.append(c)
+            width += high * c[2] / c[3]
+        x = x0
+        for c in row:
+            w = high * c[2] / c[3] * wide / width
+            self.plate(x + gap / 2, y0 + gap / 2, w - gap, high - gap, z, self.pick.uniform(*thick), cell=c, bevel=0.9, cut=cut)
+            x += w
+
+
+# ---- pieces of a wall
+
+
+def field_low(kind):
+    """The bottom of a field, 0 to 126: a heavy plinth, and above it machinery that differs from field to field."""
+    m = Mesh(f"WallLow{kind}")
+    w = FIELD
+    # A battered plinth: rubber foot, armor, a hazard lip and a bumper rail.
+    m.sweep([(0, 0), (22, 0), (22, 7), (17, 12), (15, 34), (19, 38), (19, 43), (0, 43)], (w / 2, 0, 0), (-1, 0, 0), w, (0, 0, 1), (0, 1, 0), [None, "dark", "plain graphite", "graphite", "plain graphite", "hazard", "grate", None])
+    for x in (-30, 0, 30):
+        m.block((x, 23, 18), (15, 17, 5), {"front": "vent", "all": "plain graphite"}, 0.7)
+    m.tube([(-w / 2, 12.5, 23), (w / 2, 12.5, 23)], 1.7, "plain orange", 10, collar=28)
+    m.plate(-w / 2, 43, w, 83, 0, 2, face="cell", bevel=0.2, scale=2)
+    if kind == "Shutter":
+        # A parts hatch with a roller door and a lamp over it.
+        for s in (-1, 1):
+            m.block((s * 36, 78, 7), (9, 66, 11), {"front": "beam", "all": "plain graphite"}, 0.8)
+        for k in range(7):
+            m.plate(-31, 45.5 + k * 8.4, 62, 7.6, 2, 3.4, face="orange", bevel=1.1)
+        m.block((0, 109, 9), (82, 10, 15), {"front": "graphite", "bottom": "warm", "all": "plain graphite"}, 1)
+        m.plate(-26, 106.5, 52, 5, 16.4, 0.6, face="hazard", bevel=0.2)
+    elif kind == "Vents":
+        for i, x in enumerate((-28.5, 0, 28.5)):
+            m.drum((x, 80, 1), (x, 80, 10), 13.4, "plain white", 28, "dark")
+            for k in range(5):
+                q = math.pi * k / 5 + i
+                m.slab((x, 80, 9.6), (math.cos(q), math.sin(q), 0), (-math.sin(q), math.cos(q), 0), 24, 2.6, 0.8, "plain graphite", bevel=0.2)
+            m.drum((x, 80, 9), (x, 80, 13), 4, "plain orange", 16, "plain orange")
+        m.packed(-w / 2, 96, w, 22, GRAPHITE, (4, 6))
+        m.packed(-w / 2, 45, w, 19, GRAPHITE, (4, 6))
+    elif kind == "Pipes":
+        for i, (r, row) in enumerate(((5.2, "plain white"), (3.2, "plain orange"), (3.2, "plain graphite"), (4.2, "plain white"))):
+            x = -30 + i * 14 + (2 if i > 1 else 0)
+            m.tube([(x, 44, 8), (x, 70 + i * 7, 8), (x + 13, 70 + i * 7, 8), (x + 13, 126, 8)], r, row, 14, collar=24)
+        for y in (54, 114):
+            m.block((0, y, 6), (82, 5, 8), {"front": "beam", "all": "plain graphite"}, 0.6)
+        m.drum((-27, 100, 9), (-27, 100, 15), 7, "plain graphite", 20, "plain white")
+        m.block((29, 58, 9), (18, 22, 12), {"front": "graphite", "all": "plain graphite"}, 0.8)
+    else:
+        # Pressure tanks in a cage.
+        for x in (-28, 0, 28):
+            m.drum((x, 47, 13), (x, 112, 13), 11, "white", 24, "plain white", 0.25)
+            for y in (58, 100):
+                m.drum((x, y, 13), (x, y + 3.4, 13), 11.8, "plain orange", 24)
+            m.tube([(x, 112, 13), (x, 119, 13), (x + 9, 119, 13)], 1.6, "steel", 10)
+        for y in (52, 80, 107):
+            m.block((0, y, 25.5), (84, 2.6, 2.6), "plain graphite", 0.5)
+    return m
+
+
+def field_mid(kind):
+    """126 to 262: a tray of cables, a stretch of armor and the windows of a control room behind a walkway."""
+    m = Mesh(f"WallMid{kind}")
+    w = FIELD
+    m.sweep([(0, 119), (13, 119), (15, 121), (15, 129), (13, 131), (0, 131)], (w / 2, 0, 0), (-1, 0, 0), w, (0, 0, 1), (0, 1, 0), ["dark", "steel", "pipes", "steel", "plain graphite", None])
+    m.plate(-w / 2 + 4, 117, w - 8, 2.4, 3, 9, face="warm", bevel=0.2)
+    m.plate(-w / 2, 131, w, 131, 0, 1.6, face="plain graphite", bevel=0.1)
+    if kind == "A":
+        m.packed(-w / 2, 133, w, 54, WHITE, (4, 7))
+        m.packed(-w / 2, 187, w, 22, VENT[:1] + GRAPHITE, (3, 5))
+    elif kind == "B":
+        m.packed(-w / 2, 133, w, 22, ORANGE[1:3] + GRAPHITE[:2], (4, 6))
+        m.packed(-w / 2, 155, w, 54, WHITE, (4, 7))
+    else:
+        # A tall alcove of cells with a brace across it, between two narrow plates.
+        for s in (-1, 1):
+            m.plate(s * 32 - 11, 133.5, 22, 75, 0, 7, cell=WHITE[1], bevel=1)
+        for k in range(3):
+            m.plate(-20.5, 134 + k * 25, 41, 24, 1.6, 1.6, face="cell", bevel=0.4, scale=2)
+        q = math.atan2(66, 34)
+        for s in (-1, 1):
+            m.slab((0, 171, 3), (math.cos(q), s * math.sin(q), 0), (-s * math.sin(q), math.cos(q), 0), 74, 5, 4, "orange", bevel=0.7)
+        m.drum((0, 171, 3), (0, 171, 9), 6.5, "plain graphite", 20, "plain white")
+    # The control room: a deep frame, its sill and a railing in front. Its glass is a piece of its own.
+    m.block((0, 212.5, 9), (w, 6, 18), {"front": "beam", "top": "grate", "bottom": "plain graphite", "all": "plain graphite"}, 0.6)
+    m.block((0, 254, 8), (w, 13, 16), {"front": "graphite", "bottom": "warm", "all": "plain graphite"}, 1.2)
+    for x in (-40.5, -13.5, 13.5, 40.5):
+        m.block((x, 231.5, 5), (4, 33, 8), "plain graphite", 0.7)
+    for y in (219, 222.4):
+        m.tube([(-w / 2, y, 17), (w / 2, y, 17)], 0.45, "plain orange", 8)
+    for k in range(8):
+        m.tube([(-w / 2 + 3 + k * 11.4, 215, 17), (-w / 2 + 3 + k * 11.4, 222.4, 17)], 0.45, "plain orange", 6)
+    return m
+
+
+def field_glass():
+    m = Mesh("WallGlass", "screens")
+    m.quad((0, 231.5, 4), (1, 0, 0), (0, 1, 0), FIELD, 33, [(0, 0.27), (0.62, 0.27), (0.62, 0.495), (0, 0.495)])
+    return m
+
+
+def field_high(kind):
+    """262 to 394: large armor for the painted signs, then dark cells and a round duct under the roof."""
+    m = Mesh(f"WallHigh{kind}")
+    w = FIELD
+    m.plate(-w / 2, 262, w, 132, 0, 1.6, face="plain graphite", bevel=0.1)
+    if kind == "Plain":
+        for k in range(2):
+            m.plate(-w / 2 + 0.6, 263 + k * 44, w - 1.2, 43, 0, 6, face="plain graphite", bevel=1.2, cut=5)
+        for s in (-1, 1):
+            m.block((s * 37, 307, 6), (6, 70, 3), "plain orange", 0.6)
+    else:
+        m.packed(-w / 2, 263, w, 50, WHITE, (4, 7))
+        m.packed(-w / 2, 313, w, 38, GRAPHITE, (4, 7))
+    m.plate(-w / 2, 352, w, 40, 1.6, 2, face="cell", bevel=0.4, scale=3)
+    m.tube([(-w / 2, 372, 17), (w / 2, 372, 17)], 11, "plain white", 18, caps=False)
+    for x in (-21.5, 21.5):
+        m.drum((x - 2.4, 372, 17), (x + 2.4, 372, 17), 12.6, "plain orange", 24)
+        m.block((x, 386, 9), (4, 16, 18), "plain graphite", 0.5)
+    return m
+
+
+def rib():
+    """The upright between two fields. Its middle is a column of lamps, as on the walls of a star destroyer's hangar."""
+    m = Mesh("WallRib")
+    h = RIB / 2
+    outline = [(-h, 0), (h, 0), (h, 18), (h - 4, 27), (5, 27), (5, 23), (-5, 23), (-5, 27), (-h + 4, 27), (-h, 18)]
+    rows = [None, "beam", "plain graphite", "plain white", "dark", "dark", "dark", "plain white", "plain graphite", "beam"]
+    m.sweep(outline, (0, 0, 0), (0, 1, 0), 394, (-1, 0, 0), (0, 0, 1), rows, caps=False)
+    for y0, y1 in ((62, 112), (138, 206), (222, 250), (270, 340)):
+        m.plate(-3.4, y0, 6.8, y1 - y0, 23, 2.4, face="cool", bevel=0.4)
+    # A foot, collars where the tiers meet, and a bracket under the roof beam.
+    m.block((0, 21, 14), (32, 42, 32), {"front": "graphite", "left": "graphite", "right": "graphite", "all": "plain graphite"}, 2)
+    m.plate(-13, 6, 26, 9, 30, 0.8, face="hazard", bevel=0.2)
+    m.block((0, 48, 15), (28, 9, 32), {"front": "orange", "left": "orange", "right": "orange", "all": "plain orange"}, 1.2)
+    for y in (125, 213, 259):
+        m.block((0, y, 14.5), (27, 11, 30), {"front": "beam", "all": "plain graphite"}, 1.2)
+    m.sweep([(0, 344), (30, 344), (46, 380), (46, 394), (0, 394)], (10, 0, 0), (-1, 0, 0), 20, (0, 0, 1), (0, 1, 0), [None, "beam", "plain orange", "dark", None])
+    return m
+
+
+def pier_nose():
+    """The front of a pier between two bays, 58 wide, seen from the whole lane: a light column and the number of the bay."""
+    m = Mesh("PierNose")
+    outline = [(-22, 0), (22, 0), (22, 8), (12, 20), (-12, 20), (-22, 8)]
+    m.sweep(outline, (0, 56, 0), (0, 1, 0), 338, (-1, 0, 0), (0, 0, 1), [None, "beam", "white", "plain graphite", "white", "beam"], caps=True)
+    for s in (-1, 1):
+        for y0, y1 in ((72, 150), (214, 300), (306, 370)):
+            m.plate(s * 7.5 - 1.6, y0, 3.2, y1 - y0, 20, 1.4, face="cool", bevel=0.3)
+    m.plate(-19, 158, 38, 50, 14, 10, face="plain graphite", bevel=1.6, cut=5)
+    m.plate(-15, 212, 30, 4, 20, 2, face="hazard", bevel=0.3)
+    # The foot: a bumper that a mech may scrape along.
+    m.block((0, 24, 2), (62, 48, 48), {"front": "graphite", "left": "graphite", "right": "graphite", "all": "plain graphite"}, 4)
+    m.plate(-29, 6, 58, 14, 26, 1.4, face="hazard", bevel=0.4)
+    m.block((0, 52, 1), (54, 9, 44), {"front": "orange", "left": "orange", "right": "orange", "all": "plain orange"}, 1.6)
+    return m
+
+
+def pier_side():
+    """The flank of the front pier, 66 wide: whole plates in three sizes and a column of light. 5 studs thick at most."""
+    m = Mesh("PierSide")
+    m.plate(-33, 48, 66, 346, 0, 1, face="plain graphite", bevel=0.2)
+    m.packed(-33, 60, 50, 46, WHITE, (3, 5))
+    m.packed(-33, 106, 50, 30, GRAPHITE, (2, 4))
+    m.packed(-33, 136, 50, 62, WHITE, (3, 5))
+    m.packed(-33, 198, 50, 24, ORANGE, (3, 5))
+    m.packed(-33, 222, 50, 58, WHITE, (3, 5))
+    m.packed(-33, 280, 50, 30, GRAPHITE, (2, 4))
+    m.packed(-33, 310, 50, 50, WHITE, (3, 5))
+    m.plate(-33, 362, 66, 30, 0, 4, face="beam", bevel=1, scale=2)
+    for y0, y1 in ((60, 134), (138, 220), (224, 306), (310, 360)):
+        m.plate(20, y0, 10, y1 - y0, 0, 3, face="plain white", bevel=0.8)
+        m.plate(23, y0 + 4, 4, y1 - y0 - 8, 3, 1, face="cool", bevel=0.3)
+    return m
+
+
+def shaft_panel():
+    """A stretch of the way to the lift, 124 by 175. Never thicker than 3 studs, because the largest mech has 15 on each side."""
+    m = Mesh("ShaftPanel")
+    m.plate(-62, 0, 124, 175, 0, 0.8, face="plain graphite", bevel=0.2)
+    m.plate(-61, 1, 122, 14, 0.8, 2, face="hazard", bevel=0.5)
+    m.packed(-61, 16, 122, 44, GRAPHITE, (1.6, 2.8))
+    m.packed(-61, 68, 122, 58, WHITE, (1.6, 2.8))
+    m.packed(-61, 134, 122, 40, GRAPHITE, (1.6, 2.8))
+    for y in (61, 127):
+        m.plate(-60, y, 120, 6, 0.8, 1.6, face="cool", bevel=0.4)
+    return m
+
+
+def riser():
+    """A supply pipe from floor to roof, where the door walls of two bays meet."""
+    m = Mesh("WallRiser")
+    m.tube([(0, 0, 9), (0, 394, 9)], 9, "plain white", 16, caps=False)
+    for y in (40, 124, 213, 260, 350):
+        m.drum((0, y - 3, 9), (0, y + 3, 9), 10.6, "plain orange", 18)
+    m.block((0, 10, 9), (28, 20, 28), {"front": "graphite", "all": "plain graphite"}, 2)
+    return m
+
+
+def roof_seam():
+    """120 studs of the girder where the roofs of two bays meet. It runs along z and hides the wedge between them."""
+    m = Mesh("RoofSeam")
+    m.sweep([(-17, 0), (-13, -34), (-7, -40), (7, -40), (13, -34), (17, 0)], (0, 0, 60), (0, 0, -1), 120, (1, 0, 0), (0, 1, 0), ["beam", "plain white", "cool", "plain white", "beam", None], caps=False)
+    for z in (-40, 0, 40):
+        m.block((0, -20, z), (33, 44, 5), "plain graphite", 0.8)
+    return m
+
+
+def door_frame():
+    """Half of the frame around the lift's door, from its opening at x 0 outwards. The other half is mirrored."""
+    m = Mesh("DoorFrame")
+    top = HIGH
+    outline = [(0, 0), (0, 14), (8, 26), (26, 26), (36, 12), (36, 0)]
+    m.sweep([(-p, q) for p, q in outline], (0, 0, 0), (0, 1, 0), top + 90, (-1, 0, 0), (0, 0, 1), ["hazard", "steel", "plain white", "beam", "graphite", None], caps=False)
+    for k in range(5):
+        m.plate(12, 66 + k * 58, 9, 44, 26, 1.6, face="cool" if k % 2 == 0 else "warm", bevel=0.4)
+        m.block((17, 58 + k * 58, 25), (26, 8, 8), {"front": "orange", "all": "plain orange"}, 1)
+    m.block((26, 24, 12), (50, 48, 34), {"front": "orange", "left": "orange", "right": "orange", "all": "plain orange"}, 4)
+    m.plate(4, 5, 44, 12, 29, 1, face="hazard", bevel=0.3)
+    # Half of the lintel, with the housing of the door leaves.
+    m.packed(-WIDE / 2, top + 2, WIDE / 2, 34, GRAPHITE, (13, 18))
+    m.packed(-WIDE / 2, top + 58, WIDE / 2, 32, VENT[1:] + GRAPHITE, (5, 9))
+    m.plate(-WIDE / 2, top + 37, WIDE / 2, 20, 0, 22, face="beam", bevel=1.4, scale=2)
+    for k in range(3):
+        m.plate(-50 - k * 58, top + 44, 40, 5, 22, 1.2, face="warm", bevel=0.3)
+    return m
+
+
+def door_leaf(kind):
+    """One of the four leaves, 360 by 87.5, in two versions. They slide behind each other, so nothing stands out more than 3 studs."""
+    m = Mesh(f"DoorLeaf{kind}")
+    m.packed(-WIDE / 2, 13, WIDE, 60, WHITE[:1] + WHITE[2:], (2.4, 3), 1.2, cut=6)
+    m.plate(-WIDE / 2, 0, WIDE, 13, 0, 2.6, face="hazard", bevel=0.8)
+    m.plate(-WIDE / 2, 73, WIDE, 14.5, 0, 2.6, face="beam", bevel=0.8, scale=1.6)
+    return m
+
+
+# ---- roof
+
+
+def truss():
+    """110 studs of a roof beam: two chords with a web of steel, 46 high. It starts at x 0."""
+    m = Mesh("RoofTruss")
+    for y, h in ((-3.5, 7), (-42, 8)):
+        m.block((55, y, 0), (110, h, 16), {"front": "beam", "back": "beam", "bottom": "plain white", "all": "plain graphite"}, 1, skip="leftright")
+    for k in range(4):
+        x = 13.75 + k * 27.5
+        for s in (-1, 1):
+            a, b = (x - s * 12, -38, 0), (x, -7, 0)
+            d = unit(add(b, a, -1))
+            m.slab(add(add(a, d, math.dist(a, b) / 2), (0, 0, 1), -2.5), d, cross((0, 0, 1), d), math.dist(a, b), 5, 5, "plain white", "plain graphite", 0.6, back=True)
+        m.block((x, -8, 0), (12, 8, 8), "plain graphite", 0.8)
+    return m
+
+
+def roof_panel(kind):
+    """110 by 104 studs of roof between two beams. Light falls through every other one."""
+    m = Mesh(f"Roof{kind}")
+    down = lambda x, z, wide, high, thick, **more: m.slab((x, 0, z), (1, 0, 0), (0, 0, 1), wide, high, thick, **more)
+    if kind == "Skylight":
+        for z in (-46, 46):
+            down(55, z, 109, 12, 9, face="graphite", bevel=1)
+        for x in (6, 55, 104):
+            down(x, 0, 10, 80, 9, face="plain graphite", bevel=1)
+        for x in (30.5, 79.5):
+            for k in range(4):
+                down(x, -30 + k * 20, 38, 18.6, 1.6, face="cool", bevel=0.3)
+    else:
+        for k in range(5):
+            down(55, -41.6 + k * 20.8, 109, 17, 5, face="cool" if k == 2 else "graphite" if k % 2 else "plain white", bevel=1.4, scale=1.4)
+        for s in (-1, 1):
+            m.tube([(0, -13, s * 24), (110, -13, s * 24)], 6.5, "plain white" if s < 0 else "plain graphite", 12, collar=36, caps=False)
+        m.block((55, -9, 0), (108, 6, 9), {"front": "pipes", "back": "pipes", "bottom": "pipes", "all": "plain graphite"}, 0.6)
+    return m
+
+
+def lamp_bank():
+    """A bank of high bay lamps under a beam: a rack with six bowls."""
+    m = Mesh("RoofLamps")
+    m.block((0, 6, 0), (112, 4, 5), {"front": "beam", "back": "beam", "all": "plain graphite"}, 0.6)
+    for k in range(6):
+        x = -45 + k * 18
+        m.drum((x, 5, 0), (x, -2, 0), 5, "plain graphite", 10)
+        m.drum((x, -1, 0), (x, -6, 0), 8, "plain orange", 14, "warm")
+    return m
+
+
+# ---- floor
+
+
+def trench():
+    """110 studs of a cable trench: grating between two steel edges, almost level."""
+    m = Mesh("FloorTrench")
+    up = lambda x, z, wide, high, thick, **more: m.slab((x, 0, z), (1, 0, 0), (0, 0, -1), wide, high, thick, **more)
+    up(0, 0, 110, 15, 0.12, face="grate", bevel=0.02, scale=1.9)
+    for s in (-1, 1):
+        up(0, s * 9.4, 110, 3.4, 0.22, face="steel", bevel=0.08)
+        up(0, s * 13.6, 110, 4.6, 0.1, face="hazard", bevel=0.02)
+    return m
+
+
+def track():
+    """110 studs of the lane's middle: two rails for the haulers in steel beds."""
+    m = Mesh("FloorTrack")
+    up = lambda x, z, wide, high, thick, **more: m.slab((x, 0, z), (1, 0, 0), (0, 0, -1), wide, high, thick, **more)
+    for s in (-1, 1):
+        up(0, s * 21, 110, 12, 0.1, face="beam", bevel=0.02, scale=1.5)
+        up(0, s * 21, 110, 2.4, 0.3, face="steel", bevel=0.1)
+    return m
+
+
+def stage_light():
+    """An eighth of the ring of light around the turntable, sunk into the floor between two steel edges."""
+    m = Mesh("StageLight")
+    steps = 8
+    ring = lambda r, k: (r * math.cos(math.pi / 4 * k / steps), r * math.sin(math.pi / 4 * k / steps))
+    for near, far, y, row in ((236, 238, 0.5, "steel"), (238, 243, 0.4, "cool"), (243, 245, 0.5, "steel")):
+        uv = m.row_uv(row, (far + near) / 2 * math.pi / 4 / steps, far - near, u0=0.1)
+        for k in range(steps):
+            (a, b), (c, d), (e, f), (g, h) = ring(near, k), ring(far, k), ring(far, k + 1), ring(near, k + 1)
+            m.face([(a, y, b), (g, y, h), (e, y, f), (c, y, d)], [uv[0], uv[1], uv[2], uv[3]], [(0, 1, 0)] * 4)
+    return m
+
+
+def mark(name, wide):
+    """A painted mark on a floor or a wall, `wide` studs across, flat on x and y."""
+    x, y, w, h = MARKS[name]
+    m = Mesh(f"Mark{name[0].upper()}{name[1:]}", "marks")
+    m.quad((0, 0, 0), (1, 0, 0), (0, 1, 0), wide, wide * h / w, [((x + 2) / N, 1 - (y + h - 2) / N), ((x + w - 2) / N, 1 - (y + h - 2) / N), ((x + w - 2) / N, 1 - (y + 2) / N), ((x + 2) / N, 1 - (y + 2) / N)])
+    return m
+
+
+# ---- what stands around
+
+
+def turned(x=0.0, y=0.0, z=0.0):
+    """Turns a vector around x, then z, then y, in degrees."""
+    ax, ay, az = (math.radians(q) for q in (x, y, z))
+
+    def go(v):
+        a, b, c = v
+        b, c = b * math.cos(ax) - c * math.sin(ax), b * math.sin(ax) + c * math.cos(ax)
+        a, b = a * math.cos(az) - b * math.sin(az), a * math.sin(az) + b * math.cos(az)
+        return (a * math.cos(ay) + c * math.sin(ay), b, -a * math.sin(ay) + c * math.cos(ay))
+
+    return go
+
+
+def robot_arm():
+    """A service arm as high as a small mech, with a welding head. It reaches to -z."""
+    m = Mesh("PropArm")
+    m.block((0, 5, 0), (44, 10, 44), {"all": "graphite", "top": "plain graphite"}, 2)
+    for s in (-1, 1):
+        m.plate(-20, 1.5, 40, 5, 22, 0.8, face="hazard", bevel=0.2)
+        m.block((s * 15, 11.5, 15), (6, 3, 6), "steel", 0.8)
+        m.block((s * 15, 11.5, -15), (6, 3, 6), "steel", 0.8)
+    m.drum((0, 10, 0), (0, 20, 0), 17, "plain graphite", 32)
+    m.drum((0, 20, 0), (0, 31, 0), 14, "orange", 32, "plain orange")
+    for s in (-1, 1):
+        m.block((s * 11, 40, 0), (7, 30, 20), {"left": "orange", "right": "orange", "all": "plain orange"}, 2)
+    m.drum((-17, 48, 0), (17, 48, 0), 9, "plain graphite", 28, "plain white")
+    # Upper arm, leaning back, with its piston and hoses.
+    lean = turned(x=14)
+    c = add((0, 48, 0), lean((0, 34, 0)))
+    m.block(c, (13, 62, 17), {"left": "orange", "right": "orange", "front": "plain orange", "back": "plain orange", "all": "plain orange"}, 2.6, lean)
+    for s in (-1, 1):
+        m.block(add((0, 48, 0), lean((s * 7.4, 34, 0))), (2, 40, 9), "plain graphite", 0.6, lean)
+    e = add((0, 48, 0), lean((0, 70, 0)))
+    m.drum(add(e, (-13, 0, 0)), add(e, (13, 0, 0)), 9.5, "plain graphite", 28, "plain white")
+    m.tube([add((0, 48, 0), lean((9.6, 4, 9))), add((0, 48, 0), lean((9.6, 36, 11))), add((0, 48, 0), lean((9.6, 60, 8)))], 2.1, "plain white", 12, collar=30)
+    m.tube([(-9, 22, 13), (-10, 46, 17), add(e, (-10, -20, 14)), add(e, (-10, 6, 11)), add(e, (-5, 8, -14))], 1.5, "dark", 10)
+    # Forearm, reaching forward and down.
+    reach = turned(x=-14)
+    c = add(e, reach((0, 0, -34)))
+    m.block(c, (12, 13, 64), {"left": "orange", "right": "orange", "all": "plain orange"}, 2.4, reach)
+    m.block(add(e, reach((0, 0, 12))), (14, 15, 16), {"all": "graphite"}, 2, reach)
+    h = add(e, reach((0, 0, -68)))
+    m.drum(add(h, (-8.5, 0, 0)), add(h, (8.5, 0, 0)), 6.6, "plain graphite", 24, "plain white")
+    drop = turned(x=-38)
+    m.block(add(h, drop((0, 0, -9))), (9, 9, 12), {"all": "plain white"}, 1.4, drop)
+    m.drum(add(h, drop((0, 0, -15))), add(h, drop((0, 0, -23))), 3.2, "steel", 18, "warm")
+    return m
+
+
+def hauler():
+    """A tracked tug with a crane mast, 46 long: the biggest thing people here drive. It looks along -z."""
+    m = Mesh("PropHauler")
+    for s in (-1, 1):
+        for z in (-15, 0, 15):
+            m.drum((s * 9, 4.6, z), (s * 15, 4.6, z), 4.6, "dark", 24, "plain graphite")
+            m.drum((s * 14.6, 4.6, z), (s * 15.6, 4.6, z), 2.2, "plain orange", 16)
+        m.block((s * 12, 10, 0), (8, 2.4, 46), {"left": "hazard", "right": "hazard", "all": "plain graphite"}, 0.6)
+    m.block((0, 9.4, 0), (20, 8, 46), {"front": "graphite", "back": "graphite", "all": "plain graphite"}, 1.4)
+    m.block((0, 17.4, -14), (21, 12, 14), {"left": "orange", "right": "orange", "back": "orange", "all": "plain orange"}, 1.8)
+    m.block((0, 18.8, -21), (17, 5.6, 1.4), {"back": "dark", "all": "plain graphite"}, 0.3)
+    for s in (-1, 1):
+        m.block((s * 10.3, 18.8, -14), (1.2, 5.6, 9), "dark", 0.3)
+        m.block((s * 7, 11.6, -23.4), (4, 2.4, 1.2), {"back": "warm", "all": "plain graphite"}, 0.2)
+    m.drum((-3, 24.4, -12), (3, 24.4, -12), 1.2, "plain orange", 12)
+    m.block((0, 15.4, 8), (18, 5, 24), {"left": "white", "right": "white", "top": "vent", "all": "plain white"}, 1)
+    m.drum((-6, 21, 12), (6, 21, 12), 5.6, "pipes", 22, "plain orange")
+    m.block((0, 23, 19.6), (12, 20, 4), {"front": "beam", "all": "plain graphite"}, 0.6)
+    return m
+
+
+def cargo(kind):
+    """Crates, tanks and reels in tidy groups, each on a floor of about 40 by 26 studs."""
+    m = Mesh(f"PropCargo{kind}")
+    if kind == "Crates":
+        for x, y, z, size, row, spin in ((-9, 7, 0, (22, 14, 18), "white", 0), (12, 6, 2, (16, 12, 16), "orange", 8), (-10, 20, -1, (18, 12, 14), "graphite", -7), (14, 16.4, 1, (12, 9, 12), "white", 20)):
+            turn = turned(y=spin)
+            m.block((x, y, z), size, {"front": row, "back": row, "left": row, "right": row, "all": f"plain {row}"}, 1.1, turn)
+            for s in (-1, 1):
+                m.block(add((x, y, z), turn((s * size[0] * 0.3, 0, 0))), (1.8, size[1] + 0.7, size[2] + 0.7), "plain graphite", 0.3, turn)
+        m.block((2, 0.5, 1), (46, 1, 24), "plain graphite", 0.3)
+    elif kind == "Tanks":
+        for k in range(3):
+            x = -16 + k * 16
+            m.drum((x, 2.4, 0), (x, 30, 0), 7, "white" if k != 1 else "orange", 24, "plain white", 0.3)
+            m.drum((x, 9, 0), (x, 11, 0), 7.5, "plain graphite", 24)
+            m.tube([(x, 30, 0), (x, 34, 0), (x + 5, 34, 0)], 1, "steel", 10)
+        for y in (6, 20):
+            for z in (-8.6, 8.6):
+                m.block((0, y, z), (52, 1.6, 1.6), "plain orange", 0.3)
+        for x in (-25, 25):
+            for z in (-8.6, 8.6):
+                m.block((x, 11, z), (2, 22, 2), "plain graphite", 0.4)
+        m.block((0, 1.2, 0), (54, 2.4, 20), {"front": "hazard", "back": "hazard", "all": "plain graphite"}, 0.5)
+    elif kind == "Reel":
+        for z in (-6, 6):
+            m.drum((0, 13, z - 0.8), (0, 13, z + 0.8), 12.5, "plain orange", 32, "plain orange")
+        m.drum((0, 13, -5.4), (0, 13, 5.4), 9, "pipes", 28)
+        for s in (-1, 1):
+            m.block((s * 9, 3, 0), (5, 6, 17), "plain graphite", 0.7)
+        m.tube([(6, 5, 0), (14, 0.8, 1), (22, 0.8, 9), (34, 0.8, 3), (46, 0.8, 10)], 0.8, "dark", 8)
+        m.block((-20, 5, 2), (11, 10, 9), {"front": "graphite", "back": "graphite", "all": "plain graphite"}, 0.7)
+    else:
+        # A bench with a wall of tools and a small display.
+        m.block((0, 5.6, 0), (38, 1.2, 9), {"top": "steel", "all": "plain graphite"}, 0.3)
+        for x in (-15, 0, 15):
+            m.block((x, 2.6, 0), (7, 5, 8), {"front": "orange", "all": "plain orange"}, 0.4)
+        m.block((0, 12, -4.4), (38, 12, 1), {"front": "cell", "all": "plain graphite"}, 0.3)
+        for k in range(9):
+            m.block((-16 + k * 4, 12 + (k % 3) * 1.2, -3.4), (1, 6 - k % 3, 0.8), "steel" if k % 2 else "plain orange", 0.2)
+        m.block((0, 19, -3), (36, 1.4, 3), {"bottom": "warm", "all": "plain graphite"}, 0.3)
+        for x, z in ((-24, 3), (25, 1)):
+            m.drum((x, 0, z), (x, 7.4, z), 3, "plain white", 18, "plain orange")
+    return m
+
+
+def barrier():
+    """A crash barrier, 40 long."""
+    m = Mesh("PropBarrier")
+    m.sweep([(-5, 0), (5, 0), (4, 3), (1.8, 10), (-1.8, 10), (-4, 3)], (-20, 0, 0), (1, 0, 0), 40, (0, 0, -1), (0, 1, 0), [None, "plain graphite", "hazard", "plain orange", "hazard", "plain graphite"])
+    return m
+
+
+def screen_frame():
+    """A hanging display, 96 by 48, with its yoke. Its picture is a piece of its own."""
+    m = Mesh("ScreenFrame")
+    m.plate(-51, -27, 102, 54, 0, 5, face="plain graphite", bevel=1.4, cut=6, back=True)
+    for s in (-1, 1):
+        m.plate(s * 53 - 2.4, -22, 4.8, 44, 0, 6, face="orange", bevel=0.8)
+        m.block((s * 34, 31, 1), (7, 14, 5), "plain graphite", 0.8)
+    m.block((0, 38, 0), (86, 5, 8), {"front": "beam", "all": "plain graphite"}, 0.7)
+    m.plate(-20, -30.4, 40, 3, 0, 5, face="warm", bevel=0.4)
+    return m
+
+
+def picture(name, box, wide):
+    """A lit picture from the sheet of displays. box is x, y, width and height as parts of the sheet."""
+    x, y, w, h = box
+    m = Mesh(name, "screens")
+    m.quad((0, 0, 0), (1, 0, 0), (0, 1, 0), wide, wide * h / w, [(x, 1 - y - h), (x + w, 1 - y - h), (x + w, 1 - y), (x, 1 - y)])
+    return m
+
+
+SCREENS = {"Scan": (0, 0, 0.5, 0.25), "Power": (0.5, 0, 0.5, 0.25), "List": (0, 0.25, 0.5, 0.25), "Ring": (0.5, 0.25, 0.5, 0.25), "Days": (0, 0.75, 0.5, 0.25), "Build": (0.5, 0.75, 0.5, 0.25)}
+SIZES = {"arrow": 60, "tracks": 40, "chevrons": 60, "oil": 34, "leak": 18, "scuff": 60, "keep": 90, "bay": 150, "fans": 40, "crest": 74, "strip": 110, "load": 150, "lift": 190, "danger": 150, "lane": 170}
+
+
+def pieces():
+    made = [field_low(k) for k in ("Shutter", "Vents", "Pipes", "Tanks")] + [field_mid(k) for k in "ABC"] + [field_high(k) for k in ("Plain", "Armor")]
+    made += [field_glass(), rib(), riser(), pier_nose(), pier_side(), shaft_panel(), roof_seam(), door_frame(), door_leaf("A"), door_leaf("B"), truss(), roof_panel("Skylight"), roof_panel("Ducts"), lamp_bank(), trench(), track(), stage_light()]
+    made += [robot_arm(), hauler(), barrier(), screen_frame()] + [cargo(k) for k in ("Crates", "Tanks", "Reel", "Bench")]
+    made += [mark(str(i), 60) for i in range(10)] + [mark(k, w) for k, w in SIZES.items()] + [picture(f"Screen{k}", box, 94) for k, box in SCREENS.items()]
+    return made
+
+
+# ---- where everything goes
+
+
+def layout(bay=1):
+    """Every piece of one bay: its name, its place, its turn around y in degrees, and more: scale, mirror, flat, color."""
+    pick = random.Random(bay)
+    put = []
+
+    def at(name, x, y, z, turn=0, **more):
+        put.append({"piece": name, "at": (x, y, z), "turn": turn, **more})
+
+    half = lambda z: (z + DOCK) * TURN
+    lows, mids, highs = ["Shutter", "Vents", "Pipes", "Tanks"], ["A", "B", "C"], ["Plain", "Armor"]
+    seen = {}
+
+    def field(x, z, turn, group, high=None, wide=1.0):
+        """One field. It never has the bottom or the middle of the field beside it."""
+        low = pick.choice([k for k in lows if k != seen.get((group, "low"))])
+        mid = pick.choice([k for k in mids if k != seen.get((group, "mid"))])
+        seen[group, "low"], seen[group, "mid"] = low, mid
+        for name in (f"WallLow{low}", f"WallMid{mid}", "WallGlass", f"WallHigh{high or pick.choice(highs)}"):
+            at(name, x, 0, z, turn, wide=wide)
+
+    # The wall behind the dock faces the arena, so it is turned around. Its seven fields fill the space between the piers.
+    pitch = (2 * (half(WALL) - 15) - RIB) / 7
+    for k in range(-3, 4):
+        field(k * pitch, WALL, 180, "back", "Plain" if abs(k) == 2 else "Armor", (pitch - RIB) / FIELD)
+    for k in range(-4, 4):
+        at("WallRib", (k + 0.5) * pitch, 0, WALL, 180)
+    # The bay's number, as high as a mech, on the plain armor to both sides of the dock.
+    two = f"{bay:02}"
+    for k in (-2, 2):
+        for i, digit in enumerate(two):
+            at(f"Mark{digit}", k * pitch + (13.5 if i == 0 else -13.5), 307, WALL - 6.3, 180, scale=0.72)
+    # Piers between two bays. They stand on the line to the next bay: each bay makes the front of the pier on its left, and
+    # the flanks that face it on both sides.
+    lean = math.degrees(math.atan(TURN))
+    side = lambda s, along, off: (s * (half(along) - off * math.cos(math.radians(lean))), along + off * math.sin(math.radians(lean)))
+    for near, turn in ((WALL - 135, 180), (WALL - 365, 180), (WALL - 295, 0)):
+        x, z = side(-1, near, 0)
+        at("PierNose", x, 0, z, turn + lean)
+        if near != WALL - 295:
+            q = math.radians(turn + lean)
+            at("MarkCrest", x + math.sin(q) * 24.3, 183, z + math.cos(q) * 24.3, turn + lean, scale=0.46)
+    for s in (-1, 1):
+        x, z = side(s, WALL - 62, 15)
+        field(x, z, -s * 90 - s * lean, f"pier{s}")
+        x, z = side(s, WALL - 117, 15)
+        at("WallRib", x, 0, z, -s * 90 - s * lean)
+        x, z = side(s, WALL - 330, 15)
+        at("PierSide", x, 0, z, -s * 90 - s * lean)
+    # The wall with the door.
+    for s in (-1, 1):
+        at("DoorFrame", s * WIDE / 2, 0, DOOR, 0, mirror=s < 0)
+        field(s * 268.5, DOOR, 0, f"front{s}", "Armor", 101 / FIELD)
+        at("WallRib", s * 331, 0, DOOR)
+        for k in range(3):
+            for y in (0, 175):
+                at("ShaftPanel", s * WIDE / 2, y, DOOR - 62 - 124 * k, -s * 90)
+    at("WallRiser", -half(DOOR), 0, DOOR, lean)
+    for k in range(4):
+        at(f"DoorLeaf{'AB'[k % 2]}", 0, HIGH - 87.5 * (k + 1), DOOR - 14 + 3.5 * k, leaf=k)
+    at("MarkLift", 0, HIGH + 20, DOOR + 18.6, scale=0.94)
+    # Roof.
+    beams = [DOOR + 60 + 120 * k for k in range(8)]
+    for i, z in enumerate(beams):
+        for name, along in (("RoofTruss", z), ("", z + 60)):
+            wide = 2 * half(along)
+            count = round(wide / PITCH)
+            step = wide / count
+            for k in range(count):
+                if name or i < 7:
+                    at(name or ("RoofSkylight" if (k + i) % 2 else "RoofDucts"), k * step - wide / 2, ROOF, along, wide=step / PITCH)
+        at("RoofSeam", -half(z), ROOF, z, lean)
+        for x in (-250, 0, 250):
+            at("RoofLamps", x, BEAMS - 10, z)
+    # Floor: rails along the lane, a trench in front of the docks, and paint.
+    lane = (DOOR + DOOR + 361) / 2
+    apron = DOOR + 361 + 36
+    for k in range(-4, 4):
+        x = (k + 0.5) * PITCH
+        if abs(x) < half(lane) + 20:
+            at("FloorTrack", x, 0, lane)
+        if abs(x) < half(apron) + 20:
+            at("FloorTrench", x, 0, apron)
+    flat = lambda name, x, z, turn=0, y=0.16, **more: at(name, x, y, z, turn, flat=True, **more)
+    for i in range(3):
+        flat("MarkChevrons", 0, DOOR + 92 + i * 78, 0, scale=1.25)
+    for s in (-1, 1):
+        flat("MarkArrow", s * 262, lane + s * 74, -s * 90, scale=0.9)
+        flat("MarkTracks", s * 34, lane + 60, 8 * s, scale=1.3)
+        flat("MarkTracks", s * 120, lane - 90, 80, scale=1.2)
+        flat("MarkKeep", s * 300, 40, s * 90 if s < 0 else -90)
+        flat("MarkOil", s * 276, -90 + s * 40, 40 * s)
+        flat("MarkScuff", s * 90, -286, 20 * s, scale=1.5)
+        flat("MarkFans", s * 214, -214, 0, scale=0.8)
+    # The stage: a ring of light around the turntable, and the crest of the yard in its middle, which turns with it.
+    for k in range(8):
+        at("StageLight", 0, 0, 0, 45 * k)
+    flat("MarkCrest", 0, 0, 180, STAGE + 0.15, scale=3.6)
+    flat("MarkLane", -230, lane, 180, scale=0.9)
+    flat("MarkBay", -250, -228 - 60, 180, scale=0.72)
+    for i, digit in enumerate(two):
+        flat(f"Mark{digit}", -322 - i * 46, -228 - 60, 180, scale=0.8)
+    # Props stand in the pockets beside the dock and by the walls, never in the lane, the dock or the way to the door.
+    for s in (-1, 1):
+        at("PropArm", s * 292, 0, 36, s * 90, mirror=s < 0)
+        at("PropArm", s * 292, 0, 150, s * 74, mirror=s < 0)
+    at("PropHauler", 322, 0, -118, 32)
+    at("PropHauler", -300, 0, -160, 96)
+    for name, x, z, turn in (("Tanks", -330, 84, 90), ("Crates", -336, -20, 78), ("Reel", 330, -44, 200), ("Bench", 366, 50, -90), ("Crates", 330, -190, 12), ("Reel", -330, 180, 60), ("Tanks", 340, 170, 90), ("Bench", -356, -118, 90)):
+        at(f"PropCargo{name}", x, 0, z, turn)
+    # The pilot's rig and desk stand at x 203, z -211: nothing may come between them and the dock.
+    for k in range(3):
+        at("PropBarrier", -(228 + k * 44), 0, -214 - 2 * k, -2)
+    for k in range(2):
+        at("PropBarrier", 282 + k * 44, 0, -216 - 2 * k, 2)
+    # Displays: two above the way to the door for whoever stands at the dock, and one over each pocket.
+    for s, name in ((-1, "List"), (1, "Ring")):
+        at("ScreenFrame", s * 268, 176, DOOR + 21, 0, scale=0.92)
+        at(f"Screen{name}", s * 268, 176, DOOR + 25.9, 0, scale=0.92)
+    for s, name in ((-1, "Days"), (1, "Scan")):
+        x = s * (half(WALL - 62) - 58)
+        at("ScreenFrame", x, 182, WALL - 72, 180 + s * 38)
+        q = math.radians(180 + s * 38)
+        at(f"Screen{name}", x + math.sin(q) * 5.3, 182, WALL - 72 + math.cos(q) * 5.3, 180 + s * 38)
+    return put
+
+
+def to_blender(m):
+    import bpy
+
+    data = bpy.data.meshes.new(m.name)
+    data.from_pydata([(x, -z, y) for x, y, z in m.points], [], m.faces)
+    layer = data.uv_layers.new(name="UVMap")
+    data.polygons.foreach_set("use_smooth", [True] * len(data.polygons))
+    layer.data.foreach_set("uv", [c for face in m.uvs for uv in face for c in uv])
+    data.normals_split_custom_set([(n[0], -n[2], n[1]) for face in m.normals for n in map(unit, face)])
+    return data
+
+
+def main():
+    import bpy
+
+    out = sys.argv[sys.argv.index("--") + 1]
+    os.makedirs(out, exist_ok=True)
+    total = {}
+    for m in pieces():
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        data = to_blender(m)
+        o = bpy.data.objects.new(m.name, data)
+        bpy.context.scene.collection.objects.link(o)
+        total[m.name] = sum(len(f) - 2 for f in m.faces)
+        bpy.ops.export_scene.gltf(filepath=os.path.join(out, m.name + ".glb"), export_format="GLB", export_normals=True, export_materials="NONE")
+    count = {}
+    for p in layout():
+        count[p["piece"]] = count.get(p["piece"], 0) + 1
+    for name, n in sorted(total.items(), key=lambda t: -t[1] * count.get(t[0], 0)):
+        print(f"{name:18} {n:6} triangles, {count.get(name, 0):3} in a bay")
+    print("one bay:", sum(count.values()), "pieces,", len(count), "different,", sum(total[k] * n for k, n in count.items()), "triangles; largest", max(total.values()))
+    with open(os.path.join(out, "layout.json"), "w") as f:
+        json.dump(layout(), f)
+
+
+if __name__ == "__main__":
+    main()
