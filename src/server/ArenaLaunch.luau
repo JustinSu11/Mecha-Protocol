@@ -102,15 +102,18 @@ local function laneOf(source: BasePart, model: Model, lane: number, lanes: numbe
 	return CFrame.new(across - middle.X, height, -middle.Z)
 end
 
--- The ready check uses this too, so a squad that counts as ready always passes the launch checks.
-function Launch.isAboard(airlock: Model, model: Model): boolean
+-- Whether a mech or pilot goes down with the airlock's floor, or is down there already.
+function Launch.isOver(airlock: Model, model: Model): boolean
 	local source = part(airlock, "Platform")
 	local pos = home(source):PointToObjectSpace(model:GetPivot().Position)
 	local highest = HIGHEST + 2 * MechSize.beyond(model)
-	return math.abs(pos.X) <= source.Size.X / 2
-		and math.abs(pos.Z) <= source.Size.Z / 2
-		and pos.Y >= 0
-		and pos.Y <= highest
+	return math.abs(pos.X) <= source.Size.X / 2 and math.abs(pos.Z) <= source.Size.Z / 2 and pos.Y <= highest
+end
+
+-- The ready check uses this too, so a squad that counts as ready always passes the launch checks.
+function Launch.isAboard(airlock: Model, model: Model): boolean
+	local above = home(part(airlock, "Platform")):PointToObjectSpace(model:GetPivot().Position).Y
+	return above >= 0 and Launch.isOver(airlock, model)
 end
 
 -- Whether a mech stands in front of the airlock, such as when the first one inside blocks the way.
@@ -199,7 +202,9 @@ local function carry(trip: Trip, frame: CFrame)
 	end
 end
 
-function Launch.launch(yard: Model, squads: { Squad })
+-- `sweep` takes out whoever got into an airlock too late. It runs when the doors have shut, and once more when the
+-- platforms are down, because a player's own device hears of the door a moment later.
+function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 	assert(yard:GetAttribute("LiftState") == "Ready" and #squads > 0, "No launch ready")
 	local down = Vector3.yAxis * depth(yard)
 	assert(#squads <= #lifts, "The map has fewer lifts than squads")
@@ -272,12 +277,14 @@ function Launch.launch(yard: Model, squads: { Squad })
 		travel(trips, 2, function(trip, t)
 			moveDoor(trip.leaves, t)
 		end)
+		sweep()
 		travel(trips, 5, function(trip, t)
 			local frame = home(trip.source) - down * t
 			moveWhole(trip.source, frame)
 			carry(trip, frame)
 		end)
 		task.wait(2)
+		sweep()
 		for _, trip in trips do
 			carry(trip, home(trip.platform) - down)
 		end

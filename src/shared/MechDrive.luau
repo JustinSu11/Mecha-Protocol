@@ -313,6 +313,12 @@ function MechDrive.isSkating(mech: Model): boolean
 	return mech:GetAttribute("Skating") == true and number(mech, "SkateSpeed") > 0
 end
 
+-- How fast a mech slows down or speeds up on the ground, in studs per second squared.
+function MechDrive.braking(mech: Model): number
+	local hold = number(mech, if MechDrive.isSkating(mech) then "SkateHold" else "Hold")
+	return ACCELERATION * hold / number(mech, "Heft") ^ 2
+end
+
 -- Turns `heading` toward `toward`, by at most `most` radians.
 local function turnStep(heading: CFrame, toward: Vector3, most: number): CFrame
 	local way = heading:VectorToObjectSpace(toward)
@@ -545,8 +551,7 @@ function MechDrive.step(
 		assert(typeof(thrust) == "Vector3", "Missing mech attribute Push")
 		velocity += root.CFrame:VectorToWorldSpace(thrust)
 	end
-	local hold = number(mech, if skating then "SkateHold" else "Hold")
-	local push = root.AssemblyMass * ACCELERATION * hold / number(mech, "Heft") ^ 2
+	local push = root.AssemblyMass * MechDrive.braking(mech)
 	local goingUp = jumpStep(mech, root, ground ~= nil, up)
 	local rise = if up and not down then number(mech, "Fly") else 0
 	-- The way up from a jump doesn't count against the time it can hover. Thrusters that lift it go first.
