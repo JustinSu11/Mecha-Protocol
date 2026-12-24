@@ -549,7 +549,6 @@ local list: { [string]: Part } = {
 		health = 244,
 		weight = 15,
 		size = { 4, 12, 44 },
-		impact = 5,
 		recoil = 0.1,
 		cut = 32,
 		mount = "Back",

@@ -981,7 +981,7 @@ Damage is per part: each part has its own HP, and a destroyed part breaks off al
   - **Each cut takes 1.38 of the 100 [weapon energy](#weapons),** the same share as in Robocraft, and the pool refills meanwhile. One blade never runs dry. Four that all touch do after about 10 seconds, and then cut about half as often. Guns on the same mech run out sooner. A cut that hurts nobody costs nothing.
   - **It goes deeper than one part,** like a punch: what is left when a part breaks goes on into at most four more.
   - **An EMP switches blades off** for as long as it does guns. A cut never topples a mech.
-  - **A charge still hits extra.** A blade that hits at speed also does damage by the collision formula below, with a high impact rating, and the speed that counts is the speed of the blade where it hits. A blade far out on a spinning mech therefore hits much harder than one standing still. The blade takes only 10% of that damage itself, and nothing from cutting.
+  - **Cutting does the work, not the charge.** A blade that hits at speed also does damage by the collision formula below, but no more than any other part: ram plates are for ramming. The speed that counts is the speed of the blade where it hits, so one far out on a spinning mech hits harder. The blade takes only 10% of that damage itself, and nothing from cutting. Until 2026-12-24 its impact rating was 5, from when blades couldn't cut. Eight blades at full speed then took about 900 off a bot in the first half second, a third of a starter mech, and it was gone before any cutting began.
   - **Each hit takes HP off a part,** and the part only breaks off when its HP runs out.
 - Collisions damage both parts: the struck part takes the full hit and the striking part takes a share of it.
 - **Arms punch.** Justin approved this on 2026-12-22: punching arms, so someone can build a gorilla mech, in place of the small fists. Each fist is now a whole arm with a shoulder, an elbow and a huge hand. The names, prices, odds and stats of the fists stay. The details below are Claude's choices, except where they say otherwise.
@@ -1023,7 +1023,7 @@ Justin chose the full Robocraft-style roster on 2026-12-19, over a smaller set o
 | --- | --- | --- | --- |
 | Machine gun | Sustained fire at any range | Straight, instant | Built |
 | Cannon | Hard hits at mid to long range | Straight, instant | Built |
-| Blade and fist | Contact | Ramming and punches, see above | Built |
+| Blade and fist | Contact | Cuts and punches, see above | Built |
 | Railgun | Sniper. The hardest shot that flies straight, and it goes through what it breaks | Straight, instant | Built |
 | Scattergun | Burst up close. Useless at range | 8 pellets in a 3 degree cone | Built |
 | Splash launcher | A stream of shells that needs no exact aim, and drains its energy in seconds | Straight, bursts on impact | Built |
@@ -1150,6 +1150,7 @@ Closing speed is how fast the two parts approach each other, in studs per second
 | Slow bump               | 15                      | 2             | 0                 | 0                   |
 | Kick with a plain foot  | 60                      | 2             | 80                | 24                  |
 | Charge with a ram plate | 60                      | 3             | 120               | 12                  |
+| Charge with a blade     | 60                      | 2             | 80                | 8                   |
 
 When two mechs charge each other, each part counts as both striker and struck. Every number here is a starting value to tune in playtests.
 
