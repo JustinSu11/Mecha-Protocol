@@ -1,0 +1,16 @@
+Pilot rig check, round 4. Code 3508618d, local copy, 2026-12-24. Heights in studs.
+station.luau: 32 docks, 0 errors, none sized before.
+31 older docks: solid base top 0.234 over the floor, 5.76 wide, same as the visible plate; rig marker 3.234 over the floor.
+Dock01: solid base top 0.750, 6.24 wide; rig marker 3.750 over the floor.
+
+Walking on from the open side: Dock06 and Dock27 from 5 directions, Dock01 from 3. Always arrived, 0.00 s stopped on the way.
+Lowest corner of the feet, against the plate's top:
+  on foot      Dock06 -0.065, Dock27 -0.060 to -0.065 (one reading -0.177), Dock01 -0.065; on the hall floor -0.060
+  plugged in   Dock06 -0.377 to -0.400 over 120 frames, Dock27 -0.348, Dock01 -0.089 (one reading each)
+  after X      Dock06 -0.174, root 3.158 over the plate again
+Plugged in, the root is held 3.000 over the plate. This avatar stands at 3.158 (HipHeight 2.108 + half of 2.100).
+Test at Dock01, by hand in the running copy: root raised by 0.158, lowest corner +0.063, whole feet visible, one toe tilted up.
+dock01-after-leaving.jpg was taken after that test.
+Low ends of the cables from the pilot's middle: 1.13 to 1.16 to each side, 0.98 to 1.01 up.
+E does nothing while plugged in. X leaves.
+Console: no red line from station.luau. The local copy can't reach the data stores, which is expected.
