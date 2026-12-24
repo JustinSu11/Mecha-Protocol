@@ -129,6 +129,8 @@ return function(dock, meshes, ids, plan, options)
 	local function piece(name, parent, by, longer)
 		local parts = {}
 		for channel, mesh in meshes[name] do
+			-- A big channel comes in several meshes: Accent, Accent2 and so on.
+			local kind = string.match(channel, "%a+")
 			local part = template(ids, `{name}.{channel}`):Clone()
 			part.Name = `{name} {channel}`
 			local at = mesh.at
@@ -138,20 +140,20 @@ return function(dock, meshes, ids, plan, options)
 			end
 			part.CFrame = ground * (by or CFrame.identity) * CFrame.new(at)
 			part.Color = Color3.fromHex(mesh.color)
-			part.Material = if channel == "Glow"
+			part.Material = if kind == "Glow"
 				then Enum.Material.Neon
-				elseif channel == "Secondary" and PLATED[name] then Enum.Material.DiamondPlate
+				elseif kind == "Secondary" and PLATED[name] then Enum.Material.DiamondPlate
 				else Enum.Material.Metal
 			part.Anchored = true
 			part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
-			part.CastShadow = channel ~= "Glow" and channel ~= "Detail"
+			part.CastShadow = kind ~= "Glow" and kind ~= "Detail"
 			part:SetAttribute("DockPiece", true)
 			-- For materials.luau: floors are slabs, railings and small pieces fine steel, and beams steel.
 			part:SetAttribute(
 				"Surface",
-				if channel == "Secondary" and (PLATED[name] or name == "DockFloor")
+				if kind == "Secondary" and (PLATED[name] or name == "DockFloor")
 					then "deck"
-					elseif channel == "Accent" or CLOSE[name] then "small"
+					elseif kind == "Accent" or CLOSE[name] then "small"
 					else "steel"
 			)
 			part.Parent = parent or dock

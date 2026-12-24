@@ -50,6 +50,6 @@ The other option is one giant dock for every mech. It is simpler, but the walkwa
 
 - **Practice entrances:** eight bays have a door to a practice arena behind the dock. The practice arenas have to move outward, and a way 360 studs wide has to fit beside the dock.
 - **Duos and trios:** two or three of the biggest mechs don't fit side by side on one platform. Only the Solo ring exists so far.
-- **Meshes over 20,000 triangles:** the railings of the bigger docks have to be split before an upload.
+- **Triangles:** the pieces that come in three sizes have about 116,000, 181,000 and 330,000 triangles. `dock.py` cuts every mesh over Roblox's 20,000 into several, so all three sizes can be uploaded. What 32 of the biggest cost in a full hangar isn't measured.
 - **Speed:** 32 of the biggest mechs are not measured.
 - The walkway changes in PR 1181 (mechs pass through walkways, posts stay solid) stay true for all three sizes.

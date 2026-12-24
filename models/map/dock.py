@@ -14,7 +14,8 @@ import math
 import os
 import sys
 
-import bpy
+import bpy  # before bmesh, which comes with it
+import bmesh
 from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -34,6 +35,7 @@ SIZES = {
     "Giant": dict(room=165, levels=(80, 152, 224), top=344, columns=(-150, -58, 14, 98, 181), steel=1.5, board=(352, 1.7), rings=((31, 53, 12), (54, 76.5, 24), (77.5, 104, 30), (105, 134, 40), (135, 168, 48), (169, 202, 60), (203, 236, 72))),
 }
 WIDE = 18  # of every walkway
+MOST = 20000  # triangles in one mesh, which is Roblox's limit
 
 
 def use(size):
@@ -528,6 +530,59 @@ PIECES = [(make, "") for make in (dock_frame, dock_strips, dock_decks, dock_brid
 PIECES += [(make, size) for size in SIZES if size for make in SIZED]
 
 
+def split(objects):
+    """Cuts a mesh that is over the 20,000 triangles Roblox takes into several, from the bottom up: Accent, Accent2, Accent3.
+
+    It only cuts between loose pieces such as posts and bolts, so no edge or shading changes."""
+    made = []
+    for o in objects:
+        made.append(o)
+        size = [len(f.vertices) - 2 for f in o.data.polygons]
+        if sum(size) <= MOST:
+            continue
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bm.faces.ensure_lookup_table()
+        left, pieces = set(bm.faces), []
+        for start in bm.faces:
+            if start not in left:
+                continue
+            left.remove(start)
+            piece = [start]
+            for f in piece:
+                for other in {g for v in f.verts for g in v.link_faces} & left:
+                    left.remove(other)
+                    piece.append(other)
+            low = min(v.co.z for f in piece for v in f.verts)
+            side = sum(f.calc_center_median().x for f in piece) > 0
+            pieces.append((round(low / STEP), side, len(pieces), [f.index for f in piece]))
+        bm.free()
+        groups, count = [set()], 0
+        for *_, piece in sorted(pieces):
+            more = sum(size[i] for i in piece)
+            if count + more > MOST:
+                groups.append(set())
+                count = 0
+            groups[-1].update(piece)
+            count += more
+        whole = o.data
+        for number, group in enumerate(groups, 1):
+            part = o
+            if number > 1:
+                part = o.copy()
+                part.name = part["channel"] = f"{o.name}{number}"
+                bpy.context.scene.collection.objects.link(part)
+                made.append(part)
+            bm = bmesh.new()
+            bm.from_mesh(whole)
+            bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.index not in group], context="FACES")
+            part.data = bpy.data.meshes.new(part.name)
+            bm.to_mesh(part.data)
+            bm.free()
+            part.data.materials.append(whole.materials[0])
+    return made
+
+
 def main():
     out, *only = sys.argv[sys.argv.index("--") + 1 :]
     out = os.path.abspath(out)
@@ -543,6 +598,7 @@ def main():
         p, colors = make()
         objects, _ = p.finish()
         paint(objects, {channel: (color, "Neon" if channel == "Glow" else "Metal") for channel, color in colors.items()})
+        objects = split(objects)
         counts = {o.name: sum(len(f.vertices) - 2 for f in o.data.polygons) for o in objects}
         low = [min(v.co[i] for o in objects for v in o.data.vertices) for i in range(3)]
         high = [max(v.co[i] for o in objects for v in o.data.vertices) for i in range(3)]
