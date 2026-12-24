@@ -160,8 +160,9 @@ function FilmKit.flip(parent: Instance, sheets: { string }, across: number, brig
 			wall.CFrame = frame
 			local moment = math.clamp(age * moments * #sheets // 1, 0, moments * #sheets - 1)
 			for index, picture in pictures do
-				-- Every sheet stays loaded, so none of them flickers when its turn comes.
-				picture.ImageTransparency = if index == moment // moments + 1 then clear else 1
+				-- Roblox only loads a picture once it is drawn, so the sheets that wait are drawn too faint to see. With 1, the fire was gone
+				-- for three frames each time the next sheet came.
+				picture.ImageTransparency = if index == moment // moments + 1 then clear else 0.99
 			end
 			local now = moment % moments
 			pictures[moment // moments + 1].ImageRectOffset = Vector2.new(now % across, now // across) * cell
