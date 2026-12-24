@@ -127,7 +127,7 @@ local function world(count: number, needed: number?)
 	local lifts: { any } = {}
 	-- What runs beside the match loop. Each waits on every frame, so the test can look at things meanwhile.
 	local threads: { thread } = {}
-	local made: any = { breaks = false }
+	local made: any = { breaks = false, bots = {} }
 
 	local modules: any = {}
 	local services = {
@@ -247,8 +247,14 @@ local function world(count: number, needed: number?)
 		list = function()
 			return {}
 		end,
+		-- Bots wait out of sight, 300 studs under one of the places. What the test puts into `bots` goes along.
 		board = function()
-			return {}
+			local squads = {}
+			for index, mech in made.bots do
+				mech.frame = CFrame.new(MIDDLE + Vector3.new(0, -300, 2300))
+				squads[index] = { airlock = places[1], mechs = { mech } }
+			end
+			return squads
 		end,
 		arrived = function()
 			return 0
@@ -393,6 +399,8 @@ local mates = { w.drive(4, Vector3.new(-2500, 0, 0)), w.drive(5, Vector3.new(250
 local pupil = w.drive(6, Vector3.new(0, 0, 2600))
 w.players[6]:SetAttribute("Guide", "Aim")
 w.tick()
+-- Two bots go along, one of them big.
+w.bots = { newMech(Vector3.new(100, 100, 100), Vector3.zero), newMech(BIG, Vector3.new(0, 30, 0)) }
 w.launch()
 -- Player 7 drives out too late.
 local late = w.drive(7, OUT)
@@ -405,6 +413,10 @@ local stood: { [any]: any } = {}
 local last: { [any]: any } = {}
 local arrived: { [any]: boolean } = {}
 while w.frame() do
+	for _, bot in w.bots do
+		local above = bot.frame.Position - MIDDLE
+		assert(Vector3.new(above.X, 0, above.Z).Magnitude > YARD, "A bot is under the yard while the mechs sink")
+	end
 	for _, mech in riders do
 		local high, low = ends(mech)
 		local before = last[mech]
@@ -447,6 +459,14 @@ assert(
 	(stood[giant].at - MIDDLE - Vector3.new(1500, 0, 0)).Magnitude < 210,
 	"The biggest mech didn't go down where it was"
 )
+for index, bot in w.bots do
+	local lift = w.lifts[3 + index].platform
+	local high, low = ends(bot)
+	assert(
+		math.abs(low - (lift.CFrame.Position.Y + 3 + 2)) < 0.01 and high > low,
+		`Bot {index} doesn't stand on its lift`
+	)
+end
 local fromStage = (w.hatches[2].floor - MIDDLE).Magnitude - w.hatches[2].wide / 2
 assert(fromStage >= STAGE - 0.01, `A hatch opened {fromStage} studs from the middle, on the stage`)
 assert((mates[1].frame.Position - mates[2].frame.Position).Magnitude < 181, "Squadmates came up apart")
@@ -483,4 +503,6 @@ assert(#w.hatches == 1)
 for _, hatch in w.hatches do
 	assert(not hatch.isOpen, "A hatch stayed open")
 end
-print("ok: whoever is out in the yard in a mech rides down from where it is and stands on a lift in the arena")
+print(
+	"ok: whoever is out in the yard in a mech rides down from where it is and stands on a lift in the arena, and bots come up beside them unseen"
+)

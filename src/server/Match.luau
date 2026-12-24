@@ -267,7 +267,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			for _, mech in squad.mechs do
 				table.insert(together, { model = mech })
 			end
-			table.insert(squads, { airlock = squad.airlock, riders = together })
+			table.insert(squads, { airlock = squad.airlock, riders = together, isBelow = hasYard })
 		end
 		boarded = #squads
 		-- Whoever drove or walked in while the door closed isn't going, and would be left in the pit. The yard has no pits.
