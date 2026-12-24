@@ -1,5 +1,6 @@
 -- Builds a local test place: an older saved map with these scripts in it.
--- lune run tmp/balance-studio/place.luau <map.rbxl> <code.rbxl from "rojo build"> <new file.rbxl> <lanes|arena>
+-- lune run tmp/balance-studio/place.luau <map.rbxl> <code.rbxl from "rojo build"> <new file.rbxl> <lanes|arena|play>
+-- "play" is the usual game without any test in it.
 -- Run it in the folder of the repo.
 local fs = require("@lune/fs")
 local process = require("@lune/process")
@@ -7,7 +8,7 @@ local roblox = require("@lune/roblox")
 local serde = require("@lune/serde")
 
 local mapPath, codePath, outPath, mode = table.unpack(process.args)
-assert(mode == "lanes" or mode == "arena", "needed: map, code, new file, and lanes or arena")
+assert(mode == "lanes" or mode == "arena" or mode == "play", "needed: map, code, new file, and lanes, arena or play")
 assert(not fs.isFile(outPath), "the new file already exists: " .. outPath)
 local map = roblox.deserializePlace(fs.readFile(mapPath))
 local code = roblox.deserializePlace(fs.readFile(codePath))
@@ -42,6 +43,15 @@ for _, thing in map:GetService("ServerScriptService"):GetChildren() do
 		print("leftover in ServerScriptService, taken out:", thing.Name)
 		thing:Destroy()
 	end
+end
+
+if mode == "play" then
+	for _, name in { "BalanceTest", "MechTest", "BotTest" } do
+		map:GetService("Workspace"):SetAttribute(name, nil)
+	end
+	fs.writeFile(outPath, roblox.serializePlace(map))
+	print("wrote", outPath, mode)
+	process.exit(0)
 end
 
 local builds = require("./builds")

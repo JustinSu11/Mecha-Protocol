@@ -42,6 +42,12 @@ for _, side in { -1, 1 } do
 		assert(ahead * ahead + aside * aside <= 1)
 	end
 end
+-- It fights from within 960 studs, also with guns that reach 2,260, because it aims too badly for more. With a scattergun
+-- it still has to come as close as that needs.
+local far = BotBrain.distance(2260)
+assert(BotBrain.walk(1000, far, 1) == 1, "A bot stands farther off than it can aim")
+assert(BotBrain.walk(900, far, 1) == 0, "A bot comes closer than it has to")
+assert(BotBrain.walk(700, BotBrain.distance(750), 1) == 1, "A bot with a scattergun stands too far off")
 -- On wheels and tracks it drives ahead until it is close and backward until it is far again, so it never stops.
 assert(BotBrain.gear(900, 1000, -1) == 1 and BotBrain.gear(100, 1000, 1) == -1)
 assert(BotBrain.gear(750, 1000, 1) == 1 and BotBrain.gear(750, 1000, -1) == -1)
