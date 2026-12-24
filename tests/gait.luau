@@ -129,6 +129,4 @@ for look = 0, STEPS - 1 do
 	local _, slide = Gait.bend(distance, 1 - KNEE, KNEE - ANKLE)
 	assert(distance - (1 - ANKLE) - slide < 1e-9, `The foot was out of reach at {look / STEPS}`)
 end
-assert(Gait.shake(0) == 1 and Gait.shake(300) == 0 and Gait.shake(5000) == 0)
-assert(Gait.shake(50) > Gait.shake(140) and Gait.shake(140) > 0, "Closer shaking should be stronger")
-print("ok: steps, planted feet, knees, shaking, opposite legs, swing limit, full cycles, standing still and wheels")
+print("ok: steps, planted feet, knees, opposite legs, swing limit, full cycles, standing still and wheels")

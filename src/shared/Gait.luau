@@ -52,9 +52,6 @@ local SPARE, SHORTEST = 1, 0.4
 local SWING = math.rad(24)
 -- Below this speed a pilot's leg swings less, so they come to rest with their feet together.
 local FULL_SWING_SPEED = 20
--- How far the view moves when the ground shakes right next to it, and how far away that can still be felt, in studs.
-local BIGGEST_SHAKE = 1
-local SHAKE_REACH = 300
 
 -- How far a mech walks in one full cycle. Its feet stand still on the ground while they carry it.
 function Gait.stride(legLength: number, duty: number?): number
@@ -164,11 +161,6 @@ function Gait.kick(peak: number, heft: number): number
 	local swing = BOUNCE / heft * math.sqrt(1 - DAMPING * DAMPING)
 	local turnsAt = math.atan2(swing, fade) / swing
 	return peak * swing / (math.exp(-fade * turnsAt) * math.sin(swing * turnsAt))
-end
-
--- How far shaking ground moves the view of someone `distance` studs away. Only a charging gun shakes the ground.
-function Gait.shake(distance: number): number
-	return BIGGEST_SHAKE * math.max(1 - distance / SHAKE_REACH, 0) ^ 2
 end
 
 -- The angle of a wheel after rolling `distance`.
