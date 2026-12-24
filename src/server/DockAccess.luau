@@ -59,6 +59,7 @@ local function startLift(model: Instance, stops: Instance)
 			index += 1
 			local prompt = Instance.new("ProximityPrompt")
 			prompt.Name = "LiftPrompt"
+			prompt.Style = Enum.ProximityPromptStyle.Custom
 			prompt.ActionText = NAMES[to]
 			prompt.KeyboardKeyCode, prompt.GamepadKeyCode = KEYS[index][1], KEYS[index][2]
 			prompt.Exclusivity = Enum.ProximityPromptExclusivity.AlwaysShow

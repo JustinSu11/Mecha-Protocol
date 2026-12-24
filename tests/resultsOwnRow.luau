@@ -9,7 +9,7 @@ local Scoreboard = require("../src/shared/Scoreboard")
 
 local made: { any } = {}
 local function thing(parent: any?): any
-	local item: any = { Parent = parent, Visible = true, Text = "" }
+	local item: any = { Parent = parent, Visible = true, Text = "", Size = roblox.UDim2.new() }
 	table.insert(made, item)
 	return item
 end
@@ -24,6 +24,7 @@ local modules: { [string]: any } = {
 	Scoreboard = Scoreboard,
 	UiText = require("../src/shared/UiText"),
 	TvScale = { limit = function() end },
+	UiImages = { icon = function() end },
 	ShopUi = {
 		colors = colors,
 		fonts = {},
@@ -36,9 +37,10 @@ local modules: { [string]: any } = {
 		list = function(parent)
 			return thing(parent)
 		end,
-		pad = function() end,
-		bar = function(parent)
-			return { frame = thing(parent), set = function() end }
+		hug = function() end,
+		fade = function() end,
+		text = function(size)
+			return size
 		end,
 	},
 }
@@ -124,10 +126,10 @@ local eight = "Bot1, Bot2, Bot3, Bot4, Bot5, Bot6, Bot7, "
 for _, size in { 1, 2, 3 } do
 	check(computer, size, 9, eight .. "9. Pat", "9. Pat")
 	check(computer, size, 32, eight .. "32. Pat", "32. Pat")
-	check(phone, size, 4, "Bot1, Bot2, 4. Pat", "4. Pat")
+	check(phone, size, 5, "Bot1, Bot2, Bot3, 5. Pat", "5. Pat")
 	-- Near enough to the top, the table is as before. So is the row after someone was further down.
 	check(computer, size, 8, eight .. "Pat", "Pat")
-	check(phone, size, 1, "Pat, Bot2, Bot3", "Pat")
+	check(phone, size, 1, "Pat, Bot2, Bot3, Bot4", "Pat")
 	-- Someone who only watched has no row of their own.
 	check(computer, size, nil, eight .. "Bot8", "")
 end

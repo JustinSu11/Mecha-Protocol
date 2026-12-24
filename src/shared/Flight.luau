@@ -1,25 +1,61 @@
 --!strict
--- How thrusters that push up carry a mech, and how fast it may fall.
+-- How thrusters that push up carry a mech, and how fast it may fall. Justin chose on 2026-12-24 that a flyer holds its
+-- height, that one too heavy for what lifts it sinks, and that flying has a top. The numbers are Claude's choice, to
+-- tune in playtests.
 local Pace = require("./Pace")
 
 local Flight = {}
 
 -- The fastest thrusters lift a mech, in studs per second. The server allows climbing at this speed.
 Flight.MAX_RISE = 60 * Pace
+-- How fast a flyer goes down while its pilot holds the sink key, in studs per second.
+Flight.SINK = 60 * Pace
 -- A mech never falls faster than this, in studs per second, or it could end up below the ground.
 Flight.MAX_FALL = 200
+-- Lift is what pushes the mech up, divided by its weight. With less than this it is too heavy to fly.
+Flight.LEAST_LIFT = 20 * Pace
+-- How long the jump key has to be held to fly off the ground, in seconds. A shorter press is only a jump.
+Flight.TAP = 0.25
+-- How far over the arena's floor a mech can fly, in studs, so flak on the ground always reaches it. Lift fades over the
+-- last FADE studs.
+Flight.CEILING = 1800
+local FADE = 100
+-- How fast a mech that is too heavy to fly sinks, in studs per second: one that just misses it, and one with no lift.
+-- Falling is as fast as it always was, so the second one stays under MAX_FALL.
+local LEAST_DROP, MOST_DROP = 10 * Pace, 150
 -- How hard thrusters catch a falling mech, on top of carrying its weight, in studs per second squared.
 local CATCH = 160 * Pace
 
--- `speed` is how fast the mech rises now and `rise` how fast its thrusters lift it, or 0 while they are off.
--- `seconds` is how long until the next call, so gravity is caught before it takes the mech below either speed.
--- Returns the speed to aim for and the most acceleration to use for it. No acceleration leaves it to gravity.
-function Flight.vertical(speed: number, rise: number, gravity: number, seconds: number): (number, number)
-	if rise > 0 then
-		-- A jump starts faster than the thrusters lift, and gravity slows it down to their speed.
-		return rise, if speed - gravity * seconds < rise then gravity + CATCH else 0
+-- Whether this much lift takes a mech off the ground and holds it there.
+function Flight.canFly(lift: number): boolean
+	return lift >= Flight.LEAST_LIFT
+end
+
+-- How fast a flying mech should go up, or down if negative. `room` is how far its feet are under the highest place it
+-- can fly.
+function Flight.aim(lift: number, up: boolean, down: boolean, room: number): number
+	if not Flight.canFly(lift) then
+		local drop = MOST_DROP + (LEAST_DROP - MOST_DROP) * lift / Flight.LEAST_LIFT
+		return -(if down then math.max(drop, Flight.SINK) else drop)
+	elseif down then
+		return -Flight.SINK
+	elseif room < 0 then
+		return math.max(room, -Flight.SINK)
 	end
-	return -Flight.MAX_FALL, if speed - gravity * seconds < -Flight.MAX_FALL then gravity + CATCH else 0
+	return if up then lift * math.min(room / FADE, 1) else 0
+end
+
+-- `speed` is how fast the mech rises now and `aim` how fast it should, or -MAX_FALL while nothing carries it.
+-- `seconds` is how long until the next call, so gravity is caught before it takes the mech below that speed.
+-- `flies` is whether its thrusters are strong enough to fly.
+-- Returns the most acceleration to use to get there. None leaves it to gravity.
+function Flight.pull(speed: number, aim: number, gravity: number, seconds: number, flies: boolean?): number
+	if speed - gravity * seconds < aim then
+		return gravity + CATCH
+	end
+	-- A jump starts faster than the thrusters lift, and gravity slows it down to their speed. A flyer rises Pace times as
+	-- fast as it once did, so its thrusters help gravity, or it would drift far past the height where its pilot lets go.
+	return if flies then gravity * (Pace - 1) else 0
 end
 
 return Flight

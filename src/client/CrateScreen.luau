@@ -1,6 +1,7 @@
 --!strict
 -- The shop's Crates tab: a card for every crate, and a page for each with its odds, where it is opened and bought.
 -- The server decides what is inside.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -13,7 +14,7 @@ local GridFit = require(Shared:WaitForChild("GridFit"))
 local HeldParts = require(Shared:WaitForChild("HeldParts"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local Products = require(Shared:WaitForChild("Products"))
-local TextColor = require(Shared:WaitForChild("TextColor"))
+local TextPx = require(Shared:WaitForChild("TextPx"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
@@ -33,18 +34,24 @@ local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local CrateScreen = {}
 
 local REFRESH_EVERY = 0.2
+-- The chip that takes the mark off the part being chased.
+local NO_MARK = "NO MARK"
 -- Cheapest first. The last two are the Robux crates, which only hold their place until they have products.
 local ORDER = { "Rustbox", "Lockbox", "Warden", "Doomsday", "Contraband", "Kingpin" }
 local SMALL_ROW = 32
+-- How high the buttons of a page are: the main one, which buys or opens, and the rest.
+local BIG, SMALL = Ui.pick(56, 44), Ui.tall(34)
+-- A chip is one of a few things to choose between: how tall it is, the room beside its word, and the gap to the next.
+local CHIP_HEIGHT, CHIP_ROOM, CHIP_GAP, CHIP_TEXT = Ui.tall(Ui.pick(30, 28)), Ui.pick(12, 9), Ui.pick(4, 3), 13
 -- The room for a chance in such a row, and the narrowest list where the longest name still fits with its grade behind it.
-local CHANCE_WIDTH, NAMES_WIDTH = 54, 260
+local CHANCE_WIDTH, NAMES_WIDTH = 74, 260
 -- The most ways to buy one Robux crate, such as 1, 5 or 10 at once.
 local MOST_OFFERS = 3
--- The names of the smaller sizes. The biggest has the red BEST ribbon and says how many it holds.
+-- The names of the smaller sizes. The biggest has the BEST strip and says how many it holds.
 local OFFER_NAMES = { "GOOD", "BETTER" }
 -- The offers' colors from the smallest to the best, and how tall one is for its width.
 local OFFER_TINTS: { OfferCard.Tint } = { "Steel", "Blue", "Gold" }
-local OFFER_GAP, OFFER_TALL, OFFER_MOST = 14, 1.42, 230
+local OFFER_GAP, OFFER_TALL, OFFER_MOST = Ui.pick(10, 5), 1.42, 230
 -- The crates of an offer fall in from this high above their place, as a share of the card.
 local ABOVE = UDim2.fromScale(0, 0.9)
 -- The part being chased, how wide the button beside it is, and the least room its name needs between or beside them.
@@ -52,13 +59,34 @@ local MARK_ART, MARK_BUTTON, MARK_WORDS = 64, 76, 100
 -- The cards to choose it from end this high above the bottom, because BACK sits there.
 local BACK_ROOM = 56
 -- They are at least this wide.
-local PICK_WIDTH, PICK_GAP = 118, 8
+local PICK_WIDTH, PICK_GAP = 128, Ui.pick(10, 5)
 -- When a wave begins, the best pile rattles. Its price beats this many seconds later.
 local PRICE_BEAT = 0.72
 
 -- Whole numbers stay short, and small chances keep every digit.
 local function percent(value: number): string
 	return (string.gsub(string.gsub(string.format("%.4f", value), "0+$", ""), "%.$", "")) .. "%"
+end
+
+-- Makes a button one of the chips in a row, as wide as its words.
+local function chip(button: TextButton, words: string)
+	button.TextSize = Ui.text(CHIP_TEXT, 11)
+	button.TextWrapped = false
+	button.Size = UDim2.fromOffset(TextPx.capitals(words, Ui.pick(CHIP_TEXT, 11)) + 2 * CHIP_ROOM, CHIP_HEIGHT)
+end
+
+-- Text that stands straight on a page's panel, with no box of its own inside it.
+local function bare(box: Frame, isBare: boolean)
+	box.BackgroundTransparency = if isBare then 1 else Ui.PANEL_FADE
+	local edge = box:FindFirstChildOfClass("UIStroke")
+	if edge then
+		edge.Enabled = not isBare
+	end
+	local around = box:FindFirstChildOfClass("UIPadding")
+	if around then
+		local sides = UDim.new(0, if isBare then 0 else 12)
+		around.PaddingLeft, around.PaddingRight = sides, sides
+	end
 end
 
 function CrateScreen.start()
@@ -84,9 +112,13 @@ function CrateScreen.start()
 	local busy = false
 	-- The crate whose page is on the screen. Players can only buy from there, so they always see the odds first.
 	local viewing: string? = nil
+	-- How the last try to buy on this page went.
+	local bought: { id: string, worked: boolean, text: string }? = nil
 	-- Whether the player is choosing the part to chase, and which kind of part the cards show.
 	local picking = false
 	local pickKind = choice
+	-- How many waiting crates the player has seen in this window, for the red dot.
+	local seen = 0
 	local choices: { [string]: TextButton } = {}
 	local cards: { [string]: Ui.Item } = {}
 
@@ -98,19 +130,27 @@ function CrateScreen.start()
 	local function hasPage(id: string): boolean
 		return not Crates.list[id].paid or count(id) > 0 or #Products.offers("Crate", id) > 0
 	end
-	local info = Ui.card(panel, 1)
+	local info, infoBox = Ui.card(panel, 1)
 	-- The picked crate's page: the crate standing in the hangar at the left, and the rest in the panel at the right.
 	local stand = Ui.stand(menu.side)
 	local kindTitle = Ui.section(panel, "Kind of part you want", 6)
-	local kindGrid = Ui.grid(panel, #Crates.CHOICES, #Crates.CHOICES, 7)
+	local kindRow = Instance.new("Frame")
+	kindRow.BackgroundTransparency = 1
+	kindRow.Size = UDim2.new(1, 0, 0, CHIP_HEIGHT)
+	kindRow.LayoutOrder = 7
+	kindRow.Parent = panel
+	Ui.list(kindRow, CHIP_GAP, true)
 	-- What ten opened at once always hold.
 	local promiseText, promiseBox = Ui.card(panel, 8)
 	local openButton = Ui.button(panel, "", 9)
-	openButton.Size = UDim2.new(1, 0, 0, 60)
-	openButton.TextSize = 24
+	openButton.Size = UDim2.new(1, 0, 0, BIG)
+	openButton.TextSize = Ui.text(22, 16)
 	-- The crate is already theirs, so opening it costs nothing.
 	Ui.tint(openButton, "Main")
 	local openManyButton = Ui.button(panel, "", 10)
+	openManyButton.Size = UDim2.new(1, 0, 0, SMALL)
+	openManyButton.TextSize = Ui.text(15, 12)
+	bare(promiseBox, true)
 
 	-- The chase of a crate whose chance climbs: the marked part, how far along it is, and the rule in numbers.
 	local chaseTitle = Ui.section(panel, "Your chase", 11)
@@ -128,7 +168,7 @@ function CrateScreen.start()
 	local markView = Ui.view(markArt)
 	markView.Size = UDim2.fromScale(1, 1)
 	markView.ZIndex = 3
-	local markName = Ui.label(chaseRow, "", 17, Ui.fonts.title)
+	local markName = Ui.label(chaseRow, "", 15, Ui.fonts.title)
 	markName.TextTruncate = Enum.TextTruncate.AtEnd
 	local markLine = Ui.label(chaseRow, "", 13)
 	markLine.TextColor3 = Ui.colors.dim
@@ -136,7 +176,7 @@ function CrateScreen.start()
 	markLine.TextTruncate = Enum.TextTruncate.AtEnd
 	local chooseButton = Ui.button(chaseRow, "", 0)
 	chooseButton.AnchorPoint = Vector2.new(1, 0)
-	chooseButton.TextSize = 15
+	chooseButton.TextSize = Ui.text(15)
 	-- On a small phone the button goes below, and on an upright one the words go below the picture too.
 	local function fitChase()
 		local width = TvScale.size(chaseRow).X
@@ -151,14 +191,15 @@ function CrateScreen.start()
 		markLine.Position = UDim2.fromOffset(x, y + nameTall)
 		markLine.Size = UDim2.new(1, -taken, 0, 32)
 		local below = y + nameTall + 32 + 6
-		chooseButton.Position = UDim2.new(1, 0, 0, if isBeside then (MARK_ART - 40) / 2 else below)
-		chooseButton.Size = if isBeside then UDim2.fromOffset(MARK_BUTTON, 40) else UDim2.new(1, 0, 0, 40)
-		chaseRow.Size = UDim2.new(1, 0, 0, if isBeside then MARK_ART else below + 40)
+		local tall = SMALL
+		chooseButton.Position = UDim2.new(1, 0, 0, if isBeside then (MARK_ART - tall) / 2 else below)
+		chooseButton.Size = if isBeside then UDim2.fromOffset(MARK_BUTTON, tall) else UDim2.new(1, 0, 0, tall)
+		chaseRow.Size = UDim2.new(1, 0, 0, if isBeside then MARK_ART else below + tall)
 	end
 	chaseRow:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitChase)
 	fitChase()
-	local chaseBar = Ui.bar(panel, Ui.colors.rust)
-	chaseBar.frame.Size = UDim2.new(1, 0, 0, 12)
+	local chaseBar = Ui.bar(panel, Ui.colors.meter)
+	chaseBar.frame.Size = UDim2.new(1, 0, 0, 8)
 	chaseBar.frame.LayoutOrder = 13
 	chaseBar.fill.ZIndex = 2
 	-- The crates with a raised chance, and a line where they start.
@@ -177,16 +218,19 @@ function CrateScreen.start()
 	start.BackgroundColor3 = Ui.colors.bone
 	start.BorderSizePixel = 0
 	start.ZIndex = 3
+	Ui.stroke(start, Ui.colors.ink)
 	start.Parent = chaseBar.frame
 	local chaseSince = Ui.label(panel, "", 13)
 	chaseSince.Size = UDim2.new(1, 0, 0, 20)
-	chaseSince.AutomaticSize = Enum.AutomaticSize.Y
+	Ui.fitText(chaseSince, 20)
 	chaseSince.LayoutOrder = 14
 	local chaseText, chaseBox = Ui.card(panel, 15)
+	bare(chaseBox, true)
 	local chaseItems: { GuiObject } = { chaseTitle, chaseRow, chaseBar.frame, chaseSince, chaseBox }
 
 	-- The cards to choose the chased part from, over the whole width of the shop.
-	local noMarkButton = Ui.button(panel, "NO MARK", 16)
+	local noMarkButton = Ui.button(kindRow, NO_MARK, #Crates.CHOICES + 1)
+	chip(noMarkButton, NO_MARK)
 	local pickGrid = Instance.new("Frame")
 	pickGrid.BackgroundTransparency = 1
 	pickGrid.LayoutOrder = 17
@@ -197,20 +241,26 @@ function CrateScreen.start()
 	pickGrid.Parent = panel
 	local function fitPicks()
 		local width = TvScale.size(pickGrid).X
-		local side = GridFit.cell(width, GridFit.columns(width, PICK_WIDTH, PICK_GAP), PICK_GAP)
-		pickLayout.CellSize = UDim2.fromOffset(side, side)
+		Ui.fill(pickGrid, pickLayout, GridFit.columns(width, PICK_WIDTH, PICK_GAP), PICK_GAP, math.floor)
 		pickGrid.Size = UDim2.new(1, 0, 0, pickLayout.AbsoluteContentSize.Y / TvScale.now())
 	end
 	pickGrid:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitPicks)
 	pickLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fitPicks)
 	local pickCards: { [string]: PartCard.Card } = {}
 	local crateTitle = Ui.section(panel, "Crates", 310)
-	local crateGrid = Ui.cards(panel, 311, true)
+	-- All six crates side by side on a PC.
+	local crateGrid = Ui.cards(panel, 311, not TvScale.isPhone(), Ui.pick(170, 150))
 
+	-- Why a try to buy failed, right above the button that was pressed.
+	local failText = Ui.label(panel, "", 15, Ui.fonts.strong)
+	failText.Size = UDim2.new(1, 0, 0, 20)
+	Ui.fitText(failText, 20)
+	failText.TextColor3 = Ui.colors.short
+	failText.LayoutOrder = 999
 	-- The last thing on a crate's page, so players scroll past every chance before they can buy.
 	local buyButton = Ui.button(panel, "", 1000)
-	buyButton.Size = UDim2.new(1, 0, 0, 60)
-	buyButton.TextSize = 22
+	buyButton.Size = UDim2.new(1, 0, 0, BIG)
+	buyButton.TextSize = Ui.text(22, 16)
 	Ui.tint(buyButton, "Hot")
 	-- The Robux offers side by side. Each whole card is a button.
 	local offerRow = Instance.new("Frame")
@@ -226,7 +276,7 @@ function CrateScreen.start()
 	end
 	-- The offer with the BEST ribbon, or 0.
 	local best = 0
-	-- Makes the cards share the row's width, with room for the ribbon and the star that stick out.
+	-- Makes the cards share the row's width, with a gap at both ends for the one that grows under the pointer.
 	local function fitOffers(shown: number)
 		local each = (TvScale.size(offerRow).X - (shown + 1) * OFFER_GAP) / math.max(shown, 1)
 		local width = math.floor(math.clamp(each, 1, OFFER_MOST))
@@ -234,7 +284,8 @@ function CrateScreen.start()
 		for _, offer in offers do
 			offer.button.Size = UDim2.fromOffset(width, tall)
 		end
-		offerRow.Size = UDim2.new(1, 0, 0, math.floor(tall * 1.12) + 8)
+		-- A card grows a little under the pointer.
+		offerRow.Size = UDim2.new(1, 0, 0, tall + 8)
 	end
 	-- How many of the crate on the screen the player had a moment ago, to notice when a purchase arrives.
 	local hadBefore = 0
@@ -287,7 +338,7 @@ function CrateScreen.start()
 				order += 1
 				local stat = Ui.stat(panel, order)
 				stat.name.Text = string.upper(Grades.names[grade])
-				stat.name.TextColor3 = Ui.gradeColor(grade)
+				stat.name.TextColor3 = Ui.gradeText(grade)
 				stat.value.Text = percent(chance)
 				stat.bar.set(chance / likeliest, Ui.gradeColor(grade))
 				table.insert(oddsItems, stat.frame)
@@ -302,10 +353,8 @@ function CrateScreen.start()
 				local row = Ui.row(panel, order, CHANCE_WIDTH)
 				row.button.AutoButtonColor = false
 				row.button.Size = UDim2.new(1, 0, 0, SMALL_ROW)
-				row.title.TextSize = 15
-				row.title.TextColor3 = Color3.fromHex(
-					TextColor.on(Grades.colors[part.grade], Ui.colors.bone:ToHex(), Ui.colors.plate:ToHex())
-				)
+				row.title.TextSize = Ui.text(15)
+				row.title.TextColor3 = Ui.gradeText(part.grade)
 				row.stripe.BackgroundColor3 = Ui.gradeColor(part.grade)
 				row.value.TextColor3 = Ui.colors.bone
 				-- On a small phone the grade is only in the color, because the name matters more.
@@ -330,7 +379,7 @@ function CrateScreen.start()
 				PartPreview.part(markView, mark)
 			end
 			markName.Text = string.upper(chased.name)
-			markName.TextColor3 = Ui.gradeColor(top)
+			markName.TextColor3 = Ui.gradeText(top)
 			markLine.Text = `{Grades.names[top]} part you marked`
 		else
 			PartPreview.clear(markView)
@@ -429,14 +478,21 @@ function CrateScreen.start()
 			card.detail.Text = `Usually {Grades.names[Crates.usualGrade(crate)]}`
 			card.tag.Visible = have > 0
 			card.tag.Text = `x{have}`
-			card.tag.BackgroundColor3 = Ui.colors.rust
+			Ui.countTag(card.tag)
 			local offer = Products.offers("Crate", crateId)[1]
 			local robux = offer and RobuxPrices.get(offer.product)
-			local price, isPrice = BuyText.crate(crate.price, robux, if isChecking then nil else canBuy)
+			local canPay = not crate.price or Ui.scrap() >= crate.price
+			local price, isPrice = BuyText.crate(
+				crate.price,
+				robux,
+				if isChecking then nil else canBuy,
+				(if canPay then Ui.colors.scrap else Ui.colors.short):ToHex(),
+				Ui.colors.bone:ToHex()
+			)
 			Ui.setPrice(
 				card,
 				if isPrice then price else UiText.colored(price, Ui.colors.dim:ToHex()),
-				robux ~= nil or not crate.price or not canBuy or Ui.scrap() >= crate.price
+				canPay or not canBuy
 			)
 		end
 		menu.close.Text = if isHome then "CLOSE" else "BACK"
@@ -444,7 +500,9 @@ function CrateScreen.start()
 		crateTitle.Text = if total > 0
 			then "Crates"
 			else "Crates: none to open yet. Earn them with daily match rewards."
-		HangarMenu.markNew("Crates", total > 0)
+		local isNew
+		isNew, seen = Crates.dot(total, seen, menu.isShown())
+		HangarMenu.markNew("Crates", isNew)
 		crateGrid.Visible = isHome
 		if isHome then
 			picking = false
@@ -456,8 +514,13 @@ function CrateScreen.start()
 		showOdds(if isPage then id else nil)
 		menu.split(isPage, false, if picking then BACK_ROOM else 0)
 		kindTitle.Visible = isPage
-		kindGrid.Visible = not isHome
+		kindRow.Visible = not isHome
+		-- On a page the words stand on its one panel.
+		bare(infoBox, isPage)
 		offerRow.Visible = false
+		local note = if bought and isPage and bought.id == id then bought else nil
+		failText.Visible = note ~= nil and not note.worked
+		failText.Text = if note then note.text else ""
 		local promise = if id and isPage then Crates.list[id].promise else nil
 		promiseBox.Visible = promise ~= nil
 		if promise then
@@ -477,14 +540,14 @@ function CrateScreen.start()
 		pickGrid.Visible = picking
 		if picking then
 			openButton.Visible, openManyButton.Visible, buyButton.Visible = false, false, false
-			info.Text = `<font size="24"><b>Choose the part you chase</b></font>\n`
+			info.Text = `{Ui.headline("Choose the part you chase")}\n`
 				.. `From crate {climb.from} a {Grades.names[#Grades.names]} part from the Kingpin Crate is always this one. `
 				.. "You can change it at any time."
 			showPicks()
 		elseif id then
 			local crate = Crates.list[id]
 			local have = count(id)
-			local hex = Ui.gradeColor(Crates.usualGrade(crate)):ToHex()
+			local hex = Ui.gradeText(Crates.usualGrade(crate)):ToHex()
 			PartPreview.crate(stand.view, id)
 			stand.paint(Ui.gradeColor(Crates.usualGrade(crate)))
 			local mayOpen = not (isChecking and crate.paid)
@@ -538,7 +601,8 @@ function CrateScreen.start()
 				panel.CanvasPosition = Vector2.zero
 			end
 			hadBefore = have
-			info.Text = `<font size="24"><b>{UiText.colored(crate.name, hex)}</b></font>\n`
+			info.Text = `{Ui.headline(crate.name, hex)}\n`
+				.. (if note and note.worked then `<b>{UiText.colored(note.text, Ui.colors.good:ToHex())}</b>\n` else "")
 				.. `<b>You have {have} to open.</b> Each one holds 1 {string.lower(choice)} part and 3 smaller parts.\n`
 				.. (if short > 0
 					then UiText.colored(
@@ -556,8 +620,8 @@ function CrateScreen.start()
 						elseif crate.price then "This crate also comes from playing."
 						elseif
 							#Products.offers("Crate", id) == 0
-						then "This crate comes from hard achievements and the weekly leaderboard. Robux sales are coming soon."
-						else "This crate comes from hard achievements and the weekly leaderboard."
+						then "This crate comes from hard awards and the weekly leaderboard. Robux sales are coming soon."
+						else "This crate comes from hard awards and the weekly leaderboard."
 				)
 		else
 			openButton.Visible, openManyButton.Visible, buyButton.Visible = false, false, false
@@ -567,8 +631,8 @@ function CrateScreen.start()
 	end
 
 	for order, name in Crates.CHOICES do
-		local item = Ui.button(kindGrid, string.upper(name), order)
-		item.TextSize = 14
+		local item = Ui.button(kindRow, string.upper(name), order)
+		chip(item, name)
 		choices[name] = item
 		item.Activated:Connect(function()
 			if picking then
@@ -585,6 +649,7 @@ function CrateScreen.start()
 			return
 		end
 		busy = true
+		bought = nil
 		local sent, parts = pcall(function()
 			return open:InvokeServer(id, choice, many)
 		end)
@@ -655,6 +720,7 @@ function CrateScreen.start()
 		card.button.Activated:Connect(function()
 			if hasPage(id) then
 				viewing = id
+				bought = nil
 				hadBefore = count(id)
 				panel.CanvasPosition = Vector2.zero
 				refresh()
@@ -667,16 +733,24 @@ function CrateScreen.start()
 			return
 		end
 		busy = true
-		local sent, bought = pcall(function()
+		local sent, answer = pcall(function()
 			return buy:InvokeServer(id)
 		end)
 		busy = false
-		UiSounds.result(sent and bought == true)
-		local name = Crates.list[id].name
-		message = if sent and bought == true then `You bought a {name}.` else `You can't buy a {name} right now.`
-		viewing = nil
-		panel.CanvasPosition = Vector2.zero
+		local worked = sent and answer == true
+		UiSounds.result(worked)
+		local crate = Crates.list[id]
+		local short = if crate.price then crate.price - Ui.scrap() else 0
+		bought = { id = id, worked = worked, text = BuyText.crateBought(crate.name, worked, short) }
+		-- The page stays. After a purchase it goes to the top, where the button to open the crate is.
+		if worked and viewing == id then
+			panel.CanvasPosition = Vector2.zero
+		end
 		refresh()
+		-- A keyboard's or a controller's selection moves to that button too.
+		if worked and viewing == id and GuiService.SelectedObject and openButton.Visible then
+			GuiService.SelectedObject = openButton
+		end
 	end)
 	for at, card in offers do
 		card.button.Activated:Connect(function()
@@ -761,8 +835,14 @@ function CrateScreen.start()
 			end
 		end,
 	})
-	HangarMenu.addTab(menu, "Crates", function()
+	HangarMenu.addTab(menu, "Crates", function(item: string?)
+		if item and hasPage(item) then
+			viewing = item
+			hadBefore = count(item)
+			panel.CanvasPosition = Vector2.zero
+		end
 		picking = false
+		bought = nil
 		menu.show()
 		refresh()
 	end)

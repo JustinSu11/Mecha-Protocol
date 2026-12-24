@@ -22,7 +22,15 @@ local services: { [string]: any } = {
 	ReplicatedStorage = {
 		Shared = {
 			Aim = require("../src/shared/Aim"),
-			MechDrive = { step = function() end, tipWait = function() end, forget = function() end },
+			Flight = require("../src/shared/Flight"),
+			MechDrive = {
+				step = function() end,
+				tipWait = function() end,
+				forget = function() end,
+				isFlying = function()
+					return false
+				end,
+			},
 			Pace = require("../src/shared/Pace"),
 			Parts = require("../src/shared/Parts"),
 			PunchReach = PunchReach,

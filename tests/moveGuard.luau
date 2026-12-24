@@ -17,6 +17,8 @@ local FRAME = 1 / 60
 -- makes the usual force 238^2 / (2 * 190) / 0.4, about 375 studs a second each second.
 local USUAL_BRAKING = 375
 
+-- The dome can be taken away, to see what the highest place to fly does by itself.
+local noDome = false
 -- Whether there is ground under every mech, and the other mechs near the one that asks.
 local onGround = true
 local nearby: { any } = {}
@@ -86,10 +88,13 @@ local modules: { [string]: any } = {
 	-- The real shape of the dome, over a small arena.
 	Dome = {
 		holds = function(place: any)
-			return DomeShape.holds(3000, 0, place.Y)
+			return noDome or DomeShape.holds(3000, 0, place.Y)
 		end,
 		isUnder = function(place: any)
 			return place.Y < -DomeShape.DEEPEST
+		end,
+		ceiling = function()
+			return 1800
 		end,
 	},
 	RamSpeed = require("../src/server/RamSpeed"),
@@ -276,6 +281,32 @@ fallen.drive(0, 3)
 assert(fallen.putBack == 1, `Fell through the ground: put back {fallen.putBack} times`)
 local place = fallen.root.Position
 assert(place.Y == edge.Y and math.abs(place.X - edge.X) < 20, `Fell through the ground at {edge} and is at {place} now`)
+
+-- No mech flies higher than 1,800 studs over the arena's floor, here at 0. One in a match that climbs more than 100 studs
+-- over that is put back, and one at the top or just over it isn't. The feet of these mechs are 15 studs under their
+-- middle, and they climb no faster than a mech may. The dome is lower than that, so it is left out here.
+noDome = true
+for _, high in { 1800, 1895, 1960 } do
+	local flyer = pilot(60)
+	flyer.attributes.InMatch = true
+	flyer.root.Position = Vector3.new(0, 1740 + 15, 0)
+	flyer.root.CFrame = CFrame.new(flyer.root.Position)
+	-- The guard starts watching where it is now.
+	MoveGuard.pause(flyer.mech)
+	MoveGuard.watch(flyer.mech)
+	onGround = false
+	flyer.drive(0, (high - 1740) / 50, 50)
+	flyer.drive(0, 3)
+	onGround = true
+	local feet = flyer.root.Position.Y - 15
+	if high <= 1900 then
+		assert(flyer.putBack == 0, `With its feet {high} studs up it was put back {flyer.putBack} times`)
+	else
+		assert(flyer.putBack > 0 and feet <= 1901, `A mech that climbed to {high} studs is at {feet}`)
+	end
+end
+
+noDome = false
 
 -- Cheating. A whole mech gains nothing from any of this.
 local hack = pilot(150)

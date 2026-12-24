@@ -1,6 +1,12 @@
 --!strict
--- Takes players on foot to the stops placed around the hangar, because the ring is too wide to walk.
+-- Takes players on foot to the stops placed around the hangar and to the docks of friends and squadmates, because the
+-- ring is too wide to walk.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Visits = require(ReplicatedStorage.Shared.Visits)
 local Docks = require(script.Parent.Docks)
+local FriendsHere = require(script.Parent.FriendsHere)
+local Squads = require(script.Parent.Squads)
 
 local HangarStops = {}
 
@@ -35,6 +41,75 @@ end
 function HangarStops.goHome(player: Player)
 	if HangarStops.canTravel(player) then
 		Docks.bringHome(player)
+	end
+end
+
+local function isCompany(player: Player, other: Player): boolean
+	return other ~= player and (FriendsHere.are(player, other) or Squads.together(player, other))
+end
+
+-- The user IDs of the friends and squadmates whose docks the player can go to, in the order of the Travel menu.
+function HangarStops.company(player: Player): { number }
+	local own = Docks.homeOf(player)
+	if not own then
+		return {}
+	end
+	local people: { Visits.Person } = {}
+	for _, other in Players:GetPlayers() do
+		local at = if isCompany(player, other) then Docks.homeOf(other) else nil
+		if at then
+			table.insert(people, { id = other.UserId, at = at, isFriend = FriendsHere.are(player, other) })
+		end
+	end
+	return Visits.list(own, people)
+end
+
+-- Whether a mech stands over this spot, such as one on its way out of the next dock.
+local function isUnderMech(at: Vector3): boolean
+	local mechs = workspace:FindFirstChild("Mechs")
+	for _, mech in if mechs then mechs:GetChildren() else {} do
+		if mech:IsA("Model") then
+			local frame, size = mech:GetBoundingBox()
+			local beside = frame:PointToObjectSpace(at)
+			if math.abs(beside.X) < size.X / 2 and math.abs(beside.Z) < size.Z / 2 then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+-- Takes a pilot a few steps in front of the rig of a friend or squadmate, facing it.
+function HangarStops.visit(player: Player, userId: number)
+	local other = Players:GetPlayerByUserId(userId)
+	if not other or not isCompany(player, other) or not HangarStops.canTravel(player) then
+		return
+	end
+	local rig = Docks.rigFrame(other)
+	if not rig then
+		return
+	end
+	local streamed, problem = pcall(function()
+		player:RequestStreamAroundAsync(rig.Position, 5)
+	end)
+	if not streamed then
+		warn(`Could not load a friend's dock early: {problem}`)
+	end
+	-- A lot can happen while that loads: either one can leave, and they can stop being squadmates.
+	local character = player.Character
+	local frame = Docks.rigFrame(other)
+	if not character or not frame or not isCompany(player, other) or not HangarStops.canTravel(player) then
+		return
+	end
+	-- A little to the side, so pilots who arrive together don't stand inside each other.
+	local side = (math.random() - 0.5) * 6
+	for _, steps in Visits.STEPS do
+		-- The rig's marker is already at the height of a pilot's middle.
+		local at = frame:PointToWorldSpace(Vector3.new(side, 0, -steps))
+		if not isUnderMech(at) then
+			character:PivotTo(CFrame.lookAt(at, at - frame.LookVector))
+			return
+		end
 	end
 end
 
