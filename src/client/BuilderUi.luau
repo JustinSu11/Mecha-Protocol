@@ -4,7 +4,6 @@
 -- reports what was pressed.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Brackets = require(Shared:WaitForChild("Brackets"))
 local BuilderLayout = require(Shared:WaitForChild("BuilderLayout"))
@@ -20,6 +19,7 @@ local Parts = require(Shared:WaitForChild("Parts"))
 local StatBars = require(Shared:WaitForChild("StatBars"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local BlockRow = require(script.Parent:WaitForChild("BlockRow"))
+local CardPictures = require(script.Parent:WaitForChild("CardPictures"))
 local KindColumn = require(script.Parent:WaitForChild("KindColumn"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
@@ -102,8 +102,6 @@ local BIG: Fit = { strip = 26, line = 24, name = 76, value = 54, text = 14, titl
 local SMALL: Fit = { strip = 18, line = 18, name = 58, value = 44, text = 12, title = 17, inset = 6 }
 -- The bars of the mech's numbers never run out: each is half full at this much, and fills ever slower.
 local HALF_HEALTH, HALF_SPEED, HALF_DAMAGE = 10000, 60, 300
--- How many 3D windows of the part list are made in one frame, so opening it doesn't freeze the game.
-local WINDOWS_A_FRAME = 8
 -- The Power on the bar also says the most it may be once it is as wide as the first number, as on a phone on its side,
 -- and the bracket too from the second.
 local LIMIT_POWER, WIDE_POWER = 135, 190
@@ -712,11 +710,17 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	local shownLayout: BuilderLayout.Layout? = nil
 	-- The parts in the list, in order. Only listed cards build their 3D windows, and only while the list is open.
 	local listed: { string } = {}
-	local drawing = 0
 	local isGone = false
+	local drawPictures = CardPictures.create(cardList, function(id)
+		cards[id].draw()
+	end, function()
+		local layout = shownLayout
+		if isGone or not layout or not layout.cards then
+			return nil, nil
+		end
+		return layout.columns, layout.card.h + layout.gap
+	end)
 	local function drawCards()
-		drawing += 1
-		local this = drawing
 		if not (shownLayout and shownLayout.cards) then
 			return
 		end
@@ -724,20 +728,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		if shownLayout.blocks then
 			blocks.draw()
 		end
-		task.spawn(function()
-			for at, id in table.clone(listed) do
-				local made = cards[id]
-				if made then
-					made.draw()
-				end
-				if at % WINDOWS_A_FRAME == 0 then
-					RunService.Heartbeat:Wait()
-				end
-				if this ~= drawing or isGone then
-					return
-				end
-			end
-		end)
+		drawPictures(table.clone(listed))
 	end
 
 	local screen = {} :: Screen
@@ -1144,7 +1135,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		root,
 		function()
 			local layout = shownLayout
-			return layout ~= nil and layout.look == false and not layout.compact
+			return layout ~= nil and layout.look == false
 		end,
 		calls.build,
 		function()

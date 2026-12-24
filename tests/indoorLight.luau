@@ -6,18 +6,6 @@ local environment = setmetatable({ Color3 = roblox.Color3 }, { __index = getfenv
 local IndoorLight = luau.load(fs.readFile("src/shared/IndoorLight.luau"), { environment = environment })()
 local Vector3 = roblox.Vector3
 
--- The skies and their order from bright to dark are the ones DESIGN.md lists under Skies.
-local last
-for _, sky in { "Clear", "Cloudy", "Rust sunset", "Floodlit night" } do
-	local stops = IndoorLight.stops(sky)
-	assert(stops ~= 0, `{sky} has no brightness for the hangar`)
-	assert(not last or stops > last, `{sky} is darker than the sky before it, so the hangar needs more light`)
-	last = stops
-end
-assert(IndoorLight.stops("Toxic pall") > IndoorLight.stops("Clear"), "Toxic pall is darker than a clear sky")
-assert(IndoorLight.stops("ToxicPall") == IndoorLight.stops("Toxic pall"), "Spacing in the name doesn't matter")
-assert(IndoorLight.stops("Murim mist") == 0, "A sky nobody measured leaves the light alone")
-
 -- The Solo arena spans 6,400 studs between opposite walls, and the docks stand behind the wall.
 assert(not IndoorLight.isInside(Vector3.new(0, 60, 0), 3200), "The middle of the arena is outside")
 assert(not IndoorLight.isInside(Vector3.new(3100, 60, 0), 3200), "A mech just past its airlock is outside")

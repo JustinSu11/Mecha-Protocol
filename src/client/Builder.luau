@@ -259,11 +259,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	local hovered: number? = nil
 
 	-- Parts a player no longer owns can't stay in the quick slots.
-	for at = #slots, 1, -1 do
-		if (owned[slots[at]] or 0) <= 0 then
-			table.remove(slots, at)
-		end
-	end
+	slots = Inventory.stillHad(slots, owned)
 
 	-- The mech would hide a glowing spot on its left side from the usual view.
 	local stage = BuilderStage.new(camera, ready ~= nil and ready.cell.x < 0)
@@ -439,7 +435,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 			TvScale.size(gui).Y,
 			drawer,
 			tool == "Paint",
-			tab == nil or tab == "Structure"
+			tab == nil or tab == "Structure",
+			KeyNames.onPad()
 		)
 		if isGuided and not KeyNames.onPad() then
 			layout.look = false
@@ -984,6 +981,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	table.insert(
 		connections,
 		UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(function()
+			-- A phone shows the crosshair only with a controller in hand.
+			arrange()
 			refresh()
 		end)
 	)
