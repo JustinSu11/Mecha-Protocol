@@ -730,7 +730,7 @@ Justin asked on 2026-12-18 for a build mode that works like Robocraft's: pick a 
 - **The bar** along the top: build, parts, paint, mirror, undo, how much Power the mech uses out of its bracket's limit, the time left in the match, exit and save. Remove, rotate, redo, center and archive have smaller buttons next to it. The match's other lines stay hidden while building.
 - On a phone, the parts and the mech's numbers open over the build and close again. The camera keeps the whole mech in the room the panels leave, so it stays in view. Every tool is a button.
 - Leaving with unsaved changes asks first: save and leave, leave without saving, or keep building.
-- Painting works as before, inside the same screen: pick a piece, a color and a finish, then click parts, or paint every part at once.
+- Painting works as before, inside the same screen: pick a piece, a color and a finish, then click parts, or paint every part at once. On a computer Q closes the paints to paint through the crosshair, P brings them back, and Q brings the parts (Claude's choice).
 
 ## Movement and controls
 
