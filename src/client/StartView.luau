@@ -25,6 +25,30 @@ local AGAIN_FOR, AGAIN_EVERY, CLOSE = 8, 0.1, 9
 -- After the first second, a view that differs from the one set here was turned by the player and stays. A player who
 -- walked this far is left alone too.
 local HOLD, SAME, WALKED = 1, 0.99, 2
+-- A player this close to the rig of a dock stands at it, in studs. The next dock is hundreds of studs away.
+local AT_RIG = 12
+
+-- The first view to try: turned to the desk of the dock the player stands at. Nothing away from the docks, or while the
+-- dock is still loading.
+local function toDesk(root: BasePart): number?
+	local yard = workspace:FindFirstChild("SoloYard")
+	local ring = yard and yard:FindFirstChild("HangarRing")
+	local docks = ring and ring:FindFirstChild("Docks")
+	for _, dock in if docks then docks:GetChildren() else {} do
+		local rig, controls = dock:FindFirstChild("Rig"), dock:FindFirstChild("BuilderControls")
+		local desk = controls and controls:FindFirstChild("BuildHere")
+		if
+			rig
+			and rig:IsA("BasePart")
+			and desk
+			and desk:IsA("BasePart")
+			and (rig.Position - root.Position).Magnitude < AT_RIG
+		then
+			return StartView.toDesk(root.CFrame:PointToObjectSpace(desk.Position).X < 0)
+		end
+	end
+	return nil
+end
 
 -- Turns the camera to the clearest direction, unless that is still the one it was turned to `before`. Returns the
 -- direction, or nothing if the camera had to stay as it was.
@@ -63,15 +87,16 @@ local function aim(character: Model, root: BasePart, before: number?): number?
 			end
 		end
 		return free
-	end)
+	end, toDesk(root))
 	if best and best ~= before then
 		camera.CFrame = CFrame.lookAt(spotAt(best), head)
 	end
 	return best
 end
 
--- Turns the camera to a clear spot, and again if something that loads late gets in its way.
+-- Turns the camera to a clear spot, and again if something that loads late gets in its way, or if the desk loads late.
 local function turn(character: Model, root: BasePart)
+	local first = toDesk(root)
 	local turned, from, began = aim(character, root), root.Position, os.clock()
 	local looks = workspace.CurrentCamera.CFrame.LookVector
 	while os.clock() < began + AGAIN_FOR do
@@ -84,7 +109,10 @@ local function turn(character: Model, root: BasePart)
 			return
 		elseif turned and os.clock() > began + HOLD and camera.CFrame.LookVector:Dot(looks) < SAME then
 			return
-		elseif (camera.CFrame.Position - root.Position).Magnitude < CLOSE then
+		end
+		local desk = toDesk(root)
+		if desk ~= first or (camera.CFrame.Position - root.Position).Magnitude < CLOSE then
+			first = desk
 			-- A player who zoomed in is this close too. Turned back to the same direction every time, they could never
 			-- turn the view slowly.
 			local now = aim(character, root, turned)
