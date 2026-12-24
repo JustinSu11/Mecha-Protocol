@@ -12,6 +12,7 @@ piece of one. So one set of pictures dresses all wrecks, and each has the paint 
 mechs and shots touch.
 """
 
+import itertools
 import json
 import math
 import os
@@ -33,20 +34,22 @@ WHOLE, LONG = 0.6, 2.7
 FITTED = {"facade", "doors", "cars"}
 # Kinds of faces that pick from several cells. Calm ones come up more often, so a busy one stands out.
 KINDS = {
-    "armor": ["calm"] * 6 + ["split"] * 3 + ["cross", "patched", "vents"] + ["code"],
-    "shell": ["calm"] * 12 + ["split"] * 3 + ["patched"] * 2 + ["cross"],
+    "armor": ["calm"] * 6 + ["split"] * 3 + ["patched", "vents", "code"],
+    "shell": ["calm"] * 12 + ["split"] * 4 + ["patched"] * 2,
     "plain": ["calm"],
     "old": ["patched", "calm", "rust", "split"],
     "wall": ["concrete"] * 24 + ["slab"],
     "lining": ["concrete"] * 40 + ["slab"],
     "skin": ["calm"],
-    "ribbed": ["corrugated"],
+    "ribbed": ["sheet"],
     "front": ["facade"] * 22 + ["slab"],
 }
 # Cells without letters on them can be shown the other way around.
-MIRRORED = {"calm", "split", "cross", "patched", "vents", "rust", "steel", "concrete", "slab"}
+MIRRORED = {"calm", "split", "sheet", "patched", "vents", "rust", "steel", "concrete", "slab"}
+# These cells stand out, so each comes once in so many faces. Another one takes their place in between.
+RARE = {"code": ("split", 24), "slab": ("concrete", 16)}
 PAINT = {
-    "bone": "#C4BDAB",
+    "bone": "#B4AD9C",
     "ochre": "#C98F2A",
     "red": "#8E3B28",
     "teal": "#3E7074",
@@ -80,6 +83,7 @@ class Wreck:
         self.spots = []
         self.base, self.span = base, span
         self.trim = 1.0  # makes the cut edges of a scaled piece smaller
+        self.quiet = {}  # for each busy cell, how many faces still can't show it again
         self.coarse = 1.0  # makes the plates of armor() larger, so there are fewer
 
     def _mesh(self, paint, cut):
@@ -88,13 +92,28 @@ class Wreck:
     def _rect(self, kind, wide, tall):
         """The part of the sheet for a face, as left, bottom, right and top from 0 to 1."""
         names = KINDS.get(kind, [kind])
-        if kind == "ribbed" or kind == "corrugated" and wide > tall * 1.6:  # half a cell: the upper one has letters
+        if kind in ("ribbed", "corrugated") and wide > tall * 3:  # one of the four containers in the cell
             column, row = CELLS["corrugated"]
-            b = 0.03 if kind == "ribbed" else self.random.choice((0.03, 0.51))
-            c = min(0.988, max(0.2, wide / self.span))
-            return (column + 0.012) / 4, (3 - row + b) / 4, (column + c) / 4, (3 - row + b + 0.46) / 4
+            side = self.random.choice((2, 3)) if kind == "ribbed" else self.random.choice((0, 1, 2, 2, 3, 3))
+            a, c = 0.004, 0.996
+            if side > 1 and self.random.random() < 0.5:  # those without letters
+                a, c = c, a
+            return (column + a) / 4, (3 - row + (3 - side) / 4 + 0.004) / 4, (column + c) / 4, (3 - row + (4 - side) / 4 - 0.004) / 4
+        if kind in ("ribbed", "corrugated"):  # another piece of the sheet each time, or its rust repeats on every one
+            column, row = CELLS["sheet"]
+            w, h = min(0.72, wide / self.span * 0.72), min(0.72, tall / self.span * 0.72)
+            a, b = self.random.randrange(int((1 - w) * 24)) / 24, self.random.uniform(0.01, 0.99 - h)
+            c, d = a + w, b + h
+            if self.random.random() < 0.5:
+                a, c = c, a
+            return (column + a) / 4, (3 - row + b) / 4, (column + c) / 4, (3 - row + d) / 4
         whole = min(wide, tall) >= WHOLE * self.span and max(wide, tall) / min(wide, tall) <= LONG and kind != "skin"
         name = self.random.choice(names) if whole or kind == "front" else names[0]
+        self.quiet = {key: left - 1 for key, left in self.quiet.items() if left > 1}
+        again = name in self.quiet  # the same letters or the same hole twice, side by side, look like a mistake
+        if name in RARE:
+            calm, self.quiet[name] = RARE[name]
+            name = calm if again else name
         column, row = CELLS[name]
         a, b, c, d = 0.012, 0.012, 0.988, 0.988
         if kind == "skin":  # plates around a middle: each takes another corner of the cell, or their rust makes a flower
@@ -104,7 +123,7 @@ class Wreck:
             w, h = min(wide / self.span, 0.9), min(tall / self.span, 0.9)
             a, b = self.random.uniform(0.05, 0.95 - w), self.random.uniform(0.05, 0.95 - h)
             c, d = a + w, b + h
-        if name in MIRRORED and self.random.random() < 0.5:
+        if name in MIRRORED and not again and self.random.random() < 0.5:
             a, c = c, a
         return (column + a) / 4, (3 - row + b) / 4, (column + c) / 4, (3 - row + d) / 4
 
@@ -131,6 +150,15 @@ class Wreck:
                 faces.append((m, m + 1, m + across + 2, m + across + 1))
                 uvs.append(((a, b), (c, b), (c, d), (a, d)))
                 round_.append(False)
+
+    def piece(self, paint, points, part):
+        """A flat face of four points that shows `part` of the sheet: left, bottom, right and top from 0 to 1."""
+        verts, faces, uvs, round_ = self._mesh(paint, 0.0)
+        n, (a, b, c, d) = len(verts), part
+        verts.extend(self.base @ Vector(q) for q in points)
+        faces.append((n, n + 1, n + 2, n + 3))
+        uvs.append(((a, b), (c, b), (c, d), (a, d)))
+        round_.append(False)
 
     def box(self, paint, kind, size, frame=Matrix(), taper=(1, 1), shift=(0, 0), cut=0.0, sides=None, ends=None, bare=""):
         """A box on its middle. `taper` is how wide its top is, `sides` another kind for its narrow faces and `ends` one for
@@ -511,6 +539,7 @@ def hut(w, paint, frame, floors=1):
 
 BOX = (12.19, 2.44, 2.59)  # a freight container of 40 feet, in meters
 FREIGHT = ("ochre", "red", "teal", "bone", "slate", "orange")
+CARS = FREIGHT + ("sage", "slate", "bone")
 
 
 def container(w, paint, frame):
@@ -618,7 +647,7 @@ def dome(w, x, y, radius, base=9.0):
         for k in range(8)
     ]
     rings[-1] = (0.3, rings[-1][1])
-    w.tube("bone", "cross", rings, here, 14, 2)
+    w.tube("bone", "calm", rings, here, 14, 2)
     round_rail(w, "ochre", radius * 0.85, base, here)
     door(w, here @ turn(-90) @ move(radius * 0.86, 0), "teal", 1.6)
     w.block((radius * 1.8, radius * 1.8, base + radius * 1.6), here @ move(0, 0, (base + radius * 1.6) / 2), "Cylinder")
@@ -932,6 +961,35 @@ def tank_farm():
     return w
 
 
+def pressed(w, frame, wide, tall):
+    """Pressed cars on the outside of a heap: its foot is along X, and it is seen from -Y. A few cars make a piece that sticks
+    out more or less than the others, so the heap has no flat side."""
+    rows, places = max(1, round(tall / 1.5)), max(1, round(wide / 4.4))
+    column, row = CELLS["cars"]
+    at = lambda *points: [frame @ Vector(p) for p in points]
+    filled = [0] * places  # how many rows of each place are done
+    while min(filled) < rows:
+        k = min(filled)
+        first = filled.index(k)
+        room = next((i for i in range(first, places) if filled[i] != k), places) - first
+        count, high = min(room, w.random.choice((1, 2, 3, 3, 3, 3))), min(rows - k, w.random.choice((1, 2, 2)))
+        filled[first : first + count] = [k + high] * count
+        x0, x1 = ((i / places - 0.5) * wide for i in (first, first + count))
+        z0, z1 = tall * k / rows, tall * (k + high) / rows + 0.05
+        y0 = -w.random.uniform(0.25, 1.8)
+        y1, lean = min(y0 + w.random.uniform(-0.45, 0.45), -0.1), w.random.uniform(0.0, 0.35)
+        a, b = w.random.randint(0, 3 - count), w.random.randint(0, 6 - high)
+        u0, u1 = (column + a / 3 + 0.004) / 4, (column + (a + count) / 3 - 0.004) / 4
+        if w.random.random() < 0.5:
+            u0, u1 = u1, u0
+        low, up = (3 - row + b / 6 + 0.004) / 4, (3 - row + (b + high) / 6 - 0.004) / 4
+        paint, roof = w.random.choice(CARS), w._rect("calm", 4.4 * count, 1.5)
+        w.piece(paint, at((x0, y0, z0), (x1, y1, z0), (x1, y1 + lean, z1), (x0, y0 + lean, z1)), (u0, low, u1, up))
+        w.piece(paint, at((x0, y0 + lean, z1), (x1, y1 + lean, z1), (x1, 0.2, z1), (x0, 0.2, z1)), roof)
+        w.piece(paint, at((x0, 0.2, z0), (x0, y0, z0), (x0, y0 + lean, z1), (x0, 0.2, z1)), roof)
+        w.piece(paint, at((x1, y1, z0), (x1, 0.2, z0), (x1, 0.2, z1), (x1, y1 + lean, z1)), roof)
+
+
 def car_wall(w, x, y, turned, long, high, deep):
     """Pressed cars piled up into a long heap that gets narrower toward its top, with loose cars that stick out of it."""
     here, count = move(x, y) @ turn(turned), max(2, round(long / 11))
@@ -945,17 +1003,19 @@ def car_wall(w, x, y, turned, long, high, deep):
             share = (k + 0.5) / levels
             thick = deep * (1 - 0.5 * share)
             for side in (-1, 1):
-                w.box(
-                    w.random.choice(("ochre", "red", "teal", "bone", "slate", "orange", "sage", "slate", "bone")),
-                    "cars",
-                    (wide * w.random.uniform(0.98, 1.14), thick / 2 * 1.06, tall / levels * 1.04),
+                size = (wide * w.random.uniform(0.98, 1.14), thick / 2 * 1.06, tall / levels * 1.04)
+                block = (
                     here
                     @ move(at + w.random.uniform(-1.2, 1.2), side * thick / 4 + w.random.uniform(-1.1, 1.1), share * tall - 0.4)
                     @ turn(w.random.uniform(-7, 7))
-                    @ turn(w.random.uniform(-3, 3), "Y"),
-                    bare="b",
+                    @ turn(w.random.uniform(-3, 3), "Y")
                 )
-        for _ in range(7):
+                w.box("slate", "machine", size, block, bare="b")
+                pressed(w, block @ turn(180 if side > 0 else 0) @ move(0, -size[1] / 2, -size[2] / 2), size[0], size[2])
+                for end, last in ((90, count - 1), (270, 0)):  # the ends of the heap, and what stands higher than its neighbors
+                    if i == last or k == levels - 1:
+                        pressed(w, block @ turn(end) @ move(0, -size[0] / 2, -size[2] / 2), size[1], size[2])
+        for _ in range(4):
             z = w.random.uniform(0.5, tall)
             out = deep / 2 * (1 - 0.5 * z / tall)
             side = w.random.choice((-1, 1))
@@ -1590,7 +1650,7 @@ def radar_dish():
     # The house of a large radar: its slanted front is a field of small antennas.
     here = move(124, 156) @ turn(200)
     w.box("bone", "wall", (62, 50, 44), here @ move(0, 0, 22), (0.92, 0.6), (0, 9), cut=0.3, bare="b")
-    w.tube("slate", "cross", [(18, -0.4), (18, 0.4)], here @ move(0, -20.3, 23) @ turn(76.5, "X"), 10, 3, caps="machine")
+    w.tube("slate", "calm", [(18, -0.4), (18, 0.4)], here @ move(0, -20.3, 23) @ turn(76.5, "X"), 10, 3, caps="machine")
     stair_tower(w, "ochre", 34, 12, 42, here)
     door(w, here @ move(-10, 25) @ turn(90), "teal", 2.4, 3)
     w.block((62, 44, 44), here @ move(0, 4, 22))
@@ -2460,9 +2520,12 @@ def middle(places):
 
 
 def main(folder):
+    # It draws with the functions of this file, so this file can't take it at the top.
+    import stadium
+
     bpy.ops.wm.read_factory_settings(use_empty=True)
     listed = []
-    for about, meshes in build():
+    for about, meshes in itertools.chain(build(), stadium.build()):
         size = "small" if about["group"] == "rock" else "large"
         save(os.path.join(folder, "map", size, about["name"] + ".glb"), meshes)
         about["meshes"] = [{"name": m[0], "paint": m[1], "middle": middle(m[2])} for m in meshes]

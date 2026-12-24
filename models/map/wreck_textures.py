@@ -21,7 +21,7 @@ CELLS = {
     "calm": (0, 0),
     "split": (1, 0),
     "cars": (2, 0),
-    "cross": (3, 0),
+    "sheet": (3, 0),
     "facade": (0, 1),
     "patched": (1, 1),
     "vents": (2, 1),
@@ -36,7 +36,9 @@ CELLS = {
     "slab": (3, 3),
 }
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-RUST, DEEP, LIGHT, DIRT, STEEL, DARK = (color(c) for c in ("8b4f33", "4f2f22", "b0754a", "3a2f27", "8d9092", "34373a"))
+# Roblox's daylight makes rust look brighter and more orange than it is here.
+RUST, DEEP, LIGHT, DIRT, STEEL, DARK = (color(c) for c in ("744531", "482c21", "93644a", "3a2f27", "8d9092", "34373a"))
+OLD = color("3b2e27")  # rust that turned brown
 y, x = np.mgrid[0:SIDE, 0:SIDE].astype(float)
 
 
@@ -71,6 +73,8 @@ class Cell:
         self.own = np.zeros((SIDE, SIDE)) if painted else np.ones((SIDE, SIDE))  # 1 where there is no paint
         self.lip, self.gap = np.zeros((SIDE, SIDE)), np.zeros((SIDE, SIDE))  # edges that wear, and gaps that hold dirt
         self.rough, self.metal = np.full((SIDE, SIDE), 0.62), np.full((SIDE, SIDE), 0.1)
+        # How bare the border of the cell is. A plate repeats it on all sides, and bright edges make a wall of plates look tiled.
+        self.worn = 0.3
 
     def box(self, x0, y0, x1, y1, r=8.0):
         """How far each pixel is outside a rounded box. Negative is inside."""
@@ -118,17 +122,19 @@ class Cell:
         if own:
             self.own = np.maximum(self.own, where)
 
-    def finish(self, rust=0.5):
-        """Rust starts at edges, gaps and in blooms, and runs down from there."""
+    def finish(self, rust=0.5, old=0.0):
+        """Rust starts at edges, gaps and in blooms, and runs down from there. `old` turns it brown, because bright rust on
+        dark steel looks like a leopard's coat from a few hundred studs away."""
         border = np.minimum.reduce([x, y, SIDE - 1 - x, SIDE - 1 - y])
-        self.lip = np.maximum(self.lip, 1 - step(2, 12, border))
-        blooms = self.big * 0.62 + self.mid * 0.42 + 0.16 * (1 - step(0, 90, border)) + 0.1 * self.gap
+        self.lip = np.maximum(self.lip, self.worn * (1 - step(2, 12, border)))
+        blooms = self.big * 0.62 + self.mid * 0.42 + 0.07 * (1 - step(0, 90, border)) + 0.1 * self.gap
         bloom = step(0.8 - rust * 0.3, 0.92 - rust * 0.3, blooms)
         wet = np.maximum(self.gap * step(0.5, 0.62, self.mid), bloom * 0.8)
         drip = running(wet, 90) * step(0.42, 0.66, self.streak) * (0.35 + rust * 0.7)
         chips = self.lip * step(0.5, 0.6, self.mid * 0.6 + self.fine * 0.4)
         rusty = mix(np.ones((SIDE, SIDE, 3)) * RUST, np.ones((SIDE, SIDE, 3)) * DEEP, step(0.42, 0.72, self.mid * 0.6 + self.fine * 0.45))
         rusty = mix(rusty, np.ones((SIDE, SIDE, 3)) * LIGHT, step(0.6, 0.85, self.fine * 0.7 + self.big * 0.35) * 0.6)
+        rusty = rusty + (OLD - rusty) * old
         off = np.clip(np.maximum(bloom, drip * 0.75), 0, 1)
         # Sun and dust fade the paint unevenly.
         tone = 1 - 0.16 * step(0.35, 0.8, self.streak) - 0.12 * (0.5 - self.big) - 0.1 * (self.fine - 0.5)
@@ -156,7 +162,7 @@ def calm(seed):
     c = Cell(seed)
     seams(c)
     c.bolts(46, 46, SIDE - 46, SIDE - 46, 4, 4)
-    return c.finish(0.2)
+    return c.finish(0.1)
 
 
 def split(seed):
@@ -168,89 +174,86 @@ def split(seed):
     c.bolts(366, 96, 444, 234, 2, 3, 6)
     c.bolts(44, 44, 270, 300, 4, 4, 7)
     c.groove(c.box(350, 300, 460, 440, 10), 5)
-    return c.finish(0.5)
+    return c.finish(0.3)
 
 
 def cars(seed):
-    """Cars on top of each other, six high and a little over two side by side, with roofs that are pressed in. Half of them
-    take the paint of the wreck, so stacks of different paint differ."""
+    """Pressed cars, three side by side in each of six rows. Each fills a place of its own, so wrecks.py can show single ones.
+    Two out of three take the paint of the wreck, so stacks of different paint differ."""
     c = Cell(seed, False)
+    c.worn = 0.0
     r = np.random.default_rng(seed)
-    c.paint = np.ones((SIDE, SIDE, 3)) * DARK * 0.4
+    # What shows around a car are parts of others, deeper in the heap.
+    c.paint = (0.24 + 0.5 * (c.mid - 0.5) + 0.2 * (c.fine - 0.5))[..., None] * np.ones(3)
+    c.own[:] = 0.25
     c.high -= 16
-    paints = [color(h) for h in ("b23a2a", "ded9cc", "4f7ba6", "cf9a34", "a3a8ad", "3d4a5c", "5f8a70", "e4e1d8")]
-    rows = 6
-    # First a row of cars deeper in the stack, which shows between the ones in front.
-    for depth, row in [(d, k) for d in (0.5, 1.0) for k in range(rows + (d < 1))]:
-        y1, tall = SIDE * (row + depth) / rows - 3 + 10 * (depth < 1), SIDE / rows * 1.08
-        at = -float(r.uniform(0, 160))
-        while at < SIDE:
-            wide = float(r.uniform(196, 226))
-            x0, x1 = at + 4, at + wide - 4
-            lean = float(r.uniform(-0.05, 0.05))
-            v = y - y1 + (x - (x0 + x1) / 2) * lean + (c.mid - 0.5) * 9  # up is negative, and 0 is the ground under the car
-            press = float(r.uniform(0.62, 1.0))
-            belt, roof = -tall * 0.5, -tall * (0.5 + 0.42 * press)
-            u = (x - x0) / (x1 - x0)
+    paints = [color(h) for h in ("8e2f22", "a8a297", "3f6285", "a3792a", "7d8287", "2f3947", "4b6d58", "b0ada4")]
+    wide, tall = SIDE / 3, SIDE / 6
+    for row in range(6):
+        for column in range(3):
+            here = (x >= column * wide) & (x < (column + 1) * wide) & (y >= row * tall) & (y < (row + 1) * tall)
+            u = (x - column * wide - 3) / (wide - 6)
             if r.random() < 0.5:
                 u = 1 - u
-            body = (
-                (u > 0) & (u < 1) & (v < -tall * 0.13) & (v > belt + tall * 0.1 * step(0.7, 1.0, u) + tall * 0.05 * step(0.8, 1.0, 1 - u))
-            )
-            t = np.clip((belt - v) / (belt - roof), 0, 1)  # from the belt line to the roof
-            cabin = (v <= belt + 1) & (v > roof) & (u > 0.17 + 0.1 * t) & (u < 0.72 - 0.13 * t)
-            glass = cabin & (t > 0.16) & (t < 0.8) & (u > 0.21 + 0.1 * t) & (u < 0.68 - 0.13 * t) & (np.abs(u - 0.45) > 0.014)
-            on = body | cabin
-            shade = (
-                (0.6 + 0.4 * (depth == 1))
-                * (0.96 + 0.3 * (c.fine - 0.5) + 0.35 * (c.mid - 0.5))
-                * (1 - 0.32 * np.clip(-v / tall < 0.28, 0, 1))
-            )
-            if r.random() < 0.55:
-                c.paint = np.where(on[..., None], shade[..., None], c.paint)
-                c.own = np.where(on, 0, c.own)
-            else:
-                c.paint = np.where(on[..., None], paints[int(r.integers(len(paints)))] * shade[..., None], c.paint)
-            c.high = np.where(on, (17 if depth == 1 else 4) - glass * 7 + c.fine * 2, c.high)
-            c.paint = np.where(glass[..., None], color("1d2429") * (0.8 + 0.9 * t)[..., None], c.paint)
-            c.own = np.where(glass, 1, c.own)
-            for door in (0.3, 0.46, 0.63):  # the gaps of its doors
-                gap = (np.abs(u - door) < 0.006) & body
-                c.gap = np.maximum(c.gap, gap * 0.9)
-            for u0, light in ((0.965, "f0ead4"), (0.03, "b52a1e")):
-                lamp = (np.abs(u - u0) < 0.028) & (np.abs(v + tall * 0.34) < tall * 0.06)
-                c.paint = np.where(lamp[..., None], color(light), c.paint)
-                c.own = np.where(lamp, 1, c.own)
-            for hub in (0.2, 0.79):
-                away = np.hypot((u - hub) * (x1 - x0), (v + tall * 0.15) * 1.15)
-                tire, rim = away < tall * 0.2, away < tall * 0.1
-                c.paint = np.where(tire[..., None], DARK * 0.42, c.paint)
-                c.paint = np.where(rim[..., None], STEEL * 0.95, c.paint)
-                c.own = np.where(tire, 1, c.own)
-                c.high += tire * 3
-            at += wide
-    c.rough[:], c.metal[:] = 0.5, 0.25
-    return c.finish(0.32)
+            # Nothing on it is straight any more: its lines sag and are bent by the weight of the others.
+            a, b, bend = r.uniform(-0.09, 0.09), r.uniform(0, 6.3), r.uniform(0.02, 0.06)
+            v = 1 - (y - row * tall) / tall + (u - 0.5) * a + bend * np.sin(u * 9 + b) + (c.mid - 0.5) * 0.16  # 0 is the ground, 1 the top
+            roof = float(r.uniform(0.86, 1.02))
+            belt = float(r.uniform(0.56, 0.68))
+            body = (u > 0.005) & (u < 0.995) & (v > 0.03) & (v < belt - 0.09 * step(0.72, 1.0, u) - 0.05 * step(0.82, 1.0, 1 - u))
+            t = np.clip((v - belt) / (roof - belt), 0, 1)  # from the belt line to the roof
+            cabin = (v >= belt - 0.02) & (v < roof) & (u > 0.14 + 0.1 * t) & (u < 0.76 - 0.13 * t)
+            glass = cabin & (t > 0.2) & (t < 0.78) & (u > 0.2 + 0.09 * t) & (u < 0.7 - 0.12 * t) & (np.abs(u - 0.45) > 0.018)
+            on = (body | cabin) & here
+            shade = (0.92 + 0.3 * (c.fine - 0.5) + 0.7 * (c.mid - 0.5)) * (0.62 + 0.5 * np.clip(v / belt, 0, 1))
+            own = r.random() < 0.34
+            tone = paints[int(r.integers(len(paints)))] if own else np.ones(3) * 0.86
+            c.paint = np.where(on[..., None], tone * shade[..., None], c.paint)
+            c.own = np.where(on & (not own), 0, c.own)
+            dent = np.hypot((u - r.uniform(0.2, 0.8)) * 2.1, v - r.uniform(0.2, 0.45))
+            c.high = np.where(on, 14 - 9 * np.exp(-((dent / 0.14) ** 2)) + c.fine * 2 + (c.mid - 0.5) * 9, c.high)
+            hollow = glass & here
+            c.paint = np.where(hollow[..., None], color("20272c") * (0.7 + 0.9 * t)[..., None], c.paint)
+            c.own, c.high = np.where(hollow, 1, c.own), c.high - 10 * hollow
+            for door in (0.29, 0.455, 0.63):  # the gaps of its doors
+                c.gap = np.maximum(c.gap, (np.abs(u - door + 0.02 * np.sin(v * 7)) < 0.007) * (body & here) * 0.9)
+            c.gap = np.maximum(c.gap, (np.abs(v - 0.2) < 0.018) * (body & here) * 0.6)
+            for u0, light in ((0.965, "b9b3a0"), (0.03, "7c2219")):
+                lamp = (np.abs(u - u0) < 0.026) & (np.abs(v - 0.4) < 0.055) & here
+                c.paint, c.own = np.where(lamp[..., None], color(light), c.paint), np.where(lamp, 1, c.own)
+            for hub in (0.2, 0.79):  # empty wheel arches, and now and then a flat tire
+                away = np.hypot((u - hub) * wide, (v - 0.14) * tall)
+                arch = (away < tall * 0.24) & here
+                c.paint = np.where(arch[..., None], DARK * 0.25, c.paint)
+                c.own, c.high = np.where(arch, 1, c.own), c.high - 8 * arch
+                if r.random() < 0.4:
+                    tire = (np.hypot((u - hub) * wide, (v - 0.1) * tall * 1.5) < tall * 0.19) & here
+                    c.paint = np.where(tire[..., None], DARK * 0.55, c.paint)
+                    c.high = c.high + 9 * tire
+    c.rough[:], c.metal[:] = 0.55, 0.25
+    return c.finish(0.36, 0.25)
 
 
-def cross(seed):
-    """A pressed panel with an X, as on the doors of military vehicles."""
+def sheet(seed):
+    """Two rows of profiled steel sheets, for the walls and roofs of halls. wrecks.py shows another piece of it each time."""
     c = Cell(seed)
-    seams(c)
-    for d in (np.abs((x - 256) - (y - 256)) / 1.414, np.abs((x - 256) + (y - 256)) / 1.414):
-        inside = c.box(50, 50, SIDE - 50, SIDE - 50, 10) < 0
-        c.raised(np.where(inside, d - 22, 9), 8, 9)
-    c.raised(np.hypot(x - 256, y - 256) - 62, 8)
-    c.bolt(256, 256, 20)
-    c.bolts(40, 40, SIDE - 40, SIDE - 40, 3, 3, 8)
-    return c.finish(0.5)
+    c.worn = 0.0
+    wave = (x % (SIDE / 24)) / (SIDE / 24)
+    c.high += 9 * step(0.06, 0.24, wave) * (1 - step(0.58, 0.76, wave))
+    c.gap = np.maximum(c.gap, 0.3 * (1 - step(0.0, 0.16, np.abs(wave - 0.9))))
+    c.groove(y - 250, 5, 7)  # where the upper sheet lies over the lower one
+    c.gap = np.maximum(c.gap, 0.35 * step(250, 252, y) * (1 - step(252, 285, y)))
+    for row in (232, 488):
+        for at in np.arange(24) * SIDE / 24 + 8.7:
+            c.bolt(at, row, 4)
+    return c.finish(0.06)
 
 
 def facade(seed):
     """Three storeys of a house front with three windows each, 3.6 meters a storey. Some windows are broken or boarded up."""
     c = Cell(seed, False)
     r = np.random.default_rng(seed)
-    tone = 0.66 + 0.16 * (c.big - 0.5) + 0.14 * (c.mid - 0.5) + 0.14 * (c.fine - 0.5)
+    tone = 0.54 + 0.16 * (c.big - 0.5) + 0.14 * (c.mid - 0.5) + 0.14 * (c.fine - 0.5)
     c.paint = tone[..., None] * color("fff1df")
     c.rough[:], c.metal[:] = 0.9, 0.0
     storey = SIDE / 3
@@ -309,7 +312,7 @@ def patched(seed):
         a, b, t = r.uniform(60, 450), r.uniform(60, 450), r.uniform(-0.5, 0.5)
         along, off = (x - a) * np.cos(t) + (y - b) * np.sin(t), (y - b) * np.cos(t) - (x - a) * np.sin(t)
         c.lip = np.maximum(c.lip, (np.abs(along) < 70) * (1 - step(1, 3, np.abs(off))))
-    return c.finish(0.62)
+    return c.finish(0.42)
 
 
 def vents(seed):
@@ -323,7 +326,7 @@ def vents(seed):
             c.gap = np.maximum(c.gap, (d < 0) * 0.95)
     c.groove(np.where(x > 0, y - 370, 99), 5)
     c.bolts(50, 400, 462, 462, 7, 2, 7)
-    return c.finish(0.4)
+    return c.finish(0.25)
 
 
 def code(seed):
@@ -335,28 +338,42 @@ def code(seed):
     c.groove(np.where(x > 402, y - 256, 99), 5)
     c.bolts(436, 52, 474, 460, 2, 7, 6)
     c.mark(((y > 400) & (y < 424) & (x < 396)).astype(float), 0.3)
-    return c.finish(0.45)
+    return c.finish(0.3)
 
 
-def corrugated(seed, doors=False):
+def corrugated(seed):
+    """The long sides of four containers on top of each other. The upper two have letters, and the lower two are blank."""
     c = Cell(seed)
-    wave = (x % 46.55) / 46.55
-    c.high += 13 * step(0.08, 0.26, wave) * (1 - step(0.58, 0.76, wave))
-    c.gap = np.maximum(c.gap, 0.35 * (1 - step(0.0, 0.1, np.abs(wave - 0.92))))
-    c.lip = np.maximum(c.lip, 0.7 * (1 - step(0.0, 0.05, np.abs(wave - 0.26))))
-    if doors:
-        c.high = c.high * 0.35
-        c.groove(x - 256, 9, 14)
-        for bar in (90, 190, 322, 422):
-            c.raised(np.abs(x - bar) - 9, 12, 5)
-            for at in (70, 256, 440):
-                c.raised(c.box(bar - 24, at - 16, bar + 24, at + 16, 6), 8)
-        c.words("22G1", 390, 130, 40, 0.88, True)
-    else:
-        c.words("MARLOW", 256, 128, 92, 0.86, True)  # only in the upper half, so half of the containers are blank
+    c.worn = 0.0
+    wave = (x % (SIDE / 26)) / (SIDE / 26)
+    c.high += 11 * step(0.06, 0.24, wave) * (1 - step(0.58, 0.76, wave))
+    c.gap = np.maximum(c.gap, 0.35 * (1 - step(0.0, 0.14, np.abs(wave - 0.9))))
+    tall = SIDE / 4
+    for row, text in enumerate(("MARLOW", "MECHYARD", "", "")):
+        if text:
+            c.words(text, 244, (row + 0.52) * tall, 62, 0.88, True)
+        for edge in (y - row * tall, (row + 1) * tall - y):  # its rails
+            c.raised(np.where(edge >= 0, edge - 9, 9), 9, 4)
+    for edge in (x, SIDE - 1 - x):  # and its corner posts
+        c.raised(edge - 9, 9, 4)
+    return c.finish(0.02)
+
+
+def doors(seed):
+    """The back of a container: two doors with their locking bars."""
+    c = Cell(seed)
+    c.high = c.high * 0.35
     for edge in (y - 14, SIDE - 14 - y):
         c.raised(edge - 14, 9)
-    return c.finish(0.5)
+    c.groove(x - 256, 9, 14)
+    for at in (150, 256, 362):  # the ribs of the doors
+        c.raised(np.abs(y - at) - 30, 5, 6)
+    for bar in (90, 190, 322, 422):
+        c.raised(np.abs(x - bar) - 9, 12, 5)
+        for at in (70, 256, 440):
+            c.raised(c.box(bar - 24, at - 16, bar + 24, at + 16, 6), 8)
+    c.words("22G1", 390, 110, 40, 0.88, True)
+    return c.finish(0.3)
 
 
 def hazard(seed):
@@ -384,7 +401,8 @@ def steel(seed):
     c.rough[:], c.metal[:] = 0.55, 0.55
     c.groove(y - 256, 6)
     c.bolts(30, 226, SIDE - 30, 286, 9, 2, 7)
-    return c.finish(0.4)
+    c.worn = 0.1
+    return c.finish(0.3, 0.6)
 
 
 def machine(seed):
@@ -402,12 +420,15 @@ def machine(seed):
         d = np.abs(y - 400 - row * 34 - 8 * np.sin(x / SIDE * 2 * np.pi)) - 13
         c.high += 14 * np.sqrt(np.clip(1 - (d + 13) ** 2 / 169, 0, 1))
         c.gap = np.maximum(c.gap, 0.8 * step(-2, 1, d) * (1 - step(1, 8, d)))
-    return c.finish(0.45)
+    c.worn = 0.1
+    return c.finish(0.3, 0.6)
 
 
 def concrete(seed, slab=False):
     c = Cell(seed, False)
-    tone = 0.62 + 0.16 * (c.big - 0.5) + 0.12 * (c.mid - 0.5) + 0.16 * (c.fine - 0.5)
+    patches = c.big
+    c.big = c.big * 0.15 + 0.42  # a tower shows this cell a hundred times, so no place in it may be darker
+    tone = 0.52 + 0.16 * (c.big - 0.5) + 0.12 * (c.mid - 0.5) + 0.16 * (c.fine - 0.5)
     c.paint = tone[..., None] * color("fff1df")
     c.rough[:], c.metal[:] = 0.92, 0.0
     c.high *= 1.6
@@ -418,17 +439,17 @@ def concrete(seed, slab=False):
         for cy in (85, 256, 427):
             c.gap = np.maximum(c.gap, 0.9 * (1 - step(4, 6, np.hypot(x - cx, y - cy))))
     crack = np.abs(noise(seed + 9, 2, 60) - 0.5)
-    near = step(0.5, 0.6, c.big)
+    near = step(0.5, 0.6, patches)
     c.gap = np.maximum(c.gap, 0.8 * near * (1 - step(0.002, 0.008, crack)))
     if slab:  # the plaster fell off and shows the steel in it
-        gone = step(0.56, 0.6, c.big * 0.75 + c.mid * 0.3)
+        gone = step(0.56, 0.6, patches * 0.75 + c.mid * 0.3)
         c.paint = mix(c.paint, c.paint * 0.55, gone)
         c.high -= gone * 9
         net = np.minimum(np.abs((x % 42) - 21), np.abs((y % 42) - 21))
         c.paint = mix(c.paint, np.ones((SIDE, SIDE, 3)) * RUST * 0.7, gone * (1 - step(3, 5, net)))
         c.high += gone * 6 * (1 - step(2, 5, net))
     stain = running(0.7 * step(0.6, 0.7, c.mid) * (y < 60), 260) * step(0.4, 0.7, c.streak)
-    c.paint = mix(c.paint, np.ones((SIDE, SIDE, 3)) * color("4d453d"), stain * 0.6)
+    c.paint = mix(c.paint, np.ones((SIDE, SIDE, 3)) * color("4d453d"), stain * 0.12)
     # A wall repeats this cell, and a rust stain on it would show up as a grid.
     return c.finish(-0.25 if slab else -0.9)
 
@@ -437,13 +458,13 @@ DRAW = {
     "calm": calm,
     "split": split,
     "cars": cars,
-    "cross": cross,
+    "sheet": sheet,
     "facade": facade,
     "patched": patched,
     "vents": vents,
     "code": code,
     "corrugated": corrugated,
-    "doors": lambda seed: corrugated(seed, True),
+    "doors": doors,
     "hazard": hazard,
     "rust": rust,
     "steel": steel,

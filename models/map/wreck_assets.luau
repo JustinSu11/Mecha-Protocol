@@ -1,17 +1,25 @@
 -- The meshes and the looks of the arena's wrecks from their asset IDs, the way wrecks.luau wants them:
 --
---   local meshes, looks = require(folder.wreck_assets)(list, ids)
---   local wrecks = require(folder.wrecks)(list, meshes, looks)
+--   local meshes, looks, far = require(folder.wreck_assets)(list, ids)
+--   local wrecks = require(folder.wrecks)(list, meshes, looks, far)
 --
 -- list: wrecks.json. ids: models/assets.json. Run it in Studio, once for each place that gets the wrecks.
 local AssetService = game:GetService("AssetService")
 
 type Mesh = { name: string, paint: string? }
-type List = { models: { { group: string, meshes: { Mesh } } }, paints: { [string]: string } }
+type Far = { name: string, picture: string, scale: number, middle: { number } }
+type List = {
+	models: { { group: string, meshes: { Mesh } } },
+	paints: { [string]: string },
+	far: { Far },
+}
 
 return function(list: List, ids: { [string]: number })
+	local function id(name: string): number
+		return assert(ids[name], `models/assets.json has no ID for {name}`)
+	end
 	local function content(name: string): Content
-		return Content.fromAssetId(assert(ids[name], `models/assets.json has no ID for {name}`))
+		return Content.fromAssetId(id(name))
 	end
 
 	local base = AssetService:CreateSurfaceAppearanceAsync({
@@ -28,6 +36,9 @@ return function(list: List, ids: { [string]: number })
 		look.Color = Color3.fromHex(hex)
 		looks[paint] = look
 	end
+	-- The stadium wall has two pictures of its own: its crowd, and a still on its big screens.
+	looks.crowd = AssetService:CreateSurfaceAppearanceAsync({ ColorMap = content("StadiumCrowd") })
+	looks.screen = AssetService:CreateSurfaceAppearanceAsync({ ColorMap = content("StadiumScreen") })
 
 	local meshes: { [string]: MeshPart } = {}
 	for _, model in list.models do
@@ -41,5 +52,18 @@ return function(list: List, ids: { [string]: number })
 			})
 		end
 	end
-	return meshes, looks
+
+	-- The far backdrop (arena_far.py), for phones that don't draw anything real beyond 500 studs. Only a SpecialMesh gets as
+	-- large as the arena.
+	local far: { [string]: SpecialMesh } = {}
+	for _, item in list.far do
+		local mesh = Instance.new("SpecialMesh")
+		mesh.MeshType = Enum.MeshType.FileMesh
+		mesh.MeshId = `rbxassetid://{id(item.name)}`
+		mesh.TextureId = `rbxassetid://{id(item.picture)}`
+		mesh.Scale = Vector3.one * item.scale
+		mesh.Offset = Vector3.new(table.unpack(item.middle))
+		far[item.name] = mesh
+	end
+	return meshes, looks, far
 end

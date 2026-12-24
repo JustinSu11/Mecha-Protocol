@@ -3,6 +3,12 @@
 -- ID 0 is not uploaded yet and stays silent. The volumes make every sound as loud next to the cannon as on the page
 -- that Justin and Danny pick from. When each one plays is in `GameSound`.
 return {
+	-- Made by Danny's agent. Justin picked them by ear on 2026-12-24.
+	Cannon = { { 75790607242698, 0.38 } },
+	CannonHit = { { 134366468414228, 0.36 } },
+	CannonGround = { { 130683041367337, 0.31 } },
+	-- Waits for its new file. Until then, a railgun's hit sounds like a bullet's.
+	RailgunHit = { { 0, 0.33 } },
 	Railgun = { { 119388955265235, 0.37 } },
 	MachineGun = {
 		{ 121592466083798, 0.19 },
@@ -11,6 +17,7 @@ return {
 		{ 117389881730089, 0.19 },
 	},
 	Hit = { { 89481003734752, 0.41 } },
+	Explode = { { 104787260339811, 0.41 } },
 	Scattergun = { { 96482565669976, 0.45 } },
 	Flak = { { 107419864782814, 0.46 } },
 	Launcher = { { 127078529787334, 0.35 } },
@@ -32,7 +39,6 @@ return {
 	ShieldBreak = { { 75775298805654, 0.30 } },
 	ShieldUp = { { 125365251489453, 0.22 } },
 	PartBreak = { { 128870595685097, 0.38 } },
-	Explode = { { 104787260339811, 0.41 } },
 	Blink = { { 77127034378664, 0.23 } },
 	Emp = { { 92787546710456, 0.45 } },
 	Jammed = { { 137623144085288, 0.35 }, { 79338500359059, 0.22 } },

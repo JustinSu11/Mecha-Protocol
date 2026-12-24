@@ -23,6 +23,7 @@ from scipy.spatial import cKDTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import arena_sight  # noqa: E402
+import stadium  # noqa: E402
 import wrecks  # noqa: E402
 
 RADIUS, CELL = 3200, 4
@@ -403,7 +404,7 @@ def fix(land, path):
     put_rocks(places, [tuple(box[:, :2].mean(0)) for box in giant] + walls)
     with open(path) as file:
         listed = json.load(file)
-    listed["fixed"] = [game(place) for place in places.fixed]
+    listed["fixed"] = [game(place) for place in places.fixed] + list(stadium.places())
     with open(path, "w") as file:
         json.dump(listed, file, separators=(",", ":"))
     print(

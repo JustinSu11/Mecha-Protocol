@@ -5,8 +5,6 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Barrel = require(Shared:WaitForChild("Barrel"))
 local Homing = require(Shared:WaitForChild("Homing"))
-local Parts = require(Shared:WaitForChild("Parts"))
-local Vfx = require(Shared:WaitForChild("Vfx"))
 local Bursts = require(script.Parent:WaitForChild("Bursts"))
 
 local Missiles = {}
@@ -23,7 +21,7 @@ type Missile = {
 	range: number,
 }
 
-local SIZE = Vector3.new(2, 2, 7)
+local SIZE = Vector3.new(1.8, 1.8, 7)
 local COLOR = Color3.fromRGB(255, 190, 90)
 -- How long the streak behind it lasts, in seconds.
 local STREAK = 0.35
@@ -33,7 +31,7 @@ local missiles: { [Missile]: true } = {}
 local listeners: { (shot: Barrel.Shot) -> () } = {}
 
 -- The model of a missile is `GradeEffects.Parts.<part id>.Missile`, or else `GradeEffects.Missile`. Its front is its
--- nose. Until there is one, it is a plain glowing block with a streak.
+-- nose. Until there is one, it is a plain glowing block with a streak, a flame and smoke behind it.
 local function newBody(gun: BasePart): PVInstance
 	local folder = ReplicatedStorage:FindFirstChild("GradeEffects")
 	local parts = folder and folder:FindFirstChild("Parts")
@@ -51,20 +49,21 @@ local function newBody(gun: BasePart): PVInstance
 	body.CanQuery = false
 	body.CastShadow = false
 	body.Material = Enum.Material.Neon
-	body.Color = COLOR
+	local look = Bursts.look(gun)
+	body.Color = if look then Color3.fromRGB(look.hot[1], look.hot[2], look.hot[3]) else COLOR
 	body.Size = SIZE
 	local above, below = Instance.new("Attachment"), Instance.new("Attachment")
-	above.Position, below.Position = Vector3.new(0, 1, 3.5), Vector3.new(0, -1, 3.5)
+	above.Position, below.Position = Vector3.new(0, SIZE.Y / 2, SIZE.Z / 2), Vector3.new(0, -SIZE.Y / 2, SIZE.Z / 2)
 	above.Parent, below.Parent = body, body
 	local streak = Instance.new("Trail")
 	streak.Attachment0, streak.Attachment1 = above, below
-	streak.Color = ColorSequence.new(COLOR)
+	streak.Color = ColorSequence.new(body.Color)
 	streak.Transparency = NumberSequence.new(0.2, 1)
 	streak.WidthScale = NumberSequence.new(1, 0)
 	streak.Lifetime = STREAK
 	streak.FaceCamera = true
 	streak.Parent = body
-	Bursts.smoke(body)
+	Bursts.trail(body, gun, true)
 	return body
 end
 
@@ -104,10 +103,7 @@ function Missiles.show(gun: BasePart, shot: Barrel.Shot, range: number, speed: n
 	place(missile)
 	missile.body.Parent = workspace
 	missiles[missile] = true
-	local part = Parts.list[gun.Name]
-	if part and part.gun then
-		Bursts.play("Muzzle", missile.body:GetPivot(), Vfx.muzzle(part.gun))
-	end
+	Bursts.flash(gun, missile.body:GetPivot())
 end
 
 function Missiles.start()
