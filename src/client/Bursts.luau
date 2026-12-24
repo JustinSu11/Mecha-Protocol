@@ -2,6 +2,7 @@
 -- Plays the one-shot effects of `Shared.Vfx` and `Shared.ShotFx` on this player's device: hits, bursts, flashes at the
 -- barrel, blinks, EMPs and exploding mechs. Their pictures are Roblox's own particle pictures and ours from
 -- `Shared.FxImages`. A part's own effect in `ReplicatedStorage.GradeEffects.Parts` still wins where one exists.
+local ContentProvider = game:GetService("ContentProvider")
 local Debris = game:GetService("Debris")
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -56,7 +57,7 @@ local RING_FILLS = 0.9
 local DUST_FILLS, DUST_CLEAR = 0.92, 0.15
 -- The glow around a line: how many times wider and longer it is than the core, and how clear it starts.
 local HALO_WIDE, HALO_STAYS, HALO_CLEAR = 4, 2, 0.35
-local LINEAR, LATE = Enum.EasingStyle.Linear, Enum.EasingStyle.Quart
+local LINEAR, LATE = Enum.EasingStyle.Linear, Enum.EasingStyle.Exponential
 local PICTURES: { [string]: string } = {
 	Smoke = "rbxasset://textures/particles/smoke_main.dds",
 	Fire = "rbxasset://textures/particles/fire_main.dds",
@@ -126,7 +127,7 @@ local function ball(layer: Vfx.Layer, at: CFrame, scale: number)
 	part.Material = MATERIALS[layer.look or "Neon"]
 	part.Color = colorOf(layer)
 	-- A dull ball is the dark copy behind a see-through one, so it starts mostly clear.
-	part.Transparency = if layer.look == "Smoke" then 0.7 else 0
+	part.Transparency = if layer.look == "Smoke" then 0.65 else 0
 	part.Size = Vector3.one * layer.from * scale
 	part.CFrame = at
 	part.Parent = workspace
@@ -481,6 +482,17 @@ local function shine(made: Made, lamp: PointLight)
 		lights -= 1
 		lamp.Enabled = false
 	end)
+end
+
+-- Loads the pictures, so that the first shot already has its flames. It waits until they are there.
+function Bursts.preload()
+	local pictures = {}
+	for _, id in FxImages do
+		local picture = Instance.new("Decal")
+		picture.Texture = id
+		table.insert(pictures, picture)
+	end
+	ContentProvider:PreloadAsync(pictures)
 end
 
 -- A place on a surface, looking away from it.

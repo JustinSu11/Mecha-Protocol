@@ -4,6 +4,7 @@ local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local EffectColor = require("../src/shared/EffectColor")
+local FxImages = require("../src/shared/FxImages")
 local ShotFx = require("../src/shared/ShotFx")
 local Vfx = require("../src/shared/Vfx")
 
@@ -88,9 +89,20 @@ local images = setmetatable({}, {
 	__index = function(_, name)
 		return name
 	end,
+	__iter = function()
+		return next, FxImages
+	end,
 })
 local nothing = function() end
+local loaded: { [string]: true } = {}
 local services: { [string]: any } = {
+	ContentProvider = {
+		PreloadAsync = function(_, items)
+			for _, item in items do
+				loaded[item.Texture] = true
+			end
+		end,
+	},
 	Debris = {
 		AddItem = function(_, item, seconds)
 			delay(seconds, item.Destroy, item)
@@ -246,5 +258,11 @@ play(slug, 1)
 assert(count("Attachment") > 0)
 pass(30)
 assert(count("Attachment") == 0, "Only the first fight is cleaned up")
+
+-- The first shot of a session had almost no flames, because its pictures were still loading (2026-12-24).
+Bursts.preload()
+for name, id in FxImages do
+	assert(loaded[id], `{name} only loads once it shows`)
+end
 
 print("ok: sparks fly head first, blasts show in front of what they hit, and a long fight leaves nothing behind")

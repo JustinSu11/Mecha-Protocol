@@ -104,6 +104,7 @@ function Trigger.start()
 	Menders.start()
 	Missiles.start()
 	Tracers.start()
+	task.spawn(Bursts.preload)
 	local shown = assert(ReplicatedStorage:WaitForChild("Shots", math.huge))
 	if shown:IsA("UnreliableRemoteEvent") then
 		shown.OnClientEvent:Connect(function(shots: { Barrel.Shot })
