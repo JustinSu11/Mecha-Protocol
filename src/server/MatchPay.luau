@@ -34,6 +34,7 @@ local function forget(player: Player)
 	for _, name in { "", "Value", "Title", "Note" } do
 		player:SetAttribute(`EarnedBest{name}`, nil)
 	end
+	player:SetAttribute("EarnedStats", nil)
 end
 
 local function rank(player: Player, mech: Model, build: BuildRules.Build?)
@@ -61,6 +62,8 @@ local function highlight(player: Player, mech: Model)
 	if not mine or not save then
 		return
 	end
+	-- The small numbers beside it on the results, in this order.
+	player:SetAttribute("EarnedStats", `{mine.kills} {mine.parts} {mine.damage} {mine.survived}`)
 	bests[player] = bests[player] or BestStat.bests(save.feats)
 	local pick = BestStat.pick(mine, others, bests[player])
 	player:SetAttribute("EarnedBest", if pick then pick.id else nil)

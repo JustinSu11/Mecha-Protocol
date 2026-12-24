@@ -605,6 +605,25 @@ function Hud.start()
 		local contracts = player:GetAttribute("EarnedContracts")
 		local rewards = player:GetAttribute("EarnedMatchRewards")
 		local rank = player:GetAttribute("EarnedRank")
+		local best: { id: string, value: number, note: string }? = nil
+		local id, value, note =
+			player:GetAttribute("EarnedBest"),
+			player:GetAttribute("EarnedBestValue"),
+			player:GetAttribute("EarnedBestNote")
+		if typeof(id) == "string" and typeof(value) == "number" and typeof(note) == "string" then
+			best = { id = id, value = value, note = note }
+		end
+		local stats: { [string]: number }? = nil
+		local numbers = player:GetAttribute("EarnedStats")
+		if typeof(numbers) == "string" then
+			local each = string.split(numbers, " ")
+			stats = {
+				kills = tonumber(each[1]) or 0,
+				parts = tonumber(each[2]) or 0,
+				damage = tonumber(each[3]) or 0,
+				survived = tonumber(each[4]) or 0,
+			}
+		end
 		local matchRewards: { number } = {}
 		if typeof(rewards) == "string" and rewards ~= "" then
 			for _, text in string.split(rewards, " ") do
@@ -621,6 +640,8 @@ function Hud.start()
 			contracts = if typeof(contracts) == "string" and contracts ~= "" then string.split(contracts, " ") else {},
 			matchRewards = matchRewards,
 			rank = if typeof(rank) == "string" then rank else nil,
+			best = best,
+			stats = stats,
 		}
 	end
 
@@ -648,6 +669,10 @@ function Hud.start()
 		local mates, shownNews = player:GetAttribute("Squadmates"), if isTight then "" else readNews()
 		local queueProblem = player:GetAttribute("QueueProblem")
 		local winners = if typeof(winner) == "string" then winner else ""
+		local scoreText = state:GetAttribute("Scoreboard")
+		local board = Scoreboard.decode(if typeof(scoreText) == "string" then scoreText else "")
+		local ownSquad = Scoreboard.squadOf(board, player.UserId)
+		local goal = player:GetAttribute("PartGoal")
 		-- With keys, the dials show the ability and the boost.
 		local hasDials = AbilityDials.isUsed()
 		-- The level and the Scrap have a place of their own in the hangar, where there is room for it.
@@ -683,6 +708,10 @@ function Hud.start()
 			showsLevel = showsLevel,
 			showsTip = showsLevel,
 			nextStep = if isTight then nil else readNextStep(player),
+			board = board,
+			squad = ownSquad,
+			watching = player:GetAttribute("Watching") ~= nil,
+			goal = if typeof(goal) == "string" then goal else nil,
 		}
 		local rings
 		rings, heard = HudText.chime(shown.earned, heard, isOpening)
@@ -742,11 +771,8 @@ function Hud.start()
 		end
 		-- The band takes the place of the results lines. Windows and crate openings cover it, like the plate.
 		local results = HudText.results(shown)
-		local hasCard = results ~= nil and not isOpening and #lines > 0
-		local scoreText = state:GetAttribute("Scoreboard")
-		local board = Scoreboard.decode(if typeof(scoreText) == "string" then scoreText else "")
-		local ownSquad = Scoreboard.squadOf(board, player.UserId)
-		resultsBand.show(if hasCard then results else nil, screen, board, ownSquad, shown.timeLeft)
+		resultsBand.show(results, shown, screen, isOpening or #lines == 0)
+		local hasCard = resultsBand.frame.Visible
 		-- The squads' scores show during the player's own fight, above the plate.
 		local ownScore: Scoreboard.Squad? = nil
 		if hasPanel and ownSquad then
@@ -769,7 +795,8 @@ function Hud.start()
 		if ownScore and #lines > 0 then
 			table.remove(lines, 1)
 		end
-		if hasCard then
+		-- Also once the player closed the results, which the lines would only say again.
+		if results or hasCard then
 			lines = {}
 		end
 		-- Outside of a fight, the first line is the plate at the top.

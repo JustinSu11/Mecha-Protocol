@@ -1,12 +1,17 @@
 --!strict
 -- Turns the match state the server publishes into the words on the HUD.
 local Achievements = require("./Achievements")
+local BestStat = require("./BestStat")
 local Contracts = require("./Contracts")
 local Crates = require("./Crates")
 local FirstSteps = require("./FirstSteps")
 local Levels = require("./Levels")
 local MatchRewards = require("./MatchRewards")
+local PartGoal = require("./PartGoal")
+local PartPrices = require("./PartPrices")
+local Parts = require("./Parts")
 local PilotRanks = require("./PilotRanks")
+local Scoreboard = require("./Scoreboard")
 local Titles = require("./Titles")
 local UiText = require("./UiText")
 
@@ -49,6 +54,10 @@ export type Earned = {
 	overtime: number?,
 	-- How much came from having friends on the server.
 	friends: number?,
+	-- The number the results show big, see BestStat. Nothing when the player did nothing worth showing.
+	best: { id: string, value: number, note: string }?,
+	-- Their numbers in the match by the IDs of BestStat.
+	stats: BestStat.Stats?,
 }
 export type State = {
 	phase: string,
@@ -98,22 +107,58 @@ export type State = {
 	nextStep: { done: number, name: string, how: string, reward: string }?,
 	-- Whether a card of its own shows what `HudText.tip` says, so the lines leave that out.
 	showsTip: boolean?,
+	-- Every fighter of the match and the player's squad among them, for their squad's place.
+	board: { Scoreboard.Row }?,
+	squad: number?,
+	-- Whether they sit in a spectator's seat.
+	watching: boolean?,
+	-- The part they work toward.
+	goal: string?,
 }
 
--- The card at the end of a match: a big title, who won, what the player took home and their level.
+-- The part a player works toward, with its bar before the match and now.
+export type Goal = {
+	id: string,
+	name: string,
+	from: number,
+	share: number,
+	have: string,
+	price: string,
+	words: string,
+}
+
+-- The card at the end of a match: a title and the squad's place, the best stat big with three small numbers, the XP
+-- and the Scrap the match gave, and what else it brought. See "The end of a match gets its own card" in DESIGN.md.
 export type Results = {
 	title: string,
 	won: boolean,
-	winner: string,
-	scrap: number,
+	-- The squad's place, or who won. Empty when the place is the big thing and there is no winner to name.
+	line: string,
+	-- Someone who only watched gets the title, the winner and the scores, and nothing below.
+	watched: boolean,
+	-- Why the big number is there, such as "Your best yet". Nothing when the big thing is the place.
+	note: string?,
+	big: string,
+	unit: string,
+	small: { { value: string, label: string } },
 	xp: number,
-	-- Crates, achievements, contracts, match rewards and levels, counted. Empty without any.
-	extras: string,
 	level: number,
-	-- How far to the next level, from 0 to 1, and the XP as text. Nothing at the highest level.
+	-- How far to the next level before the match and now, from 0 to 1, and the XP as text.
+	levelFrom: number,
 	levelShare: number,
 	levelText: string,
+	-- What is under the level's bar, and the crate beside it: the next one, or the one a new level just gave.
+	levelLine: string,
+	crate: string,
+	scrap: number,
+	-- The part they work toward. Nothing without one.
+	goal: Goal?,
+	-- Crates, awards, contracts and match rewards, counted. Empty without any.
+	news: string,
 }
+
+-- What stands where FIGHT AGAIN was. Without `clock` they aren't queued, and `problem` says why the last press failed.
+export type Again = { problem: string?, clock: string?, title: string, sub: string }
 
 -- Seconds as minutes and seconds, such as 2:05.
 local function clock(seconds: number): string
@@ -385,7 +430,7 @@ function HudText.firstLine(text: string): string
 	return string.split(text, "\n")[1]
 end
 
-local newThings: (state: State, earned: Earned) -> string
+local newThings: (state: State, earned: Earned, withLevels: boolean) -> string
 
 -- The match results in four lines. The crates, achievements, contracts and levels are only counted.
 local function shortResults(state: State): { Line }
@@ -398,7 +443,7 @@ local function shortResults(state: State): { Line }
 		return lines
 	end
 	add(lines, `You earned {earned.scrap} Scrap and {earned.xp} XP`, "Scrap")
-	local extras = newThings(state, earned)
+	local extras = newThings(state, earned, true)
 	if extras ~= "" then
 		add(lines, `New: {extras}`, "Good")
 	end
@@ -406,7 +451,7 @@ local function shortResults(state: State): { Line }
 end
 
 -- What the match brought besides Scrap and XP, counted, such as "1 crate, 2 levels". Empty without any.
-newThings = function(state: State, earned: Earned): string
+newThings = function(state: State, earned: Earned, withLevels: boolean): string
 	local extras: { string } = {}
 	if (earned.overtime or 0) > 0 then
 		table.insert(extras, `Overtime (+{UiText.number(earned.overtime or 0)} Scrap)`)
@@ -432,7 +477,7 @@ newThings = function(state: State, earned: Earned): string
 		table.insert(extras, count(#earned.matchRewards, "match reward", "match rewards"))
 	end
 	local levels = Levels.at(state.xp) - Levels.at(state.xp - earned.xp)
-	if levels > 0 then
+	if withLevels and levels > 0 then
 		table.insert(extras, count(levels, "level", "levels"))
 	end
 	return table.concat(extras, ", ")
@@ -500,26 +545,190 @@ function HudText.tip(state: State): (string?, string)
 	return `Reach level {level + 1}`, `You get {Levels.describe(level + 1)}`
 end
 
--- The results card, once a match the player was in is over. Nothing otherwise.
-function HudText.results(state: State): Results?
-	local earned = state.earned
-	if state.phase ~= "End" or not earned then
+-- The words under the big number, for each of BestStat's IDs.
+local function unit(id: string, value: number): string
+	local one = value == 1
+	local units: { [string]: string } = {
+		damage = "Damage",
+		kills = if one then "Mech destroyed" else "Mechs destroyed",
+		parts = if one then "Part shot off" else "Parts shot off",
+		longest = "Studs, longest hit",
+		repaired = "Health repaired",
+		scrap = "Scrap collected",
+		survived = "Survived",
+	}
+	return units[id] or ""
+end
+
+local function amount(id: string, value: number): string
+	return if id == "survived" then clock(value) else UiText.number(value)
+end
+
+-- The three numbers under the big one, in this order, without the one that is big and without any 0.
+local SMALL = {
+	{ id = "kills", label = "Destroyed" },
+	{ id = "parts", label = "Parts shot off" },
+	{ id = "damage", label = "Damage" },
+	{ id = "survived", label = "Alive" },
+}
+
+local function smallNumbers(stats: BestStat.Stats, big: string?): { { value: string, label: string } }
+	local small: { { value: string, label: string } } = {}
+	for _, each in SMALL do
+		local value = stats[each.id] or 0
+		if each.id ~= big and value > 0 and #small < 3 then
+			table.insert(small, { value = amount(each.id, value), label = each.label })
+		end
+	end
+	return small
+end
+
+-- The squad's place and how many squads there were. The winners are first. Behind them, squads that still stand come
+-- before destroyed ones, because those can't win, and then the higher score. Nothing for a squad that isn't listed.
+function HudText.place(board: { Scoreboard.Row }, own: number?, won: boolean): (number?, number)
+	local squads = Scoreboard.squads(board)
+	local mine: Scoreboard.Squad? = nil
+	for _, squad in squads do
+		if squad.squad == own then
+			mine = squad
+		end
+	end
+	if not mine then
+		return nil, #squads
+	elseif won then
+		return 1, #squads
+	end
+	local place = 1
+	for _, squad in squads do
+		local isAhead = if squad.alive == mine.alive then squad.score > mine.score else squad.alive
+		if isAhead then
+			place += 1
+		end
+	end
+	return place, #squads
+end
+
+-- The line under the level's bar and the crate beside it. A new level says what it gave, and of several the last one
+-- with a title or a border. Otherwise it says what is left to the next crate.
+local function levelNews(xp: number, earned: number): (string, string, boolean)
+	local level, before = Levels.at(xp), Levels.at(xp - earned)
+	if level > before then
+		local told = level
+		for reached = before + 1, level do
+			if Levels.extra(reached) then
+				told = reached
+			end
+		end
+		return `Level up! {Levels.describe(told)}`, Levels.crate(told), true
+	end
+	local crate = Levels.crate(level + 1)
+	return `{UiText.number(Levels.xpFor(level + 1) - xp)} XP to your {Crates.list[crate].name}`, crate, false
+end
+
+local function goalOf(state: State, scrap: number): Goal?
+	local id = state.goal
+	local price = if id then PartPrices.buy(id) else nil
+	local progress = if id then PartGoal.progress(state.bank, id) else nil
+	if not id or not price or not progress then
 		return nil
 	end
-	local won = state.won == true
-	local level = Levels.at(state.xp)
-	local start, goal = Levels.xpFor(level), Levels.xpFor(level + 1)
 	return {
-		title = if won then "VICTORY!" elseif state.winner == "" then "MATCH OVER" else "DEFEAT",
-		won = won,
-		winner = if state.winner == "" then "Nobody won" else `{state.winner} wins`,
-		scrap = earned.scrap,
-		xp = earned.xp,
-		extras = newThings(state, earned),
-		level = level,
-		levelShare = (state.xp - start) / (goal - start),
-		levelText = `{UiText.number(state.xp - start)} / {UiText.number(goal - start)} XP`,
+		id = id,
+		name = Parts.list[id].name,
+		from = math.clamp((state.bank - scrap) / price, 0, 1),
+		share = progress.share,
+		have = UiText.number(state.bank),
+		price = UiText.number(price),
+		words = PartGoal.words(progress.missing),
 	}
+end
+
+-- The results card, once a match is over: for a player who fought in it, and for one who watched it from a seat.
+-- Nothing otherwise.
+function HudText.results(state: State): Results?
+	local earned = state.earned
+	if state.phase ~= "End" or not (earned or state.watching) then
+		return nil
+	end
+	local won = earned ~= nil and state.won == true
+	local winner = if state.winner == "" then "Nobody won" else `{state.winner} wins`
+	local title = if won then "VICTORY" elseif state.winner == "" or not earned then "MATCH OVER" else "DEFEAT"
+	local xp = state.xp
+	local level = Levels.at(xp)
+	local start, goal = Levels.xpFor(level), Levels.xpFor(level + 1)
+	local results: Results = {
+		title = title,
+		won = won,
+		line = winner,
+		watched = earned == nil,
+		note = nil,
+		big = "",
+		unit = "",
+		small = {},
+		xp = 0,
+		level = level,
+		levelFrom = 0,
+		levelShare = (xp - start) / (goal - start),
+		levelText = `{UiText.number(xp - start)} / {UiText.number(goal - start)} XP`,
+		levelLine = "",
+		crate = "",
+		scrap = 0,
+		goal = nil,
+		news = "",
+	}
+	if not earned then
+		return results
+	end
+	local levelLine, crate, isUp = levelNews(xp, earned.xp)
+	results.xp, results.scrap = earned.xp, earned.scrap
+	results.levelLine, results.crate = levelLine, crate
+	results.levelFrom = if isUp then 0 else math.clamp((xp - earned.xp - start) / (goal - start), 0, 1)
+	results.goal = goalOf(state, earned.scrap)
+	results.news = newThings(state, earned, false)
+
+	local board = state.board or {}
+	local place, squads = HudText.place(board, state.squad, won)
+	local members = 0
+	for _, row in board do
+		if row.squad == state.squad then
+			members += 1
+		end
+	end
+	local who = if members == 1 then "You" else "Your squad"
+	if won then
+		results.line = `{who} won`
+	elseif state.winner ~= "" and place then
+		results.line = `{who} came {BestStat.ordinal(place)} of {squads}`
+	end
+	local best = earned.best
+	if best then
+		results.note, results.big, results.unit = best.note, amount(best.id, best.value), unit(best.id, best.value)
+	elseif place then
+		results.big = BestStat.ordinal(place)
+		results.unit = `of {squads} {if members == 1 then "pilots" else "squads"}`
+		-- The place is the big thing now, so the line under the title doesn't say it twice.
+		results.line = winner
+	end
+	results.small = smallNumbers(earned.stats or {}, if best then best.id else nil)
+	return results
+end
+
+-- What stands where FIGHT AGAIN was. `waited` is the seconds since they queued, and `problem` why the queue turned
+-- them down.
+function HudText.again(isQueued: boolean, problem: string?, waited: number, state: State): Again
+	if not isQueued then
+		return { problem = problem, clock = nil, title = "", sub = "" }
+	end
+	-- Only the break has a clock that ends at the match.
+	if state.phase == "Break" and state.timeLeft > 0 then
+		return {
+			problem = nil,
+			clock = clock(state.timeLeft),
+			title = "To the match",
+			sub = `{count(state.players, "pilot", "pilots")}, {count(state.bots, "bot", "bots")}`,
+		}
+	end
+	return { problem = nil, clock = clock(waited), title = "Queued", sub = "for the next match" }
 end
 
 -- The winners of a squad match take too much room on a phone, so this only names the first.

@@ -30,6 +30,7 @@ local function needsCursor(): boolean
 		or Wheel.isOpen()
 		or RevealScreen.isOpen()
 		or AdminScreen.isOpen()
+		or HangarMenu.showsResults()
 		-- The builder and the crate scene turn prompts off, and steer the camera themselves.
 		or not ProximityPromptService.Enabled
 		or camera == nil
