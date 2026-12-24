@@ -1297,6 +1297,11 @@ def set_haze(far):
                 nd_.inputs[1].default_value = -far
 
 
+# How much brighter or darker the pictures of a map are taken, and those of the others.
+EXPOSURE = {"caldera": 0.42, "crevasse": 0.1, "glacier": -0.48, "dry_dock": -0.1, "slag_works": -0.22}
+PLAIN = 0.02
+
+
 def main():
     lock = open(folders.OUT / f".lock{sum(map(ord, MAP)) % 2}", "w")
     fcntl.flock(lock, fcntl.LOCK_EX)
@@ -1318,10 +1323,7 @@ def main():
     scene.render.threads = 2
     scene.render.use_persistent_data = True
     scene.view_settings.view_transform = "Standard"
-    EXPOSURE = {"caldera": 0.42, "crevasse": 0.1, "glacier": -0.48, "dry_dock": -0.1, "slag_works": -0.22}.get(
-        MAP, 0.02
-    )
-    scene.view_settings.exposure = EXPOSURE
+    scene.view_settings.exposure = EXPOSURE.get(MAP, PLAIN)
     scene.render.resolution_x = WIDE
     scene.render.resolution_y = int(WIDE * 9 / 16)
     scene.render.image_settings.file_format = "JPEG"
@@ -1410,7 +1412,7 @@ def main():
             print("scale camera", shots["scale"])
         t = time.time()
         if v != "air":
-            scene.view_settings.exposure = EXPOSURE
+            scene.view_settings.exposure = EXPOSURE.get(MAP, PLAIN)
         scene.render.filepath = f"{OUT}/{v}.jpg"
         bpy.ops.render.render(write_still=True)
         from PIL import Image

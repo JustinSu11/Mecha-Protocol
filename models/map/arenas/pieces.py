@@ -18,7 +18,7 @@ from mathutils import Matrix
 import flora
 import stadium
 import wrecks
-from looks import LOOKS, hexed
+from looks import LOOKS, hexed, usual
 
 GROW = wrecks.GROW
 
@@ -96,7 +96,7 @@ def main(name):
     fixed += stadium.places()
     with open(run + "pieces.json", "w") as file:
         json.dump(
-            {"rock": hexed(LOOKS[name]["boulder"], "Rock"), "models": listed, "fixed": fixed},
+            {"rock": hexed(usual(name)["rock"], "Rock"), "models": listed, "fixed": fixed},
             file,
             separators=(",", ":"),
         )

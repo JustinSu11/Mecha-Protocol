@@ -96,6 +96,17 @@ LOOKS = {
         boulder="#6d7a86",
     ),
 }
+# The usual color of the ground, the roads and the bare cliffs in the pictures, where noise mixes the colors above. average.py
+# measures them. They are what Roblox shows.
+GROUND = {
+    "dry_dock": dict(ground="#bb7481", road="#b28487", rock="#b17a79"),
+    "glacier": dict(ground="#b0beca", road="#9cacb7", rock="#8ca7bb"),
+    "crevasse": dict(ground="#55a592", road="#6da195", rock="#8473a4"),
+    "fairground": dict(ground="#896fab", road="#a78f96", rock="#afa1a5"),
+    "watch_hill": dict(ground="#679f35", road="#939c59", rock="#b4bd99"),
+    "caldera": dict(ground="#565156", road="#726968", rock="#65595d"),
+    "slag_works": dict(ground="#8b8e8e", road="#878a86", rock="#7d7e5d"),
+}
 # where the landmark stands: x, y, turn in degrees, height (None = the ground there)
 LANDMARK = {
     "dry_dock": (0, 0, -21.7, None),
@@ -108,9 +119,9 @@ LANDMARK = {
 }
 
 
-# The bright skies in Roblox make every color a good deal lighter, so a color is this much darker there than in the pictures.
-# With it the sand of the first arena looks as it does in its pictures: (198, 150, 102) in Roblox, (201, 138, 85) in Blender.
-DARKER = 0.5
+# The bright skies in Roblox make every color a good deal lighter, so a color is this much darker there than in the pictures. The
+# first arena's sand gets (103, 66, 36) after its texture, and shows as (198, 150, 102).
+DARKER = 0.55
 # The yard's own textures (arena_materials.luau) darken the color that the ground gets, and turn it brown: so much of red, green
 # and blue is left in linear light, measured by the first arena's thread in pictures from Roblox (arena_far.py). To see a violet
 # rock, it has to get more blue than that. Roblox's own textures, such as snow, aren't measured yet and count as 1.
@@ -132,16 +143,20 @@ def seen(material, color):
     return [coded(linear(v) * left) for v, left in zip(color, LEFT.get(material, (1, 1, 1)))]
 
 
-def rgb(code, much=DARKER, material=None):
+def rgb(code, material=None):
     """The color from 0 to 255 to give this material in Roblox, so it looks there as the code does in the pictures."""
     return [
-        coded(linear(int(code[i : i + 2], 16) * much) / left)
+        coded(linear(int(code[i : i + 2], 16) * DARKER) / left)
         for i, left in zip((1, 3, 5), LEFT.get(material, (1, 1, 1)))
     ]
 
 
 def hexed(code, material=None):
-    return "#" + "".join(f"{round(v):02x}" for v in rgb(code, material=material))
+    return "#" + "".join(f"{round(v):02x}" for v in rgb(code, material))
+
+
+def shaded(code, much):
+    return "#" + "".join(f"{min(255, round(int(code[i : i + 2], 16) * much)):02x}" for i in (1, 3, 5))
 
 
 def mixed(a, b, share):
@@ -149,3 +164,12 @@ def mixed(a, b, share):
     return "#" + "".join(
         f"{round(int(a[i : i + 2], 16) * (1 - share) + int(b[i : i + 2], 16) * share):02x}" for i in (1, 3, 5)
     )
+
+
+def usual(name):
+    """The colors that average.py found, or those of the palette for a map that has no pictures yet."""
+    look = LOOKS[name]
+    bare = mixed(*look["rock"][:2], 0.7)
+    found = GROUND.get(name, dict(ground=look["ground"][0], road=look["road"][0], rock=bare))
+    # Half way to the palette, so cliffs stand out from the ground.
+    return found | {"rock": mixed(found["rock"], bare, 0.5)}

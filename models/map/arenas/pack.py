@@ -10,7 +10,7 @@ import folders
 import numpy as np
 
 import arena_export
-from looks import DARKER, LOOKS, mixed, rgb
+from looks import LOOKS, mixed, rgb, shaded, usual
 
 # What the ground of each map is made of in Roblox: its main ground, and its second one.
 MAIN = {"glacier": "Snow", "fairground": "LeafyGrass", "watch_hill": "LeafyGrass"}
@@ -24,24 +24,24 @@ LAVA, CRATER = -70, 700
 
 
 def looks(name):
-    look = LOOKS[name]
-    low, high = look["rock"][:2]
+    look, found = LOOKS[name], usual(name)
     kinds = [
-        (MAIN.get(name, "Sand"), look["ground"][0], DARKER),
-        ("Ground", mixed(look["ground"][0], look["patch"], PATCH.get(name, 0.45)), DARKER),
-        ("Mud", look["road"][0], DARKER),
-        ("Salt", look["road"][2], DARKER),
-        ("Rock", mixed(low, high, 0.7), DARKER),
-        ("Slate", mixed(low, high, 0.4), DARKER),
-        ("Basalt", high, DARKER),
+        (MAIN.get(name, "Sand"), found["ground"]),
+        ("Ground", mixed(found["ground"], look["patch"], PATCH.get(name, 0.45))),
+        ("Mud", found["road"]),
+        ("Salt", shaded(found["road"], 0.87)),
+        ("Rock", found["rock"]),
+        # The darker and the lighter layers of rock, as in arena_far.py.
+        ("Slate", shaded(found["rock"], 0.82)),
+        ("Basalt", shaded(found["rock"], 1.2)),
     ]
     out = {}
     if look["second"]:
         kind, color, _, glow = look["second"]
-        kinds.append((SECOND[kind], glow or color, 1 if glow else DARKER))
+        kinds.append((SECOND[kind], glow or color))
         if name in POOL:
-            out["pool"] = {"height": POOL[name], "color": [int(v) for v in rgb(color, 0.8)]}
-    out["kinds"] = [(material, [round(v) for v in rgb(code, much, material)]) for material, code, much in kinds]
+            out["pool"] = {"height": POOL[name], "color": [round(v) for v in rgb(color)]}
+    out["kinds"] = [(material, [round(v) for v in rgb(code, material)]) for material, code in kinds]
     return out
 
 
