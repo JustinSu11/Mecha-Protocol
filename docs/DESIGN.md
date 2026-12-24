@@ -689,6 +689,8 @@ Justin asked on 2026-12-18 for a build mode that works like Robocraft's: pick a 
   | Quadruped legs, spider legs | The left, right, front or back of a block |
   | Hover pads | Any side. They always lie flat and blow at the ground |
 
+  **Pointing at a block from any side puts a leg, a wheel or a track under it** (Claude's choice, 2026-12-24). A mech without any lies on the floor, so nobody could point at its underside, and Justin's track under the upside down T wants "the middle block at the bottom". The part goes under the lowest block straight below the one that is pointed at. While a player holds such a part, the floor also sinks by the part's height, so they see it in place and can fly under the mech.
+
   Robocraft's [tracks](https://robocraft.fandom.com/wiki/Tank_Tracks) went on the left and right of a block. Ours and our wheels hang from a mounting plate on their top, so they go underneath (Claude's choice). Turning a part that goes underneath, or a hover pad, spins it flat. Quadruped and spider legs always stand the same way up, with their hip on the block that is pointed at. Putting them on a lower block makes the mech stand higher. Turning Unwritten on a side does nothing, because its arm has to stay against the mech.
 
   **Mechs saved before** (Claude's choice): a mech that could fight before can still fight, and it never loses a block or a gun. A pad on its edge now lies flat, and a tilted leg stands up or down from the same spot. Everything that was fine already stays where it is. A movement part comes off, and is back in the player's parts, only if it has no room or is on a side where it can't be any more. If the mech couldn't fight without it, a pad moves to the nearest free side of a block, and a leg stays the way it was.
