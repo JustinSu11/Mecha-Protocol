@@ -1140,7 +1140,9 @@ local function build(
 		hotBox[2].CFrame = held.block.CFrame * CF(0, held.size.Y * 0.3, held.size.Z * 0.2)
 		hot[1].Enabled, hot[2].Enabled = true, since < 2.4
 		once("clears", true, function()
-			held.clear(from(1, 0.5))
+			-- It still turns now, so this measures from where the camera would be if it had already come to rest.
+			local rests = face(-6, math.pi + 0.3 * outer)
+			held.clear(frame * rests:Inverse() * from(1, 0.5))
 		end)
 		local toEye = (eye - gun).Unit
 		lamp(1, gun + toEye * 34 + V(0, 22, 0), IVORY, 1.9)
