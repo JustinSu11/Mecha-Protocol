@@ -1,0 +1,35 @@
+Fifth look, commit 1c7bf326, Edit session, highest quality level (21), light day.
+
+STEP 4, look()
+First run, red line after 21 s:
+  Extents are too large
+  ReplicatedStorage.RingTrial.giant_outside:138
+  ServerStorage.BayLook.look:22
+Changed only that line, only in the test window. FillBlock of 1600 x 900 x 1500 became 16 blocks of 408 x 900 x 383, 400 and 375 apart:
+  for a = -1.5, 1.5 do for b = -1.5, 1.5 do Workspace.Terrain:FillBlock(axes(slot + 0.5) * CFrame.new(20 + a * 400, 446, 5220 + b * 375), V(408, 900, 383), Air) end task.wait() end
+Then giant_outside ran again without an error. It was its second run, so it only cleared the ground. The texts that giant_ring and the
+first run of giant_outside return are lost.
+make: 103 meshes, 381184 triangles, made in 9 s
+AlphaMode, EmissiveMaskContent and AddTag were not refused.
+Other red line in the output, not from a command of this look: BayLook is not a valid member of ReplicatedStorage
+
+STEP 5
+gunner: 124 x 110 x 66, lift 95.8 up and 187 out
+
+THE 32 BAYS
+Pieces in each Look: 52 in a bay without a practice arena beside it, 43 in 3 8 11 15 20 25 28 31, 32 in 4 9 12 16 21 26 29 32.
+Bays of the same kind have the same pieces. All shells have the same parts, except that the 8 bays before a practice arena have no Pier.
+8 practice arenas. Foundry against the new ring: 270 parts, 0 overlaps.
+Old parts that still stand in a bay, by bounding box, x along the hall and z from the middle of the arena:
+  Arena.Layout.Slot13.ScrapBanks.Slope and Lost Cargo.Freight.Body, at the lift shaft of bay 29. The nearest slope reaches x -143, y 41, z 3272.
+  The platform there is x -180 to 180, z 3206 to 3566. The slopes near bay 28 stay outside its shaft (x 250 and more).
+
+WAY BETWEEN 20 AND 21
+1295 rays, every 10 studs from (-160 to 200, 5 to 345), z 4300 to 4650. 35 hit: all at x 200, the face of Practice05.Jamb (x 200 to 216).
+The modeled pieces have CanQuery off, so rays do not see them. The pictures show nothing in the opening.
+
+STATS                hall        high
+SceneTriangleCount   1916316     1061857
+SceneDrawcallCount   315         264
+GetTotalMemoryUsageMb 4036       4062
+Studio process: 4542 MB working set, 6276 MB private
