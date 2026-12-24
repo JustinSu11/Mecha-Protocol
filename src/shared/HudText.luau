@@ -337,6 +337,20 @@ function HudText.waiting(state: State): Waiting?
 	return { clock = clock(state.timeLeft), title = "To the match", detail = pilots }
 end
 
+-- What FIGHT on the builder's bar shows: whether they are queued, and the clock while it counts down to the match.
+export type BarFight = { isQueued: boolean, clock: string? }
+
+-- Nothing where the plate wouldn't show outside of the builder either.
+function HudText.barFight(state: State, loaded: boolean, lesson: string?): BarFight?
+	local facts: FightFacts =
+		{ hasYard = state.hasYard == true, loaded = loaded, lesson = lesson, inMatch = false, covered = false }
+	if not HudText.showsFight(facts) then
+		return nil
+	end
+	local waiting = HudText.waiting(state)
+	return { isQueued = waiting ~= nil, clock = if waiting then waiting.clock else nil }
+end
+
 -- Who goes into the match with them, from their squadmates' names. Nothing without any.
 function HudText.comes(mates: string): string?
 	if mates == "" then

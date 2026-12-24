@@ -133,9 +133,9 @@ free = true
 -- TRY, for a minute from when it stands in the yard.
 -- A mech with every part it can have, and none like the new one.
 local own, full = save.builds[1], table.clone(StarterKit.build)
-for y = 3, 6 do
-	for x = -5, 4 do
-		for z = -5, 4 do
+for y = 3, 5 do
+	for x = -6, 5 do
+		for z = -6, 5 do
 			if #full < BuildRules.MAX_PARTS then
 				table.insert(full, { id = "JunkCube", cell = { x = x, y = y, z = z }, face = 1 })
 			end

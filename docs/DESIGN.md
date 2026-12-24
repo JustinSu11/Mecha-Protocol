@@ -167,7 +167,7 @@ The lengths are starting guesses to tune in playtests.
 
 Justin decided on 2026-12-24: "what if we removed the ready up thing and just have a fight button that will queue players up for a match". Being out in the yard doesn't put anyone into a match. Everything below is Claude's choice.
 
-- **It works anywhere in the hangar:** on foot, in a mech, in the builder or in a shop.
+- **It works all over the hangar:** on foot, in a mech and in the builder. The queue then stays wherever the player goes, also into a shop.
 - **One press queues the whole squad.** Pressing again takes only that player out. A squadmate who can't come stays out and doesn't stop the others. Someone who joins a queued squad is only queued once they press.
 - **A player can't queue, and is told why,** while their save loads, while their selected mech wouldn't be allowed out of its dock, while it has more Power than the server's bracket takes, during their first fight, or while they fight in a match. Whoever's mech was destroyed can queue at once.
 - **The clock:** the match starts 20 seconds after the first squad queued, at the latest, and 5 seconds after every squad on the server has. More players queueing never makes it longer. If everyone leaves the queue, the clock stops.
@@ -179,6 +179,7 @@ How it shows, after the design's hangar frames. The places and keys are Claude's
 
 - **A white plate at the bottom middle,** with who comes along under it. Once queued it is a dark plate with the time to the match, who is in, and CANCEL. A reason against queueing shows under it.
 - **In a mech** the weapons have the bottom, so a smaller plate sits at the top middle.
+- **In the builder** ([picture](screens/ten/builder-fight.jpg), [queued](screens/ten/builder-queued.jpg)) FIGHT stands on the bar, left of TEST, where the clock was. It saves the mech first, because the saved one fights, and says why if it can't. Once queued it shows the time to the match and CANCEL. A controller reaches it as it reaches SAVE and EXIT.
 - **Keys:** Enter, or a click of the right stick on a controller. That click queues and leaves again, and doesn't zoom the camera while the button shows.
 - It is only there in a hangar with a yard. It stays away behind windows, during the first fight until its last step, and while the card of a destroyed mech is up.
 

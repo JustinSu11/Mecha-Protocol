@@ -108,6 +108,23 @@ none.timeLeft = 0
 assert(assert(HudText.waiting(none)).clock == nil and assert(HudText.waiting(none)).title == "Preparing the arena")
 assert(HudText.waiting(inYard(false, 0)) == nil)
 
+-- FIGHT on the builder's bar: the word, or the clock of a queued player. Not on a map without a yard, and not in a first
+-- fight before its last step.
+local onBar = assert(HudText.barFight(inYard(false, 0), true, nil))
+assert(not onBar.isQueued and onBar.clock == nil)
+onBar = assert(HudText.barFight(inYard(true, 0), true, "Airlock"))
+assert(onBar.isQueued and onBar.clock == "0:12")
+running.phase = "Fight"
+assert(
+	assert(HudText.barFight(running, true, nil)).clock == nil,
+	"The end of someone else's match looks like the start"
+)
+assert(HudText.barFight(inYard(false, 0), true, "Build") == nil, "A first fight is left for a match")
+assert(HudText.barFight(inYard(false, 0), false, nil) == nil, "FIGHT shows before the save is there")
+local old = inYard(false, 0)
+old.hasYard = false
+assert(HudText.barFight(old, true, nil) == nil, "A map without a yard has a FIGHT button")
+
 -- Who comes along.
 assert(HudText.comes("") == nil)
 assert(HudText.comes("Danny") == "Danny comes with you")
