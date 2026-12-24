@@ -72,7 +72,7 @@ return function(yard, slot, layout, source, looks)
 	local dressed = 0
 	local dock = ring.Docks:FindFirstChild(`Dock{two}`)
 	for _, part in if dock then dock:GetDescendants() else {} do
-		if part:IsA("MeshPart") and part:GetAttribute("DockPiece") and not string.match(part.Name, "Glow") then
+		if part:IsA("MeshPart") and string.match(part.Name, "^Dock%a+ ") and not string.match(part.Name, "Glow") then
 			local tint = DOCK_FLOOR[part.Name]
 			local skin = (if tint then looks.floor else looks.trim):Clone()
 			if tint then
