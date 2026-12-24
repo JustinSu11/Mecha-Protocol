@@ -465,6 +465,18 @@ for _, entry in remotes do
 	if name == "SaveBuild" then
 		args = { StandIns.copy(save.builds[save.selected]) }
 	end
+	-- A real call in which one number is none. The garbage above only hits these by luck.
+	for index, value in args do
+		if type(value) == "number" then
+			for _, wrong in { nan, inf, -inf } do
+				local swapped = table.clone(args)
+				swapped[index] = wrong
+				world.now += 100
+				call(name, remote, swapped, #args)
+				world.pass(0)
+			end
+		end
+	end
 	local function marks(): string
 		local attributes = {}
 		for _, attribute in { "Skating", "Weapon", "Thrusting", "Crouching" } do
