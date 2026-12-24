@@ -755,6 +755,8 @@ function Hud.start()
 		if shown.testing then
 			lines = {}
 		end
+		-- Windows and crate openings cover the match results, like these lines.
+		local coversResults = isOpening or #lines == 0
 		-- The FIGHT plate says when the next match starts, so the top of the screen doesn't say it too.
 		local isSaid = FightButton.isShown() and shown.phase == "Break" and not isInBuilder
 		if isSaid and #lines > 0 then
@@ -791,9 +793,9 @@ function Hud.start()
 			end
 			lines = kept
 		end
-		-- The band takes the place of the results lines. Windows and crate openings cover it, like the plate.
+		-- The band takes the place of the results lines.
 		local results = HudText.results(shown)
-		resultsBand.show(results, shown, screen, isOpening or #lines == 0)
+		resultsBand.show(results, shown, screen, coversResults)
 		local hasCard = resultsBand.frame.Visible
 		-- The squads' scores show during the player's own fight, above the plate.
 		local ownScore: Scoreboard.Squad? = nil

@@ -278,6 +278,18 @@ state.phase, state.timeLeft = "Break", 20
 show()
 assert(band.frame.Visible and find("PLAYER") and not find("Back in the hangar"), "The scores closed under the reader")
 assert(find("Pat"), "The scores emptied under the reader")
+-- Going back to the rewards isn't closing it. B then closes it for good.
+press("My rewards")
+show()
+assert(band.frame.Visible and not find("PLAYER"), "MY REWARDS closed the results")
+stepBack()
+show()
+assert(not band.frame.Visible, "The results can't be closed any more")
+nextResults()
+press("Everyone's scores")
+state.phase = "Break"
+show()
+assert(band.frame.Visible)
 state.phase = "Launch"
 show()
 assert(not band.frame.Visible, "The scores stay over the launch")

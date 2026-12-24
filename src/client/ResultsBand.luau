@@ -310,6 +310,8 @@ function ResultsBand.create(parent: Instance): Band
 	local lastBoard: { Scoreboard.Row } = {}
 	local lastSquad: number? = nil
 	local lastScreen, lastCovered = Vector2.zero, false
+	-- Whether someone was reading the scores when the server's results ended.
+	local isKept = false
 
 	-- The band is see-through, and the name over the player's own head would stand right behind its title.
 	local hidden: BillboardGui? = nil
@@ -663,14 +665,15 @@ function ResultsBand.create(parent: Instance): Band
 	return {
 		frame = band,
 		show = function(results: HudText.Results?, state: HudText.State, screen: Vector2, isCovered: boolean)
-			-- Scores that are being read stay open after the server's results end, until the next match starts.
-			local isHeld = not results and isScores and not isClosed and state.phase == "Break"
+			-- With the scores being read, the band stays open after the server's results end, until it is closed or the
+			-- next match starts. Going back from the scores to the rewards isn't closing it.
+			isKept = not results and (isScores or isKept) and not isClosed and state.phase == "Break"
 			if results then
 				last = results
 				if state.board and #state.board > 0 then
 					lastBoard, lastSquad = state.board, state.squad
 				end
-			elseif not isHeld then
+			elseif not isKept then
 				last, refusal, queuedAt = nil, nil, nil
 				lastBoard, lastSquad = {}, nil
 				isClosed, isScores = false, false
