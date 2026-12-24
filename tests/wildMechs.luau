@@ -14,6 +14,7 @@ local Damage = require("../src/shared/Damage")
 local Flight = require("../src/shared/Flight")
 local MechLayout = require("../src/shared/MechLayout")
 local MechStats = require("../src/shared/MechStats")
+local Pace = require("../src/shared/Pace")
 local Parts = require("../src/shared/Parts")
 local Repair = require("../src/shared/Repair")
 local SaveRecord = require("../src/shared/SaveRecord")
@@ -372,12 +373,21 @@ end
 -- Driving --------------------------------------------------------------------------------------------------------------
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
-local Tipping =
-	luau.load(fs.readFile("src/shared/Tipping.luau"), { environment = { Vector3 = Vector3, CFrame = CFrame } })()
+local Tipping = luau.load(fs.readFile("src/shared/Tipping.luau"), {
+	environment = {
+		Vector3 = Vector3,
+		CFrame = CFrame,
+		require = function(name: string)
+			assert(name == "./Pace", name)
+			return Pace
+		end,
+	},
+})()
 local modules: { [string]: any } = {
 	["./Boost"] = Boost,
 	["./Climb"] = Climb,
 	["./Flight"] = Flight,
+	["./Pace"] = Pace,
 	["./Parts"] = Parts,
 	["./Steering"] = Steering,
 	["./Tipping"] = Tipping,

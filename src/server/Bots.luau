@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local Aim = require(ReplicatedStorage.Shared.Aim)
 local Flight = require(ReplicatedStorage.Shared.Flight)
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
+local Pace = require(ReplicatedStorage.Shared.Pace)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local PunchReach = require(ReplicatedStorage.Shared.PunchReach)
 local WeaponPick = require(ReplicatedStorage.Shared.WeaponPick)
@@ -83,14 +84,14 @@ local WAITS, WAIT_FOR, WAIT_AGAIN = 0.5, 4, 10
 -- How close a mech without guns gets, so its blades touch.
 local TOUCHING = 10
 -- How far a bot walks for Scrap, in studs, and for how long it gives up on Scrap it couldn't get to.
-local LOOT_REACH, NO_LOOT_FOR = 500, 10
+local LOOT_REACH, NO_LOOT_FOR = 500 * Pace, 10
 -- A target that was hidden for at most this many seconds doesn't surprise it.
 local FORGET_AFTER = 2
 -- A repair only starts this long after the last hit, and while the mech stands still, in studs per second.
 local CALM_AFTER, STILL = 3, 3
 -- A flying bot looks for higher ground and walls this far ahead, so it has time to get over them. It looks down from
--- this far above its middle, in studs.
-local FLY_LOOK, LOOK_FROM = 300, 300
+-- this far above its middle, in studs. Roblox casts no block longer than 512.
+local FLY_LOOK, LOOK_FROM = 500, 300
 -- The longest ray down to the ground, and the longest shape cast that Roblox allows.
 local FAR_DOWN, FARTHEST = 4000, 1024
 

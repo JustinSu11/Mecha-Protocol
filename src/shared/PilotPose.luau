@@ -4,8 +4,8 @@ local Gait = require("./Gait")
 
 local PilotPose = {}
 
--- Pilots step in time with a mech on legs this long, in studs, whatever their own mech moves on.
-local MECH_LEG = 48
+-- Pilots step in time with a running mech, as if it walked on legs this long, in studs, whatever their own mech moves on.
+local MECH_LEG = 90
 -- The furthest an arm turns to the side.
 local WIDEST = math.rad(60)
 -- How long a punch takes, out and back, in seconds.
