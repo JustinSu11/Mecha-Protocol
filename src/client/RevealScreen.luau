@@ -317,7 +317,7 @@ function RevealScreen.show(ids: { string }, from: string?, openAnother: (() -> (
 			local part = Parts.list[id]
 			local row = Ui.label(shown.rows, `{part.name} x{counts[id]}`, 14, Ui.fonts.body)
 			row.Size = UDim2.new(1, 0, 0, LIST_ROW)
-			row.TextColor3 = Ui.gradeColor(part.grade)
+			row.TextColor3 = Ui.gradeText(part.grade)
 			row.TextWrapped = false
 			row.TextTruncate = Enum.TextTruncate.AtEnd
 			row.LayoutOrder = order

@@ -45,6 +45,9 @@ local Ui = {
 	gradeColor = function()
 		return color
 	end,
+	gradeText = function()
+		return color
+	end,
 	stand = function()
 		return { view = thing(), paint = function() end, turn = function() end }
 	end,

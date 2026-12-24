@@ -172,6 +172,14 @@ assert(dotted(burger), "new contracts on Daily don't show on the menu button")
 HangarMenu.dot(daily.toggle, false)
 assert(not dotted(burger), "the menu button keeps its dot after Daily lost its own")
 
+-- The leaderboard isn't one of these windows, and covered half of the buttons on a tablet and a TV.
+assert(burger.Visible == true, "no menu button to hide")
+HangarMenu.cover(true)
+shop.update(true)
+assert(burger.Visible == false, "the menu button shows beside the leaderboard")
+HangarMenu.cover(false)
+assert(burger.Visible == true, "the menu button stays away after the leaderboard closed")
+
 -- The dot for crates goes once the player has seen them, and comes back for new ones.
 local isOn, seen = Crates.dot(2, 0, false)
 assert(isOn, "two crates wait and nothing says so")
@@ -203,4 +211,6 @@ for at, name in { "Shop", "Inventory", "Daily", "Achievements", "Travel", "Invit
 	assert(at == 1 or order[at] > order[at - 1], `the {name} button is out of order`)
 end
 
-print("ok: every dot leads to a button, crate dots clear once seen, and the buttons are in the frame's order")
+print(
+	"ok: every dot leads to a button, the menu makes room for the leaderboard, crate dots clear once seen, and the buttons are in the frame's order"
+)

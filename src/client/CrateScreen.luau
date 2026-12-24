@@ -14,7 +14,6 @@ local GridFit = require(Shared:WaitForChild("GridFit"))
 local HeldParts = require(Shared:WaitForChild("HeldParts"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local Products = require(Shared:WaitForChild("Products"))
-local TextColor = require(Shared:WaitForChild("TextColor"))
 local TextPx = require(Shared:WaitForChild("TextPx"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
@@ -339,7 +338,7 @@ function CrateScreen.start()
 				order += 1
 				local stat = Ui.stat(panel, order)
 				stat.name.Text = string.upper(Grades.names[grade])
-				stat.name.TextColor3 = Ui.gradeColor(grade)
+				stat.name.TextColor3 = Ui.gradeText(grade)
 				stat.value.Text = percent(chance)
 				stat.bar.set(chance / likeliest, Ui.gradeColor(grade))
 				table.insert(oddsItems, stat.frame)
@@ -355,9 +354,7 @@ function CrateScreen.start()
 				row.button.AutoButtonColor = false
 				row.button.Size = UDim2.new(1, 0, 0, SMALL_ROW)
 				row.title.TextSize = Ui.text(15)
-				row.title.TextColor3 = Color3.fromHex(
-					TextColor.on(Grades.colors[part.grade], Ui.colors.bone:ToHex(), Ui.colors.plate:ToHex())
-				)
+				row.title.TextColor3 = Ui.gradeText(part.grade)
 				row.stripe.BackgroundColor3 = Ui.gradeColor(part.grade)
 				row.value.TextColor3 = Ui.colors.bone
 				-- On a small phone the grade is only in the color, because the name matters more.
@@ -382,7 +379,7 @@ function CrateScreen.start()
 				PartPreview.part(markView, mark)
 			end
 			markName.Text = string.upper(chased.name)
-			markName.TextColor3 = Ui.gradeColor(top)
+			markName.TextColor3 = Ui.gradeText(top)
 			markLine.Text = `{Grades.names[top]} part you marked`
 		else
 			PartPreview.clear(markView)
@@ -550,7 +547,7 @@ function CrateScreen.start()
 		elseif id then
 			local crate = Crates.list[id]
 			local have = count(id)
-			local hex = Ui.gradeColor(Crates.usualGrade(crate)):ToHex()
+			local hex = Ui.gradeText(Crates.usualGrade(crate)):ToHex()
 			PartPreview.crate(stand.view, id)
 			stand.paint(Ui.gradeColor(Crates.usualGrade(crate)))
 			local mayOpen = not (isChecking and crate.paid)

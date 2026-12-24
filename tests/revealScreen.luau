@@ -45,6 +45,7 @@ local ui = {
 	colors = anything(),
 	fonts = anything(),
 	gradeColor = anything,
+	gradeText = anything,
 	label = thing,
 	panel = thing,
 	scroll = thing,

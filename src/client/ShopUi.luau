@@ -14,6 +14,7 @@ local Grades = require(Shared:WaitForChild("Grades"))
 local GridFit = require(Shared:WaitForChild("GridFit"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local ScreenColors = require(Shared:WaitForChild("ScreenColors"))
+local TextColor = require(Shared:WaitForChild("TextColor"))
 local TextPx = require(Shared:WaitForChild("TextPx"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local BuyButton = require(script.Parent:WaitForChild("BuyButton"))
@@ -145,6 +146,12 @@ ShopUi.fillRow = Ui.fillRow
 ShopUi.textWidth = Ui.textWidth
 ShopUi.fitText = Ui.fitText
 ShopUi.pop = Ui.pop
+
+-- A grade's color for words on a panel, light enough to read also with a white wall of the hangar behind the panel.
+local BRIGHTEST = ShopUi.colors.steel:Lerp(Color3.new(1, 1, 1), ShopUi.PANEL_FADE):ToHex()
+function ShopUi.gradeText(grade: number): Color3
+	return Color3.fromHex(TextColor.on(Grades.colors[grade], HEX.bone, BRIGHTEST))
+end
 
 -- How loud a grade looks: 0 flat for 1 to 3, 1 a gradient for 4 to 6, 2 a glow for 7 to 9, 3 a glow and a moving
 -- shine for 10 to 12.

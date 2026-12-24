@@ -1001,6 +1001,9 @@ local function open(
 			arrange()
 			refresh()
 		end,
+		paintStart = function()
+			return painter.first()
+		end,
 		pick = pick,
 		tab = function(kind: Parts.Kind?)
 			tab = kind
