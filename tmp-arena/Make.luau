@@ -4,6 +4,7 @@
 local AssetService = game:GetService("AssetService")
 local EncodingService = game:GetService("EncodingService")
 local HttpService = game:GetService("HttpService")
+local RunService = game:GetService("RunService")
 local Box = script.Parent
 local SIDE = 1024
 local made
@@ -52,13 +53,20 @@ local function mesh(blob, item, isRock)
 		editable:SetFaceNormals(face, { normals[a], normals[b], normals[c] })
 		editable:SetFaceUVs(face, { uvs[a], uvs[b], uvs[c] })
 	end
-	local result, fixed = AssetService:CreateDataModelContentAsync(Content.fromObject(editable))
-	assert(result == Enum.CreateContentResult.Success, `{item.name}: {result}`)
-	local part = AssetService:CreateMeshPartAsync(fixed, {
+	local content = Content.fromObject(editable)
+	local ok, result, fixed = pcall(AssetService.CreateDataModelContentAsync, AssetService, content)
+	local isFixed = ok and result == Enum.CreateContentResult.Success
+	if not isFixed then
+		-- A player's side may not be allowed to do this. Then the part keeps the mesh that can still change.
+		assert(RunService:IsClient(), `{item.name}: {result}`)
+	end
+	local part = AssetService:CreateMeshPartAsync(if isFixed then fixed else content, {
 		CollisionFidelity = if isRock then Enum.CollisionFidelity.Hull else Enum.CollisionFidelity.Box,
 		RenderFidelity = Enum.RenderFidelity.Precise,
 	})
-	editable:Destroy()
+	if isFixed then
+		editable:Destroy()
+	end
 	return part
 end
 
@@ -94,6 +102,13 @@ return function()
 	end
 	made = require(Box.Wrecks)(list, meshes, looks)
 	made.looks = looks
+	made.meshes = meshes
+	made.paints = {}
+	for _, item in list.models do
+		for _, own in item.meshes do
+			made.paints[own.name] = own.paint
+		end
+	end
 	print(`{count} meshes, {triangles} triangles, made in {math.round(os.clock() - began)} seconds`)
 	return made
 end

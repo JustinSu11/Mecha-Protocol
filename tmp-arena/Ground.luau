@@ -43,6 +43,7 @@ local KINDS = {
 	{ material = Enum.Material.Basalt, color = Color3.fromRGB(134, 107, 83) },
 }
 local ROCK, DARK, LIGHT = 5, 6, 7
+local ROADS = { [3] = true, [4] = true }
 -- The yard's own textures (models/map/arena_materials.luau) and how many studs one covers. The walls here are up to six
 -- mechs high, so the rock is drawn at twice the size it had, and each layer at another one, or it repeats.
 local STUDS = { Rock = 190, Slate = 150, Basalt = 168, Sand = 120, Ground = 100, Mud = 76, Salt = 88 }
@@ -162,12 +163,14 @@ local function kindAt(at, r0, r1, r2, c0, c1, c2)
 		for row, share in { r0, r1, r2 } do
 			-- The map counts its rows from the south and keeps the north first.
 			local from = at + (2 - row) * Map.side
-			sum += share
-				* (
-					(if buffer.readu8(kinds, from - 1) + 1 == kind then c0 else 0)
-					+ (if buffer.readu8(kinds, from) + 1 == kind then c1 else 0)
-					+ (if buffer.readu8(kinds, from + 1) + 1 == kind then c2 else 0)
+			sum += share * ((if buffer.readu8(kinds, from - 1) + 1 == kind then c0 else 0) + (if buffer.readu8(
+					kinds,
+					from
 				)
+						+ 1
+					== kind
+				then c1
+				else 0) + (if buffer.readu8(kinds, from + 1) + 1 == kind then c2 else 0))
 		end
 		if sum > most then
 			most, best = sum, kind
@@ -251,15 +254,20 @@ local function around(values, wide, most)
 	return values
 end
 
--- The corner of the arena in the world. Terrain is a grid, so the yard has to stand on it.
+-- Where the middle of an arena is: its attribute Middle, or else the middle of the yard.
+local function middleOf(yard)
+	local middle = yard.Arena:GetAttribute("Middle")
+	return if typeof(middle) == "Vector3" then middle else yard:GetPivot().Position
+end
+
+-- The corner of the arena in the world. Terrain is a grid, so the arena has to stand on it.
 local function corner(yard)
-	local pivot = yard:GetPivot()
-	assert(pivot.Rotation:FuzzyEq(CFrame.identity, 1e-4), "The yard is turned, but terrain can't be")
-	local at = pivot.Position
+	assert(yard:GetPivot().Rotation:FuzzyEq(CFrame.identity, 1e-4), "The yard is turned, but terrain can't be")
+	local at = middleOf(yard)
 	for _, axis in { "X", "Y", "Z" } do
 		assert(
 			math.abs(at[axis] / CELL - math.round(at[axis] / CELL)) < 0.01,
-			`The yard is off the terrain grid along {axis}`
+			`The arena is off the terrain grid along {axis}`
 		)
 	end
 	return at - Vector3.new(RADIUS, 0, RADIUS)
@@ -444,8 +452,10 @@ function Ground.write(yard, most)
 			local full, look = math.floor(cells), looks[spot]
 			-- What is steeper than a mech can climb is rock, whatever the map says.
 			local here = (a - 1 + more) * wide + b + more
+			-- The edge of a wheel track is a step too, but only a cliff turns a road into rock.
+			local most = CELL * (if ROADS[look] then 3 else 1.2)
 			for _, step in { 1, -1, wide, -wide } do
-				if math.abs(all[here + step] - height) > CELL * 1.2 then
+				if math.abs(all[here + step] - height) > most then
 					look = ROCK
 				end
 			end
@@ -534,7 +544,7 @@ end
 
 function Ground.marks(yard)
 	clearMarks(yard)
-	local middle = yard:GetPivot().Position
+	local middle = middleOf(yard)
 	local pads, slots = Instance.new("Folder"), Instance.new("Folder")
 	pads.Name, slots.Name = "LiftPads", "ModuleSlots"
 	for _, at in Map.lifts do
