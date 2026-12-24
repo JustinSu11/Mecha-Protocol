@@ -1260,6 +1260,12 @@ function MechLayout.read(raw: unknown): BuildRules.Build?
 		return nil
 	end
 	local build = withoutLooks(OldParts.swapCpu(stored))
+	-- A part this game doesn't have can't be laid out.
+	for _, placed in build do
+		if not partOf(placed.id) and not OldPlates.frame(placed.id) then
+			return nil
+		end
+	end
 	if not BuildRules.onGrid(build) then
 		local bare = snapsWithoutPlates(build)
 		if not MechLayout.laidOut(bare) then
