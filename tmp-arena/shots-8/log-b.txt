@@ -1,0 +1,242 @@
+# Test lines of new-arena-test-8b.rbxl, each different line once. No red errors on the server.
+# The two walkers of ArenaWalk were in the fight: they count as bots and bot 12 stood against one.
+ARENATEST the ground stands under 32 of 32 lift places 0.1 s after the server started
+ARENATEST waits for ArenaGo
+ARENATEST scene tanks: the mech is 92 studs tall
+ARENATEST scene tanks: the pilot is 5.2 studs tall
+ARENATEST scene crane: the pilot is 5.2 studs tall
+ARENATEST scene plates: the mech is 92 studs tall
+ARENATEST scene plates: the pilot is 5.2 studs tall
+ARENATEST scene hall: the mech is 92 studs tall
+ARENATEST scene hall: the pilot is 5.2 studs tall
+ARENATEST scene giant: the mech is 92 studs tall
+ARENATEST scene giant: the pilot is 5.2 studs tall
+ARENATEST scene wall: the mech is 92 studs tall
+ARENATEST scene wall: the pilot is 5.2 studs tall
+ARENATEST walls 1: 125 studs high, the mech is 110, the ground under the four sides is 0, 0, 0, 0 studs off the lift's
+ARENATEST walls 2: 125 studs high, the mech is 110, the ground under the four sides is 0, 0, 0, 0 studs off the lift's
+ARENATEST walls 3: 125 studs high, the mech is 110, the ground under the four sides is 0, 0, -0, -0 studs off the lift's
+ARENATEST walls 4: 125 studs high, the mech is 110, the ground under the four sides is -0, -0, 0, 0 studs off the lift's
+ARENATEST walls 5: 125 studs high, the mech is 110, the ground under the four sides is 0, 0, 0, 0 studs off the lift's
+ARENATEST walls 6: 125 studs high, the mech is 110, the ground under the four sides is -0, -0, -0, -0 studs off the lift's
+ARENATEST walls 7: 125 studs high, the mech is 110, the ground under the four sides is 0, 0, 0, 0 studs off the lift's
+ARENATEST walls 8: 125 studs high, the mech is 110, the ground under the four sides is -0, -0, -0, -0 studs off the lift's
+ARENATEST walls after 0.5 s: 0 studs below their full height
+ARENATEST walls after 1.0 s: 0 studs below their full height
+ARENATEST walls after 1.5 s: 0 studs below their full height
+ARENATEST walls after 2.0 s: 0 studs below their full height
+ARENATEST walls after 2.6 s: 0 studs below their full height
+ARENATEST walls after 3.1 s: -1 studs below their full height
+ARENATEST walls after 3.6 s: -43 studs below their full height
+ARENATEST walls after 4.1 s: -104 studs below their full height
+ARENATEST walls after 4.6 s: -128 studs below their full height
+ARENATEST scene containers: the mech is 92 studs tall
+ARENATEST scene containers: the pilot is 5.2 studs tall
+ARENATEST starts
+ARENATEST scene houses: the mech is 92 studs tall
+ARENATEST scene houses: the pilot is 5.2 studs tall
+ARENATEST scene cooling: the mech is 92 studs tall
+ARENATEST scene cooling: the pilot is 5.2 studs tall
+ARENATEST scene bucket: the mech is 92 studs tall
+ARENATEST scene bucket: the pilot is 5.2 studs tall
+ARENATEST scene smelter: the mech is 92 studs tall
+ARENATEST scene smelter: the pilot is 5.2 studs tall
+ARENATEST scene radar: the mech is 92 studs tall
+ARENATEST scene radar: the pilot is 5.2 studs tall
+ARENATEST scene crane: the mech is 92 studs tall
+ARENATEST scene ship: the mech is 92 studs tall
+ARENATEST scene ship: the pilot is 5.2 studs tall
+ARENATEST scene cars: the mech is 92 studs tall
+ARENATEST scene cars: the pilot is 5.2 studs tall
+ARENATEST scene holder: the mech is 92 studs tall
+ARENATEST scene holder: the pilot is 5.2 studs tall
+ARENATEST scene heap: the mech is 92 studs tall
+ARENATEST scene heap: the pilot is 5.2 studs tall
+ARENATEST scene bridge: the mech is 92 studs tall
+ARENATEST scene bridge: the pilot is 5.2 studs tall
+ARENATEST scene robots: the mech is 92 studs tall
+ARENATEST scene robots: the pilot is 5.2 studs tall
+ARENATEST walls after 2.1 s: 0 studs below their full height
+ARENATEST walls after 3.6 s: -41 studs below their full height
+ARENATEST far out: small mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 597 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+ARENATEST far out: giant mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 97 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+ARENATEST far out: small mech at x = 16200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 597 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+ARENATEST far out: giant mech at x = 16200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 97 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+ARENATEST 13 small mechs start, speed 103, size 80 x 110 x 58
+ARENATEST small: 13 of 13 still drive after 1 s
+ARENATEST small: 12 of 13 still drive after 21 s
+ARENATEST STUCK small tour 4 at 4541, 799, 1795, step 15 of 16, leans 0, touches: RobotWreck
+ARENATEST small: 10 of 13 still drive after 41 s
+ARENATEST small: 8 of 13 still drive after 62 s
+ARENATEST small: 8 of 13 still drive after 82 s
+ARENATEST small: 8 of 13 still drive after 102 s
+ARENATEST PASS small tour 1: 12658 studs in 112 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 1: 4691 studs in 44 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 2: 12559 studs in 115 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 2: 5952 studs in 56 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 3: 11318 studs in 104 s, stuck 0, fell 0, leans 1 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 4: 12517 studs in 116 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST FAIL small tour 4: 2076 studs in 27 s, stuck 1, fell 0, leans 2 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 5: 12607 studs in 118 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 5: 1323 studs in 13 s, stuck 0, fell 0, leans 1 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 6: 11503 studs in 107 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 7: 11234 studs in 106 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 8: 12593 studs in 116 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 8: 2993 studs in 29 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST 15 giant mechs start, speed 16, size 304 x 330 x 80
+ARENATEST giant: 15 of 15 still drive after 1 s
+ARENATEST giant: 14 of 15 still drive after 21 s
+ARENATEST giant: 14 of 15 still drive after 41 s
+ARENATEST giant: 14 of 15 still drive after 62 s
+ARENATEST giant: 14 of 15 still drive after 82 s
+ARENATEST giant: 14 of 15 still drive after 102 s
+ARENATEST giant: 14 of 15 still drive after 123 s
+ARENATEST giant: 13 of 15 still drive after 143 s
+ARENATEST MET another giant tour 11 at -710, 116, 5256, step 21 of 72, leans 0, touches: Testgiant
+ARENATEST MET another giant tour 10 at -650, 115, 5351, step 22 of 96, leans 0, touches: only ground
+ARENATEST giant: 12 of 15 still drive after 164 s
+ARENATEST MET another giant tour 16 at 129, 63, -4799, step 24 of 91, leans 0, touches: Testgiant
+ARENATEST MET another giant tour 15 at 281, 63, -4752, step 24 of 88, leans 0, touches: only ground
+ARENATEST giant: 12 of 15 still drive after 184 s
+ARENATEST giant: 12 of 15 still drive after 204 s
+ARENATEST STUCK giant tour 11 at -740, 52, 6406, step 33 of 72, leans 0, touches: only ground
+ARENATEST giant: 11 of 15 still drive after 225 s
+ARENATEST giant: 11 of 15 still drive after 245 s
+ARENATEST MET another giant tour 14 at 5755, 137, -132, step 32 of 92, leans 0, touches: Testgiant
+ARENATEST MET another giant tour 13 at 5713, 185, 140, step 31 of 91, leans 0, touches: only ground
+ARENATEST giant: 11 of 15 still drive after 265 s
+ARENATEST giant: 11 of 15 still drive after 286 s
+ARENATEST giant: 11 of 15 still drive after 306 s
+ARENATEST giant: 11 of 15 still drive after 326 s
+ARENATEST giant: 11 of 15 still drive after 347 s
+ARENATEST giant: 11 of 15 still drive after 367 s
+ARENATEST STUCK giant tour 11 at 232, 112, 3879, step 56 of 72, leans 0, touches: only ground
+ARENATEST STUCK giant tour 9 at -3294, 82, 2499, step 48 of 94, leans 0, touches: only ground
+ARENATEST giant: 11 of 15 still drive after 388 s
+ARENATEST giant: 11 of 15 still drive after 408 s
+ARENATEST giant: 11 of 15 still drive after 428 s
+ARENATEST giant: 11 of 15 still drive after 449 s
+ARENATEST giant: 11 of 15 still drive after 469 s
+ARENATEST giant: 10 of 15 still drive after 489 s
+ARENATEST giant: 9 of 15 still drive after 510 s
+ARENATEST giant: 9 of 15 still drive after 530 s
+ARENATEST giant: 9 of 15 still drive after 550 s
+ARENATEST giant: 9 of 15 still drive after 571 s
+ARENATEST giant: 9 of 15 still drive after 591 s
+ARENATEST giant: 9 of 15 still drive after 611 s
+ARENATEST MET another giant tour 12 at 3655, 90, 1379, step 76 of 90, leans 0, touches: Testgiant
+ARENATEST STUCK giant tour 13 at 3690, 90, 1291, step 78 of 91, leans 0, touches: only ground
+ARENATEST giant: 9 of 15 still drive after 632 s
+ARENATEST giant: 9 of 15 still drive after 652 s
+ARENATEST giant: 7 of 15 still drive after 672 s
+ARENATEST STUCK giant tour 9 at -2355, 125, 4184, step 90 of 94, leans 0, touches: only ground
+ARENATEST giant: 6 of 15 still drive after 693 s
+ARENATEST giant: 5 of 15 still drive after 713 s
+ARENATEST the walker stopped 79 studs from its goal after 16 s
+ARENATEST giant: 3 of 15 still drive after 734 s
+ARENATEST MET another giant tour 14 at 2546, 425, -586, step 92 of 92, leans 0, touches: Testgiant
+ARENATEST giant: 1 of 15 still drive after 754 s
+ARENATEST FAIL giant tour 9: 12500 studs in 688 s, stuck 2, fell 0, leans 2 at most, middle at least 50 over the ground
+ARENATEST PASS giant tour 9: 8194 studs in 502 s, stuck 0, fell 0, leans 1 at most, middle at least 51 over the ground
+ARENATEST PASS giant tour 10: 12603 studs in 754 s, stuck 0, fell 0, leans 6 at most, middle at least 51 over the ground
+ARENATEST PASS giant tour 10: 12569 studs in 737 s, stuck 0, fell 0, leans 3 at most, middle at least 50 over the ground
+ARENATEST PASS giant tour 10: 3478 studs in 209 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST FAIL giant tour 11: 9270 studs in 484 s, stuck 2, fell 0, leans 5 at most, middle at least 51 over the ground
+ARENATEST PASS giant tour 12: 12508 studs in 723 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST PASS giant tour 12: 2038 studs in 133 s, stuck 0, fell 0, leans 12 at most, middle at least 54 over the ground
+ARENATEST FAIL giant tour 13: 12648 studs in 707 s, stuck 1, fell 0, leans 6 at most, middle at least 50 over the ground
+ARENATEST PASS giant tour 13: 2363 studs in 151 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST PASS giant tour 14: 12582 studs in 746 s, stuck 0, fell 0, leans 2 at most, middle at least 51 over the ground
+ARENATEST PASS giant tour 14: 85 studs in 2 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST PASS giant tour 15: 11194 studs in 668 s, stuck 0, fell 0, leans 3 at most, middle at least 51 over the ground
+ARENATEST PASS giant tour 16: 12502 studs in 733 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
+ARENATEST PASS giant tour 16: 10776 studs in 662 s, stuck 0, fell 0, leans 7 at most, middle at least 49 over the ground
+ARENATEST fight 10 s: 33 bots, nearest rival 606 studs off on average, 0 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST fight 20 s: 33 bots, nearest rival 391 studs off on average, 0 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 2 under the ground
+ARENATEST   still: Walker at 3700, -2688, nearest rival 389, touches only ground, speed 103, 0% whole, nil Scrap
+ARENATEST   still: Bot20 at -1278, 776, 3720, UNDER the ground at 784
+ARENATEST   still: Bot22 at -2811, 43, 3082, UNDER the ground at 51
+ARENATEST fight 30 s: 32 bots, nearest rival 409 studs off on average, 1 wrecked, 3 moved under 40 studs in 10 s, 0 lie, 2 under the ground
+ARENATEST   still: Walker at 3700, -2688, nearest rival 485, touches only ground, speed 103, 0% whole, nil Scrap
+ARENATEST   still: Bot20 at -1278, 3720, nearest rival 581, touches only ground, speed 0, 27% whole, 79 Scrap
+ARENATEST   still: Bot22 at -2777, 44, 3082, UNDER the ground at 51
+ARENATEST   still: Bot22 at -2777, 3082, nearest rival 66, touches Bot23, speed 0, 16% whole, 366 Scrap
+ARENATEST fight 40 s: 32 bots, nearest rival 444 studs off on average, 3 wrecked, 2 moved under 40 studs in 10 s, 0 lie, 1 under the ground
+ARENATEST   still: Walker at 3700, -2688, nearest rival 84, touches only ground, speed 103, 0% whole, nil Scrap
+ARENATEST   still: Bot20 at -1278, 3720, nearest rival 107, touches only ground, speed 0, 27% whole, 46 Scrap
+ARENATEST fight 50 s: 34 bots, nearest rival 383 studs off on average, 4 wrecked, 3 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST   still: Bot19 at 2626, -5076, nearest rival 153, touches BucketWheel, speed 125, 71% whole, 200 Scrap
+ARENATEST   still: Bot20 at -1264, 3749, nearest rival 955, touches only ground, speed 0, 27% whole, 0 Scrap
+ARENATEST   still: Bot32 at 1747, -2406, nearest rival 54, touches Bot12, speed 0, 27% whole, 151 Scrap
+ARENATEST fight 60 s: 33 bots, nearest rival 444 studs off on average, 6 wrecked, 3 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST   still: Bot15 at 2749, -5160, nearest rival 138, touches BucketWheel, speed 138, 85% whole, 200 Scrap
+ARENATEST   still: Bot19 at 2635, -5082, nearest rival 138, touches BucketWheel, speed 125, 71% whole, 200 Scrap
+ARENATEST   still: Bot20 at -1269, 3755, nearest rival 500, touches only ground, speed 0, 20% whole, 0 Scrap
+ARENATEST the walker stopped 79 studs from its goal after 19 s
+ARENATEST fight 70 s: 34 bots, nearest rival 271 studs off on average, 8 wrecked, 5 moved under 40 studs in 10 s, 0 lie, 1 under the ground
+ARENATEST   still: Bot22 at -3329, 24, 2392, UNDER the ground at 31
+ARENATEST   still: Bot1 at 3772, 1130, nearest rival 706, touches only ground, speed 0, 13% whole, 200 Scrap
+ARENATEST   still: Bot15 at 2747, -5152, nearest rival 132, touches BucketWheel, speed 138, 85% whole, 200 Scrap
+ARENATEST   still: Bot16 at 2900, 253, nearest rival 218, touches only ground, speed 209, 60% whole, 96 Scrap
+ARENATEST   still: Bot19 at 2638, -5079, nearest rival 132, touches BucketWheel, speed 125, 71% whole, 200 Scrap
+ARENATEST   still: Bot20 at -1269, 3755, nearest rival 159, touches only ground, speed 0, 20% whole, 0 Scrap
+ARENATEST fight 80 s: 34 bots, nearest rival 291 studs off on average, 11 wrecked, 8 moved under 40 studs in 10 s, 0 lie, 1 under the ground
+ARENATEST   still: Bot22 at -3329, 22, 2392, UNDER the ground at 31
+ARENATEST   still: Bot22 at -3329, 2392, nearest rival 127, touches only ground, speed 0, 16% whole, 384 Scrap
+ARENATEST   still: Bot1 at 3772, 1130, nearest rival 637, touches only ground, speed 0, 14% whole, 188 Scrap
+ARENATEST   still: Walker at 3691, -2667, nearest rival 39, touches Walker, Bot7, speed 103, 0% whole, nil Scrap
+ARENATEST   still: Walker at 3653, -2676, nearest rival 39, touches Walker, speed 103, 0% whole, nil Scrap
+ARENATEST   still: Bot15 at 2751, -5170, nearest rival 152, touches BucketWheel, speed 138, 85% whole, 200 Scrap
+ARENATEST   still: Bot19 at 2631, -5076, nearest rival 152, touches BucketWheel, speed 125, 71% whole, 200 Scrap
+ARENATEST   still: Bot20 at -1269, 3755, nearest rival 268, touches only ground, speed 0, 17% whole, 0 Scrap
+ARENATEST   still: Bot12 at 3732, -2557, nearest rival 54, touches Bot7, speed 150, 69% whole, 351 Scrap
+ARENATEST fight 90 s: 34 bots, nearest rival 342 studs off on average, 12 wrecked, 8 moved under 40 studs in 10 s, 1 lie, 1 under the ground
+ARENATEST   still: Bot1 at 3772, 1130, nearest rival 794, touches only ground, speed 0, 14% whole, 188 Scrap
+ARENATEST   still: Walker at 3691, -2667, nearest rival 39, touches Walker, Bot12, speed 103, 0% whole, nil Scrap
+ARENATEST   still: Bot11 at 2901, 1529, nearest rival 342, touches only ground, speed 0, 34% whole, 200 Scrap
+ARENATEST   still: Bot15 at 2745, -5138, nearest rival 110, touches BucketWheel, speed 138, 85% whole, 200 Scrap
+ARENATEST   still: Bot32 at 465, 53, -6872, UNDER the ground at 62
+ARENATEST   still: Bot32 at 465, -6872, nearest rival 133, touches only ground, speed 0, 8% whole, 496 Scrap
+ARENATEST   still: Bot19 at 2652, -5080, nearest rival 110, touches BucketWheel, speed 125, 71% whole, 200 Scrap
+ARENATEST   still: Bot20 at -1269, 3755, nearest rival 622, touches only ground, speed 0, 15% whole, 0 Scrap
+ARENATEST fight 100 s: 34 bots, nearest rival 496 studs off on average, 15 wrecked, 10 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST   still: Bot22 at -3845, 2375, nearest rival 487, touches only ground, speed 0, 8% whole, 311 Scrap, repairing
+ARENATEST   still: Bot1 at 3772, 1130, nearest rival 438, touches only ground, speed 0, 14% whole, 188 Scrap
+ARENATEST   still: Bot11 at 2901, 1529, nearest rival 522, touches only ground, speed 0, 22% whole, 200 Scrap
+ARENATEST   still: Bot15 at 2749, -5171, nearest rival 157, touches BucketWheel, speed 138, 85% whole, 200 Scrap
+ARENATEST   still: Bot19 at 2624, -5076, nearest rival 157, touches BucketWheel, speed 125, 71% whole, 200 Scrap
+ARENATEST   still: Bot20 at -1269, 3755, nearest rival 716, touches only ground, speed 0, 15% whole, 0 Scrap
+ARENATEST   still: Bot12 at 3722, -2602, nearest rival 75, touches Walker, speed 0, 14% whole, 351 Scrap
+ARENATEST   still: Bot28 at 2372, 1863, nearest rival 585, touches only ground, speed 0, 25% whole, 152 Scrap
+ARENATEST fight 110 s: 32 bots, nearest rival 440 studs off on average, 20 wrecked, 8 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST   still: Bot11 at 2901, 1529, nearest rival 487, touches only ground, speed 0, 26% whole, 123 Scrap
+ARENATEST   still: Bot13 at 3175, 1020, nearest rival 179, touches only ground, speed 0, 21% whole, 19 Scrap
+ARENATEST   still: Bot15 at 2749, -5139, nearest rival 122, touches BucketWheel, speed 138, 85% whole, 200 Scrap
+ARENATEST   still: Bot19 at 2647, -5072, nearest rival 122, touches BucketWheel, speed 125, 71% whole, 200 Scrap
+ARENATEST   still: Bot28 at 2372, 1863, nearest rival 625, touches only ground, speed 0, 25% whole, 152 Scrap
+ARENATEST fight 120 s: 32 bots, nearest rival 472 studs off on average, 24 wrecked, 7 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST   still: Walker at 3691, -2667, nearest rival 39, touches Walker, Bot7, Bot12, speed 103, 0% whole, nil Scrap
+ARENATEST   still: Bot11 at 2901, 1529, nearest rival 427, touches only ground, speed 0, 27% whole, 77 Scrap
+ARENATEST   still: Walker at 3653, -2676, nearest rival 39, touches Walker, Bot7, speed 103, 0% whole, nil Scrap
+ARENATEST   still: Bot15 at 2749, -5160, nearest rival 142, touches BucketWheel, speed 138, 85% whole, 200 Scrap
+ARENATEST   still: Bot19 at 2632, -5081, nearest rival 142, touches BucketWheel, speed 125, 71% whole, 200 Scrap
+ARENATEST   still: Bot28 at 2372, 1863, nearest rival 625, touches only ground, speed 0, 23% whole, 152 Scrap
+ARENATEST fight 130 s: 33 bots, nearest rival 432 studs off on average, 26 wrecked, 8 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST   still: Bot22 at -3245, 4188, nearest rival 302, touches only ground, speed 150, 100% whole, 200 Scrap
+ARENATEST   still: Bot6 at -3755, 2239, nearest rival 638, touches only ground, speed 106, 64% whole, 239 Scrap
+ARENATEST   still: Bot15 at 2748, -5134, nearest rival 102, touches BucketWheel, speed 138, 85% whole, 200 Scrap
+ARENATEST   still: Bot19 at 2664, -5078, nearest rival 102, touches BucketWheel, speed 125, 71% whole, 200 Scrap
+ARENATEST   still: Bot28 at 2372, 1863, nearest rival 458, touches only ground, speed 0, 16% whole, 152 Scrap
+ARENATEST the walker stopped 118 studs from its goal after 90 s
+ARENATEST fight 140 s: 33 bots, nearest rival 463 studs off on average, 27 wrecked, 6 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST   still: Walker at 3691, -2667, nearest rival 42, touches Walker, Bot12, speed 103, 0% whole, nil Scrap
+ARENATEST   still: Walker at 3650, -2656, nearest rival 42, touches Walker, speed 103, 0% whole, nil Scrap
+ARENATEST   still: Bot15 at 2749, -5135, nearest rival 104, touches BucketWheel, speed 138, 85% whole, 200 Scrap
+ARENATEST   still: Bot19 at 2661, -5078, nearest rival 104, touches BucketWheel, speed 125, 71% whole, 200 Scrap
+ARENATEST   still: Bot28 at 2372, 1863, nearest rival 491, touches only ground, speed 0, 8% whole, 152 Scrap
+ARENATEST fight 150 s: 33 bots, nearest rival 445 studs off on average, 29 wrecked, 6 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST   still: Bot15 at 2749, -5135, nearest rival 114, touches BucketWheel, speed 138, 85% whole, 200 Scrap
+ARENATEST   still: Bot19 at 2650, -5079, nearest rival 114, touches BucketWheel, speed 125, 71% whole, 200 Scrap
+ARENATEST   still: Bot24 at -290, 5944, nearest rival 779, touches only ground, speed 113, 86% whole, 400 Scrap
+ARENATEST the fight ran 153 s, 29 wrecked, the worst bot stood still 19 of 15 times
+ARENATEST RESULT done, the bots fight on
