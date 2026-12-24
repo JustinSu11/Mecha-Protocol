@@ -131,4 +131,40 @@ for id, build in { JunkRotor = built("JunkRotor", 1, 0, 4), JunkWing = built("Ju
 	assert(#MechLayout.problems(build) > 0, `{id} passed where it can't go`)
 end
 
+-- Planes can be built: a body one cube wide and nine long, with a gun on top and wings on its sides.
+local function plane(pairsAt: { number }, rotorsAt: { number }, long: number?): BuildRules.Build
+	local build: BuildRules.Build = { { id = "JunkCube", cell = { x = 0, y = 0, z = 0 }, face = 1 } }
+	for z = 1, (long or 9) - 1 do
+		table.insert(build, { id = "JunkCube", parent = z, cell = { x = 0, y = 0, z = z }, face = 6 })
+	end
+	table.insert(build, { id = "JunkCannon", parent = 1, cell = { x = 0, y = 1, z = 0 }, face = 1 })
+	for _, z in pairsAt do
+		table.insert(build, { id = "JunkWing", parent = z + 1, cell = { x = 1, y = 0, z = z }, face = 4 })
+		table.insert(build, { id = "JunkWing", parent = z + 1, cell = { x = -1, y = 0, z = z }, face = 3 })
+	end
+	for _, z in rotorsAt do
+		table.insert(build, { id = "JunkRotor", parent = z + 1, cell = { x = 0, y = 1, z = z }, face = 1 })
+	end
+	build[1].grid = BuildRules.GRID
+	return build
+end
+for name, build in { plane = plane({ 4 }, {}), triplane = plane({ 2, 5, 8 }, {}), rotors = plane({}, { 6, 12 }, 14) } do
+	local wanted = #build
+	assert(#MechLayout.tidy(build) == wanted, `The {name} lost parts`)
+	assert(#MechLayout.problems(build) == 0, `The {name}: {table.concat(MechLayout.problems(build), ", ")}`)
+	local stats = MechStats.of(build)
+	assert(stats.fly >= 20 and stats.airSpeed > 0, `The {name} lifts {stats.fly}`)
+	-- A wing on the left is in the same place as its twin, mirrored. Its block is upside down with its front ahead, which
+	-- its model turns upright, see tests/partBlock.luau.
+	local layout = MechLayout.place(build)
+	for i, placed in build do
+		if placed.id == "JunkWing" and assert(placed.cell).x > 0 then
+			local right, left = layout[i], layout[i + 1]
+			assert(math.abs(right.position.x + left.position.x - 10) < 1e-6, `The {name}'s wings aren't mirrored`)
+			assert(right.position.y == left.position.y and right.position.z == left.position.z, `The {name}: askew`)
+			assert(right.up.y == 1 and right.back.z == 1 and left.up.y == -1 and left.back.z == 1, `The {name}: turned`)
+		end
+	end
+end
+
 print("ok: rotors and wings in 12 grades, their lift, speeds, sides and sets")

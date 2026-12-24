@@ -28,6 +28,12 @@ function Flight.canFly(lift: number): boolean
 	return lift >= Flight.LEAST_LIFT
 end
 
+-- Whether what carries a mech is at work, for the flames and sounds that other players get: while it flies, and from the
+-- moment its pilot holds jump. A mech too heavy to fly shows none, also while its jump counts as flying.
+function Flight.lifting(lift: number, jumping: boolean, sinking: boolean, flying: boolean): boolean
+	return Flight.canFly(lift) and (flying or jumping and not sinking)
+end
+
 -- How fast a flying mech should go up, or down if negative. `room` is how far its feet are under the highest place it
 -- can fly.
 function Flight.aim(lift: number, up: boolean, down: boolean, room: number): number

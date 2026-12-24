@@ -70,7 +70,10 @@ for id, part in Parts.list do
 				continue
 			end
 			assert(not step.blocked, `{where} is refused: {step.blocked}`)
-			assert(step.spot.up.y == 1, `{where} doesn't stand upright`)
+			-- The block of a wing on the left is upside down with its front ahead, and its mirror image stands upright in
+			-- it, see tests/partBlock.luau.
+			local up = if Parts.jobs[id] == "Wing" and at.face == LEFT then -1 else 1
+			assert(step.spot.up.y == up, `{where} doesn't stand upright`)
 			checked += 1
 			-- It touches the block it sits on.
 			local low, high = MechLayout.bounds({ { id = id } }, { step.spot })
@@ -82,7 +85,7 @@ for id, part in Parts.list do
 			assert(near(gap, 10), `{where} is {gap - 10} studs from the block`)
 			-- It stays there once it is on, and the mech drives.
 			local placed = BuildEdit.commit(core, id, { step })
-			assert(#placed == 2 and MechLayout.place(placed)[2].up.y == 1, where)
+			assert(#placed == 2 and MechLayout.place(placed)[2].up.y == up, where)
 			assert(near(MechLayout.place(placed)[2].position.x, step.spot.position.x), where)
 			-- Its twin on the other side of the mech is its mirror image.
 			local pair = BuildEdit.plan(core, coreSpots, id, at, turns, true, plenty)
@@ -94,7 +97,10 @@ for id, part in Parts.list do
 						and at.face ~= UNDER
 					then near(two.right.x, -one.right.x) and near(two.right.z, one.right.z)
 					else near(two.back.x, -one.back.x) and near(two.back.z, one.back.z)
-				assert(two.up.y == 1 and isTwin, `{where}: its twin faces another way`)
+				assert(
+					two.up.y == (if Parts.jobs[id] == "Wing" then -one.up.y else 1) and isTwin,
+					`{where}: its twin faces another way`
+				)
 				assert(near(two.position.x, -one.position.x) and near(two.position.z, one.position.z), where)
 				assert(near(two.position.y, one.position.y), where)
 			end
