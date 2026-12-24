@@ -26,9 +26,21 @@ local ARC_CLEAR = 0.45
 -- The thread around the beam: studs between two of its corners, how far it turns there, and how far out it is.
 local THREAD_STEP, THREAD_TURN, THREAD_OUT = 2, 0.9, 2.2
 -- The glow of the beam from its middle to its edge: how wide each strip of it is, as a share of `look.wide`, and how
--- see-through it starts. The last one is dark, so that the beam stands out from a bright sky.
-local GLOWS = { { 0.7, 0 }, { 1.2, 0.45 }, { 1.8, 0.7 }, { 2.6, 0.75 } }
--- The beam fades over this many studs at both ends, instead of ending in a straight line.
+-- see-through it starts. So many thin steps look like one soft edge. The strips from `DARK` on are dark, so that the beam
+-- stands out from a bright sky.
+local GLOWS = {
+	{ 0.55, 0.25 },
+	{ 0.75, 0.45 },
+	{ 0.95, 0.55 },
+	{ 1.2, 0.65 },
+	{ 1.5, 0.75 },
+	{ 1.85, 0.84 },
+	{ 2.3, 0.9 },
+	{ 2.8, 0.93 },
+	{ 3.4, 0.95 },
+}
+local DARK = 7
+-- The beam fades over this many studs at both ends, instead of ending in a straight line. A short one has a third left.
 local FADES = 14
 local WHITE = Color3.new(1, 1, 1)
 
@@ -171,49 +183,44 @@ local function spotAt(position: Vector3): Attachment
 	return spot
 end
 
--- How see-through a strip is from its start to its end, when `first` and `last` of its length fade there.
-local function fading(clear: number, first: number, last: number): NumberSequence
-	local points = {}
-	if first > 0 then
-		table.insert(points, NumberSequenceKeypoint.new(0, 1))
+-- Where the pieces of a beam of this length begin and end, in studs from the gun. Its first and its last piece are the
+-- ones that fade. Roblox reads how see-through a beam is only at its ends, so a fade needs a piece of its own.
+local function corners(length: number): { number }
+	local fades = math.min(FADES, length / 3)
+	local solid = length - 2 * fades
+	local found = { 0 }
+	local count = Barrel.sections(solid)
+	for index = 0, count do
+		table.insert(found, fades + solid * index / count)
 	end
-	table.insert(points, NumberSequenceKeypoint.new(first, clear))
-	table.insert(points, NumberSequenceKeypoint.new(1 - last, clear))
-	if last > 0 then
-		table.insert(points, NumberSequenceKeypoint.new(1, 1))
-	end
-	return NumberSequence.new(points)
+	table.insert(found, length)
+	return found
 end
 
 -- The beam of one shot, from the muzzle to where it ended. The thread around it only shows up close.
 local function beam(look: RailFx.Look, from: Vector3, to: Vector3, isLight: boolean)
 	local spots: { Attachment } = {}
-	-- Each piece of the beam has a white core and the strips of its glow.
-	local pieces: { { core: Beam, glows: { Beam }, first: number, last: number } } = {}
+	-- Each piece of the beam has a white core and the strips of its glow. It is clear at the ends that fade.
+	local pieces: { { core: Beam, glows: { Beam }, isFirst: boolean, isLast: boolean } } = {}
 	local threads: { Beam } = {}
-	local count = Barrel.sections((to - from).Magnitude)
-	local last = spotAt(from)
-	table.insert(spots, last)
-	for index = 1, count do
-		local spot = spotAt(from:Lerp(to, index / count))
-		table.insert(spots, spot)
-		local core = strip(last, spot, WHITE, look.wide / 3, true)
+	local length = (to - from).Magnitude
+	local ends = corners(length)
+	for index, along in ends do
+		table.insert(spots, spotAt(from:Lerp(to, along / length)))
+		if index == 1 then
+			continue
+		end
+		local start, finish = spots[index - 1], spots[index]
+		local core = strip(start, finish, WHITE, look.wide / 3, true)
 		core.ZOffset = 0.1
 		local glows = {}
 		for order, glow in GLOWS do
-			local color = if order == #GLOWS then look.dark else look.color
-			local made = strip(last, spot, rgb(color), look.wide * glow[1], false)
+			local color = if order >= DARK then look.dark else look.color
+			local made = strip(start, finish, rgb(color), look.wide * glow[1], false)
 			made.ZOffset = -0.1 * order
 			table.insert(glows, made)
 		end
-		local fades = math.min(FADES * count / (to - from).Magnitude, 0.4)
-		table.insert(pieces, {
-			core = core,
-			glows = glows,
-			first = if index == 1 then fades else 0,
-			last = if index == count then fades else 0,
-		})
-		last = spot
+		table.insert(pieces, { core = core, glows = glows, isFirst = index == 2, isLast = index == #ends })
 	end
 	if look.winds and not isLight then
 		local frame = CFrame.lookAt(from, to)
@@ -239,13 +246,16 @@ local function beam(look: RailFx.Look, from: Vector3, to: Vector3, isLight: bool
 		local coreAge = math.min(age / RailFx.CORE_LASTS, 1)
 		local glowAge = math.min(age / RailFx.GLOW_LASTS, 1)
 		for _, piece in pieces do
+			local function fading(clear: number): NumberSequence
+				return NumberSequence.new(if piece.isFirst then 1 else clear, if piece.isLast then 1 else clear)
+			end
 			local thin = look.wide / 3 * (1 - 0.7 * coreAge)
 			piece.core.Width0, piece.core.Width1 = thin, thin
-			piece.core.Transparency = fading(coreAge ^ 2, piece.first, piece.last)
+			piece.core.Transparency = fading(coreAge ^ 2)
 			for order, glow in GLOWS do
 				local each, width = piece.glows[order], look.wide * glow[1] * (1 - 0.6 * glowAge)
 				each.Width0, each.Width1 = width, width
-				each.Transparency = fading(glow[2] + (1 - glow[2]) * glowAge ^ 2, piece.first, piece.last)
+				each.Transparency = fading(glow[2] + (1 - glow[2]) * glowAge ^ 2)
 			end
 		end
 		for _, each in threads do
