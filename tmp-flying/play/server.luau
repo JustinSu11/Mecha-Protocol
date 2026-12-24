@@ -865,7 +865,8 @@ local function fight()
 			end
 			if not b.from then
 				b.from, b.since = root.Position, clock
-			elseif (root.Position - b.from).Magnitude > 30 then
+			elseif (root.Position - b.from).Magnitude > 30 or mech:GetAttribute("Repairing") == true then
+				-- A bot stands still while it repairs, so that isn't being stuck.
 				b.from, b.since = root.Position, clock
 			elseif clock - b.since > 10 then
 				b.stuck += 1
