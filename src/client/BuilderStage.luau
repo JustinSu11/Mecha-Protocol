@@ -484,7 +484,9 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 	-- Puts the floor this many studs under the lowest block, so the player sees a part that goes there, and can look at the
 	-- underside. Not when the mech already reaches lower. It never comes up past a player who is still down there.
 	function stage.leaveRoom(studs: number)
-		local isAbove = eye == nil or eye.Y >= math.min(low.Y, base - studs) + LOWEST_EYE
+		-- With the part list out there is no eye, but the view stays where it was.
+		local at = eye or (camera.CFrame.Position - ORIGIN) / SCALE
+		local isAbove = at.Y >= math.min(low.Y, base - studs) + LOWEST_EYE
 		if studs ~= under and (studs > under or isAbove) then
 			under = studs
 			placeGuides()
