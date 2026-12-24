@@ -305,6 +305,10 @@ assert(
 )
 local twice = assert(MechLayout.read(once))
 assert(sitsAt(twice) == sitsAt(once), `the ring moves again, from {sitsAt(once)} to {sitsAt(twice)}`)
+-- A part that doesn't exist, as a cheater can send one, isn't a build. It must not error, on the grid or off it.
+assert(MechLayout.read({ { id = "x" } }) == nil)
+assert(MechLayout.read({ { id = "x", cell = { x = 0, y = 0, z = 0 }, face = 1 } }) == nil)
+
 print(
 	"ok: bent legs, the starter mech's shape, size limit, reaching the ground, turns, overlaps and 2000 random builds"
 )
