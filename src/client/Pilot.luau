@@ -9,6 +9,7 @@ local UserInputService = game:GetService("UserInputService")
 local Ability = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Ability"))
 local Boost = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Boost"))
 local EdgeColumn = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EdgeColumn"))
+local Flight = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Flight"))
 local MechDrive = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MechDrive"))
 local Parts = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Parts"))
 
@@ -168,8 +169,8 @@ local function pilot(mech: Model)
 			tell:FireServer(thrusting, false)
 		end
 		local fly = mech:GetAttribute("Fly")
-		local starts = jumping and not sinking and typeof(fly) == "number" and fly > 0
-		local lifts = starts or MechDrive.isFlying(mech)
+		local lift = if typeof(fly) == "number" then fly else 0
+		local lifts = Flight.lifting(lift, jumping, sinking, MechDrive.isFlying(mech))
 		if lifts ~= lifting then
 			lifting = lifts
 			mech:SetAttribute("Lifting", lifting or nil)
