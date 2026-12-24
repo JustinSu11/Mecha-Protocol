@@ -9,7 +9,7 @@ local SHARES = {
 	{ below = 10, share = 1 / 2 },
 	{ below = 15, share = 1 / 4 },
 }
-local EASY_MATCHES = 3
+local EASY_MATCHES = 0
 -- Roblox doesn't allow spaces in usernames, so these can never be a real account's.
 local FIRST = {
 	"Rusty",
