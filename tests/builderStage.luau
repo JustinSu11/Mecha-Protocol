@@ -100,15 +100,17 @@ local chunk = luau.load(luau.compile(fs.readFile("src/client/BuilderStage.luau")
 	}, { __index = getfenv() }),
 })
 local BuilderStage = chunk() :: any
-local camera = {
+local camera: any = {
 	ViewportSize = roblox.Vector2.new(1280, 720),
 	CFrame = CFrame.identity,
 	Focus = CFrame.identity,
-	WorldToScreenPoint = function(self, at: any)
-		local from = self.CFrame:PointToObjectSpace(at)
-		return Vector3.new(640 + from.X, 360 - from.Y, 0)
-	end,
 }
+-- What a camera with Roblox's own field of view, 70 degrees, shows on a screen of 1280 by 720.
+local FOCAL = 360 / math.tan(math.rad(35))
+function camera.WorldToScreenPoint(_, at: any)
+	local seen = camera.CFrame:PointToObjectSpace(at)
+	return Vector3.new(640 - FOCAL * seen.X / seen.Z, 360 + FOCAL * seen.Y / seen.Z, -seen.Z)
+end
 
 local function open()
 	local stage = BuilderStage.new(camera, false)
@@ -258,5 +260,24 @@ made = 0
 show(stage, big, plenty)
 assert(made <= 40, `Placing one part made {made} parts again`)
 assert(#stageRoot:FindFirstChild("Parts"):GetChildren() == #big)
+
+-- A player on a phone circles the mech with a finger, also to look at it from below. In Studio on 2026-12-24 that turned
+-- the screen black: the camera was under the floor and saw nothing else.
+local floor = stageRoot:FindFirstChild("Guides"):FindFirstChild("Floor")
+local function isUnder(): boolean
+	return camera.CFrame.Position.Y < floor.CFrame.Position.Y
+end
+stage.center()
+assert(not isUnder() and floor.Transparency == 0, "The mech doesn't stand on a floor")
+stage.turn(0, -1000)
+assert(isUnder(), "The camera can't look at the mech from below")
+assert(floor.Transparency == 1, "From below, the floor hides the mech")
+stage.look(true)
+stage.fly(0, 1, 0, 1000)
+assert(not isUnder() and floor.Transparency == 0, "The floor doesn't come back above it")
+stage.look(false)
+stage.turn(0, -1000)
+stage.turn(0, 1000)
+assert(not isUnder() and floor.Transparency == 0, "The floor doesn't come back when the view does")
 
 print(`ok: 600 edits look like a full rebuild, and one part on a {#big}-part mech makes only what changed`)

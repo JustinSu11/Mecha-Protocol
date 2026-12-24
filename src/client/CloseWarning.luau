@@ -25,8 +25,12 @@ local GAP, DOWN = pick(8, 4), pick(62, 40)
 local STRIPE = 4
 -- A screen narrower than this, in pixels, such as a small phone or an upright one.
 local NARROW = 830
--- How wide its second line is there, at least, in pixels.
-local NARROW_LINE = 160
+-- How wide its second line is there, in pixels, and at least where the plate only fits at the top with less.
+local NARROW_LINE, LEAST_LINE = 160, 125
+-- The room at its right end.
+local LAST = pick(18, 11)
+-- The crosshair with its marks and words, from the middle of the screen: to each side, to the right, and up and down.
+local AIM_LEFT, AIM_RIGHT, AIM_TALL = 40, 72, 36
 -- How red the edges are: steady with fewer flashes, or else rising and falling once in this many seconds.
 local RED, RED_LOW, RED_HIGH, BEAT = 0.45, 0.35, 0.65, 1.6
 
@@ -126,7 +130,7 @@ function CloseWarning.start()
 	row.BackgroundTransparency = 1
 	row.Parent = banner
 	local padding = Instance.new("UIPadding")
-	padding.PaddingLeft, padding.PaddingRight = UDim.new(0, ROOM), UDim.new(0, pick(18, 11))
+	padding.PaddingLeft, padding.PaddingRight = UDim.new(0, ROOM), UDim.new(0, LAST)
 	padding.PaddingTop, padding.PaddingBottom = UDim.new(0, ENDS), UDim.new(0, ENDS)
 	padding.Parent = row
 	local inRow = Ui.list(row, ROOM, true)
@@ -182,17 +186,15 @@ function CloseWarning.start()
 		for _, box in TouchButtons.boxes(gui.AbsolutePosition) do
 			table.insert(boxes, box)
 		end
+		-- The middle of the whole screen, which this one starts below the strip of.
+		local screen, strip = TvScale.size(gui), TopStrip.height()
+		local x, y = screen.X / 2, (screen.Y + strip) / 2 - strip
+		table.insert(boxes, { left = x - AIM_LEFT, right = x + AIM_RIGHT, top = y - AIM_TALL, bottom = y + AIM_TALL })
 		return boxes
 	end
 
 	local function place()
 		local screen = TvScale.size(gui)
-		-- On a narrow screen the lines break, so the plate fits beside the weapons and buttons.
-		local isNarrow = screen.X < NARROW
-		under.TextWrapped = isNarrow
-		under.AutomaticSize = if isNarrow then Enum.AutomaticSize.Y else Enum.AutomaticSize.XY
-		under.Size = UDim2.fromOffset(if isNarrow then math.max(TvScale.size(head).X, NARROW_LINE) else 0, 0)
-		local size = TvScale.size(banner)
 		-- The scores lie in the strip beside Roblox's buttons, above this screen.
 		local top = DOWN - TopStrip.height()
 		local hud = playerGui:FindFirstChild("MatchHud")
@@ -200,13 +202,33 @@ function CloseWarning.start()
 		if scores and scores:IsA("GuiObject") and scores.Visible and scores.AbsoluteSize.Y > 0 then
 			top = TvScale.at(scores.AbsolutePosition - gui.AbsolutePosition).Y + TvScale.size(scores).Y + GAP
 		end
+		local boxes, tall, width = inTheWay(), TvScale.size(banner).Y, TvScale.size(banner).X
+		-- On a narrow screen the lines break, so the plate fits beside the weapons and buttons. Where that isn't enough,
+		-- it gets narrower and leaves out the triangle.
+		local isNarrow, hasIcon = screen.X < NARROW, true
+		if isNarrow then
+			local sides = ROOM + LAST + if arrow.Visible then ARROW + ROOM else 0
+			local free = ArenaClose.room(screen.X, tall, top, boxes, GAP) - sides
+			local words = TvScale.size(head).X
+			local wide = math.max(words, NARROW_LINE)
+			if free < wide + ICON + ROOM and free >= math.max(words, LEAST_LINE) then
+				wide, hasIcon = math.min(free, wide), false
+			end
+			under.Size = UDim2.fromOffset(wide, 0)
+			width = sides + wide + if hasIcon then ICON + ROOM else 0
+		else
+			under.Size = UDim2.new()
+		end
+		icon.Visible = hasIcon
+		under.TextWrapped = isNarrow
+		under.AutomaticSize = if isNarrow then Enum.AutomaticSize.Y else Enum.AutomaticSize.XY
 		-- A plate wider than the room between Roblox's buttons stays below them.
 		local left, right = TopStrip.taken(gui)
-		if (screen.X - size.X) / 2 < math.max(left, right) then
+		if (screen.X - width) / 2 < math.max(left, right) then
 			top = math.max(top, GAP)
 		end
-		local x, y = ArenaClose.place(screen.X, size.X, size.Y, top, inTheWay(), GAP)
-		banner.Position = UDim2.fromOffset(x + size.X / 2, y)
+		local x, y = ArenaClose.place(screen.X, width, tall, top, boxes, GAP)
+		banner.Position = UDim2.fromOffset(x + width / 2, y)
 	end
 
 	local function write(isOutside: boolean, first: string, second: string)

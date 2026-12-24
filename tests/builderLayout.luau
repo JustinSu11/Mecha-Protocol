@@ -257,4 +257,50 @@ assert(pc.columns == 5 and math.abs(pc.card.w - 159) <= 4 and pc.card.h == 134, 
 assert(BuilderLayout.of(844, 390, "Parts").columns == 5, "the phone frame has five cards a line")
 assert(BuilderLayout.of(359, 718).compact and BuilderLayout.of(705, 338).compact)
 assert(not BuilderLayout.of(1280, 720).compact)
+-- The Power always says the most too. In Studio on 2026-12-24 a Galaxy A06 on its side, 715 wide with Roblox's buttons in
+-- the first 174, only said "460". "POWER" is 32 pixels wide there and "2,500 / 2,500" 67, so with less room than both
+-- need, the number goes below the name. Beside it, the two never touch.
+local small = BuilderLayout.of(715, 322, "Parts", false, true, false, 174, 8, true)
+assert(small.power.w >= 67, "the number doesn't even fit on a line of its own")
+assert(BuilderLayout.stacksPower(32 + 4 + 66, 2500, 34 / 3), "the Power and its most touch")
+assert(not BuilderLayout.stacksPower(pc.power.w, 2500, 13), "a PC puts the Power on two lines for nothing")
+assert(not BuilderLayout.stacksPower(110, 2500, 34 / 3), "the number goes below the name though both fit")
+-- FIGHT stands on the bar where the clock was. Queued, it says "0:12 CANCEL", which is 78 pixels wide with a phone's
+-- letters. On the same Galaxy A06 it only got 47, because TEST is on the bar too. So it goes below the bar there, above
+-- the mech's numbers, and the Power keeps its room. The screens go from the smallest phones to an iPhone 15.
+for _, screen in { { 640, 360 }, { 667, 375 }, { 715, 322 }, { 734, 372 }, { 800, 360 }, { 852, 393 } } do
+	for _, drawer in { "None", "Parts", "Stats" } do
+		local width, height = screen[1], screen[2]
+		local layout = BuilderLayout.of(
+			width,
+			height,
+			if drawer == "None" then nil else drawer :: any,
+			false,
+			true,
+			false,
+			174,
+			8,
+			true
+		)
+		local name = `{width} x {height} with {drawer}`
+		assert(layout.clock.w >= 78 + 2 * 6, `{name}: FIGHT is only {layout.clock.w} wide`)
+		assert(layout.power.w >= 67, `{name}: the Power is only {layout.power.w} wide`)
+		assert((layout.tools.w - 3 * 4) / 4 >= 44, `{name}: a finger misses the tools`)
+		for what, rect in
+			{
+				power = layout.power,
+				ends = layout.ends,
+				mech = layout.mech or layout.bar,
+				stats = layout.stats or layout.bar,
+				detail = layout.detail or layout.bar,
+				cards = layout.cards or layout.bar,
+				hint = layout.hint,
+				free = layout.free,
+			}
+		do
+			assert(rect == layout.bar or not overlap(layout.clock, rect), `{name}: FIGHT covers the {what}`)
+		end
+		assert(layout.clock.x + layout.clock.w <= width - 8, `{name}: FIGHT runs off the screen`)
+	end
+end
 print("ok: the builder fits phones, tablets and monitors without covering the mech")

@@ -3,6 +3,8 @@
 -- the very top of the screen is always there, beside Roblox's own buttons. While building, the mech has the middle, its numbers sit at the right and the quick slots at
 -- the bottom. The part list opens over the middle: the kinds at the left, the cards, and the picked part at the right.
 local GridFit = require("./GridFit")
+local TextPx = require("./TextPx")
+local UiText = require("./UiText")
 
 local BuilderLayout = {}
 
@@ -13,7 +15,8 @@ export type Layout = {
 	compact: boolean,
 	-- A computer or a controller with nothing open: the mouse or a stick steers the camera and a crosshair shows.
 	look: boolean,
-	-- The bar, and what is on it: the screen's name, four tools, the Power, the match clock, and TEST, EXIT and SAVE.
+	-- The bar, and what is on it: the screen's name, four tools, the Power, the match clock or FIGHT, and TEST, EXIT and
+	-- SAVE. On a small phone on its side, the clock's place is below the bar.
 	bar: Rect,
 	title: Rect?,
 	tools: Rect,
@@ -62,8 +65,14 @@ BuilderLayout.BUTTON_GAP, BuilderLayout.BAR = 4, 8
 BuilderLayout.BLOCKS = 4
 
 local GAP = 8
+-- How tall the panel with the mech's numbers is, on a computer and on a phone: its strip, three numbers and a line that
+-- says whether it can fight, with as much room below them as at the sides.
+local NUMBERS, PHONE_NUMBERS = 116, 97
 -- The most the Power and the clock take on the bar, and the least the clock needs.
 local POWER, CLOCK, LEAST_CLOCK = 230, 190, 90
+-- The least a phone's bar gives them side by side: a line for "2,500 / 2,500", and FIGHT's button, which says "0:00
+-- CANCEL" while the player is queued.
+local LEAST_POWER, FIGHT = 70, 90
 
 -- The Power goes in the middle of the room between the tools and EXIT, with the clock at its right. Where that leaves the
 -- clock too little, the Power moves left to make room.
@@ -74,7 +83,7 @@ local function middle(from: number, to: number, y: number, h: number): (Rect, Re
 		local wide = math.min(CLOCK, side - GAP)
 		return { x = from + side, y = y, w = POWER, h = h }, { x = to - wide, y = y, w = wide, h = h }
 	end
-	local clock = math.min(CLOCK, math.floor(room * 0.42))
+	local clock = math.clamp(math.floor(room * 0.42), FIGHT, CLOCK)
 	local power = math.min(POWER, room - clock - GAP)
 	return { x = to - clock - GAP - power, y = y, w = power, h = h }, { x = to - clock, y = y, w = clock, h = h }
 end
@@ -145,7 +154,7 @@ local function computer(
 		columns = 2,
 		card = { w = 0, h = 0 },
 		gap = 0,
-		mech = { x = width - edge - numbers, y = top, w = numbers, h = 152 },
+		mech = { x = width - edge - numbers, y = top, w = numbers, h = NUMBERS },
 		hint = { x = free.x, y = tag.y - 28, w = free.w, h = 24 },
 		tag = tag,
 		hotbar = hotbar,
@@ -185,9 +194,9 @@ local function computer(
 		end
 		-- A low window gets shorter cards, so two lines still show.
 		fillCards(layout, list, 140, math.min(134, (list.h - 10) // 2), 10)
-		layout.detail = { x = to, y = top, w = numbers, h = height - edge - 152 - GAP - top }
+		layout.detail = { x = to, y = top, w = numbers, h = height - edge - NUMBERS - GAP - top }
 		-- The numbers go below the picked part.
-		layout.mech = { x = to, y = height - edge - 152, w = numbers, h = 152 }
+		layout.mech = { x = to, y = height - edge - NUMBERS, w = numbers, h = NUMBERS }
 		layout.tag = nil
 		layout.hint = { x = from, y = hotbar.y - 28, w = across, h = 24 }
 	end
@@ -222,8 +231,18 @@ local function sideways(
 			titleWidth = 0
 		end
 	end
-	local toolsAt = titleAt + titleWidth
-	local power, clock = middle(toolsAt + toolsWidth + GAP, endsAt - GAP, 6, 34)
+	local toolsAt, to = titleAt + titleWidth, endsAt - GAP
+	-- The smallest phones take a little from the tools for the Power, but never so much that a finger misses them.
+	toolsWidth = math.clamp(to - LEAST_POWER - GAP - toolsAt, 4 * 44 + 12, toolsWidth)
+	local from = toolsAt + toolsWidth + GAP
+	local power, clock = middle(from, to, 6, 34)
+	-- The panels at the right start here. On a small phone, FIGHT stands above them, because the bar has no room for it.
+	local column = top
+	if to - from < LEAST_POWER + GAP + FIGHT then
+		power = { x = from, y = 6, w = math.max(to - from, 0), h = 34 }
+		clock = { x = width - edge - numbers, y = top, w = numbers, h = 44 }
+		column = top + 44 + GAP
+	end
 	local free = { x = edge + moreWidth + GAP, y = top + 38, w = 0, h = 0 }
 	free.w = width - edge - numbers - GAP - free.x
 	local tag = { x = free.x, y = hotbar.y - 28, w = free.w, h = 24 }
@@ -251,11 +270,11 @@ local function sideways(
 	local deep = hotbar.y - GAP - top
 	if drawer == "Parts" and not isPainting then
 		layout.kinds = { x = edge, y = top, w = side, h = deep }
-		local from, to = edge + side + 6, width - edge - numbers
-		local list = { x = from, y = top, w = to - GAP - from, h = deep }
+		local listAt, detailAt = edge + side + 6, width - edge - numbers
+		local list = { x = listAt, y = top, w = detailAt - GAP - listAt, h = deep }
 		-- The search box needs room to spare for two lines of cards.
 		if deep >= (if hasBlocks then 260 else 240) then
-			layout.search = { x = from, y = top, w = list.w, h = 28 }
+			layout.search = { x = listAt, y = top, w = list.w, h = 28 }
 			list.y += 33
 			list.h -= 33
 		end
@@ -263,18 +282,18 @@ local function sideways(
 			addBlocks(layout, list, BuilderLayout.BLOCKS, 44, 5)
 		end
 		fillCards(layout, list, 100, 74, 5)
-		layout.detail = { x = to, y = top, w = numbers, h = deep }
+		layout.detail = { x = detailAt, y = column, w = numbers, h = top + deep - column }
 		layout.tag = nil
 		-- Warnings go beside the quick slots' place, over the bottom of the cards, so they still show.
-		layout.hint = { x = from, y = hotbar.y - GAP - 22, w = list.w, h = 22 }
+		layout.hint = { x = listAt, y = hotbar.y - GAP - 22, w = list.w, h = 22 }
 		list.h -= 26
 		return layout
 	end
 	layout.more = { x = edge, y = top, w = moreWidth, h = math.min(deep, 5 * 44 + 16) }
-	layout.mech = { x = width - edge - numbers, y = top, w = numbers, h = 112 }
+	layout.mech = { x = width - edge - numbers, y = column, w = numbers, h = PHONE_NUMBERS }
 	if drawer == "Stats" then
 		layout.mech = nil
-		layout.stats = { x = width - edge - 250, y = top, w = 250, h = deep }
+		layout.stats = { x = width - edge - 250, y = column, w = 250, h = top + deep - column }
 		free.w -= 250 - numbers
 	elseif drawer then
 		local wide = 250
@@ -431,6 +450,14 @@ end
 -- How far from the top the thanks for a purchase show, so they cover neither the bar nor the line of help.
 function BuilderLayout.thanksTop(layout: Layout): number
 	return layout.free.y + GAP
+end
+
+-- Whether the Power's number goes below its name on the bar, because the two don't fit side by side into `room`. `most`
+-- is the most Power of the bracket, which the number always says too, and `letters` is how tall the letters are.
+function BuilderLayout.stacksPower(room: number, most: number, letters: number): boolean
+	local limit = UiText.number(most)
+	local number = TextPx.number(`{limit} / {limit}`, letters)
+	return TextPx.capitals("POWER", letters) + GAP + number > room
 end
 
 -- `centerX` and `centerY` are the point the camera looks at, measured from the same corner as `free`.

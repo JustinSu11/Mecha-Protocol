@@ -42,7 +42,7 @@ local HEAD, FOOT, HALVES = pick(50, 30), pick(56, 40), pick(40, 18)
 -- The right half, and the most of the content that it takes.
 local GOT, GOT_SHARE = pick(430, 300), 0.5
 -- The letters of the big number. A wide one gets smaller ones, about `DIGIT` of their height each.
-local BIG, DIGIT = pick(150, 86), 0.56
+local BIG, LEAST_BIG, DIGIT = pick(150, 86), 40, 0.56
 -- Roblox draws no letters bigger than this, so a bigger number is drawn at this size and scaled up.
 local MOST_TEXT = 100
 -- The buttons' widths: EVERYONE'S SCORES, BACK TO HANGAR and FIGHT AGAIN. Then the plate that says queued.
@@ -381,8 +381,9 @@ function ResultsBand.create(parent: Instance): Band
 		end
 	end
 
-	-- Returns how high the left half is, `width` wide, with its pieces in place.
-	local function showHero(results: HudText.Results, width: number): number
+	-- Returns how high the left half is, `width` wide, with its pieces in place. The big number gets smaller where they
+	-- would be higher than `most`, as on a small phone on its side.
+	local function showHero(results: HudText.Results, width: number, most: number): number
 		local y = 0
 		note.Visible = results.note ~= nil
 		if results.note then
@@ -390,7 +391,12 @@ function ResultsBand.create(parent: Instance): Band
 			note.Position, note.Size = UDim2.fromOffset(0, y), UDim2.fromOffset(0, pick(31, 20))
 			y += pick(31, 20)
 		end
-		local letters = math.min(BIG, width // (DIGIT * math.max(utf8.len(results.big) or 1, 1)))
+		local rest = y + pick(16, 8) + pick(36, 22) + if #results.small > 0 then pick(20, 9) + pick(43, 31) else 0
+		local letters = math.min(
+			BIG,
+			width // (DIGIT * math.max(utf8.len(results.big) or 1, 1)),
+			math.max((most - rest) / 1.05, LEAST_BIG)
+		)
 		local text = Ui.text(letters, letters)
 		grow.Scale = math.max(text / MOST_TEXT, 1)
 		big.TextSize = math.min(text, MOST_TEXT)
@@ -573,14 +579,16 @@ function ResultsBand.create(parent: Instance): Band
 		hero.Visible = not results.watched and not (isNarrow and isScores)
 		got.Visible = not showsTable
 		scores.Visible = showsTable
-		local heroHigh = if hero.Visible then showHero(results, heroWidth) else 0
+		local around = 2 * ENDS + HEAD + footHeight + 2 * gap
+		local highest = screen.Y - 2 * EDGE
+		local heroHigh = if hero.Visible
+			then showHero(results, heroWidth, if isNarrow then math.huge else highest - around)
+			else 0
 		local gotHigh = if got.Visible then showGot(results, gotWidth) else 0
 		local tableHigh = HEADER_HEIGHT + ROWS * (ROW_HEIGHT + 2)
-
-		local around = 2 * ENDS + HEAD + footHeight + 2 * gap
 		-- Stacked, the band is as high as what is in it.
 		local stacked = around + (if showsTable then tableHigh else heroHigh + gap + gotHigh)
-		local height = math.min(if isNarrow then stacked else HEIGHT, screen.Y - 2 * EDGE)
+		local height = math.min(if isNarrow then stacked else HEIGHT, highest)
 		local body = height - around
 		local top = math.max((screen.Y - height) / 2 - (if isNarrow then 0 else LIFT), 0)
 		band.Position = UDim2.fromOffset(0, top)
@@ -598,7 +606,8 @@ function ResultsBand.create(parent: Instance): Band
 			place(scores, 0, bodyTop, width, body)
 		else
 			place(hero, 0, middle(heroHigh), heroWidth, heroHigh)
-			place(got, width - gotWidth, middle(gotHigh), gotWidth, gotHigh)
+			-- On a low screen it reaches up beside the title, so it never covers the buttons.
+			place(got, width - gotWidth, middle(gotHigh) - math.max(gotHigh - body, 0), gotWidth, gotHigh)
 			local high = math.min(tableHigh, body)
 			local across = if results.watched then math.min(width, 2 * GOT) else gotWidth
 			place(

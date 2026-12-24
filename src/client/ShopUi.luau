@@ -121,6 +121,9 @@ local ITEM_ART = pick(0.81, 0.45)
 local PLATE_SIDE, NAME_TOP, DETAIL_TOP, PRICE_TOP = pick(8, 5), pick(5, 3), pick(29, 20), pick(53, 39)
 -- The gear in front of a price, as a share of its letters, how far they are behind it, and the gap after an old price.
 local COIN_SHARE, COIN_GAP, OLD_GAP = 1.14, 5, 6
+-- The player's Scrap in a heading: its letters, the gear, and the room at each side. Without the gear it says "SCRAP ",
+-- which is this many times as wide as its letters are tall.
+local SCRAP_TEXT, SCRAP_ICON, SCRAP_SIDE, SCRAP_WORD = pick(17, 14), pick(19, 14), pick(10, 6), 3.11
 -- How long the shine takes to cross a card of the top grades, in seconds.
 local SHINE_TIME = 2.8
 -- A card's picture: dark at the top, turning into the grade's color, with a light of that color behind the model.
@@ -619,23 +622,28 @@ local function gear(parent: Instance, size: number): ImageLabel?
 	return icon
 end
 
+-- About how wide the panel of `ShopUi.scrapPill` is with this amount. The gear is narrower than the word.
+function ShopUi.scrapWidth(amount: number): number
+	local before = if UiImages.icon("Scrap") then SCRAP_ICON + COIN_GAP else SCRAP_WORD * SCRAP_TEXT
+	return 2 * SCRAP_SIDE + math.ceil(before) + TextPx.number(UiText.number(amount), SCRAP_TEXT)
+end
+
 -- A small panel with the gear and the player's Scrap. Call `show` with the amount.
 function ShopUi.scrapPill(parent: Instance): (TextLabel, (amount: number) -> ())
 	local pill = ShopUi.label(parent, "", 17, ShopUi.fonts.number)
-	pill.TextSize = ShopUi.text(17, 14)
+	pill.TextSize = ShopUi.text(SCRAP_TEXT, SCRAP_TEXT)
 	pill.BackgroundTransparency = ShopUi.PANEL_FADE
 	pill.BackgroundColor3 = ShopUi.colors.steel
 	pill.TextColor3 = ShopUi.colors.scrap
 	pill.TextWrapped = false
 	pill.AutomaticSize = Enum.AutomaticSize.X
-	local size, side = pick(19, 14), pick(10, 6)
-	local icon = gear(pill, size)
+	local icon = gear(pill, SCRAP_ICON)
 	local room = Instance.new("UIPadding")
-	room.PaddingLeft = UDim.new(0, side + if icon then size + COIN_GAP else 0)
-	room.PaddingRight = UDim.new(0, side)
+	room.PaddingLeft = UDim.new(0, SCRAP_SIDE + if icon then SCRAP_ICON + COIN_GAP else 0)
+	room.PaddingRight = UDim.new(0, SCRAP_SIDE)
 	room.Parent = pill
 	if icon then
-		icon.Position = UDim2.new(0, -size - COIN_GAP, 0.5, 0)
+		icon.Position = UDim2.new(0, -SCRAP_ICON - COIN_GAP, 0.5, 0)
 	end
 	ShopUi.corner(pill, CORNER)
 	ShopUi.stroke(pill)

@@ -41,8 +41,6 @@ local GIVES: { [string]: { [LookStage.Moment]: string } } = {
 		Destroyed = "Folds into its own drawing and gets stamped SCRAPPED",
 	},
 }
--- A page lower than this is on a phone on its side, in pixels.
-local SHORT = 400
 local BUTTONS_TALL, BUTTONS_WIDE, BUTTONS_GAP = Ui.tall(34), 124, Ui.pick(4, 3)
 -- The button that buys or wears the look.
 local BIG = Ui.pick(56, 44)
@@ -111,7 +109,7 @@ function LookPage.create(menu: HangarMenu.Menu, order: number, ask: (id: string)
 	if edge then
 		edge.Enabled = false
 	end
-	local go = Ui.button(menu.panel, "", order + 2)
+	local go = Ui.button(menu.actions, "", 1)
 	go.Size = UDim2.new(1, 0, 0, BIG)
 	go.TextSize = Ui.text(22, 16)
 
@@ -126,8 +124,6 @@ function LookPage.create(menu: HangarMenu.Menu, order: number, ask: (id: string)
 	local function write()
 		local look = current
 		local isOpen = look ~= nil
-		-- On a phone on its side the text fills the page, so the button comes before it.
-		go.LayoutOrder = if menu.panel.AbsoluteWindowSize.Y < SHORT then order else order + 2
 		title.Visible, card.Visible, go.Visible = isOpen, isOpen, isOpen
 		if not look then
 			return

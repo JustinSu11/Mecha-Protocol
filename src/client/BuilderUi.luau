@@ -136,9 +136,8 @@ local TRACK_FADE, SLOT_TOP_FADE, SLOT_FADE, EMPTY_FADE = 0.4, 0.15, 0.47, 0.3
 local SLOT_COLOR = 0.53
 -- The bars of the mech's numbers never run out: each is half full at this much, and fills ever slower.
 local HALF_HEALTH, HALF_SPEED, HALF_DAMAGE = 10000, 60, 300
--- The Power on the bar also says the bracket once it is this wide, and the most it may be where that fits beside its
--- name with this gap.
-local WIDE_POWER, POWER_GAP = 190, 8
+-- The Power on the bar also says the bracket once it is this wide.
+local WIDE_POWER = 190
 -- What to press, and what it does, which can be something else with the paint tool. A controller's buttons are named after the one that is connected.
 type KeyLine = { keys: string | { Enum.KeyCode }, words: string, painting: string? }
 local KEYS: { KeyLine } = {
@@ -413,6 +412,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	end
 	local clock = Ui.label(root, "", 15, Ui.fonts.title)
 	clock.TextColor3 = Ui.colors.head
+	clock.BackgroundColor3 = Ui.colors.steel
 	clock.TextXAlignment = Enum.TextXAlignment.Center
 	clock.TextScaled = true
 	local clockLimit = Instance.new("UITextSizeConstraint")
@@ -859,22 +859,50 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		detailRows:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fitDetail)
 	end
 
-	local hasPick, isEmpty = false, false
-	local shownPick: string? = nil
-	local shownKind: Parts.Kind? = nil
-	-- FIGHT stands in the clock's place, beside TEST and as tall as it. Queued, it says the time to the match, and a press
-	-- leaves the queue.
-	local fight: HudText.BarFight? = nil
-	local function placeFight()
-		local layout, now = shownLayout, fight
-		fightButton.Visible, clock.Visible = now ~= nil, now == nil
-		if not layout or not now then
+	-- The name and the number above the bar, together in the middle of the room. The number goes below the name where the
+	-- two don't fit side by side, as on a small phone, so it always says the most too.
+	local most = math.huge
+	local function placePower()
+		local layout = shownLayout
+		if not layout then
 			return
 		end
 		local top = if layout.compact then SMALL_BAR else BIG_BAR
-		local isUpright = layout.slot == 0
+		local size = Ui.text(top.power, if layout.compact then top.power else nil)
+		local isStacked = most < math.huge and BuilderLayout.stacksPower(layout.power.w, most, size / TextPx.LINE)
+		local block = (if isStacked then 2 * size else size) + 1 + top.meter
+		for at, label in { powerName, powerValue } do
+			label.TextSize = size
+			label.Position = UDim2.new(0, 0, 0.5, -block // 2 + if isStacked and at == 2 then size else 0)
+			label.Size = UDim2.new(1, 0, 0, size)
+		end
+		powerValue.TextXAlignment = if isStacked then Enum.TextXAlignment.Left else Enum.TextXAlignment.Right
+		powerBar.frame.Position = UDim2.new(0, 0, 0.5, block // 2 - top.meter)
+		powerBar.frame.Size = UDim2.new(1, 0, 0, top.meter)
+	end
+
+	local hasPick, isEmpty = false, false
+	local shownPick: string? = nil
+	local shownKind: Parts.Kind? = nil
+	-- FIGHT stands in the clock's place, beside TEST and as tall as it, or below the bar on a small phone. Queued, it says
+	-- the time to the match, and a press leaves the queue.
+	local fight: HudText.BarFight? = nil
+	local function placeFight()
+		local layout, now = shownLayout, fight
+		fightButton.Visible, clock.Visible = now ~= nil, now == nil and clock.Text ~= ""
+		if not layout then
+			return
+		end
+		-- Below the bar, the clock needs a plate of its own to be readable.
+		local isBelow = layout.clock.y >= layout.bar.h
+		clock.BackgroundTransparency = if isBelow then Ui.PANEL_FADE else 1
+		if not now then
+			return
+		end
+		local top = if layout.compact then SMALL_BAR else BIG_BAR
+		local isFull = isBelow or layout.slot == 0
 		local rect = table.clone(layout.clock)
-		if not isUpright then
+		if not isFull then
 			rect.y, rect.h = layout.ends.y, layout.ends.h
 		end
 		local item: Named = {
@@ -884,7 +912,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 			key = if KeyNames.onKeys() and not layout.compact and not now.isQueued then "Enter" else nil,
 			side = top.save,
 		}
-		placeTools({ item }, rect, top, layout.compact, true, isUpright)
+		placeTools({ item }, rect, top, layout.compact, true, isFull)
 		if now.isQueued then
 			fightButton.Text = `{now.clock or "QUEUED"}  <font transparency="0.35">CANCEL</font>`
 		end
@@ -942,16 +970,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		place(power, layout.power)
 		place(clock, layout.clock)
 		placeFight()
-		local powerSize = Ui.text(top.power, if compact then top.power else nil)
-		-- The name and the number above the bar, together in the middle of the room.
-		local block = powerSize + 1 + top.meter
-		for _, label in { powerName, powerValue } do
-			label.TextSize = powerSize
-			label.Position = UDim2.new(0, 0, 0.5, -block // 2)
-			label.Size = UDim2.new(1, 0, 0, powerSize)
-		end
-		powerBar.frame.Position = UDim2.new(0, 0, 0.5, block // 2 - top.meter)
-		powerBar.frame.Size = UDim2.new(1, 0, 0, top.meter)
+		placePower()
 		search.TextSize = Ui.text(fit.search, if compact then fit.search else nil)
 		crosshair.Position = UDim2.new(0.5, 0, 0.5, strip / 2)
 		crosshair.Visible = layout.look
@@ -1061,14 +1080,12 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 			`{UiText.number(summary.power)} POWER   {string.upper(summary.bracket)}   {summary.parts}/{BuildRules.MAX_PARTS} PARTS   {state}`
 		summaryStripe.BackgroundColor3 = if summary.ready then colors.good else colors.bad
 
-		local most = Brackets.limit(summary.bracket) or math.huge
+		most = Brackets.limit(summary.bracket) or math.huge
 		local room = if shownLayout then shownLayout.power.w else 0
 		powerName.Text = if room >= WIDE_POWER then `POWER · {string.upper(summary.bracket)}` else "POWER"
 		-- The highest bracket has no most.
-		local used, limit = UiText.number(summary.power), if most < math.huge then ` / {UiText.number(most)}` else ""
-		local letters = powerValue.TextSize / TextPx.LINE
-		local wide = TextPx.capitals("POWER", letters) + POWER_GAP + TextPx.number(used .. limit, letters)
-		powerValue.Text = if wide <= room then used .. limit else used
+		powerValue.Text = UiText.number(summary.power) .. if most < math.huge then ` / {UiText.number(most)}` else ""
+		placePower()
 		powerBar.set(if most < math.huge then summary.power / most else 1)
 		local function show(stat: Ui.Stat, value: number, half: number, color: Color3)
 			stat.value.Text = UiText.number(math.round(value))
@@ -1260,6 +1277,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 
 	function screen.clock(text: string, now: HudText.BarFight?)
 		clock.Text = string.upper(text)
+		clock.Visible = now == nil and text ~= ""
 		local before = fight
 		fight = now
 		if

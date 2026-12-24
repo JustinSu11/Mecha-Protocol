@@ -57,6 +57,7 @@ local holdsPad: () -> boolean = function()
 end
 local isWindowOpen = false
 local stepBack: () -> () = nothing
+local isPhone = false
 local firstSelected: () -> any = function()
 	return nil
 end
@@ -104,8 +105,8 @@ local modules: { [string]: any } = {
 	ShopUi = {
 		colors = colors,
 		fonts = {},
-		pick = function(pc: number)
-			return pc
+		pick = function(pc: number, touch: number)
+			return if isPhone then touch else pc
 		end,
 		label = function(parent, text)
 			local label = thing(parent)
@@ -145,35 +146,38 @@ local services: { [string]: any } = {
 		end,
 	},
 }
-local ResultsBand = luau.load(luau.compile(fs.readFile("src/client/ResultsBand.luau")), {
-	environment = {
-		game = {
-			GetService = function(_, name)
-				return services[name]
+local source = luau.compile(fs.readFile("src/client/ResultsBand.luau"))
+local function load(): any
+	return luau.load(source, {
+		environment = {
+			game = {
+				GetService = function(_, name)
+					return services[name]
+				end,
+			},
+			script = { Parent = shared },
+			require = function(name)
+				return modules[name]
 			end,
+			Instance = {
+				new = function()
+					return thing()
+				end,
+			},
+			task = {
+				spawn = function(run)
+					run()
+				end,
+			},
+			Enum = roblox.Enum,
+			Vector2 = roblox.Vector2,
+			UDim2 = roblox.UDim2,
+			UDim = roblox.UDim,
+			Color3 = roblox.Color3,
 		},
-		script = { Parent = shared },
-		require = function(name)
-			return modules[name]
-		end,
-		Instance = {
-			new = function()
-				return thing()
-			end,
-		},
-		task = {
-			spawn = function(run)
-				run()
-			end,
-		},
-		Enum = roblox.Enum,
-		Vector2 = roblox.Vector2,
-		UDim2 = roblox.UDim2,
-		UDim = roblox.UDim,
-		Color3 = roblox.Color3,
-	},
-})()
-local band = ResultsBand.create(thing())
+	})()
+end
+local band = load().create(thing())
 
 local function isShown(item: any): boolean
 	while item do
@@ -377,5 +381,34 @@ assert(not second.Enabled, "The new body's name stands behind the results")
 state.phase = "Fight"
 show()
 assert(second.Enabled, "The player's name stays off after the results")
+
+-- A Galaxy A06 on its side leaves only 264 pixels under Roblox's strip. In a preview at that size on 2026-12-24 the
+-- numbers and the rewards lay on the buttons. Nothing reaches past the buttons' row or out of the band now.
+back()
+isPhone, made = true, {}
+band = load().create(thing())
+player.Character = nil
+-- As full as it gets: the big number with its note and three small ones, and Scrap with the part they save for.
+state.earned.best = { id = "damage", value = 2140, note = "Most in the match" }
+state.earned.stats = { damage = 2140, kills = 1, parts = 6, survived = 192 }
+state.goal, state.bank = "SiegeMissile", 21640
+nextResults()
+assert(find("2,140") and find("Parts shot off") and find("21,640"), "The results aren't full")
+for _, high in { 264, 300, 332 } do
+	show(roblox.Vector2.new(715, high))
+	local foot = find("Back to hangar").Parent
+	local content, edge = foot.Parent, foot.Position.Y.Offset
+	local halves = 0
+	for _, item in made do
+		if item.Parent == content and item ~= foot and item.Visible and item.Size then
+			local top = item.Position.Y.Offset
+			halves += 1
+			assert(top >= 0 and top + item.Size.Y.Offset <= edge, `At {high} a half lies on the buttons: {top}, {edge}`)
+		end
+	end
+	assert(halves == 3, `The title and the two halves aren't all there: {halves}`)
+	assert(edge + foot.Size.Y.Offset <= band.frame.Size.Y.Offset, "The buttons reach out of the band")
+	assert(band.frame.Size.Y.Offset <= high, "The band is higher than the screen")
+end
 
 print("ok: the results queue again, close, keep the scores open and light the player's own row")

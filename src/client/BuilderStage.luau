@@ -277,6 +277,17 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 	-- Where `aim` last put the camera.
 	local aimed = camera.CFrame
 
+	-- How high the floor is. It lies under the mech, and lower while the player holds a part that goes under it.
+	local function ground(): number
+		return math.min(low.Y, base - under)
+	end
+
+	-- Circling the mech, the camera also goes under it, to build from below. From there the floor would hide everything.
+	local function clearFloor()
+		local top = onStage(Vector3.new(0, ground(), 0)).Y
+		floor.Transparency = if camera.CFrame.Position.Y < top then 1 else 0
+	end
+
 	local function aim()
 		local at = eye
 		if at then
@@ -284,6 +295,7 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 			camera.CFrame = CFrame.new(onStage(at)) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
 			camera.Focus = camera.CFrame
 			aimed = camera.CFrame
+			clearFloor()
 			return
 		end
 		local frame = seen()
@@ -297,6 +309,7 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 			* CFrame.Angles(pitch, 0, 0)
 			* CFrame.new(Vector3.new(-frame.right * studs, frame.down * studs, distance) * SCALE)
 		aimed = camera.CFrame
+		clearFloor()
 	end
 
 	-- From how far the whole mech fits between the panels, whichever way it is turned.
@@ -314,14 +327,10 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 		return math.clamp(wanted, NEAREST, math.min(furthest, (BAY / 2 - 10 - focus.Magnitude) / aside))
 	end
 
-	-- How high the floor is. It lies under the mech, and lower while the player holds a part that goes under it.
-	local function ground(): number
-		return math.min(low.Y, base - under)
-	end
-
 	local function placeGuides()
 		local bottom = ground()
 		floor.CFrame = CFrame.new(onStage(Vector3.new(0, bottom - 0.5, 0)))
+		clearFloor()
 		local tall, long = high.Y - bottom + 40, math.max(high.Z, -low.Z) * 2 + 60
 		wall.Size = Vector3.new(0.4, tall, long) * SCALE
 		wall.CFrame = CFrame.new(onStage(Vector3.new(mirrorX, bottom + tall / 2, 0)))

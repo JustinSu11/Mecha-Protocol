@@ -156,8 +156,34 @@ ArenaClose.OUTSIDE_COSTS = `You lose {ArenaClose.DRAIN * 100}% health a second a
 
 export type Box = { left: number, right: number, top: number, bottom: number }
 
+-- The free room between what stands at the left and at the right in a line `height` tall, `top` down the screen, as its
+-- left and right edge. The third result is where the first of them ends, or nothing without any.
+local function line(screen: number, height: number, top: number, boxes: { Box }, gap: number): (number, number, number?)
+	local from, to = gap, screen - gap
+	local below: number? = nil
+	for _, box in boxes do
+		if box.bottom <= top or box.top >= top + height then
+			continue
+		end
+		if (box.left + box.right) / 2 < screen / 2 then
+			from = math.max(from, box.right + gap)
+		else
+			to = math.min(to, box.left - gap)
+		end
+		below = math.min(below or math.huge, box.bottom + gap)
+	end
+	return from, to, below
+end
+
+-- How wide a plate `height` tall can be at the top, beside what stands there.
+function ArenaClose.room(screen: number, height: number, top: number, boxes: { Box }, gap: number): number
+	local from, to = line(screen, height, top, boxes, gap)
+	return to - from
+end
+
 -- Where the warning's plate goes: its left and top edge. It stands in the middle, `top` down the screen, unless
--- something of the fight's own screen is there. Then it moves aside to the free room between, or else below.
+-- something of the fight's own screen is there. Then it moves aside to the free room between, or else down to
+-- the first line with enough room.
 function ArenaClose.place(
 	screen: number,
 	width: number,
@@ -168,28 +194,12 @@ function ArenaClose.place(
 ): (number, number)
 	-- Each round that is hit passes at least one box, so this many rounds are enough.
 	for _ = 1, #boxes + 1 do
-		local from, to = gap, screen - gap
-		local below = top
+		local from, to, below = line(screen, height, top, boxes, gap)
 		local middle = (screen - width) / 2
-		local isHit = false
-		for _, box in boxes do
-			if box.bottom <= top or box.top >= top + height then
-				continue
-			end
-			if box.right > middle - gap and box.left < middle + width + gap then
-				isHit = true
-			end
-			if (box.left + box.right) / 2 < screen / 2 then
-				from = math.max(from, box.right + gap)
-			else
-				to = math.min(to, box.left - gap)
-			end
-			below = math.max(below, box.bottom + gap)
-		end
-		if not isHit then
-			return middle, top
-		elseif to - from >= width then
+		if to - from >= width then
 			return math.clamp(middle, from, to - width), top
+		elseif not below then
+			return middle, top
 		end
 		top = below
 	end

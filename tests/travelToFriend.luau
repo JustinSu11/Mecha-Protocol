@@ -100,6 +100,7 @@ local function load(path: string): any
 						then mechs
 						else {
 							SetAttribute = function() end,
+							AddTag = function() end,
 							Destroy = function() end,
 						}
 				end,
