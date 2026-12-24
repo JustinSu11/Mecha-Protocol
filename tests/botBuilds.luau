@@ -1,5 +1,6 @@
 --!strict
 local BotBuilds = require("../src/server/BotBuilds")
+local ReadyBuilds = require("../src/shared/ReadyBuilds")
 local Brackets = require("../src/shared/Brackets")
 local BuildRules = require("../src/shared/BuildRules")
 local MechLayout = require("../src/shared/MechLayout")
@@ -14,7 +15,11 @@ for id, part in Parts.list do
 end
 
 local wrong: { string } = {}
-for number, build in BotBuilds.list do
+local builds = table.clone(BotBuilds.list)
+for _, ready in ReadyBuilds.list do
+	table.insert(builds, ready.build)
+end
+for number, build in builds do
 	local function report(text: string)
 		table.insert(wrong, `Build {number}: {text}`)
 	end
@@ -39,8 +44,8 @@ for number, build in BotBuilds.list do
 	local spots = MechLayout.place(build)
 	for index, placed in build do
 		local part = Parts.list[placed.id]
-		-- The front of a mech is at minus z.
-		if part.kind == "Weapon" and spots[index].back.z < 0.99 then
+		-- The front of a mech is at minus z. A blade may face any side, because it cuts whatever touches it.
+		if part.gun and spots[index].back.z < 0.99 then
 			report(`part {index}, {placed.id}, doesn't face forward`)
 		end
 	end
@@ -71,4 +76,4 @@ end
 local painted = BotBuilds.painted(BotBuilds.list[1], BotBuilds.COATS[2])
 assert(#painted == #BotBuilds.list[1] and painted[3].paint == BotBuilds.COATS[2])
 assert(BotBuilds.list[1][3].paint == nil, "Painting a bot changed the saved build")
-print("ok: ten bot mechs that are valid, solid, face forward and fit the Rookie bracket")
+print("ok: bot mechs that are valid, solid, face forward and fit the Rookie bracket")

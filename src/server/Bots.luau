@@ -8,6 +8,7 @@ local Aim = require(ReplicatedStorage.Shared.Aim)
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local PunchReach = require(ReplicatedStorage.Shared.PunchReach)
+local Saw = require(ReplicatedStorage.Shared.Saw)
 local WeaponPick = require(ReplicatedStorage.Shared.WeaponPick)
 local BotBrain = require(script.Parent.BotBrain)
 local Detour = require(script.Parent.Detour)
@@ -45,6 +46,8 @@ type Bot = {
 	movedFrom: Vector3,
 	movedAt: number,
 	backOutUntil: number,
+	-- Since when a melee bot is on its enemy and hitting it.
+	onSince: number?,
 	-- How it gets around what is in its way, and the last try if that one gave up.
 	detour: Detour.Detour?,
 	failed: Detour.Detour?,
@@ -62,8 +65,6 @@ local SWITCH_AFTER = 5
 -- A bot that moves less than this many studs in this many seconds is stuck.
 local STUCK_STUDS, STUCK_AFTER = 8, 2
 local BACK_OUT_FOR = 1.5
--- How close a mech without guns gets, so its blades touch.
-local TOUCHING = 10
 -- How far a bot walks for Scrap, in studs, and for how long it gives up on Scrap it couldn't get to.
 local LOOT_REACH, NO_LOOT_FOR = 500, 10
 -- A repair only starts this long after the last hit, and while the mech stands still, in studs per second.
@@ -72,16 +73,32 @@ local CALM_AFTER, STILL = 3, 3
 local bots: { [Model]: Bot } = {}
 local random = Random.new()
 
--- How far every gun on the mech can shoot, so it stands where all of them hit.
-local function rangeOf(mech: Model): number
-	local range = math.huge
+-- How far off it wants to be and whether it fights up close, by what is still on the mech, see `BotBrain.range`.
+local function rangeOf(mech: Model): (number, boolean)
+	local parts: { BotBrain.Fitted } = {}
 	for _, block in mech:GetChildren() do
 		local part = Parts.list[block.Name]
-		if part and part.gun then
-			range = math.min(range, part.gun.range)
+		if part then
+			table.insert(parts, { cut = part.cut, gun = part.gun })
 		end
 	end
-	return if range == math.huge then TOUCHING else range
+	return BotBrain.range(parts)
+end
+
+-- Whether the mech is right against its target.
+local function isAgainst(mech: Model, target: Model): boolean
+	local frame, size = mech:GetBoundingBox()
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { target }
+	return #workspace:GetPartBoundsInBox(frame, size + Vector3.one * 2 * Saw.REACH, params) > 0
+end
+
+-- Whether a melee bot is on its enemy and hitting it, which is where it wants to stand.
+local function isOnEnemy(mech: Model, target: Model, isMelee: boolean): boolean
+	local spentAt = mech:GetAttribute("EnergySpentAt")
+	local sinceHit = if typeof(spentAt) == "number" then workspace:GetServerTimeNow() - spentAt else math.huge
+	return BotBrain.isHitting(isMelee, sinceHit) and isAgainst(mech, target)
 end
 
 local function canSee(mech: Model, from: Vector3, target: Model, to: Vector3): boolean
@@ -226,15 +243,15 @@ local function think(mech: Model, bot: Bot, now: number)
 	local x, z = Aim.toward(goal.X - position.X, goal.Z - position.Z)
 	local toward = if x and z then Vector3.new(x, 0, z) else root.CFrame.LookVector
 	bot.facing = if x then toward else nil
-	local range = rangeOf(mech)
+	local range, isMelee = rangeOf(mech)
 	local ahead, aside = 1, 0
 	if now < bot.backOutUntil then
 		ahead, aside = -0.7, bot.side * 0.7
 	elseif sees then
-		ahead, aside = BotBrain.walk(distance, range, bot.side)
+		ahead, aside = BotBrain.walk(distance, range, bot.side, isMelee)
 	end
 	bot.direction = toward * ahead + Vector3.new(-toward.Z, 0, toward.X) * aside
-	if sees and distance <= range and now >= bot.backOutUntil and Detour.needed(mech) then
+	if sees and not isMelee and distance <= range and now >= bot.backOutUntil and Detour.needed(mech) then
 		bot.gear = if now < bot.aheadUntil then 1 else BotBrain.gear(distance, range, bot.gear)
 		local along, across = BotBrain.weave(bot.side, bot.gear)
 		local facing = toward * along + Vector3.new(-toward.Z, 0, toward.X) * across
@@ -242,10 +259,15 @@ local function think(mech: Model, bot: Bot, now: number)
 	else
 		bot.gear = 1
 	end
+	local isOn = sees and target ~= nil and isOnEnemy(mech, target, isMelee)
+	bot.onSince = if isOn then bot.onSince or now else nil
 	if bot.stays then
 		bot.direction = Vector3.zero
-	elseif (position - bot.movedFrom).Magnitude > STUCK_STUDS then
+	elseif isOn or (position - bot.movedFrom).Magnitude > STUCK_STUDS then
 		bot.movedFrom, bot.movedAt = position, now
+		if bot.onSince and now - bot.onSince > bot.skill.holds and now >= bot.backOutUntil then
+			bot.backOutUntil, bot.onSince = now + BACK_OUT_FOR, nil
+		end
 	elseif now - bot.movedAt > STUCK_AFTER then
 		bot.side = -bot.side
 		if not Detour.isClear(mech, root, toward, distance, target) then
@@ -302,6 +324,7 @@ function Bots.add(mech: Model, skill: BotBrain.Skill, targets: () -> { Model }, 
 		movedFrom = root.Position,
 		movedAt = os.clock(),
 		backOutUntil = 0,
+		onSince = nil,
 		detour = nil,
 		failed = nil,
 		noLootUntil = 0,

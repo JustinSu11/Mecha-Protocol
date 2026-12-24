@@ -14,6 +14,7 @@ local MechLayout = require(Shared:WaitForChild("MechLayout"))
 local PadPick = require(Shared:WaitForChild("PadPick"))
 local PartBlock = require(Shared:WaitForChild("PartBlock"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local ReadyBuilds = require(Shared:WaitForChild("ReadyBuilds"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local Draft = require(script.Parent:WaitForChild("Draft"))
 local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
@@ -318,7 +319,11 @@ function Tablet.start()
 		action.Visible = false
 		-- The Stats window belongs to the hangar, so not while the builder is behind this.
 		statsButton.Visible = item ~= nil and item.fromBoard and giveBuilder == nil
-		reportButton.Visible = item ~= nil and item.slot ~= nil and not item.fromBoard and item.owner ~= player.UserId
+		reportButton.Visible = item ~= nil
+			and item.slot ~= nil
+			and not item.fromBoard
+			and item.owner ~= player.UserId
+			and item.owner ~= ReadyBuilds.OWNER
 		reportButton.Text = REPORT
 		Ui.tint(reportButton, "Plain")
 		if not item then
@@ -390,12 +395,16 @@ function Tablet.start()
 		busy = false
 		-- Counted from here, so the server's own copy of the list is older than this and gets read again too.
 		loadedAt = os.clock()
+		local first = ...
+		local entries = if worked then answer else nil
+		-- The two archive lists start with the ready-made builds, also when the archive can't be reached.
+		if first == "browse" then
+			entries = ReadyBuilds.listed(entries)
+		end
+		fill(readItems(entries, first == "board"))
 		if not worked then
 			status.Text = if type(answer) == "string" then UiText.escape(answer) else "Something went wrong."
-			return
 		end
-		local first = ...
-		fill(readItems(answer, first == "board"))
 	end
 
 	-- Takes a row away without asking for the whole list again.

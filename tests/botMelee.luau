@@ -1,0 +1,296 @@
+--!strict
+-- Bots whose mech is made for melee close in and stay on their enemy, with the real code for the bots. Mechs are points.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local roblox = require("@lune/roblox")
+local BotBrain = require("../src/server/BotBrain")
+local Parts = require("../src/shared/Parts")
+
+local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
+local THINK = 0.1
+
+local function range(ids: { string }): (number, boolean)
+	local parts = {}
+	for index, id in ids do
+		parts[index] = Parts.list[id]
+	end
+	return BotBrain.range(parts)
+end
+-- A mech is melee while its blades and punching arms are at least as many as its other guns.
+local function isMelee(ids: { string }): boolean
+	local _, melee = range(ids)
+	return melee
+end
+assert(isMelee({ "JunkBlade" }) and isMelee({ "JunkFist", "JunkFist" }))
+assert(isMelee({ "JunkCannon", "JunkMachineGun", "JunkFist", "JunkFist" }), "Two guns and two fists is melee")
+assert(isMelee({ "JunkBlade", "JunkRamPlate", "JunkWheel" }))
+assert(not isMelee({ "JunkCannon", "JunkMachineGun", "JunkFist" }), "More guns than melee weapons isn't melee")
+assert(not isMelee({ "JunkCannon" }) and not isMelee({}) and not isMelee({ "JunkRamPlate", "JunkWheel" }))
+assert(isMelee({ "JunkBlade", "JunkRepairBeam", "JunkRepairBeam" }), "A repair beam isn't a gun that fights")
+-- It gets as close as the shortest melee weapon needs: a blade has to touch, a fist reaches 70 studs.
+assert(range({ "JunkFist" }) == 70)
+assert(range({ "JunkFist", "JunkBlade" }) <= 10, "A blade has to touch")
+-- When the last melee weapon broke off, the normal rule is back: the shortest gun.
+assert(range({ "JunkCannon", "JunkMachineGun" }) == 1200)
+-- A mech with no weapon left still drives up close.
+assert(range({ "JunkWheel" }) == 10)
+-- A melee bot goes straight ahead at any distance, instead of circling or backing off.
+for distance = 0, 1500, 50 do
+	for _, side in { -1, 1 } do
+		local ahead, aside = BotBrain.walk(distance, 70, side, true)
+		assert(ahead == 1 and aside == 0, `A melee bot didn't go straight ahead at {distance}`)
+	end
+end
+
+local clock = 0
+local think: (number) -> ()
+local driving, way, against = false, true, false
+local detours = 0
+local services: { [string]: any } = {
+	ReplicatedStorage = {
+		Shared = {
+			Aim = require("../src/shared/Aim"),
+			MechDrive = {
+				step = function(mech, to)
+					mech.direction = to
+				end,
+				tipWait = function() end,
+				forget = function() end,
+			},
+			Parts = Parts,
+			PunchReach = { find = function() end },
+			Saw = require("../src/shared/Saw"),
+			WeaponPick = require("../src/shared/WeaponPick"),
+		},
+	},
+	RunService = {
+		PreSimulation = {
+			Connect = function(_, run)
+				think = run
+			end,
+		},
+	},
+}
+local siblings: { [string]: any } = {
+	BotBrain = BotBrain,
+	Detour = {
+		needed = function()
+			return driving
+		end,
+		isClear = function()
+			return way
+		end,
+		start = function()
+			detours += 1
+			return {}
+		end,
+		step = function() end,
+	},
+	Remotes = { Fire = { show = function() end } },
+	MechHealth = {
+		hitSince = function()
+			return false
+		end,
+		condition = function()
+			return 1
+		end,
+	},
+	Scavenging = {
+		nearest = function() end,
+		held = function()
+			return 0
+		end,
+	},
+	Weapons = {
+		release = function() end,
+		isAirborne = function()
+			return false
+		end,
+		fire = function()
+			return {}
+		end,
+	},
+}
+local Bots = luau.load(fs.readFile("src/server/Bots.luau"), {
+	environment = {
+		game = {
+			GetService = function(_, service)
+				return services[service]
+			end,
+		},
+		script = { Parent = siblings },
+		require = function(module)
+			return module
+		end,
+		workspace = {
+			Raycast = function() end,
+			GetServerTimeNow = function()
+				return clock
+			end,
+			GetPartBoundsInBox = function()
+				return if against then { {} } else {}
+			end,
+		},
+		RaycastParams = {
+			new = function()
+				return {}
+			end,
+		},
+		OverlapParams = {
+			new = function()
+				return {}
+			end,
+		},
+		Enum = { RaycastFilterType = { Exclude = 1, Include = 2 } },
+		Vector3 = Vector3,
+		os = {
+			clock = function()
+				return clock
+			end,
+		},
+		Random = {
+			new = function()
+				return {
+					NextNumber = function()
+						return 0
+					end,
+					NextInteger = function(_, a)
+						return a
+					end,
+				}
+			end,
+		},
+	},
+})()
+
+local function newMech(ids: { string }, at): any
+	local attributes: { [string]: any } = {}
+	local root = {
+		Position = at,
+		CFrame = CFrame.new(at),
+		AssemblyLinearVelocity = Vector3.zero,
+		SetNetworkOwner = function() end,
+	}
+	local mech: any = { PrimaryPart = root, Destroying = { Once = function() end }, blocks = {} }
+	for index, id in ids do
+		table.insert(mech.blocks, {
+			Name = id,
+			Parent = mech,
+			Position = at,
+			IsA = function()
+				return true
+			end,
+			GetAttribute = function(_, name)
+				return if name == "Index" then index else nil
+			end,
+		})
+	end
+	mech.GetChildren = function()
+		return mech.blocks
+	end
+	mech.GetAttribute = function(_, name)
+		return attributes[name]
+	end
+	mech.SetAttribute = function(_, name, value)
+		attributes[name] = value
+	end
+	mech.GetBoundingBox = function()
+		return CFrame.new(at), Vector3.one * 100
+	end
+	return mech
+end
+
+-- A bot with these parts and its enemy, which stands `distance` studs ahead of it, toward -z. Neither moves.
+local function meet(ids: { string }, distance: number, holds: number?): any
+	local mech = newMech(ids, Vector3.zero)
+	local enemy = newMech({ "JunkFrame" }, Vector3.new(0, 0, -distance))
+	driving, way, against, detours = false, true, false, 0
+	Bots.add(mech, { miss = 0, reaction = 0.4, repairsBelow = 0, holds = holds or math.huge }, function()
+		return { mech, enemy }
+	end)
+	return mech
+end
+
+local function leave(mech: any)
+	mech.PrimaryPart = nil
+end
+
+-- Lets it think for this many seconds. Returns whether it pushed straight toward its enemy all that time.
+local function pushes(mech: any, seconds: number, hitting: boolean?): boolean
+	local always = true
+	for _ = 1, math.round(seconds / THINK) do
+		clock += THINK
+		if hitting then
+			mech:SetAttribute("EnergySpentAt", clock)
+		end
+		think(THINK)
+		always = always and (mech.direction - Vector3.new(0, 0, -1)).Magnitude < 1e-3
+	end
+	return always
+end
+
+local blades = { "JunkBlade", "JunkBlade", "JunkWheel", "JunkWheel" }
+local fists = { "JunkFist", "JunkFist", "JunkLeg", "JunkLeg" }
+local guns = { "JunkCannon", "JunkMachineGun" }
+for _, ids in { blades, fists } do
+	for _, wheels in { false, true } do
+		-- Big mechs are far apart from middle to middle when they touch, or nearer than a fist reaches.
+		for _, distance in { 40, 60, 100, 300, 900 } do
+			local mech = meet(ids, distance)
+			driving = wheels
+			assert(pushes(mech, 1), `A melee bot didn't close in from {distance} studs`)
+			leave(mech)
+		end
+	end
+end
+-- A mech with guns keeps its distance, as before.
+for _, wheels in { false, true } do
+	local mech = meet(guns, 300)
+	driving = wheels
+	assert(not pushes(mech, 1), "A gun bot walked straight into its enemy")
+	leave(mech)
+end
+-- When its blades break off, a bot keeps its distance again.
+do
+	local mech = meet({ "JunkBlade", "JunkCannon" }, 300)
+	assert(pushes(mech, 1))
+	table.remove(mech.blocks, 1)
+	assert(not pushes(mech, 1), "It still closed in after its blade broke off")
+	leave(mech)
+end
+-- Against its enemy and hitting it, it doesn't move, but that isn't being stuck.
+do
+	local mech = meet(blades, 80)
+	against = true
+	assert(pushes(mech, 20, true), "A melee bot backed off the enemy it was cutting")
+	assert(detours == 0)
+	leave(mech)
+end
+-- Blades can't miss, so a weaker bot lets go of its enemy sooner, and comes back. In someone's first matches none stays
+-- on it for longer than a moment.
+do
+	local mech = meet(blades, 80, 1)
+	against = true
+	assert(pushes(mech, 0.9, true) and not pushes(mech, 1, true), "It never let go of its enemy")
+	against = false
+	pushes(mech, 0.9)
+	assert(pushes(mech, 0.3), "It didn't come back")
+	leave(mech)
+	assert(BotBrain.HARDEST.holds > 2 * BotBrain.easySkill(1).holds and BotBrain.easySkill(1).holds < 1.5)
+end
+-- Against it for long without hitting anything, it backs out and comes again.
+do
+	local mech = meet(blades, 80)
+	against = true
+	assert(not pushes(mech, 5), "A melee bot pushed on without ever hitting")
+	leave(mech)
+end
+-- Against a wall that is in the way, it still goes around, also if it shot something just now.
+do
+	local mech = meet(blades, 300)
+	way = false
+	pushes(mech, 3, true)
+	assert(detours > 0, "A melee bot got stuck pushing a wall")
+	leave(mech)
+end
+print("ok: melee bots close in, stay on the enemy they hit, and go back to keeping their distance")
