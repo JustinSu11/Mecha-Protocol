@@ -106,9 +106,18 @@ assert(mech.frame.Position == Vector3.new(500, 55, 600), `The mech stands at {me
 local home: { any } = {}
 local fighting: { any } = {}
 local players: { [any]: any } = {}
+-- Roblox tells about a new occupant a moment after they sit down.
+local news: { () -> () } = {}
+local function hear()
+	local now = news
+	news = {}
+	for _, run in now do
+		run()
+	end
+end
 local function newSeat(): any
 	local changed: { () -> () } = {}
-	local seat: any = {}
+	local seat: any = { CFrame = CFrame.new(-1700, 10, 0), Size = Vector3.new(2, 1, 2) }
 	function seat.IsA()
 		return true
 	end
@@ -121,9 +130,7 @@ local function newSeat(): any
 	end
 	local function set(humanoid: any)
 		seat.Occupant = humanoid
-		for _, run in changed do
-			run()
-		end
+		table.move(changed, 1, #changed, #news + 1, news)
 	end
 	function seat.Sit(_, humanoid)
 		set(humanoid)
@@ -131,6 +138,11 @@ local function newSeat(): any
 	function seat.FindFirstChild()
 		return if seat.Occupant
 			then {
+				IsA = function()
+					return true
+				end,
+				C0 = CFrame.new(0, 0.25, 0),
+				C1 = CFrame.new(0, -1.377, 0),
 				Destroy = function()
 					set(nil)
 				end,
@@ -153,6 +165,12 @@ local function newPlayer(): any
 			return if name == "HumanoidRootPart" then body else nil
 		end,
 	}
+	-- A body that is held still stays where it is.
+	function character.PivotTo(_, frame)
+		if not body.Anchored then
+			body.Position = frame.Position
+		end
+	end
 	local humanoid = { Parent = character, Sit = true }
 	character.FindFirstChildOfClass = function()
 		return humanoid
@@ -182,7 +200,10 @@ local yard: any = {}
 function yard.FindFirstChild(_, name)
 	return if name == "HangarRing" then yard else folder
 end
-local loop: thread, goingHome: thread
+local loop: thread?, goingHome: thread = nil, nil :: any
+-- Those who are about to be held in their seat.
+local holding: { [any]: thread } = {}
+local clock = 0
 local Spectators = load("Spectators", {
 	Docks = {
 		-- The pilot's own device undoes the first move, and every move while it is free to.
@@ -228,13 +249,27 @@ local Spectators = load("Spectators", {
 			goingHome = coroutine.create(run)
 			assert(coroutine.resume(goingHome, ...))
 		end,
-		spawn = function(run)
-			loop = coroutine.create(run)
-			coroutine.resume(loop)
+		spawn = function(run, player, ...)
+			local made = coroutine.create(run)
+			if player then
+				holding[player] = made
+			else
+				loop = made
+			end
+			assert(coroutine.resume(made, player, ...))
+		end,
+	},
+	os = {
+		clock = function()
+			return clock
 		end,
 	},
 })
 Spectators.start(yard)
+local function tick()
+	assert(coroutine.resume(loop :: thread))
+	hear()
+end
 local walker, sitter, late = newPlayer(), newPlayer(), newPlayer()
 table.insert(fighting, {
 	Name = "30",
@@ -247,14 +282,32 @@ table.insert(fighting, {
 	end,
 })
 seats[1]:Sit(walker.humanoid)
+hear()
 Spectators.sit(sitter)
+-- On 2026-12-24, E pressed together with WATCH still got them into their mech.
+assert(sitter:GetAttribute("Watching") ~= nil, "Right after they sit down, the game doesn't know that they watch")
+hear()
 Spectators.sit(late)
 assert(seats[2].Occupant == sitter.humanoid and sitter:GetAttribute("Watching") == "30", "The free seat stayed empty")
 assert(late:GetAttribute("Watching") == nil, "There was no seat left")
-assert(coroutine.resume(loop))
+-- On 2026-12-24 they watched from their rig, 2,600 studs from the seat, and E got them into their mech.
+local apart = (sitter.body.Position - seats[2].CFrame.Position).Magnitude
+assert(apart < 5, `Their pilot isn't in the seat, but {apart} studs away from it`)
+-- They sat 0.6 studs too high, and someone who walked there hung in the air 5 studs in front of the seat, because they
+-- were held still before Roblox had moved them all the way into it.
+assert(not sitter.body.Anchored, "They are held still before they are in the seat")
+sitter.body.Position = seats[2].CFrame.Position + Vector3.new(0, 1.627, 0)
+assert(coroutine.resume(holding[sitter]))
+assert(sitter.body.Anchored, "They aren't held in the seat")
+assert(coroutine.resume(holding[walker]))
+assert(not walker.body.Anchored, "They are held still on their way to the seat")
+clock = 1.1
+assert(coroutine.resume(holding[walker]))
+assert(walker.body.Anchored, "Someone who never got all the way into the seat isn't held")
+tick()
 assert(#home == 0, "The fight still goes on")
 table.clear(fighting)
-assert(coroutine.resume(loop))
+tick()
 assert(
 	#home == 1 and home[1] == sitter and sitter:GetAttribute("Watching") == nil,
 	"They have to go back to their dock"
