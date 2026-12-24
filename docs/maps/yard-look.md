@@ -25,7 +25,7 @@ In the picture the screens show a painted fight and sample text. In the game the
 6. **The stage is the middle.** It has eight sides and four screens of 520 by 292 studs, which look at bays 1, 9, 17 and 25. Below each one is a strip for text of 460 by 34 studs, named `StageStrip`.
 7. **Real mechs are the targets.** The game builds them in the painted rings beside the round targets.
 8. **Shadows only out in the yard.** The sun has to shine over the gates into the bays, so nothing on them throws a shadow.
-9. **Every mech in the yard gets a turn on the screens.** Each stays for 12 seconds and turns around once, with its pilot's name, level, title and bay beside it. Docked mechs get turns only while nobody is out. The frame is [mechs.jpg](../screens/yard/mechs.jpg). Justin saw it with live scores for the time of a fight and hasn't answered yet, and the scores and the strips aren't built.
+9. **Every mech in the yard gets a turn on the screens.** Each stays for 12 seconds and turns around once, with its pilot's name, level, title and bay beside it. Docked mechs get turns only while nobody is out. The frame is [mechs.jpg](../screens/yard/mechs.jpg). The strips say when the next match starts and how many pilots are in ([strip.jpg](../screens/yard/strip.jpg)). Justin saw the screens with live scores for the time of a fight and hasn't answered yet. The scores aren't built.
 
 ## Files
 

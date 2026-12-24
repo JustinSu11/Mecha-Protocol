@@ -4,8 +4,9 @@ local BuildRules = require("./BuildRules")
 
 local YardShow = {}
 
--- The remote that tells the players in the hangar what to show, and the tag of the four screens.
-YardShow.REMOTE, YardShow.SCREEN = "YardShow", "StageScreen"
+-- The remote that tells the players in the hangar what to show, and the tags of the four screens and of the strip for text
+-- below each one.
+YardShow.REMOTE, YardShow.SCREEN, YardShow.STRIP = "YardShow", "StageScreen", "StageStrip"
 -- How long each mech stays, in seconds.
 YardShow.SECONDS = 12
 
@@ -34,6 +35,19 @@ function YardShow.next(ids: { number }, last: number?): (number?, number)
 		end
 	end
 	return order[1], 1
+end
+
+-- What the strips say about the next match, from left to right: one text if nobody waits for it, and three otherwise.
+-- `timeLeft` is in seconds, and nothing while another match still runs.
+function YardShow.strip(queued: number, timeLeft: number?): { string }
+	if queued == 0 then
+		return { "PRESS FIGHT TO PLAY" }
+	end
+	local starts = if not timeLeft
+		then "SOON"
+		elseif timeLeft <= 0 then "NOW"
+		else string.format("%d:%02d", timeLeft // 60, timeLeft % 60)
+	return { "NEXT FIGHT", starts, if queued == 1 then "1 PILOT IN" else `{queued} PILOTS IN` }
 end
 
 return YardShow

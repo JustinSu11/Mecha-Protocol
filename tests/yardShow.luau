@@ -20,6 +20,16 @@ assert(YardShow.next({ 30, -1 }, 30) == -1)
 assert(YardShow.next({ 5 }, 5) == 5, "Alone, they stay")
 assert(YardShow.next({}, 5) == nil)
 
+-- The strips below the screens, as on docs/screens/yard/strip.jpg.
+local function says(queued: number, timeLeft: number?): string
+	return table.concat(YardShow.strip(queued, timeLeft), " | ")
+end
+assert(says(9, 42) == "NEXT FIGHT | 0:42 | 9 PILOTS IN")
+assert(says(1, 65) == "NEXT FIGHT | 1:05 | 1 PILOT IN")
+assert(says(3, 0) == "NEXT FIGHT | NOW | 3 PILOTS IN")
+assert(says(3, nil) == "NEXT FIGHT | SOON | 3 PILOTS IN", "The clock of a running match isn't the one of the next")
+assert(says(0, 42) == "PRESS FIGHT TO PLAY")
+
 type Fake = { UserId: number, DisplayName: string, where: string, broken: boolean?, look: string? }
 local players: { Fake } = {}
 local told: { [number]: { any } } = {}
