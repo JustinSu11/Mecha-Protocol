@@ -1,0 +1,191 @@
+Fourth look, 24 December 2026, tmp/vfx-fps 49652faf, local copy, one player. Others may have used the PC, so the FPS here say nothing.
+Stills: a first shot, b Load 4, c Bolts, d Railgun, e EMP (times are about right), f gun walls and phone version.
+The numbers of the speed test are at the end. Its camera was 853 to 3605 studs from the mechs, and effects only show up to 1500 studs,
+so most of what the effects cost to draw is missing in them.
+
+PRINTS OF THE FOURTH LOOK (warnings too)
+VFX READY Cannon: real ages 0.025 0.022 0.059 0.066 0.104 0.164 0.245 0.456 0.764 1.199
+[MessageWarning] [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. Resetting from Enum.CameraType.Scriptable back to Enum.CameraType.Custom
+VFX STATS 15 FPS, slowest picture 711 ms, 153 attachments on Terrain, 0 of them shots
+VFX STATS 36 FPS, slowest picture 211 ms, 165 attachments on Terrain, 0 of them shots
+VFX READY Load 4: 20 mechs with 4 guns each, 2 minutes
+VFX STATS 54 FPS, slowest picture 111 ms, 124 attachments on Terrain, 0 of them shots
+VFX STATS 46 FPS, slowest picture 92 ms, 126 attachments on Terrain, 0 of them shots
+VFX LOAD round 1, old effects: 22.19 ms a picture (45.1 FPS), slowest 1% 71.5 ms, 0.50 ms of it to start effects
+VFX STATS 35 FPS, slowest picture 170 ms, 89 attachments on Terrain, 0 of them shots
+VFX LOAD round 1, none effects: 26.76 ms a picture (37.4 FPS), slowest 1% 90.7 ms, 0.00 ms of it to start effects
+VFX STATS 38 FPS, slowest picture 94 ms, 1221 attachments on Terrain, 236 of them shots
+VFX LOAD round 1, new effects: 32.07 ms a picture (31.2 FPS), slowest 1% 91.4 ms, 0.50 ms of it to start effects
+VFX STATS 30 FPS, slowest picture 156 ms, 1311 attachments on Terrain, 248 of them shots
+VFX STATS 49 FPS, slowest picture 93 ms, 930 attachments on Terrain, 0 of them shots
+VFX LOAD round 2, none effects: 18.93 ms a picture (52.8 FPS), slowest 1% 42.0 ms, 0.00 ms of it to start effects
+VFX STATS 59 FPS, slowest picture 32 ms, 1229 attachments on Terrain, 260 of them shots
+VFX LOAD round 2, new effects: 17.17 ms a picture (58.2 FPS), slowest 1% 31.8 ms, 0.25 ms of it to start effects
+VFX STATS 58 FPS, slowest picture 54 ms, 1248 attachments on Terrain, 240 of them shots
+VFX READY Bolts: they fly 330 studs again and again
+VFX STATS 38 FPS, slowest picture 140 ms, 1066 attachments on Terrain, 76 of them shots
+VFX LOAD round 2, old effects: 19.63 ms a picture (51.0 FPS), slowest 1% 67.1 ms, 0.45 ms of it to start effects
+VFX READY Railgun: real ages 0.002 0.001 0.004 0.099 0.124 0.161 0.273 0.462 0.814 1.205
+VFX STATS 26 FPS, slowest picture 185 ms, 182 attachments on Terrain, 72 of them shots
+VFX READY Emp: one every 8 seconds, 8 times slower than in the game
+VFX STATS 30 FPS, slowest picture 488 ms, 93 attachments on Terrain, 0 of them shots
+VFX STATS 40 FPS, slowest picture 244 ms, 97 attachments on Terrain, 0 of them shots
+VFX STATS 46 FPS, slowest picture 59 ms, 101 attachments on Terrain, 0 of them shots
+VFX READY Emp: one every 8 seconds, 8 times slower than in the game
+VFX STATS 38 FPS, slowest picture 365 ms, 101 attachments on Terrain, 0 of them shots
+VFX STATS 25 FPS, slowest picture 554 ms, 101 attachments on Terrain, 0 of them shots
+VFX STATS 35 FPS, slowest picture 80 ms, 101 attachments on Terrain, 0 of them shots
+VFX READY Volley 36: 36 guns on each side
+VFX STATS 43 FPS, slowest picture 85 ms, 2150 attachments on Terrain, 240 of them shots
+VFX VOLLEY 238.4 shots a second
+VFX READY Launcher: real ages 0.001 0.002 0.078 0.151 0.115 0.304 0.254 0.826 0.826 1.799
+VFX VOLLEY 98.4 shots a second
+VFX STATS 33 FPS, slowest picture 282 ms, 2096 attachments on Terrain, 240 of them shots
+
+COUNTS, LOAD 4, WAY OF DEV, about 8 s in
+VFX READY Load 4: 20 mechs with 4 guns each, 2 minutes
+mechs 20, nearest 853 farthest 3605 studs, within 500: 0, within 1500: 6 | Burst 34 (<=500: 0, <=1500: 31, farther: 3, on screen 0) | emitters 21, Enabled false 21 | Shot beams 0, enabled 0
+
+COUNTS, LOAD 4, NEW WAY, about 34 s in, three times
+mechs 20, nearest 853 farthest 3604 studs, within 500: 0, within 1500: 7 | Burst 902 (<=500: 0, <=1500: 112, farther: 790, on screen 790) | emitters 881, Enabled false 881 | Shot beams 236, enabled 40
+mechs 20, nearest 853 farthest 3604 studs, within 500: 0, within 1500: 7 | Burst 906 (<=500: 0, <=1500: 114, farther: 792, on screen 792) | emitters 884, Enabled false 884 | Shot beams 236, enabled 28
+mechs 20, nearest 853 farthest 3603 studs, within 500: 0, within 1500: 7 | Burst 906 (<=500: 0, <=1500: 114, farther: 792, on screen 792) | emitters 884, Enabled false 884 | Shot beams 236, enabled 60
+
+
+SPEED TEST
+Speed test, 24 December 2026, tmp/vfx-fps 49652faf against dev c5077c01, local copy, one player.
+RTX 4070 Ti SUPER, quality level 21 (saved setting 10), game view 2582 x 1124, free memory 12.2 GB before.
+Only 19 to 21 mechs were loaded for the player and shot, not 32. The game stayed at its limit of 60 FPS.
+My window was in front at the start of run A, but not at its end. It was in front at both ends of run B.
+In run C the sampler was the one from the coordinator, with a check that each statistic can be read.
+Averages are in the report. No still of a run yet, so nobody has looked at whether the new effects are drawn in it.
+
+RUN A: Load 2, Load 4, Load 2 phone, about 08:48 to 08:55 UTC (another window may have run a script until about 08:51)
+3 done, mechs 20, quality Enum.QualityLevel.Level21, view 2582, 1124
+[MessageWarning] ContentId: rbxassetid://131402405520618 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+[MessageWarning] ContentId: rbxassetid://93628933324185 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+[MessageWarning] ContentId: rbxassetid://139075292832531 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+[MessageWarning] ContentId: rbxassetid://98062665205018 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+[MessageWarning] ContentId: rbxassetid://119946395987867 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+[MessageWarning] ContentId: rbxassetid://124147885145102 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+[MessageWarning] ContentId: rbxassetid://115134932731396 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+[MessageWarning] ContentId: rbxassetid://76566575554849 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+[MessageWarning] ContentId: rbxassetid://79215389122954 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+[MessageWarning] ContentId: rbxassetid://106170659087943 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+[MessageWarning] ContentId: rbxassetid://118525144999552 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+[MessageWarning] ContentId: rbxassetid://100486839126555 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+[MessageWarning] ContentId: rbxassetid://75355545018276 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+[MessageWarning] ContentId: rbxassetid://88757158912102 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+[MessageWarning] ContentId: rbxassetid://79668707617903 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+[MessageWarning] ContentId: rbxassetid://81263855969006 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+VFX STATS 27 FPS, slowest picture 322 ms, 90 attachments on Terrain, 0 of them shots
+VFX STATS 52 FPS, slowest picture 142 ms, 95 attachments on Terrain, 0 of them shots
+VFX STATS 60 FPS, slowest picture 27 ms, 95 attachments on Terrain, 0 of them shots
+VFX READY Load 2: 21 mechs with 2 guns each, 2 minutes
+VFX STATS 60 FPS, slowest picture 47 ms, 121 attachments on Terrain, 0 of them shots
+VFX LOAD round 1, old effects: 16.67 ms a picture (60.0 FPS), slowest 1% 20.6 ms, 0.17 ms of it to start effects
+VFX STATS 60 FPS, slowest picture 22 ms, 95 attachments on Terrain, 0 of them shots
+[MessageWarning] [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. Resetting from Enum.CameraType.Scriptable back to Enum.CameraType.Custom
+VFX STATS 60 FPS, slowest picture 26 ms, 95 attachments on Terrain, 0 of them shots
+VFX LOAD round 1, none effects: 16.67 ms a picture (60.0 FPS), slowest 1% 19.6 ms, 0.00 ms of it to start effects
+VFX STATS 60 FPS, slowest picture 21 ms, 726 attachments on Terrain, 140 of them shots
+VFX LOAD round 1, new effects: 16.67 ms a picture (60.0 FPS), slowest 1% 19.8 ms, 0.11 ms of it to start effects
+VFX STATS 60 FPS, slowest picture 20 ms, 801 attachments on Terrain, 140 of them shots
+VFX LOAD round 2, none effects: 16.67 ms a picture (60.0 FPS), slowest 1% 19.3 ms, 0.00 ms of it to start effects
+VFX STATS 60 FPS, slowest picture 32 ms, 742 attachments on Terrain, 100 of them shots
+VFX STATS 60 FPS, slowest picture 44 ms, 699 attachments on Terrain, 128 of them shots
+VFX LOAD round 2, new effects: 16.74 ms a picture (59.8 FPS), slowest 1% 23.0 ms, 0.12 ms of it to start effects
+VFX STATS 60 FPS, slowest picture 23 ms, 753 attachments on Terrain, 116 of them shots
+VFX LOAD round 2, old effects: 16.66 ms a picture (60.0 FPS), slowest 1% 21.1 ms, 0.18 ms of it to start effects
+VFX STATS 60 FPS, slowest picture 25 ms, 661 attachments on Terrain, 120 of them shots
+VFX STATS 60 FPS, slowest picture 21 ms, 741 attachments on Terrain, 140 of them shots
+VFX LOAD round 3, new effects: 16.67 ms a picture (60.0 FPS), slowest 1% 19.7 ms, 0.12 ms of it to start effects
+VFX STATS 60 FPS, slowest picture 22 ms, 758 attachments on Terrain, 124 of them shots
+VFX LOAD round 3, old effects: 16.69 ms a picture (59.9 FPS), slowest 1% 20.4 ms, 0.18 ms of it to start effects
+VFX STATS 60 FPS, slowest picture 26 ms, 313 attachments on Terrain, 0 of them shots
+VFX LOAD round 3, none effects: 16.71 ms a picture (59.8 FPS), slowest 1% 20.1 ms, 0.00 ms of it to start effects
+VFX LOAD done
+VFX READY Load 4: 21 mechs with 4 guns each, 2 minutes
+VFX STATS 59 FPS, slowest picture 72 ms, 102 attachments on Terrain, 0 of them shots
+VFX STATS 60 FPS, slowest picture 25 ms, 131 attachments on Terrain, 0 of them shots
+VFX LOAD round 1, old effects: 16.66 ms a picture (60.0 FPS), slowest 1% 21.4 ms, 0.32 ms of it to start effects
+VFX STATS 60 FPS, slowest picture 23 ms, 95 attachments on Terrain, 0 of them shots
+VFX LOAD round 1, none effects: 16.66 ms a picture (60.0 FPS), slowest 1% 19.4 ms, 0.00 ms of it to start effects
+VFX STATS 60 FPS, slowest picture 30 ms, 1025 attachments on Terrain, 212 of them shots
+VFX STATS 60 FPS, slowest picture 23 ms, 1150 attachments on Terrain, 204 of them shots
+VFX LOAD round 1, new effects: 16.66 ms a picture (60.0 FPS), slowest 1% 20.4 ms, 0.18 ms of it to start effects
+VFX STATS 60 FPS, slowest picture 27 ms, 1071 attachments on Terrain, 196 of them shots
+VFX LOAD round 2, none effects: 16.69 ms a picture (59.9 FPS), slowest 1% 20.4 ms, 0.00 ms of it to start effects
+VFX STATS 60 FPS, slowest picture 23 ms, 982 attachments on Terrain, 224 of them shots
+VFX LOAD round 2, new effects: 16.67 ms a picture (60.0 FPS), slowest 1% 19.9 ms, 0.19 ms of it to start effects
+VFX STATS 60 FPS, slowest picture 21 ms, 1244 attachments on Terrain, 240 of them shots
+VFX STATS 60 FPS, slowest picture 22 ms, 1188 attachments on Terrain, 160 of them shots
+VFX LOAD round 2, old effects: 16.67 ms a picture (60.0 FPS), slowest 1% 21.1 ms, 0.29 ms of it to start effects
+VFX STATS 60 FPS, slowest picture 23 ms, 1192 attachments on Terrain, 208 of them shots
+VFX LOAD round 3, new effects: 16.69 ms a picture (59.9 FPS), slowest 1% 20.5 ms, 0.18 ms of it to start effects
+VFX STATS 60 FPS, slowest picture 55 ms, 1293 attachments on Terrain, 212 of them shots
+VFX STATS 60 FPS, slowest picture 23 ms, 504 attachments on Terrain, 0 of them shots
+VFX LOAD round 3, old effects: 16.67 ms a picture (60.0 FPS), slowest 1% 21.7 ms, 0.29 ms of it to start effects
+VFX STATS 60 FPS, slowest picture 22 ms, 95 attachments on Terrain, 0 of them shots
+VFX LOAD round 3, none effects: 16.67 ms a picture (60.0 FPS), slowest 1% 20.1 ms, 0.00 ms of it to start effects
+VFX LOAD done
+VFX READY Load 2: 20 mechs with 2 guns each, 2 minutes
+VFX STATS 60 FPS, slowest picture 40 ms, 123 attachments on Terrain, 0 of them shots
+VFX STATS 60 FPS, slowest picture 22 ms, 121 attachments on Terrain, 0 of them shots
+VFX LOAD round 1, old effects: 16.67 ms a picture (60.0 FPS), slowest 1% 20.3 ms, 0.18 ms of it to start effects
+VFX STATS 60 FPS, slowest picture 21 ms, 95 attachments on Terrain, 0 of them shots
+VFX LOAD round 1, none effects: 16.67 ms a picture (60.0 FPS), slowest 1% 20.2 ms, 0.00 ms of it to start effects
+VFX STATS 60 FPS, slowest picture 22 ms, 662 attachments on Terrain, 136 of them shots
+VFX LOAD round 1, new effects: 16.67 ms a picture (60.0 FPS), slowest 1% 19.9 ms, 0.10 ms of it to start effects
+VFX STATS 60 FPS, slowest picture 21 ms, 768 attachments on Terrain, 156 of them shots
+VFX STATS 60 FPS, slowest picture 25 ms, 563 attachments on Terrain, 0 of them shots
+VFX LOAD round 2, none effects: 16.67 ms a picture (60.0 FPS), slowest 1% 19.6 ms, 0.00 ms of it to start effects
+VFX STATS 60 FPS, slowest picture 21 ms, 691 attachments on Terrain, 156 of them shots
+VFX LOAD round 2, new effects: 16.67 ms a picture (60.0 FPS), slowest 1% 19.7 ms, 0.10 ms of it to start effects
+VFX STATS 60 FPS, slowest picture 23 ms, 766 attachments on Terrain, 148 of them shots
+VFX STATS 60 FPS, slowest picture 23 ms, 595 attachments on Terrain, 0 of them shots
+VFX LOAD round 2, old effects: 16.67 ms a picture (60.0 FPS), slowest 1% 20.7 ms, 0.18 ms of it to start effects
+VFX STATS 60 FPS, slowest picture 22 ms, 738 attachments on Terrain, 148 of them shots
+VFX LOAD round 3, new effects: 16.67 ms a picture (60.0 FPS), slowest 1% 19.9 ms, 0.09 ms of it to start effects
+VFX STATS 60 FPS, slowest picture 22 ms, 745 attachments on Terrain, 136 of them shots
+VFX LOAD round 3, old effects: 16.66 ms a picture (60.0 FPS), slowest 1% 20.6 ms, 0.18 ms of it to start effects
+VFX STATS 60 FPS, slowest picture 22 ms, 301 attachments on Terrain, 0 of them shots
+VFX STATS 60 FPS, slowest picture 20 ms, 95 attachments on Terrain, 0 of them shots
+VFX LOAD round 3, none effects: 16.67 ms a picture (60.0 FPS), slowest 1% 19.5 ms, 0.00 ms of it to start effects
+VFX LOAD done
+
+RUN B: Load 2 again
+08:55:58 to 08:58:04 UTC
+VFX READY Load 2: 19 mechs with 2 guns each, 2 minutes
+VFX LOAD round 1, old effects: 16.67 ms a picture (60.0 FPS), slowest 1% 19.9 ms, 0.16 ms of it to start effects
+VFX LOAD round 1, none effects: 16.66 ms a picture (60.0 FPS), slowest 1% 19.7 ms, 0.00 ms of it to start effects
+VFX LOAD round 1, new effects: 16.67 ms a picture (60.0 FPS), slowest 1% 19.6 ms, 0.11 ms of it to start effects
+VFX LOAD round 2, none effects: 16.66 ms a picture (60.0 FPS), slowest 1% 19.8 ms, 0.00 ms of it to start effects
+VFX LOAD round 2, new effects: 16.67 ms a picture (60.0 FPS), slowest 1% 19.9 ms, 0.10 ms of it to start effects
+VFX LOAD round 2, old effects: 16.67 ms a picture (60.0 FPS), slowest 1% 20.7 ms, 0.16 ms of it to start effects
+VFX LOAD round 3, new effects: 16.67 ms a picture (60.0 FPS), slowest 1% 19.3 ms, 0.09 ms of it to start effects
+VFX LOAD round 3, old effects: 16.67 ms a picture (60.0 FPS), slowest 1% 20.2 ms, 0.14 ms of it to start effects
+VFX LOAD round 3, none effects: 16.67 ms a picture (60.0 FPS), slowest 1% 19.4 ms, 0.00 ms of it to start effects
+VFX LOAD done
+
+RUN C: Load 4 with engine statistics (times in seconds)
+08:58:49 to 09:00:56 UTC, finished true, unreadable: 
+VFX READY Load 4: 19 mechs with 4 guns each, 2 minutes
+VFX LOAD round 1, old effects: 16.67 ms a picture (60.0 FPS), slowest 1% 20.5 ms, 0.27 ms of it to start effects
+VFX COST round 1, old effects RenderCPUFrameTime 0.00937, RenderGPUFrameTime 0.00481, FrameTime 0.01667, SceneDrawcallCount 518.57989, SceneTriangleCount 1062239.44628 samples 726
+VFX LOAD round 1, none effects: 16.67 ms a picture (60.0 FPS), slowest 1% 19.3 ms, 0.00 ms of it to start effects
+VFX COST round 1, none effects RenderCPUFrameTime 0.00859, RenderGPUFrameTime 0.00287, FrameTime 0.01667, SceneDrawcallCount 509.98752, SceneTriangleCount 1053630.51179 samples 721
+VFX LOAD round 1, new effects: 16.67 ms a picture (60.0 FPS), slowest 1% 19.7 ms, 0.17 ms of it to start effects
+VFX COST round 1, new effects RenderCPUFrameTime 0.00916, RenderGPUFrameTime 0.00292, FrameTime 0.01667, SceneDrawcallCount 515.32548, SceneTriangleCount 1061726.79086 samples 722
+VFX LOAD round 2, none effects: 16.66 ms a picture (60.0 FPS), slowest 1% 19.8 ms, 0.00 ms of it to start effects
+VFX COST round 2, none effects RenderCPUFrameTime 0.00862, RenderGPUFrameTime 0.00295, FrameTime 0.01667, SceneDrawcallCount 519.79224, SceneTriangleCount 1061539.52355 samples 722
+VFX LOAD round 2, new effects: 16.67 ms a picture (60.0 FPS), slowest 1% 19.4 ms, 0.17 ms of it to start effects
+VFX COST round 2, new effects RenderCPUFrameTime 0.00919, RenderGPUFrameTime 0.00289, FrameTime 0.01666, SceneDrawcallCount 510.68006, SceneTriangleCount 1061829.77008 samples 722
+VFX LOAD round 2, old effects: 16.67 ms a picture (60.0 FPS), slowest 1% 21.4 ms, 0.24 ms of it to start effects
+VFX COST round 2, old effects RenderCPUFrameTime 0.00919, RenderGPUFrameTime 0.00429, FrameTime 0.01667, SceneDrawcallCount 521.99584, SceneTriangleCount 1061638.50277 samples 722
+VFX LOAD round 3, new effects: 16.67 ms a picture (60.0 FPS), slowest 1% 19.7 ms, 0.17 ms of it to start effects
+VFX COST round 3, new effects RenderCPUFrameTime 0.00911, RenderGPUFrameTime 0.00299, FrameTime 0.01666, SceneDrawcallCount 520.61911, SceneTriangleCount 1061773.47368 samples 722
+VFX LOAD round 3, old effects: 16.67 ms a picture (60.0 FPS), slowest 1% 21.0 ms, 0.23 ms of it to start effects
+VFX COST round 3, old effects RenderCPUFrameTime 0.00916, RenderGPUFrameTime 0.00423, FrameTime 0.01666, SceneDrawcallCount 511.84488, SceneTriangleCount 1061892.84626 samples 722
+VFX LOAD round 3, none effects: 16.66 ms a picture (60.0 FPS), slowest 1% 19.2 ms, 0.00 ms of it to start effects
+VFX COST round 3, none effects RenderCPUFrameTime 0.00851, RenderGPUFrameTime 0.00297, FrameTime 0.01667, SceneDrawcallCount 520.46953, SceneTriangleCount 1061782.84765 samples 722
