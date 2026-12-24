@@ -52,6 +52,50 @@ function WeaponPick.all(mech: Instance, ids: { string }?): { string }
 	return string.split(written, " ")
 end
 
+-- Whether a kind is a gun that hurts. A repair beam harms nothing, so it isn't one.
+local function isGun(kind: string): boolean
+	local part = Parts.list[`Junk{kind}`]
+	local gun = part and part.gun
+	return gun ~= nil and not gun.mend
+end
+
+-- The kind of every gun among `ids`, one entry for each gun.
+function WeaponPick.guns(ids: { string }): { string }
+	local guns: { string } = {}
+	for _, id in ids do
+		local kind = WeaponPick.kindOf(id)
+		if kind and isGun(kind) then
+			table.insert(guns, kind)
+		end
+	end
+	return guns
+end
+
+-- The guns that were there `before` and are gone `now`, both as `guns` gives them.
+function WeaponPick.lost(before: { string }, now: { string }): { string }
+	local left = table.clone(now)
+	local lost: { string } = {}
+	for _, kind in before do
+		local at = table.find(left, kind)
+		if at then
+			table.remove(left, at)
+		else
+			table.insert(lost, kind)
+		end
+	end
+	return lost
+end
+
+-- Whether any of these kinds, as `all` gives them, is a gun.
+function WeaponPick.hasGun(kinds: { string }): boolean
+	for _, kind in kinds do
+		if isGun(kind) then
+			return true
+		end
+	end
+	return false
+end
+
 -- The kinds the mech still has a gun of, in the order of the whole build.
 function WeaponPick.carried(mech: Instance, ids: { string }?): { string }
 	local parts = ids or WeaponPick.ids(mech)
