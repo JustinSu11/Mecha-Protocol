@@ -588,6 +588,6 @@ local paint = { done = 2, name = "Paint your mech", how = "Paint it in the build
 local title, detail = tip("Break", paint)
 assert(title == "Paint your mech" and detail == "Paint it in the builder and save for 300 Scrap", detail)
 title, detail = tip("Break", nil)
-assert(title == "Reach level 3" and detail == "You get Rustbox", detail)
+assert(title == "Reach level 3" and detail == "You get a Rustbox", detail)
 assert(tip("Fight", paint) == nil, "The tip covers the view of a match")
 print("ok: HUD text for every phase")
