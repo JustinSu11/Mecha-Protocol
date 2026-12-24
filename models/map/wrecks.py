@@ -2374,13 +2374,21 @@ def sides(places, part):
 
 
 def halves(places, part):
-    """Cuts some triangles in two across their longest side, if they are too many or too long for one mesh."""
+    """Cuts some triangles across their longest side, if they are too long or too many for one mesh."""
     long_ = sides(places, part)
     if len(part) <= MOST and max(long_) <= LONGEST:
         return [part]
     k = long_.index(max(long_))
-    ordered = sorted(part, key=lambda three: sum(places[i][k] for i in three))
-    return [ordered[: len(part) // 2], ordered[len(part) // 2 :]]
+    middle = lambda three: sum(places[i][k] for i in three) / 3
+    if long_[k] <= LONGEST:
+        ordered = sorted(part, key=middle)
+        return [ordered[: len(part) // 2], ordered[len(part) // 2 :]]
+    # Slabs of the same length, so a long thing gets as few meshes as it can.
+    low, count = min(places[i][k] for three in part for i in three), math.ceil(long_[k] / LONGEST)
+    slabs = [[] for _ in range(count)]
+    for three in part:
+        slabs[min(count - 1, int((middle(three) - low) / long_[k] * count))].append(three)
+    return [slab for slab in slabs if slab]
 
 
 def frame(matrix):
