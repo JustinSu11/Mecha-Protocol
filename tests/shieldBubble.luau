@@ -7,6 +7,7 @@ local function signal(): any
 	local new: any = { runs = {} }
 	function new.Connect(_, run)
 		table.insert(new.runs, run)
+		return { Disconnect = function() end }
 	end
 	function new.fire(...)
 		for _, run in new.runs do
@@ -61,6 +62,7 @@ local Instances = {
 local modules: { [string]: any } = {
 	Barrel = {},
 	Bubble = require("../src/shared/Bubble"),
+	EachChild = require("../src/client/EachChild"),
 	Parts = {},
 	Round = { keep = function() end },
 }
@@ -79,6 +81,7 @@ local services: { [string]: any } = {
 }
 local mechs = {
 	ChildAdded = signal(),
+	ChildRemoved = signal(),
 	GetChildren = function()
 		return { mech }
 	end,

@@ -10,6 +10,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Detail = require(Shared:WaitForChild("Detail"))
 local Drawing = require(Shared:WaitForChild("Drawing"))
 local BlueprintShow = require(script.Parent:WaitForChild("BlueprintShow"))
+local EachChild = require(script.Parent:WaitForChild("EachChild"))
 local Bursts = require(script.Parent:WaitForChild("Bursts"))
 local MechLooks = require(script.Parent:WaitForChild("MechLooks"))
 
@@ -252,17 +253,17 @@ end
 
 function LookShows.start()
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
-	local function watch(mech: Instance)
-		if mech:IsA("Model") then
-			mech:GetAttributeChangedSignal("RisesTo"):Connect(function()
-				arrive(mech)
-			end)
+	EachChild.watch(mechs, function(mech)
+		if not mech:IsA("Model") then
+			return function() end
 		end
-	end
-	mechs.ChildAdded:Connect(watch)
-	for _, mech in mechs:GetChildren() do
-		watch(mech)
-	end
+		local lifted = mech:GetAttributeChangedSignal("RisesTo"):Connect(function()
+			arrive(mech)
+		end)
+		return function()
+			lifted:Disconnect()
+		end
+	end)
 end
 
 return LookShows

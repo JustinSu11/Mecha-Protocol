@@ -1,5 +1,7 @@
 -- The lift of a mech dock takes a pilot up to the head of any mech, small or big, and never touches one. Justin asked for a
 -- lift like MechWarrior 5's in place of the walkways on 2026-12-24. The numbers are on docs/maps/giant-bay.md.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local DockPlan = require("../src/shared/DockPlan")
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
@@ -137,4 +139,82 @@ do
 	end
 end
 assert(not DockPlan.isInTheWay(piece(255, 0, 215, 395, 126, 285)), "A mech walks through the shelves beside its dock")
+-- The hangar's elevator stands beside the way out of Dock 01. A mech there stepped up it from ledge to ledge and jumped
+-- 31 studs, onto its roof. So the server lets mechs through all of it, like a dock. Pilots still stand on it.
+local function solid(name: string): any
+	return {
+		Name = name,
+		CollisionGroup = "Default",
+		IsA = function(_, class: string)
+			return class == "BasePart"
+		end,
+	}
+end
+local elevatorParts = { solid("LeftDoor"), solid("Hoist") }
+-- The plinths of the walls in the bay for mechs of 33 cubes, which would trip a mech that drives along a wall.
+local plinth, wall = solid("WallFoot"), solid("Wall")
+local function holds(children: { [string]: any }, all: { any }?): any
+	return {
+		FindFirstChild = function(_, name: string)
+			return children[name]
+		end,
+		GetChildren = function()
+			return {}
+		end,
+		GetDescendants = function()
+			return all or {}
+		end,
+	}
+end
+local yard = holds({
+	HangarRing = holds({ Docks = holds({}) }, { plinth, wall }),
+	Elevator = holds({}, elevatorParts),
+})
+local event = { Connect = function() end }
+local modules: { [string]: any } = {
+	DockPlan = DockPlan,
+	MechAssembly = { DOCKS = "Docks" },
+}
+local reach = setmetatable({}, {
+	__index = function(_, name: string)
+		return name
+	end,
+})
+local Docks = luau.load(fs.readFile("src/server/Docks.luau"), {
+	environment = {
+		game = {
+			GetService = function(_, name: string): any
+				if name == "ReplicatedStorage" then
+					return { Shared = reach }
+				end
+				return {
+					PlayerAdded = event,
+					PlayerRemoving = event,
+					GetPlayers = function()
+						return {}
+					end,
+				}
+			end,
+		},
+		script = { Parent = reach },
+		require = function(name: string): any
+			return modules[name] or {}
+		end,
+		Instance = {
+			new = function()
+				return {}
+			end,
+		},
+		workspace = {},
+		CFrame = CFrame,
+		Vector3 = Vector3,
+	},
+})()
+Docks.start(yard)
+for _, part in elevatorParts do
+	assert(part.CollisionGroup == "Docks", `A mech can still climb the elevator's {part.Name}`)
+end
+assert(plinth.CollisionGroup == "Docks", "A mech gets stuck on the plinth of a wall")
+assert(wall.CollisionGroup == "Default", "A mech drives through the hangar's walls")
+
 print("ok: the lift takes a pilot to the head of any mech, and no mech gets stuck in a dock")
