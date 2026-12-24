@@ -2130,6 +2130,7 @@ Roblox allows paid loot boxes if the odds are shown before purchase and the box 
 
 - Call `PolicyService:GetPolicyInfoForPlayerAsync()` for each player. If `ArePaidRandomItemsRestricted` is true, that player must not be able to buy a crate with Robux or Scrap.
 - Plan for those players: sell the same items by direct purchase instead. Roblox lists this as an allowed alternative.
+- While the check fails, nobody knows yet, and the game keeps asking, less and less often. Until Roblox answers, that player can't buy a crate or open a paid one. Nothing is turned into parts: paid and gifted crates wait and arrive as crates, and crates they own still show, marked as being checked. Claude's choice.
 - If `IsPaidItemTradingAllowed` is false, that player cannot trade paid items. Trading is out of scope for now.
 
 Roblox's page does not name the restricted countries, so the per-player check is the only reliable test. Roblox revised this policy in 2026 after South Korea's odds-disclosure law and applied it worldwide ([Tech Times, June 2026](https://www.techtimes.com/articles/319148/20260626/koreas-loot-box-rules-push-roblox-disclose-item-odds-worldwide.htm)).
