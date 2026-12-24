@@ -361,16 +361,31 @@ do
 	environment.workspace.Blockcast = flat
 end
 
+-- A mech that is thrown up, such as by a ram from below or over the top of a hill with boost, comes back down at once.
+for _, speed in { 10, 30, 60 } do
+	local thrown, thrownRoot, thrownMove = mechWith(0, 0)
+	thrownRoot.Position += Vector3.yAxis * 0.5
+	thrownRoot.CFrame = CFrame.new(thrownRoot.Position)
+	thrownRoot.AssemblyLinearVelocity = Vector3.new(0, speed, 0)
+	local over = run(thrown, thrownRoot, thrownMove, 2, false)
+	assert(over < 2, `Thrown up at {speed} studs a second, it rose {over} studs`)
+	assert(math.abs(thrownRoot.Position.Y - HEIGHT - 1) < 0.1, "It stands where it stood")
+end
+
 -- Walking over an edge and down a slope of 30 degrees keeps the feet on the ground at any speed, and so does walking up.
 do
 	local STEEP = math.tan(math.rad(30))
 	for name, build in { artillery = BotBuilds.list[9], starter = StarterKit.build } do
 		local shape = MechStats.of(build)
 		for _, share in { 1, 0.5, 0.25 } do
-			for _, way in { 1, -1 } do
-				-- Level ground first, then the slope.
+			for _, way in { "down", "up", "over the top of" } do
+				-- Level ground first, then the slope. The top is 60 studs along, and level behind it.
 				land = function(_, z)
-					return math.max(-z, 0) * -way * STEEP
+					local along = math.max(-z, 0)
+					return if way == "down"
+						then -along * STEEP
+						elseif way == "up" then along * STEEP
+						else math.min(along, 60) * STEEP
 				end
 				local hiker, hikerRoot, hikerMove, hikerStats = mechWith(0, 0)
 				hikerStats.Height, hikerStats.Speed = shape.height, shape.speed
@@ -401,7 +416,7 @@ do
 					end
 				end
 				-- It rides 1 stud over the highest ground within 6 studs of its feet, which is 4.5 studs here.
-				local which = `{name} walking {if way == 1 then "down" else "up"} with the stick at {share}`
+				local which = `{name} walking {way} the hill with the stick at {share}`
 				assert(most < 7, `The {which} left the ground by {most} studs`)
 			end
 		end
