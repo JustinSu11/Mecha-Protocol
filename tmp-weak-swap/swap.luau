@@ -27,6 +27,7 @@ for _, name in NAMES do
 end
 assert(#missing == 0, `these have no model yet, stop and report: {table.concat(missing, " ")}`)
 print(`WEAK before: {counts()}`)
+local before = #models:GetChildren()
 local old = Instance.new("Folder")
 old.Name, old.Parent = "WeakOld", ServerStorage
 for _, name in NAMES do
@@ -39,7 +40,7 @@ for _, name in NAMES do
 	end
 end
 print(`WEAK moved {#old:GetChildren()} old models away, now the plugin builds the new ones`)
-workspace:SetAttribute("BuildKitModels", true)
+workspace:SetAttribute("BuildWeakModels", true)
 task.spawn(function()
 	local wanted = 0
 	for _ in MESHES do
@@ -74,5 +75,9 @@ task.spawn(function()
 		end
 	end
 	print(`WEAK after: {counts()}`)
+	local expected = before - #old:GetChildren() + wanted
+	if #models:GetChildren() ~= expected then
+		table.insert(wrong, `PartModels has {#models:GetChildren()} models, expected {expected}`)
+	end
 	print(if #wrong == 0 then `WEAK ok: {there} of {wanted} models` else `WEAK WRONG, run undo.luau: {table.concat(wrong, ", ")}`)
 end)
