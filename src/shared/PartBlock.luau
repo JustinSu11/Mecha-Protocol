@@ -273,29 +273,46 @@ local function leftOf(id: string): Model?
 	return if left and left:IsA("Model") then left else nil
 end
 
--- A part without its own model yet borrows the one of its first design, or else the Junk one.
+-- The model that a part has in every fight. One without its own yet borrows the one of its first design, or else the Junk one.
+local function plainOf(id: string): Model?
+	local models = ReplicatedStorage:FindFirstChild("PartModels")
+	local template = models
+		and (
+			models:FindFirstChild(Parts.shape[id] or id)
+			or models:FindFirstChild(Parts.first[id])
+			or models:FindFirstChild(`Junk{Parts.jobs[id]}`)
+		)
+	return if template and template:IsA("Model") then template else nil
+end
+
+-- The model that a part shows here.
 local function templateOf(id: string, isLeft: boolean?): Model?
 	-- Cubes stay plain blocks, so that they can be joined and the pattern starts at their edge.
 	if Parts.block[id] and (Parts.shape[id] == "JunkCube" or Parts.shape[id] == "JunkFrame") then
 		return nil
 	end
 	local models = ReplicatedStorage:FindFirstChild("PartModels")
-	local job = Parts.jobs[id]
 	local left = if isLeft then leftOf(id) else nil
 	if left then
 		return left
 	end
 	-- The builder and the shop show showpieces in full. In a fight, src/client/FullSkin.luau does that up close.
 	local full = models and models:FindFirstChild(id .. Upright.FULL)
-	local template = if full and RunService:IsClient()
-		then full
-		else models
-			and (
-				models:FindFirstChild(Parts.shape[id] or id)
-				or models:FindFirstChild(Parts.first[id])
-				or models:FindFirstChild(`Junk{job}`)
-			)
+	local template = if full and RunService:IsClient() then full else plainOf(id)
 	return if template and template:IsA("Model") then template else nil
+end
+
+-- What players can see of a model, measured from its middle.
+local function piecesOf(model: Model): { Barrel.Piece }
+	local pieces: { Barrel.Piece } = {}
+	-- A model that is still on its way to this player can come before its middle does.
+	local root = model.PrimaryPart
+	for _, item in if root then model:GetDescendants() else {} do
+		if root and item:IsA("BasePart") and item.Transparency < 1 then
+			table.insert(pieces, { at = root.CFrame:ToObjectSpace(item.CFrame), size = item.Size })
+		end
+	end
+	return pieces
 end
 
 -- Whether a part shows as more than a plain block.
@@ -431,8 +448,16 @@ local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: n
 	joint.Name = "SkinJoint"
 	joint.Part0 = block
 	joint.Part1 = root
-	if typeof(roll) == "number" then
-		joint.C0 = CFrame.Angles(0, 0, math.rad(roll))
+	local turned = if typeof(roll) == "number" then roll else 0
+	-- Measured on the model that fights show, also where this device shows the full one. So a gun sits the same in the
+	-- builder, and stays where it is when one model takes the place of the other.
+	local plain = if Barrel.settles(id) then plainOf(id) else nil
+	local air = if plain then Barrel.air(block.Size.X, turned, piecesOf(plain)) else 0
+	if air > 0 then
+		block:SetAttribute("MountAir", air)
+	end
+	if turned ~= 0 or air > 0 then
+		joint.C0 = CFrame.Angles(0, 0, math.rad(turned)) + Barrel.seat(block)
 		skin:PivotTo(block.CFrame * joint.C0)
 	end
 	if block:GetAttribute(Fork.FLIPPED) == true then

@@ -172,6 +172,37 @@ function Barrel.roll(id: string, frame: CFrame): number
 	return if isMirrored and best ~= 180 then 0 else best
 end
 
+-- One piece of a model: where it is, seen from the middle of the model, and how big it is.
+export type Piece = { at: CFrame, size: Vector3 }
+
+-- Whether the model of a gun moves in its block to touch what it sits on. One that rolls can have any of its sides there,
+-- and most are slimmer than the block. An arm only hangs by its shoulder, so it never has to.
+function Barrel.settles(id: string): boolean
+	local job = Parts.jobs[id]
+	return HELD_ON_BOTH_SIDES[job] == true and job ~= "Fist"
+end
+
+-- How much air is left between a model and what its block sits on, in studs, while the model is turned by `roll` degrees.
+-- `width` is how wide the block is. Every gun is mounted by its left side.
+function Barrel.air(width: number, roll: number, pieces: { Piece }): number
+	local nearest = math.huge
+	for _, piece in pieces do
+		local at, half = CFrame.Angles(0, 0, math.rad(roll)) * piece.at, piece.size / 2
+		local reach = math.abs(at.RightVector.X) * half.X
+			+ math.abs(at.UpVector.X) * half.Y
+			+ math.abs(at.LookVector.X) * half.Z
+		nearest = math.min(nearest, at.Position.X - reach)
+	end
+	return if nearest < math.huge then math.max(0, nearest + width / 2) else 0
+end
+
+-- How far the model of a gun is moved out of the middle of its block, so that it sits on its mount without air. The block
+-- has the air that PartBlock measured as `MountAir`, so every device shows the model in the same spot.
+function Barrel.seat(block: BasePart): Vector3
+	local air = block:GetAttribute("MountAir")
+	return if typeof(air) == "number" then Vector3.new(-air, 0, 0) else Vector3.zero
+end
+
 -- How the model of a gun turns toward `target`, in the space of its block. A mortar only turns on its base, which stays
 -- flat, because its shells go up and over anyway.
 function Barrel.facing(block: BasePart, target: Vector3): CFrame
@@ -368,6 +399,13 @@ function Barrel.adrift(block: BasePart, clock: number, facing: CFrame): Vector3
 	return Vector3.new(Drift.fit(drift, limits(block, clock, facing)))
 end
 
+-- Where the model of a gun is while it aims at `target`, in the space of its block. The barrels that players see and the
+-- lines of their shots both use this, so they stay together.
+function Barrel.pose(block: BasePart, target: Vector3, clock: number): CFrame
+	local facing = Barrel.facing(block, target)
+	return facing + Barrel.seat(block) + Barrel.adrift(block, clock, facing)
+end
+
 -- Moves the model of a drone clear of the parts next to it while it is still turning. `at` is where it is, in the space
 -- of its block. Its first and last pose being clear doesn't make the ones in between clear.
 function Barrel.cleared(block: BasePart, clock: number, at: CFrame): CFrame
@@ -407,8 +445,7 @@ function Barrel.tip(block: BasePart, target: Vector3, from: Vector3, clock: numb
 	if not (part and part.gun and block:FindFirstChild("SkinJoint")) then
 		return from
 	end
-	local facing = Barrel.facing(block, target)
-	return hangs(block) * (facing * muzzleOf(block) + Barrel.adrift(block, clock, facing))
+	return hangs(block) * Barrel.pose(block, target, clock) * muzzleOf(block)
 end
 
 -- Where a mortar's shell comes out when it is fired at `target`. Nothing for other guns, and for a mortar that has no
