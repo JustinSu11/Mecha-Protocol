@@ -253,7 +253,6 @@ function PlayerMenu.start()
 		local prompt = Instance.new("ProximityPrompt")
 		prompt.Name = "Interact"
 		prompt.ActionText = "Interact"
-		prompt.ObjectText = other.DisplayName
 		prompt.KeyboardKeyCode = KEY
 		prompt.GamepadKeyCode = PAD
 		prompt.MaxActivationDistance = REACH

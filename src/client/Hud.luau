@@ -717,7 +717,13 @@ function Hud.start()
 		if showsLevel and isFree and not inElevator and not isOpening then
 			local level, share, words = HudText.level(shown.xp)
 			levelRow.show(level, share, words, shown.bank)
-			tip.show(HudText.tip(shown))
+			-- In a practice arena a phone has the weapons there.
+			local own = ownMech(player)
+			if own and own:GetAttribute("Armed") == true then
+				tip.show(nil, "")
+			else
+				tip.show(HudText.tip(shown))
+			end
 		else
 			levelRow.hide()
 			tip.show(nil, "")

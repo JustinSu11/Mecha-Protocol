@@ -144,7 +144,8 @@ end
 -- its own, such as a tag or a picture, stays as it is.
 local function darkenAll(parent: Instance, undo: { () -> () })
 	for _, child in parent:GetChildren() do
-		if not child:IsA("GuiObject") or child.Name == NAME then
+		-- A card's tag lies on its picture, which doesn't flip.
+		if not child:IsA("GuiObject") or child.Name == NAME or child.Name == "Tag" then
 			continue
 		elseif child.BackgroundTransparency < 0.5 then
 			if child.BackgroundColor3 == BONE or child.Name == "Lip" then
@@ -159,6 +160,19 @@ local function darkenAll(parent: Instance, undo: { () -> () })
 						return color
 					end)
 				)
+				-- A key has dark letters on its white plate, so they turn white on the dark one.
+				if child:IsA("TextLabel") then
+					table.insert(
+						undo,
+						darken(child, "TextColor3", function()
+							return child.TextColor3
+						end, function(new)
+							child.TextColor3 = new
+						end, function()
+							return BONE
+						end)
+					)
+				end
 			end
 			continue
 		elseif child:IsA("TextLabel") then

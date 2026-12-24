@@ -1235,7 +1235,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 				return true
 			end
 		end
-		return tipPlate.Visible and inside(tipSkip, at)
+		return tipPlate.Visible and (inside(tipSkip, at) or inside(reach, at))
 	end
 
 	function screen.asking(): boolean

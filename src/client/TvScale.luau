@@ -12,6 +12,14 @@ local TvScale = {}
 
 local NAME = "TvScale"
 
+-- Until Roblox knows how big the screen is, it says one pixel, and every screen would come out as a phone's. The wait has
+-- an end, so that a device that never says still gets its screens.
+local LONGEST_WAIT = 5
+local waited = 0
+while waited < LONGEST_WAIT and (not workspace.CurrentCamera or workspace.CurrentCamera.ViewportSize.X <= 1) do
+	waited += task.wait()
+end
+
 local screens: { [ScreenGui]: true } = {}
 local limits: { [UITextSizeConstraint]: { most: number, least: number } } = {}
 
@@ -87,10 +95,13 @@ end
 -- this the text stays small on a TV.
 function TvScale.limit(limit: UITextSizeConstraint, most: number, least: number?)
 	local small = least or 1
+	-- A screen may set new sizes many times.
+	if not limits[limit] then
+		limit.Destroying:Connect(function()
+			limits[limit] = nil
+		end)
+	end
 	limits[limit] = { most = most, least = small }
-	limit.Destroying:Connect(function()
-		limits[limit] = nil
-	end)
 	applyLimit(limit, most, small)
 end
 

@@ -37,12 +37,17 @@ function TopStrip.taken(item: GuiBase2d): (number, number)
 	return if left > 0 then left / scale + GAP else 0, if right > 0 then right / scale + GAP else 0
 end
 
--- Calls back now and whenever Roblox's buttons or the screen change.
+-- Calls back now and whenever Roblox's buttons or the screen change. A screen that isn't in the game yet has no size, so
+-- it counts as a change when it gets one.
 function TopStrip.follow(owner: Instance, onChange: () -> ())
 	local changes = {
 		free:GetPropertyChangedSignal("AbsoluteSize"):Connect(onChange),
 		free:GetPropertyChangedSignal("AbsolutePosition"):Connect(onChange),
 	}
+	local screen = if owner:IsA("ScreenGui") then owner else owner:FindFirstAncestorWhichIsA("ScreenGui")
+	if screen then
+		table.insert(changes, screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(onChange))
+	end
 	owner.Destroying:Once(function()
 		for _, change in changes do
 			change:Disconnect()
