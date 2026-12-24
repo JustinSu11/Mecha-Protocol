@@ -38,6 +38,8 @@ local environment: { [string]: any } = {
 				-- The ground is at 0.
 				return if start.Position.Y + way.Y <= 0 then { Position = Vector3.zero } else nil
 			end
+			-- Roblox refuses a longer one and only warns about it.
+			assert(way.Magnitude <= 1024, `A shape cast of {way.Magnitude // 1} studs is too long`)
 			for ahead = 0, way.Magnitude, 5 do
 				for aside = -size.X / 2, size.X / 2, 5 do
 					if blocked(start.Position + way.Unit * ahead + start.RightVector * aside, 0) then
@@ -357,5 +359,21 @@ for _, steer in { "strafe", "car", "tank" } do
 	assert(longest < 10, `A closed in {steer} bot stood still for {longest // 1} seconds`)
 	mech.Parent, mech.PrimaryPart = nil, nil
 end
+
+-- Out of a very long dead end it backs so far that the look back to its enemy gets too long for one shape cast.
+walls = {
+	{ at = Vector3.new(0, 0, -45), size = Vector3.new(130, 0, 10) },
+	{ at = Vector3.new(-50, 0, 960), size = Vector3.new(10, 0, 2000) },
+	{ at = Vector3.new(50, 0, 960), size = Vector3.new(10, 0, 2000) },
+}
+local mech = newMech("strafe", Vector3.zero, Vector3.new(0, 0, -1))
+local enemy = newMech("strafe", Vector3.new(0, 0, -350), Vector3.new(0, 0, 1))
+Bots.add(mech, { miss = 0, reaction = 0, repairsBelow = 0 }, function()
+	return { mech, enemy }
+end)
+for _ = 1, 40 / FRAME do
+	run(mech)
+end
+assert(mech.PrimaryPart.Position.Z > 1024, "The bot didn't back far enough out of the dead end for this test")
 
 print("ok: bots on wheels, tracks and legs get around a wall, in the hangar and in a fight")

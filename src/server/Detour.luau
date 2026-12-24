@@ -23,6 +23,8 @@ export type Detour = {
 
 -- How far ahead a bot looks for something in its way, and the room it wants on each side, in studs.
 local LOOK, ROOM = 200, 5
+-- The longest shape cast that Roblox allows.
+local FARTHEST = 1024
 -- It backs out while something stands closer than this many studs beside it, measured from its side.
 local BESIDE = 30
 -- It can't back out any farther when it doesn't get this many studs in this many seconds.
@@ -59,7 +61,7 @@ function Detour.isClear(
 	local tall = math.max(height - MechDrive.STEP - 1, 1)
 	local size = Vector3.new(mech:GetExtentsSize().X + ROOM * 2, tall, 1)
 	local from = CFrame.lookAlong(root.Position - Vector3.yAxis * tall / 2, toward)
-	return workspace:Blockcast(from, size, toward * math.min(distance, LOOK + (further or 0)), params) == nil
+	return workspace:Blockcast(from, size, toward * math.min(distance, LOOK + (further or 0), FARTHEST), params) == nil
 end
 
 -- `side` is 1 or -1, for the two ways around. `failed` is the try before, if that one gave up.
@@ -105,7 +107,7 @@ function Detour.step(
 	target: Model?
 ): (Vector3?, Vector3?, boolean)
 	-- It still has to see the obstacle from however far it backed out.
-	local backed = math.max((root.Position - detour.from):Dot(detour.out), 0)
+	local backed = if detour.backs then math.max((root.Position - detour.from):Dot(detour.out), 0) else 0
 	local isClear = Detour.isClear(mech, root, toward, distance, target, backed)
 	if now >= detour.endsAt or (isClear and detour.turned) then
 		return nil, nil, isClear
