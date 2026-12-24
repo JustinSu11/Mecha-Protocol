@@ -42,7 +42,11 @@ local function thing(): any
 		return {}
 	end
 	made.FindFirstChild = function() end
-	made.PrimaryPart = { SetNetworkOwner = function() end, FindFirstChild = function() end }
+	made.PrimaryPart = {
+		SetNetworkOwner = function() end,
+		FindFirstChild = function() end,
+		AncestryChanged = signal,
+	}
 	made.Parent = true
 	return made
 end
