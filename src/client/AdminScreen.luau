@@ -1076,14 +1076,14 @@ function AdminScreen.start()
 	end)
 	button(mine, "MAKE ME A NEW PLAYER", "Danger", 230, 2).Activated:Connect(function()
 		confirm(
-			"Start over as a new player? You leave the server, and the next time you join you start at the first fight.",
+			"Play one visit as a new player? You leave the server. Join again to start at the first fight. Nothing you do in that visit is kept, and your own save is back the time after.",
 			"MAKE ME NEW",
 			function()
 				run({ action = "newPlayer" })
 			end
 		)
 	end)
-	note(me, "A new player starts at the first fight. Your kit comes back the next time you join.", 4)
+	note(me, "One visit as a new player. Your own save is back the time after.", 4)
 
 	local function showMatch()
 		local state = ReplicatedStorage:FindFirstChild("MatchState")
