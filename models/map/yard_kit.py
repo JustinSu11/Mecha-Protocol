@@ -20,7 +20,8 @@ YARD = RING + DOCK  # from the middle of the yard to the gates
 FRONT = YARD * TURN  # half of the width of a bay there
 TOP = 470  # the highest edge of a front
 CAP = 452.5  # right over the plain roof of the bays
-CONCRETE, WORN, ASPHALT, PLAZA = "#cfc9bd", "#c2bcb0", "#5f676d", "#a3a8aa"
+# Picked in Studio: under its sun, concrete as pale as in a render is almost white and hides the painted lines.
+CONCRETE, WORN, ASPHALT, PLAZA = "#8a857c", "#827d74", "#43494e", "#70757a"
 ROAD = tuple(map(float, re.search(r"^Plan\.ROAD, Plan\.ROAD_END = (\d+), (\d+)$", PLAN, re.M).groups()))
 # The stage: how far it is from the middle to each of its eight sides, and how high its deck is.
 STAGE, DECK = map(float, re.search(r"^Plan\.STAGE, Plan\.STAGE_HIGH = (\d+), (\d+)$", PLAN, re.M).groups())
@@ -569,7 +570,8 @@ def layout():
     group = {"first": 3, "every": 4, "seam": True}
     at("TargetRound", 0, 0, 1400, **group, shadow=True)
     at("TargetSpot", -180, 0, 1430, **group)
-    at("MarkPractice", -180, MARK, 1560, 180, **group, flat=True)
+    # Read by a mech that comes out of its bay.
+    at("MarkPractice", -180, MARK, 1560, 0, **group, flat=True)
     at("CoverBlock", 190, 0, 1470, math.degrees(0.2), **group, shadow=True)
     at("CoverWall", -330, 0, 1500, math.degrees(-0.3), **group, shadow=True)
     # Between the group and the road.

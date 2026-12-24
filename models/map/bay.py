@@ -30,8 +30,9 @@ WIDE, HIGH = 360, 350
 STAGE = 0.4  # the top of the turntable
 # The floor is one picture in three colors.
 LANE, APRON, WALK = "#6d7479", "#d2d0ca", "#565d62"
-# Machines are yellow and the walls' accents orange, as in MechWarrior 5. Both are the same picture in another tint.
-MACHINE = "#f0ac18"
+# Machines are yellow and the walls' accents orange, as in MechWarrior 5. Both are the same picture in another tint. These are the
+# colors for Studio, whose light turns a paler orange yellow, so they come out darker in a render.
+MACHINE = "#d9880c"
 # Half of the angle between two bays.
 TURN = math.tan(math.radians(STEP / 2))
 FIELD, RIB = 86, 24  # a wall is made of fields between ribs, 110 studs apart

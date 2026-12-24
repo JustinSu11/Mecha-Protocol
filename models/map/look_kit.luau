@@ -6,7 +6,7 @@ local AssetService = game:GetService("AssetService")
 local V = Vector3.new
 
 -- The walls' accents are orange and the machines yellow. The pictures say where, and this says which color.
-local ORANGE, YELLOW = Color3.fromHex("#E8761E"), Color3.fromHex("#F0AC18")
+local ORANGE, YELLOW = Color3.fromHex("#DC5412"), Color3.fromHex("#D9880C")
 
 local LookKit = {}
 
