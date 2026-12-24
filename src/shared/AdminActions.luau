@@ -8,6 +8,7 @@ local AdminActions = {}
 
 export type GiveKind = "Part" | "Crate" | "Scrap" | "XP"
 export type MatchStep = "start" | "skip" | "end"
+export type MoveStep = "out" | "back" | "arena"
 export type Request =
 	{ action: "give", target: number, kind: GiveKind, id: string, count: number }
 	| { action: "heal", target: number }
@@ -21,6 +22,7 @@ export type Request =
 	| { action: "ban", target: number | string, days: number, reason: string }
 	| { action: "announce", text: string, everywhere: boolean }
 	| { action: "match", step: MatchStep }
+	| { action: "move", step: MoveStep }
 	| { action: "bots", squads: number }
 	| { action: "hide", on: boolean }
 	| { action: "refill" }
@@ -131,6 +133,12 @@ function AdminActions.read(raw: unknown): Request?
 		local step = data.step
 		if step == "start" or step == "skip" or step == "end" then
 			return { action = "match", step = step }
+		end
+		return nil
+	elseif action == "move" then
+		local step = data.step
+		if step == "out" or step == "back" or step == "arena" then
+			return { action = "move", step = step }
 		end
 		return nil
 	elseif action == "bots" then
