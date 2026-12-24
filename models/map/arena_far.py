@@ -25,13 +25,14 @@ import math
 import os
 import sys
 
-import bpy  # before bmesh, which only exists after it
-import bmesh
+import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from PIL import Image
 from scipy import ndimage
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 from skimage.measure import marching_cubes
 
 import arena_export as land
@@ -49,6 +50,8 @@ WIDEST = 2040
 # So many triangles for the ground, for each boulder, and for each wreck by its name.
 GROUND, ROCK, WRECK = 14000, 70, {"FallenGiant": 5600, "PlateWall": 260, "TornHolder": 420, "ScrapHeap": 260, "SteelHall": 380}
 OTHERS = 2200
+# A loose bit whose share is smaller than this is left out, unless it is the largest one.
+LEAST = 8
 # All trees of a map together get so many, and each at least so few.
 TREES, TREE = 9000, 10
 # How far the ground stays below the real one, and the pieces inside of the real ones, in studs of the game.
@@ -157,8 +160,9 @@ def loaded(wreck):
     return places, list_
 
 
-def whole(places, list_):
-    """One closed skin around a piece. Its thousands of loose plates and pipes would fall apart when edges are taken out."""
+def whole(places, list_, gaps):
+    """One closed skin around a piece, over gaps of twice so many cells. Its thousands of loose plates and pipes would fall apart
+    when edges are taken out."""
     places, corners = np.array(places), np.array(list_)
     fine = max(FINE, float(np.ptp(places, axis=0).max()) * SHARE)
     low = np.floor(places.min(0) / fine - 3).astype(int)
@@ -173,7 +177,7 @@ def whole(places, list_):
                 spots = a[mine] + (b - a)[mine] * i / n + (c - a)[mine] * k / n
                 solid[tuple((np.floor(spots / fine).astype(int) - low).T)] = True
     # What has a wall all around it is full, or thin walls would get holes. Loose bits smaller than a mech's foot go.
-    solid = ndimage.binary_closing(solid, iterations=2)
+    solid = ndimage.binary_closing(solid, iterations=gaps)
     for level in range(solid.shape[2]):
         solid[:, :, level] = ndimage.binary_fill_holes(solid[:, :, level])
     empty, _ = ndimage.label(~solid)
@@ -187,25 +191,49 @@ def whole(places, list_):
 
 
 def fewer(places, list_, most):
-    """A mesh of about `most` triangles with the same outline."""
-    mesh = bpy.data.meshes.new("Far")
-    mesh.from_pydata(places, [], list_)
-    joined = bmesh.new()
-    joined.from_mesh(mesh)
-    bmesh.ops.remove_doubles(joined, verts=joined.verts, dist=0.01)
-    joined.to_mesh(mesh)
-    joined.free()
-    thing = bpy.data.objects.new("Far", mesh)
-    bpy.context.scene.collection.objects.link(thing)
-    cut = thing.modifiers.new("Fewer", "DECIMATE")
-    cut.ratio, cut.use_collapse_triangulate = min(1, most / len(mesh.polygons)), True
-    bpy.context.view_layer.update()
-    done = thing.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
-    done.calc_loop_triangles()
-    places = [v.co.copy() for v in done.vertices]
-    list_ = [tuple(t.vertices) for t in done.loop_triangles]
-    bpy.data.objects.remove(thing)
-    return places, list_
+    """A mesh of about `most` triangles with the same outline. Each loose bit gets its share of them by its surface, or Blender
+    spends nearly all on one and leaves single triangles of the others hanging in the air."""
+    places, corners = np.array([tuple(p) for p in places]), np.array(list_)
+    _, first, same = np.unique(np.round(places, 2), axis=0, return_index=True, return_inverse=True)
+    places, corners = places[first], same.ravel()[corners]
+    a, b, c = corners.T
+    corners = corners[(a != b) & (b != c) & (c != a)]
+    ends = corners[:, [0, 1, 2]].ravel(), corners[:, [1, 2, 0]].ravel()
+    _, bits = connected_components(coo_matrix((np.ones(corners.size), ends), (len(places), len(places))), directed=False)
+    bits = bits[corners[:, 0]]
+    a, b, c = (places[corners[:, k]] for k in range(3))
+    areas = np.bincount(bits, np.linalg.norm(np.cross(b - a, c - a), axis=1))
+    result, kept = [], []
+    for bit in np.flatnonzero(areas):
+        mine, few = corners[bits == bit], round(most * areas[bit] / areas.sum())
+        if few < LEAST and bit != areas.argmax():
+            continue
+        used, mine = np.unique(mine, return_inverse=True)
+        some, threes = cut(places[used].tolist(), mine.reshape(-1, 3).tolist(), max(few, LEAST))
+        kept += [tuple(i + len(result) for i in three) for three in threes]
+        result += some
+    return result, kept
+
+
+def cut(places, list_, most):
+    """One bit with about `most` triangles."""
+    # Blender stops early where an edge can't go, and gets further when it starts again.
+    for _ in range(4):
+        if len(list_) <= most * 1.1:
+            break
+        mesh = bpy.data.meshes.new("Far")
+        mesh.from_pydata(places, [], list_)
+        thing = bpy.data.objects.new("Far", mesh)
+        bpy.context.scene.collection.objects.link(thing)
+        less = thing.modifiers.new("Fewer", "DECIMATE")
+        less.ratio, less.use_collapse_triangulate = most / len(list_), True
+        bpy.context.view_layer.update()
+        done = thing.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+        done.calc_loop_triangles()
+        places = [v.co.copy() for v in done.vertices]
+        list_ = [tuple(t.vertices) for t in done.loop_triangles]
+        bpy.data.objects.remove(thing)
+    return [Vector(p) for p in places], list_
 
 
 def smooth(places, list_):
@@ -500,7 +528,11 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None):
                 most = WRECK["FallenGiant"] if make is landmark else WRECK.get(wreck.name, OTHERS)
                 if group == "tree":
                     most = max(TREE, TREES // groves)
-                few = fewer(*whole(places, list_), most)
+                # Every small hole keeps triangles, so a piece with too many of them gets its larger gaps closed, too.
+                for gaps in (2, 4, 6):
+                    few = fewer(*whole(places, list_, gaps), most)
+                    if len(few[1]) < most * 1.25:
+                        break
                 # Nobody sees what is under the ground.
                 kept = [three for three in few[1] if max(few[0][i].z for i in three) > 1]
                 few = sunk(few[0], few[1], tree), kept
