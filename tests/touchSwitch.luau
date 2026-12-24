@@ -229,6 +229,66 @@ assert(not bound.Fire and not screen:FindFirstChild("Fire"), "Fire stays after t
 input.PreferredInput = Keys
 assert(not screen.Enabled, "the buttons stay after switching back to the mouse")
 
+-- FIRE is only there for a mech that was built with a gun. One that lost its guns keeps it, because a repair can bring
+-- them back.
+local shown: { [string]: boolean } = {}
+local function anything(): any
+	return setmetatable({}, {
+		__index = function()
+			return function()
+				return anything()
+			end
+		end,
+	})
+end
+local Trigger = luau.load(fs.readFile("src/client/Trigger.luau"), {
+	debugName = "Trigger",
+	environment = {
+		game = {
+			GetService = function()
+				return {
+					WaitForChild = function()
+						return {
+							WaitForChild = function() end,
+							IsA = function()
+								return true
+							end,
+						}
+					end,
+				}
+			end,
+		},
+		script = {
+			Parent = {
+				WaitForChild = function(_, name)
+					return name
+				end,
+			},
+		},
+		require = function(name)
+			if name ~= "TouchButtons" then
+				return anything()
+			end
+			return {
+				bind = function(action, _, withButton)
+					shown[action] = withButton
+				end,
+			}
+		end,
+		task = { spawn = function() end },
+		Enum = enums,
+	},
+})()
+for kinds, wanted in { [""] = false, ["Machine Gun"] = true } do
+	Trigger.arm({
+		Parent = true,
+		GetAttribute = function()
+			return kinds
+		end,
+	})
+	assert(shown.Fire == wanted, `A mech with "{kinds}" gets the FIRE button: {shown.Fire}`)
+end
+
 -- Every action with a touch button goes through the module.
 local sources = ""
 for _, name in { "Pilot", "Trigger", "Emotes" } do
