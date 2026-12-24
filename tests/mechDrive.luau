@@ -504,6 +504,13 @@ for _ = 1, 30 do
 	MechDrive.step(car, north, FRAME, false, north, nil, false, true)
 end
 assert(MechDrive.crouchDepth(car) == 0, "Wheels don't crouch")
+-- The last leg is shot off while it crouches. A mech without legs isn't crouched, or it would sink into the ground.
+for _ = 1, 30 do
+	MechDrive.step(kneeler, Vector3.zero, FRAME, false, nil, nil, false, true)
+end
+kneelStats.CanCrouch = false
+MechDrive.step(kneeler, Vector3.zero, FRAME, false, nil, nil, false, false)
+assert(MechDrive.crouchDepth(kneeler) == 0, "It stayed crouched after losing its legs")
 
 -- A mech knocked onto its side lies there: it can't drive, and nothing holds it up. After 3 seconds the jump key rights
 -- it, as Robocraft's flip-back timer does, and then it drives again.
