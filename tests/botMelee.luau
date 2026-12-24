@@ -314,13 +314,18 @@ do
 	assert(mech.boosting and mech.sprinting, "It never boosted again")
 	leave(mech)
 end
--- Not close to its enemy, or a car shoots past, nor while it backs out, and never with guns only.
+-- Not close to its enemy, where a car lets go sooner than a walker, nor while it backs out, and never with guns only.
 do
-	local mech = meet(blades, 140)
-	pushes(mech, 1)
-	assert(not mech.boosting, "It boosted right in front of its enemy")
-	leave(mech)
-	mech = meet(blades, 300, 1)
+	for steer, distances in { car = { 140, 160 }, strafe = { 90, 110 } } do
+		for index, distance in distances do
+			local mech = meet(blades, distance)
+			mech:SetAttribute("Steer", steer)
+			pushes(mech, 1)
+			assert(mech.boosting == (index == 2), `A {steer} at {distance} studs boosts: {mech.boosting}`)
+			leave(mech)
+		end
+	end
+	local mech = meet(blades, 300, 1)
 	against = true
 	pushes(mech, 1.5, true)
 	assert(mech.direction.Z > 0 and not mech.boosting, "It boosted while it backed out")

@@ -907,7 +907,7 @@ Justin asked on 2026-12-20 for a boost that works like a sprint for every mech, 
 - **It fills 1 second after the key goes up,** from empty to full in 5 seconds.
 - **The HUD shows the meter** as a line with a bar, only while it isn't full. It reads "Boost empty" when it ran out.
 - **The server keeps its own meter** from how fast the mech goes, a quarter larger for lag, because it can't see the key. A mech that stays fast after that is put back, like any other mech that is too fast.
-- **Melee bots boost on their way in,** as a player would, and fire the thrusters they have. They let go within 150 studs of their enemy, or a car would shoot past, and when the meter is empty, until it is half full again (Claude's choice). In a Studio test on 2026-12-24 a walking melee mech never reached some enemies, because they backed off as fast as it came. Other bots don't boost yet. Ramjet counts while boosting, since the mech is then faster than its parts carry it.
+- **Melee bots boost on their way in,** as a player would, and fire the thrusters they have. A walker lets go within 100 studs of its enemy and a car within 150, or it would shoot past. They also let go when the meter is empty, until it is half full again (Claude's choice). In a Studio test on 2026-12-24 a walking melee mech never reached some enemies, because they backed off as fast as it came. Other bots don't boost yet. Ramjet counts while boosting, since the mech is then faster than its parts carry it.
 
 **How the game treats a build**
 
