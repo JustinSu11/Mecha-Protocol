@@ -215,11 +215,13 @@ local function drive(name)
 	local began = os.clock()
 	for _, run in runs do
 		letGo(run.mech)
-		run.from, run.since = run.mech.PrimaryPart.Position, began
+		run.from, run.since = run.mech.PrimaryPart.Position, 0
 	end
 	local left = #runs
+	-- Seconds of the simulation, because a mech isn't stuck while the whole of Studio stands still.
+	local now = 0
 	local stepping = RunService.PreSimulation:Connect(function(seconds)
-		local now = os.clock()
+		now += seconds
 		for _, run in runs do
 			local root = run.mech.PrimaryPart
 			if not root then
@@ -243,7 +245,7 @@ local function drive(name)
 			end
 			local way = run.points[run.next] - flat
 			if run.next == #run.points and way.Magnitude < 60 then
-				run.done, run.took = true, now - began
+				run.done, run.took = true, now
 				left -= 1
 				continue
 			end
@@ -347,6 +349,21 @@ local function addBot(index)
 	Bots.add(mech, BotBrain.skill((index - 1) / (BOTS - 1)), targets)
 	return mech
 end
+-- What a bot that stands still is after: where the closest Scrap lies, and what its brain says.
+local function about(mech)
+	local root = mech.PrimaryPart
+	local pile, least = nil, math.huge
+	for _, item in workspace:GetChildren() do
+		if item.Name == "ScrapPile" and item:IsA("Model") then
+			local off = item:GetPivot().Position - root.Position
+			if flatOf(off).Magnitude < least then
+				pile, least = off, flatOf(off).Magnitude
+			end
+		end
+	end
+	local scrap = if pile then `Scrap at {round(pile.X)}, {round(pile.Y)}, {round(pile.Z)} from it` else "no Scrap"
+	return `{scrap}, {mech:GetAttribute("BotDebug") or "no brain"}`
+end
 local function fight()
 	local began = os.clock()
 	ArenaWays.survey(yard)
@@ -394,7 +411,7 @@ local function fight()
 						mech
 					)}, speed {round(mech:GetAttribute("Speed") or 0)}, {round(MechHealth.condition(mech) * 100)}% whole, {mech:GetAttribute(
 						"Scrap"
-					)} Scrap{if mech:GetAttribute("Repairing") then ", repairing" else ""}`
+					)} Scrap{if mech:GetAttribute("Repairing") then ", repairing" else ""}, {about(mech)}`
 				)
 			end
 			last[mech] = at
