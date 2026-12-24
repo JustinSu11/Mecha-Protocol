@@ -11,7 +11,8 @@ local V = Vector3.new
 -- From the middle of the arena to the middle of a dock, where the layout counts from.
 local DOCK = 8970
 -- What the modeled pieces take the place of. The other plain parts stay as the dark ground behind them.
-local HIDDEN = { RoofBeam = true, HallLamp = true, DoorLeaf = true, HangarDoor = true, PierFoot = true }
+local HIDDEN =
+	{ RoofBeam = true, HallLamp = true, DoorLeaf = true, HangarDoor = true, PierFoot = true, WallFoot = true }
 local GROUND = { Wall = "#3A3E43", Lintel = "#3A3E43", Pier = "#6E7071", Roof = "#33373A" }
 -- The plates in the dock's floor take the floor's picture. FLOOR in dock_skin.py has the same two.
 local DOCK_FLOOR = { ["DockFloor Primary"] = "#5B5F63", ["DockFloor Secondary"] = "#7B8084" }

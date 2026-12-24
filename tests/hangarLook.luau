@@ -88,6 +88,19 @@ for slot = 1, 32 do
 		assert((arms[side] == true) == (way ~= side), `bay {two} has the wrong arms`)
 	end
 
+	-- The plain part that stops pilots at the foot of the walls stays solid, behind the modeled plinth.
+	local feet = 0
+	for _, part in ring[`Shell{two}`]:GetChildren() do
+		if part.Name == "WallFoot" then
+			assert(
+				part.Transparency == 1 and part.CanCollide,
+				`bay {two} shows a plain foot of a wall, or lets pilots through`
+			)
+			feet += 1
+		end
+	end
+	assert(feet > 0, `bay {two} has no foot at its walls`)
+
 	local leaves = 0
 	for _, leaf in ring.Airlocks[`Airlock{two}`]:GetChildren() do
 		if leaf:GetAttribute("Leaf") then
