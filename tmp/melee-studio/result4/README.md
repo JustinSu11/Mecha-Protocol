@@ -34,7 +34,7 @@ Every line: `duels-fast.txt`, `duels-normal.txt`. Code versions: `commits.txt`.
 
 43 wins of 80, 49 in the third turn. With 2 or 3 runs per pairing, one or two wins more or less can be chance, so I wouldn't call it worse. It isn't better overall either.
 
-- **Better:** `lopsided` together 12 of 16, before 7 of 16. More than 15 s without a hit: 10 duels, before 15. Standing still in such times: 91 s in all 80 duels, before 456 s. Buzzsaw against `guns`, fast: 2 of 3, before 1 of 3, and no circling at high speed any more.
+- **Better:** `lopsided` together 12 of 16, before 7 of 16. More than 15 s without a hit: 10 duels, before 15. Standing still in such times: 90 s in all 80 duels, before 454 s. Buzzsaw against `guns`, fast: 2 of 3, before 1 of 3, and no circling at high speed any more.
 - **Not better:** Gorilla against `full`: 0 of 12, with and without the cloak. It is taken apart in 28 to 78 s after its first hit, and `full` still has 54% to 84% of itself.
 - **Gorilla without the cloak at normal speed** won 1 of 10. In 4 duels it hit first after 14 to 29 s, with 75% to 89% of itself left. I didn't see why it needed so long.
 
