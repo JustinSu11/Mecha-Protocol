@@ -187,14 +187,15 @@ Justin's words, 2026-12-18: "Thrusters should let a mech fly but there should be
 Justin's words, 2026-12-18: "The lifts should take them up at a random place in the arena, but evenly distanced from the over teams". They are not a fixed ring outside the airlocks.
 
 - **Anywhere in the arena,** between the wrecks in the middle as much as on the outer ground. The places are new every match, because the server looks for free, level ground after the arena is rebuilt.
-- **Evenly spaced.** Every squad is about equally far from the squad nearest to it, at most 1.25 times as far as any other squad. Where the level ground is too uneven for that, the squads come up as far apart as the ground allows instead. That is Claude's choice, so lifts never come up on top of each other. The fewer squads there are, the further apart they come up. On the current Solo map that is about 1,500 to 2,000 studs with 8 squads and 520 to 680 with 32.
+- **Evenly spaced.** Every squad is about equally far from the squad nearest to it, at most 1.25 times as far as any other squad. Where the level ground is too uneven for that, the squads come up as far apart as the ground allows instead. That is Claude's choice, so lifts never come up on top of each other. The fewer squads there are, the further apart they come up. 
 - **A squad always comes up together** on one lift that fits its largest mechs side by side.
 
 Claude chose these details, so they can change:
 
-- A lift stays at least 700 studs from the hangar ring, and faces roughly toward the middle.
+- A lift stays at least 580 studs from the hangar ring, and faces roughly toward the middle.
 - It stands 1 stud above the ground. The ground isn't cut open: others see the mech rise out of a black opening under the lid, and the rider sees the sky through the shaft.
-- Places aren't checked for a clear view to other squads. With up to 8 squads they almost never see each other at the start. In a full Solo match many can.
+- **Walls protect the start.** With 32 mechs at once, nine of ten lifts have a rival in sight. So four steel walls come out of the ground around each lift before its lid opens. They stand 15 studs higher than the tallest mech on it, at least 90, and sink three seconds after everyone is up. They work like the [jet blast deflectors](https://en.wikipedia.org/wiki/Jet_blast_deflector) on an aircraft carrier. The pilot inside sees through their own walls. Justin approved the idea with the arena on 2026-12-24. The heights and seconds are Claude's choice.
+- Places aren't checked for a clear view to other squads.
 
 **Repeated pieces are modular**
 
@@ -208,7 +209,9 @@ Claude chose these details, so they can change:
 
 - `SoloYard.SpawnPoints` holds one lift per airlock. Each is a model with two anchored parts: `Platform`, placed where it sits when raised, and `Hatch`, the lid over its shaft. Its shaft is the model under it in `SoloYard.Arena.Shafts`. The server takes the lifts off the map when it starts, closes the holes they leave and puts each one somewhere else every match.
 - Each airlock model has an anchored part named `Platform` as its floor, and one named `HangarDoor` that closes it off from the hangar. Place the door where it sits when open. The code lowers it by its own height to close it.
+- `ServerStorage.ScrapyardKit.BlastWall` is one wall for the lifts. Its pivot is the middle of its top edge, and it faces away from the lift. A map without it has no walls.
 - `SoloYard.Arena.ModuleSlots` holds one anchored, invisible part in the middle of each slot that gets a new module every match. Their names set their order. Without this folder, only the 4 by 4 grid in the middle changes.
+- Parts with the tag `LiftPad` anywhere under `SoloYard.Arena` mark level ground that stays free for a lift. They are invisible, 360 studs square and 1 high. The server checks those places and random ones.
 - A lift's `Platform` is at least as wide and as long as an airlock's. Both face the way the squad should look.
 - `SoloYard.HangarRing.Docks` holds one model per dock, with two anchored parts: `Rig`, where the pilot stands, and `MechSpot`, the floor under the mech. `BuilderControls.BuildHere` is where the pilot opens the builder.
 - **The new dock** wraps two walkways around the back and sides of the mech, with stairs, a lift and a bridge that closes in front of its face. Justin approved it on 2026-12-21, for Dock 01 first. [The dock page](maps/dock-design.md) has the layout. The bridge is open unless someone is on the upper walkway, and opens when someone plugs into the mech (Claude's choice).
@@ -311,54 +314,50 @@ Justin approved the filled offer and the filter row on 2026-12-21, and asked for
 
 ### The arena
 
-The arena is a scrapyard wasteland inside the hangar ring. Scrap is everywhere, from ground litter that mechs stomp through to heaps taller than they are. It is rebuilt from modules for every match, so a small set of pieces gives a huge number of maps.
+The arena is a scrapyard wasteland inside the hangar ring, where giant machines came to die. Its wrecks change for every match, so a small set of them gives a huge number of maps.
 
-**Not there yet: the whole arena has to change, not only the middle.** Justin asked for "different modules at different places so that it feels like a new map each time". Today only the 16 slots in the center change, about a third of the ground. The outer belt is the same every match, and squads now come up there too. Next step: let modules fill the belt as well, as far as the load test allows. The code is ready for it: see `Arena.ModuleSlots` below. The map still needs level ground there.
+**The arena follows Robocraft's map rules.** Justin asked for it on 2026-12-24: "Copy how robocraft designs its terrain and maps", and "The map needs to be more high quality". The same day he saw the plan and tapped "Build this arena". It replaces the battle royale landscape of 2026-12-21 and the pinwheel before it. We take over the rules, never one of Robocraft's maps, models or names. No source gives sizes or drive times, so ours are Claude's choice.
 
-**The ground is a battle royale landscape, replacing the pinwheel.** Justin chose this on 2026-12-21, after saying the map was "so flat right now" and should feel "more like a battle royale map", with studs that are not obvious. The arena floor is smooth terrain with real elevation: a scrap mountain (the Heap), two ridges with passes, a dry canyon with ramps, two mesas, a low basin and rolling dunes. The modules become 16 landmark areas on level sites at different heights, marked by `Arena.ModuleSlots`, and still change every match. A module's wedge banks turn into terrain when it arrives, and the ground goes back before the next ones come. The pinwheel below no longer applies to the Solo yard. The shapes, heights and sites are Claude's choice; the old ground is kept in `ServerStorage.BeforeTerrainV7` in the shared place. Every plain block and cylinder of the modules is a modeled piece, so no module shows a primitive: 14 pieces built by `models/map/pieces.luau` and put in by `models/map/swap.luau`. Which piece a part gets follows its proportions and whether it lies in loose scrap; that rule is Claude's choice. **The ground between the modules is filled,** because Justin found the arena barren on 2026-12-21. `models/map/dressing.luau` puts about 180 clusters of cover there, one every 185 studs or so with about a quarter of the spots left open: scrap heaps a mech can climb, toppled wreck walls tall enough to hide one, half-buried pipe runs, girder frames, tire piles and giant buried wheels. About 3,000 smaller bits of scrap lie strewn in between, and mechs drive through them. It also flattens 40 lift pads, 200 studs square and tagged `LiftPad`, evenly spread between the modules, because the terrain's own level places bunch up on the mesas. The ground eases from each pad back to the slope, so no pad shows a ledge. **Four tall cranes are fixed landmarks,** set by `models/map/landmarks.luau` far apart from each other and clear of the sites and pads, so pilots can find their way while the modules change. Each has a wreck hanging from its jib high enough for mechs to drive under: at least 150 studs over the highest thing right below it, as Danny's agent asked, and at least 125 over the highest ground anywhere under a 120-stud-wide mech. No props or heaps stand within 90 studs of a wreck's middle, so the way under it stays open. `landmarks.luau` measures all of this and refuses a crane that falls short. Run its check after every change to the terrain, the fill or the props. The kinds, sizes, spacing and the cranes' look are Claude's choice. **Props stand in the open ground the way trees do in other games,** because Justin found the arena still too open on 2026-12-21 and asked for that, in the yard's theme. Measured at cockpit height, 50 studs over the ground, 60% of the arena then saw 800 studs or more in at least half of 16 directions. `models/map/cover.luau` measures that, then stands about 750 props in groves in some places and alone in others, thickest where the ground is most open: towers of crushed cars, bent girder pylons with a hanging sheet, and upright chimneys, 90 to 190 studs tall, so a mech can hide behind most of them. It also bulldozes up to 48 berms of dirt and scrap, curved ridges 70 to 105 studs high, across the longest sightlines that are left. Afterwards 16% of the arena is that open, from module tops, lift pads and three lanes kept open between modules for long-range weapons. It follows the [Level Design Book](https://book.leveldesignbook.com/process/combat/balance) on mixing short and long sightlines with [clumps of cover](https://book.leveldesignbook.com/process/combat/cover). The props, the measure and the numbers are Claude's choice; props don't break yet. **The arena has its own textures,** because Roblox's stock Rock, CorrodedMetal and Ground repeat every few studs and read as studs from a cockpit. `models/map/arena_textures.py` draws rusted plate (40 studs a tile), layered rock (56) and dirt (64), and `models/map/arena_materials.luau` puts them on: the plate on every CorrodedMetal piece of the modules and the dressing, the rock on their Sandstone and Rock pieces, and the dirt on the terrain. The terrain's own rock keeps Roblox's texture until a version of ours without see-through places is uploaded, because the terrain draws black where a picture is see-through. Mechs keep the stock CorrodedMetal, so their Rust finish doesn't change. The look is Claude's choice, for Danny's agent to judge. Shared place version 113 has the props, berms and textures; the one before it is the way back.
+| Robocraft's rule | In our arena |
+| --- | --- |
+| Big shapes of land hide you, not scattered props | Ridges up to 600 studs high, shelves 150 to 300 studs up, a pit 180 deep, and canyons between them |
+| Smooth ground to drive on, dark steep rock where you can't | 86% of the arena can be driven on. Ground is sand and dirt, and everything too steep is layered rock |
+| Dirt roads show the way | A ring road, a loop around the middle, and roads up to the shelves |
+| One huge landmark in the middle | A fallen giant mech, 1,400 studs long. Mechs fight under its ribs and arms |
+| Every area has its own character | Ten wreck sites, each with another wreck every match |
+| Shortcuts carry a risk | The gully under the giant, narrow back ways and the pit |
+| Few large pieces and clean ground | No litter and no groves of props. Ninety large pieces stay where they are: scrap walls, fallen towers and boulders at the foot of the cliffs |
+
+Sources: the Robocraft wiki on [maps](https://robocraft.fandom.com/wiki/Map) and [map structures](https://robocraft.fandom.com/wiki/Map_Structures), the [maps from above](https://www.moddb.com/games/robocraft/news/robocraft-releases-top-down-view-of-the-multiplayer-maps) on ModDB, and the [Steam pictures](https://store.steampowered.com/app/301520).
+
+**It fits every mech up to 330 studs** (see [Scale](#scale)). Measured on the height map with all wrecks in place, and Claude's choice where Justin didn't say it:
+
+- The biggest mech gets to all 32 lift places, whichever wrecks a match brings and however they are turned. Its longest way is at most a quarter longer than without the wrecks.
+- A 100-stud mech gets to every lift place and every site, and finds full cover within 400 studs in 93 of 100 places. The biggest one finds it in 36 of 100. That is the price of its size.
+- About a fifth of the ground is open enough to see 800 studs in half of all directions.
+- 32 marked places are level enough for a lift of 360 studs square. The closest two are 400 studs apart, and the farthest is 2,625 from the middle.
+- The ground in front of every airlock is level, 360 studs wide and 350 deep.
 
 **How a map is built**
 
-1. **The slots form a pinwheel.** Justin decided this on 2026-12-19, after seeing it as a model: "Go with the pinwheel". Slots of 800 studs alternate with fixed plazas of 400 studs, so a path between two slots never runs on in a straight line across the arena. On a straight grid those paths line up into lanes longer than any weapon reaches. The Solo arena gets 28 slots and 31 plazas, and their positions are in [maps/pinwheel-layout.md](maps/pinwheel-layout.md). Read the width from the yard's `SlotSize` attribute. The count, the sizes and what stands on a plaza are Claude's choice.
-   - **Not in the map yet.** The yard in Studio still has 16 slots in a 4 by 4 grid in the center and a fixed outer belt. Moving it is request D72 in the [handoff](HANDOFF.md).
-   - A plaza never changes. It has one tall wreck on one side and level ground for a lift on the other.
-   - The ground left over along the ring wall is fixed too, with rolling ground, salvage piles and a continuous flanking route.
-2. During the break, the server picks a module and a rotation for each slot, then picks a sky. It avoids repeating the last match's sky or putting the same module in the same slot twice in a row. No module shows up twice while another one is missing.
+1. **The ground stays, the wrecks change.** `Arena.ModuleSlots` marks ten sites: on shelves, in the pit, at the ends of ridges and in the open. The land around each site is different, so the same wreck fights differently on the next one.
+2. During the break, the server picks a wreck and a quarter turn for each site, then picks a sky. It avoids repeating the last match's sky or putting the same wreck on the same site twice in a row. No wreck shows up twice while another one is missing.
 3. The new map is in place before the launch. The arena is closed during the break, so nobody sees the swap.
 
-The Solo kit has 24 modules. Today 16 different ones are drawn each match, so eight stay out of each layout. With 28 slots every module shows up, and four show up twice until the kit has 28. Each can face four ways. The grid is a building aid. From the cockpit the landmarks should feel scattered across one continuous scrapyard.
+**The twelve wrecks,** so two stay out of each match: a cooling tower, a container yard, crushed cars, a bucket-wheel excavator, a smelter, a tower block, a tank farm, a ship's hull, a crane yard, a radar dish, a broken mech and a derailed train. Each has its own outline and color, so a pilot knows from afar where they are.
 
-- Mix large wrecks with smaller groups and open stretches. Put landmarks off center, at different heights and angles. Leave some wrecks half buried on the flats. Avoid a regular row of single objects on identical hills.
-- Give each group a reason to be there. A train spills its cargo along the bank, a bucket wheel sits beside the spoil, and a broken pipe leads to an overturned tank.
-- Let the dry washes and crawler tracks cross module boundaries on the fixed ground. Keep them low and passable, so they can disappear under any bank. Check both the skyline from the ground and the full yard from above on several rolls.
+**Rules for every wreck**
 
-**Starting module ideas**
-
-| Module | What it does in a fight |
-| --- | --- |
-| Towering scrap heap | High ground and hard cover |
-| Wrecked robot pile | Broken cover with gaps to shoot through |
-| Crushed-block maze | Tight corners that favor close weapons |
-| Crane and hanging wrecks | Overhead cover |
-| Pipe and tank field | Long, low cover |
-| Sunken pit | Low ground that is risky to enter, with more Scrap |
-| Open flats | Little cover, good for ramming and long-range weapons |
-| Crusher | A hazard to push enemies into. Add it after the first playable version |
-
-**Rules for every module**
-
-- **It fits any slot in any rotation.** Nothing sticks out past the slot.
-- **Its outer 70 studs stay passable,** with only low scrap that mechs can walk over. Leave a path at least 140 studs wide where modules meet. It can bend around fixed wrecks. Check the bends against every neighboring module in all four rotations.
-- **Break up long sightlines between modules.** Mix low climbable banks and scattered salvage with solid wrecks tall enough to hide a mech. Keep alternate routes open and leave the Scrap spots accessible. The arena windows stay clear. Leave level, empty ground for the lifts, at least 200 studs square for Solo and 460 by 200 for Trio, in a module or shared between two.
-- **The ground is scrap too, never a flat floor with things on it.** Justin said on 2026-12-19 that the ground of the preview was "too flat and not representative of the scrapyard inspiration". The ground rolls, piles up in drifts against wrecks and walls, is cut by crawler ruts, and has wreckage half buried in it. Only the lift ground is level. Justin said the same day that the ground in the three pictures in [maps/pinwheel-layout.md](maps/pinwheel-layout.md) is good, so they are the reference. Loose scrap on level ground isn't enough: the rises and dips have to show from a cockpit. Claude's choice: gentle enough to walk everywhere, and at a module's edge it meets the fixed ground without a step.
-- **Some hills hide a whole mech.** Claude's choice on 2026-12-20, to break up the long views. Low dunes don't hide anything from a 100-stud mech, so every module has two or three hills about 105 to 130 studs high where its wrecks leave gaps, and the fixed ground has some between the modules. Their sides are gentle enough to climb. They stay off lift ground and module edges, and the fixed ones keep 450 studs away from the ring wall, so nothing stands right in front of an airlock window.
-- **Lifts share level ground between two modules.** Claude's choice on 2026-12-20, because rolling ground leaves few level places by chance. Two neighboring Solo slots share one square of 200 studs: each module keeps a level strip of 50 studs along its edge, from 100 to 300 studs off the middle of that side, and the path between them is level too. Plazas keep their own. In the middle of each square the map has an invisible part of 200 by 1 by 200 studs somewhere under `Arena`, with the tag `LiftPad` and no collision or queries. The server checks those places and random ones, and spreads the lifts over all that are level and free. So a lift can also come up away from a mark, and the places stay as random as the ground allows. In Claude's local copy this gives about 68 places for 32 lifts, and the two closest squads come up 632 studs apart.
-- **Give the ground height.** Use climbable scrap mounds, hills, broken mechs and ruined industrial buildings. Provide multiple approaches to high ground and leave room to drive around cover. Keep a mix of ridges and lower fighting spaces in every roll.
-- **No dead ends and nothing closed off.** Every space a mech can enter has at least two ways out, and the second is at least as wide as the first. Pits have ramps on two or more sides. This has to hold in every rotation and next to any other module.
-- **It marks its own Scrap spots.** The server spreads the same total amount of Scrap every match, with more in the four center slots.
+- **It fits any site in any quarter turn,** and leaves a way around it for the biggest mech.
+- **One big thing, not a pile of small ones.** It is as tall as a mech or taller, and has a use in a fight: something to go through, under or behind.
+- **No dead ends and nothing closed off.** Every space a mech can enter has at least two ways out.
+- **It marks its own Scrap spots.** The server spreads the same total amount of Scrap every match, with more on the four sites closest to the middle.
 - **It is built from solid, anchored models,** not piles of loose parts. Only mechs and the pieces that break off them move.
+- Its colors are few and strong on dull rust: bone, ochre, dark red, teal, sage and slate. The names and numbers painted on them are our own.
 
-Modules are put together in Studio. Code only picks, places and rotates them, so adding a module should need no code changes.
+Code only picks, places and turns the wrecks, so adding one should need no code changes.
+
+**How to rebuild it.** `models/map/wrecks.py` makes all wrecks, landmarks and boulders in Blender with one shared sheet of textures (`wreck_textures.py`), and `models/map/wrecks.luau` puts them together in Studio.
 
 **Map pieces come from Blender too**
 
