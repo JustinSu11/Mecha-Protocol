@@ -37,6 +37,7 @@ import arena_export as land
 import rocks
 import stadium
 import wrecks
+from draw import STONE
 from wrecks import GROW
 
 SIZE = 2048
@@ -428,6 +429,12 @@ def ground_uv(p):
 # ---- the photos
 
 
+def tint_of(code):
+    """A color such as #B4AD9C as Blender counts it."""
+    linear = lambda c: c / 12.92 if c < 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    return [linear(int(code[i : i + 2], 16) / 255) for i in (1, 3, 5)]
+
+
 def material(paint, sheets):
     """The colors of the wrecks' sheet without any light, only darker in corners."""
     made = bpy.data.materials.new(paint)
@@ -439,14 +446,16 @@ def material(paint, sheets):
     if paint in ("crowd", "screen"):
         picture.image = bpy.data.images.load(os.path.join(sheets, f"{paint}.png"), check_existing=True)
         color = picture.outputs["Color"]
+    elif paint == "stone":
+        color = node("ShaderNodeRGB").outputs[0]
+        color.default_value = [*tint_of(STONE), 1]
     else:
         picture.image = bpy.data.images.load(os.path.join(sheets, "wreck_color.png"), check_existing=True)
         # Its alpha says where there is paint.
         picture.image.alpha_mode = "CHANNEL_PACKED"
         tint = node("ShaderNodeMix")
         tint.data_type, tint.blend_type = "RGBA", "MULTIPLY"
-        linear = lambda c: c / 12.92 if c < 0.04045 else ((c + 0.055) / 1.055) ** 2.4
-        tint.inputs[7].default_value = [*(linear(int(wrecks.PAINT[paint][i : i + 2], 16) / 255) for i in (1, 3, 5)), 1]
+        tint.inputs[7].default_value = [*tint_of(wrecks.PAINT[paint]), 1]
         link(picture.outputs["Alpha"], tint.inputs[0])
         link(picture.outputs["Color"], tint.inputs[6])
         color = tint.outputs[2]

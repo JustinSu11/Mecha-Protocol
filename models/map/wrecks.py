@@ -845,37 +845,91 @@ def crushed_cars():
     return w
 
 
+# How high one row of sawn blocks is, in meters.
+COURSE = 3.25
+
+
+def sawn(w, x0, x1, y0, y1, rows, open_="s"):
+    """Stone between these four lines, `rows` of blocks high. Each row stands back a step from the one below it on the `open_`
+    sides (n, e, s, w), where the saw came down."""
+    w.block((x1 - x0, y1 - y0, rows * COURSE), move((x0 + x1) / 2, (y0 + y1) / 2, rows * COURSE / 2))
+    for k in range(rows):
+        back = 0.7 * k
+        a, b = x0 + back * ("w" in open_), x1 - back * ("e" in open_)
+        c, d = y0 + back * ("s" in open_), y1 - back * ("n" in open_)
+        w.box("stone", "concrete", (b - a, d - c, COURSE), move((a + b) / 2, (c + d) / 2, (k + 0.5) * COURSE), bare="b")
+
+
+def bench(w, start, end, back, lips, rows, open_):
+    """A step of a quarry, sawn off with a flat top and straight lips. It runs along one axis from `start` to `end`, and from the
+    line `back` out to each of its `lips` in turn. `open_` is the side it faces. Here and there, blocks are gone from its lip."""
+    wide = (end - start) / len(lips)
+    side = 1 if open_ in "ne" else -1
+
+    def piece(p, q, low, high, count, more=""):
+        low, high = sorted((low, high))
+        sawn(w, *((p, q, low, high) if open_ in "ns" else (low, high, p, q)), count, open_ + more)
+
+    for i, lip in enumerate(lips):
+        p, q = start + i * wide, start + (i + 1) * wide
+        taken, deep = w.random.uniform(8, wide * 0.55), w.random.uniform(6, 10)
+        left = w.random.random() < 0.5
+        m = p + taken if left else q - taken
+        piece(p, q, back, lip - side * deep, rows)
+        piece(*((m, q) if left else (p, m)), lip - side * deep, lip, rows)
+        fewer = rows - w.random.choice((1, 1, 2, 3))
+        half = lip - side * deep * 0.5
+        piece(*((p, m) if left else (m, q)), lip - side * deep, half, fewer)
+        if fewer > 1:
+            piece(*((p, m) if left else (m, q)), half, lip, fewer - 1)
+
+
+def blocks(w, x, y, turned, count, rows, z=0.0, prints=()):
+    """Cut stone that waits for a truck, six cubic meters or more each."""
+    for i in range(count):
+        for j in range(rows):
+            for k in range(w.random.choice((1, 1, 2))):
+                p = move(x, y) @ turn(turned) @ move((i - (count - 1) / 2) * 7.4, j * 5, z + 1.2 + k * 2.4)
+                if not under(prints, p.translation.x, p.translation.y):
+                    w.box("stone", "concrete", (5.6, 3.2, 2.4), p @ turn(w.random.uniform(-4, 4)), cut=0.05)
+
+
 def quarry():
-    """A quarry: steps cut into the rock, with diggers and dumpers that look like toys in a sandbox."""
+    """A quarry of building stone: two steps sawn straight into the foot of the weathered rock, pale where the cut is fresh, with
+    diggers and dumpers that look like toys on them."""
     w = Wreck("Quarry", 7)
     cliff(w, "Arch", 34, -205, 4, 0.95)
     cliff(w, "Stack", -41, -78, 9, 0.8)
     cliff(w, "Butte", -40, 168, 12, 1.02)
     cliff(w, "Fin", 146, 96, -62, 0.92)
     cliff(w, "Wall", -168, 44, 70, 1.1)
-    for x, y, t, size, tall in (
-        (-34, 92, 8, 1.15, 0.52),
-        (-30, 66, 6, 0.95, 0.28),
-        (-118, 20, 74, 1.0, 0.44),
-        (98, 50, -60, 1.0, 0.46),
-        (74, 34, -58, 0.78, 0.25),
-        (-96, 4, 76, 0.7, 0.24),
-    ):
-        cliff(w, "Wall", x, y, t, size, tall)
     cliff(w, "Stack", 176, -106, 0, 0.95)
-    dead_mech(w, "ochre", "slate", -160, -120, 40, 72, "sits", 1)
+    low, high = 4 * COURSE, 8 * COURSE
+    # Both steps run around the pit in a horseshoe. The saw only cuts straight, so all their lips are square to each other.
+    bench(w, -130, 116, 122, (78, 88, 74, 84, 80, 90, 76), 8, "s")
+    bench(w, -126, 114, 92, (46, 58, 40, 52, 44, 60), 4, "s")
+    bench(w, -44, 78, -148, (-120, -112, -122, -114), 8, "e")
+    bench(w, -58, 46, -124, (-94, -82, -90, -78), 4, "e")
+    bench(w, 2, 76, 136, (108, 98, 104), 8, "w")
+    bench(w, -14, 60, 112, (80, 70, 84), 4, "w")
+    dead_mech(w, "ochre", "bone", -160, -120, 40, 72, "sits", 1)
     prints = steps(-60, -214, 74, 4, 58, 26) + steps(196, -40, 170, 6, 26, 11)
     rims(w, prints)
-    for x, y, t in (
-        (-60, 30, 60),
-        (-8, 40, 100),
-        (40, 10, 150),
-        (-70, -24, 20),
-        (20, -30, 200),
-        (96, -30, 60),
-        (10, -80, 120),
-        (90, -90, 10),
+    # On the steps.
+    for name, x, y, z, t in (
+        ("digger", -72, 66, low, 40),
+        ("dumper", -58, 68, low, 100),
+        ("digger", 26, 62, low, 160),
+        ("dumper", 40, 66, low, 190),
+        ("digger", -64, 100, high, -30),
+        ("dumper", -50, 104, high, 170),
+        ("digger", 94, 20, low, 30),
+        ("digger", -104, -20, low, 80),
     ):
+        w.put(name, move(x, y, z) @ turn(t), "ochre")
+    blocks(w, -14, 64, 0, 4, 1, low)
+    blocks(w, 6, 98, 0, 4, 1, high)
+    for x, y, t in ((-34, 20, 60), (24, 8, 150), (-62, -24, 20), (20, -30, 200), (96, -30, 60), (90, -90, 10)):
         leave(w, "digger", x, y, t, prints, "ochre")
         leave(w, "dumper", x + 12, y - 6, t + 70, prints, "ochre")
     row(w, "dumper", 0, -124, 0, 9, 9, prints, "ochre", 90)
@@ -885,12 +939,7 @@ def quarry():
     row(w, "cabin", -84, -80, 90, 3, 8, prints)
     leave(w, "mast_crane", -10, 0, 200, prints, "ochre")
     leave(w, "mast_crane", 130, -10, 130, prints, "ochre")
-    for i in range(7):  # cut stone that waits for a truck
-        for j in range(3):
-            for k in range(w.random.choice((1, 2, 3))):
-                p = move(-34 + i * 7, -104 + j * 4.2, 1.2 + k * 2.3) @ turn(w.random.uniform(-4, 4))
-                if not under(prints, p.translation.x, p.translation.y):
-                    w.box("bone", "wall", (5.4, 3, 2.2), p, cut=0.05)
+    blocks(w, -13, -104, 0, 7, 3, 0, prints)
     parked(w, ((60, -104, 20), (76, -108, 200), (-20, -140, 0), (20, -142, 180), (120, -130, 90)), prints)
     for x, y in ((0, -10), (60, -124), (-140, -40), (140, -60)):
         w.spot(x, y, 2)
@@ -898,7 +947,8 @@ def quarry():
 
 
 def building_site():
-    """New blocks of flats that nobody finished, and cranes that a mech bent aside like reeds."""
+    """One large building that nobody finished: its bare frames stand in an L around a slab, and in the corner between them
+    hangs the crane that a mech bent."""
     w = Wreck("BuildingSite", 8)
     cliff(w, "Arch", 47, -154, 153, 0.95)
     cliff(w, "Wall", -193, -76, 119, 0.85)
@@ -910,34 +960,33 @@ def building_site():
     cliff(w, "Stack", 202, -72, 0, 0.95)
     dead_mech(w, "red", "bone", 92, -70, 150, 96, "sits", 1)
     prints = steps(-214, -96, 24, 6, 60, 27)
-    yards = ((-20, -30, 0, 180, 10), (-20, 40, 0, 220, 10), (-70, 0, 90, 150, 10), (30, 90, 90, 90, 10))
-    for x, y, t, long, wide in yards:
-        paved(w, x, y, t, long, wide, prints)
-    rims(w, prints, yards)
-    for x in range(-150, 60, 26):
-        for y in (-52, -10, 20, 62):
-            if abs(x + 70) > 12 and abs(x - 30) > 6:
-                leave(w, w.random.choice(("frame_house", "frame_house", "flats")), x, y, w.random.choice((0, 180)), prints)
-    for x, y, t, lean in (
-        (-104, -32, 30, 0),
-        (-54, 40, 200, 0),
-        (6, -30, 100, 0),
-        (-20, 80, 300, 38),
-        (54, 24, 20, 74),
-        (-128, 40, 60, 58),
-    ):
-        w.put("mast_crane", move(x, y) @ turn(t) @ turn(lean, "Y"), "ochre") if lean else leave(w, "mast_crane", x, y, t, prints, "ochre")
-    for x, y, t in ((-84, -80, 0), (-60, -86, 10), (80, 40, 90), (76, 70, 90), (-20, 110, 0)):
-        row(w, "cabin", x, y, t, 2, 8, prints)
-    for x, y, t in ((10, 0, 40), (-90, 88, 120), (60, -10, 200), (-40, -100, 80)):
+    slab = (-14, -18, 0, 104, 78)
+    paved(w, *slab, prints, 13)
+    rims(w, prints, (slab,))
+    # The two arms, each two houses deep, and the bare foundations at their ends, where the next ones would stand.
+    for i in range(9):
+        for y in (42, 53.2):
+            leave(w, "frame_house", -100 + i * 16.1, y, 180 * (i % 2), prints)
+    for i in range(5):
+        for x in (-102.4, -91.2):
+            leave(w, "frame_house", x, 28 - i * 16.1, 90, prints)
+    for x, y, t in ((46, 47.6, 0), (62, 47.6, 0), (-96.8, -53, 90)):
+        w.box("bone", "concrete", (15, 21, 0.9), move(x, y, 0.5) @ turn(t), bare="b")
+        for i in (-6.4, -2, 2, 6.4):
+            for j in (-9, -3, 3, 9):
+                w.box("bone", "concrete", (0.6, 0.6, 2.2), move(x, y, 2) @ turn(t) @ move(i, j), bare="b")
+    w.put("mast_crane", move(-68, 22) @ turn(-42) @ turn(64, "Y") @ Matrix.Scale(1.4, 4), "ochre")
+    leave(w, "mast_crane", 20, 22, 200, prints, "ochre")
+    leave(w, "mast_crane", -116, -20, 80, prints, "ochre")
+    row(w, "cabin", 70, 6, 90, 4, 8, prints)
+    row(w, "cabin", -60, -86, 6, 3, 8, prints)
+    for x, y, t in ((60, -10, 200), (-90, 88, 120), (-40, -100, 80), (90, 84, 30)):
         leave(w, "digger", x, y, t, prints, "ochre")
         leave(w, "dumper", x + 14, y + 4, t + 90, prints, "ochre")
     for i in range(5):  # pipes and steel that were delivered
         for k in range(4 - i % 2):
             w.box(w.random.choice(("red", "slate", "bone")), "steel", (11, 1.2, 1.1), move(-10 + i * 14, -116 + k * 1.5, 0.6) @ turn(3))
-    parked(
-        w, ((-120, 40, 0), (-40, 41, 180), (10, 39, 0), (60, 41, 180), (-70, -50, 90), (30, 110, 90), (-20, -30, 0), (40, -31, 180)), prints
-    )
+    parked(w, ((10, -30, 100), (24, -34, 80), (-30, -72, 0), (0, -74, 180), (30, 110, 90), (60, 100, 200)), prints)
     row(w, "house", 60, 190, -6, 5, 17, prints)
     for x, y in ((0, -80), (-190, 20), (80, 100), (20, 150)):
         w.spot(x, y, 2)
@@ -1583,7 +1632,7 @@ def frame(matrix):
 
 
 # What a shot hits, for the sound and the sparks. Everything else is metal.
-CONCRETE = set()
+CONCRETE = {"Quarry"}
 
 
 def describe(wreck, grow):
