@@ -704,6 +704,13 @@ local function goalOf(state: State, scrap: number): Goal?
 	}
 end
 
+-- Whether this player counts as someone who watched the match. A visitor is taken home from the seat as soon as the
+-- fight ends, so during the results it goes by whether they watched the fight. `watched` is what this said last, and
+-- `isWatching` whether they sit in a seat now.
+function HudText.watched(watched: boolean, phase: string, isWatching: boolean): boolean
+	return isWatching or (watched and phase == "End")
+end
+
 -- The results card, once a match is over: for a player who fought in it, and for one who watched it from a seat.
 -- Nothing otherwise.
 function HudText.results(state: State): Results?

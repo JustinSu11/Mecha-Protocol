@@ -660,6 +660,8 @@ function Hud.start()
 
 	-- How many contracts and achievements the reward sound has rung for.
 	local heard = 0
+	-- Whether they watched the fight from a seat, for the results.
+	local watched = false
 
 	local function refresh()
 		local fighter = readFighter(player)
@@ -686,6 +688,7 @@ function Hud.start()
 			and not isWatching
 			and typeof(phase) == "string"
 			and LEVEL_PHASES[phase] == true
+		watched = HudText.watched(watched, if typeof(phase) == "string" then phase else "", isWatching)
 		local shown: HudText.State = {
 			phase = if typeof(phase) == "string" then phase else "",
 			timeLeft = number(state, "TimeLeft"),
@@ -715,7 +718,7 @@ function Hud.start()
 			nextStep = if isTight then nil else readNextStep(player),
 			board = board,
 			squad = ownSquad,
-			watching = player:GetAttribute("Watching") ~= nil,
+			watching = watched,
 			goal = if typeof(goal) == "string" then goal else nil,
 		}
 		local rings
