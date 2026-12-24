@@ -48,6 +48,14 @@ def unit(a):
     return tuple(p / long for p in a)
 
 
+def edge_of(look):
+    """The row for the chamfer of a plate: a little lighter than the plate itself, so light draws the edge and not paint."""
+    if isinstance(look, tuple):
+        look = "white" if look in WHITE else "orange" if look in ORANGE else "graphite"
+    look = look.removeprefix("plain ")
+    return "steel" if look == "steel" else "dark" if look in ("cool", "warm", "dark") else f"plain {look}" if look in ("white", "orange") else "edge"
+
+
 class Mesh:
     """Faces with a place on the trim sheet. `sheet` names the picture it uses."""
 
@@ -106,6 +114,7 @@ class Mesh:
         low, top, face_ring = ring(0), ring(0), ring(bevel)
         n = len(low)
         uv = self.cell_uv(cell) if cell else self.row_uv(face, wide, high, scale, u0)
+        edge = edge_of(cell or face)
         put = lambda p: (uv[0][0] + (uv[1][0] - uv[0][0]) * (p[0] / wide + 0.5), uv[0][1] + (uv[3][1] - uv[0][1]) * (p[1] / high + 0.5))
         self.face([at(p, thick) for p in face_ring], [put(p) for p in face_ring], [out] * n)
         for i in range(n):
@@ -114,8 +123,8 @@ class Mesh:
             long = math.dist(a, b)
             along = unit(add(at(b, 0), at(a, 0), -1))
             to = unit(cross(along, out))
-            # The chamfer takes its light from both faces it joins, so the edge looks round. It wears down to steel.
-            uvs = self.row_uv("steel", long, 1.6)
+            # The chamfer takes its light from both faces it joins, so the edge looks round.
+            uvs = self.row_uv(edge, long, 1.6)
             self.face([at(top[i], thick - bevel), at(top[j], thick - bevel), at(face_ring[j], thick), at(face_ring[i], thick)], uvs, [to, to, out, out])
             if thick - bevel > 0.05:
                 self.face([at(a, 0), at(b, 0), at(top[j], thick - bevel), at(top[i], thick - bevel)], self.row_uv(side, long, thick - bevel), [to] * 4)
@@ -149,6 +158,7 @@ class Mesh:
             uv = [uv[3], uv[0], uv[1], uv[2]] if long else uv
             self.face([c(-1, -1), c(1, -1), c(1, 1), c(-1, 1)], uv, [m(out)] * 4)
         # Twelve chamfers and eight corners.
+        edge = edge_of(rows if isinstance(rows, str) else rows.get("all", "plain graphite"))
         for i in range(3):
             j, k = (i + 1) % 3, (i + 2) % 3
             h = (x, y, z)
@@ -159,7 +169,7 @@ class Mesh:
                     pts, ns = [p(-1, True), p(1, True), p(1, False), p(-1, False)], [nj, nj, nk, nk]
                     if sj * sk < 0:
                         pts, ns = pts[::-1], ns[::-1]
-                    self.face(pts, self.row_uv("steel", size[i], 1.6), ns)
+                    self.face(pts, self.row_uv(edge, size[i], 1.6), ns)
         for sx in (-1, 1):
             for sy in (-1, 1):
                 for sz in (-1, 1):
@@ -167,7 +177,7 @@ class Mesh:
                     ns = [(sx, 0, 0), (0, sy, 0), (0, 0, sz)]
                     if sx * sy * sz < 0:
                         pts, ns = pts[::-1], ns[::-1]
-                    self.face([add(middle, m(q)) for q in pts], self.row_uv("steel", 1, 1)[:3], [m(q) for q in ns])
+                    self.face([add(middle, m(q)) for q in pts], self.row_uv(edge, 1, 1)[:3], [m(q) for q in ns])
 
     def sweep(self, profile, start, along, long, side, up, rows, caps=True, u0=None):
         """Runs an outline along a line. `profile` holds points (s, t) on `side` and `up`, against the clock when seen from
@@ -239,7 +249,7 @@ class Mesh:
         steps = [(0, r - e), (e, r), (long - e, r), (long, r - e)]
         ring = lambda i: [add(add(a, d, steps[i][0]), w, steps[i][1]) for w in way]
         lean = [tuple(-c for c in d), None, None, d]
-        for i, look in ((0, "steel"), (1, row), (2, "steel")):
+        for i, look in ((0, edge_of(row)), (1, row), (2, edge_of(row))):
             p, q = ring(i), ring(i + 1)
             uv = self.row_uv(look, 2 * math.pi * r, max(math.dist(steps[i], steps[i + 1]), 0.1))
             for k in range(sides):
@@ -468,9 +478,11 @@ def pier_nose():
     m.plate(-19, 158, 38, 50, 14, 10, face="plain graphite", bevel=1.6, cut=5)
     m.plate(-15, 212, 30, 4, 20, 2, face="hazard", bevel=0.3)
     # The foot: a bumper that a mech may scrape along.
-    m.block((0, 24, 2), (62, 48, 48), {"front": "graphite", "left": "graphite", "right": "graphite", "all": "plain graphite"}, 4)
-    m.plate(-29, 6, 58, 14, 26, 1.4, face="hazard", bevel=0.4)
-    m.block((0, 52, 1), (54, 9, 44), {"front": "orange", "left": "orange", "right": "orange", "all": "plain orange"}, 1.6)
+    m.block((0, 24, 0), (62, 48, 46), {"front": "graphite", "left": "graphite", "right": "graphite", "all": "plain graphite"}, 4)
+    m.plate(-29, 6, 58, 14, 23, 1.4, face="hazard", bevel=0.4)
+    for s in (-1, 1):
+        m.plate(s * 15 - 11, 24, 22, 20, 23, 1.6, face="vent", bevel=0.4)
+    m.block((0, 52.4, 0), (60, 9, 42), {"front": "orange", "left": "orange", "right": "orange", "all": "plain orange"}, 1.6)
     return m
 
 
@@ -478,10 +490,11 @@ def pier_side():
     """The flank of the front pier, 66 wide: whole plates in three sizes and a column of light. 5 studs thick at most."""
     m = Mesh("PierSide")
     m.plate(-33, 48, 66, 346, 0, 1, face="plain graphite", bevel=0.2)
-    # Its foot stands out as far as the solid one behind it, which is 14 studs here.
-    m.block((0, 28.4, 7.8), (72, 56.8, 15.6), {"front": "graphite", "top": "grate", "all": "plain graphite"}, 1.4)
-    m.plate(-34, 5, 68, 12, 15.6, 0.8, face="hazard", bevel=0.2)
-    m.plate(-34, 46, 68, 7, 15.6, 1, face="orange", bevel=0.4)
+    # Its foot stands out as far as the solid one behind it, which is 14 studs here, and is as long.
+    m.block((0, 28.4, 7.4), (74, 56.8, 14.8), {"top": "grate", "all": "plain graphite"}, 1.4)
+    m.packed(-35, 19, 70, 26, GRAPHITE, (1.2, 2.2), z=14.8)
+    m.plate(-35, 5, 70, 12, 14.8, 1.6, face="hazard", bevel=0.3)
+    m.plate(-35, 47, 70, 7, 14.8, 1.8, face="orange", bevel=0.5)
     m.packed(-33, 60, 50, 46, WHITE, (3, 5))
     m.packed(-33, 106, 50, 30, GRAPHITE, (2, 4))
     m.packed(-33, 136, 50, 62, WHITE, (3, 5))
@@ -522,7 +535,7 @@ def riser():
 def roof_seam():
     """120 studs of the girder where the roofs of two bays meet. It runs along z and hides the wedge between them."""
     m = Mesh("RoofSeam")
-    m.sweep([(-17, 0), (-13, -34), (-7, -40), (7, -40), (13, -34), (17, 0)], (0, 0, 60), (0, 0, -1), 120, (1, 0, 0), (0, 1, 0), ["beam", "plain white", "cool", "plain white", "beam", None], caps=False)
+    m.sweep([(-17, 0), (-13, -34), (-7, -40), (7, -40), (13, -34), (17, 0)], (0, 0, 60), (0, 0, -1), 120, (1, 0, 0), (0, 1, 0), ["beam", "plain graphite", "cool", "plain graphite", "beam", None], caps=False)
     for z in (-40, 0, 40):
         m.block((0, -20, z), (33, 44, 5), "plain graphite", 0.8)
     return m
@@ -540,7 +553,8 @@ def door_frame():
     m.block((26, 24, 12), (50, 48, 34), {"front": "orange", "left": "orange", "right": "orange", "all": "plain orange"}, 4)
     m.plate(4, 5, 44, 12, 29, 1, face="hazard", bevel=0.3)
     # Half of the lintel, with the housing of the door leaves.
-    m.packed(-WIDE / 2, top + 2, WIDE / 2, 34, GRAPHITE, (13, 18))
+    m.plate(-WIDE / 2, top + 2, 108, 34, 0, 18, face="plain graphite", bevel=1.6)
+    m.packed(-WIDE / 2 + 109, top + 2, WIDE / 2 - 109, 34, GRAPHITE, (13, 17))
     m.packed(-WIDE / 2, top + 58, WIDE / 2, 32, VENT[1:] + GRAPHITE, (5, 9))
     m.plate(-WIDE / 2, top + 37, WIDE / 2, 20, 0, 22, face="beam", bevel=1.4, scale=2)
     for k in range(3):
@@ -551,6 +565,7 @@ def door_frame():
 def door_leaf(kind):
     """One of the four leaves, 360 by 87.5, in two versions. They slide behind each other, so nothing stands out more than 3 studs."""
     m = Mesh(f"DoorLeaf{kind}")
+    m.plate(-WIDE / 2, 0, WIDE, 87.5, 0, 0.6, face="dark", bevel=0.1)
     m.packed(-WIDE / 2, 13, WIDE, 60, WHITE[:1] + WHITE[2:], (2.4, 3), 1.2, cut=6)
     m.plate(-WIDE / 2, 0, WIDE, 13, 0, 2.6, face="hazard", bevel=0.8)
     m.plate(-WIDE / 2, 73, WIDE, 14.5, 0, 2.6, face="beam", bevel=0.8, scale=1.6)
@@ -564,13 +579,13 @@ def truss():
     """110 studs of a roof beam: two chords with a web of steel, 46 high. It starts at x 0."""
     m = Mesh("RoofTruss")
     for y, h in ((-3.5, 7), (-42, 8)):
-        m.block((55, y, 0), (110, h, 16), {"front": "beam", "back": "beam", "bottom": "plain white", "all": "plain graphite"}, 1, skip="leftright")
+        m.block((55, y, 0), (110, h, 16), {"front": "beam", "back": "beam", "bottom": "beam", "all": "plain graphite"}, 1, skip="leftright")
     for k in range(4):
         x = 13.75 + k * 27.5
         for s in (-1, 1):
             a, b = (x - s * 12, -38, 0), (x, -7, 0)
             d = unit(add(b, a, -1))
-            m.slab(add(add(a, d, math.dist(a, b) / 2), (0, 0, 1), -2.5), d, cross((0, 0, 1), d), math.dist(a, b), 5, 5, "plain white", "plain graphite", 0.6, back=True)
+            m.slab(add(add(a, d, math.dist(a, b) / 2), (0, 0, 1), -2.5), d, cross((0, 0, 1), d), math.dist(a, b), 5, 5, "edge", "plain graphite", 0.6, back=True)
         m.block((x, -8, 0), (12, 8, 8), "plain graphite", 0.8)
     return m
 
@@ -585,13 +600,15 @@ def roof_panel(kind):
         for x in (6, 55, 104):
             down(x, 0, 10, 80, 9, face="plain graphite", bevel=1)
         for x in (30.5, 79.5):
-            for k in range(4):
-                down(x, -30 + k * 20, 38, 18.6, 1.6, face="cool", bevel=0.3)
+            # Rows of daylight strips in a dark grid, not one white pane.
+            down(x, 0, 38, 80, 1, face="plain graphite", bevel=0.2)
+            for k in range(6):
+                down(x, -33 + k * 13.2, 36, 6, 2.4, face="cool", bevel=0.3)
     else:
         for k in range(5):
-            down(55, -41.6 + k * 20.8, 109, 17, 5, face="cool" if k == 2 else "graphite" if k % 2 else "plain white", bevel=1.4, scale=1.4)
+            down(55, -41.6 + k * 20.8, 109, 17, 5, face="graphite" if k % 2 else "plain graphite" if k != 2 else "vent", bevel=1.4, scale=1.4)
         for s in (-1, 1):
-            m.tube([(0, -13, s * 24), (110, -13, s * 24)], 6.5, "plain white" if s < 0 else "plain graphite", 12, collar=36, caps=False)
+            m.tube([(0, -13, s * 24), (110, -13, s * 24)], 6.5, "plain white" if s < 0 else "plain graphite", 12, collar=55, caps=False)
         m.block((55, -9, 0), (108, 6, 9), {"front": "pipes", "back": "pipes", "bottom": "pipes", "all": "plain graphite"}, 0.6)
     return m
 
@@ -602,8 +619,8 @@ def lamp_bank():
     m.block((0, 6, 0), (112, 4, 5), {"front": "beam", "back": "beam", "all": "plain graphite"}, 0.6)
     for k in range(6):
         x = -45 + k * 18
-        m.drum((x, 5, 0), (x, -2, 0), 5, "plain graphite", 10)
-        m.drum((x, -1, 0), (x, -6, 0), 8, "plain orange", 14, "warm")
+        m.block((x, 2, 0), (7, 7, 7), "plain graphite", 1.2, skip="top")
+        m.drum((x, -1, 0), (x, -6, 0), 8, "plain orange", 12, "warm")
     return m
 
 
@@ -626,7 +643,7 @@ def track():
     m = Mesh("FloorTrack")
     up = lambda x, z, wide, high, thick, **more: m.slab((x, 0, z), (1, 0, 0), (0, 0, -1), wide, high, thick, **more)
     for s in (-1, 1):
-        up(0, s * 21, 110, 12, 0.1, face="beam", bevel=0.02, scale=1.5)
+        up(0, s * 21, 110, 10, 0.1, face="dark", bevel=0.02)
         up(0, s * 21, 110, 2.4, 0.3, face="steel", bevel=0.1)
     return m
 
@@ -668,6 +685,19 @@ def turned(x=0.0, y=0.0, z=0.0):
     return go
 
 
+def joint(m, middle, half, r):
+    """A joint of a service arm: a round body, on both ends a ring of bolts around a bearing."""
+    a, b = add(middle, (-half, 0, 0)), add(middle, (half, 0, 0))
+    m.drum(a, b, r, "plain graphite", 28, "plain orange")
+    for end, s in ((a, -1), (b, 1)):
+        m.drum(end, add(end, (s * 0.9, 0, 0)), r * 0.72, "steel", 24, "plain graphite")
+        m.drum(add(end, (s * 0.8, 0, 0)), add(end, (s * 2.2, 0, 0)), r * 0.34, "steel", 16, "steel")
+        for k in range(8):
+            q = k * math.pi / 4
+            p = add(end, (0, r * 0.54 * math.cos(q), r * 0.54 * math.sin(q)))
+            m.drum(add(p, (s * 0.8, 0, 0)), add(p, (s * 1.7, 0, 0)), r * 0.075, "steel", 6, "steel")
+
+
 def robot_arm():
     """A service arm as high as a small mech, with a welding head. It reaches to -z."""
     m = Mesh("PropArm")
@@ -680,15 +710,15 @@ def robot_arm():
     m.drum((0, 20, 0), (0, 31, 0), 14, "orange", 32, "plain orange")
     for s in (-1, 1):
         m.block((s * 11, 40, 0), (7, 30, 20), {"left": "orange", "right": "orange", "all": "plain orange"}, 2)
-    m.drum((-17, 48, 0), (17, 48, 0), 9, "plain graphite", 28, "plain white")
+    joint(m, (0, 48, 0), 17, 9)
     # Upper arm, leaning back, with its piston and hoses.
     lean = turned(x=14)
     c = add((0, 48, 0), lean((0, 34, 0)))
     m.block(c, (13, 62, 17), {"left": "orange", "right": "orange", "front": "plain orange", "back": "plain orange", "all": "plain orange"}, 2.6, lean)
     for s in (-1, 1):
-        m.block(add((0, 48, 0), lean((s * 7.4, 34, 0))), (2, 40, 9), "plain graphite", 0.6, lean)
+        m.block(add((0, 48, 0), lean((s * 7.4, 34, 0))), (2, 40, 9), {"left": "vent", "right": "vent", "all": "plain graphite"}, 0.6, lean)
     e = add((0, 48, 0), lean((0, 70, 0)))
-    m.drum(add(e, (-13, 0, 0)), add(e, (13, 0, 0)), 9.5, "plain graphite", 28, "plain white")
+    joint(m, e, 13, 9.5)
     m.tube([add((0, 48, 0), lean((9.6, 4, 9))), add((0, 48, 0), lean((9.6, 36, 11))), add((0, 48, 0), lean((9.6, 60, 8)))], 2.1, "plain white", 12, collar=30)
     m.tube([(-9, 22, 13), (-10, 46, 17), add(e, (-10, -20, 14)), add(e, (-10, 6, 11)), add(e, (-5, 8, -14))], 1.5, "dark", 10)
     # Forearm, reaching forward and down.
@@ -697,7 +727,7 @@ def robot_arm():
     m.block(c, (12, 13, 64), {"left": "orange", "right": "orange", "all": "plain orange"}, 2.4, reach)
     m.block(add(e, reach((0, 0, 12))), (14, 15, 16), {"all": "graphite"}, 2, reach)
     h = add(e, reach((0, 0, -68)))
-    m.drum(add(h, (-8.5, 0, 0)), add(h, (8.5, 0, 0)), 6.6, "plain graphite", 24, "plain white")
+    joint(m, h, 8.5, 6.6)
     drop = turned(x=-38)
     m.block(add(h, drop((0, 0, -9))), (9, 9, 12), {"all": "plain white"}, 1.4, drop)
     m.drum(add(h, drop((0, 0, -15))), add(h, drop((0, 0, -23))), 3.2, "steel", 18, "warm")
@@ -854,7 +884,7 @@ def layout(bay=1):
     two = f"{bay:02}"
     for k in (-2, 2):
         for i, digit in enumerate(two):
-            at(f"Mark{digit}", k * pitch + (13.5 if i == 0 else -13.5), 307, WALL - 6.3, 180, scale=0.72)
+            at(f"Mark{digit}", k * pitch + (18 if i == 0 else -18), 307, WALL - 6.3, 180, scale=0.62)
     # Piers between two bays. They stand on the line to the next bay: each bay makes the front of the pier on its left, and
     # the flanks that face it on both sides.
     lean = math.degrees(math.atan(TURN))
@@ -893,10 +923,12 @@ def layout(bay=1):
             step = wide / count
             for k in range(count):
                 if name or i < 7:
-                    at(name or ("RoofSkylight" if (k + i) % 2 else "RoofDucts"), k * step - wide / 2, ROOF, along, wide=step / PITCH)
+                    at(name or ("RoofDucts" if (k + i) % 3 else "RoofSkylight"), k * step - wide / 2, ROOF, along, wide=step / PITCH)
         at("RoofSeam", -half(z), ROOF, z, lean)
         for x in (-250, 0, 250):
-            at("RoofLamps", x, BEAMS - 10, z)
+            # The number of the dock hangs where the seventh lamp in the middle would be.
+            if x or i != 6:
+                at("RoofLamps", x, BEAMS - 10, z)
     at("FloorLane", 0, 0, 0)
     at("FloorBay", 0, 0, 0)
     for z in (DOOR + 34, DOOR + 357):
@@ -930,7 +962,7 @@ def layout(bay=1):
         at("FloorRing", 0, 0, 0, 45 * k)
         at("FloorWalk", 0, 0, 0, 45 * k)
     flat("MarkCrest", 0, 0, 180, STAGE + 0.15, scale=3.6)
-    flat("MarkLane", -230, lane, 180, scale=0.9)
+    flat("MarkLane", -230, lane, 0, scale=0.9)
     flat("MarkBay", -250, -228 - 60, 180, scale=0.72)
     for i, digit in enumerate(two):
         flat(f"Mark{digit}", -322 - i * 46, -228 - 60, 180, scale=0.8)
@@ -956,7 +988,7 @@ def layout(bay=1):
         at("ScreenFrame", s * 268, 176, DOOR + 21, 0, scale=0.92)
         at(f"Screen{name}", s * 268, 176, DOOR + 25.9, 0, scale=0.92)
     for s, name in ((-1, "Days"), (1, "Scan")):
-        x = s * (half(WALL - 62) - 58)
+        x = s * (half(WALL - 62) - 84)
         at("ScreenFrame", x, 182, WALL - 72, 180 + s * 38)
         q = math.radians(180 + s * 38)
         at(f"Screen{name}", x + math.sin(q) * 5.3, 182, WALL - 72 + math.cos(q) * 5.3, 180 + s * 38)
