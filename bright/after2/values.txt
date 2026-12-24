@@ -1,0 +1,36 @@
+BRIGHT SKY, ROUND 2. Code c344d2a, local copy, graphics quality 21.
+Black = average color of the black mech's body in view B. Spread = highest minus lowest channel (goal 15 or less).
+Line = how many steps of 255 a cube line differs from the plate. Lower = average of the picture's lower half (goal 110+).
+
+WINNING VALUES
+Both skies     Atmosphere density 0.16, color 242,228,210, decay 200,184,170 (haze 0.5 and glare 0 as committed)
+               Skies.SPECULAR 0.4 (was 0.8; shared by all skies)
+Clear          grade contrast -0.05, saturation 0.16 (tint, ambient, outdoor ambient as committed)
+Cloudy         grade contrast -0.05, saturation 0.14, ambient 235,220,205, outdoor ambient 250,236,222 (tint as committed)
+GoldenMorning  as committed, apart from the shared SPECULAR 0.4
+IndoorLight.STOPS 0.15 and build mode's 0.6 stay.
+
+BLACK PAINT              black      spread  line  lower B  lower D
+Clear committed          10,30,50   40      1.5   136      117
+Clear, only specular .2   7,21,37   29            134      117   metal still looks like metal
+Clear, only specular 0    5,18,32   26            133      117   metal loses its sheen
+Clear WINNER (13)        18,26,31   13      1.3   132      114   sky 112,197,223
+Cloudy committed          5,26,46   40      2.0   141
+Cloudy WINNER (16)       14,22,27   13      1.2   141      117   sky 179,214,226 (clouds in the sample)
+GoldenMorning, spec .4   39,43,47    8      2.3   131      112
+Reflection alone never gets the spread to 15. Cube lines on black are faint in every version, the committed one too.
+
+HANGAR, camera E (goal 120 to 135, at most 5 apart)
+Clear 124, Cloudy 124, GoldenMorning 124
+
+GOING OUT (Clear)
+The fade runs when the mech enters the airlock from the hangar, not during the ride. First stretch: air 0 to 0.081 in
+0.3 s, at most 0.023 in one frame. From Launch to Fight: air 0.160, exposure 0.50 and sun 3.60 the whole time.
+The test script moved the mech, and the mech jumped back to its dock for a frame now and then. Those jumps show as
+dips to about 0.14 in the airlock. They come with a camera jump of 390 studs. Not checked with a mech driven by hand.
+
+TEXT COLORS
+c344d2a does not turn these yellow: "explodes at 25%" (Hud), the picked weapon's name (WeaponBar), the damage count
+(FightFeedback). They load ShopUi, where `hazard` is #f7941d, the same orange as `rust`.
+Yellow in the pictures named damage, Cloudy-shields and shields-yellow-text: test patch to Ui.colors.scrap (#ffc93c).
+closeup-compare.png: top left as committed (Clear), top right with the patch (Cloudy), bottom shields Clear and Cloudy.
