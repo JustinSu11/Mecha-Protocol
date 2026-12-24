@@ -37,8 +37,7 @@ function RevealLayout.of(width: number, height: number, rows: number): Layout
 	local isUpright = width < height
 	local hasList = rows > 0
 	local top = EDGE + (if isCompact then 28 else 36) + GAP
-	local button =
-		{ w = math.min(BUTTON_WIDTH, math.floor((width - 2 * EDGE - THUMB) / 2)), h = if isCompact then 44 else 48 }
+	local button = { w = math.min(BUTTON_WIDTH, math.floor((width - 2 * EDGE - THUMB) / 2)), h = 44 }
 	local buttonBottom = if isCompact then 10 else 16
 	local bottom = height - buttonBottom - button.h - EDGE
 	-- One more line than its rows, for its heading. At least three lines, so it can scroll.

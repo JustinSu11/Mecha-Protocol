@@ -26,8 +26,9 @@ export type Band = {
 	) -> (),
 }
 
--- Below this many pixels of width or height, everything has a phone's sizes. Below it in width, the halves stack.
-local SMALL = 600
+-- Below this many pixels of width, or this many of height, everything has a phone's sizes. A TV is higher than that in
+-- its own offsets. Below the width, the halves stack.
+local SMALL, SHORT = 600, 500
 -- The pairs below are the big screen's size and the small one's, in pixels.
 type Pair = { number }
 -- How many fighters the table lists, and the heights of its heading and of a row.
@@ -276,7 +277,7 @@ function ResultsBand.create(parent: Instance): Band
 				return
 			end
 			local isNarrow = screen.X < SMALL
-			local isSmall = isNarrow or screen.Y < SMALL
+			local isSmall = isNarrow or screen.Y < SHORT
 			local at = if isSmall then 2 else 1
 			local function letters(label: TextLabel, sizes: Pair)
 				label.TextSize = Ui.text(sizes[at], sizes[at])

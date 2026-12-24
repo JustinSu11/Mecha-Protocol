@@ -53,6 +53,10 @@ local ui = {
 	button = thing,
 	pad = nothing,
 	tint = nothing,
+	corner = nothing,
+	text = function(size)
+		return size
+	end,
 }
 local stubs: { [string]: any } = {
 	ShopUi = ui,
