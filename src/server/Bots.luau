@@ -29,6 +29,8 @@ type Bot = {
 	seenAt: number?,
 	sawAt: number,
 	saw: boolean,
+	-- The part it sees while the middle of its target is hidden.
+	seenPart: BasePart?,
 	-- Goes up each time it starts firing, like a player pressing the trigger.
 	press: number,
 	firing: boolean,
@@ -131,6 +133,26 @@ local function anyPart(target: Model): BasePart?
 	return if #parts > 0 then parts[random:NextInteger(1, #parts)] else nil
 end
 
+-- Whether it sees its target: the middle, or else a part that sticks out from behind a wreck. It tries the part it saw last,
+-- and then one by chance. It looks ten times a second, so it soon finds one that shows.
+local function look(mech: Model, bot: Bot, from: Vector3, target: Model, body: BasePart): boolean
+	local last = bot.seenPart
+	bot.seenPart = nil
+	if canSee(mech, from, target, body.Position) then
+		return true
+	elseif last and last.Parent == target and canSee(mech, from, target, last.Position) then
+		bot.seenPart = last
+		return true
+	end
+	local children = target:GetChildren()
+	local block = children[random:NextInteger(1, #children)]
+	if not block or not block:IsA("BasePart") or block:GetAttribute("Index") == nil then
+		return false
+	end
+	bot.seenPart = if canSee(mech, from, target, block.Position) then block else nil
+	return bot.seenPart ~= nil
+end
+
 local function holdFire(mech: Model, bot: Bot)
 	if bot.firing then
 		bot.firing = false
@@ -166,7 +188,7 @@ end
 local function shoot(mech: Model, bot: Bot, target: Model, distance: number, now: number)
 	local part = bot.aimPart
 	if not part or part.Parent ~= target or now >= bot.aimAgainAt then
-		part = anyPart(target)
+		part = bot.seenPart or anyPart(target)
 		bot.aimPart = part
 		bot.aimAgainAt = now + AIM_AGAIN_AFTER
 		local function off(): number
@@ -297,7 +319,7 @@ local function think(mech: Model, bot: Bot, now: number)
 		bot.target, bot.seenAt = target, nil
 	end
 	local body = target and target.PrimaryPart
-	local sees = target ~= nil and body ~= nil and canSee(mech, position, target, body.Position)
+	local sees = target ~= nil and body ~= nil and look(mech, bot, position, target, body)
 	if sees then
 		bot.seenAt, bot.sawAt = bot.seenAt or now, now
 	elseif bot.saw then
@@ -409,6 +431,7 @@ function Bots.add(mech: Model, skill: BotBrain.Skill, targets: () -> { Model }, 
 		seenAt = nil,
 		sawAt = 0,
 		saw = false,
+		seenPart = nil,
 		waitUntil = -math.huge,
 		press = 0,
 		firing = false,

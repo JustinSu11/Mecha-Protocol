@@ -81,6 +81,9 @@ local environment: { [string]: any } = {
 				NextNumber = function()
 					return 0
 				end,
+				NextInteger = function(_, low)
+					return low
+				end,
 			}
 		end,
 	},
