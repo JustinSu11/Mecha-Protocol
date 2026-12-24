@@ -5,6 +5,7 @@ local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local SpeedLimit = require("../src/server/SpeedLimit")
 local DomeShape = require("../src/server/DomeShape")
+local Arenas = require("../src/shared/Arenas")
 local Boost = require("../src/shared/Boost")
 local Climb = require("../src/shared/Climb")
 local Flight = require("../src/shared/Flight")
@@ -72,23 +73,44 @@ local MechDrive = luau.load(fs.readFile("src/shared/MechDrive.luau"), {
 	},
 })()
 
+-- The real domes, over a small arena in the middle of the map and the hangar's yard beside it.
+local yard = roblox.Instance.new("Model")
+yard:SetAttribute("ArenaApothem", 3000)
+yard:SetAttribute("HangarMiddle", Vector3.new(0, 0, 7500))
+local ring = roblox.Instance.new("Model")
+ring.Name, ring.Parent = "HangarRing", yard
+ring:SetAttribute("YardRadius", 3202)
+ring:SetAttribute("YardHeight", 1600)
+roblox.implementMethod("Model", "GetPivot", function()
+	return CFrame.new()
+end)
+local Dome = luau.load(fs.readFile("src/server/Dome.luau"), {
+	environment = {
+		require = function(name: string)
+			return if name == "Arenas" then Arenas elseif name == "Flight" then Flight else DomeShape
+		end,
+		script = { Parent = { DomeShape = "DomeShape" } },
+		game = {
+			GetService = function()
+				return { Shared = { Arenas = "Arenas", Flight = "Flight" } }
+			end,
+		},
+		typeof = roblox.typeof or typeof,
+		Instance = roblox.Instance,
+		CFrame = CFrame,
+		Vector3 = Vector3,
+		Color3 = roblox.Color3,
+		Enum = roblox.Enum,
+	},
+})()
+Dome.build(yard)
+
 local heartbeat: (number) -> ()
 local modules: { [string]: any } = {
 	Boost = Boost,
 	Flight = Flight,
 	MechDrive = MechDrive,
-	-- The real shape of the dome, over a small arena.
-	Dome = {
-		holds = function(place: any)
-			return DomeShape.holds(3000, 0, place.Y)
-		end,
-		isUnder = function(place: any)
-			return place.Y < -DomeShape.DEEPEST
-		end,
-		ceiling = function()
-			return 1800
-		end,
-	},
+	Dome = Dome,
 	RamSpeed = require("../src/server/RamSpeed"),
 	SpeedLimit = SpeedLimit,
 }
@@ -274,6 +296,52 @@ fallen.drive(0, 3)
 assert(fallen.putBack == 1, `Fell through the ground: put back {fallen.putBack} times`)
 local place = fallen.root.Position
 assert(place.Y == edge.Y and math.abs(place.X - edge.X) < 20, `Fell through the ground at {edge} and is at {place} now`)
+
+-- No mech flies higher than 1,800 studs over the arena's floor, here at 0. One in a match that climbs more than 100 studs
+-- over that is put back, and one at the top or just over it isn't. The feet of these mechs are 15 studs under their
+-- middle, and they climb no faster than a mech may.
+for _, high in { 1800, 1895, 1960 } do
+	local flyer = pilot(60)
+	flyer.attributes.InMatch = true
+	flyer.root.Position = Vector3.new(0, 1740 + 15, 0)
+	flyer.root.CFrame = CFrame.new(flyer.root.Position)
+	-- The guard starts watching where it is now.
+	MoveGuard.pause(flyer.mech)
+	MoveGuard.watch(flyer.mech)
+	onGround = false
+	flyer.drive(0, (high - 1740) / 50, 50)
+	flyer.drive(0, 3)
+	onGround = true
+	local feet = flyer.root.Position.Y - 15
+	if high <= 1900 then
+		assert(flyer.putBack == 0, `With its feet {high} studs up it was put back {flyer.putBack} times`)
+	else
+		assert(flyer.putBack > 0 and feet <= 1901, `A mech that climbed to {high} studs is at {feet}`)
+	end
+end
+
+-- Justin asked on 2026-12-24 how flying mechs are kept in the hangar's yard. One that gets past the dome there anyway goes back
+-- under it, and one that falls through the floor goes back to where it stood. A map without a yard has neither.
+local function leavesYard(speed: number, climbs: number): any
+	local flyer = pilot(60)
+	flyer.root.CFrame = CFrame.new(0, 16, 7500)
+	flyer.root.Position = flyer.root.CFrame.Position
+	MoveGuard.watch(flyer.mech)
+	flyer.drive(0, 1)
+	onGround = false
+	flyer.drive(speed, 60, climbs)
+	onGround = true
+	return flyer
+end
+assert(leavesYard(0, 55).root.Position.Y > 1800, "A mech is kept under a dome that isn't there")
+Dome.coverYard(yard)
+local flyer = leavesYard(0, 55)
+assert(
+	flyer.putBack > 0 and flyer.root.Position.Y < 1600 + 60 + 55,
+	`It flew out of the yard, up to {flyer.root.Position.Y}`
+)
+local lost = leavesYard(0, -90)
+assert(lost.root.Position.Y > -500, `It fell out of the yard, down to {lost.root.Position.Y}`)
 
 -- Cheating. A whole mech gains nothing from any of this.
 local hack = pilot(60)

@@ -134,7 +134,7 @@ local function arrive(mech: Model)
 		return
 	end
 	local size = mech:GetExtentsSize()
-	local scale = math.clamp(math.max(size.X, size.Z) / WIDE, 0.6, 1.5)
+	local scale = math.clamp(math.max(size.X, size.Z) / WIDE, 0.6, 3)
 	play({ cage }, ARRIVES, function(now)
 		local up, open = LookShows.ease(0, CAGE_UP, now), LookShows.ease(CAGE_OPENS, ARRIVES, now)
 		local depth = CAGE_DEPTH * scale * (1 - up + open)

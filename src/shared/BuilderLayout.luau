@@ -11,7 +11,7 @@ export type Rect = { x: number, y: number, w: number, h: number }
 export type Layout = {
 	-- Phones get smaller pieces.
 	compact: boolean,
-	-- A computer with nothing open: the mouse steers the camera and a crosshair shows.
+	-- A computer or a controller with nothing open: the mouse or a stick steers the camera and a crosshair shows.
 	look: boolean,
 	-- The bar, and what is on it: the screen's name, four tools, the Power, the match clock, and EXIT and SAVE.
 	bar: Rect,
@@ -313,21 +313,25 @@ local function upright(width: number, height: number, drawer: Drawer?, isPaintin
 end
 
 -- `isPainting` puts the paint panel in the part list's place, beside the mech instead of over it. `hasBlocks` is whether
--- the part list has body blocks in it, which come in four kinds.
+-- the part list has body blocks in it, which come in four kinds. `onPad` is whether the player holds a controller.
 function BuilderLayout.of(
 	width: number,
 	height: number,
 	drawer: Drawer?,
 	isPainting: boolean?,
-	hasBlocks: boolean?
+	hasBlocks: boolean?,
+	onPad: boolean?
 ): Layout
 	local painting, blocks = isPainting == true, hasBlocks == true
 	if width >= 1000 and height >= 520 then
 		return computer(width, height, drawer, painting, blocks)
-	elseif height > width then
-		return upright(width, height, drawer, painting, blocks)
 	end
-	return sideways(width, height, drawer, painting, blocks)
+	local layout = if height > width
+		then upright(width, height, drawer, painting, blocks)
+		else sideways(width, height, drawer, painting, blocks)
+	-- A controller can't tap the mech, so on a small screen too it builds through the crosshair.
+	layout.look = onPad == true and drawer == nil
+	return layout
 end
 
 -- The row for a tip of a new player's first visit. It takes the line of help's place: it hangs down from the same top

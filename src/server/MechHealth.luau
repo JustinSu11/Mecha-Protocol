@@ -7,6 +7,7 @@ local Achievements = require(ReplicatedStorage.Shared.Achievements)
 local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
 local Damage = require(ReplicatedStorage.Shared.Damage)
 local Energy = require(ReplicatedStorage.Shared.Energy)
+local FirstFight = require(ReplicatedStorage.Shared.FirstFight)
 local MechStats = require(ReplicatedStorage.Shared.MechStats)
 local Passives = require(ReplicatedStorage.Shared.Passives)
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
@@ -18,6 +19,9 @@ local MechAssembly = require(script.Parent.MechAssembly)
 local WreckNotice = require(script.Parent.WreckNotice)
 
 local MechHealth = {}
+
+-- What a mech's Practice attribute says in the hangar's shared yard.
+MechHealth.YARD = "Yard"
 
 type Entry = {
 	state: Damage.State,
@@ -82,6 +86,22 @@ local function push(mech: Model, target: BasePart, attacker: Model, share: numbe
 	end
 end
 
+-- Whether what `attacker` does may change `victim`: its health, its shield, its weapons or how it stands. Both have to
+-- be in the same practice arena, or both in a match. In the yard only practice targets can be hurt. The attribute `Target`
+-- marks one that is everybody's, and `TargetOf` the target of one player's first fight.
+function MechHealth.mayHurt(attacker: Model, victim: Model): boolean
+	local place = victim:GetAttribute("Practice")
+	if place ~= attacker:GetAttribute("Practice") or not FirstFight.mayTrade(attacker, victim) then
+		return false
+	end
+	if place ~= MechHealth.YARD then
+		return true
+	end
+	return victim:GetAttribute("Target") == true
+		or victim:GetAttribute("TargetOf") ~= nil
+		or attacker:GetAttribute("TargetOf") ~= nil
+end
+
 -- Every mech that can take damage right now.
 function MechHealth.mechs(): { Model }
 	local mechs = {}
@@ -97,7 +117,7 @@ function MechHealth.enemiesOf(mech: Model): { Model }
 	for other in entries do
 		local squad = other:GetAttribute("Squad")
 		local isEnemy = other ~= mech and (squad == nil or squad ~= mech:GetAttribute("Squad"))
-		if isEnemy and other:GetAttribute("Practice") == mech:GetAttribute("Practice") then
+		if isEnemy and MechHealth.mayHurt(mech, other) then
 			table.insert(enemies, other)
 		end
 	end
@@ -306,7 +326,9 @@ function MechHealth.mend(target: Instance, amount: number, healer: Model): boole
 	if squad == nil or squad ~= healer:GetAttribute("Squad") then
 		return false
 	end
-	if mech:GetAttribute("Practice") ~= healer:GetAttribute("Practice") then
+	local place = mech:GetAttribute("Practice")
+	-- In the yard nobody changes another player's mech, and that goes for repairs too.
+	if place ~= healer:GetAttribute("Practice") or place == MechHealth.YARD then
 		return false
 	end
 	local state = entry.state
@@ -405,8 +427,7 @@ function MechHealth.hitPart(
 	if owner and owner:GetAttribute("AdminGod") == true then
 		return 0, 0
 	end
-	-- Mechs in a practice arena only fight others in the same one. In a match, neither has this attribute.
-	if mech:GetAttribute("Practice") ~= attacker:GetAttribute("Practice") then
+	if not MechHealth.mayHurt(attacker, mech) then
 		return 0, 0
 	end
 	local squad = mech:GetAttribute("Squad")
@@ -470,7 +491,10 @@ function MechHealth.hitPart(
 	if result.shieldBroke and not result.exploded then
 		awaitSecondWind(mech, entry)
 	end
-	Fights.record(attacker, mech, result.dealt, means, if result.exploded then state.power else nil)
+	-- Everybody's practice target pays nothing: no score, kill or anything that comes from them.
+	if mech:GetAttribute("Target") ~= true then
+		Fights.record(attacker, mech, result.dealt, means, if result.exploded then state.power else nil)
+	end
 	table.move(result.lost, 1, #result.lost, #struck.lost + 1, struck.lost)
 	if result.exploded then
 		-- What this blast broke, here and on other mechs, comes off before anything else happens.

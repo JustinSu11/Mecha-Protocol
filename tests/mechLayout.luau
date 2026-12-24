@@ -56,13 +56,20 @@ local legUp = table.clone(hovering)
 legUp[4] = { id = "JunkLeg", parent = 3, snap = 1 }
 expect("No movement part reaches the ground", legUp)
 
-expect("the height is", {
-	{ id = "JunkFrame" },
-	{ id = "JunkLeg", parent = 1, snap = 6 },
-	{ id = "JunkFrame", parent = 1, snap = 1 },
-	{ id = "JunkFrame", parent = 3, snap = 1 },
-	{ id = "JunkFrame", parent = 4, snap = 1 },
-})
+-- A mech may be 33 cubes of 10 studs in every direction, as in Robocraft (Justin, 2026-12-24).
+local tower: BuildRules.Build = { { id = "JunkFrame" }, { id = "JunkLeg", parent = 1, snap = 6 } }
+local function tall(): number
+	local bottom, top = MechLayout.bounds(tower, MechLayout.place(tower))
+	return top.y - bottom.y
+end
+while tall() <= 330 do
+	assert(
+		not string.find(table.concat(MechLayout.problems(tower), "\n"), "Too big", 1, true),
+		`A mech {tall()} studs tall doesn't fit`
+	)
+	table.insert(tower, { id = "JunkFrame", parent = if #tower == 2 then 1 else #tower, snap = 1 })
+end
+expect("the height is", tower)
 
 -- Random builds: every part touches its parent, and its axes stay a proper right-handed set.
 local ids: { string } = {}
@@ -273,6 +280,54 @@ for job, shape in LegSkin.SHAPES do
 		assert(math.abs(joint.x) <= half[1] and math.abs(joint.y) <= half[2] and math.abs(joint.z) <= half[3])
 	end
 end
+-- A part that this version doesn't have, such as one from a newer version that was taken back, is left out, and the
+-- player gets the rest of the mech. A build of nothing else, as a cheater can send one, isn't a build. Neither errors.
+for at = 1, #StarterKit.build + 1 do
+	local saved = table.clone(StarterKit.build)
+	table.insert(saved, at, { id = "FutureCannon", cell = { x = 9, y = 9, z = 9 }, face = 1 })
+	if at == 1 then
+		saved[1].grid, saved[2] = saved[2].grid, table.clone(saved[2])
+		saved[2].grid = nil
+	end
+	local loaded = assert(MechLayout.read(saved), "One unknown part keeps the player out")
+	local whole = assert(MechLayout.read(StarterKit.build))
+	assert(#loaded == #whole, `{#whole - #loaded} more parts are gone with the unknown one`)
+end
+assert(MechLayout.read({ { id = "x" } }) == nil)
+assert(MechLayout.read({ { id = "x", cell = { x = 0, y = 0, z = 0 }, face = 1 } }) == nil)
+
+-- A hollow ring an odd number of cells across can only sit half a cell off the middle, to one side or the other. A
+-- mech saved on either side stays there, and one that was built far off comes to the middle once and stays.
+local function ring(x0: number, z0: number): BuildRules.Build
+	local made: BuildRules.Build = { { id = "JunkCube", cell = { x = x0, y = 0, z = z0 }, face = 1, grid = 10 } }
+	for x = 0, 4 do
+		for z = 0, 4 do
+			if (x == 0 or x == 4 or z == 0 or z == 4) and x + z > 0 then
+				table.insert(made, { id = "JunkCube", cell = { x = x0 + x, y = 0, z = z0 + z }, face = 1 })
+			end
+		end
+	end
+	return made
+end
+local function sitsAt(mech: BuildRules.Build): string
+	local from, to = MechLayout.bounds(mech, MechLayout.place(mech))
+	return `{from.x} {from.y} {from.z} to {to.x} {to.y} {to.z}`
+end
+for _, x in { -3, -2 } do
+	for _, z in { -3, -2 } do
+		local saved = ring(x, z)
+		local loaded = assert(MechLayout.read(saved))
+		assert(sitsAt(loaded) == sitsAt(saved), `a saved ring jumps from {sitsAt(saved)} to {sitsAt(loaded)}`)
+	end
+end
+local once = assert(MechLayout.read(ring(7, -12)))
+local from, to = MechLayout.bounds(once, MechLayout.place(once))
+assert(
+	math.abs(from.x + to.x) <= 10 and math.abs(from.z + to.z) <= 10,
+	`the ring stayed off the middle, {sitsAt(once)}`
+)
+local twice = assert(MechLayout.read(once))
+assert(sitsAt(twice) == sitsAt(once), `the ring moves again, from {sitsAt(once)} to {sitsAt(twice)}`)
 print(
 	"ok: bent legs, the starter mech's shape, size limit, reaching the ground, turns, overlaps and 2000 random builds"
 )

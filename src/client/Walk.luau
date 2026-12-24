@@ -1561,6 +1561,7 @@ function Walk.start()
 	mechs.ChildRemoved:Connect(function(mech)
 		if mech:IsA("Model") then
 			paces[mech] = nil
+			MechDrive.forget(mech)
 		end
 	end)
 	Nearby.animate(animate)

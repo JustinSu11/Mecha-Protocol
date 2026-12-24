@@ -259,6 +259,27 @@ assert(said() == "" and next(kept) == nil)
 walker.set("Thrusting", nil)
 body.Anchored = false
 
+-- Thrusters that only lift it are heard too: as it takes off, while it holds its height in the air and on the way down.
+walker.set("Lifting", true)
+grounded, body.AssemblyLinearVelocity = false, Vector3.new(0, 30, 0)
+look(walker)
+assert(said() == "ThrustStart" and kept.Thrust == 1, "Thrusters that lift a mech are silent")
+for _, speed in { 0, -60 } do
+	body.AssemblyLinearVelocity = Vector3.new(0, speed, 0)
+	look(walker)
+	assert(said() == "" and kept.Thrust == 1, `The thrusters were cut off while it flew at {speed}`)
+end
+-- Boosting on top of that doesn't light them a second time, and letting go of it leaves them lifting.
+walker.set("Thrusting", true)
+look(walker)
+walker.set("Thrusting", nil)
+look(walker)
+assert(said() == "" and kept.Thrust == 1)
+walker.set("Lifting", nil)
+grounded, body.AssemblyLinearVelocity = true, Vector3.zero
+look(walker)
+assert(said() == "" and kept.Thrust == nil, "The thrusters still sound after it landed")
+
 -- A missile locks on once.
 walker.children.JunkMissile.set("Charging", true)
 look(walker)
@@ -415,6 +436,21 @@ pass(0.2)
 assert(not kept.Lift)
 yard.set("LiftState", "Raised")
 assert(said() == "")
+-- From a yard, the way to the arena has no door. The lift is heard from the moment the loading screen goes away, and not before.
+state.set("HasYard", true)
+pilot.set("InMatch", true)
+yard.set("LiftState", "Loading")
+pass(5)
+assert(said() == "" and not kept.Lift, "The lift is heard behind the loading screen")
+yard.set("LiftState", "Launching")
+pass(0.2)
+assert(said() == "" and kept.Lift, "The ride up is silent")
+yard.set("LiftState", "Raised")
+assert(said() == "FightStart")
+pass(0.1)
+assert(not kept.Lift)
+pilot.set("InMatch", nil)
+state.set("HasYard", nil)
 -- The first XP is what was saved.
 player.signals.XP, player.values.XP = nil, nil
 start("MatchSounds")

@@ -31,10 +31,19 @@ local modules: { [string]: any } = {
 		isSkating = function()
 			return false
 		end,
+		grounded = function()
+			return true
+		end,
 	},
 	Dome = {
 		holds = function()
 			return true
+		end,
+		ceiling = function()
+			return 1800
+		end,
+		isUnder = function()
+			return false
 		end,
 	},
 }

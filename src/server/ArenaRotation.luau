@@ -1,8 +1,11 @@
 --!strict
 local Lighting = game:GetService("Lighting")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 local TweenService = game:GetService("TweenService")
+local Arenas = require(ReplicatedStorage.Shared.Arenas)
+local Skies = require(ReplicatedStorage.Shared.Skies)
 local Ground = require(script.Parent.ArenaGround)
 local Plan = require(script.Parent.ArenaPlan)
 local Launch = require(script.Parent.ArenaLaunch)
@@ -46,7 +49,7 @@ local function slotPlaces(yard: Model, arena: Instance, slotSize: number): { Pla
 	local places: { Plan.Place } = {}
 	for index, mark in marks do
 		assert(mark:IsA("BasePart") and mark.Anchored, `{mark.Name} in ModuleSlots has to be an anchored part`)
-		local offset = yard:GetPivot():PointToObjectSpace(mark.Position)
+		local offset = Arenas.frame(yard):PointToObjectSpace(mark.Position)
 		places[index] = { x = offset.X, z = offset.Z, y = offset.Y }
 	end
 	return places
@@ -56,59 +59,64 @@ local function fade(window: BasePart, transparency: number)
 	TweenService:Create(window, TweenInfo.new(FROST_TIME), { Transparency = transparency }):Play()
 end
 
-local function applySky(preset: Instance)
-	-- The kit owns only these four effects. Keep other lighting and post-processing.
-	local replacements = {}
-	for _, name in { "YardSky", "YardAir", "YardGrade" } do
-		table.insert(replacements, child(preset, name):Clone())
+-- Puts `effect` into Lighting in place of the last sky's.
+local function swap(effect: Instance, name: string)
+	local old = Lighting:FindFirstChild(name)
+	if old then
+		old:Destroy()
 	end
-	local cover = preset:GetAttribute("CloudCover")
-	local density = preset:GetAttribute("CloudDensity")
-	local color = preset:GetAttribute("CloudColor")
-	assert(
-		typeof(cover) == "number" and typeof(density) == "number" and typeof(color) == "Color3",
-		"Invalid cloud settings"
-	)
-	local brightness = preset:GetAttribute("Brightness")
-	local clock = preset:GetAttribute("ClockTime")
-	local ambient = preset:GetAttribute("Ambient")
-	local outdoors = preset:GetAttribute("OutdoorAmbient")
-	local wind = preset:GetAttribute("Wind")
-	assert(typeof(brightness) == "number" and typeof(clock) == "number", "Missing sky brightness or time")
-	assert(
-		typeof(ambient) == "Color3" and typeof(outdoors) == "Color3" and typeof(wind) == "Vector3",
-		"Invalid sky colors or wind"
-	)
+	effect.Name = name
+	effect.Parent = Lighting
+end
+
+-- Sets only the sky's own light and three effects. Other lighting and post-processing stays.
+local function applySky(sky: Skies.Sky)
 	-- A Clouds instance only renders under Terrain. Keep a single active layer there.
 	local clouds = workspace.Terrain:FindFirstChild("YardClouds") or Instance.new("Clouds")
 	assert(clouds:IsA("Clouds"), "Expected Clouds layer")
 	clouds.Name = "YardClouds"
-	clouds.Cover = cover
-	clouds.Density = density
-	clouds.Color = color
-	clouds.Enabled = cover > 0
+	clouds.Cover = sky.clouds.cover
+	clouds.Density = sky.clouds.density
+	clouds.Color = sky.clouds.color
+	clouds.Enabled = sky.clouds.cover > 0
 	clouds.Parent = workspace.Terrain
-	for _, effect in replacements do
-		local old = Lighting:FindFirstChild(effect.Name)
-		if old then
-			old:Destroy()
-		end
-		effect.Parent = Lighting
-	end
-	Lighting.ClockTime = clock
-	Lighting.Brightness = brightness
-	Lighting.Ambient = ambient
-	Lighting.OutdoorAmbient = outdoors
-	workspace.GlobalWind = wind
+
+	-- Without pictures, Roblox draws its own sky, so there is nothing that could fail to load and leave it black.
+	local dome = Instance.new("Sky")
+	dome.SkyboxBk, dome.SkyboxDn, dome.SkyboxFt = "", "", ""
+	dome.SkyboxLf, dome.SkyboxRt, dome.SkyboxUp = "", "", ""
+	swap(dome, "YardSky")
+
+	local air = Instance.new("Atmosphere")
+	air.Density = sky.air.density
+	air.Haze = sky.air.haze
+	air.Glare = sky.air.glare
+	air.Color = sky.air.color
+	air.Decay = sky.air.decay
+	swap(air, "YardAir")
+
+	local grade = Instance.new("ColorCorrectionEffect")
+	grade.Contrast = sky.grade.contrast
+	grade.Saturation = sky.grade.saturation
+	grade.TintColor = sky.grade.tint
+	swap(grade, "YardGrade")
+
+	Lighting.ClockTime = sky.clock
+	Lighting.Brightness = sky.sun
+	Lighting.Ambient = sky.ambient
+	Lighting.OutdoorAmbient = sky.outdoors
+	Lighting.ExposureCompensation = Skies.EXPOSURE
+	Lighting.EnvironmentDiffuseScale = Skies.DIFFUSE
+	Lighting.EnvironmentSpecularScale = Skies.SPECULAR
+	workspace.GlobalWind = sky.wind
 end
 
 -- Called once at the start of each break, after clearing the arena. Swaps one module at a time, so the server never
 -- stops for all of them at once. Returns when the new arena stands, after a second or two.
 function Rotation.prepareBreak(yard: Model)
-	assert(yard:GetAttribute("LiftState") ~= "Launching", "Launch in progress")
+	assert(not Launch.isRunning(yard), "Launch in progress")
 	local kit = child(ServerStorage, "ScrapyardKit")
 	local modules = child(kit, "Modules")
-	local skies = child(kit, "Skies")
 	local arena = child(yard, "Arena")
 	local current = child(arena, "Layout")
 	local previous: { string } = {}
@@ -124,6 +132,10 @@ function Rotation.prepareBreak(yard: Model)
 	assert(#locks == yard:GetAttribute("Airlocks"), "Missing airlock")
 	local windows: { BasePart } = {}
 	for _, lock in locks do
+		-- A place in the hangar's yard has no window.
+		if lock:IsA("Model") and Launch.isInYard(lock) then
+			continue
+		end
 		local gate = lock:FindFirstChild("Forcefield")
 		assert(
 			gate and gate:IsA("BasePart") and gate.CanCollide and gate.CanQuery and gate.Transparency < 1,
@@ -136,7 +148,7 @@ function Rotation.prepareBreak(yard: Model)
 	local slotSize = yard:GetAttribute("SlotSize")
 	assert(typeof(slotSize) == "number", "Missing SoloYard.SlotSize")
 	local places = slotPlaces(yard, arena, slotSize)
-	local plan = Plan.nextLayout(names(modules), names(skies), previous, sky, slotSize, places)
+	local plan = Plan.nextLayout(names(modules), Skies.names(), previous, sky, slotSize, places)
 	-- Check every template first, so a broken one can't remove the playable map.
 	local templates: { Model } = {}
 	for index, choice in plan.slots do
@@ -153,7 +165,7 @@ function Rotation.prepareBreak(yard: Model)
 	end
 	yard:SetAttribute("Frosted", true)
 	task.wait(FROST_TIME)
-	applySky(child(skies, plan.sky))
+	applySky(Skies.list[plan.sky])
 	current:SetAttribute("Sky", plan.sky)
 	for _, slot in old do
 		RunService.Heartbeat:Wait()
@@ -173,7 +185,9 @@ function Rotation.prepareBreak(yard: Model)
 			marker:SetAttribute("ScrapWeight", choice.scrapWeight / #markers)
 		end
 		slot:PivotTo(
-			yard:GetPivot() * CFrame.new(choice.x, choice.y, choice.z) * CFrame.Angles(0, choice.turns * math.pi / 2, 0)
+			Arenas.frame(yard)
+				* CFrame.new(choice.x, choice.y, choice.z)
+				* CFrame.Angles(0, choice.turns * math.pi / 2, 0)
 		)
 		-- Building it and adding it to the world each take a moment, so they get their own frames.
 		RunService.Heartbeat:Wait()

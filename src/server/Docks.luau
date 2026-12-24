@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local DockPlan = require(ReplicatedStorage.Shared.DockPlan)
 local Looks = require(ReplicatedStorage.Shared.Looks)
+local MechSize = require(ReplicatedStorage.Shared.MechSize)
 local Collisions = require(script.Parent.Collisions)
 local Funnels = require(script.Parent.Funnels)
 local MechAssembly = require(script.Parent.MechAssembly)
@@ -33,7 +34,7 @@ export type Loan = { rig: CFrame, ground: CFrame }
 local free: { Dock } = {}
 local lent: { [Loan]: { dock: Dock, leave: () -> () } } = {}
 local mechs: Folder
--- A mech this close to the middle of a dock is in the way of another one, in studs.
+-- A mech of up to 120 studs this close to the middle of a dock is in the way of another one, in studs.
 local OCCUPIED = 130
 
 local function bodyOf(character: Model?): (BasePart?, Humanoid?)
@@ -58,8 +59,11 @@ end
 local function isOccupied(dock: Dock): boolean
 	local ground = groundOf(dock).Position
 	for _, mech in mechs:GetChildren() do
-		if mech:IsA("Model") and ((mech:GetPivot().Position - ground) * Vector3.new(1, 0, 1)).Magnitude < OCCUPIED then
-			return true
+		if mech:IsA("Model") then
+			local away = ((mech:GetPivot().Position - ground) * Vector3.new(1, 0, 1)).Magnitude
+			if away < OCCUPIED + MechSize.beyond(mech) then
+				return true
+			end
 		end
 	end
 	return false
@@ -79,6 +83,16 @@ local function clear(bay: Bay)
 	if bay.mech then
 		bay.mech:Destroy()
 		bay.mech = nil
+	end
+end
+
+-- Lets mechs through a pilot who is plugged into a rig: a wide, low one stood on its pilot's head there and jumped.
+-- Pilots on foot are as solid to mechs as before.
+function Docks.setInRig(pilot: Model, inRig: boolean)
+	for _, item in pilot:GetDescendants() do
+		if item:IsA("BasePart") then
+			item.CollisionGroup = if inRig then MechAssembly.DOCKS else "Default"
+		end
 	end
 end
 
@@ -165,6 +179,9 @@ function Docks.dock(player: Player)
 	if body then
 		body.Anchored = false
 	end
+	if player.Character then
+		Docks.setInRig(player.Character, false)
+	end
 	player.ReplicationFocus = nil
 	bay.pilotPrompt.Enabled = true
 	bay.buildPrompt.Enabled = true
@@ -198,7 +215,9 @@ function Docks.bringHome(player: Player)
 	local bay = bays[player]
 	local character = player.Character
 	if bay and character then
-		character:PivotTo(rigOf(bay.dock))
+		local body, humanoid = bodyOf(character)
+		local rise = if body and humanoid then DockPlan.pilotRise(humanoid.HipHeight, body.Size.Y) else 0
+		character:PivotTo(rigOf(bay.dock) + Vector3.yAxis * rise)
 	end
 end
 
@@ -228,13 +247,17 @@ function Docks.rigPosition(player: Player): Vector3?
 	return bay and bay.dock.rig.Position
 end
 
--- Plugs a player into their docked mech. Returns whether it worked.
+-- Plugs a player into their docked mech. Returns whether it worked. It doesn't from a spectator seat, which would come
+-- along to the rig.
 function Docks.board(player: Player): boolean
 	local bay = bays[player]
 	local mech = bay and bay.mech
 	local root = mech and mech.PrimaryPart
-	local body = bodyOf(player.Character)
-	if not bay or bay.piloting or not mech or not root or not body then
+	local body, humanoid = bodyOf(player.Character)
+	if not bay or bay.piloting or not mech or not root or not body or not humanoid then
+		return false
+	end
+	if humanoid.SeatPart or player:GetAttribute("Watching") ~= nil then
 		return false
 	end
 	bay.piloting = true
@@ -242,6 +265,9 @@ function Docks.board(player: Player): boolean
 	bay.buildPrompt.Enabled = false
 	Docks.bringHome(player)
 	body.Anchored = true
+	if player.Character then
+		Docks.setInRig(player.Character, true)
+	end
 	player.ReplicationFocus = root
 	Docks.handOver(player, mech)
 	mech:SetAttribute("Piloted", true)
@@ -359,12 +385,10 @@ function Docks.start(yard: Model)
 	for _, model in folder:GetChildren() do
 		table.insert(free, readDock(model))
 	end
-	-- The number post of each bay stands beside the way out, where it would hook a mech like a post of the dock.
-	local concourse = ring:FindFirstChild("Concourse")
-	for _, bay in if concourse then concourse:GetChildren() else {} do
-		local post = bay:FindFirstChild("Signpost")
-		if post and post:IsA("BasePart") then
-			post.CollisionGroup = MechAssembly.DOCKS
+	-- The plinths of the hall's walls keep only pilots on foot away. They would trip a mech that drives along a wall.
+	for _, item in ring:GetDescendants() do
+		if item:IsA("BasePart") and item.Name == DockPlan.WALL_FOOT then
+			item.CollisionGroup = MechAssembly.DOCKS
 		end
 	end
 	-- The elevator stands beside Dock 01. A mech that turned there climbed it from ledge to ledge, up to its roof.
