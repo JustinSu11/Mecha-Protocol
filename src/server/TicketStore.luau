@@ -5,6 +5,7 @@ local HttpService = game:GetService("HttpService")
 local MemoryStoreService = game:GetService("MemoryStoreService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
+local ServerBoost = require(ReplicatedStorage.Shared.ServerBoost)
 local MatchMaker = require(script.Parent.MatchMaker)
 
 local TicketStore = {}
@@ -25,6 +26,10 @@ local LISTING_LIFE = 120
 -- A leader that stops renewing is replaced after this many seconds.
 local LEAD_LIFE = 6
 local PLAN_LIFE = 600
+-- A note only has to last the way to the next server.
+local NOTE_LIFE = 600
+-- Buying a boost again adds to it, but a day of it left can't be real.
+local MOST_AHEAD = 24 * 60 * 60
 local MOST_READ = 100
 local LONGEST_ID = 64
 -- The sort key of tickets that have a match or were cancelled. It is far above any time, so reading the waiting ones
@@ -310,12 +315,8 @@ function TicketStore.close(id: string)
 	end)
 end
 
--- Who is coming to this match, or nothing if there is no such plan or it couldn't be read.
-function TicketStore.plan(id: string): Plan?
-	local ok, raw = pcall(function(): unknown
-		return plans():GetAsync(id)
-	end)
-	if not ok or type(raw) ~= "table" then
+local function readPlan(raw: unknown): Plan?
+	if type(raw) ~= "table" then
 		return nil
 	end
 	local data = raw :: { [string]: unknown }
@@ -333,6 +334,56 @@ function TicketStore.plan(id: string): Plan?
 		table.insert(tickets, ticket)
 	end
 	return { level = of, bracket = within :: string, tickets = tickets }
+end
+
+-- Who is coming to this match, or nothing if there is no such plan. The second value is false if it couldn't be read, so
+-- the caller can try again instead of taking it that there is none.
+function TicketStore.plan(id: string): (Plan?, boolean)
+	local ok, raw = pcall(function(): unknown
+		return plans():GetAsync(id)
+	end)
+	if not ok then
+		return nil, false
+	end
+	return readPlan(raw), true
+end
+
+local function notes(): MemoryStoreHashMap
+	return MemoryStoreService:GetHashMap("Notes")
+end
+
+-- Leaves when a player's server boosts end for the server they move to. Teleport data can be faked, so it can't go there.
+function TicketStore.leaveNote(userId: number, boosts: { [string]: number })
+	local ok, problem = pcall(function()
+		notes():SetAsync(tostring(userId), boosts, NOTE_LIFE)
+	end)
+	if not ok then
+		warn(`Leaving the boosts of {userId} failed: {problem}`)
+	end
+end
+
+-- The boosts left for this player that are still on, or nothing. It only reads, so a second look still finds them.
+function TicketStore.takeNote(userId: number): { [string]: number }?
+	local ok, raw = pcall(function(): unknown
+		return notes():GetAsync(tostring(userId))
+	end)
+	if not ok then
+		warn(`Reading the boosts of {userId} failed: {raw}`)
+		return nil
+	end
+	if type(raw) ~= "table" then
+		return nil
+	end
+	local data = raw :: { [string]: unknown }
+	local now = os.time()
+	local boosts: { [string]: number } = {}
+	for _, kind in ServerBoost.KINDS do
+		local at = data[kind]
+		if type(at) == "number" and at > now and at <= now + MOST_AHEAD then
+			boosts[kind] = at
+		end
+	end
+	return if next(boosts) then boosts else nil
 end
 
 function TicketStore.finish(id: string)

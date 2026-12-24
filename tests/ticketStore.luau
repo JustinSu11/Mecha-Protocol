@@ -157,7 +157,12 @@ local services = {
 			return map(`hash {name}`)
 		end,
 	},
-	ReplicatedStorage = { Shared = { GameConfig = require("../src/shared/GameConfig") } },
+	ReplicatedStorage = {
+		Shared = {
+			GameConfig = require("../src/shared/GameConfig"),
+			ServerBoost = require("../src/shared/ServerBoost"),
+		},
+	},
 }
 
 -- What one hangar server has: its own copy of the module.
@@ -174,6 +179,7 @@ local function server(level: string?, bracket: string?): any
 				return module
 			end,
 			Enum = { SortDirection = { Ascending = "Ascending" } },
+			warn = function() end,
 			os = {
 				time = function()
 					return now
@@ -265,7 +271,9 @@ local kept = `match-{guids}`
 now += 599
 assert(a.plan(kept), "The plan was gone before 10 minutes")
 now += 2
-assert(a.plan(kept) == nil, "The plan stayed after 10 minutes")
+local gonePlan, couldRead = a.plan(kept)
+assert(gonePlan == nil, "The plan stayed after 10 minutes")
+assert(couldRead, "A plan that is gone looked like a store that can't be read")
 
 -- One server leads at a time. It keeps the job by renewing, and loses it 6 seconds after it stops.
 reset()
@@ -427,6 +435,8 @@ local got, worked = a.refresh(patient)
 assert(got == nil and not worked, "A failed refresh looked fine")
 assert(a.cancel("patient") == nil and a.takeLead("a") == false, "A failed call claimed something")
 assert(a.open() == nil and a.plan("match-1") == nil, "A failed read gave data")
+local _, readable = a.plan("match-1")
+assert(not readable, "A failed read looked like there was no such plan")
 assert(a.start({ tickets = { patient } }) == false, "A match started while nothing could be stored")
 a.finish("match-1")
 down = false
@@ -744,5 +754,24 @@ do
 	assert(made > 0, "No match started")
 	assert(used < limit, "The queue needs more request units than Roblox gives")
 end
+
+-- A player's server boosts wait 10 minutes for the server they move to, and reading them doesn't use them up.
+reset()
+a, b = server(), server("Duo")
+a.leaveNote(5, { Scrap = now + 900, XP = now - 1 })
+local note = b.takeNote(5)
+assert(note and note.Scrap == now + 900, "The boost didn't reach the next server")
+assert(note.XP == nil, "A boost that ran out was handed on")
+assert(b.takeNote(5), "A second look found nothing")
+assert(b.takeNote(6) == nil, "Another player got the boost")
+now += 601
+assert(b.takeNote(5) == nil, "The note stayed after 10 minutes")
+-- Only known boosts that could be real come through.
+a.leaveNote(7, { Gold = now + 60, Scrap = now + 10 * 24 * 60 * 60 })
+assert(b.takeNote(7) == nil, "A boost that can't be real got through")
+down = true
+a.leaveNote(5, { Scrap = now + 900 })
+assert(b.takeNote(5) == nil, "A failed call gave a boost")
+down = false
 
 print("ticketStore: ok")

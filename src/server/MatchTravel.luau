@@ -1,0 +1,297 @@
+--!strict
+-- Moves a squad from one server of the game to another, and back. See "Matches on their own servers" in
+-- docs/DESIGN.md. The save is stored and given up before anyone moves, and comes back if the move fails. Server boosts
+-- go along through a memory store, and the other server counts how long the way took.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TeleportService = game:GetService("TeleportService")
+local ServerBoost = require(ReplicatedStorage.Shared.ServerBoost)
+local PlayerData = require(script.Parent.PlayerData)
+local ServerBoosts = require(script.Parent.ServerBoosts)
+local TicketStore = require(script.Parent.TicketStore)
+local Tracking = require(script.Parent.Tracking)
+local TryDrive = require(script.Parent.TryDrive)
+
+local MatchTravel = {}
+
+-- Time for their screens to save and close the builder and to put up the loading screen.
+local SCREENS_FOR = 1.5
+-- Roblox's example of a safe teleport: 5 tries, a second apart, and a longer wait after "Flooded".
+local TRIES = 5
+local AGAIN_AFTER = 1
+local FLOODED_AFTER = 15
+-- A teleport that was accepted but hasn't taken the player away after this long has failed.
+local GONE_WITHIN = 45
+-- How old the time a player was sent at may be when they arrive. The margin is for two servers' clocks.
+local OLDEST_SENT = 5 * 60
+local CLOCKS_APART = 5
+
+-- Another try can't find a game that isn't there, or allow what isn't allowed. A server that is full or has ended can
+-- be followed by another one, so those are tried again.
+local HOPELESS: { [Enum.TeleportResult]: boolean } = {
+	[Enum.TeleportResult.GameNotFound] = true,
+	[Enum.TeleportResult.Unauthorized] = true,
+}
+
+type Trip = {
+	match: string?,
+	since: number?,
+	way: "Match" | "Hangar",
+	-- The user ids of everyone who moves together.
+	party: { number },
+	-- Why Roblox said a player's teleport didn't start.
+	failed: { [Player]: Enum.TeleportResult },
+}
+
+local moving: { [Player]: Trip } = {}
+-- Those a teleport is under way for, so that leaving now means they went.
+local sent: { [Player]: boolean } = {}
+-- Those who came for a match, with when they were sent, until their lift is up.
+local arrived: { [Player]: number } = {}
+
+function MatchTravel.isMoving(player: Player): boolean
+	return moving[player] ~= nil
+end
+
+local function isOnTrip(player: Player, trip: Trip): boolean
+	return moving[player] == trip and player.Parent ~= nil
+end
+
+local function onTrip(players: { Player }, trip: Trip): { Player }
+	local here = {}
+	for _, player in players do
+		if isOnTrip(player, trip) then
+			table.insert(here, player)
+		end
+	end
+	return here
+end
+
+-- Runs `work` for every player at the same time, and returns once all of it is done.
+local function together(players: { Player }, work: (Player) -> ())
+	local left = #players
+	for _, player in players do
+		task.spawn(function()
+			local ok, problem = pcall(work, player)
+			if not ok then
+				warn(`Moving {player.UserId} failed: {problem}`)
+			end
+			left -= 1
+		end)
+	end
+	while left > 0 do
+		task.wait(0.1)
+	end
+end
+
+local function leaveNote(player: Player)
+	local ends = ServerBoosts.endsFor(player)
+	local boosts: { [string]: number } = {}
+	for _, kind in ServerBoost.KINDS do
+		boosts[kind] = ends[kind]
+	end
+	if next(boosts) then
+		TicketStore.leaveNote(player.UserId, boosts)
+	end
+end
+
+local function teleport(players: { Player }, trip: Trip)
+	local options = Instance.new("TeleportOptions")
+	-- Without a reserved server, Roblox picks a public one.
+	if trip.match then
+		options.ReservedServerId = trip.match
+	end
+	options:SetTeleportData({ party = trip.party, match = trip.match, since = trip.since, sentAt = os.time() })
+	TeleportService:TeleportAsync(game.PlaceId, players, options)
+end
+
+-- Sends the squad, and again whoever it didn't work for, until all of them are gone or it gives up.
+local function travel(group: { Player }, trip: Trip)
+	local tries = 0
+	local due = onTrip(group, trip)
+	local acceptedAt: number? = nil
+	while #onTrip(group, trip) > 0 do
+		due = onTrip(due, trip)
+		if #due > 0 and tries < TRIES then
+			tries += 1
+			for _, player in due do
+				trip.failed[player] = nil
+				sent[player] = true
+			end
+			local ok, problem = pcall(teleport, due, trip)
+			if ok then
+				acceptedAt = time()
+				due = {}
+			else
+				warn(`Teleport try {tries} failed: {problem}`)
+				for _, player in due do
+					sent[player] = nil
+				end
+				if tries < TRIES then
+					task.wait(if string.find(tostring(problem), "Flooded") then FLOODED_AFTER else AGAIN_AFTER)
+				end
+			end
+		elseif not acceptedAt or time() - acceptedAt >= GONE_WITHIN then
+			return
+		else
+			-- Roblox tells of a failed teleport later, once for each player.
+			local isAnyUnderWay, isFlooded, isAnyToRetry = false, false, false
+			for _, player in onTrip(group, trip) do
+				local result = trip.failed[player]
+				if not result then
+					isAnyUnderWay = true
+				elseif tries < TRIES and not HOPELESS[result] then
+					isAnyToRetry = true
+					isFlooded = isFlooded or result == Enum.TeleportResult.Flooded
+				end
+			end
+			if isAnyToRetry then
+				-- The wait also collects the others who failed, so that they are tried together.
+				task.wait(if isFlooded then FLOODED_AFTER else AGAIN_AFTER)
+				for _, player in onTrip(group, trip) do
+					local result = trip.failed[player]
+					if result and not HOPELESS[result] then
+						table.insert(due, player)
+					end
+				end
+			elseif isAnyUnderWay then
+				task.wait(0.1)
+			else
+				return
+			end
+		end
+	end
+end
+
+function MatchTravel.send(players: { Player }, match: string?, since: number?): { Player }
+	local trip: Trip = {
+		match = match,
+		since = since,
+		way = if match then "Match" else "Hangar",
+		party = {},
+		failed = {},
+	}
+	local group: { Player } = {}
+	for _, player in players do
+		if player.Parent and not moving[player] then
+			moving[player] = trip
+			table.insert(group, player)
+			player:SetAttribute("Moving", trip.way)
+			player:SetAttribute("Mustering", true)
+		end
+	end
+	if #group == 0 then
+		return group
+	end
+	task.wait(SCREENS_FOR)
+
+	local stored: { [Player]: boolean } = {}
+	together(onTrip(group, trip), function(player)
+		-- A test drive that can't be ended must not keep the save from being stored.
+		local ok, problem = pcall(TryDrive.stop, player)
+		if not ok then
+			warn(`Ending the test drive of {player.UserId} failed: {problem}`)
+		end
+		if PlayerData.handOver(player) then
+			stored[player] = true
+			leaveNote(player)
+		end
+	end)
+	-- Squads travel together, so one save that isn't stored keeps all of them here. Someone who left doesn't count.
+	local isAllStored = true
+	for _, player in onTrip(group, trip) do
+		isAllStored = isAllStored and stored[player] == true
+	end
+	if isAllStored then
+		for _, player in onTrip(group, trip) do
+			table.insert(trip.party, player.UserId)
+		end
+		travel(group, trip)
+	end
+
+	local stayed = onTrip(group, trip)
+	for _, player in stayed do
+		sent[player] = nil
+		Tracking.event(player, "ServerMove", 1, `Failed {trip.way}`)
+	end
+	together(stayed, function(player)
+		PlayerData.takeBack(player)
+	end)
+	local here = onTrip(stayed, trip)
+	for _, player in here do
+		moving[player] = nil
+		player:SetAttribute("Moving", nil)
+		player:SetAttribute("Mustering", nil)
+	end
+	return here
+end
+
+function MatchTravel.landed(player: Player)
+	local sentAt = arrived[player]
+	if sentAt then
+		arrived[player] = nil
+		Tracking.event(player, "SecondsToArena", math.max(os.time() - sentAt, 0))
+	end
+end
+
+-- What a player brought from the server they came from. The teleport data comes through their device, so it can be
+-- faked: it is only counted, never trusted.
+local function arrive(player: Player)
+	local join = player:GetJoinData()
+	if join.SourcePlaceId ~= game.PlaceId then
+		return
+	end
+	local data: unknown = join.TeleportData
+	if type(data) == "table" then
+		local fields = data :: { [string]: unknown }
+		local sentAt, match = fields.sentAt, fields.match
+		local now = os.time()
+		if type(sentAt) == "number" and sentAt >= now - OLDEST_SENT and sentAt <= now + CLOCKS_APART then
+			local way = if type(match) == "string" then "Match" else "Hangar"
+			if way == "Match" then
+				arrived[player] = sentAt
+			end
+			Tracking.event(player, "ServerMove", 1, `Arrived {way}`)
+		end
+	end
+	local note = TicketStore.takeNote(player.UserId)
+	if note then
+		local ends: { [ServerBoost.Kind]: number } = {}
+		for _, kind in ServerBoost.KINDS do
+			ends[kind] = note[kind]
+		end
+		ServerBoosts.carry(player, ends)
+	end
+end
+
+function MatchTravel.start()
+	TeleportService.TeleportInitFailed:Connect(function(player: Instance, result: Enum.TeleportResult, message: string)
+		if not player:IsA("Player") then
+			return
+		end
+		local trip = moving[player]
+		-- "IsTeleporting" means that a move is under way already.
+		if not trip or result == Enum.TeleportResult.Success or result == Enum.TeleportResult.IsTeleporting then
+			return
+		end
+		warn(`Teleporting {player.UserId} failed: {result.Name}, {message}`)
+		trip.failed[player] = result
+		sent[player] = nil
+	end)
+	Players.PlayerRemoving:Connect(function(player: Player)
+		local trip = moving[player]
+		if trip then
+			if sent[player] then
+				Tracking.event(player, "ServerMove", 1, `Sent {trip.way}`)
+			end
+			trip.failed[player] = nil
+		end
+		moving[player], sent[player], arrived[player] = nil, nil, nil
+	end)
+	Players.PlayerAdded:Connect(arrive)
+	for _, player in Players:GetPlayers() do
+		task.spawn(arrive, player)
+	end
+end
+
+return MatchTravel
