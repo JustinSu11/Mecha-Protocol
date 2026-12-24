@@ -2,6 +2,7 @@
 -- The parts window: every part the player owns as a grid of cards, with its kinds at the left and the picked part at
 -- the right, as in Robocraft's inventory. A second tab fuses ten spare parts of one grade into one of the next.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Fusing = require(Shared:WaitForChild("Fusing"))
 local Grades = require(Shared:WaitForChild("Grades"))
@@ -26,6 +27,8 @@ local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local InventoryScreen = {}
 
 local REFRESH_EVERY = 0.2
+-- How many cards get their 3D window in one frame. All of them at once froze the game for a player with every part.
+local WINDOWS_A_FRAME = 8
 local STEP_WIDTH = 48
 -- Where the parts to make come in the fusing page, after every part that can go in.
 local TARGETS = 1000
@@ -464,6 +467,41 @@ function InventoryScreen.start()
 		return count
 	end
 
+	-- The cards that have their 3D window, and which round of building them is the latest.
+	local drawn: { [string]: boolean } = {}
+	local drawing = 0
+	-- Builds the windows of the listed cards, a few each frame and those in view first. It stops when the parts are no
+	-- longer on the screen, or the list changes and a new round takes over.
+	local function drawCards(ids: { string })
+		drawing += 1
+		local this = drawing
+		task.spawn(function()
+			while this == drawing and tab == "Parts" and menu.isShown() do
+				-- The player may scroll while this goes on, so each frame looks again for what is in view.
+				local layout = latest
+				local first = if layout
+					then math.floor(shelf.CanvasPosition.Y / (layout.card.h + layout.gap)) * layout.columns
+					else 0
+				local made = 0
+				for step = 0, #ids - 1 do
+					local id = ids[(first + step) % #ids + 1]
+					if not drawn[id] then
+						drawn[id] = true
+						cards[id].draw()
+						made += 1
+						if made == WINDOWS_A_FRAME then
+							break
+						end
+					end
+				end
+				if made < WINDOWS_A_FRAME then
+					return
+				end
+				RunService.Heartbeat:Wait()
+			end
+		end)
+	end
+
 	local function refreshList()
 		local ids = Inventory.stock(owned, kind)
 		if picked and not table.find(ids, picked) then
@@ -507,16 +545,14 @@ function InventoryScreen.start()
 			card.button.Visible = true
 			card.setCount(UiText.number(owned[id]))
 			card.pick(id == pick)
-			-- A hidden page doesn't build its 3D windows.
-			if menu.isShown() then
-				card.draw()
-			end
 		end
 		for id, card in cards do
 			if not listed[id] then
 				card.button.Visible = false
 			end
 		end
+		-- A hidden page doesn't build its 3D windows.
+		drawCards(ids)
 	end
 
 	local function refresh()
