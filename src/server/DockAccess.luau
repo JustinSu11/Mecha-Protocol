@@ -104,6 +104,11 @@ function DockAccess.start(yard: Model)
 	local docks: { [Instance]: CFrame } = {}
 	for _, model in if folder then folder:GetChildren() else {} do
 		local spot, stops = model:FindFirstChild("MechSpot"), model:FindFirstChild("LiftStops")
+		-- A dock built for other walkways keeps its lift on the floor. An error here would stop the start of the whole server.
+		if stops and #stops:GetChildren() ~= #DockPlan.STOPS then
+			warn(`{model.Name} is from before the docks for the biggest mechs, so its lift and bridge don't move`)
+			stops = nil
+		end
 		if spot and spot:IsA("BasePart") and stops then
 			docks[model] = spot.CFrame
 			model:SetAttribute("BridgeClosed", false)
