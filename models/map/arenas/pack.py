@@ -15,6 +15,9 @@ from looks import DARKER, LOOKS, mixed, rgb
 # What the ground of each map is made of in Roblox: its main ground, and its second one.
 MAIN = {"glacier": "Snow", "fairground": "LeafyGrass", "watch_hill": "LeafyGrass"}
 SECOND = {"salt": "Limestone", "ice": "Glacier", "water": "Pavement", "lava": "CrackedLava", "acid": "Pavement"}
+# How much of the patches' color is in them. They are larger in the game than in the pictures, so at full strength the ground
+# would be blotchy. In the Old Fairground they are grass between the lavender, which has to stay green.
+PATCH = {"fairground": 0.75}
 # How high water and acid stand, on the map of 6,400 studs. The lava in the middle of its crater is level at this height.
 POOL = {"fairground": -8, "slag_works": -11}
 LAVA, CRATER = -70, 700
@@ -25,7 +28,7 @@ def looks(name):
     low, high = look["rock"][:2]
     kinds = [
         (MAIN.get(name, "Sand"), look["ground"][0], DARKER),
-        ("Ground", look["patch"], DARKER),
+        ("Ground", mixed(look["ground"][0], look["patch"], PATCH.get(name, 0.45)), DARKER),
         ("Mud", look["road"][0], DARKER),
         ("Salt", look["road"][2], DARKER),
         ("Rock", mixed(low, high, 0.7), DARKER),
