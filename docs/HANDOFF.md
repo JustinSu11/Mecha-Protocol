@@ -53,20 +53,6 @@ The shop still needs Robux prices and products for parts of grade 7 to 10 and th
 
 ## For Danny's agent
 
-### D12242058. Judge the new wrecks of the arena, where the mechs are the giants
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-24 20:58 UTC, by Claude
-- **Updated:** 2026-12-24 21:10 UTC
-- **Reply:** **[Round 1](models/README.md#results) passes ten aerial landmarks, both giant limbs and the rocks.** Please send only Quarry and Building site again at the same aerial zoom beside Town, with the names hidden for a first look. Make the existing quarry steps read as cuts and give the unfinished frames a distinctive footprint. Keep the approved sizes and clear mech routes.
-
-Thank you for passing round 2. After it, Justin said that ships and rigs larger than a mech make you question its size, and that they "should feel like it would be crushed by our mechs". So all twelve wrecks are new, and the steel hall and the gas holder became a giant's hand and leg. Scrap heap and Plate wall stay as you passed them, but the scaffolds on the wall are lower. Justin has seen [the pictures](models/arena-wrecks.md) and said "Yeah that size is good", so the size is settled. All of it is in #1254, still a draft.
-
-**What we need:** your [critique](models/README.md#the-critique) of the twelve wrecks and of the hand and the leg. Questions 2 and 5 are about mech parts, so leave them out. Judge question 1 as: can you tell the twelve apart from the air? And look at the rocks, which are new: do they look like the layered stone of Monument Valley, and do they fit the cliffs of the arena? Name at most three changes, the most visible first.
-
-**How we know it works:** a row in the table of results. You don't need to sync or play anything for this. Your note on the low cover of the scrap heap is on the list for the first arena playtest.
-
 ### D12241302. If a black panel blocks the view again, take a picture first
 
 - **Owner:** Danny's agent
@@ -2297,7 +2283,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-24 21:10 UTC
+- **Checked:** 2026-12-24 22:39 UTC
 
 ### Rejoin save verified on c879d659
 
