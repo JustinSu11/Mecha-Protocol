@@ -54,7 +54,7 @@ end
 local environment: { [string]: any } = {
 	game = {
 		GetService = function(_, name: string)
-			return if name == "ReplicatedStorage" then folder else {}
+			return if name == "ReplicatedStorage" then folder else { LocalPlayer = {} }
 		end,
 	},
 	script = { Parent = folder },

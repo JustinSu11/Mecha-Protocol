@@ -260,6 +260,24 @@ function ResultsBand.create(parent: Instance): Band
 		return HEADER_HEIGHT[at] + math.min(#rows, most) * (ROW_HEIGHT[at] + 2)
 	end
 
+	-- The band is see-through, and the name over the player's own head would stand right behind its title.
+	local hidden: BillboardGui? = nil
+	local function hideName(isHidden: boolean)
+		if not isHidden then
+			if hidden then
+				hidden.Enabled = true
+				hidden = nil
+			end
+			return
+		end
+		local character = Players.LocalPlayer.Character
+		local head = character and character:FindFirstChild("Head")
+		local tag = head and head:FindFirstChild("PilotTag")
+		if tag and tag:IsA("BillboardGui") and tag.Enabled then
+			tag.Enabled, hidden = false, tag
+		end
+	end
+
 	return {
 		frame = band,
 		show = function(
@@ -269,6 +287,7 @@ function ResultsBand.create(parent: Instance): Band
 			own: number?,
 			timeLeft: number
 		)
+			hideName(results ~= nil)
 			band.Visible = results ~= nil
 			if not results then
 				return
