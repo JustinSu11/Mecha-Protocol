@@ -18,6 +18,13 @@ for _, text in { "COMING SOON", "SEE CRATES", "+5 LEVELS", "" } do
 	assert(BuyText.read(text) == nil, `"{text}" has no price`)
 end
 
+-- After a try to buy a crate, its page says that it was bought, or why not.
+assert(BuyText.crateBought("Rustbox", true, 0) == "You bought a Rustbox.")
+-- The Scrap is gone after a purchase, so being short then doesn't make it a failure.
+assert(BuyText.crateBought("Rustbox", true, 1600) == "You bought a Rustbox.")
+assert(BuyText.crateBought("Warden Crate", false, 1200) == "Not bought. You need 1,200 more Scrap.")
+assert(BuyText.crateBought("Rustbox", false, -400) == "Not bought. Try again in a moment.")
+
 assert(BuyText.saving(3, 149, 59) == 16)
 assert(BuyText.saving(10, 449, 59) == 24)
 assert(BuyText.saving(1, 59, 59) == 0)

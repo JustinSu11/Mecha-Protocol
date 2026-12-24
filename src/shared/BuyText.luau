@@ -73,6 +73,16 @@ function BuyText.crate(
 	return "COMING SOON", false
 end
 
+-- What a crate's page says after a try to buy it for Scrap. `short` is how much Scrap was missing, or 0 or less.
+function BuyText.crateBought(name: string, bought: boolean, short: number): string
+	if bought then
+		return `You bought a {name}.`
+	elseif short > 0 then
+		return `Not bought. You need {UiText.number(short)} more Scrap.`
+	end
+	return "Not bought. Try again in a moment."
+end
+
 -- How much cheaper each one is in a bundle than alone, in whole percent. 0 if it saves nothing.
 function BuyText.saving(count: number, price: number, single: number): number
 	if count < 1 or single <= 0 then
