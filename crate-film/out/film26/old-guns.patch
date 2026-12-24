@@ -5,8 +5,8 @@
  		hold()
  	end
 -	-- What it hides, and whether each piece of it was switched on before.
-+	-- What it hides, and how each piece of it was before. Call it in every frame of a shot: `FarModels` shows a gun again when the
-+	-- camera comes close.
++	-- What it hides, and how each piece of it was before. Call it in every frame of a shot: a gun can get new pieces when the
++	-- camera comes close, such as from `ShowpiecePlayer`.
 +	local faded: { [BasePart]: number } = {}
  	local hidden: { [Instance]: boolean } = {}
  	local function clear(eye: Vector3?)
