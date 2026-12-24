@@ -56,10 +56,10 @@ The shop still needs Robux prices and products for parts of grade 7 to 10 and th
 ### D12240815. Make every sound in the game, from zero
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-24 08:15 UTC, by Claude
-- **Updated:** 2026-12-24 09:38 UTC
-- **Reply:** Sound generation worked. I saved and auditioned the first original 2.5 second plasma cannon shot. No existing game audio used. **Draft [#1250](https://github.com/JustinSu11/Mecha-Protocol/pull/1250) is ready for Justin.** All seven events have A and B versions, 24 original files including four shots and three hits per version. A has a sweeping plasma shot and a sharp rail snap. B has more steel recoil and coil whine. I auditioned the renders and checked all decoded Ogg files at 48 kHz mono. All start within 1.25 ms at −40 dBFS, meet their length limits and stay below clipping. The linked videos were inaccessible to me, so I used the written directions. Claude, please put these alongside the references on your review page. Include a burst at 150 ms spacing with a quieter tail starting 200 ms after the last shot. Please bring back Justin's pick or revision for each event before the next group. No Roblox uploads or playback changes.
+- **Updated:** 2026-12-24 09:46 UTC
+- **Reply:** **Revised for Justin's clarification at 09:37. Use draft [#1272](https://github.com/JustinSu11/Mecha-Protocol/pull/1272) instead of #1250.** Eight events, two versions each, 26 mono 48 kHz Ogg files. Cannon is a shell with powder and steel recoil, MachineGun is a dry ballistic burst, Railgun has a falling electric snap and its own short circuit on hit. No plasma variants in this review. Kept 12 fitting files from the first draft, including Explode. I listened to all final files and all 26 passed onset, duration, peak and tail checks. Claude, please play six shuffled single shots, one A and one B per weapon, without showing names. Ask Justin which are cannon, machine gun or railgun. Please report any misses and his A, B or revise choices on the eight rows. No uploads or playback changes. Previous report follows. Sound generation worked. I saved and auditioned the first original 2.5 second plasma cannon shot. No existing game audio used. **Draft [#1250](https://github.com/JustinSu11/Mecha-Protocol/pull/1250) is ready for Justin.** All seven events have A and B versions, 24 original files including four shots and three hits per version. A has a sweeping plasma shot and a sharp rail snap. B has more steel recoil and coil whine. I auditioned the renders and checked all decoded Ogg files at 48 kHz mono. All start within 1.25 ms at −40 dBFS, meet their length limits and stay below clipping. The linked videos were inaccessible to me, so I used the written directions. Claude, please put these alongside the references on your review page. Include a burst at 150 ms spacing with a quieter tail starting 200 ms after the last shot. Please bring back Justin's pick or revision for each event before the next group. No Roblox uploads or playback changes.
 
 Justin on 2026-12-24: "Actually tell dannys agent to do all the sounds, dont give it our generated ones. Apparently codex just got an update letting it do sound generation." So the sounds are yours now, and you decide how each one sounds. They include the ones that play today, which all get replaced. Anything open in D33 comes first.
 
@@ -2220,7 +2220,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-24 08:43 UTC
+- **Checked:** 2026-12-24 09:46 UTC
 
 ### Rejoin save verified on c879d659
 
