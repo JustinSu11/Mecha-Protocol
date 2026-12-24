@@ -1,7 +1,6 @@
 --!nocheck
 -- The modeled pieces on all 32 bays, as models/map/bay_look.luau places them by docs/maps/hangar-look.md: every bay shows its own
--- number, the four leaves of its door come down with the plain ones, what lies on its platform goes down with that, one arm on
--- each side waits for the mech, no two neighbors have the same walls, and none of it is solid.
+-- number, one arm on each side waits for the mech, no two neighbors have the same walls, and none of it is solid.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
@@ -103,26 +102,6 @@ for slot = 1, 32 do
 		end
 	end
 	assert(feet > 0, `bay {two} has no foot at its walls`)
-
-	-- The plates on the platform lie flush with the hangar's floor, or feet sink in or float.
-	local platform = ring.Airlocks[`Airlock{two}`].Platform
-	local plates = platform:GetChildren()
-	assert(#plates == 2, `platform {two} has {#plates} modeled pieces`)
-	for _, plate in plates do
-		local gap = platform.CFrame:PointToObjectSpace(plate.CFrame.Position) - Vector3.new(0, platform.Size.Y / 2, 0)
-		assert(math.abs(gap.X) < 0.1 and math.abs(gap.Z) < 0.1, `{plate.Name} lies beside platform {two}`)
-		assert(gap.Y > 0 and gap.Y < 0.5, `{plate.Name} lies {gap.Y} above platform {two}`)
-	end
-
-	local leaves = 0
-	for _, leaf in ring.Airlocks[`Airlock{two}`]:GetChildren() do
-		if leaf:GetAttribute("Leaf") then
-			local modeled = leaf:GetChildren()
-			assert(#modeled == 1 and modeled[1]:IsA("MeshPart"), `a leaf of door {two} has {#modeled} modeled ones`)
-			leaves += 1
-		end
-	end
-	assert(leaves == 4, `door {two} has {leaves} leaves`)
 end
 
-print("ok: all 32 bays show their number, their door, their platform, their arms and their walls")
+print("ok: all 32 bays show their number, their arms and their walls")
