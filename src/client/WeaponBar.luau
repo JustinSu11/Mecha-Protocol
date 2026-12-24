@@ -4,6 +4,7 @@
 -- pick a kind, the D-pad goes left and right, and a tap or click on a picture picks it. Shown only while the mech is
 -- armed and carries two kinds or more, since one kind leaves nothing to pick.
 local ContextActionService = game:GetService("ContextActionService")
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -11,6 +12,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local WeaponPick = require(Shared:WaitForChild("WeaponPick"))
 local Carried = require(script.Parent:WaitForChild("Carried"))
+local KeptTouch = require(script.Parent:WaitForChild("KeptTouch"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
@@ -33,10 +35,10 @@ local KEYS = {
 -- In pixels, as in the design: the circle on a PC and on a phone held sideways, how wide a kind is with its name, the
 -- room below the circle for the name, the ring, the plate with the key, and how far the row sits from the edge.
 local PC_CIRCLE, PHONE_CIRCLE = 56, 42
-local PC_WIDTH, PHONE_WIDTH = 104, 78
+local PC_WIDTH, PHONE_WIDTH = 104, WeaponPick.TOP_WIDTH
 local PC_NAME, PHONE_NAME = 28, 18
 local RING, PICKED_RING, KEY_HEIGHT = 2, 3, 20
-local PC_BOTTOM, PHONE_TOP, PHONE_RIGHT = 14, 62, 10
+local PC_BOTTOM = 14
 -- The least room at a side of the screen, and between two circles, when many kinds move closer together.
 local EDGE, GAP = 24, 8
 -- Below this screen height the row always goes to the top, as on a phone.
@@ -81,15 +83,18 @@ function WeaponBar.start()
 		local left = TvScale.at(piece.AbsolutePosition - gui.AbsolutePosition).X
 		return left, left + TvScale.size(piece).X
 	end
-	-- Where the match lines at the top left end, to the right and down.
-	local function lines(): (number, number)
-		local hud = playerGui:FindFirstChild("MatchHud")
-		local plate = hud and hud:FindFirstChild("MatchPlate", true)
-		if not plate or not plate:IsA("GuiObject") or not plate.Visible then
-			return 0, 0
+	-- Where a piece of another screen is. Nothing while it is hidden.
+	local function piece(screen: string, name: string): WeaponPick.Piece
+		local found = playerGui:FindFirstChild(screen)
+		local item = found and found:FindFirstChild(name, true)
+		if not found or not found:IsA("ScreenGui") or not found.Enabled then
+			return { right = 0, top = 0, bottom = 0 }
 		end
-		local corner = TvScale.at(plate.AbsolutePosition - gui.AbsolutePosition) + TvScale.size(plate)
-		return corner.X, corner.Y
+		if not item or not item:IsA("GuiObject") or not item.Visible then
+			return { right = 0, top = 0, bottom = 0 }
+		end
+		local at, size = TvScale.at(item.AbsolutePosition - gui.AbsolutePosition), TvScale.size(item)
+		return { right = at.X + size.X, top = at.Y, bottom = at.Y + size.Y }
 	end
 	-- At the bottom, between the Power at the left and the dials at the right. Nothing where the row goes to the top: on
 	-- a low screen, on a touch screen, which has the Power in the middle, and where it has no room between them.
@@ -147,8 +152,17 @@ function WeaponBar.start()
 		local badge = Ui.key(circle, tostring(at), KEY_HEIGHT)
 		badge.AnchorPoint = Vector2.new(0.5, 0.5)
 		badge.Position = UDim2.fromScale(0.5, 1)
-		button.Activated:Connect(function()
-			pick(kinds[at])
+		button.InputBegan:Connect(function(input)
+			local isTouch = input.UserInputType == Enum.UserInputType.Touch
+			if isTouch and input.UserInputState == Enum.UserInputState.Begin then
+				pick(kinds[at])
+				KeptTouch.hold(input)
+			end
+		end)
+		button.Activated:Connect(function(input)
+			if input.UserInputType ~= Enum.UserInputType.Touch then
+				pick(kinds[at])
+			end
 		end)
 		return { button = button, circle = circle, ring = ring, view = view, name = name, badge = badge }
 	end
@@ -207,29 +221,27 @@ function WeaponBar.start()
 		local bottomLeft, bottomWide = atBottom(#kinds)
 		local small = bottomLeft == nil
 		local usual = if small then PHONE_WIDTH else PC_WIDTH
-		local right = if small then PHONE_RIGHT else EDGE
-		local linesRight, linesBottom = lines()
+		local wide = bottomWide
+		row.AnchorPoint = Vector2.new(0, if small then 0 else 1)
 		if small then
-			-- The row stops before the pilot's buttons that reach as high as it does.
-			for _, box in TouchButtons.boxes(gui.AbsolutePosition) do
-				if box.top < math.max(PHONE_TOP, linesBottom) + PICKED_RING + PHONE_CIRCLE + PHONE_NAME + GAP then
-					right = math.max(right, TvScale.size(gui).X - box.left + GAP)
-				end
-			end
+			local screen = TvScale.size(gui)
+			local left, top, each = WeaponPick.atTop(#kinds, {
+				width = screen.X,
+				-- It is in the middle of the whole screen, which starts above this one.
+				crosshair = (screen.Y - TvScale.at(GuiService:GetGuiInset()).Y) / 2,
+				lines = piece("MatchHud", "MatchPlate"),
+				scores = piece("MatchHud", "SquadScores"),
+				leave = piece("LeaveMech", "Leave"),
+				buttons = TouchButtons.boxes(gui.AbsolutePosition),
+			})
+			wide = each
+			row.Position = UDim2.fromOffset(left, top)
+		else
+			row.Position = UDim2.new(0, bottomLeft or 0, 1, -PC_BOTTOM)
 		end
-		local room = TvScale.size(gui).X - EDGE - right
-		local wide = if small then WeaponPick.width(#kinds, usual, room) else bottomWide
 		local circle = math.min(if small then PHONE_CIRCLE else PC_CIRCLE, wide - GAP)
 		local tall = PICKED_RING + circle + (if small then PHONE_NAME else PC_NAME)
 		row.Size = UDim2.fromOffset(#kinds * wide, tall)
-		if small then
-			row.AnchorPoint = Vector2.new(1, 0)
-			local left = TvScale.size(gui).X - right - #kinds * wide
-			row.Position = UDim2.new(1, -right, 0, WeaponPick.below(PHONE_TOP, left, linesRight, linesBottom))
-		else
-			row.AnchorPoint = Vector2.new(0, 1)
-			row.Position = UDim2.new(0, bottomLeft or 0, 1, -PC_BOTTOM)
-		end
 		for at, kind in kinds do
 			local made = tiles[at] or tile(at)
 			tiles[at] = made

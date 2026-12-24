@@ -1,7 +1,7 @@
 --!strict
 -- What a fight feels like on the screen: marks around the crosshair and a count of the damage when the player's hits
--- land, what their repair beam does, that an EMP jammed their weapons, a red flash at the edges when their mech is hit,
--- and a slow red pulse while it is close to exploding.
+-- land, what their repair beam does, that an EMP jammed their weapons, that a press on Spot found nobody, a red flash at
+-- the edges when their mech is hit, and a slow red pulse while it is close to exploding.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -147,9 +147,11 @@ function FightFeedback.start()
 		count.Visible = spot ~= nil and counted > 0
 		local squadmate = mech and Menders.target(mech)
 		-- Guns that don't fire matter more than what the beam did a moment ago.
-		local jammed = Ability.left(number(mech, "JammedUntil", 0), workspace:GetServerTimeNow())
-		status.Visible = spot ~= nil and (jammed > 0 or squadmate ~= nil)
-		status.TextColor3 = if jammed > 0 then Ui.colors.short else Ui.colors.good
+		local serverNow = workspace:GetServerTimeNow()
+		local jammed = Ability.left(number(mech, "JammedUntil", 0), serverNow)
+		local missed = Ability.left(number(mech, "SpotReadyAt", 0), serverNow)
+		status.Visible = spot ~= nil and (jammed > 0 or squadmate ~= nil or missed > 0)
+		status.TextColor3 = if jammed > 0 then Ui.colors.short elseif squadmate then Ui.colors.good else Ui.colors.bone
 		if spot then
 			marks.Position = UDim2.fromOffset(spot.X, spot.Y)
 			count.Position = UDim2.fromOffset(spot.X + 24, spot.Y - 30)
@@ -158,7 +160,8 @@ function FightFeedback.start()
 			status.Text = if jammed > 0
 				then `Weapons jammed, {jammed} s`
 				elseif typeof(rebuilding) == "number" then `Rebuilding {math.round(rebuilding * 100)}%`
-				else "Repairing"
+				elseif squadmate then "Repairing"
+				else `Nobody spotted, {missed} s`
 		end
 		if spot and status.Visible then
 			local screen = TvScale.size(gui)

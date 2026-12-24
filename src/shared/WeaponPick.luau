@@ -137,10 +137,68 @@ function WeaponPick.width(count: number, wide: number, room: number): number
 	return math.min(wide, math.floor(room / math.max(count, 1)))
 end
 
--- How far down a row at the top of the screen starts: at `usual`, or below the match lines where it reaches under them.
--- `left` is where the row starts, and the lines end at `right` and `bottom`.
-function WeaponPick.below(usual: number, left: number, right: number, bottom: number): number
-	return if left < right then math.max(usual, bottom) else usual
+-- A kind in the row at the top of a phone, as in the design: how wide it is with its name, the least that a thumb can hit,
+-- and how high it is in all.
+WeaponPick.TOP_WIDTH, WeaponPick.TOP_LEAST, WeaponPick.TOP_HEIGHT = 68, 44, 63
+-- From the edges of the screen, and to what is beside the row.
+local TOP, LEFT, RIGHT, BESIDE = 4, 24, 10, 8
+-- Where the hamburger button at the left edge ends, with a gap.
+local MENU = 62
+-- How far the arcs around the crosshair and their percent reach.
+local ARCS = 66
+
+-- What is in the way there, in pixels from the corner of the screen below Roblox's own bar: the match lines, the scores
+-- in the middle and the Leave button at the left edge, all 0 without any. `buttons` are the pilot's on a touch screen.
+export type Piece = { right: number, top: number, bottom: number }
+export type Around = {
+	width: number,
+	crosshair: number,
+	lines: Piece,
+	scores: Piece,
+	leave: Piece,
+	buttons: { { left: number, right: number, top: number, bottom: number } },
+}
+
+-- Where the row of `count` kinds starts at the top of a screen, and how wide each is: at the right beside the scores, as
+-- in the design. A small phone has no room there above Fire, so the row goes below the scores: right of the crosshair,
+-- or else left of it, below the match lines.
+function WeaponPick.atTop(count: number, around: Around): (number, number, number)
+	local lines, scores, leave = around.lines, around.scores, around.leave
+	local function try(top: number, left: number): (number, number, number)
+		local right = around.width - RIGHT
+		for _, button in around.buttons do
+			if button.top < top + WeaponPick.TOP_HEIGHT + BESIDE then
+				right = math.min(right, button.left - BESIDE)
+			end
+		end
+		local each = WeaponPick.width(count, WeaponPick.TOP_WIDTH, right - left)
+		return right - count * each, top, each
+	end
+	-- The hamburger button shows whenever Leave does.
+	local edge = if leave.right > 0 then MENU else LEFT
+	local x, y, each = try(TOP, math.max(edge, lines.right + BESIDE, scores.right + BESIDE))
+	if each >= WeaponPick.TOP_LEAST then
+		return x, y, each
+	end
+	local below = scores.bottom + BESIDE
+	if below + WeaponPick.TOP_HEIGHT > around.crosshair - ARCS then
+		x, y, each = try(below, math.max(around.width / 2 + ARCS, lines.right + BESIDE))
+		if each >= WeaponPick.TOP_LEAST then
+			return x, y, each
+		end
+		each = WeaponPick.width(count, WeaponPick.TOP_WIDTH, around.width / 2 - ARCS - edge)
+		if each >= WeaponPick.TOP_LEAST then
+			return edge, math.max(below, lines.bottom, leave.bottom + BESIDE), each
+		end
+	end
+	-- So many kinds only fit across the middle. They start below what they reach under.
+	x, y, each = try(below, edge)
+	for _, side in { lines, leave } do
+		if x < side.right and side.top < y + WeaponPick.TOP_HEIGHT then
+			x, y, each = try(math.max(y, side.bottom), edge)
+		end
+	end
+	return x, y, each
 end
 
 -- Where the row of `count` kinds starts and how wide each is at the bottom of a screen `screen` wide, between what ends
