@@ -71,6 +71,8 @@ local TAB_KEYS = {
 local SIDE_SHARE, SHOP_SIDE_SHARE = 0.42, 0.6
 -- Room in the shop's heading for its name, and at the right for the Scrap and the close button.
 local SHOP_NAME, SHOP_RIGHT = 74, 212
+-- What a tab gets wider by to show its key.
+local KEY_ROOM = 22
 -- How see-through the dark layer between the hangar and the shop's cards is.
 local SHOP_FADE = 0.75
 -- The room inside the shop's list and around the panel of a page.
@@ -622,10 +624,33 @@ function HangarMenu.addTab(menu: Menu, name: string, open: () -> ())
 	showScrap()
 	local tabs = ShopUi.tabs(header, TABS)
 	local row = header:FindFirstChild("Tabs")
-	if row and row:IsA("ScrollingFrame") then
-		row.Position = UDim2.fromOffset(SHOP_NAME, 0)
-		row.Size = UDim2.new(1, -SHOP_NAME - SHOP_RIGHT, 1, -2)
+	-- The tabs shrink until all of them show. An upright phone has no room for them beside the Scrap, so there they get
+	-- a line of their own below it.
+	local function placeTabs()
+		local size = TvScale.size(menu.window.frame)
+		local beside = size.X - SHOP_NAME - SHOP_RIGHT
+		local isBelow = size.X < size.Y and beside < ShopUi.leastTabs(TABS)
+		local top = ShopUi.HEADER_HEIGHT + if isBelow then ShopUi.TABS_HEIGHT else 0
+		menu.window.body.Position = UDim2.fromOffset(0, top)
+		menu.window.body.Size = UDim2.new(1, 0, 1, -top)
+		if row and row:IsA("ScrollingFrame") then
+			row.Position =
+				UDim2.fromOffset(if isBelow then 0 else SHOP_NAME, if isBelow then ShopUi.HEADER_HEIGHT else 0)
+			row.Size = if isBelow
+				then UDim2.new(1, 0, 0, ShopUi.TABS_HEIGHT)
+				else UDim2.new(1, -SHOP_NAME - SHOP_RIGHT, 1, -2)
+			row.BackgroundColor3 = header.BackgroundColor3
+			row.BackgroundTransparency = if isBelow then header.BackgroundTransparency else 1
+		end
+		local onKeys = KeyNames.onKeys()
+		ShopUi.fitTabs(tabs, if onKeys then math.huge elseif isBelow then size.X else beside)
+		for other, tab in tabs do
+			tab.Text = if onKeys then `{other} [{table.find(TABS, other)}]` else other
+			tab.Size += UDim2.fromOffset(if onKeys then KEY_ROOM else 0, 0)
+		end
 	end
+	menu.window.frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeTabs)
+	KeyNames.follow(menu.window.frame, placeTabs)
 	table.insert(tabRows, { open = name, tabs = tabs })
 	-- On a phone the row is wider than its room, so it scrolls to the open tab.
 	local function showTab()
@@ -670,12 +695,6 @@ function HangarMenu.addTab(menu: Menu, name: string, open: () -> ())
 	for other, tab in tabs do
 		ShopUi.pickTab(tab, other == name)
 		ShopUi.markNew(tab, other ~= name and news[other] == true)
-		local size = tab.Size
-		KeyNames.follow(tab, function()
-			local onKeys = KeyNames.onKeys()
-			tab.Text = if onKeys then `{other} [{table.find(TABS, other)}]` else other
-			tab.Size = if onKeys then size + UDim2.fromOffset(22, 0) else size
-		end)
 		tab.Activated:Connect(function()
 			go(other)
 		end)
