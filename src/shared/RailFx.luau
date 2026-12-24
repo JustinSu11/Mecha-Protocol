@@ -1,12 +1,11 @@
 --!strict
--- What the effects of a railgun are made of, without any Roblox objects: the current that jumps between its two rails, and
--- its shot. Justin asked for them on 2026-12-22 ("railguns need vfx, right now therees just a glow"). The colors come from
--- the gun's set, and a rarer gun has more of everything. The numbers are Claude's choices.
--- `src/client/Rails.luau` plays them.
+-- What the current that jumps between the two rails of a railgun is made of, and the beam of its shot, without any
+-- Roblox objects. Its muzzle and its hit are in `ShotFx.luau`. Justin asked for them on 2026-12-22 ("railguns need vfx,
+-- right now therees just a glow"). The colors come from the gun's set, and a rarer gun has more of everything. The
+-- numbers are Claude's choices. `src/client/Rails.luau` plays them.
 local EffectColor = require("./EffectColor")
 local Parts = require("./Parts")
 local Sets = require("./Sets")
-local Vfx = require("./Vfx")
 
 local RailFx = {}
 
@@ -23,7 +22,6 @@ export type Look = {
 	-- The rings that the shot leaves behind around its beam, and whether a thread of current winds around it.
 	rings: number,
 	winds: boolean,
-	burst: Vfx.Effect,
 }
 
 -- Seconds that an arc stays before it jumps somewhere else.
@@ -51,93 +49,6 @@ local function mix(from: Color, to: Color, share: number): Color
 	return mixed
 end
 
--- The burst at the muzzle, in the eight layers of AGENTS.md. It points the way the shot flies.
-local function burstOf(color: Color, hot: Color): Vfx.Effect
-	local dark = mix({ 0, 0, 0 }, color, 0.2)
-	return {
-		layers = {
-			{ layer = 1, kind = "Ball", at = 0, lasts = 0.1, color = hot, from = 3, to = 9, light = true },
-			{
-				layer = 2,
-				kind = "Puffs",
-				at = 0,
-				lasts = 0.4,
-				color = color,
-				from = 5,
-				to = 11,
-				light = true,
-				count = 10,
-				puff = "Fire",
-				speed = 45,
-				spread = 35,
-				glow = 0.9,
-			},
-			{
-				layer = 3,
-				kind = "Puffs",
-				at = 0,
-				lasts = 0.8,
-				color = dark,
-				from = 6,
-				to = 16,
-				count = 5,
-				puff = "Smoke",
-				speed = 20,
-				spread = 40,
-				drag = 2,
-			},
-			{
-				layer = 4,
-				kind = "Puffs",
-				at = 0,
-				lasts = 0.3,
-				color = hot,
-				from = 1.2,
-				to = 0,
-				light = true,
-				count = 14,
-				puff = "Spark",
-				speed = 170,
-				spread = 40,
-				glow = 1,
-				streak = true,
-			},
-			{ layer = 5, kind = "Ring", at = 0, lasts = 0.35, color = hot, from = 4, to = 26 },
-			{
-				layer = 6,
-				kind = "Puffs",
-				at = 0,
-				lasts = 0.9,
-				color = color,
-				from = 1.2,
-				to = 0.3,
-				count = 14,
-				puff = "Spark",
-				speed = 70,
-				spread = 60,
-				fall = 120,
-				glow = 1,
-			},
-			{
-				layer = 7,
-				kind = "Puffs",
-				at = 0.12,
-				lasts = 1.4,
-				color = dark,
-				from = 4,
-				to = 12,
-				count = 4,
-				puff = "Smoke",
-				speed = 6,
-				spread = 25,
-				fall = -6,
-			},
-			{ layer = 8, kind = "Light", at = 0, lasts = 0.3, color = color, from = 8, to = 50 },
-		},
-		skipped = {},
-	}
-end
-
 -- The look of a railgun of this grade in one color.
 local function lookOf(grade: number, color: Color): Look
 	local hot = mix(color, WHITE, 0.6)
@@ -149,7 +60,6 @@ local function lookOf(grade: number, color: Color): Look
 		wide = 3.5 + grade * 0.3,
 		rings = if grade >= 7 then 5 else 3,
 		winds = grade >= 7,
-		burst = burstOf(color, hot),
 	}
 end
 

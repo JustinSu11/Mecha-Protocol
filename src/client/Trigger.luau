@@ -5,7 +5,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Barrel = require(Shared:WaitForChild("Barrel"))
 local Parts = require(Shared:WaitForChild("Parts"))
-local Vfx = require(Shared:WaitForChild("Vfx"))
 local Bursts = require(script.Parent:WaitForChild("Bursts"))
 local Menders = require(script.Parent:WaitForChild("Menders"))
 local Missiles = require(script.Parent:WaitForChild("Missiles"))
@@ -104,12 +103,13 @@ function Trigger.start()
 	Shells.start()
 	Menders.start()
 	Missiles.start()
+	Tracers.start()
 	local shown = assert(ReplicatedStorage:WaitForChild("Shots", math.huge))
 	if shown:IsA("UnreliableRemoteEvent") then
 		shown.OnClientEvent:Connect(function(shots: { Barrel.Shot })
 			local straight: { Barrel.Shot } = {}
-			-- Where each gun flashes, and how big. A scattergun flashes once for all its pellets.
-			local flashes: { [BasePart]: { at: CFrame, scale: number } } = {}
+			-- Where each gun flashes. A scattergun flashes once for all its pellets.
+			local flashes: { [BasePart]: CFrame } = {}
 			local aims = Barrel.aims(shots)
 			for _, shot in shots do
 				local part = shot.gun and Parts.list[shot.gun.Name]
@@ -122,21 +122,20 @@ function Trigger.start()
 				elseif shot.gun and not Barrel.isPunch(shot.gun) then
 					local aim = aims[shot.gun] or shot.to
 					local from = Barrel.tip(shot.gun, aim, shot.from, os.clock())
-					if part and part.gun and Rails.fire(shot.gun, from, shot.to, Vfx.muzzle(part.gun)) then
-						continue
-					end
-					table.insert(straight, { gun = shot.gun, from = from, to = shot.to })
 					local way = aim - from
-					if part and part.gun and way.Magnitude > 0.05 then
-						flashes[shot.gun] = { at = CFrame.lookAlong(from, way), scale = Vfx.muzzle(part.gun) }
+					if way.Magnitude > 0.05 then
+						flashes[shot.gun] = CFrame.lookAlong(from, way)
+					end
+					if not Rails.fire(shot.gun, from, shot.to) then
+						table.insert(straight, { gun = shot.gun, from = from, to = shot.to })
 					end
 				elseif not shot.gun then
 					table.insert(straight, shot)
 				end
 			end
 			Tracers.show(straight)
-			for _, flash in flashes do
-				Bursts.play("Muzzle", flash.at, flash.scale)
+			for gun, at in flashes do
+				Bursts.flash(gun, at)
 			end
 		end)
 	end

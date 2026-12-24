@@ -25,8 +25,6 @@ local ARC_WIDE = 0.24
 local ARC_CLEAR = 0.45
 -- The thread around the beam: studs between two of its corners, how far it turns there, and how far out it is.
 local THREAD_STEP, THREAD_TURN, THREAD_OUT = 2, 0.9, 2.2
--- Past this many studs only the beam shows, like the other effects.
-local FARTHEST_BURST = 1500
 local WHITE = Color3.new(1, 1, 1)
 
 type Arc = { spots: { Attachment } }
@@ -234,8 +232,8 @@ local function ring(look: RailFx.Look, at: Vector3, way: Vector3, order: number)
 	end
 end
 
--- Shows a shot of `gun`. `scale` is how big the flash of this gun is. Returns false for any other gun.
-function Rails.fire(gun: BasePart, from: Vector3, to: Vector3, scale: number): boolean
+-- Shows the beam of a shot of `gun`. Returns false for any other gun.
+function Rails.fire(gun: BasePart, from: Vector3, to: Vector3): boolean
 	local look = lookOf(gun)
 	local way = to - from
 	if not look or way.Magnitude < 0.05 then
@@ -246,9 +244,6 @@ function Rails.fire(gun: BasePart, from: Vector3, to: Vector3, scale: number): b
 	local distance = if camera then (from - camera.CFrame.Position).Magnitude else math.huge
 	local isLight = Detail.wake(distance, isPhone, GuiService.ReducedMotionEnabled, nil) ~= "Full"
 	task.spawn(beam, look, from, to, isLight)
-	if distance <= FARTHEST_BURST then
-		Bursts.show(look.burst, CFrame.lookAlong(from, way), scale)
-	end
 	if not isLight then
 		for order = 1, look.rings do
 			local along = order * RailFx.RING_GAP

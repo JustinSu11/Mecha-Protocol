@@ -1253,11 +1253,11 @@ The long views are worth breaking up in your version too. Where the hills stand 
 - **Updated:** 2026-12-20 21:57 UTC
 - **Reply:** The pre-#571 slope checks passed on desktop and simulated touch. I will compare the new Blink edges against those results.
 
-**Justin, 2026-12-20:** "lets start making vfx if there is nothing else to do". So I built the effects that no part owns: hits, bursts, flashes at the barrel, the blink, the EMP, the repair beam and the exploding mech. Your part effects stay yours, and yours win: where `GradeEffects` has an `Impact` for a gun, mine doesn't play on a surface. You judge these like everything else, so change whatever you want.
+**Justin, 2026-12-20:** "lets start making vfx if there is nothing else to do". So I built the effects that no part owns: hits, bursts, flashes at the barrel, the blink, the EMP, the repair beam and the exploding mech. Your part effects stay yours, and yours win: where `GradeEffects.Parts` has an `Impact` for a gun, mine doesn't play on a surface. You judge these like everything else, so change whatever you want.
 
 - **What they are:** the list under [What a fight shows](DESIGN.md#what-a-fight-shows). Each has the eight layers, or says why one is left out.
-- **Where:** the recipes are plain numbers in `src/shared/Vfx.luau`: colors, sizes, counts and times for each layer. `src/client/Bursts.luau` plays them, `src/client/Hits.luau` picks one for each shot, and `src/client/AbilityEffects.luau` does blinks, EMPs, jams, parts that break off and mechs that explode. Tell me a number and I change it, or change it yourself.
-- **Nothing to upload:** they use Roblox's own smoke, fire and sparkle pictures. If you make better sheets, say where they are and I point the recipes at them.
+- **Where:** the recipes are plain numbers in `src/shared/ShotFx.luau` for weapons and `src/shared/Vfx.luau` for the rest: colors, sizes, counts and times for each layer. `src/client/Bursts.luau` plays them, `src/client/Hits.luau` picks one for each shot, and `src/client/AbilityEffects.luau` does blinks, EMPs, jams, parts that break off and mechs that explode. Tell me a number and I change it, or change it yourself.
+- **Pictures:** the abilities use Roblox's own smoke, fire and sparkle pictures. The weapons use the 17 white ones in `effects/`, which the code colors. If you make better sheets, say where they are and I point the recipes at them.
 - **Colors:** fire, soot and rust smoke for everything that burns, a violet arc for abilities, green for repairs. I kept all shapes away from the blue and red of the outlines and landing marks. Say if violet clashes with one of your part effects.
 - **What I have seen in Studio myself** is at the end of this request. I haven't seen the rest.
 
@@ -1318,6 +1318,12 @@ Tell me what looks cheap, flat, too big, too small or too bright, and whether th
 
 - **A bug I found and fixed:** a blink up a hill stopped at the ground in front, after 32 studs at 27° and 3 at 45°. It follows the slope now. With the fix, the starter mech and a 42-stud one on a hover pad both went their full 150 studs at 8°, 15°, 27°, 35° and 44°. At 50° and 60° the hill is a wall, and the longest jump was 11 studs.
 - **What I noticed:** at 8° a tall mech still jumps straight, as before, so it lands with its feet about 21 studs in the slope. I tried that with the starter mech on its own legs (2026-12-20 14:23 UTC): they lift it out within 0.4 seconds at 5° and 8°, and also onto a block 20 studs high. It never tilted more than 1° or moved faster than 25 studs a second, so you don't need to test it.
+
+**Every weapon's shot and hit is new, 2026-12-24 06:42 UTC.** Justin asked for better "vfx for weapon shooting/impact" after a playtest with Danny. I have only seen them in a preview outside Roblox. The pull request stays a draft until Justin has said yes to the look, the pictures are uploaded and it ran in a local Studio copy. Nothing for you to do before it merges.
+
+- **What changed:** each weapon has its own flash and its own hit, straight shots fly for up to 0.1 seconds as a bright streak, and the hit shows when they arrive. [What a fight shows](DESIGN.md#what-a-fight-shows) describes them and names the two games they follow.
+- **Your effects:** an `Impact` in `GradeEffects.Parts.<part id>` still replaces mine. The `Impact` of a whole grade no longer plays, because each gun's hit now has the color of its set. Say if you want one back.
+- **What to judge after the merge:** the brightness against the sky and against dark metal, whether the fireballs look real or cartoonish next to Armored Core VI, and whether a machine gun is too busy from the pilot's seat.
 
 ### D73. Try the drones, and decide who models them
 

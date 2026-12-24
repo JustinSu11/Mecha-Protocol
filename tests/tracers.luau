@@ -1,9 +1,10 @@
--- Draws shots with the real client code on a device that is slow, or that stops drawing. Roblox is a stand-in.
+-- Draws shots with the real client code, also on a device that is slow or that stops drawing. Roblox is a stand-in.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local Aim = require("../src/shared/Aim")
 local Parts = require("../src/shared/Parts")
+local ShotFx = require("../src/shared/ShotFx")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 
@@ -17,35 +18,37 @@ local function load(path: string, environment: { [string]: any }): any
 end
 local Barrel = load("src/shared/Barrel.luau", {})
 
--- Every line that is in the world, and those that Roblox removes by itself later.
-local lines: { [any]: true } = {}
-local removed: { [any]: number } = {}
-local waiting: { thread } = {}
+-- Everything the code makes, and what runs before each picture.
+local beams: { any } = {}
+local draw: (seconds: number) -> ()
 local now = 0
-local shared = {
-	WaitForChild = function()
-		return Barrel
-	end,
+local shared: { [string]: any } = {
+	Barrel = Barrel,
+	EffectColor = { ATTRIBUTE = "Effects" },
+	ShotFx = ShotFx,
 }
+local function folder(items: { [string]: any }): any
+	return {
+		WaitForChild = function(_, name)
+			return items[name]
+		end,
+	}
+end
 local services: { [string]: any } = {
-	Debris = {
-		AddItem = function(_, line, seconds)
-			removed[line] = seconds
-		end,
-	},
-	ReplicatedStorage = {
-		WaitForChild = function()
-			return shared
-		end,
-	},
+	ReplicatedStorage = folder({ Shared = folder(shared) }),
 	RunService = {
 		PreRender = {
-			Wait = function()
-				table.insert(waiting, coroutine.running())
-				coroutine.yield()
+			Connect = function(_, run)
+				draw = run
 			end,
 		},
 	},
+}
+local isLight = false
+local bursts = {
+	seen = function()
+		return true, isLight
+	end,
 }
 local Tracers = load("src/client/Tracers.luau", {
 	game = {
@@ -53,17 +56,22 @@ local Tracers = load("src/client/Tracers.luau", {
 			return services[name]
 		end,
 	},
-	workspace = "Workspace",
-	Enum = { Material = { Neon = 1 } },
+	script = { Parent = folder({ Bursts = bursts }) },
+	workspace = { Terrain = "Terrain", CurrentCamera = { CFrame = CFrame.new(0, 100, 0) } },
 	Color3 = { fromRGB = function() end },
+	ColorSequence = { new = function() end },
+	NumberSequence = {
+		new = function(value)
+			return value
+		end,
+	},
 	Instance = {
-		new = function()
-			local line: any = {}
-			function line.Destroy()
-				lines[line] = nil
+		new = function(class)
+			local made: any = { class = class }
+			if class == "Beam" then
+				table.insert(beams, made)
 			end
-			lines[line] = true
-			return line
+			return made
 		end,
 	},
 	os = {
@@ -71,67 +79,107 @@ local Tracers = load("src/client/Tracers.luau", {
 			return now
 		end,
 	},
-	task = {
-		spawn = function(run)
-			coroutine.resume(coroutine.create(run))
-		end,
-	},
 })
+Tracers.start()
 
-local function count(): number
-	local total = 0
-	for _ in lines do
-		total += 1
-	end
-	return total
-end
--- What the device shows in the next picture, `seconds` later.
-local function picture(seconds: number): number
+-- The beams that show in the next picture, `seconds` after the last one.
+local function picture(seconds: number): { any }
 	now += seconds
-	local threads = waiting
-	waiting = {}
-	for _, thread in threads do
-		assert(coroutine.resume(thread))
-	end
-	return count()
-end
-local function shot(from, to)
-	return { from = from, to = to }
-end
-
--- Long shots are whole, from end to end.
-for _, length in { 0.5, 300, 2048, 3162.035, 3500, 5160 } do
-	local from = Vector3.new(90, 69, -2580)
-	local to = from + Vector3.new(1, 0.2, 2).Unit * length
-	Tracers.show({ shot(from, to) })
-	local first, last, total = math.huge, 0, 0
-	for line in lines do
-		assert(line.Size.Z <= 2048, "Roblox would cut this off")
-		total += line.Size.Z
-		for _, side in { -0.5, 0.5 } do
-			local along = ((line.CFrame * CFrame.new(0, 0, side * line.Size.Z)).Position - from).Magnitude
-			first, last = math.min(first, along), math.max(last, along)
+	draw(seconds)
+	local shown = {}
+	for _, beam in beams do
+		if beam.Enabled then
+			table.insert(shown, beam)
 		end
 	end
-	assert(first < 0.01 and math.abs(last - length) < 0.01 and math.abs(total - length) < 0.01, `{length} has gaps`)
-	assert(picture(0.016) > 0 and picture(0.1) == 0)
+	return shown
 end
-Tracers.show({ shot(Vector3.zero, Vector3.zero) })
-assert(count() == 0 and #waiting == 0)
+local function gun(id: string): any
+	return {
+		Name = id,
+		GetAttribute = function()
+			return nil
+		end,
+	}
+end
+local function shot(id: string, from, to)
+	return { gun = gun(id), from = from, to = to }
+end
+picture(0.016)
 
--- A fast device shows it for 0.08 seconds.
-local pair = { shot(Vector3.zero, Vector3.new(0, 0, 3000)), shot(Vector3.zero, Vector3.new(50, 0, 10)) }
-Tracers.show(pair)
-assert(picture(0.016) == 3 and picture(0.05) == 3 and picture(0.02) == 0)
--- A slow one shows all pieces in one picture, even if that comes long after they should be gone.
-Tracers.show(pair)
-assert(picture(0.5) == 3, "A slow first picture doesn't show the shot")
-assert(picture(0.5) == 0)
--- Without any pictures, Roblox removes them.
-Tracers.show(pair)
-for line in lines do
-	assert(removed[line] and removed[line] <= 5, "Lines pile up while the game is minimized")
+-- A shot flies from the barrel to its target, and nothing of it is ever anywhere else.
+for id in { JunkCannon = true, JunkMachineGun = true, JunkScattergun = true, JunkLauncher = true, JunkFlak = true } do
+	for _, length in { 5, 300, 3500 } do
+		local from = Vector3.new(90, 69, -2580)
+		local way = Vector3.new(1, 0.2, 2).Unit
+		Tracers.show({ shot(id, from, from + way * length) })
+		local furthest, pictures = 0, 0
+		for _ = 1, 200 do
+			local shown = picture(1 / 60)
+			if #shown == 0 then
+				break
+			end
+			pictures += 1
+			for _, beam in shown do
+				for _, spot in { beam.Attachment0, beam.Attachment1 } do
+					local offset = spot.WorldPosition - from
+					local along = offset:Dot(way)
+					assert((offset - way * along).Magnitude < 0.05, `{id}: a part of the shot is off its path`)
+					assert(along > -0.01 and along < length + 0.01, `{id}: a part of the shot is past its target`)
+					furthest = math.max(furthest, along)
+				end
+			end
+		end
+		-- It can be there and gone between two pictures, so its last one is at most one step away.
+		local step = math.max(3000, length / 0.1) / 60
+		assert(furthest >= length - step, `{id}: the shot never gets there, {length} studs away`)
+		assert(pictures >= 1 and pictures <= 60, `{id}: the shot shows for {pictures} pictures`)
+		assert(#picture(1 / 60) == 0, `{id}: something of the shot stays in the air`)
+	end
 end
+Tracers.show({ shot("JunkCannon", Vector3.zero, Vector3.zero) })
+assert(#picture(0.016) == 0)
+
+-- A slow device shows it in one picture at least, even if that comes long after the shot should be over.
+Tracers.show({ shot("JunkMachineGun", Vector3.zero, Vector3.new(0, 0, 200)) })
+assert(#picture(0.5) > 0, "A slow first picture doesn't show the shot")
+assert(#picture(0.5) == 0)
+
+-- The next shots use the same beams again.
+local made = #beams
+for _ = 1, 50 do
+	Tracers.show({ shot("JunkCannon", Vector3.zero, Vector3.new(0, 0, 900)) })
+	for _ = 1, 60 do
+		picture(1 / 60)
+	end
+end
+assert(#beams == made, "Every shot leaves beams behind")
+
+-- A phone draws only the shot itself, without its glow and its smoke.
+local far = Vector3.new(0, 0, 900)
+Tracers.show({ shot("JunkCannon", Vector3.zero, far) })
+local full = #picture(0.016)
+picture(3)
+picture(0.016)
+isLight = true
+Tracers.show({ shot("JunkCannon", Vector3.zero, far) })
+local light = #picture(0.016)
+assert(light > 0 and light < full, "A phone draws as much as a PC")
+picture(3)
+picture(0.016)
+isLight = false
+
+-- While the game is minimized, nothing is drawn. New shots don't pile up until it is back.
+now += 60
+for _ = 1, 1000 do
+	Tracers.show({ shot("JunkMachineGun", Vector3.zero, far) })
+end
+assert(#picture(0.016) == 0 and #beams == made, "Shots pile up while the game is minimized")
+-- And a big fight shows many shots, but not without end.
+for _ = 1, 1000 do
+	Tracers.show({ shot("JunkMachineGun", Vector3.zero, far) })
+end
+assert(#picture(0.016) >= 200 and #beams <= 1000, "A big fight has no limit")
 
 -- A scattergun points along its aim, however its pellets fly and however many arrive in one message.
 local at, aimAt = Vector3.new(10, 60, 5), Vector3.new(300, 40, -290)
@@ -199,4 +247,4 @@ for id, part in Parts.list do
 	local count = part.gun and part.gun.pellets or 1
 	assert(count <= Barrel.SHOTS_PER_MESSAGE, `{id} fires too many pellets for one message`)
 end
-print("ok: tracers are whole, show up on slow devices and go away, and scatterguns point along their aim")
+print("ok: shots fly to their target, show up on slow devices and go away, and scatterguns point along their aim")

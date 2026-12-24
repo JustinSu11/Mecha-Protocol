@@ -1,6 +1,7 @@
 --!strict
 -- Shows the effects of high grades on this player's device: a wake on each mech's best part, and a burst where shots
--- of the top grades land, a storm of scrap under a charging gun, and a ring where any shot hits the dome. The templates are in ReplicatedStorage.GradeEffects.
+-- of a gun with a hit of its own land, a storm of scrap under a charging gun, and a ring where any shot hits the dome.
+-- The templates are in ReplicatedStorage.GradeEffects.
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -15,6 +16,7 @@ local Footprint = require(Shared:WaitForChild("Footprint"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local LightningDragon = require(Shared:WaitForChild("LightningDragon"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local ShotFx = require(Shared:WaitForChild("ShotFx"))
 local Missiles = require(script.Parent:WaitForChild("Missiles"))
 local Shells = require(script.Parent:WaitForChild("Shells"))
 local Shields = require(script.Parent:WaitForChild("Shields"))
@@ -430,8 +432,10 @@ local function showImpact(folder: Instance, shot: Barrel.Shot)
 	if not hit then
 		return
 	end
+	-- It shows once the shot gets there.
+	local flight = if shot.lands then 0 else ShotFx.flight(gun.Name, (shot.to - shot.from).Magnitude)
 	if isDome(hit.Instance) then
-		ring(hit.Position, hit.Normal)
+		task.delay(flight, ring, hit.Position, hit.Normal)
 	end
 	-- Flak that went off touched nothing. Its cloud is in `Hits`.
 	if shot.bursts then
@@ -444,14 +448,14 @@ local function showImpact(folder: Instance, shot: Barrel.Shot)
 			return
 		end
 	end
+	-- Only a part's own effect. `Hits` shows every other hit in the color of the gun's set.
 	-- The ring may have taken the last space.
-	local find = if isMend then ownTemplate else template
-	local source = if impacts < MOST_IMPACTS then find(folder, gun.Name, "Impact") else nil
+	local source = if impacts < MOST_IMPACTS then ownTemplate(folder, gun.Name, "Impact") else nil
 	if source then
 		if isMend then
 			gun:SetAttribute("MarkedAt", os.clock())
 		end
-		burst(source, hit.Position, hit.Normal)
+		task.delay(flight, burst, source, hit.Position, hit.Normal)
 	end
 end
 
