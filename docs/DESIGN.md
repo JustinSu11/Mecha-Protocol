@@ -433,6 +433,10 @@ A new player should be shooting within about a minute and in a real match within
 - A player can skip the first fight, and it never comes back after it is finished or skipped. On a controller they hold R1 for 0.6 seconds, so nobody skips by accident next to the trigger (Claude's choice). **Nobody loses the free Rustbox:** a player who skips or ignores the first fight gets it after their first real match, and the match results name it. Justin approved this on 2026-12-22.
 - The first fight gives no XP, no achievements and nothing besides the Rustbox.
 
+### The first hour
+
+Justin chose four changes on 2026-12-23, after a [comparison with the most played Roblox games](https://claude.ai/artifact/39XHnzxEn1kiVH8KKUCvca): a guided first part, a list of six starter jobs, [easier bots](#bots) in the first three matches, and [level 2 after the first match](#parts-and-progression).
+
 ### Bots
 
 Bots are mechs driven by the server. They fill matches so that new players don't wait and don't meet only veterans. Justin wants them to work the way Fortnite's do. Epic wrote about Fortnite's bots that they ["work in conjunction with the new matchmaking system, and as your skill improves, you'll face fewer Bots"](https://www.fortnite.com/news/fortnite-matchmaking-update-battle-royale?lang=en-US).
@@ -442,6 +446,7 @@ Bots are mechs driven by the server. They fill matches so that new players don't
 - **Rookies meet more of them, and fewer as they level up.** In the Rookie bracket, the share of bots in a match follows the lowest account level among the human players in it. Starting values: up to three quarters of the squads are bots while that level is under 5, up to half under 10, up to a quarter under 15, and from level 15 only the ones a match needs to start.
 - **Bots count as ready squads,** so a match starts even if only one human squad is ready. Bots alone never start one. Bots never take a place a human squad wants.
 - **Three settings decide how hard a bot is:** how far its aim is off, how long it takes to react, and how often it stops to repair. Bots in one match differ a little, so they don't all play alike.
+- **Bots are easier in a player's first three matches.** Justin chose this on 2026-12-23. War Robots does the same: its [first three battles](https://steamcommunity.com/sharedfiles/filedetails/?id=1911859358) are against bots that rarely shoot (a player guide from 2019). Every bot of such a match stays in the easiest quarter of the three settings above, so it misses by 6.5 to 8 degrees instead of 2 to 8. Only matches with damage dealt count toward the three. If players share a match, the newest one decides for everyone, as with the share of bots. Nothing on screen says so. How much easier they are, and what happens in a shared match, are Claude's choices.
 - **A bot never gets more health or damage than its build gives.** It follows every rule a player follows, so losing to one is fair.
 - **Bots drive saved builds** that Claude makes with the builder, 10 to 20 for a start, at Rookie Power and from parts a new player could own. Later the [build archive](#build-archive) can supply more.
 - **Bots don't adjust to one player during a fight.** A bot that eases off a losing player was considered and left out.
@@ -597,7 +602,7 @@ It changes only the reward, not the match score that decides who wins. The limit
 - **Scrap** = 400 + score / 2 + 700 for winning + the Scrap you still hold at the end
 - **XP** = 50 + score / 16 + 100 for winning
 
-Match score is the damage dealt plus 500 for each mech destroyed. Damage only counts up to the health a part had left. For pay, the 500 is multiplied as in the table above. A player who deals no damage only keeps the Scrap they hold.
+Match score is the damage dealt plus 500 for each mech destroyed. Damage only counts up to the health a part had left. For pay, the 500 is multiplied as in the table above. A player who deals no damage only keeps the Scrap they hold, and in their first match gets the XP for level 2.
 
 | Fight, against mechs of equal Power | Score | Scrap, before what you hold | XP |
 | --- | --- | --- | --- |
@@ -1152,6 +1157,7 @@ Claude's choices: the button's place, the amounts the panel can give at once (10
 | Wrecking Crew | Deal 100,000 damage | Riot machine gun |
 
 - **Levels are the main path.** Fixed unlocks let players plan a build. Boxes are a bonus on top.
+- **The first match always reaches level 2, and level 2 gives a machine gun.** Justin chose this on 2026-12-23 as part of [the plan for a new player's first hour](#the-first-hour). A first match that would pay less than the 200 XP it takes is topped up to 200, also without damage dealt. It still pays no Scrap then. Level 3 gives the two wheels that level 2 gave before.
 - **XP for each level** (starting values): level 2 takes 200 XP, about one decent fight, and each level after that takes 50 more than the one before. There are 41 levels so far, about 235 decent fights in all. Together they give every kind of Junk-Grade part, and higher grades join the end of the list once those parts exist.
 - **Rarity:** every part has one of 12 grades. See [Part grades](#part-grades).
 - **Duplicates are kept,** because builds need every copy. Players can sell spares for Scrap.
