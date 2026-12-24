@@ -21,6 +21,9 @@ local SHUT, SINK = 2, 5
 -- Seconds the loading screen gets to cover the view before the mechs move to their lifts, and how long it then stays: until the
 -- arena is there on every player's device, but never so short that it only flashes or so long that one slow device holds up all.
 local COVER, LOAD_LEAST, LOAD_MOST = 1, 3, 8
+-- Seconds over which the bots of a map with a yard come into the world, behind the loading screen. All of them at once stop the
+-- server and every device for about a second.
+local ARRIVE = 2
 
 local Launch = {}
 export type Rider = { model: Model, player: Player? }
@@ -31,6 +34,8 @@ type Passenger = {
 	anchored: boolean,
 	offset: CFrame,
 	start: CFrame,
+	-- Whether it isn't in the world yet when the launch starts. A mech that left the world since then stays out.
+	isNew: boolean,
 }
 type Trip = {
 	airlock: Model,
@@ -238,6 +243,7 @@ local function carry(trip: Trip, frame: CFrame)
 	end)
 end
 
+-- Bots of a map with a yard aren't in the world yet. They come in on their lifts, behind the loading screen.
 -- `sweep` takes out whoever got into an airlock too late. It runs when the doors have shut, and once more when the
 -- platforms are down, because a player's own device hears of the door a moment later.
 function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
@@ -291,6 +297,7 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 				anchored = root.Anchored,
 				offset = offset,
 				start = start,
+				isNew = model.Parent == nil,
 			})
 		end
 		trips[i] = {
@@ -333,10 +340,23 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 			-- Justin chose this on 2026-12-24: nothing opens in the hangar. The players get a loading screen, and when it goes
 			-- away they are on the lift that brings them up. Each device shows it while the state is "Loading".
 			task.wait(COVER)
+			local mechs = workspace:FindFirstChild("Mechs")
+			assert(mechs, "Missing the Mechs folder")
+			local coming: { Model } = {}
 			for _, trip in trips do
 				carry(trip, trip.platform.CFrame)
+				for _, passenger in trip.passengers do
+					if passenger.isNew then
+						passenger.model:PivotTo(trip.platform.CFrame * passenger.offset)
+						table.insert(coming, passenger.model)
+					end
+				end
 			end
 			local waited = 0
+			for _, model in coming do
+				model.Parent = mechs
+				waited += task.wait(ARRIVE / #coming)
+			end
 			while waited < LOAD_LEAST or (loading > 0 and waited < LOAD_MOST) do
 				waited += task.wait()
 			end
