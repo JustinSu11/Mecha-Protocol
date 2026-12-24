@@ -990,13 +990,14 @@ def pressed(w, frame, wide, tall):
         w.piece(paint, at((x1, y1, z0), (x1, 0.2, z0), (x1, 0.2, z1), (x1, y1 + lean, z1)), roof)
 
 
-def car_wall(w, x, y, turned, long, high, deep):
-    """Pressed cars piled up into a long heap that gets narrower toward its top, with loose cars that stick out of it."""
+def car_wall(w, x, y, turned, long, high, deep, slid=False):
+    """Pressed cars piled up into a long heap that gets narrower toward its top, with loose cars that stick out of it. If it
+    `slid`, its last stack stands as high as the others, and what stood there lies in front of it."""
     here, count = move(x, y) @ turn(turned), max(2, round(long / 11))
     wide = long / count
     for i in range(count):
         at = (i - (count - 1) / 2) * wide
-        ends = 0.62 if i in (0, count - 1) else 1
+        ends = 0.62 if i == 0 or (i == count - 1 and not slid) else 1
         tall = high * w.random.uniform(0.74, 1.0) * ends
         levels = max(2, round(tall / 8.5))
         for k in range(levels):  # stacks that were put down one by one, so none stands straight on the other
@@ -1041,6 +1042,63 @@ def car_wall(w, x, y, turned, long, high, deep):
             )
         for low, up, share in ((0, 0.45, 0.96), (0.45, 1, 0.68)):
             w.block((wide + 0.6, deep * share, tall * (up - low)), here @ move(at, 0, tall * (low + up) / 2))
+
+
+def shell(w, frame):
+    """What is left of a car that lies on a slope: a body of 4.4 x 1.7 x 1.3 meters with a pressed car on both sides, a roof, a
+    dark windshield and a dark underside, because many lie on their roof."""
+    paint, (column, row) = w.random.choice(CARS), CELLS["cars"]
+    a, b, narrow = w.random.randint(0, 2), w.random.randint(0, 5), 0.8
+    outline = ((0, 0.62), (0.28, 1), (0.66, 1), (1, 0.56))  # along the car, and how high it is there
+    at = lambda u, y, v: frame @ Vector((4.4 * (u - 0.5), y * 0.85 * (1 - (1 - narrow) * v), 1.3 * v))
+    for (u, v), (u2, v2) in itertools.pairwise(outline):
+        for y in (-1, 1):
+            verts, faces, uvs, round_ = w._mesh(paint, 0.0)
+            n = len(verts)
+            corners = [(u, 0), (u2, 0), (u2, v2), (u, v)][::-y]
+            verts.extend(w.base @ at(i, y, j) for i, j in corners)
+            faces.append((n, n + 1, n + 2, n + 3))
+            uvs.append(tuple(((column + (a + 0.01 + i * 0.98) / 3) / 4, (3 - row + (b + 0.02 + j * 0.96) / 6) / 4) for i, j in corners))
+            round_.append(False)
+        glass = u2 == 1
+        top = [at(u, -1, v), at(u2, -1, v2), at(u2, 1, v2), at(u, 1, v)]
+        w.piece("slate" if glass else paint, top, w._rect("machine" if glass else "calm", 1.8, 1.5))
+    for u, y, v in ((0, 1, 0.62), (1, -1, 0.56)):
+        w.piece(paint, [at(u, y, 0), at(u, -y, 0), at(u, -y, v), at(u, y, v)], w._rect("calm", 1.7, 0.8))
+    w.piece("slate", [at(1, -1, 0), at(0, -1, 0), at(0, 1, 0), at(1, 1, 0)], w._rect("machine", 4.4, 1.7))
+
+
+def car_slide(w, frame, long, high, wide):
+    """The end of a heap that came down: car bodies that slid into a slope along X and fan out to both sides."""
+    ridge = lambda x: high * max(1 - x, 0) ** 1.15
+    half = lambda x: wide / 2 * (1 + 0.12 * math.sin(math.pi * min(max(x, 0), 1))) * (1 - 0.35 * max(x - 0.7, 0) / 0.3)
+    point = lambda x, y: Vector((x * long, y * half(x), ridge(x) * (1 - abs(y) ** 1.35)))
+    steps, across = 9, 8
+    for i in range(steps):  # the dark inside, which only shows between the bodies
+        for j in range(across):
+            x0, x1, y0, y1 = i / steps, (i + 1) / steps, 2 * j / across - 1, 2 * (j + 1) / across - 1
+            corners = (point(x0, y0), point(x1, y0), point(x1, y1), point(x0, y1))
+            w.face("slate", "machine", [frame @ (p - Z * 0.6) for p in corners])
+    x, e = 0.0, 0.01
+    while x < 1:
+        y = -1 + w.random.uniform(0, 0.05)
+        while y < 1:
+            at = point(x, y)
+            down = (point(x + e, y) - point(x - e, y)).normalized()
+            side = (point(x, y + e) - point(x, y - e)) / (2 * e)
+            up = down.cross(side).normalized()
+            lies = Matrix((down, up.cross(down), up)).transposed().to_4x4()
+            turned = turn(w.random.gauss(0, 38) + w.random.choice((0, 0, 90, 180)))
+            tumbled = turned @ turn(w.random.gauss(0, 13), "Y") @ turn(w.random.gauss(0, 16), "X")
+            over = turn(180, "X") @ move(0, 0, -1.3) if w.random.random() < 0.25 else Matrix()
+            shell(w, frame @ Matrix.Translation(at - up * w.random.uniform(0.2, 0.8)) @ lies @ tumbled @ over)
+            y += w.random.uniform(2.6, 3.6) / side.length
+        x += w.random.uniform(2.6, 3.4) / math.hypot(long, high)
+    for i in range(4):  # steps of solid heap under it, a little inside the bodies
+        middle = (i + 0.5) / 4
+        for low, up, share in ((0, 0.2, 1.68), (0.2, 0.5, 1.2), (0.5, 0.95, 0.6)):
+            tall = ridge(middle) * (up - low)
+            w.block((long / 4, half(middle) * share, tall), frame @ move(long * middle, 0, ridge(middle) * low + tall / 2))
 
 
 def grab_crane(w, x, y, turned):
@@ -1956,7 +2014,7 @@ def train_wreck():
         wagon(w, paints[i], west @ move(34 - i * 17.4, -2.2, top), kinds[i])
     for i in range(3):
         wagon(w, paints[(i + 2) % 6], east @ move(-22 + i * 17.4, 2.2, top), kinds[(i + 3) % 6])
-    wagon(w, "ochre", west @ move(52.5, -2.2, top - 3.2) @ turn(22, "Y"), "box")  # over the edge
+    wagon(w, "ochre", west @ move(63.8, -2.2, top - 3.2) @ turn(40, "Y"), "box")  # tips over the last stone of the bridge
     # A heap of wagons at the foot of the gap, and stones that came down with them.
     for x, y, z, t, tip, roll, kind in (
         (6, -8, 6, 30, -38, 10, "tank"),
@@ -2139,24 +2197,95 @@ def fallen_giant():
     return w
 
 
+def prop(w, p, q, thick):
+    """A raking prop from the ground at p up to q, as builders lean against a wall that would fall: a painted I-beam on a sole
+    plate that is bolted down. Drawn in studs."""
+    p, q = Vector(p), Vector(q)
+    up = (q - p).normalized()
+    foot = move(*p) @ turn(math.degrees(math.atan2(up.y, up.x)))
+    w.box("slate", "steel", (thick * 2.6, thick * 2.2, 1.6), foot @ move(0, 0, 0.8), cut=0.3)
+    w.box("ochre", "calm", (thick * 1.9, thick * 1.5, 1.2), foot @ move(0, 0, 2.2), cut=0.2)
+    for x in (-1, 0, 1):
+        for y in (-1, 1):
+            w.tube("bone", "calm", [(0.62, 1.6), (0.62, 3.4)], foot @ move(x * thick * 1.12, y * thick * 0.92, 0), 1, 6, caps="calm")
+    for y in (-1, 1):  # two cheeks hold the beam on its plate
+        w.box("ochre", "calm", (thick * 1.5, 0.9, thick * 1.3), foot @ move(0, y * thick * 0.62, 2.6 + thick * 0.6), (0.5, 1), cut=0.2)
+    side = up.cross(Z).normalized()
+    beam = Matrix((up, side.cross(up), side)).transposed().to_4x4()
+    long = (q - p).length - 3
+    at = lambda t, out=0.0: Matrix.Translation(p + up * (3 + long * t)) @ beam @ move(0, out, 0)
+    w.box("ochre", "plain", (long, thick * 0.8, thick * 0.22), at(0.5))
+    for out in (-1, 1):
+        w.box("ochre", "plain", (long, thick * 0.2, thick * 0.95), at(0.5, out * thick * 0.42), cut=0.15)
+    count = max(3, round(long / (thick * 2.4)))
+    for i in range(count + 1):  # the stiffeners between its flanges
+        w.box("ochre", "plain", (0.7, thick * 0.7, thick * 0.85), at(0.02 + 0.96 * i / count))
+
+
+def torn_plate(w, frame, wide, deep, high):
+    """A plate of armor with a long tear from its foot up. Its back is still whole, and one of the wall's props stands in the
+    gap. The torn edges are bent outward."""
+    front, half = -deep / 2, wide / 2
+    # How far the tear reaches to the left and right at each height. Its corners are where the steel gave way.
+    tear = ((0, -11, 13), (13, -13, 15), (27, -10.5, 13.5), (41, -14, 15.5), (56, -11, 12), (70, -12.5, 13), (82, -8, 9), (93, -4.5, 3))
+    top = tear[-1][0] + 9
+    at = lambda x, z, y=front: frame @ Vector((x, y + (z / high) * deep * 0.1, z))
+    # The whole part above the tear, and the back.
+    w.box("sage", "shell", (wide, deep, high - top), frame @ move(0, 0, (high + top) / 2), (0.96, 0.86), cut=1.2, sides="plain")
+    w.box("sage", "shell", (wide, deep * 0.3, top + 1), frame @ move(0, deep * 0.35, top / 2), sides="plain")
+    w.box("slate", "machine", (wide - 3, 0.6, top), frame @ move(0, deep * 0.18, top / 2))
+    rows = [*tear, (top, -0.2, 0.2)]
+    # Where the bent edge of the sheet ends: how far to the side and out of the wall. Two flaps are peeled off wide.
+    lips = {-1: [(1, 2), (2, 3), (1, 1.5), (4, 7), (6.5, 9), (2, 2.5), (1, 2), (1, 1), (0, 0)]}
+    lips[1] = [(2, 3), (5.5, 8), (4, 9), (1.5, 3), (1, 1.5), (2, 3.5), (1.5, 2), (0.5, 1), (0, 0)]
+
+    def sheet(paint, kind, points, toward, back=None):
+        """A face that looks toward a side, and the other side of it with the look `back`."""
+        looks = (points[1] - points[0]).cross(points[2] - points[0])
+        looks = looks if looks.length > 0.01 else (points[2] - points[0]).cross(points[3] - points[0])
+        there = toward if looks.dot(toward) > 0 else -toward
+        order = points if there is toward else [points[1], points[0], points[3], points[2]]
+        w.face(paint, kind, order)
+        if back:
+            by = looks.normalized() * (0.35 if there is toward else -0.35)
+            w.face(*back, [v - by for v in (order[1], order[0], order[3], order[2])])
+
+    for k, ((z0, l0, r0), (z1, l1, r1)) in enumerate(itertools.pairwise(rows)):
+        for side, in0, in1 in ((-1, l0, l1), (1, r0, r1)):
+            edge, (a0, o0), (a1, o1) = side * half, lips[side][k], lips[side][k + 1]
+            sheet("sage", "calm", [at(edge, z0), at(in0, z0), at(in1, z1), at(edge, z1)], -Y)
+            lip = [at(in0, z0), at(in0 + side * a0, z0, front - o0), at(in1 + side * a1, z1, front - o1), at(in1, z1)]
+            sheet("red", "rust", lip, -Y - X * side, ("sage", "calm"))
+            deeper = front + 2.2  # the thickness of the plate, rusty where it broke
+            sheet("red", "rust", [at(in0, z0), at(in0, z0, deeper), at(in1, z1, deeper), at(in1, z1)], -X * side)
+            sheet("sage", "calm", [at(edge, z0, deep * 0.3), at(edge, z0), at(edge, z1), at(edge, z1, deep * 0.3)], X * side)
+    for z in (22, 50, 78):  # ribs that carried the sheet
+        w.box("slate", "steel", (wide - 3, 2.6, 3), frame @ move(0, deep * 0.1, z), cut=0.3)
+    prop(w, frame @ Vector((8, -1.6, 8)), frame @ Vector((-12, 0.5, 70)), 5.2)
+
+
 def plate_wall():
-    """Armor of something huge, standing on its edge on two props, with the ladders and gangways of those who cut it up."""
+    """Armor of something huge, standing on its edge on two props, with the ladders and gangways of those who cut it up. One
+    plate is torn open, and the prop inside it shows."""
     w = Wreck("PlateWall", 21, Matrix(), 22)
+    torn = 2
     for i, high in enumerate((150, 124, 160, 132)):
-        x = (i - 1.5) * 42
-        w.box("sage", "shell", (39, 13, high), move(x, 0, high / 2 - 8) @ turn(3, "X"), (0.95, 0.8), cut=1.2, sides="plain")
-        w.box("slate", "steel", (8, 14, high * 0.86), move(x - 12, 10, high * 0.43 - 8) @ turn(3, "X"), (1, 0.7), cut=0.6)
+        x, lean = (i - 1.5) * 42, turn(3, "X")
         w.block((42, 20, high), move(x, 3, high / 2 - 8))
+        w.box("slate", "steel", (8, 14, high * 0.86), move(x - 12, 10, high * 0.43 - 8) @ lean, (1, 0.7), cut=0.6)
+        if i != torn:
+            w.box("sage", "shell", (39, 13, high), move(x, 0, high / 2 - 8) @ lean, (0.95, 0.8), cut=1.2, sides="plain")
+            continue
+        torn_plate(w, move(x, 0, -8) @ lean, 39, 13, high)
     for z in (38, 96):
         w.box("slate", "steel", (158, 9, 12), move(0, 11 - z * 0.05, z), cut=0.6)
     for side in (-1, 1):
-        w.bar("slate", "steel", (side * 44, 8, 100), (side * 50, 62, -8), 9, cut=0.6)
-        w.box("slate", "rust", (26, 26, 8), move(side * 50, 60, 1), cut=0.8)
+        prop(w, (side * 50, 60, 0), (side * 44, 9, 100), 7)
     w.base = METER
     for z in (39, 90):  # gangways on its two beams
         rail(w, "ochre", [(-68, 13.6 - z * 0.05, z), (68, 13.6 - z * 0.05, z)])
     scaffold(w, move(-66, -9.6, -3) @ turn(0), 12, 30, 2.2)
-    scaffold(w, move(20, -9.8, -3), 9, 19, 2.2)
+    scaffold(w, move(48, -9.8, -3), 9, 19, 2.2)
     car(w, "ochre", move(-20, -20, 0) @ turn(20))
     hut(w, "bone", move(36, 26), 2)
     return w
@@ -2212,11 +2341,13 @@ def torn_holder():
 
 
 def scrap_heap():
-    """A wall of pressed cars on a place of its own, higher than a mech."""
+    """A wall of pressed cars on a place of its own, higher than a mech. One end came down into a slope of loose bodies, and the
+    crane that takes them away stands over it."""
     w = Wreck("ScrapHeap", 23)
-    car_wall(w, 0, 0, 0, 138, 74, 34)
-    grab_crane(w, 40, -33, 160)
-    for x, y, t in ((-30, -28, 20), (10, 27, 80), (58, 30, 150), (-52, 27, 10)):
+    car_wall(w, -35, 0, 0, 82, 78, 34, True)
+    car_slide(w, move(4, 0), 60, 50, 54)
+    grab_crane(w, 68, -9, 172)
+    for x, y, t in ((-30, -28, 20), (58, -30, 80), (34, 36, 150), (-52, 27, 10)):
         car(w, w.random.choice(FREIGHT), move(x, y) @ turn(t))
     return w
 
