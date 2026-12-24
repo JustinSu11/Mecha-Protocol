@@ -1,0 +1,31 @@
+# Studio try of the new screens
+
+Draft PR 1327, branch `feat/ui-like-the-artifact`. Justin picked a design on pictures of our own screens and asked on 2026-12-24 for the game's UI to "look like the artifact you showed with colors and design". The pictures are in `docs/screens/colors/` (what Justin picked) and `docs/screens/game/` (what the game should draw now) on that branch. They were drawn without Roblox, so this test says whether Roblox draws the same.
+
+## Rules
+
+- **A local copy only.** Never open, save or publish the shared place. Upload nothing: the six new icons are missing on purpose, and words or a model stand in their place.
+- Build the branch with rojo in a new temporary folder of your own, swap its scripts into a copy of the newest local map file (as in the last two tries), and open it with `open_place`.
+- Before opening Studio: drive C needs at least 20 GB free, and at most four other Studio windows may be open. Otherwise wait and tell me. One window of your own. Close it at the end, never another one.
+- Don't touch the checked out branch in `D:\projects\Mecha-Protocol` and don't edit the game's code. If something is refused, write it down and go on with the rest.
+- About 30 minutes. If time runs out, step 1 to 4 matter most. Push the report after step 3 and again at the end.
+
+## The checker
+
+`check.luau` beside this file runs on the client during play. It prints cut text, things off the screen, words under Roblox's own buttons, and card grids that leave room for another card. Run it on every screen you take a picture of and keep its lines in the report. A line can be harmless, so look at the picture before you call it a mistake.
+
+## Steps
+
+1. **Errors.** Join, open every window once, play a short fight. List every error or warning that names a script of ours.
+2. **PC, 1280x720.** Hangar on foot beside the rig (with CLIMB IN), Shop: Featured, Parts, Crates, a part's page, Black Market, Extras with the starter pack, Season. Builder closed and with the parts open. Fight, the card after being destroyed, results. Parts window, Daily, Clan, Stats, Titles, Awards, Travel. A picture and the checker for each.
+   Put hangar, Featured, Parts, builder and fight next to the same picture in `docs/screens/game/` and list every difference a player would see: letter size, place, color, shadow, the light behind a model, the green ribbon at a card's corner.
+3. **Bigger and odd sizes.** Shop Parts, Crates and Featured, the hangar and the builder with the parts open at 1366x768, at 1920x1080 and as a TV (1920x1080, display size Large). Everything should be 1.07, 1.5 and 1.73 times as big, and every full line of cards should reach the right edge.
+4. **Phones and tablets.** iPhone 17 Pro on its side and upright, Galaxy A06 on its side, iPad on its side and upright: hangar, Shop Featured, Shop Parts, builder closed and with the parts open, fight. On the iPad in the builder: REMOVE, ROTATE, REDO, CENTER and ARCHIVE are there and work with a touch.
+5. **Prompts.** CLIMB IN shows once, not also as Roblox's black one, and a click or tap on it works. Walk away: it goes. With a controller as the last input it names the controller's button.
+6. **The first opening of a window.** Join, wait 10 seconds, open Daily first: its heading and tabs are clear of Roblox's buttons at once, not only after resizing.
+7. **Flip.** Point at a crate card with "x3" on it: the tag stays white with dark letters. Select a choice on the card after being destroyed with `GuiService.SelectedObject` and a controller as input: the key on it can be read.
+8. **First screens.** Print `workspace.CurrentCamera.ViewportSize` from the first line of a LocalScript in StarterPlayerScripts, in play. It tells whether Roblox really starts with a size of one pixel.
+
+## Report
+
+On your own branch `claude/project-thread-qm7spr`: `report3.md` (a table: step, result, numbers) and `pictures3/` as JPG, at most 1280 wide, upright ones at full height. No account ids or names of real people. Then answer with the branch, the worst five things, and whether your window is closed.
