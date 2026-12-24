@@ -1,6 +1,6 @@
 --!nocheck
--- Builds a bay of the hangar the way models/map/giant_bay.luau and models/map/dock.luau do in Studio, on a stand-in for the
--- place. The tests of the new hangar share it.
+-- Builds the hangar the way the scripts in models/map do in Studio, on a stand-in for the place: one bay with the yard in front of
+-- it, or all of it. The tests of the new hangar share it.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
@@ -22,7 +22,7 @@ local function add(class: string, name: string, parent)
 end
 add("Folder", "PartModels", services.ReplicatedStorage)
 
--- Lune has no positions of whole models. The place's own is the middle of the arena.
+-- Lune has no positions of whole models. The place's own is the middle of the old ring.
 roblox.implementMethod("Model", "GetPivot", function()
 	return CFrame.new()
 end)
@@ -87,7 +87,7 @@ local function oldRing(slots: { number })
 end
 
 local function addPractice(ring, index: number)
-	add("Part", "Zone", add("Model", string.format("Practice%02d", index), ring.PracticeArenas))
+	add("Model", string.format("Practice%02d", index), ring.PracticeArenas)
 	add("Part", `Practice arena {index}`, ring.TravelStops)
 end
 
@@ -99,35 +99,32 @@ for name, channels in meshes do
 end
 local tools = {
 	bay = run("models/map/giant_bay.luau"),
-	practice = run("models/map/giant_practice.luau"),
+	yard = run("models/map/giant_yard.luau"),
 	dock = run("models/map/dock.luau"),
 	meshes = meshes,
 	ids = ids,
 	plan = DockPlan,
 }
 
--- Which way a bay is turned. `beside` goes that many bays along its hall.
+-- The axes of a bay: x along the ring, z away from the middle of the hangar. `beside` goes that many bays along the ring.
 function GiantBayKit.turn(slot: number, beside: number?): CFrame
-	return CFrame.Angles(0, math.rad(GiantBayKit.plan.turn(slot, beside)), 0)
+	return CFrame.new(0, 0, 7500) * CFrame.Angles(0, math.rad((slot - 1 + (beside or 0)) * 11.25), 0)
 end
 
--- One bay with a wall at both ends. Returns which way it is turned, the ring of the hangar, the dock and the airlock. With
--- `practice`, the bay has a way into a practice arena on that side, "Left" or "Right", and the arena stands behind it.
-function GiantBayKit.build(slot: number, practice: string?)
+-- One bay with a wall at both ends, and the yard. Returns the axes of the bay, the ring of the hangar, the dock and the airlock,
+-- which is the launch pad.
+function GiantBayKit.build(slot: number)
 	local yard, ring = oldRing({ slot })
 	local two = string.format("%02d", slot)
 	local dock = ring.Docks[`Dock{two}`]
-	tools.bay(yard, slot, { ends = { "Left", "Right" }, practice = practice })
-	if practice then
-		addPractice(ring, 1)
-		tools.practice(yard, if practice == "Right" then slot else slot - 1, "Practice01")
-	end
-	tools.dock(dock, meshes, ids, DockPlan, { practice = practice })
+	tools.bay(yard, slot, { ends = { "Left", "Right" } })
+	tools.yard(yard)
+	tools.dock(dock, meshes, ids, DockPlan)
 	return GiantBayKit.turn(slot), ring, dock, ring.Airlocks[`Airlock{two}`]
 end
 
--- All 32 bays and the practice arenas, as models/map/giant_ring.luau builds them. `furnish` puts more of the old place into the
--- yard, and models/map/giant_outside.luau then moves that. Returns the yard and each block of ground that got cleared.
+-- All 32 bays and the yard, as models/map/giant_ring.luau builds them. With `furnish`, which puts more of the old place into the
+-- model, models/map/giant_outside.luau then moves that. Returns the model and each block of ground that got cleared.
 function GiantBayKit.whole(furnish)
 	local slots = {}
 	for slot = 1, 32 do
@@ -137,8 +134,12 @@ function GiantBayKit.whole(furnish)
 	for index = 1, 8 do
 		addPractice(ring, index)
 	end
-	local start = furnish(yard)
+	local start = furnish and furnish(yard)
+	run("models/map/giant_ring.luau")(yard, tools)
 	local cleared = {}
+	if not furnish then
+		return yard, cleared
+	end
 	services.Workspace = {
 		Terrain = {
 			FillBlock = function(_, frame: CFrame, size: Vector3)
@@ -149,7 +150,6 @@ function GiantBayKit.whole(furnish)
 			return start
 		end,
 	}
-	run("models/map/giant_ring.luau")(yard, tools)
 	run("models/map/giant_outside.luau")(yard)
 	return yard, cleared
 end
@@ -166,7 +166,17 @@ function GiantBayKit.boxOf(turn: CFrame, part): Box
 	return { name = part:GetFullName(), low = frame.Position - half, high = frame.Position + half, part = part }
 end
 
--- Everything solid in the bay. Mechs go through what belongs to a dock and through the plinths of the walls
+-- Whether a point of the world is in a part, for blocks and wedges.
+function GiantBayKit.holds(part, point: Vector3): boolean
+	local at, half = part.CFrame:PointToObjectSpace(point), part.Size / 2
+	if math.max(math.abs(at.X) - half.X, math.abs(at.Y) - half.Y, math.abs(at.Z) - half.Z) > 0.01 then
+		return false
+	end
+	-- A wedge is as high as its box at its back, and has no height at its front.
+	return not part:IsA("WedgePart") or at.Y + half.Y <= (at.Z + half.Z) / part.Size.Z * part.Size.Y + 0.01
+end
+
+-- Everything solid in the hangar. Mechs go through what belongs to a dock and through the plinths of the walls
 -- (src/server/Docks.luau), so `forMechs` leaves those out.
 function GiantBayKit.solids(turn: CFrame, ring, dock, forMechs: boolean): { Box }
 	local solids: { Box } = {}

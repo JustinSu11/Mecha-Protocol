@@ -1,50 +1,52 @@
 --!nocheck
--- Where the 32 bays of the hangar stand around the arena. giant_bay.luau, giant_practice.luau, giant_ring.luau and
--- giant_outside.luau read it, so it has to lie next to them in Studio too. docs/maps/giant-bay.md has the reasons.
+-- Where everything in the hangar stands: a ring of 32 bays with one yard in the middle. giant_bay.luau, giant_yard.luau,
+-- giant_ring.luau and giant_outside.luau read it, so it has to lie next to them in Studio too. bay.py reads some of the numbers from
+-- this file, each on a line of its own. docs/maps/giant-bay.md has the reasons.
 --
--- The bays stand in halls, side by side, and plain wall closes the ring between two halls.
+-- All distances are in studs from the middle of the hangar, unless a line says otherwise.
 local Plan = {}
 
--- Bays, and how many of them share a hall.
-Plan.BAYS, Plan.HALL = 32, 32
--- The angle between two bays of a hall, in degrees. It makes a bay about 822 studs wide at its dock.
+-- The middle of the hangar, from the pivot of SoloYard. The two arenas have their middles at (-8,100, -4,000) and (8,100, -4,000),
+-- and nothing of them comes closer to the middle of the hangar than 5,980.
+Plan.X, Plan.Z = 0, 7500
+-- The hangar, with the ground around it and the foundry, ends here.
+Plan.FAR = 5900
+
+-- The bays, and the angle between two of them, in degrees. It makes a bay about 822 studs wide at its dock.
+Plan.BAYS = 32
 Plan.STEP = 11.25
--- Distances from the middle of the arena, in studs: the wall that the arena sees, the hangar doors, the middle of a dock, and
--- the outer wall of the hall.
+-- The wall that the yard sees, the wall of the hall with the doorways, the middle of a dock, and the outer wall of the hall. The
+-- yard is as wide as the arena that stood here until 2026-12-24, and its walls are called after it.
 Plan.ARENA = 3202
 Plan.DOOR = Plan.ARENA + 373
 Plan.DOCK = Plan.ARENA + 968
 Plan.WALL = Plan.ARENA + 1278
--- Each practice arena lies behind the middle of a hall, between this bay and the next one.
-Plan.PRACTICE = {}
-for index = 1, Plan.BAYS / 4 do
-	Plan.PRACTICE[index] = 4 * index - 2
-end
--- One hall that goes all the way around has no ends.
-local isRound = Plan.HALL == Plan.BAYS
 
--- Which way a bay lies from the middle of the arena, in degrees. `beside` goes that many bays along its own hall, so 0.5 is
--- the line between it and the next one. The first hall is around 0.
+-- The yard, from the inside out: the stage with eight sides, each this far out, and how high its deck is.
+Plan.STAGE, Plan.STAGE_HIGH = 330, 64
+-- The road for the train, from its inner to its outer edge.
+Plan.ROAD, Plan.ROAD_END = 800, 1160
+-- The practice targets, in eight groups.
+Plan.TARGETS = 1400
+-- The middle of a launch pad, straight ahead of its dock, and how wide and deep it is.
+Plan.PAD, Plan.PAD_WIDE = 2300, 360
+-- How high weapons work. The arena that stood here was as wide, and its dome ended about there.
+Plan.YARD_HEIGHT = 1600
+
+-- Which way a bay lies from the middle of the hangar, in degrees. `beside` goes that many bays along the ring, so 0.5 is the line
+-- between it and the next one.
 function Plan.turn(slot, beside)
-	if isRound then
-		return (slot - 1 + (beside or 0)) * Plan.STEP
-	end
-	local hall = math.ceil(slot / Plan.HALL)
-	local place = slot - (hall - 1) * Plan.HALL
-	return (hall - 1) * 360 * Plan.HALL / Plan.BAYS + (place - (Plan.HALL + 1) / 2 + (beside or 0)) * Plan.STEP
+	return (slot - 1 + (beside or 0)) * Plan.STEP
 end
 
--- The side of a bay on which its hall ends, "Left" or "Right", if it does.
-function Plan.endOf(slot)
-	return if isRound then nil elseif slot % Plan.HALL == 1 then "Left" elseif slot % Plan.HALL == 0 then "Right" else nil
+-- The middle of the hangar in a place, on the floor.
+function Plan.middle(yard)
+	return CFrame.new(yard:GetPivot().Position) * CFrame.new(Plan.X, 0, Plan.Z)
 end
 
--- The side of a bay with the way into a practice arena, if it has one.
-function Plan.practiceOf(slot)
-	return if table.find(Plan.PRACTICE, slot)
-		then "Right"
-		elseif table.find(Plan.PRACTICE, slot - 1) then "Left"
-		else nil
+-- The axes of a bay: x along the ring, y up, z away from the middle.
+function Plan.axes(yard, slot, beside)
+	return Plan.middle(yard) * CFrame.Angles(0, math.rad(Plan.turn(slot, beside)), 0)
 end
 
 return Plan

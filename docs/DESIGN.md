@@ -87,7 +87,7 @@ The target is about 32 players per server. Trio has 33 so that every squad can b
 
 ### The hangar ring
 
-The lobby is one giant connected mech hangar, built as a ring around the arena. Since Justin made the arena 2.5 times wider on 2026-12-24, the docks stand in eight halls of four, with plain wall between the halls, so that neighbors still see each other. That is Claude's proposal, and Justin hasn't picked yet between it and one connected ring with the docks far apart. The numbers are in [the hangar bay](maps/giant-bay.md). Players can:
+The lobby is one giant connected mech hangar: a ring of 32 docks around one yard, where everyone waits together until the match starts. Justin chose this on 2026-12-24: "I want them to be forced together so that the gathering area cant be empty". So the arena is no longer in the middle of the ring but stands outside of it. In the yard, a launch pad straight ahead of each dock takes a mech to the match, and there are targets to shoot at, a stage for pilots and a road for the Getaway, the train that a mech pulls. What stands there is Claude's proposal, and Justin hasn't approved it yet. The numbers, a picture and the references are in [the hangar](maps/giant-bay.md). Players can:
 
 - See each other and each other's mechs.
 - Build and paint their mech while it is docked at their own hangar dock. Nothing needs repairing here, because damage never carries over.

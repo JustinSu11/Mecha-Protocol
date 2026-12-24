@@ -1,22 +1,21 @@
 --!nocheck
--- What the pilot of a mech sees on the way out of its bay, with the real camera in the real bay. A mech can be 330 studs tall
+-- What the pilot of a mech sees on the way from its dock through the gate to its launch pad in the yard, with the real camera in
+-- the real hangar. A mech can be 330 studs tall
 -- since 2026-12-24, and the beams of the roof are at 394. In Studio its pilot barely saw the mech, and after a minute the
 -- screen was black. Then the back of the bay's number covered most of it.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local CameraFrame = require("../src/shared/CameraFrame")
-local DockPlan = require("../src/shared/DockPlan")
 local GiantBayKit = require("../.lune/giantBayKit")
 local MechSize = require("../src/shared/MechSize")
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 
 local FRAME = 1 / 20
 -- In studs per second.
-local SPEED = 45
--- Distances from the middle of the arena, in studs.
-local ARENA = GiantBayKit.plan.ARENA
-local DOOR, DOCK, PLATFORM = ARENA + 373, ARENA + 968, ARENA + 184
+local SPEED = 90
+-- Distances from the middle of the yard, in studs: a dock, the middle of its gate and its pad.
+local DOCK, GATE, PAD = 4170, 3390, 2300
 local HALF_VIEW = math.tan(math.rad(70 / 2))
 
 local turn, ring, dock, lock = GiantBayKit.build(1)
@@ -27,7 +26,13 @@ for _, part in ring:GetDescendants() do
 	end
 end
 turn = CFrame.new()
-local solids = GiantBayKit.solids(turn, ring, dock, false)
+-- Most of the yard is far from this bay.
+local solids = {}
+for _, box in GiantBayKit.solids(turn, ring, dock, false) do
+	if box.high.Z > PAD - 250 and box.low.X < 450 and box.high.X > -450 then
+		table.insert(solids, box)
+	end
+end
 local tagged = {}
 for _, part in ring:GetDescendants() do
 	if part:HasTag("Overhead") then
@@ -217,22 +222,6 @@ end
 modules.Overhead = run("src/client/Overhead.luau")
 local MechCamera = run("src/client/MechCamera.luau")
 
--- The leaves of the door, where they hang and where they are now.
-local leaves = {}
-for _, box in solids do
-	local index = box.part:GetAttribute("Leaf")
-	if index then
-		table.insert(leaves, { box = box, index = index, home = box.part.CFrame, low = box.low, high = box.high })
-	end
-end
-local function moveDoor(shut: number)
-	for _, leaf in leaves do
-		local drop = Vector3.new(0, DockPlan.leafDrop(leaf.index, #leaves, leaf.box.part.Size.Y, shut), 0)
-		leaf.box.part.CFrame = leaf.home - drop
-		leaf.box.low, leaf.box.high = leaf.low - drop, leaf.high - drop
-	end
-end
-
 for _, size in
 	{
 		Vector3.new(80, 110, 58),
@@ -303,7 +292,6 @@ do
 		end
 	end
 
-	moveDoor(0)
 	camera.CameraSubject = root
 	root.Position = at
 	MechCamera.follow(mech, root)
@@ -312,28 +300,27 @@ do
 	end
 	local waiting, waitingDown, waitingCover = draw(0)
 	check(waiting, waitingDown, waitingCover, "in its dock")
-	while at.Z > PLATFORM do
+	local isOpen = false
+	while at.Z > PAD do
 		local eye, down, cover = draw(SPEED)
 		check(eye, down, cover, `{math.floor(DOCK - at.Z)} studs from its dock`)
-	end
-	local isOpen = false
-	for _, part in tagged do
-		isOpen = isOpen or not isVisible(part)
+		if math.abs(at.Z - GATE) < SPEED * FRAME then
+			for _, part in tagged do
+				isOpen = isOpen or not isVisible(part)
+			end
+		end
 	end
 	assert(isOpen == (size.Y >= 200), `The roof over a mech of {name} is {if isOpen then "away" else "there"}`)
 
-	-- The door closes behind it in 2 seconds. Then the camera is in the airlock too.
-	for frame = 1, 60 do
-		moveDoor(frame / 60)
-		draw(0)
-	end
-	for _ = 1, 60 do
+	-- On its pad nothing is over the mech, so its pilot sees the whole hangar again.
+	for _ = 1, 30 do
 		draw(0)
 	end
 	local eye, down, cover = draw(0)
-	check(eye, down, cover, "in the airlock")
-	assert(eye.Z < DOOR or eye.Y > 350, `The door is between a mech of {name} and its camera`)
-	assert(eye.Z < DOOR + 60, `The camera stays {eye.Z - DOOR} studs behind the closed door, with {name}`)
+	check(eye, down, cover, "on its pad")
+	for _, part in tagged do
+		assert(isVisible(part), `{part.Name} is still away on the pad, with {name}`)
+	end
 
 	-- Without a mech to follow, the roof is back.
 	camera.CameraSubject = {}
@@ -344,4 +331,4 @@ do
 		end
 	end
 end
-print("ok: the pilot of a mech of any size sees it from above and behind, all the way from its dock to the lift")
+print("ok: the pilot of a mech of any size sees it from above and behind, all the way from its dock to its pad")
