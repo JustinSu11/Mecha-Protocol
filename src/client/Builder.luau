@@ -358,6 +358,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	-- Shows the part about to be added, or outlines the part a click would change.
 	local function showTarget()
 		local id = picked
+		local held = if tool == "Build" and id then Parts.list[id] else nil
+		stage.leaveRoom(if held and held.kind == "Movement" and not held.hover then held.size[2] else 0)
 		if tool == "Build" and id and target then
 			steps = BuildEdit.plan(build, spots, id, target, turn, mirror and not ready, owned, mirrorLine)
 			local ghosts: { BuilderStage.Ghost } = {}
@@ -401,7 +403,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 		target = nil
 		if hit and tool == "Build" and picked and hit.index then
 			-- Like a cube in Robocraft, the part goes in the cell next to the side that is pointed at.
-			target = BuildEdit.targetAt(build, hit.index, hit.point, hit.normal)
+			target = BuildEdit.aimAt(build, picked, hit.index, hit.point, hit.normal)
 		end
 		if ready and not (at and isCovered(at)) then
 			target = ready

@@ -38,6 +38,8 @@ local NEAREST, FURTHEST = 60, 520
 local ROAM = 160
 -- How fast the camera flies while it looks through the crosshair, in studs a second.
 local FLY_SPEED = 140
+-- How close to the floor the player's eyes can get, in studs.
+local LOWEST_EYE = 1.5
 
 -- What the pointer is on: a placed part, or the mark of a free snap. `point` is where, measured from the middle of the grid.
 -- `normal` is which way the side that was hit faces.
@@ -56,6 +58,7 @@ export type Stage = {
 	ghosts: (id: string?, ghosts: { Ghost }) -> (),
 	glow: (indices: { number }, color: Color3) -> (),
 	mirror: (shown: boolean, x: number) -> (),
+	leaveRoom: (under: number) -> (),
 	cast: (at: Vector2) -> Hit?,
 	turn: (x: number, y: number) -> (),
 	zoom: (steps: number) -> (),
@@ -219,6 +222,8 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 	local placed: { BasePart } = {}
 	local shownBuild: BuildRules.Build? = nil
 	local low, high = Vector3.zero, Vector3.zero
+	-- The underside of the lowest block that holds others, and how much room the floor leaves below it, in studs.
+	local base, under = 0, 0
 	local mirrorShown = false
 	local mirrorX = 0
 	local shownGhosts: { Shown } = {}
@@ -275,12 +280,23 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 		return math.clamp(wanted, NEAREST, math.max(FURTHEST, fitting(seen())))
 	end
 
+	-- How high the floor is. It lies under the mech, and lower while the player holds a part that goes under it.
+	local function ground(): number
+		return math.min(low.Y, base - under)
+	end
+
 	local function placeGuides()
-		floor.CFrame = CFrame.new(onStage(Vector3.new(0, low.Y - 0.5, 0)))
-		local tall, long = high.Y - low.Y + 40, math.max(high.Z, -low.Z) * 2 + 60
+		local bottom = ground()
+		floor.CFrame = CFrame.new(onStage(Vector3.new(0, bottom - 0.5, 0)))
+		local tall, long = high.Y - bottom + 40, math.max(high.Z, -low.Z) * 2 + 60
 		wall.Size = Vector3.new(0.4, tall, long) * SCALE
-		wall.CFrame = CFrame.new(onStage(Vector3.new(mirrorX, low.Y + tall / 2, 0)))
+		wall.CFrame = CFrame.new(onStage(Vector3.new(mirrorX, bottom + tall / 2, 0)))
 		wall.Parent = if mirrorShown then extras else nil
+		-- The floor can come up past a player who looks at the mech from below.
+		if eye and eye.Y < bottom + LOWEST_EYE then
+			eye = Vector3.new(eye.X, bottom + LOWEST_EYE, eye.Z)
+			aim()
+		end
 	end
 
 	local stage = {} :: Stage
@@ -320,6 +336,12 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 		end
 		local from, to = MechLayout.bounds(build, spots)
 		low, high = toVector(from), toVector(to)
+		base = math.huge
+		for index, spot in spots do
+			if MechLayout.holds(build[index].id) then
+				base = math.min(base, (MechLayout.bounds({ build[index] }, { spot })).y)
+			end
+		end
 		placeGuides()
 		local furthest = (low - focus):Abs():Max((high - focus):Abs())
 		if follows and furthest.Magnitude > framed + 0.5 then
@@ -459,6 +481,15 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 		placeGuides()
 	end
 
+	-- Puts the floor this many studs under the lowest block, so the player sees a part that goes there, and can look at the
+	-- underside. Not when the mech already reaches lower.
+	function stage.leaveRoom(studs: number)
+		if studs ~= under then
+			under = studs
+			placeGuides()
+		end
+	end
+
 	-- `at` is a place on the screen, measured the way the camera does: from the very top, top bar included.
 	function stage.cast(at: Vector2): Hit?
 		local ray = camera:ViewportPointToRay(at.X, at.Y)
@@ -513,7 +544,7 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 			local reach = ROAM + FURTHEST
 			eye = Vector3.new(
 				math.clamp(moved.X, -reach, reach),
-				math.clamp(moved.Y, low.Y - 0.5 + 2, reach),
+				math.clamp(moved.Y, ground() + LOWEST_EYE, reach),
 				math.clamp(moved.Z, -reach, reach)
 			)
 			aim()
