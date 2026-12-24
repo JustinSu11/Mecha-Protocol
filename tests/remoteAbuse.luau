@@ -373,6 +373,12 @@ for _, entry in remotes do
 		local count = random(5)
 		send({ anything(), anything(), anything(), anything(), anything() }, count)
 	end
+	-- Everyone has two mechs, so some garbage names the cheater's own other one, which is theirs to pick.
+	if name == "SelectMech" then
+		local mine = assert(PlayerData.get(cheater))
+		assert(mine.builds[mine.selected], "SelectMech picked a mech they don't have")
+		before[2].selected = mine.selected
+	end
 	if not same(before, snapshot()) then
 		report(`{name} changes a save or another player's mech`, "after garbage")
 	end

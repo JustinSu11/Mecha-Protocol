@@ -12,6 +12,9 @@ local StarterKit = require("./StarterKit")
 
 local SaveRecord = {}
 
+-- In `extras`, marks a save that was given its second free mech, so it never gets another one.
+SaveRecord.SECOND_MECH = "SecondMech"
+
 -- `selected` is the build the player pilots.
 export type Save = {
 	version: number,
@@ -88,7 +91,7 @@ local function fresh(): Save
 	return {
 		version = VERSION,
 		owned = table.clone(StarterKit.owned),
-		builds = { StarterKit.build },
+		builds = { StarterKit.build, table.clone(StarterKit.build) },
 		selected = 1,
 		scrap = 0,
 		xp = 0,
@@ -105,7 +108,7 @@ local function fresh(): Save
 		kingpinDry = 0,
 		daily = { day = 0, progress = {} },
 		firstFightDone = false,
-		extras = {},
+		extras = { [SaveRecord.SECOND_MECH] = 1 },
 		season = Season.fresh(),
 		gifting = {},
 		emotes = {},
@@ -333,7 +336,19 @@ local function readSave(raw: unknown): Save?
 		end
 		table.insert(save.builds, build)
 	end
-	return if save.builds[selected] then save else nil
+	if not save.builds[selected] then
+		return nil
+	end
+	-- Every player has two mechs for free, and a bought slot comes on top. A save from before that gets one more.
+	if not extras[SaveRecord.SECOND_MECH] then
+		extras[SaveRecord.SECOND_MECH] = 1
+		table.insert(save.builds, table.clone(StarterKit.build))
+		-- Someone who sold or fused a starter part gets it back, or the free mech couldn't fight.
+		for id, count in StarterKit.owned do
+			save.owned[id] = math.max(save.owned[id] or 0, count)
+		end
+	end
+	return save
 end
 
 -- Opens what was stored for `server`. "busy" means another server still has it, so try again soon.
