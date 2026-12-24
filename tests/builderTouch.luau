@@ -237,6 +237,12 @@ local function adds(): boolean
 	return parts > before
 end
 assert(parts == 1, "the mech in the dock isn't in the builder")
+-- MIRROR puts the part on both sides, also of a cube, whose middle isn't the middle of the grid.
+side = { x = 1, y = 0, z = 0 }
+calls.mirror()
+assert(adds() and parts == 3, `with the mirror on, two taps make a cube {parts} parts`)
+calls.mirror()
+side = { x = 0, y = 1, z = 0 }
 assert(adds(), "two taps don't add a part")
 
 -- Roblox tells an action nothing about a finger that lifts over a button of the screen.
@@ -245,13 +251,13 @@ pointer("", Enum.UserInputState.Begin, dragged)
 dragged.Position = Vector3.new(600, 200, 0)
 pointer("", Enum.UserInputState.Change, dragged)
 touches.InputEnded:Fire(dragged)
-side = { x = 1, y = 0, z = 0 }
+side = { x = 0, y = 0, z = 1 }
 assert(adds(), "no tap works after a drag that ended over a button")
 
 -- A pinch doesn't always say that it is over.
 touches.TouchPinch:Fire({}, 1, 0, Enum.UserInputState.Begin)
 touches.TouchPinch:Fire({}, 1.2, 0, Enum.UserInputState.Change)
-side = { x = -1, y = 0, z = 0 }
+side = { x = 0, y = 0, z = -1 }
 assert(adds(), "no tap works after a pinch without an end")
 
 -- Leaving with a mech that can't be saved says what is missing, and doesn't offer to save it.
