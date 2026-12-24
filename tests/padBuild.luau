@@ -84,6 +84,7 @@ local function thing(fields: any?): any
 		return thing()
 	end
 	meta.__add, meta.__sub, meta.__mul, meta.__div = meta.__call, meta.__call, meta.__call, meta.__call
+	meta.__unm, meta.__idiv = meta.__call, meta.__call
 	function meta.__lt()
 		return false
 	end
@@ -155,6 +156,7 @@ local BuilderUi = luau.load(luau.compile(fs.readFile("src/client/BuilderUi.luau"
 		UDim2 = thing(),
 		Vector2 = thing({ zero = thing() }),
 		Color3 = thing(),
+		NumberSequence = thing(),
 		task = thing(),
 	}, { __index = getfenv() }),
 })()

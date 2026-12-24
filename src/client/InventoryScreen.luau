@@ -14,6 +14,7 @@ local PartPrices = require(Shared:WaitForChild("PartPrices"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local StatBars = require(Shared:WaitForChild("StatBars"))
+local TextPx = require(Shared:WaitForChild("TextPx"))
 local CardPictures = require(script.Parent:WaitForChild("CardPictures"))
 local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
@@ -23,6 +24,7 @@ local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartCard = require(script.Parent:WaitForChild("PartCard"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local TitlesScreen = require(script.Parent:WaitForChild("TitlesScreen"))
+local TopStrip = require(script.Parent:WaitForChild("TopStrip"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
@@ -36,17 +38,55 @@ local TARGETS = 1000
 local TABS = { "Parts", "Fuse", "Mechs" }
 -- The two pictures on the fusing page, in pixels, and how wide that page gets.
 local FUSE_ART, FUSE_WIDTH = 96, 520
--- The picked part's panel, on a big screen and on a phone: the strip with its grade, its picture, its name, a number's
--- line and the buttons.
-type Fit = { strip: number, art: number, name: number, text: number, stat: number, button: number, inset: number }
-local BIG: Fit = { strip = 20, art = 170, name = 32, text = 15, stat = 24, button = 42, inset = 12 }
-local SMALL: Fit = { strip = 16, art = 76, name = 20, text = 13, stat = 18, button = 32, inset = 8 }
--- Room in the heading for the window's name, and at the right for the number of parts and the close button.
-local TITLE_WIDTH, COUNT_WIDTH, CLOSE_WIDTH = 136, 90, 60
--- The room of the TITLES button beside the close button.
-local TITLES_WIDTH = 92
--- A window narrower than this has no room for the number of parts.
-local COUNT_NEEDS = 640
+-- The picked part's panel, on a big screen and on a phone, as in the builder: the strip with its grade, its picture, its
+-- name, a number's line, its name's and value's width and its bar, the text, the buttons, the room inside and between.
+type Fit = {
+	strip: number,
+	art: number,
+	name: number,
+	text: number,
+	stat: number,
+	label: number,
+	value: number,
+	bar: number,
+	button: number,
+	inset: number,
+	gap: number,
+}
+local BIG: Fit = {
+	strip = 20,
+	art = 150,
+	name = 24,
+	text = 13,
+	stat = 20,
+	label = 80,
+	value = 52,
+	bar = 8,
+	button = 34,
+	inset = 10,
+	gap = 6,
+}
+local SMALL: Fit = {
+	strip = 17,
+	art = 72,
+	name = 15,
+	text = 11,
+	stat = 17,
+	label = 54,
+	value = 40,
+	bar = 6,
+	button = 34,
+	inset = 6,
+	gap = 3,
+}
+-- The color of a part's number, where it has its own, as in the builder. The rest are white.
+local STAT_COLORS: { [string]: Color3 } = { Damage = Ui.colors.bad, Range = Ui.colors.shield }
+-- The letters of the window's name in the heading, and of TITLES beside the close button.
+local NAME_TEXT, PHONE_NAME_TEXT, TITLES_TEXT, PHONE_TITLES_TEXT = 24, 16, 15, 12
+-- Room in the heading for the number of parts, the close button and the TITLES button, and what is between two things.
+local COUNT_WIDTH, CLOSE_WIDTH, TITLES_WIDTH, HEAD_GAP = Ui.pick(80, 64), 44, Ui.pick(84, 68), 8
+-- The least room at each end of the heading, as in the shop's.
+local HEAD_SIDE = Ui.pick(16, 8)
 
 function InventoryScreen.start()
 	local askSpares = assert(ReplicatedStorage:WaitForChild("SpareParts", math.huge))
@@ -60,32 +100,51 @@ function InventoryScreen.start()
 	local header, body = menu.window.header, menu.window.body
 	menu.panel.Visible = false
 	menu.window.title.Text = "Your parts"
-	menu.window.title.Size = UDim2.new(0, TITLE_WIDTH, 1, -2)
+	local gui = assert(menu.window.frame:FindFirstAncestorOfClass("ScreenGui"))
 	local tabButtons = Ui.tabs(header, TABS)
 	local tabRow = header:FindFirstChild("Tabs")
-	-- A narrow screen leaves out the heading, so both tabs fit.
-	local function layHeader(width: number)
-		local start = if width < COUNT_NEEDS then 0 else TITLE_WIDTH
-		menu.window.title.Visible = start > 0
-		if tabRow and tabRow:IsA("ScrollingFrame") then
-			tabRow.Position = UDim2.fromOffset(start, 0)
-			tabRow.Size = UDim2.new(1, -start - CLOSE_WIDTH - TITLES_WIDTH, 1, -2)
-			-- On the narrowest phones the tabs get a little smaller.
-			Ui.fitTabs(tabButtons, width - start - CLOSE_WIDTH - TITLES_WIDTH)
-		end
-	end
 	-- Titles are something the player has too, so their window opens from here.
 	local titles = Ui.button(header, "Titles")
 	titles.AnchorPoint = Vector2.new(1, 0.5)
-	titles.Position = UDim2.new(1, -CLOSE_WIDTH, 0.5, -1)
-	titles.Size = UDim2.fromOffset(TITLES_WIDTH - 8, Ui.tall(36))
-	titles.TextSize = Ui.text(16)
-	local partCount = Ui.label(header, "", 15)
+	titles.Size = UDim2.fromOffset(TITLES_WIDTH, Ui.tall(34))
+	titles.TextSize = Ui.text(TITLES_TEXT, PHONE_TITLES_TEXT)
+	local partCount = Ui.label(header, "", 14, Ui.fonts.number)
 	partCount.AnchorPoint = Vector2.new(1, 0)
-	partCount.Position = UDim2.new(1, -CLOSE_WIDTH - TITLES_WIDTH - 8, 0, 0)
 	partCount.Size = UDim2.new(0, COUNT_WIDTH, 1, -2)
 	partCount.TextXAlignment = Enum.TextXAlignment.Right
 	partCount.TextWrapped = false
+	-- The heading lies in the strip at the top, clear of Roblox's own buttons. Where the tabs don't fit beside the rest,
+	-- as on an upright phone, they get a line of their own below it, as in the shop.
+	local function layHeader(width: number)
+		local taken, takenRight = TopStrip.taken(gui)
+		local left, right = math.max(taken, HEAD_SIDE), math.max(takenRight, HEAD_SIDE)
+		local titlesAt = right + CLOSE_WIDTH + HEAD_GAP
+		titles.Position = UDim2.new(1, -titlesAt, 0.5, -1)
+		local countAt = titlesAt + TITLES_WIDTH + HEAD_GAP
+		partCount.Position = UDim2.new(1, -countAt, 0, 0)
+		local name = TextPx.capitals("YOUR MECHS", Ui.pick(NAME_TEXT, PHONE_NAME_TEXT)) + HEAD_GAP
+		local tabs = Ui.wholeTabs(TABS)
+		local hasCount = width - left - countAt >= name + tabs + COUNT_WIDTH
+		local beside = width - left - if hasCount then countAt + COUNT_WIDTH else titlesAt + TITLES_WIDTH
+		local isBelow = beside - HEAD_GAP < Ui.leastTabs(TABS)
+		local isNamed = if isBelow then width - left - titlesAt - TITLES_WIDTH >= name else beside >= name + tabs
+		partCount.Visible = hasCount
+		menu.window.title.Visible = isNamed
+		menu.window.title.Position = UDim2.fromOffset(left, 0)
+		menu.window.title.Size = UDim2.new(0, name, 1, -2)
+		local start = left + if isNamed then name else 0
+		local top = Ui.HEADER_HEIGHT + if isBelow then Ui.TABS_HEIGHT else 0
+		body.Position = UDim2.fromOffset(0, top)
+		body.Size = UDim2.new(1, 0, 1, -top)
+		if tabRow and tabRow:IsA("ScrollingFrame") then
+			local room = if isBelow then width - 2 * HEAD_SIDE else left + beside - start - HEAD_GAP
+			tabRow.Position = if isBelow
+				then UDim2.fromOffset(HEAD_SIDE, Ui.HEADER_HEIGHT)
+				else UDim2.fromOffset(start, 0)
+			tabRow.Size = UDim2.fromOffset(room, if isBelow then Ui.TABS_HEIGHT else Ui.HEADER_HEIGHT - 2)
+			Ui.fitTabs(tabButtons, room)
+		end
+	end
 	local list = Instance.new("Frame")
 	list.Size = UDim2.fromScale(1, 1)
 	list.BackgroundTransparency = 1
@@ -148,7 +207,7 @@ function InventoryScreen.start()
 	shelf.Parent = list
 	local cards: { [string]: PartCard.Card } = {}
 	-- What the grid says while it has no cards.
-	local empty = Ui.label(list, "", 16, Ui.fonts.strong)
+	local empty = Ui.label(list, "", 14, Ui.fonts.strong)
 	empty.BackgroundColor3 = Ui.colors.steel
 	empty.BackgroundTransparency = Ui.PANEL_FADE
 	empty.TextXAlignment = Enum.TextXAlignment.Center
@@ -161,14 +220,13 @@ function InventoryScreen.start()
 	strip.TextColor3 = Ui.colors.ink
 	strip.TextWrapped = false
 	strip.TextTruncate = Enum.TextTruncate.AtEnd
-	Ui.pad(strip, 8, 0)
+	Ui.pad(strip, 7, 0)
 	local about = Ui.scroll(side, 4)
 	local aboutPad = Instance.new("UIPadding")
 	aboutPad.Parent = about
 	local stage = Instance.new("Frame")
 	stage.LayoutOrder = 1
 	stage.BorderSizePixel = 0
-	Ui.art(stage)
 	stage.Parent = about
 	local stageView = Ui.view(stage)
 	stageView.Size = UDim2.fromScale(1, 1)
@@ -179,7 +237,14 @@ function InventoryScreen.start()
 	partName.TextTruncate = Enum.TextTruncate.AtEnd
 	local stats: { Ui.Stat } = {}
 	for at = 1, StatBars.MOST do
-		stats[at] = Ui.stat(about, 2 + at)
+		local stat = Ui.stat(about, 2 + at)
+		stat.name.FontFace = Ui.fonts.title
+		-- The track has no line around it.
+		local edge = stat.bar.frame:FindFirstChildOfClass("UIStroke")
+		if edge then
+			edge.Enabled = false
+		end
+		stats[at] = stat
 	end
 	local actions = Instance.new("Frame")
 	actions.BackgroundTransparency = 1
@@ -192,6 +257,7 @@ function InventoryScreen.start()
 	detail.LayoutOrder = 21
 	detail.Size = UDim2.new(1, 0, 0, 20)
 	detail.RichText = true
+	detail.TextColor3 = Ui.colors.dim
 	detail.TextYAlignment = Enum.TextYAlignment.Top
 	Ui.fitText(detail)
 
@@ -219,9 +285,9 @@ function InventoryScreen.start()
 		art.Size = UDim2.fromOffset(FUSE_ART, FUSE_ART)
 		art.LayoutOrder = order
 		art.BorderSizePixel = 0
-		Ui.corner(art, 16)
+		Ui.corner(art, 2)
 		Ui.stroke(art)
-		Ui.art(art)
+		art.ClipsDescendants = true
 		art.Parent = fuseRow
 		local view = Ui.view(art)
 		view.Size = UDim2.fromScale(1, 1)
@@ -243,15 +309,15 @@ function InventoryScreen.start()
 	local toArt, toView, toMark = fuseArt(3)
 	local info = Ui.card(panel, 2)
 	local progress = Ui.bar(panel, Ui.colors.meter)
-	progress.frame.Size = UDim2.new(1, 0, 0, 10)
+	progress.frame.Size = UDim2.new(1, 0, 0, 8)
 	progress.frame.LayoutOrder = 3
 	local fuseButton = Ui.button(panel, "", 4)
-	fuseButton.Size = UDim2.new(1, 0, 0, 52)
+	fuseButton.Size = UDim2.new(1, 0, 0, Ui.tall(38))
 	Ui.tint(fuseButton, "Main")
 	local clearButton = Ui.button(panel, "TAKE THEM ALL OUT", 5)
 	-- The grade, with a button on each side to step through them.
 	local gradeRow = Instance.new("Frame")
-	gradeRow.Size = UDim2.new(1, 0, 0, 40)
+	gradeRow.Size = UDim2.new(1, 0, 0, Ui.tall(34))
 	gradeRow.BackgroundTransparency = 1
 	gradeRow.LayoutOrder = 6
 	gradeRow.Parent = panel
@@ -261,7 +327,7 @@ function InventoryScreen.start()
 	gradeUp.AnchorPoint = Vector2.new(1, 0)
 	gradeUp.Position = UDim2.fromScale(1, 0)
 	gradeUp.Size = UDim2.new(0, STEP_WIDTH, 1, 0)
-	local gradeName = Ui.label(gradeRow, "", 20, Ui.fonts.title)
+	local gradeName = Ui.label(gradeRow, "", 16, Ui.fonts.title)
 	gradeName.Position = UDim2.fromOffset(STEP_WIDTH, 0)
 	gradeName.Size = UDim2.new(1, -2 * STEP_WIDTH, 1, 0)
 	gradeName.TextXAlignment = Enum.TextXAlignment.Center
@@ -287,8 +353,8 @@ function InventoryScreen.start()
 		local full = total == Fusing.COUNT
 		local from, to = Grades.names[grade], Grades.names[grade + 1]
 		local fromColor, toColor = Ui.gradeColor(grade), Ui.gradeColor(grade + 1)
-		Ui.paintArt(fromArt, fromColor, Ui.tier(grade))
-		Ui.paintArt(toArt, toColor, Ui.tier(grade + 1))
+		PartCard.paint(fromArt, fromColor)
+		PartCard.paint(toArt, toColor)
 		-- The first part added stands for the rest, under how many of the ten are in.
 		local first: string? = nil
 		for id, count in used do
@@ -361,6 +427,7 @@ function InventoryScreen.start()
 		return (spares[id] or 0) > 0 and Parts.list[id].grade <= fusable
 	end
 
+	local aboutRows = about:FindFirstChildOfClass("UIListLayout")
 	-- Puts the pieces where the design has them for this screen.
 	local latest: InventoryLayout.Layout? = nil
 	local function fitAbout()
@@ -371,11 +438,12 @@ function InventoryScreen.start()
 		end
 		-- The panel is as tall as what is in it, up to the room it has.
 		local fit = if layout.small then SMALL else BIG
-		local rows = about:FindFirstChildOfClass("UIListLayout")
-		local tall = fit.strip + fit.inset + (if rows then rows.AbsoluteContentSize.Y / TvScale.now() else room.h)
+		local rows = if aboutRows then aboutRows.AbsoluteContentSize.Y / TvScale.now() else room.h
+		local tall = fit.strip + fit.inset + rows
 		side.Size = UDim2.fromOffset(room.w, math.min(tall, room.h))
 	end
 	local function arrange()
+		layHeader(TvScale.size(menu.window.frame).X)
 		local size = TvScale.size(body)
 		if size.X <= 0 or size.Y <= 0 then
 			return
@@ -399,26 +467,37 @@ function InventoryScreen.start()
 		if room then
 			side.Position = UDim2.fromOffset(room.x, room.y)
 		end
+		local phone = if layout.small then fit.text else nil
 		strip.Size = UDim2.new(1, 0, 0, fit.strip)
-		strip.TextSize = Ui.text(fit.text)
+		strip.TextSize = Ui.text(fit.text, phone)
 		about.Position = UDim2.fromOffset(0, fit.strip)
 		about.Size = UDim2.new(1, 0, 1, -fit.strip)
 		aboutPad.PaddingLeft, aboutPad.PaddingRight = UDim.new(0, fit.inset), UDim.new(0, fit.inset)
 		aboutPad.PaddingBottom = UDim.new(0, fit.inset)
+		if aboutRows then
+			aboutRows.Padding = UDim.new(0, fit.gap)
+		end
 		stage.Size = UDim2.new(1, 0, 0, fit.art)
-		partName.Size = UDim2.new(1, 0, 0, fit.name + 6)
-		partName.TextSize = Ui.text(fit.name)
+		partName.TextSize = Ui.text(fit.name, if layout.small then fit.name else nil)
+		partName.Size = UDim2.new(1, 0, 0, partName.TextSize)
 		for _, stat in stats do
 			stat.frame.Size = UDim2.new(1, 0, 0, fit.stat)
+			stat.name.Size = UDim2.new(0, fit.label, 1, 0)
+			stat.name.TextSize = Ui.text(fit.text, phone)
+			stat.bar.frame.Position = UDim2.new(0, fit.label + 8, 0.5, 0)
+			stat.bar.frame.Size = UDim2.new(1, -fit.label - fit.value - 16, 0, fit.bar)
+			stat.value.Size = UDim2.new(0, fit.value, 1, 0)
+			stat.value.TextSize = Ui.text(fit.text, phone)
 		end
-		actions.Size = UDim2.new(1, 0, 0, fit.button + 4)
-		detail.TextSize = Ui.text(fit.text)
-		partCount.Visible = size.X >= COUNT_NEEDS
-		layHeader(size.X)
+		actions.Size = UDim2.new(1, 0, 0, Ui.tall(fit.button) + 4)
+		detail.TextSize = Ui.text(fit.text, phone)
 		fitAbout()
 	end
 	body:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange)
-	local aboutRows = about:FindFirstChildOfClass("UIListLayout")
+	-- After the menu's own follower, so this one has the last word about the heading.
+	TopStrip.follow(menu.window.frame, function()
+		layHeader(TvScale.size(menu.window.frame).X)
+	end)
 	if aboutRows then
 		aboutRows:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fitAbout)
 	end
@@ -430,7 +509,7 @@ function InventoryScreen.start()
 		-- "HoverPad" reads as two words.
 		local job = string.gsub(Parts.jobs[id], "(%l)(%u)", "%1 %2")
 		strip.Text = string.upper(`{Grades.names[part.grade]} · {job}`)
-		Ui.paintArt(stage, color, Ui.tier(part.grade))
+		PartCard.paint(stage, color)
 		if menu.isShown() then
 			PartPreview.part(stageView, id)
 		end
@@ -442,7 +521,7 @@ function InventoryScreen.start()
 			if bar then
 				stat.name.Text = string.upper(bar.name)
 				stat.value.Text = PartInfo.number(bar.value)
-				stat.bar.set(bar.share, color)
+				stat.bar.set(bar.share, STAT_COLORS[bar.name] or Ui.colors.meter)
 			end
 		end
 		local have, spare = owned[id] or 0, spares[id] or 0
@@ -460,7 +539,8 @@ function InventoryScreen.start()
 		sellOne.Position = if fuses then UDim2.new(0.5, 3, 0, 0) else UDim2.new()
 		sellOne.Size = if fuses then UDim2.new(0.5, -3, 1, -4) else UDim2.new(1, 0, 1, -4)
 		local fit = if latest and latest.small then SMALL else BIG
-		fuseThese.TextSize, sellOne.TextSize = fit.text + 3, fit.text + 1
+		local letters = Ui.text(fit.text + 2, if fit == SMALL then fit.text + 2 else nil)
+		fuseThese.TextSize, sellOne.TextSize = letters, letters
 		sellOne.Text = `SELL · {UiText.number(price or 0)}`
 	end
 

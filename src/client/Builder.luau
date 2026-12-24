@@ -40,6 +40,7 @@ local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local MissingPanel = require(script.Parent:WaitForChild("MissingPanel"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
+local TopStrip = require(script.Parent:WaitForChild("TopStrip"))
 local Track = require(script.Parent:WaitForChild("Track"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
@@ -435,13 +436,18 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	end
 
 	local function arrange()
+		-- The builder's screen reaches up into the strip where Roblox's buttons are.
+		local strip = TopStrip.height()
+		local left, right = TopStrip.taken(gui)
 		local layout = BuilderLayout.of(
 			TvScale.size(gui).X,
-			TvScale.size(gui).Y,
+			TvScale.size(gui).Y + strip,
 			drawer,
 			tool == "Paint",
 			tab == nil or tab == "Structure",
-			KeyNames.onPad()
+			KeyNames.onPad(),
+			left,
+			right
 		)
 		if isGuided and not KeyNames.onPad() then
 			layout.look = false
@@ -459,7 +465,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 		-- The camera counts in screen pixels.
 		stage.frame({
 			x = corner.X + free.x * scale,
-			y = corner.Y + free.y * scale,
+			y = corner.Y + (free.y - strip) * scale,
 			w = free.w * scale,
 			h = free.h * scale,
 		})
@@ -997,6 +1003,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 		HangarMenu.open("Crates")
 	end)
 	table.insert(connections, gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange))
+	-- The bar stays clear of Roblox's own buttons as they come and go.
+	TopStrip.follow(screen.root, arrange)
 	-- The keys and the help name the buttons of what the player holds.
 	table.insert(
 		connections,

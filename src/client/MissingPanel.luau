@@ -20,8 +20,8 @@ local MissingPanel = {}
 
 -- Sizes on a computer and on a phone, in pixels.
 type Sizes = { width: number, head: number, row: number, button: number, all: number, text: number }
-local BIG: Sizes = { width = 360, head = 34, row = 56, button = 128, all = 46, text = 15 }
-local SMALL: Sizes = { width = 300, head = Ui.tall(30), row = Ui.tall(42), button = 108, all = Ui.tall(38), text = 13 }
+local BIG: Sizes = { width = 340, head = 34, row = 52, button = 120, all = Ui.tall(38), text = 15 }
+local SMALL: Sizes = { width = 300, head = Ui.tall(30), row = Ui.tall(42), button = 108, all = Ui.tall(34), text = 12 }
 local GAP = 8
 -- Seconds between two purchases of "Get all". The server takes no faster ones.
 local BUY_EVERY = 0.2
@@ -186,15 +186,17 @@ function MissingPanel.new(parent: Instance, changed: (id: string, count: number)
 			PartPreview.part(row.view, short.id)
 			local left = sizes.row + 6
 			for line, label in { row.name, row.grade } do
-				label.TextSize = Ui.text(sizes.text - (line - 1))
-				label.Position = UDim2.new(0, left, 0.5, if line == 1 then -sizes.text - 3 else 1)
-				label.Size = UDim2.new(1, -left - sizes.button - 14, 0, sizes.text + 3)
+				label.TextSize =
+					Ui.text(sizes.text - (line - 1), if sizes == SMALL then sizes.text - (line - 1) else nil)
+				-- The name above the middle of the row, and the grade below it.
+				label.Position = UDim2.new(0, left, 0.5, if line == 1 then -label.TextSize else 0)
+				label.Size = UDim2.new(1, -left - sizes.button - 14, 0, label.TextSize)
 			end
 			row.name.Text = string.upper(`{short.count}x {part.name}`)
 			row.grade.Text = string.upper(Grades.names[part.grade])
 			row.grade.TextColor3 = Ui.gradeColor(part.grade)
-			row.button.Size = UDim2.fromOffset(sizes.button, math.min(Ui.tall(sizes.row - 14), sizes.row))
-			row.button.TextSize = Ui.text(sizes.text)
+			row.button.Size = UDim2.fromOffset(sizes.button, math.min(Ui.tall(34), sizes.row))
+			row.button.TextSize = Ui.text(sizes.text, if sizes == SMALL then sizes.text else nil)
 			if way.kind == "Scrap" then
 				Ui.tintBuy(row.button, way.price)
 				row.button.Text = `{UiText.number(way.price)} SCRAP`
@@ -210,7 +212,7 @@ function MissingPanel.new(parent: Instance, changed: (id: string, count: number)
 			rows[at].frame.Visible = false
 		end
 		head.Text = problem or `MISSING PARTS   {missing} TO GO   {if isOut then "–" else "+"}`
-		head.TextSize = Ui.text(sizes.text + 1)
+		head.TextSize = Ui.text(sizes.text, if sizes == SMALL then sizes.text else nil)
 		head.Size = UDim2.new(1, 0, 0, sizes.head)
 		local cost, count = total()
 		local foot = if count > 1 then sizes.all + 14 else 0
@@ -219,7 +221,7 @@ function MissingPanel.new(parent: Instance, changed: (id: string, count: number)
 		if count > 1 then
 			Ui.tintBuy(all, cost)
 			all.Text = if busy then "GETTING THEM" else `GET ALL {count} FOR {UiText.number(cost)} SCRAP`
-			all.TextSize = Ui.text(sizes.text + 2)
+			all.TextSize = Ui.text(sizes.text, if sizes == SMALL then sizes.text else nil)
 			all.Position = UDim2.new(0, 7, 1, -7)
 			all.Size = UDim2.new(1, -14, 0, sizes.all)
 		end

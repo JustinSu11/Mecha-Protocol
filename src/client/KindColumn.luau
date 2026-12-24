@@ -1,11 +1,12 @@
 --!strict
--- The kinds of parts in a column, as in Robocraft's inventory: the picked one is white, the rest are see-through with an
--- icon and name. The parts window and the builder use it.
+-- The kinds of parts in a column, as in the design: the picked one is white, the rest are see-through, each with an icon
+-- and its name. The parts window and the builder use it.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Parts = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Parts"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
+local UiImages = require(script.Parent:WaitForChild("UiImages"))
 
 local KindColumn = {}
 
@@ -18,21 +19,21 @@ export type Column = {
 	draw: () -> (),
 }
 
--- `shows` is the part whose model is the icon.
-type Entry = { name: string, kind: Parts.Kind?, shows: string? }
+-- `image` names the icon in UiImages. Until it is uploaded, the model of the part `shows` stands in for it.
+type Entry = { name: string, kind: Parts.Kind?, image: string, shows: string? }
 local ENTRIES: { Entry } = {
-	{ name = "ALL" },
-	{ name = "WEAPONS", kind = "Weapon", shows = "JunkCannon" },
-	{ name = "MOVEMENT", kind = "Movement", shows = "JunkLeg" },
-	{ name = "STRUCTURE", kind = "Structure", shows = "JunkFrame" },
-	{ name = "UTILITY", kind = "Utility", shows = "JunkShield" },
+	{ name = "ALL", image = "KindAll" },
+	{ name = "WEAPONS", kind = "Weapon", image = "KindWeapons", shows = "JunkCannon" },
+	{ name = "MOVEMENT", kind = "Movement", image = "KindMovement", shows = "JunkLeg" },
+	{ name = "STRUCTURE", kind = "Structure", image = "KindStructure", shows = "JunkFrame" },
+	{ name = "UTILITY", kind = "Utility", image = "KindUtility", shows = "JunkShield" },
 }
 
-type Fit = { height: number, gap: number, icon: number, left: number, text: number }
-local BIG: Fit = { height = 40, gap = 4, icon = 28, left = 45, text = 18 }
-local SMALL: Fit = { height = 34, gap = 3, icon = 22, left = 34, text = 14 }
--- The bar at the left of the picked one, and how far the icon is from the left edge.
-local BAR, ICON_X = 3, 8
+type Fit = { height: number, gap: number, icon: number, side: number, text: number }
+local BIG: Fit = { height = 40, gap = 4, icon = 24, side = 13, text = 16 }
+local SMALL: Fit = { height = 34, gap = 3, icon = 18, side = 10, text = 12 }
+-- Between the icon and the name.
+local ICON_GAP = 8
 
 type Tab = {
 	button: TextButton,
@@ -40,7 +41,6 @@ type Tab = {
 	icon: Frame,
 	paint: (Color3) -> (),
 	view: ViewportFrame?,
-	bar: Frame,
 }
 
 -- Four small squares, for every kind at once.
@@ -91,6 +91,11 @@ function KindColumn.create(parent: Instance, onPick: (kind: Parts.Kind?) -> ()):
 	for order, entry in ENTRIES do
 		local button = Ui.button(frame, entry.name, order)
 		Ui.flat(button)
+		-- These tabs have no line around them.
+		local line = button:FindFirstChild("Line")
+		if line then
+			line:Destroy()
+		end
 		button.TextXAlignment = Enum.TextXAlignment.Left
 		button.TextWrapped = false
 		local padding = Instance.new("UIPadding")
@@ -101,7 +106,17 @@ function KindColumn.create(parent: Instance, onPick: (kind: Parts.Kind?) -> ()):
 		icon.Parent = button
 		local view: ViewportFrame? = nil
 		local paint: (Color3) -> ()
-		if entry.shows then
+		local image = UiImages.icon(entry.image)
+		if image then
+			local picture = Instance.new("ImageLabel")
+			picture.BackgroundTransparency = 1
+			picture.Size = UDim2.fromScale(1, 1)
+			picture.Image = image
+			picture.Parent = icon
+			paint = function(color: Color3)
+				picture.ImageColor3 = color
+			end
+		elseif entry.shows then
 			local made = Ui.view(icon)
 			made.Size = UDim2.fromScale(1, 1)
 			made.Ambient = Color3.new(1, 1, 1)
@@ -112,12 +127,7 @@ function KindColumn.create(parent: Instance, onPick: (kind: Parts.Kind?) -> ()):
 		else
 			paint = squares(icon)
 		end
-		local bar = Instance.new("Frame")
-		bar.Size = UDim2.new(0, BAR, 1, 0)
-		bar.BackgroundColor3 = Ui.colors.line
-		bar.BorderSizePixel = 0
-		bar.Parent = button
-		tabs[entry] = { button = button, padding = padding, icon = icon, paint = paint, view = view, bar = bar }
+		tabs[entry] = { button = button, padding = padding, icon = icon, paint = paint, view = view }
 		button.Activated:Connect(function()
 			onPick(entry.kind)
 		end)
@@ -132,7 +142,6 @@ function KindColumn.create(parent: Instance, onPick: (kind: Parts.Kind?) -> ()):
 				tab.button.BackgroundTransparency = if isPicked then 0 else Ui.PANEL_FADE
 				tab.button.TextColor3 = if isPicked then Ui.colors.ink else Ui.colors.bone
 				tab.paint(if isPicked then Ui.colors.ink else Ui.colors.bone)
-				tab.bar.Visible = isPicked
 			end
 		end,
 		resize = function(isSmall: boolean)
@@ -140,12 +149,12 @@ function KindColumn.create(parent: Instance, onPick: (kind: Parts.Kind?) -> ()):
 			list.Padding = UDim.new(0, fit.gap)
 			for _, tab in tabs do
 				tab.button.Size = UDim2.new(1, 0, 0, Ui.tall(fit.height))
-				tab.button.TextSize = Ui.text(fit.text)
-				-- The padding moves everything inside the button, so the icon and the bar step back out.
-				tab.padding.PaddingLeft = UDim.new(0, fit.left)
-				tab.icon.Position = UDim2.new(0, ICON_X - fit.left, 0.5, 0)
+				tab.button.TextSize = Ui.text(fit.text, if isSmall then fit.text else nil)
+				-- The padding moves everything inside the button, so the icon steps back out.
+				local left = fit.side + fit.icon + ICON_GAP
+				tab.padding.PaddingLeft = UDim.new(0, left)
+				tab.icon.Position = UDim2.new(0, fit.side - left, 0.5, 0)
 				tab.icon.Size = UDim2.fromOffset(fit.icon, fit.icon)
-				tab.bar.Position = UDim2.fromOffset(-fit.left, 0)
 			end
 		end,
 		draw = function()

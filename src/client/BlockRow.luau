@@ -21,12 +21,9 @@ export type Row = {
 }
 
 type Fit = { icon: number, inset: number, gap: number, name: number, text: number }
-local BIG: Fit = { icon = 46, inset = 8, gap = 6, name = 18, text = 14 }
-local SMALL: Fit = { icon = 28, inset = 4, gap = 4, name = 14, text = 12 }
--- The line under the picked one.
-local LINE = 3
-
-type Tab = { button: TextButton, icon: ViewportFrame, name: TextLabel, numbers: TextLabel, line: Frame }
+local BIG: Fit = { icon = 46, inset = 8, gap = 10, name = 16, text = 13 }
+local SMALL: Fit = { icon = 28, inset = 4, gap = 5, name = 12, text = 11 }
+type Tab = { button: TextButton, icon: ViewportFrame, name: TextLabel, numbers: TextLabel }
 
 local function words(parent: Instance, text: string, font: Font): TextLabel
 	local label = Ui.label(parent, text, 14, font)
@@ -49,21 +46,18 @@ function BlockRow.create(parent: Instance, onPick: (name: string) -> ()): Row
 	for order, kind in Chassis.KINDS do
 		local button = Ui.button(frame, "", order)
 		Ui.flat(button)
+		-- These tabs have no line around them.
+		local edge = button:FindFirstChild("Line")
+		if edge then
+			edge:Destroy()
+		end
 		local icon = Ui.view(button)
 		icon.AnchorPoint = Vector2.new(0, 0.5)
-		local line = Instance.new("Frame")
-		line.AnchorPoint = Vector2.new(0, 1)
-		line.Position = UDim2.fromScale(0, 1)
-		line.Size = UDim2.new(1, 0, 0, LINE)
-		line.BackgroundColor3 = Ui.colors.line
-		line.BorderSizePixel = 0
-		line.Parent = button
 		tabs[kind.name] = {
 			button = button,
 			icon = icon,
 			name = words(button, string.upper(kind.name), Ui.fonts.title),
 			numbers = words(button, "", Ui.fonts.strong),
-			line = line,
 		}
 		button.Activated:Connect(function()
 			onPick(kind.name)
@@ -79,7 +73,6 @@ function BlockRow.create(parent: Instance, onPick: (name: string) -> ()): Row
 				tab.button.BackgroundTransparency = if isPicked then 0 else Ui.PANEL_FADE
 				tab.name.TextColor3 = if isPicked then Ui.colors.ink else Ui.colors.bone
 				tab.numbers.TextColor3 = if isPicked then Ui.colors.ink else Ui.colors.dim
-				tab.line.Visible = isPicked
 			end
 		end,
 		resize = function(isSmall: boolean, width: number, height: number, columns: number)
@@ -89,7 +82,7 @@ function BlockRow.create(parent: Instance, onPick: (name: string) -> ()): Row
 			grid.CellSize = UDim2.fromOffset(GridFit.cell(width, columns, fit.gap), GridFit.cell(height, rows, fit.gap))
 			-- A phone has room for one line of numbers.
 			local lines = if isSmall then 1 else 2
-			local nameTall, textTall = fit.name + 3, fit.text + 2
+			local nameTall, textTall = math.round(fit.name * 1.5), math.round(fit.text * 1.5)
 			local tall = nameTall + lines * textTall
 			for _, kind in Chassis.KINDS do
 				local tab = tabs[kind.name]
@@ -98,10 +91,10 @@ function BlockRow.create(parent: Instance, onPick: (name: string) -> ()): Row
 				tab.icon.Size = UDim2.fromOffset(fit.icon, fit.icon)
 				tab.name.Position = UDim2.new(0, left, 0.5, -tall / 2)
 				tab.name.Size = UDim2.new(1, -left - 2, 0, nameTall)
-				tab.name.TextSize = Ui.text(fit.name)
+				tab.name.TextSize = Ui.text(fit.name, if isSmall then fit.name else nil)
 				tab.numbers.Position = UDim2.new(0, left, 0.5, nameTall - tall / 2)
 				tab.numbers.Size = UDim2.new(1, -left - 2, 0, lines * textTall)
-				tab.numbers.TextSize = Ui.text(fit.text)
+				tab.numbers.TextSize = Ui.text(fit.text, if isSmall then fit.text else nil)
 				tab.numbers.Text = `{PartInfo.number(kind.health)} health`
 					.. (if isSmall then "" else `\n{PartInfo.number(kind.weight)} weight`)
 			end

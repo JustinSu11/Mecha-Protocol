@@ -225,6 +225,9 @@ local Ui = {
 	end,
 	art = function() end,
 	paintArt = function() end,
+	text = function(design: number)
+		return design
+	end,
 	outline = function() end,
 	tint = function() end,
 	label = function(parent, text)
@@ -300,6 +303,7 @@ local client = {
 	Products = Products,
 	UiText = UiText,
 	Draft = pageDraft,
+	PartCard = { paint = function() end },
 	ShopUi = Ui,
 	UiSounds = { result = function() end },
 	TvScale = {

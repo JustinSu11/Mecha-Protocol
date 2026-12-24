@@ -1,5 +1,5 @@
 --!strict
--- The builder's screen, as in the two Builder frames in docs/screens: a bar with the tools across the top, the mech's
+-- The builder's screen, as in the two builder frames of the design: a bar with the tools across the very top, the mech's
 -- numbers, the quick slots, and a part list like Robocraft's inventory. It only draws what the builder tells it and
 -- reports what was pressed.
 local Players = game:GetService("Players")
@@ -17,6 +17,7 @@ local PadBuild = require(Shared:WaitForChild("PadBuild"))
 local PartInfo = require(Shared:WaitForChild("PartInfo"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local StatBars = require(Shared:WaitForChild("StatBars"))
+local TextPx = require(Shared:WaitForChild("TextPx"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local BlockRow = require(script.Parent:WaitForChild("BlockRow"))
 local CardPictures = require(script.Parent:WaitForChild("CardPictures"))
@@ -27,6 +28,7 @@ local PartCard = require(script.Parent:WaitForChild("PartCard"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local TipRing = require(script.Parent:WaitForChild("TipRing"))
+local TopStrip = require(script.Parent:WaitForChild("TopStrip"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
@@ -96,10 +98,35 @@ type CheckRow = { stripe: Frame, name: TextLabel, text: TextLabel }
 -- Between two buttons, and around the crosshair, in pixels.
 local BUTTON_GAP, CROSS = BuilderLayout.BUTTON_GAP, 26
 -- The small panels at the right, on a computer and on a phone: the strip with its title, a number's line, its name's
--- and its value's width, the text, and the picked part's name.
-type Fit = { strip: number, line: number, name: number, value: number, text: number, title: number, inset: number }
-local BIG: Fit = { strip = 26, line = 24, name = 76, value = 54, text = 14, title = 24, inset = 10 }
-local SMALL: Fit = { strip = 18, line = 18, name = 58, value = 44, text = 12, title = 17, inset = 6 }
+-- and its value's width, its bar, the text, the picked part's name, the room inside and between the lines.
+type Fit = {
+	strip: number,
+	line: number,
+	name: number,
+	value: number,
+	bar: number,
+	text: number,
+	title: number,
+	inset: number,
+	gap: number,
+	search: number,
+}
+local BIG: Fit =
+	{ strip = 20, line = 20, name = 80, value = 52, bar = 8, text = 13, title = 24, inset = 10, gap = 7, search = 14 }
+local SMALL: Fit =
+	{ strip = 17, line = 17, name = 54, value = 40, bar = 6, text = 11, title = 15, inset = 6, gap = 3, search = 11 }
+-- The tools on the bar, on a computer and on a phone: their letters, the room at each side of a name and between two.
+type Bar = { text: number, side: number, save: number, gap: number, title: number, power: number, meter: number }
+local BIG_BAR: Bar = { text = 15, side = 12, save = 16, gap = 8, title = 24, power = 13, meter = 7 }
+local SMALL_BAR: Bar = { text = 12, side = 9, save = 9, gap = 5, title = 16, power = 11, meter = 5 }
+-- The letters of the key beside a tool's name.
+local KEY_TEXT = 11
+-- The color of a part's number, where it has its own. The rest are white.
+local STAT_COLORS: { [string]: Color3 } = { Damage = Ui.colors.bad, Range = Ui.colors.shield }
+-- How see-through the track of the Power bar is, the colored bottom of a quick slot and an empty slot.
+local TRACK_FADE, SLOT_TOP_FADE, SLOT_FADE, EMPTY_FADE = 0.4, 0.15, 0.47, 0.3
+-- How much of a part's color the bottom of its quick slot has.
+local SLOT_COLOR = 0.53
 -- The bars of the mech's numbers never run out: each is half full at this much, and fills ever slower.
 local HALF_HEALTH, HALF_SPEED, HALF_DAMAGE = 10000, 60, 300
 -- The Power on the bar also says the most it may be once it is as wide as the first number, as on a phone on its side,
@@ -152,17 +179,6 @@ local function inside(item: GuiObject, at: Vector2): boolean
 	return item.Visible and at.X >= from.X and at.X <= from.X + size.X and at.Y >= from.Y and at.Y <= from.Y + size.Y
 end
 
--- A button in a grid. Its words shrink to fit, so a narrow phone never cuts them off.
-local function tile(parent: Instance, text: string, order: number, largest: number): TextButton
-	local button = Ui.button(parent, text, order)
-	button.TextScaled = true
-	local limit = Instance.new("UITextSizeConstraint")
-	TvScale.limit(limit, largest, 8)
-	limit.Parent = button
-	Ui.pad(button, 4, 3)
-	return button
-end
-
 -- A box whose buttons share its room evenly.
 type Grid = { frame: Frame, fit: (rect: BuilderLayout.Rect?, perRow: number, rows: number) -> () }
 local function buttonGrid(parent: Instance): Grid
@@ -188,25 +204,90 @@ end
 
 -- A number with its bar in one of the small panels.
 local function fitStat(stat: Ui.Stat, fit: Fit)
+	local size = Ui.text(fit.text, if fit == SMALL then fit.text else nil)
 	stat.frame.Size = UDim2.new(1, 0, 0, fit.line)
+	stat.name.FontFace = Ui.fonts.title
 	stat.name.Size = UDim2.new(0, fit.name, 1, 0)
-	stat.name.TextSize = Ui.text(fit.text)
-	stat.bar.frame.Position = UDim2.new(0, fit.name + 4, 0.5, 0)
-	stat.bar.frame.Size = UDim2.new(1, -fit.name - fit.value - 8, 0, 7)
+	stat.name.TextSize = size
+	stat.bar.frame.Position = UDim2.new(0, fit.name + 8, 0.5, 0)
+	stat.bar.frame.Size = UDim2.new(1, -fit.name - fit.value - 16, 0, fit.bar)
+	-- The track has no line around it.
+	local edge = stat.bar.frame:FindFirstChildOfClass("UIStroke")
+	if edge then
+		edge.Enabled = false
+	end
 	stat.value.Size = UDim2.new(0, fit.value, 1, 0)
-	stat.value.TextSize = Ui.text(fit.text)
+	stat.value.TextSize = size
 end
 
 -- The colored strip at the top of a small panel.
 local function stripOf(parent: Instance, color: Color3): TextLabel
-	local strip = Ui.label(parent, "", 15, Ui.fonts.title)
+	local strip = Ui.label(parent, "", 13, Ui.fonts.title)
 	strip.BackgroundTransparency = 0
 	strip.BackgroundColor3 = color
 	strip.TextColor3 = Ui.colors.ink
 	strip.TextWrapped = false
 	strip.TextTruncate = Enum.TextTruncate.AtEnd
-	Ui.pad(strip, 8, 0)
+	Ui.pad(strip, 7, 0)
 	return strip
+end
+
+-- A tool on the bar, as wide as `toolWidth` says.
+local function tool(parent: Instance, name: string, order: number): TextButton
+	local button = Ui.button(parent, name, order)
+	button.TextWrapped = false
+	button.RichText = true
+	return button
+end
+
+local function toolWidth(name: string, key: string?, text: number, side: number): number
+	return 2 * side + TextPx.capitals(name, text) + if key then 2 * text else 0
+end
+
+-- Buttons side by side in `rect`, each as wide as its name needs, against the left end or the right one. Where they don't
+-- all fit they get narrower, and their letters with them. With `isFull` they share all of the room. A finger needs a
+-- taller button than the bar has on a computer.
+type Named = { button: TextButton, name: string, key: string?, side: number }
+local function placeTools(
+	items: { Named },
+	rect: BuilderLayout.Rect,
+	bar: Bar,
+	isPhoneSize: boolean,
+	fromRight: boolean,
+	isFull: boolean
+)
+	local widths: { number } = {}
+	local whole, keyless = (#items - 1) * bar.gap, (#items - 1) * bar.gap
+	for _, item in items do
+		whole += toolWidth(item.name, item.key, bar.text, item.side)
+		keyless += toolWidth(item.name, nil, bar.text, item.side)
+	end
+	-- The keys go before the letters get smaller.
+	local hasKeys = whole <= rect.w
+	local share = math.min(1, rect.w / if hasKeys then whole else keyless)
+	local total = 0
+	for at, item in items do
+		local key = if hasKeys then item.key else nil
+		local width = math.floor(toolWidth(item.name, key, bar.text, item.side) * share)
+		if isFull then
+			width = (rect.w - (#items - 1) * bar.gap) // #items
+		end
+		widths[at] = width
+		total += width + if at > 1 then bar.gap else 0
+	end
+	local x = if fromRight then rect.x + rect.w - total else rect.x
+	local tall = Ui.tall(rect.h)
+	for at, item in items do
+		local button = item.button
+		button.Position = UDim2.fromOffset(x, rect.y + (rect.h - tall) // 2)
+		button.Size = UDim2.fromOffset(widths[at], tall)
+		local letters = bar.text * share
+		button.TextSize = Ui.text(letters, if isPhoneSize then letters else nil)
+		button.Text = if hasKeys and item.key
+			then `{item.name}  <font size="{Ui.text(KEY_TEXT, KEY_TEXT)}" transparency="0.3">[{item.key}]</font>`
+			else item.name
+		x += widths[at] + bar.gap
+	end
 end
 
 -- Buttons report who pressed them and how often, which the builder doesn't need.
@@ -246,29 +327,28 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	-- The bar across the top.
 	local bar = Instance.new("Frame")
 	bar.Name = "Bar"
-	bar.BackgroundColor3 = Ui.colors.base
-	bar.BackgroundTransparency = 0.25
 	bar.BorderSizePixel = 0
 	bar.Active = true
 	bar.Parent = root
+	Ui.fade(bar, Ui.colors.base, Ui.colors.base).Transparency = NumberSequence.new(0.05, 0.2)
 	local rule = Ui.tape(bar, 2)
 	rule.AnchorPoint = Vector2.new(0, 1)
 	rule.Position = UDim2.fromScale(0, 1)
-	local heading = Ui.label(root, "BUILD", 26, Ui.fonts.title)
+	local heading = Ui.label(root, "BUILD", 24, Ui.fonts.title)
 	heading.TextColor3 = Ui.colors.head
 	heading.TextWrapped = false
-	local tools, ends, more = buttonGrid(root), buttonGrid(root), buttonGrid(root)
-	local partsButton = tile(tools.frame, "PARTS", 1, 17)
-	local paintButton = tile(tools.frame, "PAINT", 2, 17)
-	local mirrorButton = tile(tools.frame, "MIRROR", 3, 17)
-	local undoButton = tile(tools.frame, "UNDO", 4, 17)
-	local exitButton = tile(ends.frame, "EXIT", 1, 17)
-	local saveButton = tile(ends.frame, "SAVE", 2, 17)
-	local removeButton = tile(more.frame, "REMOVE", 1, 15)
-	local rotateButton = tile(more.frame, "ROTATE", 2, 15)
-	local redoButton = tile(more.frame, "REDO", 3, 15)
-	local centerButton = tile(more.frame, "CENTER", 4, 15)
-	local archiveButton = tile(more.frame, "ARCHIVE", 5, 15)
+	local more = buttonGrid(root)
+	local partsButton = tool(root, "PARTS", 1)
+	local paintButton = tool(root, "PAINT", 2)
+	local mirrorButton = tool(root, "MIRROR", 3)
+	local undoButton = tool(root, "UNDO", 4)
+	local exitButton = tool(root, "EXIT", 5)
+	local saveButton = tool(root, "SAVE", 6)
+	local removeButton = tool(more.frame, "REMOVE", 1)
+	local rotateButton = tool(more.frame, "ROTATE", 2)
+	local redoButton = tool(more.frame, "REDO", 3)
+	local centerButton = tool(more.frame, "CENTER", 4)
+	local archiveButton = tool(more.frame, "ARCHIVE", 5)
 	-- The key of each button, on a computer.
 	local keyed: { [TextButton]: { name: string, key: string } } = {
 		[partsButton] = { name = "PARTS", key = "Q" },
@@ -309,19 +389,19 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	local powerValue = Ui.label(power, "", 14, Ui.fonts.number)
 	powerValue.TextWrapped = false
 	powerValue.TextXAlignment = Enum.TextXAlignment.Right
-	for _, label in { powerName, powerValue } do
-		label.Size = UDim2.new(1, 0, 0, 20)
-	end
 	local powerBar = Ui.bar(power, Ui.colors.meter)
-	powerBar.frame.AnchorPoint = Vector2.new(0, 1)
-	powerBar.frame.Position = UDim2.new(0, 0, 1, -3)
-	powerBar.frame.Size = UDim2.new(1, 0, 0, 7)
-	local clock = Ui.label(root, "", 17, Ui.fonts.title)
+	powerBar.frame.BackgroundColor3 = Color3.new(0, 0, 0)
+	powerBar.frame.BackgroundTransparency = TRACK_FADE
+	local powerEdge = powerBar.frame:FindFirstChildOfClass("UIStroke")
+	if powerEdge then
+		powerEdge.Enabled = false
+	end
+	local clock = Ui.label(root, "", 15, Ui.fonts.title)
 	clock.TextColor3 = Ui.colors.head
 	clock.TextXAlignment = Enum.TextXAlignment.Center
 	clock.TextScaled = true
 	local clockLimit = Instance.new("UITextSizeConstraint")
-	TvScale.limit(clockLimit, 17, 9)
+	TvScale.limit(clockLimit, Ui.text(15), 9)
 	clockLimit.Parent = clock
 
 	-- An upright phone shows the mech's state in one line. Pressing it opens the full numbers.
@@ -347,10 +427,10 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	local hintHolder = Instance.new("Frame")
 	hintHolder.BackgroundTransparency = 1
 	hintHolder.Parent = root
-	local hintLabel = Ui.label(hintHolder, "", 16, Ui.fonts.strong)
+	local hintLabel = Ui.label(hintHolder, "", 14, Ui.fonts.strong)
 	hintLabel.Size = UDim2.new(1, 0, 0, 24)
-	hintLabel.BackgroundColor3 = Ui.colors.ink
-	hintLabel.BackgroundTransparency = 0.35
+	hintLabel.BackgroundColor3 = Ui.colors.steel
+	hintLabel.BackgroundTransparency = Ui.PANEL_FADE
 	hintLabel.TextXAlignment = Enum.TextXAlignment.Center
 	Ui.fitText(hintLabel, 24)
 
@@ -406,7 +486,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	local tagHolder = Instance.new("Frame")
 	tagHolder.BackgroundTransparency = 1
 	tagHolder.Parent = root
-	local tag = Ui.label(tagHolder, "", 19, Ui.fonts.title)
+	local tag = Ui.label(tagHolder, "", 16, Ui.fonts.title)
 	tag.AnchorPoint = Vector2.new(0.5, 0)
 	tag.Position = UDim2.fromScale(0.5, 0)
 	tag.Size = UDim2.fromScale(0, 1)
@@ -460,7 +540,6 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	search.BackgroundTransparency = Ui.PANEL_FADE
 	search.BorderSizePixel = 0
 	search.FontFace = Ui.fonts.body
-	search.TextSize = Ui.text(15)
 	search.TextColor3 = Ui.colors.bone
 	search.PlaceholderText = "Search parts"
 	search.PlaceholderColor3 = Ui.colors.dim
@@ -492,7 +571,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	cardGrid:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
 		cardList.CanvasSize = UDim2.fromOffset(0, cardGrid.AbsoluteContentSize.Y / TvScale.now() + 4)
 	end)
-	local empty = Ui.label(root, "", 15, Ui.fonts.strong)
+	local empty = Ui.label(root, "", 14, Ui.fonts.strong)
 	empty.BackgroundColor3 = Ui.colors.steel
 	empty.BackgroundTransparency = Ui.PANEL_FADE
 	empty.TextXAlignment = Enum.TextXAlignment.Center
@@ -506,6 +585,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	local detailList = Ui.scroll(detail, 2)
 	local detailPad = Instance.new("UIPadding")
 	detailPad.Parent = detailList
+	local detailRows = detailList:FindFirstChildOfClass("UIListLayout")
 	local detailName = Ui.label(detailList, "", BIG.title, Ui.fonts.title)
 	detailName.LayoutOrder = 1
 	detailName.TextWrapped = false
@@ -517,6 +597,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	local detailText = Ui.label(detailList, "", BIG.text)
 	detailText.LayoutOrder = 20
 	detailText.Size = UDim2.new(1, 0, 0, 20)
+	detailText.TextColor3 = Ui.colors.dim
 	detailText.TextYAlignment = Enum.TextYAlignment.Top
 	Ui.fitText(detailText)
 
@@ -652,20 +733,19 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		button.BorderSizePixel = 0
 		button.Text = ""
 		button.LayoutOrder = at
-		button.BackgroundTransparency = 0.4
 		button.ClipsDescendants = true
-		local outline = Ui.stroke(button)
+		local outline = Ui.stroke(button, Ui.colors.raised)
 		button.Parent = hotbar
+		-- The picture is dark at the top and turns into the part's color.
 		local art = Instance.new("Frame")
 		art.Size = UDim2.fromScale(1, 1)
 		art.BorderSizePixel = 0
 		art.Parent = button
-		Ui.art(art)
 		local view = Ui.view(art)
 		view.Size = UDim2.fromScale(1, 1)
 		view.ZIndex = 3
 		local key = Ui.label(button, tostring(at), 13, Ui.fonts.number)
-		key.Position = UDim2.fromOffset(5, 1)
+		key.Position = UDim2.fromOffset(4, 0)
 		key.Size = UDim2.fromOffset(12, 16)
 		key.ZIndex = 5
 		Ui.outline(key)
@@ -713,13 +793,15 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	askWidth.Parent = ask
 	Ui.pad(ask, 12)
 	Ui.list(ask, 8)
-	local askText = Ui.label(ask, "", 17, Ui.fonts.strong)
+	local askText = Ui.label(ask, "", 16, Ui.fonts.strong)
 	askText.Size = UDim2.new(1, 0, 0, 24)
 	askText.ZIndex = 10
 	Ui.fitText(askText, 24)
 	local askButtons: { TextButton } = {}
 
 	local shownLayout: BuilderLayout.Layout? = nil
+	-- What SAVE says, which the bar puts back after it sizes its buttons.
+	local saveWord = "SAVE"
 	-- The parts in the list, in order. Only listed cards build their 3D windows, and only while the list is open.
 	local listed: { string } = {}
 	local isGone = false
@@ -754,11 +836,10 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		local rows = detailList:FindFirstChildOfClass("UIListLayout")
 		if layout and room and rows then
 			local fit = if layout.compact then SMALL else BIG
-			local tall = fit.strip + rows.AbsoluteContentSize.Y / TvScale.now() + 2 * fit.inset
+			local tall = fit.strip + rows.AbsoluteContentSize.Y / TvScale.now() + 2 * fit.inset + 2
 			detail.Size = UDim2.fromOffset(room.w, math.min(tall, room.h))
 		end
 	end
-	local detailRows = detailList:FindFirstChildOfClass("UIListLayout")
 	if detailRows then
 		detailRows:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fitDetail)
 	end
@@ -771,35 +852,74 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		shownLayout = layout
 		local compact = layout.compact
 		local fit = if compact then SMALL else BIG
+		local top = if compact then SMALL_BAR else BIG_BAR
+		-- The bar lies in the strip at the very top, beside Roblox's own buttons, so the screen reaches up into it.
+		local strip = TopStrip.height()
+		root.Position = UDim2.fromOffset(0, -strip)
+		root.Size = UDim2.new(1, 0, 1, strip)
 		place(bar, layout.bar)
 		place(heading, layout.title)
-		heading.TextSize = Ui.text(if compact then 18 else 26)
-		tools.fit(layout.tools, BuilderLayout.TOOLS, 1)
-		ends.fit(layout.ends, 2, 1)
+		heading.TextSize = Ui.text(top.title, if compact then top.title else nil)
+		-- Where the tools have a line of their own, as on an upright phone, they share all of it.
+		local isUpright = layout.chip ~= nil
+		local hasKeys = KeyNames.onKeys() and not compact
+		local function named(button: TextButton, name: string, side: number): Named
+			local words = keyed[button]
+			return { button = button, name = name, key = if hasKeys and words then words.key else nil, side = side }
+		end
+		placeTools({
+			named(partsButton, "PARTS", top.side),
+			named(paintButton, "PAINT", top.side),
+			named(mirrorButton, "MIRROR", top.side),
+			named(undoButton, "UNDO", top.side),
+		}, layout.tools, top, compact, false, isUpright)
+		-- SAVE's word changes, and the longest keeps it from moving its neighbors.
+		placeTools({
+			named(exitButton, "EXIT", top.side),
+			named(saveButton, "SAVE", top.save),
+		}, layout.ends, top, compact, true, isUpright)
+		saveButton.Text = saveWord
 		more.fit(layout.more, layout.moreColumns, math.ceil(BuilderLayout.MORE / layout.moreColumns))
 		for button, words in keyed do
-			local hasKey = KeyNames.onKeys() and not compact
-			button.Text = if hasKey then `{words.name} [{words.key}]` else words.name
+			if button.Parent == more.frame then
+				button.Text = if hasKeys
+					then `{words.name}  <font size="{Ui.text(KEY_TEXT, KEY_TEXT)}" transparency="0.3">[{words.key}]</font>`
+					else words.name
+				button.TextSize = Ui.text(if compact then 12 else 14, if compact then 12 else nil)
+			end
 		end
+		archiveButton.TextSize = removeButton.TextSize
 		Ui.tint(partsButton, if layout.cards then "Picked" else "Plain")
 		place(power, layout.power)
 		place(clock, layout.clock)
+		local powerSize = Ui.text(top.power, if compact then top.power else nil)
+		-- The name and the number above the bar, together in the middle of the room.
+		local block = powerSize + 1 + top.meter
+		for _, label in { powerName, powerValue } do
+			label.TextSize = powerSize
+			label.Position = UDim2.new(0, 0, 0.5, -block // 2)
+			label.Size = UDim2.new(1, 0, 0, powerSize)
+		end
+		powerBar.frame.Position = UDim2.new(0, 0, 0.5, block // 2 - top.meter)
+		powerBar.frame.Size = UDim2.new(1, 0, 0, top.meter)
+		search.TextSize = Ui.text(fit.search, if compact then fit.search else nil)
+		crosshair.Position = UDim2.new(0.5, 0, 0.5, strip / 2)
 		crosshair.Visible = layout.look
 		place(summaryButton, layout.chip)
 		place(hintHolder, layout.hint)
-		Players.LocalPlayer:SetAttribute("ThanksTop", BuilderLayout.thanksTop(layout))
+		Players.LocalPlayer:SetAttribute("ThanksTop", BuilderLayout.thanksTop(layout) - strip)
 		-- On an upright phone the help hangs below the tools. Anywhere else it grows upward.
 		local hangs = layout.chip ~= nil or (compact and layout.cards == nil)
 		hintLabel.AnchorPoint = if hangs then Vector2.zero else Vector2.new(0, 1)
 		hintLabel.Position = if hangs then UDim2.new() else UDim2.fromScale(0, 1)
-		hintLabel.TextSize = Ui.text(if compact then 14 else 16)
+		hintLabel.TextSize = Ui.text(if compact then 12 else 14, if compact then 12 else nil)
 		place(tipHolder, BuilderLayout.tip(layout))
 		tipText.TextSize = Ui.text(if compact then 14 elseif layout.look then 20 else 17)
 		tipStep.TextSize = tipText.TextSize
 		tipSkip.TextSize = tipText.TextSize
 		tipSkip.Visible = not layout.look
 		place(tagHolder, layout.tag)
-		tag.TextSize = Ui.text(if compact then 15 else 19)
+		tag.TextSize = Ui.text(if compact then 13 else 16, if compact then 13 else nil)
 		place(help, layout.help)
 		local helpRoom = layout.help
 		if helpRoom then
@@ -834,23 +954,27 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		local room = layout.detail
 		place(detail, if hasPick then room else nil)
 		detailStrip.Size = UDim2.new(1, 0, 0, fit.strip)
-		detailStrip.TextSize = Ui.text(fit.text + 1)
+		local panelText = Ui.text(fit.text, if compact then fit.text else nil)
+		detailStrip.TextSize = panelText
 		detailList.Position = UDim2.fromOffset(0, fit.strip)
 		detailList.Size = UDim2.new(1, 0, 1, -fit.strip)
 		detailPad.PaddingLeft, detailPad.PaddingRight = UDim.new(0, fit.inset), UDim.new(0, fit.inset)
 		detailPad.PaddingTop, detailPad.PaddingBottom = UDim.new(0, fit.inset), UDim.new(0, fit.inset)
-		detailName.Size = UDim2.new(1, 0, 0, fit.title + 6)
-		detailName.TextSize = Ui.text(fit.title)
-		detailText.TextSize = Ui.text(fit.text)
+		detailName.TextSize = Ui.text(fit.title, if compact then fit.title else nil)
+		detailName.Size = UDim2.new(1, 0, 0, detailName.TextSize)
+		if detailRows then
+			detailRows.Padding = UDim.new(0, fit.gap)
+		end
+		detailText.TextSize = panelText
 		fitDetail()
 
 		place(mech, layout.mech)
 		mechStrip.Size = UDim2.new(1, 0, 0, fit.strip)
-		mechStrip.TextSize = Ui.text(fit.text + 1)
+		mechStrip.TextSize = panelText
 		mechList.Position = UDim2.fromOffset(fit.inset, fit.strip + 6)
 		mechList.Size = UDim2.new(1, -2 * fit.inset, 1, -fit.strip - 6)
 		readyLine.Size = UDim2.new(1, 0, 0, fit.line)
-		readyLine.TextSize = Ui.text(fit.text)
+		readyLine.TextSize = panelText
 		for _, group in { detailStats, { health, speed, damage } } do
 			for _, stat in group do
 				fitStat(stat, fit)
@@ -874,7 +998,8 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		Ui.tint(rotateButton, if view.tool == "Build" and view.picked then "Plain" else "Off")
 		Ui.tint(undoButton, if view.canUndo then "Plain" else "Off")
 		Ui.tint(redoButton, if view.canRedo then "Plain" else "Off")
-		saveButton.Text = if view.saving then "SAVING" elseif view.unsaved then "SAVE" else "SAVED"
+		saveWord = if view.saving then "SAVING" elseif view.unsaved then "SAVE" else "SAVED"
+		saveButton.Text = saveWord
 		Ui.tint(saveButton, if view.saving or not view.unsaved then "Off" else "Main")
 
 		local fixes = 0
@@ -897,7 +1022,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 			stat.value.Text = UiText.number(math.round(value))
 			stat.bar.set(value / (value + half), color)
 		end
-		show(health, summary.health, HALF_HEALTH, colors.good)
+		show(health, summary.health, HALF_HEALTH, colors.meter)
 		show(speed, summary.speed, HALF_SPEED, colors.shield)
 		show(damage, summary.firepower, HALF_DAMAGE, colors.bad)
 		readyLine.Text = if summary.ready
@@ -956,7 +1081,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 				if shown then
 					stat.name.Text = string.upper(shown.name)
 					stat.value.Text = PartInfo.number(shown.value)
-					stat.bar.set(shown.share, grade)
+					stat.bar.set(shown.share, STAT_COLORS[shown.name] or colors.meter)
 				end
 			end
 			local about = PartInfo.lines(picked)
@@ -970,7 +1095,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 					else `{UiText.number(left)} left to place.`
 			)
 			detailText.Text = table.concat(about, "\n")
-			tag.Text = `{UiText.escape(string.upper(part.name))}  <font size="14">`
+			tag.Text = `{UiText.escape(string.upper(part.name))}  <font size="{Ui.text(12)}">`
 				.. UiText.colored(`{rank} · {if left == math.huge then "free" else `{left} left`}`, rankColor)
 				.. "</font>"
 			local name = UiText.colored(`<b>{UiText.escape(string.upper(part.name))}</b>`, rankColor)
@@ -1036,17 +1161,20 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 			local id = view.slots[at]
 			slotIds[at] = id
 			slot.art.Visible = id ~= nil
+			slot.button.BackgroundTransparency = if id then 1 else EMPTY_FADE
 			slot.count.Text = ""
 			if id then
 				local left = view.left[id] or 0
 				local grade = Parts.list[id].grade
-				Ui.paintArt(slot.art, if left > 0 then Ui.gradeColor(grade) else colors.dim, 0)
+				local color = if left > 0 then Ui.gradeColor(grade) else colors.dim
+				Ui.fade(slot.art, colors.steel, colors.steel:Lerp(color, SLOT_COLOR)).Transparency =
+					NumberSequence.new(SLOT_TOP_FADE, SLOT_FADE)
 				PartPreview.part(slot.view, id)
 				slot.count.Text = if left == math.huge then "FREE" else UiText.number(left)
 				slot.count.TextColor3 = if left > 0 then colors.bone else colors.short
 			end
 			local isPicked = id ~= nil and id == picked
-			slot.outline.Color = if isPicked then colors.head else colors.line
+			slot.outline.Color = if isPicked then colors.head else colors.raised
 			slot.outline.Thickness = if isPicked then 2 else 1
 		end
 		-- The picked part's panel and the empty list come and go with what is shown.

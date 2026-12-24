@@ -188,6 +188,41 @@ for _, screen in screens do
 		end
 	end
 end
+-- The bar is in the strip at the very top of the screen, where Roblox has its buttons at the left. Nothing on the bar
+-- goes under them or over each other, on PC, tablet and phones.
+for _, screen in
+	{
+		{ 1280, 720 },
+		{ 1920, 1080 },
+		{ 844, 390 },
+		{ 800, 360 },
+		{ 750, 390 },
+		{ 402, 874 },
+		{ 360, 800 },
+		{ 820, 1180 },
+	}
+do
+	local width, height = screen[1], screen[2]
+	local taken = 120
+	local layout = BuilderLayout.of(width, height, "Parts", false, false, false, taken, 0)
+	local name = `{width} x {height} beside Roblox's buttons`
+	local pieces: { [string]: Rect } =
+		{ tools = layout.tools, power = layout.power, clock = layout.clock, ends = layout.ends }
+	if layout.title then
+		pieces.title = layout.title
+	end
+	for at, rect in pieces do
+		assert(rect.x >= 0 and rect.x + rect.w <= width and rect.y + rect.h <= layout.bar.h, `{name}: {at} hangs out`)
+		-- Roblox's buttons are in the first 58 pixels.
+		assert(rect.x >= taken or rect.y >= 44, `{name}: {at} is under Roblox's buttons`)
+		for other, second in pieces do
+			assert(at == other or not overlap(rect, second), `{name}: {at} and {other} overlap`)
+		end
+	end
+	assert(GridFit.cell(layout.tools.w, BuilderLayout.TOOLS, BuilderLayout.BUTTON_GAP) >= 52, `{name}: narrow tools`)
+	assert(layout.power.w >= 100 and layout.clock.w >= 80, `{name}: the Power or the clock is too narrow`)
+end
+
 -- The frame in docs/screens/robocraft/builder-parts.jpg: five cards of about 159 by 134 on a PC, and five on a phone.
 local pc = BuilderLayout.of(1280, 720, "Parts")
 assert(pc.columns == 5 and math.abs(pc.card.w - 159) <= 4 and pc.card.h == 134, "the PC frame has five cards a line")
