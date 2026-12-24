@@ -973,7 +973,7 @@ Damage is per part: each part has its own HP, and a destroyed part breaks off al
   - **You can see it coming:** the arm pulls back first, and the punch lands 0.3 seconds later on the enemy that is in reach by then. It can miss a mech that got away. An arm that is shot off or switched off by an EMP meanwhile hits nothing.
   - **Arms take turns,** spread evenly over one second, and more than four add no damage, like [guns](#weapons).
   - **Where they go:** only on the left or right side of a mech, like shoulders. An arm always hangs down and faces forward, however it is turned. It is 24 studs wide, 76 high and 30 deep, so small mechs have no room for one. The arm on the left is the mirror image of the one on the right. The mech walks on its legs, not on its knuckles.
-  - **Saved mechs** still load. An old fist that has no place as an arm, such as one on the front, goes back to its owner, and the rest of the mech stays as it was.
+  - **Saved mechs** still load. An old fist that fits as an arm where it is stays there. One that doesn't, such as one on the front or one that would reach below the legs, moves to the free side of a block nearest to where it was, without lifting the legs off the ground. Only if there is no such side does it go back to its owner. The rest of the mech stays as it was.
 - The same two parts can only trade collision damage once every 0.5 seconds, so grinding against someone is not a damage beam.
 - The server decides every hit, so a cheating player cannot fake damage.
 - A player's device says how fast its mech moves, so in a ram the server counts it as moving and spinning no faster than the server saw it move over the last half second, with a little room for lag. A mech that stands still can't claim speed (Claude's choice).
