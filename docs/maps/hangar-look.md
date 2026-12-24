@@ -31,18 +31,18 @@ Justin asked on 2026-12-24: "Hangar needs to not look like just one texture and 
 10. **The dock wears the same pictures.** `dock_skin.py` picks a material for each flat face by its paint channel and its width. Its shape stays as `dock.py` made it.
 
 11. **Two service arms come to the mech.** They wait 292 studs from the middle of the dock, one on each side, and drive up on their carts until the welding head is 12 studs from the mech. When it leaves, they drive back first. Only the player's own device moves them ([ServiceArms.luau](../../src/client/ServiceArms.luau)).
-12. **A way into a practice arena** looks like the one to the lift: the same frame, lamps and lettering. The two bays beside it leave out what would stand in that way.
-13. **A hall ends in a wall** made of the same fields as the one behind the docks. The rails of the lane run out under a shutter in it.
-14. **Two pieces that meet at an angle get a cover.** A steel plate lies over the seam of two rails or two trenches, a girder hides the one between two roofs, and one more field fills the corner between two door walls.
+12. **The platform down to the arena** has a warning edge, a strip of lamps and a ring to stand in. It lies flush with the hangar's floor, and nothing on it is higher than half a stud.
+13. **Two pieces that meet at an angle get a cover.** A steel plate lies over the seam of two rails or two trenches, a girder hides the one between two roofs, and a pipe the corner between two door walls.
+14. **Dark wall behind everything.** `Backing` closes the gaps between the pieces, because at graphics level 1 the plain parts behind them are not drawn, and the sky showed through.
 
 ## Files
 
 - [bay_textures.py](../../models/map/bay_textures.py) draws the four pictures: the trim sheet (its rows are in `ROWS`), the floor, the painted marks and the displays. All of them are our own.
-- [bay.py](../../models/map/bay.py) models the pieces and says in `layout()` where each one goes. `python bay.py -- <folder>` writes a `.glb` for each piece, and `bay_pieces.luau` with the four bays of a hall: `First` and `Last` have the wall that ends the hall, and between `Right` and `Left` runs the way into a practice arena.
+- [bay.py](../../models/map/bay.py) models the pieces and says in `layout()` where each one goes. `python bay.py -- <folder>` writes a `.glb` for each piece, and `bay_pieces.luau` with the two versions of a bay, `Odd` and `Even`, that take turns around the ring. Where the ring stands comes from [giant_plan.luau](../../models/map/giant_plan.luau): after a change there, run it again and upload the pieces that changed.
 - [dock_skin.py](../../models/map/dock_skin.py) lays the dock on the trim sheet: `python dock_skin.py <the .glb files of dock.py> <folder>`.
 - [bay_look.luau](../../models/map/bay_look.luau) puts the pieces of a bay in front of the plain parts of `giant_bay.luau`, in Studio. `giant_ring.luau` calls it for each bay.
 - [bay_upload.py](../../models/map/bay_upload.py) packs all meshes without an ID in `models/assets.json`, those of the dock too, into a Studio plugin that uploads each one once.
 
 ## Numbers
 
-A bay has 57 pieces and about 280,000 triangles, and its largest mesh has under 18,000. Beside a practice arena it is about 185,000 to 205,000. The dock with its lift adds about 92,000, less than half of what it had with walkways. All 32 bays share 65 different meshes. In a closed ring of 32 bays, a view down the hall drew 1.92 million triangles in 315 draw calls (Studio, 2026-12-24). With halls of four it is less. The frame rate is **not measured yet**.
+A bay has 58 pieces and about 250,000 triangles, and its largest mesh has under 18,000. The dock with its lift adds about 92,000, less than half of what it had with walkways. All 32 bays share 47 different meshes. In a closed ring of 32 bays, a view down the hall drew 1.92 million triangles in 315 draw calls (Studio, 2026-12-24). The frame rate is **not measured yet**.
