@@ -35,7 +35,12 @@ local function place(yard: Instance, state: Instance): string?
 	if not camera or typeof(apothem) ~= "number" or typeof(middle) ~= "Vector3" then
 		return nil
 	end
-	local isIndoors = IndoorLight.isIndoorView(camera.CFrame.Position - middle, camera.Focus.Position - middle, apothem)
+	local isIndoors = IndoorLight.isIndoorView(
+		camera.CFrame.Position - middle,
+		camera.Focus.Position - middle,
+		apothem,
+		yard:GetAttribute("GiantOutside") == true
+	)
 	return if isIndoors then "Hangar" else "Arena"
 end
 

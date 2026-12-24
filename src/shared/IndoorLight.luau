@@ -26,16 +26,58 @@ IndoorLight.WORKSHOP = {
 	stops = 0.6,
 }
 
+-- The bays for mechs of 33 cubes. They count once the whole ring has them, which the map says with
+-- SoloYard.GiantOutside. A sun shines into the player's own bay, so mechs and docks throw shadows in there too. It comes
+-- straight through the roof, whose parts throw no shadow. "Make the hangar look AAA" tuned the values in Studio.
+IndoorLight.GIANT = {
+	ambient = Color3.fromRGB(168, 161, 151),
+	sun = 2.3,
+	-- How much the sky shows on metal, and how soft the shadows are. More of the sky gives the dark floor a teal shine.
+	specular = 0.15,
+	softness = 0.2,
+	-- Where the sun stands, seen from the middle of a bay: along the hall, up, and away from the arena.
+	toward = Vector3.new(0.55, 0.72, -0.42),
+	roof = 440,
+	doors = 373,
+}
+-- The sun stays where it is until the view has gone this far around the ring, in degrees. Then it moves to the bay there.
+local FOLLOWS = 45
+-- How far the earth leans, in degrees. At noon, Roblox's sun stands straight above this latitude.
+local EARTH_LEANS = 23.5
+
 -- `offset` is the camera's place seen from the middle of the arena floor, and `apothem` the distance from there to the
 -- arena's wall.
-function IndoorLight.isInside(offset: Vector3, apothem: number): boolean
-	return offset.Y < IndoorLight.ROOF and math.sqrt(offset.X ^ 2 + offset.Z ^ 2) > apothem + IndoorLight.DOORS
+function IndoorLight.isInside(offset: Vector3, apothem: number, isGiant: boolean?): boolean
+	local roof = if isGiant then IndoorLight.GIANT.roof else IndoorLight.ROOF
+	local doors = if isGiant then IndoorLight.GIANT.doors else IndoorLight.DOORS
+	return offset.Y < roof and math.sqrt(offset.X ^ 2 + offset.Z ^ 2) > apothem + doors
 end
 
 -- Whether the view gets the hangar's light. `focus` is what the camera looks at, such as the mech. A mech that waits in an
--- airlock has its camera still behind the hangar door, but the pilot already looks out at the arena.
-function IndoorLight.isIndoorView(camera: Vector3, focus: Vector3, apothem: number): boolean
-	return IndoorLight.isInside(camera, apothem) and IndoorLight.isInside(focus, apothem)
+-- airlock has its camera still behind the hangar door, but the pilot already looks out at the arena. The camera of a mech
+-- of 33 cubes rises above the roof of its bay, which has to stay lit then.
+function IndoorLight.isIndoorView(camera: Vector3, focus: Vector3, apothem: number, isGiant: boolean?): boolean
+	local seen = if isGiant then Vector3.new(camera.X, 0, camera.Z) else camera
+	return IndoorLight.isInside(seen, apothem, isGiant) and IndoorLight.isInside(focus, apothem, isGiant)
+end
+
+-- The time of day and the latitude that put Roblox's sun where the bay wants it. `outward` points from the middle of the
+-- arena to the bay, flat and one stud long.
+function IndoorLight.sunOver(outward: Vector3): (number, number)
+	local toward = IndoorLight.GIANT.toward
+	local along = Vector3.new(outward.Z, 0, -outward.X)
+	local sun = (along * toward.X + Vector3.new(0, toward.Y, 0) + outward * toward.Z).Unit
+	return math.atan2(sun.X, -sun.Y) * 12 / math.pi % 24, EARTH_LEANS + math.deg(math.asin(sun.Z))
+end
+
+-- There is only one sun, for the arena and every bay. It goes out, moves and comes back, so no shadow sweeps over the
+-- floor. `share` is how much of it shines, from 0 to 1. `over` is the bay it shines into, as in `sunOver`, or nil for its
+-- own place in the sky. `goal` is where it should be, written the same way.
+function IndoorLight.moveSun(share: number, over: Vector3?, goal: Vector3?, seconds: number): (number, Vector3?)
+	local stays = if over and goal then over:Dot(goal) >= math.cos(math.rad(FOLLOWS)) else over == goal
+	local change = 2 * seconds / IndoorLight.FADE
+	share = math.clamp(share + (if stays then change else -change), 0, 1)
+	return share, if share == 0 and not stays then goal else over
 end
 
 -- Moves `blend` (0 outside, 1 inside) toward where the camera is now.

@@ -8,7 +8,7 @@ local Levels = require("../src/shared/Levels")
 local Parts = require("../src/shared/Parts")
 local Vector3 = roblox.Vector3
 
-local environment = setmetatable({ Color3 = roblox.Color3 }, { __index = getfenv() })
+local environment = setmetatable({ Color3 = roblox.Color3, Vector3 = Vector3 }, { __index = getfenv() })
 local IndoorLight = luau.load(fs.readFile("src/shared/IndoorLight.luau"), { environment = environment })()
 
 local function signal(): any

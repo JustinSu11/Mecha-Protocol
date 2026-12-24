@@ -2,7 +2,8 @@
 -- Keeps the hangar equally bright on every sky, on this player's device only. It goes by the camera and not by the
 -- pilot, who stays in the hangar while the mech fights. The arena keeps the light of its sky.
 -- Build mode has its own light, also the same on every sky.
--- The sun goes out indoors, because at low graphics quality it shines straight through the roof.
+-- The sun goes out indoors, because at low graphics quality it shines straight through the roof. The bays for mechs of 33
+-- cubes get a sun of their own instead, which is meant to shine through.
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -40,11 +41,13 @@ function HangarLight.start()
 	local outdoorSun = Lighting.Brightness
 	local outdoorSides = Lighting.OutdoorAmbient
 	local outdoorClock = Lighting.ClockTime
+	-- No sky changes these two.
+	local outdoorLatitude, outdoorSoftness = Lighting.GeographicLatitude, Lighting.ShadowSoftness
 	-- What this script last wrote. Anything else is a new sky from the server.
 	local writtenAmbient, writtenSun = outdoorAmbient, outdoorSun
 	local writtenSides, writtenClock = outdoorSides, outdoorClock
-	local wasBuilding = false
 	local blend = 0
+	local sunShare: number, sunOver: Vector3? = 1, nil
 
 	RunService.RenderStepped:Connect(function(seconds)
 		local camera = workspace.CurrentCamera
@@ -66,25 +69,46 @@ function HangarLight.start()
 		if Lighting.ClockTime ~= writtenClock then
 			outdoorClock = Lighting.ClockTime
 		end
-		local isIndoors =
-			IndoorLight.isIndoorView(camera.CFrame.Position - middle, camera.Focus.Position - middle, apothem)
+		local isGiant = yard:GetAttribute("GiantOutside") == true
+		local focus = camera.Focus.Position - middle
+		local isIndoors = IndoorLight.isIndoorView(camera.CFrame.Position - middle, focus, apothem, isGiant)
 		blend = IndoorLight.step(blend, isIndoors, seconds)
-		Lighting.Ambient = outdoorAmbient:Lerp(IndoorLight.AMBIENT, blend)
-		Lighting.Brightness = outdoorSun * (1 - blend)
-		Lighting.ExposureCompensation = Skies.EXPOSURE + IndoorLight.STOPS * blend
-		local building = workspace:FindFirstChild("BuilderStage") ~= nil
-		if building then
+		local isBuilding = workspace:FindFirstChild("BuilderStage") ~= nil
+
+		local ambient, sides = outdoorAmbient, outdoorSides
+		local sun, stops = outdoorSun, 0
+		local clock, latitude = outdoorClock, outdoorLatitude
+		local specular, softness = Skies.SPECULAR, outdoorSoftness
+		if isBuilding then
 			local light = IndoorLight.WORKSHOP
-			Lighting.Ambient = light.ambient
-			Lighting.Brightness = light.sun
-			Lighting.ExposureCompensation = Skies.EXPOSURE + light.stops
+			ambient, sides = light.ambient, light.outdoorAmbient
+			sun, stops, clock = light.sun, light.stops, light.clock
+		elseif isGiant then
+			local light = IndoorLight.GIANT
+			local goal = if isIndoors then Vector3.new(focus.X, 0, focus.Z).Unit else nil
+			sunShare, sunOver = IndoorLight.moveSun(sunShare, sunOver, goal, seconds)
+			ambient = outdoorAmbient:Lerp(light.ambient, blend)
+			sides = outdoorSides:Lerp(light.ambient, blend)
+			sun = (if sunOver then light.sun else outdoorSun) * sunShare
+			specular = math.lerp(Skies.SPECULAR, light.specular, blend)
+			softness = math.lerp(outdoorSoftness, light.softness, blend)
+			if sunOver then
+				clock, latitude = IndoorLight.sunOver(sunOver)
+			end
+		else
+			ambient = outdoorAmbient:Lerp(IndoorLight.AMBIENT, blend)
+			sun = outdoorSun * (1 - blend)
+			stops = IndoorLight.STOPS * blend
 		end
-		if building or wasBuilding then
-			Lighting.OutdoorAmbient = if building then IndoorLight.WORKSHOP.outdoorAmbient else outdoorSides
-			Lighting.ClockTime = if building then IndoorLight.WORKSHOP.clock else outdoorClock
-		end
-		showWeather(if building then 0 else 1 - blend)
-		wasBuilding = building
+		Lighting.Ambient = ambient
+		Lighting.OutdoorAmbient = sides
+		Lighting.Brightness = sun
+		Lighting.ExposureCompensation = Skies.EXPOSURE + stops
+		Lighting.ClockTime = clock
+		Lighting.GeographicLatitude = latitude
+		Lighting.EnvironmentSpecularScale = specular
+		Lighting.ShadowSoftness = softness
+		showWeather(if isBuilding then 0 else 1 - blend)
 		writtenAmbient, writtenSun = Lighting.Ambient, Lighting.Brightness
 		writtenSides, writtenClock = Lighting.OutdoorAmbient, Lighting.ClockTime
 	end)
