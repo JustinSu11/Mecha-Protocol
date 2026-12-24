@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Ability = require(Shared:WaitForChild("Ability"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local ShotFx = require(Shared:WaitForChild("ShotFx"))
 local Bursts = require(script.Parent:WaitForChild("Bursts"))
 local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local LookShows = require(script.Parent:WaitForChild("LookShows"))
@@ -157,7 +158,7 @@ local function blast(explosion: Explosion)
 			break
 		end
 	end
-	if Bursts.play("Wreck", UP + at, height / HEIGHT, { floor = Bursts.floor(at) }) then
+	if Bursts.show(ShotFx.hits.Wreck, UP + at, height / HEIGHT, { floor = Bursts.floor(at) }) then
 		explosion.Visible = false
 	end
 	GameSounds.play("Explode", at)
@@ -183,7 +184,7 @@ function AbilityEffects.start()
 			mech.ChildRemoved:Connect(function(block)
 				-- A part that broke off lies loose in the world. One that went with its mech is nowhere.
 				if block:IsA("BasePart") and block.Parent == workspace then
-					Bursts.play("Slug", UP + block.Position, 1)
+					Bursts.show(ShotFx.hits.Slug, UP + block.Position, 1)
 					GameSounds.play("PartBreak", block.Position)
 				end
 			end),
