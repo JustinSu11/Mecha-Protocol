@@ -386,7 +386,7 @@ A lesson has a heading with the next free number and these lines:
 - **Sure:** my reading
 - **Do:** Get the grim look from shapes, wear and muted colors, not from low light. Measure the average brightness of a place against its reference, on every sky, before calling it done.
 - **From:** Justin, 2026-12-21
-- **Check:** by eye: Claude, with the table on [the hangar page](maps/hangar.md#how-bright-it-is) on all five skies
+- **Check:** by eye: Claude, with the table on [the hangar page](maps/hangar.md#how-bright-it-is) on every sky
 - **Repeats:** 0
 
 ### L38. A mech that fits through a door isn't a level that makes sense
@@ -591,4 +591,13 @@ A lesson has a heading with the next free number and these lines:
 - **Do:** For grades 1 to 6, start from the grade's name, with rich mechanical detail and no theme or effect. When a rule for parts is written, say which grades it covers.
 - **From:** Justin, 2026-12-23
 - **Check:** by eye: cover the name and tell the grade, see the [part direction guide](references/part-direction/README.md#first-which-grade-is-it)
+- **Repeats:** 0
+
+### L66. Bright is part of the fun, a dark arena is not a mood
+
+- **Meant:** We had a night, a green haze and a dim sunset for variety. Justin says a dark sky doesn't feel good to play on. The game should be lit like a casino floor, where everything is bright and lively and people want to stay.
+- **Sure:** my reading
+- **Do:** Light every place for how it feels to play in, first of all the ground and the shade that players look at, not only the sky. Compare the average brightness of Studio pictures from cockpit height with the numbers in [The arena](DESIGN.md#the-arena) before showing it. Never add a sky, map or theme that is dark overall.
+- **From:** Justin, 2026-12-24
+- **Check:** `tests/skies.luau`
 - **Repeats:** 0

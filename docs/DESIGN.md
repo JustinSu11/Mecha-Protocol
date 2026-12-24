@@ -386,30 +386,29 @@ Like the limits for parts, these are our own starting numbers, to adjust after t
 
 **Skies**
 
-The sky changes every match. Each one is a preset of sky, light, clouds and haze:
+**Every match plays in bright daylight.** Justin said on 2026-12-24 that a dark sky doesn't feel good to play on, and that the game should be bright, the way casinos keep their floors lit. So the floodlit night, the toxic pall and the rust sunset are gone. The sky still changes every match. Each one sets the sun, the light in the shade, the clouds and the haze:
 
 | Sky | Look |
 | --- | --- |
-| Clear | Bright, open blue sky |
-| Cloudy | Blue sky with drifting clouds |
-| Toxic pall | Dark gray cover with a green hue |
-| Rust sunset | Low orange sun through dust |
-| Floodlit night | Dark sky, with the ring's floodlights lighting the yard |
+| Clear | Open blue sky, high sun, few clouds |
+| Cloudy | Blue sky with big white clouds, the softest shadows |
+| Golden morning | Warm light from a lower sun, golden haze on the horizon |
 
-Skies change the mood, not the fairness. Haze never hides a mech at fighting distance, and everyone in a match gets the same sky.
+The three skies are Claude's choice. Skies change the mood, not the fairness. Haze never hides a mech at fighting distance, and everyone in a match gets the same sky.
 
-**How the yard is lit.** Justin said on 2026-12-21 that the map's lighting needs work. The earlier skies lit the yard almost as brightly in shade as in sun, so it looked flat. Now every sky follows Roblox's guide to [lighting outdoor scenes](https://create.roblox.com/docs/tutorials/use-case-tutorials/lighting/enhance-outdoor-environments) and the dusty-wasteland look of art breakdowns such as [Steel Hunters' environment](https://gamedeveloper.com/design/environment-composition-iteration-in-steel-hunters) and [80.lv on moody lighting](https://80.lv/articles/building-moody-lighting-for-environments):
+**How bright is bright.** On a scale from 0 to 255, the fight pictures on [Robocraft's store page](https://store.steampowered.com/app/301520) average 79 to 152. Our night averaged 16 to 26, and even on the old clear sky the ground averaged only 63 to 83. Every new sky has to reach these numbers in Studio, from cockpit height (Claude's choice):
 
-- shade is much darker than sunlight, so terrain, wrecks and mechs cast shadows that read
-- the sun stands lower, so shadows are longer
-- the haze stays thin nearby and thickens in the distance, tinted with dust
-- the colors are muted, so the dull yard sets off the painted mechs
-- a faint sun shaft effect shows where the sun is
-- the sky is Roblox's own sky, drawn from the haze and the time of day, instead of a fixed picture, so a sunset sky is orange and a night sky is dark
+- the whole picture averages at least 110, and its lower half at least 90
+- less than 3% of the picture is nearly black (below 25), and less than 1% pure white
+- **the shade is light too.** Shadows still show where things stand, but a dark mech keeps its shape in one. [Team Fortress 2](https://www.cs.princeton.edu/courses/archive/fall07/cos597B/papers/mitchell-team-fortress.pdf) does the same: its shadows "go to cool, not black"
+- the sun stands at least 30 degrees high, so heaps don't shade the whole ground
+- the sky is blue and the colors are lively, and a painted mech is still the most colorful thing in view
 
-The values live in the presets under `ServerStorage.ScrapyardKit.Skies`. The earlier ones are kept in `ServerStorage.LightingBefore20261221` to roll back to. The values are Claude's choice, for Danny's agent to judge.
+The casinos that Justin means follow the "playground" style of Roger Thomas and Steve Wynn: open, light rooms with daylight instead of a dark maze. [Almost all modern casinos do](https://www.casino.org/news/vegas-myths-busted-casinos-sunlight-and-clocks-to-trick-gamblers/).
 
-**The hangar is equally bright on every sky.** Justin said on 2026-12-21 that the hangar's lighting needs work too, and that the garage is too dark overall. The skies light the whole place at once, so while a player's camera is inside the ring, their own device evens the light out. It fades when they leave through an airlock, and the arena keeps the light of its sky. White light on the mech in its dock makes it the brightest thing in view, as in Robocraft's early garage. The numbers are Claude's choice: see [the hangar page](maps/hangar.md#how-bright-it-is).
+The values live in `src/shared/Skies.luau`. The presets under `ServerStorage.ScrapyardKit.Skies` are no longer used. They stay in the place so that an older version still runs.
+
+**The hangar is equally bright on every sky.** Justin said on 2026-12-21 that the hangar's lighting needs work too, and that the garage is too dark overall. While a player's camera is inside the ring, their own device lights the hangar in neutral white, brighter than before since 2026-12-24. It fades when they leave through an airlock, and the arena keeps the light of its sky. White light on the mech in its dock makes it the brightest thing in view, as in Robocraft's early garage. The numbers are Claude's choice: see [the hangar page](maps/hangar.md#how-bright-it-is).
 
 **Always the same**
 
