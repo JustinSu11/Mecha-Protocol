@@ -491,7 +491,7 @@ function ClanScreen.start()
 					local fresh = panel:FindFirstChild("List")
 					if not isManaged and fresh and fresh:IsA("ScrollingFrame") then
 						local low = at * tall + tall - fresh.Size.Y.Offset
-						fresh.CanvasPosition = Vector2.new(0, math.max(fresh.CanvasPosition.Y, low))
+						fresh.CanvasPosition = Vector2.new(0, math.max(fresh.CanvasPosition.Y, low * TvScale.now()))
 					end
 				end)
 			end
