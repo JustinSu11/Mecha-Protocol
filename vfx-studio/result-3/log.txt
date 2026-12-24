@@ -1,0 +1,48 @@
+Third look, 24 December 2026, tmp/vfx-studio 7b61aaa9 (146fe5dc plus the 17 ids), local copy, one player, 1920x1080.
+
+MAIN FINDING: the beam of a railgun shot can't be seen
+In all 8 shot stills with the code as it is (6 clear, 2 cloudy), only the arcs, rings and thread near the gun show. No long beam.
+The beams do exist: 330 studs long, Segments = 1, transparency 0.00:1.00 0.04:0.41 0.96:0.41 1.00:1.00.
+With one segment Roblox seems to read the transparency only at both ends, and both ends are 1 (clear). A shot under 2000
+studs is one piece (Barrel.sections), so its whole beam is clear. src/client/Rails.luau: strip() sets Segments = 1, along() makes the fades.
+Test: Segments = 20 set only on the live beams of my playtest. The beams showed at once (the two bolts-20-segments stills).
+No code was changed. 20 is only the number I tried.
+
+STEP 12: Volley 36, then VfxShow = ""
+Volley: 239 to 244 shots a second
+VFX STATS 40 FPS, slowest picture 202 ms, 2329 attachments on Terrain, 260 of them shots   (stills taken during this one)
+VFX STATS 49 FPS, slowest picture 83 ms, 2383 attachments on Terrain, 264 of them shots
+VFX STATS 58 FPS, slowest picture 34 ms, 2351 attachments on Terrain, 260 of them shots
+Empty stage:
+VFX STATS 52 FPS, slowest picture 87 ms, 2171 attachments on Terrain, 252 of them shots
+VFX STATS 50 FPS, slowest picture 173 ms, 1904 attachments on Terrain, 36 of them shots
+VFX STATS 42 FPS, slowest picture 88 ms, 126 attachments on Terrain, 36 of them shots
+VFX STATS 40 FPS, slowest picture 122 ms, 126 attachments on Terrain, 36 of them shots
+VFX STATS 48 FPS, slowest picture 170 ms, 154 attachments on Terrain, 64 of them shots
+VFX STATS 46 FPS, slowest picture 109 ms, 154 attachments on Terrain, 64 of them shots
+VFX STATS 58 FPS, slowest picture 32 ms, 154 attachments on Terrain, 64 of them shots
+VFX STATS 58 FPS, slowest picture 42 ms, 126 attachments on Terrain, 36 of them shots
+VFX STATS 59 FPS, slowest picture 30 ms, 90 attachments on Terrain, 0 of them shots
+After about 60 s I counted by name: no Burst, 36 Shot, about 90 others, nearly all sounds. Shot took about 90 s to reach 0.
+It went up from 36 to 64 meanwhile. The bots kept fighting elsewhere, which may explain it. I did not prove that.
+Other Studio windows were running, so the FPS numbers are only a hint.
+
+STEP 14: warnings
+No error, and no warning from the effect scripts, on client or server.
+15 of the 17 pictures (not Glow and Ring) gave this warning once on the client when first used:
+[MessageWarning] ContentId: rbxassetid://131402405520618 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+They showed afterwards anyway. The very first Cannon still has almost no flames, because the pictures were still loading.
+Server warnings: the same picture warnings, and data stores that a local copy can't reach.
+
+STEP 15
+Pictures load: yes, no missing or white squares, except in the first seconds (see step 14).
+Flames at the barrel: yes for the guns, and the mortar's at the mouth of its raised barrel. The railgun's sits just in front of its rails.
+  The missile gun has no model in this map, only a red block, so I can't judge it.
+Blast in front of a block: the fire is solid. The smoke is not: the outline of the block shows through it (cannon, missile at 0.45 s and later).
+Smoke and dust: launcher, mortar, flak and wreck smoke is dark brown-gray. Thin smoke looks blue-gray in front of the sky. Dust is about the color of the sand.
+Railgun beams: not visible as built. With 20 segments the ends are soft. The dark outer strip still has straight, hard long edges in front of the sky.
+EMP dome: shows against the clear and the cloudy sky at 1 to 3 s. Near its full size it is faint, above all in front of clouds.
+  At the asked 3.7 s my still came too late and shows it already gone (emp-over), so I took one at about 3.4 s.
+
+BOTS
+Only bot-fight-ground, bot-fight-dome-1 and -2 show shots. I moved the bots together by hand. In the dome stills they stood on the arena's dome.
