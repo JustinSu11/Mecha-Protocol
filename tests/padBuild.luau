@@ -99,11 +99,11 @@ local function thing(fields: any?): any
 end
 
 local isOpen: (() -> boolean)? = nil
-local root: any = nil
+local root: any, startsAt: any = nil, nil
 local Pad = {
-	panel = function(frame, open)
+	panel = function(frame, open, _back, first)
 		-- The builder's own panel comes after the one for its question.
-		root, isOpen = frame, open
+		root, isOpen, startsAt = frame, open, first
 	end,
 	tabs = function() end,
 }
@@ -160,7 +160,15 @@ local BuilderUi = luau.load(luau.compile(fs.readFile("src/client/BuilderUi.luau"
 		task = thing(),
 	}, { __index = getfenv() }),
 })()
-local made = BuilderUi.new(thing(), thing())
+local pickedColor = {}
+local made = BuilderUi.new(
+	thing(),
+	thing({
+		paintStart = function()
+			return pickedColor
+		end,
+	})
+)
 assert(root and isOpen, "a controller has no way into the builder's lists")
 
 -- A phone on its side, an upright phone, an upright tablet, a computer and a TV.
@@ -181,6 +189,10 @@ for _, size in screens do
 			`{width} x {height} with {open.drawer or "nothing"} out{if open.isPainting then ", painting" else ""}`
 		if open.drawer then
 			assert(not layout.look and (isOpen :: () -> boolean)(), `a controller can't choose anything on {name}`)
+			if open.isPainting then
+				-- It started on black in Studio on 2026-12-24, with Bone as the picked color.
+				assert(startsAt() == pickedColor, `a controller doesn't start on the picked color on {name}`)
+			end
 		else
 			assert(layout.look and not (isOpen :: () -> boolean)(), `a controller can't build on {name}`)
 		end

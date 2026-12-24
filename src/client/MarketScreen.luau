@@ -120,7 +120,7 @@ function MarketScreen.start()
 		if id then
 			local part = Parts.list[id]
 			local lines = PartInfo.lines(id)
-			local hex = Ui.gradeColor(part.grade):ToHex()
+			local hex = Ui.gradeText(part.grade):ToHex()
 			for at, line in lines do
 				lines[at] = UiText.escape(line)
 			end

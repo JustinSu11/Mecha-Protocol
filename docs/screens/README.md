@@ -40,6 +40,7 @@ Claude's choices, not Justin's:
 - FIRE and the other touch buttons keep their places, where a thumb already knows them.
 - The X has no "[ESC]" beside it, because Esc opens Roblox's own menu.
 - The timers of offers sit on a dark plate, so they can be read on any picture.
+- The lines of who destroyed whom, and those above and below the crosshair, sit on dark plates too. On orange sand the red names couldn't be read.
 
 ## Shop, Robocraft look
 

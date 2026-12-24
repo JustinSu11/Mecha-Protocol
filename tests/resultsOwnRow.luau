@@ -1,6 +1,7 @@
 --!strict
 -- The results table lists every fighter by score, with the player's own row lit. The band is too short for all of
--- them, so someone further down takes the last row, with their place. The real ResultsBand runs against stand-ins.
+-- them, so someone further down takes the last row, with their place. The band is see-through, so the player's own name
+-- tag is off while it shows, or it stands right behind VICTORY! The real ResultsBand runs against stand-ins.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
@@ -47,8 +48,9 @@ local shared = {
 		return name
 	end,
 }
+local player: any = { UserId = 7 }
 local services: { [string]: any } = {
-	Players = { LocalPlayer = { UserId = 7 } },
+	Players = { LocalPlayer = player },
 	ReplicatedStorage = {
 		WaitForChild = function()
 			return shared
@@ -131,4 +133,33 @@ for _, size in { 1, 2, 3 } do
 	check(computer, size, nil, eight .. "Bot8", "")
 end
 
-print("ok: the player's own row is always in the results table")
+-- A pilot with a name tag. The player gets a new body when they wake up, which can be while the results show.
+local function pilot(): (any, any)
+	local tag = {
+		Enabled = true,
+		IsA = function()
+			return true
+		end,
+	}
+	local function holds(name: string, held: any): any
+		return {
+			FindFirstChild = function(_, asked)
+				return if asked == name then held else nil
+			end,
+		}
+	end
+	return holds("Head", holds("PilotTag", tag)), tag
+end
+local first, second
+player.Character, first = pilot()
+band.show(nil, computer, {}, nil, 5)
+assert(first.Enabled, "the player's name is off without results")
+band.show(results, computer, {}, nil, 5)
+assert(not first.Enabled, "the player's name stands behind the results")
+player.Character, second = pilot()
+band.show(results, computer, {}, nil, 4)
+assert(not second.Enabled, "the new body's name stands behind the results")
+band.show(nil, computer, {}, nil, 0)
+assert(second.Enabled, "the player's name stays off after the results")
+
+print("ok: the player's own row is always in the results table, and their name isn't behind the band")

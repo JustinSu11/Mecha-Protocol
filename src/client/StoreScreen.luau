@@ -158,7 +158,7 @@ function StoreScreen.start()
 		local id = picked
 		local part = id and Parts.list[id]
 		if id and part then
-			local hex = Grades.colors[part.grade]
+			local hex = Ui.gradeText(part.grade):ToHex()
 			local lines = PartInfo.lines(id)
 			for at, line in lines do
 				lines[at] = UiText.escape(line)
