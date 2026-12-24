@@ -75,6 +75,8 @@ export type Record = { save: Save, lock: Lock? }
 local VERSION = 19
 -- Roblox only sends a purchase again until it was confirmed, so old ones can go.
 SaveRecord.MOST_RECEIPTS = 100
+-- The most of anything a save can hold. A larger count can't be read back.
+local MOST_COUNT = 999999999
 -- A server that crashed never releases its lock. After this many seconds without a refresh, it no longer counts.
 local LOCK_EXPIRES = 300
 
@@ -111,7 +113,26 @@ local function fresh(): Save
 end
 
 local function isCount(value: number): boolean
-	return value >= 0 and value % 1 == 0 and value < 1e9
+	return value >= 0 and value % 1 == 0 and value <= MOST_COUNT
+end
+
+-- Brings every count that grows back to what a save can hold. Call it before a save is stored: one count too large
+-- and the player could never join again.
+function SaveRecord.clamp(save: Save)
+	local function cap(count: number): number
+		return math.min(count, MOST_COUNT)
+	end
+	save.scrap, save.xp, save.level = cap(save.scrap), cap(save.xp), cap(save.level)
+	save.deaths, save.kingpinDry = cap(save.deaths), cap(save.kingpinDry)
+	save.season.xp, save.season.skips = cap(save.season.xp), cap(save.season.skips)
+	save.season.passes = cap(save.season.passes)
+	for _, counts in
+		{ save.owned, save.crates, save.extras, save.feats, save.achieved, save.daily.progress, save.market.bought }
+	do
+		for id, count in counts do
+			counts[id] = cap(count)
+		end
+	end
 end
 
 -- Reads a list of how many of each thing a player has.
