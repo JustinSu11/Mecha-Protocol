@@ -2,13 +2,11 @@
 -- How many bots join a match, and what they are called. No Roblox objects, so Lune can test it.
 local BotPlan = {}
 
--- The largest share of a Rookie match's squads that can be bots, while the lowest level among its players is under `below`.
--- Starting values from docs/DESIGN.md. From the last level on, bots only fill up a match that is too small to start.
-local SHARES = {
-	{ below = 5, share = 3 / 4 },
-	{ below = 10, share = 1 / 2 },
-	{ below = 15, share = 1 / 4 },
-}
+-- The fewest mechs in a match, players and bots together. Justin decided on 2026-12-24 to do what Fortnite does with bots;
+-- the number is Claude's starting value.
+BotPlan.FILL = 16
+-- The most seconds between two squads of bots that show up in src/server/BotSquads.luau.
+local SLOWEST_GAP = 4
 local EASY_MATCHES = 3
 -- Roblox doesn't allow spaces in usernames, so these can never be a real account's.
 local FIRST = {
@@ -48,25 +46,38 @@ local LAST = {
 	"Moose",
 }
 
--- How many bot squads join `ready` human ones. A match always gets the `needed` squads, so nobody waits for players who
--- aren't there. Rookies get more: `rookieLevel` is the lowest level among them, or nothing outside of that bracket.
--- `everyone` is how many human squads are on the server, so there is always an airlock left for each of them.
-function BotPlan.count(ready: number, everyone: number, rookieLevel: number?, airlocks: number, needed: number): number
-	if ready <= 0 then
+-- How many bot squads join the `squads` of players, who go up in `mechs` mechs. They fill the match up to FILL mechs, in
+-- whole squads of `size`. `everyone` is how many human squads are on the server, so there is always a place left for each of
+-- them. Only the `needed` squads of a match come before that, or a lone player on a full server would never get one.
+function BotPlan.count(
+	mechs: number,
+	squads: number,
+	size: number,
+	everyone: number,
+	places: number,
+	needed: number
+): number
+	if squads <= 0 then
 		return 0
 	end
-	local wanted = math.max(needed - ready, 0)
-	for _, step in SHARES do
-		if rookieLevel and rookieLevel < step.below then
-			wanted = math.max(wanted, math.floor(ready * step.share / (1 - step.share) + 1e-6))
-			break
-		end
-	end
-	return math.clamp(airlocks - math.max(everyone, ready), 0, wanted)
+	local wanted = math.ceil(math.max(BotPlan.FILL - mechs, 0) / size)
+	local fill = math.clamp(places - math.max(everyone, squads), 0, wanted)
+	return math.max(fill, math.min(needed - squads, places - squads))
+end
+
+-- How many squads of bots are surely built after `seconds` of building `wanted` of them, on top of `stock`.
+function BotPlan.stock(stock: number, seconds: number, wanted: number): number
+	return math.min(wanted, stock + seconds / SLOWEST_GAP)
+end
+
+-- How many of the `bots` squads go up. Only those that are built already, because building the rest at once stops the server
+-- for a moment. The match still gets the `short` squads that it can't start without.
+function BotPlan.boarding(bots: number, stock: number, short: number): number
+	return math.min(bots, math.max(math.floor(stock), short))
 end
 
 -- Whether a match gets easy bots: while anyone in it has fought fewer than three matches, so the newest player decides,
--- as with the share of bots. `fought` is how many matches each player in it has dealt damage in.
+-- for everyone in it. `fought` is how many matches each player in it has dealt damage in.
 function BotPlan.isEasy(fought: { number }): boolean
 	for _, matches in fought do
 		if matches < EASY_MATCHES then
@@ -74,12 +85,6 @@ function BotPlan.isEasy(fought: { number }): boolean
 		end
 	end
 	return false
-end
-
--- The number of ready squads on the HUD: the players' and the bots that would come along, not the spare ones. While no
--- player is ready it shows the bots that have `arrived`, but never enough for a match, because bots alone can't start one.
-function BotPlan.shown(ready: number, bots: number, arrived: number, needed: number): number
-	return if ready == 0 then math.min(arrived, needed - 1) else ready + bots
 end
 
 -- How far in front of an airlock's platform a bot has room to turn, in studs. The door stands right behind the platform.

@@ -193,7 +193,7 @@ local function play(count: number, leaving: number, bots: number, needed: number
 			return 0
 		end,
 	}
-	for _, name in { "BotPlan", "ReadyCheck", "Standings", "MatchClock", "Fights", "MatchPay" } do
+	for _, name in { "BotPlan", "ReadyCheck", "Standings", "MatchClock", "Fights", "MatchPay", "Queue" } do
 		modules[name] = load(name)
 	end
 	local Match = load("Match")
