@@ -1,0 +1,147 @@
+JOB8, new-arena-test-8.rbxl from tmp/new-arena b91ea92a and code cfe5c74a. Stopped by request at 13:15 UTC, before RESULT.
+Edit: 12505 squares in 153.0 s | compare 5000 places: -0.06 on average, half within 0.00, 95 of 100 within 0.23, worst 119.53
+Whole file 80.6 MB, only the ground 21.6 MB. Studio opens the file in about 25 s.
+Wrecks: 134 meshes, 546936 triangles, made in 7.9 s, placed in 0.4 s (12 modules, 134 landmarks). In the arena 521 meshes, 1142 solid shapes. Studio memory 7757 -> 7990 MB.
+
+ARENATEST the ground stands under 32 of 32 lift places 0.1 s after the server started
+ARENATEST starts
+ARENATEST far out: small mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 566 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+ARENATEST far out: giant mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 93 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+ARENATEST far out: small mech at x = 16200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 566 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+ARENATEST far out: giant mech at x = 16200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 93 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+ARENATEST 13 small mechs start, speed 103, size 80 x 110 x 58
+ARENATEST LOST small tour 2 at step 2 of 46, last seen at 0, -1000000, 0 ground -146 / 
+ARENATEST small: 12 of 13 still drive after 1 s
+ARENATEST small: 10 of 13 still drive after 21 s
+ARENATEST small: 9 of 13 still drive after 41 s
+ARENATEST small: 8 of 13 still drive after 62 s
+ARENATEST small: 8 of 13 still drive after 82 s
+ARENATEST small: 8 of 13 still drive after 103 s
+ARENATEST PASS small tour 1: 12658 studs in 112 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 1: 4691 studs in 44 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 2: 12559 studs in 115 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST FAIL small tour 2: not there, at step 2 of 46, stuck 1, fell 0, leans 0 at most, middle at least -999854 over the ground
+ARENATEST PASS small tour 3: 11318 studs in 104 s, stuck 0, fell 0, leans 1 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 4: 12517 studs in 116 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 4: 2076 studs in 21 s, stuck 0, fell 0, leans 1 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 5: 12607 studs in 118 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 5: 1323 studs in 13 s, stuck 0, fell 0, leans 1 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 6: 11503 studs in 107 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 7: 11234 studs in 107 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 8: 12593 studs in 116 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST PASS small tour 8: 2993 studs in 29 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST 15 giant mechs start, speed 16, size 304 x 330 x 80
+ARENATEST giant: 15 of 15 still drive after 1 s
+ARENATEST giant: 14 of 15 still drive after 21 s
+ARENATEST giant: 14 of 15 still drive after 41 s
+ARENATEST giant: 14 of 15 still drive after 62 s
+ARENATEST giant: 14 of 15 still drive after 82 s
+ARENATEST giant: 14 of 15 still drive after 102 s
+ARENATEST giant: 14 of 15 still drive after 123 s
+ARENATEST STUCK giant tour 13 at 2554, 424, -533, step 18 of 18, leans 0, touches: Testgiant
+ARENATEST giant: 12 of 15 still drive after 143 s
+ARENATEST STUCK giant tour 10 at -652, 116, 5270, step 25 of 99, leans 0, touches: Testgiant
+ARENATEST STUCK giant tour 11 at -714, 116, 5181, step 23 of 75, leans 0, touches: only ground
+ARENATEST giant: 12 of 15 still drive after 164 s
+ARENATEST STUCK giant tour 10 at 673, 35, -109, step 23 of 28, leans 1, touches: FallenGiant
+ARENATEST giant: 12 of 15 still drive after 184 s
+ARENATEST giant: 11 of 15 still drive after 204 s
+ARENATEST giant: 11 of 15 still drive after 225 s
+ARENATEST giant: 11 of 15 still drive after 245 s
+ARENATEST STUCK giant tour 14 at 5644, 132, -141, step 35 of 96, leans 0, touches: Testgiant
+ARENATEST STUCK giant tour 13 at 5623, 181, 141, step 32 of 95, leans 0, touches: only ground
+ARENATEST giant: 11 of 15 still drive after 266 s
+ARENATEST giant: 11 of 15 still drive after 286 s
+ARENATEST giant: 11 of 15 still drive after 306 s
+ARENATEST giant: 11 of 15 still drive after 327 s
+ARENATEST giant: 11 of 15 still drive after 347 s
+ARENATEST giant: 11 of 15 still drive after 367 s
+ARENATEST giant: 11 of 15 still drive after 388 s
+ARENATEST giant: 11 of 15 still drive after 408 s
+ARENATEST STUCK giant tour 10 at -1895, 108, 3298, step 56 of 97, leans 0, touches: Testgiant
+ARENATEST STUCK giant tour 10 at -1946, 108, 3379, step 66 of 99, leans 0, touches: only ground
+ARENATEST giant: 11 of 15 still drive after 428 s
+ARENATEST giant: 11 of 15 still drive after 448 s
+ARENATEST STUCK giant tour 9 at 675, 34, -110, step 59 of 64, leans 1, touches: FallenGiant
+ARENATEST giant: 11 of 15 still drive after 469 s
+ARENATEST giant: 10 of 15 still drive after 489 s
+ARENATEST giant: 9 of 15 still drive after 510 s
+ARENATEST giant: 9 of 15 still drive after 530 s
+ARENATEST giant: 9 of 15 still drive after 551 s
+ARENATEST giant: 9 of 15 still drive after 571 s
+ARENATEST giant: 9 of 15 still drive after 591 s
+ARENATEST STUCK giant tour 12 at 3624, 90, 1407, step 79 of 93, leans 0, touches: Testgiant
+ARENATEST STUCK giant tour 13 at 3658, 90, 1323, step 83 of 95, leans 0, touches: only ground
+ARENATEST giant: 9 of 15 still drive after 612 s
+ARENATEST giant: 9 of 15 still drive after 632 s
+ARENATEST giant: 9 of 15 still drive after 652 s
+ARENATEST giant: 6 of 15 still drive after 673 s
+ARENATEST giant: 5 of 15 still drive after 693 s
+ARENATEST STUCK giant tour 14 at 2475, 424, -585, step 96 of 96, leans 2, touches: Testgiant
+ARENATEST giant: 2 of 15 still drive after 714 s
+ARENATEST giant: 1 of 15 still drive after 734 s
+ARENATEST PASS giant tour 9: 12500 studs in 695 s, stuck 0, fell 0, leans 10 at most, middle at least 51 over the ground
+ARENATEST FAIL giant tour 9: 8194 studs in 479 s, stuck 1, fell 0, leans 8 at most, middle at least 51 over the ground
+ARENATEST FAIL giant tour 10: 12603 studs in 726 s, stuck 1, fell 0, leans 0 at most, middle at least 50 over the ground
+ARENATEST FAIL giant tour 10: 12569 studs in 656 s, stuck 2, fell 0, leans 1 at most, middle at least 50 over the ground
+ARENATEST FAIL giant tour 10: 3478 studs in 189 s, stuck 1, fell 0, leans 8 at most, middle at least 51 over the ground
+ARENATEST FAIL giant tour 11: 9270 studs in 494 s, stuck 1, fell 0, leans 1 at most, middle at least 50 over the ground
+ARENATEST FAIL giant tour 12: 12508 studs in 699 s, stuck 1, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST PASS giant tour 12: 2038 studs in 128 s, stuck 0, fell 0, leans 12 at most, middle at least 54 over the ground
+ARENATEST FAIL giant tour 13: 12648 studs in 675 s, stuck 2, fell 0, leans 7 at most, middle at least 50 over the ground
+ARENATEST FAIL giant tour 13: 2363 studs in 139 s, stuck 1, fell 0, leans 1 at most, middle at least 51 over the ground
+ARENATEST FAIL giant tour 14: 12582 studs in 707 s, stuck 2, fell 0, leans 3 at most, middle at least 51 over the ground
+ARENATEST PASS giant tour 14: 85 studs in 2 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+ARENATEST PASS giant tour 15: 11194 studs in 672 s, stuck 0, fell 0, leans 1 at most, middle at least 51 over the ground
+ARENATEST PASS giant tour 16: 12502 studs in 743 s, stuck 0, fell 0, leans 1 at most, middle at least 51 over the ground
+ARENATEST PASS giant tour 16: 10776 studs in 664 s, stuck 0, fell 0, leans 14 at most, middle at least 49 over the ground
+ARENATEST fight 10 s: 32 bots, nearest rival 634 studs off on average, 0 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST fight 20 s: 31 bots, nearest rival 601 studs off on average, 3 wrecked, 0 moved under 40 studs in 10 s, 2 lie, 0 under the ground
+ARENATEST fight 30 s: 32 bots, nearest rival 480 studs off on average, 4 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 1 under the ground
+ARENATEST fight 40 s: 31 bots, nearest rival 603 studs off on average, 7 wrecked, 2 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST   still: Bot8 at 1648, 2370, nearest rival 561, touches only ground
+ARENATEST   still: Bot25 at 1756, 1041, nearest rival 474, touches only ground
+ARENATEST fight 50 s: 32 bots, nearest rival 594 studs off on average, 11 wrecked, 2 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST   still: Bot8 at 1648, 2370, nearest rival 995, touches only ground
+ARENATEST   still: Bot23 at -602, 1978, nearest rival 553, touches FallenGiant
+ARENATEST fight 60 s: 32 bots, nearest rival 487 studs off on average, 11 wrecked, 1 moved under 40 studs in 10 s, 1 lie, 0 under the ground
+ARENATEST   still: Bot8 at 1648, 2370, nearest rival 934, touches only ground
+ARENATEST fight 70 s: 31 bots, nearest rival 530 studs off on average, 13 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST   still: Bot8 at 1648, 2370, nearest rival 1359, touches only ground
+ARENATEST fight 80 s: 32 bots, nearest rival 593 studs off on average, 16 wrecked, 2 moved under 40 studs in 10 s, 2 lie, 0 under the ground
+ARENATEST   still: Bot8 at 1648, 2370, nearest rival 1065, touches only ground
+ARENATEST   still: Bot31 at -670, 2178, nearest rival 229, touches only ground
+ARENATEST fight 90 s: 32 bots, nearest rival 486 studs off on average, 18 wrecked, 5 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST   still: Bot8 at 1648, 2370, nearest rival 1036, touches only ground
+ARENATEST   still: Bot14 at -675, 5534, nearest rival 919, touches only ground
+ARENATEST   still: Bot31 at -670, 2178, nearest rival 874, touches only ground
+ARENATEST   still: Bot24 at -1255, 6247, nearest rival 856, touches only ground
+ARENATEST   still: Bot29 at -203, 1495, nearest rival 874, touches only ground
+ARENATEST fight 100 s: 31 bots, nearest rival 575 studs off on average, 22 wrecked, 7 moved under 40 studs in 10 s, 1 lie, 1 under the ground
+ARENATEST   still: Bot4 at -506, 6771, nearest rival 888, touches only ground
+ARENATEST   still: Bot8 at 1648, 2370, nearest rival 647, touches only ground
+ARENATEST   still: Bot14 at -678, 5572, nearest rival 859, touches only ground
+ARENATEST   still: Bot18 at -129, -5788, nearest rival 581, touches only ground
+ARENATEST   still: Bot24 at -1218, 6239, nearest rival 859, touches only ground
+ARENATEST   still: Bot29 at -203, 1495, nearest rival 1650, touches only ground
+ARENATEST   still: Bot22 at -2871, 1306, nearest rival 124, touches only ground
+ARENATEST fight 110 s: 31 bots, nearest rival 552 studs off on average, 27 wrecked, 5 moved under 40 studs in 10 s, 0 lie, 1 under the ground
+ARENATEST   still: Bot8 at 1648, 2370, nearest rival 936, touches only ground
+ARENATEST   still: Bot14 at -651, 5575, nearest rival 891, touches only ground
+ARENATEST   still: Bot20 at -1796, 3510, nearest rival 361, touches only ground
+ARENATEST   still: Bot24 at -1214, 6265, nearest rival 891, touches only ground
+ARENATEST   still: Bot29 at -203, 1495, nearest rival 895, touches only ground
+ARENATEST fight 120 s: 32 bots, nearest rival 523 studs off on average, 27 wrecked, 6 moved under 40 studs in 10 s, 1 lie, 2 under the ground
+ARENATEST   still: Bot8 at 1648, 2370, nearest rival 929, touches only ground
+ARENATEST   still: Bot14 at -634, 5590, nearest rival 892, touches only ground
+ARENATEST   still: Bot20 at -1796, 3510, nearest rival 98, touches Bot31
+ARENATEST   still: Bot24 at -1200, 6279, nearest rival 892, touches only ground
+ARENATEST   still: Bot29 at -203, 1495, nearest rival 653, touches only ground
+ARENATEST   still: Bot22 at -2864, 1310, nearest rival 611, touches only ground
+ARENATEST fight 130 s: 30 bots, nearest rival 667 studs off on average, 33 wrecked, 3 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST   still: Bot8 at 1648, 2370, nearest rival 916, touches only ground
+ARENATEST   still: Bot21 at -2367, -2907, nearest rival 254, touches only ground
+ARENATEST   still: Bot29 at -203, 1495, nearest rival 926, touches only ground
+ARENATEST fight 140 s: 31 bots, nearest rival 630 studs off on average, 36 wrecked, 2 moved under 40 studs in 10 s, 0 lie, 2 under the ground
+ARENATEST   still: Bot8 at 1648, 2370, nearest rival 912, touches only ground
+ARENATEST   still: Bot29 at -203, 1495, nearest rival 893, touches only ground
