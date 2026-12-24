@@ -184,7 +184,8 @@ local function makeBay(parent: Instance)
 	end
 end
 
-function BuilderStage.new(camera: Camera): Stage
+-- The camera starts behind the mech, on its right side or with `fromLeft` on its left.
+function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 	local root = Instance.new("Model")
 	root.Name = "BuilderStage"
 	-- Only the placed parts and the snap marks can be pointed at.
@@ -223,7 +224,7 @@ function BuilderStage.new(camera: Camera): Stage
 	local shownGhosts: { Shown } = {}
 	local glows: { Highlight } = {}
 
-	local yaw, pitch, distance = math.rad(35), math.rad(-15), 220
+	local yaw, pitch, distance = math.rad(if fromLeft then -55 else 35), math.rad(-15), 220
 	local focus = Vector3.zero
 	local room: BuilderLayout.Rect = { x = 0, y = 0, w = camera.ViewportSize.X, h = camera.ViewportSize.Y }
 	-- Until the player moves the camera, it steps back when the mech outgrows the view. `framed` is the size it fits.
