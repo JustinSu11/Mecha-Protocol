@@ -22,6 +22,8 @@ local BOARD_SIZE = 50
 -- Clan records and the board are read again after this many seconds, to stay inside the data store limits.
 local KEEP_FOR = 300
 local KEEP_SPENT = 20
+-- Starting a clan takes seconds. A tag that nobody's clan has after this many seconds was left by a failed start.
+local UNFINISHED_AFTER = 600
 
 local stores: { clans: DataStore, tags: DataStore, pilots: DataStore }? = nil
 local cache: { [string]: { time: number, clan: Clans.Clan? } } = {}
@@ -192,6 +194,20 @@ function ClanHall.credit(user: number, purchase: string): (boolean, boolean)
 	return true, isNew
 end
 
+-- Whether a tag is held by a clan nobody is in: the clan is gone, or its only pilot's record doesn't point at it, because
+-- starting it failed and it couldn't be removed. `age` is how many seconds the tag has been taken.
+local function isAbandoned(id: string, age: number): boolean
+	if age < UNFINISHED_AFTER then
+		return false
+	end
+	local clan = readClan(id, true)
+	local leader = if clan then Clans.leader(clan) else nil
+	if clan and Clans.size(clan) > (if leader then 1 else 0) then
+		return false
+	end
+	return not leader or readRecord(reach().pilots:GetAsync(keyOf(leader))).clan ~= id
+end
+
 -- Starts a clan with a paid purchase. Returns a problem to show, or nothing if it worked.
 function ClanHall.found(player: Player, rawName: string, rawTag: string): string?
 	local name, tag = Clans.cleanName(rawName), Clans.cleanTag(rawTag)
@@ -206,14 +222,18 @@ function ClanHall.found(player: Player, rawName: string, rawTag: string): string
 	elseif not filtered(tag, player.UserId) then
 		return "That tag can't be used"
 	end
-	-- Before the purchase, so nobody pays for a tag they can't have.
-	if reach().tags:GetAsync(tag) ~= nil then
-		return "That tag is taken"
-	end
 	-- Read here, because nothing inside UpdateAsync may wait for another store.
 	local current, before = clanOf(player.UserId)
 	if current then
+		-- They didn't know, so show it. It may be one that was stored although starting it looked failed.
+		wear(player, current)
+		player:SetAttribute("ClanCredits", #before.credits)
 		return "Leave your clan first"
+	end
+	-- Before the purchase, so nobody pays for a tag they can't have.
+	local owner, info = reach().tags:GetAsync(tag)
+	if owner ~= nil and not isAbandoned(owner, os.time() - info.UpdatedTime / 1000) then
+		return "That tag is taken"
 	elseif #before.credits == 0 then
 		return "NeedsPurchase"
 	end
@@ -222,7 +242,7 @@ function ClanHall.found(player: Player, rawName: string, rawTag: string): string
 	local claimed = false
 	s.tags:UpdateAsync(tag, function(old: unknown)
 		claimed = false
-		if old ~= nil then
+		if old ~= owner then
 			return nil
 		end
 		claimed = true
@@ -231,11 +251,16 @@ function ClanHall.found(player: Player, rawName: string, rawTag: string): string
 	if not claimed then
 		return "That tag is taken"
 	end
+	if owner then
+		pcall(s.clans.RemoveAsync, s.clans, owner)
+	end
 	local clan = Clans.new(id, name, tag, player.UserId, os.time())
 	local problem: string? = nil
 	local left = 0
+	local recording = false
 	local ok, failure = pcall(function()
 		s.clans:SetAsync(id, clan)
+		recording = true
 		updateRecord(player.UserId, function(record)
 			problem = nil
 			if record.clan ~= before.clan then
@@ -254,6 +279,21 @@ function ClanHall.found(player: Player, rawName: string, rawTag: string): string
 			return record
 		end)
 	end)
+	if not ok and recording then
+		-- Roblox can store a write and still report that it failed, so look before anything is undone. Looked at with an
+		-- update that changes nothing, because GetAsync may answer with what was there before.
+		local landed = false
+		local read = pcall(updateRecord, player.UserId, function(record: Record): Record?
+			landed, left = record.clan == id, #record.credits
+			return nil
+		end)
+		if not read then
+			-- Nobody can tell, so nothing is undone: if the purchase was used the clan is theirs, and if not they still
+			-- have the purchase.
+			error(failure, 0)
+		end
+		ok = landed
+	end
 	if not ok or problem then
 		-- Give the tag back, so it isn't held by a clan nobody is in.
 		pcall(s.clans.RemoveAsync, s.clans, id)
