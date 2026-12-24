@@ -162,17 +162,18 @@ local function shroud(): ShowpieceKit.Scene
 			to = to,
 			out = out,
 			into = into,
-			wide = { 5.5, 2 },
+			wide = { 4, 2 },
 			clear = { 0, 0.5 },
 			dots = 1,
 			runs = 0,
 			soft = true,
+			flat = true,
 			bright = 1,
 			shines = 0,
 			on = "Trail",
 			light = true,
 		})
-		-- One soft band is only gray by day. A narrow one in its middle makes it black.
+		-- One soft band is only gray by day. A narrow one in its middle makes it black, and still shows from the side.
 		table.insert(bands, {
 			name = "Ribbon",
 			color = "dark",
@@ -180,7 +181,7 @@ local function shroud(): ShowpieceKit.Scene
 			to = to,
 			out = out,
 			into = into,
-			wide = { 2.8, 1 },
+			wide = { 1.4, 0.7 },
 			clear = { 0, 0.4 },
 			dots = 1,
 			runs = 0,
@@ -196,8 +197,8 @@ local function shroud(): ShowpieceKit.Scene
 			to = to,
 			out = out,
 			into = into,
-			wide = { 1.5, 0.7 },
-			clear = { 0.1, 0.7 },
+			wide = { 1.1, 0.6 },
+			clear = { 0.25, 0.75 },
 			dots = 1,
 			runs = 0,
 			soft = true,
@@ -208,8 +209,16 @@ local function shroud(): ShowpieceKit.Scene
 		})
 	end
 	-- The smoke closes to one black band round the hem, green in its middle. It takes two layers everywhere to be black by day,
-	-- and one of each pair covers where the other one fades.
-	local function band(color: string, wide: number, streaks: number, clear: number, phase: number): ShowpieceKit.Ring
+	-- and one of each pair covers where the other one fades. The wide pair lies flat, so it stays a slim band in front of the
+	-- base. Seen from its edge it is gone, and there the narrow pair that faces the camera is left.
+	local function band(
+		color: string,
+		wide: number,
+		streaks: number,
+		clear: number,
+		phase: number,
+		flat: boolean
+	): ShowpieceKit.Ring
 		return {
 			at = { 0, -3.8, 0 },
 			lean = { 0.06, 0.1 },
@@ -220,17 +229,18 @@ local function shroud(): ShowpieceKit.Scene
 			turns = -0.04,
 			bright = 1,
 			clear = clear,
+			flat = flat,
 			soft = true,
 			phase = phase,
 			light = true,
 		}
 	end
 	made.rings = {
-		band("dark", 2.2, 6, 0, 0),
-		band("dark", 2.2, 6, 0, 0.5),
-		band("dark", 3, 4, 0, 0.25),
-		band("dark", 3, 4, 0, 0.75),
-		band("core", 0.9, 3, 0.4, 0),
+		band("dark", 3.4, 6, 0, 0, true),
+		band("dark", 3.4, 6, 0, 0.5, true),
+		band("dark", 1.3, 4, 0, 0.25, false),
+		band("dark", 1.3, 4, 0, 0.75, false),
+		band("core", 0.7, 3, 0.5, 0, false),
 	}
 	made.lamps = { { at = { 0, 1.5, 0 }, color = "warm", reach = 12, bright = 1.8, beats = true } }
 	return made
