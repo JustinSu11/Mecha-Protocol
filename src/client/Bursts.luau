@@ -1,7 +1,8 @@
 --!strict
--- Plays the one-shot effects of `Shared.Vfx` on this player's device: hits, bursts, flashes at the barrel, blinks,
--- EMPs and exploding mechs. Everything is built here from Roblox's own particle pictures, so it needs no uploads.
--- An effect of the art director's in `ReplicatedStorage.GradeEffects` still wins where one exists.
+-- Plays the one-shot effects of `Shared.Vfx` and `Shared.ShotFx` on this player's device: hits, bursts, flashes at the
+-- barrel, blinks, EMPs and exploding mechs. Their pictures are Roblox's own particle pictures and ours from
+-- `Shared.FxImages`. A part's own effect in `ReplicatedStorage.GradeEffects.Parts` still wins where one exists.
+local ContentProvider = game:GetService("ContentProvider")
 local Debris = game:GetService("Debris")
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -10,6 +11,9 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Bubble = require(Shared:WaitForChild("Bubble"))
+local EffectColor = require(Shared:WaitForChild("EffectColor"))
+local FxImages = require(Shared:WaitForChild("FxImages"))
+local ShotFx = require(Shared:WaitForChild("ShotFx"))
 local Vfx = require(Shared:WaitForChild("Vfx"))
 local Round = require(script.Parent:WaitForChild("Round"))
 
@@ -17,11 +21,29 @@ local Bursts = {}
 
 -- Further away than this, nothing shows, and from `LIGHT_FROM` only the light layers. Both in studs.
 local FARTHEST, LIGHT_FROM = 1500, 500
--- How many copies of an effect that plays often show at once. Fast guns would fill the screen otherwise. The rare
--- ones, such as an EMP or an exploding mech, always play.
-local MOST = 12
+-- With this many particles in the air, only the light layers of a new effect show. With `FULL` of them, one that plays
+-- often doesn't show at all. A rare one, such as an EMP or an exploding mech, always does.
+local MANY, FULL = 900, 1500
+-- How many lights shine at once. Each one costs time to draw.
+local MOST_LIGHTS = 6
+-- Emitters are used again for effects of almost the same size. This is how close, as a share of scale 1.
+local SAME_SIZE = 0.05
+-- Seconds in which even a slow device draws what just started.
+local ONE_PICTURE = 0.1
+-- An effect touches the ground when it is this close above it at scale 1, in studs.
+local TOUCHES = 60
+-- How far in front of its place a puff of ours is drawn at least, in studs at scale 1. A blast is a ball, so it is drawn
+-- in front by a bit more than its radius, as this share of its size. Without that, the surface that was hit hides all but
+-- its edges, and shows through the rest.
+local IN_FRONT, BLAST_FRONT = 8, 0.6
+-- Roblox lays the picture of a streak sideways along its flight. This turns the top of ours forward, in degrees.
+local FORWARD = -90
+-- Emitters that nothing used for this long go away, and this is also the time between two looks at them, in seconds.
+local IDLE = 10
 -- Seconds between two looks at how far away a trail of smoke is.
 local SMOKE_EVERY = 0.1
+-- How many puffs of smoke and flames a flying missile leaves, a second.
+local SMOKE_RATE, FLAME_RATE = 40, 30
 -- Roblox lets a light reach this far, in studs.
 local LIGHT_REACH = 60
 local RING_LINE = 10
@@ -29,9 +51,11 @@ local RING_LINE = 10
 local FLOOR_REACH, MOST_DEBRIS = 400, 12
 -- How much of its plane the circle fills.
 local RING_FILLS = 0.9
+-- The same for the picture of the ring of dust, and how see-through it starts.
+local DUST_FILLS, DUST_CLEAR = 0.92, 0.15
 -- The glow around a line: how many times wider and longer it is than the core, and how clear it starts.
 local HALO_WIDE, HALO_STAYS, HALO_CLEAR = 4, 2, 0.35
-local LINEAR = Enum.EasingStyle.Linear
+local LINEAR, LATE = Enum.EasingStyle.Linear, Enum.EasingStyle.Exponential
 local PICTURES: { [string]: string } = {
 	Smoke = "rbxasset://textures/particles/smoke_main.dds",
 	Fire = "rbxasset://textures/particles/fire_main.dds",
@@ -43,7 +67,42 @@ local MATERIALS: { [string]: Enum.Material } = {
 	Smoke = Enum.Material.SmoothPlastic,
 }
 
-local playing: { [string]: number } = {}
+local LAYOUTS: { [number]: Enum.ParticleFlipbookLayout } = {
+	[1] = Enum.ParticleFlipbookLayout.None,
+	[2] = Enum.ParticleFlipbookLayout.Grid2x2,
+	[4] = Enum.ParticleFlipbookLayout.Grid4x4,
+}
+
+-- One layer that is ready to play.
+type Made = {
+	layer: Vfx.Layer,
+	picture: Vfx.Picture?,
+	spot: Attachment,
+	emitter: ParticleEmitter?,
+	lamp: PointLight?,
+}
+-- The emitters and lights of one effect at one size. They can play it again as soon as the last layer has started and
+-- nothing sticks to them any more, because the particles stay where they were in the world.
+type Rig = { Made }
+-- The ones that wait to be used again, and since when. The one that waits longest is first.
+type Waiting = { { rig: Rig, since: number } }
+
+-- By effect and size.
+local free: { [Vfx.Effect]: { [number]: Waiting } } = {}
+-- Whether a look at them is on its way.
+local isCleaning = false
+-- How many particles and lights show right now.
+local particles, lights = 0, 0
+local random = Random.new()
+
+local function puffOf(layer: Vfx.Layer): string
+	return layer.puff or "Smoke"
+end
+
+-- How the puffs of a layer look, unless they have one of Roblox's own pictures.
+local function pictureOf(layer: Vfx.Layer): Vfx.Picture?
+	return Vfx.pictures[puffOf(layer)]
+end
 
 local function colorOf(layer: Vfx.Layer): Color3
 	return Color3.fromRGB(layer.color[1], layer.color[2], layer.color[3])
@@ -66,19 +125,21 @@ local function ball(layer: Vfx.Layer, at: CFrame, scale: number)
 	part.Material = MATERIALS[layer.look or "Neon"]
 	part.Color = colorOf(layer)
 	-- A dull ball is the dark copy behind a see-through one, so it starts mostly clear.
-	part.Transparency = if layer.look == "Smoke" then 0.7 else 0
+	part.Transparency = if layer.look == "Smoke" then 0.6 else 0
 	part.Size = Vector3.one * layer.from * scale
 	part.CFrame = at
 	part.Parent = workspace
 	-- A see-through shell and a dull dark copy grow big enough for their flat faces to show at the edge.
 	if layer.look then
-		Round.keep(part, if layer.look == "Smoke" then "Solid" else "Shell")
+		Round.keep(part, if layer.look == "Smoke" then "Solid" else "Dome")
 	end
 	-- Fast at first, like a blast.
 	TweenService:Create(part, TweenInfo.new(layer.lasts, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 		Size = Vector3.one * layer.to * scale,
 	}):Play()
-	TweenService:Create(part, TweenInfo.new(layer.lasts, LINEAR), { Transparency = 1 }):Play()
+	-- A shell shows how far something reaches, so it and its dark copy only fade once they are almost there.
+	local fade = if layer.look then LATE else LINEAR
+	TweenService:Create(part, TweenInfo.new(layer.lasts, fade, Enum.EasingDirection.In), { Transparency = 1 }):Play()
 	Debris:AddItem(part, layer.lasts)
 end
 
@@ -107,29 +168,44 @@ local function ring(layer: Vfx.Layer, at: CFrame, effectScale: number, dome: num
 	part.Transparency = 1
 	-- Just off the surface, facing away from it.
 	part.CFrame = at + at.LookVector * 0.5
-	part.Size = Vector3.new(layer.from * scale, layer.from * scale, 0.1)
+	-- The plane is wider than the ring.
+	local fills = if layer.soft then DUST_FILLS else RING_FILLS
+	part.Size = Vector3.new(layer.from * scale / fills, layer.from * scale / fills, 0.1)
 	local gui = Instance.new("SurfaceGui")
 	gui.Face = Enum.NormalId.Front
 	gui.CanvasSize = Vector2.new(400, 400)
 	gui.LightInfluence = 0
 	gui.MaxDistance = FARTHEST
 	gui.Parent = part
-	local circle = Instance.new("Frame")
-	circle.AnchorPoint = Vector2.new(0.5, 0.5)
-	circle.Position = UDim2.fromScale(0.5, 0.5)
-	circle.Size = UDim2.fromScale(RING_FILLS, RING_FILLS)
-	circle.BackgroundTransparency = 1
-	circle.Parent = gui
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0.5, 0)
-	corner.Parent = circle
-	local line = Instance.new("UIStroke")
-	line.Color = colorOf(layer)
-	line.Thickness = RING_LINE
-	line.Parent = circle
+	local fade = TweenInfo.new(layer.lasts, LINEAR)
+	if layer.soft then
+		local picture = Instance.new("ImageLabel")
+		picture.Size = UDim2.fromScale(1, 1)
+		picture.BackgroundTransparency = 1
+		picture.Image = FxImages.Ring
+		picture.ImageColor3 = colorOf(layer)
+		picture.ImageTransparency = DUST_CLEAR
+		picture.Parent = gui
+		TweenService:Create(picture, fade, { ImageTransparency = 1 }):Play()
+	else
+		local circle = Instance.new("Frame")
+		circle.AnchorPoint = Vector2.new(0.5, 0.5)
+		circle.Position = UDim2.fromScale(0.5, 0.5)
+		circle.Size = UDim2.fromScale(RING_FILLS, RING_FILLS)
+		circle.BackgroundTransparency = 1
+		circle.Parent = gui
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0.5, 0)
+		corner.Parent = circle
+		local line = Instance.new("UIStroke")
+		line.Color = colorOf(layer)
+		line.Thickness = RING_LINE
+		line.Parent = circle
+		local late = TweenInfo.new(layer.lasts, LATE, Enum.EasingDirection.In)
+		TweenService:Create(line, late, { Transparency = 1 }):Play()
+	end
 	part.Parent = workspace
-	-- The plane is wider than the ring.
-	local width = layer.to * scale / RING_FILLS
+	local width = layer.to * scale / fills
 	if dome then
 		task.spawn(spread, part, at, dome, layer.from * scale / 2, layer.to * scale / 2, layer.lasts)
 	elseif GuiService.ReducedMotionEnabled then
@@ -139,7 +215,6 @@ local function ring(layer: Vfx.Layer, at: CFrame, effectScale: number, dome: num
 			Size = Vector3.new(width, width, 0.1),
 		}):Play()
 	end
-	TweenService:Create(line, TweenInfo.new(layer.lasts, LINEAR), { Transparency = 1 }):Play()
 	Debris:AddItem(part, layer.lasts)
 end
 
@@ -208,54 +283,224 @@ local function point(when: number, value: number): NumberSequenceKeypoint
 	return NumberSequenceKeypoint.new(when, value)
 end
 
-local function puffs(layer: Vfx.Layer, spot: Attachment, scale: number)
-	local emitter = Instance.new("ParticleEmitter")
-	emitter.Enabled = false
-	emitter.Texture = PICTURES[layer.puff or "Smoke"]
-	emitter.Color = ColorSequence.new(colorOf(layer))
+-- Everything about an emitter that has one of Roblox's own pictures and stays the same at every scale.
+local function stock(emitter: ParticleEmitter, layer: Vfx.Layer)
+	emitter.Texture = PICTURES[puffOf(layer)]
 	local glow = layer.glow or 0
 	emitter.LightEmission = glow
 	-- Smoke starts half clear. Anything that glows starts solid, unless the layer says otherwise.
 	local clear = layer.clear or (if glow > 0 then 0 else 0.45)
 	emitter.Transparency = NumberSequence.new({ point(0, clear), point(0.7, math.max(clear, 0.75)), point(1, 1) })
-	emitter.Size = NumberSequence.new(layer.from * scale, layer.to * scale)
-	emitter.Lifetime = NumberRange.new(layer.lasts * 0.6, layer.lasts)
-	local speed = (layer.speed or 0) * scale
-	emitter.Speed = NumberRange.new(speed * 0.4, speed)
-	emitter.SpreadAngle = Vector2.new(layer.spread or 0, layer.spread or 0)
-	emitter.Acceleration = Vector3.new(0, -(layer.fall or 0) * scale, 0)
-	emitter.Drag = layer.drag or 0
-	-- The way the effect points.
-	emitter.EmissionDirection = Enum.NormalId.Front
 	if layer.streak then
 		emitter.Orientation = Enum.ParticleOrientation.VelocityParallel
 	else
 		emitter.Rotation = NumberRange.new(0, 360)
 		emitter.RotSpeed = NumberRange.new(-30, 30)
 	end
-	-- The dark copy is drawn behind the rest, and the core's sparks in front.
-	emitter.ZOffset = if layer.layer == 3 then -2 else if layer.layer == 4 then 1 else 0
-	emitter.Parent = spot
-	emitter:Emit(layer.count or 0)
 end
 
-local function light(layer: Vfx.Layer, spot: Attachment, scale: number)
-	local lamp = Instance.new("PointLight")
-	lamp.Color = colorOf(layer)
-	lamp.Brightness = layer.from
-	lamp.Range = math.min(layer.to * scale, LIGHT_REACH)
-	lamp.Parent = spot
-	TweenService:Create(lamp, TweenInfo.new(layer.lasts, LINEAR), { Brightness = 0 }):Play()
+-- The same for one of ours.
+local function ours(emitter: ParticleEmitter, layer: Vfx.Layer, picture: Vfx.Picture, sheet: number)
+	emitter.Texture = FxImages[picture.sheets[1 + sheet % #picture.sheets]]
+	emitter.FlipbookLayout = LAYOUTS[picture.grid]
+	if picture.still then
+		emitter.FlipbookFramerate = NumberRange.new(0)
+		emitter.FlipbookStartRandom = true
+	elseif picture.grid > 1 then
+		emitter.FlipbookMode = Enum.ParticleFlipbookMode.OneShot
+	end
+	emitter.LightEmission = picture.glow
+	-- What burns shines by itself. Smoke, dust and metal are lit like everything around them.
+	if picture.glow > 0 then
+		emitter.LightInfluence = 0
+		emitter.Brightness = picture.bright
+	else
+		emitter.LightInfluence = 1
+	end
+	local clear = layer.clear or 0
+	emitter.Transparency = NumberSequence.new({ point(0, clear), point(picture.fades, clear), point(1, 1) })
+	if layer.cools then
+		local cold = Color3.fromRGB(layer.cools[1], layer.cools[2], layer.cools[3])
+		emitter.Color = ColorSequence.new(colorOf(layer), cold)
+	end
+	if picture.streak then
+		emitter.Orientation = Enum.ParticleOrientation.VelocityParallel
+	elseif picture.flat then
+		emitter.Orientation = Enum.ParticleOrientation.VelocityPerpendicular
+	end
+	if picture.streak then
+		emitter.Rotation = NumberRange.new(FORWARD)
+	elseif not (picture.level or picture.whole) then
+		emitter.Rotation = NumberRange.new(0, 360)
+	end
+	local spin = picture.spin or 0
+	emitter.RotSpeed = NumberRange.new(-spin, spin)
+	emitter.LockedToPart = layer.sticks == true
+end
+
+-- Puffs of ours grow fast at first, like a blast.
+local function grows(from: number, to: number): NumberSequence
+	local points = {}
+	for _, when in { 0, 0.15, 0.35, 0.6, 1 } do
+		table.insert(points, point(when, from + (to - from) * (1 - (1 - when) ^ 3)))
+	end
+	return NumberSequence.new(points)
+end
+
+-- How far in front of its place an effect is drawn, in studs at scale 1. The flames of a gun stay at its barrel.
+local function radius(effect: Vfx.Effect): number
+	local widest = IN_FRONT
+	for _, layer in effect.layers do
+		if layer.kind == "Puffs" and (layer.layer == 2 or layer.layer == 3) and not layer.sticks then
+			widest = math.max(widest, layer.to * BLAST_FRONT)
+		end
+	end
+	return widest
+end
+
+-- An emitter for the puffs of a layer. `sheet` picks one of the pictures it can have, and `front` is how far in front of
+-- its place it is drawn.
+local function newEmitter(layer: Vfx.Layer, scale: number, sheet: number, front: number): ParticleEmitter
+	local emitter = Instance.new("ParticleEmitter")
+	emitter.Enabled = false
+	emitter.Color = ColorSequence.new(colorOf(layer))
+	-- A single puff lasts exactly as long as its layer.
+	emitter.Lifetime = NumberRange.new(layer.lasts * (if layer.count == 1 then 1 else 0.6), layer.lasts)
+	emitter.SpreadAngle = Vector2.new(layer.spread or 0, layer.spread or 0)
+	emitter.Drag = layer.drag or 0
+	-- The way the effect points.
+	emitter.EmissionDirection = Enum.NormalId.Front
+	local speed = (layer.speed or 0) * scale
+	emitter.Speed = NumberRange.new(speed * 0.4, speed)
+	emitter.Acceleration = Vector3.new(0, -(layer.fall or 0) * scale, 0)
+	local picture = pictureOf(layer)
+	if picture then
+		ours(emitter, layer, picture, sheet)
+		emitter.Size = grows(layer.from * scale, layer.to * scale)
+		-- A dent lies on the surface itself.
+		emitter.ZOffset = if picture.flat then 0.5 else (front + picture.order) * scale
+	else
+		stock(emitter, layer)
+		emitter.Size = NumberSequence.new(layer.from * scale, layer.to * scale)
+		-- The dark copy is drawn behind the rest, and the core's sparks in front.
+		emitter.ZOffset = if layer.layer == 3 then -2 else if layer.layer == 4 then 1 else 0
+	end
+	return emitter
+end
+
+local function newSpot(): Attachment
+	local spot = Instance.new("Attachment")
+	spot.Name = "Burst"
+	spot.Parent = workspace.Terrain
+	return spot
+end
+
+local function newRig(effect: Vfx.Effect, scale: number): Rig
+	local rig: Rig = {}
+	-- The flames and the smoke of one blast are from the same sheet.
+	local sheet, front = random:NextInteger(0, 1), radius(effect)
+	for _, layer in effect.layers do
+		if layer.kind == "Puffs" then
+			local emitter, spot = newEmitter(layer, scale, sheet, front), newSpot()
+			emitter.Parent = spot
+			table.insert(rig, { layer = layer, picture = pictureOf(layer), spot = spot, emitter = emitter })
+		elseif layer.kind == "Light" then
+			local lamp, spot = Instance.new("PointLight"), newSpot()
+			lamp.Enabled = false
+			lamp.Color = colorOf(layer)
+			lamp.Range = math.min(layer.to * scale, LIGHT_REACH)
+			lamp.Parent = spot
+			table.insert(rig, { layer = layer, spot = spot, lamp = lamp })
+		end
+	end
+	return rig
+end
+
+local function removeRig(rig: Rig)
+	for _, made in rig do
+		made.spot:Destroy()
+	end
+end
+
+-- Seconds until the emitters of an effect can play it again.
+local function busyFor(effect: Vfx.Effect): number
+	local seconds = 0
+	for _, layer in effect.layers do
+		local isBound = layer.sticks or layer.kind == "Light"
+		seconds = math.max(seconds, layer.at + (if isBound then layer.lasts else 0))
+	end
+	return seconds + ONE_PICTURE
+end
+
+-- Removes the emitters that nothing used for a while, again and again until none are left. A fight leaves nothing behind.
+local function clean()
+	local now = os.clock()
+	isCleaning = false
+	for _, sizes in free do
+		for _, waiting in sizes do
+			while waiting[1] and now - waiting[1].since >= IDLE do
+				removeRig(waiting[1].rig)
+				table.remove(waiting, 1)
+			end
+			isCleaning = isCleaning or #waiting > 0
+		end
+	end
+	if isCleaning then
+		task.delay(IDLE, clean)
+	end
+end
+
+-- Keeps the emitters for the next time, unless one stuck to a part that is gone, and it with that part.
+local function giveBack(waiting: Waiting, rig: Rig)
+	for _, made in rig do
+		if not made.spot:IsDescendantOf(game) then
+			removeRig(rig)
+			return
+		end
+	end
+	for _, made in rig do
+		made.spot.Parent = workspace.Terrain
+	end
+	table.insert(waiting, { rig = rig, since = os.clock() })
+	if not isCleaning then
+		isCleaning = true
+		task.delay(IDLE, clean)
+	end
+end
+
+local function shine(made: Made, lamp: PointLight)
+	if lights >= MOST_LIGHTS then
+		return
+	end
+	lights += 1
+	lamp.Brightness = made.layer.from
+	lamp.Enabled = true
+	TweenService:Create(lamp, TweenInfo.new(made.layer.lasts, LINEAR), { Brightness = 0 }):Play()
+	task.delay(made.layer.lasts, function()
+		lights -= 1
+		lamp.Enabled = false
+	end)
+end
+
+-- Loads the pictures, so that the first shot already has its flames. It waits until they are there.
+function Bursts.preload()
+	local pictures = {}
+	for _, id in FxImages do
+		local picture = Instance.new("Decal")
+		picture.Texture = id
+		table.insert(pictures, picture)
+	end
+	ContentProvider:PreloadAsync(pictures)
 end
 
 -- A place on a surface, looking away from it.
-local function onSurface(position: Vector3, normal: Vector3): CFrame
+function Bursts.facing(position: Vector3, normal: Vector3): CFrame
 	local up = if math.abs(normal.Y) > 0.99 then Vector3.xAxis else Vector3.yAxis
 	return CFrame.lookAlong(position, normal, up)
 end
 
 -- Whether a place is close enough to show an effect, and whether only its light layers show there.
-local function seenFrom(position: Vector3): (boolean, boolean)
+function Bursts.seen(position: Vector3): (boolean, boolean)
 	local camera = workspace.CurrentCamera
 	if not camera then
 		return false, true
@@ -266,60 +511,114 @@ local function seenFrom(position: Vector3): (boolean, boolean)
 end
 
 -- Where the parts of an effect go that aren't at its middle: `to` is where its line ends, and `floor` is the ground
--- that its ring spreads over, looking away from it. `dome` is the radius of the bubble it sits on. With `only`, just that
--- kind of layer shows.
-export type Places = { to: Vector3?, floor: CFrame?, dome: number?, only: Vfx.Kind? }
+-- that its ring spreads over, looking away from it. `on` is the block that was hit or that fired, for the layers that
+-- stick to it. `dome` is the radius of the bubble it sits on. With `only`, just that kind of layer shows.
+export type Places = { to: Vector3?, floor: CFrame?, on: BasePart?, dome: number?, only: Vfx.Kind? }
 
--- Plays an effect that isn't in `Vfx.effects`, such as one in the color of a grade. `at` looks away from the surface it
--- sits on, or the way it flies.
-function Bursts.show(effect: Vfx.Effect, at: CFrame, scale: number, places: Places?)
-	local _, isLight = seenFrom(at.Position)
-	local spot = Instance.new("Attachment")
-	spot.Name = "Burst"
-	spot.CFrame = at
-	spot.Parent = workspace.Terrain
-	for _, layer in effect.layers do
-		if isLight and not layer.light then
-			continue
-		end
-		if places and places.only and places.only ~= layer.kind then
-			continue
-		end
-		task.delay(layer.at, function()
-			if layer.kind == "Ball" then
-				ball(layer, at, scale)
-			elseif layer.kind == "Ring" then
-				ring(layer, (places and places.floor) or at, scale, places and places.dome)
-			elseif layer.kind == "Line" then
-				local to = places and places.to
-				if to then
-					line(layer, at.Position, to, scale)
-				end
-			elseif layer.kind == "Puffs" then
-				puffs(layer, spot, scale)
-			elseif layer.kind == "Light" then
-				light(layer, spot, scale)
-			end
-		end)
-	end
-	task.delay(Vfx.length(effect), function()
-		spot:Destroy()
-	end)
-end
-
--- Plays the effect `name`. Returns whether it played.
-function Bursts.play(name: string, at: CFrame, scale: number, places: Places?): boolean
-	local effect = Vfx.effects[name]
-	local count = playing[name] or 0
-	if not effect or not seenFrom(at.Position) or (effect.often and count >= MOST) then
+-- Plays an effect. `at` looks away from the surface it sits on, or the way it flies. Returns whether it played.
+function Bursts.show(effect: Vfx.Effect, at: CFrame, scale: number, places: Places?): boolean
+	local isSeen, isLight = Bursts.seen(at.Position)
+	if not isSeen or (effect.often and particles >= FULL) then
 		return false
 	end
-	playing[name] = count + 1
-	Bursts.show(effect, at, scale, places)
+	isLight = isLight or particles >= MANY
+	local only = places and places.only
+	local floor = (places and places.floor) or at
+	local touches = (floor.Position - at.Position).Magnitude <= TOUCHES * scale
+	local block = places and places.on
+	local function shows(layer: Vfx.Layer): boolean
+		if (layer.ground and not touches) or (layer.puff == "Molten" and not block) then
+			-- There is no ground for its dust, or nothing to leave a dent in.
+			return false
+		end
+		return (layer.light or not isLight) and (not only or only == layer.kind)
+	end
+	local sizes = free[effect] or {}
+	local size = math.round(scale / SAME_SIZE)
+	local waiting = sizes[size] or {}
+	local last = table.remove(waiting)
+	local rig = if last then last.rig else newRig(effect, scale)
+	-- The flames of a blast and its smoke turn the same way.
+	local turn = NumberRange.new(random:NextNumber(-40, 40))
+	local count = 0
+	local function play(layer: Vfx.Layer, run: () -> ())
+		if layer.at > 0 then
+			task.delay(layer.at, run)
+		else
+			run()
+		end
+	end
+	for _, made in rig do
+		local layer, emitter, lamp = made.layer, made.emitter, made.lamp
+		if not shows(layer) then
+			continue
+		end
+		if layer.sticks and block then
+			made.spot.Parent = block
+		end
+		made.spot.WorldCFrame = (if layer.ground then floor else at) * CFrame.new(0, 0, -(layer.ahead or 0) * scale)
+		if emitter then
+			if made.picture and made.picture.whole then
+				emitter.Rotation = turn
+			end
+			count += layer.count or 0
+			play(layer, function()
+				emitter:Emit(layer.count or 0)
+			end)
+		elseif lamp then
+			play(layer, function()
+				shine(made, lamp)
+			end)
+		end
+	end
+	for _, layer in effect.layers do
+		if not shows(layer) then
+			continue
+		elseif layer.kind == "Ball" then
+			play(layer, function()
+				ball(layer, at, scale)
+			end)
+		elseif layer.kind == "Ring" then
+			play(layer, function()
+				ring(layer, floor, scale, places and places.dome)
+			end)
+		elseif layer.kind == "Line" then
+			local to = places and places.to
+			if to then
+				task.delay(layer.at, line, layer, at.Position, to, scale)
+			end
+		end
+	end
+	particles += count
 	task.delay(Vfx.length(effect), function()
-		playing[name] -= 1
+		particles -= count
+		if not effect.kept then
+			removeRig(rig)
+		end
 	end)
+	if effect.kept then
+		free[effect], sizes[size] = sizes, waiting
+		task.delay(busyFor(effect), giveBack, waiting, rig)
+	end
 	return true
+end
+
+-- Plays the effect `name` of `Vfx.effects`.
+function Bursts.play(name: string, at: CFrame, scale: number, places: Places?): boolean
+	return Bursts.show(Vfx.effects[name], at, scale, places)
+end
+
+-- What the shots of a gun look like, in the color that its owner gave them.
+function Bursts.look(gun: BasePart): ShotFx.Look?
+	return ShotFx.of(gun.Name, gun:GetAttribute(EffectColor.ATTRIBUTE))
+end
+
+-- The flash of a gun that fires. `at` is the end of its barrel and looks the way the shot flies.
+function Bursts.flash(gun: BasePart, at: CFrame)
+	local look = Bursts.look(gun)
+	if look and look.muzzle then
+		Bursts.show(look.muzzle, at, look.strength, { on = gun })
+	end
 end
 
 -- The ground under a place, looking away from it, whatever stands or lies there. The arena never moves, so anything
@@ -335,45 +634,40 @@ function Bursts.floor(position: Vector3): CFrame?
 		if not hit then
 			return nil
 		elseif hit.Instance:IsA("Terrain") or hit.Instance.Anchored then
-			return onSurface(hit.Position, hit.Normal)
+			return Bursts.facing(hit.Position, hit.Normal)
 		end
 		table.insert(ignored, hit.Instance)
 	end
 	return nil
 end
 
--- Leaves dark smoke behind a plain shell or missile while it flies, from its back end. Like the full look of every
--- other effect, only up close and not on phones. Call it before the body goes into the world.
-function Bursts.smoke(body: BasePart)
+-- What a plain shell or missile leaves behind while it flies, from its back end: smoke, and with `burns` the flame of
+-- its motor. Like the full look of every other effect, the smoke only shows up close and not on phones. Call it before
+-- the body goes into the world.
+function Bursts.trail(body: BasePart, gun: BasePart, burns: boolean)
+	local look = Bursts.look(gun)
 	local back = Instance.new("Attachment")
-	back.Position = Vector3.new(0, 0, body.Size.Z / 2)
+	-- Its front looks backward.
+	back.CFrame = CFrame.new(0, 0, body.Size.Z / 2) * CFrame.Angles(0, math.pi, 0)
 	back.Parent = body
-	local emitter = Instance.new("ParticleEmitter")
-	emitter.Enabled = false
-	emitter.Texture = PICTURES.Smoke
-	emitter.Color = ColorSequence.new(Color3.fromRGB(70, 60, 52), Color3.fromRGB(28, 25, 23))
-	emitter.Transparency = NumberSequence.new({ point(0, 0.4), point(0.6, 0.75), point(1, 1) })
-	emitter.Size = NumberSequence.new(body.Size.X, body.Size.X * 4)
-	emitter.Lifetime = NumberRange.new(0.8, 1.4)
-	emitter.Rate = 30
-	emitter.Speed = NumberRange.new(2, 6)
-	emitter.SpreadAngle = Vector2.new(180, 180)
-	emitter.Rotation = NumberRange.new(0, 360)
-	emitter.RotSpeed = NumberRange.new(-30, 30)
-	emitter.ZOffset = -2
-	emitter.Parent = back
+	local function stream(layer: Vfx.Layer, rate: number): ParticleEmitter
+		local emitter = newEmitter(layer, 1, 0, IN_FRONT)
+		emitter.Rate = rate
+		emitter.Parent = back
+		return emitter
+	end
+	local thick = body.Size.X
+	local smoke = stream(ShotFx.trail(thick), SMOKE_RATE)
+	if burns and look then
+		stream(ShotFx.motor(thick, look.glow), FLAME_RATE).Enabled = true
+	end
 	task.defer(function()
 		while body:IsDescendantOf(workspace) do
-			local _, isLight = seenFrom(body.Position)
-			emitter.Enabled = not isLight
+			local _, isLight = Bursts.seen(body.Position)
+			smoke.Enabled = not isLight
 			task.wait(SMOKE_EVERY)
 		end
 	end)
-end
-
--- Plays an effect on a surface, pointing away from it.
-function Bursts.on(name: string, position: Vector3, normal: Vector3, scale: number, places: Places?): boolean
-	return Bursts.play(name, onSurface(position, normal), scale, places)
 end
 
 return Bursts
