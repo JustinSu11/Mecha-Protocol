@@ -14,6 +14,8 @@ export type Look = {
 	-- The color of the glow, and the paler one of whatever is hottest.
 	color: Color,
 	hot: Color,
+	-- The edge of its beam, so that it stands out from a bright sky.
+	dark: Color,
 	-- How many arcs jump between the rails at once, and on phones and further away.
 	arcs: number,
 	arcsLight: number,
@@ -39,7 +41,7 @@ RailFx.RING_GAP, RailFx.THREAD = 9, 60
 
 -- Grades 1 to 6 have no set. Their current is the amber of a hot wire.
 local AMBER = { 255, 184, 74 }
-local WHITE = { 255, 255, 255 }
+local WHITE, BLACK = { 255, 255, 255 }, { 0, 0, 0 }
 
 local function mix(from: Color, to: Color, share: number): Color
 	local mixed = {}
@@ -55,6 +57,7 @@ local function lookOf(grade: number, color: Color): Look
 	return {
 		color = color,
 		hot = hot,
+		dark = mix(color, BLACK, 0.6),
 		arcs = if grade >= 10 then 9 elseif grade >= 7 then 6 elseif grade >= 4 then 4 else 2,
 		arcsLight = if grade >= 7 then 2 else 1,
 		wide = 3.5 + grade * 0.3,

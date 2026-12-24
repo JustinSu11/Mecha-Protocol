@@ -118,19 +118,21 @@ Vfx.pictures = {
 	Star = { sheets = { "Star" }, grid = 2, glow = 0.4, bright = 9, fades = 0.6, order = 2 },
 	-- The first moment of a hit, and the flat streak of light through it.
 	Heart = { sheets = { "Heart" }, grid = 1, glow = 0.4, bright = 10, fades = 0.5, order = 3 },
-	Flare = { sheets = { "Flare" }, grid = 1, glow = 1, bright = 5, level = true, fades = 0.3, order = 3 },
-	Glow = { sheets = { "Glow" }, grid = 1, glow = 1, bright = 1.2, fades = 0.2, order = -1 },
-	Needle = { sheets = { "Needle" }, grid = 1, glow = 0.6, bright = 7, streak = true, fades = 0.5, order = 1 },
-	Ember = { sheets = { "Ember" }, grid = 1, glow = 0.6, bright = 7, fades = 0.6, order = 2 },
+	Flare = { sheets = { "Flare" }, grid = 1, glow = 0.4, bright = 5, level = true, fades = 0.3, order = 3 },
+	Glow = { sheets = { "Glow" }, grid = 1, glow = 0.35, bright = 1.2, fades = 0.2, order = -1 },
+	Needle = { sheets = { "Needle" }, grid = 1, glow = 0.3, bright = 7, streak = true, fades = 0.5, order = 1 },
+	Ember = { sheets = { "Ember" }, grid = 1, glow = 0.3, bright = 7, fades = 0.6, order = 2 },
 	Shard = { sheets = { "Shard" }, grid = 4, still = true, glow = 0, bright = 1, spin = 500, fades = 0.8, order = 2 },
 	Molten = { sheets = { "Molten" }, grid = 1, glow = 0.3, bright = 7, flat = true, fades = 0.4, order = -5 },
-	Arc = { sheets = { "Arc" }, grid = 4, still = true, glow = 0.7, bright = 6, spin = 90, fades = 0.4, order = 2 },
+	Arc = { sheets = { "Arc" }, grid = 4, still = true, glow = 0.3, bright = 6, spin = 90, fades = 0.4, order = 2 },
 } :: { [string]: Picture }
 
 -- Sparks, soot, dust and old smoke. Abilities are a violet arc, which no outline, mark or weapon uses. Repairs are the
 -- green of the repair beam.
 local SPARK, SOOT, DUST, SMOKE = { 255, 200, 110 }, { 28, 25, 23 }, { 125, 105, 85 }, { 70, 60, 52 }
 local ARC, VIOLET = { 235, 215, 255 }, { 185, 95, 255 }
+-- For what has to stand out from a bright sky.
+local DEEP = { 145, 45, 240 }
 -- Paler than the bubble, so that a ripple doesn't look like the blue outline of a friend.
 local SHIELD = { 190, 240, 255 }
 local MEND, MEND_HOT, STEAM = { 116, 214, 124 }, { 225, 255, 225 }, { 150, 185, 150 }
@@ -331,7 +333,7 @@ local effects: { [string]: Effect } = {
 				kind = "Ball",
 				at = 0,
 				lasts = 0.5,
-				color = VIOLET,
+				color = DEEP,
 				from = 20,
 				to = 400,
 				look = "ForceField",
@@ -352,7 +354,7 @@ local effects: { [string]: Effect } = {
 				glow = 1,
 				streak = true,
 			},
-			{ layer = 5, kind = "Ring", at = 0, lasts = 0.5, color = VIOLET, from = 20, to = 400, light = true },
+			{ layer = 5, kind = "Ring", at = 0, lasts = 0.5, color = DEEP, from = 20, to = 400, light = true },
 			{
 				layer = 6,
 				kind = "Puffs",

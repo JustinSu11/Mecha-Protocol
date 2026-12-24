@@ -53,7 +53,7 @@ local RING_FILLS = 0.9
 local DUST_FILLS, DUST_CLEAR = 0.92, 0.15
 -- The glow around a line: how many times wider and longer it is than the core, and how clear it starts.
 local HALO_WIDE, HALO_STAYS, HALO_CLEAR = 4, 2, 0.35
-local LINEAR = Enum.EasingStyle.Linear
+local LINEAR, LATE = Enum.EasingStyle.Linear, Enum.EasingStyle.Quart
 local PICTURES: { [string]: string } = {
 	Smoke = "rbxasset://textures/particles/smoke_main.dds",
 	Fire = "rbxasset://textures/particles/fire_main.dds",
@@ -134,7 +134,9 @@ local function ball(layer: Vfx.Layer, at: CFrame, scale: number)
 	TweenService:Create(part, TweenInfo.new(layer.lasts, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 		Size = Vector3.one * layer.to * scale,
 	}):Play()
-	TweenService:Create(part, TweenInfo.new(layer.lasts, LINEAR), { Transparency = 1 }):Play()
+	-- A shell shows how far something reaches, so it only fades once it is almost there.
+	local fade = if layer.look == "ForceField" then LATE else LINEAR
+	TweenService:Create(part, TweenInfo.new(layer.lasts, fade, Enum.EasingDirection.In), { Transparency = 1 }):Play()
 	Debris:AddItem(part, layer.lasts)
 end
 
@@ -196,7 +198,8 @@ local function ring(layer: Vfx.Layer, at: CFrame, effectScale: number, dome: num
 		line.Color = colorOf(layer)
 		line.Thickness = RING_LINE
 		line.Parent = circle
-		TweenService:Create(line, fade, { Transparency = 1 }):Play()
+		local late = TweenInfo.new(layer.lasts, LATE, Enum.EasingDirection.In)
+		TweenService:Create(line, late, { Transparency = 1 }):Play()
 	end
 	part.Parent = workspace
 	local width = layer.to * scale / fills

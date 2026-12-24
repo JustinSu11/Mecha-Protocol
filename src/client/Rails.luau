@@ -25,6 +25,8 @@ local ARC_WIDE = 0.24
 local ARC_CLEAR = 0.45
 -- The thread around the beam: studs between two of its corners, how far it turns there, and how far out it is.
 local THREAD_STEP, THREAD_TURN, THREAD_OUT = 2, 0.9, 2.2
+-- The dark edge of the beam: how wide it is next to the glow, and how see-through it starts.
+local EDGE_WIDE, EDGE_CLEAR = 1.5, 0.35
 local WHITE = Color3.new(1, 1, 1)
 
 type Arc = { spots: { Attachment } }
@@ -44,7 +46,8 @@ local function strip(from: Attachment, to: Attachment, color: Color3, width: num
 	made.Segments = 1
 	made.Color = ColorSequence.new(color)
 	made.LightInfluence = 0
-	made.LightEmission = if glows then 1 else 0.5
+	-- What adds its light to a bright sky turns white there. The rest keeps its color.
+	made.LightEmission = if glows then 1 else 0
 	made.Transparency = NumberSequence.new(0)
 	made.Parent = from
 	return made
@@ -168,7 +171,7 @@ end
 -- The beam of one shot, from the muzzle to where it ended. The thread around it only shows up close.
 local function beam(look: RailFx.Look, from: Vector3, to: Vector3, isLight: boolean)
 	local spots: { Attachment } = {}
-	local cores: { Beam }, glows: { Beam }, threads: { Beam } = {}, {}, {}
+	local cores: { Beam }, glows: { Beam }, edges: { Beam }, threads: { Beam } = {}, {}, {}, {}
 	local count = Barrel.sections((to - from).Magnitude)
 	local last = spotAt(from)
 	table.insert(spots, last)
@@ -179,6 +182,9 @@ local function beam(look: RailFx.Look, from: Vector3, to: Vector3, isLight: bool
 		local core = strip(last, spot, WHITE, look.wide / 3, true)
 		core.ZOffset = 0.1
 		table.insert(cores, core)
+		local edge = strip(last, spot, rgb(look.dark), look.wide * EDGE_WIDE, false)
+		edge.ZOffset = -0.1
+		table.insert(edges, edge)
 		last = spot
 	end
 	if look.winds and not isLight then
@@ -212,7 +218,12 @@ local function beam(look: RailFx.Look, from: Vector3, to: Vector3, isLight: bool
 		for _, each in glows do
 			local width = look.wide * (1 - 0.6 * glowAge)
 			each.Width0, each.Width1 = width, width
-			each.Transparency = NumberSequence.new(0.25 + 0.75 * glowAge)
+			each.Transparency = NumberSequence.new(glowAge ^ 2)
+		end
+		for _, each in edges do
+			local width = look.wide * EDGE_WIDE * (1 - 0.6 * glowAge)
+			each.Width0, each.Width1 = width, width
+			each.Transparency = NumberSequence.new(EDGE_CLEAR + (1 - EDGE_CLEAR) * glowAge)
 		end
 		for _, each in threads do
 			each.Transparency = NumberSequence.new(glowAge)

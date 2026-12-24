@@ -91,7 +91,8 @@ local function newStrips(): Strips
 		beam.ZOffset = 0.1
 	end
 	local glow = softStrip(spots[2], spots[4])
-	glow.LightEmission = 1
+	-- The glow keeps its color in front of a bright sky, where a shot of pure light would disappear.
+	glow.LightEmission = 0
 	glow.Transparency = NumberSequence.new(GLOW_CLEAR)
 	local smoke = softStrip(spots[1], spots[4])
 	smoke.LightInfluence = 1
