@@ -12,6 +12,7 @@ local MechLayout = require(Shared.MechLayout)
 local MechStats = require(Shared.MechStats)
 local PartBlock = require(Shared.PartBlock)
 local Parts = require(Shared.Parts)
+local WeaponPick = require(Shared.WeaponPick)
 
 local MechAssembly = {}
 
@@ -337,6 +338,12 @@ function MechAssembly.create(build: BuildRules.Build, ground: CFrame): Model
 	local mech = Instance.new("Model")
 	mech.Name = "Mech"
 	mech.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+	local ids: { string } = {}
+	for _, placed in build do
+		table.insert(ids, placed.id)
+	end
+	-- The kinds of gun in the order of their keys, which stays when guns are shot off.
+	mech:SetAttribute("Kinds", table.concat(WeaponPick.kinds(ids), " "))
 
 	-- All the weight sits in one hidden part, so a lopsided mech still drives straight.
 	local root = Instance.new("Part")
