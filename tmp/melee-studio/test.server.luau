@@ -236,7 +236,7 @@ local function runLook()
 	local row: { Model } = {}
 	for index, grade in GRADES do
 		-- They face +z, where the camera stands.
-		local x = if index <= 12 then (index - 1) * 130 else 1390 + (index - 12) * 180
+		local x = if index <= 12 then (index - 1) * 130 else 1430 + (index - 12) * 190
 		local ground = CFrame.new(x, FLOOR + 1, 0) * CFrame.Angles(0, math.pi, 0)
 		local fighter = spawnMech(`Look{grade}`, builds["look" .. grade] or builds[string.lower(grade)], ground, true)
 		fighter.mech:SetAttribute("Squad", 1)
