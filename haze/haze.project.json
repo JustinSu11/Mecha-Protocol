@@ -1,0 +1,1 @@
+{ "name": "haze", "tree": { "$className": "DataModel", "ReplicatedStorage": { "Skies": { "$path": "../src/shared/Skies.luau" }, "Haze": { "$path": "haze.luau" } }, "Workspace": { "$className": "Workspace", "$properties": { "StreamingEnabled": false } } } }
