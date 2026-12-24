@@ -424,6 +424,15 @@ function ShopUi.fitTabs(buttons: { [string]: TextButton }, width: number)
 	end
 end
 
+-- The least width that a row of these tabs needs to show all of them, with their smallest letters.
+function ShopUi.leastTabs(names: { string }): number
+	local needed = 2 * TAB_SIDES + (#names - 1) * TAB_GAP
+	for _, name in names do
+		needed += math.floor(tabWidth(name) * TAB_LEAST)
+	end
+	return needed
+end
+
 -- Shows a tab as the open one, orange with black text, or dark like the rest.
 function ShopUi.pickTab(tab: TextButton, picked: boolean)
 	ShopUi.tint(tab, if picked then "Picked" else "Plain")

@@ -91,3 +91,31 @@ for width = 480, 1400, 20 do
 	end
 end
 print("ok: the pilot's buttons stay on screen, apart and clear of Jump")
+
+-- The Power bar is 300 pixels wide in the middle of a touch screen and 68 high. On an upright phone the thumbstick lay
+-- over "100%" and Jump over "explodes at 25%" (seen in Studio on 2026-12-24), so it has to keep clear of both.
+local BAR_WIDE, BAR_HIGH, EDGE = 300, 68, 20
+for _, screen in { { 402, 778 }, { 360, 740 }, { 360, 640 }, { 750, 381 }, { 640, 360 }, { 600, 960 }, { 820, 1180 } } do
+	local width, height = screen[1], screen[2]
+	local label = `{width} by {height}`
+	local jump, side, up = 70, 95, 90
+	if math.min(width, height) > 500 then
+		jump, side, up = 120, 170, 210
+	end
+	local bottom = height - TouchLayout.middleUp(width, height, BAR_WIDE, EDGE)
+	local right = (width + BAR_WIDE) / 2
+	-- The thumbstick takes the same room at the left, so one side stands for both.
+	assert(right <= width - side or bottom <= height - up, `The Power bar runs under Jump on {label}`)
+	assert(bottom <= height - EDGE and bottom - BAR_HIGH >= height / 2, `The Power bar isn't at the bottom on {label}`)
+	if right <= width - side - 8 then
+		assert(bottom == height - EDGE, `The Power bar leaves the edge without a need on {label}`)
+	end
+	local left, top = width * 0.7, height / 2
+	local at = { x = width - side - left, y = height - up - top, size = jump }
+	local spots = TouchLayout.spots({ width = width - left, top = -top, bottom = height - top, jump = at })
+	for _, name in { "Boost", "Repair", "Fire", "Sink" } do
+		local spot = spots[name]
+		local apart = left + spot.x >= right or top + spot.y + spot.size <= bottom - BAR_HIGH
+		assert(apart, `The Power bar covers {name} on {label}`)
+	end
+end
