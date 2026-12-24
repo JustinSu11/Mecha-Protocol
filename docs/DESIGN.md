@@ -362,7 +362,7 @@ Code only picks, places and turns the wrecks, so adding one should need no code 
 
 **Every player's device keeps all wrecks loaded,** because they show where a pilot is from the other end of the arena. All of them together are about 160 meshes and 200,000 triangles.
 
-**How to rebuild it.** `models/map/wrecks.py` makes all wrecks, landmarks and boulders in Blender with one shared sheet of textures (`wreck_textures.py`), and `models/map/wrecks.luau` puts them together in Studio. `models/map/arena_export.py` packs the land, and `models/map/arena_ground.luau` writes it into Studio's terrain.
+**How to rebuild it.** `models/map/wrecks.py` makes all wrecks, landmarks and boulders in Blender with one shared sheet of textures (`wreck_textures.py`), and `models/map/wrecks.luau` puts them together in Studio. `models/map/arena_land.py` shapes the land, `arena_places.py` puts the giant, the scrap walls and the rocks onto it and checks that the biggest mech still gets everywhere, `arena_export.py` packs the land, and `arena_ground.luau` writes it into Studio's terrain. `wreck_upload.py` packs the meshes for their upload, and `wreck_assets.luau` takes them from their asset IDs.
 
 **Map pieces come from Blender too**
 

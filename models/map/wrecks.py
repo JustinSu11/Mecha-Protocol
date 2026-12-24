@@ -1244,13 +1244,18 @@ def save(path, meshes):
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_materials="NONE")
 
 
+def middle(places):
+    """The middle of the box around a mesh, which is where Roblox puts the mesh's own middle."""
+    return [round((min(axis) + max(axis)) / 2, 3) for axis in zip(*places)]
+
+
 def main(folder):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     listed = []
     for about, meshes in build():
         size = "small" if about["group"] == "rock" else "large"
         save(os.path.join(folder, "map", size, about["name"] + ".glb"), meshes)
-        about["meshes"] = [{"name": m[0], "paint": m[1]} for m in meshes]
+        about["meshes"] = [{"name": m[0], "paint": m[1], "middle": middle(m[2])} for m in meshes]
         listed.append(about)
         print(about["name"], len(meshes), "meshes", sum(len(m[5]) for m in meshes), "triangles", len(about["solid"]), "solid shapes")
     with open(os.path.join(folder, "wrecks.json"), "w", encoding="utf-8") as f:
