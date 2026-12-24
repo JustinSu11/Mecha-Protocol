@@ -44,8 +44,9 @@ local function run(path: string)
 	return luau.load(fs.readFile(path), { debugName = path, environment = environment })()
 end
 
--- Returns which way the bay is turned, the ring of the hangar, the dock and the airlock.
-function GiantBayKit.build(slot: number)
+-- Returns which way the bay is turned, the ring of the hangar, the dock and the airlock. With `practice`, the bay has a way
+-- into a practice arena on that side, "Left" or "Right", and the arena stands behind it.
+function GiantBayKit.build(slot: number, practice: string?)
 	local turn = CFrame.Angles(0, math.rad((slot - 1) * 11.25), 0)
 	local yard = add("Model", "SoloYard")
 	local ring = add("Model", "HangarRing", yard)
@@ -64,14 +65,20 @@ function GiantBayKit.build(slot: number)
 	for _, name in { "Platform", "HangarDoor", "Forcefield", "ReadyCenter", "Exit" } do
 		add("Part", name, lock).CanCollide = name == "Platform" or name == "HangarDoor"
 	end
-	run("models/map/giant_bay.luau")(yard, slot, { ends = { "Left", "Right" } })
+	run("models/map/giant_bay.luau")(yard, slot, { ends = { "Left", "Right" }, practice = practice })
+	if practice then
+		local arena = add("Model", "Practice01", add("Folder", "PracticeArenas", ring))
+		add("Part", "Zone", arena)
+		add("Part", "Practice arena 1", add("Folder", "TravelStops", ring))
+		run("models/map/giant_practice.luau")(yard, if practice == "Right" then slot else slot - 1, "Practice01")
+	end
 	local meshes, ids = run("models/map/dock_meshes.luau"), {}
 	for name, channels in meshes do
 		for channel in channels do
 			ids[`{name}.{channel}`] = Instance.new("MeshPart")
 		end
 	end
-	run("models/map/dock.luau")(dock, meshes, ids, DockPlan)
+	run("models/map/dock.luau")(dock, meshes, ids, DockPlan, { practice = practice })
 	return turn, ring, dock, lock
 end
 

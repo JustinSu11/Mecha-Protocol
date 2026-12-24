@@ -43,6 +43,15 @@ The door comes down in four leaves of 88 studs that hang behind one another, bec
 
 [dock.py](../../models/map/dock.py) makes its pieces, [giant_bay.luau](../../models/map/giant_bay.luau) builds the hall and the airlock around it, [dock.luau](../../models/map/dock.luau) puts the dock into them, and [DockPlan](../../src/shared/DockPlan.luau) has the numbers they share with the code. The hall is plain parts at final size: they stay as what mechs and pilots bump into, and the modeled walls, roof and floor go in front of them. [A test](../../tests/giantBay.luau) runs these scripts and checks that the biggest mech gets from its dock to the lift.
 
+## Practice arenas
+
+The way into a practice arena goes straight out between two docks, through a doorway in the outer wall that is as wide and as high as the one to the lift. Today it lies beside a dock and goes around two corners, which a 330-stud mech can't do. Behind it lies a room of 1,500 by 1,284 studs with walls of 440 and no roof, so it is as bright as outside. All of this is Claude's choice, and [giant_practice.luau](../../models/map/giant_practice.luau) builds it in plain parts.
+
+- The two docks beside it have no shelves on that side, and the hall no piers there. Modeled pieces have to leave the same gap: 360 studs wide, from the lane to the wall.
+- Nobody shoots out, although the way in is straight: a shot ends at the edge of the arena ([Practice](../../src/server/Practice.luau)).
+- **The doorway can be seen from the lane** 480 studs ahead next to docks with mechs of 120 studs, and 320 studs ahead between two of the biggest mechs. The rule of 150 free studs beside a doorway is for the present ring.
+- [A test](../../tests/giantPractice.luau) takes the biggest mech from the lane into the arena.
+
 ## References
 
 | Taken from | What for |
@@ -53,7 +62,8 @@ The door comes down in four leaves of 88 studs that hang behind one another, bec
 
 ## Still open
 
-- **Practice entrances:** eight bays have a door to a practice arena behind the dock. The practice arenas have to move outward, and a way 360 studs wide has to fit beside the dock.
+- **What stands behind the ring today:** the watch towers, the power works, the fence and the foundry of the perimeter stand where the larger hall and the practice arenas go, so they have to move outward.
+- **The ground of the practice arenas:** they are plain rooms so far. The design doc wants them to be small copies of the arena, which is being rebuilt.
 - **Duos and trios:** two or three of the biggest mechs don't fit side by side on one platform. Only the Solo ring exists so far.
 - **Triangles:** the dock has about 76,000 without its lift, its two shelves and clamps included. With the walkways it had 395,000. What 32 of them cost in a full hangar isn't measured.
 - **Speed:** 32 of the biggest mechs are not measured.
