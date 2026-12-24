@@ -24,34 +24,28 @@ from kit.build import paint  # noqa: E402
 from kit.kit import Part, along, box, frame  # noqa: E402
 from kit.studio import meshes_of  # noqa: E402
 
-# A dock comes in three sizes, one for each size of mech, and the bay shows the one its mech needs. All of them have stairs with a
-# landing every STEP studs, so a walkway can only be at one of those heights.
-STEP = 36
-SIZES = {
-    # room: what the mech has to each side of the middle. levels: the floors of the walkways. top: the height of the columns.
-    # columns: where they stand along the dock. steel: how much thicker they are. board: middle and size of the bay number.
-    "": dict(room=60, levels=(44, 80), top=150, columns=(-50, 14, 80), steel=1.0, board=(157, 1.0), rings=((31, 53, 12), (54, 76.5, 24))),
-    "Large": dict(room=100, levels=(80, 152), top=240, columns=(-86, -10, 32, 116), steel=1.25, board=(247, 1.3), rings=((31, 53, 12), (54, 76.5, 24), (77.5, 104, 30), (105, 134, 40))),
-    "Giant": dict(room=165, levels=(80, 152, 224), top=344, columns=(-150, -58, 14, 98, 181), steel=1.5, board=(352, 1.7), rings=((31, 53, 12), (54, 76.5, 24), (77.5, 104, 30), (105, 134, 40), (135, 168, 48), (169, 202, 60), (203, 236, 72))),
-}
+# Every bay has the same dock, for mechs of up to 330 studs. Justin chose that on 2026-12-24. The numbers are the ones in
+# src/shared/DockPlan.luau: change both together.
+ROOM = 165  # what the biggest mech has to each side of the middle
 WIDE = 18  # of every walkway
+STEP = 36  # between two landings of the stairs, so a walkway can only be at 44, 80, 116 and so on
+LEVELS = (80, 152, 224)  # the floors of the walkways
+LOW, HIGH = LEVELS[0], LEVELS[-1]
+IN = ROOM + 4  # inner and outer edge of the walkways beside the mech
+OUT = IN + WIDE
+FRONT, BACK = -OUT, OUT  # where the upper walkways end in front and behind
+LOW_FRONT = 38 - OUT  # the lowest one stops earlier, so the pilot on the floor sees the whole mech
+TOP = 344  # the height of the columns
+COLUMN = OUT + 10
+COLUMNS = (-150, -58, 14, 98, 181)  # where they stand along the dock
+HEAVY = 1.5  # how much thicker the steel is than in the first dock, which was for mechs of 120 studs
+BRIDGE = IN - 2  # length of one half. dock.luau stretches it, so the halves meet: change both together
+LIFT = (OUT + 32, 34)
+SPINE = BACK + 11
+BOARD = 352, 1.7  # middle and size of the board with the bay number
+# The rings of plates in the floor: inner and outer edge, and how many plates.
+RINGS = ((31, 53, 12), (54, 76.5, 24), (77.5, 104, 30), (105, 134, 40), (135, 168, 48), (169, 202, 60), (203, 236, 72))
 MOST = 20000  # triangles in one mesh, which is Roblox's limit
-
-
-def use(size):
-    """Sets the numbers of one size for the functions below."""
-    global NAME, LEVELS, LOW, HIGH, IN, OUT, FRONT, BACK, LOW_FRONT, COLUMN, COLUMNS, TOP, BRIDGE, LIFT, HEAVY, SPINE, BOARD, RINGS
-    its = SIZES[size]
-    NAME, LEVELS, COLUMNS, TOP, HEAVY, BOARD, RINGS = size, its["levels"], its["columns"], its["top"], its["steel"], its["board"], its["rings"]
-    LOW, HIGH = LEVELS[0], LEVELS[-1]
-    IN = its["room"] + 4  # inner and outer edge of the walkways beside the mech
-    OUT = IN + WIDE
-    FRONT, BACK = -OUT, OUT  # where the upper walkway ends in front and behind
-    LOW_FRONT = 38 - OUT  # the lowest one stops earlier, so the pilot on the floor sees the whole mech
-    COLUMN = OUT + 10
-    BRIDGE = IN - 2  # length of one half. dock.luau stretches it, so the halves meet: change both together
-    LIFT = (OUT + 32, 34)
-    SPINE = BACK + 11
 
 SOOT, EDGE, OCHRE, RED = "#3a3c3e", "#6a6865", "#b77b30", "#8c3a22"
 DECK, STEEL, WARM, COOL, AMBER = "#565554", "#8f9190", "#fff1dc", "#dfe7ea", "#ff8a24"
@@ -160,7 +154,7 @@ def sides():
 
 
 def dock_frame():
-    p = Piece("DockFrame" + NAME, (240, 160, 160), 3)
+    p = Piece("DockFrame", (240, 160, 160), 3)
     w, d = 11 * HEAVY, 13 * HEAVY
     for s in sides():
         for z in COLUMNS:
@@ -183,8 +177,7 @@ def dock_frame():
                 p.girder("Hardware", (s * (OUT + 12.4), low, a + 5), (s * (OUT + 12.4), high, b - 5), 3 * HEAVY, 4 * HEAVY, up=(1, 0, 0))
                 p.girder("Hardware", (s * (OUT + 15.4), high, a + 5), (s * (OUT + 15.4), low, b - 5), 3 * HEAVY, 4 * HEAVY, up=(1, 0, 0))
         p.girder("Primary", (s * COLUMN, TOP + 6, COLUMNS[0] - 10), (s * COLUMN, TOP + 6, COLUMNS[-1] + 12), w, d, ribs=16 * HEAVY)
-        lamps = (-40, 8, 62) if NAME == "" else [(a + b) / 2 for a, b in zip(COLUMNS, COLUMNS[1:])]
-        for z in lamps:
+        for z in [(a + b) / 2 for a, b in zip(COLUMNS, COLUMNS[1:])]:
             back = p.lamp((s * (OUT - 2), TOP - 29, z), (0, TOP / 3.75, z * 0.3))
             p.turned("Hardware", R(s * (OUT + 5), TOP - 24, z), back, [(0, 1.4), (0.1, 1.4), (0.12, 0.9), (0.9, 0.9), (1, 1.5)], 14)
         # Ties to the spine behind the mech, under the board with the number.
@@ -195,7 +188,7 @@ def dock_frame():
 
 def dock_strips():
     """The cool lights that show the way out: one up each front column, and the lane on the floor."""
-    p = Piece("DockStrips" + NAME, (240, 130, 170), 4)
+    p = Piece("DockStrips", (240, 130, 170), 4)
     z = COLUMNS[0] - 6.5 * HEAVY - 1.1
     for s in sides():
         for y0, y1 in [(47, 109), (13, 41)] + [(y, y + 62) for y in range(115, TOP - 80, 68)]:
@@ -206,7 +199,7 @@ def dock_strips():
 
 
 def dock_decks():
-    p = Piece("DockDecks" + NAME, (170, 50, 170), 5)
+    p = Piece("DockDecks", (170, 50, 170), 5)
     for y in LEVELS:
         front = LOW_FRONT if y == LOW else FRONT
         for s in sides():
@@ -230,7 +223,7 @@ def dock_decks():
 
 def dock_bridge():
     """Half of the bridge, closed, on the right side. It turns on the post under the front end of the upper walkway. Turned half around it is the left half."""
-    p = Piece("DockBridge" + NAME, (70, 30, 24), 6)
+    p = Piece("DockBridge", (70, 30, 24), 6)
     a, z = IN - BRIDGE, FRONT + WIDE / 2
     p.deck(a + 1.2, FRONT, IN - 0.2, FRONT + WIDE, HIGH, light=False)
     count = round(BRIDGE / 10.4)
@@ -257,7 +250,7 @@ def dock_bridge():
 
 
 def dock_stairs():
-    p = Piece("DockStairs" + NAME, (50, 100, 70), 7)
+    p = Piece("DockStairs", (50, 100, 70), 7)
     # Its flights stand still here and move out with the walkways below.
     off = 82 - OUT
     x0, x1 = off - 101, off - 125
@@ -302,7 +295,7 @@ def dock_stairs():
 
 
 def dock_lift():
-    p = Piece("DockLift" + NAME, (50, 120, 40), 8)
+    p = Piece("DockLift", (50, 120, 40), 8)
     cx, cz = LIFT
     stops = (22, *(y + 14 for y in range(44, HIGH + 1, STEP)), HIGH + 22)
     for x in (cx - 11.5, cx + 11.5):
@@ -360,10 +353,10 @@ def dock_gate():
 
 
 def dock_spine():
-    p = Piece("DockSpine" + NAME, (110, 190, 70), 10)
+    p = Piece("DockSpine", (110, 190, 70), 10)
     board, big = BOARD
     # Where the couplings reach for the mech: the middle of its back.
-    grip = 66 if NAME == "" else LEVELS[-2] + 22
+    grip = LEVELS[-2] + 22
     for s in sides():
         m, _ = p.girder("Primary", (s * 40, 4, SPINE), (s * 40, TOP + 40, SPINE), 18, 20, up=(0, 0, 1), ribs=20)
         p.plate("Hardware", (s * 40, 2, SPINE), (26, 4, 27), 1)
@@ -379,7 +372,7 @@ def dock_spine():
     for low in range(10, TOP - 40, 90):
         p.girder("Hardware", (-32, low, SPINE + 2), (32, low + 34, SPINE + 2), 5, 6, up=(0, 0, 1))
         p.girder("Hardware", (32, low, SPINE - 2), (-32, low + 34, SPINE - 2), 5, 6, up=(0, 0, 1))
-    for y in (50, 94, 136) if NAME == "" else range(50, TOP - 20, 45):
+    for y in range(50, TOP - 20, 45):
         p.girder("Primary", (-32, y, SPINE), (32, y, SPINE), 9, 9, ribs=10)
     # The board with the bay number. The number itself is a sign in Studio.
     p.slab("Primary", frame(R(0, board, SPINE - 9), (-1, 0, 0), (0, 0, 1)), box(-46 * big, -22 * big, 46 * big, 22 * big, 4), 6, 1, both=True)
@@ -395,7 +388,7 @@ def dock_spine():
 
 def dock_floor():
     """The turntable: a low round deck of plates, a slotted ring around it and the marks for the clamps."""
-    p = Piece("DockFloor" + NAME, (170, 3, 170), 11)
+    p = Piece("DockFloor", (170, 3, 170), 11)
     edge = RINGS[-1][1] + 8.5
     p.turned("Primary", R(0, 0, 0), R(0, 0.9, 0), [(0, edge), (0.5, edge), (1, edge - 0.8)], 96)
     p.turned("Hardware", R(0, 0.5, 0), R(0, 1.15, 0), [(0, edge - 7), (0.6, edge - 7), (1, edge - 7.6)], 96)
@@ -412,7 +405,7 @@ def dock_floor():
     for i in range(12):
         a = 2 * math.pi * i / 12
         p.bolt(up(math.cos(a) * 21, math.sin(a) * 21), 0, 0, 0.5, 1)
-    marks = 24 if NAME == "" else RINGS[-1][2]
+    marks = RINGS[-1][2]
     for i in range(marks):
         a = 2 * math.pi * (i + 0.5) / marks
         at = frame(R(math.cos(a) * (edge - 4), 0.8, math.sin(a) * (edge - 4)), R(math.cos(a), 0, math.sin(a)), R(math.sin(a), 0, -math.cos(a)))
@@ -525,9 +518,7 @@ def dock_kit():
     return p, {"Primary": "#6d6f70", "Secondary": OCHRE, "Accent": RED, "Hardware": EDGE, "Detail": "#2a2b2d"}
 
 
-SIZED = (dock_frame, dock_strips, dock_decks, dock_bridge, dock_stairs, dock_lift, dock_spine, dock_floor)
-PIECES = [(make, "") for make in (dock_frame, dock_strips, dock_decks, dock_bridge, dock_stairs, dock_lift, dock_car, dock_gate, dock_spine, dock_floor, dock_clamp, dock_rack, dock_rig, dock_desk, dock_kit)]
-PIECES += [(make, size) for size in SIZES if size for make in SIZED]
+PIECES = (dock_frame, dock_strips, dock_decks, dock_bridge, dock_stairs, dock_lift, dock_car, dock_gate, dock_spine, dock_floor, dock_clamp, dock_rack, dock_rig, dock_desk, dock_kit)
 
 
 def split(objects):
@@ -590,10 +581,9 @@ def main():
     os.makedirs(folder, exist_ok=True)
     os.makedirs(jobs, exist_ok=True)
     names, lines = [], []
-    for make, size in PIECES:
-        if only and make.__name__ + size not in only:
+    for make in PIECES:
+        if only and make.__name__ not in only:
             continue
-        use(size)
         bpy.ops.wm.read_factory_settings(use_empty=True)
         p, colors = make()
         objects, _ = p.finish()
