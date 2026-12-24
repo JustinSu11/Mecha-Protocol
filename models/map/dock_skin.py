@@ -145,8 +145,12 @@ def skin(piece, name, points, normals, faces):
         s, t = at @ along, at @ up
         long, high = np.ptp(s), np.ptp(t)
         if high > long:
-            s, t, long, high = t, -s, high, long
-        row = next(r for least, r in CHANNELS[key] if high >= least)
+            s, t, up, long, high = t, -s, -along, high, long
+        # The picture's top is up on a wall, so its words can be read.
+        if up[1] < -0.1:
+            s, t = -s, -t
+        # The board with the bay's number takes no words of its own.
+        row = "plain graphite" if piece == "DockSpine" and high > 40 else next(r for least, r in CHANNELS[key] if high >= least)
         a, b = ROWS[row]
         a, b = a + 5, b - 5
         plain = b - a < 40
@@ -157,7 +161,7 @@ def skin(piece, name, points, normals, faces):
         middle = (a + b) / 2
         u0 = pick.random()
         source += used.tolist()
-        uvs += list(zip(u0 + (s - s.min()) * PX / scale / N, (middle + (t - (t.min() + t.max()) / 2) * PX / scale) / N))
+        uvs += list(zip(u0 + (s - s.min()) * PX / scale / N, (middle - (t - (t.min() + t.max()) / 2) * PX / scale) / N))
         made.append(back.reshape(-1, 3) + len(source) - len(used))
     return points[source], normals[source], np.array(uvs), np.concatenate(made)
 

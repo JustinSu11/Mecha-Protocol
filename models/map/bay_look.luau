@@ -28,6 +28,14 @@ return function(yard, slot, layout, source, looks)
 	if old then
 		old:Destroy()
 	end
+	-- A modeled leaf hangs under its plain one, so it comes down with the door. ArenaLaunch.luau moves both.
+	local leaves = {}
+	for _, leaf in ring.Airlocks[`Airlock{two}`]:GetChildren() do
+		if leaf:GetAttribute("Leaf") then
+			leaf:ClearAllChildren()
+			leaves[leaf:GetAttribute("Leaf")] = leaf
+		end
+	end
 	local look = Instance.new("Model")
 	look.Name = `Look{two}`
 	look:SetAttribute("Slot", slot)
@@ -46,12 +54,14 @@ return function(yard, slot, layout, source, looks)
 		if item.flat then
 			at *= CFrame.Angles(-math.pi / 2, 0, 0)
 		end
+		local leaf = item.leaf and leaves[item.leaf + 1]
+		if leaf then
+			-- The layout has the door closed, and in the place it is open.
+			at += V(0, leaf.CFrame.Position.Y - leaf.Size.Y / 2 - at.Position.Y, 0)
+		end
 		part.CFrame = at * CFrame.new(mesh:GetAttribute("Middle") * stretch)
 		-- The light in the hangar comes from one side through the roof. Only what stands in the hall throws a shadow.
 		part.CastShadow = string.match(item.piece, "^Prop") ~= nil
-		if item.leaf then
-			part:SetAttribute("Leaf", item.leaf + 1)
-		end
 		-- The arms that drive up to the mech: 1 on the right, -1 on the left.
 		if item.service then
 			part:SetAttribute("Service", item.service)
@@ -60,7 +70,7 @@ return function(yard, slot, layout, source, looks)
 		if item.leaf or string.match(item.piece, "^BayRoof") then
 			part:AddTag("Overhead")
 		end
-		part.Parent = look
+		part.Parent = leaf or look
 	end
 	for _, room in { shell, ring.Airlocks[`Airlock{two}`] } do
 		for _, part in room:GetChildren() do

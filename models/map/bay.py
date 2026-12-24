@@ -1002,7 +1002,10 @@ def lift_platform():
     that is where the pilot steps on."""
     m = Mesh("LiftPlatform")
     m.tint = MACHINE
-    m.block((0, 0.7, 0), (18, 1, 18), {"top": "grate", "bottom": "vent", "all": "plain graphite"}, 0.15, scale=0.55)
+    m.block((0, 0.7, 0), (18, 1, 18), {"bottom": "vent", "all": "plain graphite"}, 0.15, scale=0.55)
+    # Four narrow gratings instead of one wide one, so they stay sharp under the pilot's feet.
+    for k in range(4):
+        m.quad((0, 1.21, -6.6 + 4.4 * k), (1, 0, 0), (0, 0, -1), 17.6, 4.4, m.row_uv("grate", 17.6, 4.4, 0.3, 0.0))
     # Side boards with three-cornered windows, as on a crane.
     for z, along in ((-9.1, 0), (9.1, 180)):
         go = turned(y=along)
@@ -1161,7 +1164,7 @@ def picture(name, box, wide):
 
 
 SCREENS = {"Scan": (0, 0, 0.5, 0.25), "Power": (0.5, 0, 0.5, 0.25), "List": (0, 0.25, 0.5, 0.25), "Ring": (0.5, 0.25, 0.5, 0.25), "Days": (0, 0.75, 0.5, 0.25), "Build": (0.5, 0.75, 0.5, 0.25)}
-SIZES = {"arrow": 60, "tracks": 40, "chevrons": 60, "oil": 34, "leak": 18, "scuff": 60, "keep": 90, "bay": 150, "fans": 40, "crest": 74, "strip": 110, "blob": 1, "lift": 190, "danger": 150, "lane": 170}
+SIZES = {"arrow": 60, "tracks": 40, "chevrons": 60, "oil": 34, "leak": 18, "scuff": 60, "keep": 90, "bay": 150, "crest": 74, "strip": 110, "blob": 1, "lift": 190, "danger": 150, "lane": 170}
 
 
 def mirrored(m):
@@ -1262,7 +1265,8 @@ def everything(bay=1):
         for x in (-250, 250):
             at("RoofLamps", x, BEAMS - 10, z)
     # The spine runs from the door to the dock's number, with arms over the runway and beside the mech.
-    for k in range(6):
+    # Its first 110 studs stay free, so the sign over the door can be read.
+    for k in range(1, 6):
         at("RoofSpine", 0, 0, DOOR + 25 + 110 * k)
     for s in (-1, 1):
         for z in (DOOR + 150, -150, 40):
@@ -1281,7 +1285,8 @@ def everything(bay=1):
         x = (k + 0.5) * PITCH
         if abs(x) < half(lane) + 20:
             at("FloorTrack", x, 0, lane)
-        if abs(x) < half(apron) + 20:
+        # Not where the pilot's rig and desk stand: up close, a grating this coarse is a blur.
+        if abs(x) < half(apron) + 20 and k not in (1, 2):
             at("FloorTrench", x, 0, apron)
     flat = lambda name, x, z, turn=0, y=0.16, **more: at(name, x, y, z, turn, flat=True, **more)
     # The rails of the haulers cross the runway in its gap.
@@ -1294,7 +1299,6 @@ def everything(bay=1):
         flat("MarkKeep", s * 300, 40, s * 90 if s < 0 else -90)
         flat("MarkOil", s * 276, -90 + s * 40, 40 * s)
         flat("MarkScuff", s * 90, -286, 20 * s, scale=1.5)
-        flat("MarkFans", s * 214, -214, 0, scale=0.8)
     # The stage: a ring of light around the turntable, and the crest of the yard in its middle, which turns with it.
     for k in range(8):
         at("StageLight", 0, 0, 0, 45 * k)

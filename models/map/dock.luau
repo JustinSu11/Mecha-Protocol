@@ -287,7 +287,8 @@ return function(dock, meshes, ids, plan, options)
 		local gui = Instance.new("SurfaceGui")
 		gui.Face = face
 		gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-		gui.PixelsPerStud = if size.X > 30 then 4 else 40
+		-- TextScaled stops at 100 pixels, so 2 for each stud lets a number fill a board of 50 studs.
+		gui.PixelsPerStud = if size.X > 30 then 2 else 40
 		gui.LightInfluence = if face == Enum.NormalId.Top then 1 else 0
 		gui.MaxDistance = 1500
 		local label = Instance.new("TextLabel")
