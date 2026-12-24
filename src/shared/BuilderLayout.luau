@@ -351,6 +351,15 @@ function BuilderLayout.thanksTop(layout: Layout): number
 	return layout.free.y + GAP
 end
 
+-- Where a list `view` high, scrolled to `current`, goes so that what is `size` high at `top` shows. It stays put if that
+-- shows already, and else has it in the middle.
+function BuilderLayout.scrollTo(current: number, view: number, top: number, size: number): number
+	if top >= current and top + size <= current + view then
+		return current
+	end
+	return math.max(top + (size - view) // 2, 0)
+end
+
 -- `centerX` and `centerY` are the point the camera looks at, measured from the same corner as `free`.
 function BuilderLayout.frame(free: Rect, centerX: number, centerY: number, focal: number): Frame
 	return {
