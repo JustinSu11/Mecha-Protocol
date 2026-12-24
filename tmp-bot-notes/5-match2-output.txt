@@ -1,0 +1,12 @@
+board true
+Fight
+bots 8
+gap 11 Greasy Moose/Bent Otter at 64s: 1693.8280029296875, 92.21528625488281, 2251.945556640625 false | 1544.9573974609375, 41.52557373046875, 2516.71923828125 nil
+Scrappy Pigeon alive false still 5 (-2078,179,-1561 at 104s near 190 repairing) slide 2 (-2078,179,-1561 at 102s near 179) repaired 14s, over 1000 away 20s of 138
+Mad Pigeon alive false still 1 (-1907,230,-1548 at 103s near 180) slide 0 () repaired 0s, over 1000 away 30s of 148
+Hungry Wrench alive true still 2 (-2068,236,-1410 at 65s near 259) slide 0 () repaired 0s, over 1000 away 78s of 198
+Bent Otter alive false still 4 (1567,81,2412 at 60s near 347) slide 1 (1825,101,2104 at 31s near 234) repaired 0s, over 1000 away 9s of 130
+Loud Anvil alive true still 0 () slide 0 () repaired 1s, over 1000 away 69s of 198
+Hungry Walrus alive true still 0 () slide 0 () repaired 0s, over 1000 away 183s of 198
+Greasy Moose alive false still 3 (1866,96,2218 at 59s near 357 repairing) slide 1 (1831,99,2187 at 60s near 347) repaired 4s, over 1000 away 9s of 93
+Hungry Bucket alive true still 1 (1265,82,2190 at 95s near 178) slide 0 () repaired 14s, over 1000 away 25s of 198

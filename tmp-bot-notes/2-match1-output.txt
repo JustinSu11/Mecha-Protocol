@@ -1,0 +1,9 @@
+Fight left 259 shots 2441 gap 2 Greasy Moose/Crooked Otter at 47s: 1634.69140625, 125.00000762939453, -407.3896484375 | 1387.362548828125, 170.81253051757812, -245.33189392089844
+Crooked Wrench alive true still 0 () slide 0 () now 101:1279,150,-245 m12 S n410
+Lucky Walrus alive true still 0 () slide 0 () now 101:-1169,218,220 m3 - n893
+Greasy Moose alive false still 3 (1634,125,-407 at 47s near 299) slide 0 () now 50:1634,125,-407 m0 - n351
+Loud Moose alive true still 0 () slide 0 () now 101:1826,116,1104 m0 - n1457
+Bent Ferret alive true still 0 () slide 0 () now 101:-2053,121,139 m66 - n893
+Rusty Anvil alive true still 0 () slide 0 () now 101:850,136,-1087 m62 - n831
+Stubborn Ferret alive false still 0 () slide 0 () now 25:-344,160,-1148 m0 - n740
+Crooked Otter alive true still 0 () slide 0 () now 101:870,129,-256 m6 S n410

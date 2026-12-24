@@ -1,0 +1,12 @@
+wrapped true left out 0 | layout  | rules  | JunkCannon x2, JunkFrame x3, JunkLeg x2
+board true
+Fight after 25
+Crooked Wrench squad 1005 fly 0
+Lucky Walrus squad 1002 fly 0
+Greasy Moose squad 1004 fly 0
+Rusty Anvil squad 1008 fly 0
+Bent Ferret squad 1001 fly 0
+Loud Moose squad 1003 fly 0
+Stubborn Ferret squad 1007 fly 0
+Crooked Otter squad 1006 fly 0
+bots 8
