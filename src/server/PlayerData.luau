@@ -36,7 +36,7 @@ local Tracking = require(script.Parent.Tracking)
 local PlayerData = {}
 
 local AUTOSAVE_EVERY = 90
--- In `extras`, marks a save an admin asked to start over with, so the tester kit waits one visit.
+-- In `extras`, marks a save whose admin asked to play one visit as a new player.
 local NEW_PLAYER = "AdminNewPlayer"
 -- Long enough for the server a player just left to finish saving.
 local TRIES = 8
@@ -50,6 +50,8 @@ local saves: { [Player]: SaveRecord.Save } = {}
 local playerStore: DataStore? = nil
 -- Players whose save may be written. In Studio without DataStore access, nobody is on this list.
 local writable: { [Player]: boolean } = {}
+-- Admins who play one visit as a new player. Their save here is a temporary one and never writable.
+local visiting: { [Player]: boolean } = {}
 -- Saves of people who left and that aren't stored yet, by user id. If they come back to this server, they go on with it.
 local unstored: { [number]: SaveRecord.Save } = {}
 -- JobId is empty in Studio.
@@ -125,6 +127,11 @@ function PlayerData.isNewcomer(player: Player): boolean
 	return newcomers[player] == true
 end
 
+-- Whether this is an admin's visit as a new player. Nothing of it is stored, so nothing paid for may be handed out in it.
+function PlayerData.isVisiting(player: Player): boolean
+	return visiting[player] == true
+end
+
 -- Whether the player's save has loaded, also while they are leaving.
 function PlayerData.hasLoaded(player: Player): boolean
 	return newcomers[player] ~= nil
@@ -146,6 +153,7 @@ end
 local function load(store: DataStore, player: Player): SaveRecord.Save?
 	for try = 1, TRIES do
 		local status: string, record: SaveRecord.Record? = "busy", nil
+		local isVisit = false
 		local ok, problem = pcall(function()
 			store:UpdateAsync(keyOf(player), function(raw: unknown)
 				status, record = SaveRecord.open(raw, server, os.time())
@@ -157,12 +165,24 @@ local function load(store: DataStore, player: Player): SaveRecord.Save?
 					-- if Roblox stores this but its answer gets lost, the next try finds the lock of this server again.
 					unstored[player.UserId] = nil
 				end
+				isVisit = record ~= nil and record.save.extras[NEW_PLAYER] ~= nil
+				if record and isVisit then
+					-- This visit is played on a temporary save, so the real one is stored for good right here: without the
+					-- mark and without the lock.
+					record.save.extras[NEW_PLAYER] = nil
+					record.lock = nil
+				end
 				-- Returning nothing leaves the stored save as it was.
 				return record
 			end)
 		end)
 		if ok and record then
 			unstored[player.UserId] = nil
+			if isVisit then
+				local _, starter = SaveRecord.open(nil, server, os.time())
+				visiting[player] = true
+				return starter and starter.save
+			end
 			writable[player] = true
 			return record.save
 		end
@@ -657,7 +677,7 @@ end
 -- Whether the player may buy a product right now.
 function PlayerData.canBuy(player: Player, product: Products.Product): boolean
 	local save = saves[player]
-	return save ~= nil and Purchases.isAllowed(save, product, os.time())
+	return save ~= nil and not visiting[player] and Purchases.isAllowed(save, product, os.time())
 end
 
 -- Remembers who a gift is for, because Roblox only names the product when it reports the purchase. Call `store` after it.
@@ -737,15 +757,11 @@ function PlayerData.refill(player: Player): boolean
 	return true
 end
 
--- Starts the player over with a new save, stores it and sends them out of the server. With `once`, an admin plays the
--- next visit as a new player and gets their kit back the visit after. Returns whether the new save was stored.
-function PlayerData.wipe(player: Player, message: string, once: boolean): boolean
+-- Starts the player over with a new save, stores it and sends them out of the server. Returns whether it was stored.
+function PlayerData.wipe(player: Player, message: string): boolean
 	local _, starter = SaveRecord.open(nil, server, os.time())
 	if not saves[player] or not starter then
 		return false
-	end
-	if once then
-		starter.save.extras[NEW_PLAYER] = 1
 	end
 	saves[player] = starter.save
 	local stored = RunService:IsStudio() and not writable[player]
@@ -758,9 +774,28 @@ function PlayerData.wipe(player: Player, message: string, once: boolean): boolea
 	return stored
 end
 
+-- Marks the player's save, so their next visit is played as a new player, and sends them out of the server. The save
+-- itself stays as it is, and leaving hands it back as always. Returns false, and keeps them here, if it wasn't stored.
+function PlayerData.visitAsNew(player: Player, message: string): boolean
+	local save = saves[player]
+	if not save or visiting[player] then
+		return false
+	end
+	save.extras[NEW_PLAYER] = 1
+	-- The lock stays until they are gone. If only the answer got lost, this server can still save over the mark.
+	local stored = RunService:IsStudio() and not writable[player]
+		or playerStore ~= nil and write(playerStore, player, false)
+	if stored then
+		player:Kick(message)
+	else
+		save.extras[NEW_PLAYER] = nil
+	end
+	return stored
+end
+
 -- Saves the player right now. Returns whether it worked.
 function PlayerData.store(player: Player): boolean
-	if RunService:IsStudio() and saves[player] and not writable[player] then
+	if RunService:IsStudio() and saves[player] and not writable[player] and not visiting[player] then
 		-- A temporary save in Studio is never stored, and purchases there are only tests.
 		return true
 	end
@@ -824,10 +859,7 @@ function PlayerData.start()
 			player:Kick("Your save couldn't be loaded, so nothing was changed. Please join again in five minutes.")
 			return
 		end
-		if save.extras[NEW_PLAYER] then
-			-- An admin asked to play once as a new player. Their kit comes back the time after.
-			save.extras[NEW_PLAYER] = nil
-		elseif not RunService:IsStudio() and Admins.isAdmin(player.UserId) then
+		if not visiting[player] and not RunService:IsStudio() and Admins.isAdmin(player.UserId) then
 			-- Admins test the live game, so their real save gets everything too. Not in Studio: there the TesterKit
 			-- attribute decides, and false gives an admin a normal save too.
 			TesterKit.fill(save)
@@ -849,6 +881,7 @@ function PlayerData.start()
 			release(store, player)
 			saves[player] = nil
 			writable[player] = nil
+			visiting[player] = nil
 		end
 	end
 	Players.PlayerAdded:Connect(join)
@@ -859,6 +892,7 @@ function PlayerData.start()
 		release(store, player)
 		saves[player] = nil
 		writable[player] = nil
+		visiting[player] = nil
 		-- The tracking still asks while the player leaves.
 		task.defer(function()
 			newcomers[player] = nil
