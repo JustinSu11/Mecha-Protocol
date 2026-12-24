@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Airborne = require(Shared:WaitForChild("Airborne"))
 local Barrel = require(Shared:WaitForChild("Barrel"))
 local Bloom = require(Shared:WaitForChild("Bloom"))
 local Energy = require(Shared:WaitForChild("Energy"))
@@ -21,6 +22,10 @@ local Crosshair = {}
 
 -- In pixels: how big the whole mark is, how long and thick its ticks are, and the gap they leave around the dot.
 local SIZE, TICK, THICK, GAP = 34, 9, 2, 5
+-- Seconds the ticks take to slide out when a railgun leaves the ground, and back when it lands.
+local EASE = 0.15
+-- How often it looks whether the mech is off the ground, in seconds.
+local CHECK_EVERY = 0.1
 
 -- A small bar with a dark edge, so it shows against both sky and scrap.
 local function bar(parent: Instance, width: number, height: number, color: Color3): Frame
@@ -176,7 +181,12 @@ function Crosshair.start()
 	Ui.outline(percent)
 	gui.Parent = player:WaitForChild("PlayerGui")
 
-	RunService.PreRender:Connect(function()
+	-- How far off the aim the ticks show a railgun shot to land, in degrees.
+	local strays = 0
+	-- Whether the mech was off the ground when that was last checked, which goes through all of its blocks.
+	local airborne, sinceCheck = false, 0
+
+	RunService.PreRender:Connect(function(elapsed: number)
 		local mech = mechs:FindFirstChild(tostring(player.UserId))
 		local spot = Trigger.aimSpot()
 		mark.Visible = false
@@ -197,12 +207,21 @@ function Crosshair.start()
 		local small = TvScale.size(gui).Y < 500
 		local radius = if small then 32 else 43
 		local now = workspace:GetServerTimeNow()
-		-- Machine guns spread while held: the ticks slide out to the edge of where their shots can land, as in the
-		-- game screens design. The energy arcs make room when the ticks would reach them.
+		-- Machine guns spread while held, and railguns are inaccurate in the air: the ticks slide out to the edge of
+		-- where the shots can land, as in the game screens design. The energy arcs make room when the ticks would reach
+		-- them.
 		local spread = 0
 		local camera = workspace.CurrentCamera
-		if camera and firingKind(mech) == Bloom.JOB then
-			local degrees = Bloom.of(mech, now)
+		local kind = firingKind(mech)
+		sinceCheck += elapsed
+		if kind == Airborne.JOB and sinceCheck > CHECK_EVERY then
+			airborne, sinceCheck = Airborne.is(mech), 0
+		end
+		local most = if kind == Airborne.JOB and airborne then Airborne.DEGREES else 0
+		local step = Airborne.DEGREES * elapsed / EASE
+		strays += math.clamp(most - strays, -step, step)
+		if camera then
+			local degrees = if kind == Bloom.JOB then Bloom.of(mech, now) else strays
 			spread = math.tan(math.rad(degrees)) / math.tan(math.rad(camera.FieldOfView / 2)) * TvScale.size(gui).Y / 2
 		end
 		local reach = GAP + spread + TICK / 2

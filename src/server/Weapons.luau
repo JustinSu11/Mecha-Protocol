@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Ability = require(ReplicatedStorage.Shared.Ability)
 local Aim = require(ReplicatedStorage.Shared.Aim)
+local Airborne = require(ReplicatedStorage.Shared.Airborne)
 local Barrel = require(ReplicatedStorage.Shared.Barrel)
 local Bubble = require(ReplicatedStorage.Shared.Bubble)
 local Charge = require(ReplicatedStorage.Shared.Charge)
@@ -65,15 +66,8 @@ local function distanceTo(frame: CFrame, size: Vector3, point: Vector3): number
 	return (inside - nearest).Magnitude
 end
 
--- Whether nothing is close under a mech: it flies, or it is high up in a jump.
-function Weapons.isAirborne(mech: Model): boolean
-	local frame, size = mech:GetBoundingBox()
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = { mech }
-	local reach = size.Y / 2 + Flak.CLEARANCE
-	return workspace:Raycast(frame.Position, Vector3.yAxis * -reach, params) == nil
-end
+-- The rule for this is shared with the crosshair.
+Weapons.isAirborne = Airborne.is
 
 -- Turns a shot onto the enemy mech nearest to the aim, if one is within `degrees` of it, in reach and in sight.
 local function seek(mech: Model, from: Vector3, path: Vector3, degrees: number, params: RaycastParams): RaycastResult?
@@ -399,7 +393,7 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 			counts[job] = (counts[job] or 0) + 1
 		end
 	end
-	-- As in Robocraft, a mortar only fires from the ground.
+	-- As in Robocraft, a mortar only fires from the ground, and a railgun is inaccurate in the air.
 	local grounded = not Weapons.isAirborne(mech)
 	local punch = if MechHealth.hasPassive(mech, "Follow-through") then Passives.FOLLOW_THROUGH_SHARE else 1
 	local params = RaycastParams.new()
@@ -458,6 +452,9 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 		local sprays = Parts.jobs[block.Name] == Bloom.JOB
 		if sprays and spray > 0 then
 			ray = scatter(ray, spray)
+		end
+		if Parts.jobs[block.Name] == Airborne.JOB and not grounded then
+			ray = scatter(ray, Airborne.DEGREES)
 		end
 		local result = workspace:Raycast(from, ray, params)
 		if gun.punch and not (result and result.Instance:GetAttribute("Index")) then
