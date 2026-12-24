@@ -8,6 +8,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Client = script.Parent:WaitForChild("Client")
 local Bursts = require(Client:WaitForChild("Bursts")) :: any
 local Tracers = require(Client:WaitForChild("Tracers")) :: any
+local Parts = require(Shared:WaitForChild("Parts")) :: any
 local PartBlock = require(Shared:WaitForChild("PartBlock")) :: any
 local ShotFx = require(Shared:WaitForChild("ShotFx")) :: any
 
@@ -35,7 +36,26 @@ folder.Name = "VfxStage"
 folder.Parent = workspace
 local holding: { RBXScriptConnection } = {}
 local frozen: { ParticleEmitter } = {}
+local lit: { PointLight } = {}
 local run = 0
+-- What stuck to a gun would vanish as soon as its emitters are free again, so they stay busy this long. The particles
+-- count toward the limit of the game for as long, so the next stage waits for it.
+local STAYS = 12
+local HOLD = {
+	layer = 1,
+	kind = "Puffs",
+	puff = "Glow",
+	at = 0,
+	lasts = STAYS,
+	color = { 0, 0, 0 },
+	from = 0,
+	to = 0,
+	count = 0,
+	speed = 0,
+	sticks = true,
+	light = true,
+}
+local freeAt = 0
 
 local function box(size: Vector3, at: CFrame, color: Color3, material: Enum.Material): Part
 	local part = Instance.new("Part")
@@ -58,12 +78,19 @@ local function clear()
 		end
 	end
 	table.clear(frozen)
+	for _, lamp in lit do
+		local spot = lamp.Parent
+		if spot then
+			spot:Destroy()
+		end
+	end
+	table.clear(lit)
 	folder:ClearAllChildren()
 end
 
 -- The effect as it looks at one age: without what starts later, and with emitters that stay.
 local function until_(effect: any, age: number): any
-	local layers = {}
+	local layers = { HOLD }
 	for _, layer in effect.layers do
 		if layer.at <= age then
 			table.insert(layers, layer)
@@ -113,6 +140,7 @@ local function freezeAll(plays: { Play }, name: string)
 	for _, item in workspace.Terrain:GetDescendants() do
 		if item:IsA("PointLight") and item.Enabled then
 			lamps[item] = item.Brightness
+			table.insert(lit, item)
 		end
 	end
 	table.insert(
@@ -135,6 +163,7 @@ local function freezeAll(plays: { Play }, name: string)
 	for _, play in plays do
 		table.insert(ages, string.format("%.3f", now - (began[play] or now)))
 	end
+	freeAt = os.clock() + STAYS + 1
 	print(`VFX READY {name}: real ages {table.concat(ages, " ")}`)
 end
 
@@ -273,6 +302,70 @@ local function bolts(mine: number)
 	end
 end
 
+-- Two mechs of 330 studs, full of guns, that hit each other without a break, as a spectator sees them. Every gun fires as
+-- often as in the game.
+local VOLLEY = { "JunkMachineGun", "JunkCannon", "JunkScattergun", "JunkMachineGun", "JunkFlak", "WarlordCannon" }
+local function volley(mine: number, count: number)
+	box(Vector3.new(1200, 4, 900), STAGE * CFrame.new(0, -2, 0), Color3.fromRGB(150, 112, 82), Enum.Material.Sand)
+	local camera = workspace.CurrentCamera
+	camera.FieldOfView = 70
+	local at = STAGE * CFrame.lookAt(Vector3.new(60, 170, 420), Vector3.new(0, 90, 0))
+	table.insert(
+		holding,
+		RunService.PreRender:Connect(function()
+			camera.CameraType = Enum.CameraType.Scriptable
+			camera.CFrame = at
+		end)
+	)
+	local shots = 0
+	for _, side in { -1, 1 } do
+		local wall = box(
+			Vector3.new(60, 200, 200),
+			STAGE * CFrame.new(side * 260, 100, 0),
+			Color3.fromRGB(96, 100, 108),
+			Enum.Material.Metal
+		)
+		for index = 1, count do
+			local id = VOLLEY[(index - 1) % #VOLLEY + 1]
+			local column, row = (index - 1) % 6, (index - 1) // 6
+			local spot = STAGE * CFrame.new(side * 222, 24 + row * 26, -80 + column * 32)
+			local gun = PartBlock.create(id, index, spot * CFrame.Angles(0, side * math.pi / 2, 0))
+			gun.Anchored = true
+			gun.Parent = folder
+			local tip = gun.CFrame * CFrame.new(0, 0, -gun.Size.Z / 2)
+			local stats = Parts.list[id].gun
+			task.spawn(function()
+				task.wait(math.random() * stats.cooldown)
+				while run == mine do
+					local far = STAGE
+						* Vector3.new(-side * 230, 60 + math.random(-45, 90), math.random(-90, 90)) :: Vector3
+					local distance = (far - tip.Position).Magnitude
+					local look, name, scale = Bursts.look(gun), ShotFx.hit(id, false)
+					Bursts.flash(gun, CFrame.lookAlong(tip.Position, far - tip.Position))
+					for pellet = 1, math.min(stats.pellets or 1, 6) do
+						local to = far + Vector3.new(0, math.random(-12, 12), math.random(-12, 12)) * (pellet - 1) / 3
+						Tracers.show({ { from = tip.Position, to = to, gun = gun } })
+						task.delay(ShotFx.flight(id, distance), function()
+							if run == mine then
+								local face = Bursts.facing(to, STAGE:VectorToWorldSpace(Vector3.xAxis * side))
+								Bursts.show(look.hits[name], face, scale, { on = wall })
+							end
+						end)
+						shots += 1
+					end
+					task.wait(stats.cooldown)
+				end
+			end)
+		end
+	end
+	print(`VFX READY Volley {count}: {count} guns on each side`)
+	while run == mine do
+		shots = 0
+		task.wait(5)
+		print(`VFX VOLLEY {shots / 5} shots a second`)
+	end
+end
+
 local function follow(name: string)
 	local mechs = workspace:WaitForChild("Mechs")
 	local camera = workspace.CurrentCamera
@@ -314,12 +407,19 @@ local function change()
 	if typeof(wanted) ~= "string" or wanted == "" then
 		return
 	end
+	-- The next one starts when the particles of the last one no longer count.
+	task.wait(math.max(0, freeAt - os.clock()))
+	if run ~= mine then
+		return
+	end
 	local far = wanted:sub(-4) == " far"
 	local name = if far then wanted:sub(1, -5) else wanted
 	if name == "Colors" then
 		colors()
 	elseif name == "Bolts" then
 		bolts(mine)
+	elseif name:sub(1, 6) == "Volley" then
+		volley(mine, tonumber(name:sub(8)) or 24)
 	elseif SHOWS[name] then
 		stage(name, far)
 	elseif name:sub(1, 3) == "Bot" then
