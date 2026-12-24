@@ -1,6 +1,6 @@
 # Short second look (about 20 minutes, one window, local copy only)
 
-Code: branch `tmp/after-next-2`, commit 0d3389ffa938f7d833caa674868d088393ff6796. Compared with the round before it only has four small screen fixes and a change to how bots walk around a wreck (#1368).
+Code: branch `tmp/after-next-2`, commit 2dce4eec5e80f315e5c383424072959a583e5b90. Compared with the round before it only has four small screen fixes, a change to how bots walk around a wreck (#1368) and a fix for the recoil of roof guns (#1370).
 
 Rules as before: local copy only, never save to Roblox, never publish, never open the shared place. At most one other Studio window, 20 GB free on C, 12 GB free memory, stop Play under 5 GB. If a person is using the PC, don't start: report that instead.
 
@@ -12,7 +12,7 @@ Use the local copy of the last round with this code in it, without the test-only
 2. **iPad upright (1 min).** Featured page: a picture 1 second and one 4 seconds after opening. The crate OPEN YOUR CRATES is black only in the first one, because every card lights up from a dark shape.
 3. **End of a match (4 min).** On PC, a script that looks at every frame: is the results band (`MatchHud`, the frame with DEFEAT or VICTORY) visible in the same frame as any menu button at the left edge (SHOP, PARTS, DAILY)? Expected: never, for the whole time from the end of the match until 2 seconds after the band is gone. The buttons do come back afterwards.
 4. **Bots around a wreck (8 min).** Solo match with as many bots as the map takes, watched from a spectator seat, with a script that writes down for every bot once a second: position, whether it moves, whether it has shot in the last second. Expected: no bot stands still or slides along one wall for more than 20 seconds while an enemy is within 400 studs, and the match ends by itself. Write down the longest time any two bots within 400 studs of each other went without a shot. Flying bots too, if there are any.
-5. **Empty pictures (2 min).** In the last round the reward popup and the Scrap tile had empty spots. Preload every id of `src/client/UiImages.luau` with `ContentProvider:PreloadAsync` and its callback: list each one that isn't `Success`. Then open the reward popup and the Scrap tile again: which id is empty there?
+5. **Roof cannon (2 min).** A Junk cannon on the roof and one on the side, fire level, watch from the side: every muzzle hops up a little, none jerks sideways or down.
 6. All red and orange lines of the log since Play. Then close the window.
 
 Report for each step: passed or not, numbers, pictures of anything odd (branch `claude/project-thread-mivw2e`, folder `tmp-next-pictures-2`).
