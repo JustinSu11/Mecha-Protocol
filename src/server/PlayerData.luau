@@ -24,6 +24,7 @@ local PilotRanks = require(ReplicatedStorage.Shared.PilotRanks)
 local Products = require(ReplicatedStorage.Shared.Products)
 local Purchases = require(ReplicatedStorage.Shared.Purchases)
 local SaveRecord = require(ReplicatedStorage.Shared.SaveRecord)
+local Settings = require(ReplicatedStorage.Shared.Settings)
 local Season = require(ReplicatedStorage.Shared.Season)
 local TesterKit = require(ReplicatedStorage.Shared.TesterKit)
 local TimeRewards = require(ReplicatedStorage.Shared.TimeRewards)
@@ -367,6 +368,21 @@ function PlayerData.orderEmotes(player: Player, ids: { string })
 	end
 end
 
+-- Their device reads its settings from these.
+local function showSettings(player: Player, save: SaveRecord.Save)
+	for _, setting in Settings.list do
+		player:SetAttribute(`Setting{setting.id}`, Settings.get(save.settings, setting.id))
+	end
+end
+
+function PlayerData.saveSettings(player: Player, values: Settings.Values)
+	local save = saves[player]
+	if save then
+		save.settings = values
+		showSettings(player, save)
+	end
+end
+
 -- Shows the player what they have. The HUD and the crate screen read these.
 local function publish(player: Player, save: SaveRecord.Save)
 	player:SetAttribute("Scrap", save.scrap)
@@ -397,6 +413,7 @@ local function publish(player: Player, save: SaveRecord.Save)
 	player:SetAttribute("Clone", save.deaths + 1)
 	player:SetAttribute(Emotes.ORDER, table.concat(save.emotes, ","))
 	showTitle(player, save)
+	showSettings(player, save)
 	-- The shop's Season tab shows the level, the bar to the next one and whether the premium track is open.
 	player:SetAttribute("SeasonNumber", save.season.number)
 	player:SetAttribute("SeasonLevel", Season.level(save.season))

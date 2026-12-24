@@ -940,4 +940,20 @@ for seed = 1, 40 do
 	pass(5)
 end
 
+-- A player's settings follow them: what they save is kept, and another server hands it back to their device.
+do
+	local first, second = newServer("Tuned"), newServer("Later")
+	local tuner = first.join(91)
+	pass(5)
+	assert(tuner:GetAttribute("SettingLookSpeed") == 100 and tuner:GetAttribute("SettingFewerFlashes") == 0)
+	first.data.saveSettings(tuner, { LookSpeed = 150, FewerFlashes = 1 })
+	assert(tuner:GetAttribute("SettingLookSpeed") == 150, "The change doesn't show")
+	first.leave(tuner)
+	pass(20)
+	local again = second.join(91)
+	pass(5)
+	assert(again:GetAttribute("SettingLookSpeed") == 150 and again:GetAttribute("SettingFewerFlashes") == 1)
+	assert(again:GetAttribute("SettingGameVolume") == 100, "An untouched one moved")
+end
+
 print("ok: saves survive leaving, moving on, shutting down and an admin's visit as a new player")

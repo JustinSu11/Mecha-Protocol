@@ -11,6 +11,7 @@ local CameraFrame = require(Shared:WaitForChild("CameraFrame"))
 local MouseAim = require(Shared:WaitForChild("MouseAim"))
 local LiftView = require(script.Parent:WaitForChild("LiftView"))
 local MouseLock = require(script.Parent:WaitForChild("MouseLock"))
+local PlayerSettings = require(script.Parent:WaitForChild("PlayerSettings"))
 
 local MechCamera = {}
 
@@ -94,23 +95,35 @@ end
 
 -- Which way the mouse has turned the view, or nothing while the mouse is free.
 local view: { pitch: number, yaw: number }? = nil
+-- The view of the last frame, for the look speed of a stick or a touch. Nothing when this frame doesn't follow it.
+local shown: CFrame? = nil
 
 -- Turns the camera with the mouse while MouseLock holds it. It turns the view of the last frame and not what Roblox's
--- camera made of it, so the two never add up.
-local function steer(camera: Camera)
-	if not MouseLock.isHeld() then
+-- camera made of it, so the two never add up. Otherwise Roblox's camera turns it, and the player's look speed applies to
+-- how far it turned since the last frame. Returns whether it set which way the camera looks.
+local function steer(camera: Camera): boolean
+	local speed = PlayerSettings.lookSpeed()
+	local pitch: number, yaw: number
+	if MouseLock.isHeld() then
+		pitch, yaw = camera.CFrame:ToOrientation()
+		if view then
+			local moved = UserInputService:GetMouseDelta() * speed
+			-- A setting in Roblox's own menu. The player's mouse sensitivity is already in the pixels.
+			local flip = UserSettings():GetService("UserGameSettings"):GetCameraYInvertValue()
+			pitch, yaw = MouseAim.turn(view.pitch, view.yaw, moved.X, moved.Y * flip)
+		end
+		view = { pitch = pitch, yaw = yaw }
+	else
 		view = nil
-		return
+		if not shown or speed == 1 then
+			return false
+		end
+		local fromPitch, fromYaw = shown:ToOrientation()
+		local toPitch, toYaw = camera.CFrame:ToOrientation()
+		pitch, yaw = MouseAim.paced(fromPitch, fromYaw, toPitch, toYaw, speed)
 	end
-	local pitch, yaw = camera.CFrame:ToOrientation()
-	if view then
-		local moved = UserInputService:GetMouseDelta()
-		-- A setting in Roblox's own menu. The player's mouse sensitivity is already in the pixels.
-		local flip = UserSettings():GetService("UserGameSettings"):GetCameraYInvertValue()
-		pitch, yaw = MouseAim.turn(view.pitch, view.yaw, moved.X, moved.Y * flip)
-	end
-	view = { pitch = pitch, yaw = yaw }
 	camera.CFrame = CFrame.new(camera.CFrame.Position) * CFrame.fromOrientation(pitch, yaw, 0)
+	return true
 end
 
 -- Runs right after Roblox's camera has moved, and lifts it so the mech is in the lower half of the screen. Roblox's own
@@ -128,23 +141,23 @@ local function guard()
 	RunService:BindToRenderStep("MechCameraWalls", Enum.RenderPriority.Camera.Value + 1, function(step: number)
 		local camera, root = workspace.CurrentCamera, followed
 		if not camera or not root then
-			subject, view = nil, nil
+			subject, view, shown = nil, nil, nil
 			return
 		end
 		if camera.CameraType == Enum.CameraType.Scriptable then
-			view = nil
+			view, shown = nil, nil
 			return
 		end
 		-- The mech was destroyed, and the next one to watch isn't here yet. Roblox's camera would zoom into the wreck.
 		if not root:IsDescendantOf(workspace) then
-			view = nil
+			view, shown = nil, nil
 			if subject == root and last then
 				camera.CFrame = last
 			end
 			return
 		end
 		if camera.CameraSubject ~= root then
-			subject, view = nil, nil
+			subject, view, shown = nil, nil, nil
 			return
 		end
 		local middle = root.Position
@@ -157,8 +170,11 @@ local function guard()
 			camera.CFrame = CFrame.lookAlong(camera.CFrame.Position, heading)
 			view = nil
 		else
-			steer(camera)
-			if view then
+			-- A new mech starts from where Roblox's camera has it.
+			if subject ~= root then
+				shown = nil
+			end
+			if steer(camera) then
 				way = -camera.CFrame.LookVector
 			end
 		end
@@ -206,7 +222,7 @@ local function guard()
 		wanted = math.min(CameraBoom.zoom(wanted, distance, NEAREST, held), FARTHEST)
 		length = CameraBoom.next(length, wanted, clear, ahead, step)
 		camera.CFrame += pivot + way * length - camera.CFrame.Position
-		last = camera.CFrame
+		last, shown = camera.CFrame, camera.CFrame
 	end)
 end
 

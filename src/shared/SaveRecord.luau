@@ -8,6 +8,7 @@ local Contracts = require("./Contracts")
 local Crates = require("./Crates")
 local Paint = require("./Paint")
 local Season = require("./Season")
+local Settings = require("./Settings")
 local StarterKit = require("./StarterKit")
 
 local SaveRecord = {}
@@ -53,6 +54,8 @@ export type Save = {
 	gifting: { [string]: number },
 	-- The order of their emote wheel, as ids. Empty until they change it. See Emotes.sorted.
 	emotes: { string },
+	-- What they changed in the settings. See Settings.
+	settings: Settings.Values,
 }
 -- What the player bought from the Black Market on `day`, counted in days since 1970 UTC.
 export type Market = { day: number, bought: { [string]: number } }
@@ -71,7 +74,7 @@ export type Record = { save: Save, lock: Lock? }
 -- Version 16 added firstFightDone. Version 17 added extras, season and gifting. Version 18 added emotes.
 -- Version 19 added the color of the effects to paint and schemes. `Paint.read` adds it to older ones.
 -- kingpinMark has no version of its own: it is optional, and servers from before it open the save and ignore it. A higher
--- number would make them refuse the save, so nobody could go back to an older version of the game.
+-- number would make them refuse the save, so nobody could go back to an older version of the game. settings is the same.
 local VERSION = 19
 -- Roblox only sends a purchase again until it was confirmed, so old ones can go.
 SaveRecord.MOST_RECEIPTS = 100
@@ -109,6 +112,7 @@ local function fresh(): Save
 		season = Season.fresh(),
 		gifting = {},
 		emotes = {},
+		settings = {},
 	}
 end
 
@@ -325,6 +329,8 @@ local function readSave(raw: unknown): Save?
 		season = season,
 		gifting = gifting,
 		emotes = emotes,
+		-- Only comfort, so what is bad or missing is left out and the save still opens.
+		settings = Settings.read(data.settings),
 	}
 	for _, stored in builds :: { [unknown]: unknown } do
 		local build = MechLayout.read(stored)

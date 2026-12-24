@@ -124,6 +124,11 @@ local modules: { [string]: any } = {
 	CameraFrame = require("../src/shared/CameraFrame"),
 	MouseAim = require("../src/shared/MouseAim"),
 	LiftView = { ground = {} },
+	PlayerSettings = {
+		lookSpeed = function()
+			return 1
+		end,
+	},
 	MouseLock = {
 		isHeld = function()
 			return false

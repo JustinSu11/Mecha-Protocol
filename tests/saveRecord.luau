@@ -127,6 +127,17 @@ assert(#seasoned.save.emotes == 0, "Nobody has changed their wheel yet")
 record.save.emotes = { "Wave", "SquadUp" }
 local _, waver = SaveRecord.open(stored(record), "A", 1000)
 assert(waver and table.concat(waver.save.emotes, " ") == "Wave SquadUp", "The order of the emote wheel got lost")
+-- Settings came after version 19 too. A bad one is dropped, and the save still opens.
+assert(next(waver.save.settings) == nil, "Nobody has changed a setting yet")
+record.save.settings = { LookSpeed = 150, FewerFlashes = 1 }
+local _, tuned = SaveRecord.open(stored(record), "A", 1000)
+assert(tuned and tuned.save.settings.LookSpeed == 150 and tuned.save.settings.FewerFlashes == 1, "Settings got lost")
+for name, bad in { text = "loud", number = 7, list = { LookSpeed = 1000 } } :: { [string]: unknown } do
+	local data = stored(record.save) :: { [string]: unknown }
+	data.settings = bad
+	local result, opened = SaveRecord.open({ save = data }, "A", 1000)
+	assert(result == "ok" and opened and next(opened.save.settings) == nil, `Settings that are a {name} did harm`)
+end
 local old = stored(record.save) :: { [string]: unknown }
 old.version, old.scrap, old.xp, old.level = 1, nil, nil, nil
 old.crates, old.drops = nil, nil

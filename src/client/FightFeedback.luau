@@ -10,6 +10,7 @@ local Ability = require(Shared:WaitForChild("Ability"))
 local FightFeel = require(Shared:WaitForChild("FightFeel"))
 local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local Menders = require(script.Parent:WaitForChild("Menders"))
+local PlayerSettings = require(script.Parent:WaitForChild("PlayerSettings"))
 local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
@@ -119,7 +120,7 @@ function FightFeedback.start()
 			GameSounds.play("HitMark")
 		end
 		if nowPower < power then
-			flash = math.max(flash, FightFeel.flash(power - nowPower))
+			flash = math.max(flash, PlayerSettings.flash(FightFeel.flash(power - nowPower)))
 		end
 		if nowKills > kills then
 			GameSounds.play("Kill")
