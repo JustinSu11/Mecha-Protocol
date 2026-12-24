@@ -33,10 +33,22 @@ In the picture the screens show a painted fight and sample text. In the game the
 - [yard_look.luau](../../models/map/yard_look.luau) puts them in front of the plain parts in Studio. `giant_ring.luau` calls it once the yard stands. [look_kit.luau](../../models/map/look_kit.luau) has what it shares with the bays.
 - [bay_textures.py](../../models/map/bay_textures.py) draws the ground (`yard`). All other pictures are those of the bays.
 - [YardShow.luau](../../src/server/YardShow.luau) picks the top performers, and [YardScreens.luau](../../src/client/YardScreens.luau) draws them on each device. A screen only gets a `Turn` from [the shared module](../../src/shared/YardShow.luau), so its source can change.
+- [yard_far.py](../../models/map/yard_far.py) makes the backdrop for weak phones and takes its picture.
 - [bay_upload.py](../../models/map/bay_upload.py) packs the meshes together with those of the bays.
 
 ## Numbers
 
-The yard has 814 pieces and about 545,000 triangles in 40 different meshes, the largest with under 5,000. It stood in Studio for the first time on 2026-12-24, in a local copy and not in Play. Its frame rate is **not measured yet**.
+The yard has 847 pieces and about 551,000 triangles in 43 different meshes, the largest with under 5,000. It stood in Studio for the first time on 2026-12-24, in a local copy. Its frame rate is **not measured yet**.
 
-At graphics level 1 the yard is nearly empty: from its middle neither the gates nor the stage are drawn, and only the ground close by is. At level 3 a mech right outside its gate sees all of its side, but not the far one (tried the same day). Larger meshes don't help here as they do in the bays, because the yard is 6,400 studs wide and a mesh can have 2,048.
+## Weak phones
+
+Roblox draws nothing whose box is more than [500 studs away at graphics level 1, 800 at level 2, 1,200 at level 3 and 1,600 at level 4](https://topofgames.org/news/roblox-raises-minimum-draw-distance-to-500-studs-across-all-devices). Terrain is cut off the same way. In Studio on 2026-12-24 the yard was an empty blue plain at level 1, with only the big screens in it. A mesh part can't be larger than 2,048 studs, so the trick of the bays (large meshes whose box is always around the camera) doesn't reach across a yard of 6,400.
+
+So [yard_far.py](../../models/map/yard_far.py) makes a far backdrop: the fronts, the halls behind them, the stage, the targets and the ground as the simplest shapes there are, 1,202 triangles in three meshes. A `SpecialMesh` has no such size limit. A speck in two corners makes the box of each one as wide as the whole hangar, so it is drawn on every device.
+
+- **One picture for all of it.** The script photographs the real pieces, straight on and without light, so far and near look alike.
+- **It hides just inside the plain parts,** on every graphics level. After changing a size of the bays or the yard, render the yard with the backdrop in pink and look for pink.
+- **What hangs over a mech is a piece of its own,** with the tag `Overhead`.
+- **Mechs that are too far away still vanish.** No backdrop can fix that.
+
+The box around a huge flat `SpecialMesh` was tried in Studio and works at level 1. The backdrop itself was **not seen in Studio yet**, because a `SpecialMesh` only takes uploaded meshes.

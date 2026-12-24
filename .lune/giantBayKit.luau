@@ -57,7 +57,12 @@ function GiantBayKit.dresser(name: string, list)
 	for piece, info in list.pieces do
 		ids[piece] = Instance.new("MeshPart")
 		ids[piece].Size = Vector3.new(table.unpack(info.size))
+		-- Pieces of the far backdrop go in by number.
+		if info.sheet == "far" then
+			ids[piece] = 1
+		end
 	end
+	ids["YardFar.Color"] = 1
 	for _, look in { "BayTrim", "BayFloor", "BayMarks", "BayScreens", "YardGround" } do
 		ids[look] = Instance.new("SurfaceAppearance")
 	end
