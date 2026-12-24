@@ -13,12 +13,19 @@ local SpawnPlan = require(script.Parent.SpawnPlan)
 local HIGHEST = 147
 -- Seconds the last part of the ride takes, up into the arena. The arrivals in src/client/LookShows.luau end within it.
 local RISE = 4.5
+-- Seconds an empty launch pad takes back up to the floor of the yard.
+local RAISE = 4
+-- How far a mech or pilot has to be below the floor to count as fallen into a pad's shaft, in studs.
+local SUNK = 8
 
 local Launch = {}
 export type Rider = { model: Model, player: Player? }
 export type Squad = { airlock: Model, riders: { Rider } }
+-- Takes out whoever is over a used airlock and isn't going. `isThere` picks who, by default everyone over its floor.
+export type Sweep = (isThere: ((Model, Model) -> boolean)?) -> ()
 type Passenger = { model: Model, root: BasePart, anchored: boolean, offset: CFrame }
 type Trip = {
+	lock: Model,
 	leaves: { BasePart },
 	source: BasePart,
 	platform: BasePart,
@@ -64,8 +71,16 @@ local function moveWhole(p: BasePart, goal: CFrame)
 	p.CFrame = goal
 end
 
--- The leaves of an airlock's door. HangarDoor is the one that reaches the floor.
+-- A launch pad is an airlock without a door: it lies open in the hangar's yard.
+function Launch.isPad(airlock: Model): boolean
+	return airlock:FindFirstChild("HangarDoor") == nil
+end
+
+-- The leaves of an airlock's door. HangarDoor is the one that reaches the floor. A launch pad has none.
 local function leavesOf(lock: Model): { BasePart }
+	if Launch.isPad(lock) then
+		return {}
+	end
 	local leaves = { part(lock, "HangarDoor") }
 	for _, item in lock:GetChildren() do
 		local name: string = item.Name
@@ -118,9 +133,27 @@ end
 
 -- Whether a mech stands in front of the airlock, such as when the first one inside blocks the way.
 function Launch.isAtDoor(airlock: Model, model: Model): boolean
+	if Launch.isPad(airlock) then
+		return false
+	end
 	local door = part(airlock, "HangarDoor")
 	local pos = home(door):PointToObjectSpace(model:GetPivot().Position)
 	return ReadyCheck.isAtDoor(pos.X, pos.Z, door.Size.X, MechSize.beyond(model))
+end
+
+-- How far below the floor around a pad the lowest point of a mech or pilot is, in studs.
+local function depthBelow(airlock: Model, model: Model): number
+	local source = part(airlock, "Platform")
+	local box, size = model:GetBoundingBox()
+	local height = math.abs(box.RightVector.Y) * size.X
+		+ math.abs(box.UpVector.Y) * size.Y
+		+ math.abs(box.LookVector.Y) * size.Z
+	return home(source).Position.Y + source.Size.Y / 2 - (box.Position.Y - height / 2)
+end
+
+-- Whether a mech or pilot has dropped into the shaft under a pad.
+function Launch.isSunk(airlock: Model, model: Model): boolean
+	return Launch.isOver(airlock, model) and depthBelow(airlock, model) > SUNK
 end
 
 -- Called only in an empty arena, after the previous roster has been returned.
@@ -181,7 +214,7 @@ local function choosePlaces(yard: Model, count: number): { CFrame }
 	return places
 end
 
-local function travel(trips: { Trip }, seconds: number, move: (Trip, number) -> ())
+local function travel(trips: { Trip }, seconds: number, move: (Trip, number) -> (), after: (() -> ())?)
 	-- One clock and one final update for the whole roster, even on slow frames.
 	local elapsed = 0
 	repeat
@@ -190,6 +223,9 @@ local function travel(trips: { Trip }, seconds: number, move: (Trip, number) -> 
 		local amount = t * t * (3 - 2 * t)
 		for _, trip in trips do
 			move(trip, amount)
+		end
+		if after then
+			after()
 		end
 	until elapsed >= seconds
 end
@@ -202,9 +238,36 @@ local function carry(trip: Trip, frame: CFrame)
 	end
 end
 
+-- Brings the empty pads back up, because the yard stays in use during the fight and must not have holes. Whoever falls
+-- into a shaft on the way is taken out before the floor gets to them.
+local function raise(pads: { Trip }, down: Vector3, sweep: Sweep)
+	travel(pads, RAISE, function(trip, t)
+		moveWhole(trip.source, home(trip.source) - down * (1 - t))
+	end, function()
+		sweep(Launch.isSunk)
+		-- What no player pilots, such as the target of a first fight, is put back up on the floor.
+		local mechs = workspace:FindFirstChild("Mechs")
+		for _, mech in if mechs then mechs:GetChildren() else {} do
+			if not mech:IsA("Model") or mech:GetAttribute("InMatch") == true then
+				continue
+			end
+			for _, trip in pads do
+				if Launch.isSunk(trip.lock, mech) then
+					mech:PivotTo(mech:GetPivot() + Vector3.yAxis * depthBelow(trip.lock, mech))
+					local root = mech.PrimaryPart
+					if root then
+						root.AssemblyLinearVelocity = Vector3.zero
+					end
+				end
+			end
+		end
+	end)
+end
+
 -- `sweep` takes out whoever got into an airlock too late. It runs when the doors have shut, and once more when the
--- platforms are down, because a player's own device hears of the door a moment later.
-function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
+-- platforms are down, because a player's own device hears of the door a moment later. On pads it also runs while they
+-- come back up.
+function Launch.launch(yard: Model, squads: { Squad }, sweep: Sweep)
 	assert(yard:GetAttribute("LiftState") == "Ready" and #squads > 0, "No launch ready")
 	local down = Vector3.yAxis * depth(yard)
 	assert(#squads <= #lifts, "The map has fewer lifts than squads")
@@ -244,6 +307,7 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 			table.insert(passengers, { model = model, root = root, anchored = root.Anchored, offset = offset })
 		end
 		trips[i] = {
+			lock = lock,
 			leaves = leavesOf(lock),
 			source = source,
 			platform = platform,
@@ -287,6 +351,16 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 		sweep()
 		for _, trip in trips do
 			carry(trip, home(trip.platform) - down)
+		end
+		local pads: { Trip } = {}
+		for _, trip in trips do
+			if Launch.isPad(trip.lock) then
+				table.insert(pads, trip)
+			end
+		end
+		if #pads > 0 then
+			-- Beside the riders' own ride, which doesn't wait for it.
+			task.spawn(raise, pads, down, sweep)
 		end
 		travel(trips, 1.5, function(trip, t)
 			trip.hatch.CFrame = home(trip.hatch) * CFrame.new((trip.hatch.Size.X + 6) * t, -5 * math.min(1, t * 5), 0)

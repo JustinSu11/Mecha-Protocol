@@ -47,6 +47,13 @@ view.hasCrateFailed = true
 assert(string.find(Steps.prompt("Crate", view), "Shop"), "Nobody tells them where the Rustbox is")
 view.isPiloting = true
 
+-- On a map with launch pads the last step says to stand on one.
+view.launchPads = true
+assert(Steps.prompt("Airlock", view) == "Stand on a launch pad for a real match")
+view.input = "Touch"
+assert(Steps.prompt("Airlock", view) == "Stand on a launch pad")
+view.input, view.launchPads = "Keys", nil
+
 -- The marker: on its spot, or at the edge on the side to turn to.
 local function marker(x: number, y: number, depth: number): string
 	local left, top = Steps.markerAt(x, y, depth, 1000, 600, {})

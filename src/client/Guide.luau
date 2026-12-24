@@ -69,6 +69,7 @@ function Guide.read(): (FirstFight.Stage?, string)
 		local point = Trigger.aimPoint(own)
 		hasAimed = point ~= nil and (point - target:GetPivot().Position).Magnitude < ON_TARGET
 	end
+	local match = ReplicatedStorage:FindFirstChild("MatchState")
 	return stage,
 		FirstFight.prompt(stage, {
 			input = readInput(),
@@ -77,6 +78,7 @@ function Guide.read(): (FirstFight.Stage?, string)
 			hasAimed = hasAimed,
 			isRepairing = own ~= nil and own:GetAttribute("Repairing") == true,
 			hasCrateFailed = Guide.hasCrateFailed,
+			launchPads = match ~= nil and match:GetAttribute("LaunchPads") == true,
 		})
 end
 

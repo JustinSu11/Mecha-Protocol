@@ -65,7 +65,7 @@ local function addTarget(player: Player, visit: Visit, home: Vector3)
 	visit.target, visit.zone = mech, if arena ~= MechHealth.YARD then zone else nil
 end
 
--- The nearest airlock without another player's mech in it.
+-- The nearest airlock or launch pad without another player's mech in it.
 local function nearestAirlock(yard: Model, player: Player, from: Vector3): Vector3?
 	local ring = yard:FindFirstChild("HangarRing")
 	local folder = ring and ring:FindFirstChild("Airlocks")

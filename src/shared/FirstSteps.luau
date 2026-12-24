@@ -8,7 +8,8 @@ local StarterKit = require("./StarterKit")
 local FirstSteps = {}
 
 -- `how` says where to do it. Each gives Scrap or one crate, by crate ID.
-export type Step = { id: string, name: string, how: string, scrap: number?, crate: string? }
+-- `padHow` says it for a map with launch pads in place of airlocks.
+export type Step = { id: string, name: string, how: string, padHow: string?, scrap: number?, crate: string? }
 -- The parts of a save it needs.
 export type Save = {
 	builds: { BuildRules.Build },
@@ -25,7 +26,13 @@ export type Save = {
 FirstSteps.list = {
 	{ id = "Target", name = "Beat the target", how = "Or destroy any mech in a match", scrap = 300 },
 	{ id = "Part", name = "Put a part on", how = "Open the builder at your dock", scrap = 300 },
-	{ id = "Match", name = "Finish a match", how = "Walk into an airlock in the break", scrap = 500 },
+	{
+		id = "Match",
+		name = "Finish a match",
+		how = "Walk into an airlock in the break",
+		padHow = "Stand on a launch pad in the break",
+		scrap = 500,
+	},
 	{ id = "Kill", name = "Destroy a mech", how = "Shoot its parts off in a match", scrap = 500 },
 	{ id = "Paint", name = "Paint your mech", how = "Paint it in the builder and save", scrap = 300 },
 	{ id = "Level", name = "Reach level 3", how = "Every match gives XP", crate = "Rustbox" },
