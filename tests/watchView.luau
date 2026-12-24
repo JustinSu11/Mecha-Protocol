@@ -294,6 +294,18 @@ watching = ""
 draw()
 assert(away(PILOT) < 20, `Without a fight, the view is {away(PILOT)} studs from the pilot`)
 
+-- Getting up again before the first mech has loaded, or while nobody fights. The server brings them home all the same.
+for _, name in { "Someone far away", "" } do
+	watching = nil
+	draw()
+	local before = cleared
+	watching = name
+	draw()
+	watching = nil
+	draw()
+	assert(cleared == before + 1, `Getting up from "{name}", nothing keeps the rig out of the view`)
+end
+
 -- On an upright phone, the thumbstick and the jump button lay over the buttons that switch mechs, and the way back over
 -- the time of the match. The time is in the top 90 pixels, 190 wide in the middle. The row is the bottom 62.
 watching = "B"

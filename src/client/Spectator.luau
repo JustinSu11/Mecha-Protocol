@@ -134,6 +134,7 @@ function Spectator.start()
 	while true do
 		local watching = player:GetAttribute("Watching")
 		local isSeated = typeof(watching) == "string"
+		local isBack = false
 		if isSeated ~= gui.Enabled then
 			gui.Enabled = isSeated
 			-- Nobody walks in a seat, and the thumbstick and the jump button cover the buttons on an upright phone.
@@ -144,6 +145,8 @@ function Spectator.start()
 				ContextActionService:UnbindAction("WatchPrevious")
 				ContextActionService:UnbindAction("WatchNext")
 				leftAt = os.clock()
+				-- Also for someone who gets up before the first mech has loaded. The server moves them home as well.
+				isBack = true
 			end
 		end
 		if isSeated then
@@ -163,8 +166,11 @@ function Spectator.start()
 				MechCamera.follow(mech, root)
 			else
 				MechCamera.release()
-				task.spawn(StartView.back)
+				isBack = true
 			end
+		end
+		if isBack then
+			task.spawn(StartView.back)
 		end
 		if not isLoading then
 			local pilot = mech and mech:GetAttribute("Pilot")
