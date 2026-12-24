@@ -1,5 +1,6 @@
 -- Run on the CLIENT while playing. Lists what a picture can hide: cut text, things off the screen, buttons under
--- Roblox's own, and card grids that leave room for another card. Prints one line per find and a count at the end.
+-- Roblox's own, words on other words, boxes much bigger than what is in them, and card grids that leave room for another
+-- card. Prints one line per find and a count at the end.
 local GuiService = game:GetService("GuiService")
 local UserInputService = game:GetService("UserInputService")
 local gui = game:GetService("Players").LocalPlayer.PlayerGui
@@ -64,6 +65,46 @@ for _, item in gui:GetDescendants() do
 		else
 			print(`grid ok | {item:GetFullName():match("PlayerGui%.(.*)")} | {perLine} per line of {count}, {math.floor(empty)} pixels left`)
 		end
+	end
+end
+-- Words that lie on other words of the same screen. Only the part of a label that has letters counts.
+local words = {}
+for _, item in gui:GetDescendants() do
+	local isText = item:IsA("TextLabel") or item:IsA("TextButton")
+	if not isText or item.Text == "" or item.TextTransparency >= 1 or not isShown(item) or item:FindFirstAncestorWhichIsA("BillboardGui") then
+		continue
+	end
+	local box, letters = item.AbsoluteSize, item.TextBounds
+	local x = if item.TextXAlignment == Enum.TextXAlignment.Left then 0 elseif item.TextXAlignment == Enum.TextXAlignment.Right then box.X - letters.X else (box.X - letters.X) / 2
+	local y = if item.TextYAlignment == Enum.TextYAlignment.Top then 0 elseif item.TextYAlignment == Enum.TextYAlignment.Bottom then box.Y - letters.Y else (box.Y - letters.Y) / 2
+	local at = item.AbsolutePosition + Vector2.new(x, y)
+	-- What a list has scrolled away isn't there.
+	local list = item:FindFirstAncestorWhichIsA("ScrollingFrame")
+	if list and (at.Y < list.AbsolutePosition.Y or at.Y + letters.Y > list.AbsolutePosition.Y + list.AbsoluteSize.Y) then
+		continue
+	end
+	table.insert(words, { item = item, at = at, to = at + letters, screen = item:FindFirstAncestorWhichIsA("ScreenGui") })
+end
+for i, a in words do
+	for j = i + 1, #words do
+		local b = words[j]
+		local wide = math.min(a.to.X, b.to.X) - math.max(a.at.X, b.at.X)
+		local high = math.min(a.to.Y, b.to.Y) - math.max(a.at.Y, b.at.Y)
+		-- A line is taller than its letters, so lines that only touch are fine.
+		if wide > 3 and high > 0.35 * math.min(a.to.Y - a.at.Y, b.to.Y - b.at.Y) and not a.item:IsDescendantOf(b.item) and not b.item:IsDescendantOf(a.item) then
+			say("OVERLAP", a.item, `"{a.item.ContentText}" and "{b.item.ContentText}" of {b.item:GetFullName():match("PlayerGui%.(.*)")}, {math.round(wide)} x {math.round(high)}`)
+		end
+	end
+end
+-- A box with a list in it that ends far below the list.
+for _, item in gui:GetDescendants() do
+	local list = item:IsA("UIListLayout") and item.Parent
+	if not list or not list:IsA("GuiObject") or list:IsA("ScrollingFrame") or list.BackgroundTransparency >= 1 or not isShown(list) then
+		continue
+	end
+	local empty = list.AbsoluteSize.Y - item.AbsoluteContentSize.Y
+	if empty > 60 and item.AbsoluteContentSize.Y > 0 then
+		say("ROOMY", list, `{math.round(list.AbsoluteSize.Y)} high for {math.round(item.AbsoluteContentSize.Y)} of content`)
 	end
 end
 print(`scale {found.scale or 1}`)
