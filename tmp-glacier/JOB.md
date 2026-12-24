@@ -1,6 +1,6 @@
 # Glacier Steps in Studio: the first of the seven new maps
 
-About 40 minutes. Glacier Steps is an arena map that so far only exists in Blender. This test shows how it looks and plays in Roblox. It uses the test copy of the first arena, with other ground, other colors, a landmark (a radio telescope) and 732 trees.
+About 40 minutes. Glacier Steps is an arena map that so far only exists in Blender. This test shows how it looks and plays in Roblox. It uses the test copy of the first arena, with other ground, other colors, a landmark (a radio telescope) and 728 trees.
 
 **Rules.** Never the shared place, never publish, no uploads, no screen recording, no question to Justin and nothing that needs a click from Justin. One Studio window of your own. Before you open it: at least 20 GB free on C, at least 17 GB of free memory, and at most one other Studio window. If one of them isn't so, open nothing and report the numbers. If a script fails, fix that line in your copy, say what you changed, and go on.
 
