@@ -30,12 +30,12 @@ function HangarPrompts.start()
 	local row = Instance.new("Frame")
 	row.AnchorPoint = Vector2.new(0.5, 1)
 	row.BackgroundTransparency = 1
-	row.AutomaticSize = Enum.AutomaticSize.Y
 	row.Size = UDim2.new(1, -2 * GAP, 0, 0)
 	row.Parent = gui
 	local layout = ShopUi.list(row, GAP, true)
 	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	layout.Wraps = true
+	ShopUi.hug(row, layout, Enum.AutomaticSize.Y)
 	gui.Parent = player:WaitForChild("PlayerGui")
 	local panels: { [ProximityPrompt]: TextButton } = {}
 	-- The prompts hidden behind a window, with the distance to give back. The server switches Enabled itself, so this

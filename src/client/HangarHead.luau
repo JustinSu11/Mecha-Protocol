@@ -24,11 +24,14 @@ local LEVEL_TEXT, XP_TEXT, BAR_GAP, GAP, SCRAP_HEIGHT = pick(15, 11), pick(13, 1
 local TIP_WIDTH, TIP_LINE, TIP_SIDE, TIP_ENDS = pick(280, 210), 4, pick(12, 8), pick(8, 5)
 local TIP_TITLE, TIP_TEXT = pick(16, 12), pick(13, 11)
 
-export type Tag = { frame: Frame, show: (text: string?, isSmall: boolean) -> () }
+-- `beside` is the width at the right edge that something else takes, such as the level.
+export type Tag = { frame: Frame, show: (text: string?, isSmall: boolean, beside: number) -> () }
 export type Level = {
 	-- `text` is the XP toward the next level.
 	show: (level: number, share: number?, text: string, scrap: number) -> (),
 	hide: () -> (),
+	-- How far it reaches in from the right edge, with a gap. Nothing while it is hidden.
+	reach: () -> number,
 }
 -- Without a title it hides.
 export type Tip = { frame: Frame, show: (title: string?, text: string) -> () }
@@ -72,7 +75,7 @@ function HangarHead.tag(gui: ScreenGui): Tag
 	local measured, wide = "", 0
 	return {
 		frame = frame,
-		show = function(text: string?, isSmall: boolean)
+		show = function(text: string?, isSmall: boolean, beside: number)
 			frame.Visible = text ~= nil
 			if not text then
 				return
@@ -90,8 +93,10 @@ function HangarHead.tag(gui: ScreenGui): Tag
 			frame.Size = UDim2.fromOffset(math.ceil(wide) + 2 * fit.room, fit.height)
 			local whole = frame.Size.X.Offset + 2 * fit.slant
 			local before, after = TopStrip.taken(gui)
-			frame.Position =
-				UDim2.fromOffset(EdgeColumn.clock(TvScale.size(gui).X, whole, before, after), -TopStrip.height())
+			frame.Position = UDim2.fromOffset(
+				EdgeColumn.clock(TvScale.size(gui).X, whole, before, math.max(after, beside)),
+				-TopStrip.height()
+			)
 			left.Size, right.Size = UDim2.new(0, fit.slant, 1, 0), UDim2.new(0, fit.slant, 1, 0)
 			-- The plate is wide at the top and narrow at the bottom.
 			local angle = math.deg(math.atan2(fit.slant, fit.height))
@@ -106,11 +111,10 @@ function HangarHead.level(gui: ScreenGui): Level
 	row.Name = "LevelAndScrap"
 	row.AnchorPoint = Vector2.new(1, 0)
 	row.Size = UDim2.fromOffset(0, SCRAP_HEIGHT)
-	row.AutomaticSize = Enum.AutomaticSize.X
 	row.BackgroundTransparency = 1
 	row.Visible = false
 	row.Parent = gui
-	Ui.list(row, GAP, true)
+	Ui.hug(row, Ui.list(row, GAP, true), Enum.AutomaticSize.X)
 	TopStrip.follow(row, function()
 		local _, right = TopStrip.taken(gui)
 		row.Position = UDim2.new(1, -math.max(SIDE, right), 0, TOP - TopStrip.height())
@@ -150,6 +154,9 @@ function HangarHead.level(gui: ScreenGui): Level
 		hide = function()
 			row.Visible = false
 		end,
+		reach = function()
+			return if row.Visible then row.Size.X.Offset - row.Position.X.Offset + GAP else 0
+		end,
 	}
 end
 
@@ -159,13 +166,13 @@ function HangarHead.tip(gui: ScreenGui): Tip
 	frame.Name = "Tip"
 	frame.AnchorPoint = Vector2.new(1, 0)
 	frame.Size = UDim2.fromOffset(TIP_WIDTH, 0)
-	frame.AutomaticSize = Enum.AutomaticSize.Y
 	frame.Visible = false
-	Ui.list(frame, 0)
 	local room = Instance.new("UIPadding")
 	room.PaddingLeft, room.PaddingRight = UDim.new(0, TIP_LINE + TIP_SIDE), UDim.new(0, TIP_SIDE)
 	room.PaddingTop, room.PaddingBottom = UDim.new(0, TIP_ENDS), UDim.new(0, TIP_ENDS)
 	room.Parent = frame
+	-- `fitText` makes each label 4 pixels taller than its words, which would push the two apart.
+	Ui.hug(frame, Ui.list(frame, -4), Enum.AutomaticSize.Y)
 	-- The line can't be in the card, whose padding and list would move it.
 	local line = Instance.new("Frame")
 	line.AnchorPoint = Vector2.new(1, 0)
@@ -183,7 +190,7 @@ function HangarHead.tip(gui: ScreenGui): Tip
 	words.LayoutOrder = 2
 	for _, label in { title, words } do
 		label.Size = UDim2.fromScale(1, 0)
-		label.AutomaticSize = Enum.AutomaticSize.Y
+		Ui.fitText(label)
 	end
 	local function place()
 		local screen = TvScale.size(gui)

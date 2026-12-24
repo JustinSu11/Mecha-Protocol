@@ -45,10 +45,11 @@ local function halfHeight(box: CFrame, size: Vector3): number
 	) / 2
 end
 
--- Whether a pilot's camera can be at `from`. It turns around a point above the mech, which lies on the line it looks
--- along, and never goes behind a wall as seen from there. The device says where its camera is, so without this a cheater
--- could look over the hill they hide behind.
-local function isCamera(mech: Model, root: BasePart, from: Vector3, look: Vector3): boolean
+-- Where a pilot looks from who says that their camera is at `from`, or nothing if it can't be there. The camera turns
+-- around a point above the mech, which lies on the line it looks along, and never goes behind a wall as seen from there.
+-- What is behind the first wall doesn't count, so a cheater can't look over the hill they hide behind. An honest camera
+-- can be a bit inside a wall or a roof, because it checks for them more coarsely, and still sees what is before it.
+local function viewpoint(mech: Model, root: BasePart, from: Vector3, look: Vector3): Vector3?
 	local box, size = mech:GetBoundingBox()
 	local middle = root.Position
 	local flat = Vector3.new(look.X, 0, look.Z)
@@ -58,7 +59,7 @@ local function isCamera(mech: Model, root: BasePart, from: Vector3, look: Vector
 	local height = from.Y + look.Y * math.max(along, 0) - middle.Y
 	local pivot = middle + Vector3.yAxis * math.clamp(height, 0, CameraFrame.lift(top, FARTHEST))
 	if (from - pivot).Magnitude > FARTHEST + ON_THE_WAY then
-		return false
+		return nil
 	end
 	local ignored: { Instance } = {}
 	for _, other in MechHealth.mechs() do
@@ -68,7 +69,12 @@ local function isCamera(mech: Model, root: BasePart, from: Vector3, look: Vector
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = ignored
 	params.RespectCanCollide = true
-	return not workspace:Raycast(middle, pivot - middle, params) and not workspace:Raycast(pivot, from - pivot, params)
+	-- The end of the line from `start` to `goal`, or a stud before the first wall on it.
+	local function reach(start: Vector3, goal: Vector3): Vector3
+		local hit = workspace:Raycast(start, goal - start, params)
+		return if hit then hit.Position - (goal - start).Unit else goal
+	end
+	return reach(reach(middle, pivot), from)
 end
 
 -- Whether a line from `from` reaches the mech before anything else.
@@ -152,17 +158,18 @@ function Spotters.tagsFor(mech: Model): { Spotting.Tag }
 	return tags
 end
 
--- A pilot at `from` looks along `look`, which is one stud long, and wants to spot who is there.
+-- A pilot whose camera is at `from` looks along `look`, which is one stud long, and wants to spot who is there.
 function Spotters.use(mech: Model, from: Vector3, look: Vector3)
 	local root = mech.PrimaryPart
-	if not root or not isFighting(mech) or not isCamera(mech, root, from, look) then
+	local eye = if root and isFighting(mech) then viewpoint(mech, root, from, look) else nil
+	if not eye then
 		return
 	end
 	local now, readyAt = workspace:GetServerTimeNow(), mech:GetAttribute("SpotReadyAt")
 	if typeof(readyAt) == "number" and now < readyAt then
 		return
 	end
-	local enemy = find(mech, from, look)
+	local enemy = find(mech, eye, look)
 	if not enemy then
 		mech:SetAttribute("SpotReadyAt", now + Spotting.MISS_WAIT)
 		return

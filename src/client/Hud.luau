@@ -187,16 +187,16 @@ type Plate = {
 	show: (lines: { HudText.Line }, isSmall: boolean, most: number, look: PlateLook) -> (),
 }
 
-local function createPlate(parent: Instance): Plate
+local function createPlate(parent: Frame): Plate
 	local frame = Ui.panel(parent)
-	frame.AutomaticSize = Enum.AutomaticSize.XY
 	frame.BackgroundTransparency = 0.15
 	local edge = assert(frame:FindFirstChildOfClass("UIStroke"))
-	Ui.list(frame, 1)
+	local rows = Ui.list(frame, 1)
 	local padding = Instance.new("UIPadding")
 	padding.PaddingLeft = UDim.new(0, 14)
 	padding.PaddingRight = UDim.new(0, 10)
 	padding.Parent = frame
+	Ui.hug(frame, rows, Enum.AutomaticSize.XY)
 	-- Keeps the plate from changing width with every second of the timer.
 	local least = Instance.new("Frame")
 	least.BackgroundTransparency = 1
@@ -208,10 +208,11 @@ local function createPlate(parent: Instance): Plate
 	block.ZIndex = 2
 	block.Parent = parent
 	local function fitBlock()
-		block.Size = UDim2.fromOffset(4, TvScale.size(frame).Y)
+		parent.Size = frame.Size
+		block.Size = UDim2.fromOffset(4, frame.Size.Y.Offset)
 		block.Visible = frame.Visible
 	end
-	frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitBlock)
+	frame:GetPropertyChangedSignal("Size"):Connect(fitBlock)
 	frame:GetPropertyChangedSignal("Visible"):Connect(fitBlock)
 
 	local slots: { Slot } = {}
@@ -321,7 +322,6 @@ local function createPanel(parent: ScreenGui): Panel
 	frame.Name = "PowerPanel"
 	frame.BackgroundTransparency = 1
 	frame.Size = UDim2.fromOffset(PANEL_WIDTH, 0)
-	frame.AutomaticSize = Enum.AutomaticSize.Y
 	-- Follows the input the player uses now, so it moves when they switch, and a touch screen that also has a mouse
 	-- still counts as touch.
 	local function place()
@@ -336,7 +336,7 @@ local function createPanel(parent: ScreenGui): Panel
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(place)
 	frame.Visible = false
 	frame.Parent = parent
-	Ui.list(frame, PANEL_GAP)
+	Ui.hug(frame, Ui.list(frame, PANEL_GAP), Enum.AutomaticSize.Y)
 	local function row(height: number, order: number): Frame
 		local made = Instance.new("Frame")
 		made.BackgroundTransparency = 1
@@ -566,7 +566,6 @@ function Hud.start()
 	local top = Instance.new("Frame")
 	top.AnchorPoint = Vector2.new(0.5, 0)
 	top.Position = UDim2.fromScale(0.5, 0.02)
-	top.AutomaticSize = Enum.AutomaticSize.XY
 	top.BackgroundTransparency = 1
 	top.Parent = gui
 	local plate = createPlate(top)
@@ -773,7 +772,7 @@ function Hud.start()
 		end
 		-- Outside of a fight, the first line is the plate at the top.
 		local head = if fighter == nil and step == nil then lines[1] else nil
-		nextMatch.show(if head then head.text else nil, isNarrow or isShort)
+		nextMatch.show(if head then head.text else nil, isNarrow or isShort, levelRow.reach())
 		if head then
 			table.remove(lines, 1)
 			-- The lines start 2% down the screen, and the plate at its very top, in the strip with Roblox's buttons.

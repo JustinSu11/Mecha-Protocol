@@ -7,9 +7,10 @@ local OfferFit = require("../src/shared/OfferFit")
 local width, height = OfferFit.wide({ width = 575, height = 202 })
 assert(width == 575, "the card isn't as wide as the list")
 assert(10 + height <= 202, `the card ends {10 + height - 202} pixels below the list`)
--- On a PC it keeps the shape of the design, 1010 by 440, up to 900 pixels wide.
-local wide, high = OfferFit.wide({ width = 1100, height = 560 })
-assert(wide == 900 and math.abs(high / wide - 0.42) < 0.01, `{wide} by {high} on a PC`)
+-- On a PC it is as wide as the shop, like the cards of the other tabs, and keeps its shape, 1010 by 440. In Studio on
+-- 2026-12-24 it left the right 30% of the shop empty.
+local wide, high = OfferFit.wide({ width = 1248, height = 622 })
+assert(wide == 1248 and math.abs(high / wide - 0.42) < 0.01, `{wide} by {high} on a PC`)
 -- Never so flat that the items can't be recognized.
 local _, least = OfferFit.wide({ width = 600, height = 60 })
 assert(least >= 150, `only {least} pixels high`)

@@ -444,11 +444,10 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	tipPlate.AnchorPoint = Vector2.new(0.5, 0)
 	tipPlate.Position = UDim2.fromScale(0.5, 0)
 	tipPlate.Size = UDim2.fromScale(0, 1)
-	tipPlate.AutomaticSize = Enum.AutomaticSize.X
 	tipPlate.BackgroundTransparency = 1
 	tipPlate.Visible = false
 	tipPlate.Parent = tipHolder
-	Ui.list(tipPlate, 0, true)
+	Ui.hug(tipPlate, Ui.list(tipPlate, 0, true), Enum.AutomaticSize.X)
 	local tipStep = Ui.label(tipPlate, "", 17, Ui.fonts.number)
 	tipStep.LayoutOrder = 1
 	tipStep.BackgroundColor3 = Ui.colors.on
@@ -788,13 +787,12 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	ask.AnchorPoint = Vector2.new(0.5, 0.5)
 	ask.Position = UDim2.fromScale(0.5, 0.5)
 	ask.Size = UDim2.new(1, -24, 0, 0)
-	ask.AutomaticSize = Enum.AutomaticSize.Y
 	ask.ZIndex = 10
 	local askWidth = Instance.new("UISizeConstraint")
 	askWidth.MaxSize = Vector2.new(360, math.huge)
 	askWidth.Parent = ask
 	Ui.pad(ask, 12)
-	Ui.list(ask, 8)
+	Ui.hug(ask, Ui.list(ask, 8), Enum.AutomaticSize.Y)
 	local askText = Ui.label(ask, "", 16, Ui.fonts.strong)
 	askText.Size = UDim2.new(1, 0, 0, 24)
 	askText.ZIndex = 10
