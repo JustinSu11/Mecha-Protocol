@@ -10,6 +10,9 @@ DomeShape.BASE, DomeShape.HEIGHT = 180, 1500
 local RINGS = { 0, 12, 26, 42, 58, 72 }
 -- A mech may be this far past the dome before it counts as outside.
 local MARGIN = 60
+-- Nobody honest is this far under the arena's floor. The deepest ground that the search for lift places counts on is
+-- 200 studs down and the lifts' shafts go 192 down. The arena's lowest ground still has to be measured in Studio.
+local DEEPEST = 300
 
 -- `out` is how far the middle of a panel is from the middle of the arena, and `tilt` how far its top leans inward,
 -- in radians.
@@ -51,10 +54,10 @@ function DomeShape.corners(radius: number): { Corner }
 end
 
 -- Whether a place is under the dome. `out` is how far it is from the middle of the arena. Lower than the dome, the
--- walls of the ring decide.
+-- walls of the ring decide, down to a mech that has sunk under the ground, where nobody could hit it.
 function DomeShape.holds(radius: number, out: number, y: number): boolean
 	if y <= DomeShape.BASE then
-		return true
+		return y >= -DEEPEST
 	end
 	local wide, high = out / (radius + MARGIN), (y - DomeShape.BASE) / (DomeShape.HEIGHT + MARGIN)
 	return wide * wide + high * high <= 1
