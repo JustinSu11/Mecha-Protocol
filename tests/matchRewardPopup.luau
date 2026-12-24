@@ -197,19 +197,24 @@ fight()
 pay()
 assert(not card.Visible, "The card covers the fight")
 phase("End")
+-- DESIGN.md: the card and the results table never lie over each other.
+assert(not card.Visible and not Popup.isOpen(), "The card lies over the results table")
+phase("Break")
 assert(card.Visible and Popup.isOpen(), "The reward came a moment before the match ended, and its card never did")
 assert(texts[1].Text == "MATCH 1 REWARD!", `It says {texts[1].Text}`)
 nice.Activated.fire()
 assert(not card.Visible and not Popup.isOpen(), "Nice! doesn't close it")
-phase("Break")
+phase("Countdown")
 assert(not card.Visible, "It comes back after it was closed")
 
 -- The survivors get paid as the match ends.
 fight()
 phase("End")
 pay()
-assert(card.Visible, "It doesn't come for a player who survived the match")
+assert(not card.Visible, "The card of a survivor lies over the results table")
 phase("Break")
+assert(card.Visible, "It doesn't come for a player who survived the match")
+phase("Countdown")
 assert(card.Visible, "It closes by itself before the next match")
 fight()
 assert(not card.Visible, "It is still there in the next match")
@@ -218,6 +223,7 @@ assert(not card.Visible, "It is still there in the next match")
 pay()
 wasOnDeathCard = true
 phase("End")
+phase("Break")
 assert(not card.Visible, "The reward gets a second card")
 
 -- Its edges on an upright phone, a phone on its side and a computer, below Roblox's own bar.
@@ -226,6 +232,7 @@ for _, size in { { X = 389, Y = 704 }, { X = 360, Y = 582 }, { X = 844, Y = 332 
 	fight()
 	phase("End")
 	pay()
+	phase("Break")
 	local wide, high = card.Size.X.Offset * scale.Scale, card.Size.Y.Offset * scale.Scale
 	local top = card.Position.Y.Scale * size.Y - high / 2
 	assert(wide <= size.X - 16, `It is {wide} wide on a screen of {size.X}`)

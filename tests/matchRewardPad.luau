@@ -247,6 +247,8 @@ local function earn()
 	state:SetAttribute("Phase", "Fight")
 	state:SetAttribute("Phase", "End")
 	player:SetAttribute("EarnedMatchRewards", "1")
+	-- The results close.
+	state:SetAttribute("Phase", "Break")
 	step()
 end
 
