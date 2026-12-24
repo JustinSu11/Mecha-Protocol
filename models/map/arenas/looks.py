@@ -108,15 +108,44 @@ LANDMARK = {
 }
 
 
-# The bright skies in Roblox make every color a good deal lighter, so all colors are this much darker there than in the pictures.
-# It is what the first arena needed: its sand is (120, 85, 55) in the game and (201, 138, 85) in its pictures.
-DARKER = 0.6
+# The bright skies in Roblox make every color a good deal lighter, so a color is this much darker there than in the pictures.
+# With it the sand of the first arena looks as it does in its pictures: (198, 150, 102) in Roblox, (201, 138, 85) in Blender.
+DARKER = 0.5
+# The yard's own textures (arena_materials.luau) darken the color that the ground gets, and turn it brown: so much of red, green
+# and blue is left in linear light, measured by the first arena's thread in pictures from Roblox (arena_far.py). To see a violet
+# rock, it has to get more blue than that. Roblox's own textures, such as snow, aren't measured yet and count as 1.
+DIRT, STONE = (0.72, 0.59, 0.45), (0.46, 0.36, 0.26)
+LEFT = {"Sand": DIRT, "Ground": DIRT, "Mud": DIRT, "Salt": DIRT, "Rock": STONE, "Slate": STONE, "Basalt": STONE}
 
 
-def rgb(code, much=DARKER):
-    """The color for Roblox, from 0 to 255."""
-    return [int(code[i : i + 2], 16) * much for i in (1, 3, 5)]
+def linear(v):
+    v /= 255
+    return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
 
 
-def hexed(code):
-    return "#" + "".join(f"{round(v):02x}" for v in rgb(code))
+def coded(v):
+    return 255 * min(1, v * 12.92 if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055)
+
+
+def seen(material, color):
+    """How a color from 0 to 255 looks on this material in Roblox, as the color of plain plastic."""
+    return [coded(linear(v) * left) for v, left in zip(color, LEFT.get(material, (1, 1, 1)))]
+
+
+def rgb(code, much=DARKER, material=None):
+    """The color from 0 to 255 to give this material in Roblox, so it looks there as the code does in the pictures."""
+    return [
+        coded(linear(int(code[i : i + 2], 16) * much) / left)
+        for i, left in zip((1, 3, 5), LEFT.get(material, (1, 1, 1)))
+    ]
+
+
+def hexed(code, material=None):
+    return "#" + "".join(f"{round(v):02x}" for v in rgb(code, material=material))
+
+
+def mixed(a, b, share):
+    """The color between two codes."""
+    return "#" + "".join(
+        f"{round(int(a[i : i + 2], 16) * (1 - share) + int(b[i : i + 2], 16) * share):02x}" for i in (1, 3, 5)
+    )

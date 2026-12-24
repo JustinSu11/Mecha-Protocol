@@ -15,7 +15,7 @@ import numpy as np
 
 import arena_far
 import flora
-from looks import hexed
+from looks import hexed, seen
 from pieces import Tree, trees
 
 
@@ -35,7 +35,7 @@ def main(name):
     with open(run + "pieces.json") as file:
         listed = json.load(file)
     with open(run + "looks.json") as file:
-        colors = [color for _, color in json.load(file)["kinds"]]
+        colors = [seen(material, color) for material, color in json.load(file)["kinds"]]
     kinds = {}
     for tree in trees(name).values():
         for number, tint in enumerate(flora.tints(tree.kind), 1):

@@ -113,11 +113,11 @@ class Cell:
     def words(self, text, cx, cy, size, tone, own=False):
         picture = Image.new("L", (SIDE, SIDE))
         ImageDraw.Draw(picture).text((cx, cy), text, fill=255, font=ImageFont.truetype(FONT, size), anchor="mm")
-        self.mark(np.asarray(picture) / 255.0, tone, own)
+        self.mark(np.asarray(picture) / 255.0, tone, own, 0.3)
 
-    def mark(self, where, tone, own=False):
+    def mark(self, where, tone, own=False, wear=0.8):
         """A second coat of paint, which wears off sooner than the first. `own` keeps its tone whatever color the wreck has."""
-        where = where * (1 - 0.8 * step(0.56, 0.66, self.mid))
+        where = where * (1 - wear * step(0.56, 0.66, self.mid))
         self.paint = mix(self.paint, np.ones((SIDE, SIDE, 3)) * tone, where)
         if own:
             self.own = np.maximum(self.own, where)
@@ -142,13 +142,14 @@ class Cell:
         shape = self.high - gaussian_filter(self.high, 14)
         tone = tone * (1 + np.clip(shape * 0.035, -0.34, 0.14))
         coat = np.clip(self.paint * tone[..., None], 0, 1)
-        dusty = 0.28 * step(0.5, 1.0, y / SIDE * 0.7 + self.mid * 0.5)
+        # The dust lies evenly, because a wall of plates with more of it at the bottom of each one looks tiled.
+        dusty = 0.16 * step(0.4, 0.8, self.big * 0.6 + self.mid * 0.5)
         picture = mix(coat, rusty, off)
-        picture = mix(picture, np.ones((SIDE, SIDE, 3)) * STEEL * 0.8, chips * 0.75 * (1 - off * 0.6))
+        picture = mix(picture, np.ones((SIDE, SIDE, 3)) * STEEL * 0.62, chips * 0.55 * (1 - off * 0.6))
         picture = mix(picture, np.ones((SIDE, SIDE, 3)) * color("b08a63"), dusty * 0.5 * (1 - off))
         picture = mix(picture, np.ones((SIDE, SIDE, 3)) * DIRT * 0.7, self.gap * 0.72)
         self.high -= off * 1.6
-        bare = np.maximum.reduce([off, chips * 0.75, self.gap * 0.72, dusty * 0.5, self.own])
+        bare = np.maximum.reduce([off, chips * 0.55, self.gap * 0.72, dusty * 0.5, self.own])
         rough = np.clip(self.rough + 0.28 * off - 0.2 * chips + 0.14 * (self.fine - 0.5), 0.2, 1)
         metal = np.clip(self.metal * (1 - off) + 0.55 * chips * (1 - off), 0, 1)
         return picture, 1 - np.clip(bare, 0, 1), self.high, rough, metal
@@ -351,29 +352,33 @@ def corrugated(seed):
     tall = SIDE / 4
     for row, text in enumerate(("MARLOW", "MECHYARD", "", "")):
         if text:
-            c.words(text, 244, (row + 0.52) * tall, 62, 0.88, True)
+            c.words(text, 256, (row + 0.52) * tall, 74, 0.88, True)
         for edge in (y - row * tall, (row + 1) * tall - y):  # its rails
             c.raised(np.where(edge >= 0, edge - 9, 9), 9, 4)
     for edge in (x, SIDE - 1 - x):  # and its corner posts
         c.raised(edge - 9, 9, 4)
+    c.lip *= 0.4
     return c.finish(0.02)
 
 
 def doors(seed):
-    """The back of a container: two doors with their locking bars."""
+    """The back of a container: two doors with their locking bars. A stack shows it a hundred times, so nothing in it stands out."""
     c = Cell(seed)
+    c.worn = 0.0
+    c.big = c.big * 0.15 + 0.42
     c.high = c.high * 0.35
-    for edge in (y - 14, SIDE - 14 - y):
-        c.raised(edge - 14, 9)
+    for edge in (x, SIDE - 1 - x, y, SIDE - 1 - y):  # the frame
+        c.raised(edge - 16, 9)
     c.groove(x - 256, 9, 14)
     for at in (150, 256, 362):  # the ribs of the doors
-        c.raised(np.abs(y - at) - 30, 5, 6)
+        c.high += 4 * (1 - step(20, 30, np.abs(y - at)))
     for bar in (90, 190, 322, 422):
-        c.raised(np.abs(x - bar) - 9, 12, 5)
-        for at in (70, 256, 440):
-            c.raised(c.box(bar - 24, at - 16, bar + 24, at + 16, 6), 8)
-    c.words("22G1", 390, 110, 40, 0.88, True)
-    return c.finish(0.3)
+        c.raised(np.abs(x - bar) - 7, 12, 5)
+        for at in (52, 460):
+            c.raised(c.box(bar - 20, at - 12, bar + 20, at + 12, 6), 8)
+    c.words("22G1", 374, 104, 56, 0.88, True)
+    c.lip *= 0.3
+    return c.finish(-0.1)
 
 
 def hazard(seed):

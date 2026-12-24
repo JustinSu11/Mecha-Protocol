@@ -96,7 +96,9 @@ def main(name):
     fixed += stadium.places()
     with open(run + "pieces.json", "w") as file:
         json.dump(
-            {"rock": hexed(LOOKS[name]["boulder"]), "models": listed, "fixed": fixed}, file, separators=(",", ":")
+            {"rock": hexed(LOOKS[name]["boulder"], "Rock"), "models": listed, "fixed": fixed},
+            file,
+            separators=(",", ":"),
         )
     print(name, len(fixed), "things,", ", ".join(f"{k}: {a} meshes, {b} triangles" for k, (a, b) in count.items()))
 
