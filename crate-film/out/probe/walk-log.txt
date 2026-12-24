@@ -1,0 +1,372 @@
+ready
+legs with fix | stand: 0.0 studs/s, body moved up to 0.00, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 121 frames, top 51
+legs with fix | ahead: 60.0 studs/s, body moved up to 2.96, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 359 frames, top 51
+legs with fix | stop: 0.0 studs/s, body moved up to 3.01, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 121 frames, top 51
+legs with fix | circle: 60.0 studs/s, body moved up to 2.89, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 361 frames, top 51
+legs with fix | ridges and jump: 59.1 studs/s, body moved up to 6.09, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 421 frames, top 70
+legs with fix | stop again: 0.0 studs/s, body moved up to 3.68, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 121 frames, top 51
+legs without fix | stand: 0.0 studs/s, body moved up to 0.00, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 121 frames, top 51
+legs without fix | ahead: 60.0 studs/s, body moved up to 2.98, cubes off the body by 3.55, slopes by 0.00, body in the ground 0 of 360 frames, top 51
+legs without fix | stop: 0.0 studs/s, body moved up to 3.02, cubes off the body by 3.66, slopes by 0.00, body in the ground 0 of 120 frames, top 51
+legs without fix | circle: 60.0 studs/s, body moved up to 2.89, cubes off the body by 3.84, slopes by 0.00, body in the ground 0 of 359 frames, top 51
+legs without fix | ridges and jump: 58.9 studs/s, body moved up to 6.07, cubes off the body by 6.62, slopes by 0.00, body in the ground 0 of 420 frames, top 70
+legs without fix | stop again: 0.0 studs/s, body moved up to 3.57, cubes off the body by 4.64, slopes by 0.00, body in the ground 0 of 121 frames, top 51
+wheels with fix | stand: 0.0 studs/s, body moved up to 1.00, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 121 frames, top 25
+wheels with fix | ahead: 110.4 studs/s, body moved up to 1.98, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 360 frames, top 25
+wheels with fix | stop: 0.0 studs/s, body moved up to 2.01, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 121 frames, top 25
+wheels with fix | circle: 109.2 studs/s, body moved up to 6.74, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 361 frames, top 40
+wheels with fix | ridges and jump: 107.9 studs/s, body moved up to 5.50, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 418 frames, top 36
+wheels with fix | stop again: 0.0 studs/s, body moved up to 5.64, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 120 frames, top 32
+wheels without fix | stand: 0.0 studs/s, body moved up to 1.00, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 117 frames, top 25
+wheels without fix | ahead: 110.0 studs/s, body moved up to 1.97, cubes off the body by 3.47, slopes by 0.00, body in the ground 0 of 361 frames, top 25
+wheels without fix | stop: 0.0 studs/s, body moved up to 1.98, cubes off the body by 3.50, slopes by 0.00, body in the ground 0 of 121 frames, top 25
+wheels without fix | circle: 109.1 studs/s, body moved up to 6.72, cubes off the body by 6.41, slopes by 0.00, body in the ground 0 of 357 frames, top 42
+wheels without fix | ridges and jump: 107.9 studs/s, body moved up to 5.47, cubes off the body by 4.47, slopes by 0.00, body in the ground 0 of 415 frames, top 36
+wheels without fix | stop again: 0.0 studs/s, body moved up to 5.64, cubes off the body by 5.66, slopes by 0.00, body in the ground 0 of 120 frames, top 32
+runs over
+round still target, fix
+still target, fix shot 1 aims at LightJunkCube -3,0,-3 edge 0.05 body off 0.00
+server hit Target LightJunkCube -3,0,-3 for 300
+server broke LightJunkCube -3,0,-3
+server hit Target LightJunkCube -2,0,-3 for 276
+server broke LightJunkCube -2,0,-3
+still target, fix shot 2 aims at LightJunkCube -3,0,0 edge 0.05 body off 1.79
+server hit Target LightJunkCube -3,1,0 for 300
+server broke LightJunkCube -3,1,0
+still target, fix shot 3 aims at LightJunkCube -2,2,1 edge 0.05 body off 3.51
+server hit Target LightJunkCube -2,2,1 for 300
+server broke LightJunkCube -2,2,1
+server hit Target LightJunkCube -1,2,1 for 276
+server broke LightJunkCube -1,2,1
+server hit Target LightJunkCube 0,2,1 for 252
+server broke LightJunkCube 0,2,1
+still target, fix shot 4 aims at LightJunkCube -2,2,-1 edge 0.05 body off 4.43
+server hit Target LightJunkCube -2,2,-1 for 300
+server broke LightJunkCube -2,2,-1
+server hit Target LightJunkCube -1,2,-1 for 276
+server broke LightJunkCube -1,2,-1
+still target, fix shot 5 aims at LightJunkCube -3,1,-3 edge 0.05 body off 2.85
+server hit Target LightJunkCube -3,1,-3 for 300
+server broke LightJunkCube -3,1,-3
+server hit Target LightJunkCube -2,1,-3 for 276
+server broke LightJunkCube -2,1,-3
+server hit Target LightJunkCube -1,0,-3 for 252
+server broke LightJunkCube -1,0,-3
+still target, fix shot 6 aims at LightJunkCube -3,1,-2 edge 0.05 body off 6.60
+server hit Target LightJunkCube -3,1,-2 for 300
+server broke LightJunkCube -3,1,-2
+server hit Target LightJunkCube -2,1,-2 for 276
+server broke LightJunkCube -2,1,-2
+still target, fix shot 7 aims at LightJunkCube -3,1,2 edge 0.05 body off 6.69
+server hit Target LightJunkCube -3,0,2 for 300
+server broke LightJunkCube -3,0,2
+server hit Target LightJunkCube -2,0,2 for 276
+server broke LightJunkCube -2,0,2
+server hit Target LightJunkCube -1,0,2 for 252
+server broke LightJunkCube -1,0,2
+still target, fix shot 8 aims at LightJunkCube -3,0,1 edge 0.05 body off 2.12
+server hit Target LightJunkCube -3,1,1 for 300
+server broke LightJunkCube -3,1,1
+server hit Target LightJunkCube -2,1,1 for 276
+server broke LightJunkCube -2,1,1
+server hit Target LightJunkCube -1,1,1 for 252
+server broke LightJunkCube -1,1,1
+still target, fix shot 9 aims at LightJunkCube -2,2,-2 edge 0.05 body off 3.34
+server hit Target LightJunkCube -3,1,-1 for 300
+server broke LightJunkCube -3,1,-1
+server hit Target LightJunkCube -1,1,-2 for 276
+server broke LightJunkCube -1,1,-2
+server hit Target LightJunkCube 0,1,-2 for 252
+server broke LightJunkCube 0,1,-2
+still target, fix shot 10 aims at LightJunkCube -1,1,-3 edge 0.05 body off 5.46
+server hit Target LightJunkCube -1,1,-3 for 300
+server broke LightJunkCube -1,1,-3
+server hit Target LightJunkCube 0,1,-3 for 276
+server broke LightJunkCube 0,1,-3
+server hit Target LightJunkCube 1,1,-3 for 252
+server broke LightJunkCube 1,1,-3
+before repair: 78 of 103 parts, 34 blocks, 0 cube blocks not on the body, condition 0.8170731707317073
+after 150 rounds of repair: 103 of 103 parts, 21 blocks, 0 cube blocks not on the body, condition 1
+round walking target, fix
+walking target, fix shot 1 aims at LightJunkCube 2,0,1 edge 0.05 body off 2.51
+server hit Target LightJunkCube 2,0,2 for 300
+server broke LightJunkCube 2,0,2
+server hit Target LightJunkCube 1,0,2 for 276
+server broke LightJunkCube 1,0,2
+server hit Target LightJunkCube 1,0,1 for 252
+server broke LightJunkCube 1,0,1
+walking target, fix shot 2 aims at LightJunkCube -2,2,0 edge 0.05 body off 2.26
+server hit Target LightJunkCube -3,1,-1 for 300
+server broke LightJunkCube -3,1,-1
+walking target, fix shot 3 aims at LightJunkCube 1,2,1 edge 0.05 body off 4.60
+server hit Target LightJunkCube 1,2,1 for 300
+server broke LightJunkCube 1,2,1
+server hit Target LightJunkCube 1,2,0 for 276
+server broke LightJunkCube 1,2,0
+server hit Target LightJunkCube 0,2,0 for 252
+server broke LightJunkCube 0,2,0
+walking target, fix shot 4 aims at JunkRailgun 3,2,-1 edge 0.02 body off 5.27
+server hit Target LightJunkCube 2,1,1 for 300
+server broke LightJunkCube 2,1,1
+walking target, fix shot 5 aims at LightJunkCube -3,1,1 edge 0.05 body off 0.89
+server hit Target LightJunkCube -3,1,0 for 300
+server broke LightJunkCube -3,1,0
+server hit Target LightJunkCube -2,1,0 for 276
+server broke LightJunkCube -2,1,0
+walking target, fix shot 6 aims at LightJunkSlope 2,1,3 edge 0.05 body off 1.89
+server hit Target LightJunkSlope 2,1,3 for 300
+server broke LightJunkSlope 2,1,3
+server hit Target LightJunkSlope 1,1,3 for 276
+server broke LightJunkSlope 1,1,3
+server hit Target LightJunkSlope 0,1,3 for 252
+server broke LightJunkSlope 0,1,3
+walking target, fix shot 7 aims at JunkRailgun 3,2,-4 edge 0.13 body off 5.62
+server hit Target JunkRailgun 2,2,0 for 300
+server broke JunkRailgun 2,2,0
+server hit Target LightJunkCube 0,2,1 for 120
+server broke LightJunkCube 0,2,1
+walking target, fix shot 8 aims at LightJunkCube -3,0,1 edge 0.05 body off 7.00
+server hit Target JunkLeg -3,-1,0 for 300
+walking target, fix shot 9 aims at LightJunkCube 2,1,-2 edge 0.05 body off 2.87
+server hit Target LightJunkCube 2,0,-2 for 300
+server broke LightJunkCube 2,0,-2
+server hit Target LightJunkCube 2,0,-3 for 276
+server broke LightJunkCube 2,0,-3
+walking target, fix shot 10 aims at LightJunkSlope 0,1,-4 edge 0.05 body off 5.54
+server hit Target LightJunkSlope 2,1,-4 for 300
+server broke LightJunkSlope 2,1,-4
+server hit Target LightJunkCube 2,1,-3 for 276
+server broke LightJunkCube 2,1,-3
+before repair: 84 of 103 parts, 28 blocks, 0 cube blocks not on the body, condition 0.7219512195121951
+after 228 rounds of repair: 103 of 103 parts, 21 blocks, 0 cube blocks not on the body, condition 1
+round walking target, no fix
+walking target, no fix shot 1 aims at LightJunkCube -2,2,-2 edge 0.04 body off 0.54
+server hit Target LightJunkCube -2,2,-1 for 300
+server broke LightJunkCube -2,2,-1
+server hit Target LightJunkCube -1,2,-1 for 276
+server broke LightJunkCube -1,2,-1
+server hit Target LightJunkCube 0,2,-1 for 252
+server broke LightJunkCube 0,2,-1
+walking target, no fix shot 2 aims at LightJunkSlope 2,1,3 edge 0.05 body off 5.40
+server hit Target LightJunkCube 1,0,2 for 300
+server broke LightJunkCube 1,0,2
+walking target, no fix shot 3 aims at LightJunkCube 2,1,-3 edge 0.05 body off 5.14
+server hit Target LightJunkCube 2,0,-1 for 300
+server broke LightJunkCube 2,0,-1
+walking target, no fix shot 4 aims at LightJunkCube -3,1,0 edge 0.06 body off 1.20
+server hit Target LightJunkCube -3,1,0 for 300
+server broke LightJunkCube -3,1,0
+server hit Target LightJunkCube -3,1,-1 for 276
+server broke LightJunkCube -3,1,-1
+walking target, no fix shot 5 aims at LightJunkCube 1,2,-2 edge 0.05 body off 4.91
+server hit Target JunkRailgun 2,2,0 for 300
+server broke JunkRailgun 2,2,0
+walking target, no fix shot 6 aims at LightJunkSlope -3,1,-4 edge 0.05 body off 3.81
+server hit Target LightJunkCube -1,0,-3 for 300
+server broke LightJunkCube -1,0,-3
+walking target, no fix shot 7 aims at LightJunkCube -2,1,-1 edge 0.05 body off 1.69
+server hit Target LightJunkCube -3,1,-2 for 300
+server broke LightJunkCube -3,1,-2
+server hit Target LightJunkCube -2,1,-2 for 276
+server broke LightJunkCube -2,1,-2
+server hit Target LightJunkCube -1,1,-2 for 252
+server broke LightJunkCube -1,1,-2
+walking target, no fix shot 8 aims at LightJunkSlope 2,1,-4 edge 0.05 body off 0.88
+server hit Target LightJunkSlope 2,1,-4 for 300
+server broke LightJunkSlope 2,1,-4
+server hit Target LightJunkSlope 1,1,-4 for 276
+server broke LightJunkSlope 1,1,-4
+server hit Target LightJunkSlope 0,1,-4 for 252
+server broke LightJunkSlope 0,1,-4
+walking target, no fix shot 9 aims at LightJunkCube -2,2,-2 edge 0.05 body off 4.72
+server hit Target LightJunkCube 0,2,-2 for 300
+server broke LightJunkCube 0,2,-2
+server broke LightJunkCube -2,2,-2
+server broke LightJunkCube -1,2,-2
+server hit Target LightJunkCube 1,2,-1 for 276
+server broke LightJunkCube 1,2,-1
+server hit Target LightJunkCube 1,2,0 for 252
+server broke LightJunkCube 1,2,0
+walking target, no fix shot 10 aims at JunkLeg -4,0,0 edge 0.08 body off 5.27
+server hit Target JunkLeg -3,-1,0 for 300
+shots over
+round still target, no fix A
+still target, no fix A shot 1 aims at LightJunkCube -2,2,-2 edge 0.05 body off 0.00
+server hit Target LightJunkCube -2,2,-2 for 300
+server broke LightJunkCube -2,2,-2
+still target, no fix A shot 2 aims at LightJunkCube -2,2,0 edge 0.05 body off 3.91
+server hit Target LightJunkCube -2,2,0 for 300
+server broke LightJunkCube -2,2,0
+server hit Target LightJunkCube -1,2,0 for 276
+server broke LightJunkCube -1,2,0
+still target, no fix A shot 3 aims at LightJunkCube -3,1,1 edge 0.01 body off 5.61
+still target, no fix A shot 4 aims at LightJunkCube -2,2,1 edge 0.05 body off 3.28
+still target, no fix A shot 5 aims at LightJunkCube -3,0,0 edge 0.05 body off 0.23
+server hit Target LightJunkCube -3,0,0 for 300
+server broke LightJunkCube -3,0,0
+server hit Target LightJunkCube -2,0,0 for 276
+server broke LightJunkCube -2,0,0
+server hit Target LightJunkCube -1,0,0 for 252
+server broke LightJunkCube -1,0,0
+still target, no fix A shot 6 aims at JunkLeg -4,0,0 edge 0.05 body off 4.74
+server hit Target LightJunkCube 0,0,0 for 300
+server broke LightJunkCube 0,0,0
+still target, no fix A shot 7 aims at LightJunkCube -3,1,1 edge 0.05 body off 3.42
+server hit Target LightJunkCube -3,1,1 for 300
+server broke LightJunkCube -3,1,1
+server hit Target LightJunkCube -3,1,0 for 276
+server broke LightJunkCube -3,1,0
+server hit Target LightJunkCube -2,1,0 for 252
+server broke LightJunkCube -2,1,0
+still target, no fix A shot 8 aims at LightJunkCube -3,0,2 edge 0.05 body off 6.16
+still target, no fix A shot 9 aims at LightJunkCube -1,1,0 edge 0.05 body off 2.22
+server hit Target LightJunkCube -1,1,0 for 300
+server broke LightJunkCube -1,1,0
+server hit Target LightJunkCube 0,1,0 for 276
+server broke LightJunkCube 0,1,0
+server hit Target LightJunkCube 1,1,0 for 252
+server broke LightJunkCube 1,1,0
+still target, no fix A shot 10 aims at LightJunkCube -3,0,-1 edge 0.05 body off 1.24
+server hit Target LightJunkCube -3,1,-1 for 300
+server broke LightJunkCube -3,1,-1
+server hit Target LightJunkCube -3,0,-1 for 276
+server broke LightJunkCube -3,0,-1
+server broke JunkLeg -3,-1,0
+server hit Target LightJunkCube -2,0,-1 for 252
+server broke LightJunkCube -2,0,-1
+round still target, fix B
+still target, fix B shot 1 aims at LightJunkCube -3,0,-3 edge 0.05 body off 0.00
+server hit Target LightJunkCube -3,0,-3 for 300
+server broke LightJunkCube -3,0,-3
+still target, fix B shot 2 aims at LightJunkCube -2,2,0 edge 0.05 body off 4.62
+server hit Target LightJunkCube -2,2,0 for 300
+server broke LightJunkCube -2,2,0
+still target, fix B shot 3 aims at LightJunkCube -2,2,1 edge 0.05 body off 6.26
+server hit Target LightJunkCube -3,1,1 for 300
+server broke LightJunkCube -3,1,1
+still target, fix B shot 4 aims at LightJunkCube -3,1,-1 edge 0.05 body off 1.41
+server hit Target LightJunkCube -2,2,-1 for 300
+server broke LightJunkCube -2,2,-1
+server hit Target LightJunkCube -1,2,-1 for 276
+server broke LightJunkCube -1,2,-1
+still target, fix B shot 5 aims at LightJunkCube -3,1,-3 edge 0.05 body off 4.45
+server hit Target LightJunkCube -2,0,-3 for 300
+server broke LightJunkCube -2,0,-3
+server hit Target LightJunkCube -1,0,-3 for 276
+server broke LightJunkCube -1,0,-3
+still target, fix B shot 6 aims at LightJunkCube -3,0,2 edge 0.05 body off 2.91
+server hit Target LightJunkCube -3,0,2 for 300
+server broke LightJunkCube -3,0,2
+still target, fix B shot 7 aims at LightJunkCube -3,0,1 edge 0.05 body off 4.64
+server hit Target LightJunkCube -3,0,1 for 300
+server broke LightJunkCube -3,0,1
+server hit Target LightJunkCube -2,0,1 for 276
+server broke LightJunkCube -2,0,1
+server hit Target LightJunkCube -2,0,0 for 252
+server broke LightJunkCube -2,0,0
+still target, fix B shot 8 aims at JunkLeg -4,0,0 edge 0.05 body off 5.50
+server hit Target JunkLeg -3,-1,0 for 300
+still target, fix B shot 9 aims at LightJunkCube -1,2,0 edge 0.05 body off 1.53
+server hit Target LightJunkCube -1,2,0 for 300
+server broke LightJunkCube -1,2,0
+still target, fix B shot 10 aims at LightJunkCube -2,1,1 edge 0.05 body off 4.39
+server hit Target LightJunkCube -2,1,1 for 300
+server broke LightJunkCube -2,1,1
+server hit Target LightJunkCube -1,1,1 for 276
+server broke LightJunkCube -1,1,1
+server hit Target LightJunkCube 0,1,1 for 252
+server broke LightJunkCube 0,1,1
+round still target, no fix B
+still target, no fix B shot 1 aims at LightJunkCube -2,2,-2 edge 0.05 body off 0.00
+server hit Target LightJunkCube -2,2,-2 for 300
+server broke LightJunkCube -2,2,-2
+still target, no fix B shot 2 aims at LightJunkCube -2,2,0 edge 0.05 body off 5.34
+server hit Target LightJunkCube -2,2,0 for 300
+server broke LightJunkCube -2,2,0
+server hit Target LightJunkCube -1,2,0 for 276
+server broke LightJunkCube -1,2,0
+server hit Target LightJunkCube 0,2,0 for 252
+server broke LightJunkCube 0,2,0
+still target, no fix B shot 3 aims at LightJunkCube -3,1,1 edge 0.01 body off 5.22
+server hit Target LightJunkCube -3,0,1 for 300
+server broke LightJunkCube -3,0,1
+server hit Target LightJunkCube -2,0,1 for 276
+server broke LightJunkCube -2,0,1
+still target, no fix B shot 4 aims at LightJunkCube -3,1,2 edge 0.05 body off 1.67
+server hit Target LightJunkCube -3,1,2 for 300
+server broke LightJunkCube -3,1,2
+server hit Target LightJunkCube -2,1,2 for 276
+server broke LightJunkCube -2,1,2
+still target, no fix B shot 5 aims at LightJunkCube -2,2,-1 edge 0.05 body off 4.17
+server hit Target LightJunkCube -3,1,-1 for 300
+server broke LightJunkCube -3,1,-1
+still target, no fix B shot 6 aims at LightJunkCube -2,0,0 edge 0.05 body off 4.37
+server hit Target JunkLeg 2,-1,0 for 300
+still target, no fix B shot 7 aims at LightJunkCube -3,1,-2 edge 0.05 body off 3.23
+server hit Target LightJunkCube -3,1,-2 for 300
+server broke LightJunkCube -3,1,-2
+server hit Target LightJunkCube -2,1,-2 for 276
+server broke LightJunkCube -2,1,-2
+server hit Target LightJunkCube -1,1,-2 for 252
+server broke LightJunkCube -1,1,-2
+still target, no fix B shot 8 aims at LightJunkCube -1,1,2 edge 0.05 body off 1.67
+server hit Target LightJunkCube -1,1,2 for 300
+server broke LightJunkCube -1,1,2
+still target, no fix B shot 9 aims at LightJunkCube -3,1,1 edge 0.05 body off 6.48
+still target, no fix B shot 10 aims at LightJunkCube -3,1,0 edge 0.05 body off 3.18
+server hit Target LightJunkCube -3,1,0 for 300
+server broke LightJunkCube -3,1,0
+server hit Target LightJunkCube -2,1,0 for 276
+server broke LightJunkCube -2,1,0
+server hit Target LightJunkCube -2,1,-1 for 252
+server broke LightJunkCube -2,1,-1
+baseline over
+film legs with fix | stand: 0.0 studs/s, body moved up to 0.00, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 122 frames, top 51
+film legs with fix | ahead: 60.0 studs/s, body moved up to 2.96, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 361 frames, top 51
+film legs with fix | stop: 0.0 studs/s, body moved up to 3.01, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 120 frames, top 51
+film legs with fix | circle: 59.6 studs/s, body moved up to 2.89, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 357 frames, top 51
+film legs with fix | ridges and jump: 59.6 studs/s, body moved up to 6.13, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 420 frames, top 71
+film legs with fix | stop again: 0.0 studs/s, body moved up to 3.45, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 121 frames, top 51
+film legs without fix | stand: 0.0 studs/s, body moved up to 0.00, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 121 frames, top 51
+film legs without fix | ahead: 60.0 studs/s, body moved up to 2.96, cubes off the body by 3.53, slopes by 0.00, body in the ground 0 of 360 frames, top 51
+film legs without fix | stop: 0.0 studs/s, body moved up to 2.69, cubes off the body by 3.23, slopes by 0.00, body in the ground 0 of 120 frames, top 51
+film legs without fix | circle: 60.0 studs/s, body moved up to 2.89, cubes off the body by 3.83, slopes by 0.00, body in the ground 0 of 361 frames, top 51
+film legs without fix | ridges and jump: 59.3 studs/s, body moved up to 5.88, cubes off the body by 6.45, slopes by 0.00, body in the ground 0 of 421 frames, top 70
+film legs without fix | stop again: 0.0 studs/s, body moved up to 3.57, cubes off the body by 4.41, slopes by 0.00, body in the ground 0 of 120 frames, top 51
+film wheels with fix | stand: 0.0 studs/s, body moved up to 1.00, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 121 frames, top 25
+film wheels with fix | ahead: 110.4 studs/s, body moved up to 1.97, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 360 frames, top 25
+film wheels with fix | stop: 0.0 studs/s, body moved up to 1.97, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 121 frames, top 25
+film wheels with fix | circle: 109.1 studs/s, body moved up to 6.65, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 361 frames, top 40
+film wheels with fix | ridges and jump: 107.9 studs/s, body moved up to 5.49, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 421 frames, top 36
+film wheels with fix | stop again: 0.0 studs/s, body moved up to 5.62, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 120 frames, top 32
+film wheels without fix | stand: 0.0 studs/s, body moved up to 1.00, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 121 frames, top 25
+film wheels without fix | ahead: 110.0 studs/s, body moved up to 1.97, cubes off the body by 3.47, slopes by 0.00, body in the ground 0 of 360 frames, top 25
+film wheels without fix | stop: 0.0 studs/s, body moved up to 1.97, cubes off the body by 3.47, slopes by 0.00, body in the ground 0 of 120 frames, top 25
+film wheels without fix | circle: 109.1 studs/s, body moved up to 6.74, cubes off the body by 6.44, slopes by 0.00, body in the ground 0 of 360 frames, top 40
+film wheels without fix | ridges and jump: 107.9 studs/s, body moved up to 5.46, cubes off the body by 4.46, slopes by 0.00, body in the ground 0 of 421 frames, top 36
+film wheels without fix | stop again: 0.0 studs/s, body moved up to 5.66, cubes off the body by 5.69, slopes by 0.00, body in the ground 0 of 121 frames, top 32
+film over
+film legs with fix | stand: 0.0 studs/s, body moved up to 0.00, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 121 frames, top 51
+film legs with fix | ahead: 60.0 studs/s, body moved up to 2.96, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 360 frames, top 51
+film legs with fix | stop: 0.0 studs/s, body moved up to 2.72, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 121 frames, top 51
+film legs with fix | circle: 60.0 studs/s, body moved up to 2.89, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 360 frames, top 51
+film legs with fix | ridges and jump: 59.5 studs/s, body moved up to 6.21, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 421 frames, top 70
+film legs with fix | stop again: 0.0 studs/s, body moved up to 3.36, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 121 frames, top 51
+film legs without fix | stand: 0.0 studs/s, body moved up to 0.00, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 121 frames, top 51
+film legs without fix | ahead: 60.0 studs/s, body moved up to 2.96, cubes off the body by 3.53, slopes by 0.00, body in the ground 0 of 361 frames, top 51
+film legs without fix | stop: 0.0 studs/s, body moved up to 3.01, cubes off the body by 3.81, slopes by 0.00, body in the ground 0 of 121 frames, top 51
+film legs without fix | circle: 60.0 studs/s, body moved up to 2.88, cubes off the body by 3.83, slopes by 0.00, body in the ground 0 of 360 frames, top 51
+film legs without fix | ridges and jump: 59.5 studs/s, body moved up to 5.92, cubes off the body by 6.47, slopes by 0.00, body in the ground 0 of 421 frames, top 70
+film legs without fix | stop again: 0.0 studs/s, body moved up to 3.53, cubes off the body by 4.45, slopes by 0.00, body in the ground 0 of 121 frames, top 51
+film wheels with fix | stand: 0.0 studs/s, body moved up to 1.00, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 121 frames, top 25
+film wheels with fix | ahead: 109.9 studs/s, body moved up to 1.99, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 360 frames, top 25
+film wheels with fix | stop: 0.0 studs/s, body moved up to 1.97, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 121 frames, top 25
+film wheels with fix | circle: 109.2 studs/s, body moved up to 6.34, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 360 frames, top 40
+film wheels with fix | ridges and jump: 107.8 studs/s, body moved up to 5.47, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 420 frames, top 36
+film wheels with fix | stop again: 0.0 studs/s, body moved up to 5.67, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 121 frames, top 32
+film wheels without fix | stand: 0.0 studs/s, body moved up to 1.00, cubes off the body by 0.00, slopes by 0.00, body in the ground 0 of 121 frames, top 25
+film wheels without fix | ahead: 110.0 studs/s, body moved up to 1.98, cubes off the body by 3.48, slopes by 0.00, body in the ground 0 of 360 frames, top 25
+film wheels without fix | stop: 0.0 studs/s, body moved up to 1.98, cubes off the body by 3.48, slopes by 0.00, body in the ground 0 of 121 frames, top 25
+film wheels without fix | circle: 109.1 studs/s, body moved up to 6.64, cubes off the body by 6.34, slopes by 0.00, body in the ground 0 of 360 frames, top 40
+film wheels without fix | ridges and jump: 107.9 studs/s, body moved up to 5.45, cubes off the body by 4.46, slopes by 0.00, body in the ground 0 of 421 frames, top 36
+film wheels without fix | stop again: 0.0 studs/s, body moved up to 5.64, cubes off the body by 5.66, slopes by 0.00, body in the ground 0 of 120 frames, top 32
