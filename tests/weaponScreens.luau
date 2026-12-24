@@ -140,6 +140,10 @@ local function screen(): any
 		view = piece,
 		key = piece,
 		outline = nothing,
+		text = require("../src/shared/TextPx").size,
+		pick = function(pc: number)
+			return pc
+		end,
 		colors = {},
 		fonts = {},
 		CONTROL = "Control",

@@ -273,7 +273,7 @@ local function describe(state: State): { Line }
 		local fighter = state.fighter
 		if fighter then
 			local power, tone = HudText.power(fighter.powerLeft)
-			add(lines, `Score {fighter.score}, damage {fighter.dealt}`)
+			add(lines, `Score {UiText.number(fighter.score)}   Damage {UiText.number(fighter.dealt)}`)
 			table.insert(lines, {
 				text = `Power {power}%, explodes at 25%`,
 				tone = tone,

@@ -22,8 +22,8 @@ local ENEMY, ENEMY_BAR = Color3.fromHex("#ff7a7d"), Color3.fromHex("#ff4b45")
 -- Screens lower or narrower than this get the phone's sizes, in pixels.
 local PHONE = 500
 -- In pixels: the letters, the bar, and the arrow or diamond below it.
-local PC = { text = 15, bar = Vector2.new(84, 6) }
-local SMALL = { text = 12, bar = Vector2.new(60, 5) }
+local PC = { text = 14, bar = Vector2.new(84, 6) }
+local SMALL = { text = 11, bar = Vector2.new(60, 5) }
 local GAP, MARK, MARK_ROOM = 3, 8, 12
 -- The longest name Roblox allows has 20 letters, and none is wider than it is high.
 local LETTERS = 20
@@ -80,25 +80,24 @@ end
 
 local function create(parent: Instance, tag: Spotting.Tag, isSmall: boolean): Shown
 	local look: Look = if isSmall then SMALL else PC
-	local line = look.text + 4
+	local line = Ui.text(look.text, look.text)
 	local height = line + GAP + look.bar.Y + GAP + MARK_ROOM
 	local frame = Instance.new("Frame")
 	frame.AnchorPoint = Vector2.new(0.5, 1)
 	frame.Size = UDim2.fromOffset(look.text * LETTERS, height)
 	frame.BackgroundTransparency = 1
 	local name = Ui.label(frame, tag.name, look.text, Ui.fonts.strong)
+	name.TextSize = Ui.text(look.text, look.text)
 	name.Size = UDim2.new(1, 0, 0, line)
 	name.TextColor3 = if tag.isFriend then FRIEND else ENEMY
 	name.TextXAlignment = Enum.TextXAlignment.Center
 	name.TextWrapped = false
-	name.TextStrokeColor3 = Ui.colors.ink
-	name.TextStrokeTransparency = 0
+	Ui.outline(name)
 	local color = if tag.isFriend then FRIEND_BAR else ENEMY_BAR
-	local track = bar(frame, UDim2.fromOffset(look.bar.X, look.bar.Y), Ui.colors.ink)
+	local track = bar(frame, UDim2.fromOffset(look.bar.X, look.bar.Y), Color3.new())
 	track.AnchorPoint = Vector2.new(0.5, 0)
 	track.Position = UDim2.new(0.5, 0, 0, line + GAP)
-	track.BackgroundTransparency = 0.4
-	Ui.stroke(track, Ui.colors.ink)
+	track.BackgroundTransparency = 0.5
 	local fill = bar(track, UDim2.fromScale(1, 1), color)
 	-- Where the mech explodes.
 	local notch = bar(track, UDim2.new(0, 2, 1, 0), Ui.colors.bone)

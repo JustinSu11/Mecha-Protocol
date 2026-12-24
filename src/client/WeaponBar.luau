@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local TextPx = require(Shared:WaitForChild("TextPx"))
 local WeaponPick = require(Shared:WaitForChild("WeaponPick"))
 local Carried = require(script.Parent:WaitForChild("Carried"))
 local KeptTouch = require(script.Parent:WaitForChild("KeptTouch"))
@@ -33,12 +34,14 @@ local KEYS = {
 	Enum.KeyCode.Nine,
 }
 -- In pixels, as in the design: the circle on a PC and on a phone held sideways, how wide a kind is with its name, the
--- room below the circle for the name, the ring, the plate with the key, and how far the row sits from the edge.
+-- room below the circle for the name, the ring, the plate with the key, and how far the row sits from the edge. Then how
+-- see-through a circle and its ring are, picked or not.
 local PC_CIRCLE, PHONE_CIRCLE = 56, 42
 local PC_WIDTH, PHONE_WIDTH = 104, WeaponPick.TOP_WIDTH
-local PC_NAME, PHONE_NAME = 28, 18
+local PC_NAME, PHONE_NAME = 36, 18
 local RING, PICKED_RING, KEY_HEIGHT = 2, 3, 20
-local PC_BOTTOM = 14
+local PC_BOTTOM = 16
+local PICKED_FADE, FADE, RING_FADE = 0.7, 0.3, 0.35
 -- The least room at a side of the screen, and between two circles, when many kinds move closer together.
 local EDGE, GAP = 24, 8
 -- Below this screen height the row always goes to the top, as on a phone.
@@ -94,6 +97,10 @@ function WeaponBar.start()
 			return { right = 0, top = 0, bottom = 0 }
 		end
 		local at, size = TvScale.at(item.AbsolutePosition - gui.AbsolutePosition), TvScale.size(item)
+		-- A piece that lies in the strip with Roblox's buttons, above this screen, is in nothing's way here.
+		if at.Y + size.Y <= 0 then
+			return { right = 0, top = 0, bottom = 0 }
+		end
 		return { right = at.X + size.X, top = at.Y, bottom = at.Y + size.Y }
 	end
 	-- At the bottom, between the Power at the left and the dials at the right. Nothing where the row goes to the top: on
@@ -135,7 +142,6 @@ function WeaponBar.start()
 		local circle = Instance.new("Frame")
 		circle.AnchorPoint = Vector2.new(0.5, 0)
 		circle.Position = UDim2.new(0.5, 0, 0, PICKED_RING)
-		circle.BackgroundTransparency = 0.4
 		Ui.corner(circle, 999)
 		circle.Parent = button
 		local ring = Ui.stroke(circle, Ui.colors.bone, RING)
@@ -258,17 +264,19 @@ function WeaponBar.start()
 			made.button.Size = UDim2.fromOffset(wide, tall)
 			made.button.Position = UDim2.fromOffset((at - 1) * wide, 0)
 			made.circle.Size = UDim2.fromOffset(circle, circle)
-			made.circle.BackgroundColor3 = if picked then Ui.colors.picked else Ui.colors.steel
+			made.circle.BackgroundColor3 = if picked then Ui.colors.on else Ui.colors.steel
+			made.circle.BackgroundTransparency = if picked then PICKED_FADE else FADE
 			PartPreview.part(made.view, shownPart)
-			made.ring.Color = if picked then Ui.colors.head else Ui.colors.raised
+			made.ring.Color = Ui.colors.on
+			made.ring.Transparency = if picked then 0 else RING_FADE
 			made.ring.Thickness = if picked then PICKED_RING else RING
 			made.name.Text = `{string.upper(WeaponPick.label(kind))} ×{count}`
-			-- Closer together the names would run into each other, so only the picked kind keeps its own.
+			local letters = if small then 11 else 13
+			made.name.TextSize = Ui.text(letters, letters)
+			-- Closer together the names would run into each other, so only the picked kind keeps one that doesn't fit.
 			-- It has the width of the design, also over a narrower picture.
-			made.name.Visible = picked or wide == usual
-			made.name.Size = UDim2.fromOffset(usual, 16)
-			made.name.TextSize = Ui.text(if small then 12 else 13)
-			made.name.TextColor3 = if picked then Ui.colors.head else Ui.colors.dim
+			made.name.Visible = picked or wide == usual or TextPx.capitals(made.name.Text, letters) <= wide
+			made.name.Size = UDim2.fromOffset(usual, made.name.TextSize)
 			local key = table.find(all, kind) or at
 			made.badge.Text = tostring(key)
 			-- A controller steps through the kinds, so no button picks one by itself.
