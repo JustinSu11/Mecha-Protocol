@@ -331,7 +331,7 @@ function ExtrasScreen.start()
 		ask("MechSlot", "")
 	end)
 	OfferArt.slot(slotArt)
-	slot.setDetail("Save one more mech", true)
+	slot.setDetail("Switch mechs in Parts", true)
 	animateStamps(smallRow, panel, smallStamps, "Small items", isAt("Small items"))
 
 	local packRow = addRow(panel, 4)

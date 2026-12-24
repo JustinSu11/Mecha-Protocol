@@ -94,20 +94,40 @@ function Hangar.start()
 		end
 		return problems
 	end
-	-- Switches to another saved mech. Returns whether it worked.
-	selectMech.OnServerInvoke = function(player: Player, index: unknown): boolean
+	-- Switches to another saved mech. Returns whether it worked, and why not.
+	selectMech.OnServerInvoke = function(player: Player, index: unknown): (boolean, string?)
 		local now = os.clock()
 		local data = PlayerData.get(player)
 		if not data or type(index) ~= "number" or not data.builds[index] then
-			return false
+			return false, "You don't have that mech"
 		end
-		if now - (last[player] or 0) < SHORTEST_GAP or not Docks.isDocked(player) then
-			return false
+		if now - (last[player] or 0) < SHORTEST_GAP then
+			return false, "Please try again in a moment"
+		end
+		if not Docks.isDocked(player) then
+			return false, "Your mech has to be in its dock"
 		end
 		last[player] = now
 		data.selected = index
 		Docks.dock(player)
-		return true
+		return true, nil
+	end
+	-- Every saved mech for the Mechs page, which one is in the dock, and the player's parts to check them against.
+	local lastList: { [Player]: number } = {}
+	Players.PlayerRemoving:Connect(function(player)
+		lastList[player] = nil
+	end)
+	local listMechs = Instance.new("RemoteFunction")
+	listMechs.Name = "ListMechs"
+	listMechs.Parent = ReplicatedStorage
+	listMechs.OnServerInvoke = function(player: Player): ({ BuildRules.Build }?, number?, { [string]: number }?)
+		local now = os.clock()
+		local data = PlayerData.get(player)
+		if not data or now - (lastList[player] or 0) < SHORTEST_GAP then
+			return nil, nil, nil
+		end
+		lastList[player] = now
+		return data.builds, data.selected, data.owned
 	end
 	-- Replaces all of the player's color schemes. Returns whether it worked.
 	saveSchemes.OnServerInvoke = function(player: Player, raw: unknown): boolean
