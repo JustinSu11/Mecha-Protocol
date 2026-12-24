@@ -86,8 +86,9 @@ def paint_material(name, finish=None):
     return m
 
 
-def place(wreck, frame, finish=None):
+def place(wreck, frame, finish=None, own=None):
+    """own(paint) may give another material for some paints, such as the map's rock."""
     for paint, things in wreck.objects().items():
         for t in things:
-            t.data.materials.append(paint_material(paint, finish))
+            t.data.materials.append((own and own(paint)) or paint_material(paint, finish))
             t.matrix_world = frame @ t.matrix_world

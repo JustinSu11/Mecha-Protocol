@@ -521,12 +521,25 @@ def module(name, path):
         return None
 
 
+# What else a landmark is made of, by its name, from KINDS in the landmark's file: the words of flat_mat, or None for the ground.
+STONES = {}
+
+
+def stone_material(kind):
+    """What a landmark's own rock is made of: the same as the ground and the cliffs."""
+    if kind == "rock" or STONES.get(kind, 0) is None:
+        return bpy.data.materials.get("ground") or ground_material()
+    if kind in STONES:
+        return bpy.data.materials.get(kind) or flat_mat(name=kind, **STONES[kind])
+    return None
+
+
 def take(build):
     """Runs build() and returns what it put into the scene, taken out of it again: a piece to copy."""
     before = set(bpy.data.objects)
     result = build()
     if isinstance(result, W.Wreck):
-        wreckmat.place(result, Matrix(), lambda t, s: hazed(t, s))
+        wreckmat.place(result, Matrix(), lambda t, s: hazed(t, s), stone_material)
     bpy.context.view_layer.update()
     obs = [o for o in bpy.data.objects if o not in before]
     out = [(o.data, o.matrix_world.copy()) for o in obs if o.type == "MESH"]
@@ -568,6 +581,7 @@ def things():
         except Exception as e:
             print("fixed.json unreadable", e)
     if lm:
+        STONES.update(getattr(lm, "KINDS", {}))
         PIECES[MAP] = take(lm.landmark)
         if not any(it["piece"] == MAP for it in listed):
             put(PIECES[MAP], landmark_frame())

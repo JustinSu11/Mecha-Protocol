@@ -8,19 +8,38 @@ import sys
 
 import folders
 import numpy as np
+from scipy.spatial import cKDTree
 
 import arena_export
 from looks import LOOKS, mixed, rgb, shaded, usual
 
 # What the ground of each map is made of in Roblox: its main ground, and its second one.
 MAIN = {"glacier": "Snow", "fairground": "LeafyGrass", "watch_hill": "LeafyGrass"}
-SECOND = {"salt": "Limestone", "ice": "Glacier", "water": "Pavement", "lava": "CrackedLava", "acid": "Pavement"}
+SECOND = {"salt": "Limestone", "ice": "Ice", "water": "Pavement", "lava": "CrackedLava", "acid": "Pavement"}
 # How much of the patches' color is in them. They are larger in the game than in the pictures, so at full strength the ground
 # would be blotchy. In the Old Fairground they are grass between the lavender, which has to stay green.
 PATCH = {"fairground": 0.75}
 # How high water and acid stand, on the map of 6,400 studs. The lava in the middle of its crater is level at this height.
 POOL = {"fairground": -8, "slag_works": -11}
 LAVA, CRATER = -70, 700
+
+
+def cracked(ice):
+    """The ice without its cracks and snowdrifts, where the snow of the ground shows. Plain ice looks like plastic from far away."""
+    axis = np.linspace(-3200, 3200, len(ice))
+    x, y = np.meshgrid(axis, axis)
+    noise = lambda size, seed: arena_export.noise(ice.shape, size, seed)
+    spots = np.c_[(x + noise(90, 31) * 22).ravel(), (y + noise(90, 32) * 22).ravel()]
+    lines = np.zeros(ice.shape, bool)
+    # Between the plates of ice: long cracks that are wide, and short ones that come and go.
+    for plate, wide, some in ((190, 5, -9), (75, 4.2, 0.35)):
+        steps = np.arange(-3300, 3300, plate)
+        middles = np.stack(np.meshgrid(steps, steps), -1).reshape(-1, 2)
+        middles = middles + np.random.default_rng(plate).uniform(-0.45, 0.45, middles.shape) * plate
+        near = cKDTree(middles).query(spots, k=2, workers=-1)[0].reshape(*ice.shape, 2)
+        lines |= (near[..., 1] - near[..., 0] < wide) & (noise(240, plate) > some)
+    drifts = noise(330, 33) + noise(80, 34) * 0.4 > 0.62
+    return ice & ~lines & ~drifts
 
 
 def looks(name):
@@ -53,6 +72,8 @@ def main(name):
         axis = np.linspace(-3200, 3200, len(height))
         crater = np.hypot(axis[None, :], axis[:, None]) < CRATER
         height = np.where(second & crater, np.maximum(height, LAVA), height)
+    if name == "glacier":
+        second = cracked(second)
     from land import SIDE
     from importlib import import_module
 

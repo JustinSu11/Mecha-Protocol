@@ -425,6 +425,9 @@ if TREES:
         x, y = AX[j] + rnd.uniform(-9, 9), AX[i] + rnd.uniform(-9, 9)
         if at(free, x, y) and clear(x, y, 70):
             plant(x, y, float(rnd.uniform(0.7, 1.1)), int(rnd.integers(top + 1)))
+    # Right at an edge the ground in Roblox can lie much lower than here, and the tree would stand in the air.
+    edge = nd.maximum_filter(H, 5) - nd.minimum_filter(H, 5) > 14
+    trees = [tree for tree in trees if not at(edge, *tree["at"][:2])]
     fixed += trees
 
 # --- out ------------------------------------------------------------------------------------------------------------

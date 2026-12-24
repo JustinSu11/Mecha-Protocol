@@ -56,6 +56,8 @@ PAINT = {
     "sage": "#8A9A8C",
     "slate": "#66717A",
     "orange": "#C4602A",
+    # For the landmarks of the other maps: under the bright sky the orange looks like fresh paint, not like rust.
+    "rust": "#A0522D",
 }
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 # From meters to the studs of this file: a pilot of 1.75 meters is 5 studs tall in the game, which is 2.5 times as large.
