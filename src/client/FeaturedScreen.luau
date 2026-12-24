@@ -102,8 +102,7 @@ function FeaturedScreen.start()
 	heroTag.AutomaticSize = Enum.AutomaticSize.X
 	heroTag.Size = UDim2.fromOffset(0, 28)
 	heroTag.BackgroundTransparency = 0
-	heroTag.BackgroundColor3 = Ui.colors.hazard
-	heroTag.TextColor3 = Ui.colors.ink
+	Ui.dealTag(heroTag)
 	heroTag.TextWrapped = false
 	Ui.pad(heroTag, 14, 0)
 	-- The words and the button, from the bottom up.
@@ -146,7 +145,7 @@ function FeaturedScreen.start()
 	timerLimit.Parent = timer
 	timer.BackgroundTransparency = 0
 	timer.BackgroundColor3 = Ui.colors.well
-	timer.TextColor3 = Ui.colors.rust
+	timer.TextColor3 = Ui.colors.dim
 	timer.TextWrapped = false
 	timer.RichText = true
 	timer.LayoutOrder = 2
@@ -221,7 +220,7 @@ function FeaturedScreen.start()
 		local room = TvScale.size(actions).X - heroButton.Size.X.Offset - 10
 		local isFull = room >= TIMER_WIDTH
 		timer.Size = UDim2.fromOffset(if isFull then TIMER_WIDTH else CLOCK_WIDTH, 40)
-		timer.Text = `{if isFull then lead .. " " else ""}<font color="#eef1f5">{clock}</font>`
+		timer.Text = `{if isFull then lead .. " " else ""}<font color="#ffffff">{clock}</font>`
 	end
 
 	local best: BlackMarket.Offer? = nil
@@ -302,8 +301,7 @@ function FeaturedScreen.start()
 				card.detail.Text = PartInfo.short(offer.id)
 				card.tag.Visible = true
 				card.tag.Text = `-{off(offer)}%`
-				card.tag.BackgroundColor3 = Ui.colors.bad
-				card.tag.TextColor3 = Ui.colors.bone
+				Ui.dealTag(card.tag)
 				Ui.setPrice(
 					card,
 					`{UiText.colored(`<s>{UiText.number(offer.normal)}</s>`, Ui.colors.dim:ToHex())} {UiText.number(
@@ -322,8 +320,7 @@ function FeaturedScreen.start()
 					Ui.grade(card, Crates.usualGrade(crate))
 					card.tag.Visible = crates > 0
 					card.tag.Text = `{crates} TO OPEN`
-					card.tag.BackgroundColor3 = Ui.colors.hazard
-					card.tag.TextColor3 = Ui.colors.ink
+					Ui.countTag(card.tag)
 					card.name.Text = if crates > 0 then "Open your crates" else crate.name
 					card.detail.Text = `Usually {Grades.names[Crates.usualGrade(crate)]}`
 					local canBuy = player:GetAttribute("CanBuyCrates") == true and crate.price ~= nil

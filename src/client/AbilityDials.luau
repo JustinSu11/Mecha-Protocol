@@ -103,7 +103,7 @@ function AbilityDials.start()
 			local onPad = KeyNames.onPad()
 			local left = mech:GetAttribute("BoostLeft")
 			local share = if typeof(left) == "number" then left else 1
-			local full = if share > 0.999 then Ui.colors.bone else Ui.colors.rust
+			local full = if share > 0.999 then Ui.colors.bone else Ui.colors.filling
 			boost.show("BOOST", share, full, if onPad then KeyNames.pad(BOOST_PAD) else BOOST_KEY)
 
 			local ids: { string } = {}
@@ -121,7 +121,7 @@ function AbilityDials.start()
 				ability.show(
 					if wait == 0 then string.upper(Ability.LABELS[found.name]) else tostring(wait),
 					done,
-					if wait == 0 then Ui.colors.bone else Ui.colors.rust,
+					if wait == 0 then Ui.colors.bone else Ui.colors.filling,
 					if onPad then KeyNames.pad(ABILITY_PAD) else ABILITY_KEY
 				)
 			end

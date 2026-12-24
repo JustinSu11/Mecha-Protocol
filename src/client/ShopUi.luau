@@ -1,8 +1,8 @@
 --!strict
--- The look of every screen: slate see-through panels with the world visible behind them, thin lines, flat square
--- buttons and orange for the picked thing, after Robocraft's screens, with the selling patterns of the top Roblox
--- games: one green buy button and loud grade colors. Justin approved it on 2026-12-21. See "Look of the screens" in
--- docs/DESIGN.md. It has the same pieces as Ui, so a screen moves over by requiring this module in its place.
+-- The look of every screen: dark grey see-through panels with the world visible behind them, thin lines and flat square
+-- buttons after Robocraft's screens, white for the picked thing, and one green that only means the shop, a deal or
+-- buying. Justin picked the colors on 2026-12-24. See "Look of the screens" in docs/DESIGN.md and
+-- src/shared/ScreenColors.luau. It has the same pieces as Ui, so a screen moves over by requiring this module in its place.
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,7 +12,9 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Grades = require(Shared:WaitForChild("Grades"))
 local GridFit = require(Shared:WaitForChild("GridFit"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local ScreenColors = require(Shared:WaitForChild("ScreenColors"))
 local BuyButton = require(script.Parent:WaitForChild("BuyButton"))
+local HoverFlip = require(script.Parent:WaitForChild("HoverFlip"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
@@ -21,8 +23,8 @@ local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local ShopUi = {}
 
--- Hot is the green buy button and is kept for spending. Main is the orange button for the main thing to do on a
--- screen that costs nothing, such as Save, Fuse or Claim (DESIGN.md, Look of the screens). Picked is orange too.
+-- Hot is the green buy button and is kept for spending. Main is the white button for the main thing to do on a
+-- screen that costs nothing, such as Save, Fuse or Claim (DESIGN.md, Look of the screens). Picked is white too.
 export type Look = "Plain" | "Hot" | "Main" | "Danger" | "Off" | "Picked"
 export type Bar = Ui.Bar
 export type Row = Ui.Row
@@ -35,34 +37,34 @@ export type Stand = {
 	turn: (step: number) -> (),
 }
 
--- Slate blue, not black: Justin found the first version too dark on 2026-12-21. The Robocraft screens and shops of the
--- top Roblox games it follows are about twice as bright.
--- The same names as Ui.colors, so a screen can move between the two looks.
+local HEX = ScreenColors.list
+
+-- What each one is for stands in ScreenColors.
 ShopUi.colors = {
-	-- Text on orange and on grade colors, and the edge of letters that float over the world.
-	ink = Color3.fromHex("#0a0b0d"),
-	-- Panels. See PANEL_FADE.
-	steel = Color3.fromHex("#263444"),
-	-- Cards, rows and plain buttons.
-	plate = Color3.fromHex("#364759"),
-	-- A row, a cell or a card while it is picked.
-	picked = Color3.fromHex("#6b4a1f"),
-	line = Color3.fromHex("#52667c"),
-	-- Orange: picked things, headings and counts.
-	rust = Color3.fromHex("#f7941d"),
-	-- Tags and warnings.
-	hazard = Color3.fromHex("#f7941d"),
-	bone = Color3.fromHex("#eef1f5"),
-	dim = Color3.fromHex("#cdd6e0"),
-	good = Color3.fromHex("#2fb54a"),
-	-- Behind white text, and for bars. Red letters use `short`, which reads better on dark.
-	bad = Color3.fromHex("#e0262b"),
+	ink = Color3.fromHex(HEX.ink),
+	steel = Color3.fromHex(HEX.steel),
+	plate = Color3.fromHex(HEX.plate),
+	base = Color3.fromHex(HEX.base),
+	picked = Color3.fromHex(HEX.picked),
+	line = Color3.fromHex(HEX.line),
+	raised = Color3.fromHex(HEX.raised),
+	filling = Color3.fromHex(HEX.filling),
+	bone = Color3.fromHex(HEX.bone),
+	dim = Color3.fromHex(HEX.dim),
+	head = Color3.fromHex(HEX.head),
+	on = Color3.fromHex(HEX.on),
+	meter = Color3.fromHex(HEX.meter),
+	good = Color3.fromHex(HEX.good),
+	warn = Color3.fromHex(HEX.warn),
+	bad = Color3.fromHex(HEX.bad),
+	short = Color3.fromHex(HEX.short),
+	scrap = Color3.fromHex(HEX.scrap),
+	well = Color3.fromHex(HEX.well),
+	sell = Color3.fromHex(HEX.sell),
+	sellInk = Color3.fromHex(HEX.sellInk),
+	mine = Color3.fromHex(HEX.mine),
+	others = Color3.fromHex(HEX.others),
 	shield = Ui.colors.shield,
-	scrap = Color3.fromHex("#ffc93c"),
-	-- Red letters, such as a price the player can't pay yet.
-	short = Color3.fromHex("#ff7a7d"),
-	-- Behind prices, timers and bars.
-	well = Color3.fromHex("#17212d"),
 }
 
 local function face(font: Enum.Font, weight: Enum.FontWeight): Font
@@ -88,7 +90,7 @@ local TAB_HEIGHT, TAB_ROOM, TAB_LETTER = 34, 26, 8.5
 local TAB_TEXT, TAB_SIDES, TAB_GAP = 16, 10, 4
 -- How small tabs get where they don't fit, as a share of their size. Their letters are 12 pixels then.
 local TAB_LEAST = 0.75
--- The orange line under a window's heading, and the darker bottom edge of a button.
+-- The line under a window's heading, and the darker bottom edge of a button.
 local RULE, LIP = 2, 3
 -- Every corner is this round at most. Dots, coins and switches ask for ROUND or more and stay circles.
 local CORNER, ROUND = 2, 900
@@ -100,7 +102,7 @@ local ITEM_HEIGHT, ITEM_WIDTH, ITEM_GAP, ITEM_STRIP, ITEM_ART = 206, 150, 10, 20
 local SHINE_TIME = 2.8
 -- A card's picture: dark at the top, turning into the grade's color, with a light of that color behind the model.
 -- Each list is by tier, from 0 to 3: how much of the color the bottom has, and how see-through the light is.
-local ART_TOP = Color3.fromHex("#3a4c60")
+local ART_TOP = Color3.fromHex(HEX.art)
 local ART_COLOR = { 0.47, 0.6, 0.73, 0.87 }
 local SPOT_FADE = { 0.8, 0.67, 0.47, 0.33 }
 -- The smallest and biggest that light gets, and how many seconds it takes from one to the other.
@@ -112,17 +114,8 @@ local VIEW_GROW = 0.24
 -- How fast a picked thing turns by itself, in radians a second, and by hand, in radians a pixel.
 local STAND_TURN, DRAG_TURN = 0.6, 0.01
 
--- Each kind of button: its color, its darker bottom edge and its text.
-local LOOKS: { [Look]: { color: Color3, lip: Color3, text: Color3 } } = {
-	Hot = { color = Color3.fromHex("#2fb54a"), lip = Color3.fromHex("#1f8a35"), text = Color3.new(1, 1, 1) },
-	Main = { color = Color3.fromHex("#f7941d"), lip = Color3.fromHex("#c86f0a"), text = Color3.fromHex("#111111") },
-	Plain = { color = Color3.fromHex("#46586c"), lip = Color3.fromHex("#324153"), text = Color3.fromHex("#eef1f5") },
-	Danger = { color = Color3.fromHex("#e0262b"), lip = Color3.fromHex("#a3171b"), text = Color3.new(1, 1, 1) },
-	Off = { color = Color3.fromHex("#46586c"), lip = Color3.fromHex("#324153"), text = Color3.fromHex("#a9b5c2") },
-	Picked = { color = Color3.fromHex("#f7941d"), lip = Color3.fromHex("#c86f0a"), text = Color3.fromHex("#111111") },
-}
 -- The thin line around raised pieces, such as buttons.
-local RAISED_LINE = Color3.fromHex("#6b8199")
+local RAISED_LINE = Color3.fromHex(HEX.raised)
 
 ShopUi.gradeColor = Ui.gradeColor
 ShopUi.list = Ui.list
@@ -208,12 +201,13 @@ end
 
 function ShopUi.tint(button: TextButton, look: Look)
 	BuyButton.wear(button, if look == "Hot" then "Can" else nil)
-	local colors = LOOKS[look]
-	button.BackgroundColor3 = colors.color
-	button.TextColor3 = colors.text
+	local colors = ScreenColors.looks[look]
+	button:SetAttribute("Look", look)
+	button.BackgroundColor3 = Color3.fromHex(colors.color)
+	button.TextColor3 = Color3.fromHex(colors.text)
 	local lip = button:FindFirstChild("Lip")
 	if lip and lip:IsA("Frame") then
-		lip.BackgroundColor3 = colors.lip
+		lip.BackgroundColor3 = Color3.fromHex(colors.lip)
 	end
 end
 
@@ -221,6 +215,7 @@ end
 -- costs Robux and stays green.
 function ShopUi.tintBuy(button: TextButton, price: number?)
 	local short = price ~= nil and ShopUi.scrap() < price
+	button:SetAttribute("Look", "Hot")
 	BuyButton.wear(button, if short then "Short" else "Can")
 end
 
@@ -252,6 +247,7 @@ function ShopUi.button(parent: Instance, text: string, order: number?): TextButt
 	capitals(button)
 	ShopUi.corner(button, CORNER)
 	ShopUi.stroke(button, RAISED_LINE)
+	HoverFlip.add(button)
 	local lip = Instance.new("Frame")
 	lip.Name = "Lip"
 	lip.AnchorPoint = Vector2.new(0, 1)
@@ -292,16 +288,16 @@ function ShopUi.scroll(parent: Instance, gap: number?, inset: number?): Scrollin
 	return scroll
 end
 
--- A heading between groups, in orange capitals.
+-- A heading between groups, in capitals.
 function ShopUi.section(parent: Instance, text: string, order: number): TextLabel
 	local label = ShopUi.label(parent, text, 18, ShopUi.fonts.title)
-	label.TextColor3 = ShopUi.colors.rust
+	label.TextColor3 = ShopUi.colors.head
 	capitals(label)
 	-- One line high at least. A long heading takes more lines on a narrow phone.
 	label.Size = UDim2.new(1, 0, 0, 28)
 	label.AutomaticSize = Enum.AutomaticSize.Y
 	label.LayoutOrder = order
-	-- Some headings float over the hangar, where orange letters need a plate behind them. Inside a panel it blends in.
+	-- Some headings float over the hangar, where letters need a plate behind them. Inside a panel it blends in.
 	label.BackgroundColor3 = ShopUi.colors.steel
 	label.BackgroundTransparency = ShopUi.PANEL_FADE
 	Ui.pad(label, 8, 0)
@@ -322,23 +318,25 @@ function ShopUi.row(parent: Instance, order: number, valueWidth: number?): Row
 	row.detail.TextColor3 = ShopUi.colors.dim
 	row.value.FontFace = ShopUi.fonts.number
 	row.value.TextColor3 = ShopUi.colors.scrap
+	HoverFlip.add(row.button)
 	return row
 end
 
--- Shows a row as picked, with an orange line, or back to normal.
+-- Shows a row as picked, lighter and with a thick white line, or back to normal.
 function ShopUi.pickRow(row: Row, picked: boolean)
 	row.button.BackgroundColor3 = if picked then ShopUi.colors.picked else ShopUi.colors.plate
 	local stroke = row.button:FindFirstChildOfClass("UIStroke")
 	if stroke then
-		stroke.Color = if picked then ShopUi.colors.rust else ShopUi.colors.line
+		stroke.Color = if picked then ShopUi.colors.head else ShopUi.colors.line
+		stroke.Thickness = if picked then 2 else 1
 	end
 end
 
--- An orange strip as wide as its parent, where the scrapyard look had hazard tape.
+-- A thin line as wide as its parent, where the scrapyard look had hazard tape.
 function ShopUi.tape(parent: Instance, height: number): Frame
 	local tape = Instance.new("Frame")
 	tape.Size = UDim2.new(1, 0, 0, height)
-	tape.BackgroundColor3 = ShopUi.colors.rust
+	tape.BackgroundColor3 = ShopUi.colors.line
 	tape.BorderSizePixel = 0
 	tape.Parent = parent
 	return tape
@@ -424,7 +422,7 @@ function ShopUi.fitTabs(buttons: { [string]: TextButton }, width: number)
 	end
 end
 
--- Shows a tab as the open one, orange with black text, or dark like the rest.
+-- Shows a tab as the open one, white with dark text, or dark like the rest.
 function ShopUi.pickTab(tab: TextButton, picked: boolean)
 	ShopUi.tint(tab, if picked then "Picked" else "Plain")
 end
@@ -437,7 +435,7 @@ function ShopUi.markNew(tab: TextButton, isNew: boolean)
 	end
 end
 
--- A window: a see-through panel with its name in orange, a dark button that closes it, an orange line, and room below
+-- A window: a see-through panel with its name in white, a dark button that closes it, a thin line, and room below
 -- for the screen's own things in `body`. The close button turns into "BACK" whenever a screen sets its text to that.
 function ShopUi.window(parent: Instance, name: string): Window
 	local frame = ShopUi.panel(parent)
@@ -446,14 +444,14 @@ function ShopUi.window(parent: Instance, name: string): Window
 	local header = Instance.new("Frame")
 	header.Size = UDim2.new(1, 0, 0, ShopUi.HEADER_HEIGHT)
 	header.BorderSizePixel = 0
-	header.BackgroundColor3 = ShopUi.colors.ink
+	header.BackgroundColor3 = ShopUi.colors.base
 	header.BackgroundTransparency = 0.25
 	header.Parent = frame
 	local rule = ShopUi.tape(header, RULE)
 	rule.AnchorPoint = Vector2.new(0, 1)
 	rule.Position = UDim2.fromScale(0, 1)
 	local title = ShopUi.label(header, name, 24, ShopUi.fonts.title)
-	title.TextColor3 = ShopUi.colors.rust
+	title.TextColor3 = ShopUi.colors.head
 	capitals(title)
 	title.Position = UDim2.fromOffset(14, 0)
 	-- Room for the close button.
@@ -547,7 +545,8 @@ function ShopUi.cards(parent: Instance, order: number, isEven: boolean?): Frame
 	return grid
 end
 
--- A flat tag in a picture's corner, such as "-30%" or "x3". Hidden until a screen gives it words.
+-- A flat tag in a picture's corner, such as "-30%" or "x3". Hidden until a screen gives it words. Green is for a
+-- deal, so a tag that counts something needs `ShopUi.countTag`.
 local function tag(parent: Instance): TextLabel
 	local label = ShopUi.label(parent, "", 14, ShopUi.fonts.title)
 	label.AnchorPoint = Vector2.new(1, 0)
@@ -555,14 +554,26 @@ local function tag(parent: Instance): TextLabel
 	label.AutomaticSize = Enum.AutomaticSize.X
 	label.Size = UDim2.fromOffset(0, 22)
 	label.BackgroundTransparency = 0
-	label.BackgroundColor3 = ShopUi.colors.hazard
-	label.TextColor3 = ShopUi.colors.ink
+	label.BackgroundColor3 = ShopUi.colors.sell
+	label.TextColor3 = ShopUi.colors.sellInk
 	label.TextWrapped = false
 	label.TextXAlignment = Enum.TextXAlignment.Center
 	label.ZIndex = 3
 	label.Visible = false
 	ShopUi.pad(label, 8, 0)
 	return label
+end
+
+-- Colors a card's tag for a count, such as "x3", or for something that isn't for sale, such as "SOLD OUT".
+function ShopUi.countTag(label: TextLabel)
+	label.BackgroundColor3 = ShopUi.colors.on
+	label.TextColor3 = ShopUi.colors.ink
+end
+
+-- Colors a card's tag for a deal, such as "-30%".
+function ShopUi.dealTag(label: TextLabel)
+	label.BackgroundColor3 = ShopUi.colors.sell
+	label.TextColor3 = ShopUi.colors.sellInk
 end
 
 -- A soft oval: bright in the middle and gone at its edges.
@@ -698,6 +709,8 @@ function ShopUi.item(parent: Instance, order: number): Item
 	button.BackgroundTransparency = ShopUi.PANEL_FADE
 	ShopUi.corner(button, CORNER)
 	ShopUi.stroke(button)
+	-- The picture stays, and the plate with the name and the price flips.
+	HoverFlip.add(button, ITEM_STRIP + ITEM_ART)
 	local strip = ShopUi.label(button, "", 13, ShopUi.fonts.title)
 	strip.Name = "Grade"
 	strip.Size = UDim2.new(1, 0, 0, ITEM_STRIP)
@@ -752,6 +765,11 @@ function ShopUi.item(parent: Instance, order: number): Item
 	price.TextColor3 = ShopUi.colors.scrap
 	price.TextWrapped = false
 	price.RichText = true
+	-- An old and a new price with a lock are too long for the narrowest cards.
+	price.TextScaled = true
+	local priceLimit = Instance.new("UITextSizeConstraint")
+	TvScale.limit(priceLimit, 15, 10)
+	priceLimit.Parent = price
 	button.Parent = parent
 	return { button = button, stripe = stripe, view = view, tag = corner, name = name, detail = detail, price = price }
 end
@@ -804,22 +822,22 @@ function ShopUi.grade(item: Item, grade: number, muted: boolean?)
 	item.name.TextColor3 = if muted then ShopUi.colors.dim else ShopUi.colors.bone
 end
 
--- Sets a card's price. A price the player can't pay yet turns red.
+-- Sets a card's price. A price the player can't pay yet turns red and gets a lock, for who can't see the red.
 function ShopUi.setPrice(item: Item, text: string, canPay: boolean?)
-	item.price.Text = text
+	item.price.Text = if canPay == false then `🔒 {text}` else text
 	item.price.TextColor3 = if canPay == false then ShopUi.colors.short else ShopUi.colors.scrap
 end
 
 -- Kept so screens built for Ui still work. The shop's tags sit on the picture, so nothing moves.
 function ShopUi.clearTag(_item: Item) end
 
--- Shows a card as picked with an orange edge, or back to normal.
+-- Shows a card as picked with a thick white edge, or back to normal.
 function ShopUi.pickItem(item: Item, picked: boolean)
 	local edge = item.button:FindFirstChildOfClass("UIStroke")
 	if edge then
 		local normal = item.button:GetAttribute("Edge")
 		edge.Color = if picked
-			then ShopUi.colors.rust
+			then ShopUi.colors.head
 			elseif typeof(normal) == "Color3" then normal
 			else ShopUi.colors.line
 		edge.Thickness = if picked then 2 else 1

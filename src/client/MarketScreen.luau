@@ -94,9 +94,11 @@ function MarketScreen.start()
 		card.detail.Text = PartInfo.short(id)
 		card.tag.Visible = true
 		card.tag.Text = if isBought then "SOLD OUT" else `-{off}%`
-		-- Red, the color of a sale.
-		card.tag.BackgroundColor3 = Ui.colors.bad
-		card.tag.TextColor3 = Ui.colors.bone
+		if isBought then
+			Ui.countTag(card.tag)
+		else
+			Ui.dealTag(card.tag)
+		end
 		local was = `<s>{UiText.number(normal)}</s>`
 		Ui.setPrice(
 			card,
@@ -109,7 +111,7 @@ function MarketScreen.start()
 	end
 
 	local function refresh()
-		local time = UiText.colored(UiText.clock(changesAt - os.clock()), Ui.colors.hazard:ToHex())
+		local time = UiText.colored(UiText.clock(changesAt - os.clock()), Ui.colors.head:ToHex())
 		local offer, deal = picked, pickedDeal
 		local robux = deal and pricesOf(deal)
 		local id = if offer then offer.id elseif deal and robux then deal.id else nil

@@ -237,11 +237,11 @@ function InventoryScreen.start()
 	local arrow = Ui.label(fuseRow, "→", 44, Ui.fonts.title)
 	arrow.LayoutOrder = 2
 	arrow.Size = UDim2.fromOffset(48, FUSE_ART)
-	arrow.TextColor3 = Ui.colors.rust
+	arrow.TextColor3 = Ui.colors.head
 	arrow.TextXAlignment = Enum.TextXAlignment.Center
 	local toArt, toView, toMark = fuseArt(3)
 	local info = Ui.card(panel, 2)
-	local progress = Ui.bar(panel, Ui.colors.rust)
+	local progress = Ui.bar(panel, Ui.colors.meter)
 	progress.frame.Size = UDim2.new(1, 0, 0, 10)
 	progress.frame.LayoutOrder = 3
 	local fuseButton = Ui.button(panel, "", 4)
@@ -318,7 +318,7 @@ function InventoryScreen.start()
 					elseif available == 0 then "Try another grade with the arrows below."
 					else "Parts on your saved builds aren't listed."
 			)
-		progress.set(total / Fusing.COUNT, if full then Ui.colors.good else Ui.colors.rust)
+		progress.set(total / Fusing.COUNT)
 		local pick = target
 		fuseButton.Visible = full and pick ~= nil
 		if pick then
@@ -626,7 +626,7 @@ function InventoryScreen.start()
 
 	for at = 1, mostRows do
 		local source = Ui.row(panel, 10 + at)
-		source.value.TextColor3 = Ui.colors.rust
+		source.value.TextColor3 = Ui.colors.head
 		sources[at] = source
 		source.button.Activated:Connect(function()
 			if froms[at] then

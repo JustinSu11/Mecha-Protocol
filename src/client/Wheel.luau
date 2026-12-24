@@ -1,6 +1,6 @@
 --!strict
 -- A wheel of two to eight options, for the emotes and for what you can do with a pilot you meet. From the frames in
--- docs/screens/emotes: dark wedges, the picked one orange, and the world visible between them. Point with the mouse, a
+-- docs/screens/emotes: dark wedges, the picked one white, and the world visible between them. Point with the mouse, a
 -- finger or the left stick; click, let go of the finger, press A or press the option's number to take it.
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
@@ -24,7 +24,7 @@ export type Option = {
 	label: string,
 	-- A name from UiImages. Until that image is uploaded, the wedge shows only its label.
 	icon: string?,
-	-- Main is lit until the player points at something. Leave turns red instead of orange.
+	-- Main is lit until the player points at something. Leave turns red instead of white.
 	look: Look?,
 	-- A few words under the name in the middle of the wheel.
 	note: string?,
@@ -194,7 +194,7 @@ function Wheel.wedge(
 	}
 end
 
--- Colors a wedge: orange, or red for leaving, while it is lit.
+-- Colors a wedge: white, or red for leaving, while it is lit.
 function Wheel.light(wedge: Wedge, isLit: boolean)
 	local option = wedge.option
 	if not isLit or option.isOff then
@@ -204,7 +204,7 @@ function Wheel.light(wedge: Wedge, isLit: boolean)
 		wedge.paint(Ui.colors.bad, Ui.colors.bad)
 		wedge.label.TextColor3 = Color3.new(1, 1, 1)
 	else
-		wedge.paint(Ui.colors.rust, Ui.colors.rust)
+		wedge.paint(Ui.colors.on, Ui.colors.on)
 		wedge.label.TextColor3 = Ui.colors.ink
 	end
 	if wedge.picture then

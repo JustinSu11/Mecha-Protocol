@@ -51,7 +51,7 @@ local function addMark(parent: Instance, x: number, y: number)
 	made.Position = UDim2.new(0.5, x * MARK_AT, 0.5, y * MARK_AT)
 	made.Size = UDim2.fromOffset(2, MARK_LENGTH)
 	made.Rotation = if x == y then -45 else 45
-	made.BackgroundColor3 = Ui.colors.rust
+	made.BackgroundColor3 = Ui.colors.head
 	made.BorderSizePixel = 0
 	Ui.stroke(made, Ui.colors.ink)
 	made.Parent = parent
@@ -84,7 +84,7 @@ function FightFeedback.start()
 	end
 	local count = Ui.label(gui, "", 18, Ui.fonts.number)
 	count.Size = UDim2.fromOffset(90, 22)
-	count.TextColor3 = Ui.colors.rust
+	count.TextColor3 = Ui.colors.head
 	count.TextStrokeColor3 = Ui.colors.ink
 	count.TextStrokeTransparency = 0
 	count.TextWrapped = false

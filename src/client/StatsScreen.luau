@@ -119,7 +119,7 @@ local function addBars(button: TextButton)
 		bar.AnchorPoint = Vector2.new(0, 1)
 		bar.Position = UDim2.new(0, -32 + at * 6, 0.5, 9)
 		bar.Size = UDim2.fromOffset(4, tall)
-		bar.BackgroundColor3 = colors.rust
+		bar.BackgroundColor3 = colors.bone
 		bar.BorderSizePixel = 0
 		bar.Parent = button
 	end
@@ -166,7 +166,7 @@ function StatsScreen.start()
 	stage.BackgroundTransparency = 1
 	stage.Parent = body
 	local stand = ShopUi.stand(stage)
-	stand.paint(colors.rust)
+	stand.paint(colors.line)
 	-- The name over the mech beside the list, and what the window is waiting for or couldn't do.
 	local caption = text(body, "", 22)
 	caption.TextXAlignment = Enum.TextXAlignment.Center
@@ -295,7 +295,7 @@ function StatsScreen.start()
 		local tall = pick(30, 24)
 		local bar = ShopUi.tape(parent, tall)
 		local label = text(bar, string.upper(words), pick(15, 12), fonts.title)
-		label.TextColor3 = colors.ink
+		label.TextColor3 = colors.head
 		label.Position = UDim2.fromOffset(pick(12, 8), 0)
 		label.Size = UDim2.new(1, -pick(24, 16), 1, 0)
 		return tall
@@ -322,7 +322,9 @@ function StatsScreen.start()
 			return y + 24 + pad
 		end
 		local power = BuildRules.power(build)
-		local small = `<font size="{pick(14, 11)}" color="#cdd6e0"> POWER · {string.upper(Brackets.of(power))}</font>`
+		local small = `<font size="{pick(14, 11)}" color="#{colors.dim:ToHex()}"> POWER · {string.upper(
+			Brackets.of(power)
+		)}</font>`
 		local top = text(mechBox, UiText.number(power) .. small, pick(30, 18), fonts.number)
 		top.Position, top.Size = UDim2.fromOffset(pad, y), UDim2.new(1, -2 * pad, 0, pick(34, 21))
 		y += pick(38, 23)
@@ -370,7 +372,7 @@ function StatsScreen.start()
 		clone.TextColor3 = colors.dim
 		clone.Position = UDim2.fromOffset(x, tall / 2 + pick(5, 3))
 		clone.Size = UDim2.new(1, -x - right, 0, pick(20, 15))
-		local level = box(statsBox, 0, 0, UDim.new(0, badge), pick(50, 34), colors.rust)
+		local level = box(statsBox, 0, 0, UDim.new(0, badge), pick(50, 34), colors.on)
 		level.AnchorPoint = Vector2.new(1, 0.5)
 		level.Position = UDim2.new(1, -pad, 0, tall / 2)
 		for _, part in
@@ -424,7 +426,7 @@ function StatsScreen.start()
 			local head = text(frame, tile[1], pick(13, 11), fonts.title)
 			head.TextColor3 = colors.dim
 			local big = text(frame, tile[2], pick(32, 20), fonts.number)
-			big.TextColor3 = if at == 1 then colors.rust else Color3.new(1, 1, 1)
+			big.TextColor3 = colors.head
 			local low = text(frame, tile[3], pick(13, 11))
 			low.TextColor3 = colors.dim
 			local from = pick(8, 4)
@@ -440,7 +442,7 @@ function StatsScreen.start()
 
 		y += pick(4, 0)
 		local heading = text(statsBox, "HOW THEY WERE DESTROYED", pick(15, 12), fonts.title)
-		heading.TextColor3 = colors.rust
+		heading.TextColor3 = colors.head
 		heading.Position, heading.Size = UDim2.fromOffset(pad, y), UDim2.new(1, -2 * pad, 0, pick(26, 17))
 		y += pick(28, 18)
 		local ways = {
@@ -463,7 +465,7 @@ function StatsScreen.start()
 				thick,
 				colors.well
 			)
-			local fill = box(track, 0, 0, UDim.new(UiText.share(way.count, math.max(most, 1)), 0), thick, colors.rust)
+			local fill = box(track, 0, 0, UDim.new(UiText.share(way.count, math.max(most, 1)), 0), thick, colors.meter)
 			fill.Name = "Fill"
 			local number = text(statsBox, UiText.number(way.count), pick(15, 12), fonts.number)
 			number.AnchorPoint = Vector2.new(1, 0)
@@ -558,9 +560,9 @@ function StatsScreen.start()
 		end
 		local headRight = cells(head, function(at)
 			return columns[at].name
-		end, pick(14, 11), fonts.title, colors.ink)
+		end, pick(14, 11), fonts.title, colors.head)
 		local pilotHead = text(head, "PILOT", pick(14, 11), fonts.title)
-		pilotHead.TextColor3 = colors.ink
+		pilotHead.TextColor3 = colors.head
 		pilotHead.Position, pilotHead.Size = UDim2.fromOffset(pad, 0), UDim2.new(1, -pad - headRight, 1, 0)
 
 		local rows = lines or {}
@@ -592,7 +594,7 @@ function StatsScreen.start()
 			row:AddTag(UiSounds.PRESSABLE)
 			row.BorderSizePixel = 0
 			row.Position, row.Size = UDim2.fromOffset(0, (at - 1) * rowTall), UDim2.new(1, 0, 0, rowTall)
-			row.BackgroundColor3 = if isMe then colors.bone else colors.rust
+			row.BackgroundColor3 = colors.on
 			row.BackgroundTransparency = if isMe then 0 elseif line.id == picked then 0.88 else 1
 			row.Parent = list
 			box(row, 0, rowTall - 1, UDim.new(1, 0), 1, colors.line)

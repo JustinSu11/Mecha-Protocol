@@ -25,7 +25,7 @@ function TravelScreen.start()
 	local function add(text: string, detail: string, order: number, stop: string?): Ui.Row
 		local row = Ui.row(menu.panel, order)
 		Ui.fillRow(row, text, detail, "GO")
-		row.value.TextColor3 = Ui.colors.rust
+		row.value.TextColor3 = Ui.colors.head
 		row.button.Activated:Connect(function()
 			menu.hide()
 			refresh()
@@ -40,7 +40,7 @@ function TravelScreen.start()
 		refresh()
 	end)
 	local home = add("My dock", "Your mech, your rig and the builder", 2)
-	home.stripe.BackgroundColor3 = Ui.colors.rust
+	home.stripe.BackgroundColor3 = Ui.colors.head
 	local names = ask:GetAttribute("Stops")
 	if typeof(names) == "string" and names ~= "" then
 		Ui.section(menu.panel, "Around the hangar", 3)

@@ -6,7 +6,9 @@ local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local BuyText = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("BuyText"))
+local ScreenColors = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ScreenColors"))
 local BuyButton = require(script.Parent:WaitForChild("BuyButton"))
+local HoverFlip = require(script.Parent:WaitForChild("HoverFlip"))
 local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
 local UiImages = require(script.Parent:WaitForChild("UiImages"))
@@ -32,27 +34,27 @@ export type Offer = {
 	shine: () -> (),
 	paint: (tint: Tint) -> (),
 	setPrice: (price: string, currency: BuyText.Currency) -> (),
-	-- Words at the foot in place of a price: grey, such as "SOLD OUT", or orange for something to do that is free.
+	-- Words at the foot in place of a price: grey, such as "SOLD OUT", or white for something to do that is free.
 	setWords: (words: string, isFree: boolean) -> (),
 	-- A small line under the picture, such as "3 crates". With `onPlate`, it stands on a dark plate and may have several lines.
 	setDetail: (text: string, onPlate: boolean?) -> (),
-	-- The red star, such as "SAVE" and "24%". Nothing hides it. Only true numbers go on it.
+	-- The green star, such as "SAVE" and "24%". Nothing hides it. Only true numbers go on it.
 	setSticker: (small: string?, big: string?) -> (),
-	-- The one best offer on a screen: a red ribbon on top, and brighter rays.
+	-- The one best offer on a screen: a green ribbon on top, and brighter rays.
 	setBest: (isBest: boolean) -> (),
 }
 
 local TINTS: { [Tint]: { top: Color3, bottom: Color3, lip: Color3 } } = {
-	Steel = { top = Color3.fromHex("#7d8ea6"), bottom = Color3.fromHex("#3c4858"), lip = Color3.fromHex("#232b36") },
+	Steel = { top = Color3.fromHex("#8d949e"), bottom = Color3.fromHex("#3d424a"), lip = Color3.fromHex("#1b1e22") },
 	Blue = { top = Color3.fromHex("#35b4ff"), bottom = Color3.fromHex("#1256c9"), lip = Color3.fromHex("#0a2f78") },
 	Gold = { top = Color3.fromHex("#ffd84a"), bottom = Color3.fromHex("#f07a10"), lip = Color3.fromHex("#8a3d02") },
 	Teal = { top = Color3.fromHex("#36e6cf"), bottom = Color3.fromHex("#0b7c86"), lip = Color3.fromHex("#064148") },
 	Red = { top = Color3.fromHex("#ff6a4d"), bottom = Color3.fromHex("#b3161f"), lip = Color3.fromHex("#5d0709") },
 }
 local INK = Color3.fromHex("#07090c")
-local OFF = ColorSequence.new(Color3.fromHex("#5a6c80"), Color3.fromHex("#46586c"))
-local FREE = ColorSequence.new(Color3.fromHex("#ffb54d"), Color3.fromHex("#f7941d"))
-local STICKER, STICKER_EDGE = Color3.fromHex("#ff2f3a"), Color3.fromHex("#5d0709")
+local ON, OFF_TEXT = Color3.fromHex(ScreenColors.list.on), Color3.fromHex(ScreenColors.list.bone)
+local FREE = ColorSequence.new(ON)
+local STICKER = Color3.fromHex(ScreenColors.list.sell)
 local LIP, CORNER, RIM = 8, 10, 3
 -- The price at the foot takes this much of the card's height.
 local FOOT = 0.235
@@ -166,7 +168,13 @@ function OfferCard.create(parent: Instance, order: number): Offer
 	local footGloss = BuyButton.gloss(foot, BuyButton.GLOSS)
 	BuyButton.corner(foot, CORNER)
 	Ui.stroke(foot, BuyButton.RIM, 2)
-	local price = BuyButton.letters(foot, 24, BuyButton.RIM)
+	-- The white plate that wipes over the price while the player is on the card.
+	local flip = box(foot, "Flip")
+	flip.Size = UDim2.fromScale(1, 1)
+	flip.BackgroundColor3 = ON
+	BuyButton.corner(flip, CORNER)
+	local flipEdge = HoverFlip.edge(flip)
+	local price = BuyButton.letters(foot, 24)
 	price.Size = UDim2.fromScale(1, 1)
 	local shine = OfferMotion.shine(foot, CORNER)
 
@@ -178,7 +186,7 @@ function OfferCard.create(parent: Instance, order: number): Offer
 	star.SizeConstraint = Enum.SizeConstraint.RelativeXX
 	star.BackgroundTransparency = 1
 	star.Visible = false
-	for _, layer in { { share = 0.82, color = STICKER_EDGE }, { share = 0.72, color = STICKER } } do
+	for _, layer in { { share = 0.82, color = BuyButton.RIM }, { share = 0.72, color = STICKER } } do
 		for turn = 0, 60, 30 do
 			local square = box(star, "Point")
 			square.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -188,7 +196,7 @@ function OfferCard.create(parent: Instance, order: number): Offer
 			square.BackgroundColor3 = layer.color
 		end
 	end
-	local said = BuyButton.letters(star, 14, STICKER_EDGE)
+	local said = BuyButton.letters(star, 14)
 	said.Size = UDim2.fromScale(1, 1)
 	said.Rotation = 9
 
@@ -197,11 +205,11 @@ function OfferCard.create(parent: Instance, order: number): Offer
 	ribbon.AnchorPoint = Vector2.new(0.5, 1)
 	ribbon.Position = UDim2.new(0.5, 0, 0, RIM)
 	ribbon.Size = UDim2.new(1, 12, 0.1, 0)
-	BuyButton.gloss(ribbon, ColorSequence.new(Color3.fromHex("#ff5a4d"), Color3.fromHex("#d11f26")))
+	BuyButton.gloss(ribbon, BuyButton.GLOSS)
 	BuyButton.corner(ribbon, 4)
-	Ui.stroke(ribbon, Color3.fromHex("#3d0508"), 2)
+	Ui.stroke(ribbon, BuyButton.RIM, 2)
 	ribbon.Visible = false
-	local best = BuyButton.letters(ribbon, 14, Color3.fromHex("#3d0508"))
+	local best = BuyButton.letters(ribbon, 14)
 	best.Size = UDim2.fromScale(1, 1)
 	best.Text = "BEST"
 
@@ -245,8 +253,21 @@ function OfferCard.create(parent: Instance, order: number): Offer
 	local function drop(isDown: boolean)
 		face.Position = UDim2.fromOffset(0, if isDown then LIP else 0)
 	end
-	local function hover(isOver: boolean)
-		TweenService:Create(grow, TweenInfo.new(HOVER_TIME), { Scale = if isOver then HOVER else 1 }):Play()
+	local isOver, isOff = false, false
+	local function hover(isOn: boolean)
+		isOver = isOn
+		TweenService:Create(grow, TweenInfo.new(HOVER_TIME), { Scale = if isOn then HOVER else 1 }):Play()
+		HoverFlip.wipe(flipEdge, isOn and not isOff)
+	end
+	-- Paints the foot: with a gloss and dark letters, or in grey with light ones.
+	local function paintFoot(gloss: ColorSequence, isGrey: boolean)
+		footGloss.Color = gloss
+		price.TextColor3 = if isGrey then OFF_TEXT else BuyButton.INK
+		if isGrey ~= isOff then
+			isOff = isGrey
+			hover(isOver)
+		end
+		fit()
 	end
 	button.MouseButton1Down:Connect(function()
 		drop(true)
@@ -254,19 +275,10 @@ function OfferCard.create(parent: Instance, order: number): Offer
 	button.MouseButton1Up:Connect(function()
 		drop(false)
 	end)
-	button.MouseEnter:Connect(function()
-		hover(true)
-	end)
 	button.MouseLeave:Connect(function()
 		drop(false)
-		hover(false)
 	end)
-	button.SelectionGained:Connect(function()
-		hover(true)
-	end)
-	button.SelectionLost:Connect(function()
-		hover(false)
-	end)
+	HoverFlip.watch(button, hover)
 	button.Parent = parent
 
 	return {
@@ -288,13 +300,11 @@ function OfferCard.create(parent: Instance, order: number): Offer
 		end,
 		setPrice = function(text: string, kind: BuyText.Currency)
 			cost, currency, words = text, kind, nil
-			footGloss.Color = BuyButton.GLOSS
-			fit()
+			paintFoot(BuyButton.GLOSS, false)
 		end,
 		setWords = function(text: string, isFree: boolean)
 			words = text
-			footGloss.Color = if isFree then FREE else OFF
-			fit()
+			paintFoot(if isFree then FREE else BuyButton.GREY, not isFree)
 		end,
 		setDetail = function(text: string, onPlate: boolean?)
 			detail.Text = text

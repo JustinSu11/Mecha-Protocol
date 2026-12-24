@@ -143,7 +143,7 @@ local function cell(column: Frame, reward: Season.Reward?, isPremium: boolean, i
 		for _, title in Titles.list do
 			if Titles.key(title.id) == extra then
 				centered(inside, "Title", 13, 16, 3).TextColor3 = Ui.colors.bone
-				outlined(centered(inside, title.name, 14, if isLow then 16 else 34, 4)).TextColor3 = Ui.colors.rust
+				outlined(centered(inside, title.name, 14, if isLow then 16 else 34, 4)).TextColor3 = Ui.colors.head
 			end
 		end
 		for _, pack in Paint.packs do
@@ -210,7 +210,7 @@ function SeasonScreen.start()
 	xp.Size = UDim2.fromOffset(110, 20)
 	xp.TextXAlignment = Enum.TextXAlignment.Right
 	xp.TextWrapped = false
-	local bar = Ui.bar(top, Ui.colors.rust)
+	local bar = Ui.bar(top, Ui.colors.meter)
 	bar.frame.AnchorPoint = Vector2.new(0, 1)
 	bar.frame.Position = UDim2.new(0, 126, 1, -8)
 	bar.frame.Size = UDim2.new(1, -266, 0, 8)
@@ -218,7 +218,7 @@ function SeasonScreen.start()
 	ends.AnchorPoint = Vector2.new(1, 0)
 	ends.Position = UDim2.new(1, -12, 0, 0)
 	ends.Size = UDim2.new(0, 120, 1, 0)
-	ends.TextColor3 = Ui.colors.rust
+	ends.TextColor3 = Ui.colors.head
 	ends.TextXAlignment = Enum.TextXAlignment.Right
 
 	local tracks = Instance.new("ScrollingFrame")
@@ -247,7 +247,7 @@ function SeasonScreen.start()
 	local rows: { TextLabel } = {}
 	for at, text in { "Free", "Premium" } do
 		rows[at] = Ui.label(names, string.upper(text), 17, Ui.fonts.title)
-		rows[at].TextColor3 = if at == 1 then Ui.colors.bone else Ui.colors.rust
+		rows[at].TextColor3 = Ui.colors.head
 	end
 
 	local columns: { Column } = {}
@@ -278,7 +278,7 @@ function SeasonScreen.start()
 			strip.Size = UDim2.new(1, 0, 0, if isLow then LOW_STRIP else STRIP)
 			strip.BackgroundTransparency = 0
 			strip.TextXAlignment = Enum.TextXAlignment.Center
-			local edge = Ui.stroke(frame, Ui.colors.rust, 2)
+			local edge = Ui.stroke(frame, Ui.colors.head, 2)
 			edge.Enabled = false
 			columns[at] = {
 				frame = frame,
@@ -385,7 +385,7 @@ function SeasonScreen.start()
 		for index, column in columns do
 			local isHere = index == at
 			column.edge.Enabled = isHere
-			column.number.BackgroundColor3 = if isHere then Ui.colors.rust else Ui.colors.plate
+			column.number.BackgroundColor3 = if isHere then Ui.colors.on else Ui.colors.plate
 			column.number.TextColor3 = if isHere then Ui.colors.ink else Ui.colors.bone
 			column.free.mark.Text = if index <= at then "✓" else ""
 			column.free.mark.TextColor3 = Ui.colors.good
@@ -395,7 +395,7 @@ function SeasonScreen.start()
 				elseif not hasPass then "🔒"
 				elseif index <= at then "✓"
 				else ""
-			column.premium.mark.TextColor3 = if hasPass then Ui.colors.good else Ui.colors.rust
+			column.premium.mark.TextColor3 = if hasPass then Ui.colors.good else Ui.colors.dim
 			-- What was made for the season, not the Scrap between it.
 			local isSpecial = theme ~= nil and theme.premium[index] ~= nil
 			if isSpecial and index > at and not nextPlace then

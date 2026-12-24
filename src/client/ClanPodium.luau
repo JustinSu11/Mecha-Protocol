@@ -11,7 +11,7 @@ local ClanPodium = {}
 -- Each place, from the approved frame: the middle as a share of the free width, the top of its block and the pilot's
 -- height as shares of the free height, and the block's color.
 local SPOTS = {
-	{ x = 0.5, y = 0.66, tall = 0.36, color = Color3.fromHex("#f7941d") },
+	{ x = 0.5, y = 0.66, tall = 0.36, color = Color3.fromHex("#ffc93c") },
 	{ x = 0.2, y = 0.72, tall = 0.28, color = Color3.fromHex("#c3cad4") },
 	{ x = 0.8, y = 0.72, tall = 0.28, color = Color3.fromHex("#b5713a") },
 }

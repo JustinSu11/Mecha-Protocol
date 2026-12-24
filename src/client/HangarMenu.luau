@@ -1,14 +1,17 @@
 --!strict
 -- The windows of the hangar: a button at the left edge for each, and one window open at a time. On a phone the buttons
 -- fold into one hamburger button.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local EdgeColumn = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EdgeColumn"))
 local PadPick = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PadPick"))
 local PageFit = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PageFit"))
 local UiText = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiText"))
+local HoverFlip = require(script.Parent:WaitForChild("HoverFlip"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
@@ -120,9 +123,12 @@ local SHORT_NAMES: { [string]: string } = {
 }
 -- The icon on a button, and where the name starts with one and without one, in pixels.
 local ICON_SIZE, ICON_LEFT, NAME_LEFT, PLAIN_LEFT = 24, 12, 44, 14
+-- How far the icon and the name move to the right while the player is on the button, in pixels.
+local NUDGE = 6
 
 -- One of the buttons at the left edge of the screen. Other screens use it for theirs, so the edge stays one column.
--- They are see-through tabs with an orange icon and name, like the kinds in Robocraft's inventory.
+-- They are see-through tabs with an icon and a name, like the kinds in Robocraft's inventory. Only the shop is a solid
+-- green, so it stands out from everything else in the hangar.
 function HangarMenu.edgeButton(parent: Instance, text: string): TextButton
 	local button = ShopUi.button(parent, SHORT_NAMES[text] or text)
 	button:AddTag(ShopUi.CONTROL)
@@ -132,10 +138,14 @@ function HangarMenu.edgeButton(parent: Instance, text: string): TextButton
 	button.TextXAlignment = Enum.TextXAlignment.Left
 	button.TextTruncate = Enum.TextTruncate.AtEnd
 	button.TextWrapped = false
-	button.BackgroundColor3 = ShopUi.colors.steel
-	button.BackgroundTransparency = ShopUi.PANEL_FADE
+	local isShop = text == "SHOP"
+	button.BackgroundColor3 = if isShop then ShopUi.colors.sell else ShopUi.colors.steel
+	button.BackgroundTransparency = if isShop then 0 else ShopUi.PANEL_FADE
 	-- Leaving is red on every screen.
-	local color = if text == "LEAVE MECH (X)" then ShopUi.colors.short else ShopUi.colors.rust
+	local color = if isShop
+		then ShopUi.colors.sellInk
+		elseif text == "LEAVE MECH (X)" then ShopUi.colors.short
+		else ShopUi.colors.bone
 	button.TextColor3 = color
 	local image = UiImages.icon(text)
 	local padding = Instance.new("UIPadding")
@@ -152,6 +162,16 @@ function HangarMenu.edgeButton(parent: Instance, text: string): TextButton
 		icon.Size = UDim2.fromOffset(ICON_SIZE, ICON_SIZE)
 		icon.Parent = button
 	end
+	local rest: UDim? = nil
+	button:GetAttributeChangedSignal(HoverFlip.FLIPPED):Connect(function()
+		local from = rest or padding.PaddingLeft
+		rest = from
+		local isOn = button:GetAttribute(HoverFlip.FLIPPED) == true
+		local time = if GuiService.ReducedMotionEnabled then 0 else HoverFlip.TIME
+		TweenService:Create(padding, TweenInfo.new(time, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
+			PaddingLeft = if isOn then from + UDim.new(0, NUDGE) else from,
+		}):Play()
+	end)
 	return button
 end
 
@@ -286,7 +306,7 @@ local function makeFold(): Fold
 		local bar = Instance.new("Frame")
 		bar.AnchorPoint = Vector2.new(0.5, 0.5)
 		bar.Size = UDim2.fromOffset(BAR_WIDTH, BAR_HEIGHT)
-		bar.BackgroundColor3 = ShopUi.colors.rust
+		bar.BackgroundColor3 = ShopUi.colors.bone
 		bar.BorderSizePixel = 0
 		bar.Parent = burger
 		bars[at] = bar

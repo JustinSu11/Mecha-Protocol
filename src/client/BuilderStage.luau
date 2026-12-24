@@ -151,7 +151,7 @@ local function makeFloor(parent: Instance): BasePart
 		for _, isAcross in { true, false } do
 			local mark = Instance.new("Frame")
 			mark.BorderSizePixel = 0
-			mark.BackgroundColor3 = if isMiddle then Ui.colors.rust else Ui.colors.line
+			mark.BackgroundColor3 = if isMiddle then Ui.colors.head else Ui.colors.line
 			mark.BackgroundTransparency = if isMiddle then 0.2 else 0.55
 			mark.AnchorPoint = Vector2.new(0.5, 0.5)
 			local thickness = if isMiddle then 4 else 2
@@ -208,7 +208,7 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 	wall.CanTouch = false
 	wall.CastShadow = false
 	wall.Material = Enum.Material.Neon
-	wall.Color = Ui.colors.rust
+	wall.Color = Ui.colors.head
 	wall.Transparency = 0.86
 	root.Parent = workspace
 

@@ -30,7 +30,7 @@ function SquadAlert.start()
 	if not (remote and remote:IsA("RemoteFunction") and arrived and arrived:IsA("RemoteEvent")) then
 		return
 	end
-	local alert = InviteAlert.create("SquadAlert", ShopUi.colors.rust, "Join squad")
+	local alert = InviteAlert.create("SquadAlert", ShopUi.colors.head, "Join squad")
 	local gui, card = alert.gui, alert.card
 	-- The oldest is the one on the card.
 	local invites: { Invite } = {}

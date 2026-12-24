@@ -60,7 +60,7 @@ function InviteAlert.create(guiName: string, color: Color3, yes: string): Alert
 	left.BorderSizePixel = 0
 	left.Parent = card
 	local fill = Instance.new("Frame")
-	fill.BackgroundColor3 = ShopUi.colors.rust
+	fill.BackgroundColor3 = ShopUi.colors.meter
 	fill.BorderSizePixel = 0
 	fill.Parent = left
 	local no, join = ShopUi.button(card, "No"), ShopUi.button(card, yes)
@@ -76,7 +76,7 @@ function InviteAlert.create(guiName: string, color: Color3, yes: string): Alert
 		local isShort = TvScale.size(gui).Y < SHORT
 		local width, pad = if isShort then 230 else 320, if isShort then 9 else 14
 		local height = TvScale.size(gui).Y
-		-- Below the Leaderboard button, or on a phone on its side below the orange plate at the top.
+		-- Below the Leaderboard button, or on a phone on its side below the plate at the top.
 		card.Position = UDim2.new(
 			1,
 			-16,

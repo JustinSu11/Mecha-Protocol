@@ -45,7 +45,7 @@ local RELOAD_EVERY = 2
 local SLIDE = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 
 local PURPLE = Color3.fromHex("#c18cff")
-local SWITCH_OFF, SWITCH_ON = Color3.fromHex("#3a414d"), Color3.fromHex("#f7941d")
+local SWITCH_OFF = Color3.fromHex("#3a414d")
 -- The colors of the round letters in front of names, picked by the name.
 local FACES = { "#ff8a3d", "#3d7bff", "#33d14a", "#b45cff", "#ff5c8a", "#2ec4d6" }
 local TABS = { "Players", "Match & me", "Bans" }
@@ -203,14 +203,14 @@ local function switch(parent: Instance, text: string, order: number, changed: (o
 	local knob = Instance.new("Frame")
 	knob.AnchorPoint = Vector2.new(0, 0.5)
 	knob.Size = UDim2.fromOffset(20, 20)
-	knob.BackgroundColor3 = Color3.new(1, 1, 1)
 	knob.BorderSizePixel = 0
 	Ui.corner(knob, 999)
 	knob.Parent = track
 	local isOn = false
 	local function show(on: boolean)
 		isOn = on
-		track.BackgroundColor3 = if on then SWITCH_ON else SWITCH_OFF
+		track.BackgroundColor3 = if on then Ui.colors.on else SWITCH_OFF
+		knob.BackgroundColor3 = if on then Ui.colors.ink else Ui.colors.head
 		TweenService:Create(knob, SLIDE, { Position = UDim2.new(0, if on then 30 else 4, 0.5, 0) }):Play()
 	end
 	show(false)
@@ -972,7 +972,7 @@ function AdminScreen.start()
 				Ui.corner(row, 12)
 				Ui.stroke(row)
 				if picked then
-					row.BackgroundColor3 = Ui.colors.rust
+					row.BackgroundColor3 = Ui.colors.on
 				else
 					row.BackgroundColor3 = Ui.colors.plate
 				end

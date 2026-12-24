@@ -157,7 +157,7 @@ function CrateScreen.start()
 	end
 	chaseRow:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitChase)
 	fitChase()
-	local chaseBar = Ui.bar(panel, Ui.colors.rust)
+	local chaseBar = Ui.bar(panel, Ui.colors.meter)
 	chaseBar.frame.Size = UDim2.new(1, 0, 0, 12)
 	chaseBar.frame.LayoutOrder = 13
 	chaseBar.fill.ZIndex = 2
@@ -177,6 +177,7 @@ function CrateScreen.start()
 	start.BackgroundColor3 = Ui.colors.bone
 	start.BorderSizePixel = 0
 	start.ZIndex = 3
+	Ui.stroke(start, Ui.colors.ink)
 	start.Parent = chaseBar.frame
 	local chaseSince = Ui.label(panel, "", 13)
 	chaseSince.Size = UDim2.new(1, 0, 0, 20)
@@ -426,7 +427,7 @@ function CrateScreen.start()
 			card.detail.Text = `Usually {Grades.names[Crates.usualGrade(crate)]}`
 			card.tag.Visible = have > 0
 			card.tag.Text = `x{have}`
-			card.tag.BackgroundColor3 = Ui.colors.rust
+			Ui.countTag(card.tag)
 			local offer = Products.offers("Crate", crateId)[1]
 			local robux = offer and RobuxPrices.get(offer.product)
 			local price, isPrice = BuyText.crate(crate.price, robux, canBuy)

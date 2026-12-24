@@ -157,7 +157,7 @@ local function addOwn()
 	})
 end
 
--- The prompt's look: the key in orange, then what it does.
+-- The prompt's look: the key in white, then what it does.
 local function drawPrompt(prompt: ProximityPrompt, input: Enum.ProximityPromptInputType, root: BasePart): BillboardGui
 	local isTouch = input == Enum.ProximityPromptInputType.Touch
 	local gui = Instance.new("BillboardGui")
@@ -193,7 +193,7 @@ local function drawPrompt(prompt: ProximityPrompt, input: Enum.ProximityPromptIn
 	key.TextColor3 = ShopUi.colors.ink
 	key.TextXAlignment = Enum.TextXAlignment.Center
 	key.BackgroundTransparency = 0
-	key.BackgroundColor3 = ShopUi.colors.rust
+	key.BackgroundColor3 = ShopUi.colors.on
 	key.TextSize = if isTouch then 14 else 18
 	key.Size = UDim2.fromOffset(34, 34)
 	key.LayoutOrder = 1

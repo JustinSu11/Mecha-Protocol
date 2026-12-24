@@ -257,7 +257,7 @@ function Tablet.start()
 	end)
 	local nameBox = Instance.new("TextBox")
 	nameBox.Size = UDim2.new(1, 0, 0, 40)
-	nameBox.BackgroundColor3 = Ui.colors.ink
+	nameBox.BackgroundColor3 = Ui.colors.well
 	nameBox.BorderSizePixel = 0
 	nameBox.FontFace = Ui.fonts.strong
 	nameBox.TextSize = 16
@@ -267,7 +267,7 @@ function Tablet.start()
 	nameBox.Text = ""
 	nameBox.ClearTextOnFocus = false
 	nameBox.LayoutOrder = 4
-	Ui.stroke(nameBox, Ui.colors.rust)
+	Ui.stroke(nameBox, Ui.colors.raised)
 	nameBox.Parent = side
 	local uploadButton = Ui.button(side, "UPLOAD MY SAVED BUILD", 5)
 
@@ -357,8 +357,8 @@ function Tablet.start()
 			Ui.fillRow(row, item.title, item.detail, item.value, TvScale.size(gui).X < NARROW)
 			-- The top three of the week stand out.
 			local isTop = item.fromBoard and order <= 3
-			row.stripe.BackgroundColor3 = if isTop then Ui.colors.hazard else Ui.colors.line
-			row.title.TextColor3 = if isTop then Ui.colors.hazard else Ui.colors.bone
+			row.stripe.BackgroundColor3 = if isTop then Ui.colors.scrap else Ui.colors.line
+			row.title.TextColor3 = if isTop then Ui.colors.scrap else Ui.colors.bone
 			shown[row.button] = row
 			row.button.Activated:Connect(function()
 				for _, other in shown do

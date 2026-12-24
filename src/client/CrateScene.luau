@@ -293,7 +293,7 @@ end
 function CrateScene.thank(what: string, grade: number?): boolean
 	return run({
 		grade = grade or 1,
-		color = if grade then Ui.gradeColor(grade) else Ui.colors.hazard,
+		color = if grade then Ui.gradeColor(grade) else Ui.colors.scrap,
 		heading = "Purchase complete",
 		big = "Thank you!",
 		small = what,

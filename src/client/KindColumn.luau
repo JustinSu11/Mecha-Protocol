@@ -1,6 +1,6 @@
 --!strict
 -- The kinds of parts in a column, as in Robocraft's inventory: the picked one is white, the rest are see-through with an
--- orange icon and name. The parts window and the builder use it.
+-- icon and name. The parts window and the builder use it.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Parts = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Parts"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
@@ -31,7 +31,7 @@ local ENTRIES: { Entry } = {
 type Fit = { height: number, gap: number, icon: number, left: number, text: number }
 local BIG: Fit = { height = 40, gap = 4, icon = 28, left = 45, text = 18 }
 local SMALL: Fit = { height = 34, gap = 3, icon = 22, left = 34, text = 14 }
--- The orange bar at the left of the picked one, and how far the icon is from the left edge.
+-- The bar at the left of the picked one, and how far the icon is from the left edge.
 local BAR, ICON_X = 3, 8
 
 type Tab = {
@@ -114,7 +114,7 @@ function KindColumn.create(parent: Instance, onPick: (kind: Parts.Kind?) -> ()):
 		end
 		local bar = Instance.new("Frame")
 		bar.Size = UDim2.new(0, BAR, 1, 0)
-		bar.BackgroundColor3 = Ui.colors.rust
+		bar.BackgroundColor3 = Ui.colors.line
 		bar.BorderSizePixel = 0
 		bar.Parent = button
 		tabs[entry] = { button = button, padding = padding, icon = icon, paint = paint, view = view, bar = bar }
@@ -130,8 +130,8 @@ function KindColumn.create(parent: Instance, onPick: (kind: Parts.Kind?) -> ()):
 				local isPicked = entry.kind == kind
 				tab.button.BackgroundColor3 = if isPicked then Ui.colors.bone else Ui.colors.steel
 				tab.button.BackgroundTransparency = if isPicked then 0 else Ui.PANEL_FADE
-				tab.button.TextColor3 = if isPicked then Ui.colors.ink else Ui.colors.rust
-				tab.paint(if isPicked then Ui.colors.ink else Ui.colors.rust)
+				tab.button.TextColor3 = if isPicked then Ui.colors.ink else Ui.colors.bone
+				tab.paint(if isPicked then Ui.colors.ink else Ui.colors.bone)
 				tab.bar.Visible = isPicked
 			end
 		end,

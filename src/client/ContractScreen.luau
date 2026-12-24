@@ -9,6 +9,7 @@ local Contracts = require(Shared:WaitForChild("Contracts"))
 local DailyFit = require(Shared:WaitForChild("DailyFit"))
 local FirstSteps = require(Shared:WaitForChild("FirstSteps"))
 local MatchRewards = require(Shared:WaitForChild("MatchRewards"))
+local ScreenColors = require(Shared:WaitForChild("ScreenColors"))
 local TimeRewards = require(Shared:WaitForChild("TimeRewards"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
@@ -26,8 +27,8 @@ local TABS = { STEPS, MATCHES, TIME, CONTRACTS }
 local colors = ShopUi.colors
 -- The 10th reward is the last of the day, so it is bigger, purple and glows (rarity that gets louder).
 local BEST_FILL = { Color3.fromHex("#7a4dff"), Color3.fromHex("#3f1fa8") }
-local CARD_FILL = { Color3.fromHex("#46586c"), Color3.fromHex("#364759") }
-local EARNED_FILL = { Color3.fromHex("#364759"), Color3.fromHex("#263444") }
+local CARD_FILL = { Color3.fromHex(ScreenColors.looks.Plain.color), colors.plate }
+local EARNED_FILL = { colors.plate, colors.steel }
 local TOP_HEIGHT, LABEL_HEIGHT, RULE_HEIGHT, FOOT_HEIGHT = 56, 26, 22, 30
 -- The room below what comes next, and how much of the hangar shows through the window. The bright parts of the hangar
 -- made small text hard to read through the shop's clearer one.
@@ -92,7 +93,7 @@ local function tick(parent: Instance): Frame
 	local mark = ShopUi.label(disc, "✓", 18, ShopUi.fonts.title)
 	mark.Size = UDim2.fromScale(1, 1)
 	mark.TextXAlignment = Enum.TextXAlignment.Center
-	mark.TextColor3 = colors.good
+	mark.TextColor3 = colors.ink
 	mark.ZIndex = 3
 	disc.Parent = parent
 	return disc
@@ -180,7 +181,7 @@ local function rewardCard(parent: Instance, reward: Step, name: string, isBest: 
 		gives.TextSize = 20
 	end
 	shrink(gives)
-	local more = pill(card, "", colors.hazard, colors.ink, 13)
+	local more = pill(card, "", colors.on, colors.ink, 13)
 	more.AnchorPoint = Vector2.new(0.5, 0.5)
 	more.Position = UDim2.fromScale(0.5, 0)
 	more.ZIndex = 3
@@ -229,7 +230,7 @@ local function topLine(parent: Instance): (TextLabel, TextLabel, Frame, TextLabe
 	words.Size = UDim2.new(0, 200, 1, -6)
 	words.TextColor3 = colors.dim
 	words.TextWrapped = false
-	local timer = pill(top, "", colors.well, colors.rust, 16)
+	local timer = pill(top, "", colors.well, colors.head, 16)
 	timer.AnchorPoint = Vector2.new(1, 0.5)
 	timer.Position = UDim2.fromScale(1, 0.5)
 	timer.RichText = true
@@ -275,7 +276,7 @@ local function rewardRow(scroll: ScrollingFrame, page: Frame, words: Words): Rew
 	scroll:GetPropertyChangedSignal("Visible"):Connect(matchTab)
 	matchTab()
 	local played, playedWords, top, timer = topLine(page)
-	local progress = ShopUi.bar(top, colors.rust)
+	local progress = ShopUi.bar(top, colors.meter)
 	progress.frame.AnchorPoint = Vector2.new(0, 0.5)
 	progress.frame.Position = UDim2.new(0, 260, 0.5, 0)
 	-- The second line is only for upright phones.
@@ -388,7 +389,7 @@ local function rewardRow(scroll: ScrollingFrame, page: Frame, words: Words): Rew
 		played.Text = tostring(count)
 		playedWords.Text = `/ {last.at} {words.unit} today`
 		playedWords.Position = UDim2.fromOffset(played.TextBounds.X / TvScale.now() + 8, playedWords.Position.Y.Offset)
-		progress.set(UiText.share(math.min(count, last.at), last.at), colors.rust)
+		progress.set(UiText.share(math.min(count, last.at), last.at), colors.meter)
 		for _, item in cards do
 			local isEarned = count >= item.reward.at
 			local isNext = nextOne == item.reward
@@ -404,9 +405,9 @@ local function rewardRow(scroll: ScrollingFrame, page: Frame, words: Words): Rew
 			end
 			-- The best one glows purple until it is earned. In gold it looked like the next one.
 			local glows = isNext or (item.best ~= nil and not isEarned)
-			item.stroke.Color = if isNext then colors.rust elseif glows then WARDEN_COLOR else colors.line
+			item.stroke.Color = if isNext then colors.head elseif glows then WARDEN_COLOR else colors.line
 			item.stroke.Thickness = if isNext then 5 elseif glows then 4 else 3
-			item.match.TextColor3 = if isNext then colors.rust elseif isEarned then colors.good else colors.dim
+			item.match.TextColor3 = if isNext then colors.head elseif isEarned then colors.good else colors.dim
 		end
 		if weekBar and weekCount then
 			local player = Players.LocalPlayer
@@ -461,7 +462,7 @@ local function stepsPage(scroll: ScrollingFrame, page: Frame): Page
 		gives.Size = UDim2.new(1, 0, 0, 20)
 		gives.TextColor3 = if step.crate then Color3.new(1, 1, 1) else colors.scrap
 		shrink(gives)
-		local nextTag = pill(card, "NEXT", colors.rust, colors.ink, 13)
+		local nextTag = pill(card, "NEXT", colors.on, colors.ink, 13)
 		nextTag.AnchorPoint = Vector2.new(1, 0)
 		nextTag.Position = UDim2.fromScale(1, 0)
 		local disc = tick(card)
@@ -512,7 +513,7 @@ local function stepsPage(scroll: ScrollingFrame, page: Frame): Page
 				local isNext = following ~= nil and following.id == id
 				item.tick.Visible, item.nextTag.Visible = isDone(id), isNext
 				fill(item.card, if isDone(id) then EARNED_FILL else CARD_FILL)
-				item.stroke.Color = if isNext then colors.rust else colors.line
+				item.stroke.Color = if isNext then colors.head else colors.line
 				item.stroke.Thickness = if isNext then 5 else 3
 			end
 			return following ~= nil
@@ -530,7 +531,7 @@ local MATCH_WORDS: Words = {
 		return `{left} MORE!`
 	end,
 	away = function(left)
-		return `after <b><font color="#f7941d">{left} more {if left == 1 then "match" else "matches"}</font></b>`
+		return `after <b><font color="#ffffff">{left} more {if left == 1 then "match" else "matches"}</font></b>`
 	end,
 	rule = "Only matches where you deal damage count. Rewards arrive on their own.",
 	hasWeek = true,
@@ -548,7 +549,7 @@ local TIME_WORDS: Words = {
 		return `{left} MIN LEFT`
 	end,
 	away = function(left)
-		return `in <b><font color="#f7941d">{left} {if left == 1 then "minute" else "minutes"}</font></b>`
+		return `in <b><font color="#ffffff">{left} {if left == 1 then "minute" else "minutes"}</font></b>`
 	end,
 	rule = "Counts in the hangar, the builder and in fights. It pauses when you step away. Rewards arrive on their own.",
 	hasWeek = false,
@@ -583,7 +584,7 @@ function ContractScreen.start()
 		scroll.CanvasSize = UDim2.new()
 		scroll.ScrollingDirection = Enum.ScrollingDirection.Y
 		scroll.ScrollBarThickness = 6
-		scroll.ScrollBarImageColor3 = colors.rust
+		scroll.ScrollBarImageColor3 = colors.dim
 		scroll.Position = UDim2.fromOffset(0, ShopUi.TABS_HEIGHT)
 		scroll.Size = UDim2.new(1, 0, 1, -ShopUi.TABS_HEIGHT)
 		scroll.Parent = menu.window.body
@@ -625,14 +626,14 @@ function ContractScreen.start()
 		card.LayoutOrder = order
 		fill(card, CARD_FILL)
 		ShopUi.pad(card, 16, 14)
-		local tier = pill(card, tierName, colors.well, colors.rust, 13)
+		local tier = pill(card, tierName, colors.well, colors.head, 13)
 		local name = ShopUi.label(card, "", 22, ShopUi.fonts.title)
 		name.Position = UDim2.fromOffset(0, 30)
 		name.Size = UDim2.new(1, -30, 0, 54)
 		name.TextYAlignment = Enum.TextYAlignment.Top
 		ShopUi.outline(name)
 		ShopUi.fitText(name, 14)
-		local bar = ShopUi.bar(card, colors.rust)
+		local bar = ShopUi.bar(card, colors.meter)
 		bar.frame.Position = UDim2.fromOffset(0, 90)
 		bar.frame.Size = UDim2.new(1, 0, 0, 16)
 		local count = ShopUi.label(card, "", 15, ShopUi.fonts.number)
@@ -781,7 +782,7 @@ function ContractScreen.start()
 			finished += if isDone then 1 else 0
 			local card = contractCards[order]
 			card.name.Text = item.name
-			card.bar.set(UiText.share(have, item.goal), colors.rust)
+			card.bar.set(UiText.share(have, item.goal), colors.meter)
 			card.count.Text =
 				`{UiText.number(have)} / {UiText.number(item.goal)}  <font color="#a7b0bc">{Achievements.FEATS[item.feat]}</font>`
 			card.tick.Visible = isDone

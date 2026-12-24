@@ -1,6 +1,6 @@
 --!strict
 -- The end of a match: a dark band across the arena with the result, every fighter's score, what the player took home
--- and an orange strip with the time until the hangar. The arena stays visible above and below it, as in Robocraft.
+-- and a strip with the time until the hangar. The arena stays visible above and below it, as in Robocraft.
 -- From the Results frames in docs/screens/robocraft.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -34,7 +34,6 @@ local COLUMNS = { { at = 0, width = 0.56 }, { at = 0.56, width = 0.2 }, { at = 0
 -- The band's content is at most this wide. The table gets this share of it, and the rest goes to the rewards.
 local WIDEST, TABLE_SHARE, GAP = 980, 0.53, 20
 local TILE_HEIGHT, SMALL_TILE_HEIGHT, LEVEL_WIDTH, XP_WIDTH = 110, 62, 76, 110
-local MINE, OTHERS = Color3.fromHex("#17476e"), Color3.fromHex("#6b1c20")
 local XP_COLOR, NEW_COLOR = Color3.fromHex("#4fb3ff"), Color3.fromHex("#c77dff")
 
 type Line = { frame: Frame, cells: { TextLabel } }
@@ -129,10 +128,10 @@ function ResultsBand.create(parent: Instance): Band
 	scores.AutomaticSize = Enum.AutomaticSize.Y
 	Ui.list(scores, 2)
 	local header = line(scores, 0)
-	header.frame.BackgroundColor3 = Ui.colors.rust
+	header.frame.BackgroundColor3 = Ui.colors.plate
 	for at, text in { "PLAYER", "SCORE", "DAMAGE" } do
 		header.cells[at].Text = text
-		header.cells[at].TextColor3 = Ui.colors.ink
+		header.cells[at].TextColor3 = Ui.colors.head
 		header.cells[at].FontFace = Ui.fonts.title
 	end
 	local lines: { Line } = {}
@@ -149,7 +148,7 @@ function ResultsBand.create(parent: Instance): Band
 	local level = Ui.label(levelRow, "", 15, Ui.fonts.title)
 	level.Size = UDim2.new(0, LEVEL_WIDTH, 1, 0)
 	level.TextWrapped = false
-	local bar = Ui.bar(levelRow, Ui.colors.rust)
+	local bar = Ui.bar(levelRow, Ui.colors.meter)
 	bar.frame.AnchorPoint = Vector2.new(0, 0.5)
 	bar.frame.Position = UDim2.new(0, LEVEL_WIDTH, 0.5, 0)
 	bar.frame.Size = UDim2.new(1, -LEVEL_WIDTH - XP_WIDTH, 0, 8)
@@ -163,8 +162,8 @@ function ResultsBand.create(parent: Instance): Band
 
 	local strip = centered(Ui.fonts.title, 4)
 	strip.BackgroundTransparency = 0
-	strip.BackgroundColor3 = Ui.colors.rust
-	strip.TextColor3 = Ui.colors.ink
+	strip.BackgroundColor3 = Ui.colors.plate
+	strip.TextColor3 = Ui.colors.head
 
 	local function showTable(board: { Scoreboard.Row }, own: number?, isSmall: boolean)
 		local rows = Scoreboard.sorted(board)
@@ -193,8 +192,8 @@ function ResultsBand.create(parent: Instance): Band
 				made.cells[3].Text = UiText.number(fighter.dealt)
 				made.frame.BackgroundColor3 = if isPlayer
 					then Ui.colors.bone
-					elseif fighter.squad == own then MINE
-					else OTHERS
+					elseif fighter.squad == own then Ui.colors.mine
+					else Ui.colors.others
 				for _, cell in made.cells do
 					cell.TextColor3 = if isPlayer then Ui.colors.ink else Ui.colors.bone
 				end
@@ -249,7 +248,7 @@ function ResultsBand.create(parent: Instance): Band
 			extras.big.Text = results.extras
 			level.Text = `LEVEL {results.level}`
 			bar.frame.Visible = results.levelShare ~= nil
-			bar.set(results.levelShare or 1, Ui.colors.rust)
+			bar.set(results.levelShare or 1, Ui.colors.meter)
 			xpText.Text = results.levelText
 			strip.Text = `{if isPracticing then "CLOSES" else "BACK IN THE HANGAR"} IN {timeLeft}`
 			strip.TextSize = if isSmall then 14 else 18

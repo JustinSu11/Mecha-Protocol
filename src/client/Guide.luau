@@ -142,7 +142,7 @@ function Guide.start()
 	marker.AnchorPoint = Vector2.new(0.5, 0.5)
 	marker.Size = UDim2.fromOffset(SIZE, SIZE)
 	marker.Rotation = 45
-	marker.BackgroundColor3 = Ui.colors.hazard
+	marker.BackgroundColor3 = Ui.colors.head
 	marker.BorderSizePixel = 0
 	marker.Visible = false
 	Ui.stroke(marker, Ui.colors.ink, 3)

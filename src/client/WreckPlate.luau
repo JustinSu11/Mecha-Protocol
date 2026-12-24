@@ -68,7 +68,7 @@ local function build(gui: ScreenGui, name: string, banner: string?): Frame
 		plate.BackgroundTransparency = Ui.PANEL_FADE
 		local edge = Instance.new("Frame")
 		edge.Size = UDim2.new(0, 4, 1, 0)
-		edge.BackgroundColor3 = Ui.colors.rust
+		edge.BackgroundColor3 = Ui.colors.head
 		edge.BorderSizePixel = 0
 		edge.Parent = plate
 	end

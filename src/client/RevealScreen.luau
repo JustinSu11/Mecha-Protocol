@@ -131,8 +131,8 @@ local function make(): Screen
 	local heading = Ui.label(list, "", 16, Ui.fonts.title)
 	heading.Size = UDim2.new(1, 0, 0, LIST_ROW)
 	heading.BackgroundTransparency = 0
-	heading.BackgroundColor3 = Ui.colors.rust
-	heading.TextColor3 = Ui.colors.ink
+	heading.BackgroundColor3 = Ui.colors.line
+	heading.TextColor3 = Ui.colors.head
 	heading.TextWrapped = false
 	heading.TextTruncate = Enum.TextTruncate.AtEnd
 	Ui.pad(heading, 8, 0)

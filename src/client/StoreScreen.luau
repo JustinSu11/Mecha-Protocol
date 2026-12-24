@@ -156,7 +156,7 @@ function StoreScreen.start()
 			table.insert(lines, 1, `<font size="24"><b>{UiText.colored(string.upper(part.name), hex)}</b></font>`)
 			table.insert(lines, `<b>You have {have}</b> ({spare} spare)`)
 			if message ~= "" then
-				table.insert(lines, `<b>{UiText.colored(message, Ui.colors.hazard:ToHex())}</b>`)
+				table.insert(lines, `<b>{UiText.colored(message, Ui.colors.head:ToHex())}</b>`)
 			end
 			info.Text = table.concat(lines, "\n")
 			local cost = price(id)
@@ -195,12 +195,12 @@ function StoreScreen.start()
 			isNarrow
 		)
 		for at, chip in gradeButtons do
-			local color = if at == 0 then Ui.colors.rust else Ui.gradeColor(at)
+			local color = if at == 0 then Ui.colors.on else Ui.gradeColor(at)
 			local isPicked = at == (grade or 0)
 			chip.BackgroundColor3 = if isPicked then color else Ui.colors.plate
 			chip.TextColor3 = if isPicked then Ui.colors.ink elseif at == 0 then Ui.colors.bone else color
 		end
-		gradeButton.BackgroundColor3 = if grade then Ui.gradeColor(grade) else Ui.colors.rust
+		gradeButton.BackgroundColor3 = if grade then Ui.gradeColor(grade) else Ui.colors.on
 		gradeButton.TextColor3 = Ui.colors.ink
 		for name, chip in kindChips do
 			fitChip(chip, if isNarrow then SHORT_NAMES[name] or name else name, isNarrow)

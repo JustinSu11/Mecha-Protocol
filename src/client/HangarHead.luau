@@ -1,5 +1,5 @@
 --!strict
--- The top of the screen in the hangar, as in the Hangar frame: an orange plate with what happens next in the middle,
+-- The top of the screen in the hangar, as in the Hangar frame: a dark plate with what happens next in the middle,
 -- and the player's level and Scrap at the right.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local EdgeColumn = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EdgeColumn"))
@@ -8,7 +8,7 @@ local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local HangarHead = {}
 
--- The orange plate: its height, its text, the room at each side, and how wide its slanted ends are. A phone's is lower.
+-- The dark plate: its height, its text, the room at each side, and how wide its slanted ends are. A phone's is lower.
 type Fit = { height: number, text: number, room: number, slant: number }
 local BIG: Fit = { height = 44, text = 24, room = 14, slant = 14 }
 local SMALL: Fit = { height = 28, text = 16, room = 8, slant = 9 }
@@ -26,7 +26,7 @@ local function slantedEnd(parent: Instance, isRight: boolean): (Frame, UIGradien
 	local frame = Instance.new("Frame")
 	frame.AnchorPoint = Vector2.new(if isRight then 0 else 1, 0)
 	frame.Position = UDim2.fromScale(if isRight then 1 else 0, 0)
-	frame.BackgroundColor3 = Ui.colors.rust
+	frame.BackgroundColor3 = Ui.colors.steel
 	frame.BorderSizePixel = 0
 	local cut = Instance.new("UIGradient")
 	cut.Transparency = NumberSequence.new({
@@ -40,18 +40,18 @@ local function slantedEnd(parent: Instance, isRight: boolean): (Frame, UIGradien
 	return frame, cut
 end
 
--- The orange plate with one line, such as "NEXT MATCH IN 0:42".
+-- The dark plate with one line, such as "NEXT MATCH IN 0:42".
 function HangarHead.tag(gui: ScreenGui): Tag
 	local frame = Instance.new("Frame")
 	frame.Name = "NextMatch"
 	frame.AnchorPoint = Vector2.new(0.5, 0)
-	frame.BackgroundColor3 = Ui.colors.rust
+	frame.BackgroundColor3 = Ui.colors.steel
 	frame.BorderSizePixel = 0
 	frame.Visible = false
 	frame.Parent = gui
 	local label = Ui.label(frame, "", BIG.text, Ui.fonts.title)
 	label.Size = UDim2.fromScale(1, 1)
-	label.TextColor3 = Ui.colors.ink
+	label.TextColor3 = Ui.colors.head
 	label.TextXAlignment = Enum.TextXAlignment.Center
 	label.TextWrapped = false
 	local left, leftCut = slantedEnd(frame, false)
@@ -113,7 +113,7 @@ function HangarHead.level(parent: Instance): Level
 	local level = text(15, Ui.fonts.title, Enum.TextXAlignment.Left)
 	local xp = text(13, Ui.fonts.number, Enum.TextXAlignment.Right)
 	xp.TextColor3 = Ui.colors.dim
-	local bar = Ui.bar(plate, Ui.colors.rust)
+	local bar = Ui.bar(plate, Ui.colors.meter)
 	bar.frame.Position = UDim2.new(0, 8, 1, -BAR - 4)
 	bar.frame.Size = UDim2.new(1, -16, 0, BAR)
 	local held = Ui.scrapPill(row)

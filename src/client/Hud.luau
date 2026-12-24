@@ -38,7 +38,7 @@ local REFRESH_EVERY = 0.2
 local ALERT_GAP, SHORT_ALERT_GAP = 8, 4
 -- The room a line can't use on a narrow screen: the plate's own padding and a gap at both sides.
 local LINE_MARGIN = 44
--- From the orange plate in the hangar to the lines below it, in pixels.
+-- From the plate in the hangar to the lines below it, in pixels.
 local HEAD_GAP = 6
 -- When the level and the Scrap show at the top right: between matches.
 local LEVEL_PHASES = { Break = true, Waiting = true, Countdown = true }
@@ -67,11 +67,11 @@ local TEAM_TOP, TEAM_HEIGHT, TEAM_BAR, TEAM_WIDTH, SMALL_TEAM_WIDTH, CLOCK_WIDTH
 local TONES: { [HudText.Tone]: Color3 } = {
 	Plain = Ui.colors.bone,
 	Good = Ui.colors.good,
-	Warn = Ui.colors.hazard,
+	Warn = Ui.colors.warn,
 	Bad = Ui.colors.short,
 	Scrap = Ui.colors.scrap,
 	Quiet = Ui.colors.dim,
-	Prize = Ui.colors.rust,
+	Prize = Ui.colors.head,
 	Shield = Ui.colors.shield,
 }
 
@@ -157,7 +157,7 @@ type Slot = { label: TextLabel, bar: Ui.Bar, mark: Frame, measured: string, widt
 type Plate = {
 	frame: Frame,
 	-- Shows these lines. With `isSmall`, for phones, everything is a little tighter. Lines wider than `most` wrap.
-	-- "Bare", for a fight, floats the lines over the arena without a plate. "Lines" has no heading, because the orange
+	-- "Bare", for a fight, floats the lines over the arena without a plate. "Lines" has no heading, because the
 	-- plate above it says what happens next.
 	show: (lines: { HudText.Line }, isSmall: boolean, most: number, look: PlateLook) -> (),
 }
@@ -176,9 +176,9 @@ local function createPlate(parent: Instance): Plate
 	local least = Instance.new("Frame")
 	least.BackgroundTransparency = 1
 	least.Parent = frame
-	-- The plate is as big as its lines, so the rust edge is sized to match from here.
+	-- The plate is as big as its lines, so the white edge is sized to match from here.
 	local block = Instance.new("Frame")
-	block.BackgroundColor3 = Ui.colors.rust
+	block.BackgroundColor3 = Ui.colors.head
 	block.BorderSizePixel = 0
 	block.ZIndex = 2
 	block.Parent = parent
@@ -200,7 +200,7 @@ local function createPlate(parent: Instance): Plate
 		label.LayoutOrder = at * 2
 		label.TextWrapped = false
 		label.TextStrokeColor3 = Ui.colors.ink
-		local bar = Ui.bar(frame, Ui.colors.rust)
+		local bar = Ui.bar(frame, Ui.colors.meter)
 		bar.frame.LayoutOrder = at * 2 + 1
 		local mark = Instance.new("Frame")
 		mark.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -208,6 +208,8 @@ local function createPlate(parent: Instance): Plate
 		mark.BackgroundColor3 = Ui.colors.bone
 		mark.BorderSizePixel = 0
 		mark.ZIndex = 2
+		-- The bar is as white as the mark, so the mark needs an edge.
+		Ui.stroke(mark, Ui.colors.ink)
 		mark.Parent = bar.frame
 		local made: Slot = { label = label, bar = bar, mark = mark, measured = "", width = 0 }
 		slots[at] = made
@@ -260,8 +262,7 @@ local function createPlate(parent: Instance): Plate
 				made.bar.frame.Visible = share ~= nil
 				if share then
 					made.bar.frame.Size = UDim2.fromOffset(widest, BAR_HEIGHT)
-					-- A plain line's bar is rust, like everything that counts up.
-					made.bar.set(share, if line.tone == "Plain" then Ui.colors.rust else color)
+					made.bar.set(share, color)
 					made.mark.Visible = line.mark ~= nil
 					made.mark.Position = UDim2.fromScale(line.mark or 0, 0.5)
 				end
@@ -682,12 +683,12 @@ function Hud.start()
 		if hasCard then
 			lines = {}
 		end
-		-- Outside of a fight, the first line is the orange plate at the top.
+		-- Outside of a fight, the first line is the plate at the top.
 		local head = if fighter == nil and step == nil then lines[1] else nil
 		nextMatch.show(if head then head.text else nil, isNarrow or isShort)
 		if head then
 			table.remove(lines, 1)
-			-- The lines start 2% down the screen, and the orange plate at its very top.
+			-- The lines start 2% down the screen, and the plate at its very top.
 			teamRoom = nextMatch.frame.Size.Y.Offset + HEAD_GAP - 0.02 * screen.Y
 		end
 		local look: PlateLook = if ownScore then "Bare" elseif head then "Lines" else "Full"

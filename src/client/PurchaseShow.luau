@@ -34,7 +34,7 @@ local function showWords(what: string)
 	words.Size = UDim2.fromOffset(0, 40)
 	words.BackgroundColor3 = Ui.colors.steel
 	words.BackgroundTransparency = Ui.PANEL_FADE
-	words.TextColor3 = Ui.colors.hazard
+	words.TextColor3 = Ui.colors.head
 	words.TextWrapped = false
 	Ui.pad(words, 16, 0)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")

@@ -37,7 +37,7 @@ local TAB_KEYS = { Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three }
 local TAG_COLOR = "7FE0FF"
 local SILVER, BRONZE = Color3.fromHex("#c3cad4"), Color3.fromHex("#b5713a")
 -- Red letters on a dark button, for leaving and removing, so nothing shouts louder than Invite.
-local LEAVE_TEXT, LEAVE_LINE = Color3.fromHex("#ff7a7d"), Color3.fromHex("#6b2a2d")
+local LEAVE_LINE = Color3.fromHex("#6b2a2d")
 local ONLINE = Color3.fromHex("#5fd3ff")
 local ROBUX = utf8.char(0xE002)
 -- Screens lower than this get the phone's sizes, in pixels.
@@ -99,7 +99,7 @@ end
 
 local function redButton(parent: Instance, words: string, tall: number, size: number): TextButton
 	local button = smallButton(parent, words, "Plain", tall, size)
-	button.TextColor3 = LEAVE_TEXT
+	button.TextColor3 = colors.short
 	local edge = button:FindFirstChildOfClass("UIStroke")
 	if edge then
 		edge.Color = LEAVE_LINE
@@ -297,12 +297,12 @@ function ClanScreen.start()
 		render()
 	end
 
-	-- One line of a list, with a thin rule under it. `isPicked` gives it the orange edge.
+	-- One line of a list, with a thin rule under it. `isPicked` gives it a white edge.
 	local function line(parent: Instance, y: number, tall: number, isPicked: boolean?): Frame
 		local row = Instance.new("Frame")
 		row.Position = UDim2.fromOffset(0, y)
 		row.Size = UDim2.new(1, 0, 0, tall)
-		row.BackgroundColor3 = colors.rust
+		row.BackgroundColor3 = colors.on
 		row.BackgroundTransparency = if isPicked then 0.88 else 1
 		row.BorderSizePixel = 0
 		row.Parent = parent
@@ -316,18 +316,18 @@ function ClanScreen.start()
 		if isPicked then
 			local edge = Instance.new("Frame")
 			edge.Size = UDim2.new(0, 3, 1, 0)
-			edge.BackgroundColor3 = colors.rust
+			edge.BackgroundColor3 = colors.head
 			edge.BorderSizePixel = 0
 			edge.Parent = row
 		end
 		return row
 	end
-	-- The orange strip with a panel's name.
+	-- The strip with a panel's name.
 	local function strip(words: string): (Frame, number)
 		local tall = pick(30, 24)
 		local bar = ShopUi.tape(panel, tall)
 		local label = text(bar, string.upper(words), pick(15, 12), fonts.title)
-		label.TextColor3 = colors.ink
+		label.TextColor3 = colors.head
 		label.Position = UDim2.fromOffset(pick(14, 9), 0)
 		label.Size = UDim2.fromScale(0.7, 1)
 		return bar, tall
@@ -461,7 +461,7 @@ function ClanScreen.start()
 			local role = words(row, pick(60, 43), pick(180, 130), UiText.escape(pilot.name), string.upper(pilot.role))
 			role.FontFace = fonts.title
 			role.TextColor3 = if pilot.role == "Leader"
-				then colors.rust
+				then colors.head
 				elseif pilot.role == "Officer" then colors.bone
 				else colors.dim
 			local points = text(row, UiText.number(pilot.score), pick(17, 14), fonts.number)
@@ -744,7 +744,7 @@ function ClanScreen.start()
 		local bar, top = strip("This week")
 		local pad = pick(14, 9)
 		local resets = text(bar, "", pick(15, 12), fonts.title)
-		resets.TextColor3 = colors.ink
+		resets.TextColor3 = colors.head
 		resets.AnchorPoint = Vector2.new(1, 0)
 		resets.Position, resets.Size = UDim2.new(1, -pad, 0, 0), UDim2.fromScale(0.5, 1)
 		resets.TextXAlignment = Enum.TextXAlignment.Right
@@ -767,7 +767,7 @@ function ClanScreen.start()
 			badge.Position, badge.Size = UDim2.new(0, pad, 0.5, 0), UDim2.fromOffset(size, size)
 			badge.BackgroundTransparency = 0
 			badge.BackgroundColor3 = if row.rank == 1
-				then colors.rust
+				then colors.scrap
 				elseif row.rank == 2 then SILVER
 				elseif row.rank == 3 then BRONZE
 				else colors.line
@@ -850,7 +850,7 @@ function ClanScreen.start()
 			clocks[detail] = function()
 				local clock = UiText.clock(invite.expires - now())
 				return `{UiText.escape(invite.from)} invited you · {invite.size}/{Clans.MAX_MEMBERS} pilots · `
-					.. `<font color="#f7941d">{clock}</font> left`
+					.. `<font color="#ffffff">{clock}</font> left`
 			end
 			local function answer(accept: boolean)
 				if isBusy then

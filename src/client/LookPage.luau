@@ -46,9 +46,9 @@ local SHORT = 400
 local BUTTONS_TALL, BUTTONS_WIDE, BUTTONS_GAP = 40, 124, 6
 local LOADING, FAILED = "Loading your mech...", "Your mech didn't load."
 
--- A small diamond in front of a line, orange for the moment on the stage.
+-- A small diamond in front of a line, white for the moment on the stage.
 local function mark(isShown: boolean): string
-	local color = if isShown then Ui.colors.rust else Ui.colors.dim
+	local color = if isShown then Ui.colors.head else Ui.colors.raised
 	return `<font color="#{color:ToHex()}">{utf8.char(0x25C6)}</font>`
 end
 

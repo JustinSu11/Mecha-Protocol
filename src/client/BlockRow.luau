@@ -23,7 +23,7 @@ export type Row = {
 type Fit = { icon: number, inset: number, gap: number, name: number, text: number }
 local BIG: Fit = { icon = 46, inset = 8, gap = 6, name = 18, text = 14 }
 local SMALL: Fit = { icon = 28, inset = 4, gap = 4, name = 14, text = 12 }
--- The orange line under the picked one.
+-- The line under the picked one.
 local LINE = 3
 
 type Tab = { button: TextButton, icon: ViewportFrame, name: TextLabel, numbers: TextLabel, line: Frame }
@@ -55,7 +55,7 @@ function BlockRow.create(parent: Instance, onPick: (name: string) -> ()): Row
 		line.AnchorPoint = Vector2.new(0, 1)
 		line.Position = UDim2.fromScale(0, 1)
 		line.Size = UDim2.new(1, 0, 0, LINE)
-		line.BackgroundColor3 = Ui.colors.rust
+		line.BackgroundColor3 = Ui.colors.line
 		line.BorderSizePixel = 0
 		line.Parent = button
 		tabs[kind.name] = {
@@ -77,7 +77,7 @@ function BlockRow.create(parent: Instance, onPick: (name: string) -> ()): Row
 				local isPicked = at == name
 				tab.button.BackgroundColor3 = if isPicked then Ui.colors.bone else Ui.colors.steel
 				tab.button.BackgroundTransparency = if isPicked then 0 else Ui.PANEL_FADE
-				tab.name.TextColor3 = if isPicked then Ui.colors.ink else Ui.colors.rust
+				tab.name.TextColor3 = if isPicked then Ui.colors.ink else Ui.colors.bone
 				tab.numbers.TextColor3 = if isPicked then Ui.colors.ink else Ui.colors.dim
 				tab.line.Visible = isPicked
 			end

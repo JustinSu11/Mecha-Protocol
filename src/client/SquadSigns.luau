@@ -76,7 +76,7 @@ local function bend(character: Model, limb: string, name: string, transform: CFr
 	end
 end
 
--- A small person: orange for a taken place, an outline for an open one.
+-- A small person: white for a taken place, an outline for an open one.
 local function pip(parent: Instance, size: number, isTaken: boolean, order: number)
 	local box = Instance.new("Frame")
 	box.BackgroundTransparency = 1
@@ -94,10 +94,10 @@ local function pip(parent: Instance, size: number, isTaken: boolean, order: numb
 		shape.Position = piece.at
 		shape.Size = piece.size
 		shape.BorderSizePixel = 0
-		shape.BackgroundColor3 = Ui.colors.rust
+		shape.BackgroundColor3 = Ui.colors.head
 		shape.BackgroundTransparency = if isTaken then 0 else 1
 		Ui.corner(shape, 999)
-		Ui.stroke(shape, if isTaken then Ui.colors.rust else Ui.colors.dim, 1)
+		Ui.stroke(shape, if isTaken then Ui.colors.head else Ui.colors.dim, 1)
 		shape.Parent = box
 	end
 end
@@ -109,12 +109,12 @@ local function drawSign(parent: Instance, have: number, places: number, isPhone:
 	panel.BackgroundColor3 = Ui.colors.well
 	panel.BackgroundTransparency = Ui.PANEL_FADE
 	panel.BorderSizePixel = 0
-	Ui.stroke(panel, Ui.colors.rust, 2)
+	Ui.stroke(panel, Ui.colors.head, 2)
 	panel.Parent = parent
 	local title = Ui.label(panel, "LOOKING FOR SQUAD", if isPhone then 14 else 20, Ui.fonts.title)
 	title.Size = UDim2.fromScale(1, 0.46)
 	title.BackgroundTransparency = 0
-	title.BackgroundColor3 = Ui.colors.rust
+	title.BackgroundColor3 = Ui.colors.on
 	title.TextColor3 = Ui.colors.ink
 	title.TextXAlignment = Enum.TextXAlignment.Center
 	title.TextWrapped = false
@@ -249,7 +249,7 @@ local function makeBar(playerGui: Instance): (name: string?, ends: number?, mess
 	ring.AnchorPoint = Vector2.new(0, 0.5)
 	ring.BackgroundTransparency = 1
 	Ui.corner(ring, 999)
-	Ui.stroke(ring, Ui.colors.rust, 3)
+	Ui.stroke(ring, Ui.colors.head, 3)
 	ring.Parent = bar
 	local count = Ui.label(ring, "", 24, Ui.fonts.number)
 	count.Size = UDim2.fromScale(1, 1)

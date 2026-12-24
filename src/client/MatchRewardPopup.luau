@@ -51,7 +51,7 @@ function MatchRewardPopup.start()
 		return label
 	end
 	local title = line("", 24, 0.05)
-	title.TextColor3 = colors.rust
+	title.TextColor3 = colors.head
 	local coin = Instance.new("Frame")
 	coin.AnchorPoint = Vector2.new(0.5, 0)
 	coin.Position = UDim2.fromScale(0.5, 0.18)
@@ -61,7 +61,7 @@ function MatchRewardPopup.start()
 	ShopUi.stroke(coin)
 	local coinCorner = ShopUi.corner(coin, 999)
 	local gave = line("", 38, 0.45, ShopUi.fonts.number)
-	local bar = ShopUi.bar(card, colors.rust)
+	local bar = ShopUi.bar(card, colors.meter)
 	bar.frame.AnchorPoint = Vector2.new(0.5, 0)
 	bar.frame.Position = UDim2.fromScale(0.5, 0.62)
 	bar.frame.Size = UDim2.new(1, -40, 0, 14)
@@ -89,12 +89,12 @@ function MatchRewardPopup.start()
 		gave.TextColor3 = if reward.scrap then colors.scrap else colors.bone
 		coin.BackgroundColor3 = if reward.scrap then colors.scrap else Color3.fromHex("#d9a066")
 		coinCorner.CornerRadius = UDim.new(if reward.scrap then 1 else 0, if reward.scrap then 0 else 2)
-		bar.set(math.min(matches, last) / last, colors.rust)
+		bar.set(math.min(matches, last) / last, colors.meter)
 		local nextOne = MatchRewards.nextOne(matches)
 		if nextOne then
 			local more = nextOne.matches - matches
 			nextLine.Text = `Next: <b>{MatchRewards.describe(nextOne)}</b> after `
-				.. `<font color="#f7941d"><b>{more} more {if more == 1 then "match" else "matches"}</b></font>`
+				.. `<font color="#ffffff"><b>{more} more {if more == 1 then "match" else "matches"}</b></font>`
 		else
 			nextLine.Text = "That's every reward today. New ones at midnight UTC."
 		end

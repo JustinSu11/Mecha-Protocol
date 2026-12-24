@@ -1,6 +1,6 @@
 --!strict
 -- Weapon switching, as in Robocraft: one round picture for each kind of weapon the mech carries, from the Fight frames
--- in docs/screens/robocraft. The picked kind has an orange ring and fires; the others have a white one. Keys 1 to 9
+-- in docs/screens/robocraft. The picked kind has a thick white ring and fires; the others have a thin grey one. Keys 1 to 9
 -- pick a kind, the D-pad goes left and right, and a tap or click on a picture picks it. Shown only while the mech is
 -- armed and carries two kinds or more, since one kind leaves nothing to pick.
 local ContextActionService = game:GetService("ContextActionService")
@@ -246,7 +246,7 @@ function WeaponBar.start()
 			made.circle.Size = UDim2.fromOffset(circle, circle)
 			made.circle.BackgroundColor3 = if picked then Ui.colors.picked else Ui.colors.steel
 			PartPreview.part(made.view, shownPart)
-			made.ring.Color = if picked then Ui.colors.rust else Ui.colors.bone
+			made.ring.Color = if picked then Ui.colors.head else Ui.colors.raised
 			made.ring.Thickness = if picked then PICKED_RING else RING
 			made.name.Text = `{string.upper(WeaponPick.label(kind))} ×{count}`
 			-- Closer together the names would run into each other, so only the picked kind keeps its own.
@@ -254,7 +254,7 @@ function WeaponBar.start()
 			made.name.Visible = picked or wide == usual
 			made.name.Size = UDim2.fromOffset(usual, 16)
 			made.name.TextSize = if small then 11 else 13
-			made.name.TextColor3 = if picked then Ui.colors.rust else Ui.colors.bone
+			made.name.TextColor3 = if picked then Ui.colors.head else Ui.colors.dim
 			local key = table.find(all, kind) or at
 			made.badge.Text = tostring(key)
 			-- A controller steps through the kinds, so no button picks one by itself.

@@ -1,6 +1,6 @@
 --!strict
 -- The prompt while the player's mech lies on its side, from the "Knocked over" frames of the game screens design: a
--- countdown until it can get up, then a gold GET UP button. Space, the gamepad's A, Roblox's Jump button or a tap on the
+-- countdown until it can get up, then a white GET UP button. Space, the gamepad's A, Roblox's Jump button or a tap on the
 -- button rights it.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -38,7 +38,7 @@ function TipPrompt.start()
 	title.TextColor3 = Ui.colors.short
 	title.Size = UDim2.fromScale(1, 0.42)
 	title.TextXAlignment = Enum.TextXAlignment.Center
-	-- The seconds left in an orange box and the words beside it stand together in the middle, whatever their width.
+	-- The seconds left in a white box and the words beside it stand together in the middle, whatever their width.
 	local countdown = Instance.new("Frame")
 	countdown.BackgroundTransparency = 1
 	countdown.Position = UDim2.fromScale(0, 0.45)
@@ -59,7 +59,7 @@ function TipPrompt.start()
 	count.BackgroundTransparency = 0
 	count.BackgroundColor3 = Ui.colors.well
 	Ui.corner(count, 2)
-	Ui.stroke(count, Ui.colors.rust, 2)
+	Ui.stroke(count, Ui.colors.head, 2)
 	local up = Ui.button(panel, "GET UP")
 	up.AnchorPoint = Vector2.new(0.5, 0)
 	up.Position = UDim2.fromScale(0.5, 0.45)

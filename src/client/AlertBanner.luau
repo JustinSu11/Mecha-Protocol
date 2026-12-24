@@ -171,7 +171,7 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 		add({
 			text = if isHost then `{UiText.escape(name)} joined your squad` else "You joined the squad",
 			detail = `{UiText.escape(name)} is your squadmate now`,
-			color = Ui.colors.rust,
+			color = Ui.colors.head,
 			mark = string.upper(string.sub(name, 1, (utf8.offset(name, 2) or #name + 1) - 1)),
 			lasts = SHOWN_FOR,
 		})
@@ -253,7 +253,7 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 			add({
 				text = `{reward.minutes} minutes played`,
 				detail = `You got {if reward.crate then "a " else ""}{MatchRewards.describe(reward)}`,
-				color = if reward.crate then Ui.colors.rust else Ui.colors.scrap,
+				color = if reward.crate then Ui.colors.head else Ui.colors.scrap,
 				mark = tostring(reward.minutes),
 				lasts = SHOWN_FOR,
 				sound = "Reward",
@@ -264,7 +264,7 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 			add({
 				text = `{step.name}: done`,
 				detail = `First steps. You got {if step.crate then "a " else ""}{MatchRewards.describe(step)}`,
-				color = if step.crate then Ui.colors.rust else Ui.colors.scrap,
+				color = if step.crate then Ui.colors.head else Ui.colors.scrap,
 				mark = "✓",
 				lasts = SHOWN_FOR,
 				sound = "Reward",
@@ -276,7 +276,7 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 			add({
 				text = `Level {level}`,
 				detail = `You got {Levels.describe(level)}`,
-				color = Ui.colors.rust,
+				color = Ui.colors.head,
 				part = if reward then reward.id else nil,
 				mark = tostring(level),
 				lasts = SHOWN_FOR,

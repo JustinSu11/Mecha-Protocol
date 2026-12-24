@@ -103,10 +103,10 @@ function EmoteScreen.start()
 			for _, card in cards do
 				if card.emote == emote then
 					card.place.Text = tostring(place)
-					card.edge.Color = if isPicked then Ui.colors.rust else Ui.colors.line
+					card.edge.Color = if isPicked then Ui.colors.head else Ui.colors.line
 					card.edge.Thickness = if isPicked then 3 else 1
 					for _, label in { card.name, card.place } do
-						label.BackgroundColor3 = if isPicked then Ui.colors.rust else Ui.colors.plate
+						label.BackgroundColor3 = if isPicked then Ui.colors.on else Ui.colors.plate
 						label.TextColor3 = if isPicked then Ui.colors.ink else Ui.colors.bone
 					end
 				end

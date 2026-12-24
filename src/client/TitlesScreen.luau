@@ -58,7 +58,7 @@ function TitlesScreen.start()
 	local head = Ui.label(Ui.tape(panel, HEAD), "", 15, Ui.fonts.title)
 	head.Position = UDim2.fromOffset(12, 0)
 	head.Size = UDim2.new(1, -24, 1, 0)
-	head.TextColor3 = Ui.colors.ink
+	head.TextColor3 = Ui.colors.head
 	head.TextWrapped = false
 	local list = Ui.scroll(panel, 0, 0)
 	list.Position = UDim2.fromOffset(0, HEAD)

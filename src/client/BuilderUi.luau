@@ -248,7 +248,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	-- The bar across the top.
 	local bar = Instance.new("Frame")
 	bar.Name = "Bar"
-	bar.BackgroundColor3 = Ui.colors.ink
+	bar.BackgroundColor3 = Ui.colors.base
 	bar.BackgroundTransparency = 0.25
 	bar.BorderSizePixel = 0
 	bar.Active = true
@@ -257,7 +257,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	rule.AnchorPoint = Vector2.new(0, 1)
 	rule.Position = UDim2.fromScale(0, 1)
 	local heading = Ui.label(root, "BUILD", 26, Ui.fonts.title)
-	heading.TextColor3 = Ui.colors.rust
+	heading.TextColor3 = Ui.colors.head
 	heading.TextWrapped = false
 	local tools, ends, more = buttonGrid(root), buttonGrid(root), buttonGrid(root)
 	local partsButton = tile(tools.frame, "PARTS", 1, 17)
@@ -314,12 +314,12 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	for _, label in { powerName, powerValue } do
 		label.Size = UDim2.new(1, 0, 0, 20)
 	end
-	local powerBar = Ui.bar(power, Ui.colors.rust)
+	local powerBar = Ui.bar(power, Ui.colors.meter)
 	powerBar.frame.AnchorPoint = Vector2.new(0, 1)
 	powerBar.frame.Position = UDim2.new(0, 0, 1, -3)
 	powerBar.frame.Size = UDim2.new(1, 0, 0, 7)
 	local clock = Ui.label(root, "", 17, Ui.fonts.title)
-	clock.TextColor3 = Ui.colors.rust
+	clock.TextColor3 = Ui.colors.head
 	clock.TextXAlignment = Enum.TextXAlignment.Center
 	clock.TextScaled = true
 	local clockLimit = Instance.new("UITextSizeConstraint")
@@ -371,7 +371,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	Ui.list(tipPlate, 0, true)
 	local tipStep = Ui.label(tipPlate, "", 17, Ui.fonts.number)
 	tipStep.LayoutOrder = 1
-	tipStep.BackgroundColor3 = Ui.colors.rust
+	tipStep.BackgroundColor3 = Ui.colors.on
 	tipStep.BackgroundTransparency = 0
 	tipStep.TextColor3 = Ui.colors.ink
 	local tipText = Ui.label(tipPlate, "", 17, Ui.fonts.strong)
@@ -523,7 +523,8 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	mech.Activated:Connect(function()
 		calls.drawer("Stats")
 	end)
-	local mechStrip = stripOf(mech, Ui.colors.rust)
+	local mechStrip = stripOf(mech, Ui.colors.line)
+	mechStrip.TextColor3 = Ui.colors.head
 	mechStrip.Text = "YOUR MECH"
 	local mechList = Instance.new("Frame")
 	mechList.BackgroundTransparency = 1
@@ -557,7 +558,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	bracketLabel.AnchorPoint = Vector2.new(1, 0)
 	bracketLabel.Position = UDim2.fromScale(1, 0)
 	bracketLabel.Size = UDim2.new(0.7, 0, 0, 18)
-	bracketLabel.TextColor3 = Ui.colors.hazard
+	bracketLabel.TextColor3 = Ui.colors.head
 	bracketLabel.TextXAlignment = Enum.TextXAlignment.Right
 	bracketLabel.TextWrapped = false
 	local powerLabel = Ui.label(head, "", 30, Ui.fonts.number)
@@ -910,7 +911,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 			local row = checkRows[at] or checkRow(at)
 			checkRows[at] = row
 			row.stripe.BackgroundColor3 = if check.ok then colors.good else colors.bad
-			row.name.Text = string.upper(check.name)
+			row.name.Text = `{if check.ok then "✓" else "✕"} {string.upper(check.name)}`
 			row.text.Text = check.text
 			row.text.TextColor3 = if check.ok then colors.dim else colors.bone
 		end
@@ -1042,7 +1043,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 				slot.count.TextColor3 = if left > 0 then colors.bone else colors.short
 			end
 			local isPicked = id ~= nil and id == picked
-			slot.outline.Color = if isPicked then colors.rust else colors.line
+			slot.outline.Color = if isPicked then colors.head else colors.line
 			slot.outline.Thickness = if isPicked then 2 else 1
 		end
 		-- The picked part's panel and the empty list come and go with what is shown.
@@ -1053,7 +1054,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 
 	function screen.hint(text: string, isWarning: boolean)
 		hintLabel.Text = text
-		hintLabel.TextColor3 = if isWarning then Ui.colors.hazard else Ui.colors.bone
+		hintLabel.TextColor3 = if isWarning then Ui.colors.warn else Ui.colors.bone
 		hintLabel.Visible = text ~= ""
 	end
 

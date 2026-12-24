@@ -154,7 +154,7 @@ function MechList.new(parent: Instance, isShown: () -> boolean): Page
 		local power = Ui.label(panel, "", 15, Ui.fonts.number)
 		power.TextXAlignment = Enum.TextXAlignment.Right
 		power.TextWrapped = false
-		power.TextColor3 = Ui.colors.rust
+		power.TextColor3 = Ui.colors.head
 		local parts = Ui.label(panel, "", 15)
 		parts.TextColor3 = Ui.colors.dim
 		parts.TextYAlignment = Enum.TextYAlignment.Top

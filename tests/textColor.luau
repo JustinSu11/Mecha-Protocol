@@ -9,8 +9,8 @@ assert(math.abs(TextColor.contrast("#ffffff", "#000000") - 21) < 0.01, "black on
 assert(math.abs(TextColor.contrast("#364759", "#364759") - 1) < 0.01, "a color on itself isn't 1 to 1")
 assert(math.abs(TextColor.contrast("#767676", "#ffffff") - 4.54) < 0.01, "the known gray is off")
 
--- A row's plate and the light text color, from the shop's style sheet.
-local plate, light = "#364759", "#eef1f5"
+-- A row's plate and the light text color, as Justin picked them on 2026-12-24.
+local plate, light = "#33373e", "#f4f6f8"
 assert(#Grades.names == 12, "there are 12 grades")
 local seen: { [string]: string } = {}
 for grade, name in Grades.names do

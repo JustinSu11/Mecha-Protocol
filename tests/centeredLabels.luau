@@ -104,6 +104,7 @@ local function make(class: string): any
 	props.Activated = signal()
 	props.Destroying = signal()
 	methods.AddTag = function() end
+	methods.SetAttribute = function() end
 	return setmetatable(item, {
 		__index = function(_, key)
 			return methods[key] or props[key]
@@ -192,6 +193,8 @@ local modules: { [string]: any } = {
 	Pad = {},
 	PartPreview = {},
 	BuyButton = { wear = function() end },
+	HoverFlip = { add = function() end },
+	ScreenColors = require("../src/shared/ScreenColors"),
 	MechDrive = { getUp = function() end },
 	TvScale = {
 		fit = function(made)
