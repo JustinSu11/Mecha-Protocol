@@ -888,6 +888,42 @@ for _, job in { "SpiderLeg", "QuadLeg" } do
 	end
 end
 
+-- A pilot who looks left and right quickly turns the mech back and forth. In Studio, the legs of a spider mech snapped to
+-- another pose within two frames then, a thigh by 49 degrees in one. At most 40 is Claude's choice.
+for _, count in { 3, 4 } do
+	local mech, body, mechLegs = mechWith(3, table.create(count * 2, 0))
+	mech.GetAttribute = function(_, child: string)
+		return if child == "Height" then 20 else nil
+	end
+	for index, block in mechLegs do
+		local isRight = index % 2 == 1
+		block.Name = "JunkSpiderLeg"
+		block.Size = Vector3.new(30, 40, 12)
+		block.offset = CFrame.new(if isRight then 25 else -25, 0, (math.ceil(index / 2) - (count + 1) / 2) * 10)
+			* CFrame.Angles(0, if isRight then 0 else math.pi, 0)
+	end
+	run(mech, body, mechLegs, 1.5, Vector3.new(50, 0, 0), 0)
+	local before: { [number]: any } = {}
+	local turn, speed = 0, 50
+	for frame = 1, 156 do
+		local isLeft = frame / 60 * 2.5 % 2 < 1
+		turn += math.clamp((if isLeft then 2 else -2) - turn, -0.5, 0.5)
+		speed = math.max(speed - 2.5, 0)
+		run(mech, body, mechLegs, FRAME, Vector3.new(speed, 0, 0), turn)
+		for index, block in mechLegs do
+			local thigh = frames(block)
+			if before[index] then
+				local turned = turnBetween(before[index], thigh, Vector3.xAxis)
+				assert(
+					turned < 40,
+					`A thigh snapped by {turned} degrees in a frame while its mech looked left and right`
+				)
+			end
+			before[index] = thigh
+		end
+	end
+end
+
 -- Four-legged legs move like Mech Revolution's, as traced from video, only slower. The numbers are from docs/DESIGN.md.
 grounded = true
 do

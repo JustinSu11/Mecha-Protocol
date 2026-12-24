@@ -78,8 +78,9 @@ local RESUME, CATCH_UP = 30, 8
 -- leg per second.
 local TOO_FAR, WALKED_OVER, HOP = 1.8, 0.36, 1
 -- The fastest such a foot goes, seen from the mech, in lengths of its leg per second. When the mech suddenly turns the other
--- way, its feet would jump to the other end of their step.
-local SWIFTEST = 12
+-- way, its feet would jump to the other end of their step. Close to the hip, where the thigh turns the most, a foot goes
+-- slower, down to this share of it.
+local SWIFTEST, SLOWEST = 12, 0.3
 -- A foot higher than this share of its leg's length is in the air.
 local OFF_GROUND = 0.03
 -- A foot that lands with less force than this makes no stomp. A walking step has 1.
@@ -1333,10 +1334,14 @@ local function step(mech: Model, root: BasePart, seconds: number)
 				pace.behinds[block] = if isUp and remains.Magnitude < 0.1 then nil else remains
 			end
 			local goal = stepped + Vector3.yAxis * edge
-			if last and (goal - last).Magnitude > SWIFTEST * length * seconds then
-				goal = last + (goal - last).Unit * SWIFTEST * length * seconds
-				stepped, edge = goal * FLAT, goal.Y
-				pace.behinds[block] = goal - planned
+			if last then
+				local near = math.clamp(((arm + last) * FLAT).Magnitude / (hipAt.Y - sole.Y), SLOWEST, 1)
+				local most = SWIFTEST * near * length * seconds
+				if (goal - last).Magnitude > most then
+					goal = last + (goal - last).Unit * most
+					stepped, edge = goal * FLAT, goal.Y
+					pace.behinds[block] = goal - planned
+				end
 			end
 			pace.stances[block] = goal
 			if edge > 0 then
