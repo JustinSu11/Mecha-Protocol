@@ -144,7 +144,7 @@ local function look(lift: Lift)
 	end
 	for _, player in Players:GetPlayers() do
 		local root = rootOf(player)
-		if root and (root.Position - lift.post.Position).Magnitude < BUTTON_REACH then
+		if root and (root.Position - lift.post.CFrame.Position).Magnitude < BUTTON_REACH then
 			lift.emptyAt = nil
 			return
 		end
