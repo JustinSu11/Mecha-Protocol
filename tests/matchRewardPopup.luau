@@ -67,6 +67,7 @@ local modules: { [string]: any } = {
 			return wasOnDeathCard
 		end,
 	},
+	Pad = { panel = function() end },
 	GameSounds = {
 		play = function()
 			return true
