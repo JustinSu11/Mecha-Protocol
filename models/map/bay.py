@@ -1558,47 +1558,50 @@ def placed():
     return {m.name: m for m in pieces() + large if m.name in used}
 
 
-def write_list(path):
-    """What bay_look.luau reads: where each piece goes, and for each mesh its middle, its picture and its tint."""
+def value(v):
+    """A value as Luau writes it."""
+    if isinstance(v, dict):
+        return "{ " + ", ".join(f"{k} = {value(x)}" if k.isidentifier() else f'["{k}"] = {value(x)}' for k, x in v.items()) + " }"
+    if isinstance(v, (list, tuple)):
+        return "{ " + ", ".join(map(value, v)) + " }"
+    return json.dumps(round(v, 4) + 0 if isinstance(v, float) else v)
 
-    def value(v):
-        if isinstance(v, dict):
-            return "{ " + ", ".join(f"{k} = {value(x)}" if k.isidentifier() else f'["{k}"] = {value(x)}' for k, x in v.items()) + " }"
-        if isinstance(v, (list, tuple)):
-            return "{ " + ", ".join(map(value, v)) + " }"
-        return json.dumps(round(v, 4) + 0 if isinstance(v, float) else v)
 
-    with open(path, "w") as f:
-        f.write("-- Written by bay.py. Don't edit it here.\nreturn {\n\tpieces = {\n")
-        for m in placed().values():
+def write_list(name, meshes, layouts):
+    """What look_kit.luau reads: where each piece goes, and for each mesh its size, its middle, its picture and its tint."""
+    with open(os.path.join(HERE, f"{name}_pieces.luau"), "w") as f:
+        f.write(f"-- Written by {os.path.basename(sys.argv[0])}. Don't edit it here.\nreturn {{\n\tpieces = {{\n")
+        for m in meshes.values():
             low, high = ([side(p[i] for p in m.points) for i in range(3)] for side in (min, max))
-            info = {"middle": [(a + b) / 2 for a, b in zip(low, high)], "sheet": m.sheet, **({"tint": m.tint} if m.tint else {})}
+            info = {"size": [b - a for a, b in zip(low, high)], "middle": [(a + b) / 2 for a, b in zip(low, high)], "sheet": m.sheet, **({"tint": m.tint} if m.tint else {})}
             f.write(f"\t\t{m.name} = {value(info)},\n")
         f.write("\t},\n\tlayouts = {\n")
-        for version in VERSIONS:
-            f.write(f"\t\t{version} = {{\n" + "".join(f"\t\t\t{value(item)},\n" for item in layout(version)) + "\t\t},\n")
+        for kind, items in layouts.items():
+            f.write(f"\t\t{kind} = {{\n" + "".join(f"\t\t\t{value(item)},\n" for item in items) + "\t\t},\n")
         f.write("\t},\n}\n")
 
 
-def main():
+def export(meshes, out):
+    """Writes a .glb for each mesh, and returns how many triangles each has."""
     import bpy
 
-    write_list(os.path.join(HERE, "bay_pieces.luau"))
-    out = sys.argv[sys.argv.index("--") + 1]
     os.makedirs(out, exist_ok=True)
-    total = {}
-    ride = [m.name for m in lift()]
-    for m in [*placed().values(), *lift()]:
+    for m in meshes.values():
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        o = bpy.data.objects.new(m.name, to_blender(m))
-        bpy.context.scene.collection.objects.link(o)
-        total[m.name] = sum(len(f) - 2 for f in m.faces)
+        bpy.context.scene.collection.objects.link(bpy.data.objects.new(m.name, to_blender(m)))
         bpy.ops.export_scene.gltf(filepath=os.path.join(out, m.name + ".glb"), export_format="GLB", export_normals=True, export_materials="NONE")
+    return {m.name: sum(len(f) - 2 for f in m.faces) for m in meshes.values()}
+
+
+def main():
+    write_list("bay", placed(), {version: layout(version) for version in VERSIONS})
+    ride = {m.name: m for m in lift()}
+    total = export({**placed(), **ride}, sys.argv[sys.argv.index("--") + 1])
+    print(len(total) - len(ride), "different meshes in the ring, largest", max(total.values()))
     total |= {f"Mark#{i}": 2 for i in (1, 2)}
     for version in VERSIONS:
         items = [item["piece"] for item in layout(version)]
         print(f"{version}: {len(items)} pieces, {sum(total[name] for name in items)} triangles")
-    print(len(total) - 2 - len(ride), "different meshes in the ring, largest", max(total.values()))
     print("the lift:", {name: total[name] for name in ride})
 
 

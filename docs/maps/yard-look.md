@@ -1,0 +1,38 @@
+# How the yard looks
+
+The yard is the round place in the middle of the hangar, where everyone waits until the match starts ([giant-bay.md](giant-bay.md#the-yard)). Justin approved its look on 2026-12-24 ("Yes, use it", on the picture below). It takes the pictures, the colors and the rules of [hangar-look.md](hangar-look.md), so bays and yard look like one place. Everything below is Claude's choice unless it says otherwise.
+
+![The gates from the yard, the way out of a dock, and the stage, rendered in Blender](yard-look.jpg)
+
+In the picture the screens show a painted fight and sample text. In the game the pieces only carry dark glass so far, and the code that shows something on it is **not built yet**. The picture also has stairs at the stage. They are left out, because pilots stay on the deck and stairs would lead nowhere.
+
+## References
+
+| Taken from | What for |
+| --- | --- |
+| [MechWarrior 5: Solaris Showdown](https://store.steampowered.com/app/2782050) | An arena for mechs as a show: floodlights over the walls, signs, screens |
+| [The screens over the ice in Little Caesars Arena](https://www.sportsvideo.org/2017/07/21/little-caesars-arena-taps-daktronics-to-design-seamless-centerhung-display/) | One block of screens in the middle that every seat can see, with a strip for text below |
+| [The markings of an airfield](https://www.faa.gov/Air_traffic/publications/aim_html/chap2_section_3.html) | A yellow line that leads the way, two unbroken and two broken lines where a vehicle leaves its place, white edges on the road |
+| [DESIGN.md](../DESIGN.md) | The hangar is the prison block around the yard, so guards watch it from towers |
+
+## Rules
+
+1. **The gates are the skyline.** Every gate has a white frame with orange clamps, armor beside it, and its number on a sign 206 studs wide. Guard towers and floodlights take turns on the piers between the gates, 16 of each. They take the place of the watch towers, the fence and the power works that stood on the old roof, which go to `HangarLeftovers`.
+2. **A plain part behind every model.** No model is solid. Mechs stop at the plain parts of [giant_yard.luau](../../models/map/giant_yard.luau), which become unseen. A model that is taller than a stud needs one, and [a test](../../tests/yardLook.luau) fails without it. Crash barriers are the only exception, because mechs step over them.
+3. **Nothing on the ground is a stud high.** A hatch with a rim of 2 studs opens under each mech at the start of a match, and it has to show. The painted lines lie 0.4 to 0.7 studs over the ground, so they don't flicker from the far side.
+4. **The paint tells mechs where to go:** the number of the bay on the ground in front of its gate, a yellow line from there to the road, white rings around the yard, and a road with yellow and black edges.
+5. **What hangs over a gate can vanish.** The beam with the sign, the digits and the roof carry the tag `Overhead`, so the game can hide them for a pilot whose mech is taller than the gate. The towers don't.
+6. **The stage is the middle.** It has eight sides and four screens of 520 by 292 studs, which look at bays 1, 9, 17 and 25. Below each one is a strip for text of 460 by 34 studs, named `StageStrip`.
+7. **Real mechs are the targets.** The game builds them in the painted rings beside the round targets.
+8. **Shadows only out in the yard.** The sun has to shine over the gates into the bays, so nothing on them throws a shadow.
+
+## Files
+
+- [yard_kit.py](../../models/map/yard_kit.py) models the pieces, and its `layout()` says where each one goes. `python yard_kit.py -- <folder>` writes a `.glb` for each piece, and `yard_pieces.luau`.
+- [yard_look.luau](../../models/map/yard_look.luau) puts them in front of the plain parts in Studio. `giant_ring.luau` calls it once the yard stands. [look_kit.luau](../../models/map/look_kit.luau) has what it shares with the bays.
+- [bay_textures.py](../../models/map/bay_textures.py) draws the ground (`yard`). All other pictures are those of the bays.
+- [bay_upload.py](../../models/map/bay_upload.py) packs the meshes together with those of the bays.
+
+## Numbers
+
+The yard has 810 pieces and about 545,000 triangles in 40 different meshes, the largest with under 5,000. Nobody has seen it in Studio yet, and its frame rate is **not measured yet**.

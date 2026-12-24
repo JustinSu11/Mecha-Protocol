@@ -1,40 +1,10 @@
 --!nocheck
 -- The modeled pieces on all 32 bays, as models/map/bay_look.luau places them by docs/maps/hangar-look.md: every bay shows its own
 -- number, one arm on each side waits for the mech, no two neighbors have the same walls, and none of it is solid.
-local fs = require("@lune/fs")
-local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local GiantBayKit = require("../.lune/giantBayKit")
 local list = require("../models/map/bay_pieces")
 local CFrame, Vector3, Instance = roblox.CFrame, roblox.Vector3, roblox.Instance
-
-local Plan = GiantBayKit.plan
-
-local ids = {}
-for name in list.pieces do
-	ids[name] = Instance.new("MeshPart")
-	ids[name].Size = Vector3.new(10, 10, 10)
-end
-for _, name in { "BayTrim", "BayFloor", "BayMarks", "BayScreens" } do
-	ids[name] = Instance.new("SurfaceAppearance")
-end
-local make = luau.load(fs.readFile("models/map/bay_look.luau"), {
-	debugName = "bay_look",
-	environment = {
-		game = {
-			GetService = function() end,
-		},
-		Instance = Instance,
-		CFrame = CFrame,
-		Vector3 = Vector3,
-		Color3 = roblox.Color3,
-		Enum = roblox.Enum,
-		script = { Parent = {} },
-		require = function()
-			return Plan
-		end,
-	},
-})()
 
 local yard = GiantBayKit.whole(function(place)
 	-- What giant_outside.luau looks for.
@@ -45,7 +15,7 @@ local yard = GiantBayKit.whole(function(place)
 	end
 end)
 local ring = yard.HangarRing
-local dress = make(list, ids)
+local dress = GiantBayKit.dresser("bay_look", list)
 for slot = 1, 32 do
 	dress(yard, slot)
 end
