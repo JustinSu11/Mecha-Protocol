@@ -63,6 +63,7 @@ Justin asked for short tips that show only the first time on 2026-12-23. Claude 
 | What | Computer, phone sideways, controller |
 | --- | --- |
 | The builder: pick a part, put it on, save | [first-build](builder/first-build.jpg) |
+| The builder: a new player's first gun goes on with one click | [first-part](builder/first-part.jpg) |
 
 ## Alerts and boosts
 

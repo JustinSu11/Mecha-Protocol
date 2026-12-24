@@ -43,6 +43,7 @@ export type Calls = {
 	archive: () -> (),
 	save: () -> (),
 	exit: () -> (),
+	skipTips: () -> (),
 	-- Puts the lists away, to build through the crosshair.
 	build: () -> (),
 	pick: (id: string) -> (),
@@ -78,7 +79,7 @@ export type Screen = {
 	arrange: (layout: BuilderLayout.Layout) -> (),
 	render: (view: View) -> (),
 	hint: (text: string, isWarning: boolean) -> (),
-	-- A new player's tip, and the part it means. Nothing puts it away.
+	-- A new player's tip, and the part it means. Without a tip it goes away.
 	tip: (tip: FirstBuild.Tip?, part: string?) -> (),
 	-- What the match is doing, such as the time to the next one.
 	clock: (text: string) -> (),
@@ -134,6 +135,8 @@ local PAD_KEYS: { KeyLine } = {
 }
 -- A line of the list of keys with the room under it, and the panel's edge, in pixels.
 local KEY_ROW, KEY_EDGE = 25, 14
+-- How wide the button is that puts a new player's tips away.
+local TIP_SKIP = 64
 local NUMBERS = { "HEALTH", "SHIELD", "WEIGHT", "CARRIES", "SPEED", "TURNING", "FIREPOWER" }
 -- Which of them is the weight.
 local WEIGHT = 3
@@ -381,6 +384,12 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		label.TextWrapped = false
 		Ui.pad(label, 10, 0)
 	end
+	-- Only shows while the mouse is free to click it.
+	local tipSkip = Ui.button(tipPlate, "SKIP", 3)
+	tipSkip.Size = UDim2.new(0, TIP_SKIP, 1, 0)
+	tipSkip.Activated:Connect(function()
+		calls.skipTips()
+	end)
 	local tipRing = TipRing.create()
 
 	-- The name of the part in hand, above the quick slots.
@@ -783,6 +792,8 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		place(tipHolder, BuilderLayout.tip(layout))
 		tipText.TextSize = if compact then 14 elseif layout.look then 20 else 17
 		tipStep.TextSize = tipText.TextSize
+		tipSkip.TextSize = tipText.TextSize
+		tipSkip.Visible = not layout.look
 		place(tagHolder, layout.tag)
 		tag.TextSize = if compact then 15 else 19
 		place(help, layout.help)
@@ -1092,7 +1103,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 				return true
 			end
 		end
-		return false
+		return tipPlate.Visible and inside(tipSkip, at)
 	end
 
 	function screen.asking(): boolean

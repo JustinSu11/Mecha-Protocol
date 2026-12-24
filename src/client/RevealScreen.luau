@@ -2,11 +2,15 @@
 -- The moment after getting something: the parts rise on lit hexagon pads in front of the hangar, which stays visible,
 -- with their names, a list at the right and the buttons at the bottom. After Robocraft's crate opening, as Justin
 -- asked on 2026-12-21. A bought part shows alone. A crate shows its three best parts and lists the rest.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Crates = require(Shared:WaitForChild("Crates"))
+local FirstBuild = require(Shared:WaitForChild("FirstBuild"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local PartCount = require(Shared:WaitForChild("PartCount"))
@@ -47,6 +51,11 @@ local screen: Screen? = nil
 -- Brings the window back that was open before, and what "Open another" does.
 local restore: (() -> ())? = nil
 local another: (() -> ())? = nil
+-- The best part of what it shows, which the builder starts with.
+local newest: string? = nil
+-- Whether it turned the prompts off, which also puts the hangar's buttons and markers away. It leaves them on in front
+-- of an open window, because that would close the window.
+local hasTurnedOff = false
 
 -- Whether it is up now.
 function RevealScreen.isOpen(): boolean
@@ -56,6 +65,11 @@ end
 local function close()
 	if screen then
 		screen.gui.Enabled = false
+		if hasTurnedOff then
+			hasTurnedOff = false
+			ProximityPromptService.Enabled = true
+			GuiService.TouchControlsEnabled = true
+		end
 		UiSounds.play("Close")
 	end
 	local back = restore
@@ -63,6 +77,11 @@ local function close()
 	if back then
 		back()
 	end
+end
+
+-- Whether the next thing for this player is putting their first new part on, which the tips in the builder explain.
+local function isFirst(build: TextButton): boolean
+	return build.Visible and Players.LocalPlayer:GetAttribute(FirstBuild.DONE) == nil
 end
 
 local function make(): Screen
@@ -165,12 +184,21 @@ local function make(): Screen
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
 	Pad.onBack(done, close)
-	-- A controller starts on Collect, never on the button that opens more.
-	Pad.watch(back, nil, done, done)
+	-- A controller starts on Collect, never on the button that opens more. A new player starts on putting it on.
+	Pad.panel(
+		back,
+		function()
+			return true
+		end,
+		close,
+		function()
+			return if isFirst(build) then build else done
+		end
+	)
 	build.Activated:Connect(function()
 		close()
 		HangarMenu.close()
-		Builder.open()
+		Builder.open(newest)
 	end)
 	again.Activated:Connect(function()
 		local open = another
@@ -217,6 +245,12 @@ function RevealScreen.show(ids: { string }, from: string?, openAnother: (() -> (
 	local color = Ui.gradeColor(best.grade)
 	shown.banner.Text = string.upper(`{Grades.names[best.grade]} {if from then "drop" else "part"}!`)
 	shown.banner.BackgroundColor3 = color
+	if ProximityPromptService.Enabled and not HangarMenu.isOpen() then
+		hasTurnedOff = true
+		ProximityPromptService.Enabled = false
+		-- The thumb stick and the jump button would show through the buttons.
+		GuiService.TouchControlsEnabled = false
+	end
 	-- Its size is only known while it shows.
 	shown.gui.Enabled = true
 	-- It only shows what the server already handed out.
@@ -279,6 +313,9 @@ function RevealScreen.show(ids: { string }, from: string?, openAnother: (() -> (
 		and mech ~= nil
 		and mech:GetAttribute("Piloted") ~= true
 		and mech:GetAttribute("InMatch") ~= true
+	newest = Crates.best(ids)
+	Ui.tint(shown.build, if isFirst(shown.build) then "Main" else "Plain")
+	Ui.tint(shown.done, if isFirst(shown.build) then "Plain" else "Main")
 	shown.done.Text = if #ids > 1 then "Collect items" else "Collect"
 	if not restore then
 		restore = HangarMenu.tuck()
