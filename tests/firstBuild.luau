@@ -7,6 +7,7 @@ local Crates = require("../src/shared/Crates")
 local FirstBuild = require("../src/shared/FirstBuild")
 local Inventory = require("../src/shared/Inventory")
 local MechLayout = require("../src/shared/MechLayout")
+local Parts = require("../src/shared/Parts")
 local StarterKit = require("../src/shared/StarterKit")
 
 local pad = { parts = "Triangle", choose = "Cross", place = "R2" }
@@ -136,6 +137,21 @@ for _, chance in weapons do
 	table.move(MechLayout.problems(built), 1, 9, #problems + 1, problems)
 	assert(#problems == 0, `With {id}: {table.concat(problems, ". ")}`)
 end
+-- Only a weapon goes on by itself. Someone who gets legs from a crate before their first save picks the place, and so
+-- does someone whose mech couldn't fight with the new gun either.
+local legs = table.clone(StarterKit.owned)
+legs.JunkLeg = 4
+assert(FirstBuild.spot(starter, "JunkLeg", legs) == nil, "A leg glows next to the gun")
+local guns = table.clone(StarterKit.owned)
+guns.JunkCannon = 2
+local standing = {}
+for _, placed in starter do
+	if Parts.list[placed.id].kind ~= "Movement" then
+		table.insert(standing, placed)
+	end
+end
+assert(#standing > 0 and #standing < #starter, "The starter mech has nothing to stand on")
+assert(FirstBuild.spot(standing, "JunkCannon", guns) == nil, "A gun glows on a mech that can't fight")
 -- A second cannon stands on the other shoulder, level with the first one.
 local pair = table.clone(StarterKit.owned)
 pair.JunkCannon = 2

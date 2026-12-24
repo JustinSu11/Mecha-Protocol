@@ -2,6 +2,7 @@
 -- Opens a new player's free Rustbox by itself: one press takes them out of their mech, and the crate drops in. It always
 -- brings a weapon, so there is something to put on the mech right after.
 local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Crates = require(Shared:WaitForChild("Crates"))
@@ -23,7 +24,9 @@ local function isTime(player: Player): boolean
 	end
 	local mechs = workspace:FindFirstChild("Mechs")
 	local mech = mechs and mechs:FindFirstChild(tostring(player.UserId))
-	return player.Character ~= nil and mech ~= nil and mech:GetAttribute("Piloted") ~= true and not HangarMenu.isOpen()
+	local isInDock = mech ~= nil and mech:GetAttribute("Piloted") ~= true
+	-- Prompts are off while the builder is open.
+	return player.Character ~= nil and isInDock and ProximityPromptService.Enabled and not HangarMenu.isOpen()
 end
 
 function FirstCrate.start()
@@ -43,6 +46,10 @@ function FirstCrate.start()
 	local sent, parts = pcall(function()
 		return open:InvokeServer(ID, CHOICE, false)
 	end)
+	-- They may have opened the builder or a window while the server answered. The crate waits until they are done there.
+	while not ProximityPromptService.Enabled or HangarMenu.isOpen() do
+		task.wait(LOOK_EVERY)
+	end
 	if sent and type(parts) == "table" then
 		CrateScene.play(ID, Crates.best(parts))
 		RevealScreen.show(parts, Crates.list[ID].name)
