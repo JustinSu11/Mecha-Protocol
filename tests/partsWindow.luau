@@ -1,6 +1,6 @@
 -- Opening the parts window doesn't freeze the game, however many parts the player owns: the 3D pictures are built a few
 -- each frame, and no more of them once the window closes or shows something else. Only the cards in view and one screen
--- further get theirs. On 2026-12-24, with all 536 kinds of part on the way at once, cards in view stayed empty for 20
+-- further get theirs, and the further ones only once those in view have their meshes. On 2026-12-24, with all 536 kinds of part on the way at once, cards in view stayed empty for 20
 -- seconds. The real InventoryScreen and CardPictures run here against stand-ins for Roblox.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
@@ -66,6 +66,8 @@ end
 local built: { string } = {}
 local isBuilt: { [string]: boolean } = {}
 local cards: { [string]: any } = {}
+-- Whether the meshes of the pictures are still on their way.
+local isSlow = false
 local PartCard = {
 	paint = function() end,
 	create = function(_, id: string)
@@ -76,6 +78,9 @@ local PartCard = {
 			resize = function() end,
 			isBuilt = function()
 				return isBuilt[id] == true
+			end,
+			isWaiting = function()
+				return isSlow and isBuilt[id] == true
 			end,
 			draw = function()
 				if not isBuilt[id] then
@@ -299,9 +304,18 @@ local function checkInView(lines: number, what: string)
 	end
 end
 
+-- While the pictures in view still load, the next screen's don't compete with them for the download.
+isSlow = true
 toggle.fire("Activated")
 assert(#built > 0 and #built <= FEW, `opening the window builds {#built} pictures at once`)
+for _ = 1, 10 do
+	assert(step() <= FEW, "too many pictures are built in one frame")
+end
+checkInView(0, "while its meshes are on the way")
+assert(#built <= screenful, `{#built} pictures are on the way while {screenful} cards are in view`)
+isSlow = false
 finish()
+assert(#built > screenful, "the next screen never gets its pictures")
 checkInView(0, "after opening")
 -- Those a player can't see yet don't hold up the ones in view.
 assert(#built <= 2 * screenful, `{#built} pictures are on the way for {screenful} cards in view`)

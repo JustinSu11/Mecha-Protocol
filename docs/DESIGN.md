@@ -319,6 +319,8 @@ In the hangar, a dark plate at the top says what is happening and the time, with
 
 **The button you are on flips its colors.** Justin liked that in Metaphor: ReFantazio, and picked it with the colors. A white plate wipes over the button with a slanted edge in 0.13 seconds and its words turn dark. The same happens for a mouse, for the button a controller has selected, and while a finger presses. At the left edge of the hangar the icon and the name also move 6 pixels to the right. A card only flips the plate with its name, so its picture stays. For players who asked their device for less motion it switches at once. The times and distances are Claude's choices.
 
+**A picture that is still loading says so.** Justin saw crates that were black and part cards that were empty for a while, because Roblox downloads a model the first time something shows it. So until then the card keeps its own colors with the word LOADING where the model will be, in the quiet grey of small text. The six crates are fetched a few seconds after joining, never during a fight, and Your Parts and the builder fetch the cards in view before those further down. The word, its look and the times are Claude's choices.
+
 The older design is the [shop in Robocraft's look](https://claude.ai/artifact/WSzwGWp2JAQuozyn6vQKUw), with pictures in [docs/screens](screens/README.md#shop-robocraft-look). The game builds every screen from `src/client/ShopUi.luau`. The [frames of the other screens](screens/README.md#the-other-screens-robocraft-look) still say what is on each one.
 
 | Piece | Look |
