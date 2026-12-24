@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local BlackMarket = require(Shared:WaitForChild("BlackMarket"))
 local PartPrices = require(Shared:WaitForChild("PartPrices"))
 local Products = require(Shared:WaitForChild("Products"))
 local TestBarState = require(Shared:WaitForChild("TestBarState"))
@@ -14,6 +15,7 @@ local UiText = require(Shared:WaitForChild("UiText"))
 local Builder = require(script.Parent:WaitForChild("Builder"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
+local MarketScreen = require(script.Parent:WaitForChild("MarketScreen"))
 local PadKeys = require(script.Parent:WaitForChild("PadKeys"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
@@ -47,16 +49,40 @@ local function bodyWidth(text: string, size: number): number
 	return math.ceil((utf8.len(text) or #text) * size * 0.5)
 end
 
+local FAILED = "That didn't work. Check your Scrap and try again."
+
 local function number(player: Player, name: string): number?
 	local value = player:GetAttribute(name)
 	return if type(value) == "number" then value else nil
 end
 
--- What the shop asks for a part, as the buy button reads it. Nothing while it has no price.
+-- Today's Black Market offer, if the part was tried from there.
+local function marketOffer(id: string): BlackMarket.Offer?
+	local offers, bought = MarketScreen.today()
+	return TestBarState.offer(id, offers, bought)
+end
+
+local function isFromMarket(): boolean
+	return TestDrive.triedFrom() == MarketScreen.TAB
+end
+
+-- What a part costs in Scrap on the page it was tried from.
+local function scrapPrice(id: string): number?
+	if isFromMarket() then
+		local offer = marketOffer(id)
+		return offer and offer.price
+	end
+	return PartPrices.buy(id)
+end
+
+-- What that page asks for a part, as the buy button reads it. Nothing while it has no price. A Robux deal of the Black
+-- Market is only sold on its own page.
 local function price(id: string): string?
-	local scrap = PartPrices.buy(id)
+	local scrap = scrapPrice(id)
 	if scrap then
 		return `BUY FOR {UiText.number(scrap)} SCRAP`
+	elseif isFromMarket() then
+		return nil
 	end
 	local offer = Products.offers("Part", id)[1]
 	local robux = offer and RobuxPrices.get(offer.product)
@@ -134,7 +160,12 @@ function TestBar.start()
 			return
 		end
 		busy = true
-		if PartPrices.buy(id) then
+		local offer = if isFromMarket() then marketOffer(id) else nil
+		if offer then
+			if not MarketScreen.buy(offer) then
+				say(FAILED)
+			end
+		elseif PartPrices.buy(id) then
 			local trade = ReplicatedStorage:WaitForChild("TradePart", 10)
 			local sent, worked = false, false :: unknown
 			if trade and trade:IsA("RemoteFunction") then
@@ -146,7 +177,7 @@ function TestBar.start()
 				RevealScreen.show({ id })
 			else
 				UiSounds.play("Failure")
-				say("That didn't work. Check your Scrap and try again.")
+				say(FAILED)
 			end
 		else
 			local product = ReplicatedStorage:WaitForChild("BuyProduct", 10)
@@ -259,7 +290,7 @@ function TestBar.start()
 		if cost and tried then
 			buy.TextSize = size(BUY)
 			buy.Text = cost
-			Ui.tintBuy(buy, PartPrices.buy(tried))
+			Ui.tintBuy(buy, scrapPrice(tried))
 			buy.Position = UDim2.fromOffset(titleWidth + backWidth, 0)
 			buy.Size = UDim2.fromOffset(buyWidth, spot.h)
 		end

@@ -129,8 +129,9 @@ function PartSheet.head(parent: Instance, order: number): Head
 	}
 end
 
--- `buy` is the screen's own buy button. It moves into the row, and the screen still sets its words and color.
-function PartSheet.row(parent: Instance, order: number, buy: TextButton): Row
+-- `buy` is the screen's own buy button. It moves into the row, and the screen still sets its words and color. `tab` is
+-- the shop's tab it stands in, if that isn't Parts, so a tried part leads back there and costs the same.
+function PartSheet.row(parent: Instance, order: number, buy: TextButton, tab: string?): Row
 	local player = Players.LocalPlayer
 	local frame = stack(parent, order, GAP)
 	local widest = Instance.new("UISizeConstraint")
@@ -256,7 +257,7 @@ function PartSheet.row(parent: Instance, order: number, buy: TextButton): Row
 	end)
 	try.Activated:Connect(function()
 		press(function(id)
-			local worked, why = TestDrive.try(id)
+			local worked, why = TestDrive.try(id, tab)
 			if not worked then
 				return why or GOAL_FAILED
 			end

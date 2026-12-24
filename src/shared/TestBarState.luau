@@ -1,6 +1,7 @@
 --!strict
 -- What the bar at the top of the yard says during a test drive or while a part is tried, and where it goes. TestBar
 -- draws it.
+local BlackMarket = require("./BlackMarket")
 local HudText = require("./HudText")
 local Parts = require("./Parts")
 
@@ -45,6 +46,17 @@ function TestBarState.of(
 			back = "BACK TO BUILD",
 			note = note,
 		}
+	end
+	return nil
+end
+
+-- The Black Market's offer for a part that was tried from there, unless it is gone or already bought. The usual price
+-- would cost them more than the page they came from.
+function TestBarState.offer(id: string, offers: { BlackMarket.Offer }, bought: { [string]: number }): BlackMarket.Offer?
+	for _, offer in offers do
+		if offer.id == id and not bought[id] then
+			return offer
+		end
 	end
 	return nil
 end

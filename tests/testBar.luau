@@ -22,6 +22,12 @@ assert((assert(TestBarState.of(false, "SiegeMissile", nil, 100.2, 100, false))).
 assert((assert(TestBarState.of(false, "SiegeMissile", nil, 99, 100, false))).clock == "0:00")
 assert(TestBarState.of(false, nil, 1, nil, 100, true) == nil, "nothing shows in the hangar")
 
+-- A part tried from the Black Market costs what its offer there says, and nothing once that is bought or gone.
+local offers = { { id = "SiegeMissile", price = 600, normal = 1000 }, { id = "RustyCube", price = 5, normal = 10 } }
+assert((assert(TestBarState.offer("SiegeMissile", offers, {}))).price == 600)
+assert(TestBarState.offer("SiegeMissile", offers, { SiegeMissile = 1 }) == nil, "a bought offer is sold again")
+assert(TestBarState.offer("SiegeMissile", {}, {}) == nil, "yesterday's offer is still sold")
+
 -- Only a try that ran out goes back to the shop by itself.
 assert(TestBarState.ranOut(100, 100))
 assert(not TestBarState.ranOut(130, 100), "a try the player ended early")
@@ -79,11 +85,15 @@ end
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local asked, refusals = 0, 0
+local answer: (() -> (boolean, string?))? = nil
 local remote = {
 	IsA = function()
 		return true
 	end,
 	InvokeServer = function()
+		if answer then
+			return answer()
+		end
 		asked += 1
 		if asked > 1 then
 			return false, "Please try again in a moment"
@@ -92,13 +102,31 @@ local remote = {
 		return true, nil
 	end,
 }
+-- What the player tries, how many checks the docked mech takes to arrive, and what opened.
+local trying: string? = nil
+local late, opened = 0, {}
 local Builder = {
 	leaveFor = function(go: () -> string?)
 		if go() then
 			refusals += 1
 			return nil
 		end
-		return {}
+		return { place = "here" }
+	end,
+	refusal = function()
+		late -= 1
+		return if late >= 0 then "Your mech has to be in its dock" else nil
+	end,
+	open = function(_, _, visit)
+		table.insert(opened, visit or "a new build")
+	end,
+}
+local HangarMenu = {
+	open = function(tab: string, id: string)
+		table.insert(opened, `{tab} {id}`)
+	end,
+	isOpen = function()
+		return true
 	end,
 }
 local TestDrive = luau.load(fs.readFile("src/client/TestDrive.luau"), {
@@ -109,6 +137,11 @@ local TestDrive = luau.load(fs.readFile("src/client/TestDrive.luau"), {
 					WaitForChild = function()
 						return remote
 					end,
+					LocalPlayer = {
+						GetAttribute = function()
+							return trying
+						end,
+					},
 				}
 			end,
 		},
@@ -119,8 +152,14 @@ local TestDrive = luau.load(fs.readFile("src/client/TestDrive.luau"), {
 				end,
 			},
 		},
+		task = {
+			spawn = function(run: () -> ())
+				run()
+			end,
+			wait = function() end,
+		},
 		require = function(name: string): any
-			return if name == "Builder" then Builder else {}
+			return if name == "Builder" then Builder else HangarMenu
 		end,
 	},
 })()
@@ -134,3 +173,20 @@ assert(coroutine.status(first) == "dead")
 asked = 0
 assert(coroutine.resume(coroutine.create(TestDrive.start)))
 assert(asked == 1, "TEST stayed dead after the first answer")
+
+-- BACK TO BUILD opens the builder where it was, also when the docked mech reaches this device a moment later.
+answer = function()
+	return true, nil
+end
+TestDrive.start()
+late = 3
+assert(TestDrive.back())
+assert(#opened == 1 and opened[1].place == "here" and late < 0, "The builder didn't wait for the mech")
+
+-- BACK TO SHOP goes to the tab the part was tried from.
+for _, tab in { "Black Market", false } do
+	assert(TestDrive.try("SiegeMissile", tab or nil))
+	trying, opened = "SiegeMissile", {}
+	assert(TestDrive.back())
+	assert(opened[1] == `{tab or "Parts"} SiegeMissile`, `Back to {opened[1]}`)
+end
