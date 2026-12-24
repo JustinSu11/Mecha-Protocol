@@ -53,13 +53,13 @@ local services: { [string]: any } = {
 			Boost = require("../src/shared/Boost"),
 			Flight = require("../src/shared/Flight"),
 			MechDrive = {
-				step = function(mech, to, _, boosting, _, sprinting)
-					mech.direction, mech.boosting, mech.sprinting = to, boosting, sprinting
+				step = function(mech, to, _, boosting, facing, sprinting)
+					mech.direction, mech.boosting, mech.facing, mech.sprinting = to, boosting, facing, sprinting
 				end,
 				tipWait = function() end,
 				forget = function() end,
-				isFlying = function()
-					return false
+				isFlying = function(mech)
+					return mech.isFlying == true
 				end,
 			},
 			Parts = Parts,
@@ -299,6 +299,33 @@ do
 	pushes(mech, 3, true)
 	assert(detours > 0, "A melee bot got stuck pushing a wall")
 	leave(mech)
+end
+-- It leaves an enemy that flies out of its reach for one on the ground, unless that one is much farther away. A bot with guns
+-- or one that flies too takes the nearest.
+do
+	for _, case in
+		{
+			{ ids = blades, ground = 300, up = false, toGround = true },
+			{ ids = fists, ground = 300, up = false, toGround = true },
+			{ ids = blades, ground = 1000, up = false, toGround = false },
+			{ ids = blades, ground = 300, up = true, toGround = false },
+			{ ids = { "JunkCannon" }, ground = 300, up = false, toGround = false },
+		}
+	do
+		local mech = newMech(case.ids, Vector3.zero)
+		mech.isFlying = case.up
+		local flyer = newMech({ "JunkFrame" }, Vector3.new(0, 120, -160))
+		flyer.isFlying = true
+		local walker = newMech({ "JunkFrame" }, Vector3.new(0, 0, case.ground))
+		driving, way, against = false, true, false
+		Bots.add(mech, { miss = 0, reaction = 0.4, repairsBelow = 0, holds = math.huge }, function()
+			return { mech, flyer, walker }
+		end)
+		clock += THINK
+		think(THINK)
+		assert(mech.facing.Z > 0 == case.toGround, `{case.ids[1]}, {case.ground} studs: it went for the wrong enemy`)
+		leave(mech)
+	end
 end
 -- On its way in it holds the boost key, and its thrusters burn on every screen. An empty meter lasts 5 seconds and needs the
 -- key let go to fill, 1 second and then 2.5 for half of it.

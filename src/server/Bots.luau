@@ -98,6 +98,9 @@ local CALM_AFTER, STILL = 3, 3
 local FLY_LOOK, LOOK_FROM = 300, 300
 -- The longest ray down to the ground, and the longest shape cast that Roblox allows.
 local FAR_DOWN, FARTHEST = 4000, 1024
+-- Blades and fists don't reach up to a mech that flies, so for a melee bot on the ground it counts as this many times as
+-- far away.
+local OVERHEAD = 4
 
 local bots: { [Model]: Bot } = {}
 local random = Random.new()
@@ -314,11 +317,14 @@ local function think(mech: Model, bot: Bot, now: number)
 		-- It isn't stuck, only on its way up.
 		bot.movedFrom, bot.movedAt = position, now
 	end
+	local range, isMelee = rangeOf(mech)
+	local isGrounded = isMelee and not MechDrive.isFlying(mech)
 	local distances: { [Model]: number } = {}
 	for _, other in bot.targets() do
 		-- Players can't see a cloaked mech either.
 		if other ~= mech and other.PrimaryPart and other:GetAttribute("Cloaked") ~= true then
-			distances[other] = (other.PrimaryPart.Position - position).Magnitude
+			local away = (other.PrimaryPart.Position - position).Magnitude
+			distances[other] = if isGrounded and MechDrive.isFlying(other) then away * OVERHEAD else away
 		end
 	end
 	local target = BotBrain.pick(distances, bot.target)
@@ -353,7 +359,7 @@ local function think(mech: Model, bot: Bot, now: number)
 	local distance = (goal - position).Magnitude
 	-- Rock and wrecks can stand between it and its goal, so it goes from one free spot to the next. In a fight it faces its
 	-- target. One in the air flies over all of it.
-	local isFighting = bot.stays or (sees and distance <= rangeOf(mech))
+	local isFighting = bot.stays or (sees and distance <= range)
 	local spot = if isFighting or MechDrive.isFlying(mech)
 		then goal
 		else ArenaWays.toward(mech, position, goal, now) or goal
@@ -361,7 +367,6 @@ local function think(mech: Model, bot: Bot, now: number)
 	local x, z = Aim.toward(spot.X - position.X, spot.Z - position.Z)
 	local toward = if x and z then Vector3.new(x, 0, z) else root.CFrame.LookVector
 	bot.facing = if x then toward else nil
-	local range, isMelee = rangeOf(mech)
 	local ahead, aside = 1, 0
 	if now < bot.backOutUntil then
 		ahead, aside = -0.7, bot.side * 0.7
