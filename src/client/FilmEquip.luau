@@ -26,8 +26,10 @@ export type Held = {
 	size: Vector3,
 	-- Moves its live effects. Call it on every frame with the time in seconds.
 	play: (now: number) -> (),
-	-- Turns its model toward a point in the world, or straight ahead, `back` studs kicked back.
-	aim: (at: Vector3?, back: number) -> (),
+	-- Turns its model toward a point in the world, or straight ahead, `back` studs kicked back. `top` is the side that stays up.
+	aim: (at: Vector3?, back: number, top: Vector3?) -> (),
+	-- Which side of it is up when the copy's root stands at `stand` and it points at `target`.
+	topOf: (stand: CFrame, target: Vector3) -> Vector3,
 	-- Holds it off its mount: the position is in studs along the copy's own right, up and back, and the turn is around the
 	-- part's middle. `CFrame.identity` is mounted.
 	slide: (away: CFrame) -> (),
@@ -211,9 +213,12 @@ function FilmEquip.put(actor: FilmMechs.Actor, id: string, isLight: boolean): He
 		-- A part without a model of its own turns and kicks as a whole.
 		joint.C0 = if pivot then middle else middle * turn
 	end
-	local function aim(target: Vector3?, back: number)
+	local function topOf(stand: CFrame, target: Vector3): Vector3
+		return Barrel.facing(block, block.CFrame * (stand * mount):Inverse() * target).UpVector
+	end
+	local function aim(target: Vector3?, back: number, top: Vector3?)
 		local goal = target or block.CFrame * Vector3.new(0, 0, -100)
-		turn = Barrel.facing(block, goal) * CFrame.new(0, 0, back)
+		turn = Barrel.facing(block, goal, top) * CFrame.new(0, 0, back)
 		if pivot then
 			pivot.C0 = turn
 		else
@@ -275,6 +280,7 @@ function FilmEquip.put(actor: FilmMechs.Actor, id: string, isLight: boolean): He
 		size = shown.size,
 		play = shown.play,
 		aim = aim,
+		topOf = topOf,
 		slide = slide,
 		alone = alone,
 		destroy = destroy,

@@ -173,8 +173,9 @@ function Barrel.roll(id: string, frame: CFrame): number
 end
 
 -- How the model of a gun turns toward `target`, in the space of its block. A mortar only turns on its base, which stays
--- flat, because its shells go up and over anyway.
-function Barrel.facing(block: BasePart, target: Vector3): CFrame
+-- flat, because its shells go up and over anyway. With `top`, that side of the block stays up while the gun turns. Without it, a gun
+-- on its side rolls over at once where it passes its own up.
+function Barrel.facing(block: BasePart, target: Vector3, top: Vector3?): CFrame
 	local part = Parts.list[block.Name]
 	local toward = block.CFrame:PointToObjectSpace(target)
 	if part and part.gun and part.gun.lob then
@@ -195,6 +196,7 @@ function Barrel.facing(block: BasePart, target: Vector3): CFrame
 		local sky = block.CFrame:VectorToObjectSpace(Vector3.yAxis)
 		up = if math.abs(toward.Unit:Dot(sky)) < 0.9999 then sky else block.CFrame:VectorToObjectSpace(Vector3.zAxis)
 	end
+	up = top or up
 	return CFrame.lookAt(Vector3.zero, toward, up)
 end
 

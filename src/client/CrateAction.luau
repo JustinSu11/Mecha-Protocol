@@ -593,9 +593,9 @@ local function build(
 		return stands(0, 0, z, turn)
 	end
 	-- The mech and its new part. Call it once per frame, before the camera. `body` is how it sways over its feet.
-	local function pose(frame: CFrame, body: CFrame, aim: Vector3?, back: number, now: number)
+	local function pose(frame: CFrame, body: CFrame, aim: Vector3?, back: number, now: number, top: Vector3?)
 		actor.place(frame, body)
-		held.aim(aim, back)
+		held.aim(aim, back, top)
 		held.play(now)
 	end
 
@@ -1097,6 +1097,7 @@ local function build(
 		-- It turns its back on what is left of the moon and comes to rest, heavily.
 		local turns = early(share(0, 0.62, since))
 		local frame = face(-6, math.pi + (0.3 + 0.55 * (1 - turns) - 0.05 * swing(since - 0.5, 7, 4)) * outer)
+		local rests = face(-6, math.pi + 0.3 * outer)
 		local settled = since - 0.5
 		once("rests", settled >= 0, function()
 			sound("Step", 1.2)
@@ -1125,7 +1126,9 @@ local function build(
 			-- Sideways to the camera and only a little up, so the light falls on its long side.
 			at(-outer * 230, (60 + 75 * raises + 6 * rolls) * tall, 95),
 			0,
-			now
+			now,
+			-- The barrel turns past the side of the mech here, and the side that is up at the end stays up all the way.
+			held.topOf(rests * actor.above, at(-outer * 230, 135 * tall, 95))
 		)
 		-- The barrel is still hot. It glows, flickers and smokes, and slowly cools.
 		local tip = held.muzzle()
