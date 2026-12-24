@@ -105,7 +105,7 @@ local function record()
 				farthest = math.max(farthest, (camera.CFrame.Position - root.Position).Magnitude)
 			end
 		end
-		if state == "Raised" and os.clock() - since.Raised > 0.2 then
+		if state == "Raised" and since.Launching and os.clock() - since.Raised > 0.2 then
 			break
 		end
 	end

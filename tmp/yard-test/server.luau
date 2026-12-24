@@ -423,18 +423,17 @@ local function match(what, name, least, place)
 	check(first < (if name then 7 else 15), `{what}: the match starts {round(first)} s after FIGHT`)
 	local mech = Docks.piloted(player)
 	check(mech ~= nil and mech:GetAttribute("InMatch") == true, `{what}: the player is in their mech and in the match`)
-	check(player:GetAttribute("Queued") == nil, `{what}: nobody is queued for the match after it`)
 	assert(mech, `{what}: the player has no mech`)
 	local before = mech:GetPivot().Position
-	task.wait(0.8)
+	task.wait(0.6)
 	local moved = (mech:GetPivot().Position - before).Magnitude
 	check(moved < 60, `{what}: the mech moved {round(moved)} studs before the loading screen covers it`)
 	local up, covered = wait(function()
 		return yard:GetAttribute("LiftState") == "Launching"
 	end, 20)
 	check(
-		up and covered + 0.8 > 3.7 and covered + 0.8 < 10,
-		`{what}: the loading screen stays {round(covered + 0.8)} s`
+		up and covered + 0.6 > 3.7 and covered + 0.6 < 10,
+		`{what}: the loading screen stays {round(covered + 0.6)} s`
 	)
 	task.wait(0.5)
 	local shows = state:GetAttribute("TimeLeft")
@@ -446,6 +445,7 @@ local function match(what, name, least, place)
 	check(done, `{what}: up after {round(took)} s`)
 	task.wait(0.3)
 	local count = onLifts(`{what}, when the lift is up`)
+	check(player:GetAttribute("Queued") == nil, `{what}: nobody is queued for the match after it`)
 	check(count >= least, `{what}: {count} mechs in the match, bots included, {least} are needed`)
 	for _, line in ask:InvokeClient(player, "told") do
 		say(`{what}, {line}`)

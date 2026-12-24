@@ -177,7 +177,12 @@ local function world(count: number, needed: number?)
 				return services[name]
 			end,
 		},
-		workspace = object({ StreamingEnabled = true }),
+		workspace = object({
+			StreamingEnabled = true,
+			FindFirstChild = function(_, name)
+				return if name == "Mechs" then "Mechs" else nil
+			end,
+		}),
 		CFrame = CFrame,
 		Vector3 = Vector3,
 		script = { Parent = modules },
@@ -255,12 +260,12 @@ local function world(count: number, needed: number?)
 		list = function()
 			return {}
 		end,
-		-- Bots wait out of sight, 300 studs under one of the places. What the test puts into `bots` goes along.
+		-- Bots wait outside of the world. What the test puts into `bots` goes along.
 		board = function(count)
 			made.botsAsked = count
 			local squads = {}
 			for index, mech in made.bots do
-				mech.frame = CFrame.new(MIDDLE + Vector3.new(0, -300, 2300))
+				mech.frame, mech.Parent = CFrame.new(MIDDLE + Vector3.new(0, -300, 2300)), nil
 				squads[index] = { airlock = places[1], mechs = { mech } }
 			end
 			return squads
@@ -588,6 +593,7 @@ local function ride(w: any, riders: { any }): (number, number)
 		from[mech] = mech.frame
 	end
 	local lowest: { [any]: number } = {}
+	local came = 0
 	repeat
 		local state = w.yard:GetAttribute("LiftState")
 		if state == "Loading" then
@@ -600,6 +606,16 @@ local function ride(w: any, riders: { any }): (number, number)
 				table.insert(shown, left)
 			end
 		end
+		-- The bots come into the world one after the other. Fifteen at once stopped the game for a second in Studio, where everyone
+		-- saw it.
+		local there = 0
+		for _, bot in w.bots do
+			there += if bot.Parent then 1 else 0
+		end
+		assert(there == 0 or covered > 1, "A bot came into the world before the loading screen covered it")
+		assert(there - came <= 1, "Several bots came into the world at once")
+		assert(there == #w.bots or state ~= "Launching", "The screen went away before all bots were there")
+		came = there
 		for _, mech in riders do
 			local isGone = mech.frame ~= from[mech]
 			if covered <= 1 then
@@ -733,6 +749,19 @@ repeat
 until coroutine.status(run) == "dead"
 standsOn(parked, w.lifts[1].platform, "A mech from its dock")
 standsOn(far, w.lifts[2].platform, "A mech from the yard")
+
+-- Someone leaves the game right after the launch starts. Their mech stays gone, and the others still come up.
+w = world(2)
+local gone, stays = w.drive(1, OUT), w.drive(2, Vector3.new(0, 0, -3000))
+w.bots = { newMech(Vector3.new(100, 100, 100), Vector3.zero) }
+w.queue(1)
+w.queue(2)
+w.tick()
+w.launch()
+gone.Parent = nil
+ride(w, { stays })
+assert(gone.Parent == nil, "The mech of a player who left came back")
+assert(w.bots[1].Parent == "Mechs" and w.yard:GetAttribute("LiftState") == "Raised")
 
 -- Every player on a full server at once, side by side.
 w = world(32, 2)
