@@ -1,9 +1,10 @@
 """Packs every mesh of the hangar for its upload (docs/maps/hangar-look.md).
 
 python bay_upload.py <folder with the .glb files of dock.py> <plugin.rbxmx> writes a Studio plugin that carries the meshes of
-bay.py, its lift, and the dock's meshes with their picture coordinates from dock_skin.py. bay_upload.luau is what it runs: in the
-game's place it uploads each mesh once and changes nothing there. The IDs go into models/assets.json, next to those of the
-pictures of bay_textures.py, which Studio's own image upload takes.
+bay.py, its lift, and the dock's meshes with their picture coordinates from dock_skin.py, as far as they have no ID in
+models/assets.json yet. After changing a mesh, take its ID out of there. bay_upload.luau is what the plugin runs: in the game's
+place it uploads each mesh once and changes nothing there. The IDs go into models/assets.json, next to those of the pictures of
+bay_textures.py, which Studio's own image upload takes.
 """
 
 import base64
@@ -68,7 +69,9 @@ def letters(blob):
 
 def main():
     dock, out = sys.argv[1:3]
-    info, blob = pack(meshes(dock))
+    with open(os.path.join(HERE, "../assets.json")) as f:
+        known = json.load(f)
+    info, blob = pack(m for m in meshes(dock) if m[0] not in known)
     with open(os.path.join(HERE, "bay_upload.luau")) as f:
         source = f.read().replace("local PLACE = 0", f"local PLACE = {UPLOAD_PLACE}")
     texts = [f"return [==[{text}]==]" for text in (json.dumps(info, separators=(",", ":")), *letters(blob))]

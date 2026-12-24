@@ -32,15 +32,17 @@ Justin asked on 2026-12-24: "Hangar needs to not look like just one texture and 
 
 11. **Two service arms come to the mech.** They wait 292 studs from the middle of the dock, one on each side, and drive up on their carts until the welding head is 12 studs from the mech. When it leaves, they drive back first. Only the player's own device moves them ([ServiceArms.luau](../../src/client/ServiceArms.luau)).
 12. **A way into a practice arena** looks like the one to the lift: the same frame, lamps and lettering. The two bays beside it leave out what would stand in that way.
+13. **A hall ends in a wall** made of the same fields as the one behind the docks. The rails of the lane run out under a shutter in it.
+14. **Two pieces that meet at an angle get a cover.** A steel plate lies over the seam of two rails or two trenches, a girder hides the one between two roofs, and one more field fills the corner between two door walls.
 
 ## Files
 
 - [bay_textures.py](../../models/map/bay_textures.py) draws the four pictures: the trim sheet (its rows are in `ROWS`), the floor, the painted marks and the displays. All of them are our own.
-- [bay.py](../../models/map/bay.py) models the pieces and says in `layout()` where each one goes. `python bay.py -- <folder>` writes a `.glb` for each piece, and `bay_pieces.luau` with the four versions of a bay: even, odd, and the two beside a practice arena.
+- [bay.py](../../models/map/bay.py) models the pieces and says in `layout()` where each one goes. `python bay.py -- <folder>` writes a `.glb` for each piece, and `bay_pieces.luau` with the four bays of a hall: `First` and `Last` have the wall that ends the hall, and between `Right` and `Left` runs the way into a practice arena.
 - [dock_skin.py](../../models/map/dock_skin.py) lays the dock on the trim sheet: `python dock_skin.py <the .glb files of dock.py> <folder>`.
 - [bay_look.luau](../../models/map/bay_look.luau) puts the pieces of a bay in front of the plain parts of `giant_bay.luau`, in Studio. `giant_ring.luau` calls it for each bay.
-- [bay_upload.py](../../models/map/bay_upload.py) packs all meshes, those of the dock too, into a Studio plugin that uploads each one once.
+- [bay_upload.py](../../models/map/bay_upload.py) packs all meshes without an ID in `models/assets.json`, those of the dock too, into a Studio plugin that uploads each one once.
 
 ## Numbers
 
-A bay has 56 pieces and about 240,000 triangles, and its largest mesh has under 18,000. Beside a practice arena it is about 175,000 to 200,000. The dock with its lift adds about 92,000, less than half of what it had with walkways. All 32 bays share 61 different meshes. The frame rate with 32 bays is **not measured yet**.
+A bay has 57 pieces and about 280,000 triangles, and its largest mesh has under 18,000. Beside a practice arena it is about 185,000 to 205,000. The dock with its lift adds about 92,000, less than half of what it had with walkways. All 32 bays share 65 different meshes. In a closed ring of 32 bays, a view down the hall drew 1.92 million triangles in 315 draw calls (Studio, 2026-12-24). With halls of four it is less. The frame rate is **not measured yet**.

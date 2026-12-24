@@ -8,8 +8,8 @@ local HttpService = game:GetService("HttpService")
 local StudioService = game:GetService("StudioService")
 
 local PLACE = 0
--- Another key uploads everything again.
-local KEPT = "MechaBay1"
+-- One key for each round: under an old key, a mesh that changed keeps its old ID.
+local KEPT = "MechaBay2"
 
 if game.PlaceId ~= PLACE or game:GetService("RunService"):IsRunning() then
 	return

@@ -1,7 +1,7 @@
 --!nocheck
 -- The modeled pieces on all 32 bays, as models/map/bay_look.luau places them by docs/maps/hangar-look.md: every bay shows its own
 -- number, the four leaves of its door come down with the plain ones, one arm on each side waits for the mech unless a way into a
--- practice arena runs there, and none of it is solid.
+-- practice arena runs there, the ends of each hall are closed, and none of it is solid.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
@@ -9,10 +9,7 @@ local GiantBayKit = require("../.lune/giantBayKit")
 local list = require("../models/map/bay_pieces")
 local CFrame, Vector3, Instance = roblox.CFrame, roblox.Vector3, roblox.Instance
 
--- The bays with a way into a practice arena on their right. The next bay has it on its left.
-local PRACTICE = { 3, 8, 11, 15, 20, 25, 28, 31 }
--- From the middle of the match arena to the middle of a dock.
-local DOCK = 4170
+local Plan = GiantBayKit.plan
 
 local ids = {}
 for name in list.pieces do
@@ -45,20 +42,17 @@ local yard = GiantBayKit.whole(function(place)
 	end
 end)
 local ring = yard.HangarRing
-local sides = {}
-for _, slot in PRACTICE do
-	sides[slot], sides[slot % 32 + 1] = "Right", "Left"
-end
 local dress = make(list, ids)
 for slot = 1, 32 do
-	dress(yard, slot, sides[slot])
+	dress(yard, slot, Plan.practiceOf(slot), Plan.endOf(slot))
 end
 
 for slot = 1, 32 do
 	local two = string.format("%02d", slot)
 	local look = ring[`Look{two}`]
 	local dock = ring.Docks[`Dock{two}`].MechSpot.CFrame
-	local digits, arms = {}, {}
+	local way, ending = Plan.practiceOf(slot), Plan.endOf(slot)
+	local digits, arms, walls = {}, {}, {}
 	for _, part in look:GetChildren() do
 		assert(not part.CanCollide and not part.CanQuery, `{part.Name} in bay {two} is solid`)
 		local digit = string.match(part.Name, "^Mark(%d)$")
@@ -66,6 +60,10 @@ for slot = 1, 32 do
 		-- Those on the wall, from left to right for someone in the lane, who looks away from the arena: x runs to the left.
 		if digit and at.Y > 200 then
 			table.insert(digits, { digit = digit, x = -at.X })
+		end
+		if string.match(part.Name, "^BayWalls") and part.Name ~= "BayWallsWay" then
+			walls[string.match(part.Name, "^BayWalls(%u%l+)%d*$") or ""] = true
+			assert(math.abs(at.X) < 80, `the walls of bay {two} are somewhere else`)
 		end
 		if part:HasTag("ServiceArm") then
 			local side = part:GetAttribute("Side")
@@ -84,9 +82,10 @@ for slot = 1, 32 do
 	for _, item in digits do
 		shown ..= item.digit
 	end
-	assert(shown == if sides[slot] then two else two .. two, `bay {two} shows {shown}`)
+	assert(shown == if way then two else two .. two, `bay {two} shows {shown}`)
+	assert(walls[way or if ending == "Left" then "First" else "Last"], `bay {two} has the walls of another bay`)
 	for _, side in { "Left", "Right" } do
-		assert((arms[side] == true) == (sides[slot] ~= side), `bay {two} has the wrong arms`)
+		assert((arms[side] == true) == (way ~= side), `bay {two} has the wrong arms`)
 	end
 
 	local leaves = 0
@@ -101,9 +100,12 @@ for slot = 1, 32 do
 end
 
 -- The doorway of a practice arena stands between its two bays, a little towards the second one.
-for _, slot in PRACTICE do
+for _, slot in Plan.PRACTICE do
 	local way = ring[string.format("Look%02d", slot)].BayWallsWay
-	local at = (CFrame.Angles(0, math.rad((slot - 0.5) * 11.25), 0)):PointToObjectSpace(way.CFrame.Position)
-	assert(math.abs(at.X - 20) < 1 and at.Z > DOCK, `the doorway after bay {slot} stands {at.X} studs beside its line`)
+	local at = (CFrame.Angles(0, math.rad(Plan.turn(slot, 0.5)), 0)):PointToObjectSpace(way.CFrame.Position)
+	assert(
+		math.abs(at.X - 20) < 1 and at.Z > Plan.DOCK,
+		`the doorway after bay {slot} stands {at.X} studs beside its line`
+	)
 end
-print("ok: all 32 bays show their number, their door, their arms and their doorways")
+print("ok: all 32 bays show their number, their door, their arms, their walls and their doorways")
