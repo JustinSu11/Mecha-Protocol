@@ -43,6 +43,10 @@ local Abilities = luau.load(fs.readFile("src/server/Abilities.luau"), {
 					enemiesOf = function()
 						return enemies
 					end,
+					-- tests/yard.luau tries who may hurt whom.
+					mayHurt = function()
+						return true
+					end,
 				},
 				MoveGuard = { pause = function() end, watch = function() end },
 				Practice = {

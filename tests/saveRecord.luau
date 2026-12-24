@@ -256,6 +256,21 @@ broken("a build that isn't one", function(data)
 	data.builds = { { { id = 5 } } }
 end)
 
+-- Justin chose mechs of up to 33 cubes on 2026-12-24, and the game allows 12 until the map fits them. A version with the smaller
+-- limit still opens a save with such a mech and keeps every part, or going back to it would lock its player out.
+local huge: BuildRules.Build = { { id = "JunkCube", cell = { x = 0, y = 0, z = 0 }, face = 1, grid = BuildRules.GRID } }
+for step = 1, 32 do
+	for face, way in { [1] = { 0, 1, 0 }, [3] = { -1, 0, 0 }, [6] = { 0, 0, 1 } } do
+		local cell = { x = way[1] * step, y = way[2] * step, z = way[3] * step }
+		table.insert(huge, { id = "JunkCube", cell = cell, face = face })
+	end
+end
+local _, large = SaveRecord.open(nil, "A", 1000)
+assert(large).save.builds[1] = huge
+local canOpen, opened = SaveRecord.open(stored(large), "A", 1000)
+assert(canOpen == "ok", "A mech of 33 cubes makes the whole save unreadable")
+assert(opened and #opened.save.builds[1] == #huge, "A mech of 33 cubes loses parts")
+
 -- BuildRules.read keeps only the known fields and refuses everything else.
 local read = BuildRules.read({ { id = "JunkCpu", extra = true }, { id = "JunkLeg", parent = 1, snap = 2 } })
 assert(read and #read == 2 and read[2].parent == 1 and (read[1] :: { [string]: unknown }).extra == nil)

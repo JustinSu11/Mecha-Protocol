@@ -10,7 +10,7 @@ local PracticeRoute = luau.load(fs.readFile("src/server/PracticeRoute.luau"), {
 	environment = { Vector3 = Vector3, CFrame = CFrame },
 })()
 
--- The hangar for mechs of 33 cubes, as tests/giantPractice.luau checks it: eight halls of four docks around the match arena.
+-- A hangar for mechs of 33 cubes, as it was planned before the yard: eight halls of four docks around the match arena.
 -- The practice arena lies behind the middle of the hall, 10,078 studs from the middle of the map.
 local HALLS, DOCKS, STEP_BESIDE = 8, 4, 5.25
 local LANE, DOCK = 8555, 8970

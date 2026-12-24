@@ -1,20 +1,23 @@
 --!nocheck
--- Builds the shell of a bay of docs/maps/giant-bay.md: its floor, walls, roof, airlock and lift shaft, at their final size.
--- dock.luau then puts the dock into it.
+-- Builds the shell of a bay of docs/maps/giant-bay.md at its final size: its floor, walls and roof, and the open gate to
+-- the yard. dock.luau then puts the dock into it, and giant_yard.luau builds the yard.
 --
 -- Run it in Studio: `require(giant_bay)(workspace.SoloYard, slot, options)`, with the number of the bay from 1 to 32. The old
 -- bay goes to ServerStorage.HangarLeftovers. `options.shell` builds only the shell, for the bays beside a bay that gets
--- tried out, and `options.ends` closes the hall on that side of the bay: "Left", "Right" or both.
+-- tried out, and `options.ends` closes the hall on that side of the bay, for a bay without neighbors: "Left", "Right" or both.
 --
 -- Every part is plain. The modeled pieces of the hangar go in front of it, and it stays as what mechs and pilots bump into.
 -- For the scripts that place those pieces, each part carries these attributes:
 -- - BayPiece: its kind, which is also its name
 -- - Slot: the number of its bay
--- - Side: "Front" (towards the arena), "Back", "Left", "Right", "Top" or "Floor". Left and right are those of a mech in its
---   dock, which looks at the airlock: right is +x.
--- - Room: "Bay", "Airlock", or "Arena" for the wall between two airlocks
--- What hangs over a mech also gets the tag "Overhead", and so do the leaves of the door. src/client/Overhead.luau takes that away
--- for the pilot of a mech so tall that its camera doesn't fit under the roof.
+-- - Side: "Front" (towards the yard), "Back", "Left", "Right", "Top" or "Floor". Left and right are those of a mech in its
+--   dock, which looks at its gate: right is +x.
+-- - Room: "Bay", "Airlock" for the gate, or "Arena" for the wall that the yard sees between two gates
+-- What hangs over a mech also gets the tag "Overhead", and so does the wall over the gate.
+-- src/client/Overhead.luau takes that away for the pilot of a mech so tall that its camera doesn't fit under the roof.
+--
+-- The model `AirlockNN` keeps only `Platform`, now an unseen mark on the yard's floor straight ahead of the dock. Bots wait there,
+-- and new players get led there. It has no `HangarDoor`, and that is how the code tells a waiting place from an airlock.
 -- Running it again replaces only what it made.
 
 local ServerStorage = game:GetService("ServerStorage")
@@ -22,23 +25,16 @@ local ServerStorage = game:GetService("ServerStorage")
 local V = Vector3.new
 
 local Plan = require(script.Parent.giant_plan)
--- Half the angle between two bays of a hall.
+-- Half the angle between two bays.
 local HALF_TURN = math.rad(Plan.STEP / 2)
 local ARENA, DOOR, DOCK, WALL = Plan.ARENA, Plan.DOOR, Plan.DOCK, Plan.WALL
--- The way of a mech from the dock to the lift: how wide and how high.
+-- The gate from the hall to the yard: how wide and how high.
 local WIDE, HIGH = 360, 350
 -- The plate of the roof, and the lowest edge of the beams under it.
 local ROOF, BEAMS = 440, 394
 local THICK = 16
--- The platform that sinks into the ground with the mechs on it, and how far.
-local PLATFORM, SHAFT = 360, 352
--- The door hangs over its doorway in this many leaves, one behind the other, because there is no room for it in one piece.
-local LEAVES = 4
--- How far each leaf overlaps the next one, so no light shines through. DockPlan.OVERLAP is the same.
-local OVERLAP = 1
--- The way into a practice arena runs this far beside the line between two bays, towards the next bay, because the lift of the
--- first one stands closer to it. giant_practice.luau has the same number.
-local ASIDE = 20
+-- How wide the mark of a waiting place is, and how far mechs sink into the ground at the start, so the tallest is gone.
+local MARK, SINK = 136, 352
 
 -- The modeled walls stand this far in front of the plain ones, with a plinth this high.
 local PLINTH, PLINTH_HIGH = 30, 56
@@ -55,8 +51,7 @@ return function(yard, slot, options)
 	local ring = yard.HangarRing
 	local two = string.format("%02d", slot)
 	local dock, lock = ring.Docks[`Dock{two}`], ring.Airlocks[`Airlock{two}`]
-	-- The bay's own axes: x along the hall, y up, z away from the arena, and 0 at the middle of the arena.
-	local bay = CFrame.new(yard:GetPivot().Position) * CFrame.Angles(0, math.rad(Plan.turn(slot)), 0)
+	local bay = Plan.axes(yard, slot)
 
 	local leftovers = ServerStorage:FindFirstChild("HangarLeftovers") or Instance.new("Folder")
 	leftovers.Name = "HangarLeftovers"
@@ -78,7 +73,7 @@ return function(yard, slot, options)
 	shell.Name = `Shell{two}`
 	shell:SetAttribute("Slot", slot)
 	-- Every device keeps the plain hall. The ring is wider than what devices load around a player (3,328 studs), so without this
-	-- the arena has no wall on its far side. The modeled pieces in front of it still load only nearby.
+	-- the yard has no wall on its far side. The modeled pieces in front of it still load only nearby.
 	shell.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 
 	local function mark(part, name, side, room)
@@ -106,7 +101,7 @@ return function(yard, slot, options)
 		part.Parent = shell
 		return part
 	end
-	-- A plate between two distances from the arena, as wide as the bay is there: a block and a wedge on each side.
+	-- A plate between two distances from the middle, as wide as the bay is there: a block and a wedge on each side.
 	local function plate(name, side, room, z0, z1, y0, y1, color)
 		local x0, x1 = half(z0), half(z1)
 		block(name, side, room, -x0, y0, z0, x0, y1, z1, color)
@@ -127,32 +122,22 @@ return function(yard, slot, options)
 		end
 	end
 
-	-- The hall.
-	-- The floor starts where the platform of the airlock ends, in the middle of the doorway.
-	plate("Floor", "Floor", "Bay", ARENA + 4 + PLATFORM, WALL + THICK, -4, 0, STEEL)
+	-- The hall. Its floor goes through the gate and meets the one of the yard.
+	plate("Floor", "Floor", "Bay", ARENA, WALL + THICK, -4, 0, STEEL)
 	plate("Roof", "Top", "Bay", DOOR - THICK, WALL + THICK, ROOF, ROOF + 12, DARK)
 	local x = half(WALL)
-	-- Beside a way into a practice arena, the wall ends where giant_practice.luau puts the doorway.
-	local function open(side)
-		return options.practice == side
-	end
-	local function beside(aside)
-		return x - (WIDE / 2 + 4 + aside) / math.cos(HALF_TURN)
-	end
 	-- Keeps pilots on foot out of the plinth of a modeled wall. Mechs go through it (src/server/Docks.luau).
 	local function plinth(side, x0, z0, x1, z1, frame)
 		block("WallFoot", side, "Bay", x0, 0, z0, x1, PLINTH_HIGH, z1, STEEL, frame)
 	end
-	local left, right = if open("Left") then -beside(ASIDE) else -x, if open("Right") then beside(-ASIDE) else x
-	block("Wall", "Back", "Bay", left, 0, WALL, right, ROOF, WALL + THICK, CONCRETE)
-	plinth("Back", left, WALL - PLINTH, right, WALL)
+	block("Wall", "Back", "Bay", -x, 0, WALL, x, ROOF, WALL + THICK, CONCRETE)
+	plinth("Back", -x, WALL - PLINTH, x, WALL)
 	x = half(DOOR)
 	plinth("Front", -x, DOOR, -WIDE / 2, DOOR + PLINTH)
 	plinth("Front", WIDE / 2, DOOR, x, DOOR + PLINTH)
 	block("Wall", "Front", "Bay", -x, 0, DOOR - THICK, -WIDE / 2, ROOF, DOOR, CONCRETE)
 	block("Wall", "Front", "Bay", WIDE / 2, 0, DOOR - THICK, x, ROOF, DOOR, CONCRETE)
-	-- It starts right in front of the top leaf of the door.
-	block("Lintel", "Front", "Bay", -WIDE / 2, HIGH, DOOR - 1.9, WIDE / 2, ROOF, DOOR + 4, CONCRETE)
+	block("Lintel", "Front", "Bay", -WIDE / 2, HIGH, DOOR - THICK, WIDE / 2, ROOF, DOOR + 4, CONCRETE)
 	for z = DOOR + 60, WALL - 40, 120 do
 		block("RoofBeam", "Top", "Bay", -half(z), BEAMS, z - 7, half(z), ROOF, z + 7, DARK)
 	end
@@ -176,12 +161,10 @@ return function(yard, slot, options)
 			)
 		end
 	end
-	if not open("Right") then
-		piers(1, "Right")
-	end
+	piers(1, "Right")
 	for side, s in { Left = -1, Right = 1 } do
 		if options.ends and table.find(options.ends, side) then
-			if s == -1 and not open(side) then
+			if s == -1 then
 				piers(s, side)
 			end
 			local frame = bay * CFrame.Angles(0, s * HALF_TURN, 0)
@@ -209,75 +192,44 @@ return function(yard, slot, options)
 		end
 	end
 
-	-- The airlock: a room as wide as its platform, open towards the arena behind its force field.
+	-- The gate: a way through the building between the hall and the yard, open at both ends.
 	for side, s in { Left = -1, Right = 1 } do
 		local inner, outer = s * WIDE / 2, s * (WIDE / 2 + THICK)
 		local x0, x1 = math.min(inner, outer), math.max(inner, outer)
 		block("Wall", side, "Airlock", x0, 0, ARENA, x1, ROOF, DOOR - THICK, CONCRETE)
-		-- The wall that the arena sees between two airlocks.
+		-- The wall that the yard sees between two gates.
 		local far = s * half(ARENA)
 		x0, x1 = math.min(outer, far), math.max(outer, far)
 		block("Wall", side, "Arena", x0, 0, ARENA, x1, ROOF, ARENA + THICK, CONCRETE)
-		x0, x1 = math.min(inner, outer), math.max(inner, outer)
-		block("ShaftWall", side, "Airlock", x0, -SHAFT - 20, ARENA, x1, 0, DOOR, DARK)
 	end
-	local low = -SHAFT - 20
-	-- Over the opening towards the arena.
-	block("Wall", "Front", "Arena", -WIDE / 2, HIGH, ARENA, WIDE / 2, ROOF, ARENA + THICK, CONCRETE)
+	-- Over the opening towards the yard. A tall mech's camera has to follow it out through here.
+	local over = block("Wall", "Front", "Arena", -WIDE / 2, HIGH, ARENA, WIDE / 2, ROOF, ARENA + THICK, CONCRETE)
+	over:AddTag("Overhead")
 	block("Roof", "Top", "Airlock", -WIDE / 2, HIGH + 44, ARENA, WIDE / 2, HIGH + 56, DOOR - THICK, DARK)
-	-- Closes what lies between the airlocks from above. The fence and the power works stand on it (giant_outside.luau).
+	-- Closes what lies between the gates from above. The fence and the power works stand on it (giant_outside.luau).
 	plate("Cap", "Top", "Arena", ARENA, DOOR - THICK, ROOF, ROOF + 12, DARK)
-	block("ShaftWall", "Front", "Airlock", -WIDE / 2, low, ARENA - THICK, WIDE / 2, 0, ARENA, DARK)
-	block("ShaftWall", "Back", "Airlock", -WIDE / 2, low, DOOR - 9, WIDE / 2, -4, DOOR, DARK)
-	block("ShaftFloor", "Floor", "Airlock", -WIDE / 2, low - 4, ARENA, WIDE / 2, low, DOOR, DARK)
 	shell.Parent = ring
 
-	-- What the code looks for keeps its name, and everything else of the old airlock goes.
-	local middle = ARENA + 4 + PLATFORM / 2
-	local kept = { Platform = true, HangarDoor = true, Forcefield = true, ReadyCenter = true, Exit = true }
-	if not lock:GetAttribute("Giant") then
-		local old = Instance.new("Folder")
-		old.Name = `Old {lock.Name}`
-		old.Parent = leftovers
-		for _, item in lock:GetChildren() do
-			if not kept[item.Name] then
-				item.Parent = old
-			end
-		end
-		lock:SetAttribute("Giant", true)
-	end
-	-- Where the game last saw them (src/server/ArenaLaunch.luau).
-	lock.Platform:SetAttribute("Home", nil)
-	lock.HangarDoor:SetAttribute("Home", nil)
-	-- What rode on the old platform.
-	lock.Platform:ClearAllChildren()
-	lock.Platform.Size = V(PLATFORM, 6, PLATFORM)
-	lock.Platform.CFrame = bay * CFrame.new(0, -3, middle)
-	lock.ReadyCenter.CFrame = bay * CFrame.new(0, 60, middle)
-	lock.Forcefield.Size = V(WIDE, HIGH, 1)
-	lock.Forcefield.CFrame = bay * CFrame.new(0, HIGH / 2, ARENA)
-	-- The leaves hang one behind the other. The first one ends highest, and HangarDoor is the last, which reaches the floor. The
-	-- first one is closest to the hangar, right behind the lintel, or a dark slot shows over the closed door.
-	local leaf = HIGH / LEAVES
+	-- Nobody gets ready in an airlock here, so only its platform stays, as the mark of a waiting place in the yard.
 	for _, item in lock:GetChildren() do
-		if item.Name == "DoorLeaf" then
-			item:Destroy()
+		if item.Name ~= "Platform" then
+			local old = leftovers:FindFirstChild(`Old {lock.Name}`) or Instance.new("Folder")
+			old.Name = `Old {lock.Name}`
+			old.Parent = leftovers
+			item.Parent = old
 		end
 	end
-	local door = lock.HangarDoor
-	door:ClearAllChildren()
-	door.Size = V(WIDE, leaf + OVERLAP, 3)
-	door.Color, door.Material = STEEL, Enum.Material.Metal
-	door:AddTag("Overhead")
-	for index = 1, LEAVES do
-		local part = if index == LEAVES then door else door:Clone()
-		part.Name = if index == LEAVES then "HangarDoor" else "DoorLeaf"
-		part.CFrame = bay * CFrame.new(0, HIGH + (leaf + OVERLAP) / 2, DOOR - THICK + 3.5 * (LEAVES + 1 - index) - 1.5)
-		part:SetAttribute("Leaf", index)
-		part.Parent = lock
-	end
-	if (yard:GetAttribute("LiftDepth") or 0) < SHAFT then
-		yard:SetAttribute("LiftDepth", SHAFT)
+	local wait = lock.Platform
+	-- Where the game last saw it (src/server/ArenaLaunch.luau), and what rode on it.
+	wait:SetAttribute("Home", nil)
+	wait:ClearAllChildren()
+	wait.Anchored, wait.Transparency, wait.CastShadow = true, 1, false
+	wait.CanCollide, wait.CanTouch, wait.CanQuery = false, false, false
+	wait.Size = V(MARK, 6, MARK)
+	-- It looks at the middle of the yard.
+	wait.CFrame = bay * CFrame.new(0, -3, Plan.WAIT)
+	if (yard:GetAttribute("LiftDepth") or 0) < SINK then
+		yard:SetAttribute("LiftDepth", SINK)
 	end
 
 	if options.shell then

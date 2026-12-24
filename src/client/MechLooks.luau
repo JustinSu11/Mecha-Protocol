@@ -583,6 +583,20 @@ local function climb(mech: Model, now: Shown, passed: number)
 	glowAt(now.glows, height)
 end
 
+-- A cloak hides parts and pictures, not beams or particles, so whatever shines on a cloaked mech goes out here.
+local function hush(now: Shown)
+	light(now.lines)
+	shine(now.bands)
+	glowAt(now.glows)
+	for _, glow in now.glows do
+		glow.light:Clear()
+	end
+	if now.flies then
+		now.flies:Destroy()
+		now.flies = nil
+	end
+end
+
 -- The lines of a drawing on a mech that is whole, counted from the middle of the mech, and where that is.
 function MechLooks.drawing(mech: Model): ({ Item }, CFrame)
 	local whole = wholes[mech]
@@ -727,7 +741,10 @@ function MechLooks.start()
 			if now.isOld and root and templates then
 				dressUp(mech, root, now, templates)
 			end
-			if now.strength == "Full" and next(now.lines) and not GuiService.ReducedMotionEnabled then
+			-- A cloak can't wait for the next look either.
+			if mech:GetAttribute("Cloaked") == true then
+				hush(now)
+			elseif now.strength == "Full" and next(now.lines) and not GuiService.ReducedMotionEnabled then
 				climb(mech, now, passed)
 			end
 		end

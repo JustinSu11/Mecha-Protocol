@@ -149,4 +149,8 @@ assert(#Inventory.stock({}) == 0)
 assert(Inventory.count(StarterKit.build, "JunkCannon") == 1, "The starter mech's cannon isn't counted once")
 assert(Inventory.count(StarterKit.build, "JunkMachineGun") == 0, "A part that isn't on the mech is counted")
 
+-- Opening the builder again keeps them. Free blocks count although nobody owns a copy, and a part that is gone leaves.
+local kept: { string } = { "JunkCube", "JunkRod", "JunkCannon", "JunkLeg" }
+kept = Inventory.stillHad(kept, { JunkCannon = 1, JunkLeg = 0 })
+assert(table.concat(kept, " ") == "JunkCube JunkRod JunkCannon", `the quick slots kept {table.concat(kept, " ")}`)
 print("ok: parts left, tabs, sorting, searching, quick slots and the inventory window's list")

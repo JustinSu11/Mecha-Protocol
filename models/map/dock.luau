@@ -3,8 +3,7 @@
 --
 -- Run it in Studio after the upload: `require(dock)(dockModel, meshes, ids, plan, options)`. `meshes` is dock_meshes.luau,
 -- `ids` has the asset ID of each mesh as in models/assets.json, such as ["DockSpine.Primary"], and `plan` is
--- ReplicatedStorage.Shared.DockPlan. `options.side` is -1 for a dock whose pilot station is on its other side, and
--- `options.practice` is "Left" or "Right" where the way into a practice arena needs the room of the shelves on that side.
+-- ReplicatedStorage.Shared.DockPlan. `options.side` is -1 for a dock whose pilot station is on its other side.
 --
 -- The parts the code looks for keep their names: Rig, MechSpot, BuilderControls.BuildHere, PilotSpawn, 20 Tick.Clamp,
 -- PilotRig.Umbilical and PilotRig.Emitter. Everything it takes away goes to ServerStorage.HangarLeftovers. Running it
@@ -169,10 +168,8 @@ return function(dock, meshes, ids, plan, options)
 		behind(part)
 	end
 	piece("DockFloor", frame)
-	-- On the other side of the way out than the lift, clear of the floor number. They'd stand in the way into a practice arena.
-	if options.practice ~= "Left" then
-		piece("DockProps", frame, CFrame.new(-212, 0, -186))
-	end
+	-- On the other side of the way out than the lift, clear of the floor number.
+	piece("DockProps", frame, CFrame.new(-212, 0, -186))
 	local solids = group("Solids")
 	for _, s in { -1, 1 } do
 		behind(solid(solids, V(s * 40, 192, 198), V(20, 384, 22), "Column"))
@@ -327,10 +324,7 @@ return function(dock, meshes, ids, plan, options)
 		end
 	end
 
-	for beside, s in { Left = -1, Right = 1 } do
-		if beside == options.practice then
-			continue
-		end
+	for _, s in { -1, 1 } do
 		local rack = group("Rack")
 		local by = CFrame.new(s * 325, 0, 250)
 		piece("DockRack", rack, by)

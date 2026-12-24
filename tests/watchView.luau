@@ -78,10 +78,14 @@ world = {
 		}
 	end,
 } :: any
+local screen = { X = 1920, Y = 1022 }
+local gui, back = anything(), anything()
+local touch = { TouchControlsEnabled = true }
 local steps: { [string]: (number) -> () } = {}
 local clock = 0
 local services: { [string]: any } = {
 	ContextActionService = anything(),
+	GuiService = touch,
 	Players = {
 		LocalPlayer = player,
 		GetPlayers = function()
@@ -127,6 +131,23 @@ local modules: { [string]: any } = {
 			return false
 		end,
 	},
+	TvScale = {
+		fit = function(item)
+			gui = item
+		end,
+		size = function()
+			return screen
+		end,
+	},
+	ShopUi = setmetatable({
+		button = function(_, text)
+			local made = anything()
+			if text == "BACK TO HANGAR" then
+				back = made
+			end
+			return made
+		end,
+	}, { __index = anything }),
 	StartView = {
 		back = function()
 			assert(camera.CameraSubject == humanoid, "It clears the view before the camera is back at the pilot")
@@ -177,9 +198,9 @@ local function run(file: string): any
 			},
 			CFrame = CFrame,
 			Vector3 = Vector3,
-			Vector2 = anything(),
-			UDim = anything(),
-			UDim2 = anything(),
+			Vector2 = roblox.Vector2,
+			UDim = roblox.UDim,
+			UDim2 = roblox.UDim2,
 			os = {
 				clock = function()
 					return clock
@@ -274,5 +295,35 @@ assert(away(B) < 320, "It doesn't watch the second time")
 watching = ""
 draw()
 assert(away(PILOT) < 20, `Without a fight, the view is {away(PILOT)} studs from the pilot`)
+
+-- Getting up again before the first mech has loaded, or while nobody fights. The server brings them home all the same.
+for _, name in { "Someone far away", "" } do
+	watching = nil
+	draw()
+	local before = cleared
+	watching = name
+	draw()
+	watching = nil
+	draw()
+	assert(cleared == before + 1, `Getting up from "{name}", nothing keeps the rig out of the view`)
+end
+
+-- On an upright phone, the thumbstick and the jump button lay over the buttons that switch mechs, and the way back over
+-- the time of the match. The time is in the top 90 pixels, 190 wide in the middle. The row is the bottom 62.
+watching = "B"
+for _, size in { { X = 389, Y = 704 }, { X = 360, Y = 582 }, { X = 560, Y = 800 }, { X = 844, Y = 332 } } do
+	screen = size
+	draw()
+	assert(not touch.TouchControlsEnabled, "The thumbstick and the jump button lie over the buttons")
+	local at, anchor, wide = back.Position, back.AnchorPoint, back.Size.X.Offset
+	local left = at.X.Scale * size.X + at.X.Offset - anchor.X * wide
+	local top = at.Y.Scale * size.Y + at.Y.Offset - anchor.Y * back.Size.Y.Offset
+	assert(left >= 0 and left + wide <= size.X, `The way back goes from {left} to {left + wide} on {size.X}`)
+	assert(top > 90 or left > size.X / 2 + 95, `The way back covers the time on a screen of {size.X} by {size.Y}`)
+	assert(top + back.Size.Y.Offset <= size.Y - 62 or left > size.X / 2 + 174, "The way back covers the row")
+end
+watching = nil
+draw()
+assert(touch.TouchControlsEnabled and not gui.Enabled, "Back in the hangar, nobody can walk")
 
 print("watchView: ok")

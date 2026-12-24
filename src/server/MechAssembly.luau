@@ -20,7 +20,7 @@ local MechAssembly = {}
 PhysicsService:RegisterCollisionGroup("Mechs")
 PhysicsService:RegisterCollisionGroup("Wrecks")
 PhysicsService:CollisionGroupSetCollidable("Mechs", "Wrecks", false)
--- The pieces of a dock carry pilots, but never hold a mech.
+-- The pieces of a dock carry pilots, but never hold a mech. Neither does a pilot who is plugged into a rig.
 MechAssembly.DOCKS = "Docks"
 PhysicsService:RegisterCollisionGroup(MechAssembly.DOCKS)
 PhysicsService:CollisionGroupSetCollidable("Mechs", MechAssembly.DOCKS, false)
@@ -166,7 +166,7 @@ function MechAssembly.attach(mech: Model, build: BuildRules.Build, index: number
 	assert(root, "The mech has no root")
 	local placed = build[index]
 	local frame = root.CFrame * PartBlock.frame(spot)
-	local block = PartBlock.create(placed.id, index, frame, placed.paint, placed.finish)
+	local block = PartBlock.create(placed.id, index, frame, placed.paint, placed.finish, root.CFrame)
 	-- Legs, wheels and tracks stand on the ground. Walk moves the top of a leg along with the body.
 	if BodyParts.has(placed.id) then
 		ride(root, block)

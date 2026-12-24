@@ -1,38 +1,31 @@
 --!nocheck
--- Moves what stood on, in and behind the old hangar ring out of the way of the larger one of giant_ring.luau: the fence, the
--- power works and the watch towers on its roof, the foundry behind it, the elevator, the spectators' gallery and the first
--- spawn. Then it clears the ground where the new halls and practice arenas stand.
+-- Moves what stood on, in and behind the old hangar ring to the new hangar of giant_ring.luau, which has its middle somewhere
+-- else: the fence, the power works and the watch towers on its roof, the foundry behind it, the elevator, the spectators' gallery
+-- and the first spawn. Then it clears the ground where the hangar stands.
 --
 -- Run it in Studio once, after giant_ring.luau: `require(giant_outside)(workspace.SoloYard)`. A second run only clears the ground.
--- The numbers of the old ring are from the place as saved on 2026-12-24: 32 bays, one every 11.25 degrees.
+-- The numbers of the old ring are from the place as saved on 2026-12-24: 32 bays, one every 11.25 degrees, around the pivot of
+-- SoloYard.
 
 local Workspace = game:GetService("Workspace")
 
 local V = Vector3.new
 
 local Plan = require(script.Parent.giant_plan)
-local BAYS, PRACTICE = Plan.BAYS, Plan.PRACTICE
--- The new ring, from the middle of the arena: its arena side, the outer face of its wall, and the far wall of a practice arena.
-local ARENA, WALL, FAR = Plan.ARENA, Plan.WALL + 16, Plan.WALL + 1456
--- How wide a practice arena is, with its walls.
-local ACROSS = 1532
--- How much further out everything is than in the old ring.
-local OUT = ARENA - 3202
 -- The top of the roof, before and now.
 local OLD_ROOF, ROOF = 236, 452
 -- The rows of the fence stood this far out. The back row now stands over the hangar doors.
 local OLD_FRONT, OLD_BACK, BACK = 3214, 3716, Plan.DOOR - 30
--- The foundry grows, so its chimneys still show over the taller and farther hangar from inside the arena. A building was at
--- most 486 studs wide. Roblox can't make a part longer than 2,048.
-local GROW = 3.5
-local BROAD = 486 * GROW
--- Room between a building and the wall in front of it. The corners of a practice arena reach a little further out than its middle.
+-- The foundry grows, so its chimneys still show over the taller hangar from inside the yard. A building was at most 486 studs
+-- wide, and two that stood behind neighboring bays now get 902 at their front, so 1.85 is the most.
+local GROW = 1.75
+-- Room between a building and the wall in front of it.
 local GAP = 100
 
 return function(yard)
 	local ring = yard.HangarRing
-	local middle = CFrame.new(yard:GetPivot().Position)
-	local said = {}
+	-- The middles of the old ring and of the new one.
+	local old, middle = CFrame.new(yard:GetPivot().Position), Plan.middle(yard)
 	local function parts(item)
 		local found = if item:IsA("BasePart") then { item } else {}
 		for _, part in item:GetDescendants() do
@@ -42,13 +35,9 @@ return function(yard)
 		end
 		return found
 	end
-	-- The axes of a bay, or between it and the next one: x along the hall, z away from the arena. The first bay is 1.
-	local function axes(slot, beside)
-		return middle * CFrame.Angles(0, math.rad(Plan.turn(slot, beside)), 0)
-	end
-	-- Moves a piece from one place to another, in the axes of the whole yard.
+	-- Moves a piece from one place, in the axes of the old ring, to another in the world.
 	local function shift(item, from, to)
-		local by = to * (middle * from):Inverse()
+		local by = to * (old * from):Inverse()
 		for _, part in parts(item) do
 			part.CFrame = by * part.CFrame
 		end
@@ -57,22 +46,18 @@ return function(yard)
 	if not yard:GetAttribute("GiantOutside") then
 		yard:SetAttribute("GiantOutside", true)
 
-		-- On the roof. The fence goes all the way around, so its wires get longer. The power works come along with their bay. The
-		-- watch towers keep their direction, which is the middle of the wall between two halls.
+		-- On the roof, all of it keeps its direction. The back row of the fence comes closer, so its wires get shorter.
 		for _, group in yard.Perimeter:GetChildren() do
-			local kind, number = string.match(group.Name, "^(%a+)(%d+)$")
-			if kind ~= "Fence" then
-				local isWatch = kind == "Watch"
-				local old = if isWatch then 45 * number - 22.5 else 11.25 * (number - 1)
-				local new = if isWatch then old else Plan.turn(tonumber(number))
-				local up = CFrame.new(0, ROOF - OLD_ROOF, OUT)
-				shift(group, CFrame.Angles(0, math.rad(old), 0), middle * CFrame.Angles(0, math.rad(new), 0) * up)
+			shift(group, CFrame.new(0, OLD_ROOF, 0), middle * CFrame.new(0, ROOF, 0))
+			if not string.match(group.Name, "^Fence") then
 				continue
 			end
 			for _, part in parts(group) do
 				local at = middle:PointToObjectSpace(part.CFrame.Position)
-				local isBack = math.sqrt(at.X ^ 2 + at.Z ^ 2) > (OLD_FRONT + OLD_BACK) / 2
-				local grow = if isBack then BACK / OLD_BACK else (ARENA + OLD_FRONT - 3202) / OLD_FRONT
+				if math.sqrt(at.X ^ 2 + at.Z ^ 2) < (OLD_FRONT + OLD_BACK) / 2 then
+					continue
+				end
+				local grow = BACK / OLD_BACK
 				if part.Name == "Wire" then
 					local size = part.Size
 					local long = math.max(size.X, size.Y, size.Z)
@@ -82,79 +67,73 @@ return function(yard)
 						if size.Z == long then long * grow else size.Z
 					)
 				end
-				part.CFrame += V(at.X * (grow - 1), ROOF - OLD_ROOF, at.Z * (grow - 1))
+				part.CFrame += V(at.X * (grow - 1), 0, at.Z * (grow - 1))
 			end
 		end
 
-		-- Behind the hall, or behind a practice arena where one is in the way. Every device keeps it, like the halls.
+		-- Behind the hall, in the direction where it stood. Every device keeps it, like the halls.
 		yard["Distant foundry"].ModelStreamingMode = Enum.ModelStreamingMode.Persistent
-		local behind = 0
 		for _, building in yard["Distant foundry"]:GetChildren() do
 			local own = parts(building)
 			local sum = V(0, 0, 0)
 			for _, part in own do
-				sum += middle:PointToObjectSpace(part.CFrame.Position)
+				sum += old:PointToObjectSpace(part.CFrame.Position)
 			end
 			local from = V(sum.X, 0, sum.Z) / #own
 			local way = from.Unit
 			-- How far its front stands in front of that.
 			local front = 0
 			for _, part in own do
-				local frame, size = middle:ToObjectSpace(part.CFrame), part.Size / 2
+				local frame, size = old:ToObjectSpace(part.CFrame), part.Size / 2
 				local deep = math.abs(frame.RightVector:Dot(way)) * size.X
 					+ math.abs(frame.UpVector:Dot(way)) * size.Y
 					+ math.abs(frame.LookVector:Dot(way)) * size.Z
 				front = math.max(front, deep - (frame.Position - from):Dot(way))
 			end
-			local isFree = true
-			for _, slot in PRACTICE do
-				local turn = math.rad(Plan.turn(slot, 0.5))
-				local along, beside = V(math.sin(turn), 0, math.cos(turn)), V(math.cos(turn), 0, -math.sin(turn))
-				local at = way * WALL
-				isFree = isFree and (at:Dot(along) < 0 or math.abs(at:Dot(beside)) > (ACROSS + BROAD) / 2 + GAP)
-			end
-			local to = way * ((if isFree then WALL else FAR) + GAP + front * GROW)
+			local to = way * (Plan.WALL + 16 + GAP + front * GROW)
 			for _, part in own do
-				local at = middle:ToObjectSpace(part.CFrame)
+				local at = old:ToObjectSpace(part.CFrame)
 				part.Size *= GROW
 				part.CFrame = middle * (at.Rotation + to + (at.Position - from) * GROW)
 			end
-			behind += if isFree then 0 else 1
 		end
-		table.insert(said, `{behind} buildings of the foundry stand behind a practice arena`)
 
-		-- In the first hall, with their backs to the piers beside bays 1 and 4, and open towards the lane.
+		-- In the hall, with their backs to the piers beside bays 1 and 3, and open towards the lane.
 		local stops = ring.TravelStops
 		local elevator = CFrame.new(170, 0, 3574)
 		for _, item in { yard:FindFirstChild("Elevator"), stops:FindFirstChild("Elevator") } do
-			shift(item, elevator, axes(1, 0.5) * CFrame.new(0, 0, Plan.DOCK - 98))
+			shift(item, elevator, Plan.axes(yard, 1, 0.5) * CFrame.new(0, 0, Plan.DOCK - 98))
 		end
 		local gallery = CFrame.new(141, 0, 3368.5)
 		for _, item in { ring:FindFirstChild("SpectatorSeats"), stops:FindFirstChild("Spectator area") } do
-			shift(item, gallery, axes(3, 0.5) * CFrame.new(0, 0, Plan.DOCK - 96) * CFrame.Angles(0, math.pi, 0))
+			shift(
+				item,
+				gallery,
+				Plan.axes(yard, 3, 0.5) * CFrame.new(0, 0, Plan.DOCK - 96) * CFrame.Angles(0, math.pi, 0)
+			)
 		end
 		-- Players start here until their dock is ready: beside the lane, out of the way of the mech of bay 1.
 		local start = Workspace:FindFirstChild("WalkthroughStart")
 		if start then
-			shift(start, CFrame.new(0, 0, 3411), axes(1) * CFrame.new(-190, 0, Plan.DOCK - 215))
+			shift(start, CFrame.new(0, 0, 3411), Plan.axes(yard, 1) * CFrame.new(-190, 0, Plan.DOCK - 215))
 		end
 	end
 
+	-- Studio refuses one block for all of it ("Extents are too large"), so each bay gets its own: the hall and its slice of the yard.
+	-- None of them reaches the ground outside.
 	local Air = Enum.Material.Air
-	for slot = 1, BAYS do
-		local bay = axes(slot)
-		-- The hall, and the shafts of the lifts.
-		Workspace.Terrain:FillBlock(bay * CFrame.new(0, 226, Plan.DOCK - 140), V(900, 460, 960), Air)
-		Workspace.Terrain:FillBlock(bay * CFrame.new(0, 40, ARENA + 186), V(700, 840, 380), Air)
-	end
-	for _, slot in PRACTICE do
-		-- In 16 pieces that overlap by 8 studs, because Studio refuses one block this big ("Extents are too large").
-		for across = -600, 600, 400 do
-			for back = -562.5, 562.5, 375 do
-				local piece = axes(slot, 0.5) * CFrame.new(20 + across, 446, Plan.WALL + 740 + back)
-				Workspace.Terrain:FillBlock(piece, V(408, 900, 383), Air)
-			end
+	for slot = 1, Plan.BAYS do
+		local bay = Plan.axes(yard, slot)
+		for _, out in { 480, 1440, 2400, 3360, Plan.DOCK - 140 } do
+			Workspace.Terrain:FillBlock(bay * CFrame.new(0, 226, out), V(900, 460, 960), Air)
 		end
 	end
-	return table.concat(said, "\n")
+	-- The basement under the yard. Its corners reach under the ground outside, where nobody sees them.
+	local COLUMNS, ROWS, SIZE = 8, 9, V(904, 492, 808)
+	for column = 1, COLUMNS do
+		for row = 1, ROWS do
+			local x, z = (column - (COLUMNS + 1) / 2) * SIZE.X, (row - (ROWS + 1) / 2) * SIZE.Z
+			Workspace.Terrain:FillBlock(Plan.middle(yard) * CFrame.new(x, -4 - SIZE.Y / 2, z), SIZE, Air)
+		end
+	end
 end

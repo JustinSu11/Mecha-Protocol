@@ -2,8 +2,8 @@
 -- The match controller owns readiness and calls launch once with the locked-in roster.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local DockPlan = require(ReplicatedStorage.Shared.DockPlan)
 local MechSize = require(ReplicatedStorage.Shared.MechSize)
+local Hatch = require(script.Parent.Hatch)
 local LiftSites = require(script.Parent.LiftSites)
 local Lifts = require(script.Parent.Lifts)
 local ReadyCheck = require(script.Parent.ReadyCheck)
@@ -13,13 +13,28 @@ local SpawnPlan = require(script.Parent.SpawnPlan)
 local HIGHEST = 147
 -- Seconds the last part of the ride takes, up into the arena. The arrivals in src/client/LookShows.luau end within it.
 local RISE = 4.5
+-- Seconds the doors of the airlocks take to shut, and the platforms to go down.
+local SHUT, SINK = 2, 5
+-- In the yard, mechs in the air come down to the floor first. Both ways take equally long.
+local SET_DOWN, YARD_SINK = 3, 4
+-- How much wider than the mech its hatch in the yard is, in studs.
+local HATCH_ROOM = 12
 
 local Launch = {}
 export type Rider = { model: Model, player: Player? }
 export type Squad = { airlock: Model, riders: { Rider } }
-type Passenger = { model: Model, root: BasePart, anchored: boolean, offset: CFrame }
+-- `start` is where the mech was, and `stand` where it stands on the floor of the yard. In an airlock it stands already.
+type Passenger = {
+	model: Model,
+	root: BasePart,
+	anchored: boolean,
+	offset: CFrame,
+	start: CFrame,
+	stand: CFrame?,
+	hatch: Hatch.Hatch?,
+}
 type Trip = {
-	leaves: { BasePart },
+	airlock: Model,
 	source: BasePart,
 	platform: BasePart,
 	hatch: BasePart,
@@ -64,24 +79,17 @@ local function moveWhole(p: BasePart, goal: CFrame)
 	p.CFrame = goal
 end
 
--- The leaves of an airlock's door. HangarDoor is the one that reaches the floor.
-local function leavesOf(lock: Model): { BasePart }
-	local leaves = { part(lock, "HangarDoor") }
-	for _, item in lock:GetChildren() do
-		local name: string = item.Name
-		if name == "DoorLeaf" and item:IsA("BasePart") then
-			table.insert(leaves, item)
-		end
-	end
-	return leaves
+-- Whether this is a place in the hangar's yard and no airlock. Since Justin's choice of 2026-12-24, a map with a yard has no
+-- airlocks: mechs sink into the ground from wherever they are in the yard. These places are only where bots wait.
+function Launch.isInYard(airlock: Model): boolean
+	return airlock:FindFirstChild("HangarDoor") == nil
 end
 
--- `shut` goes from 0, with the way out free, to 1.
-local function moveDoor(leaves: { BasePart }, shut: number)
-	for _, leaf in leaves do
-		local index = leaf:GetAttribute("Leaf")
-		local drop = DockPlan.leafDrop(if type(index) == "number" then index else 1, #leaves, leaf.Size.Y, shut)
-		moveWhole(leaf, home(leaf) - Vector3.yAxis * drop)
+-- `shut` goes from 0, with the way out free, to 1. A place in the yard has no door.
+local function moveDoor(airlock: Model, shut: number)
+	if not Launch.isInYard(airlock) then
+		local door = part(airlock, "HangarDoor")
+		moveWhole(door, home(door) - Vector3.yAxis * door.Size.Y * shut)
 	end
 end
 
@@ -91,15 +99,43 @@ local function depth(yard: Model): number
 	return value
 end
 
--- Where a mech rides on its platform. Squads stand side by side, `spacing` studs apart, facing forward.
-local function laneOf(source: BasePart, model: Model, lane: number, lanes: number, spacing: number): CFrame
-	local pivot = model:GetPivot()
+-- Where a mech rides on its platform, with its pivot `height` above the middle of it. Squads stand side by side, `spacing`
+-- studs apart, facing forward.
+local function laneOf(model: Model, height: number, lane: number, lanes: number, spacing: number): CFrame
 	local box = model:GetBoundingBox()
 	-- A mech's pivot doesn't have to be in its middle.
-	local middle = pivot:PointToObjectSpace(box.Position)
-	local height = home(source):PointToObjectSpace(pivot.Position).Y
+	local middle = model:GetPivot():PointToObjectSpace(box.Position)
 	local across = (lane - (lanes + 1) / 2) * spacing
 	return CFrame.new(across - middle.X, height, -middle.Z)
+end
+
+-- A round hatch that a mech fits through.
+local function hatchWidth(model: Model): number
+	local _, size = model:GetBoundingBox()
+	return math.sqrt(size.X ^ 2 + size.Z ^ 2) + HATCH_ROOM
+end
+
+-- How far a mech's pivot is above the ground when it stands on it, as MechAssembly puts it there.
+local function standHeight(model: Model): number
+	local height = model:GetAttribute("Height")
+	assert(typeof(height) == "number", `{model.Name} has no height`)
+	return height + 2
+end
+
+-- Where a mech stands upright on the floor of the yard, right below where it is now. One above the stage comes down beside it.
+local function standAt(yard: Model, model: Model, floor: number): CFrame
+	local pivot = model:GetPivot()
+	local at = Vector3.new(pivot.Position.X, floor + standHeight(model), pivot.Position.Z)
+	local middle, stage = yard:GetAttribute("HangarMiddle"), group(yard, "HangarRing"):GetAttribute("StageRadius")
+	if typeof(middle) == "Vector3" and typeof(stage) == "number" then
+		local out = (at - middle) * Vector3.new(1, 0, 1)
+		local least = stage + hatchWidth(model) / 2
+		if out.Magnitude < least then
+			at += (if out.Magnitude > 0.01 then out.Unit else Vector3.xAxis) * (least - out.Magnitude)
+		end
+	end
+	local look = pivot.LookVector * Vector3.new(1, 0, 1)
+	return if look.Magnitude > 0.01 then CFrame.lookAt(at, at + look) else CFrame.new(at)
 end
 
 -- Whether a mech or pilot goes down with the airlock's floor, or is down there already.
@@ -136,7 +172,7 @@ function Launch.reset(yard: Model)
 	for _, lock in group(group(yard, "HangarRing"), "Airlocks"):GetChildren() do
 		local source = part(lock, "Platform")
 		moveWhole(source, home(source))
-		moveDoor(leavesOf(lock :: Model), 0)
+		moveDoor(lock :: Model, 0)
 	end
 	yard:SetAttribute("LiftState", "Ready")
 end
@@ -194,10 +230,42 @@ local function travel(trips: { Trip }, seconds: number, move: (Trip, number) -> 
 	until elapsed >= seconds
 end
 
-local function carry(trip: Trip, frame: CFrame)
+-- Moves each passenger who is still there to where `at` says.
+local function place(trip: Trip, at: (Passenger) -> CFrame)
 	for _, passenger in trip.passengers do
 		if passenger.root.Parent and passenger.model.Parent then
-			passenger.model:PivotTo(frame * passenger.offset)
+			passenger.model:PivotTo(at(passenger))
+		end
+	end
+end
+
+-- Opens a hatch under each mech in the yard.
+local function openHatches(trips: { Trip })
+	for _, trip in trips do
+		for _, passenger in trip.passengers do
+			if passenger.stand then
+				local model = passenger.model
+				local middle = model:GetPivot():PointToObjectSpace(model:GetBoundingBox().Position)
+				local at = passenger.stand * Vector3.new(middle.X, 0, middle.Z)
+				passenger.hatch = Hatch.open(at - Vector3.yAxis * standHeight(model), hatchWidth(model))
+			end
+		end
+	end
+end
+
+local function carry(trip: Trip, frame: CFrame)
+	place(trip, function(passenger)
+		return frame * passenger.offset
+	end)
+end
+
+local function closeHatches(trips: { Trip })
+	for _, trip in trips do
+		for _, passenger in trip.passengers do
+			if passenger.hatch then
+				Hatch.close(passenger.hatch)
+				passenger.hatch = nil
+			end
 		end
 	end
 end
@@ -216,12 +284,17 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 	local used: { [Model]: boolean } = {}
 	for i, squad in squads do
 		local lock = squad.airlock
+		-- In the yard, a squad of bots can wait in a place that a squad of players has too.
+		local isInYard = Launch.isInYard(lock)
 		assert(
-			lock.Parent == group(group(yard, "HangarRing"), "Airlocks") and not used[lock] and #squad.riders > 0,
+			lock.Parent == group(group(yard, "HangarRing"), "Airlocks")
+				and (isInYard or not used[lock])
+				and #squad.riders > 0,
 			"Invalid airlock"
 		)
 		used[lock] = true
 		local source = part(lock, "Platform")
+		local floor = home(source).Position.Y + source.Size.Y / 2
 		local platform = lifts[i].platform
 		assert(platform.Size.X >= source.Size.X and platform.Size.Z >= source.Size.Z, "Undersized lift")
 		local passengers: { Passenger } = {}
@@ -235,16 +308,27 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 			local model = rider.model
 			local root = model.PrimaryPart
 			assert(root and not aboard[model], "Missing or duplicate mech")
-			assert(Launch.isAboard(lock, model), "Rider outside airlock")
-			local offset = home(source):ToObjectSpace(model:GetPivot())
-			if typeof(spacing) == "number" then
-				offset = laneOf(source, model, lane, #squad.riders, spacing)
+			assert(isInYard or Launch.isAboard(lock, model), "Rider outside airlock")
+			local start = model:GetPivot()
+			local offset = home(source):ToObjectSpace(start)
+			if isInYard then
+				local height = platform.Size.Y / 2 + standHeight(model)
+				offset = laneOf(model, height, lane, #squad.riders, if typeof(spacing) == "number" then spacing else 0)
+			elseif typeof(spacing) == "number" then
+				offset = laneOf(model, offset.Position.Y, lane, #squad.riders, spacing)
 			end
 			aboard[model] = true
-			table.insert(passengers, { model = model, root = root, anchored = root.Anchored, offset = offset })
+			table.insert(passengers, {
+				model = model,
+				root = root,
+				anchored = root.Anchored,
+				offset = offset,
+				start = start,
+				stand = if isInYard then standAt(yard, model, floor) else nil,
+			})
 		end
 		trips[i] = {
-			leaves = leavesOf(lock),
+			airlock = lock,
 			source = source,
 			platform = platform,
 			hatch = lifts[i].hatch,
@@ -274,20 +358,35 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 				end
 			end
 		end
-		travel(trips, 2, function(trip, t)
-			moveDoor(trip.leaves, t)
+		local isInYard = Launch.isInYard(squads[1].airlock)
+		openHatches(trips)
+		travel(trips, if isInYard then SET_DOWN else SHUT, function(trip, t)
+			if isInYard then
+				place(trip, function(passenger)
+					return passenger.start:Lerp(passenger.stand or passenger.start, t)
+				end)
+			else
+				moveDoor(trip.airlock, t)
+			end
 		end)
 		sweep()
-		travel(trips, 5, function(trip, t)
-			local frame = home(trip.source) - down * t
-			moveWhole(trip.source, frame)
-			carry(trip, frame)
+		travel(trips, if isInYard then YARD_SINK else SINK, function(trip, t)
+			if isInYard then
+				place(trip, function(passenger)
+					return (passenger.stand or passenger.start) - down * t
+				end)
+			else
+				local frame = home(trip.source) - down * t
+				moveWhole(trip.source, frame)
+				carry(trip, frame)
+			end
 		end)
 		task.wait(2)
 		sweep()
 		for _, trip in trips do
 			carry(trip, home(trip.platform) - down)
 		end
+		closeHatches(trips)
 		travel(trips, 1.5, function(trip, t)
 			trip.hatch.CFrame = home(trip.hatch) * CFrame.new((trip.hatch.Size.X + 6) * t, -5 * math.min(1, t * 5), 0)
 		end)
@@ -305,7 +404,9 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 	end)
 	for _, trip in trips do
 		if not ok then
-			carry(trip, home(trip.source))
+			place(trip, function(passenger)
+				return passenger.start
+			end)
 		end
 		for _, passenger in trip.passengers do
 			if passenger.root.Parent then
@@ -321,6 +422,7 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 		end
 	end
 	if not ok then
+		closeHatches(trips)
 		yard:SetAttribute("LiftState", "Aborted")
 		Launch.reset(yard)
 		error(problem)

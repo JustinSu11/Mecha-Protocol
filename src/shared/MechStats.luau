@@ -137,7 +137,8 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?, known: { 
 			local back, position = spots[index].back, spots[index].position
 			local x, z = -back.x * part.thrust, -back.z * part.thrust
 			pushX += x
-			pushY -= back.y * part.thrust
+			-- Thrusters that push down do nothing, so they take no lift from the others either.
+			pushY += math.max(0, -back.y * part.thrust)
 			pushZ += z
 			turn += position.z * x - position.x * z
 		end

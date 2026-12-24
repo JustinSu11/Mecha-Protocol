@@ -9,6 +9,9 @@ DockPlan.CLEAR = 165
 -- Everything this close to the middle, to each side, belongs to the dock. The shelves beside it start further out.
 DockPlan.SIDE = 240
 
+-- How far the marker of a rig is over what its pilot stands on, in studs. models/map/station.luau puts it there.
+DockPlan.RIG = 3
+
 -- What the plinths along the walls of a hall are called (models/map/giant_bay.luau).
 DockPlan.WALL_FOOT = "WallFoot"
 
@@ -50,21 +53,16 @@ function DockPlan.isInTheWay(frame: CFrame, size: Vector3): boolean
 	return math.abs(frame.Position.X) - half < DockPlan.SIDE
 end
 
+-- How far over the marker of the rig the middle of a pilot's body goes, so that their feet stand on its base. Avatars differ
+-- in height: `hips` is the pilot's HipHeight, and `root` the height of their HumanoidRootPart.
+function DockPlan.pilotRise(hips: number, root: number): number
+	return hips + root / 2 - DockPlan.RIG
+end
+
 -- Whether a mech at `at` that is this `long` is still in its dock, or so close that the lift would be in its way.
 function DockPlan.isNear(at: Vector3, long: number): boolean
 	local lift = math.abs(DockPlan.LIFT_Z) + 22
 	return math.abs(at.X) < DockPlan.SIDE and math.abs(at.Z) < lift + long / 2
-end
-
--- How far each leaf of the hangar door overlaps the next one, in studs, so no light shines through.
-DockPlan.OVERLAP = 1
-
--- How far a leaf of the hangar door has come down. `leaf` counts from 1 for the one that ends highest to `leaves` for the
--- one that reaches the floor, and `height` is that of one leaf. `shut` goes from 0 to 1. They come down together, and
--- each one stops where it belongs.
-function DockPlan.leafDrop(leaf: number, leaves: number, height: number, shut: number): number
-	local step = if leaves > 1 then height - DockPlan.OVERLAP else height
-	return step * math.min(leaf, leaves * shut)
 end
 
 -- How far the lift goes up, and how far it slides out after that, for a mech made of these blocks.

@@ -12,6 +12,8 @@ local bays: { [any]: boolean } = {}
 local warnings: { string } = {}
 local launches = 0
 local published: any = nil
+-- What the screens were told while the arena was being changed.
+local duringRebuild: { any } = {}
 
 local function breaks(step: string, player: any?)
 	local who = broken[step]
@@ -88,6 +90,9 @@ local function load(name: string): any
 end
 
 modules.ArenaLaunch = {
+	isInYard = function()
+		return false
+	end,
 	isAboard = function(airlock, mech)
 		return mech.at == airlock
 	end,
@@ -103,6 +108,9 @@ modules.ArenaLaunch = {
 }
 modules.ArenaRotation = {
 	prepareBreak = function()
+		if published then
+			table.insert(duringRebuild, published:GetAttribute("Phase"))
+		end
 		breaks("arena")
 	end,
 }
@@ -374,5 +382,13 @@ fight()
 Match.command("end")
 runUntil("End")
 assert(launches == before + 1 and paid[ada] and paid[bea] and paid[cal], "The next match didn't work")
+
+-- Changing the arena takes a few seconds. The results close when their 5 seconds are up, not after it.
+table.clear(duringRebuild)
+launch()
+fight()
+Match.command("end")
+runUntil("Break")
+assert(duringRebuild[1] == "Break", `The screens still show {duringRebuild[1]} while the arena changes`)
 
 print("ok: one broken player, mech or step never stops the match loop")

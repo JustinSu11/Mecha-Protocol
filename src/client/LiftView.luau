@@ -1,6 +1,7 @@
 --!strict
 -- Opens the ground above the player's own lift while it goes up, so they see the sky from the shaft. The ground is
--- only hidden on this player's device. Everyone else sees the lift come out of a black opening.
+-- only hidden on this player's device. Everyone else sees the lift come out of a black opening. When the player's mech
+-- sinks into the floor of the hangar's yard, the floor stays in sight, but it doesn't stop the camera.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
@@ -13,6 +14,10 @@ LiftView.ground = {} :: { [BasePart]: boolean }
 local TICK = 0.25
 -- How much deeper than the shaft to look for ground, in studs.
 local DEEPER = 38
+-- What the camera goes through under a mech that sinks into the yard: the names are from models/map/giant_yard.luau.
+local YARD_FLOOR = { YardFloor = true, YardRoad = true, BasementCeiling = true }
+-- How far around the mech the camera can be then, in studs.
+local AROUND = 1500
 
 local function show(hidden: number)
 	for item in LiftView.ground do
@@ -70,6 +75,29 @@ local function collect(yard: Instance, platform: BasePart)
 	end
 end
 
+-- Whether this mech sinks into the yard, or is about to. It isn't on its lift yet.
+local function isInYard(yard: Instance, mech: Instance, root: BasePart): boolean
+	local ring, middle = yard:FindFirstChild("HangarRing"), yard:GetAttribute("HangarMiddle")
+	local radius = ring and ring:GetAttribute("YardRadius")
+	if mech:GetAttribute("InMatch") ~= true or typeof(radius) ~= "number" or typeof(middle) ~= "Vector3" then
+		return false
+	end
+	return ((root.Position - middle) * Vector3.new(1, 0, 1)).Magnitude < radius
+end
+
+local function collectYard(yard: Instance, root: BasePart)
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { assert(yard:FindFirstChild("HangarRing")) }
+	local middle = yard:GetAttribute("HangarMiddle") :: Vector3
+	local at = Vector3.new(root.Position.X, middle.Y, root.Position.Z)
+	for _, item in workspace:GetPartBoundsInBox(CFrame.new(at), Vector3.new(2 * AROUND, 30, 2 * AROUND), params) do
+		if YARD_FLOOR[item.Name] then
+			LiftView.ground[item] = true
+		end
+	end
+end
+
 function LiftView.start()
 	local yard = assert(workspace:WaitForChild("SoloYard", math.huge))
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
@@ -80,6 +108,13 @@ function LiftView.start()
 		local root = mech and mech:IsA("Model") and mech.PrimaryPart
 		local camera = workspace.CurrentCamera
 		local platform: BasePart? = if root then floorOf(yard, root) else nil
+		if mech and root and not platform and isInYard(yard, mech, root) then
+			if os.clock() >= nextLook then
+				nextLook = os.clock() + TICK
+				collectYard(yard, root)
+			end
+			return
+		end
 		if not platform or not camera then
 			if next(LiftView.ground) then
 				clear()
