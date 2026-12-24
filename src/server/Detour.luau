@@ -11,7 +11,10 @@ export type Detour = {
 	-- The flat ways it drives along the obstacle, and out of a corner.
 	along: Vector3,
 	out: Vector3,
+	-- Where it started, how far it has backed out from there, and when it last got farther.
 	from: Vector3,
+	backed: number,
+	backedAt: number,
 	turned: boolean,
 	lasts: number,
 	endsAt: number,
@@ -21,6 +24,8 @@ export type Detour = {
 local LOOK, ROOM = 200, 5
 -- It backs out while something stands closer than this many studs beside it, measured from its side.
 local BESIDE = 30
+-- It can't back out any farther when it doesn't get this many studs in this many seconds.
+local BACKING, BACKING_AFTER = 2, 1
 -- It stops backing off once this much of the way it points is along the obstacle.
 local TURNED = 0.7
 -- It gives up on a side after this many seconds, and stays twice as long on the next one, up to the longest.
@@ -56,25 +61,6 @@ function Detour.isClear(
 	return workspace:Blockcast(from, size, toward * math.min(distance, LOOK + (further or 0)), params) == nil
 end
 
--- Whether the way to its goal is clear again. It still has to see the obstacle from however far it backed out.
-function Detour.isPast(
-	detour: Detour,
-	mech: Model,
-	root: BasePart,
-	toward: Vector3,
-	distance: number,
-	target: Model?
-): boolean
-	local backed = math.max((root.Position - detour.from):Dot(detour.out), 0)
-	return Detour.isClear(mech, root, toward, distance, target, backed)
-end
-
--- Whether nothing stands right beside the mech on the way it wants to go along the obstacle.
-function Detour.isOpen(detour: Detour, mech: Model, root: BasePart): boolean
-	local size = mech:GetExtentsSize()
-	return Detour.isClear(mech, root, detour.along, math.max(size.X, size.Z) / 2 + BESIDE)
-end
-
 -- `side` is 1 or -1, for the two ways around. `failed` is the try before, if that one gave up.
 function Detour.start(mech: Model, root: BasePart, toward: Vector3, side: number, now: number, failed: Detour?): Detour
 	local lasts = if failed then math.min(failed.lasts * 2, LONGEST) else SHORTEST
@@ -82,36 +68,51 @@ function Detour.start(mech: Model, root: BasePart, toward: Vector3, side: number
 		along = Vector3.new(-toward.Z, 0, toward.X) * side,
 		out = -toward,
 		from = root.Position,
+		backed = 0,
+		backedAt = now,
 		turned = not Detour.needed(mech),
 		lasts = lasts,
 		endsAt = now + lasts,
 	}
 end
 
--- Which way to go and to face now, or nothing once it is past the obstacle or gave up. `isClear` is about the way to its
--- goal, `isOpen` about the way along the obstacle.
+-- Whether it has to back out more, because something stands right beside it on the way along the obstacle. It stops when
+-- it can't get any farther, for example with something behind it, and tries to squeeze along after all.
+local function backsOut(detour: Detour, mech: Model, root: BasePart, backed: number, now: number): boolean
+	local size = mech:GetExtentsSize()
+	local isOpen = Detour.isClear(mech, root, detour.along, math.max(size.X, size.Z) / 2 + BESIDE)
+	if isOpen or backed > detour.backed + BACKING then
+		detour.backed, detour.backedAt = backed, now
+	end
+	return not isOpen and now - detour.backedAt < BACKING_AFTER
+end
+
+-- Which way to go and to face now, or nothing once it is past the obstacle or gave up. The last one says whether it is
+-- past it. `toward` is the way to its goal at `distance`, and `target` the mech it is after.
 function Detour.step(
 	detour: Detour,
-	look: Vector3,
-	isClear: boolean,
-	isOpen: boolean,
-	now: number
-): (Vector3?, Vector3?)
-	if now >= detour.endsAt then
-		return nil, nil
-	end
-	if isClear and detour.turned then
-		return nil, nil
-	elseif not isOpen then
+	mech: Model,
+	root: BasePart,
+	toward: Vector3,
+	distance: number,
+	now: number,
+	target: Model?
+): (Vector3?, Vector3?, boolean)
+	-- It still has to see the obstacle from however far it backed out.
+	local backed = math.max((root.Position - detour.from):Dot(detour.out), 0)
+	local isClear = Detour.isClear(mech, root, toward, distance, target, backed)
+	if now >= detour.endsAt or (isClear and detour.turned) then
+		return nil, nil, isClear
+	elseif backsOut(detour, mech, root, backed, now) then
 		-- Backwards, so wheels and tracks don't have to turn around in there. The time for this side starts after that.
 		detour.endsAt = now + detour.lasts
-		return detour.out, -detour.out
+		return detour.out, -detour.out, isClear
 	end
-	detour.turned = detour.turned or look:Dot(detour.along) >= TURNED
+	detour.turned = detour.turned or root.CFrame.LookVector:Dot(detour.along) >= TURNED
 	if not detour.turned then
-		return -detour.along, detour.along
+		return -detour.along, detour.along, isClear
 	end
-	return detour.along, detour.along
+	return detour.along, detour.along, isClear
 end
 
 return Detour

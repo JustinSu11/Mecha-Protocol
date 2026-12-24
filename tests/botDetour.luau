@@ -323,5 +323,14 @@ for _, steer in { "strafe", "car", "tank" } do
 		chase(steer, Vector3.zero, Vector3.new(0, 0, -350), `never got out of a corner {deep} studs deep`)
 	end
 end
+-- In Studio a bot on legs froze there on the same day, because the ground behind it kept it from backing out. Between two
+-- walls that are only a little farther apart than it is wide, it can't back out and has to go along them.
+for _, steer in { "strafe", "car", "tank" } do
+	walls = {
+		{ at = Vector3.new(0, 0, -WIDE - 8), size = Vector3.new(130, 0, 10) },
+		{ at = Vector3.new(0, 0, WIDE + 8), size = Vector3.new(130, 0, 10) },
+	}
+	chase(steer, Vector3.zero, Vector3.new(0, 0, -350), "never got out from between two walls")
+end
 
 print("ok: bots on wheels, tracks and legs get around a wall, in the hangar and in a fight")

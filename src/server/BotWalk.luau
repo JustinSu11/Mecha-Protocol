@@ -132,9 +132,7 @@ local function step(mech: Model, walk: Walk, seconds: number)
 	end
 	local detour = walk.detour
 	if detour then
-		local isClear = Detour.isPast(detour, mech, root, toward, distance)
-		local isOpen = Detour.isOpen(detour, mech, root)
-		local along, facing = Detour.step(detour, root.CFrame.LookVector, isClear, isOpen, now)
+		local along, facing = Detour.step(detour, mech, root, toward, distance, now)
 		if along and facing then
 			MechDrive.step(mech, along, seconds, false, facing)
 			return

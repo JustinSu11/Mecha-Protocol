@@ -210,9 +210,7 @@ local function think(mech: Model, bot: Bot, now: number)
 	end
 	local detour = bot.detour
 	if detour then
-		local isClear = Detour.isPast(detour, mech, root, toward, distance, target)
-		local isOpen = Detour.isOpen(detour, mech, root)
-		local along, facing = Detour.step(detour, root.CFrame.LookVector, isClear, isOpen, now)
+		local along, facing, isClear = Detour.step(detour, mech, root, toward, distance, now, target)
 		if along and facing then
 			bot.direction, bot.facing = along, facing
 		else
