@@ -32,11 +32,20 @@ assert(slow.level == 1 and next(slow.owned) == nil, "Nothing to claim yet")
 slow.xp = 200
 Levels.claim(slow)
 Levels.claim(slow)
-assert(slow.level == 2 and slow.owned.JunkWheel == 2, "Claiming twice gave the reward twice")
+assert(slow.level == 2 and slow.owned.JunkMachineGun == 1, "Claiming twice gave the reward twice")
+assert(slow.owned.JunkWheel == nil, "Level 2 gives more than the machine gun")
 slow.xp = 750
 Levels.claim(slow)
 assert(slow.level == 4 and slow.owned.JunkMachineGun == 1 and slow.owned.JunkWheel == 4)
 
-assert(Levels.describe(2) == "2 x Bald Tire" and Levels.describe(3) == "Rivet Gun")
+-- The first match always reaches level 2, also one that pays 50 XP or nothing. A good one keeps all it earned, and later
+-- matches pay what they pay.
+for _, earned in { 0, 50, 200, 300 } do
+	local xp = Levels.matchXp(0, earned)
+	assert(Levels.at(xp) == 2 and xp == math.max(earned, 200), `A first match of {earned} XP gave {xp}`)
+end
+assert(Levels.matchXp(200, 50) == 50 and Levels.matchXp(200, 0) == 0 and Levels.matchXp(5000, 120) == 120)
+
+assert(Levels.describe(2) == "Rivet Gun" and Levels.describe(3) == "2 x Bald Tire")
 assert(Levels.describe(1) == "" and Levels.describe(Levels.HIGHEST + 1) == "")
 print("ok: XP for each level, every part unlocked, rewards given once and their names")

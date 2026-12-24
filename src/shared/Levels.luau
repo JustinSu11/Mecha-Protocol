@@ -8,15 +8,16 @@ export type Reward = { id: string, count: number }
 -- The part of a save that levels change. `level` is the last level whose reward was given.
 export type Progress = { xp: number, level: number, owned: { [string]: number } }
 
--- Starting values. A decent fight pays about 200 XP, so the first level takes one fight.
+-- Starting values. A decent fight pays about 200 XP. `Levels.matchXp` makes sure the first one is always enough.
 local FIRST_COST = 200
 -- How much more each level takes than the one before.
 local COST_STEP = 50
 
--- The first reward is for level 2. Only ever add to the end: players at the last level then get the new ones too.
+-- The first reward is for level 2, a gun, so a new player's first match changes how they fight. Only ever add to the
+-- end: players at the last level then get the new ones too.
 local rewards: { Reward } = {
-	{ id = "JunkWheel", count = 2 },
 	{ id = "JunkMachineGun", count = 1 },
+	{ id = "JunkWheel", count = 2 },
 	{ id = "JunkWheel", count = 2 },
 	{ id = "JunkBlade", count = 1 },
 	{ id = "JunkMachineGun", count = 1 },
@@ -67,6 +68,11 @@ end
 function Levels.xpFor(level: number): number
 	local climbed = level - 1
 	return FIRST_COST * climbed + COST_STEP * climbed * (climbed - 1) / 2
+end
+
+-- The XP a match really gives someone who has `held` so far. A first match always reaches level 2, however it went.
+function Levels.matchXp(held: number, earned: number): number
+	return math.max(earned, FIRST_COST - held)
 end
 
 function Levels.at(xp: number): number

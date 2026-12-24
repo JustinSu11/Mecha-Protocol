@@ -10,6 +10,8 @@ export type Skill = { miss: number, reaction: number, repairsBelow: number }
 BotBrain.EASIEST = { miss = 8, reaction = 1.5, repairsBelow = 0.4 } :: Skill
 BotBrain.HARDEST = { miss = 2, reaction = 0.4, repairsBelow = 0.8 } :: Skill
 
+-- How much of the way to the hardest an easy bot can be.
+local EASY_SHARE = 1 / 4
 -- A bot only leaves the mech it is fighting for one that is much closer, so it doesn't switch back and forth.
 local MUCH_CLOSER = 0.6
 -- The shares of its range that a bot stays between.
@@ -25,6 +27,11 @@ function BotBrain.skill(roll: number): Skill
 		reaction = easiest.reaction + (hardest.reaction - easiest.reaction) * roll,
 		repairsBelow = easiest.repairsBelow + (hardest.repairsBelow - easiest.repairsBelow) * roll,
 	}
+end
+
+-- The bots of a match with a new player in it stay at the easy end of the scale, and still differ a little.
+function BotBrain.easySkill(roll: number): Skill
+	return BotBrain.skill(roll * EASY_SHARE)
 end
 
 -- Which mech to fight, from how far away each one is. `current` is the one it fights now.

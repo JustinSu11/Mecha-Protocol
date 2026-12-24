@@ -18,6 +18,11 @@ assert(BotBrain.miss(easy, 500, 1) > BotBrain.miss(hard, 500, 1) and BotBrain.mi
 assert(math.abs(BotBrain.miss(hard, 1000, 1) - 2 * BotBrain.miss(hard, 500, 1)) < 1e-9)
 assert(BotBrain.miss(hard, 500, -1) == -BotBrain.miss(hard, 500, 1))
 
+-- In someone's first matches even the best bot aims worse than half of the bots do elsewhere, and they still differ.
+assert(BotBrain.easySkill(0).miss == BotBrain.EASIEST.miss)
+local best = BotBrain.easySkill(1)
+assert(best.miss > middle.miss and best.reaction > middle.reaction and best.miss < easy.miss, "Easy bots aim too well")
+
 -- It only stops to repair when it is safe, damaged enough for its skill and has Scrap. A better bot stops earlier.
 assert(BotBrain.wantsRepair(easy, 0.3, 200, true) and not BotBrain.wantsRepair(easy, 0.6, 200, true))
 assert(BotBrain.wantsRepair(hard, 0.6, 200, true) and not BotBrain.wantsRepair(hard, 1, 200, true))

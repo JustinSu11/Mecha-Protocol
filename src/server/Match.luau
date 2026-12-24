@@ -268,7 +268,12 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			end
 		end
 		Scavenging.begin(yard, mechs)
-		BotSquads.start(enemiesOf)
+		local fought: { number } = {}
+		for player in fighters do
+			local save = PlayerData.get(player)
+			table.insert(fought, if save then save.feats.Fights or 0 else 0)
+		end
+		BotSquads.start(enemiesOf, BotPlan.isEasy(fought))
 	end
 
 	-- In Solo a pilot who is out can't win anymore. In a squad the others may still win for them.
