@@ -130,12 +130,13 @@ function Emotes.start()
 			TouchButtons.unbind(ACTION)
 			wheel.hide()
 		end
-		-- Any step ends an emote.
+		-- Any step ends an emote, and so does the rig, which holds the body still while its pilot is in the mech.
 		local running = current
 		if running then
 			local humanoid = running.humanoid
 			local moves = humanoid.MoveDirection.Magnitude > 0 or humanoid.Jump
-			if moves or humanoid.Health <= 0 or not humanoid:IsDescendantOf(workspace) then
+			local inRig = humanoid.RootPart ~= nil and humanoid.RootPart.Anchored
+			if moves or inRig or humanoid.Health <= 0 or not humanoid:IsDescendantOf(workspace) then
 				stop()
 			elseif running.track and running.track.Looped then
 				-- The emotes that go on are the dances.
