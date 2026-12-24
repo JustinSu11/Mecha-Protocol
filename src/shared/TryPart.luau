@@ -66,16 +66,31 @@ local LEVEL = 0.1
 
 type Place = { aim: BuildEdit.Aim, away: number }
 
+-- The sides of a block that `id` can go on. Whatever doesn't move the mech has to look forward there.
+local function sidesFor(id: string): { number }
+	local sides: { number } = {}
+	for face in BuildRules.FACES do
+		local turn = MechLayout.turned(id, face, BuildEdit.turnOn(id, face, 0))
+		local faces = Parts.list[id].kind == "Movement"
+			or MechLayout.gridSpot(id, { x = 0, y = 0, z = 0 }, face, turn).back.z > 0.9
+		if faces and MechLayout.goesOn(id, face) then
+			table.insert(sides, face)
+		end
+	end
+	return sides
+end
+
 -- The free cells on the blocks of a build where `id` can go, the nearest to `goal` first.
 local function places(build: BuildRules.Build, id: string, goal: MechLayout.Vec): { BuildEdit.Aim }
 	local each, taken = MechLayout.cells(build)
+	local sides = sidesFor(id)
 	local found: { Place } = {}
 	for index, cells in each do
 		for _, held in if MechLayout.holds(build[index].id) then cells else {} do
-			for face in BuildRules.FACES do
+			for _, face in sides do
 				local out = MechLayout.faceOut(face)
 				local cell = { x = held.x + out.x, y = held.y + out.y, z = held.z + out.z }
-				if MechLayout.goesOn(id, face) and not taken[MechLayout.cellKey(cell)] then
+				if not taken[MechLayout.cellKey(cell)] then
 					local at = MechLayout.cellMiddle(cell)
 					local away = (at.x - goal.x) ^ 2 + (at.y - goal.y) ^ 2 + (at.z - goal.z) ^ 2
 					-- Of two places as near, the one at the mech's side.
@@ -100,7 +115,7 @@ local function add(build: BuildRules.Build, id: string, goal: MechLayout.Vec): B
 	local spots = MechLayout.place(build)
 	for _, aim in places(build, id, goal) do
 		local step = BuildEdit.plan(build, spots, id, aim, 0, false, { [id] = math.huge })[1]
-		if not step.blocked and step.spot.back.z > 0.9 then
+		if not step.blocked then
 			local with = BuildEdit.add(build, id, step.at, step.turn)
 			if #MechLayout.problems(with) == 0 then
 				return with
@@ -173,7 +188,17 @@ local function stand(build: BuildRules.Build, id: string): BuildRules.Build?
 				fitting = fitting and not step.blocked and isLevel
 			end
 			if fitting then
-				local with = BuildEdit.commit(tried, id, steps)
+				-- Put in order once at the end, because that takes most of the time on a big mech.
+				local with = table.clone(tried)
+				for _, step in steps do
+					table.insert(with, {
+						id = id,
+						cell = step.at.cell,
+						face = step.at.face,
+						turn = if step.turn ~= 0 then step.turn else nil,
+						half = step.at.half,
+					})
+				end
 				if level or MechLayout.grounded(with, MechLayout.place(with)) then
 					tried, level = with, steps[1].spot.position.y
 					break
@@ -181,7 +206,11 @@ local function stand(build: BuildRules.Build, id: string): BuildRules.Build?
 			end
 		end
 	end
-	return if level and #MechLayout.problems(tried) == 0 then tried else nil
+	if not level then
+		return nil
+	end
+	local made, left = MechLayout.tidy(tried)
+	return if left == 0 and #MechLayout.problems(made) == 0 then made else nil
 end
 
 -- A copy of the build with `id` on it, or nothing if there is no way to put it on. It takes the place of a part like it.
