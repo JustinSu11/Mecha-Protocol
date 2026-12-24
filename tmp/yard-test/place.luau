@@ -68,12 +68,6 @@ for _, name in
 do
 	add("ModuleScript", name, fs.readFile("models/map/" .. name .. ".luau"), trial)
 end
--- In the game the hangar stays in the middle and the arenas stand around it. Here the old arena stays, and the hangar moves.
-patch(
-	trial:FindFirstChild("giant_plan"),
-	"return CFrame.new(yard:GetPivot().Position)",
-	"return CFrame.new(yard:GetPivot().Position + Vector3.new(0, 0, 16200))"
-)
 -- What is uploaded, by name.
 local lines = { "return {" }
 for name, id in serde.decode("json", fs.readFile("models/assets.json")) do

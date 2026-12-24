@@ -1,14 +1,17 @@
--- Run once in the Edit session of the local copy: makes the old arena flat, with lifts for the biggest mechs, and builds the whole
--- new hangar 16,200 studs beside it.
+-- Run once in the Edit session of the local copy: takes the old arena away, puts a flat one with lifts for the biggest mechs 16,200
+-- studs beside it, and builds the whole new hangar where the old one stands.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Trial = script.Parent
 local V = Vector3.new
 local WIDE, DEEP = 360, 352
+local BESIDE, REACH = V(16200, 0, 0), 3000
 
 -- A flat arena, because the new one isn't in this copy: only its ground, its lifts and two empty modules.
 local function flatten(yard)
-	local middle, reach = yard:GetPivot().Position, yard:GetAttribute("ArenaApothem") + 300
+	local middle, reach = yard:GetPivot().Position + BESIDE, REACH + 200
+	yard:SetAttribute("ArenaApothem", REACH)
+	yard.Arena:SetAttribute("Middle", middle)
 	local oldDepth = yard:GetAttribute("LiftDepth")
 	workspace.Terrain:Clear()
 	local STEP = 500
@@ -29,6 +32,8 @@ local function flatten(yard)
 			item:Destroy()
 		end
 	end
+	-- The code asks for the folder. What is in it lay under the old arena.
+	yard.Foundations:ClearAllChildren()
 	local modules = ServerStorage.ScrapyardKit.Modules
 	modules:ClearAllChildren()
 	for _, name in { "FlatA", "FlatB" } do
@@ -65,7 +70,7 @@ local function flatten(yard)
 				shaft = item
 			end
 		end
-		for _, group in { lift, assert(shaft, "a lift has no shaft") } do
+		for _, group in { lift, (assert(shaft, "a lift has no shaft")) } do
 			local scale = V(wide, if group == shaft then deep else 1, long)
 			for _, part in group:GetDescendants() do
 				if part:IsA("BasePart") then
@@ -76,7 +81,7 @@ local function flatten(yard)
 						old.Y * (offset.YVector * scale).Magnitude,
 						old.Z * (offset.ZVector * scale).Magnitude
 					)
-					part.CFrame = frame * (CFrame.new(offset.Position * scale) * offset.Rotation)
+					part.CFrame = frame * (CFrame.new(offset.Position * scale) * offset.Rotation) + BESIDE
 				end
 			end
 		end
@@ -107,6 +112,8 @@ return function()
 	table.insert(said, tostring(require(Trial.giant_outside)(yard)))
 	local moved = (yard:GetPivot().Position - pivot.Position).Magnitude
 	table.insert(said, `{if moved < 0.1 then "ok" else "FAIL"}: the pivot of SoloYard moved {moved} studs`)
+	-- If nobody ever set it, Roblox takes the middle of all parts.
+	yard.WorldPivot = pivot
 	table.insert(said, `LiftDepth {yard:GetAttribute("LiftDepth")}, HangarMiddle {yard:GetAttribute("HangarMiddle")}`)
 	-- Anything of the old place that stands where a mech goes: in the yard, and from there to the wall behind each dock.
 	local params = OverlapParams.new()

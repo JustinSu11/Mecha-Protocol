@@ -400,7 +400,7 @@ local function match(what, name, frame)
 	task.wait(6)
 	local mine = Docks.piloted(player)
 	check(
-		mine == nil or (Dome.holds(mine.PrimaryPart.Position, true) and mine.PrimaryPart.Position.Y > -20),
+		mine == nil or (Dome.holds(mine.PrimaryPart.Position, true) and mine.PrimaryPart.Position.Y > middle.Y - 20),
 		`{what}: 6 s into the fight the mech is {if mine
 			then `at height {math.round(mine.PrimaryPart.Position.Y)}`
 			else "gone"}`

@@ -53,7 +53,7 @@ local function record()
 				text ..= `camera {math.round((camera.CFrame.Position - root.Position).Magnitude)} studs from the mech, ` .. `under it {if hit
 					then `{hit.Instance.Name} {math.round(hit.Distance)} studs down`
 					else "NOTHING"}, ` .. `{lifts} lifts are loaded, the arena's edge {if workspace:Raycast(
-						yard:GetPivot().Position + V(yard:GetAttribute("ArenaApothem") - 900, 300, 0),
+						yard:GetAttribute("Middle") + V(yard:GetAttribute("ArenaApothem") - 900, 300, 0),
 						V(0, -400, 0)
 					)
 					then "too"
