@@ -12,7 +12,8 @@ local Round = require(script.Parent:WaitForChild("Round"))
 
 local Shields = {}
 
-local COLOR = Color3.fromRGB(120, 200, 255)
+-- Deeper than the sky, so the bubble shows in front of it.
+local COLOR = Color3.fromRGB(50, 120, 255)
 
 -- The news that a shield broke can arrive before the shot that broke it. For this many seconds, that shot still finds
 -- where the bubble was.

@@ -228,13 +228,17 @@ function Docks.rigPosition(player: Player): Vector3?
 	return bay and bay.dock.rig.Position
 end
 
--- Plugs a player into their docked mech. Returns whether it worked.
+-- Plugs a player into their docked mech. Returns whether it worked. It doesn't from a spectator seat, which would come
+-- along to the rig.
 function Docks.board(player: Player): boolean
 	local bay = bays[player]
 	local mech = bay and bay.mech
 	local root = mech and mech.PrimaryPart
-	local body = bodyOf(player.Character)
-	if not bay or bay.piloting or not mech or not root or not body then
+	local body, humanoid = bodyOf(player.Character)
+	if not bay or bay.piloting or not mech or not root or not body or not humanoid then
+		return false
+	end
+	if humanoid.SeatPart or player:GetAttribute("Watching") ~= nil then
 		return false
 	end
 	bay.piloting = true

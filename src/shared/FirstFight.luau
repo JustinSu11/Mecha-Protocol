@@ -31,6 +31,13 @@ local MARGIN, GAP = 40, 21
 -- A part of the screen that the marker stays out of, such as the prompt, a button or the crosshair.
 export type Box = { left: number, right: number, top: number, bottom: number }
 
+-- Whether two mechs can hurt each other, as far as first fights go. The target of one only trades damage with the new
+-- player it stands there for. A player's mech is named after their user ID.
+function FirstFight.mayTrade(one: Instance, other: Instance): boolean
+	local first, second = one:GetAttribute("TargetOf"), other:GetAttribute("TargetOf")
+	return (first == nil or other.Name == tostring(first)) and (second == nil or one.Name == tostring(second))
+end
+
 -- The step after looking at the facts. Nothing once it is all done.
 function FirstFight.next(stage: Stage, facts: Facts): Stage?
 	if stage == "Repair" then
