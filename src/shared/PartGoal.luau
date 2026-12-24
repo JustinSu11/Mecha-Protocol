@@ -40,6 +40,21 @@ function PartGoal.words(missing: number): string
 	return `{UiText.number(missing)} Scrap to go, about {fights} good {if fights == 1 then "fight" else "fights"}`
 end
 
+-- What the part's page offers: the button that picks it, or how far the player is once it is their goal.
+export type Button = { isMine: boolean, share: number, words: string }
+PartGoal.SAVE = "SAVE FOR THIS"
+
+-- `goal` is the part the player saves for now. Nothing for a part that Scrap doesn't buy.
+function PartGoal.button(id: string, goal: unknown, scrap: number): Button?
+	local progress = PartGoal.progress(scrap, id)
+	if not progress then
+		return nil
+	elseif goal ~= id then
+		return { isMine = false, share = 0, words = PartGoal.SAVE }
+	end
+	return { isMine = true, share = progress.share, words = PartGoal.words(progress.missing) }
+end
+
 -- Picks a part, or none with "". False if it can't be picked.
 function PartGoal.pick(save: Wish, id: string): boolean
 	if id == "" then

@@ -1,6 +1,6 @@
 --!strict
--- What the Mechs page of the parts window says about each saved mech, and how big its cards are. Built to the frame
--- in docs/screens/shop/slots-pc.jpg and slots-phone.jpg.
+-- What the Mechs page of the parts window says about each saved mech, and how big its cards are. Built to frame 06,
+-- with a locked card for every slot the player could still buy. See docs/screens/ten/mechs.jpg.
 local BuildRules = require("./BuildRules")
 local BuildSummary = require("./BuildSummary")
 local GridFit = require("./GridFit")
@@ -24,18 +24,23 @@ export type Fit = {
 	line: number,
 	edge: number,
 	gap: number,
+	-- How many cards stand on one line.
+	columns: number,
 	card: { w: number, h: number },
 }
 
 -- What a locked card says, and what it says when the player hovers or selects it.
 MechCards.LOCKED = "LOCKED"
 MechCards.LOCKED_HINT = "Buy more slots in the shop"
+MechCards.LOCKED_BUTTON = "GO TO THE SHOP"
+-- What the shop opens on from a locked card.
+MechCards.SHOP = { tab = "Extras", item = "MechSlot" }
 
 -- A window lower than this below its heading gets a phone's sizes, and so does a narrow one.
 local SHORT, NARROW = 450, 700
 type Sizes = { line: number, edge: number, gap: number, narrowest: number, widest: number, low: number, tall: number }
-local BIG: Sizes = { line = 40, edge = 16, gap = 14, narrowest = 230, widest = 300, low = 360, tall = 430 }
-local SMALL: Sizes = { line = 30, edge = 8, gap = 6, narrowest = 150, widest = 200, low = 160, tall = 300 }
+local BIG: Sizes = { line = 40, edge = 16, gap = 14, narrowest = 230, widest = 300, low = 340, tall = 390 }
+local SMALL: Sizes = { line = 30, edge = 8, gap = 6, narrowest = 160, widest = 210, low = 160, tall = 300 }
 -- Room for the scroll bar beside the cards.
 local BAR = 8
 
@@ -84,6 +89,7 @@ function MechCards.fit(width: number, height: number): Fit
 		line = sizes.line,
 		edge = sizes.edge,
 		gap = sizes.gap,
+		columns = columns,
 		card = {
 			w = math.min(GridFit.cell(room, columns, sizes.gap), sizes.widest),
 			h = math.clamp(height - sizes.line - 2 * sizes.edge, sizes.low, sizes.tall),

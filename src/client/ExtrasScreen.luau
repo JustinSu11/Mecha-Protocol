@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local RunService = game:GetService("RunService")
+local GuiService = game:GetService("GuiService")
 local LimitedStock = require(Shared:WaitForChild("LimitedStock"))
 local Looks = require(Shared:WaitForChild("Looks"))
 local MotionSteps = require(Shared:WaitForChild("MotionSteps"))
@@ -20,6 +21,7 @@ local TextPx = require(Shared:WaitForChild("TextPx"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local Builder = require(script.Parent:WaitForChild("Builder"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local LookPage = require(script.Parent:WaitForChild("LookPage"))
 local LookStage = require(script.Parent:WaitForChild("LookStage"))
 local MechLooks = require(script.Parent:WaitForChild("MechLooks"))
@@ -682,7 +684,29 @@ function ExtrasScreen.start()
 			end
 		end
 	end
+	-- The white line around a card that another screen sent the player to.
+	local found = Ui.stroke(slot.button, Ui.colors.head, 3)
+	found.Enabled = false
+	-- Scrolls to the mech slot and marks it.
+	local function showSlot()
+		refresh()
+		found.Enabled = true
+		-- The cards only have their places once the page is drawn.
+		task.delay(0, function()
+			local below = slot.button.AbsolutePosition.Y
+				+ slot.button.AbsoluteSize.Y
+				- panel.AbsolutePosition.Y
+				- panel.AbsoluteSize.Y
+			if below > 0 then
+				panel.CanvasPosition = Vector2.new(0, below / TvScale.now() + CHIP_GAP)
+			end
+			if KeyNames.onPad() then
+				GuiService.SelectedObject = slot.button
+			end
+		end)
+	end
 	local function go(name: string)
+		found.Enabled = false
 		at = name
 		page.open(nil)
 		panel.CanvasPosition = Vector2.zero
@@ -694,10 +718,15 @@ function ExtrasScreen.start()
 			go(name)
 		end)
 	end
-	HangarMenu.addTab(menu, "Extras", function()
+	HangarMenu.addTab(menu, "Extras", function(item: string?)
 		menu.show()
-		-- The starter pack is the best offer until the player has it.
-		go(if has("StarterPack") then "Small items" else STARTER)
+		if item == "MechSlot" then
+			go("Small items")
+			showSlot()
+		else
+			-- The starter pack is the best offer until the player has it.
+			go(if has("StarterPack") then "Small items" else STARTER)
+		end
 	end)
 	Pad.onBack(menu.close, function()
 		if page.look() then
