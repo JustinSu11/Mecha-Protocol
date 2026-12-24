@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local DockPlan = require(ReplicatedStorage.Shared.DockPlan)
 local Looks = require(ReplicatedStorage.Shared.Looks)
+local MechSize = require(ReplicatedStorage.Shared.MechSize)
 local Collisions = require(script.Parent.Collisions)
 local Funnels = require(script.Parent.Funnels)
 local MechAssembly = require(script.Parent.MechAssembly)
@@ -33,7 +34,7 @@ export type Loan = { rig: CFrame, ground: CFrame }
 local free: { Dock } = {}
 local lent: { [Loan]: { dock: Dock, leave: () -> () } } = {}
 local mechs: Folder
--- A mech this close to the middle of a dock is in the way of another one, in studs.
+-- A mech of up to 120 studs this close to the middle of a dock is in the way of another one, in studs.
 local OCCUPIED = 130
 
 local function bodyOf(character: Model?): (BasePart?, Humanoid?)
@@ -58,8 +59,11 @@ end
 local function isOccupied(dock: Dock): boolean
 	local ground = groundOf(dock).Position
 	for _, mech in mechs:GetChildren() do
-		if mech:IsA("Model") and ((mech:GetPivot().Position - ground) * Vector3.new(1, 0, 1)).Magnitude < OCCUPIED then
-			return true
+		if mech:IsA("Model") then
+			local away = ((mech:GetPivot().Position - ground) * Vector3.new(1, 0, 1)).Magnitude
+			if away < OCCUPIED + MechSize.beyond(mech) then
+				return true
+			end
 		end
 	end
 	return false

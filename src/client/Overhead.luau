@@ -1,17 +1,22 @@
 --!strict
--- Takes away the roof over a mech that is so tall that its camera doesn't fit between the two, such as one of 330 studs in its
--- hangar bay. Only the player who looks at that mech stops seeing the roof.
+-- Takes away what is between a mech in its hangar bay and its pilot's camera: the roof over one that is so tall that the camera
+-- doesn't fit below, such as one of 330 studs, and the back of its dock. Only the player who looks at that mech stops seeing
+-- them.
 local CollectionService = game:GetService("CollectionService")
 
 local Overhead = {}
 
 -- Everything that hangs over a hangar bay carries this tag: the roof, its beams and lamps, and the door while it is up.
 local TAG = "Overhead"
+-- What stands right behind a mech in its dock carries this one: the spine and the bay number.
+local BEHIND = "BehindMech"
 -- How far around the mech the roof goes, in studs. The next bay is about 800 away.
 local AROUND = 1500
 -- Everything in a hangar bay that is this high above the floor is over every mech. The door comes lower when it closes, and
 -- then it is a wall again.
 local HIGH = 332
+-- The camera sees past the back of the dock from this many studs in front of it.
+local CLOSE = 20
 
 -- What is away now. The camera doesn't count it as a wall.
 Overhead.away = {} :: { [BasePart]: boolean }
@@ -43,8 +48,21 @@ function Overhead.clear()
 	end
 end
 
--- `middle` is where the mech is, `floor` the height of its feet and `eye` how high its camera wants to be.
-function Overhead.update(middle: Vector3, floor: number, eye: number)
+-- `middle` is where the mech is, `floor` the height of its feet and `wide` how far it reaches to the side. `back` goes from its
+-- middle to where its camera wants to be, and `eye` is how high that is.
+function Overhead.update(middle: Vector3, floor: number, wide: number, back: Vector3, eye: number)
+	local away: { [BasePart]: boolean } = {}
+	local flat = Vector2.new(back.X, back.Z)
+	for _, part in CollectionService:GetTagged(BEHIND) do
+		if part:IsA("BasePart") and flat.Magnitude > 1 then
+			local offset = part.Position - middle
+			local at = Vector2.new(offset.X, offset.Z)
+			local far, aside = at:Dot(flat.Unit), math.abs(at:Cross(flat.Unit))
+			if far > 0 and far < flat.Magnitude + CLOSE and aside < wide + math.max(part.Size.X, part.Size.Z) / 2 then
+				away[part] = true
+			end
+		end
+	end
 	local over: { [BasePart]: boolean } = {}
 	local list: { Instance } = {}
 	local lowest = math.huge
@@ -63,10 +81,11 @@ function Overhead.update(middle: Vector3, floor: number, eye: number)
 	params.FilterDescendantsInstances = list
 	-- In the arena, next to the hangar, there is no roof over the mech.
 	if eye > lowest and workspace:Raycast(middle, Vector3.yAxis * AROUND, params) then
-		set(over)
-	else
-		Overhead.clear()
+		for part in over do
+			away[part] = true
+		end
 	end
+	set(away)
 end
 
 return Overhead

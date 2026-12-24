@@ -89,11 +89,6 @@ return function(dock, meshes, ids, plan, options)
 	end
 	for _, item in dock:GetChildren() do
 		if table.find(GONE, item.Name) then
-			-- The sparks under the crane hook stay.
-			local spark = item:FindFirstChild("SparkAnchor")
-			if spark then
-				spark.Parent = dock
-			end
 			item.Parent = old
 		end
 	end
@@ -167,13 +162,19 @@ return function(dock, meshes, ids, plan, options)
 	local V = Vector3.new
 
 	local frame = group("Frame")
-	piece("DockSpine", frame)
+	-- A pilot's camera is behind it, so their device takes it away while they drive (src/client/Overhead.luau).
+	local function behind(part)
+		part:AddTag("BehindMech")
+	end
+	for _, part in piece("DockSpine", frame) do
+		behind(part)
+	end
 	piece("DockFloor", frame)
 	-- On the other side of the way out than the lift, clear of the floor number.
 	piece("DockProps", frame, CFrame.new(-212, 0, -186))
 	local solids = group("Solids")
 	for _, s in { -1, 1 } do
-		solid(solids, V(s * 40, 192, 198), V(20, 384, 22), "Column")
+		behind(solid(solids, V(s * 40, 192, 198), V(20, 384, 22), "Column"))
 	end
 
 	-- The lift, on the ground with its platform pulled in. Players' devices move everything but the tower
@@ -299,8 +300,9 @@ return function(dock, meshes, ids, plan, options)
 		label.Text = text
 		label.Parent = gui
 		gui.Parent = part
+		return part
 	end
-	sign("Bay number", CFrame.new(0, 352, 182.2), V(119, 51, 0.2), number, Enum.NormalId.Front, COOL)
+	behind(sign("Bay number", CFrame.new(0, 352, 182.2), V(119, 51, 0.2), number, Enum.NormalId.Front, COOL))
 	sign(
 		"Floor number",
 		CFrame.new(-263, 0.15, -231) * CFrame.Angles(0, math.pi / 2, 0),

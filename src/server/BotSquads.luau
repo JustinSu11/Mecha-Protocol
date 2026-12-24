@@ -3,6 +3,7 @@
 -- that the match has room for ride up with everyone else.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
+local MechSize = require(ReplicatedStorage.Shared.MechSize)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local ArenaLaunch = require(script.Parent.ArenaLaunch)
 local BotBrain = require(script.Parent.BotBrain)
@@ -77,14 +78,17 @@ end
 
 -- In front of the door of the airlock, where nothing is in the way to the next one.
 local function outside(airlock: Model, lane: number, hangar: Hangar): Vector3
-	return (spotIn(airlock, lane, hangar) * CFrame.new(0, 0, BotPlan.DOOR)).Position
+	local door = BotPlan.outside(platformOf(airlock).Size.Z)
+	return (spotIn(airlock, lane, hangar) * CFrame.new(0, 0, door)).Position
 end
 
 -- Whether a mech still has to come out of the door.
 local function isInside(airlock: Model, mech: Model): boolean
 	local platform = platformOf(airlock)
 	local at = platform.CFrame:PointToObjectSpace(mech:GetPivot().Position)
-	return math.abs(at.X) < platform.Size.X / 2 and at.Z > -platform.Size.Z / 2 and at.Z < BotPlan.DOOR - 15
+	return math.abs(at.X) < platform.Size.X / 2
+		and at.Z > -platform.Size.Z / 2
+		and at.Z < BotPlan.outside(platform.Size.Z) - 15
 end
 
 local function speedOf(mech: Model): number
@@ -96,7 +100,7 @@ end
 local function isInLane(airlock: Model, mech: Model): boolean
 	local platform = platformOf(airlock)
 	local at = platform.CFrame:PointToObjectSpace(mech:GetPivot().Position)
-	return math.abs(at.X) < platform.Size.X / 2 + LANE_MARGIN and at.Z < BotPlan.DOOR + LANE_MARGIN
+	return math.abs(at.X) < platform.Size.X / 2 + LANE_MARGIN and at.Z < BotPlan.outside(platform.Size.Z) + LANE_MARGIN
 end
 
 -- The players' mechs that drive toward an airlock right now.
@@ -118,7 +122,8 @@ end
 
 -- Whether a mech in an airlock would run into one of its visitors in the door.
 local function isTrapped(airlock: Model, mech: Model, coming: { Model }): boolean
-	local frame, root = platformOf(airlock).CFrame, mech.PrimaryPart
+	local platform, root = platformOf(airlock), mech.PrimaryPart
+	local frame, size = platform.CFrame, platform.Size
 	local at = frame:PointToObjectSpace(mech:GetPivot().Position)
 	local isParked = root ~= nil and root.Anchored
 	for _, visitor in coming do
@@ -126,25 +131,36 @@ local function isTrapped(airlock: Model, mech: Model, coming: { Model }): boolea
 		local visitorRoot = visitor.PrimaryPart
 		local speedZ = if visitorRoot then frame:VectorToObjectSpace(visitorRoot.AssemblyLinearVelocity).Z else nil
 		local closing = BotPlan.closing(speedOf(visitor), speedZ)
-		if not BotPlan.canLeave(at.X, at.Z, speedOf(mech), isParked, from, closing) then
+		local past = MechSize.beyond(visitor)
+		if not BotPlan.canLeave(at.X, at.Z, speedOf(mech), isParked, from, closing, size.X, size.Z, past) then
 			return true
 		end
 	end
 	return false
 end
 
--- Whether an airlock is right in front of a player's dock. That is where they go first.
-local function isAtHome(airlock: Model, hangar: Hangar): boolean
+-- The airlocks closest to the docks of players. That is where they go first.
+local function atHome(hangar: Hangar): { [Model]: boolean }
+	local found: { [Model]: boolean } = {}
 	for _, home in hangar.homes do
-		if (platformOf(airlock).Position - home).Magnitude < BotPlan.AT_HOME then
-			return true
+		local closest: Model? = nil
+		local least = math.huge
+		for _, airlock in hangar.airlocks do
+			local distance = (platformOf(airlock).Position - home).Magnitude
+			if distance < least then
+				closest, least = airlock, distance
+			end
+		end
+		if closest then
+			found[closest] = true
 		end
 	end
-	return false
+	return found
 end
 
 -- The nearest free airlock. One in front of a player's dock only if there is no other.
 local function nearestAirlock(from: Vector3, hangar: Hangar): Model?
+	local homes = atHome(hangar)
 	local held: { [Model]: boolean } = {}
 	for _, squad in squads do
 		held[squad.airlock] = true
@@ -158,10 +174,10 @@ local function nearestAirlock(from: Vector3, hangar: Hangar): Model?
 		if held[airlock] or hangar.claims[airlock] then
 			continue
 		end
-		local distance, atHome = (platformOf(airlock).Position - from).Magnitude, isAtHome(airlock, hangar)
-		local isBetter = if atHome == bestAtHome then distance < least else bestAtHome
+		local distance, isAtHome = (platformOf(airlock).Position - from).Magnitude, homes[airlock] == true
+		local isBetter = if isAtHome == bestAtHome then distance < least else bestAtHome
 		if isBetter and #visitors(airlock, hangar) == 0 then
-			best, least, bestAtHome = airlock, distance, atHome
+			best, least, bestAtHome = airlock, distance, isAtHome
 		end
 	end
 	return best
