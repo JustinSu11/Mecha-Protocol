@@ -29,7 +29,7 @@ local HOLD, SAME, WALKED = 1, 0.99, 2
 -- Returns which way the camera looks now, or nothing if it had to stay as it was.
 local function aim(character: Model, root: BasePart): Vector3?
 	local camera = workspace.CurrentCamera
-	if not camera or camera.CameraType ~= Enum.CameraType.Custom then
+	if not camera then
 		return nil
 	end
 	local head = root.Position + Vector3.new(0, 2, 0)
@@ -71,7 +71,7 @@ local function aim(character: Model, root: BasePart): Vector3?
 end
 
 -- Turns the camera to a clear spot, and again if something that loads late gets in its way.
-local function settle(character: Model, root: BasePart)
+local function turn(character: Model, root: BasePart)
 	local looks, from, began = aim(character, root), root.Position, os.clock()
 	while os.clock() < began + AGAIN_FOR do
 		task.wait(AGAIN_EVERY)
@@ -79,13 +79,32 @@ local function settle(character: Model, root: BasePart)
 		local subject = camera and camera.CameraSubject
 		if not camera or not subject or not subject:IsDescendantOf(character) then
 			return
-		elseif (root.Position - from).Magnitude > WALKED or camera.CameraType ~= Enum.CameraType.Custom then
+		elseif (root.Position - from).Magnitude > WALKED or camera.CameraType ~= Enum.CameraType.Track then
 			return
 		elseif looks and os.clock() > began + HOLD and camera.CFrame.LookVector:Dot(looks) < SAME then
 			return
 		elseif (camera.CFrame.Position - root.Position).Magnitude < CLOSE then
 			looks = aim(character, root) or looks
 		end
+	end
+end
+
+-- How often the camera was turned so far. A new clone can be moved to its rig while the last turn still runs.
+local turns = 0
+
+-- On a touch screen, Roblox's own camera turns by itself: it goes back to where it was a frame ago, and undid every turn
+-- made here. As `Track` it is the same camera without that.
+local function settle(character: Model, root: BasePart)
+	local camera = workspace.CurrentCamera
+	if not camera or camera.CameraType == Enum.CameraType.Scriptable then
+		return
+	end
+	turns += 1
+	local this = turns
+	camera.CameraType = Enum.CameraType.Track
+	turn(character, root)
+	if turns == this and camera.CameraType == Enum.CameraType.Track then
+		camera.CameraType = Enum.CameraType.Custom
 	end
 end
 
