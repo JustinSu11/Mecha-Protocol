@@ -1,0 +1,42 @@
+-- My own tries, on top of level 2. Pass one to Shots.shot(Tries[n], camera).
+-- Picks: Clear = 2, Cloudy = 3, GoldenMorning = 4. Try 1 is the step before 2.
+local c = Color3.fromRGB
+local Tries = {}
+
+Tries[1] = {
+	base = "Clear",
+	attributes = { ClockTime = 13.6, Brightness = 3.96, Ambient = c(158, 154, 152), OutdoorAmbient = c(184, 180, 180), CloudCover = 0.45, CloudDensity = 0.35, CloudColor = c(255, 255, 255) },
+	YardSky = { SunAngularSize = 11 },
+	YardAir = { Density = 0.2, Offset = 0.15, Haze = 0.5, Glare = 0, Color = c(190, 206, 250), Decay = c(120, 150, 235) },
+	YardGrade = { Brightness = 0, Contrast = 0.1, Saturation = 0.16, TintColor = c(255, 244, 250) },
+	Lighting = { ExposureCompensation = 0.55, EnvironmentDiffuseScale = 0.6, EnvironmentSpecularScale = 0.8 },
+}
+
+Tries[2] = {
+	base = "Clear",
+	attributes = { ClockTime = 13.6, Brightness = 3.6, Ambient = c(200, 192, 186), OutdoorAmbient = c(222, 214, 208), CloudCover = 0.45, CloudDensity = 0.35, CloudColor = c(255, 255, 255) },
+	YardSky = { SunAngularSize = 11 },
+	YardAir = { Density = 0.2, Offset = 0.15, Haze = 0.5, Glare = 0, Color = c(190, 206, 250), Decay = c(120, 150, 235) },
+	YardGrade = { Brightness = 0.02, Contrast = 0.04, Saturation = 0.2, TintColor = c(255, 244, 248) },
+	Lighting = { ExposureCompensation = 0.5, EnvironmentDiffuseScale = 0.6, EnvironmentSpecularScale = 1 },
+}
+
+Tries[3] = {
+	base = "Cloudy",
+	attributes = { ClockTime = 11, Brightness = 3.4, Ambient = c(186, 180, 176), OutdoorAmbient = c(206, 200, 198), CloudCover = 0.58, CloudDensity = 0.4, CloudColor = c(246, 246, 250) },
+	YardSky = { SunAngularSize = 11 },
+	YardAir = { Density = 0.2, Offset = 0.15, Haze = 0.5, Glare = 0, Color = c(196, 208, 246), Decay = c(136, 160, 230) },
+	YardGrade = { Brightness = 0.02, Contrast = 0.05, Saturation = 0.18, TintColor = c(255, 245, 249) },
+	Lighting = { ExposureCompensation = 0.45, EnvironmentDiffuseScale = 0.6, EnvironmentSpecularScale = 1 },
+}
+
+Tries[4] = {
+	base = "RustSunset",
+	attributes = { ClockTime = 8.8, Brightness = 3.8, Ambient = c(188, 176, 170), OutdoorAmbient = c(210, 196, 188), CloudCover = 0.5, CloudDensity = 0.4, CloudColor = c(255, 238, 214) },
+	YardSky = { SunAngularSize = 11 },
+	YardAir = { Density = 0.2, Offset = 0.15, Haze = 1.2, Glare = 0.2, Color = c(255, 216, 170), Decay = c(240, 184, 130) },
+	YardGrade = { Brightness = 0.01, Contrast = 0.06, Saturation = 0.18, TintColor = c(255, 243, 238) },
+	Lighting = { ExposureCompensation = 0.45, EnvironmentDiffuseScale = 0.6, EnvironmentSpecularScale = 0.8 },
+}
+
+return Tries
