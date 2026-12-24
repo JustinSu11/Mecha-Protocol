@@ -1,0 +1,167 @@
+===== SETUP ANSWER (b4ede229, unchanged)
+flat arena, 3200 studs to its edge, 32 lifts of 360 by 360, 352 deep
+no upload yet: LiftPlatform.Trim
+Bay 01: 42 parts
+Dock01: 368 instances
+Bay 02: 42 parts
+Dock02: 364 instances
+Bay 03: 42 parts
+Dock03: 364 instances
+Bay 04: 42 parts
+Dock04: 364 instances
+Bay 05: 42 parts
+Dock05: 364 instances
+Bay 06: 42 parts
+Dock06: 364 instances
+Bay 07: 42 parts
+Dock07: 364 instances
+Bay 08: 42 parts
+Dock08: 364 instances
+Bay 09: 42 parts
+Dock09: 364 instances
+Bay 10: 42 parts
+Dock10: 364 instances
+Bay 11: 42 parts
+Dock11: 364 instances
+Bay 12: 42 parts
+Dock12: 364 instances
+Bay 13: 42 parts
+Dock13: 364 instances
+Bay 14: 42 parts
+Dock14: 364 instances
+Bay 15: 42 parts
+Dock15: 364 instances
+Bay 16: 42 parts
+Dock16: 364 instances
+Bay 17: 42 parts
+Dock17: 364 instances
+Bay 18: 42 parts
+Dock18: 364 instances
+Bay 19: 42 parts
+Dock19: 364 instances
+Bay 20: 42 parts
+Dock20: 364 instances
+Bay 21: 42 parts
+Dock21: 364 instances
+Bay 22: 42 parts
+Dock22: 364 instances
+Bay 23: 42 parts
+Dock23: 364 instances
+Bay 24: 42 parts
+Dock24: 364 instances
+Bay 25: 42 parts
+Dock25: 364 instances
+Bay 26: 42 parts
+Dock26: 364 instances
+Bay 27: 42 parts
+Dock27: 364 instances
+Bay 28: 42 parts
+Dock28: 364 instances
+Bay 29: 42 parts
+Dock29: 364 instances
+Bay 30: 42 parts
+Dock30: 364 instances
+Bay 31: 42 parts
+Dock31: 364 instances
+Bay 32: 42 parts
+Dock32: 364 instances
+Yard: 543 parts
+Outer ground: 40 parts
+ok: the pivot of SoloYard moved 0 studs
+LiftDepth 352, HangarMiddle 0, 0, 0
+done in 18 s
+
+===== SERVER LOG of the whole run: test, pictures and slow start (SlowRise 30). Times are UTC. The Client had no warnings or errors
+SERVER LOG FINAL
+12:35:29 Warning The archive can't reach its data stores: You must publish this place to the web to access DataStore.
+12:35:29 Warning Clans can't reach their data stores: You must publish this place to the web to access DataStore.
+12:35:29 Warning Studio tester kit: every part, crate and color. It is never saved. Set Workspace TesterKit to false to stop
+12:35:29 Warning Couldn't look up <player>'s weekly reward: ServerScriptService.Server.Showcase:62: The archive's data stores couldn't be opened
+12:35:30 Output YARDTEST PASS the player has a dock after 0.9 s
+12:35:37 Output YARDTEST the player's dock is Dock01
+12:35:37 Output YARDTEST PASS 8 of 8 practice targets stand in the yard
+12:35:37 Output YARDTEST PASS no bots in the hangar (0: )
+12:35:37 Output YARDTEST PASS the match knows that this map has a yard
+12:35:38 Output YARDTEST PASS from the floor in 0 s
+12:35:42 Output YARDTEST the spectator sits 1997 studs from their dock
+12:35:43 Output YARDTEST PASS from a spectator's seat in 0.5 s (seated first: true)
+12:36:02 Output YARDTEST PASS small at 103.3 studs a second, turns 0: in the gate after 9.7 s, 1874 studs from its dock after 18.4 s, 0 aside, height -1.3 to 0, leans 0 degrees at most
+12:36:56 Output YARDTEST PASS lopsided at 61.5 studs a second, turns 90: in the gate after 16 s, 1873 studs from its dock after 30.6 s, 1 aside, height -1.3 to 0, leans 0 degrees at most
+12:38:05 Output YARDTEST PASS giant at 16.3 studs a second, turns 0: in the gate after 59.5 s, 1119 studs from its dock after 68.7 s, 0 aside, height -1.3 to 0, leans 0 degrees at most
+12:40:06 Output YARDTEST PASS 20 of 20 mechs at 420 studs a second stayed under the dome (farthest 0)
+12:40:12 Output YARDTEST PASS the server put back a mech that jumped by 0, 2600, 0: now -0, 51, 2000 from the middle
+12:40:15 Output YARDTEST PASS the server put back a mech that jumped by 0, 0, 3000: now -0, 51, 2000 from the middle
+12:40:17 Output YARDTEST PASS the server put back a mech that jumped by 0, -900, 0: now -0, 50, 2000 from the middle
+12:40:21 Output YARDTEST weapons are on in the yard: true, place Yard
+12:40:29 Warning Couldn't look up <player>'s weekly reward: ServerScriptService.Server.Showcase:62: The archive's data stores couldn't be opened
+12:40:31 Output YARDTEST PASS the target is at 60% after 8 s of fire
+12:40:40 Output YARDTEST PASS another player's mech is at 100% after 8 s of fire
+12:41:02 Output YARDTEST PASS the target is whole again 22 s later
+12:41:04 Output YARDTEST PASS giant, falling and tilted: out in the yard counts as ready after 0 s
+12:41:06 Output YARDTEST PASS giant, falling and tilted: the mech moved 0 studs before the loading screen covers it
+12:41:09 Output YARDTEST PASS giant, falling and tilted: the loading screen stays 4 s (launch after 0.8 s)
+12:41:10 Output YARDTEST PASS giant, falling and tilted: the countdown shows 6 s on the way up
+12:41:10 Output YARDTEST PASS giant, falling and tilted, when the screen goes away: 12 mechs, 0 without a lift, feet at most 2 studs off (Grumpy Ferret, hover gap 0), leaning 0 degrees, 0 studs over the edge
+12:41:15 Output YARDTEST PASS giant, falling and tilted: up after 5.5 s
+12:41:16 Output YARDTEST PASS giant, falling and tilted, when the lift is up: 12 mechs, 0 without a lift, feet at most 1.3 studs off (Lucky Pigeon, hover gap 0), leaning 0.1 degrees, 0 studs over the edge
+12:41:16 Output YARDTEST PASS giant, falling and tilted: 12 mechs in the match, bots included
+12:41:16 Output YARDTEST giant, falling and tilted, the player's side at "Loading" (1.1 s): camera 830 studs from the mech, under it NOTHING, 0 lifts are loaded, the arena's edge not
+12:41:16 Output YARDTEST giant, falling and tilted, the player's side sees the mech jump 0.8 s after the start of "Loading"
+12:41:16 Output YARDTEST giant, falling and tilted, the player's side at "Launching" (4.9 s): camera 352 studs from the mech, under it Platform 52 studs down, 11 lifts are loaded, the arena's edge too
+12:41:16 Output YARDTEST giant, falling and tilted, the player's side at "Raised" (10.9 s): camera 944 studs from the mech, under it Platform 52 studs down, 11 lifts are loaded, the arena's edge too
+12:41:16 Output YARDTEST giant, falling and tilted, the camera is at most 944 studs from the mech on the way up
+12:41:16 Output YARDTEST giant, falling and tilted, the longest frame during "Loading" takes 112 ms
+12:41:16 Output YARDTEST giant, falling and tilted, the longest frame during "Launching" takes 25 ms
+12:41:16 Output YARDTEST giant, falling and tilted, the longest frame during "Raised" takes 25 ms
+12:41:16 Output YARDTEST giant, falling and tilted, the longest frame during "Ready" takes 774 ms
+12:41:22 Output YARDTEST PASS giant, falling and tilted: 6 s into the fight the mech is at height 55
+12:41:30 Output YARDTEST PASS giant, falling and tilted: the mech is back in its dock (53 studs from its middle)
+12:41:30 Output YARDTEST PASS giant, falling and tilted: 0 mechs are left over
+12:41:33 Output YARDTEST PASS lopsided, above the stage: out in the yard counts as ready after 0 s
+12:41:38 Output YARDTEST PASS lopsided, above the stage: the mech moved 0 studs before the loading screen covers it
+12:41:41 Output YARDTEST FAIL lopsided, above the stage: the loading screen stays 3.9 s (launch after 4.2 s)
+12:41:41 Output YARDTEST PASS lopsided, above the stage: the countdown shows 6 s on the way up
+12:41:41 Output YARDTEST PASS lopsided, above the stage, when the screen goes away: 12 mechs, 0 without a lift, feet at most 2 studs off (Greasy Otter, hover gap 0), leaning 0 degrees, 0 studs over the edge
+12:41:47 Output YARDTEST PASS lopsided, above the stage: up after 5.5 s
+12:41:47 Output YARDTEST PASS lopsided, above the stage, when the lift is up: 12 mechs, 0 without a lift, feet at most 1.1 studs off (Hungry Pigeon, hover gap 0), leaning 0 degrees, 0 studs over the edge
+12:41:47 Output YARDTEST PASS lopsided, above the stage: 12 mechs in the match, bots included
+12:41:47 Output YARDTEST lopsided, above the stage, the player's side at "Loading" (4.2 s): camera 501 studs from the mech, under it StageGuard 51 studs down, 0 lifts are loaded, the arena's edge not
+12:41:47 Output YARDTEST lopsided, above the stage, the player's side sees the mech jump 0.9 s after the start of "Loading"
+12:41:47 Output YARDTEST lopsided, above the stage, the player's side at "Launching" (8.1 s): camera 434 studs from the mech, under it Platform 52 studs down, 12 lifts are loaded, the arena's edge too
+12:41:47 Output YARDTEST lopsided, above the stage, the player's side at "Raised" (14.1 s): camera 501 studs from the mech, under it Platform 52 studs down, 12 lifts are loaded, the arena's edge too
+12:41:47 Output YARDTEST lopsided, above the stage, the camera is at most 501 studs from the mech on the way up
+12:41:47 Output YARDTEST lopsided, above the stage, the longest frame during "Loading" takes 91 ms
+12:41:47 Output YARDTEST lopsided, above the stage, the longest frame during "Launching" takes 47 ms
+12:41:47 Output YARDTEST lopsided, above the stage, the longest frame during "Raised" takes 19 ms
+12:41:47 Output YARDTEST lopsided, above the stage, the longest frame during "Ready" takes 794 ms
+12:41:53 Output YARDTEST PASS lopsided, above the stage: 6 s into the fight the mech is at height 54
+12:42:02 Output YARDTEST PASS lopsided, above the stage: the mech is back in its dock (225 studs from its middle)
+12:42:02 Output YARDTEST PASS lopsided, above the stage: 0 mechs are left over
+12:42:04 Output YARDTEST PASS small, in the gate: out in the yard counts as ready after 0 s
+12:42:08 Output YARDTEST PASS small, in the gate: the mech moved 0 studs before the loading screen covers it
+12:42:11 Output YARDTEST FAIL small, in the gate: the loading screen stays 3.9 s (launch after 3.3 s)
+12:42:11 Output YARDTEST PASS small, in the gate: the countdown shows 6 s on the way up
+12:42:11 Output YARDTEST PASS small, in the gate, when the screen goes away: 12 mechs, 0 without a lift, feet at most 2 studs off (<player>, hover gap 0), leaning 0 degrees, 0 studs over the edge
+12:42:17 Output YARDTEST PASS small, in the gate: up after 5.5 s
+12:42:17 Output YARDTEST PASS small, in the gate, when the lift is up: 12 mechs, 0 without a lift, feet at most 2.3 studs off (Stubborn Moose, hover gap 8), leaning 0 degrees, 0 studs over the edge
+12:42:17 Output YARDTEST PASS small, in the gate: 12 mechs in the match, bots included
+12:42:17 Output YARDTEST small, in the gate, the player's side at "Loading" (3.4 s): camera 258 studs from the mech, under it YardFloor 51 studs down, 0 lifts are loaded, the arena's edge not
+12:42:17 Output YARDTEST small, in the gate, the player's side sees the mech jump 0.9 s after the start of "Loading"
+12:42:17 Output YARDTEST small, in the gate, the player's side at "Launching" (7.3 s): camera 224 studs from the mech, under it Platform 52 studs down, 11 lifts are loaded, the arena's edge too
+12:42:17 Output YARDTEST small, in the gate, the player's side at "Raised" (13.3 s): camera 258 studs from the mech, under it Platform 52 studs down, 11 lifts are loaded, the arena's edge too
+12:42:17 Output YARDTEST small, in the gate, the camera is at most 258 studs from the mech on the way up
+12:42:17 Output YARDTEST small, in the gate, the longest frame during "Loading" takes 84 ms
+12:42:17 Output YARDTEST small, in the gate, the longest frame during "Launching" takes 23 ms
+12:42:17 Output YARDTEST small, in the gate, the longest frame during "Raised" takes 47 ms
+12:42:17 Output YARDTEST small, in the gate, the longest frame during "Ready" takes 883 ms
+12:42:23 Output YARDTEST PASS small, in the gate: 6 s into the fight the mech is at height 54
+12:42:32 Output YARDTEST PASS small, in the gate: the mech is back in its dock (52 studs from its middle)
+12:42:32 Output YARDTEST PASS small, in the gate: 0 mechs are left over
+12:42:32 Output YARDTEST RESULT done
+12:42:32 Output YARDTEST ready for pictures
+12:42:58 Output YARDTEST the mech is out in the yard
+12:45:29 Warning Couldn't look up <player>'s weekly reward: ServerScriptService.Server.Showcase:62: The archive's data stores couldn't be opened
+12:46:32 Output YARDTEST NOTE LiftState Loading at 12:46:32
+12:46:36 Output YARDTEST NOTE LiftState Launching at 12:46:36
+12:47:08 Output YARDTEST NOTE LiftState Raised at 12:47:08
+12:47:38 Output YARDTEST NOTE LiftState Ready at 12:47:38
