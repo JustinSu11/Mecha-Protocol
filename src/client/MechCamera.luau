@@ -276,7 +276,10 @@ function MechCamera.leave()
 	end
 	RunService:UnbindFromRenderStep("LastView")
 	camera.CameraType = Enum.CameraType.Custom
-	MechCamera.release()
+	-- They can already watch or pilot another mech by now, and then the camera belongs there.
+	if not followed then
+		MechCamera.release()
+	end
 end
 
 return MechCamera
