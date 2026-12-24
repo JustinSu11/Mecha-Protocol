@@ -1,5 +1,6 @@
 --!strict
 -- A see-through forcefield over the arena. Mechs can fly under it, and neither they nor their shots get out.
+local Flight = require(game:GetService("ReplicatedStorage").Shared.Flight)
 local DomeShape = require(script.Parent.DomeShape)
 
 local Dome = {}
@@ -74,6 +75,11 @@ function Dome.build(yard: Model)
 	local top = corners[#corners]
 	add(dome, "Panel", Vector3.new(top.out * 2, THICK, top.out * 2), center * CFrame.new(0, top.y, 0))
 	dome.Parent = yard
+end
+
+-- How high the feet of a mech can get over the arena, in the world.
+function Dome.ceiling(): number?
+	return if middle then middle.Y + Flight.CEILING else nil
 end
 
 -- Whether a place is under the dome.
