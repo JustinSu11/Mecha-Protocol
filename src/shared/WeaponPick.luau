@@ -187,7 +187,7 @@ function WeaponPick.atTop(count: number, around: Around): (number, number, numbe
 		end
 		each = WeaponPick.width(count, WeaponPick.TOP_WIDTH, around.width / 2 - ARCS - edge)
 		if each >= WeaponPick.TOP_LEAST then
-			return edge, math.max(below, lines.bottom, leave.bottom), each
+			return edge, math.max(below, lines.bottom, leave.bottom + BESIDE), each
 		end
 	end
 	-- So many kinds only fit across the middle. They start below what they reach under.
