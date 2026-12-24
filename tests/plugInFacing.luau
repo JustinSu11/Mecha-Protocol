@@ -85,7 +85,7 @@ local function plugIn(device: string)
 				return item({})
 			end,
 		},
-		TouchButtons = { bind = nothing, unbind = nothing },
+		TouchButtons = { bind = nothing, unbind = nothing, show = nothing },
 		Trigger = { arm = nothing },
 		TvScale = {
 			fit = nothing,
@@ -110,6 +110,9 @@ local function plugIn(device: string)
 				faced = facing
 			end,
 			tipWait = nothing,
+			isFlying = function()
+				return false
+			end,
 			crouchDepth = function()
 				return 0
 			end,

@@ -796,7 +796,7 @@ Justin showed this with three pictures on 2026-12-18, because the first Crawler 
 
 Two utility parts support movement:
 
-- **Thrusters** push in the direction they face for as long as the player holds the boost key, for speed and harder rams. Thrusters that push up answer the jump key instead, as Robocraft's VTOL does. While they push, every player sees a flame out of the back of each one: a white-hot core, an orange flame with a dark edge, streaks, embers, smoke and a glow on what is nearby. A wider thruster has a bigger flame, phones show only the core, the flame and the glow, and a cloak hides it from other players. Claude's choice, after Justin asked for animation on everything that moves on 2026-12-21. Thrusters that push up let a mech fly, which Justin decided on 2026-12-18.
+- **Thrusters** push in the direction they face for as long as the player holds the boost key, for speed and harder rams. Thrusters that push up answer the jump key instead, as Robocraft's VTOL does. While they push, every player sees a flame out of the back of each one, and thrusters that push up burn the whole time they carry the mech, also while it holds its height: a white-hot core, an orange flame with a dark edge, streaks, embers, smoke and a glow on what is nearby. A wider thruster has a bigger flame, phones show only the core, the flame and the glow, and a cloak hides it from other players. Claude's choice, after Justin asked for animation on everything that moves on 2026-12-21. Thrusters that push up let a mech fly, which Justin decided on 2026-12-18.
 - **Hover stabilizers** reduce a hover mech's drift and tilt. They also resist spinning, so a spinner build leaves them off.
 
 Starting values for drift: a mech on nothing but hover pads speeds up, stops and resists a push with 40% of the usual force, or 70% with a stabilizer. Tracks have 125%, so the same push moves them 20% less, and 179% with Anchor.
@@ -812,7 +812,7 @@ A thruster pushes from the spot it is attached to, so an off-center one turns th
 - The game adds up all thruster pushes into one force and one turn on the mech's body. It doesn't simulate each part.
 - **Starting values:** one Junk-Grade thruster adds about 30 studs per second to the starter mech, and all thrusters together add at most 80. Spins stop at 8 radians per second, a little over one turn a second. Anything but hover pads keeps 15% of a spin, and a hover stabilizer keeps 25%.
 - **Jumps:** thrusters that push up throw the mech off the ground once each time the jump key is pressed. Lighter mechs jump higher, up to about 50 studs. Thrusters that push down do nothing.
-- **Flying:** as long as the jump key is held, the same thrusters keep lifting the mech, and the sink key makes them let go. Letting go drops it, and pressing again catches it. These details are Claude's choice, to tune in playtests: there is no fuel, any thruster that pushes up is enough, and the lift is its thrust divided by the mech's weight, up to 60 studs a second. One Junk-Grade thruster lifts the starter mech at close to 30. In the air a mech steers at its normal speed but drifts like one on hover pads. It never falls faster than 200 studs a second.
+- **Flying:** thrusters that push up let a mech fly. Justin chose on 2026-12-24 that a flyer holds its height, that one too heavy for what lifts it sinks, and that flying has a top. The rest is Claude's choice, to tune in playtests: there is no fuel, and the lift is what pushes the mech up, divided by its weight, up to 60 studs a second. Holding the jump key for a quarter of a second takes it off the ground, so a shorter tap is only a jump, and pressing it in the air catches a falling mech. Holding it rises, letting go holds the height, and the sink key takes it down at 60 studs a second until it lands. With a lift under 20 the mech is too heavy to fly: it can't take off, and in the air the jump key only makes it sink, more slowly the more lift it has and never as fast as a fall. It can fly up to 1,800 studs over the arena's floor, and its lift fades over the last 100. [The dome](#the-arena) is lower than that, so for now the dome stops a flyer first. One Junk-Grade thruster lifts the starter mech at close to 30. In the air a mech steers at its normal speed but drifts like one on hover pads, and it leans up to 6 degrees into where it flies. Losing the thrusters in the air makes it fall. It never falls faster than 200 studs a second.
 
 **Robocraft's keys**
 
@@ -821,13 +821,14 @@ Justin chose on 2026-12-21 to use Robocraft's keys exactly ([Robocraft's Manual 
 | Key | Computer | Gamepad | Phone | What it does |
 | --- | --- | --- | --- | --- |
 | Jump | Space | A | Roblox's own Jump button | Legs jump, quadruped legs hover after the jump, thrusters that push up lift the mech, and hover pads rise |
-| Sink | Shift | Left stick click | A Sink button, on a mech on nothing but hover pads or on legs without skates | Hover pads sink, flying thrusters let go, and legs crouch |
+| Sink | Shift | Left stick click | A Sink button, on a mech in the air, on nothing but hover pads or on legs without skates | Hover pads sink, a mech in the air goes down, and legs crouch |
 | Boost | Ctrl | Left trigger | The Boost button | The sprint meter, and thrusters that push along or spin the mech |
 
 - **Every leg jumps,** as Robocraft's mech legs do: plain legs about 20 studs, spider legs 15, skating legs 12, on top of the reverse-joint legs' 35 and quadruped legs' 18. Mixed with wheels or hover pads the jump gets lower, and tracks still stop it. A Spring now only matters to a mech without jumping legs. The heights are Claude's choice.
 - **Hover pads change height,** as Robocraft's hovers do: they start at 8 studs, as Justin chose, and rise or sink 20 studs a second between 2 and 40 studs over the ground. Above 25 studs the mech counts as off the ground, so flak bursts on it. These numbers are Claude's choice.
 - **Legs crouch,** as Robocraft's mech legs do: while a mech on nothing but legs holds the sink key, its body drops 35% of its height in 0.3 seconds and it walks at half speed, so less of it shows over cover. Its knees bend so the feet stay on the ground, every player sees it, and its legs stop colliding until it stands up. The numbers are Claude's choice, to tune in playtests.
-- The phone's Sink button takes the Skate button's place, since a mech that has it never has skating legs. A flyer on a phone sinks by letting go of Jump.
+- The phone's Sink button takes the Skate button's place. On the ground, a mech that has it never has skating legs. In the air nothing skates, so the Skate button makes way until the mech lands.
+- Legs don't crouch in the air. A mech that sink has landed crouches while the key stays held, and stands up when it is let go.
 
 **Mechs tip over**
 
