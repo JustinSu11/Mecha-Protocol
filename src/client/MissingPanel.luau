@@ -193,7 +193,7 @@ function MissingPanel.new(parent: Instance, changed: (id: string, count: number)
 			end
 			row.name.Text = string.upper(`{short.count}x {part.name}`)
 			row.grade.Text = string.upper(Grades.names[part.grade])
-			row.grade.TextColor3 = Ui.gradeColor(part.grade)
+			row.grade.TextColor3 = Ui.gradeText(part.grade)
 			row.button.Size = UDim2.fromOffset(sizes.button, math.min(Ui.tall(34), sizes.row))
 			row.button.TextSize = Ui.text(sizes.text, if sizes == SMALL then sizes.text else nil)
 			if way.kind == "Scrap" then

@@ -1,6 +1,6 @@
 --!strict
--- Who destroyed whom, at the top right during a fight and while watching one, as in Robocraft. No box, and each line
--- fades after a moment.
+-- Who destroyed whom, at the top right during a fight and while watching one, as in Robocraft. Each line has a dark plate,
+-- because red and blue names can't be read on orange sand, and fades after a moment.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -13,6 +13,9 @@ local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local Feed = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("KillFeed"))
 
 local KillFeed = {}
+
+-- The plate's room at each side of a line, and what shows between two plates.
+local SIDES, BETWEEN = 6, 1
 
 -- The names of the player's squad and of the others, as in the design.
 local FRIEND, ENEMY = "4fb3ff", "ff7a7d"
@@ -51,10 +54,10 @@ function KillFeed.start()
 		local label = Ui.label(gui, "", 15, Ui.fonts.strong)
 		label.AnchorPoint = Vector2.new(1, 0)
 		label.AutomaticSize = Enum.AutomaticSize.X
-		label.TextXAlignment = Enum.TextXAlignment.Right
 		label.TextWrapped = false
 		label.RichText = true
-		Ui.outline(label)
+		label.BackgroundColor3 = Ui.colors.steel
+		Ui.pad(label, SIDES, 0)
 		labels[at] = label
 	end
 	gui.Parent = playerGui
@@ -142,7 +145,7 @@ function KillFeed.start()
 		if scores and screen.X >= screen.Y then
 			room = screen.X - scores.right - 2 * place.right
 		end
-		local most = Feed.letters(screen.X, screen.Y, room)
+		local most = Feed.letters(screen.X, screen.Y, room - 2 * SIDES)
 		local colors = {
 			plain = Ui.colors.bone:ToHex(),
 			friend = FRIEND,
@@ -156,13 +159,9 @@ function KillFeed.start()
 				local faded = Feed.fade(now - entry.at) or 1
 				label.Text = Feed.text(entry.line, most, colors)
 				label.TextSize = Ui.text(place.text, place.text)
-				label.Size = UDim2.fromOffset(0, place.tall)
+				label.Size = UDim2.fromOffset(0, place.tall - BETWEEN)
 				label.TextTransparency = faded
-				for _, shadow in label:GetChildren() do
-					if shadow:IsA("UIShadow") then
-						shadow.Transparency = faded
-					end
-				end
+				label.BackgroundTransparency = 1 - (1 - Ui.PANEL_FADE) * (1 - faded)
 				wide = math.max(wide, TvScale.size(label).X)
 			end
 		end

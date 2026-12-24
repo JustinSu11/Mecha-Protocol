@@ -30,6 +30,8 @@ export type Painter = {
 	apply: (build: BuildRules.Build, index: number) -> BuildRules.Build,
 	applyAll: (build: BuildRules.Build) -> BuildRules.Build,
 	hint: () -> string,
+	-- The picked color, where a controller starts.
+	first: () -> GuiButton?,
 }
 
 local SWATCH = Ui.tall(38)
@@ -406,6 +408,10 @@ function BuilderPaint.new(
 			return `Click a part to color its effects: {nameOf(color)}.`
 		end
 		return `Click a part to paint its {area} color: {nameOf(color)}.`
+	end
+
+	function painter.first(): GuiButton?
+		return colorButtons[color]
 	end
 
 	return painter

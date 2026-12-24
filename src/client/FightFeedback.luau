@@ -25,10 +25,10 @@ local FightFeedback = {}
 local MARK_FOR, COUNT_FOR = 0.2, 0.9
 -- How far the marks sit from the aim spot, and how long they are, in pixels.
 local MARK_AT, MARK_LENGTH = 11, 10
--- Seconds the line about a lost gun stays, and longer when it was the last one. Then its size, and how far its bottom
--- sits above the aim spot, in pixels: over the marks and the damage count, so it never covers the line below.
+-- Seconds the line about a lost gun stays, and longer when it was the last one. Then how far its bottom sits above the
+-- aim spot, in pixels: over the marks and the damage count, so it never covers the line below. And the gap to that line.
 local LOST_FOR, LAST_LOST_FOR = 3, 6
-local LOST_WIDTH, LOST_HEIGHT, LOST_ABOVE = 300, 40, 36
+local LOST_ABOVE, LOST_GAP = 36, 2
 
 local function number(source: Instance?, name: string, otherwise: number): number
 	local value = source and source:GetAttribute(name)
@@ -75,11 +75,17 @@ function FightFeedback.start()
 	gui.DisplayOrder = -1
 	gui.IgnoreGuiInset = true
 	gui.ResetOnSpawn = false
+	-- The red reaches the real edges of the glass, also beside a phone's notch, where nothing else may go.
+	local glass = Instance.new("ScreenGui")
+	glass.Name = "DamageEdges"
+	glass.DisplayOrder = -1
+	glass.ScreenInsets = Enum.ScreenInsets.None
+	glass.ResetOnSpawn = false
 	local edges = {
-		addEdge(gui, UDim2.fromScale(1, 0.2), Vector2.new(0, 0), 90),
-		addEdge(gui, UDim2.fromScale(1, 0.2), Vector2.new(0, 1), 270),
-		addEdge(gui, UDim2.fromScale(0.14, 1), Vector2.new(0, 0), 0),
-		addEdge(gui, UDim2.fromScale(0.14, 1), Vector2.new(1, 0), 180),
+		addEdge(glass, UDim2.fromScale(1, 0.2), Vector2.new(0, 0), 90),
+		addEdge(glass, UDim2.fromScale(1, 0.2), Vector2.new(0, 1), 270),
+		addEdge(glass, UDim2.fromScale(0.14, 1), Vector2.new(0, 0), 0),
+		addEdge(glass, UDim2.fromScale(0.14, 1), Vector2.new(1, 0), 180),
 	}
 	local marks = Instance.new("Frame")
 	marks.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -98,21 +104,21 @@ function FightFeedback.start()
 	count.Visible = false
 	local status = Ui.label(gui, "", 16, Ui.fonts.title)
 	status.AnchorPoint = Vector2.new(0.5, 0)
-	status.Size = UDim2.fromOffset(FightFeel.STATUS.width, FightFeel.STATUS.height)
-	Ui.outline(status)
+	status.Size = UDim2.fromOffset(0, FightFeel.STATUS.height)
 	status.TextXAlignment = Enum.TextXAlignment.Center
-	status.TextWrapped = false
+	Ui.plate(status, true)
 	status.Visible = false
 	local notice = Ui.label(gui, "", 16, Ui.fonts.title)
 	notice.AnchorPoint = Vector2.new(0.5, 1)
-	notice.Size = UDim2.fromOffset(LOST_WIDTH, LOST_HEIGHT)
 	notice.TextColor3 = Ui.colors.short
-	Ui.outline(notice)
 	notice.TextXAlignment = Enum.TextXAlignment.Center
-	notice.TextYAlignment = Enum.TextYAlignment.Bottom
-	notice.TextWrapped = false
+	-- On the arena's orange sand the light red can't be read without a plate.
+	Ui.plate(notice, true)
+	notice.Size = UDim2.new()
+	notice.AutomaticSize = Enum.AutomaticSize.XY
 	notice.Visible = false
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	glass.Parent = gui.Parent
 
 	-- The armed mech's guns a moment ago, and those that broke off while the line about them shows.
 	local gunsOf: Instance? = nil
@@ -218,14 +224,18 @@ function FightFeedback.start()
 			number(mech, "Scrap", 0)
 		)
 		notice.Visible = spot ~= nil and words ~= nil
-		if spot and words then
-			notice.Text = words
-			notice.Position = UDim2.fromOffset(spot.X, spot.Y - LOST_ABOVE)
-		end
-		if spot and status.Visible then
-			local screen = TvScale.size(gui)
-			local buttons = TouchButtons.boxes(gui.AbsolutePosition)
-			status.Position = UDim2.fromOffset(FightFeel.statusSpot(spot.X, spot.Y, screen.X, screen.Y, buttons))
+		if spot then
+			local above = spot.Y - LOST_ABOVE
+			if status.Visible then
+				local screen = TvScale.size(gui)
+				local buttons = TouchButtons.boxes(gui.AbsolutePosition)
+				local x, y = FightFeel.statusSpot(spot.X, spot.Y, screen.X, screen.Y, buttons)
+				status.Position = UDim2.fromOffset(x, y)
+				-- On an upright phone a button can push that line up here.
+				above = if y < spot.Y then math.min(above, y - LOST_GAP) else above
+			end
+			notice.Text = words or ""
+			notice.Position = UDim2.fromOffset(spot.X, above)
 		end
 	end)
 end

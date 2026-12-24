@@ -202,6 +202,7 @@ function Tablet.start()
 	panel.Visible = false
 	panel:GetPropertyChangedSignal("Visible"):Connect(function()
 		isShown = panel.Visible
+		HangarMenu.cover(isShown)
 	end)
 	local limit = Instance.new("UISizeConstraint")
 	limit.MaxSize = Vector2.new(900, 560)

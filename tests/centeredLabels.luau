@@ -182,6 +182,7 @@ local modules: { [string]: any } = {
 	Grades = Grades,
 	GridFit = GridFit,
 	TextPx = TextPx,
+	TextColor = require("../src/shared/TextColor"),
 	BuyText = require("../src/shared/BuyText"),
 	TouchSize = require("../src/shared/TouchSize"),
 	Parts = {},

@@ -229,6 +229,8 @@ local edges: { Edge } = {}
 type Fold = { gui: ScreenGui, burger: TextButton, dot: Frame, bars: { Frame }, back: Frame, hint: Frame }
 local fold: Fold? = nil
 local isUnfolded = false
+-- While a screen that isn't one of these windows has the middle, such as the leaderboard.
+local isCovered = false
 -- The bars of the hamburger button, and the room around the open buttons.
 local BAR_WIDTH, BAR_HEIGHT, BAR_GAP, FOLD_PAD = 22, 3, 7, 5
 -- The line above the buttons that names the controller's button for them.
@@ -283,13 +285,13 @@ local function arrange()
 	local isFolded, piloting = EdgeColumn.folds(screen.X, screen.Y, HangarMenu.tall()), isPiloting()
 	local shown: { Edge } = {}
 	for _, edge in edges do
-		if edge.isWanted then
+		if edge.isWanted and not isCovered then
 			table.insert(shown, edge)
 		end
 	end
 	isUnfolded = isUnfolded and isFolded and #shown > 0
 	for _, edge in edges do
-		edge.button.Visible = edge.isWanted and (isUnfolded or not isFolded)
+		edge.button.Visible = edge.isWanted and not isCovered and (isUnfolded or not isFolded)
 		if not isFolded then
 			edge.place()
 		end
@@ -393,6 +395,12 @@ local function makeFold(): Fold
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	return { gui = gui, burger = burger, dot = dot, bars = bars, back = back, hint = hint }
+end
+
+-- Hides the buttons at the left edge behind a screen that isn't one of these windows, or shows them again.
+function HangarMenu.cover(isOn: boolean)
+	isCovered = isOn
+	arrange()
 end
 
 -- Adds a button that folds away on a phone, in `order` from the first. Call what it returns to show or hide the button.
