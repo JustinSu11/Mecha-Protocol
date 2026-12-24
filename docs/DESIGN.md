@@ -199,6 +199,8 @@ Justin's words, 2026-12-24 at 11:30 UTC: "instead of the floor opening up they j
 4. All lifts rise at the same moment, and weapons turn on when they lock into place. A squad always comes up together on one lift. The bots of the match are on theirs already.
 5. The raised platforms stay where they are for the whole match. They show where squads came up, so players can play detective and track each other down.
 
+**The loading screen** ([picture](screens/ten/loading.jpg)) shows the arena's name, a picture of it once one is uploaded, one tip, the squad and the other pilots with their level and title, how many bots come, and the three steps of getting there. It fades out when the lifts start, and after 15 seconds at the latest.
+
 The yard and the arena are in the same server, so the server simply moves the mechs while the loading screen covers the view.
 
 **A map with airlocks has no queue,** until the new hangar is in the game: a squad is ready while one of its mechs stands in an airlock that no other squad was in first, which counts like being queued for the clock above. The door shuts in 2 seconds, and the floor sinks with everyone on it. The code tells the two apart by the `HangarDoor` in the airlock models.
@@ -276,7 +278,8 @@ Justin approved this on 2026-12-24: "In the last two minutes the safe ground shr
 - **How small:** 700 studs from middle to edge. The edge never moves faster than 80% of the slowest fighter's walking speed, or 20 studs a second if that is more, so the circle stays larger when it has to.
 - **Outside:** a mech loses 2% of its whole health a second, in a bite once a second. Its shield takes it first, then the parts farthest out, one after the other. Nobody gets a kill or damage score for it, and nothing repairs out there. What counts is the middle of the mech over the ground, so flying doesn't help. An admin's god mode still protects.
 - **Bots** that are outside walk back in before they fight on.
-- **In the code so far:** the server drains the mechs and publishes the circle. The wall and the words on the HUD still have to be designed.
+- **The edge in the world:** a pale yellow see-through wall, 600 studs high, that players see and shoot through, with a yellow line with black stripes on the ground. Those in the match and those who watch it see it. The hangar stands inside the arena, so nobody else does.
+- **What a pilot reads** ([picture](screens/ten/closing.jpg), [outside](screens/ten/outside.jpg)): while the circle stands still, "The arena closes in 0:10" and how far the edge is, under the squads' scores. Outside, a red plate says to get back in and how far, with an arrow to the nearest safe ground, and that health drains and nothing repairs. The edges of the screen turn red, steady with fewer flashes on. The repair button says OFF. On a small screen the plate moves aside or down, clear of the weapons and the lines.
 
 ### HUD
 

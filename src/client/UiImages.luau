@@ -42,6 +42,15 @@ UiImages.icons = {
 	Border10 = "",
 	Border11 = "",
 	Border12 = "",
+	-- The loading screen's picture of each arena map, by its id in Maps.luau.
+	ArenaMechyard = "",
+	ArenaDryDock = "",
+	ArenaGlacier = "",
+	ArenaCrevasse = "",
+	ArenaFairground = "",
+	ArenaWatchHill = "",
+	ArenaCaldera = "",
+	ArenaSlagWorks = "",
 	-- White masks for tinting. Use a horizontal slice at x=16..240 and the full 128 height.
 	BuyPlate = "113476064234255",
 } :: { [string]: string }

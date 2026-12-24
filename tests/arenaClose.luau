@@ -230,4 +230,46 @@ Storm.step(0, 0.25, 2, true, { far, mechAt(19000, 0) })
 assert(published:GetAttribute("CloseRadius") == published:GetAttribute("CloseFinal") and not worn[far])
 Storm.stop()
 
+-- A screen works the radius out from the published plan and the server's time the circle starts to move: it stands for
+-- 15 seconds, then moves for 90.
+local drawn = { middle = { x = 0, z = 0 }, start = 1600, final = 700 }
+assert(ArenaClose.radiusAt(drawn, 1000, 985) == 1600 and ArenaClose.radiusAt(drawn, 1000, 1000) == 1600)
+assert(near(ArenaClose.radiusAt(drawn, 1000, 1045), 1150, 1e-6))
+assert(ArenaClose.radiusAt(drawn, 1000, 1090) == 700 and ArenaClose.radiusAt(drawn, 1000, 2000) == 700)
+
+-- The arrow: degrees to turn right from where the camera looks, toward the middle. A camera that looks along -Z has
+-- +X at its right.
+local home = { x = 0, z = 0 }
+local function turn(x: number, z: number, lookX: number, lookZ: number): number
+	return ArenaClose.bearing({ x = x, z = z }, home, lookX, lookZ)
+end
+assert(near(turn(0, 900, 0, -1), 0), "straight ahead")
+assert(near(math.abs(turn(0, -900, 0, -1)), 180), "behind")
+assert(near(turn(-900, 0, 0, -1), 90), "to the right")
+assert(near(turn(900, 0, 0, -1), -90), "to the left")
+assert(near(turn(0, 900, 1, 0), -90), "it turns with the camera")
+-- A camera that looks down gives a shorter line over the ground, which points the same way.
+assert(near(turn(-900, 0, 0, -0.2), 90))
+
+-- The words, with the design's frames: 10 seconds left to stand still, 210 studs inside, 90 outside.
+assert(ArenaClose.warning(1000, 990) == "The arena closes in 0:10")
+assert(ArenaClose.warning(1000, 985.2) == "The arena closes in 0:15")
+-- Once it moves, the warning goes.
+assert(ArenaClose.warning(1000, 1000) == nil and ArenaClose.warning(1000, 1050) == nil)
+assert(ArenaClose.insideWords(212) == "You are inside, 210 studs from the edge")
+assert(ArenaClose.outsideWords(88) == "Outside: get back in, 90 studs")
+-- Never "0 studs" to someone who is outside.
+assert(ArenaClose.outsideWords(0.5) == "Outside: get back in, 10 studs")
+assert(ArenaClose.OUTSIDE_COSTS == "You lose 2% health a second and can't repair")
+
+-- Where the warning stands on the screen: in the middle, aside when the weapons are there, or else below.
+local weapons = { left = 420, right = 640, top = 0, bottom = 80 }
+local lines = { left = 8, right = 130, top = 0, bottom = 90 }
+local x, y = ArenaClose.place(800, 200, 50, 20, {}, 4)
+assert(x == 300 and y == 20)
+x, y = ArenaClose.place(800, 260, 50, 20, { weapons, lines }, 4)
+assert(x >= 134 and x + 260 <= 416 and y == 20, "between the lines and the weapons")
+x, y = ArenaClose.place(800, 320, 50, 20, { weapons, lines }, 4)
+assert(x == 240 and y >= 90, "no room beside them, so below")
+
 print("ok: the circle starts around everyone, never outruns them, stays in the arena and drains whoever is outside")
