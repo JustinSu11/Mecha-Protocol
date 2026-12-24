@@ -1179,10 +1179,7 @@ end
 function CrateAction.build(name: string, camera: Camera, id: string, best: string): CrateDrop.Film
 	local undo: { () -> () } = {}
 	local function destroy()
-		for index = #undo, 1, -1 do
-			undo[index]()
-		end
-		table.clear(undo)
+		FilmKit.undo(undo)
 	end
 	local worked, gui, skipWords, draw = pcall(build, undo, name, camera, id, best)
 	if not worked then

@@ -2,6 +2,7 @@
 -- A rock high above the clouds at dawn, only on this device: the place where a mech fires its new part in the crate film.
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local FilmKit = require(script.Parent:WaitForChild("FilmKit"))
 local FilmStage = require(script.Parent:WaitForChild("FilmStage"))
 
 local FilmPeak = {}
@@ -73,10 +74,7 @@ function FilmPeak.new(isLight: boolean, suns: { Vector3 }): Peak
 	folder.Name = "FilmPeak"
 	local undo: { () -> () } = {}
 	local function destroy()
-		for index = #undo, 1, -1 do
-			undo[index]()
-		end
-		table.clear(undo)
+		FilmKit.undo(undo)
 		folder:Destroy()
 		-- Last, so the hangar's light only goes on once everything is back.
 		Lighting:SetAttribute("FilmStage", nil)

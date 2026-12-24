@@ -51,6 +51,18 @@ function FilmKit.destroy(kit: Kit)
 	kit.gui:Destroy()
 end
 
+-- Undoes what a film changed, the last change first. A step that fails is reported and never keeps the others from running, because
+-- then the player would stay in the light of the film.
+function FilmKit.undo(steps: { () -> () })
+	for index = #steps, 1, -1 do
+		local worked, problem = pcall(steps[index])
+		if not worked then
+			warn("The crate film couldn't undo a step:", problem)
+		end
+	end
+	table.clear(steps)
+end
+
 -- ---------- in the world
 
 function FilmKit.block(parent: Instance, size: Vector3, frame: CFrame, color: Color3, material: Enum.Material?): Part
