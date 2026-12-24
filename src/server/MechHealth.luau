@@ -7,6 +7,7 @@ local Achievements = require(ReplicatedStorage.Shared.Achievements)
 local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
 local Damage = require(ReplicatedStorage.Shared.Damage)
 local Energy = require(ReplicatedStorage.Shared.Energy)
+local FirstFight = require(ReplicatedStorage.Shared.FirstFight)
 local MechStats = require(ReplicatedStorage.Shared.MechStats)
 local Passives = require(ReplicatedStorage.Shared.Passives)
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
@@ -82,6 +83,7 @@ function MechHealth.enemiesOf(mech: Model): { Model }
 	for other in entries do
 		local squad = other:GetAttribute("Squad")
 		local isEnemy = other ~= mech and (squad == nil or squad ~= mech:GetAttribute("Squad"))
+		isEnemy = isEnemy and FirstFight.mayTrade(mech, other)
 		if isEnemy and other:GetAttribute("Practice") == mech:GetAttribute("Practice") then
 			table.insert(enemies, other)
 		end
@@ -376,6 +378,9 @@ function MechHealth.hitPart(
 	end
 	local squad = mech:GetAttribute("Squad")
 	if squad ~= nil and squad == attacker:GetAttribute("Squad") then
+		return 0, 0
+	end
+	if not FirstFight.mayTrade(mech, attacker) then
 		return 0, 0
 	end
 	local entry = entries[mech]

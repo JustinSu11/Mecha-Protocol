@@ -466,4 +466,95 @@ assert(not world.tick() and world.targets[1].gone and not world.save.firstFightD
 -- Nobody gets a second one.
 world = play({ firstFightDone = true, crates = {} })
 assert(#world.targets == 0 and world.guide() == nil and world.boards == 0)
+
+-- The target belongs to one new player. Two of them can train in the same practice arena, and nobody else can take
+-- that lesson from them: not by shooting their target, and their target can't hurt anyone else. Real damage code.
+do
+	local Damage = require("../src/shared/Damage")
+	local standIns: { [string]: any } = {
+		Achievements = require("../src/shared/Achievements"),
+		BuildRules = require("../src/shared/BuildRules"),
+		Damage = Damage,
+		Energy = { refill = function() end },
+		FirstFight = Steps,
+		Fights = { record = function() end },
+		MechAssembly = {
+			partsOf = function(block)
+				return { block:GetAttribute("Index") }
+			end,
+		},
+		MechDrive = {},
+		MechStats = {},
+		Passives = require("../src/shared/Passives"),
+		Recoil = require("../src/shared/Recoil"),
+		Repair = require("../src/shared/Repair"),
+		Shove = require("../src/shared/Shove"),
+		WreckNotice = {},
+	}
+	local services = {
+		Debris = {},
+		Players = {
+			GetPlayerByUserId = function()
+				return nil
+			end,
+		},
+		ReplicatedStorage = { Shared = standIns },
+	}
+	local health = luau.load(fs.readFile("src/server/MechHealth.luau"), {
+		environment = {
+			game = {
+				GetService = function(_, name)
+					return services[name]
+				end,
+			},
+			script = { Parent = standIns },
+			require = function(module)
+				return module
+			end,
+			Instance = {
+				new = function()
+					return {}
+				end,
+			},
+			task = { spawn = function() end },
+		},
+	})()
+
+	local function fighter(mech: any): any
+		local blocks = {}
+		for index, placed in StarterKit.build do
+			local block: any = { Name = placed.id }
+			function block.IsA()
+				return true
+			end
+			function block.GetAttribute(_, key)
+				return if key == "Index" then index else nil
+			end
+			table.insert(blocks, block)
+		end
+		function mech.GetChildren()
+			return blocks
+		end
+		mech.Destroying = { Once = function() end }
+		mech:SetAttribute("Armed", true)
+		mech:SetAttribute("Practice", "Practice02")
+		health.add(mech, StarterKit.build, function() end)
+		return mech
+	end
+	world = play(newSave())
+	local mine, theirs = fighter(world.targets[1]), fighter(newThing("8", Vector3.zero))
+	local owner = fighter(newThing("7", Vector3.zero))
+	local function deals(attacker: any, target: any): number
+		return (health.hitPart(target, 1, 1, attacker, "Shot"))
+	end
+	assert(deals(owner, mine) == 1, "A new player can't hurt their own target")
+	assert(deals(theirs, mine) == 0, "Someone else damaged a new player's target")
+	assert(deals(mine, theirs) == 0, "A target damaged someone it doesn't belong to")
+	assert(deals(mine, owner) == 1, "The target can't shoot back")
+	assert(deals(owner, theirs) == 1 and deals(theirs, owner) == 1, "Players in a practice arena can't fight")
+	-- Missiles, arms and abilities go by this, so they don't pick it either.
+	assert(table.find(health.enemiesOf(owner), mine) and table.find(health.enemiesOf(mine), owner))
+	assert(not table.find(health.enemiesOf(theirs), mine), "Their missiles home onto someone else's target")
+	assert(not table.find(health.enemiesOf(mine), theirs), "The target's missiles home onto someone else")
+end
 print("ok: the prompts, the marker and every step of the first fight")
