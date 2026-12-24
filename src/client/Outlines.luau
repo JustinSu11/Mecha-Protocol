@@ -2,6 +2,7 @@
 -- Outlines every other mech in a fight: blue for squadmates and red for everyone else.
 -- Spectators see the colors of the player they are watching.
 local Players = game:GetService("Players")
+local EachChild = require(script.Parent:WaitForChild("EachChild"))
 
 local Outlines = {}
 
@@ -40,17 +41,19 @@ function Outlines.start()
 			refresh(mech)
 		end
 	end
-	local function watch(mech: Instance)
-		mech:GetAttributeChangedSignal("Armed"):Connect(refreshAll)
-		mech:GetAttributeChangedSignal("Squad"):Connect(refreshAll)
-		mech:GetAttributeChangedSignal("Cloaked"):Connect(refreshAll)
-		refreshAll()
-	end
 	player:GetAttributeChangedSignal("Watching"):Connect(refreshAll)
-	mechs.ChildAdded:Connect(watch)
-	for _, mech in mechs:GetChildren() do
-		watch(mech)
-	end
+	EachChild.watch(mechs, function(mech)
+		local connections = {}
+		for _, name in { "Armed", "Squad", "Cloaked" } do
+			table.insert(connections, mech:GetAttributeChangedSignal(name):Connect(refreshAll))
+		end
+		refreshAll()
+		return function()
+			for _, connection in connections do
+				connection:Disconnect()
+			end
+		end
+	end)
 end
 
 return Outlines

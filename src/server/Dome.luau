@@ -85,4 +85,9 @@ function Dome.holds(position: Vector3): boolean
 	return DomeShape.holds(radius, Vector3.new(offset.X, 0, offset.Z).Magnitude, offset.Y)
 end
 
+-- Whether a place is so far under the arena that a mech there sank or fell through its ground.
+function Dome.isUnder(position: Vector3): boolean
+	return middle ~= nil and middle:PointToObjectSpace(position).Y < -DomeShape.DEEPEST
+end
+
 return Dome

@@ -28,4 +28,6 @@ assert(BuyText.crate(nil, 29, false) == "NOT FOR SALE", "A restricted player see
 assert(BuyText.crate(1600, nil, false) == "NOT FOR SALE")
 assert(BuyText.crate(nil, 29, true) == "29 ROBUX" and BuyText.crate(1600, nil, true) == "1,600 SCRAP")
 assert(BuyText.crate(nil, nil, true) == "COMING SOON")
+-- While Roblox hasn't answered yet, it is neither for sale nor refused.
+assert(BuyText.crate(1600, 29, nil) == "CHECKING", "A player still being checked is told the crate isn't for sale")
 print("ok: buy buttons show the right price and saving")
