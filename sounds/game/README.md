@@ -14,6 +14,38 @@ Danny's agent makes them all, since 2026-12-24. The request is in [docs/HANDOFF.
 - **Takes** are the same sound recorded again. They take turns, so a fast gun doesn't sound like a machine that repeats one file.
 - **No music and no voices.** Nobody has decided on any.
 
+## Bullets, energy and plasma
+
+Justin on 2026-12-24: "Some of our weapons are actual bullets, where some of our weapons are energy and plasma. Their names should be pretty obvious as to which is which and their weapon sounds should sound like that too."
+
+- **Bullets** are anything solid: shells, grenades, pellets, darts and rockets too. 158 guns shoot them, and they use the names under [Weapons](#weapons) and [Hits and blasts](#hits-and-blasts). A Nail Gun, a Howitzer and a Grenadier sound like gunpowder and steel.
+- **Energy** is electricity and light: all 36 railguns, the 12 repair beams, and the 8 guns below.
+- **Plasma** is burning gas: the 14 guns below.
+
+`src/shared/ShotKind.luau` has the list. Claude sorted it by name, and by the model where the name doesn't say.
+
+| Name | Which guns play it | Length | Takes |
+| --- | --- | --- | --- |
+| `CannonPlasma` | Cataclysm Cannon, World-Breaker | 2.5 s | 1 |
+| `CannonHitPlasma` | What those two hit | 3 s | 1 |
+| `MachineGunEnergy` | Thunderhead | 0.4 s | 4 |
+| `MachineGunPlasma` | Firestorm | 0.4 s | 4 |
+| `ScattergunEnergy` | Thunderclap | 1 s | 1 |
+| `ScattergunPlasma` | Fire Cage | 1 s | 1 |
+| `MortarPlasma` | Magma Pipe, Rift Vent, Sun Bell | 1.2 s | 1 |
+| `LauncherEnergy` | Singularity Seed, which shoots a tiny black hole | 1 s | 1 |
+| `LauncherPlasma` | Eruptor, Firebloom, Burning Cracks, Chorus of Suns, Splinter Sun | 1 s | 1 |
+| `FlakEnergy` | Cloudbreaker, Lightkeeper | 0.7 s | 1 |
+| `FlakPlasma` | Meteor Shower, Icarus | 0.7 s | 1 |
+| `MissileEnergy` | Stormchaser, Seraph's Arrow | 1.7 s | 1 |
+| `DroneEnergy` | Thunderbird | 0.3 s | 3 |
+| `HitEnergy` | A shot of energy lands on armor, a railgun's too | 0.9 s | 3 |
+| `HitPlasma` | A shot of plasma lands on armor, except a cannon's | 0.9 s | 3 |
+| `BurstEnergy` | An energy shell goes off, on the ground or in the air | 1.2 s | 1 |
+| `BurstPlasma` | A plasma shell goes off, on the ground or in the air | 2 s | 1 |
+
+These are all new. Until they exist, those guns sound like the ones that shoot bullets.
+
 ## Weapons
 
 | Name | When it plays | Length | Takes |
@@ -39,7 +71,7 @@ Danny's agent makes them all, since 2026-12-24. The request is in [docs/HANDOFF.
 
 | Name | When it plays | Length | Takes |
 | --- | --- | --- | --- |
-| `Hit` | A bullet or a railgun shot lands on armor, up to 12 a second. Harder hits play louder | 0.9 s | 3 |
+| `Hit` | A bullet lands on armor, up to 12 a second. Harder hits play louder | 0.9 s | 3 |
 | `HeavyHit` | A missile or a fist lands on armor | 1 s | 1 |
 | `Ram` | Two mechs crash into each other | 1.6 s | 1 |
 | `Burst` | A launcher's shell goes off | 1.2 s | 1 |
