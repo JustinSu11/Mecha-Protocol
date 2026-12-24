@@ -73,6 +73,8 @@ local modules: { [string]: any } = {
 		end,
 	},
 	UiSounds = { play = function() end },
+	-- What a controller does on the card is in tests/matchRewardPad.luau.
+	Pad = { panel = function() end },
 	TvScale = {
 		fit = function() end,
 		size = function()
