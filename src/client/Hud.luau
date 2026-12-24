@@ -750,6 +750,7 @@ function Hud.start()
 		local board = Scoreboard.decode(if typeof(scoreText) == "string" then scoreText else "")
 		local ownSquad = Scoreboard.squadOf(board, player.UserId)
 		resultsBand.show(if hasCard then results else nil, screen, board, ownSquad, shown.timeLeft)
+		HangarMenu.setResults(hasCard)
 		-- The squads' scores show during the player's own fight, above the plate.
 		local ownScore: Scoreboard.Squad? = nil
 		if hasPanel and ownSquad then

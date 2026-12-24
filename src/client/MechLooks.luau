@@ -145,14 +145,15 @@ end
 -- A block's place on the grid while the mech is at rest, counted from its middle.
 local function onGrid(middle: Middle, block: BasePart): CFrame
 	local now = (if BodyParts.bounces(block) then middle.body else middle.root):ToObjectSpace(block.CFrame)
-	local half = CELL / 2
+	-- Cubes fill their cells. Other parts, such as a shield, don't, so the middle of those can be on any stud.
+	local step = if Parts.block[block.Name] then CELL / 2 else 1
 	local x, y, z = now.X, now.Y, now.Z
 	local right, up = now.RightVector, now.UpVector
 	local function straight(way: Vector3): Vector3
 		return toVector(MechLayout.faceOut(MechLayout.faceAlong({ x = way.X, y = way.Y, z = way.Z })))
 	end
 	return CFrame.fromMatrix(
-		Vector3.new(math.round(x / half), math.round(y / half), math.round(z / half)) * half,
+		Vector3.new(math.round(x / step), math.round(y / step), math.round(z / step)) * step,
 		straight(right),
 		straight(up)
 	)
