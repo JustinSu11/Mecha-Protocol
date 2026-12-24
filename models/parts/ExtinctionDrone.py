@@ -13,7 +13,7 @@ MESHES = {
     "Secondary.HaloA": [("featA", None)],
     "Secondary.HaloB": [("featB", None)],
     "Primary": [("*", ("Primary",))],
-    "Accent": [("*", ("Accent",))],
+    "Accent": [("*", ("Accent", "Detail"))],
     "Hardware": [("*", ("Hardware",))],
     "Glow": [("*", ("Glow",))],
 }
@@ -53,7 +53,129 @@ def _night(at):
 
 SHADES = {"Glow": lit(GLOW, _night), "Secondary.HaloA": _feathers, "Secondary.HaloB": _feathers}
 # How many triangles the model has that every mech carries. The whole one shows up close.
-PLAIN = 9000
+PLAIN = 10200
+
+
+def over_shell(points, sizes, out, side):
+    """A spot on a shell of `kit.shell` with the KEEL cut: t runs along it and u across it, from -1 to 1. It returns the spot and
+    the way it faces."""
+    path = curve([Vector(q) for q in points], 6)
+    side, out = Vector(side), Vector(out)
+
+    def at(t, u, under=False):
+        def line(t):
+            x = min(max(t, 0), 1) * (len(path) - 1)
+            i = min(int(x), len(path) - 2)
+            return path[i].lerp(path[i + 1], x - i)
+
+        x = min(max(t, 0), 1) * (len(sizes) - 1)
+        i = min(int(x), len(sizes) - 2)
+        f = (x - i) ** 2 * (3 - 2 * (x - i))
+        a, b = (lo + (hi - lo) * f for lo, hi in zip(sizes[i], sizes[i + 1]))
+        ahead = (line(t + 0.02) - line(t - 0.02)).normalized()
+        ridge = ahead.cross(side).normalized()
+        ridge = ridge if ridge.dot(out) > 0 else -ridge
+        w = abs(u)
+        v = 0.98 if w <= 0.12 else 0.98 * (0.96 - w) / 0.84 if w <= 0.96 else -0.35 * (w - 0.96) / 0.04
+        return line(t) + side * (u * a) + ridge * ((-0.5 if under else v) * b)
+
+    def spot(t, u, under=False):
+        along_ = at(t + 0.03, u, under) - at(t - 0.03, u, under)
+        across_ = at(t, u + 0.03, under) - at(t, u - 0.03, under)
+        normal = along_.cross(across_).normalized()
+        middle = at(t, 0, under) - at(t, 0) * 0.5 - at(t, 0, True) * 0.5
+        return at(t, u, under), normal if normal.dot(middle) > 0 else -normal
+
+    return spot
+
+
+def cap(q, ch, low, high):
+    """A plate that lies on something: its top and its rim, without the face against what carries it."""
+    bm = q.mesh[ch]
+    a, b = [bm.verts.new(v) for v in low], [bm.verts.new(v) for v in high]
+    for i in range(len(a)):
+        j = (i + 1) % len(a)
+        bm.faces.new((a[i], a[j], b[j], b[i]))
+    bm.faces.new(b)
+
+
+def plume(q, trim, spot, t0, t1, u, w, under=False, lift=0.2):
+    """One feather plate from t0 to its point at t1: the plate, its quill and the worn edge around the point."""
+    mid = t0 + (t1 - t0) * 0.62
+
+    def on(t, u, high):
+        point, normal = spot(t, max(-0.99, min(0.99, u)), under)
+        return point + normal * high
+
+    ring = [(t0, u - w * 0.8, 0.05), (t0, u + w * 0.8, 0.05), (mid, u + w, 0.14), (t1, u, lift), (mid, u - w, 0.14)]
+    cap(q, "Primary", [on(a, b, -0.1) for a, b, _ in ring], [on(a, b, h) for a, b, h in ring])
+    # the quill
+    quill = [(t0 + (t1 - t0) * 0.08, u - w * 0.11, 0.1), (t0 + (t1 - t0) * 0.08, u + w * 0.11, 0.1), (t0 + (t1 - t0) * 0.82, u, lift + 0.03)]
+    cap(trim, "Detail", [on(a, b, h - 0.1) for a, b, h in quill], [on(a, b, h + 0.06) for a, b, h in quill])
+    # the worn edge
+    for side in (-1, 1):
+        edge = [(mid, u + side * w, 0.14), (t1, u, lift), (t1 - (t1 - t0) * 0.13, u, lift - 0.02), (mid - (t1 - t0) * 0.02, u + side * w * 0.77, 0.135)]
+        cap(trim, "Detail", [on(a, b, h - 0.04) for a, b, h in edge], [on(a, b, h + 0.045) for a, b, h in edge])
+
+
+def half_shell(q, ch, spot, way, gap):
+    """One side of the shell on the back, with the gap down its middle."""
+    rings = []
+    for k in range(11):
+        t = k / 10
+        end = 0.93 if k in (0, 10) else 1
+        ring = [spot(t, way * u * end)[0] for u in (gap, 0.62, 0.96, 1.0)]
+        low = [spot(t, way * u * end, True)[0] for u in (0.7, gap)]
+        rings.append([tuple(v) for v in ring + low])
+    q.loft(ch, FLAT, rings)
+
+
+def perch(b):
+    """What lies on the perch: a stepped rim, vents, bolts, a grille around the light, a hub and ribs below."""
+    q, fine = b.node("keepperch", soft=0), b.node("perchbolts", soft=0, ornament=True)
+    tube_ = [(0, 2.78), (0, 3.0), (0.6, 3.0), (1, 2.9), (1, 2.78), (0, 2.78)]
+    q.turned("Primary", (0, 0, -5.1), (0, 0, -4.82), tube_, 32)
+    for i in range(8):
+        a = TAU * (i + 0.5) / 8
+        out, way = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+        # a vent in the rim
+        q.slab("Hardware", frame(out * 3.38 + Vector((0, 0, -5.28)), way, Z), box(-0.62, -0.22, 0.62, 0.22, 0.07), 0.16, 0.04)
+        for k in (-1, 0, 1):
+            fine.slab("Detail", frame(out * 3.54 + way * (k * 0.3) + Vector((0, 0, -5.28)), way, Z), box(-0.08, -0.16, 0.08, 0.16, 0.03), 0.06, 0.015)
+        # a clamp between two vents
+        b_ = TAU * i / 8
+        o2, w2 = Vector((math.cos(b_), math.sin(b_), 0)), Vector((-math.sin(b_), math.cos(b_), 0))
+        if i % 2 == 0:
+            q.slab("Accent", frame(o2 * 3.4 + Vector((0, 0, -5.28)), w2, Z), box(-0.2, -0.36, 0.2, 0.36, 0.08), 0.18, 0.05)
+    for i in range(16):
+        a = TAU * (i + 0.5) / 16
+        at = Vector((math.cos(a) * 2.89, math.sin(a) * 2.89, -4.84))
+        fine.turned("Accent", at, at + Vector((0, 0, 0.16)), [(0, 0.1), (0.6, 0.1), (1, 0.06)], 6)
+    # the grille around the light
+    for i in range(24):
+        a = TAU * i / 24
+        out, way = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+        fine.slab("Hardware", frame(out * 2.47 + Vector((0, 0, -4.86)), out, way), box(-0.27, -0.08, 0.27, 0.08), 0.24, 0.04)
+    q.turned("Accent", (0, 0, -4.8), (0, 0, -4.6), [(0, 1.6), (0, 1.72), (1, 1.72), (1, 1.6), (0, 1.6)], 28)
+    # the hub inside it, and a port for each claw of light
+    q.turned("Primary", (0, 0, -4.8), (0, 0, -4.52), [(0, 1.35), (0.5, 1.35), (1, 1.2)], 24)
+    q.turned("Hardware", (0, 0, -4.55), (0, 0, -4.36), [(0, 0.62), (0.6, 0.62), (1, 0.45)], 16)
+    for i in range(6):
+        a = TAU * i / 6
+        out, way = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+        fine.slab("Hardware", frame(out * 0.95 + Vector((0, 0, -4.54)), out, way), box(-0.26, -0.14, 0.26, 0.14, 0.05), 0.1, 0.03)
+        at = Vector((math.cos(a + TAU / 12) * 1.02, math.sin(a + TAU / 12) * 1.02, -4.54))
+        fine.turned("Accent", at, at + Vector((0, 0, 0.16)), [(0, 0.12), (0.6, 0.12), (1, 0.07)], 6)
+    # below: spokes in the hollow of the foot, and a bolted cover
+    for i in range(8):
+        a = TAU * i / 8
+        out, way = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+        q.slab("Hardware", frame(out * 1.95 + Vector((0, 0, -5.98)), out, way), box(-0.95, -0.2, 0.95, 0.2), 0.3, 0.06)
+    q.turned("Primary", (0, 0, -5.7), (0, 0, -6.0), [(0, 1.15), (0.6, 1.15), (1, 1.0)], 20)
+    for i in range(8):
+        a = TAU * (i + 0.5) / 8
+        at = Vector((math.cos(a) * 0.72, math.sin(a) * 0.72, -5.9))
+        fine.turned("Accent", at, at + Vector((0, 0, -0.1)), [(0, 0.13), (0.7, 0.13), (1, 0.08)], 6)
 
 
 def build():
@@ -85,6 +207,11 @@ def build():
         )
         return up
 
+    tiles = b.node("keepfeathers", (0, 0, 0), None, 0)
+    trim = b.node("quills", (0, 0, 0), None, 0, True)
+    works = b.node("keepworks", (0, 0, 0), None, 0)
+    fine = b.node("works", (0, 0, 0), None, 0, True)
+    lashes = b.node("lashes", (0, 0, 0), None, 0)
     featA = b.node("featA", (0, 0, 0), None, 0)
     featB = b.node("featB", (0, 0, 0), None, 0)
     DARK.clear()
@@ -99,7 +226,7 @@ def build():
             p.horn("Glow", [V_(a) + V_(d).normalized() * L * u + n * 0.16 for u in (0.16, 0.5, 0.84)], [0.08, 0.13, 0.04], 5)
 
     # the perch: a dark disc with a ring of light, and three claws of armor around it
-    spun(p, "Hardware", (0, 0, -6), (0, 0, -4.7), [(0, 3.4), (0.3, 3.4), (0.5, 2.9), (1, 2.5)], 32)
+    spun(p, "Hardware", (0, 0, -6), (0, 0, -4.7), [(0.2, 2.75), (0, 2.95), (0, 3.4), (0.3, 3.4), (0.5, 2.9), (1, 2.5)], 32)
     spun(p, "Primary", (0, 0, -5.55), (0, 0, -5.0), ring(3.0, 3.45, 0.55, 0.12), 32)
     spun(p, "Accent", (0, 0, -5.04), (0, 0, -4.96), ring(3.14, 3.24, 0.08, 0.02), 32)
     for i in range(4):
@@ -148,17 +275,32 @@ def build():
         feather(
             p, "Primary", OW + V_(((i - 2) * 0.55, -1.6, -1.6)), ((i - 2) * 0.22, -0.75, -1.0), (0, -1, 0.7), 3.5 - 0.3 * abs(i - 2), 1.0
         )  # tail
-    shell(
-        p,
-        "Primary",
-        [OW + V_((0, -1.4, 2.6)), OW + V_((0, -2.35, 0.6)), OW + V_((0, -1.9, -1.8))],
-        [(1.3, 0.6), (1.9, 0.9), (1.0, 0.5)],
-        (0, -1, 0),
-        0,
-        1,
-        X,
-        KEEL,
-    )
+    back_line = [OW + V_((0, -1.4, 2.6)), OW + V_((0, -2.35, 0.6)), OW + V_((0, -1.9, -1.8))]
+    back = over_shell(back_line, [(1.3, 0.6), (1.9, 0.9), (1.0, 0.5)], (0, -1, 0), X)
+    for s in (1, -1):
+        half_shell(p, "Primary", back, s, 0.27)
+        # rows of long feathers down the back, the lower ones under the points of the upper ones
+        for row, (t0, t1) in enumerate(((0.0, 0.4), (0.3, 0.71), (0.6, 1.08))):
+            for u, w in ((0.47, 0.18), (0.79, 0.17)):
+                late = 0.05 if u > 0.6 else 0
+                plume(tiles, trim, back, t0 + late, t1 + late, s * u, w)
+    # the machinery in the gap: a spine, two small pistons and a cable to each wing
+    def deep(t, u, out_):
+        point, normal = back(t, u)
+        return point + normal * out_
+
+    for k in range(9):
+        t = 0.07 + 0.108 * k
+        a, c = deep(t - 0.035, 0, -0.42), deep(t + 0.035, 0, -0.42)
+        works.turned("Hardware", a, c, [(0, 0.24), (0.2, 0.36), (0.8, 0.36), (1, 0.24)], 6)
+        fine.turned("Accent", deep(t, 0, -0.2), deep(t, 0, 0.04), [(0, 0.17), (0.6, 0.17), (1, 0.09)], 6)
+    works.horn("Hardware", [deep(t, 0, -0.55) for t in (0.0, 0.35, 0.65, 1.0)], [0.22, 0.26, 0.24, 0.18], 6)
+    for s in (1, -1):
+        a, c = deep(0.16, s * 0.15, -0.28), deep(0.62, s * 0.15, -0.28)
+        m = a.lerp(c, 0.55)
+        works.turned("Hardware", a, m, [(0, 0.12), (0.08, 0.18), (0.86, 0.18), (0.9, 0.22), (1, 0.22)], 6)
+        works.turned("Accent", m, c, [(0, 0.1), (0.85, 0.1), (0.87, 0.17), (1, 0.14)], 6)
+        pipe(works, "Accent", [deep(0.78, s * 0.06, -0.35), deep(0.62, s * 0.24, 0.12), deep(0.34, s * 0.36, 0.3), OW + V_((s * 1.75, -1.45, 1.55))], 0.1, 6, 5)
     # the head: two round dishes that meet in the middle
     p.turned("Hardware", HD + V_((0, 0, -1.2)), HD + V_((0, 0, 1.3)), [(0, 0.9), (0.3, 1.6), (0.7, 1.6), (1, 0.9)], 24)
     shell(
@@ -172,6 +314,16 @@ def build():
         X,
         KEEL,
     )
+    crown = over_shell(
+        [HD + V_((0, 1.0, 1.5)), HD + V_((0, -0.6, 1.9)), HD + V_((0, -1.9, 0.4))], [(1.0, 0.4), (1.7, 0.7), (1.2, 0.5)], (0, -0.3, 1), X
+    )
+    for row in range(5):
+        t0 = 0.02 + 0.19 * row
+        spots = (-0.76, -0.38, 0, 0.38, 0.76) if row % 2 == 0 else (-0.57, -0.19, 0.19, 0.57)
+        for u in spots:
+            plume(tiles, trim, crown, t0 + 0.03 * abs(u), t0 + 0.25 + 0.03 * abs(u), u, 0.19, lift=0.17)
+        for s in (1, -1):
+            plume(tiles, trim, crown, t0 + 0.08, t0 + 0.3, s * 0.94, 0.09, lift=0.14)
     b.spots["eyes"] = []
     for s in (1, -1):
         d = V_((s * 0.22, 1, 0)).normalized()
@@ -182,7 +334,7 @@ def build():
         for i in range(18):
             a = TAU * i / 18
             far = 1.5 if i % 2 else 1.32
-            p.horn(
+            lashes.horn(
                 "Primary",
                 [f @ V_((math.cos(a) * r, math.sin(a) * r, z)) for r, z in ((0.86, 0.6), (1.1, 0.68), (far, 0.55))],
                 [0.07, 0.11, 0.02],
@@ -229,7 +381,7 @@ def build():
             spine=False,
         )
     # the bird is drawn in, so that the blades of its wings get the room to each side that the block has
-    for q in (p, featA):
+    for q in (p, featA, tiles, trim, works, fine, lashes):
         for bm in q.mesh.values():
             for v in bm.verts:
                 if v.co.z > -3.3:
@@ -303,4 +455,38 @@ def build():
             Y,
             KEEL,
         )
+        cover = over_shell(
+            [W + V_((s * 0.1, 0.35, 0.6)), W + V_((s * 1.7, 0.55, 1.2)), W + V_((s * 3.2, 0.5, 0.65))],
+            [(0.55, 0.3), (0.8, 0.45), (0.35, 0.2)],
+            (0, 0.6, 1),
+            Y,
+        )
+        for under in (False, True):
+            for t0, t1, us, wide in ((0.0, 0.42, (-0.6, 0.0, 0.6), 0.29), (0.3, 0.72, (-0.34, 0.34), 0.32), (0.6, 1.04, (0.0,), 0.5)):
+                for u in us:
+                    plume(tiles, trim, cover, t0, t1, u, wide, under, 0.16)
+        # the shoulder: a drum with a gold cap on the back of the wing's root, held to the body by a bolted yoke
+        at = V_((s * 2.02, -1.3, 2.15))
+        works.turned("Hardware", at + V_((0, 0.55, 0)), at + V_((0, -0.45, 0)), [(0, 0.5), (0.15, 0.66), (0.75, 0.66), (0.85, 0.56), (1, 0.56)], 12)
+        works.turned("Accent", at + V_((0, -0.4, 0)), at + V_((0, -0.66, 0)), [(0, 0.42), (0.55, 0.42), (1, 0.28)], 12)
+        for k in range(6):
+            a = TAU * k / 6
+            c = at + V_((math.cos(a) * 0.51, -0.42, math.sin(a) * 0.51))
+            fine.turned("Accent", c, c + V_((0, -0.14, 0)), [(0, 0.09), (0.7, 0.09), (1, 0.05)], 6)
+        for up in (0.5, -0.5):
+            inner = V_((s * 1.0, -1.25, 2.15 + up * 0.7))
+            outer = at + V_((s * -0.1, 0.05, up))
+            works.horn("Hardware", [inner, inner.lerp(outer, 0.5) + V_((0, -0.2, 0)), outer], [0.17, 0.17, 0.2], 6)
+            fine.turned("Accent", inner + V_((0, -0.05, 0)), inner + V_((0, -0.36, 0)), [(0, 0.17), (0.7, 0.17), (1, 0.1)], 6)
+    # the ears: a bolted cover on each side of the head's drum
+    for s in (1, -1):
+        c = HD + V_((s * 1.45, -0.1, -0.05))
+        works.turned("Hardware", c, c + V_((s * 0.32, 0, 0)), [(0, 0.9), (0.6, 0.9), (1, 0.74)], 12)
+        fine.turned("Accent", c + V_((s * 0.26, 0, 0)), c + V_((s * 0.42, 0, 0)), [(0, 0.54), (0, 0.66), (1, 0.62), (1, 0.54), (0, 0.54)], 16)
+        fine.turned("Hardware", c + V_((s * 0.28, 0, 0)), c + V_((s * 0.46, 0, 0)), [(0, 0.3), (0.7, 0.3), (1, 0.18)], 8)
+        for k in range(6):
+            a = TAU * k / 6
+            at = c + V_((s * 0.3, math.cos(a) * 0.74, math.sin(a) * 0.74))
+            fine.turned("Accent", at, at + V_((s * 0.12, 0, 0)), [(0, 0.09), (0.7, 0.09), (1, 0.05)], 6)
+    perch(b)
     return b

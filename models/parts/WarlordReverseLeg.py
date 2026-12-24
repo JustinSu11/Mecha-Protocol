@@ -11,7 +11,7 @@ import math
 from kit.remake import TAU, Matrix, Remake, Vector, _curve, coil, frame, lug, noise, pipe
 
 GRADE = "Warlord"
-PLAIN = 9000
+PLAIN = 8650
 # The Night Raid's indigo, black rope, iron, stolen wood, gold and the amber of its coins.
 PAINTS = {
     "Primary": "#4038b0",
@@ -27,19 +27,19 @@ GLOW = "#ffc040"
 MESHES = {
     "Primary.Thigh": [("thigh", ("Primary",))],
     "Secondary.Thigh": [("thigh", ("Secondary",))],
-    "Accent.Thigh": [("thigh", ("Gold",))],
-    "Hardware.Thigh": [("thigh", ("Hardware",))],
+    "Accent.Thigh": [("thigh", ("Gold",)), ("studs", ("Gold",))],
+    "Hardware.Thigh": [("thigh", ("Hardware",)), ("keepthigh", ("Hardware",))],
     "Glow.Thigh": [("thigh", ("Glow",))],
-    "Primary.Shin": [("shin", ("Primary",))],
-    "Hardware.Shin": [("shin", ("Hardware",))],
-    "Detail.Shin": [("shin", ("Detail",))],
+    "Primary.Shin": [("shin", ("Primary",)), ("keepshin", ("Primary",))],
+    "Hardware.Shin": [("shin", ("Hardware",)), ("keepshin", ("Hardware",))],
+    "Detail.Shin": [("shin", ("Detail",)), ("keepshin", ("Detail",)), ("shinstuds", ("Detail",))],
     # The stolen box that swings on its chain: its boards, and all of its gold.
     "Secondary.Shin": [("loot", ("Secondary",))],
     "Accent.Shin": [("loot", ("Gold",))],
-    "Primary.Foot": [("foot", ("Primary",))],
-    "Accent.Foot": [("foot", ("Gold",))],
+    "Primary.Foot": [("foot", ("Primary",)), ("keepfoot", ("Primary",))],
+    "Accent.Foot": [("foot", ("Gold",)), ("footstuds", ("Gold",))],
     "Hardware.Foot": [("foot", ("Hardware",))],
-    "Detail.Foot": [("foot", ("Detail",))],
+    "Detail.Foot": [("foot", ("Detail",)), ("keepfoot", ("Detail",)), ("footstuds", ("Detail",))],
 }
 
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
@@ -170,7 +170,103 @@ def rope(p, pts, thick, ties):
                 p.turned("Hardware", stud, stud + out * 0.3, [(0, 0.3), (1, 0.15)], 8)
 
 
-def thigh(p):
+def dome(p, color, at, out, r=0.26):
+    """A rivet head."""
+    at, out = Vector(at), Vector(out).normalized()
+    p.turned(color, at - out * 0.2, at + out * r, [(0, r), (0.6, r * 0.85), (1, r * 0.3)], 7)
+
+
+def block(p, color, x0, x1, y0, y1, z0, z1, c=0.14):
+    """A bar of iron with cut corners."""
+    ring = lambda z, k: [
+        (x, y, z) for x, y in ((x0 + k, y0), (x1 - k, y0), (x1, y0 + k), (x1, y1 - k), (x1 - k, y1), (x0 + k, y1), (x0, y1 - k), (x0, y0 + k))
+    ]
+    p.loft(color, I, [ring(z0, c * 1.6), ring(z0 + c, c), ring(z1 - c, c), ring(z1, c * 1.6)])
+
+
+# The chest in the thigh: its floor's middle, half width, half depth, the height of its walls and how far its lid is lifted.
+FLOOR, CW, CD, CH, AJAR = Vector((0, -0.6, 7.7)), 3.95, 3.45, 5.0, 2.6
+
+
+def side_rope(s):
+    front = Vector((0, -THIGH.normalized().z, THIGH.normalized().y))
+    return [
+        HIP + X * s * 3.95,
+        HIP.lerp(KNEE, 0.35) + X * s * 4.05 - front * 3.3,
+        HIP.lerp(KNEE, 0.75) + X * s * 4.05 - front * 2.6,
+        KNEE + X * s * 3.95,
+    ]
+
+
+def on_rope(s, z):
+    """Where a side rope is at a height, and the way it runs there."""
+    line = _curve(side_rope(s), 14)
+    i = min(range(1, len(line) - 1), key=lambda i: abs(line[i].z - z))
+    return line[i], (line[i + 1] - line[i - 1]).normalized()
+
+
+def mounts(p, keep, studs):
+    """Two iron frames around the chest that end in bolted feet on the thigh's ropes, a bracket under it and a brace."""
+    for up in (0.85, 2.75):
+        z = FLOOR.z + up
+        for s in (1, -1):
+            foot_at, way = on_rope(s, z)
+            keep.turned("Hardware", foot_at - way * 0.62, foot_at + way * 0.62, [(0, 1.42), (0.15, 1.66), (0.85, 1.66), (1, 1.42)], 14)
+            x0, x1 = sorted((s * 3.98, s * 4.55))
+            block(keep, "Hardware", x0, x1, foot_at.y, FLOOR.y + CD + 0.85, z - 0.42, z + 0.42)
+            block(keep, "Hardware", x0 - 0.05, x1 + 0.12, foot_at.y + 1.1, foot_at.y + 2.3, z - 0.75, z + 0.75)
+            for dy in (1.45, 1.95):
+                dome(studs, "Gold", (s * 4.67, foot_at.y + dy, z), X * s, 0.3)
+            for y in (-2.4, -0.4, 1.6):
+                dome(studs, "Gold", (s * 4.55, FLOOR.y + y, z), X * s, 0.24)
+            dome(studs, "Gold", foot_at + X * s * 1.55, X * s, 0.36)
+        front = FLOOR.y + CD + 0.4
+        block(keep, "Hardware", -4.55, 4.55, front, front + 0.55, z - 0.4, z + 0.4)
+        for x in (-4.0, -2.9, -0.9, 0.9, 2.9, 4.0):
+            dome(studs, "Gold", (x, front + 0.55, z), Y, 0.22)
+    under = FLOOR.z - 0.9
+    for s in (1, -1):
+        # A gusset from the shelf back to the thigh bone, and a brace from the shelf's front down to the rope above the knee.
+        keep.loft(
+            "Hardware",
+            I,
+            [[(x, y, z) for y, z in ((-4.6, under + 0.2), (0.6, under + 0.2), (-4.6, under - 2.6))] for x in (s * 1.5, s * 2.1)],
+        )
+        low, way = on_rope(s, 4.9)
+        high = Vector((s * 3.2, FLOOR.y + 3.0, under + 0.1))
+        low = low + Vector((-s * 0.4, 0, 0))
+        along = (low - high).normalized()
+        pipe(keep, "Hardware", [high, low], 0.55, 8, 1)
+        for t in (0.04, 0.5, 0.94):
+            c = high.lerp(low, t)
+            keep.turned("Hardware", c - along * 0.35, c + along * 0.35, [(0, 0.6), (0.2, 0.85), (0.8, 0.85), (1, 0.6)], 10)
+        low, way = on_rope(s, 4.9)
+        keep.turned("Hardware", low - way * 0.5, low + way * 0.5, [(0, 1.42), (0.2, 1.62), (0.8, 1.62), (1, 1.42)], 14)
+        dome(studs, "Gold", low + X * s * 1.5, X * s, 0.36)
+
+
+def chest_studs(p):
+    """Rivets along the iron bands of the great chest, and brass corners that the raiders have worn bright."""
+
+    def at(x, y, z):
+        return FLOOR + Vector((x, y, z))
+
+    for x in (-CW * 0.96, -CW * 0.45, CW * 0.45, CW * 0.96):
+        for i in (1, 2, 3, 4, 5, 6, 7):
+            a = math.pi * i / 8
+            y, z = -CD * math.cos(a), CD * 0.7 * math.sin(a)
+            z += CH + 0.15 + AJAR * (y + CD) / (2 * CD) + 0.08
+            out = Vector((0, -math.cos(a) * 0.7, math.sin(a))).normalized()
+            dome(p, "Gold", at(x, y, z) + out * 0.3, out, 0.22)
+        for z in (0.45, 1.9, CH * 0.75 - 0.9, CH - 0.7):
+            dome(p, "Gold", at(x, CD + 0.36, z), Y, 0.2)
+    for s in (1, -1):
+        for x in (-CW * 0.96, CW * 0.96):
+            for z in (0.05, CH - 0.65):
+                block(p, "Gold", *sorted((FLOOR.x + x - 0.45, FLOOR.x + x + 0.45)), *sorted((FLOOR.y + s * (CD + 0.2), FLOOR.y + s * (CD + 0.52))), FLOOR.z + z, FLOOR.z + z + 0.55, 0.1)
+
+
+def thigh(p, keep, studs):
     way = THIGH.normalized()
     front = Vector((0, -way.z, way.y))
     p.turned("Hardware", (0, 0, 25), (0, 0, 23.4), [(0, 4.8), (0.2, 5.2), (0.8, 5.2), (1, 4.5)], 32)
@@ -181,13 +277,7 @@ def thigh(p):
     lug(p, HIP - X * 5.2, HIP + X * 5.2, 2.6)
     # Two curved indigo side ropes from hip to knee that cradle the chest.
     for s in (1, -1):
-        pts = [
-            HIP + X * s * 3.95,
-            HIP.lerp(KNEE, 0.35) + X * s * 4.05 - front * 3.3,
-            HIP.lerp(KNEE, 0.75) + X * s * 4.05 - front * 2.6,
-            KNEE + X * s * 3.95,
-        ]
-        rope(p, pts, lambda q: 1.3 + 0.15 * math.sin(math.pi * q), ((0.2, "knot"), (0.43, "buckle"), (0.66, "plate"), (0.85, "knot")))
+        rope(p, side_rope(s), lambda q: 1.3 + 0.15 * math.sin(math.pi * q), ((0.2, "knot"), (0.43, "buckle"), (0.66, "plate"), (0.85, "knot")))
     for t in (0.12, 0.88):
         pipe(p, "Hardware", [HIP.lerp(KNEE, t) - X * 4.6, HIP.lerp(KNEE, t) + X * 4.6], 0.9, 10, 1)
     # The thigh bone behind the chest, with struts that carry the shelf and a band that holds the lid.
@@ -198,58 +288,89 @@ def thigh(p):
         pipe(p, "Detail", [mid + x * 0.4 + Z * -4.0, Vector((0, 0.6, 6.4)) + x], 0.6, 10, 1)
         pipe(p, "Hardware", [HIP.lerp(KNEE, 0.14) + x * 0.6, Vector((0, -1.6, 17.4)) + x], 0.55, 8, 1)
     # The chest, upright on a shelf in the front of the thigh, lid ajar to the front.
-    floor = Vector((0, -0.8, 7.6))
-    chest(p, Matrix.Translation(floor), 4.4, 3.8, 5.6, 2.8)
+    floor = FLOOR
+    chest(p, Matrix.Translation(floor), CW, CD, CH, AJAR)
+    chest_studs(studs)
+    mounts(p, keep, studs)
     p.slab(
-        "Primary", frame(floor - Z * 0.9, X, Y), [(-4.8, -4.2), (4.8, -4.2), (4.8, 3.2), (2.8, 4.6), (-2.8, 4.6), (-4.8, 3.2)], 0.9, 0.25
+        "Primary", frame(floor - Z * 0.9, X, Y), [(-4.35, -4.0), (4.35, -4.0), (4.35, 3.0), (2.6, 4.2), (-2.6, 4.2), (-4.35, 3.0)], 0.9, 0.25
     )
     # Black rope that ties the chest in: crossed over its sides.
     for s in (1, -1):
-        x = X * s * 4.75
-        for a, c in (((3.0, 7.8), (-3.2, 14.0)), ((-3.2, 8.0), (3.0, 13.6))):
+        x = X * s * 4.12
+        for a, c in (((2.7, 7.8), (-2.9, 12.8)), ((-2.9, 8.0), (2.7, 12.4))):
             pipe(
                 p,
                 "Hardware",
                 [floor + x + Y * a[0] + Z * (a[1] - 8.3), floor + x * 1.08, floor + x + Y * c[0] + Z * (c[1] - 8.3)],
-                0.36,
+                0.34,
                 8,
                 1,
             )
-    pipe(p, "Hardware", [floor + X * 4.4 + Z * 2.6, floor + Y * 3.7 + Z * 2.2, floor - X * 4.4 + Z * 2.6], 0.4, 8, 5)
     pipe(p, "Hardware", [HIP.lerp(KNEE, 0.1) - front * 2, Vector((0, -5.5, 11)), KNEE - front * -1.0 + Z * 2], 0.8, 8, 6)
 
 
-def shin(p, loot):
+def armor_plate(p, rows):
+    """A thick indigo plate along the shin with a silver edge. The rows are (share of the way, half width, inside, outside)."""
+    rings = []
+    for t, w, inner, outer in rows:
+        c = 0.55 if outer > 0 else -0.55
+        cross = ((-w, inner), (w, inner), (w, outer - c), (w - 0.6, outer), (-w + 0.6, outer), (-w, outer - c))
+        rings.append([tuple(on(t, o, x)) for x, o in cross])
+    p.loft("Primary", I, rings)
+    for s in (1, -1):
+        pipe(p, "Detail", [on(t, o - (0.5 if o > 0 else -0.5), s * (w - 0.05)) for t, w, _, o in rows], 0.27, 6, 1)
+    for t, w, _, o in (rows[0], rows[-1]):
+        c = 0.5 if o > 0 else -0.5
+        pipe(p, "Detail", [on(t, o - c, -w), on(t, o, -w + 0.6), on(t, o, w - 0.6), on(t, o - c, w)], 0.27, 6, 1)
+
+
+def band_round(p, t0, t1, centre, deep, turns=4):
+    """Black rope wound round the whole shin, plates and core."""
+    per = 12
+    n = turns * per
+    pts = []
+    for i in range(n + 1):
+        a = TAU * i / per
+        pts.append(on(t0 + (t1 - t0) * i / n, centre + math.sin(a) * deep, math.cos(a) * 2.45))
+    pipe(p, "Hardware", pts, 0.42, 5, 1)
+
+
+def shin(p, loot, keep, studs):
     lug(p, KNEE - X * 5.5, KNEE + X * 5.5, 2.2)
     # Grappling hooks behind the knee, on both sides.
     for s in (1, -1):
         hook(p, KNEE + X * s * 4.4 + Y * 1.5, Vector((s * 0.12, -0.6, 0.75)), Vector((0, -0.6, -0.8)), 3.0, 0.62)
-    # The shank: a blade of indigo steel, broad at the middle, with a gold spine.
-    place = frame((0.8, 0, 0), Y, Z)
-    pts = [on(0.03, 1.2), on(0.3, 2.8), on(0.62, 2.3), on(0.97, 1.0), on(0.97, -0.9), on(0.6, -1.6), on(0.28, -2.0), on(0.05, -1.3)]
-    p.slab("Primary", place, [(v.y, v.z) for v in pts], 1.6, 0.35)
-    pipe(p, "Gold", [on(0.05, 1.5), on(0.3, 3.1), on(0.62, 2.6), on(0.95, 1.3)], 0.35, 8, 8)
-    pipe(p, "Detail", [on(0.08, -1.7), on(0.3, -2.3), on(0.62, -1.9), on(0.95, -1.2)], 0.3, 8, 8)
-    for t in (0.15, 0.4, 0.65, 0.88):
+    # A dark core, a purple plate in front of it and one behind, below the swinging box.
+    core = [(0.02, 1.2, -0.8, 1.5), (0.44, 1.45, -1.0, 1.7), (0.54, 1.5, -1.8, 1.7), (0.98, 1.15, -1.4, 1.2)]
+    keep.loft("Hardware", I, [[tuple(on(t, o, x)) for x, o in ((-w, a), (w, a), (w, b), (-w, b))] for t, w, a, b in core])
+    armor_plate(keep, [(0.07, 1.6, 1.2, 2.3), (0.24, 2.15, 1.4, 3.0), (0.62, 2.15, 1.4, 3.0), (0.93, 1.55, 0.9, 2.1)])
+    armor_plate(keep, [(0.5, 1.7, -1.5, -2.5), (0.64, 2.15, -1.5, -3.1), (0.93, 1.55, -1.1, -2.2)])
+    for t in (0.45, 0.55, 0.64):
+        keep.turned("Hardware", on(t, 0.3, -1.9), on(t, 0.3, 1.9), [(0, 0.7), (0.1, 0.85), (0.9, 0.85), (1, 0.7)], 10)
+    # A hatch on the front plate, and bolts on both.
+    keep.loft("Primary", I, [[tuple(on(t, o, x)) for x, t in ((-w, 0.4), (w, 0.4), (w, 0.62), (-w, 0.62))] for o, w in ((2.9, 1.25), (3.35, 1.0))])
+    for t in (0.42, 0.6):
         for s in (1, -1):
-            c = on(t, 0.3, s * 0.8)
-            p.turned("Gold", c, c + X * s * 0.5, [(0, 0.7), (0.6, 0.7), (1, 0.35)], 8)
-    # Black rope wound round the blade in two bundles.
-    for t0, t1 in ((0.18, 0.36), (0.7, 0.86)):
-        coil(p, "Hardware", on(t0, 0.4), on(t1, 0.3), 2.9, 5, 0.48, 8, 20)
-    # A spare coil of rope hung on the side.
+            dome(studs, "Detail", on(t, 3.35, s * 0.65), FRONT, 0.28)
+    for t, o in ((0.12, 2.45), (0.2, 2.8), (0.66, 2.9), (0.9, 2.2), (0.56, -2.75), (0.66, -3.1), (0.9, -2.35)):
+        for s in (1, -1):
+            dome(studs, "Detail", on(t, o, s * 0.85), FRONT * (1 if o > 0 else -1), 0.3)
+    # Rope in two places only.
+    band_round(keep, 0.16, 0.33, 0.7, 2.75)
+    band_round(keep, 0.71, 0.86, 0.0, 3.3)
+    # A piston on each side, pinned to the core at both ends.
     for s in (1, -1):
-        c = on(0.52, -0.2, s * 2.0)
-        for k in range(3):
-            r = 2.3 - 0.45 * k
-            pipe(
-                p,
-                "Hardware",
-                [c + X * s * 0.35 * k + (Y * math.cos(a) + Z * math.sin(a)) * r for a in [TAU * i / 20 for i in range(21)]],
-                0.34,
-                7,
-                1,
-            )
+        top, low = on(0.07, 0.1, s * 3.25), on(0.94, 0.1, s * 3.25)
+        way = (low - top).normalized()
+        middle = top.lerp(low, 0.56)
+        keep.turned("Hardware", top, middle, [(0, 0.45), (0.04, 0.6), (0.94, 0.6), (1, 0.45)], 10)
+        keep.turned("Detail", middle - way * 0.2, low, [(0, 0.36), (1, 0.36)], 8)
+        for t in (0.05, 0.3, 0.54, 0.95):
+            c = top.lerp(low, t)
+            keep.turned("Detail", c - way * 0.28, c + way * 0.28, [(0, 0.5), (0.2, 0.72), (0.8, 0.72), (1, 0.5)], 10)
+        for t in (0.07, 0.94):
+            keep.turned("Hardware", on(t, 0.1, s * 0.8), on(t, 0.1, s * 3.75), [(0, 0.55), (0.9, 0.55), (1, 0.4)], 10)
     # The arm that holds the chain, and the stolen strongbox swinging behind the shin.
     pipe(p, "Detail", [on(0.1, -1.2), HOOK + Y * -3.8 + Z * 1.0, HOOK + Y * -5.9 + Z * 0.2], 0.6, 10, 5)
     top = HOOK + Y * -5.9
@@ -262,30 +383,51 @@ def shin(p, loot):
         pipe(loot, "Hardware", [top - Z * 4.1, top + X * s * 2.2 - Z * 5.9], 0.25, 6, 1)
 
 
-def foot(p):
+def foot(p, keep, studs):
     lug(p, ANKLE - X * 4.6, ANKLE + X * 4.6, 2.2)
     # The shank of the anchor, down to its crown.
     crown = Vector((0, 2.0, -22.0))
     for s in (1, -1):
         pipe(p, "Primary", [ANKLE + X * s * 2.6, crown + X * s * 2.0 + Z * 0.6], 1.0, 10, 1)
     p.turned("Primary", (0, 3.6, -18.2), (0, 2.0, -22.4), [(0, 1.6), (0.4, 2.0), (1, 2.8)], 24)
-    p.turned("Gold", (0, 2.0, -21.6), (0, 2.0, -23.0), [(0, 3.1), (0.3, 3.7), (0.7, 3.7), (1, 3.1)], 28)
-    p.turned("Hardware", (0, 2.0, -23.0), (0, 2.0, -25.0), [(0, 3.0), (0.5, 4.0), (1, 4.4)], 28)
+    p.turned("Gold", (0, 2.0, -21.3), (0, 2.0, -22.7), [(0, 3.1), (0.3, 3.7), (0.7, 3.7), (1, 3.1)], 28)
+    # The pad: a rim that stands on the ground, a ring inside it and a bolted hub, all seen from below.
+    p.turned("Hardware", (0, 2.0, -22.7), (0, 2.0, -24.6), [(0, 3.0), (0.45, 4.0), (1, 4.35)], 28)
+    for inner, outer in ((3.45, 4.35), (1.7, 2.35)):
+        p.turned("Hardware", (0, 2.0, -24.4), (0, 2.0, -25.0), [(0, outer), (1, outer - 0.12), (1, inner + 0.12), (0, inner), (0, outer)], 28)
+    p.turned("Gold", (0, 2.0, -24.4), (0, 2.0, -25.0), [(0, 0.9), (0.6, 0.8), (1, 0.4)], 12)
     for i in range(8):
         t = TAU * i / 8
-        c = Vector((3.3 * math.cos(t), 2.0 + 3.3 * math.sin(t), -22.3))
-        p.turned("Detail", c, c + Z * 0.7, [(0, 0.45), (1, 0.15)], 8)
-    # Three broad claws: two to the front and one back, each a thick fluke that comes down to a gold point.
-    for way in (Vector((0.62, 0.8, 0)), Vector((-0.62, 0.8, 0)), Vector((0, -1, 0))):
+        at = Vector((2.9 * math.cos(t), 2.0 + 2.9 * math.sin(t), -24.55))
+        dome(studs, "Detail", at, -Z, 0.42)
+        c = Vector((3.62 * math.cos(t + 0.39), 2.0 + 3.62 * math.sin(t + 0.39), -23.2))
+        dome(studs, "Gold", c, Vector((math.cos(t + 0.39), math.sin(t + 0.39), 0.6)), 0.36)
+    # Four heavy hook arms around the pad, each with a silver ridge, a rope eye and a barbed silver tip.
+    for way, long in ((Vector((0.55, 0.84, 0)), 8.3), (Vector((-0.55, 0.84, 0)), 8.3), (Vector((0.5, -0.87, 0)), 9.8), (Vector((-0.5, -0.87, 0)), 9.8)):
         way = way.normalized()
-        a = crown + way * 2.2 - Z * 0.6
-        pts = [a, a + way * 2.8 + Z * 0.7, a + way * 5.2 - Z * 0.4, a + way * 5.8 - Z * 1.9]
-        pipe(p, "Primary", pts, lambda q: 1.45 - 0.55 * q, 10, 8)
-        pipe(p, "Detail", [v + Z * (1.45 - 0.55 * i / 3) for i, v in enumerate(pts)], 0.34, 8, 8)
-        p.turned("Gold", pts[-1] + Z * 0.5, pts[-1] - Z * 0.55 + way * 0.3, [(0, 1.0), (1, 0.12)], 10)
         side = way.cross(Z)
-        for s in (1, -1):
-            hook(p, a + way * 3.6 + Z * 0.3, way * 0.3 + side * s, Vector((0, 0, -1)), 1.7, 0.45)
+        a = crown + way * 1.8 - Z * 0.4
+        far = long - 2.2
+        pts = [a, a + way * far * 0.4 + Z * 1.3, a + way * far * 0.8 + Z * 0.6, a + way * far - Z * 1.35]
+        thick = lambda q: 1.85 - 0.9 * q
+        line = pipe(keep, "Primary", pts, thick, 9, 4)
+        pipe(keep, "Detail", [v + Z * (thick(i / (len(line) - 1)) * 0.93) for i, v in enumerate(line)], 0.34, 6, 1)
+        for q in (0.3, 0.7):
+            i = int(q * (len(line) - 1))
+            ahead = (line[i + 1] - line[i - 1]).normalized()
+            r = thick(q)
+            keep.turned("Detail", line[i] - ahead * 0.28, line[i] + ahead * 0.28, [(0, r * 0.95), (0.2, r * 1.09), (0.8, r * 1.09), (1, r * 0.95)], 9)
+            for k in (1, -1):
+                dome(studs, "Gold", line[i] + side * k * (r * 1.02) + ahead * 0.65, side * k, 0.28)
+        eye_at = line[int(0.5 * (len(line) - 1))] + Z * (thick(0.5) + 0.55)
+        pipe(p, "Detail", [eye_at + way * math.cos(t) * 0.68 + Z * math.sin(t) * 0.68 for t in [TAU * k / 12 for k in range(13)]], 0.22, 6, 1)
+        coil(p, "Hardware", eye_at - Z * 0.95 - way * 0.4, eye_at - Z * 0.6 + way * 0.4, 0.42, 2, 0.2, 6, 10)
+        tip = pts[-1]
+        down = (pts[-1] - pts[-2]).normalized()
+        keep.turned("Detail", tip - down * 0.45, tip + down * 1.25, [(0, 0.95), (0.25, 1.22), (0.4, 0.85), (1, 0.05)], 9)
+        for k in (1, -1):
+            root = tip + side * k * 0.7
+            keep.turned("Detail", root, root + side * k * 0.7 - down * 1.15 + Z * 0.25, [(0, 0.5), (1, 0.04)], 6)
 
 
 class Paint:
@@ -315,10 +457,17 @@ def build():
     b.shine = dict(Primary=(0.55, 0.35), Secondary=(0.1, 0.7), Hardware=(0.2, 0.7), Detail=(0.85, 0.3), Gold=(0.9, 0.3))
     nodes = {name: b.node(name, soft=0.08) for name in ("thigh", "shin", "foot")}
     nodes["loot"] = b.node("loot", soft=0.08)
-    thigh(Paint(nodes["thigh"], {"Detail": "Gold", "Accent": "Gold"}))
+    # The clean low shapes that the model on every mech keeps as they are, and the rivets that only show up close.
+    for name in ("keepthigh", "keepshin", "keepfoot"):
+        nodes[name] = b.node(name, soft=0)
+    for name in ("studs", "shinstuds", "footstuds"):
+        nodes[name] = b.node(name, soft=0, ornament=True)
+    thigh(Paint(nodes["thigh"], {"Detail": "Gold", "Accent": "Gold"}), nodes["keepthigh"], nodes["studs"])
     shin(
         Paint(nodes["shin"], {"Gold": "Detail", "Accent": "Detail"}),
         Paint(nodes["loot"], {"Detail": "Gold", "Hardware": "Gold", "Glow": "Gold"}),
+        nodes["keepshin"],
+        nodes["shinstuds"],
     )
-    foot(Paint(nodes["foot"], {"Accent": "Gold"}))
+    foot(Paint(nodes["foot"], {"Accent": "Gold"}), nodes["keepfoot"], nodes["footstuds"])
     return b

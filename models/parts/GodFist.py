@@ -86,13 +86,15 @@ MESHES = {
         ("bolt", ("Hardware", "Primary", "Accent", "Copper", "Ivory", "Foam")),
         ("edge", ("Hardware", "Primary", "Accent", "Copper", "Ivory", "Foam")),
         ("hand", ("Hardware", "Primary", "Accent", "Copper", "Ivory", "Foam")),
+        ("bits", ("Hardware", "Primary", "Accent", "Copper", "Ivory", "Foam")),
+        ("keephand", ("Hardware", "Primary", "Accent", "Copper", "Ivory", "Foam")),
     ],
-    "Hardware.Hand": [("bolt", ("Gold",)), ("edge", ("Gold",)), ("hand", ("Gold",))],
+    "Hardware.Hand": [("bolt", ("Gold",)), ("edge", ("Gold",)), ("hand", ("Gold",)), ("bits", ("Gold",)), ("keephand", ("Gold",))],
 }
 # Roblox draws Neon with much more contrast by day, so this shows brighter and stronger than it looks here.
 GLOW = "#adadad"
 # How many triangles the model has that every mech carries. The whole one shows up close.
-PLAIN = 9000
+PLAIN = 10300
 # Where the effect holds its pieces at rest: the place and the turn of each.
 REST = {
     "wing1": ((7.6, -10.2, 30.15), (0.0337, -0.0363, -0.0012)),
@@ -109,7 +111,7 @@ REST = {
 OVER = (12.687, 15.403, 38.748)
 
 
-def embers(points, _facing, _base):
+def embers(points, facing, _base):
     """Bright and dark places on the light, so that it doesn't look like a flat sticker."""
     base = np.ones((len(points), 3))
 
@@ -123,12 +125,19 @@ def embers(points, _facing, _base):
     across_ = np.cross(axis, up_ / np.linalg.norm(up_))
     out = points - (0, 0.2, -27.0)
     bolt = points[:, 2] < -16
-    middle = np.abs(out @ across_) > 1.2
+    rise = np.abs(out @ across_)
+    middle = rise > 1.02
     hot = between(0.3, 0.52, grain(points, 0.55))[:, None]
+    # Neon has no shadows. So the sides of the bolt that look down are a deeper gold, which shows the ridge between them.
+    down = between(0.1, 0.35, -(facing @ up_))[:, None] * bolt[:, None]
     seam = (1 - between(0.015, 0.06, np.abs(grain(points, 0.7) * 0.65 + grain(points, 1.8) * 0.35 - 0.5)))[:, None]
-    core = shown(255, 236, 140) * (1 - hot) + shown(255, 255, 250) * hot
-    core = core * (1 - seam) + shown(232, 128, 8) * seam
+    white = np.where(bolt, between(0.12, 0.36, grain(points, 0.55)), hot[:, 0])
+    white = np.maximum(white, between(2.0, 2.3, rise))[:, None]
+    core = shown(255, 236, 140) * (1 - white) + shown(255, 255, 250) * white
+    core = core * (1 - 0.7 * seam) + shown(232, 128, 8) * 0.7 * seam
+    core = core * (1 - 0.5 * down) + shown(255, 164, 10) * 0.5 * down
     edge = shown(238, 130, 4) * (1 - hot) + shown(255, 164, 10) * hot
+    edge = edge * (1 - down) + shown(214, 96, 6) * down
     heart = shown(214, 96, 6) * (1 - hot) + shown(255, 176, 34) * hot
     heart = heart * (1 - seam) + shown(255, 244, 190) * seam
     return np.where(bolt[:, None], np.where(middle[:, None], core, edge), heart)
@@ -138,7 +147,7 @@ def embers(points, _facing, _base):
 
 def glimmer(point, facing):
     """The same at one point, for the plain model. It has too few points for all of it."""
-    return tuple(embers(np.array([point]), facing, None)[0])
+    return tuple(embers(np.array([point]), np.array([facing]), None)[0])
 
 
 SHADES = {"Glow": glimmer}
@@ -434,21 +443,70 @@ def build():
         o = [(-1.5, -3.6), (1.5, -3.6), (2.2, -1.0), (0.9, 5.4), (0, 7.0), (-0.9, 5.4), (-2.2, -1.0)]
         q.slab("Primary", f, o, 0.9, 0.28)
         q.band("Accent", f, o, 0.08, 0.4, 0.9, 0.15)
+        q.band("Accent", face((0, 0, 0), Y, Z, X_(-s_)), o, 0.08, 0.4, 0, 0.15)
         q.slab("Gold", f @ Matrix.Translation((0, 0, 0.9)), [(-0.3, -2.8), (0.3, -2.8), (0.5, 0), (0, 4.4), (-0.5, 0)], 0.35, 0.12)
         for y2 in (-2.0, 1.2):
             q.bolt(f, -1.1, y2, 0.9, 0.22, "Gold")
             q.bolt(f, 1.1, y2, 0.9, 0.22, "Gold")
 
+    # each of the two stands on a gold bracket: a web from the shell to a cradle behind the leaf, with a rail along both edges.
+    # It keeps out of the way of the ring that turns past it.
+    for x_, y_, t_, z_ in ((11.1, 4.6, 11.4, -2.9), (-11.0, 4.0, 5.6, 3.2)):
+        s_ = 1 if x_ > 0 else -1
+        root, end = at(t_, s_ * (4.4 + t_ * 0.27), 0.8), Vector((x_ - s_ * 0.3, y_, z_))
+        u = (end - root).normalized()
+        n = u.cross(Z).normalized()
+        v = n.cross(u)
+        long = (end - root).length
+        high = [(0, 1.9), (0.2, 1.75), (0.45, 1.0), (0.7, 0.95), (0.9, 1.35), (1, 1.4)]
+        fo.loft("Gold", F, [[root + u * long * w + n * a * 0.4 + v * c * h for a, c in ((-1, -0.9), (1, -0.9), (1, 0.9), (-1, 0.9))] for w, h in high])
+        for k in (-1, 1):
+            pipe(fo, "Accent", [root + u * long * w + v * k * h * 0.95 for w, h in high], 0.42, 6, 1)
+        for w, r_ in ((0.42, 0.95), (0.93, 0.8)):
+            c = root + u * long * w
+            spun(fo, "Hardware", c - n * 0.95, c + n * 0.95, [(0, r_ * 0.8), (0.12, r_), (0.88, r_), (1, r_ * 0.8)], 12)
+            for k in (-1, 1):
+                spun(fo, "Gold", c + n * k * 0.9, c + n * k * 1.25, [(0, r_ * 0.5), (0.6, r_ * 0.5), (1, r_ * 0.25)], 6)
+        f = face((x_, y_, 0), Y, Z, X_(-s_))
+        fo.slab("Accent", f, [(-0.8, z_ - 1.7), (0.8, z_ - 1.7), (0.8, z_ + 1.7), (-0.8, z_ + 1.7)], 0.45, 0.15)
+
     # ================= the hand, closed round the bolt. Its frame: s along the bolt, h up, x out to the knuckles.
     # The bolt runs slantwise (back, outer, high -> front, inner, low), so it crosses the outline from the front AND from the side.
+    bits = b.node("bits", ornament=True)  # its bolts and keels, which only show close up
+    kept = b.node("keephand", soft=0)  # its knuckles and lips, which the plain model keeps as they are
     A = Vector((-0.53, 0.70, -0.48)).normalized()
     U = (Vector((0, 0, 1)) - A * A.z).normalized()
     Xf = A.cross(U)
     C = Vector((0, 0.2, -27.0))
-    B = lambda x, s, h: C + (Xf * x + A * s + U * h) * 0.86  # a smaller hand, so the bolt sticks far out of it
-    spun(ha, "Hardware", T + Vector((0, 0, 0.6)), T + Vector((0, 0, -3.6)), [(0, 3.8), (0.3, 5.0), (1, 5.0)], 36)
-    torus(ha, "Gold", T + Vector((0, 0, -1.6)), Z, 5.2, 0.45, 48, 10)
-    spun(ha, "Hardware", T + Vector((0, 0, -3.0)), B(0, 0, 5.0), [(0, 4.6), (1, 4.0)], 28)
+    B = lambda x, s, h: C + Xf * x * 1.18 + A * s * 1.12 + U * h * 1.04  # as wide as the forearm, and the bolt still sticks far out of it
+
+    # the cuff: eight white plates that flare from the back of the hand up to the forearm, with a gold lip. It is shorter behind,
+    # where the coil on the palm needs the room. Above it a black ribbed boot closes the joint of the wrist.
+    def cuff(e, w, more=0.0):
+        """A point on the cuff at the angle `e`, from its lip (w = 0) to its foot (w = 1)."""
+        t_ = 28.0 + w * (3.1 + 0.9 * math.sin(e))
+        r_ = 7.2 + 1.6 * (1 - w) ** 2.2 + more
+        return at(t_) + (X_(math.cos(e)) + fw * math.sin(e)) * r_
+
+    boot = [(0, 5.0), (0.02, 6.1), (0.16, 6.3), (0.18, 5.9), (0.3, 6.1), (0.33, 7.0), (0.46, 7.2), (0.48, 6.8), (0.6, 7.0), (0.63, 7.9), (0.8, 7.9), (1, 6.4)]
+    spun(ha, "Hardware", at(26.45), at(29.4), boot, 32)
+    spun(ha, "Hardware", at(29.0), at(32.6), [(0, 6.9), (0.6, 6.6), (1, 6.2)], 28)
+    for i in range(8):
+        a0 = TAU * i / 8
+        turns = [a0 + 0.035 + (TAU / 8 - 0.07) * k / 4 for k in range(5)]
+        ways = (0, 0.25, 0.55, 1)
+        ha.loft("Primary", F, [[cuff(e, w) for w in ways] + [cuff(e, w, -0.6) for w in reversed(ways)] for e in turns])
+        pipe(ha, "Accent", [cuff(a0, w, -0.05) for w in ways], 0.28, 6, 1)
+        e = a0 + TAU / 16
+        o = X_(math.cos(e)) + fw * math.sin(e)
+        spun(bits, "Gold", cuff(e, 0.42) - o * 0.3, cuff(e, 0.42) + o * 0.7, [(0, 0.7), (0.55, 0.7), (0.75, 0.45), (1, 0.2)], 8)
+    for w, r_ in ((0.0, 0.42), (0.97, 0.38)):
+        loop = [cuff(TAU * k / 40, w, -0.15) for k in range(40)]
+        rings = []
+        for k in range(7):
+            a = TAU * (k % 6) / 6
+            rings.append([p_ + (p_ - at((p_ - E).dot(d))).normalized() * math.cos(a) * r_ + d * math.sin(a) * r_ for p_ in loop])
+        ha.loft("Gold", F, rings, False)
 
     def block(q, ch, pts, c=0.3):
         bm = bmesh.new()
@@ -463,14 +521,10 @@ def build():
         bm.free()
 
     # palm, above the bolt
-    block(ha, "Hardware", [B(x, s, h) for x, h in ((-4.6, 4.0), (-3.2, 6.6), (3.0, 6.8), (5.0, 4.4), (-4.4, 2.2), (3.2, 2.4)) for s in (-6.2, 6.2)])
-    f = face(B(0, 0, 6.8), Xf, A, U)
-    trimmed(
+    block(
         ha,
-        f,
-        [(-3.2, -6.0), (2.8, -6.0), (3.8, -4.0), (3.8, 4.4), (2.4, 6.2), (-2.8, 6.2), (-3.6, 4.4), (-3.6, -4.0)],
-        0.8,
-        bolts=[(x_, y_) for x_ in (-2.2, 2.2) for y_ in (-4.4, 4.6)],
+        "Hardware",
+        [B(x, s, h) for x, h in ((-4.6, 4.0), (-3.2, 6.2), (3.0, 6.4), (5.0, 4.4), (-4.4, 2.2), (3.2, 2.4)) for s in (-6.2 if h < 5 else -3.0, 6.2)],
     )
 
     def path_piece(q, ch, x0h0, x1h1, s0, s1, t0, t1, c=0.45, cut=0.3):
@@ -487,103 +541,137 @@ def build():
                     pts.append(B(p_.x, s, p_.y))
         block(q, ch, pts)
 
+    # the back of the hand: a white plate that comes out from under the cuff
+    f = face(B(0, 0, 6.3), Xf, A, U)
+    o = [(-4.3, -1.5), (4.6, -1.5), (4.6, 4.8), (3.0, 7.0), (-3.4, 7.0), (-4.3, 4.8)]
+    trimmed(ha, f, o, 0.9, bolts=[(-2.6, 5.2), (2.6, 5.2), (0, 5.6)])
+
+    def armored(p0, p1, s, half, base, thick, lip=True):
+        """A thick white plate on a piece of a finger, with a gold lip at its far end, a keel and two bolts."""
+        u = (p1 - p0).normalized()
+        v = Vector((-u.y, u.x))
+        if v.dot((p0 + p1) / 2) < 0:
+            v = -v
+        m0, m1 = p0.lerp(p1, 0.16) + v * (base + thick / 2), p0.lerp(p1, 0.84) + v * (base * 0.94 + thick / 2)
+        path_piece(ha, "Primary", m0, m1, s - half, s + half, thick, thick * 0.94, 0.5, 0.25)
+        wide, top = half + 0.07, thick / 2 + 0.12
+        rim = [(-wide, -top), (-wide, top - 0.45), (-wide + 0.45, top), (wide - 0.45, top), (wide, top - 0.45), (wide, -top)]
+        block(kept if lip else bits, "Accent", [B(m1.x - u.x * w + v.x * c, s + a, m1.y - u.y * w + v.y * c) for w in (0.5, 0.05) for a, c in rim])
+        q0, q1 = m0 + v * thick / 2, m1 + v * thick * 0.47
+        path_piece(bits, "Accent", q0.lerp(q1, 0.06), q0.lerp(q1, 0.6), s - 0.28, s + 0.28, 0.4, 0.38, 0.08, 0.06)
+        mid = q0.lerp(q1, 0.34)
+        for s2 in (-0.84, 0.84):
+            spun(bits, "Gold", B((mid - v * 0.2).x, s + s2, (mid - v * 0.2).y), B((mid + v * 0.3).x, s + s2, (mid + v * 0.3).y), RIVET, 8)
+
+    RIVET = [(0, 0.42), (0.65, 0.42), (1, 0.22)]
+    PIN = [(0, 0.62), (0.08, 1.0), (0.18, 0.56), (0.82, 0.56), (0.92, 1.0), (1, 0.62)]
     # four fat fingers, each curling over the bolt and back under it, with a black gap between them
     PATH = [(2.2, 5.4), (6.5, 3.2), (7.0, -2.0), (3.6, -5.2), (-1.6, -4.8)]
     for i, s in enumerate((-4.95, -1.65, 1.65, 4.95)):
         P = [Vector(p) * (0.95, 1.02, 1.0, 0.92)[i] for p in PATH]
+        P[0] = P[0].lerp(P[1], (0.6, 0.35, 0, 0)[i])  # the wrist needs the room above these two
         for k in range(4):
             th = (3.4, 3.4, 3.0, 2.5)[k]
             path_piece(ha, "Hardware", P[k], P[k + 1], s - 1.3, s + 1.3, th, th * 0.92)
-            u = (P[k + 1] - P[k]).normalized()
-            v = Vector((-u.y, u.x))
-            if v.dot((P[k] + P[k + 1]) / 2) < 0:
-                v = -v
-            m0, m1 = P[k].lerp(P[k + 1], 0.2) + v * th * 0.52, P[k].lerp(P[k + 1], 0.8) + v * th * 0.5
-            path_piece(ha, "Primary", m0, m1, s - 1.38, s + 1.38, 1.1, 1.0, 0.4, 0.2)
-            q0, q1 = m0 + v * 0.58, m1 + v * 0.54
-            path_piece(ha, "Accent", q0.lerp(q1, 0.1), q0.lerp(q1, 0.86), s - 0.28, s + 0.28, 0.3, 0.28, 0.06, 0.06)
-            mid = q0.lerp(q1, 0.5)
-            for s2 in (-0.82, 0.82):
-                spun(
-                    ha,
-                    "Gold",
-                    B((mid - v * 0.25).x, s + s2, (mid - v * 0.25).y),
-                    B((mid + v * 0.3).x, s + s2, (mid + v * 0.3).y),
-                    [(0, 0.34), (0.7, 0.34), (1, 0.18)],
-                    8,
-                )
+            armored(P[k], P[k + 1], s, 1.42, th * 0.36, 1.5 if k < 3 else 1.2, k in (1, 2))
             if k:
-                spun(
-                    ha,
-                    "Gold",
-                    B(P[k].x, s - 1.48, P[k].y),
-                    B(P[k].x, s + 1.48, P[k].y),
-                    [(0, 0.5), (0.08, 0.8), (0.18, 0.45), (0.82, 0.45), (0.92, 0.8), (1, 0.5)],
-                    14,
-                )
-        # knuckle stud
+                spun(ha, "Gold", B(P[k].x, s - 1.52, P[k].y), B(P[k].x, s + 1.52, P[k].y), PIN, 14)
+        # the knuckle, the heaviest piece of the hand: a white block, a black bearing and a gold stud
         k0 = P[1]
         n = (B(k0.x, s, k0.y) - B(0, s, 0)).normalized()
-        c = B(k0.x, s, k0.y) + n * 1.6
-        spun(ha, "Hardware", c - n * 0.9, c + n * 0.5, [(0, 1.55), (0.7, 1.55), (1, 1.3)], 24)
-        torus(ha, "Gold", c + n * 0.45, n, 1.2, 0.28, 28, 8)
-        spun(ha, "Gold", c + n * 0.4, c + n * 1.8, [(0, 0.95), (0.35, 0.75), (1, 0.08)], 8)
+        c = B(k0.x, s, k0.y) + n * 0.9
+        f = face(c, A, n.cross(A), n)
+        o = [(-1.62, -1.5), (-1.0, -2.5), (1.0, -2.5), (1.62, -1.5), (1.62, 1.5), (1.0, 2.5), (-1.0, 2.5), (-1.62, 1.5)]
+        ha.slab("Primary", f, o, 1.9, 0.45)
+        bits.band("Accent", f, o, -0.08, 0.14, 0.9, 0.3)
+        spun(ha, "Hardware", c + n * 1.5, c + n * 2.45, [(0, 1.5), (0.7, 1.5), (1, 1.25)], 20)
+        kept.turned("Gold", c + n * 2.2, c + n * 4.0, [(0, 1.5), (0.14, 1.52), (0.28, 1.25), (0.2, 0.92), (0.45, 0.8), (1, 0.1)], 14)
     # thumb: closes over the bolt from the other side
     for k, (p0, p1) in enumerate((((-3.6, 4.8), (-6.6, 1.4)), ((-6.6, 1.4), (-5.4, -2.8)), ((-5.4, -2.8), (-2.4, -4.8)))):
         s0, s1 = (0.6, 4.6) if k < 2 else (0.9, 4.3)
         path_piece(ha, "Hardware", p0, p1, s0, s1, 3.0 - k * 0.3, 2.8 - k * 0.35)
-        u = (Vector(p1) - Vector(p0)).normalized()
-        v = Vector((-u.y, u.x))
-        if v.dot((Vector(p0) + Vector(p1)) / 2) < 0:
-            v = -v
-        path_piece(
-            ha, "Primary", Vector(p0).lerp(Vector(p1), 0.15) + v * 1.5, Vector(p0).lerp(Vector(p1), 0.85) + v * 1.35, s0 - 0.1, s1 + 0.1, 1.0, 0.9, 0.4, 0.2
-        )
+        armored(Vector(p0), Vector(p1), (s0 + s1) / 2, (s1 - s0) / 2 + 0.12, 1.05 - k * 0.1, 1.3)
         if k:
-            spun(
-                ha, "Gold", B(p0[0], s0 - 0.2, p0[1]), B(p0[0], s1 + 0.2, p0[1]), [(0, 0.5), (0.08, 0.8), (0.18, 0.45), (0.82, 0.45), (0.92, 0.8), (1, 0.5)], 14
-            )
+            spun(ha, "Gold", B(p0[0], s0 - 0.25, p0[1]), B(p0[0], s1 + 0.25, p0[1]), PIN, 14)
     # the free back of the palm beside the thumb: a little coil, so the mech's side is dressed too
     for k in range(4):
-        spun(ha, "Copper", B(-4.7, -5.8 + k * 1.3, 3.6), B(-4.7, -5.0 + k * 1.3, 3.6), [(0, 0.8), (0.3, 1.1), (0.7, 1.1), (1, 0.8)], 14)
-    spun(ha, "Ivory", B(-4.7, -6.3, 3.6), B(-4.7, -0.4, 3.6), [(0, 0.5), (1, 0.5)], 12)
+        spun(ha, "Copper", B(-5.3, -5.8 + k * 1.3, 2.5), B(-5.3, -5.0 + k * 1.3, 2.5), [(0, 0.95), (0.3, 1.3), (0.7, 1.3), (1, 0.95)], 14)
+    spun(ha, "Ivory", B(-5.3, -6.2, 2.5), B(-5.3, -0.2, 2.5), [(0, 0.65), (1, 0.65)], 12)
+    for s_ in (-6.1, -0.5):
+        spun(ha, "Hardware", B(-5.5, s_ - 0.25, 2.5), B(-5.5, s_ + 0.25, 2.5), [(0, 1.1), (0.2, 1.3), (0.8, 1.3), (1, 1.1)], 12)
     # the two ends of the palm: a white plate with a coil eye
-    for s_, n_ in ((6.3, A), (-6.3, -A)):
-        f = face(B(0, s_, 4.9), Xf, U, n_)
-        trimmed(ha, f, [(-3.4, -1.3), (3.0, -1.3), (4.2, 0), (2.8, 1.8), (-2.6, 1.8), (-3.8, 0.2)], 0.6, bolts=((-2.4, -0.3), (2.4, -0.3)))
-        torus(ha, "Copper", B(0, s_, 5.1) + n_ * 0.75, n_, 0.9, 0.25, 28, 8)
+    for s_, n_, h in ((6.3, A, 4.7), (-6.3, -A, 3.9)):
+        f = face(B(0, s_, h), Xf, U, n_)
+        o = [(-4.4, -1.6), (3.9, -1.6), (5.4, 0), (3.6, 2.0), (-3.4, 2.0), (-4.9, 0.2)]
+        trimmed(ha, f, o, 0.8, bolts=((-3.1, -0.4), (3.1, -0.4)))
+        torus(ha, "Copper", B(0, s_, h + 0.2) + n_ * 0.95, n_, 1.15, 0.32, 28, 8)
 
-    # ================= the bolt: one long solid jagged spear of light, gripped in the middle
-    def plate(q, ch, pts, half):
-        """A flat solid from a jagged (s, h) outline, thickness along x of the hand."""
-        tris = mathutils.geometry.tessellate_polygon([[Vector((s, h, 0)) for s, h in pts]])
+    # ================= the bolt: one long solid jagged spear of light, gripped in the middle. A diamond when cut, with a sharp ridge.
+    def spear(q, rim, ridge, low):
+        """Both sides rise from the jagged outline `rim` (s, h), `low` thick there, to the `ridge` (s, h, how high)."""
+        top = [Vector((s, h, x)) for s, h, x in ridge]
+        # the outline goes out along the upper side to the point, and back along the lower one
+        tip = max(range(len(rim)), key=lambda i: abs(rim[i][0]))
+        flat = [Vector((s, h, low)) for s, h in rim]
         bm = bmesh.new()
-        n = len(pts)
-        vs = [bm.verts.new(A * s + U * h + Xf * x) for x in (-half, half) for s, h in pts]
-        for t_ in tris:
-            bm.faces.new([vs[i] for i in t_])
-            bm.faces.new([vs[i + n] for i in reversed(t_)])
-        for i in range(n):
-            bm.faces.new([vs[i], vs[(i + 1) % n], vs[(i + 1) % n + n], vs[i + n]])
+        for side in (1, -1):
+            for chain in (flat[: tip + 1], flat[tip:][::-1]):
+                loop = chain + top[::-1]
+                vs = [bm.verts.new(A * p.x + U * p.y + Xf * p.z * side) for p in loop]
+                for t_ in mathutils.geometry.tessellate_polygon([[Vector((p.x, p.y, 0)) for p in loop]]):
+                    bm.faces.new([vs[i] for i in t_])
+        for p, p2 in zip(flat[:-1], flat[1:], strict=True):
+            bm.faces.new([bm.verts.new(A * v.x + U * v.y + Xf * x) for v, x in ((p, low), (p2, low), (p2, -low), (p, -low))])
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.001)
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         m = bpy.data.meshes.new("t")
         bm.to_mesh(m)
-        q.mesh[ch].from_mesh(m)
+        q.mesh["Glow"].from_mesh(m)
         bpy.data.meshes.remove(m)
         bm.free()
 
     # outline of one half, from the fist out to the point; the other half is the same turned round
-    EDGE = [(3.0, 2.8), (11.2, 6.4), (11.0, 3.3), (16.2, 5.3), (15.8, 2.7), (20.7, 0.3), (13.2, -2.7), (13.8, -0.2), (8.2, -5.1), (8.8, -2.1), (3.0, -2.8)]
-    CORE = [(3.0, 1.4), (10.2, 4.4), (10.0, 1.8), (15.2, 3.7), (14.8, 1.4), (18.2, 0.3), (14.3, -1.2), (14.9, 1.3), (9.4, -3.0), (10.0, -0.2), (3.0, -1.4)]
+    EDGE = [
+        (2.0, 2.4),
+        (8.6, 2.7),
+        (11.4, 6.4),
+        (11.1, 3.5),
+        (16.2, 5.4),
+        (15.9, 2.9),
+        (20.7, 0.3),
+        (13.2, -2.9),
+        (13.7, -0.4),
+        (9.4, -5.3),
+        (9.8, -2.5),
+        (2.0, -2.4),
+    ]
+    CORE = [
+        (2.0, 1.4),
+        (9.0, 1.5),
+        (10.7, 4.0),
+        (10.4, 2.3),
+        (15.3, 4.2),
+        (15.0, 2.2),
+        (18.9, 0.4),
+        (14.0, -1.6),
+        (14.4, 0.7),
+        (10.3, -3.3),
+        (10.7, -1.3),
+        (2.0, -1.4),
+    ]
+    RIDGE = [(2.0, 0.0, 2.5), (9.4, 0.1, 2.5), (10.9, 0.7, 2.5), (14.7, 1.5, 2.2), (18.9, 0.4, 1.12)]
     edge, bolt = b.node("edge", C, None, 0), b.node("bolt", C, None, 0)
     for k in (1, -1):
-        plate(edge, "Glow", [(k * s, k * h) for s, h in EDGE], 1.0)
-        plate(bolt, "Glow", [(k * s, k * h) for s, h in CORE], 1.4)
-    prism(edge, "Foam", [A * -6.6, A * 6.6], [2.5, 2.5], 8, 1.0, tuple(Xf))
+        spear(edge, [(k * s, k * h) for s, h in EDGE], [(k * s, k * h, x * 0.62) for s, h, x in RIDGE[:-1]] + [(k * 20.7, k * 0.3, 0.3)], 0.3)
+        spear(bolt, [(k * s, k * h) for s, h in CORE], [(k * s, k * h, x) for s, h, x in RIDGE], 1.12)
+    prism(edge, "Foam", [A * -7.6, A * 7.6], [3.1, 3.1], 8, 1.0, tuple(Xf))
     # a gold collar where the bolt leaves the hand, and a black-and-gold grip band inside it
     for k in (1, -1):
-        spun(ha, "Hardware", B(0, k * 6.2, 0), B(0, k * 7.3, 0), [(0, 3.1), (0.6, 3.1), (1, 2.8)], 28)
-        torus(ha, "Gold", B(0, k * 7.3, 0), A, 2.75, 0.38, 32, 10)
+        spun(ha, "Hardware", B(0, k * 6.2, 0), B(0, k * 7.3, 0), [(0, 4.1), (0.6, 4.1), (1, 3.7)], 28)
+        torus(ha, "Gold", B(0, k * 7.3, 0), A, 3.6, 0.5, 40, 10)
+        torus(edge, "Gold", A * k * 1.5, A, 3.1, 0.36, 28, 8)
+        torus(edge, "Gold", A * k * 5.6, A, 3.1, 0.36, 28, 8)
+        spun(edge, "Hardware", A * (k * 3.55 - 0.75), A * (k * 3.55 + 0.75), [(0, 3.05), (0.15, 3.4), (0.85, 3.4), (1, 3.05)], 24)
 
     # ================= the rings of law: flat bands of gold with raised marks, floating around the arm
     def ringlaw(name, c, tilt, R_, w, seed):
@@ -599,7 +687,7 @@ def build():
                 ch_,
                 F,
                 [
-                    [(math.cos(TAU * k / 80) * r_, math.sin(TAU * k / 80) * r_, z) for k in range(56)]
+                    [(math.cos(TAU * k / 56) * r_, math.sin(TAU * k / 56) * r_, z) for k in range(56)]
                     for r_, z in ((rr_ - 0.2, z0), (rr_ + 0.2, z0), (rr_ + 0.2, z1), (rr_ - 0.2, z1), (rr_ - 0.2, z0))
                 ],
                 False,
