@@ -1,5 +1,5 @@
 --!strict
--- Runs before anything else arrives. A player who was moved here from another server keeps seeing our loading screen:
+-- Starts without waiting for anything. A player who was moved here from another server keeps seeing our loading screen:
 -- the copy that came along goes up in place of Roblox's. LoadingScreen takes it away. It needs nothing from the game.
 local Players = game:GetService("Players")
 local ReplicatedFirst = game:GetService("ReplicatedFirst")
