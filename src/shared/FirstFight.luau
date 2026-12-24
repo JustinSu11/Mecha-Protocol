@@ -2,7 +2,7 @@
 -- The steps of a new player's first fight, what the HUD says in each, and where its marker goes on the screen.
 local FirstFight = {}
 
--- Walk to the practice arena, aim at the target and hit it, break it, repair, open the Rustbox, go to an airlock.
+-- Walk to the practice arena, aim at the target and hit it, break it, repair, open the Rustbox, go to an airlock or launch pad.
 export type Stage = "Walk" | "Aim" | "Break" | "Repair" | "Crate" | "Airlock"
 export type Facts = {
 	inArena: boolean,
@@ -22,6 +22,8 @@ export type View = {
 	isRepairing: boolean,
 	-- Whether the free Rustbox didn't open by itself, so the player has to do it in the shop.
 	hasCrateFailed: boolean,
+	-- Whether the map has launch pads in place of airlocks.
+	launchPads: boolean?,
 }
 
 -- How far the middle of the marker stays from the edges of the screen and from what else is on it, in pixels.
@@ -87,6 +89,8 @@ function FirstFight.prompt(stage: Stage, view: View): string
 			then "Repairing, stay still"
 			elseif isTouch then "Stand still and tap Repair"
 			else `Stand still and {pick(input, "press R", "", "press X")} to repair`
+	elseif view.launchPads then
+		return if isTouch then "Stand on a launch pad" else "Stand on a launch pad for a real match"
 	end
 	return if isTouch then "Walk into an airlock" else "Walk into an airlock for a real match"
 end

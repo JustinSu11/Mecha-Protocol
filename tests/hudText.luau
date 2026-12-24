@@ -51,6 +51,25 @@ local shutOut = HudText.format({
 	news = "",
 })
 assert(shutOut == "Launching in 0:09\n5 ready, 4 needed\nAirlock taken, use another", shutOut)
+-- A map with launch pads has no airlocks, so the same news names the pad.
+local onPads = HudText.format({
+	phase = "Countdown",
+	timeLeft = 9,
+	ready = 5,
+	needed = 4,
+	alive = 0,
+	isReady = false,
+	airlockTaken = true,
+	launchPads = true,
+	powerLimit = 0,
+	mates = "",
+	winner = "",
+	practiceShield = 0,
+	bank = 0,
+	xp = 0,
+	news = "",
+})
+assert(onPads == "Launching in 0:09\n5 ready, 4 needed\nLaunch pad taken, use another", onPads)
 local refused = "Above the 2500 Power limit"
 assert(show("Countdown", 9, false, 6) == `Launching in 0:09\n{squads}\n{refused}`)
 local practice = show("Waiting", 0, true, 5)

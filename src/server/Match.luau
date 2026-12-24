@@ -101,13 +101,13 @@ local function findAboard(airlocks: { Model }, isThere: ((Model, Model) -> boole
 end
 
 -- Moves pilots on foot out of the airlocks, because the floor drops.
-local function clearOnFoot(airlocks: { Model })
+local function clearOnFoot(airlocks: { Model }, isThere: (Model, Model) -> boolean)
 	for _, player in Players:GetPlayers() do
 		guard(`Moving {player.UserId} out of an airlock`, function()
 			local character = player.Character
 			if character and character.PrimaryPart and not Docks.piloted(player) then
 				for _, airlock in airlocks do
-					if ArenaLaunch.isOver(airlock, character) then
+					if isThere(airlock, character) then
 						Docks.bringHome(player)
 						break
 					end
@@ -144,6 +144,42 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 	local published = Instance.new("Folder")
 	published.Name = "MatchState"
 	published.Parent = ReplicatedStorage
+
+	-- The client words its texts by this: a map with launch pads has no airlocks to walk into.
+	local isPad: { [Model]: boolean } = {}
+	local hasPads = false
+	for _, airlock in airlocks do
+		isPad[airlock] = ArenaLaunch.isPad(airlock)
+		hasPads = hasPads or isPad[airlock]
+	end
+	published:SetAttribute("LaunchPads", hasPads)
+
+	-- How long each piloted mech over a launch pad has stood still there.
+	local stands: { [Model]: { pad: Model, at: Vector3, still: number } } = {}
+	local function watchPads(seconds: number)
+		local now: typeof(stands) = {}
+		for _, entry in findAboard(airlocks) do
+			local mech, pad = entry.mech, entry.airlock
+			if isPad[pad] then
+				local at = mech:GetPivot().Position
+				local before = stands[mech]
+				local still = 0
+				if before and before.pad == pad and seconds > 0 then
+					still = ReadyCheck.stand(before.still, (at - before.at).Magnitude / seconds, seconds)
+				end
+				now[mech] = { pad = pad, at = at, still = still }
+			end
+		end
+		stands = now
+	end
+	-- Whether a mech counts as in this airlock. On a launch pad it has to have stood still first.
+	local function isReadyIn(airlock: Model, mech: Model): boolean
+		if not ArenaLaunch.isAboard(airlock, mech) then
+			return false
+		end
+		local stand = stands[mech]
+		return not isPad[airlock] or (stand ~= nil and stand.pad == airlock and stand.still >= ReadyCheck.STILL_FOR)
+	end
 
 	local clock = MatchClock.new()
 	local claims: { [Model]: number } = {}
@@ -198,8 +234,12 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		MatchPay.begin(Players:GetPlayers())
 		local squads: { ArenaLaunch.Squad } = {}
 		local riders: { [Model]: { ArenaLaunch.Rider } } = {}
-		for _, entry in findAboard(airlocks) do
+		for _, entry in findAboard(airlocks, isReadyIn) do
 			local player, mech = entry.player, entry.mech
+			-- A pad that no squad holds doesn't move, so whoever is on it stays.
+			if isPad[entry.airlock] and claims[entry.airlock] == nil then
+				continue
+			end
 			local isIn = guard(`Boarding {player.UserId}`, function()
 				if claims[entry.airlock] ~= entry.squad or isTooStrong(mech, limit) then
 					-- It can't come along, and the floor is about to drop.
@@ -227,7 +267,13 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 				end)
 			end
 		end
-		clearOnFoot(airlocks)
+		local doored: { Model } = {}
+		for _, airlock in airlocks do
+			if not isPad[airlock] then
+				table.insert(doored, airlock)
+			end
+		end
+		clearOnFoot(doored, ArenaLaunch.isOver)
 		Funnels.launched(squadOf)
 		local players: { Player } = {}
 		for player in fighters do
@@ -242,19 +288,20 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		end
 		boarded = #squads
 		-- Whoever drove or walked in while the door closed isn't going, and would be left in the pit.
-		local function sweep()
+		local function sweep(isThere: ((Model, Model) -> boolean)?)
+			local test = isThere or ArenaLaunch.isOver
 			local used: { Model } = {}
 			for _, squad in squads do
 				table.insert(used, squad.airlock)
 			end
-			for _, entry in findAboard(used, ArenaLaunch.isOver) do
+			for _, entry in findAboard(used, test) do
 				if entry.mech:GetAttribute("InMatch") ~= true then
 					guard(`Docking {entry.player.UserId}`, function()
 						Docks.dock(entry.player)
 					end)
 				end
 			end
-			clearOnFoot(used)
+			clearOnFoot(used, test)
 		end
 		task.spawn(function()
 			local ok, problem = pcall(ArenaLaunch.launch, yard, squads, sweep)
@@ -461,7 +508,8 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		local collecting = clock.phase == "Break" or clock.phase == "Waiting" or clock.phase == "Countdown"
 		local standing: { { airlock: Model, squad: number } } = {}
 		local waiting: { Player } = {}
-		for _, entry in if collecting then findAboard(airlocks) else {} do
+		watchPads(seconds)
+		for _, entry in if collecting then findAboard(airlocks, isReadyIn) else {} do
 			if not isTooStrong(entry.mech, limit) then
 				table.insert(standing, { airlock = entry.airlock, squad = entry.squad })
 				table.insert(waiting, entry.player)
@@ -470,7 +518,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		end
 		claims = ReadyCheck.update(claims, standing)
 		local shutOut: { [Player]: boolean } = {}
-		for _, isThere in if collecting then { ArenaLaunch.isAboard, ArenaLaunch.isAtDoor } else {} do
+		for _, isThere in if collecting then { isReadyIn, ArenaLaunch.isAtDoor } else {} do
 			for _, entry in findAboard(airlocks, isThere) do
 				if claims[entry.airlock] ~= nil and claims[entry.airlock] ~= entry.squad then
 					shutOut[entry.player] = true

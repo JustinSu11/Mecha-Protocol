@@ -25,8 +25,8 @@ local FirstFight = {}
 type Visit = {
 	stage: Steps.Stage,
 	target: Model?,
-	-- The practice arena with the target in it.
-	zone: BasePart?,
+	-- The practice arena with the target in it. Nothing in the yard, which has no walls to lead around.
+	zone: ClearSpot.Place?,
 	isDestroyed: boolean,
 	-- How many Rustboxes they had right after getting the free one.
 	rustboxes: number,
@@ -51,6 +51,8 @@ local function addTarget(player: Player, visit: Visit, home: Vector3)
 	mech.Name = `Target{player.UserId}`
 	mech:SetAttribute("Practice", arena)
 	mech:SetAttribute("Armed", true)
+	-- Only this player can hurt it, and it can hurt only them, also in the yard.
+	mech:SetAttribute("Target", player.UserId)
 	MechHealth.add(mech, build, function()
 		visit.isDestroyed = true
 	end)
@@ -60,10 +62,10 @@ local function addTarget(player: Player, visit: Visit, home: Vector3)
 		local own = Docks.piloted(player)
 		return if own and own:GetAttribute("Practice") == arena then { own } else {}
 	end, true)
-	visit.target, visit.zone = mech, zone
+	visit.target, visit.zone = mech, if arena ~= MechHealth.YARD then zone else nil
 end
 
--- The nearest airlock without another player's mech in it.
+-- The nearest airlock or launch pad without another player's mech in it.
 local function nearestAirlock(yard: Model, player: Player, from: Vector3): Vector3?
 	local ring = yard:FindFirstChild("HangarRing")
 	local folder = ring and ring:FindFirstChild("Airlocks")

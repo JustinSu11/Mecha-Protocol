@@ -2,6 +2,9 @@
 -- Finds room for a mech on the floor of a practice arena.
 local ClearSpot = {}
 
+-- A box to look for room in, such as a practice arena's zone.
+export type Place = { CFrame: CFrame, Position: Vector3, Size: Vector3 }
+
 -- Where a mech may stand, as shares of the practice arena's size from its middle, and the room it needs.
 local SHARES = { 0, 0.25, -0.25 }
 local ROOM = Vector3.new(80, 90, 80)
@@ -10,7 +13,7 @@ local CLEARANCE, UNEVEN = 5, 5
 
 -- The first spot on the floor with nothing in the way, such as scrap or another mech. A mech that sticks out `beyond` the
 -- room above on each side needs that much more.
-function ClearSpot.find(zone: BasePart, beyond: number): Vector3
+function ClearSpot.find(zone: Place, beyond: number): Vector3
 	local room = ROOM + Vector3.one * 2 * beyond
 	local mechs = workspace:FindFirstChild("Mechs")
 	local params = RaycastParams.new()

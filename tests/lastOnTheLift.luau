@@ -89,6 +89,9 @@ local function play(count: number, leaving: number, bots: number, needed: number
 	end
 
 	modules.ArenaLaunch = {
+		isPad = function()
+			return false
+		end,
 		isAboard = function(airlock, mech)
 			return mech.at == airlock
 		end,
