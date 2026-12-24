@@ -89,7 +89,7 @@ end
 
 local function smallButton(parent: Instance, words: string, look: ShopUi.Look, tall: number, size: number): TextButton
 	local button = ShopUi.button(parent, words)
-	button.TextSize = size
+	button.TextSize = ShopUi.text(size)
 	button.TextWrapped = false
 	button.AnchorPoint = Vector2.new(1, 0.5)
 	button.Size = UDim2.fromOffset(BUTTON_ROOM + math.ceil(#words * size * LETTER), ShopUi.tall(tall))
@@ -635,7 +635,7 @@ function ClanScreen.start()
 		box.BackgroundColor3 = colors.well
 		box.BorderSizePixel = 0
 		box.FontFace = fonts.body
-		box.TextSize = pick(20, 16)
+		box.TextSize = ShopUi.text(pick(20, 16))
 		box.TextColor3 = colors.bone
 		box.PlaceholderText = hint
 		box.PlaceholderColor3 = Color3.fromHex("#7c8693")
@@ -712,7 +712,7 @@ function ClanScreen.start()
 		local button = ShopUi.button(panel, "")
 		button.Position = UDim2.fromOffset(pad, y)
 		button.Size = UDim2.new(1, -2 * pad, 0, ShopUi.tall(pick(56, 42)))
-		button.TextSize = pick(22, 17)
+		button.TextSize = ShopUi.text(pick(22, 17))
 		if isBusy or isBuying then
 			button.Text = "One moment"
 			ShopUi.tint(button, "Off")

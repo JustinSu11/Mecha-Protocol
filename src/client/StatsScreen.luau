@@ -614,7 +614,7 @@ function StatsScreen.start()
 				you.TextXAlignment = Enum.TextXAlignment.Center
 			else
 				local see = ShopUi.button(row, "See")
-				see.TextSize = pick(15, 12)
+				see.TextSize = ShopUi.text(pick(15, 12))
 				see.AnchorPoint = Vector2.new(1, 0.5)
 				see.Position, see.Size =
 					UDim2.new(1, -pad, 0.5, 0), UDim2.fromOffset(seeWide, ShopUi.tall(pick(34, 30)))
@@ -656,7 +656,7 @@ function StatsScreen.start()
 		local file = if id and kept[id] then kept[id].file else nil
 		local room = size.Y - top - margin
 		back.Visible = tab == HERE and seen ~= nil
-		back.TextSize = pick(15, 12)
+		back.TextSize = ShopUi.text(pick(15, 12))
 		back.Position, back.Size =
 			UDim2.new(0, margin, 1, -margin), UDim2.fromOffset(pick(136, 112), ShopUi.tall(pick(34, 32)))
 		local backRoom = if back.Visible then back.Size.Y.Offset + pick(10, 6) else 0

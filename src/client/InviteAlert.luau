@@ -92,7 +92,7 @@ function InviteAlert.create(guiName: string, color: Color3, yes: string): Alert
 		left.Position, left.Size = UDim2.fromOffset(pad, if isShort then 44 else 58), UDim2.new(1, -2 * pad, 0, 3)
 		for _, button in { no, join } do
 			button.AnchorPoint = Vector2.new(0, 1)
-			button.TextSize = if isShort then 14 else 16
+			button.TextSize = ShopUi.text(if isShort then 14 else 16)
 		end
 		no.Position, no.Size = UDim2.new(0, pad, 1, -8), UDim2.new(1 / 3, -pad, 0, tall)
 		join.Position, join.Size = UDim2.new(1 / 3, 6, 1, -8), UDim2.new(2 / 3, -pad - 6, 0, tall)

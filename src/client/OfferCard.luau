@@ -222,8 +222,8 @@ function OfferCard.create(parent: Instance, order: number): Offer
 	local small, big: string? = nil, nil
 	local function fit()
 		local size = TvScale.size(button)
-		name.TextSize = math.max(math.floor(math.min(size.X * 0.15, size.Y * 0.12)), 12)
-		price.TextSize = math.max(math.floor(math.min(size.Y * FOOT * 0.62, size.X * 0.2)), 14)
+		name.TextSize = Ui.text(math.max(math.floor(math.min(size.X * 0.15, size.Y * 0.12)), 12))
+		price.TextSize = Ui.text(math.max(math.floor(math.min(size.Y * FOOT * 0.62, size.X * 0.2)), 14))
 		if words then
 			-- Long words, such as "NEXT SEASON", get smaller so they stay on the card.
 			price.TextSize = math.min(price.TextSize, math.floor(size.X * 0.9 / (LETTER * #words)))
@@ -238,11 +238,11 @@ function OfferCard.create(parent: Instance, order: number): Offer
 			fits = math.floor(fits * BROKEN)
 		end
 		detail.TextWrapped = isBroken
-		detail.TextSize = math.max(math.min(letters, fits), 12)
+		detail.TextSize = Ui.text(math.max(math.min(letters, fits), 12))
 		local lines = if isBroken then 2 else rows
 		local high = math.max(size.Y * DETAIL, detail.TextSize * LINE)
 		detail.Size = UDim2.new(1, if isPlated then -12 else 0, 0, math.ceil(high * lines))
-		best.TextSize = math.max(math.floor(size.Y * 0.06), 12)
+		best.TextSize = Ui.text(math.max(math.floor(size.Y * 0.06), 12))
 		local wide = size.X * STAR
 		said.Text = `<font size="{math.max(math.floor(wide * 0.18), 9)}">{small or ""}</font>\n`
 			.. `<font size="{math.max(math.floor(wide * 0.28), 12)}">{big or ""}</font>`

@@ -190,11 +190,11 @@ end
 local function fitStat(stat: Ui.Stat, fit: Fit)
 	stat.frame.Size = UDim2.new(1, 0, 0, fit.line)
 	stat.name.Size = UDim2.new(0, fit.name, 1, 0)
-	stat.name.TextSize = fit.text
+	stat.name.TextSize = Ui.text(fit.text)
 	stat.bar.frame.Position = UDim2.new(0, fit.name + 4, 0.5, 0)
 	stat.bar.frame.Size = UDim2.new(1, -fit.name - fit.value - 8, 0, 7)
 	stat.value.Size = UDim2.new(0, fit.value, 1, 0)
-	stat.value.TextSize = fit.text
+	stat.value.TextSize = Ui.text(fit.text)
 end
 
 -- The colored strip at the top of a small panel.
@@ -326,7 +326,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 
 	-- An upright phone shows the mech's state in one line. Pressing it opens the full numbers.
 	local summaryButton = Ui.button(root, "", 0)
-	summaryButton.TextSize = 15
+	summaryButton.TextSize = Ui.text(15)
 	summaryButton.FontFace = Ui.fonts.strong
 	summaryButton.TextScaled = true
 	local summaryLimit = Instance.new("UITextSizeConstraint")
@@ -460,7 +460,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	search.BackgroundTransparency = Ui.PANEL_FADE
 	search.BorderSizePixel = 0
 	search.FontFace = Ui.fonts.body
-	search.TextSize = 15
+	search.TextSize = Ui.text(15)
 	search.TextColor3 = Ui.colors.bone
 	search.PlaceholderText = "Search parts"
 	search.PlaceholderColor3 = Ui.colors.dim
@@ -773,7 +773,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		local fit = if compact then SMALL else BIG
 		place(bar, layout.bar)
 		place(heading, layout.title)
-		heading.TextSize = if compact then 18 else 26
+		heading.TextSize = Ui.text(if compact then 18 else 26)
 		tools.fit(layout.tools, BuilderLayout.TOOLS, 1)
 		ends.fit(layout.ends, 2, 1)
 		more.fit(layout.more, layout.moreColumns, math.ceil(BuilderLayout.MORE / layout.moreColumns))
@@ -792,14 +792,14 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		local hangs = layout.chip ~= nil or (compact and layout.cards == nil)
 		hintLabel.AnchorPoint = if hangs then Vector2.zero else Vector2.new(0, 1)
 		hintLabel.Position = if hangs then UDim2.new() else UDim2.fromScale(0, 1)
-		hintLabel.TextSize = if compact then 14 else 16
+		hintLabel.TextSize = Ui.text(if compact then 14 else 16)
 		place(tipHolder, BuilderLayout.tip(layout))
-		tipText.TextSize = if compact then 14 elseif layout.look then 20 else 17
+		tipText.TextSize = Ui.text(if compact then 14 elseif layout.look then 20 else 17)
 		tipStep.TextSize = tipText.TextSize
 		tipSkip.TextSize = tipText.TextSize
 		tipSkip.Visible = not layout.look
 		place(tagHolder, layout.tag)
-		tag.TextSize = if compact then 15 else 19
+		tag.TextSize = Ui.text(if compact then 15 else 19)
 		place(help, layout.help)
 		local helpRoom = layout.help
 		if helpRoom then
@@ -834,23 +834,23 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		local room = layout.detail
 		place(detail, if hasPick then room else nil)
 		detailStrip.Size = UDim2.new(1, 0, 0, fit.strip)
-		detailStrip.TextSize = fit.text + 1
+		detailStrip.TextSize = Ui.text(fit.text + 1)
 		detailList.Position = UDim2.fromOffset(0, fit.strip)
 		detailList.Size = UDim2.new(1, 0, 1, -fit.strip)
 		detailPad.PaddingLeft, detailPad.PaddingRight = UDim.new(0, fit.inset), UDim.new(0, fit.inset)
 		detailPad.PaddingTop, detailPad.PaddingBottom = UDim.new(0, fit.inset), UDim.new(0, fit.inset)
 		detailName.Size = UDim2.new(1, 0, 0, fit.title + 6)
-		detailName.TextSize = fit.title
-		detailText.TextSize = fit.text
+		detailName.TextSize = Ui.text(fit.title)
+		detailText.TextSize = Ui.text(fit.text)
 		fitDetail()
 
 		place(mech, layout.mech)
 		mechStrip.Size = UDim2.new(1, 0, 0, fit.strip)
-		mechStrip.TextSize = fit.text + 1
+		mechStrip.TextSize = Ui.text(fit.text + 1)
 		mechList.Position = UDim2.fromOffset(fit.inset, fit.strip + 6)
 		mechList.Size = UDim2.new(1, -2 * fit.inset, 1, -fit.strip - 6)
 		readyLine.Size = UDim2.new(1, 0, 0, fit.line)
-		readyLine.TextSize = fit.text
+		readyLine.TextSize = Ui.text(fit.text)
 		for _, group in { detailStats, { health, speed, damage } } do
 			for _, stat in group do
 				fitStat(stat, fit)

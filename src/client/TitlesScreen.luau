@@ -91,7 +91,7 @@ function TitlesScreen.start()
 		button.AnchorPoint = Vector2.new(1, 0.5)
 		button.Position = UDim2.new(1, -12, 0.5, 0)
 		button.Size = UDim2.fromOffset(BUTTON_WIDTH, BUTTON_HEIGHT)
-		button.TextSize = 15
+		button.TextSize = Ui.text(15)
 		button.Activated:Connect(function()
 			-- The server checks that they have it, and the row changes once it answers.
 			wear:FireServer(title.id)

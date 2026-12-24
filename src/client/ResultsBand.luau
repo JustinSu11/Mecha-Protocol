@@ -221,10 +221,10 @@ function ResultsBand.create(parent: Instance): Band
 			band.Position = UDim2.fromScale(0, if isSmall then 0.03 else 0.2)
 			title.Text = results.title
 			title.TextColor3 = if results.won then Ui.colors.good else Ui.colors.bone
-			title.TextSize = if isSmall then 28 else 52
+			title.TextSize = Ui.text(if isSmall then 28 else 52)
 			title.Size = UDim2.new(1, 0, 0, if isSmall then 34 else 66)
 			winner.Text = results.winner
-			winner.TextSize = if isSmall then 13 else 16
+			winner.TextSize = Ui.text(if isSmall then 13 else 16)
 			winner.Size = UDim2.new(1, 0, 0, if isSmall then 16 else 22)
 
 			local hasTable = #board > 0
@@ -251,7 +251,7 @@ function ResultsBand.create(parent: Instance): Band
 			bar.set(results.levelShare or 1, Ui.colors.meter)
 			xpText.Text = results.levelText
 			strip.Text = `{if isPracticing then "CLOSES" else "BACK IN THE HANGAR"} IN {timeLeft}`
-			strip.TextSize = if isSmall then 14 else 18
+			strip.TextSize = Ui.text(if isSmall then 14 else 18)
 			strip.Size = UDim2.new(1, 0, 0, if isSmall then 22 else 34)
 		end,
 	}

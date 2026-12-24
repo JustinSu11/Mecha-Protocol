@@ -224,7 +224,7 @@ function Tablet.start()
 	local filterButton = Ui.button(window.body, "")
 	filterButton.Position = UDim2.fromOffset(0, top)
 	filterButton.Size = UDim2.new(0.55, -GAP, 0, TABS_HEIGHT)
-	filterButton.TextSize = 15
+	filterButton.TextSize = Ui.text(15)
 
 	-- The player's own place or score, above this week's board where the archive lists have their filter.
 	local you = Ui.label(window.body, "", 14, Ui.fonts.strong)
@@ -249,7 +249,7 @@ function Tablet.start()
 	Ui.tint(action, "Main")
 	local statsButton = Ui.button(side, "SEE STATS", 4)
 	local reportButton = Ui.button(side, "", 6)
-	reportButton.TextSize = 15
+	reportButton.TextSize = Ui.text(15)
 	local function askAgain()
 		local press = if KeyNames.onPad() then `PRESS {string.upper(KeyNames.pad(Enum.KeyCode.ButtonA))}` else "TAP"
 		reportButton.Text = `{press} {REPORT_AGAIN}`
@@ -267,7 +267,7 @@ function Tablet.start()
 	nameBox.BackgroundColor3 = Ui.colors.well
 	nameBox.BorderSizePixel = 0
 	nameBox.FontFace = Ui.fonts.strong
-	nameBox.TextSize = 16
+	nameBox.TextSize = Ui.text(16)
 	nameBox.TextColor3 = Ui.colors.bone
 	nameBox.PlaceholderColor3 = Ui.colors.dim
 	nameBox.PlaceholderText = `Name your build (up to {Archive.NAME_LENGTH} letters)`
@@ -470,7 +470,7 @@ function Tablet.start()
 		local item = Ui.button(tabs, entry[2])
 		item.Position = UDim2.new((order - 1) / #tabNames, 1, 0, 0)
 		item.Size = UDim2.new(1 / #tabNames, -2, 1, 0)
-		item.TextSize = 14
+		item.TextSize = Ui.text(14)
 		tabButtons[entry[1]] = item
 		item.Activated:Connect(function()
 			openTab(entry[1])

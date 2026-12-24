@@ -190,7 +190,7 @@ function MechList.new(parent: Instance, isShown: () -> boolean): Page
 		local top = pad + artTall + 4
 		card.name.Position = UDim2.fromOffset(pad, top)
 		card.name.Size = UDim2.new(0.5, 0, 0, nameTall)
-		card.name.TextSize = if isSmall then 18 else 24
+		card.name.TextSize = Ui.text(if isSmall then 18 else 24)
 		card.power.Position = UDim2.new(0.5, 0, 0, top)
 		card.power.Size = UDim2.new(0.5, -pad, 0, nameTall)
 		card.parts.Position = UDim2.fromOffset(pad, top + nameTall)
@@ -201,7 +201,7 @@ function MechList.new(parent: Instance, isShown: () -> boolean): Page
 		card.power.TextSize, card.parts.TextSize, card.state.TextSize = text, text, text
 		card.button.Position = UDim2.new(0, pad, 1, -pad)
 		card.button.Size = UDim2.new(1, -2 * pad, 0, buttonTall)
-		card.button.TextSize = if isSmall then 16 else 18
+		card.button.TextSize = Ui.text(if isSmall then 16 else 18)
 	end
 
 	function refresh()
@@ -213,7 +213,7 @@ function MechList.new(parent: Instance, isShown: () -> boolean): Page
 		isSmall = fit.small
 		help.Position = UDim2.fromOffset(fit.edge, fit.edge / 2)
 		help.Size = UDim2.new(1, -2 * fit.edge, 0, fit.line)
-		help.TextSize = if isSmall then 13 else 16
+		help.TextSize = Ui.text(if isSmall then 13 else 16)
 		help.Text = if note
 			then UiText.escape(note)
 			elseif total == 0 then "Loading your mechs..."

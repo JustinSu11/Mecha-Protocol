@@ -170,12 +170,12 @@ local function make(): Screen
 		local layout = RevealLayout.of(TvScale.size(gui).X, TvScale.size(gui).Y, rowCount)
 		banner.Position = UDim2.fromOffset(layout.banner.x, layout.banner.y)
 		banner.Size = UDim2.fromOffset(0, layout.banner.h)
-		banner.TextSize = if layout.isCompact then 17 else 22
+		banner.TextSize = Ui.text(if layout.isCompact then 17 else 22)
 		for at, pad in pads do
 			local spot = layout.pads[at]
 			pad.frame.Position = UDim2.fromOffset(spot.x, spot.y)
 			pad.frame.Size = UDim2.fromOffset(spot.w, spot.h)
-			pad.name.TextSize = if layout.isCompact then 14 elseif at == 1 then 22 else 17
+			pad.name.TextSize = Ui.text(if layout.isCompact then 14 elseif at == 1 then 22 else 17)
 		end
 		list.Position = UDim2.fromOffset(layout.list.x, layout.list.y)
 		list.Size = UDim2.fromOffset(layout.list.w, layout.list.h)
@@ -184,7 +184,7 @@ local function make(): Screen
 		line.Padding = UDim.new(0, layout.buttonGap)
 		for _, each in { again, build, done } do
 			each.Size = UDim2.fromOffset(layout.button.w, layout.button.h)
-			each.TextSize = if layout.isCompact or layout.button.w < 200 then 15 else 18
+			each.TextSize = Ui.text(if layout.isCompact or layout.button.w < 200 then 15 else 18)
 		end
 		return layout
 	end

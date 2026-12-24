@@ -353,7 +353,7 @@ function SeasonScreen.start()
 		end
 		buttons.Size = UDim2.fromScale(if isShort then LOW_BUTTONS else BUTTONS, 1)
 		note.Size = UDim2.fromScale(if isShort then 1 - LOW_BUTTONS - 0.02 else NOTE, 1)
-		note.TextSize = if isShort then 12 else 14
+		note.TextSize = Ui.text(if isShort then 12 else 14)
 		tracks.CanvasSize = UDim2.fromOffset(0, tall)
 		names.Size = UDim2.fromOffset(NAMES, tall)
 		track.Position = UDim2.fromOffset(NAMES, 0)

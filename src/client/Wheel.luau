@@ -308,7 +308,7 @@ function Wheel.create(setup: {
 		button.AnchorPoint = Vector2.new(1, if isTop then 0 else 1)
 		button.Position = UDim2.new(1, -CORNER_GAP, if isTop then 0 else 1, if isTop then CORNER_GAP else -CORNER_GAP)
 		button.Size = UDim2.fromOffset(width, CORNER_HEIGHT)
-		button.TextSize = 16
+		button.TextSize = Ui.text(16)
 		-- The controller points with the stick instead.
 		button.Selectable = false
 		table.insert(corners, button)

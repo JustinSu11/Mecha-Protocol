@@ -197,10 +197,9 @@ local function darkenAll(parent: Instance, undo: { () -> () })
 	end
 end
 
--- Makes a button flip. `top` is where the plate starts, in pixels from the top, for a card that only flips the plate
+-- Makes a button flip. `tall` is how much of it flips, in pixels from the bottom, for a card that only flips the plate
 -- with its name. A button that can't be pressed stays as it is, and so does a buy button, which has a flip of its own.
-function HoverFlip.add(button: TextButton, top: number?)
-	local from = top or 0
+function HoverFlip.add(button: TextButton, tall: number?)
 	local undo: { () -> () } = {}
 	local copies: { RBXScriptConnection } = {}
 	local isOn, isShown, turn = false, false, 0
@@ -238,8 +237,11 @@ function HoverFlip.add(button: TextButton, top: number?)
 		local right = if room then room.PaddingRight.Offset else 0
 		local over = if room then room.PaddingTop.Offset else 0
 		local under = if room then room.PaddingBottom.Offset else 0
-		plate.Position = UDim2.fromOffset(-left, from - over)
-		plate.Size = UDim2.new(1, left + right, 1, over + under - from)
+		plate.AnchorPoint = Vector2.new(0, 1)
+		plate.Position = UDim2.new(0, -left, 1, under)
+		plate.Size = if tall
+			then UDim2.new(1, left + right, 0, tall)
+			else UDim2.new(1, left + right, 1, over + under)
 		inner.PaddingLeft, inner.PaddingRight = UDim.new(0, left), UDim.new(0, right)
 		inner.PaddingTop, inner.PaddingBottom = UDim.new(0, over), UDim.new(0, under)
 	end

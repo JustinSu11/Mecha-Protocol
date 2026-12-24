@@ -102,7 +102,7 @@ function StoreScreen.start()
 	end
 	local buyButton = Ui.button(panel, "", 20)
 	buyButton.Size = UDim2.new(1, 0, 0, 60)
-	buyButton.TextSize = 24
+	buyButton.TextSize = Ui.text(24)
 	Ui.tint(buyButton, "Hot")
 	local sellButton = Ui.button(panel, "", 21)
 	-- The front page.
@@ -150,7 +150,7 @@ function StoreScreen.start()
 	-- A chip is as wide as its name. A set width keeps the row steady.
 	local function fitChip(chip: TextButton, text: string, isNarrow: boolean)
 		chip.Text = text
-		chip.TextSize = if isNarrow then 15 else 17
+		chip.TextSize = Ui.text(if isNarrow then 15 else 17)
 		chip.Size = UDim2.fromOffset(
 			(if isNarrow then CHIP_ROOM else CHIP_ROOM_WIDE) + LETTER * (utf8.len(text) or 0),
 			ROW_HEIGHT
@@ -345,7 +345,7 @@ function StoreScreen.start()
 	end)
 	for at = 0, HIGHEST_GRADE do
 		local chip = Ui.button(gradeGrid, if at == 0 then ANY else Grades.names[at], at)
-		chip.TextSize = 15
+		chip.TextSize = Ui.text(15)
 		-- Its grade's own color, not a fade.
 		Ui.flat(chip)
 		gradeButtons[at] = chip

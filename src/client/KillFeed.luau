@@ -151,7 +151,7 @@ function KillFeed.start()
 			if entry then
 				local faded = Feed.fade(now - entry.at) or 1
 				label.Text = Feed.text(entry.line, most, colors)
-				label.TextSize = place.text
+				label.TextSize = Ui.text(place.text)
 				label.Size = UDim2.fromOffset(0, place.tall)
 				label.TextTransparency = faded
 				-- From the dark edge of `Ui.outline` to nothing.

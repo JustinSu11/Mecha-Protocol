@@ -136,7 +136,7 @@ function BuilderPaint.new(
 		local function put(item: TextButton, at: number, count: number, line: number)
 			item.Position = UDim2.new(at / count, at * 6 / count, 0, line * (FOOT + 6))
 			item.Size = UDim2.new(1 / count, -6 * (count - 1) / count, 0, FOOT)
-			item.TextSize = if isLow then 13 else 15
+			item.TextSize = Ui.text(if isLow then 13 else 15)
 		end
 		put(allButton, 0, if isLow then 3 else 1, 0)
 		put(resetButton, if isLow then 1 else 0, if isLow then 3 else 2, if isLow then 0 else 1)
@@ -212,7 +212,7 @@ function BuilderPaint.new(
 
 	for at, name in Paint.CHANNELS do
 		local item = Ui.button(channels, string.upper(name), at)
-		item.TextSize = 15
+		item.TextSize = Ui.text(15)
 		channelButtons[at] = item
 		item.Activated:Connect(function()
 			channel = at
@@ -226,7 +226,7 @@ function BuilderPaint.new(
 			continue
 		end
 		local item = Ui.button(finishes, if at == 0 then "ORIGINAL" else string.upper(Paint.FINISHES[at]), at)
-		item.TextSize = 15
+		item.TextSize = Ui.text(15)
 		finishButtons[at] = item
 		item.Activated:Connect(function()
 			dropBrush()
@@ -242,7 +242,7 @@ function BuilderPaint.new(
 		item.BorderSizePixel = 0
 		item.BackgroundColor3 = shade or Ui.colors.plate
 		item.FontFace = Ui.fonts.strong
-		item.TextSize = 12
+		item.TextSize = Ui.text(12)
 		item.TextColor3 = inkOn(shade or Ui.colors.plate)
 		item.Text = if not isOpen then "LOCK" elseif shade then "" else "RESET"
 		-- Colors the player hasn't earned yet are faded.

@@ -297,7 +297,7 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 			local left = ServerBoost.left(if type(endsAt) == "number" then endsAt else nil, os.time())
 			chip.Visible = left > 0
 			isAnyOn = isAnyOn or left > 0
-			chip.TextSize = layout.small
+			chip.TextSize = Ui.text(layout.small)
 			chip.Text =
 				`{UiText.colored(`{ServerBoost.MULTIPLIER}x {kind}`, BOOST_COLORS[kind]:ToHex())}  {UiText.clock(left)}`
 		end

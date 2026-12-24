@@ -98,10 +98,10 @@ function BlockRow.create(parent: Instance, onPick: (name: string) -> ()): Row
 				tab.icon.Size = UDim2.fromOffset(fit.icon, fit.icon)
 				tab.name.Position = UDim2.new(0, left, 0.5, -tall / 2)
 				tab.name.Size = UDim2.new(1, -left - 2, 0, nameTall)
-				tab.name.TextSize = fit.name
+				tab.name.TextSize = Ui.text(fit.name)
 				tab.numbers.Position = UDim2.new(0, left, 0.5, nameTall - tall / 2)
 				tab.numbers.Size = UDim2.new(1, -left - 2, 0, lines * textTall)
-				tab.numbers.TextSize = fit.text
+				tab.numbers.TextSize = Ui.text(fit.text)
 				tab.numbers.Text = `{PartInfo.number(kind.health)} health`
 					.. (if isSmall then "" else `\n{PartInfo.number(kind.weight)} weight`)
 			end

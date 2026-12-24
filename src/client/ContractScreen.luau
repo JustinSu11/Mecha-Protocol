@@ -178,7 +178,7 @@ local function rewardCard(parent: Instance, reward: Step, name: string, isBest: 
 	else
 		gives.Text = MatchRewards.describe(reward)
 		gives.FontFace = ShopUi.fonts.title
-		gives.TextSize = 20
+		gives.TextSize = ShopUi.text(20)
 	end
 	shrink(gives)
 	local more = pill(card, "", colors.on, colors.ink, 13)

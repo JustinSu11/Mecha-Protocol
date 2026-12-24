@@ -122,7 +122,7 @@ function AfterDeath.create(parent: Instance): (string, HudText.Earned?, boolean,
 		card.Position =
 			UDim2.new(0.5, 0, 1, -(if isNarrow then ABOVE_THUMBS elseif isSmall then SMALL_BOTTOM else BOTTOM))
 		local side, gap = if isSmall then 10 else 16, if isSmall then 6 else 8
-		title.TextSize, isIn.TextSize = if isSmall then 16 else 24, if isSmall then 12 else 15
+		title.TextSize, isIn.TextSize = Ui.text(24, 16), Ui.text(15, 12)
 		title.Position = UDim2.fromOffset(side, if isSmall then 7 else 12)
 		title.Size = UDim2.new(0.6, -side, 0, if isSmall then 20 else 30)
 		isIn.Position = UDim2.new(1, -side, 0, if isSmall then 7 else 12)
@@ -131,7 +131,7 @@ function AfterDeath.create(parent: Instance): (string, HudText.Earned?, boolean,
 		pay.Text = UiText.colored(`+{UiText.number(earned.scrap)} Scrap`, Ui.colors.scrap:ToHex())
 			.. `   {UiText.colored(`+{UiText.number(earned.xp)} XP`, XP_COLOR:ToHex())}`
 			.. (if gains == "" then "" else `   {UiText.escape(gains)}`)
-		pay.TextSize = if isSmall then 14 else 20
+		pay.TextSize = Ui.text(if isSmall then 14 else 20)
 		pay.Position = UDim2.fromOffset(side, if isSmall then 29 else 48)
 		pay.Size = UDim2.new(1, -2 * side, 0, if isSmall then 24 else 36)
 		local tall = if isSmall then 46 else 64
@@ -142,7 +142,7 @@ function AfterDeath.create(parent: Instance): (string, HudText.Earned?, boolean,
 			choice.button.Size = UDim2.fromOffset(each, tall)
 			choice.key.Visible = PadKeys.isUsed()
 			choice.key.Position = UDim2.new(0, if isSmall then 4 else 8, 0.5, 0)
-			choice.name.TextSize, choice.detail.TextSize = if isSmall then 15 else 20, if isSmall then 12 else 13
+			choice.name.TextSize, choice.detail.TextSize = Ui.text(20, 15), Ui.text(13, 12)
 			choice.name.Position, choice.name.Size = UDim2.fromScale(0, 0.1), UDim2.fromScale(1, 0.45)
 			choice.detail.Position, choice.detail.Size = UDim2.fromScale(0, 0.54), UDim2.fromScale(1, 0.34)
 		end

@@ -66,7 +66,7 @@ function HangarHead.tag(gui: ScreenGui): Tag
 				return
 			end
 			local fit = if isSmall then SMALL else BIG
-			label.TextSize = fit.text
+			label.TextSize = Ui.text(fit.text)
 			label.Text = string.upper(text)
 			-- As wide as the text would be with every digit a 0, so the plate doesn't twitch with every second.
 			local steady = string.gsub(label.Text, "%d", "0")

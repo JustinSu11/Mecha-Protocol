@@ -285,7 +285,7 @@ local function makeBar(playerGui: Instance): (name: string?, ends: number?, mess
 		HangarMenu.setFoot(if isRide then below + tall else 0)
 		ring.Visible, detail.Visible, stay.Visible = isRide, isRide, isRide
 		ring.Position, ring.Size = UDim2.new(0, edge, 0.5, 0), UDim2.fromOffset(round, round)
-		count.TextSize = if isPhone then 17 else 24
+		count.TextSize = Ui.text(if isPhone then 17 else 24)
 		title.TextSize, detail.TextSize = if isPhone then 15 else 21, if isPhone then 12 else 15
 		title.TextXAlignment = if isRide then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
 		title.Position = UDim2.new(0, left, if isRide then 0.14 else 0, 0)

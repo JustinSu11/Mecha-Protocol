@@ -194,7 +194,7 @@ local function drawPrompt(prompt: ProximityPrompt, input: Enum.ProximityPromptIn
 	key.TextXAlignment = Enum.TextXAlignment.Center
 	key.BackgroundTransparency = 0
 	key.BackgroundColor3 = ShopUi.colors.on
-	key.TextSize = if isTouch then 14 else 18
+	key.TextSize = ShopUi.text(if isTouch then 14 else 18)
 	key.Size = UDim2.fromOffset(34, 34)
 	key.LayoutOrder = 1
 	local words = ShopUi.label(button, "INTERACT", 17, ShopUi.fonts.title)

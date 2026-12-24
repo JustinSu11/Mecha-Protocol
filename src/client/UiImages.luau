@@ -20,6 +20,14 @@ UiImages.icons = {
 	Friend = "99314856389532",
 	Clan = "80248405064680",
 	Block = "112187854252882",
+	-- The gear in front of a price in Scrap, in its own colors.
+	Scrap = "",
+	-- The kinds of parts in the builder, white for tinting.
+	KindAll = "",
+	KindWeapons = "",
+	KindMovement = "",
+	KindStructure = "",
+	KindUtility = "",
 	-- White masks for tinting. Use a horizontal slice at x=16..240 and the full 128 height.
 	BuyPlate = "113476064234255",
 	OfferRays = "97816051728779",

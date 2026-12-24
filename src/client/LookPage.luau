@@ -98,13 +98,13 @@ function LookPage.create(menu: HangarMenu.Menu, order: number, ask: (id: string)
 	again.AnchorPoint = Vector2.new(0.5, 0)
 	again.Position = UDim2.new(0.5, 0, 0.5, 8)
 	again.Size = UDim2.fromOffset(BUTTONS_WIDE, BUTTONS_TALL)
-	again.TextSize = 16
+	again.TextSize = Ui.text(16)
 
 	local title = Ui.section(menu.panel, "Mech look", order - 1)
 	local info, card = Ui.card(menu.panel, order + 1)
 	local go = Ui.button(menu.panel, "", order + 2)
 	go.Size = UDim2.new(1, 0, 0, 60)
-	go.TextSize = 24
+	go.TextSize = Ui.text(24)
 
 	local buttons: { [LookStage.Moment]: TextButton } = {}
 	local price: string? = nil
@@ -163,7 +163,7 @@ function LookPage.create(menu: HangarMenu.Menu, order: number, ask: (id: string)
 	for at, each in MOMENTS do
 		local button = Ui.button(row, each.label, at)
 		button.Size = UDim2.new(1 / #MOMENTS, -BUTTONS_GAP, 1, 0)
-		button.TextSize = 16
+		button.TextSize = Ui.text(16)
 		button.TextWrapped = false
 		local limit = Instance.new("UISizeConstraint")
 		limit.MaxSize = Vector2.new(BUTTONS_WIDE, BUTTONS_TALL)

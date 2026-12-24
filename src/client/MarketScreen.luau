@@ -62,7 +62,7 @@ function MarketScreen.start()
 	local info = Ui.card(menu.panel, 2)
 	local buyButton = Ui.button(menu.panel, "", 3)
 	buyButton.Size = UDim2.new(1, 0, 0, 60)
-	buyButton.TextSize = 22
+	buyButton.TextSize = Ui.text(22)
 	Ui.tint(buyButton, "Hot")
 	Ui.section(menu.panel, "For Scrap: each one once, until new stock", 4)
 	local dealGrid = Ui.cards(menu.panel, 5)

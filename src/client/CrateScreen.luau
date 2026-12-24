@@ -112,7 +112,7 @@ function CrateScreen.start()
 	local promiseText, promiseBox = Ui.card(panel, 8)
 	local openButton = Ui.button(panel, "", 9)
 	openButton.Size = UDim2.new(1, 0, 0, 60)
-	openButton.TextSize = 24
+	openButton.TextSize = Ui.text(24)
 	-- The crate is already theirs, so opening it costs nothing.
 	Ui.tint(openButton, "Main")
 	local openManyButton = Ui.button(panel, "", 10)
@@ -141,7 +141,7 @@ function CrateScreen.start()
 	markLine.TextTruncate = Enum.TextTruncate.AtEnd
 	local chooseButton = Ui.button(chaseRow, "", 0)
 	chooseButton.AnchorPoint = Vector2.new(1, 0)
-	chooseButton.TextSize = 15
+	chooseButton.TextSize = Ui.text(15)
 	-- On a small phone the button goes below, and on an upright one the words go below the picture too.
 	local function fitChase()
 		local width = TvScale.size(chaseRow).X
@@ -223,7 +223,7 @@ function CrateScreen.start()
 	-- The last thing on a crate's page, so players scroll past every chance before they can buy.
 	local buyButton = Ui.button(panel, "", 1000)
 	buyButton.Size = UDim2.new(1, 0, 0, 60)
-	buyButton.TextSize = 22
+	buyButton.TextSize = Ui.text(22)
 	Ui.tint(buyButton, "Hot")
 	-- The Robux offers side by side. Each whole card is a button.
 	local offerRow = Instance.new("Frame")
@@ -315,7 +315,7 @@ function CrateScreen.start()
 				local row = Ui.row(panel, order, CHANCE_WIDTH)
 				row.button.AutoButtonColor = false
 				row.button.Size = UDim2.new(1, 0, 0, SMALL_ROW)
-				row.title.TextSize = 15
+				row.title.TextSize = Ui.text(15)
 				row.title.TextColor3 = Color3.fromHex(
 					TextColor.on(Grades.colors[part.grade], Ui.colors.bone:ToHex(), Ui.colors.plate:ToHex())
 				)
@@ -594,7 +594,7 @@ function CrateScreen.start()
 
 	for order, name in Crates.CHOICES do
 		local item = Ui.button(kindGrid, string.upper(name), order)
-		item.TextSize = 14
+		item.TextSize = Ui.text(14)
 		choices[name] = item
 		item.Activated:Connect(function()
 			if picking then

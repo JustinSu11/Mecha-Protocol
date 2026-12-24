@@ -139,7 +139,7 @@ end
 local function button(parent: Instance, text: string, look: Ui.Look, width: number, order: number): TextButton
 	local made = Ui.button(parent, text, order)
 	made.Size = UDim2.fromOffset(width, 40)
-	made.TextSize = 17
+	made.TextSize = Ui.text(17)
 	Ui.tint(made, look)
 	return made
 end
@@ -150,7 +150,7 @@ local function input(parent: Instance, hint: string, order: number): TextBox
 	box.BorderSizePixel = 0
 	box.Size = UDim2.new(1, 0, 0, 40)
 	box.FontFace = Ui.fonts.strong
-	box.TextSize = 16
+	box.TextSize = Ui.text(16)
 	box.TextColor3 = Ui.colors.bone
 	box.PlaceholderText = hint
 	box.PlaceholderColor3 = Ui.colors.dim
@@ -256,7 +256,7 @@ local function choice(parent: Instance, names: { string }, picked: number, order
 	end
 	for index, name in names do
 		local made = button(parent, name, "Plain", 62 + 8 * #name, order + index)
-		made.TextSize = 15
+		made.TextSize = Ui.text(15)
 		made.Size = UDim2.fromOffset(made.Size.X.Offset, 34)
 		made.Activated:Connect(function()
 			picked = index
@@ -430,7 +430,7 @@ function AdminScreen.start()
 	local open = Ui.button(gui, "ADMIN")
 	open:AddTag(Ui.CONTROL)
 	open.Size = UDim2.fromOffset(96, 44)
-	open.TextSize = 16
+	open.TextSize = Ui.text(16)
 	Ui.flat(open)
 	open.BackgroundColor3 = PURPLE
 	open.TextColor3 = Ui.colors.ink
@@ -515,7 +515,7 @@ function AdminScreen.start()
 		local tab = button(tabRow, name, "Plain", 0, index)
 		table.insert(arranges, function(isNarrow)
 			tab.Size = UDim2.fromOffset(if isNarrow then 24 + 8 * #name else 40 + 11 * #name, 44)
-			tab.TextSize = if isNarrow then 15 else 18
+			tab.TextSize = Ui.text(if isNarrow then 15 else 18)
 		end)
 		tabs[name] = tab
 		local page = Instance.new("Frame")
@@ -639,7 +639,7 @@ function AdminScreen.start()
 		shown.TextWrapped = false
 		shown.TextTruncate = Enum.TextTruncate.AtEnd
 		shown.FontFace = Ui.fonts.strong
-		shown.TextSize = 16
+		shown.TextSize = Ui.text(16)
 		Ui.flat(shown)
 		shown.BackgroundColor3 = Ui.colors.well
 		Ui.pad(shown, 14, 0)
@@ -657,7 +657,7 @@ function AdminScreen.start()
 			for index, option in options do
 				local row = button(list, option.name, "Plain", 0, index)
 				row.Size = UDim2.new(1, -4, 0, 36)
-				row.TextSize = 15
+				row.TextSize = Ui.text(15)
 				row.FontFace = Ui.fonts.strong
 				row.TextXAlignment = Enum.TextXAlignment.Left
 				row.TextWrapped = false

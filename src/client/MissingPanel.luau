@@ -186,7 +186,7 @@ function MissingPanel.new(parent: Instance, changed: (id: string, count: number)
 			PartPreview.part(row.view, short.id)
 			local left = sizes.row + 6
 			for line, label in { row.name, row.grade } do
-				label.TextSize = sizes.text - (line - 1)
+				label.TextSize = Ui.text(sizes.text - (line - 1))
 				label.Position = UDim2.new(0, left, 0.5, if line == 1 then -sizes.text - 3 else 1)
 				label.Size = UDim2.new(1, -left - sizes.button - 14, 0, sizes.text + 3)
 			end
@@ -194,7 +194,7 @@ function MissingPanel.new(parent: Instance, changed: (id: string, count: number)
 			row.grade.Text = string.upper(Grades.names[part.grade])
 			row.grade.TextColor3 = Ui.gradeColor(part.grade)
 			row.button.Size = UDim2.fromOffset(sizes.button, math.min(Ui.tall(sizes.row - 14), sizes.row))
-			row.button.TextSize = sizes.text
+			row.button.TextSize = Ui.text(sizes.text)
 			if way.kind == "Scrap" then
 				Ui.tintBuy(row.button, way.price)
 				row.button.Text = `{UiText.number(way.price)} SCRAP`
@@ -210,7 +210,7 @@ function MissingPanel.new(parent: Instance, changed: (id: string, count: number)
 			rows[at].frame.Visible = false
 		end
 		head.Text = problem or `MISSING PARTS   {missing} TO GO   {if isOut then "–" else "+"}`
-		head.TextSize = sizes.text + 1
+		head.TextSize = Ui.text(sizes.text + 1)
 		head.Size = UDim2.new(1, 0, 0, sizes.head)
 		local cost, count = total()
 		local foot = if count > 1 then sizes.all + 14 else 0
@@ -219,7 +219,7 @@ function MissingPanel.new(parent: Instance, changed: (id: string, count: number)
 		if count > 1 then
 			Ui.tintBuy(all, cost)
 			all.Text = if busy then "GETTING THEM" else `GET ALL {count} FOR {UiText.number(cost)} SCRAP`
-			all.TextSize = sizes.text + 2
+			all.TextSize = Ui.text(sizes.text + 2)
 			all.Position = UDim2.new(0, 7, 1, -7)
 			all.Size = UDim2.new(1, -14, 0, sizes.all)
 		end

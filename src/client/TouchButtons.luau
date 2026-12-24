@@ -144,7 +144,7 @@ local function addButton(name: string, title: string, handler: Handler)
 	label.Size = UDim2.fromScale(1, 1)
 	label.Text = title
 	label.TextColor3 = Color3.new(1, 1, 1)
-	label.TextSize = 14
+	label.TextSize = Ui.text(14)
 	label.TextStrokeTransparency = 0
 	label.TextWrapped = true
 	if name == FIRE then
@@ -153,7 +153,7 @@ local function addButton(name: string, title: string, handler: Handler)
 		Ui.stroke(image, Ui.colors.bone, 3)
 		label.FontFace = Ui.fonts.title
 		label.Text = string.upper(title)
-		label.TextSize = 22
+		label.TextSize = Ui.text(22)
 	end
 	label.Parent = image
 	local button: Button = { image = image, handler = handler, finger = nil }

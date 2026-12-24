@@ -101,11 +101,11 @@ function ClanPodium.create(parent: Frame): Podium
 				stand.view.Size = UDim2.fromOffset(tall * 0.8, tall)
 				stand.tag.Position = UDim2.fromOffset(x, y - tall)
 				stand.tag.Size = UDim2.fromOffset(wide / 3, tagSize + 6)
-				stand.tag.TextSize = tagSize
+				stand.tag.TextSize = ShopUi.text(tagSize)
 				stand.tag.Text = `[{row.tag}]`
 				stand.block.Position = UDim2.fromOffset(x, y)
 				stand.block.Size = UDim2.fromOffset(wide * (if place == 1 then 0.26 else 0.21), high * BLOCK_TALL)
-				stand.block.TextSize = tagSize
+				stand.block.TextSize = ShopUi.text(tagSize)
 				if row.leader and row.leader > 0 then
 					dress(stand.view, row.leader)
 				end

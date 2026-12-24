@@ -60,7 +60,7 @@ function EmoteScreen.start()
 	done.AnchorPoint = Vector2.new(1, 0.5)
 	done.Position = UDim2.new(1, -8, 0.5, -1)
 	done.Size = UDim2.fromOffset(DONE_WIDTH, DONE_HEIGHT)
-	done.TextSize = 16
+	done.TextSize = Ui.text(16)
 	Ui.tint(done, "Main")
 	done.Activated:Connect(function()
 		menu.hide()
@@ -221,7 +221,7 @@ function EmoteScreen.start()
 			)
 			card.button.Size = UDim2.fromOffset(layout.cardWidth, layout.cardHeight)
 			card.name.Size = UDim2.new(1, 0, 0, bar)
-			card.name.TextSize = if isPhone then 13 else 17
+			card.name.TextSize = Ui.text(if isPhone then 13 else 17)
 			card.slot.Size = UDim2.new(1, 0, 1, -bar)
 			card.slot:ClearAllChildren()
 			EmoteFigure.draw(card.slot, card.emote)
@@ -231,7 +231,7 @@ function EmoteScreen.start()
 			EmoteLayout.COLUMNS * (layout.cardWidth + layout.gap) - layout.gap,
 			EmoteLayout.HINT_HEIGHT
 		)
-		hint.TextSize = if isPhone then 13 else 15
+		hint.TextSize = Ui.text(if isPhone then 13 else 15)
 		outer, inner = layout.outer, layout.outer * HOLE
 		ring.Position = UDim2.fromOffset(layout.wheelX, layout.wheelY)
 		ring.Size = UDim2.fromOffset(outer * 2, outer * 2)

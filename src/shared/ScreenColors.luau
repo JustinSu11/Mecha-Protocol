@@ -59,9 +59,10 @@ export type Look = { color: string, lip: string, text: string }
 local looks: { [string]: Look } = {
 	Hot = { color = list.sell, lip = "#1f9a40", text = list.sellInk },
 	Main = { color = list.on, lip = "#aab4bf", text = list.ink },
-	Picked = { color = list.on, lip = "#aab4bf", text = list.ink },
-	Plain = { color = "#3d424a", lip = list.steel, text = list.bone },
-	Off = { color = "#3d424a", lip = list.steel, text = "#b4bdc7" },
+	-- These three are flat: only a button that does something has the darker edge.
+	Picked = { color = list.on, lip = list.on, text = list.ink },
+	Plain = { color = "#3d424a", lip = "#3d424a", text = list.bone },
+	Off = { color = "#3d424a", lip = "#3d424a", text = "#b4bdc7" },
 	Danger = { color = list.bad, lip = "#a3171b", text = list.head },
 }
 ScreenColors.looks = looks

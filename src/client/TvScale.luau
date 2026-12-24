@@ -4,7 +4,9 @@
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local TvFit = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("TvFit"))
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local TextPx = require(Shared:WaitForChild("TextPx"))
+local TvFit = require(Shared:WaitForChild("TvFit"))
 
 local TvScale = {}
 
@@ -19,6 +21,13 @@ function TvScale.now(): number
 	-- Roblox's docs say to ask this to tell a TV apart, not IsTenFootInterface.
 	local isTv = GuiService.ViewportDisplaySize == Enum.DisplaySize.Large
 	return TvFit.scale(isTv, if camera then camera.ViewportSize.Y else 0)
+end
+
+-- Whether this is a phone, by its screen's short side.
+function TvScale.isPhone(): boolean
+	local camera = workspace.CurrentCamera
+	local screen = if camera then camera.ViewportSize / TvScale.now() else Vector2.new(1280, 720)
+	return TextPx.isPhone(screen.X, screen.Y)
 end
 
 -- How big something is, in the units that offsets use.

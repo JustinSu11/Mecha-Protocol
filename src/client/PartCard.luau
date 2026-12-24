@@ -123,8 +123,8 @@ function PartCard.create(parent: Instance, id: string): Card
 		resize = function(isSmall: boolean)
 			local tall = if isSmall then SMALL_PLATE else PLATE
 			plate.Size = UDim2.new(1, 0, 0, tall)
-			name.TextSize = if isSmall then 12 else 15
-			count.TextSize = if isSmall then 13 else 16
+			name.TextSize = Ui.text(if isSmall then 12 else 15)
+			count.TextSize = Ui.text(if isSmall then 13 else 16)
 			view.Size = UDim2.new(1, 0, 1, -tall)
 		end,
 		draw = function()

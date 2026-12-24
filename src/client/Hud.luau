@@ -250,10 +250,9 @@ local function createPlate(parent: Instance): Plate
 				made.label.TextStrokeTransparency = if isBare then 0.3 else 1
 				made.label.Text = if at == 1 and hasHeading then string.upper(line.text) else line.text
 				made.label.TextColor3 = color
-				made.label.TextSize = if at > 1 or not hasHeading
-					then BODY_SIZE
-					elseif isSmall then SMALL_HEAD_SIZE
-					else HEAD_SIZE
+				made.label.TextSize = Ui.text(
+					if at > 1 or not hasHeading then BODY_SIZE elseif isSmall then SMALL_HEAD_SIZE else HEAD_SIZE
+				)
 				-- The heading's own type is tall, and a phone on its side has no height to spare.
 				made.label.FontFace = if at == 1 and not isSmall and hasHeading then Ui.fonts.title else Ui.fonts.strong
 				made.label.Visible = true
@@ -468,11 +467,11 @@ local function createTeams(parent: Instance): Teams
 			local width = if isSmall then SMALL_TEAM_WIDTH else TEAM_WIDTH
 			frame.Size = UDim2.fromOffset(2 * width + CLOCK_WIDTH, TEAM_HEIGHT)
 			clock.Text = time
-			clock.TextSize = if isSmall then 18 else 26
+			clock.TextSize = Ui.text(if isSmall then 18 else 26)
 			for _, each in { mine, theirs } do
 				each.frame.Size = UDim2.new(0, width, 1, 0)
-				each.name.TextSize = if isSmall then 12 else 15
-				each.score.TextSize = if isSmall then 15 else 20
+				each.name.TextSize = Ui.text(if isSmall then 12 else 15)
+				each.score.TextSize = Ui.text(if isSmall then 15 else 20)
 			end
 			local all = own.score + (if rival then rival.score else 0)
 			mine.score.Text = UiText.number(own.score)

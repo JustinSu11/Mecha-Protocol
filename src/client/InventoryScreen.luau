@@ -79,7 +79,7 @@ function InventoryScreen.start()
 	titles.AnchorPoint = Vector2.new(1, 0.5)
 	titles.Position = UDim2.new(1, -CLOSE_WIDTH, 0.5, -1)
 	titles.Size = UDim2.fromOffset(TITLES_WIDTH - 8, Ui.tall(36))
-	titles.TextSize = 16
+	titles.TextSize = Ui.text(16)
 	local partCount = Ui.label(header, "", 15)
 	partCount.AnchorPoint = Vector2.new(1, 0)
 	partCount.Position = UDim2.new(1, -CLOSE_WIDTH - TITLES_WIDTH - 8, 0, 0)
@@ -400,19 +400,19 @@ function InventoryScreen.start()
 			side.Position = UDim2.fromOffset(room.x, room.y)
 		end
 		strip.Size = UDim2.new(1, 0, 0, fit.strip)
-		strip.TextSize = fit.text
+		strip.TextSize = Ui.text(fit.text)
 		about.Position = UDim2.fromOffset(0, fit.strip)
 		about.Size = UDim2.new(1, 0, 1, -fit.strip)
 		aboutPad.PaddingLeft, aboutPad.PaddingRight = UDim.new(0, fit.inset), UDim.new(0, fit.inset)
 		aboutPad.PaddingBottom = UDim.new(0, fit.inset)
 		stage.Size = UDim2.new(1, 0, 0, fit.art)
 		partName.Size = UDim2.new(1, 0, 0, fit.name + 6)
-		partName.TextSize = fit.name
+		partName.TextSize = Ui.text(fit.name)
 		for _, stat in stats do
 			stat.frame.Size = UDim2.new(1, 0, 0, fit.stat)
 		end
 		actions.Size = UDim2.new(1, 0, 0, fit.button + 4)
-		detail.TextSize = fit.text
+		detail.TextSize = Ui.text(fit.text)
 		partCount.Visible = size.X >= COUNT_NEEDS
 		layHeader(size.X)
 		fitAbout()

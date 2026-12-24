@@ -195,7 +195,7 @@ function FeaturedScreen.start()
 		local button = if isShort then 44 else 56
 		actions.Size = UDim2.new(1, 0, 0, button)
 		heroButton.Size = UDim2.fromOffset(heroButton.Size.X.Offset, button)
-		heroButton.TextSize = if isShort then 18 else 22
+		heroButton.TextSize = Ui.text(if isShort then 18 else 22)
 		if isWide then
 			top.Size = UDim2.new(1, 0, 0, sideHeight)
 			hero.Size = UDim2.new(HERO_SHARE, -GAP / 2, 0, tall)
