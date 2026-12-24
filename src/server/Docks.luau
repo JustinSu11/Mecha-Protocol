@@ -8,6 +8,7 @@ local DockPlan = require(ReplicatedStorage.Shared.DockPlan)
 local Looks = require(ReplicatedStorage.Shared.Looks)
 local Collisions = require(script.Parent.Collisions)
 local Funnels = require(script.Parent.Funnels)
+local KillFeed = require(script.Parent.KillFeed)
 local MechAssembly = require(script.Parent.MechAssembly)
 local MechHealth = require(script.Parent.MechHealth)
 local MoveGuard = require(script.Parent.MoveGuard)
@@ -317,6 +318,7 @@ local function wakeUp(player: Player, character: Model)
 			if mech:GetAttribute("InMatch") == true then
 				PlayerData.countDeath(player)
 			end
+			KillFeed.send(mech)
 			mech:Destroy()
 		end
 	end)
@@ -422,6 +424,7 @@ function Docks.start(yard: Model)
 		bay.pilotPrompt:Destroy()
 		bay.buildPrompt:Destroy()
 		if bay.mech then
+			KillFeed.send(bay.mech)
 			bay.mech:Destroy()
 		end
 		table.insert(free, bay.dock)
