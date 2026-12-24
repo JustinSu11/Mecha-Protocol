@@ -766,7 +766,7 @@ local function build(
 	end
 
 	-- A point far in front of the mech. `rises` is how steep the barrel looks up.
-	local function ahead(frame: CFrame, rises: number): Vector3
+	local function inFront(frame: CFrame, rises: number): Vector3
 		return frame.Position + frame.LookVector * 1500 + V(0, actor.height * 0.95 + 1500 * rises, 0)
 	end
 
@@ -775,7 +775,7 @@ local function build(
 		local walked = share(0, 0.72, since)
 		local frame = sideways((WAITS - STANDS) * (1 - walked), 0)
 		local lifts = smooth(share(0.5, 1.05, since))
-		pose(frame, ahead(frame, -0.12 + 0.42 * lifts), 0, now)
+		pose(frame, inFront(frame, -0.12 + 0.42 * lifts), 0, now)
 		local drift = moved(since / lasts)
 		local eye = at((90 - 14 * drift) * outer, 20 + 4 * drift, 186 - 30 * drift)
 		moon(eye, 0, -1)
@@ -902,7 +902,7 @@ local function build(
 			-- The shot is over. It doesn't even look at the moon.
 			grown = 0
 			local frame = sideways(0, 14 * tall)
-			pose(frame, ahead(frame, 0.3), 0, now)
+			pose(frame, inFront(frame, 0.3), 0, now)
 		else
 			pose(face(STANDS + 16 * tall, 0, 0), target(), 5 * grown, now)
 		end
