@@ -79,10 +79,10 @@ assert(
 	"Covers lie on the ground where the lifts stood, though it has no openings"
 )
 
--- The ground of the earlier map is made of parts. It isn't cut open where a lift comes up, and has openings where they stood.
+-- The ground of the earlier map has openings where the lifts stood. Nothing covers a shaft there either, since 2026-12-24.
 yard, lifts = take(nil)
 for _, lift in lifts do
-	assert(lift.model:FindFirstChild("Shade"), "The ground shows through an open lid")
+	assert(not lift.model:FindFirstChild("Shade"), "A black sheet covers a shaft on the earlier map")
 end
 assert(#yard.Foundations:GetChildren() == 2, "An opening in the ground stays open")
-print("ok: nothing covers a shaft in the arena of a hangar with a yard, and the earlier map keeps its covers")
+print("ok: nothing covers a shaft, and the openings of the earlier map get closed")
