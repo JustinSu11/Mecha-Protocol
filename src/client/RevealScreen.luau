@@ -62,6 +62,16 @@ function RevealScreen.isOpen(): boolean
 	return screen ~= nil and screen.gui.Enabled
 end
 
+local function ownMech(): Instance?
+	local mechs = workspace:FindFirstChild("Mechs")
+	return mechs and mechs:FindFirstChild(tostring(Players.LocalPlayer.UserId))
+end
+
+local function isFighting(): boolean
+	local mech = ownMech()
+	return mech ~= nil and mech:GetAttribute("InMatch") == true
+end
+
 local function close()
 	if screen then
 		screen.gui.Enabled = false
@@ -209,7 +219,11 @@ local function make(): Screen
 	end)
 	local turn = PartPreview.TURN
 	RunService.PreRender:Connect(function(step)
-		if gui.Enabled then
+		if gui.Enabled and isFighting() then
+			-- A fight takes the whole screen. The parts are theirs already, and no window comes back behind them.
+			HangarMenu.close()
+			close()
+		elseif gui.Enabled then
 			turn += step * TURN_SPEED
 			for _, pad in pads do
 				if pad.frame.Visible then
@@ -236,7 +250,8 @@ end
 -- wants the next one, on a button that says `anotherText`. Without it there is no button for that.
 function RevealScreen.show(ids: { string }, from: string?, openAnother: (() -> ())?, anotherText: string?)
 	local kinds, counts = PartCount.kinds(ids)
-	if #kinds == 0 then
+	-- Nothing covers a fight. What arrived is in the inventory.
+	if #kinds == 0 or isFighting() then
 		return
 	end
 	local shown = screen or make()
@@ -307,8 +322,7 @@ function RevealScreen.show(ids: { string }, from: string?, openAnother: (() -> (
 	shown.again.Visible = openAnother ~= nil
 	shown.again.Text = anotherText or "Open another"
 	-- The builder only opens while the mech stands docked in the hangar.
-	local mechs = workspace:FindFirstChild("Mechs")
-	local mech = mechs and mechs:FindFirstChild(tostring(Players.LocalPlayer.UserId))
+	local mech = ownMech()
 	shown.build.Visible = openAnother == nil
 		and mech ~= nil
 		and mech:GetAttribute("Piloted") ~= true

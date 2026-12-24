@@ -587,6 +587,7 @@ function Tablet.start()
 		return Enum.ContextActionResult.Sink
 	end, false, OPEN_KEY)
 	closePanel = close
+	HangarMenu.beforeShow(close)
 	openForBuilder = function(copied)
 		giveBuilder = copied
 		session += 1

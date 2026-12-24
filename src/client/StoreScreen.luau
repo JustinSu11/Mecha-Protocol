@@ -37,6 +37,8 @@ local SHORT_NAMES: { [string]: string } = { Structure = "Body", Movement = "Move
 -- How many cards the list starts with, and how many more each time the player nears its end. All of them at once would
 -- be hundreds.
 local MORE_CARDS = 24
+-- The server refuses a look that comes right after another one, so it is asked again this many seconds later.
+local LOOK_AGAIN_AFTER = 0.2
 -- The types the cards can be cut down to. A chip for any of them comes first.
 local KINDS: { Parts.Kind } = { "Structure", "Movement", "Weapon", "Utility" }
 
@@ -257,18 +259,35 @@ function StoreScreen.start()
 			return trade:InvokeServer(action, id)
 		end)
 		busy = false
-		if sent and worked == true and type(nowHave) == "number" and type(nowSpare) == "number" then
-			have, spare = nowHave, nowSpare
+		local isDone = sent and worked == true and type(nowHave) == "number" and type(nowSpare) == "number"
+		if isDone then
 			if action == "sell" then
 				UiSounds.play("Success")
 			end
-			message = if action == "buy" then "Bought one." elseif action == "sell" then "Sold one." else ""
 			-- PurchaseShow shows a part bought with Robux.
 			if action == "buy" then
 				RevealScreen.show({ id })
 			end
-		else
+		elseif action ~= "look" then
 			UiSounds.play("Failure")
+		end
+		-- The player can be on another part's page by now. This answer says nothing about that one.
+		if picked ~= id then
+			if picked then
+				ask("look", picked)
+			end
+			return
+		end
+		if isDone then
+			have, spare = nowHave, nowSpare
+			message = if action == "buy" then "Bought one." elseif action == "sell" then "Sold one." else ""
+		elseif action == "look" then
+			task.delay(LOOK_AGAIN_AFTER, function()
+				if picked == id then
+					ask("look", id)
+				end
+			end)
+		else
 			message = "That didn't work. Check your Scrap and try again."
 		end
 		refresh()

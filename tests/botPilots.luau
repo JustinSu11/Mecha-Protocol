@@ -1,11 +1,16 @@
 -- Seats bots' pilots with the real code. Roblox's own objects are stand-ins.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
+local roblox = require("@lune/roblox")
+local DockPlan = require("../src/shared/DockPlan")
+
+-- The marker of a rig, 3 studs over its base, and a body whose hips are 2.4 studs up.
+local RIG, HIPS, ROOT = roblox.CFrame.new(5, 20, 9), 2.4, 2
 
 local docks = 0
 local function lend()
 	docks -= 1
-	return { rig = "Rig" }
+	return { rig = RIG }
 end
 local returned: { [any]: boolean } = {}
 local Docks = {
@@ -21,8 +26,9 @@ local made: { any } = {}
 local whileMaking = function() end
 local function newBody()
 	whileMaking()
-	local humanoid = { Health = 100 }
+	local humanoid = { Health = 100, HipHeight = HIPS }
 	local root = {
+		Size = roblox.Vector3.new(2, ROOT, 1),
 		IsA = function()
 			return true
 		end,
@@ -49,6 +55,7 @@ local services: { [string]: any } = {
 	Players = {
 		CreateHumanoidModelFromDescriptionAsync = newBody,
 	},
+	ReplicatedStorage = { Shared = { DockPlan = DockPlan } },
 	ServerStorage = {
 		FindFirstChild = function()
 			return nil
@@ -71,6 +78,7 @@ local BotPilots = luau.load(fs.readFile("src/server/BotPilots.luau"), {
 		require = function(module)
 			return module
 		end,
+		Vector3 = roblox.Vector3,
 		Instance = {
 			new = function()
 				return {}
@@ -112,7 +120,9 @@ local first, second: any, any = {}, {}
 BotPilots.seat(first, "Rusty Otter", lend())
 BotPilots.seat(second, "Loud Goose", lend())
 assert(docks == -2 and seated() == 2 and BotPilots.list()[made[1]] == first)
-assert(made[1].Name == "Rusty Otter" and made[1].humanoid.DisplayName == "Rusty Otter" and made[1].place == "Rig")
+assert(made[1].Name == "Rusty Otter" and made[1].humanoid.DisplayName == "Rusty Otter")
+local soles = made[1].place.Position.Y - ROOT / 2 - HIPS
+assert(math.abs(soles - 17) < 1e-4, `A bot's pilot stands {soles - 17} studs off the base of the rig`)
 
 -- The pilot dies with the mech, and the dock is free again a little later.
 BotPilots.die(first)
