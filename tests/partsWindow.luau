@@ -128,6 +128,20 @@ local shelf: any = nil
 local SIZE = roblox.Vector2.new(844, 280)
 local modules: { [string]: any } = {
 	ShopUi = thing({
+		pick = function(pc)
+			return pc
+		end,
+		text = function(design)
+			return design
+		end,
+		HEADER_HEIGHT = 52,
+		TABS_HEIGHT = 46,
+		wholeTabs = function()
+			return 200
+		end,
+		leastTabs = function()
+			return 150
+		end,
 		tall = function(pixels)
 			return math.max(pixels, 44)
 		end,
@@ -149,6 +163,12 @@ local modules: { [string]: any } = {
 	KindColumn = KindColumn,
 	Pad = Pad,
 	PartCard = PartCard,
+	TopStrip = {
+		taken = function()
+			return 0, 0
+		end,
+		follow = function() end,
+	},
 	TvScale = {
 		now = function()
 			return 1

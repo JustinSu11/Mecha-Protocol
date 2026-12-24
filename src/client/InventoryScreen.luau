@@ -100,7 +100,6 @@ function InventoryScreen.start()
 	local header, body = menu.window.header, menu.window.body
 	menu.panel.Visible = false
 	menu.window.title.Text = "Your parts"
-	local gui = assert(menu.window.frame:FindFirstAncestorOfClass("ScreenGui"))
 	local tabButtons = Ui.tabs(header, TABS)
 	local tabRow = header:FindFirstChild("Tabs")
 	-- Titles are something the player has too, so their window opens from here.
@@ -116,7 +115,7 @@ function InventoryScreen.start()
 	-- The heading lies in the strip at the top, clear of Roblox's own buttons. Where the tabs don't fit beside the rest,
 	-- as on an upright phone, they get a line of their own below it, as in the shop.
 	local function layHeader(width: number)
-		local taken, takenRight = TopStrip.taken(gui)
+		local taken, takenRight = TopStrip.taken(header)
 		local left, right = math.max(taken, HEAD_SIDE), math.max(takenRight, HEAD_SIDE)
 		local titlesAt = right + CLOSE_WIDTH + HEAD_GAP
 		titles.Position = UDim2.new(1, -titlesAt, 0.5, -1)
