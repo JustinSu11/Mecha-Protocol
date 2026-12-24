@@ -513,7 +513,9 @@ function MechLayout.center(build: BuildRules.Build): BuildRules.Build
 	end
 	local low, high = MechLayout.bounds(build, MechLayout.place(build))
 	local function cells(from: number, to: number): number
-		return -math.round((from + to) / 2 / MechLayout.CELL)
+		local middle = (from + to) / 2 / MechLayout.CELL
+		-- Half a cell off is as close as whole cells get. Moving it then would only move it back the next time.
+		return if math.abs(middle) < 0.5 + 1e-6 then 0 else -math.round(middle)
 	end
 	local by = vec(cells(low.x, high.x), cells(low.y, high.y), cells(low.z, high.z))
 	if by.x == 0 and by.y == 0 and by.z == 0 then
