@@ -1,19 +1,35 @@
 --!strict
+--!native
 -- Finds a way across uneven ground for a mech. The ground is a square grid of heights. A mech can't climb steep ground,
 -- and has to keep some room from it. No Roblox objects, so Lune can test it.
 local WayGrid = {}
 
 -- `steps` is how many cells a side has, and `cell` how wide one is. The grid starts at `x` and `z`. `room` says for each
--- cell how many cells away the closest one is that a mech can't stand on.
-export type Grid = { steps: number, cell: number, x: number, z: number, room: { number } }
-export type Spot = { x: number, z: number }
+-- cell how many cells away the closest one is that a mech can't stand on. `exits` has a bit for each of the ways in AROUND
+-- that a mech can take from there. A mech walks between any two cells with the same number in `area`, and `main` is the
+-- number of the biggest area. A ledge that is too steep on every side is an area of its own.
+export type Grid = {
+	steps: number,
+	cell: number,
+	x: number,
+	z: number,
+	room: { number },
+	exits: { number },
+	area: { number },
+	main: number,
+}
+export type Spot = { x: number, z: number, room: number }
 
--- The steepest ground that a mech still walks up, as rise over run. That is 33 degrees.
-local STEEPEST = 0.65
--- Ground right beside a cliff costs this much more, so a mech keeps away from it if it can.
-local BESIDE_CLIFF = 1.5
+-- The steepest ground that a mech still walks up, as rise over run. That is 45 degrees, the steepest climb in the design
+-- doc. In two recorded matches on 2026-12-24 bots walked up ground this steep 87 times.
+local STEEPEST = 1
+-- A cliff that goes up this many studs from one cell to the next reaches a mech's body, so it needs room from it.
+local WALL = 50
+-- Where a mech only just fits costs this much more, so it keeps away from cliffs if it can. For each square that a way is
+-- too narrow it costs as much as TIGHT squares in the open, so a mech only tries that when there is nothing else.
+local JUST_FITS, TIGHT = 6, 100
 
-local SIDES = { { 1, 0, 1 }, { -1, 0, 1 }, { 0, 1, 1 }, { 0, -1, 1 } }
+-- Cells across, cells along, and how long that is. The four sides come first.
 local AROUND = {
 	{ 1, 0, 1 },
 	{ -1, 0, 1 },
@@ -24,9 +40,87 @@ local AROUND = {
 	{ -1, 1, math.sqrt(2) },
 	{ -1, -1, math.sqrt(2) },
 }
+local BITS = { 1, 2, 4, 8, 16, 32, 64, 128 }
+-- What a diagonal step costs more than a straight one.
+local SLANT = math.sqrt(2) - 1
+
+-- Which ways a mech can take from each cell, a bit for each one in AROUND. It only goes diagonally where it could also go
+-- around either corner.
+local function findExits(
+	steps: number,
+	cell: number,
+	heights: { number | false },
+	room: { number },
+	rest: () -> ()
+): { number }
+	local exits = table.create(steps * steps, 0)
+	local function isOpen(from: number, to: number): boolean
+		local a, b = heights[from], heights[to]
+		return room[from] > 0 and room[to] > 0 and a and b and math.abs(a - b) <= STEEPEST * cell or false
+	end
+	for index = 1, steps * steps do
+		if index % steps == 0 then
+			rest()
+		end
+		-- The cells on the rim of the grid are always closed, so this never leaves it.
+		if room[index] > 0 then
+			local found = 0
+			for number, way in AROUND do
+				local beside, below = index + way[1], index + way[2] * steps
+				local other = below + way[1]
+				local isStep = way[1] == 0 or way[2] == 0
+				if
+					if isStep
+						then isOpen(index, other)
+						else isOpen(index, beside) and isOpen(index, below) and isOpen(beside, other) and isOpen(
+							below,
+							other
+						)
+				then
+					found += BITS[number]
+				end
+			end
+			exits[index] = found
+		end
+	end
+	return exits
+end
+
+-- Numbers the areas that a mech can walk around in, and says which one is the biggest.
+local function findAreas(steps: number, exits: { number }, rest: () -> ()): ({ number }, number)
+	local area: { number } = table.create(steps * steps, 0)
+	local most, best, areas = 0, 0, 0
+	for first = 1, steps * steps do
+		if exits[first] == 0 or area[first] ~= 0 then
+			continue
+		end
+		areas += 1
+		area[first] = areas
+		local found, at = { first }, 1
+		while at <= #found do
+			if at % steps == 0 then
+				rest()
+			end
+			local index = found[at]
+			for number = 1, 4 do
+				local other = index + AROUND[number][2] * steps + AROUND[number][1]
+				if bit32.btest(exits[index], BITS[number]) and area[other] == 0 then
+					area[other] = areas
+					table.insert(found, other)
+				end
+			end
+			at += 1
+		end
+		if #found > most then
+			most, best = #found, areas
+		end
+	end
+	return area, best
+end
 
 -- `heights` has a row of cells along X for each step along Z. A cell without ground is `false`. `roofs` says how many
--- studs are free under what hangs over a cell, or is huge under the open sky, and `tall` is how high the mech is.
+-- studs are free under what hangs over a cell, or is huge under the open sky, and `tall` is how high the mech is. It
+-- calls `rest` again and again, so a big grid can take several frames.
 function WayGrid.new(
 	steps: number,
 	cell: number,
@@ -34,34 +128,27 @@ function WayGrid.new(
 	z: number,
 	heights: { number | false },
 	roofs: { number },
-	tall: number
+	tall: number,
+	rest: (() -> ())?
 ): Grid
 	assert(#heights == steps * steps and #roofs == #heights, "A way grid needs a height and a roof for each cell")
-	-- What a mech can stand on: ground with enough room over it.
-	local function groundAt(index: number): number | false
-		return if roofs[index] >= tall then heights[index] else false
-	end
+	local pause = rest or function() end
 	local room: { number } = table.create(steps * steps, math.huge)
 	local edge: { number } = {}
 	for row = 0, steps - 1 do
+		pause()
 		for column = 0, steps - 1 do
 			local index = row * steps + column + 1
-			local height = groundAt(index)
-			local isOpen = true
-			for _, side in SIDES do
-				local a, b = column + side[1], row + side[2]
-				local other = if a >= 0
-						and a < steps
-						and b >= 0
-						and b < steps
-					then groundAt(b * steps + a + 1)
-					else false
-				local isLevel = typeof(height) == "number"
-					and typeof(other) == "number"
-					and math.abs(other - height) <= STEEPEST * cell
-				if not isLevel then
-					isOpen = false
-					break
+			local height = heights[index]
+			local isRim = row == 0 or row == steps - 1 or column == 0 or column == steps - 1
+			local isOpen = not isRim and typeof(height) == "number" and roofs[index] >= tall
+			if isOpen then
+				for number = 1, 4 do
+					local other = heights[index + AROUND[number][2] * steps + AROUND[number][1]]
+					-- It stands right in front of a wall of rock.
+					if other and other - (height :: number) > WALL then
+						isOpen = false
+					end
 				end
 			end
 			if not isOpen then
@@ -75,7 +162,10 @@ function WayGrid.new(
 	while #edge > 0 do
 		distance += 1
 		local nextEdge: { number } = {}
-		for _, index in edge do
+		for at, index in edge do
+			if at % steps == 0 then
+				pause()
+			end
 			local column, row = (index - 1) % steps, (index - 1) // steps
 			for _, way in AROUND do
 				local a, b = column + way[1], row + way[2]
@@ -90,7 +180,9 @@ function WayGrid.new(
 		end
 		edge = nextEdge
 	end
-	return { steps = steps, cell = cell, x = x, z = z, room = room }
+	local exits = findExits(steps, cell, heights, room, pause)
+	local area, main = findAreas(steps, exits, pause)
+	return { steps = steps, cell = cell, x = x, z = z, room = room, exits = exits, area = area, main = main }
 end
 
 local function cellAt(grid: Grid, x: number, z: number): (number, number)
@@ -104,42 +196,75 @@ local function roomAt(grid: Grid, column: number, row: number): number
 	return grid.room[row * grid.steps + column + 1]
 end
 
+local function areaAt(grid: Grid, column: number, row: number): number
+	return if roomAt(grid, column, row) > 0 then grid.area[row * grid.steps + column + 1] else 0
+end
+
 function WayGrid.isInside(grid: Grid, x: number, z: number): boolean
 	local column, row = cellAt(grid, x, z)
 	return column >= 0 and column < grid.steps and row >= 0 and row < grid.steps
 end
 
--- Whether a mech can go straight from one place to another. `half` is how far it reaches to each side, in studs, so its
--- shoulder doesn't catch on a corner beside the line either.
-function WayGrid.isStraight(grid: Grid, fromX: number, fromZ: number, toX: number, toZ: number, half: number): boolean
+-- How many cells of room a mech needs that reaches `half` studs to each side.
+function WayGrid.roomFor(grid: Grid, half: number): number
+	return math.ceil(half / grid.cell + 0.5)
+end
+
+-- Whether a mech can go from one cell to another one beside it.
+local function hasExit(grid: Grid, from: number, to: number): boolean
+	for number, way in AROUND do
+		if from + way[2] * grid.steps + way[1] == to then
+			return bit32.btest(grid.exits[from], BITS[number])
+		end
+	end
+	return false
+end
+
+-- Whether a mech that needs so many cells of `room` can go straight from one place to another. Where it starts and where
+-- it goes can be closer to a wreck than that, so there it only has to get away from it.
+function WayGrid.isStraight(grid: Grid, fromX: number, fromZ: number, toX: number, toZ: number, room: number): boolean
 	local alongX, alongZ = toX - fromX, toZ - fromZ
-	local long = math.sqrt(alongX * alongX + alongZ * alongZ)
-	local count = math.ceil(long / (grid.cell / 2))
-	local aside = math.ceil(half / (grid.cell / 2))
+	local long = math.sqrt(alongX * alongX + alongZ * alongZ) / grid.cell
+	local count = math.ceil(long * 2)
+	local first = roomAt(grid, cellAt(grid, fromX, fromZ))
+	local last = roomAt(grid, cellAt(grid, toX, toZ))
+	local before: number? = nil
 	for index = 0, count do
 		local share = if count == 0 then 0 else index / count
-		local x, z = fromX + alongX * share, fromZ + alongZ * share
-		for side = -aside, aside do
-			local off = if side == 0 or long == 0 then 0 else side / aside * half / long
-			local column, row = cellAt(grid, x - alongZ * off, z + alongX * off)
-			if roomAt(grid, column, row) < 1 then
-				return false
-			end
+		local column, row = cellAt(grid, fromX + alongX * share, fromZ + alongZ * share)
+		local least = math.min(room, first + long * share, last + long * (1 - share))
+		if roomAt(grid, column, row) < math.floor(least) then
+			return false
 		end
+		local here = row * grid.steps + column + 1
+		local isOpen = before and grid.room[before] > 0 and grid.room[here] > 0
+		if before and before ~= here and isOpen and not hasExit(grid, before, here) then
+			return false
+		end
+		before = here
 	end
 	return true
 end
 
--- The closest cell with enough room, up to a few cells away.
-local FARTHEST = 8
-local function closest(grid: Grid, x: number, z: number, room: number): number?
+-- It asks for a rest after this many cells, which takes well under a millisecond.
+local REST_AFTER = 100
+
+-- The closest cell in an area, up to this many studs away.
+local FARTHEST = 640
+local function closest(grid: Grid, x: number, z: number, area: number): number?
 	local column, row = cellAt(grid, x, z)
 	local best: number?, least = nil, math.huge
-	for a = -FARTHEST, FARTHEST do
-		for b = -FARTHEST, FARTHEST do
-			local far = a * a + b * b
-			if far < least and roomAt(grid, column + a, row + b) >= room then
-				best, least = (row + b) * grid.steps + column + a + 1, far
+	for ring = 0, FARTHEST // grid.cell do
+		if ring * ring > least then
+			break
+		end
+		for a = -ring, ring do
+			-- Only the cells on the rim of this ring.
+			for b = -ring, ring, if math.abs(a) == ring then 1 else math.max(ring * 2, 1) do
+				local far = a * a + b * b
+				if far < least and areaAt(grid, column + a, row + b) == area then
+					best, least = (row + b) * grid.steps + column + a + 1, far
+				end
 			end
 		end
 	end
@@ -182,21 +307,48 @@ local function pop(cells: { number }, keys: { number }): number
 	return first
 end
 
--- The spots a mech passes on its way, the last one closest to where it wants to go. `room` is how many cells it wants
--- around it. Returns nothing if there is no way.
-function WayGrid.find(grid: Grid, fromX: number, fromZ: number, toX: number, toZ: number, room: number): { Spot }?
-	local start, goal = closest(grid, fromX, fromZ, room), closest(grid, toX, toZ, room)
+-- The spots a mech passes on its way, the last one closest to where it wants to go. `room` is how many cells it needs
+-- around it. Where no way is that wide, it takes the widest one. Returns nothing if there is no ground close by. A long
+-- way takes a while to find, so it calls `rest` again and again.
+function WayGrid.find(
+	grid: Grid,
+	fromX: number,
+	fromZ: number,
+	toX: number,
+	toZ: number,
+	room: number,
+	rest: (() -> ())?
+): { Spot }?
+	-- A mech on a ledge jumps down from it, unless what it is after stands on the same one.
+	local here, there = areaAt(grid, cellAt(grid, fromX, fromZ)), areaAt(grid, cellAt(grid, toX, toZ))
+	local area = if here ~= 0 and here == there then here else grid.main
+	local start, goal = closest(grid, fromX, fromZ, area), closest(grid, toX, toZ, area)
 	if not start or not goal then
 		return nil
 	end
-	local steps = grid.steps
+	local steps, rooms, exits = grid.steps, grid.room, grid.exits
 	local goalColumn, goalRow = (goal - 1) % steps, (goal - 1) // steps
-	local cost: { [number]: number } = { [start] = 0 }
-	local before: { [number]: number } = {}
-	local done: { [number]: boolean } = {}
+	-- What a cell costs, by its room.
+	local prices: { number } = {}
+	for free = 1, room do
+		prices[free] = JUST_FITS + TIGHT * (room - free)
+	end
+	local cost: { number } = table.create(steps * steps, math.huge)
+	local before: { number } = table.create(steps * steps, 0)
+	local done: { boolean } = table.create(steps * steps, false)
+	local offsets: { number } = {}
+	for number, way in AROUND do
+		offsets[number] = way[2] * steps + way[1]
+	end
 	local cells: { number }, keys: { number } = {}, {}
+	local count = 0
+	cost[start] = 0
 	push(cells, keys, start, 0)
 	while #cells > 0 do
+		count += 1
+		if rest and count % REST_AFTER == 0 then
+			rest()
+		end
 		local index = pop(cells, keys)
 		if index == goal then
 			break
@@ -205,33 +357,41 @@ function WayGrid.find(grid: Grid, fromX: number, fromZ: number, toX: number, toZ
 			continue
 		end
 		done[index] = true
+		local open = exits[index]
 		local column, row = (index - 1) % steps, (index - 1) // steps
-		for _, way in AROUND do
-			local a, b = column + way[1], row + way[2]
-			local free = roomAt(grid, a, b)
-			-- It doesn't go diagonally past a closed corner.
-			local isWide = roomAt(grid, a, row) >= room and roomAt(grid, column, b) >= room
-			if free >= room and isWide then
-				local other = b * steps + a + 1
-				local total = cost[index] + way[3] * (if free <= room then BESIDE_CLIFF else 1)
-				if total < (cost[other] or math.huge) then
+		local soFar = cost[index]
+		for number = 1, 8 do
+			if bit32.btest(open, BITS[number]) then
+				local other = index + offsets[number]
+				local way = AROUND[number]
+				local total = soFar + way[3] * (prices[rooms[other]] or 1)
+				if total < cost[other] then
 					cost[other], before[other] = total, index
 					-- How far it still is at least, in straight and diagonal steps.
-					local far, near = math.abs(a - goalColumn), math.abs(b - goalRow)
-					push(cells, keys, other, total + math.max(far, near) + (math.sqrt(2) - 1) * math.min(far, near))
+					local a, b = math.abs(column + way[1] - goalColumn), math.abs(row + way[2] - goalRow)
+					push(cells, keys, other, total + (if a > b then a + SLANT * b else b + SLANT * a))
 				end
 			end
 		end
 	end
-	if not cost[goal] then
+	if cost[goal] == math.huge then
 		return nil
 	end
 	local spots: { Spot } = {}
-	local at: number? = goal
-	while at do
+	local at = goal
+	while at ~= 0 do
 		local column, row = (at - 1) % steps, (at - 1) // steps
-		table.insert(spots, 1, { x = grid.x + (column + 0.5) * grid.cell, z = grid.z + (row + 0.5) * grid.cell })
+		table.insert(spots, {
+			x = grid.x + (column + 0.5) * grid.cell,
+			z = grid.z + (row + 0.5) * grid.cell,
+			room = rooms[at],
+		})
 		at = before[at]
+	end
+	-- They were found from the goal back.
+	for index = 1, #spots // 2 do
+		local other = #spots + 1 - index
+		spots[index], spots[other] = spots[other], spots[index]
 	end
 	return spots
 end
