@@ -526,7 +526,7 @@ Pilots on foot in the hangar can wave, point, cheer, laugh, dance in three ways,
 
 - **The wheel:** hold G, point and let go, or tap G and click. The numbers 1 to 8 pick right away. A controller uses the D-pad down, the left stick and A. Phones have an EMOTE button.
 - **All eight are free.** The moves are the ones every Roblox avatar has, except the raised arm of Squad up. The names Groove and Shuffle, and which emotes there are, are Claude's choice.
-- Any step ends an emote. In the mech, the builder or a window, the wheel doesn't open.
+- Any step ends an emote, and so does getting into the rig. In the mech, the builder or a window, the wheel doesn't open.
 - **Change emotes:** the button at the bottom right of the wheel, or Y on a controller, opens the [approved screen](screens/README.md#the-emote-wheel-and-finding-a-squad). Pick an emote, then its place, and the two swap. The order is saved with the player.
 
 ### Clones
