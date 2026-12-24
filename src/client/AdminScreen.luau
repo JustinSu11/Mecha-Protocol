@@ -472,7 +472,7 @@ function AdminScreen.start()
 		end
 	end
 	-- A row for a button with a note in front of it, `height` pixels tall. On a narrow screen the note stands above.
-	local function noteRow(parent: Instance, text: string, order: number, height: number): Frame
+	local function noteRow(parent: Instance, text: string, order: number, height: number): (Frame, TextLabel)
 		local row = buttonRow(parent, order)
 		local words = note(row, text, 1)
 		table.insert(arranges, function(isNarrow)
@@ -480,7 +480,7 @@ function AdminScreen.start()
 			words.Size = if isNarrow then UDim2.fromScale(1, 0) else UDim2.fromOffset(NOTE_WIDTH, height)
 		end)
 		flex(words)
-		return row
+		return row, words
 	end
 	gui.Parent = player:WaitForChild("PlayerGui")
 
@@ -1075,7 +1075,7 @@ function AdminScreen.start()
 	button(botRow, "ADD BOTS", "Main", 130, 3).Activated:Connect(function()
 		run({ action = "bots", squads = botCount() })
 	end)
-	local botEnd = noteRow(bots, "Bots follow the bracket until you change them.", 3, 40)
+	local botEnd, botText = noteRow(bots, AdminActions.botsLine(nil), 3, 40)
 	button(botEnd, "REMOVE ALL", "Danger", 140, 2).Activated:Connect(function()
 		run({ action = "bots", squads = 0 })
 	end)
@@ -1154,6 +1154,8 @@ function AdminScreen.start()
 		readyText.Text = if typeof(ready) == "number" and typeof(needed) == "number"
 			then `{ready} squads ready of {needed} needed`
 			else ""
+		local set = state and state:GetAttribute("AdminBots")
+		botText.Text = AdminActions.botsLine(if typeof(set) == "number" then set else nil)
 		serverText.Text =
 			`Place version <b>{game.PlaceVersion}</b> · <b>{#Players:GetPlayers()}</b> of {Players.MaxPlayers} players · up <b>{uptime(
 				workspace.DistributedGameTime

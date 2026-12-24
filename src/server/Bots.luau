@@ -201,7 +201,7 @@ local function think(mech: Model, bot: Bot, now: number)
 	elseif now - bot.movedAt > STUCK_AFTER then
 		bot.side = -bot.side
 		if not Detour.isClear(mech, root, toward, distance, target) then
-			bot.detour = Detour.start(mech, toward, bot.side, now, bot.detour or bot.failed)
+			bot.detour = Detour.start(mech, root, toward, bot.side, now, bot.detour or bot.failed)
 		else
 			bot.backOutUntil = now + BACK_OUT_FOR
 		end
@@ -210,8 +210,7 @@ local function think(mech: Model, bot: Bot, now: number)
 	end
 	local detour = bot.detour
 	if detour then
-		local isClear = Detour.isClear(mech, root, toward, distance, target)
-		local along, facing = Detour.step(detour, root.CFrame.LookVector, isClear, now)
+		local along, facing, isClear = Detour.step(detour, mech, root, toward, distance, now, target)
 		if along and facing then
 			bot.direction, bot.facing = along, facing
 		else

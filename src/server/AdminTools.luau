@@ -382,10 +382,7 @@ end
 
 function AdminTools.bots(squads: number): Result
 	Match.setBots(squads)
-	return result(
-		true,
-		if squads > 0 then `{squads} squads of bots join each match` else "No bots join the next matches"
-	)
+	return result(true, AdminActions.botsLine(squads))
 end
 
 function AdminTools.shutdown(): Result
