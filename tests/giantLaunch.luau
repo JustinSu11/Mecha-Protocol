@@ -92,7 +92,7 @@ local function look()
 		assert(math.abs(off - 1.7) < 0.01, `The modeled side of a leaf is {off} studs from its leaf`)
 	end
 	local at = turn:Inverse() * place.Position
-	if at.Z < 3000 then
+	if at.Z < 7500 then
 		return
 	end
 	local isShut = true

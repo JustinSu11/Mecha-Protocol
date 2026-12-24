@@ -87,7 +87,7 @@ The target is about 32 players per server. Trio has 33 so that every squad can b
 
 ### The hangar ring
 
-The lobby is one giant connected mech hangar, built as a ring around the arena. Players can:
+The lobby is one giant connected mech hangar, built as a ring around the arena. Since Justin made the arena 2.5 times wider on 2026-12-24, the docks stand in eight halls of four, with plain wall between the halls, so that neighbors still see each other. That is Claude's proposal, and Justin hasn't picked yet between it and one connected ring with the docks far apart. The numbers are in [the hangar bay](maps/giant-bay.md). Players can:
 
 - See each other and each other's mechs.
 - Build and paint their mech while it is docked at their own hangar dock. Nothing needs repairing here, because damage never carries over.
@@ -156,7 +156,7 @@ The more squads are ready, the shorter the break. It is 5 minutes when no squad 
 
 **Airlock rules**
 
-- Airlocks sit at even spacing around the inside of the ring. There is one per squad, so Solo has the most and Trio the fewest.
+- Airlocks sit on the inside of the ring, four side by side in each hall, and the halls at even spacing. There is one per squad, so Solo has the most and Trio the fewest.
 - The first squad member to enter claims that airlock for the squad. Other squads must use another one.
 - Players can back out until the hangar door shuts. After that, everyone inside is in the match.
 - The door takes 2 seconds to shut. In the code, who goes up is settled as it starts to close, so a mech or pilot that gets in during those seconds goes back to the dock instead of riding down (Claude's choice).
@@ -179,7 +179,7 @@ The airlock and the arena are in the same server, so the server simply moves the
 Justin's words, 2026-12-18: "Thrusters should let a mech fly but there should be a forcefield dome around the arena so that the sky stay visible but players cant fly out of the arena".
 
 - A forcefield closes the arena from the top of the hangar ring's wall all the way over. Mechs and shots don't get through, and the sky shows through it.
-- Claude's choices: it is about 1,600 studs high in the middle, so mechs can fly over the tallest wrecks. The panels are almost invisible, and thin glowing ribs show where they are. It has the color of the airlock windows. Where a shot hits it, a thin ring spreads from 4 to 24 studs wide and fades.
+- Claude's choices: it is about 3,560 studs high in the middle, so mechs can fly over the tallest hills and wrecks. The panels are almost invisible, and thin glowing ribs show where they are. It has the color of the airlock windows. Where a shot hits it, a thin ring spreads from 4 to 24 studs wide and fades.
 - The airlock windows frost over while the arena changes between matches, so nobody watches it empty and fill up. They clear once the new arena stands and has arrived on the player's own device, which can take up to 3 seconds longer on a slow connection.
 - The server makes it when it starts, so every level has it. It also puts a mech back if a cheating player gets past it.
 
@@ -417,7 +417,7 @@ The values live in the presets under `ServerStorage.ScrapyardKit.Skies`. The ear
 
 - **The hangar ring** walls in the arena, with guard towers and floodlights on top. Each airlock keeps its forcefield on the arena side as a window, so players in the hangar can watch the fight without a spectator headset. It is see-through but solid: no mech, shot or pilot gets through it in either direction.
 - **Look:** rust and grime, with dull surroundings so painted mechs stand out.
-- **Size:** all three levels use the same ring. The Solo arena spans 6,400 studs between opposite wall faces. Each of the 32 airlocks has a hangar door 360 studs wide and 350 high, for a mech of up to 330 studs. See [Scale](#scale) and [the hangar bay](maps/giant-bay.md).
+- **Size:** all three levels use the same ring. The Solo arena spans 16,000 studs between opposite wall faces, 2.5 times as many as before. Justin chose that on 2026-12-24, so the biggest mechs get as much room as in Robocraft. Each of the 32 airlocks has a hangar door 360 studs wide and 350 high, for a mech up to 330 studs in every direction. See [Scale](#scale) and [the hangar bay](maps/giant-bay.md).
 
 Slot and lane sizes are starting guesses to check in milestone 1.
 

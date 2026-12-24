@@ -15,10 +15,18 @@ local FRAME = 1 / 20
 -- In studs per second.
 local SPEED = 45
 -- Distances from the middle of the arena, in studs.
-local DOOR, DOCK, PLATFORM = 3575, 4170, 3386
+local ARENA = GiantBayKit.plan.ARENA
+local DOOR, DOCK, PLATFORM = ARENA + 373, ARENA + 968, ARENA + 184
 local HALF_VIEW = math.tan(math.rad(70 / 2))
 
 local turn, ring, dock, lock = GiantBayKit.build(1)
+-- Straight ahead, so the bay's axes are the world's.
+for _, part in ring:GetDescendants() do
+	if part:IsA("BasePart") then
+		part.CFrame = turn:Inverse() * part.CFrame
+	end
+end
+turn = CFrame.new()
 local solids = GiantBayKit.solids(turn, ring, dock, false)
 local tagged = {}
 for _, part in ring:GetDescendants() do
