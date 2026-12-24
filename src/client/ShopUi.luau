@@ -408,6 +408,15 @@ function ShopUi.tabs(parent: Instance, names: { string }): { [string]: TextButto
 	return buttons
 end
 
+-- The least width that a row of these tabs needs to show all of them, with their smallest letters.
+function ShopUi.leastTabs(names: { string }): number
+	local needed = 2 * TAB_SIDES + (#names - 1) * TAB_GAP
+	for _, name in names do
+		needed += math.floor(tabWidth(name) * TAB_LEAST)
+	end
+	return needed
+end
+
 -- Makes the tabs smaller, letters too, where the ones that show don't fit side by side into `width`.
 function ShopUi.fitTabs(buttons: { [string]: TextButton }, width: number)
 	local room, needed = width - 2 * TAB_SIDES + TAB_GAP, 0
@@ -422,15 +431,6 @@ function ShopUi.fitTabs(buttons: { [string]: TextButton }, width: number)
 		tab.Size = UDim2.fromOffset(math.floor(tabWidth(name) * share), TAB_HEIGHT)
 		tab.TextSize = math.floor(TAB_TEXT * share)
 	end
-end
-
--- The least width that a row of these tabs needs to show all of them, with their smallest letters.
-function ShopUi.leastTabs(names: { string }): number
-	local needed = 2 * TAB_SIDES + (#names - 1) * TAB_GAP
-	for _, name in names do
-		needed += math.floor(tabWidth(name) * TAB_LEAST)
-	end
-	return needed
 end
 
 -- Shows a tab as the open one, orange with black text, or dark like the rest.
