@@ -14,7 +14,7 @@ How it was driven: W held, and a script turned the camera to the bot by at most 
 
 **3.1 Cloaking far away.** Your own mech turns see-through (`play/own-cloaked.jpg`). The dial counts down the seconds that are left, then the 10 s of waiting (`play/own-dial-waiting.jpg`). It lasted 13.9 s with the energy the mech had, and 15.5 s with full energy. Energy arcs can't be made out in the pictures.
 
-**3.2 Cloaked approach** (`play/strip-cloaked-approach.jpg`). The bot fired at the visible Buzzsaw and stopped within a second of the cloak, in both cloaks where it had been firing. It didn't fire once until the first contact. The cloak ended in the same tick as the first damage. Buzzsaw cut and rammed at that moment, so the test can't say which of the two ended it. The bot aimed again 1.6 s later and fired after 4.0 s, and was destroyed 4.9 s after the first hit.
+**3.2 Cloaked approach** (`play/strip-cloaked-approach.jpg`). I cloaked three times near the same bot, and it didn't fire once during any of them. Before the second it was firing every 1.5 s and stopped right away. The first two approaches got stuck on scrap 390 and 200 studs away. The third reached the bot. The cloak ended in the same tick as the first damage. Buzzsaw cut and rammed at that moment, so the test can't say which of the two ended it. The bot aimed again 1.6 s later and fired after 4.0 s, and was destroyed 4.9 s after the first hit.
 
 **3.2 Can a player stay on an enemy with Buzzsaw?** Partly. On open ground it comes back quickly. The scrap in the arena stops it far more often than the enemy does.
 
