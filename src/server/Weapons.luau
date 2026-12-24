@@ -143,11 +143,13 @@ local function burst(
 			end
 		end
 	end
+	local blast: MechHealth.Blast = {}
 	for _, part in reached do
 		local target = part.target
 		local times = if boost then boost(target) else 1
 		local pushes = { force = shove.force * (nearest[target] or 0), light = shove.light }
-		local lost, held = MechHealth.hitPart(target, part.index, damage * part.share * times, mech, "Shot", pushes)
+		local amount = damage * part.share * times
+		local lost, held = MechHealth.hitPart(target, part.index, amount, mech, "Shot", pushes, blast)
 		if lost > 0 then
 			nearest[target] = nil
 			hurt[target] = true
@@ -157,6 +159,7 @@ local function burst(
 			soaked += held
 		end
 	end
+	MechHealth.settle(blast)
 	return dealt, soaked, hurt
 end
 
