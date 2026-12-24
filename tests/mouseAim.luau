@@ -28,6 +28,9 @@ local function window(name: string): any
 		isOpen = function()
 			return open[name] == true
 		end,
+		showsResults = function()
+			return open.results == true
+		end,
 	}
 end
 local step: () -> () = function() end
@@ -125,6 +128,10 @@ for _, name in { "AdminScreen", "HangarMenu", "RevealScreen", "Tablet", "Wheel" 
 		open[name] = on
 	end)
 end
+-- The buttons on the match results need the cursor, also for a winner who still sits in their mech.
+frees("the match results", function(on)
+	open.results = on
+end)
 frees("the builder", function(on)
 	prompts.Enabled = not on
 	camera.CameraType = if on then "Scriptable" else "Custom"

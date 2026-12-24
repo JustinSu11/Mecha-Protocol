@@ -117,13 +117,13 @@ function HangarMenu.close()
 	end
 end
 
--- Whether one of the windows is open.
--- Whether the match results are up. They need the room, so the buttons on foot hide meanwhile.
+-- Whether the match results are up. They need the room, so the buttons on foot hide meanwhile. ResultsBand says so on
+-- this device, because a player can close them early or keep the scores open a little longer.
 function HangarMenu.showsResults(): boolean
-	local state = ReplicatedStorage:FindFirstChild("MatchState")
-	return state ~= nil and state:GetAttribute("Phase") == "End"
+	return Players.LocalPlayer:GetAttribute("ResultsUp") == true
 end
 
+-- Whether one of the windows is open.
 function HangarMenu.isOpen(): boolean
 	return opened ~= nil
 end

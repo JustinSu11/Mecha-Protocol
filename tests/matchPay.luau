@@ -356,6 +356,9 @@ do
 	MatchPay.out(first, mine, nil, true)
 	assert(shown(first) == "700 DAMAGE, Most in the match", `Out, it shows {shown(first)}`)
 	assert(first:GetAttribute("EarnedBest") == "damage" and first:GetAttribute("EarnedBestValue") == 700)
+	-- The small numbers beside it: no mech destroyed, no part broken off yet, 700 damage and no full second alive.
+	local stats = first:GetAttribute("EarnedStats")
+	assert(string.find(stats, "^0 %d+ 700 %d+$"), `The small numbers are {stats}`)
 	-- The other one then does more of everything they did.
 	Fights.record(theirs, mine, 900, "Shot", nil, 3, 600)
 	MatchPay.finish(first, mine, nil, false, true)
@@ -366,6 +369,7 @@ do
 	-- The next match doesn't start with the last one's number.
 	MatchPay.begin({ first })
 	assert(first:GetAttribute("EarnedBestTitle") == nil and first:GetAttribute("EarnedBest") == nil, "It stayed")
+	assert(first:GetAttribute("EarnedStats") == nil, "The last match's numbers stayed")
 end
 
 -- Someone who is out never lived longer than those still standing. Picked up Scrap and repairs count too.

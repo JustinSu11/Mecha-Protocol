@@ -253,8 +253,8 @@ small.earned = { scrap = 800, xp = 0, crates = {}, feats = {}, contracts = {}, m
 local withOvertime = HudText.results(small)
 small.earned.friends = 160
 local withFriends = HudText.results(small)
-assert(withFriends and string.find(withFriends.extras, "Friends (+160 Scrap)", 1, true), "The friend bonus isn't named")
-assert(withOvertime and string.find(withOvertime.extras, "Overtime (+400 Scrap)", 1, true), "Overtime isn't named")
+assert(withFriends and string.find(withFriends.news, "Friends (+160 Scrap)", 1, true), "The friend bonus isn't named")
+assert(withOvertime and string.find(withOvertime.news, "Overtime (+400 Scrap)", 1, true), "Overtime isn't named")
 small.earned = { scrap = 800, xp = 0, crates = {}, feats = {}, contracts = {}, matchRewards = {} }
 assert(HudText.gains(small.earned) == "")
 assert(HudText.compact(small) == "Match over, shield 450\nDana wins\nYou earned 800 Scrap and 0 XP")
@@ -372,11 +372,30 @@ assert(slow and slow.text == "Your mech and parts are still loading.")
 assert(not HudText.saveNotice(nil, 0))
 -- Lots of Power left is good news, and little is danger, like the Power line.
 assert(select(2, HudText.power(0.9)) == "Good" and select(2, HudText.power(0.3)) == "Bad")
--- The results card: a win says so in big letters, and a loss names the winner.
+-- The results card. Every number here comes from frames 04 and 05 or the design doc, not from the code.
 do
+	local Scoreboard = require("../src/shared/Scoreboard")
+	-- A squad of two, "me" and a mate, and seven other squads. `scores` are those squads' scores, and `standing` says
+	-- which of them still have a mech.
+	local function board(scores: { number }, standing: { boolean }): { Scoreboard.Row }
+		local rows: { Scoreboard.Row } = {
+			{ squad = 1, id = 7, score = 200, dealt = 0, alive = false, name = "me" },
+			{ squad = 1, id = 8, score = 100, dealt = 0, alive = false, name = "mate" },
+		}
+		for at, score in scores do
+			local squad = at + 1
+			table.insert(
+				rows,
+				{ squad = squad, id = 0, score = score, dealt = 0, alive = standing[at] == true, name = "b" }
+			)
+		end
+		return rows
+	end
+	-- Four squads beat 300 points and three don't: the squad came 5th of 8.
+	local fifth = board({ 900, 800, 700, 600, 50, 40, 30 }, { true })
 	local base: HudText.State = {
 		phase = "End",
-		timeLeft = 10,
+		timeLeft = 8,
 		players = 0,
 		bots = 0,
 		alive = 0,
@@ -385,32 +404,131 @@ do
 		mates = "",
 		winner = "Kestrel",
 		practiceShield = 0,
-		earned = { scrap = 820, xp = 300, crates = { "Warlord" }, feats = {}, contracts = {}, matchRewards = {} },
-		bank = 0,
-		xp = 300,
+		earned = {
+			scrap = 1240,
+			xp = 300,
+			crates = {},
+			feats = {},
+			contracts = {},
+			matchRewards = {},
+			best = { id = "damage", value = 2140, note = "Most in the match" },
+			stats = { kills = 1, parts = 6, damage = 2140, survived = 192 },
+		},
+		bank = 21640,
+		xp = 3260,
 		news = "",
-		won = true,
+		won = false,
+		board = fifth,
+		squad = 1,
+		goal = "SiegeMissile",
 	}
-	local results = assert(HudText.results(base), "A finished match has a results card")
-	assert(results.title == "VICTORY!" and results.won and results.scrap == 820 and results.xp == 300)
-	assert(results.winner == "Kestrel wins" and string.sub(results.extras, 1, 7) == "1 crate", results.extras)
-	-- The card names a new pilot rank and its Scrap: 30 days played make a Veteran, with 1,600 Scrap.
-	assert(base.earned).rank = "Veteran"
-	local ranked = assert(HudText.results(base)).extras
-	assert(string.find(ranked, "Veteran", 1, true) and string.find(ranked, "1,600 Scrap", 1, true), ranked)
-	-- Levels never end, so however much XP someone has, the card shows the way to the next one and never MAX.
-	local top = table.clone(base)
-	top.xp = 100000000
-	local most = assert(HudText.results(top))
+	local function results(): HudText.Results
+		return assert(HudText.results(base), "A finished match has a results card")
+	end
+	local function small(of: HudText.Results): string
+		local parts: { string } = {}
+		for _, number in of.small do
+			table.insert(parts, `{number.value} {number.label}`)
+		end
+		return table.concat(parts, ", ")
+	end
+
+	local lost = results()
+	assert(lost.title == "DEFEAT" and not lost.won, "A loss isn't a victory")
+	assert(lost.line == "Your squad came 5th of 8", lost.line)
+	assert(lost.note == "Most in the match" and lost.big == "2,140" and lost.unit == "Damage")
+	assert(small(lost) == "1 Destroyed, 6 Parts shot off, 3:12 Alive", small(lost))
+	assert(lost.scrap == 1240 and lost.xp == 300 and lost.news == "")
+	local goal = assert(lost.goal, "A goal shows its bar")
+	assert(goal.name == "Ballista" or goal.name ~= "", goal.name)
+	assert(goal.have == "21,640" and goal.price == "24,000", `{goal.have} / {goal.price}`)
+	assert(goal.words == "2,360 Scrap to go, about 2 good fights", goal.words)
+	assert(math.abs(goal.from - 20400 / 24000) < 1e-6 and math.abs(goal.share - 21640 / 24000) < 1e-6)
+
+	-- A win, with the longest hit as the best stat.
+	base.won, base.winner = true, "me + mate"
+	local earned = assert(base.earned)
+	earned.best = { id = "longest", value = 612, note = "Your best yet" }
+	earned.stats = { kills = 3, parts = 9, damage = 1870, survived = 250 }
+	local won = results()
+	assert(won.title == "VICTORY" and won.won and won.line == "Your squad won", `{won.title} {won.line}`)
+	assert(won.note == "Your best yet" and won.big == "612" and won.unit == "Studs, longest hit")
+	assert(small(won) == "3 Destroyed, 9 Parts shot off, 1,870 Damage", small(won))
+
+	-- Nothing done: the place is the big thing, with no note, no empty line and no zeros.
+	base.won, base.winner, base.goal = false, "Kestrel", nil
+	earned.best, earned.stats = nil, { kills = 0, parts = 0, damage = 0, survived = 45 }
+	local nothing = results()
+	assert(nothing.note == nil and nothing.big == "5th" and nothing.unit == "of 8 squads", nothing.big)
+	assert(nothing.line == "Kestrel wins", nothing.line)
+	assert(small(nothing) == "0:45 Alive", small(nothing))
+	assert(nothing.goal == nil, "Without a goal the Scrap line stands alone")
+
+	-- Level 2 takes 200 XP, and each level after it 50 more: level 9 begins at 3,000 and level 10 at 3,600.
+	base.xp = 3400
+	earned.xp = 100
+	local mid = results()
+	assert(mid.level == 9 and mid.levelText == "400 / 600 XP", `{mid.level} {mid.levelText}`)
+	assert(mid.levelLine == "200 XP to your Rustbox" and mid.crate == "Rustbox", mid.levelLine)
+	assert(math.abs(mid.levelFrom - 0.5) < 1e-6 and math.abs(mid.levelShare - 2 / 3) < 1e-6)
+	-- A new level says what it gave, and its bar is all new.
+	base.xp, earned.xp = 3020, 300
+	local up = results()
+	assert(up.levelLine == "Level up! Rustbox" and up.crate == "Rustbox" and up.levelFrom == 0, up.levelLine)
+	-- Level 20 begins at 12,350. It gives a Lockbox, a title and a border.
+	base.xp = 12400
+	local tenth = results()
+	assert(
+		tenth.level == 20 and tenth.levelLine == "Level up! Lockbox, title Salvager and a new border",
+		tenth.levelLine
+	)
+	assert(tenth.crate == "Lockbox" and not string.find(tenth.news, "level", 1, true), "The level is said twice")
+
+	-- What else the match gave is counted, and a new pilot rank is named: 30 days played make a Veteran.
+	earned.crates, earned.rank, earned.matchRewards = { "Warlord" }, "Veteran", { 5 }
+	local news = results().news
+	assert(string.find(news, "1 crate", 1, true) and string.find(news, "1 match reward", 1, true), news)
+	assert(string.find(news, "Veteran", 1, true) and string.find(news, "1,600 Scrap", 1, true), news)
+	-- Levels never end, so however much XP someone has, the bar shows the way to the next one.
+	base.xp = 100000000
+	local most = results()
 	assert(most.levelShare >= 0 and most.levelShare < 1 and string.find(most.levelText, " XP", 1, true), most.levelText)
-	base.won = false
-	assert(assert(HudText.results(base)).title == "DEFEAT", "A loss isn't a victory")
+
+	-- Alone in the squad, the line talks to one pilot. Nobody winning isn't a defeat.
+	earned.best = { id = "damage", value = 10, note = "3rd of 16" }
+	base.board = { { squad = 1, id = 7, score = 0, dealt = 0, alive = false, name = "me" } }
+	for squad = 2, 16 do
+		table.insert(
+			base.board :: { Scoreboard.Row },
+			{ squad = squad, id = 0, score = if squad <= 5 then 10 else 0, dealt = 0, alive = false, name = "b" }
+		)
+	end
+	assert(results().line == "You came 5th of 16", results().line)
 	base.winner = ""
-	assert(assert(HudText.results(base)).winner == "Nobody won")
-	base.earned = nil
+	assert(results().title == "MATCH OVER" and results().line == "Nobody won")
+
+	-- A squad that still stands comes before a destroyed one with more points, because that one can't win.
+	local place, squads = HudText.place(board({ 900, 10 }, { false, true }), 1, false)
+	assert(place == 3 and squads == 3, `Place {place} of {squads}`)
+
+	-- Someone who only watched sees the winner, and nothing of their own.
+	base.earned, base.winner = nil, "Kestrel"
 	assert(HudText.results(base) == nil, "No card for a player who wasn't in the match")
+	base.watching = true
+	local watched = results()
+	assert(watched.watched and watched.title == "MATCH OVER" and watched.line == "Kestrel wins" and watched.big == "")
 	base.phase = "Fight"
 	assert(HudText.results(base) == nil, "No card during a fight")
+
+	-- FIGHT AGAIN: not queued, refused, waiting for the results to end, and counting down to the match.
+	base.phase, base.timeLeft, base.players, base.bots = "End", 8, 4, 12
+	assert(HudText.again(false, nil, 0, base).clock == nil)
+	assert(HudText.again(false, "Your save is still loading", 0, base).problem == "Your save is still loading")
+	local waiting = HudText.again(true, nil, 3, base)
+	assert(waiting.clock == "0:03" and waiting.title == "Queued" and waiting.problem == nil)
+	base.phase, base.timeLeft = "Break", 12
+	local going = HudText.again(true, nil, 3, base)
+	assert(going.clock == "0:12" and going.title == "To the match" and going.sub == "4 pilots, 12 bots", going.sub)
 end
 -- The mouse steers a mech, so its pilot has to know how to click a button in the hangar. A fight has no buttons.
 do

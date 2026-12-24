@@ -177,7 +177,9 @@ function MatchRewardPopup.start()
 		-- In the middle of a match it is on the card for a destroyed mech. Over the results it would hide the table, and
 		-- the table would show through it, so it waits until they close.
 		local phase = state:GetAttribute("Phase")
-		if isTold or phase == "Fight" or phase == "End" or AfterDeath.wasShown() then
+		-- The scores on the results can stay open into the break.
+		local isOver = player:GetAttribute("ResultsUp") == true
+		if isTold or isOver or phase == "Fight" or phase == "End" or AfterDeath.wasShown() then
 			return
 		end
 		local matches = tonumber(string.split(earned, " ")[1])
@@ -187,6 +189,7 @@ function MatchRewardPopup.start()
 		end
 	end
 	player:GetAttributeChangedSignal("EarnedMatchRewards"):Connect(check)
+	player:GetAttributeChangedSignal("ResultsUp"):Connect(check)
 	state:GetAttributeChangedSignal("Phase"):Connect(check)
 end
 

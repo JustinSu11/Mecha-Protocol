@@ -41,7 +41,8 @@ local function title(id: string, value: number): string
 	return string.format("%d:%02d SURVIVED", value // 60, value % 60)
 end
 
-local function ordinal(place: number): string
+-- Such as "5th".
+function BestStat.ordinal(place: number): string
 	local last, two = place % 10, place % 100
 	local ending = if two >= 11 and two <= 13
 		then "th"
@@ -105,7 +106,7 @@ function BestStat.pick(mine: Stats, others: { Stats }, bests: Stats): Pick?
 		elseif value > (bests[id] or 0) then
 			tier, note = 3, "Your best yet"
 		else
-			tier, note = 4, `{ordinal(place)} of {#others + 1}`
+			tier, note = 4, `{BestStat.ordinal(place)} of {#others + 1}`
 		end
 		local isBetter = tier < bestTier
 			or (tier == bestTier and place < bestPlace)
