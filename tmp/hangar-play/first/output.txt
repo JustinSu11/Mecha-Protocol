@@ -1,0 +1,32 @@
+First look at the hangar, its yard and the big screens. tmp/hangar-play e6c7329a, package 54533e1c, local copy, 2026-12-24.
+
+CHANGED IN MY COPY: setup.luau line 23, `{ group, table.unpack(group:GetDescendants()) }` stopped with "too many results to unpack".
+Now: local parts = group:GetDescendants(); table.insert(parts, group); for _, part in parts do. The place was built again after that.
+
+SETUP
+moved 23152 parts of the arena, the middle is at 0, 0, 0
+51 meshes with 237260 triangles made in memory in 4 s
+the foundry stands behind the ring
+8141 meshes and 3598 plain parts in the ring, 843 of the plain ones can be seen
+HangarMiddle 0, 0, 0, 25 s
+STILL THERE: SoloYard.SpawnPoints.Spawn01 to Spawn32: Platform x1 and Hatch x1 each (64 lines)
+STILL THERE: SoloYard.Elevator.Cabin: Hand rail x2, Tread x1, Indicator x3, Side wall x2, Rear x1, Control rail x1, Console x3, Ceiling x1
+STILL THERE: SoloYard.Elevator.Landing: Step x2, Header x1, Jamb x2, Inner jamb x2
+STILL THERE: SoloYard.Elevator.Headframe: Foot x2, Outrigger x2, Cornice x1, Cabinet x2, Crown x1, Hoist x1
+STILL THERE: SoloYard.Elevator.Controls: Solo x1, Duo x1, Trio x1
+STILL THERE: Workspace.WalkthroughStart x1 (invisible)
+The search has a limit of 200 parts and skips parts with CanQuery off, so the list may be incomplete.
+
+MECHS
+small 80, 110, 58, feet at 2.2 (bay 1)
+giant 304, 330, 80, feet at 2
+small 80, 110, 58, feet at 2
+small 80, 110, 58, feet at 2
+
+VIEWS, quality level 21, sky Clear
+own, lift, hall, out: the bay's light. gate, outside, fronts, targets, across, high, stage, screen, strip: the yard's light.
+
+SPAWN HATCHES
+In the axes of bay 1.5: Spawn01.Hatch 152 x 4 x 152 at (0, -1.91, 2700), top 0.09 over the floor. Platform top 0.00. Both carry a SurfaceGui
+DeckPaint. With the folder SpawnPoints out of Workspace the brown and yellow strips are gone: gate-without-old-spawns.jpg.
+Elevator: around (400, 5, 4058), 4,078 from the middle.
