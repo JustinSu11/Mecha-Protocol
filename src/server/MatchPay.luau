@@ -3,6 +3,7 @@
 -- it right away, because they may leave before the match ends. If their squad wins without them, the rest follows.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Achievements = require(ReplicatedStorage.Shared.Achievements)
+local BestStat = require(ReplicatedStorage.Shared.BestStat)
 local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
 local FriendBonus = require(ReplicatedStorage.Shared.FriendBonus)
 local Levels = require(ReplicatedStorage.Shared.Levels)
@@ -21,6 +22,8 @@ local MatchPay = {}
 
 -- What each player got for the match so far, before boosts.
 local paid: { [Player]: Rewards.Payout } = {}
+-- Each player's best numbers from before this match, so a second pick in it compares with the same ones.
+local bests: { [Player]: BestStat.Stats } = {}
 
 -- Forgets what a player got for the last match.
 local function forget(player: Player)
@@ -28,6 +31,9 @@ local function forget(player: Player)
 		player:SetAttribute(`Earned{name}`, nil)
 	end
 	player:SetAttribute("Won", nil)
+	for _, name in { "", "Value", "Title", "Note" } do
+		player:SetAttribute(`EarnedBest{name}`, nil)
+	end
 end
 
 local function rank(player: Player, mech: Model, build: BuildRules.Build?)
@@ -46,6 +52,22 @@ local function rank(player: Player, mech: Model, build: BuildRules.Build?)
 			warn(`The clan board missed {player.UserId}'s score: {problem}`)
 		end
 	end)
+end
+
+-- Publishes the one number the results show big. Call it again when the numbers have changed.
+local function highlight(player: Player, mech: Model)
+	local mine, others = Fights.stats(mech)
+	local save = PlayerData.get(player)
+	if not mine or not save then
+		return
+	end
+	bests[player] = bests[player] or BestStat.bests(save.feats)
+	local pick = BestStat.pick(mine, others, bests[player])
+	player:SetAttribute("EarnedBest", if pick then pick.id else nil)
+	player:SetAttribute("EarnedBestValue", if pick then pick.value else nil)
+	player:SetAttribute("EarnedBestTitle", if pick then pick.title else nil)
+	player:SetAttribute("EarnedBestNote", if pick then pick.note else nil)
+	PlayerData.recordBests(player, mine)
 end
 
 -- Gives a player a match's Scrap and XP, and returns the XP that counted for their account level. `xp` has the boosts
@@ -76,6 +98,7 @@ local function pay(player: Player, mech: Model, build: BuildRules.Build?, won: b
 	player:SetAttribute("EarnedOvertime", overtime)
 	player:SetAttribute("EarnedFriends", friends)
 	player:SetAttribute("EarnedXP", xp)
+	highlight(player, mech)
 	-- Only for the results card. The server already paid the win out.
 	player:SetAttribute("Won", isWin)
 	local feats = Fights.feats(mech, isWin)
@@ -155,6 +178,8 @@ function MatchPay.finish(player: Player, mech: Model, build: BuildRules.Build?, 
 		pay(player, mech, build, won)
 		return
 	end
+	-- They are out, but their last shots and everyone else's numbers went on.
+	highlight(player, mech)
 	payRest(player, mech, before, won)
 	if not wasAlone then
 		Funnels.result(player, won, build)
@@ -164,6 +189,7 @@ end
 -- Forgets the last match.
 function MatchPay.clear()
 	table.clear(paid)
+	table.clear(bests)
 end
 
 -- Call when a new match starts, with everyone on the server. Those who sit it out would see the last match's card at

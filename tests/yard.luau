@@ -206,7 +206,7 @@ end
 environment.script = { Parent = parents }
 
 local loaded: { [string]: any } = {
-	Fights = { record = function() end },
+	Fights = { record = function() end, loot = function() end, mended = function() end },
 	KillFeed = { send = function() end },
 	WreckNotice = { send = function() end },
 	Funnels = { went = function() end },

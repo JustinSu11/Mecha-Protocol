@@ -111,6 +111,7 @@ local services = {
 		Shared = {
 			Achievements = require("../src/shared/Achievements"),
 			Arenas = require("../src/shared/Arenas"),
+			BestStat = require("../src/shared/BestStat"),
 			Brackets = require("../src/shared/Brackets"),
 			BuildRules = {},
 			DockPlan = require("../src/shared/DockPlan"),

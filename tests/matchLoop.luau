@@ -40,6 +40,7 @@ local services = {
 	ReplicatedStorage = {
 		Shared = {
 			Achievements = require("../src/shared/Achievements"),
+			BestStat = require("../src/shared/BestStat"),
 			Brackets = require("../src/shared/Brackets"),
 			BuildRules = {},
 			FriendBonus = require("../src/shared/FriendBonus"),
@@ -202,6 +203,7 @@ modules.PlayerData = {
 	useOvertime = function()
 		return 0
 	end,
+	recordBests = function() end,
 	recordFeats = function()
 		return {}
 	end,

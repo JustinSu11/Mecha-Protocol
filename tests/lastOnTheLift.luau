@@ -38,6 +38,7 @@ local function play(count: number, leaving: number, bots: number, needed: number
 		ReplicatedStorage = {
 			Shared = {
 				Achievements = require("../src/shared/Achievements"),
+				BestStat = require("../src/shared/BestStat"),
 				Brackets = require("../src/shared/Brackets"),
 				BuildRules = {},
 				FriendBonus = require("../src/shared/FriendBonus"),

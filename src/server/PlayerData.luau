@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Achievements = require(ReplicatedStorage.Shared.Achievements)
+local BestStat = require(ReplicatedStorage.Shared.BestStat)
 local AdminActions = require(ReplicatedStorage.Shared.AdminActions)
 local Contracts = require(ReplicatedStorage.Shared.Contracts)
 local Looks = require(ReplicatedStorage.Shared.Looks)
@@ -457,6 +458,14 @@ function PlayerData.countDeath(player: Player)
 		save.deaths += 1
 		publish(player, save)
 		Tracking.event(player, "Died")
+	end
+end
+
+-- Keeps the numbers from a match that are this player's best yet.
+function PlayerData.recordBests(player: Player, mine: BestStat.Stats)
+	local save = saves[player]
+	if save then
+		BestStat.keep(save.feats, mine)
 	end
 end
 
