@@ -4,6 +4,7 @@
 local Boost = require("./Boost")
 local Climb = require("./Climb")
 local Flight = require("./Flight")
+local Pace = require("./Pace")
 local Parts = require("./Parts")
 local Steering = require("./Steering")
 local Tipping = require("./Tipping")
@@ -23,14 +24,14 @@ local SWEEP_FROM = MechDrive.STEP + 1
 local LOOK_AHEAD = 6
 -- For the starter mech, which gets to full speed in 0.4 seconds. The same force resists being pushed.
 -- A mech with more heft gets less, as if the same legs had to move more weight.
-local ACCELERATION = 150
+local ACCELERATION = 150 * Pace
 -- How well a flying mech holds its course, like one on hover pads.
 local AIR_HOLD = 0.4
 -- A mech that hovers on its legs slowly rises, so it never sinks to the ground.
 local FLOAT_RISE = 1
-local LIFT_SPEED = 60
--- How quickly a mech settles at the right height.
-local LIFT_GAIN = 15
+local LIFT_SPEED = 60 * Pace
+-- How quickly a mech settles at the right height. Per second.
+local LIFT_GAIN = 15 * Pace
 -- Quicker while it leans, so its low side stays on the ground when it swings from one side to the other.
 local LEAN_GAIN = 40
 -- Divided by the mech's mass, this is how fast a spin builds up and dies down. Heavier mechs take longer.
@@ -47,7 +48,7 @@ local MOST_LIE_SLOPE = math.rad(45)
 
 -- A mech on nothing but wheels and tracks lies along the ground under it, up to this steep, in radians. How quickly it
 -- follows the ground, per second, and how far down it looks for it, in studs.
-local MOST_SLOPE, SLOPE_GAIN, SLOPE_REACH = math.rad(35), 8, 25
+local MOST_SLOPE, SLOPE_GAIN, SLOPE_REACH = math.rad(35), 8 * Pace, 25
 
 -- Hover pads rise and sink between these heights over the ground, at this many studs a second, as Robocraft's hovers
 -- change height with the jump and crouch keys. Claude's choice, to tune in playtests.
@@ -71,7 +72,8 @@ local HANG_STILL = 1
 
 -- A mech that sinks slower than this share of the speed it should sink at is held by something under its body. It can bob
 -- up on it at HELD_BOB studs a second. One that rises faster just came over the top of a hill or got rammed.
-local HELD_SHARE, HELD_BOB = 0.25, 5
+-- One that sinks at HELD_SINK already isn't held: a fast mech comes over the edge of a slope, and its legs hold on to it.
+local HELD_SHARE, HELD_BOB, HELD_SINK = 0.25, 5, 3
 
 -- How far each mech's body has dropped from crouching, in studs.
 local crouches: { [Model]: number } = {}
@@ -681,20 +683,21 @@ function MechDrive.step(
 		move.VectorVelocity = Vector3.new(velocity.X, HANG_RISE, velocity.Z)
 		move.MaxAxesForce = Vector3.new(push, root.AssemblyMass * pull, push)
 	elseif ground and not goingUp and not aim then
-		local gain = if tip then LEAN_GAIN else LIFT_GAIN
+		-- On a slow device no more than all of the way in one frame, or it would overshoot.
+		local gain = math.min(if tip then LEAN_GAIN else LIFT_GAIN, 1 / seconds)
 		-- On a slope it also goes up or down as fast as the ground does.
 		local going = root.AssemblyLinearVelocity
 		local climb = -(going.X * slope.X + going.Z * slope.Z) / slope.Y
 		local lift = math.clamp((height - ground) * gain + climb, -LIFT_SPEED, LIFT_SPEED)
 		-- When it sinks much slower than it should, its body lies on something, such as the edge of a ledge. Its legs don't
 		-- press it onto that, or it would stick there. It rests with its own weight and slides off.
-		local isHeld = lift < -HANG_STILL and going.Y > lift * HELD_SHARE and going.Y < HELD_BOB
+		local isHeld = lift < -HANG_STILL and going.Y > math.max(lift * HELD_SHARE, -HELD_SINK) and going.Y < HELD_BOB
 		move.VectorVelocity = Vector3.new(velocity.X, lift, velocity.Z)
 		move.MaxAxesForce = Vector3.new(push, if isHeld then 0 else root.AssemblyMass * 2000, push)
 	else
 		-- In the air there is no grip. Thrusters that push up carry the mech and let it steer. Without them, it falls.
 		local upward = aim or -Flight.MAX_FALL
-		local pull = Flight.pull(root.AssemblyLinearVelocity.Y, upward, workspace.Gravity, seconds)
+		local pull = Flight.pull(root.AssemblyLinearVelocity.Y, upward, workspace.Gravity, seconds, isLifted)
 		local steer = if aim then root.AssemblyMass * ACCELERATION * AIR_HOLD else 0
 		move.VectorVelocity = Vector3.new(velocity.X, upward, velocity.Z)
 		move.MaxAxesForce = Vector3.new(steer, root.AssemblyMass * pull, steer)

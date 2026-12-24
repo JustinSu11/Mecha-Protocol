@@ -64,7 +64,9 @@ local services: { [string]: any } = {
 			},
 			Parts = Parts,
 			PunchReach = { find = function() end },
+			Pace = require("../src/shared/Pace"),
 			Saw = require("../src/shared/Saw"),
+			Steering = require("../src/shared/Steering"),
 			WeaponPick = require("../src/shared/WeaponPick"),
 		},
 	},
@@ -328,6 +330,22 @@ for _, ids in { blades, fists } do
 		leave(mech)
 	end
 end
+-- A car or a tank that points away from its enemy slows down until it can turn in as little room as possible, or it would
+-- circle around it. Legs turn on the spot anyway.
+for steer, share in { car = 0.4, tank = 0, strafe = 1 } do
+	for _, side in { 0, 20, 40, 90, 180 } do
+		local mech = meet(blades, 200)
+		mech:SetAttribute("Steer", steer)
+		mech.PrimaryPart.CFrame = CFrame.Angles(0, math.rad(side), 0)
+		think(THINK)
+		local wanted = if side > 30 then share else 1
+		assert(
+			math.abs(mech.direction.Magnitude - wanted) < 1e-3,
+			`{steer}, {side} degrees: {mech.direction.Magnitude}`
+		)
+		leave(mech)
+	end
+end
 -- Against a wall that is in the way, it still goes around, also if it shot something just now.
 do
 	local mech = meet(blades, 300)
@@ -383,7 +401,7 @@ do
 end
 -- Not close to its enemy, where a car lets go sooner than a walker, nor while it backs out, and never with guns only.
 do
-	for steer, distances in { car = { 140, 160 }, strafe = { 90, 110 } } do
+	for steer, distances in { car = { 370, 380 }, strafe = { 90, 110 } } do
 		for index, distance in distances do
 			local mech = meet(blades, distance)
 			mech:SetAttribute("Steer", steer)

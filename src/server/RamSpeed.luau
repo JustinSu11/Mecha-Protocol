@@ -13,7 +13,7 @@ local SHORTEST = 0.1
 -- Room for lag and for a mech that is speeding up. A mech that stands still gets only the spare, which is too slow to
 -- hurt anyone, also 100 studs out on a spinning one.
 local ROOM = 1.25
-local SPARE_SPEED = 12
+local SPARE_SPEED = 30
 local SPARE_SPIN = 0.05
 
 local histories: { [Model]: History } = {}

@@ -3,6 +3,7 @@
 local Damage = require("./Damage")
 local Grades = require("./Grades")
 local Flak = require("./Flak")
+local Pace = require("./Pace")
 local Parts = require("./Parts")
 local Passives = require("./Passives")
 local Reload = require("./Reload")
@@ -167,7 +168,7 @@ function PartInfo.lines(id: string): { string }
 		table.insert(lines, `Cuts for {show(part.cut)} damage {often} times a second while it touches an enemy`)
 	end
 	if part.impact then
-		table.insert(lines, `Ramming deals {show(part.impact)} damage for each stud per second of speed`)
+		table.insert(lines, `Ramming deals {show(part.impact / Pace)} damage for each stud per second of speed`)
 	end
 	if part.thrust then
 		table.insert(lines, `Pushes the mech the way it points with {show(part.thrust)} thrust`)

@@ -5,6 +5,7 @@ local BuildRules = require("./BuildRules")
 local Flight = require("./Flight")
 local LegSkin = require("./LegSkin")
 local MechLayout = require("./MechLayout")
+local Pace = require("./Pace")
 local Parts = require("./Parts")
 local Passives = require("./Passives")
 
@@ -74,7 +75,7 @@ local TALLEST, LEAST_BALANCE = 5, 0.6
 local LEAST_STANCE, MOST_STANCE = 0.2, 2
 -- Studs of air under a mech on hover pads.
 MechStats.HOVER_GAP = 8
-local MAX_PUSH = 80
+local MAX_PUSH = 80 * Pace
 local JUMP_SCALE = 4
 local MAX_JUMP = 140
 -- Roblox's usual gravity, in studs per second squared.
@@ -181,7 +182,7 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?, known: { 
 	if #body > 0 then
 		bodyLow, bodyHigh = MechLayout.bounds(body, bodySpots)
 	end
-	local push = math.sqrt(pushX ^ 2 + pushZ ^ 2) / weight
+	local push = math.sqrt(pushX ^ 2 + pushZ ^ 2) / weight * Pace
 	local limit = if push > MAX_PUSH then MAX_PUSH / push else 1
 	local spin = turn / weight * SPIN_SCALE * steady
 	if moving == 0 or hovering < moving then
@@ -208,11 +209,11 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?, known: { 
 		turnRate = 0,
 		weight = weight,
 		carry = carry,
-		push = { x = pushX / weight * limit, y = 0, z = pushZ / weight * limit },
+		push = { x = pushX / weight * Pace * limit, y = 0, z = pushZ / weight * Pace * limit },
 		spin = if math.abs(spin) < LEAST_SPIN then 0 else math.clamp(spin, -MAX_SPIN, MAX_SPIN),
 		-- A kick off the ground first, then a steady lift.
 		jump = math.clamp(pushY / weight * JUMP_SCALE, 0, MAX_JUMP),
-		fly = math.clamp(pushY / weight, 0, Flight.MAX_RISE),
+		fly = math.clamp(pushY / weight * Pace, 0, Flight.MAX_RISE),
 		-- At least half of what carries the mech has to hover.
 		float = if floaters > 0 and floaters * 2 >= moving then floats / floaters else 0,
 		climb = if Passives.count(build, "Grip", attached) > 0 then 1 else climb,
@@ -249,7 +250,8 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?, known: { 
 			-- Parts that can't jump weigh the others down, and so does too much weight.
 			stats.jump = math.max(stats.jump, math.min(math.sqrt(2 * GRAVITY * leaps / moving * load), MAX_JUMP))
 		end
-		stats.turnRate = math.min(stats.speed / spread, MAX_TURN_RATE)
+		-- Faster feet don't turn a mech any faster.
+		stats.turnRate = math.min(stats.speed / Pace / spread, MAX_TURN_RATE)
 		if Passives.count(build, "Balance", attached) > 0 then
 			stats.turnRate *= Passives.BALANCE_TURN
 		end

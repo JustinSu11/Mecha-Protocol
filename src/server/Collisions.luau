@@ -6,6 +6,7 @@ local Achievements = require(ReplicatedStorage.Shared.Achievements)
 local Damage = require(ReplicatedStorage.Shared.Damage)
 local FirstFight = require(ReplicatedStorage.Shared.FirstFight)
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
+local Pace = require(ReplicatedStorage.Shared.Pace)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local Passives = require(ReplicatedStorage.Shared.Passives)
 local Blades = require(script.Parent.Blades)
@@ -21,6 +22,9 @@ type Motion = { position: Vector3, velocity: Vector3, spin: Vector3 }
 local REPEAT_AFTER = 0.5
 -- No part counts as moving faster than this, whatever a player's device reports.
 local TOP_SPEED = 300
+-- Driving counts for less than it is, because mechs drive `Pace` times faster than the damage of a hit was tuned for.
+-- They fall and spin as fast as they always did.
+local DRIVING = Vector3.new(1 / Pace, 1, 1 / Pace)
 
 -- How each mech moved before the latest physics step. A hit has already slowed it down by the time Touched runs.
 local before: { [Model]: Motion } = {}
@@ -53,10 +57,10 @@ local function motionOf(mech: Model): Motion
 	return { position = motion.position, velocity = velocity, spin = spin }
 end
 
--- How fast a mech was moving along `direction` at the point where it was hit. Far out on a spinning mech that is
--- faster than near its middle.
+-- How fast a mech was moving along `direction` at the point where it was hit, as the damage counts it. Far out on a
+-- spinning mech that is faster than near its middle.
 local function approach(motion: Motion, at: Vector3, direction: Vector3): number
-	local velocity = motion.velocity + motion.spin:Cross(at - motion.position)
+	local velocity = motion.velocity * DRIVING + motion.spin:Cross(at - motion.position)
 	return math.clamp(velocity:Dot(direction), -TOP_SPEED, TOP_SPEED)
 end
 
