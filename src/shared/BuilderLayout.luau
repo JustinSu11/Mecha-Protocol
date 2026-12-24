@@ -62,6 +62,9 @@ BuilderLayout.BUTTON_GAP, BuilderLayout.BAR = 4, 8
 BuilderLayout.BLOCKS = 4
 
 local GAP = 8
+-- How tall the panel with the mech's numbers is, on a computer and on a phone: its strip, three numbers and a line that
+-- says whether it can fight, with as much room below them as at the sides.
+local NUMBERS, PHONE_NUMBERS = 116, 97
 -- The most the Power and the clock take on the bar, and the least the clock needs.
 local POWER, CLOCK, LEAST_CLOCK = 230, 190, 90
 
@@ -140,7 +143,7 @@ local function computer(
 		columns = 2,
 		card = { w = 0, h = 0 },
 		gap = 0,
-		mech = { x = width - edge - numbers, y = top, w = numbers, h = 152 },
+		mech = { x = width - edge - numbers, y = top, w = numbers, h = NUMBERS },
 		hint = { x = free.x, y = tag.y - 28, w = free.w, h = 24 },
 		tag = tag,
 		hotbar = hotbar,
@@ -180,9 +183,9 @@ local function computer(
 		end
 		-- A low window gets shorter cards, so two lines still show.
 		fillCards(layout, list, 140, math.min(134, (list.h - 10) // 2), 10)
-		layout.detail = { x = to, y = top, w = numbers, h = height - edge - 152 - GAP - top }
+		layout.detail = { x = to, y = top, w = numbers, h = height - edge - NUMBERS - GAP - top }
 		-- The numbers go below the picked part.
-		layout.mech = { x = to, y = height - edge - 152, w = numbers, h = 152 }
+		layout.mech = { x = to, y = height - edge - NUMBERS, w = numbers, h = NUMBERS }
 		layout.tag = nil
 		layout.hint = { x = from, y = hotbar.y - 28, w = across, h = 24 }
 	end
@@ -266,7 +269,7 @@ local function sideways(
 		return layout
 	end
 	layout.more = { x = edge, y = top, w = moreWidth, h = math.min(deep, 5 * 44 + 16) }
-	layout.mech = { x = width - edge - numbers, y = top, w = numbers, h = 112 }
+	layout.mech = { x = width - edge - numbers, y = top, w = numbers, h = PHONE_NUMBERS }
 	if drawer == "Stats" then
 		layout.mech = nil
 		layout.stats = { x = width - edge - 250, y = top, w = 250, h = deep }

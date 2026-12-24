@@ -265,12 +265,24 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 	-- Where the camera is while it looks through the crosshair, measured from the middle of the grid. Missing while it circles the mech.
 	local eye: Vector3? = nil
 
+	-- How high the floor is. It lies under the mech, and lower while the player holds a part that goes under it.
+	local function ground(): number
+		return math.min(low.Y, base - under)
+	end
+
+	-- Circling the mech, the camera also goes under it, to build from below. From there the floor would hide everything.
+	local function clearFloor()
+		local top = onStage(Vector3.new(0, ground(), 0)).Y
+		floor.Transparency = if camera.CFrame.Position.Y < top then 1 else 0
+	end
+
 	local function aim()
 		local at = eye
 		if at then
 			-- Robocraft's garage: the camera is the builder's own eyes, and it turns where the mouse goes.
 			camera.CFrame = CFrame.new(onStage(at)) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
 			camera.Focus = camera.CFrame
+			clearFloor()
 			return
 		end
 		local frame = seen()
@@ -283,6 +295,7 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 			* CFrame.Angles(0, yaw, 0)
 			* CFrame.Angles(pitch, 0, 0)
 			* CFrame.new(Vector3.new(-frame.right * studs, frame.down * studs, distance) * SCALE)
+		clearFloor()
 	end
 
 	-- From how far the whole mech fits between the panels, whichever way it is turned.
@@ -297,14 +310,10 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 		return math.clamp(wanted, NEAREST, math.max(FURTHEST, fitting(seen())))
 	end
 
-	-- How high the floor is. It lies under the mech, and lower while the player holds a part that goes under it.
-	local function ground(): number
-		return math.min(low.Y, base - under)
-	end
-
 	local function placeGuides()
 		local bottom = ground()
 		floor.CFrame = CFrame.new(onStage(Vector3.new(0, bottom - 0.5, 0)))
+		clearFloor()
 		local tall, long = high.Y - bottom + 40, math.max(high.Z, -low.Z) * 2 + 60
 		wall.Size = Vector3.new(0.4, tall, long) * SCALE
 		wall.CFrame = CFrame.new(onStage(Vector3.new(mirrorX, bottom + tall / 2, 0)))

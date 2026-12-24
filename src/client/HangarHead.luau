@@ -16,6 +16,8 @@ local pick = Ui.pick
 type Fit = { height: number, text: number, room: number, slant: number }
 local BIG: Fit = { height = 48, text = 24, room = 14, slant = 14 }
 local SMALL: Fit = { height = 28, text = 15, room = 8, slant = 8 }
+-- The smallest its letters get where the line is too long for the room between Roblox's buttons and the level.
+local LEAST_TEXT = 11
 -- The level at the right: how far from the edges, how wide its bar is and how thick, the letters of the level and of the
 -- XP, the gap to the bar, and the gap to the Scrap with its height.
 local TOP, SIDE, LEVEL_WIDTH, BAR = pick(12, 6), pick(16, 8), pick(170, 100), 4
@@ -81,20 +83,24 @@ function HangarHead.tag(gui: ScreenGui): Tag
 				return
 			end
 			local fit = if isSmall then SMALL else BIG
-			label.TextSize = Ui.text(fit.text, fit.text)
+			local full = Ui.text(fit.text, fit.text)
 			label.Text = string.upper(text)
 			-- As wide as the text would be with every digit a 0, so the plate doesn't twitch with every second.
 			local steady = string.gsub(label.Text, "%d", "0")
 			local key = `{steady} {fit.text}`
 			if measured ~= key then
 				measured = key
-				wide = Ui.textWidth(steady, label.FontFace, label.TextSize) or TextPx.capitals(steady, fit.text)
+				wide = Ui.textWidth(steady, label.FontFace, full) or TextPx.capitals(steady, fit.text)
 			end
-			frame.Size = UDim2.fromOffset(math.ceil(wide) + 2 * fit.room, fit.height)
-			local whole = frame.Size.X.Offset + 2 * fit.slant
+			local screen = TvScale.size(gui).X
 			local before, after = TopStrip.taken(gui)
+			after = math.max(after, beside)
+			local ends = 2 * (fit.room + fit.slant)
+			local share = math.clamp((screen - before - after - ends) / wide, LEAST_TEXT / fit.text, 1)
+			label.TextSize = math.floor(full * share)
+			frame.Size = UDim2.fromOffset(math.ceil(wide * share) + 2 * fit.room, fit.height)
 			frame.Position = UDim2.fromOffset(
-				EdgeColumn.clock(TvScale.size(gui).X, whole, before, math.max(after, beside)),
+				EdgeColumn.clock(screen, frame.Size.X.Offset + 2 * fit.slant, before, after),
 				-TopStrip.height()
 			)
 			left.Size, right.Size = UDim2.new(0, fit.slant, 1, 0), UDim2.new(0, fit.slant, 1, 0)

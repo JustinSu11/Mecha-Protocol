@@ -10,8 +10,6 @@ local UserInputService = game:GetService("UserInputService")
 local EdgeColumn = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EdgeColumn"))
 local PadPick = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PadPick"))
 local PageFit = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PageFit"))
-local TextPx = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("TextPx"))
-local UiText = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiText"))
 local HoverFlip = require(script.Parent:WaitForChild("HoverFlip"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
@@ -36,6 +34,9 @@ export type Menu = {
 	-- phone, the shop's view is on top instead, and the list below it.
 	-- `foot` leaves that much room below the list.
 	side: Frame,
+	-- The buttons of the shop's pages, such as BUY, one below the other. They stay in sight below the list, which scrolls
+	-- where a page has less room than it needs.
+	actions: Frame,
 	split: (on: boolean, onRight: boolean?, foot: number?) -> (),
 	isShown: () -> boolean,
 	-- Whether the player could open it now. Its button may still be folded away.
@@ -81,15 +82,15 @@ for at, tab in TABS do
 	KEY_NAMES[tab] = tostring(at)
 end
 local pick = ShopUi.pick
--- In the shop's heading: the room at both ends, for its name, for the close button and the Scrap's own icon and edges,
--- how tall the Scrap's panel is, and the gap between all of them.
-local HEAD_SIDE, SHOP_NAME, CLOSE_WIDTH, SCRAP_ROOM = pick(16, 8), pick(56, 40), 44, pick(48, 32)
-local SCRAP_HEIGHT, HEAD_GAP, SCRAP_TEXT = pick(30, 24), 8, pick(17, 14)
+-- In the shop's heading: the room at both ends, for its name and for the close button, how tall the Scrap's panel is,
+-- and the gap between all of them.
+local HEAD_SIDE, SHOP_NAME, CLOSE_WIDTH = pick(16, 8), pick(56, 40), 44
+local SCRAP_HEIGHT, HEAD_GAP = pick(30, 24), 8
 -- How see-through the dark layer between the hangar and the shop's cards is. The cards stand right in the hangar.
 local SHOP_FADE = 1
--- The room inside the shop's list and around the panel of a page.
+-- The room inside the shop's list, above the buttons of a page and around its panel.
 local LIST_SIDE, LIST_TOP, LIST_BOTTOM = pick(16, 8), pick(10, 6), pick(14, 6)
-local PAGE_GAP = 10
+local ACTIONS_TOP, PAGE_GAP = 4, 10
 
 -- The windows are see-through, so the name over the player's own head would stand right behind their text. The clan
 -- window needs it: it shows a new clan tag over that head.
@@ -399,6 +400,7 @@ local function makeFold(): Fold
 	hint.BackgroundColor3 = ShopUi.colors.steel
 	hint.BackgroundTransparency = ShopUi.PANEL_FADE
 	hint.Visible = false
+	hint:AddTag(ShopUi.CONTROL)
 	ShopUi.pad(hint, HINT_GAP, 0)
 	local hintRow = ShopUi.list(hint, HINT_GAP, true)
 	hintRow.VerticalAlignment = Enum.VerticalAlignment.Center
@@ -545,6 +547,19 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?, shop: boo
 	side.Parent = window.body
 	-- Taps between its buttons must not fire the mech's weapons.
 	panel.Active = true
+	local actions = Instance.new("Frame")
+	actions.Name = "Actions"
+	actions.Active = true
+	actions.BackgroundColor3 = ShopUi.colors.steel
+	actions.BackgroundTransparency = ShopUi.PANEL_FADE
+	actions.BorderSizePixel = 0
+	actions.Visible = false
+	actions.Parent = window.body
+	local buttons = ShopUi.list(actions, PAGE_GAP)
+	local ends = Instance.new("UIPadding")
+	ends.PaddingLeft, ends.PaddingRight = UDim.new(0, LIST_SIDE), UDim.new(0, LIST_SIDE)
+	ends.PaddingTop = UDim.new(0, ACTIONS_TOP)
+	ends.Parent = actions
 	-- Where the list starts: a screen may put its own tabs above it before the first split.
 	local firstTop: number? = nil
 	local isSplit, isOnRight, footRoom = false, false, 0
@@ -556,7 +571,7 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?, shop: boo
 		local sideSize = UDim2.new(sideShare, 0, 1, -top)
 		local listAt = UDim2.new(if on and not onRight then sideShare else 0, 0, 0, top)
 		local listSize = UDim2.new(if on then 1 - sideShare else 1, 0, 1, -top - foot)
-		local tall = math.huge
+		local tall, below = math.huge, 0
 		if shop and on then
 			if rows then
 				tall = rows.AbsoluteContentSize.Y / TvScale.now() + LIST_TOP + LIST_BOTTOM
@@ -572,7 +587,13 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?, shop: boo
 				listAt += UDim2.fromOffset(0, PAGE_GAP)
 				listSize -= UDim2.fromOffset(PAGE_GAP, 2 * PAGE_GAP)
 			end
+			local shown = buttons.AbsoluteContentSize.Y / TvScale.now()
+			below = if shown > 0 then ACTIONS_TOP + shown + LIST_BOTTOM else 0
+			tall = PageFit.list(room.Y + listSize.Y.Offset, tall, below)
+			actions.Position = listAt + UDim2.fromOffset(0, tall)
+			actions.Size = UDim2.new(listSize.X, UDim.new(0, below))
 		end
+		actions.Visible = shop == true and on
 		side.Visible, side.Position, side.Size = on, sideAt, sideSize
 		panel.Position, panel.Size = listAt, listSize
 		if shop then
@@ -592,6 +613,7 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?, shop: boo
 	if rows then
 		rows:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(refit)
 	end
+	buttons:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(refit)
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	local function hide()
@@ -610,6 +632,7 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?, shop: boo
 		panel = panel,
 		close = window.close,
 		side = side,
+		actions = actions,
 		split = function(on: boolean, onRight: boolean?, foot: number?)
 			isSplit, isOnRight, footRoom = on, onRight == true, foot or 0
 			layOut(isSplit, isOnRight, footRoom)
@@ -736,7 +759,7 @@ function HangarMenu.addTab(menu: Menu, name: string, open: (item: string?) -> ()
 		end
 		place = leave.Position
 		scrap.Position = UDim2.new(1, -right - CLOSE_WIDTH - HEAD_GAP, 0.5, -1)
-		local most = TextPx.number(UiText.number(held()), SCRAP_TEXT) + SCRAP_ROOM
+		local most = ShopUi.scrapWidth(held())
 		local beside = size.X - left - right - CLOSE_WIDTH - most - 3 * HEAD_GAP
 		local isBelow = size.X < size.Y and beside < ShopUi.leastTabs(TABS)
 		local isNamed = isBelow or beside - SHOP_NAME - HEAD_GAP >= ShopUi.wholeTabs(TABS)

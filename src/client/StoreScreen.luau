@@ -99,11 +99,11 @@ function StoreScreen.start()
 			mech = LookPage.load()
 		end)
 	end
-	local buyButton = Ui.button(panel, "", 20)
+	local buyButton = Ui.button(menu.actions, "", 1)
 	buyButton.Size = UDim2.new(1, 0, 0, 60)
 	buyButton.TextSize = Ui.text(24)
 	Ui.tint(buyButton, "Hot")
-	local sellButton = Ui.button(panel, "", 21)
+	local sellButton = Ui.button(menu.actions, "", 2)
 	-- The front page.
 	local filters = Instance.new("ScrollingFrame")
 	filters.Selectable = false
