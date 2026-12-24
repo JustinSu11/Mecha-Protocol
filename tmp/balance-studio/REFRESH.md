@@ -1,7 +1,7 @@
 # Studio job: refresh the test copy on the desktop
 
 Only one thing changed since the copy that is there: a blade's charge deals no more than any other part's, so cutting does the work.
-Rules as in JOB.md: local copies only, C with at least 20 GB free, at most four other Studio windows, nothing published, uploaded or saved to
+Rules as in JOB.md: local copies only, C with at least 20 GB free, at most ONE other Studio window (else wait), nothing published, uploaded or saved to
 the shared place, the game not changed.
 
 1. `git fetch origin tmp/balance-studio`, archive it into a new temporary folder, build it, and make the place with
