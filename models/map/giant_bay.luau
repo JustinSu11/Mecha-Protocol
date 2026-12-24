@@ -216,6 +216,8 @@ return function(yard, slot, options)
 		block("ShaftWall", side, "Airlock", x0, -SHAFT - 20, ARENA, x1, 0, DOOR, DARK)
 	end
 	local low = -SHAFT - 20
+	-- Over the opening towards the arena.
+	block("Wall", "Front", "Arena", -WIDE / 2, HIGH, ARENA, WIDE / 2, ROOF, ARENA + THICK, CONCRETE)
 	block("Roof", "Top", "Airlock", -WIDE / 2, HIGH + 44, ARENA, WIDE / 2, HIGH + 56, DOOR - THICK, DARK)
 	-- Closes what lies between the airlocks from above. The fence and the power works stand on it (giant_outside.luau).
 	plate("Cap", "Top", "Arena", ARENA, DOOR - THICK, ROOF, ROOF + 12, DARK)
