@@ -34,13 +34,13 @@ local PAD_SIZE, SITE_SIZE = 360, 8
 -- What each part of the ground is made of, in the order of export.py. The light of the bright skies makes every color
 -- a good deal lighter, so these are darker than the ground in the pictures Justin saw.
 local KINDS = {
-	{ material = Enum.Material.Sand, color = Color3.fromRGB(130, 88, 58) },
-	{ material = Enum.Material.Ground, color = Color3.fromRGB(106, 71, 50) },
-	{ material = Enum.Material.Mud, color = Color3.fromRGB(84, 68, 56) },
-	{ material = Enum.Material.Salt, color = Color3.fromRGB(66, 53, 44) },
-	{ material = Enum.Material.Rock, color = Color3.fromRGB(121, 91, 67) },
-	{ material = Enum.Material.Slate, color = Color3.fromRGB(100, 74, 54) },
-	{ material = Enum.Material.Basalt, color = Color3.fromRGB(138, 106, 80) },
+	{ material = Enum.Material.Sand, color = Color3.fromRGB(120, 85, 55) },
+	{ material = Enum.Material.Ground, color = Color3.fromRGB(106, 75, 47) },
+	{ material = Enum.Material.Mud, color = Color3.fromRGB(79, 64, 50) },
+	{ material = Enum.Material.Salt, color = Color3.fromRGB(70, 56, 42) },
+	{ material = Enum.Material.Rock, color = Color3.fromRGB(118, 92, 70) },
+	{ material = Enum.Material.Slate, color = Color3.fromRGB(102, 79, 58) },
+	{ material = Enum.Material.Basalt, color = Color3.fromRGB(134, 107, 83) },
 }
 local ROCK, DARK, LIGHT = 5, 6, 7
 -- The yard's own textures (models/map/arena_materials.luau) and how many studs one covers. The walls here are up to six
@@ -51,8 +51,8 @@ local DIRT = { 138594951876413, 116356885889742, 77770858762318 }
 local LAYERS = { { 52, ROCK }, { 18, DARK }, { 40, ROCK }, { 16, LIGHT }, { 26, ROCK }, { 10, DARK } }
 -- Under this many cells of sand comes rock, or a cliff shows a stripe of sand all the way down.
 local SKIN = 3
--- Where the ground is measured on samples, far above everything.
-local SAMPLES = 2400
+-- Roblox draws the ground this many studs over the cells that are filled (measured in Studio on 2026-12-24).
+local OVER = 2
 
 local heights, kinds
 
@@ -120,52 +120,6 @@ end
 local function isInside(x, z)
 	local across, along = (x + 0.5) * CELL - RADIUS, (z + 0.5) * CELL - RADIUS
 	return across * across + along * along < RADIUS * RADIUS
-end
-
--- How full the top cell has to be for ground at a certain height. Roblox draws the surface above the cells, and not in
--- a straight line, which would leave a ripple on every slope. So this writes samples into the sky and measures them.
-function Ground.calibrate(yard)
-	local terrain = workspace.Terrain
-	local COUNT, WIDE = 64, 4
-	local from = yard:GetPivot().Position + Vector3.new(-COUNT * WIDE * CELL / 2, SAMPLES, 0)
-	local size = Vector3.new((COUNT + 1) * WIDE * CELL, 4 * CELL, WIDE * CELL)
-	local place = Region3.new(from, from + size)
-	local materials, fill = {}, {}
-	for a = 1, (COUNT + 1) * WIDE do
-		local share = (a - 1) // WIDE / COUNT
-		materials[a], fill[a] = {}, {}
-		for y, amount in { 1, 1, share, 0 } do
-			materials[a][y] = table.create(WIDE, if amount > 0 then Enum.Material.Rock else Enum.Material.Air)
-			fill[a][y] = table.create(WIDE, amount)
-		end
-	end
-	terrain:WriteVoxels(place, CELL, materials, fill)
-	task.wait(1)
-	local rays = RaycastParams.new()
-	rays.FilterType = Enum.RaycastFilterType.Include
-	rays.FilterDescendantsInstances = { terrain }
-	local tops, line = {}, {}
-	for i = 0, COUNT do
-		local at = from + Vector3.new((i + 0.5) * WIDE * CELL, 60, WIDE * CELL / 2)
-		local hit = workspace:Raycast(at, Vector3.yAxis * -100, rays)
-		assert(hit, "The samples didn't show up")
-		tops[i] = hit.Position.Y - from.Y - CELL * 2
-		table.insert(line, string.format("%.2f", tops[i]))
-	end
-	terrain:FillRegion(place, CELL, Enum.Material.Air)
-	print("height over the cell, from empty to full:", table.concat(line, " "))
-	-- Turn it around: how full for each 256th of the way from one cell to the next.
-	local curve = { base = tops[0] }
-	local i = 1
-	for step = 0, 256 do
-		local want = tops[0] + (tops[COUNT] - tops[0]) * step / 256
-		while i < COUNT and tops[i] < want do
-			i += 1
-		end
-		local low, high = tops[i - 1], math.max(tops[i], tops[i - 1] + 1e-4)
-		curve[step] = math.clamp((i - 1 + math.clamp((want - low) / (high - low), 0, 1)) / COUNT, 0, 1)
-	end
-	return curve
 end
 
 -- The rock at a height, for a column whose layers are lifted by `wave`.
@@ -241,6 +195,7 @@ function Ground.keep(yard)
 		folder:SetAttribute(`Color{index}`, terrain:GetMaterialColor(kind.material))
 	end
 	for name in STUDS do
+		folder:SetAttribute(`Override{name}`, MaterialService:GetBaseMaterialOverride(Enum.Material[name]))
 		local variant = MaterialService:FindFirstChild(`YardTerrain{name}`)
 		if variant then
 			folder:SetAttribute(`Studs{name}`, variant.StudsPerTile)
@@ -259,11 +214,9 @@ function Ground.keep(yard)
 		copy.Parent = folder
 		return true
 	end)
-	for _, name in { "ModuleSlots" } do
-		local old = yard.Arena:FindFirstChild(name)
-		if old then
-			old:Clone().Parent = folder
-		end
+	local slots = yard.Arena:FindFirstChild("ModuleSlots")
+	if slots then
+		slots:Clone().Parent = folder
 	end
 	local pads = Instance.new("Folder")
 	pads.Name = "Pads"
@@ -276,7 +229,7 @@ function Ground.keep(yard)
 	folder.Parent = ServerStorage
 end
 
-function Ground.write(yard, most, given)
+function Ground.write(yard, most)
 	assert(ServerStorage:FindFirstChild(OLD), "Run keep first")
 	readMap()
 	local terrain = workspace.Terrain
@@ -285,7 +238,6 @@ function Ground.write(yard, most, given)
 		terrain:SetMaterialColor(kind.material, kind.color)
 	end
 	textures(STUDS)
-	local curve = given or Ground.calibrate(yard)
 	squares(function(x, z)
 		local low, high, inside = math.huge, -math.huge, 0
 		local tops, looks = {}, {}
@@ -332,12 +284,12 @@ function Ground.write(yard, most, given)
 		end
 		for spot, height in tops do
 			local a, b = spot // SQUARE + 1, spot % SQUARE + 1
-			local cells = (height - bottom - curve.base) / CELL
+			local cells = (height - bottom - OVER) / CELL
 			local full, look = math.floor(cells), looks[spot]
-			local last = curve[math.round((cells - full) * 256)]
+			local last = cells - full
 			local skin = if look == ROCK then math.huge else full + 1 - SKIN
 			local across, along = (x + a) * CELL, (z + b) * CELL
-			local wave = math.noise(across / 300, along / 300, 0.5) * 60 + math.noise(across / 70, along / 70, 7.5) * 14
+			local wave = math.noise(across / 420, along / 420, 0.5) * 60
 			for y = 1, layers do
 				local share = if y <= full then 1 elseif y == full + 1 then last else 0
 				fill[a][y][b] = share
@@ -396,9 +348,11 @@ local function clearMarks(yard)
 			pad:Destroy()
 		end
 	end
-	local slots = arena:FindFirstChild("ModuleSlots")
-	if slots then
-		slots:Destroy()
+	for _, name in { "ModuleSlots", "LiftPads" } do
+		local folder = arena:FindFirstChild(name)
+		if folder then
+			folder:Destroy()
+		end
 	end
 end
 
@@ -433,6 +387,12 @@ function Ground.restore(yard)
 		local before = folder:GetAttribute(`Studs{name}`)
 		if before then
 			textures({ [name] = before })
+		else
+			MaterialService:SetBaseMaterialOverride(Enum.Material[name], folder:GetAttribute(`Override{name}`))
+			local variant = MaterialService:FindFirstChild(`YardTerrain{name}`)
+			if variant then
+				variant:Destroy()
+			end
 		end
 	end
 	for _, item in lifts(yard) do
@@ -448,10 +408,6 @@ function Ground.restore(yard)
 		end
 	end
 	clearMarks(yard)
-	local new = yard.Arena:FindFirstChild("LiftPads")
-	if new then
-		new:Destroy()
-	end
 	local slots = folder:FindFirstChild("ModuleSlots")
 	if slots then
 		slots:Clone().Parent = yard.Arena

@@ -13,6 +13,8 @@ local VIEWS = {
 	air = { from = Vector3.new(-1500, 2500, 3900), at = Vector3.new(150, 0, -100), wide = 50 },
 	over = { from = Vector3.new(-1150, 470, 330), at = Vector3.new(400, 90, -230), wide = 66 },
 	low = { from = Vector3.new(-640, 102, 640), at = Vector3.new(0, 130, 0), wide = 70 },
+	giant = { from = Vector3.new(-900, 900, 900), at = Vector3.new(0, 120, 0), wide = 60 },
+	gully = { from = Vector3.new(-420, 60, 40), at = Vector3.new(0, 70, 30), wide = 72 },
 	road = { from = Vector3.new(-690, 118, -930), at = Vector3.new(-690, 270, -1700), wide = 70 },
 	flats = { from = Vector3.new(-330, 109, 2420), at = Vector3.new(-930, 150, 1900), wide = 70 },
 	ring = { from = Vector3.new(2660, 91, 1100), at = Vector3.new(2560, 150, -300), wide = 66 },
@@ -32,7 +34,7 @@ function Look.clear(yard)
 	print("moved aside", #aside:GetChildren(), "groups")
 end
 
--- The Clear sky of src/shared/Skies.luau on the branch feat/bright-skies.
+-- The Clear sky of src/shared/Skies.luau on the branch feat/bright-skies (83cb068).
 function Look.light()
 	Lighting.ClockTime = 13.6
 	Lighting.Brightness = 3.6
@@ -40,7 +42,7 @@ function Look.light()
 	Lighting.OutdoorAmbient = Color3.fromRGB(222, 216, 210)
 	Lighting.ExposureCompensation = 0.5
 	Lighting.EnvironmentDiffuseScale = 0.6
-	Lighting.EnvironmentSpecularScale = 0.8
+	Lighting.EnvironmentSpecularScale = 0.4
 	for _, effect in Lighting:GetChildren() do
 		if effect:IsA("PostEffect") then
 			effect.Enabled = false
@@ -49,19 +51,71 @@ function Look.light()
 		end
 	end
 	local air = Instance.new("Atmosphere")
-	air.Density, air.Haze, air.Glare = 0.2, 0.5, 0
-	air.Color, air.Decay = Color3.fromRGB(198, 212, 246), Color3.fromRGB(134, 160, 232)
+	air.Density, air.Haze, air.Glare = 0.16, 0.5, 0
+	air.Color, air.Decay = Color3.fromRGB(242, 228, 210), Color3.fromRGB(200, 184, 170)
 	air.Parent = Lighting
 	local grade = Instance.new("ColorCorrectionEffect")
-	grade.Contrast, grade.Saturation, grade.TintColor = 0.05, 0.18, Color3.fromRGB(255, 250, 248)
+	grade.Contrast, grade.Saturation, grade.TintColor = -0.05, 0.16, Color3.fromRGB(255, 250, 248)
 	grade.Parent = Lighting
+end
+
+-- Hides or shows today's lifts, which the game takes off the map when it starts. Pictures should not show them.
+function Look.hideLifts(yard, isHidden)
+	local spawns = yard:FindFirstChild("SpawnPoints") or ServerStorage:FindFirstChild("SpawnPoints")
+	spawns.Parent = if isHidden then ServerStorage else yard
+end
+
+-- Stands one roll of the wrecks on the ten sites, the way ArenaRotation does it: the module and its quarter turns.
+local ROLL = {
+	{ "CoolingTower", 3 },
+	{ "ContainerYard", 0 },
+	{ "CrushedCars", 0 },
+	{ "BucketWheel", 0 },
+	{ "Smelter", 0 },
+	{ "TowerBlock", 3 },
+	{ "TankFarm", 3 },
+	{ "ShipHull", 2 },
+	{ "CraneYard", 0 },
+	{ "RadarDish", 0 },
+}
+function Look.roll(yard)
+	local Map = require(script.Parent.Map)
+	local old = yard.Arena:FindFirstChild("Layout")
+	if old then
+		old:Destroy()
+	end
+	local layout = Instance.new("Folder")
+	layout.Name = "Layout"
+	layout:SetAttribute("Sky", "Clear")
+	for index, choice in ROLL do
+		local module = ServerStorage.ScrapyardKit.Modules[choice[1]]:Clone()
+		module.Name = string.format("Slot%02d", index)
+		module:SetAttribute("Slot", index)
+		module:SetAttribute("ModuleId", choice[1])
+		module:SetAttribute("QuarterTurns", choice[2])
+		module:PivotTo(yard:GetPivot() * CFrame.new(Map.sites[index]) * CFrame.Angles(0, choice[2] * math.pi / 2, 0))
+		module.Parent = layout
+	end
+	layout.Parent = yard.Arena
+end
+
+-- How much stands in the arena.
+function Look.count(yard)
+	local meshes, solids = 0, 0
+	for _, part in yard.Arena:GetDescendants() do
+		if part:IsA("MeshPart") then
+			meshes += 1
+		elseif part:IsA("BasePart") and part.CanCollide then
+			solids += 1
+		end
+	end
+	print(`in the arena: {meshes} meshes, {solids} solid shapes`)
 end
 
 -- How many of the 32 pads the game's own code takes for a lift of today's size and one of 360 studs.
 function Look.lifts(yard)
 	local LiftSites = require(ServerScriptService.Server.LiftSites)
-	-- The game takes these off the map when it starts, too.
-	yard.SpawnPoints.Parent = ServerStorage
+	Look.hideLifts(yard, true)
 	for _, half in { Vector3.new(90, 96, 90), Vector3.new(180, 176, 180) } do
 		local sites = LiftSites.find(yard, half)
 		local pads = 0
@@ -76,7 +130,7 @@ function Look.lifts(yard)
 		end
 		print(`lift {half.X * 2} studs wide: {#sites} places, {pads} of them on the 32 pads`)
 	end
-	ServerStorage.SpawnPoints.Parent = yard
+	Look.hideLifts(yard, false)
 end
 
 -- Compares the ground at the pads and the wreck sites with the plan, and looks for parts that lie over the pit.
@@ -110,8 +164,15 @@ function Look.measure(yard)
 	end
 end
 
+-- A view by its name, or site 1 to 10 from the way in that the plan gives it.
 function Look.at(name)
 	local view = VIEWS[name]
+	if typeof(name) == "number" then
+		local Map = require(script.Parent.Map)
+		local site = Map.sites[name]
+		local out = Map.views[name]
+		view = { from = site + out, at = site + Vector3.new(0, 95, 0), wide = 66 }
+	end
 	local camera = workspace.CurrentCamera
 	local size = camera.ViewportSize
 	camera.CameraType = Enum.CameraType.Scriptable
