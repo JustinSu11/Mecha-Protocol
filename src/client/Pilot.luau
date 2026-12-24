@@ -204,8 +204,8 @@ local function pilot(mech: Model)
 	-- that floats on rotors or wings can't sink until it flies.
 	local function arrangeSink()
 		local skate = mech:GetAttribute("SkateSpeed")
-		local skates = typeof(skate) == "number" and skate > 0
-		local kneels = mech:GetAttribute("CanCrouch") == true and not skates
+		local canSkate = typeof(skate) == "number" and skate > 0
+		local kneels = mech:GetAttribute("CanCrouch") == true and not canSkate
 		local flies = MechDrive.isFlying(mech)
 		TouchButtons.show("Skate", not flies)
 		TouchButtons.show("Sink", flies or kneels)

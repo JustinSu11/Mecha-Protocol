@@ -1228,15 +1228,15 @@ local function rearm(bare: BuildRules.Build, arms: BuildRules.Build): BuildRules
 	local each, taken = MechLayout.cells(build)
 	local low, high = MechLayout.bounds(build, spots)
 	-- The bottom of the mech's lowest leg, wheel or track, and whether an arm below it would leave the mech in the air.
-	local feet, floats = math.huge, false
+	local feet, canFloat = math.huge, false
 	for index, placed in build do
 		local part = partOf(placed.id)
 		if part.kind == "Movement" and not part.lifts then
 			feet = math.min(feet, reach(part, spots[index]).y)
 		end
-		floats = floats or part.lifts == true
+		canFloat = canFloat or part.lifts == true
 	end
-	local ground = if MechLayout.grounded(build, spots) and not floats then low.y else -math.huge
+	local ground = if MechLayout.grounded(build, spots) and not canFloat then low.y else -math.huge
 
 	local count = BuildRules.partCount(build)
 
