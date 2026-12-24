@@ -43,7 +43,7 @@ local GIVES: { [string]: { [LookStage.Moment]: string } } = {
 }
 -- A page lower than this is on a phone on its side, in pixels.
 local SHORT = 400
-local BUTTONS_TALL, BUTTONS_WIDE, BUTTONS_GAP = 40, 124, 6
+local BUTTONS_TALL, BUTTONS_WIDE, BUTTONS_GAP = Ui.tall(40), 124, 6
 local LOADING, FAILED = "Loading your mech...", "Your mech didn't load."
 
 -- A small diamond in front of a line, orange for the moment on the stage.

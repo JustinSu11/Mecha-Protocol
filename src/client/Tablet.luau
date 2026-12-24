@@ -57,7 +57,7 @@ local REPORT = "REPORT THE NAME OR SHAPE"
 -- What follows "TAP" on the report button while it waits for the second press.
 local REPORT_AGAIN = "AGAIN TO REPORT IT"
 -- How tall the row of tabs is, and the gap under it, in pixels.
-local TABS_HEIGHT, GAP = 36, 8
+local TABS_HEIGHT, GAP = Ui.tall(36), 8
 -- An open list is read again after this many seconds, unless the player is looking at a row.
 local REFRESH_AFTER = 300
 -- Below this width, in pixels, the open button joins the menu at the left.
@@ -222,7 +222,7 @@ function Tablet.start()
 
 	local filterButton = Ui.button(window.body, "")
 	filterButton.Position = UDim2.fromOffset(0, top)
-	filterButton.Size = UDim2.new(0.55, -GAP, 0, 36)
+	filterButton.Size = UDim2.new(0.55, -GAP, 0, TABS_HEIGHT)
 	filterButton.TextSize = 15
 
 	local side = Ui.scroll(window.body, 6, 1)
@@ -307,7 +307,7 @@ function Tablet.start()
 	local function showFilter(visible: boolean)
 		filterButton.Visible = visible
 		filterButton.Text = string.upper(`Moves on: {if movement then MOVEMENT_NAMES[movement] else "anything"}`)
-		local listTop = if visible then top + 36 + GAP else top
+		local listTop = if visible then top + TABS_HEIGHT + GAP else top
 		rows.Position = UDim2.fromOffset(0, listTop)
 		rows.Size = UDim2.new(0.55, -GAP, 1, -listTop)
 	end

@@ -139,7 +139,7 @@ function KindColumn.create(parent: Instance, onPick: (kind: Parts.Kind?) -> ()):
 			local fit = if isSmall then SMALL else BIG
 			list.Padding = UDim.new(0, fit.gap)
 			for _, tab in tabs do
-				tab.button.Size = UDim2.new(1, 0, 0, fit.height)
+				tab.button.Size = UDim2.new(1, 0, 0, Ui.tall(fit.height))
 				tab.button.TextSize = fit.text
 				-- The padding moves everything inside the button, so the icon and the bar step back out.
 				tab.padding.PaddingLeft = UDim.new(0, fit.left)

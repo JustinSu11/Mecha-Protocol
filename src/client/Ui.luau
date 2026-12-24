@@ -6,9 +6,11 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TextService = game:GetService("TextService")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Grades = require(Shared:WaitForChild("Grades"))
 local GridFit = require(Shared:WaitForChild("GridFit"))
+local TouchSize = require(Shared:WaitForChild("TouchSize"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local Ui = {}
@@ -85,7 +87,12 @@ Ui.TABS_HEIGHT = 38
 -- The tag of buttons and marks that the marker of the first fight stays out of.
 Ui.CONTROL = "Control"
 local TAPE_HEIGHT = 4
-local CHIP_HEIGHT, CHIP_GAP = 34, 6
+-- A button's height. On a touch screen it is never less than a thumb can hit.
+function Ui.tall(pixels: number): number
+	return TouchSize.button(pixels, UserInputService.PreferredInput == Enum.PreferredInput.Touch)
+end
+
+local CHIP_HEIGHT, CHIP_GAP = Ui.tall(34), 6
 -- A shop card: how tall it is, how wide it is at least, the gap between two, and how tall its 3D window is.
 local ITEM_HEIGHT, ITEM_WIDTH, ITEM_GAP, ITEM_VIEW = 184, 140, 8, 100
 local TAG_HEIGHT = 20
