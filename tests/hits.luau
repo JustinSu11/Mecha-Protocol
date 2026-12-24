@@ -151,5 +151,14 @@ for id, name in guns do
 	)
 	assert(#shoot(id, 1) == 0, `{id}: the shield took all of it, but the armor shows a hit`)
 	assert(#shoot(id, nil) == 0, `{id}: a shot into the sky hits something`)
+	-- What was behind the part is not what it hit, so the shield still counts.
+	surface = {
+		Instance = { Name = "Wall", Parent = { Name = "Map" }, CFrame = roblox.CFrame.new(TO) },
+		Position = TO,
+		Normal = Vector3.zAxis,
+		Material = { Name = "Metal" },
+	}
+	assert(#shoot(id, 1) == 0, `{id}: the shield took all of it, but what is behind the mech shows a hit`)
+	assert(#shoot(id, 0) == 1, `{id}: a hit that does damage shows nothing in front of a wall`)
 end
 print("ok: every hit that does damage shows, and a shot into the sky doesn't")

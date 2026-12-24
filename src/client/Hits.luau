@@ -54,26 +54,53 @@ local function hasOwn(id: string): boolean
 	return set ~= nil and set:FindFirstChild("Impact") ~= nil
 end
 
--- What a shot sounds like on the mech that it hit, which is what it shows there. A shell that bursts is already heard,
--- and plain ground stays silent.
-local function hear(
+-- What a shot sounds like on a mech. `mech` is the gun when this device doesn't know which mech it was.
+local function hearOnMech(
+	mech: Instance,
+	at: Vector3,
 	gun: BasePart,
 	stats: Parts.Gun,
-	name: string,
-	mech: Model?,
-	at: Vector3,
 	ripples: boolean,
 	reaches: boolean
 )
-	if not mech or mech == gun.Parent then
-		return
-	end
 	local damage = Recoil.shotDamage(stats)
 	if ripples then
 		GameSounds.play("ShieldHit", at, GameSound.hit(damage))
 	end
-	if reaches and name ~= "Burst" then
+	if reaches then
 		GameSounds.hit(mech, at, damage, gun.Name)
+	end
+end
+
+-- What a shot sounds like on whatever it hit, which is what it shows there. A shell that bursts is already heard, and
+-- the ground stays silent under all but a cannon's shell.
+local function hear(
+	shot: Barrel.Shot,
+	gun: BasePart,
+	stats: Parts.Gun,
+	name: string,
+	struck: Struck,
+	at: Vector3,
+	ripples: boolean,
+	reaches: boolean
+)
+	local hit, mech = struck.hit, struck.mech
+	local block = hit.Instance
+	if block.Parent and block.Parent.Name == "Dome" then
+		GameSounds.play("DomeHit", at)
+		return
+	end
+	if (mech and mech == gun.Parent) or stats.mend then
+		return
+	end
+	-- The server says that it hit a mech, so what is here now was behind the part.
+	if mech or shot.soaked then
+		hearOnMech(mech or gun, at, gun, stats, ripples, reaches and name ~= "Burst")
+		return
+	end
+	local scenery = GameSound.scenery(gun.Name, hit.Material.Name)
+	if scenery then
+		GameSounds.play(scenery, at, GameSound.hit(Recoil.shotDamage(stats)))
 	end
 end
 
@@ -119,8 +146,12 @@ local function draw(shot: Barrel.Shot, struck: Struck?, isSpill: boolean)
 	if not name then
 		-- The server says that it hit a mech, but on this device that part has moved on or broken off already.
 		local onArmor, size = ShotFx.hit(gun.Name, false)
-		if onArmor and shot.soaked and select(2, Bubble.shows(shot.soaked)) then
-			Bursts.show(look.hits[onArmor], Bursts.facing(shot.to, -way.Unit), size)
+		if onArmor and shot.soaked then
+			local ripples, reaches = Bubble.shows(shot.soaked)
+			hearOnMech(gun, shot.to, gun, stats, ripples and not isSpill, reaches)
+			if reaches then
+				Bursts.show(look.hits[onArmor], Bursts.facing(shot.to, -way.Unit), size)
+			end
 		end
 		return
 	end
@@ -136,7 +167,10 @@ local function draw(shot: Barrel.Shot, struck: Struck?, isSpill: boolean)
 	local hit, mech, block = struck.hit, struck.mech, struck.hit.Instance
 	local at = block.CFrame * struck.place
 	local isOnArmor, ripples = true, false
-	if not shot.lands and not isSpill then
+	if shot.soaked and not mech and not isSpill and name ~= "Burst" then
+		-- It hit a mech, so what is here now was behind the part. A blast can hurt a mech next to where it lands.
+		ripples, isOnArmor = Bubble.shows(shot.soaked)
+	elseif not shot.lands and not isSpill then
 		local wave, reaches = Shields.struck(shot, hit)
 		isOnArmor, ripples = reaches, wave ~= nil
 		if wave then
@@ -144,12 +178,10 @@ local function draw(shot: Barrel.Shot, struck: Struck?, isSpill: boolean)
 			Bursts.play("Ripple", Bursts.facing(wave.at, wave.normal), size, { dome = wave.radius })
 		end
 	end
-	if block.Parent and block.Parent.Name == "Dome" then
-		GameSounds.play("DomeHit", at)
-	elseif not isSpill and isInOwnShield(shot, mech) then
-		hear(gun, stats, name, mech, at, Bubble.shows(shot.soaked))
+	if not isSpill and isInOwnShield(shot, mech) then
+		hear(shot, gun, stats, name, struck, at, Bubble.shows(shot.soaked))
 	else
-		hear(gun, stats, name, mech, at, ripples, isOnArmor)
+		hear(shot, gun, stats, name, struck, at, ripples, isOnArmor)
 	end
 	if isOnArmor and mech and mech ~= gun.Parent then
 		-- Each pellet of a scattergun arrives on its own, and all of them together rock as hard as one shot.

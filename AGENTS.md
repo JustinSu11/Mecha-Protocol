@@ -39,7 +39,7 @@ Read [docs/DESIGN.md](docs/DESIGN.md) before building or changing a game feature
 | `src/client/` | `StarterPlayerScripts.Client` | Input, camera, UI code, effects |
 | `src/shared/` | `ReplicatedStorage.Shared` | Constants, types and pure functions. Clients can read all of it, so no secrets |
 | `tests/` | not synced | Tests that run in Lune |
-| `sounds/` | not synced | `sounds/game/` has the list of every sound the game needs and takes the new files. The rest is old and gets replaced: the recordings and the script that mixes them into the interface sounds, and the files to upload. `sounds/fight/` has only the script, because its recordings may not be in a public repo |
+| `sounds/` | not synced | `sounds/game/` has the list of every sound the game needs and takes the new files. The rest is old and gets replaced: the recordings and the script that mixes them into the interface sounds, and the files to upload. |
 | `effects/` | not synced | The white pictures that the weapon effects are made of, to upload to Roblox. The code gives them their color. Their ids are in `src/shared/FxImages.luau` |
 | `models/` | not synced | Blender scripts that build the part models: the shared kit and one script for each part |
 
