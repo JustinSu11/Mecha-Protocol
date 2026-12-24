@@ -63,6 +63,7 @@ Justin asked for short tips that show only the first time on 2026-12-23. Claude 
 | What | Computer, phone sideways, controller |
 | --- | --- |
 | The builder: pick a part, put it on, save | [first-build](builder/first-build.jpg) |
+| The builder: a new player's first gun goes on with one click | [first-part](builder/first-part.jpg) |
 
 ## Alerts and boosts
 
@@ -195,6 +196,7 @@ Time played was drawn by Claude on 2026-12-22 in the Robocraft look, after Justi
 
 | Screen | PC, phone sideways below, upright phone at the right |
 | --- | --- |
+| A new player's first steps, and the next one in the hangar | [first-steps](daily/first-steps.jpg) |
 | Time played tab | [time-played](daily/time-played.jpg) |
 | Matches tab with the week's Warden Crate | [matches-week](daily/matches-week.jpg) |
 | Today's count on DAILY, and what friends add on INVITE | [hangar-counts](daily/hangar-counts.jpg) |

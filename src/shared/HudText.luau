@@ -3,6 +3,7 @@
 local Achievements = require("./Achievements")
 local Contracts = require("./Contracts")
 local Crates = require("./Crates")
+local FirstSteps = require("./FirstSteps")
 local Levels = require("./Levels")
 local MatchRewards = require("./MatchRewards")
 local PilotRanks = require("./PilotRanks")
@@ -82,6 +83,8 @@ export type State = {
 	won: boolean?,
 	-- Whether the screen shows the level and the Scrap somewhere else, so the lines leave them out.
 	showsLevel: boolean?,
+	-- The next job for a new player, and how many they have done. Nothing once all are done.
+	nextStep: { done: number, name: string, reward: string }?,
 }
 
 -- The card at the end of a match: a big title, who won, what the player took home and their level.
@@ -173,6 +176,13 @@ local function addSquads(lines: { Line }, state: State)
 	end
 end
 
+local function addStep(lines: { Line }, state: State)
+	local step = state.nextStep
+	if step then
+		add(lines, `First steps {step.done}/{#FirstSteps.list}: {step.name} for {step.reward}`, "Prize")
+	end
+end
+
 -- How worried the player should be about the Power they have left, from 0 to 1.
 local function powerTone(powerLeft: number): Tone
 	return if powerLeft > 0.6 then "Good" elseif powerLeft > 0.4 then "Warn" else "Bad"
@@ -190,6 +200,7 @@ local function describe(state: State): { Line }
 	if state.phase == "Break" then
 		add(lines, `Next match in {time}`)
 		addSquads(lines, state)
+		addStep(lines, state)
 		if not state.showsLevel then
 			add(lines, `Your Scrap: {state.bank}`, "Scrap")
 		end
@@ -197,6 +208,7 @@ local function describe(state: State): { Line }
 	elseif state.phase == "Waiting" then
 		add(lines, "Waiting for more squads")
 		addSquads(lines, state)
+		addStep(lines, state)
 	elseif state.phase == "Countdown" then
 		add(lines, `Launching in {time}`)
 		addSquads(lines, state)

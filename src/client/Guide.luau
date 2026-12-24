@@ -2,6 +2,7 @@
 -- The prompts of a new player's first fight, and the marker that shows where to go. The server decides the step.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -12,6 +13,9 @@ local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local Guide = {}
+
+-- Set when the free Rustbox didn't open by itself, so the prompt says where to open it.
+Guide.hasCrateFailed = false
 
 -- The marker's size in pixels, and how far above the spot it floats, in studs. It is lower over the corners of the way,
 -- which are close.
@@ -72,6 +76,7 @@ function Guide.read(): (FirstFight.Stage?, string)
 			isPiloting = Players.LocalPlayer:GetAttribute("GuideOnFoot") ~= true,
 			hasAimed = hasAimed,
 			isRepairing = own ~= nil and own:GetAttribute("Repairing") == true,
+			hasCrateFailed = Guide.hasCrateFailed,
 		})
 end
 
@@ -145,9 +150,10 @@ function Guide.start()
 	gui.Parent = player:WaitForChild("PlayerGui")
 	RunService.PreRender:Connect(function()
 		local at, camera = player:GetAttribute("GuideAt"), workspace.CurrentCamera
-		-- In the builder the camera looks at the stage, so the marker would point nowhere and lie over the part slots.
-		local isBuilding = workspace:FindFirstChild("BuilderStage") ~= nil
-		if typeof(at) ~= "Vector3" or not camera or HangarMenu.isOpen() or isBuilding then
+		-- The builder and a crate's opening turn the prompts off. Their camera looks elsewhere, so the marker would point
+		-- nowhere and lie over what they show.
+		local isAway = HangarMenu.isOpen() or not ProximityPromptService.Enabled
+		if typeof(at) ~= "Vector3" or not camera or isAway then
 			marker.Visible = false
 			return
 		end
