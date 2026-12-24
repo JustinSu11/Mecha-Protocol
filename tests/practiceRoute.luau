@@ -9,25 +9,17 @@ local PracticeRoute = luau.load(fs.readFile("src/server/PracticeRoute.luau"), {
 	environment = { Vector3 = Vector3, CFrame = CFrame },
 })()
 
--- Solo's second practice arena.
-local arena = CFrame.new(4740.1396484375, 105, 942.8643798828125) * CFrame.Angles(0, 1.3744541226316778, 0)
-local RING = 3490
+-- A practice arena of the hangar for mechs of 33 cubes, as tests/giantPractice.luau checks it: between the docks of bay 3 and
+-- bay 4, with its middle 5,278 studs from the middle of the map.
+local arena = CFrame.Angles(0, math.rad(2.5 * 11.25), 0) * CFrame.new(0, 300, 5278)
+local LANE = 3755
 local STEP = 12
 
--- How far a point in the hallway is from the middle of the hallway, along the arena's own sides.
-local function offHallway(at): number
-	local place = arena:PointToObjectSpace(at)
-	local x, z = place.X, place.Z
-	local first = math.max(math.abs(x - 238), z + 705, 0)
-	local second = math.max(math.abs(z + 705), x - 238, -162 - x, 0)
-	local third = math.max(math.abs(x + 162), -705 - z, 0)
-	return math.min(first, second, third)
-end
-
 for dock = 1, 32 do
-	local angle = dock / 32 * 2 * math.pi
-	local at = Vector3.new(math.cos(angle), 0, math.sin(angle)) * 3850 + Vector3.new(0, 60, 0)
-	local walked, hasReachedRing = 0, false
+	local angle = (dock - 1) / 32 * 2 * math.pi
+	-- A mech starts in its dock, and its pilot drives out into the lane first.
+	local at = Vector3.new(math.sin(angle), 0, math.cos(angle)) * 4170 + Vector3.new(0, 60, 0)
+	local walked, hasReachedLane = 0, false
 	while true do
 		local goal = PracticeRoute.next(at, arena, Vector3.zero)
 		if not goal then
@@ -39,21 +31,23 @@ for dock = 1, 32 do
 		assert(walked < 14000, `Dock {dock} never gets there`)
 		local radius = Vector3.new(at.X, 0, at.Z).Magnitude
 		local place = arena:PointToObjectSpace(at)
-		hasReachedRing = hasReachedRing or radius < RING + 61
-		if hasReachedRing and place.Z > -1063 and math.abs(place.X) < 1000 then
-			assert(offHallway(at) <= 51, `Dock {dock} cuts a corner by {offHallway(at)} studs`)
-		elseif hasReachedRing then
-			assert(radius > RING - 10, `Dock {dock} leaves the walkway`)
+		hasReachedLane = hasReachedLane or radius < LANE + 61
+		if hasReachedLane and radius > LANE + 60 then
+			-- The doorway is 360 wide at 4,480, and the biggest mech 330. Before that there is room to cut the corner.
+			local most = if radius > 4300 then 15 else 51
+			assert(math.abs(place.X) <= most, `Dock {dock} is {place.X} studs off the middle of the way in`)
+		elseif hasReachedLane then
+			assert(radius > LANE - 15, `Dock {dock} leaves the lane`)
 		end
 	end
 	local place = arena:PointToObjectSpace(at)
-	assert(hasReachedRing and math.abs(place.X) < 365 and math.abs(place.Z) < 365, `Dock {dock} ends outside`)
+	assert(hasReachedLane and math.abs(place.X) < 365 and math.abs(place.Z) < 650, `Dock {dock} ends outside`)
 	-- Half the ring at most, and the way in.
-	assert(walked < math.pi * RING + 2200, `Dock {dock} takes the long way around: {walked} studs`)
+	assert(walked < math.pi * LANE + 1900, `Dock {dock} takes the long way around: {walked} studs`)
 end
 
--- Someone who turns the wrong way in the hallway is led back, and not through a wall.
-local lost = arena:PointToWorldSpace(Vector3.new(238, 0, -600))
-local back = arena:PointToObjectSpace(assert(PracticeRoute.next(lost, arena, Vector3.zero)))
-assert(math.abs(back.Z + 705) < 1)
-print("ok: the marker leads from every dock around the corners into the practice arena")
+-- Someone who drives off beside the way in is led back to it from the lane, and not through a wall.
+local lost = arena:PointToWorldSpace(Vector3.new(300, 0, -900))
+local back = assert(PracticeRoute.next(lost, arena, Vector3.zero))
+assert(math.abs(Vector3.new(back.X, 0, back.Z).Magnitude - LANE) < 1)
+print("ok: the marker leads from every dock along the lane and straight into the practice arena")

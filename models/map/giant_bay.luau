@@ -121,7 +121,23 @@ return function(yard, slot, options)
 	plate("Floor", "Floor", ARENA + 4 + PLATFORM, WALL + THICK, -4, 0, STEEL)
 	plate("Roof", "Top", DOOR - THICK, WALL + THICK, ROOF, ROOF + 12, DARK)
 	local x = half(WALL)
-	block("Wall", "Back", "Bay", -x, 0, WALL, x, ROOF, WALL + THICK, CONCRETE)
+	-- Beside a way into a practice arena, the wall ends where giant_practice.luau puts the doorway.
+	local function open(side)
+		return options.practice == side
+	end
+	local beside = x - (WIDE / 2 + 4) / math.cos(HALF_TURN)
+	block(
+		"Wall",
+		"Back",
+		"Bay",
+		if open("Left") then -beside else -x,
+		0,
+		WALL,
+		if open("Right") then beside else x,
+		ROOF,
+		WALL + THICK,
+		CONCRETE
+	)
 	x = half(DOOR)
 	block("Wall", "Front", "Bay", -x, 0, DOOR - THICK, -WIDE / 2, ROOF, DOOR, CONCRETE)
 	block("Wall", "Front", "Bay", WIDE / 2, 0, DOOR - THICK, x, ROOF, DOOR, CONCRETE)
@@ -150,10 +166,12 @@ return function(yard, slot, options)
 			)
 		end
 	end
-	piers(1, "Right")
+	if not open("Right") then
+		piers(1, "Right")
+	end
 	for side, s in { Left = -1, Right = 1 } do
 		if options.ends and table.find(options.ends, side) then
-			if s == -1 then
+			if s == -1 and not open(side) then
 				piers(s, side)
 			end
 			local frame = bay * CFrame.Angles(0, s * HALF_TURN, 0)
