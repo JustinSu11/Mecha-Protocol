@@ -1,0 +1,8 @@
+haze.rbxl has no Sky object, and Studio does not draw the Atmosphere without one: density 1 and no Atmosphere gave the
+same pixels. These pictures were taken after adding a plain Instance.new("Sky") to Lighting (not saved in the file).
+Haze.shot() sets the camera, but Studio moved it away during the wait, so screen_capture set the same camera:
+position 0,200,0, looking at 0,200,-100, field of view 70. Points are worked out from that in measure.py.
+FogEnd was 100000. The captures come as JPG and were converted to PNG.
+White clips at 255 in most pictures, so left_vs_100 hides part of the loss. dark-* are the same skies at exposure -1,
+where white does not clip. left_vs_density_0 compares with the same board at density 0, because the near boards look a
+little lighter than the far ones even without haze.
