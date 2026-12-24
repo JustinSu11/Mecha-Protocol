@@ -119,7 +119,7 @@ end
 -- Where the first new weapon goes by itself: the free spot closest to the mirror image of a gun the mech has, so a
 -- cannon on the right shoulder gets its partner on the left one. Nothing for any other kind of part, and nothing if the
 -- mech couldn't fight with it anywhere.
-function FirstBuild.spot(build: BuildRules.Build, id: string, owned: { [string]: number }): BuildEdit.Snap?
+function FirstBuild.spot(build: BuildRules.Build, id: string, owned: { [string]: number }): BuildEdit.Aim?
 	if Parts.list[id].kind ~= "Weapon" then
 		return nil
 	end
@@ -135,24 +135,24 @@ function FirstBuild.spot(build: BuildRules.Build, id: string, owned: { [string]:
 	if not across then
 		return nil
 	end
-	local best: BuildEdit.Snap?, least = nil, math.huge
+	local best: BuildEdit.Aim?, least = nil, math.huge
 	local each, taken = MechLayout.cells(build)
-	for _, cells in each do
-		for _, held in cells do
+	for index, cells in each do
+		for _, held in if MechLayout.holds(build[index].id) then cells else {} do
 			for face in BuildRules.FACES do
 				local out = MechLayout.faceOut(face)
 				local cell = { x = held.x + out.x, y = held.y + out.y, z = held.z + out.z }
 				if taken[MechLayout.cellKey(cell)] then
 					continue
 				end
-				local at = { cell = cell, face = face }
+				local at: BuildEdit.Aim = { cell = cell, face = face, point = across }
 				local step = BuildEdit.plan(build, spots, id, at, 0, false, owned)[1]
 				local x, y, z =
 					step.spot.position.x - across.x, step.spot.position.y - across.y, step.spot.position.z - across.z
 				local away = x * x + y * y + z * z
 				-- A gun has to look forward from there.
 				if away < least and not step.blocked and step.spot.back.z > 0.9 then
-					local with = BuildEdit.add(build, id, at, step.turn)
+					local with = BuildEdit.add(build, id, step.at, step.turn)
 					if #MechLayout.problems(with) == 0 and #BuildRules.problems(with, owned) == 0 then
 						best, least = at, away
 					end

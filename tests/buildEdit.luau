@@ -34,13 +34,17 @@ local function count(list: { [number]: boolean }): number
 	end
 	return total
 end
--- No two parts share a cell, joined or loose.
+-- No two parts share any space, joined or loose. Cells are one wide each way, and some start halfway along another.
 local function overlapFree(build: BuildRules.Build): boolean
-	local each, taken = MechLayout.cells(build)
+	local each = MechLayout.cells(build)
 	for index, cells in each do
-		for _, c in cells do
-			if taken[MechLayout.cellKey(c)] ~= index then
-				return false
+		for other = 1, index - 1 do
+			for _, a in cells do
+				for _, b in each[other] do
+					if math.abs(a.x - b.x) < 1 and math.abs(a.y - b.y) < 1 and math.abs(a.z - b.z) < 1 then
+						return false
+					end
+				end
 			end
 		end
 	end
