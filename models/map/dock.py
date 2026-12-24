@@ -67,6 +67,11 @@ class Piece(Part):
         x, y, z = size
         self.slab(channel, frame(R(center[0], center[1] - y / 2, center[2]), (1, 0, 0), (0, 1, 0)), box(-x / 2, -z / 2, x / 2, z / 2, min(x, z) * 0.12), y, min(chamfer, y * 0.3), both=True)
 
+    def tread(self, center, size, chamfer=0.12):
+        """A floor plate or a step: there are hundreds, so only its upper edges are chamfered."""
+        x, y, z = size
+        self.slab("Secondary", frame(R(center[0], center[1] - y / 2, center[2]), (1, 0, 0), (0, 1, 0)), box(-x / 2, -z / 2, x / 2, z / 2), y, chamfer)
+
     def tilted(self, channel, place, size, chamfer=0.3):
         x, y, z = size
         self.slab(channel, place, box(-x / 2, -y / 2, x / 2, y / 2, min(x, y) * 0.12), z, min(chamfer, z * 0.3), both=True)
@@ -98,8 +103,14 @@ class Piece(Part):
                 for y in (-high * 0.3, 0, high * 0.3):
                     self.bolt(at, x, y, 0.7, 0.5)
 
+    def bolt(self, place, x, y, z, r=0.34, channel="Detail"):
+        """The kit's bolt as one low cap. There are hundreds, and a pilot sees most of them from more than 50 studs away."""
+        m = place @ Matrix.Translation((x, y, z)) @ Matrix.Rotation(self.random.random(), 4, "Z")
+        corners = [2 * math.pi * i / 6 for i in range(6)]
+        self.loft(channel, m, [[(math.cos(a) * r * k, math.sin(a) * r * k, h * r) for a in corners] for k, h in ((1.3, -0.1), (1.2, 0.4), (0.8, 1.05))])
+
     def tube(self, channel, a, b, r, sides=12):
-        self.turned(channel, R(*a), R(*b), [(0, r * 0.7), (0.004, r), (0.996, r), (1, r * 0.7)], sides)
+        self.turned(channel, R(*a), R(*b), [(0, r), (1, r)], sides)
 
     def rail(self, a, b, y, y1=None):
         """A railing from a to b, both (x, z): two pipes, posts on flanges and a toe board. It follows stairs up to y1."""
@@ -110,7 +121,7 @@ class Piece(Part):
         for i in range(count + 1):
             t = i / count
             x, z, low = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, y + (y1 - y) * t
-            self.turned("Accent", R(x, low, z), R(x, low + 4.7, z), [(0, 0.6), (0.06, 0.6), (0.07, 0.3), (0.93, 0.3), (0.94, 0.45), (1, 0.34)], 8)
+            self.turned("Accent", R(x, low, z), R(x, low + 4.7, z), [(0, 0.6), (0.06, 0.6), (0.07, 0.3), (1, 0.3)], 6)
         if y1 == y:
             m = along(R(a[0], y, a[1]), R(b[0], y, b[1]))
             self.slab("Hardware", m, box(-0.12, -0.05, 0.12, 1.05), math.dist(a, b), 0.05)
@@ -124,7 +135,7 @@ class Piece(Part):
         for i in range(count):
             at = (i + 0.5) / count * long - long / 2
             size = (sx - 0.3, 0.9, long / count - 0.12) if deep else (long / count - 0.12, 0.9, sz - 0.3)
-            self.plate("Secondary", (cx, y - 0.45, cz + at) if deep else (cx + at, y - 0.45, cz), size, 0.12)
+            self.tread((cx, y - 0.45, cz + at) if deep else (cx + at, y - 0.45, cz), size)
             a, b = ((x0 + 1, y - 2.4, cz + at), (x1 - 1, y - 2.4, cz + at)) if deep else ((cx + at, y - 2.4, z0 + 1), (cx + at, y - 2.4, z1 - 1))
             self.girder("Hardware", a, b, 1.6, 2.6, ends=False)
         for s in (-1, 1):
@@ -270,7 +281,7 @@ def dock_stairs():
             steps = round((y1 - y0) / 1.2)
             for i in range(steps):
                 t = (i + 0.5) / steps
-                p.plate("Secondary", (x, y0 + (y1 - y0) * (i + 1) / steps - 0.25, z0 + (z1 - z0) * t), (9.4, 0.5, 34 / steps + 0.35), 0.1)
+                p.tread((x, y0 + (y1 - y0) * (i + 1) / steps - 0.25, z0 + (z1 - z0) * t), (9.4, 0.5, 34 / steps + 0.35), 0.1)
         p.plate("Secondary", (off - 113, middle - 0.5, -5.5), (24, 1, 11), 0.2)
         p.rail((off - 124.5, -10.6), (off - 101.5, -10.6), middle)
         p.rail((off - 124.6, -10.6), (off - 124.6, 0), middle)
@@ -399,7 +410,7 @@ def dock_floor():
             gap0, gap1 = 0.35 / r0, 0.35 / r1
             arc = [(math.cos(a0 + gap1 + (a1 - a0 - 2 * gap1) * k / 4) * r1, math.sin(a0 + gap1 + (a1 - a0 - 2 * gap1) * k / 4) * r1) for k in range(5)]
             arc += [(math.cos(a1 - gap0 - (a1 - a0 - 2 * gap0) * k / 4) * r0, math.sin(a1 - gap0 - (a1 - a0 - 2 * gap0) * k / 4) * r0) for k in range(5)]
-            p.slab("Secondary", up(0, 0), arc, 0.5, 0.18)
+            p.loft("Secondary", up(0, 0), [[(x, y, h) for x, y in arc] for h in (0, 0.5)])
     p.turned("Secondary", R(0, 0.6, 0), R(0, 1.6, 0), [(0, 30), (0.8, 30), (1, 29.6)], 64)
     p.turned("Hardware", R(0, 1, 0), R(0, 1.8, 0), [(0, 12), (0.7, 12), (1, 11.4)], 48)
     for i in range(12):

@@ -44,6 +44,6 @@ The door comes down in four leaves of 88 studs that hang behind one another, bec
 
 - **Practice entrances:** eight bays have a door to a practice arena behind the dock. The practice arenas have to move outward, and a way 360 studs wide has to fit beside the dock.
 - **Duos and trios:** two or three of the biggest mechs don't fit side by side on one platform. Only the Solo ring exists so far.
-- **Triangles:** the dock has about 397,000, its shelves and props included. `dock.py` cuts every mesh over Roblox's 20,000 into several, so it can be uploaded. What 32 of them cost in a full hangar isn't measured.
+- **Triangles:** the dock has about 273,000, its shelves, clamps and props included. Its bolts, railing posts and floor plates are as simple as a pilot can't tell, because there are hundreds of each. `dock.py` cuts every mesh over Roblox's 20,000 into several, so it can be uploaded. What 32 of them cost in a full hangar isn't measured.
 - **Speed:** 32 of the biggest mechs are not measured.
 - **The picture above** still shows the small dock on the left, from before Justin's pick.
