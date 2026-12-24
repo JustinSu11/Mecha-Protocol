@@ -81,6 +81,9 @@ local environment: { [string]: any } = {
 				NextNumber = function()
 					return 0
 				end,
+				NextInteger = function(_, low)
+					return low
+				end,
 			}
 		end,
 	},
@@ -376,7 +379,8 @@ for _, steer in { "strafe", "car", "tank" } do
 	mech.Parent, mech.PrimaryPart = nil, nil
 end
 
--- Out of a very long dead end it backs so far that the look back to its enemy gets too long for one shape cast.
+-- Out of a very long dead end it doesn't back all the way in one go. In a match on 2026-12-24 a bot backed about 2,000
+-- studs along the edge of the arena, away from everyone. After 300 studs it tries something else first.
 walls = {
 	{ at = Vector3.new(0, 0, -45), size = Vector3.new(130, 0, 10) },
 	{ at = Vector3.new(-50, 0, 960), size = Vector3.new(10, 0, 2000) },
@@ -387,10 +391,16 @@ local enemy = newMech("strafe", Vector3.new(0, 0, -350), Vector3.new(0, 0, 1))
 Bots.add(mech, { miss = 0, reaction = 0, repairsBelow = 0 }, function()
 	return { mech, enemy }
 end)
+local backed, farthest = 0, 0
 for _ = 1, 40 / FRAME do
+	local before = mech.PrimaryPart.Position.Z
 	run(mech)
+	local gone = mech.PrimaryPart.Position.Z - before
+	backed = if gone > 0 then backed + gone else 0
+	farthest = math.max(farthest, backed)
 end
-assert(mech.PrimaryPart.Position.Z > 1024, "The bot didn't back far enough out of the dead end for this test")
+assert(farthest > 100, "The bot never backed out of the dead end")
+assert(farthest < 400, `The bot backed {farthest // 1} studs in one go`)
 
 -- The new arena's ridges are up to 2,000 studs long, and no bot sees where one ends. It measures the arena first, and
 -- then goes straight to the closer end instead of feeling its way along the rock. The way is about 1,800 studs.

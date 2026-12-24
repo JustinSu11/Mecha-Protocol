@@ -1,7 +1,6 @@
 --!nonstrict
 -- Only for a test in a local copy, never for dev: once a second writes down what every bot of a match does and why. The
--- rows go into ServerStorage.BotWatch, one StringValue for each 30 seconds, and the measured ground of the arena too.
-local HttpService = game:GetService("HttpService")
+-- rows go into ServerStorage.BotWatch, one StringValue for each 30 seconds, and the ground of the arena and how long the bots plan too.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Parts = require(ReplicatedStorage.Shared.Parts)
@@ -131,18 +130,15 @@ local function watch(state: Instance)
 		table.insert(modules, `{slot.Name} {short(slot:GetPivot().Position)}`)
 	end
 	save(`match{mine}-layout`, table.concat(modules, "\n"))
-	local began = os.clock()
-	save(`match{mine}-fine`, table.concat(ArenaWays.dump(workspace.SoloYard, 20), "\n"))
-	print(`BotWatch: fine ground of match {mine} written in {math.round(os.clock() - began)} s`)
+	-- Later, so it doesn't slow down how the bots measure the arena.
+	task.delay(40, function()
+		save(`match{mine}-fine`, table.concat(ArenaWays.dump(workspace.SoloYard, 20), "\n"))
+	end)
 	local names: { [Model]: string } = {}
-	local rows, second, saved = {}, 0, false
+	local rows, second = {}, 0
 	while state:GetAttribute("Phase") == "Fight" do
 		task.wait(1)
 		second += 1
-		if ArenaWays.measured and not saved then
-			saved = true
-			save(`match{mine}-ground`, HttpService:JSONEncode(ArenaWays.measured))
-		end
 		for mech, bot in BotSquads.list() do
 			names[mech] = bot.name
 		end
@@ -155,9 +151,13 @@ local function watch(state: Instance)
 		if second % 30 == 0 then
 			save(`match{mine}-rows-{string.format("%03d", second)}`, table.concat(rows, "\n"))
 			table.clear(rows)
+			save(`match{mine}-ways-{string.format("%03d", second)}`, table.concat(ArenaWays.notes, "\n"))
+			table.clear(ArenaWays.notes)
 		end
 	end
 	save(`match{mine}-rows-end`, table.concat(rows, "\n"))
+	save(`match{mine}-ways-end`, table.concat(ArenaWays.notes, "\n"))
+	table.clear(ArenaWays.notes)
 end
 
 function BotWatch.start()
