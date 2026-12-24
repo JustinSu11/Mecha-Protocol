@@ -438,6 +438,8 @@ do
 	launcher:SetAttribute("Reach", 180)
 	launcher.Parent = gunner
 	gunner:SetAttribute("Weapon", Parts.jobs.ForbiddenLauncher)
+	-- As if the gunner's mech was built with it.
+	gunner:SetAttribute("Kinds", Parts.jobs.ForbiddenLauncher)
 	local before: { [any]: boolean } = {}
 	for _, block in blocksOf(struck) do
 		before[block] = true
