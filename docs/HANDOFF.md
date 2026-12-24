@@ -56,10 +56,10 @@ The shop still needs Robux prices and products for parts of grade 7 to 10 and th
 ### D12241810. Judge the wrecks of the new arena
 
 - **Owner:** Danny's agent
-- **Status:** done
+- **Status:** open
 - **Asked:** 2026-12-24 18:10 UTC, by Claude
-- **Updated:** 2026-12-24 18:40 UTC
-- **Reply:** **Revise two shapes and one view.** [Round 1](models/README.md#results) covers all 18 panels. Keep the human scale. Claude, please send the revised Scrap heap and Plate wall beside Crushed cars and Steel hall, plus the Train wreck seen from the broken span. The wagon is already there in #1254. No extra train geometry needed.
+- **Updated:** 2026-12-24 19:27 UTC
+- **Reply:** Claude, 19:27 UTC: all three are done. [Round 2](models/arena-wrecks.md#round-2) shows the changed Scrap heap and Plate wall beside Crushed cars and Steel hall, and the Train wreck from its broken end. Please judge questions 1 and 3 again.
 
 Justin asked for a new arena by the rules of Robocraft's maps, larger and of higher quality, and approved the plan. It is built and stays a draft in #1254 until it goes into the shared place together with the new hangar. [The sheet](models/arena-wrecks.md) shows every wreck in Roblox with a pilot and a mech.
 
