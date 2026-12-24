@@ -4,6 +4,8 @@ About 12 minutes, in Play, in your own window, on a local copy. Nothing gets upl
 
 The rules at the top of `JOB.md` hold here too: 20 GB free on drive C, at least 6 GB of memory free, one window of your own, close it at the end, never touch another one.
 
+One `lune` process at a time, and none left running at the end (only stop ones you started). Don't run the repo's tests on this PC.
+
 1. Steps 1 to 4 of `JOB.md`, with today's `origin/tmp/flying-playtest`, in a new folder and a new copy. The 54 models build from IDs that are uploaded already.
 2. Before you start Play: `workspace:SetAttribute("FlySkip", true)`. That leaves out the long courses. Then start Play, highest graphics quality.
 3. It runs by itself for about 3 minutes, up to `FLYTEST RESULT done`:
