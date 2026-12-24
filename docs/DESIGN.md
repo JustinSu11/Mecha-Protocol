@@ -2309,8 +2309,8 @@ The archive is a public library of builds that players chose to share.
 
 Justin approved two ready-made melee mechs to copy on 2026-12-24. The builds and the details are Claude's choice.
 
-- **Buzzsaw** is a low, fast car with eight blades: two in front, two over the front edge and two on each side. Every blade sits on a cube of its own, so losing one part takes at most one blade. It has 1150 Power, weighs 189 of the 240 its wheels carry, and drives 110 studs a second.
-- **Gorilla** is a walker with a broad chest and four punching arms, and no guns. It has 1020 Power, weighs 188 of the 240 its legs carry, and walks 60 studs a second.
+- **Buzzsaw** is a fast car with eight blades on its prow, in four rows over each other, from 30 up to 90 studs over the ground. So they reach a low car as well as the chest of a mech on legs. Until 2026-12-24 its blades were all low: in a test in Studio it drove in between the legs and stopped under the body, where they touched almost nothing. Worked out against mechs that stand still, four small ones on legs now fall in 4 to 10 seconds instead of 18 to 24, and low ones about as fast as before. Every blade sits on a cube of its own, so losing one part takes at most one blade. It has 1480 Power, weighs 200 of the 240 its wheels carry, and drives 110 studs a second.
+- **Gorilla** is a walker with a broad chest and four punching arms, and no guns. It has 1020 Power, weighs 188 of the 240 its legs carry, and walks 82 studs a second.
 - Both are Rookie, made of Junk-Grade parts only, mirrored left to right and painted with colors everyone has.
 - **They are at the top of Most copied and Newest for everyone,** with "Mechyard" where an uploader's name stands, and the movement filter applies to them. They show 0 copies, because nobody counts them. They can't be reported or removed, and they show also when the archive can't be reached.
 - Copying one works like any other copy. The client sends only its ID, and the server takes the build from the game itself, `src/shared/ReadyBuilds.luau`. Bots drive the same two builds.
