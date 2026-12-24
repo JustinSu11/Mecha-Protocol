@@ -1,0 +1,372 @@
+--!strict
+-- The moon that the crate film shoots apart: a solid model in 46 pieces with fire, smoke and rocks between them. Nothing here
+-- is a picture of a breaking moon, because Justin turned that down on 2026-12-24. `MoonBreak` holds how each piece flies, worked
+-- out once in Blender's physics, so it looks the same on every device.
+local ContentProvider = game:GetService("ContentProvider")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local CrateFilm = require(Shared:WaitForChild("CrateFilm"))
+local MoonBreak = require(Shared:WaitForChild("MoonBreak"))
+local FilmKit = require(script.Parent:WaitForChild("FilmKit"))
+local FilmPictures = require(script.Parent:WaitForChild("FilmPictures"))
+
+local FilmMoon = {}
+
+local V, CF, turned = Vector3.new, CFrame.new, CFrame.Angles
+local share, smooth, early, late = CrateFilm.share, CrateFilm.smooth, CrateFilm.early, CrateFilm.late
+local hex = Color3.fromHex
+local WHITE, GOLD, EMBER = Color3.new(1, 1, 1), hex("FFC460"), hex("FF6A24")
+
+-- How bright the rock inside glows: while the moon is whole, when it bursts, and once it has cooled.
+local COLD, HOT, COOLED = 1.2, 5, 1.6
+-- It draws together for this long before it bursts, in seconds.
+FilmMoon.GASPS = 0.22
+-- How long the burst takes to reach the mech.
+FilmMoon.ARRIVES = 0.5
+-- The ring of the burst ends this many radii out.
+local RING, RING_PIECES = 5.4, 36
+-- What the loose rocks are made of: the smallest pieces.
+local LOOSE = 7
+
+-- The fires: where each is, in radii from the middle, with +z toward the mech, how big, when it starts and how long it burns.
+type Fire = { x: number, y: number, z: number, size: number, starts: number, lasts: number }
+local FIRES: { Fire } = {
+	{ x = -0.12, y = 0.06, z = 0.2, size = 2.5, starts = 0, lasts = 2.3 },
+	{ x = 0.62, y = 0.35, z = -0.3, size = 1.7, starts = 0.05, lasts = 2.2 },
+	{ x = -0.7, y = -0.32, z = 0.1, size = 1.6, starts = 0.1, lasts = 2 },
+	{ x = 0.25, y = -0.7, z = 0.35, size = 1.45, starts = 0.16, lasts = 2.1 },
+	{ x = -0.45, y = 0.72, z = -0.2, size = 1.5, starts = 0.2, lasts = 1.9 },
+	{ x = 0.95, y = -0.35, z = 0.3, size = 1.15, starts = 0.34, lasts = 1.8 },
+	{ x = -1.15, y = 0.3, z = -0.1, size = 1.1, starts = 0.45, lasts = 1.8 },
+	{ x = 0.1, y = 0.95, z = 0.4, size = 1, starts = 0.6, lasts = 1.7 },
+	-- What still blows up behind the mech in the last picture.
+	{ x = 0.1, y = 0.05, z = -0.4, size = 1.9, starts = 1.5, lasts = 2.4 },
+	{ x = -0.8, y = 0.45, z = 0.2, size = 0.95, starts = 2.3, lasts = 1.7 },
+	{ x = 0.75, y = 0.6, z = 0, size = 1.15, starts = 2.8, lasts = 1.9 },
+	{ x = -0.35, y = -0.4, z = 0.3, size = 1.2, starts = 3.4, lasts = 1.9 },
+	{ x = 0.45, y = 0.1, z = 0.2, size = 1, starts = 4.1, lasts = 1.8 },
+	{ x = -0.95, y = 0.05, z = -0.2, size = 1.1, starts = 4.7, lasts = 1.8 },
+}
+-- Fire that shoots out of the cracks before it breaks: the way out from the middle of the hole, in degrees, and how far away.
+type Jet = { turn: number, far: number, high: number, starts: number }
+local JETS: { Jet } = {
+	{ turn = 62, far = 0.5, high = 0.62, starts = 0.3 },
+	{ turn = -38, far = 0.62, high = 0.7, starts = 0.42 },
+	{ turn = 150, far = 0.55, high = 0.75, starts = 0.52 },
+	{ turn = -112, far = 0.66, high = 0.6, starts = 0.62 },
+	{ turn = 14, far = 0.8, high = 0.85, starts = 0.7 },
+	{ turn = 100, far = 0.74, high = 0.9, starts = 0.78 },
+	{ turn = -160, far = 0.72, high = 0.85, starts = 0.84 },
+}
+
+export type Moon = {
+	-- Call it once a frame, after the camera. `cracked` goes from 0 to 1 while the shot burns into it, and `broken` is how many
+	-- seconds ago it broke, below 0 while it is whole.
+	show: (eye: Vector3, cracked: number, broken: number) -> (),
+	-- Where the shot hits it.
+	hole: Vector3,
+}
+
+-- A solid piece. Its rock can glow brighter than white.
+local function solid(parent: Instance, mesh: string, picture: string, size: number): (Part, SpecialMesh)
+	local part = FilmKit.block(parent, Vector3.one, CFrame.identity, WHITE, Enum.Material.SmoothPlastic)
+	local shape = Instance.new("SpecialMesh")
+	shape.MeshType = Enum.MeshType.FileMesh
+	shape.MeshId, shape.TextureId = mesh, picture
+	shape.Scale = Vector3.one * size
+	shape.Parent = part
+	return part, shape
+end
+
+-- `middle` is where it stands, with its back (+Z) toward the mech, and `hole` where the shot hits it, in radii.
+function FilmMoon.new(
+	parent: Instance,
+	middle: CFrame,
+	radius: number,
+	hole: Vector2,
+	color: Color3,
+	isLight: boolean
+): Moon
+	local folder = Instance.new("Folder")
+	folder.Name = "Moon"
+	folder.Parent = parent
+	local random = Random.new(7)
+	local parts: { BasePart }, frames: { CFrame } = {}, {}
+	local rocks: { SpecialMesh } = {}
+
+	-- ---------- the pieces, and the smoke that some of them pull behind them
+	type Piece = { data: MoonBreak.Piece, rest: Vector3, spin: Vector3, first: number, last: number }
+	local pieces: { Piece } = {}
+	local smokes: { ParticleEmitter } = {}
+	for index, data in MoonBreak.pieces do
+		local rock, glow = solid(folder, FilmPictures.mesh(`{data.name}-rock`), FilmPictures.moonRock, radius)
+		table.insert(parts, rock)
+		table.insert(rocks, glow)
+		local first = #parts
+		if data.crust then
+			local crust = solid(folder, FilmPictures.mesh(`{data.name}-crust`), FilmPictures.moonCrust, radius)
+			table.insert(parts, crust)
+		end
+		table.insert(pieces, {
+			data = data,
+			rest = V(data.rest[1], data.rest[2], data.rest[3]),
+			spin = random:NextUnitVector() * random:NextNumber(0.12, 0.34),
+			first = first,
+			last = #parts,
+		})
+		if index % 4 == 2 and not isLight then
+			local smoke = Instance.new("ParticleEmitter")
+			smoke.Enabled = false
+			smoke.Texture = FilmPictures.puff
+			smoke.FlipbookLayout = Enum.ParticleFlipbookLayout.Grid8x8
+			smoke.FlipbookMode = Enum.ParticleFlipbookMode.OneShot
+			smoke.Rate = 26
+			smoke.Lifetime = NumberRange.new(0.9, 1.5)
+			smoke.Speed = NumberRange.new(0, 60)
+			smoke.SpreadAngle = Vector2.new(180, 180)
+			smoke.Rotation = NumberRange.new(0, 360)
+			smoke.RotSpeed = NumberRange.new(-30, 30)
+			smoke.Size = NumberSequence.new(radius * 0.26, radius * 0.5)
+			smoke.Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0.1),
+				NumberSequenceKeypoint.new(0.5, 0.25),
+				NumberSequenceKeypoint.new(1, 1),
+			})
+			smoke.LightEmission, smoke.LightInfluence, smoke.Brightness = 0.2, 0, 1.4
+			smoke.Parent = rock
+			table.insert(smokes, smoke)
+		end
+	end
+
+	-- ---------- hundreds of studs of loose rock, some with a burning tail
+	type Rock = { from: Vector3, way: Vector3, fast: number, spin: Vector3, first: number }
+	local loose: { Rock } = {}
+	local tails: { Trail } = {}
+	for index = 1, if isLight then 26 else 84 do
+		local like = MoonBreak.pieces[#MoonBreak.pieces - index % LOOSE]
+		local size = radius * (0.12 + 0.34 * random:NextNumber() ^ 2)
+		local rock, glow = solid(folder, FilmPictures.mesh(`{like.name}-rock`), FilmPictures.moonRock, size)
+		table.insert(parts, rock)
+		table.insert(rocks, glow)
+		local out = random:NextUnitVector()
+		-- Most of them fly across the picture, and few straight at the camera or away from it.
+		local way = (out * V(1, 0.85, 0.45)).Unit
+		table.insert(loose, {
+			from = out * random:NextNumber(0.25, 0.9),
+			way = way,
+			fast = random:NextNumber(0.9, 3.1),
+			spin = random:NextUnitVector() * random:NextNumber(1, 7),
+			first = #parts,
+		})
+		if index % 5 == 0 and not isLight then
+			local a, b = Instance.new("Attachment"), Instance.new("Attachment")
+			a.Position, b.Position = V(0, size * 0.09, 0), V(0, -size * 0.09, 0)
+			a.Parent, b.Parent = rock, rock
+			local tail = Instance.new("Trail")
+			tail.Enabled = false
+			tail.Attachment0, tail.Attachment1 = a, b
+			tail.FaceCamera = true
+			tail.Lifetime = 0.55
+			tail.Color = ColorSequence.new(hex("FFE2A0"), EMBER)
+			tail.Transparency = NumberSequence.new(0.1, 1)
+			tail.WidthScale = NumberSequence.new(1, 0.15)
+			tail.LightEmission, tail.LightInfluence, tail.Brightness = 0.8, 0, 3
+			tail.Parent = rock
+			table.insert(tails, tail)
+		end
+	end
+
+	-- ---------- fire, light and the ring
+	local fires: { FilmKit.Flip } = {}
+	local fireTurns: { number } = {}
+	for index, _ in FIRES do
+		if not isLight or index % 2 == 1 then
+			fires[index] = FilmKit.flip(folder, FilmPictures.fireball, 4, 2.2)
+			fireTurns[index] = random:NextNumber(0, math.pi * 2)
+		end
+	end
+	local jets: { FilmKit.Flip } = {}
+	for index in JETS do
+		jets[index] = FilmKit.flip(folder, { FilmPictures.jet }, 4, 2.6)
+	end
+	local crater = FilmKit.flip(folder, FilmPictures.fireball, 4, 3)
+	local heart = FilmKit.block(folder, Vector3.one, middle, hex("FFD9A0"), Enum.Material.Neon)
+	heart.Shape = Enum.PartType.Ball
+	heart.Transparency = 1
+	local glow = FilmKit.card(folder, FilmPictures.glow, hex("FF8A3C"), 1.5)
+	local rays = FilmKit.card(folder, FilmPictures.rays, hex("FFD9A0"), 2)
+	local embers, emberBox = FilmKit.air(folder, middle, Vector3.one * radius * 0.8, {
+		image = FilmPictures.glow,
+		color = GOLD,
+		lasts = NumberRange.new(0.8, 2.6),
+		speed = NumberRange.new(300, 1700),
+		from = 22,
+		to = 4,
+		clear = 0,
+		spread = 180,
+		drag = 1.3,
+		glows = 1,
+		isStreak = true,
+		isSudden = true,
+	})
+	emberBox.CFrame = middle
+
+	-- The ring lies in a plane that goes through the clouds right below the mech, so it passes under its feet.
+	local hub = FilmKit.block(folder, Vector3.one, middle * turned(0.075, 0, 0.16), WHITE)
+	hub.Transparency = 1
+	type Band = { points: { Attachment }, beams: { Beam }, wide: number, late: number }
+	local bands: { Band } = {}
+	for order, tint in { WHITE, color } do
+		local band: Band = { points = {}, beams = {}, wide = if order == 1 then 34 else 130, late = 0.03 * (order - 1) }
+		for index = 1, RING_PIECES do
+			local point = Instance.new("Attachment")
+			point.Parent = hub
+			band.points[index] = point
+		end
+		for index = 1, RING_PIECES do
+			local beam = Instance.new("Beam")
+			beam.Attachment0, beam.Attachment1 = band.points[index], band.points[index % RING_PIECES + 1]
+			beam.Texture = FilmPictures.Action.beam
+			beam.TextureMode, beam.TextureLength, beam.TextureSpeed = Enum.TextureMode.Static, 500, 2
+			beam.Color = ColorSequence.new(tint)
+			beam.LightEmission, beam.LightInfluence, beam.Brightness = if order == 1 then 1 else 0.3, 0, 2.6
+			beam.FaceCamera = true
+			beam.Segments = 1
+			beam.Transparency = NumberSequence.new(1)
+			beam.Parent = hub
+			table.insert(band.beams, beam)
+		end
+		table.insert(bands, band)
+	end
+
+	local holeAt = V(hole.X, hole.Y, math.sqrt(math.max(1 - hole.X ^ 2 - hole.Y ^ 2, 0)))
+	local burst = false
+	local function show(eye: Vector3, cracked: number, broken: number)
+		local isWhole = broken < 0
+		local age = math.max(broken, 0)
+		-- It bursts at full speed and then flies on, heavy and slow.
+		local time = if isWhole then cracked - 1 else 0.6 * age + 0.3 * (1 - math.exp(-age * 5))
+		local gasp = if isWhole then math.sin(math.pi * 0.5 * share(-FilmMoon.GASPS, 0, broken)) else 0
+		for _, piece in pieces do
+			local x, y, z, qx, qy, qz, qw = MoonBreak.sample(piece.data, time)
+			local at = V(x, y, z)
+			if isWhole then
+				-- The cracks open wider than in the simulation, so their light shows from far away.
+				at = (piece.rest + (at - piece.rest) * 1.9) * (1 - 0.022 * gasp)
+			end
+			local frame = middle * CF(at.X * radius, at.Y * radius, at.Z * radius, qx, qy, qz, qw)
+			if not isWhole then
+				-- The simulation comes to rest, but nothing slows a piece of a moon down.
+				frame *= turned(piece.spin.X * age, piece.spin.Y * age, piece.spin.Z * age)
+			end
+			for index = piece.first, piece.last do
+				frames[index] = frame
+			end
+		end
+		for _, rock in loose do
+			local far = rock.fast * ((1 - math.exp(-age * 2.4)) * 0.62 + age * 0.13)
+			local at = rock.from + rock.way * far - Vector3.yAxis * 0.03 * age * age
+			local swings = rock.spin * (age * 0.7 + 0.5 * (1 - math.exp(-age * 3)))
+			frames[rock.first] = middle
+				* CF(at * radius * (if isWhole then 0.6 else 1))
+				* turned(swings.X, swings.Y, swings.Z)
+		end
+		workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
+
+		local heat = if isWhole
+			then COLD + (HOT - COLD) * math.max(late(cracked), gasp)
+			else COOLED + (HOT - COOLED) * math.exp(-age * 1.5)
+		for _, one in rocks do
+			one.VertexColor = V(heat, heat * 0.94, heat * 0.88)
+		end
+
+		-- Fire out of the hole and the cracks.
+		local toEye = FilmKit.facing(middle * (holeAt * radius), eye)
+		local burns = share(0.02, 0.2, cracked)
+		if isWhole and burns > 0 then
+			local size = radius * (0.34 + 0.3 * cracked) * burns
+			crater.set(toEye * CF(0, 0, 30) * turned(0, 0, cracked * 2), size, size, 0.06 + cracked * 1.6 % 0.22, 0)
+		else
+			crater.set(middle, 1, 1, 0, 1)
+		end
+		for index, jet in JETS do
+			local runs = share(jet.starts, jet.starts + 0.42, cracked)
+			local out = turned(0, 0, math.rad(jet.turn)) * CF(0, jet.far * radius, 0)
+			local at = CF(hole.X * radius * 0.6, hole.Y * radius * 0.6, 0) * out
+			local high = jet.high * radius
+			jets[index].set(
+				FilmKit.facing(middle.Position, eye) * CF(0, 0, radius * 0.86) * at * CF(0, high * 0.42, 0),
+				high,
+				high,
+				runs * 0.8,
+				if isWhole and runs > 0 and runs < 1 then 0 else 1
+			)
+		end
+		for index, fire in FIRES do
+			local flip = fires[index]
+			if flip then
+				local runs = (age - fire.starts) / fire.lasts
+				local isOn = not isWhole and runs >= 0 and runs < 1
+				-- It keeps growing and drifts out with the pieces around it.
+				local out = 1 + 0.5 * early(math.clamp(runs, 0, 1))
+				local size = fire.size * radius * (0.72 + 0.4 * early(math.clamp(runs, 0, 1)))
+				flip.set(
+					FilmKit.facing(middle * (V(fire.x, fire.y, fire.z) * out * radius), eye)
+						* turned(0, 0, fireTurns[index] + 0.25 * runs),
+					math.min(size, 2040),
+					math.min(size, 2040),
+					-- It is gone before all of it is smoke.
+					math.clamp(runs, 0, 1) ^ 0.85 * 0.66,
+					if isOn then smooth(share(0.42, 1, runs)) else 1
+				)
+			end
+		end
+		local lives = if isWhole then 0 else 1 - smooth(share(0.2, 5, age))
+		heart.Transparency = if isWhole then 1 else 0
+		heart.Size = Vector3.one * math.max(radius * (0.9 * math.exp(-age * 2.2) + 0.34 * lives), 1)
+		local behind = FilmKit.facing(middle.Position, eye)
+		local shines = if isWhole then 0.35 * late(cracked) else 0.35 + 0.55 * math.exp(-age * 1.2)
+		glow.set(behind * CF(0, 0, -radius * 0.9), 2040, 2040, 1 - shines)
+		rays.set(
+			behind * CF(0, 0, -radius) * turned(0, 0, age * 0.07),
+			2040,
+			2040,
+			if isWhole then 1 else 0.35 + 0.5 * share(0.2, 2.6, age)
+		)
+		for _, band in bands do
+			local runs = share(0, 1.15, age - band.late)
+			local isOn = not isWhole and runs > 0 and runs < 1
+			local far = radius * (0.5 + (RING - 0.5) * early(runs))
+			for index, point in band.points do
+				local a = index / RING_PIECES * math.pi * 2
+				point.Position = V(math.sin(a) * far, 0, math.cos(a) * far)
+			end
+			for _, beam in band.beams do
+				beam.Enabled = isOn
+				if isOn then
+					beam.Width0, beam.Width1 = band.wide, band.wide
+					beam.Transparency = NumberSequence.new(0.05 + 0.95 * runs ^ 2)
+				end
+			end
+		end
+
+		if not isWhole and not burst then
+			burst = true
+			embers:Emit(if isLight then 60 else 260)
+			for _, tail in tails do
+				tail.Enabled = true
+			end
+		end
+		for _, smoke in smokes do
+			smoke.Enabled = burst and age > 0.05 and age < 2.4
+		end
+	end
+
+	-- It has the first seconds of the film to load, because the moon only shows later.
+	task.spawn(function()
+		ContentProvider:PreloadAsync({ folder })
+	end)
+	return { show = show, hole = middle * (holeAt * radius) }
+end
+
+return FilmMoon

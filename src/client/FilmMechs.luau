@@ -13,8 +13,11 @@ export type Actor = {
 	model: Model,
 	-- From the soles of its feet to its highest point, in studs.
 	height: number,
-	-- Call on every frame, also while it stands. `frame` is where the middle of its feet stands and which way it faces.
-	place: (frame: CFrame) -> (),
+	-- From the middle of its feet to its root.
+	above: CFrame,
+	-- Call on every frame, also while it stands. `frame` is where the middle of its feet stands and which way it faces. `sway` moves
+	-- the whole body over its feet, which stay where they are: the knees bend and stretch with it.
+	place: (frame: CFrame, sway: CFrame?) -> (),
 	destroy: () -> (),
 }
 
@@ -230,7 +233,7 @@ function FilmMechs.stage(mech: Model, start: CFrame): Actor?
 	lift.Force = Vector3.yAxis * root.AssemblyMass * workspace.Gravity
 	local at = os.clock()
 
-	local function place(frame: CFrame)
+	local function place(frame: CFrame, sway: CFrame?)
 		local now, clock = frame * above, os.clock()
 		local passed = clock - at
 		if passed <= 0 then
@@ -243,7 +246,8 @@ function FilmMechs.stage(mech: Model, start: CFrame): Actor?
 		if velocity.Magnitude > PLACED then
 			velocity, turn = Vector3.zero, 0
 		end
-		root.CFrame = now
+		-- It walks by where it stands, not by how its body sways.
+		root.CFrame = if sway then frame * sway * above else now
 		root.AssemblyLinearVelocity = velocity
 		root.AssemblyAngularVelocity = Vector3.yAxis * turn
 		last, at = now, clock
@@ -253,7 +257,7 @@ function FilmMechs.stage(mech: Model, start: CFrame): Actor?
 		copy:Destroy()
 	end
 
-	return { model = copy, height = height, place = place, destroy = destroy }
+	return { model = copy, height = height, above = above, place = place, destroy = destroy }
 end
 
 return FilmMechs

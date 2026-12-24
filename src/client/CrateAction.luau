@@ -18,6 +18,7 @@ local CrateDrop = require(script.Parent:WaitForChild("CrateDrop"))
 local FilmEquip = require(script.Parent:WaitForChild("FilmEquip"))
 local FilmKit = require(script.Parent:WaitForChild("FilmKit"))
 local FilmMechs = require(script.Parent:WaitForChild("FilmMechs"))
+local FilmMoon = require(script.Parent:WaitForChild("FilmMoon"))
 local FilmPeak = require(script.Parent:WaitForChild("FilmPeak"))
 local FilmPictures = require(script.Parent:WaitForChild("FilmPictures"))
 local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
@@ -36,43 +37,28 @@ local BOLD = FilmKit.font("Montserrat", Enum.FontWeight.Bold)
 local ACTION = FilmPictures.Action
 
 -- When each shot starts, in seconds.
-local CRATE, PART, CLAMP, ALONG, READY, CHARGE, FIRES, HIT, POSTER, ENDS =
-	0, 1.2, 2.3, 3.25, 4, 5.1, 6.05, 6.95, 9.5, 12.7
+local CRATE, PART, CLAMP, ALONG, READY, CHARGE, FIRES, HIT, RUIN, POSTER, ENDS =
+	0, 1.2, 2.3, 3.4, 4.15, 5.6, 6.55, 7.65, 10.65, 11.6, 14.9
 CrateAction.LENGTH = ENDS
 -- When the crate bursts, the part touches the mech, and the moon breaks.
-local BURSTS, TOUCHES, BREAKS = 0.95, CLAMP + 0.42, HIT + 0.95
+local BURSTS, TOUCHES, BREAKS = 0.95, CLAMP + 0.42, HIT + 1.3
 -- The light in the cracks of the crate is white first, then has the color of the grade.
 local TURNS = 0.45
 -- How long the camera is close to the barrel when it fires, and how long before the moon breaks it shows all of the mech again.
-local CLOSE, WIDER = 0.4, 0.24
+local CLOSE, WIDER = 0.4, 0.34
 local DARKENS, FLASH = 0.16, 0.035
 local SMALLEST_WORDS, LOUD = 13, 1.8
 local CRATE_SCALE = 4
 -- Where the mech stands while it gets the part, and where it fires.
 local WAITS, STANDS = 44, 0
+-- When it plants its feet, seen from the start of that shot.
+local PLANTS = 0.95
+-- How far the shot pushes it back.
+local SKIDS = 26
 -- The moon: its middle, and its radius in studs.
 local MOON, RADIUS = V(165, 670, -1500), 660
 -- Where the shot hits it, in radii from its middle.
 local HOLE = Vector2.new(-0.16, 0.08)
--- Its pieces, as `moon-chunks` shows them: the middle of each and how big its picture is, in radii.
-local CHUNKS = {
-	{ x = 0.61, y = 0.34, size = 1.46 },
-	{ x = -0.36, y = 0.64, size = 1.36 },
-	{ x = -0.60, y = -0.34, size = 1.45 },
-	{ x = 0.35, y = -0.62, size = 1.47 },
-	{ x = 0.29, y = 0.57, size = 0.74 },
-	{ x = -0.17, y = 0.71, size = 0.93 },
-	{ x = -0.70, y = 0.25, size = 0.84 },
-	{ x = -0.51, y = -0.47, size = 0.92 },
-	{ x = 0.01, y = -0.58, size = 0.80 },
-	{ x = 0.54, y = -0.12, size = 0.85 },
-	{ x = 0.03, y = 0.16, size = 0.42 },
-	{ x = -0.11, y = 0.34, size = 0.43 },
-	{ x = -0.31, y = 0.29, size = 0.46 },
-	{ x = -0.43, y = 0.01, size = 0.45 },
-	{ x = -0.29, y = -0.17, size = 0.57 },
-	{ x = 0.04, y = -0.12, size = 0.42 },
-}
 -- Where the sun is in each shot, seen from the rock: beside the camera or behind the mech, never flat from the front.
 local SUN: { [string]: Vector3 } = {
 	crate = V(0.75, 0.5, -0.45),
@@ -126,7 +112,6 @@ local function build(
 	local function many(count: number): number
 		return math.ceil(count * (if isLight then 0.4 else 1))
 	end
-	local random = Random.new()
 
 	local own = assert(FilmMechs.own(), "The mech isn't here")
 	local suns: { Vector3 } = {}
@@ -196,6 +181,25 @@ local function build(
 	-- How far the camera has moved in a shot. It stands still for players who asked for less motion.
 	local function moved(through: number): number
 		return if isStill then 0.5 else through
+	end
+	-- How far something heavy on a spring has swung, `since` seconds after a push: quickly away, back, a little past, and still.
+	local function swing(since: number, quick: number, calm: number): number
+		return if since <= 0 or isStill then 0 else math.exp(-since * calm) * math.sin(since * quick)
+	end
+	-- From 0 to 1 like something heavy that has to stop: a little too far, and back.
+	local function heaves(since: number, quick: number, calm: number): number
+		return if since <= 0 then 0 elseif isStill then 1 else 1 - math.exp(-since * calm) * math.cos(since * quick)
+	end
+	-- The whole mech moves as one heavy body over its feet: `sinks` studs into its knees, `leans` degrees back and `tips` degrees to
+	-- its left. It is never quite still.
+	local function sway(sinks: number, leans: number, tips: number, now: number): CFrame
+		local breath = if isStill then 0 else 1
+		return CF(0, -(sinks + breath * (0.6 + 0.6 * math.sin(now * 1.9))) * tall, 0)
+			* turned(
+				rad(leans + breath * 0.3 * math.sin(now * 1.3)),
+				0,
+				rad(tips + breath * 0.45 * math.sin(now * 1.1))
+			)
 	end
 	local function folder(what: string): Folder
 		local made = Instance.new("Folder")
@@ -278,111 +282,12 @@ local function build(
 	motes.Enabled = true
 
 	-- ---------- the moon
-	local moonCard = FilmKit.card(world, ACTION.moon, WHITE, 1.35)
-	local cracks = FilmKit.card(world, ACTION.cracks, WHITE, 3)
-	local core = FilmKit.card(world, ACTION.core, WHITE, 2.4)
-	local coreGlow = FilmKit.card(world, FilmPictures.glow, hex("FF8A3C"), 1.4)
-	local coreRays = FilmKit.card(world, FilmPictures.rays, hex("FFD9A0"), 2)
+	local moon =
+		FilmMoon.new(world, FilmKit.facing(at(MOON.X, MOON.Y, MOON.Z), at(0, 60, 0)), RADIUS, HOLE, color, isLight)
 	local struck = FilmKit.card(world, FilmPictures.glow, WHITE, 4)
 	local struckFlare = FilmKit.card(world, FilmPictures.flare, GOLD, 3)
-	local waves: { FilmKit.Card } = {}
-	for _, one in { WHITE, GOLD, color } do
-		table.insert(waves, FilmKit.card(world, ACTION.shock, one, 2.4))
-	end
-	local pieces: { FilmKit.Card } = {}
-	for index = 1, #CHUNKS do
-		local sheets = { ACTION.chunks1, ACTION.chunks2, ACTION.chunks3, ACTION.chunks4 }
-		local card = FilmKit.card(world, sheets[(index - 1) // 4 + 1], WHITE, 1.4)
-		local cell = (index - 1) % 4
-		card.picture.ImageRectSize = Vector2.new(512, 512)
-		card.picture.ImageRectOffset = Vector2.new(cell % 2, cell // 2) * 512
-		table.insert(pieces, card)
-	end
-	local meteors: { { cone: FilmKit.Cone, angle: number, from: number, fast: number, starts: number } } = {}
-	for index = 1, many(16) do
-		table.insert(meteors, {
-			cone = FilmKit.cone(world, ACTION.meteor, random:NextNumber(20, 46), GOLD, 1),
-			angle = index / many(16) * math.pi * 2 + random:NextNumber(-0.2, 0.2),
-			from = random:NextNumber(0.5, 1),
-			fast = random:NextNumber(0.5, 1.1),
-			starts = random:NextNumber(0, 0.9),
-		})
-	end
-	-- `cracked` from 0 to 1, and `broken` is how many seconds ago it broke, below 0 while it is whole.
-	local function moon(eye: Vector3, cracked: number, broken: number)
-		local middle = at(MOON.X, MOON.Y, MOON.Z)
-		local facing = FilmKit.facing(middle, eye)
-		local full = RADIUS * 2 / 0.92
-		local isWhole = broken < 0
-		moonCard.set(facing, full, full, if isWhole then 0 else 1)
-		local hole = CF(HOLE.X * RADIUS, HOLE.Y * RADIUS, 0)
-		-- The cracks run out from the hole.
-		local ran = 0.45 + 0.55 * cracked
-		cracks.set(
-			facing * hole * CF(-HOLE.X * RADIUS * ran, -HOLE.Y * RADIUS * ran, 12),
-			full * ran,
-			full * ran,
-			if isWhole then 1 - share(0, 0.25, cracked) else 1
-		)
-		local age = math.max(broken, 0)
-		-- It bursts, hangs there for a moment, and drifts on.
-		local grown = 1 - math.exp(-age * 3.2)
-		for index, chunk in CHUNKS do
-			local card = pieces[index]
-			local far = 1 + (if index <= 4 then 0.75 elseif index <= 10 then 1.25 else 3.4) * grown + 0.26 * age
-			local roll = (if index % 2 == 0 then 1 else -1)
-				* (if index > 10 then 0.9 else 0.16 + index % 5 * 0.09)
-				* (grown + age * 0.25)
-			local size = chunk.size * RADIUS * (1 + (if index > 10 then 0.7 else 0.12) * grown)
-			card.set(
-				facing * CF(chunk.x * far * RADIUS, chunk.y * far * RADIUS, 20 + index * 12) * turned(0, 0, roll),
-				size,
-				size,
-				if isWhole then 1 else 0
-			)
-		end
-		local heat = 2.15 + 0.8 * grown + 0.05 * age
-		local fades = share(0.3, 3.4, age)
-		core.set(
-			facing * CF(0, 0, -200) * turned(0, 0, age * 0.1),
-			heat * RADIUS,
-			heat * RADIUS,
-			if isWhole then 1 else 0.25 * fades
-		)
-		coreGlow.set(facing * CF(0, 0, -420), RADIUS * 5.5, RADIUS * 5.5, if isWhole then 1 else 0.15 + 0.35 * fades)
-		coreRays.set(
-			facing * CF(0, 0, -480) * turned(0, 0, age * 0.08),
-			RADIUS * 6,
-			RADIUS * 6,
-			if isWhole then 1 else 0.3 + 0.3 * fades
-		)
-		for order, wave in waves do
-			local runs = early(share(0, 0.9 + order * 0.35, age))
-			-- Nearer to the camera, because a block can't be larger than 2,048 studs.
-			local spot = eye + (middle - eye) * 0.45
-			local size = RADIUS * 0.45 * (1 + (4 + order * 1.7) * runs)
-			wave.set(
-				FilmKit.facing(spot, eye) * turned(0, 0, order * 2),
-				size,
-				size * (if order == 2 then 0.36 else 1),
-				if isWhole then 1 else 0.05 + 0.95 * runs ^ 1.5
-			)
-		end
-		for _, meteor in meteors do
-			local runs = age * meteor.fast - meteor.starts
-			local isOn = not isWhole and runs > 0 and runs < 1.6
-			local out = V(math.cos(meteor.angle), math.sin(meteor.angle), 0.35)
-			local tip = RADIUS * (meteor.from + 2.6 * runs)
-			local fall = V(0, -RADIUS * 0.7 * runs * runs, 200)
-			meteor.cone.aim(facing * (out * (tip - RADIUS * 0.7) + fall * 0.8), facing * (out * tip + fall))
-			meteor.cone.beam.Transparency = NumberSequence.new(if isOn then 0.05 + 0.9 * share(0.7, 1.6, runs) else 1)
-		end
-		return
-	end
-	-- Where the shot hits the moon.
-	local function target(): Vector3
-		return at(MOON.X + HOLE.X * RADIUS, MOON.Y + HOLE.Y * RADIUS, MOON.Z + 40)
-	end
+	-- How far the shot has burned into it, from 0 to 1.
+	local cracked = 0
 
 	-- ---------- the shot
 	local beams: { { cone: FilmKit.Cone, near: number, far: number, clear: number } } = {}
@@ -478,19 +383,53 @@ local function build(
 		isSudden = true,
 	})
 	local roll, rollBox = FilmKit.air(world, CFrame.identity, V(60, 6, 60), {
-		image = FilmPictures.dust,
+		image = FilmPictures.dusts,
 		color = hex("F0C6C0"),
-		lasts = NumberRange.new(0.9, 1.9),
+		lasts = NumberRange.new(0.9, 1.7),
 		speed = NumberRange.new(90, 210),
-		from = 16,
-		to = 62,
-		clear = 0.35,
+		from = 30,
+		to = 84,
+		clear = 0.2,
 		drag = 2.6,
-		glows = 0.2,
+		glows = 0.1,
 		isRing = true,
-		isDust = true,
+		isMoving = true,
 		isSudden = true,
 	})
+	-- What its feet kick up.
+	local kicks, kickBox = FilmKit.air(world, CFrame.identity, V(56, 2, 30), {
+		image = FilmPictures.dusts,
+		color = hex("F0C6C0"),
+		lasts = NumberRange.new(0.6, 1.2),
+		speed = NumberRange.new(14, 70),
+		from = 18,
+		to = 52,
+		clear = 0.15,
+		spread = 70,
+		drag = 2.5,
+		glows = 0.1,
+		isMoving = true,
+		isSudden = true,
+	})
+	local function stomp(frame: CFrame, count: number)
+		kickBox.CFrame = frame * CF(0, 4, 0)
+		kicks:Emit(many(count))
+	end
+	-- The wind of the breaking moon.
+	local gust, gustBox = FilmKit.air(world, CFrame.identity, V(420, 2, 220), {
+		image = FilmPictures.glow,
+		color = hex("FFD9A8"),
+		lasts = NumberRange.new(0.35, 0.6),
+		speed = NumberRange.new(700, 1300),
+		from = 7,
+		to = 2,
+		clear = 0.1,
+		spread = 6,
+		glows = 1,
+		isStreak = true,
+		isSudden = true,
+	})
+	gust.Squash = NumberSequence.new(3)
 
 	-- ---------- the crate and the part above it
 	local crate, lid = Cases.create(id)
@@ -577,12 +516,12 @@ local function build(
 
 	-- ---------- the shots
 	local tint = WHITE
-	local function face(z: number, turn: number, dip: number): CFrame
-		return stands(0, -dip, z, turn)
+	local function face(z: number, turn: number): CFrame
+		return stands(0, 0, z, turn)
 	end
-	-- The mech and its new part. Call it once per frame, after the camera.
-	local function pose(frame: CFrame, aim: Vector3?, back: number, now: number)
-		actor.place(frame)
+	-- The mech and its new part. Call it once per frame, before the camera. `body` is how it sways over its feet.
+	local function pose(frame: CFrame, body: CFrame, aim: Vector3?, back: number, now: number)
+		actor.place(frame, body)
 		held.aim(aim, back)
 		held.play(now)
 	end
@@ -590,7 +529,13 @@ local function build(
 	local function drawCrate(since: number, now: number)
 		local spot = at(10, 0, -34)
 		local eye = at(-26 + 10 * moved(since), 8, -132 + 26 * moved(smooth(share(0, 1.2, since))))
-		pose(face(WAITS, 0, 0), nil, 0, now)
+		pose(
+			face(WAITS, 0),
+			sway(4 * swing(since - BURSTS, 12, 5), 3 * swing(since - BURSTS, 9, 4), 0, now),
+			nil,
+			0,
+			now
+		)
 		-- It shakes harder and harder.
 		local shakes = if isStill then 0 else late(share(0.1, BURSTS, since))
 		local stand = CF(spot)
@@ -682,9 +627,9 @@ local function build(
 		local out = peak.frame:VectorToWorldSpace(way)
 		return out
 	end
+	-- Where the part sits while the mech stands still, so the camera doesn't follow what the body does.
 	local function shoulder(frame: CFrame): CFrame
-		local root = actor.model.PrimaryPart
-		return (if root then root.CFrame else frame) * CF(rest.Position)
+		return frame * actor.above * CF(rest.Position)
 	end
 
 	local function drawClamp(since: number, now: number)
@@ -692,12 +637,17 @@ local function build(
 		-- It comes from above, faster and faster.
 		local comes = share(0, touches, since) ^ 1.8
 		local after = math.max(since - touches, 0)
-		local dip = if isStill or since < touches
-			then 0
-			else 5 * tall * math.exp(-after * 9) * math.sin(math.min(after * 16, math.pi))
-		local frame = face(WAITS, 0, dip)
+		local frame = face(WAITS, 0)
+		-- It offers its shoulder. The part weighs as much as a house, so the whole mech goes down with it and pushes back up.
+		local offers = smooth(share(0, touches, since)) * (1 - share(0, 0.12, after))
+		local body = sway(
+			9 * swing(after, 10, 4.2),
+			-2.5 * swing(after, 8, 4),
+			outer * (2 * offers - 8 * swing(after, 8.5, 3.6)),
+			now
+		)
 		held.slide(CF(V(16 * outer, 56, -14) * (1 - comes)) * turned(-0.9 * (1 - comes), 1.3 * (1 - comes), 0))
-		pose(frame, nil, 0, now)
+		pose(frame, body, nil, 0, now)
 		local spot = shoulder(frame).Position
 		local eye = spot + stageWay(V(reach * 1.05 * outer, -reach * 0.16, -reach * 1.2))
 		local to = spot + stageWay(V(-reach * 0.1 * outer, reach * (0.18 + 0.3 * (1 - comes)), 0))
@@ -712,6 +662,7 @@ local function build(
 			sound("HeavyHit")
 			sparkBox.CFrame = CF(spot)
 			sparks:Emit(many(120))
+			stomp(frame, 26)
 		end)
 		-- What shines when it hits stands behind it, so the part stays in view.
 		local facing = FilmKit.facing(spot - (eye - spot).Unit * 20, eye)
@@ -736,7 +687,16 @@ local function build(
 
 	local function drawAlong(since: number, lasts: number, now: number)
 		held.slide(CFrame.identity)
-		pose(face(WAITS, 0, 0), nil, 0, now)
+		-- The mech tries out its new arm: up, down, and level.
+		local along = face(WAITS, 0)
+		local tries = 0.3 * swing(since, 6.5, 2.2)
+		pose(
+			along,
+			sway(1.5 * swing(since, 6, 3), 1.5 * swing(since, 5, 2.5), -outer * 1.5 * swing(since, 6, 3), now),
+			along.Position + along.LookVector * 1500 + V(0, rest.Position.Y + actor.above.Position.Y + 1500 * tries, 0),
+			0,
+			now
+		)
 		-- Close by, from the back of the part to its front, with the sky behind it.
 		local block = held.block.CFrame
 		local flies = smooth(share(0, lasts, since)) * 0.8 + 0.2 * share(0, lasts, since)
@@ -771,37 +731,55 @@ local function build(
 	end
 
 	local function drawReady(since: number, lasts: number, now: number)
-		-- Its last steps to the edge, then the barrel goes up to the moon.
-		local walked = share(0, 0.72, since)
-		local frame = sideways(0.6 * (WAITS - STANDS) * (1 - walked), 0)
-		local lifts = smooth(share(0.5, 1.05, since))
-		pose(frame, inFront(frame, -0.12 + 0.6 * lifts), 0, now)
+		-- Its last heavy steps to the edge. It plants its feet, sinks into its knees, and the barrel goes up to the moon.
+		local walked = share(0, PLANTS, since)
+		local frame = sideways(0.95 * (WAITS - STANDS) * (1 - walked), 0)
+		local planted = since - PLANTS
+		local lifts = heaves(since - PLANTS + 0.22, 8, 5)
+		pose(
+			frame,
+			sway(6 * heaves(planted, 9, 5), -4 * swing(planted, 8, 4), -outer * 2 * swing(planted, 7, 4), now),
+			inFront(frame, -0.14 + 0.62 * lifts),
+			0,
+			now
+		)
 		local drift = moved(since / lasts)
 		-- From the height of its shoulders, because the edge of the roof hides the part from below.
 		local eye = at((84 - 14 * drift) * outer, 100 * tall + 6, 140 - 22 * drift)
-		moon(eye, 0, -1)
-		for step = 0, 1 do
-			once(`step{step}`, since >= 0.1 + step * 0.45, function()
-				sound("Step")
+		for step = 0, 2 do
+			once(`step{step}`, since >= PLANTS * step / 2 - 0.02, function()
+				sound("Step", if step == 2 then 1.4 else 1)
+				stomp(frame, if step == 2 then 34 else 12)
 			end)
 		end
-		once("aims", since >= 0.5, function()
+		once("aims", since >= PLANTS - 0.2, function()
 			sound("Turn")
 		end)
-		glowAt(held.muzzle(), eye, 9 * lifts, 0.7 * lifts)
+		glowAt(held.muzzle(), eye, 9 * math.min(lifts, 1), 0.7 * math.min(lifts, 1))
 		lamp(1, at(outer * 84, 70 * tall, 60), hex("D8CCFF"), 3)
 		lamp(2, at(outer * 20, 50 * tall, 84), hex("C8C0FF"), 2.5)
 		view(eye, eye + stageWay(V(-60 * outer, 24, -200)), 62, 3 * outer)
 	end
 
+	local aimedFrom: Vector3? = nil
 	local function drawCharge(since: number, lasts: number, now: number)
-		pose(face(STANDS, 0, 0), target(), 0, now)
-		local tip = held.muzzle()
 		local through = since / lasts
+		-- It digs in, and the barrel goes back and trembles. The camera stays where the barrel was at first.
+		local strains = if isStill then 0 else through ^ 2
+		pose(
+			face(STANDS, 0),
+			sway(6 + 3 * smooth(through), -2.5 * smooth(through), 0.35 * strains * math.sin(now * 41), now),
+			moon.hole,
+			4 * smooth(through) + 0.45 * strains * math.sin(now * 73),
+			now
+		)
+		local tip = held.muzzle()
+		aimedFrom = if since < 0.02 or not aimedFrom then tip.Position else aimedFrom
+		local seen = aimedFrom or tip.Position
 		local drift = moved(smooth(through))
 		-- Right in front of the barrel and below it, so it towers over the camera with the sky behind it.
 		local ahead = (tip.LookVector * V(1, 0, 1)).Unit
-		local eye = tip.Position
+		local eye = seen
 			+ ahead * (29 - 8 * drift)
 			+ stageWay(V(outer * (14 - 5 * drift), 0, 0))
 			- Vector3.yAxis * (15 - 2 * drift)
@@ -836,23 +814,41 @@ local function build(
 			sound("Fuse")
 			sound("Emp", 0.6)
 		end)
-		view(eye, tip.Position - tip.LookVector * 8 + Vector3.yAxis * 4, 58, (12 - 6 * drift) * outer)
+		view(eye, seen - tip.LookVector * 8 + Vector3.yAxis * 4, 58, (12 - 6 * drift) * outer)
 		rush(tip.Position, GOLD, 0.55 * grows, now, 2 - 0.5 * through)
 	end
 
 	local function drawFires(since: number, lasts: number, now: number)
-		local slides = 15 * tall * early(share(0, 0.5, since))
-		local kick = 9 * math.exp(-since * 3.4)
-		pose(face(STANDS + slides, 0, 2.5 * tall * math.exp(-since * 4)), target(), kick, now)
+		-- The shot throws all of it back. It skids, catches itself, and leans into the push.
+		local slides = SKIDS * tall * early(share(0, 0.95, since))
+		local pushes = smooth(share(0.35, 0.9, since))
+		local rough = if isStill then 0 else math.sin(now * 61) * (1 - share(0.6, 1.1, since))
+		local stand = face(STANDS + slides, -outer * 0.16 * swing(since, 7, 3))
+		pose(
+			stand,
+			sway(
+				6 + 7 * swing(since - 0.06, 8, 3.4),
+				11 * swing(since, 8.5, 3) - 4.5 * pushes + 0.35 * rough,
+				-outer * 5 * swing(since, 7, 3),
+				now
+			),
+			moon.hole + V(0, 70 * swing(since, 11, 4), 0),
+			12 * math.exp(-since * 3) + 0.5 * rough,
+			now
+		)
 		local tip = held.muzzle()
+		kickBox.CFrame = stand * CF(0, 3, -14)
+		kicks.Enabled = since < 0.8
 		local drift = moved(since / lasts)
 		-- From the side: first close to the barrel, then the whole mech, with the shot across the picture.
 		local isClose = since < CLOSE
 		local eye = if isClose
-			then tip.Position + stageWay(V(outer * (56 - 5 * drift), -12, -10))
+			then shoulder(face(STANDS, 0)).Position + tip.LookVector * held.size.Z * 0.5 + stageWay(
+				V(outer * (58 - 5 * drift), -12, -10)
+			)
 			else at(outer * (math.abs(rest.Position.X) + 122 - 10 * drift), 44, -112 - 12 * drift)
 		local grown = early(share(0, 0.1, since))
-		shoot(tip.Position, target(), grown, if isClose then 0.8 else 1.1, now)
+		shoot(tip.Position, moon.hole, grown, if isClose then 0.8 else 1.1, now)
 		glowAt(tip, eye, if isClose then 26 - 6 * share(0, CLOSE, since) else 34, 1)
 		for order, ring in rings do
 			-- Rings of pressure around the barrel, seen from the side.
@@ -873,12 +869,14 @@ local function build(
 			sound(GameSound.voice(best, false))
 			pull.Enabled = false
 			rollBox.CFrame = CF(at(0, 3, STANDS))
-			roll:Emit(many(60))
+			roll:Emit(many(46))
+			stomp(stand, 30)
 			sparkBox.CFrame = tip
 			sparks:Emit(many(110))
 		end)
 		if isClose then
-			view(eye, tip.Position + tip.LookVector * 4 + V(0, 2, 0), 56, -7 * outer)
+			local seen = shoulder(face(STANDS, 0)).Position + tip.LookVector * held.size.Z * 0.5
+			view(eye, seen + V(0, 2, 0), 58, -7 * outer)
 		else
 			view(eye, at(outer * 10, 84, -58 - 20 * drift), 64, -5 * outer)
 		end
@@ -892,38 +890,66 @@ local function build(
 	end
 
 	local function drawHit(since: number, lasts: number, now: number)
+		kicks.Enabled = false
 		local breaks = BREAKS - HIT
-		local cracked = early(share(0.12, breaks - 0.12, since))
 		local broken = since - breaks
+		cracked = share(0.12, breaks, since)
 		-- The beam arrives, stays, and thins out right before the moon breaks.
 		local flies = share(0, 0.12, since)
-		local grown = 1 - smooth(share(breaks - 0.34, breaks - 0.14, since))
+		local grown = 1 - smooth(share(breaks - 0.46, breaks - WIDER, since))
 		local isWide = since >= breaks - WIDER
+		local rough = if isStill then 0 else grown
 		if isWide then
-			-- The shot is over. It doesn't even look at the moon.
+			-- The shot is over, and the barrel comes down. Then the burst reaches the mech and rocks all of it.
 			grown = 0
-			local frame = sideways(0, 14 * tall)
-			pose(frame, inFront(frame, 0.3), 0, now)
+			local reached = broken - FilmMoon.ARRIVES
+			local frame = sideways(0, (16 + 9 * early(share(0, 0.7, reached))) * tall)
+			pose(
+				frame,
+				sway(
+					6 + 5 * swing(reached - 0.04, 6, 2.6),
+					3 * swing(reached, 5, 2.4),
+					-outer * 10 * swing(reached, 5.2, 2.1),
+					now
+				),
+				inFront(frame, 0.36 - 0.14 * heaves(since - breaks + WIDER, 6, 3.5) + 0.12 * swing(reached, 6, 2.4)),
+				0,
+				now
+			)
+			once("reached", reached >= 0, function()
+				sound("DomeHit")
+				gustBox.CFrame = CF(at(0, 70, -330)) * rotation * turned(math.pi / 2, 0, 0)
+				gust:Emit(many(150))
+				rollBox.CFrame = CF(at(0, 3, -30))
+				roll:Emit(many(46))
+				stomp(frame, 30)
+			end)
 		else
-			pose(face(STANDS + 16 * tall, 0, 0), target(), 5 * grown, now)
+			-- It leans into the push, and all of it trembles with the beam.
+			pose(
+				face(STANDS + (SKIDS + 5 * since) * tall, 0),
+				sway(7, -5 + 0.5 * rough * math.sin(now * 47), 0.5 * rough * math.sin(now * 39), now),
+				moon.hole,
+				(6 + 0.7 * math.sin(now * 67)) * rough,
+				now
+			)
 		end
 		local tip = held.muzzle()
 		local drift = moved(since / lasts)
-		local gun = shoulder(face(STANDS, 0, 0)).Position
+		local gun = shoulder(face(STANDS + SKIDS * tall, 0)).Position
 		-- Over the shoulder while it shoots, then from far behind.
 		local eye = if isWide
 			then at((92 - 16 * drift) * outer, 100 * tall + 6, 156 - 26 * drift)
 			else gun + stageWay(V(outer * (30 - 4 * since), 7, 44 - 8 * since))
-		moon(eye, cracked, broken)
-		shoot(tip.Position, tip.Position:Lerp(target(), 0.05 + 0.95 * flies), grown, 1, now)
+		shoot(tip.Position, tip.Position:Lerp(moon.hole, 0.05 + 0.95 * flies), grown, 1, now)
 		if grown > 0.01 then
 			glowAt(tip, eye, 26 * grown, grown)
 		end
-		local hit = FilmKit.facing(target(), eye)
+		local hit = FilmKit.facing(moon.hole, eye)
 		if flies >= 1 and broken < 0 then
 			local shines = 0.9 + 0.1 * math.sin(now * 60)
-			struck.set(hit * CF(0, 0, 60), 520 * shines, 520 * shines, 0.05 + 0.4 * (1 - grown))
-			struckFlare.set(hit * CF(0, 0, 70), 1500 * shines, 700 * shines, 0.15 + 0.5 * (1 - grown))
+			struck.set(hit * CF(0, 0, 60), 520 * shines, 520 * shines, 0.15 + 0.6 * (1 - grown))
+			struckFlare.set(hit * CF(0, 0, 70), 1500 * shines, 700 * shines, 0.2 + 0.6 * (1 - grown))
 		end
 		once("hit", flies >= 1, function()
 			sound("HeavyHit")
@@ -932,12 +958,9 @@ local function build(
 		once("breaks", broken >= 0, function()
 			sound("Explode", 1.2)
 			sound("MortarBurst", 1.2)
-			sound("DomeHit")
-			rollBox.CFrame = CF(at(0, 3, 0))
-			roll:Emit(many(40))
 		end)
 		-- The light of the breaking moon on the mech.
-		local lit = if broken >= 0 then 0.4 + 0.6 * math.exp(-broken * 2) else 0.35 * grown
+		local lit = if broken >= 0 then 0.4 + 0.6 * math.exp(-broken * 1.4) else 0.35 * grown
 		lamp(1, at(20, 104, -52), hex("FFB060"), 7 * lit)
 		lamp(2, at(-46, 70, -44), hex("FFB060"), 7 * lit)
 		lamp(3, at(8, 20, -44), hex("FFB060"), 5 * lit)
@@ -952,24 +975,41 @@ local function build(
 			filter.TintColor = WHITE:Lerp(hex("FFD2A0"), 0.75 * math.exp(-broken * 0.9))
 		end
 		-- Quiet and a little darker, right before.
-		stops -= 0.8 * smooth(share(breaks - 0.3, breaks, since)) * (if broken < 0 then 1 else 0)
+		stops -= 0.9 * smooth(share(breaks - 0.3, breaks, since)) * (if broken < 0 then 1 else 0)
 		if isWide then
-			view(eye, eye + stageWay(V(-50 * outer, 28, -200)), 62 + 4 * early(share(0, 0.4, broken)), 4 * outer)
+			view(eye, eye + stageWay(V(-50 * outer, 28, -200)), 62 + 5 * early(share(0, 0.5, broken)), 4 * outer)
 		else
 			local middle = at(MOON.X, MOON.Y, MOON.Z)
-			view(eye, eye + (middle - eye).Unit * 200 + stageWay(V(-outer * 42, -26, 0)), 58, 4 * outer)
+			view(eye, eye + (middle - eye).Unit * 200 + stageWay(V(-outer * 42, -26, 0)), 58 - 5 * since, 4 * outer)
 		end
-		rush(target(), GOLD, if broken < 0 then 0 else 0.7 * (1 - share(0, 0.7, broken)), now, 1.9)
+		rush(moon.hole, GOLD, if broken < 0 then 0 else 0.7 * (1 - share(0, 0.35, broken)), now, 1.9)
 		if broken >= 0 then
-			star(target(), WHITE, high * (0.8 + 5 * broken), 35, share(0.05, 0.16, broken))
-			flash(broken, 0.6, 2.6)
+			star(moon.hole, WHITE, high * (0.8 + 5 * broken), 35, share(0.05, 0.16, broken))
+			flash(broken, 0.45, 2.2)
 		end
 	end
 
+	-- Close to what is left of the moon: its pieces turn and fly past the camera, with fire between them.
+	local function drawRuin(since: number, lasts: number, now: number)
+		local drift = moved(since / lasts)
+		pose(face(-6, math.pi + 0.8 * outer), sway(6, 0, 0, now), nil, 0, now)
+		local eye = at((150 - 40 * drift) * outer, 250 - 20 * drift, -260 - 120 * drift)
+		filter.TintColor = WHITE:Lerp(hex("FFD2A0"), 0.25)
+		once("ruin", true, function()
+			sound("Explode", 0.7)
+		end)
+		view(eye, at(MOON.X - 60 * outer, MOON.Y - 30, MOON.Z), 58 - 4 * drift, -5 * outer)
+	end
+
 	local function drawPoster(since: number, now: number)
-		-- It has turned its back on what is left of the moon.
-		local turn = math.pi + 0.3 * outer
-		local frame = face(-6, turn, 0)
+		-- It turns its back on what is left of the moon and comes to rest, heavily.
+		local turns = early(share(0, 0.62, since))
+		local frame = face(-6, math.pi + (0.3 + 0.55 * (1 - turns) - 0.05 * swing(since - 0.5, 7, 4)) * outer)
+		local settled = since - 0.5
+		once("rests", settled >= 0, function()
+			sound("Step", 1.2)
+			stomp(frame, 16)
+		end)
 		local settles = moved(early(share(0, 3.2, since)))
 		-- Close enough that the part fills a good share of the picture. It starts on the part and pulls back.
 		local pulls = moved(early(share(0, 0.45, since)))
@@ -978,8 +1018,14 @@ local function build(
 			(74 + 12 * (1 - pulls)) * tall,
 			(62 + 20 * pulls + 7 * settles) * tall
 		)
-		pose(frame, at(-outer * 230, 190 * tall, 130), 0, now)
-		moon(eye, 1, 0.9 + since * 0.45)
+		local raises = heaves(since - 0.15, 6.5, 4)
+		pose(
+			frame,
+			sway(3 + 6 * swing(settled, 7.5, 3.4), -2 * swing(settled, 6.5, 3), outer * 2.5 * swing(settled, 6, 3), now),
+			at(-outer * 230, (60 + 130 * raises) * tall, 130),
+			0,
+			now
+		)
 		local tip = held.muzzle()
 		glowAt(tip, eye, 9, 0.6)
 		local gun = held.block.Position
@@ -1059,6 +1105,7 @@ local function build(
 		{ at = CHARGE, sun = SUN.charge, draw = drawCharge },
 		{ at = FIRES, sun = SUN.fires, draw = drawFires },
 		{ at = HIT, sun = SUN.ready, draw = drawHit },
+		{ at = RUIN, sun = SUN.ready, draw = drawRuin },
 		{
 			at = POSTER,
 			sun = SUN.poster,
@@ -1074,15 +1121,8 @@ local function build(
 		muzzleCore,
 		muzzleFlare,
 		glint,
-		moonCard,
-		cracks,
-		core,
-		coreGlow,
-		coreRays,
 	}
-	for _, group in { rings, waves, pieces } do
-		table.move(group, 1, #group, #cards + 1, cards)
-	end
+	table.move(rings, 1, #rings, #cards + 1, cards)
 	local current = 0
 	local function draw(now: number)
 		local order = 1
@@ -1115,13 +1155,14 @@ local function build(
 		speed.ImageTransparency, ink.ImageTransparency = 1, 1
 		filter.Saturation, filter.Contrast, filter.TintColor = 0, 0, WHITE
 		cover.BackgroundTransparency = 1
-		stops, light = 0, 1
+		stops, light, cracked = 0, 1, 0
 		tint = WHITE:Lerp(color, share(TURNS, TURNS + 0.12, now))
 		for _, crack in crackParts do
 			crack.Color = tint
 		end
 		local ends = if shots[order + 1] then shots[order + 1].at else ENDS
 		shot.draw(now - shot.at, ends - shot.at, now)
+		moon.show(camera.CFrame.Position, cracked, now - BREAKS)
 		peak.tune(stops, light)
 	end
 

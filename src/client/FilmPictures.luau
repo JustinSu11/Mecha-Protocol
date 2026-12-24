@@ -18,24 +18,34 @@ end
 
 -- For the film in which the mech uses its new part.
 local action: { [string]: string } = {
-	moon = TEST .. "moon.png",
-	cracks = TEST .. "moon-cracks.png",
-	core = TEST .. "moon-core.png",
-	chunks1 = TEST .. "moon-chunks1.png",
-	chunks2 = TEST .. "moon-chunks2.png",
-	chunks3 = TEST .. "moon-chunks3.png",
-	chunks4 = TEST .. "moon-chunks4.png",
 	speed = TEST .. "speed.png",
 	burst = TEST .. "burst.png",
 	slash = TEST .. "slash.png",
 	shock = TEST .. "shock.png",
 	beam = TEST .. "beam.png",
 	star = TEST .. "stars4.png",
-	meteor = TEST .. "meteor.png",
 }
+
+-- The pieces of the moon, by the names in `MoonBreak`, such as `p01-rock`.
+local function mesh(name: string): string
+	return `{TEST}{name}.mesh`
+end
 
 return {
 	Action = action,
+	mesh = mesh,
+	moonCrust = TEST .. "moon-crust.png",
+	moonRock = TEST .. "moon-rock-hot.png",
+	-- Moments of simulated fire and dust: four sheets of 4 by 4, one of 4 by 4, and two of 8 by 8.
+	fireball = {
+		TEST .. "fireball-1.png",
+		TEST .. "fireball-2.png",
+		TEST .. "fireball-3.png",
+		TEST .. "fireball-4.png",
+	},
+	jet = TEST .. "jet.png",
+	puff = TEST .. "puff.png",
+	dusts = TEST .. "dusts.png",
 	High = sky("high"),
 	Night = sky("night"),
 	Dawn = sky("dawn"),

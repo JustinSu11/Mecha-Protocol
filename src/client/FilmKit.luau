@@ -124,6 +124,39 @@ function FilmKit.card(parent: Instance, image: string, color: Color3, bright: nu
 	}
 end
 
+-- Moving fire or smoke: `sheets` hold its moments in rows of `across`, all of one size. `age` goes from 0 to 1, and `clear` is as
+-- for a card.
+export type Flip = { set: (frame: CFrame, wide: number, high: number, age: number, clear: number) -> () }
+function FilmKit.flip(parent: Instance, sheets: { string }, across: number, bright: number): Flip
+	local wall, surface = panel(parent, bright)
+	surface.CanvasSize = Vector2.new(512, 512)
+	local cell = 1024 / across
+	local pictures: { ImageLabel } = {}
+	for index, sheet in sheets do
+		local picture = paint(surface, sheet, Color3.new(1, 1, 1))
+		picture.ImageRectSize = Vector2.new(cell, cell)
+		pictures[index] = picture
+	end
+	local moments = across * across
+	return {
+		set = function(frame: CFrame, wide: number, high: number, age: number, clear: number)
+			surface.Enabled = clear < 1
+			if clear >= 1 then
+				return
+			end
+			wall.Size = Vector3.new(wide, high, 0.2)
+			wall.CFrame = frame
+			local moment = math.clamp(age * moments * #sheets // 1, 0, moments * #sheets - 1)
+			for index, picture in pictures do
+				-- Every sheet stays loaded, so none of them flickers when its turn comes.
+				picture.ImageTransparency = if index == moment // moments + 1 then clear else 1
+			end
+			local now = moment % moments
+			pictures[moment // moments + 1].ImageRectOffset = Vector2.new(now % across, now // across) * cell
+		end,
+	}
+end
+
 -- An explosion out of the ground: eight painted moments that melt into each other, and their heat on top. `age` goes from 0 to 1, and
 -- outside of that nothing shows. The ground is `BLAST_GROUND` of its size above the lower edge.
 local MOMENTS = 8
@@ -194,6 +227,8 @@ export type Air = {
 	isRing: boolean?,
 	-- One of the four puffs of the dust picture.
 	isDust: boolean?,
+	-- A sheet of 8 by 8 moments that plays once.
+	isMoving: boolean?,
 	-- It appears at once instead of fading in.
 	isSudden: boolean?,
 }
@@ -232,6 +267,11 @@ function FilmKit.air(parent: Instance, frame: CFrame, size: Vector3, look: Air):
 		air.FlipbookFramerate = NumberRange.new(0)
 		air.FlipbookStartRandom = true
 		-- It is painted with its light from above.
+		air.Rotation = NumberRange.new(-25, 25)
+	end
+	if look.isMoving then
+		air.FlipbookLayout = Enum.ParticleFlipbookLayout.Grid8x8
+		air.FlipbookMode = Enum.ParticleFlipbookMode.OneShot
 		air.Rotation = NumberRange.new(-25, 25)
 	end
 	air.Transparency = NumberSequence.new({
