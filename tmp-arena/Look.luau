@@ -8,17 +8,20 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local Look = {}
 
--- Where the camera stands and what it looks at, in studs from the middle of the yard, and how wide it sees in degrees.
+-- Where the camera stands and what it looks at: across and along in studs from the middle of the yard, with the height
+-- over the ground there between them, and how wide it sees in degrees.
 local VIEWS = {
-	air = { from = Vector3.new(-1500, 2500, 3900), at = Vector3.new(150, 0, -100), wide = 50 },
-	over = { from = Vector3.new(-1150, 470, 330), at = Vector3.new(400, 90, -230), wide = 66 },
-	low = { from = Vector3.new(-640, 102, 640), at = Vector3.new(0, 130, 0), wide = 70 },
-	giant = { from = Vector3.new(-900, 900, 900), at = Vector3.new(0, 120, 0), wide = 60 },
-	gully = { from = Vector3.new(-420, 60, 40), at = Vector3.new(0, 70, 30), wide = 72 },
-	road = { from = Vector3.new(-690, 118, -930), at = Vector3.new(-690, 270, -1700), wide = 70 },
-	flats = { from = Vector3.new(-330, 109, 2420), at = Vector3.new(-930, 150, 1900), wide = 70 },
-	ring = { from = Vector3.new(2660, 91, 1100), at = Vector3.new(2560, 150, -300), wide = 66 },
-	pit = { from = Vector3.new(1430, 155, -1330), at = Vector3.new(900, -190, -1990), wide = 74 },
+	air = { from = Vector3.new(-3750, 6200, 9750), at = Vector3.new(375, 0, -250), wide = 50 },
+	over = { from = Vector3.new(-2875, 420, 825), at = Vector3.new(1000, 200, -575), wide = 66 },
+	low = { from = Vector3.new(-1600, 100, 1600), at = Vector3.new(0, 300, 0), wide = 70 },
+	giant = { from = Vector3.new(-2250, 1700, 2250), at = Vector3.new(0, 300, 0), wide = 60 },
+	gully = { from = Vector3.new(-1050, 100, 100), at = Vector3.new(0, 200, 75), wide = 72 },
+	road = { from = Vector3.new(-1725, 100, -2325), at = Vector3.new(-1725, 200, -4250), wide = 70 },
+	flats = { from = Vector3.new(-825, 100, 6050), at = Vector3.new(-2325, 200, 4750), wide = 70 },
+	ring = { from = Vector3.new(6650, 100, 2750), at = Vector3.new(6400, 200, -750), wide = 66 },
+	pit = { from = Vector3.new(3575, 250, -3325), at = Vector3.new(2250, 60, -4975), wide = 74 },
+	rock = { from = Vector3.new(1500, 95, -1350), at = Vector3.new(2900, 300, -1550), wide = 70 },
+	mechs = { from = Vector3.new(1300, 330, -150), at = Vector3.new(2900, 200, -1500), wide = 70 },
 }
 
 -- Moves what stands in the arena today out of the way. Nothing is deleted.
@@ -32,6 +35,42 @@ function Look.clear(yard)
 	end
 	aside.Parent = ServerStorage
 	print("moved aside", #aside:GetChildren(), "groups")
+end
+
+-- Takes today's hangar, which stands inside the new ring, and everything around it out of the way. Nothing is deleted.
+function Look.hangarAway(yard)
+	local aside = Instance.new("Folder")
+	aside.Name = "OldHangar"
+	for _, child in yard:GetChildren() do
+		if child.Name ~= "Arena" and child.Name ~= "SpawnPoints" then
+			child.Parent = aside
+		end
+	end
+	aside.Parent = ServerStorage
+	print("moved aside", #aside:GetChildren(), "groups of the hangar")
+end
+
+-- Two blocks in the size of mechs, 100 and 330 studs, to judge the rocks by.
+function Look.blocks(yard)
+	for _, item in { { 1900, -1250, 100 }, { 2250, -1150, 330 } } do
+		local block = Instance.new("Part")
+		block.Name = "SizeBlock"
+		block.Anchored = true
+		block.Size = Vector3.one * item[3]
+		block.Color = if item[3] > 200 then Color3.fromRGB(40, 90, 200) else Color3.fromRGB(200, 40, 30)
+		block.Position = Look.over(yard, Vector3.new(item[1], item[3] / 2, item[2]))
+		block.Parent = yard.Arena
+	end
+end
+
+-- A place given as across, height over the ground and along.
+function Look.over(yard, at)
+	local only = RaycastParams.new()
+	only.FilterType = Enum.RaycastFilterType.Include
+	only.FilterDescendantsInstances = { workspace.Terrain }
+	local middle = yard:GetPivot().Position
+	local hit = workspace:Raycast(middle + Vector3.new(at.X, 1700, at.Z), Vector3.yAxis * -2600, only)
+	return Vector3.new(middle.X + at.X, (if hit then hit.Position.Y else middle.Y) + at.Y, middle.Z + at.Z)
 end
 
 -- The Clear sky of src/shared/Skies.luau on the branch feat/bright-skies (83cb068).
@@ -172,7 +211,7 @@ function Look.measure(yard)
 	local worst = 0
 	for _, list in { Map.lifts, Map.sites } do
 		for _, at in list do
-			local hit = workspace:Raycast(middle + Vector3.new(at.X, 900, at.Z), Vector3.yAxis * -1300, only)
+			local hit = workspace:Raycast(middle + Vector3.new(at.X, 1700, at.Z), Vector3.yAxis * -2600, only)
 			local off = if hit then hit.Position.Y - middle.Y - at.Y else math.huge
 			if math.abs(off) > 1 then
 				print(`off by {off} at {at}`)
@@ -188,7 +227,7 @@ function Look.measure(yard)
 		print("in the pit:", part:GetFullName(), part.Position, part.Size)
 	end
 	-- Just outside and just inside an opening.
-	for _, out in { 3230, 3190, 3000 } do
+	for _, out in { 8030, 7990, 7700 } do
 		local hit = workspace:Raycast(middle + Vector3.new(60, 100, out), Vector3.yAxis * -300)
 		print(
 			"ground at the first opening,",
@@ -202,19 +241,25 @@ end
 
 -- A view by its name, or site 1 to 10 from the way in that the plan gives it.
 function Look.at(name)
+	local yard = workspace.SoloYard
 	local view = VIEWS[name]
 	if typeof(name) == "number" then
-		local Map = require(script.Parent.Map)
-		local site = Map.sites[name]
-		local out = Map.views[name]
-		view = { from = site + out, at = site + Vector3.new(0, 95, 0), wide = 66 }
+		local site = require(script.Parent.Map).sites[name]
+		-- From the side of the arena's middle, where most mechs come from.
+		local way = Vector3.new(-site.X, 0, -site.Z).Unit * 1050
+		view = {
+			from = Vector3.new(site.X + way.X, 100, site.Z + way.Z),
+			at = Vector3.new(site.X, 240, site.Z),
+			wide = 66,
+		}
 	end
+	local from, at = Look.over(yard, view.from), Look.over(yard, view.at)
 	local camera = workspace.CurrentCamera
 	local size = camera.ViewportSize
 	camera.CameraType = Enum.CameraType.Scriptable
 	camera.FieldOfView = math.deg(2 * math.atan(math.tan(math.rad(view.wide / 2)) * size.Y / size.X))
-	camera.CFrame = CFrame.lookAt(view.from, view.at)
-	camera.Focus = CFrame.new(view.at)
+	camera.CFrame = CFrame.lookAt(from, at)
+	camera.Focus = CFrame.new(at)
 end
 
 return Look
