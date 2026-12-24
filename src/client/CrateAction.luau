@@ -278,8 +278,7 @@ local function build(
 	motes.Enabled = true
 
 	-- ---------- the moon
-	local moonCard = FilmKit.card(world, ACTION.moon, WHITE, 1.25)
-	local halo = FilmKit.card(world, FilmPictures.glow, hex("FFF1DC"), 1)
+	local moonCard = FilmKit.card(world, ACTION.moon, WHITE, 1.05)
 	local cracks = FilmKit.card(world, ACTION.cracks, WHITE, 3)
 	local core = FilmKit.card(world, ACTION.core, WHITE, 2.4)
 	local coreGlow = FilmKit.card(world, FilmPictures.glow, hex("FF8A3C"), 2)
@@ -293,7 +292,7 @@ local function build(
 	local pieces: { FilmKit.Card } = {}
 	for index = 1, #CHUNKS do
 		local sheets = { ACTION.chunks1, ACTION.chunks2, ACTION.chunks3, ACTION.chunks4 }
-		local card = FilmKit.card(world, sheets[(index - 1) // 4 + 1], WHITE, 1.5)
+		local card = FilmKit.card(world, sheets[(index - 1) // 4 + 1], WHITE, 1.15)
 		local cell = (index - 1) % 4
 		card.picture.ImageRectSize = Vector2.new(512, 512)
 		card.picture.ImageRectOffset = Vector2.new(cell % 2, cell // 2) * 512
@@ -315,7 +314,6 @@ local function build(
 		local facing = FilmKit.facing(middle, eye)
 		local full = RADIUS * 2 / 0.92
 		local isWhole = broken < 0
-		halo.set(facing * CF(0, 0, -60), RADIUS * 4.4, RADIUS * 4.4, if isWhole then 0.55 else 1)
 		moonCard.set(facing, full, full, if isWhole then 0 else 1)
 		local hole = CF(HOLE.X * RADIUS, HOLE.Y * RADIUS, 0)
 		-- The cracks run out from the hole.
@@ -341,17 +339,17 @@ local function build(
 				if isWhole then 1 else 0
 			)
 		end
-		local heat = 1.9 + 0.7 * grown + 0.05 * age
+		local heat = 2.15 + 0.8 * grown + 0.05 * age
 		local fades = share(0.3, 3.4, age)
 		core.set(
-			facing * CF(0, 0, -20) * turned(0, 0, age * 0.1),
+			facing * CF(0, 0, -200) * turned(0, 0, age * 0.1),
 			heat * RADIUS,
 			heat * RADIUS,
 			if isWhole then 1 else 0.25 * fades
 		)
-		coreGlow.set(facing * CF(0, 0, -40), RADIUS * 5.5, RADIUS * 5.5, if isWhole then 1 else 0.15 + 0.35 * fades)
+		coreGlow.set(facing * CF(0, 0, -420), RADIUS * 5.5, RADIUS * 5.5, if isWhole then 1 else 0.15 + 0.35 * fades)
 		coreRays.set(
-			facing * CF(0, 0, -50) * turned(0, 0, age * 0.08),
+			facing * CF(0, 0, -480) * turned(0, 0, age * 0.08),
 			RADIUS * 6,
 			RADIUS * 6,
 			if isWhole then 1 else 0.3 + 0.3 * fades
@@ -388,10 +386,10 @@ local function build(
 	local beams: { { cone: FilmKit.Cone, near: number, far: number, clear: number } } = {}
 	for _, one in
 		{
-			{ image = FilmPictures.glow, color = color, near = 60, far = 260, clear = 0.35 },
-			{ image = ACTION.beam, color = FIRE, near = 34, far = 170, clear = 0 },
-			{ image = ACTION.beam, color = GOLD, near = 20, far = 110, clear = 0 },
-			{ image = ACTION.beam, color = WHITE, near = 11, far = 64, clear = 0 },
+			{ image = FilmPictures.glow, color = color, near = 66, far = 280, clear = 0.2, adds = 0 },
+			{ image = ACTION.beam, color = FIRE, near = 40, far = 190, clear = 0, adds = 0.1 },
+			{ image = ACTION.beam, color = GOLD, near = 22, far = 112, clear = 0, adds = 0.5 },
+			{ image = ACTION.beam, color = WHITE, near = 9, far = 50, clear = 0, adds = 1 },
 		}
 	do
 		local cone = FilmKit.cone(world, one.image, 1, one.color, 1)
@@ -404,7 +402,9 @@ local function build(
 			cone.beam.TextureLength = 60000
 			cone.beam:SetTextureOffset(0.5)
 		end
-		cone.beam.Brightness = if one.color == WHITE then 3 else 1.5
+		cone.beam.Brightness = if one.color == WHITE then 3 else 1.6
+		-- Added to a bright sky, every color turns white. So the outer layers cover it instead.
+		cone.beam.LightEmission = one.adds
 		table.insert(beams, { cone = cone, near = one.near, far = one.far, clear = one.clear })
 	end
 	-- `grown` is how thick it is, from 0 to 1.
@@ -545,6 +545,7 @@ local function build(
 	end
 	local shadow = stroke(716, 262, 1420, INK, 10)
 	local panel = stroke(700, 246, 1400, color, 11)
+	local small = { stroke(700, 98, 760, INK, 12), stroke(700, 394, 980, INK, 10) }
 	local set = Sets.of[best]
 	local job = string.upper(Parts.jobs[best] or part.kind)
 	local center = Enum.TextXAlignment.Center
@@ -696,7 +697,7 @@ local function build(
 		held.slide(CF(V(16 * outer, 56, -14) * (1 - comes)) * turned(-0.9 * (1 - comes), 1.3 * (1 - comes), 0))
 		pose(frame, nil, 0, now)
 		local spot = shoulder(frame).Position
-		local eye = spot + stageWay(V(reach * 1.25 * outer, -reach * 0.3, -reach * 1.5))
+		local eye = spot + stageWay(V(reach * 1.05 * outer, -reach * 0.16, -reach * 1.2))
 		local to = spot + stageWay(V(-reach * 0.1 * outer, reach * (0.18 + 0.3 * (1 - comes)), 0))
 		lamp(1, spot + (eye - spot).Unit * 34 + V(0, 20, 0), IVORY, 4)
 		lamp(2, spot + (eye - spot).Unit * 16, GOLD, if since >= touches then 14 * (1 - share(0, 0.35, after)) else 0)
@@ -723,7 +724,8 @@ local function build(
 		end
 		-- The camera gives way when it hits.
 		local push = if isStill then 0 else 0.14 * early(share(0, 0.2, after))
-		view(eye + (eye - spot) * push, to, 50, 7 * outer)
+		light = 0.62
+		view(eye + (eye - spot) * push, to, 52, 7 * outer)
 		rush(spot, WHITE, if since < touches then 0.9 else 0.9 * (1 - share(0, 0.25, after)), now, 1.3)
 		if since >= touches then
 			star(spot, WHITE, high * (0.5 + 3 * after), 70, share(0, 0.09, after))
@@ -743,7 +745,8 @@ local function build(
 			+ side * reach * (0.62 - 0.06 * flies)
 			- Vector3.yAxis * reach * (0.04 + 0.12 * flies)
 			+ block.LookVector * reach * (0.1 + 0.3 * flies)
-		lamp(1, spot + side * 26 + V(0, 18, 0), IVORY, 4)
+		light = 0.5
+		lamp(1, spot + side * 26 + V(0, 18, 0), IVORY, 2)
 		lamp(2, spot + side * 20 - V(0, 20, 0), color, 4)
 		once("along", true, function()
 			sound("Turn")
@@ -754,10 +757,16 @@ local function build(
 		view(eye, spot, 46, (8 - 12 * flies) * outer)
 	end
 
+	-- It stands sideways like a gunslinger, with its new part toward the camera. `left` is how far it still has to walk.
+	local SIDEWAYS = -0.75 * outer
+	local function sideways(left: number, back: number): CFrame
+		return stands(-math.sin(SIDEWAYS) * -left, 0, STANDS + math.cos(SIDEWAYS) * left + back, SIDEWAYS)
+	end
+
 	local function drawReady(since: number, lasts: number, now: number)
 		-- Its last steps to the edge, then the barrel goes up to the moon.
 		local walked = share(0, 0.72, since)
-		local frame = face(WAITS + (STANDS - WAITS) * walked, 0, 0)
+		local frame = sideways((WAITS - STANDS) * (1 - walked), 0)
 		local ahead = at(rest.Position.X, actor.height * 0.95, -1500)
 		local lifts = smooth(share(0.5, 1.05, since))
 		pose(frame, ahead:Lerp(target(), lifts), 0, now)
@@ -786,9 +795,9 @@ local function build(
 		-- Right in front of the barrel and below it, so it towers over the camera with the sky behind it.
 		local ahead = (tip.LookVector * V(1, 0, 1)).Unit
 		local eye = tip.Position
-			+ ahead * (34 - 8 * drift)
-			+ stageWay(V(outer * (17 - 5 * drift), 0, 0))
-			- Vector3.yAxis * (17 - 2 * drift)
+			+ ahead * (29 - 8 * drift)
+			+ stageWay(V(outer * (14 - 5 * drift), 0, 0))
+			- Vector3.yAxis * (15 - 2 * drift)
 		local grows = late(share(0, 0.9, through)) * 0.85 + 0.15 * through
 		glowAt(tip * CF(0, 0, -1.5), eye, 4 + 18 * grows, 0.3 + 0.7 * grows)
 		if pullBox and pullBox:IsA("BasePart") then
@@ -882,7 +891,12 @@ local function build(
 		-- The beam arrives, stays, and thins out right before the moon breaks.
 		local flies = share(0, 0.12, since)
 		local grown = 1 - smooth(share(breaks - 0.34, breaks - 0.14, since))
-		pose(face(STANDS + 16 * tall, 0, 0), target(), 5 * grown, now)
+		pose(
+			if since >= breaks - WIDER then sideways(0, 14 * tall) else face(STANDS + 16 * tall, 0, 0),
+			target(),
+			5 * grown,
+			now
+		)
 		local tip = held.muzzle()
 		local drift = moved(since / lasts)
 		local isWide = since >= breaks - WIDER
@@ -922,7 +936,7 @@ local function build(
 			lamp(4, at(outer * 84, 70 * tall, 64), hex("D8CCFF"), 3)
 			lamp(5, at(outer * 20, 50 * tall, 88), hex("C8C0FF"), 2.5)
 		else
-			lamp(4, gun + stageWay(V(outer * 26, 14, 30)), IVORY, 3)
+			light = 0.5
 		end
 		-- The sky takes on the color of the fire.
 		if broken >= 0 then
@@ -948,24 +962,30 @@ local function build(
 		local turn = math.pi + 0.3 * outer
 		local frame = face(-6, turn, 0)
 		local settles = moved(early(share(0, 3.2, since)))
-		local eye = at((58 * broad - 6 * settles) * outer, 12, (176 - 16 * settles) * tall)
+		-- Close enough that the part fills a good share of the picture. It starts on the part and pulls back.
+		local pulls = moved(early(share(0, 0.45, since)))
+		local eye = at(
+			((-36 + 34 * broad) - 22 * (1 - pulls)) * outer,
+			(74 + 12 * (1 - pulls)) * tall,
+			(66 + 28 * pulls + 7 * settles) * tall
+		)
 		pose(frame, at(-outer * 230, 190 * tall, 130), 0, now)
 		moon(eye, 1, 0.9 + since * 0.45)
 		local tip = held.muzzle()
 		glowAt(tip, eye, 9, 0.6)
 		local gun = held.block.Position
 		local toEye = (eye - gun).Unit
-		lamp(1, gun + toEye * 34 + V(0, 18, 0), IVORY, 4)
+		lamp(1, gun + toEye * 30 + V(0, 16, 0), IVORY, 3)
 		lamp(2, gun + toEye * 26 - V(0, 26, 0), hex("FFC49A"), 2.5)
 		lamp(3, at(30, 60 * tall, 66), hex("DDE4FF"), 1.6)
 		lamp(5, at(40, 112 * tall, -40), FIRE, 12)
 		lamp(6, at(-46, 100 * tall, -40), FIRE, 12)
-		light = 0.75
+		light = 0.62
 		once("poster", true, function()
 			sound("LevelUp")
 			sound("AlertRare")
 		end)
-		view(eye, at(8 * broad * outer, 76 * tall, 0), 60, 3 * outer)
+		view(eye, at((-34 + 26 * broad * pulls) * outer, (90 + 6 * (1 - pulls)) * tall, 0), 62, 3 * outer)
 		-- The words slam in.
 		local shown = since - 0.28
 		once("title", shown >= 0, function()
@@ -977,6 +997,10 @@ local function build(
 		local fits = if broad > 0.5 then math.min(1, (wide - 380) / 1240) else math.min(1, wide / 1420)
 		panel.Size = UDim2.fromOffset(1400 * comes, 350)
 		shadow.Size = UDim2.fromOffset(1420 * comes, 355)
+		for order, one in small do
+			local grows = early(share(0.16, 0.34, shown))
+			one.Size = UDim2.fromOffset((if order == 1 then 760 else 980) * grows, if order == 1 then 230 else 220)
+		end
 		for order, words in lines do
 			local lands = share(0.1 + order * 0.07, 0.24 + order * 0.07, shown)
 			words.label.TextTransparency = 1 - lands
@@ -1041,7 +1065,6 @@ local function build(
 		muzzleCore,
 		muzzleFlare,
 		glint,
-		halo,
 		moonCard,
 		cracks,
 		core,
