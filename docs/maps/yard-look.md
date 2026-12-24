@@ -35,4 +35,4 @@ In the picture the screens show a painted fight and sample text. In the game the
 
 ## Numbers
 
-The yard has 810 pieces and about 545,000 triangles in 40 different meshes, the largest with under 5,000. Nobody has seen it in Studio yet, and its frame rate is **not measured yet**.
+The yard has 814 pieces and about 545,000 triangles in 40 different meshes, the largest with under 5,000. Nobody has seen it in Studio yet, and its frame rate is **not measured yet**.
