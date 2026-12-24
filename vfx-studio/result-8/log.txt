@@ -1,0 +1,45 @@
+Speed test close up, 24 December 2026, tmp/vfx-fps code 31d6535d against dev c5077c01, local copy, one player, 1920x1080, saved graphics level 10.
+"old" is dev, "none" is no effects. Playtest 11:49:42 to 11:56 UTC, on this PC only: "phone" means the lighter effects, not a phone's speed.
+
+NOT FULLY QUIET
+play.rbxl (another window) was in Play before, during and after. yard-d.rbxl was opening when I started, and was in Play and
+in front of my window at 11:55:01, right after the phone run. I can't tell when it started or came to the front.
+In "Load 36", round 1 of none and new has a slowest 1% of 72 and 79 ms, also without any effects, so something else disturbed it.
+Other windows (share of the PC, about), 11:49:18, right before: play cpu 1.7% gpu 5.2%, yard cpu 3.5% gpu 0.8%, stay-longer-test cpu 0.7% gpu 1.3%, alpha-test41 cpu 0.3% gpu 1.2%.
+11:55:01, after both runs: play cpu 3.0% gpu 5.8%, yard cpu 1.3% gpu 6.5%, stay-longer-test and alpha-test41 under 0.5%.
+11:56:02, after the stills: play cpu 2.0% gpu 7.6%, yard cpu 0.8% gpu 7.3%, the other two under 0.5%.
+
+dev shows at most 12 copies of a frequent effect and leaves out the rest, as in the real game, so old draws less than new
+(see load-old.jpg and load-new.jpg, taken after the measuring). No railguns are in this test.
+No errors from the effect scripts, only the loading warnings for 16 pictures at the start.
+
+== Load 36
+VFX LOAD round 1, old effects: 18.19 ms a picture (55.0 FPS), slowest 1% 34.9 ms, 0.25 ms of it to start effects, 242 hits a second, RenderCPUFrameTime 0.01637, RenderGPUFrameTime 0.00589, FrameTime 0.01820, SceneDrawcallCount 609.01364
+VFX LOAD round 1, none effects: 22.42 ms a picture (44.6 FPS), slowest 1% 71.9 ms, 0.00 ms of it to start effects, 235 hits a second, RenderCPUFrameTime 0.02013, RenderGPUFrameTime 0.00262, FrameTime 0.02219, SceneDrawcallCount 527.68097
+VFX LOAD round 1, new effects: 25.19 ms a picture (39.7 FPS), slowest 1% 79.0 ms, 0.59 ms of it to start effects, 236 hits a second, RenderCPUFrameTime 0.02267, RenderGPUFrameTime 0.00660, FrameTime 0.02516, SceneDrawcallCount 701.24528
+VFX LOAD round 2, none effects: 18.39 ms a picture (54.4 FPS), slowest 1% 29.5 ms, 0.00 ms of it to start effects, 242 hits a second, RenderCPUFrameTime 0.01697, RenderGPUFrameTime 0.00249, FrameTime 0.01839, SceneDrawcallCount 531.36294
+VFX LOAD round 2, new effects: 20.57 ms a picture (48.6 FPS), slowest 1% 29.3 ms, 0.47 ms of it to start effects, 241 hits a second, RenderCPUFrameTime 0.01877, RenderGPUFrameTime 0.00646, FrameTime 0.02059, SceneDrawcallCount 713.21233
+VFX LOAD round 2, old effects: 22.22 ms a picture (45.0 FPS), slowest 1% 37.4 ms, 0.31 ms of it to start effects, 238 hits a second, RenderCPUFrameTime 0.02004, RenderGPUFrameTime 0.00699, FrameTime 0.02222, SceneDrawcallCount 613.63956
+VFX LOAD round 3, new effects: 21.82 ms a picture (45.8 FPS), slowest 1% 36.7 ms, 0.48 ms of it to start effects, 241 hits a second, RenderCPUFrameTime 0.01987, RenderGPUFrameTime 0.00609, FrameTime 0.02183, SceneDrawcallCount 729.39201
+VFX LOAD round 3, old effects: 19.87 ms a picture (50.3 FPS), slowest 1% 29.8 ms, 0.26 ms of it to start effects, 242 hits a second, RenderCPUFrameTime 0.01805, RenderGPUFrameTime 0.00627, FrameTime 0.01988, SceneDrawcallCount 607.64570
+VFX LOAD round 3, none effects: 17.83 ms a picture (56.1 FPS), slowest 1% 26.0 ms, 0.00 ms of it to start effects, 243 hits a second, RenderCPUFrameTime 0.01644, RenderGPUFrameTime 0.00242, FrameTime 0.01782, SceneDrawcallCount 515.21513
+Averages of the three rounds (in brackets: rounds 2 and 3 only)
+none frame ms 19.55 (18.11); slowest 1% ms 42.47 (27.75); CPU ms 17.85 (16.70); GPU ms 2.51 (2.45); hits a second 240.00 (242.50); draw calls 524.75 (523.29)
+new  frame ms 22.53 (21.20); slowest 1% ms 48.33 (33.00); CPU ms 20.44 (19.32); GPU ms 6.38 (6.27); hits a second 239.33 (241.00); draw calls 714.62 (721.30)
+old  frame ms 20.09 (21.05); slowest 1% ms 34.03 (33.60); CPU ms 18.15 (19.04); GPU ms 6.38 (6.63); hits a second 240.67 (240.00); draw calls 610.10 (610.64)
+
+== Load 36 phone
+VFX LOAD round 1, old effects: 18.98 ms a picture (52.7 FPS), slowest 1% 29.9 ms, 0.27 ms of it to start effects, 241 hits a second, RenderCPUFrameTime 0.01713, RenderGPUFrameTime 0.00608, FrameTime 0.01898, SceneDrawcallCount 617.65877
+VFX LOAD round 1, none effects: 19.27 ms a picture (51.9 FPS), slowest 1% 32.1 ms, 0.00 ms of it to start effects, 241 hits a second, RenderCPUFrameTime 0.01761, RenderGPUFrameTime 0.00269, FrameTime 0.01927, SceneDrawcallCount 509.80929
+VFX LOAD round 1, new effects: 19.60 ms a picture (51.0 FPS), slowest 1% 27.9 ms, 0.46 ms of it to start effects, 243 hits a second, RenderCPUFrameTime 0.01792, RenderGPUFrameTime 0.00564, FrameTime 0.01960, SceneDrawcallCount 639.10277
+VFX LOAD round 2, none effects: 17.85 ms a picture (56.0 FPS), slowest 1% 26.2 ms, 0.00 ms of it to start effects, 244 hits a second, RenderCPUFrameTime 0.01650, RenderGPUFrameTime 0.00259, FrameTime 0.01786, SceneDrawcallCount 509.45914
+VFX LOAD round 2, new effects: 19.65 ms a picture (50.9 FPS), slowest 1% 31.1 ms, 0.44 ms of it to start effects, 240 hits a second, RenderCPUFrameTime 0.01793, RenderGPUFrameTime 0.00576, FrameTime 0.01962, SceneDrawcallCount 635.57610
+VFX LOAD round 2, old effects: 19.06 ms a picture (52.5 FPS), slowest 1% 26.5 ms, 0.25 ms of it to start effects, 241 hits a second, RenderCPUFrameTime 0.01731, RenderGPUFrameTime 0.00601, FrameTime 0.01907, SceneDrawcallCount 606.33492
+VFX LOAD round 3, new effects: 19.42 ms a picture (51.5 FPS), slowest 1% 27.8 ms, 0.43 ms of it to start effects, 240 hits a second, RenderCPUFrameTime 0.01779, RenderGPUFrameTime 0.00604, FrameTime 0.01941, SceneDrawcallCount 633.71567
+VFX LOAD round 3, old effects: 19.62 ms a picture (51.0 FPS), slowest 1% 32.3 ms, 0.27 ms of it to start effects, 242 hits a second, RenderCPUFrameTime 0.01781, RenderGPUFrameTime 0.00619, FrameTime 0.01963, SceneDrawcallCount 626.80229
+VFX LOAD round 3, none effects: 17.51 ms a picture (57.1 FPS), slowest 1% 27.0 ms, 0.00 ms of it to start effects, 244 hits a second, RenderCPUFrameTime 0.01612, RenderGPUFrameTime 0.00249, FrameTime 0.01751, SceneDrawcallCount 509.84694
+Averages of the three rounds (in brackets: rounds 2 and 3 only)
+none frame ms 18.21 (17.68); slowest 1% ms 28.43 (26.60); CPU ms 16.74 (16.31); GPU ms 2.59 (2.54); hits a second 243.00 (244.00); draw calls 509.71 (509.65)
+new  frame ms 19.56 (19.54); slowest 1% ms 28.93 (29.45); CPU ms 17.88 (17.86); GPU ms 5.81 (5.90); hits a second 241.00 (240.00); draw calls 636.13 (634.65)
+old  frame ms 19.22 (19.34); slowest 1% ms 29.57 (29.40); CPU ms 17.42 (17.56); GPU ms 6.09 (6.10); hits a second 241.33 (241.50); draw calls 616.93 (616.57)
+
