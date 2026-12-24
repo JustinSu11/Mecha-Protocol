@@ -293,7 +293,7 @@ Justin approved the filled offer and the filter row on 2026-12-21, and asked for
 
 #### The sounds of the screens
 
-**With your eyes closed you should still know what happened.** Justin sent a [video](https://www.tiktok.com/@oddblockstudios) on 2026-12-21 and asked to use it for this game. It asks for a sound on everything you can press, one palette that fits the theme, no overlapping sounds, respect for the volume setting, and a reward sound only after the result is confirmed. The sounds themselves and the numbers are Claude's choices.
+**With your eyes closed you should still know what happened.** Justin sent a [video](https://www.tiktok.com/@oddblockstudios) on 2026-12-21 and asked to use it for this game. It asks for a sound on everything you can press, one palette that fits the theme, no overlapping sounds, respect for the volume setting, and a reward sound only after the result is confirmed. The sounds themselves and the numbers are Claude's choices. They are [made again](#what-the-game-sounds-like) too.
 
 | Sound | When | What it is |
 | --- | --- | --- |
@@ -1110,15 +1110,17 @@ Justin asked on 2026-12-20 to start making the effects: "lets start making vfx".
 
 ### What the game sounds like
 
-On 2026-12-23 Justin asked for sounds everywhere: "Not just fight sounds, ui sounds too. Anything in the game that needs sound". On 2026-12-24 he found them too weak: "Sounds need to be better", and never with our current sounds as a reference, because "its like training on bad data". So the fight sounds are made again from zero, next to Armored Core 6 and Robocraft. For the cannon he picked "plasma". Everything below that isn't in quotes is Claude's choice, to tune in playtests. The buttons and windows are under [The sounds of the screens](#the-sounds-of-the-screens).
+**All sounds are made again.** On 2026-12-24 Justin found them too weak ("Sounds need to be better") and gave all of them to Danny's agent, which starts from zero: no sound we have now is a base or a reference, because "its like training on bad data". [The list of sounds](../sounds/game/README.md) says when each one plays. What this section says about how a sound sounds describes the old ones, until the new ones are in. When, how far and how many at once stays.
+
+Justin heard two versions of four sounds on 2026-12-22 and picked: "I like roblox for cannon and sonniss for everything else." He had asked for free recordings, with Armored Core as the reference. On 2026-12-23 he asked for the rest: "Not just fight sounds, ui sounds too. Anything in the game that needs sound". Everything below that isn't in quotes is Claude's choice, to tune in playtests. The buttons and windows are under [The sounds of the screens](#the-sounds-of-the-screens).
 
 | Group | What is heard |
 | --- | --- |
-| Railgun | A hard electric crack, then a whine that falls in pitch, and no blast. On an earlier one Justin said: "railgun is more like energy sounding and less explosiony" |
-| Machine gun | A short, heavy autocannon shot. Four recordings take turns, and the last shot rolls away when the mech stops firing |
-| Cannon | A burst of plasma with heavy steel behind it. Where it lands has a blast of its own, which goes on for over two seconds |
+| Railgun | Electricity first, no blast: a breaker is thrown, a zap falls in pitch, arcs crackle out. On an earlier one Justin said: "railgun is more like energy sounding and less explosiony" |
+| Machine gun | A short autocannon shot with a thump and a clank. Four recordings take turns |
+| Cannon | A crack, a deep blast, then the breech shuts |
 | Other weapons | Every other gun when it fires, a missile that locks on, an arm that swings, a repair beam while it is on, a mortar shell that whistles down on whoever stands close |
-| Hits | A bullet that rings on plate, a deep blow for missiles and fists, bursts on the ground and in the air, a shield, the dome, a blade, two mechs that crash into each other |
+| Hits | A bullet on plate, a deep blow for cannons, missiles and fists, bursts on the ground and in the air, a shield, the dome, a blade, two mechs that crash into each other |
 | Big moments | A shield that breaks or comes back, a part that breaks off, a mech that explodes, a blink, an EMP and the arcs of jammed weapons |
 | Movement | Steps, jumps, hard landings, thrusters, hover pads, wheels, tracks and skating legs |
 | Only the player | A hit that counts, a kill, a heartbeat at low Power, looted Scrap, their own mech that explodes |
@@ -1133,9 +1135,9 @@ On 2026-12-23 Justin asked for sounds everywhere: "Not just fight sounds, ui sou
 - **What you hear is what you see.** A hit that shows on the shield sounds like the shield, and a cloaked mech gives away neither its engine nor its landing.
 - **Few at once.** Each sound has its own limit, and of thrusters, wheels and beams only the closest few play.
 - **Sets of grades 10 to 12 have a voice.** Each of the 15 sets has one sound for firing and one for hitting, on top of the normal one. Both together are no louder than the normal one alone, so a strong part doesn't drown the others out, and a fast gun has its voice only twice a second. The Dragonstorm EMP, the ice wolf's blink and the breaking mirror shield have a sound of their own.
-- **Measured against Armored Core 6 and Robocraft.** What makes their weapons strong is that a shot stays loud: Armored Core's big cannon keeps within 2 dB of its peak for 1.3 seconds, and Robocraft's plasma for 0.4. Ours had faded after about 0.3. None of their audio is used.
-- **Where they come from:** recordings from the free Sonniss bundles, with layers made in code on top. The license covers games but forbids passing the sounds on, so the files aren't in this public repo.
-- **A sound without an uploaded file is silent.** The IDs are in `src/shared/SoundFiles.luau`. A new file starts with 0 as its ID, and the steps, the crates and the reward windows would play their old sound until it has one.
+- **Shaped like Armored Core 6.** Eight of its weapons were measured in [this recording](https://www.youtube.com/watch?v=VqdD0zY-KL0): every shot is loudest below 80 Hz, and how bright it is tells the weapons apart. None of its audio is used.
+- **Where they come from:** the cannon's six recordings are free ones in the Creator Store, which the game plays together. All others are mixed from the free Sonniss bundles. Their license covers games but forbids passing the sounds on, so the files aren't in this public repo. [sounds/fight](../sounds/fight/make.py) mixes the first three again.
+- **A sound without an uploaded file is silent.** All 124 files are uploaded, with their IDs in `src/shared/SoundFiles.luau`. A new one starts with 0 as its ID, and the steps, the crates and the reward windows would play their old sound until it has one.
 - **There is no music.** Nobody has decided on any.
 
 ### Scrap and repairs in a match

@@ -429,7 +429,7 @@ A lesson has a heading with the next free number and these lines:
 
 - **Meant:** The first menu sounds were made from pure tones after reading guides about good sound. Justin found them bad and wants real references behind them. Reading about taste isn't a reference: a reference is the thing itself. The fight sounds were then improved by adding layers to our own old ones, which kept what was weak about them.
 - **Sure:** yes
-- **Do:** Before making a sound, get the audio of shipped games like ours and measure it next to yours, over its whole length and not only the first moment. Start from recordings of real objects. Tones only go on top. Never use our own current sound as the base, the reference or the bar. Let him hear ours beside the reference before anything is uploaded.
+- **Do:** Before making a sound, listen to shipped games like ours. Make sounds of real, heavy things, not pure tones. Never use a sound we already have as the base, the reference or the bar. Let Justin hear the new one beside the reference before anything is uploaded.
 - **From:** Justin, 2026-12-24
 - **Check:** by eye: Justin listens to ours beside a real game on one page
 - **Repeats:** 1

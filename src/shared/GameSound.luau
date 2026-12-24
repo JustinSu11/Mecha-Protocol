@@ -2,7 +2,7 @@
 -- What the game sounds like, without any Roblox objects: how far each sound is heard, how many of it play at once, and
 -- which one a gun, a hit or a crate makes. `SoundFiles` has our own recordings. The sounds of buttons and windows are
 -- in `UiSound`. `src/client/GameSounds.luau` plays all of this.
--- Justin picks the fight sounds by ear. The cannon is the one he picked on 2026-12-24. Every number is Claude's choice.
+-- Justin picks the sounds by ear. Every number is Claude's choice.
 local Grades = require("./Grades")
 local Parts = require("./Parts")
 local Sets = require("./Sets")

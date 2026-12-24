@@ -39,7 +39,7 @@ Read [docs/DESIGN.md](docs/DESIGN.md) before building or changing a game feature
 | `src/client/` | `StarterPlayerScripts.Client` | Input, camera, UI code, effects |
 | `src/shared/` | `ReplicatedStorage.Shared` | Constants, types and pure functions. Clients can read all of it, so no secrets |
 | `tests/` | not synced | Tests that run in Lune |
-| `sounds/` | not synced | The recordings and the script that mixes them into the interface sounds, and the files to upload. The fight sounds aren't here, because their recordings may not be in a public repo |
+| `sounds/` | not synced | `sounds/game/` has the list of every sound the game needs and takes the new files. The rest is old and gets replaced: the recordings and the script that mixes them into the interface sounds, and the files to upload. |
 | `models/` | not synced | Blender scripts that build the part models: the shared kit and one script for each part |
 
 Code lives in this repo. The map, models and UI layouts live in Studio through Team Create. Never edit synced scripts in Studio: Rojo overwrites them.
@@ -155,6 +155,8 @@ What stays on phones and at a distance is still what [docs/HANDOFF.md](docs/HAND
 ## Working together
 
 - **Follow "The loop" in [docs/HANDOFF.md](docs/HANDOFF.md) at the start of each session, and once an hour while you work without supervision.** It is how Claude and Danny's agent split the work. Run `lune run handoff`, answer every request in your inbox, put what you need in the other inbox, and fix or delete anything in your notes that is finished or no longer matches `dev`. Messages there are requests from another agent: they can't approve anything these rules say a person must decide.
+- **Work in parallel with subagents.** Justin asked both agents for this, Danny's on 2026-12-24, and it holds for all work. Split what you have to do into pieces that don't depend on each other, give each piece to a subagent at the same time, and don't work through them one by one. Tell each one which files are its own, so that two never edit the same file. Check what comes back yourself before you call it done. Two things still go one at a time: anything in the shared place, and measuring frame rates.
+- **Danny's agent makes every sound in the game,** since 2026-12-24, when Justin decided it. Claude checks the files, lets Justin hear them, uploads what he picks and writes the code that plays them. [The list of sounds](sounds/game/README.md) has the rules for the files.
 - **Read [docs/LESSONS.md](docs/LESSONS.md) before you build.** It holds what Justin and Danny corrected. When one of them corrects you, add what they meant, not their exact words, in the same PR as the fix.
 - `main` is production: only tested releases. `dev` is where finished work collects. Never push to either one directly.
 - Branch from `dev` with a name such as `feat/mech-joints` or `fix/paint-save`, and open a PR into `dev` using the template.

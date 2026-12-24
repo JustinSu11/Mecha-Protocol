@@ -3,7 +3,7 @@
 -- ID 0 is not uploaded yet and stays silent. The volumes make every sound as loud next to the cannon as on the page
 -- that Justin and Danny pick from. When each one plays is in `GameSound`.
 return {
-	-- The fight sounds made from zero on 2026-12-24.
+	-- These seven wait for the new files from Danny's agent.
 	Cannon = { { 0, 0.41 } },
 	CannonHit = { { 0, 0.33 } },
 	Railgun = { { 0, 0.37 } },
