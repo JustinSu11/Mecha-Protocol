@@ -80,6 +80,10 @@ local function seek(mech: Model, from: Vector3, path: Vector3, degrees: number, 
 	local best = -1
 	local bestHit: RaycastResult? = nil
 	for _, other in MechHealth.enemiesOf(mech) do
+		-- Turning onto a cloaked mech would give it away.
+		if other:GetAttribute("Cloaked") == true then
+			continue
+		end
 		local to = other:GetBoundingBox().Position - from
 		local straightness = to.Unit:Dot(path.Unit)
 		if to.Magnitude <= path.Magnitude and straightness > best and Aim.within(straightness, degrees) then
@@ -507,7 +511,14 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 				end
 			elseif gun.fly then
 				local other = hit and hit.Instance.Parent
-				if hit and other and other:IsA("Model") and table.find(MechHealth.enemiesOf(mech), other) then
+				-- A cloaked mech can't be locked: the missile only flies on to where it was aimed.
+				if
+					hit
+					and other
+					and other:IsA("Model")
+					and other:GetAttribute("Cloaked") ~= true
+					and table.find(MechHealth.enemiesOf(mech), other)
+				then
 					chases = hit.Instance
 				end
 				local flight = Homing.launch(muzzle, to, path.Magnitude, gun.fly, chases)
