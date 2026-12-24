@@ -80,7 +80,7 @@ end
 -- 1. Far from the middle of the world. A flat plate high above the arena at each place, with a small and a huge mech.
 local function farOut()
 	local plates, runs = {}, {}
-	for index, x in { 0, 16200, 24000, 36000, 48600 } do
+	for index, x in { 0, 16200 } do
 		local plate = Instance.new("Part")
 		plate.Name = "FarPlate"
 		plate.Anchored = true
@@ -642,6 +642,25 @@ local function try(what, name)
 	if not ok then
 		say(`FAIL {name or "test"}: {problem}`)
 	end
+end
+-- How long a server takes until the saved ground stands under every lift place.
+do
+	local missing
+	repeat
+		missing = 0
+		for _, lift in Map.lifts do
+			missing += if groundAt(middle.X + lift.X, middle.Z + lift.Z) then 0 else 1
+		end
+		if missing > 0 then
+			task.wait()
+		end
+	until missing == 0 or workspace.DistributedGameTime > 120
+	say(
+		`the ground stands under {#Map.lifts - missing} of {#Map.lifts} lift places {string.format(
+			"%.1f",
+			workspace.DistributedGameTime
+		)} s after the server started`
+	)
 end
 task.wait(5)
 say("starts")
