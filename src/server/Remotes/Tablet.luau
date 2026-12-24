@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Archive = require(ReplicatedStorage.Shared.Archive)
 local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
 local MechLayout = require(ReplicatedStorage.Shared.MechLayout)
+local LookupBudget = require(script.Parent.Parent.LookupBudget)
 local PlayerData = require(script.Parent.Parent.PlayerData)
 local Showcase = require(script.Parent.Parent.Showcase)
 
@@ -15,6 +16,8 @@ local Tablet = {}
 -- Seconds a player has to wait between two requests, and between two of the same kind.
 local SHORTEST_GAP = 0.5
 local WAIT: { [string]: number } = { upload = 30, copy = 5, remove = 2, report = 10 }
+-- A refused or failed upload shares nothing, so it only waits long enough to spare the text filter.
+local REFUSED_UPLOAD_WAIT = 3
 local TRY_AGAIN = "The archive can't be reached right now. Try again in a minute."
 
 local function isSlot(value: number): boolean
@@ -73,7 +76,11 @@ function Tablet.start()
 			elseif action == "browse" and (a == "copies" or a == "newest") then
 				answer = Showcase.browse(a, player.UserId)
 			elseif action == "uploads" and type(a) == "number" and isUserId(a) then
-				answer = Showcase.uploads(a, player.UserId)
+				if a ~= player.UserId and not Showcase.knows(a) and not LookupBudget.take(player) then
+					problem = "Please wait a moment"
+				else
+					answer = Showcase.uploads(a, player.UserId)
+				end
 			elseif action == "upload" and type(a) == "string" then
 				local build = data.builds[data.selected]
 				local problems = BuildRules.problems(build, data.owned)
@@ -115,7 +122,9 @@ function Tablet.start()
 		end)
 		busy[player] = nil
 		times.any = now
-		if WAIT[action] then
+		if action == "upload" and (problem or not ok) then
+			times[action] = now - WAIT.upload + REFUSED_UPLOAD_WAIT
+		elseif WAIT[action] then
 			times[action] = now
 		end
 		if not ok then
