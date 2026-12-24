@@ -1,0 +1,44 @@
+CreatorWarning] Warning: Failed to apply StyleRule property 'CornerRadius' from '>> .RoundedCorner8 ::UICorner': Unable to cast string to UDim
+CreatorWarning] Warning: Failed to apply StyleRule property 'CornerRadius' from '>> .RoundedCorner8 ::UICorner': Unable to cast string to UDim
+CreatorWarning] Warning: Failed to apply StyleRule property 'CornerRadius' from '>> .RoundedCorner8 ::UICorner': Unable to cast string to UDim
+CreatorWarning] Warning: Failed to apply StyleRule property 'CornerRadius' from '>> .RoundedCorner8 ::UICorner': Unable to cast string to UDim
+CreatorWarning] Warning: The archive can't reach its data stores: You must publish this place to the web to access DataStore.
+CreatorWarning] Warning: Clans can't reach their data stores: You must publish this place to the web to access DataStore.
+CreatorWarning] Warning: Studio tester kit: every part, crate and color. It is never saved. Set Workspace TesterKit to false to stop
+CreatorWarning] Warning: Couldn't look up <player>'s weekly reward: ServerScriptService.Server.Showcase:59: The archive's data stores couldn't be opened
+CreatorOutput] FILM loaded
+CreatorOutput] FILM before: clock 14.50 bright 0.00 exposure 0.28 fx Lamp glow,Sun shafts,YardAir,YardGrade,YardSky
+CreatorOutput] FILM built in 438 ms
+CreatorOutput] FILM second 0: 52 frames, worst 143 ms
+CreatorOutput] FILM second 1: 60 frames, worst 21 ms
+CreatorOutput] FILM second 2: 60 frames, worst 23 ms
+CreatorOutput] FILM second 3: 60 frames, worst 26 ms
+CreatorOutput] FILM second 4: 60 frames, worst 21 ms
+CreatorOutput] FILM second 5: 60 frames, worst 22 ms
+CreatorOutput] FILM second 6: 60 frames, worst 21 ms
+CreatorOutput] FILM second 7: 60 frames, worst 20 ms
+CreatorOutput] FILM second 8: 60 frames, worst 28 ms
+CreatorOutput] FILM second 9: 59 frames, worst 24 ms
+CreatorOutput] FILM second 10: 52 frames, worst 110 ms
+CreatorOutput] FILM second 11: 50 frames, worst 60 ms
+CreatorOutput] FILM second 12: 60 frames, worst 20 ms
+CreatorOutput] FILM second 13: 60 frames, worst 21 ms
+CreatorOutput] FILM after: clock 14.50 bright 0.00 exposure 0.28 fx Lamp glow,Sun shafts,YardAir,YardGrade,YardSky left: nil nil nil copies 0 Enum.CameraType.Custom
+CreatorOutput] TAKE
+CreatorOutput] FILM before: clock 14.50 bright 0.00 exposure 0.28 fx Lamp glow,Sun shafts,YardAir,YardGrade,YardSky
+CreatorOutput] FILM built in 235 ms
+CreatorOutput] FILM second 0: 49 frames, worst 150 ms
+CreatorOutput] FILM second 1: 59 frames, worst 46 ms
+CreatorOutput] FILM second 2: 60 frames, worst 19 ms
+CreatorOutput] FILM second 3: 60 frames, worst 20 ms
+CreatorOutput] FILM second 4: 60 frames, worst 20 ms
+CreatorOutput] FILM second 5: 60 frames, worst 20 ms
+CreatorOutput] FILM second 6: 60 frames, worst 21 ms
+CreatorOutput] FILM second 7: 60 frames, worst 20 ms
+CreatorOutput] FILM second 8: 60 frames, worst 20 ms
+CreatorOutput] FILM second 9: 60 frames, worst 21 ms
+CreatorOutput] FILM second 10: 56 frames, worst 36 ms
+CreatorOutput] FILM second 11: 44 frames, worst 110 ms
+CreatorOutput] FILM second 12: 48 frames, worst 58 ms
+CreatorOutput] FILM second 13: 60 frames, worst 19 ms
+CreatorOutput] FILM after: clock 14.50 bright 0.00 exposure 0.28 fx Lamp glow,Sun shafts,YardAir,YardGrade,YardSky left: nil nil nil copies 0 Enum.CameraType.Custom
