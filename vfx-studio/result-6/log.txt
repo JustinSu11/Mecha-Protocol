@@ -1,0 +1,8 @@
+Sixth look, 24 December 2026, tmp/vfx-fps 32ef1013, local copy, one player. Other Studio windows were in playtests.
+The times in the file names are about right, bolts-end-enlarged.jpg is cut out of bolts-early.jpg and enlarged 8 times.
+
+Beam: no stripes and no gaps. Its glow turns stronger in a hard step where the end piece starts, clearest on the yellow one.
+Blue beam: the dark edge can hardly be seen any more. Brightness of the sky side next to it (0 to 255), at x 1100:
+before (dbea8619) down to 153, now 174 to 180, about the same as the sky.
+EMP dome: no line across the ground, the outline goes down to the ring.
+No errors from the effect scripts, only the loading warnings for 16 pictures at the start.
