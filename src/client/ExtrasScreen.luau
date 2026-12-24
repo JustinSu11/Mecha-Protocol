@@ -469,7 +469,7 @@ function ExtrasScreen.start()
 				ask("Palette", pack.id)
 			elseif not Builder.refusal() then
 				menu.hide()
-				Builder.open()
+				Builder.open(nil, true)
 			end
 		end)
 	end

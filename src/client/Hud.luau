@@ -14,6 +14,7 @@ local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local Guide = require(script.Parent:WaitForChild("Guide"))
 local HangarHead = require(script.Parent:WaitForChild("HangarHead"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local MatchRewardPopup = require(script.Parent:WaitForChild("MatchRewardPopup"))
 local MouseLock = require(script.Parent:WaitForChild("MouseLock"))
 local PadKeys = require(script.Parent:WaitForChild("PadKeys"))
@@ -738,14 +739,7 @@ function Hud.start()
 		local scoreText = state:GetAttribute("Scoreboard")
 		local board = Scoreboard.decode(if typeof(scoreText) == "string" then scoreText else "")
 		local ownSquad = Scoreboard.squadOf(board, player.UserId)
-		resultsBand.show(
-			if hasCard then results else nil,
-			screen,
-			board,
-			ownSquad,
-			shown.timeLeft,
-			isPracticing(player)
-		)
+		resultsBand.show(if hasCard then results else nil, screen, board, ownSquad, shown.timeLeft)
 		-- The squads' scores show during the player's own fight, above the plate.
 		local ownScore: Scoreboard.Squad? = nil
 		if hasPanel and ownSquad then
@@ -814,7 +808,7 @@ function Hud.start()
 		skip.Position = UDim2.new(0.5, 0, 0.02, below)
 		listenForSkip(skip.Visible)
 		local skipName = if step == "Crate" or step == "Airlock" then "HIDE" else "SKIP"
-		skip.Text = if PadKeys.isUsed() then `HOLD R1 TO {skipName}` else skipName
+		skip.Text = if PadKeys.isUsed() then `HOLD {KeyNames.pad(Enum.KeyCode.ButtonR1)} TO {skipName}` else skipName
 		if skip.Visible then
 			local at, size = plate.frame.AbsolutePosition, plate.frame.AbsoluteSize
 			local button = skip.AbsolutePosition

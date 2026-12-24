@@ -1,8 +1,8 @@
 --!strict
 -- Weapon switching, as in Robocraft: one round picture for each kind of weapon the mech carries, from the Fight frames
--- in docs/screens/robocraft. The picked kind has a thick white ring and fires; the others have a thin grey one. Keys 1 to 9
--- pick a kind, the D-pad goes left and right, and a tap or click on a picture picks it. Shown only while the mech is
--- armed and carries two kinds or more, since one kind leaves nothing to pick.
+-- in docs/screens/robocraft. The picked kind has a thick white ring and fires; the others have a thin gray one. Keys 1 to
+-- 9 pick a kind, 0 the tenth, the D-pad goes left and right, and a tap or click on a picture picks it. Shown only while
+-- the mech is armed and carries two kinds or more, since one kind leaves nothing to pick.
 local ContextActionService = game:GetService("ContextActionService")
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
@@ -32,6 +32,8 @@ local KEYS = {
 	Enum.KeyCode.Seven,
 	Enum.KeyCode.Eight,
 	Enum.KeyCode.Nine,
+	-- The tenth kind, as in most games. An eleventh has no key.
+	Enum.KeyCode.Zero,
 }
 -- In pixels, as in the design: the circle on a PC and on a phone held sideways, how wide a kind is with its name, the
 -- room below the circle for the name, the ring, the plate with the key, and how far the row sits from the edge. Then how
@@ -226,6 +228,8 @@ function WeaponBar.start()
 		local firing = WeaponPick.firing(kinds, wanted or mech:GetAttribute("Weapon"))
 		local bottomLeft, bottomWide = atBottom(#kinds)
 		local small = bottomLeft == nil
+		-- How far a name may reach to the right of the row's left end.
+		local nameEnd = math.huge
 		local usual = if small then PHONE_WIDTH else PC_WIDTH
 		local wide = bottomWide
 		row.AnchorPoint = Vector2.new(0, if small then 0 else 1)
@@ -242,6 +246,7 @@ function WeaponBar.start()
 			})
 			wide = each
 			row.Position = UDim2.fromOffset(left, top)
+			nameEnd = screen.X - GAP / 2 - left
 		else
 			row.Position = UDim2.new(0, bottomLeft or 0, 1, -PC_BOTTOM)
 		end
@@ -277,8 +282,11 @@ function WeaponBar.start()
 			-- It has the width of the design, also over a narrower picture.
 			made.name.Visible = picked or wide == usual or TextPx.capitals(made.name.Text, letters) <= wide
 			made.name.Size = UDim2.fromOffset(usual, made.name.TextSize)
+			-- The name can be wider than its narrow picture, so at the right it moves in to stay on the screen.
+			local over = math.ceil(math.max(0, (at - 0.5) * wide + usual / 2 - nameEnd))
+			made.name.Position = UDim2.new(0.5, -over, 1, 0)
 			local key = table.find(all, kind) or at
-			made.badge.Text = tostring(key)
+			made.badge.Text = tostring(key % 10)
 			-- A controller steps through the kinds, so no button picks one by itself.
 			made.badge.Visible = not small and key <= #KEYS and KeyNames.onKeys()
 		end

@@ -38,6 +38,7 @@ local TITILLIUM = {
 		["◀"] = 92,
 		["▶"] = 92,
 		B = 61,
+		Circle = 240,
 	},
 }
 
@@ -414,8 +415,19 @@ end
 local parent = make("ScreenGui")
 local show = load("AfterDeath").create(parent)
 local earned = { scrap = 1600, xp = 200, matchRewards = {}, contracts = {}, crates = {}, feats = {} }
-for screenName, size in { PC = { 1920, 1080 }, sideways = { 844, 390 }, upright = { 360, 640 } } do
-	show("Fight", earned, false, roblox.Vector2.new(size[1], size[2]))
+-- A PlayStation says Circle where an Xbox says B.
+for screenName, given: { any } in
+	{
+		PC = { 1920, 1080, "ButtonB" },
+		sideways = { 844, 390, "ButtonB" },
+		upright = { 360, 640, "ButtonB" },
+		["upright with a PlayStation controller"] = { 360, 640, "ButtonCircle" },
+		["a PlayStation's TV"] = { 1110, 590, "ButtonCircle" },
+		["PC with a PlayStation controller"] = { 1920, 1080, "ButtonCircle" },
+	}
+do
+	input.named = given[3]
+	show("Fight", earned, false, roblox.Vector2.new(given[1], given[2]))
 	local card = assert(parent:FindFirstChildOfClass("Frame"), "no card")
 	local choices = 0
 	for _, button in card:GetChildren() do
@@ -439,11 +451,12 @@ for screenName, size in { PC = { 1920, 1080 }, sideways = { 844, 390 }, upright 
 		for _, label in words do
 			local from, to = letters(label, found[label])
 			local plate = found[key]
-			assert(from >= plate.x + plate.w, `the key covers {label.Text} on {screenName}`)
-			-- In the middle of the button, or on a narrow one in the middle of what is left beside 28 pixels for a key.
-			local off = (from + to) / 2 - button.Size.X.Offset / 2
-			local isNarrow = button.Size.X.Offset < 130
-			assert(math.abs(off - (if isNarrow then 14 else 0)) <= 2, `{label.Text} is off on {screenName}`)
+			local gap = from - plate.x - plate.w
+			assert(gap >= 4, `the key is {gap} pixels from {label.Text} on {screenName}`)
+			-- In the middle of the button, or on a narrow one in the middle of what the key leaves free.
+			local wide = button.Size.X.Offset
+			local middle = if wide < 130 then (plate.x + plate.w + wide) / 2 else wide / 2
+			assert(math.abs((from + to) / 2 - middle) <= 3, `{label.Text} is off on {screenName}`)
 		end
 	end
 	assert(choices == 3, `{choices} choices on {screenName}`)

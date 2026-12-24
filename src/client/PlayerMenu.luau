@@ -237,11 +237,19 @@ function PlayerMenu.start()
 		end
 	end
 
-	local function addPrompt(other: Player, character: Model)
-		local root = character:WaitForChild("HumanoidRootPart", 30)
-		if not root or not root:IsA("BasePart") or other.Character ~= character then
-			return
+	local function drop(other: Player)
+		local prompt, gui = prompts[other], drawn[other]
+		prompts[other], drawn[other] = nil, nil
+		if prompt then
+			prompt:Destroy()
 		end
+		if gui then
+			gui:Destroy()
+		end
+	end
+
+	local function addPrompt(other: Player, root: BasePart)
+		drop(other)
 		local prompt = Instance.new("ProximityPrompt")
 		prompt.Name = "Interact"
 		prompt.ActionText = "Interact"
@@ -279,32 +287,13 @@ function PlayerMenu.start()
 		prompt.Parent = root
 		prompts[other] = prompt
 	end
-	local function join(other: Player)
-		if other == player then
-			return
-		end
-		other.CharacterAdded:Connect(function(character)
-			addPrompt(other, character)
-		end)
-		if other.Character then
-			addPrompt(other, other.Character)
-		end
-	end
-	Players.PlayerAdded:Connect(join)
 	Players.PlayerRemoving:Connect(function(other)
-		prompts[other], notes[other] = nil, nil
-		local gui = drawn[other]
-		if gui then
-			gui:Destroy()
-			drawn[other] = nil
-		end
+		drop(other)
+		notes[other] = nil
 		if target == other then
 			wheel.hide()
 		end
 	end)
-	for _, other in Players:GetPlayers() do
-		task.spawn(join, other)
-	end
 
 	-- The same key closes it. The press that opened it can arrive here too, so that one doesn't count.
 	UserInputService.InputBegan:Connect(function(input)
@@ -323,6 +312,14 @@ function PlayerMenu.start()
 				fill()
 			else
 				wheel.hide()
+			end
+		end
+		-- With streaming on, a far pilot's body comes late, leaves and comes back, without an event to wait for. So
+		-- every look asks again which body is here.
+		for _, other in Players:GetPlayers() do
+			local root = rootOf(other)
+			if other ~= player and root and (not prompts[other] or prompts[other].Parent ~= root) then
+				addPrompt(other, root)
 			end
 		end
 		for other, prompt in prompts do
