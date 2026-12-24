@@ -80,6 +80,20 @@ class Mesh:
         self.uvs.append(uvs)
         self.normals.append(normals)
 
+    def take(self, m, item):
+        """Adds a copy of another mesh, placed as an item of the layout says."""
+        start, s = len(self.points), item.get("scale", 1)
+        stretch, q = (s * item.get("wide", 1), s, s), math.radians(item["turn"])
+
+        def turn(v):
+            x, y, z = (v[0], v[2], -v[1]) if item.get("flat") else v
+            return (x * math.cos(q) + z * math.sin(q), y, z * math.cos(q) - x * math.sin(q))
+
+        self.points += [add(item["at"], turn(tuple(c * k for c, k in zip(p, stretch)))) for p in m.points]
+        self.faces += [[start + i for i in face] for face in m.faces]
+        self.uvs += m.uvs
+        self.normals += [[turn(unit(tuple(c / k for c, k in zip(n, stretch)))) for n in normals] for normals in m.normals]
+
     def row_uv(self, row, wide, high, scale=1.0, u0=None):
         """The corners of a face on a row that runs sideways. It is cropped or shrunk, never stretched."""
         a, b = ROWS[row]
@@ -624,6 +638,39 @@ def lamp_bank():
     return m
 
 
+def crane():
+    """The bridge crane over the dock, 744 long between its rails: two box girders, a trolley and a hook. It hangs above the
+    highest mech (330) and the top of the dock (362), and below the roof beams (394)."""
+    m = Mesh("CraneBridge")
+    for s in (-1, 1):
+        for k in range(12):
+            m.block((-341 + k * 62, 377, s * 15), (61.4, 24, 11), {"front": "orange", "back": "orange", "all": "plain orange"}, 1.4)
+            m.block((-310 + k * 62, 377, s * 15), (3, 25.4, 12.6), "plain graphite", 0.5, skip="top")
+        m.block((0, 390.4, s * 15), (744, 2, 3), "steel", 0.3)
+        # The end truck, on the rail.
+        m.block((s * 372, 378, 0), (22, 18, 66), {"left": "graphite", "right": "graphite", "all": "plain graphite"}, 2)
+        m.plate(s * 372 - 9, 370, 18, 6, 33, 1, face="hazard", bevel=0.2)
+        for z in (-22, 22):
+            m.drum((s * 372 - 12, 382, z), (s * 372 + 12, 382, z), 8, "steel", 20, "plain orange")
+    x = 150
+    m.block((x, 372, 0), (54, 30, 18), {"front": "graphite", "back": "graphite", "bottom": "vent", "all": "plain graphite"}, 1.6)
+    m.drum((x - 20, 365, 0), (x + 20, 365, 0), 8, "pipes", 22, "plain orange")
+    for d in (-6, 6):
+        m.tube([(x + d, 362, 0), (x + d, 351, 0)], 0.7, "dark", 6)
+    m.block((x, 347, 0), (18, 9, 8), {"front": "hazard", "back": "hazard", "all": "plain orange"}, 1.2)
+    m.tube([(x, 343, 0), (x, 339.4, 0), (x + 4, 336.6, 0), (x + 7, 339.8, 0)], 1.2, "steel", 8)
+    return m
+
+
+def crane_rail():
+    """One of the two rails of the crane, 480 long, under the roof beams."""
+    m = Mesh("CraneRail")
+    m.block((0, 391, 0), (8, 6, 480), {"left": "beam", "right": "beam", "all": "plain graphite"}, 0.6)
+    for k in range(5):
+        m.block((0, 393, -180 + k * 120 - 55), (20, 10, 10), "plain graphite", 0.8)
+    return m
+
+
 # ---- floor
 
 
@@ -658,6 +705,28 @@ def stage_light():
         for k in range(steps):
             (a, b), (c, d), (e, f), (g, h) = ring(near, k), ring(far, k), ring(far, k + 1), ring(near, k + 1)
             m.face([(a, y, b), (g, y, h), (e, y, f), (c, y, d)], [uv[0], uv[1], uv[2], uv[3]], [(0, 1, 0)] * 4)
+    return m
+
+
+def dock_armor(kind):
+    """Armor for one side of a dock's column, 16 wide, between its walkways. At most 2 studs thick."""
+    m = Mesh(f"DockArmor{kind}")
+    w = 14.6
+    m.plate(-w / 2, 8, w, 6, 0, 1.6, face="hazard", bevel=0.4)
+    white, dark = [WHITE[0], WHITE[1], WHITE[3]], [GRAPHITE[0], GRAPHITE[2]]
+    for i, (y0, y1) in enumerate(((15, 53), (88, 125), (160, 197), (232, 304))):
+        y, last = y0, None
+        while True:
+            row = white if (i + (kind == "B")) % 2 == 0 or last in dark else dark
+            fit = [c for c in row if c != last and y + w * c[3] / c[2] <= y1]
+            if not fit:
+                break
+            last = m.pick.choice(fit)
+            high = w * last[3] / last[2]
+            m.plate(-w / 2, y + 0.3, w, high - 0.6, 0, m.pick.uniform(1.1, 1.9), cell=last, side="dark", bevel=0.5)
+            y += high
+        if y1 - y > 2:
+            m.plate(-w / 2, y + 0.3, w, y1 - y - 0.6, 0, 1.4, face="plain orange" if i % 2 == 0 else "vent", bevel=0.4)
     return m
 
 
@@ -843,7 +912,7 @@ def mirrored(m):
 
 def pieces():
     made = [field_low(k) for k in ("Shutter", "Vents", "Pipes", "Tanks")] + [field_mid(k) for k in "ABC"] + [field_high(k) for k in ("Plain", "Armor")]
-    made += [field_glass(), field_shade(), rib(), riser(), pier_nose(), pier_side(), shaft_panel(), roof_seam(), door_frame(), door_leaf("A"), door_leaf("B"), truss(), roof_panel("Skylight"), roof_panel("Ducts"), lamp_bank(), trench(), track(), stage_light(), floor_ring(True), floor_ring(False), floor_line()]
+    made += [field_glass(), field_shade(), rib(), riser(), pier_nose(), pier_side(), shaft_panel(), roof_seam(), door_frame(), door_leaf("A"), door_leaf("B"), truss(), roof_panel("Skylight"), roof_panel("Ducts"), lamp_bank(), crane(), crane_rail(), trench(), track(), stage_light(), floor_ring(True), floor_ring(False), floor_line(), dock_armor("A"), dock_armor("B")]
     made += [floor_piece("FloorLane", DOOR, DOOR + 361, 0.05, LANE), floor_piece("FloorBay", DOOR + 361, WALL, 0.05, APRON)]
     made += [robot_arm(), hauler(), barrier(), screen_frame()] + [cargo(k) for k in ("Crates", "Tanks", "Reel", "Bench")]
     made += [mark(str(i), 60) for i in range(10)] + [mark(k, w) for k, w in SIZES.items()] + [picture(f"Screen{k}", box, 94) for k, box in SCREENS.items()]
@@ -853,10 +922,10 @@ def pieces():
 # ---- where everything goes
 
 
-def layout(bay=1):
+def everything(bay=1):
     """Every piece of one bay: its name, its place, its turn around y in degrees, and more: scale, wide (stretched along x),
-    flat (lying on the floor) and leaf (of the door)."""
-    pick = random.Random(bay)
+    flat (lying on the floor) and leaf (of the door). Walls come in KINDS versions, so neighbors differ."""
+    pick = random.Random(bay % KINDS)
     put = []
 
     def at(name, x, y, z, turn=0, **more):
@@ -929,6 +998,9 @@ def layout(bay=1):
             # The number of the dock hangs where the seventh lamp in the middle would be.
             if x or i != 6:
                 at("RoofLamps", x, BEAMS - 10, z)
+    at("CraneBridge", 0, 0, 125)
+    for s in (-1, 1):
+        at("CraneRail", s * 372, 0, 60)
     at("FloorLane", 0, 0, 0)
     at("FloorBay", 0, 0, 0)
     for z in (DOOR + 34, DOOR + 357):
@@ -961,6 +1033,11 @@ def layout(bay=1):
         at("StageLight", 0, 0, 0, 45 * k)
         at("FloorRing", 0, 0, 0, 45 * k)
         at("FloorWalk", 0, 0, 0, 45 * k)
+    # Both sides of the dock's columns (COLUMN and COLUMNS in dock.py).
+    for i, z in enumerate((-150, -58, 14, 98, 181)):
+        for s in (-1, 1):
+            at(f"DockArmor{'AB'[i % 2]}", s * 187.2, 0, z - 0.2, -s * 90)
+            at(f"DockArmor{'BA'[i % 2]}", s * 206.8, 0, z - 0.2, s * 90)
     flat("MarkCrest", 0, 0, 180, STAGE + 0.15, scale=3.6)
     flat("MarkLane", -230, lane, 0, scale=0.9)
     flat("MarkBay", -250, -228 - 60, 180, scale=0.72)
@@ -995,6 +1072,54 @@ def layout(bay=1):
     return put
 
 
+# At its lowest graphics level Roblox draws nothing whose nearest point is more than 500 studs away (tried in Studio on
+# 2026-12-24), and in a bay most walls are. So all that stands still is joined into large meshes that each reach through the
+# whole bay: the camera is always inside them. Every second bay uses the same ones. It also costs far fewer draw calls.
+KINDS = 2
+MOST = 18000  # triangles in one mesh. Roblox takes 20,000.
+
+
+def part_of(item):
+    """Which large mesh a piece belongs to, or None for what moves, stands on the floor or carries the bay's number."""
+    name = item["piece"]
+    if name.startswith(("DoorLeaf", "Prop")) or name[4:].isdigit():
+        return None
+    if name in ("FloorLane", "FloorBay"):
+        return name
+    if name.startswith("DockArmor"):
+        return "Armor"
+    return "Hall" if name.startswith(("Roof", "Crane", "Floor", "StageLight")) or item.get("flat") else "Walls"
+
+
+def joined(kind):
+    """The large meshes of one version of the bay, in the bay's own axes."""
+    source, groups = {m.name: m for m in pieces()}, {}
+    size_of = lambda m: sum(len(f) - 2 for f in m.faces)
+    for item in everything(kind):
+        part, m = part_of(item), source[item["piece"]]
+        if part:
+            groups.setdefault((part, m.sheet), []).append((item, m))
+    made = []
+    for (part, sheet), items in groups.items():
+        bins = math.ceil(sum(size_of(m) for _, m in items) / MOST)
+        version = "AB"[kind % KINDS] if part == "Walls" else ""
+        name = lambda i: f"Bay{part}{'' if sheet == 'trim' else sheet.capitalize()}{version}{i + 1 if bins > 1 else ''}"
+        big = [Mesh(name(i), sheet) for i in range(bins)]
+        # The largest first, each into the emptiest mesh, so every mesh gets pieces from all over the bay.
+        for item, m in sorted(items, key=lambda t: -size_of(t[1])):
+            min(big, key=size_of).take(m, item)
+        for m in big:
+            m.tint = items[0][1].tint
+        made += big
+    return made
+
+
+def layout(bay=1):
+    """What gets placed in a bay: the large meshes of its version, and the pieces that are not part of them."""
+    large = [{"piece": m.name, "at": (0, 0, 0), "turn": 0} for m in joined(bay % KINDS)]
+    return large + [item for item in everything(bay) if part_of(item) is None]
+
+
 def to_blender(m):
     import bpy
 
@@ -1012,22 +1137,25 @@ def main():
 
     out = sys.argv[sys.argv.index("--") + 1]
     os.makedirs(out, exist_ok=True)
+    layouts = {bay: layout(bay) for bay in range(1, 33)}
+    used = {item["piece"] for items in layouts.values() for item in items}
     total = {}
-    for m in pieces():
+    for m in {m.name: m for m in pieces() + [m for kind in range(KINDS) for m in joined(kind)]}.values():
+        if m.name not in used:
+            continue
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        data = to_blender(m)
-        o = bpy.data.objects.new(m.name, data)
+        o = bpy.data.objects.new(m.name, to_blender(m))
         bpy.context.scene.collection.objects.link(o)
         total[m.name] = sum(len(f) - 2 for f in m.faces)
         bpy.ops.export_scene.gltf(filepath=os.path.join(out, m.name + ".glb"), export_format="GLB", export_normals=True, export_materials="NONE")
     count = {}
-    for p in layout():
-        count[p["piece"]] = count.get(p["piece"], 0) + 1
-    for name, n in sorted(total.items(), key=lambda t: -t[1] * count.get(t[0], 0)):
-        print(f"{name:18} {n:6} triangles, {count.get(name, 0):3} in a bay")
-    print("one bay:", sum(count.values()), "pieces,", len(count), "different,", sum(total[k] * n for k, n in count.items()), "triangles; largest", max(total.values()))
+    for item in layouts[1]:
+        count[item["piece"]] = count.get(item["piece"], 0) + 1
+    for name, n in sorted(count.items(), key=lambda t: -total[t[0]] * t[1]):
+        print(f"{name:18} {total[name]:6} triangles, {n:3} in a bay")
+    print("one bay:", sum(count.values()), "pieces,", sum(total[k] * n for k, n in count.items()), "triangles;", len(total), "different meshes in the ring, largest", max(total.values()))
     with open(os.path.join(out, "layout.json"), "w") as f:
-        json.dump({bay: layout(bay) for bay in range(1, 33)}, f)
+        json.dump(layouts, f)
 
 
 if __name__ == "__main__":

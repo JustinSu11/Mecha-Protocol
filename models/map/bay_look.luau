@@ -1,18 +1,21 @@
 --!nocheck
 -- Puts the modeled pieces of docs/maps/hangar-look.md in front of the plain parts that giant_bay.luau built.
 --
--- `require(bay_look)(yard, slot, layout, source)` dresses one bay. `layout` is the list that bay.py writes for that bay, and
--- `source[name]` holds the MeshPart of a piece, with its look on it and its middle in the attribute Middle. Nothing it places
--- is solid. Running it again replaces only what it made.
+-- `require(bay_look)(yard, slot, layout, source, looks)` dresses one bay and its dock. `layout` is the list that bay.py
+-- writes for that bay, `source[name]` holds the MeshPart of a piece, with its look on it and its middle in the attribute
+-- Middle, and `looks` the SurfaceAppearance of the pictures "trim" and "floor", for the meshes from dock_skin.py that
+-- dock.luau placed. Nothing it places is solid. Running it again replaces only what it made.
 
 local V = Vector3.new
 -- From the middle of the arena to the middle of a dock, where the layout counts from.
 local DOCK = 4170
 -- What the modeled pieces take the place of. The other plain parts stay as the dark ground behind them.
-local HIDDEN = { RoofBeam = true, HallLamp = true, DoorLeaf = true, HangarDoor = true }
-local GROUND = { Wall = "#3A3E43", Lintel = "#3A3E43", Pier = "#8D8F8F", PierFoot = "#4B5157", Roof = "#4A4F54" }
+local HIDDEN = { RoofBeam = true, HallLamp = true, DoorLeaf = true, HangarDoor = true, PierFoot = true }
+local GROUND = { Wall = "#3A3E43", Lintel = "#3A3E43", Pier = "#6E7071", Roof = "#33373A" }
+-- The plates in the dock's floor take the floor's picture. FLOOR in dock_skin.py has the same two.
+local DOCK_FLOOR = { ["DockFloor Primary"] = "#5B5F63", ["DockFloor Secondary"] = "#7B8084" }
 
-return function(yard, slot, layout, source)
+return function(yard, slot, layout, source, looks)
 	local ring = yard.HangarRing
 	local two = string.format("%02d", slot)
 	local shell = ring[`Shell{two}`]
@@ -43,8 +46,8 @@ return function(yard, slot, layout, source)
 			at *= CFrame.Angles(-math.pi / 2, 0, 0)
 		end
 		part.CFrame = at * CFrame.new(mesh:GetAttribute("Middle") * stretch)
-		-- Shadows come from the large pieces. Marks, lines and small things would only cost time.
-		part.CastShadow = mesh:GetAttribute("Shadow") == true
+		-- The light in the hangar comes from one side through the roof. Only what stands in the hall throws a shadow.
+		part.CastShadow = item.piece == "BayArmor" or string.match(item.piece, "^Prop") ~= nil
 		if item.leaf then
 			part:SetAttribute("Leaf", item.leaf + 1)
 		end
@@ -53,6 +56,9 @@ return function(yard, slot, layout, source)
 	for _, room in { shell, ring.Airlocks[`Airlock{two}`] } do
 		for _, part in room:GetChildren() do
 			if part:IsA("BasePart") then
+				if room == shell then
+					part.CastShadow = false
+				end
 				if HIDDEN[part.Name] then
 					part.Transparency = 1
 				elseif GROUND[part.Name] then
@@ -62,5 +68,26 @@ return function(yard, slot, layout, source)
 		end
 	end
 	look.Parent = ring
-	return `Bay {two}: {#layout} pieces`
+
+	local dressed = 0
+	local dock = ring.Docks:FindFirstChild(`Dock{two}`)
+	for _, part in if dock then dock:GetDescendants() else {} do
+		if part:IsA("MeshPart") and part:GetAttribute("DockPiece") and not string.match(part.Name, "Glow") then
+			local tint = DOCK_FLOOR[part.Name]
+			local skin = (if tint then looks.floor else looks.trim):Clone()
+			if tint then
+				skin.Color = Color3.fromHex(tint)
+			end
+			part.Color = Color3.new(1, 1, 1)
+			part.Material = Enum.Material.SmoothPlastic
+			for _, old in part:GetChildren() do
+				if old:IsA("SurfaceAppearance") then
+					old:Destroy()
+				end
+			end
+			skin.Parent = part
+			dressed += 1
+		end
+	end
+	return `Bay {two}: {#layout} pieces, {dressed} meshes of the dock`
 end
