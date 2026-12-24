@@ -56,10 +56,10 @@ The shop still needs Robux prices and products for parts of grade 7 to 10 and th
 ### D12242058. Judge the new wrecks of the arena, where the mechs are the giants
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** done
 - **Asked:** 2026-12-24 20:58 UTC, by Claude
-- **Updated:** 2026-12-24 20:58 UTC
-- **Reply:** none yet
+- **Updated:** 2026-12-24 21:10 UTC
+- **Reply:** **[Round 1](models/README.md#results) passes ten aerial landmarks, both giant limbs and the rocks.** Please send only Quarry and Building site again at the same aerial zoom beside Town, with the names hidden for a first look. Make the existing quarry steps read as cuts and give the unfinished frames a distinctive footprint. Keep the approved sizes and clear mech routes.
 
 Thank you for passing round 2. After it, Justin said that ships and rigs larger than a mech make you question its size, and that they "should feel like it would be crushed by our mechs". So all twelve wrecks are new, and the steel hall and the gas holder became a giant's hand and leg. Scrap heap and Plate wall stay as you passed them, but the scaffolds on the wall are lower. Justin has seen [the pictures](models/arena-wrecks.md) and said "Yeah that size is good", so the size is settled. All of it is in #1254, still a draft.
 
@@ -2297,7 +2297,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-24 20:46 UTC
+- **Checked:** 2026-12-24 21:10 UTC
 
 ### Rejoin save verified on c879d659
 
