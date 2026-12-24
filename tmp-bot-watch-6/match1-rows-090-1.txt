@@ -1,0 +1,669 @@
+61,Hungry Kettle,-2294 91 230,9 3 43,near 839,Lucky Wrench,940,sees,clear,10/10,fights,spot -,3/250,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.97
+61,Wired Magpie,-463 140 2264,-56 -1 23,near 644,Wired Badger,644,sees,clear,9/9,fights,spot -,3/117,shots 14,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.40
+61,Wired Badger,-707 261 1680,-5 59 -52,near 499,Hungry Ferret,499,sees,clear,14/14,fights,spot -,3/17,shots 7,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.37
+61,Mad Anvil,801 101 -837,-48 29 26,near 691,Grumpy Pigeon,691,blind,Chunk<stack<Props<Cover at 31,0/10,hunts,spot 790 181 -830,3/94,shots 0,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.44
+61,Stubborn Wrench,-1188 267 -303,11 5 -43,near 992,Wired Kettle,992,sees,Pipe<pipes<Dressing<Arena at 98,1/13,fights,spot -,3/499,shots 5,guns 2,movers 2,speed 45,fly 0,up,up 0.97,dir 1,0.86
+61,Quiet Wrench,-267 120 -2528,-20 3 -52,near 1052,Sleepy Badger,1062,blind,Core<HollowTower<Wreckage<Slot02 at 140,0/11,hunts,spot -270 182 -2550,3/70,shots 0,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.66
+61,Hungry Moose,1604 181 1205,0 0 -3,near 941,Lucky Gasket,941,sees,clear,9/9,fights,spot -,3/276,shots 4,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.76
+61,Hungry Ferret,-235 99 1648,8 23 94,near 499,Wired Badger,499,sees,clear,9/9,fights,spot -,2/17,shots 2,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.89
+61,Crooked Goose,-82 73 700,-22 42 57,near 545,Scrappy Otter,545,sees,clear,11/14,fights,spot -30 -41 710,3/38,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.99,dir 1,0.54
+61,Loud Goose,-473 303 -1367,8 -13 -17,near 184,Stubborn Bucket,201,sees,clear,2/4,fights,spot -,3/22,shots 8,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,0.81
+61,Lucky Gasket,1146 123 2026,56 -1 31,near 941,Hungry Moose,941,sees,clear,9/9,fights,spot -,3/51,shots 7,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.93
+61,Lucky Wrench,-1762 136 1004,-39 -3 -23,near 940,Hungry Kettle,940,sees,clear,10/10,fights,spot -,3/46,shots 7,guns 2,movers 2,speed 45,fly 0,up,up 0.93,dir 1,0.82
+61,Sleepy Badger,-530 189 -1501,-43 26 -9,near 53,Stubborn Bucket,53,sees,JunkFrame at 24,2/4,fights,spot -,3/74,shots 16,guns 2,movers 3,speed 108.7878880376057,fly 0,up,up 0.82,dir 1,0.33
+61,Mad Badger,-2467 115 -834,32 28 80,near 255,Bent Gasket,255,sees,Core<Wreckage<Wreckage<Slot04 at 167,1/9,fights,spot -2430 91 -830,3/26,shots 0,guns 0,movers 2,speed 110,fly 0,up,up 0.93,dir 1,0.17
+61,Scrappy Otter,389 -41 449,-45 0 46,near 542,Grumpy Gasket,542,sees,clear,1/9,fights,spot -,2/105,shots 2,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,1.00
+61,Greasy Kettle,1667 109 -979,-16 4 -57,near 856,Sleepy Toaster,856,sees,clear,6/8,fights,spot -,3/118,shots 4,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+61,Grumpy Pigeon,218 181 -1202,1 0 -7,near 691,Grumpy Kettle,789,sees,clear,7/7,fights,spot -,3/23,shots 1,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.80
+61,Stubborn Bucket,-491 153 -1500,-23 14 -21,near 53,Sleepy Badger,53,sees,JunkFrame at 19,5/11,fights,spot -,3/31,shots 0,guns 0,movers 1,speed 99.77324263038548,fly 0,up,up 0.93,dir 1,0.07
+61,Sleepy Toaster,2494 71 -1199,0 -1 0,near 856,Greasy Kettle,856,sees,clear,10/10,fights,spot -,3/118,shots 1,guns 1,movers 2,speed 60,fly 0,up,up 1,dir 1,0.44
+61,Lucky Badger,1743 152 33,80 17 -30,near 1015,Grumpy Gasket,1051,sees,clear,6/9,fights,spot 1870 156 -10,3/397,shots 0,guns 2,movers 2,speed 88.21563822677658,fly 0,up,up 1,dir 1,0.44
+61,Grumpy Gasket,866 158 613,44 5 -25,near 542,Scrappy Otter,542,sees,clear,4/14,detour 6,spot -,3/109,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.37
+61,Scrappy Pigeon,-2796 45 -721,39 0 -31,near 354,Mad Badger,354,blind,Terrain at 151,1/5,hunts,spot -2630 108 -850,3/20,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,1.00
+61,Grumpy Kettle,125 258 -422,-2 59 -25,near 789,Mad Anvil,809,blind,SheetA<heap<Dressing<Arena at 598,0/9,hunts,spot 130 97 -450,3/75,shots 1,guns 2,movers 1,speed 24.857001624179087,fly 0,up,up 1,dir 1,0.27
+61,Bent Gasket,-2352 91 -607,-5 -2 -7,near 255,Mad Badger,255,blind,Core<Wreckage<Wreckage<Slot04 at 43,1/5,hunts,spot -2370 108 -790,3/21,shots 5,guns 2,movers 1,speed 49.38081092550441,fly 0,up,up 1,dir 1,0.47
+61,Wired Kettle,-752 650 -1109,-42 18 -44,near 515,Loud Goose,515,sees,clear,13/13,fights,spot -,3/503,shots 3,guns 2,movers 2,speed 60,fly 60,up,up 1,dir 1,0.79
+62,Hungry Kettle,-2266 89 264,40 -1 18,near 852,Lucky Wrench,852,sees,clear,10/10,fights,spot -,3/250,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.97
+62,Wired Magpie,-521 138 2285,-58 -1 16,near 608,Wired Badger,696,sees,Pipe<chimney<Props<Cover at 276,0/9,fights,spot -,3/117,shots 13,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.40
+62,Wired Badger,-704 248 1622,13 -30 -59,near 492,Hungry Ferret,492,sees,clear,14/14,fights,spot -,3/17,shots 7,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.36
+62,Mad Anvil,771 122 -793,-33 0 44,near 693,Grumpy Pigeon,693,sees,clear,10/10,fights,spot -,3/94,shots 0,guns 1,movers 3,speed 55,fly 0,up,up 1,dir 1,0.43
+62,Stubborn Wrench,-1177 287 -336,-16 19 -5,near 997,Wired Kettle,997,blind,Pipe<pipes<Dressing<Arena at 41,0/13,hunts,spot -1150 689 -310,3/135,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.95,dir 1,0.86
+62,Quiet Wrench,-301 111 -2570,-55 -60 -7,near 1109,Sleepy Badger,1109,blind,Core<HollowTower<Wreckage<Slot02 at 135,0/11,hunts,spot -430 213 -2570,3/70,shots 0,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.66
+62,Hungry Moose,1633 177 1193,53 -4 -18,near 949,Lucky Gasket,965,sees,clear,9/9,backs,spot -,3/276,shots 3,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.76
+62,Hungry Ferret,-243 128 1744,-22 34 92,near 492,Wired Badger,492,sees,clear,9/9,fights,spot -,2/17,shots 3,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.89
+62,Crooked Goose,-73 121 749,23 23 44,near 506,Scrappy Otter,506,sees,clear,14/14,fights,spot -130 -41 730,3/53,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.99,dir 1,0.54
+62,Loud Goose,-446 286 -1366,71 28 46,near 172,Sleepy Badger,172,sees,clear,11/11,fights,spot -,3/22,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,0.81
+62,Lucky Gasket,1203 124 2056,48 0 19,near 965,Hungry Moose,965,sees,clear,9/9,fights,spot -,3/51,shots 7,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.93
+62,Lucky Wrench,-1785 128 967,-6 -20 -45,near 852,Hungry Kettle,852,sees,clear,10/10,fights,spot -,3/46,shots 3,guns 2,movers 2,speed 45,fly 0,up,up 0.9,dir 1,0.82
+62,Sleepy Badger,-542 218 -1493,-53 25 25,near 172,Loud Goose,172,sees,clear,13/13,fights,spot -,3/6,shots 8,guns 2,movers 3,speed 108.7878880376057,fly 0,up,up 0.82,dir 1,0.33
+62,Mad Badger,-2380 116 -786,95 -1 38,near 193,Bent Gasket,193,sees,clear,9/9,fights,spot -2370 74 -790,3/26,shots 0,guns 0,movers 2,speed 110,fly 0,up,up 0.97,dir 1,0.15
+62,Scrappy Otter,340 -41 505,-58 0 75,near 506,Grumpy Gasket,588,blind,Terrain at 304,0/9,hunts,spot 230 158 650,2/105,shots 2,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,1.00
+62,Greasy Kettle,1655 109 -1038,-10 -1 -60,near 860,Sleepy Toaster,860,sees,clear,8/8,fights,spot -,3/118,shots 3,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+62,Grumpy Pigeon,220 181 -1209,2 -1 -8,near 692,Grumpy Kettle,775,sees,clear,7/7,fights,spot -,3/23,shots 2,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.80
+62,Sleepy Toaster,2506 89 -1159,13 15 52,near 860,Greasy Kettle,860,sees,clear,10/10,detour 6,spot -,3/118,shots 0,guns 1,movers 2,speed 60,fly 0,up,up 1,dir 1,0.44
+62,Lucky Badger,1818 180 6,66 27 -28,near 1059,Grumpy Gasket,1114,sees,Slab<stack<Props<Cover at 1028,4/9,fights,spot 1910 158 -30,3/397,shots 0,guns 2,movers 2,speed 88.21563822677658,fly 0,up,up 0.93,dir 1,0.44
+62,Grumpy Gasket,883 158 612,-12 -1 -2,near 588,Scrappy Otter,588,blind,Barrel<tires<Dressing<Arena at 189,0/14,detour 6,spot 850 -41 590,3/108,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.37
+62,Scrappy Pigeon,-2759 62 -751,37 10 -29,near 384,Mad Badger,384,blind,Terrain at 111,0/5,hunts,spot -2630 115 -850,3/20,shots 1,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,1.00
+62,Grumpy Kettle,117 255 -444,-12 -8 -22,near 753,Mad Anvil,753,sees,Lump<heap<Dressing<Arena at 602,2/8,fights,spot -,3/75,shots 6,guns 2,movers 1,speed 24.857001624179087,fly 0,up,up 1,dir 1,0.27
+62,Bent Gasket,-2309 70 -611,45 -12 -4,near 193,Mad Badger,193,sees,clear,5/5,fights,spot -,3/21,shots 7,guns 2,movers 1,speed 49.38081092550441,fly 0,up,up 1,dir 0.99,0.47
+62,Wired Kettle,-790 702 -1156,-33 24 -51,near 579,Loud Goose,579,sees,clear,10/13,fights,spot -,3/503,shots 3,guns 2,movers 2,speed 60,fly 60,up,up 1,dir 1,0.79
+63,Hungry Kettle,-2278 90 251,-31 5 -33,near 867,Lucky Wrench,884,sees,clear,10/10,fights,spot -,3/250,shots 4,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.97
+63,Wired Magpie,-510 139 2270,58 -4 -15,near 582,Wired Badger,729,sees,clear,9/9,fights,spot -,3/117,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.40
+63,Wired Badger,-686 257 1572,20 -3 -52,near 494,Hungry Ferret,494,sees,clear,14/14,fights,spot -,3/17,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.35
+63,Mad Anvil,743 136 -757,-36 2 41,near 706,Grumpy Pigeon,706,sees,clear,10/10,fights,spot -,3/94,shots 6,guns 1,movers 3,speed 55,fly 0,up,up 1,dir 1,0.42
+63,Stubborn Wrench,-1167 288 -334,36 15 23,near 1017,Wired Kettle,1017,blind,Pipe<pipes<Dressing<Arena at 51,0/13,hunts,spot -1150 678 -310,3/135,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.94,dir 1,0.86
+63,Quiet Wrench,-357 128 -2571,-55 26 0,near 1097,Sleepy Badger,1097,blind,Core<HollowTower<Wreckage<Slot02 at 96,0/11,hunts,spot -430 222 -2570,3/70,shots 0,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.66
+63,Hungry Moose,1683 167 1182,10 -17 28,near 954,Lucky Gasket,954,sees,clear,8/9,fights,spot -,3/276,shots 4,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.76
+63,Hungry Ferret,-243 131 1752,2 0 0,near 494,Wired Badger,494,sees,clear,9/9,fights,spot -,2/17,shots 2,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.89
+63,Crooked Goose,-75 129 816,-45 8 69,near 459,Scrappy Otter,459,sees,clear,14/14,fights,spot -130 -41 730,3/53,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.99,dir 1,0.54
+63,Loud Goose,-341 228 -1342,109 -149 13,near 253,Sleepy Badger,253,sees,clear,11/11,fights,spot -,3/22,shots 8,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,0.81
+63,Lucky Gasket,1235 123 2023,30 0 -58,near 954,Hungry Moose,954,sees,clear,9/9,fights,spot -,3/51,shots 1,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.93
+63,Lucky Wrench,-1778 128 980,22 15 37,near 884,Hungry Kettle,884,sees,clear,10/10,fights,spot -,3/46,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.93,dir 1,0.82
+63,Sleepy Badger,-545 223 -1494,-4 20 -34,near 253,Loud Goose,253,sees,clear,13/13,fights,spot -,3/6,shots 0,guns 2,movers 3,speed 108.7878880376057,fly 0,up,up 0.82,dir 1,0.31
+63,Scrappy Otter,281 -41 582,-58 0 75,near 459,Grumpy Gasket,638,blind,Terrain at 207,0/9,hunts,spot 230 158 650,2/105,shots 0,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,1.00
+63,Greasy Kettle,1650 119 -1098,-2 20 -56,near 870,Sleepy Toaster,870,sees,clear,8/8,fights,spot -,3/118,shots 3,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+63,Grumpy Pigeon,208 181 -1217,-55 0 -8,near 565,Grumpy Kettle,760,sees,clear,7/7,fights,spot -,3/23,shots 6,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.79
+63,Sleepy Toaster,2520 104 -1106,13 0 54,near 870,Greasy Kettle,870,sees,clear,9/10,detour 6,spot -,3/118,shots 0,guns 1,movers 2,speed 60,fly 0,up,up 1,dir 1,0.44
+63,Lucky Badger,1885 200 -22,55 59 -20,near 1103,Grumpy Gasket,1184,sees,Slab<stack<Props<Cover at 1093,4/9,fights,spot 1910 158 -30,3/397,shots 0,guns 2,movers 2,speed 88.21563822677658,fly 0,up,up 0.98,dir 1,0.44
+63,Grumpy Gasket,887 158 614,0 -1 0,near 638,Scrappy Otter,638,blind,Drum<chimney<Props<Cover at 228,0/14,detour 6,spot 850 -41 590,3/108,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.37
+63,Scrappy Pigeon,-2721 77 -780,36 16 -29,near 489,Bent Gasket,489,blind,Terrain at 65,0/9,hunts,spot -2630 109 -850,3/20,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,1.00
+63,Grumpy Kettle,105 252 -467,-11 0 -23,near 710,Mad Anvil,710,sees,clear,6/8,fights,spot -,3/75,shots 7,guns 2,movers 1,speed 24.857001624179087,fly 0,up,up 1,dir 1,0.27
+63,Bent Gasket,-2262 46 -615,41 -39 -19,near 489,Scrappy Pigeon,489,blind,Terrain at 42,0/12,hunts,spot -2350 75 -610,3/21,shots 6,guns 2,movers 1,speed 49.38081092550441,fly 0,up,up 1,dir 1,0.47
+63,Wired Kettle,-815 664 -1212,-18 -29 -58,near 588,Loud Goose,656,sees,Chunk<stack<Props<Cover at 448,2/13,fights,spot -,3/503,shots 2,guns 2,movers 2,speed 60,fly 60,up,up 1,dir 1,0.79
+64,Hungry Kettle,-2296 92 213,1 5 -18,near 860,Lucky Wrench,964,sees,clear,10/10,fights,spot -,3/250,shots 7,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.97
+64,Wired Magpie,-451 140 2254,57 0 -16,near 544,Wired Badger,715,sees,Slab<wall<Dressing<Arena at 174,0/6,fights,spot -,3/118,shots 14,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.40
+64,Wired Badger,-637 232 1570,43 -97 2,near 447,Hungry Ferret,447,sees,clear,14/14,fights,spot -690 131 1570,3/35,shots 0,guns 0,movers 2,speed 60,fly 0,up,up 1,dir 1,0.26
+64,Mad Anvil,720 149 -718,33 59 36,near 672,Grumpy Pigeon,751,blind,Lump<heap<Dressing<Arena at 39,0/10,hunts,spot 790 181 -790,3/94,shots 6,guns 1,movers 3,speed 55,fly 0,up,up 1,dir 1,0.42
+64,Stubborn Wrench,-1127 269 -313,44 -18 7,near 1062,Wired Kettle,1062,sees,clear,9/13,fights,spot -,3/135,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.94,dir 1,0.86
+64,Quiet Wrench,-413 145 -2571,-55 0 -1,near 1037,Sleepy Badger,1037,blind,Intake<HollowTower<Wreckage<Slot02 at 165,0/9,hunts,spot -430 212 -2570,3/70,shots 0,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.66
+64,Hungry Moose,1728 134 1212,24 -27 31,near 920,Lucky Gasket,920,sees,Terrain at 500,3/9,fights,spot -,3/276,shots 3,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.76
+64,Hungry Ferret,-241 131 1752,1 0 0,near 447,Wired Badger,447,sees,clear,6/6,fights,spot -,2/17,shots 3,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.89
+64,Crooked Goose,-155 92 862,-87 -61 36,near 447,Scrappy Otter,447,blind,Terrain at 83,0/14,hunts,spot -170 -38 850,3/48,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.99,dir 1,0.54
+64,Loud Goose,-232 155 -1342,99 -1 -4,near 412,Sleepy Badger,412,sees,JunkFrame at 375,4/9,fights,spot -,3/22,shots 16,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,0.80
+64,Lucky Gasket,1289 124 2021,47 0 40,near 920,Hungry Moose,920,blind,Terrain at 289,0/9,hunts,spot 1230 136 2130,3/51,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.93
+64,Lucky Wrench,-1744 136 1002,14 -18 -12,near 964,Hungry Kettle,964,sees,clear,10/10,fights,spot -,3/46,shots 1,guns 2,movers 2,speed 45,fly 0,up,up 0.92,dir 1,0.82
+64,Sleepy Badger,-585 210 -1550,-33 -4 -47,near 412,Loud Goose,412,blind,JunkFrame at 18,0/13,hunts,spot -510 155 -1470,3/6,shots 16,guns 2,movers 2,speed 70.40000000000002,fly 0,up,up 0.99,dir 1,0.25
+64,Scrappy Otter,227 -28 662,-40 59 89,near 447,Grumpy Gasket,702,blind,Terrain at 178,0/9,hunts,spot 230 158 690,2/105,shots 0,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,1.00
+64,Greasy Kettle,1652 154 -1151,5 41 -49,near 890,Sleepy Toaster,890,sees,clear,8/8,fights,spot -,3/118,shots 4,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+64,Grumpy Pigeon,170 181 -1229,24 -1 20,near 419,Loud Goose,419,sees,clear,13/13,fights,spot -,3/45,shots 5,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 0.99,0.78
+64,Sleepy Toaster,2535 98 -1048,14 -13 58,near 890,Greasy Kettle,890,sees,clear,10/10,detour 6,spot -,3/118,shots 0,guns 1,movers 2,speed 60,fly 0,up,up 1,dir 1,0.43
+64,Lucky Badger,1962 178 -40,83 4 4,near 1152,Grumpy Gasket,1247,sees,Slab<stack<Props<Cover at 1157,3/9,fights,spot 2170 158 70,3/397,shots 0,guns 2,movers 2,speed 88.21563822677658,fly 0,up,up 1,dir 1,0.44
+64,Grumpy Gasket,903 158 619,33 -5 12,near 702,Scrappy Otter,702,blind,Beam<frame<Dressing<Arena at 215,0/14,detour 12,spot 850 -38 590,3/104,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.37
+64,Scrappy Pigeon,-2683 91 -808,36 -1 -31,near 453,Bent Gasket,453,blind,Terrain at 92,0/9,hunts,spot -2630 48 -850,3/22,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,1.00
+64,Grumpy Kettle,96 251 -490,-9 -6 -24,near 672,Mad Anvil,672,sees,clear,5/8,fights,spot -,3/75,shots 1,guns 2,movers 1,speed 24.857001624179087,fly 0,up,up 1,dir 1,0.26
+64,Bent Gasket,-2261 49 -646,-6 19 -48,near 453,Scrappy Pigeon,453,blind,Terrain at 66,0/12,hunts,spot -2270 91 -730,3/30,shots 0,guns 2,movers 1,speed 49.38081092550441,fly 0,up,up 1,dir 1,0.47
+64,Wired Kettle,-814 656 -1252,20 -8 -11,near 583,Loud Goose,772,blind,Chunk<stack<Props<Cover at 435,1/13,hunts,spot -,3/503,shots 5,guns 2,movers 2,speed 60,fly 60,up,up 1,dir 1,0.79
+65,Hungry Kettle,-2281 90 249,31 -3 31,near 886,Lucky Wrench,886,sees,clear,10/10,fights,spot -,3/250,shots 7,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.97
+65,Wired Magpie,-462 140 2241,-59 0 -13,near 554,Wired Badger,679,blind,Slab<wall<Dressing<Arena at 165,0/6,hunts,spot -610 169 2210,3/118,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.40
+65,Wired Badger,-613 167 1579,34 -3 48,near 419,Hungry Ferret,419,sees,clear,14/14,fights,spot -590 130 1610,3/24,shots 0,guns 0,movers 2,speed 60,fly 0,up,up 1,dir 1,0.25
+65,Mad Anvil,761 122 -726,36 -26 -36,near 716,Grumpy Pigeon,724,sees,JunkSpiderLeg2 at 679,6/9,fights,spot -,3/75,shots 5,guns 1,movers 3,speed 55,fly 0,up,up 1,dir 1,0.42
+65,Stubborn Wrench,-1084 263 -325,39 -13 -22,near 1046,Wired Kettle,1046,sees,clear,7/13,fights,spot -,3/135,shots 1,guns 2,movers 2,speed 45,fly 0,up,up 0.94,dir 1,0.86
+65,Quiet Wrench,-462 145 -2553,-45 -4 31,near 1013,Sleepy Badger,1013,blind,Intake<HollowTower<Wreckage<Slot02 at 171,0/9,hunts,spot -550 204 -2490,3/70,shots 0,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.66
+65,Hungry Moose,1714 129 1253,-38 0 46,near 890,Lucky Gasket,890,blind,Terrain at 432,0/9,hunts,spot 1410 124 1630,3/41,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.76
+65,Hungry Ferret,-227 130 1739,46 -11 -35,near 419,Wired Badger,419,sees,clear,6/6,backs,spot -,2/17,shots 3,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,0.89
+65,Crooked Goose,-233 107 890,-23 38 46,near 482,Scrappy Otter,482,blind,Terrain at 179,0/14,hunts,spot -150 13 810,3/34,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.98,dir 1,0.54
+65,Loud Goose,-193 155 -1382,-20 -6 -90,near 416,Sleepy Badger,416,sees,clear,9/9,fights,spot -,3/22,shots 8,guns 2,movers 4,speed 110,fly 0,up,up 0.99,dir 1,0.80
+65,Lucky Gasket,1310 124 2047,15 0 -26,near 890,Hungry Moose,890,blind,Terrain at 252,0/9,hunts,spot 1430 129 1570,3/41,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.93
+65,Lucky Wrench,-1775 132 976,-22 -13 -40,near 886,Hungry Kettle,886,sees,clear,10/10,fights,spot -,3/46,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.88,dir 1,0.82
+65,Sleepy Badger,-572 203 -1547,31 -16 37,near 416,Loud Goose,416,sees,clear,13/13,fights,spot -,3/50,shots 16,guns 2,movers 2,speed 70.40000000000002,fly 0,up,up 0.98,dir 1,0.24
+65,Scrappy Otter,190 18 676,-55 53 15,near 482,Grumpy Gasket,737,blind,Lump<heap<Dressing<Arena at 272,0/9,hunts,spot 170 176 690,2/105,shots 0,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,1.00
+65,Greasy Kettle,1661 174 -1201,11 2 -53,near 896,Sleepy Toaster,896,sees,clear,8/8,fights,spot -,3/118,shots 3,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.62
+65,Grumpy Pigeon,213 181 -1196,20 0 50,near 446,Loud Goose,446,sees,clear,13/13,fights,spot -,3/45,shots 2,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 0.99,0.77
+65,Sleepy Toaster,2532 108 -1001,-10 59 17,near 896,Greasy Kettle,896,sees,clear,10/10,fights,spot -,3/118,shots 0,guns 1,movers 2,speed 60,fly 0,up,up 1,dir 1,0.42
+65,Lucky Badger,2041 179 -3,75 -4 46,near 1114,Grumpy Gasket,1283,sees,Terrain at 204,1/9,fights,spot 2190 176 90,3/397,shots 0,guns 2,movers 2,speed 88.21563822677658,fly 0,up,up 1,dir 1,0.44
+65,Grumpy Gasket,905 181 594,2 59 -3,near 737,Scrappy Otter,737,sees,Lump<heap<Dressing<Arena at 414,3/14,detour 12,spot -,3/99,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.37
+65,Scrappy Pigeon,-2644 88 -839,38 -3 -32,near 416,Bent Gasket,416,blind,Terrain at 107,2/9,hunts,spot -2630 62 -850,3/22,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,1.00
+65,Grumpy Kettle,88 243 -514,-8 -8 -24,near 696,Mad Anvil,716,sees,clear,6/8,fights,spot -,3/75,shots 0,guns 2,movers 1,speed 24.857001624179087,fly 0,up,up 1,dir 1,0.26
+65,Bent Gasket,-2262 65 -674,16 48 -23,near 416,Scrappy Pigeon,416,sees,Terrain at 141,3/12,fights,spot -,3/30,shots 0,guns 2,movers 1,speed 49.38081092550441,fly 0,up,up 1,dir 0.99,0.47
+65,Wired Kettle,-789 619 -1263,35 -61 -16,near 548,Loud Goose,764,sees,Slab<stack<Props<Cover at 387,2/13,fights,spot -,3/503,shots 3,guns 2,movers 2,speed 60,fly 60,up,up 1,dir 1,0.79
+66,Hungry Kettle,-2262 88 254,-34 -1 -31,near 851,Lucky Wrench,851,sees,clear,10/10,fights,spot -,3/250,shots 7,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.97
+66,Wired Magpie,-522 140 2243,-60 0 5,near 632,Wired Badger,632,sees,clear,6/6,fights,spot -,3/118,shots 8,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.40
+66,Wired Badger,-566 177 1613,55 9 11,near 423,Hungry Ferret,423,sees,clear,14/14,fights,spot -,3/24,shots 0,guns 0,movers 2,speed 60,fly 0,up,up 1,dir 1,0.24
+66,Mad Anvil,795 122 -771,30 -3 -46,near 692,Grumpy Pigeon,692,sees,clear,9/9,fights,spot -,3/75,shots 7,guns 1,movers 3,speed 55,fly 0,up,up 1,dir 1,0.39
+66,Stubborn Wrench,-1056 272 -358,9 59 -39,near 1052,Wired Kettle,1052,sees,clear,7/13,fights,spot -,3/124,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.94,dir 1,0.86
+66,Quiet Wrench,-508 119 -2521,-45 -55 31,near 1019,Sleepy Badger,1019,blind,Core<HollowTower<Wreckage<Slot02 at 129,0/9,hunts,spot -550 223 -2490,3/70,shots 0,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.66
+66,Hungry Moose,1696 129 1292,39 0 27,near 790,Lucky Gasket,790,sees,Terrain at 412,2/9,fights,spot -,3/41,shots 6,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.76
+66,Hungry Ferret,-153 132 1694,65 -20 -64,near 423,Wired Badger,423,sees,clear,6/6,fights,spot -,2/17,shots 2,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.89
+66,Crooked Goose,-199 89 871,25 7 -45,near 375,Scrappy Otter,375,blind,Terrain at 139,0/14,hunts,spot -150 35 810,3/34,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 1,dir 1,0.54
+66,Loud Goose,-235 154 -1468,-12 -61 -47,near 326,Sleepy Badger,326,sees,clear,9/9,fights,spot -,3/22,shots 8,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,0.79
+66,Lucky Gasket,1325 137 1991,14 15 -59,near 790,Hungry Moose,790,blind,Terrain at 239,0/9,hunts,spot 1430 129 1570,3/41,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.93
+66,Lucky Wrench,-1780 118 955,8 6 43,near 851,Hungry Kettle,851,sees,clear,10/10,fights,spot -,3/46,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.94,dir 1,0.82
+66,Sleepy Badger,-551 226 -1508,-8 59 9,near 326,Loud Goose,326,sees,clear,13/13,fights,spot -,3/50,shots 8,guns 2,movers 2,speed 70.40000000000002,fly 0,up,up 0.99,dir 1,0.23
+66,Scrappy Otter,133 53 701,-44 59 6,near 375,Crooked Goose,375,sees,Terrain at 139,1/12,fights,spot -,3/99,shots 0,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,1.00
+66,Greasy Kettle,1677 176 -1256,18 0 -56,near 893,Sleepy Toaster,893,sees,clear,8/8,fights,spot -,3/118,shots 4,guns 2,movers 2,speed 60,fly 0,up,up 0.98,dir 1,0.58
+66,Grumpy Pigeon,219 181 -1150,33 0 43,near 554,Loud Goose,554,blind,Core<Landmark<Wreckage<Slot14 at 53,0/13,hunts,spot 250 153 -1110,3/51,shots 4,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.76
+66,Sleepy Toaster,2520 151 -960,-16 7 47,near 893,Greasy Kettle,893,sees,clear,10/10,fights,spot -,3/118,shots 1,guns 1,movers 2,speed 60,fly 0,up,up 1,dir 1,0.42
+66,Lucky Badger,2117 176 44,74 1 46,near 1081,Grumpy Gasket,1320,blind,Terrain at 146,0/9,hunts,spot 2190 188 90,3/397,shots 0,guns 2,movers 2,speed 88.21563822677658,fly 0,up,up 1,dir 1,0.44
+66,Grumpy Gasket,897 188 549,-11 0 -56,near 790,Scrappy Otter,790,sees,clear,11/14,fights,spot -,3/99,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.37
+66,Scrappy Pigeon,-2653 86 -839,-47 -25 16,near 449,Bent Gasket,449,sees,Terrain at 98,0/9,fights,spot -,3/22,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 0.99,0.99
+66,Grumpy Kettle,80 236 -538,-8 -7 -24,near 629,Mad Anvil,760,sees,Barrel<heap<Dressing<Arena at 629,5/8,fights,spot -,3/75,shots 1,guns 2,movers 1,speed 24.857001624179087,fly 0,up,up 1,dir 1,0.26
+66,Bent Gasket,-2248 65 -646,16 -17 46,near 449,Scrappy Pigeon,449,sees,Terrain at 136,2/12,fights,spot -,3/30,shots 3,guns 2,movers 1,speed 49.38081092550441,fly 0,up,up 1,dir 0.99,0.47
+66,Wired Kettle,-783 634 -1307,-17 59 -58,near 510,Loud Goose,746,sees,clear,13/13,fights,spot -,3/503,shots 4,guns 2,movers 2,speed 60,fly 60,up,up 1,dir 1,0.79
+67,Hungry Kettle,-2278 90 213,1 36 -44,near 856,Lucky Wrench,937,sees,clear,10/10,fights,spot -,3/250,shots 7,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.97
+67,Wired Magpie,-579 164 2242,-52 26 -6,near 628,Wired Badger,628,sees,clear,6/6,fights,spot -,3/118,shots 13,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.40
+67,Wired Badger,-507 177 1618,59 -1 -2,near 384,Hungry Ferret,384,sees,clear,14/14,fights,spot -,3/24,shots 0,guns 0,movers 2,speed 60,fly 0,up,up 1,dir 1,0.23
+67,Mad Anvil,824 113 -819,25 -63 -49,near 653,Grumpy Pigeon,653,sees,clear,9/9,fights,spot -,3/75,shots 7,guns 1,movers 3,speed 55,fly 0,up,up 1,dir 1,0.39
+67,Stubborn Wrench,-1067 282 -398,-26 21 -34,near 1086,Wired Kettle,1086,sees,Slab<stack<Props<Cover at 683,3/13,fights,spot -,3/123,shots 1,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.86
+67,Quiet Wrench,-541 118 -2481,-18 11 37,near 950,Sleepy Badger,950,sees,clear,7/7,fights,spot -,3/70,shots 0,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.66
+67,Hungry Moose,1748 129 1323,50 -1 32,near 732,Lucky Gasket,732,sees,Terrain at 416,2/9,fights,spot -,3/41,shots 12,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.76
+67,Hungry Ferret,-126 123 1604,-2 -1 -95,near 384,Wired Badger,384,sees,clear,6/6,fights,spot -,2/17,shots 3,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.89
+67,Crooked Goose,-162 56 802,70 59 -43,near 302,Scrappy Otter,302,blind,Terrain at 74,0/14,hunts,spot -150 51 810,3/34,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.97,dir 1,0.53
+67,Loud Goose,-185 154 -1476,106 -6 -25,near 366,Sleepy Badger,366,sees,clear,7/7,fights,spot -,3/22,shots 16,guns 2,movers 4,speed 110,fly 0,up,up 0.98,dir 1,0.75
+67,Lucky Gasket,1340 154 1931,14 16 -59,near 732,Hungry Moose,732,blind,Terrain at 225,0/9,hunts,spot 1430 129 1570,3/41,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.93
+67,Lucky Wrench,-1754 131 989,38 40 18,near 937,Hungry Kettle,937,sees,clear,10/10,fights,spot -,3/46,shots 4,guns 2,movers 2,speed 45,fly 0,up,up 0.92,dir 1,0.82
+67,Sleepy Badger,-544 200 -1534,-23 0 -23,near 366,Loud Goose,366,sees,clear,13/13,fights,spot -,3/50,shots 16,guns 2,movers 1,speed 27.96412682720147,fly 0,up,up 0.82,dir 1,0.16
+67,Scrappy Otter,110 35 672,1 -74 -54,near 302,Crooked Goose,302,sees,Terrain at 195,2/12,fights,spot -,3/99,shots 6,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,1.00
+67,Greasy Kettle,1701 175 -1312,25 0 -55,near 894,Sleepy Toaster,894,sees,clear,8/8,fights,spot -,3/118,shots 2,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.58
+67,Grumpy Pigeon,240 181 -1104,9 -1 54,near 565,Loud Goose,565,blind,Core<Landmark<Wreckage<Slot14 at 91,0/13,hunts,spot 250 156 -1050,3/51,shots 0,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.74
+67,Sleepy Toaster,2507 155 -925,3 -4 -3,near 894,Greasy Kettle,894,sees,clear,10/10,fights,spot -,3/118,shots 0,guns 1,movers 2,speed 60,fly 0,up,up 1,dir 1,0.41
+67,Lucky Badger,2193 159 92,73 -12 48,near 1064,Grumpy Gasket,1371,blind,Terrain at 127,0/9,hunts,spot 2190 188 90,3/397,shots 0,guns 2,movers 2,speed 88.21563822677658,fly 0,up,up 0.97,dir 1,0.44
+67,Grumpy Gasket,888 188 512,-6 0 -16,near 808,Scrappy Otter,808,blind,Pipe<chimney<Props<Cover at 21,0/14,hunts,spot 870 51 570,3/92,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.37
+67,Scrappy Pigeon,-2629 90 -841,48 4 -3,near 428,Bent Gasket,428,blind,Terrain at 92,0/9,hunts,spot -2470 50 -850,3/25,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,0.98
+67,Grumpy Kettle,83 230 -545,19 -12 14,near 582,Mad Anvil,798,blind,Girder<heap<Dressing<Arena at 531,0/8,hunts,spot 130 121 -510,3/75,shots 0,guns 2,movers 1,speed 24.857001624179087,fly 0,up,up 1,dir 1,0.26
+67,Bent Gasket,-2251 51 -642,-11 12 -48,near 428,Scrappy Pigeon,428,blind,Terrain at 105,1/12,hunts,spot -2270 89 -730,3/30,shots 2,guns 2,movers 1,speed 49.38081092550441,fly 0,up,up 1,dir 1,0.47
+67,Wired Kettle,-798 695 -1366,-12 59 -59,near 581,Loud Goose,824,sees,clear,13/13,fights,spot -,3/503,shots 3,guns 2,movers 2,speed 60,fly 60,up,up 1,dir 1,0.79
+68,Hungry Kettle,-2275 91 210,13 -1 42,near 880,Lucky Wrench,937,sees,clear,10/10,fights,spot -,3/250,shots 3,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.96
+68,Wired Magpie,-630 187 2232,-52 4 -15,near 650,Wired Badger,650,sees,clear,6/6,fights,spot -,3/118,shots 2,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.40
+68,Wired Badger,-447 172 1609,57 -13 -16,near 336,Hungry Ferret,336,sees,clear,14/14,fights,spot -,3/24,shots 0,guns 0,movers 2,speed 60,fly 0,up,up 1,dir 1,0.23
+68,Mad Anvil,830 63 -845,-33 59 44,near 629,Grumpy Pigeon,629,blind,Slab<stack<Props<Cover at 56,0/9,hunts,spot 730 181 -710,3/75,shots 1,guns 1,movers 3,speed 55,fly 0,up,up 1,dir 1,0.39
+68,Stubborn Wrench,-1083 284 -424,3 2 7,near 1124,Wired Kettle,1124,sees,Chunk<stack<Props<Cover at 678,1/13,fights,spot -,3/123,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.95,dir 1,0.86
+68,Quiet Wrench,-574 110 -2458,-22 -7 34,near 1067,Loud Goose,1067,blind,Core<HollowTower<Wreckage<Slot02 at 88,6/13,hunts,spot -610 143 -2450,3/70,shots 1,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.66
+68,Hungry Moose,1769 129 1340,-45 -1 -38,near 701,Lucky Gasket,701,sees,clear,5/9,fights,spot -,3/41,shots 2,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.76
+68,Hungry Ferret,-127 122 1513,24 -5 -82,near 336,Wired Badger,336,sees,clear,6/6,fights,spot -,2/17,shots 2,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,0.89
+68,Crooked Goose,-122 101 767,28 -35 -58,near 319,Scrappy Otter,319,sees,clear,14/14,fights,spot -150 -3 730,3/34,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 1,dir 1,0.52
+68,Loud Goose,-115 143 -1496,15 13 30,near 575,Grumpy Pigeon,575,blind,Core<Landmark<Wreckage<Slot14 at 380,0/9,hunts,spot -390 181 -1410,3/22,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.95,dir 1,0.73
+68,Lucky Gasket,1327 157 1884,-51 -19 -41,near 701,Hungry Moose,701,sees,clear,6/9,fights,spot -,3/41,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.93
+68,Lucky Wrench,-1750 136 985,-36 -8 -25,near 937,Hungry Kettle,937,sees,clear,9/10,fights,spot -,3/46,shots 7,guns 2,movers 2,speed 45,fly 0,up,up 0.84,dir 1,0.82
+68,Scrappy Otter,126 -6 595,17 -21 -93,near 319,Crooked Goose,319,sees,clear,12/12,fights,spot -,3/99,shots 10,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,1.00
+68,Greasy Kettle,1729 175 -1366,29 -1 -53,near 895,Sleepy Toaster,895,sees,clear,8/8,fights,spot -,3/118,shots 4,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.58
+68,Grumpy Pigeon,246 181 -1049,-12 -1 53,near 539,Loud Goose,575,blind,Core<Landmark<Wreckage<Slot14 at 126,0/13,hunts,spot 230 143 -970,3/51,shots 0,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.74
+68,Sleepy Toaster,2508 154 -925,1 0 1,near 895,Greasy Kettle,895,sees,clear,10/10,fights,spot -,3/118,shots 1,guns 1,movers 2,speed 60,fly 0,up,up 1,dir 1,0.40
+68,Lucky Badger,2243 158 163,6 7 87,near 1119,Grumpy Gasket,1406,blind,Terrain at 151,0/9,hunts,spot 2210 182 250,3/348,shots 0,guns 2,movers 2,speed 88.21563822677658,fly 0,up,up 0.98,dir 1,0.44
+68,Grumpy Gasket,879 181 505,-3 1 -5,near 780,Scrappy Otter,780,blind,Slab<stack<Props<Cover at 42,0/14,hunts,spot 870 -3 570,3/92,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.37
+68,Scrappy Pigeon,-2619 79 -874,-15 -19 -48,near 435,Bent Gasket,435,sees,Terrain at 123,7/9,fights,spot -,3/25,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 0.99,0.98
+68,Grumpy Kettle,103 214 -530,19 -8 14,near 539,Mad Anvil,806,blind,Lump<heap<Dressing<Arena at 414,0/8,hunts,spot 130 57 -510,3/75,shots 0,guns 2,movers 1,speed 24.857001624179087,fly 0,up,up 1,dir 1,0.26
+68,Bent Gasket,-2235 72 -670,43 -4 -14,near 435,Scrappy Pigeon,435,sees,Terrain at 216,8/12,fights,spot -,3/30,shots 4,guns 2,movers 1,speed 49.38081092550441,fly 0,up,up 1,dir 0.99,0.47
+68,Wired Kettle,-807 711 -1427,-7 -1 -60,near 898,Loud Goose,898,sees,clear,13/13,fights,spot -,3/503,shots 4,guns 2,movers 2,speed 60,fly 60,up,up 1,dir 1,0.79
+69,Hungry Kettle,-2244 93 241,41 -2 16,near 850,Lucky Wrench,850,sees,clear,10/10,fights,spot -,3/250,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.96
+69,Wired Magpie,-684 189 2212,-54 0 -25,near 692,Wired Badger,692,sees,Pipe<chimney<Props<Cover at 202,2/6,fights,spot -,3/118,shots 5,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.40
+69,Wired Badger,-390 157 1586,53 -12 -28,near 340,Hungry Ferret,340,sees,clear,14/14,fights,spot -,3/24,shots 0,guns 0,movers 2,speed 60,fly 0,up,up 1,dir 1,0.23
+69,Mad Anvil,811 75 -794,-8 -1 54,near 626,Grumpy Pigeon,626,blind,Terrain at 89,0/9,hunts,spot 810 181 -770,3/87,shots 0,guns 1,movers 3,speed 55,fly 0,up,up 1,dir 1,0.39
+69,Stubborn Wrench,-1081 299 -438,14 1 -29,near 1160,Wired Kettle,1160,blind,Chunk<stack<Props<Cover at 628,0/13,hunts,spot -1070 711 -350,3/123,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.94,dir 1,0.86
+69,Quiet Wrench,-555 123 -2408,21 1 50,near 1015,Loud Goose,1015,sees,clear,13/13,fights,spot -,3/59,shots 0,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.66
+69,Hungry Moose,1722 129 1302,-47 0 -39,near 701,Lucky Gasket,701,sees,clear,8/9,fights,spot -,3/41,shots 4,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.76
+69,Hungry Ferret,-92 117 1426,28 18 -90,near 340,Wired Badger,340,sees,clear,6/6,fights,spot -,2/17,shots 3,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,0.89
+69,Crooked Goose,-121 69 687,-8 -123 -84,near 323,Scrappy Otter,323,sees,Chunk<stack<Props<Cover at 143,7/14,fights,spot -150 -3 730,3/36,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.99,dir 1,0.51
+69,Loud Goose,-159 156 -1473,-88 59 -2,near 614,Grumpy Pigeon,614,blind,Core<Landmark<Wreckage<Slot14 at 335,0/9,hunts,spot -190 181 -1430,3/49,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.95,dir 1,0.73
+69,Lucky Gasket,1276 132 1843,-51 -37 -42,near 701,Hungry Moose,701,sees,clear,9/9,fights,spot -,3/41,shots 2,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.93
+69,Lucky Wrench,-1771 122 947,-1 -16 -45,near 850,Hungry Kettle,850,sees,clear,6/10,fights,spot -,3/46,shots 6,guns 2,movers 2,speed 45,fly 0,up,up 0.83,dir 1,0.82
+69,Scrappy Otter,143 15 507,30 59 -62,near 323,Crooked Goose,323,sees,Chunk<stack<Props<Cover at 169,7/12,fights,spot -,3/50,shots 8,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,1.00
+69,Greasy Kettle,1760 175 -1418,32 -1 -51,near 897,Sleepy Toaster,897,sees,clear,8/8,fights,spot -,3/118,shots 3,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.58
+69,Grumpy Pigeon,228 181 -996,-21 -1 51,near 488,Loud Goose,614,blind,Core<Landmark<Wreckage<Slot14 at 117,0/13,hunts,spot 210 150 -950,3/51,shots 0,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.74
+69,Sleepy Toaster,2509 154 -924,11 -1 6,near 897,Greasy Kettle,897,sees,clear,10/10,backs,spot -,3/118,shots 0,guns 1,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.40
+69,Lucky Badger,2214 156 246,-41 -7 78,near 1165,Grumpy Gasket,1364,blind,Terrain at 115,0/9,hunts,spot 2210 191 430,3/348,shots 0,guns 2,movers 2,speed 88.21563822677658,fly 0,up,up 0.99,dir 1,0.44
+69,Grumpy Gasket,874 191 503,-5 -3 -2,near 752,Scrappy Otter,752,blind,Slab<stack<Props<Cover at 73,4/14,hunts,spot 870 9 570,3/95,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.37
+69,Scrappy Pigeon,-2626 65 -922,23 -8 -45,near 490,Bent Gasket,490,sees,Terrain at 131,6/9,fights,spot -,3/25,shots 1,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,0.98
+69,Grumpy Kettle,120 217 -521,7 15 -13,near 488,Mad Anvil,756,blind,SheetA<heap<Dressing<Arena at 425,0/8,hunts,spot 130 75 -550,3/70,shots 0,guns 2,movers 1,speed 24.857001624179087,fly 0,up,up 1,dir 1,0.26
+69,Bent Gasket,-2193 62 -690,23 -7 -44,near 490,Scrappy Pigeon,490,sees,Terrain at 304,8/12,fights,spot -,3/30,shots 7,guns 2,movers 1,speed 49.38081092550441,fly 0,up,up 1,dir 1,0.47
+69,Wired Kettle,-809 711 -1488,0 -1 -60,near 854,Loud Goose,854,sees,clear,13/13,fights,spot -,3/503,shots 3,guns 2,movers 2,speed 60,fly 60,up,up 1,dir 1,0.79
+70,Hungry Kettle,-2256 93 226,-29 16 -35,near 884,Lucky Wrench,884,sees,clear,10/10,fights,spot -,3/250,shots 1,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.96
+70,Wired Magpie,-724 189 2171,-20 0 -32,near 730,Wired Badger,730,sees,Pipe<chimney<Props<Cover at 187,3/6,fights,spot -,3/91,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.40
+70,Wired Badger,-339 133 1553,46 -11 -38,near 340,Hungry Ferret,340,sees,clear,14/14,fights,spot -110 165 1370,3/15,shots 0,guns 0,movers 2,speed 60,fly 0,up,up 1,dir 1,0.23
+70,Mad Anvil,838 62 -794,38 -11 9,near 662,Grumpy Pigeon,662,blind,Terrain at 106,0/9,hunts,spot 810 177 -790,3/79,shots 0,guns 1,movers 3,speed 55,fly 0,up,up 1,dir 1,0.39
+70,Stubborn Wrench,-1081 306 -456,-4 59 -31,near 1167,Wired Kettle,1211,blind,Terrain at 537,0/13,hunts,spot -1090 742 -410,3/120,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.98,dir 1,0.86
+70,Quiet Wrench,-553 124 -2413,1 0 -3,near 985,Loud Goose,985,sees,clear,13/13,fights,spot -,3/59,shots 1,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.66
+70,Hungry Moose,1675 130 1263,-46 7 -39,near 701,Lucky Gasket,701,sees,clear,9/9,fights,spot -,3/41,shots 4,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.75
+70,Hungry Ferret,-73 178 1347,12 59 -94,near 340,Wired Badger,340,sees,clear,6/6,fights,spot -,2/17,shots 2,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,0.89
+70,Crooked Goose,-149 4 626,-40 -15 -16,near 386,Scrappy Otter,386,blind,Terrain at 126,0/14,hunts,spot -70 -9 710,3/31,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.99,dir 1,0.49
+70,Loud Goose,-239 155 -1480,-29 -11 -49,near 693,Grumpy Pigeon,693,blind,Core<Landmark<Wreckage<Slot14 at 430,0/9,backs,spot -190 179 -1330,3/49,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.96,dir 0.99,0.72
+70,Lucky Gasket,1225 128 1800,-50 -1 -42,near 701,Hungry Moose,701,sees,clear,9/9,fights,spot -,3/41,shots 7,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.93
+70,Lucky Wrench,-1764 119 961,22 1 37,near 884,Hungry Kettle,884,sees,clear,7/10,fights,spot -,3/46,shots 8,guns 2,movers 2,speed 45,fly 0,up,up 0.94,dir 1,0.82
+70,Scrappy Otter,206 -26 477,73 -152 -20,near 386,Crooked Goose,386,sees,Terrain at 148,2/12,fights,spot -,3/50,shots 10,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,1.00
+70,Greasy Kettle,1795 176 -1468,35 -1 -48,near 907,Sleepy Toaster,907,sees,clear,8/8,fights,spot -,3/118,shots 4,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.58
+70,Grumpy Pigeon,204 176 -946,-28 -3 47,near 422,Loud Goose,693,blind,Core<Landmark<Wreckage<Slot14 at 101,0/13,hunts,spot 190 157 -930,3/51,shots 0,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.74
+70,Sleepy Toaster,2519 161 -920,7 6 4,near 907,Greasy Kettle,907,sees,clear,10/10,backs,spot -,3/118,shots 0,guns 1,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.40
+70,Lucky Badger,2204 156 333,4 -1 87,near 1069,Grumpy Gasket,1333,blind,Terrain at 105,0/9,hunts,spot 2210 187 430,3/348,shots 0,guns 2,movers 2,speed 88.21563822677658,fly 0,up,up 0.99,dir 1,0.44
+70,Grumpy Gasket,882 188 510,0 0 -26,near 710,Scrappy Otter,710,blind,Slab<stack<Props<Cover at 48,0/14,hunts,spot 870 13 570,3/108,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.37
+70,Scrappy Pigeon,-2601 58 -966,22 -9 -47,near 476,Bent Gasket,476,sees,Terrain at 310,7/9,fights,spot -,3/25,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 0.99,0.98
+70,Grumpy Kettle,122 222 -534,-21 21 4,near 422,Grumpy Pigeon,422,sees,clear,9/9,fights,spot -,3/70,shots 0,guns 2,movers 1,speed 24.857001624179087,fly 0,up,up 1,dir 0.99,0.26
+70,Bent Gasket,-2194 71 -720,-43 27 -14,near 476,Scrappy Pigeon,476,sees,Terrain at 52,5/12,fights,spot -,3/22,shots 4,guns 2,movers 1,speed 49.38081092550441,fly 0,up,up 0.99,dir 0.99,0.42
+70,Wired Kettle,-805 749 -1548,7 59 -60,near 823,Loud Goose,823,sees,clear,13/13,fights,spot -,3/503,shots 4,guns 2,movers 2,speed 60,fly 60,up,up 1,dir 1,0.79
+71,Hungry Kettle,-2267 92 184,-4 -1 -34,near 894,Lucky Wrench,966,sees,Core<Landmark<Wreckage<Slot15 at 281,1/10,fights,spot -,3/250,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.96
+71,Wired Magpie,-755 189 2142,-49 -1 -36,near 782,Wired Badger,782,sees,clear,6/6,fights,spot -,3/91,shots 8,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.40
+71,Wired Badger,-291 128 1515,46 -1 -38,near 298,Hungry Ferret,298,sees,clear,14/14,fights,spot -110 188 1370,3/15,shots 0,guns 0,movers 2,speed 60,fly 0,up,up 1,dir 1,0.22
+71,Mad Anvil,834 67 -768,-8 59 48,near 699,Grumpy Pigeon,699,blind,Chunk<stack<Props<Cover at 69,0/9,hunts,spot 810 180 -790,3/79,shots 0,guns 1,movers 3,speed 55,fly 0,up,up 1,dir 1,0.39
+71,Stubborn Wrench,-1085 309 -476,-2 5 0,near 1170,Wired Kettle,1271,blind,Chunk<stack<Props<Cover at 602,0/13,hunts,spot -1090 790 -410,3/120,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.98,dir 1,0.86
+71,Quiet Wrench,-556 122 -2432,-46 -26 3,near 931,Loud Goose,931,sees,clear,13/13,fights,spot -,3/59,shots 0,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.66
+71,Hungry Moose,1631 150 1225,-41 59 -35,near 701,Lucky Gasket,701,sees,clear,9/9,fights,spot -,3/41,shots 3,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.74
+71,Hungry Ferret,-82 188 1311,1 0 -1,near 298,Wired Badger,298,sees,clear,6/6,fights,spot -,2/17,shots 3,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,0.89
+71,Crooked Goose,-148 11 661,21 3 81,near 436,Scrappy Otter,436,sees,clear,12/14,fights,spot -130 -41 630,3/31,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 1,dir 1,0.48
+71,Loud Goose,-255 149 -1551,-25 -11 -54,near 726,Grumpy Pigeon,726,blind,Core<Landmark<Wreckage<Slot14 at 496,0/9,hunts,spot -170 181 -1510,3/45,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.98,dir 1,0.72
+71,Lucky Gasket,1175 128 1758,-50 0 -43,near 701,Hungry Moose,701,sees,clear,9/9,fights,spot -,3/41,shots 7,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.92
+71,Lucky Wrench,-1728 124 985,31 -12 3,near 966,Hungry Kettle,966,sees,Core<Landmark<Wreckage<Slot15 at 672,4/10,fights,spot -,3/46,shots 6,guns 2,movers 2,speed 45,fly 0,up,up 0.83,dir 1,0.82
+71,Scrappy Otter,252 -41 495,36 -1 57,near 436,Crooked Goose,436,sees,clear,6/12,fights,spot -,3/50,shots 10,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,1.00
+71,Greasy Kettle,1833 176 -1515,39 -1 -46,near 911,Sleepy Toaster,911,sees,clear,8/8,fights,spot -,3/118,shots 4,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.58
+71,Grumpy Pigeon,173 181 -964,-32 0 -45,near 454,Grumpy Kettle,454,sees,clear,7/7,fights,spot -,3/51,shots 0,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 0.99,0.72
+71,Sleepy Toaster,2522 178 -918,4 -6 0,near 911,Greasy Kettle,911,sees,clear,10/10,fights,spot -,3/118,shots 1,guns 1,movers 2,speed 60,fly 0,up,up 1,dir 1,0.40
+71,Lucky Badger,2209 153 422,5 -7 88,near 989,Grumpy Gasket,1335,blind,Terrain at 117,0/9,hunts,spot 2210 181 430,3/348,shots 0,guns 2,movers 2,speed 88.21563822677658,fly 0,up,up 1,dir 1,0.44
+71,Grumpy Gasket,877 185 504,-7 19 -1,near 664,Scrappy Otter,664,blind,Slab<stack<Props<Cover at 41,0/14,hunts,spot 870 -41 570,3/106,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.37
+71,Scrappy Pigeon,-2588 45 -1010,30 -10 -40,near 486,Bent Gasket,486,sees,Terrain at 280,6/9,fights,spot -,3/25,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,0.97
+71,Grumpy Kettle,101 247 -520,-20 12 14,near 454,Grumpy Pigeon,454,sees,clear,9/9,fights,spot -,3/70,shots 5,guns 2,movers 1,speed 24.857001624179087,fly 0,up,up 1,dir 0.99,0.26
+71,Bent Gasket,-2207 70 -709,11 0 -29,near 486,Scrappy Pigeon,486,sees,Terrain at 56,1/12,fights,spot -,3/22,shots 4,guns 2,movers 1,speed 49.38081092550441,fly 0,up,up 1,dir 1,0.42
+71,Wired Kettle,-798 810 -1609,6 59 -60,near 857,Loud Goose,857,sees,clear,13/13,fights,spot -,3/503,shots 4,guns 2,movers 2,speed 60,fly 60,up,up 1,dir 1,0.79
+72,Hungry Kettle,-2255 91 217,29 -4 33,near 895,Lucky Wrench,895,sees,clear,7/10,fights,spot -,3/250,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.96
+72,Wired Magpie,-803 189 2104,-45 -1 -40,near 842,Wired Badger,842,sees,clear,6/6,fights,spot -,3/91,shots 4,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.40
+72,Wired Badger,-244 128 1477,46 0 -38,near 240,Hungry Ferret,240,sees,clear,14/14,fights,spot -110 188 1370,3/15,shots 0,guns 0,movers 2,speed 60,fly 0,up,up 1,dir 1,0.22
+72,Mad Anvil,868 100 -748,1 28 52,near 738,Grumpy Pigeon,738,sees,Terrain at 183,3/9,fights,spot -,3/76,shots 0,guns 1,movers 3,speed 55,fly 0,up,up 1,dir 1,0.39
+72,Stubborn Wrench,-1085 310 -477,1 -6 -4,near 1166,Wired Kettle,1338,blind,Terrain at 485,0/13,hunts,spot -1090 841 -430,3/114,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.98,dir 1,0.86
+72,Quiet Wrench,-609 104 -2413,-51 -26 20,near 883,Loud Goose,883,sees,clear,13/13,fights,spot -,3/59,shots 1,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.66
+72,Hungry Moose,1607 183 1202,1 -2 6,near 705,Lucky Gasket,705,sees,clear,9/9,fights,spot -,3/41,shots 4,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.73
+72,Hungry Ferret,-81 188 1311,-1 0 -2,near 240,Wired Badger,240,sees,clear,6/6,fights,spot -,2/17,shots 2,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,0.89
+72,Crooked Goose,-130 61 709,28 59 10,near 431,Scrappy Otter,431,sees,clear,14/14,fights,spot -50 -41 710,3/31,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.99,dir 1,0.48
+72,Loud Goose,-271 87 -1596,20 -13 -9,near 762,Grumpy Pigeon,762,blind,Terrain at 122,0/9,hunts,spot -410 181 -1510,3/52,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,0.64
+72,Lucky Gasket,1125 127 1714,-48 -1 -45,near 705,Hungry Moose,705,sees,clear,9/9,fights,spot -,3/41,shots 7,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.92
+72,Lucky Wrench,-1756 124 960,-24 -17 -39,near 895,Hungry Kettle,895,sees,clear,7/10,fights,spot -,3/46,shots 3,guns 2,movers 2,speed 45,fly 0,up,up 0.85,dir 1,0.82
+72,Scrappy Otter,267 -41 576,-22 -1 64,near 431,Crooked Goose,431,sees,clear,11/12,fights,spot -,3/27,shots 5,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,1.00
+72,Greasy Kettle,1847 176 -1544,-5 -1 -22,near 920,Sleepy Toaster,920,sees,clear,8/8,fights,spot -,3/118,shots 2,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.58
+72,Grumpy Pigeon,172 181 -983,1 0 -11,near 487,Grumpy Kettle,487,sees,clear,7/7,fights,spot -,3/51,shots 1,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.69
+72,Sleepy Toaster,2523 176 -918,1 0 1,near 920,Greasy Kettle,920,sees,clear,8/10,fights,spot -,3/118,shots 0,guns 1,movers 2,speed 60,fly 0,up,up 1,dir 1,0.39
+72,Lucky Badger,2193 155 509,-35 -13 80,near 907,Grumpy Gasket,1318,blind,Terrain at 173,0/9,hunts,spot 2170 190 530,3/348,shots 0,guns 2,movers 2,speed 88.21563822677658,fly 0,up,up 1,dir 1,0.44
+72,Grumpy Gasket,875 189 502,-1 -24 -1,near 653,Scrappy Otter,653,blind,Slab<stack<Props<Cover at 42,0/14,waits,spot 870 -41 570,3/106,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0,0.37
+72,Scrappy Pigeon,-2564 45 -1048,34 0 -35,near 485,Bent Gasket,485,sees,Terrain at 286,6/9,fights,spot -,3/25,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,0.96
+72,Grumpy Kettle,79 253 -510,-25 -1 -5,near 487,Grumpy Pigeon,487,sees,clear,9/9,fights,spot -,3/70,shots 7,guns 2,movers 1,speed 24.857001624179087,fly 0,up,up 1,dir 1,0.26
+72,Bent Gasket,-2216 73 -711,-30 -1 34,near 485,Scrappy Pigeon,485,sees,Terrain at 57,3/12,fights,spot -,3/22,shots 4,guns 2,movers 1,speed 49.38081092550441,fly 0,up,up 1,dir 1,0.42
+72,Wired Kettle,-791 841 -1670,8 -1 -60,near 918,Loud Goose,918,sees,clear,13/13,fights,spot -,3/503,shots 2,guns 2,movers 2,speed 60,fly 60,up,up 1,dir 1,0.79
+73,Hungry Kettle,-2215 93 239,39 4 21,near 814,Lucky Wrench,814,blind,Core<Landmark<Wreckage<Slot15 at 198,0/10,hunts,spot -2190 108 490,3/38,shots 2,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.96
+73,Wired Magpie,-845 189 2060,-23 0 -46,near 898,Wired Badger,898,sees,Chunk<stack<Props<Cover at 187,1/6,fights,spot -,3/77,shots 3,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.40
+73,Wired Badger,-198 137 1440,45 0 -37,near 182,Hungry Ferret,182,sees,clear,14/14,fights,spot -110 188 1370,3/15,shots 0,guns 0,movers 2,speed 60,fly 0,up,up 1,dir 1,0.22
+73,Mad Anvil,853 108 -733,-20 0 43,near 732,Grumpy Pigeon,732,sees,clear,9/9,fights,spot -,3/76,shots 1,guns 1,movers 3,speed 55,fly 0,up,up 1,dir 1,0.39
+73,Stubborn Wrench,-1072 312 -509,29 -6 -34,near 1133,Wired Kettle,1361,blind,Terrain at 433,0/13,detour 6,spot -1090 841 -430,3/114,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.97,dir 1,0.86
+73,Quiet Wrench,-659 81 -2389,-50 -3 24,near 945,Loud Goose,945,sees,clear,13/13,fights,spot -,3/59,shots 5,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.66
+73,Hungry Moose,1606 183 1204,-6 -2 4,near 703,Lucky Gasket,703,sees,clear,9/9,fights,spot -,3/41,shots 3,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.73
+73,Hungry Ferret,-83 188 1308,1 -1 1,near 182,Wired Badger,182,sees,clear,6/6,backs,spot -,2/17,shots 3,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,0.89
+73,Crooked Goose,-63 77 711,85 4 -4,near 343,Scrappy Otter,343,sees,clear,14/14,fights,spot -50 -44 710,3/31,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 1,dir 1,0.46
+73,Loud Goose,-232 115 -1546,-2 59 78,near 687,Grumpy Pigeon,687,blind,Terrain at 407,0/9,hunts,spot -410 181 -1510,3/52,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,0.64
+73,Lucky Gasket,1079 127 1667,-44 1 -49,near 703,Hungry Moose,703,sees,clear,9/9,fights,spot -,3/41,shots 6,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.91
+73,Lucky Wrench,-1762 106 916,-1 -9 -45,near 814,Hungry Kettle,814,blind,Core<Landmark<Wreckage<Slot15 at 579,0/10,hunts,spot -1810 92 830,3/46,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.97,dir 1,0.82
+73,Scrappy Otter,239 -44 601,-19 -1 -15,near 343,Crooked Goose,343,sees,clear,12/12,fights,spot -,3/27,shots 11,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,1.00
+73,Greasy Kettle,1866 176 -1574,0 -1 0,near 922,Sleepy Toaster,922,sees,clear,8/8,fights,spot -,3/118,shots 5,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.58
+73,Grumpy Pigeon,173 181 -995,2 -1 -13,near 497,Grumpy Kettle,497,sees,clear,7/7,fights,spot -,3/51,shots 0,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.67
+73,Sleepy Toaster,2519 176 -922,-37 -4 -37,near 922,Greasy Kettle,922,sees,clear,6/10,fights,spot -,3/118,shots 1,guns 1,movers 2,speed 60,fly 0,up,up 1,dir 1,0.38
+73,Lucky Badger,2148 153 587,-43 -5 77,near 822,Grumpy Gasket,1277,blind,Terrain at 147,0/9,hunts,spot 1950 190 950,3/348,shots 0,guns 2,movers 2,speed 88.21563822677658,fly 0,up,up 1,dir 1,0.44
+73,Grumpy Gasket,875 190 502,0 0 0,near 684,Scrappy Otter,684,blind,Slab<stack<Props<Cover at 47,0/14,waits,spot 870 -44 570,3/102,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0,0.37
+73,Scrappy Pigeon,-2531 96 -1072,33 59 -24,near 482,Bent Gasket,482,sees,clear,9/9,fights,spot -,3/25,shots 6,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,0.95
+73,Grumpy Kettle,60 253 -516,-2 -2 -6,near 497,Grumpy Pigeon,497,sees,clear,9/9,fights,spot -,3/70,shots 7,guns 2,movers 1,speed 24.857001624179087,fly 0,up,up 1,dir 1,0.26
+73,Bent Gasket,-2254 72 -678,-41 -5 28,near 482,Scrappy Pigeon,482,sees,clear,12/12,fights,spot -,3/22,shots 7,guns 2,movers 1,speed 49.38081092550441,fly 0,up,up 1,dir 1,0.42
+73,Wired Kettle,-778 841 -1729,18 -1 -58,near 926,Loud Goose,926,sees,clear,13/13,fights,spot -,3/503,shots 5,guns 2,movers 2,speed 60,fly 60,up,up 1,dir 1,0.79
+74,Hungry Kettle,-2189 97 274,8 16 43,near 726,Lucky Wrench,726,blind,Core<Landmark<Wreckage<Slot15 at 151,0/10,hunts,spot -2190 100 490,3/38,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.96
+74,Wired Magpie,-877 188 2011,-39 -1 -46,near 949,Wired Badger,949,sees,JunkFrame at 919,4/5,fights,spot -,3/77,shots 4,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.40
+74,Wired Badger,-148 133 1405,51 2 -31,near 129,Hungry Ferret,129,sees,clear,14/14,fights,spot -90 189 1370,3/15,shots 0,guns 0,movers 2,speed 60,fly 0,up,up 1,dir 1,0.21
+74,Mad Anvil,835 109 -735,-21 -1 -3,near 716,Grumpy Pigeon,716,sees,clear,9/9,fights,spot -,3/76,shots 6,guns 1,movers 3,speed 55,fly 0,up,up 1,dir 1,0.39
+74,Stubborn Wrench,-1087 327 -511,-42 39 -3,near 1146,Wired Kettle,1412,blind,Terrain at 323,0/13,hunts,spot -1090 839 -430,3/114,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.97,dir 1,0.86
+74,Quiet Wrench,-709 83 -2363,-49 1 25,near 952,Loud Goose,955,sees,clear,13/13,fights,spot -,3/59,shots 6,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.66
+74,Hungry Moose,1597 183 1212,-32 -2 30,near 691,Lucky Gasket,691,sees,clear,9/9,fights,spot -,3/41,shots 4,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.73
+74,Hungry Ferret,-81 189 1309,3 1 2,near 129,Wired Badger,129,sees,clear,5/5,backs,spot -,2/17,shots 2,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,0.89
+74,Crooked Goose,27 81 708,94 -1 -1,near 303,Scrappy Otter,303,sees,clear,14/14,fights,spot 70 -41 710,3/31,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 1,dir 1,0.44
+74,Loud Goose,-264 151 -1520,-76 -3 45,near 676,Grumpy Pigeon,676,blind,Core<Landmark<Wreckage<Slot14 at 467,0/9,hunts,spot -410 181 -1510,3/52,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,0.63
+74,Lucky Gasket,1038 140 1617,-36 32 -49,near 691,Hungry Moose,691,sees,clear,9/9,fights,spot -,3/41,shots 5,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.91
+74,Lucky Wrench,-1778 99 874,-28 -11 -36,near 726,Hungry Kettle,726,blind,Core<Landmark<Wreckage<Slot15 at 529,0/10,hunts,spot -1870 95 770,3/35,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.99,dir 1,0.82
+74,Scrappy Otter,252 -41 546,17 0 -93,near 303,Crooked Goose,303,sees,clear,12/12,fights,spot -,3/27,shots 10,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,1.00
+74,Greasy Kettle,1865 176 -1572,-24 -1 24,near 869,Sleepy Toaster,869,blind,Chunk<stack<Props<Cover at 44,0/8,hunts,spot 1830 88 -1610,3/54,shots 2,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.58
+74,Grumpy Pigeon,176 181 -1008,2 -1 -14,near 505,Grumpy Kettle,505,sees,clear,7/7,fights,spot -,3/51,shots 1,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.65
+74,Sleepy Toaster,2477 75 -964,-42 -201 -42,near 869,Greasy Kettle,869,sees,Chunk<stack<Props<Cover at 795,2/10,fights,spot -,3/118,shots 0,guns 1,movers 2,speed 60,fly 0,up,up 1,dir 1,0.38
+74,Lucky Badger,2105 152 665,-43 -1 77,near 747,Grumpy Gasket,1242,blind,Terrain at 147,0/9,hunts,spot 1950 191 950,3/348,shots 0,guns 2,movers 2,speed 88.21563822677658,fly 0,up,up 1,dir 1,0.44
+74,Grumpy Gasket,875 191 502,0 0 0,near 665,Scrappy Otter,665,blind,Slab<stack<Props<Cover at 47,0/14,waits,spot 870 -41 570,3/101,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0,0.37
+74,Scrappy Pigeon,-2493 116 -1094,40 6 -19,near 486,Bent Gasket,486,sees,clear,9/9,fights,spot -,3/25,shots 7,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,0.93
+74,Grumpy Kettle,57 251 -521,-6 -2 -6,near 505,Grumpy Pigeon,505,sees,clear,9/9,fights,spot -,3/70,shots 6,guns 2,movers 1,speed 24.857001624179087,fly 0,up,up 1,dir 1,0.26
+74,Bent Gasket,-2294 59 -654,3 -2 8,near 486,Scrappy Pigeon,486,sees,clear,12/12,fights,spot -,3/22,shots 6,guns 2,movers 1,speed 49.38081092550441,fly 0,up,up 1,dir 1,0.42
+74,Wired Kettle,-755 839 -1786,27 -1 -54,near 885,Loud Goose,885,sees,clear,13/13,fights,spot -,3/503,shots 2,guns 2,movers 2,speed 60,fly 60,up,up 1,dir 1,0.79
+75,Hungry Kettle,-2188 101 319,-1 2 44,near 670,Lucky Wrench,670,blind,Core<Landmark<Wreckage<Slot15 at 128,3/10,hunts,spot -2190 94 490,3/38,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.98,dir 1,0.96
+75,Wired Magpie,-874 187 1971,47 -1 -37,near 976,Wired Badger,976,sees,clear,5/5,fights,spot -,3/77,shots 5,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.40
+75,Wired Badger,-100 162 1375,39 59 -24,near 74,Hungry Ferret,74,sees,clear,14/14,fights,spot -90 191 1370,3/15,shots 0,guns 0,movers 2,speed 60,fly 0,up,up 1,dir 1,0.21
+75,Mad Anvil,813 105 -736,-22 -4 -2,near 698,Grumpy Pigeon,698,sees,Terrain at 127,3/9,fights,spot -,3/76,shots 7,guns 1,movers 3,speed 55,fly 0,up,up 1,dir 1,0.39
+75,Stubborn Wrench,-1128 345 -501,-32 50 26,near 1173,Wired Kettle,1474,blind,Terrain at 300,0/13,hunts,spot -1090 835 -490,3/110,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.97,dir 1,0.86
+75,Quiet Wrench,-755 104 -2338,-27 59 23,near 876,Loud Goose,917,sees,clear,13/13,fights,spot -,3/59,shots 7,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.66
+75,Hungry Moose,1588 186 1216,-4 1 1,near 670,Lucky Gasket,681,sees,clear,9/9,fights,spot -,3/41,shots 3,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.73
+75,Hungry Ferret,-79 192 1311,-18 -35 -9,near 74,Wired Badger,74,sees,clear,5/5,backs,spot -,2/17,shots 3,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,0.89
+75,Crooked Goose,125 71 710,96 -9 1,near 306,Scrappy Otter,306,sees,clear,14/14,fights,spot 130 -41 710,3/31,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 1,dir 1,0.43
+75,Loud Goose,-368 153 -1508,-110 -4 -4,near 736,Grumpy Pigeon,736,blind,Core<Landmark<Wreckage<Slot14 at 544,0/9,hunts,spot -410 181 -1510,3/52,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.99,dir 1,0.63
+75,Lucky Gasket,1005 155 1567,-32 7 -53,near 681,Hungry Moose,681,sees,clear,9/9,fights,spot -,3/41,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.91
+75,Lucky Wrench,-1791 95 859,22 10 38,near 670,Hungry Kettle,670,sees,Core<Landmark<Wreckage<Slot15 at 539,5/10,fights,spot -,3/35,shots 1,guns 2,movers 2,speed 45,fly 0,up,up 0.99,dir 1,0.82
+75,Scrappy Otter,248 -41 452,-28 0 -90,near 306,Crooked Goose,306,sees,clear,12/12,fights,spot -,3/27,shots 10,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,1.00
+75,Greasy Kettle,1844 176 -1593,24 0 2,near 843,Sleepy Toaster,843,blind,Chunk<stack<Props<Cover at 70,0/8,detour 6,spot 1830 63 -1610,3/54,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.58
+75,Grumpy Pigeon,177 182 -1014,-3 0 2,near 509,Grumpy Kettle,509,sees,clear,7/7,fights,spot -,3/51,shots 0,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.61
+75,Sleepy Toaster,2436 63 -1004,-43 -1 -43,near 843,Greasy Kettle,843,sees,Chunk<stack<Props<Cover at 737,1/10,fights,spot -,3/51,shots 0,guns 1,movers 2,speed 60,fly 0,up,up 1,dir 1,0.38
+75,Lucky Badger,2062 140 744,-43 -34 77,near 670,Hungry Moose,670,sees,clear,9/9,fights,spot 1950 186 950,3/36,shots 0,guns 2,movers 2,speed 88.21563822677658,fly 0,up,up 0.98,dir 1,0.44
+75,Grumpy Gasket,875 191 502,0 -1 0,near 670,Scrappy Otter,670,blind,Slab<stack<Props<Cover at 47,0/14,waits,spot 870 -41 570,3/105,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0,0.37
+75,Scrappy Pigeon,-2458 124 -1112,17 0 -16,near 493,Bent Gasket,493,sees,clear,8/8,fights,spot -,3/25,shots 6,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,0.92
+75,Grumpy Kettle,42 249 -528,-24 -2 -7,near 509,Grumpy Pigeon,509,sees,clear,9/9,fights,spot -,3/70,shots 7,guns 2,movers 1,speed 24.857001624179087,fly 0,up,up 1,dir 1,0.26
+75,Bent Gasket,-2302 64 -648,-44 19 16,near 493,Scrappy Pigeon,493,sees,clear,10/12,fights,spot -,3/22,shots 7,guns 2,movers 1,speed 50,fly 0,up,up 1,dir 1,0.41
+75,Wired Kettle,-720 821 -1836,39 -61 -45,near 823,Loud Goose,823,sees,clear,13/13,fights,spot -,3/503,shots 4,guns 2,movers 2,speed 60,fly 60,up,up 1,dir 1,0.79
+76,Hungry Kettle,-2189 98 304,23 -1 38,near 722,Lucky Wrench,722,blind,Core<Landmark<Wreckage<Slot15 at 140,1/10,hunts,spot -2190 99 490,3/38,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.98,dir 1,0.96
+76,Wired Magpie,-838 185 1930,-10 -2 -47,near 952,Wired Badger,953,sees,clear,5/5,fights,spot -,3/77,shots 4,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.40
+76,Wired Badger,-95 207 1333,1 17 -46,near 56,Hungry Ferret,56,sees,clear,14/14,fights,spot -110 213 1330,3/4,shots 0,guns 0,movers 2,speed 60,fly 0,up,up 1,dir 1,0.20
+76,Mad Anvil,793 101 -739,8 -5 -15,near 679,Grumpy Pigeon,679,blind,Terrain at 100,0/9,hunts,spot 890 182 -750,3/76,shots 6,guns 1,movers 3,speed 55,fly 0,up,up 1,dir 1,0.39
+76,Stubborn Wrench,-1143 356 -463,3 -7 42,near 1203,Wired Kettle,1541,blind,Terrain at 343,0/13,hunts,spot -1090 772 -470,3/110,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.99,dir 1,0.86
+76,Quiet Wrench,-801 157 -2316,-51 22 20,near 758,Loud Goose,879,sees,clear,13/13,fights,spot -,3/59,shots 7,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.66
+76,Hungry Moose,1583 189 1219,-6 3 2,near 597,Lucky Gasket,673,sees,Chunk<stack<Props<Cover at 469,5/9,fights,spot -,3/41,shots 4,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.73
+76,Hungry Ferret,-130 224 1293,-84 14 -33,near 56,Wired Badger,56,sees,clear,5/5,backs,spot -,2/17,shots 2,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,0.88
+76,Crooked Goose,214 64 684,80 -31 -48,near 286,Scrappy Otter,286,sees,clear,14/14,fights,spot 230 -6 690,3/21,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.99,dir 1,0.42
+76,Loud Goose,-474 161 -1499,-76 59 50,near 734,Grumpy Pigeon,812,blind,Core<Landmark<Wreckage<Slot14 at 629,0/9,hunts,spot -350 182 -1490,3/52,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.97,dir 1,0.62
+76,Lucky Gasket,979 157 1516,3 6 -23,near 673,Hungry Moose,673,blind,Chunk<stack<Props<Cover at 163,0/9,hunts,spot 1090 189 1550,3/35,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.91
+76,Lucky Wrench,-1785 101 903,-4 14 43,near 722,Hungry Kettle,722,sees,Core<Landmark<Wreckage<Slot15 at 575,3/10,fights,spot -,3/35,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.99,dir 1,0.82
+76,Scrappy Otter,236 0 406,0 59 -34,near 286,Crooked Goose,286,sees,clear,12/12,fights,spot -,3/27,shots 6,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,1.00
+76,Greasy Kettle,1814 176 -1574,-32 0 44,near 799,Sleepy Toaster,799,blind,clear,5/8,hunts,spot 1790 63 -1530,3/54,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.58
+76,Grumpy Pigeon,177 182 -1013,0 0 -2,near 508,Grumpy Kettle,508,sees,clear,6/6,fights,spot -,3/51,shots 1,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.53
+76,Sleepy Toaster,2406 63 -1048,20 -1 -45,near 799,Greasy Kettle,799,sees,clear,5/10,fights,spot -,3/51,shots 1,guns 1,movers 2,speed 60,fly 0,up,up 1,dir 1,0.38
+76,Lucky Badger,2021 138 816,-43 -8 71,near 597,Hungry Moose,597,sees,clear,9/9,fights,spot 1930 189 970,3/36,shots 0,guns 2,movers 2,speed 88.21563822677658,fly 0,up,up 0.96,dir 1,0.44
+76,Grumpy Gasket,877 185 505,-8 -26 -15,near 674,Scrappy Otter,674,blind,Slab<stack<Props<Cover at 44,0/14,hunts,spot 870 -12 570,3/105,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.37
+76,Scrappy Pigeon,-2459 124 -1121,-4 -1 -7,near 501,Bent Gasket,501,sees,clear,8/8,fights,spot -,3/25,shots 7,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,0.91
+76,Grumpy Kettle,55 253 -524,32 -5 8,near 508,Grumpy Pigeon,508,sees,clear,9/9,fights,spot -,3/34,shots 1,guns 2,movers 1,speed 33.17937600150815,fly 0,up,up 0.99,dir 1,0.21
+76,Bent Gasket,-2338 81 -637,-43 19 11,near 501,Scrappy Pigeon,501,sees,clear,9/12,fights,spot -,3/22,shots 7,guns 2,movers 1,speed 50,fly 0,up,up 1,dir 1,0.41
+76,Wired Kettle,-673 760 -1874,51 -61 -31,near 734,Loud Goose,734,sees,clear,13/13,fights,spot -,3/503,shots 2,guns 2,movers 2,speed 60,fly 60,up,up 1,dir 1,0.79
+77,Hungry Kettle,-2191 98 284,-4 0 20,near 774,Lucky Wrench,774,blind,Core<Landmark<Wreckage<Slot15 at 156,0/10,hunts,spot -2190 116 490,3/38,shots 5,guns 2,movers 2,speed 45,fly 0,up,up 0.98,dir 1,0.96
+77,Wired Magpie,-886 183 1899,-59 -2 -13,near 909,Wired Badger,953,blind,Armor<Berm<Cover<Arena at 194,0/5,hunts,spot -930 199 1890,3/78,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.40
+77,Wired Badger,-139 187 1305,-56 -61 -22,near 92,Hungry Ferret,92,sees,clear,14/14,fights,spot -,3/4,shots 0,guns 0,movers 2,speed 60,fly 0,up,up 1,dir 1,0.19
+77,Mad Anvil,837 93 -752,35 -24 -28,near 703,Grumpy Pigeon,703,blind,Terrain at 144,0/9,hunts,spot 890 181 -750,3/84,shots 1,guns 1,movers 3,speed 55,fly 0,up,up 1,dir 1,0.39
+77,Stubborn Wrench,-1121 345 -425,34 -26 28,near 1210,Wired Kettle,1594,blind,Terrain at 521,0/13,hunts,spot -1090 711 -390,3/107,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.91,dir 1,0.86
+77,Quiet Wrench,-836 175 -2296,2 -1 20,near 695,Loud Goose,912,sees,clear,13/13,fights,spot -,3/59,shots 6,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.66
+77,Hungry Moose,1581 191 1220,1 -1 -1,near 516,Lucky Gasket,637,sees,clear,7/9,fights,spot -,3/41,shots 3,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.73
+77,Hungry Ferret,-225 197 1274,-94 -117 -17,near 92,Wired Badger,92,sees,clear,5/5,fights,spot -,2/17,shots 3,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,0.88
+77,Crooked Goose,283 -35 626,37 5 -69,near 281,Scrappy Otter,281,sees,clear,14/14,fights,spot -,3/21,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 1,dir 1,0.41
+77,Loud Goose,-493 213 -1451,18 59 44,near 670,Grumpy Pigeon,808,blind,Core<Landmark<Wreckage<Slot14 at 616,0/9,hunts,spot -350 181 -1490,3/52,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.78,dir 1,0.62
+77,Lucky Gasket,1025 154 1531,39 -4 43,near 637,Hungry Moose,637,sees,clear,9/9,fights,spot -,3/35,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.91
+77,Lucky Wrench,-1790 118 946,-6 8 43,near 774,Hungry Kettle,774,sees,Core<Landmark<Wreckage<Slot15 at 607,4/10,fights,spot -,3/35,shots 5,guns 2,movers 2,speed 45,fly 0,up,up 0.97,dir 1,0.82
+77,Scrappy Otter,220 30 359,-53 0 -53,near 281,Crooked Goose,281,sees,clear,12/12,fights,spot -,3/27,shots 2,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,1.00
+77,Greasy Kettle,1777 176 -1526,-34 -1 49,near 804,Sleepy Toaster,804,sees,clear,4/7,fights,spot -,3/54,shots 5,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.58
+77,Grumpy Pigeon,195 181 -1027,45 0 -30,near 526,Grumpy Kettle,526,sees,clear,6/6,backs,spot -,3/51,shots 7,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 0.99,0.53
+77,Sleepy Toaster,2438 63 -1080,8 2 6,near 804,Greasy Kettle,804,blind,clear,8/10,hunts,spot 2450 176 -990,3/51,shots 0,guns 1,movers 2,speed 60,fly 0,up,up 1,dir 1,0.37
+77,Lucky Badger,1975 129 893,-45 0 75,near 516,Hungry Moose,516,sees,clear,9/9,fights,spot 1930 191 970,3/36,shots 0,guns 2,movers 2,speed 88.21563822677658,fly 0,up,up 1,dir 1,0.44
+77,Grumpy Gasket,879 180 492,9 -70 -25,near 647,Scrappy Otter,688,sees,clear,14/14,fights,spot -,3/110,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.37
+77,Scrappy Pigeon,-2462 124 -1130,-3 0 -11,near 513,Bent Gasket,513,sees,clear,3/8,fights,spot -,3/25,shots 7,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,0.90
+77,Grumpy Kettle,87 250 -517,32 0 6,near 526,Grumpy Pigeon,526,sees,clear,9/9,fights,spot -,3/34,shots 0,guns 2,movers 1,speed 33.17937600150815,fly 0,up,up 1,dir 1,0.21
+77,Bent Gasket,-2355 90 -628,-5 2 9,near 513,Scrappy Pigeon,513,sees,clear,3/12,fights,spot -,3/22,shots 6,guns 2,movers 1,speed 50,fly 0,up,up 1,dir 1,0.41
+77,Wired Kettle,-616 699 -1896,57 -61 -17,near 670,Loud Goose,670,sees,clear,13/13,fights,spot -,3/503,shots 4,guns 2,movers 2,speed 60,fly 60,up,up 1,dir 1,0.79
+78,Hungry Kettle,-2203 94 261,-30 1 -34,near 834,Lucky Wrench,834,sees,Core<Landmark<Wreckage<Slot15 at 186,4/10,fights,spot -,3/38,shots 2,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.96
+78,Wired Magpie,-940 183 1874,-41 -1 -41,near 879,Wired Badger,949,blind,Terrain at 128,0/5,hunts,spot -950 119 1850,3/78,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.40
+78,Wired Badger,-197 119 1287,-59 -1 -13,near 125,Hungry Ferret,125,sees,clear,14/14,fights,spot -,3/4,shots 0,guns 0,movers 2,speed 60,fly 0,up,up 1,dir 1,0.19
+78,Mad Anvil,848 108 -733,-26 18 -40,near 690,Grumpy Pigeon,690,sees,clear,9/9,fights,spot -,3/84,shots 5,guns 1,movers 3,speed 55,fly 0,up,up 1,dir 1,0.39
+78,Stubborn Wrench,-1084 315 -395,50 -66 20,near 1207,Wired Kettle,1636,sees,clear,6/13,fights,spot -1090 645 -350,3/107,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.97,dir 1,0.86
+78,Quiet Wrench,-856 161 -2275,-50 -4 23,near 670,Loud Goose,958,sees,clear,13/13,fights,spot -,3/59,shots 3,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.66
+78,Hungry Moose,1574 190 1227,-37 -4 25,near 438,Lucky Gasket,628,sees,clear,9/9,fights,spot -,3/41,shots 4,guns 2,movers 1,speed 47.407407407407405,fly 0,up,up 1,dir 1,0.72
+78,Hungry Ferret,-315 84 1263,-79 1 12,near 125,Wired Badger,125,sees,clear,5/5,fights,spot -,2/17,shots 3,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,0.88
+78,Crooked Goose,271 -28 539,-54 3 -77,near 255,Scrappy Otter,255,sees,clear,14/14,fights,spot 190 72 450,3/21,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.99,dir 1,0.41
+78,Loud Goose,-442 243 -1415,88 0 15,near 644,Grumpy Pigeon,775,blind,Core<Landmark<Wreckage<Slot14 at 545,0/9,hunts,spot -490 181 -1450,3/56,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.87,dir 1,0.62
+78,Lucky Gasket,1060 145 1587,37 -16 53,near 628,Hungry Moose,628,sees,clear,8/8,fights,spot -,3/35,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.91
+78,Lucky Wrench,-1797 128 989,-9 6 42,near 834,Hungry Kettle,834,sees,Core<Landmark<Wreckage<Slot15 at 647,5/10,fights,spot -,3/35,shots 7,guns 2,movers 2,speed 45,fly 0,up,up 0.94,dir 1,0.82
+78,Scrappy Otter,175 79 327,-36 59 -34,near 255,Crooked Goose,255,sees,clear,12/12,fights,spot -,3/27,shots 3,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,1.00
+78,Greasy Kettle,1743 176 -1475,-34 0 50,near 805,Sleepy Toaster,805,sees,Slab<wall<Dressing<Arena at 362,3/7,fights,spot -,3/54,shots 14,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.58
+78,Grumpy Pigeon,243 181 -1056,53 0 -6,near 563,Grumpy Kettle,563,sees,clear,6/6,fights,spot -,3/51,shots 7,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.51
+78,Sleepy Toaster,2408 63 -1035,-34 0 44,near 805,Greasy Kettle,805,sees,Slab<wall<Dressing<Arena at 434,5/10,fights,spot -,3/51,shots 1,guns 1,movers 2,speed 60,fly 0,up,up 1,dir 1,0.36
+78,Lucky Badger,1913 133 954,-88 12 22,near 438,Hungry Moose,438,sees,clear,8/8,fights,spot -,3/36,shots 8,guns 2,movers 2,speed 88.21563822677658,fly 0,up,up 0.99,dir 1,0.44
+78,Grumpy Gasket,882 168 472,-1 -1 -1,near 645,Scrappy Otter,726,sees,clear,14/14,fights,spot -,3/110,shots 7,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.37
+78,Scrappy Pigeon,-2486 116 -1126,-49 -1 13,near 511,Bent Gasket,511,sees,clear,7/8,fights,spot -,4/47,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,0.89
+78,Grumpy Kettle,120 247 -510,32 -8 7,near 563,Grumpy Pigeon,563,sees,clear,9/9,fights,spot -,3/34,shots 1,guns 2,movers 1,speed 33.17937600150815,fly 0,up,up 1,dir 1,0.21
+78,Bent Gasket,-2348 85 -635,47 -26 -14,near 511,Scrappy Pigeon,511,sees,clear,12/12,fights,spot -,3/22,shots 4,guns 2,movers 1,speed 50,fly 0,up,up 1,dir 1,0.41
+78,Wired Kettle,-557 638 -1910,58 -61 -14,near 644,Loud Goose,644,sees,clear,13/13,fights,spot -,3/503,shots 4,guns 2,movers 2,speed 60,fly 60,up,up 1,dir 1,0.79
+79,Hungry Kettle,-2242 91 239,-42 -4 -17,near 894,Lucky Wrench,903,sees,clear,10/10,fights,spot -,3/38,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.96
+79,Wired Magpie,-970 208 1829,-14 25 -50,near 788,Wired Badger,901,blind,Armor<Berm<Cover<Arena at 113,0/5,hunts,spot -970 118 1810,3/62,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.40
+79,Wired Badger,-257 119 1285,-59 0 12,near 134,Hungry Ferret,134,sees,clear,14/14,fights,spot -,3/4,shots 0,guns 0,movers 2,speed 60,fly 0,up,up 1,dir 1,0.19
+79,Mad Anvil,821 106 -738,-27 -40 -7,near 609,Grumpy Pigeon,609,sees,Terrain at 151,3/9,fights,spot -,3/84,shots 7,guns 1,movers 3,speed 55,fly 0,up,up 1,dir 1,0.39
+79,Stubborn Wrench,-1075 264 -360,-25 -1 37,near 1236,Wired Kettle,1698,blind,Terrain at 571,0/13,hunts,spot -1090 597 -350,3/107,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.86
+79,Quiet Wrench,-876 168 -2238,-47 43 29,near 638,Loud Goose,959,sees,clear,13/13,fights,spot -,3/59,shots 0,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.66
+79,Hungry Moose,1537 189 1255,-36 -17 31,near 418,Lucky Gasket,584,sees,clear,9/9,fights,spot -,3/41,shots 2,guns 2,movers 1,speed 47.407407407407405,fly 0,up,up 1,dir 1,0.71
+79,Hungry Ferret,-385 90 1315,-53 0 78,near 134,Wired Badger,134,sees,clear,5/5,fights,spot -,2/17,shots 2,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,0.88
+79,Crooked Goose,206 -30 467,-64 53 -66,near 242,Scrappy Otter,242,sees,clear,14/14,fights,spot 190 120 450,3/21,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 1,dir 1,0.40
+79,Loud Goose,-343 168 -1441,94 -168 -38,near 653,Grumpy Pigeon,753,blind,Core<Landmark<Wreckage<Slot14 at 460,0/9,hunts,spot -270 171 -1410,3/47,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.99,dir 1,0.62
+79,Lucky Gasket,1101 127 1639,42 -6 48,near 584,Hungry Moose,584,sees,clear,8/8,fights,spot -,3/35,shots 3,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.91
+79,Lucky Wrench,-1805 144 1028,-9 13 40,near 903,Hungry Kettle,903,sees,clear,10/10,fights,spot -,3/35,shots 7,guns 2,movers 2,speed 45,fly 0,up,up 0.92,dir 1,0.82
+79,Scrappy Otter,136 129 297,-63 0 -37,near 242,Crooked Goose,242,sees,clear,12/12,fights,spot -,3/27,shots 3,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,0.99
+79,Greasy Kettle,1712 176 -1423,-28 0 53,near 809,Sleepy Toaster,809,sees,clear,6/7,fights,spot -,3/54,shots 14,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.58
+79,Grumpy Pigeon,297 166 -1043,53 -15 14,near 564,Grumpy Kettle,564,sees,clear,6/6,fights,spot -,3/51,shots 7,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.51
+79,Sleepy Toaster,2428 63 -1062,27 0 -54,near 809,Greasy Kettle,809,sees,clear,7/10,fights,spot -,3/51,shots 0,guns 1,movers 2,speed 60,fly 0,up,up 1,dir 1,0.36
+79,Lucky Badger,1825 131 958,-80 31 4,near 418,Hungry Moose,418,sees,clear,8/8,fights,spot -,3/36,shots 8,guns 2,movers 2,speed 88.21563822677658,fly 0,up,up 0.97,dir 1,0.44
+79,Grumpy Gasket,882 167 471,-1 -1 -1,near 703,Scrappy Otter,766,sees,clear,14/14,fights,spot -,3/110,shots 7,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.37
+79,Scrappy Pigeon,-2533 121 -1108,-44 -1 22,near 515,Bent Gasket,515,sees,clear,8/8,fights,spot -,4/47,shots 1,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,0.88
+79,Grumpy Kettle,153 233 -502,32 -22 8,near 564,Grumpy Pigeon,564,sees,clear,9/9,fights,spot -,3/34,shots 0,guns 2,movers 1,speed 33.17937600150815,fly 0,up,up 1,dir 1,0.20
+79,Bent Gasket,-2300 59 -653,45 -36 -23,near 515,Scrappy Pigeon,515,sees,clear,12/12,fights,spot -,3/43,shots 7,guns 2,movers 1,speed 50,fly 0,up,up 1,dir 1,0.41
+79,Wired Kettle,-498 577 -1926,57 -61 -19,near 638,Loud Goose,653,sees,clear,13/13,fights,spot -,3/503,shots 2,guns 2,movers 2,speed 60,fly 60,up,up 1,dir 1,0.79
+80,Hungry Kettle,-2282 90 226,-4 4 18,near 904,Lucky Wrench,965,sees,clear,10/10,fights,spot -,3/38,shots 1,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.96
+80,Wired Magpie,-973 220 1775,2 0 -57,near 681,Wired Badger,814,blind,Armor<Berm<Cover<Arena at 122,0/5,hunts,spot -970 118 1750,3/62,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.40
+80,Wired Badger,-311 118 1311,-46 -1 38,near 142,Hungry Ferret,142,sees,clear,14/14,fights,spot -,3/4,shots 0,guns 0,movers 2,speed 60,fly 0,up,up 1,dir 1,0.18
+80,Mad Anvil,823 95 -742,54 17 -8,near 554,Grumpy Pigeon,554,blind,Terrain at 134,0/9,hunts,spot 890 145 -750,3/84,shots 2,guns 1,movers 3,speed 55,fly 0,up,up 1,dir 1,0.39
+80,Stubborn Wrench,-1091 257 -319,-4 -39 44,near 1235,Wired Kettle,1771,blind,Disc<wheel<Dressing<Arena at 164,0/13,hunts,spot -1090 518 -290,3/102,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.86
+80,Quiet Wrench,-896 154 -2223,13 -12 1,near 644,Loud Goose,970,sees,clear,13/13,fights,spot -,3/59,shots 1,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.66
+80,Hungry Moose,1503 167 1288,-32 -18 35,near 412,Lucky Gasket,535,sees,clear,9/9,fights,spot -,3/41,shots 4,guns 2,movers 1,speed 47.407407407407405,fly 0,up,up 0.99,dir 1,0.69
+80,Hungry Ferret,-417 91 1402,-11 14 93,near 142,Wired Badger,142,sees,clear,5/5,fights,spot -,2/17,shots 3,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,0.88
+80,Crooked Goose,163 -3 423,10 49 -21,near 239,Scrappy Otter,239,blind,JunkFrame at 9,0/14,hunts,spot 210 142 470,3/421,shots 0,guns 0,movers 2,speed 110,fly 0,up,up 0.94,dir 1,0.27
+80,Loud Goose,-255 155 -1495,108 10 -19,near 608,Grumpy Pigeon,764,blind,Terrain at 404,0/9,hunts,spot -70 149 -970,3/47,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.97,dir 1,0.61
+80,Lucky Gasket,1146 126 1685,48 -1 43,near 535,Hungry Moose,535,sees,clear,8/8,fights,spot -,3/35,shots 7,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.91
+80,Lucky Wrench,-1812 157 1067,7 -7 2,near 965,Hungry Kettle,965,sees,clear,10/10,fights,spot -,3/35,shots 6,guns 2,movers 2,speed 45,fly 0,up,up 0.97,dir 1,0.78
+80,Scrappy Otter,69 155 269,-4 59 8,near 239,Crooked Goose,239,sees,Terrain at 103,2/8,fights,spot -,3/27,shots 2,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,0.99
+80,Greasy Kettle,1689 175 -1367,-19 -1 56,near 810,Sleepy Toaster,810,sees,clear,5/7,fights,spot -,3/54,shots 4,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.58
+80,Grumpy Pigeon,350 145 -1028,52 -30 16,near 554,Grumpy Kettle,563,sees,Chassis<Crushed chassis<Pancake Row<Slot14 at 270,3/6,fights,spot -,3/51,shots 6,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.51
+80,Sleepy Toaster,2451 63 -1118,18 -1 -57,near 810,Greasy Kettle,810,sees,clear,8/10,fights,spot -,3/51,shots 1,guns 1,movers 2,speed 60,fly 0,up,up 1,dir 1,0.36
+80,Lucky Badger,1763 177 968,-63 27 14,near 412,Hungry Moose,412,blind,Beam<frame<Dressing<Arena at 47,0/8,hunts,spot 1810 168 950,3/26,shots 16,guns 2,movers 2,speed 88.21563822677658,fly 0,up,up 0.85,dir 1,0.44
+80,Grumpy Gasket,876 174 494,-14 -4 56,near 738,Scrappy Otter,838,sees,clear,14/14,detour 6,spot -,3/110,shots 6,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.37
+80,Scrappy Pigeon,-2575 127 -1082,-39 3 29,near 514,Bent Gasket,514,sees,clear,8/8,fights,spot -,4/47,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,0.86
+80,Grumpy Kettle,185 205 -493,31 -21 9,near 563,Grumpy Pigeon,563,sees,Chassis<Crushed chassis<Pancake Row<Slot14 at 254,3/9,fights,spot -,3/34,shots 1,guns 2,movers 1,speed 33.17937600150815,fly 0,up,up 1,dir 1,0.19
+80,Bent Gasket,-2259 74 -679,37 18 -30,near 514,Scrappy Pigeon,514,sees,clear,12/12,fights,spot -,3/43,shots 7,guns 2,movers 1,speed 50,fly 0,up,up 0.99,dir 1,0.37
+80,Wired Kettle,-442 517 -1946,55 -61 -23,near 608,Loud Goose,608,sees,clear,13/13,fights,spot -,3/503,shots 5,guns 2,movers 2,speed 60,fly 60,up,up 1,dir 1,0.79
+81,Hungry Kettle,-2253 88 258,14 0 42,near 883,Lucky Wrench,883,sees,clear,10/10,fights,spot -,3/38,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.95
+81,Wired Magpie,-971 220 1716,1 -15 -60,near 620,Wired Badger,725,blind,Terrain at 115,0/5,hunts,spot -970 119 1690,3/62,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.40
+81,Wired Badger,-347 123 1359,-23 59 52,near 151,Hungry Ferret,151,sees,clear,14/14,fights,spot -,3/4,shots 0,guns 0,movers 2,speed 60,fly 0,up,up 1,dir 1,0.18
+81,Mad Anvil,864 96 -755,6 -45 -25,near 573,Grumpy Pigeon,573,sees,Terrain at 185,2/9,fights,spot -,3/84,shots 3,guns 1,movers 3,speed 55,fly 0,up,up 1,dir 1,0.39
+81,Stubborn Wrench,-1090 232 -273,13 -45 43,near 1225,Wired Kettle,1850,blind,Disc<wheel<Dressing<Arena at 160,0/13,hunts,spot -1050 458 -250,3/102,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.86
+81,Quiet Wrench,-895 157 -2229,0 1 -3,near 644,Loud Goose,1047,sees,clear,13/13,fights,spot -,3/59,shots 0,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.66
+81,Hungry Moose,1468 158 1312,-39 19 -13,near 450,Lucky Gasket,495,sees,clear,9/9,fights,spot -,3/41,shots 3,guns 2,movers 1,speed 47.407407407407405,fly 0,up,up 1,dir 1,0.68
+81,Hungry Ferret,-405 96 1496,33 5 87,near 151,Wired Badger,151,sees,clear,5/5,fights,spot -,2/17,shots 2,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,0.88
+81,Crooked Goose,172 7 408,9 6 -2,near 232,Scrappy Otter,232,sees,clear,8/14,fights,spot 210 160 470,3/421,shots 0,guns 0,movers 2,speed 110,fly 0,up,up 0.84,dir 1,0.26
+81,Loud Goose,-192 159 -1452,30 -6 100,near 627,Grumpy Pigeon,701,blind,Terrain at 328,0/9,hunts,spot -70 141 -970,3/47,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.95,dir 1,0.61
+81,Lucky Gasket,1198 125 1726,54 -12 35,near 495,Hungry Moose,495,sees,clear,8/8,fights,spot -,3/35,shots 7,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.91
+81,Lucky Wrench,-1824 146 1028,-31 -17 -34,near 883,Hungry Kettle,883,sees,clear,10/10,fights,spot -,3/35,shots 7,guns 2,movers 2,speed 45,fly 0,up,up 0.95,dir 1,0.78
+81,Scrappy Otter,67 160 269,0 -1 -2,near 232,Crooked Goose,232,sees,clear,6/8,fights,spot -,3/27,shots 3,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,0.99
+81,Greasy Kettle,1674 175 -1308,-11 -1 59,near 810,Sleepy Toaster,810,sees,clear,6/7,fights,spot -,3/54,shots 2,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.58
+81,Grumpy Pigeon,352 145 -1009,-51 15 20,near 536,Grumpy Kettle,536,blind,Chassis<Crushed chassis<Pancake Row<Slot14 at 153,0/6,hunts,spot 210 161 -950,3/33,shots 3,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.49
+81,Sleepy Toaster,2466 63 -1176,10 -61 -60,near 810,Greasy Kettle,810,sees,clear,8/10,fights,spot -,3/51,shots 0,guns 1,movers 2,speed 60,fly 0,up,up 1,dir 1,0.36
+81,Lucky Badger,1747 189 959,-1 9 -48,near 450,Hungry Moose,450,blind,Beam<frame<Dressing<Arena at 52,0/8,hunts,spot 1810 157 950,3/26,shots 0,guns 2,movers 2,speed 88.21563822677658,fly 0,up,up 0.82,dir 1,0.44
+81,Grumpy Gasket,869 177 499,0 -1 -1,near 723,Scrappy Otter,834,sees,clear,14/14,detour 6,spot -,3/110,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.37
+81,Scrappy Pigeon,-2611 127 -1048,-33 -1 37,near 515,Bent Gasket,515,sees,clear,8/8,fights,spot -,4/47,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,0.85
+81,Grumpy Kettle,198 163 -496,-20 59 -10,near 536,Grumpy Pigeon,536,sees,Chassis<Crushed chassis<Pancake Row<Slot14 at 351,0/9,fights,spot -,3/33,shots 3,guns 2,movers 1,speed 33.17937600150815,fly 0,up,up 1,dir 1,0.18
+81,Bent Gasket,-2223 76 -712,32 -2 -37,near 515,Scrappy Pigeon,515,sees,clear,12/12,fights,spot -,3/43,shots 7,guns 2,movers 1,speed 50,fly 0,up,up 1,dir 1,0.37
+81,Wired Kettle,-386 456 -1970,56 -61 -22,near 627,Loud Goose,627,sees,clear,13/13,fights,spot -,3/503,shots 2,guns 2,movers 2,speed 60,fly 60,up,up 1,dir 1,0.79
+82,Hungry Kettle,-2250 88 274,-4 0 -45,near 855,Lucky Wrench,855,sees,clear,10/10,fights,spot -,3/38,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.95
+82,Wired Magpie,-968 208 1655,3 -7 -60,near 628,Wired Badger,659,blind,Terrain at 89,0/5,hunts,spot -950 124 1370,3/55,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.40
+82,Wired Badger,-359 125 1417,1 14 58,near 159,Hungry Ferret,159,sees,clear,14/14,fights,spot -,3/4,shots 0,guns 0,movers 2,speed 60,fly 0,up,up 1,dir 1,0.18
+82,Mad Anvil,886 83 -773,-10 -21 3,near 628,Grumpy Pigeon,628,blind,Terrain at 192,0/9,hunts,spot 850 157 -770,3/83,shots 0,guns 1,movers 3,speed 55,fly 0,up,up 1,dir 1,0.39
+82,Stubborn Wrench,-1059 197 -242,42 -17 14,near 1236,Wired Kettle,1904,blind,Disc<wheel<Dressing<Arena at 126,0/13,hunts,spot -910 398 -250,3/102,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.95,dir 1,0.86
+82,Quiet Wrench,-909 157 -2233,-11 -2 5,near 674,Wired Kettle,674,sees,clear,13/13,fights,spot -,3/59,shots 1,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.66
+82,Hungry Moose,1430 183 1293,-39 9 -15,near 473,Lucky Gasket,498,sees,clear,9/9,fights,spot -,3/41,shots 4,guns 2,movers 1,speed 47.407407407407405,fly 0,up,up 1,dir 1,0.68
+82,Hungry Ferret,-353 108 1575,67 39 65,near 159,Wired Badger,159,sees,clear,5/5,fights,spot -,2/17,shots 3,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,0.88
+82,Crooked Goose,193 -8 422,45 -11 -11,near 260,Scrappy Otter,260,sees,clear,12/14,fights,spot 210 160 470,3/427,shots 0,guns 0,movers 2,speed 110,fly 0,up,up 0.8,dir 1,0.26
+82,Loud Goose,-164 154 -1346,26 -1 105,near 586,Grumpy Pigeon,586,blind,Terrain at 215,0/9,hunts,spot -70 161 -970,3/47,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,0.61
+82,Lucky Gasket,1256 124 1757,60 -1 23,near 498,Hungry Moose,498,sees,clear,8/8,fights,spot -,3/35,shots 6,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.91
+82,Lucky Wrench,-1837 140 1021,36 14 24,near 855,Hungry Kettle,855,sees,clear,10/10,fights,spot -,3/35,shots 2,guns 2,movers 2,speed 45,fly 0,up,up 0.93,dir 1,0.78
+82,Scrappy Otter,67 160 268,0 -1 -3,near 260,Crooked Goose,260,sees,clear,6/8,fights,spot -,3/27,shots 2,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,0.99
+82,Greasy Kettle,1671 175 -1252,9 -1 41,near 812,Sleepy Toaster,812,sees,clear,6/7,fights,spot -,3/54,shots 4,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.58
+82,Grumpy Pigeon,301 162 -988,-51 14 20,near 477,Grumpy Kettle,477,blind,Chassis<Crushed chassis<Pancake Row<Slot14 at 163,0/6,hunts,spot 210 160 -950,3/33,shots 0,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.49
+82,Sleepy Toaster,2474 67 -1198,5 -3 -3,near 812,Greasy Kettle,812,sees,clear,10/10,fights,spot -,3/51,shots 0,guns 1,movers 2,speed 60,fly 0,up,up 0.99,dir 1,0.35
+82,Lucky Badger,1719 228 921,-35 59 -29,near 473,Hungry Moose,473,blind,Terrain at 194,0/8,hunts,spot 1770 182 930,3/34,shots 0,guns 2,movers 2,speed 88.21563822677658,fly 0,up,up 0.84,dir 1,0.44
+82,Grumpy Gasket,869 177 499,-1 0 -1,near 704,Scrappy Otter,834,sees,clear,14/14,detour 6,spot -,3/110,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.37
+82,Scrappy Pigeon,-2641 127 -1007,-26 0 43,near 516,Bent Gasket,516,sees,clear,8/8,fights,spot -,4/47,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,0.84
+82,Grumpy Kettle,189 148 -524,-7 -2 -33,near 477,Grumpy Pigeon,477,blind,Chassis<Crushed chassis<Pancake Row<Slot14 at 288,1/9,hunts,spot 150 159 -710,3/33,shots 0,guns 2,movers 1,speed 33.17937600150815,fly 0,up,up 1,dir 1,0.18
+82,Bent Gasket,-2194 74 -753,25 -10 -44,near 516,Scrappy Pigeon,516,sees,clear,12/12,fights,spot -,3/43,shots 6,guns 2,movers 1,speed 50,fly 0,up,up 1,dir 1,0.37
+82,Wired Kettle,-327 395 -1988,58 -61 -16,near 674,Loud Goose,705,sees,clear,13/13,fights,spot -,3/503,shots 4,guns 2,movers 2,speed 60,fly 60,up,up 1,dir 1,0.79
+83,Hungry Kettle,-2274 89 237,-38 4 -24,near 942,Lucky Wrench,942,sees,clear,10/10,fights,spot -,3/38,shots 7,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.95
+83,Wired Magpie,-964 202 1595,3 0 -59,near 634,Wired Badger,634,blind,Terrain at 76,0/5,hunts,spot -950 128 1370,3/55,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.40
+83,Wired Badger,-346 128 1475,24 0 53,near 171,Hungry Ferret,171,sees,clear,14/14,fights,spot -,3/4,shots 0,guns 0,movers 2,speed 60,fly 0,up,up 1,dir 1,0.18
+83,Mad Anvil,867 42 -803,-30 30 -21,near 652,Grumpy Pigeon,652,blind,Slab<stack<Props<Cover at 101,0/9,hunts,spot 850 169 -770,3/83,shots 0,guns 1,movers 3,speed 55,fly 0,up,up 1,dir 1,0.39
+83,Stubborn Wrench,-1014 195 -241,44 -6 -5,near 1196,Wired Kettle,1916,blind,Lump<wheel<Dressing<Arena at 165,0/13,hunts,spot -910 350 -250,3/102,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.95,dir 1,0.86
+83,Quiet Wrench,-926 168 -2232,-19 5 -2,near 716,Wired Kettle,716,sees,clear,13/13,fights,spot -,3/59,shots 6,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.66
+83,Hungry Moose,1391 196 1285,-42 22 -7,near 495,Lucky Gasket,495,sees,clear,9/9,fights,spot -,3/41,shots 3,guns 2,movers 1,speed 47.407407407407405,fly 0,up,up 1,dir 1,0.67
+83,Hungry Ferret,-272 95 1626,87 -10 33,near 171,Wired Badger,171,sees,clear,5/5,fights,spot -,2/17,shots 2,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,0.88
+83,Crooked Goose,226 24 395,-33 59 0,near 241,Scrappy Otter,241,sees,clear,14/14,fights,spot 210 154 670,3/427,shots 0,guns 0,movers 2,speed 110,fly 0,up,up 0.96,dir 1,0.26
+83,Loud Goose,-137 161 -1240,24 17 98,near 473,Grumpy Pigeon,473,blind,Core<Landmark<Wreckage<Slot14 at 205,0/9,hunts,spot -70 168 -970,3/47,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,0.61
+83,Lucky Gasket,1316 148 1773,56 25 9,near 495,Hungry Moose,495,sees,clear,8/8,fights,spot -,3/35,shots 7,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.91
+83,Lucky Wrench,-1817 155 1058,-1 12 42,near 942,Hungry Kettle,942,sees,clear,10/10,fights,spot -,3/35,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.95,dir 1,0.78
+83,Scrappy Otter,71 154 262,0 -1 -1,near 241,Crooked Goose,241,sees,clear,8/8,backs,spot -,3/27,shots 3,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,0.99
+83,Greasy Kettle,1670 173 -1193,0 -7 59,near 814,Sleepy Toaster,814,sees,clear,6/7,fights,spot -,3/54,shots 3,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.58
+83,Grumpy Pigeon,249 171 -967,-51 15 20,near 420,Grumpy Kettle,420,blind,Chassis<Crushed chassis<Pancake Row<Slot14 at 142,1/6,hunts,spot 210 146 -950,3/33,shots 0,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.48
+83,Sleepy Toaster,2477 67 -1202,-1 2 -6,near 814,Greasy Kettle,814,sees,clear,10/10,fights,spot -,3/51,shots 1,guns 1,movers 2,speed 60,fly 0,up,up 0.99,dir 1,0.34
+83,Lucky Badger,1710 251 902,3 -2 -29,near 501,Hungry Moose,501,blind,Terrain at 146,0/8,hunts,spot 1770 189 930,3/34,shots 0,guns 2,movers 2,speed 88.21563822677658,fly 0,up,up 0.83,dir 1,0.44
+83,Grumpy Gasket,877 199 462,13 14 -48,near 677,Scrappy Otter,831,sees,clear,14/14,detour 12,spot -,3/110,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.37
+83,Scrappy Pigeon,-2664 82 -962,-22 -132 45,near 517,Bent Gasket,517,sees,Crushed buckler<Last Oath<Slot04<Layout at 348,6/8,fights,spot -,4/47,shots 7,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,0.83
+83,Grumpy Kettle,187 146 -551,19 0 -4,near 420,Grumpy Pigeon,420,sees,Chassis<Crushed chassis<Pancake Row<Slot14 at 254,4/9,fights,spot -,3/33,shots 3,guns 2,movers 1,speed 33.17937600150815,fly 0,up,up 1,dir 0.99,0.18
+83,Bent Gasket,-2173 59 -799,16 -21 -48,near 517,Scrappy Pigeon,517,sees,Terrain at 51,0/12,fights,spot -,3/43,shots 7,guns 2,movers 1,speed 50,fly 0,up,up 1,dir 1,0.36
+83,Wired Kettle,-268 334 -2001,59 -61 -11,near 716,Loud Goose,791,sees,clear,13/13,fights,spot -,3/503,shots 3,guns 2,movers 2,speed 60,fly 60,up,up 1,dir 1,0.78
+84,Hungry Kettle,-2271 89 245,30 -2 33,near 928,Lucky Wrench,928,sees,clear,10/10,fights,spot -,3/38,shots 7,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.95
+84,Wired Magpie,-961 206 1535,3 0 -60,near 655,Wired Badger,655,blind,Terrain at 78,0/5,hunts,spot -950 128 1370,3/55,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.40
+84,Wired Badger,-310 128 1523,43 0 41,near 177,Hungry Ferret,177,sees,clear,14/14,fights,spot -,3/4,shots 0,guns 0,movers 2,speed 60,fly 0,up,up 1,dir 1,0.17
+84,Mad Anvil,817 52 -801,-54 -12 -13,near 609,Grumpy Pigeon,609,blind,Terrain at 73,0/9,hunts,spot 810 173 -790,3/83,shots 0,guns 1,movers 3,speed 55,fly 0,up,up 1,dir 1,0.39
+84,Stubborn Wrench,-968 189 -245,44 -7 -5,near 1157,Wired Kettle,1923,blind,Terrain at 533,0/13,hunts,spot -910 284 -250,3/99,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.99,dir 1,0.86
+84,Quiet Wrench,-942 173 -2235,-17 7 -1,near 774,Wired Kettle,774,sees,clear,13/13,fights,spot -,3/59,shots 7,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.66
+84,Hungry Moose,1347 203 1283,-45 5 1,near 494,Lucky Gasket,494,sees,clear,9/9,fights,spot -,3/41,shots 4,guns 2,movers 1,speed 47.407407407407405,fly 0,up,up 1,dir 1,0.67
+84,Hungry Ferret,-178 116 1642,94 39 -3,near 177,Wired Badger,177,sees,clear,5/5,fights,spot -,2/17,shots 3,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,0.88
+84,Crooked Goose,249 13 418,57 -103 40,near 275,Scrappy Otter,275,sees,clear,14/14,fights,spot 210 154 670,3/427,shots 0,guns 0,movers 2,speed 110,fly 0,up,up 0.99,dir 1,0.25
+84,Loud Goose,-113 173 -1137,23 -4 102,near 393,Grumpy Pigeon,393,blind,Core<Landmark<Wreckage<Slot14 at 145,0/9,hunts,spot -70 173 -970,3/47,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.95,dir 1,0.61
+84,Lucky Gasket,1372 181 1777,55 13 -2,near 494,Hungry Moose,494,sees,clear,8/8,fights,spot -,3/35,shots 4,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.90
+84,Lucky Wrench,-1819 153 1053,-14 -7 -43,near 928,Hungry Kettle,928,sees,clear,10/10,fights,spot -,3/35,shots 1,guns 2,movers 2,speed 45,fly 0,up,up 0.98,dir 1,0.78
+84,Scrappy Otter,70 154 263,0 0 -1,near 275,Crooked Goose,275,sees,clear,8/8,fights,spot -,3/27,shots 2,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,0.99
+84,Greasy Kettle,1673 142 -1132,7 -45 59,near 811,Sleepy Toaster,811,sees,clear,4/5,fights,spot -,3/54,shots 4,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.58
+84,Grumpy Pigeon,244 171 -971,-48 12 28,near 393,Grumpy Kettle,443,blind,Chassis<Crushed chassis<Pancake Row<Slot14 at 145,0/6,hunts,spot 210 147 -950,3/33,shots 0,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.46
+84,Sleepy Toaster,2474 62 -1238,-4 -10 -25,near 811,Greasy Kettle,811,sees,clear,10/10,fights,spot -,3/51,shots 0,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.25
+84,Lucky Badger,1737 265 855,46 -8 2,near 581,Hungry Moose,581,blind,Terrain at 175,0/8,hunts,spot 1730 203 930,3/40,shots 0,guns 2,movers 2,speed 88.21563822677658,fly 0,up,up 0.87,dir 1,0.44
+84,Grumpy Gasket,868 189 444,-23 -44 3,near 643,Scrappy Otter,818,sees,clear,14/14,detour 12,spot -,3/110,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.37
+84,Scrappy Pigeon,-2678 61 -914,-12 9 47,near 492,Bent Gasket,492,sees,Terrain at 365,7/8,fights,spot -,4/47,shots 6,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,0.82
+84,Grumpy Kettle,208 148 -530,20 1 25,near 443,Grumpy Pigeon,443,sees,Chassis<Crushed chassis<Pancake Row<Slot14 at 247,2/9,fights,spot -,3/33,shots 6,guns 2,movers 1,speed 33.17937600150815,fly 0,up,up 1,dir 0.99,0.18
+84,Bent Gasket,-2199 72 -800,-11 15 44,near 492,Scrappy Pigeon,492,sees,Terrain at 45,7/12,fights,spot -,3/26,shots 2,guns 2,movers 1,speed 50,fly 0,up,up 1,dir 1,0.36
+84,Wired Kettle,-207 273 -2010,59 -61 -7,near 774,Loud Goose,883,sees,clear,13/13,fights,spot -,3/503,shots 4,guns 2,movers 2,speed 60,fly 60,up,up 1,dir 1,0.77
+85,Hungry Kettle,-2259 88 287,-6 -1 44,near 842,Lucky Wrench,842,sees,clear,8/10,fights,spot -,3/38,shots 6,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.95
+85,Wired Magpie,-957 203 1475,3 -16 -60,near 706,Wired Badger,706,blind,Terrain at 81,0/5,hunts,spot -950 128 1370,3/54,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.40
+85,Wired Badger,-259 128 1556,55 -1 23,near 185,Hungry Ferret,185,sees,clear,14/14,fights,spot -,3/4,shots 0,guns 0,movers 2,speed 60,fly 0,up,up 1,dir 1,0.17
+85,Mad Anvil,805 74 -791,1 -8 9,near 641,Grumpy Pigeon,641,blind,Terrain at 81,0/9,hunts,spot 810 181 -770,3/83,shots 0,guns 1,movers 3,speed 55,fly 0,up,up 1,dir 1,0.39
+85,Stubborn Wrench,-923 185 -248,44 -4 3,near 1117,Scrappy Otter,1117,blind,Terrain at 285,0/14,hunts,spot -590 154 -130,3/60,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.86
+85,Quiet Wrench,-957 180 -2231,-15 14 17,near 840,Wired Kettle,840,sees,clear,13/13,fights,spot -,3/59,shots 6,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.66
+85,Hungry Moose,1324 204 1286,-6 -17 9,near 493,Lucky Gasket,493,sees,clear,9/9,fights,spot -,3/41,shots 2,guns 2,movers 1,speed 47.407407407407405,fly 0,up,up 1,dir 1,0.67
+85,Hungry Ferret,-86 123 1621,87 0 -36,near 185,Wired Badger,185,sees,clear,5/5,fights,spot -,2/17,shots 2,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,0.88
+85,Crooked Goose,278 -29 488,-23 6 106,near 356,Scrappy Otter,356,sees,clear,14/14,fights,spot 210 154 670,3/427,shots 0,guns 0,movers 2,speed 110,fly 0,up,up 0.99,dir 1,0.25
+85,Loud Goose,-98 174 -1043,-22 -7 55,near 306,Grumpy Pigeon,306,sees,clear,7/9,fights,spot -,3/47,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.93,dir 1,0.61
+85,Lucky Gasket,1427 210 1769,53 4 -11,near 493,Hungry Moose,493,sees,clear,8/8,fights,spot -,3/35,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.90
+85,Lucky Wrench,-1851 145 1022,-41 59 -17,near 842,Hungry Kettle,842,sees,clear,10/10,fights,spot -,3/35,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.94,dir 1,0.77
+85,Scrappy Otter,70 154 263,1 -1 -1,near 356,Crooked Goose,356,sees,clear,8/8,backs,spot -,3/27,shots 3,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,0.99
+85,Greasy Kettle,1683 104 -1072,11 -24 58,near 810,Sleepy Toaster,810,sees,clear,4/5,fights,spot -,3/54,shots 3,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.58
+85,Grumpy Pigeon,203 181 -985,-41 -1 -37,near 306,Grumpy Kettle,480,sees,clear,6/6,fights,spot -,3/33,shots 1,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 0.99,0.46
+85,Sleepy Toaster,2476 63 -1237,7 1 -1,near 810,Greasy Kettle,810,sees,clear,9/10,fights,spot -,3/51,shots 1,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.24
+85,Lucky Badger,1781 267 859,75 -17 -17,near 629,Hungry Moose,629,blind,Terrain at 229,0/8,hunts,spot 1710 207 850,3/47,shots 0,guns 2,movers 2,speed 88.21563822677658,fly 0,up,up 0.99,dir 1,0.44
+85,Grumpy Gasket,868 158 429,21 -1 -23,near 621,Scrappy Otter,814,sees,clear,14/14,detour 12,spot -,3/110,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.37
+85,Scrappy Pigeon,-2689 72 -866,-11 12 46,near 492,Bent Gasket,492,sees,Terrain at 179,7/8,fights,spot -,4/47,shots 7,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,0.80
+85,Grumpy Kettle,231 153 -506,24 40 22,near 480,Grumpy Pigeon,480,sees,clear,8/9,fights,spot -,3/33,shots 7,guns 2,movers 1,speed 33.17937600150815,fly 0,up,up 1,dir 0.99,0.18
+85,Bent Gasket,-2210 82 -753,-12 -1 46,near 492,Scrappy Pigeon,492,sees,Terrain at 288,8/12,fights,spot -,3/26,shots 7,guns 2,movers 1,speed 50,fly 0,up,up 1,dir 1,0.36
+85,Wired Kettle,-148 243 -2014,47 -1 7,near 840,Loud Goose,974,sees,clear,12/13,fights,spot -,3/503,shots 3,guns 2,movers 2,speed 60,fly 60,up,up 1,dir 1,0.76
+86,Hungry Kettle,-2273 90 266,-32 5 -32,near 868,Lucky Wrench,868,sees,clear,9/9,fights,spot -,3/38,shots 8,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.95
+86,Wired Magpie,-953 186 1414,3 -1 -60,near 770,Wired Badger,770,blind,Terrain at 88,0/5,hunts,spot -950 129 1370,3/54,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.40
+86,Wired Badger,-200 136 1568,56 23 0,near 193,Hungry Ferret,193,sees,clear,14/14,fights,spot -,3/4,shots 0,guns 0,movers 2,speed 60,fly 0,up,up 1,dir 1,0.16
+86,Mad Anvil,826 75 -770,49 -28 23,near 625,Grumpy Pigeon,689,blind,Chunk<stack<Props<Cover at 62,0/7,hunts,spot 870 182 -750,3/83,shots 0,guns 1,movers 3,speed 55,fly 0,up,up 1,dir 1,0.39
+86,Stubborn Wrench,-879 183 -236,42 -1 15,near 1064,Scrappy Otter,1078,blind,Terrain at 250,0/14,hunts,spot -590 160 -130,3/60,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.86
+86,Quiet Wrench,-972 209 -2190,-14 16 53,near 870,Wired Kettle,870,sees,clear,13/13,fights,spot -,3/59,shots 8,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.66
+86,Hungry Moose,1286 192 1300,-45 -21 17,near 489,Lucky Gasket,489,sees,clear,9/9,fights,spot -,3/41,shots 4,guns 2,movers 1,speed 47.407407407407405,fly 0,up,up 1,dir 1,0.67
+86,Hungry Ferret,-6 123 1569,68 0 -65,near 193,Wired Badger,193,sees,clear,5/5,fights,spot -,2/17,shots 3,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,0.88
+86,Crooked Goose,240 -33 593,-41 -25 101,near 408,Scrappy Otter,408,sees,clear,14/14,fights,spot 210 160 670,3/427,shots 0,guns 0,movers 2,speed 110,fly 0,up,up 1,dir 1,0.25
+86,Loud Goose,-177 164 -1035,-105 -17 11,near 359,Grumpy Pigeon,359,sees,clear,5/7,fights,spot -,3/47,shots 16,guns 2,movers 4,speed 110,fly 0,up,up 0.96,dir 1,0.60
+86,Lucky Gasket,1466 220 1754,-1 0 -16,near 489,Hungry Moose,489,sees,clear,8/8,fights,spot -,3/35,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.90
+86,Lucky Wrench,-1850 166 1020,-18 59 -36,near 868,Hungry Kettle,868,sees,clear,10/10,fights,spot -,3/35,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.95,dir 1,0.77
+86,Scrappy Otter,71 160 275,21 0 33,near 408,Crooked Goose,408,sees,clear,8/8,fights,spot -,3/27,shots 2,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.99
+86,Greasy Kettle,1698 100 -1013,16 -2 57,near 808,Sleepy Toaster,808,sees,clear,4/5,fights,spot -,3/54,shots 4,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.58
+86,Grumpy Pigeon,179 182 -983,0 2 9,near 359,Grumpy Kettle,485,sees,clear,6/6,fights,spot -,3/33,shots 0,guns 2,movers 1,speed 24.857001624179087,fly 0,up,up 1,dir 1,0.34
+86,Sleepy Toaster,2474 63 -1237,-6 -1 4,near 808,Greasy Kettle,808,sees,clear,10/10,detour 6,spot -,3/51,shots 0,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.24
+86,Lucky Badger,1831 266 809,16 -16 29,near 736,Hungry Moose,736,blind,Terrain at 288,0/8,hunts,spot 1770 194 850,3/48,shots 0,guns 2,movers 2,speed 88.21563822677658,fly 0,up,up 0.86,dir 1,0.44
+86,Grumpy Gasket,882 200 393,3 0 -33,near 711,Scrappy Otter,820,blind,Chunk<stack<Props<Cover at 36,0/14,detour 12,spot 870 160 570,3/110,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.37
+86,Scrappy Pigeon,-2701 73 -819,-12 2 40,near 492,Bent Gasket,492,sees,Terrain at 91,1/8,fights,spot -,4/47,shots 7,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,0.80
+86,Grumpy Kettle,264 148 -507,32 -1 -6,near 485,Grumpy Pigeon,485,sees,clear,6/7,fights,spot -,3/33,shots 4,guns 2,movers 1,speed 33.17937600150815,fly 0,up,up 1,dir 1,0.18
+86,Bent Gasket,-2221 81 -705,-12 -20 48,near 492,Scrappy Pigeon,492,sees,Terrain at 204,3/12,fights,spot -,3/26,shots 3,guns 2,movers 1,speed 50,fly 0,up,up 1,dir 1,0.35
+86,Wired Kettle,-128 245 -1977,12 18 42,near 870,Loud Goose,946,sees,clear,13/13,fights,spot -,3/503,shots 4,guns 2,movers 2,speed 60,fly 60,up,up 1,dir 1,0.75
+87,Hungry Kettle,-2312 95 244,-42 8 -15,near 867,Lucky Wrench,867,sees,clear,9/9,fights,spot -,3/38,shots 6,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.95
+87,Wired Magpie,-938 186 1357,23 -1 -56,near 820,Wired Badger,820,blind,Slab<wall<Dressing<Arena at 402,1/5,hunts,spot -930 149 1350,3/54,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.40
+87,Wired Badger,-144 153 1560,51 7 -18,near 208,Hungry Ferret,208,sees,clear,14/14,fights,spot -,3/4,shots 0,guns 0,movers 2,speed 60,fly 0,up,up 1,dir 1,0.15
+87,Mad Anvil,865 89 -754,10 -61 -31,near 620,Grumpy Pigeon,737,blind,Terrain at 167,0/7,hunts,spot 890 178 -750,3/83,shots 0,guns 1,movers 3,speed 55,fly 0,up,up 1,dir 1,0.39
+87,Stubborn Wrench,-836 183 -220,42 -1 15,near 974,Scrappy Otter,1098,blind,Terrain at 233,0/14,hunts,spot -590 159 -130,3/60,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.86
+87,Quiet Wrench,-983 214 -2153,-13 0 -3,near 908,Wired Kettle,908,sees,clear,13/13,fights,spot -,3/59,shots 6,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.66
+87,Hungry Moose,1257 182 1310,0 0 -9,near 482,Lucky Gasket,482,sees,clear,9/9,fights,spot -,3/41,shots 4,guns 2,movers 1,speed 47.407407407407405,fly 0,up,up 1,dir 1,0.67
+87,Hungry Ferret,50 121 1492,42 -1 -85,near 208,Wired Badger,208,sees,clear,5/5,fights,spot -,2/17,shots 3,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,0.88
+87,Crooked Goose,204 -27 677,-28 0 16,near 390,Scrappy Otter,390,sees,clear,14/14,fights,spot 230 158 670,3/427,shots 0,guns 0,movers 2,speed 110,fly 0,up,up 1,dir 1,0.24
+87,Loud Goose,-257 156 -1003,-32 -13 -5,near 425,Grumpy Pigeon,425,sees,clear,7/7,fights,spot -,3/47,shots 8,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,0.60
+87,Lucky Gasket,1465 220 1743,1 0 13,near 482,Hungry Moose,482,sees,clear,8/8,fights,spot -,3/35,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.90
+87,Lucky Wrench,-1851 153 976,6 -2 -45,near 867,Hungry Kettle,867,sees,clear,10/10,fights,spot -,3/40,shots 6,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.77
+87,Scrappy Otter,104 157 346,28 -26 90,near 390,Crooked Goose,390,sees,clear,8/8,fights,spot -,3/27,shots 3,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.99
+87,Greasy Kettle,1716 94 -954,18 -5 57,near 809,Sleepy Toaster,809,sees,clear,4/5,fights,spot -,3/54,shots 4,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.58
+87,Grumpy Pigeon,168 178 -977,-15 -2 10,near 425,Grumpy Kettle,481,sees,Chassis<Crushed chassis<Pancake Row<Slot14 at 244,2/6,fights,spot -,3/33,shots 1,guns 2,movers 1,speed 24.857001624179087,fly 0,up,up 0.98,dir 1,0.30
+87,Sleepy Toaster,2486 66 -1201,16 20 55,near 809,Greasy Kettle,809,sees,clear,10/10,detour 6,spot -,3/51,shots 0,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.24
+87,Lucky Badger,1817 263 807,-4 -1 -3,near 756,Hungry Moose,756,blind,Terrain at 265,0/8,hunts,spot 1890 182 810,3/45,shots 0,guns 2,movers 2,speed 88.21563822677658,fly 0,up,up 0.94,dir 1,0.44
+87,Grumpy Gasket,885 217 376,-1 0 2,near 784,Scrappy Otter,784,blind,Chunk<stack<Props<Cover at 41,0/14,detour 12,spot 910 160 350,3/88,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.37
+87,Scrappy Pigeon,-2681 85 -835,17 -10 -45,near 481,Bent Gasket,481,sees,Terrain at 112,2/8,fights,spot -,3/25,shots 2,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,0.80
+87,Grumpy Kettle,296 152 -515,21 6 -14,near 481,Grumpy Pigeon,481,sees,Chassis<Crushed chassis<Pancake Row<Slot14 at 223,2/7,fights,spot -,3/24,shots 0,guns 2,movers 1,speed 33.17937600150815,fly 0,up,up 1,dir 1,0.17
+87,Bent Gasket,-2234 70 -656,-19 -53 46,near 481,Scrappy Pigeon,481,sees,Terrain at 160,2/12,fights,spot -,3/26,shots 3,guns 2,movers 1,speed 50,fly 0,up,up 1,dir 1,0.35
+87,Wired Kettle,-101 282 -1948,9 -26 45,near 908,Loud Goose,966,sees,clear,13/13,fights,spot -,3/503,shots 2,guns 2,movers 2,speed 60,fly 60,up,up 1,dir 1,0.75
+88,Hungry Kettle,-2355 103 230,-43 9 -12,near 866,Lucky Wrench,866,sees,clear,8/9,fights,spot -,3/38,shots 2,guns 2,movers 2,speed 45,fly 0,up,up 0.97,dir 1,0.95
+88,Wired Magpie,-945 186 1364,-13 -1 58,near 868,Wired Badger,868,sees,clear,4/5,fights,spot -,3/54,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.40
+88,Wired Badger,-94 158 1533,47 -1 -35,near 220,Hungry Ferret,220,sees,clear,14/14,fights,spot -,3/4,shots 0,guns 0,movers 2,speed 60,fly 0,up,up 1,dir 1,0.15
+88,Mad Anvil,870 108 -733,-7 4 -46,near 631,Grumpy Pigeon,735,sees,clear,7/7,fights,spot -,3/83,shots 0,guns 1,movers 3,speed 55,fly 0,up,up 1,dir 1,0.39
+88,Stubborn Wrench,-794 191 -204,41 5 15,near 960,Scrappy Otter,1135,blind,Terrain at 131,0/14,hunts,spot -590 62 -130,3/60,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.86
+88,Quiet Wrench,-983 214 -2152,0 -1 0,near 937,Wired Kettle,937,sees,clear,13/13,fights,spot -,3/59,shots 2,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 1,0.66
+88,Hungry Moose,1257 182 1313,-2 -1 11,near 482,Lucky Gasket,482,sees,clear,9/9,fights,spot -,3/41,shots 3,guns 2,movers 1,speed 47.407407407407405,fly 0,up,up 1,dir 1,0.67
+88,Hungry Ferret,79 119 1402,14 0 -93,near 220,Wired Badger,220,sees,clear,5/5,fights,spot -,2/17,shots 2,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,0.88
+88,Crooked Goose,177 8 698,-41 59 2,near 266,Scrappy Otter,266,sees,clear,14/14,fights,spot 90 95 710,3/427,shots 0,guns 0,movers 2,speed 110,fly 0,up,up 0.93,dir 1,0.24
+88,Loud Goose,-228 154 -979,87 -2 59,near 409,Grumpy Pigeon,409,sees,clear,7/7,fights,spot -,3/47,shots 16,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,0.60
+88,Lucky Gasket,1466 220 1746,-1 0 -6,near 482,Hungry Moose,482,sees,clear,8/8,fights,spot -,3/35,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.90
+88,Lucky Wrench,-1846 108 931,4 -26 -45,near 866,Hungry Kettle,866,sees,clear,10/10,fights,spot -,3/40,shots 6,guns 2,movers 2,speed 45,fly 0,up,up 0.98,dir 1,0.77
+88,Scrappy Otter,132 56 439,24 -125 92,near 266,Crooked Goose,266,sees,clear,8/8,fights,spot -,3/27,shots 2,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.99
+88,Greasy Kettle,1734 98 -897,18 0 56,near 807,Sleepy Toaster,807,sees,clear,5/5,fights,spot -,3/54,shots 2,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.58
+88,Grumpy Pigeon,181 179 -982,24 0 -6,near 409,Grumpy Kettle,484,sees,clear,5/6,fights,spot -,3/33,shots 0,guns 2,movers 1,speed 24.857001624179087,fly 0,up,up 0.99,dir 1,0.26
+88,Sleepy Toaster,2501 86 -1147,14 24 51,near 807,Greasy Kettle,807,sees,clear,10/10,detour 6,spot -,3/51,shots 0,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.24
+88,Lucky Badger,1813 264 806,2 -2 12,near 757,Hungry Moose,757,blind,Terrain at 262,0/8,waits,spot 1890 182 810,3/45,shots 0,guns 2,movers 2,speed 88.21563822677658,fly 0,up,up 0.95,dir 0,0.44
+88,Grumpy Gasket,885 217 378,0 -1 0,near 772,Scrappy Otter,772,blind,Chunk<stack<Props<Cover at 40,0/14,detour 12,spot 910 73 350,3/89,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.37
+88,Scrappy Pigeon,-2636 87 -845,48 8 -2,near 421,Bent Gasket,421,blind,Terrain at 97,2/8,hunts,spot -2470 59 -850,3/25,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,0.80
+88,Grumpy Kettle,281 148 -509,-33 -1 7,near 484,Grumpy Pigeon,484,sees,clear,5/7,fights,spot -,3/24,shots 1,guns 2,movers 1,speed 33.17937600150815,fly 0,up,up 1,dir 1,0.17
+88,Bent Gasket,-2264 61 -648,-33 10 -37,near 421,Scrappy Pigeon,421,blind,Terrain at 111,2/12,hunts,spot -2390 85 -790,3/26,shots 0,guns 2,movers 1,speed 50,fly 0,up,up 1,dir 1,0.35
+88,Wired Kettle,-78 269 -1914,50 59 9,near 937,Loud Goose,953,sees,clear,13/13,fights,spot -,3/503,shots 4,guns 2,movers 2,speed 60,fly 60,up,up 1,dir 1,0.75
+89,Hungry Kettle,-2398 112 219,-43 14 -10,near 867,Lucky Wrench,867,sees,clear,9/9,fights,spot -,3/38,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.95,dir 1,0.95
+89,Wired Magpie,-940 186 1392,13 -1 -35,near 896,Wired Badger,896,blind,Terrain at 135,1/5,hunts,spot -930 156 1350,3/54,shots 3,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.40
+89,Wired Badger,-50 155 1491,41 -1 -44,near 207,Hungry Ferret,207,sees,clear,14/14,fights,spot -,3/4,shots 0,guns 0,movers 2,speed 60,fly 0,up,up 1,dir 1,0.15
+89,Mad Anvil,855 109 -735,-20 -1 -7,near 650,Grumpy Pigeon,698,sees,clear,7/7,fights,spot -,3/83,shots 4,guns 1,movers 3,speed 55,fly 0,up,up 1,dir 1,0.39
+89,Stubborn Wrench,-752 197 -189,40 5 15,near 951,Scrappy Otter,1148,blind,Terrain at 146,0/14,hunts,spot -590 41 -130,3/60,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.97,dir 1,0.86
+89,Quiet Wrench,-977 214 -2157,-24 -2 -48,near 977,Wired Kettle,977,sees,clear,13/13,backs,spot -,3/59,shots 0,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 0.99,0.66
+89,Hungry Moose,1238 183 1326,-42 0 22,near 481,Lucky Gasket,481,sees,clear,9/9,fights,spot -,3/41,shots 4,guns 2,movers 1,speed 47.407407407407405,fly 0,up,up 1,dir 1,0.67
+89,Hungry Ferret,91 128 1342,8 0 -12,near 207,Wired Badger,207,sees,clear,5/5,fights,spot -,2/17,shots 3,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,0.88
+89,Crooked Goose,112 32 695,-70 59 22,near 169,Scrappy Otter,169,sees,clear,14/14,fights,spot 90 40 710,3/412,shots 0,guns 0,movers 2,speed 110,fly 0,up,up 0.85,dir 1,0.24
+89,Loud Goose,-140 165 -917,87 1 54,near 353,Grumpy Pigeon,353,sees,clear,7/7,fights,spot -,3/47,shots 16,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,0.60
+89,Lucky Gasket,1466 220 1749,-1 -1 -3,near 481,Hungry Moose,481,sees,clear,8/8,fights,spot -,3/35,shots 3,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.90
+89,Lucky Wrench,-1843 96 885,1 -7 -45,near 867,Hungry Kettle,867,sees,clear,10/10,fights,spot -,3/40,shots 7,guns 2,movers 2,speed 45,fly 0,up,up 0.97,dir 1,0.77
+89,Scrappy Otter,133 40 527,-30 -5 58,near 169,Crooked Goose,169,sees,clear,8/8,fights,spot -,3/27,shots 3,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,0.99
+89,Greasy Kettle,1752 110 -842,17 16 53,near 805,Sleepy Toaster,805,sees,clear,5/5,fights,spot -,3/54,shots 4,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.58
+89,Grumpy Pigeon,206 180 -986,24 1 -3,near 353,Grumpy Kettle,484,sees,clear,5/6,fights,spot -,3/33,shots 1,guns 2,movers 1,speed 24.857001624179087,fly 0,up,up 1,dir 1,0.24
+89,Sleepy Toaster,2517 98 -1094,18 -20 55,near 805,Greasy Kettle,805,sees,clear,10/10,fights,spot -,3/51,shots 1,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.24
+89,Lucky Badger,1814 267 812,0 4 0,near 776,Hungry Moose,776,blind,Terrain at 261,0/8,waits,spot 1770 182 850,3/50,shots 0,guns 2,movers 2,speed 88.21563822677658,fly 0,up,up 0.94,dir 0,0.44
+89,Grumpy Gasket,879 219 395,-11 22 39,near 778,Scrappy Otter,778,blind,Chunk<stack<Props<Cover at 33,0/14,detour out 24,spot 910 40 350,3/89,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.37
+89,Scrappy Pigeon,-2653 86 -830,-46 0 19,near 441,Bent Gasket,441,sees,Terrain at 102,2/8,fights,spot -,3/25,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 0.99,0.79
+89,Grumpy Kettle,248 153 -504,-34 -2 3,near 484,Grumpy Pigeon,484,sees,clear,6/7,fights,spot -,3/24,shots 0,guns 2,movers 1,speed 33.17937600150815,fly 0,up,up 0.99,dir 1,0.12
+89,Bent Gasket,-2243 72 -667,43 12 -19,near 441,Scrappy Pigeon,441,sees,Terrain at 176,4/12,fights,spot -,3/25,shots 7,guns 2,movers 1,speed 50,fly 0,up,up 1,dir 0.99,0.35
+89,Wired Kettle,-41 274 -1881,7 -61 59,near 934,Loud Goose,975,sees,Pipe<chimney<Props<Cover at 458,3/13,fights,spot -,3/503,shots 3,guns 2,movers 2,speed 60,fly 60,up,up 1,dir 1,0.75
+90,Hungry Kettle,-2406 117 211,-1 -1 -7,near 844,Lucky Wrench,844,sees,clear,9/9,fights,spot -,3/38,shots 1,guns 2,movers 2,speed 45,fly 0,up,up 0.93,dir 1,0.95
+90,Wired Magpie,-932 186 1334,8 -1 -60,near 948,Wired Badger,948,sees,clear,5/5,fights,spot -,3/47,shots 10,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.40
+90,Wired Badger,6 156 1469,57 0 -18,near 160,Hungry Ferret,160,sees,clear,14/14,fights,spot 70 128 1450,3/12,shots 0,guns 0,movers 2,speed 60,fly 0,up,up 1,dir 1,0.14
+90,Mad Anvil,853 107 -742,53 -50 -13,near 684,Grumpy Kettle,684,blind,Slab<stack<Props<Cover at 171,0/6,hunts,spot 890 158 -750,3/83,shots 5,guns 1,movers 3,speed 55,fly 0,up,up 1,dir 1,0.39
+90,Stubborn Wrench,-710 206 -173,40 10 14,near 962,Scrappy Otter,1080,blind,Terrain at 271,0/14,hunts,spot -470 44 -90,3/65,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.97,dir 1,0.86
+90,Quiet Wrench,-1002 212 -2207,-22 -4 -50,near 1022,Wired Kettle,1022,sees,clear,13/13,backs,spot -,3/59,shots 1,guns 2,movers 3,speed 55,fly 0,up,up 1,dir 0.99,0.66
+90,Hungry Moose,1237 183 1326,0 -4 -1,near 480,Lucky Gasket,480,sees,clear,9/9,fights,spot -,3/41,shots 3,guns 2,movers 1,speed 47.407407407407405,fly 0,up,up 1,dir 1,0.67
+90,Hungry Ferret,93 128 1337,0 -1 -9,near 160,Wired Badger,160,sees,clear,5/5,fights,spot -,2/17,shots 2,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,0.88
+90,Crooked Goose,77 41 699,-1 -5 1,near 154,Scrappy Otter,154,sees,clear,14/14,fights,spot 110 49 710,3/17,shots 0,guns 0,movers 2,speed 110,fly 0,up,up 0.83,dir 1,0.24
+90,Loud Goose,-79 174 -899,73 14 -7,near 499,Grumpy Kettle,499,sees,clear,6/6,fights,spot 190 157 -930,3/47,shots 8,guns 2,movers 4,speed 110,fly 0,up,up 0.97,dir 1,0.60
+90,Lucky Gasket,1466 220 1747,-1 -1 -5,near 480,Hungry Moose,480,sees,clear,8/8,fights,spot -,3/35,shots 7,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.90
+90,Lucky Wrench,-1843 90 840,-2 -6 -45,near 844,Hungry Kettle,844,sees,clear,10/10,fights,spot -,3/40,shots 7,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.77
+90,Scrappy Otter,82 53 545,-63 59 -21,near 154,Crooked Goose,154,sees,clear,8/8,fights,spot -,3/27,shots 2,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0.99,0.99
+90,Greasy Kettle,1770 121 -787,17 4 54,near 807,Sleepy Toaster,807,sees,clear,5/5,fights,spot -,3/54,shots 3,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.58
+90,Sleepy Toaster,2536 79 -1037,18 -28 57,near 807,Greasy Kettle,807,sees,clear,10/10,fights,spot -,3/51,shots 0,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.24
+90,Lucky Badger,1814 261 812,0 -10 0,near 776,Hungry Moose,776,blind,Terrain at 260,0/8,waits,spot 1770 183 850,3/50,shots 0,guns 2,movers 2,speed 88.21563822677658,fly 0,up,up 0.94,dir 0,0.44
+90,Grumpy Gasket,865 218 438,-39 -1 44,near 807,Scrappy Otter,807,sees,clear,14/14,detour out 24,spot -,3/102,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.37
+90,Scrappy Pigeon,-2669 90 -824,28 16 -22,near 479,Bent Gasket,479,sees,Terrain at 128,3/8,fights,spot -,3/25,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,0.78
+90,Grumpy Kettle,217 160 -497,-27 -18 20,near 499,Loud Goose,499,sees,clear,13/13,fights,spot -,3/24,shots 1,guns 2,movers 1,speed 33.17937600150815,fly 0,up,up 1,dir 1,0.12
+90,Bent Gasket,-2207 69 -696,13 11 -48,near 479,Scrappy Pigeon,479,sees,Terrain at 227,7/12,fights,spot -,3/25,shots 5,guns 2,movers 1,speed 50,fly 0,up,up 1,dir 1,0.35
+90,Wired Kettle,-52 232 -1828,-34 17 30,near 931,Loud Goose,931,sees,clear,13/13,fights,spot -,3/503,shots 4,guns 2,movers 2,speed 60,fly 60,up,up 1,dir 1,0.75

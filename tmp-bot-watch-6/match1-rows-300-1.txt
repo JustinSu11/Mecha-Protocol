@@ -1,0 +1,234 @@
+271,Hungry Kettle,-2294 89 699,21 -1 15,near 586,Wired Magpie,730,blind,Saddle<Backflow<Slot15<Layout at 550,1/7,hunts,spot -1670 68 770,3/51,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.74
+271,Wired Magpie,-1568 68 620,0 0 0,near 504,Hungry Kettle,730,blind,Header<Backflow<Slot15<Layout at 131,0/10,backs,spot -1590 88 730,3/43,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.26
+271,Stubborn Wrench,-33 189 -90,37 0 25,near 805,Quiet Wrench,910,sees,Terrain at 139,1/6,fights,spot -,3/46,shots 6,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.57
+271,Quiet Wrench,-296 136 -961,0 0 0,near 910,Stubborn Wrench,910,sees,Terrain at 725,6/10,backs,spot -,2/46,shots 7,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.31
+271,Hungry Ferret,-155 -34 674,50 -59 -42,near 805,Stubborn Wrench,805,blind,Slab<stack<Props<Cover at 140,0/10,detour out 24,spot -190 190 790,3/549,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.47
+271,Greasy Kettle,666 165 1259,-41 19 -39,near 1026,Hungry Ferret,1026,blind,Terrain at 150,0/9,hunts,spot 510 -23 1110,2/53,shots 0,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.26
+271,Lucky Badger,-959 166 1693,0 0 0,near 1080,Hungry Ferret,1313,blind,Terrain at 65,0/9,hunts,spot -950 -23 1370,3/74,shots 0,guns 2,movers 1,speed 27.96412682720147,fly 0,up,up 0.82,dir 1,0.31
+271,Scrappy Pigeon,-1826 134 1049,2 -10 -38,near 504,Hungry Kettle,586,blind,Slab<Berm<Cover<Arena at 87,0/10,hunts,spot -1810 88 850,3/40,shots 0,guns 2,movers 1,speed 37.39956172388605,fly 0,up,up 1,dir 1,0.50
+272,Hungry Kettle,-2288 88 699,-27 0 -3,near 567,Wired Magpie,724,sees,Saddle<Backflow<Slot15<Layout at 544,1/7,fights,spot -,3/51,shots 2,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.74
+272,Wired Magpie,-1568 68 620,0 0 0,near 481,Hungry Kettle,724,blind,Header<Backflow<Slot15<Layout at 131,0/10,backs,spot -1590 88 730,3/43,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.26
+272,Stubborn Wrench,-62 190 -114,-38 -1 -26,near 776,Quiet Wrench,879,sees,clear,6/6,fights,spot -,3/45,shots 5,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.57
+272,Quiet Wrench,-296 136 -961,0 -1 0,near 879,Stubborn Wrench,879,sees,clear,9/10,backs,spot -,2/46,shots 7,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.31
+272,Hungry Ferret,-150 -36 623,5 -1 -34,near 776,Stubborn Wrench,776,blind,Slab<stack<Props<Cover at 102,0/10,detour out 24,spot -190 190 790,3/549,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.47
+272,Greasy Kettle,625 184 1220,-40 18 -38,near 1002,Hungry Ferret,1002,blind,Terrain at 421,0/9,hunts,spot 510 -33 1110,2/53,shots 0,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.26
+272,Lucky Badger,-959 178 1677,0 -13 -28,near 1085,Hungry Ferret,1345,blind,Terrain at 75,0/9,hunts,spot -950 -33 1370,3/74,shots 0,guns 2,movers 1,speed 27.96412682720147,fly 0,up,up 0.82,dir 1,0.31
+272,Scrappy Pigeon,-1824 127 1024,-1 7 2,near 481,Hungry Kettle,567,blind,Terrain at 94,0/10,hunts,spot -1810 88 850,3/40,shots 0,guns 2,movers 1,speed 37.39956172388605,fly 0,up,up 1,dir 1,0.50
+273,Hungry Kettle,-2328 91 717,-32 3 31,near 591,Wired Magpie,766,sees,Saddle<Backflow<Slot15<Layout at 588,1/7,fights,spot -,3/51,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.74
+273,Wired Magpie,-1568 68 620,0 0 0,near 481,Hungry Kettle,766,blind,Header<Backflow<Slot15<Layout at 130,0/10,backs,spot -1590 91 730,3/43,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.26
+273,Stubborn Wrench,-100 190 -141,-37 0 -27,near 763,Quiet Wrench,844,sees,clear,6/6,fights,spot -,3/45,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.49
+273,Quiet Wrench,-296 136 -961,0 -1 0,near 844,Stubborn Wrench,844,sees,clear,10/10,backs,spot -,2/46,shots 7,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.31
+273,Hungry Ferret,-118 -33 588,31 -33 -30,near 763,Stubborn Wrench,763,blind,Terrain at 54,0/10,hunts,spot -150 190 670,3/550,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.47
+273,Greasy Kettle,584 199 1181,-41 22 -39,near 947,Hungry Ferret,947,blind,Terrain at 453,0/9,hunts,spot 510 -25 1110,2/53,shots 0,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.26
+273,Lucky Badger,-961 166 1669,0 0 1,near 1078,Hungry Ferret,1384,blind,Terrain at 67,0/9,hunts,spot -950 -31 1370,3/69,shots 0,guns 2,movers 1,speed 27.96412682720147,fly 0,up,up 0.82,dir 1,0.31
+273,Scrappy Pigeon,-1824 130 1023,2 13 -10,near 481,Hungry Kettle,591,blind,Terrain at 90,0/10,hunts,spot -1810 91 830,3/40,shots 0,guns 2,movers 1,speed 37.39956172388605,fly 0,up,up 1,dir 1,0.50
+274,Hungry Kettle,-2358 93 750,-30 2 33,near 586,Wired Magpie,801,sees,Header<Backflow<Slot15<Layout at 653,1/7,fights,spot -,3/51,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.74
+274,Wired Magpie,-1568 68 620,0 -1 0,near 460,Scrappy Pigeon,460,sees,clear,10/10,fights,spot -,3/43,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.26
+274,Stubborn Wrench,-89 191 -120,13 -2 42,near 771,Quiet Wrench,867,sees,clear,6/6,fights,spot -,3/45,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.49
+274,Quiet Wrench,-296 136 -961,0 0 0,near 867,Stubborn Wrench,867,sees,clear,10/10,backs,spot -,2/46,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.31
+274,Hungry Ferret,-134 -16 622,-37 8 51,near 771,Stubborn Wrench,771,blind,Slab<stack<Props<Cover at 84,0/10,hunts,spot -150 191 650,2/158,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.47
+274,Greasy Kettle,543 206 1142,-42 0 -41,near 881,Hungry Ferret,881,blind,Terrain at 471,0/9,hunts,spot 510 -17 1110,2/53,shots 0,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.26
+274,Lucky Badger,-960 179 1653,0 -3 -28,near 1088,Hungry Ferret,1335,blind,Terrain at 75,0/9,hunts,spot -950 -13 1370,3/69,shots 0,guns 2,movers 1,speed 27.96412682720147,fly 0,up,up 0.82,dir 1,0.31
+274,Scrappy Pigeon,-1828 113 998,-29 -15 -22,near 460,Hungry Kettle,586,blind,Terrain at 77,0/10,backs,spot -1810 92 830,3/40,shots 0,guns 2,movers 1,speed 37.39956172388605,fly 0,up,up 0.99,dir 0.99,0.50
+275,Hungry Kettle,-2388 98 784,-28 4 34,near 582,Wired Magpie,836,sees,Header<Backflow<Slot15<Layout at 691,1/7,fights,spot -,3/51,shots 1,guns 2,movers 2,speed 45,fly 0,up,up 0.99,dir 1,0.74
+275,Wired Magpie,-1568 68 620,0 -1 0,near 489,Scrappy Pigeon,489,sees,clear,10/10,fights,spot -,3/43,shots 7,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.26
+275,Stubborn Wrench,-95 191 -76,-20 1 40,near 791,Quiet Wrench,909,sees,clear,6/6,fights,spot -,3/45,shots 1,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.49
+275,Quiet Wrench,-296 136 -961,0 -1 0,near 909,Stubborn Wrench,909,sees,clear,10/10,fights,spot -,2/46,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.31
+275,Hungry Ferret,-156 -9 688,-13 -2 67,near 791,Stubborn Wrench,791,blind,Chunk<stack<Props<Cover at 149,0/10,hunts,spot -150 190 710,2/158,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.47
+275,Greasy Kettle,496 202 1105,-52 -7 -31,near 801,Hungry Ferret,801,blind,Terrain at 427,0/9,hunts,spot 270 -9 970,2/53,shots 0,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.26
+275,Lucky Badger,-966 159 1628,-1 -6 -18,near 1083,Hungry Ferret,1252,blind,Terrain at 67,0/9,hunts,spot -950 -9 1370,3/69,shots 0,guns 2,movers 1,speed 27.96412682720147,fly 0,up,up 0.8,dir 1,0.31
+275,Scrappy Pigeon,-1854 164 1006,-26 59 15,near 489,Hungry Kettle,582,blind,Terrain at 73,0/10,backs,spot -1810 97 830,3/40,shots 0,guns 2,movers 1,speed 37.39956172388605,fly 0,up,up 1,dir 0.99,0.48
+276,Hungry Kettle,-2415 114 813,-25 59 -10,near 593,Wired Magpie,869,sees,Header<Backflow<Slot15<Layout at 726,1/7,fights,spot -,3/51,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.99,dir 1,0.74
+276,Wired Magpie,-1568 68 620,0 -1 0,near 492,Scrappy Pigeon,492,sees,clear,9/9,backs,spot -,3/43,shots 14,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.26
+276,Stubborn Wrench,-116 190 -35,-22 2 39,near 814,Quiet Wrench,944,sees,clear,6/6,fights,spot -,3/45,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.49
+276,Quiet Wrench,-296 136 -961,0 -1 0,near 944,Stubborn Wrench,944,sees,clear,9/10,fights,spot -,2/46,shots 1,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.31
+276,Hungry Ferret,-174 -4 754,-29 -23 61,near 722,Stubborn Wrench,814,blind,Slab<stack<Props<Cover at 225,0/10,hunts,spot -190 190 790,2/158,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.47
+276,Greasy Kettle,444 192 1073,-52 -17 -31,near 722,Hungry Ferret,722,blind,Terrain at 378,0/9,hunts,spot 270 -1 970,2/53,shots 0,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.26
+276,Lucky Badger,-966 160 1626,1 1 2,near 1084,Hungry Ferret,1188,blind,Terrain at 65,0/9,hunts,spot -950 -1 1370,3/69,shots 0,guns 2,movers 1,speed 27.96412682720147,fly 0,up,up 0.82,dir 1,0.31
+276,Scrappy Pigeon,-1856 167 1007,0 4 0,near 492,Hungry Kettle,593,blind,JunkQuadLeg2 at 44,0/10,hunts,spot -1810 109 830,3/41,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.44
+277,Hungry Kettle,-2440 131 816,-26 1 33,near 615,Wired Magpie,895,sees,Header<Backflow<Slot15<Layout at 751,1/7,fights,spot -,3/51,shots 2,guns 2,movers 2,speed 45,fly 0,up,up 0.9,dir 1,0.74
+277,Wired Magpie,-1568 68 620,0 0 0,near 492,Scrappy Pigeon,492,sees,clear,9/9,backs,spot -,3/43,shots 13,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.26
+277,Stubborn Wrench,-121 190 -26,9 0 -44,near 843,Quiet Wrench,952,sees,clear,6/6,fights,spot -,3/45,shots 1,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.49
+277,Quiet Wrench,-296 136 -961,0 0 0,near 952,Stubborn Wrench,952,sees,clear,9/10,backs,spot -,2/46,shots 1,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.31
+277,Hungry Ferret,-193 -3 791,-2 46 -19,near 659,Stubborn Wrench,843,blind,Chunk<stack<Props<Cover at 314,0/10,hunts,spot -1030 190 810,2/158,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.47
+277,Greasy Kettle,391 172 1042,-52 -11 -31,near 659,Hungry Ferret,659,blind,Terrain at 312,0/9,hunts,spot 270 -7 970,2/53,shots 0,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.26
+277,Lucky Badger,-965 166 1622,5 19 -11,near 1082,Hungry Ferret,1146,blind,Terrain at 67,0/9,backs,spot -950 -7 1370,3/58,shots 0,guns 2,movers 1,speed 27.96412682720147,fly 0,up,up 0.82,dir 0.99,0.31
+277,Scrappy Pigeon,-1856 166 1007,0 -1 0,near 492,Hungry Kettle,615,blind,Terrain at 69,0/10,hunts,spot -1810 130 850,3/41,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.43
+278,Hungry Kettle,-2466 138 844,-27 -2 34,near 631,Wired Magpie,927,sees,Header<Backflow<Slot15<Layout at 785,1/7,fights,spot -,3/51,shots 2,guns 2,movers 2,speed 45,fly 0,up,up 0.9,dir 1,0.74
+278,Wired Magpie,-1568 69 620,0 0 0,near 492,Scrappy Pigeon,492,sees,clear,9/9,backs,spot -,3/43,shots 14,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.26
+278,Stubborn Wrench,-132 190 -69,-30 -3 -35,near 881,Quiet Wrench,908,sees,clear,6/6,fights,spot -,3/45,shots 8,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.49
+278,Quiet Wrench,-296 136 -961,0 -1 0,near 908,Stubborn Wrench,908,sees,clear,9/10,backs,spot -,2/46,shots 1,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.31
+278,Hungry Ferret,-227 21 791,-65 30 3,near 621,Stubborn Wrench,881,blind,Chunk<stack<Props<Cover at 322,0/10,hunts,spot -1050 190 830,2/158,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.47
+278,Greasy Kettle,339 153 1011,-52 3 -31,near 621,Hungry Ferret,621,blind,Terrain at 301,0/9,hunts,spot 270 13 970,2/53,shots 0,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.26
+278,Lucky Badger,-966 160 1625,2 2 4,near 1083,Hungry Ferret,1122,blind,Terrain at 66,0/9,backs,spot -950 13 1370,3/58,shots 0,guns 2,movers 1,speed 27.96412682720147,fly 0,up,up 0.81,dir 0.99,0.31
+278,Scrappy Pigeon,-1856 167 1007,0 1 0,near 492,Hungry Kettle,631,blind,Terrain at 67,0/10,backs,spot -1810 137 850,3/41,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.41
+279,Hungry Kettle,-2491 108 879,6 -5 4,near 650,Wired Magpie,959,blind,Slab<stack<Props<Cover at 79,0/7,hunts,spot -2470 69 850,3/51,shots 5,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.74
+279,Wired Magpie,-1568 69 620,0 0 0,near 492,Scrappy Pigeon,492,sees,clear,9/9,backs,spot -,3/43,shots 13,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.26
+279,Stubborn Wrench,-166 188 -100,-35 -6 -30,near 872,Quiet Wrench,872,sees,clear,6/6,fights,spot -,3/45,shots 6,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.49
+279,Quiet Wrench,-296 136 -961,0 0 0,near 872,Stubborn Wrench,872,sees,clear,8/10,backs,spot -,2/46,shots 6,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.31
+279,Hungry Ferret,-281 40 793,1 -4 0,near 609,Stubborn Wrench,912,blind,Terrain at 352,0/10,hunts,spot -1050 188 830,2/158,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.47
+279,Greasy Kettle,287 156 982,-46 0 -10,near 609,Hungry Ferret,609,sees,Terrain at 353,2/9,fights,spot -,2/30,shots 0,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.26
+279,Lucky Badger,-964 168 1620,8 19 -16,near 1080,Hungry Ferret,1080,blind,Terrain at 73,0/9,backs,spot -950 37 1370,3/58,shots 0,guns 2,movers 1,speed 27.96412682720147,fly 0,up,up 0.82,dir 0.99,0.31
+279,Scrappy Pigeon,-1856 166 1007,0 -1 0,near 492,Hungry Kettle,650,blind,Terrain at 62,0/10,hunts,spot -1810 115 850,3/41,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.40
+280,Hungry Kettle,-2466 123 845,25 -8 -36,near 632,Wired Magpie,927,blind,Header<Backflow<Slot15<Layout at 785,1/7,hunts,spot -2450 69 830,3/51,shots 4,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.74
+280,Wired Magpie,-1568 69 620,0 0 0,near 492,Scrappy Pigeon,492,sees,clear,9/9,fights,spot -,3/43,shots 14,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.26
+280,Stubborn Wrench,-200 192 -130,-33 8 -31,near 838,Quiet Wrench,838,sees,clear,6/6,fights,spot -,3/45,shots 7,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.49
+280,Quiet Wrench,-296 136 -961,0 -1 0,near 838,Stubborn Wrench,838,sees,clear,6/10,backs,spot -,2/46,shots 7,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.31
+280,Hungry Ferret,-281 39 793,0 0 0,near 600,Stubborn Wrench,939,blind,Terrain at 353,0/10,hunts,spot -1050 190 830,2/158,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.47
+280,Greasy Kettle,263 156 1019,-23 0 55,near 600,Hungry Ferret,600,sees,Terrain at 354,2/9,fights,spot -,2/30,shots 3,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.26
+280,Lucky Badger,-967 159 1619,0 1 1,near 1079,Hungry Ferret,1080,blind,Terrain at 70,0/9,backs,spot -950 39 1370,3/58,shots 0,guns 2,movers 1,speed 27.96412682720147,fly 0,up,up 0.82,dir 0.99,0.31
+280,Scrappy Pigeon,-1856 167 1007,0 1 0,near 492,Hungry Kettle,632,blind,Terrain at 66,0/10,backs,spot -1810 123 850,3/41,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.38
+281,Hungry Kettle,-2432 116 818,42 -60 -14,near 608,Wired Magpie,887,sees,Header<Backflow<Slot15<Layout at 744,1/7,fights,spot -,3/51,shots 6,guns 2,movers 2,speed 45,fly 0,up,up 0.98,dir 1,0.74
+281,Wired Magpie,-1568 69 620,0 0 0,near 492,Scrappy Pigeon,492,sees,clear,5/7,fights,spot -,3/43,shots 13,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.26
+281,Stubborn Wrench,-186 189 -98,3 0 44,near 870,Quiet Wrench,870,sees,clear,5/6,fights,spot -,3/45,shots 6,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.49
+281,Quiet Wrench,-296 135 -961,0 0 0,near 870,Stubborn Wrench,870,sees,clear,6/10,fights,spot -,2/46,shots 6,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.31
+281,Hungry Ferret,-281 39 793,0 0 0,near 613,Stubborn Wrench,909,blind,Terrain at 352,0/10,waits,spot -1050 190 830,2/158,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 0,0.47
+281,Greasy Kettle,256 156 1066,32 0 14,near 613,Hungry Ferret,613,blind,Beam<pylon<Props<Cover at 43,0/9,hunts,spot 290 39 1010,2/34,shots 4,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.26
+281,Lucky Badger,-967 159 1619,0 0 0,near 1079,Hungry Ferret,1080,blind,Terrain at 70,0/9,backs,spot -950 39 1370,3/58,shots 0,guns 2,movers 1,speed 27.96412682720147,fly 0,up,up 0.82,dir 0.99,0.31
+281,Scrappy Pigeon,-1856 167 1007,0 -1 0,near 492,Hungry Kettle,608,blind,Terrain at 68,0/10,hunts,spot -1810 121 850,3/41,shots 0,guns 1,movers 0,speed 0,fly 0,up,up 1,dir 1,0.33
+282,Hungry Kettle,-2390 116 820,39 -1 18,near 567,Wired Magpie,846,sees,Header<Backflow<Slot15<Layout at 704,1/7,fights,spot -,3/51,shots 6,guns 2,movers 2,speed 45,fly 0,up,up 0.99,dir 1,0.74
+282,Wired Magpie,-1568 69 620,0 0 0,near 492,Scrappy Pigeon,492,sees,clear,7/7,backs,spot -,3/43,shots 14,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.26
+282,Stubborn Wrench,-201 187 -56,-25 -3 37,near 866,Quiet Wrench,910,sees,Terrain at 379,2/6,fights,spot -,3/45,shots 7,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.49
+282,Quiet Wrench,-296 135 -961,0 -1 0,near 910,Stubborn Wrench,910,sees,Terrain at 430,3/10,fights,spot -,2/46,shots 7,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.31
+282,Hungry Ferret,-281 39 793,0 0 0,near 620,Stubborn Wrench,866,blind,Terrain at 354,0/10,waits,spot -1050 187 830,2/158,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 0,0.47
+282,Greasy Kettle,280 156 1033,24 0 -55,near 620,Hungry Ferret,620,sees,Terrain at 355,2/9,fights,spot -,2/34,shots 1,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.26
+282,Lucky Badger,-967 159 1619,-1 0 0,near 1079,Hungry Ferret,1080,blind,Terrain at 70,0/9,backs,spot -950 39 1370,3/58,shots 0,guns 2,movers 1,speed 27.96412682720147,fly 0,up,up 0.82,dir 0.99,0.31
+282,Scrappy Pigeon,-1856 166 1007,0 -1 0,near 492,Hungry Kettle,567,blind,Terrain at 68,0/10,backs,spot -1810 116 850,3/41,shots 0,guns 1,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.33
+283,Hungry Kettle,-2399 117 819,-45 6 -5,near 576,Wired Magpie,855,sees,Header<Backflow<Slot15<Layout at 713,1/7,fights,spot -,3/51,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.99,dir 1,0.74
+283,Wired Magpie,-1568 69 620,0 0 0,near 492,Scrappy Pigeon,492,sees,clear,7/7,fights,spot -,3/43,shots 14,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.26
+283,Stubborn Wrench,-215 186 -34,21 -5 -40,near 843,Quiet Wrench,931,sees,Terrain at 376,1/6,fights,spot -,3/45,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.49
+283,Quiet Wrench,-296 135 -961,0 0 0,near 931,Stubborn Wrench,931,sees,Terrain at 418,1/10,backs,spot -,2/46,shots 7,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.31
+283,Hungry Ferret,-281 39 793,0 0 0,near 620,Stubborn Wrench,843,blind,Terrain at 355,0/10,waits,spot -1050 186 830,2/158,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 0,0.47
+283,Greasy Kettle,301 153 976,18 -4 -58,near 620,Hungry Ferret,620,sees,Terrain at 348,1/9,fights,spot -,2/34,shots 8,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.26
+283,Lucky Badger,-967 159 1619,0 -1 -1,near 1079,Hungry Ferret,1080,blind,Terrain at 70,0/9,backs,spot -950 39 1370,3/58,shots 0,guns 2,movers 1,speed 27.96412682720147,fly 0,up,up 0.82,dir 0.99,0.31
+283,Scrappy Pigeon,-1856 166 1007,0 -1 0,near 492,Hungry Kettle,576,blind,Terrain at 68,0/10,hunts,spot -1810 115 850,3/41,shots 0,guns 1,movers 0,speed 0,fly 0,up,up 1,dir 1,0.33
+284,Hungry Kettle,-2437 122 828,-28 4 10,near 609,Wired Magpie,895,sees,Header<Backflow<Slot15<Layout at 752,1/7,fights,spot -,3/51,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.99,dir 1,0.74
+284,Wired Magpie,-1568 69 620,0 0 0,near 492,Scrappy Pigeon,492,sees,clear,7/7,backs,spot -,3/43,shots 14,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.26
+284,Stubborn Wrench,-191 187 -73,24 2 -38,near 883,Quiet Wrench,895,sees,Terrain at 379,3/6,fights,spot -,3/45,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.49
+284,Quiet Wrench,-296 135 -961,0 -1 0,near 895,Stubborn Wrench,895,sees,Terrain at 454,5/10,backs,spot -,2/46,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.31
+284,Hungry Ferret,-280 39 793,-3 0 1,near 620,Stubborn Wrench,883,blind,Terrain at 353,0/10,waits,spot -1050 187 830,2/140,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 0,0.47
+284,Greasy Kettle,317 153 917,12 -2 -59,near 620,Hungry Ferret,620,sees,Terrain at 345,1/9,fights,spot -,2/34,shots 6,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.26
+284,Lucky Badger,-967 159 1619,-1 0 0,near 1079,Hungry Ferret,1080,blind,Terrain at 70,0/9,backs,spot -950 39 1370,3/58,shots 0,guns 2,movers 1,speed 27.96412682720147,fly 0,up,up 0.82,dir 0.99,0.31
+284,Scrappy Pigeon,-1856 166 1007,0 0 0,near 492,Hungry Kettle,609,blind,Terrain at 67,0/10,backs,spot -1810 119 850,3/41,shots 0,guns 1,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.32
+285,Hungry Kettle,-2464 126 850,-27 19 35,near 629,Wired Magpie,926,sees,Header<Backflow<Slot15<Layout at 785,2/7,fights,spot -,3/51,shots 1,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.74
+285,Wired Magpie,-1568 69 620,0 0 0,near 492,Scrappy Pigeon,492,sees,clear,7/7,backs,spot -,3/43,shots 4,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.26
+285,Stubborn Wrench,-166 188 -111,23 2 -38,near 860,Quiet Wrench,860,sees,clear,6/6,fights,spot -,3/45,shots 1,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.49
+285,Quiet Wrench,-296 136 -961,0 0 0,near 860,Stubborn Wrench,860,sees,clear,8/10,backs,spot -,2/46,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.31
+285,Hungry Ferret,-281 39 793,-1 0 0,near 621,Stubborn Wrench,924,blind,Terrain at 351,0/10,hunts,spot -1050 187 830,2/140,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.47
+285,Greasy Kettle,327 152 857,6 -1 -60,near 621,Hungry Ferret,621,sees,Terrain at 345,1/9,fights,spot -,2/34,shots 7,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.26
+285,Lucky Badger,-967 159 1619,0 -1 -1,near 1079,Hungry Ferret,1080,blind,Terrain at 70,0/9,backs,spot -950 39 1370,3/58,shots 0,guns 2,movers 1,speed 27.96412682720147,fly 0,up,up 0.82,dir 1,0.31
+285,Scrappy Pigeon,-1856 166 1007,0 -1 0,near 492,Hungry Kettle,629,blind,Terrain at 65,0/10,hunts,spot -1810 122 850,3/41,shots 0,guns 1,movers 0,speed 0,fly 0,up,up 1,dir 1,0.31
+286,Hungry Kettle,-2470 118 860,24 -2 -38,near 633,Wired Magpie,934,sees,Header<Backflow<Slot15<Layout at 794,2/7,fights,spot -,3/51,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.74
+286,Wired Magpie,-1568 69 620,0 0 0,near 492,Scrappy Pigeon,492,sees,clear,7/7,fights,spot -,3/43,shots 4,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.26
+286,Stubborn Wrench,-156 189 -130,-16 -1 42,near 844,Quiet Wrench,844,sees,clear,6/6,fights,spot -,3/45,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.49
+286,Quiet Wrench,-296 136 -961,0 0 0,near 844,Stubborn Wrench,844,sees,clear,9/10,backs,spot -,2/46,shots 1,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.31
+286,Hungry Ferret,-281 39 793,0 0 0,near 599,Stubborn Wrench,944,blind,Terrain at 351,0/10,hunts,spot -1050 189 830,2/140,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.47
+286,Greasy Kettle,307 152 835,-31 -1 29,near 599,Hungry Ferret,599,blind,Chunk<stack<Props<Cover at 69,0/9,hunts,spot 230 39 970,2/34,shots 1,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.26
+286,Lucky Badger,-967 159 1619,-1 -1 0,near 1079,Hungry Ferret,1080,blind,Terrain at 70,0/9,backs,spot -950 39 1370,3/58,shots 0,guns 2,movers 1,speed 27.96412682720147,fly 0,up,up 0.82,dir 0.99,0.31
+286,Scrappy Pigeon,-1856 166 1007,0 0 0,near 492,Hungry Kettle,633,blind,Terrain at 64,0/10,backs,spot -1810 119 850,3/41,shots 0,guns 1,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.30
+287,Hungry Kettle,-2445 121 824,26 -16 -37,near 618,Wired Magpie,901,sees,Header<Backflow<Slot15<Layout at 758,1/7,fights,spot -,3/51,shots 2,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.74
+287,Wired Magpie,-1568 69 620,0 0 0,near 492,Scrappy Pigeon,492,sees,clear,7/7,fights,spot -,3/43,shots 3,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.26
+287,Stubborn Wrench,-150 189 -86,24 0 37,near 887,Quiet Wrench,887,sees,clear,6/6,fights,spot -,3/45,shots 1,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.49
+287,Quiet Wrench,-296 136 -961,0 0 0,near 887,Stubborn Wrench,887,sees,clear,9/10,fights,spot -,2/46,shots 1,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.31
+287,Hungry Ferret,-287 39 798,-33 0 34,near 594,Stubborn Wrench,907,blind,Terrain at 359,0/10,detour 6,spot -1050 189 830,2/140,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.47
+287,Greasy Kettle,289 152 891,-10 13 58,near 594,Hungry Ferret,594,sees,Terrain at 330,2/9,fights,spot -,2/34,shots 3,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.26
+287,Lucky Badger,-967 159 1619,0 -1 -1,near 1072,Hungry Ferret,1072,blind,Terrain at 70,0/9,backs,spot -950 39 1370,3/58,shots 0,guns 2,movers 1,speed 27.96412682720147,fly 0,up,up 0.82,dir 1,0.31
+287,Scrappy Pigeon,-1856 166 1007,0 -1 0,near 492,Hungry Kettle,618,blind,Terrain at 67,0/10,hunts,spot -1810 122 850,3/41,shots 0,guns 1,movers 0,speed 0,fly 0,up,up 1,dir 1,0.30
+288,Hungry Kettle,-2417 104 787,27 -9 -36,near 606,Wired Magpie,866,sees,Header<Backflow<Slot15<Layout at 720,1/7,fights,spot -,3/51,shots 7,guns 2,movers 2,speed 45,fly 0,up,up 0.98,dir 1,0.74
+288,Wired Magpie,-1568 69 620,0 0 0,near 492,Scrappy Pigeon,492,sees,clear,7/7,backs,spot -,3/43,shots 4,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.26
+288,Stubborn Wrench,-117 190 -55,34 -1 28,near 881,Quiet Wrench,924,sees,clear,6/6,fights,spot -,3/45,shots 7,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.49
+288,Quiet Wrench,-296 136 -961,0 0 0,near 924,Stubborn Wrench,924,sees,clear,9/10,fights,spot -,2/46,shots 1,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.31
+288,Hungry Ferret,-289 42 796,3 5 0,near 597,Stubborn Wrench,881,blind,Terrain at 360,0/10,detour 6,spot -950 190 770,3/537,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.46
+288,Greasy Kettle,277 156 949,-16 0 57,near 597,Hungry Ferret,597,sees,clear,5/9,fights,spot -,2/34,shots 6,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.26
+288,Lucky Badger,-967 159 1619,-1 0 0,near 1072,Hungry Ferret,1072,blind,Terrain at 70,0/9,backs,spot -950 42 1370,3/58,shots 0,guns 2,movers 1,speed 27.96412682720147,fly 0,up,up 0.82,dir 0.99,0.31
+288,Scrappy Pigeon,-1856 166 1007,0 -1 0,near 492,Hungry Kettle,606,blind,Terrain at 70,0/10,backs,spot -1810 105 850,3/41,shots 0,guns 1,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.29
+289,Hungry Kettle,-2397 100 760,-31 2 32,near 598,Wired Magpie,840,sees,Header<Backflow<Slot15<Layout at 693,1/7,fights,spot -,3/51,shots 7,guns 2,movers 2,speed 45,fly 0,up,up 0.99,dir 1,0.74
+289,Wired Magpie,-1568 69 620,0 0 0,near 492,Scrappy Pigeon,492,sees,clear,7/7,fights,spot -,3/43,shots 4,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.26
+289,Stubborn Wrench,-82 191 -27,35 -1 27,near 866,Quiet Wrench,959,sees,clear,6/6,fights,spot -,3/45,shots 7,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.49
+289,Quiet Wrench,-296 136 -961,0 0 0,near 959,Stubborn Wrench,959,sees,clear,10/10,backs,spot -,2/46,shots 7,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.30
+289,Hungry Ferret,-286 51 803,-1 5 -9,near 591,Stubborn Wrench,866,blind,Terrain at 375,0/10,detour 12,spot -990 190 810,3/537,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.45
+289,Greasy Kettle,259 156 1007,-21 0 56,near 591,Hungry Ferret,591,sees,clear,8/9,fights,spot -,2/34,shots 8,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.26
+289,Lucky Badger,-967 159 1619,0 -1 -1,near 1067,Hungry Ferret,1067,blind,Terrain at 70,0/9,backs,spot -950 51 1370,3/58,shots 0,guns 2,movers 1,speed 27.96412682720147,fly 0,up,up 0.82,dir 1,0.31
+289,Scrappy Pigeon,-1856 166 1007,0 0 0,near 492,Hungry Kettle,598,blind,Terrain at 73,0/10,hunts,spot -1810 99 850,3/41,shots 0,guns 1,movers 0,speed 0,fly 0,up,up 1,dir 1,0.29
+290,Hungry Kettle,-2437 109 775,-44 12 -5,near 628,Wired Magpie,883,sees,Header<Backflow<Slot15<Layout at 737,1/7,fights,spot -,3/51,shots 7,guns 2,movers 2,speed 45,fly 0,up,up 0.98,dir 1,0.74
+290,Wired Magpie,-1568 69 620,0 0 0,near 492,Scrappy Pigeon,492,sees,clear,7/7,backs,spot -,3/43,shots 2,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.26
+290,Stubborn Wrench,-96 191 -53,-11 -1 -44,near 847,Quiet Wrench,930,sees,clear,6/6,fights,spot -,3/45,shots 7,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.48
+290,Quiet Wrench,-296 136 -961,0 -1 0,near 930,Stubborn Wrench,930,sees,clear,10/10,backs,spot -,2/46,shots 7,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.30
+290,Hungry Ferret,-287 56 761,-1 -61 -69,near 609,Stubborn Wrench,847,blind,Terrain at 327,0/10,detour 12,spot -1030 191 850,3/540,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.45
+290,Greasy Kettle,248 156 1034,-1 0 2,near 609,Hungry Ferret,609,sees,clear,9/9,fights,spot -,2/34,shots 6,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.26
+290,Lucky Badger,-967 159 1619,-1 0 0,near 1079,Hungry Ferret,1100,blind,Terrain at 73,0/9,backs,spot -950 57 1370,3/58,shots 0,guns 2,movers 1,speed 27.96412682720147,fly 0,up,up 0.82,dir 0.99,0.31
+290,Scrappy Pigeon,-1856 166 1007,0 -1 0,near 492,Hungry Kettle,628,blind,Terrain at 71,0/10,backs,spot -1810 109 850,3/41,shots 0,guns 1,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.29
+291,Hungry Kettle,-2457 133 760,-27 -24 -18,near 650,Wired Magpie,901,sees,Header<Backflow<Slot15<Layout at 753,1/7,fights,spot -,3/51,shots 6,guns 2,movers 2,speed 45,fly 0,up,up 0.94,dir 1,0.74
+291,Wired Magpie,-1568 69 620,0 0 0,near 492,Scrappy Pigeon,492,sees,clear,7/7,fights,spot -,3/43,shots 4,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.26
+291,Stubborn Wrench,-87 190 -97,19 -3 -41,near 839,Quiet Wrench,890,sees,clear,6/6,fights,spot -,3/45,shots 7,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.48
+291,Quiet Wrench,-296 136 -961,0 0 0,near 890,Stubborn Wrench,890,sees,clear,10/10,backs,spot -,2/46,shots 6,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.30
+291,Hungry Ferret,-287 -18 691,-1 -8 -69,near 670,Stubborn Wrench,839,blind,Terrain at 235,0/10,detour 12,spot -230 190 750,3/550,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.45
+291,Greasy Kettle,242 164 1060,-19 7 55,near 670,Hungry Ferret,670,blind,Beam<pylon<Props<Cover at 29,0/9,hunts,spot 270 -17 1030,2/38,shots 2,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.26
+291,Lucky Badger,-967 159 1619,-1 -1 -1,near 1079,Hungry Ferret,1163,blind,Terrain at 74,0/9,backs,spot -950 -4 1370,3/58,shots 0,guns 2,movers 1,speed 27.96412682720147,fly 0,up,up 0.82,dir 1,0.31
+291,Scrappy Pigeon,-1856 166 1007,0 0 0,near 492,Hungry Kettle,650,blind,Terrain at 75,0/10,hunts,spot -1810 133 850,3/41,shots 0,guns 1,movers 0,speed 0,fly 0,up,up 1,dir 1,0.29
+292,Hungry Kettle,-2493 135 737,-37 10 -23,near 692,Wired Magpie,934,sees,Header<Backflow<Slot15<Layout at 783,1/7,fights,spot -,3/51,shots 5,guns 2,movers 2,speed 45,fly 0,up,up 0.95,dir 1,0.74
+292,Wired Magpie,-1568 69 620,0 0 0,near 492,Scrappy Pigeon,492,sees,clear,7/7,fights,spot -,3/43,shots 4,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.26
+292,Stubborn Wrench,-67 190 -138,19 10 -41,near 855,Quiet Wrench,855,sees,clear,6/6,fights,spot -,3/45,shots 4,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.48
+292,Quiet Wrench,-296 136 -961,0 0 0,near 855,Stubborn Wrench,855,sees,clear,9/10,backs,spot -,2/46,shots 7,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.30
+292,Hungry Ferret,-288 -18 691,-1 -1 0,near 698,Stubborn Wrench,883,blind,Terrain at 232,0/10,detour 12,spot -230 191 750,3/550,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.45
+292,Greasy Kettle,258 156 1090,12 0 -20,near 698,Hungry Ferret,698,blind,Terrain at 269,0/9,hunts,spot 270 -18 1030,2/38,shots 0,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.26
+292,Lucky Badger,-967 159 1619,-1 -1 0,near 1079,Hungry Ferret,1163,blind,Terrain at 74,0/9,backs,spot -950 -18 1370,3/58,shots 0,guns 2,movers 1,speed 27.96412682720147,fly 0,up,up 0.82,dir 0.99,0.31
+292,Scrappy Pigeon,-1856 166 1007,0 0 0,near 492,Hungry Kettle,692,blind,Terrain at 76,0/10,backs,spot -1810 133 850,3/41,shots 0,guns 1,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.28
+293,Hungry Kettle,-2519 142 722,38 -9 19,near 721,Wired Magpie,958,sees,Flatbed<Crawler<Misfire<Slot15 at 752,1/7,fights,spot -,3/51,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.93,dir 1,0.74
+293,Wired Magpie,-1568 69 620,0 0 0,near 492,Scrappy Pigeon,492,sees,clear,7/7,fights,spot -,3/43,shots 3,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.26
+293,Stubborn Wrench,-62 202 -148,-6 -30 43,near 848,Quiet Wrench,848,sees,clear,6/6,fights,spot -,3/45,shots 1,guns 2,movers 2,speed 45,fly 0,up,up 0.99,dir 1,0.48
+293,Quiet Wrench,-296 136 -961,0 -1 0,near 848,Stubborn Wrench,848,sees,clear,9/10,fights,spot -,2/46,shots 5,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.30
+293,Hungry Ferret,-298 -18 699,-41 0 17,near 685,Stubborn Wrench,906,blind,Chunk<stack<Props<Cover at 34,0/10,detour out 24,spot -230 210 750,3/550,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.45
+293,Greasy Kettle,271 156 1040,30 0 -52,near 685,Hungry Ferret,685,blind,Terrain at 264,0/9,hunts,spot 290 -18 1010,2/38,shots 0,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.26
+293,Lucky Badger,-967 159 1619,-1 -1 -1,near 1079,Hungry Ferret,1150,blind,Terrain at 74,0/9,hunts,spot -950 -18 1370,3/58,shots 0,guns 2,movers 1,speed 27.96412682720147,fly 0,up,up 0.82,dir 1,0.31
+293,Scrappy Pigeon,-1856 166 1007,0 -1 0,near 492,Hungry Kettle,721,blind,Terrain at 79,0/10,hunts,spot -1810 143 850,3/41,shots 0,guns 1,movers 0,speed 0,fly 0,up,up 1,dir 1,0.27
+294,Hungry Kettle,-2475 127 723,40 -9 -19,near 681,Wired Magpie,914,sees,Header<Backflow<Slot15<Layout at 762,1/7,fights,spot -,3/51,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.95,dir 1,0.74
+294,Wired Magpie,-1568 69 620,0 0 0,near 492,Scrappy Pigeon,492,sees,clear,7/7,backs,spot -,3/43,shots 3,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.26
+294,Stubborn Wrench,-47 191 -106,32 -3 30,near 882,Quiet Wrench,891,sees,clear,6/6,fights,spot -,3/45,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.48
+294,Quiet Wrench,-296 136 -961,0 0 0,near 891,Stubborn Wrench,891,sees,clear,7/10,fights,spot -,2/46,shots 1,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.30
+294,Hungry Ferret,-302 13 720,-21 59 24,near 664,Stubborn Wrench,882,blind,Slab<stack<Props<Cover at 131,0/10,hunts,spot -250 191 750,3/547,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.45
+294,Greasy Kettle,291 156 983,9 0 -60,near 664,Hungry Ferret,664,blind,Terrain at 311,0/9,hunts,spot 270 7 970,2/38,shots 0,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.26
+294,Lucky Badger,-967 159 1619,-1 0 0,near 1079,Hungry Ferret,1128,blind,Terrain at 74,0/9,backs,spot -950 7 1370,3/58,shots 0,guns 2,movers 1,speed 27.96412682720147,fly 0,up,up 0.82,dir 0.99,0.31
+294,Scrappy Pigeon,-1856 166 1007,0 0 0,near 492,Hungry Kettle,681,blind,Terrain at 79,0/10,backs,spot -1810 129 850,3/41,shots 0,guns 1,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.27
+295,Hungry Kettle,-2439 122 694,37 0 -26,near 876,Wired Magpie,876,blind,Flatbed<Crawler<Misfire<Slot15 at 658,0/7,hunts,spot -2450 69 830,3/51,shots 1,guns 2,movers 2,speed 45,fly 0,up,up 0.92,dir 1,0.74
+295,Wired Magpie,-1568 69 620,0 -1 0,near 876,Hungry Kettle,876,blind,Header<Backflow<Slot15<Layout at 134,0/10,hunts,spot -1590 122 730,3/43,shots 3,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.26
+295,Stubborn Wrench,-53 190 -112,-38 -1 -26,near 883,Quiet Wrench,883,sees,clear,6/6,fights,spot -,3/45,shots 1,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.48
+295,Quiet Wrench,-296 138 -961,0 6 0,near 883,Stubborn Wrench,883,sees,clear,7/10,backs,spot -,2/46,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.25
+295,Hungry Ferret,-286 25 741,43 -13 11,near 628,Stubborn Wrench,899,blind,Terrain at 299,0/10,hunts,spot -230 190 750,3/549,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.45
+295,Greasy Kettle,300 154 929,18 -23 -57,near 628,Hungry Ferret,628,sees,Terrain at 317,0/9,fights,spot -,2/38,shots 1,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.26
+295,Lucky Badger,-967 159 1619,-1 -1 -1,near 1119,Hungry Ferret,1119,blind,Terrain at 72,0/9,hunts,spot -950 37 1370,3/58,shots 0,guns 2,movers 1,speed 27.96412682720147,fly 0,up,up 0.82,dir 1,0.31
+296,Hungry Kettle,-2396 108 688,42 -23 14,near 831,Wired Magpie,831,blind,Flatbed<Crawler<Misfire<Slot15 at 611,0/7,hunts,spot -2450 68 830,3/51,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.93,dir 1,0.74
+296,Wired Magpie,-1568 68 620,0 -1 0,near 831,Hungry Kettle,831,blind,Header<Backflow<Slot15<Layout at 134,0/10,backs,spot -1590 110 730,3/43,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.26
+296,Stubborn Wrench,-91 190 -138,-37 -2 -27,near 849,Quiet Wrench,849,sees,clear,6/6,fights,spot -,3/45,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.48
+296,Quiet Wrench,-296 137 -961,0 -4 0,near 849,Stubborn Wrench,849,sees,clear,10/10,backs,spot -,2/46,shots 1,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.25
+296,Hungry Ferret,-227 12 752,62 -11 22,near 543,Stubborn Wrench,917,blind,Chunk<stack<Props<Cover at 269,0/10,hunts,spot -190 190 770,3/549,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.45
+296,Greasy Kettle,273 156 909,-59 1 -6,near 543,Hungry Ferret,543,blind,Terrain at 253,0/9,hunts,spot -150 14 870,2/38,shots 0,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.26
+296,Lucky Badger,-967 159 1619,-1 0 0,near 1149,Hungry Ferret,1149,blind,Terrain at 68,0/9,backs,spot -950 14 1370,3/58,shots 0,guns 2,movers 1,speed 27.96412682720147,fly 0,up,up 0.82,dir 0.99,0.31
+297,Hungry Kettle,-2374 98 706,-22 -1 -40,near 810,Wired Magpie,810,sees,Flatbed<Crawler<Misfire<Slot15 at 602,1/7,fights,spot -,3/51,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.98,dir 1,0.74
+297,Wired Magpie,-1568 68 620,0 -1 0,near 810,Hungry Kettle,810,blind,Header<Backflow<Slot15<Layout at 132,0/10,hunts,spot -1590 98 730,3/43,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.26
+297,Stubborn Wrench,-90 190 -129,20 1 39,near 858,Quiet Wrench,858,sees,clear,6/6,fights,spot -,3/45,shots 2,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.48
+297,Quiet Wrench,-296 136 -961,0 -1 0,near 858,Stubborn Wrench,858,sees,clear,10/10,backs,spot -,2/46,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.25
+297,Hungry Ferret,-165 -6 783,61 -20 30,near 427,Greasy Kettle,427,blind,Terrain at 55,0/7,hunts,spot -150 156 790,3/30,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.45
+297,Greasy Kettle,213 155 903,-60 -9 -6,near 427,Hungry Ferret,427,blind,Terrain at 174,0/9,hunts,spot -150 -5 870,2/38,shots 0,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.26
+297,Lucky Badger,-967 159 1619,-1 -1 -1,near 1169,Hungry Ferret,1170,blind,Terrain at 64,0/9,hunts,spot -950 -5 1370,3/58,shots 0,guns 2,movers 1,speed 27.96412682720147,fly 0,up,up 0.82,dir 1,0.31
+298,Hungry Kettle,-2363 96 734,0 -3 44,near 803,Wired Magpie,803,blind,Saddle<Backflow<Slot15<Layout at 626,1/7,hunts,spot -2450 68 830,3/51,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.99,dir 1,0.74
+298,Wired Magpie,-1568 68 620,0 0 0,near 803,Hungry Kettle,803,blind,Header<Backflow<Slot15<Layout at 129,0/10,backs,spot -1590 96 730,3/43,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.26
+298,Stubborn Wrench,-89 190 -85,-18 1 41,near 901,Quiet Wrench,901,sees,clear,6/6,fights,spot -,3/45,shots 6,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.48
+298,Quiet Wrench,-296 136 -961,0 -1 0,near 901,Stubborn Wrench,901,sees,clear,10/10,backs,spot -,2/46,shots 2,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.25
+298,Hungry Ferret,-160 24 813,-20 15 52,near 347,Greasy Kettle,347,blind,Terrain at 67,0/7,hunts,spot -170 152 850,3/30,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.45
+298,Greasy Kettle,152 151 898,-60 -2 -6,near 347,Hungry Ferret,347,blind,Terrain at 168,0/9,hunts,spot -130 23 870,2/22,shots 0,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.26
+298,Lucky Badger,-967 159 1619,-1 -1 0,near 1148,Hungry Ferret,1148,blind,Terrain at 63,0/9,backs,spot -950 23 1370,3/58,shots 0,guns 2,movers 1,speed 27.96412682720147,fly 0,up,up 0.82,dir 0.99,0.31
+299,Hungry Kettle,-2369 94 752,-20 2 -41,near 811,Wired Magpie,811,sees,Header<Backflow<Slot15<Layout at 664,1/7,fights,spot -,3/51,shots 3,guns 2,movers 2,speed 45,fly 0,up,up 0.99,dir 1,0.74
+299,Wired Magpie,-1568 68 620,0 0 0,near 811,Hungry Kettle,811,blind,Header<Backflow<Slot15<Layout at 127,0/10,hunts,spot -1590 94 730,3/43,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.26
+299,Stubborn Wrench,-109 190 -45,-22 -1 39,near 910,Quiet Wrench,936,sees,clear,6/6,fights,spot -,3/45,shots 7,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.46
+299,Quiet Wrench,-296 136 -961,0 -1 0,near 936,Stubborn Wrench,936,sees,clear,10/10,fights,spot -,2/46,shots 7,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.25
+299,Hungry Ferret,-152 46 853,50 22 17,near 275,Greasy Kettle,275,blind,Terrain at 82,1/7,hunts,spot -10 150 890,2/15,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.45
+299,Greasy Kettle,99 150 897,-28 0 26,near 275,Hungry Ferret,275,sees,Terrain at 163,3/9,fights,spot -,2/22,shots 0,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.26
+299,Lucky Badger,-967 159 1619,0 0 -1,near 1124,Hungry Ferret,1124,blind,Terrain at 62,0/9,hunts,spot -950 33 1370,3/58,shots 0,guns 2,movers 1,speed 27.96412682720147,fly 0,up,up 0.82,dir 1,0.31
+300,Hungry Kettle,-2401 101 722,-37 10 -25,near 839,Wired Magpie,839,sees,Saddle<Backflow<Slot15<Layout at 661,1/7,fights,spot -,3/51,shots 7,guns 2,movers 2,speed 45,fly 0,up,up 0.99,dir 1,0.74
+300,Wired Magpie,-1568 68 620,0 0 0,near 839,Hungry Kettle,839,blind,Header<Backflow<Slot15<Layout at 130,0/10,backs,spot -1590 99 730,3/43,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.26
+300,Stubborn Wrench,-123 191 -15,19 -2 -37,near 888,Quiet Wrench,962,sees,clear,6/6,fights,spot -,3/45,shots 7,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.46
+300,Quiet Wrench,-296 136 -961,0 -1 0,near 962,Stubborn Wrench,962,sees,clear,9/10,fights,spot -,2/46,shots 7,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.25
+300,Hungry Ferret,-121 60 864,-17 -6 -7,near 263,Greasy Kettle,263,blind,Terrain at 49,0/7,hunts,spot 30 150 870,3/12,shots 0,guns 2,movers 2,speed 68.22752082734846,fly 0,up,up 1,dir 1,0.43
+300,Greasy Kettle,113 150 946,25 0 53,near 263,Hungry Ferret,263,sees,Terrain at 181,3/9,fights,spot -,2/22,shots 6,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.26
+300,Lucky Badger,-967 159 1619,-1 0 0,near 1138,Hungry Ferret,1138,blind,Terrain at 61,0/9,backs,spot -950 60 1370,3/58,shots 0,guns 2,movers 1,speed 27.96412682720147,fly 0,up,up 0.82,dir 0.99,0.31

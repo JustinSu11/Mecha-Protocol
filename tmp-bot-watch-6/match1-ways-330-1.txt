@@ -1,0 +1,17 @@
+418.2 way of 373 studs: 18 spots, 3.8 ms busy, waited 0.01 s, 0 in line, longest frame 3.6 ms, moved 0
+418.6 way of 1057 studs: 63 spots, 18.2 ms busy, waited 0.12 s, 0 in line, longest frame 2.1 ms, moved 0
+419.3 way of 372 studs: 20 spots, 0.4 ms busy, waited 0.00 s, 0 in line, longest frame 0.0 ms, moved 0
+420.0 way of 909 studs: 50 spots, 22.6 ms busy, waited 0.15 s, 0 in line, longest frame 3.5 ms, moved 0
+421.2 way of 430 studs: 21 spots, 0.5 ms busy, waited 0.00 s, 0 in line, longest frame 0.0 ms, moved 0
+421.6 way of 441 studs: 48 spots, 11.9 ms busy, waited 0.07 s, 0 in line, longest frame 2.1 ms, moved 5
+422.9 way of 489 studs: 26 spots, 6.2 ms busy, waited 0.03 s, 0 in line, longest frame 2.1 ms, moved 2
+425.9 way of 300 studs: 15 spots, 0.4 ms busy, waited 0.00 s, 0 in line, longest frame 0.0 ms, moved 0
+430.3 way of 1006 studs: 153 spots, 23.1 ms busy, waited 0.17 s, 0 in line, longest frame 2.1 ms, moved 0
+432.0 way of 1019 studs: 547 spots, 62.5 ms busy, waited 0.49 s, 0 in line, longest frame 2.5 ms, moved 14
+436.6 way of 1063 studs: 547 spots, 62.3 ms busy, waited 0.49 s, 0 in line, longest frame 2.1 ms, moved 17
+439.0 way of 856 studs: 152 spots, 24.1 ms busy, waited 0.17 s, 0 in line, longest frame 2.2 ms, moved 12
+439.8 way of 1184 studs: 60 spots, 11.1 ms busy, waited 0.07 s, 0 in line, longest frame 2.1 ms, moved 0
+440.8 way of 917 studs: 156 spots, 21.6 ms busy, waited 0.15 s, 0 in line, longest frame 2.1 ms, moved 3
+442.7 way of 894 studs: 45 spots, 2.1 ms busy, waited 0.00 s, 1 in line, longest frame 2.0 ms, moved 0
+442.7 way of 894 studs: 45 spots, 3.1 ms busy, waited 0.02 s, 0 in line, longest frame 3.1 ms, moved 0
+444.5 way of 984 studs: 544 spots, 58.9 ms busy, waited 0.45 s, 0 in line, longest frame 2.2 ms, moved 28
