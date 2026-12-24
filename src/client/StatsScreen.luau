@@ -183,11 +183,12 @@ function StatsScreen.start()
 	-- The name over the mech beside the list, and what the window is waiting for or couldn't do.
 	local namePlate = Instance.new("Frame")
 	namePlate.AnchorPoint = Vector2.new(0.5, 0)
-	namePlate.AutomaticSize = Enum.AutomaticSize.XY
 	namePlate.BackgroundColor3 = colors.steel
 	namePlate.BackgroundTransparency = ShopUi.PANEL_FADE
 	ShopUi.pad(namePlate, 10, 2)
-	ShopUi.list(namePlate, 0).HorizontalAlignment = Enum.HorizontalAlignment.Center
+	local plateList = ShopUi.list(namePlate, 0)
+	plateList.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	ShopUi.hug(namePlate, plateList, Enum.AutomaticSize.XY)
 	namePlate.Parent = body
 	local caption, under = text(namePlate, "", 22), text(namePlate, "", 15)
 	under.TextColor3 = colors.dim

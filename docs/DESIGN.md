@@ -288,6 +288,7 @@ The older design is the [shop in Robocraft's look](https://claude.ai/artifact/WS
 - **Every screen is designed first, in Figma or with the Claude design skill, then brought into the game.** Justin asked for this on 2026-12-20. The rule is in [AGENTS.md](../AGENTS.md#screens).
 - **Code for the layout, images for the art.** Justin chose this on 2026-12-20. Code builds the layout, the text and the numbers from one shared set of pieces, `src/client/ShopUi.luau`. The textured plates, frames and icons come out of the design as images. Until an image is uploaded and approved by Roblox, the plain coded plate shows in its place, so nothing waits for an asset.
 - Either way the screens stay one family: one set of colors, fonts and pieces, in the design and in the game.
+- **A box that grows with what is in it uses `Ui.hug`,** never `AutomaticSize`. On a scaled screen, such as 1080p or a TV, Roblox counts the scale twice for such a box, so it came out up to 1.7 times too tall in Studio on 2026-12-24. [Roblox knows the bug](https://devforum.roblox.com/t/uiscale-1-automaticsize-textwrapped-causes-text-boxes-to-have-an-incorrect-size/3075341). `tests/boxHeights.luau` checks it.
 - Buttons say what they do in plain words. Short lines of text carry the story, such as a clone number, never a wall of it.
 - Everything has to work on a phone, upright and on its side. Two things move on an upright phone (Claude's choice, after the Studio test of 2026-12-24): the shop's tabs get a line of their own under its name, so nearly all of them show, and the Power bar sits above the thumbstick and Jump, which lay over its words.
 
@@ -754,7 +755,7 @@ Justin asked on 2026-12-18 for a build mode that works like Robocraft's: pick a 
 - **The mech** on the right: a small panel says READY or NOT READY with its main numbers. Clicking it opens all of them: five checks (movement, weapon, size, parts and owned copies) and the mech's health, shield, weight, how much its movement parts carry, speed, turning and firepower. The weight turns red when it is more than they carry, because the mech is slower then (Claude's choice). Everything updates with each change, and a failed check says exactly what is missing.
 - **The bar** along the top: build, parts, paint, mirror, undo, how much Power the mech uses out of its bracket's limit, the time left in the match, exit and save. Remove, rotate, redo, center and archive have smaller buttons next to it. The match's other lines stay hidden while building.
 - On a phone, the parts and the mech's numbers open over the build and close again. The camera keeps the whole mech in the room the panels leave, so it stays in view. Every tool is a button.
-- Leaving with unsaved changes asks first: save and leave, leave without saving, or keep building.
+- Leaving with unsaved changes asks first: save and leave, leave without saving, or keep building. A mech that can't be saved yet says what it lacks instead of offering to save it (Claude's choice).
 - Painting works as before, inside the same screen: pick a piece, a color and a finish, then click parts, or paint every part at once. On a computer Q closes the paints to paint through the crosshair, P brings them back, and Q brings the parts (Claude's choice).
 
 ## Movement and controls

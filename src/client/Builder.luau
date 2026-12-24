@@ -120,6 +120,11 @@ type Remotes = { load: RemoteFunction, save: RemoteFunction, saveSchemes: Remote
 -- A mouse button or a finger held down. A finger is told apart from the others by its own input.
 type Press = { kind: Enum.UserInputType, input: InputObject, travel: number, last: Vector2, isDrag: boolean }
 
+-- Whether this is still the finger or the mouse button that started the press.
+local function isSame(press: Press, input: InputObject): boolean
+	return press.kind == input.UserInputType and (press.kind ~= Enum.UserInputType.Touch or press.input == input)
+end
+
 -- What the boost key will do, so nobody spins by accident.
 local function describeThrust(stats: MechStats.Stats): string?
 	local x, z = math.round(stats.push.x), math.round(stats.push.z)
@@ -208,6 +213,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	-- The build the server has. Any other build has changes to save.
 	local saved = firstBuild
 	local saving = false
+	-- The first thing that keeps the server from taking the build, loose parts left out.
+	local lacks: string? = nil
 	local isOpen = true
 
 	local tool: BuilderUi.Tool = "Build"
@@ -540,6 +547,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 		local first = FirstBuild.part(entries)
 		suggested = if first then first.id else nil
 		local summary = BuildSummary.of(whole, owned, wholeSpots, stats)
+		lacks = summary.problems[1]
 		local alone = looseText()
 		if alone then
 			summary.ready = false
@@ -908,6 +916,16 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 			leave()
 			return
 		end
+		local keep = { text = "KEEP BUILDING", look = "Plain", run = function() end }
+		local lose = { text = "LEAVE WITHOUT SAVING", look = "Danger", run = leave }
+		if lacks then
+			keep.look = "Main"
+			screen.confirm(
+				`This mech can't be saved yet. {lacks}. If you leave now, the changes are lost.`,
+				{ keep, lose }
+			)
+			return
+		end
 		local alone = looseText()
 		local question = "Leave without saving? The changes to this mech will be lost."
 		screen.confirm(if alone then `{question} {alone}, and saving takes them off.` else question, {
@@ -920,8 +938,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 					end
 				end,
 			},
-			{ text = "LEAVE WITHOUT SAVING", look = "Danger", run = leave },
-			{ text = "KEEP BUILDING", look = "Plain", run = function() end },
+			lose,
+			keep,
 		})
 	end
 
@@ -1043,21 +1061,35 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	local pinchedFrom = 0
 	local function onPinch(scale: number, state: Enum.UserInputState)
 		if state == Enum.UserInputState.Begin then
-			isPinching = true
 			pinchedFrom = stage.reach()
-			if press then
-				press.isDrag = true
-			end
 		elseif state == Enum.UserInputState.Change then
 			stage.setReach(pinchedFrom / math.max(scale, 0.05))
-		else
-			isPinching = false
+		end
+		isPinching = state == Enum.UserInputState.Begin or state == Enum.UserInputState.Change
+		if press and isPinching then
+			press.isDrag = true
 		end
 	end
 	table.insert(
 		connections,
 		UserInputService.TouchPinch:Connect(function(_, scale, _, state)
 			onPinch(scale, state)
+		end)
+	)
+	-- Roblox doesn't tell an action about a finger or a mouse button that lets go over a button of the screen. Such a press
+	-- would never end, and nothing could be tapped any more. The action goes first, so a tap still counts.
+	table.insert(
+		connections,
+		UserInputService.InputEnded:Connect(function(input)
+			local ended = press
+			if not ended or not isSame(ended, input) then
+				return
+			end
+			task.defer(function()
+				if press == ended then
+					press = nil
+				end
+			end)
 		end)
 	)
 
@@ -1121,9 +1153,11 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 				end
 			elseif state == Enum.UserInputState.Begin then
 				if not press then
-					press = { kind = kind, input = input, travel = 0, last = at, isDrag = isPinching }
+					-- Nor does a pinch always say that it is over.
+					isPinching = false
+					press = { kind = kind, input = input, travel = 0, last = at, isDrag = false }
 				end
-			elseif press and press.kind == kind and (kind ~= Enum.UserInputType.Touch or press.input == input) then
+			elseif press and isSame(press, input) then
 				if state == Enum.UserInputState.Change then
 					drag(at, input.Delta)
 				else

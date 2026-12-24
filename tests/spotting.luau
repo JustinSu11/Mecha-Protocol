@@ -94,6 +94,7 @@ local Spotters = luau.load(fs.readFile("src/server/Spotters.luau"), {
 				if wall and (from.Z - wall.z) * (from.Z + way.Z - wall.z) < 0 then
 					local share = (wall.z - from.Z) / way.Z
 					if share < best and (from + way * share).Y < wall.top then
+						best = share
 						hit = {
 							IsDescendantOf = function()
 								return false
@@ -101,7 +102,7 @@ local Spotters = luau.load(fs.readFile("src/server/Spotters.luau"), {
 						}
 					end
 				end
-				return if hit then { Instance = hit } else nil
+				return if hit then { Instance = hit, Position = from + way * best } else nil
 			end,
 		},
 		RaycastParams = {
@@ -284,6 +285,21 @@ local far = Vector3.new(0, 160, 320)
 local pivot = Vector3.new(0, 150, 0)
 Spotters.use(me, far, (pivot - far).Unit)
 assert(seenBy(me).Enemy == "red", "The ridge behind the mech blinded its own camera")
+now += 20
+-- Under a low roof the camera itself can end up inside it. In a playtest a roof 70 studs above the mech's middle made 16
+-- presses with the enemy under the crosshair do nothing at all.
+solids = { { box = CFrame.new(0, 125, 0), size = Vector3.new(400, 10, 400) } }
+for _, inside in { 121, 125, 129, 145 } do
+	for _, back in { 60, 90, 180 } do
+		local camera = Vector3.new(0, inside, back)
+		Spotters.use(me, camera, (body - camera).Unit)
+		assert(seenBy(me).Enemy == "red", `Nobody was spotted from {inside - 120} studs inside a roof, {back} behind`)
+		now += 20
+	end
+end
+-- And whoever finds nobody there hears so.
+Spotters.use(me, Vector3.new(0, 125, 90), Vector3.new(-1, 0, 0))
+assert(seenBy(me).Enemy == nil and readyIn(me) == 5, "A miss under a roof said nothing")
 now += 20
 solids = {}
 

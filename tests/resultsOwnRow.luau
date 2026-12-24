@@ -9,7 +9,7 @@ local Scoreboard = require("../src/shared/Scoreboard")
 
 local made: { any } = {}
 local function thing(parent: any?): any
-	local item: any = { Parent = parent, Visible = true, Text = "" }
+	local item: any = { Parent = parent, Visible = true, Text = "", Size = roblox.UDim2.new() }
 	table.insert(made, item)
 	return item
 end
@@ -37,6 +37,7 @@ local modules: { [string]: any } = {
 		list = function(parent)
 			return thing(parent)
 		end,
+		hug = function() end,
 		fade = function() end,
 		text = function(size)
 			return size

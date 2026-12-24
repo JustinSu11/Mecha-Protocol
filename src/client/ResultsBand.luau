@@ -145,10 +145,11 @@ function ResultsBand.create(parent: Instance): Band
 	band.BackgroundTransparency = 0.07
 	band.BorderSizePixel = 0
 	band.Size = UDim2.fromScale(1, 0)
-	band.AutomaticSize = Enum.AutomaticSize.Y
 	band.Visible = false
 	band.Parent = parent
-	Ui.list(band, 0).HorizontalAlignment = Enum.HorizontalAlignment.Center
+	local column = Ui.list(band, 0)
+	column.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	Ui.hug(band, column, Enum.AutomaticSize.Y)
 
 	local edge = Instance.new("Frame")
 	edge.Size = UDim2.new(1, 0, 0, 1)
@@ -170,14 +171,13 @@ function ResultsBand.create(parent: Instance): Band
 	winner.TextColor3 = Ui.colors.dim
 
 	local body = clear(band, 2)
-	body.AutomaticSize = Enum.AutomaticSize.Y
 	local halves = Ui.list(body, GAP[1], true)
 	local under = Instance.new("UIPadding")
 	under.Parent = body
+	Ui.hug(body, halves, Enum.AutomaticSize.Y)
 
 	local scores = clear(body, 1)
-	scores.AutomaticSize = Enum.AutomaticSize.Y
-	Ui.list(scores, 2)
+	Ui.hug(scores, Ui.list(scores, 2), Enum.AutomaticSize.Y)
 	local header = line(scores, 0)
 	header.frame.BackgroundColor3 = Ui.colors.plate
 	for at, text in { "PLAYER", "SCORE", "DAMAGE" } do
@@ -188,8 +188,8 @@ function ResultsBand.create(parent: Instance): Band
 	local lines: { Line } = {}
 
 	local rewards = clear(body, 2)
-	rewards.AutomaticSize = Enum.AutomaticSize.Y
 	local stack = Ui.list(rewards, LEVEL_GAP[1])
+	Ui.hug(rewards, stack, Enum.AutomaticSize.Y)
 	local tiles = clear(rewards, 1)
 	local across = Ui.list(tiles, TILE_GAP[1], true)
 	local scrap = tile(tiles, Ui.colors.scrap, "Scrap", false, 1)
@@ -314,13 +314,15 @@ function ResultsBand.create(parent: Instance): Band
 			local hasTable = #board > 0
 			scores.Visible = hasTable
 			local side = if isNarrow then 12 elseif isSmall then 40 else math.max(20, (screen.X - WIDEST) / 2)
-			body.Size = UDim2.new(1, -2 * side, 0, 0)
+			-- How high they are follows from what is in them.
+			body.Size = UDim2.new(UDim.new(1, -2 * side), body.Size.Y)
 			under.PaddingBottom = UDim.new(0, BOTTOM[at])
 			halves.FillDirection = if isNarrow then Enum.FillDirection.Vertical else Enum.FillDirection.Horizontal
 			halves.Padding = UDim.new(0, GAP[at])
 			local isSplit = hasTable and not isNarrow
-			scores.Size = if isSplit then UDim2.new(TABLE_SHARE, -GAP[at] / 2, 0, 0) else UDim2.fromScale(1, 0)
-			rewards.Size = if isSplit then UDim2.new(1 - TABLE_SHARE, -GAP[at] / 2, 0, 0) else UDim2.fromScale(1, 0)
+			local left = if isSplit then UDim.new(TABLE_SHARE, -GAP[at] / 2) else UDim.new(1, 0)
+			local right = if isSplit then UDim.new(1 - TABLE_SHARE, -GAP[at] / 2) else UDim.new(1, 0)
+			scores.Size, rewards.Size = UDim2.new(left, scores.Size.Y), UDim2.new(right, rewards.Size.Y)
 			local tableHeight = showTable(board, own, at)
 
 			-- Beside the table, the cards and the level's line are as high as it is, within their limits.

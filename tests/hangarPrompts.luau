@@ -66,6 +66,7 @@ local modules: { [string]: any } = {
 		list = function()
 			return {}
 		end,
+		hug = function() end,
 	},
 	TvScale = {
 		fit = function() end,

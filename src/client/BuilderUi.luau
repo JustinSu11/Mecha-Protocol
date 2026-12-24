@@ -131,9 +131,9 @@ local TRACK_FADE, SLOT_TOP_FADE, SLOT_FADE, EMPTY_FADE = 0.4, 0.15, 0.47, 0.3
 local SLOT_COLOR = 0.53
 -- The bars of the mech's numbers never run out: each is half full at this much, and fills ever slower.
 local HALF_HEALTH, HALF_SPEED, HALF_DAMAGE = 10000, 60, 300
--- The Power on the bar also says the most it may be once it is as wide as the first number, as on a phone on its side,
--- and the bracket too from the second.
-local LIMIT_POWER, WIDE_POWER = 135, 190
+-- The Power on the bar also says the bracket once it is this wide, and the most it may be where that fits beside its
+-- name with this gap.
+local WIDE_POWER, POWER_GAP = 190, 8
 -- What to press, and what it does, which can be something else with the paint tool. A controller's buttons are named after the one that is connected.
 type KeyLine = { keys: string | { Enum.KeyCode }, words: string, painting: string? }
 local KEYS: { KeyLine } = {
@@ -444,11 +444,10 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	tipPlate.AnchorPoint = Vector2.new(0.5, 0)
 	tipPlate.Position = UDim2.fromScale(0.5, 0)
 	tipPlate.Size = UDim2.fromScale(0, 1)
-	tipPlate.AutomaticSize = Enum.AutomaticSize.X
 	tipPlate.BackgroundTransparency = 1
 	tipPlate.Visible = false
 	tipPlate.Parent = tipHolder
-	Ui.list(tipPlate, 0, true)
+	Ui.hug(tipPlate, Ui.list(tipPlate, 0, true), Enum.AutomaticSize.X)
 	local tipStep = Ui.label(tipPlate, "", 17, Ui.fonts.number)
 	tipStep.LayoutOrder = 1
 	tipStep.BackgroundColor3 = Ui.colors.on
@@ -788,13 +787,12 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	ask.AnchorPoint = Vector2.new(0.5, 0.5)
 	ask.Position = UDim2.fromScale(0.5, 0.5)
 	ask.Size = UDim2.new(1, -24, 0, 0)
-	ask.AutomaticSize = Enum.AutomaticSize.Y
 	ask.ZIndex = 10
 	local askWidth = Instance.new("UISizeConstraint")
 	askWidth.MaxSize = Vector2.new(360, math.huge)
 	askWidth.Parent = ask
 	Ui.pad(ask, 12)
-	Ui.list(ask, 8)
+	Ui.hug(ask, Ui.list(ask, 8), Enum.AutomaticSize.Y)
 	local askText = Ui.label(ask, "", 16, Ui.fonts.strong)
 	askText.Size = UDim2.new(1, 0, 0, 24)
 	askText.ZIndex = 10
@@ -1017,8 +1015,10 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		local room = if shownLayout then shownLayout.power.w else 0
 		powerName.Text = if room >= WIDE_POWER then `POWER · {string.upper(summary.bracket)}` else "POWER"
 		-- The highest bracket has no most.
-		powerValue.Text = UiText.number(summary.power)
-			.. (if most < math.huge and room >= LIMIT_POWER then ` / {UiText.number(most)}` else "")
+		local used, limit = UiText.number(summary.power), if most < math.huge then ` / {UiText.number(most)}` else ""
+		local letters = powerValue.TextSize / TextPx.LINE
+		local wide = TextPx.capitals("POWER", letters) + POWER_GAP + TextPx.number(used .. limit, letters)
+		powerValue.Text = if wide <= room then used .. limit else used
 		powerBar.set(if most < math.huge then summary.power / most else 1)
 		local function show(stat: Ui.Stat, value: number, half: number, color: Color3)
 			stat.value.Text = UiText.number(math.round(value))
@@ -1187,7 +1187,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 
 	function screen.hint(text: string, isWarning: boolean)
 		hintLabel.Text = text
-		hintLabel.TextColor3 = if isWarning then Ui.colors.warn else Ui.colors.bone
+		hintLabel.TextColor3 = if isWarning then Ui.colors.short else Ui.colors.bone
 		hintLabel.Visible = text ~= ""
 	end
 
