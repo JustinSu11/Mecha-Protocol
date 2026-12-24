@@ -2,6 +2,7 @@
 -- The prompts of a new player's first fight, and the marker that shows where to go. The server decides the step.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -149,9 +150,10 @@ function Guide.start()
 	gui.Parent = player:WaitForChild("PlayerGui")
 	RunService.PreRender:Connect(function()
 		local at, camera = player:GetAttribute("GuideAt"), workspace.CurrentCamera
-		-- In the builder the camera looks at the stage, so the marker would point nowhere and lie over the part slots.
-		local isBuilding = workspace:FindFirstChild("BuilderStage") ~= nil
-		if typeof(at) ~= "Vector3" or not camera or HangarMenu.isOpen() or isBuilding then
+		-- The builder and a crate's opening turn the prompts off. Their camera looks elsewhere, so the marker would point
+		-- nowhere and lie over what they show.
+		local isAway = HangarMenu.isOpen() or not ProximityPromptService.Enabled
+		if typeof(at) ~= "Vector3" or not camera or isAway then
 			marker.Visible = false
 			return
 		end

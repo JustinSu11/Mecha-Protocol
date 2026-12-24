@@ -3,6 +3,7 @@
 -- with their names, a list at the right and the buttons at the bottom. After Robocraft's crate opening, as Justin
 -- asked on 2026-12-21. A bought part shows alone. A crate shows its three best parts and lists the rest.
 local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -51,6 +52,9 @@ local restore: (() -> ())? = nil
 local another: (() -> ())? = nil
 -- The best part of what it shows, which the builder starts with.
 local newest: string? = nil
+-- Whether it turned the prompts off, which also puts the hangar's buttons and markers away. It leaves them on in front
+-- of an open window, because that would close the window.
+local hasTurnedOff = false
 
 -- Whether it is up now.
 function RevealScreen.isOpen(): boolean
@@ -60,6 +64,10 @@ end
 local function close()
 	if screen then
 		screen.gui.Enabled = false
+		if hasTurnedOff then
+			hasTurnedOff = false
+			ProximityPromptService.Enabled = true
+		end
 		UiSounds.play("Close")
 	end
 	local back = restore
@@ -235,6 +243,10 @@ function RevealScreen.show(ids: { string }, from: string?, openAnother: (() -> (
 	local color = Ui.gradeColor(best.grade)
 	shown.banner.Text = string.upper(`{Grades.names[best.grade]} {if from then "drop" else "part"}!`)
 	shown.banner.BackgroundColor3 = color
+	if ProximityPromptService.Enabled and not HangarMenu.isOpen() then
+		hasTurnedOff = true
+		ProximityPromptService.Enabled = false
+	end
 	-- Its size is only known while it shows.
 	shown.gui.Enabled = true
 	-- It only shows what the server already handed out.
