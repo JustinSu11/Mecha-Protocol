@@ -137,7 +137,10 @@ local function duel(index: number, melee: string, other: string, round_: number)
 		`| first hit {if firstHit
 			then `{round(firstHit :: number)} s with {round(leftAtFirst * 100)}% of itself and {round(energyAtFirst)} energy left`
 			else "never"}`,
-		`| {round(charge or 0)} damage in the first half second, {round(before)} in all, hitting for {round(hitting)} s, came back {returns} times`,
+		`| {round(charge or 0)} damage in the first half second, {round(before)} in all, hitting for {round(hitting)} s, came back {returns} times, threw {number(
+			one.mech,
+			"Punches"
+		)} punches`,
 		`| least energy {round(emptiest)}`,
 		`| cloaked {cloaks} times, {round(cloaked)} s, seen again {table.concat(saw, ", ")}`,
 		`| left: itself {round(powerLeft(one) * 100)}%, the other {round(powerLeft(two) * 100)}%`

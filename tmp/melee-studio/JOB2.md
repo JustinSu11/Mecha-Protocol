@@ -1,4 +1,4 @@
-# Studio job, part 4: a second look at three fixes (about 20 minutes)
+# Studio job, part 4: a second look at the fixes (about 30 minutes)
 
 After the parts of `JOB.md`, with the same rules, if the time allows it. `git fetch` the branch `tmp/melee-studio` again and build `look2.rbxl` as in "Prepare" from the new code. Copy the 18 models over with `models.luau ../look.rbxl ../look2.rbxl`, so no plugin is needed. Set your own mech to not armed on the client again, as you did for the shimmer.
 
@@ -6,7 +6,8 @@ After the parts of `JOB.md`, with the same rules, if the time allows it. `git fe
 2. **The green mist of Extinction.** `src/shared/RemakeCloakExtinction.luau` has `local GLOWS = 0.5` near the top. Take `look-Extinction` pictures from two sides: from where the camera is now, and from the other side of the part (the camera at the part's position plus `Vector3.new(-14, 5, 24)`, and plus `Vector3.new(10, 5, -26)`). Do it three times, with `GLOWS` at 0.8, 0.5 and 0.2 (change the script's source in edit mode before Play, only in this local place): `ext-08-a.jpg`, `ext-08-b.jpg` and so on. The approved look is `docs/models/cloaks.jpg`, bottom row, second picture. Say which is closest.
 
 3. **Blades cut faster.** Until now all eight blades of Buzzsaw shared the cuts, also the ones that hung in the air, so it cut only 2 to 4 times a second. Now only the blades that touch share them (`src/server/Blades.luau`). In `look2.rbxl`, repeat the player try of part 3 with Buzzsaw only: 20 s on the walker and 20 s on the car, same start. Write down cuts a second, damage and seconds in contact, next to the old values (1,468 on the walker in 22.5 s, 1,007 on the car in 23.1 s).
-4. **Duels with the fix.** From the same new code, the duels of `buzzsaw` and `buzzsawCloak` against `guns` and `full` at normal speed, the same number of runs as before. The duels that ran on the old code stay as the "before". If the fast duels haven't started yet when you read this, fetch `tmp/melee-studio-fast` first and run them with the new code. Say which code each table was made with.
-5. **A question.** In some stretches of part 3 your own mech wasn't in the picture although it wasn't cloaked (`play/stuck.jpg`). Did your script set the camera at that moment, or was it the game's own camera? One line is enough. If it was the game's camera, take one more picture of it.
+4. **Gorilla is rebuilt.** It has two thrusters on its back and armor on its chest now, and bots with a melee mech hold the boost key on their way in. Take one picture of it from the front and one from the back, standing (`gorilla-new-front.jpg`, `gorilla-new-back.jpg`).
+5. **All 40 duels again, with the new code,** first from `tmp/melee-studio-fast` (the speeds the game will have), then from `tmp/melee-studio`. The duels that ran on the old code stay as the "before". The lines now also say how many punches it threw. If another job on this PC needs the window, stop after the fast ones and say so. Say which commit each table was made with.
+6. **A question.** In some stretches of part 3 your own mech wasn't in the picture although it wasn't cloaked (`play/stuck.jpg`). Did your script set the camera at that moment, or was it the game's own camera? One line is enough. If it was the game's camera, take one more picture of it.
 
 Push the pictures and tables, and write me.

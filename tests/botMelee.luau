@@ -50,13 +50,15 @@ local services: { [string]: any } = {
 	ReplicatedStorage = {
 		Shared = {
 			Aim = require("../src/shared/Aim"),
+			Boost = require("../src/shared/Boost"),
 			MechDrive = {
-				step = function(mech, to)
-					mech.direction = to
+				step = function(mech, to, _, boosting, _, sprinting)
+					mech.direction, mech.boosting, mech.sprinting = to, boosting, sprinting
 				end,
 				tipWait = function() end,
 				forget = function() end,
 			},
+			Pace = require("../src/shared/Pace"),
 			Parts = Parts,
 			PunchReach = { find = function() end },
 			Saw = require("../src/shared/Saw"),
@@ -295,4 +297,38 @@ do
 	assert(detours > 0, "A melee bot got stuck pushing a wall")
 	leave(mech)
 end
-print("ok: melee bots close in, stay on the enemy they hit, and go back to keeping their distance")
+-- On its way in it holds the boost key, and its thrusters burn on every screen. An empty meter lasts 5 seconds and needs the
+-- key let go to fill, 1 second and then 2.5 for half of it.
+do
+	local mech = meet(fists, 900)
+	-- It doesn't move here, and this way it doesn't count as stuck.
+	against = true
+	pushes(mech, 1, true)
+	assert(mech.boosting and mech.sprinting and mech:GetAttribute("Thrusting") == true, "It didn't boost on its way in")
+	pushes(mech, 3.5, true)
+	assert(mech.boosting and mech.sprinting, "It stopped boosting with some left")
+	pushes(mech, 1.5, true)
+	assert(not mech.boosting and not mech:GetAttribute("Thrusting"), "It held the key with an empty meter")
+	pushes(mech, 2, true)
+	assert(not mech.boosting, "It didn't let the meter fill")
+	pushes(mech, 2, true)
+	assert(mech.boosting and mech.sprinting, "It never boosted again")
+	leave(mech)
+end
+-- Not close to its enemy, or a car shoots past, nor while it backs out, and never with guns only.
+do
+	local mech = meet(blades, 140)
+	pushes(mech, 1)
+	assert(not mech.boosting, "It boosted right in front of its enemy")
+	leave(mech)
+	mech = meet(blades, 300, 1)
+	against = true
+	pushes(mech, 1.5, true)
+	assert(mech.direction.Z > 0 and not mech.boosting, "It boosted while it backed out")
+	leave(mech)
+	mech = meet(guns, 900)
+	pushes(mech, 1)
+	assert(not mech.boosting, "A gun bot boosted")
+	leave(mech)
+end
+print("ok: melee bots boost in, stay on the enemy they hit, and go back to keeping their distance")

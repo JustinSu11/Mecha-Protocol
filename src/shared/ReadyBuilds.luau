@@ -84,7 +84,7 @@ ReadyBuilds.list = {
 			{ id = "JunkBlade", parent = 28, cell = { x = -1, y = 6, z = -4 }, face = 5 },
 		}),
 	},
-	-- A walker with a broad chest and four punching arms, two on each side. It has no guns.
+	-- A walker with a broad, armored chest, four punching arms, two on each side, and thrusters to get close. It has no guns.
 	{
 		id = "ready-gorilla",
 		name = "Gorilla",
@@ -104,6 +104,34 @@ ReadyBuilds.list = {
 			{ id = "JunkFist", parent = 6, cell = { x = -4, y = 1, z = -2 }, face = 3 },
 			{ id = "JunkFist", parent = 5, cell = { x = 3, y = 1, z = 1 }, face = 4 },
 			{ id = "JunkFist", parent = 6, cell = { x = -4, y = 1, z = 1 }, face = 3 },
+			-- Armor over the chest and the belly, and hunched shoulders. An arm swings past it.
+			{ id = "CompactJunkCube", parent = 4, cell = { x = 0, y = 1, z = -2 }, face = 5 },
+			{ id = "CompactJunkCube", parent = 4, cell = { x = -1, y = 1, z = -2 }, face = 5 },
+			{ id = "CompactJunkCube", parent = 5, cell = { x = 1, y = 1, z = -2 }, face = 5 },
+			{ id = "CompactJunkCube", parent = 6, cell = { x = -2, y = 1, z = -2 }, face = 5 },
+			{ id = "CompactJunkCube", parent = 5, cell = { x = 2, y = 1, z = -2 }, face = 5 },
+			{ id = "CompactJunkCube", parent = 6, cell = { x = -3, y = 1, z = -2 }, face = 5 },
+			{ id = "CompactJunkCube", parent = 4, cell = { x = 0, y = 2, z = -2 }, face = 5 },
+			{ id = "CompactJunkCube", parent = 4, cell = { x = -1, y = 2, z = -2 }, face = 5 },
+			{ id = "CompactJunkCube", parent = 5, cell = { x = 1, y = 2, z = -2 }, face = 5 },
+			{ id = "CompactJunkCube", parent = 6, cell = { x = -2, y = 2, z = -2 }, face = 5 },
+			{ id = "CompactJunkCube", parent = 5, cell = { x = 2, y = 2, z = -2 }, face = 5 },
+			{ id = "CompactJunkCube", parent = 6, cell = { x = -3, y = 2, z = -2 }, face = 5 },
+			{ id = "CompactJunkCube", parent = 1, cell = { x = 0, y = -1, z = -2 }, face = 5 },
+			{ id = "CompactJunkCube", parent = 1, cell = { x = -1, y = -1, z = -2 }, face = 5 },
+			{ id = "CompactJunkCube", parent = 1, cell = { x = 0, y = 0, z = -2 }, face = 5 },
+			{ id = "CompactJunkCube", parent = 1, cell = { x = -1, y = 0, z = -2 }, face = 5 },
+			{ id = "CompactJunkCube", parent = 5, cell = { x = 1, y = 3, z = -1 }, face = 1 },
+			{ id = "CompactJunkCube", parent = 6, cell = { x = -2, y = 3, z = -1 }, face = 1 },
+			{ id = "CompactJunkCube", parent = 5, cell = { x = 2, y = 3, z = -1 }, face = 1 },
+			{ id = "CompactJunkCube", parent = 6, cell = { x = -3, y = 3, z = -1 }, face = 1 },
+			{ id = "CompactJunkCube", parent = 5, cell = { x = 1, y = 3, z = 0 }, face = 1 },
+			{ id = "CompactJunkCube", parent = 6, cell = { x = -2, y = 3, z = 0 }, face = 1 },
+			{ id = "CompactJunkCube", parent = 5, cell = { x = 2, y = 3, z = 0 }, face = 1 },
+			{ id = "CompactJunkCube", parent = 6, cell = { x = -3, y = 3, z = 0 }, face = 1 },
+			-- Thrusters on its back, so it catches other walkers.
+			{ id = "JunkThruster", parent = 5, cell = { x = 1, y = 2, z = 1 }, face = 6 },
+			{ id = "JunkThruster", parent = 6, cell = { x = -2, y = 2, z = 1 }, face = 6 },
 		}),
 	},
 } :: { Ready }
