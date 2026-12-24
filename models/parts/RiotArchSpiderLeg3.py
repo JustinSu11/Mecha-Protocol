@@ -77,6 +77,19 @@ def wall(q, b, t0, t1, win=None, stripe=None, bolts=3, rail=True, n=3):
             hexb(q, p.lerp(q_, u) + nn * 0.1, nn, 0.34)
 
 
+def hatch(q, b, t0, t1):
+    """A low raised plate with a black slot and four bolts, lying on a shield's face."""
+    ts = [t0 + (t1 - t0) * j / 4 for j in range(5)]
+    q.loft("Secondary", I4, [[b.at(t, h, y) for y, h in ((-1.15, -0.05), (1.15, -0.05), (0.98, 0.42), (-0.98, 0.42))] for t in ts])
+    d = (t1 - t0) * 0.24
+    q.loft("Primary", I4, [[b.at(t, h, y) for y, h in ((-0.32, 0.3), (0.32, 0.3), (0.26, 0.58), (-0.26, 0.58))]
+                           for t in (t0 + d, (t0 + t1) / 2, t1 - d)])
+    for t in (t0 + (t1 - t0) * 0.13, t1 - (t1 - t0) * 0.13):
+        n = b.get(t)[1]
+        for y in (-0.66, 0.66):
+            hexb(q, b.at(t, 0.5, y), n, 0.28)
+
+
 def post(q, foot_, head, half):
     """A steel post that carries a shield: a foot clamp on the bone, a web and a bolted cross tube under the plate."""
     foot_, head = Vector(foot_), Vector(head)
@@ -103,6 +116,7 @@ def thigh(q):
         cyl(q, "Detail", a.lerp(b_, 0.5) - YY * 0.85, a.lerp(b_, 0.5) + YY * 0.85, 0.5, 8)
     wall(q, REAR, 0.0, 1.0, win=(0.36, 0.76), stripe=0.17, bolts=2)
     wall(q, FORE, 0.0, 1.0, win=(0.2, 0.52), stripe=0.68, bolts=3, n=4)
+    hatch(q, FORE, 0.735, 0.965)  # on the bare face between the warning edge and the front edge
     knuckles(q, REAR.at(0.96, -1.6), 4.0, 0.55)
     knuckles(q, REAR.at(0.02, 0.0), 2.6, 0.45)
     # a tube spine under the shields, so their inner faces are not bare

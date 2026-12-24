@@ -8,6 +8,7 @@ y is forward, z is up, x is sideways. Joints: hip (-20,0,0), knee (-2.1,0,7.9), 
 The other two Siege four-legged legs use the small pieces of this one."""
 
 from kit.kit import inset
+from kit.remake import face
 from kit.tier_siege import *  # noqa: F403
 
 GRADE = "Siege"
@@ -297,11 +298,24 @@ def shin(q):
     # ---- the block over the knee, two steps
     shell_(q, "Primary", S, [(0.0, 3.0, -1.9, 2.1), (7.7, 4.0, -2.9, 2.9), (10.9, 4.1, -2.9, 3.0)], 0.9)
     shell_(q, "Secondary", S, [(0.9, 3.35, 0.4, 2.55), (7.7, 4.45, 0.4, 3.4), (10.0, 4.55, 0.4, 3.5)], 0.8, 0.3)
-    for t in (3.6, 8.8):
-        f = S.top(t, 2.5 if t < 5 else 3.45)
-        w = 3.6 if t < 5 else 4.6
-        pane(q, "Primary", f, rect(2.6, w, 0.5), 0.35, 0.12)
-        bolts2(q, [f @ V(0, y, 0.35) for y in (-w * 0.25, w * 0.25)], out_(f), 0.48)
+    # two stepped plates across the whole roof, along its slope, riveted near both edges
+    for t, h, w in ((3.6, 2.9, 6.6), (8.8, 3.45, 8.2)):
+        f = frame(S(t, h), S(t + 1, h + (0.125 if t < 5 else 0.04)) - S(t, h), YY)
+        pane(q, "Primary", f, rect(2.6, w, 0.6), 0.4, 0.12)
+        pane(q, "Secondary", f, rect(1.3, w * 0.42, 0.3), 0.26, 0.08, 0.4)
+        bolts2(q, [f @ V(x, y, 0.4) for x in (-0.55, 0.55) for y in (-w / 2 + 0.75, w / 2 - 0.75)], out_(f), 0.4)
+    # a rib across the bend of the roof, between the middle plate and the lower one
+    t = S.s[1]
+    f = frame(S(t, 3.3), S.u(t), YY)
+    pane(q, "Primary", f, rect(0.95, 7.6, 0.25), 0.45, 0.12)
+    bolts2(q, [f @ V(0, y, 0.45) for y in (-2.9, -1.0, 1.0, 2.9)], out_(f), 0.36)
+    # the end that faces the mech: a stepped plate with vent slots and four rivets
+    f = face(S(0.0, 0.1), YY, S.n(0.0), -S.u(0.0))
+    pane(q, "Secondary", f, step_(4.8, 3.2, 0.7), 0.4, 0.12)
+    pane(q, "Primary", f, rect(3.0, 2.1, 0.35), 0.3, 0.1, 0.4)
+    for y in (-0.5, 0.5):
+        pane(q, "Hardware", f, rect(2.2, 0.45, 0.12, 0, y), 0.28, 0.08, 0.68)
+    bolts2(q, [f @ V(x, y, 0.4) for x in (-1.85, 1.85) for y in (-1.05, 1.05)], out_(f), 0.4)
     f = S.top(6.0, 3.12)
     pane(q, "Primary", f, rect(2.2, 6.4, 0.6), 0.45, 0.14)
     for y in (-1.8, 1.8):
@@ -321,6 +335,16 @@ def shin(q):
     for s in (-1, 1):
         keyblock_(q, S.side(12.1, 0.2, 4.5, s), 0.6, 1.3, 0.4, "Primary", "Detail")
         bolts2(q, [S(12.1, 3.6, s * 2.2)], S.n(12.1), 0.45, "Detail")
+    # its face toward the tower: a ribbed dark plate between the two rams and one on each side of the bone below them
+    u = S.u(12.9)
+    for y, h, w, v in ((0.0, 1.5, 1.4, 3.3), (-2.75, -2.15, 3.0, 1.9), (2.75, -2.15, 3.0, 1.9), (-2.6, 2.75, 2.8, 1.3), (2.6, 2.75, 2.8, 1.3)):
+        f = face(S(12.86, h, y), YY, S.n(12.9), u)
+        pane(q, "Primary", f, rect(w, v, 0.35), 0.35, 0.1)
+        for e in (-1, 0, 1):
+            if w < v:
+                pane(q, "Hardware", f, box(-w / 2 + 0.25, e * 0.8 - 0.2, w / 2 - 0.25, e * 0.8 + 0.2), 0.28, 0.08, 0.35)
+            else:
+                pane(q, "Hardware", f, box(e * 0.7 - 0.2, -v / 2 + 0.3, e * 0.7 + 0.2, v / 2 - 0.3), 0.28, 0.08, 0.35)
     # ---- the two rams, bare rods in fat sleeves, held by a clamp bar
     for y in (-2.45, 2.45):
         a, b = S(12.6, 0.4, y), S(21.4, 0.6, y)

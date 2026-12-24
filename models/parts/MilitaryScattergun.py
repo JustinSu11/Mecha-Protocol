@@ -34,7 +34,9 @@ def build():
     # ---- the slim barrel and a choke that narrows to the mouth
     hoop_at("Hardware", -1.6, 11.4, 0.55, 0.75, Z, 0.05, 14)
     hoop_at("Secondary", 8.7, 9.5, 0.7, 1.2, Z, 0.12, 14)
-    g.lathe("Primary", [(9.45, 1.27), (11.4, 1.05)], 14)
+    # hollow, so that only the black lining and its floor show in the mouth
+    tube(p, "Primary", [(9.45, 1.27), (11.4, 1.05), (11.4, 0.72), (9.45, 0.72)], 14, Matrix.Translation((0, 0, Z)))
+    g.lathe("Hardware", [(8.9, 0.65), (9.3, 0.65)], 14)
     hoop_at("Accent", 10.2, 10.5, 1.0, 1.25, Z, 0.05, 14)
     tube(p, "Hardware", [(11.35, 1.08), (11.75, 1.06), (11.9, 0.95), (11.9, 0.65), (11.35, 0.65)], 14, Matrix.Translation((0, 0, Z)))
     for i in range(6):

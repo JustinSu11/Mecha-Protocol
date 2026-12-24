@@ -32,8 +32,21 @@ def thigh(q):
                 rivet(q, V(x, y, z), n, 0.44)
     for x in (-2.3, 2.3):
         keyblock(q, on(front_, 15.65, -0.35, x), 2.1, 3.0, 0.8)
-    scar(q, on(front_, 12.2, 0.0, -0.8), 2.6, 0.7)
-    scar(q, on(front_, 19.3, 0.0, 1.0), 1.8, -0.5)
+    # the second layer: three buttress ribs on the upper slab
+    for x in (-2.3, 0, 2.3):
+        line, w = cut(front_, [0.55, 0.55, 0.55], 21.7, 17.4)
+        armor(q, "Primary", line, w, 0.5, c=0.22, lift=0.45, cx=x)
+    # and a stepped plate with a keyed block on the lower one
+    line, w = cut(front_, [3.2, 3.2, 3.2], 13.9, 10.0)
+    armor(q, "Primary", line, w, 0.6, c=0.35, lift=0.42)
+    line, w = cut(front_, [1.2, 1.2, 1.2], 13.3, 10.6)
+    armor(q, "Secondary", line, w, 0.4, c=0.25, lift=0.72)
+    for x in (-2.25, 2.25):
+        for z in (13.0, 10.9):
+            y, n = at(front_, z)
+            rivet(q, V(x, y, z) + n * 0.42, n, 0.46)
+    y, n = at(front_, 11.95)
+    rivet(q, V(0, y, 11.95) + n * 0.72, n, 0.55)
     for s in (-1, 1):
         collar(q, s * 4.7, HIP, 3.0, 0.65)
         # flank: two slabs, the upper one notched around the hip, and a buttress between them
@@ -98,9 +111,12 @@ def shin(q):
     bar(q, "Hardware", (0, 2.6, 0.0), (0, -2.5, -17.6), 2.0, 1.4, 1.7, 1.2)
     side(q, "Hardware", [(2.0, -2.4), (4.6, -5.6), (3.8, -10.4), (0.8, -15.8), (-1.8, -13), (0.2, -4)], -2.0, 2.0, 0.3)
     # the shin wedge: three stepped pieces with a keel down the middle
+    # a thick dark backing behind the plates, so that the gaps show machinery and never sky
+    line, w = cut(WEDGE, WEDGEW, -3.1, -16.2)
+    armor(q, "Hardware", line, [v - 0.7 for v in w], 2.6, lift=-0.75, c=0.3)
     for top, low in ((-2.6, -7.2), (-8.1, -12.2), (-13.1, -16.6)):
         line, w = cut(WEDGE, WEDGEW, top, low)
-        armor(q, "Secondary", line, w, 1.2, c=0.8)
+        armor(q, "Secondary", line, w, 1.5, c=0.8)
         line, w = cut(WEDGE, WEDGEW, top - 0.5, low + 0.5)
         armor(q, "Primary", line, [0.85] * len(w), 0.55, lift=0.3, c=0.25)
         zz = (top + low) / 2
@@ -110,7 +126,8 @@ def shin(q):
         for s in (-1, 1):
             rivet(q, V(s * (x - 1.3), y, zz), n, 0.4)
     for z in (-7.65, -12.65):
-        keyblock(q, on(WEDGE, z, -0.2), 2.4, 1.9, 0.75, "Detail")
+        for x in (-1.75, 1.75):
+            keyblock(q, on(WEDGE, z, -0.15, x), 1.4, 1.9, 0.6)
     for s in (-1, 1):
         side(q, "Primary", [(-0.8, -3.6), (3.6, -5.8), (3.0, -9.2), (0.4, -14.0), (-1.8, -12.2), (-1.2, -6.0)], s * 1.9, s * 3.3, 0.35)
         side(q, "Accent", [(-1.2, -7.0), (2.8, -6.5), (2.5, -7.3), (-1.3, -7.8)], s * 3.2, s * 3.55, 0.1)
@@ -166,9 +183,9 @@ def foot(q):
         for y, z in ((-1.8, -22.6), (0.8, -22.2)):
             rivet(q, (s * 5.1, y, z), (s, 0, 0), 0.42)
     # the heel: a spade with its own sole
-    heel = [(-2.8, -19.8), (-5.2, -21.6), (-7.4, -23.8)]
-    armor(q, "Secondary", heel, [2.6, 2.6, 1.8], 1.6, -1, c=0.6)
-    side(q, "Hardware", [(-7.9, -24.4), (-6.8, -25), (-2.0, -25), (-2.0, -22.6), (-5.4, -23.0)], -2.2, 2.2, 0.3)
+    heel = [(-2.8, -19.8), (-5.2, -21.6), (-7.2, -23.4)]
+    armor(q, "Secondary", heel, [2.6, 2.6, 1.8], 1.2, -1, c=0.6)
+    side(q, "Hardware", [(-7.9, -24.4), (-6.8, -25), (-2.0, -25), (-2.0, -22.6), (-5.4, -23.0)], -2.8, 2.8, 0.3)
     for z in (-21.3, -22.8):
         y, n = at(heel, z, -1)
         for x in (-1.4, 1.4):

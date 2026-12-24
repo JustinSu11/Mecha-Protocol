@@ -20,18 +20,30 @@ def around(A, u, a, r, y=0.0):
     return A(u, 0, y) + out * r, out
 
 
+def head(k, s):
+    """The closed head of a shock housing: a thick eight-sided slab cap in two steps, with red rivets and no hole."""
+    A, y = TUBE, s * Y_
+
+    def octagon(u, wy, wn, c):
+        pts = ((-wy + c, -wn), (wy - c, -wn), (wy, -wn + c), (wy, wn - c), (wy - c, wn), (-wy + c, wn), (-wy, wn - c), (-wy, -wn + c))
+        return [A(u, n, y + v) for v, n in pts]
+
+    k.loft("Secondary", FLAT, [octagon(u, wy, wn, c) for u, wy, wn, c in ((3.9, 1.7, 2.1, 0.8), (4.2, 2.0, 2.4, 0.9), (5.2, 2.0, 2.4, 0.9))])
+    k.loft("Primary", FLAT, [octagon(u, wy, wn, c) for u, wy, wn, c in ((4.9, 2.15, 2.65, 1.0), (5.35, 2.5, 3.05, 1.1), (7.3, 2.5, 3.05, 1.1), (7.75, 2.15, 2.65, 1.0))])
+    for v, n in ((-0.8, 1.55), (0.8, 1.55), (-1.25, 0.0), (1.25, 0.0), (-0.8, -1.55), (0.8, -1.55)):
+        rivet(k, A(3.95, n, y + v), -A.d, 0.42)
+    rivet(k, A(3.95, 0, y), -A.d, 0.6, "Detail")
+    for u in (5.9, 6.9):
+        rivet(k, A(u, 3.0, y), A.n, 0.42)
+        rivet(k, A(u, 0.9, y + s * 2.45), SIDE * s, 0.42)
+
+
 def tube(k, s):
     A, y = TUBE, s * Y_
-    # the tube itself, and the open mouth with its dark bore
-    lathe(k, "Secondary", A(1.4, 0, y), A(A.long - 1.0, 0, y), [(0, 1.9), (1, 1.9)], 12)
-    lathe(k, "Primary", A(-0.2, 0, y), A(2.0, 0, y), [(0, 2.25), (0.14, 2.5), (1, 2.5), (1, 1.45), (0, 1.45), (0, 2.25)], 12)
-    lathe(k, "Accent", A(-0.45, 0, y), A(-0.1, 0, y), [(0, 1.95), (1, 1.95), (1, 1.45), (0, 1.45), (0, 1.95)], 12)
-    lathe(k, "Hardware", A(0.5, 0, y), A(1.5, 0, y), [(0, 1.5), (1, 1.5)], 12)
-    for i in range(6):
-        p, out = around(A, -0.2, TAU * i / 6 + 0.3, 2.2, y)
-        rivet(k, p, -A.d, 0.34, "Detail")
+    lathe(k, "Secondary", A(5.8, 0, y), A(A.long - 1.0, 0, y), [(0, 1.9), (1, 1.9)], 12)
+    head(k, s)
     # hoops, never more than three studs apart
-    for u, ch, r in ((4.6, "Accent", 2.25), (8.8, "Primary", 2.45), (13.0, "Accent", 2.25), (17.2, "Primary", 2.45), (21.4, "Accent", 2.25), (25.6, "Primary", 2.45)):
+    for u, ch, r in ((8.8, "Primary", 2.45), (13.0, "Accent", 2.25), (17.2, "Primary", 2.45), (21.4, "Accent", 2.25), (25.6, "Primary", 2.45)):
         band(k, ch, A(u, 0, y), A.d, r, 1.0 if r > 2.3 else 0.8, 12)
         for a in (0.0, 1.57, 0.75):
             p, out = around(A, u, s * a, r - 0.08, y)
@@ -88,14 +100,15 @@ def shin(k):
                 rivet(k, A(u, 0.1, s * (Y_ + 2.97)), SIDE * s, 0.42)
         keyblock(k, "Accent", A(17.2, 0.1, s * (Y_ + 2.1)), A.d, SIDE * s, 2.6, 1.7, 0.7)
     # saddles that lock the two tubes together, stepped, on the outer face
-    for u in (6.7, 15.1, 23.5):
+    block(k, "Hardware", A(6.2, 0.0), SIDE, A.d, A.n, Y_, 1.2, 1.35, 0.3)
+    for u in (15.1, 23.5):
         block(k, "Primary", A(u, 1.8), SIDE, A.d, A.n, 3.9, 1.5, 0.55, 0.35)
         block(k, "Secondary", A(u, 2.45), SIDE, A.d, A.n, 2.7, 1.0, 0.4, 0.25)
         for y in (-1.8, 0.0, 1.8):
             rivet(k, A(u, 2.8, y), A.n, 0.42, "Detail" if y == 0 else "Accent")
         block(k, "Hardware", A(u, 0.0), SIDE, A.d, A.n, Y_, 0.9, 1.35, 0.3)
     # keyed bars in the gap between the tubes, on both faces
-    for u in (2.6, 10.9, 19.3):
+    for u in (10.9, 19.3):
         block(k, "Accent", A(u, 1.15), SIDE, A.d, A.n, 1.5, 0.65, 0.5, 0.2)
         pin(k, "Detail", A(u, -0.6, -1.4), A(u, -0.6, 1.4), 0.55, 8, 0.1)
     # the arms from the knee to the tubes, with a buttress rib under them

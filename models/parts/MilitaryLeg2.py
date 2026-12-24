@@ -63,6 +63,20 @@ def flank(q, s, y, z, top, low, w0, w1):
     return FR(V(s * x, y, z), V(s, 0, lean).normalized(), (0, 0, 1))
 
 
+def slope(top, low, f0, f1, z):
+    """The front of a thigh shell at height z (see `band`): its y there, and the frame normal that lies on it."""
+    za, zb = top - (top - low) * 0.35, low + 0.5
+    k = (f1 - f0) / (za - zb)
+    return f0 + (za - z) * k, (0, 1, k)
+
+
+def front(z, sink=0.0):
+    """A frame flat on the thigh shell that holds height z, `sink` into it."""
+    shells = ((22.4, 16.8, 4.6, 5.9), (16.4, 10.9, 5.5, 6.6), (10.5, 4.6, 6.3, 7.4))
+    y, n = slope(*next(a for a in shells if a[1] <= z <= a[0]), z)
+    return FR((0, y - sink, z), n, (0, 0, 1))
+
+
 def thigh(q):
     mount(q)
     drum(q, HIP, 4.9, 2.9)
@@ -76,13 +90,15 @@ def thigh(q):
     lip(q, 17.45, 3.4, 5.85)
     lip(q, 5.3, 2.8, 7.3)
     # top band: a ribbed cover; middle: a stencil plate; low: a hatch
-    cover(q, FR((0, 4.75, 20.3), (0, 1, 0.3), (0, 0, 1)), 5.6, 3.0, "Secondary", 3, 0.45, False)
-    slabc(q, "Primary", FR((0, 6.0, 13.6), (0, 1, 0.16), (0, 0, 1)), 5.4, 3.3, 0.35)
-    stencil(q, FR((0, 6.0, 13.6), (0, 1, 0.16), (0, 0, 1)), "12", 2.2, 0.4)
-    cover(q, FR((0, 6.95, 8.0), (0, 1, 0.14), (0, 0, 1)), 4.6, 3.0, "Secondary", 3, 0.4)
-    front_bolts(q, 3.35, [(5.0, 20.6), (5.75, 18.4)])
-    front_bolts(q, 3.15, [(5.75, 14.8), (6.45, 12.2)])
-    front_bolts(q, 2.65, [(6.55, 9.0), (7.2, 6.6)])
+    cover(q, front(20.0, 0.12), 5.6, 3.0, "Secondary", 3, 0.45, False)
+    slabc(q, "Primary", front(13.5, 0.15), 5.4, 3.3, 0.35)
+    stencil(q, front(13.5, 0.15), "12", 2.2, 0.4)
+    cover(q, front(7.9, 0.12), 4.6, 3.0, "Secondary", 3, 0.4)
+    for x, zs in ((3.35, (20.7, 18.4)), (3.15, (14.8, 12.2)), (2.65, (9.0, 6.6))):
+        for z in zs:
+            f = front(z, 0.02)
+            for sx in (-x, x):
+                bolt(q, f @ V(sx, 0, 0), f.to_3x3() @ V(0, 0, 1), 0.32)
     # the flanks: a vent on the top wrap, a hatch on the middle one, a stencil on the low one, bolts along each lower lip
     for s in (-1, 1):
         f = flank(q, s, 2.35, 20.2, 22.4, 16.8, 4.4, 5.3)
@@ -106,7 +122,7 @@ def thigh(q):
         buckle(q, s * 4.2, 2.1, 6.9, s)
     ring_eye(q, (0, 2.6, 22.3), (0, 0.2, 1), 0.7, (1, 0, 0))
     # behind: a back cover on the top wrap, two rams, fins and hoses
-    cover(q, FR((0, -2.55, 19.4), (0, -1, -0.08), (0, 0, 1)), 4.4, 2.8, "Secondary", 2, 0.35)
+    cover(q, FR((0, -2.42, 19.4), (0, -1, -0.127), (0, 0, 1)), 4.4, 2.8, "Secondary", 2, 0.35)
     cyl(q, "Secondary", (-3.3, -3.9, 16.2), (3.3, -3.9, 16.2), 0.5, 8)
     bar(q, "Hardware", (0, -3.8, 16.2), (0, -1.0, 16.6), 1.0, 0.7)
     for s in (-1, 1):
@@ -141,11 +157,11 @@ def shin(q):
         mid = (top + low) / 2
         for s in (-1, 1):
             bolt(q, (s * 2.9 * k, y + 3.4 * k, mid), (0, 1, 0), 0.32)
-        if i % 2:
+        if i == 3:  # the second wrap carries the number instead
             lip(q, low + 0.65, 2.2 * k, y + 3.55 * k)
-        else:
+        elif i != 1:
             f = FR((0, y + 3.45 * k, mid), (0, 1, 0.1), (0, 0, 1))
-            slabc(q, "Secondary", f, 3.6, 1.4, 0.3, 0.3)
+            slabc(q, "Secondary", f, 3.6, 1.4, 0.8, 0.3, lift=-0.5)
             for x in (-0.8, 0, 0.8):
                 slabc(q, "Detail", f @ Matrix.Translation((x, 0, 0.26)), 0.45, 0.8, 0.14, 0, 0.04)
         for s in (-1, 1):
@@ -168,8 +184,8 @@ def shin(q):
     bar(q, "Hardware", (0, 0.8, 0.4), (0, -3.2, -0.6), 0.9, 0.7)
     ram(q, (0, -3.2, -0.6), (0, -7.0, -19.0), 0.6, (0.14, 0.3, 0.45, 0.84))
     # a stencil on the second wrap, a lifting eye, hoses down the gap
-    f = FR((0, 5.25, -6.35), (0, 1, 0.1), (0, 0, 1))
-    slabc(q, "Hardware", f, 4.0, 2.2, 0.3, 0.3)
+    f = FR((0, 5.15, -6.45), (0, 1, 0), (0, 0, 1))
+    slabc(q, "Hardware", f, 4.0, 2.2, 1.1, 0.3, lift=-0.8)  # deep, so that it sits in the round of the shell
     stencil(q, f, "05", 1.7, 0.4)
     for s in (-1, 1):
         hose(q, [(s * 2.6, 1.6, -1.4), (s * 3.7, -0.4, -6.0), (s * 3.5, -1.6, -11.5), (s * 2.6, -2.4, -16.8)], 0.36, (0.3, 0.62))

@@ -377,6 +377,11 @@ def hood(q):
         cover(q, FR(H(t, -1.55), -H.n, H.u), w, h, "Secondary", 2)
     for s in (-1, 1):
         bolts(q, H, [(t, s * (2.6 + 0.13 * t)) for t in (6.4, 11.0)], -1.6, 0.34)
+    # both ends of the hood: a framed vent toward the mech, a small one in the overhang
+    for t, out, w, h in ((0.0, -1, 4.6, 2.4), (n + 0.75, 1, 3.6, 2.2)):
+        f = FR(H(t + 0.1 * out, 0), H.u * out, H.n)
+        q.slab("Hardware", f @ Matrix.Translation((0, 0, -0.55)), box(-w / 2 - 0.3, -h / 2 - 0.2, w / 2 + 0.3, h / 2 + 0.2, 0.45), 0.6, 0.12)
+        cover(q, f, w, h, "Secondary", 2)
     # the black yoke that carries the hood on the knee and on the blade
     side(q, "Hardware", H, [(3.9, -1.4), (7.9, -1.4), (7.0, -3.0), (4.8, -3.0)], -2.2, 2.2, 0.3)
     for s in (-1, 1):
@@ -438,6 +443,14 @@ def shin(q):
             flat(q, "Secondary", B, [(a, s * 0.4), (t1 - 1.2, s * 0.4), (t1 - 1.2, s * (w0 - 0.2)), (a, s * (w0 - 0.6))], hb + 0.45, hb - 0.55)
             for t in (t0 + 2.2, t1 - 2.2):
                 bolt(q, B(t, hb - 0.6, s * (w0 - 1.3)), -B.n, 0.34)
+    # the end under each lip: a ribbed hatch above the machinery, slats around the cuff
+    cover(q, FR(B(SKIRTS[0][1] - 0.04, 3.6), B.u, B.n), 6.4, 2.3, "Secondary", 2)
+    t = SKIRTS[1][1] - 0.04
+    for y, h, w, v in ((0, 3.65, 5.4, 0.75), (-3.85, 1.6, 1.1, 2.4), (3.85, 1.6, 1.1, 2.4)):
+        f = FR(B(t, h, y), B.u, B.n)
+        q.slab("Hardware", f, box(-w / 2, -v / 2, w / 2, v / 2, 0.25), 0.4, 0.1)
+        for e in (-1, 1):
+            bolt(q, f @ V(e * (w / 2 - 0.4) if w > v else 0, 0 if w > v else e * (v / 2 - 0.45), 0.38), B.u, 0.26)
     for s in (-1, 1):
         eye(q, B(13.2, 3.5, s * 3.2), B.n, 0.85, B.u)
     keel(q, B, 12.0, 30.2, -4.0, -1.0, 1.4, 3)

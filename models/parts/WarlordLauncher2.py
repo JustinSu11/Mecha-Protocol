@@ -95,7 +95,7 @@ class Gun:
         """A fat grenade from a to b: brass case, rim, burning band and a bone nose."""
         a, b = V(a), V(b)
         k = self.k
-        spun(k, "Accent", a, a.lerp(b, 0.56), [(0, r * 0.9), (0.08, r * 1.06), (0.2, r * 1.06), (0.21, r * 0.88), (0.3, r), (1, r)], sides)
+        spun(k, "Accent", a, a.lerp(b, 0.56), [(0, r), (0.2, r * 1.06), (0.21, r * 0.88), (0.3, r), (1, r)], sides)
         spun(k, "Glow", a.lerp(b, 0.55), a.lerp(b, 0.66), [(0, r * 0.92), (1, r * 0.92)], sides)
         spun(k, "Secondary", a.lerp(b, 0.65), b, [(0, r), (0.4, r * 0.93), (0.75, r * 0.65), (1, r * 0.22)], sides)
         d = (b - a).normalized()
@@ -138,6 +138,57 @@ class Gun:
                 self.bolt((s * 6.83, math.cos(t) * 2.3, math.sin(t) * 2.3), (s, 0, 0), 0.24)
 
 
+def war_horn(g, c):
+    """A round, curved bone horn with gold bands. It grows out of a black and gold socket on the mouth ring."""
+    k = g.k
+    pts = [g.at(c, 4.1, 11.95), g.at(c, 5.3, 11.25), g.at(c, 6.05, 9.9), g.at(c, 6.18, 8.35), g.at(c, 5.75, 6.8)]
+    radii = [0.62, 0.58, 0.44, 0.26, 0.05]
+
+    def thick(t):
+        i = min(int(t * 4), 3)
+        return radii[i] + (radii[i + 1] - radii[i]) * (t * 4 - i)
+
+    path = pipe(k, "Secondary", pts, thick, 12, 1)
+    d = (V(pts[1]) - V(pts[0])).normalized()
+    root = V(pts[0])
+    spun(k, "Hardware", root - d * 0.45, root + d * 0.62, [(0, 1.0), (1, 0.85)], 12)
+    spun(k, "Accent", root + d * 0.5, root + d * 0.88, [(0, 0.95), (1, 0.72)], 12)
+    for t, wide in ((0.5, 0.55),):
+        i = round(t * (len(path) - 1))
+        way = (path[i + 1] - path[i - 1]).normalized()
+        r = thick(i / (len(path) - 1))
+        spun(k, "Accent", path[i] - way * wide / 2, path[i] + way * wide / 2, [(0, r * 0.95), (0.5, r + 0.16), (1, r * 0.95)], 12)
+
+
+def crisp_box(q, ch, w, low, high, y0, y1, cut, d=0.2, deep=0.27):
+    """A box across the gun with cut long edges and cut ends. The ends are steeper than 45 degrees, so every edge shades hard."""
+    rings = []
+    for y, less in ((y0, d), (y0 + deep, 0), (y1 - deep, 0), (y1, d)):
+        x, lo, hi, c = w - less, low + less, high - less, cut - less * 0.586
+        rings.append([(c - x, y, lo), (x - c, y, lo), (x, y, lo + c), (x, y, hi - c), (x - c, y, hi), (c - x, y, hi), (-x, y, hi - c), (-x, y, lo + c)])
+    q.loft(ch, FLAT, rings)
+
+
+def breech_box(g):
+    """The feed housing under the belt, with a louvered war plate in a gold frame on its front and its rear end."""
+    k = g.k
+    crisp_box(k, "Primary", 3.55, -6.72, -3.2, -12.0, -5.6, 0.75)
+    for y, s, top in ((-5.6, 1, -4.85), (-12.0, -1, -4.8)):
+        mid, half = (top - 6.3) / 2, (top + 6.3) / 2
+        f = face((0, y, mid), X, Z, (0, s, 0))
+        shape = box(-2.5, -half, 2.5, half, 0.4)
+        k.slab("Primary", f, shape, 0.3, 0.08)
+        k.band("Accent", f, shape, 0.16, 0.44, 0.22, 0.24)
+        k.slab("Hardware", f @ Matrix.Translation((0, 0, 0.25)), box(-1.55, -half + 0.36, 1.55, half - 0.36, 0.15), 0.14, 0.04)
+        for u in (-0.75, 0.75):
+            k.slab("Detail", f @ Matrix.Translation((u, 0, 0.34)), box(-0.22, -half + 0.48, 0.22, half - 0.48, 0.08), 0.16, 0.04)
+        for u in (-1.9, 1.9):
+            for v in (-half + 0.45, half - 0.45):
+                spun(k, "Accent", f @ V((u, v, 0.25)), f @ V((u, v, 0.52)), [(0, 0.25), (1, 0.2)], 6)
+        for u in (-2.95, 2.95):
+            spun(k, "Detail", f @ V((u, -mid - 5.9, -0.1)), f @ V((u, -mid - 5.9, 0.25)), [(0, 0.3), (1, 0.24)], 6)
+
+
 def bombard(g):
     k, m, o = g.k, g.m, g.o
 
@@ -154,14 +205,10 @@ def bombard(g):
         # a tusk over each flat of the mouth, curving in
         g.horn(k, "Secondary", [g.at(a, 3.9, 13.2), g.at(a, 3.75, 13.6), g.at(a, 3.15, 13.82), g.at(a, 2.55, 13.75)], [0.55, 0.45, 0.28, 0.07])
         spun(o, "Accent", g.at(a, 3.9, 13.35), g.at(a, 3.83, 13.75), [(0, 0.7), (0.6, 0.68), (1, 0.5)], 16)
-        # the crown: a brass point from each corner, swept back over the tube
-        c = a + 22.5
-        g.horn(k, "Accent", [g.at(c, 4.35, 11.8), g.at(c, 5.5, 10.6), g.at(c, 5.95, 9.0), g.at(c, 6.35, 7.2)], [0.75, 0.62, 0.38, 0.07], 4)
-        spun(k, "Secondary", g.at(c, 5.42, 10.7), g.at(c, 5.62, 10.2), [(0, 0.82), (1, 0.78)], 6)
-        spun(k, "Hardware", g.at(c, 4.0, 11.6), g.at(c, 4.75, 11.6), [(0, 0.8), (0.6, 0.75), (1, 0.5)], 6)
-        spun(o, "Glow", g.at(c, 4.68, 11.6), g.at(c, 4.95, 11.6), [(0, 0.32), (1, 0.15)], 12)
+        # the crown: a curved bone horn from each corner, swept back over the tube, its root deep in a socket
+        war_horn(g, a + 22.5)
         g.plate(a, 4.2, 11.05, 12.95, 2.35, "Primary", 0.3, None, q=m, hatch=False, bolts=False)
-        o.band("Accent", g.face(a, 4.2, 12.0), box(-1.17, -0.95, 1.17, 0.95, 0.45), 0.04, 0.34, 0.22, 0.26)
+        o.band("Accent", g.face(a, 4.2, 12.0), box(-0.92, -0.95, 0.92, 0.95, 0.4), 0.04, 0.34, 0.22, 0.26)
         g.bolt(g.at(a, 4.55, 12.45), g.out(a), 0.3)
         g.bolt(g.at(a, 4.55, 11.55), g.out(a), 0.3)
 
@@ -213,24 +260,24 @@ def bombard(g):
     # ---- the breech: a black drum with sprockets, and the belt of grenades slung over it
     g.lathe(k, "Hardware", [(-12.4, 2.9), (-5.2, 2.9)], 12)
     for y in (-10.6, -7.3):
-        g.ring(k, "Detail", y - 0.35, y + 0.35, 3.75, 2.8, sides=10, c=0.12, turn=0)
+        g.ring(o, "Detail", y - 0.35, y + 0.35, 3.75, 2.8, sides=10, c=0.12, turn=0)
         for i in range(9):
             a = -34 + 31 * i + 15.5
             if a < 225:
-                k.slab("Detail", g.face(a, 3.55, y), box(-0.35, -0.35, 0.35, 0.35, 0.1), 0.75, 0.12)
+                o.slab("Detail", g.face(a, 3.55, y), box(-0.35, -0.35, 0.35, 0.35, 0.1), 0.75, 0.12)
     angles = [-34 + 31 * i for i in range(9)]
     for a in angles:
         g.round_(g.at(a, 5.2, -12.0), g.at(a, 5.2, -5.55), 1.15)
         # the link that holds each grenade, and its clasp
         for y in (-10.6, -7.3):
-            spun(k, "Hardware", g.at(a, 5.2, y - 0.38), g.at(a, 5.2, y + 0.38), [(0, 1.3), (1, 1.3)], 8)
+            spun(k, "Hardware", g.at(a, 5.2, y - 0.38), g.at(a, 5.2, y + 0.38), [(0, 1.3), (1, 1.3)], 7)
             g.bolt(g.at(a, 6.45, y), g.out(a), 0.2, "Accent")
     for a, b in zip(angles, angles[1:]):
         for y in (-10.6, -7.3):
             o.slab("Hardware", g.face((a + b) / 2, 4.55, y), box(-0.75, -0.3, 0.75, 0.3, 0.1), 0.6, 0.1)
             o.turned("Detail", g.at((a + b) / 2, 5.15, y - 0.5), g.at((a + b) / 2, 5.15, y + 0.5), [(0, 0.2), (0.2, 0.3), (0.8, 0.3), (1, 0.2)], 14)
     # the feed housing below: the belt runs into its sides
-    case(k, "Primary", [(-12.0, 3.1, -6.45, -3.3), (-11.2, 3.6, -6.75, -3.2), (-6.4, 3.6, -6.75, -3.2), (-5.6, 3.1, -6.45, -3.3)], corner=0.45)
+    breech_box(g)
     for s in (-1, 1):
         for y in (-10.6, -7.3):
             case(o, "Accent", [(y - 0.45, 3.85, -5.55, -4.0), (y + 0.45, 3.85, -5.55, -4.0)], corner=0.25)

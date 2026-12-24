@@ -4,7 +4,7 @@ References from the sheet: the long rifle of Armored Core VI (https://store.stea
 Thunder (https://store.steampowered.com/app/236390/) and the recoil springs of HMCS Haida (photo by Robert Linsdell, CC BY)."""
 
 from kit.remake import *  # noqa: F403
-from parts.WarlordRailgun import bar, bearing, block, bolt, drum, hose, made, plate, ribs, rod, vent
+from parts.WarlordRailgun import bar, bearing, block, bolt, drum, hose, made, plate, ribs, rod, studs
 
 GRADE = "Warlord"
 MUZZLE = (0, 23.4, 0)
@@ -27,13 +27,30 @@ V = Vector
 HOOD = [(-1.0, -1.0), (-0.98, 0.05), (-0.74, 0.68), (-0.3, 0.98), (0.3, 0.98), (0.74, 0.68), (0.98, 0.05), (1.0, -1.0)]
 
 
-def arch(k, ch, stations, thick=0.45):
+GAP = 0.8  # the lower face of the upper rail: nothing hangs under it in front of the bearing
+NOSE = 2.4  # where the bearing block ends
+
+
+def arch(k, ch, stations, thick=0.45, floor=GAP + 0.32):
     """A domed shell that is open below. Stations are (y, half width, middle height, height over the middle)."""
     rings = []
+    y0, y1 = stations[0][0], stations[-1][0]
+    if y0 < NOSE - 0.6 and y1 > NOSE:
+        # Two more stations, so that the rim climbs in one short step right at the bearing.
+        more = []
+        for y in (NOSE - 0.6, NOSE):
+            for a, b in zip(stations, stations[1:]):
+                if a[0] < y < b[0]:
+                    t = (y - a[0]) / (b[0] - a[0])
+                    more.append((y, *(u + (v - u) * t for u, v in zip(a[1:], b[1:]))))
+        stations = sorted([*stations, *more])
     for y, w, z, h in stations:
         outside = [(x * w, y, z + v * h) for x, v in HOOD]
         inside = [(x * (w - thick), y, z + v * h - (thick if v > -0.9 else 0)) for x, v in HOOD]
-        rings.append(outside + inside[::-1])
+        ring = outside + inside[::-1]
+        if y >= NOSE:
+            ring = [(x, v, max(u, floor)) for x, v, u in ring]
+        rings.append(ring)
     k.loft(ch, FLAT, rings)
 
 
@@ -66,8 +83,8 @@ def hoods(k, o):
                 bolt(o, (x * ww * 0.45, y0 + long * t, mid + hh * 0.88), (x * 0.3, 0, 1), 0.2, "Gold")
                 bolt(o, (x * ww * 0.98, y0 + long * t, mid + hh * 0.05), (x, 0, 0), 0.18, "Detail")
         # The brass lip at the front, and a band behind it in the other color.
-        arch(k, "Gold", [(y, w * 0.99 + 0.14, z + 0.04, h * 0.98 + 0.14) for y in (y1 - 0.55, y1 + 0.18)], 0.5)
-        arch(k, other, [(y, ww + 0.1, z + 0.02, hh + 0.12) for y, ww, hh in ((y1 - 2.6, w * 0.96, h * 0.97), (y1 - 1.5, w * 0.98, h * 0.99))], 0.3)
+        arch(k, "Gold", [(y, w * 0.99 + 0.14, z + 0.04, h * 0.98 + 0.14) for y in (y1 - 0.55, y1 + 0.18)], 0.5, GAP)
+        arch(k, other, [(y, ww + 0.1, z + 0.02, hh + 0.12) for y, ww, hh in ((y1 - 2.6, w * 0.96, h * 0.97), (y1 - 1.5, w * 0.98, h * 0.99))], 0.3, GAP + 0.16)
         top = z + h
         # A keel with a horn, on the back of each hood.
         bar(k, "Hardware", [(y, 0, top - 0.2 + d, ww, hh) for y, d, ww, hh in ((y0 + 2.4, -1.05, 0.3, 0.2), (y1 - 3.6, -0.05, 0.6, 0.35), (y1 - 2.8, -0.05, 0.6, 0.35))])
@@ -82,31 +99,42 @@ def hoods(k, o):
             for y in (y0 + long * 0.3, y1 - 3.3):
                 bolt(o, (face_ + x * 0.28, y, zc), (x, 0, 0), 0.24, "Gold")
             for t in (0.2, 0.38, 0.56, 0.74, 0.92):
-                bolt(o, (x * w * (0.9 + 0.11 * min(t, 0.85)), y0 + long * t, z - h * 0.86), (x, 0, 0), 0.16)
+                if y0 + long * t < NOSE or z - h * 0.86 > GAP + 0.4:
+                    bolt(o, (x * w * (0.9 + 0.11 * min(t, 0.85)), y0 + long * t, z - h * 0.86), (x, 0, 0), 0.16)
             for y in (y1 - 2.05,):
                 for u, v in ((0.52, 0.85), (0.88, 0.37)):
                     bolt(o, (x * (w * u + 0.12), y, z + h * v + 0.14), (x * (1 - v), 0, v), 0.22, "Gold")
-        for t in (0.25, 0.42):
-            for x in (-0.5, 0.5):
-                vent(o, (x * w * 0.55, y0 + long * (t + 0.1), z + h * (0.74 + t * 0.3)), (x * 0.4, 0, 1), 1.0, 1.0, 3)
+        def skin(x, y):
+            """The height of the hood's back at a spot, as the HOOD profile draws it."""
+            ww, hh, mid = there(y)
+            u = abs(x) / ww
+            return mid + hh * (0.98 - 0.3 * min(max((u - 0.3) / 0.44, 0), 1))
+
+        for t in (0.35, 0.52):
+            for x in (-1, 1):
+                for d in (-0.34, 0.0, 0.34):
+                    y = y0 + long * t + d
+                    xa, xb = x * w * 0.3, x * w * 0.53
+                    rings = [[(xx, v, skin(xx, v) + up) for xx, up in ((xa, -0.15), (xb, -0.15), (xb, 0.14), (xa, 0.14))] for v in (y - 0.11, y + 0.11)]
+                    o.loft("Hardware", FLAT, rings)
 
 
 def spine(k, o):
     """What the hoods sit on: the breech beam, the upper rail and their ribs."""
-    bar(k, "Hardware", [(y, 0, z, w, h) for y, z, w, h in ((-21.8, 1.2, 1.9, 1.7), (-4.0, 1.4, 1.9, 1.7), (3.0, 2.0, 1.4, 1.2))])
+    bar(k, "Hardware", [(y, 0, z, w, h) for y, z, w, h in ((-21.8, 1.1, 1.8, 1.3), (-17.0, 1.2, 1.9, 1.7), (-4.0, 1.4, 1.9, 1.7), (3.0, 2.0, 1.4, 1.2))])
     # The upper rail: a dark conductor with a rust jacket, out to its point.
-    bar(k, "Hardware", [(y, 0, z, w, h) for y, z, w, h in ((-2.0, 1.25, 1.0, 0.45), (16.0, 1.2, 0.95, 0.4), (19.4, 1.15, 0.4, 0.3))])
-    bar(k, "Primary", [(y, 0, z, w, h) for y, z, w, h in ((2.0, 2.45, 1.3, 0.9), (13.4, 2.3, 1.2, 0.85), (16.0, 2.1, 1.0, 0.65), (18.9, 1.7, 0.5, 0.3))])
-    bar(k, "Gold", [(y, 0, z, w, 0.22) for y, z, w in ((13.9, 3.12, 0.55), (15.8, 2.75, 0.45), (18.0, 2.15, 0.25))])
-    block(k, "Glow", -1.1, 1.1, 14.4, 15.3, 1.55, 2.45)
+    bar(k, "Hardware", [(y, 0, z, w, h) for y, z, w, h in ((-2.0, 1.25, 1.0, 0.45), (18.2, 1.2, 0.95, 0.4), (21.6, 1.15, 0.4, 0.3))])
+    bar(k, "Primary", [(y, 0, z, w, h) for y, z, w, h in ((2.0, 2.45, 1.3, 0.9), (15.6, 2.3, 1.2, 0.85), (18.2, 2.1, 1.0, 0.65), (21.1, 1.7, 0.5, 0.3))])
+    bar(k, "Gold", [(y, 0, z, w, 0.22) for y, z, w in ((16.1, 3.12, 0.55), (18.0, 2.75, 0.45), (20.2, 2.15, 0.25))])
+    block(k, "Glow", -1.1, 1.1, 16.6, 17.5, 1.55, 2.45)
     for x in (-1, 1):
-        plate(k, "Secondary", [(13.6, 1.5), (17.4, 1.45), (16.2, 2.45), (14.0, 2.7)], x * 1.0, x * 1.45, 0.12)
-        for y in (14.3, 16.0):
+        plate(k, "Secondary", [(15.8, 1.5), (19.6, 1.45), (18.4, 2.45), (16.2, 2.7)], x * 1.0, x * 1.45, 0.12)
+        for y in (16.5, 18.2):
             bolt(o, (x * 1.45, y, 1.95), (x, 0, 0), 0.2, "Gold")
-    for y in (4.0, 6.0, 8.0, 10.0, 12.0, 17.2):
+    for y in (4.0, 6.0, 8.0, 10.0, 12.0, 14.4, 19.8):
         for x in (-1, 1):
             block(k, "Detail", x * 0.75, x * 1.2, y, y + 0.65, 0.8, 1.45)
-    for y in range(3, 18):
+    for y in range(3, 20):
         block(o, "Gold", -0.45, 0.45, y + 0.2, y + 0.55, 0.68, 0.9)
 
 
@@ -142,21 +170,24 @@ def tusk_rail(k, o):
                 bolt(o, (x * 1.9, y, zc + 0.02), (x, 0, 0), 0.24, "Gold")
             for y in (y0 + 2.4, ym, y1 - 2.6):
                 bolt(o, (x * w, y, z + lift * 0.3), (x, 0, 0), 0.18)
-        vent(o, (0, ym, z - 0.42 + lift * 0.3), (0, 0, -1), 2.2, 1.6, 5)
+        for n in range(5):
+            y = ym - 0.88 + 0.44 * n
+            under = [(v, z - 0.45 + lift * 0.6 * (v - y0 - 1.2) / (y1 - y0 - 2.4)) for v in (y - 0.12, y + 0.12)]
+            o.loft("Hardware", FLAT, [[(-0.75, v, u - 0.14), (0.75, v, u - 0.14), (0.75, v, u + 0.15), (-0.75, v, u + 0.15)] for v, u in under])
     for y, low in ((-10.1, -4.2), (-1.1, -4.05), (7.5, -3.55)):
         block(k, "Glow", -1.0, 1.0, y - 0.6, y + 0.6, low, -2.6)
 
 
-def clamp(k, o, y):
+def clamp(k, o, y, wide=0.0):
     for x in (-1, 1):
-        block(k, "Hardware", x * 1.3, x * 1.85, y - 0.42, y + 0.42, -2.7, 2.6, 0.14)
-        block(k, "Secondary", x * 1.55, x * 2.05, y - 0.56, y + 0.56, -0.7, 0.7, 0.16)
+        block(k, "Hardware", x * (1.3 + wide), x * (1.85 + wide), y - 0.42, y + 0.42, -2.7, 2.6)
+        block(k, "Secondary", x * (1.55 + wide), x * (2.05 + wide), y - 0.56, y + 0.56, -0.7, 0.7)
         for z in (-2.2, 2.1):
-            drum(k, "Gold", (x * 1.75, y, z), (x * 2.25, y, z), 0.44, 6, 0.08)
+            drum(k, "Gold", (x * (1.75 + wide), y, z), (x * (2.25 + wide), y, z), 0.44, 6, 0.08)
         for z in (-0.35, 0.35):
-            bolt(o, (x * 2.05, y, z), (x, 0, 0), 0.18, "Gold")
+            bolt(o, (x * (2.05 + wide), y, z), (x, 0, 0), 0.18, "Gold")
     for z0, z1 in ((-2.75, -2.35), (2.35, 2.8)):
-        block(k, "Hardware", -1.85, 1.85, y - 0.4, y + 0.4, z0, z1, 0.12)
+        block(k, "Hardware", -1.85 - wide, 1.85 + wide, y - 0.4, y + 0.4, z0, z1)
 
 
 def yoke(k, o):
@@ -194,7 +225,7 @@ def canisters(k, o):
 
 
 def rear(k, o):
-    block(k, "Hardware", -2.3, 2.3, -22.2, -20.4, -3.6, 2.2, 0.5)
+    block(k, "Hardware", -2.3, 2.3, -22.2, -20.4, -3.6, 1.45, 0.5)
     for z, r in ((0.2, 1.5), (-2.6, 0.95)):
         drum(k, "Gold", (0, -23.1, z), (0, -22.0, z), r, 10)
         drum(k, "Hardware", (0, -23.6, z), (0, -22.9, z), r * 0.75, 10)
@@ -219,7 +250,9 @@ def build():
     tusk_rail(k, o)
     for y in (7.4, 13.2):
         clamp(k, o, y)
+    clamp(k, o, 18.6, 0.3)  # outside the tusks
     yoke(k, o)
     canisters(k, o)
     rear(k, o)
+    studs(b.main, [(1.8, -3.0 + 0.5 * i, -2.4) for i in range(6)], (0, 0, -1))
     return b

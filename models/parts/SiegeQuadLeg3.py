@@ -86,9 +86,14 @@ def shin(q):
         shell_(q, "Primary", S, [(t - 0.55, w, 0.4, hi), (t + 0.55, w, 0.4, hi)], 1.0, 0.2)
         f = S.top(t, hi)
         bolts2(q, [f @ V(0, y, 0) for y in (-1.5, 1.5)], out_(f), 0.45)
+    # flat plates that lie on the flanks of the waist: (t, half width there, how fast it widens, length)
     for s in (-1, 1):
-        for t, w in ((O + 8.6, 2.3), (O + 13.0, 3.0)):
-            keyblock_(q, S.side(t, 3.1, w + 0.05, s), 0.8, 1.2, 0.4, "Primary", "Accent")
+        for t, w, grow, long in ((O + 8.6, 2.55, 0.0, 2.2), (O + 13.15, 3.31, 0.2, 1.8)):
+            at = S(t, 3.1, s * w)
+            run = (S(t + 1, 3.1, s * (w + grow)) - at).normalized()
+            f = frame(at, -run * s, S.n(t))
+            pane(q, "Primary", f, rect(long, 1.9, 0.35), 0.42, 0.12)
+            bolts2(q, [f @ V(x * long * 0.24, 0, 0.42) for x in (-1, 1)], out_(f), 0.42)
     f = S.top(O + 8.6, 5.4)
     pane(q, "Secondary", f, rect(2.2, 3.0, 0.5), 0.4, 0.12)
     bolts2(q, [f @ V(0, y, 0.4) for y in (-0.8, 0.8)], out_(f), 0.45)

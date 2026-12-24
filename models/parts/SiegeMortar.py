@@ -165,6 +165,20 @@ def build():
         for i in range(6):
             t = TAU * i / 6
             rivet(k, (s * 7.55, P.y + math.cos(t) * 1.08, P.z + math.sin(t) * 1.08), (s, 0, 0), 0.24, "Secondary")
+        # a keyed steel collar half way out on the trunnion drum, with oxblood bolts around it
+        pin(k, "Secondary", (s * 5.0, P.y, P.z), (s * 6.05, P.y, P.z), 2.2, 14, 0.18)
+        for i in range(8):
+            t = TAU * (i + 0.5) / 8
+            n = V(0, math.cos(t), math.sin(t))
+            rivet(k, V(s * 5.52, P.y, P.z) + n * 2.15, n, 0.34)
+        # the inner face of the cheek: two stepped buttress ribs, front and back, with rivets
+        for foot_, head in ((3.0, 1.35), (-2.9, -1.6)):
+            for x, half, z1, ch in ((3.95, 0.75, -1.5, "Secondary"), (3.7, 0.36, -2.3, "Primary")):
+                z0 = -7.9
+                lean_ = lambda z: foot_ + (head - foot_) * (z + 7.9) / 6.4
+                side(k, ch, s, x, [(lean_(z0) - half, z0), (lean_(z0) + half, z0), (lean_(z1) + half, z1), (lean_(z1) - half, z1)], 0.5, 0.1)
+            for z in (-5.2, -3.6):
+                rivet(k, (s * 3.7, lean_(z), z), (-s, 0, 0), 0.34)
         # the toothed arc under the pivot, hung from it by two arms, and the pinion that drives it
         def A(deg, r):
             a = math.radians(deg)

@@ -314,6 +314,24 @@ def shin(k):
         block(k, "Accent", GREAVE(t, 0.98, 0, 0.0), SIDE, GREAVE.down(t), GREAVE.out(t), 3.45 - t * 0.6, 0.5, 0.42, 0.2)
         for y in (-2.0, 2.0):
             rivet(k, GREAVE(t, 0.98, y, 0.38), GREAVE.out(t), 0.36, "Detail")
+    # the side that faces the bend: stepped plates with a gap between them, a red band across the middle
+    for t, w, half in ((0.19, 2.75, 1.45), (0.69, 2.35, 1.45)):
+        d, out = GREAVE.down(t), GREAVE.out(t)
+        block(k, "Secondary", GREAVE(t, 0.0, 0, -0.1), SIDE, d, out, w, half, 0.4, 0.25)
+        for y in (-w + 0.65, w - 0.65):
+            for e in (-half + 0.55, half - 0.55):
+                rivet(k, GREAVE(t, 0.0, y, -0.45) + d * e, -out, 0.4)
+    d, out = GREAVE.down(0.44), GREAVE.out(0.44)
+    block(k, "Accent", GREAVE(0.44, 0.0, 0, -0.15), SIDE, d, out, 3.2, 0.55, 0.45, 0.2)
+    for y in (-2.0, 0.0, 2.0):
+        rivet(k, GREAVE(0.44, 0.0, y, -0.55), -out, 0.38, "Detail")
+    # a stepped collar on the top end, which the great absorber sits in
+    d, out = GREAVE.down(0.0), GREAVE.out(0.0)
+    block(k, "Secondary", GREAVE(0.0, 0.45) - d * 0.2, SIDE, out, d, 3.05, 1.6, 0.4, 0.3)
+    block(k, "Primary", GREAVE(0.0, 0.45) - d * 0.75, SIDE, out, d, 2.65, 1.2, 0.35, 0.25)
+    for y in (-2.0, 2.0):
+        for e in (-0.6, 0.6):
+            rivet(k, GREAVE(0.0, 0.45, y) - d * 1.05 + out * e, -d, 0.36)
     # ---- the absorber inside the bend, on cheeks under the knee and low on the bone
     a, b = V(-1.7, 0, 2.2), V(7.3, 0, -10.6)
     absorber(k, a, b, 1.15, 6, "Accent", 10)

@@ -21,7 +21,13 @@ def block(q, z0, z1, y0, y1, w, ch="Secondary", under="Primary"):
     q.slab(ch, f, box(-w + 1.0, -h / 2 + 0.35, w - 1.0, h / 2 - 0.35, 0.8), 0.8, 0.3)
     for x in (-w + 2.0, w - 2.0):
         for z in (-h / 2 + 1.1, h / 2 - 1.1):
-            rivet(q, f @ V(x, z, 0.8), (0, 1, 0), 0.42)
+            rivet(q, f @ V(x, z, 0.8), (0, 1, 0), 0.5)
+    # the second step: an inset panel with two buttress ribs
+    q.slab(under, f @ Matrix.Translation((0, 0, 0.6)), box(-2.4, -h / 2 + 0.85, 2.4, h / 2 - 0.85, 0.6), 0.65, 0.22)
+    for x in (-0.95, 0.95):
+        bar(q, ch, f @ V(x, -h / 2 + 1.2, 1.2), f @ V(x, h / 2 - 1.2, 1.2), 0.42, 0.36)
+    for s in (-1, 1):
+        rivet(q, f @ V(s * (w - 1.65), 0, 0.8), (0, 1, 0), 0.5)
     for s in (-1, 1):
         g = face((s * (w - 0.6), (y0 + y1) / 2, zm), (0, 1, 0), (0, 0, 1), (s, 0, 0))
         d = (y1 - y0) / 2
@@ -55,10 +61,6 @@ def thigh(q):
     # the three blocks
     block(q, 22.7, 16.9, -0.6, 4.4, 5.2)
     block(q, 9.8, 4.6, 0.4, 5.6, 4.9)
-    scar(q, face((0.3, 5.2, 19.8), (1, 0, 0), (0, 0, 1), (0, 1, 0)), 2.4, 0.6)
-    scar(q, face((-0.4, 6.4, 7.2), (1, 0, 0), (0, 0, 1), (0, 1, 0)), 1.8, -0.6)
-    for z, y in ((19.8, 5.2), (7.2, 6.4)):
-        rivet(q, (0, y, z - 1.3), (0, 1, 0), 0.5)
     # the middle band: thinner, with thin oxblood strips and dovetail keys
     side(q, "Primary", [(-0.2, 14.5), (5.2, 14.5), (5.8, 13.9), (5.8, 12.2), (5.2, 11.6), (-0.2, 11.6), (-0.8, 12.2), (-0.8, 13.9)], -4.8, 4.8, 0.45)
     q.slab("Accent", face((0, 5.75, 13.05), (1, 0, 0), (0, 0, 1), (0, 1, 0)), box(-4.0, -0.25, 4.0, 0.25, 0.1), 0.35, 0.08)
@@ -87,10 +89,11 @@ def thigh(q):
 def knee_bars(q):
     """Two heavy ram bars over the knee, with stepped ends."""
     for z, y in ((3.3, 6.3), (-0.4, 6.7)):
+        h = 1.5 if z > 0 else 1.25  # the lower one stays clear of the barrel lids
         side(q, "Primary", [(y - 2.2, z - 1.3), (y - 0.3, z - 1.3), (y + 0.3, z - 0.7), (y + 0.3, z + 0.7), (y - 0.3, z + 1.3), (y - 2.2, z + 1.3)], -3.6, 3.6, 0.3)
         q.slab("Secondary", face((0, y + 0.3, z), (1, 0, 0), (0, 0, 1), (0, 1, 0)), box(-2.3, -0.9, 2.3, 0.9, 0.35), 0.45, 0.16)
         for s in (-1, 1):
-            side(q, "Secondary", [(y - 2.4, z - 1.5), (y - 0.2, z - 1.5), (y + 0.5, z - 0.8), (y + 0.5, z + 0.8), (y - 0.2, z + 1.5), (y - 2.4, z + 1.5)], s * 2.9, s * 4.3, 0.3)
+            side(q, "Secondary", [(y - 2.4, z - h), (y - 0.2, z - h), (y + 0.5, z - 0.8), (y + 0.5, z + 0.8), (y - 0.2, z + h), (y - 2.4, z + h)], s * 2.9, s * 4.3, 0.3)
             rivet(q, (s * 4.3, y - 0.9, z), (s, 0, 0), 0.44)
             rivet(q, (s * 3.6, y + 0.5, z), (0, 1, 0), 0.4)
         for x in (-1.4, 1.4):
@@ -115,6 +118,7 @@ def shin(q):
         x = s * 2.65
         a, b = V(x, 2.9, -2.8), V(x, -0.5, -17.0)
         u = (b - a).normalized()
+        a = a + u * 0.55  # clear of the knee slab above
         m = a.lerp(b, 0.62)
         cyl(q, "Secondary", a, m, 2.3, 14, 0.4)
         for t, r, w in ((0.05, 2.65, 0.5), (0.34, 2.55, 0.4), (0.6, 2.75, 0.6)):
@@ -144,14 +148,17 @@ def shin(q):
         armor(q, "Primary", line, ww, 1.0, -1, c=0.55)
         line, ww = cut(calf, w, top - 0.7, low + 0.7)
         armor(q, "Secondary", line, [v - 0.85 for v in ww], 0.55, -1, c=0.3, lift=0.4)
+        rib, _ = cut(calf, w, top - 1.0, low + 1.0)
+        armor(q, "Primary", rib, [0.65] * len(rib), 0.4, -1, c=0.2, lift=0.7)
+        for z in (top - 1.8, low + 1.8):
+            y, n = at(calf, z, -1)
+            rivet(q, V(0, y, z) + n * 0.68, n, 0.4)
         for z in (top - 1.6, low + 1.6):
             y, n = at(calf, z, -1)
             for s in (-1, 1):
                 rivet(q, V(s * (cut(calf, w, z, z - 0.1)[1][0] - 1.5), y, z) + n * 0.4, n, 0.42)
     for x in (-1.3, 1.3):
         keyblock(q, on(calf, -9.2, -0.1, x, -1), 1.5, 2.3, 0.6, "Secondary")
-    scar(q, on(calf, -5.8, 0.4, 0.2, -1), 2.0, 0.6)
-    scar(q, on(calf, -13.0, 0.4, -0.3, -1), 1.6, -0.5)
     for z, y in ((-5.4, -4.0), (-12.8, -5.2)):
         bar(q, "Hardware", (0, y, z), (0, 2.6 - 5.1 * z / -17.6, z), 1.8, 0.9)
 
@@ -159,7 +166,14 @@ def shin(q):
 def foot(q):
     drum(q, ANKLE, 2.45, 1.85)
     guard(q, ANKLE, 1.85, 1.7, -0.3, 0.95)
-    spun(q, "Hardware", (0, -1.6, -19.2), (0, -1.0, -22.8), [(0, 2.3), (0.4, 2.7), (1, 4.0)], 14)
+    # the collar under the ankle: a dark core with two stepped rings and their bolts
+    spun(q, "Hardware", (0, -1.6, -19.2), (0, -1.0, -22.8), [(0, 2.1), (1, 3.0)], 14)
+    for c, r, ch in ((V(0, -1.45, -20.3), 2.8, "Secondary"), (V(0, -1.22, -21.55), 3.6, "Primary")):
+        cyl(q, ch, c + V(0, -0.07, 0.4), c - V(0, -0.07, 0.4), r, 14, 0.2)
+        for i in range(7):
+            t = TAU * i / 7 + 0.2
+            n = V(math.cos(t), math.sin(t), 0)
+            rivet(q, c + n * (r - 0.06), n, 0.32)
     cyl(q, "Primary", (0, -1.08, -22.2), (0, -0.98, -22.9), 4.3, 14, 0.2)
     # the pad: a dark sole, a broad slab with cut corners and a stepped one on it
     f = face((0, 0, -25), (1, 0, 0), (0, 1, 0), (0, 0, 1))
@@ -177,7 +191,7 @@ def foot(q):
         for x in (s * 2.6,):
             rivet(q, (x, 6.6, -23.35), (0, 1, 0), 0.42)
             rivet(q, (x, -7.2, -23.35), (0, -1, 0), 0.42)
-    # the toe cap, stepped, and two buttresses that brace the cone
+    # the toe cap, stepped
     toe = [(2.6, -20.9), (4.6, -21.5), (6.4, -22.9)]
     armor(q, "Secondary", toe, [2.5, 2.8, 2.6], 1.4, c=0.5)
     armor(q, "Primary", [(3.3, -21.11), (4.6, -21.5), (5.7, -22.36)], [1.4, 1.6, 1.5], 0.55, lift=0.35, c=0.25)
@@ -185,10 +199,6 @@ def foot(q):
         for z in (-21.4, -22.4):
             y, n = at(toe, z)
             rivet(q, V(x, y, z) + n * 0.02, n, 0.36)
-    for s in (-1, 1):
-        g = face((s * 2.9, -1.4, -23.0), (1, 0, 0), (0, 0, 1), (0, 1, 0))
-        out = [(0, 0), (s * 2.0, 0), (s * 2.0, 0.5), (0, 2.8)]
-        q.slab("Secondary", g @ Matrix.Translation((0, 0, -0.45)), out if s > 0 else out[::-1], 0.9, 0.15)
 
 
 def build():

@@ -29,7 +29,7 @@ def cyl(q, ch, a, b, r, sides=8, e=0.14):
     """A short round piece with cut ends."""
     L = (Vector(b) - Vector(a)).length
     e = min(e, r * 0.3, L * 0.3)
-    if r < 1.3:  # too small for cut ends to show
+    if r < 1.3 or e <= 0.1:  # too small for cut ends to show
         spun(q, ch, a, b, [(0, r), (1, r)], sides)
     else:
         spun(q, ch, a, b, [(0, r - e), (e / L, r), (1 - e / L, r), (1, r - e)], sides)
@@ -148,7 +148,7 @@ def drum(q, p, half, r, keys=4, a0=0.4, turns=True):
     spun(q, "Hardware", p - XA * half, p + XA * half, [(0, r * 0.84), (0.08, r), (0.34, r), (0.37, r * 0.84), (0.63, r * 0.84), (0.66, r), (0.92, r), (1, r * 0.84)], 14)
     for s in (-1, 1):
         e = p + XA * s * half
-        cyl(q, "Secondary", e - XA * s * 0.3, e + XA * s * 0.3, r * 0.92, 14)
+        cyl(q, "Secondary", e - XA * s * 0.3, e + XA * s * 0.3, r * 0.92, 14, 0.1)
         cyl(q, "Accent", e + XA * s * 0.2, e + XA * s * 0.45, r * 0.55, 12, 0.08)
         cyl(q, "Primary", e + XA * s * 0.35, e + XA * s * 0.65, r * 0.4, 8, 0.1)
         for i in range(keys):
@@ -241,10 +241,17 @@ def thigh(q):
         side(q, "Secondary", [(-2.8, 12.8), (4.2, 12.8), (3.2, 7.0), (2.6, 5.8), (-0.4, 5.8), (-2.1, 9.0)], s * 4.3, s * 5.25, 0.3)
         for y in (-1.6, 2.0):
             keyblock(q, face((s * 5.0, y, 13.6), (0, 1, 0), (0, 0, 1), (s, 0, 0)), 1.7, 2.9, 0.55)
-        for y, z in ((3.3, 17.2), (-2.5, 15.3), (3.1, 11.6), (-1.6, 11.4), (2.0, 7.0), (-0.3, 7.0)):
-            rivet(q, (s * 5.25, y, z), (s, 0, 0), 0.42)
+        for y, z in ((3.3, 17.2), (-2.5, 15.3), (3.25, 11.7), (-1.8, 11.9), (3.2, 9.7), (-1.75, 9.8), (2.0, 6.75), (-0.1, 6.75), (0.8, 12.3)):
+            rivet(q, (s * 5.25, y, z), (s, 0, 0), 0.46)
         rivet(q, (s * 5.25, 1.8, 20.9), (s, 0, 0), 0.34)
-        scar(q, face((s * 5.25, 0.9, 9.4), (0, 1, 0), (0, 0, 1), (s, 0, 0)), 2.0, 0.6 * s)
+        # the second step on the lower slab: a thick plate with two buttress ribs
+        step_ = [(-1.2, 11.2), (-0.7, 11.8), (2.3, 11.8), (2.8, 11.2), (2.8, 8.2), (2.0, 7.4), (-0.3, 7.4), (-1.2, 8.6)]
+        side(q, "Primary", step_, s * 5.15, s * 5.65, 0.22)
+        for y in (0.15, 1.45):
+            bar(q, "Secondary", (s * 5.6, y, 8.0), (s * 5.6, y, 11.3), 0.32, 0.4)
+        for y in (-0.6, 2.2):
+            for z in (8.5, 10.9):
+                rivet(q, (s * 5.62, y, z), (s, 0, 0), 0.34)
         # edge rivets on the under slab, seen from the front and the back
         for y, z, n in ((4.5, 10.2, (0, 1, -0.2)), (-3.6, 12.4, (0, -1, -0.3))):
             rivet(q, (s * 3.55, y, z), n, 0.36)
@@ -260,8 +267,8 @@ def thigh(q):
     u = (b - a).normalized()
     m = a.lerp(b, 0.62)
     cyl(q, "Secondary", a, m, 1.95, 14, 0.3)
-    cyl(q, "Detail", m, b, 1.25, 12)
-    for t, r, ch in ((0.04, 2.35, "Primary"), (0.3, 2.2, "Primary"), (0.57, 2.45, "Primary")):
+    cyl(q, "Detail", m, b, 1.25, 10, 0.1)
+    for t, r, ch in ((0.04, 2.35, "Primary"), (0.17, 2.2, "Primary"), (0.3, 2.2, "Primary"), (0.57, 2.45, "Primary")):
         c = a.lerp(b, t)
         cyl(q, ch, c - u * 0.45, c + u * 0.45, r, 14, 0.2)
         for ang in (-0.6, 0.6):
@@ -270,8 +277,8 @@ def thigh(q):
     for t in (0.44,):
         c = a.lerp(b, t)
         cyl(q, "Accent", c - u * 0.15, c + u * 0.15, 2.05, 14, 0.06)
-    cyl(q, "Primary", b - u * 3.0, b - u * 2.2, 1.65, 12)
-    cyl(q, "Secondary", b - u * 0.9, b + u * 0.2, 1.75, 12)
+    cyl(q, "Primary", b - u * 3.0, b - u * 2.2, 1.65, 12, 0.1)
+    cyl(q, "Secondary", b - u * 0.9, b + u * 0.2, 1.75, 12, 0.1)
     for c, z in ((a, 21.6), (b, 6.4)):
         bar(q, "Hardware", (-3.0, c.y - 0.9, z), (3.0, c.y - 0.9, z), 0.9, 0.9)
         bar(q, "Hardware", (0, c.y - 0.3, z), (0, 1.8, z), 1.5, 0.8)
@@ -321,6 +328,11 @@ def shin(q):
         armor(q, "Primary", line, w, 1.3, c=0.55)
         line, w = cut(GREAVE, GREAVEW, top - 0.8, low + 0.7)
         armor(q, "Secondary", line, [x - 0.85 for x in w], 0.55, lift=0.4, c=0.3)
+        rib, _ = cut(GREAVE, GREAVEW, top - 1.1, low + 1.0)
+        armor(q, "Primary", rib, [0.55] * len(rib), 0.4, lift=0.7, c=0.2)
+        for z in (top - 1.9, low + 1.8):
+            y, n = at(GREAVE, z)
+            rivet(q, V(0, y, z) + n * 0.68, n, 0.38)
         for y, z in (line[0], line[-1]):
             zz = z - 0.55 if z == line[0][1] else z + 0.55
             yy, n = at(GREAVE, zz)
@@ -333,8 +345,6 @@ def shin(q):
             rivet(q, V(s * (cut(GREAVE, GREAVEW, zz, zz - 0.1)[1][0] - 0.42), yy, zz), n, 0.4)
     for x in (-1.6, 1.6):
         keyblock(q, on(GREAVE, -9.35, -0.1, x), 1.5, 2.3, 0.75, "Detail")
-    scar(q, on(GREAVE, -5.6, 0.4, 0.5), 2.2, 0.7)
-    scar(q, on(GREAVE, -13.0, 0.4, -0.6), 1.5, -0.5)
     # flanks: a buttress slab on each side with a band and rivets
     for s in (-1, 1):
         side(q, "Primary", [(-0.6, -3.0), (3.6, -4.6), (3.2, -9.0), (0.6, -14.6), (-1.9, -12.6), (-1.2, -6.0)], s * 2.1, s * 3.6, 0.35)
@@ -349,7 +359,7 @@ def shin(q):
     u = (b - a).normalized()
     m = a.lerp(b, 0.58)
     cyl(q, "Secondary", a, m, 2.45, 14, 0.4)
-    for t, r, w in ((0.07, 2.85, 0.55), (0.3, 2.75, 0.5), (0.55, 2.95, 0.65)):
+    for t, r, w in ((0.07, 2.85, 0.55), (0.185, 2.62, 0.3), (0.3, 2.75, 0.5), (0.55, 2.95, 0.65)):
         c = a.lerp(b, t)
         cyl(q, "Primary", c - u * w, c + u * w, r, 14, 0.22)
         for i in range(6):

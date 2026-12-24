@@ -140,6 +140,13 @@ def made(name, paints=PAINTS):
     return b, b.node("keep", soft=0), b.node("trim", ornament=True)
 
 
+def studs(q, spots, way):
+    """One tiny stud of each color in the node `q`, which is neither kept nor an ornament. A mesh with nothing but kept and
+    close-up faces would keep the close-up ones, torn to shards, in the far model."""
+    for at, ch in zip(spots, ("Primary", "Secondary", "Accent", "Hardware", "Detail", "Glow")):
+        bolt(q, at, way, 0.2, ch)
+
+
 # ---------------------------------------------------------------- Decree
 
 A = 0.75  # half the air gap
@@ -164,7 +171,7 @@ def rail(k, o, s):
     bar(k, "Hardware", [(y, 0, Z_((inner(y) + outer(y)) / 2), w, max(0.2, (outer(y) - inner(y)) / 2 - 0.35)) for y, w in ((-3, 0.85), (19, 0.8), (22.8, 0.4))])
     for y in (4.2, 6.4, 10.4, 12.2, 16.4, 18.2):
         for x in (-1, 1):
-            block(k, "Secondary", x * 0.9, x * 1.34, y, y + 1.0, Z_(A + 0.14), Z_(A + 0.7))
+            block(o, "Secondary", x * 0.9, x * 1.34, y, y + 1.0, Z_(A + 0.14), Z_(A + 0.7))
         for x in (-1, 1):
             bolt(o, (x * 1.34, y + 0.5, Z_(A + 0.42)), (x, 0, 0), 0.15)
     for y in range(3, 21):
@@ -180,6 +187,8 @@ def rail(k, o, s):
             # A cheek with a saw cut at the back, and a brass lip on its lower edge.
             zi = inner(ym) + 0.95
             pts = [(y0 + 0.15, zi + 0.35), (y0 + 1.1, zi), (y1 - 0.5, zi), (y1 + 0.35, zi + 0.55), (y1 - 0.5, b1 - 0.35), (y0 + 1.0, b0 - 0.3), (y0 + 0.2, b0 - 0.75)]
+            if i == 3:
+                pts = [(y0 + 0.15, zi + 0.3), (y0 + 1.1, zi), (y1 - 0.5, zi), (y1 - 0.3, zi + 0.4), (y0 + 1.0, outer(y0 + 1.0) - 0.3), (y0 + 0.2, b0 - 0.6)]
             plate(k, "Primary", [(y, Z_(z)) for y, z in pts], x * w * 0.8, x * (w + 0.28))
             if i in (0, 2):
                 block(k, "Gold", x * (w + 0.1), x * (w + 0.46), y0 + 1.1, y1 - 0.6, Z_(zi - 0.14), Z_(zi + 0.2))
@@ -189,13 +198,23 @@ def rail(k, o, s):
                 block(k, "Glow", x * (w + 0.4), x * (w + 0.62), y0 + 2.0, y1 - 1.9, Z_(zc - 0.08), Z_(zc + 0.14))
                 for y in (y0 + 1.7, y1 - 1.7):
                     bolt(o, (x * (w + 0.52), y, Z_(zc + 0.02)), (x, 0, 0), 0.16)
-            for y, z in ((y0 + 0.8, b0 - 0.75), (y1 - 0.7, b1 - 0.75), (ym, zi + 0.32)):
+            for y, z in ((y0 + 0.8, b0 - 0.75), (y1 - 0.7, b1 - 0.75), (ym, zi + 0.32)) if i < 3 else ((y0 + 0.9, zi + 0.45),):
                 bolt(o, (x * (w + 0.28), y, Z_(z)), (x, 0, 0), 0.18)
-        for y in (y0 + 1.6, y1 - 1.3):
+        for y in (y0 + 1.6, y1 - 1.3) if i < 3 else ():
             for x in (-0.95, 0.95):
                 bolt(o, (x, y, Z_(outer(y) - 0.02)), (0, 0, s), 0.18)
         if i < 3:
-            vent(o, (0, ym, Z_(outer(ym) + 0.16)), (0, 0, s), 1.8, 0.9, 4)
+            # Three louvers that lie on the ridge and climb down with it.
+            ridge = [(y, outer(y) + 0.34) for y in (y0 + 0.5, y0 + 1.1, y1 - 0.9, y1 - 0.2)]
+
+            def top(y):
+                for (ya, za), (yb, zb) in zip(ridge, ridge[1:]):
+                    if y <= yb:
+                        return za + (zb - za) * (y - ya) / (yb - ya)
+                return ridge[-1][1]
+
+            for y in (ym - 0.55, ym, ym + 0.55):
+                o.loft("Hardware", FLAT, [[(x, v, Z_(top(v) + h)) for x, h in ((-0.46, -0.16), (0.46, -0.16), (0.36, 0.14), (-0.36, 0.14))] for v in (y - 0.15, y + 0.15)])
     # Red light in the seams between the pieces.
     for y in (8.1, 14.3, 19.7):
         h = outer(y) - 0.45
@@ -248,9 +267,10 @@ def cells(k, o):
             drum(k, "Glow", c(-11.6), c(-10.2), 1.36, 10, 0.05)
             for i in range(4):
                 u, w = across(TAU * (i + 0.5) / 4)
-                rod(k, "Hardware", V(c(-11.8)) + u * 1.36, V(c(-10.0)) + u * 1.36, 0.19, 4)
+                rod(o, "Hardware", V(c(-11.8)) + u * 1.36, V(c(-10.0)) + u * 1.36, 0.19, 4)
             for y in (-14.9, -12.1, -9.7, -7.0):
-                drum(k, "Gold" if y in (-12.1, -9.7) else "Hardware", c(y - 0.35), c(y + 0.35), 1.52, 9, 0.12)
+                gold = y in (-12.1, -9.7)
+                drum(k if gold else o, "Gold" if gold else "Hardware", c(y - 0.35), c(y + 0.35), 1.52, 9, 0.12)
             for y0, y1 in ((-17.2, -16.0), (-5.6, -4.3)):
                 drum(k, "Hardware", c(y0), c(y1), 1.45, 8, 0.25)
             for y in (-15.7, -13.5, -8.35, -6.2):
@@ -265,14 +285,20 @@ def cells(k, o):
             block(k, "Detail", x * 3.05, x * 3.45, y - 0.4, y + 0.4, -0.62, 0.62, 0.1)
             bolt(o, (x * 3.45, y, 0), (x, 0, 0), 0.2, "Gold")
         hose(k, o, [(x * 3.1, -15.6, -0.6), (x * 3.9, -13.0, -1.3), (x * 3.8, -6.5, -1.2), (x * 2.6, -3.6, -1.6)], 0.26, "Accent")
-    # Over and under the cells: a recoil spring in an iron saddle, and armor at both ends of it.
+    # Over and under the cells: an armored cradle with a recoil spring along its spine.
     for s in (-1, 1):
-        ribs(k, o, (0, -15.0, s * 2.85), (0, -4.0, s * 2.85), 0.68, 6)
+        ribs(k, o, (0, -15.0, s * 3.55), (0, -4.0, s * 3.55), 0.68, 6)
         for y in (-15.4, -10.0, -4.6):
-            block(k, "Primary", -1.25, 1.25, y - 0.45, y + 0.45, s * 1.6, s * 2.65, 0.2)
-            block(k, "Secondary", -0.9, 0.9, y - 0.55, y + 0.55, s * 2.4, s * 2.75)
-            for x in (-1.15, 1.15):
-                bolt(o, (x * 0.8, y, s * 2.75), (0, 0, s), 0.18)
+            block(k, "Primary", -1.25, 1.25, y - 0.45, y + 0.45, s * 1.6, s * 3.3, 0.2)
+            block(k, "Secondary", -0.9, 0.9, y - 0.55, y + 0.55, s * 2.95, s * 3.4)
+        for y0, y1 in ((-15.7, -11.9), (-9.7, -4.5)):
+            for x in (-1, 1):
+                bar(k, "Primary", [(y, x * 2.15, s * 3.7, w, 0.55) for y, w in ((y0, 0.8), (y0 + 0.5, 1.1), (y1 - 0.5, 1.1), (y1, 0.8))])
+                block(k, "Secondary", x * 1.45, x * 2.85, y0 + 0.45, y1 - 0.45, s * 4.15, s * 4.45)
+                for y in (y0 + 0.75, y1 - 0.75):
+                    block(k, "Gold", x * 0.98, x * 3.32, y - 0.2, y + 0.2, s * 3.4, s * 4.36)
+                    bolt(o, (x * 2.15, y, s * 4.36), (0, 0, s), 0.2)
+                block(k, "Glow", x * 1.95, x * 2.35, (y0 + y1) / 2 - 0.8, (y0 + y1) / 2 + 0.8, s * 4.3, s * 4.62)
 
 
 def side_blade(k, o, x):
@@ -295,10 +321,19 @@ def side_blade(k, o, x):
         for d in (-half * 0.5, half * 0.5):
             bolt(o, (x * (xx + 0.82), y, z + d), (x, 0, 0), 0.17, "Gold")
         block(k, "Hardware", x * root[0], x * (xx + 0.1), y - 0.35, y + 0.35, root[1] - 0.35, root[1] + 0.35)
+    def on_face(y, f, out):
+        """A point on the upper face of the blade: f goes from its ridge (0) to its top edge (1)."""
+        for (a, ia), (b_, ib) in zip(zip(st, ins), zip(st[1:], ins[1:])):
+            if y <= b_[0]:
+                t = (y - a[0]) / (b_[0] - a[0])
+                lo, hi, xx = (a[1] + (b_[1] - a[1]) * t, a[2] + (b_[2] - a[2]) * t, ia + (ib - ia) * t)
+                zm = lo + (hi - lo) * 0.4
+                return (x * (xx + 0.55 - 0.35 * f + out), y, zm + (hi - zm) * f)
+
     for y0 in (-8.0, -2.4, 7.0):
         for i in range(3):
-            y = y0 + i * 0.75
-            rod(o, "Hardware", (x * (4.3 if y < 3 else 3.45), y, 2.6), (x * (4.15 if y < 3 else 3.3), y + 0.7, 3.45), 0.14, 5)
+            y = y0 + i * 0.6
+            o.loft("Hardware", FLAT, [[on_face(y + v, f, h) for v, h in ((0, -0.05), (0.24, -0.05), (0.24, 0.09), (0, 0.09))] for v, f, y in ((0, 0.1, y), (0.3, 0.68, y))])
 
 
 def tail(k, o):
@@ -322,8 +357,14 @@ def tail(k, o):
                 bolt(o, (x * 3.8, y, z), (x, 0, 0), 0.24, "Gold")
     for s in (-1, 1):
         block(k, "Gold", -2.3, 2.3, -17.5, -16.9, s * 1.8, s * 2.55)
-    block(k, "Secondary", -1.8, 1.8, -20.6, -18.0, -2.75, -2.25, 0.3)
-    vent(o, (0, -19.3, -2.75), (0, 0, -1), 2.2, 2.4, 5)
+    bar(k, "Primary", [(y, 0, z, w, h) for y, z, w, h in ((-21.0, -2.9, 1.6, 0.9), (-20.2, -3.1, 2.4, 1.3), (-17.2, -3.1, 2.4, 1.3), (-16.4, -2.7, 1.7, 0.8))])
+    block(k, "Secondary", -1.3, 1.3, -20.0, -17.4, -4.65, -4.2, 0.3)
+    for y in (-19.5, -18.7, -17.9):
+        block(k, "Hardware", -1.0, 1.0, y - 0.18, y + 0.18, -4.82, -4.5, 0.05)
+    for x in (-1, 1):
+        block(k, "Gold", x * 1.9, x * 2.55, -19.9, -17.5, -3.35, -2.85, 0.1)
+        for y in (-19.4, -18.0):
+            bolt(o, (x * 2.55, y, -3.1), (x, 0, 0), 0.22)
     # The tail: a neck that climbs off the back, and overlapping iron plates that end in a red point high up.
     way = [(-13.0, 2.7), (-16.8, 3.2), (-20.3, 4.1), (-23.95, 4.95)]
     for i, ((y0, z0), (y1, z1)) in enumerate(zip(way, way[1:])):
@@ -346,7 +387,7 @@ def tail(k, o):
     for x in (-1, 1):
         hose(k, o, [(x * 2.4, -19.6, 2.1), (x * 2.7, -17.4, 2.9), (x * 2.3, -15.4, 2.9), (x * 1.3, -14.4, 2.4)], 0.24)
     # A short spur under the tail.
-    bar(k, "Primary", [(-23.2, 0, -3.9, 0.1, 0.1), (-20.6, 0, -3.15, 0.7, 0.45), (-18.2, 0, -2.75, 0.9, 0.35)])
+    bar(k, "Primary", [(-23.6, 0, -4.55, 0.1, 0.1), (-21.4, 0, -3.8, 0.7, 0.5), (-20.0, 0, -3.3, 0.9, 0.45)])
 
 
 def build():
@@ -360,4 +401,5 @@ def build():
     for x in (-1, 1):
         side_blade(k, o, x)
     tail(k, o)
+    studs(b.main, [(-1.0 + 0.4 * i, -1.6, -4.42) for i in range(6)], (0, 0, -1))
     return b
