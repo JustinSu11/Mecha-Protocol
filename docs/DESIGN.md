@@ -101,6 +101,7 @@ The lobby is one giant connected mech hangar, built as a ring around the arena. 
 
 - They can switch between the players still fighting and take the headset off at any time.
 - They see the fight from the mech's own view or from a camera following the mech.
+- When the mech they watch is destroyed, the view stays there until the next one is on screen. It also stays on the last mech while the one they switch to loads (Claude's choice).
 - Their character stays in the seat with the headset on, where others in the hangar can see it.
 - The HUD timer stays visible, so nobody misses the next match.
 
