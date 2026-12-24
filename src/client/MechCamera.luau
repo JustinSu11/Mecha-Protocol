@@ -60,6 +60,9 @@ local function wallParams(): RaycastParams
 	for ground in LiftView.ground do
 		table.insert(ignored, ground)
 	end
+	if LiftView.walls then
+		table.insert(ignored, LiftView.walls)
+	end
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = ignored

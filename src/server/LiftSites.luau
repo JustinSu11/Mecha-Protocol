@@ -6,7 +6,7 @@ local RunService = game:GetService("RunService")
 local LiftSites = {}
 
 -- The least room between the middle of a lift and the hangar ring, so none comes up right outside an airlock.
-local FROM_RING = 700
+local FROM_RING = 580
 -- One random place is tried in each square of this size, in studs.
 local STEP = 90
 -- Free ground around the lift, and how much the ground may rise or fall under it.
