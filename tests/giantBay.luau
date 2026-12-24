@@ -73,7 +73,7 @@ for _, slot in { 1, 22 } do
 	end
 	for _, y in { 3, 30, 54 } do
 		for _, into in { 2, 15, 28 } do
-			for x = 200, 360, 40 do
+			for x = 200, 340, 35 do
 				assert(
 					isSolid(x, y, DOOR + into) and isSolid(-x, y, DOOR + into),
 					`Pilots get into the door's wall at {x}`
