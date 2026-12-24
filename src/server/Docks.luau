@@ -4,10 +4,13 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Visits = require(ReplicatedStorage.Shared.Visits)
 local DockPlan = require(ReplicatedStorage.Shared.DockPlan)
 local Looks = require(ReplicatedStorage.Shared.Looks)
 local Collisions = require(script.Parent.Collisions)
+local FriendsHere = require(script.Parent.FriendsHere)
 local Funnels = require(script.Parent.Funnels)
+local KillFeed = require(script.Parent.KillFeed)
 local MechAssembly = require(script.Parent.MechAssembly)
 local MechHealth = require(script.Parent.MechHealth)
 local MoveGuard = require(script.Parent.MoveGuard)
@@ -65,14 +68,33 @@ local function isOccupied(dock: Dock): boolean
 	return false
 end
 
--- Takes a free dock that nobody's mech is in the way of.
-local function takeClear(): Dock?
+-- Takes a free dock that nobody's mech is in the way of: the one closest to any of these places, if there are some.
+local function takeClear(near: { Vector3 }?): Dock?
+	local indexes: { number }, spots: { Vector3 } = {}, {}
 	for index = #free, 1, -1 do
 		if not isOccupied(free[index]) then
-			return table.remove(free, index)
+			if not near or #near == 0 then
+				return table.remove(free, index)
+			end
+			table.insert(indexes, index)
+			table.insert(spots, groundOf(free[index]).Position)
 		end
 	end
-	return nil
+	local pick = Visits.nearest(spots, near or {})
+	return if pick then table.remove(free, indexes[pick]) else nil
+end
+
+-- Where the friends of a player have their docks, or those of the squadmates if no friend is here.
+local function companyDocks(player: Player): { Vector3 }
+	local friends: { Vector3 }, mates: { Vector3 } = {}, {}
+	for other, bay in bays do
+		if FriendsHere.are(player, other) then
+			table.insert(friends, groundOf(bay.dock).Position)
+		elseif Squads.together(player, other) then
+			table.insert(mates, groundOf(bay.dock).Position)
+		end
+	end
+	return if #friends > 0 then friends else mates
 end
 
 local function clear(bay: Bay)
@@ -218,6 +240,12 @@ function Docks.handOver(player: Player, mech: Model)
 	MoveGuard.watch(mech)
 end
 
+-- Where a pilot stands at the rig of the player's dock, looking at the mech.
+function Docks.rigFrame(player: Player): CFrame?
+	local bay = bays[player]
+	return bay and rigOf(bay.dock)
+end
+
 -- Where the player's mech stands when it is docked.
 function Docks.homeOf(player: Player): Vector3?
 	local bay = bays[player]
@@ -317,6 +345,7 @@ local function wakeUp(player: Player, character: Model)
 			if mech:GetAttribute("InMatch") == true then
 				PlayerData.countDeath(player)
 			end
+			KillFeed.send(mech)
 			mech:Destroy()
 		end
 	end)
@@ -390,7 +419,7 @@ function Docks.start(yard: Model)
 		if #free == 0 and entry then
 			entry.leave()
 		end
-		local dock = takeClear() or table.remove(free)
+		local dock = takeClear(companyDocks(player)) or table.remove(free)
 		if not dock then
 			warn(`No free dock for {player.UserId}`)
 			return
@@ -422,6 +451,7 @@ function Docks.start(yard: Model)
 		bay.pilotPrompt:Destroy()
 		bay.buildPrompt:Destroy()
 		if bay.mech then
+			KillFeed.send(bay.mech)
 			bay.mech:Destroy()
 		end
 		table.insert(free, bay.dock)

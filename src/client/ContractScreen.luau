@@ -560,7 +560,7 @@ end
 
 function ContractScreen.start()
 	local player = Players.LocalPlayer
-	local menu = HangarMenu.create("Daily", -3, true, true)
+	local menu = HangarMenu.create("Daily", -1, true, true)
 	local scrap = ShopUi.scrapPill(menu.window.header)
 	scrap.AnchorPoint = Vector2.new(1, 0.5)
 	scrap.Position = UDim2.new(1, -66, 0.5, -2)
@@ -747,6 +747,8 @@ function ContractScreen.start()
 			seenDay = day
 		end
 		ShopUi.markNew(tabs[CONTRACTS], seenDay ~= day and openTab ~= CONTRACTS)
+		-- The DAILY button shows it too, or a player would never know to look inside.
+		HangarMenu.dot(menu.toggle, seenDay ~= day)
 		local function today(name: string): number
 			local value = if isCurrent then player:GetAttribute(name) else nil
 			return if typeof(value) == "number" then value else 0

@@ -46,7 +46,7 @@ function ColorLocks.describe(color: number): string?
 	local entry = Paint.palette[color]
 	local item = entry and entry.achievement and Achievements.get(entry.achievement)
 	if item then
-		return `Achievement: {item.name}`
+		return `Award: {item.name}`
 	end
 	for _, pack in Paint.packs do
 		if entry and entry.pack == pack.id then

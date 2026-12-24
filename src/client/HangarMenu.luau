@@ -54,10 +54,14 @@ local isShopOpen = false
 
 -- The tabs of the shop window, and what opens each one. The shop opens on the first.
 local TABS = { "Featured", "Parts", "Crates", "Black Market", "Extras", "Season" }
-local openTab: { [string]: () -> () } = {}
+local openTab: { [string]: (item: string?) -> () } = {}
 -- Every window's row of tabs, to put the red dots on all of them.
 local tabRows: { { open: string, tabs: { [string]: TextButton } } } = {}
 local news: { [string]: boolean } = {}
+-- The news that also shows on the Shop button, because something waits there to be opened. New stock only shows on its
+-- tab, or the dot would be bait to visit the shop.
+local ON_SHOP = "Crates"
+local shopButton: TextButton? = nil
 -- The keys that open the shop's tabs while the shop is open, in the order of TABS.
 local TAB_KEYS = {
 	Enum.KeyCode.One,
@@ -216,16 +220,33 @@ local function isPiloting(): boolean
 	return mech ~= nil and mech:GetAttribute("Piloted") == true
 end
 
--- Whether something behind the folded buttons is new: an invite on a button, or stock in the shop.
+-- The red dot for something new, `inset` pixels in from the button's top right corner.
+local function newDot(button: TextButton, inset: number): Frame
+	local dot = Instance.new("Frame")
+	dot.Name = "New"
+	dot.AnchorPoint = Vector2.new(0.5, 0.5)
+	dot.Position = UDim2.new(1, -inset, 0, inset)
+	dot.Size = UDim2.fromOffset(12, 12)
+	dot.BackgroundColor3 = ShopUi.colors.bad
+	dot.Visible = false
+	ShopUi.corner(dot, 999)
+	ShopUi.stroke(dot, ShopUi.colors.ink, 2)
+	dot.Parent = button
+	return dot
+end
+
+-- Puts the red dot on a button at the left edge, or takes it off.
+function HangarMenu.dot(button: TextButton, isNew: boolean)
+	local found = button:FindFirstChild("New")
+	local dot = if found and found:IsA("Frame") then found else newDot(button, 2)
+	dot.Visible = isNew
+end
+
+-- Whether a button behind the folded ones has a dot, so that opening them always shows what is new.
 local function hasNews(shown: { Edge }): boolean
 	for _, edge in shown do
 		local dot = edge.button:FindFirstChild("New")
 		if dot and dot:IsA("GuiObject") and dot.Visible then
-			return true
-		end
-	end
-	for _, isNew in news do
-		if isNew then
 			return true
 		end
 	end
@@ -321,16 +342,7 @@ local function makeFold(): Fold
 		bar.Parent = burger
 		bars[at] = bar
 	end
-	local dot = Instance.new("Frame")
-	dot.Name = "New"
-	dot.AnchorPoint = Vector2.new(0.5, 0.5)
-	dot.Position = UDim2.new(1, -4, 0, 4)
-	dot.Size = UDim2.fromOffset(12, 12)
-	dot.BackgroundColor3 = ShopUi.colors.bad
-	dot.Visible = false
-	ShopUi.corner(dot, 999)
-	ShopUi.stroke(dot, ShopUi.colors.ink, 2)
-	dot.Parent = burger
+	local dot = newDot(burger, 4)
 	Pad.addMenu(burger)
 	burger.Activated:Connect(function()
 		isUnfolded = not isUnfolded
@@ -404,6 +416,10 @@ function HangarMenu.create(
 	gui.DisplayOrder = 2
 	gui.ResetOnSpawn = false
 	local toggle = HangarMenu.edgeButton(gui, string.upper(name))
+	if name == "Shop" then
+		shopButton = toggle
+		HangarMenu.dot(toggle, news[ON_SHOP] == true)
+	end
 	local canOpen = false
 	local setWanted = HangarMenu.addEdge(toggle, slot, function()
 		if place then
@@ -583,7 +599,7 @@ end
 
 -- Makes a window one of the shop's tabs: the tabs and the player's Scrap go in the heading.
 -- The window must be made with `shop`.
-function HangarMenu.addTab(menu: Menu, name: string, open: () -> ())
+function HangarMenu.addTab(menu: Menu, name: string, open: (item: string?) -> ())
 	local player = Players.LocalPlayer
 	menu.window.title.Text = "Shop"
 	menu.window.title.Size = UDim2.new(0, SHOP_NAME, 1, -2)
@@ -669,8 +685,8 @@ function HangarMenu.addTab(menu: Menu, name: string, open: () -> ())
 		row:GetPropertyChangedSignal("AbsoluteCanvasSize"):Connect(showTab)
 		row:GetPropertyChangedSignal("AbsoluteSize"):Connect(showTab)
 	end
-	openTab[name] = function()
-		open()
+	openTab[name] = function(item: string?)
+		open(item)
 		showTab()
 		-- The row has no places for its tabs until the open window has been drawn once.
 		task.delay(0, showTab)
@@ -701,20 +717,25 @@ function HangarMenu.addTab(menu: Menu, name: string, open: () -> ())
 	end
 end
 
--- Opens one of the shop's tabs, such as "Featured".
-function HangarMenu.open(name: string)
+-- Opens one of the shop's tabs, such as "Featured". With an `item`, such as a part's or a crate's id, the tab opens on
+-- it, if it knows how.
+function HangarMenu.open(name: string, item: string?)
 	local show = openTab[name]
 	if show then
-		show()
+		show(item)
 	end
 end
 
--- Puts a red dot on a shop tab while it has something new, on every window's row of tabs.
+-- Puts a red dot on a shop tab while it has something new, on every window's row of tabs. Crates that wait also put
+-- one on the Shop button.
 function HangarMenu.markNew(name: string, isNew: boolean)
 	if news[name] == isNew then
 		return
 	end
 	news[name] = isNew
+	if name == ON_SHOP and shopButton then
+		HangarMenu.dot(shopButton, isNew)
+	end
 	for _, row in tabRows do
 		local tab = row.tabs[name]
 		-- The open tab never needs a dot: the player is looking at it.

@@ -19,7 +19,7 @@ local TitlesScreen = {}
 local REFRESH_EVERY = 0.2
 local WIDTH, GAP = 420, 12
 local HEAD, ROW = 30, 54
-local BUTTON_WIDTH, BUTTON_HEIGHT = 92, 38
+local BUTTON_WIDTH, BUTTON_HEIGHT = 92, Ui.tall(38)
 -- Below this width the list sits in this share at the bottom, so the pilot stays visible above it.
 local NARROW, LOW_SHARE = 700, 0.5
 -- How fast the view moves to the pilot, and how far it stays from walls, in studs.

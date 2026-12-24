@@ -164,6 +164,18 @@ function MarketScreen.start()
 		menu.update(true, true)
 	end
 
+	-- The part another tab asked for, until the stock that was on its way has arrived.
+	local wanted: string? = nil
+	local function pick(id: string)
+		for _, offer in offers do
+			if offer.id == id and not bought[id] then
+				picked, pickedDeal = offer, nil
+				-- The Buy button is at the top.
+				menu.panel.CanvasPosition = Vector2.zero
+			end
+		end
+	end
+
 	-- Loads today's offers, and buys one first if it is given.
 	local function load(offer: BlackMarket.Offer?)
 		if busy then
@@ -199,6 +211,10 @@ function MarketScreen.start()
 			else
 				UiSounds.play("Failure")
 			end
+		end
+		if wanted then
+			pick(wanted)
+			wanted = nil
 		end
 		refresh()
 	end
@@ -263,10 +279,14 @@ function MarketScreen.start()
 	OfferMotion.lightUp(dealGrid, views, function()
 		return if menu.isShown() then "Black Market" else nil
 	end)
-	HangarMenu.addTab(menu, "Black Market", function()
+	HangarMenu.addTab(menu, "Black Market", function(item: string?)
 		message = ""
 		seen = stock
 		menu.show()
+		wanted = item
+		if item then
+			pick(item)
+		end
 		refresh()
 		load(nil)
 	end)

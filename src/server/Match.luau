@@ -562,6 +562,16 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			end
 		end
 
+		-- What the HUD needs to tell a squad that isn't ready how long it would take.
+		local function squadsWith(squads: number, filled: number): MatchClock.Counts
+			return { all = Squads.count(), ready = squads, bots = filled, needed = needed, alive = 0, launched = false }
+		end
+		local wait =
+			MatchClock.waitIfReady(clock, squadsWith(ready + 1, countBots(waiting, ready + 1, #airlocks, needed)))
+		published:SetAttribute("WaitIfReady", if wait then math.ceil(wait) else nil)
+		-- Whether the time left ends in a launch. With nobody ready it runs out and nothing happens.
+		published:SetAttribute("Starting", MatchClock.hasEnough(squadsWith(ready, bots)))
+
 		published:SetAttribute("Phase", clock.phase)
 		published:SetAttribute("TimeLeft", math.ceil(clock.timeLeft))
 		published:SetAttribute("Ready", shown)

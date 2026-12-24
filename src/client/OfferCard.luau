@@ -238,11 +238,11 @@ function OfferCard.create(parent: Instance, order: number): Offer
 			fits = math.floor(fits * BROKEN)
 		end
 		detail.TextWrapped = isBroken
-		detail.TextSize = math.max(math.min(letters, fits), 11)
+		detail.TextSize = math.max(math.min(letters, fits), 12)
 		local lines = if isBroken then 2 else rows
 		local high = math.max(size.Y * DETAIL, detail.TextSize * LINE)
 		detail.Size = UDim2.new(1, if isPlated then -12 else 0, 0, math.ceil(high * lines))
-		best.TextSize = math.max(math.floor(size.Y * 0.06), 11)
+		best.TextSize = math.max(math.floor(size.Y * 0.06), 12)
 		local wide = size.X * STAR
 		said.Text = `<font size="{math.max(math.floor(wide * 0.18), 9)}">{small or ""}</font>\n`
 			.. `<font size="{math.max(math.floor(wide * 0.28), 12)}">{big or ""}</font>`

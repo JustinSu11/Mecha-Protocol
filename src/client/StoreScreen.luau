@@ -6,8 +6,10 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local Crates = require(Shared:WaitForChild("Crates"))
 local Grades = require(Shared:WaitForChild("Grades"))
+local PartCompare = require(Shared:WaitForChild("PartCompare"))
 local PartInfo = require(Shared:WaitForChild("PartInfo"))
 local PartPrices = require(Shared:WaitForChild("PartPrices"))
 local Parts = require(Shared:WaitForChild("Parts"))
@@ -16,6 +18,7 @@ local StatBars = require(Shared:WaitForChild("StatBars"))
 local StoreList = require(Shared:WaitForChild("StoreList"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local LookPage = require(script.Parent:WaitForChild("LookPage"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
@@ -66,7 +69,7 @@ function StoreScreen.start()
 		return
 	end
 
-	local menu = HangarMenu.create("Shop", 0, true, true)
+	local menu = HangarMenu.create("Shop", -3, true, true)
 	local panel = menu.panel
 
 	-- The parts that pass the filters, and how many of them have a card so far.
@@ -87,6 +90,15 @@ function StoreScreen.start()
 	local stats: { Ui.Stat } = {}
 	for at = 1, StatBars.MOST do
 		stats[at] = Ui.stat(panel, 2 + at)
+	end
+	-- Under the bars: how the part compares with the one on the player's mech.
+	local versus, versusCard = Ui.card(panel, 15)
+	-- The mech in the player's dock, or nothing until the server has sent it.
+	local mech: BuildRules.Build? = nil
+	local function loadMech()
+		task.spawn(function()
+			mech = LookPage.load()
+		end)
 	end
 	local buyButton = Ui.button(panel, "", 20)
 	buyButton.Size = UDim2.new(1, 0, 0, 60)
@@ -183,6 +195,19 @@ function StoreScreen.start()
 				stat.bar.set(bar.share, Ui.gradeColor(part.grade))
 			end
 		end
+		local mine = if id and mech then PartCompare.mine(id, mech) else nil
+		local compared = if id
+				and part
+				and mine
+			then PartCompare.text(
+				Parts.list[mine].name,
+				PartCompare.changes(part, Parts.list[mine]),
+				Ui.colors.good:ToHex(),
+				Ui.colors.short:ToHex()
+			)
+			else nil
+		versusCard.Visible = compared ~= nil
+		versus.Text = compared or ""
 		local isHome = id == nil
 		menu.close.Text = if isHome then "CLOSE" else "BACK"
 		menu.split(not isHome)
@@ -297,6 +322,8 @@ function StoreScreen.start()
 		picked = id
 		have, spare, message = 0, 0, ""
 		panel.CanvasPosition = Vector2.zero
+		-- The mech can have changed since the last part.
+		loadMech()
 		ask("look", id)
 		-- With a keyboard or a controller, Roblox would select the lowest button and scroll the part's name away.
 		if GuiService.SelectedObject and picked == id then
@@ -365,6 +392,9 @@ function StoreScreen.start()
 		end
 	end)
 	local function open()
+		if picked then
+			loadMech()
+		end
 		menu.show()
 		refresh()
 	end

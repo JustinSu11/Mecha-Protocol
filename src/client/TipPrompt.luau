@@ -15,7 +15,7 @@ local TipPrompt = {}
 
 -- In pixels, as in the design, on a PC and on a phone held sideways. On a PC the panel sits below the crosshair, at 62%
 -- of the screen's height. On a phone it sits above the crosshair, clear of the FIRE button.
-local PC_SIZE, PHONE_SIZE = Vector2.new(252, 136), Vector2.new(164, 84)
+local PC_SIZE, PHONE_SIZE = Vector2.new(252, 136), Vector2.new(164, 88)
 local PC_AT, PHONE_TOP = 0.62, 76
 local PHONE_HEIGHT = 500
 -- The room it leaves to what is next to it.
@@ -140,14 +140,14 @@ function TipPrompt.start()
 		count.TextSize = if small then 15 else 20
 		count.Size = UDim2.fromOffset(if small then 30 else 42, if small then 30 else 42)
 		up.Visible = ready
-		up.Size = UDim2.fromOffset(if small then 110 else 148, if small then 32 else 46)
+		up.Size = UDim2.fromOffset(if small then 110 else 148, if small then Ui.tall(32) else 46)
 		up.TextSize = if small then 15 else 22
 		-- On touch it names Roblox's Jump button.
 		key.Text = if KeyNames.onPad()
 			then KeyNames.pad(Enum.KeyCode.ButtonA)
 			elseif KeyNames.onKeys() then "Space"
 			else "JUMP"
-		key.TextSize = if small then 11 else 14
+		key.TextSize = if small then 12 else 14
 		key.Size = UDim2.fromOffset(0, if small then 20 else 26)
 	end)
 end

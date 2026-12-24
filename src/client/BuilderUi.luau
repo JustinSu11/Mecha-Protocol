@@ -388,6 +388,18 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	tipSkip.Activated:Connect(function()
 		calls.skipTips()
 	end)
+	-- The row of a tip is too low for a thumb, so only the part that takes the tap is taller.
+	local reach = Instance.new("TextButton")
+	reach.BackgroundTransparency = 1
+	reach.Text = ""
+	reach.Selectable = false
+	reach.AnchorPoint = Vector2.new(0, 0.5)
+	reach.Position = UDim2.fromScale(0, 0.5)
+	reach.Size = UDim2.new(1, 0, 0, Ui.tall(0))
+	reach.Parent = tipSkip
+	reach.Activated:Connect(function()
+		calls.skipTips()
+	end)
 	local tipRing = TipRing.create()
 
 	-- The name of the part in hand, above the quick slots.

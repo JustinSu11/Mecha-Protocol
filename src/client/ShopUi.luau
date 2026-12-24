@@ -86,7 +86,8 @@ ShopUi.CONTROL = Ui.CONTROL
 ShopUi.PANEL_FADE = 0.12
 ShopUi.HEADER_HEIGHT = 52
 -- A tab's height, and its width: room for its name at about this many pixels a letter.
-local TAB_HEIGHT, TAB_ROOM, TAB_LETTER = 34, 26, 8.5
+ShopUi.tall = Ui.tall
+local TAB_HEIGHT, TAB_ROOM, TAB_LETTER = Ui.tall(34), 26, 8.5
 local TAB_TEXT, TAB_SIDES, TAB_GAP = 16, 10, 4
 -- How small tabs get where they don't fit, as a share of their size. Their letters are 12 pixels then.
 local TAB_LEAST = 0.75
@@ -379,7 +380,7 @@ function ShopUi.tabs(parent: Instance, names: { string }): { [string]: TextButto
 	row.Selectable = false
 	row.AutomaticCanvasSize = Enum.AutomaticSize.X
 	row.CanvasSize = UDim2.new()
-	Ui.pad(row, TAB_SIDES, 6)
+	Ui.pad(row, TAB_SIDES, (ShopUi.TABS_HEIGHT - TAB_HEIGHT) // 2)
 	local layout = Ui.list(row, TAB_GAP, true)
 	layout.VerticalAlignment = Enum.VerticalAlignment.Center
 	row.Parent = parent
@@ -393,7 +394,8 @@ function ShopUi.tabs(parent: Instance, names: { string }): { [string]: TextButto
 		local dot = Instance.new("Frame")
 		dot.Name = "New"
 		dot.AnchorPoint = Vector2.new(0.5, 0.5)
-		dot.Position = UDim2.new(1, -2, 0, 2)
+		-- A tall tab nearly fills its row, which would cut a dot that stands out above it.
+		dot.Position = UDim2.new(1, -2, 0, if TAB_HEIGHT > 34 then 4 else 2)
 		dot.Size = UDim2.fromOffset(10, 10)
 		dot.BackgroundColor3 = ShopUi.colors.bad
 		dot.Visible = false
@@ -473,7 +475,7 @@ function ShopUi.window(parent: Instance, name: string): Window
 	close.TextSize = 16
 	local function shape()
 		local isBack = close.Text == "BACK"
-		close.Size = UDim2.fromOffset(if isBack then 72 else 44, 36)
+		close.Size = UDim2.fromOffset(if isBack then 72 else 44, Ui.tall(36))
 		if not isBack and close.Text ~= "X" then
 			close.Text = "X"
 		end
@@ -612,13 +614,15 @@ function ShopUi.art(art: Frame)
 	spot.Size = UDim2.fromScale(1, 0.9)
 	-- The light swells and shrinks, so every card moves.
 	local swell = Instance.new("UIScale")
-	swell.Scale = SWELL_FROM
+	swell.Scale = if GuiService.ReducedMotionEnabled then 1 else SWELL_FROM
 	swell.Parent = spot
-	TweenService:Create(
-		swell,
-		TweenInfo.new(SWELL_TIME, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
-		{ Scale = SWELL_TO }
-	):Play()
+	if not GuiService.ReducedMotionEnabled then
+		TweenService:Create(
+			swell,
+			TweenInfo.new(SWELL_TIME, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+			{ Scale = SWELL_TO }
+		):Play()
+	end
 	-- One pixel in, so the card's own edge doesn't cut it off.
 	local edge = Instance.new("Frame")
 	edge.Name = "Edge"
@@ -822,9 +826,13 @@ function ShopUi.grade(item: Item, grade: number, muted: boolean?)
 		light.Offset = Vector2.new(-1, 0)
 		light.Parent = band
 		band.Parent = art
-		TweenService:Create(light, TweenInfo.new(SHINE_TIME, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1), {
-			Offset = Vector2.new(1, 0),
-		}):Play()
+		if not GuiService.ReducedMotionEnabled then
+			TweenService
+				:Create(light, TweenInfo.new(SHINE_TIME, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1), {
+					Offset = Vector2.new(1, 0),
+				})
+				:Play()
+		end
 	elseif tier ~= 3 and shine then
 		shine:Destroy()
 	end

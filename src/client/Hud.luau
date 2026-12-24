@@ -10,6 +10,7 @@ local AfterDeath = require(script.Parent:WaitForChild("AfterDeath"))
 local AlertBanner = require(script.Parent:WaitForChild("AlertBanner"))
 local Builder = require(script.Parent:WaitForChild("Builder"))
 local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
+local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local Guide = require(script.Parent:WaitForChild("Guide"))
 local HangarHead = require(script.Parent:WaitForChild("HangarHead"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
@@ -47,7 +48,7 @@ local LEVEL_PHASES = { Break = true, Waiting = true, Countdown = true }
 -- How far the plate sits from the left edge of a short screen during a fight.
 local SIDE = 10
 -- The button that skips the first fight, in pixels.
-local SKIP_WIDTH, SKIP_HEIGHT = 220, 40
+local SKIP_WIDTH, SKIP_HEIGHT = 220, 44
 -- On a controller it is a button held for this many seconds, next to the trigger that fires.
 local SKIP_HOLD = 0.6
 -- On phones, the full text would reach the crosshair or the menu.
@@ -507,6 +508,7 @@ end
 
 function Hud.start()
 	local player = Players.LocalPlayer
+	local started = os.clock()
 	-- The server only publishes this when the map can run matches.
 	local state = assert(ReplicatedStorage:WaitForChild("MatchState", math.huge))
 
@@ -583,6 +585,9 @@ function Hud.start()
 		return if newsSeen < NEWS_FOR then news else ""
 	end
 
+	-- How many contracts and achievements the reward sound has rung for.
+	local heard = 0
+
 	local function refresh()
 		local fighter = readFighter(player)
 		local screen, inElevator = TvScale.size(alertGui), isInElevator(player)
@@ -592,6 +597,7 @@ function Hud.start()
 		local isTight = (isNarrow or isShort) and isPracticing(player)
 		local isOpening = CrateScene.isPlaying() or RevealScreen.isOpen()
 		local step, prompt = Guide.read()
+		local wait = state:GetAttribute("WaitIfReady")
 		local mates, shownNews = player:GetAttribute("Squadmates"), if isTight then "" else readNews()
 		local winners = if typeof(winner) == "string" then winner else ""
 		-- With keys, the dials show the ability and the boost.
@@ -609,6 +615,8 @@ function Hud.start()
 			needed = number(state, "Needed"),
 			alive = number(state, "Alive"),
 			isReady = player:GetAttribute("Ready") == true,
+			isStarting = state:GetAttribute("Starting") == true,
+			waitIfReady = if typeof(wait) == "number" then wait else nil,
 			airlockTaken = player:GetAttribute("AirlockTaken") == true,
 			powerLimit = if isTight then 0 else number(player, "PowerLimit"),
 			mates = if typeof(mates) == "string" then mates else "",
@@ -626,6 +634,11 @@ function Hud.start()
 			showsLevel = showsLevel,
 			nextStep = if isTight then nil else readNextStep(player),
 		}
+		local rings
+		rings, heard = HudText.chime(shown.earned, heard, isOpening)
+		if rings then
+			GameSounds.play("Reward")
+		end
 		local full = HudText.format(shown)
 		local hasNews = shownNews ~= "" and string.find(full, shownNews, 1, true) ~= nil
 		local isCompact = isTight or ((isNarrow or isShort) and hasNews)
@@ -640,7 +653,8 @@ function Hud.start()
 			lines = { lines[1] }
 		end
 		-- The builder has a place for that line on its own bar.
-		if Builder.showClock(if lines[1] then lines[1].text else "") then
+		local isInBuilder = Builder.showClock(if lines[1] then lines[1].text else "")
+		if isInBuilder then
 			lines = {}
 		end
 		-- A window fills a phone. On bigger screens the first line fits above it.
@@ -709,7 +723,15 @@ function Hud.start()
 			-- The lines start 2% down the screen, and the plate at its very top.
 			teamRoom = nextMatch.frame.Size.Y.Offset + HEAD_GAP - 0.02 * screen.Y
 		end
-		local look: PlateLook = if ownScore then "Bare" elseif head then "Lines" else "Full"
+		-- The save's trouble goes under everything else, also where the other lines made room. The XP comes with the save.
+		local loadingFor = if player:GetAttribute("XP") == nil then os.clock() - started else nil
+		local notice = HudText.saveNotice(loadingFor, number(player, "SaveFails"))
+		if notice and not isOpening and not isInBuilder then
+			table.insert(lines, notice)
+		end
+		-- On its own it isn't the heading of the plate.
+		local isAlone = notice ~= nil and lines[1] == notice
+		local look: PlateLook = if ownScore then "Bare" elseif head or isAlone then "Lines" else "Full"
 		plate.show(lines, isNarrow or isShort, if isNarrow then screen.X - LINE_MARGIN else math.huge, look)
 		-- In a fight the lines go to the corner, out of the way of the arena.
 		local isAside = fighter ~= nil and (isShort or (ownScore ~= nil and not isNarrow))

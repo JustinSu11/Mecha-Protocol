@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Ability = require(Shared:WaitForChild("Ability"))
+local Repair = require(Shared:WaitForChild("Repair"))
 local Spotting = require(Shared:WaitForChild("Spotting"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
@@ -24,7 +25,7 @@ local SPOT_KEY, BOOST_KEY, ABILITY_KEY, REPAIR_KEY = "Q", "Ctrl", "E", "R"
 local SPOT_PAD, BOOST_PAD = Enum.KeyCode.ButtonR1, Enum.KeyCode.ButtonL2
 local ABILITY_PAD, REPAIR_PAD = Enum.KeyCode.ButtonL1, Enum.KeyCode.ButtonX
 
-type Dial = { frame: Frame, show: (text: string, share: number, color: Color3, key: string) -> () }
+type Dial = { frame: Frame, show: (text: string, share: number, color: Color3, key: string, isOff: boolean?) -> () }
 
 local function circle(parent: Instance, color: Color3): UIStroke
 	local made = Instance.new("Frame")
@@ -64,8 +65,9 @@ local function dial(parent: Instance, order: number): Dial
 	key.Position = UDim2.fromScale(0.5, 1)
 	return {
 		frame = frame,
-		show = function(text: string, share: number, color: Color3, keyText: string)
+		show = function(text: string, share: number, color: Color3, keyText: string, isOff: boolean?)
 			label.Text = text
+			label.TextColor3 = if isOff then Ui.colors.dim else Ui.colors.bone
 			cut.Size = UDim2.fromScale(1, math.clamp(share, 0, 1))
 			ring.Color = color
 			key.Text = keyText
@@ -135,7 +137,20 @@ function AbilityDials.start()
 
 			local isRepairing = mech:GetAttribute("Repairing") == true
 			local color = if isRepairing then Ui.colors.good else Ui.colors.bone
-			repair.show("REPAIR", 1, color, if onPad then KeyNames.pad(REPAIR_PAD) else REPAIR_KEY)
+			local scrap = mech:GetAttribute("Scrap")
+			local isOut = not isRepairing
+				and Repair.isOutOfScrap(
+					mech:GetAttribute("InMatch") == true,
+					if typeof(scrap) == "number" then scrap else 0
+				)
+			repair.show(
+				if isOut then "NO SCRAP" else "REPAIR",
+				1,
+				-- A grey ring: it can't be used.
+				if isOut then Ui.colors.line else color,
+				if onPad then KeyNames.pad(REPAIR_PAD) else REPAIR_KEY,
+				isOut
+			)
 		end
 		task.wait(REFRESH_EVERY)
 	end

@@ -302,7 +302,7 @@ function StatsScreen.start()
 	end
 	-- A name at the left and a number at the right of the same line.
 	local function pair(parent: Instance, y: number, tall: number, left: number, name: string, value: string): TextLabel
-		local pad, size = pick(12, 8), pick(14, 11)
+		local pad, size = pick(12, 8), pick(14, 12)
 		local label = text(parent, UiText.escape(name), size)
 		label.Position, label.Size = UDim2.fromOffset(left, y), UDim2.new(1, -left - pad - 70, 0, tall)
 		local number = text(parent, value, size, fonts.number)
@@ -322,7 +322,7 @@ function StatsScreen.start()
 			return y + 24 + pad
 		end
 		local power = BuildRules.power(build)
-		local small = `<font size="{pick(14, 11)}" color="#{colors.dim:ToHex()}"> POWER · {string.upper(
+		local small = `<font size="{pick(14, 12)}" color="#{colors.dim:ToHex()}"> POWER · {string.upper(
 			Brackets.of(power)
 		)}</font>`
 		local top = text(mechBox, UiText.number(power) .. small, pick(30, 18), fonts.number)
@@ -368,7 +368,7 @@ function StatsScreen.start()
 		name.Position = UDim2.fromOffset(x, tall / 2 + pick(5, 3))
 		name.Size = UDim2.new(1, -x - right, 0, pick(30, 20))
 		local title = if file.title then `{UiText.colored(UiText.escape(file.title), TITLE_COLOR)} · ` else ""
-		local clone = text(statsBox, `{title}Clone #{file.clone}`, pick(14, 11))
+		local clone = text(statsBox, `{title}Clone #{file.clone}`, pick(14, 12))
 		clone.TextColor3 = colors.dim
 		clone.Position = UDim2.fromOffset(x, tall / 2 + pick(5, 3))
 		clone.Size = UDim2.new(1, -x - right, 0, pick(20, 15))
@@ -377,7 +377,7 @@ function StatsScreen.start()
 		level.Position = UDim2.new(1, -pad, 0, tall / 2)
 		for _, part in
 			{
-				{ words = "LEVEL", size = pick(13, 11), font = fonts.title, y = 0, share = 0.42 },
+				{ words = "LEVEL", size = pick(13, 12), font = fonts.title, y = 0, share = 0.42 },
 				{ words = tostring(sheet.level), size = pick(26, 16), font = fonts.number, y = 0.38, share = 0.6 },
 			}
 		do
@@ -423,11 +423,11 @@ function StatsScreen.start()
 			frame.Position = UDim2.new(if isRight then 0.5 else 0, if isRight then gap / 2 else pad, 0, y)
 			local line = box(frame, 0, tileTall - 2, UDim.new(1, 0), 2, colors.line)
 			line.ZIndex = 2
-			local head = text(frame, tile[1], pick(13, 11), fonts.title)
+			local head = text(frame, tile[1], pick(13, 12), fonts.title)
 			head.TextColor3 = colors.dim
 			local big = text(frame, tile[2], pick(32, 20), fonts.number)
 			big.TextColor3 = colors.head
-			local low = text(frame, tile[3], pick(13, 11))
+			local low = text(frame, tile[3], pick(13, 12))
 			low.TextColor3 = colors.dim
 			local from = pick(8, 4)
 			for index, label in { head, big, low } do
@@ -454,7 +454,7 @@ function StatsScreen.start()
 		local most = math.max(sheet.guns, sheet.rams, sheet.blades, sheet.fists)
 		local names, counts, rowTall = pick(94, 69), pick(54, 41), pick(26, 17)
 		for _, way in ways do
-			local label = text(statsBox, way.name, pick(14, 11), fonts.title)
+			local label = text(statsBox, way.name, pick(14, 12), fonts.title)
 			label.Position, label.Size = UDim2.fromOffset(pad, y), UDim2.fromOffset(names - 6, rowTall)
 			local thick = pick(10, 7)
 			local track = box(
@@ -477,7 +477,7 @@ function StatsScreen.start()
 		local giants = text(
 			statsBox,
 			`<font color="#ffffff"><b>{UiText.number(sheet.giants)}</b></font> had at least twice {whose} Power`,
-			pick(14, 11)
+			pick(14, 12)
 		)
 		giants.TextColor3 = colors.dim
 		giants.Position, giants.Size = UDim2.fromOffset(pad, y + 2), UDim2.new(1, -2 * pad, 0, pick(22, 16))
@@ -560,13 +560,13 @@ function StatsScreen.start()
 		end
 		local headRight = cells(head, function(at)
 			return columns[at].name
-		end, pick(14, 11), fonts.title, colors.head)
-		local pilotHead = text(head, "PILOT", pick(14, 11), fonts.title)
+		end, pick(14, 12), fonts.title, colors.head)
+		local pilotHead = text(head, "PILOT", pick(14, 12), fonts.title)
 		pilotHead.TextColor3 = colors.head
 		pilotHead.Position, pilotHead.Size = UDim2.fromOffset(pad, 0), UDim2.new(1, -pad - headRight, 1, 0)
 
 		local rows = lines or {}
-		local rowTall, headTall = pick(52, 40), pick(30, 24)
+		local rowTall, headTall = math.max(pick(52, 40), ShopUi.tall(0) + 4), pick(30, 24)
 		local tall = math.max(#rows, 1) * rowTall
 		local shown = math.min(tall, room - headTall)
 		local list = Instance.new("ScrollingFrame")
@@ -607,7 +607,7 @@ function StatsScreen.start()
 			name.TextColor3 = ink
 			name.Position, name.Size = UDim2.fromOffset(nameAt, 0), UDim2.new(1, -nameAt - right, 1, 0)
 			if isMe then
-				local you = text(row, "YOU", pick(14, 11), fonts.title)
+				local you = text(row, "YOU", pick(14, 12), fonts.title)
 				you.TextColor3 = ink
 				you.AnchorPoint = Vector2.new(1, 0)
 				you.Position, you.Size = UDim2.new(1, -pad, 0, 0), UDim2.new(0, seeWide, 1, 0)
@@ -616,7 +616,8 @@ function StatsScreen.start()
 				local see = ShopUi.button(row, "See")
 				see.TextSize = pick(15, 12)
 				see.AnchorPoint = Vector2.new(1, 0.5)
-				see.Position, see.Size = UDim2.new(1, -pad, 0.5, 0), UDim2.fromOffset(seeWide, pick(34, 30))
+				see.Position, see.Size =
+					UDim2.new(1, -pad, 0.5, 0), UDim2.fromOffset(seeWide, ShopUi.tall(pick(34, 30)))
 				ShopUi.tint(see, if line.id == picked then "Main" else "Plain")
 				see.Activated:Connect(function()
 					picked = line.id
@@ -656,7 +657,8 @@ function StatsScreen.start()
 		local room = size.Y - top - margin
 		back.Visible = tab == HERE and seen ~= nil
 		back.TextSize = pick(15, 12)
-		back.Position, back.Size = UDim2.new(0, margin, 1, -margin), UDim2.fromOffset(pick(136, 112), pick(34, 32))
+		back.Position, back.Size =
+			UDim2.new(0, margin, 1, -margin), UDim2.fromOffset(pick(136, 112), ShopUi.tall(pick(34, 32)))
 		local backRoom = if back.Visible then back.Size.Y.Offset + pick(10, 6) else 0
 
 		-- The free part of the screen, where the mech stands: from `left` to `right`, and how tall it is.
@@ -699,7 +701,7 @@ function StatsScreen.start()
 		stage.Position, stage.Size = UDim2.fromOffset(left, 0), UDim2.fromOffset(right - left, standTall)
 
 		-- Words over the mech: whose it is beside the list, or why nothing is there yet.
-		caption.TextSize, under.TextSize = pick(22, 14), pick(15, 11)
+		caption.TextSize, under.TextSize = pick(22, 14), pick(15, 12)
 		caption.Position, caption.Size = UDim2.fromOffset(left, top + 4), UDim2.fromOffset(right - left, pick(28, 18))
 		under.Position = UDim2.fromOffset(left, top + 4 + pick(28, 18))
 		under.Size = UDim2.fromOffset(right - left, pick(20, 15))

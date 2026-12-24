@@ -57,7 +57,7 @@ local REPORT = "REPORT THE NAME OR SHAPE"
 -- What follows "TAP" on the report button while it waits for the second press.
 local REPORT_AGAIN = "AGAIN TO REPORT IT"
 -- How tall the row of tabs is, and the gap under it, in pixels.
-local TABS_HEIGHT, GAP = 36, 8
+local TABS_HEIGHT, GAP = Ui.tall(36), 8
 -- An open list is read again after this many seconds, unless the player is looking at a row.
 local REFRESH_AFTER = 300
 -- Below this width, in pixels, the open button joins the menu at the left.
@@ -172,15 +172,16 @@ function Tablet.start()
 	gui.ResetOnSpawn = false
 	gui.Parent = player:WaitForChild("PlayerGui")
 
-	local function ask(...: unknown): (boolean, unknown)
+	-- Returns whether it worked, then the answer or a problem to show, and with the board a line about the player.
+	local function ask(...: unknown): (boolean, unknown, unknown)
 		local args = table.pack(...)
-		local sent, worked, answer = pcall(function()
+		local sent, worked, answer, own = pcall(function()
 			return remote:InvokeServer(table.unpack(args, 1, args.n))
 		end)
 		if not sent then
-			return false, "Couldn't reach the server. Try again."
+			return false, "Couldn't reach the server. Try again.", nil
 		end
-		return worked == true, answer
+		return worked == true, answer, own
 	end
 
 	-- Only a keyboard has a key for it.
@@ -222,8 +223,14 @@ function Tablet.start()
 
 	local filterButton = Ui.button(window.body, "")
 	filterButton.Position = UDim2.fromOffset(0, top)
-	filterButton.Size = UDim2.new(0.55, -GAP, 0, 36)
+	filterButton.Size = UDim2.new(0.55, -GAP, 0, TABS_HEIGHT)
 	filterButton.TextSize = 15
+
+	-- The player's own place or score, above this week's board where the archive lists have their filter.
+	local you = Ui.label(window.body, "", 14, Ui.fonts.strong)
+	you.Position = UDim2.fromOffset(0, top)
+	you.Size = UDim2.new(0.55, -GAP, 0, 36)
+	you.Visible = false
 
 	local side = Ui.scroll(window.body, 6, 1)
 	side.AnchorPoint = Vector2.new(1, 0)
@@ -307,7 +314,7 @@ function Tablet.start()
 	local function showFilter(visible: boolean)
 		filterButton.Visible = visible
 		filterButton.Text = string.upper(`Moves on: {if movement then MOVEMENT_NAMES[movement] else "anything"}`)
-		local listTop = if visible then top + 36 + GAP else top
+		local listTop = if visible then top + TABS_HEIGHT + GAP else top
 		rows.Position = UDim2.fromOffset(0, listTop)
 		rows.Size = UDim2.new(0.55, -GAP, 1, -listTop)
 	end
@@ -383,10 +390,12 @@ function Tablet.start()
 			return
 		end
 		busy = true
+		you.Visible = false
+		showFilter(filterButton.Visible)
 		status.Text = "Loading..."
 		fill({})
 		status.Text = "Loading..."
-		local worked, answer = ask(...)
+		local worked, answer, own = ask(...)
 		busy = false
 		-- Counted from here, so the server's own copy of the list is older than this and gets read again too.
 		loadedAt = os.clock()
@@ -395,6 +404,12 @@ function Tablet.start()
 			return
 		end
 		local first = ...
+		if type(own) == "string" then
+			you.Text, you.Visible = own, true
+			-- The list starts below it. `showFilter` moves it back up for the next list.
+			local below = top + you.Size.Y.Offset + GAP
+			rows.Position, rows.Size = UDim2.fromOffset(0, below), UDim2.new(0.55, -GAP, 1, -below)
+		end
 		fill(readItems(answer, first == "board"))
 	end
 

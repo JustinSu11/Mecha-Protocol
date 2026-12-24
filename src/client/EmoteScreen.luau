@@ -22,7 +22,7 @@ local EmoteScreen = {}
 local REFRESH_EVERY = 0.6
 -- The hole in the wheel, as a share of its radius.
 local HOLE = 0.34
-local DONE_WIDTH, DONE_HEIGHT = 72, 36
+local DONE_WIDTH, DONE_HEIGHT = 72, Ui.tall(36)
 
 type Card = { button: TextButton, slot: Frame, name: TextLabel, place: TextLabel, edge: UIStroke, emote: List.Emote }
 

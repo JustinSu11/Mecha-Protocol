@@ -278,5 +278,6 @@ assert(row() == "MACHINE GUN ×1, CANNON ×1", `The row shows {row()}`)
 leave(first)
 leave(children[#children])
 frame()
-assert(not mark.Visible, "With no gun left there is no crosshair")
+-- Losing the last gun must not look like a broken screen: the pilot still has to see where they look.
+assert(mark.Visible, "The crosshair is gone once every gun broke off")
 print("ok: the weapon row and crosshair read 400 parts once, and again after a change")

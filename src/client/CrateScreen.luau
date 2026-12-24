@@ -1,6 +1,7 @@
 --!strict
 -- The shop's Crates tab: a card for every crate, and a page for each with its odds, where it is opened and bought.
 -- The server decides what is inside.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -84,9 +85,13 @@ function CrateScreen.start()
 	local busy = false
 	-- The crate whose page is on the screen. Players can only buy from there, so they always see the odds first.
 	local viewing: string? = nil
+	-- How the last try to buy on this page went.
+	local bought: { id: string, worked: boolean, text: string }? = nil
 	-- Whether the player is choosing the part to chase, and which kind of part the cards show.
 	local picking = false
 	local pickKind = choice
+	-- How many waiting crates the player has seen in this window, for the red dot.
+	local seen = 0
 	local choices: { [string]: TextButton } = {}
 	local cards: { [string]: Ui.Item } = {}
 
@@ -151,9 +156,10 @@ function CrateScreen.start()
 		markLine.Position = UDim2.fromOffset(x, y + nameTall)
 		markLine.Size = UDim2.new(1, -taken, 0, 32)
 		local below = y + nameTall + 32 + 6
-		chooseButton.Position = UDim2.new(1, 0, 0, if isBeside then (MARK_ART - 40) / 2 else below)
-		chooseButton.Size = if isBeside then UDim2.fromOffset(MARK_BUTTON, 40) else UDim2.new(1, 0, 0, 40)
-		chaseRow.Size = UDim2.new(1, 0, 0, if isBeside then MARK_ART else below + 40)
+		local tall = Ui.tall(40)
+		chooseButton.Position = UDim2.new(1, 0, 0, if isBeside then (MARK_ART - tall) / 2 else below)
+		chooseButton.Size = if isBeside then UDim2.fromOffset(MARK_BUTTON, tall) else UDim2.new(1, 0, 0, tall)
+		chaseRow.Size = UDim2.new(1, 0, 0, if isBeside then MARK_ART else below + tall)
 	end
 	chaseRow:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitChase)
 	fitChase()
@@ -208,6 +214,12 @@ function CrateScreen.start()
 	local crateTitle = Ui.section(panel, "Crates", 310)
 	local crateGrid = Ui.cards(panel, 311, true)
 
+	-- Why a try to buy failed, right above the button that was pressed.
+	local failText = Ui.label(panel, "", 15, Ui.fonts.strong)
+	failText.Size = UDim2.new(1, 0, 0, 20)
+	failText.AutomaticSize = Enum.AutomaticSize.Y
+	failText.TextColor3 = Ui.colors.short
+	failText.LayoutOrder = 999
 	-- The last thing on a crate's page, so players scroll past every chance before they can buy.
 	local buyButton = Ui.button(panel, "", 1000)
 	buyButton.Size = UDim2.new(1, 0, 0, 60)
@@ -433,11 +445,18 @@ function CrateScreen.start()
 			Ui.countTag(card.tag)
 			local offer = Products.offers("Crate", crateId)[1]
 			local robux = offer and RobuxPrices.get(offer.product)
-			local price, isPrice = BuyText.crate(crate.price, robux, if isChecking then nil else canBuy)
+			local canPay = not crate.price or Ui.scrap() >= crate.price
+			local price, isPrice = BuyText.crate(
+				crate.price,
+				robux,
+				if isChecking then nil else canBuy,
+				(if canPay then Ui.colors.scrap else Ui.colors.short):ToHex(),
+				Ui.colors.bone:ToHex()
+			)
 			Ui.setPrice(
 				card,
 				if isPrice then price else UiText.colored(price, Ui.colors.dim:ToHex()),
-				robux ~= nil or not crate.price or not canBuy or Ui.scrap() >= crate.price
+				canPay or not canBuy
 			)
 		end
 		menu.close.Text = if isHome then "CLOSE" else "BACK"
@@ -445,7 +464,9 @@ function CrateScreen.start()
 		crateTitle.Text = if total > 0
 			then "Crates"
 			else "Crates: none to open yet. Earn them with daily match rewards."
-		HangarMenu.markNew("Crates", total > 0)
+		local isNew
+		isNew, seen = Crates.dot(total, seen, menu.isShown())
+		HangarMenu.markNew("Crates", isNew)
 		crateGrid.Visible = isHome
 		if isHome then
 			picking = false
@@ -459,6 +480,9 @@ function CrateScreen.start()
 		kindTitle.Visible = isPage
 		kindGrid.Visible = not isHome
 		offerRow.Visible = false
+		local note = if bought and isPage and bought.id == id then bought else nil
+		failText.Visible = note ~= nil and not note.worked
+		failText.Text = if note then note.text else ""
 		local promise = if id and isPage then Crates.list[id].promise else nil
 		promiseBox.Visible = promise ~= nil
 		if promise then
@@ -540,6 +564,7 @@ function CrateScreen.start()
 			end
 			hadBefore = have
 			info.Text = `<font size="24"><b>{UiText.colored(crate.name, hex)}</b></font>\n`
+				.. (if note and note.worked then `<b>{UiText.colored(note.text, Ui.colors.good:ToHex())}</b>\n` else "")
 				.. `<b>You have {have} to open.</b> Each one holds 1 {string.lower(choice)} part and 3 smaller parts.\n`
 				.. (if short > 0
 					then UiText.colored(
@@ -557,8 +582,8 @@ function CrateScreen.start()
 						elseif crate.price then "This crate also comes from playing."
 						elseif
 							#Products.offers("Crate", id) == 0
-						then "This crate comes from hard achievements and the weekly leaderboard. Robux sales are coming soon."
-						else "This crate comes from hard achievements and the weekly leaderboard."
+						then "This crate comes from hard awards and the weekly leaderboard. Robux sales are coming soon."
+						else "This crate comes from hard awards and the weekly leaderboard."
 				)
 		else
 			openButton.Visible, openManyButton.Visible, buyButton.Visible = false, false, false
@@ -586,6 +611,7 @@ function CrateScreen.start()
 			return
 		end
 		busy = true
+		bought = nil
 		local sent, parts = pcall(function()
 			return open:InvokeServer(id, choice, many)
 		end)
@@ -656,6 +682,7 @@ function CrateScreen.start()
 		card.button.Activated:Connect(function()
 			if hasPage(id) then
 				viewing = id
+				bought = nil
 				hadBefore = count(id)
 				panel.CanvasPosition = Vector2.zero
 				refresh()
@@ -668,16 +695,24 @@ function CrateScreen.start()
 			return
 		end
 		busy = true
-		local sent, bought = pcall(function()
+		local sent, answer = pcall(function()
 			return buy:InvokeServer(id)
 		end)
 		busy = false
-		UiSounds.result(sent and bought == true)
-		local name = Crates.list[id].name
-		message = if sent and bought == true then `You bought a {name}.` else `You can't buy a {name} right now.`
-		viewing = nil
-		panel.CanvasPosition = Vector2.zero
+		local worked = sent and answer == true
+		UiSounds.result(worked)
+		local crate = Crates.list[id]
+		local short = if crate.price then crate.price - Ui.scrap() else 0
+		bought = { id = id, worked = worked, text = BuyText.crateBought(crate.name, worked, short) }
+		-- The page stays. After a purchase it goes to the top, where the button to open the crate is.
+		if worked and viewing == id then
+			panel.CanvasPosition = Vector2.zero
+		end
 		refresh()
+		-- A keyboard's or a controller's selection moves to that button too.
+		if worked and viewing == id and GuiService.SelectedObject and openButton.Visible then
+			GuiService.SelectedObject = openButton
+		end
 	end)
 	for at, card in offers do
 		card.button.Activated:Connect(function()
@@ -762,8 +797,14 @@ function CrateScreen.start()
 			end
 		end,
 	})
-	HangarMenu.addTab(menu, "Crates", function()
+	HangarMenu.addTab(menu, "Crates", function(item: string?)
+		if item and hasPage(item) then
+			viewing = item
+			hadBefore = count(item)
+			panel.CanvasPosition = Vector2.zero
+		end
 		picking = false
+		bought = nil
 		menu.show()
 		refresh()
 	end)

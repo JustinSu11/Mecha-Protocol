@@ -92,7 +92,7 @@ local function smallButton(parent: Instance, words: string, look: ShopUi.Look, t
 	button.TextSize = size
 	button.TextWrapped = false
 	button.AnchorPoint = Vector2.new(1, 0.5)
-	button.Size = UDim2.fromOffset(BUTTON_ROOM + math.ceil(#words * size * LETTER), tall)
+	button.Size = UDim2.fromOffset(BUTTON_ROOM + math.ceil(#words * size * LETTER), ShopUi.tall(tall))
 	ShopUi.tint(button, look)
 	return button
 end
@@ -338,7 +338,7 @@ function ClanScreen.start()
 		top.AnchorPoint = Vector2.new(0, 1)
 		top.Position = UDim2.new(0, x, 0.5, pick(3, 2))
 		top.Size = UDim2.new(1, -x - right, 0, pick(22, 18))
-		local low = text(row, under, pick(13, 11))
+		local low = text(row, under, pick(13, 12))
 		low.TextColor3 = colors.dim
 		low.Position = UDim2.new(0, x, 0.5, pick(3, 2))
 		low.Size = UDim2.new(1, -x - right, 0, pick(16, 14))
@@ -439,13 +439,14 @@ function ClanScreen.start()
 		line(panel, top - 1, 1)
 		local head = pick(28, 18)
 		for at, title in { "PILOT", "SCORE THIS WEEK" } do
-			local label = text(panel, title, pick(13, 11), fonts.title)
+			local label = text(panel, title, pick(13, 12), fonts.title)
 			label.TextColor3 = colors.dim
 			label.Position = UDim2.fromOffset(pick(60, 43), top)
 			label.Size = UDim2.new(1, -pick(60, 43) - pick(60, 47), 0, head)
 			label.TextXAlignment = if at == 1 then Enum.TextXAlignment.Left else Enum.TextXAlignment.Right
 		end
-		local tall, foot = pick(50, 39), pick(54, 44)
+		-- Rows and the foot leave a little room around the buttons in them.
+		local tall, foot = math.max(pick(50, 39), ShopUi.tall(0) + 4), math.max(pick(54, 44), ShopUi.tall(0) + 4)
 		local isOpen = false
 		for _, pilot in pilots do
 			isOpen = isOpen or (pilot.user == managed and #Clans.actions(mine, pilot.role) > 0)
@@ -472,7 +473,7 @@ function ClanScreen.start()
 			if #actions > 0 then
 				local more = smallButton(row, if isManaged then "▲" else "▼", "Plain", pick(34, 30), 14)
 				more.Position = UDim2.new(1, -pad, 0.5, 0)
-				more.Size = UDim2.fromOffset(34, pick(34, 30))
+				more.Size = UDim2.fromOffset(ShopUi.tall(34), ShopUi.tall(pick(34, 30)))
 				-- The whole line opens the buttons, so a thumb can't miss.
 				local hit = Instance.new("TextButton")
 				hit.BackgroundTransparency = 1
@@ -507,7 +508,7 @@ function ClanScreen.start()
 					button.AnchorPoint = Vector2.new(0, 0.5)
 					local width = -(2 * pad - gap) * share - gap
 					button.Position = UDim2.new((column - 1) * share, pad + (column - 1) * (width + gap), 0.5, 0)
-					button.Size = UDim2.new(share, width, 0, pick(34, 31))
+					button.Size = UDim2.new(share, width, 0, ShopUi.tall(pick(34, 31)))
 					button.Activated:Connect(function()
 						if not NEEDS_SURE[action] or isSure(key) then
 							managed = nil
@@ -547,7 +548,8 @@ function ClanScreen.start()
 		table.sort(others, function(one: Player, two: Player)
 			return string.lower(one.DisplayName) < string.lower(two.DisplayName)
 		end)
-		local tall, foot, pad = pick(50, 39), pick(54, 44), pick(14, 9)
+		local tall, foot, pad =
+			math.max(pick(50, 39), ShopUi.tall(0) + 4), math.max(pick(54, 44), ShopUi.tall(0) + 4), pick(14, 9)
 		local list, bottom = listAt(top, math.max(#others, 1) * tall, foot)
 		if #others == 0 then
 			local empty = text(line(list, 0, tall), "Nobody else is here right now", pick(15, 12))
@@ -709,7 +711,7 @@ function ClanScreen.start()
 		local price = offer and RobuxPrices.get(offer.product)
 		local button = ShopUi.button(panel, "")
 		button.Position = UDim2.fromOffset(pad, y)
-		button.Size = UDim2.new(1, -2 * pad, 0, pick(56, 42))
+		button.Size = UDim2.new(1, -2 * pad, 0, ShopUi.tall(pick(56, 42)))
 		button.TextSize = pick(22, 17)
 		if isBusy or isBuying then
 			button.Text = "One moment"
@@ -730,7 +732,7 @@ function ClanScreen.start()
 				startClan()
 			end
 		end)
-		y += pick(56, 42) + pick(6, 3)
+		y += ShopUi.tall(pick(56, 42)) + pick(6, 3)
 		local foot = pick(44, 34)
 		local usual = if isPaid
 			then "Paid. Pick a name and a tag nobody has yet."
@@ -843,7 +845,7 @@ function ClanScreen.start()
 			name.AnchorPoint = Vector2.new(0, 1)
 			name.Position = UDim2.new(0, pad, 0.5, 3)
 			name.Size = UDim2.new(1, -pad - right, 0, pick(28, 20))
-			local detail = text(row, "", pick(14, 11))
+			local detail = text(row, "", pick(14, 12))
 			detail.TextColor3 = colors.dim
 			detail.Position = UDim2.new(0, pad, 0.5, 3)
 			detail.Size = UDim2.new(1, -pad - right, 0, pick(20, 15))

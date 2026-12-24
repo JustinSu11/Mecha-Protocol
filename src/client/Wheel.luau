@@ -71,7 +71,7 @@ local STRIP, STRIP_SHARE = 16, 0.1
 -- How far below the head the middle of a pilot is, and how far away the pilot can be, in studs.
 local CHEST, REACH = 2, 24
 -- The buttons in the corners, in pixels.
-local CORNER_GAP, CORNER_HEIGHT, MORE_WIDTH = 16, 42, 146
+local CORNER_GAP, CORNER_HEIGHT, MORE_WIDTH = 16, 44, 146
 -- How far the stick has to be pushed to point.
 local STICK_PUSH = 0.5
 -- Above the weapon bar and the other things that use the number keys.
