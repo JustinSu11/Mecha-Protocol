@@ -20,6 +20,9 @@ local ABOVE = 1
 -- Terrain is made of cells this many studs wide. The hole for a shaft stays one cell inside the lid, so the lid hides
 -- its edge.
 local CELL = 4
+-- Terrain rounds off the corners of a hole, and stuck through the walls of the shaft there. So this far below the ground, in
+-- studs, the hole is this much wider on each side.
+local CRUST, WIDER = 3 * CELL, 2 * CELL
 
 local function part(parent: Instance, name: string): BasePart
 	local found = parent:FindFirstChild(name)
@@ -38,22 +41,6 @@ local function shaftUnder(shafts: Instance, platform: BasePart): Model
 		end
 	end
 	error(`No shaft under {platform:GetFullName()}`)
-end
-
--- A black sheet under the lid. The ground isn't cut open, so this is what others see when the lid slides away.
-local function addShade(model: Model, hatch: BasePart, frame: CFrame)
-	local shade = Instance.new("Part")
-	shade.Name = "Shade"
-	shade.Size = Vector3.new(hatch.Size.X, 0.1, hatch.Size.Z)
-	shade.CFrame = frame * CFrame.new(0, 0.1 - ABOVE, 0)
-	shade.Color = Color3.new()
-	shade.Material = Enum.Material.SmoothPlastic
-	shade.Anchored = true
-	shade.CanCollide = false
-	shade.CanQuery = false
-	shade.CanTouch = false
-	shade.CastShadow = false
-	shade.Parent = model
 end
 
 -- Closes the hole in the ground where the lift stood on the map, with the same kind of ground as around it.
@@ -90,7 +77,6 @@ function Lifts.take(yard: Model): { Lift }
 		local platform, hatch = part(model, "Platform"), part(model, "Hatch")
 		local frame = platform.CFrame * CFrame.new(0, platform.Size.Y / 2, 0)
 		shaftUnder(shafts, platform).Parent = model
-		addShade(model, hatch, frame)
 		local pieces: { [BasePart]: CFrame } = {}
 		local half = Vector3.zero
 		for _, item in model:GetDescendants() do
@@ -120,7 +106,7 @@ function Lifts.place(yard: Model, lift: Lift, site: CFrame)
 	-- The arena's ground is terrain, which fills the shaft. Dig it out, and keep what was there.
 	local terrain = workspace.Terrain
 	local half = lift.half
-	local reach = math.sqrt(half.X ^ 2 + half.Z ^ 2)
+	local reach = math.sqrt((half.X + WIDER) ^ 2 + (half.Z + WIDER) ^ 2)
 	local at = site.Position
 	local corner = Vector3int16.new(
 		math.floor((at.X - reach) / CELL),
@@ -136,6 +122,11 @@ function Lifts.place(yard: Model, lift: Lift, site: CFrame)
 	terrain:FillBlock(
 		site * CFrame.new(0, (CELL * 2 - half.Y) / 2, 0),
 		Vector3.new(half.X * 2 - CELL, half.Y + CELL * 2, half.Z * 2 - CELL),
+		Enum.Material.Air
+	)
+	terrain:FillBlock(
+		site * CFrame.new(0, (-CRUST - half.Y) / 2, 0),
+		Vector3.new(half.X * 2 - CELL + WIDER * 2, half.Y - CRUST, half.Z * 2 - CELL + WIDER * 2),
 		Enum.Material.Air
 	)
 	for piece, offset in lift.pieces do
