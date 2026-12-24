@@ -27,6 +27,23 @@ for ready, seconds in { [0] = 300, [8] = 227.5, [16] = 155, [24] = 82.5, [32] = 
 	end
 end
 
+-- The HUD says how long a match takes once your squad gets in. Alone on a server, bots fill in and it is 10 seconds.
+local function filledBy(ready: number, bots: number, all: number): Clock.Counts
+	return { all = all, ready = ready, bots = bots, needed = 4, alive = 0, launched = false }
+end
+local idle = Clock.new()
+assert(Clock.waitIfReady(idle, filledBy(1, 3, 1)) == 10)
+-- With more squads on the server the break is longer, but never over a minute once there are enough.
+assert(Clock.waitIfReady(idle, filledBy(1, 3, 8)) == 60)
+assert(idle.timeLeft == 300 and idle.enoughFor == nil, "Asking changed the clock")
+-- Time already waited counts, so near the end of the break it is what is left.
+untilChange(idle, filledBy(0, 0, 1), 295)
+assert(Clock.waitIfReady(idle, filledBy(1, 3, 1)) == 5)
+-- After the break ran out with nobody ready, a squad gets the 10-second countdown.
+assert(untilChange(idle, filledBy(0, 0, 8), 10) == "Waiting")
+assert(Clock.waitIfReady(idle, filledBy(1, 3, 8)) == 10)
+assert(Clock.waitIfReady(idle, filledBy(1, 0, 8)) == nil, "Without enough squads there is no time to give")
+
 -- Bots make up for missing squads, and then the wait is a minute at most.
 local short = { all = 4, ready = 2, needed = 4, alive = 0, launched = false }
 assert(untilChange(Clock.new(), short, 400) == "Waiting")

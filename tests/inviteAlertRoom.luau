@@ -44,9 +44,20 @@ local playerGui = {
 	end,
 }
 local gui = anything()
+local function same(size: number): number
+	return size
+end
+local ShopUi = anything()
+ShopUi.text, ShopUi.tall = same, same
 gui.AbsolutePosition = Vector2.new(0, 0)
 local modules: { [string]: any } = {
 	EdgeColumn = require("../src/shared/EdgeColumn"),
+	ShopUi = ShopUi,
+	TipEdge = {
+		of = function()
+			return 0
+		end,
+	},
 	TvScale = {
 		fit = function() end,
 		at = function(point)

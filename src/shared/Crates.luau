@@ -341,4 +341,11 @@ function Crates.dryAtBest(parts: { string }, before: number): number
 	return before + (assert(table.find(parts, Crates.best(parts))) - 1) // (EXTRAS + 1)
 end
 
+-- The red dot for crates that wait: on until the player has seen them, and again once more come. `seen` is how many
+-- they had when they last looked. Returns whether to show it, and the new `seen`.
+function Crates.dot(waiting: number, seen: number, isLooking: boolean): (boolean, number)
+	local now = if isLooking then waiting else math.min(seen, waiting)
+	return waiting > now, now
+end
+
 return Crates

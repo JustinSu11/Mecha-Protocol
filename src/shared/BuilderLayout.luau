@@ -1,8 +1,10 @@
 --!strict
--- Where the builder's pieces go for a screen size, in pixels, as in the two Builder frames in docs/screens. A bar across
--- the top is always there. While building, the mech has the middle, its numbers sit at the right and the quick slots at
+-- Where the builder's pieces go for a screen size, in pixels, as in the two builder frames of the design. A bar across
+-- the very top of the screen is always there, beside Roblox's own buttons. While building, the mech has the middle, its numbers sit at the right and the quick slots at
 -- the bottom. The part list opens over the middle: the kinds at the left, the cards, and the picked part at the right.
 local GridFit = require("./GridFit")
+local TextPx = require("./TextPx")
+local UiText = require("./UiText")
 
 local BuilderLayout = {}
 
@@ -62,12 +64,21 @@ BuilderLayout.BUTTON_GAP, BuilderLayout.BAR = 4, 8
 BuilderLayout.BLOCKS = 4
 
 local GAP = 8
--- The most the Power and the clock take on the bar.
-local POWER, CLOCK = 230, 190
+-- How tall the panel with the mech's numbers is, on a computer and on a phone: its strip, three numbers and a line that
+-- says whether it can fight, with as much room below them as at the sides.
+local NUMBERS, PHONE_NUMBERS = 116, 97
+-- The most the Power and the clock take on the bar, and the least the clock needs.
+local POWER, CLOCK, LEAST_CLOCK = 230, 190, 90
 
--- The Power goes left of the clock, and the clock left of EXIT.
+-- The Power goes in the middle of the room between the tools and EXIT, with the clock at its right. Where that leaves the
+-- clock too little, the Power moves left to make room.
 local function middle(from: number, to: number, y: number, h: number): (Rect, Rect)
 	local room = to - from
+	local side = (room - POWER) // 2
+	if side >= LEAST_CLOCK + GAP then
+		local wide = math.min(CLOCK, side - GAP)
+		return { x = from + side, y = y, w = POWER, h = h }, { x = to - wide, y = y, w = wide, h = h }
+	end
 	local clock = math.min(CLOCK, math.floor(room * 0.42))
 	local power = math.min(POWER, room - clock - GAP)
 	return { x = to - clock - GAP - power, y = y, w = power, h = h }, { x = to - clock, y = y, w = clock, h = h }
@@ -94,7 +105,16 @@ local function fillCards(layout: Layout, list: Rect, least: number, tall: number
 	layout.card = { w = GridFit.cell(room, layout.columns, gap), h = tall }
 end
 
-local function computer(width: number, height: number, drawer: Drawer?, isPainting: boolean, hasBlocks: boolean): Layout
+local function computer(
+	width: number,
+	height: number,
+	drawer: Drawer?,
+	isPainting: boolean,
+	hasBlocks: boolean,
+	left: number,
+	right: number,
+	onTouch: boolean
+): Layout
 	local edge, bar, side, numbers = 16, 52, 168, 220
 	local top = bar + 14
 	-- The quick slots fit between the two columns.
@@ -102,39 +122,46 @@ local function computer(width: number, height: number, drawer: Drawer?, isPainti
 	local slot = math.min(56, (width - 2 * (edge + numbers + GAP) - (slots - 1) * BuilderLayout.SLOT_GAP) // slots)
 	local hotbar = hotbarAt(width, height, edge, slot)
 	local tag = { x = 0, y = hotbar.y - 38, w = 0, h = 30 }
-	local toolsAt, toolsWidth, endsWidth = 92, 4 * 98 + 12, 132
-	local endsAt = width - edge - endsWidth
-	local power, clock = middle(toolsAt + toolsWidth + GAP, endsAt - GAP, 8, 34)
+	local titleAt = math.max(edge, left)
+	local toolsAt, toolsWidth, endsWidth = titleAt + 76, 4 * 98 + 12, 132
+	local endsAt = width - math.max(edge, right) - endsWidth
+	local power, clock = middle(toolsAt + toolsWidth + GAP, endsAt - GAP, 9, 34)
 	local free = { x = edge + numbers + GAP, y = bar + GAP, w = 0, h = 0 }
 	free.w = width - 2 * free.x
 	free.h = tag.y - 32 - free.y
 	tag.x, tag.w = free.x, free.w
 	local layout: Layout = {
 		compact = false,
-		look = drawer == nil,
+		-- A finger taps the mech itself, so a tablet has no crosshair.
+		look = drawer == nil and not onTouch,
 		bar = { x = 0, y = 0, w = width, h = bar },
-		title = { x = edge, y = 0, w = toolsAt - edge, h = bar },
-		tools = { x = toolsAt, y = 8, w = toolsWidth, h = 34 },
+		title = { x = titleAt, y = 0, w = toolsAt - titleAt, h = bar },
+		tools = { x = toolsAt, y = 9, w = toolsWidth, h = 34 },
 		power = power,
 		clock = clock,
-		ends = { x = endsAt, y = 8, w = endsWidth, h = 34 },
+		ends = { x = endsAt, y = 9, w = endsWidth, h = 34 },
 		blockColumns = BuilderLayout.BLOCKS,
 		moreColumns = 2,
 		columns = 2,
 		card = { w = 0, h = 0 },
 		gap = 0,
-		mech = { x = width - edge - numbers, y = top, w = numbers, h = 152 },
+		mech = { x = width - edge - numbers, y = top, w = numbers, h = NUMBERS },
 		hint = { x = free.x, y = tag.y - 28, w = free.w, h = 24 },
 		tag = tag,
 		hotbar = hotbar,
 		slot = slot,
 		free = free,
 	}
+	local tall = if onTouch then 3 * 44 + 2 * BuilderLayout.BUTTON_GAP else 110
+	local more = { x = edge, y = height - edge - tall, w = side, h = tall }
 	if not drawer then
-		layout.help = { x = edge, y = height - edge - 164, w = 190, h = 164 }
+		if onTouch then
+			layout.more = more
+		else
+			layout.help = { x = edge, y = height - edge - 164, w = 190, h = 164 }
+		end
 		return layout
 	end
-	local more = { x = edge, y = height - edge - 110, w = side, h = 110 }
 	layout.more = more
 	if drawer == "Stats" then
 		layout.mech = nil
@@ -148,21 +175,21 @@ local function computer(width: number, height: number, drawer: Drawer?, isPainti
 		free.w -= wide - numbers
 	else
 		layout.kinds = { x = edge, y = top, w = side, h = more.y - GAP - top }
-		local left, right = edge + side + 10, width - edge - numbers
-		local across, bottom = right - 16 - left, hotbar.y - 32
-		layout.search = { x = left, y = top, w = across, h = 34 }
+		local from, to = edge + side + 10, width - edge - numbers
+		local across, bottom = to - 16 - from, hotbar.y - 32
+		layout.search = { x = from, y = top, w = across, h = 34 }
 		local below = top + 34 + GAP
-		local list = { x = left, y = below, w = across, h = bottom - below }
+		local list = { x = from, y = below, w = across, h = bottom - below }
 		if hasBlocks then
 			addBlocks(layout, list, BuilderLayout.BLOCKS, 68, GAP)
 		end
 		-- A low window gets shorter cards, so two lines still show.
 		fillCards(layout, list, 140, math.min(134, (list.h - 10) // 2), 10)
-		layout.detail = { x = right, y = top, w = numbers, h = height - edge - 152 - GAP - top }
+		layout.detail = { x = to, y = top, w = numbers, h = height - edge - NUMBERS - GAP - top }
 		-- The numbers go below the picked part.
-		layout.mech = { x = right, y = height - edge - 152, w = numbers, h = 152 }
+		layout.mech = { x = to, y = height - edge - NUMBERS, w = numbers, h = NUMBERS }
 		layout.tag = nil
-		layout.hint = { x = left, y = hotbar.y - 28, w = across, h = 24 }
+		layout.hint = { x = from, y = hotbar.y - 28, w = across, h = 24 }
 	end
 	if layout.tag then
 		tag.x, tag.w = free.x, free.w
@@ -172,13 +199,31 @@ local function computer(width: number, height: number, drawer: Drawer?, isPainti
 end
 
 -- A phone on its side, or a small window.
-local function sideways(width: number, height: number, drawer: Drawer?, isPainting: boolean, hasBlocks: boolean): Layout
-	local edge, bar, side, numbers, moreWidth = 8, 42, 108, 160, 84
+local function sideways(
+	width: number,
+	height: number,
+	drawer: Drawer?,
+	isPainting: boolean,
+	hasBlocks: boolean,
+	left: number,
+	right: number
+): Layout
+	local edge, bar, side, numbers, moreWidth = 8, 46, 108, 160, 84
 	local top = bar + GAP
 	local hotbar = hotbarAt(width, height, edge, 44)
-	local toolsAt, toolsWidth, endsWidth = 56, 4 * 58 + 12, 112
-	local endsAt = width - edge - endsWidth
-	local power, clock = middle(toolsAt + toolsWidth + GAP, endsAt - GAP, 4, 34)
+	local titleAt, endsWidth = math.max(edge, left), 112
+	local endsAt = width - math.max(edge, right) - endsWidth
+	-- The name only shows where the bar has room for it beside the rest. The tools then get a little narrower.
+	local toolsWidth, titleWidth = 4 * 58 + 12, 48
+	local least = 100 + LEAST_CLOCK + 3 * GAP
+	if titleAt + titleWidth + toolsWidth + least > endsAt then
+		toolsWidth = 4 * 52 + 12
+		if titleAt + titleWidth + toolsWidth + least > endsAt then
+			titleWidth = 0
+		end
+	end
+	local toolsAt = titleAt + titleWidth
+	local power, clock = middle(toolsAt + toolsWidth + GAP, endsAt - GAP, 6, 34)
 	local free = { x = edge + moreWidth + GAP, y = top + 38, w = 0, h = 0 }
 	free.w = width - edge - numbers - GAP - free.x
 	local tag = { x = free.x, y = hotbar.y - 28, w = free.w, h = 24 }
@@ -187,11 +232,11 @@ local function sideways(width: number, height: number, drawer: Drawer?, isPainti
 		compact = true,
 		look = false,
 		bar = { x = 0, y = 0, w = width, h = bar },
-		title = { x = edge, y = 0, w = toolsAt - edge, h = bar },
-		tools = { x = toolsAt, y = 4, w = toolsWidth, h = 34 },
+		title = if titleWidth > 0 then { x = titleAt, y = 0, w = titleWidth, h = bar } else nil,
+		tools = { x = toolsAt, y = 1, w = toolsWidth, h = 44 },
 		power = power,
 		clock = clock,
-		ends = { x = endsAt, y = 4, w = endsWidth, h = 34 },
+		ends = { x = endsAt, y = 1, w = endsWidth, h = 44 },
 		blockColumns = BuilderLayout.BLOCKS,
 		moreColumns = 1,
 		columns = 2,
@@ -206,27 +251,27 @@ local function sideways(width: number, height: number, drawer: Drawer?, isPainti
 	local deep = hotbar.y - GAP - top
 	if drawer == "Parts" and not isPainting then
 		layout.kinds = { x = edge, y = top, w = side, h = deep }
-		local left, right = edge + side + 6, width - edge - numbers
-		local list = { x = left, y = top, w = right - GAP - left, h = deep }
+		local from, to = edge + side + 6, width - edge - numbers
+		local list = { x = from, y = top, w = to - GAP - from, h = deep }
 		-- The search box needs room to spare for two lines of cards.
 		if deep >= (if hasBlocks then 260 else 240) then
-			layout.search = { x = left, y = top, w = list.w, h = 28 }
+			layout.search = { x = from, y = top, w = list.w, h = 28 }
 			list.y += 33
 			list.h -= 33
 		end
 		if hasBlocks then
-			addBlocks(layout, list, BuilderLayout.BLOCKS, 42, 5)
+			addBlocks(layout, list, BuilderLayout.BLOCKS, 44, 5)
 		end
 		fillCards(layout, list, 100, 74, 5)
-		layout.detail = { x = right, y = top, w = numbers, h = deep }
+		layout.detail = { x = to, y = top, w = numbers, h = deep }
 		layout.tag = nil
 		-- Warnings go beside the quick slots' place, over the bottom of the cards, so they still show.
-		layout.hint = { x = left, y = hotbar.y - GAP - 22, w = list.w, h = 22 }
+		layout.hint = { x = from, y = hotbar.y - GAP - 22, w = list.w, h = 22 }
 		list.h -= 26
 		return layout
 	end
-	layout.more = { x = edge, y = top, w = moreWidth, h = math.min(deep, 5 * 40 + 16) }
-	layout.mech = { x = width - edge - numbers, y = top, w = numbers, h = 112 }
+	layout.more = { x = edge, y = top, w = moreWidth, h = math.min(deep, 5 * 44 + 16) }
+	layout.mech = { x = width - edge - numbers, y = top, w = numbers, h = PHONE_NUMBERS }
 	if drawer == "Stats" then
 		layout.mech = nil
 		layout.stats = { x = width - edge - 250, y = top, w = 250, h = deep }
@@ -245,17 +290,37 @@ local function sideways(width: number, height: number, drawer: Drawer?, isPainti
 	return layout
 end
 
--- An upright phone or tablet: the bar has two lines, and what is open is a sheet at the bottom.
-local function upright(width: number, height: number, drawer: Drawer?, isPainting: boolean, hasBlocks: boolean): Layout
-	local edge, line = 8, 38
-	local bar = 2 * line + 10
+-- An upright phone or tablet: the bar has two lines, and what is open is a sheet at the bottom. Roblox's buttons take the
+-- left of the first line, so beside them the tools get a line of their own.
+local function upright(
+	width: number,
+	height: number,
+	drawer: Drawer?,
+	isPainting: boolean,
+	hasBlocks: boolean,
+	left: number,
+	right: number
+): Layout
+	local edge, line = 8, 44
+	local isShared = left > edge or right > edge
+	local bar = if isShared then 3 * line + 10 else 2 * line + 10
 	local across = width - 2 * edge
 	local button = (across - 5 * BuilderLayout.BUTTON_GAP) // 6
 	local toolsWidth = 4 * button + 3 * BuilderLayout.BUTTON_GAP
 	local endsWidth = 2 * button + BuilderLayout.BUTTON_GAP
-	local power, clock = middle(edge, width - edge, line + 8, line - 4)
+	local power, clock = middle(edge, width - edge, bar - line - 2, line - 4)
+	local endsAt = width - math.max(edge, right) - endsWidth
+	local title: Rect? = nil
+	local tools = { x = edge, y = 4, w = toolsWidth, h = line }
+	if isShared then
+		tools = { x = edge, y = line + 8, w = across, h = line }
+		local titleAt = math.max(edge, left)
+		if titleAt + 56 <= endsAt then
+			title = { x = titleAt, y = 4, w = 56, h = line }
+		end
+	end
 	local top = bar + GAP
-	local chip = { x = edge, y = top, w = across, h = 32 }
+	local chip = { x = edge, y = top, w = across, h = 44 }
 	local more = { x = edge, y = chip.y + chip.h + 4, w = across, h = line }
 	local hint = { x = edge, y = more.y + more.h + 4, w = across, h = 44 }
 	local free = { x = edge, y = hint.y + hint.h, w = across, h = 0 }
@@ -264,10 +329,11 @@ local function upright(width: number, height: number, drawer: Drawer?, isPaintin
 		compact = true,
 		look = false,
 		bar = { x = 0, y = 0, w = width, h = bar },
-		tools = { x = edge, y = 4, w = toolsWidth, h = line },
+		title = title,
+		tools = tools,
 		power = power,
 		clock = clock,
-		ends = { x = width - edge - endsWidth, y = 4, w = endsWidth, h = line },
+		ends = { x = endsAt, y = 4, w = endsWidth, h = line },
 		more = more,
 		blockColumns = BuilderLayout.BLOCKS,
 		moreColumns = BuilderLayout.MORE,
@@ -291,12 +357,12 @@ local function upright(width: number, height: number, drawer: Drawer?, isPaintin
 		layout.detail = detail
 		local deep = detail.y - GAP - top
 		layout.kinds = { x = edge, y = top, w = 100, h = deep }
-		local left = edge + 106
-		local list = { x = left, y = top + 37, w = width - edge - left, h = deep - 37 }
-		layout.search = { x = left, y = top, w = list.w, h = 32 }
+		local from = edge + 106
+		local list = { x = from, y = top + 49, w = width - edge - from, h = deep - 49 }
+		layout.search = { x = from, y = top, w = list.w, h = 44 }
 		if hasBlocks then
 			-- Four beside each other are too narrow here.
-			addBlocks(layout, list, 2, 80, 5)
+			addBlocks(layout, list, 2, 93, 5)
 		end
 		fillCards(layout, list, 100, 80, 5)
 		return layout
@@ -314,21 +380,26 @@ end
 
 -- `isPainting` puts the paint panel in the part list's place, beside the mech instead of over it. `hasBlocks` is whether
 -- the part list has body blocks in it, which come in four kinds. `onPad` is whether the player holds a controller.
+-- `left` and `right` are how far Roblox's own buttons reach into the bar from each side.
 function BuilderLayout.of(
 	width: number,
 	height: number,
 	drawer: Drawer?,
 	isPainting: boolean?,
 	hasBlocks: boolean?,
-	onPad: boolean?
+	onPad: boolean?,
+	left: number?,
+	right: number?,
+	onTouch: boolean?
 ): Layout
 	local painting, blocks = isPainting == true, hasBlocks == true
+	local fromLeft, fromRight = left or 0, right or 0
 	if width >= 1000 and height >= 520 then
-		return computer(width, height, drawer, painting, blocks)
+		return computer(width, height, drawer, painting, blocks, fromLeft, fromRight, onTouch == true)
 	end
 	local layout = if height > width
-		then upright(width, height, drawer, painting, blocks)
-		else sideways(width, height, drawer, painting, blocks)
+		then upright(width, height, drawer, painting, blocks, fromLeft, fromRight)
+		else sideways(width, height, drawer, painting, blocks, fromLeft, fromRight)
 	-- A controller can't tap the mech, so on a small screen too it builds through the crosshair.
 	layout.look = onPad == true and drawer == nil
 	return layout
@@ -358,6 +429,14 @@ function BuilderLayout.scrollTo(current: number, view: number, top: number, size
 		return current
 	end
 	return math.max(top + (size - view) // 2, 0)
+end
+
+-- Whether the Power's number goes below its name on the bar, because the two don't fit side by side into `room`. `most`
+-- is the most Power of the bracket, which the number always says too, and `letters` is how tall the letters are.
+function BuilderLayout.stacksPower(room: number, most: number, letters: number): boolean
+	local limit = UiText.number(most)
+	local number = TextPx.number(`{limit} / {limit}`, letters)
+	return TextPx.capitals("POWER", letters) + GAP + number > room
 end
 
 -- `centerX` and `centerY` are the point the camera looks at, measured from the same corner as `free`.

@@ -16,9 +16,9 @@ local Paint = require(Shared:WaitForChild("Paint"))
 local Products = require(Shared:WaitForChild("Products"))
 local Season = require(Shared:WaitForChild("Season"))
 local ServerBoost = require(Shared:WaitForChild("ServerBoost"))
+local TextPx = require(Shared:WaitForChild("TextPx"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local Builder = require(script.Parent:WaitForChild("Builder"))
-local BuyButton = require(script.Parent:WaitForChild("BuyButton"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local LookPage = require(script.Parent:WaitForChild("LookPage"))
 local LookStage = require(script.Parent:WaitForChild("LookStage"))
@@ -37,12 +37,14 @@ local ExtrasScreen = {}
 local REFRESH_EVERY = 0.2
 -- Fewer copies than this get a red card that says how many are left.
 local FEW = 50
-local INK = Color3.fromHex("#07090c")
--- The pages, and what the line beside their tabs says.
+-- The chips that switch between the pages: how tall one is, the room beside its word, the gap to the next, and the
+-- room above them and at the sides of the window.
+local CHIP_HEIGHT, CHIP_ROOM, CHIP_GAP = Ui.tall(Ui.pick(30, 28)), Ui.pick(12, 9), Ui.pick(4, 3)
+local CHIP_TOP, CHIP_SIDE, CHIP_TEXT = Ui.pick(10, 6), Ui.pick(16, 8), Ui.pick(13, 11)
+-- The pages, and what the line beside their tabs says. The starter pack's heading says it all.
 local STARTER = "Starter"
 local PAGES = { STARTER, "Small items", "Packs", "Looks", "Boosts" }
 local NOTES: { [string]: string } = {
-	[STARTER] = "Once for each pilot",
 	["Small items"] = "Yours for good, except Overtime",
 	Packs = "You see everything you get",
 	Looks = "For every mech you build",
@@ -74,7 +76,6 @@ local function addRow(panel: Instance, order: number): Frame
 	row.LayoutOrder = order
 	row.Parent = panel
 	local grid = Instance.new("UIGridLayout")
-	grid.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	grid.SortOrder = Enum.SortOrder.LayoutOrder
 	grid.Parent = row
 	return row
@@ -192,6 +193,32 @@ local function animateStamps(row: Frame, panel: ScrollingFrame, stamps: { Stamp 
 	})
 end
 
+-- A row of chips, one for each page. Returns its buttons by name.
+local function chips(parent: Instance): { [string]: TextButton }
+	local row = Instance.new("ScrollingFrame")
+	row.Name = "Pages"
+	row.Position = UDim2.fromOffset(CHIP_SIDE, CHIP_TOP)
+	row.Size = UDim2.new(1, -2 * CHIP_SIDE, 0, CHIP_HEIGHT)
+	row.BackgroundTransparency = 1
+	row.BorderSizePixel = 0
+	row.ScrollingDirection = Enum.ScrollingDirection.X
+	row.ScrollBarThickness = 0
+	row.Selectable = false
+	row.AutomaticCanvasSize = Enum.AutomaticSize.X
+	row.CanvasSize = UDim2.new()
+	Ui.list(row, CHIP_GAP, true)
+	row.Parent = parent
+	local buttons: { [string]: TextButton } = {}
+	for order, name in PAGES do
+		local chip = Ui.button(row, name, order)
+		chip.TextSize = Ui.text(13, 11)
+		chip.TextWrapped = false
+		chip.Size = UDim2.fromOffset(TextPx.capitals(name, CHIP_TEXT) + 2 * CHIP_ROOM, CHIP_HEIGHT)
+		buttons[name] = chip
+	end
+	return buttons
+end
+
 function ExtrasScreen.start()
 	local player = Players.LocalPlayer
 	local buyProduct = assert(ReplicatedStorage:WaitForChild("BuyProduct", math.huge))
@@ -235,16 +262,14 @@ function ExtrasScreen.start()
 		return player:GetAttribute(key) ~= nil
 	end
 
-	local tabs = Ui.tabs(menu.window.body, PAGES)
-	local note = Ui.label(menu.window.body, "", 14)
+	local tabs = chips(menu.window.body)
+	local note = Ui.label(menu.window.body, "", 13)
 	note.AnchorPoint = Vector2.new(1, 0)
-	note.Position = UDim2.new(1, -10, 0, 6)
-	note.Size = UDim2.new(0.4, 0, 0, Ui.TABS_HEIGHT - 12)
-	note.TextXAlignment = Enum.TextXAlignment.Right
-	note.TextWrapped = false
-	note.TextTruncate = Enum.TextTruncate.AtEnd
-	panel.Position = UDim2.fromOffset(0, Ui.TABS_HEIGHT)
-	panel.Size = UDim2.new(1, 0, 1, -Ui.TABS_HEIGHT)
+	note.Position = UDim2.new(1, -CHIP_SIDE, 0, CHIP_TOP)
+	note.Size = UDim2.fromOffset(0, CHIP_HEIGHT)
+	Ui.plate(note, true)
+	panel.Position = UDim2.fromOffset(0, CHIP_TOP + CHIP_HEIGHT)
+	panel.Size = UDim2.new(1, 0, 1, -CHIP_TOP - CHIP_HEIGHT)
 	-- The price at a card's foot. Without a product it isn't for sale yet.
 	local function showPrice(card: OfferCard.Offer, kind: Products.Kind, id: string): boolean
 		local robux = priceOf(kind, id)
@@ -346,7 +371,7 @@ function ExtrasScreen.start()
 		packs[pack.id] = card
 		card.setDetail(PACK_LINES[pack.id], true)
 		-- Three lines stand below the picture.
-		card.view.Size -= UDim2.fromScale(0, 0.24)
+		card.view.Size -= UDim2.fromScale(0, 0.32)
 		if pack.id == "Welder" then
 			local kit: { Paint.Pack } = {}
 			local sheet = ""
@@ -402,11 +427,10 @@ function ExtrasScreen.start()
 		boosts[kind] = card
 		card.paint(BOOST_TINTS[kind])
 		card.name.Text = `SERVER {string.upper(kind)}`
-		local big = BuyButton.letters(card.view, 24, INK)
+		local big = OfferArt.letters(card.view)
 		big.AnchorPoint = Vector2.new(0.5, 0.5)
 		big.Position = UDim2.fromScale(0.5, 0.425)
 		big.Size = UDim2.fromScale(1, 0.85)
-		big.TextScaled = true
 		big.Text = `{ServerBoost.MULTIPLIER}x`
 		stamps[order] = { card = card, scale = OfferMotion.scale(big) }
 		card.button.Activated:Connect(function()
@@ -562,9 +586,9 @@ function ExtrasScreen.start()
 			for name, tab in tabs do
 				Ui.pickTab(tab, name == at)
 			end
-			note.Text = NOTES[at]
+			note.Text = NOTES[at] or ""
 			-- On an upright phone the tabs need the whole width.
-			note.Visible = home and TvScale.size(menu.window.body).X >= NOTE_FROM
+			note.Visible = home and NOTES[at] ~= nil and TvScale.size(menu.window.body).X >= NOTE_FROM
 			-- In a low list the card says it itself, so its price stays in view.
 			starterTitle.Visible = isStarter and not OfferFit.isLow(panel.AbsoluteWindowSize.Y / TvScale.now())
 			starterRow.Visible = isStarter

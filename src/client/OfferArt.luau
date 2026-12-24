@@ -3,12 +3,13 @@
 -- to the "Small items" and "Packs" frames in docs/screens/extras.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Paint = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Paint"))
-local BuyButton = require(script.Parent:WaitForChild("BuyButton"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local OfferArt = {}
 
 local INK, WHITE = Color3.fromHex("#07090c"), Color3.new(1, 1, 1)
+-- How round the corners of a picture's pieces are, in pixels.
+local CORNER = 2
 -- Where a picture's middle is, a little above the middle of its place, because the small line stands below it.
 local MIDDLE = UDim2.fromScale(0.5, 0.45)
 local COLUMNS = 4
@@ -39,7 +40,7 @@ function OfferArt.palette(parent: Instance, pack: Paint.Pack): (Frame, { Frame }
 	local sheet = middle(parent, UDim2.fromScale(0.74, 0.72))
 	sheet.Rotation = -3
 	sheet.BackgroundColor3 = INK
-	Ui.stroke(sheet, WHITE, 2)
+	Ui.stroke(sheet)
 	local grid = Instance.new("UIGridLayout")
 	grid.CellPadding = UDim2.new()
 	grid.CellSize = UDim2.fromScale(1 / COLUMNS, 1 / math.ceil(#pack.colors / COLUMNS))
@@ -69,7 +70,7 @@ local FINISHES: { [string]: { dark: Color3, light: Color3 } } = {
 function OfferArt.finish(parent: Instance, id: string)
 	local sheet = middle(parent, UDim2.fromScale(0.74, 0.6))
 	sheet.BackgroundColor3 = WHITE
-	Ui.stroke(sheet, WHITE, 2)
+	Ui.stroke(sheet)
 	local colors = FINISHES[id]
 	local points: { ColorSequenceKeypoint } = {}
 	for _, point in { { 0, 0 }, { 0.22, 0.85 }, { 0.38, 0.25 }, { 0.52, 1 }, { 0.7, 0.12 }, { 1, 0.7 } } do
@@ -81,13 +82,22 @@ function OfferArt.finish(parent: Instance, id: string)
 	light.Parent = sheet
 end
 
--- White letters as large as their box allows.
+-- White letters as large as their box allows, with a soft shadow so they read on any picture.
+function OfferArt.letters(parent: Instance): TextLabel
+	local label = Ui.label(parent, "", 24, Ui.fonts.title)
+	label.TextColor3 = WHITE
+	label.TextXAlignment = Enum.TextXAlignment.Center
+	label.TextWrapped = false
+	label.TextScaled = true
+	Ui.outline(label)
+	return label
+end
+
 local function letters(parent: Instance, text: string, position: UDim2, size: UDim2): TextLabel
-	local label = BuyButton.letters(parent, 24, INK)
+	local label = OfferArt.letters(parent)
 	label.AnchorPoint = Vector2.new(0.5, 0.5)
 	label.Position = position
 	label.Size = size
-	label.TextScaled = true
 	label.Text = text
 	return label
 end
@@ -96,7 +106,7 @@ end
 function OfferArt.banner(parent: Instance)
 	local plate = middle(parent, UDim2.fromScale(0.86, 0.36))
 	plate.BackgroundColor3 = WHITE
-	Ui.stroke(plate, WHITE, 2)
+	Ui.stroke(plate)
 	local red = Instance.new("UIGradient")
 	red.Color = ColorSequence.new({
 		ColorSequenceKeypoint.new(0, Color3.fromHex("#5d0709")),
@@ -104,8 +114,7 @@ function OfferArt.banner(parent: Instance)
 		ColorSequenceKeypoint.new(1, Color3.fromHex("#5d0709")),
 	})
 	red.Parent = plate
-	local word = letters(plate, "WRECKED", UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.9, 0.7))
-	word.FontFace = Ui.fonts.title
+	letters(plate, "WRECKED", UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.9, 0.7))
 end
 
 -- A coin of Scrap. `share` is its size as a share of `constraint`, and `layer` its ZIndex.
@@ -123,7 +132,7 @@ function OfferArt.coin(
 	coin.SizeConstraint = constraint
 	coin.BackgroundColor3 = Ui.colors.scrap
 	Ui.corner(coin, 999)
-	Ui.stroke(coin, INK, 3)
+	Ui.stroke(coin, INK)
 	coin.ZIndex = layer
 	coin.Parent = parent
 	local hole = Instance.new("Frame")
@@ -132,7 +141,7 @@ function OfferArt.coin(
 	hole.Size = UDim2.fromScale(0.36, 0.36)
 	hole.BackgroundColor3 = Color3.fromHex("#b8860b")
 	Ui.corner(hole, 999)
-	Ui.stroke(hole, INK, 2)
+	Ui.stroke(hole, INK)
 	hole.ZIndex = layer
 	hole.Parent = coin
 	return coin
@@ -149,16 +158,15 @@ function OfferArt.slot(parent: Instance)
 	local place = middle(parent, UDim2.fromScale(0.5, 0.5))
 	place.SizeConstraint = Enum.SizeConstraint.RelativeXX
 	place.BackgroundTransparency = 1
-	Ui.corner(place, 8)
-	Ui.stroke(place, WHITE, 3)
+	Ui.corner(place, CORNER)
+	Ui.stroke(place, WHITE, 2)
 	letters(place, "+", UDim2.fromScale(0.5, 0.47), UDim2.fromScale(1, 1))
 end
 
 -- A number of season levels, such as "+10".
 function OfferArt.levels(parent: Instance, count: string): TextLabel
 	local number = letters(parent, count, UDim2.fromScale(0.5, 0.36), UDim2.fromScale(0.9, 0.56))
-	local word = letters(parent, "LEVELS", UDim2.fromScale(0.5, 0.73), UDim2.fromScale(0.9, 0.18))
-	word.FontFace = Ui.fonts.title
+	letters(parent, "LEVELS", UDim2.fromScale(0.5, 0.73), UDim2.fromScale(0.9, 0.18))
 	return number
 end
 
@@ -171,10 +179,10 @@ function OfferArt.kit(parent: Instance, palettes: { Paint.Pack }, finish: string
 		return place
 	end
 	for at, pack in palettes do
-		OfferArt.palette(cell(0.05 + 0.45 * at - 0.22, 0.27), pack)
+		OfferArt.palette(cell(0.05 + 0.45 * at - 0.22, 0.25), pack)
 	end
-	OfferArt.finish(cell(0.28, 0.72), finish)
-	OfferArt.overtime(cell(0.73, 0.72))
+	OfferArt.finish(cell(0.28, 0.68), finish)
+	OfferArt.overtime(cell(0.73, 0.68))
 end
 
 return OfferArt

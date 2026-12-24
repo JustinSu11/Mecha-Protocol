@@ -13,6 +13,7 @@ local MechDrive = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild(
 local Parts = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Parts"))
 
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local MechCamera = require(script.Parent:WaitForChild("MechCamera"))
 local MouseLock = require(script.Parent:WaitForChild("MouseLock"))
@@ -32,6 +33,8 @@ local function addLeaveButton(mech: Model): ScreenGui
 	gui.ResetOnSpawn = false
 	-- The first of the buttons at the left edge. The hangar's own make room while this one shows.
 	local button = HangarMenu.edgeButton(gui, "LEAVE MECH (X)")
+	-- The row of weapons finds it by this name to keep clear of it.
+	button.Name = "Leave"
 	KeyNames.follow(button, function()
 		local key = if KeyNames.onPad()
 			then KeyNames.pad(Enum.KeyCode.ButtonY)
@@ -39,10 +42,11 @@ local function addLeaveButton(mech: Model): ScreenGui
 			else nil
 		button.Text = if key then `Leave ({key})` else "Leave"
 		-- A PlayStation's "Triangle" needs smaller letters to fit.
-		button.TextSize = if key and #key > 5 then 13 else 18
+		button.TextSize = ShopUi.text(if key and #key > 5 then 13 else 16)
 	end)
 	local function place()
-		button.Position = UDim2.fromOffset(10, EdgeColumn.middle(0, TvScale.size(gui).Y, true))
+		button.Position =
+			UDim2.fromOffset(EdgeColumn.LEFT, EdgeColumn.middle(0, TvScale.size(gui).Y, true, HangarMenu.tall()))
 	end
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
 	local function leave()
@@ -124,7 +128,20 @@ local function bindAbility(mech: Model)
 			ask:FireServer()
 		end
 		return Enum.ContextActionResult.Sink
-	end, Enum.KeyCode.Q, Enum.KeyCode.ButtonL1)
+	end, Enum.KeyCode.E, Enum.KeyCode.ButtonL1)
+end
+
+-- One key spots the enemy under the crosshair for the whole squad. Q as in Robocraft. Phones get a button for it.
+local function bindSpot()
+	TouchButtons.bind("Spot", "Spot", true, function(_, state)
+		local ask, camera = ReplicatedStorage:FindFirstChild("Spot"), workspace.CurrentCamera
+		if state == Enum.UserInputState.Begin and camera and ask and ask:IsA("RemoteEvent") then
+			-- The crosshair is always in the middle of the screen.
+			ask:FireServer(camera.CFrame.Position, camera.CFrame.LookVector)
+		end
+		-- Held, the same controller button skips the guide of a first fight.
+		return Enum.ContextActionResult.Pass
+	end, Enum.KeyCode.Q, Enum.KeyCode.ButtonR1)
 end
 
 local function pilot(mech: Model)
@@ -137,6 +154,7 @@ local function pilot(mech: Model)
 	task.spawn(Trigger.arm, mech)
 	local leaveButton = addLeaveButton(mech)
 	bindRepair()
+	bindSpot()
 	bindSkate(mech)
 	-- Lost and repaired legs change whether it can skate.
 	local skates = mech:GetAttributeChangedSignal("SkateSpeed"):Connect(function()
@@ -370,6 +388,7 @@ local function pilot(mech: Model)
 		leaveButton:Destroy()
 		ContextActionService:UnbindAction("LeaveMech")
 		TouchButtons.unbind("Repair")
+		TouchButtons.unbind("Spot")
 		TouchButtons.unbind("Skate")
 		MechCamera.leave()
 		StartView.clear()

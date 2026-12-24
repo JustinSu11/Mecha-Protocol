@@ -18,7 +18,9 @@ local ROW_HEIGHT, REWARD_AT, GOAL_LINE = 84, 47, 18
 
 function AchievementScreen.start()
 	local player = Players.LocalPlayer
-	local menu = HangarMenu.create("Achievements", -1)
+	local menu = HangarMenu.create("Achievements", 0)
+	-- The same name as on its button.
+	menu.window.title.Text = "Awards"
 	local summary = Ui.card(menu.panel, 1)
 	local rows: { [string]: Ui.Row } = {}
 	local bars: { [string]: Ui.Bar } = {}
@@ -30,7 +32,7 @@ function AchievementScreen.start()
 		row.detail.TextWrapped = true
 		row.detail.TextTruncate = Enum.TextTruncate.None
 		row.detail.TextYAlignment = Enum.TextYAlignment.Top
-		local bar = Ui.bar(row.button, Ui.colors.rust)
+		local bar = Ui.bar(row.button, Ui.colors.meter)
 		bar.frame.AnchorPoint = Vector2.new(0, 1)
 		bar.frame.Position = UDim2.new(0, 12, 1, -8)
 		bar.frame.Size = UDim2.new(1, -22, 0, 8)
@@ -69,7 +71,7 @@ function AchievementScreen.start()
 			row.title.TextColor3 = if isDone then Ui.colors.good else Ui.colors.bone
 			row.value.TextColor3 = if isDone then Ui.colors.good else Ui.colors.dim
 			row.stripe.BackgroundColor3 = if isDone then Ui.colors.good else Ui.colors.line
-			bars[item.id].set(UiText.share(count, item.goal), if isDone then Ui.colors.good else Ui.colors.rust)
+			bars[item.id].set(UiText.share(count, item.goal))
 		end
 		summary.Text = `<b>{done} of {#Achievements.list}</b> done. Each one gives its reward once.`
 	end

@@ -163,6 +163,8 @@ local HALF = MechLayout.CELL / 2
 -- The side of a block that faces the ground, see `BuildRules.FACES`.
 local UNDER = assert(table.find(BuildRules.FACES, "Bottom"), "Blocks need a side that faces the ground")
 
+local PAST_EDGE = "That is past the edge of the building space"
+
 -- The same direction on the other side of the mirror.
 local function mirrored(v: MechLayout.Vec): MechLayout.Vec
 	return { x = -v.x, y = v.y, z = v.z }
@@ -179,8 +181,13 @@ end
 
 -- What the player points at with `point` on part `index`, on the side whose outward direction is `normal`: the cell next
 -- to that side, like a new cube in Robocraft. A thin part such as a ram plate fills only part of
--- its cell, so the new part goes past the whole cell, never into it. Nothing off the grid.
-function BuildEdit.targetAt(build: BuildRules.Build, index: number, point: MechLayout.Vec, normal: MechLayout.Vec): Aim?
+-- its cell, so the new part goes past the whole cell, never into it. Nothing off the grid, and then also why.
+function BuildEdit.targetAt(
+	build: BuildRules.Build,
+	index: number,
+	point: MechLayout.Vec,
+	normal: MechLayout.Vec
+): (Aim?, string?)
 	local face = MechLayout.faceAlong(normal)
 	local out = MechLayout.faceOut(face)
 	local each, taken = MechLayout.cells(build)
@@ -196,7 +203,7 @@ function BuildEdit.targetAt(build: BuildRules.Build, index: number, point: MechL
 			end
 		end
 		if not best then
-			return nil
+			return nil, nil
 		end
 		inside = MechLayout.cellAt(MechLayout.cellMiddle(best))
 	end
@@ -206,9 +213,9 @@ function BuildEdit.targetAt(build: BuildRules.Build, index: number, point: MechL
 	end
 	local limit = BuildRules.MAX_CELL
 	if math.abs(cell.x) > limit or math.abs(cell.y) > limit or math.abs(cell.z) > limit then
-		return nil
+		return nil, PAST_EDGE
 	end
-	return { cell = cell, face = face, point = point }
+	return { cell = cell, face = face, point = point }, nil
 end
 
 -- The block that part `index` hangs from by its side `face`, nearest to `point`, and the cell of it that the part is on.
@@ -247,7 +254,7 @@ function BuildEdit.aimAt(
 	index: number,
 	point: MechLayout.Vec,
 	normal: MechLayout.Vec
-): Aim?
+): (Aim?, string?)
 	local pointed, face = build[index].id, build[index].face
 	-- Legs, wheels, tracks and pads hold nothing.
 	local isHung = not MechLayout.holds(pointed) and Parts.list[pointed].kind == "Movement"
@@ -271,12 +278,12 @@ function BuildEdit.aimAt(
 			return BuildEdit.aimAt(build, id, block, toward, out)
 		end
 	end
-	local aim = BuildEdit.targetAt(build, index, point, normal)
+	local aim, why = BuildEdit.targetAt(build, index, point, normal)
 	if not aim or MechLayout.goesOn(id, aim.face) or not MechLayout.goesOn(id, UNDER) then
-		return aim
+		return aim, why
 	end
 	if not MechLayout.holds(build[index].id) then
-		return aim
+		return aim, why
 	end
 	local _, taken = MechLayout.cells(build)
 	local out = MechLayout.faceOut(aim.face)
@@ -289,7 +296,7 @@ function BuildEdit.aimAt(
 		below = taken[MechLayout.cellKey(cell)]
 	end
 	if math.abs(cell.y) > BuildRules.MAX_CELL then
-		return nil
+		return nil, PAST_EDGE
 	end
 	return {
 		cell = cell,
@@ -300,7 +307,8 @@ function BuildEdit.aimAt(
 			y = MechLayout.cellMiddle(cell).y + MechLayout.CELL / 2,
 			z = if out.z == 0 then point.z else middle.z,
 		},
-	}
+	},
+		nil
 end
 
 -- How much closer the middle of a block counts than anything else on it, in studs. So pointing anywhere near the middle
@@ -466,6 +474,34 @@ function BuildEdit.twin(build: BuildRules.Build, spots: { MechLayout.Spot }, ind
 	return nil
 end
 
+-- Where the mirror runs when it goes on, in half cells right of the middle of the grid: where the most parts face one
+-- like them. Among several such places it is the one nearest to the middle of the mech.
+function BuildEdit.middle(build: BuildRules.Build, spots: { MechLayout.Spot }): number
+	-- Places are told apart to a quarter of a stud.
+	local function key(id: string, at: MechLayout.Vec): string
+		return `{id} {math.round(4 * at.x)} {math.round(4 * at.y)} {math.round(4 * at.z)}`
+	end
+	local taken: { [string]: boolean } = {}
+	local left, right = math.huge, -math.huge
+	for index, spot in spots do
+		taken[key(build[index].id, spot.position)] = true
+		left = math.min(left, spot.position.x)
+		right = math.max(right, spot.position.x)
+	end
+	local best, most, nearest = 0, 0, math.huge
+	for line = math.floor(left / HALF), math.ceil(right / HALF) do
+		local matches = 0
+		for index, spot in spots do
+			matches += if taken[key(build[index].id, across(spot.position, line))] then 1 else 0
+		end
+		local off = math.abs(line * HALF - (left + right) / 2)
+		if matches > most or (matches == most and off < nearest) then
+			best, most, nearest = line, matches, off
+		end
+	end
+	return best
+end
+
 -- One part the player is about to add. `blocked` says why it can't go there, and is missing when it can.
 export type Step = { at: Snap, turn: number, spot: MechLayout.Spot, blocked: string? }
 
@@ -628,6 +664,16 @@ function BuildEdit.plan(
 		end
 	end
 	return steps
+end
+
+-- Why a plan adds nothing at all. Nothing if at least one of its parts can go on.
+function BuildEdit.refusal(steps: { Step }): string?
+	for _, step in steps do
+		if not step.blocked then
+			return nil
+		end
+	end
+	return if steps[1] then steps[1].blocked else nil
 end
 
 -- Adds every step of a plan that isn't blocked.
