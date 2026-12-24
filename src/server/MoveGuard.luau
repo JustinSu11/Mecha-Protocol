@@ -3,6 +3,7 @@
 local RunService = game:GetService("RunService")
 local Boost = require(game:GetService("ReplicatedStorage").Shared.Boost)
 local Dome = require(script.Parent.Dome)
+local RamSpeed = require(script.Parent.RamSpeed)
 local SpeedLimit = require(script.Parent.SpeedLimit)
 
 local MoveGuard = {}
@@ -39,6 +40,8 @@ RunService.Heartbeat:Connect(function(seconds)
 		else
 			mech:PivotTo(watch.good)
 			root.AssemblyLinearVelocity = Vector3.zero
+			-- What was refused is no speed to hit anyone with.
+			RamSpeed.forget(mech)
 		end
 		watch.sinceCheck = 0
 	end
@@ -52,6 +55,7 @@ end
 -- Call once the mech is in the world and its pilot can move it.
 -- Call it again after the server moves the mech itself.
 function MoveGuard.watch(mech: Model)
+	RamSpeed.moved(mech)
 	-- The meter carries over when the server moves the mech, such as on a lift.
 	local before = watched[mech]
 	watched[mech] = {
