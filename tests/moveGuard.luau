@@ -1,0 +1,299 @@
+--!strict
+-- The real MoveGuard against pilots' devices that play fair and ones that cheat. The game's services are stand-ins.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local roblox = require("@lune/roblox")
+local SpeedLimit = require("../src/server/SpeedLimit")
+local Boost = require("../src/shared/Boost")
+local Climb = require("../src/shared/Climb")
+local Flight = require("../src/shared/Flight")
+local Parts = require("../src/shared/Parts")
+local Steering = require("../src/shared/Steering")
+
+local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
+local FRAME = 1 / 60
+-- DESIGN.md: hover pads brake with 40% of the usual force, so from 95 studs a second they slide about 75 studs. That
+-- makes the usual force 95^2 / (2 * 75) / 0.4, about 150 studs a second each second.
+local USUAL_BRAKING = 150
+
+-- Whether there is ground under every mech, and the other mechs near the one that asks.
+local onGround = true
+local nearby: { any } = {}
+
+local function typeOf(value: any): string
+	return if type(value) == "userdata" then "Vector3" elseif type(value) == "table" then "Instance" else type(value)
+end
+
+local raycasts = {
+	Gravity = 196.2,
+	Blockcast = function(_, start: any): any
+		return if onGround then { Position = start.Position - Vector3.yAxis * 16, Distance = 16 } else nil
+	end,
+	Raycast = function(_, from: any): any
+		return if onGround then { Position = from - Vector3.yAxis * 16 } else nil
+	end,
+	GetPartBoundsInBox = function(): { any }
+		local parts = {}
+		for _, other in nearby do
+			table.insert(parts, { Parent = other })
+		end
+		return parts
+	end,
+}
+local params = {
+	new = function()
+		return {}
+	end,
+}
+
+local driveModules: { [string]: any } = {
+	["./Boost"] = Boost,
+	["./Climb"] = Climb,
+	["./Flight"] = Flight,
+	["./Parts"] = Parts,
+	["./Steering"] = Steering,
+	["./Tipping"] = luau.load(
+		fs.readFile("src/shared/Tipping.luau"),
+		{ environment = { Vector3 = Vector3, CFrame = CFrame } }
+	)(),
+}
+local MechDrive = luau.load(fs.readFile("src/shared/MechDrive.luau"), {
+	environment = {
+		require = function(name: string)
+			return assert(driveModules[name], name)
+		end,
+		typeof = typeOf,
+		workspace = raycasts,
+		RaycastParams = params,
+		Enum = { RaycastFilterType = { Exclude = 1 } },
+		CFrame = CFrame,
+		Vector3 = Vector3,
+	},
+})()
+
+local heartbeat: (number) -> ()
+local modules: { [string]: any } = {
+	Boost = Boost,
+	Flight = Flight,
+	MechDrive = MechDrive,
+	Dome = {
+		holds = function()
+			return true
+		end,
+	},
+	RamSpeed = require("../src/server/RamSpeed"),
+	SpeedLimit = SpeedLimit,
+}
+local MoveGuard = luau.load(fs.readFile("src/server/MoveGuard.luau"), {
+	environment = {
+		require = function(name: string)
+			return assert(modules[name], name)
+		end,
+		script = { Parent = { Dome = "Dome", RamSpeed = "RamSpeed", SpeedLimit = "SpeedLimit" } },
+		game = {
+			GetService = function(_, name: string): any
+				if name == "RunService" then
+					return {
+						Heartbeat = {
+							Connect = function(_, beat)
+								heartbeat = beat
+							end,
+						},
+					}
+				end
+				return { Shared = { Boost = "Boost", Flight = "Flight", MechDrive = "MechDrive" } }
+			end,
+		},
+		typeof = typeOf,
+		workspace = raycasts,
+		OverlapParams = params,
+		Enum = { RaycastFilterType = { Exclude = 1 } },
+		Vector3 = Vector3,
+	},
+})()
+
+-- A mech the server watches, with the attributes its parts give it, and its pilot's device.
+local function pilot(speed: number, hold: number?, push: number?)
+	local attributes: { [string]: any } = {
+		Speed = speed,
+		SkateSpeed = 0,
+		Push = Vector3.new(0, 0, -(push or 0)),
+		Hold = hold or 1,
+		SkateHold = 0,
+		Heft = 1,
+		Height = 15,
+		HoverGap = 0,
+		FeetLow = Vector3.new(-10, -15, -10),
+		FeetHigh = Vector3.new(10, 0, 10),
+	}
+	local root = {
+		Position = Vector3.new(0, 16, 0),
+		CFrame = CFrame.new(0, 16, 0),
+		AssemblyLinearVelocity = Vector3.zero,
+	}
+	local mech = {
+		Parent = true,
+		PrimaryPart = root,
+		GetAttribute = function(_, name: string)
+			return attributes[name]
+		end,
+		GetPivot = function()
+			return root.CFrame
+		end,
+		GetBoundingBox = function()
+			return root.CFrame, Vector3.new(20, 30, 20)
+		end,
+		IsA = function(_, class: string)
+			return class == "Model"
+		end,
+		PivotTo = function() end,
+	}
+	local self = { mech = mech, attributes = attributes, root = root, putBack = 0, gone = 0 }
+	mech.PivotTo = function(_, frame: any)
+		self.putBack += 1
+		root.Position, root.CFrame = frame.Position, frame
+	end
+	MoveGuard.watch(mech)
+	-- The device moves the mech `along` and `up` studs a second for one frame.
+	function self.move(along: number, up: number?)
+		root.Position += Vector3.new(along, up or 0, 0) * FRAME
+		root.CFrame = CFrame.new(root.Position)
+		heartbeat(FRAME)
+	end
+	function self.drive(along: number, seconds: number, up: number?)
+		for _ = 1, math.round(seconds / FRAME) do
+			self.move(along, up)
+		end
+	end
+	-- An honest device after its parts broke: it hears of it a moment later, then brakes. `speed` is how fast it goes now.
+	function self.brake(speed: number, to: number, hold: number, lag: number)
+		self.drive(speed, lag)
+		while speed > to do
+			speed = math.max(to, speed - USUAL_BRAKING * hold * FRAME)
+			self.move(speed)
+		end
+		self.drive(to, 2)
+	end
+	-- How far it got.
+	function self.x(): number
+		return root.Position.X
+	end
+	return self
+end
+
+-- Wheels drive 110 studs a second. All of them are shot off at full speed, so the mech has nothing left to move with.
+for _, lag in { 0.1, 0.4 } do
+	for _, boost in { 1, Boost.SPEED } do
+		local car = pilot(110)
+		car.drive(110 * boost, 3)
+		car.attributes.Speed = 0
+		car.brake(110 * boost, 0, 1, lag)
+		assert(car.putBack == 0, `Lost wheels at {110 * boost}: put back {car.putBack} times`)
+	end
+end
+
+-- DESIGN.md: hover pads go 95 studs a second and brake with 40% of the force. It loses most of them and is slow now.
+local hover = pilot(95, 0.4)
+hover.drive(95, 3)
+hover.attributes.Speed = 9.5
+hover.brake(95, 9.5, 0.4, 0.2)
+assert(hover.putBack == 0, `Lost hover pads at full speed: put back {hover.putBack} times`)
+
+-- A thruster that pushed it along breaks off.
+local thrust = pilot(60, 1, 60)
+thrust.drive(120, 3)
+thrust.attributes.Push = Vector3.zero
+thrust.brake(120, 60, 1, 0.2)
+assert(thrust.putBack == 0, `Lost a thruster: put back {thrust.putBack} times`)
+
+-- In the air nothing brakes. It keeps its speed until it lands.
+local jumper = pilot(110)
+jumper.drive(110, 3)
+onGround = false
+jumper.attributes.Speed = 0
+jumper.drive(110, 1, 20)
+jumper.drive(110, 1.5, -40)
+onGround = true
+jumper.brake(110, 0, 1, 0)
+assert(jumper.putBack == 0, `Lost wheels in the air: put back {jumper.putBack} times`)
+
+-- DESIGN.md: a mech that lost every movement part is stuck but still able to shoot. Another one rams it, again and again,
+-- and then a heavy one pushes it along for a while. None of that is cheating.
+local stuck = pilot(0)
+stuck.drive(0, 3)
+local rammer = pilot(60)
+nearby = { rammer.mech }
+for _ = 1, 16 do
+	stuck.drive(60, 0.1)
+	stuck.drive(0, 0.4)
+end
+stuck.drive(40, 5)
+assert(stuck.putBack == 0, `Shoved while stuck: put back {stuck.putBack} times`)
+nearby = {}
+
+-- It gets knocked over now and then, which moves it a few studs, all match long.
+local rocked = pilot(0)
+for _ = 1, 60 do
+	rocked.drive(30, 0.2)
+	rocked.drive(0, 5)
+end
+assert(rocked.putBack == 0, `Nudged while stuck: put back {rocked.putBack} times`)
+
+-- It drops off a ledge and slides down a steep side.
+local slider = pilot(0)
+slider.drive(0, 3)
+onGround = false
+slider.drive(80, 2, -90)
+onGround = true
+slider.drive(0, 2)
+assert(slider.putBack == 0, `Slid down while stuck: put back {slider.putBack} times`)
+
+-- Cheating. A whole mech gains nothing from any of this.
+local hack = pilot(60)
+hack.drive(120, 2)
+assert(hack.putBack > 0, "Twice the top speed is still caught")
+
+-- How far a device gets that goes on at full speed after its wheels are gone, on the ground and hovering.
+local function carriesOn(airborne: boolean): number
+	local cheat = pilot(110)
+	cheat.drive(110, 3)
+	local from = cheat.x()
+	cheat.attributes.Speed = 0
+	onGround = not airborne
+	cheat.drive(110, 60)
+	onGround = true
+	return cheat.x() - from
+end
+local ground, air = carriesOn(false), carriesOn(true)
+-- Under 3 seconds of driving on the ground, and under 8 in the air, in a whole minute.
+assert(ground < 3 * 110, `A cheater drove {ground} studs on without wheels`)
+assert(air < 8 * 110, `A cheater flew {air} studs on without wheels`)
+
+-- Losing a pad every half second, on the way to 9.5 studs a second, gives no more than losing them all at once.
+local shedding = pilot(95, 0.4)
+shedding.drive(95, 3)
+local from = shedding.x()
+onGround = false
+for _, speed in { 80, 65, 50, 35, 20, 9.5 } do
+	shedding.attributes.Speed = speed
+	shedding.drive(95, 0.5)
+end
+shedding.drive(95, 30)
+onGround = true
+local shed = shedding.x() - from
+assert(shed < 9.5 * 33 * 1.5 + 8 * 95, `A cheater who kept losing parts got {shed} studs`)
+
+-- A stuck mech alone only crawls, also while its device bobs it up and down as if it were sliding.
+local crawler = pilot(0)
+crawler.drive(0, 3)
+from = crawler.x()
+for _ = 1, 30 do
+	crawler.drive(110, 1, 50)
+	crawler.drive(110, 1, -50)
+end
+assert(crawler.x() - from < 500, `A stuck cheater got {crawler.x() - from} studs in a minute`)
+print(
+	`ok: lost wheels, pads and thrusters, the air, shoves and slides; cheats get {math.round(ground)} studs, {math.round(
+		air
+	)} in the air, {math.round(shed)} while shedding`
+)
