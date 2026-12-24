@@ -52,6 +52,18 @@ local function home(p: BasePart): CFrame
 	return p.CFrame
 end
 
+-- Moves a platform or a leaf of the door with everything that hangs directly under it in the model, such as tread plates or
+-- the modeled side of a leaf.
+local function moveWhole(p: BasePart, goal: CFrame)
+	local delta = goal * home(p):Inverse()
+	for _, detail in p:GetChildren() do
+		if detail:IsA("BasePart") then
+			detail.CFrame = delta * home(detail)
+		end
+	end
+	p.CFrame = goal
+end
+
 -- The leaves of an airlock's door. HangarDoor is the one that reaches the floor.
 local function leavesOf(lock: Model): { BasePart }
 	local leaves = { part(lock, "HangarDoor") }
@@ -69,19 +81,8 @@ local function moveDoor(leaves: { BasePart }, shut: number)
 	for _, leaf in leaves do
 		local index = leaf:GetAttribute("Leaf")
 		local drop = DockPlan.leafDrop(if type(index) == "number" then index else 1, #leaves, leaf.Size.Y, shut)
-		leaf.CFrame = home(leaf) - Vector3.yAxis * drop
+		moveWhole(leaf, home(leaf) - Vector3.yAxis * drop)
 	end
-end
-
-local function deck(p: BasePart, goal: CFrame)
-	-- A ready lift has tread plates attached directly beneath it in the model.
-	local delta = goal * home(p):Inverse()
-	for _, detail in p:GetChildren() do
-		if detail:IsA("BasePart") then
-			detail.CFrame = delta * home(detail)
-		end
-	end
-	p.CFrame = goal
 end
 
 local function depth(yard: Model): number
@@ -131,7 +132,7 @@ function Launch.reset(yard: Model)
 	end
 	for _, lock in group(group(yard, "HangarRing"), "Airlocks"):GetChildren() do
 		local source = part(lock, "Platform")
-		deck(source, home(source))
+		moveWhole(source, home(source))
 		moveDoor(leavesOf(lock :: Model), 0)
 	end
 	yard:SetAttribute("LiftState", "Ready")
@@ -273,7 +274,7 @@ function Launch.launch(yard: Model, squads: { Squad })
 		end)
 		travel(trips, 5, function(trip, t)
 			local frame = home(trip.source) - down * t
-			deck(trip.source, frame)
+			moveWhole(trip.source, frame)
 			carry(trip, frame)
 		end)
 		task.wait(2)
