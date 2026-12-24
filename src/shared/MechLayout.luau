@@ -546,34 +546,54 @@ function MechLayout.tidy(build: BuildRules.Build, old: boolean?): (BuildRules.Bu
 	return tidy, #build - #tidy
 end
 
--- A build whose middle is empty, moved by whole cells until it sits around the middle again. A mech turns around the
--- middle, so one that grew away from its first blocks would otherwise swing around a point next to it.
-function MechLayout.center(build: BuildRules.Build): BuildRules.Build
+-- Whether a part of the build is in one of the eight cells around the middle.
+local function aroundMiddle(build: BuildRules.Build): boolean
 	local _, taken = MechLayout.cells(build)
 	for x = -1, 0 do
 		for y = -1, 0 do
 			for z = -1, 0 do
 				if taken[cellKey(vec(x, y, z))] then
-					return build
+					return true
 				end
 			end
 		end
 	end
-	local low, high = MechLayout.bounds(build, MechLayout.place(build))
-	local function cells(from: number, to: number): number
-		return -math.round((from + to) / 2 / MechLayout.CELL)
-	end
-	local by = vec(cells(low.x, high.x), cells(low.y, high.y), cells(low.z, high.z))
+	return false
+end
+
+local function movedBy(build: BuildRules.Build, by: Vec): BuildRules.Build
 	if by.x == 0 and by.y == 0 and by.z == 0 then
 		return build
 	end
-	local moved: BuildRules.Build = {}
+	local result: BuildRules.Build = {}
 	for index, placed in build do
 		local part = table.clone(placed)
 		part.cell = shifted(placed.cell :: Cell, by)
-		moved[index] = part
+		result[index] = part
 	end
-	return moved
+	return result
+end
+
+-- A build whose middle is empty, moved by whole cells until it sits around the middle again. A mech turns around the
+-- middle, so one that grew away from its first blocks would otherwise swing around a point next to it.
+function MechLayout.center(build: BuildRules.Build): BuildRules.Build
+	if aroundMiddle(build) then
+		return build
+	end
+	local low, high = MechLayout.bounds(build, MechLayout.place(build))
+	local x, y, z =
+		(low.x + high.x) / 2 / MechLayout.CELL,
+		(low.y + high.y) / 2 / MechLayout.CELL,
+		(low.z + high.z) / 2 / MechLayout.CELL
+	local result = movedBy(build, vec(-math.round(x), -math.round(y), -math.round(z)))
+	if aroundMiddle(result) then
+		return result
+	end
+	-- Still empty, so an axis that is exactly half a cell off would move back and forth on every read. It stays.
+	local function cells(off: number): number
+		return -math.sign(off) * math.ceil(math.abs(off) - 0.5)
+	end
+	return movedBy(build, vec(cells(x), cells(y), cells(z)))
 end
 
 -- The starter mech from before the grid. A player who still has it gets today's starter mech, built from the same
@@ -774,21 +794,6 @@ function MechLayout.toGrid(build: BuildRules.Build, old: boolean?): (BuildRules.
 	return tidy, #build - #tidy
 end
 
--- Whether an older build hangs together properly enough to be laid out from its snaps.
-function MechLayout.laidOut(build: BuildRules.Build): boolean
-	for index = 2, #build do
-		local placed = build[index]
-		local parent = placed.parent and build[placed.parent]
-		if not parent or (placed.parent :: number) >= index or not placed.snap or not partOf(parent.id) then
-			return false
-		end
-		if not partOf(parent.id).snaps[placed.snap] or not partOf(placed.id) then
-			return false
-		end
-	end
-	return true
-end
-
 -- Only call this with a build that BuildRules accepts.
 function MechLayout.place(build: BuildRules.Build, old: boolean?): { Spot }
 	local spots: { Spot } = { { position = vec(0, 0, 0), right = FACES.Right, up = FACES.Top, back = FACES.Back } }
@@ -857,7 +862,10 @@ end
 local function gridWithoutPlates(build: BuildRules.Build, old: boolean): BuildRules.Build
 	local kept: BuildRules.Build, plates: BuildRules.Build = {}, {}
 	for _, placed in build do
-		table.insert(if OldPlates.frame(placed.id) then plates else kept, placed)
+		-- A damaged part with no place on the grid can't go anywhere. `tidy` would drop it later anyway.
+		if placed.cell and placed.face then
+			table.insert(if OldPlates.frame(placed.id) then plates else kept, placed)
+		end
 	end
 	for _, placed in kept do
 		if not partOf(placed.id) then
@@ -1217,9 +1225,26 @@ local function stand(build: BuildRules.Build, old: boolean): BuildRules.Build
 	return stood
 end
 
+-- An older build without the parts that don't hang properly from its first one, because a damaged save or a cheater
+-- can hold any parent and snap. Only what is left can be laid out.
+local function hung(build: BuildRules.Build): BuildRules.Build
+	local ok: { [BuildRules.Placed]: boolean } = {}
+	for index, placed in build do
+		local parent = placed.parent and placed.parent < index and build[placed.parent]
+		-- A plate holds nothing.
+		ok[placed] = index == 1
+			or (parent and ok[parent] and placed.snap and not OldPlates.frame(parent.id)) and partOf(parent.id).snaps[placed.snap] ~= nil
+			or false
+	end
+	return without(build, function(placed)
+		return not ok[placed]
+	end)
+end
+
 -- Moves an older build onto today's grid, with its movement parts where they can stand. With `old`, its parts first go
 -- where they were before 2026-12-24.
-local function moved(build: BuildRules.Build, old: boolean): BuildRules.Build
+local function moved(stored: BuildRules.Build, old: boolean): BuildRules.Build
+	local build = if BuildRules.onGrid(stored) then stored else hung(stored)
 	local hasPlates = false
 	for _, placed in build do
 		hasPlates = hasPlates or OldPlates.frame(placed.id) ~= nil
@@ -1383,6 +1408,11 @@ local function onToday(build: BuildRules.Build): BuildRules.Build
 			best = other
 		end
 	end
+	-- A result that still can't fight, with parts left out, can read differently again. It is read until it stays, so a
+	-- damaged mech doesn't change from one load to the next.
+	if #best > 0 and #best < #build and #MechLayout.problems(best) > 0 then
+		return onToday(best)
+	end
 	return best
 end
 
@@ -1417,12 +1447,6 @@ function MechLayout.read(raw: unknown): BuildRules.Build?
 	local build = known(withoutLooks(OldParts.swapCpu(stored)))
 	if #build == 0 then
 		return nil
-	end
-	if not BuildRules.onGrid(build) then
-		local bare = snapsWithoutPlates(build)
-		if not MechLayout.laidOut(bare) then
-			return bare
-		end
 	end
 	local best = onToday(build)
 
