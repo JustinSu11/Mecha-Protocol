@@ -8,9 +8,31 @@ from parts.SalvageSpiderLeg2 import *  # noqa: F403
 GRADE = "Salvage"
 PLAIN = 9000
 
-HOOK = Blade([(-5.2, 12.4), (-0.6, 13.6), (4.6, 10.8), (7.8, 6.0)], [(-4.4, 11.5), (-0.2, 10.6), (2.6, 7.4), (4.4, 3.8)], [0.6, 2.1, 2.8, 3.0], 0.25, 0.6)
+HOOK = Blade([(-2.35, 13.85), (-0.6, 13.6), (4.6, 10.8), (7.8, 6.0)], [(-3.05, 11.55), (-0.2, 10.6), (2.6, 7.4), (4.4, 3.8)], [1.5, 2.2, 2.8, 3.0], 0.25, 0.6)
 BUCKET = Blade([(6.2, 7.2), (10.5, 3.6), (13.2, -2.4), (13.6, -10.4)], [(3.2, 4.0), (7.0, 0.4), (9.3, -4.2), (10.6, -10.2)], [3.3, 4.7, 5.2, 5.0], 0.25, 0.7)
 TOP, LOW = (0.0, 0.46, 0.0), (0.43, 1.0, 0.05)
+
+
+def boom_end(q, k):
+    """The blunt end of the boom: a bolted steel end plate, a wear strip on top, a pin eye through it and two clamps."""
+    h, end, main = HOOK, (0.0, 0.34, 0.1), (0.3, 1.0, 0.0)
+    h.shell(q, "Primary", end, 2.3)
+    out = -h.down(0.0)
+    bar(k, "Ivory", h.at(0.0, 0.1), h.at(0.0, 0.92), 1.15, 0.25)
+    for kk in (0.25, 0.77):
+        for y in (-0.7, 0.7):
+            hexb(k, h.at(0.0, kk, y) + out * 0.22, out, 0.32)
+    h.patch(k, end, 0.05, 0.2, -0.75, 0.75, "Ivory", 0.35)
+    for y in (-0.4, 0.4):
+        hexb(k, h.face(end, 0.125, y, 0.33), h.out(0.125), 0.3)
+    c, w = h.at(0.14, 0.59), h.w(0.14)
+    cyl(k, "Hardware", c - YY * (w + 0.35), c + YY * (w + 0.35), 0.85, 14)
+    for s in (-1, 1):
+        cyl(k, "Ivory", c + YY * s * (w + 0.25), c + YY * s * (w + 0.6), 0.6, 14)
+        hexb(k, c + YY * s * (w + 0.55), (0, s, 0), 0.34)
+    for s in (-1, 1):
+        h.patch(k, main, 0.36, 0.44, min(s * 0.5, s * 1.45), max(s * 0.5, s * 1.45), "Ivory", 0.45)
+        hexb(q, h.face(main, 0.4, s * 0.98, 0.42), h.out(0.4), 0.36)
 
 
 def thigh(q, k):
@@ -66,16 +88,13 @@ def shin(q, k):
 
     # the curved hook over the knee: orange with a cream end
     h = HOOK
-    h.shell(q, "Secondary", (0.0, 0.34, 0.1), 0.95)
+    boom_end(q, k)
     h.shell(q, "Primary", (0.3, 1.0, 0.0), 1.5, 5)
-    h.bridge(q, 0.33, 1.2)
-    h.ribs(q, "Primary", (0.3, 1.0, 0.0), 0.44, 0.92, (-1.0, 1.0))
-    h.strap(q, 0.62)
+    h.ribs(q, "Primary", (0.3, 1.0, 0.0), 0.47, 0.92, (-1.0, 1.0))
+    h.lashing(k, (0.3, 1.0, 0.0), 0.62)
     for s in (-1, 1):
         h.flank(q, "Primary", 0.34, 0.92, 0.12, 0.8, s, 0.55, 0.15)
         h.slots(q, k, 0.4, 0.86, s, 0.34, 0.56)
-        for t in (0.17, 0.27):
-            hexb(q, h.at(t, 0.5, s * (h.w(t) - 0.05)), (0, s, 0), 0.4)
 
     # the bucket: a wide shell in two pieces, side walls, and pressed wear strips
     b = BUCKET
@@ -83,12 +102,12 @@ def shin(q, k):
     b.shell(q, "Primary", TOP)
     b.shell(q, "Accent", LOW, 1.3, 6)
     b.bridge(q, 0.445, 3.4)
-    b.louvre(q, k, TOP, 0.2, 0.34, 1.8)
-    b.steel(q, k, TOP, 0.06, 0.18, 0.4, 3.0)
-    b.cap(k, TOP, 0.13, -1.8, "Secondary", 0.75)
+    b.louvre(q, k, TOP, 0.29, 0.38, 1.8)
+    b.steel(q, k, TOP, 0.15, 0.27, -0.3, 2.3)  # clear of the boom's lower end
+    b.cap(k, TOP, 0.21, -1.8, "Secondary", 0.75)
     b.ribs(q, "Primary", TOP, 0.09, 0.4, (-3.0,))
     b.ribs(q, "Primary", TOP, 0.22, 0.4, (2.9,))
-    b.strap(q, 0.53)
+    b.lashing(k, LOW, 0.53)
     for y in (-3.3, -1.1, 1.1, 3.3):
         a_, m_, c_ = 0.62, 0.74, 0.9
         for t0, t1 in ((a_, m_), (m_, c_)):

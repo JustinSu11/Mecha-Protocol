@@ -180,7 +180,7 @@ def hip(q, cap="Accent"):
             a = TAU * i / 7
             bolt(q, HIP + V((1.3, math.cos(a) * 3.55, math.sin(a) * 3.55)), (1, 0, 0), 0.42)
     # Its face on the mech: a raised ring, a cap and bolts.
-    spun(q, "Detail", HIP, HIP + V((0.5, 0, 0)), [(0, 2.0), (1, 2.3)], 10)
+    spun(q, "Detail", HIP + V((0.12, 0, 0)), HIP + V((0.5, 0, 0)), [(0, 2.0), (1, 2.3)], 10)
     spun(q, cap, HIP - V((0.0, 0, 0)), HIP + V((0.55, 0, 0)), [(0, 1.1), (1, 1.3)], 8)
     for i in range(4):
         a = TAU * i / 4 + 0.5
@@ -271,7 +271,7 @@ def thigh(b):
     for t, h in ((6.2, -1.2), (8.8, 2.8), (11.2, -0.9)):
         clamp(k, T(t, h, -3.0), SIDE, 0.95, "Accent", 1.3)
     for t, h, s in ((2.0, -0.8, 1), (6.9, 2.8, 1), (15.4, -0.8, 1), (2.0, -0.8, -1), (15.4, 2.6, -1)):
-        bolt(p, T(t, h, s * 3.7), out if s > 0 else back, 0.45)
+        bolt(p, T(t, h, s * (3.82 if (t, s) == (15.4, 1) else 3.7)), out if s > 0 else back, 0.45)
     # The hip end of both boards is bolted through a gusset.
     for s in (-1, 1):
         prism(p, "Detail" if s < 0 else "Accent", [(q.x, q.z) for q in (T(-0.2, -1.6), T(2.6, -2.0), T(3.6, 0.6), T(0.4, 2.4))], s * 2.0, s * 2.5, 0.15)

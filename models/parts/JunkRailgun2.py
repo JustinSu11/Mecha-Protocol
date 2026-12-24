@@ -71,7 +71,7 @@ def build():
     # the wheel: the disc sits behind it, and four flat spokes lie free on top
     j.drum("Hardware", (0, -23.56, 0), (0, -23.2, 0), [(0, 0.8), (1, 0.8)], 8)
     k.loop("Accent", [V(math.cos(a) * 1.55, -23.74, math.sin(a) * 1.55) for a in (TAU * i / 12 for i in range(12))], 0.24, 4)
-    wheel = face((0, -23.55, 0), (1, 0, 0), (0, 0, 1), (0, -1, 0))
+    wheel = face((0, -23.5, 0), (1, 0, 0), (0, 0, 1), (0, -1, 0))
     for i in range(2):
         j.poly(k, "Accent", wheel @ Matrix.Rotation(0.4 + i * TAU / 4, 4, "Z") @ Matrix.Translation((0, 0, 0.012 * i)), box(-1.55, -0.24, 1.55, 0.24), 0.4)
     j.stud((0, -23.66, 0), (0, -1, 0), 0.4, q=k)
@@ -143,7 +143,7 @@ def build():
     upper = [(-3.0, 1.85), (6.0, 1.9), (9.0, 2.3), (16.5, 1.8), (23.6, 1.75)]
     lower = [(-3.0, -1.85), (5.0, -1.75), (12.5, -2.3), (20.2, -1.85)]
     for path, s, end, colors in ((upper, 1, 23.6, ("Secondary", "Secondary", "Accent", "Secondary", "Primary")), (lower, -1, 20.2, ("Accent", "Primary", "Accent", "Accent"))):
-        strip(k, "Hardware", path, 0, -3.0, end, 1.5, 2.1, (0, 0, 1))
+        strip(k, "Hardware", path, 0, -3.0, end, 1.4, 2.1, (0, 0, 1))
         for x in (-0.95, 0.95):
             y = 1.6 + (0.9 if x > 0 else 0)
             n = 0
@@ -154,7 +154,7 @@ def build():
                     j.stud((x + math.copysign(0.25, x), yy, at(path, yy)), (x, 0, 0), q=k)
                 y, n = to + 0.45, n + 1
         # backs: ragged strips riveted along the outside
-        for n, (y0, y1) in enumerate(((2.4, 7.6), (9.6, 13.8), (16.0, end - 2.0))):
+        for n, (y0, y1) in enumerate(((2.7, 7.6), (9.6, 13.8), (16.0, end - 2.0))):
             strip(p, colors[(n + 2) % len(colors)], path, 0, y0, y1, 2.0, 0.34, (1, 0, 0), s * 1.18)
             for yy in (y0 + 0.6, y1 - 0.6):
                 j.stud((0, yy, at(path, yy) + s * 1.33), (0, 0, s), q=k)

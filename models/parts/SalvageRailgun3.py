@@ -62,7 +62,7 @@ def build():
         j.stud(f, x * (1 if f.to_3x3()[0][0] > 0 else -1), 0, 0, 0.3)
     # two ratchet straps over the outer fins
     for y, lv in ((-17.85, 1), (-8.45, -1)):
-        pts = [(math.cos(TAU * (i + 0.5) / 12) * 4.58, y, math.sin(TAU * (i + 0.5) / 12) * 4.58) for i in range(12)]
+        pts = [(math.cos(TAU * (i + 0.5) / 12) * 4.66, y, math.sin(TAU * (i + 0.5) / 12) * 4.66) for i in range(12)]
         strap(k, pts, Y, 0.7, 0.18, "Gold")
         ratchet(k, (1.7 * lv, y, 4.3), X, Z, 0.45)
     # ------------- the collar where the rails leave the drum

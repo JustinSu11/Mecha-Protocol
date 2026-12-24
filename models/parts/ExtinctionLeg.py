@@ -58,7 +58,7 @@ def bar(p, a, b, r, ch="Detail"):
     d = (b - a).normalized()
     spun(p.trim, ch, a, b, [(0, r), (1, r)], 10)
     for e, s in ((a, 1), (b, -1)):
-        spun(p.trim, "Hardware", e, e + d * s * r * 2.4, [(0, r * 1.5), (0.2, r * 1.85), (0.8, r * 1.85), (1, r * 1.25)], 8)
+        spun(p.trim, "Hardware", e - d * s * 0.1, e + d * s * r * 2.4, [(0, r * 1.5), (0.2, r * 1.85), (0.8, r * 1.85), (1, r * 1.25)], 8)
     spun(p.far, ch, a, b, [(0, r * 0.97), (1, r * 0.97)], 6)
 
 
@@ -82,7 +82,10 @@ def joint(p, a, b, r):
 
 
 def hose(p, pts, r):
-    braid(p.trim, pts, r, "Accent", "Hardware")
+    path = pipe(p.trim, "Hardware", pts, lambda t: r * (1 + 0.10 * (int(t * 60) % 2)), 8, 5)
+    for e, n in ((path[0], path[1]), (path[-1], path[-2])):  # the fittings start just past the tube ends, or their faces flicker
+        d = (n - e).normalized()
+        fitting(p.trim, e - d * 0.1, d, r, "Accent")
     pipe(p.far, "Hardware", pts, r, 4, 2)
 
 

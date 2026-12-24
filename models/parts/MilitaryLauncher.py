@@ -102,7 +102,7 @@ def build():
     tube(p, "Hardware", [(-13.75, 3.95), (-11.8, 2.2), (-10.2, 2.0), (-10.2, 1.75), (-11.8, 1.95), (-13.75, 3.65)], 16, Matrix.Translation((0, 0, Z0)))
     hoop(p, "Secondary", -12.4, -12.0, 3.2, 4.1, 0.1, 16, Matrix.Translation((0, 0, Z0)))
     band("Secondary", -14.0, -13.15, 5.55, 3.85, 0.25)
-    hoop(p, "Detail", -13.98, -13.55, 3.7, 4.15, 0.08, 16, Matrix.Translation((0, 0, Z0)))
+    hoop(p, "Detail", -13.88, -13.55, 3.7, 4.15, 0.08, 16, Matrix.Translation((0, 0, Z0)))
     lathe("Hardware", [(-11.6, 2.35), (-10.3, 2.35)])
     for i in range(8):
         a = 45 * i
@@ -240,9 +240,9 @@ def build():
         for u in (-1.33, 1.33):
             for v in (-1.35, 1.3):
                 bolt(g @ V(u, v, 0), (0, -s, 0), 0.31, k)
-    p.slab("Primary", FR((0, 5.1, 6.45), Z, Y), box(-0.95, -4.7, 0.95, 4.7, 0.35), 0.55, 0.16)
+    p.slab("Primary", FR((0, 5.1, 6.45), Z, Y), box(-0.95, -4.7, 0.95, 4.7, 0.35), 0.43, 0.16)
     for y in (3.75, 6.45):
-        p.slab("Hardware", FR((0, y, 6.9), Z, Y), box(-0.7, -0.8, 0.7, 0.8, 0.2), 0.1, 0.03)
+        p.slab("Hardware", FR((0, y, 6.86), Z, Y), box(-0.7, -0.8, 0.7, 0.8, 0.2), 0.1, 0.03)
         for x in (-0.45, 0.45):
             bolt((x, y, 7.0 - 0.14), (0, 0, 1), 0.3)
     for x in (-1, 1):

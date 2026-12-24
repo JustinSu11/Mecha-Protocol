@@ -56,11 +56,11 @@ def build():
             j.blk("Ivory", -1.5, 1.5, y - 0.6, y + 0.6, *sorted((t * 2.35, t * 2.9)), 0.25)
             for x in (-0.9, 0.9):
                 j.stud(j.top(t, x, y, 2.9), 0, 0, 0, 0.24)
-    for y, lv in ((-18.4, 1), (-10.9, -1)):
+    for y, lv in ((-18.4, 1), (-11.0, -1)):
         pts = [(-4.95, y, -1.2), (-4.95, y, 1.2), (-3.7, y, 2.45), (-1.4, y, 2.75), (1.4, y, 2.75), (3.7, y, 2.45), (4.95, y, 1.2),
                (4.95, y, -1.2), (3.7, y, -2.45), (1.4, y, -2.75), (-1.4, y, -2.75), (-3.7, y, -2.45)]  # fmt: skip
         if lv < 0:  # this one goes under the fins' side plates
-            pts = [(p[0] * 0.985, p[1], p[2]) for p in pts]
+            pts = [(p[0] * 0.965, p[1], p[2]) for p in pts]
         strap(k, pts, Y, 0.75, 0.2, "Gold")
         ratchet(k, (2.1 * lv, y, 2.85), X, Z, 0.6)
 
@@ -74,7 +74,7 @@ def build():
                     j.stud(f, x, z, 0, 0.3)
     j.blk("Hardware", -1.55, 1.55, -1.9, 1.9, -1.25, 1.25, 0.2)
     for t, ch in ((1, "Primary"), (-1, "Accent")):
-        j.blk(ch, -2.3, 2.3, -5.0, 2.8, *sorted((t * 3.3, t * 4.0)), 0.6)
+        j.blk(ch, -2.3, 2.3, -5.1, 2.8, *sorted((t * 3.3, t * 4.0)), 0.6)
         j.adapter(j.top(t, 0, -1.2, 3.97), 3.6, 4.4, 0.3)
         for x in (-1, 1):
             j.blk("Ivory", *sorted((x * 1.5, x * 2.3)), -2.4, 2.4, *sorted((t * 1.0, t * 3.4)), 0.2)
@@ -94,7 +94,7 @@ def build():
         j.taper("Detail", [(-5.0, 0.55, 0.92, 1.4), (23.0, 0.4, 0.92, 1.35)], 0.1, t)  # contact strip
         for y0, y1, ch in ((2.8, 8.2, "Secondary"), (9.0, 15.4, mid), (16.2, 22.0, "Secondary")):
             # an armor shell on the back of each rail and a keel next to the gap, dark machinery between them
-            j.taper(ch, [(y, wide(y), outer(y) - 0.85, outer(y)) for y in (y0, y1)], 0.45, t)
+            j.taper(ch, [(y, wide(y) - 0.06, outer(y) - 0.85, outer(y)) for y in (y0, y1)], 0.45, t)
             j.taper(ch, [(y, wide(y) - 0.12, 1.25, 1.72) for y in (y0, y1)], 0.15, t)
             m = (y0 + y1) / 2
             for x in (-1, 1):  # side cheeks that follow the taper, a dark slot in each

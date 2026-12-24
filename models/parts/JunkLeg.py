@@ -208,7 +208,7 @@ def hose(q, k, pts, r=0.38, ch="Hardware", every=2.8):
     path = pipe(q, ch, [Vector(p) for p in pts], r, 5, 2)
     for e, n in ((path[0], path[1]), (path[-1], path[-2])):
         d = (n - e).normalized()
-        cyl(k, "Accent", e, e + d * r * 2.4, r * 1.55, 6)
+        cyl(k, "Accent", e - d * 0.1, e + d * r * 2.4, r * 1.55, 6)
     done = 0.0
     for a, b in zip(path, path[1:]):
         done += (b - a).length
@@ -344,7 +344,7 @@ def shin_frame(q, k):
     beam(q, "Hardware", (0, 3.4, -3.0), (0, -0.6, -15.6), 0.9, 1.2)
     for y, z in ((1.6, -4.2), (0.4, -8.6), (-0.8, -12.8), (-1.8, -16.2)):
         cyl(q, "Detail", (-3.0, y, z), (3.0, y, z), 0.55, 6)
-        cyl(q, "Red", (-0.8, y, z), (0.8, y, z), 1.0, 8)
+        cyl(q, "Red", (-0.98, y, z), (0.98, y, z), 1.0, 8)
 
 
 def shin(q, k):

@@ -26,12 +26,18 @@ def shell(g, x, y, z0, z1, r):
         g.k.loft(ch, FLAT, [[(x + math.cos(TAU * i / 10) * r * q, y + math.sin(TAU * i / 10) * r * q, z0 + long * t) for i in range(10)] for t, q in prof])
 
 
+def side(k, ch, s, x, pts, th, bevel):
+    """A plate on the flank at x that looks out to the side s, from (y, z) points: the same place on both sides."""
+    q = [(s * y, z) for y, z in pts]  # face() turns its u axis round on the left side
+    k.slab(ch, face((x, 0, 0), (0, 1, 0), (0, 0, 1), (s, 0, 0)), q if s > 0 else q[::-1], th, bevel)
+
+
 def build():
     g = Gun("StreetLauncher2", Z)
     k = g.k
 
     # ---- the wide barrel: a thick dark tube, open and deep
-    g.ring("Hardware", [(-4.4, 3.2), (-4.4, 4.05), (12.0, 4.05), (12.0, 3.45), (-1.0, 3.3), (-1.0, 3.2)], 16)
+    g.ring("Hardware", [(-4.4, 3.2), (-4.4, 4.05), (11.4, 4.05), (11.4, 3.85), (13.45, 3.85), (13.45, 3.4), (-1.0, 3.3), (-1.0, 3.2)], 16)
     g.lathe("Hardware", [(-4.4, 3.4), (-1.6, 3.4)], 12)
     g.ring("Detail", [(-1.6, 1.2), (-1.6, 2.1), (-1.0, 1.9), (-1.0, 1.4)], 12)
 
@@ -43,8 +49,8 @@ def build():
             g.bolt(g.at(mid + d, -2.4 if d < 0 else 3.4, 4.5), E(mid + d), 0.3)
     g.twin(S, 90, 0.3, 0.75, 0.4)
     g.louvres(g.face_at(270, 0.5, 4.45), 3.8, 5.2, 3)
-    g.vband(-4.0, 4.25, 90, 14)
-    g.vband(5.1, 4.2, 270, 14)
+    g.vband(-4.0, 4.25, 90, 16)
+    g.vband(5.1, 4.2, 270, 16)
 
     # ---- the front half: cobalt again, with two white hoop stripes and chrome strakes
     F = [(5.9, 4.0), (6.2, 4.15), (10.9, 4.15), (11.2, 4.0)]
@@ -61,7 +67,7 @@ def build():
 
     # ---- the mouth: a very thick white ring with a chrome lip and a bronze seat
     g.ring("Accent", [(11.1, 4.2), (11.1, 4.85), (11.7, 4.95), (11.7, 4.2)], 16)
-    g.ring("Secondary", [(11.6, 3.65), (11.6, 4.8), (12.0, 5.15), (13.5, 5.15), (13.75, 4.9), (13.75, 3.9), (13.3, 3.45), (11.95, 3.45)], 18)
+    g.ring("Secondary", [(11.6, 3.75), (11.6, 4.8), (12.0, 5.15), (13.5, 5.15), (13.75, 4.9), (13.75, 3.75)], 18)
     g.ring("Detail", [(13.65, 3.95), (13.65, 4.4), (13.95, 4.3), (13.95, 4.05)], 18)
     g.bolts(13.75, 4.72, range(20, 360, 40), 0.27, "Hardware", (0, 1, 0))
     for a in (45, 135, 225, 315):
@@ -92,7 +98,7 @@ def build():
             shell(g, x, y, -2.8, 5.2, 1.27)
         for z in (-0.5, 2.1):  # chrome rails round the rack, on posts out of the breech
             k.slab("Detail", face((s * 6.25, -8.6, z), (0, 1, 0), (0, 0, 1), (s, 0, 0)), box(-3.75, -0.34, 3.75, 0.34, 0.12), 0.34, 0.08)
-            for y in (-12.2, -5.0):
+            for y in (-11.95, -5.25):
                 k.slab("Hardware", frame((s * 4.75, y, z), (1, 0, 0), (0, 1, 0)), box(-1.7, -0.28, 1.45, 0.28, 0.06), 0.55, 0.08)
                 g.bolt((s * 6.6, y + (0.15 if y < -8 else -0.15), z + 0.27), (s, 0, 0), 0.3, "Accent")
 
@@ -103,18 +109,17 @@ def build():
         spun(k, "Hardware", (s * 1.0, hy, hz), (s * 2.0, hy, hz), ring(1.45, 1.85, 1.0, 0.15), 12)
         spun(k, "Primary", (s * 3.3, hy, hz), (s * 4.05, hy, hz), [(0, 1.9), (0.7, 1.9), (1, 1.55)], 14)
         spun(k, "Accent", (s * 4.0, hy, hz), (s * 4.45, hy, hz), [(0, 0.85), (0.7, 0.85), (1, 0.65)], 6)
-        k.slab("Hardware", face((s * 2.4, 0, 0), (0, 1, 0), (0, 0, 1), (s, 0, 0)), [(hy - 2.8, -2.6), (hy - 0.8, hz - 0.6), (hy + 0.8, hz - 0.6), (hy + 3.2, -3.0), (hy + 2.2, -2.2), (hy - 2.2, -2.0)], 0.75, 0.12)
+        side(k, "Hardware", s, s * 2.4, [(hy - 2.8, -2.6), (hy - 0.8, hz - 0.6), (hy + 0.8, hz - 0.6), (hy + 3.2, -3.0), (hy + 2.2, -2.2), (hy - 2.2, -2.0)], 0.75, 0.12)
 
     # ---- two latch arms over the shoulders, from the breech to a pin on the barrel
     for s in (1, -1):
-        f = face((s * 2.9, 0, 0), (0, 1, 0), (0, 0, 1), (s, 0, 0))
-        k.slab("Detail", f, [(-8.6, 3.9), (-4.0, 4.9), (2.6, 4.95), (3.9, 4.2), (4.6, 4.6), (4.4, 5.6), (3.0, 6.15), (-4.4, 6.1), (-8.8, 5.2)], 0.75, 0.15)
+        side(k, "Detail", s, s * 2.9, [(-8.6, 3.9), (-4.0, 4.9), (2.6, 4.95), (3.9, 4.2), (4.6, 4.6), (4.4, 5.6), (3.0, 6.15), (-4.4, 6.1), (-8.8, 5.2)], 0.75, 0.15)
         for y, z in ((-7.8, 4.55), (-1.8, 5.5)):
             g.bolt((s * 3.65, y, z), (s, 0, 0), 0.36, "Accent")
-        k.slab("Hardware", face((s * 2.8, 0, 0), (0, 1, 0), (0, 0, 1), (s, 0, 0)), box(3.2, 3.1, 4.6, 4.9, 0.25), 0.85, 0.1)  # the pin's lug on the barrel
+        side(k, "Hardware", s, s * 2.8, box(3.2, 3.1, 4.6, 4.9, 0.25), 0.85, 0.1)  # the pin's lug on the barrel
         spun(k, "Accent", (s * 2.2, 3.9, 4.85), (s * 4.1, 3.9, 4.85), [(0, 0.4), (0.15, 0.55), (0.85, 0.55), (1, 0.4)], 8)
         k.slab("Primary", frame((s * 3.27, -1.7, 6.05), (0, 1, 0), (-1, 0, 0)), box(-2.4, -0.42, 2.4, 0.42, 0.16), 0.26, 0.06)
-        k.slab("Hardware", face((s * 2.8, 0, 0), (0, 1, 0), (0, 0, 1), (s, 0, 0)), box(-8.6, 3.0, -7.2, 4.5, 0.3), 0.95, 0.12)
+        side(k, "Hardware", s, s * 2.8, box(-8.6, 3.0, -7.2, 4.5, 0.3), 0.95, 0.12)
 
     # ---- two coil-over dampers under the barrel, from the hinge to the mouth ring
     for a in (232, 308):

@@ -88,7 +88,9 @@ def joint(p, a, b, r):
 def hose(p, pts, r, every=2.8, root=None, sides=4):
     """A braided hose, with a brass clamp every few studs. `root` gives the spot that a clamp's strut stands on."""
     braid(p.trim, pts, r, "Gold", "Hardware")
-    pipe(p.far, "Hardware", pts, r, sides, 2)
+    a, b = V(pts[0]), V(pts[-1])  # the far tube ends inside the fittings, or their faces flicker
+    short = [a + (V(pts[1]) - a).normalized() * 0.15, *pts[1:-1], b + (V(pts[-2]) - b).normalized() * 0.15]
+    pipe(p.far, "Hardware", short, r, sides, 2)
     path = curve([V(q) for q in pts], 8)
     gone = every * 0.4
     for a, b in zip(path, path[1:]):

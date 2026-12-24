@@ -7,7 +7,7 @@ from kit.remake import *  # noqa: F403
 from kit.tier_street import V, look3
 from parts.StreetScattergun import PAINTS as _PAINTS
 from parts.StreetScattergun import MESHES as _MESHES
-from parts.StreetScattergun import bearings, bolt, coilover, collar, cross, deck_louvres, hole, lathe, louvres, pipetip, plate, prism, rect, shell, start, vband
+from parts.StreetScattergun import bearings, bolt, coilover, collar, cross, deck, hole, lathe, pipetip, plate, port, prism, rect, shell, start, vband
 
 GRADE = "Street"
 PAINTS = dict(_PAINTS)
@@ -39,13 +39,12 @@ def build():
         for y, zz in ((-10.55, -0.1), (-2.65, -0.1)):
             hole(k, (s * 1.95, y, zz), (s, 0, 0), 0.28)
     # the breech: a chrome frame, a cobalt door and a hub
-    cross(k, "Accent", -11.55, -11.1, rect(-1.85, -2.0, 1.85, 2.2, 0.8))
-    cross(k, "Primary", -11.8, -11.45, rect(-1.4, -1.55, 1.4, 1.75, 0.6), 0.08)
-    collar(k, "Hardware", 0, 0.1, -12.0, -11.75, 0.85, 10, 0.05)
-    collar(k, "Accent", 0, 0.1, -12.0, -11.92, 0.45, 8, 0.02)
+    cross(k, "Accent", -11.45, -11.1, rect(-1.85, -2.0, 1.85, 2.2, 0.8))
+    cross(k, "Primary", -11.62, -11.3, rect(-1.4, -1.55, 1.4, 1.75, 0.6), 0.08)
+    port(k, 0, 0.1, 0.9)
     for x in (-0.95, 0.95):
         for zz in (-1.0, 1.2):
-            bolt(k, (x, -11.75, zz), (0, -1, 0), 0.22)
+            bolt(k, (x, -11.62, zz), (0, -1, 0), 0.22)
 
     # ---- two dampers on the receiver, under the rails
     for s in (1, -1):
@@ -55,11 +54,12 @@ def build():
 
     # ---- the frame: two thin polished pipes, from the back to the tip
     for s in (1, -1):
-        pipe(k, "Accent", [(0, -11.0, s * 1.9), (0, -11.75, s * 3.2), (0, -10.7, s * rail), (0, -6.0, s * rail), (0, 2.0, s * rail), (0, 9.7, s * rail)], 0.42, 8, 2)
+        edge = 2.2 if s > 0 else -2.0
+        spun(k, "Accent", (0, -11.27, edge - s * 0.05), (0, -11.27, edge + s * 0.4), [(0, 0.72), (0.6, 0.72), (1, 0.55)], 12)
+        pipe(k, "Accent", [(0, -11.27, edge + s * 0.3), (0, -11.57, s * 3.25), (0, -10.7, s * rail), (0, -6.0, s * rail), (0, 2.0, s * rail), (0, 9.7, s * rail)], 0.42, 8, 2)
         pipetip(k, 0, s * rail, 9.4, 1, 0.46, 1.5)
         for y in (-7.8, -4.6, -1.4, 3.4, 6.6):
             vband(k, y, 0, s * rail, 0.42, 8)
-        prism(k, "Primary", -0.6, 0.6, [(-11.65, s * 1.9 - 0.35), (-10.65, s * 1.9 - 0.35), (-10.65, s * 1.9 + 0.35), (-11.65, s * 1.9 + 0.35)], 0.12)
 
     # ---- barrel and tube magazine
     lathe(k, "Hardware", 0, z, [(-1.9, 0.95), (10.6, 0.95)], 12)
@@ -104,6 +104,9 @@ def build():
         pipe(k, "Accent", [(s * 1.25, 3.2, -1.7), (s * 1.3, 0.5, -1.9), (s * 1.3, -2.2, -1.9)], 0.3, 6, 2)
     for y in (2.75, 7.85):
         collar(k, "Accent", 0, mz, y - 0.25, y + 0.25, 1.3, 10, 0.08)
+
+    for x in (-0.8, 0.45):
+        deck(k, "Secondary", -1, -3.08, 0.25, rect(x, 3.75, x + 0.35, 6.85, 0.1), 0.03)
 
     # ---- the cheeks that carry the bearings
     for s in (1, -1):

@@ -133,6 +133,17 @@ class Blade:
         strap(q, pts, self.down(t), 0.45)
         buckle(q, self.at(t, 1.0, 1.0, h - 0.25), YY, self.out(t))
 
+    def lashing(self, k, seg, t):
+        """A ratchet strap that lies on the segment's own surface, with a flat buckle on it."""
+        w = self.w(t)
+        flat = w * self.flat
+        pts = [self.face(seg, t, y, 0.26) for y in (-w, -flat, -flat / 2, 0, flat / 2, flat, w)]
+        pts += [self.at(t, 0.82, w + 0.25), self.at(t, 0.15, w * 0.75), self.at(t, 0.15, -w * 0.75), self.at(t, 0.82, -w - 0.25)]
+        strap(k, pts, self.down(t), 0.45)
+        d = 0.7 / (self.at(1.0, 0.5) - self.at(0.0, 0.5)).length
+        self.patch(k, seg, t - d, t + d, 0.15, 1.75, "Ivory", 0.55)
+        self.patch(k, seg, t - d * 0.5, t + d * 0.5, 0.45, 1.45, "Hardware", 0.72)
+
     def number(self, k, t, s, text, h=2.6, ch="Secondary", kk=0.53, stick=0.0):
         mid = self.at(t, kk, s * (self.w(t) - 0.02 + stick))
         right = -self.down(t)
@@ -163,7 +174,7 @@ def mast(q, k):
     foot_, top = P(mast_x(1.8), 1.8), P(mast_x(19.1), 19.1)
     for s in (-1, 1):
         o = YY * s * 2.7
-        bar(q, "Primary", foot_ + o, top + o, 0.85, 1.2)
+        bar(q, "Primary", foot_ + o, top + o, 0.85, 1.24)
         # two steel collars and a shoe on top: the rail stays one long orange bar
         for z in (10.7, 15.5):
             bar(k, "Ivory", P(mast_x(z - 0.45), z - 0.45, s * 2.7), P(mast_x(z + 0.45), z + 0.45, s * 2.7), 1.05, 1.45)
@@ -188,6 +199,19 @@ def mast(q, k):
             z = 16.2 - i * 0.95
             x = mast_x(z) + 1.75
             bar(k, "Hardware", P(x, z + 0.55, s * 1.45), P(x, z - 0.35, s * 1.45), 0.42 if i % 2 else 0.25, 0.3)
+
+
+def pulley(k):
+    """The lift sheave on top of the mast: a bolted steel seat, two cheeks and a wheel on its pin."""
+    x = mast_x(18.0)
+    plate(k, "Ivory", [(x - 1.25, 18.75), (x + 1.25, 18.75), (x + 1.25, 19.15), (x - 1.25, 19.15)], -1.5, 1.5, 0.15)
+    for dx in (-0.85, 0.85):
+        for y in (-1.15, 1.15):
+            hexb(k, (x + dx, y, 19.13), (0, 0, 1), 0.3)
+    cyl(k, "Hardware", P(x, 19.35, -0.5), P(x, 19.35, 0.5), 0.63, 14)
+    for s in (-1, 1):
+        plate(k, "Primary", [(x - 0.55, 19.1), (x + 0.55, 19.1), (x + 0.35, 19.65), (x - 0.35, 19.65)], s * 0.55, s * 0.9, 0.1)
+        hexb(k, (x, s * 0.9, 19.38), (0, s, 0), 0.32)
 
 
 def thigh(q, k):
@@ -237,6 +261,7 @@ def thigh(q, k):
 def shin(q, k):
     drum(q, KNEE, 4.1, 2.45, "Primary")
     mast(q, k)
+    pulley(k)
     b = BLADE
     bar(q, "Hardware", KNEE, P(3.0, 4.6), 2.2, 1.3)
     bar(q, "Hardware", KNEE, P(11.9, -12.9), 1.2, 0.95)
@@ -257,16 +282,14 @@ def shin(q, k):
     b.steel(q, k, top, 0.11, 0.26, 0.2, 2.9)
     b.cap(k, top, 0.085, 1.6, "Accent", 0.65)
     # middle teal plate: a vent, a latched seam and a second patch
-    b.louvre(q, k, mid, 0.405, 0.515, 1.55)
+    b.louvre(q, k, mid, 0.42, 0.52, 1.55)
     b.patch(k, mid, 0.545, 0.568, -3.0, 3.0, "Hardware", 0.2)
     for y in (-1.7, 1.7):
         bar(k, "Ivory", b.face(mid, 0.53, y, 0.34), b.face(mid, 0.59, y, 0.34), 0.4, 0.2)
-    b.steel(q, k, mid, 0.59, 0.665, -2.9, -0.1)
-    b.cap(k, mid, 0.625, 1.7, "Primary", 0.7)
+    b.cap(k, mid, 0.615, 0.0, "Primary", 0.7)
     # lower cream plate: a strap, a teal wear strip and a drain plug
-    b.strap(q, 0.76)
+    b.lashing(k, low, 0.775)
     b.ribs(q, "Accent", low, 0.82, 0.97, (-1.1, 1.1))
-    b.cap(k, low, 0.72, -1.3, "Primary", 0.55)
     for s in (-1, 1):
         b.flank(q, "Primary", 0.05, 0.3, 0.14, 0.82, s)
         b.flank(q, "Secondary", 0.37, 0.65, 0.12, 0.86, s, 0.65, 0.25)
@@ -319,5 +342,5 @@ def build():
         make(q, k)
     q = b.nodes[3][1]
     chips(q, 18, 7, "Secondary", 0.8)
-    chips(q, 14, 8, "Primary", 0.8)
+    chips(q, 14, 18, "Primary", 0.8)
     return b

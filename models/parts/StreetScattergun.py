@@ -157,6 +157,12 @@ def deck_louvres(q, s, z, x, y0, y1, n, stripes=True, ch="Primary"):
                 bolt(q, (u * (x - 0.22), y, z + s * 0.32), (0, 0, s), 0.18)
 
 
+def port(q, x, z, r):
+    """A plain black bore in the rear door (its face at y = -11.62): a dark rim round a sunken floor."""
+    lathe(q, "Hardware", x, z, [(-11.78, r * 0.64), (-12.0, r * 0.7), (-12.0, r * 0.95), (-11.58, r)], 12, False)
+    lathe(q, "Hardware", x, z, [(-11.8, r * 0.67), (-11.58, r * 0.67)], 12)
+
+
 def bearings(q, x0, y=0.0, z=0.0, r=2.2):
     """The round black bearing on both flanks: a cobalt flange, a V-band and a chrome hub in a ring of bolts."""
     for s in (1, -1):
@@ -164,7 +170,8 @@ def bearings(q, x0, y=0.0, z=0.0, r=2.2):
         spun(q, "Primary", xs(x0 - 0.1), xs(x0 + 0.65), [(0, r + 0.3), (0.65, r + 0.3), (1, r + 0.05)], 14)
         spun(q, "Hardware", xs(x0 + 0.5), xs(5.72), [(0, r * 0.8), (0.3, r * 0.8), (0.32, r * 0.68), (0.45, r * 0.68), (0.47, r), (0.92, r), (1, r * 0.9)], 12)
         mid = x0 + 0.5 + (5.72 - x0 - 0.5) * 0.38
-        spun(q, "Accent", xs(mid - 0.22), xs(mid + 0.22), [(0, r * 0.7), (0.3, r * 0.84), (0.7, r * 0.84), (1, r * 0.7)], 14)
+        half = (5.72 - x0 - 0.5) * 0.085
+        spun(q, "Accent", xs(mid - half), xs(mid + half), [(0, r + 0.03), (0.2, r + 0.18), (0.8, r + 0.18), (1, r + 0.03)], 12)
         spun(q, "Accent", xs(5.6), xs(5.86), [(0, r * 0.62), (1, r * 0.56)], 12)
         spun(q, "Hardware", xs(5.8), xs(5.93), [(0, r * 0.4), (1, r * 0.38)], 12)
         spun(q, "Detail", xs(5.84), xs(6.0), [(0, 0.55), (1, 0.45)], 6)
@@ -201,13 +208,12 @@ def build():
     prism(k, "Detail", -0.55, 0.55, [(-9.6, 3.35), (-8.0, 3.35), (-8.4, 4.0), (-9.2, 4.0)], 0.12)
 
     # ---- breech: a cobalt door in a chrome frame, a hub and two locking pins
-    cross(k, "Accent", -11.7, -11.3, rect(-2.0, -2.0, 2.0, 2.6, 0.9))
-    cross(k, "Primary", -11.92, -11.6, rect(-1.55, -1.55, 1.55, 2.15, 0.7), 0.08)
-    collar(k, "Hardware", 0, 0.3, -12.0, -11.85, 0.95, 10, 0.04)
-    collar(k, "Accent", 0, 0.3, -12.0, -11.93, 0.5, 8, 0.02)
+    cross(k, "Accent", -11.45, -11.1, rect(-2.0, -2.0, 2.0, 2.6, 0.9))
+    cross(k, "Primary", -11.62, -11.3, rect(-1.55, -1.55, 1.55, 2.15, 0.7), 0.08)
+    port(k, 0, 0.3, 0.95)
     for x in (-1.0, 1.0):
         for z in (-0.9, 1.5):
-            bolt(k, (x, -11.85, z), (0, -1, 0), 0.24)
+            bolt(k, (x, -11.62, z), (0, -1, 0), 0.24)
 
     # ---- polished side pipes from the hinge to the back, with V-bands and heat tint
     for s in (1, -1):

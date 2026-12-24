@@ -148,7 +148,7 @@ def build():
             j.drum("Hardware", (s * 3.65, y, 0), (s * 4.05, y, 0), [(0, 1.35), (1, 1.15)], 10)
             j.drum("Detail", (s * 4.0, y, 0), (s * 4.55, y, 0), [(0, 0.55), (0.7, 0.55), (1, 0.4)], 6)
         # each cell is patched and strapped in its own way
-        j.torn(k, ("Accent", "Primary", "Secondary", "Accent")[i], j.top(0.4 - 0.3 * i, y, 1.72), 2.5, 2.4, studs=0)
+        j.torn(k, ("Accent", "Primary", "Secondary", "Accent")[i], j.top(0.4 - 0.3 * i, y, 1.72), 2.5, 2.2, studs=0)
         j.torn(k, ("Primary", "Secondary", "Accent", "Primary")[i], j.top(-0.5 + 0.3 * i, y + 0.15, -1.72, -1), 2.4, 2.2, studs=0)
     # the bus bar from terminal to terminal, bent by hand
     for s, ch in ((1, "Detail"), (-1, "Detail")):
@@ -166,7 +166,7 @@ def build():
     # guards that are left: low on one flank, high on the other, with holes rusted through
     for s, z, ch in ((1, -2.95, "Accent"), (-1, 2.95, "Primary")):
         j.torn(p, ch, j.side(s * 1.9, -17.6, z, s), 6.8, 2.3, t=0.4, studs=3, stain=True)
-        j.torn(p, "Secondary", j.side(s * 2.28, -15.6, z + 0.2, s), 2.6, 2.0, t=0.3, studs=2)
+        j.torn(p, "Secondary", j.side(s * 2.2, -15.6, z + 0.2, s), 2.6, 2.0, t=0.3, studs=2)
         for y, dz, rr in ((-19.6, 0.1, 0.5), (-18.3, -0.35, 0.3)):
             j.drum("Hardware", (s * 2.2, y, z + dz), (s * 2.36, y, z + dz), [(0, rr), (1, rr * 0.9)], 7)
     # what is left of the covers: two on top, one below, the rest is gone
@@ -243,7 +243,7 @@ def build():
                    [(-0.65, -3.75), (0.75, -3.6), (0.6 - lean, 0), (0.6, 3.6), (-0.8, 3.45), (-0.6 - lean, 0)], 0.45)
             for z in (2.2, -2.5):
                 j.stud((s * 2.0, y, z), (s, 0, 0), q=k)
-            j.drum("Hardware", (s * 1.55, y, 0), (s * 2.35, y, 0), [(0, 0.6), (0.7, 0.6), (1, 0.4)], 8)
+            j.drum("Hardware", (s * 1.68, y, 0), (s * 2.35, y, 0), [(0, 0.6), (0.7, 0.6), (1, 0.4)], 8)
         j.block(k, "Hardware", 2.0, y - 0.5, y + 0.5, 3.2, 3.7, 0.15)
         j.block(k, "Hardware", 2.0, y - 0.5, y + 0.5, -4.1, -3.6, 0.15)
         j.wrap((0, y + 1.1, -2.4), (0, 1, 0), 1.45, 2) if y != 12.0 else None

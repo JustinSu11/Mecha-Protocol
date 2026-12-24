@@ -116,7 +116,7 @@ def rail(p, small, s):
         if i in (0, 2):
             z = rail_at(y0 + 0.6)[1]
             z2 = min(4.9, rail_at(y0 + 2.6)[1] + 0.1)
-            fin = [(y0 + 3.0, s * z2), (y0 + 1.0, s * min(4.98, z + 1.0)), (y0 - 0.5, s * min(4.98, z + 0.85)), (y0 + 0.4, s * (z - 0.35))]
+            fin = [(y0 + 3.0, s * z2), (y0 + 1.0, s * min(4.9, z + 1.0)), (y0 - 0.5, s * min(4.9, z + 0.85)), (y0 + 0.4, s * (z - 0.35))]
             if s < 0:
                 fin = fin[::-1]
             p.slab("Accent", frame((-0.22, 0, 0), (0, 1, 0), (0, 0, 1)), fin, 0.44, 0.1)
@@ -135,6 +135,20 @@ def block(q, ch, x0, x1, y0, y1, z0, z1, c=0.08):
     if not c:
         o = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
     q.loft(ch, FLAT, [[(x, y, z) for x, y in o] for z in (z0, z1)])
+
+
+def dial(q, f, r):
+    """The kit's gauge with a deeper bezel, so that its floor doesn't lie in the plane of the dial."""
+    o, n = f @ Vector((0, 0, 0)), (f.to_3x3() @ Vector(Z)).normalized()
+    spun(q, "Gold", o - n * 0.2, o + n * r * 0.55, [(0, r), (0.5, r * 1.08), (0.85, r * 1.08), (1, r * 0.94), (0.99, r * 0.84), (0.72, r * 0.82)], 28)
+    spun(q, "Secondary", o, o + n * r * 0.42, [(0, r * 0.84), (1, r * 0.84)], 28)
+    for i in range(9):
+        a = -0.7 + (math.pi + 1.4) * i / 8
+        m = f @ Matrix.Rotation(a, 4, "Z") @ Matrix.Translation((r * 0.66, 0, r * 0.40))
+        q.slab("Hardware", m, box(-r * 0.11, -r * 0.03, r * 0.11, r * 0.03), r * 0.05, 0.005)
+    needle = [(-r * 0.2, -r * 0.06), (r * 0.62, -r * 0.015), (r * 0.62, r * 0.015), (-r * 0.2, r * 0.06)]
+    q.slab("Red", f @ Matrix.Rotation(0.7, 4, "Z") @ Matrix.Translation((0, 0, r * 0.44)), needle, r * 0.05, 0.005)
+    spun(q, "Hardware", o + n * r * 0.42, o + n * r * 0.56, [(0, r * 0.12), (1, r * 0.1)], 10)
 
 
 def clamp(q, small, y, big):
@@ -172,7 +186,7 @@ def shoe(q, small, s):
     bar("Primary", [(-0.5, 4.1), (1.3, 4.05), (3.4, 2.85)], [(1.45, 0.42), (1.45, 0.45), (1.2, 0.4)])
     bar("Primary", [(-0.1, 4.45), (1.3, 4.45), (2.6, 3.85)], [(0.8, 0.22), (0.85, 0.25), (0.7, 0.22)])
     bar("Gold", [(0.3, 4.72), (1.3, 4.72), (2.3, 4.25)], [(0.18, 0.16), (0.18, 0.16), (0.18, 0.16)])
-    block(q, "Gold", -1.6, 1.6, -0.8, -0.3, *sorted((s * 3.4, s * 4.5)), 0)
+    block(q, "Gold", -1.6, 1.6, -0.8, -0.3, *sorted((s * 3.4, s * 4.64)), 0)
     for x in (-1, 1):
         for y, z in ((0.3, 4.0), (1.9, 3.75)):
             small.bolt(on_side(x * 1.45, y, s * z, x), 0, 0, 0, 0.18)
@@ -286,7 +300,7 @@ def cells(p, small, body):
         p.slab("Glow", face(e * (far - 0.55) + yv(-9.2), t, Y, e), [(-0.8, -0.75), (0.2, -0.35), (0.8, -0.75), (0.55, 0.75), (-0.1, 0.3), (-0.8, 0.75)], 0.35, 0.05)
     for s in (1, -1):
         # On both flanks a dial and a pipe.
-        gauge(small, face((s * 3.75, -9.2, 0), Y, Z, (s, 0, 0)), 0.72, "Gold", "Secondary")
+        dial(small, face((s * 3.75, -9.2, 0), Y, Z, (s, 0, 0)), 0.72)
         path = pipe(p, "Copper", [(s * 2.6, -14.2, -1.1), (s * 3.4, -12.5, -1.15), (s * 3.4, -5.5, -1.15), (s * 2.9, -3.0, -1.4)], 0.22, 8, 4)
         # Dark clips that hold the cable to the breech.
         for y in (-12.3, -9.8, -7.3, -4.8):
@@ -322,7 +336,7 @@ def yoke(p, small, low):
     for s in (1, -1):
         # Top and bottom: a bridge over the rail root with a slot of light.
         for y in (-1.9, 1.6):
-            p.slab("Secondary", frame((-2.55, y - 0.6, s * 3.0 - 0.3), X, Y), box(0, 0, 5.1, 1.2, 0.35), 0.6, 0.15)
+            p.slab("Secondary", frame((-2.55, y - 0.6, s * 3.05 - 0.25), X, Y), box(0, 0, 5.1, 1.2, 0.35), 0.5, 0.15)
             for x in (-1.9, 1.9):
                 small.bolt(frame((x, y, s * 3.3), X, (0, s, 0)), 0, 0, 0, 0.22)
         for x in (-1.75, 1.75):

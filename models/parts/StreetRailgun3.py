@@ -48,9 +48,17 @@ def build():
         a, b, w = bow(y)
         g.blk("Detail", -w - 0.2, w + 0.2, y - 0.34, y + 0.34, a - 0.18, b + 0.18, 0.5)
         for t in (1, -1):
-            g.stud(g.side(t, w + 0.2, y, (a + b) / 2), 0, 0, 0.0, 0.3, "Gold")
+            g.hole(g.side(t, w + 0.22, y, (a + b) / 2), 0, 0, 0.0, 0.3)
+    # the underside of the arch: a dark vented bed with chrome cross ribs in each cover
+    for y0, y1 in ((-22.6, -16.4), (-15.8, -9.2), (-8.6, -2.4)):
+        w = min(bow(y0 + 0.6)[2], bow(y1 - 0.6)[2])
+        strip("Hardware", y0 + 0.7, y1 - 0.7, -w + 0.45, w - 0.45, lambda a, b: a - 0.16, lambda a, b: a + 0.15)
+        for i in range(3):
+            y = y0 + 1.35 + (y1 - y0 - 2.7) * i / 2
+            u = bow(y)[2] - 0.3
+            strip("Detail", y - 0.28, y + 0.28, -u, u, lambda a, b: a - 0.42, lambda a, b: a + 0.08)
     # the tail tip
-    g.blk("Secondary", -0.95, 0.95, -23.95, -22.5, -1.45, -0.05, 0.35)
+    g.blk("Secondary", -0.95, 0.95, -23.75, -22.5, -1.45, -0.05, 0.35)
     g.rod("Accent", (0, -23.6, -0.75), (0, -23.98, -0.75), 0.4, 8)
 
     # ---------------- the lower rail, straight: a chrome core in cobalt covers
@@ -110,10 +118,9 @@ def build():
         g.pipe([(t * 1.55, -4.2, 0), (t * 1.55, -19.5, 0), (t * 0.55, -23.0, -0.7)], 0.45, "Detail", 1, 8)
         for y in (-17.0, -13.8, -10.6, -7.4):
             g.collar("Gold", (t * 1.55, y, 0), Y, 0.66, 0.5)
-        for y0, y1 in ((-18.9, -16.2), (-6.0, -8.8)):
-            z1 = bow(y1)[0]
-            g.coilover((t * 1.15, y0, 0.3), (t * 1.15, y1, z1 + 0.2), 0.55)
-            g.blk("Hardware", *sorted((t * 0.7, t * 1.6)), y1 - 0.5, y1 + 0.5, z1 - 0.2, z1 + 0.35, 0.15)
+        z1 = bow(-11.6)[0]
+        g.coilover((t * 1.45, -16.0, 0.3), (t * 1.3, -11.6, z1 + 0.1), 0.78, 4, 10, 4)
+        g.blk("Hardware", *sorted((t * 0.7, t * 1.7)), -12.2, -11.0, z1 - 0.2, z1 + 0.35, 0.15)
     for y in (-20.4, -4.9):
         g.blk("Primary", -2.15, 2.15, y - 0.6, y + 0.6, -0.65, 0.65, 0.3)
         for t in (1, -1):
@@ -129,10 +136,20 @@ def build():
         g.drum("Accent", (0, y, end + 0.85), (0, y, end + 0.45), [(0, 1.26), (1, 1.26)], 14)
         g.drum("Gold", (0, y, end + 0.45), (0, y, end), [(0, 1.38), (0.5, 1.38), (1, 0.9)], 10)
         for t in (1, -1):
-            g.stud(g.side(t, 1.25, y, (end + 0.3) / 2 + 0.05), 0, 0, 0.0, 0.42, "Hardware")
-    # the braided lines from tube to tube and on to the yoke
+            g.hole(g.side(t, 1.27, y, (end + 0.3) / 2 + 0.05), 0, 0, 0.0, 0.3)
+    # the braided lines from tube to tube and on to the lower rail: each end in a round fitting that stands straight on its can
+    def fitting(t, x, y, z):
+        g.drum("Accent", (t * x, y, z), (t * (x + 0.4), y, z), [(0, 0.44), (1, 0.44)], 10)
+        g.drum("Detail", (t * (x + 0.38), y, z), (t * (x + 0.66), y, z), [(0, 0.34), (1, 0.28)], 10)
+
     for t in (1, -1):
-        g.hose([(t * 1.05, -18.6, -3.2), (t * 1.85, -17.0, -3.9), (t * 1.05, -15.4, -3.2)], 0.24, "Hardware", 9)
-        g.hose([(t * 1.05, -12.2, -3.2), (t * 1.85, -10.6, -3.9), (t * 1.05, -9.0, -3.2)], 0.24, "Hardware", 9)
-        g.hose([(t * 1.05, -5.8, -3.0), (t * 2.0, -4.6, -3.0), (t * 1.9, -3.6, -2.4), (t * 1.4, -2.9, -1.9)], 0.24, "Hardware", 2.4)
+        for y0, z0, y1, z1 in ((-18.6, -3.65, -15.4, -4.1), (-12.2, -4.35, -9.0, -4.1)):
+            zm = min(z0, z1) - 0.15
+            fitting(t, 1.15, y0, z0)
+            fitting(t, 1.15, y1, z1)
+            g.pipe([(t * 1.7, y0, z0), (t * 2.25, y0 + 0.5, z0), (t * 2.3, (y0 + y1) / 2, zm), (t * 2.25, y1 - 0.5, z1), (t * 1.7, y1, z1)], 0.24, "Hardware")
+            g.collar("Detail", (t * 2.3, (y0 + y1) / 2, zm), Y, 0.4, 0.45)
+        fitting(t, 1.15, -5.8, -3.65)
+        fitting(t, 1.45, -2.9, -2.3)
+        g.pipe([(t * 1.7, -5.8, -3.65), (t * 2.25, -5.3, -3.6), (t * 2.35, -4.0, -2.9), (t * 2.0, -2.9, -2.3)], 0.24, "Hardware")
     return g.b

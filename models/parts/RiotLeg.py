@@ -118,7 +118,7 @@ def hose(q, pts, r=0.34, smooth=3):
     P = pipe(q, "Hardware", [Vector(p) for p in pts], r, 8, smooth)
     for e, n in ((P[0], P[1]), (P[-1], P[-2])):
         d = (n - e).normalized()
-        cyl(q, "Detail", e, e + d * r * 2.4, r * 1.55, 8)
+        cyl(q, "Detail", e - d * 0.1, e + d * r * 2.4, r * 1.55, 8)
 
 
 def stripe(k, at, right, up, w, h, n):

@@ -180,7 +180,7 @@ def build():
                 j.drum("Ivory", (s * 3.5, y, z * 3.0), (s * 3.5, y, z * 3.55), [(0, 0.55), (1, 0.46)], 6)
         for z in (-3.55, 3.55):  # bus bars over the terminals
             j.blk(rim, *sorted((s * 3.0, s * 4.1)), -22.4, -12.6, z * 1.07 - 0.28, z * 1.07 + 0.28, 0.12)
-        g = j.side(s, 4.6, -17.75, 0)
+        g = j.side(s, 4.67, -17.75, 0)
         j.plate("Ivory", g, 9.6, 0.75, 0.16, 0)
         for u in (-4.5, -2.5, 0, 2.5, 4.5):
             j.stud(g, u, 0, 0.16, 0.22)

@@ -89,6 +89,14 @@ def thigh(q):
         (SMALL_, 0.17, 1.2, "Accent", 26), (SMALL_, 0.5, 0.9, "Secondary", 27), (SMALL_, 0.8, 1.4, "Accent", 28), (SMALL_, 0.22, -0.1, "Detail", 29), (BIG, 0.62, 0.1, "Secondary", 30),
     ):
         pipe_patch(q, tube, t, a, ch, seed)
+    # a blue hoop halfway round both pipes, and more crooked sheets on their long faces
+    collar(q, BIG, 0.395, "Secondary", 0.45, 0.6)
+    collar(q, SMALL_, 0.56, "Secondary", 0.45, 0.55)
+    bar(q, "Secondary", BIG.at(0.395, 1.1, 0.5), SMALL_.at(0.56, -1.1, 0.5), 0.8, 0.4)
+    pipe_patch(q, BIG, 0.325, 0.75, "Primary", 31, 0.09, 1.0)
+    pipe_patch(q, BIG, 0.455, 0.35, "Detail", 32, 0.07, 0.8)
+    pipe_patch(q, BIG, 0.11, 1.05, "Primary", 33, 0.08, 0.85)
+    pipe_patch(q, SMALL_, 0.38, 0.8, "Accent", 34, 0.1, 0.9)
     # the open length: bent wire bar over the gap
     a = -math.pi * 0.96
     rod(q, [BIG.at(t, a + d, 0.35) for t, d in ((0.51, 0.1), (0.63, 1.6), (0.75, 0.2))], 0.32, "Detail", "Secondary", 2.4)
@@ -133,7 +141,9 @@ def shin(q):
     # the lower half: a broad plate from two lengths of pipe
     h = BLADE
     h.core(q, (0.22, 0.45, 0.68, 0.88), t0=0.03, t1=0.97)
-    plates(q, h, ((0.0, 0.37, "Primary", "Primary", "Secondary"), (0.33, 0.69, "Accent", "Primary", "Primary"), (0.65, 1.0, "Primary", "Accent", "Accent")), gone=((1, -1),), seed=70, t_holes=(2,))
+    plates(q, h, ((0.0, 0.37, "Primary", "Primary", "Secondary"), (0.33, 0.69, "Accent", "Primary", "Primary"), (0.65, 1.0, "Primary", "Accent", "Accent")), gone=((1, -1), (2, 1)), seed=70, t_holes=(2,))
+    # the last far flank, a little thicker, so that the backs of its bolts don't lie in its inner face
+    sheet(q, h.flank(1, 0.65, 1.0, -0.86, 0.56, lift=0.34, dy=-0.04), "Accent", 4, 3, 95, YY, holes=[(0.66, 0.36, 0.15)], th=0.42)
     f = h.flank(-1, 0.33, 0.69, -0.86, 0.56, lift=0.34, dy=0.05)
     rod(q, [f(0.0, 0.1), f(0.5, 0.85), f(1.0, 0.15)], 0.34, "Detail", "Accent", 2.4)
     rod(q, [f(0.05, 0.9), f(0.95, 0.1)], 0.34, "Secondary", "Hardware", 2.4)
@@ -148,7 +158,7 @@ def shin(q):
     patch_on(q, GUARD.roof(0.0, 0.54, lift=0.5, grow=0.16), "Detail", 0.5, 0.5, 0.55, 0.5, GUARD.n(0.25), 94, 0.3, False)
     patch_on(q, GUARD.roof(0.48, 1.0, lift=0.5, grow=0.16), "Accent", 0.52, 0.55, 0.55, 0.42, GUARD.n(0.76), 97)
     strap_round(q, h, 0.34, "Hardware", 0.55, -0.75, 0.45, 0.75)
-    strap_round(q, h, 0.9, "Detail", 0.45, -0.7, 0.35, 0.7)
+    strap_round(q, h, 0.88, "Detail", 0.45, -0.7, 0.35, 0.7)
     wrap(q, h, 0.6, 2, 0.6)
     # a thin downpipe from the guard into the plate, clamped to the bone
     for s, ch in ((-1, "Secondary"), (1, "Accent")):

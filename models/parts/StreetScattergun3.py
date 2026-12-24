@@ -7,7 +7,7 @@ from kit.remake import *  # noqa: F403
 from kit.tier_street import V, look3
 from parts.StreetScattergun import PAINTS as _PAINTS
 from parts.StreetScattergun import MESHES as _MESHES
-from parts.StreetScattergun import bearings, bolt, coilover, collar, cross, deck, deck_louvres, hole, lathe, pipetip, plate, prism, rect, shell, start, vband
+from parts.StreetScattergun import bearings, bolt, coilover, collar, cross, deck, deck_louvres, hole, lathe, pipetip, plate, port, prism, rect, shell, start, vband
 
 GRADE = "Street"
 PAINTS = dict(_PAINTS)
@@ -41,13 +41,12 @@ def build():
     deck_louvres(k, -1, -2.55, 2.0, -9.6, -4.0, 3)
 
     # ---- breech: a chrome frame and a cobalt door with a hub behind each barrel
-    cross(k, "Accent", -11.65, -11.2, rect(-2.8, -1.9, 2.8, 2.2, 0.9))
-    cross(k, "Primary", -11.9, -11.55, rect(-2.4, -1.5, 2.4, 1.8, 0.7), 0.08)
+    cross(k, "Accent", -11.45, -11.1, rect(-2.8, -1.9, 2.8, 2.2, 0.9))
+    cross(k, "Primary", -11.62, -11.3, rect(-2.4, -1.5, 2.4, 1.8, 0.7), 0.08)
     for s in (1, -1):
-        collar(k, "Hardware", s * 1.15, 0.2, -12.0, -11.82, 0.85, 10, 0.04)
-        collar(k, "Accent", s * 1.15, 0.2, -12.0, -11.92, 0.42, 8, 0.02)
+        port(k, s * 1.15, 0.2, 0.85)
         for zz in (-1.05, 1.4):
-            bolt(k, (s * 2.05, -11.85, zz), (0, -1, 0), 0.22)
+            bolt(k, (s * 2.05, -11.62, zz), (0, -1, 0), 0.22)
 
     # ---- the curved lever over the breech
     lever = [(0, -3.4, 2.7), (0, -4.6, 4.0), (0, -7.0, 4.55), (0, -9.4, 4.45), (0, -11.1, 3.7), (0, -11.8, 2.5)]
@@ -93,11 +92,7 @@ def build():
     for s in (1, -1):
         plate(k, "Primary", s, 1.4, 0.75, [(-2.3, -2.95), (1.0, -2.95), (7.5, -1.1), (7.5, -0.25), (-2.3, -0.25)], 0.22)
         plate(k, "Secondary", s, 2.1, 0.22, [(-2.0, -2.6), (1.0, -2.6), (6.6, -1.0), (6.6, -0.65), (0.9, -2.22), (-2.0, -2.22)], 0.03)
-        for i in range(4):
-            y = 0.1 + i * 1.15
-            top = -0.6
-            low = -1.75 + i * 0.3
-            plate(k, "Hardware", s, 2.1, 0.18, rect(y, low, y + 0.5, top, 0.14), 0.03)
+        plate(k, "Hardware", s, 2.1, 0.18, rect(2.4, -1.15, 2.9, -0.6, 0.14), 0.03)
     coilover(k, (0, -1.6, -3.75), (0, 6.9, -2.05), 0.6)
     prism(k, "Detail", -0.42, 0.42, [(-2.0, -4.0), (-1.2, -3.9), (-1.1, -2.6), (-2.3, -2.4)], 0.1)
     prism(k, "Detail", -0.42, 0.42, [(6.5, -2.45), (7.3, -2.2), (7.1, -0.8), (6.3, -0.9)], 0.1)

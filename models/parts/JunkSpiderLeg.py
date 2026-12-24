@@ -259,14 +259,14 @@ def wrap(k, horn, t, turns=3, gap=0.6, ch="Detail", grow=0.3, r=0.17):
 
 def mount(q, k):
     """The round black bearing that joins the body, and the hip drum."""
-    spun(k, "Hardware", P(-15.0, 0), P(-13.4, 0), [(0, 2.6), (0.15, 3.1), (0.75, 3.1), (1, 2.5)], 16)
+    spun(k, "Hardware", P(-14.9, 0), P(-13.4, 0), [(0, 2.6), (0.15, 3.1), (0.75, 3.1), (1, 2.5)], 16)
     cyl(k, "Detail", P(-13.6, 0), P(-13.0, 0), 2.75, 14)
     for i in range(6):
         t = TAU * i / 6 + 0.4
         hexb(q, Vector((-13.0, math.cos(t) * 2.2, math.sin(t) * 2.2)), (1, 0, 0), 0.4)
     drum(q, k, HIP, 3.0, 2.0, "Primary", False)
-    cyl(k, "Detail", P(-14.8, 0), P(-14.95, 0), 2.2, 12)
-    cyl(k, "Hardware", P(-14.88, 0), P(-15.0, 0), 1.45, 10)
+    cyl(k, "Detail", P(-14.7, 0), P(-14.8, 0), 2.2, 12)
+    cyl(k, "Hardware", P(-14.78, 0), P(-14.9, 0), 1.45, 10)
     bar(k, "Accent", P(-14.88, -1.2, -0.3), P(-14.88, 1.2, 0.35), 0.35, 0.12)
     for i in range(5):
         t = TAU * i / 5

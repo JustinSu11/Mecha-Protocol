@@ -40,6 +40,10 @@ def build():
             g.bolt(f @ V(0, u, 0.3), E(a), 0.34)
     for s in (1, -1):
         g.hose([g.at(90 - s * 55, 9.0, 3.5), g.at(90 - s * 55, 9.6, 4.3), g.at(90 - s * 40, 10.9, 4.0)], 0.4, 9)
+        # the steel nut covers the end of the hose, so the two don't lie in one plane
+        end = g.at(90 - s * 40, 10.9, 4.0)
+        d = (end - g.at(90 - s * 55, 9.6, 4.3)).normalized()
+        spun(p, "Ivory", end - d * 0.1, end + d * 0.09, [(0, 0.6), (1, 0.6)], 6)
     g.flange(0.2, 1.6, 4.2, 2.9, turn=0.6)
     g.hoop("Primary", -1.75, -0.5, 3.5, 2.8, 0.2, 14)
     for a in (45, 90, 135):
@@ -75,13 +79,13 @@ def build():
     top = frame((0, -7.4, z + 3.45), (1, 0, 0), (0, 1, 0))
     donor(p, "Accent", top, box(-1.9, -4.6, 1.9, 4.6, 0.7), 0.55, 5, 2.8, 1.5)
     g.plate(top @ Matrix.Translation((0, 4.0, 0.5)), 3.0, 1.3, 0.35, False)
-    strap(p, [(x, -3.4, z + h) for x, h in ((-4.25, -2.4), (-4.25, 2.3), (-2.8, 4.45), (2.8, 4.45), (4.25, 2.3), (4.25, -2.4), (2.6, -3.9), (-2.6, -3.9))], (0, 1, 0), 0.85, 0.22)
+    strap(p, [(x, -3.4, z + h) for x, h in ((-4.25, -2.4), (-4.25, 2.3), (-2.8, 4.55), (2.8, 4.55), (4.25, 2.3), (4.25, -2.4), (2.6, -3.9), (-2.6, -3.9))], (0, 1, 0), 0.85, 0.22)
     ratchet(p, (4.35, -3.4, z + 0.3), (0, 0, 1), (1, 0, 0), 0.85)
 
     # ---- the breech at the back
     g.flange(-13.1, -12.0, 3.6, 1.8)
     g.lathe("Primary", [(-13.6, 2.2), (-13.2, 2.6), (-12.9, 2.6)], 14)
-    g.lathe("Hardware", [(-13.97, 1.0), (-13.75, 1.6), (-13.5, 1.6)], 12)
+    g.lathe("Hardware", [(-13.9, 1.0), (-13.75, 1.6), (-13.5, 1.6)], 12)
     g.ring("Ivory", [(-14.0, 0.5), (-14.0, 1.05), (-13.85, 1.05), (-13.85, 0.5)], 12)
 
     # ---- the drum: two white discs, a dark axle and six fat grenades in the open

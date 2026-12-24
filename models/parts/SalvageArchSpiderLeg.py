@@ -78,8 +78,8 @@ def thigh(q, k):
     b.patch(k, LOWER, 0.43, 0.455, -2.2, 2.2, "Hardware", 0.2)
     # upper section: a patch, ribs and a strap
     b.steel(q, k, UPPER, 0.56, 0.7, -1.9, 1.9)
-    b.strap(q, 0.79)
-    b.ribs(q, "Secondary", UPPER, 0.84, 0.98, (-0.9, 0.9))
+    b.ribs(q, "Secondary", UPPER, 0.73, 0.86, (-0.9, 0.9))
+    b.lashing(k, UPPER, 0.93)  # past the number plate
     for s in (-1, 1):
         b.flank(q, "Primary" if s < 0 else "Secondary", 0.06, 0.44, 0.14, 0.82, s)
         b.flank(q, "Accent" if s < 0 else "Primary", 0.54, 0.94, 0.14, 0.82, s)
@@ -108,7 +108,7 @@ def shin(q, k):
     knee_guard(q, k)
     b = SHIN
     bone = P(10.9, -6.0)
-    bar(q, "Hardware", KNEE_, b.at(0.06, 0.5), 1.8, 1.2)
+    bar(q, "Hardware", KNEE_, b.at(0.1, 0.3), 1.0, 0.7)
     bar(q, "Hardware", KNEE_, bone, 0.9, 0.75)
     for t in (0.26, 0.48, 0.7, 0.9):
         a, c = KNEE_.lerp(bone, t - 0.025), KNEE_.lerp(bone, t + 0.025)
@@ -121,11 +121,11 @@ def shin(q, k):
     b.shell(q, "Accent", high_)
     b.bridge(q, 0.505, 1.3)
     b.steel(q, k, low, 0.09, 0.24, -1.4, 1.4)
-    b.strap(q, 0.35)
+    b.lashing(k, low, 0.35)
     b.cap(k, low, 0.44, 0.0, "Secondary", 0.6)
     b.louvre(q, k, high_, 0.6, 0.76, 1.6, 3)
     b.patch(k, high_, 0.8, 0.825, -2.2, 2.2, "Hardware", 0.2)
-    b.ribs(q, "Accent", high_, 0.84, 0.98, (-1.0, 1.0))
+    b.ribs(k, "Accent", high_, 0.84, 0.98, (-1.0, 1.0))  # no paint chips on these small ribs
     for s in (-1, 1):
         b.flank(q, "Secondary", 0.07, 0.45, 0.14, 0.82, s)
         b.flank(q, "Primary", 0.56, 0.95, 0.12, 0.84, s)
@@ -176,5 +176,4 @@ def build():
     chips(q, 10, 11, "Secondary", 0.7)
     q = b.nodes[3][1]
     chips(q, 14, 12, "Primary", 0.7)
-    chips(q, 10, 13, "Accent", 0.7)
     return b

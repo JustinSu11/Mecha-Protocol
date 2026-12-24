@@ -68,7 +68,7 @@ def build():
     g.ring("Hardware", [(10.8, 3.7), (10.8, 4.6), (11.6, 4.6), (11.6, 3.7)], 14)
     bite = lambda a: 1.8 if 36 < a < 68 else (0.8 if 25 < a < 80 else 0)
     g.arc("Primary", [(11.6, 3.75), (11.6, 5.65), (13.0, 5.65), (13.4, 5.25), (13.4, 3.75)], n=24, jit=0.1, seed=4, out=bite)
-    g.ring("Detail", [(13.4, 3.7), (13.4, 4.25), (13.95, 4.15), (13.95, 3.75)], 14)
+    g.ring("Detail", [(13.28, 3.7), (13.28, 4.25), (13.95, 4.15), (13.95, 3.75)], 14)
     for a in (22, 112, 157, 202, 247, 292, 337):  # the one at 67 is gone
         big = 1.45 if a == 337 else 1.0
         x, h = math.cos(math.radians(a)) * 4.95, z + math.sin(math.radians(a)) * 4.95
@@ -90,7 +90,7 @@ def build():
     # ---- the bore is so wide that the loaded grenade looks out of it
     g.lathe("Hardware", [(4.6, 3.9), (5.2, 3.9)], 14)
     g.grenade((0, 6.4, z), (0, 13.7, z), 2.7, "Secondary", "Accent", band=False)
-    g.ring("Hardware", [(5.2, 3.6), (5.2, 3.82), (13.4, 3.82), (13.4, 3.6)], 14)
+    g.ring("Hardware", [(5.2, 3.6), (5.2, 3.82), (13.3, 3.82), (13.3, 3.6)], 14)
 
     # ---- the breech: a blue sleeve of sheet metal round a dark core, a rusty lid and a knob
     g.lathe("Hardware", [(-11.6, 2.9), (-11.0, 3.35), (-5.2, 3.35)], 14)
@@ -144,5 +144,5 @@ def build():
     pipe(p, "Hardware", pts, 0.36, 6, 3)
     g.clamp(-3.6, 0.58, g.at(234, -3.6, 5.34).x, g.at(234, -3.6, 5.34).z, 0.7, "Detail")
     for at, to in ((pts[0], pts[1]), (pts[-1], pts[-2])):
-        spun(p, "Accent", at, at + (to - at).normalized() * 0.9, [(0, 0.65), (0.7, 0.65), (1, 0.4)], 6)
+        spun(p, "Accent", at - (to - at).normalized() * 0.08, at + (to - at).normalized() * 0.9, [(0, 0.65), (0.7, 0.65), (1, 0.4)], 6)
     return g.b

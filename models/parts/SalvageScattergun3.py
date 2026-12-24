@@ -37,7 +37,7 @@ def build():
     k = b.node("keep", soft=0)
 
     # ---- the barrel and the duck bill
-    lathe(k, "Hardware", 0, Z, [(-2.2, 1.15), (8.6, 1.15)], 12)
+    lathe(k, "Hardware", 0, Z, [(-2.2, 1.15), (8.75, 1.15)], 12)
     collar(k, "Ivory", 0, Z, -2.2, -1.5, 1.45, 12)
     mouth(k, "Primary", [(8.3, 1.6, 1.5), (9.3, 2.2, 1.35), (11.95, 3.9, 1.15)])
     cross(k, "Ivory", 7.9, 8.6, box(-1.85, Z - 1.75, 1.85, Z + 1.75, 0.6))
@@ -53,7 +53,7 @@ def build():
             spun(k, "Accent", (x, y, zz + n * 0.15), (x, y, zz + n * 0.55), [(0, 0.42), (1, 0.36)], 6)
             spun(k, "Detail", (x, y, zz + n * 0.5), (x, y, zz + n * 0.82), [(0, 0.2), (1, 0.16)], 6)
         # a steel lip along the mouth and two pressed ribs that spread with the bill
-        k.bent("Ivory", [(-3.85, 11.65, Z + n * 1.17), (3.85, 11.65, Z + n * 1.17)], [0.55, 0.55], 0.3, (0, 1, 0))
+        k.bent("Ivory", [(-3.85, 11.74, Z + n * 1.17), (3.85, 11.74, Z + n * 1.17)], [0.55, 0.55], 0.3, (0, 1, 0))
         for x in (-3.0, -1.8, -0.6, 0.6, 1.8, 3.0):
             bolt(k, (x, 11.65, Z + n * 1.3), (0, 0, n), 0.2)
         for x in (-1.0, 1.0):
@@ -63,7 +63,7 @@ def build():
     # ---- pierced heat shield off a trench gun, over the barrel
     arc_ = [math.radians(a) for a in range(0, 181, 30)]
     out = [(math.cos(a) * 1.6, math.sin(a) * 1.6) for a in arc_] + [(math.cos(a) * 1.3, math.sin(a) * 1.3) for a in reversed(arc_)]
-    k.loft("Secondary", FLAT, [[(x, y, Z + u) for x, u in out] for y in (2.3, 6.3)])
+    k.loft("Secondary", FLAT, [[(x, y, Z + u) for x, u in out] for y in (2.15, 6.3)])
     for a, ys in ((45, (3.2, 4.3, 5.4)), (135, (3.2, 4.3, 5.4)), (90, (3.75, 4.85))):
         d = V(math.cos(math.radians(a)), 0, math.sin(math.radians(a)))
         for y in ys:
@@ -124,8 +124,8 @@ def build():
         prism(k, "Ivory", -0.95, 0.95, [(y - 0.3, 3.45), (y + 0.3, 3.45), (y + 0.3, 4.05), (y - 0.3, 4.05)], 0.1)
     # ---- back cap, belly gate and a ratchet strap
     cross(k, "Primary", -12.0, -11.4, box(-2.0, -1.3, 2.0, 1.3, 0.55))
-    collar(k, "Ivory", 0, 0, -12.0, -11.85, 0.85, 10, 0.04)
-    collar(k, "Hardware", 0, 0, -12.03, -11.9, 0.4, 6, 0.03)
+    collar(k, "Ivory", 0, 0, -12.1, -11.85, 0.85, 10, 0.04)
+    collar(k, "Hardware", 0, 0, -12.18, -11.9, 0.4, 6, 0.03)
     for x in (-1.4, 1.4):
         for zz in (-0.8, 0.8):
             bolt(k, (x, -12.0, zz), (0, -1, 0), 0.24)

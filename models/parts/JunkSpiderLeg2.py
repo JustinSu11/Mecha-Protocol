@@ -162,7 +162,8 @@ def thigh(q, k):
         s = 2 * u - 1
         return on(3.5 + 2.8 * v, 3.55 - 0.7 * s * s, s * 3.0)
 
-    sheet(q, k, top, "Secondary", 5, 4, 21, holes=[(0.6, 0.55, 0.15)])
+    sheet(q, k, top, "Secondary", 5, 4, 21, holes=[(0.6, 0.55, 0.15)], bolts=((0.14, 0.16),))
+    hexb(q, top(0.86, 0.84) + facing(top, 0.86, 0.84, RISE) * 0.1, out_of(top, 0.86, 0.84), 0.4)
     patch_on(q, k, top, "Accent", 0.32, 0.45, 0.4, 0.55, RISE, 22)
     # a cut-off inlet stub on top of the back half, lashed down
     a, b = on(7.0, 3.6, 0.6), on(10.8, 3.3, -0.4)

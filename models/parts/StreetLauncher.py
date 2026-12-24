@@ -151,7 +151,7 @@ class Gun:
         for x, y in holes:
             o = f @ V(x, y, depth)
             spun(k, "Detail", o - n * 0.08, o + n * 0.14, [(0, hr * 1.35), (1, hr * 1.15), (0.6, hr * 0.85)], 6)
-            spun(k, "Hardware", o - n * 0.05, o + n * 0.05, [(0, hr * 0.9), (1, hr * 0.9)], 6)
+            spun(k, "Hardware", o - n * 0.05, o + n * 0.23, [(0, hr * 0.9), (1, hr * 0.8)], 6)
 
     def grenade(self, a, b, r, body="Primary", nose="Secondary", sides=12, tip="Hardware"):
         """A fat grenade from its base a to its tip b: a bronze case, a band, a painted body and a blunt nose."""
@@ -186,7 +186,7 @@ def build():
 
     # ---- the dark tube under it all, open and deep from the mouth down to the giant grenade
     g.lathe("Hardware", [(-12.6, 2.4), (-4.6, 2.4), (-4.2, 2.45), (5.6, 2.45), (6.0, 2.4)], 10)
-    g.ring("Hardware", [(3.0, 2.4), (3.0, 3.2), (9.4, 3.2), (9.4, 3.9), (13.3, 5.3), (13.3, 4.95), (9.4, 3.3), (6.8, 2.4)], 16)
+    g.ring("Hardware", [(3.0, 2.4), (3.0, 2.9), (3.8, 2.9), (4.0, 3.2), (9.4, 3.2), (9.4, 3.9), (13.3, 5.3), (13.3, 4.95), (9.4, 3.3), (6.8, 2.4)], 16)
     g.lathe("Hardware", [(6.4, 2.6), (7.1, 2.6)], 10)
     g.grenade((0, 7.1, 0), (0, 13.0, 0), 3.0, "Secondary", "Primary", tip="Detail")
 
@@ -203,34 +203,34 @@ def build():
     g.vband(3.1, 3.05, 62)
 
     # ---- step two: wider, with louvres on the flanks
-    S2 = [(3.8, 3.2), (4.2, 3.5), (7.8, 3.85), (8.2, 3.6)]
-    g.ring("Hardware", [(3.7, 3.0), (3.7, 3.35), (8.4, 3.65), (8.4, 3.0)], 16)
+    S2 = [(3.8, 3.75), (4.2, 4.15), (7.8, 4.4), (8.2, 4.15)]
+    g.ring("Hardware", [(3.7, 3.0), (3.7, 3.75), (8.4, 4.15), (8.4, 3.0)], 16)
     for mid in (45, 135, 225, 315):
         g.skin("Primary", S2, mid - 40, mid + 40, 0.34, 3)
     for mid in (90, 270):
-        g.twin([(3.9, 3.4), (4.2, 3.56), (7.8, 3.9), (8.1, 3.75)], mid, 0.33)
+        g.twin([(3.9, 3.93), (4.2, 4.16), (7.8, 4.41), (8.1, 4.25)], mid, 0.33)
     for mid in (0, 180):
         for i in range(3):
             y = 4.5 + i * 1.15
-            g.skin("Detail", [(y, 3.45 + i * 0.1), (y + 0.5, 3.5 + i * 0.1)], mid - 10, mid + 10, 0.3, 1)
+            g.skin("Detail", [(y, 4.2 + i * 0.08), (y + 0.5, 4.23 + i * 0.08)], mid - 10, mid + 10, 0.3, 1)
     for mid in (45, 135, 225, 315):
-        g.bolts(4.7, 3.92, (mid - 26,), 0.3)
-        g.bolts(7.4, 4.14, (mid,), 0.3)
-    g.vband(8.75, 3.75, 118)
+        g.bolts(4.7, 4.52, (mid - 26,), 0.3)
+        g.bolts(7.4, 4.71, (mid,), 0.3)
+    g.vband(8.75, 4.3, 118)
 
     # ---- step three: the flared trumpet and its thick chrome mouth
-    g.ring("Primary", [(9.25, 3.6), (9.25, 4.1), (9.6, 4.4), (12.8, 6.0), (12.8, 5.5), (9.6, 3.8)], 16)
+    g.ring("Primary", [(9.25, 4.1), (9.25, 4.7), (9.6, 4.95), (12.8, 6.05), (12.8, 5.5), (9.6, 3.8)], 16)
     for mid in (90, 270):
-        g.twin([(9.7, 4.45), (12.6, 5.9)], mid, 0.06, 0.8, 0.45)
+        g.twin([(9.7, 5.0), (12.6, 5.97)], mid, 0.06, 0.8, 0.45)
     for a in (22.5 + 45 * i for i in range(8)):
         n = E(a)
-        k.bent("Detail", [g.at(a, 9.3, 4.3), g.at(a, 9.9, 4.75), g.at(a, 12.9, 6.2)], [0.6] * 3, 0.36, V(-n.z, 0, n.x))
+        k.bent("Detail", [g.at(a, 9.3, 4.85), g.at(a, 9.9, 5.22), g.at(a, 12.9, 6.22)], [0.6] * 3, 0.36, V(-n.z, 0, n.x))
     for a in (0, 180, 225, 315):
-        for y, r in ((11.2, 5.22),):
+        for y, r in ((11.2, 5.48),):
             spun(k, "Detail", g.at(a, y, r - 0.1), g.at(a, y, r + 0.2), [(0, 0.75), (1, 0.62), (1, 0.48), (0, 0.45), (0, 0.75)], 8)
             spun(k, "Hardware", g.at(a, y, r - 0.1), g.at(a, y, r + 0.08), [(0, 0.5), (1, 0.5)], 8)
     g.ring("Detail", [(12.7, 5.3), (12.7, 6.2), (13.0, 6.55), (13.7, 6.55), (13.95, 6.25), (13.95, 5.25), (13.6, 4.95)], 14)
-    g.ring("Accent", [(12.35, 5.4), (12.35, 6.15), (12.75, 6.35), (12.75, 5.7)], 14)
+    g.ring("Accent", [(12.35, 5.7), (12.35, 6.32), (12.75, 6.45), (12.75, 5.9)], 14)
     g.bolts(13.9, 5.75, range(45, 360, 90), 0.34, "Hardware", (0, 1, 0))
 
     # ---- the breech: a dark block with louvred covers above and below and drilled covers on the flanks
@@ -238,7 +238,7 @@ def build():
         return [(x, y, z) for x, z in ((-w, -h + c), (-w + c, -h), (w - c, -h), (w, -h + c), (w, h - c), (w - c, h), (-w + c, h), (-w, h - c))]
 
     k.loft("Hardware", FLAT, [octo(3.0, 3.2, 1.2, -12.4), octo(3.0, 3.2, 1.2, -4.8)])
-    for y0, y1 in ((-12.6, -11.7), (-5.6, -4.8)):
+    for y0, y1 in ((-12.6, -11.7), (-5.6, -4.62)):
         k.loft("Detail", FLAT, [octo(3.25, 3.45, 1.3, y0), octo(3.25, 3.45, 1.3, y1)])
     for s in (1, -1):
         g.louvres(face((0, -8.65, s * 3.05), (1, 0, 0), (0, 1, 0), (0, 0, s)), 4.0, 6.0, 3)
@@ -261,17 +261,17 @@ def build():
 
     # ---- two coil-over dampers on the upper shoulders, from the breech to the trumpet
     for a in (45, 135):
-        g.coilover(g.at(a, -4.4, 4.3), g.at(a, 8.2, 4.7), 0.68)
-        for y, r0, r1 in ((-4.4, 2.8, 4.5), (8.55, 3.6, 4.9)):
+        g.coilover(g.at(a, -4.4, 4.6), g.at(a, 8.3, 5.8), 0.68)
+        for y, r0, r1 in ((-4.4, 2.8, 4.8), (8.55, 4.0, 6.0)):
             n = E(a)
             k.bent("Hardware", [g.at(a, y, r0), g.at(a, y, r1)], [1.0, 0.8], 0.8, (0, 1, 0))
 
     # ---- two polished pipes low on the sides, clamped, out of the breech and into step two
     for a in (225, 315):
-        pts = [g.at(a, 8.0, 3.4), g.at(a, 5.8, 4.3), g.at(a, -3.0, 4.3), g.at(a, -11.0, 4.5)]
+        pts = [g.at(a, 4.3, 3.5), g.at(a, 2.4, 4.3), g.at(a, -3.0, 4.3), g.at(a, -11.0, 4.5)]
         g.line(pts, 0.66, "Detail", 8, 2)
         g.tip(g.at(a, -10.9, 4.5), (0, -1, 0), 2.6, 0.76)
-        for y, rr in ((4.4, 4.3), (-1.0, 4.3), (-7.6, 4.43)):
+        for y, rr in ((1.6, 4.3), (-2.0, 4.3), (-7.6, 4.43)):
             g.collar(g.at(a, y, rr), (0, 1, 0), 0.9, 0.6, "Accent" if y == -7.6 else "Hardware")
             k.bent("Hardware", [g.at(a, y, 2.6), g.at(a, y, rr - 0.6)], [0.7, 0.7], 0.45, (0, 1, 0))
 
@@ -281,7 +281,7 @@ def build():
 
     g.bearing(3.8)
 
-    # ---- the feed: two fat grenades in a rack on the breech, held by chrome bands, with a chute into the tube
+    # ---- the feed: two fat grenades in a rack on the breech, held by chrome bands
     k.slab("Hardware", frame((0, -6.6, 3.3), (1, 0, 0), (0, 1, 0)), box(-2.6, -3.4, 2.6, 3.0, 0.5), 0.7, 0.15)
     for x in (-1.45, 1.45):
         g.grenade((x, -10.2, 5.4), (x, -2.2, 5.4), 1.35, "Secondary", "Primary", sides=10)
@@ -291,8 +291,6 @@ def build():
         for x in (-2.9, 2.9):
             g.bolt((x, y, 4.3), (x, 0, 0), 0.28, "Accent")
         g.bolt((0, y, 6.85), (0, 0, 1), 0.34, "Accent")
-    g.lathe("Primary", [(-2.5, 0.9), (-2.1, 1.1), (-0.9, 1.1), (-0.5, 0.7)], 14, 0, 4.4)
-    g.lathe("Detail", [(-1.8, 1.25), (-1.4, 1.25)], 14, 0, 4.4)
 
     # ---- under step one and two: a drilled cover and a boost bottle
     g.drilled(g.face_at(270, -0.6, 3.0), box(-1.5, -2.3, 1.5, 2.3, 0.6), [(0, -1.1), (0, 1.1)], 0.55, "Hardware", 0.45)

@@ -54,7 +54,7 @@ def build():
             j.stud((s * 4.3, y, z), (s, 0, 0), q=k)
         pipe(k, "Detail", [(s * 2.75, -14.9, 2.1), (s * 3.4, -13.0, 2.75), (s * 2.75, -11.2, 2.3), (s * 3.4, -9.4, 3.0), (s * 2.75, -7.4, 2.6), (s * 2.0, -4.4, 2.9)], 0.24, 5, 2)
         for y in (-17.6, -3.9):
-            strut("Hardware", (s * 2.3, y, -3.7), (s * 2.3, y + 0.5, 3.1 if y < -10 else 3.3), 0.6, 0.35, (0, 1, 0))
+            strut("Hardware", (s * 2.46, y, -3.7), (s * 2.46, y + 0.5, 3.1 if y < -10 else 3.3), 0.6, 0.35, (0, 1, 0))
     # the bent iron round the edge
     for a, b in zip(edge, edge[1:] + edge[:1]):
         for x in (-1.9, 1.9):
@@ -90,7 +90,7 @@ def build():
     j.jaws(-3.7, 2.2, 2.0, 0.95, 3.1, ("Secondary", "Primary", "Primary", "Secondary"))
     for s in (1, -1):
         j.torn(p, "Accent" if s > 0 else "Primary", j.top(0.2 * s, -1.0, s * 3.05, s), 4.4, 3.8, t=0.45, studs=4, stain=True)
-        j.torn(p, "Secondary", j.top(-0.4 * s, 1.0, s * 3.45, s), 2.4, 2.2, t=0.35, studs=2)
+        j.torn(p, "Secondary", j.top(-0.4 * s, 1.0, s * 3.55, s), 2.4, 2.2, t=0.35, studs=2)
         j.weld([(-2.0, -3.1, s * 3.5), (0.0, -3.3, s * 3.65), (2.0, -2.9, s * 3.5)])
     j.bearing("Primary")
 

@@ -77,7 +77,7 @@ class Street:
     def stud(self, f, x, y, z, r=0.24, ch="Detail"):
         bm = self.k.mesh[ch]
         low, top = (
-            [bm.verts.new(f @ V(x + math.cos(TAU * i / 5) * r * k, y + math.sin(TAU * i / 5) * r * k, z + h)) for i in range(4)]
+            [bm.verts.new(f @ V(x + math.cos(TAU * i / 4) * r * k, y + math.sin(TAU * i / 4) * r * k, z + h)) for i in range(4)]
             for k, h in ((1.0, -0.06), (0.75, 0.22))
         )
         for i in range(4):
@@ -139,22 +139,22 @@ class Street:
     def tip(self, a, d, L, r):
         """The end of a polished pipe: chrome, heat tint, a rolled lip and a dark mouth."""
         a, d = Vector(a), Vector(d).normalized()
-        self.rod("Detail", a, a + d * L * 0.45, r, 10)
-        self.rod("Accent", a + d * L * 0.45, a + d * L * 0.78, r + 0.01, 10)
+        self.rod("Detail", a, a + d * L * 0.45, r, 8)
+        self.rod("Accent", a + d * L * 0.45, a + d * L * 0.78, r + 0.01, 8)
         e = a + d * L
-        self.drum("Detail", a + d * L * 0.78, e, [(0, r), (0.5, r * 1.2), (1, r * 1.12)], 10)
+        self.drum("Detail", a + d * L * 0.78, e, [(0, r), (0.5, r * 1.2), (1, r * 1.12)], 8)
         self.rod("Hardware", e - d * 0.1, e + d * 0.06, r * 0.72, 8)
 
     def pipe(self, pts, r=0.45, ch="Detail", smooth=2, sides=6):
         return pipe(self.k, ch, pts, r, sides, smooth)
 
-    def coilover(self, a, b, R=0.62):
+    def coilover(self, a, b, R=0.62, turns=4, per=6, sides=3):
         a, b = Vector(a), Vector(b)
         d = (b - a).normalized()
         L = (b - a).length
         self.rod("Hardware", a, a + d * L * 0.55, R * 0.55, 8)
         self.rod("Detail", a + d * L * 0.5, b, R * 0.34, 8)
-        coil(self.k, "Secondary", a + d * L * 0.16, b - d * L * 0.16, R, max(3, int(L / (R * 3.0))), R * 0.32, 3, 6)
+        coil(self.k, "Secondary", a + d * L * 0.16, b - d * L * 0.16, R, turns, R * 0.3, sides, per)
         for e, k in ((a + d * L * 0.12, "Accent"), (b - d * L * 0.12, "Primary")):
             self.collar(k, e, d, R * 1.28, 0.42)
         u = d.orthogonal().normalized()
@@ -200,8 +200,9 @@ def build():
     for s in (1, -1):
         z = s * Z
         out = 90 if s > 0 else 270
-        g.rod("Gold", (0, -4.6, z), (0, 22.4, z), 0.82, 8)
-        for y0, y1, r in ((-4.2, -1.0, 1.15), (0.0, 2.6, 1.15), (3.4, 6.4, 1.08), (9.4, 12.6, 1.02), (15.6, 18.4, 0.98)):
+        g.rod("Gold", (0, -4.6, z), (0, 9.6, z), 0.82, 8)
+        g.rod("Gold", (0, 9.4, z), (0, 22.4, z), 0.68, 8)
+        for y0, y1, r in ((-4.2, -1.0, 1.15), (0.0, 2.6, 1.15), (3.4, 6.4, 1.08), (9.4, 12.6, 0.9), (15.6, 18.4, 0.85)):
             g.drum("Primary", (0, y0, z), (0, y1, z), [(0, r - 0.14), (0.08, r), (0.92, r), (1, r - 0.14)], 12)
             g.arcstripes(y0 + 0.35, y1 - 0.35, z, r, out)
             g.arcstripes(y0 + 0.35, y1 - 0.35, z, r, 0, 0.26, 0.2)
@@ -229,7 +230,7 @@ def build():
     # ---------------- the gearbox between cells and rails: louvred on the flanks, striped above and below
     g.blk("Hardware", -1.8, 1.8, -9.2, -4.4, -3.3, 3.0, 0.8)
     g.blk("Gold", -2.0, 2.0, -9.3, -8.7, -3.5, 3.2, 0.8)
-    g.blk("Detail", -1.95, 1.95, -5.0, -4.4, -3.4, 3.1, 0.8)
+    g.blk("Detail", -1.95, 1.95, -5.0, -4.22, -3.4, 3.1, 0.8)
     for t in (1, -1):
         g.louvres(g.side(t, 1.8, -6.85, -0.15), 3.5, 5.0, 4)
     for s in (1, -1):
@@ -255,8 +256,8 @@ def build():
         # polished side pipe with three headers and heat tint at the back
         x = t * 2.75
         for y in (-12.2, -14.6, -17.0):
-            g.pipe([(t * 1.4, y + 0.5, -2.4), (t * 2.6, y, -2.6), (x, y - 1.2, -3.35)], 0.36, "Detail", 3, 8)
-            g.collar("Accent", (t * 1.85, y + 0.32, -2.47), (t, -0.35, -0.1), 0.6, 0.35, 10)
+            g.pipe([(t * 1.4, y + 0.5, -2.4), (t * 2.6, y, -2.6), (x, y - 1.2, -3.35)], 0.36, "Detail", 2, 6)
+            g.collar("Accent", (t * 1.85, y + 0.32, -2.47), (t, -0.35, -0.1), 0.6, 0.35, 6)
         g.drum("Detail", (x, -10.6, -3.45), (x, -21.4, -3.45), [(0, 0.3), (0.05, 0.75), (1, 0.78)])
         for y in (-11.8, -18.0):
             g.vband((x, y, -3.45), Y, 0.78, 0.6, (t, 0, 0))
@@ -266,17 +267,18 @@ def build():
     f = g.top(-1, 0, -16.0, 3.15)
     g.drilled(f, 2.6, 13.0, [(0, y) for y in (-4.4, 0, 4.4)], 0.45)
     for x in (-0.95, 0.95):
-        g.coilover((x, -21.8, -4.25), (x, -10.2, -4.25), 0.52)
+        g.coilover((x, -21.8, -4.25), (x, -10.2, -4.25), 0.56, 5, 6, 3)
         for y in (-21.8, -10.2):
             g.blk("Gold", x - 0.4, x + 0.4, y - 0.45, y + 0.45, -4.3, -3.2, 0.15)
 
     # ---------------- four tall cells standing on its back
     for i, y in enumerate((-21.2, -17.8, -14.4, -11.0)):
-        g.drum("Detail", (0, y, 0.55), (0, y, 1.1), [(0, 1.6), (0.6, 1.6), (1, 1.4)])
+        g.drum("Detail", (0, y, 0.55), (0, y, 1.1), [(0, 1.6), (0.6, 1.6), (1, 1.4)], 14)
         g.drum("Primary", (0, y, 1.05), (0, y, 4.0), [(0, 1.35), (0.07, 1.48), (0.93, 1.48), (1, 1.35)], 14)
         for z in (2.85, 3.45):
             g.drum("Secondary", (0, y, z), (0, y, z + 0.3), [(0, 1.62), (1, 1.62)], 14)
-        g.drum("Detail", (0, y, 3.95), (0, y, 4.5), [(0, 1.45), (0.4, 1.45), (1, 0.95)])
+        g.drum("Detail", (0, y, 3.9), (0, y, 4.15), [(0, 1.58), (1, 1.58)], 14)
+        g.drum("Detail", (0, y, 4.1), (0, y, 4.5), [(0, 1.46), (0.3, 1.42), (1, 0.95)], 14)
         g.rod("Hardware", (0, y, 4.45), (0, y, 4.8), 0.62, 10)
         g.rod("Accent", (0, y, 4.75), (0, y, 5.0), 0.34, 8)
         for t in (1, -1):

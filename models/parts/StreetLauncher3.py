@@ -112,22 +112,34 @@ def build():
 
     # ---- the feed: four fat grenades lie across a rack, nose to the left and to the right in turn
     k.slab("Hardware", frame((0, -8.6, 1.4), (1, 0, 0), (0, 1, 0)), box(-2.2, -4.0, 2.2, 3.9, 0.4), 0.9, 0.15)
-    for x in (-1.6, 1.6):
-        k.slab("Detail", frame((x, -8.6, 2.2), (1, 0, 0), (0, 1, 0)), box(-0.45, -4.55, 0.45, 4.45, 0.12), 1.6, 0.1)
+    k.slab("Hardware", frame((0, -8.6, 2.2), (1, 0, 0), (0, 1, 0)), box(-1.0, -4.2, 1.0, 4.1, 0.2), 1.35, 0.1)
+    for side in (1, -1):
+        x = side * 1.6
+        for z in (2.2, 3.35):  # two chords
+            k.slab("Detail", frame((x, -8.6, z), (1, 0, 0), (0, 1, 0)), box(-0.45, -4.55, 0.45, 4.45, 0.12), 0.45, 0.1)
+        for y0, y1 in ((-4.35, -3.7), (-1.7, 1.7), (3.8, 4.45)):  # posts, with an opening between each two
+            k.slab("Detail", frame((x, -8.6, 2.55), (1, 0, 0), (0, 1, 0)), box(-0.45, y0, 0.45, y1, 0.08), 0.85, 0.06)
+        f = face((side * 2.0, -8.6, 3.0), (0, 1, 0), (0, 0, 1), (side, 0, 0))
+        k.slab("Primary", f, box(-1.5, -0.72, 1.5, 0.72, 0.3), 0.3, 0.08)
+        for u in (-0.9, 0.9):
+            g.bolt(f @ V(u, 0, 0.3), (side, 0, 0), 0.3, "Accent")
     for i, y in enumerate((-12.0, -9.6, -7.2, -4.8)):
         s = 1 if i % 2 else -1
         g.grenade((-3.6 * s, y, 4.7), (3.6 * s, y, 4.7), 1.2, "Secondary", "Primary", 14)
     for x in (-1.6, 1.6):  # a chrome strap over all four, bolted down at both ends
-        pts = [V(x, y, z) for y, z in ((-13.4, 2.6), (-13.3, 5.2), (-12.6, 6.05), (-4.2, 6.05), (-3.5, 5.2), (-3.4, 2.6))]
+        pts = [V(x, y, z) for y, z in ((-12.65, 1.75), (-13.45, 3.3), (-13.45, 5.2), (-12.6, 6.05), (-4.2, 6.05), (-3.4, 5.2), (-3.3, 1.7))]
         k.bent("Hardware", pts, [0.45] * len(pts), 0.3, (1, 0, 0))
         for y in (-10.8, -6.0):
             g.bolt((x, y, 6.15), (0, 0, 1), 0.34, "Accent")
+        for y0, y1, at in ((-12.95, -11.8, -12.2), (-3.85, -2.7, -2.95)):
+            k.slab("Hardware", frame((x, 0, 1.5), (1, 0, 0), (0, 1, 0)), box(-0.55, y0, 0.55, y1, 0.15), 0.55, 0.08)
+            g.bolt((x, at, 2.05), (0, 0, 1), 0.27, "Accent")
 
     # ---- two coil-over dampers on the upper shoulders, from the breech to the middle band
-    for deg in (45, 135):
-        g.coilover(g.at(deg, -4.4, 4.65), g.at(deg, 4.3, 5.25), 0.7)
-        k.bent("Hardware", [g.at(deg, -4.4, 2.8), g.at(deg, -4.4, 4.9)], [1.0, 0.8], 0.8, (0, 1, 0))
-        k.bent("Hardware", [g.at(deg, 4.35, 3.8), g.at(deg, 4.35, 5.3)], [1.0, 0.8], 0.8, (0, 1, 0))
+    for deg in (60, 120):
+        g.coilover(g.at(deg, -4.3, 4.6), g.at(deg, 4.3, 5.5), 0.7)
+        k.bent("Hardware", [g.at(deg, -4.4, 2.8), g.at(deg, -4.4, 4.85)], [1.0, 0.8], 0.8, (0, 1, 0))
+        k.bent("Hardware", [g.at(deg, 4.35, 3.8), g.at(deg, 4.35, 5.55)], [1.0, 0.8], 0.8, (0, 1, 0))
 
     # ---- two polished pipes low on the sides, out of the middle band and past the breech
     for deg in (225, 315):
