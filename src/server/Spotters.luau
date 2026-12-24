@@ -35,6 +35,20 @@ local function isSpotted(mech: Model, side: string, now: number): boolean
 	return ends ~= nil and now < ends and mech:GetAttribute("Cloaked") ~= true
 end
 
+-- Whether a line from `from` reaches the mech before anything else.
+local function isInSight(from: Vector3, mech: Model, params: RaycastParams): boolean
+	local box, size = mech:GetBoundingBox()
+	for _, point in Spotting.points(box, size) do
+		local way = point - from
+		-- On through the whole mech, because there can be a gap at the point itself.
+		local hit = workspace:Raycast(from, way + way.Unit * size.Magnitude, params)
+		if hit and hit.Instance:IsDescendantOf(mech) then
+			return true
+		end
+	end
+	return false
+end
+
 -- The enemy under the crosshair, or else the one closest to it that the pilot can see.
 local function find(mech: Model, from: Vector3, look: Vector3): Model?
 	local enemies: { Model } = {}
@@ -56,12 +70,8 @@ local function find(mech: Model, from: Vector3, look: Vector3): Model?
 			return enemy
 		end
 		local point, beside = Spotting.closest(from, look, enemy:GetBoundingBox())
-		local way = point - from
-		if beside > least or way.Magnitude > Spotting.FAR then
-			continue
-		end
-		local wall = workspace:Raycast(from, way, params)
-		if not wall or wall.Instance:IsDescendantOf(enemy) then
+		local isNear = beside <= least and (point - from).Magnitude <= Spotting.FAR
+		if isNear and isInSight(from, enemy, params) then
 			best, least = enemy, beside
 		end
 	end

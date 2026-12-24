@@ -10,6 +10,8 @@ local now = 1000
 local mechs: { any } = {}
 -- A wall across the way at this Z, up to this height.
 local wall: { z: number, top: number }? = nil
+-- Everything else in the way: the ground, posts.
+local solids: { { box: any, size: any } } = {}
 
 -- How far along the line it enters the box, if it does.
 local function enters(from: any, way: any, box: any, size: any): number?
@@ -73,6 +75,17 @@ local Spotters = luau.load(fs.readFile("src/server/Spotters.luau"), {
 						hit = {
 							IsDescendantOf = function(_, other)
 								return other == mech
+							end,
+						}
+					end
+				end
+				for _, solid in solids do
+					local share = enters(from, way, solid.box, solid.size)
+					if share and share < best then
+						best = share
+						hit = {
+							IsDescendantOf = function()
+								return false
 							end,
 						}
 					end
@@ -193,6 +206,33 @@ wall = { z = -500, top = 300 }
 assert(seenBy(me).Enemy == "red", "A spotted enemy keeps its tag behind a wall, as in Robocraft")
 wall = nil
 now += 20
+
+-- In a playtest, looking just below a standing mech only worked in 13 of 36 tries: the line went to where it touches the
+-- ground, and the ground was in the way. Feet are never exactly on it, so here they are a little inside. Up to 2 degrees beside a mech counts on every side.
+solids = { { box = CFrame.new(0, -49.9, 0), size = Vector3.new(1e5, 100, 1e5) } }
+local eye = me.PrimaryPart.Position + Vector3.new(0, 90, 200)
+for step = 1, 38 do
+	local angle = math.rad(step * 0.05)
+	for _, foot in { Vector3.new(0, -50, 30), Vector3.new(25, -50, 30), Vector3.new(0, 50, 30) } do
+		local way = (body + foot - eye).Unit
+		local side = way:Cross(Vector3.new(1, 0, 0)).Unit
+		local down = if (side.Y < 0) == (foot.Y < 0) then side else -side
+		Spotters.use(me, eye, (way * math.cos(angle) + down * math.sin(angle)).Unit)
+		local where = if foot.Y < 0 then "below its feet" else "above its top"
+		assert(seenBy(me).Enemy == "red", `It missed {step * 0.05} degrees {where}`)
+		now += 20
+	end
+end
+-- Nor does a thin post right under the crosshair hide it, seen in the same playtest. A wall as wide as the mech does.
+solids = { { box = CFrame.new(0, 100, -500), size = Vector3.new(8, 300, 8) } }
+press(me, body)
+assert(seenBy(me).Enemy == "red", "A thin post hid the whole mech")
+now += 20
+solids = { { box = CFrame.new(0, 100, -800), size = Vector3.new(80, 300, 8) } }
+press(me, body)
+assert(seenBy(me).Enemy == nil, "It was spotted behind something as big as itself")
+now += 20
+solids = {}
 
 -- A cloak hides a mech from spotting and takes its tag away, and it comes back if there is time left.
 press(me, body)

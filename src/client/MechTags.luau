@@ -8,7 +8,6 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Damage = require(Shared:WaitForChild("Damage"))
 local ScreenFit = require(Shared:WaitForChild("ScreenFit"))
-local SignPlace = require(Shared:WaitForChild("SignPlace"))
 local Spotting = require(Shared:WaitForChild("Spotting"))
 local TagPlace = require(Shared:WaitForChild("TagPlace"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
@@ -122,15 +121,17 @@ local function create(parent: Instance, tag: Spotting.Tag, isSmall: boolean): Sh
 	}
 end
 
--- What stands at the top middle of the screen in a fight. Tags stay below it.
-local function topLines(playerGui: Instance, corner: Vector2): { ScreenFit.Box }
+-- What stands at the top of the screen in a fight. Tags stay below it. On a phone that includes the weapon pictures.
+local function topPieces(playerGui: Instance, corner: Vector2, screenHeight: number): { ScreenFit.Box }
 	local boxes: { ScreenFit.Box } = {}
-	local hud = playerGui:FindFirstChild("MatchHud")
-	for _, name in { "MatchPlate", "SquadScores" } do
-		local piece = hud and hud:FindFirstChild(name, true)
+	for _, path in { { "MatchHud", "MatchPlate" }, { "MatchHud", "SquadScores" }, { "WeaponBar", "Kinds" } } do
+		local gui = playerGui:FindFirstChild(path[1])
+		local piece = gui and gui:FindFirstChild(path[2], true)
 		if piece and piece:IsA("GuiObject") and piece.Visible then
 			local at, size = TvScale.at(piece.AbsolutePosition - corner), TvScale.size(piece)
-			table.insert(boxes, { x = at.X, y = at.Y, width = size.X, height = size.Y })
+			if at.Y < screenHeight / 2 then
+				table.insert(boxes, { x = at.X, y = at.Y, width = size.X, height = size.Y })
+			end
 		end
 	end
 	return boxes
@@ -185,8 +186,8 @@ function MechTags.start()
 		if not camera or not gui.Enabled or not next(shown) then
 			return
 		end
-		local width = TvScale.size(gui).X
-		local lines = topLines(playerGui, gui.AbsolutePosition)
+		local screen = TvScale.size(gui)
+		local pieces = topPieces(playerGui, gui.AbsolutePosition, screen.Y)
 		local share = math.min(step * CATCH_UP, 1)
 		local placed: { Placed } = {}
 		for id, one in shown do
@@ -200,14 +201,10 @@ function MechTags.start()
 				continue
 			end
 			local spot, body = TvScale.at(Vector2.new(top.X, top.Y)), TvScale.at(Vector2.new(middle.X, middle.Y))
-			-- A mech close by reaches past the top of the screen. Its tag comes down onto it, to its middle at most.
-			-- Undoes the room that signs in the hangar leave for a name.
-			local start = spot.Y - OVER + SignPlace.ABOVE_TAG
 			-- Only as wide as what it shows.
 			local wide = math.max(one.barWidth, TvScale.at(one.name.TextBounds).X)
-			local size = Vector2.new(wide, one.height)
-			local x, bottom = SignPlace.over(spot.X, start, body.Y, lines, width, size)
-			local box = { x = x - wide / 2, y = bottom - size.Y, width = wide, height = size.Y }
+			local x, y = TagPlace.over(spot.X, spot.Y - OVER, body.Y, wide, one.height, screen.X, pieces)
+			local box = { x = x, y = y, width = wide, height = one.height }
 			table.insert(placed, { one = one, far = middle.Z, box = box })
 		end
 		table.sort(placed, function(a: Placed, b: Placed)

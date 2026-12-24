@@ -9,6 +9,8 @@ Spotting.LASTS, Spotting.MISS_WAIT = 15, 5
 Spotting.FAR = 3000
 -- How far beside an enemy the crosshair may point, in degrees.
 Spotting.BESIDE = 2
+-- How far from the middle of a mech the points go that have to be in sight, as a share of its size. The edge is at 0.5.
+local SPREAD = 0.375
 
 -- What a player's device gets to know about a mech with a tag. It can be too far away to be loaded there.
 export type Tag = {
@@ -45,6 +47,20 @@ function Spotting.closest(from: Vector3, look: Vector3, box: CFrame, size: Vecto
 		return point, 0
 	end
 	return point, math.deg(math.acos(math.clamp(way.Unit:Dot(look), -1, 1)))
+end
+
+-- Points spread through a mech's box. It is in sight if a line to any of them reaches the mech, so a thin post in front
+-- of it doesn't hide it. None is right at the edge, where the ground under its feet would be in the way.
+function Spotting.points(box: CFrame, size: Vector3): { Vector3 }
+	local points: { Vector3 } = {}
+	for x = -SPREAD, SPREAD, SPREAD do
+		for y = -SPREAD, SPREAD, SPREAD do
+			for z = -SPREAD, SPREAD, SPREAD do
+				table.insert(points, box * Vector3.new(x * size.X, y * size.Y, z * size.Z))
+			end
+		end
+	end
+	return points
 end
 
 return Spotting
