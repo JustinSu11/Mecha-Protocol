@@ -1,6 +1,6 @@
 # Upload the last pieces of the new hangar
 
-Justin approved the look of the new hangar bay on 2026-12-24 (08:21 UTC, his tap "Yes, use it"). This uploads the 26 meshes in
+Justin approved the look of the new hangar bay on 2026-12-24 (08:21 UTC, his tap "Yes, use it"). This uploads the 22 meshes in
 `names.txt`, no pictures, from the account that is signed in to Studio. His own typed yes for exactly these pieces comes with the
 instructions of this job. **Without it, upload nothing and say so.** **It changes nothing in any place: no edit, no save, no publish.** The branch is never merged.
 
@@ -15,6 +15,6 @@ Only go on when this session was told that it is its turn for the shared place.
    your window without saving, open it again, and it goes on with the missing ones. If a prompt appears or Roblox refuses an upload,
    stop and report the exact words.
 5. Close your window **without saving**. Write down the version number again. Take the plugin out of the folder.
-6. Write `ids.txt`: one line for each, `MESH DoorLeafA 123...`. Check that it has the 26 names of `names.txt` and no ID twice. Commit it alone
+6. Write `ids.txt`: one line for each, `MESH BayRoof1 123...`. Check that it has the 22 names of `names.txt` and no ID twice. Commit it alone
    to a new branch `tmp/bay-upload-ids-2` and push it. No pull request.
 7. Report both version numbers, the count, how long it took, and anything that went wrong.

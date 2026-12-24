@@ -1,7 +1,3 @@
-LaunchDeck
-LaunchFloor
-DoorLeafA
-DoorLeafB
 BayWallsOdd1
 BayWallsOdd2
 BayWallsOdd3
