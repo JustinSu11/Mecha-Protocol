@@ -87,6 +87,20 @@ for _, part in solids do
 		table.insert(closed, part)
 	end
 end
+-- Devices load 3,328 studs around their player, and the far side of the ring is up to 16,000 away.
+local function isAlwaysThere(item): boolean
+	while item and item ~= yard do
+		if item:IsA("Model") and item.ModelStreamingMode == roblox.Enum.ModelStreamingMode.Persistent then
+			return true
+		end
+		item = item.Parent
+	end
+	return false
+end
+for _, part in closed do
+	assert(isAlwaysThere(part), `{part:GetFullName()} is missing for a player on the far side of the arena`)
+end
+assert(isAlwaysThere(yard["Distant foundry"].Smelter03.Mill), "The foundry is missing from the middle of the arena")
 for step = 0, 360 * 20 - 1 do
 	local way = CFrame.Angles(0, math.rad(step / 20 + 0.013), 0).LookVector * -1
 	for _, y in { 5, 345, 355, 435 } do
@@ -150,6 +164,40 @@ for slot = 1, 32 do
 					or (part:IsA("WedgePart") or math.max(math.abs(at.X) - size.X, math.abs(at.Z) - size.Z) < 0.1)
 			end
 			assert(hasGround, `A hole in the lane at bay {slot + turned}, {z}`)
+		end
+	end
+end
+
+-- Behind the ring lies flat ground, a little lower than the floors, as far as 12,500 studs out. The terrain of the arena ends at
+-- the ring. None of it lies over the shafts of the lifts, and no piece is longer than Roblox allows.
+local plates = ring.OuterGround:GetChildren()
+for _, plate in plates do
+	local size = plate.Size
+	assert(math.max(size.X, size.Z) <= 2048, `A piece of ground is {size.X} x {size.Z} studs`)
+	local top = plate.CFrame.Position.Y + size.Y / 2
+	assert(top < -4 and top > -20, `A piece of ground lies at {top}`)
+end
+for degrees = 0.1, 360, 0.9 do
+	local way = CFrame.Angles(0, math.rad(degrees), 0)
+	-- How far this is from the middle of the closest hall. A hall reaches 10.5 degrees to each side.
+	local beside = math.abs((degrees + 22.5) % 45 - 22.5)
+	local ahead = {}
+	for _, plate in plates do
+		if plate.CFrame.LookVector:Dot(way.LookVector) > 0.98 then
+			table.insert(ahead, plate)
+		end
+	end
+	for far = ARENA + 30, 12500, 60 do
+		local spot = way * Vector3.new(0, 0, far)
+		local covers = 0
+		for _, plate in ahead do
+			local at = plate.CFrame:PointToObjectSpace(spot)
+			covers += if math.abs(at.X) <= plate.Size.X / 2 and math.abs(at.Z) <= plate.Size.Z / 2 then 1 else 0
+		end
+		if beside > 10.6 or far > ARENA + 500 then
+			assert(covers > 0, `No ground {far} studs out at {degrees} degrees`)
+		elseif beside < 9.3 and far < INNER then
+			assert(covers == 0, `Ground lies over the lifts at {degrees} degrees, {far}`)
 		end
 	end
 end

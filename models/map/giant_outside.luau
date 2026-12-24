@@ -86,7 +86,8 @@ return function(yard)
 			end
 		end
 
-		-- Behind the hall, or behind a practice arena where one is in the way.
+		-- Behind the hall, or behind a practice arena where one is in the way. Every device keeps it, like the halls.
+		yard["Distant foundry"].ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 		local behind = 0
 		for _, building in yard["Distant foundry"]:GetChildren() do
 			local own = parts(building)
