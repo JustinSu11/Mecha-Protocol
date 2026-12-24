@@ -3,6 +3,7 @@
 -- weights of the other parts from the design doc: a frame 16, a heavy frame 112, a heavy cube 14, a cube 2, a cannon 25.
 -- tests/mechDrive.luau flies them, and tests/movementSides.luau checks their sides.
 local Archive = require("../src/shared/Archive")
+local BuildEdit = require("../src/shared/BuildEdit")
 local BuildRules = require("../src/shared/BuildRules")
 local Crates = require("../src/shared/Crates")
 local Grades = require("../src/shared/Grades")
@@ -116,7 +117,10 @@ local function built(id: string, x: number, y: number, face: number): BuildRules
 		{ id = id, parent = 1, cell = { x = x, y = y, z = 0 }, face = face },
 	}
 end
-for id, build in { JunkRotor = built("JunkRotor", 0, 1, 1), JunkWing = built("JunkWing", 1, 0, 4) } do
+-- The rotor is 6 cells wide and stands with its middle on the middle of the frame.
+local onFrame = built("JunkRotor", -3, 1, 1)
+assert(onFrame[3].cell).z = 2
+for id, build in { JunkRotor = onFrame, JunkWing = built("JunkWing", 1, 0, 4) } do
 	build[1].grid = BuildRules.GRID
 	assert(#MechLayout.tidy(build) == 3, `{id} doesn't fit`)
 	assert(#MechLayout.problems(build) == 0, `{id}: {table.concat(MechLayout.problems(build), ", ")}`)
@@ -141,12 +145,20 @@ local function plane(pairsAt: { number }, rotorsAt: { number }, long: number?): 
 		table.insert(build, { id = "JunkWing", parent = z + 1, cell = { x = -1, y = 0, z = z }, face = 3 })
 	end
 	for _, z in rotorsAt do
-		table.insert(build, { id = "JunkRotor", parent = z + 1, cell = { x = 0, y = 1, z = z }, face = 1 })
+		-- With its middle on that cube, as the builder puts it.
+		local cell, half = MechLayout.startAt(
+			"JunkRotor",
+			{ x = 0, y = 1, z = z },
+			1,
+			0,
+			{ x = 5, y = 20, z = 10 * z + 5 }
+		)
+		table.insert(build, { id = "JunkRotor", parent = z + 1, cell = cell, face = 1, half = half })
 	end
 	build[1].grid = BuildRules.GRID
 	return build
 end
-for name, build in { plane = plane({ 4 }, {}), triplane = plane({ 2, 5, 8 }, {}), rotors = plane({}, { 6, 12 }, 14) } do
+for name, build in { plane = plane({ 4 }, {}), triplane = plane({ 2, 5, 8 }, {}), rotors = plane({}, { 4, 10 }, 14) } do
 	local wanted = #build
 	assert(#MechLayout.tidy(build) == wanted, `The {name} lost parts`)
 	assert(#MechLayout.problems(build) == 0, `The {name}: {table.concat(MechLayout.problems(build), ", ")}`)
@@ -164,5 +176,53 @@ for name, build in { plane = plane({ 4 }, {}), triplane = plane({ 2, 5, 8 }, {})
 		end
 	end
 end
+
+-- Only the foot in the middle of its bottom holds a rotor, as the table in the design doc says. In Studio on 2026-12-24 rotors
+-- hung in the air beside a mech, held by the tips of their blades.
+local OWNED = { JunkRotor = 9 }
+local ON_TOP = 1
+-- Whether a cube is right under the middle of the rotor. The middle can be on the line between two.
+local function hasFoot(build: BuildRules.Build, spot: MechLayout.Spot): boolean
+	for _, placed in build do
+		local at = assert(placed.cell)
+		local x, z = at.x * 10 + 5 - spot.position.x, at.z * 10 + 5 - spot.position.z
+		if placed.id == "JunkCube" and math.abs(x) <= 5 and math.abs(z) <= 5 then
+			return true
+		end
+	end
+	return false
+end
+local long = plane({}, {}, 14)
+table.remove(long, #long) -- the gun
+for x = 1, 3 do
+	table.insert(long, { id = "JunkCube", parent = 1, cell = { x = x, y = 0, z = 0 }, face = 4 })
+end
+long[1].grid = BuildRules.GRID
+-- How many fit on 140 studs, blades 60 apart: from a middle at 5, 65 and 125, from 35 only one more at 95, and so on.
+local refused, went = 0, 0
+for first, fit in { [0] = 3, [3] = 2, [7] = 3, [13] = 3 } do
+	local build = long
+	for _, z in { first, 0, 2, 5, 6, 9, 12, 13 } do
+		local spots = MechLayout.place(build)
+		local aim = { cell = { x = 0, y = 1, z = z }, face = ON_TOP, point = { x = 5, y = 10, z = 10 * z + 5 } }
+		for _, step in BuildEdit.plan(build, spots, "JunkRotor", aim :: any, 0, false, OWNED) do
+			if step.blocked then
+				refused += 1
+			else
+				went += 1
+				assert(hasFoot(build, step.spot), `A rotor aimed at cube {z} hangs beside the mech`)
+			end
+		end
+		build =
+			BuildEdit.commit(build, "JunkRotor", BuildEdit.plan(build, spots, "JunkRotor", aim :: any, 0, false, OWNED))
+	end
+	assert(#build == #long + fit, `{#build - #long} rotors fit on a body of 14 cubes, from cube {first}`)
+	assert(#MechLayout.tidy(build) == #build, "A rotor fell off")
+end
+assert(refused == 4 * 8 - 11 and went == 11)
+-- A mech that a player sends with a rotor held by its blades loses it.
+local cheat = plane({}, {}, 9)
+table.insert(cheat, { id = "JunkRotor", parent = 5, cell = { x = 0, y = 1, z = 6 }, face = ON_TOP })
+assert(#MechLayout.tidy(cheat) == #cheat - 1, "A rotor beside the mech stays on it")
 
 print("ok: rotors and wings in 12 grades, their lift, speeds, sides and sets")
