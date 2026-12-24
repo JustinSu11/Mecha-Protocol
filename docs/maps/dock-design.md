@@ -34,6 +34,7 @@ While the bridge is away, a gate closes each end of the upper walkway, so nobody
 ## What stays
 
 - The mech's spot, 120 by 120 by 120 studs, stays free. The walkways and the closed bridge start 64 studs from its middle.
+- Mechs go through the walkways, their railings and the bridge, or a big one gets stuck between them when it turns. Only pilots on foot stand on them. Keep everything else that is higher than 14 studs at least 85 studs from the middle.
 - Rig and builder stay on the ground floor, and players never need the stairs.
 - `Rig`, `MechSpot`, `BuilderControls.BuildHere`, `PilotSpawn`, the 12 `Tick` clamps, the `Umbilical`s and the `Emitter` keep their names, because the code looks for them. The front clamps don't stand in the way out.
 - The dock is about 270 studs wide, so it also fits the bays with a practice entrance. The racks are left out there.

@@ -284,6 +284,29 @@ while mech.Parent and fought < 2000 do
 	end
 end
 assert(not mech.Parent, "The mech explodes in the end")
+
+-- A mech stands in the middle of its spot, also when its builder added everything on one side. Until 2026-12-24 it stood
+-- by the middle of the grid, so a mech of the biggest size could stand inside a catwalk 64 studs away.
+do
+	local cells = {}
+	for x = -2, 8, 2 do
+		for z = -2, 8, 2 do
+			table.insert(cells, { id = "JunkFrame", cell = { x = x, y = 0, z = z }, face = 1 })
+		end
+	end
+	table.insert(cells, { id = "JunkLeg", cell = { x = 0, y = -1, z = 0 }, face = 2 })
+	local ground = CFrame.new(300, 5, -200) * CFrame.Angles(0, math.rad(90), 0)
+	local lopsided = MechAssembly.create(cells, ground)
+	local low, high = Vector3.one * math.huge, Vector3.one * -math.huge
+	for _, block in blocksOf(lopsided) do
+		local at, half = ground:ToObjectSpace(block.CFrame), block.Size / 2
+		low, high = low:Min(at.Position - half), high:Max(at.Position + half)
+	end
+	assert(math.abs(high.X - low.X - 120) < 0.1 and math.abs(high.Z - low.Z - 120) < 0.1, "It is as wide as can be")
+	assert(high.X < 64 and low.X > -64 and high.Z < 64, `It stands {high.X} right, {-low.X} left, {high.Z} behind`)
+	assert(low.Y > 0 and low.Y < 5, `Its feet are {low.Y} studs over the ground`)
+end
+
 -- An unpainted block shows its kind by its color and its pattern. Paint changes the color and keeps the pattern, as
 -- Justin approved on 2026-12-22, and a finish the player picks goes over it.
 local PartBlock = load("src/shared/PartBlock")
