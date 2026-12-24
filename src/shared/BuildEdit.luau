@@ -211,8 +211,36 @@ function BuildEdit.targetAt(build: BuildRules.Build, index: number, point: MechL
 	return { cell = cell, face = face, point = point }
 end
 
--- What a click there aims part `id` at. A part that only goes underneath, such as a track or a two-legged leg, goes under
--- the blocks that are pointed at, from whichever side: nobody can point at the underside of a mech that lies on the floor.
+-- The block that part `index` hangs from by its side `face`, nearest to `point`, and the cell of it that the part is on.
+local function hungOn(
+	build: BuildRules.Build,
+	index: number,
+	face: number,
+	point: MechLayout.Vec
+): (number?, MechLayout.Cell?)
+	local out = MechLayout.faceOut(face)
+	local each, taken = MechLayout.cells(build)
+	local best: number?, on: MechLayout.Cell?, bestDistance = nil, nil, math.huge
+	for _, c in each[index] do
+		for _, whole in MechLayout.reached({ x = c.x - out.x, y = c.y - out.y, z = c.z - out.z }) do
+			local block = taken[MechLayout.cellKey(whole)]
+			local away = distance(MechLayout.cellMiddle(whole), point)
+			if block and away < bestDistance and MechLayout.holdsToward(build, block, out) then
+				best, on, bestDistance = block, whole, away
+			end
+		end
+	end
+	return best, on
+end
+
+-- What a click there aims part `id` at.
+--
+-- A leg, a wheel, a track or a pad can't go on one of those, and a red copy sticking out of one tells nobody anything.
+-- So pointing at one with another in hand counts as pointing at the block it hangs from, on the side it hangs on, or
+-- on the side pointed at if `id` can't go there.
+--
+-- A part that only goes underneath, such as a track or a two-legged leg, goes under the blocks that are pointed at,
+-- from whichever side: nobody can point at the underside of a mech that lies on the floor.
 function BuildEdit.aimAt(
 	build: BuildRules.Build,
 	id: string,
@@ -220,6 +248,29 @@ function BuildEdit.aimAt(
 	point: MechLayout.Vec,
 	normal: MechLayout.Vec
 ): Aim?
+	local pointed, face = build[index].id, build[index].face
+	-- Legs, wheels, tracks and pads hold nothing.
+	local isHung = not MechLayout.holds(pointed) and Parts.list[pointed].kind == "Movement"
+	if isHung and face and Parts.list[id].kind == "Movement" then
+		local spot = MechLayout.place(build)[index].position
+		local block, on = hungOn(build, index, face, spot)
+		if block and on then
+			local middle = MechLayout.cellMiddle(on)
+			-- On the side it hangs on, the copy goes right where this part is.
+			local toward = spot
+			if not (MechLayout.goesOn(id, face) or MechLayout.goesOn(id, UNDER)) then
+				face, toward = MechLayout.faceAlong(normal), middle
+			end
+			local out = MechLayout.faceOut(face)
+			for _, axis in { "x", "y", "z" } do
+				local along = MechLayout.component(out, axis)
+				if along ~= 0 then
+					toward = MechLayout.with(toward, axis, MechLayout.component(middle, axis) + along * HALF)
+				end
+			end
+			return BuildEdit.aimAt(build, id, block, toward, out)
+		end
+	end
 	local aim = BuildEdit.targetAt(build, index, point, normal)
 	if not aim or MechLayout.goesOn(id, aim.face) or not MechLayout.goesOn(id, UNDER) then
 		return aim
