@@ -116,8 +116,7 @@ return function(dock, meshes, ids, plan, options)
 	-- Every mesh of a piece, moved by `by` from where it was drawn.
 	local function piece(name, parent, by)
 		local parts = {}
-		-- The model of the lift isn't in dock_meshes.luau yet.
-		for channel, mesh in meshes[name] or {} do
+		for channel, mesh in meshes[name] do
 			-- A big channel comes in several meshes: Accent, Accent2 and so on.
 			local kind = string.match(channel, "%a+")
 			local part = template(ids, `{name}.{channel}`):Clone()
@@ -290,14 +289,18 @@ return function(dock, meshes, ids, plan, options)
 		local gui = Instance.new("SurfaceGui")
 		gui.Face = face
 		gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-		gui.PixelsPerStud = if size.X > 30 then 4 else 40
+		-- Text stops at 100 pixels, and TextScaled leaves room around it. So the bay's number gets a size of its own: 60
+		-- studs, with digits about 42 high.
+		local big = size.X > 30
+		gui.PixelsPerStud = if big then 100 / 60 else 40
 		gui.LightInfluence = if face == Enum.NormalId.Top then 1 else 0
 		gui.MaxDistance = 1500
 		local label = Instance.new("TextLabel")
 		label.Size = UDim2.fromScale(1, 1)
 		label.BackgroundTransparency = 1
 		label.FontFace = Font.fromEnum(Enum.Font.GothamBlack)
-		label.TextScaled = true
+		label.TextScaled = not big
+		label.TextSize = 100
 		label.TextColor3 = color
 		label.Text = text
 		label.Parent = gui
