@@ -62,6 +62,11 @@ local environment: { [string]: any } = {
 			return {}
 		end,
 	},
+	OverlapParams = {
+		new = function()
+			return {}
+		end,
+	},
 	Enum = { RaycastFilterType = { Exclude = 1, Include = 2 } },
 	task = {
 		spawn = function(run)
@@ -117,6 +122,7 @@ local services: { [string]: any } = {
 			Flight = require("../src/shared/Flight"),
 			MechDrive = MechDrive,
 			Parts = require("../src/shared/Parts"),
+			Saw = require("../src/shared/Saw"),
 			WeaponPick = {},
 		},
 	},
@@ -227,6 +233,9 @@ local function newMech(steer: string, at, look): any
 		end,
 		GetExtentsSize = function()
 			return Vector3.new(WIDE * 2, stats.height, WIDE * 2)
+		end,
+		GetBoundingBox = function()
+			return root.CFrame, Vector3.new(WIDE * 2, stats.height, WIDE * 2)
 		end,
 		GetAttribute = function(_, name)
 			return attributes[name]
@@ -444,6 +453,9 @@ mech.Parent, mech.PrimaryPart = nil, nil
 -- "Bots walk up to enemies, circle and shoot them" (DESIGN, "Bots"), on wheels and tracks too. A car bot with shotguns and
 -- a tank bot with a cannon fight an enemy that stands in plain sight. Until 2026-12-24 they stopped dead in range, backed
 -- up and stopped again.
+environment.workspace.GetPartBoundsInBox = function()
+	return {}
+end
 environment.workspace.Raycast = function(_, from, way)
 	if way.X == 0 and way.Z == 0 then
 		return { Position = from * Vector3.new(1, 0, 1) }
