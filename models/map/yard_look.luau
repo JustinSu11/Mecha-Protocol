@@ -64,6 +64,7 @@ return function(list, ids)
 				* CFrame.Angles(0, math.pi, 0)
 			strip.Color, strip.Material = Color3.fromHex("#101214"), Enum.Material.SmoothPlastic
 			strip:SetAttribute("Index", index)
+			strip:AddTag("StageStrip")
 			strip.Parent = look
 		end
 
