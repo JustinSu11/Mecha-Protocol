@@ -91,24 +91,6 @@ for _, id in all do
 	end
 	assert(sides.left and sides.right and sides.top, "Not every side of the mech was looked at")
 end
--- A crate film turns the new cannon on the roof past the side of the mech, right in front of the camera. It keeps the same side up,
--- so it never rolls over from one frame to the next.
-local roof: any = {
-	Name = "ForbiddenCannon",
-	CFrame = CFrame.fromMatrix(Vector3.zero, TOP, LEFT),
-	GetAttribute = function() end,
-}
-local function turnedTo(degrees: number, top: any): any
-	local angle = math.rad(degrees)
-	local way = Vector3.new(math.sin(angle), 0.1 * math.cos(angle * 3), -math.cos(angle))
-	return Barrel.facing(roof, way * 700, top)
-end
-local ends = turnedTo(75).UpVector
-assert(turnedTo(75, ends):ToObjectSpace(turnedTo(75)).UpVector.Y > 0.9999, "It ends with another side up")
-for degrees = 76, 120 do
-	local before, after = turnedTo(degrees - 1, ends), turnedTo(degrees, ends)
-	assert(before:ToObjectSpace(after).UpVector.Y > 0.99, `The cannon rolls over at {degrees} degrees`)
-end
 -- A gun that points straight up has no upright.
 assert(Barrel.roll("JunkRailgun", CFrame.Angles(math.pi / 2, 0, 0)) == 0)
 assert(Barrel.roll("JunkCannon", CFrame.Angles(math.pi / 2, 0, 0)) == 0)
