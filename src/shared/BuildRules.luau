@@ -12,6 +12,9 @@ local BuildRules = {}
 -- A build on the grid uses `cell` and `face` instead of `snap`, the way Robocraft built from cubes: `cell` is the grid
 -- cell the part starts in, counted from the middle of the mech, and `face` is the side of the part it sits on, as a number in
 -- `BuildRules.FACES`. There `parent` is worked out from which parts touch, and only helps the code that uses it.
+-- `half` moves a part by half a cell to the right, up or back, so that its middle can be right on a block or on the line
+-- between two (Justin, 2026-12-24). It is the sum of `BuildRules.HALVES` for the axes it moves along, never the one that
+-- `face` points along. Body blocks and parts saved before then have none.
 export type Cell = { x: number, y: number, z: number }
 export type Placed = {
 	id: string,
@@ -20,6 +23,7 @@ export type Placed = {
 	cell: Cell?,
 	face: number?,
 	turn: number?,
+	half: number?,
 	paint: Paint.Coat?,
 	finish: number?,
 	-- On the first part only: how many studs a grid cell is. Builds from before 10-stud cells have none.
@@ -36,6 +40,10 @@ BuildRules.MAX_CELL = 24
 BuildRules.GRID = 10
 -- The six sides of a grid cell, in the order `face` counts them: which way each points out of the part below.
 BuildRules.FACES = { "Top", "Bottom", "Left", "Right", "Front", "Back" }
+-- What `half` counts for each axis.
+BuildRules.HALVES = { x = 1, y = 2, z = 4 } :: { [string]: number }
+-- The one that each side points along, so a part on it can't move by it.
+local OUTWARD = { Top = "y", Bottom = "y", Left = "x", Right = "x", Front = "z", Back = "z" } :: { [string]: string }
 -- Parts every player has as many of as they like: the pieces that bodies are built from. Justin chose this for all body
 -- blocks on 2026-12-22, as in Robocraft.
 BuildRules.FREE = {
@@ -98,6 +106,18 @@ local function readCell(raw: unknown): Cell?
 	return { x = x :: number, y = y :: number, z = z :: number }
 end
 
+-- Whether a part on this side can sit half a cell over like that. What other parts hang on always fills whole cells.
+local function isHalf(half: unknown, id: string, face: unknown): boolean
+	if type(half) ~= "number" or half % 1 ~= 0 or half < 1 or half > 7 or type(face) ~= "number" then
+		return false
+	end
+	local part = Parts.list[id]
+	if part and (#part.snaps > 0 or part.shape) then
+		return false
+	end
+	return not bit32.btest(half, BuildRules.HALVES[OUTWARD[BuildRules.FACES[face]]])
+end
+
 -- Reads a build from a client or a save without trusting it. Returns nothing if it isn't shaped like a build.
 -- The result can still break the rules, so check `problems` before using it.
 function BuildRules.read(raw: unknown): Build?
@@ -146,6 +166,8 @@ function BuildRules.read(raw: unknown): Build?
 			cell = cell,
 			face = if type(face) == "number" then face else nil,
 			turn = if type(turn) == "number" and turn ~= 0 then turn else nil,
+			-- One that makes no sense is left out, so it can't cost a player their mech.
+			half = if type(data.half) == "number" and cell and isHalf(data.half, id, face) then data.half else nil,
 			paint = paint,
 			finish = finish,
 			grid = if grid ~= nil then BuildRules.GRID else nil,
