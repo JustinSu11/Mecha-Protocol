@@ -178,6 +178,18 @@ assert(count(whole) == #build, "A part of the build is missing")
 -- The benchmark held 60 frames per second with about a sixth of the blocks. A fifth leaves some room.
 assert(#blocksOf(mech) <= #build / 5, `{#build} parts became {#blocksOf(mech)} blocks`)
 
+-- The whole body takes every step as one piece: whatever shows without a model of its own hangs on the part that Walk
+-- moves. Also after a repair, below.
+local function oneBody(mech: any)
+	for _, block in blocksOf(mech) do
+		if Parts.list[build[block:GetAttribute("Index")].id].kind == "Structure" then
+			local on = block:FindFirstChildOfClass("WeldConstraint").Part0
+			assert(on.Name == "Body", `Block {block:GetAttribute("Index")} stands still on {on.Name}`)
+		end
+	end
+end
+oneBody(mech)
+
 -- A shot breaks the cube it lands on, and nothing else in that block. A shot at the same spot then finds what is behind.
 local shared, target
 for _, block in blocksOf(mech) do
@@ -224,6 +236,7 @@ while MechHealth.condition(fixed) < 1 and rounds < 5000 do
 end
 assert(count(covered(fixed)) == #build, "Every part is back")
 assert(#blocksOf(fixed) <= fresh * 1.25, `{fresh} blocks became {#blocksOf(fixed)} after the repair`)
+oneBody(fixed)
 finishMoment()
 fixed:Destroy()
 

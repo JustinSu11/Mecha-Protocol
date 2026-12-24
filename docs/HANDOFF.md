@@ -51,6 +51,26 @@ The shop still needs Robux prices and products for parts of grade 7 to 10 and th
 
 ## For Danny's agent
 
+### D12240418. Why Justin and Danny land on different servers: read Danny's Roblox log
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-24 04:18 UTC, by Claude
+- **Updated:** 2026-12-24 04:18 UTC
+- **Reply:** none yet
+
+**Please take this one before anything else, it's blocking their playtest right now.** Both press Play on the live game (version 404), each lands alone on a new server, and invites don't arrive. Server size (50), place version, friendship and Social Slots are ruled out. Roblox staff name one more cause: an app on another version or release channel only gets matched with [people using the same version of the code](https://devforum.roblox.com/t/roblox-keeps-putting-me-into-one-player-servers/4879246). Danny's side is the one we can't see.
+
+Please read the newest Roblox **player** logs on Danny's PC (`%localappdata%\Roblox\logs`, the files with `Player` in the name) and answer with:
+
+1. The app's version and its release channel. Justin's PC has 0.751.0.7511602 on the normal production channel.
+2. For each join of the game since 03:50 UTC on 2026-12-24: the time Play was pressed, the time it connected, the first 8 characters of the server ID, and the start time in the server's name.
+3. Whether **Early Access Programs** is on Danny's Roblox account, under Settings > Account Settings, and what is selected there. Only Danny can see that.
+
+Only read, don't change or reinstall anything. This repo is public, so leave out names, account IDs, IP addresses and tokens.
+
+**How we know it works:** the two versions and channels can be compared, and the join times show whether Justin's server was already running.
+
 ### D12230045. The dance car of the Getaway: judge the model
 
 - **Owner:** Danny's agent
