@@ -55,7 +55,8 @@ export type Gun = {
 	seek: number?,
 	fly: number?,
 	mend: boolean?,
-	-- Railguns only: how many more parts a shot goes through after it breaks one, with the damage it has left.
+	-- How many more parts a heavy shot goes through after it breaks one, with the damage it has left. It is more than any
+	-- shot breaks, so none of its damage is lost on a mech built of many cubes.
 	pierce: number?,
 }
 -- What a part does when its pilot presses the ability key. `wait` is the seconds until it works again, and `far` how
@@ -527,7 +528,7 @@ local list: { [string]: Part } = {
 		health = 200,
 		weight = 25,
 		size = { 12, 12, 36 },
-		gun = { damage = 120, cooldown = 2.5, range = 2000 },
+		gun = { damage = 120, cooldown = 2.5, range = 2000, pierce = 20 },
 		mount = "Left",
 		snaps = {},
 	},
@@ -577,7 +578,7 @@ local list: { [string]: Part } = {
 		health = 180,
 		weight = 30,
 		size = { 10, 10, 48 },
-		gun = { damage = 300, cooldown = 6, range = 3500, pierce = 2 },
+		gun = { damage = 300, cooldown = 6, range = 3500, pierce = 20 },
 		mount = "Left",
 		snaps = {},
 	},
@@ -637,7 +638,7 @@ local list: { [string]: Part } = {
 		health = 180,
 		weight = 25,
 		size = { 16, 14, 24 },
-		gun = { damage = 140, cooldown = 2.5, range = 2200, charge = 1.5, seek = 12, fly = 700 },
+		gun = { damage = 140, cooldown = 2.5, range = 2200, charge = 1.5, seek = 12, fly = 700, pierce = 20 },
 		mount = "Left",
 		snaps = {},
 	},

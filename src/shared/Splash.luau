@@ -4,6 +4,9 @@ local Splash = {}
 
 -- The share of the damage that is left at the edge of the burst.
 Splash.EDGE = 0.25
+-- The most a burst takes from one mech, as so many times its full damage. Without it, a burst dealt its damage again to
+-- every part it reached, and three shells of the first mortar destroyed a mech of 400 cubes.
+Splash.MOST = 4
 -- How far above the aimed spot a lobbed shot starts to fall, in studs. Taller than a mech, and lower than the edge
 -- of the dome, so it never lands on the dome instead.
 Splash.DROP = 170

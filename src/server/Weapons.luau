@@ -12,6 +12,7 @@ local Bloom = require(ReplicatedStorage.Shared.Bloom)
 local Energy = require(ReplicatedStorage.Shared.Energy)
 local Flak = require(ReplicatedStorage.Shared.Flak)
 local Homing = require(ReplicatedStorage.Shared.Homing)
+local MechLayout = require(ReplicatedStorage.Shared.MechLayout)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local Passives = require(ReplicatedStorage.Shared.Passives)
 local Punch = require(ReplicatedStorage.Shared.Punch)
@@ -144,12 +145,22 @@ local function burst(
 		end
 	end
 	local blast: MechHealth.Blast = {}
+	-- The nearest parts first, because a burst can run out before it gets to the last one.
+	table.sort(reached, function(a, b)
+		return a.share > b.share
+	end)
+	local left: { [Model]: number } = {}
 	for _, part in reached do
 		local target = part.target
 		local times = if boost then boost(target) else 1
+		local most = left[target] or Splash.MOST * damage * times
+		if most <= 0 then
+			continue
+		end
 		local pushes = { force = shove.force * (nearest[target] or 0), light = shove.light }
-		local amount = damage * part.share * times
+		local amount = math.min(damage * part.share * times, most)
 		local lost, held = MechHealth.hitPart(target, part.index, amount, mech, "Shot", pushes, blast)
+		left[target] = most - lost
 		if lost > 0 then
 			nearest[target] = nil
 			hurt[target] = true
@@ -173,6 +184,44 @@ local function land(mech: Model, spot: Vector3, radius: number, damage: number, 
 	burst(mech, if result then result.Position else spot, radius, damage, shove)
 end
 
+-- A heavy shot goes on through each part it breaks, with the damage it has left, up to `times` more parts. `left` is
+-- that damage, and `reach` how many studs of its range are left. Returns where it stopped, if it hit something more.
+local function pierce(
+	mech: Model,
+	hit: RaycastResult,
+	along: Vector3,
+	reach: number,
+	left: number,
+	times: number
+): Vector3?
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local skip: { Instance } = { mech, hit.Instance }
+	local at, stop = hit.Position, nil
+	for _ = 1, times do
+		if left <= 0 or reach <= 0 then
+			break
+		end
+		params.FilterDescendantsInstances = skip
+		local nextHit = workspace:Raycast(at, along * reach, params)
+		if not nextHit then
+			break
+		end
+		stop = nextHit.Position
+		if not nextHit.Instance:GetAttribute("Index") then
+			break
+		end
+		-- The first part it hit already shoved the mech with the whole shot.
+		local dealt, soaked =
+			MechHealth.hit(nextHit.Instance, nextHit.Position, left, mech, "Shot", { force = 0, light = false })
+		left = Damage.pierces(left, dealt, soaked)
+		reach -= nextHit.Distance
+		at = nextHit.Position
+		table.insert(skip, nextHit.Instance)
+	end
+	return stop
+end
+
 -- Flies a missile until it hits something or is out of fuel. What it hits counts for the mech that fired it.
 -- Devices fly the missile on their own and can't know what the shield took, so they hear it when it was only a part.
 local function chase(
@@ -181,18 +230,23 @@ local function chase(
 	flight: Homing.Flight,
 	damage: number,
 	params: RaycastParams,
-	shove: Shove.Shove
+	shove: Shove.Shove,
+	times: number
 )
 	while true do
 		local isOver, hit = Homing.step(flight, RunService.Heartbeat:Wait(), params)
 		if isOver then
 			-- The mech may have been destroyed in the meantime.
 			if hit and mech.Parent then
-				local share = Bubble.spills(MechHealth.hit(hit.Instance, hit.Position, damage, mech, "Shot", shove))
+				local dealt, soaked = MechHealth.hit(hit.Instance, hit.Position, damage, mech, "Shot", shove)
+				local share = Bubble.spills(dealt, soaked)
 				local hear = spilled
 				if share and hear then
 					hear(gun, hit.Position, share)
 				end
+				-- It bursts here on every screen, so what it has left stays inside this mech.
+				local left = Damage.pierces(damage, dealt, soaked)
+				pierce(mech, hit, flight.way, MechLayout.MAX_SIZE, left, times)
 			end
 			return
 		end
@@ -275,44 +329,6 @@ local function takeTurns(mech: Model, now: number, overclocked: boolean)
 			end
 		end
 	end
-end
-
--- A railgun shot goes on through each part it breaks, with the damage it has left, up to `times` more parts. `left` is
--- that damage, and `reach` how many studs of its range are left. Returns where it stopped, if it hit something more.
-local function pierce(
-	mech: Model,
-	hit: RaycastResult,
-	along: Vector3,
-	reach: number,
-	left: number,
-	times: number
-): Vector3?
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	local skip: { Instance } = { mech, hit.Instance }
-	local at, stop = hit.Position, nil
-	for _ = 1, times do
-		if left <= 0 or reach <= 0 then
-			break
-		end
-		params.FilterDescendantsInstances = skip
-		local nextHit = workspace:Raycast(at, along * reach, params)
-		if not nextHit then
-			break
-		end
-		stop = nextHit.Position
-		if not nextHit.Instance:GetAttribute("Index") then
-			break
-		end
-		-- The first part it hit already shoved the mech with the whole shot.
-		local dealt, soaked =
-			MechHealth.hit(nextHit.Instance, nextHit.Position, left, mech, "Shot", { force = 0, light = false })
-		left = Damage.pierces(left, dealt, soaked)
-		reach -= nextHit.Distance
-		at = nextHit.Position
-		table.insert(skip, nextHit.Instance)
-	end
-	return stop
 end
 
 -- Ends every charge of a mech at once, and lets its guns spin down, when its pilot lets go of the trigger.
@@ -514,7 +530,7 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 					chases = hit.Instance
 				end
 				local flight = Homing.launch(muzzle, to, path.Magnitude, gun.fly, chases)
-				task.spawn(chase, mech, block, flight, damage, params, shove)
+				task.spawn(chase, mech, block, flight, damage, params, shove, gun.pierce or 0)
 			elseif gun.lob and gun.splash then
 				-- It flies over whatever is in the way, to the aimed spot or as far as it reaches.
 				to = from + path.Unit * math.min(path.Magnitude, (target - from).Magnitude)

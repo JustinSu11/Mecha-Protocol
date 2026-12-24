@@ -25,4 +25,14 @@ for id, part in Parts.list do
 end
 local wide, quick = Parts.list.StreetLauncher.gun, Parts.list.StreetMortar.gun
 assert(wide and wide.splash == 45 and quick and quick.lob == 1.2 and quick.splash == 50)
+-- One mortar needs more than a minute for a mech with every cube it can have, which it used to destroy in 10 seconds. The
+-- starter mech still falls to three shells. That is the choice Justin was shown on 2026-12-24.
+local Damage = require("../src/shared/Damage")
+local function shells(build: any): number
+	local whole = Damage.wholeHealth(Damage.new(build))
+	return math.ceil(whole * (1 - Damage.EXPLODES_AT) / (Splash.MOST * mortar.damage))
+end
+local huge, small = shells(require("../src/shared/LoadTestBuild")()), shells(require("../src/shared/StarterKit").build)
+assert((huge - 1) * mortar.cooldown >= 60, `One mortar destroys a huge mech in {(huge - 1) * mortar.cooldown} seconds`)
+assert(small == 3, `The starter mech takes {small} shells`)
 print("ok: bursts get weaker toward the edge, and a mortar can be dodged")

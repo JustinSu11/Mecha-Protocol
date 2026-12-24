@@ -75,8 +75,41 @@ end
 local world = Instance.new("Model")
 -- Where a shot lands, and the blocks near it. A test says what they are.
 local shot: any = nil
-roblox.implementMethod("Model", "Raycast", function()
-	return shot
+-- Where a ray really ends, for the tests that need more than one shot at one spot.
+local aims = false
+roblox.implementMethod("Model", "Raycast", function(_, from, way, params)
+	if not aims then
+		return shot
+	end
+	local best, first = 1, nil
+	for _, mech in world:GetChildren() do
+		for _, block in if mech:IsA("Model") then mech:GetChildren() else {} do
+			if
+				not block:IsA("BasePart")
+				or not block:GetAttribute("Index")
+				or table.find(params.FilterDescendantsInstances, mech)
+				or table.find(params.FilterDescendantsInstances, block)
+			then
+				continue
+			end
+			local start = block.CFrame:PointToObjectSpace(from)
+			local line, half = block.CFrame:VectorToObjectSpace(way), block.Size / 2
+			local enter, leave = 0, best
+			for _, axis in { "X", "Y", "Z" } do
+				local at, step, wide = (start :: any)[axis], (line :: any)[axis], (half :: any)[axis]
+				if math.abs(step) > 1e-9 then
+					local one, two = (-wide - at) / step, (wide - at) / step
+					enter, leave = math.max(enter, math.min(one, two)), math.min(leave, math.max(one, two))
+				elseif math.abs(at) > wide then
+					leave = -1
+				end
+			end
+			if enter <= leave and enter < best then
+				best, first = enter, block
+			end
+		end
+	end
+	return if first then { Position = from + way * best, Instance = first, Distance = way.Magnitude * best } else nil
 end)
 roblox.implementMethod("Model", "GetPartBoundsInRadius", function(_, at, radius)
 	local found = {}
@@ -453,15 +486,59 @@ do
 		end
 		return realSplit(mech, parts, block, out)
 	end
-	local at = struck:GetPivot().Position
+	-- On top of the mech, where there are only cubes.
+	local top = blocksOf(struck)[1]
+	for _, block in blocksOf(struck) do
+		top = if block.CFrame.Position.Y > top.CFrame.Position.Y then block else top
+	end
+	local at = top.CFrame.Position
 	shot = { Position = at, Instance = blocksOf(struck)[1], Distance = 100 }
 	local standing = count(covered(struck))
 	Weapons.fire(gunner, at, 1)
 	MechAssembly.split = realSplit
-	assert(splits > 0 and count(covered(struck)) < standing - 10, "The shell broke many cubes")
+	assert(splits > 0 and count(covered(struck)) <= standing - 5, "The shell broke many cubes")
 	finishMoment()
 	remove(struck)
 	remove(gunner)
+end
+
+-- A mech of many cubes loses as much to a shot as the shot has damage: a cannon goes on into the next cube with what it has
+-- left, and a burst takes no more than four times its damage. Before, a cannon broke one cube with a shot for four, and a
+-- burst did its damage to every cube again. The numbers are what Justin was shown on 2026-12-24.
+do
+	local Weapons, parts = load("src/server/Weapons"), load("src/shared/Parts")
+	local cube = parts.list.JunkCube.health
+	local function loses(id: string): number
+		local struck, gunner = spawnMech(), spawnMech()
+		struck:PivotTo(CFrame.new(-2000, 0, 0))
+		gunner:PivotTo(CFrame.new(-1500, 0, 0))
+		local gun = Instance.new("Part")
+		gun.Name = id
+		-- Level with the cubes, beside its own mech.
+		gun.Size = Vector3.one
+		gun.CFrame = CFrame.new(-1600, 25, 5)
+		gun:SetAttribute("Index", 1000)
+		gun.Parent = gunner
+		gunner:SetAttribute("Weapon", parts.jobs[id])
+		gunner:SetAttribute("Kinds", parts.jobs[id])
+		local before = count(covered(struck))
+		aims = true
+		Weapons.fire(gunner, Vector3.new(-2000, 25, 5), 1)
+		aims = false
+		finishMoment()
+		local lost = before - count(covered(struck))
+		remove(struck)
+		remove(gunner)
+		return lost
+	end
+	local cannon, launcher = parts.list.JunkCannon.gun, parts.list.JunkLauncher.gun
+	assert(loses("JunkMachineGun") == 0, "One bullet breaks no cube")
+	local byCannon = loses("JunkCannon")
+	assert(byCannon == cannon.damage // cube, `A cannon shot breaks {byCannon} cubes`)
+	local byRailgun = loses("JunkRailgun")
+	assert(byRailgun >= 6 and byRailgun <= 9, `A railgun shot breaks {byRailgun} cubes`)
+	local byBurst = loses("JunkLauncher")
+	assert(byBurst >= 4 and byBurst <= 4 * launcher.damage // cube, `A burst breaks {byBurst} cubes`)
 end
 
 -- A blast is quicker than hitting part after part, but breaks, drops and shields the same.
