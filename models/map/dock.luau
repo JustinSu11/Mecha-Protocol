@@ -116,8 +116,7 @@ return function(dock, meshes, ids, plan, options)
 	-- Every mesh of a piece, moved by `by` from where it was drawn.
 	local function piece(name, parent, by)
 		local parts = {}
-		-- The model of the lift isn't in dock_meshes.luau yet.
-		for channel, mesh in meshes[name] or {} do
+		for channel, mesh in meshes[name] do
 			-- A big channel comes in several meshes: Accent, Accent2 and so on.
 			local kind = string.match(channel, "%a+")
 			local part = template(ids, `{name}.{channel}`):Clone()
