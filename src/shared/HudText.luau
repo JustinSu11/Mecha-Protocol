@@ -22,12 +22,13 @@ export type Tone = "Plain" | "Good" | "Warn" | "Bad" | "Scrap" | "Quiet" | "Priz
 export type Line = { text: string, tone: Tone, bar: number?, mark: number? }
 
 -- What a player's own mech has done in the fight they are in. `powerLeft` goes from 0 to 1.
--- `shield` is the damage its shield can still take.
+-- `shield` is the damage its shield can still take, and `shieldFull` what it can take when it is full.
 export type Fighter = {
 	score: number,
 	dealt: number,
 	powerLeft: number,
 	shield: number,
+	shieldFull: number,
 	scrap: number,
 	repairing: boolean,
 }
