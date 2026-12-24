@@ -159,6 +159,7 @@ The more squads are ready, the shorter the break. It is 5 minutes when no squad 
 - Airlocks sit at even spacing around the inside of the ring. There is one per squad, so Solo has the most and Trio the fewest.
 - The first squad member to enter claims that airlock for the squad. Other squads must use another one.
 - Players can back out until the hangar door shuts. After that, everyone inside is in the match.
+- The door takes 2 seconds to shut. In the code, who goes up is settled as it starts to close, so a mech or pilot that gets in during those seconds goes back to the dock instead of riding down (Claude's choice).
 - **The airlock is the ready area.** A squad counts as ready while at least one of its mechs is inside. Its other members can join until the hangar door shuts, and anyone who doesn't make it sits this match out.
 - **A match needs the minimum number of ready squads** for its level. If the break ends with too few, the airlocks stay open and the match waits. Once enough squads are ready, a 10-second countdown runs and then the launch starts. If squads back out and drop the count below the minimum, the countdown stops.
 
@@ -865,7 +866,7 @@ Justin asked on 2026-12-21 for movement to play like Robocraft's, as a true spir
 - **A mech on wheels and tracks, with at least one track, turns like a tank:** also only along its body, but at its full turn rate standing still and at half of it at full speed.
 - **Everything else strafes,** as before: legs of every kind, hover pads, and any mix with one of them.
 - In the air nothing grips, so this only applies on the ground. Thrusters still push the way they face.
-- Bots follow the same rules. A bot on wheels drives at what it aims at. When something blocks it, it backs off while it turns, drives along the obstacle until the way is clear, and tries the other side if that fails, for longer each time. Bots on legs or hover pads do the same without backing off. When both sides failed, as in a corner, every bot first backs out until there is room beside it, if it can (Claude's choice).
+- Bots follow the same rules. A bot on wheels drives at what it aims at. In a fight a bot on wheels or tracks keeps moving as a walking bot does: it points 40 degrees off its enemy and drives ahead and then backward, which takes it around (Claude's choice). When something blocks it, it backs off while it turns, drives along the obstacle until the way is clear, and tries the other side if that fails, for longer each time. Bots on legs or hover pads do the same without backing off. When both sides failed, as in a corner, every bot first backs out until there is room beside it, if it can (Claude's choice).
 - The quarter, the half and how the mix is sorted are Claude's choices, to tune in playtests.
 
 **Boost**
@@ -1047,12 +1048,13 @@ Two utility parts do something when the pilot presses the ability key, Q on a ke
 
 Only one kind of weapon fires at a time, as in Robocraft. Justin chose this on 2026-12-21, over every gun firing together. A mech with machine guns, cannons and flak fires only its machine guns until its pilot picks another kind. The rest is Claude's choice, to tune in playtests:
 
-- **Kinds come in build order.** The first kind built is 1, the next 2, and so on, so the keys stay the same from fight to fight. A fresh mech fires its first kind.
+- **Kinds come in build order.** The first kind built is 1, the next 2, and so on, so the keys stay the same from fight to fight. A fresh mech fires its first kind. Losing guns doesn't move a kind: a kind with no gun left drops off the HUD and the others keep their order and their numbers, so a repair brings it back to its old place.
 - **Picking:** keys 1 to 9 on a keyboard, left and right on a gamepad's D-pad, or a tap on a tile on a phone. The mouse wheel stays on zoom, and the bumpers are taken by the ability and boost. There is no delay for switching.
 - **The HUD** shows a tile for each kind, with its name, how many the mech carries and its key: a row at the bottom middle on a PC, and at the top on a phone held sideways, to the left of the fire button. It also goes to the top on a tablet, and in a PC window with no room between the Power at the left and the round dials at the right (Claude's choice). The picked kind is gold and raised, the others dark. It only shows with two kinds or more. When they don't all fit, they move closer together, shrink if they have to, and only the picked kind shows its name (Claude's choice). See the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e).
-- **A mech that loses every gun of its picked kind** fires its first kind left.
+- **A mech that loses every gun of its picked kind** fires its first kind left. Once it fires that one, it stays on it, also when a repair brings the old kind back.
 - **Fists, blades and repair beams:** fists and repair beams are kinds like any gun. Blades and rams always work, since they hit by touch.
-- The crosshair and the energy arcs only count the picked kind. Bots pick the first kind that reaches their target.
+- The crosshair and the energy arcs only count the picked kind.
+- **Bots switch too** (Claude's choice). A bot punches when an arm can reach its enemy. Otherwise it takes turns, 5 seconds each, with the guns that reach: flak against a mech in the air, a mortar against one that stands still, and either of those on other mechs only when nothing else reaches. It holds its fire when nothing reaches.
 
 **Weapon energy**
 
