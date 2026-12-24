@@ -1,10 +1,11 @@
 --!strict
 -- The drawing on a mech with the Blueprint look: a line along every edge of its body, thin ones between its cubes, and on
 -- each side the true width and height in studs. src/client/MechLooks.luau puts it on the mech, and `models/looks/Blueprint.py`
--- makes the pieces. The edges on guns, legs and other parts come from PartEdgesLegs.luau and
--- PartEdgesOther.luau.
+-- makes the pieces. The edges on guns, legs and other parts come from PartEdgesLegs.luau,
+-- PartEdgesGuns.luau and PartEdgesOther.luau.
 local Looks = require("./Looks")
 local MechLayout = require("./MechLayout")
+local PartEdgesGuns = require("./PartEdgesGuns")
 local PartEdgesLegs = require("./PartEdgesLegs")
 local PartEdgesOther = require("./PartEdgesOther")
 
@@ -28,7 +29,7 @@ Drawing.MOST, Drawing.MOST_LIGHT = 160, 60
 Drawing.MOST_PARTS, Drawing.MOST_PARTS_LIGHT = 300, 40
 -- The most walls that the climbing light shows on. Small ones are left out.
 Drawing.MOST_WALLS = 24
--- How the numbers in PartEdgesLegs.luau are written. models/looks/edges.py has the same.
+-- How the numbers in those files are written. models/looks/edges.py has the same.
 local STEP, LETTERS, FIRST = 0.05, 90, 35
 -- A side has to be this many cubes wide to get its width, and this many high to get its height and the ring too, or they
 -- would cover it.
@@ -272,7 +273,7 @@ end
 -- The longest edges of a part, at most this many. `model` is the name of its model in PartModels.
 function Drawing.partLines(model: string, most: number): { PartLine }
 	local lines: { PartLine } = {}
-	for mesh, text in PartEdgesLegs[model] or PartEdgesOther[model] or {} do
+	for mesh, text in PartEdgesLegs[model] or PartEdgesGuns[model] or PartEdgesOther[model] or {} do
 		local function number(at: number): number
 			local high, low = string.byte(text, at, at + 1)
 			return ((high - FIRST) * LETTERS + low - FIRST - LETTERS * LETTERS / 2) * STEP

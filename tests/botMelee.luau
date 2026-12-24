@@ -308,6 +308,16 @@ do
 	leave(mech)
 	assert(BotBrain.HARDEST.holds > 2 * BotBrain.easySkill(1).holds and BotBrain.easySkill(1).holds < 1.5)
 end
+-- Fighting on one spot isn't being wedged between wrecks, so that never sends it back in while it lets go.
+do
+	local mech = meet(blades, 80, 5.5)
+	against = true
+	pushes(mech, 5.6, true)
+	for _ = 1, 10 do
+		assert(not pushes(mech, THINK, true), "It went back in while it let go")
+	end
+	leave(mech)
+end
 -- Against it for long without hitting anything, it backs out and comes again.
 do
 	local mech = meet(blades, 80)
@@ -406,8 +416,10 @@ for steer, ahead in { car = 0.25, tank = 0.25, strafe = 0 } do
 end
 -- The middle of an enemy without legs is under the ground. It still goes for what it sees of it.
 do
-	local mech = meet(fists, 100)
+	local mech, enemy = meet(fists, 100)
 	hidden, aimed = Vector3.new(0, 0, -100), nil
+	local shows = Vector3.new(0, 20, -100)
+	enemy.blocks[1].Position, enemy.blocks[1].CFrame = shows, CFrame.new(shows)
 	assert(pushes(mech, 1, true) and aimed, "It lost sight of an enemy right in front of it")
 	hidden = nil
 	leave(mech)

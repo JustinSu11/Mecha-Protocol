@@ -389,6 +389,8 @@ function SeasonScreen.start()
 		xp.Position = if isNarrow then UDim2.fromOffset(126, 24) else UDim2.new(1, -140, 0, 4)
 		xp.TextXAlignment = if isNarrow then Enum.TextXAlignment.Left else Enum.TextXAlignment.Right
 		bar.frame.Size = UDim2.new(1, if isNarrow then -138 else -266, 0, 8)
+		-- The low head of a phone on its side: with 8 pixels below it, the bar would cut off the letters above it.
+		bar.frame.Position = UDim2.new(0, 126, 1, if isShort then -4 else -8)
 		ends.Position = UDim2.new(1, -12, 0, if isNarrow then 24 else 0)
 		ends.Size = if isNarrow then UDim2.fromOffset(120, 20) else UDim2.new(0, 120, 1, 0)
 		note.TextSize = Ui.text(if isShort then 12 else 14)
@@ -471,7 +473,7 @@ function SeasonScreen.start()
 		end
 		note.Text = if hasPass
 			then "Rewards arrive by themselves when you reach a level."
-			else "The pass also gives every premium reward you already passed."
+			else "The pass also gives every premium reward you passed."
 	end
 
 	local busy = false
