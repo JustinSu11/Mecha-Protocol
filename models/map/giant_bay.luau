@@ -36,6 +36,9 @@ local PLATFORM, SHAFT = 360, 352
 local LEAVES = 4
 -- How far each leaf overlaps the next one, so no light shines through. DockPlan.OVERLAP is the same.
 local OVERLAP = 1
+-- The way into a practice arena runs this far beside the line between two bays, towards the next bay, because the lift of the
+-- first one stands closer to it. giant_practice.luau has the same number.
+local ASIDE = 20
 
 local CONCRETE, STEEL, DARK, LIGHT =
 	Color3.fromHex("#8A857B"), Color3.fromHex("#6A6865"), Color3.fromHex("#3A3C3E"), Color3.fromHex("#FFF1DC")
@@ -96,11 +99,11 @@ return function(yard, slot, options)
 		return part
 	end
 	-- A plate between two distances from the arena, as wide as the bay is there: a block and a wedge on each side.
-	local function plate(name, side, z0, z1, y0, y1, color)
+	local function plate(name, side, room, z0, z1, y0, y1, color)
 		local x0, x1 = half(z0), half(z1)
-		block(name, side, "Bay", -x0, y0, z0, x0, y1, z1, color)
+		block(name, side, room, -x0, y0, z0, x0, y1, z1, color)
 		for _, s in { -1, 1 } do
-			local part = mark(Instance.new("WedgePart"), name, side)
+			local part = mark(Instance.new("WedgePart"), name, side, room)
 			part.Size = V(y1 - y0, x1 - x0, z1 - z0)
 			-- The high end of a wedge is at its back, and its up goes along the hall.
 			part.CFrame = bay
@@ -118,22 +121,24 @@ return function(yard, slot, options)
 
 	-- The hall.
 	-- The floor starts where the platform of the airlock ends, in the middle of the doorway.
-	plate("Floor", "Floor", ARENA + 4 + PLATFORM, WALL + THICK, -4, 0, STEEL)
-	plate("Roof", "Top", DOOR - THICK, WALL + THICK, ROOF, ROOF + 12, DARK)
+	plate("Floor", "Floor", "Bay", ARENA + 4 + PLATFORM, WALL + THICK, -4, 0, STEEL)
+	plate("Roof", "Top", "Bay", DOOR - THICK, WALL + THICK, ROOF, ROOF + 12, DARK)
 	local x = half(WALL)
 	-- Beside a way into a practice arena, the wall ends where giant_practice.luau puts the doorway.
 	local function open(side)
 		return options.practice == side
 	end
-	local beside = x - (WIDE / 2 + 4) / math.cos(HALF_TURN)
+	local function beside(aside)
+		return x - (WIDE / 2 + 4 + aside) / math.cos(HALF_TURN)
+	end
 	block(
 		"Wall",
 		"Back",
 		"Bay",
-		if open("Left") then -beside else -x,
+		if open("Left") then -beside(ASIDE) else -x,
 		0,
 		WALL,
-		if open("Right") then beside else x,
+		if open("Right") then beside(-ASIDE) else x,
 		ROOF,
 		WALL + THICK,
 		CONCRETE
@@ -212,6 +217,8 @@ return function(yard, slot, options)
 	end
 	local low = -SHAFT - 20
 	block("Roof", "Top", "Airlock", -WIDE / 2, HIGH + 44, ARENA, WIDE / 2, HIGH + 56, DOOR - THICK, DARK)
+	-- Closes what lies between the airlocks from above. The fence and the power works stand on it (giant_outside.luau).
+	plate("Cap", "Top", "Arena", ARENA, DOOR - THICK, ROOF, ROOF + 12, DARK)
 	block("ShaftWall", "Front", "Airlock", -WIDE / 2, low, ARENA - THICK, WIDE / 2, 0, ARENA, DARK)
 	block("ShaftWall", "Back", "Airlock", -WIDE / 2, low, DOOR - 9, WIDE / 2, -4, DOOR, DARK)
 	block("ShaftFloor", "Floor", "Airlock", -WIDE / 2, low - 4, ARENA, WIDE / 2, low, DOOR, DARK)

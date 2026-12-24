@@ -170,8 +170,10 @@ return function(dock, meshes, ids, plan, options)
 		behind(part)
 	end
 	piece("DockFloor", frame)
-	-- On the other side of the way out than the lift, clear of the floor number.
-	piece("DockProps", frame, CFrame.new(-212, 0, -186))
+	-- On the other side of the way out than the lift, clear of the floor number. They'd stand in the way into a practice arena.
+	if options.practice ~= "Left" then
+		piece("DockProps", frame, CFrame.new(-212, 0, -186))
+	end
 	local solids = group("Solids")
 	for _, s in { -1, 1 } do
 		behind(solid(solids, V(s * 40, 192, 198), V(20, 384, 22), "Column"))
