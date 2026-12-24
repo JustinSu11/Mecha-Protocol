@@ -9,9 +9,10 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local V = Vector3.new
 
-local BAYS = 32
+local Plan = require(script.Parent.giant_plan)
 -- Distances from the middle of the match arena: the hangar's outer wall, the end of the way in, and the far wall.
-local WALL, ROOM, END = 4480, 4620, 5920
+local WALL = Plan.WALL
+local ROOM, END = WALL + 140, WALL + 1440
 -- The doorway, as wide and as high as the one to the lift.
 local WIDE, HIGH = 360, 350
 -- How wide the arena is and how high its walls are. An unseen lid at TOP keeps jumping mechs in, high enough for the camera of the
@@ -22,15 +23,16 @@ local THICK = 16
 -- closer to that line than anything in the next bay. giant_bay.luau has the same number.
 local ASIDE = 20
 -- Where pilots on foot arrive with the Travel menu: beside the way in, out of the lane.
-local STOP = V(150, 0.05, 4440)
+local STOP = V(150, 0.05, WALL - 40)
 
 local CONCRETE, STEEL, GROUND = Color3.fromHex("#8A857B"), Color3.fromHex("#6A6865"), Color3.fromHex("#7C7468")
 
 return function(yard, slot, name)
 	local ring = yard.HangarRing
 	-- The arena's own axes: x towards the next bay, y up, z away from the match arena, 0 at its middle.
-	local turn = math.rad((slot - 0.5) * 360 / BAYS)
-	local frame = CFrame.new(yard:GetPivot().Position) * CFrame.Angles(0, turn, 0) * CFrame.new(ASIDE, 0, 0)
+	local frame = CFrame.new(yard:GetPivot().Position)
+		* CFrame.Angles(0, math.rad(Plan.turn(slot, 0.5)), 0)
+		* CFrame.new(ASIDE, 0, 0)
 
 	local leftovers = ServerStorage:FindFirstChild("HangarLeftovers") or Instance.new("Folder")
 	leftovers.Name = "HangarLeftovers"
@@ -102,5 +104,5 @@ return function(yard, slot, name)
 	if stop then
 		stop.CFrame = frame * CFrame.new(STOP)
 	end
-	return `{name}: {#arena:GetChildren()} parts between bays {slot} and {slot % BAYS + 1}`
+	return `{name}: {#arena:GetChildren()} parts between bays {slot} and {slot + 1}`
 end

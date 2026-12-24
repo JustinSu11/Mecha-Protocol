@@ -19,7 +19,7 @@ local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local BuilderStage = {}
 
 -- High above the map, where nothing else is.
-local ORIGIN = Vector3.new(0, 4000, 0)
+local ORIGIN = Vector3.new(0, 9000, 0)
 -- Phones stop drawing a big mech from as far away as it takes to see all of it. There everything on the stage is this
 -- much smaller and the camera that much closer, which looks the same. Only the stage knows: it gets and gives full studs.
 local SCALE = if UserInputService.TouchEnabled then 1 / 8 else 1
