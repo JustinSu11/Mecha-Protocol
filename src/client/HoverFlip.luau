@@ -239,9 +239,7 @@ function HoverFlip.add(button: TextButton, tall: number?)
 		local under = if room then room.PaddingBottom.Offset else 0
 		plate.AnchorPoint = Vector2.new(0, 1)
 		plate.Position = UDim2.new(0, -left, 1, under)
-		plate.Size = if tall
-			then UDim2.new(1, left + right, 0, tall)
-			else UDim2.new(1, left + right, 1, over + under)
+		plate.Size = if tall then UDim2.new(1, left + right, 0, tall) else UDim2.new(1, left + right, 1, over + under)
 		inner.PaddingLeft, inner.PaddingRight = UDim.new(0, left), UDim.new(0, right)
 		inner.PaddingTop, inner.PaddingBottom = UDim.new(0, over), UDim.new(0, under)
 	end

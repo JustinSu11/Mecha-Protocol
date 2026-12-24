@@ -425,9 +425,7 @@ ShopUi.grid = Ui.grid
 -- What a tab says, with the key that opens it in smaller letters. In rich text, which `capitals` leaves alone.
 local function tabText(name: string, key: string?): string
 	local raised = string.upper(name)
-	return if key
-		then `{raised}  <font size="{ShopUi.text(TAB_KEY)}" transparency="0.3">[{key}]</font>`
-		else raised
+	return if key then `{raised}  <font size="{ShopUi.text(TAB_KEY)}" transparency="0.3">[{key}]</font>` else raised
 end
 
 -- A set width from the name's length: a dot sticking out would make an automatic width grow.
@@ -483,6 +481,15 @@ function ShopUi.leastTabs(names: { string }): number
 	local needed = 2 * TAB_SIDES + (#names - 1) * TAB_GAP
 	for _, name in names do
 		needed += math.floor(tabWidth(name) * TAB_LEAST)
+	end
+	return needed
+end
+
+-- The width that a row of these tabs needs with letters of their full size.
+function ShopUi.wholeTabs(names: { string }): number
+	local needed = 2 * TAB_SIDES + (#names - 1) * TAB_GAP
+	for _, name in names do
+		needed += tabWidth(name)
 	end
 	return needed
 end
@@ -603,9 +610,10 @@ function ShopUi.scrapPill(parent: Instance): (TextLabel, (amount: number) -> ())
 	end
 	ShopUi.corner(pill, CORNER)
 	ShopUi.stroke(pill)
-	return pill, function(amount: number)
-		pill.Text = if icon then UiText.number(amount) else `SCRAP {UiText.number(amount)}`
-	end
+	return pill,
+		function(amount: number)
+			pill.Text = if icon then UiText.number(amount) else `SCRAP {UiText.number(amount)}`
+		end
 end
 
 -- A 3D window with no background of its own, so the color behind it shows. PartPreview fills it.
@@ -667,12 +675,13 @@ local RIBBON_SHADOW, RIBBON_FROM, RIBBON_TO = 0.477, 0.503, 0.73
 
 -- A tag in a picture's corner, such as "-30%" or "x3". Hidden until a screen gives it words. A deal gets a green ribbon
 -- across the corner, and anything else is a white tag: see `dealTag` and `countTag`.
-local function tag(parent: Instance): TextLabel
+-- `top` is where the picture starts on its card, in pixels.
+function ShopUi.tag(parent: Instance, top: number): TextLabel
 	-- The ribbon is a square that shows only a band across it, so nothing of it sticks out of the card.
 	local band = Instance.new("Frame")
 	band.Name = "Ribbon"
 	band.AnchorPoint = Vector2.new(1, 0)
-	band.Position = UDim2.new(1, 0, 0, ITEM_STRIP)
+	band.Position = UDim2.new(1, 0, 0, top)
 	band.Size = UDim2.fromOffset(RIBBON, RIBBON)
 	band.BackgroundColor3 = Color3.new(1, 1, 1)
 	band.BorderSizePixel = 0
@@ -700,6 +709,7 @@ local function tag(parent: Instance): TextLabel
 	band.Parent = parent
 	local label = ShopUi.label(parent, "", RIBBON_TEXT, ShopUi.fonts.title)
 	label.Name = "Tag"
+	label:SetAttribute("Top", top)
 	label.TextSize = ShopUi.text(RIBBON_TEXT, RIBBON_TEXT)
 	label.TextWrapped = false
 	label.TextXAlignment = Enum.TextXAlignment.Center
@@ -714,11 +724,16 @@ local function tag(parent: Instance): TextLabel
 	return label
 end
 
+local function tagTop(label: TextLabel): number
+	local top = label:GetAttribute("Top")
+	return if typeof(top) == "number" then top else 0
+end
+
 -- Makes a card's tag a white one, for a count such as "x3" or for something that isn't for sale, such as "SOLD OUT".
 function ShopUi.countTag(label: TextLabel)
 	label.Rotation = 0
 	label.AnchorPoint = Vector2.new(1, 0)
-	label.Position = UDim2.new(1, 0, 0, ITEM_STRIP)
+	label.Position = UDim2.new(1, 0, 0, tagTop(label))
 	label.Size = UDim2.fromOffset(
 		TextPx.capitals(label.Text, RIBBON_TEXT) + 2 * PLATE_SIDE,
 		ShopUi.text(RIBBON_TEXT, RIBBON_TEXT) + 2
@@ -732,10 +747,19 @@ end
 function ShopUi.dealTag(label: TextLabel)
 	label.Rotation = 45
 	label.AnchorPoint = Vector2.new(0.5, 0.5)
-	label.Position = UDim2.new(1, -RIBBON_AT, 0, ITEM_STRIP + RIBBON_AT)
+	label.Position = UDim2.new(1, -RIBBON_AT, 0, tagTop(label) + RIBBON_AT)
 	label.Size = UDim2.fromOffset(RIBBON, ShopUi.text(RIBBON_TEXT, RIBBON_TEXT))
 	label.BackgroundTransparency = 1
 	label.TextColor3 = ShopUi.colors.sellInk
+end
+
+-- A plain plate in the green that sells, for the words of a deal, and a white one for words that sell nothing.
+function ShopUi.dealPlate(label: TextLabel)
+	label.BackgroundColor3, label.TextColor3 = ShopUi.colors.sell, ShopUi.colors.sellInk
+end
+
+function ShopUi.countPlate(label: TextLabel)
+	label.BackgroundColor3, label.TextColor3 = ShopUi.colors.on, ShopUi.colors.ink
 end
 
 -- Where the light behind a model is, and how big, as shares of the picture.
@@ -909,7 +933,7 @@ function ShopUi.item(parent: Instance, order: number): Item
 		local grow = if part and not isWeapon and typeof(shows) == "string" then PartPreview.grow(shows, most) else most
 		view.Size = UDim2.fromScale(grow, grow)
 	end)
-	local corner = tag(button)
+	local corner = ShopUi.tag(button, ITEM_STRIP)
 	local function line(top: number, letters: number, phone: number, font: Font): TextLabel
 		local label = ShopUi.label(button, "", letters, font)
 		label.TextSize = ShopUi.text(letters, phone)

@@ -233,7 +233,6 @@ function StarterCard.create(panel: ScrollingFrame, order: number, isShown: () ->
 	card.paint("Gold")
 	-- Four pictures take the place of the one an offer usually has.
 	card.view.Visible = false
-	card.rays:Destroy()
 	card.button.AnchorPoint = Vector2.new(0.5, 0)
 	card.button.Position = UDim2.fromScale(0.5, 0)
 

@@ -20,6 +20,7 @@ local PadKeys = require(script.Parent:WaitForChild("PadKeys"))
 local ResultsBand = require(script.Parent:WaitForChild("ResultsBand"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
+local TopStrip = require(script.Parent:WaitForChild("TopStrip"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local Wheel = require(script.Parent:WaitForChild("Wheel"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
@@ -56,7 +57,7 @@ local SMALL = AlertLayout.SMALL
 -- How long a weekly reward stays on screen, in seconds. Only time it can really be seen counts.
 local NEWS_FOR = 180
 -- Text sizes. The first line is the heading, and phones get a smaller one so the plate stays as short as before.
-local HEAD_SIZE, SMALL_HEAD_SIZE, BODY_SIZE = 24, 19, 17
+local HEAD_SIZE, SMALL_HEAD_SIZE, BODY_SIZE = 24, 15, 14
 -- The plate is at least this wide, in pixels.
 local WIDTH, SMALL_WIDTH = 220, 150
 local BAR_HEIGHT = 6
@@ -232,8 +233,9 @@ local function createPlate(parent: Instance): Plate
 			frame.BackgroundTransparency = if isBare then 1 else 0.15
 			edge.Enabled = not isBare
 			block.BackgroundTransparency = if hasHeading then 0 else 1
-			padding.PaddingTop = UDim.new(0, if isSmall then 2 else 6)
-			padding.PaddingBottom = UDim.new(0, if isSmall then 3 else 7)
+			padding.PaddingTop = UDim.new(0, if isSmall or not hasHeading then 2 else 6)
+			padding.PaddingBottom = UDim.new(0, if isSmall or not hasHeading then 3 else 7)
+			padding.PaddingLeft = UDim.new(0, if hasHeading then 14 else 10)
 			-- The bars are as wide as the widest line was a moment ago. They can't follow the plate itself, because
 			-- they are part of what makes it wide.
 			local widest = if isSmall then SMALL_WIDTH else WIDTH
@@ -243,7 +245,7 @@ local function createPlate(parent: Instance): Plate
 					widest = math.max(widest, TvScale.size(found.label).X)
 				end
 			end
-			least.Size = UDim2.fromOffset(if isSmall then SMALL_WIDTH else WIDTH, 0)
+			least.Size = UDim2.fromOffset(if not hasHeading then 0 elseif isSmall then SMALL_WIDTH else WIDTH, 0)
 			for at, line in lines do
 				local made = slot(at)
 				local color = TONES[line.tone]
@@ -495,14 +497,14 @@ local function join(lines: { HudText.Line }): string
 end
 
 -- The next of the first steps, for the line in the hangar. Nothing before the save has loaded or once all are done.
-local function readNextStep(player: Player): { done: number, name: string, reward: string }?
+local function readNextStep(player: Player): { done: number, name: string, how: string, reward: string }?
 	if player:GetAttribute("XP") == nil then
 		return nil
 	end
 	local done, step = FirstSteps.progress(function(id)
 		return player:GetAttribute(FirstSteps.key(id)) ~= nil
 	end)
-	return if step then { done = done, name = step.name, reward = MatchRewards.describe(step) } else nil
+	return if step then { done = done, name = step.name, how = step.how, reward = MatchRewards.describe(step) } else nil
 end
 
 function Hud.start()
@@ -527,6 +529,7 @@ function Hud.start()
 	local panel = createPanel(gui)
 	local nextMatch = HangarHead.tag(gui)
 	local levelRow = HangarHead.level(gui)
+	local tip = HangarHead.tip(gui)
 	local resultsBand = ResultsBand.create(gui)
 	local teams = createTeams(gui)
 	local updateAfterDeath = AfterDeath.create(gui)
@@ -631,6 +634,7 @@ function Hud.start()
 			boost = if hasDials then nil else readBoost(player),
 			won = player:GetAttribute("Won") == true,
 			showsLevel = showsLevel,
+			showsTip = showsLevel,
 			nextStep = if isTight then nil else readNextStep(player),
 		}
 		local rings
@@ -666,9 +670,11 @@ function Hud.start()
 		local isFree = ProximityPromptService.Enabled and not HangarMenu.isOpen() and not Tablet.isOpen()
 		if showsLevel and isFree and not inElevator and not isOpening then
 			local level, share, words = HudText.level(shown.xp)
-			levelRow.show(level, share, words, UiText.number(shown.bank))
+			levelRow.show(level, share, words, shown.bank)
+			tip.show(HudText.tip(shown))
 		else
 			levelRow.hide()
+			tip.show(nil, "")
 		end
 		local hasPanel = fighter ~= nil and step == nil and not isOpening
 		panel.show(if hasPanel then fighter else nil)
@@ -719,8 +725,8 @@ function Hud.start()
 		nextMatch.show(if head then head.text else nil, isNarrow or isShort)
 		if head then
 			table.remove(lines, 1)
-			-- The lines start 2% down the screen, and the plate at its very top.
-			teamRoom = nextMatch.frame.Size.Y.Offset + HEAD_GAP - 0.02 * screen.Y
+			-- The lines start 2% down the screen, and the plate at its very top, in the strip with Roblox's buttons.
+			teamRoom = nextMatch.frame.Size.Y.Offset + HEAD_GAP - 0.02 * screen.Y - TopStrip.height()
 		end
 		-- The save's trouble goes under everything else, also where the other lines made room. The XP comes with the save.
 		local loadingFor = if player:GetAttribute("XP") == nil then os.clock() - started else nil

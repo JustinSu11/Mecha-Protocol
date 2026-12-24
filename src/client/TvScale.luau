@@ -1,5 +1,5 @@
 --!strict
--- Draws our screens bigger on a TV. A UIScale multiplies offsets and text sizes, but AbsoluteSize, AbsolutePosition
+-- Draws our screens bigger on a TV and in a big window: see TvFit. A UIScale multiplies offsets and text sizes, but AbsoluteSize, AbsolutePosition
 -- and input positions stay in real pixels, so code that turns one into an offset divides it here first.
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -20,7 +20,8 @@ function TvScale.now(): number
 	local camera = workspace.CurrentCamera
 	-- Roblox's docs say to ask this to tell a TV apart, not IsTenFootInterface.
 	local isTv = GuiService.ViewportDisplaySize == Enum.DisplaySize.Large
-	return TvFit.scale(isTv, if camera then camera.ViewportSize.Y else 0)
+	local screen = if camera then camera.ViewportSize else Vector2.zero
+	return TvFit.scale(isTv, screen.X, screen.Y)
 end
 
 -- Whether this is a phone, by its screen's short side.

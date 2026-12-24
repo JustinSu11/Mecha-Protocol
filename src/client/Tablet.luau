@@ -9,7 +9,6 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Archive = require(Shared:WaitForChild("Archive"))
 local Brackets = require(Shared:WaitForChild("Brackets"))
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
-local EdgeColumn = require(Shared:WaitForChild("EdgeColumn"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
 local PadPick = require(Shared:WaitForChild("PadPick"))
 local PartBlock = require(Shared:WaitForChild("PartBlock"))
@@ -187,13 +186,11 @@ function Tablet.start()
 	-- Only a keyboard has a key for it.
 	local openButton = HangarMenu.edgeButton(gui, "LEADERBOARD")
 	KeyNames.follow(openButton, function()
-		openButton.Text = if KeyNames.onKeys() then `LEADERBOARD ({OPEN_KEY_NAME})` else "LEADERBOARD"
+		HangarMenu.note(openButton, if KeyNames.onKeys() then OPEN_KEY_NAME else "", Ui.colors.dim)
 	end)
 	local canOpen = false
 	local setWanted = HangarMenu.addEdge(openButton, 5, function()
-		openButton.AnchorPoint = Vector2.new(1, 0)
-		openButton.Position = UDim2.new(1, -10, 0, EdgeColumn.topRight(TvScale.size(gui).X, TvScale.size(gui).Y))
-		openButton.Size = UDim2.fromOffset(160, 40)
+		HangarMenu.place(openButton, 5)
 	end)
 
 	-- Taps that miss a button never reach the builder behind it, because a window takes them.

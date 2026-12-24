@@ -91,7 +91,9 @@ export type State = {
 	-- Whether the screen shows the level and the Scrap somewhere else, so the lines leave them out.
 	showsLevel: boolean?,
 	-- The next job for a new player, and how many they have done. Nothing once all are done.
-	nextStep: { done: number, name: string, reward: string }?,
+	nextStep: { done: number, name: string, how: string, reward: string }?,
+	-- Whether a card of its own shows what `HudText.tip` says, so the lines leave that out.
+	showsTip: boolean?,
 }
 
 -- The card at the end of a match: a big title, who won, what the player took home and their level.
@@ -227,7 +229,7 @@ end
 
 local function addStep(lines: { Line }, state: State)
 	local step = state.nextStep
-	if step then
+	if step and not state.showsTip then
 		add(lines, `First steps {step.done}/{#FirstSteps.list}: {step.name} for {step.reward}`, "Prize")
 	end
 end
@@ -253,7 +255,9 @@ local function describe(state: State): { Line }
 		if not state.showsLevel then
 			add(lines, `Your Scrap: {UiText.number(state.bank)}`, "Scrap")
 		end
-		addProgress(lines, state.xp, state.showsLevel == true)
+		if not state.showsTip then
+			addProgress(lines, state.xp, state.showsLevel == true)
+		end
 	elseif state.phase == "Waiting" then
 		add(lines, headLine(state, time))
 		addSquads(lines, state)
@@ -490,7 +494,22 @@ function HudText.level(xp: number): (number, number?, string)
 		return level, nil, "MAX"
 	end
 	local start, goal = Levels.xpFor(level), Levels.xpFor(level + 1)
-	return level, (xp - start) / (goal - start), `{xp - start} / {goal - start} XP`
+	return level, (xp - start) / (goal - start), `{UiText.number(xp - start)} / {UiText.number(goal - start)}`
+end
+
+-- What the card at the right of the hangar says, as a title and a line: the next of a new player's first steps with how
+-- to do it, or else what the next level gives. No title without either.
+function HudText.tip(state: State): (string?, string)
+	local isBetween = state.phase == "Break" or state.phase == "Waiting" or state.phase == "Countdown"
+	local step, level = state.nextStep, Levels.at(state.xp)
+	if not isBetween then
+		return nil, ""
+	elseif step then
+		return step.name, `{step.how} for {step.reward}`
+	elseif level < Levels.HIGHEST then
+		return `Reach level {level + 1}`, `You get {Levels.describe(level + 1)}`
+	end
+	return nil, ""
 end
 
 -- The results card, once a match the player was in is over. Nothing otherwise.

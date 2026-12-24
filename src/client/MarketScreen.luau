@@ -99,14 +99,12 @@ function MarketScreen.start()
 		else
 			Ui.dealTag(card.tag)
 		end
-		local was = `<s>{UiText.number(normal)}</s>`
-		Ui.setPrice(
-			card,
-			if isBought
-				then UiText.colored("BOUGHT TODAY", Ui.colors.dim:ToHex())
-				else `{UiText.colored(was, Ui.colors.dim:ToHex())} {UiText.number(price)}{unit}`,
-			isBought or unit ~= " SCRAP" or Ui.scrap() >= price
-		)
+		if isBought then
+			Ui.setPrice(card, UiText.colored("BOUGHT TODAY", Ui.colors.dim:ToHex()))
+		else
+			local canPay = unit ~= " SCRAP" or Ui.scrap() >= price
+			Ui.setPrice(card, `{UiText.number(price)}{unit}`, canPay, normal)
+		end
 		Ui.pickItem(card, isPicked)
 	end
 

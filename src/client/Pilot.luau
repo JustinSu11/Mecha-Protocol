@@ -13,6 +13,7 @@ local MechDrive = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild(
 local Parts = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Parts"))
 
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local MechCamera = require(script.Parent:WaitForChild("MechCamera"))
 local MouseLock = require(script.Parent:WaitForChild("MouseLock"))
@@ -41,10 +42,11 @@ local function addLeaveButton(mech: Model): ScreenGui
 			else nil
 		button.Text = if key then `Leave ({key})` else "Leave"
 		-- A PlayStation's "Triangle" needs smaller letters to fit.
-		button.TextSize = if key and #key > 5 then 13 else 18
+		button.TextSize = ShopUi.text(if key and #key > 5 then 13 else 16)
 	end)
 	local function place()
-		button.Position = UDim2.fromOffset(10, EdgeColumn.middle(0, TvScale.size(gui).Y, true))
+		button.Position =
+			UDim2.fromOffset(EdgeColumn.LEFT, EdgeColumn.middle(0, TvScale.size(gui).Y, true, HangarMenu.tall()))
 	end
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
 	local function leave()

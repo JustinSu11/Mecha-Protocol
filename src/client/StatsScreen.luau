@@ -11,7 +11,6 @@ local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local BuildSummary = require(Shared:WaitForChild("BuildSummary"))
 local Brackets = require(Shared:WaitForChild("Brackets"))
 local ColumnFit = require(Shared:WaitForChild("ColumnFit"))
-local EdgeColumn = require(Shared:WaitForChild("EdgeColumn"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
 local PadPick = require(Shared:WaitForChild("PadPick"))
 local PartInfo = require(Shared:WaitForChild("PartInfo"))
@@ -46,10 +45,6 @@ local KEEP = 20
 local RETRY = 5
 -- On an upright phone: the share of the height for the mech, and for the numbers under it.
 local STAND_SHARE, STATS_SHARE = 0.32, 0.4
--- Where Tablet puts the Leaderboard button: how wide it is on a big screen and on an upright phone, and below which
--- width it moves. This button goes beside it.
-local BOARD_WIDTH = 160
-local BUTTON_WIDTH = 104
 local FAILED = "That didn't work. Try again in a minute."
 
 local colors, fonts = ShopUi.colors, ShopUi.fonts
@@ -112,12 +107,12 @@ end
 local function addBars(button: TextButton)
 	local padding = button:FindFirstChildOfClass("UIPadding")
 	if padding then
-		padding.PaddingLeft = UDim.new(0, 40)
+		padding.PaddingLeft = UDim.new(0, 45)
 	end
 	for at, tall in { 9, 18, 13 } do
 		local bar = Instance.new("Frame")
 		bar.AnchorPoint = Vector2.new(0, 1)
-		bar.Position = UDim2.new(0, -32 + at * 6, 0.5, 9)
+		bar.Position = UDim2.new(0, -34 + at * 6, 0.5, 9)
 		bar.Size = UDim2.fromOffset(4, tall)
 		bar.BackgroundColor3 = colors.bone
 		bar.BorderSizePixel = 0
@@ -142,12 +137,7 @@ end
 
 function StatsScreen.start()
 	local player = Players.LocalPlayer
-	-- Its button sits beside Leaderboard, below the column's buttons where they fold. See Tablet.
-	local menu = HangarMenu.create("Stats", 4, true, true, function(toggle, screen)
-		toggle.AnchorPoint = Vector2.new(1, 0)
-		toggle.Position = UDim2.new(1, -16 - BOARD_WIDTH, 0, EdgeColumn.topRight(screen.X, screen.Y))
-		toggle.Size = UDim2.fromOffset(BUTTON_WIDTH, 40)
-	end)
+	local menu = HangarMenu.create("Stats", 4, true, true)
 	local window, body = menu.window, menu.window.body
 	-- The hangar stays clear, and the player can still look around in it.
 	window.frame.BackgroundTransparency = 1

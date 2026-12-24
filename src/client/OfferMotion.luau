@@ -39,8 +39,8 @@ local RATTLE = TweenInfo.new(0.64, Enum.EasingStyle.Elastic, Enum.EasingDirectio
 -- A stamp comes down from this size, or a small one if it lands beside words that have to stay readable, and a rattle
 -- starts at this angle.
 local STAMP_FROM, SMALL_STAMP_FROM, RATTLE_FROM = 2.4, 1.3, 7
--- A glow is this many discs on top of each other, so it is brightest in its middle.
-local GLOW_COLOR, GLOW_FADE, GLOW_RINGS = Color3.fromHex("#fff0a8"), 0.72, 5
+-- The color of a glow, and how see-through it is in its middle.
+local GLOW_COLOR, GLOW_FADE = Color3.new(1, 1, 1), 0.35
 -- The hero of a screen swings this far to both sides of `SWING_MIDDLE`, in this many seconds for there and back.
 local SWING_MIDDLE, SWING, SWING_TIME = math.rad(141), math.rad(28), 6
 
@@ -271,16 +271,12 @@ function OfferMotion.glow(parent: Instance, position: UDim2, constraint: Enum.Si
 	glow.AnchorPoint = Vector2.new(0.5, 0.5)
 	glow.Position = position
 	glow.SizeConstraint = constraint
-	glow.BackgroundTransparency = 1
-	for ring = 1, GLOW_RINGS do
-		local disc = layer(glow, 1)
-		disc.AnchorPoint = Vector2.new(0.5, 0.5)
-		disc.Position = UDim2.fromScale(0.5, 0.5)
-		disc.Size = UDim2.fromScale(ring / GLOW_RINGS, ring / GLOW_RINGS)
-		disc.BackgroundColor3 = GLOW_COLOR
-		disc.BackgroundTransparency = GLOW_FADE
-		round(disc, UDim.new(0.5, 0))
-	end
+	glow.BackgroundColor3 = GLOW_COLOR
+	glow.BackgroundTransparency = GLOW_FADE
+	local soft = Instance.new("UIGradient")
+	soft.Type = Enum.GradientType.Elliptical
+	soft.Transparency = NumberSequence.new(0, 1)
+	soft.Parent = glow
 	return OfferMotion.scale(glow)
 end
 
