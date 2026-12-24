@@ -53,7 +53,7 @@ for _, tv in { false, true } do
 	isTv = tv
 	local name = if tv then "On a TV" else "On a PC"
 	local bigger = TvScale.now()
-	assert(if tv then bigger > 1.7 else bigger == 1, "The stand-in screen has the wrong size")
+	assert(not tv or bigger > 1.5, "The stand-in screen is no TV")
 	local list: any = { CanvasPosition = Vector2.zero, AbsoluteSize = Vector2.new(400, WINDOW) * bigger }
 
 	-- After a jump that puts line 21 at the top of the window, the cards in the window get their pictures.

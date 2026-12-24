@@ -521,7 +521,8 @@ function SeasonScreen.start()
 	HangarMenu.addTab(menu, "Season", function()
 		menu.show()
 		refresh()
-		-- Starts a little before the level the player is on.
+		-- Starts a little before the level the player is on. A list scrolls in real pixels, also where a TV draws the screens
+		-- bigger.
 		local start = math.max(0, held("SeasonLevel") - 3) * (COLUMN + GAP)
 		track.CanvasPosition = Vector2.new(start * TvScale.now(), 0)
 	end)

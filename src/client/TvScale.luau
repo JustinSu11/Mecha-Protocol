@@ -26,8 +26,7 @@ function TvScale.size(item: GuiBase2d): Vector2
 	return item.AbsoluteSize / TvScale.now()
 end
 
--- Real screen pixels in the units that offsets use. A list's CanvasPosition is in real pixels too: in Studio, at the size
--- of a TV, 100 of it moved a list by 100 real pixels.
+-- Real screen pixels in the units that offsets use.
 function TvScale.at(point: Vector2): Vector2
 	return point / TvScale.now()
 end
