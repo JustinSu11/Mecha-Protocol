@@ -44,6 +44,22 @@ Play they don't reach the player's side, so there the walls, the roof and most o
 Pictures as JPEG, 1600 wide, to the branch `tmp/hangar-play-pictures`, folder `tmp/hangar-play/first`, with all lines in `output.txt`.
 Push after step 5, after step 8 and at the end. No pull request.
 
+## Second look, with the fixes
+
+The colors, the lettering, the lamps and the bay numbers changed, and there is terrain right under the floor now. Folder
+`tmp/hangar-play/second`. Skip the parts above, and do this:
+
+1. Close the old window without saving. Build a new place as in steps 1 to 3, from the newest `tmp/hangar-play` and the newest
+   `tmp/bay-upload`. Then step 4.
+2. Edit, highest quality level: `own`, `hall`, `out`, `gate`, `outside`, `across`, `targets`, `stage`, `screen`.
+   Is the orange the same inside and outside of the gate? Do the cranes and arms look amber, not lemon or brown? Can you read the
+   hanging number of a bay from `gate`? Does the terrain show through the floor anywhere?
+3. Quality level 1 and level 3: `outside`, `across`, `stage`, `own`. Is the terrain drawn to the horizon at level 1?
+4. Play, highest level, wait for `PLAYTEST DONE`. Then `PlayView` = `out`, `stage`, `strip`, and `screen` three times, 4 seconds apart. Watch
+   `screen` for 40 seconds: does the mech turn smoothly, does it stay inside the picture, does the next one fade in?
+5. In Play at level 1: `out` and `stage`.
+6. Stop Play, close your window without saving, push, report.
+
 ## Again, once the pieces are uploaded
 
-The same without the fourth file in step 2: then nothing is made in memory, and Play shows everything. Folder `tmp/hangar-play/second`.
+The same without the fourth file in step 2: then nothing is made in memory, and Play shows everything. Folder `tmp/hangar-play/third`.

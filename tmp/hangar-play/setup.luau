@@ -32,6 +32,20 @@ return function()
 	yard.PrimaryPart = nil
 	yard.WorldPivot = pivot
 	workspace.Terrain:Clear()
+	-- Flat ground right under the floor. Roblox may still draw it at a low graphics level, where parts far away vanish.
+	local WIDE = 512
+	for x = -9, 8 do
+		for z = -9, 8 do
+			local at = Vector3.new(x + 0.5, 0, z + 0.5) * WIDE
+			if at.Magnitude < 4300 then
+				workspace.Terrain:FillBlock(
+					CFrame.new(pivot.Position + at - Vector3.new(0, 10, 0)),
+					Vector3.new(WIDE, 8, WIDE),
+					Enum.Material.Concrete
+				)
+			end
+		end
+	end
 	table.insert(said, `moved {moved} parts of the arena, the middle is at {yard:GetPivot().Position}`)
 
 	local ids, pieces = require(Trial.make)()
