@@ -566,7 +566,13 @@ def door_frame():
         m.block((17, 58 + k * 58, 25), (26, 8, 8), {"front": "orange", "all": "plain orange"}, 1)
     m.block((26, 24, 12), (50, 48, 34), {"front": "orange", "left": "orange", "right": "orange", "all": "plain orange"}, 4)
     m.plate(4, 5, 44, 12, 29, 1, face="hazard", bevel=0.3)
-    # Half of the lintel, with the housing of the door leaves.
+    return m
+
+
+def door_lintel():
+    """Half of the lintel, with the housing of the door leaves. It is a piece of its own because it hangs over the mechs."""
+    m = Mesh("DoorLintel")
+    top = HIGH
     m.plate(-WIDE / 2, top + 2, 108, 34, 0, 18, face="plain graphite", bevel=1.6)
     m.packed(-WIDE / 2 + 109, top + 2, WIDE / 2 - 109, 34, GRAPHITE, (13, 17))
     m.packed(-WIDE / 2, top + 58, WIDE / 2, 32, VENT[1:] + GRAPHITE, (5, 9))
@@ -579,10 +585,11 @@ def door_frame():
 def door_leaf(kind):
     """One of the four leaves, 360 by 87.5, in two versions. They slide behind each other, so nothing stands out more than 3 studs."""
     m = Mesh(f"DoorLeaf{kind}")
-    m.plate(-WIDE / 2, 0, WIDE, 87.5, 0, 0.6, face="dark", bevel=0.1)
+    # A stud higher than its share, so no light falls between two leaves.
+    m.plate(-WIDE / 2, 0, WIDE, 88.5, 0, 0.6, face="dark", bevel=0.1)
     m.packed(-WIDE / 2, 13, WIDE, 60, WHITE[:1] + WHITE[2:], (2.4, 3), 1.2, cut=6)
     m.plate(-WIDE / 2, 0, WIDE, 13, 0, 2.6, face="hazard", bevel=0.8)
-    m.plate(-WIDE / 2, 73, WIDE, 14.5, 0, 2.6, face="beam", bevel=0.8, scale=1.6)
+    m.plate(-WIDE / 2, 73, WIDE, 15.5, 0, 2.6, face="beam", bevel=0.8, scale=1.6)
     return m
 
 
@@ -912,11 +919,11 @@ def mirrored(m):
 
 def pieces():
     made = [field_low(k) for k in ("Shutter", "Vents", "Pipes", "Tanks")] + [field_mid(k) for k in "ABC"] + [field_high(k) for k in ("Plain", "Armor")]
-    made += [field_glass(), field_shade(), rib(), riser(), pier_nose(), pier_side(), shaft_panel(), roof_seam(), door_frame(), door_leaf("A"), door_leaf("B"), truss(), roof_panel("Skylight"), roof_panel("Ducts"), lamp_bank(), crane(), crane_rail(), trench(), track(), stage_light(), floor_ring(True), floor_ring(False), floor_line(), dock_armor("A"), dock_armor("B")]
+    made += [field_glass(), field_shade(), rib(), riser(), pier_nose(), pier_side(), shaft_panel(), roof_seam(), door_frame(), door_lintel(), door_leaf("A"), door_leaf("B"), truss(), roof_panel("Skylight"), roof_panel("Ducts"), lamp_bank(), crane(), crane_rail(), trench(), track(), stage_light(), floor_ring(True), floor_ring(False), floor_line(), dock_armor("A"), dock_armor("B")]
     made += [floor_piece("FloorLane", DOOR, DOOR + 361, 0.05, LANE), floor_piece("FloorBay", DOOR + 361, WALL, 0.05, APRON)]
     made += [robot_arm(), hauler(), barrier(), screen_frame()] + [cargo(k) for k in ("Crates", "Tanks", "Reel", "Bench")]
     made += [mark(str(i), 60) for i in range(10)] + [mark(k, w) for k, w in SIZES.items()] + [picture(f"Screen{k}", box, 94) for k, box in SCREENS.items()]
-    return made + [mirrored(m) for m in made if m.name in ("DoorFrame", "PropArm")]
+    return made + [mirrored(m) for m in made if m.name in ("DoorFrame", "DoorLintel", "PropArm")]
 
 
 # ---- where everything goes
@@ -973,7 +980,8 @@ def everything(bay=1):
         at("PierSide", x, 0, z, -s * 90 - s * lean)
     # The wall with the door.
     for s in (-1, 1):
-        at("DoorFrame" if s > 0 else "DoorFrameMirror", s * WIDE / 2, 0, DOOR)
+        for name in ("DoorFrame", "DoorLintel"):
+            at(name if s > 0 else f"{name}Mirror", s * WIDE / 2, 0, DOOR)
         field(s * 268.5, DOOR, 0, f"front{s}", "Armor", 101 / FIELD)
         at("WallRib", s * 331, 0, DOOR)
         for k in range(3):
@@ -1088,7 +1096,10 @@ def part_of(item):
         return name
     if name.startswith("DockArmor"):
         return "Armor"
-    return "Hall" if name.startswith(("Roof", "Crane", "Floor", "StageLight")) or item.get("flat") else "Walls"
+    # What hangs over the mechs. The game can hide it for a pilot whose mech is too tall for the room.
+    if name.startswith(("Roof", "Crane", "DoorLintel")) or name == "MarkLift":
+        return "Roof"
+    return "Ground" if name.startswith(("Floor", "StageLight")) or item.get("flat") else "Walls"
 
 
 def joined(kind):
