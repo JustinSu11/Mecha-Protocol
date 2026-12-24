@@ -190,6 +190,80 @@ for _, frame in { 1 / 30, 1 / 15 } do
 	_, air = run(slow, slowRoot, slowMove, 8, true, frame)
 	assert(air > 3.9 and air < 5.2, `It stayed up for {air} seconds at {1 / frame} frames a second`)
 end
+-- A body that lies on a girder with its feet off the ground gets off it. In test fights on 2026-12-23 the artillery bot hung
+-- on one for 25 seconds and moved 0 studs. The girder is 6 wide and lies across the way, between legs that stop at it.
+do
+	local GIRDER, BELLY, RUB = 25, 22, 0.3
+	local flat = environment.workspace.Blockcast
+	-- The box finds the girder only if it starts above it. What it already touches doesn't count.
+	environment.workspace.Blockcast = function(_, start, size, way)
+		local bottom, z = start.Position.Y - 0.5, start.Position.Z
+		local isOver = math.abs(z) < size.Z / 2 + 3 and bottom >= GIRDER
+		local top = if isOver then GIRDER else 0
+		return if bottom + way.Y <= top then { Position = Vector3.new(0, top, 0), Distance = bottom - top } else nil
+	end
+	-- Walks for `seconds` and returns how high its feet got.
+	local function walk(it, itsRoot, itsMove, way: Vector3, seconds: number): number
+		local highest = 0
+		for _ = 1, math.round(seconds / FRAME) do
+			MechDrive.step(it, way, FRAME, false)
+			for _ = 1, math.round(FRAME / TICK) do
+				local mass, now, at = itsRoot.AssemblyMass, itsRoot.AssemblyLinearVelocity, itsRoot.Position
+				local most = itsMove.MaxAxesForce / mass * TICK
+				local goal = itsMove.VectorVelocity
+				local fallen = now.Y - GRAVITY * TICK
+				local up = fallen + math.clamp(goal.Y - fallen, -most.Y, most.Y)
+				local along = now.Z + math.clamp(goal.Z - now.Z, -most.Z, most.Z)
+				local feet, z = at.Y - HEIGHT, at.Z
+				-- The girder carries the body, and rubs as hard as the body is pressed onto it.
+				if feet + BELLY <= GIRDER and math.abs(z) < 7 + 3 and up < 0 then
+					local rub = -up * RUB
+					along -= math.clamp(along, -rub, rub)
+					up = 0
+				end
+				-- The legs are 7 to 10 studs in front of the middle and behind it.
+				local ahead = z + along * TICK
+				local isInside = math.abs(math.abs(ahead) - 8.5) < 1.5 + 3
+				if feet < GIRDER and isInside then
+					along = 0
+				end
+				if feet <= 0 and up < 0 then
+					up = 0
+				end
+				itsRoot.AssemblyLinearVelocity = Vector3.new(0, up, along)
+				itsRoot.Position = at + Vector3.new(0, up, along) * TICK
+				itsRoot.CFrame = CFrame.new(itsRoot.Position)
+				highest = math.max(highest, itsRoot.Position.Y - HEIGHT)
+			end
+		end
+		return highest
+	end
+	local hung, hungRoot, hungMove = mechWith(0, 0)
+	local function hang()
+		hungRoot.Position = Vector3.new(0, HEIGHT + GIRDER - BELLY, 0)
+		hungRoot.CFrame = CFrame.new(hungRoot.Position)
+		hungRoot.AssemblyLinearVelocity = Vector3.zero
+	end
+	for _, way in { Vector3.new(0, 0, -1), Vector3.new(0, 0, 1) } do
+		hang()
+		local top = walk(hung, hungRoot, hungMove, way, 4)
+		local got = hungRoot.Position.Z * way.Z
+		assert(got > 60, `A mech that hung on a girder got {got} studs away in 4 seconds`)
+		assert(top < GIRDER + 6, `It rose {top} studs to get over a girder {GIRDER} high`)
+		assert(hungRoot.Position.Y < HEIGHT + 2, "It stands on the ground again")
+	end
+	-- It only pushes itself up to walk away, so a pilot who stands still isn't moved.
+	hang()
+	walk(hung, hungRoot, hungMove, Vector3.zero, 2)
+	assert(math.abs(hungRoot.Position.Y - HEIGHT - 3) < 0.5, "A mech whose pilot stands still stays where it hangs")
+	-- Nor does walking on level ground, or coming down from a jump, ever lift it.
+	environment.workspace.Blockcast = flat
+	hungRoot.Position = Vector3.new(0, HEIGHT + 30, 100)
+	local top = walk(hung, hungRoot, hungMove, Vector3.new(0, 0, 1), 3)
+	assert(top <= 30.1, `It rose to {top} studs while it fell`)
+	assert(hungRoot.Position.Y < HEIGHT + 2, "It lands as before")
+end
+
 -- Skating is faster and grips less, but only with legs that can do it.
 local skater, skaterRoot, skaterMove, skaterStats = mechWith(0, 0)
 local ahead = Vector3.new(0, 0, -1)
