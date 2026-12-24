@@ -13,6 +13,7 @@ local Collisions = require(Server.Collisions) :: any
 local Fights = require(Server.Fights) :: any
 local MechAssembly = require(Server.MechAssembly) :: any
 local MechHealth = require(Server.MechHealth) :: any
+local Parts = require(game:GetService("ReplicatedStorage").Shared.Parts) :: any
 local builds = HttpService:JSONDecode((script:WaitForChild("Builds") :: StringValue).Value)
 
 local mechs = workspace:WaitForChild("Mechs")
@@ -69,6 +70,14 @@ local function powerLeft(fighter: Fighter): number
 	local left = fighter.mech:GetAttribute("PowerLeft")
 	return if fighter.goneAt then 0 elseif typeof(left) == "number" then left else 1
 end
+local function weaponsLeft(mech: Model): number
+	local count = 0
+	for _, item in mech:GetChildren() do
+		local part = Parts.list[item.Name]
+		count += if part and (part.gun or part.cut) then 1 else 0
+	end
+	return count
+end
 
 local function duel(index: number, melee: string, other: string, round_: number)
 	-- Far from the arena, or bots walk around the wrecks that stand on the ground under this floor.
@@ -104,6 +113,9 @@ local function duel(index: number, melee: string, other: string, round_: number)
 	-- After the first hit: the longest time without one, and for how long it stood still and was far away meanwhile.
 	local gap, still, away = 0, 0, 0
 	local fell: string? = nil
+	-- When the enemy lost its first and its last weapon.
+	local armed = weaponsLeft(two.mech)
+	local firstOff: number?, lastOff: number? = nil, nil
 	while not one.goneAt and not two.goneAt and os.clock() - start < CAP do
 		local a, b = one.mech.PrimaryPart, two.mech.PrimaryPart
 		for _, body in { a, b } do
@@ -131,6 +143,11 @@ local function duel(index: number, melee: string, other: string, round_: number)
 			cloaked += seconds
 		end
 		local dealt = number(one.mech, "Dealt")
+		if not two.goneAt then
+			local weapons = weaponsLeft(two.mech)
+			firstOff = firstOff or if weapons < armed then os.clock() - start else nil
+			lastOff = lastOff or if weapons == 0 then os.clock() - start else nil
+		end
 		emptiest = math.min(emptiest, energy(one.mech))
 		if dealt > before then
 			if not firstHit then
@@ -157,7 +174,7 @@ local function duel(index: number, melee: string, other: string, round_: number)
 		melee,
 		"against",
 		other,
-		`run {round_}:`,
+		`run {round_}, punch {Parts.list.JunkFist.gun.damage}:`,
 		if fell then "FELL" elseif two.goneAt then "WON" elseif one.goneAt then "lost" else "nobody",
 		`after {round(os.clock() - start)} s`,
 		`| first hit {if firstHit
@@ -167,6 +184,9 @@ local function duel(index: number, melee: string, other: string, round_: number)
 			one.mech,
 			"Punches"
 		)} punches, ended {if firstHit then round(os.clock() - start - firstHit) else "-"} s after its first hit`,
+		`| enemy's first weapon off after {if firstOff then round(firstOff) else "-"} s, its last after {if lastOff
+			then round(lastOff)
+			else "-"} s`,
 		`| longest {round(gap)} s without a hit, stood still {round(still)} s, over 250 studs away {round(away)} s`,
 		`| least energy {round(emptiest)}`,
 		`| cloaked {cloaks} times, {round(cloaked)} s, seen again {table.concat(saw, ", ")}`,
@@ -195,32 +215,37 @@ end
 
 local function runDuels()
 	watchFrom(Vector3.new(20900, FLOOR + 60, 0))
-	local jobs: { { any } } = {}
-	for run = 1, 3 do
-		for _, other in { "guns", "lopsided", "full", "starter" } do
-			for _, melee in { "buzzsaw", "buzzsawCloak", "gorilla", "gorillaCloak" } do
-				if run <= 2 or other == "guns" or other == "full" then
-					table.insert(jobs, { melee, other, run })
+	-- All of them with today's punch, then Gorilla once more with a stronger one.
+	for _, round_ in { { punch = 80, all = true }, { punch = 100, all = false } } do
+		Parts.list.JunkFist.gun.damage = round_.punch
+		local jobs: { { any } } = {}
+		for run = 1, 3 do
+			for _, other in { "guns", "lopsided", "full", "starter" } do
+				for _, melee in { "buzzsaw", "buzzsawCloak", "gorilla", "gorillaCloak" } do
+					local isIn = round_.all or string.find(melee, "gorilla") ~= nil
+					if isIn and (run <= 2 or other == "guns" or other == "full") then
+						table.insert(jobs, { melee, other, run })
+					end
 				end
 			end
 		end
-	end
-	say(`{#jobs} duels, {AT_ONCE} at a time, start {APART} studs apart`)
-	local nextJob, busy = 1, 0
-	for lane = 1, AT_ONCE do
-		busy += 1
-		task.spawn(function()
-			while jobs[nextJob] do
-				local job = jobs[nextJob]
-				nextJob += 1
-				duel(lane, job[1], job[2], job[3])
-				task.wait(2)
-			end
-			busy -= 1
-		end)
-	end
-	while busy > 0 do
-		task.wait(0.5)
+		say(`{#jobs} duels, {AT_ONCE} at a time, start {APART} studs apart, punch {round_.punch}`)
+		local nextJob, busy = 1, 0
+		for lane = 1, AT_ONCE do
+			busy += 1
+			task.spawn(function()
+				while jobs[nextJob] do
+					local job = jobs[nextJob]
+					nextJob += 1
+					duel(lane, job[1], job[2], job[3])
+					task.wait(2)
+				end
+				busy -= 1
+			end)
+		end
+		while busy > 0 do
+			task.wait(0.5)
+		end
 	end
 	say("RESULT done")
 end
