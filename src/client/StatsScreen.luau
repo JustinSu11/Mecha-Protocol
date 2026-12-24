@@ -751,6 +751,14 @@ function StatsScreen.start()
 	Pad.onBack(menu.close, function()
 		menu.hide()
 	end)
+	-- On a pilot's page a controller's B goes back to the list, like the button there.
+	Pad.steps(menu.window.frame, function()
+		local isDeeper = tab == HERE and seen ~= nil
+		if isDeeper then
+			open(HERE)
+		end
+		return isDeeper
+	end)
 	back.Activated:Connect(function()
 		open(HERE)
 	end)
