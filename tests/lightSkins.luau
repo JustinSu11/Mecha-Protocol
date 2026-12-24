@@ -30,7 +30,13 @@ root.Parent = mech
 mech.PrimaryPart = root
 mech.Parent = mechs
 
-local function addBlock(hasModel: boolean): any
+-- The copy of the player's own mech in a crate film. The camera cuts from far away to close up, and pieces that come back then show.
+local film = mech:Clone()
+film.Name = "FilmMech"
+film:SetAttribute("FilmCopy", true)
+film.Parent = mechs
+
+local function addBlock(hasModel: boolean, to: any?): any
 	local block = Instance.new("Part")
 	block.Name = "JunkSlope"
 	if hasModel then
@@ -45,7 +51,7 @@ local function addBlock(hasModel: boolean): any
 		skin.Parent = block
 	end
 	block.CFrame = CFrame.new()
-	block.Parent = mech
+	block.Parent = to or mech
 	return block
 end
 -- Every fourth has a model on it, and the mesh of the others is the block itself.
@@ -54,6 +60,7 @@ for at = 1, BLOCKS do
 	local block = addBlock(at % 4 == 0)
 	first = first or (if at % 4 == 0 then block else nil)
 end
+local filmed = addBlock(true, film)
 local function piecesOf(block: any): number
 	return #block.Skin:GetChildren()
 end
@@ -135,5 +142,6 @@ assert(string.find(tostring(problem), "enough", 1, true), tostring(problem))
 assert(waits[2] == 0, "It spreads the work over frames")
 assert(waits[ROUNDS] > 0, "It never finishes, so it takes time from every frame")
 assert(piecesOf(first) < PIECES, "A distant part kept all its pieces")
+assert(piecesOf(filmed) == PIECES, "The player's own mech lost pieces in a film")
 assert(piecesOf(late) == piecesOf(first), "A part that came later kept all its pieces")
 print("ok: simplifying distant mechs comes to an end, and then costs nothing")

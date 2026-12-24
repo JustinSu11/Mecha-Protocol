@@ -32,6 +32,7 @@ export type Held = {
 	-- part's middle. `CFrame.identity` is mounted.
 	slide: (away: CFrame) -> (),
 	-- Takes every other weapon and gadget out of the picture, or brings them back. The body and what the mech moves on always stay.
+	-- Call it in every frame of a shot, because the guns get new pieces and effects when the camera comes close.
 	alone: (isAlone: boolean) -> (),
 	destroy: () -> (),
 }
@@ -232,21 +233,19 @@ function FilmEquip.put(actor: FilmMechs.Actor, id: string, isLight: boolean): He
 		away = offset
 		hold()
 	end
-	-- What it hides, and whether each piece of it was switched on before.
-	local hidden: { [Instance]: boolean } = {}
+	-- What it hides, and how each piece of it was before.
+	local faded: { [BasePart]: number } = {}
+	local stopped: { [ParticleEmitter | Beam | Trail | Light]: boolean } = {}
 	local function alone(isAlone: boolean)
-		for item, wasOn in hidden do
-			if item:IsA("BasePart") then
-				item.LocalTransparencyModifier = 0
-			elseif item:IsA("ParticleEmitter") or item:IsA("Beam") or item:IsA("Trail") or item:IsA("Light") then
-				item.Enabled = wasOn
-			end
+		for item, was in faded do
+			item.LocalTransparencyModifier = was
 		end
-		table.clear(hidden)
-		if not isAlone then
-			return
+		for item, wasOn in stopped do
+			item.Enabled = wasOn
 		end
-		for _, other in blocks do
+		table.clear(faded)
+		table.clear(stopped)
+		for _, other in if isAlone then blocks else {} do
 			local kind = Parts.list[other.Name].kind
 			if other.Parent == nil or kind == "Structure" or kind == "Movement" then
 				continue
@@ -255,10 +254,10 @@ function FilmEquip.put(actor: FilmMechs.Actor, id: string, isLight: boolean): He
 			table.insert(pieces, other)
 			for _, item in pieces do
 				if item:IsA("BasePart") then
-					hidden[item] = true
+					faded[item] = item.LocalTransparencyModifier
 					item.LocalTransparencyModifier = 1
 				elseif item:IsA("ParticleEmitter") or item:IsA("Beam") or item:IsA("Trail") or item:IsA("Light") then
-					hidden[item] = item.Enabled
+					stopped[item] = item.Enabled
 					item.Enabled = false
 				end
 			end

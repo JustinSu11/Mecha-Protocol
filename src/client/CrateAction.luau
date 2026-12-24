@@ -889,8 +889,8 @@ local function build(
 			1 - shines
 		)
 		lamp(1, tip.Position + tip.LookVector * 14, color:Lerp(GOLD, grows), 3 + 6 * grows)
+		held.alone(true)
 		once("charge", true, function()
-			held.alone(true)
 			-- No stone rises between the camera and the barrel.
 			local toEye = (eye - seen).Unit
 			for _, stone in stones do
@@ -1146,8 +1146,8 @@ local function build(
 		lamp(5, at(40, 112 * tall, -40), FIRE, 6 * burns)
 		lamp(6, at(-46, 100 * tall, -40), FIRE, 3 * burns)
 		light = 0.62
+		held.alone(true)
 		once("poster", true, function()
-			held.alone(true)
 			sound("LevelUp", 2)
 			sound("AlertRare", 2)
 		end)
