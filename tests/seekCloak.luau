@@ -1,4 +1,5 @@
 --!strict
+-- A seeker or a missile turns onto a mech near its aim, also onto one with a gap in its middle.
 -- A cloaked mech isn't given away: a seeker or a missile doesn't turn onto it, and a missile doesn't lock on to it and
 -- follow it. A shot aimed straight at it still hits. The server's real firing code runs on mechs that are plain boxes.
 local fs = require("@lune/fs")
@@ -131,8 +132,8 @@ local loaded: { [string]: any } = {
 		enemiesOf = function()
 			return { enemy }
 		end,
-		hit = function()
-			hits += 1
+		hit = function(block: any)
+			hits += if block.Parent == enemy then 1 else 0
 			return 1, 0
 		end,
 	},
@@ -152,16 +153,20 @@ end
 local Weapons = luau.load(fs.readFile("src/server/Weapons.luau"), { environment = environment })()
 
 -- Fires one gun along -Z at an enemy `off` degrees beside the aim, 500 studs away. Returns whether the shot hit it, and
--- whether it chases it.
-local function fire(id: string, off: number, cloaked: boolean): (boolean, boolean)
+-- whether it chases it. The enemy is one block, or the listed ones. `cover` puts a wall in front of it.
+local function fire(id: string, off: number, cloaked: boolean, build: { { any } }?, cover: boolean?): (boolean, boolean)
 	solids = {}
 	local shooter = mech({ { id, Vector3.zero, Vector3.new(4, 4, 8) } }, Vector3.zero)
 	local angle = math.rad(off)
 	enemy = mech(
-		{ { "JunkFrame", Vector3.zero, Vector3.new(20, 20, 20) } },
+		build or { { "JunkFrame", Vector3.zero, Vector3.new(20, 20, 20) } },
 		Vector3.new(math.sin(angle), 0, -math.cos(angle)) * 500
 	)
 	enemy:SetAttribute("Cloaked", if cloaked then true else nil)
+	if cover then
+		local wall = mech({ { "Wall", Vector3.new(0, 0, -250), Vector3.new(200, 200, 10) } }, Vector3.zero)
+		wall.GetChildren()[1]:SetAttribute("Index", nil)
+	end
 	local target = Vector3.new(0, 0, -1000)
 	now += 10
 	hits = 0
@@ -194,4 +199,21 @@ assert(not chases, "A missile locked on to a cloaked mech, so it would follow it
 
 hit = fire("JunkSeeker", 0, true)
 assert(hit, "A shot aimed straight at a cloaked mech still hits it")
-print("ok: seekers and missiles don't give a cloaked mech away")
+
+-- A mech with a gap in the middle of its outline, such as between two legs, is a target like any other.
+local legs = {
+	{ "JunkFrame", Vector3.new(0, 30, 0), Vector3.new(40, 10, 10) },
+	{ "JunkLeg", Vector3.new(-15, -5, 0), Vector3.new(10, 60, 10) },
+	{ "JunkLeg", Vector3.new(15, -5, 0), Vector3.new(10, 60, 10) },
+}
+for _, id in { "JunkSeeker", "JunkMissile" } do
+	for _, off in { -5, 5 } do
+		hit, chases = fire(id, off, false, legs)
+		assert(hit or chases, `{id} doesn't turn onto a mech with a gap between its legs, {off} degrees off its aim`)
+	end
+end
+hit = fire("JunkSeeker", 12, false, legs)
+assert(not hit, "A seeker turned further than it can, because a mech has a gap")
+hit = fire("JunkSeeker", 5, false, legs, true)
+assert(not hit, "A seeker turned onto a mech behind cover")
+print("ok: seekers and missiles find mechs with a gap in the middle, and don't give a cloaked one away")
