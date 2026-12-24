@@ -162,19 +162,29 @@ local function send(ride: SquadRides.Ride<Player>)
 end
 
 local function check()
+	-- An error for one player is logged, or squad finding would stop for everybody.
+	local function guard(player: Player, run: () -> ())
+		xpcall(run, function(problem)
+			warn(`Squad finding for {player.UserId} failed: {debug.traceback(tostring(problem))}`)
+		end)
+	end
 	for player, start in looking do
-		local place = placeOf(player)
-		if not place or (place - start).Magnitude > MOVED or not (isSolo() or Squads.hasRoom(player)) then
-			SquadFinder.stop(player)
-		else
-			publish(player)
-		end
+		guard(player, function()
+			local place = placeOf(player)
+			if not place or (place - start).Magnitude > MOVED or not (isSolo() or Squads.hasRoom(player)) then
+				SquadFinder.stop(player)
+			else
+				publish(player)
+			end
+		end)
 	end
 	for _, ride in table.clone(rides) do
 		for _, player in { ride.host, ride.guest } do
-			if not placeOf(player) then
-				SquadFinder.stay(player)
-			end
+			guard(player, function()
+				if not placeOf(player) then
+					SquadFinder.stay(player)
+				end
+			end)
 		end
 	end
 	for _, ride in SquadRides.due(rides, workspace:GetServerTimeNow()) do

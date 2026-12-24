@@ -24,6 +24,9 @@ export type State = {
 	secondWind: boolean,
 }
 export type Result = { lost: { number }, exploded: boolean, dealt: number, soaked: number, shieldBroke: boolean }
+-- What one blast knows about a mech between the parts it hits. `whole` is that all parts still on are one piece, and
+-- `power` how much Power they have, so neither is worked out again for every part.
+export type Blast = { whole: boolean, power: number? }
 
 -- A mech explodes with this share of its Power left, or less.
 Damage.EXPLODES_AT = 0.25
@@ -66,6 +69,11 @@ function Damage.new(build: BuildRules.Build): State
 	}
 end
 
+-- What the mech's shield can take when it is full, with the shield parts that are still on.
+function Damage.fullShield(state: State): number
+	return strongestShield(state.build, state.attached)
+end
+
 -- How much health all its parts have together when none is hurt.
 function Damage.wholeHealth(state: State): number
 	local whole = 0
@@ -75,15 +83,19 @@ function Damage.wholeHealth(state: State): number
 	return whole
 end
 
--- How much of the mech's Power is still attached, from 0 to 1.
-function Damage.powerLeft(state: State): number
+local function powerOn(state: State): number
 	local left = 0
 	for index, placed in state.build do
 		if state.attached[index] then
 			left += Parts.list[placed.id].power
 		end
 	end
-	return left / state.power
+	return left
+end
+
+-- How much of the mech's Power is still attached, from 0 to 1.
+function Damage.powerLeft(state: State): number
+	return powerOn(state) / state.power
 end
 
 -- Brings a broken shield back, once. Returns false if it can't come back.
@@ -118,10 +130,51 @@ function Damage.renewShield(state: State)
 	state.secondWind = true
 end
 
--- Damages the shield first, and one part with what is left. If it breaks, the connected piece with the most Power stays and everything else falls off.
-function Damage.hit(state: State, index: number, amount: number): Result
+-- Whether the parts that held `index`, which just came off, still hold each other. If they did before, then nothing
+-- else falls off. In a body of cubes they do by a short way, so this looks at a few parts and not all of them.
+local function stillJoined(state: State, index: number): boolean
+	local wanted: { [number]: boolean } = {}
+	local missing = -1
+	local queue: { number } = {}
+	for _, other in state.links[index] do
+		if state.attached[other] then
+			wanted[other] = true
+			missing += 1
+			queue[1] = other
+		end
+	end
+	if missing <= 0 then
+		return true
+	end
+	local seen: { [number]: boolean } = { [queue[1]] = true }
+	local next = 1
+	while queue[next] do
+		for _, other in state.links[queue[next]] do
+			if state.attached[other] and not seen[other] then
+				seen[other] = true
+				table.insert(queue, other)
+				if wanted[other] then
+					missing -= 1
+					if missing == 0 then
+						return true
+					end
+				end
+			end
+		end
+		next += 1
+	end
+	return false
+end
+
+-- Damages the shield first, and one part with what is left. If it breaks, the connected piece with the most Power stays
+-- and everything else falls off. A blast that hits many parts passes the same `blast` each time, which is much faster.
+function Damage.hit(state: State, index: number, amount: number, blast: Blast?): Result
 	assert(amount >= 0, "Damage can't be negative")
-	if not state.attached[index] or Damage.powerLeft(state) <= Damage.EXPLODES_AT then
+	local power = blast and blast.power or powerOn(state)
+	if blast then
+		blast.power = power
+	end
+	if not state.attached[index] or power / state.power <= Damage.EXPLODES_AT then
 		return { lost = {}, exploded = false, dealt = 0, soaked = 0, shieldBroke = false }
 	end
 	local soaked = math.min(state.shield, amount)
@@ -135,10 +188,21 @@ function Damage.hit(state: State, index: number, amount: number): Result
 	end
 
 	state.attached[index] = false
+	if blast and blast.whole and stillJoined(state, index) then
+		power -= Parts.list[state.build[index].id].power
+		blast.power = power
+		return {
+			lost = { index },
+			exploded = power / state.power <= Damage.EXPLODES_AT,
+			dealt = dealt,
+			soaked = soaked,
+			shieldBroke = shieldBroke,
+		}
+	end
 	-- The pieces the mech is in now: parts still joined to each other through parts that are still on, the way
 	-- Robocraft's cubes held together. Each piece is named after its first part.
 	local top: { [number]: number } = {}
-	local power: { [number]: number } = {}
+	local pieces: { [number]: number } = {}
 	local best = 0
 	for at, placed in state.build do
 		if state.attached[at] and not top[at] then
@@ -157,11 +221,11 @@ function Damage.hit(state: State, index: number, amount: number): Result
 		end
 		if state.attached[at] then
 			local piece = top[at]
-			power[piece] = (power[piece] or 0) + Parts.list[placed.id].power
+			pieces[piece] = (pieces[piece] or 0) + Parts.list[placed.id].power
 		end
 	end
-	for piece, total in power do
-		if best == 0 or total > power[best] or (total == power[best] and piece < best) then
+	for piece, total in pieces do
+		if best == 0 or total > pieces[best] or (total == pieces[best] and piece < best) then
 			best = piece
 		end
 	end
@@ -174,9 +238,15 @@ function Damage.hit(state: State, index: number, amount: number): Result
 			table.insert(lost, at)
 		end
 	end
+	-- Only the best piece is left now.
+	power = powerOn(state)
+	if blast then
+		blast.whole = true
+		blast.power = power
+	end
 	return {
 		lost = lost,
-		exploded = Damage.powerLeft(state) <= Damage.EXPLODES_AT,
+		exploded = power / state.power <= Damage.EXPLODES_AT,
 		dealt = dealt,
 		soaked = soaked,
 		shieldBroke = shieldBroke,
