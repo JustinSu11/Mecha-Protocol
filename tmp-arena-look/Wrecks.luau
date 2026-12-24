@@ -20,7 +20,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local ROCK = Color3.fromRGB(118, 92, 70)
 -- Where a quarry cut into the rock, it's fresh and pale (STONE in draw.py). The ground doesn't use Limestone, so its colors stay
 -- off this one.
-local STONE = Color3.fromRGB(179, 164, 140)
+local STONE = Color3.fromRGB(150, 137, 116)
 -- The dust of the ground, for the footprints of mechs.
 local DUST = Color3.fromRGB(150, 100, 62)
 
