@@ -35,7 +35,7 @@ BIGGEST, SMALL = 66, 24
 # What hangs higher over the ground than this (350 studs in the game) blocks neither a view nor a mech.
 OVERHEAD = 140
 GIANT = Matrix.Translation((0, -40, 0))
-WALLS = (wrecks.plate_wall, wrecks.giant_pipe, wrecks.mine_wheels, wrecks.fallen_tower)
+WALLS = (wrecks.plate_wall, wrecks.torn_holder, wrecks.scrap_heap, wrecks.steel_hall)
 SITE_ORDER = (
     "cooling_tower",
     "container_yard",
