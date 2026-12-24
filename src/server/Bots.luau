@@ -57,9 +57,10 @@ type Bot = {
 	stays: boolean,
 	-- How high over the ground it flies, or nothing for one that never flies.
 	cruise: number?,
-	-- The keys it holds to fly, and whether its thrusters carry it now.
+	-- The keys it holds to fly, whether it rises on the spot first, and whether its thrusters carry it now.
 	jumping: boolean,
 	sinking: boolean,
+	rises: boolean,
 	lifting: boolean,
 }
 
@@ -233,7 +234,7 @@ end
 
 -- Picks the keys it flies with. Without thrusters that can still lift it, it holds none and stays on the ground.
 local function fly(mech: Model, bot: Bot, root: BasePart)
-	bot.jumping, bot.sinking = false, false
+	bot.jumping, bot.sinking, bot.rises = false, false, false
 	local lift = mech:GetAttribute("Fly")
 	if not bot.cruise or typeof(lift) ~= "number" or not Flight.canFly(lift) then
 		return
@@ -247,6 +248,10 @@ local function fly(mech: Model, bot: Bot, root: BasePart)
 	local feet = root.Position.Y - height
 	local room = if typeof(ceiling) == "number" then ceiling - feet else math.huge
 	bot.jumping, bot.sinking = BotBrain.fly(feet - ground, bot.cruise, room)
+	-- The other half of what it looks at is for slowing down.
+	local speed = mech:GetAttribute("Speed")
+	assert(typeof(speed) == "number", "Missing mech attribute Speed")
+	bot.rises = bot.jumping and BotBrain.risesFirst(feet - ground, lift, speed, FLY_LOOK / 2)
 end
 
 local function think(mech: Model, bot: Bot, now: number)
@@ -261,6 +266,10 @@ local function think(mech: Model, bot: Bot, now: number)
 		bot.movedFrom, bot.movedAt = position, now
 	end
 	fly(mech, bot, root)
+	if bot.rises then
+		-- It isn't stuck, only on its way up.
+		bot.movedFrom, bot.movedAt = position, now
+	end
 	local distances: { [Model]: number } = {}
 	for _, other in bot.targets() do
 		-- Players can't see a cloaked mech either.
@@ -381,6 +390,7 @@ function Bots.add(mech: Model, skill: BotBrain.Skill, targets: () -> { Model }, 
 		cruise = if stays or walks then nil else BotBrain.cruise(random:NextNumber()),
 		jumping = false,
 		sinking = false,
+		rises = false,
 		lifting = false,
 	}
 	mech.Destroying:Once(function()
@@ -403,7 +413,8 @@ RunService.PreSimulation:Connect(function(seconds)
 		end
 	end
 	for mech, bot in bots do
-		MechDrive.step(mech, bot.direction, seconds, false, bot.facing, false, bot.jumping, bot.sinking)
+		local direction = if bot.rises then Vector3.zero else bot.direction
+		MechDrive.step(mech, direction, seconds, false, bot.facing, false, bot.jumping, bot.sinking)
 		-- Players see the flames, as under a player's flyer.
 		local lifting = MechDrive.isFlying(mech)
 		if lifting ~= bot.lifting then

@@ -307,9 +307,15 @@ local function retire(mech)
 	mech.Parent, mech.PrimaryPart = nil, nil
 end
 
-for _, height in { 0, 0.5, 1 } do
+-- The last one flies fast and rises slowly, like a bot under a single rotor (88 and 29 studs a second). It has to rise on the
+-- spot before higher ground, or it flies into it.
+for index, height in { 0, 0.5, 1, 0 } do
 	-- It takes off, and then stays 90 to 150 studs over the ground, with its flames on.
 	local mech = fight(height)
+	if index == 4 then
+		mech:SetAttribute("Fly", 29)
+		mech:SetAttribute("Speed", 88)
+	end
 	run(mech, 6)
 	for _ = 1, 10 / FRAME do
 		frame(mech)
