@@ -36,9 +36,10 @@ def vein(q, pts, r=0.34):
     pipe(q, "Glow", pts, lambda w: r * (0.55 + 0.45 * math.sin(math.pi * (0.1 + 0.8 * w))), 4, 1)
 
 
-def boulder(q, t, at, sizes, t0, t1, thick, seed, plate=False, gap=21, low=132):
+def boulder(q, t, at, sizes, t0, t1, thick, seed, plate=False, fork=False, gap=21, low=132):
     """Half a split boulder on each flank: a thick ragged shell of rock that floats off the core, with a gap on the crest where
-    the fire shows and two thick burning veins along its edges. With `plate`, one slab of rusted iron crust lies on it."""
+    the fire shows and two thick burning veins along its edges. With `plate`, one slab of rusted iron crust lies on it. Without,
+    a third vein splits its face from the lower one up to the top edge, with a `fork` on a wide one."""
     dice = random.Random(seed)
     humps = (0.3, 0.9, 1.25, 0.95, 0.35)
     for s in (1, -1):
@@ -77,13 +78,18 @@ def boulder(q, t, at, sizes, t0, t1, thick, seed, plate=False, gap=21, low=132):
             for j in (1, 3):
                 p = mid.lerp(out_(1, j, 0.45), 0.62)
                 bolt(q, p, p - grid[1][1][j], 0.45, "Gold")
+        else:
+            vein(q, [out_(i, j, 0.05) for i, j in ((3, 2), (2, 2), (1, 1), (0, 1))], 0.38)
+            if fork:
+                vein(q, [out_(i, j, 0.05) for i, j in ((2, 2), (1, 3), (0, 3))], 0.36)
         p = at(t0 + (t1 - t0) * 0.5)[0]
         rod(q, "Detail", p, out_(2, 2, -thick * 0.7), 0.4, 5)
 
 
-def rock(q, centre, way, long, high, wide, seed, veins=True, plate=False):
+def rock(q, centre, way, long, high, wide, seed, veins=True, plate=False, slab=False, crest=False, belt=False):
     """One whole boulder: an uneven lump of charred rock, `long` to each side along `way`, with three burning veins along its
-    edges."""
+    edges. `crest` runs a fourth one along its top, and `belt` one around its near end. `slab` lays a second piece of rock over its near end, and the veins of both
+    flanks run up around it to the crown."""
     centre, way = Vector(centre), Vector(way).normalized()
     up = way.cross(SIDE).normalized()
     if up.z < 0:
@@ -102,6 +108,18 @@ def rock(q, centre, way, long, high, wide, seed, veins=True, plate=False):
         for k in (7, 4):
             vein(q, [grid[i][k] for i in (0, 1, 2, 3, 4)], 0.3)
         vein(q, [grid[3][i] for i in (7, 0, 1, 2, 3, 4)], 0.3)
+    if crest:
+        vein(q, [grid[i][k] for i, k in ((3, 2), (2, 1), (1, 2), (0, 1))], 0.3)
+    if belt:
+        vein(q, [grid[i][k] for i, k in ((2, 4), (1, 4), (0, 5), (0, 6), (1, 7), (2, 7))], 0.3)
+    if slab:
+        for k in ((4, 3, 2), (7, 0, 1)):
+            vein(q, [grid[0][k[0]], grid[0][k[1]], grid[0][k[2]], grid[1][k[2]]], 0.36)
+        mid, u = sum(grid[0], Vector()) / 8, SIDE
+        w = way.cross(u).normalized()
+        for ch, size, z0, z1 in (("Glow", 1.12, -0.6, 0.3), ("Primary", 1.0, 0.2, 1.05)):
+            five = [mid + u * x * size + w * y * size for x, y in ((-1.7, -0.9), (0.2, -1.5), (1.5, -0.6), (1.2, 1.1), (-0.9, 1.4))]
+            q.loft(ch, FLAT, [[tuple(mid.lerp(p, k) - way * z) for p in five[::-1]] for z, k in ((z0, 1.0), (z1, 0.8))])
     if plate:  # a slab of rusted iron crust on each upper flank
         for k in (0, 2):
             face_ = [grid[1][k], grid[2][k], grid[2][k + 1], grid[1][k + 1]]
@@ -173,7 +191,7 @@ def thigh(q, t):
     glow_core(q, at, [(0.9, 0.9), (1.1, 1.1), (0.9, 0.9)], 0.02, 0.98, (), ())
     for i, (u, long, high, wide) in enumerate(((0.16, 1.75, 2.0, 2.7), (0.5, 1.9, 2.45, 3.3), (0.84, 1.7, 2.1, 2.8))):
         c, d, nn = ways(at, u)
-        rock(q, c + RISE * 0.5, d, long, high, wide, 40 + i)
+        rock(q, c + RISE * 0.5, d, long, high, wide, 40 + i, plate=i == 1, crest=i != 1)
     for u in (0.25, 0.75):
         saddle(q, t, HIP + WAY * (13.6 * u), at(u)[0], 0.7)
 
@@ -194,13 +212,13 @@ def shin(q, t):
     blade(q)
     # Four split boulders that get smaller toward the point.
     for i, (t0, t1, thick) in enumerate(((0.22, 0.44, 2.5), (0.43, 0.63, 2.2), (0.62, 0.82, 1.9), (0.81, 1.0, 1.45))):
-        boulder(q, t, BLADE, SIZES, t0, t1, thick, 7 + i * 3, plate=i % 2 == 0)
+        boulder(q, t, BLADE, SIZES, t0, t1, thick, 7 + i * 3, plate=i % 2 == 0, fork=i == 1)
     for tt in (0.435, 0.625, 0.815):
         strap(q, t, BLADE, SIZES, tt)
     # The head is the biggest stone: it hangs over the knee.
     head = V(0.3, 0, 14.6)
-    rock(q, head, V(1, 0, -0.42), 4.2, 4.3, 3.9, 5, plate=True)
-    rock(q, V(-1.7, 0, 11.6), V(1, 0, 0.25), 2.1, 2.1, 2.7, 9, veins=False)
+    rock(q, head, V(1, 0, -0.42), 4.2, 4.3, 3.9, 5, plate=True, slab=True, crest=True)
+    rock(q, V(-1.7, 0, 11.6), V(1, 0, 0.25), 2.1, 2.1, 2.7, 9, veins=False, belt=True)
     for side in (1, -1):
         crater(q, t, head + SIDE * side * 4.05 + V(0.2, 0, 0.2), SIDE * side, 1.7)
     cuff(q, t, "Secondary")

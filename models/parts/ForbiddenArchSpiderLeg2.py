@@ -18,28 +18,30 @@ PAINTS = dict(
     Copper="#94723e",
     Hardware="#100f12",
     Detail="#86807e",
-    Glow="#ffeadc",
+    Glow="#ff9060",
 )
-GLOW = "#ffeadc"
+GLOW = "#ff9060"
 MESHES = meshes_()
 SHADES = {"Glow": tinted(GLOW)}
-EMBER, BLOOD, RED, ROSE, WHITE = (hex_(c) for c in ("#3c040e", "#8c061a", "#e80f2c", "#ff4c40", "#ffeadc"))
+# Blood red, from almost out to the hottest point. No pink and no white.
+EMBER, BLOOD, RED, FLAME, HEAT = (hex_(c) for c in ("#2c030a", "#7c0414", "#d40a20", "#ff2c1e", "#ff9060"))
 
 
 def embers(at, size=0.6):
     """A window full of red smoke."""
     n = 0.5 + 0.9 * noise.noise(V(at) * size) + 0.4 * noise.noise(V(at) * size * 2.6)
-    return blend([BLOOD, RED, RED, RED, ROSE], n * 0.8)
+    return blend([BLOOD, RED, RED, RED, FLAME], n * 0.8)
 
 
 # ---------------------------------------------------------------- the hourglass
 
 NECK, AXIS = 12.0, 1.25  # where its neck is on the thigh, and how far its middle is over the bone
+OPEN = 1.8  # how far the glass shows on both sides of the neck
 
 
 def radius(t):
     """How wide the glass is, t studs from the hip."""
-    far = abs(t - NECK) / (7.6 if t < NECK else 8.6)
+    far = abs(t - NECK) / (7.6 if t < NECK else 7.2)
     return 1.05 + (1.95 if t < NECK else 2.3) * (min(1.0, far) ** 0.85 - 0.22 * max(0.0, far - 1.0))
 
 
@@ -74,9 +76,15 @@ class Stave:
 
 
 def sand(at):
-    """White hot in the neck, blood red in the bulbs."""
+    """The light of the sand under the plates."""
     d = (V((at.x, 0, at.z)) - th(NECK, AXIS)).length
-    return blend([WHITE, ROSE, RED, RED, BLOOD], d / 9.0 + 0.2 * noise.noise(V(at) * 0.8))
+    return blend([FLAME, RED, BLOOD, EMBER], d / 9.5 + 0.2 * noise.noise(V(at) * 0.8))
+
+
+def glass(at):
+    """The thread of sand burns in the waist, deep red sand glows in both cones, and the glass goes dark toward its edge."""
+    t = abs((V(at) - th(NECK, AXIS)).dot(CLIMB))
+    return blend([HEAT, HEAT, FLAME, RED, RED, BLOOD, EMBER, EMBER], t / OPEN)
 
 
 def lozenge(k, m, w, t):
@@ -91,45 +99,53 @@ def lozenge(k, m, w, t):
 
 
 def hourglass_(k, m):
-    # the light: two bulbs and the thread that runs between them
+    across = [CROWN * math.cos(TAU * i / 14) + SIDE * math.sin(TAU * i / 14) for i in range(14)]
+    turned = lambda q, ch, prof, n=14: solid(q, ch, [[th(t, AXIS) + across[i * 14 // n] * r for i in range(n)] for t, r in prof])
+    # the light under the plates of both cones
     with tint(sand):
-        rows = []
-        for t in (4.6, 6.4, 9.0, 10.7, 11.5, NECK, 12.5, 13.3, 15.0, 17.0, 18.2):
-            r = radius(t) * 0.74 if abs(t - NECK) > 1.0 else 0.42 + 0.62 * abs(t - NECK)
-            rows.append([th(t, AXIS) + (CROWN * math.cos(TAU * i / 8) + SIDE * math.sin(TAU * i / 8)) * r for i in range(8)])
-        skin(k, "Glow", rows, True, True)
+        for ts in ((4.6, 6.4, 9.0, NECK - OPEN), (NECK + OPEN, 15.0, 16.6, 17.4)):
+            turned(k, "Glow", [(t, radius(t) * 0.74) for t in ts], 7)
+    # the wide mouth at the knee is closed by a black lid with a gold ring, and light only looks out around it
+    r = radius(17.4)
+    turned(k, "Hardware", [(17.2, r * 0.6), (17.75, r * 0.56)], 7)
+    turned(k, "Accent", [(17.6, r * 0.4), (17.95, r * 0.34)], 7)
+    # two smooth cones of glass that meet in a narrow waist, with the thread of sand between them
+    with tint(glass):
+        turned(k, "Glow", [(NECK + d * OPEN, r) for d, r in ((-1, 1.3), (-0.8, 1.24), (-0.56, 0.88), (-0.34, 0.46), (-0.2, 0.2), (0.2, 0.2), (0.34, 0.46), (0.56, 0.88), (0.8, 1.24), (1, 1.3))])
     for i, phi in enumerate((0.0, 1.13, -1.13, 2.2, -2.2)):  # the lower cone, wide at the hip
-        w = Stave(phi, NECK - 1.35, 4.0 if i == 0 else 3.2 if i < 3 else 3.8)
+        w = Stave(phi, NECK - OPEN + 0.05, 4.0 if i == 0 else 3.2 if i < 3 else 3.8)
         crest_plate(k, m, w, 0.03, 0.97, 10 + 3 * i, i < 3, 0.5 if i == 0 else 0.0, 0.3 if i else 0.15, sand, rows=arrow(0.03, 0.97, 0.94, 0.22, 0.9))
         lozenge(k, m, w, 0.78 if i else 0.0)
     for i, phi in enumerate((0.0, 1.13, -1.13, 2.2, -2.2)):  # the upper cone, open toward the knee
-        w = Stave(phi, NECK + 1.35, 24.6 if i == 0 else 22.0 if i < 3 else 17.6)
+        w = Stave(phi, NECK + OPEN - 0.05, 24.6 if i == 0 else 19.3 if i < 3 else 17.8)
         crest_plate(k, m, w, 0.03, 0.97, 30 + 3 * i, i < 3, 0.6 if i == 0 else 0.0, 0.35, sand if i else False, rows=arrow(0.03, 0.97, 0.94, 0.16, 0.9))
         lozenge(k, m, w, 0.76 if i else 0.0)
         if i == 0:  # the belly of the long plate, which hangs over the clock: a burning window between gold ribs
             for q, half, near, far in ((0.58, 1.25, 0.5, 0.46), (0.79, 0.62, 0.42, 0.22)):
                 belly(k, m, w, q, half, near, far, 0.35 * q, 200 + int(q * 10))
-    # the gold rings that hold the neck, and the pillars of its frame
-    for t in (NECK - 1.45, NECK + 1.45):
-        clamp_(k, "Accent", th(t, AXIS), CLIMB, 0.32, 1.8, 10, True)
-        clamp_(m, "Hardware", th(t, AXIS), CLIMB, 0.5, 1.66, 20)
-    for i in range(5):
-        phi = TAU * i / 5 + TAU / 10
-        if abs(phi - math.pi) < 0.3:
-            continue
-        o = (CROWN * math.cos(phi) + SIDE * math.sin(phi)) * 1.5
-        husk(k, "Accent", th(NECK - 1.5, AXIS) + o, th(NECK + 1.5, AXIS) + o, [(0, 0.22), (0.5, 0.3), (1, 0.22)], 5)
-    for i in range(26):  # grains that fall, close up
-        dice = random.Random(i)
-        t, phi = NECK + dice.uniform(-1.0, 1.0), dice.uniform(0, TAU)
-        p = th(t, AXIS) + (CROWN * math.cos(phi) + SIDE * math.sin(phi)) * dice.uniform(0.6, 1.2)
-        with tint(WHITE):
-            husk(m, "Glow", p, p + CLIMB * 0.14, [(0, 0.05), (0.5, 0.08), (1, 0.03)], 4, True, True)
+    # the gold rings that hold the glass, the black discs behind them, and the four pillars of the frame
+    for d in (-1, 1):
+        t = NECK + d * (OPEN + 0.12)
+        turned(k, "Accent", [(t - 0.24, 1.62), (t - 0.12, 1.86), (t + 0.12, 1.86), (t + 0.24, 1.62)])
+        clamp_(m, "Hardware", th(t + d * 0.1, AXIS), CLIMB, 0.42, 1.74, 28)
+        for i in range(14):
+            o = across[i]
+            nut(m, face(th(t, AXIS) + o * 1.83, CLIMB, CLIMB.cross(o), o), 0, 0, 0, 0.11, "Detail")
+    for i in range(4):
+        o = (CROWN * math.cos(TAU * (i + 0.5) / 4) + SIDE * math.sin(TAU * (i + 0.5) / 4)) * 1.62
+        a, b = (th(NECK + d * OPEN, AXIS) + o for d in (-1, 1))
+        husk(k, "Accent", a, b, [(0, 0.26), (0.14, 0.15), (0.5, 0.21), (0.86, 0.15), (1, 0.26)], 6)
+        for x in (0.14, 0.5, 0.86):
+            clamp_(m, "Copper", a.lerp(b, x), CLIMB, 0.09, 0.28, 10, True)
 
 
 def thigh(k, m):
     bearing(k, m)
-    bone(k, m, th(2.6), th(18.8), 0.95, 1.0, 4)
+    # The bone ends on both sides of the neck, so that nothing stands behind the glass. Two struts under it join the halves.
+    bone(k, m, th(2.6), th(NECK - OPEN - 0.05), 0.95, 1.0, 2)
+    bone(k, m, th(NECK + OPEN + 0.05), th(18.8), 0.95, 1.0, 2)
+    for s in (-1, 1):
+        stay_(k, m, th(NECK - OPEN - 0.3, -0.72, s * 0.62), th(NECK + OPEN + 0.3, -0.72, s * 0.62), 0.27)
     for s in (-1, 1):  # the fork that holds the knee
         f = flank(th(18.4, 0, s * 1.45), s, CROWN)
         lean = 1 if f.to_3x3().col[0].dot(CLIMB) > 0 else -1
@@ -140,14 +156,14 @@ def thigh(k, m):
     a, b = th(4.2, -2.5), th(16.4, -3.0)
     for s in (-1, 1):
         ram_(k, m, a + SIDE * s * 1.25, b + SIDE * s * 1.25, 0.55)
-        cable(k, m, [th(8.0, -0.2, s * 1.3), th(10.4, -0.5, s * 1.55), th(13.6, -0.5, s * 1.55), th(16.0, -0.2, s * 1.3)], 0.24)
+        cable(k, m, [th(7.6, -0.3, s * 1.2), th(9.8, -0.85, s * 1.5), th(14.2, -0.85, s * 1.5), th(16.4, -0.3, s * 1.2)], 0.24)
     for p, q in ((th(4.4, -0.6), a), (th(16.2, -0.6), b)):
         stay_(k, m, p, q, 0.5)
         husk(k, "Detail", q - SIDE * 2.1, q + SIDE * 2.1, [(0, 0.3), (1, 0.3)], 6, True, True)
-    for t in (7.2, 10.4, 13.6):  # a keel plate on the floor of the bone, between the rams
+    for t in (6.3, 8.7, 14.95):  # a keel plate on the floor of the bone, between the rams
         f = face(th(t, -0.98), CLIMB, SIDE, -CROWN)
-        trimmed(k, f, box(-1.2, -0.62, 1.2, 0.62, 0.3), 0.36, 0.1, back=False)
-        for x in (-0.8, 0.8):
+        trimmed(k, f, box(-0.95, -0.62, 0.95, 0.62, 0.3), 0.36, 0.1, back=False)
+        for x in (-0.6, 0.6):
             nut(m, f, x, 0, 0.36, 0.14)
 
 
@@ -160,22 +176,22 @@ def hand(q, ch, f, long, wide, z):
 
 
 def clock(k, m, s):
-    """The dial on one flank of the knee: black, with a burning ring, and the last hour lit."""
-    c, r = KNEE, 3.05
-    husk(k, "Hardware", c + SIDE * s * 1.85, c + SIDE * s * 2.7, [(0, 2.1), (0.4, r * 0.95), (1, r * 0.95)], 16, True)
+    """The dial on one flank of the knee: black, with a burning ring, and the last hour lit. It stands clear of the hood."""
+    c, r, away = KNEE, 3.05, 0.65
+    husk(k, "Hardware", c + SIDE * s * 1.85, c + SIDE * s * (2.7 + away), [(0, 2.1), (0.4, r * 0.95), (1, r * 0.95)], 16, True)
     belt_(k, "Accent", c, s * 1.78, s * 2.2, r * 0.86, 0.86, 12)
     for i in range(16):  # ribs on the back of the dial
         a = TAU * i / 16
-        pipe(m, "Detail", [pol(c, 2.1, a, s * 1.86), pol(c, r * 0.9, a, s * 2.2)], 0.09, 6, 1)
-    husk(k, "Primary", c + SIDE * s * 2.5, c + SIDE * s * 3.2, [(0, r * 0.98), (0.2, r * 1.07), (1, r * 1.07)], 16)
-    husk(k, "Accent", c + SIDE * s * 3.1, c + SIDE * s * 3.6, [(0, r * 1.12), (0.7, r * 1.12), (1, r * 1.0), (0.9, r * 0.88), (0.2, r * 0.86)], 16)
-    f = flank(c + SIDE * s * 3.2, s)
-    with tint(lambda at: blend([ROSE, RED, BLOOD], 0.35 + noise.noise(at * 0.8))):
-        husk(k, "Glow", c + SIDE * s * 3.0, c + SIDE * s * 3.26, [(0, r * 0.9), (1, r * 0.88)], 16, False, True)
+        pipe(m, "Detail", [pol(c, 2.1, a, s * 1.86), pol(c, r * 0.9, a, s * 2.35)], 0.09, 6, 1)
+    husk(k, "Primary", c + SIDE * s * (2.2 + away), c + SIDE * s * (3.2 + away), [(0, r * 0.98), (0.2, r * 1.05), (1, r * 1.05)], 16)
+    husk(k, "Accent", c + SIDE * s * (3.1 + away), c + SIDE * s * (3.55 + away), [(0, r * 1.1), (0.7, r * 1.1), (1, r * 1.0), (0.9, r * 0.92), (0.2, r * 0.9)], 16)
+    f = flank(c + SIDE * s * (3.2 + away), s)
+    with tint(lambda at: blend([HEAT, FLAME, RED, BLOOD, BLOOD], ((at - f.translation).length / r - 0.56) / 0.34 + 0.12 * noise.noise(at * 0.8))):
+        solid(k, "Glow", [[f @ V((math.cos(TAU * i / 16) * r * g, math.sin(TAU * i / 16) * r * g, h)) for i in range(16)] for g, h in ((0.5, -0.1), (0.6, 0.06), (0.75, 0.06), (0.92, 0.04), (0.92, -0.1))])
     slab_(k, "Hardware", f, poly(12, r * 0.62, TAU / 24), -0.1, 0.2)
     # the last hour: a wedge of light between eleven and twelve
     a0, a1 = math.pi / 2, math.pi / 2 + TAU / 12
-    with tint(lambda at: blend([WHITE, ROSE, RED], (at - f.translation).length / (r * 0.8))):
+    with tint(lambda at: blend([HEAT, HEAT, FLAME], (at - f.translation).length / (r * 0.7))):
         slab_(k, "Glow", f, [(0, 0), (math.cos(a0) * r * 0.62, math.sin(a0) * r * 0.62), (math.cos((a0 + a1) / 2) * r * 0.64, math.sin((a0 + a1) / 2) * r * 0.64), (math.cos(a1) * r * 0.62, math.sin(a1) * r * 0.62)], 0.1, 0.34)
     for i in range(12):
         g = f @ Matrix.Rotation(-TAU * i / 12, 4, "Z") @ Matrix.Translation((0, r * 0.75, 0))
@@ -199,8 +215,8 @@ def clock(k, m, s):
         skin(m, "Copper", rows)
     for i in range(16):
         a = TAU * (i + 0.5) / 16
-        nut(m, flank(pol(c, r * 1.02, a, s * 3.56), s), 0, 0, 0, 0.12, "Detail")
-        nut(m, face(pol(c, r * 1.06, a, s * 2.9), SIDE, V((-math.sin(a), 0, math.cos(a))), V((math.cos(a), 0, math.sin(a)))), 0, 0, 0, 0.16)
+        nut(m, flank(pol(c, r * 1.01, a, s * (3.5 + away)), s), 0, 0, 0, 0.11, "Detail")
+        nut(m, face(pol(c, r * 1.04, a, s * (2.8 + away)), SIDE, V((-math.sin(a), 0, math.cos(a))), V((math.cos(a), 0, math.sin(a)))), 0, 0, 0, 0.16)
 
 
 # ---------------------------------------------------------------- the bells of the shin
@@ -210,7 +226,7 @@ HOURS = ("VI", "VII", "VIII", "IX", "X", "XI")
 
 
 def low_fire(at):
-    return blend([ROSE, RED, RED, BLOOD, EMBER], (V((at.x, 0, at.z)) - KNEE).length / 26 + 0.25 * noise.noise(V(at) * 0.8))
+    return blend([FLAME, RED, RED, BLOOD, EMBER], (V((at.x, 0, at.z)) - KNEE).length / 26 + 0.25 * noise.noise(V(at) * 0.8))
 
 
 def numeral(q, f, text, h=0.86, w=0.16, ch="Accent"):
@@ -287,7 +303,7 @@ def bell(k, m, w, t0, t1, hour, i):
         if i < 4:
             pane(k, m, g, box(-0.55, -0.34, 0.55, 0.34), 0, stars=3, seed=70 + i * 2 + (s > 0), frame_=False)
             rimmed(k, g, box(-0.62, -0.41, 0.62, 0.41), 0)
-        for q in (-0.85, 0.85):
+        for q in (-0.85, 0.85) if i < 4 else ():
             nut(m, g, q, 0, 0, 0.13)
     for j in (3, 4):  # ribs on its back
         rib = [ring0[j].lerp(ring1[j], q) for q in (0.12, 0.9)]
@@ -311,7 +327,7 @@ def bell(k, m, w, t0, t1, hour, i):
 
 def shin(k, m):
     husk(k, "Hardware", KNEE - SIDE * 1.95, KNEE + SIDE * 1.95, [(0, 1.75), (1, 1.75)], 12)
-    with tint(ROSE):
+    with tint(RED):
         for s in (-1, 1):
             belt_(k, "Glow", KNEE, s * 0.8, s * 1.15, 2.0)
     belt_(k, "Primary", KNEE, -0.68, 0.68, 2.3, 0.7)
@@ -329,7 +345,7 @@ def shin(k, m):
         stay_(k, m, sh(t, 0.7), BELLS.at(q) - BELLS.up(q) * 0.6, 0.4)
     # the scythe in the bend
     blade(k, m, [P(7.6, 1.0), P(4.6, 1.7), P(1.8, 3.4), P(-0.7, 6.1)], lambda t: 0.06 + 1.0 * (1 - t) ** 0.6 * min(1, t * 6 + 0.5), CLIMB,
-          lambda at: blend([RED, ROSE, WHITE], (5.0 - at.x) / 6), "Secondary", 0.42)
+          lambda at: blend([BLOOD, RED, FLAME], (5.0 - at.x) / 6), "Secondary", 0.42)
     c = sh(13.4, -1.0)
     lathe(k, "Accent", c - SIDE * 0.8, c + SIDE * 0.8, [(0, 0.8), (1, 0.8)], 8)
     lathe(k, "Hardware", c - SIDE * 1.0, c + SIDE * 1.0, [(0, 0.42), (1, 0.42)], 8)
@@ -363,7 +379,7 @@ def foot(k, m):
         half = [(x, -y) for x, y in spade]
         trimmed(k, f, half if sum(half[i][0] * half[(i + 1) % len(half)][1] - half[(i + 1) % len(half)][0] * half[i][1] for i in range(len(half))) > 0 else half[::-1], 0.5, 0.15)
         heart = [(0.0, -2.6), (-0.85, -4.0), (-0.6, -5.6), (0.0, -7.6), (0.6, -5.6), (0.85, -4.0)]
-        pane(k, m, f, heart, 0.48, lambda q: blend([ROSE, RED, RED, BLOOD], (-q.z - 9.5) / 8), 5, 95 + s)
+        pane(k, m, f, heart, 0.48, lambda q: blend([FLAME, RED, RED, BLOOD], (-q.z - 9.5) / 8), 5, 95 + s)
         for x, y in ((0.0, -1.0), (0.0, -1.7), (1.35, -4.3), (-1.35, -4.3)):
             nut(m, f, x, y, 0.5, 0.15)
         inlay(m, f, [(1.1, -5.0), (0.95, -6.4), (0.35, -8.6)], 0.5)
@@ -377,4 +393,4 @@ def foot(k, m):
 
 
 def build():
-    return make("ForbiddenArchSpiderLeg2", PAINTS, thigh, shin, foot, embers, WHITE, BLOOD)
+    return make("ForbiddenArchSpiderLeg2", PAINTS, thigh, shin, foot, embers, HEAT, BLOOD)

@@ -61,7 +61,7 @@ def pupil(g, f, r, z, slit=0.3, sides=10, tone=None):
     """A gold iris ring around dark light, with a black slit across it that holds one bright line."""
     k = g.k
     spin = lambda q, h: [f @ V((math.cos(TAU * i / sides) * q, math.sin(TAU * i / sides) * q, z + h)) for i in range(sides)]
-    g.skin(k, "Accent", [spin(r, -0.2), spin(r, 0.3), spin(r * 0.8, 0.38), spin(r * 0.78, 0.1)])
+    g.skin(k, "Accent", [spin(r, -0.2), spin(r * 0.93, 0.36), spin(r * 0.78, 0.1)])
     with g.tint(tone or (lambda at: blend([ABYSS, INDIGO, PERI], 0.45 + noise.noise(at * 1.4)))):
         g.skin(k, "Glow", [spin(r * 0.8, 0.12), spin(r * 0.3, 0.26)], end=True)
     lens = [(0, -r * 0.92), (r * slit, -r * 0.35), (r * slit, r * 0.35), (0, r * 0.92), (-r * slit, r * 0.35), (-r * slit, -r * 0.35)]
@@ -70,9 +70,21 @@ def pupil(g, f, r, z, slit=0.3, sides=10, tone=None):
         g.prism(k, "Glow", f, [(0, -r * 0.6), (r * 0.07, 0), (0, r * 0.6), (-r * 0.07, 0)], 0.12, z + 0.4)
 
 
-def thorn(g, f, long, base, lean, z=0.0, h=0.34, ch="Accent", q=None):
-    """A lash: a flat thorn that leans."""
-    g.prism(q or g.k, ch, f, ccw([(-base / 2, -0.3), (base / 2, -0.3), (base * 0.2 + lean * 0.45, long * 0.5), (lean, long)]), h, z - h / 2)
+def thorn(g, f, long, base, lean, z=0.0, deep=0.85, sides=5):
+    """A lash: a round thorn with a thick root that tapers, bends over and ends in a sharp tip. `deep` is its depth, as a share of its
+    base. A small one has four sides and no bend."""
+    r = base / 2
+    bm = g.k.mesh["Accent"]
+    rows = []
+    for u, q in ((-0.25, 1.3), (0.2, 0.95), (0.6, 0.48)) if sides > 4 else ((-0.3, 1.35), (0.35, 0.75)):
+        x = lean * max(0, u) ** 1.8
+        rows.append([bm.verts.new(f @ V((x + math.cos(TAU * i / sides) * r * q, u * long, z + math.sin(TAU * i / sides) * r * q * deep))) for i in range(sides)])
+    tip = bm.verts.new(f @ V((lean, long, z)))
+    for i in range(sides):
+        j = (i + 1) % sides
+        for low, top in zip(rows, rows[1:]):
+            bm.faces.new((low[i], low[j], top[j], top[i]))
+        bm.faces.new((rows[-1][i], rows[-1][j], tip))
 
 
 def stitch(g, f, w, z=0.0, slant=0.35, q=None):
@@ -101,7 +113,7 @@ def upper(g):
     k = g.k
     place = g.hull(LID, SIDES, CUT, thick=0.7, lip=0.18, tip=True)
     mid = 0.45 * LONG_LID
-    almond(g, place(mid, 2), 20.0, 0.98, n=10)
+    almond(g, place(mid, 2), 20.0, 0.98, n=9)
     for i in range(6):
         stitch(g, place(mid - 7.0 + 2.8 * i, 2), 1.45, 0.05, 0.45 if i % 2 else -0.45)
     for x in (-11.6, 11.4):
@@ -122,7 +134,7 @@ def upper(g):
         w, h, _ = number(SIDES, s)
         c, d, out, _ = LID.axes(s)
         for y in (-1, 1):
-            thorn(g, face(LID(s, h * 0.3, y * (w + 0.02)), d, out, d.cross(out)), long, 1.3, 1.5)
+            thorn(g, face(LID(s, h * 0.3, y * (w + 0.02)), d, out, d.cross(out)), long * 1.15, 1.0, 1.4)
     # The enamel inside of the lid, with a seam of light.
     rows = [(u * LONG_LID, q * number(SIDES, u * LONG_LID)[0]) for u, q in ((0.07, 0.6), (0.25, 0.72), (0.45, 0.74), (0.63, 0.72), (0.8, 0.6), (0.9, 0.1))]
     k.loft("Secondary", FLAT, [[tuple(LID(s, n, y * w)) for y, n in ((1, -0.6), (0.6, -1.15), (-0.6, -1.15), (-1, -0.6))] for s, w in rows])
@@ -157,7 +169,7 @@ def lower(g, s):
         c, d, n, side = line.axes(u * L)
         # They stand on the rear edge.
         e = -1 if side.dot(FRONT) > 0 else 1
-        thorn(g, face(line(u * L, 0.25, e * (w - 0.05)), d, side * e, d.cross(side * e)), long, 1.1, 1.0)
+        thorn(g, face(line(u * L, 0.25, e * (w - 0.05)), d, side * e, d.cross(side * e)), long * 1.15, 0.85, 0.9)
     return line
 
 
@@ -173,7 +185,7 @@ def eyeball(g):
         return blend([ABYSS, INDIGO, PERI, FROST, ICE], 0.62 + 0.55 * noise.noise(V((math.cos(a) * 2.6, math.sin(a) * 2.6, v.y * 0.35))) + 0.25 * noise.noise(v * 1.8))
 
     with g.tint(veins):
-        g.skin(k, "Glow", [ring(y * R, r * R) for y, r in ((-0.93, 0.36), (-0.72, 0.69), (-0.4, 0.92), (0.4, 0.92), (0.72, 0.69), (0.93, 0.36))], True, True)
+        g.skin(k, "Glow", [ring(y * R, r * R) for y, r in ((-0.93, 0.36), (-0.72, 0.69), (-0.42, 0.92), (0.42, 0.92), (0.72, 0.69), (0.93, 0.36))], True, True)
     for s in (-1, 1):
         f = face(EYE + Yv * s * R * 0.76, SHIN, FRONT * -s, Yv * s)
         pupil(g, f, 1.62, 0.12, 0.27, 10)
@@ -181,19 +193,25 @@ def eyeball(g):
             a = TAU * (i + 0.5) / 10
             u = FRONT * math.cos(a) + SHIN * math.sin(a)
             g.bolt(EYE + Yv * s * (R * 0.76 + 0.45) + u * 1.45, Yv * s, 0.1, "Hardware")
-    # The ring that carries it.
-    g.skin(k, "Hardware", [ring(y, r) for y, r in ((-0.62, R - 0.35), (-0.62, R + 0.32), (0.62, R + 0.32), (0.62, R - 0.35))])
-    g.skin(k, "Accent", [ring(y, r) for y, r in ((-0.24, R), (-0.24, R + 0.52), (0.24, R + 0.52), (0.24, R))])
+    # The housing: one whole black ring with a gold band and a gold lip on both faces. The light ends outside of it, in two sockets.
+    g.skin(k, "Hardware", [ring(y, r) for y, r in ((-1.3, R - 0.25), (-1.3, R + 0.3), (-0.95, R + 0.5), (0.95, R + 0.5), (1.3, R + 0.3), (1.3, R - 0.25))])
+    g.skin(k, "Accent", [ring(y, r) for y, r in ((-0.45, R + 0.42), (-0.25, R + 0.74), (0.25, R + 0.74), (0.45, R + 0.42))])
+    for s in (-1, 1):
+        g.skin(k, "Accent", [ring(s * y, r) for y, r in ((1.05, R - 0.42), (1.52, R - 0.32), (1.25, R - 0.02))])
     for i in range(n):
-        u = FRONT * math.cos(TAU * i / n) + SHIN * math.sin(TAU * i / n)
+        u = FRONT * math.cos(TAU * (i + 0.5) / n) + SHIN * math.sin(TAU * (i + 0.5) / n)
         for s in (-1, 1):
-            g.bolt(EYE + u * (R + 0.02) + Yv * s * 0.62, Yv * s, 0.13, "Accent")
+            g.bolt(EYE + u * (R + 0.06) + Yv * s * 1.28, Yv * s, 0.13, "Accent")
+    for way, r in ((-SHIN, 1.02), (SHIN, 1.15)):
+        a = EYE + way * (R + 0.2)
+        g.husk(k, "Hardware", a, a + way * 1.0, [(0, r + 0.42), (1, r + 0.16)], 8)
+        g.husk(k, "Accent", a + way * 0.6, a + way * 1.02, [(0, r + 0.2), (0.25, r + 0.5), (1, r + 0.4), (1, r - 0.1)], 8)
 
 
 def tears(g):
-    """The light that runs from the eye to both corners like clouded water, with bright veins around it and the gold rings that keep it."""
+    """The light that runs from the sockets of the eye to both corners like clouded water, with bright veins around it and the gold rings that keep it."""
     k = g.k
-    for a, b, long, size in ((on(2.2, 4.68), on(-6.8, 3.2), 5, 1.15), (on(7.0, 4.62), on(20.8, 1.7), 7, 1.3)):
+    for a, b, long, size in ((EYE - SHIN * (R + 0.9), on(-6.8, 3.2), 5, 0.98), (EYE + SHIN * (R + 0.9), on(20.8, 1.7), 7, 1.12)):
         d = b - a
         f = along(a, b, (0, 1, 0))
         girth = lambda t, size=size: size * (1 - t) ** 0.7 * (1 + 0.14 * math.sin(9 * t)) + 0.05
@@ -204,7 +222,7 @@ def tears(g):
             for q in (0, math.pi):
                 pts = [f @ V((math.cos(0.95 * i + q) * (girth(i / long) + 0.05), math.sin(0.95 * i + q) * (girth(i / long) + 0.05), i / long * d.length)) for i in range(long)]
                 pipe(k, "Glow", pts, lambda t: 0.17 - 0.1 * t, 3, 1)
-        for t in ((0.34,) if long == 5 else (0.25, 0.52)):
+        for t in ((0.52,) if long == 5 else (0.43, 0.65)):
             c, q, w = a.lerp(b, t), girth(t) + 0.3, d.normalized()
             g.husk(k, "Accent", c - w * 0.2, c + w * 0.2, [(0, q - 0.25), (0, q + 0.12), (1, q + 0.12), (1, q - 0.25)], 8)
 
@@ -215,8 +233,8 @@ def struts(g):
     ends = lambda t: min(range(200), key=lambda i: abs((LID(LONG_LID * i / 200) - KNEE).dot(SHIN) - t)) * LONG_LID / 200
     for s in (-1, 1):
         for (t, h), to in (((0.4, 1.9), -2.6), ((11.4, 0.8), 11.6)):
-            e = LID(ends(to), -0.8, s * 1.35)
-            g.bar(on(t, h, s * 0.85), e, 0.44)
+            e = LID(ends(to), -0.8, s * 1.75)
+            g.bar(on(t, h, s * 1.25), e, 0.44)
         for t, to in ((4.6, 4.6), (13.4, 13.0)):
             g.bar(on(t, -0.2, s * 0.9), on(to, -2.0 if to < 9 else -1.5, s * 3.1), 0.55)
     a, b = on(4.6, 1.0), EYE - FRONT * (R + 0.1)
@@ -258,7 +276,7 @@ def nerve(g):
     # Two cords that wind around each other.
     for q in (0, math.pi):
         pts = [on(4.2 + 2.5 * i, (-2.0, -1.55, -0.9)[max(0, i - 5)] - 0.42 * math.cos(1.15 * i + q), 0.95 * math.sin(1.15 * i + q)) for i in range(8)]
-        g.hose(pts, 0.5, 99)
+        g.hose(pts, 0.5, 99, smooth=1)
     for t in (6.2, 10.8, 15.4):
         a, b = on(t - 0.35, -1.85), on(t + 0.35, -1.85)
         g.husk(k, "Accent", a, b, [(0, 1.2), (0, 1.66), (1, 1.66), (1, 1.2)], 8, turn=TAU / 16)
@@ -292,7 +310,7 @@ def collar(g):
         up = (-SHIN - out * -SHIN.dot(out)).normalized()
         f = face(c, up.cross(out), up, out)
         if i % 2 == 0:
-            almond(g, moved(f, 0, 0, -0.03), 1.9, 0.46, n=4, rim=0.16)
+            almond(g, moved(f, 0, 0, -0.03), 1.9, 0.46, n=3, rim=0.16)
             g.prism(k, "Hardware", f, [(0.13, -0.42), (0.13, 0.42), (-0.13, 0.42), (-0.13, -0.42)], 0.32)
         else:
             g.bolt(c, out, 0.45, "Accent", k)
@@ -329,8 +347,8 @@ def flank(g, s):
         stitch(g, moved(c, x, 0, 0.12), 1.3 if abs(x) < 2 else 1.0, 0.0, 0.3 if x > 0 else -0.3)
     for x, long in ((-2.4, 0.7), (-0.8, 0.9), (0.8, 0.9), (2.4, 0.7)):
         w = 1.35 * (1 - (2 * x / 7.6) ** 2) ** 0.85 + 0.3
-        thorn(g, moved(up, 10.9 * m + x * m, 0.4 + w, 0.0), long * 0.8, 0.8, -0.6 * m, 0.1, 0.4)
-        thorn(g, moved(up, 10.9 * m + x * m, 0.4 - w, 0.0) @ Matrix.Rotation(math.pi, 4, "X"), long * 0.7, 0.8, -0.5 * m, -0.1, 0.4)
+        thorn(g, moved(up, 10.9 * m + x * m, 0.4 + w, 0.0), long * 0.9, 0.62, -0.6 * m, 0.12, 0.8, 4)
+        thorn(g, moved(up, 10.9 * m + x * m, 0.4 - w, 0.0) @ Matrix.Rotation(math.pi, 4, "X"), long * 0.8, 0.62, -0.5 * m, -0.12, 0.8, 4)
     g.window(up, turn([(5.0, -1.4), (6.3, -1.2), (6.9, -0.2), (6.3, 1.2), (5.0, 0.7), (4.8, -0.4)]), 0.0, seed=130 + s, sparks=3)
     g.window(up, turn([(15.7, -1.0), (16.9, -1.3), (17.6, 0.2), (16.9, 1.6), (15.7, 1.6), (15.3, 0.4)]), 0.0, seed=140 + s, sparks=3)
     g.trace(up, [(7.4 * m, -1.7), (9.0 * m, -1.45), (14.4 * m, -1.1)], 0.0)
@@ -354,17 +372,17 @@ def thigh(g):
         k.loft("Glow", FLAT, [[tuple(line(t, n * q, y)) for y, n in ((0, 3.0), (1.9, 1.6), (1.9, 0.2), (-1.9, 0.2), (-1.9, 1.6))] for t, q in ((3.8, 0.8), (10.0, 1.12), (16.6, 0.9))])
     ridge = [(-1.0, -0.35), (-0.9, 0.2), (0.0, 1.0), (0.9, 0.2), (1.0, -0.35)]
     for i, (t0, t1, h0, h1) in enumerate(((3.6, 8.0, 1.3, 2.3), (8.4, 12.6, 2.1, 2.5), (13.0, 17.0, 2.0, 1.5))):
-        place = g.hull(line, [(t0, 2.75, 1.9, h0), ((t0 + t1) / 2, 2.85, 2.1, (h0 + h1) / 2 + 0.2), (t1, 2.75, 1.9, h1)], ridge, point=-0.9, back=1.2, thick=0.5)
+        place = g.hull(line, [(t0, 2.46, 1.9, h0), ((t0 + t1) / 2, 2.52, 2.1, (h0 + h1) / 2 + 0.2), (t1, 2.46, 1.9, h1)], ridge, point=-0.9, back=1.2, thick=0.5)
         mid = (t0 + t1) / 2
         for j in (1, 2):
             f = place(mid, j)
-            almond(g, moved(f, 0.1, 0, 0.0), 3.0, 0.55, n=4, rim=0.17)
+            almond(g, moved(f, 0.1, 0, 0.0), 3.0, 0.55, n=3, rim=0.17)
             g.prism(k, "Hardware", f, [(0.28, -0.5), (0.28, 0.5), (-0.08, 0.5), (-0.08, -0.5)], 0.38)
             g.trace(f, [(-1.5, -0.95), (0, -1.05), (1.5, -0.95)], 0.0)
             for x in (-1.6, 1.7):
                 g.nut(f, x, 0.75, 0, 0.16)
         # A thorn on the ridge.
-        thorn(g, face(line(mid + 0.4, (h0 + h1) / 2 + 2.1), -WAY, RISE, Yv), (1.2, 1.5, 1.2)[i], 1.9, 1.7, 0.0, 0.5)
+        thorn(g, face(line(mid + 0.4, (h0 + h1) / 2 + 2.1), -WAY, RISE, Yv), (1.6, 1.9, 1.6)[i], 1.25, 1.6, 0.0, 0.8)
     # One ram and two cords below.
     a, b = by(4.4, -4.0), by(LONG - 2.6, -3.7)
     for e in (a, b):
@@ -384,8 +402,8 @@ def bearing(g):
     g.skin(k, "Hardware", [ring(x, r, 13) for x, r in prof])
     g.husk(k, "Accent", HIP + Xv * 0.62, HIP + Xv * 1.22, [(0, 4.4), (0, 4.8), (1, 4.8), (1, 4.4)], 13)
     # Lashes on the back of the bearing.
-    for i in range(12):
-        u = V((0, math.cos(TAU * i / 12), math.sin(TAU * i / 12)))
+    for i in range(9):
+        u = V((0, math.cos(TAU * i / 9), math.sin(TAU * i / 9)))
         way, up = (Xv * 1.5 - u * 1.3).normalized(), (Xv * 1.3 + u * 1.5).normalized()
         g.prism(k, "Accent", face(HIP + Xv * 1.75 + u * 4.28, way, up.cross(way), up), ccw([(-0.2, -0.32), (0.6, -0.26), (1.5, 0), (0.6, 0.26), (-0.2, 0.32)]), 0.22, -0.05)
 

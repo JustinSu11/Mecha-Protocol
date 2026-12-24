@@ -1,5 +1,5 @@
 """Broken Crown: a four-legged mech's leg shaped like a dead king's crown, seven tall black iron points in a jeweled ring around a splintered
-ruby. One point is snapped, and its shards hang in the red light.
+ruby with a white-hot heart. One point is snapped off, and through the gap the stone burns.
 
 The shape follows the crowns with tall points of the Metropolitan Museum's medieval hall (https://www.metmuseum.org/art/collection). The leg
 follows the scorpion of the reference sheet (photo by Paisley Scotland, CC BY) and the walkers of Generation Zero
@@ -19,12 +19,12 @@ PAINTS = dict(
     Accent="#d2a251",  # old gold
     Hardware="#0f0e12",
     Detail="#74707a",
-    Glow="#ff9a8c",
+    Glow="#ffe2d8",
 )
-GLOW = "#ff9a8c"
+GLOW = "#ffe2d8"
 PLAIN = 10450
 SHADES = shades(GLOW)
-NIGHT, BLOOD, RUBY, FIRE, HOT = (hex_(c) for c in ("#2c0309", "#5e0610", "#9c0c1a", "#d8242c", "#ff9a8c"))
+NIGHT, BLOOD, RUBY, FIRE, HOT, WHITE = (hex_(c) for c in ("#2c0309", "#5e0610", "#9c0c1a", "#d8242c", "#ff9a8c", "#ffe2d8"))
 ROSE = clouds([BLOOD, RUBY, FIRE, FIRE, HOT], 0.6)
 
 # A blade: two slanted faces, a flat middle for the light, and sharp edges.
@@ -114,7 +114,7 @@ def point(g, i):
         rows = [[tuple(line(s + x, n * hh * 1.0 + 0.16, y * hw * 1.1)) for y, n in cut] + [tuple(line(s + x, -0.75, y * hw * 0.9)) for y in (0.9, -0.9)] for x in (-0.28, 0.28)]
         g.k.loft("Accent", FLAT, rows)
     # The velvet lining on its inside, with a spine.
-    rows = [[tuple(line(u * L, -0.5 + n * q, y * q * number(st, u * L)[0])) for y, n in ((0.7, 0), (0, -0.5), (-0.7, 0))] for u, q in ((0.06, 1), (0.6, 1), (0.93, 0.1))]
+    rows = [[tuple(line(u * L, low + n * q, y * q * number(st, u * L)[0])) for y, n in ((0.7, 0), (0, -0.5), (-0.7, 0))] for u, q, low in ((0.06, 1, -0.5), (0.62, 1, -0.5), (0.9, 0.15, -0.05))]
     g.k.loft("Secondary", FLAT, rows)
     for u in (0.12, 0.28, 0.47, 0.58, 0.79):
         for y in (0, 4):
@@ -127,7 +127,7 @@ def point(g, i):
 
 
 def snapped(g, i):
-    """The broken point: a stump with a molten edge, three thick shards and the tip, strung on the light that held it together."""
+    """The broken point: a stump whose torn edge still glows. The gap above it is the window on the stone."""
     k, line = g.k, track(i)
     L = line.long
     st = shape(i, L)
@@ -136,104 +136,101 @@ def snapped(g, i):
     place = g.hull(line, cut, BLADE, "Primary", thick=0.55, lip=0.15)
     w = cut[-1][1]
     g.window(place(0.24 * L, 2), [(-2.9, 0), (-2.2, -0.32), (2.2, -0.32), (2.9, 0), (2.2, 0.32), (-2.2, 0.32)], 0.0, seed=70)
-    # Teeth of the break, and the iron that still glows in it.
-    for y0, y1, up in ((-1.0, -0.3, 1.5), (0.2, 1.0, 2.2)):
-        a, b = y0 * w, y1 * w
-        k.loft("Primary", FLAT, [[tuple(line(end - 0.3, n, y)) for y, n in ((a, -0.4), (b, -0.4), (b, 0.8), (a, 0.8))], [tuple(line(end + up, n, y)) for y, n in ((a * 0.6 + b * 0.4, -0.1), (a * 0.4 + b * 0.6, -0.1), (a * 0.4 + b * 0.6, 0.3), (a * 0.6 + b * 0.4, 0.3))]])
-    with g.tint(lambda at: blend([RUBY, FIRE, HOT], 0.6 + noise.noise(at * 2))):
-        k.loft("Glow", FLAT, [[tuple(line(end - 0.2, n, y * w)) for y, n in ((-0.8, -0.25), (0.8, -0.25), (0.8, 0.62), (-0.8, 0.62))], [tuple(line(end + 0.55, n, y * w)) for y, n in ((-0.55, 0), (0.55, 0), (0.55, 0.4), (-0.55, 0.4))]])
-        pipe(k, "Glow", [line(s, 0.15, 0) for s in (end, 0.62 * L, 0.84 * L)], 0.3, 5, 1)
-    for u, long, tilt in ((0.5, 2.3, 0.28), (0.625, 2.6, -0.3), (0.755, 1.9, 0.34)):
-        c, d, out, side = line.axes(u * L)
-        turn = Matrix.Rotation(tilt, 3, side) @ Matrix.Rotation(tilt * 1.2, 3, out)
-        c = c + out * (0.15 + 0.5 * tilt)
-        a, b, up = c - turn @ d * long / 2, c + turn @ d * long / 2, turn @ out
-        wide, high = [q * 1.08 for q in number(st, u * L)[:2]]
-        shard = Line([a, b], out=up, steps=1)
-        at = g.hull(shard, [(0, wide, high, 0), (long, wide * 0.92, high, 0)], BLADE, "Primary", thick=0.7, lip=0.14, point=-0.55 if tilt > 0 else 0.6, back=0.6)
-        g.window(at(long * 0.5, 2), rect(long * 0.62, wide * 0.42, 0.12), 0.0, seed=round(70 + u * 100), sparks=2)
-        for j in (0, 4):
-            g.trace(at(long * 0.5, j), [(-long * 0.3, -0.3), (0, 0.25), (long * 0.3, -0.3)], 0.0)
-            g.nut(at(long * 0.5, j), 0, -0.35, 0, 0.15)
-        with g.tint(lambda at: blend([RUBY, FIRE, HOT], 0.5 + noise.noise(at * 2))):
-            k.loft("Glow", FLAT, [[tuple(shard(s, n, y * wide)) for y, n in ((-0.6, -0.42), (0.6, -0.42), (0.45, 0.5 * high), (-0.45, 0.5 * high))] for s in (-0.42, long + 0.42)])
-    tip = [(0.84 * L, *number(st, 0.84 * L)), (0.92 * L, *number(st, 0.92 * L)), st[-1]]
-    g.hull(line, tip, BLADE, "Primary", thick=0.5, lip=0.15, point=-0.7, tip=True)
+    # The break: three teeth that go on from the faces of the blade, and behind them the iron that still glows.
+    top = lambda y: number([(q, n) for q, n in BLADE], y)[0] * cut[-1][2]
+    for y0, y1, up, lean in ((-1.0, -0.38, 2.3, -0.75), (-0.38, 0.3, 1.1, -0.1), (0.3, 1.0, 3.0, 0.62)):
+        base = [tuple(line(end - 0.05, n, y * w)) for y, n in ((y0, -0.42), (y1, -0.42), (y1, top(y1)), (y0, top(y0)))]
+        tip = [tuple(line(end + up, n, y * w)) for y, n in ((lean - 0.06, -0.2), (lean + 0.06, -0.2), (lean + 0.06, 0.08), (lean - 0.06, 0.08))]
+        k.loft("Primary", FLAT, [base, tip])
+    with g.tint(lambda at: blend([WHITE, HOT, FIRE], (at - line(end, 0, 0)).length / 2.2)):
+        k.loft("Glow", FLAT, [[tuple(line(end + s, n * q, y * w * q)) for y, n in ((-0.6, -0.55), (0.6, -0.55), (0.6, 0.25), (-0.6, 0.25))] for s, q in ((-0.3, 1.0), (1.5, 0.5))])
+    s, (hw, hh, _) = end - 0.75, number(cut, end - 0.75)
+    k.loft("Accent", FLAT, [[tuple(line(s + x, n * hh + 0.16, y * hw * 1.1)) for y, n in BLADE] + [tuple(line(s + x, -0.75, y * hw * 0.9)) for y in (0.9, -0.9)] for x in (-0.28, 0.28)])
+
+
+# The ruby: how far below the knee, how thick. Its long edges lie at these angles from the front, so that one broad face looks forward and
+# one to each side.
+STONE = [(21.6, 1.0), (14.6, 1.95), (7.4, 2.1), (3.2, 2.4), (-0.6, 2.05), (-5.0, 1.75), (-8.6, 0.12)]
+EDGES = [math.radians(q) for q in (-36, 36, 106, 150, 210, 254)]
+
+
+def facet(g, q, heart, shut):
+    """One face of the stone: dark red glass that brightens to a white heart in its depth. Its border stays free, so that the lit edge of
+    the stone shows there. One that is `shut` has a back, because Blender turned it inside out."""
+    bm = g.k.mesh["Glow"]
+    out = (q[1] - q[0]).cross(q[3] - q[0]).normalized()
+    out = out if out.dot(q[0] - on((q[0] - KNEE).dot(SHIN), MID + 0.3)) > 0 else -out
+    wide, long = ((q[1] - q[0]).length + (q[2] - q[3]).length) / 2, ((q[3] - q[0]).length + (q[2] - q[1]).length) / 2
+    spot = lambda u, v, h: q[0].lerp(q[1], u).lerp(q[3].lerp(q[2], u), v) + out * h
+    du, dv = min(0.3, 0.13 / wide), min(0.2, 0.13 / long)
+    rings = [([(du, dv), (0.5, dv), (1 - du, dv), (1 - du, 1 - dv), (0.5, 1 - dv), (du, 1 - dv)], 0.04, (NIGHT, BLOOD))]
+    rings.append(([(0.34, 0.26), (0.5, 0.11), (0.66, 0.26), (0.66, 0.74), (0.5, 0.89), (0.34, 0.74)], 0.3, (FIRE, FIRE) if heart else (BLOOD, RUBY)))
+    if heart:
+        rings.append(([(0.435, 0.38), (0.5, 0.18), (0.565, 0.38), (0.565, 0.62), (0.5, 0.82), (0.435, 0.62)], 0.38, (WHITE, WHITE)))
+    made = []
+    for pts, h, (a, b) in rings:
+        with g.tint(lambda at, a=a, b=b: blend([a, b], 0.5 + noise.noise(at * 0.9))):
+            made.append([bm.verts.new(spot(u, v, h)) for u, v in pts])
+    for low, top in zip(made, made[1:]):
+        for i in range(6):
+            bm.faces.new((low[i], low[(i + 1) % 6], top[(i + 1) % 6], top[i]))
+    bm.faces.new(made[-1])
+    if shut:
+        with g.tint(NIGHT):
+            low = bm.verts.new(spot(0.5, 0.5, -0.3))
+        for i in range(6):
+            bm.faces.new((made[0][(i + 1) % 6], made[0][i], low))
 
 
 def jewel(g):
-    """The heart of the crown: a long ruby, splintered, dark in its depth and white-hot along its cracks, with smaller crystals on its flanks."""
+    """The heart of the crown: a long ruby, dark red outside with thin lit edges, and white-hot in its middle, with smaller crystals on its
+    flanks."""
     k = g.k
     dice = random.Random(4)
-    n = 6
-    levels = [(21.6, 1.0), (16.0, 1.75), (10.0, 2.1), (4.0, 2.2), (-2.0, 2.05), (-6.0, 1.45), (-8.6, 0.1)]
+    n = len(EDGES)
     rows = []
-    for j, (t, r) in enumerate(levels):
-        rows.append([on(t + dice.uniform(-0.9, 0.9) * (0 < j < 6), MID + 0.3) + ray(TAU * i / n + 0.2 * j) * r * dice.uniform(0.9, 1.08) for i in range(n)])
-    # White-hot cracks all through it, and between them dark facets that each hold their own depth.
-    with g.tint(lambda at: blend([RUBY, FIRE, FIRE, HOT], 0.45 + 0.7 * noise.noise(at))):
-        g.skin(k, "Glow", [[p.lerp(sum(row, V((0, 0, 0))) / n, 0.14) for p in row] for row in rows], True)
-    bm = k.mesh["Glow"]
-    for low, top in zip(rows, rows[1:]):
+    for j, (t, r) in enumerate(STONE):
+        rows.append([on(t + dice.uniform(-0.7, 0.7) * (0 < j < 6), MID + 0.3) + ray(a) * r * dice.uniform(0.96, 1.03) for a in EDGES])
+    with g.tint(lambda at: blend([BLOOD, FIRE, HOT], 0.75 + 0.6 * noise.noise(at) - max(0, (at - on(14, MID)).dot(SHIN)) / 9)):
+        g.skin(k, "Glow", rows, True)
+    # The lowest row stands inside the ring of the crown, and the face at the back lies on the bone, up to the knee.
+    for j, (low, top) in enumerate(zip(rows[1:], rows[2:])):
         for i in range(n):
-            q = [low[i], low[(i + 1) % n], top[(i + 1) % n], top[i]]
-            c = sum(q, V((0, 0, 0))) / 4
-            out = (q[1] - q[0]).cross(q[3] - q[0]).normalized()
-            tone = blend([NIGHT, BLOOD, RUBY], dice.random())
-            with g.tint(lambda at, tone=tone: blend([tone, RUBY], max(0, noise.noise(at * 0.9)))):
-                # Folded a little, so that it counts as a shape with an outside.
-                v = [bm.verts.new(p.lerp(c, 0.12) + out * (0.02 if j % 2 else 0.09 * (q[1] - q[0]).length)) for j, p in enumerate(q)]
-                bm.faces.new((v[0], v[1], v[2]))
-                bm.faces.new((v[0], v[2], v[3]))
+            if i != 3 or j > 1:
+                facet(g, [low[i], low[(i + 1) % n], top[(i + 1) % n], top[i]], i in (0, 1, 5), i == 3)
     # Crystals that grow out of it, up and outward.
-    for t, a, long, r in ((9.0, 1.15, 4.2, 0.85), (3.4, -1.2, 4.6, 0.9), (-1.0, 0.95, 4.0, 0.85), (13.6, -1.0, 3.6, 0.75), (-2.6, -0.5, 4.2, 0.8), (5.4, 0.35, 3.8, 0.8)):
+    for t, a, long, r in ((6.2, 0.6, 4.4, 0.85), (5.9, -1.85, 4.2, 0.8), (-1.7, 0.66, 4.4, 0.85), (-1.9, -0.7, 4.0, 0.8)):
         base, way = on(t, MID + 0.3) + ray(a) * 1.2, (ray(a) * 0.62 - SHIN).normalized()
-        with g.tint(lambda at, base=base, long=long: blend([NIGHT, BLOOD, RUBY, FIRE], (at - base).length / long)):
+        with g.tint(lambda at, base=base, long=long: blend([BLOOD, NIGHT, RUBY, FIRE, FIRE, HOT], (at - base).length / long * 0.95 + 0.6 * noise.noise(at * 2.3))):
             spun(k, "Glow", base, base + way * long, [(0, r * 0.8), (0.65, r), (1, 0.04)], 5)
 
 
 def circlet(g):
-    """The upper ring of the crown between the points. It is torn on the side where the point broke off."""
+    """The upper ring of the crown between the points, up to the one that broke off."""
     k = g.k
     t = 5.2
-    for i in range(6):
+    for i in range(SNAPPED - 1):
         a0, a1 = POINTS[i][0], POINTS[i + 1][0]
-        if i >= SNAPPED - 1:
-            # Two torn ends.
-            a0, a1 = (a0, a0 + 0.36) if i == SNAPPED - 1 else (a1 - 0.36, a1)
         mid = (a0 + a1) / 2
-        torn = i >= SNAPPED - 1
-        rows = []
-        for u in (0.0, 0.5, 1.0):
-            a = a0 + (a1 - a0) * u
-            r = 5.25
-            thin = 1.0 if not torn else (1 - 0.75 * u if i == SNAPPED - 1 else 0.25 + 0.75 * u)
-            rows.append([tuple(around(t + x * thin, r + n, a)) for x, n in ((-0.95, -0.35), (0.95, -0.35), (0.95, 0.2), (0.6, 0.45), (-0.6, 0.45), (-0.95, 0.2))])
-        k.loft("Hardware", FLAT, rows)
-        edge = [[tuple(around(t + e * (1.0 if not torn else 0.6), 5.25 + n, a0 + (a1 - a0) * u)) for e, n in ((-1.15, -0.1), (1.15, -0.1), (1.15, 0.25), (-1.15, 0.25))] for u in ((0, 0.5, 1) if not torn else (0, 1))]
-        k.loft("Accent", FLAT, edge)
-        if not torn:
-            u = ray(mid)
-            f = face(around(t, 5.25 * math.cos(STEP / 4) + 0.62, mid), Yv * math.cos(mid) - FRONT * math.sin(mid), -SHIN, u)
-            ruby(g, f, 0.6, h=0.42)
+        for ch, cut in (("Hardware", ((-0.95, -0.35), (0.95, -0.35), (0.95, 0.2), (0.6, 0.45), (-0.6, 0.45), (-0.95, 0.2))), ("Accent", ((-1.15, -0.1), (1.15, -0.1), (1.15, 0.25), (-1.15, 0.25)))):
+            k.loft(ch, FLAT, [[tuple(around(t + x, 5.25 + n, a0 + (a1 - a0) * u)) for x, n in cut] for u in (0.0, 0.5, 1.0)])
+        f = face(around(t, 5.25 * math.cos(STEP / 4) + 0.62, mid), Yv * math.cos(mid) - FRONT * math.sin(mid), -SHIN, ray(mid))
+        ruby(g, f, 0.6, h=0.42)
 
 
 def cage(g):
     """Black rings that hold the ruby on the bone, and the spokes to the seven points."""
     k = g.k
-    for t, grow in ((15.4, 0.9), (7.4, 1.0), (-0.6, 1.0)):
-        for ch, half, r in (("Hardware", 0.55, 2.72), ("Accent", 0.2, 2.9))[: 1 if t > 15 else 2]:
-            n = 8
-            c = on(t, MID + 0.1)
-            outer = [[c + SHIN * x + ray(TAU * (i + 0.5) / n) * q * grow for i in range(n)][::-1] for x, q in ((-half, r - 0.5), (-half, r), (half, r), (half, r - 0.5))]
-            g.skin(k, ch, outer)
+    n = 7
+    for t in (7.4, -0.6):
+        c = on(t, MID + 0.3)
+        for ch, half, r in (("Hardware", 0.55, 2.92), ("Accent", 0.2, 3.1)):
+            g.skin(k, ch, [[c + SHIN * x + ray(TAU * (i + 0.5) / n) * q for i in range(n)][::-1] for x, q in ((-half, r - 0.5), (-half, r), (half, r), (half, r - 0.5))])
         for i, (a, pts, _) in enumerate(POINTS):
-            line = [(p, r) for p, r in pts][::-1]
-            r = number(line, t)[0]
-            if t > 15 or i == SNAPPED:
-                continue
-            u, v = on(t, MID + 0.1) + ray(a) * 2.6 * grow, around(t, r - 0.4, a)
-            k.loft("Hardware", along(u, v, SHIN), [[(x * q, y * q, z) for x, y in rect(1.1, 0.62)] for z, q in ((0, 1.15), ((v - u).length, 0.85))])
+            if i != SNAPPED:
+                r = number([(p, q) for p, q in pts][::-1], t)[0]
+                u, v = c + ray(a) * 2.75, around(t, r - 0.4, a)
+                k.loft("Hardware", along(u, v, SHIN), [[(x * q, y * q, z) for x, y in rect(1.1, 0.62)] for z, q in ((0, 1.15), ((v - u).length, 0.85))])
 
 
 def band(g):
@@ -305,7 +302,7 @@ def throne(g):
 
 
 def shin(g):
-    g.barrel(KNEE, 2.7, 3.2, 8)
+    g.barrel(KNEE, 2.7, 3.2, 8, hidden=FRONT)
     throne(g)
     jewel(g)
     cage(g)

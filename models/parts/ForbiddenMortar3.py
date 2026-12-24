@@ -17,9 +17,9 @@ PAINTS = {
     "Accent": "#c2914a",  # old brass
     "Hardware": "#110d12",
     "Detail": "#8a8089",
-    "Ivory": "#a08357",  # parchment
-    "Foam": "#7d6340",  # the edges of old pages
-    "Rock": "#4b3423",  # burnt paper
+    "Ivory": "#38182f",  # a page: a thin plate, dark as plum
+    "Foam": "#2a1522",  # the edges of the pages in the block
+    "Rock": "#20101b",  # burnt ends
     "Copper": "#8a6432",
     "Void": "#050305",
     "Glow": "#ffd6f8",
@@ -99,15 +99,40 @@ class Leaf:
         return face(p + n * lift, t.cross(n), t, n)
 
 
+def mark(g, f, points, z0, z1, ch="Glow"):
+    """A flat stroke with four corners, two of them a little higher. That makes it the cheapest closed shape, so the kit always knows
+    which side is out, and the far model can keep all of them."""
+    a, b, c, d = (g.k.mesh[ch].verts.new(f @ V((p.x, p.y, z))) for p, z in zip(ccw(points), (z1, z0, z1, z0)))
+    for face_ in ((a, b, c), (a, c, d), (b, a, d), (c, b, d)):
+        g.k.mesh[ch].faces.new(face_)
+
+
 def write(g, f, number, size, w=0.16, z=0.0, tone=BRIGHT, q=None, ch="Glow", tall=1.25):
     """One rune in the middle of a frame, as thick strokes."""
     q = q or g.k
     with g.tint(lambda _: tone):
-        for a, b in rune(number)[: 3 if q is g.k else 4]:
+        for i, (a, b) in enumerate(rune(number)):
             a, b = V(((a[0] - 0.5) * size, (a[1] - 0.5) * size * tall)), V(((b[0] - 0.5) * size, (b[1] - 0.5) * size * tall))
             d = (b - a).normalized() * w / 2
             n = V((-d.y, d.x))
-            g.lid(q, ch, f, [a - d - n, b + d - n, b + d + n, a - d + n], z - 0.05, z + 0.08)
+            shape = [a - d - n, b + d - n, b + d + n, a - d + n]
+            if q is g.k and i < 3:
+                mark(g, f, shape, z + 0.12, z + 0.17, ch)
+            else:
+                g.lid(g.o, ch, f, shape, z - 0.05, z + 0.08)
+
+
+def words(g, leaf, rows, x0, x1, lift, seed, high=0.36, behind=False):
+    """Thick rows of glowing words that can be read as writing from far away."""
+    dice = random.Random(seed)
+    for n, s in enumerate(rows):
+        x, end = x0, x1 - (dice.uniform(0.0, 0.25) * (x1 - x0) if n % 3 == 2 else 0)
+        while x < end - 0.35:
+            w = min(dice.uniform(0.7, 2.4), end - x)
+            w = end - x if end - x - w < 0.7 else w
+            with g.tint(lambda _, t=BRIGHT if dice.random() < 0.3 else MAGENTA: t):
+                mark(g, leaf.spot(s, x + w / 2, lift, behind), box(-w / 2, -high / 2, w / 2, high / 2), 0.12, 0.17)
+            x += w + 0.4
 
 
 def torn(g, leaf, wide, thick, seed, burn=True):
@@ -118,39 +143,38 @@ def torn(g, leaf, wide, thick, seed, burn=True):
     xs = [-wide + 2 * wide * i / n + (dice.uniform(-0.35, 0.35) if 0 < i < n else 0) for i in range(n + 1)]
     ys = [dice.uniform(0.05, 0.35) if i % 2 else dice.uniform(0.45, 1.0) for i in range(n + 1)]
     edge = list(zip(xs, ys))
-    for ch, more, a, b in (("Rock", 0.0, -thick, 0.0),) + ((("Glow", 0.16, -thick * 0.72, -thick * 0.28),) if burn else ()):
+    for ch, more, a, b in (("Rock", 0.0, 0.05 - thick, -0.05),) + ((("Glow", 0.16, -thick * 0.72, -thick * 0.28),) if burn else ()):
         shape = [(-wide - more * 0.5, -0.02), (wide + more * 0.5, -0.02)] + [(x, y + more) for x, y in reversed(edge)]
         with g.tint(lambda at: blend([DEEP, MAGENTA, BRIGHT], 0.6 + 0.8 * noise.noise(V(at) * 0.8))):
             g.prism(k, ch, f, ccw(shape), a, b)
 
 
 def lines(g, leaf, s0, s1, x0, x1, lift, seed, behind=False, step=0.72):
-    """Small writing: rows of ink, and here and there a word that glows."""
+    """Small writing between the thick rows."""
     dice = random.Random(seed)
     s = s0
     while s < s1:
         x = x0
         while x < x1 - 0.5:
             w = min(dice.uniform(0.5, 2.1), x1 - x)
-            lit = dice.random() < 0.16
             f = leaf.spot(s, x + w / 2, lift, behind)
-            with g.tint(lambda _: MAGENTA):
-                g.lid(g.o, "Glow" if lit else "Void", f, box(-w / 2, -0.08, w / 2, 0.08), -0.05, 0.045)
+            with g.tint(lambda _, t=MAGENTA if dice.random() < 0.2 else DEEP: t):
+                g.lid(g.o, "Glow", f, box(-w / 2, -0.07, w / 2, 0.07), -0.05, 0.045)
             x += w + dice.uniform(0.16, 0.34)
         s += step
 
 
 def page(g, leaf, seed, wide=WIDE, thick=0.3, front=True, back=True):
-    """A thick old page: burnt brown at its edges, parchment on both faces."""
+    """A page: a dark plate with a thin gold edge all around, that still burns at its end."""
     k = g.k
     rows = leaf.rows(wide, 0.0, thick)
-    k.loft("Rock", FLAT, rows)
+    k.loft("Accent", FLAT, rows)
     last = len(rows) - 1
     ahead = lambda p: p - V((0, 1, 0.4 * leaf.up)) if leaf.up > 0 else p - V((0, 0, 1))
     if front:
-        strip(g, k, "Ivory", rows, 1, last, 0, 1, ahead, 0.1, 0.3)
+        strip(g, k, "Ivory", rows, 1, last, 0, 1, ahead, 0.1, 0.17)
     if back:
-        strip(g, k, "Ivory", rows, 2, last, 3, 2, lambda p: p + V((0, 1, 0.4)), 0.1, 0.3)
+        strip(g, k, "Ivory", rows, 2, last, 3, 2, lambda p: p + V((0, 1, 0.4)), 0.1, 0.17)
     torn(g, leaf, wide, thick, seed)
 
 
@@ -159,16 +183,19 @@ FAN = ((66, 15.9), (76, 15.2), (87, 14.6), (97, 14.1), (107, 13.7), (116, 13.3))
 
 
 def fan(g):
+    k, o = g.k, g.o
     leaves = [Leaf.bent(112 + i * 1.6, end, long, shift=i * 0.14) for i, (end, long) in enumerate(FAN)]
     for i, leaf in enumerate(leaves):
         w = WIDE - 0.12 * (i % 2)
         page(g, leaf, 11 + i, w)
-        # The biggest words glow from far away.
         for j in range(4):
-            x = (j - 1.5) * 3.1
-            write(g, leaf.spot(leaf.long - 1.75, x, 0.1), 20 + i * 7 + j, 1.5, 0.2, tone=BRIGHT if (i + j) % 2 else MAGENTA, q=g.k if i == 0 and j in (0, 3) else g.o)
-            write(g, leaf.spot(leaf.long - 1.6, x, 0.4, True), 60 + i * 7 + j, 1.4, 0.2, tone=BRIGHT if (i + j) % 3 else MAGENTA, q=g.k if i > 2 and j in (1, 2) else g.o)
-        lines(g, leaf, 2.6, leaf.long - 3.2, -w + 0.9, w - 0.9, 0.1, i)
+            x = (j - 1.5) * 3.0
+            write(g, leaf.spot(leaf.long - 1.75, x, 0.1), 20 + i * 7 + j, 1.7, 0.28, tone=BRIGHT if (i + j) % 2 else MAGENTA, q=k if i == 0 else o)
+            write(g, leaf.spot(leaf.long - 1.6, x, 0.4, True), 60 + i * 7 + j, 1.4, 0.24, tone=BRIGHT if (i + j) % 3 else MAGENTA, q=k if i > 2 else o)
+        if i == 0:
+            words(g, leaf, [leaf.long - 3.6 - 1.05 * n for n in range(8)], -w + 0.8, w - 0.8, 0.1, 5, 0.34)
+        else:
+            lines(g, leaf, 2.6, leaf.long - 3.2, -w + 0.9, w - 0.9, 0.1, i)
         lines(g, leaf, 7.0, leaf.long - 2.8, -w + 0.9, w - 0.9, 0.4, 40 + i, True)
     return leaves
 
@@ -193,7 +220,7 @@ def cover(g):
         f = leaf.spot(s, 0, lift, True)
         g.field(f, box(-3.4, -h / 2, 3.4, h / 2, 0.3), 0, 0.22)
         for j in range(4):
-            write(g, f @ move((j - 1.5) * 1.55, 0), 90 + j + int(s), 0.95, 0.14, 0.22, MAGENTA, o)
+            write(g, f @ move((j - 1.5) * 1.55, 0), 90 + j + int(s), 0.95, 0.17, 0.22, BRIGHT)
     f = leaf.spot(6.05, 0, lift, True)
     seal(g, f, 2.75)
     # Corners of brass, and two straps with buckles.
@@ -228,12 +255,12 @@ def cover(g):
 def seal(g, f, r):
     """A round seal: brass rings, eight glowing runes between them, and a star with one closed word in the middle."""
     k, o = g.k, g.o
-    circle_ = lambda s, n=16: [(math.cos(TAU * i / n) * s, math.sin(TAU * i / n) * s) for i in range(n)]
+    circle_ = lambda s, n=14: [(math.cos(TAU * i / n) * s, math.sin(TAU * i / n) * s) for i in range(n)]
     g.lid(k, "Accent", f, circle_(r), -0.05, 0.22)
     g.lid(k, "Hardware", f, circle_(r - 0.18), 0.1, 0.3)
     for i in range(8):
         a = TAU * i / 8
-        write(g, f @ Matrix.Rotation(a, 4, "Z") @ move(0, r * 0.77), 130 + i, 0.72, 0.13, 0.3, BRIGHT, o)
+        write(g, f @ Matrix.Rotation(a, 4, "Z") @ move(0, r * 0.77), 130 + i, 0.72, 0.14, 0.3, BRIGHT)
     g.lid(k, "Accent", f, circle_(r * 0.56, 12), 0.2, 0.44)
     with g.tint(lambda at: blend([HOT, BRIGHT, MAGENTA, DEEP], (f.inverted() @ V(at)).length / r * 1.7)):
         g.lid(k, "Glow", f, circle_(r * 0.48, 12), 0.3, 0.52)
@@ -255,38 +282,40 @@ def near_half(g):
     # The block of pages, three layers that each reach a little less far.
     top = [(y + 0.1, z), (y + 0.9, z + 0.75), (y + 2.3, z + 1.15), (y + 5.2, z + 1.1), (y + 8.0, z + 0.85), (y + 10.3, z + 0.65)]
     low = lambda t: [(p, -8.25 + (q + 8.25) * t) for p, q in top]
-    for i, (ch, out) in enumerate((("Foam", 0.05), ("Ivory", 0.14), ("Foam", 0.0), ("Ivory", 0.1))):
-        rows = [[(-WIDE + out, p, u), (WIDE - out, p, u), (WIDE - out, p, v), (-WIDE + out, p, v)] for (p, u), (_, v) in zip(low(i / 4), low((i + 1) / 4))]
+    for ch, out, u0, u1 in (("Foam", 0.12, 0.0, 0.4), ("Accent", 0.0, 0.4, 0.5), ("Foam", 0.12, 0.5, 0.9), ("Accent", 0.0, 0.9, 1.0)):
+        rows = [[(-WIDE + out, p, u), (WIDE - out, p, u), (WIDE - out, p, v), (-WIDE + out, p, v)] for (p, u), (_, v) in zip(low(u0), low(u1))]
         rows[-1] = [(x, p - out, q) for x, p, q in rows[-1]]
         k.loft(ch, FLAT, rows)
-        # Close up, each layer is many sheets.
-        for t in (0.25, 0.5, 0.75):
-            line = [(p, (u + v) / 2) for (p, u), (_, v) in zip(low((i + t - 0.03) / 4), low((i + t + 0.03) / 4))]
+        # Close up, each dark layer is many sheets with gold edges.
+        for t in (0.2, 0.4, 0.6, 0.8) if ch == "Foam" else ():
+            line = low(u0 + (u1 - u0) * t)
             for sx in (-1, 1):
-                pipe(o, "Rock", [(sx * (WIDE - out), p, q) for p, q in line], 0.035, 4, 1)
-            pipe(o, "Rock", [(-WIDE + out, line[-1][0] - out, line[-1][1]), (WIDE - out, line[-1][0] - out, line[-1][1])], 0.035, 4, 1)
+                pipe(o, "Copper", [(sx * (WIDE - out), p, q) for p, q in line], 0.035, 4, 1)
+            pipe(o, "Copper", [(-WIDE + out, line[-1][0] - out, line[-1][1]), (WIDE - out, line[-1][0] - out, line[-1][1])], 0.035, 4, 1)
     leaf = Leaf(top, -1)
     rows = leaf.rows(WIDE - 0.05, 0.16, 0.02)
-    k.loft("Rock", FLAT, rows)
-    strip(g, k, "Ivory", rows, 1, len(rows) - 1, 0, 1, lambda p: p - V((0, 0, 1)), 0.1, 0.3)
-    # Its page has a circle of runes on it, in a frame of ink.
+    k.loft("Accent", FLAT, rows)
+    strip(g, k, "Ivory", rows, 1, len(rows) - 1, 0, 1, lambda p: p - V((0, 0, 1)), 0.1, 0.17)
+    # Its page has a circle of runes on it, between two columns of writing in gold frames.
     circle_ = leaf.spot(6.6, 0, 0.27)
     for r in (2.75, 1.75):
         with g.tint(lambda _: BRIGHT if r > 2 else MAGENTA):
-            g.skin(k, "Glow", [[circle_ @ V((math.cos(TAU * i / 16) * u, math.sin(TAU * i / 16) * u, z)) for i in range(16)] for u, z in ((r - 0.09, -0.05), (r, 0.12), (r + 0.09, -0.05))])
+            g.skin(k, "Glow", [[circle_ @ V((math.cos(TAU * i / 14) * u, math.sin(TAU * i / 14) * u, z)) for i in range(14)] for u, z in ((r - 0.09, -0.05), (r, 0.12), (r + 0.09, -0.05))])
     for j in range(8):
-        write(g, circle_ @ Matrix.Rotation(TAU * j / 8, 4, "Z") @ move(0, 2.25), 180 + j, 0.62, 0.12, tone=BRIGHT, q=o, tall=1.1)
+        write(g, circle_ @ Matrix.Rotation(TAU * j / 8, 4, "Z") @ move(0, 2.25), 180 + j, 0.7, 0.14, tone=HOT, tall=1.1)
     for j in range(3):
         a, b = (V((math.cos(TAU * (j + t) / 3 + 0.5) * 1.72, math.sin(TAU * (j + t) / 3 + 0.5) * 1.72)) for t in (0, 1))
         d = (b - a).normalized() * 0.06
         n = V((-d.y, d.x))
         with g.tint(MAGENTA):
             g.lid(k, "Glow", circle_, [a - n, b - n, b + n, a + n], -0.05, 0.08)
-    for sx in (-1, 1):
-        lines(g, leaf, 3.6, 10.6, *sorted((sx * 3.1, sx * (WIDE - 0.8))), 0.26, 70 + sx)
-        for a, b in zip((3.4, 5.6, 8.4), (5.6, 8.4, 11.0)):
-            u, v = leaf.spot(a, sx * (WIDE - 0.62), 0.26) @ V((0, 0, 0)), leaf.spot(min(b, leaf.long - 0.4), sx * (WIDE - 0.62), 0.26) @ V((0, 0, 0))
-            pipe(k, "Rock", [u, v], 0.07, 4, 1)
+    for sx, x0, x1 in ((-1, -5.35, -3.05), (1, 3.0, 4.65)):
+        words(g, leaf, [3.3 + 1.13 * n for n in range(6)], x0, x1, 0.26, 70 + sx, 0.4)
+        lines(g, leaf, 3.3 + 0.56, 9.0, x0, x1, 0.26, 80 + sx, step=1.13)
+    words(g, leaf, [10.35], -5.2, 4.6, 0.26, 3, 0.4)
+    for a, b in zip((3.0, 5.6, 8.4), (5.6, 8.4, 11.0)):
+        u, v = leaf.spot(a, 0.36 - WIDE, 0.26) @ V((0, 0, 0)), leaf.spot(min(b, leaf.long - 0.4), 0.36 - WIDE, 0.26) @ V((0, 0, 0))
+        pipe(k, "Accent", [u, v], 0.07, 4, 1)
     # Brass corners, and the feet they stand on.
     for s in (-1, 1):
         g.prism(k, "Accent", FLAT, ccw([(s * (w + 0.12), 8.65), (s * (w + 0.12), 7.4), (s * (w - 0.45), 7.7), (s * (w - 0.75), 8.6), (s * (w - 1.6), 8.85), (s * (w - 1.9), 9.42), (s * (w - 0.5), 9.42)]), -8.84, -8.05)
@@ -301,7 +330,7 @@ def near_half(g):
         for u in (-0.9, 0.9):
             g.nut(f, u, 0, 0.2, 0.13)
     # A ribbon out of the gutter that hangs over the edge.
-    path = [leaf.spot(s, 3.9 + math.sin(s * 0.5) * 0.35, 0.3) @ V((0, 0, 0)) for s in (2.2, 4.5, 7.0, 9.4, leaf.long - 0.05)]
+    path = [leaf.spot(s, 5.15 + math.sin(s * 0.5) * 0.12, 0.3) @ V((0, 0, 0)) for s in (2.2, 4.5, 7.0, 9.4, leaf.long - 0.05)]
     path += [path[-1] + V((0.1, 0.42, -0.5)), path[-1] + V((0.0, 0.5, -2.3))]
     k.loft("Secondary", FLAT, [[p + V((x, 0, 0)) + n * h for x, h in ((-0.45, 0), (0.45, 0), (0.45, 0.16), (-0.45, 0.16))] for p, n in ((p, V((0, 0, 1)) if i < 5 else V((0, 0.8 if i == 5 else 1, 0.6 if i == 5 else 0)).normalized()) for i, p in enumerate(path))])
     # The spine, with brass ribs.
@@ -333,8 +362,8 @@ def barrels(g):
         tube(k, "Void", [(-6.8, 0.05), (-6.8, 1.45), (-0.2, 1.45), (-0.25, 1.36), (-6.4, 1.36)], 6, move(x) @ Matrix.Rotation(math.radians(30), 4, "Y"))
         hexed(g, k, "Primary", x, [(-1.2, 1.6), (-1.05, 1.92), (-0.25, 1.92), (-0.06, 1.76), (-0.06, 1.45)])
         hexed(g, k, "Accent", x, [(-0.12, 1.56), (0.06, 1.53), (0.06, 1.36), (-0.4, 1.34)])
-        hexed(g, k, "Accent", x, [(-1.08, 1.85), (-1.06, 1.98), (-0.9, 1.98), (-0.9, 1.85)])
-        hexed(g, k, "Accent", x, [(-0.38, 1.85), (-0.38, 1.98), (-0.24, 1.98), (-0.22, 1.85)])
+        hexed(g, k, "Accent", x, [(-1.06, 1.98), (-0.9, 1.98), (-0.9, 1.85)])
+        hexed(g, k, "Accent", x, [(-0.38, 1.98), (-0.24, 1.98), (-0.22, 1.85)])
         for i in range(6):
             a = math.radians(60 * i)
             e, t = V((math.cos(a), 0, math.sin(a))), V((-math.sin(a), 0, math.cos(a)))
@@ -349,7 +378,7 @@ def barrels(g):
             hexed(g, k, "Glow", x, [(-9.0, 1.5), (-5.0, 1.5), (-0.95, 1.5)])
         for n, y in enumerate((-1.65, -3.55, -5.45, -7.35)):
             hexed(g, k, "Primary", x, [(y - 1.3, 1.45), (y - 1.3, 1.68), (y - 0.15, 1.93), (y, 1.8), (y, 1.45)])
-            hexed(g, k, "Accent", x, [(y - 0.36, 1.8), (y - 0.36, 1.98), (y - 0.16, 1.99), (y - 0.16, 1.8)])
+            hexed(g, k, "Accent", x, [(y - 0.36, 1.98), (y - 0.16, 1.99), (y - 0.16, 1.8)])
             for i in range(6):
                 a = math.radians(60 * i)
                 e, t = V((math.cos(a), 0, math.sin(a))), V((-math.sin(a), 0, math.cos(a)))
@@ -359,7 +388,7 @@ def barrels(g):
                 g.lid(o, "Accent", f, box(-0.66, -0.36, 0.66, 0.36, 0.12), -0.03, 0.05)
                 g.lid(o, "Hardware" if n % 2 else "Secondary", f, box(-0.58, -0.28, 0.58, 0.28, 0.1), 0.0, 0.1)
                 if n == 1:
-                    write(g, f, 240 + i, 0.4, 0.09, 0.1, BRIGHT, o)
+                    write(g, f, 240 + i, 0.46, 0.11, 0.1, BRIGHT, k if abs(e.x) < 0.9 else o)
                 else:
                     for u in (-0.3, 0.3):
                         g.nut(f, u, 0, 0.1, 0.09)
@@ -380,7 +409,7 @@ def breech(g):
             g.armor(f @ move(x), box(-1.25, -1.25, 1.25, 1.25, 0.3), 0.42, 0.1, ch="Primary" if x else "Secondary", back=False)
             if x:
                 g.window(f @ move(x), box(-0.6, -0.75, 0.6, 0.75, 0.2), 0.42, spell)
-                write(g, f @ move(x), 300 + int(x) + s, 0.8, 0.13, 0.62, HOT, o)
+                write(g, f @ move(x), 300 + int(x) + s, 0.95, 0.17, 0.62, HOT)
             else:
                 g.vent(f, 1.5, 1.5, 3, 0.42)
             for u in (-0.95, 0.95):
@@ -396,7 +425,7 @@ def breech(g):
 
 
 def shells(g):
-    """The next rounds, two on each side of the barrels: black shells in a paper wrap with a spell on it, closed with a seal."""
+    """The next rounds, two on each side of the barrels: black shells with a burning band between gold rings, and a seal with a rune on it."""
     k, o = g.k, g.o
     for s in (-1, 1):
         for i, z in enumerate((-1.12, 1.12)):
@@ -405,24 +434,21 @@ def shells(g):
             g.husk(k, "Hardware", P(0), P(0.3), [(0, r * 0.45), (0.6, r * 0.4), (1, r * 0.8)], 6, start=True)
             g.husk(k, "Primary", P(0.24), P(0.84), [(0, r * 0.62), (0.2, r), (0.72, r), (1, r * 0.66)], 10, start=True)
             g.husk(k, "Accent", P(0.83), P(1), [(0, r * 0.72), (0.12, r * 0.72), (0.5, r * 0.5), (1, r * 0.1)], 8, start=True, end=True)
-            g.husk(k, "Ivory", P(0.4), P(0.62), [(0, r * 1.06), (1, r * 1.06)], 10, True, True)
-            for t in (0.385, 0.635):
-                g.husk(k if t < 0.5 else o, "Accent", P(t - 0.012), P(t + 0.012), [(0, r * 1.09), (1, r * 1.09)], 10, True, True)
+            g.husk(k, "Accent", P(0.41), P(0.61), [(0, r * 1.06), (1, r * 1.06)], 10, True)
+            with g.tint(BRIGHT):
+                g.husk(k, "Glow", P(0.45), P(0.57), [(0, r * 1.18), (1, r * 1.18)], 10)
+            for t in (0.3, 0.72):
+                g.husk(o, "Accent", P(t - 0.012), P(t + 0.012), [(0, r * 1.05), (1, r * 1.05)], 10, True, True)
             for j in range(4):
                 a = TAU * (j + 0.5) / 4
                 e = V((math.cos(a), 0, math.sin(a)))
                 q = face(P(0), e, Y, V((-e.z, 0, e.x)))
                 g.prism(k, "Accent", q, [(r * 0.3, 0.1), (r * 0.98, -0.1), (r * 0.98, 0.75), (r * 0.3, 1.5)], -0.09, 0.09)
-            # The seal, and the spell on the paper.
+            # The seal.
             m = P(0.51) + V((s * r * 1.04, 0, 0))
             f = face(m, V((0, s, 0)), Z, (s, 0, 0))
             g.husk(k, "Secondary", f @ V((0, 0, -0.1)), f @ V((0, 0, 0.16)), [(0, 0.46), (1, 0.4)], 8, end=True)
-            write(g, f, 330 + i, 0.4, 0.09, 0.16, BRIGHT, o)
-            for j in range(1, 5):
-                for d in (-1, 1):
-                    a = d * j * 0.55
-                    e = V((s * math.cos(a), 0, math.sin(a)))
-                    write(g, face(P(0.51) + e * r * 1.05, V((0, s, 0)), V((-s * math.sin(a), 0, math.cos(a))), e), 340 + j + d * 3 + i * 9, 0.4, 0.08, 0, MAGENTA, o)
+            write(g, f, 330 + i, 0.38, 0.1, 0.08, HOT)
         # Two brass clips carry them, on arms from the barrels.
         for y in (-7.3, -4.3):
             g.block(k, "Hardware", s * 5.0, s * 6.3, y - 0.3, y + 0.3, -0.5, 0.5)
@@ -496,7 +522,7 @@ def cheeks(g):
             g.field(f, pts([(-2.45, -4.5), (-1.95, -4.9), (-1.0, -3.4), (-1.35, -2.75), (-1.85, -2.75)]), 0.45, 0.2)
             for z in (-7.2, -6.2):
                 m = middle(pts([(-2.72, z), (-2.62, z), (-2.7, z + 0.05)]))
-                write(g, f @ move(m.x, m.y), 400 + int(-z * 3) + d, 0.55, 0.11, 0.63, HOT, o)
+                write(g, f @ move(m.x, m.y), 400 + int(-z * 3) + d, 0.62, 0.14, 0.63, HOT)
             # Its narrow side, with two red panels.
             a, b = V((s * 6.6, c + d * -4.1, -8.6)), V((s * 6.6, c + d * -1.55, 0.3))
             way = (b - a).normalized()
@@ -521,7 +547,7 @@ def cheeks(g):
         # The bearing: a round black drum and a brass hexagon with a rune in it.
         P = lambda x: V((s * x, PIVOT.y, PIVOT.z))
         g.husk(k, "Hardware", P(4.5), P(6.3), [(0, 1.35), (1, 1.35)], 12)
-        g.husk(k, "Accent", P(5.0), P(5.4), [(0, 1.62), (1, 1.62)], 12, True, True)
+        g.husk(k, "Accent", P(5.0), P(5.4), [(0, 1.62), (1, 1.62)], 12, True)
         g.husk(k, "Primary", P(6.1), P(7.7), [(0, 1.8), (0.88, 1.8), (1, 1.66)], 14, True, True)
         g.husk(k, "Accent", P(7.05), P(7.35), [(0, 1.72), (0.5, 1.94), (1, 1.72)], 14)
         q = frame(P(7.7), (0, s, 0), Z)

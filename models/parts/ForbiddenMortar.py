@@ -325,24 +325,14 @@ class Rig:
             at = a.lerp(mid, t)
             self.husk(o, "Detail", at - d * 0.09, at + d * 0.09, [(0, r * 0.98), (0.3, r * 1.16), (0.7, r * 1.16), (1, r * 0.98)], 14)
 
-    def ray(self, a, b, r=0.26, tone=None, seed=1, wild=0.35, cuts=4):
-        """A bolt of light from a to b, bright in the middle of its way."""
-        a, b = V(a), V(b)
-        d, dice = b - a, random.Random(seed)
-        u = d.normalized().orthogonal().normalized()
-        w = d.normalized().cross(u)
-        pts = [a.lerp(b, i / cuts) + (V() if i in (0, cuts) else u * dice.uniform(-wild, wild) + w * dice.uniform(-wild, wild)) for i in range(cuts + 1)]
-        with self.tint(tone or (lambda at: blend([HOT, FIRE, RED], abs((at - a).length / d.length - 0.35) * 2))):
-            pipe(self.k, "Glow", pts, lambda t: r * (1.25 - 0.75 * math.sin(math.pi * t)), 4, 1)
-
     def shell(self, a, b, r, tone, body="Secondary", fins="Accent", sides=12):
         """A finned mortar shell with its nose at b: tail, four fins, body, a burning band and a gold nose."""
         k, o, a, b = self.k, self.o, V(a), V(b)
         self.husk(k, "Hardware", a, a.lerp(b, 0.36), [(0, r * 0.42), (0.7, r * 0.42), (1, r * 0.75)], 6, start=True)
         self.husk(k, body, a.lerp(b, 0.28), a.lerp(b, 0.62), [(0, r * 0.5), (0.35, r * 0.95), (0.5, r), (1, r)], sides, start=True)
         with self.tint(tone):
-            self.husk(k, "Glow", a.lerp(b, 0.61), a.lerp(b, 0.69), [(0, r * 0.92), (1, r * 0.92)], sides)
-        self.husk(k, body, a.lerp(b, 0.68), a.lerp(b, 0.9), [(0, r * 0.9), (0, r), (0.4, r * 0.92), (1, r * 0.5)], sides)
+            self.husk(k, "Glow", a.lerp(b, 0.61), a.lerp(b, 0.69), [(0, r * 0.97), (1, r * 0.97)], sides)
+        self.husk(k, body, a.lerp(b, 0.68), a.lerp(b, 0.9), [(0, r), (0.4, r * 0.92), (1, r * 0.5)], sides)
         self.husk(k, "Accent", a.lerp(b, 0.89), b, [(0, r * 0.57), (0.45, r * 0.44), (1, r * 0.12)], 8, end=True)
         self.husk(k, "Accent", a.lerp(b, 0.42), a.lerp(b, 0.49), [(0, r * 1.08), (1, r * 1.08)], sides, True, True)
         f, long = along(a, b), (b - a).length
@@ -370,8 +360,8 @@ class Rig:
         k, o = self.k, self.o
         P = lambda x: V((s * x, y, z))
         f = frame(P(0), (0, s, 0), Z)
-        self.husk(k, "Hardware", P(x0), P(5.6), [(0, r * 0.82), (1, r * 0.82)], 12)
-        self.husk(k, "Accent", P(x0 + 0.25), P(x0 + 0.65), [(0, r * 0.95), (1, r * 0.95), (1, r * 0.8)], 12)
+        self.husk(k, "Hardware", P(x0), P(5.6), [(0, r * 0.82), (1, r * 0.82)], 10)
+        self.husk(k, "Accent", P(x0 + 0.25), P(x0 + 0.65), [(0, r * 0.95), (1, r * 0.95)], 12)
         self.husk(k, "Primary", P(5.5), P(7.3), [(0, r), (0.88, r), (1, r * 0.92)], 14, start=True, end=True)
         self.gear(k, "Accent", f, r * 0.7, 8, 7.22, 7.52, r * 0.14)
         self.husk(k, "Hardware", P(7.4), P(7.68), [(0, r * 0.58), (1, r * 0.55)], 12, end=True)
@@ -408,6 +398,30 @@ class Rig:
 # ---------------------------------------------------------------- Rain of Ruin
 
 
+WHITE, YELLOW = hex_("#fff2c8"), hex_("#ffcf5e")
+
+
+def fluted(at, d, r, turn=0.0):
+    """Eight points across a beam of light: its four edges, and the hollows between them."""
+    u = d.orthogonal().normalized()
+    w = d.cross(u)
+    return [at + (u * math.cos(TAU * i / 8 + turn) + w * math.sin(TAU * i / 8 + turn)) * (r if i % 2 == 0 else r * 0.62) for i in range(8)]
+
+
+def beam(g, a, b, r=0.4, ends=(1, 1)):
+    """A thick beam of light from a to b that holds something: white-hot inside and red along its edges, from each side you look. It
+    is thinner in its middle, and starts and ends in a gold socket."""
+    k, a, b = g.k, V(a), V(b)
+    d, long = (b - a).normalized(), (b - a).length
+    deep = min(0.4, long * 0.24)
+    colors = iter([RED, YELLOW] * 4 + [FIRE, WHITE] * 4 + [RED, YELLOW] * 4)
+    with g.tint(lambda _: next(colors)):
+        g.skin(k, "Glow", [fluted(a.lerp(b, t), d, r * s) for t, s in ((0.02, 1.2), (0.5, 0.85), (0.98, 1.2))])
+    for at, way, on in ((a, d, ends[0]), (b, -d, ends[1])):
+        if on:
+            g.husk(k, "Accent", at - way * 0.3, at + way * deep, [(0, r * 1.9), (1, r * 1.55)], 5, end=True)
+
+
 def hot_edge(at):
     return blend([RED, FIRE, HOT], 0.4 + 0.9 * noise.noise(V(at) * 0.9))
 
@@ -436,15 +450,37 @@ def on_edge(p, outline):
 
 
 def broken(piece, outline):
-    """The outline of a piece with a kink in each edge that broke. Two neighbors get the same one, so they would fit together."""
-    out = []
+    """The outline of a piece with deep teeth in each edge that broke, and the points of its notches. Two neighbors get the same line,
+    so a player sees that they once were one shell."""
+    out, notches = [], []
     for a, b in zip(piece, piece[1:] + piece[:1]):
         out.append(a)
-        m, d = (a + b) / 2, b - a
-        if d.length > 1.3 and not on_edge(m, outline):
-            n = V((-d.y, d.x)).normalized()
-            n = n if n.x + n.y * 0.01 > 0 else -n
-            out.append(m + n * 0.38 * math.sin(m.x * 43 + m.y * 17) + d * 0.1)
+        d = b - a
+        if d.length < 1.2 or on_edge((a + b) / 2, outline):
+            continue
+        ahead = d.x + d.y * 0.01 > 0
+        p, q = (a, b) if ahead else (b, a)
+        n = V((-d.y, d.x)).normalized() * (1 if ahead else -1)
+        high = min(0.62, d.length * 0.27)
+        teeth = ((0.3, 1.0), (0.55, -0.9)) if d.length < 2.3 else ((0.2, 0.8), (0.42, -1.0), (0.62, 0.9), (0.8, -0.5))
+        line = [p.lerp(q, t) + n * high * h for t, h in teeth]
+        inward = [h > 0 for _, h in teeth]
+        if not ahead:
+            line, inward = line[::-1], [not i for i in inward[::-1]]
+        out += line
+        notches += [(m, V((-d.y, d.x)).normalized()) for m, i in zip(line, inward) if i]
+    return out, notches
+
+
+def grown(points, by):
+    """An outline with each of its edges moved outward by its own number."""
+    out, n = [], len(points)
+    for i in range(n):
+        p, q, r = points[i - 1], points[i], points[(i + 1) % n]
+        a, b = (q - p).normalized(), (r - q).normalized()
+        a, b = V((a.y, -a.x)), V((b.y, -b.x))
+        u, v, det = by[i - 1], by[i], a.x * b.y - a.y * b.x
+        out.append(q + ((a * u + b * v) / 2 if abs(det) < 0.25 else V(((u * b.y - v * a.y) / det, (v * a.x - u * b.x) / det))))
     return out
 
 
@@ -459,39 +495,36 @@ def neat(points, least=0.5):
 
 def facade(g, place, outline, seeds, gone, centre, spread, lift, peel, kinds, clamp, seed=0):
     """A wall of armor that burst from the inside. It is one plate that broke. The pieces fly apart from `centre`, their
-    inner edges bent outward, over a net of light where they used to touch. `gone` pieces are missing. `kinds` says what is on each
-    of the others: a field of enamel (e), a window with fire in it (f) or a hatch (h)."""
+    inner edges bent outward, and red light burns in the breaks. `gone` pieces are missing. `kinds` says what is on each of
+    the others: a field of enamel (e), a window with fire in it (f) or a hatch (h)."""
     k, o = g.k, g.o
     outline, centre = ccw(outline), V(centre)
     parts = cells(outline, seeds)
-    lines = []
     for i, piece in enumerate(parts):
+        if i in gone:
+            continue
         c = middle(piece)
         way = (c - centre).normalized()
         axis = V((-way.y, way.x, 0))
         wild = random.Random(seed + i)
         far = spread * wild.uniform(0.8, 1.3)
-        turn = Matrix.Rotation(math.radians(peel * wild.uniform(0.7, 1.35)), 4, axis) @ Matrix.Rotation(math.radians(wild.uniform(-7, 7)), 4, "Z")
+        turn = Matrix.Rotation(math.radians(peel * wild.uniform(0.7, 1.35)), 4, axis) @ Matrix.Rotation(math.radians(wild.uniform(-4, 4)), 4, "Z")
         f = place @ move(c.x + way.x * far, c.y + way.y * far, lift(c) + wild.uniform(-0.25, 0.45)) @ turn @ move(-c.x, -c.y)
-        for a, b in zip(piece, piece[1:] + piece[:1]):
-            m = (a + b) / 2
-            if (b - a).length > 0.7 and not on_edge(m, outline) and all((m - q).length > 0.05 for q, _, _ in lines):
-                lines.append((m, a, b))
-        if i in gone:
-            continue
-        rough = broken(piece, outline)
+        rough, notches = broken(piece, outline)
         # The inside: a dark lining with two ribs and the lug that the light holds.
-        inner = smaller(piece, 0.8)
+        inner = smaller(piece, 0.62)
         g.skin(k, "Hardware", [[f @ V((p.x, p.y, z)) for p in inner] for z in (-0.7, -1.0)], end=True)
         u = V((-way.y, way.x))
         for d in (-0.75, 0.75):
             q = c + way * d
-            g.lid(k if d > 0 else o, "Copper", f, [q + u * x + way * y for x, y in ((-0.95, -0.15), (0.95, -0.15), (0.95, 0.15), (-0.95, 0.15))], -0.9, -1.2)
+            g.lid(o, "Copper", f, [q + u * x + way * y for x, y in ((-0.95, -0.15), (0.95, -0.15), (0.95, 0.15), (-0.95, 0.15))], -0.9, -1.2)
         # The break itself still burns.
-        with g.tint(lambda at: blend([DEEP, RED, FIRE, HOT], 0.1 - 0.95 * at_z(f, at))):
-            g.skin(k, "Glow", [[f @ V((p.x, p.y, z)) for p in inset(rough, d)] for d, z in (((0.06, 0.05), (0.0, -0.3), (0.2, -0.75)) if len(seeds) > 4 else ((0.02, 0.05), (0.2, -0.75)))], end=True)
+        whole = [on_edge((a + b) / 2, outline) for a, b in zip(rough, rough[1:] + rough[:1])]
+        with g.tint(lambda at: blend([HOT, FIRE, RED, DEEP], 0.42 - 0.62 * at_z(f, at))):
+            rims = ((-0.08, -0.05, 0.3), (-0.06, 0.15, 0.18), (-0.16, -0.16, -0.75))  # how far out along a whole and a broken edge, and how high
+            g.skin(k, "Glow", [[f @ V((p.x, p.y, z)) for p in grown(rough, [a if w else b for w in whole])] for a, b, z in rims], end=True)
         # The black armor, with gold along the edges that didn't break.
-        g.skin(k, "Primary", [[f @ V((p.x, p.y, z)) for p in inset(rough, d)] for d, z in ((0, 0), (0, 0.32), (0.14, 0.46))], end=True)
+        g.skin(k, "Primary", [[f @ V((p.x, p.y, z)) for p in inset(rough, d)] for d, z in ((0, 0.2), (0.14, 0.46))], end=True)
         for a, b in zip(piece, piece[1:] + piece[:1]):
             if on_edge((a + b) / 2, outline):
                 d = (b - a).normalized()
@@ -500,17 +533,15 @@ def facade(g, place, outline, seeds, gone, centre, spread, lift, peel, kinds, cl
                 for t in range(int((b - a).length / 1.3)):
                     p = a.lerp(b, (t + 0.5) / int((b - a).length / 1.3)) + n * 0.55
                     g.nut(f, p.x, p.y, 0.46, 0.13)
-            else:
-                # Cracks run in from the break.
-                m, d = a.lerp(b, 0.3), (b - a).normalized()
-                n = V((-d.y, d.x))
-                if (b - a).length > 1.6:
-                    with g.tint(RED):
-                        q = [m + n * 0.3, m + n * 0.75 + d * 0.3, m + n * 1.15 + d * 0.1, m + n * 1.6 + d * 0.45]
-                        for v, w in zip(q, q[1:]):
-                            e = (w - v).normalized() * 0.05
-                            h = V((-e.y, e.x))
-                            g.prism(o, "Glow", f, [v - e - h, w + e - h, w + e + h, v - e + h], 0.42, 0.53)
+        # Cracks run on from the notches.
+        with g.tint(RED):
+            for m, n in notches:
+                d = V((-n.y, n.x))
+                q = [m + n * 0.1, m + n * 0.35 + d * 0.2, m + n * 0.6 - d * 0.05, m + n * 0.95 + d * 0.15]
+                for v, w in zip(q, q[1:]):
+                    e = (w - v).normalized() * 0.05
+                    h = V((-e.y, e.x))
+                    g.prism(o, "Glow", f, [v - e - h, w + e - h, w + e + h, v - e + h], 0.42, 0.53)
         # The raised field, and gold lines that run from its corners to the edge.
         field = neat(smaller(piece, 0.56))
         kind = kinds[i]
@@ -530,17 +561,9 @@ def facade(g, place, outline, seeds, gone, centre, spread, lift, peel, kinds, cl
             d = p - c
             u = V((-d.y, d.x)).normalized() * (0.3 if n % 2 else -0.3)
             g.trace(f, [p + d * 0.12, p + d * 0.3, p + d * 0.3 + u, p + d * 0.52 + u], 0.46, (3,), 0.08)
-        # Light holds it: a bolt from the clamps around the barrels to the lug on its inside.
-        end = f @ V((c.x, c.y, -1.1))
-        g.husk(k, "Accent", f @ V((c.x, c.y, -0.95)), f @ V((c.x, c.y, -1.35)), [(0, 0.65), (1, 0.45)], 5, end=True)
-        g.ray(clamp(end), end, 0.32, seed=seed + i, wild=0.3, cuts=2)
-    # The net of light where the pieces used to touch.
-    for _, a, b in lines:
-        a, b = (p.lerp(q, 0.3) if on_edge(p, outline) else p for p, q in ((a, b), (b, a)))
-        d = b - a
-        n = V((-d.y, d.x)).normalized()
-        with g.tint(lambda at: blend([HOT, FIRE, RED], (at - place @ V((*centre, 0))).length * 0.2)):
-            k.loft("Glow", place, [[(p.x + n.x * w, p.y + n.y * w, z) for w, z in ((-h, -h * 0.5), (h, -h * 0.5), (0, h))] for p, h in ((a, 0.08), ((a + b) / 2 + n * 0.1, 0.27), (b, 0.08))])
+        # Light holds it: a beam from the clamps around the barrels to the lug on its inside.
+        end = f @ V((c.x, c.y, -0.95))
+        beam(g, clamp(end), end)
 
 
 def at_z(f, at):
@@ -555,9 +578,10 @@ def armor(g):
         side = V((end.x - x, 0, end.z)).normalized()
         return V((x, max(min(end.y, -3.4), -8.4), 0)) + side * 1.35
 
-    front = [(-5.2, -4.6), (-3.7, -3.0), (3.7, -3.0), (5.2, -4.6), (5.2, -10.0), (3.6, -12.2), (-3.6, -12.2), (-5.2, -10.0)]
-    seeds = [(0.1, -7.3), (-3.5, -4.6), (1.2, -3.9), (4.2, -6.6), (2.4, -11.0), (-1.9, -11.2), (-4.4, -8.3)]
-    facade(g, round_(-90, 2.55), front, seeds, (0,), (0.0, -7.3), 0.8, lambda c: 1.75 + 0.05 * (c.y + 12), 15, "-ehfehe", clamp, 1)
+    front = [(-5.2, -4.2), (-3.8, -2.8), (3.8, -2.8), (5.2, -4.2), (5.2, -7.3), (4.3, -8.4), (-4.3, -8.4), (-5.2, -7.3)]
+    seeds = [(0.1, -8.4), (-3.0, -4.0), (1.7, -3.7), (4.4, -6.9), (-4.4, -7.3)]
+    # The lowest piece is gone and its neighbors flew apart, so the core shows under them.
+    facade(g, round_(-90, 2.55), front, seeds, (0,), (0.0, -6.8), 0.8, lambda c: 1.75 + 0.05 * (c.y + 12), 15, "-hefe", clamp, 1)
     back = [(-5.2, -4.4), (-3.8, -3.1), (3.8, -3.1), (5.2, -4.4), (5.2, -6.6), (4.2, -7.9), (-4.2, -7.9), (-5.2, -6.6)]
     seeds = [(-3.9, -5.0), (-1.0, -4.0), (0.9, -7.0), (3.4, -4.8)]
     facade(g, round_(90, 2.4), back, seeds, (), (0.1, -6.0), 0.55, lambda c: 2.1, 14, "fehf", clamp, 20)
@@ -588,12 +612,12 @@ def barrels(g):
                 g.prism(o, "Hardware", face(V((x, y, 0)) + e * 1.6, t, Y, e), box(-0.22, -0.32, 0.22, 0.32, 0.08), 0, 0.12)
     # Where the armor burst, the barrels glow through their ribs.
     for x in BARRELS:
-        with g.tint(lambda at: blend([HOT, FIRE, RED, DEEP], abs(at.y + 6.2) * 0.55 + abs(at.x) * 0.08)):
-            g.husk(k, "Glow", (x, -6.9, 0), (x, -5.5, 0), [(0, 1.5), (0.5, 1.5), (1, 1.5)], 10)
+        with g.tint(lambda at: blend([HOT, FIRE, RED], (at.y + 6.9) / 1.4 + abs(at.x) * 0.06)):
+            g.husk(k, "Glow", (x, -6.9, 0), (x, -5.5, 0), [(0, 1.5), (1, 1.5)], 10)
         for i in range(6):
             a = TAU * (i + 0.5) / 6
             e, t = V((math.cos(a), 0, math.sin(a))), V((-math.sin(a), 0, math.cos(a)))
-            g.prism(o if x else k, "Hardware", face(V((x, -6.2, 0)) + e * 1.3, t, Y, e), box(-0.2, -0.72, 0.2, 0.72), 0, 0.36)
+            g.lid(o if x else k, "Hardware", face(V((x, -6.2, 0)) + e * 1.3, t, Y, e), box(-0.2, -0.72, 0.2, 0.72), 0, 0.36)
     # Two clamps hold the three barrels together, each with gold edges.
     for y, t in ((-4.9, 0.45), (-8.5, 0.45)):
         place = frame((0, y, 0), X, -V(Z))  # looks to the mouth
@@ -612,64 +636,85 @@ def housing(g):
     """The breech block behind the barrels, with a hatch for each of them on both faces."""
     k, o = g.k, g.o
     shape = box(-4.6, -2.2, 4.6, 2.2, 0.75)
-    k.loft("Hardware", FLAT, [[(x, y, z) for x, z in shape] for y in (-12.6, -9.0)])
-    for y in (-9.3, -12.25):
+    k.loft("Hardware", FLAT, [[(x, y, z) for x, z in shape] for y in (-11.9, -9.0)])
+    for y in (-9.3, -11.6):
         k.loft("Accent", FLAT, [[(x, y + d, z) for x, z in inset(shape, -0.14)] for d in (-0.18, 0.18)])
     for s in (-1, 1):
-        f = round_(90 * s, 2.2, -10.8)
+        f = round_(90 * s, 2.2, -10.45)
         for x in BARRELS:
-            g.armor(f @ move(x), box(-1.0 if x else -1.35, -1.0, 1.0 if x else 1.35, 1.0, 0.3), 0.4, 0.1, q=k if s > 0 else o, back=False)
-            g.vent(f @ move(x), 1.2, 1.1, 3, 0.4, q=o)
+            g.armor(f @ move(x), box(-1.0 if x else -1.35, -0.9, 1.0 if x else 1.35, 0.9, 0.3 if s < 0 else 0), 0.4, 0.1, back=False)
+            g.vent(f @ move(x), 1.2, 1.0, 3, 0.4, q=o)
             for u in (-1, 1):
                 for v in (-1, 1):
-                    g.nut(f, x + u * 0.8, v * 0.75, 0.4, 0.12)
+                    g.nut(f, x + u * 0.8, v * 0.68, 0.4, 0.12)
     for x in (-3.3, 3.3):
-        g.husk(k, "Primary", (x, -12.5, 0), (x, -13.5, 0), [(0, 1.5), (0.8, 1.5), (1, 1.3)], 10, end=True)
-        g.husk(k, "Accent", (x, -13.45, 0), (x, -13.8, 0), [(0, 0.85), (1, 0.7)], 6, end=True)
+        g.husk(k, "Primary", (x, -11.8, 0), (x, -12.7, 0), [(0, 1.5), (0.8, 1.5), (1, 1.3)], 10, end=True)
+        g.husk(k, "Accent", (x, -12.65, 0), (x, -13.0, 0), [(0, 0.85), (1, 0.7)], 6, end=True)
         for i in range(8):
             a = TAU * i / 8
-            g.bolt((x + math.cos(a) * 1.12, -13.5, math.sin(a) * 1.12), (0, -1, 0), 0.13, "Accent")
-    g.husk(k, "Accent", (0, -12.5, 0), (0, -13.2, 0), [(0, 2.0), (0.7, 2.0), (1, 1.7)], 10, end=True)
+            g.bolt((x + math.cos(a) * 1.12, -12.7, math.sin(a) * 1.12), (0, -1, 0), 0.13, "Accent")
+    g.husk(k, "Accent", (0, -11.8, 0), (0, -12.5, 0), [(0, 1.75), (0.6, 1.75), (1, 1.4)], 10, end=True)
 
 
-CORE, REACH = V((0, -14.5, 0)), 2.25
+CORE = V((0, 1.45, -5.75))
 
 
 def core(g):
-    """The heart: a burning ball. Its black crust has come off it and hangs around it, inside a gold ring and four claws."""
+    """The heart: a white-hot ball in a black shell that cracked open to the front and to both sides, inside a broken ring that stands
+    on the foot. It feeds the barrels from below."""
     k, o = g.k, g.o
+    faces = [V(n).normalized() for a in (-1, 1) for b in (-1.618, 1.618) for n in ((0, b, a), (a, 0, b), (b, a, 0))]
+    open_ = [n for n in faces if n.y > 0.4 and n.z > -0.1]
 
     def tone(at):
-        return blend([DEEP, RED, FIRE, HOT], 0.55 + 1.5 * noise.noise(V(at) * 0.9 + V((3, 1, 5))))
+        n = (V(at) - CORE).normalized()
+        return blend([WHITE, YELLOW, FIRE, RED], (1 - max(n.dot(m) for m in open_)) * 2.6 + 0.4 * noise.noise(V(at) * 1.4))
 
     with g.tint(tone):
-        rows = []
-        for i in range(1, 7):
-            a = math.pi * i / 7
-            rows.append([CORE + V((math.cos(TAU * j / 10) * math.sin(a), math.cos(a), math.sin(TAU * j / 10) * math.sin(a))) * 1.6 for j in range(10)])
+        rows = [[CORE + V((math.cos(TAU * j / 11) * math.sin(a), math.sin(TAU * j / 11) * math.sin(a), math.cos(a))) * 1.72 for j in range(11)] for a in (math.pi * i / 7 for i in range(6, 0, -1))]
         g.skin(k, "Glow", rows, True, True)
     dice = random.Random(4)
-    for ring_, tilt, n in ((0, 0.12, 5), (1, -0.85, 3)):
+    for n in faces:
+        if n in open_:
+            continue
+        # A five-sided shard of the shell, with a burning break around it.
+        f = face(CORE + n * 1.8, n.orthogonal().normalized(), n.cross(n.orthogonal()).normalized(), n)
+        near = max((m for m in faces if m is not n), key=lambda m: m.dot(n))
+        side = f.to_3x3().inverted() @ near
+        a0 = math.atan2(side.y, side.x) + math.pi / 5
+        shape = [V((math.cos(a0 + TAU * i / 5), math.sin(a0 + TAU * i / 5))) * dice.uniform(1.12, 1.3) for i in range(5)]
+        shape = [p for a, b in zip(shape, shape[1:] + shape[:1]) for p in (a, a.lerp(b, dice.uniform(0.35, 0.65)) * dice.uniform(0.86, 1.04))]
+        with g.tint(lambda at: blend([RED, FIRE], 0.5 + noise.noise(V(at)))):
+            g.skin(k, "Glow", [[f @ V((p.x, p.y, z)) for p in smaller(shape, d)] for d, z in ((0.9, -0.3), (1.0, 0.0))])
+        g.skin(k, "Primary", [[f @ V((p.x, p.y, z)) for p in smaller(shape, d)] for d, z in ((0.97, -0.03), (0.76, 0.38))], end=True)
+        g.trace(f, [shape[0] * 0.6, shape[0] * 0.2, shape[5] * 0.25, shape[5] * 0.6], 0.37, (0, 3), 0.1)
+        for i in (2, 7):
+            g.nut(f, shape[i].x * 0.5, shape[i].y * 0.5, 0.38, 0.12)
+    # The broken ring: black with gold edges, red light where it tore. Three struts on the foot carry it, and a beam goes up into the
+    # barrels.
+    slope = math.radians(17)
+    f = Matrix.Translation(CORE) @ frame((0, 0, 0), X, (0, math.cos(slope), -math.sin(slope)))
+    for a0, a1, out in ((20, 68, 0.0), (82, 160, 0.0), (200, 262, 0.0), (278, 340, 0.0)):
+        mid = math.radians((a0 + a1) / 2)
+        q = f @ move(math.cos(mid) * out, math.sin(mid) * out)
+        n = round((a1 - a0) / 27)
+        a0, a1 = math.radians(a0), math.radians(a1)
+        for ch, r0, r1, h, less in (("Accent", 2.6, 3.3, 0.2, 0.0), ("Primary", 2.73, 3.17, 0.36, 0.05), ("Glow", 2.75, 3.15, 0.16, -0.08)):
+            ends = [(a0 + less, a0 + 0.02), (a1 - 0.02, a1 - less)] if ch == "Glow" else [(a0 + less, a1 - less)]
+            with g.tint(FIRE):
+                for u, v in ends:
+                    m = 1 if ch == "Glow" else n
+                    k.loft(ch, FLAT, [[q @ V((math.cos(b) * r, math.sin(b) * r, z)) for r, z in ((r0, -h), (r1, -h), (r1, h), (r0, h))] for b in (u + (v - u) * i / m for i in range(m + 1))])
         for i in range(n):
-            a = TAU * (i + 0.5 * ring_) / n + 0.35
-            e = V((math.cos(a) * math.cos(tilt), math.sin(tilt), math.sin(a) * math.cos(tilt)))
-            t = V((-math.sin(a), 0, math.cos(a)))
-            f = face(CORE + e * (REACH - 0.35), t, e.cross(t), e)
-            shape = ccw([(math.cos(b) * dice.uniform(0.8, 1.05), math.sin(b) * dice.uniform(0.75, 1.0)) for b in (0.2, 1.3, 2.5, 3.5, 4.6, 5.5)])
-            with g.tint(hot_edge):
-                g.skin(k, "Glow", [[f @ V((p.x, p.y, z)) for p in inset(shape, d)] for d, z in ((0.2, -0.22), (0.02, 0.0))], start=True)
-            g.skin(k, "Primary", [[f @ V((p.x, p.y, z)) for p in inset(shape, d)] for d, z in ((0, -0.02), (0, 0.18), (0.14, 0.32))], end=True)
-            g.trace(f, [(-0.4, -0.3), (0, 0), (0.1, 0.45)], 0.32, (0, 2), 0.08)
-            g.nut(f, 0.42, -0.2, 0.32, 0.12)
-    for i in range(4):
-        a = TAU * (i + 0.5) / 4
-        e = V((math.cos(a), 0, math.sin(a)))
-        way = [e * 1.8 + yv(-12.9), e * 2.6 + yv(-14.0), e * 2.4 + yv(-15.5), e * 1.2 + yv(-16.6)]
-        pipe(k, "Accent", way, lambda t: 0.32 - 0.18 * t, 5, 1)
-        for p, q in zip(way, way[1:]):
-            m = p.lerp(q, 0.5)
-            d = (q - p).normalized()
-            g.rod(o, "Hardware", m - d * 0.16, m + d * 0.16, 0.42, 8)
+            b = a0 + (a1 - a0) * (i + 0.5) / n
+            for z in (-1, 1):
+                g.bolt(q @ V((math.cos(b) * 2.95, math.sin(b) * 2.95, z * 0.35)), f.to_3x3() @ V((0, 0, z)), 0.12)
+    for a in (44, 136, 270):
+        at = f @ V((math.cos(math.radians(a)) * 2.95, math.sin(math.radians(a)) * 2.95, 0))
+        low = V((at.x * 0.86, CORE.y + (at.y - CORE.y) * 0.86, -8.7))
+        g.rod(k, "Hardware", low, at, 0.34, 5)
+        g.rod(k, "Accent", at.lerp(low, 0.02), at.lerp(low, 0.38), 0.52, 5)
+    beam(g, CORE + V((0, -0.5, 1.4)), LEAN @ yv(-12.4), 0.7, (0, 1))
 
 
 def shells(g):
@@ -718,7 +763,7 @@ def cradle(g):
             g.window(f, way([(4.1, -5.6), (5.1, -5.4), (5.4, -7.5), (4.2, -7.5)]), 0.75, bars=2)
             for z in (-5.6, -6.6, -7.6):
                 c = middle(way([(3.3, z - 0.15), (6.0, z - 0.15), (6.0, z + 0.15), (3.3, z + 0.15)]))
-                g.lid(k if z != -6.6 else o, "Copper", f, [(c.x + x, c.y + y) for x, y in box(-0.66, -0.14, 0.66, 0.14)], -0.75, -1.0)
+                g.lid(k if z == -6.6 else o, "Copper", f, [(c.x + x, c.y + y) for x, y in box(-0.66, -0.14, 0.66, 0.14)], -0.75, -1.0)
             # A black shoe with a gold toe.
             y = BACK - 4.8 if back else 4.8
             d = -1 if back else 1
@@ -734,18 +779,18 @@ def cradle(g):
             g.vent(fo @ move(s * y, -8.62) @ Matrix.Rotation(-0.31, 4, "X"), 1.7, 0.55, 2, 0.0, q=o)
             for u in (5.75, 6.9):
                 g.bolt((s * u, y - d * 0.8, -8.12), Z, 0.2, "Accent")
-        # Two rams tilt the barrels from the front, two hoses feed the breech from the back.
-        g.ram((s * 2.3, 4.6, -7.7), lean(s * 2.3, -12.3, -2.5), 0.5)
-        g.block(k, "Primary", s * 1.5, s * 3.1, 3.7, 5.5, -8.6, -7.9)
-        g.hose([(s * 3.6, -4.9, -8.0), (s * 4.1, -5.3, -6.2), (s * 4.2, -4.2, -4.6), lean(s * 3.4, -13.3, 0.6)], 0.42, "Hardware", 2.3)
+        # Two rams tilt the barrels from the back, where they leave the core in sight, and two hoses feed the breech.
+        g.ram((s * 1.75, -4.9, -7.7), lean(s * 1.75, -11.3, 2.5), 0.5)
+        g.block(k, "Primary", s * 0.95, s * 2.55, -5.8, -4.0, -8.6, -7.9)
+        g.hose([(s * 3.6, -4.9, -8.0), (s * 4.1, -5.3, -6.2), (s * 4.2, -4.2, -4.6), lean(s * 3.4, -12.5, 0.6)], 0.42, "Hardware", 2.3, smooth=1)
 
 
 def foot(g):
-    """A round foot that broke into seven slabs. The ground burns in the gaps, and light rises from its middle to the core."""
+    """A round foot that broke into seven slabs. The ground burns in the gaps."""
     k, o = g.k, g.o
     g.husk(k, "Hardware", (0, 0, -9.2), (0, 0, -9.85), [(0, 7.1), (0.7, 7.1), (1, 6.8)], 16, end=True)
     with g.tint(lambda at: blend([HOT, FIRE, RED, RED, DEEP], (math.hypot(at.x, at.y) - 0.6) / 6.2)):
-        rows = [[(math.cos(TAU * i / 16) * r, math.sin(TAU * i / 16) * r, z) for i in range(16)] for r, z in ((6.9, -9.3), (6.9, -8.95), (3.6, -8.9), (0.8, -8.85))]
+        rows = [[(math.cos(TAU * i / 16) * r, math.sin(TAU * i / 16) * r, z) for i in range(16)] for r, z in ((6.9, -9.3), (6.9, -8.95), (0.9, -8.85))]
         g.skin(k, "Glow", rows, end=True)
     n = 7
     dice = random.Random(12)
@@ -756,7 +801,7 @@ def foot(g):
         polar = [(2.3, a0 + 0.12), (4.4, a0 + j[0]), (7.2, a0 + 0.02), (7.35, (a0 + a1) / 2), (7.2, a1 - 0.03), (4.6, a1 + j[3] * 0.8 - 0.04), (2.4, a1 - 0.15)]
         shape = [(math.cos(a) * r, math.sin(a) * r) for r, a in polar]
         f = move(0, 0, -9.05 + lift * 0.5)
-        g.armor(f, shape, 0.75, 0.12)
+        g.armor(f, shape, 0.75, 0.12, back=False)
         g.studs(f, shape, 0.75, 0.3, 0.14, space=1.2)
         m = (a0 + a1) / 2
         q = f @ Matrix.Rotation(m, 4, "Z")
@@ -768,14 +813,12 @@ def foot(g):
             g.window(q, [(4.0, -0.4), (5.7, -0.75), (5.9, 0.0), (5.7, 0.75), (4.0, 0.4)], 0.95)
         for v in (-1.9, 1.9):
             g.trace(q, [(4.3, v * 0.85), (5.6, v * 1.1), (6.6, v * 1.1)], 0.75, (0, 2), 0.1)
-    # The crater in the middle and the light that rises out of it.
-    low, top = V((0, -1.3, -8.9)), LEAN @ (CORE - yv(REACH * 0.6))
-    g.husk(k, "Copper", low + V((0, 0, -0.2)), low + V((0, 0, 1.0)), [(0, 2.1), (0.8, 1.75), (1, 1.55), (0.3, 1.0)], 10)
-    with g.tint(lambda at: blend([HOT, FIRE, RED], abs((at.z - low.z) / (top.z - low.z) - 0.45) * 2.1)):
-        g.husk(k, "Glow", low, top, [(0, 1.4), (0.3, 0.75), (0.6, 0.5), (1, 1.1)], 7)
+    # The crater in the middle, where the core sits.
+    low = V((0, CORE.y, -8.9))
+    g.husk(k, "Copper", low + V((0, 0, -0.2)), low + V((0, 0, 1.0)), [(0, 2.4), (0.8, 2.1), (1, 1.7)], 8)
     for i in range(6):
         a = TAU * i / 6
-        g.bolt(low + V((math.cos(a) * 1.9, math.sin(a) * 1.9, 0.55)), (math.cos(a), math.sin(a), 0.5), 0.17, "Hardware")
+        g.bolt(low + V((math.cos(a) * 2.23, math.sin(a) * 2.23, 0.5)), (math.cos(a), math.sin(a), 0.5), 0.17, "Hardware")
 
 
 def under(g, plates, dark, sides=8, r=6.1):
@@ -800,10 +843,10 @@ def build():
     foot(g)
     under(g, "Secondary", "Primary", 6)
     cradle(g)
+    core(g)
     with g.placed(LEAN):
         barrels(g)
         housing(g)
-        core(g)
         shells(g)
         armor(g)
     return g.done((0, 0, -9.55))

@@ -20,7 +20,7 @@ GRADE = "Forbidden"
 PLAIN = 10480
 PAINTS = dict(
     Primary="#211e30",  # black steel with a breath of violet
-    Secondary="#3b3170",  # night violet enamel
+    Secondary="#211e30",  # the same black, for the horn and the blades
     Accent="#d6b06a",  # gold
     Copper="#94723e",  # old gold
     Hardware="#0f0f15",
@@ -310,6 +310,15 @@ def tray(q, ch, w, rows, lo, hi, side=0.12, end=0.16, rise=0.0):
             bm.faces.new((low[j], low[j + 1], top[j + 1], top[j]))
     quilt(q, ch, rings, mids)
     quilt(q, "Hardware", floor, mids, -1)
+
+
+def plane_(at, x, n):
+    """A plane from its way along and its way out."""
+    n = V(n).normalized()
+    x = (V(x) - n * V(x).dot(n)).normalized()
+    f = Matrix((x, n.cross(x), n)).transposed().to_4x4()
+    f.translation = V(at)
+    return f
 
 
 def facing(bm, f, way):
@@ -606,24 +615,62 @@ def belly(k, m, w, q, half, near, far, up, seed):
         inlay(m, f, [(-half * lean, s * a * (near + 0.17)), (half * lean, s * a * (far + 0.17))], 0.0)
 
 
+# The horn over the hip: a black claw that grows out of the joint and bends back over the bearing.
+HORN = Way([P(-12.1, 0.6), P(-11.85, 3.2), P(-11.8, 5.6), P(-12.3, 7.9), P(-13.4, 9.6), P(-14.95, 10.4)], [(2.25, 1.6), (1.7, 1.36), (1.36, 1.12), (1.02, 0.88), (0.64, 0.56), (0.04, 0.04)], (1, 0, 0.25))
+HOOK = ((0, 1.1), (0.58, 0.78), (1.0, 0.1), (0.74, -0.62), (0, -0.95), (-0.74, -0.62), (-1.0, 0.1), (-0.58, 0.78))
+
+
 def sting(k, m):
-    """The hook over the hip: three black rings like a scorpion's tail, light between them, and a gold sting."""
-    pts = [P(-12.1, 1.4), P(-11.3, 4.7), P(-11.8, 7.7), P(-12.9, 9.5), P(-14.5, 10.0)]
-    w = Way(pts, [(1.3, 1.3), (1.15, 1.2), (0.95, 1.0), (0.65, 0.7), (0.3, 0.3)], (-1, 0, 0.2))
-    with tint(lambda at: blend([DEEP, VIOLET, ICE], (at.z - 1.0) / 8.5)):
-        horn(k, "Glow", pts[:4], (0.95, 0.9, 0.75, 0.4), 6, 1)
-    for t0, t1 in ((0.03, 0.25), (0.3, 0.5), (0.55, 0.74)):
-        around = lambda t, g: [w.at(t) + (SIDE * math.cos(TAU * j / 8 + 0.39) * w.size(t)[0] + w.up(t) * math.sin(TAU * j / 8 + 0.39) * w.size(t)[1]) * g for j in range(8)]
-        skin(k, "Secondary", [around(t0, 1.0), around(t0 + 0.03, 1.16), around(t1 - 0.03, 1.3)], True)
-        skin(k, "Accent", [around(t1 - 0.035, 1.38), around(t1, 1.4), around(t1, 0.7)], True)
-        o = around(t1 - 0.06, 1.3)
-        for j in range(8):
-            rivet_(m, o[j], o[j] - w.at(t1 - 0.06), 0.12)
-        for s in (-1, 1):
-            f = flank(w.at((t0 + t1) / 2) + SIDE * s * w.size((t0 + t1) / 2)[0] * 1.1, s, w.way((t0 + t1) / 2))
-            slab_(k, "Accent", f, [(-0.34, 0), (0, -0.62), (0.34, 0), (0, 0.62)], -0.1, 0.26)
-    horn(k, "Accent", [w.at(0.74), w.at(0.87), w.at(1.0)], (0.75, 0.5, 0.04), 6, 1)
-    clamp_(k, "Hardware", w.at(0.76), w.way(0.76), 0.3, 0.95)
+    """Three black plates that lie over one another like the scales of a claw, cold light under each edge, and a long black point."""
+
+    def around(t, g, drop=0.0):
+        """A ring around the claw. With a `drop` it leans with the bend, and its front is drawn out to a point."""
+        out = []
+        for u, v in HOOK:
+            q = t + drop * (0.45 * v + (0.9 if u == 0 and v > 0 else 0.0))
+            c, n, (a, b) = HORN.at(q), HORN.up(q), HORN.size(q)
+            out.append(c + SIDE * u * a * g + n * v * b * g)
+        return out
+
+    cuts = ((0.0, 0.25, 1.1, 1.1), (0.22, 0.43, 0.94, 1.12), (0.4, 0.57, 0.92, 1.14))
+    lean = 0.12
+    for i, (t0, t1, g0, g1) in enumerate(cuts):
+        n = t1 - t0
+        ring = lambda q: around(t0 + n * q, g0 + (g1 - g0) * q, lean * min(1.0, q * 1.6))
+        rows = [ring(q) for q in (0.0, 0.45, 0.94)]
+        skin(k, "Secondary", rows, True, True)
+        solid(k, "Accent", [ring(0.9), around(t1 - 0.012, g1 + 0.09, lean), around(t1 + 0.004, g1 + 0.08, lean)])
+        with tint(lambda at: blend([VIOLET, VIOLET, ICE], (at.z - 3.5) / 9)):
+            solid(k, "Glow", [around(t1 - 0.03, g1 - 0.08, lean), around(t1 + 0.028, g1 - 0.05, lean)])
+        # a gold thorn on its back, and close up a gold line that follows the bend on both flanks
+        up, d, c = HORN.up(t0 + n * 0.6), HORN.way(t0 + n * 0.6), [r[0] for r in rows]
+        solid(k, "Accent", [[c[0].lerp(c[1], 0.7) + SIDE * x * 0.15, c[2] + SIDE * x * 0.11, c[2] + up * 0.5 + d * 0.3 + SIDE * x * 0.03, c[1].lerp(c[2], 0.35) + up * 0.22 + SIDE * x * 0.08] for x in (1, -1)])
+        for j in (2, 6):
+            pipe(m, "Accent", [r[j] for r in rows], 0.1, 4, 1)
+        for j in (1, 3, 5, 7):  # close up: fine seams along the edges, and studs over the gold
+            pipe(m, "Copper", [r[j] for r in rows], 0.055, 4, 1)
+        o = ring(0.8)
+        for j, e in enumerate(o):
+            f = o[(j + 1) % 8]
+            rivet_(m, (e + f) / 2, (e + f) / 2 - HORN.at(t0 + n * 0.8), 0.13)
+        for x, j in ((1, 2), (-1, 6)):  # an inlay that ends in a stud, on the wide facets of each flank
+            for j1 in (j - x, j + x):
+                e = [r[j].lerp(r[j1 % 8], q) for r, q in zip((ring(0.0), ring(0.33), ring(0.66)), (0.7, 0.55, 0.3))]
+                pipe(m, "Accent", e, 0.06, 4, 1)
+                rivet_(m, e[2], e[2] - HORN.at(t0 + n * 0.66), 0.12)
+    # the point: a black blade with a gold line on its back and a ring where it starts
+    solid(k, "Hardware", [around(t, g) for t, g in ((0.52, 0.92), (0.72, 1.0), (0.84, 1.0), (0.93, 1.0), (1.0, 1.0))])
+    pipe(k, "Accent", [around(t, 1.03)[0] for t in (0.68, 0.76, 0.85, 0.94)], 0.13, 3, 1)
+    for t in (0.72, 0.765, 0.81, 0.855):
+        r = around(t, 1.05)
+        pipe(m, "Primary", [*r, r[0]], 0.07, 4, 1)
+    # its root: two claws of armor that hold the barrel of the joint, with gold edges
+    c = HIP + V((2.9, 0, 0))
+    for s in (-1, 1):
+        for q, ch, r1, w, a0 in ((m, "Accent", 2.14, 0.42, -0.62), (k, "Secondary", 2.28, 0.3, -0.52)):
+            sector(q, ch, c, *sorted((s * (1.46 - w), s * (1.46 + w))), 1.7, r1, a0, 1.5, 4)
+        for a in (-0.3, 0.3):
+            nut(m, face(pol(c, 2.28, a, s * 1.46), SIDE, V((-math.sin(a), 0, math.cos(a))), V((math.cos(a), 0, math.sin(a)))), 0, 0, 0, 0.13)
 
 
 def thigh(k, m):
@@ -637,7 +684,7 @@ def thigh(k, m):
         for x, y in ((-2.4, 0.5), (-2.4, -0.5), (-1.0, 0.7), (-1.0, -0.7)):
             nut(m, f, x * lean, y, 0.5, 0.17)
     river(k, m, CREST, dusk, 0.95, 0.75, 7, 0.02, 0.86)
-    cuts = ((0.015, 0.21), (0.19, 0.42), (0.4, 0.62), (0.6, 0.81), (0.79, 0.985))
+    cuts = ((0.04, 0.22), (0.2, 0.42), (0.4, 0.62), (0.6, 0.81), (0.79, 0.985))
     for i, (t0, t1) in enumerate(cuts):
         crest_plate(k, m, CREST, t0, t1, 10 + 3 * i, i < 4, (0.0, 0.7, 0.9, 0.8, 0.0)[i], 0.45 if i < 4 else 0.0, None if i < 4 else False)
     belly(k, m, CREST, 0.89, 0.8, 0.55, 0.3, 0.0, 210)
@@ -651,7 +698,7 @@ def thigh(k, m):
     a, b = th(4.2, -2.3), th(16.4, -3.0)
     for s in (-1, 1):
         ram_(k, m, a + SIDE * s * 1.25, b + SIDE * s * 1.25, 0.55)
-        cable(k, m, [th(3.4, 1.0, s * 1.6), th(7.0, 1.6, s * 1.5), th(11.0, 1.3, s * 1.45), th(15.0, 1.6, s * 1.5), th(17.4, 1.2, s * 1.6)], 0.24)
+        cable(k, m, [th(5.9, 0.7, s * 1.35), th(7.6, 1.5, s * 1.5), th(11.0, 1.3, s * 1.45), th(15.0, 1.6, s * 1.5), th(17.4, 1.2, s * 1.6)], 0.24)
     for p, q in ((th(4.4, -0.6), a), (th(16.2, -0.6), b)):
         stay_(k, m, p, q, 0.5)
         husk(k, "Detail", q - SIDE * 2.1, q + SIDE * 2.1, [(0, 0.3), (1, 0.3)], 6, True, True)
@@ -714,7 +761,7 @@ def eclipse(k, m, s):
         f = face(spot(r, a, high(r)), w, o, n_)
         rows = [[f @ V((math.cos(TAU * i / 14) * size * q, math.sin(TAU * i / 14) * size * q, h)) for i in range(14)] for q, h in ((1.35, -0.06), (1.0, 0.09), (0.86, 0.07), (0.6, -0.04))]
         skin(m, "Primary", rows, False, True)
-        skin(m, "Secondary", [[f @ V((math.cos(TAU * i / 14) * size * q, math.sin(TAU * i / 14) * size * q, h)) for i in range(14)] for q, h in ((1.02, 0.07), (0.98, 0.12), (0.92, 0.07))])
+        skin(m, "Detail", [[f @ V((math.cos(TAU * i / 14) * size * q, math.sin(TAU * i / 14) * size * q, h)) for i in range(14)] for q, h in ((1.02, 0.07), (0.98, 0.12), (0.92, 0.07))])
     for r in (2.12,):
         belt = [[spot(q, TAU * i / 40, high(r) + h) for i in range(40)] for q, h in ((r - 0.03, -0.05), (r - 0.03, 0.08), (r + 0.03, 0.08), (r + 0.03, -0.05))]
         skin(m, "Copper", belt)
@@ -805,6 +852,10 @@ def blade(k, m, points, wide, out, tone, ch="Secondary", thick=0.52, y=0.0, smoo
         for i in range(2, n - 1):
             mid, w = mids[i]
             rivet_(m, mid + SIDE * s * 0.72 * thick * k_(w) + (inner[i] - mid) * 0.42, SIDE * s, 0.12)
+    for i in range(3, n - 1, 3):  # thin gold clasps over the edge of light, close up
+        p, q, w = outer[i], inner[i], mids[i][1]
+        tip = p + (p - q).normalized() * (0.12 * min(1, w * 2) + 0.05)
+        pipe(m, "Accent", [p.lerp(q, 0.24) + SIDE * 0.27, tip + SIDE * 0.08, tip - SIDE * 0.08, p.lerp(q, 0.24) - SIDE * 0.27], 0.07, 4, 1)
     for q, root in spots:
         p = mids[round(q * n)][0].lerp(inner[round(q * n)], 0.5)
         stay_(k, m, root, p, 0.32, 5)
@@ -814,7 +865,7 @@ def blade(k, m, points, wide, out, tone, ch="Secondary", thick=0.52, y=0.0, smoo
 def crescent(k, m):
     """The blade in front of the shin: a thin moon with a cold edge."""
     blade(k, m, [P(14.3, 9.2), P(13.95, 4.6), P(13.5, 0.4), P(13.0, -3.4), P(11.9, -6.4)], lambda t: 0.06 + 1.0 * math.sin(math.pi * min(1, t * 0.92 + 0.03)) ** 0.8, (1, 0, 0),
-          lambda at: blend([DEEP, VIOLET, ICE, HOT], (at.z + 6) / 15), spots=[(q, SHANK.at(min(0.95, t / 19.0))) for q, t in ((0.52, 9.8), (0.68, 13.4), (0.86, 17.6))])
+          lambda at: blend([DEEP, VIOLET, VIOLET, ICE], (at.z + 6) / 15), spots=[(q, SHANK.at(min(0.95, t / 19.0))) for q, t in ((0.52, 9.8), (0.68, 13.4), (0.86, 17.6))])
 
 
 def foot(k, m):

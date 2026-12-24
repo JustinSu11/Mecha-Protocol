@@ -98,8 +98,9 @@ def clouds(tones, size=0.55):
     return lambda at: blend(tones, 0.5 + 0.85 * noise.noise(V(at) * size) + 0.35 * noise.noise(V(at) * size * 2.6))
 
 
-# What shows in the windows, their sparks, and the dark light inside a joint. The other two legs set their own.
-SKY = [clouds([MOSS, SICK, PALE, HOT]), HOT, DEEP]
+# What shows in the windows, their sparks, the dark light inside a joint, and the bright middle of a window. The other two legs set their
+# own.
+SKY = [clouds([DEEP, MOSS, MOSS, SICK]), HOT, DEEP, HOT]
 
 
 # ---------------------------------------------------------------- lines and plates
@@ -274,8 +275,13 @@ class Limb:
             bm = self.k.mesh["Glow"]
             edge = [bm.verts.new(f @ V((p[0], p[1], z + 0.13))) for p in outline]
             top = bm.verts.new(f @ V((sum(p[0] for p in outline) / len(edge), sum(p[1] for p in outline) / len(edge), z + 0.2)))
+            # Closed at the back, or it may come out inside out and then all of it counts as hidden.
+            low = bm.verts.new(top.co + (f @ V((0, 0, -0.3)) - f @ V((0, 0, 0))))
             for i, v in enumerate(edge):
                 bm.faces.new((v, edge[(i + 1) % len(edge)], top))
+                bm.faces.new((edge[(i + 1) % len(edge)], v, low))
+        if len(SKY) > 3 and not tone:
+            TINTS[-2] = (TINTS[-2][0], SKY[3])
         self.rimmed(frame_ or self.k, f, inset(outline, -0.08), z, 0.18, 0.24, deep=False)
         dice = random.Random(seed)
         mid = sum((V((p[0], p[1])) for p in outline), V((0, 0))) / len(outline)
@@ -309,7 +315,7 @@ class Limb:
 
     # Armor along a line
 
-    def hull(self, line, stations, cut=CUT, ch="Primary", rim="Accent", thick=0.45, lip=0.2, point=0.0, back=0.0, q=None, tip=False):
+    def hull(self, line, stations, cut=CUT, ch="Primary", rim="Accent", thick=0.45, lip=0.2, point=0.0, back=0.0, q=None, tip=False, deep=0.21):
         """A bent plate along a line, in a thin gold tray. Stations: (s, half width, height, how far out). `point` pulls the middle of
         its lower end out to a chevron, `back` that of its upper end, and a `tip` runs out to a sharp end there. Returns place(s, i): a frame on its i-th face there."""
         q = q or self.k
@@ -324,9 +330,9 @@ class Limb:
             return line(s + pull, out + n * h - sink, y * (w + grow))
 
         def row(s, k, sink, ends):
-            deep = 0.05 if tip and s == s1 else thick
+            under = 0.05 if tip and s == s1 else thick
             pts = [tuple(spot(s, y * k, n, ends, sink)) for y, n in cut]
-            low = [tuple(spot(s, y * k * 0.93, n, ends - min(thick * 0.6, number(table, s)[0] * 0.5), sink + deep)) for y, n in reversed(cut)]
+            low = [tuple(spot(s, y * k * 0.93, n, ends - min(thick * 0.6, number(table, s)[0] * 0.5), sink + under)) for y, n in reversed(cut)]
             return pts + low
 
         mids = [r[0] for r in table[1:-1]]
@@ -339,7 +345,7 @@ class Limb:
                 w, h, out = number(table, at)
                 pts = []
                 sharp = 0.1 if tip and s > s1 else 1
-                for part_, sink in ((cut, 0.21 if sharp == 1 else 0.12), (cut[::-1], 0.21 + thick_ * sharp)):
+                for part_, sink in ((cut, deep if sharp == 1 else 0.12), (cut[::-1], deep + thick_ * sharp)):
                     for y, n in part_:
                         much = max(n, 0) / reach
                         pull = -point * much * max(0, 1 - (at - s0) / 2.2) + back * much * max(0, 1 - (s1 - at) / 2.2)
@@ -397,10 +403,10 @@ class Limb:
             at = mid.lerp(b, t)
             spun(o, "Hardware", at - d * 0.25, at + d * 0.25, [(0, r * 0.6), (0.5, r * 0.82), (1, r * 0.6)], 12)
 
-    def hose(self, pts, r=0.34, every=2.4, foot=None, ch="Hardware", collar="Accent"):
+    def hose(self, pts, r=0.34, every=2.4, foot=None, ch="Hardware", collar="Accent", smooth=2):
         """A hose with a gold clamp every few studs. `foot(p)` gives the spot that a clamp's strut stands on."""
         k, o = self.k, self.o
-        path = pipe(k, ch, pts, r, 4, 2)
+        path = pipe(k, ch, pts, r, 4, smooth)
         fine = curve([V(p) for p in pts], 8)
         gone = every * 0.5
         for a, b in zip(fine, fine[1:]):
@@ -423,8 +429,9 @@ class Limb:
                 at, d = a.lerp(b, x - int(x)), (b - a).normalized()
                 self.husk(o, ch, at - d * 0.09, at + d * 0.09, [(0, r * 0.95), (0.5, r * 1.2), (1, r * 0.95)], 8)
 
-    def barrel(self, at, r, half, sides=10, rim="Accent"):
-        """A joint along y: a black drum with raised rings, gold bands between them, and fine ribs close up."""
+    def barrel(self, at, r, half, sides=10, rim="Accent", hidden=None):
+        """A joint along y: a black drum with raised rings, gold bands between them, and fine ribs close up, but none on the side
+        that looks to `hidden`, where another piece covers it."""
         k, o, at = self.k, self.o, V(at)
         self.husk(k, "Hardware", at - Yv * half * 0.75, at + Yv * half * 0.75, [(0, r * 0.8), (1, r * 0.8)], sides)
         spun(k, "Hardware", at - Yv * half * 0.18, at + Yv * half * 0.18, [(0, r * 0.95), (1, r * 0.95)], sides)
@@ -434,6 +441,8 @@ class Limb:
         for i in range(sides):
             a = TAU * (i + 0.5) / sides
             out = V((math.cos(a), 0, math.sin(a)))
+            if hidden and out.dot(hidden) > 0.4:
+                continue
             for y in (-0.82, 0.0, 0.82):
                 o.slab("Detail" if y else "Accent", face(at + Yv * y * half + out * r * (0.94 if y else 0.92), Yv, out.cross(Yv), out), rect(half * 0.16, r * 0.2, 0.05), 0.12, 0.03)
 
@@ -526,7 +535,7 @@ def under_thigh(g, collar="Accent", wide=1.5):
         g.k.slab(collar, face(e + RISE * 1.2, WAY, Yv, RISE), rect(1.8, wide * 2 + 2.9, 0.3), 0.5, 0.1)
     for s in (-1, 1):
         g.ram(a + Yv * s * wide, b + Yv * s * wide, 0.78)
-        g.hose([by(4.6, -1.4, s * 2.7), by(8.0, -2.5, s * 3.2), by(12.0, -2.4, s * 3.1), by(LONG - 3.4, -1.3, s * 2.6)], 0.36, 2.2, lambda q: by((q - HIP).dot(WAY), -0.8, q.y * 0.4))
+        g.hose([by(4.6, -1.4, s * 2.7), by(8.0, -2.5, s * 3.2), by(12.0, -2.4, s * 3.1), by(LONG - 3.4, -1.3, s * 2.6)], 0.36, 2.6, lambda q: by((q - HIP).dot(WAY), -0.8, q.y * 0.4))
     c = a.lerp(b, 0.36)
     g.k.slab("Primary", face(c - RISE * 0.9, WAY, Yv, -RISE), rect(1.5, wide * 2 + 1.0, 0.3), 0.4, 0.1)
     g.bolt(c - RISE * 1.3, -RISE, 0.3, collar)
@@ -542,7 +551,7 @@ def inside(g, tone, n=6, collar="Accent", plate="Primary"):
         g.k.slab("Hardware", face(e, SHIN, Yv, FRONT), rect(1.4, 5.0, 0.3), 3.2, 0.1)
     for s in (-1, 1):
         g.ram(ra + Yv * s * 1.6, rb + Yv * s * 1.6, 0.72)
-        g.hose([on(2.0, 1.0, s * 2.7), on(6.5, 0.2, s * 3.0), on(14.5, 0.0, s * 2.7), on(21.4, 0.4, s * 2.2)], 0.36, 2.3, lambda q: on((q - KNEE).dot(SHIN), 0.0, q.y * 0.35))
+        g.hose([on(2.0, 1.0, s * 2.7), on(6.5, 0.2, s * 3.0), on(14.5, 0.0, s * 2.7), on(21.4, 0.4, s * 2.2)], 0.36, 2.6, lambda q: on((q - KNEE).dot(SHIN), 0.0, q.y * 0.35))
     # Both hoses end in one block on the frame.
     g.prism(g.k, "Hardware", face(on(22.0, -0.5), SHIN, Yv, FRONT), rect(1.3, 5.4), 1.8)
 
@@ -560,43 +569,56 @@ def sickle(at):
     return blend([DEEP, MOSS, SICK, PALE], 0.42 + 0.75 * noise.noise(v * 0.45) + 0.3 * noise.noise(v * 1.5))
 
 
-def tongue(g, line, s, n, y, long, wide, tone, rise=1.4):
-    """A tongue of pale fire that lies on the light and licks along it."""
-    k = g.k
-    w = 1 if y > 0 else -1
-    rows = []
-    for t, q in ((0, 0.5), (0.45, 1.0), (1, 0.04)):
-        c = (s + long * t, n + rise * t * t, y + w * (0.12 + 0.5 * math.sin(math.pi * t)))
-        rows.append([tuple(line(c[0] - wide * q * 0.5, c[1] + wide * q * 0.5, c[2])), tuple(line(c[0], c[1], c[2] + w * 0.32 * q)), tuple(line(c[0] + wide * q * 0.5, c[1] - wide * q * 0.5, c[2])), tuple(line(c[0], c[1], c[2] - w * 0.5 * q))])
-    with g.tint(tone):
-        k.loft("Glow", FLAT, rows)
+# Where the ribs grip the blade, half of a cut through its light (to the side, out) and how bright it is there: the darkest green lies
+# against the armor, the white line runs over the middle of the flank, and the honed edge below is dark again.
+RIBS = ((4.4, 0.92), (8.1, 0.97), (12.6, 1.0), (17.4, 1.0), (22.5, 1.0), (28.7, 1.0), (32.4, 0.93))
+GLASS = [(1.5, 1.4, 0.25), (2.2, 0.75, 0.12), (2.2, 0.1, 0.45), (2.08, -0.45, 0.8), (1.88, -0.92, 0.8), (1.45, -1.5, 0.42), (0.85, -1.95, 0.14), (0, -2.22, 0.02)]
+LAMP = [DEEP, MOSS, SICK, PALE, HOT]
+
+
+def fading(s):
+    """How much of the light is left: it dies down before it reaches the collar at each end."""
+    return min(1, 0.3 + max(0, s - 1.0) / 3.2) * min(1, 0.22 + max(0, END - 9.6 - s) / 4.4)
 
 
 def blade_of_light(g):
-    """The scythe itself: a long blade of green glass light with a white-hot edge inside, and pale flames that lick up along it."""
+    """The scythe itself: a rounded blade of green light, dark along its edges and at the ribs, with a thin white line inside that runs its
+    whole length and dies down before the collars at both ends."""
     k = g.k
-    rows, edge = [], []
-    steps = 16
-    for i in range(steps + 1):
-        s = 0.6 + (END - 7.6) * i / steps
-        grow = min(1, 0.55 + s / 9) * min(1, (END - s) / 13 + 0.2)
-        rows.append([tuple(SWEEP(s, n * grow, y * grow)) for y, n in ((0, 1.7), (2.2, 0.6), (1.5, -0.8), (0, -1.9), (-1.5, -0.8), (-2.2, 0.6))])
-        edge.append([tuple(SWEEP(s, n * grow, y * grow)) for y, n in ((0.55, -1.5), (0, -2.5), (-0.55, -1.5))])
-    with g.tint(sickle):
-        k.loft("Glow", FLAT, rows)
-    with g.tint(HOT):
-        k.loft("Glow", FLAT, edge)
-    for i in range(10):
-        s = 2.6 + 3.3 * i
-        grow = min(1, 0.55 + s / 9) * min(1, (END - s) / 13 + 0.2)
-        for w in (-1, 1):
-            tongue(g, SWEEP, s, -0.9 * grow, w * 1.45 * grow, 4.8 * grow + 0.4, 1.55 * grow, HOT if i % 2 else PALE)
+    stops = [(0.7, 0.62), (2.2, 0.8)]
+    for (s, grow), after in zip(RIBS, [*RIBS[1:], (END - 10.0, 0.8)]):
+        gap = after[0] - s
+        stops.append((s, 0.95 * grow, 0.42))
+        stops += [(s + gap * u, 1.03 * (grow + (after[1] - grow) * u), 1.0) for u in ((0.3, 0.7) if gap > 5.5 else (0.5,))]
+    # It slips into the collar well clear of its rim.
+    stops += [(END - 10.0, 0.76, 0.6), (END - 9.1, 0.6, 0.4)]
+    halves = GLASS + [(-y, n, lit) for y, n, lit in GLASS[-2::-1]]
+    bm = k.mesh["Glow"]
+    rows = []
+    for s, grow, *near in stops:
+        row = []
+        for y, n, lit in halves:
+            with g.tint(blend(LAMP, 0.76 * lit * fading(s) * (near or [0.8])[0])):
+                row.append(bm.verts.new(SWEEP(s, n * grow, y * grow)))
+        rows.append(row)
+    for low, top in zip(rows, rows[1:]):
+        for i in range(len(halves)):
+            j = (i + 1) % len(halves)
+            bm.faces.new((low[i], top[i], top[j], low[j]))
+    # The white line, thin as a wire at both ends.
+    for w in (-1, 1):
+        with g.tint(lambda at: blend([MOSS, SICK, PALE, HOT, HOT], fading(min((r[0] for r in stops), key=lambda q: (SWEEP(q) - V(at)).length)))):
+            line = []
+            for s, grow, *_ in stops:
+                thick = 0.25 * fading(s) ** 0.7
+                line.append([tuple(SWEEP(s, (-0.68 + a) * grow, w * (2.0 + b) * grow)) for a, b in ((thick, -0.02), (0, 0.8 * thick), (-thick, -0.14))])
+            g.skin(k, "Glow", [[V(q) for q in (r if w > 0 else r[::-1])] for r in line])
 
 
 def claw_ring(g, s, grow=1.0):
     """A black claw that grips the light from below, with gold points on its flanks."""
     k = g.k
-    shape = [(2.8, 1.3), (2.8, 0.3), (1.95, -1.3), (0, -2.85), (-1.95, -1.3), (-2.8, 0.3), (-2.8, 1.3)]
+    shape = [(2.8, 1.3), (2.75, -0.3), (1.9, -1.9), (0, -2.9), (-1.9, -1.9), (-2.75, -0.3), (-2.8, 1.3)]
     inner = [(y * 0.82, n * 0.84 + 0.1) for y, n in reversed(shape)]
     for q, ch, a, b, m in ((k, "Primary", -0.42, 0.42, 1.0), (g.o, "Accent", -0.18, 0.18, 1.06)):
         q.loft(ch, FLAT, [[tuple(SWEEP(s + x, n * grow * m, y * grow * m)) for y, n in shape + inner] for x in (a, b)])
@@ -624,7 +646,7 @@ def seal(g, f, name, size=1.0, h=0.3):
 
 def barding(g, stations, point, name, seed, windows=True):
     """One plate of the horse's armor over the light: a seal of gold on its face and windows in its cheeks."""
-    place = g.hull(SWEEP, stations, point=point, thick=0.6)
+    place = g.hull(SWEEP, stations, point=point, thick=0.8, deep=0.3)
     s0, s1 = stations[0][0], stations[-1][0]
     mid, long = (s0 + s1) / 2, s1 - s0
     w = number(stations, mid)[0]
@@ -729,6 +751,13 @@ def reaper(g):
     line = [(a, 1.75, 1.7, -1.7), (a + 2.4, 1.35, 1.75, -1.5), (a + 5.6, 0.8, 1.15, -0.95), (END, 0.1, 0.06, -0.06)]
     k.loft("Primary", FLAT, [[tuple(SWEEP(s, n, y)) for y, n in ((0, up), (w, up * 0.35), (w * 0.8, low * 0.4), (-w * 0.8, low * 0.4), (-w, up * 0.35))] for s, w, up, low in line])
     k.loft("Secondary", FLAT, [[tuple(SWEEP(s, n, y)) for y, n in ((w * 0.62, low * 0.3), (0, low * 1.35 - 0.2), (-w * 0.62, low * 0.3))] for s, w, up, low in line])
+    # Rings of growth across the bone, as on the horn of a ram.
+    for s in (a + 1.75, a + 4.75, a + 6.4):
+        w, _, low = number(line, s)
+        edge = [(w * 0.62, low * 0.32), (w * 0.33, low * 0.86), (0, low * 1.35 - 0.2)]
+        edge += [(-y, n) for y, n in edge[-2::-1]]
+        out = lambda q: [tuple(SWEEP(s + x, n - lift * 0.8, y + math.copysign(lift, y) * (abs(y) > 0.01))) for x, lift in (q,) for y, n in edge]
+        k.loft("Secondary", FLAT, [out((x, lift)) for x, lift in ((-0.42, -0.06), (-0.26, 0.24), (0.26, 0.24), (0.42, -0.06))])
     for s in (-1, 1):
         pipe(k, "Accent", [SWEEP(q, up * 0.35, s * w) for q, w, up, low in line], lambda t: 0.2 - 0.1 * t, 4, 1)
     pipe(k, "Accent", [SWEEP(q, up, 0) for q, w, up, low in line], lambda t: 0.26 - 0.16 * t, 4, 1)
@@ -768,7 +797,7 @@ def shin(g):
     g.barrel(KNEE, 2.8, 3.95)
     inside(g, lambda at: blend([SICK, PALE, HOT], 0.5 + noise.noise(at)))
     blade_of_light(g)
-    for s, grow in ((4.4, 0.92), (8.1, 0.97), (12.6, 1.0), (17.4, 1.0), (22.5, 1.0), (28.7, 1.0), (32.4, 0.93)):
+    for s, grow in RIBS:
         claw_ring(g, s, grow)
     for s, t in ((8.1, 15.2), (17.4, 6.8)):
         bracket(g, on(t, 0.6), SWEEP(s, -2.0) - on(t, 0.6), (SWEEP(s, -2.0) - on(t, 0.6)).length, (0.6, 1.0))
@@ -843,7 +872,7 @@ def cheek(g, s):
     e = by(3.3, -1.1, s * (y + 0.72))
     g.eye(e, s, 1.75)
     e = by(LONG, 0, s * (y + 0.72))
-    g.eye(e, s, 2.15, sides=12)
+    g.eye(e, s, 2.15)
     shoe, inner = [], []
     for i in range(11):
         a = math.radians(-60 + 300 * i / 10)
