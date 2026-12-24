@@ -282,27 +282,45 @@ environment.workspace.Raycast = function(_, from, way)
 		},
 	}
 end
+local function chase(steer: string, from, enemyAt, what: string)
+	local mech = newMech(steer, from, Vector3.new(0, 0, -1))
+	local enemy = newMech(steer, enemyAt, Vector3.new(0, 0, 1))
+	Bots.add(mech, { miss = 0, reaction = 0, repairsBelow = 0 }, function()
+		return { mech, enemy }
+	end)
+	local seconds, nearest = 0, math.huge
+	while nearest > 100 and seconds < 60 do
+		run(mech)
+		seconds += FRAME
+		nearest = math.min(nearest, (enemy.PrimaryPart.Position - mech.PrimaryPart.Position).Magnitude)
+	end
+	assert(nearest <= 100, `A {steer} bot {what}`)
+	-- The loop drives every bot there is, so this one stops thinking about it.
+	mech.Parent, mech.PrimaryPart = nil, nil
+end
 -- The arena's wrecks and heaps are a few hundred studs wide, and a match lasts minutes, so nobody may wait a minute for a
 -- bot. The bot starts in front of the middle of the wall, which is the longest way around, and a bit beside it.
 for _, steer in { "strafe", "car", "tank" } do
 	for _, width in { 70, 140, 300, 500 } do
 		for _, aside in { 0, 40 } do
 			walls = { { at = Vector3.new(aside, 0, -155), size = Vector3.new(width, 0, 10) } }
-			local mech = newMech(steer, Vector3.zero, Vector3.new(0, 0, -1))
-			local enemy = newMech(steer, Vector3.new(0, 0, -350), Vector3.new(0, 0, 1))
-			Bots.add(mech, { miss = 0, reaction = 0, repairsBelow = 0 }, function()
-				return { mech, enemy }
-			end)
-			local seconds, nearest = 0, math.huge
-			while nearest > 100 and seconds < 60 do
-				run(mech)
-				seconds += FRAME
-				nearest = math.min(nearest, (enemy.PrimaryPart.Position - mech.PrimaryPart.Position).Magnitude)
-			end
-			assert(nearest <= 100, `A {steer} bot {aside} beside the middle never got around a wall of {width} studs`)
-			-- The loop drives every bot there is, so this one stops thinking about it.
-			mech.Parent, mech.PrimaryPart = nil, nil
+			local what = `{aside} beside the middle never got around a wall of {width} studs`
+			chase(steer, Vector3.zero, Vector3.new(0, 0, -350), what)
 		end
+	end
+end
+
+-- On the real map a bot on legs stepped back and forth for 28 seconds between a wall and a chimney, on 2026-12-24. With
+-- something on both sides of it, neither way along the wall leads out. It has to back out first, and then go around.
+for _, steer in { "strafe", "car", "tank" } do
+	for _, deep in { 60, 120 } do
+		-- A wall in front of it, and one on each side that comes toward it. It has 15 studs to each of those.
+		walls = {
+			{ at = Vector3.new(0, 0, -45), size = Vector3.new(130, 0, 10) },
+			{ at = Vector3.new(-50, 0, deep / 2 - 40), size = Vector3.new(10, 0, deep) },
+			{ at = Vector3.new(50, 0, deep / 2 - 40), size = Vector3.new(10, 0, deep) },
+		}
+		chase(steer, Vector3.zero, Vector3.new(0, 0, -350), `never got out of a corner {deep} studs deep`)
 	end
 end
 

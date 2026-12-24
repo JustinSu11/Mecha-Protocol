@@ -124,7 +124,7 @@ local function step(mech: Model, walk: Walk, seconds: number)
 	elseif now - walk.movedAt > STUCK_AFTER then
 		walk.side = -walk.side
 		if Detour.needed(mech) and not Detour.isClear(mech, root, toward, distance) then
-			walk.detour = Detour.start(mech, toward, walk.side, now)
+			walk.detour = Detour.start(mech, root, toward, walk.side, now)
 		else
 			walk.aroundUntil = now + GO_AROUND_FOR
 		end
@@ -132,8 +132,9 @@ local function step(mech: Model, walk: Walk, seconds: number)
 	end
 	local detour = walk.detour
 	if detour then
-		local isClear = Detour.isClear(mech, root, toward, distance)
-		local along, facing = Detour.step(detour, root.CFrame.LookVector, isClear, now)
+		local isClear = Detour.isPast(detour, mech, root, toward, distance)
+		local isOpen = Detour.isOpen(detour, mech, root)
+		local along, facing = Detour.step(detour, root.CFrame.LookVector, isClear, isOpen, now)
 		if along and facing then
 			MechDrive.step(mech, along, seconds, false, facing)
 			return
