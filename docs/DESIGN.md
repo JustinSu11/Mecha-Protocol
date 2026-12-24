@@ -39,7 +39,7 @@ The table ties each system to the story. These are first ideas to change freely.
 | Match          | A fight announced on every prisoner's screen                                                                    |
 | Squads         | Prisoners who agreed to watch each other's backs                                                                |
 | Hangar ring    | The prison block around the yard, where prisoners live and build                                                |
-| The start | The point of no return. The ground opens under every mech in the yard, shuffles the prisoners and lifts them into the fight |
+| The start | The point of no return. The screen goes to the loading picture, and the prisoners come up on lifts, shuffled, into the fight |
 | Piloting | A prisoner is wired into a rig, and the mech copies their movements |
 | Losing a fight | The mech's death travels back through the rig and kills the pilot |
 | Coming back | A fresh clone of the pilot wakes up in the hangar. Their saved build is untouched and ready to use at full health |
@@ -142,7 +142,7 @@ It is one shared, round place in the middle of the hangar, where everyone waits 
 | Phase  | Length | What happens |
 | ------ | ------ | ------------ |
 | Break  | No clock while nobody is queued, then 20 seconds at most | Everyone is free in the hangar and the yard. Pressing FIGHT queues a player for the next match |
-| Launch | 15 seconds | Starts once the arena has found places for the lifts. While only those places are missing, the screen says "Preparing the arena" instead of a clock at 0:00 (Claude's choice). Every queued player is put into their mech, a hatch opens under each mech, all of them sink at once, and every squad is lifted into the arena at a random place at the same moment |
+| Launch | 15 seconds | Starts once the arena has found places for the lifts. While only those places are missing, the screen says "Preparing the arena" instead of a clock at 0:00 (Claude's choice). Everyone who goes gets a loading screen, and then every squad is lifted into the arena at a random place at the same moment |
 | Fight  | Up to 6 minutes | Nobody can go back to the hangar until they are destroyed or the match ends |
 | End    | 10 seconds at most | Survivors return to the hangar and get paid, the win is paid, and the next break starts |
 
@@ -162,17 +162,26 @@ Justin decided on 2026-12-24: "what if we removed the ready up thing and just ha
 
 The server's side is in the code. The button itself isn't designed yet.
 
+**Who goes into the match**
+
+Justin's words, 2026-12-24 at 11:30 UTC: "No animation then just take the players into a match". Everyone who is queued when the countdown ends goes, wherever they are. How that works is Claude's choice:
+
+- **Into the mech.** 3 seconds before the countdown ends, a queued player's screen saves what they are building and closes the builder and the hangar's windows, the shop included. 2 seconds before the end they get into their mech, out of a spectator's seat too.
+- **Nothing they build is lost.** Changes are saved as usual. A build that can't be saved as it is, such as one with loose parts or one that isn't ready, is not saved: they fight in the mech they saved last, and the changes wait in the builder for their next visit (until they leave the game).
+- **Whoever isn't in a mech at the launch,** such as a pilot who is dead just then, stays queued for the next match and is told why.
+- A mech that isn't queued stays where it is, and so do pilots on foot.
+
 **Entering the arena**
 
-How a mech gets from the yard into the arena is Claude's design, after the plates that lift the tributes into the arena in The Hunger Games, which Justin named for the [arenas](#the-arena):
+Justin's words, 2026-12-24 at 11:30 UTC: "instead of the floor opening up they just get a loading screen and then spawn into a lift bringing them up into the arena". Nothing opens or sinks in the hangar. The seconds are Claude's choice:
 
-1. A dark, round hatch with a glowing orange rim opens on the ground under each mech of a queued player, wherever it stands. A mech in the air is set down on it first, and one above the stage comes down beside it. Together that takes 3 seconds.
-2. All mechs sink through their hatches at once, in 4 seconds. The floor isn't really cut open, so nobody else can fall in. A dark basement under the yard hides the empty sky below the map.
+1. The loading screen covers the view of everyone who goes into the match, wherever they are in the hangar. It has 1 second for that.
+2. Behind it, the server puts each mech on its lift, upright and with its feet on the platform. The screen stays for at least 3 more seconds and at most 8, until the arena is loaded on every player's device. It goes away for everyone at the same moment.
 3. The server picks a random place in the arena for each squad. Nobody is told where the others are.
 4. All lifts rise at the same moment, and weapons turn on when they lock into place. A squad always comes up together on one lift. The bots of the match are on theirs already.
 5. The raised platforms stay where they are for the whole match. They show where squads came up, so players can play detective and track each other down.
 
-The yard and the arena are in the same server, so the server simply moves the mechs while they are out of sight. It should load the area around the new spot on each player's device first, so nobody rises into an empty map.
+The yard and the arena are in the same server, so the server simply moves the mechs while the loading screen covers the view.
 
 **A map with airlocks has no queue,** until the new hangar is in the game: a squad is ready while one of its mechs stands in an airlock that no other squad was in first, which counts like being queued for the clock above. The door shuts in 2 seconds, and the floor sinks with everyone on it. The code tells the two apart by the `HangarDoor` in the airlock models.
 
@@ -211,7 +220,6 @@ Claude chose these details, so they can change:
 
 - `SoloYard.SpawnPoints` holds one lift per squad. Each is a model with two anchored parts: `Platform`, placed where it sits when raised, and `Hatch`, the lid over its shaft. Its shaft is the model under it in `SoloYard.Arena.Shafts`. The server takes the lifts off the map when it starts, closes the holes they leave and puts each one somewhere else every match.
 - `SoloYard.HangarRing.Airlocks` holds one model per squad with an anchored part named `Platform`. In a hangar with a yard that part is an unseen marker on the floor, straight ahead of a dock, and new players get led to it. In a map with airlocks it is their floor, and a second part named `HangarDoor` closes the airlock off from the hangar. Place that door where it sits when open. The code lowers it by its own height to close it.
-- `SoloYard.HangarRing` has the number attribute `StageRadius` if a stage stands in the middle of the yard, so no hatch opens on it.
 - `SoloYard.Arena.ModuleSlots` holds one anchored, invisible part in the middle of each slot that gets a new module every match. Their names set their order. Without this folder, only the 4 by 4 grid in the middle changes.
 - A lift's `Platform` is at least as wide and as long as an airlock's. Both face the way the squad should look.
 - `SoloYard.HangarRing.Docks` holds one model per dock, with two anchored parts: `Rig`, where the pilot stands, and `MechSpot`, the floor under the mech. `BuilderControls.BuildHere` is where the pilot opens the builder.
@@ -478,7 +486,7 @@ Bots are mechs driven by the server. They fill matches so that new players don't
 - **Bots fill every match, as in Fortnite.** Justin, 2026-12-24: "do what fortnite does with bots although im not sure what they do to get quick queues or if they even need to do any bots stuff since they're so popular". Epic [said in 2019](https://www.pcgamer.com/uk/fortnite-is-getting-skill-based-matchmaking-and-bots) that new players meet more bots, and fewer as they improve. How many bots a Fortnite match has is unconfirmed: [leaks](https://insider-gaming.com/fortnite-og-has-up-to-90-bots-per-game/) name 10 to 90.
   - **A match has at least 16 mechs** (Claude's starting value). In Duo and Trio the bots come in whole squads, so it can be one or two mechs more. More players mean fewer bots. This replaces the shares of bots by account level.
   - **A match always starts,** also for a player who is alone, as Justin approved on 2026-12-22. Bots alone never start one. There are never more squads than places, and every squad on the server keeps a place, except where a match couldn't start without it (Claude's choice).
-  - **Bots are built one by one, never all at the launch,** which would stop the server for a moment. In a hangar with a yard that goes on through the break, the fight and the results. A squad takes about 2.6 seconds, so 15 take about 40. A match that starts sooner has fewer bots, down to the minimum of its level (Claude's choice).
+  - **Bots are built one by one, never all at the launch,** which would stop the server for a moment. In a hangar with a yard that goes on through the break, the fight and the results. A squad takes about 2.6 seconds on average, so the 15 that a lone player in Solo needs take about 40. A match that starts sooner has fewer bots, down to the minimum of its level (Claude's choice).
   - An admin's own number of bots still wins.
 - **Three settings decide how hard a bot is:** how far its aim is off, how long it takes to react, and how often it stops to repair. Bots in one match differ a little, so they don't all play alike.
 - **Bots are easier in a player's first three matches.** Justin chose this on 2026-12-23. War Robots does the same: its [first three battles](https://steamcommunity.com/sharedfiles/filedetails/?id=1911859358) are against bots that rarely shoot (a player guide from 2019). Every bot of such a match stays in the easiest quarter of the three settings above, so it misses by 6.5 to 8 degrees instead of 2 to 8. Only matches with damage dealt count toward the three. If players share a match, the newest one decides for everyone. Nothing on screen says so. How much easier they are, and what happens in a shared match, are Claude's choices.

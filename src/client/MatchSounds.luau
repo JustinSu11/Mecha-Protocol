@@ -80,6 +80,11 @@ function MatchSounds.start()
 	yard:GetAttributeChangedSignal("LiftState"):Connect(function()
 		local lift = yard:GetAttribute("LiftState")
 		if lift == "Launching" and isFighter() then
+			if state:GetAttribute("HasYard") == true then
+				-- No airlock, so no door. The lift is all there is.
+				ridesFrom = os.clock()
+				return
+			end
 			ridesFrom = os.clock() + DOOR_SHUTS
 			task.wait(DOOR_SHUTS - DOOR_SLAMS)
 			if ridesFrom then

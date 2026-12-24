@@ -300,6 +300,7 @@ for second = 1, 60 do
 	assert(world.squads.arrived() == 0, "A bot that nobody sees counts as ready")
 end
 assert(built == 6, `{built} bots for 3 squads of 2`)
+assert(world.squads.ready() == 3, "The built squads are counted wrong")
 assert(world.lent == 0, "A bot took a dock")
 -- One squad fewer. It never was there, so it can't fade away in the yard.
 world.squads.gather(2, world.hangar, 61)

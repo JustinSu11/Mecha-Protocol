@@ -123,6 +123,9 @@ modules.BotSquads = {
 		return {}
 	end,
 	gather = noop,
+	ready = function()
+		return 0
+	end,
 	arrived = function()
 		return 0
 	end,

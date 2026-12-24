@@ -1,14 +1,16 @@
--- The start of a match from the hangar with a yard, with the real queue, match loop and lift ride. Justin decided on
+-- The start of a match from the hangar with a yard, with the real queue, match loop, Muster and lift ride. Justin decided on
 -- 2026-12-24: "what if we removed the ready up thing and just have a fight button that will queue players up for a match".
 -- Roblox and the world are stand-ins. The sizes are from docs/maps/giant-bay.md: the yard reaches 3,202 studs
--- from the hangar's middle, its stage 330, the lifts go 352 deep, and the biggest mech is 330 studs in every direction.
+-- from the hangar's middle, the lifts go 352 deep, and the biggest mech is 330 studs in every direction.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 local StarterKit = require("../src/shared/StarterKit")
 
-local MIDDLE, YARD, STAGE, DEPTH = Vector3.new(0, 0, 7500), 3202, 330, 352
+local MIDDLE, YARD, DEPTH = Vector3.new(0, 0, 7500), 3202, 352
+-- Seconds between two updates of the stand-in world.
+local FRAME = 0.25
 
 local function noop() end
 local nothing = setmetatable({}, {
@@ -111,7 +113,6 @@ local function world(count: number, needed: number?)
 		places[index] = model(`Airlock{index}`, { platform })
 	end
 	local ring = model("HangarRing", { model("Airlocks", places) })
-	ring:SetAttribute("StageRadius", STAGE)
 	local yard = model("SoloYard", { ring })
 	yard:SetAttribute("LiftDepth", DEPTH)
 	yard:SetAttribute("HangarMiddle", MIDDLE)
@@ -124,11 +125,10 @@ local function world(count: number, needed: number?)
 	local docked: { [any]: boolean } = {}
 	local squadOf: { [number]: number } = {}
 	local published: any = nil
-	local hatches: { any } = {}
 	local lifts: { any } = {}
 	-- What runs beside the match loop. Each waits on every frame, so the test can look at things meanwhile.
 	local threads: { thread } = {}
-	local made: any = { breaks = false, bots = {}, cantBoard = {} }
+	local made: any = { breaks = false, bots = {}, cantBoard = {}, slow = {}, asked = {}, ready = 0, boards = 0 }
 	made.save = {
 		xp = 0,
 		feats = {},
@@ -164,7 +164,7 @@ local function world(count: number, needed: number?)
 			Heartbeat = {
 				Wait = function()
 					coroutine.yield()
-					return 0.25
+					return FRAME
 				end,
 			},
 		},
@@ -175,7 +175,7 @@ local function world(count: number, needed: number?)
 				return services[name]
 			end,
 		},
-		workspace = object(),
+		workspace = object({ StreamingEnabled = true }),
 		CFrame = CFrame,
 		Vector3 = Vector3,
 		script = { Parent = modules },
@@ -191,8 +191,12 @@ local function world(count: number, needed: number?)
 		end,
 		task = {
 			wait = function(seconds)
-				coroutine.yield()
-				return seconds
+				local waited = 0
+				repeat
+					coroutine.yield()
+					waited += FRAME
+				until waited >= (seconds or 0)
+				return waited
 			end,
 			spawn = function(run, ...)
 				local thread = coroutine.create(run)
@@ -211,19 +215,6 @@ local function world(count: number, needed: number?)
 		return luau.load(fs.readFile(`src/server/{name}.luau`), { environment = environment })()
 	end
 
-	modules.Hatch = {
-		open = function(floor, wide)
-			if made.breaks and #hatches == 1 then
-				error("The second hatch broke")
-			end
-			local hatch = { floor = floor, wide = wide, isOpen = true }
-			table.insert(hatches, hatch)
-			return hatch
-		end,
-		close = function(hatch)
-			hatch.isOpen = false
-		end,
-	}
 	modules.LiftSites = {
 		find = function()
 			local sites = {}
@@ -248,6 +239,10 @@ local function world(count: number, needed: number?)
 		end,
 		remove = noop,
 		place = function(_, lift, site)
+			made.placed = (made.placed or 0) + 1
+			if made.breaks and made.placed == 2 then
+				error("The second lift broke")
+			end
 			lift.platform.CFrame, lift.hatch.CFrame = site, site
 			lift.platform:SetAttribute("Home", site)
 			lift.hatch:SetAttribute("Home", site)
@@ -259,7 +254,7 @@ local function world(count: number, needed: number?)
 		end,
 		-- Bots wait out of sight, 300 studs under one of the places. What the test puts into `bots` goes along.
 		board = function(count)
-			made.asked = count
+			made.botsAsked = count
 			local squads = {}
 			for index, mech in made.bots do
 				mech.frame = CFrame.new(MIDDLE + Vector3.new(0, -300, 2300))
@@ -267,8 +262,8 @@ local function world(count: number, needed: number?)
 			end
 			return squads
 		end,
-		arrived = function()
-			return 0
+		ready = function()
+			return made.ready
 		end,
 	}, { __index = nothing })
 	modules.Docks = setmetatable({
@@ -280,6 +275,7 @@ local function world(count: number, needed: number?)
 		end,
 		-- Gets a player into their mech from anywhere. It doesn't if there is no body to plug in.
 		board = function(player)
+			made.boards += 1
 			if made.cantBoard[player] then
 				return false
 			end
@@ -315,7 +311,10 @@ local function world(count: number, needed: number?)
 		modules[name] = nothing
 	end
 	modules.FriendsHere = nothing
-	for _, name in { "ReadyCheck", "SpawnPlan", "ArenaLaunch", "BotPlan", "Standings", "MatchClock", "Fights", "Queue" } do
+	modules.Spectators = nothing
+	for _, name in
+		{ "Muster", "ReadyCheck", "SpawnPlan", "ArenaLaunch", "BotPlan", "Standings", "MatchClock", "Fights", "Queue" }
+	do
 		modules[name] = load(name)
 	end
 	modules.MatchPay, modules.Match = load("MatchPay"), nil
@@ -324,7 +323,18 @@ local function world(count: number, needed: number?)
 	modules.ArenaLaunch.survey(yard)
 
 	for index = 1, count do
-		players[index] = object({ UserId = index, DisplayName = `Player{index}`, Parent = true })
+		players[index] = object({
+			UserId = index,
+			DisplayName = `Player{index}`,
+			Parent = true,
+			-- This player's device takes `made.slow[index]` seconds to load a place, and Roblox gives up after `most`.
+			RequestStreamAroundAsync = function(_, at, most)
+				made.asked[index] = at
+				for _ = FRAME, math.min(made.slow[index] or 0, most), FRAME do
+					coroutine.yield()
+				end
+			end,
+		})
 	end
 	local server = coroutine.create(function()
 		modules.Match.run(yard, needed or 40, 1)
@@ -372,12 +382,26 @@ local function world(count: number, needed: number?)
 		end
 		return busy
 	end
+	-- An admin's Start leaves the last 3 seconds, in which the queued players get into their mechs.
+	function made.skip()
+		modules.Match.command("start")
+		made.tick(13)
+	end
+	function made.piloted(player: number): boolean
+		return mechs[players[player]] ~= nil
+	end
 	function made.launch()
 		modules.Match.command("start")
-		made.tick()
-		assert(published:GetAttribute("Phase") == "Launch", "The match didn't launch")
+		for _ = 1, 13 do
+			made.tick()
+			if published:GetAttribute("Phase") == "Launch" then
+				return
+			end
+		end
+		error("The match didn't launch")
 	end
-	made.players, made.docked, made.squadOf, made.hatches, made.lifts = players, docked, squadOf, hatches, lifts
+	made.airlocks, made.arena = places, modules.ArenaLaunch
+	made.players, made.docked, made.squadOf, made.lifts = players, docked, squadOf, lifts
 	made.yard, made.state = yard, published
 	return made
 end
@@ -442,30 +466,61 @@ w.setBots(nil)
 w.cantBoard[w.players[1]] = true
 w.queue(1)
 w.tick()
-w.command("skip")
-w.tick()
-assert(w.state:GetAttribute("Phase") == "Break" and w.asked == nil, "Bots started a match alone")
+w.skip()
+assert(w.state:GetAttribute("Phase") == "Break" and w.botsAsked == nil, "Bots started a match alone")
 assert(w.isQueued(1) and w.players[1]:GetAttribute("QueueProblem") ~= nil)
 -- The next try gets them in, on foot. A match has 16 mechs, and only a few bots are built at once at the launch.
 w.cantBoard[w.players[1]] = nil
-w.command("skip")
-w.tick()
+w.ready = 2
+w.skip()
 assert(w.state:GetAttribute("Phase") == "Launch")
 while w.frame() do
 end
 assert(not w.isQueued(1) and w.players[1]:GetAttribute("QueueProblem") == nil, "Still queued after going up")
-assert(w.asked >= 1 and w.asked <= 2, `The launch asked for {w.asked} bots that weren't built yet`)
+assert(w.botsAsked == 2, `The launch asked for {w.botsAsked} bots with 2 built`)
+
+-- Justin decided on 2026-12-24 to take the players into the match from wherever they are. They get into their mechs about
+-- 2 seconds before the countdown ends, and their screens hear of it a moment earlier, to save and close what is open.
+w = world(2, 1)
+w.queue(1)
+w.tick(4 * 16)
+assert(not w.piloted(1) and w.players[1]:GetAttribute("Mustering") == nil, "Pulled away long before the match")
+local left = 20
+repeat
+	w.tick()
+	left = w.state:GetAttribute("TimeLeft")
+until w.players[1]:GetAttribute("Mustering") == true
+assert(left == 3 and not w.piloted(1), `Told with {left} seconds left`)
+assert(w.players[2]:GetAttribute("Mustering") == nil, "Someone who isn't queued is pulled away")
+repeat
+	w.tick()
+until w.piloted(1) or w.state:GetAttribute("Phase") == "Launch"
+assert(w.piloted(1) and w.state:GetAttribute("TimeLeft") == 2, "Not in the mech 2 seconds before the launch")
+w.tick(8)
+assert(w.state:GetAttribute("Phase") == "Launch" and w.boards == 1, `Seated {w.boards} times`)
+assert(w.players[1]:GetAttribute("Mustering") == nil)
+while w.frame() do
+end
+assert(not w.isQueued(1))
+
+-- Leaving the queue in that moment calls it off.
+w = world(2, 1)
+w.queue(1)
+w.tick(4 * 17 + 1)
+assert(w.players[1]:GetAttribute("Mustering") == true)
+w.leave(1)
+w.tick()
+assert(w.players[1]:GetAttribute("Mustering") == nil and not w.piloted(1))
 
 -- After a long wait, the bots are built and fill the match up to 16 mechs.
 w = world(2, 2)
 w.setBots(nil)
-w.tick(400)
+w.ready = 15
 w.queue(1)
 w.tick()
 assert(w.state:GetAttribute("Players") == 1 and w.state:GetAttribute("Bots") == 15)
-w.command("skip")
-w.tick()
-assert(w.asked == 15, `{w.asked} bots`)
+w.skip()
+assert(w.botsAsked == 15, `{w.botsAsked} bots`)
 while w.frame() do
 end
 
@@ -481,11 +536,58 @@ assert(w.queue(1))
 w.tick()
 assert(w.state:GetAttribute("Phase") == "Break", "The results stay although everyone is queued again")
 
--- The ride. Player 1 has the biggest mech, lopsided, high up in the air and tilted. Player 2 hovers over the stage. Player 3 is in
--- the dock. Players 4 and 5 are one squad on both sides of the yard. Player 6 isn't out of the first fight.
+-- The ride. Justin decided on 2026-12-24: "instead of the floor opening up they just get a loading screen and then spawn into a lift
+-- bringing them up into the arena". Player 1 has the biggest mech, lopsided, high up in the air and tilted. Player 2 is still in
+-- the dock, but goes along: "FIGHT" can be pressed anywhere, and who is ready is up to the queue. Players 4 and 5 are one squad on
+-- both sides of the yard. Player 6 isn't out of the first fight.
+local BIG = Vector3.new(330, 330, 330)
+-- Runs the launch and returns how long the loading screen stayed, in seconds, and how long the ride up took. The screens read the
+-- state of the lifts: "Loading" is the loading screen.
+local function ride(w: any, riders: { any }): (number, number)
+	local covered, up = 0, 0
+	local from: { [any]: any } = {}
+	for _, mech in riders do
+		from[mech] = mech.frame
+	end
+	local lowest: { [any]: number } = {}
+	repeat
+		local state = w.yard:GetAttribute("LiftState")
+		if state == "Loading" then
+			covered += FRAME
+		elseif state == "Launching" then
+			up += FRAME
+		end
+		for _, mech in riders do
+			local isGone = mech.frame ~= from[mech]
+			if covered <= 1 then
+				-- Until every device shows the screen, nobody may see a mech vanish.
+				assert(not isGone, "A mech left before the loading screen covered it")
+			elseif state == "Launching" then
+				assert(isGone, "The screen went away while a mech was still in the hangar")
+				local high = ends(mech)
+				lowest[mech] = math.min(lowest[mech] or math.huge, high)
+			end
+		end
+	until not w.frame()
+	for _, mech in riders do
+		assert(lowest[mech] < 20, "A mech didn't come up from under the ground of the arena")
+	end
+	return covered, up
+end
+local function standsOn(mech: any, lift: any, what: string)
+	local _, low = ends(mech)
+	assert(math.abs(low - (lift.CFrame.Position.Y + 3 + 2)) < 0.01, `{what} doesn't stand on its lift`)
+	assert(mech.frame.UpVector.Y > 0.9999, `{what} leans on its lift`)
+	local at = lift.CFrame:PointToObjectSpace((mech.frame * CFrame.new(mech.off)).Position)
+	assert(
+		math.abs(at.X) + mech.size.X / 2 <= 180.01 and math.abs(at.Z) + mech.size.Z / 2 <= 180.01,
+		`{what} sticks out over its lift`
+	)
+	assert(not mech.PrimaryPart.Anchored, `{what} can't move after the ride`)
+end
+
 w = world(7)
 w.yard:SetAttribute("LaneSpacing", 180)
-local BIG = Vector3.new(330, 330, 330)
 local giant = w.drive(1, Vector3.new(1500, 1100, 0), BIG, Vector3.new(60, -40, -90))
 giant.frame *= CFrame.Angles(0.5, 1, -0.7)
 local over = w.drive(2, Vector3.new(20, 700, -30), Vector3.new(200, 90, 200))
@@ -505,69 +607,21 @@ w.launch()
 local late = w.drive(7, OUT)
 local stayed = { [home] = home.frame, [pupil] = pupil.frame, [late] = late.frame }
 local riders = { giant, over, mates[1], mates[2] }
-
-assert(#w.hatches == #riders, `{#w.hatches} hatches for {#riders} mechs`)
--- All of them go down through the floor where they are, upright, and nobody jumps to the arena while others could see it.
-local stood: { [any]: any } = {}
-local last: { [any]: any } = {}
-local arrived: { [any]: boolean } = {}
-while w.frame() do
-	for _, bot in w.bots do
-		local above = bot.frame.Position - MIDDLE
-		assert(Vector3.new(above.X, 0, above.Z).Magnitude > YARD, "A bot is under the yard while the mechs sink")
-	end
-	for _, mech in riders do
-		local high, low = ends(mech)
-		local before = last[mech]
-		local moved = if before then (mech.frame.Position - before).Magnitude else 0
-		last[mech] = mech.frame.Position
-		if not arrived[mech] and moved > 2000 then
-			arrived[mech] = true
-			assert(stood[mech] and stood[mech].wasUnder, "A mech left for the arena before it was under the floor")
-		elseif not arrived[mech] and math.abs(low - 2) < 0.01 and mech.frame.UpVector.Y > 0.9999 then
-			local middle = (mech.frame * CFrame.new(mech.off)).Position
-			stood[mech] = stood[mech] or { at = mech.frame.Position, middle = middle, wasUnder = false }
-		elseif not arrived[mech] and high < 0 then
-			stood[mech].wasUnder = true
-			local aside = (mech.frame.Position - stood[mech].at) * Vector3.new(1, 0, 1)
-			assert(aside.Magnitude < 0.01, "A mech slides aside while it sinks")
-		end
-	end
-end
+local covered, up = ride(w, riders)
+assert(covered >= 4 and covered < 5, `The loading screen stayed {covered} seconds with everything loaded`)
+assert(up >= 6 and up < 7.5, `The ride up took {up} seconds`)
 for index, mech in riders do
-	assert(arrived[mech], `Rider {index} never got to the arena`)
-	assert(not mech.PrimaryPart.Anchored, `Rider {index} can't move after the ride`)
-	assert(mech:GetAttribute("InMatch") == true)
-	-- It stands on its lift, all of it.
 	local lift = w.lifts[if index > 3 then 3 else index].platform
-	local _, low = ends(mech)
-	assert(math.abs(low - (lift.CFrame.Position.Y + 3 + 2)) < 0.01, `Rider {index} doesn't stand on its lift`)
-	local at = lift.CFrame:PointToObjectSpace((mech.frame * CFrame.new(mech.off)).Position)
-	assert(math.abs(at.X) + mech.size.X / 2 <= 180.01 and math.abs(at.Z) + mech.size.Z / 2 <= 180.01)
-	-- Each hatch was under the middle of its mech and wide enough for it at any turn, and is gone.
-	local hatch = w.hatches[index]
+	standsOn(mech, lift, `Rider {index}`)
+	assert(mech:GetAttribute("InMatch") == true)
 	assert(
-		math.abs(hatch.floor.Y) < 0.01 and not hatch.isOpen,
-		`The hatch of rider {index} isn't on the floor or stayed open`
+		(w.asked[index + (if index > 2 then 1 else 0)] - lift.CFrame.Position).Magnitude < 1,
+		"The wrong place loads"
 	)
-	local beside = (hatch.floor - stood[mech].middle) * Vector3.new(1, 0, 1)
-	assert(beside.Magnitude < 0.01, `The hatch of rider {index} isn't under its middle`)
-	assert(hatch.wide >= math.sqrt(mech.size.X ^ 2 + mech.size.Z ^ 2), `Rider {index} doesn't fit through its hatch`)
 end
-assert(
-	(stood[giant].at - MIDDLE - Vector3.new(1500, 0, 0)).Magnitude < 210,
-	"The biggest mech didn't go down where it was"
-)
 for index, bot in w.bots do
-	local lift = w.lifts[3 + index].platform
-	local high, low = ends(bot)
-	assert(
-		math.abs(low - (lift.CFrame.Position.Y + 3 + 2)) < 0.01 and high > low,
-		`Bot {index} doesn't stand on its lift`
-	)
+	standsOn(bot, w.lifts[3 + index].platform, `Bot {index}`)
 end
-local fromStage = (w.hatches[2].floor - MIDDLE).Magnitude - w.hatches[2].wide / 2
-assert(fromStage >= STAGE - 0.01, `A hatch opened {fromStage} studs from the middle, on the stage`)
 assert((mates[1].frame.Position - mates[2].frame.Position).Magnitude < 181, "Squadmates came up apart")
 for mech, frame in stayed do
 	assert(mech.frame == frame and not mech.PrimaryPart.Anchored, "The launch moved a mech that isn't going")
@@ -575,20 +629,53 @@ for mech, frame in stayed do
 end
 assert(next(w.docked) == nil, "Someone was sent home from the yard")
 
+-- A slow device gets more time, and all lifts still come up together. One that never gets there holds nobody up for long.
+for _, slow in { { 6, 7, 8 }, { 500, 9, 9.6 } } do
+	w = world(2)
+	w.slow = { slow[1] }
+	local both = { w.drive(1, OUT), w.drive(2, Vector3.new(0, 0, -3000)) }
+	w.queue(1)
+	w.queue(2)
+	w.tick()
+	w.launch()
+	covered, up = ride(w, both)
+	assert(covered >= slow[2] - 1 and covered <= slow[3], `The loading screen stayed {covered} seconds`)
+	assert(up < 7.5 and w.yard:GetAttribute("LiftState") == "Raised")
+end
+
+-- A mech that is still parked in its dock goes too. Justin's FIGHT button can be pressed anywhere.
+w = world(2)
+local parked = w.drive(1, DOCK, BIG, Vector3.new(-20, 10, 50))
+local far = w.drive(2, OUT)
+local run = coroutine.create(function()
+	w.arena.launch(w.yard, {
+		{ airlock = w.airlocks[1], riders = { { model = parked } } },
+		{ airlock = w.airlocks[1], riders = { { model = far } } },
+	}, noop)
+end)
+repeat
+	local ok, problem = coroutine.resume(run)
+	assert(ok, problem)
+until coroutine.status(run) == "dead"
+standsOn(parked, w.lifts[1].platform, "A mech from its dock")
+standsOn(far, w.lifts[2].platform, "A mech from the yard")
+
 -- Every player on a full server at once, side by side.
 w = world(32, 2)
+local all = {}
 for index = 1, 32 do
-	w.drive(index, Vector3.new(-3000 + index * 180, 0, 900), Vector3.new(170, 330, 170))
+	all[index] = w.drive(index, Vector3.new(-3000 + index * 180, 0, 900), Vector3.new(170, 330, 170))
 	w.queue(index)
 end
 w.tick()
 assert(w.state:GetAttribute("Players") == 32)
 w.launch()
-while w.frame() do
+ride(w, all)
+for index, mech in all do
+	standsOn(mech, w.lifts[index].platform, `Player {index} of 32`)
 end
-assert(w.yard:GetAttribute("LiftState") == "Raised" and #w.hatches == 32)
 
--- A launch that breaks leaves no hatch open, and sends the mechs home so the next break can start.
+-- A launch that breaks sends the mechs home, so the next break can start.
 w = world(2)
 w.breaks = true
 local mech = w.drive(1, OUT)
@@ -601,10 +688,7 @@ while w.frame() do
 end
 w.tick()
 assert(w.docked[w.players[1]] and not mech.PrimaryPart.Anchored)
-assert(#w.hatches == 1)
-for _, hatch in w.hatches do
-	assert(not hatch.isOpen, "A hatch stayed open")
-end
+assert(w.yard:GetAttribute("LiftState") == "Ready", "The loading screen stays after a launch that broke")
 print(
-	"ok: FIGHT queues, whoever is queued rides down from where their mech is onto a lift, and bots fill the match unseen"
+	"ok: FIGHT queues, whoever is queued is seated just before the launch and rides up on a lift, and bots fill the match"
 )

@@ -16,6 +16,7 @@ local MatchClock = require(script.Parent.MatchClock)
 local MatchPay = require(script.Parent.MatchPay)
 local MechHealth = require(script.Parent.MechHealth)
 local MoveGuard = require(script.Parent.MoveGuard)
+local Muster = require(script.Parent.Muster)
 local PlayerData = require(script.Parent.PlayerData)
 local Queue = require(script.Parent.Queue)
 local ReadyCheck = require(script.Parent.ReadyCheck)
@@ -27,6 +28,9 @@ local Match = {}
 
 -- Seconds between updates.
 local TICK = 0.25
+-- Seconds before a match launches: queued players' screens save and close what is open, and then they get into their
+-- mechs, which takes up to a second (Claude's choice).
+local CALL_AHEAD, SEAT_AHEAD = 3, 2
 
 type Aboard = { airlock: Model, squad: number, player: Player, mech: Model }
 
@@ -175,8 +179,8 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 	local failed = false
 	-- How many squads went up, bots too.
 	local boarded = 0
-	-- How many squads of bots are surely built and wait for the next launch.
-	local stock = 0
+	-- Who is getting into their mech right now.
+	local seating: { [Player]: boolean } = {}
 
 	local function startBreak()
 		table.clear(fighters)
@@ -225,13 +229,12 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 						Queue.keep(player, why)
 						return
 					end
-					-- Gets them into their mech from wherever they are. Whoever drives it already is in it.
-					Docks.board(player)
+					-- They got into it just before the countdown ended.
 					local mech = Docks.piloted(player)
 					if mech then
 						ride(player, mech, Squads.of(player), airlocks[1])
 					else
-						Queue.keep(player, "You couldn't get to your mech")
+						Queue.keep(player, "You weren't in your mech when the match started")
 					end
 				end)
 				if not isIn then
@@ -267,15 +270,14 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		end
 		local bots = countBots(#players, #squads, squadSize, #airlocks, needed)
 		if not adminBots then
-			bots = BotPlan.boarding(bots, stock, needed - #squads)
+			bots = BotPlan.boarding(bots, BotSquads.ready(), needed - #squads)
 		end
-		stock = 0
 		for _, squad in BotSquads.board(bots, hangar()) do
 			local together: { ArenaLaunch.Rider } = {}
 			for _, mech in squad.mechs do
 				table.insert(together, { model = mech })
 			end
-			table.insert(squads, { airlock = squad.airlock, riders = together, isBelow = hasYard })
+			table.insert(squads, { airlock = squad.airlock, riders = together })
 		end
 		boarded = #squads
 		-- Whoever drove or walked in while the door closed isn't going, and would be left in the pit. The yard has no pits.
@@ -494,7 +496,8 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 	local forced = false
 	local function update(seconds: number)
 		if pending == "start" or pending == "skip" then
-			MatchClock.skip(clock)
+			-- With a queue, there is still time to get into the mechs.
+			MatchClock.skip(clock, if hasYard then CALL_AHEAD else 0)
 			forced = forced or pending == "start"
 		elseif pending == "end" then
 			MatchClock.finish(clock)
@@ -546,7 +549,6 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		if clock.phase == "Break" or (hasYard and clock.phase ~= "Launch") then
 			local wanted = countBots(math.max(mechs, 1), math.max(queued, 1), squadSize, #airlocks, needed)
 			BotSquads.gather(wanted, hangar(), os.clock())
-			stock = BotPlan.stock(stock, seconds, wanted)
 		end
 		local alive = 0
 		local scores, working, hasPlayers = tally()
@@ -563,12 +565,14 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			payTheDestroyed()
 		end
 
+		local least = needed
 		if failed then
 			failed = false
 			returnFighters()
 			MatchClock.restart(clock)
 			guard("Starting the break", startBreak)
 		else
+			least = if forced then math.min(needed, math.max(queued, 1)) else needed
 			local again = true
 			for player in fighters do
 				again = again and (not player.Parent or Queue.isIn(player))
@@ -577,7 +581,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 				all = Squads.count(),
 				queued = queued,
 				bots = bots,
-				needed = if forced then math.min(needed, math.max(queued, 1)) else needed,
+				needed = least,
 				-- Nobody has to wait for bots that fight on among themselves.
 				alive = if hasPlayers then alive else 0,
 				boarded = boarded,
@@ -634,14 +638,31 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		published:SetAttribute("TimeLeft", math.ceil(clock.timeLeft))
 		-- The players who wait and the mechs of the bots that would join them now, such as "4 players and 12 bots".
 		published:SetAttribute("Players", mechs)
-		local joining = if adminBots then bots else BotPlan.boarding(bots, stock, needed - queued)
+		local joining = if adminBots then bots else BotPlan.boarding(bots, BotSquads.ready(), needed - queued)
 		published:SetAttribute("Bots", joining * squadSize)
 		published:SetAttribute("Alive", alive)
 		published:SetAttribute("AdminBots", adminBots)
+		-- Seconds until the launch, while there is going to be one.
+		local isComing = hasYard and clock.phase == "Break" and clock.counting and queued + bots >= least
+		local untilLaunch = if isComing then clock.timeLeft else math.huge
 		for _, player in Players:GetPlayers() do
 			guard(`Updating {player.UserId}`, function()
 				local isReady = if hasYard then Queue.isIn(player) else isWaiting[Squads.of(player)] == true
 				player:SetAttribute("Ready", isReady)
+				-- Justin decided on 2026-12-24 that queued players go straight into the match, from wherever they are.
+				-- `Mustering` tells their screen to save the builder and to close it and the windows.
+				local isGoing = untilLaunch <= CALL_AHEAD and Queue.isIn(player) and not Queue.refusal(player)
+				player:SetAttribute("Mustering", if isGoing then true else nil)
+				if isGoing and untilLaunch <= SEAT_AHEAD and not seating[player] and not Docks.piloted(player) then
+					seating[player] = true
+					-- It can wait for them to get out of a seat, so each player has a thread of their own.
+					task.spawn(function()
+						guard(`Seating {player.UserId}`, function()
+							Muster.seat(player)
+						end)
+						seating[player] = nil
+					end)
+				end
 				-- Someone else was in this airlock first, so standing in it or at its door doesn't count.
 				player:SetAttribute("AirlockTaken", if shutOut[player] then true else nil)
 				player:SetAttribute("Squadmates", Squads.mates(player))

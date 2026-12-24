@@ -31,8 +31,8 @@ assert(bots(1, 1, 1, 32) == 3, "A full server leaves a lone player without a mat
 
 -- Bots are built one by one, at most 4 seconds apart. The launch takes those that are surely there, and never builds more
 -- at once than a match needs to start.
-assert(BotPlan.stock(0, 20, 15) == 5 and BotPlan.stock(5, 400, 15) == 15 and BotPlan.stock(15, 0, 6) == 6)
-assert(BotPlan.boarding(15, 15, 3) == 15 and BotPlan.boarding(15, 5.5, 3) == 5, "It built bots at the launch")
+assert(BotPlan.boarding(15, 15, 3) == 15 and BotPlan.boarding(15, 5, 3) == 5, "It built bots at the launch")
+assert(BotPlan.boarding(6, 9, 3) == 6, "More bots went up than the match has room for")
 assert(BotPlan.boarding(15, 0, 3) == 3 and BotPlan.boarding(2, 0, 3) == 2 and BotPlan.boarding(0, 9, -1) == 0)
 
 -- A bot makes room for a mech that heads for its door, not for one that passes by, leaves or stands still.

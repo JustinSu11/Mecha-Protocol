@@ -29,9 +29,6 @@ Plan.ROAD, Plan.ROAD_END = 800, 1160
 Plan.TARGETS = 1400
 -- Where new players get led to, straight ahead of their dock.
 Plan.WAIT = 2300
--- The dark room under the yard, which mechs sink into at the start of a match: how far its walls stand out, and how deep its floor
--- lies. A mech of 330 studs at the edge of the yard reaches 3,435. Roblox destroys what falls below -500.
-Plan.BASEMENT, Plan.BASEMENT_DEEP = 3480, 490
 -- How high weapons work. The arena that stood here was as wide, and its dome ended about there.
 Plan.YARD_HEIGHT = 1600
 

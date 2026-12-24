@@ -120,6 +120,9 @@ local function play(count: number, leaving: number, bots: number, needed: number
 			end
 			return squads
 		end,
+		ready = function()
+			return bots
+		end,
 		arrived = function()
 			return bots
 		end,

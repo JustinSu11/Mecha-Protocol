@@ -5,8 +5,6 @@ local BotPlan = {}
 -- The fewest mechs in a match, players and bots together. Justin decided on 2026-12-24 to do what Fortnite does with bots;
 -- the number is Claude's starting value.
 BotPlan.FILL = 16
--- The most seconds between two squads of bots that show up in src/server/BotSquads.luau.
-local SLOWEST_GAP = 4
 local EASY_MATCHES = 3
 -- Roblox doesn't allow spaces in usernames, so these can never be a real account's.
 local FIRST = {
@@ -65,15 +63,10 @@ function BotPlan.count(
 	return math.max(fill, math.min(needed - squads, places - squads))
 end
 
--- How many squads of bots are surely built after `seconds` of building `wanted` of them, on top of `stock`.
-function BotPlan.stock(stock: number, seconds: number, wanted: number): number
-	return math.min(wanted, stock + seconds / SLOWEST_GAP)
-end
-
--- How many of the `bots` squads go up. Only those that are built already, because building the rest at once stops the server
+-- How many of the `bots` squads go up. Only the `ready` ones that are built already, because building the rest at once stops the server
 -- for a moment. The match still gets the `short` squads that it can't start without.
-function BotPlan.boarding(bots: number, stock: number, short: number): number
-	return math.min(bots, math.max(math.floor(stock), short))
+function BotPlan.boarding(bots: number, ready: number, short: number): number
+	return math.min(bots, math.max(ready, short))
 end
 
 -- Whether a match gets easy bots: while anyone in it has fought fewer than three matches, so the newest player decides,

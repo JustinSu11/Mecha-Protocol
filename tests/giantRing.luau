@@ -302,7 +302,7 @@ for _, block in cleared do
 	assert(block.Size.X * block.Size.Y * block.Size.Z <= 900 * 460 * 960, `Studio can't clear {block.Size} at once`)
 end
 
--- The old ground goes wherever a mech walks or sinks, and what lies outside of the hangar stays.
+-- The old ground goes wherever a mech walks, and what lies outside of the hangar stays.
 local function isCleared(at: Vector3): boolean
 	for _, block in cleared do
 		local inside = block.CFrame:PointToObjectSpace(at)
@@ -320,15 +320,6 @@ for slot = 1, 32 do
 			assert(isCleared(axes * Vector3.new(0, 5, z)), `Old ground is left at bay {slot + turned}, {z}`)
 		end
 		assert(not isCleared(axes * Vector3.new(0, 5, HALL + 50)), "The ground outside is gone")
-	end
-end
--- Mechs sink through the floor anywhere in the yard, and at its edge they reach 3,435 studs out. The basement is 490 deep.
-for x = -3435, 3435, 229 do
-	for z = -3435, 3435, 229 do
-		for y = -485, -5, 80 do
-			local at = middle + Vector3.new(x, y, z)
-			assert(farOut(at) > 3435 or isCleared(at), `Old ground is left in the basement at {x}, {y}, {z}`)
-		end
 	end
 end
 -- The Travel menu has these stops, and none for the practice arenas.

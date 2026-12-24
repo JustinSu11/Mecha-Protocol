@@ -203,6 +203,9 @@ modules.BotSquads = setmetatable({
 	board = function()
 		return {}
 	end,
+	ready = function()
+		return 0
+	end,
 	arrived = function()
 		return 0
 	end,

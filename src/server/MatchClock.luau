@@ -49,10 +49,13 @@ function Clock.restart(state: State)
 	enter(state, "Break")
 end
 
--- An admin ends the break now. The next step launches, if anyone is queued. Returns whether there was a break to skip.
-function Clock.skip(state: State): boolean
+-- An admin ends the break, with `left` seconds to go at most. Then it launches, if anyone is queued. Returns whether there was
+-- a break to skip.
+function Clock.skip(state: State, left: number?): boolean
 	if state.phase == "Break" then
-		state.timeLeft, state.counting = 0, true
+		local most = left or 0
+		state.timeLeft = if state.counting then math.min(state.timeLeft, most) else most
+		state.counting = true
 		return true
 	end
 	return false
