@@ -1,6 +1,6 @@
 --!strict
--- Opens the ground above the player's own lift while it goes up, so they see the sky from the shaft. The ground is
--- only hidden on this player's device. Everyone else sees the lift come out of a black opening.
+-- Opens the ground above the player's own lift while it goes up, so they see the sky from the shaft. The server digs out
+-- the terrain, so this is for parts that are buried there. They are only hidden on this player's device.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
@@ -61,10 +61,6 @@ local function collect(yard: Instance, platform: BasePart)
 	local frame = homeOf(platform) * CFrame.new(0, 10 - DEEP / 2, 0)
 	for _, item in workspace:GetPartBoundsInBox(frame, size, params) do
 		LiftView.ground[item] = true
-	end
-	local shade = platform.Parent and platform.Parent:FindFirstChild("Shade")
-	if shade and shade:IsA("BasePart") then
-		LiftView.ground[shade] = true
 	end
 end
 

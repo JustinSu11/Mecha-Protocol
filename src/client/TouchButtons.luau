@@ -175,6 +175,9 @@ function TouchButtons.boxes(corner: Vector2): { FirstFight.Box }
 		return boxes
 	end
 	for _, button in buttons do
+		if not button.image.Visible then
+			continue
+		end
 		local at, size = TvScale.at(button.image.AbsolutePosition - corner), TvScale.size(button.image)
 		table.insert(boxes, { left = at.X, right = at.X + size.X, top = at.Y, bottom = at.Y + size.Y })
 	end
@@ -189,6 +192,17 @@ function TouchButtons.unbind(name: string)
 		buttons[name] = nil
 		button.image:Destroy()
 		release(name, button, Enum.UserInputState.Cancel)
+	end
+end
+
+-- Shows or hides the touch button of an action. Its keys keep working. A finger on a button that goes lets go first.
+function TouchButtons.show(name: string, isShown: boolean)
+	local button = buttons[name]
+	if button and button.image.Visible ~= isShown then
+		button.image.Visible = isShown
+		if not isShown then
+			release(name, button, Enum.UserInputState.Cancel)
+		end
 	end
 end
 

@@ -5,6 +5,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BuildEdit = require(Shared:WaitForChild("BuildEdit"))
+local BuilderLayout = require(Shared:WaitForChild("BuilderLayout"))
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local ColorLocks = require(Shared:WaitForChild("ColorLocks"))
 local EffectColor = require(Shared:WaitForChild("EffectColor"))
@@ -351,6 +352,25 @@ function BuilderPaint.new(
 	end
 	redraw()
 	isBuilt = true
+
+	-- With many colors the picked one is far down, so the paints come out with it in view.
+	parent:GetPropertyChangedSignal("Visible"):Connect(function()
+		if not parent.Visible then
+			return
+		end
+		-- A frame later the list is laid out.
+		task.wait()
+		local swatch = colorButtons[color]
+		-- All in real pixels: a list's scroll is too, also where a TV draws the screens bigger.
+		local top = swatch.AbsolutePosition.Y - scroll.AbsolutePosition.Y + scroll.CanvasPosition.Y
+		local at = BuilderLayout.scrollTo(
+			scroll.CanvasPosition.Y,
+			scroll.AbsoluteSize.Y,
+			math.round(top),
+			math.round(swatch.AbsoluteSize.Y)
+		)
+		scroll.CanvasPosition = Vector2.new(0, at)
+	end)
 
 	local painter = {} :: Painter
 
