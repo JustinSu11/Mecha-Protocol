@@ -101,6 +101,10 @@ assert(sat == 1, "The first tap on Watch did nothing")
 Downtime.practice(pat)
 assert(sat == 1 and handedOver == 1)
 assert(mech.frame.Position == Vector3.new(500, 55, 600), `The mech stands at {mech.frame.Position}`)
+-- Someone who gets into their mech just before the tap on Watch, and leaves it 3 seconds later, was put into a seat then.
+canTravel, waited = false, 0
+Downtime.watch(pat)
+assert(sat == 1, "An old tap on Watch moves someone who has just left their mech")
 
 -- Watching: a free seat, back to the dock when the fight is over, and not for someone who walked to the seats.
 local home: { any } = {}
