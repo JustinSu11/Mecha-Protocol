@@ -51,6 +51,10 @@ local function shroud(): ShowpieceKit.Scene
 		halo({ -3.2, -1.2, 0 }, "core", 5.5, 0.55),
 		halo({ 3.2, -1.2, 0 }, "core", 5.5, 0.55),
 	}
+	-- The rays of a dot look like scratches in front of a bright sky.
+	for _, glow in made.air do
+		glow.picture = "Puff"
+	end
 	-- The mist that stands up over the empty neck.
 	local mist = puffs("Mist", { 0, 5.4, 0 }, "warm", 1.6, { 2.6, 4 }, 0.8, { 0.3, 0.6 }, 20, "Top")
 	mist.shines, mist.covers, mist.light = true, true, true
@@ -84,7 +88,7 @@ local function shroud(): ShowpieceKit.Scene
 		clear = { 0.45, 0.92 },
 		dots = 1,
 		runs = 0,
-		solid = true,
+		soft = true,
 		bright = 1.6,
 		shines = GLOWS,
 		light = true,
@@ -108,7 +112,7 @@ local function shroud(): ShowpieceKit.Scene
 				clear = { 0.45, 0.45 },
 				dots = 1,
 				runs = 0,
-				solid = true,
+				soft = true,
 				bright = 1.6,
 				shines = GLOWS,
 				light = true,
@@ -125,7 +129,7 @@ local function shroud(): ShowpieceKit.Scene
 			clear = { 0.66, 0.66 },
 			dots = 1,
 			runs = 0,
-			solid = true,
+			soft = true,
 			bright = 1.4,
 			shines = GLOWS,
 			light = true,
@@ -158,11 +162,11 @@ local function shroud(): ShowpieceKit.Scene
 			to = to,
 			out = out,
 			into = into,
-			wide = { 2.6, 0.2 },
-			clear = { 0, 0.35 },
+			wide = { 3.6, 1.4 },
+			clear = { 0, 0.3 },
 			dots = 1,
 			runs = 0,
-			solid = true,
+			soft = true,
 			bright = 1,
 			shines = 0,
 			on = "Trail",
@@ -175,11 +179,11 @@ local function shroud(): ShowpieceKit.Scene
 			to = to,
 			out = out,
 			into = into,
-			wide = { 0.75, 0.1 },
-			clear = { 0.68, 0.95 },
+			wide = { 2, 0.8 },
+			clear = { 0.2, 0.6 },
 			dots = 1,
 			runs = 0,
-			solid = true,
+			soft = true,
 			bright = 1.6,
 			shines = GLOWS,
 			on = "Trail",

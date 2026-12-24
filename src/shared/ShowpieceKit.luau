@@ -55,6 +55,8 @@ export type Band = {
 	runs: number,
 	-- One clean line without the dots, such as lightning or a thin outline.
 	solid: boolean?,
+	-- Soft like smoke, instead of the dot with its rays.
+	soft: boolean?,
 	bright: number,
 	shines: number,
 	on: string?,
