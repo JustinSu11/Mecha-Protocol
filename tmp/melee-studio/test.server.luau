@@ -9,6 +9,8 @@ local Server = ServerScriptService:WaitForChild("Server") :: any
 local Abilities = require(Server.Abilities) :: any
 local BotBrain = require(Server.BotBrain) :: any
 local Bots = require(Server.Bots) :: any
+-- The bots of the fifth turn (36fbbdb), to see whether they still win as often.
+local BotsOld = require(Server.BotsOld) :: any
 local Collisions = require(Server.Collisions) :: any
 local Fights = require(Server.Fights) :: any
 local MechAssembly = require(Server.MechAssembly) :: any
@@ -96,7 +98,8 @@ local function nearest(mech: Model, other: Model): number
 	return least
 end
 
-local function duel(index: number, melee: string, other: string, round_: number)
+type Arm = { name: string, cage: boolean?, lead: boolean?, bots: boolean? }
+local function duel(index: number, melee: string, other: string, round_: number, arm: Arm?)
 	-- Far from the arena, or bots walk around the wrecks that stand on the ground under this floor.
 	local middle = Vector3.new(20000 + index * 900, FLOOR, 0)
 	-- Walls that nobody sees and that let shots through, so nobody drives off the edge.
@@ -116,7 +119,10 @@ local function duel(index: number, melee: string, other: string, round_: number)
 	local ground = CFrame.new(middle + Vector3.new(0, 1, -APART / 2)) * CFrame.Angles(0, math.pi, 0)
 	local two = spawnMech(`Other{index}`, builds[other], ground, false)
 	for _, fighter in { one, two } do
-		Bots.add(fighter.mech, BotBrain.skill(0.5), function()
+		fighter.mech:SetAttribute("OldCage", if arm and arm.cage then true else nil)
+		fighter.mech:SetAttribute("NoLead", if arm and arm.lead then true else nil)
+		local driver = if arm and arm.bots then BotsOld else Bots
+		driver.add(fighter.mech, BotBrain.skill(0.5), function()
 			return { one.mech, two.mech }
 		end)
 	end
@@ -131,6 +137,7 @@ local function duel(index: number, melee: string, other: string, round_: number)
 	local gap, still, away = 0, 0, 0
 	-- When it last said what it does while it hits nothing.
 	local saidAt = start
+	local tracedAt = 0.0
 	local fell: string? = nil
 	-- When the enemy lost its first and its last weapon.
 	local armed = weaponsLeft(two.mech)
@@ -179,6 +186,22 @@ local function duel(index: number, melee: string, other: string, round_: number)
 			end
 			hitAt = os.clock()
 		end
+		if arm and round_ <= 2 and a and b and os.clock() - tracedAt > 0.5 then
+			tracedAt = os.clock()
+			local from, to = a.Position - middle, b.Position - middle
+			local look = a.CFrame.LookVector
+			say(
+				`trace {arm.name} {melee} {round_} {round(os.clock() - start)}`,
+				`me {round(from.X)} {round(from.Z)} turned {math.round(math.deg(math.atan2(-look.X, -look.Z)))} up {round(
+					math.deg(math.asin(look.Y))
+				)} speed {round(a.AssemblyLinearVelocity.Magnitude)}`,
+				`it {round(to.X)} {round(to.Z)} speed {round(b.AssemblyLinearVelocity.Magnitude)}`,
+				`dealt {math.round(dealt)} blades {weaponsLeft(one.mech)} ahead {number(one.mech, "Cages")} {number(
+					two.mech,
+					"Cages"
+				)}`
+			)
+		end
 		if firstHit and a and os.clock() - hitAt > 1 then
 			gap = math.max(gap, os.clock() - hitAt)
 			if b and os.clock() - math.max(hitAt, saidAt) > 6 then
@@ -208,7 +231,7 @@ local function duel(index: number, melee: string, other: string, round_: number)
 		end
 	end
 	say(
-		"duel",
+		if arm then `arm {arm.name}` else "duel",
 		melee,
 		"against",
 		other,
@@ -227,6 +250,7 @@ local function duel(index: number, melee: string, other: string, round_: number)
 			else "-"} s`,
 		`| longest {round(gap)} s without a hit, stood still {round(still)} s, over 250 studs away {round(away)} s`,
 		`| least energy {round(emptiest)}`,
+		`| straight ahead {number(one.mech, "Cages")} and {number(two.mech, "Cages")} times`,
 		`| cloaked {cloaks} times, {round(cloaked)} s, seen again {table.concat(saw, ", ")}`,
 		`| {fell or "nobody left the floor"}`,
 		`| left: itself {round(powerLeft(one) * 100)}%, the other {round(powerLeft(two) * 100)}%`
@@ -249,6 +273,45 @@ local function watchFrom(at: Vector3)
 	for _, player in Players:GetPlayers() do
 		player.ReplicationFocus = focus
 	end
+end
+
+-- What made Buzzsaw worse against the mech of 400 parts since the fifth turn. The versions take turns, so that whatever else
+-- changes meanwhile meets all of them.
+local ARMS: { Arm } = {
+	{ name = "before", cage = true },
+	{ name = "fixed" },
+	{ name = "before-nolead", cage = true, lead = true },
+	{ name = "fixed-nolead", lead = true },
+	{ name = "fifth-turn", bots = true },
+}
+local function runArms()
+	watchFrom(Vector3.new(20900, FLOOR + 60, 0))
+	local jobs: { { any } } = {}
+	for run = 1, 4 do
+		for _, melee in { "buzzsaw", "buzzsawCloak" } do
+			for _, arm in ARMS do
+				table.insert(jobs, { melee, run, arm })
+			end
+		end
+	end
+	say(`{#jobs} duels against full, {AT_ONCE} at a time`)
+	local nextJob, busy = 1, 0
+	for lane = 1, AT_ONCE do
+		busy += 1
+		task.spawn(function()
+			while jobs[nextJob] do
+				local job = jobs[nextJob]
+				nextJob += 1
+				duel(lane, job[1], "full", job[2], job[3])
+				task.wait(2)
+			end
+			busy -= 1
+		end)
+	end
+	while busy > 0 do
+		task.wait(0.5)
+	end
+	say("RESULT arms done")
 end
 
 local function runDuels()
@@ -304,9 +367,12 @@ local GRADES = {
 	"Huge",
 	"Lopsided",
 	"Gorilla",
+	-- Two parts of the game that have flat rings too.
+	"Railgun",
+	"Seeker",
 }
 local function runLook()
-	block(Vector3.new(2800, 20, 1200), Vector3.new(1000, FLOOR - 10, 0), 0)
+	block(Vector3.new(3400, 20, 1200), Vector3.new(1300, FLOOR - 10, 0), 0)
 	watchFrom(Vector3.new(720, FLOOR + 60, 100))
 	local row: { Model } = {}
 	for index, grade in GRADES do
@@ -333,7 +399,9 @@ end
 
 local mode = workspace:GetAttribute("MeleeTest")
 task.wait(12)
-if mode == "duels" then
+if workspace:GetAttribute("MeleeArms") then
+	runArms()
+elseif mode == "duels" then
 	runDuels()
 elseif mode == "look" then
 	runLook()

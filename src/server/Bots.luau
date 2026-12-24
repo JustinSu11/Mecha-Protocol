@@ -442,7 +442,7 @@ local function think(mech: Model, bot: Bot, now: number)
 	end
 	if sees and isMelee and body and Detour.needed(mech) then
 		-- It can only drive in curves, so it cuts off the way of an enemy that moves.
-		at += body.AssemblyLinearVelocity * Vector3.new(1, 0, 1) * LEAD
+		at += body.AssemblyLinearVelocity * Vector3.new(1, 0, 1) * (if mech:GetAttribute("NoLead") then 0 else LEAD)
 	end
 	-- Rock and wrecks can stand between it and its goal, so it goes from one free spot to the next. In a fight it faces its
 	-- target. One in the air flies over all of it.
@@ -494,10 +494,15 @@ local function think(mech: Model, bot: Bot, now: number)
 	-- slow to get that far, isn't wedged between wrecks, and going ahead would only take it into the blades.
 	local isHeld = isOn or (not isMelee and sees and target ~= nil and distance <= CLOSE and isAgainst(mech, target))
 	local cage = math.min(CAGE, speed * CAGED_AFTER * SLIDING)
+	-- Only for the Studio test: the rule as it was before.
+	if mech:GetAttribute("OldCage") then
+		isHeld, cage = isOn, CAGE
+	end
 	if isHeld or (position - bot.cagedFrom).Magnitude > cage then
 		bot.cagedFrom, bot.cagedAt = position, now
 	elseif sees and now - bot.cagedAt > CAGED_AFTER then
 		bot.detour, bot.failed, bot.backOutUntil = nil, nil, 0
+		mech:SetAttribute("Cages", (mech:GetAttribute("Cages") or 0) :: number + 1)
 		bot.aheadUntil = now + LEAVE_FOR
 		standsWell(bot, position, now)
 	end
