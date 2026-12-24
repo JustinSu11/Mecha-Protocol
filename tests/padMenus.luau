@@ -26,6 +26,7 @@ local KINDS = {
 	Button = { GuiObject = true, GuiButton = true },
 	Frame = { GuiObject = true },
 	Gui = { ScreenGui = true },
+	List = { GuiObject = true, ScrollingFrame = true },
 }
 local function make(kind: string, parent: any, x: number?, y: number?): any
 	local item: any = {
@@ -70,7 +71,16 @@ local function make(kind: string, parent: any, x: number?, y: number?): any
 	function item.FindFirstAncestorWhichIsA()
 		return nil
 	end
-	item.FindFirstAncestorOfClass = item.FindFirstAncestorWhichIsA
+	function item.FindFirstAncestorOfClass(_, name: string): any
+		local at = item.Parent
+		while at do
+			if at:IsA(name) then
+				return at
+			end
+			at = at.Parent
+		end
+		return nil
+	end
 	if parent then
 		table.insert(parent.children, item)
 	end
@@ -201,6 +211,22 @@ assert(turned == 1, "the right bumper doesn't go to the next tab")
 press(Enum.KeyCode.ButtonL1)
 assert(turned == 0, "the left bumper doesn't go to the tab before")
 
+-- On a page inside a window B goes back to the page before, and from there it closes the window.
+local isDeeper = true
+Pad.steps(shop.frame, function()
+	local went = isDeeper
+	isDeeper = false
+	return went
+end)
+press(Enum.KeyCode.ButtonB)
+beat(0.02)
+assert(shop.frame.Visible and not isDeeper, "B on a page inside a window closes the whole window")
+press(Enum.KeyCode.ButtonB)
+beat(0.02)
+assert(not shop.frame.Visible, "B on a window's first page doesn't close it")
+shop.frame.Visible = true
+beat(0.02)
+
 -- A window in front of another gets the controller, although it was made before or after.
 reveal.frame.Visible = true
 beat(0.02)
@@ -311,6 +337,53 @@ onPad = false
 shop.frame.Visible = true
 beat(0.02)
 assert(GuiService.SelectedObject == nil, "a mouse player gets a selected button")
+
+-- The right stick scrolls: up and down the list, and sideways a row such as the season's levels. The heading's row of
+-- tabs stays, because the bumpers turn those.
+onPad = true
+for _, open in { shop, page } do
+	open.frame.Visible = false
+end
+beat(0.02)
+local function list(parent: any, direction: any, height: number): any
+	local made = make("List", parent)
+	made.ScrollingDirection, made.CanvasPosition = direction, Vector2.zero
+	made.AbsoluteSize = Vector2.new(800, height)
+	return made
+end
+local season = window()
+local heading = season.close.Parent
+local tabs = list(heading, Enum.ScrollingDirection.X, 50)
+local tab = make("Button", tabs, 10, 0)
+local rows = list(season.frame, Enum.ScrollingDirection.Y, 500)
+local levels = list(rows, Enum.ScrollingDirection.X, 300)
+season.frame.Visible = true
+beat(0.02)
+local function push(x: number, y: number)
+	bound.PadWindow.run("PadWindow", Enum.UserInputState.Change, {
+		KeyCode = Enum.KeyCode.Thumbstick2,
+		Position = Vector2.new(x, y),
+	})
+	beat(0.1)
+end
+for _, selected in { season.first, tab } do
+	GuiService.SelectedObject = selected
+	levels.CanvasPosition, rows.CanvasPosition = Vector2.zero, Vector2.zero
+	push(1, 0)
+	assert(levels.CanvasPosition.X > 0, "the right stick doesn't scroll the season's levels sideways")
+	assert(rows.CanvasPosition == Vector2.zero and tabs.CanvasPosition == Vector2.zero, "sideways moved another list")
+	push(-1, 0)
+	assert(levels.CanvasPosition.X == 0, "the right stick doesn't scroll back")
+	push(0, -1)
+	assert(rows.CanvasPosition.Y > 0 and rows.CanvasPosition.X == 0, "down doesn't scroll the list")
+	assert(levels.CanvasPosition == Vector2.zero and tabs.CanvasPosition == Vector2.zero, "down moved a sideways list")
+end
+-- A resting stick that sits a little off moves nothing.
+levels.CanvasPosition, rows.CanvasPosition = Vector2.zero, Vector2.zero
+push(0.1, 0.1)
+assert(levels.CanvasPosition == Vector2.zero and rows.CanvasPosition == Vector2.zero, "a resting stick scrolls")
+season.frame.Visible = false
+beat(0.02)
 
 -- Every window answers B: its close button goes through Pad.
 for _, name in fs.readDir("src/client") do

@@ -1,8 +1,10 @@
 --!strict
 -- Puts a pilot in the rig of a bot's dock, so the hangar shows who drives its mech.
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
+local DockPlan = require(ReplicatedStorage.Shared.DockPlan)
 local Docks = require(script.Parent.Docks)
 local PilotTag = require(script.Parent.PilotTag)
 
@@ -76,7 +78,8 @@ function BotPilots.seat(mech: Model, name: string, loan: Docks.Loan)
 	humanoid.DisplayName = name
 	root.Anchored = true
 	PilotTag.show(head, name, random:NextInteger(1, MOST_DEATHS))
-	body:PivotTo(loan.rig)
+	body:PivotTo(loan.rig + Vector3.yAxis * DockPlan.pilotRise(humanoid.HipHeight, root.Size.Y))
+	Docks.setInRig(body, true)
 	body.Parent = folderOf()
 	seat.pilot = body
 end

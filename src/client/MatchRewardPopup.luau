@@ -155,8 +155,10 @@ function MatchRewardPopup.start()
 			hide()
 			return
 		end
-		-- In the middle of a match it is on the card for a destroyed mech.
-		if isTold or state:GetAttribute("Phase") == "Fight" or AfterDeath.wasShown() then
+		-- In the middle of a match it is on the card for a destroyed mech. Over the results it would hide the table, and
+		-- the table would show through it, so it waits until they close.
+		local phase = state:GetAttribute("Phase")
+		if isTold or phase == "Fight" or phase == "End" or AfterDeath.wasShown() then
 			return
 		end
 		local matches = tonumber(string.split(earned, " ")[1])

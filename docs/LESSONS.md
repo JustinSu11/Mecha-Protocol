@@ -629,6 +629,15 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** `tests/walk.luau`
 - **Repeats:** 0
 
+### L68. What a pilot uses has a pilot's size
+
+- **Meant:** The pilot rig and the build desk were drawn at about twice the size of the player who stands at them. Everything else in the hangar has a mech's size, and nobody put a pilot next to these two.
+- **Sure:** my reading
+- **Do:** Put a 5-stud pilot beside everything a player touches, sits in or reads up close, and look at it from the player's own camera. Worktops come to the hip, grips to the elbow, and what stands around a pilot is at most half as high again as they are. Whatever a pilot stands on is solid.
+- **From:** Justin, 2026-12-24
+- **Check:** `tests/station.luau`
+- **Repeats:** 0
+
 ### L72. Bright is part of the fun, a dark arena is not a mood
 
 - **Meant:** We had a night, a green haze and a dim sunset for variety. Justin says a dark sky doesn't feel good to play on. The game should be lit like a casino floor, where everything is bright and lively and people want to stay.

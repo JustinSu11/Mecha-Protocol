@@ -12,6 +12,7 @@ local Parts = require(Shared:WaitForChild("Parts"))
 local PunchReach = require(Shared:WaitForChild("PunchReach"))
 local WeaponPick = require(Shared:WaitForChild("WeaponPick"))
 local ScreenFit = require(Shared:WaitForChild("ScreenFit"))
+local Carried = require(script.Parent:WaitForChild("Carried"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local WorkingParts = require(script.Parent:WaitForChild("WorkingParts"))
@@ -101,7 +102,7 @@ end
 
 -- The kind of weapon that fires now. Only that kind counts for the mark and the energy.
 local function firingKind(mech: Model): string?
-	return WeaponPick.firing(WeaponPick.carried(mech), mech:GetAttribute("Weapon"))
+	return WeaponPick.firing(Carried.of(mech).carried, mech:GetAttribute("Weapon"))
 end
 
 -- What the cheapest shot of the mech's firing guns costs, or nothing when it has no gun left.
