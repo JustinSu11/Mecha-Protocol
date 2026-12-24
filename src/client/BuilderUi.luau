@@ -46,6 +46,8 @@ export type Calls = {
 	skipTips: () -> (),
 	-- Puts the lists away, to build through the crosshair.
 	build: () -> (),
+	-- Where a controller starts while painting.
+	paintStart: () -> GuiButton?,
 	pick: (id: string) -> (),
 	tab: (kind: Parts.Kind?) -> (),
 	search: (text: string) -> (),
@@ -1140,18 +1142,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		function()
 			local layout = shownLayout
 			if layout and layout.paint then
-				-- The parts of a mech to paint are at its top.
-				local top: GuiObject? = nil
-				for _, item in paint:GetDescendants() do
-					if item:IsA("GuiButton") and item.Visible then
-						local at = item.AbsolutePosition
-						local best = top and top.AbsolutePosition
-						if not best or at.Y < best.Y or (at.Y == best.Y and at.X < best.X) then
-							top = item
-						end
-					end
-				end
-				return top
+				return calls.paintStart()
 			end
 			local card = cards[shownPick or ""]
 			if not (card and card.button.Visible) then
