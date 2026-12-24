@@ -14,6 +14,8 @@ local HudText = {}
 local AIRLOCK_TAKEN = "Airlock taken, use another"
 -- The mouse steers a mech, so its pilot has to know how to reach a button.
 local MOUSE_HINT = "Hold Left Alt to use the mouse"
+-- A save that loads or stores this badly is worth a word: seconds of loading, and failed saves in a row. Claude's choice.
+local SLOW_LOAD, FAILED_SAVES = 3, 2
 
 -- How a line should look, so the HUD can color it: good and bad news, Scrap, quiet extras, prizes and the shield.
 export type Tone = "Plain" | "Good" | "Warn" | "Bad" | "Scrap" | "Quiet" | "Prize" | "Shield"
@@ -108,6 +110,19 @@ local function clock(seconds: number): string
 	return string.format("%d:%02d", seconds // 60, seconds % 60)
 end
 HudText.clock = clock
+
+-- The line about the player's save, if they need to know something. `loadingFor` is how many seconds their save has
+-- been loading, or nothing once it is there. `saveFails` is how many saves in a row have failed.
+function HudText.saveNotice(loadingFor: number?, saveFails: number): Line?
+	if loadingFor then
+		return if loadingFor >= SLOW_LOAD
+			then { text = "Your mech and parts are still loading.", tone = "Plain" }
+			else nil
+	end
+	return if saveFails >= FAILED_SAVES
+		then { text = "The game is having trouble saving. It keeps trying.", tone = "Warn" }
+		else nil
+end
 
 -- Adds text as lines. Text with line breaks in it becomes one line each.
 local function add(lines: { Line }, text: string, tone: Tone?)

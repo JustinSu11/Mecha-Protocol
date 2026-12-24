@@ -502,6 +502,7 @@ end
 
 function Hud.start()
 	local player = Players.LocalPlayer
+	local started = os.clock()
 	-- The server only publishes this when the map can run matches.
 	local state = assert(ReplicatedStorage:WaitForChild("MatchState", math.huge))
 
@@ -635,7 +636,8 @@ function Hud.start()
 			lines = { lines[1] }
 		end
 		-- The builder has a place for that line on its own bar.
-		if Builder.showClock(if lines[1] then lines[1].text else "") then
+		local isInBuilder = Builder.showClock(if lines[1] then lines[1].text else "")
+		if isInBuilder then
 			lines = {}
 		end
 		-- A window fills a phone. On bigger screens the first line fits above it.
@@ -704,7 +706,15 @@ function Hud.start()
 			-- The lines start 2% down the screen, and the orange plate at its very top.
 			teamRoom = nextMatch.frame.Size.Y.Offset + HEAD_GAP - 0.02 * screen.Y
 		end
-		local look: PlateLook = if ownScore then "Bare" elseif head then "Lines" else "Full"
+		-- The save's trouble goes under everything else, also where the other lines made room. The XP comes with the save.
+		local loadingFor = if player:GetAttribute("XP") == nil then os.clock() - started else nil
+		local notice = HudText.saveNotice(loadingFor, number(player, "SaveFails"))
+		if notice and not isOpening and not isInBuilder then
+			table.insert(lines, notice)
+		end
+		-- On its own it isn't the heading of the plate.
+		local isAlone = notice ~= nil and lines[1] == notice
+		local look: PlateLook = if ownScore then "Bare" elseif head or isAlone then "Lines" else "Full"
 		plate.show(lines, isNarrow or isShort, if isNarrow then screen.X - LINE_MARGIN else math.huge, look)
 		-- In a fight the lines go to the corner, out of the way of the arena.
 		local isAside = fighter ~= nil and (isShort or (ownScore ~= nil and not isNarrow))

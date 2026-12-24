@@ -243,6 +243,8 @@ In the hangar, an orange plate at the top says what is happening and the time, w
 
 **A fight answers back.** Hits that land put four slanted marks around the crosshair and add up next to it, such as "+120". A hit on the player's own mech flashes the edges of the screen red, harder for bigger hits. Under 40% Power the edges pulse slowly, until the mech is repaired or explodes. These are visual only and starting values.
 
+**The game says when a save is slow or in trouble.** After about 3 seconds of loading, a line under the other lines says "Your mech and parts are still loading." until they are there. After two failed saves in a row, "The game is having trouble saving. It keeps trying." shows until a save works. A player whose save can't be loaded at all is asked to join again, and nothing of theirs is changed. The words, the times and the spot are Claude's choice.
+
 ### Look of the screens
 
 **Every screen looks like Robocraft's, and sells like the top Roblox games.** Justin asked for this on 2026-12-21, for the shop and every other screen, and approved the look the same day. The game world stays visible behind a screen, and alerts block as little as possible. It replaces the bright blue look. The world, the hangar and the models stay grimdark. The design is the [shop in Robocraft's look](https://claude.ai/artifact/WSzwGWp2JAQuozyn6vQKUw), with pictures in [docs/screens](screens/README.md#shop-robocraft-look). The game builds every screen from `src/client/ShopUi.luau`. The shop, the hangar, the parts window, the builder, the fight, the match results and the spectator view follow [their new frames](screens/README.md#the-other-screens-robocraft-look). The remaining windows have the new colors, fonts and pieces in their old layout.

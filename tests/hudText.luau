@@ -244,6 +244,11 @@ small.airlockTaken = nil
 -- The Power panel never shows the 25% limit while the mech still runs: a hair above it shows 26%.
 assert(select(1, HudText.power(0.2501)) == 26, "Power just above the limit rounds up")
 assert(select(1, HudText.power(1)) == 100 and select(1, HudText.power(0.5)) == 50)
+-- A save that loads slowly is said after about 3 seconds, and not once it is there.
+assert(not HudText.saveNotice(1, 0), "A normal load needs no words")
+local slow = HudText.saveNotice(4, 0)
+assert(slow and slow.text == "Your mech and parts are still loading.")
+assert(not HudText.saveNotice(nil, 0))
 -- Lots of Power left is good news, and little is danger, like the Power line.
 assert(select(2, HudText.power(0.9)) == "Good" and select(2, HudText.power(0.3)) == "Bad")
 -- The results card: a win says so in big letters, and a loss names the winner.
