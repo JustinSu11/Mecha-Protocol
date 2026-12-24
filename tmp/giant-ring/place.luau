@@ -54,19 +54,19 @@ add("LocalScript", "RingTest", fs.readFile(HERE .. "client.luau"), at(map, { "St
 map:GetService("Workspace"):SetAttribute("RingTrial", mode)
 if mode == "new" then
 	add("ModuleScript", "setup", fs.readFile(HERE .. "setup.luau"), trial)
-	for _, name in { "giant_ring", "giant_bay", "giant_practice", "giant_outside", "dock", "dock_meshes" } do
+	for _, name in
+		{ "giant_ring", "giant_bay", "giant_practice", "giant_outside", "dock", "dock_meshes", "bay_look", "bay_pieces" }
+	do
 		add("ModuleScript", name, fs.readFile("models/map/" .. name .. ".luau"), trial)
 	end
-	-- The uploaded meshes, by name.
+	-- What is uploaded, by name.
 	local lines = { "return {" }
 	for name, id in serde.decode("json", fs.readFile("models/assets.json")) do
-		if string.match(name, "^Dock") or string.match(name, "^Lift") or string.match(name, "^Bay") then
-			table.insert(lines, string.format("\t[%q] = %d,", name, id))
-		end
+		table.insert(lines, string.format("\t[%q] = %d,", name, id))
 	end
 	table.insert(lines, "}")
 	add("ModuleScript", "ids", table.concat(lines, "\n"), trial)
-	print(#lines - 2, "uploaded meshes")
+	print(#lines - 2, "uploads")
 end
 fs.writeFile(outPath, roblox.serializePlace(map))
 print("wrote", outPath)

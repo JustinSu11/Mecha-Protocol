@@ -13,16 +13,15 @@ return function()
 		return parts
 	end
 	local said = { `before: {count(yard.HangarRing)} parts in the ring` }
-	-- Without `dress` yet: the modeled walls come from the hangar look thread.
-	local dress = Trial:FindFirstChild("dress")
+	local ids = require(Trial.ids)
 	require(Trial.giant_ring)(yard, {
 		bay = require(Trial.giant_bay),
 		practice = require(Trial.giant_practice),
 		dock = require(Trial.dock),
 		meshes = require(Trial.dock_meshes),
-		ids = require(Trial.ids),
+		ids = ids,
 		plan = require(ReplicatedStorage.Shared.DockPlan),
-		dress = if dress then require(dress) else nil,
+		dress = require(Trial.bay_look)(require(Trial.bay_pieces), ids),
 	})
 	table.insert(said, require(Trial.giant_outside)(yard))
 	table.insert(said, `after: {count(yard.HangarRing)} parts in the ring, {math.round(os.clock() - began)} s`)
