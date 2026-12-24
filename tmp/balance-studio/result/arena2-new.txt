@@ -1,0 +1,49 @@
+2026-12-24T11:20:24.399Z Info [FLog::CreatorOutput] Loading Lua Ribbon, was enabled? true
+2026-12-24T11:20:35.838Z Info [FLog::CreatorOutput] AssetQualityValidation Loaded!
+2026-12-24T11:21:29.918Z Info [FLog::CreatorOutput] Mecha Protocol server started
+2026-12-24T11:21:30.041Z Warning [FLog::CreatorWarning] Warning: The archive can't reach its data stores: You must publish this place to the web to access DataStore.
+2026-12-24T11:21:30.042Z Warning [FLog::CreatorWarning] Warning: Clans can't reach their data stores: You must publish this place to the web to access DataStore.
+2026-12-24T11:21:30.530Z Warning [FLog::CreatorWarning] Warning: Studio tester kit: every part, crate and color. It is never saved. Set Workspace TesterKit to false to stop
+2026-12-24T11:21:30.638Z Warning [FLog::CreatorWarning] Warning: Couldn't look up 238398814's weekly reward: ServerScriptService.Server.Showcase:62: The archive's data stores couldn't be opened
+2026-12-24T11:21:31.255Z Info [FLog::CreatorOutput] Mecha Protocol client started
+2026-12-24T11:21:36.533Z Warning [FLog::CreatorWarning] Warning: Infinite yield possible on 'ReplicatedStorage:WaitForChild("MatchState")'
+2026-12-24T11:21:36.533Z Info [FLog::CreatorOutput] Info: Stack Begin
+2026-12-24T11:21:36.533Z Info [FLog::CreatorOutput] Info: Script 'Players.Conbano01.PlayerScripts.Client.MatchRewardPopup', Line 149 - function start
+2026-12-24T11:21:36.533Z Info [FLog::CreatorOutput] Info: Stack End
+2026-12-24T11:21:37.722Z Info [FLog::CreatorOutput] BALANCE fell out of the map Bot5
+2026-12-24T11:21:38.052Z Info [FLog::CreatorOutput] BALANCE fell out of the map Bot3
+2026-12-24T11:21:38.116Z Info [FLog::CreatorOutput] BALANCE fell out of the map Bot17
+2026-12-24T11:21:39.070Z Info [FLog::CreatorOutput] BALANCE fell out of the map Bot6
+2026-12-24T11:21:39.675Z Info [FLog::CreatorOutput] BALANCE fell out of the map Bot19
+2026-12-24T11:21:54.967Z Info [FLog::CreatorOutput] BALANCE life Bot7 24.8 s dealt 1215
+2026-12-24T11:22:19.057Z Info [FLog::CreatorOutput] BALANCE life Bot9 48.9 s dealt 494
+2026-12-24T11:22:29.355Z Info [FLog::CreatorOutput] BALANCE life Bot12 59.2 s dealt 2200
+2026-12-24T11:22:48.717Z Info [FLog::CreatorOutput] BALANCE life Bot7 50.7 s dealt 124
+2026-12-24T11:22:52.315Z Info [FLog::CreatorOutput] BALANCE life Bot10 82.1 s dealt 997
+2026-12-24T11:22:53.715Z Info [FLog::CreatorOutput] BALANCE life Bot20 83.5 s dealt 6473
+2026-12-24T11:23:07.432Z Info [FLog::CreatorOutput] BALANCE life Bot11 97.2 s dealt 1464
+2026-12-24T11:23:12.733Z Info [FLog::CreatorOutput] BALANCE fell out of the map Bot1
+2026-12-24T11:23:24.299Z Info [FLog::CreatorOutput] BALANCE life Bot8 114.1 s dealt 438
+2026-12-24T11:23:30.615Z Info [FLog::CreatorOutput] BALANCE life Bot12 58.3 s dealt 2044
+2026-12-24T11:23:56.063Z Info [FLog::CreatorOutput] BALANCE life Bot10 60.7 s dealt 562
+2026-12-24T11:24:13.062Z Info [FLog::CreatorOutput] BALANCE life Bot9 111.0 s dealt 1264
+2026-12-24T11:24:17.045Z Info [FLog::CreatorOutput] BALANCE life Bot15 166.9 s dealt 1580
+2026-12-24T11:24:24.627Z Info [FLog::CreatorOutput] BALANCE fell out of the map Bot15
+2026-12-24T11:24:25.642Z Info [FLog::CreatorOutput] BALANCE fell out of the map Bot9
+2026-12-24T11:24:34.262Z Info [FLog::CreatorOutput] BALANCE life Bot4 184.1 s dealt 432
+2026-12-24T11:24:41.845Z Info [FLog::CreatorOutput] BALANCE fell out of the map Bot4
+2026-12-24T11:24:59.229Z Info [FLog::CreatorOutput] BALANCE life Bot16 209.0 s dealt 4407
+2026-12-24T11:25:07.543Z Info [FLog::CreatorOutput] BALANCE fell out of the map Bot16
+2026-12-24T11:25:19.973Z Info [FLog::CreatorOutput] BALANCE life Bot11 129.5 s dealt 1344
+2026-12-24T11:25:26.878Z Info [FLog::CreatorOutput] BALANCE life Bot8 119.6 s dealt 1199
+2026-12-24T11:25:35.225Z Info [FLog::CreatorOutput] BALANCE life Bot20 158.5 s dealt 3543
+2026-12-24T11:26:30.053Z Warning [FLog::CreatorWarning] Warning: Couldn't look up 238398814's weekly reward: ServerScriptService.Server.Showcase:62: The archive's data stores couldn't be opened
+2026-12-24T11:26:30.890Z Info [FLog::CreatorOutput] BALANCE life Bot18 300.7 s dealt 2038
+2026-12-24T11:27:07.021Z Info [FLog::CreatorOutput] BALANCE life Bot11 104.0 s dealt 792
+2026-12-24T11:27:09.940Z Info [FLog::CreatorOutput] BALANCE life Bot10 190.9 s dealt 3293
+2026-12-24T11:27:34.536Z Info [FLog::CreatorOutput] BALANCE life Bot8 124.6 s dealt 1584
+2026-12-24T11:27:51.972Z Info [FLog::CreatorOutput] BALANCE life Bot18 78.1 s dealt 505
+2026-12-24T11:28:02.134Z Info [FLog::CreatorOutput] BALANCE life Bot10 49.2 s dealt 168
+2026-12-24T11:28:09.754Z Info [FLog::CreatorOutput] BALANCE life Bot20 151.5 s dealt 2233
+2026-12-24T11:28:44.653Z Info [FLog::CreatorOutput] BALANCE frames bots in the arena usual 17.2 ms, worst 144.9 ms
+2026-12-24T11:28:44.653Z Info [FLog::CreatorOutput] BALANCE RESULT done 24 bots destroyed and 10 fell out of the map in 420 s 11.7 alive on average one death for every 3.4 minutes a bot is alive 12.5 damage a second for each bot the nearest enemy is 644.3 studs away on average
