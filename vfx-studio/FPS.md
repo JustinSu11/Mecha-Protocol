@@ -10,6 +10,5 @@ Hard limits: own Studio window with a local copy, never open, save or publish th
 4. Report at once: for each kind the average of the three rounds of frame time, slowest 1%, render time on the CPU and the GPU and hits a second, the graphics level, and that the PC is free.
 5. Put `log.txt` and the stills into `vfx-studio/result-5/`, push only `tmp/vfx-fps`, close your own window without saving.
 
-The looks of step 2 are done (`result-5/`). A short sixth look at what changed after them, stills into `result-6/`, before the measuring:
-- `Bolts`: the glow of both railgun beams is three soft strips now instead of ten flat ones. Is it one smooth fade to both sides, all along the beam, with no stripes, no gaps and no change of thickness between its pieces? Does the blue one still stand out from the sky?
-- `Emp`, at about 2 s and 3 s: no straight line across the ground inside the dome? Is its bright outline still whole down to the ground?
+The looks of step 2 are done (`result-5/`). The sixth look is done too (`result-6/`). A last short one, stills into `result-7/`, after the measuring if the go is there already:
+- `Bolts`: does the blue railgun beam have a dark edge on both sides that shows in front of the sky, also when it fades? Is there no step in its glow near its far end any more?
