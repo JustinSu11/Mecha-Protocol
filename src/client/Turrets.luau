@@ -104,7 +104,7 @@ local function kick(block: BasePart, way: Vector3)
 			away[block], watched[block] = nil, nil
 		end)
 	end
-	joint.C0 *= CFrame.new(0, 0, back) * CFrame.Angles(climb, 0, 0)
+	joint.C0 *= Recoil.move(block.CFrame * joint.C0, back, climb)
 	local mech = block.Parent
 	if mech and mech:IsA("Model") and way.Magnitude > 0 then
 		Walk.rock(mech, -way.Unit, Recoil.shotDamage(part.gun), Recoil.FIRE_ROCK)
