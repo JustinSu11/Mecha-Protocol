@@ -27,16 +27,22 @@ The door comes down in four leaves of 88 studs that hang behind one another, bec
 
 ## The dock
 
-**Every bay has the same big dock, for small mechs too.** Justin picked that on 2026-12-24 over a dock in three sizes. It has walkways at 80, 152 and 224 studs, with 338 studs of room between the two sides, and the bridge belongs to the highest one. The stairs have a landing every 36 studs, and the lift stops at the floor and at each walkway. A typical mech stands about 130 studs from the walkways at its sides.
+**Every bay has the same big dock, for small mechs too.** Justin picked that on 2026-12-24 over a dock in three sizes.
 
+**A lift like MechWarrior 5's in place of walkways.** Justin asked for it on 2026-12-24: "I want more like mech warrior 5, they have like a lift instead of a catwalk". The mech stands free on its floor, with only the spine behind it. An open tower stands beside its way out, next to the pilot's rig. Its platform goes up to 15 studs below the top of the mech in this dock, and slides towards it until about 15 studs are left, so a pilot gets close to a small mech too. It comes down by itself after 3 seconds with nobody on it, and when the mech gets a pilot. Going up is optional: the rig and the build desk stay on the floor. The numbers are Claude's choice.
+
+| Mech | The platform goes up | and out | in |
+| --- | --- | --- | --- |
+| 80 wide, 110 high, 58 deep | 94 studs | 186 studs | 5.7 s |
+| 120 in every direction | 104 | 157 | 4.8 s |
+| 330 in every direction | 314 | 29 | 6.3 s |
 [dock.py](../../models/map/dock.py) makes its pieces, [giant_bay.luau](../../models/map/giant_bay.luau) builds the hall and the airlock around it, [dock.luau](../../models/map/dock.luau) puts the dock into them, and [DockPlan](../../src/shared/DockPlan.luau) has the numbers they share with the code. The hall is plain parts at final size: they stay as what mechs and pilots bump into, and the modeled walls, roof and floor go in front of them. [A test](../../tests/giantBay.luau) runs these scripts and checks that the biggest mech gets from its dock to the lift.
 
 ## References
 
 | Taken from | What for |
 | --- | --- |
-| [NASA's Vehicle Assembly Building](https://www.nasa.gov/sites/default/files/atoms/files/vabhighbay3_workplatformsfs.pdf): 20 platform halves on ten levels slide in around the rocket | Walkways that close around what stands there |
-| [An aircraft tail dock](https://www.airport-suppliers.com/?p=167204) that fits planes from the 737 to the 777 | One dock for every size |
+| [MechWarrior 5's mech bay](https://store.steampowered.com/app/784080), fourth picture, and [a player's clip](https://www.tiktok.com/@jester0228/video/7246160856340385067) | A mech that stands free, the open lift tower beside it, and a platform on an arm |
 | [The doors of the same NASA building](https://en.wikipedia.org/wiki/Vehicle_Assembly_Building), made of stacked panels | A door in several leaves |
 | [Gundam's dock in Yokohama](https://www.fun-japan.jp/jp/articles/12704) and [Pacific Rim's Shatterdome](https://www.cgw.com/Publications/CGW/2013/Volume-36-Issue-5-July-August-2013-/Go-Large.aspx) | People level with the head, and small busy things that show the scale |
 
@@ -44,6 +50,6 @@ The door comes down in four leaves of 88 studs that hang behind one another, bec
 
 - **Practice entrances:** eight bays have a door to a practice arena behind the dock. The practice arenas have to move outward, and a way 360 studs wide has to fit beside the dock.
 - **Duos and trios:** two or three of the biggest mechs don't fit side by side on one platform. Only the Solo ring exists so far.
-- **Triangles:** the dock has about 273,000, its shelves, clamps and props included. Its bolts, railing posts and floor plates are as simple as a pilot can't tell, because there are hundreds of each. `dock.py` cuts every mesh over Roblox's 20,000 into several, so it can be uploaded. What 32 of them cost in a full hangar isn't measured.
+- **Triangles:** the dock has about 76,000 without its lift, its two shelves and clamps included. With the walkways it had 395,000. What 32 of them cost in a full hangar isn't measured.
 - **Speed:** 32 of the biggest mechs are not measured.
-- **The picture above** still shows the small dock on the left, from before Justin's pick.
+- **The picture above** still shows the walkways, from before Justin asked for the lift.
