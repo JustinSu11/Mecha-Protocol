@@ -279,3 +279,7 @@ Designed by Claude on 2026-12-22, for the Wreck banner Justin picked that day. A
 | --- | --- | --- |
 | Plain, for everyone | [pc](hud/wrecked-plain-pc.jpg) | [phone](hud/wrecked-plain-phone.jpg) |
 | Wreck banner | [pc](hud/wrecked-banner-pc.jpg) | [phone](hud/wrecked-banner-phone.jpg) |
+
+## The yard: the big screens
+
+Drafted by Claude on 2026-12-24 and shown to Justin, who hasn't answered yet. The four screens on the stage show one mech at a time, with its pilot's name, level and title, and the number of its bay behind it: [mechs](yard/mechs.jpg). The dashes at the bottom are the turns of one round. Name, level and title are sample data. The screens are in the world, so there is no phone frame: a phone shows the same ones.
