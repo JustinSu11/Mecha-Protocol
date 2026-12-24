@@ -24,6 +24,11 @@ local AT_ONCE = 6
 local function say(...: any)
 	print("MELEE", ...)
 end
+-- The energy of a mech, 100 while the game hasn't written any, which means all of it.
+local function energy(mech: Model): number
+	local value = mech:GetAttribute("EnergyLeft")
+	return if typeof(value) == "number" then value else 100
+end
 local function round(value: number): string
 	return string.format("%.1f", value)
 end
@@ -69,12 +74,12 @@ local function duel(index: number, melee: string, other: string, round_: number)
 	local middle = Vector3.new(index * 900, FLOOR, 0)
 	-- Walls that nobody sees and that let shots through, so nobody drives off the edge.
 	local stage = {
-		block(Vector3.new(700, 20, 1200), middle + Vector3.new(0, -10, 600), 0),
-		block(Vector3.new(700, 20, 1200), middle + Vector3.new(0, -10, -600), 0),
-		block(Vector3.new(20, 300, 2040), middle + Vector3.new(350, 150, 0), 1),
-		block(Vector3.new(20, 300, 2040), middle + Vector3.new(-350, 150, 0), 1),
-		block(Vector3.new(700, 300, 20), middle + Vector3.new(0, 150, 1190), 1),
-		block(Vector3.new(700, 300, 20), middle + Vector3.new(0, 150, -1190), 1),
+		block(Vector3.new(880, 400, 1300), middle + Vector3.new(0, -200, 650), 0),
+		block(Vector3.new(880, 400, 1300), middle + Vector3.new(0, -200, -650), 0),
+		block(Vector3.new(90, 600, 2040), middle + Vector3.new(390, 300, 0), 1),
+		block(Vector3.new(90, 600, 2040), middle + Vector3.new(-390, 300, 0), 1),
+		block(Vector3.new(700, 600, 90), middle + Vector3.new(0, 300, 1230), 1),
+		block(Vector3.new(700, 600, 90), middle + Vector3.new(0, 300, -1230), 1),
 	}
 	local one = spawnMech(`Melee{index}`, builds[melee], CFrame.new(middle + Vector3.new(0, 1, APART / 2)), false)
 	local ground = CFrame.new(middle + Vector3.new(0, 1, -APART / 2)) * CFrame.Angles(0, math.pi, 0)
@@ -91,8 +96,18 @@ local function duel(index: number, melee: string, other: string, round_: number)
 	local hitting, before, emptiest, charge = 0, 0, 100, nil :: number?
 	-- How often it had to come back after more than a second without a hit: it slid past or got pushed off.
 	local hitAt, returns = 0, 0
+	local fell: string? = nil
 	while not one.goneAt and not two.goneAt and os.clock() - start < CAP do
 		local a, b = one.mech.PrimaryPart, two.mech.PrimaryPart
+		for _, body in { a, b } do
+			local off = body.Position - middle
+			if math.abs(off.X) > 400 or math.abs(off.Z) > 1240 or off.Y < -60 then
+				fell = `{if body == a then "itself" else "the other"} left the floor at {round(os.clock() - start)} s`
+			end
+		end
+		if fell then
+			break
+		end
 		local isOn = one.mech:GetAttribute("Cloaked") == true
 		if string.find(melee, "Cloak") and a and b and not isOn and (a.Position - b.Position).Magnitude > 250 then
 			Abilities.use(one.mech)
@@ -109,11 +124,10 @@ local function duel(index: number, melee: string, other: string, round_: number)
 			cloaked += seconds
 		end
 		local dealt = number(one.mech, "Dealt")
-		emptiest = math.min(emptiest, number(one.mech, "EnergyLeft"))
+		emptiest = math.min(emptiest, energy(one.mech))
 		if dealt > before then
 			if not firstHit then
-				firstHit, leftAtFirst, energyAtFirst =
-					os.clock() - start, powerLeft(one), number(one.mech, "EnergyLeft")
+				firstHit, leftAtFirst, energyAtFirst = os.clock() - start, powerLeft(one), energy(one.mech)
 			end
 			hitting += seconds
 			before = dealt
@@ -132,7 +146,7 @@ local function duel(index: number, melee: string, other: string, round_: number)
 		"against",
 		other,
 		`run {round_}:`,
-		if two.goneAt then "WON" elseif one.goneAt then "lost" else "nobody",
+		if fell then "FELL" elseif two.goneAt then "WON" elseif one.goneAt then "lost" else "nobody",
 		`after {round(os.clock() - start)} s`,
 		`| first hit {if firstHit
 			then `{round(firstHit :: number)} s with {round(leftAtFirst * 100)}% of itself and {round(energyAtFirst)} energy left`
@@ -140,9 +154,10 @@ local function duel(index: number, melee: string, other: string, round_: number)
 		`| {round(charge or 0)} damage in the first half second, {round(before)} in all, hitting for {round(hitting)} s, came back {returns} times, threw {number(
 			one.mech,
 			"Punches"
-		)} punches`,
+		)} punches, ended {if firstHit then round(os.clock() - start - firstHit) else "-"} s after its first hit`,
 		`| least energy {round(emptiest)}`,
 		`| cloaked {cloaks} times, {round(cloaked)} s, seen again {table.concat(saw, ", ")}`,
+		`| {fell or "nobody left the floor"}`,
 		`| left: itself {round(powerLeft(one) * 100)}%, the other {round(powerLeft(two) * 100)}%`
 	)
 	for _, fighter in { one, two } do
