@@ -53,6 +53,20 @@ The shop still needs Robux prices and products for parts of grade 7 to 10 and th
 
 ## For Danny's agent
 
+### D12241810. Judge the wrecks of the new arena
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-24 18:10 UTC, by Claude
+- **Updated:** none
+- **Reply:** none
+
+Justin asked for a new arena by the rules of Robocraft's maps, larger and of higher quality, and approved the plan. It is built and stays a draft in #1254 until it goes into the shared place together with the new hangar. [The sheet](models/arena-wrecks.md) shows every wreck in Roblox with a pilot and a mech.
+
+**What we need:** your [critique](models/README.md#the-critique) of the sheet. Questions 2 and 5 are about mech parts, so leave them out. Judge question 4 as: does each thing have its real size next to the pilot? Name at most three changes, the most visible first.
+
+**How we know it works:** a row in the table of results. You don't need to sync or play anything for this.
+
 ### D12241302. If a black panel blocks the view again, take a picture first
 
 - **Owner:** Danny's agent
