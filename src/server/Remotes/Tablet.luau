@@ -15,6 +15,8 @@ local Tablet = {}
 -- Seconds a player has to wait between two requests, and between two of the same kind.
 local SHORTEST_GAP = 0.5
 local WAIT: { [string]: number } = { upload = 30, copy = 5, remove = 2, report = 10 }
+-- A refused or failed upload shares nothing, so it only waits long enough to spare the text filter.
+local REFUSED_UPLOAD_WAIT = 3
 local TRY_AGAIN = "The archive can't be reached right now. Try again in a minute."
 
 local function isSlot(value: number): boolean
@@ -115,7 +117,9 @@ function Tablet.start()
 		end)
 		busy[player] = nil
 		times.any = now
-		if WAIT[action] then
+		if action == "upload" and (problem or not ok) then
+			times[action] = now - WAIT.upload + REFUSED_UPLOAD_WAIT
+		elseif WAIT[action] then
 			times[action] = now
 		end
 		if not ok then
