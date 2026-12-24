@@ -30,6 +30,8 @@ type Bot = {
 	seenAt: number?,
 	sawAt: number,
 	saw: boolean,
+	-- The part it sees while the middle of its target is hidden.
+	seenPart: BasePart?,
 	-- Goes up each time it starts firing, like a player pressing the trigger.
 	press: number,
 	firing: boolean,
@@ -47,6 +49,9 @@ type Bot = {
 	-- because it backed into something.
 	gear: number,
 	aheadUntil: number,
+	-- Where the small area is that it hasn't left since then.
+	cagedFrom: Vector3,
+	cagedAt: number,
 	-- Where it last got anywhere, and until when it backs out of a dead end.
 	movedFrom: Vector3,
 	movedAt: number,
@@ -78,6 +83,12 @@ local SWITCH_AFTER = 5
 -- this share of its speed ahead, because it slides along a wreck.
 local STUCK_STUDS, STUCK_AFTER, SLIDING = 8, 2, 0.25
 local BACK_OUT_FOR = 1.5
+-- Wheels and tracks get this many seconds to turn along an obstacle before they can count as stuck there. The faster a mech
+-- is, the more studs it has to get in the time above, and turning takes up most of that.
+local TURN_FOR = 4
+-- One that moves back and forth between wrecks isn't stuck by that. So when it sees its target and doesn't get this many
+-- studs away in this many seconds, it goes straight toward it for a while.
+local CAGE, CAGED_AFTER, LEAVE_FOR = 40, 6, 3
 -- How often a bot that can't see its target waits for it instead of going around, from 0 to 1, for how many seconds, and
 -- for how many seconds after that it never does.
 local WAITS, WAIT_FOR, WAIT_AGAIN = 0.5, 4, 10
@@ -85,6 +96,8 @@ local WAITS, WAIT_FOR, WAIT_AGAIN = 0.5, 4, 10
 local TOUCHING = 10
 -- How far a bot walks for Scrap, in studs, and for how long it gives up on Scrap it couldn't get to.
 local LOOT_REACH, NO_LOOT_FOR = 500 * Pace, 10
+-- How many parts of a target it looks for at a time when its middle is hidden.
+local GLANCES = 4
 -- A target that was hidden for at most this many seconds doesn't surprise it.
 local FORGET_AFTER = 2
 -- A repair only starts this long after the last hit, and while the mech stands still, in studs per second.
@@ -132,6 +145,30 @@ local function anyPart(target: Model): BasePart?
 	return if #parts > 0 then parts[random:NextInteger(1, #parts)] else nil
 end
 
+-- Whether it sees its target: the middle, or else a part that sticks out from behind a wreck. It tries the part it saw last,
+-- and then a few by chance. It looks ten times a second, so it soon finds one that shows.
+local function look(mech: Model, bot: Bot, from: Vector3, target: Model, body: BasePart): boolean
+	local last = bot.seenPart
+	bot.seenPart = nil
+	if canSee(mech, from, target, body.Position) then
+		return true
+	elseif last and last.Parent == target and canSee(mech, from, target, last.Position) then
+		bot.seenPart = last
+		return true
+	end
+	local children = target:GetChildren()
+	for _ = 1, GLANCES do
+		local block = children[random:NextInteger(1, #children)]
+		if block and block:IsA("BasePart") and block:GetAttribute("Index") ~= nil then
+			if canSee(mech, from, target, block.Position) then
+				bot.seenPart = block
+				return true
+			end
+		end
+	end
+	return false
+end
+
 local function holdFire(mech: Model, bot: Bot)
 	if bot.firing then
 		bot.firing = false
@@ -166,8 +203,10 @@ end
 
 local function shoot(mech: Model, bot: Bot, target: Model, distance: number, now: number)
 	local part = bot.aimPart
-	if not part or part.Parent ~= target or now >= bot.aimAgainAt then
-		part = anyPart(target)
+	-- With its middle hidden, the part it sees is the only one it can hit for sure.
+	local isHidden = bot.seenPart ~= nil and part ~= bot.seenPart
+	if not part or part.Parent ~= target or isHidden or now >= bot.aimAgainAt then
+		part = bot.seenPart or anyPart(target)
 		bot.aimPart = part
 		bot.aimAgainAt = now + AIM_AGAIN_AFTER
 		local function off(): number
@@ -270,6 +309,16 @@ local function fly(mech: Model, bot: Bot, root: BasePart)
 	bot.rises = bot.jumping and BotBrain.risesFirst(feet - ground, lift, speed, FLY_LOOK / 2)
 end
 
+-- It has a reason to be where it is, so it isn't stuck.
+local function standsWell(bot: Bot, position: Vector3, now: number)
+	bot.movedFrom, bot.movedAt = position, now
+	bot.cagedFrom, bot.cagedAt = position, now
+end
+
+local function isTurning(detour: Detour.Detour?, now: number): boolean
+	return detour ~= nil and not detour.turned and now < detour.endsAt - detour.lasts + TURN_FOR
+end
+
 local function think(mech: Model, bot: Bot, now: number)
 	local root = mech.PrimaryPart
 	if not root then
@@ -279,12 +328,11 @@ local function think(mech: Model, bot: Bot, now: number)
 	if MechDrive.tipWait(mech) then
 		-- It lies on its side. It gets up as soon as a player could, and hasn't walked into a dead end meanwhile.
 		MechDrive.getUp(mech)
-		bot.movedFrom, bot.movedAt = position, now
+		standsWell(bot, position, now)
 	end
 	fly(mech, bot, root)
 	if bot.rises then
-		-- It isn't stuck, only on its way up.
-		bot.movedFrom, bot.movedAt = position, now
+		standsWell(bot, position, now)
 	end
 	local distances: { [Model]: number } = {}
 	for _, other in bot.targets() do
@@ -298,7 +346,7 @@ local function think(mech: Model, bot: Bot, now: number)
 		bot.target, bot.seenAt = target, nil
 	end
 	local body = target and target.PrimaryPart
-	local sees = target ~= nil and body ~= nil and canSee(mech, position, target, body.Position)
+	local sees = target ~= nil and body ~= nil and look(mech, bot, position, target, body)
 	if sees then
 		bot.seenAt, bot.sawAt = bot.seenAt or now, now
 	elseif bot.saw then
@@ -316,7 +364,7 @@ local function think(mech: Model, bot: Bot, now: number)
 	local isResting = rest(mech, bot, root, sees, now)
 	if not goal or isResting then
 		bot.direction, bot.facing = Vector3.zero, nil
-		bot.movedFrom, bot.movedAt = position, now
+		standsWell(bot, position, now)
 		holdFire(mech, bot)
 		return
 	end
@@ -336,12 +384,13 @@ local function think(mech: Model, bot: Bot, now: number)
 	local ahead, aside = 1, 0
 	if now < bot.backOutUntil then
 		ahead, aside = -0.7, bot.side * 0.7
-	elseif sees then
+	elseif sees and now >= bot.aheadUntil then
 		ahead, aside = BotBrain.walk(distance, range, bot.side)
 	end
 	bot.direction = toward * ahead + Vector3.new(-toward.Z, 0, toward.X) * aside
-	if sees and distance <= range and now >= bot.backOutUntil and Detour.needed(mech) then
-		bot.gear = if now < bot.aheadUntil then 1 else BotBrain.gear(distance, range, bot.gear)
+	local isFreeing = now < bot.backOutUntil or now < bot.aheadUntil
+	if sees and distance <= range and not isFreeing and Detour.needed(mech) then
+		bot.gear = BotBrain.gear(distance, range, bot.gear)
 		local along, across = BotBrain.weave(bot.side, bot.gear)
 		local facing = toward * along + Vector3.new(-toward.Z, 0, toward.X) * across
 		bot.direction, bot.facing = facing * bot.gear, facing
@@ -350,10 +399,17 @@ local function think(mech: Model, bot: Bot, now: number)
 	end
 	local speed = mech:GetAttribute("Speed")
 	assert(typeof(speed) == "number", "Missing mech attribute Speed")
+	if (position - bot.cagedFrom).Magnitude > CAGE then
+		bot.cagedFrom, bot.cagedAt = position, now
+	elseif sees and now - bot.cagedAt > CAGED_AFTER then
+		bot.detour, bot.failed, bot.backOutUntil = nil, nil, 0
+		bot.aheadUntil = now + LEAVE_FOR
+		standsWell(bot, position, now)
+	end
 	local least = if sees then STUCK_STUDS else math.max(STUCK_STUDS, speed * STUCK_AFTER * SLIDING)
 	if bot.stays then
 		bot.direction = Vector3.zero
-	elseif (position - bot.movedFrom).Magnitude > least then
+	elseif (position - bot.movedFrom).Magnitude > least or isTurning(bot.detour, now) then
 		bot.movedFrom, bot.movedAt = position, now
 	elseif now - bot.movedAt > STUCK_AFTER then
 		local failed = bot.detour or bot.failed
@@ -387,7 +443,7 @@ local function think(mech: Model, bot: Bot, now: number)
 
 	if now < bot.waitUntil and not sees then
 		bot.direction = Vector3.zero
-		bot.movedFrom, bot.movedAt = position, now
+		standsWell(bot, position, now)
 	end
 
 	if target and sees and bot.seenAt and now - bot.seenAt >= bot.skill.reaction then
@@ -410,6 +466,7 @@ function Bots.add(mech: Model, skill: BotBrain.Skill, targets: () -> { Model }, 
 		seenAt = nil,
 		sawAt = 0,
 		saw = false,
+		seenPart = nil,
 		waitUntil = -math.huge,
 		press = 0,
 		firing = false,
@@ -423,6 +480,8 @@ function Bots.add(mech: Model, skill: BotBrain.Skill, targets: () -> { Model }, 
 		side = if random:NextNumber() < 0.5 then 1 else -1,
 		gear = 1,
 		aheadUntil = 0,
+		cagedFrom = root.Position,
+		cagedAt = os.clock(),
 		movedFrom = root.Position,
 		movedAt = os.clock(),
 		backOutUntil = 0,
