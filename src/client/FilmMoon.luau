@@ -60,7 +60,7 @@ local JETS: { Jet } = {
 	{ x = 0.52, y = -0.62, fast = 1.9, starts = 0.8 },
 }
 -- How fast the whole moon turns until the shot hits it, in degrees per second, and around which way.
-local TURNS, AXIS = 3.4, Vector3.new(0.3, 1, 0.12).Unit
+local TURNS, AXIS = 9, Vector3.new(0.3, 1, 0.12).Unit
 -- How bright its crust is. At 1 the side in the sun is plain white, without a crater left to see.
 local CRUST = Vector3.new(0.74, 0.73, 0.8)
 

@@ -430,17 +430,18 @@ local function build(
 		hot[order], hotBox[order] =
 			FilmKit.air(world, CFrame.identity, if order == 1 then V(5, 1, 5) else V(16, 1, 16), {
 				image = FilmPictures.dusts,
-				color = hex("FFF1E4"),
+				-- Darker than the clouds, or it would look like one of them.
+				color = hex("85798C"),
 				lasts = NumberRange.new(0.8, 1.5),
 				speed = if order == 1 then NumberRange.new(10, 26) else NumberRange.new(26, 60),
 				from = if order == 1 then 5 else 4,
-				to = if order == 1 then 26 else 20,
+				to = if order == 1 then 17 else 15,
 				clear = 0.3,
 				rate = many(if order == 1 then 30 else 20),
-				spread = 16,
+				spread = 10,
 				drag = 0.9,
 				pull = V(0, 16, 0),
-				glows = 0.25,
+				glows = 0.1,
 				isMoving = true,
 			})
 	end
@@ -663,7 +664,7 @@ local function build(
 		local settles = early(share(0, 0.75, since))
 		local spot = at(0, 250 - 30 * (1 - settles), 0)
 		local toSky = peak.frame:VectorToWorldSpace(if isLong then V(0.9, 0.34, 0.42) else V(0.4, 0.15, 1)).Unit
-		local spin = if isStill then 0 else 2.6 * (1 - settles) - 0.16 * since
+		local spin = if isStill then 0 else 2.6 * (1 - settles) - 0.5 * since
 		shows.block.CFrame = CFrame.lookAlong(spot, toSky) * turned(0, spin, 0.5 * (1 - settles))
 		shows.play(now)
 		local away = math.max(reach * 1.02, shows.size.Y * 1.7, reach * 1.25 / math.min(shape, 1.2))
@@ -888,11 +889,20 @@ local function build(
 			1 - shines
 		)
 		lamp(1, tip.Position + tip.LookVector * 14, color:Lerp(GOLD, grows), 3 + 6 * grows)
-		lift(seen, through, 0, now)
 		once("charge", true, function()
+			held.clear(eye)
+			-- No stone rises between the camera and the barrel.
+			local toEye = (eye - seen).Unit
+			for _, stone in stones do
+				local toward = stone.way:Dot(toEye)
+				if toward > 0.2 then
+					stone.way -= toEye * (2 * toward)
+				end
+			end
 			sound("Fuse")
 			sound("Emp", 0.6)
 		end)
+		lift(seen, through, 0, now)
 		view(eye, seen - tip.LookVector * 8 + Vector3.yAxis * 4, 58, (12 - 6 * drift) * outer)
 		rush(tip.Position, GOLD, 0.55 * grows, now, 2 - 0.5 * through)
 	end
@@ -944,6 +954,7 @@ local function build(
 		lamp(2, at(outer * 78, 46, -64), hex("FF9A4A"), 3)
 		lift(aimedFrom or tip.Position, 1, since, now)
 		once("fires", true, function()
+			held.clear()
 			sound("Railgun")
 			sound("Explode")
 			sound(GameSound.voice(best, false))
@@ -1133,7 +1144,7 @@ local function build(
 		end)
 		local toEye = (eye - gun).Unit
 		lamp(1, gun + toEye * 34 + V(0, 22, 0), IVORY, 1.9)
-		lamp(2, gun + toEye * 26 - V(0, 26, 0), hex("FFC49A"), 1.7)
+		lamp(2, gun + toEye * 26 - V(0, 26, 0), hex("FFC49A"), 0.9)
 		lamp(3, at(30, 60 * tall, 66), hex("DDE4FF"), 1.6)
 		-- The fires behind it flicker on its back.
 		local burns = if isStill then 1 else 1 + 0.3 * math.sin(now * 13) * math.sin(now * 7.3)

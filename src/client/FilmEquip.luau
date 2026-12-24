@@ -32,8 +32,8 @@ export type Held = {
 	-- part's middle. `CFrame.identity` is mounted.
 	slide: (away: CFrame) -> (),
 	-- Takes other weapons and gadgets out of the picture that stand in front of it or right beside it, as seen from `eye`. The body
-	-- and what the mech moves on always stay.
-	clear: (eye: Vector3) -> (),
+	-- and what the mech moves on always stay. Without `eye` all of it comes back.
+	clear: (eye: Vector3?) -> (),
 	destroy: () -> (),
 }
 
@@ -233,34 +233,41 @@ function FilmEquip.put(actor: FilmMechs.Actor, id: string, isLight: boolean): He
 		away = offset
 		hold()
 	end
-	local function clear(eye: Vector3)
-		local tip = muzzle().Position
+	-- What it hides, and whether each piece of it was switched on before.
+	local hidden: { [Instance]: boolean } = {}
+	local function clear(eye: Vector3?)
+		for item, wasOn in hidden do
+			if item:IsA("BasePart") then
+				item.LocalTransparencyModifier = 0
+			elseif item:IsA("ParticleEmitter") or item:IsA("Beam") or item:IsA("Trail") or item:IsA("Light") then
+				item.Enabled = wasOn
+			end
+		end
+		table.clear(hidden)
+		if not eye then
+			return
+		end
+		-- Everything that is not well behind the new part. A gun right beside it takes the eye just as much as one in front.
+		local way = block.Position - eye
+		local behind = way.Magnitude + math.max(shown.size.X, shown.size.Y, shown.size.Z) / 2
 		for _, other in blocks do
 			local kind = Parts.list[other.Name].kind
-			if other.Parent == nil or kind == "Structure" or kind == "Movement" then
-				continue
-			end
-			local reach = other.Size.Magnitude * 0.55
-			local covers = false
-			for step = -0.6, 1, 0.2 do
-				local way = block.Position:Lerp(tip, step) - eye
-				local along = (other.Position - eye):Dot(way.Unit)
-				covers = covers
-					or (
-						along > 0
-						and along < way.Magnitude + reach
-						and (eye + way.Unit * along - other.Position).Magnitude < reach
-					)
-			end
-			if not covers then
+			if
+				other.Parent == nil
+				or kind == "Structure"
+				or kind == "Movement"
+				or (other.Position - eye):Dot(way.Unit) > behind
+			then
 				continue
 			end
 			local pieces = other:GetDescendants()
 			table.insert(pieces, other)
 			for _, item in pieces do
 				if item:IsA("BasePart") then
+					hidden[item] = true
 					item.LocalTransparencyModifier = 1
 				elseif item:IsA("ParticleEmitter") or item:IsA("Beam") or item:IsA("Trail") or item:IsA("Light") then
+					hidden[item] = item.Enabled
 					item.Enabled = false
 				end
 			end
