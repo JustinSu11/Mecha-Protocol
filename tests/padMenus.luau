@@ -211,6 +211,22 @@ assert(turned == 1, "the right bumper doesn't go to the next tab")
 press(Enum.KeyCode.ButtonL1)
 assert(turned == 0, "the left bumper doesn't go to the tab before")
 
+-- On a page inside a window B goes back to the page before, and from there it closes the window.
+local isDeeper = true
+Pad.steps(shop.frame, function()
+	local went = isDeeper
+	isDeeper = false
+	return went
+end)
+press(Enum.KeyCode.ButtonB)
+beat(0.02)
+assert(shop.frame.Visible and not isDeeper, "B on a page inside a window closes the whole window")
+press(Enum.KeyCode.ButtonB)
+beat(0.02)
+assert(not shop.frame.Visible, "B on a window's first page doesn't close it")
+shop.frame.Visible = true
+beat(0.02)
+
 -- A window in front of another gets the controller, although it was made before or after.
 reveal.frame.Visible = true
 beat(0.02)
