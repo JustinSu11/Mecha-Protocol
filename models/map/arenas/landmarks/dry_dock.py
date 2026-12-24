@@ -33,7 +33,9 @@ def harbor(w):
         f = w.at(x, y, -8, 5)
         w.put(("truck", "van", "dumper")[k % 3], f @ FLAT if k in (1, 4) else f, ("ochre", "teal", "red")[k % 3])
     # The pier, with boats that lie on the dry ground on both sides.
-    jetty(w, w.at(74, -196, 62, 6), 64, 4.5, 2.6, 0.55)
+    for k in range(8):
+        f = w.at(74, -196, 62, 6) @ move(k * 8 - 28)
+        w.put("pier", f @ FLAT if k == 4 else f, "bone")
     for x, y, t, name, paint, heel in ((44, -170, 80, "boat", "teal", 14), (62, -146, 50, "boat", "red", -16), (104, -226, 74, "tug", "sage", 12), (122, -196, 40, "boat", "ochre", -13), (136, -170, 95, "tug", "teal", 15)):
         w.put(name, w.at(x, y, t, 5) @ turn(heel, "X") @ move(0, 0, -0.4), paint)
     # Two freighters: one stepped on in the middle, one still whole.
@@ -43,7 +45,7 @@ def harbor(w):
     w.put("quay_crane", w.at(140, -236, 130, 6) @ move(0, 0, 3.4) @ turn(90, "X"), "ochre")
     for i, (x, y, t) in enumerate(((-64, -160, 10), (-52, -150, 34), (-70, -146, 80), (150, -210, 15), (158, -198, 70), (10, -240, 5))):
         w.put("box", w.at(x, y, t, 6), ("ochre", "teal", "red", "bone")[i % 4])
-    mast(w, w.at(-92, -176, 200, 2), 24, "red", 118)
+    w.put("bent_mast", w.at(-92, -176, 200, 2), "red")
     crates(w, w.at(24, -196, 0, 3), 12, 9)
     crates(w, w.at(-30, -188, 0, 3), 12, 10)
     w.tracks([(-150, -330, 0), (-96, -214, 0), (-6, -112, 0), (30, 10, 0), (40, 230, 0)], 20, 11)

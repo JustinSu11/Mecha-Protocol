@@ -238,44 +238,44 @@ def broken(w):
 # --- the mine, in meters --------------------------------------------------------------------------------------------
 
 
-def wheel(w, frame, radius):
-    """A winding wheel that turns in the XZ plane."""
-    at = lambda k, far, y=0.0: frame @ Vector((math.cos(k * math.pi / 8) * far, y, math.sin(k * math.pi / 8) * far))
-    for k in range(16):
-        w.bar("red", "steel", at(k, radius), at(k + 1, radius), 0.28)
-        if k % 2 == 0:
-            w.rod("slate", at(k, 0), at(k, radius), 0.09)
-    w.bar("slate", "steel", at(0, 0, -0.6), at(0, 0, 0.6), 0.5)
-
-
-def head_frame(w, frame, kicked=None, paint="ochre"):
+def head_frame(w, kicked=None):
     """The tower over a shaft: a lattice of 15 m with its wheel, the back leg that takes the rope's pull and the winding
     house. `kicked` is how far over its top hangs."""
-    w.box("slate", "slab", (6.6, 6.6, 0.6), frame @ move(0, 0, 0.1), bare="b")
+    w.box("slate", "slab", (6.6, 6.6, 0.6), move(0, 0, 0.1), bare="b")
     bend = 11.6 if kicked is None else 5.0
-    lattice(w, paint, frame, 0, bend, 5.0, 2.4, 11.6, 2.4, 0.2)
-    top = frame
+    top = Matrix()
+    lattice(w, "any", top, 0, bend, 5.0, 2.4, 11.6, 2.4, 0.2)
     if kicked is not None:
-        top = frame @ move(1.8, 0, bend) @ turn(kicked, "Y") @ move(-1.8, 0, -bend)
-        lattice(w, paint, top, bend + 0.3, 11.6, 5.0, 2.4, 11.6, 2.4, 0.2)
+        top = move(1.8, 0, bend) @ turn(kicked, "Y") @ move(-1.8, 0, -bend)
+        lattice(w, "any", top, bend + 0.3, 11.6, 5.0, 2.4, 11.6, 2.4, 0.2)
     w.box("slate", "steel", (3.4, 3.4, 0.25), top @ move(0, 0, 11.7))
     rail(w, "ochre", [(-1.7, -1.7, 11.8), (1.7, -1.7, 11.8), (1.7, 1.7, 11.8), (-1.7, 1.7, 11.8), (-1.7, -1.7, 11.8)], top, 2, bars=1)
     for side in (-0.9, 0.9):
-        w.bar(paint, "steel", top @ Vector((0, side, 11.7)), top @ Vector((0, side, 13.4)), 0.24)
-    wheel(w, top @ move(0, 0, 13.4), 1.6)
+        w.bar("any", "steel", top @ Vector((0, side, 11.7)), top @ Vector((0, side, 13.4)), 0.24)
+    # The winding wheel turns in the XZ plane.
+    at = lambda k, far, y=0.0: top @ Vector((math.cos(k * math.pi / 8) * far, y, 13.4 + math.sin(k * math.pi / 8) * far))
+    for k in range(16):
+        w.bar("ochre", "steel", at(k, 1.6), at(k + 1, 1.6), 0.28)
+        if k % 2 == 0:
+            w.rod("slate", at(k, 0), at(k, 1.6), 0.09)
+    w.bar("slate", "steel", at(0, 0, -0.6), at(0, 0, 0.6), 0.5)
     for side in (-1.2, 1.2):
-        w.bar(paint, "steel", top @ Vector((-0.8, side * 0.8, 11.2)), frame @ Vector((-7.5, side * 1.7, 0)), 0.3)
-    w.box("bone", "calm", (4.2, 3.6, 2.8), frame @ move(-10.4, 0, 1.4), (0.96, 0.94), bare="b")
+        w.bar("any", "steel", top @ Vector((-0.8, side * 0.8, 11.2)), (-7.5, side * 1.7, 0), 0.3)
+    w.box("bone", "calm", (4.2, 3.6, 2.8), move(-10.4, 0, 1.4), (0.96, 0.94), bare="b")
     for side in (-1, 1):
-        w.box("teal", "ribbed", (4.6, 2.2, 0.16), frame @ move(-10.4, side * 0.98, 3.1) @ turn(-side * 24, "X"))
-    door(w, frame @ move(-8.3, 0) , "slate", 1.1, 2.1)
-    w.rod("slate", top @ Vector((-1.5, 0, 13.6)), frame @ Vector((-9.4, 0, 3.0)), 0.1)
-    w.rod("slate", top @ Vector((1.6, 0, 13.4)), frame @ Vector((0.6, 0, 1.6)), 0.1)
-    w.box("red", "hazard", (1.5, 1.5, 1.9), frame @ move(0.4, 0, 1.3), bare="b")  # the cage
+        w.box("slate", "ribbed", (4.6, 2.2, 0.16), move(-10.4, side * 0.98, 3.1) @ turn(-side * 24, "X"))
+    door(w, move(-8.3, 0), "slate", 1.1, 2.1)
+    w.rod("slate", top @ Vector((-1.5, 0, 13.6)), (-9.4, 0, 3.0), 0.1)
+    w.rod("slate", top @ Vector((1.6, 0, 13.4)), (0.6, 0, 1.6), 0.1)
+    w.box("ochre", "hazard", (1.5, 1.5, 1.9), move(0.4, 0, 1.3), bare="b")  # the cage
+
+
+def bent_head_frame(w):
+    head_frame(w, 106)
 
 
 def load(w, frame, count, long, spread):
-    """A heap of cut crystals, on a wagon, a belt or a truck."""
+    """A heap of cut crystals."""
     r = w.random
     for _ in range(count):
         p = METER @ frame @ Vector((r.uniform(-spread.x, spread.x), r.uniform(-spread.y, spread.y), r.uniform(0, spread.z)))
@@ -284,27 +284,25 @@ def load(w, frame, count, long, spread):
         splinter(w, p - way * size * 0.4, way, size, size * 0.2, r.choice(("violet", "lilac", "pink")))
 
 
-def wagon(w, frame, paint, full=True):
-    w.box("slate", "machine", (2.6, 1.2, 0.35), frame @ move(0, 0, 0.65))
-    w.box(paint, "old", (2.5, 1.3, 1.05), frame @ move(0, 0, 1.35), (1.18, 1.3), bare="t")
+def wagon(w):
+    w.box("slate", "machine", (2.6, 1.2, 0.35), move(0, 0, 0.65))
+    w.box("any", "old", (2.5, 1.3, 1.05), move(0, 0, 1.35), (1.18, 1.3), bare="t")
     for side in (-1, 1):
-        w.bar("ochre", "steel", frame @ Vector((-1.5, side * 0.85, 1.9)), frame @ Vector((1.5, side * 0.85, 1.9)), 0.14)
+        w.bar("ochre", "steel", (-1.5, side * 0.85, 1.9), (1.5, side * 0.85, 1.9), 0.14)
         for x in (-0.8, 0.8):
-            w.tube("slate", "machine", [(0.34, -0.09), (0.34, 0.09)], frame @ move(x, side * 0.62, 0.36) @ turn(90, "X"), 1, 8, caps="steel")
-    if full:
-        load(w, frame @ move(0, 0, 1.7), 9, 0.9, Vector((0.9, 0.45, 0.35)))
+            w.tube("slate", "machine", [(0.34, -0.09), (0.34, 0.09)], move(x, side * 0.62, 0.36) @ turn(90, "X"), 1, 8, caps="steel")
 
 
-def loco(w, frame):
-    w.box("slate", "machine", (3.6, 1.3, 0.4), frame @ move(0, 0, 0.7))
-    w.box("ochre", "calm", (2.0, 1.2, 1.1), frame @ move(0.6, 0, 1.45), (0.92, 0.85), cut=0.12, bare="b")
-    w.box("ochre", "calm", (1.3, 1.35, 1.8), frame @ move(-1.05, 0, 1.8), (0.9, 0.95), cut=0.1, bare="b")
-    w.box("slate", "machine", (1.34, 1.38, 0.55), frame @ move(-1.05, 0, 2.2), (0.95, 0.97), bare="tb")
-    w.box("red", "calm", (0.16, 1.45, 0.3), frame @ move(1.82, 0, 0.75))
-    w.box("bone", "calm", (0.14, 0.35, 0.28), frame @ move(1.66, 0, 1.75))
+def loco(w):
+    w.box("slate", "machine", (3.6, 1.3, 0.4), move(0, 0, 0.7))
+    w.box("any", "calm", (2.0, 1.2, 1.1), move(0.6, 0, 1.45), (0.92, 0.85), cut=0.12, bare="b")
+    w.box("any", "calm", (1.3, 1.35, 1.8), move(-1.05, 0, 1.8), (0.9, 0.95), cut=0.1, bare="b")
+    w.box("slate", "machine", (1.34, 1.38, 0.55), move(-1.05, 0, 2.2), (0.95, 0.97), bare="tb")
+    w.box("red", "calm", (0.16, 1.45, 0.3), move(1.82, 0, 0.75))
+    w.box("bone", "calm", (0.14, 0.35, 0.28), move(1.66, 0, 1.75))
     for x in (-1.2, 1.0):
         for side in (-0.62, 0.62):
-            w.tube("slate", "machine", [(0.4, -0.09), (0.4, 0.09)], frame @ move(x, side, 0.42) @ turn(90, "X"), 1, 8, caps="steel")
+            w.tube("slate", "machine", [(0.4, -0.09), (0.4, 0.09)], move(x, side, 0.42) @ turn(90, "X"), 1, 8, caps="steel")
 
 
 def railway(w, points, train=(), derailed=()):
@@ -335,35 +333,41 @@ def railway(w, points, train=(), derailed=()):
             here = Matrix.Translation(spots[i] + Vector((-way.y, way.x, 0)).normalized() * 3.4 - Z * 0.2) @ turn(heading + 24) @ turn(-78, "X")
         frame = METERS @ here @ METER
         if k == len(train) - 1:
-            loco(w, frame)
+            w.put("loco", frame, "ochre")
         else:
-            wagon(w, frame, ("teal", "orange", "red")[k % 3], k not in derailed)
+            w.put("wagon", frame, ("teal", "orange", "red")[k % 3])
+        if k in derailed:  # what it carried
+            load(w, METERS @ Matrix.Translation(spots[i] + Vector((-way.y, way.x, 0)).normalized() * 6 - Z * 0.5) @ METER, 9, 1.1, Vector((1.4, 1.0, 0.2)))
 
 
-def conveyor(w, frame, long=20.0, high=8.0, fallen=False):
+def conveyor(w, fallen=False):
     """A belt that carries crystals up to drop them on a heap. A `fallen` one broke in the middle."""
-    a, b = Vector((0, 0, 0.9)), Vector((long, 0, high))
+    a, b = Vector((-9.5, 0, 0.9)), Vector((9.5, 0, 8.5))
     parts = ((a, b),)
     if fallen:
         parts = ((a, a.lerp(b, 0.45) - Z * 2.4), (a.lerp(b, 0.6) - Z * 4.6, b - Z * 7.2 + Y * 2.5))
     for p, q in parts:
-        w.truss("teal", frame @ p, frame @ q, 0.9, 2.2, 0.12)
-        d = (q - p).normalized()
+        w.truss("any", p, q, 0.9, 2.2, 0.12)
         at = along(p, q) @ move(0, 0, (q - p).length / 2) @ turn(-90, "Y")
-        w.box("slate", "steel", ((q - p).length, 1.3, 0.12), frame @ at @ move(0, 0, 0.58))
+        w.box("slate", "steel", ((q - p).length, 1.3, 0.12), at @ move(0, 0, 0.58))
         for side in (-0.72, 0.72):
-            w.rod("ochre", frame @ (p + Y * side + Z * 0.75), frame @ (q + Y * side + Z * 0.75), 0.14)
-        for i in range(int((q - p).length // 2.6)):
-            load(w, frame @ Matrix.Translation(p + d * (i * 2.6 + 1) + Z * 0.7), 2, 0.6, Vector((0.3, 0.35, 0.1)))
+            w.rod("ochre", p + Y * side + Z * 0.75, q + Y * side + Z * 0.75, 0.14)
     for t in (0.3, 0.68, 0.96):
         p = a.lerp(b, t)
         if fallen and t > 0.3:
             p.z = 0.8
         for side in (-0.8, 0.8):
-            w.bar("slate", "steel", frame @ Vector((p.x, side * 1.6, -0.4)), frame @ Vector((p.x, side * 0.5, p.z - 0.4)), 0.22)
-    w.box("ochre", "hazard", (2.2, 2.2, 1.6), frame @ move(-0.6, 0, 0.8), (0.9, 0.9), bare="b")
+            w.bar("slate", "steel", (p.x, side * 1.6, -0.4), (p.x, side * 0.5, p.z - 0.4), 0.22)
+    w.box("ochre", "hazard", (2.2, 2.2, 1.6), move(-10.1, 0, 0.8), (0.9, 0.9), bare="b")
     if not fallen:
-        w.box("slate", "machine", (1.6, 1.8, 1.2), frame @ move(long + 0.5, 0, high), (0.8, 0.8))
+        w.box("slate", "machine", (1.6, 1.8, 1.2), move(10, 0, 8.5), (0.8, 0.8))
+
+
+def broken_conveyor(w):
+    conveyor(w, True)
+
+
+own(bent_head_frame, wagon, loco, conveyor, broken_conveyor, falls=(head_frame,))
 
 
 def spoil(w, x, y, radius, high):
@@ -395,26 +399,19 @@ def spoil(w, x, y, radius, high):
             splinter(w, Vector((px + 3, py, w.ground(px + 3, py))), leaning(r.uniform(0, 360), 70), r.uniform(4, 8), 0.9, "pink")
 
 
-def lamp_post(w, frame, fallen=False):
-    f = frame @ turn(84, "Y") if fallen else frame
-    w.bar("slate", "steel", f @ Vector((0, 0, -0.5)), f @ Vector((0, 0, 7)), 0.24)
-    w.bar("slate", "steel", f @ Vector((0, 0, 7)), f @ Vector((1.6, 0, 7.5)), 0.16)
-    w.box("bone", "calm", (1.2, 0.55, 0.3), f @ move(1.8, 0, 7.45), (0.7, 0.7))
-
-
 def crystal_truck(w, x, y, turned, paint, pressed=False):
-    frame = w.at(x, y, turned, 9) @ (FLAT if pressed else Matrix())
-    w.put("dumper", frame, paint)
-    load(w, frame @ move(-1.3, 0, 3.0), 7, 1.5, Vector((2.0, 0.7, 0.5)))
+    frame = w.at(x, y, turned, 9)
+    w.put("dumper", frame @ FLAT if pressed else frame, paint)
+    load(w, frame @ move(-7, 0, 0.1), 8, 1.5, Vector((1.2, 1.4, 0.3)))  # what it has just tipped out
 
 
 def mine(w):
     r = w.random
     # The main yard, south of the big mound, between it and the road.
-    head_frame(w, w.at(384, -106, 196, 12))
-    head_frame(w, w.at(226, -92, 150, 12), 100, "red")
+    w.put("head_frame", w.at(384, -106, 196, 12), "ochre")
+    w.put("bent_head_frame", w.at(226, -92, 150, 12), "red")
     railway(w, [(452, -40), (400, -80), (322, -130), (248, -146), (204, -116), (172, -20), (148, 80), (142, 190), (176, 276), (260, 318)], (14, 19, 24, 29, 34.5), (1, 2))
-    conveyor(w, w.at(326, -78, 214, 20), 19, 8.5)
+    w.put("conveyor", w.at(326, -78, 214, 20) @ move(9.5), "teal")
     spoil(w, 262, -96, 23, 18)
     for x, y, t, paint in ((422, -148, 100, "sage"), (330, -176, 8, "bone")):
         w.put("cabin", w.at(x, y, t, 7), paint)
@@ -426,7 +423,7 @@ def mine(w):
     crystal_truck(w, 424, -92, 60, "teal")
     crystal_truck(w, 362, -156, 14, "sage", True)
     for x, y, t, gone in ((368, -198, 40, False), (290, -160, 200, True), (312, -222, 150, False), (206, -156, 10, False), (188, -62, 70, True)):
-        lamp_post(w, w.at(x, y, t, 1), gone)
+        w.put("street_lamp", w.at(x, y, t, 1) @ (turn(84, "Y") if gone else Matrix()), "slate")
     for x, y in ((352, -190), (268, -168), (240, -108), (402, -120), (340, -214)):
         crates(w, w.at(x, y, r.uniform(0, 90), 6), 9, 4)
     for x, y, paint in ((276, -214, "teal"), (198, -116, "red"), (396, -212, "ochre"), (262, -206, "bone")):
@@ -439,11 +436,11 @@ def mine(w):
     w.put("sedan", w.at(342, -212, 130, 4), "bone")
     railway(w, [(470, -214), (404, -222), (356, -212), (300, -228), (262, -250)], (44, 49, 54), (0,))
     w.put("cottage", w.at(312, -214, -18, 9) @ FLAT, "red")
-    lamp_post(w, w.at(374, -232, 160, 1))
+    w.put("street_lamp", w.at(374, -232, 160, 1), "slate")
 
     # The camp at the fallen beam, on both sides of it.
-    head_frame(w, w.at(-150, -264, 14, 12), 112)
-    conveyor(w, w.at(-352, -272, 24, 20), 18, 7, True)
+    w.put("bent_head_frame", w.at(-150, -264, 14, 12), "ochre")
+    w.put("broken_conveyor", w.at(-352, -272, 24, 20) @ move(9.5), "teal")
     spoil(w, -438, -176, 24, 15)
     spoil(w, -404, -150, 15, 10)
     for x, y, t, paint in ((-182, -144, 196, "bone"), (-286, -136, 172, "sage")):
@@ -454,21 +451,21 @@ def mine(w):
     crystal_truck(w, -300, -258, 14, "ochre", True)
     railway(w, [(-92, -232), (-124, -160), (-214, -124), (-320, -118), (-430, -128)], (30, 35, 40.5, 46), (0,))
     for x, y, t, gone in ((-160, -158, 160, False), (-248, -138, 30, False), (-330, -262, 100, True), (-362, -146, 0, False)):
-        lamp_post(w, w.at(x, y, t, 1), gone)
+        w.put("street_lamp", w.at(x, y, t, 1) @ (turn(84, "Y") if gone else Matrix()), "slate")
     for x, y in ((-198, -250), (-332, -250), (-268, -148)):
         crates(w, w.at(x, y, r.uniform(0, 90), 6), 9, 4)
 
     # A second shaft north of the mound.
-    head_frame(w, w.at(316, 314, 250, 12), None, "red")
+    w.put("head_frame", w.at(316, 314, 250, 12), "red")
     spoil(w, 388, 300, 30, 19)
     w.put("cabin", w.at(236, 350, 14, 7), "bone")
     w.put("cottage", w.at(196, 318, 70, 9) @ FLAT, "teal")
     crystal_truck(w, 262, 282, 190, "teal")
     for x, y, t in ((214, 288, 0), (292, 358, 200), (360, 344, 150)):
-        lamp_post(w, w.at(x, y, t, 1), t == 0)
+        w.put("street_lamp", w.at(x, y, t, 1) @ (turn(84, "Y") if t == 0 else Matrix()), "slate")
     crates(w, w.at(342, 280, 30, 6), 10, 4)
-    mast(w, w.at(420, 362, 0, 2), 26, "red")
-    mast(w, w.at(-128, -150, 0, 2), 22, "red", 104)
+    w.put("mast", w.at(420, 362, 0, 2), "red")
+    w.put("bent_mast", w.at(-128, -150, 0, 2), "red")
 
     # A mech walked through both camps and up the road's side.
     w.tracks([(456, -230, 0), (362, -188, 0), (268, -192, 0), (200, -130, 0), (150, -30, 0)], 24, 10)

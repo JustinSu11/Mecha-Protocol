@@ -37,7 +37,7 @@ def camp(w):
     around = lambda a, far: (math.cos(math.radians(a)) * far, math.sin(math.radians(a)) * far)
     for k, a in enumerate(range(-140, 220, 40)):
         x, y = around(a, 272)
-        derrick(w, w.at(x, y, a + 180, 12), pick.uniform(14, 17), ("red", "ochre", "orange")[k % 3], (None, 104, None, None, 96)[k % 5])
+        w.put("bent_derrick" if k % 5 in (1, 4) else "derrick", w.at(x, y, a + 180, 12), ("red", "ochre", "orange")[k % 3])
         for j, (da, far, gone) in enumerate(((6, 268, 0), (9.5, 270, 1), (13, 276, 0))):
             p = around(a + da, far)
             w.put("tall_tank", w.at(*p, a, 9) @ (FLAT if (j + k) % 4 == 1 else Matrix()), ("bone", "sage", "teal")[(j + k) % 3])
@@ -49,8 +49,8 @@ def camp(w):
         else:
             w.put("cabin", w.at(*p, a + 90, 7), ("bone", "sage")[k % 2])
         crates(w, w.at(*around(a + 3, 284), 0, 2), 9, 7)
-    mast(w, w.at(*around(-122, 280), 0, 2), 24, "red", 110)
-    mast(w, w.at(*around(20, 280), 0, 2), 26, "red")
+    w.put("bent_mast", w.at(*around(-122, 280), 0, 2), "red")
+    w.put("mast", w.at(*around(20, 280), 0, 2), "red")
     w.tracks([(*around(a, 262 + 22 * math.sin(math.radians(a * 5))), 0) for a in range(-150, 170, 12)], 20, 11)
 
 

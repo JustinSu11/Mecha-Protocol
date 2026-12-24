@@ -1,6 +1,6 @@
 """Lists what stands on a map for wrecks.luau: python3 pieces.py <map>
 
-Writes <map>/pieces.json, in the same form as wrecks.json: `models` has this map's own landmark and trees, `fixed` has the
+Writes <map>/pieces.json, in the same form as wrecks.json: `models` has this map's own landmark, trees and small things, `fixed` has the
 place of everything that stands there in every match, with the stadium wall around it, and `colors` says which rock, dust and
 cut stone the map has. The landmark's own stone has no paint but a material of Roblox and a color, and a tree has one color for
 each of its tints: the `tint` of its place says which one it takes. The scrap walls, rocks and wrecks come from wrecks.py and
@@ -17,9 +17,11 @@ import bpy
 from mathutils import Matrix
 
 import flora
+import small
 import stadium
 import wrecks
 from looks import LOOKS, hexed, usual
+from props import FALLS, made
 
 GROW = wrecks.GROW
 
@@ -86,6 +88,12 @@ def main(name):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     names = {key: make().name for key, make in wrecks.FIXED.items()}
     listed, count = [], {}
+    own = []
+
+    def painted(meshes):
+        unknown = {m[1] for m in meshes} - {*wrecks.PAINT, "stone", "any"}
+        assert not unknown, f"no paint is called {unknown}"
+        return [{"name": m[0], "paint": m[1], "middle": wrecks.middle(m[2])} for m in meshes]
 
     def add(about, meshes, size):
         listed.append(about)
@@ -108,8 +116,6 @@ def main(name):
             add(about, meshes, "medium")
             continue
         # A landmark is two models in the same place: the stone, with everything that is solid, and what people built on it.
-        unknown = {m[1] for m in meshes} - {*stone, *wrecks.PAINT, "stone"}
-        assert not unknown, f"no paint is called {unknown}"
         nature, built = [m for m in meshes if m[1] in stone], [m for m in meshes if m[1] not in stone]
         about = {"group": group, **wrecks.describe(thing, GROW), "material": "Concrete"}
         about["meshes"] = [
@@ -117,8 +123,15 @@ def main(name):
         ]
         add(about, nature, "large")
         about = {"group": group, "name": thing.name + "Camp", "material": "Metal", "solid": [], "scrap": []}
-        about["meshes"] = [{"name": m[0], "paint": m[1], "middle": wrecks.middle(m[2])} for m in built]
+        about["meshes"] = painted(built)
         add(about, built, "large")
+        own = sorted({name for name, *_ in thing.props if name in small.OWN})
+    # The small things around the landmark that no other place has. The rest are in wrecks.json.
+    for small_ in own:
+        meshes = list(wrecks.pieces(made(small_), GROW))
+        about = {"group": "small", "name": small_, "material": "Metal", "solid": [], "scrap": [], "falls": small_ in FALLS}
+        about["meshes"] = painted(meshes)
+        add(about, meshes, "large")
     fixed = []
     with open(run + "fixed.json") as file:
         for thing in json.load(file):

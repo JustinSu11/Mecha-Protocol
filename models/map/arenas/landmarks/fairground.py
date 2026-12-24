@@ -224,45 +224,31 @@ def crown(w):
 # --- the fair, in meters ----------------------------------------------------------------------------------------------------
 
 
-def post(w, paint, frame, p, q, thick):
-    w.bar(paint, "steel", frame @ Vector(p), frame @ Vector(q), thick)
-
-
-def wheel(w, frame, paint="teal", torn=()):
-    """A Ferris wheel of 15 meters. Across `torn` its rim is gone, and the cabins of that part lie below."""
+def ferris_wheel(w):
+    """A Ferris wheel of 15 meters."""
     r, hub, n = 6.6, 8.2, 14
-    at = lambda i, y, far=r: frame @ Vector((math.cos(2 * math.pi * i / n) * far, y, hub + math.sin(2 * math.pi * i / n) * far))
+    at = lambda i, y, far=r: Vector((math.cos(2 * math.pi * i / n) * far, y, hub + math.sin(2 * math.pi * i / n) * far))
     for i in range(n):
         for y in (-0.8, 0.8):
-            if i in torn:
-                if i == torn[0] or i == torn[-1]:
-                    w.bar(paint, "rust", at(i, y), at(i + (0.4 if i == torn[0] else 0.6), y * 1.7, r * 1.08), 0.22)
-                continue
-            w.bar(paint, "steel", at(i, y), at(i + 1, y), 0.24)
+            w.bar("any", "steel", at(i, y), at(i + 1, y), 0.24)
             w.bar("bone", "steel", at(i, y, r * 0.55), at(i + 1, y, r * 0.55), 0.14)
-            w.rod("bone", frame @ Vector((0, y * 0.5, hub)), at(i, y), 0.12)
-        if i not in torn:
-            w.bar(paint, "steel", at(i, -0.8), at(i, 0.8), 0.14)
-            p = at(i, 0)
-            cab = Matrix.Translation(p) @ (frame.to_quaternion().to_matrix().to_4x4())
-            color = ("red", "ochre", "bone", "teal")[i % 4]
-            w.rod("slate", p, cab @ Vector((0, 0, -0.5)), 0.12)
-            w.box(color, "calm", (1.5, 1.2, 0.65), cab @ move(0, 0, -1.55), (1.08, 1.08))
-            for x in (-0.65, 0.65):
-                for y in (-0.5, 0.5):
-                    w.rod(color, cab @ Vector((x, y, -1.25)), cab @ Vector((x, y, -0.55)), 0.09)
-            w.box(color, "calm", (1.7, 1.4, 0.18), cab @ move(0, 0, -0.45), (0.5, 0.5))
-    w.tube("ochre", "steel", [(0.3, -1.6), (0.75, -1.3), (0.75, 1.3), (0.3, 1.6)], frame @ move(0, 0, hub) @ turn(90, "X"), 4, 3, caps="steel")
+            w.rod("bone", (0, y * 0.5, hub), at(i, y), 0.12)
+        w.bar("any", "steel", at(i, -0.8), at(i, 0.8), 0.14)
+        cab = Matrix.Translation(at(i, 0))
+        color = ("red", "ochre", "bone", "slate")[i % 4]
+        w.rod("slate", cab @ Vector(), cab @ Vector((0, 0, -0.5)), 0.12)
+        w.box(color, "calm", (1.5, 1.2, 0.65), cab @ move(0, 0, -1.55), (1.08, 1.08))
+        for x in (-0.65, 0.65):
+            for y in (-0.5, 0.5):
+                w.rod(color, cab @ Vector((x, y, -1.25)), cab @ Vector((x, y, -0.55)), 0.09)
+        w.box(color, "calm", (1.7, 1.4, 0.18), cab @ move(0, 0, -0.45), (0.5, 0.5))
+    w.tube("ochre", "steel", [(0.3, -1.6), (0.75, -1.3), (0.75, 1.3), (0.3, 1.6)], move(0, 0, hub) @ turn(90, "X"), 4, 3, caps="steel")
     for y in (-1.5, 1.5):
         for x in (-4.2, 4.2):
-            post(w, "bone", frame, (x, y * 1.35, -0.4), (0, y, hub), 0.45)
-        post(w, "bone", frame, (-2.1, y * 1.18, hub * 0.5), (2.1, y * 1.18, hub * 0.5), 0.25)
-    w.box("slate", "steel", (7, 3.2, 0.5), frame @ move(0, 0, 0.25))
-    stair(w, "ochre", (5.6, -0.8, 0), (3.2, -0.8, 1.0), frame, 1.2)
-    for k, i in enumerate(torn[1:]):
-        lie = frame @ move(math.cos(2 * math.pi * i / n) * r * 1.2, 2.2 + k * 1.3, 0.35) @ turn(30 + 70 * k) @ turn(70, "Y")
-        w.box(("red", "ochre")[k % 2], "old", (1.5, 1.2, 0.65), lie)
-        w.box(("red", "ochre")[k % 2], "old", (1.7, 1.4, 0.18), lie @ move(1.4, 0.4, -0.2) @ turn(25, "X"), (0.5, 0.5))
+            w.bar("bone", "steel", (x, y * 1.35, -0.4), (0, y, hub), 0.45)
+        w.bar("bone", "steel", (-2.1, y * 1.18, hub * 0.5), (2.1, y * 1.18, hub * 0.5), 0.25)
+    w.box("slate", "steel", (7, 3.2, 0.5), move(0, 0, 0.25))
+    stair(w, "ochre", (5.6, -0.8, 0), (3.2, -0.8, 1.0), Matrix(), 1.2)
 
 
 def cone(w, frame, rings, n=14, colors=("red", "bone"), keep=None):
@@ -304,67 +290,64 @@ def horse(w, frame, paint):
     w.box("red", "calm", (0.45, 0.42, 0.12), frame @ move(-0.05, 0, 1.14))
 
 
-def carousel(w, frame, radius=5.2, pressed=False):
-    w.tube("teal", "calm", [(radius * 1.02, -0.5), (radius * 1.02, 0.4), (radius, 0.6)], frame, 14, 1, caps="steel")
-    w.tube("ochre", "calm", [(radius * 1.05, 0.28), (radius * 1.05, 0.44)], frame, 14, 1)
-    w.tube("bone", "calm", [(1.15, 0.5), (0.9, 1.0), (0.9, 3.6), (1.15, 4.1)], frame, 8, 1)
+def carousel(w, radius=5.0):
+    w.tube("any", "calm", [(radius * 1.02, -0.5), (radius * 1.02, 0.4), (radius, 0.6)], Matrix(), 14, 1, caps="steel")
+    w.tube("ochre", "calm", [(radius * 1.05, 0.28), (radius * 1.05, 0.44)], Matrix(), 14, 1)
+    w.tube("bone", "calm", [(1.15, 0.5), (0.9, 1.0), (0.9, 3.6), (1.15, 4.1)], Matrix(), 8, 1)
     for k in range(10):
-        a = k * 0.628
-        here = frame @ turn(math.degrees(a)) @ move(radius * 0.74, 0, 0.6)
-        if pressed and k % 2:
-            horse(w, here @ move(1.6, 0, 0.2) @ turn(84, "X"), ("bone", "ochre", "slate")[k % 3])
-            continue
-        w.rod("ochre", here @ Vector((0, 0, 0)), here @ Vector((0.5 if pressed else 0, 0, 1.8 if pressed else 3.6)), 0.12)
-        horse(w, here @ turn(90) @ move(0, 0, 0.25 * (k % 2)), ("bone", "ochre", "slate", "teal")[k % 4])
-    top = frame @ move(1.6, 0, 1.0) @ turn(19, "Y") @ turn(9, "X") if pressed else frame @ move(0, 0, 4.2)
-    keep = (lambda i: i not in (2, 3, 4)) if pressed else None
-    cone(w, top, [(radius * 1.12, 0), (radius * 0.62, 1.1), (radius * 0.2, 2.6), (0.12, 3.3)], keep=keep)
+        here = turn(k * 36) @ move(radius * 0.74, 0, 0.6)
+        w.rod("ochre", here @ Vector((0, 0, 0)), here @ Vector((0, 0, 3.6)), 0.12)
+        horse(w, here @ turn(90) @ move(0, 0, 0.25 * (k % 2)), ("bone", "ochre", "slate", "any")[k % 4])
+    top = move(0, 0, 4.2)
+    cone(w, top, [(radius * 1.12, 0), (radius * 0.62, 1.1), (radius * 0.2, 2.6), (0.12, 3.3)])
     valance(w, top, radius * 1.12, 0)
     for k in range(14):
         a = k * 0.4488
         w.rod("slate", top @ Vector((math.cos(a) * radius * 1.1, math.sin(a) * radius * 1.1, -0.05)), top @ Vector((0, 0, 0.9)), 0.1)
-    flag(w, top, 3.3, "teal")
+    flag(w, top, 3.3, "any")
 
 
-def tent(w, frame, radius=4.0, colors=("red", "bone"), flat=False):
-    r = w.random
-    if flat:
-        rings = [(radius * 1.45, 0.08), (radius * 0.9, 0.55), (radius * 0.55, 0.3), (radius * 0.2, 1.4), (0.1, 1.5)]
-        cone(w, frame @ turn(r.uniform(0, 90)) @ turn(3, "X"), rings, 12, colors, lambda i: i != 5)
-        for k in range(5):
-            a = r.uniform(0, 6.3)
-            p = Vector((math.cos(a) * radius, math.sin(a) * radius, 0.15))
-            post(w, "slate", frame, p, p + Vector((r.uniform(-2.5, 2.5), r.uniform(-2.5, 2.5), r.uniform(0.2, 1.8))), 0.18)
-        return
+def tent(w, radius=4.0):
+    """A round tent in stripes of bone and the color of each copy."""
+    stripes = ("any", "bone")
     wall = radius * 0.62
-    cone(w, frame, [(radius, -0.3), (radius, wall)], 14, colors, lambda i: i != 10)
-    cone(w, frame, [(radius * 1.14, wall), (radius * 0.55, wall + radius * 0.42), (0.14, wall + radius * 1.1)], 14, colors)
-    valance(w, frame, radius * 1.14, wall, colors=colors[::-1])
+    cone(w, Matrix(), [(radius, -0.3), (radius, wall)], 14, stripes, lambda i: i != 10)
+    cone(w, Matrix(), [(radius * 1.14, wall), (radius * 0.55, wall + radius * 0.42), (0.14, wall + radius * 1.1)], 14, stripes)
+    valance(w, Matrix(), radius * 1.14, wall, colors=stripes[::-1])
     for i in range(7):
         a = i * 0.8976
         p = Vector((math.cos(a) * radius * 1.14, math.sin(a) * radius * 1.14, wall))
-        w.rod("slate", frame @ p, frame @ Vector((p.x * 1.55, p.y * 1.55, -0.2)), 0.06)
-    flag(w, frame, wall + radius * 1.1)
+        w.rod("slate", p, (p.x * 1.55, p.y * 1.55, -0.2), 0.06)
+    flag(w, Matrix(), wall + radius * 1.1)
 
 
-def stall(w, frame, colors=("teal", "bone"), flat=False):
+def trodden_tent(w, radius=4.0):
+    """The canvas lies on what stood in it, and some of the poles stick out."""
     r = w.random
-    if flat:
-        frame = frame @ FLAT
-    w.box("bone", "ribbed", (3.2, 1.0, 1.05), frame @ move(0, -0.7, 0.5), cut=0.04)
-    w.box("ochre", "calm", (3.4, 1.2, 0.12), frame @ move(0, -0.7, 1.08))
-    w.box(colors[0], "calm", (3.2, 0.16, 2.3), frame @ move(0, 1.1, 1.1))
+    rings = [(radius * 1.45, 0.08), (radius * 0.9, 0.55), (radius * 0.55, 0.3), (radius * 0.2, 1.4), (0.1, 1.5)]
+    cone(w, turn(3, "X"), rings, 12, ("any", "bone"), lambda i: i != 5)
+    for k in range(5):
+        a = r.uniform(0, 6.3)
+        p = Vector((math.cos(a) * radius, math.sin(a) * radius, 0.15))
+        w.bar("slate", "steel", p, p + Vector((r.uniform(-2.5, 2.5), r.uniform(-2.5, 2.5), r.uniform(0.2, 1.8))), 0.18)
+
+
+def stall(w):
+    r = w.random
+    w.box("bone", "ribbed", (3.2, 1.0, 1.05), move(0, -0.7, 0.5), cut=0.04)
+    w.box("ochre", "calm", (3.4, 1.2, 0.12), move(0, -0.7, 1.08))
+    w.box("any", "calm", (3.2, 0.16, 2.3), move(0, 1.1, 1.1))
     for x in (-1.6, 1.6):
-        post(w, "slate", frame, (x, -1.2, -0.3), (x, -1.2, 2.4), 0.14)
-        post(w, "slate", frame, (x, 1.1, -0.3), (x, 1.1, 2.9), 0.14)
+        w.bar("slate", "steel", (x, -1.2, -0.3), (x, -1.2, 2.4), 0.14)
+        w.bar("slate", "steel", (x, 1.1, -0.3), (x, 1.1, 2.9), 0.14)
     for i in range(6):
         x0, x1 = -1.8 + i * 0.6, -1.2 + i * 0.6
-        pts = [frame @ Vector(p) for p in ((x0, -1.75, 2.3), (x1, -1.75, 2.3), (x1, 1.25, 3.05), (x0, 1.25, 3.05))]
-        w.face(colors[i % 2], "calm", pts)
-        w.face(colors[i % 2], "calm", [frame @ Vector(p) for p in ((x0, -1.75, 2.0), (x1, -1.75, 2.0), (x1, -1.75, 2.3), (x0, -1.75, 2.3))])
+        color = ("any", "bone")[i % 2]
+        w.face(color, "calm", [Vector(p) for p in ((x0, -1.75, 2.3), (x1, -1.75, 2.3), (x1, 1.25, 3.05), (x0, 1.25, 3.05))])
+        w.face(color, "calm", [Vector(p) for p in ((x0, -1.75, 2.0), (x1, -1.75, 2.0), (x1, -1.75, 2.3), (x0, -1.75, 2.3))])
     for i in range(7):
-        color = r.choice(("red", "ochre", "teal"))
-        w.tube(color, "calm", [(0.12, 0), (0.2, 0.18), (0.08, 0.36)], frame @ move(-1.3 + i * 0.43, -0.7 + r.uniform(-0.3, 0.3), 1.14), 1, 6, caps="calm")
+        color = ("bone", "ochre", "any")[i % 3]
+        w.tube(color, "calm", [(0.12, 0), (0.2, 0.18), (0.08, 0.36)], move(-1.3 + i * 0.43, -0.7 + r.uniform(-0.3, 0.3), 1.14), 1, 6, caps="calm")
 
 
 def spokes(w, frame, radius=0.6):
@@ -376,27 +359,27 @@ def spokes(w, frame, radius=0.6):
         w.rod("ochre", frame @ p, frame @ -p, 0.08)
 
 
-def caravan(w, frame, paint="red"):
+def caravan(w):
     """A showman's living wagon with a bowed roof."""
-    w.box("slate", "machine", (5.2, 1.6, 0.25), frame @ move(0, 0, 0.75))
-    w.box(paint, "ribbed", (5.0, 2.3, 1.9), frame @ move(0, 0, 1.85), (1.02, 1.05), cut=0.05)
+    w.box("slate", "machine", (5.2, 1.6, 0.25), move(0, 0, 0.75))
+    w.box("any", "ribbed", (5.0, 2.3, 1.9), move(0, 0, 1.85), (1.02, 1.05), cut=0.05)
     rows = []
     for x in (-2.8, 0, 2.8):
-        rows.append([frame @ Vector((x, -math.cos(math.pi * j / 6) * 1.38, 2.78 + math.sin(math.pi * j / 6) * 0.62)) for j in range(7)])
+        rows.append([Vector((x, -math.cos(math.pi * j / 6) * 1.38, 2.78 + math.sin(math.pi * j / 6) * 0.62)) for j in range(7)])
     w.surface("bone", "calm", rows, (2, 2))
     for x in (-2.55, 2.55):
-        w.box("bone", "calm", (0.12, 2.2, 0.42), frame @ move(x, 0, 3.0), (1, 0.6))
+        w.box("bone", "calm", (0.12, 2.2, 0.42), move(x, 0, 3.0), (1, 0.6))
     for x in (-1.4, 0.2):
         for side in (-1.2, 1.2):
-            w.box("slate", "machine", (0.8, 0.1, 0.75), frame @ move(x, side, 2.1))
-            w.box("ochre", "calm", (1.0, 0.2, 0.1), frame @ move(x, side, 1.68))
-    door(w, frame @ move(1.7, -1.2, 0.95) @ turn(-90), "teal", 0.9, 1.7)
-    stair(w, "ochre", (1.7, -2.4, 0), (1.7, -1.3, 0.95), frame, 0.9)
-    w.tube("slate", "steel", [(0.16, 0), (0.16, 0.8), (0.26, 0.95)], frame @ move(-1.6, 0.5, 3.2), 1, 6, caps="steel")
+            w.box("slate", "machine", (0.8, 0.1, 0.75), move(x, side, 2.1))
+            w.box("ochre", "calm", (1.0, 0.2, 0.1), move(x, side, 1.68))
+    door(w, move(1.7, -1.2, 0.95) @ turn(-90), "slate", 0.9, 1.7)
+    stair(w, "ochre", (1.7, -2.4, 0), (1.7, -1.3, 0.95), Matrix(), 0.9)
+    w.tube("slate", "steel", [(0.16, 0), (0.16, 0.8), (0.26, 0.95)], move(-1.6, 0.5, 3.2), 1, 6, caps="steel")
     for x in (-1.7, 1.5):
         for y in (-1.22, 1.22):
-            spokes(w, frame @ move(x, y, 0.6) @ turn(90, "X"))
-    post(w, "slate", frame, (2.6, 0, 0.75), (4.2, 0, 0.2), 0.16)
+            spokes(w, move(x, y, 0.6) @ turn(90, "X"))
+    w.bar("slate", "steel", (2.6, 0, 0.75), (4.2, 0, 0.2), 0.16)
 
 
 def track_at(t):
@@ -406,62 +389,58 @@ def track_at(t):
     return Vector((math.cos(a) * 12, math.sin(a) * 6.5 + math.sin(2 * a) * 1.2, z))
 
 
-def coaster_ride(w, frame, broken=(0.84, 0.98)):
+def coaster_ride(w):
     n = 56
     for i in range(n):
         p, q = track_at(i / n), track_at((i + 1) / n)
         side = Vector((-(q - p).y, (q - p).x, 0)).normalized() * 0.55
-        if broken[0] < i / n < broken[1]:  # trodden into the ground
-            drop = Vector((w.random.uniform(-1, 1), w.random.uniform(-1, 1), 0.2 - p.z))
-            for s in (-1, 1):
-                w.bar("red", "rust", frame @ (p + side * s + drop), frame @ (q + side * s + drop + Z * w.random.uniform(0, 0.7)), 0.18)
-            continue
         for s in (-1, 1):
-            w.bar("red", "steel", frame @ (p + side * s), frame @ (q + side * s), 0.22)
-        w.bar("bone", "steel", frame @ (p - side - Z * 0.12), frame @ (p + side - Z * 0.12), 0.18)
+            w.bar("any", "steel", p + side * s, q + side * s, 0.22)
+        w.bar("bone", "steel", p - side - Z * 0.12, p + side - Z * 0.12, 0.18)
         if i % 3 == 0:
             for s in (-1, 1):
-                w.rod("bone", frame @ Vector((p.x + side.x * s * 1.8, p.y + side.y * s * 1.8, -0.5)), frame @ (p + side * s), 0.2)
+                w.rod("bone", (p.x + side.x * s * 1.8, p.y + side.y * s * 1.8, -0.5), p + side * s, 0.2)
             if p.z > 2.5:
-                w.rod("bone", frame @ Vector((p.x + side.x * 1.4, p.y + side.y * 1.4, p.z * 0.4)), frame @ (p - side), 0.12)
+                w.rod("bone", (p.x + side.x * 1.4, p.y + side.y * 1.4, p.z * 0.4), p - side, 0.12)
     for k in range(4):  # its train
         t = 0.19 + k * 0.032
         p, q = track_at(t), track_at(t + 0.01)
-        here = Matrix.Translation(frame @ p) @ frame.to_quaternion().to_matrix().to_4x4()
-        here = here @ (q - p).to_track_quat("X", "Z").to_matrix().to_4x4()
-        color = "ochre" if k else "teal"
-        w.box(color, "calm", (1.9, 1.3, 0.75), here @ move(0, 0, 0.6), (0.9, 0.94), cut=0.12)
+        here = Matrix.Translation(p) @ (q - p).to_track_quat("X", "Z").to_matrix().to_4x4()
+        w.box("ochre", "calm", (1.9, 1.3, 0.75), here @ move(0, 0, 0.6), (0.9, 0.94), cut=0.12)
         w.box("slate", "machine", (0.3, 1.0, 0.7), here @ move(-0.45, 0, 1.2))
         w.box("slate", "machine", (0.9, 1.05, 0.12), here @ move(0.1, 0, 1.0))
         if not k:
-            w.box(color, "calm", (0.7, 1.1, 0.5), here @ move(1.15, 0, 0.55), (0.3, 0.5))
+            w.box("ochre", "calm", (0.7, 1.1, 0.5), here @ move(1.15, 0, 0.55), (0.3, 0.5))
 
 
-def helter(w, frame):
+def helter_skelter(w):
     """A helter-skelter of 12 meters: a striped tower with a slide wound around it."""
-    w.tube("bone", "calm", [(2.7, -0.5), (2.5, 0.4), (1.7, 8.6)], frame, 10, 1, keep=None)
-    cone(w, frame, [(2.56, 0.4), (2.14, 4.4)], 10, ("red", "bone"))
-    cone(w, frame, [(2.14, 4.4), (1.74, 8.5)], 10, ("bone", "red"))
+    w.tube("bone", "calm", [(2.7, -0.5), (2.5, 0.4), (1.7, 8.6)], Matrix(), 10, 1, keep=None)
+    cone(w, Matrix(), [(2.56, 0.4), (2.14, 4.4)], 10, ("any", "bone"))
+    cone(w, Matrix(), [(2.14, 4.4), (1.74, 8.5)], 10, ("bone", "any"))
     rows = []
     for i in range(61):
         t = i / 60
         a = t * 2.6 * 2 * math.pi
         z = 8.4 * (1 - t) + 0.45
         inner = 1.75 + 0.8 * t
-        rows.append([frame @ Vector((math.cos(a) * (inner + d), math.sin(a) * (inner + d), z + h)) for d, h in ((0, 0), (1.3, -0.12), (1.45, 0.55))])
+        rows.append([Vector((math.cos(a) * (inner + d), math.sin(a) * (inner + d), z + h)) for d, h in ((0, 0), (1.3, -0.12), (1.45, 0.55))])
     w.surface("ochre", "calm", rows, (2, 2), back="calm")
     for i in range(0, 60, 5):
         p = rows[i][1]
-        low = frame.inverted() @ p
-        w.rod("slate", frame @ Vector((low.x, low.y, -0.4)), p, 0.12)
-    w.tube("teal", "calm", [(2.3, 8.5), (2.3, 8.8)], frame, 10, 1, caps="steel")
-    round_rail(w, "bone", 2.25, 8.8, frame, gap=1.2)
+        low = p
+        w.rod("slate", Vector((low.x, low.y, -0.4)), p, 0.12)
+    w.tube("slate", "calm", [(2.3, 8.5), (2.3, 8.8)], Matrix(), 10, 1, caps="steel")
+    round_rail(w, "bone", 2.25, 8.8, Matrix(), gap=1.2)
     for k in range(6):
         a = k * 1.047
-        w.rod("bone", frame @ Vector((math.cos(a) * 1.7, math.sin(a) * 1.7, 8.8)), frame @ Vector((math.cos(a) * 1.7, math.sin(a) * 1.7, 10.4)), 0.16)
-    cone(w, frame, [(2.4, 10.3), (1.1, 11.3), (0.12, 12.4)], 10, ("red", "bone"))
-    flag(w, frame, 12.4)
-    door(w, frame @ move(2.55, 0, 0), "teal", 0.9, 1.9)
+        w.rod("bone", Vector((math.cos(a) * 1.7, math.sin(a) * 1.7, 8.8)), Vector((math.cos(a) * 1.7, math.sin(a) * 1.7, 10.4)), 0.16)
+    cone(w, Matrix(), [(2.4, 10.3), (1.1, 11.3), (0.12, 12.4)], 10, ("any", "bone"))
+    flag(w, Matrix(), 12.4)
+    door(w, move(2.55, 0, 0), "slate", 0.9, 1.9)
+
+
+own(carousel, tent, trodden_tent, stall, caravan, coaster_ride, falls=(ferris_wheel, helter_skelter))
 
 
 def bulbs(w, p, q, sag=1.0):
@@ -503,43 +482,43 @@ def midway(w, start, end, pairs, trodden):
     way = q - p
     side = Vector((-way.y, way.x, 0)).normalized() * 9
     heading = math.degrees(math.atan2(way.y, way.x))
-    colors = (("teal", "bone"), ("red", "bone"), ("ochre", "teal"), ("red", "ochre"))
     for i in range(pairs * 2):
         at = p + way * ((i // 2 + 0.4 * (i % 2)) / pairs) + side * (1 if i % 2 else -1)
         # A stall's counter faces its own -Y, which both rows turn toward the way between them.
-        stall(w, w.at(at.x, at.y, heading + (0 if i % 2 else 180) + w.random.uniform(-7, 7), 3), colors[(i * 3) % 4], i in trodden)
+        f = w.at(at.x, at.y, heading + (0 if i % 2 else 180) + w.random.uniform(-7, 7), 3)
+        w.put("stall", f @ FLAT if i in trodden else f, ("teal", "red", "ochre", "red")[(i * 3) % 4])
 
 
 def fair(w):
     pick = w.random
-    # South-west: the Ferris wheel with its trodden stalls.
-    wheel(w, w.at(-168, -138, 38, 9), torn=(9, 10, 11))
-    carousel(w, w.at(-112, -188, 0, 11))
-    carousel(w, w.at(148, 150, 0, 11), 4.4, True)
+    # South-west: the Ferris wheel and the stalls, some of them trodden.
+    w.put("ferris_wheel", w.at(-168, -138, 38, 9), "teal")
+    w.put("carousel", w.at(-112, -188, 0, 11), "teal")
+    w.put("carousel", w.at(148, 150, 0, 11) @ FLAT, "red")
     midway(w, (-206, -176), (-88, -232), 6, (2, 3, 7))
     midway(w, (80, -186), (168, -190), 4, (1, 6))
     midway(w, (-176, 158), (-96, 152), 3, (4,))
-    tent(w, w.at(-166, -224, 10, 11), 5.4)
-    tent(w, w.at(-112, -256, 0, 8), 3.4, ("teal", "bone"))
-    tent(w, w.at(-196, -232, 0, 8), 3.2, ("ochre", "red"), True)
-    caravan(w, w.at(-190, -262, 62, 6), "teal")
-    caravan(w, w.at(-96, -238, -24, 6) @ FLAT, "red")
+    w.put("tent", w.at(-166, -224, 10, 11) @ Matrix.Scale(1.35, 4), "red")
+    w.put("tent", w.at(-112, -256, 0, 8) @ Matrix.Scale(0.85, 4), "teal")
+    w.put("trodden_tent", w.at(-196, -232, 0, 8) @ Matrix.Scale(0.8, 4), "ochre")
+    w.put("caravan", w.at(-190, -262, 62, 6), "teal")
+    w.put("caravan", w.at(-96, -238, -24, 6) @ FLAT, "red")
     w.put("truck", w.at(-130, -276, -18, 5) @ FLAT, "ochre")
     crates(w, w.at(-150, -262, 0, 3), 9, 7)
     lights(w, ((-204, -250, 0), (-170, -240, 0.1), (-136, -238, 0), (-100, -262, 0.9)))
-    tent(w, w.at(-240, -130, 0, 8), 3.6, ("teal", "bone"))
-    tent(w, w.at(-70, -168, 0, 8), 3.4, ("ochre", "red"), True)
+    w.put("tent", w.at(-240, -130, 0, 8) @ Matrix.Scale(0.9, 4), "teal")
+    w.put("trodden_tent", w.at(-70, -168, 0, 8) @ Matrix.Scale(0.85, 4), "ochre")
     # South-east: the helter-skelter and the coaster.
-    coaster_ride(w, w.at(168, -112, 20, 24))
-    helter(w, w.at(112, -138, 200, 6))
-    tent(w, w.at(214, -168, 0, 13), 7.6, ("red", "bone"))
-    tent(w, w.at(190, -52, 0, 8), 3.6, ("red", "bone"), True)
+    w.put("coaster_ride", w.at(168, -112, 20, 24), "red")
+    w.put("helter_skelter", w.at(112, -138, 200, 6), "red")
+    w.put("tent", w.at(214, -168, 0, 13) @ Matrix.Scale(1.9, 4), "red")
+    w.put("trodden_tent", w.at(190, -52, 0, 8) @ Matrix.Scale(0.9, 4), "red")
     # North: where the showmen live, and the big top that was trodden flat.
-    tent(w, w.at(-100, 196, 0, 16), 8.5, ("red", "bone"), True)
-    tent(w, w.at(-176, 128, 0, 9), 4.4, ("teal", "ochre"))
+    w.put("trodden_tent", w.at(-100, 196, 0, 16) @ Matrix.Scale(2.125, 4), "red")
+    w.put("tent", w.at(-176, 128, 0, 9) @ Matrix.Scale(1.1, 4), "teal")
     for i, (x, y, t) in enumerate(((-140, 172, 15), (-160, 196, 40), (60, 214, -20), (92, 196, -62), (-222, -62, 80), (230, -108, 110))):
         f = w.at(x, y, t, 6)
-        caravan(w, f @ FLAT if i in (1, 4) else f, ("red", "teal", "ochre")[i % 3])
+        w.put("caravan", f @ FLAT if i in (1, 4) else f, ("red", "teal", "ochre")[i % 3])
     for i, (x, y, t) in enumerate(((-236, -188, 35), (-206, -222, 48), (184, -206, -15), (20, 222, 160), (-44, 206, 100))):
         f = w.at(x, y, t, 5)
         w.put("truck", f @ FLAT if i == 3 else f, ("red", "ochre", "teal")[i % 3])

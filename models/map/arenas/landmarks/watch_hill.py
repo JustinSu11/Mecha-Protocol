@@ -575,9 +575,8 @@ def fence(w, points, broken=()):
                 w.rod("red", a + up * h, b + up * h, 0.1)
 
 
-def chapel(w, f):
-    w.put("house", f, "slate")
-    tower = f @ move(-7.2, 0, 0)
+def chapel_tower(w):
+    tower = Matrix()
     w.box("bone", "concrete", (3.8, 3.8, 10), tower @ move(0, 0, 4.6), (0.92, 0.92), bare="b", cut=0.1)
     for z in (6.2, 9.6):
         w.box("bone", "calm", (4.1, 4.1, 0.3), tower @ move(0, 0, z), cut=0.08)
@@ -587,89 +586,96 @@ def chapel(w, f):
     w.tube("slate", "calm", [(2.7, 9.7), (1.4, 11.6), (0.12, 14.0)], tower @ turn(45), 4, 1)
     w.rod("ochre", tower @ Vector((0, 0, 13.8)), tower @ Vector((0, 0, 15.2)), 0.14)
     w.rod("ochre", tower @ Vector((-0.45, 0, 14.6)), tower @ Vector((0.45, 0, 14.6)), 0.14)
-    door(w, f @ move(5.5, 0, 0), "red", 1.5, 2.6)
 
 
-def windmill(w, f):
+def windmill(w):
     """A stone tower mill of 14 meters with four sails of lattice."""
-    w.tube("bone", "calm", [(3.3, -0.5), (3.05, 1.2), (2.2, 9.0)], f, 8, 2)
+    w.tube("bone", "calm", [(3.3, -0.5), (3.05, 1.2), (2.2, 9.0)], Matrix(), 8, 2)
     for z, r in ((1.2, 3.1), (8.9, 2.3)):
-        w.tube("slate", "steel", [(r, z), (r + 0.18, z + 0.15), (r, z + 0.3)], f, 8, 2)
-    w.tube("red", "calm", [(2.55, 9.2), (2.2, 10.2), (1.2, 11.2), (0.12, 11.7)], f, 8, 2)
-    door(w, f @ move(3.02, 0, 0), "red", 1.0, 2.0)
+        w.tube("slate", "steel", [(r, z), (r + 0.18, z + 0.15), (r, z + 0.3)], Matrix(), 8, 2)
+    w.tube("red", "calm", [(2.55, 9.2), (2.2, 10.2), (1.2, 11.2), (0.12, 11.7)], Matrix(), 8, 2)
+    door(w, move(3.02, 0, 0), "red", 1.0, 2.0)
     for z, a in ((3.4, 40), (6.2, -35)):
-        w.box("slate", "machine", (0.3, 0.8, 1.0), f @ turn(a) @ move(2.95 - z * 0.09, 0, z))
+        w.box("slate", "machine", (0.3, 0.8, 1.0), turn(a) @ move(2.95 - z * 0.09, 0, z))
     hub = Vector((3.0, 0, 9.6))
-    w.bar("slate", "steel", f @ Vector((1.6, 0, 9.6)), f @ hub, 0.5)
+    w.bar("slate", "steel", Vector((1.6, 0, 9.6)), hub, 0.5)
     for k in range(4):
         a = math.radians(27 + 90 * k)
         way = Vector((0, math.cos(a), math.sin(a)))
         side = Vector((0, -math.sin(a), math.cos(a)))
         long = 5.6 if k != 2 else 2.6  # one sail broke off
-        w.bar("red", "steel", f @ hub, f @ (hub + way * long), 0.22)
+        w.bar("red", "steel", hub, (hub + way * long), 0.22)
         for i in range(int(long / 0.8)):
             p = hub + way * (1.2 + i * 0.75)
             if (p - hub).length <= long:
-                w.rod("red", f @ p, f @ (p + side * 1.35), 0.08)
-        w.rod("red", f @ (hub + way * 1.2 + side * 1.35), f @ (hub + way * long + side * 1.35), 0.08)
-        pts = [f @ (hub + way * s + side * t) for s, t in ((1.3, 0.12), (long * 0.9, 0.12), (long * 0.9, 1.25), (1.3, 1.25))]
+                w.rod("red", p, (p + side * 1.35), 0.08)
+        w.rod("red", (hub + way * 1.2 + side * 1.35), (hub + way * long + side * 1.35), 0.08)
+        pts = [(hub + way * s + side * t) for s, t in ((1.3, 0.12), (long * 0.9, 0.12), (long * 0.9, 1.25), (1.3, 1.25))]
         w.face("bone", "calm", pts)
         w.face("bone", "calm", [pts[1], pts[0], pts[3], pts[2]])
-    w.tube("ochre", "steel", [(0.45, 0), (0.45, 0.3), (0.15, 0.55)], f @ move(*hub) @ turn(90, "Y"), 2, 4)
+    w.tube("ochre", "steel", [(0.45, 0), (0.45, 0.3), (0.15, 0.55)], move(*hub) @ turn(90, "Y"), 2, 4)
 
 
-def observatory(w, f):
+def observatory(w):
     """A small old observatory: a round stone house under a dome of 5 meters, with its telescope looking out of the slit."""
-    w.tube("bone", "calm", [(3.0, -0.6), (2.8, 0.3), (2.7, 4.2)], f, 10, 2)
-    w.tube("slate", "steel", [(2.95, 4.1), (3.0, 4.35), (2.6, 4.6)], f, 10, 2)
+    w.tube("bone", "calm", [(3.0, -0.6), (2.8, 0.3), (2.7, 4.2)], Matrix(), 10, 2)
+    w.tube("slate", "steel", [(2.95, 4.1), (3.0, 4.35), (2.6, 4.6)], Matrix(), 10, 2)
     rings = [(2.55 * math.cos(a), 4.5 + 2.55 * math.sin(a)) for a in (0, 0.35, 0.7, 1.05, 1.35)]
-    w.tube("sage", "calm", rings + [(0.2, 7.1)], f, 12, 2, keep=lambda a, j: not (a < 0.3 or a > 6.0))
+    w.tube("sage", "calm", rings + [(0.2, 7.1)], Matrix(), 12, 2, keep=lambda a, j: not (a < 0.3 or a > 6.0))
     for side in (-1, 1):
-        rows = [f @ Vector((2.62 * math.cos(a), side * 0.75, 4.5 + 2.62 * math.sin(a))) for a in (0, 0.35, 0.7, 1.05, 1.35, 1.57)]
+        rows = [Vector((2.62 * math.cos(a), side * 0.75, 4.5 + 2.62 * math.sin(a))) for a in (0, 0.35, 0.7, 1.05, 1.35, 1.57)]
         for p, q in zip(rows, rows[1:]):
             w.bar("ochre", "steel", p, q, 0.22)
-    p, q = f @ Vector((0, 0, 5.0)), f @ Vector((3.6, 0, 7.4))
+    p, q = Vector((0, 0, 5.0)), Vector((3.6, 0, 7.4))
     w.pipe("ochre", "steel", p, q, 0.42, 1, 8)
     w.pipe("slate", "steel", p.lerp(q, 0.92), p.lerp(q, 1.04), 0.55, 1, 8)
-    door(w, f @ turn(-70) @ move(2.76, 0, 0), "red", 1.0, 2.1)
+    door(w, turn(-70) @ move(2.76, 0, 0), "red", 1.0, 2.1)
     for a in (25, 115, 160, 215):
-        w.box("slate", "machine", (0.14, 0.7, 1.0), f @ turn(a) @ move(2.75, 0, 2.4))
-    w.box("bone", "steel", (3.4, 5, 0.3), f @ move(0, -4.6, 0.1))
-    round_rail(w, "ochre", 3.6, 0.0, f, 0.2, 4.0, 1.4)
+        w.box("slate", "machine", (0.14, 0.7, 1.0), turn(a) @ move(2.75, 0, 2.4))
+    w.box("bone", "steel", (3.4, 5, 0.3), move(0, -4.6, 0.1))
+    round_rail(w, "ochre", 3.6, 0.0, Matrix(), 0.2, 4.0, 1.4)
 
 
-def tractor(w, f, paint="red", pressed=False):
-    f = f @ FLAT if pressed else f
-    w.box(paint, "calm", (2.2, 1.0, 0.8), f @ move(0.6, 0, 1.15), (0.92, 0.9), cut=0.1)
-    w.box("slate", "machine", (0.2, 0.9, 0.7), f @ move(1.72, 0, 1.15))
-    w.box("slate", "machine", (2.6, 0.7, 0.4), f @ move(0, 0, 0.75))
+def tractor(w):
+    w.box("any", "calm", (2.2, 1.0, 0.8), move(0.6, 0, 1.15), (0.92, 0.9), cut=0.1)
+    w.box("slate", "machine", (0.2, 0.9, 0.7), move(1.72, 0, 1.15))
+    w.box("slate", "machine", (2.6, 0.7, 0.4), move(0, 0, 0.75))
     for x in (-1.25, 0.0):
         for y in (-0.62, 0.62):
-            w.rod("slate", f @ Vector((x, y, 1.3)), f @ Vector((x, y, 2.6)), 0.1)
-    w.box(paint, "calm", (1.6, 1.5, 0.14), f @ move(-0.62, 0, 2.66), (0.9, 0.9), cut=0.04)
-    w.box("slate", "machine", (0.4, 0.5, 0.6), f @ move(-0.7, 0, 1.4))
-    w.rod("slate", f @ Vector((1.1, 0.25, 1.5)), f @ Vector((1.1, 0.25, 2.6)), 0.14)
+            w.rod("slate", Vector((x, y, 1.3)), Vector((x, y, 2.6)), 0.1)
+    w.box("any", "calm", (1.6, 1.5, 0.14), move(-0.62, 0, 2.66), (0.9, 0.9), cut=0.04)
+    w.box("slate", "machine", (0.4, 0.5, 0.6), move(-0.7, 0, 1.4))
+    w.rod("slate", Vector((1.1, 0.25, 1.5)), Vector((1.1, 0.25, 2.6)), 0.14)
     for y in (-0.85, 0.85):
         for x, r, wide in ((-0.85, 0.85, 0.42), (1.3, 0.48, 0.28)):
-            wheel_ = f @ move(x, y, r) @ turn(90, "X")
+            wheel_ = move(x, y, r) @ turn(90, "X")
             w.tube("slate", "machine", [(r * 0.7, -wide / 2), (r, -wide / 3), (r, wide / 3), (r * 0.7, wide / 2)], wheel_, 3, 4)
             w.tube("ochre", "calm", [(r * 0.62, -wide * 0.55), (r * 0.3, -wide * 0.62)], wheel_, 1, 8, caps="steel")
             w.tube("ochre", "calm", [(r * 0.3, wide * 0.62), (r * 0.62, wide * 0.55)], wheel_, 1, 8, caps="steel")
+
+
+def bale(w):
+    """A round bale of hay."""
+    lie = move(0, 0, 0.7) @ turn(90, "X")
+    w.tube("ochre", "old", [(0.55, -0.62), (0.75, -0.5), (0.75, 0.5), (0.55, 0.62)], lie, 3, 3, caps="old")
+    w.tube("red", "steel", [(0.77, -0.2), (0.77, -0.12)], lie, 3, 3)
+
+
+own(windmill, observatory, tractor, bale, falls=(chapel_tower,))
 
 
 def bales(w, x, y, count):
     r = w.random
     for i in range(count):
         px, py = x + r.uniform(-13, 13), y + r.uniform(-13, 13)
-        f = w.at(px, py, r.uniform(0, 180), 2)
-        lie = f @ move(0, 0, 0.7) @ turn(90, "X")
-        w.tube("ochre", "old", [(0.55, -0.62), (0.75, -0.5), (0.75, 0.5), (0.55, 0.62)], lie, 3, 3, caps="old")
-        w.tube("red", "steel", [(0.77, -0.2), (0.77, -0.12)], lie, 3, 3)
+        w.put("bale", w.at(px, py, r.uniform(0, 180), 2), "ochre")
 
 
 def village(w):
     # West of its feet: the chapel and the street of the shepherds, which the mech walked down.
-    chapel(w, w.at(-214, 14, 24, 14))
+    church = w.at(-214, 14, 24, 14)
+    w.put("house", church, "slate")
+    w.put("chapel_tower", church @ move(-7.2), "slate")
     for x, y, t, long, flat in (
         (-242, -26, 72, 9, False), (-236, -64, 66, 8, False), (-224, -98, 58, 10, True), (-205, -130, 52, 9, False),
         (-196, -56, 250, 8, True), (-184, -88, 238, 9, True), (-176, -16, 262, 8, False), (-166, -140, 232, 8, False),
@@ -679,8 +685,8 @@ def village(w):
     fence(w, ((-266, -40), (-258, -120), (-214, -168), (-170, -204), (-108, -232)), broken=(14, 15, 16, 24))
     fence(w, ((-196, 48), (-250, 30), (-266, -12)))
     # South-east: the observatory, its mast and a farm.
-    observatory(w, w.at(92, -228, 248, 8))
-    mast(w, w.at(138, -214, 0, 2), 24, "red")
+    w.put("observatory", w.at(92, -228, 248, 8), "sage")
+    w.put("mast", w.at(138, -214, 0, 2), "red")
     cottage(w, 62, -248, 14, 9)
     cottage(w, 138, -170, 100, 10, True)
     cottage(w, 170, -130, 84, 8)
@@ -694,18 +700,18 @@ def village(w):
         cottage(w, x, y, t, long, flat)
     fence(w, ((-92, -250), (-58, -236), (-16, -238), (22, -222)), broken=(4, 5, 6))
     fence(w, ((-34, -188), (-4, -176), (6, -150)), broken=(3,))
-    tractor(w, w.at(-30, -244, 200, 3), "red")
+    w.put("tractor", w.at(-30, -244, 200, 3), "red")
     bales(w, -74, -212, 8)
     crates(w, w.at(6, -226, 30, 3), 7, 4)
     w.tracks([(-120, -150, 0), (-50, -200, 0), (10, -256, 0)], 30, 11)
     # North-west: the windmill and the barns.
-    windmill(w, w.at(-170, 170, 225, 7))
+    w.put("windmill", w.at(-170, 170, 225, 7), "red")
     cottage(w, -212, 128, 30, 12)
     cottage(w, -128, 204, -25, 11, True)
     cottage(w, -214, 176, 115, 8)
     fence(w, ((-240, 108), (-236, 196), (-166, 230), (-108, 232)), broken=(9, 10))
     for x, y, t, paint, pressed in ((-150, -118, 40, "red", False), (-226, -140, 115, "teal", True), (104, -190, 160, "red", True), (-150, 150, 250, "teal", False)):
-        tractor(w, w.at(x, y, t, 3), paint, pressed)
+        w.put("tractor", w.at(x, y, t, 3) @ (FLAT if pressed else Matrix()), paint)
     for x, y, t in ((-160, -196, 20), (-250, 54, 100), (150, -240, 160)):
         w.put("dumper", w.at(x, y, t, 5), "ochre")
     for x, y, count in ((-128, -150, 9), (-232, 112, 8), (178, -178, 7), (44, -218, 6)):

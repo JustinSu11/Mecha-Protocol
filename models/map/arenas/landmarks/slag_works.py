@@ -316,83 +316,82 @@ def pipeline(w, points, paint="teal", thick=0.55, legs=True):
                     w.box("slate", "machine", (0.9, 0.9, 0.3), Matrix.Translation(foot + Z * 1.0))
 
 
-def pump(w, frame, paint="ochre", wrecked=False):
+def pump(w):
     """A pump on its skid: the motor, the round pump housing, the pipe down into the ground and its box of switches."""
-    f = frame @ FLAT if wrecked else frame
-    w.box("slate", "slab", (6.4, 3.6, 0.5), f @ move(0, 0, 0.15), (0.94, 0.9), bare="b")
-    w.tube(paint, "calm", [(0.8, -1.3), (0.95, -1.1), (0.95, 1.1), (0.7, 1.35)], f @ move(-1.2, 0, 1.4) @ turn(90, "Y"), 2, 6, caps="vents")
-    for x in (-2.0, -1.5, -1.0, -0.5):
-        w.tube("slate", "steel", [(0.95, x + 1.2 - 0.06), (1.08, x + 1.2), (0.95, x + 1.2 + 0.06)], f @ move(-1.2, 0, 1.4) @ turn(90, "Y"), 1, 10)
-    w.tube("teal", "calm", [(0.6, -0.55), (1.15, -0.4), (1.15, 0.4), (0.6, 0.55)], f @ move(1.2, 0, 1.45) @ turn(90, "Y"), 2, 6, caps="steel")
-    w.bar("slate", "steel", f @ Vector((0, 0, 1.4)), f @ Vector((0.7, 0, 1.4)), 0.35)
-    w.tube("teal", "calm", [(0.45, 1.4), (0.45, 3.2)], f @ move(1.2, 0, 0), 1, 8, caps="steel")
-    w.tube("slate", "steel", [(0.45, 3.0), (0.7, 3.05), (0.7, 3.3), (0.45, 3.35)], f @ move(1.2, 0, 0), 1, 10)
-    wheel_valve(w, f @ move(2.6, 0, 1.45))
-    w.tube("teal", "calm", [(0.4, 1.5), (0.4, 3.0)], f @ move(0, 0, 1.45) @ turn(90, "Y"), 1, 8, caps="steel")
-    w.box("bone", "machine", (0.8, 0.5, 1.2), f @ move(-2.6, -1.4, 1.2), cut=0.06)
+    w.box("slate", "slab", (6.4, 3.6, 0.5), move(0, 0, 0.15), (0.94, 0.9), bare="b")
+    lie = lambda x, z=1.4: move(x, 0, z) @ turn(90, "Y")
+    w.tube("any", "calm", [(0.8, -1.3), (0.95, -1.1), (0.95, 1.1), (0.7, 1.35)], lie(-1.2), 2, 6, caps="vents")
+    for x in (-0.8, -0.3, 0.2, 0.7):
+        w.tube("slate", "steel", [(0.95, x - 0.06), (1.08, x), (0.95, x + 0.06)], lie(-1.2), 1, 10)
+    w.tube("slate", "calm", [(0.6, -0.55), (1.15, -0.4), (1.15, 0.4), (0.6, 0.55)], lie(1.2, 1.45), 2, 6, caps="steel")
+    w.bar("slate", "steel", (0, 0, 1.4), (0.7, 0, 1.4), 0.35)
+    w.tube("slate", "calm", [(0.45, 1.4), (0.45, 3.2)], move(1.2, 0, 0), 1, 8, caps="steel")
+    w.tube("slate", "steel", [(0.45, 3.0), (0.7, 3.05), (0.7, 3.3), (0.45, 3.35)], move(1.2, 0, 0), 1, 10)
+    wheel_valve(w, move(2.6, 0, 1.45))
+    w.tube("slate", "calm", [(0.4, 1.5), (0.4, 3.0)], lie(0, 1.45), 1, 8, caps="steel")
+    w.box("bone", "machine", (0.8, 0.5, 1.2), move(-2.6, -1.4, 1.2), cut=0.06)
 
 
-def pump_house(w, frame, paint="bone", roof="teal"):
-    """A small shed over a well, open at one side, with two pumps beside it."""
-    w.box(paint, "calm", (6, 5, 3.6), frame @ move(0, 0, 1.8), bare="b")
+def pump_house(w):
+    """A small shed over a well, open at one side."""
+    w.box("bone", "calm", (6, 5, 3.6), move(0, 0, 1.8), bare="b")
     for side in (-1, 1):
-        w.box(roof, "ribbed", (6.8, 3.1, 0.2), frame @ move(0, side * 1.35, 4.15) @ turn(-side * 22, "X"))
+        w.box("any", "ribbed", (6.8, 3.1, 0.2), move(0, side * 1.35, 4.15) @ turn(-side * 22, "X"))
     for x in (-1.8, 0):
-        w.box("slate", "machine", (1.1, 0.12, 1.0), frame @ move(x, -2.52, 2.2))
-    door(w, frame @ move(1.9, -2.5) @ turn(-90), "slate")
-    w.tube("red", "calm", [(0.45, 3.4), (0.45, 6.4)], frame @ move(2.0, 1.2, 0), 1, 8)
-    w.tube("slate", "steel", [(0.45, 6.2), (0.75, 6.5), (0.3, 6.9)], frame @ move(2.0, 1.2, 0), 1, 8, caps="steel")
-    pump(w, frame @ move(0, -5.4, 0), "ochre")
-    pump(w, frame @ move(-7.4, -0.4, 0) @ turn(90), "red")
+        w.box("slate", "machine", (1.1, 0.12, 1.0), move(x, -2.52, 2.2))
+    door(w, move(1.9, -2.5) @ turn(-90), "slate")
+    w.tube("any", "calm", [(0.45, 3.4), (0.45, 6.4)], move(2.0, 1.2, 0), 1, 8)
+    w.tube("slate", "steel", [(0.45, 6.2), (0.75, 6.5), (0.3, 6.9)], move(2.0, 1.2, 0), 1, 8, caps="steel")
 
 
-def pipe_rack(w, frame, long=24.0, broken=None):
-    """Portals that carry three pipes side by side. At `broken`, a mech walked through."""
-    count = int(long // 6)
-    down = lambda i: broken is not None and abs(i - broken) <= 0
-    for i in range(count + 1):
-        at = frame @ move(i * 6 - long / 2)
-        f = at @ turn(64, "X") if down(i) else at
+def well(w, frame, roof):
+    """A shed over a well with two pumps beside it."""
+    w.put("pump_house", frame, roof)
+    w.put("pump", frame @ move(0, -5.4, 0), "ochre")
+    w.put("pump", frame @ move(-7.4, -0.4, 0) @ turn(90), "red")
+
+
+def pipe_rack(w):
+    """Twelve meters of three pipes side by side on portals."""
+    for x in (-3, 3):
         for y in (-2.0, 2.0):
-            w.bar("slate", "steel", f @ Vector((0, y, -0.6)), f @ Vector((0, y, 4.6)), 0.34)
+            w.bar("slate", "steel", (x, y, -0.6), (x, y, 4.6), 0.34)
         for z in (3.0, 4.6):
-            w.bar("slate", "steel", f @ Vector((0, -2.2, z)), f @ Vector((0, 2.2, z)), 0.28)
-    for y, paint, z in ((-1.2, "teal", 4.95), (0.2, "bone", 4.95), (1.3, "red", 3.35)):
-        for i in range(count):
-            a = Vector((i * 6 - long / 2, y, 0.3 if down(i) else z))
-            b = Vector(((i + 1) * 6 - long / 2, y, 0.3 if down(i + 1) else z))
-            if broken is not None and i == broken:
-                b = a.lerp(b, 0.55) + Vector((0, w.random.uniform(-1.2, 1.2), -0.6))
-            p, q = frame @ a, frame @ b
-            w.tube(paint, "calm", [(0.36, 0), (0.36, (q - p).length)], along(p, q), 1, 8, caps="machine")
-            w.tube("slate", "steel", [(0.36, 0.1), (0.52, 0.2), (0.52, 0.4), (0.36, 0.5)], along(p, q), 1, 8)
+            w.bar("slate", "steel", (x, -2.2, z), (x, 2.2, z), 0.28)
+    for y, paint, z in ((-1.2, "any", 4.95), (0.2, "bone", 4.95), (1.3, "red", 3.35)):
+        for x in (-6, 0):
+            here = move(x, y, z) @ turn(90, "Y")
+            w.tube(paint, "calm", [(0.36, 0), (0.36, 6)], here, 1, 8, caps="machine")
+            w.tube("slate", "steel", [(0.36, 0.1), (0.52, 0.2), (0.52, 0.4), (0.36, 0.5)], here, 1, 8)
 
 
-def pipe_stack(w, frame):
+def rack(w, frame, broken):
+    """Three sections of the rack. A mech walked through number `broken`."""
+    for k in range(3):
+        f = frame @ move(k * 12 - 12)
+        w.put("pipe_rack", f @ FLAT if k == broken else f, "teal")
+
+
+def pipe_stack(w):
     """Spare pipes on two bearers, with their collars."""
-    for y in (-1.8, 1.8):
-        w.box("slate", "steel", (0.4, 3.6, 0.35), frame @ move(y, 0, 0.12), bare="b")
+    for x in (-1.8, 1.8):
+        w.box("slate", "steel", (0.4, 3.6, 0.35), move(x, 0, 0.12), bare="b")
     for k, (side, up) in enumerate(((-1.1, 0), (0, 0), (1.1, 0), (-0.55, 0.9), (0.55, 0.9), (0, 1.8))):
-        a = frame @ Vector((-3 + (k % 3) * 0.3, side, 0.8 + up))
-        b = frame @ Vector((3 + (k % 3) * 0.3, side, 0.8 + up))
-        paint = ("red", "teal", "red", "slate")[k % 4]
-        w.tube(paint, "calm", [(0.5, 0), (0.5, (b - a).length)], along(a, b), 1, 8, caps="machine")
+        a = Vector((-3 + (k % 3) * 0.3, side, 0.8 + up))
+        b = a + Vector((6, 0, 0))
+        w.tube("slate" if k % 4 == 3 else "any", "calm", [(0.5, 0), (0.5, 6)], along(a, b), 1, 8, caps="machine")
         w.tube("slate", "steel", [(0.5, 0), (0.66, 0.1), (0.66, 0.35), (0.5, 0.45)], along(a, b), 1, 8)
 
 
-def lamp_post(w, frame, fallen=False):
-    f = frame @ turn(84, "Y") if fallen else frame
-    w.bar("slate", "steel", f @ Vector((0, 0, -0.5)), f @ Vector((0, 0, 7)), 0.24)
-    w.bar("slate", "steel", f @ Vector((0, 0, 7)), f @ Vector((1.6, 0, 7.5)), 0.16)
-    w.box("bone", "calm", (1.2, 0.55, 0.3), f @ move(1.8, 0, 7.45), (0.7, 0.7))
+own(pump, pump_house, pipe_rack, pipe_stack)
 
 
 def works(w):
     r = w.random
     # The main station, southwest of the mound.
-    pump_house(w, w.at(-276, -108, -12, 8))
-    pump(w, w.at(-240, -150, 36, 6), "ochre")
-    pump(w, w.at(-286, -176, 70, 6), "red", True)
+    well(w, w.at(-276, -108, -12, 8), "teal")
+    w.put("pump", w.at(-240, -150, 36, 6), "ochre")
+    w.put("pump", w.at(-286, -176, 70, 6) @ FLAT, "red")
     pipeline(w, [(-258, -112, 3), (-236, -104, 3), (-214, -96, 5), (-190, -86, 22)])
     pipeline(w, [(-236, -156, 3), (-206, -148, 3), (-176, -126, 24)], "bone", 0.45)
     pipeline(w, [(-276, -122, 1), (-262, -140, 2.6), (-240, -154, 2.6)], "teal", 0.4)
@@ -400,7 +399,7 @@ def works(w):
     for x, y, high, paint, pressed in ((-328, -96, 7, "bone", False), (-336, -52, 8, "sage", False), (-318, -10, 6, "teal", True)):
         w.put("tall_tank", w.at(x, y, 0, 9) @ (FLAT if pressed else Matrix()), paint)
     pipeline(w, [(-322, -96, 2), (-296, -108, 2.4), (-282, -112, 3)], "red", 0.4)
-    pipe_rack(w, w.at(-268, -36, 96, 20), 24, 2)
+    rack(w, w.at(-268, -36, 96, 20), 1)
     for x, y, t, paint in ((-322, -172, 24, "ochre"), (-256, -214, 186, "red"), (-214, -186, 130, "teal")):
         w.put("truck", w.at(x, y, t, 9) @ (FLAT if paint == "teal" else Matrix()), paint)
     w.put("cabin", w.at(-322, -134, 82, 7), "bone")
@@ -408,7 +407,7 @@ def works(w):
     for x, y, t, roof in ((-290, -226, -30, "red"), (-236, -46, 80, "teal"), (-332, 40, 10, "red")):
         w.put("cottage", w.at(x, y, t, 9) @ FLAT, roof)
     for x, y, t, gone in ((-250, -122, 20, False), (-300, -146, 110, True), (-228, -200, 200, False), (-296, -70, 0, False), (-204, -124, 0, True), (-340, -200, 40, False)):
-        lamp_post(w, w.at(x, y, t, 1), gone)
+        w.put("street_lamp", w.at(x, y, t, 1) @ (turn(84, "Y") if gone else Matrix()), "slate")
     for x, y in ((-262, -168), (-312, -208), (-232, -126), (-296, -92), (-268, -196)):
         crates(w, w.at(x, y, r.uniform(0, 90), 6), 9, 4)
     for x, y, paint in ((-236, -212, "red"), (-304, -192, "bone"), (-206, -160, "ochre")):
@@ -420,7 +419,7 @@ def works(w):
     pipeline(w, [(-336, -196, 1.4), (-318, -200, 1.4), (-300, -212, 2.6)], "teal", 0.5)
     pipeline(w, [(-290, -204, 0.6), (-270, -196, 1), (-244, -190, 3)], "teal", 0.5, False)
     puddle(w, -298, -207, 14)
-    pump(w, w.at(-322, -222, 150, 6), "ochre")
+    w.put("pump", w.at(-322, -222, 150, 6), "ochre")
     wheel_valve(w, w.at(-312, -196, 10, 1) @ move(0, 0, 1.2))
     crates(w, w.at(-314, -228, 20, 5), 8, 4)
     crates(w, w.at(-330, -190, 60, 5), 7, 3)
@@ -430,12 +429,12 @@ def works(w):
     w.put("truck", w.at(-292, -206, 196, 9), "red")
     w.put("tall_tank", w.at(-340, -176, 0, 9) @ FLAT, "sage")
     w.put("sedan", w.at(-330, -212, 70, 4), "teal")
-    lamp_post(w, w.at(-322, -240, 30, 1))
+    w.put("street_lamp", w.at(-322, -240, 30, 1), "slate")
     crates(w, w.at(-340, -238, 0, 3), 6, 3)
 
     # The wells that are left, with their drill towers: the mound began as one of these.
-    derrick(w, w.at(-278, -140, 30, 12), 15, "red", 102)
-    derrick(w, w.at(-232, -178, 200, 12), 14, "ochre")
+    w.put("bent_derrick", w.at(-278, -140, 30, 12), "red")
+    w.put("derrick", w.at(-232, -178, 200, 12), "ochre")
     # Where the crews lived, and what they stored.
     for x, y, t, paint, roof in ((-264, -232, 36, "bone", "red"), (-344, -126, 96, "sage", "teal")):
         w.put("house", w.at(x, y, t, 9), roof)
@@ -444,14 +443,14 @@ def works(w):
     for x, y, t, paint in ((-352, -158, 92, "red"), (-238, -84, 14, "teal"), (-276, -212, 140, "ochre")):
         w.put("box", w.at(x, y, t, 11), paint)
     for x, y, t in ((-336, -224, 30), (-250, -196, 120), (-310, -142, 80)):
-        pipe_stack(w, w.at(x, y, t, 7))
+        w.put("pipe_stack", w.at(x, y, t, 7), "red")
     for x, y, t, gone in ((-348, -190, 70, False), (-270, -168, 200, True), (-308, -240, 10, False)):
-        lamp_post(w, w.at(x, y, t, 1), gone)
+        w.put("street_lamp", w.at(x, y, t, 1) @ (turn(84, "Y") if gone else Matrix()), "slate")
     for x, y in ((-334, -200), (-304, -218), (-282, -186), (-256, -130), (-340, -148)):
         crates(w, w.at(x, y, r.uniform(0, 90), 5), 8, 3.5)
     for x, y in ((302, 20), (264, 90), (286, -16)):
-        pipe_stack(w, w.at(x, y, r.uniform(0, 180), 7))
-    derrick(w, w.at(282, 150, 300, 12), 15, "red")
+        w.put("pipe_stack", w.at(x, y, r.uniform(0, 180), 7), "red")
+    w.put("derrick", w.at(282, 150, 300, 12), "red")
     w.put("box", w.at(322, 4, 70, 11), "red")
 
     for x, y in ((-352, -224), (-334, -250)):
@@ -459,9 +458,9 @@ def works(w):
     puddle(w, -318, -232, 9)
 
     # A station to the east.
-    pump_house(w, w.at(272, 66, 168, 8), "sage", "red")
+    well(w, w.at(272, 66, 168, 8), "red")
     pipeline(w, [(250, 62, 3), (222, 52, 3), (184, 40, 24)])
-    pump(w, w.at(264, 20, 200, 6), "ochre", True)
+    w.put("pump", w.at(264, 20, 200, 6) @ FLAT, "ochre")
     pipeline(w, [(256, 18, 2), (224, 6, 3), (188, -2, 24)], "bone", 0.45)
     for x, y, high, paint in ((318, 36, 7, "bone"), (322, 82, 8, "red"), (300, 124, 6, "sage")):
         w.put("tall_tank", w.at(x, y, 0, 9) @ (FLAT if high == 6 else Matrix()), paint)
@@ -471,23 +470,23 @@ def works(w):
     w.put("cabin", w.at(312, -6, 94, 7), "ochre")
     w.put("cottage", w.at(250, -52, 30, 9) @ FLAT, "slate")
     for x, y, gone in ((240, 90, False), (296, 6, True), (246, -16, False)):
-        lamp_post(w, w.at(x, y, 180, 1), gone)
+        w.put("street_lamp", w.at(x, y, 180, 1) @ (turn(84, "Y") if gone else Matrix()), "slate")
     crates(w, w.at(278, 100, 30, 6), 10, 4)
     puddle(w, 262, 16, 14)
 
     # The tank farm to the north, fed by a long rack of pipes.
-    pipe_rack(w, w.at(96, 278, -14, 24), 30, 3)
+    rack(w, w.at(96, 278, -14, 24), 2)
     for x, y, high, paint, pressed in ((168, 282, 7, "bone", False), (206, 264, 8, "teal", False), (190, 320, 6, "bone", True)):
         w.put("tall_tank", w.at(x, y, 0, 9) @ (FLAT if pressed else Matrix()), paint)
     pipeline(w, [(62, 284, 5), (40, 246, 3), (36, 196, 22)])
-    pump(w, w.at(34, 270, 100, 6), "red")
+    w.put("pump", w.at(34, 270, 100, 6), "red")
     w.put("cabin", w.at(136, 326, 186, 7), "bone")
     w.put("cottage", w.at(74, 318, -40, 9) @ FLAT, "red")
     w.put("truck", w.at(132, 244, 160, 9), "red")
     for x, y in ((150, 260), (100, 312)):
-        lamp_post(w, w.at(x, y, 90, 1), x > 120)
-    mast(w, w.at(236, 306, 0, 2), 26, "red")
-    mast(w, w.at(-346, 6, 0, 2), 22, "red", 108)
+        w.put("street_lamp", w.at(x, y, 90, 1) @ (turn(84, "Y") if x > 120 else Matrix()), "slate")
+    w.put("mast", w.at(236, 306, 0, 2), "red")
+    w.put("bent_mast", w.at(-346, 6, 0, 2), "red")
     puddle(w, 80, 270, 15)
 
     # A mech walked in from the southwest, through the pumps and on around.
