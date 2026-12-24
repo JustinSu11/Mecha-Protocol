@@ -262,7 +262,8 @@ assert(ArenaClose.outsideWords(88) == "Outside: get back in, 90 studs")
 assert(ArenaClose.outsideWords(0.5) == "Outside: get back in, 10 studs")
 assert(ArenaClose.OUTSIDE_COSTS == "You lose 2% health a second and can't repair")
 
--- Where the warning stands on the screen: in the middle, aside when the weapons are there, or else below.
+-- Where the warning stands on the screen: in the middle, aside when the weapons are there, or else below
+-- them. It never covers any of it.
 local weapons = { left = 420, right = 640, top = 0, bottom = 80 }
 local lines = { left = 8, right = 130, top = 0, bottom = 90 }
 local x, y = ArenaClose.place(800, 200, 50, 20, {}, 4)
@@ -270,6 +271,20 @@ assert(x == 300 and y == 20)
 x, y = ArenaClose.place(800, 260, 50, 20, { weapons, lines }, 4)
 assert(x >= 134 and x + 260 <= 416 and y == 20, "between the lines and the weapons")
 x, y = ArenaClose.place(800, 320, 50, 20, { weapons, lines }, 4)
-assert(x == 240 and y >= 90, "no room beside them, so below")
+assert(x == 240 and y >= 80, "no room beside the weapons, so below them, still right of the lines")
+
+-- A Galaxy A06 on its side is 715 wide. In a preview at its real size on 2026-12-24 the plate lay on the crosshair, and
+-- outside it covered the Power. Now it takes the room between the lines and the weapons, or stands left of the crosshair.
+local small = {
+	{ left = 10, right = 146, top = 5, bottom = 77 },
+	{ left = 343, right = 589, top = 4, bottom = 67 },
+	{ left = 462, right = 510, top = 142, bottom = 190 },
+	{ left = 317, right = 429, top = 67, bottom = 139 },
+}
+assert(ArenaClose.room(715, 84, -20, small, 4) == 343 - 146 - 2 * 4)
+x, y = ArenaClose.place(715, 189, 84, -20, small, 4)
+assert(x == 150 and y == -20, "the plate leaves the room at the top")
+x, y = ArenaClose.place(715, 237, 84, -20, small, 4)
+assert(x + 237 <= 317 and y + 84 < 190, `a wide plate covers the crosshair or the Power: {x}, {y}`)
 
 print("ok: the circle starts around everyone, never outruns them, stays in the arena and drains whoever is outside")

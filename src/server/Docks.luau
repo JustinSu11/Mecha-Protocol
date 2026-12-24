@@ -353,6 +353,8 @@ local function prompt(
 	made.MaxActivationDistance = 10
 	made.RequiresLineOfSight = false
 	made:SetAttribute("Owner", owner.UserId)
+	-- So a phone finds the one for building also while Roblox hides it. See HangarPrompts.
+	made:AddTag(name)
 	made.Parent = parent
 	return made
 end

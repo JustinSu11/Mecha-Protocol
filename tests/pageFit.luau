@@ -37,3 +37,15 @@ for _, screen in
 do
 	assert(top(screen[1], screen[2]) == nil, `a screen of {screen[1]} by {screen[2]} changed`)
 end
+
+-- BUY and SELL stay in sight on every screen, with the list above them scrolling. In Studio on 2026-12-24 a part's page
+-- needed 640 pixels: SELL was cut off on a TV, and on an iPhone on its side both were below the edge.
+local buttons = 60 + 10 + 40 + 14
+for _, room in { 220, 277, 330, 600 } do
+	local list = PageFit.list(room, 640 - buttons, buttons)
+	assert(list + buttons <= room, `the buttons end at {list + buttons} of {room}`)
+	assert(list >= room - buttons, `the list only gets {list} of the {room - buttons} pixels above the buttons`)
+end
+-- Where everything fits, the buttons come right below the list, and there is no empty panel.
+assert(PageFit.list(900, 500, buttons) == 500, "the panel is taller than what is in it")
+print("ok: a page of the shop is readable on every screen, with its buttons in sight")

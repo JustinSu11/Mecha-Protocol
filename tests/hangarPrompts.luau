@@ -18,6 +18,10 @@ local function new(class: string): any
 	made[class] = {}
 	return made[class]
 end
+-- The player's own prompt for building, what the player holds and how often the builder opened.
+local tagged: { any } = {}
+local input = roblox.Enum.PreferredInput.Touch
+local opened = 0
 -- The plates in the row now, by prompt.
 local plates: { [any]: any } = {}
 local services: { [string]: any } = {
@@ -30,7 +34,18 @@ local services: { [string]: any } = {
 			WaitForChild = function() end,
 		},
 	},
+	CollectionService = {
+		GetTagged = function(_, tag: string)
+			return if tag == "BuildPrompt" then tagged else {}
+		end,
+	},
+	UserInputService = setmetatable({}, {
+		__index = function()
+			return input
+		end,
+	}),
 	ProximityPromptService = {
+		Enabled = true,
 		PromptShown = {
 			Connect = function(_, listener)
 				show = listener
@@ -63,9 +78,19 @@ local modules: { [string]: any } = {
 			return fight
 		end,
 	},
+	Builder = {
+		open = function()
+			opened += 1
+		end,
+	},
 	PromptPanel = {
 		create = function(prompt)
 			local plate: any = { AddTag = function() end }
+			plate.Activated = {
+				Connect = function(_, press)
+					plate.press = press
+				end,
+			}
 			function plate.Destroy()
 				plates[prompt] = nil
 			end
@@ -183,6 +208,63 @@ assert(not plates[prompt], "CLIMB IN lies over the match results")
 results = false
 look()
 assert(prompt.MaxActivationDistance == 10, "After the results, the player can't get into their mech")
+
+-- In Studio on 2026-12-24, BUILD was missing on an upright iPhone while the pilot stood beside the console: Roblox hides a
+-- prompt whose place is off the screen, 6 studs away here. The plate shows anyway and opens the builder.
+local build = {
+	Name = "BuildPrompt",
+	UIOffset = roblox.Vector2.zero,
+	Enabled = true,
+	MaxActivationDistance = 10,
+	Parent = {
+		Position = roblox.Vector3.new(6, 0, 0),
+		IsA = function()
+			return true
+		end,
+	},
+	IsA = function()
+		return true
+	end,
+	GetAttribute = function()
+		return 7
+	end,
+}
+tagged = { build }
+local pilot = { PrimaryPart = { Position = roblox.Vector3.zero } }
+services.Players.LocalPlayer.Character = pilot
+look()
+assert(plates[build], "BUILD is missing while its console is off the screen")
+plates[build].press()
+assert(opened == 1, "BUILD doesn't open the builder")
+-- Not over the builder, a fight that is being watched or another player's console, and not from too far away.
+services.ProximityPromptService.Enabled = false
+look()
+assert(not plates[build], "BUILD stays over the open builder")
+services.ProximityPromptService.Enabled = true
+watching = "8"
+look()
+assert(not plates[build], "BUILD shows over a watched fight")
+watching = nil
+results = true
+look()
+assert(not plates[build], "BUILD lies over the match results")
+results = false
+pilot.PrimaryPart.Position = roblox.Vector3.new(-5, 0, 0)
+look()
+assert(not plates[build], "BUILD shows 11 studs away from the console")
+pilot.PrimaryPart.Position = roblox.Vector3.zero
+build.GetAttribute = function()
+	return 8
+end
+look()
+assert(not plates[build], "BUILD shows at another player's console")
+build.GetAttribute = function()
+	return 7
+end
+-- A key only works while Roblox shows the prompt, so a PC doesn't promise one.
+input = roblox.Enum.PreferredInput.KeyboardAndMouse
+look()
+assert(not plates[build], "A PC shows a key that does nothing")
 
 -- Roblox draws its own black prompt for every one that doesn't say Custom.
 local function check(folder: string)

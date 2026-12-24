@@ -1,7 +1,7 @@
 --!strict
 -- A part's page as frame 09 draws it: its grade's strip, its name and one line about it above the number bars, and
 -- under them the part the player saves for, TRY IT beside the buy button and a line about the minute in the yard. The
--- Parts tab and the Black Market use it, so both work the same.
+-- Parts tab, whose buttons stay in sight below its list, and the Black Market use it, so both work the same.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -137,8 +137,9 @@ function PartSheet.head(parent: Instance, order: number): Head
 end
 
 -- `buy` is the screen's own buy button. It moves into the row, and the screen still sets its words and color. `tab` is
--- the shop's tab it stands in, if that isn't Parts, so a tried part leads back there and costs the same.
-function PartSheet.row(parent: Instance, order: number, buy: TextButton, tab: string?): Row
+-- the shop's tab it stands in, if that isn't Parts, so a tried part leads back there and costs the same. `list` is the
+-- page's list, where the row itself stays in sight below it: the goal goes in there, right after the head.
+function PartSheet.row(parent: Instance, order: number, buy: TextButton, tab: string?, list: Instance?): Row
 	local player = Players.LocalPlayer
 	local frame = stack(parent, order, GAP, if tab then PLATE_ROOM else nil)
 	if tab then
@@ -160,8 +161,8 @@ function PartSheet.row(parent: Instance, order: number, buy: TextButton, tab: st
 	local goal = Instance.new("Frame")
 	goal.BackgroundTransparency = 1
 	goal.Size = UDim2.new(1, 0, 0, GOAL)
-	goal.LayoutOrder = 1
-	goal.Parent = frame
+	goal.LayoutOrder = if list then 2 else 1
+	goal.Parent = list or frame
 	local save = Ui.button(goal, PartGoal.SAVE)
 	save.Size = UDim2.fromScale(1, 1)
 	save.TextSize = Ui.text(17, 13)
@@ -209,6 +210,7 @@ function PartSheet.row(parent: Instance, order: number, buy: TextButton, tab: st
 		local id = shown
 		frame.Visible = id ~= nil
 		if not id then
+			goal.Visible = false
 			return
 		end
 		local scrap = Ui.scrap()

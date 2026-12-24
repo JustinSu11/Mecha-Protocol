@@ -81,6 +81,8 @@ end
 local fitted = 0
 local TABS_HEIGHT = 46
 local onPhone = false
+-- How wide the player's Scrap is in the heading.
+local scrapWide = 0
 local ShopUi = thing({
 	TABS_HEIGHT = TABS_HEIGHT,
 	HEADER_HEIGHT = 52,
@@ -92,6 +94,9 @@ local ShopUi = thing({
 	end,
 	textWidth = function()
 		return 60
+	end,
+	scrapWidth = function()
+		return scrapWide
 	end,
 	scrapPill = function(parent: any)
 		return made("Frame", parent), function() end
@@ -137,6 +142,9 @@ local TvScale = {
 	fit = function() end,
 	now = function()
 		return 1
+	end,
+	isPhone = function()
+		return onPhone
 	end,
 	limit = function() end,
 	cell = roblox.UDim2.fromOffset,
@@ -194,6 +202,9 @@ local function load(file: string, modules: { [string]: any }): any
 			UDim2 = roblox.UDim2,
 			Vector2 = roblox.Vector2,
 			Color3 = roblox.Color3,
+			Font = roblox.Font,
+			TweenInfo = { new = function() end },
+			NumberSequence = roblox.NumberSequence,
 		}, { __index = getfenv() }),
 	})()
 end
@@ -242,9 +253,9 @@ for _, try in { { 1280, 720, 20 }, { 750, 380, 20 }, { 402, 760, 10 }, { 360, 70
 	assert(fitted == right - left, `the tabs of Daily are fitted into {fitted} of {right - left}`)
 end
 
--- The shop on an upright phone, where the tabs have a line of their own. Its cards start 8 pixels in.
-for _, width in { 402, 360 } do
-	screen, onPhone = roblox.Vector2.new(width, 760), true
+-- Puts the shop's tabs in the heading of a phone, beside Roblox's own buttons at the left. Returns the row.
+local function shopTabs(width: number, height: number, taken: number): any
+	screen, onPhone = roblox.Vector2.new(width, height), true
 	local header = thing({}, "Frame")
 	local frame = thing({
 		FindFirstAncestorOfClass = function()
@@ -261,7 +272,7 @@ for _, width in { 402, 360 } do
 		TvScale = TvScale,
 		TopStrip = thing({
 			taken = function()
-				return 104, 0
+				return taken, 0
 			end,
 			follow = function(_, place: () -> ())
 				place()
@@ -274,10 +285,44 @@ for _, width in { 402, 360 } do
 		}),
 	})
 	Shop.addTab(menu, "Featured", function() end)
-	local left, right = ends(header:FindFirstChild("Tabs"), width)
+	return header:FindFirstChild("Tabs")
+end
+
+-- The shop on an upright phone, where the tabs have a line of their own. Its cards start 8 pixels in.
+for _, width in { 402, 360 } do
+	local left, right = ends(shopTabs(width, 760, 104), width)
 	assert(left == 8, `the first tab of the shop starts at {left}, the cards below it at 8 ({width} wide)`)
 	assert(right == width - 8, `the tabs of the shop end at {right} of {width}`)
 	assert(fitted == right - left, `the tabs of the shop are fitted into {fitted} of {right - left}`)
 end
 
-print("ok: the tabs start where the rows below them start")
+-- On a phone on its side the tabs end before the player's Scrap. In Studio on 2026-12-24, SEASON lay on the "S" of
+-- "SCRAP 10,000,000", because the heading only counted the number and not the word. In Titillium Web, those letters are
+-- 8.12 times as wide as they are tall, and there is some room at each side of them.
+local RealUi = load("ShopUi", {
+	TvScale = TvScale,
+	TextPx = require("../src/shared/TextPx"),
+	UiText = require("../src/shared/UiText"),
+	ScreenColors = require("../src/shared/ScreenColors"),
+	Grades = require("../src/shared/Grades"),
+	UiImages = {
+		icon = function() end,
+	},
+	Ui = thing({
+		pick = function(_, phone: number)
+			return phone
+		end,
+		tall = function(height: number)
+			return height
+		end,
+	}),
+})
+scrapWide = RealUi.scrapWidth(10_000_000)
+assert(scrapWide >= 8.12 * 14 and scrapWide <= 8.12 * 14 + 20, `the Scrap needs 114 pixels and gets {scrapWide}`)
+for _, width in { 667, 715, 750, 874 } do
+	local _, right = ends(shopTabs(width, 302, 174), width)
+	-- The close button is 44 wide with 8 on each side of it.
+	assert(right <= width - 8 - 44 - 8 - scrapWide, `the tabs end at {right}, on the Scrap ({width} wide)`)
+end
+
+print("ok: the tabs start where the rows below them start, and end before the Scrap")
