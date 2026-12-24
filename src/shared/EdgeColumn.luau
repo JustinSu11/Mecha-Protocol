@@ -24,7 +24,7 @@ EdgeColumn.WIDTH = 150
 local SIDE, GRID_GAP, GRID_SPACING, MOST_COLUMNS = 10, 5, 45, 3
 -- The shop's own button beside a folded menu is wide enough for its name and a count of crates with three digits. On an
 -- upright phone their row starts this far down, below the level.
-local SHOP_WIDTH, UPRIGHT_ROW = 110, 54
+local SHOP_WIDTH, UPRIGHT_ROW = 120, 54
 
 -- The player's level and Scrap sit in the strip at the very top, at the right, where there is room beside the next match.
 -- That takes this width, and less on a phone, where all of it is smaller. A phone's screen is this low at most. What

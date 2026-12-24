@@ -68,9 +68,10 @@ for width = 320, 480, 10 do
 		checkFolded(1, width, height, true)
 	end
 end
--- On foot the shop is right beside the hamburger button, with room for "SHOP (112)", which is 57 wide after the 45 of its
--- icon. On an upright phone the level ends 46 down, and the tip and the match lines, which are as wide as the screen,
--- start below the two buttons. On its side it has room beside them.
+-- On foot the shop is right beside the hamburger button, with room for "SHOP (300)". In Studio on 2026-12-24 that was 63
+-- wide after the 45 of its icon, and it moves 6 to the right while a finger or a controller is on it. On an upright phone
+-- the level ends 46 down, and the tip and the match lines, which are as wide as the screen, start below the two buttons.
+-- On its side it has room beside them.
 for _, screen in { { 360, 582 }, { 402, 816 }, { 667, 317 }, { 786, 332 } } do
 	local width, height = screen[1], screen[2]
 	local burger = EdgeColumn.burger(width, height, false)
@@ -79,7 +80,7 @@ for _, screen in { { 360, 582 }, { 402, 816 }, { 667, 317 }, { 786, 332 } } do
 		y == burger.y and x > burger.x + TOUCH and x < burger.x + TOUCH + 10,
 		"The shop isn't beside the other button"
 	)
-	assert(wide >= 45 + 57, "The shop's button cuts off its name")
+	assert(wide >= 45 + 63 + 6, "The shop's button cuts off its name")
 	if width < height then
 		assert(y - HALF > 46, "The level covers the shop's button on an upright phone")
 		assert(EdgeColumn.rowEnds(width, height) == y + HALF, "The tip and the match lines start on the shop's button")

@@ -1,6 +1,7 @@
 --!strict
 -- The starter pack shows its counts and its price without scrolling on a phone on its side. On a Galaxy A16, 685 by 338, the
 -- counts were cut off (Danny's agent, D223).
+local fs = require("@lune/fs")
 local OfferFit = require("../src/shared/OfferFit")
 
 -- Measured on Danny's agent's picture of that phone: the list is 202 pixels high, and the card starts 44 below its top.
@@ -47,4 +48,12 @@ assert(one == 230 and tall > one * 1.4, `{one} by {tall} on a PC`)
 -- On a phone held upright they break into rows and stay inside the list.
 local across, narrow = OfferFit.cards({ width = 330, height = 600 }, 3, true)
 assert(across == 2 and across * (narrow + OfferFit.GAP) <= 330, `{across} cards of {narrow} on an upright phone`)
+-- The names in the starter pack shrink to fit their boxes. Roblox only does that while a text wraps, and without it
+-- "12 WASTELAND COLORS" was cut off at both ends on a phone on its side in Studio on 2026-12-24.
+local pack = fs.readFile("src/client/StarterCard.luau")
+assert(string.find(pack, "TextScaled = true", 1, true), "the names in the starter pack don't shrink to fit")
+assert(
+	not string.find(pack, ".TextWrapped = ", 1, true),
+	"the starter pack turns off the wrapping its names need to shrink"
+)
 print("ok: the offers on a phone and a PC")
