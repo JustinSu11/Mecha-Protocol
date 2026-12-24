@@ -590,4 +590,49 @@ function BuildEdit.commit(build: BuildRules.Build, id: string, steps: { Step }):
 	return changed
 end
 
+-- How far a sweep may run two parts into each other, in studs. Guns and legs 12 studs wide still go on every cube of 10,
+-- because a stud on each side hardly shows.
+local CLOSE = 2.5
+
+-- Whether two parts reach into each other by more than a sweep may leave, going by their sizes in the part list.
+local function overlap(id: string, spot: MechLayout.Spot, other: string, otherSpot: MechLayout.Spot): boolean
+	local size, otherSize = Parts.list[id].size, Parts.list[other].size
+	for _, axis in { "x", "y", "z" } do
+		local function along(v: MechLayout.Vec): number
+			return math.abs(MechLayout.component(v, axis))
+		end
+		local reach = along(spot.right) * size[1] + along(spot.up) * size[2] + along(spot.back) * size[3]
+		reach += along(otherSpot.right) * otherSize[1]
+		reach += along(otherSpot.up) * otherSize[2] + along(otherSpot.back) * otherSize[3]
+		local apart = MechLayout.component(spot.position, axis) - MechLayout.component(otherSpot.position, axis)
+		if math.abs(apart) >= reach / 2 - CLOSE then
+			return false
+		end
+	end
+	return true
+end
+
+-- Whether a sweep has to leave this plan out. Cells count whole, but some parts are much wider than theirs, such as a
+-- track of 14 studs on cubes 10 apart, so a sweep would run them into each other. A click still puts one there, because
+-- a player may want them that close. Blocks fill their cells exactly, so they always go on.
+function BuildEdit.crowded(build: BuildRules.Build, spots: { MechLayout.Spot }, id: string, steps: { Step }): boolean
+	if MechLayout.holds(id) then
+		return false
+	end
+	for place, step in steps do
+		for index, placed in build do
+			if not MechLayout.holds(placed.id) and overlap(id, step.spot, placed.id, spots[index]) then
+				return true
+			end
+		end
+		-- With the mirror on, the two sides can reach into each other.
+		for before = 1, place - 1 do
+			if overlap(id, step.spot, id, steps[before].spot) then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 return BuildEdit
