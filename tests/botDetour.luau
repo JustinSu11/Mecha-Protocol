@@ -563,10 +563,24 @@ pick.suited, pick.step = pick.ids, function()
 end
 Bots = loadServer("Bots")
 local FIGHT = 40
+-- A bot decides ten times a second. With this many frames that is exactly every second one.
+FRAME = 1 / 20
+-- Both choose their way by chance, so one fight says little, and every change to the bots brings other luck. The limits are
+-- halfway between bots that always went the same way around (nobody shot for 30 seconds in 46% of 200 fights on legs and
+-- 53% on tracks, and they shot 44% and 40% of the time) and those of 2026-12-24 (4% and 15%, 66% and 60%). When ten fights
+-- miss them it plays more, up to 60. By those numbers, bots as good as these fail once in 1,000 runs.
+local ROUND, MOST = 10, 60
+local SILENT, FIRING = 0.35, 0.49
 for _, steer in { "strafe", "tank" } do
 	local firing, fights, silent = 0, 0, 0
-	for _, wreck in { Vector3.new(60, 0, 60), Vector3.new(150, 0, 150) } do
-		for seed = 1, 5 do
+	local function isFine(): boolean
+		return silent <= fights * SILENT and firing / fights / FIGHT >= FIRING
+	end
+	for seed = 1, MOST / 2 do
+		if fights > 0 and fights % ROUND == 0 and isFine() then
+			break
+		end
+		for _, wreck in { Vector3.new(60, 0, 60), Vector3.new(150, 0, 150) } do
 			math.randomseed(seed)
 			local half = wreck.X // 2
 			walls = { { at = Vector3.new(math.random(-half, half), 0, 0), size = wreck } }
@@ -616,12 +630,8 @@ for _, steer in { "strafe", "tank" } do
 			end
 		end
 	end
-	-- Both choose their way by chance, and Lune goes through the two bots in any order, so a run differs a little from the
-	-- next. The limits are halfway between two measurements on 2026-12-24: bots that always went the same way around were
-	-- silent in 5 or 6 of 10 fights and shot 29 to 33% of the time, today's in 1 or 2 fights and 51 to 59% of the time.
-	assert(silent <= fights * 0.35, `In {silent} of {fights} fights of {steer} bots nobody shot for 30 seconds`)
-	local share = firing / fights / FIGHT
-	assert(share >= 0.42, `{steer} bots around a wreck shot only {share * 100 // 1}% of the time`)
+	local share = `{firing / fights / FIGHT * 100 // 1}% of the time`
+	assert(isFine(), `{steer} bots around a wreck: nobody shot in {silent} of {fights} fights, and they shot {share}`)
 end
 
 print("ok: bots on wheels, tracks and legs get around a wall, in the hangar and in a fight, and vehicles keep moving")
