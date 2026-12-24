@@ -1,0 +1,181 @@
+===== SETUP ANSWER (25d9bd9d, unchanged)
+flat arena, 3200 studs to its edge, 32 lifts of 360 by 360, 352 deep
+no upload yet: LiftPlatform.Trim
+Bay 01: 42 parts
+Dock01: 368 instances
+Bay 02: 42 parts
+Dock02: 364 instances
+Bay 03: 42 parts
+Dock03: 364 instances
+Bay 04: 42 parts
+Dock04: 364 instances
+Bay 05: 42 parts
+Dock05: 364 instances
+Bay 06: 42 parts
+Dock06: 364 instances
+Bay 07: 42 parts
+Dock07: 364 instances
+Bay 08: 42 parts
+Dock08: 364 instances
+Bay 09: 42 parts
+Dock09: 364 instances
+Bay 10: 42 parts
+Dock10: 364 instances
+Bay 11: 42 parts
+Dock11: 364 instances
+Bay 12: 42 parts
+Dock12: 364 instances
+Bay 13: 42 parts
+Dock13: 364 instances
+Bay 14: 42 parts
+Dock14: 364 instances
+Bay 15: 42 parts
+Dock15: 364 instances
+Bay 16: 42 parts
+Dock16: 364 instances
+Bay 17: 42 parts
+Dock17: 364 instances
+Bay 18: 42 parts
+Dock18: 364 instances
+Bay 19: 42 parts
+Dock19: 364 instances
+Bay 20: 42 parts
+Dock20: 364 instances
+Bay 21: 42 parts
+Dock21: 364 instances
+Bay 22: 42 parts
+Dock22: 364 instances
+Bay 23: 42 parts
+Dock23: 364 instances
+Bay 24: 42 parts
+Dock24: 364 instances
+Bay 25: 42 parts
+Dock25: 364 instances
+Bay 26: 42 parts
+Dock26: 364 instances
+Bay 27: 42 parts
+Dock27: 364 instances
+Bay 28: 42 parts
+Dock28: 364 instances
+Bay 29: 42 parts
+Dock29: 364 instances
+Bay 30: 42 parts
+Dock30: 364 instances
+Bay 31: 42 parts
+Dock31: 364 instances
+Bay 32: 42 parts
+Dock32: 364 instances
+Yard: 543 parts
+Outer ground: 40 parts
+ok: the pivot of SoloYard moved 0 studs
+LiftDepth 352, HangarMiddle 0, 0, 0
+done in 19 s
+
+===== SERVER LOG of the whole run. Times are UTC. No errors
+SERVER LOG ROUND 3 FINAL
+YARDTEST PASS the player has a dock after 0.5 s
+YARDTEST the player's dock is Dock01
+YARDTEST RESULT done
+YARDTEST ready for pictures
+YARDTEST the mech is out in the yard
+YARDTEST NOTE ride 1: giant, SlowRise 16
+YARDTEST NOTE LiftState Loading at 12:57:10
+YARDTEST NOTE TimeLeft 15 Loading
+YARDTEST NOTE TimeLeft 14 Loading
+YARDTEST NOTE TimeLeft 13 Loading
+YARDTEST NOTE TimeLeft 12 Loading
+YARDTEST NOTE LiftState Launching at 12:57:14
+YARDTEST NOTE TimeLeft 6 Launching
+YARDTEST NOTE TimeLeft 5 Launching
+YARDTEST NOTE TimeLeft 4 Launching
+YARDTEST NOTE TimeLeft 3 Launching
+YARDTEST NOTE TimeLeft 2 Launching
+YARDTEST NOTE TimeLeft 1 Launching
+YARDTEST NOTE TimeLeft 0 Launching
+YARDTEST NOTE LiftState Raised at 12:57:31
+YARDTEST NOTE LiftState Ready at 12:58:08
+YARDTEST the mech is out in the yard
+YARDTEST NOTE ride 2: small, SlowRise 16
+YARDTEST NOTE LiftState Loading at 12:58:22
+YARDTEST NOTE TimeLeft 15 Loading
+YARDTEST NOTE TimeLeft 14 Loading
+YARDTEST NOTE TimeLeft 13 Loading
+YARDTEST NOTE TimeLeft 12 Loading
+YARDTEST NOTE LiftState Launching at 12:58:26
+YARDTEST NOTE TimeLeft 6 Launching
+YARDTEST NOTE TimeLeft 5 Launching
+YARDTEST NOTE TimeLeft 4 Launching
+YARDTEST NOTE TimeLeft 3 Launching
+YARDTEST NOTE TimeLeft 2 Launching
+YARDTEST NOTE TimeLeft 1 Launching
+YARDTEST NOTE TimeLeft 0 Launching
+YARDTEST NOTE LiftState Raised at 12:58:44
+YARDTEST NOTE LiftState Ready at 12:59:13
+YARDTEST the mech is out in the yard
+YARDTEST NOTE ride 3: giant, SlowRise 16, view 9
+YARDTEST NOTE LiftState Loading at 12:59:27
+YARDTEST NOTE TimeLeft 15 Loading
+YARDTEST NOTE TimeLeft 14 Loading
+YARDTEST NOTE TimeLeft 13 Loading
+YARDTEST NOTE TimeLeft 12 Loading
+YARDTEST NOTE LiftState Launching at 12:59:31
+YARDTEST NOTE TimeLeft 6 Launching
+YARDTEST NOTE TimeLeft 5 Launching
+YARDTEST NOTE TimeLeft 4 Launching
+YARDTEST NOTE TimeLeft 3 Launching
+YARDTEST NOTE TimeLeft 2 Launching
+YARDTEST NOTE TimeLeft 1 Launching
+YARDTEST NOTE TimeLeft 0 Launching
+YARDTEST NOTE LiftState Raised at 12:59:48
+YARDTEST NOTE LiftState Ready at 13:00:34
+YARDTEST NOTE ride 4: giant, SlowRise nil
+YARDTEST the mech is out in the yard
+YARDTEST the mech is out in the yard
+YARDTEST NOTE ride 4 again: giant, SlowRise nil
+YARDTEST FRAME 0.02 s: 0 Ready
+YARDTEST FRAME 0.15 s: 10 Ready
+YARDTEST NOTE LiftState Loading at 13:02:48
+YARDTEST NOTE TimeLeft 15 Loading
+YARDTEST FRAME 1.92 s: 15 Loading
+YARDTEST NOTE TimeLeft 14 Loading
+YARDTEST FRAME 2.80 s: 14 Loading
+YARDTEST NOTE TimeLeft 13 Loading
+YARDTEST FRAME 3.95 s: 13 Loading
+YARDTEST NOTE TimeLeft 12 Loading
+YARDTEST FRAME 4.97 s: 12 Loading
+YARDTEST NOTE TimeLeft 11 Loading
+YARDTEST FRAME 5.77 s: 11 Loading
+YARDTEST NOTE LiftState Launching at 13:02:52
+YARDTEST FRAME 5.78 s: 11 Launching
+YARDTEST NOTE TimeLeft 6 Launching
+YARDTEST FRAME 6.04 s: 6 Launching
+YARDTEST NOTE TimeLeft 5 Launching
+YARDTEST FRAME 7.17 s: 5 Launching
+YARDTEST NOTE TimeLeft 4 Launching
+YARDTEST FRAME 7.94 s: 4 Launching
+YARDTEST NOTE TimeLeft 3 Launching
+YARDTEST FRAME 9.00 s: 3 Launching
+YARDTEST NOTE TimeLeft 2 Launching
+YARDTEST FRAME 10.03 s: 2 Launching
+YARDTEST NOTE TimeLeft 1 Launching
+YARDTEST FRAME 10.82 s: 1 Launching
+YARDTEST NOTE LiftState Raised at 13:02:58
+YARDTEST FRAME 11.79 s: 1 Raised
+
+===== WHAT THE SCREEN SHOWED in ride 4, checked once per frame. No errors
+CLIENT LOG ROUND 3 Spawn32
+YARDTEST view 9: about 60 frames a second
+YARDTEST view 0: about 54 frames a second
+YARDTEST SCREEN 2.44 s: REACHING THE ARENA IN 0:15
+YARDTEST SCREEN 3.33 s: REACHING THE ARENA IN 0:14
+YARDTEST SCREEN 4.42 s: REACHING THE ARENA IN 0:13
+YARDTEST SCREEN 5.45 s: REACHING THE ARENA IN 0:12
+YARDTEST SCREEN 6.09 s: REACHING THE ARENA IN 0:11
+YARDTEST SCREEN 6.51 s: REACHING THE ARENA IN 0:06
+YARDTEST SCREEN 7.62 s: REACHING THE ARENA IN 0:05
+YARDTEST SCREEN 8.27 s: REACHING THE ARENA IN 0:04
+YARDTEST SCREEN 9.34 s: REACHING THE ARENA IN 0:03
+YARDTEST SCREEN 10.38 s: REACHING THE ARENA IN 0:02
+YARDTEST SCREEN 11.25 s: REACHING THE ARENA IN 0:01
+YARDTEST SCREEN 12.33 s: TIME LEFT 6:00
+YARDTEST SCREEN 12.53 s: 12 squads alive
