@@ -1,0 +1,5 @@
+MELEE RESULT row stands ; Built 18, failed 0 ; no red errors on server or client
+Cloaked, camera 450 studs away: Warlord Junk Salvage Street Riot Military Siege Colossus Cataclysm Extinction God Forbidden Huge Lopsided: each "0 kinds of things in all"
+Repeated with the distance measured from the camera (own mech not Armed): Junk Warlord Extinction God Forbidden Huge: 0 kinds
+Control, not cloaked: LookWarlord 19 kinds, LookHuge 19 kinds
+FPS (screen capped at 60): row 60.1, sky 60.1
