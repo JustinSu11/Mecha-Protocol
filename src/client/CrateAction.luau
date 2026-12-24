@@ -1140,7 +1140,8 @@ local function build(
 		hotBox[2].CFrame = held.block.CFrame * CF(0, held.size.Y * 0.3, held.size.Z * 0.2)
 		hot[1].Enabled, hot[2].Enabled = true, since < 2.4
 		local toEye = (eye - gun).Unit
-		lamp(1, gun + toEye * 34 + V(0, 22, 0), IVORY, 1.9)
+		-- While the barrel is still low, this lamp stands close to the plates below it and would burn out the white ones.
+		lamp(1, gun + toEye * 34 + V(0, 22, 0), IVORY, 1.1 + 0.8 * smooth(share(0.4, 1.4, since)))
 		lamp(2, gun + toEye * 26 - V(0, 26, 0), hex("FFC49A"), 0.9)
 		lamp(3, at(30, 60 * tall, 66), hex("DDE4FF"), 1.6)
 		-- The fires behind it flicker on its back.
@@ -1186,7 +1187,8 @@ local function build(
 		end
 		titleScale.Scale = fits
 		flash(since, 0.22, 1.2)
-		flash(shown - 0.12, 0.2, 0.7)
+		-- The name lands with a short gleam. A second white picture this soon after the cut would hurt the eyes.
+		stops += if isStill or shown < 0.12 then 0 else 0.7 * (1 - share(0.12, 0.32, shown)) ^ 2
 	end
 
 	local skipWords =
