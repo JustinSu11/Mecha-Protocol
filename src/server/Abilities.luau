@@ -2,6 +2,7 @@
 -- What happens when a pilot presses the ability key: a blink or an EMP, whichever part the mech carries.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Ability = require(ReplicatedStorage.Shared.Ability)
+local MechSize = require(ReplicatedStorage.Shared.MechSize)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local MechHealth = require(script.Parent.MechHealth)
 local MoveGuard = require(script.Parent.MoveGuard)
@@ -85,9 +86,9 @@ end
 
 -- Switches off the weapons of every enemy mech near this one for a moment.
 local function emp(mech: Model, ability: Parts.Ability, now: number)
-	local middle = mech:GetBoundingBox().Position
+	local middle, far = mech:GetBoundingBox().Position, ability.far + MechSize.beyond(mech)
 	for _, other in MechHealth.enemiesOf(mech) do
-		if (other:GetBoundingBox().Position - middle).Magnitude <= ability.far then
+		if (other:GetBoundingBox().Position - middle).Magnitude <= far + MechSize.beyond(other) then
 			-- A short EMP never ends a longer one early.
 			local jammed = other:GetAttribute("JammedUntil")
 			local ends = now + (ability.lasts or 0)

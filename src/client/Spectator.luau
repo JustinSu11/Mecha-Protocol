@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local MechCamera = require(script.Parent:WaitForChild("MechCamera"))
+local StartView = require(script.Parent:WaitForChild("StartView"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
@@ -134,20 +135,25 @@ function Spectator.start()
 		if not isSeated and os.clock() - leftAt < STAND_WITHIN then
 			standUp(player)
 		end
-		-- A mech far away takes a moment to load.
 		local mech = if typeof(watching) == "string" and watching ~= "" then mechs:FindFirstChild(watching) else nil
 		local root = if mech and mech:IsA("Model") then mech.PrimaryPart else nil
-		if root ~= shown then
+		-- A mech far away takes a moment to load, and so does the server to pick the next one when a mech was destroyed.
+		-- Until then the view stays where it is.
+		local isLoading = isSeated and watching ~= "" and not root
+		if root ~= shown and not isLoading then
 			shown = root
 			if root and mech and mech:IsA("Model") then
 				MechCamera.follow(mech, root)
 			else
 				MechCamera.release()
+				task.spawn(StartView.back)
 			end
 		end
-		local pilot = mech and mech:GetAttribute("Pilot")
-		what.Text = if typeof(pilot) == "string" then "Watching" else ""
-		name.Text = if typeof(pilot) == "string" then string.upper(pilot) else "WAITING FOR A FIGHT"
+		if not isLoading then
+			local pilot = mech and mech:GetAttribute("Pilot")
+			what.Text = if typeof(pilot) == "string" then "Watching" else ""
+			name.Text = if typeof(pilot) == "string" then string.upper(pilot) else "WAITING FOR A FIGHT"
+		end
 		task.wait(REFRESH_EVERY)
 	end
 end

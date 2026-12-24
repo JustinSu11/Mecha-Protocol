@@ -44,7 +44,7 @@ local visits: { [Player]: Visit } = {}
 -- A copy of the starter mech that stands its ground and shoots back, badly.
 local function addTarget(player: Player, visit: Visit, home: Vector3)
 	local zone, arena = Practice.nearest(home)
-	local spot = ClearSpot.find(zone)
+	local spot = ClearSpot.find(zone, 0)
 	local build = BotBuilds.painted(StarterKit.build, BotBuilds.COATS[1])
 	local mech = MechAssembly.create(build, CFrame.lookAt(spot, Vector3.new(home.X, spot.Y, home.Z)))
 	mech.Name = `Target{player.UserId}`

@@ -1,5 +1,6 @@
 --!strict
 -- How a build moves. Speed comes from its movement parts against its weight, and turning from how far apart they sit.
+local BodyParts = require("./BodyParts")
 local BuildRules = require("./BuildRules")
 local Flight = require("./Flight")
 local LegSkin = require("./LegSkin")
@@ -49,6 +50,8 @@ export type Stats = {
 	-- How far apart its feet stand, front to back or side to side, whichever is less, for each stud that the middle of its
 	-- weight is above the ground. A tall or narrow mech has less, and gets knocked over more easily.
 	stance: number,
+	-- The longest side of the box around it, in studs.
+	size: number,
 	height: number,
 	-- How far a mech on nothing but hover pads floats above the ground, wherever the pads sit. 0 for anything else.
 	hoverGap: number,
@@ -124,7 +127,7 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?, known: { 
 		shared += if part.shares then 1 else 0
 		table.insert(keptParts, placed)
 		table.insert(keptSpots, spots[index])
-		if part.kind ~= "Movement" then
+		if BodyParts.has(placed.id) then
 			table.insert(body, placed)
 			table.insert(bodySpots, spots[index])
 		end
@@ -217,6 +220,7 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?, known: { 
 		heft = 1,
 		balance = balance,
 		stance = stance,
+		size = math.max(high.x - low.x, high.y - low.y, high.z - low.z),
 		height = -low.y,
 		-- Justin chose on 2026-12-21 that hover pads too heavy for what they carry sink to the ground, as in Robocraft.
 		hoverGap = if moving > 0 and hovering == moving and weight <= carry then MechStats.HOVER_GAP else 0,

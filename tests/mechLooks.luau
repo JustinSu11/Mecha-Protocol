@@ -229,6 +229,43 @@ for _, part in edges do
 	)
 end
 
+-- A cube breaks off in the middle of a step, while the body is down and leaning. What is drawn new is still where the body is, not
+-- half a cube away from it.
+local moving = Instance.new("Model")
+local ground, body = Instance.new("Part"), Instance.new("Part")
+ground.Name, ground.CFrame, ground.Parent = "Root", FRAME, moving
+body.Name, body.CFrame, body.Parent = "Body", FRAME * CFrame.new(0, -3.5, 0) * CFrame.Angles(0, 0, math.rad(2)), ground
+moving.PrimaryPart = ground
+local cubes = {}
+for _, x in { -10, 10 } do
+	local cube = block("JunkCube", Vector3.new(20, 20, 40), Vector3.new(x, 10, 0))
+	cube.CFrame, cube.Parent = body.CFrame * CFrame.new(x, 10, 0), moving
+	table.insert(cubes, cube)
+end
+for _, look in { "Blueprint", "Overgrown" } do
+	moving:SetAttribute("Look", look)
+	moving.Parent = mechs
+	fire(heartbeat, "Beat", 1)
+	local broken = cubes[2]
+	broken.Parent = nil
+	fire(moving, "ChildRemoved", broken)
+	fire(heartbeat, "Beat", 1)
+	local count = 0
+	for _, part in plantsOn(cubes[1]) do
+		if part.Name ~= "Rule" and not string.find(part.Name, "Digit") then
+			count += 1
+			local at = cubes[1].CFrame:ToObjectSpace(part.CFrame * part.PivotOffset).Position / Vector3.new(10, 10, 20)
+			local reach = math.max(math.abs(at.X), math.abs(at.Y), math.abs(at.Z))
+			assert(reach < 1.06, `a {part.Name} of {look} is {reach} halves away from the middle of its cube`)
+		end
+	end
+	assert(count > 5, `{count} pieces of {look} on a cube that is still there`)
+	broken.Parent = moving
+	fire(moving, "ChildAdded", broken)
+end
+moving.Parent = nil
+fire(mechs, "ChildRemoved", moving)
+
 -- The light climbs. It crosses every wall of the body and the gun, and never sticks out over the end of a wall.
 services.GuiService.ReducedMotionEnabled = false
 mech:SetAttribute("BodyLow", Vector3.new(-20, 0, -20))

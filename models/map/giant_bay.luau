@@ -13,6 +13,8 @@
 -- - Side: "Front" (towards the arena), "Back", "Left", "Right", "Top" or "Floor". Left and right are those of a mech in its
 --   dock, which looks at the airlock: right is +x.
 -- - Room: "Bay", "Airlock", or "Arena" for the wall between two airlocks
+-- What hangs over a mech also gets the tag "Overhead", and so do the leaves of the door. src/client/Overhead.luau takes that away
+-- for the pilot of a mech so tall that its camera doesn't fit under the roof.
 -- Running it again replaces only what it made.
 
 local ServerStorage = game:GetService("ServerStorage")
@@ -32,6 +34,8 @@ local THICK = 16
 local PLATFORM, SHAFT = 360, 352
 -- The door hangs over its doorway in this many leaves, one behind the other, because there is no room for it in one piece.
 local LEAVES = 4
+-- How far each leaf overlaps the next one, so no light shines through. DockPlan.OVERLAP is the same.
+local OVERLAP = 1
 
 local CONCRETE, STEEL, DARK, LIGHT =
 	Color3.fromHex("#8A857B"), Color3.fromHex("#6A6865"), Color3.fromHex("#3A3C3E"), Color3.fromHex("#FFF1DC")
@@ -76,6 +80,9 @@ return function(yard, slot, options)
 		part:SetAttribute("Slot", slot)
 		part:SetAttribute("Side", side)
 		part:SetAttribute("Room", room or "Bay")
+		if side == "Top" or name == "Lintel" then
+			part:AddTag("Overhead")
+		end
 		return part
 	end
 	-- A block from one corner to the other, in the bay's axes or in those of `frame`.
@@ -224,12 +231,13 @@ return function(yard, slot, options)
 	end
 	local door = lock.HangarDoor
 	door:ClearAllChildren()
-	door.Size = V(WIDE, leaf, 3)
+	door.Size = V(WIDE, leaf + OVERLAP, 3)
 	door.Color, door.Material = STEEL, Enum.Material.Metal
+	door:AddTag("Overhead")
 	for index = 1, LEAVES do
 		local part = if index == LEAVES then door else door:Clone()
 		part.Name = if index == LEAVES then "HangarDoor" else "DoorLeaf"
-		part.CFrame = bay * CFrame.new(0, HIGH + leaf / 2, DOOR - THICK + 3.5 * index - 1.5)
+		part.CFrame = bay * CFrame.new(0, HIGH + (leaf + OVERLAP) / 2, DOOR - THICK + 3.5 * index - 1.5)
 		part:SetAttribute("Leaf", index)
 		part.Parent = lock
 	end

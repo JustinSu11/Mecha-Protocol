@@ -8,19 +8,22 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CameraBoom = require(Shared:WaitForChild("CameraBoom"))
 local CameraFrame = require(Shared:WaitForChild("CameraFrame"))
+local MechSize = require(Shared:WaitForChild("MechSize"))
 local MouseAim = require(Shared:WaitForChild("MouseAim"))
 local LiftView = require(script.Parent:WaitForChild("LiftView"))
 local MouseLock = require(script.Parent:WaitForChild("MouseLock"))
+local Overhead = require(script.Parent:WaitForChild("Overhead"))
 
 local MechCamera = {}
 
--- How far the camera sits from the mech, in studs.
-local NEAREST, FARTHEST = 140, 320
 local HOLD_VIEW = 0.5
 -- How far it sits from the pilot when they are back on foot. StartView starts there too.
 local ON_FOOT = 14
 -- The server destroys a wrecked mech just before its pilot dies. How long that may take to arrive here, in seconds.
 local DEATH_WAIT = 0.1
+-- The new clone stands at a spawn point until the server has loaded its rig, for 5 seconds at most. How long to wait
+-- for that, in seconds.
+local HOME_WAIT = 6
 -- How much room the camera keeps to a wall.
 local WALL_GAP = 4
 -- Roblox throws an error for a sphere cast of more than 1,024 studs.
@@ -31,8 +34,9 @@ local LOOK_AHEAD = { 0.15, 0.3, 0.45, 0.6 }
 -- How often it measures the mech, which loses parts in a fight, in seconds.
 local MEASURE_EVERY = 0.25
 
--- The mech the camera follows now.
+-- The mech the camera follows now, and how close and how far the camera sits from it, in studs.
 local followed: BasePart? = nil
+local nearest, farthest = CameraFrame.range(0)
 local guarding = false
 -- Which way the camera has to look until a moment on the clock.
 local heading, holdUntil = Vector3.zAxis, 0
@@ -56,6 +60,9 @@ local function wallParams(): RaycastParams
 	-- The ground a lift comes up through isn't cut open.
 	for ground in LiftView.ground do
 		table.insert(ignored, ground)
+	end
+	for part in Overhead.away do
+		table.insert(ignored, part)
 	end
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
@@ -89,6 +96,12 @@ local function measure(root: BasePart): (number, number)
 	return box.Position.Y + half - root.Position.Y, 2 * half
 end
 
+-- Takes the roof away if the view of a mech this tall doesn't fit under it.
+local function openRoof(middle: Vector3, top: number, tall: number)
+	local start = CameraFrame.start(tall, nearest, farthest)
+	Overhead.update(middle, middle.Y + top - tall, middle.Y + CameraFrame.eye(top, start))
+end
+
 -- Which way the mouse has turned the view, or nothing while the mouse is free.
 local view: { pitch: number, yaw: number }? = nil
 
@@ -117,17 +130,37 @@ local function guard()
 	local subject: BasePart? = nil
 	-- How far out the player zoomed, and how far out the camera was in the last frame.
 	local wanted, length = 0, 0
+	-- How far out it may go. That is less than the player zoomed when the roof is away, because the view would leave the
+	-- hangar over its walls.
+	local reach = 0
 	-- How high the mech reaches, what the camera makes of that so far, when it was measured, and how high above its middle
 	-- the camera turns.
-	local reaches, top, measuredAt, lift = 0, 0, 0, 0
+	local reaches, tall, top, measuredAt, lift = 0, 0, 0, 0, 0
+	-- The view of the last frame.
+	local last: CFrame? = nil
 	RunService:BindToRenderStep("MechCameraWalls", Enum.RenderPriority.Camera.Value + 1, function(step: number)
 		local camera, root = workspace.CurrentCamera, followed
-		if not camera or not root or not root.Parent or camera.CameraSubject ~= root then
+		if not camera or not root then
 			subject, view = nil, nil
+			Overhead.clear()
 			return
 		end
 		if camera.CameraType == Enum.CameraType.Scriptable then
 			view = nil
+			Overhead.clear()
+			return
+		end
+		-- The mech was destroyed, and the next one to watch isn't here yet. Roblox's camera would zoom into the wreck.
+		if not root:IsDescendantOf(workspace) then
+			view = nil
+			if subject == root and last then
+				camera.CFrame = last
+			end
+			return
+		end
+		if camera.CameraSubject ~= root then
+			subject, view = nil, nil
+			Overhead.clear()
 			return
 		end
 		local middle = root.Position
@@ -145,26 +178,35 @@ local function guard()
 				way = -camera.CFrame.LookVector
 			end
 		end
-		if subject ~= root then
-			subject, wanted, length = root, distance, distance
+		local isNew = subject ~= root
+		if isNew or os.clock() - measuredAt > MEASURE_EVERY then
+			reaches, tall = measure(root)
+			openRoof(middle, reaches, tall)
+			measuredAt = os.clock()
+		end
+		if isNew then
 			-- The first frame starts as high as there is room.
-			reaches, lift = measure(root), math.huge
-			top = reaches
-			measuredAt = os.clock()
-		elseif os.clock() - measuredAt > MEASURE_EVERY then
-			reaches = measure(root)
-			measuredAt = os.clock()
+			subject, wanted, length, lift, top = root, distance, distance, math.huge, reaches
 		end
 		top = CameraBoom.settle(top, reaches, step)
 		-- Right after it starts to follow a mech, the camera can still be far away.
-		wanted = math.min(math.max(wanted, distance), FARTHEST)
-		local line, params = way * wanted, wallParams()
+		wanted = math.min(math.max(wanted, distance), farthest)
+		local params = wallParams()
+		if next(Overhead.away) then
+			local flat = Vector3.new(way.X, 0, way.Z)
+			local room = clearLength(middle + Vector3.yAxis * top, flat * wanted, params)
+			local inside = math.min(wanted, room / math.max(flat.Magnitude, 0.01))
+			reach = if isNew then inside else CameraBoom.settle(math.min(reach, wanted), inside, step)
+		else
+			reach = wanted
+		end
+		local line = way * reach
 		-- A roof or a crane over the mech keeps the camera below it.
-		local rise = Vector3.yAxis * CameraFrame.lift(top, wanted)
+		local rise = Vector3.yAxis * CameraFrame.lift(top, reach)
 		local over = clearLength(middle, rise, params)
 		local lifts: { CameraBoom.Ahead } = {}
 		-- Roblox checks for walls from the mech's middle, so that line decides whether its camera can have snapped in.
-		local blocked = clearLength(middle, line, params) < wanted
+		local blocked = clearLength(middle, way * wanted, params) < wanted
 		-- Where the mech will be soon, as far as it can drive before it reaches a wall itself.
 		local velocity = root.AssemblyLinearVelocity
 		local speed = velocity.Magnitude
@@ -175,7 +217,7 @@ local function guard()
 				local later = middle + velocity.Unit * math.min(speed * time, road)
 				local room = clearLength(later, rise, params)
 				local free = clearLength(later + Vector3.yAxis * math.min(room, lift), line, params)
-				blocked = blocked or free < wanted
+				blocked = blocked or free < reach
 				table.insert(lifts, { time = time, clear = room })
 				table.insert(ahead, { time = time, clear = free })
 			end
@@ -183,12 +225,13 @@ local function guard()
 		lift = CameraBoom.next(lift, rise.Y, over, lifts, step)
 		local pivot = middle + Vector3.yAxis * lift
 		local clear = clearLength(pivot, line, params)
-		blocked = blocked or clear < wanted
+		blocked = blocked or clear < reach
 		-- On a lift, the ground closes again below the camera and Roblox's camera snaps in, though the shaft is clear.
 		local held = blocked or next(LiftView.ground) ~= nil
-		wanted = math.min(CameraBoom.zoom(wanted, distance, NEAREST, held), FARTHEST)
-		length = CameraBoom.next(length, wanted, clear, ahead, step)
+		wanted = math.min(CameraBoom.zoom(wanted, distance, nearest, held), farthest)
+		length = CameraBoom.next(length, math.min(reach, wanted), clear, ahead, step)
 		camera.CFrame += pivot + way * length - camera.CFrame.Position
+		last = camera.CFrame
 	end)
 end
 
@@ -211,14 +254,15 @@ function MechCamera.follow(mech: Model, root: BasePart)
 	if not camera then
 		return
 	end
+	nearest, farthest = CameraFrame.range(MechSize.beyond(mech))
 	-- Raise the far limit first, because the near one can't go above it.
-	player.CameraMaxZoomDistance = FARTHEST
+	player.CameraMaxZoomDistance = farthest
 	-- The near limit pushes the camera out to where it starts, and then goes back so the player can zoom in.
 	local _, tall = measure(root)
-	player.CameraMinZoomDistance = CameraFrame.start(tall, NEAREST, FARTHEST)
+	player.CameraMinZoomDistance = CameraFrame.start(tall, nearest, farthest)
 	task.delay(HOLD_VIEW, function()
 		if followed == root then
-			player.CameraMinZoomDistance = NEAREST
+			player.CameraMinZoomDistance = nearest
 		end
 	end)
 	camera.CameraSubject = root
@@ -250,7 +294,7 @@ end
 
 -- Call when the player's own mech is gone. It returns once the camera is back at the pilot. If the mech was wrecked, the
 -- pilot died with it, and the camera would sit inside the body in the rig. So it stays at the wreck then, until they
--- wake up as a new clone.
+-- wake up as a new clone and the server has brought them to their rig.
 function MechCamera.leave()
 	followed = nil
 	local player, camera = Players.LocalPlayer, workspace.CurrentCamera
@@ -272,6 +316,10 @@ function MechCamera.leave()
 			if clone then
 				clone:WaitForChild(name, 10)
 			end
+		end
+		ends = os.clock() + HOME_WAIT
+		while clone and not clone:GetAttribute("Home") and not followed and os.clock() < ends do
+			RunService.Heartbeat:Wait()
 		end
 	end
 	RunService:UnbindFromRenderStep("LastView")

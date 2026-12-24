@@ -2,103 +2,18 @@
 -- Builds the new bay the way models/map/giant_bay.luau and models/map/dock.luau do in Studio, on a stand-in for the place,
 -- and checks what docs/maps/giant-bay.md promises: the biggest mech, 330 studs in every direction, gets from its dock to
 -- the lift without touching anything, turns around on the way, and always has ground under it.
-local fs = require("@lune/fs")
-local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
+local GiantBayKit = require("../.lune/giantBayKit")
 local DockPlan = require("../src/shared/DockPlan")
-local CFrame, Vector3, Instance = roblox.CFrame, roblox.Vector3, roblox.Instance
+local Vector3 = roblox.Vector3
 
 local MECH = 330
 -- Distances from the middle of the arena, in studs.
 local ARENA, DOOR, DOCK, WALL = 3202, 3575, 4170, 4480
 
-local services = {}
-for _, name in { "AssetService", "ReplicatedStorage", "ServerStorage" } do
-	services[name] = Instance.new("Folder")
-	services[name].Name = name
-end
-local function add(class: string, name: string, parent)
-	local made = Instance.new(class)
-	made.Name = name
-	made.Parent = parent
-	return made
-end
-add("Folder", "PartModels", services.ReplicatedStorage)
-
--- Lune has no positions of whole models. The place's own is the middle of the arena.
-roblox.implementMethod("Model", "GetPivot", function()
-	return CFrame.new()
-end)
-local environment = {
-	game = {
-		GetService = function(_, name: string)
-			return services[name]
-		end,
-	},
-	Instance = Instance,
-	CFrame = CFrame,
-	Vector3 = Vector3,
-	Color3 = roblox.Color3,
-	Enum = roblox.Enum,
-	UDim2 = roblox.UDim2,
-	Font = roblox.Font,
-}
-local function run(path: string)
-	return luau.load(fs.readFile(path), { debugName = path, environment = environment })()
-end
-
-local function build(slot: number)
-	local turn = CFrame.Angles(0, math.rad((slot - 1) * 11.25), 0)
-	local yard = add("Model", "SoloYard")
-	local ring = add("Folder", "HangarRing", yard)
-	local two = string.format("%02d", slot)
-	local dock = add("Model", `Dock{two}`, add("Folder", "Docks", ring))
-	local lock = add("Model", `Airlock{two}`, add("Folder", "Airlocks", ring))
-	add("Folder", `Bay{two}`, add("Folder", "Concourse", ring))
-	for _, name in { "MechSpot", "MechOrigin", "Rig", "PilotSpawn" } do
-		add("Part", name, dock).CFrame = turn * CFrame.new(0, 0.2, 3656)
-	end
-	local rig = add("Folder", "PilotRig", dock)
-	for _, name in { "Umbilical", "Umbilical", "Emitter" } do
-		add("Part", name, rig)
-	end
-	add("Part", "BuildHere", add("Folder", "BuilderControls", dock))
-	for _, name in { "Platform", "HangarDoor", "Forcefield", "ReadyCenter", "Exit" } do
-		add("Part", name, lock).CanCollide = name == "Platform" or name == "HangarDoor"
-	end
-	run("models/map/giant_bay.luau")(yard, slot, { ends = { "Left", "Right" } })
-	local meshes, ids = run("models/map/dock_meshes.luau"), {}
-	for name, channels in meshes do
-		for channel in channels do
-			ids[`{name}.{channel}`] = Instance.new("MeshPart")
-		end
-	end
-	run("models/map/dock.luau")(dock, meshes, ids, DockPlan)
-	return turn, ring, dock, lock
-end
-
-type Box = { name: string, low: Vector3, high: Vector3 }
-local function boxOf(turn: CFrame, part): Box
-	local frame, half = turn:Inverse() * part.CFrame, Vector3.new(0, 0, 0)
-	for axis, way in { X = frame.RightVector, Y = frame.UpVector, Z = frame.LookVector } do
-		local long = part.Size[axis] / 2
-		half += Vector3.new(math.abs(way.X) * long, math.abs(way.Y) * long, math.abs(way.Z) * long)
-	end
-	return { name = part:GetFullName(), low = frame.Position - half, high = frame.Position + half }
-end
-
 for _, slot in { 1, 22 } do
-	local turn, ring, dock, lock = build(slot)
-	local solids: { Box } = {}
-	for _, part in ring:GetDescendants() do
-		if part:IsA("BasePart") and part.CanCollide then
-			local frame = dock.MechSpot.CFrame:ToObjectSpace(part.CFrame)
-			-- Mechs go through what belongs to a dock (src/server/Docks.luau).
-			if not (part:IsDescendantOf(dock) and DockPlan.isInTheWay(frame, part.Size)) then
-				table.insert(solids, boxOf(turn, part))
-			end
-		end
-	end
+	local turn, ring, dock, lock = GiantBayKit.build(slot)
+	local solids = GiantBayKit.solids(turn, ring, dock, true)
 	assert(#solids > 20, `Only {#solids} solid parts in bay {slot}`)
 
 	-- Nothing stands in the room of the mech, from its dock to the end of the platform.
@@ -154,14 +69,20 @@ for _, slot in { 1, 22 } do
 			assert(part.CFrame.Position.Y + part.Size.Y / 2 <= 440, "A leaf sticks out of the roof")
 		end
 	end
-	for y = 5, 345, 5 do
-		local isShut = false
+	local overlaps = 0
+	for y = 0.25, 349.75, 0.5 do
+		local shut = 0
 		for _, part in leaves do
 			local drop = DockPlan.leafDrop(part:GetAttribute("Leaf") or #leaves, #leaves, part.Size.Y, 1)
-			isShut = isShut or math.abs(part.CFrame.Position.Y - drop - y) <= part.Size.Y / 2
+			if math.abs(part.CFrame.Position.Y - drop - y) <= part.Size.Y / 2 then
+				shut += 1
+			end
 			assert(part.CFrame.Position.Y - drop - part.Size.Y / 2 >= -0.01, "A leaf goes into the floor")
 		end
-		assert(isShut, `The closed door has a gap at {y} studs`)
+		assert(shut > 0, `The closed door has a gap at {y} studs`)
+		overlaps += if shut > 1 then 1 else 0
 	end
+	-- Where two leaves only touch, light shines through, as it did in Studio on 2026-12-24.
+	assert(overlaps >= #leaves - 1, "The leaves of the closed door don't overlap")
 end
 print("ok: the biggest mech gets from its dock to the lift in the new bay, with ground under it all the way")

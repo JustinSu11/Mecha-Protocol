@@ -51,19 +51,34 @@ assert(not BotPlan.isComing(0, 100, 0, 60, WIDTH, WIDTH) and not BotPlan.isComin
 assert(not BotPlan.isComing(0, 900, 0, -60, WIDTH, WIDTH), "Too far away to tell")
 assert(not BotPlan.isComing(-125, 210, 57, -19, WIDTH, WIDTH), "It crosses the door and drives past the platform")
 
--- A bot only goes out of the door if it is gone before the player gets there.
-assert(BotPlan.canLeave(0, 0, 60, true, 700, 60) and not BotPlan.canLeave(0, 0, 60, true, 371, 60))
-assert(not BotPlan.canLeave(0, 0, 45, true, 600, 60), "A slow bot needs longer")
-assert(BotPlan.canLeave(110, 168, 45, false, 260, 60) and BotPlan.canLeave(0, 100, 45, false, 60, 60))
+-- A bot only goes out of the door if it is gone before the player gets there. Today's platforms are 136 wide and 144 deep.
+local function canLeave(x, z, speed, isParked, otherZ, otherSpeed)
+	return BotPlan.canLeave(x, z, speed, isParked, otherZ, otherSpeed, 136, 144, 0)
+end
+assert(canLeave(0, 0, 60, true, 700, 60) and not canLeave(0, 0, 60, true, 371, 60))
+assert(not canLeave(0, 0, 45, true, 600, 60), "A slow bot needs longer")
+assert(canLeave(110, 168, 45, false, 260, 60) and canLeave(0, 100, 45, false, 60, 60))
 -- A pilot who walks at 45 but skates in on a boost at 140 closes in at 140. A bot of 110 that leaves now would still be in
 -- the way when they get there, as it is when the pilot walks in at 140.
 local closing = BotPlan.closing(45, -140)
 assert(closing == 140, "A boosted skater counts at its walking speed")
-assert(not BotPlan.canLeave(0, 0, 110, true, 400, closing), "A bot leaves in front of a boosted skater")
+assert(not canLeave(0, 0, 110, true, 400, closing), "A bot leaves in front of a boosted skater")
 local slow = BotPlan.closing(45, -30)
-assert(BotPlan.canLeave(0, 0, 110, true, 400, slow), "A slow pilot counts faster than they walk")
+assert(canLeave(0, 0, 110, true, 400, slow), "A slow pilot counts faster than they walk")
 assert(BotPlan.closing(45, 20) == 45, "A pilot driving away counts slower than they walk")
 assert(BotPlan.closing(45, nil) == 45, "A pilot without a root counts slower than they walk")
+
+-- The hangar for mechs of 330 studs (docs/maps/giant-bay.md) has platforms of 360 by 360 and docks 784 from their middle. A
+-- bot at 60 studs a second needs over 7 seconds to the door and out of the way of a mech that fills it. Until then a mech
+-- at 45 that sets off from its dock doesn't reach the door, but one of 330 studs does, because its front is further ahead.
+local BIG, PAST = 360, 105
+local function leavesBig(speed, otherSpeed, past)
+	return BotPlan.canLeave(0, 0, speed, true, 784, otherSpeed, BIG, BIG, past)
+end
+assert(leavesBig(60, 45, 0) and not leavesBig(60, 45, PAST), "A bot meets one of the biggest mechs in the door")
+assert(leavesBig(60, 20, PAST) and not leavesBig(60, 90, 0))
+assert(BotPlan.isComing(0, 784, 0, -90, BIG, BIG) and BotPlan.isComing(170, 784, 0, -90, BIG, BIG))
+assert(not BotPlan.isComing(-400, 784, 0, -90, BIG, BIG), "It drives past the big door")
 
 -- Names differ within a match, fit Roblox's length, and have the space that no username can have.
 local taken: { [string]: boolean } = {}
