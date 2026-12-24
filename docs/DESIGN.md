@@ -710,7 +710,7 @@ Justin asked on 2026-12-18 for a build mode that works like Robocraft's: pick a 
   | Legs, reverse-joint legs, skating legs, wheels, tracks | The underside of a block |
   | Quadruped legs, spider legs | The left, right, front or back of a block |
   | Hover pads | Any side. They always lie flat and blow at the ground |
-  | Rotors | The top of a block, always upright |
+  | Rotors | The top of a block, always upright, with a block under the middle of the rotor. The blades may reach past the mech (Claude's choice) |
   | Wings | The left or right of a block, mirrored on the left like other side parts |
 
   **Pointing at a block from any side puts a leg, a wheel or a track under it** (Claude's choice, 2026-12-24). A mech without any lies on the floor, so nobody could point at its underside, and Justin's track under the upside down T wants "the middle block at the bottom". The part goes under the lowest block straight below the one that is pointed at. While a player holds such a part, the floor also sinks by the part's height, so they see it in place and can fly under the mech.

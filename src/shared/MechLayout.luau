@@ -520,6 +520,26 @@ function MechLayout.beside(c: Cell): { Cell }
 	return cells
 end
 
+-- The cells that can hold a part: those under the side it sits on. The foot of a rotor is small and in the middle of its
+-- bottom, so only what is under that holds it. Its blades reach over the mech without sitting on it.
+function MechLayout.under(id: string, spot: Spot, cells: { Cell }, face: number): { Cell }
+	local part, inward = partOf(id), MechLayout.faceOut(face)
+	local isRotor = part.lifts == true and part.mount == "Bottom"
+	local middle = spot.position
+	-- A cell counts if it touches the middle. That is four of them where the middle is on a corner.
+	local reach = MechLayout.CELL / 2 + 1e-3
+	local found: { Cell } = {}
+	for _, c in cells do
+		for _, whole in reached(c) do
+			local at = MechLayout.cellMiddle(whole)
+			if not isRotor or (math.abs(at.x - middle.x) < reach and math.abs(at.z - middle.z) < reach) then
+				table.insert(found, shifted(whole, vec(-inward.x, -inward.y, -inward.z)))
+			end
+		end
+	end
+	return found
+end
+
 -- Which parts hold each other. A part is held by what is under the side it sits on, if that part holds things.
 -- Two parts that both hold things are joined wherever they touch, like Robocraft's cubes. An older build is joined
 -- the way it hangs from its snaps.
@@ -546,12 +566,11 @@ function MechLayout.links(build: BuildRules.Build, old: boolean?): { { number } 
 	for index, placed in build do
 		local holds = MechLayout.holds(placed.id)
 		local inward = MechLayout.faceOut(placed.face :: number)
-		for _, c in each[index] do
-			for _, whole in reached(c) do
-				local below = taken[cellKey(shifted(whole, vec(-inward.x, -inward.y, -inward.z)))]
-				if below and below ~= index and MechLayout.holdsToward(build, below, inward) then
-					join(index, below)
-				end
+		local spot = spotOfPlaced(placed, old)
+		for _, c in MechLayout.under(placed.id, spot, each[index], placed.face :: number) do
+			local below = taken[cellKey(c)]
+			if below and below ~= index and MechLayout.holdsToward(build, below, inward) then
+				join(index, below)
 			end
 		end
 		if holds then
