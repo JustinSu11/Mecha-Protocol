@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Archive = require(ReplicatedStorage.Shared.Archive)
 local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
 local MechLayout = require(ReplicatedStorage.Shared.MechLayout)
+local LookupBudget = require(script.Parent.Parent.LookupBudget)
 local PlayerData = require(script.Parent.Parent.PlayerData)
 local Showcase = require(script.Parent.Parent.Showcase)
 
@@ -73,7 +74,11 @@ function Tablet.start()
 			elseif action == "browse" and (a == "copies" or a == "newest") then
 				answer = Showcase.browse(a, player.UserId)
 			elseif action == "uploads" and type(a) == "number" and isUserId(a) then
-				answer = Showcase.uploads(a, player.UserId)
+				if a ~= player.UserId and not Showcase.knows(a) and not LookupBudget.take(player) then
+					problem = "Please wait a moment"
+				else
+					answer = Showcase.uploads(a, player.UserId)
+				end
 			elseif action == "upload" and type(a) == "string" then
 				local build = data.builds[data.selected]
 				local problems = BuildRules.problems(build, data.owned)
