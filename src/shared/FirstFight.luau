@@ -22,6 +22,8 @@ export type View = {
 	isRepairing: boolean,
 	-- Whether the free Rustbox didn't open by itself, so the player has to do it in the shop.
 	hasCrateFailed: boolean,
+	-- Whether a match runs, so that no airlock takes anyone until it is over.
+	isMatchOn: boolean?,
 }
 
 -- How far the middle of the marker stays from the edges of the screen and from what else is on it, in pixels.
@@ -59,6 +61,12 @@ function FirstFight.isFight(stage: Stage): boolean
 	return stage == "Walk" or stage == "Aim" or stage == "Break"
 end
 
+-- Whether a match runs, by the phase the server publishes. The squads that left have their airlocks shut behind them,
+-- and walking into one of the others counts for nothing yet.
+function FirstFight.isMatchOn(phase: unknown): boolean
+	return phase == "Launch" or phase == "Fight" or phase == "End"
+end
+
 local function pick(input: Input, keys: string, touch: string, gamepad: string): string
 	return if input == "Keys" then keys elseif input == "Touch" then touch else gamepad
 end
@@ -94,6 +102,8 @@ function FirstFight.prompt(stage: Stage, view: View): string
 			then "Repairing, stay still"
 			elseif isTouch then "Stand still and tap Repair"
 			else `Stand still and {pick(input, "press R", "", "press X")} to repair`
+	elseif view.isMatchOn then
+		return if isTouch then "Next match after this one" else "The next match opens after this one"
 	end
 	return if isTouch then "Walk into an airlock" else "Walk into an airlock for a real match"
 end

@@ -62,6 +62,7 @@ function Guide.read(): (FirstFight.Stage?, string)
 		return nil, ""
 	end
 	local id = Players.LocalPlayer.UserId
+	local match = ReplicatedStorage:FindFirstChild("MatchState")
 	local own, target = findMech(tostring(id)), findMech(`Target{id}`)
 	if stage ~= "Aim" then
 		hasAimed = false
@@ -77,6 +78,7 @@ function Guide.read(): (FirstFight.Stage?, string)
 			hasAimed = hasAimed,
 			isRepairing = own ~= nil and own:GetAttribute("Repairing") == true,
 			hasCrateFailed = Guide.hasCrateFailed,
+			isMatchOn = match ~= nil and FirstFight.isMatchOn(match:GetAttribute("Phase")),
 		})
 end
 
