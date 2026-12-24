@@ -26,8 +26,9 @@ local AGAIN_FOR, AGAIN_EVERY, CLOSE = 8, 0.1, 9
 -- walked this far is left alone too.
 local HOLD, SAME, WALKED = 1, 0.99, 2
 
--- Returns which way the camera looks now, or nothing if it had to stay as it was.
-local function aim(character: Model, root: BasePart): Vector3?
+-- Turns the camera to the clearest direction, unless that is still the one it was turned to `before`. Returns the
+-- direction, or nothing if the camera had to stay as it was.
+local function aim(character: Model, root: BasePart, before: number?): number?
 	local camera = workspace.CurrentCamera
 	if not camera then
 		return nil
@@ -63,16 +64,16 @@ local function aim(character: Model, root: BasePart): Vector3?
 		end
 		return free
 	end)
-	if not best then
-		return nil
+	if best and best ~= before then
+		camera.CFrame = CFrame.lookAt(spotAt(best), head)
 	end
-	camera.CFrame = CFrame.lookAt(spotAt(best), head)
-	return camera.CFrame.LookVector
+	return best
 end
 
 -- Turns the camera to a clear spot, and again if something that loads late gets in its way.
 local function turn(character: Model, root: BasePart)
-	local looks, from, began = aim(character, root), root.Position, os.clock()
+	local turned, from, began = aim(character, root), root.Position, os.clock()
+	local looks = workspace.CurrentCamera.CFrame.LookVector
 	while os.clock() < began + AGAIN_FOR do
 		task.wait(AGAIN_EVERY)
 		local camera = workspace.CurrentCamera
@@ -81,10 +82,15 @@ local function turn(character: Model, root: BasePart)
 			return
 		elseif (root.Position - from).Magnitude > WALKED or camera.CameraType ~= Enum.CameraType.Track then
 			return
-		elseif looks and os.clock() > began + HOLD and camera.CFrame.LookVector:Dot(looks) < SAME then
+		elseif turned and os.clock() > began + HOLD and camera.CFrame.LookVector:Dot(looks) < SAME then
 			return
 		elseif (camera.CFrame.Position - root.Position).Magnitude < CLOSE then
-			looks = aim(character, root) or looks
+			-- A player who zoomed in is this close too. Turned back to the same direction every time, they could never
+			-- turn the view slowly.
+			local now = aim(character, root, turned)
+			if now and now ~= turned then
+				turned, looks = now, camera.CFrame.LookVector
+			end
 		end
 	end
 end
@@ -146,6 +152,15 @@ function StartViewClient.clear()
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	if character and root and root:IsA("BasePart") then
 		settle(character, root)
+	end
+end
+
+-- Call when the player stops watching a fight and the camera is back at them. The server may bring them from the seat to
+-- their rig a moment later.
+function StartViewClient.back()
+	local character = Players.LocalPlayer.Character
+	if character then
+		watch(character)
 	end
 end
 
