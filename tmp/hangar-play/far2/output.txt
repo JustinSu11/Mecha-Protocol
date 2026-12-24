@@ -1,0 +1,21 @@
+far2 trial, empty baseplate place, Edit only, camera at (0, 150, 1500).
+Script: tmp/hangar-play/far2.luau. Mesh size 49.2, 351.564, 49.2, scale 130.081, 2.55999, 130.081.
+
+Level 1
+around, in   the mesh shows, with its picture
+around, out  the mesh shows (a beam above, two plate corners at the sides)
+above, in    nothing shows
+offset, in   the mesh shows, turned
+turn 045 to 315: the mesh shows in every direction. 000 is around-in, 180 is around-out.
+
+Highest level (21)
+around, in and out: same shapes in the same places as at level 1, with finer shading
+above, in    the mesh shows, so it was really there in the empty level 1 picture
+
+The gray baseplate shows at the highest level and is missing at level 1.
+
+How the pictures were taken: setting Camera.CFrame from execute_luau did not move the
+captured view after the first run, so the camera place was given to the capture tool.
+The first run used the script as it is. For above, offset and the highest level the same
+part was moved with the script's numbers instead of being built again.
+The turns 045 to 315 were only taken at level 1. At the highest level only 000 and 180 were taken.
