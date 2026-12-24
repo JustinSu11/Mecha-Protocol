@@ -9,6 +9,8 @@ local BotBuilds = require("../src/server/BotBuilds")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 
+local XBOX = { open = "Y", fire = "RT", repair = "X" }
+
 -- The prompts: one short line for every step and every kind of controls.
 local stages: { Steps.Stage } = { "Walk", "Aim", "Break", "Repair", "Crate", "Airlock" }
 local inputs: { Steps.Input } = { "Keys", "Touch", "Gamepad" }
@@ -21,6 +23,7 @@ for _, stage in stages do
 				hasAimed = true,
 				isRepairing = false,
 				hasCrateFailed = true,
+				pad = XBOX,
 			}
 			local text = Steps.prompt(stage, view)
 			local most = if input == "Touch" then 31 else 52
@@ -29,7 +32,7 @@ for _, stage in stages do
 	end
 end
 local view: Steps.View =
-	{ input = "Keys", isPiloting = true, hasAimed = false, isRepairing = false, hasCrateFailed = false }
+	{ input = "Keys", isPiloting = true, hasAimed = false, isRepairing = false, hasCrateFailed = false, pad = XBOX }
 assert(Steps.prompt("Aim", view) == "Put your crosshair on the red mech")
 view.hasAimed = true
 assert(Steps.prompt("Aim", view) == "Hold the left mouse button to fire")
