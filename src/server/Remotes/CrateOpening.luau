@@ -2,7 +2,9 @@
 -- A player asks to open one of their crates, or to buy one with Scrap. The server rolls what is inside.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local CrateFilm = require(ReplicatedStorage.Shared.CrateFilm)
 local Crates = require(ReplicatedStorage.Shared.Crates)
+local Parts = require(ReplicatedStorage.Shared.Parts)
 local Alerts = require(script.Parent.Parent.Alerts)
 local Docks = require(script.Parent.Parent.Docks)
 local Funnels = require(script.Parent.Parent.Funnels)
@@ -44,8 +46,9 @@ function CrateOpening.start()
 		end
 		local parts, dryBefore = PlayerData.openCrates(player, id, choice, many == true)
 		if parts then
-			local dry = Crates.dryAtBest(parts, dryBefore)
-			task.delay(Crates.OPENING_TIME, Alerts.opened, player, id, Crates.best(parts), dry)
+			local dry, best = Crates.dryAtBest(parts, dryBefore), Crates.best(parts)
+			-- The news waits for the film to end, so it never gives the part away.
+			task.delay(CrateFilm.length(Parts.list[best].grade), Alerts.opened, player, id, best, dry)
 		end
 		return parts
 	end

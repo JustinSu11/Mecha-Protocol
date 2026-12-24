@@ -6,7 +6,6 @@ local luau = require("@lune/luau")
 local rb = require("@lune/roblox")
 local Celebration = require("../src/shared/Celebration")
 local GameSound = require("../src/shared/GameSound")
-local Crates = require("../src/shared/Crates")
 local Vfx = require("../src/shared/Vfx")
 
 -- The rarer the part, the bigger the show.
@@ -23,8 +22,7 @@ end
 assert(Celebration.look(3).beam == 0 and Celebration.look(9).rings == 2 and Celebration.look(12).rings == 3)
 assert(Celebration.look(9).bolts == 0 and Celebration.look(10).bolts > 0, "only the last group gets lightning")
 
--- The server's alert waits until the crate is open, or it gives the part away.
-assert(Crates.OPENING_TIME == 5 and Celebration.ENDS == 5 and Celebration.BURST == 2)
+assert(Celebration.ENDS == 5 and Celebration.BURST == 2)
 assert(Celebration.height(0) == 1 and Celebration.height(0.42) == 0, "it lands after 0.42 seconds")
 assert(Celebration.charge(0.5) == 0 and Celebration.charge(1.9) > 0.9 and Celebration.charge(2) == 0)
 for step = 0, 199 do

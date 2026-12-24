@@ -47,6 +47,10 @@ function HangarLight.start()
 	local blend = 0
 
 	RunService.RenderStepped:Connect(function(seconds)
+		-- A crate film has its own light (FilmStage). It puts everything back before this goes on.
+		if Lighting:GetAttribute("FilmStage") then
+			return
+		end
 		local camera = workspace.CurrentCamera
 		local apothem = yard:GetAttribute("ArenaApothem")
 		-- The yard's own pivot is wrong here, because the part it goes by isn't loaded on this device.

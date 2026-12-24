@@ -76,14 +76,16 @@ Approved by Justin on 2026-12-21, with the note that the first alerts got in the
 
 ## A crate opening
 
-Approved by Justin on 2026-12-21. The moving version is on [this canvas](https://claude.ai/artifact/6Q5p35kyWc9UtjFLJQKbJU), which only Justin can open. It was drawn in a browser with our crate models, so the game version is close, not identical. The beam and the light that grow with rarity come from Overwatch's loot boxes, and the shaking crate from Pet Simulator 99.
+Justin chose a new story on 2026-12-23: the crate falls through the arena's dome, and the pilots take their mechs out and find the part. What happens in it is in [Opening a crate](../DESIGN.md#crates). The pictures of its shots come here once Justin has approved them. It replaces the opening in the dock that he approved on 2026-12-21.
+
+## Thank you for a purchase
+
+Approved by Justin on 2026-12-21, as part of the older crate opening. Every Robux purchase is thanked with "THANK YOU!" and the name of what was bought, in the color of the part's grade, or in gold if it has none.
 
 | What | Picture |
 | --- | --- |
 | The burst of a Forbidden part | [forbidden](celebration/forbidden.jpg) |
 | The four strengths, from Junk to Forbidden | [strengths](celebration/strengths.jpg) |
-
-The same show without a crate thanks for every Robux purchase: "THANK YOU!" with the name of what was bought, in the color of the part's grade, or in gold if it has none.
 
 ## Titles
 

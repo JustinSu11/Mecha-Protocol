@@ -53,6 +53,8 @@ local MARK_ART, MARK_BUTTON, MARK_WORDS = 64, 76, 100
 local BACK_ROOM = 56
 -- They are at least this wide.
 local PICK_WIDTH, PICK_GAP = 118, 8
+-- When the crate film gets its place ready, in seconds after the screen starts.
+local PREPARE_AFTER = 10
 -- When a wave begins, the best pile rattles. Its price beats this many seconds later.
 local PRICE_BEAT = 0.72
 
@@ -787,6 +789,8 @@ function CrateScreen.start()
 			stand.turn(step)
 		end
 	end)
+	-- Once the hangar has loaded.
+	task.delay(PREPARE_AFTER, CrateScene.prepare)
 	while true do
 		refresh()
 		task.wait(REFRESH_EVERY)

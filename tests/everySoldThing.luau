@@ -537,6 +537,7 @@ local NOT_REMOTES: { [string]: string } = {
 	Shared = "the folder of shared code",
 	MatchState = "a folder with attributes, made by the server's match",
 	LimitedStock = "a folder with attributes, made by LimitedShop",
+	FilmYard = "a folder with pieces of the arena for the crate film, made by the server's FilmYard",
 	GradeEffects = "effects kept in the Studio place",
 	PartModels = "models kept in the Studio place",
 	LookModels = "models kept in the Studio place",

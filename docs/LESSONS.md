@@ -243,6 +243,15 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** `tests/joinedCubes.luau`
 - **Repeats:** 0
 
+### L75. What breaks in a film really breaks
+
+- **Meant:** In the crate film, the moon was a painted picture whose cut-out pieces slid apart. Justin saw an image, not an animation. He wants real animation of high quality.
+- **Sure:** yes
+- **Do:** Whatever breaks, burns or flies is a solid model with its own motion, or moments of simulated fire and dust that play one after another. A flat picture may only be light, such as a glow or a flash.
+- **From:** Justin, 2026-12-24
+- **Check:** by eye: whoever made the film looks at twenty pictures a second of it, next to the reference
+- **Repeats:** 0
+
 ## The game
 
 ### L66. A part only goes where it can do its job
@@ -645,4 +654,13 @@ A lesson has a heading with the next free number and these lines:
 - **Do:** Light every place for how it feels to play in, first of all the ground and the shade that players look at, not only the sky. Compare the average brightness of Studio pictures from cockpit height with the numbers in [The arena](DESIGN.md#the-arena) before showing it. Never add a sky, map or theme that is dark overall.
 - **From:** Justin, 2026-12-24
 - **Check:** `tests/skies.luau`
+- **Repeats:** 0
+
+### L76. A film fits our game, and never hides what it already showed
+
+- **Meant:** Claude's crate cutscenes drove into a garage that our game doesn't have. One of them also showed the weapon in full and then its black outline, as if nobody had seen it yet. Justin wants the story to make sense in our world, and the outline only before the reveal. A film may play in a place of its own, as long as nobody takes it for a part of our map that isn't there.
+- **Sure:** yes
+- **Do:** Say in one line what happens in a film and where, before building it. Judge its pictures in Roblox, not in a browser. Order a reveal as hint, outline, part, and keep the part on the screen until the end. The same goes for a results screen: no turned-over card for something the player has just seen.
+- **From:** Justin, 2026-12-23
+- **Check:** `tests/crateFilm.luau`
 - **Repeats:** 0

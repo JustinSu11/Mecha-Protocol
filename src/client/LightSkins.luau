@@ -133,7 +133,9 @@ end
 -- Changes parts of a mech until `stopAt`. Returns whether it ran out of time.
 local function update(mech: Model, distance: number, own: string, stopAt: number): boolean
 	local state = stateOf(mech)
-	local wanted = if mech.Name == own then 0 else LightSkin.level(distance, state.level)
+	-- A film shows a copy of the player's own mech (src/client/FilmMechs.luau).
+	local isOwn = mech.Name == own or mech:GetAttribute("FilmCopy") == true
+	local wanted = if isOwn then 0 else LightSkin.level(distance, state.level)
 	if state.done and wanted == state.level then
 		return false
 	end

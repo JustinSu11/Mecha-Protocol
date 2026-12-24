@@ -988,6 +988,7 @@ Justin asked on 2026-12-21 for animation on the parts that sat still, and for hi
 
 - **Shotguns, railguns and splash launchers stand upright on every side of a mech,** as in Robocraft (Claude's choice). Every gun is mounted by its left side, so before this they hung upside down on the left of a mech and lay on their side on the roof. Only the model turns around its barrel: the block that gets hit, the aim and the snap stay as they are.
 - **Cannons, machine guns, flak guns, missile launchers, seekers and repair beams have a mirrored model for the left of a mech** (Claude's choice). They are held on one side only, so there they hung upside down too. The mirror image stands upright, is still held by its foot and still shows its best side, and numbers on it read the right way. All of tiers 1 to 6 have one, and ten from tier 7 up: the cannon and the machine gun of Warlord, the missile launchers of Extinction and God, the seekers of Warlord, Colossus, Cataclysm and Extinction, and the repair beams of Colossus and Forbidden. The others look the same upside down. On the roof all of them stay on their foot. A gun on the left or right side that points straight up or down also gets the half turn on the left, so with the mirror on the two are mirror images however they are turned (Claude's choice).
+- **A gun turns with the aim and never flips over** (Claude's choice). On the roof, a cannon and the others that stay on their foot turn around that foot, all the way to behind the mech. A gun that points straight up or down until it aims turns around the mech's own up. Only the model turns this way. Without this, a gun on the roof lay down in one frame when the aim passed the side of the mech, and stood on its head behind it.
 - **A gun kicks back when it fires.** Its model slides back along its barrel and its muzzle tips up, then it springs back into place as it turns. A heavy shot such as a Junk-Grade Rebar Rifle's (300 damage) slides it back 15% of its length and tips it up about 5 degrees. Lighter shots kick less, but always at least 3% of the length, and no gun kicks further than 15%. All pellets of a scattergun count as one shot. Fists punch instead, and repair beams don't kick.
 - **A heavy shot rocks its own mech back,** 1.5 degrees for a 300-damage shot.
 - **A mech that a shot hits rocks away from it,** 2.5 degrees for a 300-damage hit. Lighter hits rock it less, a mech with more heft rocks less, and nothing rocks further than 4 degrees. Repair beams don't rock anyone.
@@ -1806,16 +1807,18 @@ Players can buy a permanent account upgrade for Robux that lets them reroll up t
 
 **Opening a crate**
 
-- Crates drop into the player's dock at mech scale, rattle on a lit pad and burst open. Light leaking through the cracks hints at the grade, and each grade has its own color and sound.
-- **The show matches the rarity, and the hangar stays visible behind it.** Justin decided both on 2026-12-21, wants no confetti because it looks childish, and approved [the design](screens/README.md#a-crate-opening). It is a real scene in the hangar that lights it up, never a picture over the screen. The grade of the best part sets the strength. The four groups are Claude's choice:
-  - Junk to Street: dust and a few sparks.
-  - Riot to Siege: a short beam, more sparks and flying scrap.
-  - Warlord to Cataclysm: a tall beam, two shockwaves and embers.
-  - Extinction to Forbidden: a beam to the roof, lightning and three shockwaves.
-- The opening takes 5 seconds, and the crate bursts after 2.
+- **The film.** Justin chose the story on 2026-12-23: the crate falls from the night sky and breaks through the arena's dome, pilots take their mechs out to see what happened, and they find the part. He wants it as spectacular, detailed and glamorous as the ones of Where Winds Meet, Genshin Impact, Wuthering Waves and Zenless Zone Zero, but with ideas of our own. This replaces the opening in the dock from 2026-12-21.
+  - The mech in front is the player's own. The others belong to players in the same server. (Claude's reading)
+  - It plays in a place that looks like the arena, but isn't it, so nobody has to wait for the map and no fight gets into the picture. Only the player who opens the crate sees it. (Claude's choice)
+  - Shots: the crate falls, breaks the dome, hits the ground, the mechs come over a ridge as dark giants and switch on their searchlights, the crate opens and the black outline of the part rises in its light, and then the part shows with its name in front of a dark sky. From Warlord on, the camera first flies along the part. Junk to Street go without the fall and the outline.
+  - **Nothing that was shown is hidden again.** The outline only comes before the part, and the part stays until the end. Justin asked for this on 2026-12-23.
+- **It gets longer with the grade** of the best part: 5 seconds for Junk to Street, 7 for Riot to Siege, 9 for Warlord to Cataclysm and 12 for Extinction to Forbidden. Rarer parts also get more sparks, dust and pieces. The lengths are Claude's choice.
+- The light starts white and turns to the color of the grade once, before the crate lands. It never hints at another grade.
+- No confetti, because Justin finds it childish, and the camera never shakes.
+- No crate opens by itself. Justin turned auto-open down on 2026-12-23.
 - The server rolls the result before the animation starts. The animation never fakes a near miss.
 - Players can skip it, and can open several crates at once.
-- When the crate bursts, the grade of the best part shows in big letters with its name below. Until then, only the light in the cracks gives the grade away.
+- The grade, the name and the set of the best part show with the part itself. Until then, only the light gives the grade away.
 
 **Server alerts**
 
