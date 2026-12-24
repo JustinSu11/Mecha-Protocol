@@ -13,6 +13,7 @@ local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
 local Guide = require(script.Parent:WaitForChild("Guide"))
 local HangarHead = require(script.Parent:WaitForChild("HangarHead"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local MatchRewardPopup = require(script.Parent:WaitForChild("MatchRewardPopup"))
 local MouseLock = require(script.Parent:WaitForChild("MouseLock"))
 local PadKeys = require(script.Parent:WaitForChild("PadKeys"))
 local ResultsBand = require(script.Parent:WaitForChild("ResultsBand"))
@@ -728,9 +729,12 @@ function Hud.start()
 		else
 			Guide.keepClear(nil)
 		end
-		-- Windows, the builder and the match results need the room, so alerts wait for them.
+		-- Windows, the builder, the match results and the day's match reward need the room, so alerts wait for them.
 		local isBusy = step ~= nil or inElevator or isOpening or hasCard or HangarMenu.isOpen() or Tablet.isOpen()
-		local mustWait = isBusy or not ProximityPromptService.Enabled or (isTight and phase == "End")
+		local mustWait = isBusy
+			or MatchRewardPopup.isOpen()
+			or not ProximityPromptService.Enabled
+			or (isTight and phase == "End")
 		local invite = 0
 		for _, name in { "ClanAlert", "SquadAlert" } do
 			local inviteGui = playerGui:FindFirstChild(name)

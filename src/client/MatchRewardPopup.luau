@@ -17,6 +17,13 @@ local colors = ShopUi.colors
 -- The pop-in, the same Back easing as the shop's reveal.
 local POP_TIME = 0.45
 
+local isOpen = false
+
+-- Whether the card is on screen now. Alerts wait for it.
+function MatchRewardPopup.isOpen(): boolean
+	return isOpen
+end
+
 function MatchRewardPopup.start()
 	local player = Players.LocalPlayer
 	local gui = Instance.new("ScreenGui")
@@ -73,9 +80,10 @@ function MatchRewardPopup.start()
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	local function hide()
-		if gui.Enabled then
+		if isOpen then
 			UiSounds.play("Close")
 		end
+		isOpen = false
 		gui.Enabled = false
 	end
 	local function show(matches: number)
@@ -98,6 +106,7 @@ function MatchRewardPopup.start()
 		else
 			nextLine.Text = "That's every reward today. New ones at midnight UTC."
 		end
+		isOpen = true
 		gui.Enabled = true
 		if not GameSounds.play("Reward") then
 			UiSounds.play("Success")
