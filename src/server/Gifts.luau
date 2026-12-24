@@ -24,7 +24,8 @@ end
 -- save knows the number of the purchase, so none is lost or given twice.
 local function collect(player: Player)
 	local store = boxes
-	if not store or busy[player] or not PlayerData.wait(player) then
+	-- An admin's visit as a new player is never stored, so their gifts wait in the box.
+	if not store or busy[player] or not PlayerData.wait(player) or PlayerData.isVisiting(player) then
 		return
 	end
 	busy[player] = true

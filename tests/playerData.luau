@@ -18,6 +18,8 @@ local lostAnswers = 0
 local lag = 0
 -- What the server's dice show, from 0 up to 1.
 local roll = 0.999
+-- Who is an admin, by user id.
+local admins: { [number]: boolean } = {}
 
 local function sleep(seconds: number?)
 	table.insert(sleepers, { at = now + (seconds or 0.03), thread = coroutine.running() })
@@ -86,8 +88,8 @@ for module in shared do
 end
 local others: { [string]: any } = {
 	Admins = {
-		isAdmin = function()
-			return false
+		isAdmin = function(id: number)
+			return admins[id] == true
 		end,
 	},
 	CrateDrops = require("../src/server/CrateDrops"),
@@ -100,6 +102,7 @@ local others: { [string]: any } = {
 }
 
 local function newServer(name: string): any
+	local process: any = nil
 	local joining: any, leaving: any, closing: any = nil, nil, nil
 	local here: { [any]: boolean } = {}
 	local function list(): { any }
@@ -183,6 +186,57 @@ local function newServer(name: string): any
 	})()
 	PlayerData.start()
 	local server = { data = PlayerData }
+	-- Sends a Robux purchase to the real Receipts, and says what Roblox hears back.
+	function server.buy(player: any, product: number, purchase: string): string?
+		if not process then
+			local nothing = setmetatable({}, {
+				__index = function()
+					return function() end
+				end,
+			})
+			local modules: { [string]: any } = {
+				PlayerData = PlayerData,
+				RandomItemPolicy = {
+					wait = function()
+						return true
+					end,
+				},
+			}
+			local market: { [string]: any } = {}
+			local Receipts = luau.load(fs.readFile("src/server/Receipts.luau"), {
+				environment = {
+					game = {
+						GetService = function(_, service)
+							return if service == "MarketplaceService" then market else services[service]
+						end,
+					},
+					script = {
+						Parent = setmetatable({}, {
+							__index = function(_, module)
+								return modules[module] or nothing
+							end,
+						}),
+					},
+					require = function(module)
+						return if module == "Products" then require("../src/shared/Products") else module
+					end,
+					task = { wait = sleep },
+					warn = function() end,
+					Enum = {
+						ProductPurchaseDecision = { NotProcessedYet = "later", PurchaseGranted = "granted" },
+					},
+				},
+			})()
+			Receipts.start()
+			process = market.ProcessReceipt
+		end
+		local answer: string? = nil
+		spawn(function()
+			answer = process({ PlayerId = player.UserId, ProductId = product, PurchaseId = purchase })
+		end)
+		pass(1)
+		return answer
+	end
 	function server.join(id: number): any
 		local attributes: { [string]: any } = {}
 		local player = {
@@ -370,4 +424,164 @@ save.crates.Warden, roll = 10, 0.999
 won = assert(server.data.openCrates(player, "Warden", "Weapon", true))
 assert(string.match(won[37], "^Siege") and save.kingpinDry == 0, `The tenth of ten Wardens was {won[37]}`)
 
-print("ok: saves survive leaving, moving on and shutting down")
+-- An admin plays one visit as a new player and then has their old save back, complete.
+local Products = require("../src/shared/Products")
+local StarterKit = require("../src/shared/StarterKit")
+-- A Rustbox crate, which can be bought any number of times.
+local CRATE = 3750277211
+
+local function same(a: any, b: any): boolean
+	if type(a) ~= "table" or type(b) ~= "table" then
+		return a == b
+	end
+	for key, value in a do
+		if not same(value, b[key]) then
+			return false
+		end
+	end
+	for key in b do
+		if a[key] == nil then
+			return false
+		end
+	end
+	return true
+end
+
+admins[40] = true
+server = newServer("Admin")
+player = server.join(40)
+pass(5)
+save = server.data.get(player)
+-- Their own things: a second mech, more of a part than the kit gives, Scrap and a purchase.
+local second = copy(save.builds[1])
+table.remove(second)
+table.insert(save.builds, second)
+save.selected = 2
+save.owned.ForbiddenLeg2 = 77
+save.scrap += 1234
+server.data.addPurchase(player, "old-purchase", Products.list[CRATE], false)
+assert(server.data.store(player))
+local old = copy(stored.player_40.save)
+
+-- The store fails when the button is pressed: they stay, with their save and no mark.
+failures = 1
+assert(not server.data.visitAsNew(player, "bye"), "A failed press looked like it worked")
+assert(player.kicked == nil, "A failed press sent them away")
+assert(same(copy(server.data.get(player)), old), "A failed press changed the save")
+pass(100)
+assert(same(stored.player_40.save, old), "A failed press left something in the store")
+-- Also when it was stored and only the answer got lost.
+lostAnswers = 1
+assert(not server.data.visitAsNew(player, "bye") and player.kicked == nil)
+pass(100)
+assert(same(stored.player_40.save, old), "A lost answer left the mark in the store")
+
+assert(server.data.visitAsNew(player, "bye"), "The press didn't work")
+assert(player.kicked == "bye", "The press didn't send them away")
+server.leave(player)
+pass(5)
+assert(stored.player_40.lock == nil, "The press left the save locked")
+
+-- The next visit, on another server, is a new player's.
+local visitor = newServer("Visit")
+player = visitor.join(40)
+pass(5)
+save = visitor.data.get(player)
+assert(save, "The new player's visit didn't start")
+assert(same(save.owned, StarterKit.owned), "The new player has more than the starter kit")
+assert(#save.builds == 1 and save.scrap == 0 and #save.receipts == 0, "The new player has old things")
+assert(save.level == 1 and save.xp == 0 and not save.firstFightDone, "The new player isn't at the start")
+assert(visitor.data.isNewcomer(player), "The visit doesn't count as a newcomer")
+assert(same(stored.player_40.save, old) and stored.player_40.lock == nil, "The old save isn't stored and unlocked")
+
+-- Nothing can be bought, and a purchase that arrives waits for their own save.
+assert(not visitor.data.canBuy(player, Products.list[CRATE]), "A new player's visit can buy")
+assert(visitor.buy(player, CRATE, "during-visit") == "later", "A purchase was answered during the visit")
+assert(#save.receipts == 0 and (save.crates.Rustbox or 0) == 0, "A purchase went into the temporary save")
+
+visitor.data.earn(player, 2300, 500)
+table.insert(save.builds, copy(save.builds[1]))
+assert(not visitor.data.store(player), "The temporary save was stored")
+assert(not visitor.data.visitAsNew(player, "again"), "A visit marked the store")
+pass(200)
+assert(same(stored.player_40.save, old) and stored.player_40.lock == nil, "Autosave wrote the visit")
+visitor.leave(player)
+pass(5)
+assert(same(stored.player_40.save, old) and stored.player_40.lock == nil, "Leaving wrote the visit")
+
+-- The visit after that has everything back, on the same server too.
+player = visitor.join(40)
+pass(5)
+save = visitor.data.get(player)
+assert(not visitor.data.isNewcomer(player) and save.firstFightDone, "They are still new the visit after")
+assert(same(copy(save.builds), old.builds) and save.selected == 2, "Saved mechs are lost")
+assert(save.owned.ForbiddenLeg2 == 77 and save.scrap == old.scrap, "Parts or Scrap are lost")
+assert(table.find(save.receipts, "old-purchase"), "A purchase is lost")
+assert(visitor.data.canBuy(player, Products.list[CRATE]), "They can't buy anymore")
+assert(visitor.buy(player, CRATE, "during-visit") == "granted", "The waiting purchase was never handed out")
+visitor.leave(player)
+pass(5)
+
+-- A server that shuts down during the visit stores nothing of it either.
+player = visitor.join(40)
+pass(5)
+assert(visitor.data.visitAsNew(player, "bye"))
+visitor.leave(player)
+pass(5)
+old = copy(stored.player_40.save)
+old.extras.AdminNewPlayer = nil
+local closing = newServer("ClosingVisit")
+player = closing.join(40)
+pass(5)
+closing.data.earn(player, 100, 0)
+closing.close()
+pass(15)
+assert(same(stored.player_40.save, old) and stored.player_40.lock == nil, "The shutdown wrote the visit")
+
+-- If Roblox fails while the visit starts, the real save is never at risk. After a failed write the next try starts the
+-- visit. After a lost answer the mark is already gone, so they just play on their own save.
+for _, trouble in { "failed", "lost" } do
+	local from = newServer(`Press{trouble}`)
+	player = from.join(40)
+	pass(5)
+	assert(from.data.visitAsNew(player, "bye"))
+	from.leave(player)
+	pass(5)
+	if trouble == "failed" then
+		failures = 1
+	else
+		lostAnswers = 1
+	end
+	local to = newServer(`Join{trouble}`)
+	player = to.join(40)
+	pass(10)
+	assert(to.data.isVisiting(player) == (trouble == "failed"), `After a {trouble} write the visit was wrong`)
+	assert(stored.player_40.save.extras.AdminNewPlayer == nil and #stored.player_40.save.builds == 2)
+	to.leave(player)
+	pass(5)
+	assert(stored.player_40.lock == nil and same(stored.player_40.save.builds, old.builds))
+end
+
+-- An admin who wipes their own save starts new, and that is their real save.
+server = newServer("Wipe")
+player = server.join(40)
+pass(5)
+-- If Roblox fails, nothing changed, as the admin is told.
+failures = 1
+assert(not server.data.wipe(player, "wiped") and player.kicked == nil)
+pass(100)
+assert(#server.data.get(player).builds == 2, "A failed wipe took the save away")
+assert(#stored.player_40.save.builds == 2, "A failed wipe was stored later")
+assert(server.data.wipe(player, "wiped") and player.kicked == "wiped")
+server.leave(player)
+pass(5)
+player = server.join(40)
+pass(5)
+assert(not server.data.isVisiting(player) and #server.data.get(player).builds == 1)
+server.data.earn(player, 50, 0)
+local scrap = server.data.get(player).scrap
+server.leave(player)
+pass(5)
+assert(stored.player_40.save.scrap == scrap, "The visit after a wipe wasn't stored")
+
+print("ok: saves survive leaving, moving on, shutting down and an admin's visit as a new player")

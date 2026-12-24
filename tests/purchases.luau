@@ -268,6 +268,9 @@ local data = {
 			table.insert(given, purchase)
 		end
 	end,
+	isVisiting = function()
+		return false
+	end,
 	receiverOf = function()
 		return friend
 	end,
