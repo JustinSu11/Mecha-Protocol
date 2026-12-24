@@ -843,6 +843,7 @@ Against two enemies it is 36% to 77%. A narrow tank falls in up to 2% of its liv
 - **After 3 seconds its pilot can get up** with the jump key: Space, the gamepad's A or Roblox's Jump button, or a tap on the GET UP button. It rights itself in a second. The prompt is the "Knocked over" frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e).
 - The pilot's own device moves its mech, so the server tells that device about each push. Bots tip on the server, and get up as soon as the 3 seconds are over.
 - Steep ground doesn't tip a mech yet. The 3 second wait and the 1 second to get up are Claude's choice, to tune in playtests.
+- **A mech never stays stuck on what is under its belly,** such as a girder between its legs. If its feet hang in the air for 0.3 seconds while its pilot walks, it pushes itself up at 20 studs a second until its feet are over the thing, and steps off. Standing still, it stays where it is. Mechs on hover pads don't do this. The numbers are Claude's choice, to tune in playtests.
 
 **Wheels and tracks steer like vehicles**
 

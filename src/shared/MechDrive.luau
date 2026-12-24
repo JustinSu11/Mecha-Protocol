@@ -62,6 +62,13 @@ MechDrive.CROUCH_SHARE = 0.35
 MechDrive.CROUCH_SPEED = 0.5
 MechDrive.CROUCH_TIME = 0.3
 
+-- A body that lies on something between its legs, such as a girder, keeps its feet off the ground. When it wants to walk
+-- and its feet hang more than HANG_GAP studs too high without sinking for HANG_TIME seconds, its legs push it up at
+-- HANG_RISE studs a second, until its feet are over what it hung on or it is as high above that as it stands tall.
+local HANG_GAP, HANG_TIME, HANG_RISE = 1.5, 0.3, 20
+-- Up to this many studs a second, up or down, counts as not sinking.
+local HANG_STILL = 1
+
 -- How far each mech's body has dropped from crouching, in studs.
 local crouches: { [Model]: number } = {}
 -- How high over the ground each hover mech floats now, when its pilot has moved it.
@@ -74,6 +81,10 @@ local jumped: { [Model]: boolean } = {}
 local rising: { [Model]: boolean } = {}
 -- For how many seconds each mech has hovered on its legs since it last stood on the ground.
 local floated: { [Model]: number } = {}
+
+-- For how many seconds each mech has hung on something, and how high it was when its legs began to push it up.
+type Hang = { seconds: number, from: number? }
+local hangs: { [Model]: Hang } = {}
 
 -- Where each mech last stood, how high the ground was there, and how steep the way up has been.
 type Trail = { position: Vector3, ground: number, slope: number }
@@ -388,6 +399,29 @@ local function floatStep(mech: Model, isOnGround: boolean, seconds: number, pres
 	return true
 end
 
+-- Whether a mech pushes itself up off something its body hangs on. `high` is how far its feet are above where they should
+-- be, and `wants` is whether it should be walking and falling freely.
+local function hangStep(mech: Model, root: BasePart, high: number, wants: boolean, seconds: number): boolean
+	local hang: Hang = hangs[mech] or { seconds = 0, from = nil }
+	local isStill = math.abs(root.AssemblyLinearVelocity.Y) < HANG_STILL
+	if not wants or high <= HANG_GAP or not (hang.from or isStill) then
+		hangs[mech] = nil
+		return false
+	end
+	hangs[mech] = hang
+	hang.seconds += seconds
+	if hang.seconds < HANG_TIME then
+		return false
+	end
+	local from = hang.from or root.Position.Y
+	hang.from = from
+	if root.Position.Y - from > number(mech, "Height") then
+		hangs[mech] = nil
+		return false
+	end
+	return true
+end
+
 -- The share of its speed a mech keeps on the ground it is climbing.
 local function climbStep(mech: Model, root: BasePart, below: number?): number
 	if not below then
@@ -412,6 +446,7 @@ function MechDrive.forget(mech: Model)
 	jumped[mech] = nil
 	rising[mech] = nil
 	floated[mech] = nil
+	hangs[mech] = nil
 	trails[mech] = nil
 	lifts[mech] = nil
 	crouches[mech] = nil
@@ -473,6 +508,7 @@ function MechDrive.step(
 	if root.Anchored then
 		-- The server is moving it, such as on a lift. Come off facing the way it was put, whatever keys are held.
 		face.CFrame = root.CFrame.Rotation
+		hangs[mech] = nil
 		trails[mech] = nil
 		tips[mech] = nil
 		headings[mech] = nil
@@ -494,6 +530,7 @@ function MechDrive.step(
 	end
 	if tip and tip.lying and not tip.righting then
 		-- It lies where it fell. Nothing holds it up, so it rests on its blocks.
+		hangs[mech] = nil
 		slopes[mech] = nil
 		move.VectorVelocity, move.MaxAxesForce = Vector3.zero, Vector3.zero
 		headings[mech] = face.CFrame
@@ -553,7 +590,13 @@ function MechDrive.step(
 	if rise == 0 and not goingUp and floatStep(mech, ground ~= nil, seconds, up) then
 		rise = FLOAT_RISE
 	end
-	if ground and not goingUp and rise == 0 then
+	-- Hover pads have nothing to push with.
+	local wants = wish.Magnitude > 0.1 and not goingUp and rise == 0 and not down and number(mech, "HoverGap") == 0
+	if hangStep(mech, root, if ground then ground - height else math.huge, wants, seconds) then
+		local _, pull = Flight.vertical(root.AssemblyLinearVelocity.Y, HANG_RISE, workspace.Gravity, seconds)
+		move.VectorVelocity = Vector3.new(velocity.X, HANG_RISE, velocity.Z)
+		move.MaxAxesForce = Vector3.new(push, root.AssemblyMass * pull, push)
+	elseif ground and not goingUp and rise == 0 then
 		local gain = if tip then LEAN_GAIN else LIFT_GAIN
 		-- On a slope it also goes up or down as fast as the ground does.
 		local going = root.AssemblyLinearVelocity
