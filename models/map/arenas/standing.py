@@ -203,6 +203,15 @@ def check(cs, apply=True, pocket=120):
     return True
 
 
+def shuts_in(cs):
+    """True if these circles, too small for check(), would shut in a lift. Otherwise they count from now on."""
+    worst = fine_raster(cs, Now.worst)
+    if (Now.open_ & ~fine_lifts(worst)).any():
+        return True
+    Now.worst = worst
+    return False
+
+
 def add(cs):
     """Puts these circles on the map, whatever they block."""
     Now.grid = raster(cs, Now.grid)

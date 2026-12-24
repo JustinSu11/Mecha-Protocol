@@ -316,6 +316,8 @@ for i, j in cand[rnd.permutation(len(cand))]:
             C2 = np.array([c2])
             if not clear_of(C2) or gaps(C2) or not check(C2):
                 continue
+        elif r >= 13 and shuts_in(np.array([c2])):
+            continue
         mine.append((E2, c2))
     if len(mine) < 3:
         pass

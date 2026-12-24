@@ -446,7 +446,7 @@ Slot and lane sizes are starting guesses to check in milestone 1.
 - **The stands.** A stadium full of spectators closes every arena. It is solid, so nobody walks out.
 - **What people use has the size of people.** Justin's words on 2026-12-24: "Some of these objects should not be this big compared to a mech". Stairs, doors, railings, windows and cars fit a pilot, and a tree reaches a mech's shoulder. Only the landmarks are giants. The numbers are in [the size table](maps/arena-scale.md).
 - **Which map comes.** Every match runs on a server of its own, so the game picks the map its players haven't been on for the longest time. While the same players stay together, all 8 come before one repeats (`src/server/MapRotation.luau`).
-- **Every map is its own place** in the experience, with its ground saved in it. A server would need over two minutes to build that ground, and one ground alone takes about half of the [100 MB a place may have](https://create.roblox.com/docs/projects/place-files).
+- **Every map is its own place** in the experience, with its ground saved in it. A server would need over two minutes to build that ground. One ground takes about 22 MB, measured with The Mechyard, and a place may have [100 MB](https://create.roblox.com/docs/projects/place-files).
 - **A new map for a season** is a file in `models/map/arenas/specs/`, a landmark in `models/map/arenas/landmarks/`, a set of colors in `looks.py`, and one line in `src/shared/Maps.luau` with the number of the season. [How to make one](../models/map/arenas/README.md).
 - **State:** only The Mechyard gets built into the game so far. The other seven are designed and wait for Justin to see their pictures.
 
