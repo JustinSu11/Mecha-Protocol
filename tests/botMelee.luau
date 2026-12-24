@@ -47,6 +47,8 @@ local clock = 0
 local think: (number) -> ()
 local driving, way, against = false, true, false
 local detours, aimed = 0, nil :: any
+-- Something stands in front of this spot.
+local hidden: any = nil
 local services: { [string]: any } = {
 	ReplicatedStorage = {
 		Shared = {
@@ -138,7 +140,18 @@ local Bots = luau.load(fs.readFile("src/server/Bots.luau"), {
 			return module
 		end,
 		workspace = {
-			Raycast = function() end,
+			Raycast = function(_, from, path)
+				if hidden and (from + path - hidden).Magnitude < 1e-3 then
+					return {
+						Instance = {
+							IsDescendantOf = function()
+								return false
+							end,
+						},
+					}
+				end
+				return nil
+			end,
 			GetServerTimeNow = function()
 				return clock
 			end,
@@ -225,7 +238,7 @@ local function meet(ids: { string }, distance: number, holds: number?): any
 	Bots.add(mech, { miss = 0, reaction = 0.4, repairsBelow = 0, holds = holds or math.huge }, function()
 		return { mech, enemy }
 	end)
-	return mech
+	return mech, enemy
 end
 
 local function leave(mech: any)
@@ -377,6 +390,28 @@ do
 		end
 	end
 end
+-- It also cuts off the way of an enemy that moves, a quarter of a second ahead. A walker goes where it likes at any time and
+-- goes straight for it.
+for steer, ahead in { car = 0.25, tank = 0.25, strafe = 0 } do
+	local mech, enemy = meet(blades, 300)
+	mech:SetAttribute("Steer", steer)
+	mech:SetAttribute("TurnRate", 2)
+	driving = steer ~= "strafe"
+	enemy.PrimaryPart.AssemblyLinearVelocity = Vector3.new(80, 30, 0)
+	clock += THINK
+	think(THINK)
+	local wanted = Vector3.new(80 * ahead, 0, 5 - 300)
+	assert((mech.facing - wanted.Unit).Magnitude < 1e-3, `A {steer} drives at {mech.facing}`)
+	leave(mech)
+end
+-- The middle of an enemy without legs is under the ground. It still goes for what it sees of it.
+do
+	local mech = meet(fists, 100)
+	hidden = Vector3.new(0, 0, -100)
+	assert(pushes(mech, 1, true), "It lost sight of an enemy right in front of it")
+	hidden = nil
+	leave(mech)
+end
 -- Up close it takes its enemy's weapons first, the closest one, and stays on it until it breaks off. A bot with guns
 -- shoots at any part, as before, and here that is always the first one.
 do
@@ -396,6 +431,9 @@ do
 	end
 	local mech, enemy = aim(fists, 100)
 	assert(aimed.X == -20, `It aims at {aimed}, not at the closest weapon`)
+	-- An arm only reaches to its front, so it goes for that weapon, not for the frame that is closer.
+	local way = Vector3.new(-15, 0, 5 - 100).Unit
+	assert((mech.facing - way).Magnitude < 1e-3 and mech.direction == mech.facing, `Its arms face {mech.facing}`)
 	-- The other one gets closer, as when they circle each other.
 	mech.PrimaryPart.Position = Vector3.new(60, 0, 0)
 	pushes(mech, 2, true)
@@ -468,7 +506,7 @@ do
 end
 -- Not close to its enemy, where a car lets go sooner than a walker, nor while it backs out, and never with guns only.
 do
-	for steer, distances in { car = { 140, 160 }, strafe = { 90, 110 } } do
+	for steer, distances in { car = { 140, 160 }, strafe = { 60, 70 } } do
 		for index, distance in distances do
 			local mech = meet(blades, distance)
 			mech:SetAttribute("Steer", steer)
