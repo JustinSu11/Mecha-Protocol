@@ -14,7 +14,7 @@ local north, east = Vector3.new(0, 0, -1), Vector3.new(1, 0, 0)
 assert(near(Steering.drive("car", north, east, north), east), "A car drives the way it points, not where the keys say")
 assert(near(Steering.drive("car", -north, east, north), -east), "Holding back reverses")
 assert(near(Steering.drive("tank", east, north, north), Vector3.zero), "A tank can't slide sideways")
-assert(near(Steering.drive("strafe", east, north, north), east), "Legs and hover pads strafe")
+assert(near(Steering.drive("strafe", east, north, north), east), "Legs strafe")
 -- A bot without a camera drives as fast as it asks to.
 assert(near(Steering.drive("car", north * 0.5, east, nil), east * 0.5), "Without a camera it goes at the asked speed")
 

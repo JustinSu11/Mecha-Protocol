@@ -61,8 +61,8 @@ end
 assert(#wrong == 0, table.concat(wrong, "\n"))
 assert(#BotBuilds.list >= 10)
 
--- Some bots fly, so flak has something to shoot at. A flyer is a build a new player could own, with legs and guns that
--- fire from the air. Its thrusters push up with nothing under them, it flies at 30 studs a second or more, and it still
+-- Some bots fly, so flak has something to shoot at. A flyer is a build a new player could own, with something to move
+-- on and guns that fire from the air. Its thrusters push up with nothing under them, it flies at 30 studs a second or more, and it still
 -- flies, at 20 or more, after it loses any one of them.
 local flyers = 0
 for number, build in BotBuilds.list do
@@ -96,11 +96,13 @@ for number, build in BotBuilds.list do
 					and math.abs(there.z - at.z) < 0.01
 		end
 		assert(mirrored or math.abs(at.x) < 0.01, `{name}: part {index} has no mirror image`)
-		if part.thrust then
+		if part.thrust or part.lifts then
 			local attached = table.create(#build, true)
 			attached[index] = false
 			local left = MechStats.of(build, attached).fly
-			assert(left >= 20, `{name} flies at {left} without thruster {index}`)
+			assert(left >= 20, `{name} flies at {left} without part {index}, a {placed.id}`)
+		end
+		if part.thrust then
 			assert(spots[index].back.y < -0.99, `{name}: thruster {index} doesn't push up`)
 			-- The flame comes out of the back, here straight down.
 			for other in build do
@@ -114,8 +116,8 @@ for number, build in BotBuilds.list do
 	end
 	assert(legs > 0 and guns > 0 and low.y < 0, `{name} needs legs and guns`)
 end
--- One or two, so about one bot in ten flies.
-assert(flyers >= 1 and flyers <= 2, `{flyers} builds fly`)
+-- One on thrusters and one under rotors.
+assert(flyers == 2, `{flyers} builds fly`)
 
 for _, coat in BotBuilds.COATS do
 	assert(Paint.read(coat), "A coat isn't valid paint")

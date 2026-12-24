@@ -367,7 +367,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 		end
 		local id = picked
 		local held = if tool == "Build" and id then Parts.list[id] else nil
-		local goesUnder = held and held.kind == "Movement" and not held.hover and not held.lifts
+		local goesUnder = held and held.kind == "Movement" and not held.lifts
 		stage.leaveRoom(if held and goesUnder then held.size[2] else 0)
 		if tool == "Build" and id and target then
 			steps = BuildEdit.plan(build, spots, id, target, turn, mirror and not ready, owned, mirrorLine)

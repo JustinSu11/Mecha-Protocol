@@ -33,7 +33,7 @@ local function keeps(...: string): number
 	return MechStats.of(build).climb
 end
 assert(keeps("JunkWheel") < keeps("JunkLeg") and keeps("JunkLeg") < keeps("JunkTrack"))
-assert(keeps("JunkHoverPad") == 1 and keeps("JunkSpiderLeg") == 1)
+assert(keeps("JunkRotor") == 1 and keeps("JunkSpiderLeg") == 1)
 assert(keeps("JunkLeg", "JunkWheel") == keeps("JunkWheel"), "A mix climbs like its worst type")
 assert(keeps("JunkWheel", "JunkSpiderLeg") == 1, "Grip works for the whole mech")
 local lost = MechStats.of({

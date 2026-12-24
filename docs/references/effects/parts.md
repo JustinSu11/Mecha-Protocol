@@ -88,17 +88,6 @@ So each of the 168 parts of grades 7 to 12 has its own effect here, built from w
 | Pilgrimage | A row of hanging lamps under the fender | The lamps swing, and their light sways on the side plates |
 | Scorched Path | Charcoal skirts with embers glowing inside the burned holes | The ground behind it smolders in two black strips |
 
-## Hover pads
-
-| Part | The glow | The movement |
-| --- | --- | --- |
-| Banner Wind | Torn ribbons of crimson light tied to the rim | The ribbons stream in the downdraft |
-| Cyclone Pad | A turquoise funnel standing in the fan opening | The funnel twists and pulls dust up from the ground |
-| Hurricane Pad | Swept vents with storm-gray light and one bright slit each | Rain-like streaks shoot out flat at the back |
-| Dead Sky | A dim, dying red sun under a smoked glass dome | Ash falls from the rim without any wind |
-| Ascension | Golden steps of light stacked below the pad, each smaller than the last | The steps rise up into the pad one at a time |
-| Weightless Void | A hole of pure black with a thin violet rim instead of a fan | Light bends and slides into the hole in a spiral |
-
 ## Cannons
 
 | Part | The glow | The movement |

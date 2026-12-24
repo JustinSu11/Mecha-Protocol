@@ -41,7 +41,7 @@ has("JunkSkateLeg", "Can switch to skating: speed 100, 50% of the grip")
 has("JunkFrame", "5 attachment points")
 has("JunkShield", "Soaks up 300 damage for the whole mech")
 has("JunkShield", "Refills after 10 s without damage")
-has("JunkHoverStabilizer", "Cuts the spin of a hovering mech by 75%")
+has("JunkHoverStabilizer", "Cuts the spin of a floating or flying mech by 75%")
 has("JunkThruster", "Pushes the mech the way it points with 5000 thrust")
 has("JunkBlade", "Ramming deals 5 damage for each stud per second of speed")
 has("JunkTrack", "Anchor: pushed around 30% less")
@@ -59,7 +59,7 @@ has("ForbiddenCannon", "Forbidden-Grade weapon, Charger style")
 has("ForbiddenCannon", "Charges for 1.5 s before each shot")
 has("ForbiddenCannon", "Shoots for 223.2 damage every 2.5 s")
 
-assert(PartInfo.short("StreetHoverPad") == "Street-Grade Racer" and PartInfo.short("JunkLeg") == "Junk-Grade movement")
+assert(PartInfo.short("SalvageRotor") == "Salvage-Grade Racer" and PartInfo.short("JunkLeg") == "Junk-Grade movement")
 
 -- Every part gets a short description without stray decimals.
 for id, part in Parts.list do

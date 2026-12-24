@@ -102,14 +102,4 @@ assert(burst > 1.2 and burst < 1.5 and scatter.range < rivet.range / 2, `A scatt
 local choke = Parts.list.StreetScattergun.gun
 assert(choke and choke.spread == 3 and choke.pellets == 8 and choke.range == 650)
 
--- Gliders drift less than plain pads, and a mix is in between.
-local function holdOf(left: string, right: string): number
-	return MechStats.of({
-		{ id = "JunkFrame" },
-		{ id = left, parent = 1, snap = 2 },
-		{ id = right, parent = 1, snap = 3 },
-	}).hold
-end
-local mixed = holdOf("JunkHoverPad", "SalvageHoverPad")
-assert(holdOf("JunkHoverPad", "JunkHoverPad") < mixed and mixed < holdOf("SalvageHoverPad", "SalvageHoverPad"))
 print("ok: four styles for every type, the same ones as in the design doc, and none for free")

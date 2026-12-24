@@ -83,10 +83,8 @@ local over = MechStats.of(mech("JunkWing", "HeavyJunkFrame"))
 assert(over.weight == 163 and over.fly < 20 and over.hoverGap == 0, "Too heavy a mech sits on the ground")
 assert(near(over.airSpeed, 115 * (125 / 163) ^ 2), "It loses speed for too much weight")
 
--- The slowest of them counts in the air, also with hover pads, which carry it no higher than 8.
+-- The slowest of them counts in the air.
 assert(MechStats.of(mech("JunkWing", "JunkRotor")).airSpeed == 88)
-local padded = MechStats.of(mech("JunkHoverPad", "JunkRotor"))
-assert(padded.hoverGap == 8 and padded.speed == 88 and padded.airSpeed == 88 and padded.jump == 0)
 
 -- Wings glide if they lift at least half: 125 of 275 is less, 250 of 400 is more.
 assert(MechStats.of(mech("JunkWing")).glides and not MechStats.of(mech("JunkRotor")).glides)

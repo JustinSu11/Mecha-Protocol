@@ -1540,7 +1540,7 @@ local function near(value: number, goal: number, within: number): boolean
 	return math.abs(value - goal) <= within
 end
 
--- A mech without legs rides on its wheels, tracks or hover pads. `name` is its movement part.
+-- A mech without legs rides on its wheels, tracks or rotors. `name` is its movement part.
 local function riderWith(name: string, heft: number?)
 	local rider, base = mechWith(3, {}, heft)
 	local blocks = {}
@@ -1600,8 +1600,8 @@ run(tank, tankRoot, treads, 0.5, Vector3.zero, 0, function()
 end)
 assert(slammed > 1, `A tank that landed dropped {slammed} studs`)
 
--- A mech on hover pads bobs about 0.8 studs up and down while it stands still, and never comes to rest.
-local floater, floatRoot, pads = riderWith("JunkHoverPad")
+-- A mech on rotors bobs about 0.8 studs up and down while it stands still, and never comes to rest.
+local floater, floatRoot, pads = riderWith("JunkRotor")
 local highest, lowest = -math.huge, math.huge
 run(floater, floatRoot, pads, 6, Vector3.zero, 0, function()
 	local y = floatRoot.bounce.Transform.Position.Y
@@ -1913,7 +1913,7 @@ end
 hill = nil
 
 -- Marked road wheels of a track roll with the ground under that track: forward when the mech drives ahead, and the
--- other way on each side when it turns on the spot. Marked fans of a hover pad keep spinning.
+-- other way on each side when it turns on the spot. Marked fans of a rotor keep spinning.
 local function spinner(diameter: number, width: number)
 	local hold = {
 		C0 = CFrame.identity,
@@ -2043,11 +2043,11 @@ local before = { -links[1][1].C0.Position.Z, -links[2][1].C0.Position.Z }
 run(belted, beltRoot, beltTracks, 0.05, Vector3.zero, 1)
 assert(ran(1, before[1]) < -0.05, "The left belt should go back while turning left on the spot")
 assert(ran(2, before[2]) > 0.05, "The right belt should go ahead while turning left on the spot")
-local fanned, fanRoot, fanPads, fans = spinningRider("JunkHoverPad", "Fan")
+local fanned, fanRoot, fanPads, fans = spinningRider("JunkRotor", "Fan")
 run(fanned, fanRoot, fanPads, 0.1, Vector3.zero, 0)
 local fanFrom = fans[1].C0.LookVector
 run(fanned, fanRoot, fanPads, 0.1, Vector3.zero, 0)
-assert(fans[1].C0.LookVector:Dot(fanFrom) < 0.95, "A hover pad's fan should spin while the mech stands")
+assert(fans[1].C0.LookVector:Dot(fanFrom) < 0.95, "A rotor's blades should spin while the mech stands")
 -- A drone floats all the time, so its rotor still turns after its mech has come to rest.
 local flown, flownRoot, drones, rotors = spinningRider("JunkDrone", "Fan")
 run(flown, flownRoot, drones, 5, Vector3.zero, 0)

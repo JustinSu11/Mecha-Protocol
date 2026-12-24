@@ -52,7 +52,7 @@ function TouchLayout.spots(room: Room): { [string]: Spot }
 		Fire = { x = fireLeft, y = fireTop, size = fire },
 		-- Only a mech with skating legs has this one.
 		Skate = { x = right, y = middle, size = size },
-		-- For a mech on hover pads, on legs that crouch, or in the air. It takes Skate's place, which only works on the ground.
+		-- For a mech on legs that crouch, or in the air. It takes Skate's place, which only works on the ground.
 		Sink = { x = right, y = middle, size = size },
 		-- Only a pilot on foot has this one, and they have none of the others.
 		Emote = emote,

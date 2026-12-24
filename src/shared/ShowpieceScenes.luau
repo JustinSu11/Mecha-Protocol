@@ -18,7 +18,6 @@ for _, scene in
 		require("./IceWolf") :: ShowpieceKit.Scene,
 		require("./OtherMirror") :: ShowpieceKit.Scene,
 		require("./RamClock") :: ShowpieceKit.Scene,
-		require("./Spellbook") :: ShowpieceKit.Scene,
 		require("./VolcanoWheel") :: ShowpieceKit.Scene,
 	}
 do
@@ -32,7 +31,6 @@ for _, list in
 		require("./RemakeScenes"),
 		require("./RemakeWheels"),
 		require("./RemakeTracks"),
-		require("./RemakePads"),
 		require("./RemakeThrusters"),
 		require("./RemakeStabilizers"),
 		require("./RemakeLegs"),
@@ -55,8 +53,6 @@ for _, list in
 		require("./RemakeShields"),
 		require("./RemakeEmps"),
 		require("./RemakeBlinks"),
-		require("./RemakeDeadsky"),
-		require("./RemakeVoid"),
 		require("./RemakeWings"),
 		require("./RemakeStarburner"),
 		require("./RemakeRotors"),

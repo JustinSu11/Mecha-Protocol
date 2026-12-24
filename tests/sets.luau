@@ -4,6 +4,7 @@
 -- 2026-12-24, and a set has a way to move and a weapon.
 local fs = require("@lune/fs")
 
+local Designs = require("../src/shared/Designs")
 local Parts = require("../src/shared/Parts")
 local Sets = require("../src/shared/Sets")
 
@@ -16,7 +17,6 @@ local MOVES = {
 	"SkateLeg",
 	"Wheel",
 	"Track",
-	"HoverPad",
 	"Rotor",
 	"Wing",
 }
@@ -28,6 +28,8 @@ local WEAPONS = {
 
 -- How many parts a set lost on 2026-12-22, when body blocks became free and CPUs, beams, hinges, ball joints, arms and tails left the
 -- game. Nothing takes their place.
+-- Hover pads left the game on 2026-12-24, one from each of these sets.
+local PADS = { "Red Banner", "Thunderhead", "Hurricane", "Ashfall", "Heaven's Gate", "Event Horizon" }
 -- stylua: ignore
 local LOST: { [string]: number } = {
 	["Elephant Guard"] = 1, ["Red Banner"] = 1, ["Blood Throne"] = 3, Beastmaster = 2, Titan = 5, Glacier = 2, Faultline = 4, Earthquake = 1,
@@ -55,12 +57,18 @@ for _, set in Sets.list do
 	local rotor, wing = table.find(ROTORS, set.name) ~= nil, table.find(WINGS, set.name) ~= nil
 	assert((table.find(set.kinds, "Rotor") ~= nil) == rotor, `{set.name} and rotors`)
 	assert((table.find(set.kinds, "Wing") ~= nil) == wing, `{set.name} and wings`)
-	local parts = 7 - (LOST[set.name] or 0) + (if rotor or wing then 1 else 0)
+	local pad = table.find(PADS, set.name) ~= nil
+	local parts = 7 - (LOST[set.name] or 0) - (if pad then 1 else 0) + (if rotor or wing then 1 else 0)
 	assert(#set.kinds == parts, `{set.name} doesn't have {parts} parts`)
 	local moves, weapons = 0, 0
 	for _, kind in set.kinds do
 		moves += if table.find(MOVES, kind) then 1 else 0
 		weapons += if table.find(WEAPONS, kind) then 1 else 0
+	end
+	-- Thunderhead's only way to move was its pad. Its other one is the second design of a spider leg.
+	if set.name == "Thunderhead" then
+		assert(moves == 0 and Designs.list.ColossusSpiderLeg[1].set == set.name, "Thunderhead's spider leg")
+		moves += 1
 	end
 	assert(moves > 0 and weapons > 0, `{set.name} needs a way to move and a weapon`)
 	assert(rows[set.name], `{set.name} is missing in docs/references/effects/sets.md`)
@@ -89,5 +97,5 @@ for id, part in Parts.list do
 		)
 	end
 end
-assert(count == 180)
-print("ok: 180 parts in 30 named sets, each with a way to move and a weapon")
+assert(count == 174)
+print("ok: 174 parts in 30 named sets, each with a way to move and a weapon")

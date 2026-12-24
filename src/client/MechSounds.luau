@@ -16,7 +16,7 @@ local MechSounds = {}
 
 -- A mech that leaves the ground faster than this, in studs per second, jumped. A slower one walked off an edge.
 local JUMPS = 12
--- How loud hover pads, rotors and wings are while the mech floats on the spot. They reach full volume at full speed.
+-- How loud rotors and wings are while the mech floats on the spot. They reach full volume at full speed.
 local HUM = 0.6
 
 -- What a mech has, counted again when it gains or loses a part.
@@ -24,7 +24,7 @@ type Has = {
 	blocks: { BasePart },
 	wheels: boolean,
 	tracks: boolean,
-	pads: boolean,
+	rotors: boolean,
 	thrusters: boolean,
 	launchers: { BasePart },
 }
@@ -35,12 +35,12 @@ local watched: { [Model]: { RBXScriptConnection } } = {}
 
 local function count(blocks: { BasePart }): Has
 	local has: Has =
-		{ blocks = blocks, wheels = false, tracks = false, pads = false, thrusters = false, launchers = {} }
+		{ blocks = blocks, wheels = false, tracks = false, rotors = false, thrusters = false, launchers = {} }
 	for _, block in blocks do
 		local job, part = Parts.jobs[block.Name], Parts.list[block.Name]
 		has.wheels = has.wheels or job == "Wheel"
 		has.tracks = has.tracks or job == "Track"
-		has.pads = has.pads or part.hover ~= nil or part.lifts ~= nil
+		has.rotors = has.rotors or part.lifts ~= nil
 		has.thrusters = has.thrusters or part.thrust ~= nil
 		if part.gun and part.gun.charge then
 			table.insert(has.launchers, block)
@@ -88,7 +88,7 @@ local function move(mech: Model, root: BasePart, before: Before)
 
 	local speed = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
 	local roll = GameSound.roll(speed)
-	if has.pads then
+	if has.rotors then
 		GameSounds.keep("Hover", mech, at, HUM + (1 - HUM) * roll)
 	end
 	if stands and roll > 0 then

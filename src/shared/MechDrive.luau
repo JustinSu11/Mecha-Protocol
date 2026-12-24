@@ -24,7 +24,7 @@ local LOOK_AHEAD = 6
 -- For the starter mech, which gets to full speed in 0.4 seconds. The same force resists being pushed.
 -- A mech with more heft gets less, as if the same legs had to move more weight.
 local ACCELERATION = 150
--- How well a flying mech holds its course, like one on hover pads.
+-- How well a flying mech holds its course, like one on rotors.
 local AIR_HOLD = 0.4
 -- A mech that hovers on its legs slowly rises, so it never sinks to the ground.
 local FLOAT_RISE = 1
@@ -49,12 +49,6 @@ local MOST_LIE_SLOPE = math.rad(45)
 -- follows the ground, per second, and how far down it looks for it, in studs.
 local MOST_SLOPE, SLOPE_GAIN, SLOPE_REACH = math.rad(35), 8, 25
 
--- Hover pads rise and sink between these heights over the ground, at this many studs a second, as Robocraft's hovers
--- change height with the jump and crouch keys. Claude's choice, to tune in playtests.
-MechDrive.HOVER_LEAST = 2
-MechDrive.HOVER_MOST = 40
-MechDrive.HOVER_RATE = 20
-
 -- A mech on nothing but legs crouches with the sink key, as Robocraft's mech legs do: its body drops this share of its
 -- height, so less of it shows over cover, and it walks at this share of its speed. It gets all the way down in
 -- CROUCH_TIME seconds. Claude's choice, to tune in playtests.
@@ -75,10 +69,6 @@ local HELD_SHARE, HELD_BOB = 0.25, 5
 
 -- How far each mech's body has dropped from crouching, in studs.
 local crouches: { [Model]: number } = {}
--- How high over the ground each hover mech floats now, when its pilot has moved it.
-local lifts: { [Model]: number } = {}
--- The same for the hover mechs that this device only watches, as the ground under them shows it.
-local seenGaps: { [Model]: number } = {}
 -- How fast each mech is spinning from its thrusters, in radians per second.
 local spins: { [Model]: number } = {}
 -- Mechs that can't jump again until the boost key goes up.
@@ -284,13 +274,6 @@ end
 
 -- Whether a mech has ground under its feet. Its legs use this to know when to step and when it lands.
 function MechDrive.grounded(mech: Model, root: BasePart): boolean
-	if not driven[mech] and number(mech, "HoverGap") > 0 then
-		-- Its pilot raises and sinks it, and only their device knows how far. The ground under it shows it here.
-		local feet = number(mech, "Height") + CLEARANCE
-		local below = groundBelow(mech, root, feet, Vector3.yAxis, MechDrive.HOVER_MOST)
-		seenGaps[mech] = if below then math.clamp(below - feet, 0, MechDrive.HOVER_MOST) else nil
-		return below ~= nil
-	end
 	local slope = slopes[mech] or Vector3.yAxis
 	if not driven[mech] then
 		-- On a narrow bridge every corner can be past the edge while the wheels stand on it. The box below finds that.
@@ -302,10 +285,9 @@ function MechDrive.grounded(mech: Model, root: BasePart): boolean
 	return groundBelow(mech, root, height, slope) ~= nil
 end
 
--- How high a mech on nothing but hover pads, rotors and wings floats over the ground now. 0 for anything else.
+-- How high a mech on nothing but rotors and wings floats over the ground. 0 for anything else.
 function MechDrive.hoverGap(mech: Model): number
-	local gap = number(mech, "HoverGap")
-	return if gap > 0 then lifts[mech] or seenGaps[mech] or gap else 0
+	return number(mech, "HoverGap")
 end
 
 -- How far a mech's body has dropped from crouching, in studs. 0 for a mech standing up.
@@ -326,19 +308,6 @@ local function crouchStep(mech: Model, seconds: number, sinking: boolean)
 	local change = full / MechDrive.CROUCH_TIME * seconds
 	depth += math.clamp(goal - depth, -change, change)
 	crouches[mech] = if depth > 0 then depth else nil
-end
-
--- Raises or lowers a hover mech while its pilot holds jump or sink.
-local function liftStep(mech: Model, seconds: number, jumping: boolean, sinking: boolean)
-	local gap = number(mech, "HoverGap")
-	-- With rotors or wings, the same keys fly it, and it always floats at the same height.
-	if gap <= 0 or number(mech, "AirSpeed") > 0 then
-		lifts[mech] = nil
-		return
-	end
-	local way = (if jumping then 1 else 0) - (if sinking then 1 else 0)
-	local lift = (lifts[mech] or gap) + way * MechDrive.HOVER_RATE * seconds
-	lifts[mech] = math.clamp(lift, MechDrive.HOVER_LEAST, MechDrive.HOVER_MOST)
 end
 
 -- Whether a mech skates now. Its pilot switches with a key, and it walks again when it loses its skating legs.
@@ -554,8 +523,6 @@ function MechDrive.forget(mech: Model)
 	floated[mech] = nil
 	hangs[mech] = nil
 	trails[mech] = nil
-	lifts[mech] = nil
-	seenGaps[mech] = nil
 	crouches[mech] = nil
 	tips[mech] = nil
 	headings[mech] = nil
@@ -590,8 +557,8 @@ end
 
 -- Call once per physics step. `direction` is where to go, flat and at most 1 long.
 -- `boosting` fires the thrusters that push the mech along or spin it. `jumping` makes legs jump, quadruped legs hover,
--- thrusters that push up, rotors and wings lift it and hover pads rise, and `sinking` takes flyers and hover pads down,
--- as Robocraft's jump and crouch keys do. `facing` is the flat way its pilot aims, which the mech turns toward while it
+-- thrusters that push up, rotors and wings lift it, and `sinking` takes flyers down, as Robocraft's jump and crouch
+-- keys do. `facing` is the flat way its pilot aims, which the mech turns toward while it
 -- walks any way it likes. Without it, the mech turns the way it goes. `sprinting` is whether its boost meter makes it
 -- faster now. `look` is the way its pilot looks, one stud long, with its height, which wings fly along.
 function MechDrive.step(
@@ -649,7 +616,6 @@ function MechDrive.step(
 		return
 	end
 
-	liftStep(mech, seconds, up, down)
 	-- The same key takes a flyer down, and its legs only crouch once it stands on them.
 	local crouching = down and not flying[mech]
 	crouchStep(mech, seconds, crouching)
@@ -718,7 +684,7 @@ function MechDrive.step(
 	if not isLifted and not goingUp and floatStep(mech, ground ~= nil, seconds, up) then
 		aim = FLOAT_RISE
 	end
-	-- Hover pads have nothing to push with, and neither has a mech that lost everything it moves with.
+	-- A floating mech has no legs to push with, and neither has a mech that lost everything it moves with.
 	local canPush = number(mech, "HoverGap") == 0 and number(mech, "Speed") > 0
 	local wants = canPush and wish.Magnitude > 0.1 and not goingUp and not aim and not down
 	if hangStep(mech, root, if ground then ground - height else math.huge, wants, seconds) then

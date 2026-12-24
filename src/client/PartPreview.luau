@@ -15,9 +15,9 @@ local FIELD = 30
 local TILT = math.rad(-18)
 -- The hexagon under a part: how wide and how thick it is for the part's own width.
 local PAD_WIDE, PAD_THICK = 1.3, 0.05
--- Hover pads, rotors and wings are flat, and only show their shape from higher up.
+-- Rotors and wings are flat, and only show their shape from higher up.
 local PAD_TILT = math.rad(-50)
-local FLAT: { [string]: boolean } = { HoverPad = true, Rotor = true, Wing = true }
+local FLAT: { [string]: boolean } = { Rotor = true, Wing = true }
 -- Where a still preview looks from, in radians around the thing.
 PartPreview.TURN = math.rad(35)
 

@@ -27,7 +27,7 @@ local rewards: { Reward } = {
 	{ id = "JunkSpiderLeg", count = 2 },
 	{ id = "JunkRamPlate", count = 2 },
 	{ id = "JunkFist", count = 1 },
-	{ id = "JunkHoverPad", count = 2 },
+	{ id = "JunkRotor", count = 2 },
 	{ id = "JunkMachineGun", count = 1 },
 	{ id = "JunkTrack", count = 2 },
 	{ id = "JunkHoverStabilizer", count = 1 },
@@ -36,7 +36,7 @@ local rewards: { Reward } = {
 	{ id = "JunkThruster", count = 2 },
 	{ id = "JunkCannon", count = 1 },
 	{ id = "JunkSpiderLeg", count = 2 },
-	{ id = "JunkHoverPad", count = 2 },
+	{ id = "JunkRotor", count = 2 },
 	{ id = "JunkMachineGun", count = 1 },
 	{ id = "JunkBlade", count = 2 },
 	{ id = "JunkCannon", count = 2 },
@@ -56,7 +56,6 @@ local rewards: { Reward } = {
 	{ id = "JunkEmp", count = 1 },
 	{ id = "JunkDrone", count = 1 },
 	{ id = "JunkArchSpiderLeg", count = 2 },
-	{ id = "JunkRotor", count = 2 },
 	{ id = "JunkWing", count = 2 },
 }
 
