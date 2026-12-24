@@ -49,16 +49,16 @@ def torn(q, ch, P, nu, nv, th=0.28, holes=(), jag=0.35, seed=1):
 
 def weld(q, pts, r=0.2):
     """A fat weld bead, drop by drop."""
-    pipe(q, "Detail", pts, lambda t: r * (1.3 if int(t * (len(pts) - 1) + 0.5) % 2 else 0.95), 5, 1)
+    pipe(q, "Detail", pts, lambda t: r * (1.35 if int(t * (len(pts) - 1) + 0.5) % 2 else 1.0), 4, 1)
 
 
 def wire(q, a, b, R, turns=2.0, r=0.17, ch="Detail"):
-    coil(q, ch, a, b, R, turns, r, 4, 9)
+    coil(q, ch, a, b, R, turns, r, 4, 8)
 
 
 def stud(q, a, n, r=0.34, ch="Detail"):
     a, n = V(a), V(n).normalized()
-    spun(q, ch, a - n * 0.12, a + n * 0.3, [(0, r), (1, r * 0.75)], 5)
+    spun(q, ch, a - n * 0.12, a + n * 0.3, [(0, r * 1.1), (1, r * 0.82)], 4)
 
 
 def rod(q, ch, a, b, r, sides=6, c=0.2):
@@ -119,15 +119,39 @@ def build():
     return b
 
 
+def ev_flat(d):
+    return V((math.cos(math.radians(d)), math.sin(math.radians(d)), 0))
+
+
 def foot(p):
     p.slab("Hardware", frame((0, 0, -10), (1, 0, 0), (0, 1, 0)), disc_points(7.45, 18), 0.9, 0.3)
     p.slab("Primary", frame((0, 0, -9.2), (1, 0, 0), (0, 1, 0)), disc_points(7.25, 18, 0.5, 4), 0.65, 0.2)
-    for a, ch, a1, r0, seed in ((15, "Secondary", 70, 2.0, 61), (150, "Red", 200, 2.6, 62), (250, "Detail", 292, 3.0, 63)):
+    for a, ch, a1, r0, seed in ((15, "Secondary", 70, 2.0, 61), (250, "Detail", 292, 3.0, 63)):
         sector(p, ch, (0, 0), a, a1, r0, 7.1, -8.5, 0.22, seed)
     for i in range(8):
         a = TAU * i / 8 + 0.2
         if i != 3:  # one bolt is gone
             stud(p, (math.cos(a) * 6.3, math.sin(a) * 6.3, -8.4), (0, 0, 1), 0.48)
+    # between the grey and the yellow spring: a torn blue sheet over a black hole, a yellow one, a bent strap and a hose
+    sector(p, "Hardware", (0, 0), 124, 158, 3.0, 6.4, -8.46, 0.2, 64)
+    sector(p, "Secondary", (0, 0), 110, 170, 2.4, 7.0, -8.3, 0.28, 65, holes=[(0.55, 0.55, 0.2)])
+    sector(p, "Accent", (0, 0), 172, 204, 2.8, 6.9, -8.34, 0.26, 66)
+    e, side = ev_flat(166), ev_flat(256)
+    p.bent("Hardware", [e * r + V((0, 0, z)) for r, z in ((2.3, -8.3), (3.4, -7.9), (6.0, -7.9), (7.2, -8.4))], [0.9] * 4, 0.3, side)
+    for r in (3.7, 5.7):
+        stud(p, e * r + V((0, 0, -7.72)), (0, 0, 1), 0.38)
+    for r, a in ((6.2, 116), (6.0, 194)):
+        stud(p, ev_flat(a) * r + V((0, 0, -8.1)), (0, 0, 1), 0.38)
+    hose = [V((-0.8, 4.9, -8.2)), V((-3.2, 4.5, -7.5)), V((-5.2, 1.6, -7.2)), V((-5.3, -1.0, -7.5)), V((-4.6, -2.4, -8.0))]
+    pipe(p, "Detail", hose, 0.45, 6, 1)
+    for i in (1, 2, 3):
+        collar(p, "Accent" if i == 2 else "Hardware", hose[i], hose[i + 1] - hose[i - 1], 0.68, 0.6, 8)
+    # and between the blue and the grey spring: a yellow scrap in the middle and an angle iron from seat to seat
+    sector(p, "Accent", (0, 0), -15, 78, 0.6, 4.3, -8.3, 0.26, 67, holes=[(0.45, 0.55, 0.2)])
+    iron = [V((3.6, -1.7, -8.0)), V((3.2, 0.9, -7.75)), V((0.8, 3.3, -7.95))]
+    p.bent("Hardware", iron, [0.9] * 3, 0.34, V((0.72, 0.7, 0)))
+    for at in (iron[0].lerp(iron[1], 0.55), iron[1].lerp(iron[2], 0.5)):
+        stud(p, at + V((0, 0, 0.17)), (0, 0, 1), 0.4)
     # a leaf spring from a fourth wreck, laid across the back of the foot and strapped down
     for i, (w, ch) in enumerate(((4.3, "Hardware"), (3.4, "Secondary"), (2.4, "Accent"))):
         z = -8.35 + 0.34 * i
@@ -147,9 +171,9 @@ def springs(p):
         u = (top - low).normalized()
         rod(p, "Hardware", low, low.lerp(top, 0.55), 0.6, 8)
         rod(p, "Detail", low.lerp(top, 0.5), top, 0.34, 8)
-        coil(p, ch, low + u * 0.6, top - u * 0.6, 1.32, turns, thick, 5, 9)
+        coil(p, ch, low + u * 0.6, top - u * 0.6, 1.32, turns, thick, 5, 8)
         for e, k in ((low, 1), (top, -1)):
-            spun(p, "Hardware" if k < 0 else "Red", e - u * k * 0.1, e + u * k * 0.65, [(0, 1.75), (0.5, 1.75), (0.75, 1.45), (1, 0.9)], 12)
+            spun(p, "Hardware" if k < 0 else "Red", e - u * k * 0.1, e + u * k * 0.65, [(0, 1.75), (0.5, 1.75), (0.75, 1.45), (1, 0.9)], 10)
         for i in range(3):
             t = TAU * i / 3 + 0.5
             stud(p, low + V((math.cos(t) * 1.5, math.sin(t) * 1.5, 0.25)), (0, 0, 1), 0.28)
@@ -181,7 +205,7 @@ def deck(p):
 def boiler(p):
     """Drawn in the space of the pipe."""
     body = [(-13.3, 3.0), (-12.8, 4.05), (-11.9, 4.55), (-5.9, 4.55), (-5.0, 4.15), (-4.5, 3.2)]
-    tube(p, "Secondary", [*body, (-4.5, 2.6)], 18)
+    tube(p, "Secondary", [*body, (-4.5, 2.8)], 18)
     spun(p, "Hardware", (0, -9.4, 0), (0, -9.0, 0), [(0, 2.7), (1, 2.7)], 16)
     # two riveted bands and the seam between them
     for y, ch in ((-11.45, "Hardware"), (-6.3, "Hardware")):
@@ -192,7 +216,7 @@ def boiler(p):
     # patches, and one plate gone at the front that shows the fire tubes
     torn(p, "Primary", curved(-40, 42, -11.0, -7.4, 4.72), 7, 4, 0.28, holes=[(0.5, 0.45, 0.15)], jag=0.55, seed=4)
     torn(p, "Accent", curved(52, 108, -8.6, -6.9, 4.75), 6, 3, 0.26, jag=0.55, seed=9)
-    torn(p, "Red", curved(140, 205, -10.9, -8.0, 4.72), 6, 3, 0.26, jag=0.55, seed=11)
+    torn(p, "Red", curved(140, 205, -10.9, -8.0, 4.72), 5, 3, 0.26, jag=0.55, seed=11)
     torn(p, "Primary", curved(150, 200, -12.9, -11.9, 4.45, 4.7), 5, 2, 0.24, jag=0.5, seed=12)
     torn(p, "Red", curved(30, 95, -12.8, -11.9, 4.35, 4.7), 5, 2, 0.24, jag=0.5, seed=13)
     torn(p, "Hardware", curved(236, 306, -10.8, -7.0, 4.6), 6, 4, 0.14, jag=0.05, seed=2)
@@ -216,16 +240,17 @@ def boiler(p):
 
 def bell(p):
     """The neck and the bell mouth, drawn in the space of the pipe. The mouth is at y = 0."""
-    tube(p, "Hardware", [(-5.0, 3.3), (-2.5, 3.2), (-2.5, 2.7), (-5.0, 2.7)], 16)
+    tube(p, "Hardware", [(-5.0, 3.3), (-2.5, 3.25), (-2.5, 3.0), (-5.0, 3.0)], 16)
     for y in (-4.25, -3.2):
         band(p, "Detail", y - 0.26, y + 0.26, 3.1, 3.75, 16)
     for d in range(10, 370, 60):
-        rod(p, "Accent", pt(d, -4.5, 3.55), pt(d, -2.9, 3.55), 0.24, 6)
+        rod(p, "Accent", pt(d, -4.5, 3.55), pt(d, -2.9, 3.55), 0.24, 4)
     wire(p, (0, -3.95, 0), (0, -3.45, 0), 3.5, 2.0, 0.17)
     # the bell: thick, open, and dark inside
     out = [(-2.9, 3.35), (-2.0, 3.6), (-1.1, 4.1), (-0.35, 4.75), (0.0, 4.72)]
     tube(p, "Accent", [*out, (0.0, 3.55), (-1.6, 3.05), (-2.9, 2.85)], 18)
-    tube(p, "Hardware", [(-5.2, 2.7), (-2.9, 2.82), (-1.6, 3.0), (-0.45, 3.36), (-0.02, 3.52), (-1.6, 2.86), (-5.2, 2.6)], 18)
+    # the black liner runs down to the floor of the boiler, so no blue shows inside the bore
+    tube(p, "Hardware", [(-9.15, 2.75), (-5.2, 2.7), (-2.9, 2.82), (-1.6, 3.0), (-0.45, 3.36), (-0.02, 3.52), (-1.6, 2.86), (-5.2, 2.6), (-9.15, 2.5)], 18)
     band(p, "Red", -3.05, -2.45, 3.2, 3.85, 18)
     # a cracked lip: a welded strip, clamps over the rim and a torn sheet round the flare
     torn(p, "Primary", curved(150, 250, -2.3, -0.4, 3.82, 4.85), 7, 3, 0.26, jag=0.55, seed=25)
@@ -250,7 +275,7 @@ def fittings(p):
         rod(p, "Detail", hub, hub + out * 1.0, 0.34, 6)
         side = out.cross(V((0, 1, 0)))
         ringpts = [hub + out * 1.0 + V((0, math.cos(TAU * i / 10), 0)) * 1.15 + side * math.sin(TAU * i / 10) * 1.15 for i in range(10)]
-        p.loop("Red", ringpts, 0.24, 6)
+        p.loop("Red", ringpts, 0.24, 5)
         for i in (0, 3, 7):
             rod(p, "Red", hub + out * 1.0, ringpts[i], 0.17, 5)
         # the water glass on the back left, between two cocks, behind a guard of two bars
@@ -327,7 +352,7 @@ def cradle(p):
     side = V((1, 0, 0))
     up = axis.cross(side)
     wheel = [hub + side * math.cos(TAU * i / 12) * 2.1 + up * math.sin(TAU * i / 12) * 2.1 for i in range(12)]
-    p.loop("Accent", wheel, 0.28, 6)
+    p.loop("Accent", wheel, 0.28, 5)
     for i in (0, 4, 8):
         rod(p, "Detail", hub, wheel[i], 0.2, 5)
     for e in (a, c):

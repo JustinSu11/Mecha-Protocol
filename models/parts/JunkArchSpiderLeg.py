@@ -237,18 +237,19 @@ def wrap(q, horn, t, turns=3, gap=0.6, ch="Detail", grow=0.3, r=0.2):
 
 
 def mount(q, cap="Primary"):
-    """The round black bearing that joins the body, and the hip drum."""
-    spun(q, "Hardware", P(-15.0, 0), P(-13.4, 0), [(0, 2.6), (0.15, 3.1), (0.75, 3.1), (1, 2.5)], 14)
+    """The round black bearing that joins the body, and the hip drum. A ring and a hub stand proud of the recessed disc."""
+    spun(q, "Hardware", P(-14.5, 0), P(-13.4, 0), [(0, 2.95), (0.1, 3.1), (0.68, 3.1), (1, 2.5)], 14)
     cyl(q, "Detail", P(-13.6, 0), P(-13.0, 0), 2.75, 12)
     for i in range(5):
         t = TAU * i / 5 + 0.4
         hexb(q, Vector((-13.0, math.cos(t) * 2.2, math.sin(t) * 2.2)), (1, 0, 0), 0.42)
     drum(q, HIP, 3.0, 2.0, cap, False)
-    cyl(q, "Hardware", P(-14.88, 0), P(-15.0, 0), 1.45, 10)
-    bar(q, "Accent", P(-14.88, -1.6, -0.4), P(-14.88, 1.6, 0.45), 0.45, 0.12)
-    for i in range(4):
-        t = TAU * i / 4 + 0.8
-        hexb(q, Vector((-14.9, math.cos(t) * 2.1, math.sin(t) * 2.1)), (-1, 0, 0), 0.38)
+    spun(q, "Detail", P(-14.4, 0), P(-14.72, 0), [(0, 1.95), (0.5, 1.95), (1, 1.75)], 12)
+    spun(q, cap, P(-14.6, 0), P(-14.9, 0), [(0, 1.3), (0.5, 1.3), (1, 1.05)], 8)
+    spun(q, "Hardware", P(-14.8, 0), P(-15.0, 0), [(0, 0.62), (1, 0.5)], 6)
+    for i in range(5):
+        t = TAU * i / 5 + 0.8
+        hexb(q, Vector((-14.5, math.cos(t) * 2.5, math.sin(t) * 2.5)), (-1, 0, 0), 0.4)
 
 
 def point(q, side_ch="Accent", front_ch="Primary", w=1.0):
@@ -354,7 +355,7 @@ def shin(q):
         for s in (-1, 1):
             hexb(q, a.lerp(b, 0.45) + YY * s * 1.3, (0, s, 0), 0.45)
     h.core(q, (0.2, 0.38, 0.56, 0.74, 0.9), t0=0.03, t1=0.98)
-    plates(q, h, ((0.1, 0.4, "Secondary", "Secondary", "Secondary"), (0.36, 0.7, "Primary", "Primary", "Primary"), (0.66, 0.97, "Primary", "Primary", "Primary")), gone=((2, -1),), seed=50, t_holes=(1,))
+    plates(q, h, ((0.1, 0.4, "Secondary", "Secondary", "Secondary"), (0.36, 0.7, "Primary", "Primary", "Primary"), (0.66, 0.97, "Primary", "Primary", "Primary")), gone=((2, -1),), seed=50, t_holes=(0, 1))
     f = h.flank(-1, 0.66, 0.97, -0.86, 0.56, lift=0.34, dy=0.05)
     rod(q, [f(0.0, 0.1), f(0.5, 0.85), f(1.0, 0.2)], 0.34, "Detail", "Accent", 2.4)
     rod(q, [f(0.05, 0.9), f(0.95, 0.05)], 0.34, "Primary", "Hardware", 2.4)
@@ -368,7 +369,11 @@ def shin(q):
         patch_on(q, f, ch, u, 0.52, 0.46, 0.55, YY * s, 80 + int(t0 * 20) + s)
     patch_on(q, h.roof(0.36, 0.7, lift=0.5, grow=0.16), "Secondary", 0.55, 0.5, 0.55, 0.45, h.n(0.53), 91)
     patch_on(q, h.roof(0.66, 0.97, lift=0.5, grow=0.16), "Detail", 0.45, 0.55, 0.55, 0.4, h.n(0.8), 92)
-    rust(q, h.roof(0.1, 0.4, lift=0.5, grow=0.16), 0.55, 0.5, 0.22, 0.2, 94, lift=0.26)
+    upper = h.roof(0.1, 0.4, lift=0.5, grow=0.16)
+    patch_on(q, upper, "Accent", 0.64, 0.28, 0.46, 0.34, h.n(0.19), 95)
+    strap_round(q, h, 0.375, "Hardware", 0.45, -0.7, 0.45, 0.85)
+    patch_on(q, upper, "Hardware", 0.68, 0.66, 0.34, 0.28, h.n(0.28), 98, 0.24, False)
+    weld(q, [upper(u, v) + h.n(0.28) * 0.45 for u, v in ((0.46, 0.56), (0.6, 0.84), (0.9, 0.76))], 0.24)
     for t in (0.385, 0.685):
         for s in (-1, 1):
             weld(q, [h.at(t, s, -0.65, s * 0.3), h.at(t + 0.012, s, 0.0, s * 0.42), h.at(t - 0.008, s, 0.55, s * 0.3), h.at(t, s * 0.5, 0.9, 0, 0.5), h.at(t, 0, 1.0, 0, 0.55)])

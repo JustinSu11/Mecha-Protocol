@@ -36,12 +36,27 @@ def build():
         f = g.face_at(a, 6.6, 2.82, x, z)
         for turn in (-58, 58) if a != 90 else ():
             fs = g.face_at(a + turn, 6.6, 2.8, x, z)
-            g.slab("Ivory", fs, 1.5, 3.3, 0.22, 0.3)
-            g.louvres(fs @ Matrix.Translation((0, 0, 0.18)), 1.0, 3, 0.9)
+            g.slab("Ivory", fs, 1.5, 3.3, 0.36, 0.3)
+            g.louvres(fs @ Matrix.Translation((0, 0, 0.32)), 1.0, 3, 0.9)
             for y in (-2.6,):
                 g.bolt(g.at(a + turn, y, 2.84, x, z), E(a + turn), 0.34)
-        for y in (-3.6, 10.6):
-            g.hoop("Hardware", y, y + 0.55, 3.0, 2.7, 0.12, 14, x, z)
+        # one hoop behind the strap and one steel band in front of the clamp: no tube runs bare for more than 3 studs
+        g.hoop("Hardware", -2.0, -1.45, 3.0, 2.7, 0.12, 14, x, z)
+        g.hoop("Ivory", 6.45, 7.05, 3.02, 2.7, 0.12, 14, x, z)
+    # donor patches on the rear of the top pipe's flanks and on the upper faces of the lower ones
+    for at, x, z, ch, y in ((163, 0, D, "Accent", -1.5), (17, 0, D, "Secondary", -1.5), (84, pipes[2][1], pipes[2][2], "Secondary", -1.3), (96, pipes[1][1], pipes[1][2], "Accent", -1.3),
+                            (84, pipes[2][1], pipes[2][2], "Primary", 6.5), (96, pipes[1][1], pipes[1][2], "Primary", 6.5)):
+        f = g.face_at(at, y, 2.84, x, z)
+        g.slab(ch, f, 1.9, 2.5, 0.3, 0.4)
+        for u, v in ((-0.55, -0.85), (0.55, 0.85)):
+            g.bolt(f @ V(u, v, 0.28), E(at), 0.3)
+        for u in (-0.3, 0.3):
+            g.slab("Hardware", f @ Matrix.Translation((u, 0, 0.22)), 0.26, 1.0, 0.18, 0.08, 0.04)
+    # vents under the 17
+    for at in (-5, 185):
+        f = g.face_at(at, 6.6, 2.8, 0, D)
+        g.slab("Ivory", f, 1.5, 3.0, 0.4, 0.3)
+        g.louvres(f @ Matrix.Translation((0, 0, 0.36)), 1.0, 3, 0.8)
     # the old numbers: on the two side faces of the top pipe and under the two lower ones
     for a, x, z, ch, turn, text in ((90, 0, D, "Primary", -55, "17"), (90, 0, D, "Primary", 55, "17"), (210, pipes[1][1], pipes[1][2], "Secondary", -8, "52"), (330, pipes[2][1], pipes[2][2], "Accent", 8, "86")):
         n, way = E(a + turn), V(0, 1 if E(a + turn).x >= 0 else -1, 0)
@@ -77,7 +92,12 @@ def build():
             g.lathe(part, prof, 10, x, z)
     for a in (30, 150, 270):  # the cradle rails between them
         e = E(a)
-        spun(p, "Ivory", e * 4.1 + V(0, -11.2, 0), e * 4.1 + V(0, -5.4, 0), [(0, 0.45), (1, 0.45)], 8)
+        spun(p, "Ivory", e * 4.1 + V(0, -11.2, 0), e * 4.1 + V(0, -5.2, 0), [(0, 0.45), (1, 0.45)], 8)
+        way = V(-e.z, 0, e.x)
+        yoke = face(e * 3.55 + V(0, -5.3, 0), way, e.cross(way), e)
+        g.slab("Ivory", yoke, 2.8, 1.1, 1.15, 0.25)
+        for u in (-0.85, 0.85):
+            g.bolt(yoke @ V(u, 0, 1.13), e, 0.3)
         for y in (-9.6, -7.3):
             spun(p, "Hardware", e * 4.1 + V(0, y, 0), e * 4.1 + V(0, y + 0.7, 0), [(0, 0.65), (1, 0.65)], 8)
     g.lathe("Hardware", [(-6.0, 2.3), (-5.0, 2.3)], 12)
@@ -108,10 +128,14 @@ def build():
     g.bearing(5.25, w=5.8, h=4.6)
     for s in (1, -1):
         p.slab("Hardware", frame((s * 4.5, -0.2, -1.2), (1, 0, 0), (0, 1, 0)), box(-0.9, -1.8, 0.9, 1.8, 0.3), 2.4, 0.15)
-        g.brace((s * 5.45, -2.5, -0.6), (s * 4.85, -11.2, -0.4), (0, 0, 1), 0.7)
-        for y in (-5.3, -8.4):
-            f = frame((s * (5.3 - (y + 2.5) / -8.7 * 0.6), y, -0.5), (1, 0, 0), (0, 0, 1))
-            spun(p, "Hardware", (f @ V(0, 0, 0)) + V(0, -0.35, 0), (f @ V(0, 0, 0)) + V(0, 0.35, 0), [(0, 0.75), (1, 0.75)], 8)
+        path = ((5.45, -2.5, -0.6), (6.55, -4.1, -0.5), (6.55, -6.5, -0.5), (4.85, -11.2, -0.4))
+        for k, ch in ((0.35, "Ivory"), (-0.35, "Accent")):
+            p.bent(ch, [V(s * x, y, z + k) for x, y, z in path], [0.62] * 4, 0.34, (0, 0, 1))
+        for x, y, z in (path[0], path[-1]):
+            g.bolt((s * (x + 0.15), y, z + 0.6), (s, 0, 0), 0.34)
+            g.bolt((s * (x + 0.15), y, z - 0.6), (s, 0, 0), 0.34)
+        for x, y in ((6.55, -3.9), (6.55, -6.7), (5.7, -8.85)):  # clamps round the two struts
+            spun(p, "Hardware", (s * x, y - 0.3, -0.45), (s * x, y + 0.3, -0.45), [(0, 0.8), (1, 0.8)], 8)
     # two gas hoses under the belly, from the wheel to the middle clamp
     for s in (1, -1):
         g.hose([(s * 1.3, -10.8, -4.4), (s * 1.0, -8.0, -5.0), (s * 0.9, -5.0, -3.6), (s * 0.8, -1.5, -2.6), (s * 0.9, 3.2, -2.9)], 0.42, 2.6)

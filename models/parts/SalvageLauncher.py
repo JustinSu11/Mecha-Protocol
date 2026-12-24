@@ -281,7 +281,7 @@ def build():
         for i in range(4):
             t = TAU * i / 4 + 0.6
             g.bolt((s * 5.42, cy + math.cos(t) * 0.9, cz + math.sin(t) * 0.9), (s, 0, 0), 0.24)
-        spun(p, "Accent", (s * 5.3, cy, cz), (s * 6.0, cy, cz), [(0, 0.6), (0.7, 0.6), (1, 0.42)], 8)
+        spun(p, "Accent", (s * 5.3, cy, cz), (s * 6.38, cy, cz), [(0, 0.6), (0.8, 0.6), (1, 0.42)], 8)
     # the arm and its knob, on the right only
     hub, end = V(5.75, -7.4, z), V(5.75, -9.9, z - 2.5)
     p.bent("Primary", [hub + V(0, 0.4, 0.4), end + V(0, -0.3, -0.3)], [1.0, 0.85], 0.5, (0, 1, -1))
@@ -331,6 +331,12 @@ def build():
                 g.louvres(f @ Matrix.Translation((0, tall * 0.42, 0.4)), 2.3, 3, 0.8)
     for sx in (1, -1):
         for sy in (1, -1):
+            rings = []
+            for z, x, y, wx, wy in ((z0 + 0.45, 2.6, 3.0, 2.4, 1.9), (z1 - 0.4, 3.72, 3.96, 3.11, 2.71)):
+                ring = [(x + 0.06, wx - 0.12), (x + 0.4, wx - 0.08), (wy - 0.08, y + 0.4), (wy - 0.12, y + 0.06)]
+                ring = [(sx * a, hy + sy * b, z) for a, b in ring]
+                rings.append(ring if sx * sy > 0 else ring[::-1])
+            p.loft("Ivory", FLAT, rings)
             p.bent("Ivory", [V(sx * 2.3, hy + sy * 2.7, z0), V(sx * 3.45, hy + sy * 3.55, z1 - 0.15)], [0.7, 0.7], 0.55, (sx, -sy, 0))
             g.bolt((sx * 3.5, hy + sy * 3.6, z1 - 0.1), (0, 0, 1), 0.36)
     for i, (x, y) in enumerate(((0, 0), (2.2, 0.5), (-2.2, -0.4), (1.1, 2.3), (-1.3, 2.1), (1.2, -2.1))):

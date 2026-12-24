@@ -40,7 +40,7 @@ def bolt_on(q, t_, t, a, dr=0.3, r=0.45):
 def collar(q, tube, t, ch="Secondary", w=0.65, extra=0.6):
     """A fat flanged coupling round a pipe, with two bolted ears."""
     c, d, r = tube.h.c(t), tube.h.along(t), tube.h.ab(t)[0] + extra
-    spun(q, ch, c - d * w, c + d * w, [(0, r - 0.2), (0.2, r), (0.8, r), (1, r - 0.2)], 10)
+    spun(q, ch, c - d * w, c + d * w, [(0, r - 0.2), (0.2, r), (0.8, r), (1, r - 0.2)], 8)
     for a in (1.45, -1.45):
         bolt_on(q, tube, t, a, extra - 0.05, 0.5)
 
@@ -49,7 +49,7 @@ def lap(q, tube, t0, t1, ch, seed, gap=0.0, holes=()):
     """One length of the pipe's torn skin, open along a seam underneath, its far end flared over the next one."""
     a0, a1 = -math.pi * 0.96 + gap, math.pi * 0.96
     f = tube.skin(t0, t1, a0, a1, lift=0.3)
-    torn(q, ch, f, 8, 2, 0.34, holes=holes, jag=0.3, seed=seed)
+    torn(q, ch, f, 7, 2, 0.34, holes=holes, jag=0.3, seed=seed)
     for u in (0.16, 0.5, 0.84):
         hexb(q, f(u, 0.2), tube.out(t0 + (t1 - t0) * 0.2, a0 + (a1 - a0) * u), 0.42)
 
@@ -146,6 +146,7 @@ def shin(q):
     patch_on(q, h.roof(0.0, 0.37, lift=0.5, grow=0.16), "Accent", 0.45, 0.55, 0.55, 0.45, h.n(0.18), 92, 0.3, False)
     patch_on(q, h.roof(0.65, 1.0, lift=0.5, grow=0.16), "Detail", 0.55, 0.45, 0.5, 0.42, h.n(0.82), 93, 0.3, False)
     patch_on(q, GUARD.roof(0.0, 0.54, lift=0.5, grow=0.16), "Detail", 0.5, 0.5, 0.55, 0.5, GUARD.n(0.25), 94, 0.3, False)
+    patch_on(q, GUARD.roof(0.48, 1.0, lift=0.5, grow=0.16), "Accent", 0.52, 0.55, 0.55, 0.42, GUARD.n(0.76), 97)
     strap_round(q, h, 0.34, "Hardware", 0.55, -0.75, 0.45, 0.75)
     strap_round(q, h, 0.9, "Detail", 0.45, -0.7, 0.35, 0.7)
     wrap(q, h, 0.6, 2, 0.6)
