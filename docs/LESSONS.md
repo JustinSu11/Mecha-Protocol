@@ -243,7 +243,7 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** `tests/joinedCubes.luau`
 - **Repeats:** 0
 
-### L66. What breaks in a film really breaks
+### L67. What breaks in a film really breaks
 
 - **Meant:** In the crate film, the moon was a painted picture whose cut-out pieces slid apart. Justin saw an image, not an animation. He wants real animation of high quality.
 - **Sure:** yes
