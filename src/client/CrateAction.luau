@@ -773,9 +773,9 @@ local function build(
 	local function drawReady(since: number, lasts: number, now: number)
 		-- Its last steps to the edge, then the barrel goes up to the moon.
 		local walked = share(0, 0.72, since)
-		local frame = sideways((WAITS - STANDS) * (1 - walked), 0)
+		local frame = sideways(0.6 * (WAITS - STANDS) * (1 - walked), 0)
 		local lifts = smooth(share(0.5, 1.05, since))
-		pose(frame, inFront(frame, -0.12 + 0.42 * lifts), 0, now)
+		pose(frame, inFront(frame, -0.12 + 0.6 * lifts), 0, now)
 		local drift = moved(since / lasts)
 		-- From the height of its shoulders, because the edge of the roof hides the part from below.
 		local eye = at((84 - 14 * drift) * outer, 100 * tall + 6, 140 - 22 * drift)
@@ -791,7 +791,7 @@ local function build(
 		glowAt(held.muzzle(), eye, 9 * lifts, 0.7 * lifts)
 		lamp(1, at(outer * 84, 70 * tall, 60), hex("D8CCFF"), 3)
 		lamp(2, at(outer * 20, 50 * tall, 84), hex("C8C0FF"), 2.5)
-		view(eye, eye + stageWay(V(-14 * outer, 27, -200)), 62, 3 * outer)
+		view(eye, eye + stageWay(V(-60 * outer, 24, -200)), 62, 3 * outer)
 	end
 
 	local function drawCharge(since: number, lasts: number, now: number)
@@ -954,7 +954,7 @@ local function build(
 		-- Quiet and a little darker, right before.
 		stops -= 0.8 * smooth(share(breaks - 0.3, breaks, since)) * (if broken < 0 then 1 else 0)
 		if isWide then
-			view(eye, eye + stageWay(V(-14 * outer, 30, -200)), 62 + 4 * early(share(0, 0.4, broken)), 4 * outer)
+			view(eye, eye + stageWay(V(-50 * outer, 28, -200)), 62 + 4 * early(share(0, 0.4, broken)), 4 * outer)
 		else
 			local middle = at(MOON.X, MOON.Y, MOON.Z)
 			view(eye, eye + (middle - eye).Unit * 200 + stageWay(V(-outer * 42, -26, 0)), 58, 4 * outer)
@@ -991,15 +991,15 @@ local function build(
 		lamp(6, at(-46, 100 * tall, -40), FIRE, 3)
 		light = 0.62
 		once("poster", true, function()
-			sound("LevelUp")
-			sound("AlertRare")
+			sound("LevelUp", 2)
+			sound("AlertRare", 2)
 		end)
 		view(eye, at((-34 + 26 * broad * pulls) * outer, (94 + 4 * (1 - pulls)) * tall, 0), 62, 3 * outer)
 		-- The words slam in.
 		local shown = since - 0.28
 		once("title", shown >= 0, function()
 			title.Visible = true
-			sound("HeavyHit", 0.7)
+			sound("HeavyHit", 1.2)
 		end)
 		local comes = early(share(0, 0.2, shown))
 		title.Position = UDim2.fromOffset(titleX + 900 * (1 - comes), high - 250)
