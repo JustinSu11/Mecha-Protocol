@@ -33,6 +33,8 @@ local LEVEL_WIDTH, BAR, BAR_GAP = pick(172, 126), pick(6, 5), pick(4, 2)
 local LEVEL_PAD, LEVEL_ENDS, LEVEL_GAP, GAP = pick(12, 7), pick(3, 1), pick(10, 6), pick(14, 8)
 local LEVEL_TEXT, XP_TEXT, SCRAP_TEXT = pick(15, 11), pick(13, 11), pick(18, 13)
 local ROW_HEIGHT = BADGE + 2 * LEVEL_ENDS
+-- The least room between two texts that share a line.
+local BETWEEN = 6
 -- The part they save for: its card's size, the gap to the level above, the edge in the grade's color, the picture's
 -- column and height, and its letters.
 local GOAL_WIDTH, GOAL_HEIGHT, GOAL_BELOW = pick(326, 258), pick(76, 52), pick(12, 8)
@@ -318,6 +320,8 @@ function HangarHead.goal(gui: ScreenGui): Goal
 				count.Text = if pick(1, 0) == 1
 					then `{UiText.number(scrap)} / {UiText.number(assert(PartPrices.buy(id)))}`
 					else UiText.number(scrap)
+				-- The name ends before the numbers, which stand on the same line.
+				name.Size = UDim2.new(1, -TextPx.number(count.Text, GOAL_TEXT) - BETWEEN, 1, 0)
 				bar.set(progress.share)
 				say.Text = PartGoal.words(progress.missing)
 			end
