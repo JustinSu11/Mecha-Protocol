@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local Aim = require(ReplicatedStorage.Shared.Aim)
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
 local Parts = require(ReplicatedStorage.Shared.Parts)
+local PunchReach = require(ReplicatedStorage.Shared.PunchReach)
 local WeaponPick = require(ReplicatedStorage.Shared.WeaponPick)
 local BotBrain = require(script.Parent.BotBrain)
 local Detour = require(script.Parent.Detour)
@@ -26,6 +27,9 @@ type Bot = {
 	-- Goes up each time it starts firing, like a player pressing the trigger.
 	press: number,
 	firing: boolean,
+	-- The kind of gun it uses now, and since when.
+	kind: string?,
+	kindAt: number,
 	-- The part it shoots at, how far off its aim is, and when it picks both again.
 	aimPart: BasePart?,
 	aimOff: Vector3,
@@ -49,6 +53,8 @@ type Bot = {
 -- Seconds between decisions, the same as a player holding the trigger.
 local THINK_EVERY = 0.1
 local AIM_AGAIN_AFTER = 0.7
+-- A bot with several kinds of gun moves on to the next one after this many seconds, long enough for a slow one to fire.
+local SWITCH_AFTER = 5
 -- A bot that moves less than this many studs in this many seconds is stuck.
 local STUCK_STUDS, STUCK_AFTER = 8, 2
 local BACK_OUT_FOR = 1.5
@@ -103,6 +109,31 @@ local function holdFire(mech: Model, bot: Bot)
 	end
 end
 
+-- The kind of weapon it uses on a target it aims at `at`, or nothing when none can get there. It punches when an arm can,
+-- and otherwise takes turns with the guns that suit the target, as a player switches between them.
+local function weaponFor(mech: Model, bot: Bot, target: Model, at: Vector3, now: number): string?
+	local root, body = mech.PrimaryPart, target.PrimaryPart
+	if not root or not body then
+		return nil
+	end
+	for _, block in mech:GetChildren() do
+		local part = Parts.list[block.Name]
+		if part and part.gun and part.gun.punch and block:IsA("BasePart") and PunchReach.find(mech, block, at) then
+			return Parts.jobs[block.Name]
+		end
+	end
+	local velocity = body.AssemblyLinearVelocity
+	local isStill = Vector3.new(velocity.X, 0, velocity.Z).Magnitude < STILL
+	local distance = (at - root.Position).Magnitude
+	local kinds = WeaponPick.suited(WeaponPick.ids(mech), distance, isStill, Weapons.isAirborne(target))
+	if not bot.kind or not table.find(kinds, bot.kind) then
+		bot.kind, bot.kindAt = kinds[1], now
+	elseif now - bot.kindAt >= SWITCH_AFTER then
+		bot.kind, bot.kindAt = WeaponPick.step(kinds, bot.kind, 1), now
+	end
+	return if #kinds > 0 then bot.kind else nil
+end
+
 local function shoot(mech: Model, bot: Bot, target: Model, distance: number, now: number)
 	local part = bot.aimPart
 	if not part or part.Parent ~= target or now >= bot.aimAgainAt then
@@ -117,12 +148,16 @@ local function shoot(mech: Model, bot: Bot, target: Model, distance: number, now
 	if not part then
 		return
 	end
+	local kind = weaponFor(mech, bot, target, part.Position + bot.aimOff, now)
+	if not kind then
+		holdFire(mech, bot)
+		return
+	end
 	if not bot.firing then
 		bot.firing = true
 		bot.press += 1
 	end
-	-- Bots switch to a kind of weapon that reaches, as a player would.
-	mech:SetAttribute("Weapon", WeaponPick.reaching(WeaponPick.ids(mech), distance))
+	mech:SetAttribute("Weapon", kind)
 	Fire.show(Weapons.fire(mech, part.Position + bot.aimOff, bot.press))
 end
 
@@ -238,6 +273,8 @@ function Bots.add(mech: Model, skill: BotBrain.Skill, targets: () -> { Model }, 
 		seenAt = nil,
 		press = 0,
 		firing = false,
+		kind = nil,
+		kindAt = 0,
 		aimPart = nil,
 		aimOff = Vector3.zero,
 		aimAgainAt = 0,

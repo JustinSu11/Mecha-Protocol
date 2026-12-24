@@ -65,18 +65,34 @@ function WeaponPick.step(kinds: { string }, current: string?, step: number): str
 	return kinds[(at - 1 + step) % #kinds + 1]
 end
 
--- The first kind among `ids` with a gun that reaches `distance` studs, for bots. The first kind if none does.
-function WeaponPick.reaching(ids: { string }, distance: number): string?
-	local kinds = WeaponPick.kinds(ids)
-	for _, kind in kinds do
+-- The kinds among `ids` that a bot picks from, for a target `distance` studs off: the guns that reach it. Arms aren't
+-- among them, because `PunchReach` says when one can punch. Flak is for a mech in the air, and a lobbed shell for one that
+-- stands still, because it lands late. Both fire at other mechs only when nothing else reaches.
+function WeaponPick.suited(ids: { string }, distance: number, isStill: boolean, isAirborne: boolean): { string }
+	local reaching: { string } = {}
+	local suited: { string } = {}
+	local flak: { string } = {}
+	for _, kind in WeaponPick.kinds(ids) do
 		for _, id in ids do
 			local part = Parts.list[id]
-			if Parts.jobs[id] == kind and part and part.gun and part.gun.range >= distance then
-				return kind
+			local gun = part and part.gun
+			if Parts.jobs[id] == kind and gun and not gun.punch and gun.range >= distance then
+				table.insert(reaching, kind)
+				if gun.flak then
+					if isAirborne then
+						table.insert(flak, kind)
+					end
+				elseif not gun.lob or (isStill and not isAirborne) then
+					table.insert(suited, kind)
+				end
+				break
 			end
 		end
 	end
-	return kinds[1]
+	if #flak > 0 then
+		return flak
+	end
+	return if #suited > 0 then suited else reaching
 end
 
 -- A kind's name on the HUD: "MachineGun" reads "Machine gun".
