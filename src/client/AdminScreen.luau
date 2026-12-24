@@ -19,6 +19,7 @@ local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local AdminScreen = {}
@@ -432,9 +433,9 @@ function AdminScreen.start()
 	open.BackgroundColor3 = PURPLE
 	open.TextColor3 = Ui.colors.ink
 	-- The builder and the crate scene turn prompts off while they are up, and the button would cover the builder's bar.
-	-- It would also cover the heading of a hangar window.
+	-- It would also cover the heading of a hangar window or the leaderboard.
 	RunService.PreRender:Connect(function()
-		open.Visible = ProximityPromptService.Enabled and not HangarMenu.isOpen()
+		open.Visible = ProximityPromptService.Enabled and not HangarMenu.isOpen() and not Tablet.isOpen()
 	end)
 
 	local stage = Instance.new("Frame")

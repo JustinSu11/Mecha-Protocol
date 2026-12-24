@@ -186,9 +186,9 @@ function StatsScreen.start()
 	namePlate.BackgroundColor3 = colors.steel
 	namePlate.BackgroundTransparency = ShopUi.PANEL_FADE
 	ShopUi.pad(namePlate, 10, 2)
-	local names = ShopUi.list(namePlate, 0)
-	names.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	ShopUi.hug(namePlate, names, Enum.AutomaticSize.XY)
+	local plateList = ShopUi.list(namePlate, 0)
+	plateList.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	ShopUi.hug(namePlate, plateList, Enum.AutomaticSize.XY)
 	namePlate.Parent = body
 	local caption, under = text(namePlate, "", 22), text(namePlate, "", 15)
 	under.TextColor3 = colors.dim
