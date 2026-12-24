@@ -725,8 +725,15 @@ function HangarMenu.addTab(menu: Menu, name: string, open: (item: string?) -> ()
 			row.Size = if isBelow then UDim2.new(1, 0, 0, ShopUi.TABS_HEIGHT) else UDim2.new(0, beside, 1, -2)
 			row.BackgroundColor3 = ShopUi.colors.base
 			row.BackgroundTransparency = if isBelow then 0.2 else 1
+			-- A line of their own goes from edge to edge, but the tabs on it start where the cards below them start.
+			local sides = row:FindFirstChildOfClass("UIPadding")
+			if sides then
+				local side = UDim.new(0, if isBelow then HEAD_SIDE else 0)
+				sides.PaddingLeft, sides.PaddingRight = side, side
+			end
 		end
-		ShopUi.fitTabs(tabs, if isBelow then size.X else beside, if KeyNames.onKeys() then KEY_NAMES else nil)
+		local room = if isBelow then size.X - 2 * HEAD_SIDE else beside
+		ShopUi.fitTabs(tabs, room, if KeyNames.onKeys() then KEY_NAMES else nil)
 	end
 	player:GetAttributeChangedSignal("Scrap"):Connect(placeTabs)
 	TopStrip.follow(menu.window.frame, placeTabs)
