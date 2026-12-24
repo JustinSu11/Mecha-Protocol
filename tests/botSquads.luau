@@ -305,8 +305,8 @@ assert(world.lent == 0, "A bot took a dock")
 -- One squad fewer. It never was there, so it can't fade away in the yard.
 world.squads.gather(2, world.hangar, 61)
 assert(world.bots[5].gone and world.bots[6].gone and world.faded == 0)
--- The match gets as many as it needs, also when they aren't built yet. They stay out of the world: the launch brings them in one by
--- one behind the loading screen, because all of them at once stop every device for a moment.
+-- The match gets as many as it needs, also when they aren't built yet. They stay out of the world: the launch brings them in on
+-- their lifts, one after the other, behind the loading screen.
 local boarded = world.squads.board(4, world.hangar)
 assert(#boarded == 4)
 for _, squad in boarded do
