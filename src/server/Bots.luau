@@ -222,7 +222,12 @@ local function groundHeight(mech: Model, root: BasePart, direction: Vector3): nu
 		local way = direction.Unit
 		local size = mech:GetExtentsSize()
 		local wide = math.max(size.X, size.Z)
-		local from = root.Position + way * FLY_LOOK / 2 + Vector3.yAxis * LOOK_FROM
+		-- Under a crane or a hanging wreck it looks from below that, or it would take the top of it for the ground, rise and
+		-- press against its underside.
+		local up = Vector3.yAxis * LOOK_FROM
+		local roof = workspace:Blockcast(CFrame.new(root.Position), Vector3.new(wide, 1, wide), up, params)
+		local above = if roof then math.max(roof.Distance - 1, 0) else LOOK_FROM
+		local from = root.Position + way * FLY_LOOK / 2 + Vector3.yAxis * above
 		local down = Vector3.yAxis * -FARTHEST
 		local ahead = workspace:Blockcast(CFrame.lookAlong(from, way), Vector3.new(wide, 1, FLY_LOOK), down, params)
 		if ahead then
