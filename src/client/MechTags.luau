@@ -47,7 +47,7 @@ type Shown = {
 	tag: Spotting.Tag,
 }
 -- `far` is how many studs in front of the camera the mech is.
-type Placed = { one: Shown, far: number, box: ScreenFit.Box }
+type Placed = { one: Shown, far: number, box: TagPlace.Tag }
 
 local function bar(parent: Instance, size: UDim2, color: Color3): Frame
 	local made = Instance.new("Frame")
@@ -203,14 +203,13 @@ function MechTags.start()
 			local spot, body = TvScale.at(Vector2.new(top.X, top.Y)), TvScale.at(Vector2.new(middle.X, middle.Y))
 			-- Only as wide as what it shows.
 			local wide = math.max(one.barWidth, TvScale.at(one.name.TextBounds).X)
-			local x, y = TagPlace.over(spot.X, spot.Y - OVER, body.Y, wide, one.height, screen.X, pieces)
-			local box = { x = x, y = y, width = wide, height = one.height }
+			local box = TagPlace.over(spot.X, spot.Y - OVER, body.Y, wide, one.height, screen.X, pieces)
 			table.insert(placed, { one = one, far = middle.Z, box = box })
 		end
 		table.sort(placed, function(a: Placed, b: Placed)
 			return a.far < b.far
 		end)
-		local boxes: { ScreenFit.Box } = {}
+		local boxes: { TagPlace.Tag } = {}
 		for _, item in placed do
 			table.insert(boxes, item.box)
 		end

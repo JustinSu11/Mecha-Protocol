@@ -46,7 +46,7 @@ for id in Parts.list do
 end
 local most = #WeaponPick.kinds(all)
 assert(most >= 9, "Guns come in at least nine kinds")
-for _, screen in { { room = 684 - 48, wide = 104 }, { room = 685 - 34, wide = 78 } } do
+for _, screen in { { room = 684 - 48, wide = 104 }, { room = 685 - 34, wide = WeaponPick.TOP_WIDTH } } do
 	for count = 2, most do
 		local each = WeaponPick.width(count, screen.wide, screen.room)
 		assert(each * count <= screen.room, `{count} kinds run off the screen`)
@@ -76,11 +76,66 @@ assert(start == 960 - 156 and each == 104, "Three kinds stay in the middle of a 
 start = WeaponPick.between(5, 104, 64, 328, 1280 - 266, 1280)
 assert(start == 640 - 260, "and five on a common one")
 
--- At the top, twelve kinds on a 684 wide window start 24 from the left, under the match lines, which end 72 down. The
--- first picture covered the Scrap there (HANDOFF D92). Three kinds stay at the right, at the height of the design.
-assert(WeaponPick.below(62, 24, 130, 72) == 72, "The row starts below the lines it reaches under")
-assert(WeaponPick.below(62, 440, 130, 72) == 62, "and keeps its height where it doesn't reach them")
-assert(WeaponPick.below(62, 24, 130, 50) == 62, "or where they end above it")
+-- At the top, as on a phone. Screens are measured below Roblox's own bar, which is 58 high. The scores are 300 wide in the
+-- middle and end 42 down, or 464 wide on a big screen. The match lines at the left end at 130 and 80.
+local TouchLayout = require("../src/shared/TouchLayout")
+local function atTop(count: number, width: number, height: number, hasScores: boolean, names: { string })
+	local wide = if math.min(width, height) < 500 then 300 else 464
+	-- Roblox's own place and size for its frame for buttons and for Jump, which is bigger on a big screen.
+	local left, top = width * 0.7, height / 2
+	local size, fromRight, fromBottom = 70, 95, 90
+	if math.min(width, height + 58) > 500 then
+		size, fromRight, fromBottom = 120, 170, 210
+	end
+	local jump = { x = width - fromRight - left, y = height - fromBottom - top, size = size }
+	local spots = TouchLayout.spots({ width = width - left, top = -top, bottom = height - top, jump = jump })
+	local buttons = {}
+	for _, name in names do
+		local spot = spots[name]
+		local x, y = left + spot.x, top + spot.y
+		table.insert(buttons, { left = x, right = x + spot.size, top = y, bottom = y + spot.size })
+	end
+	local crosshair = (height - 58) / 2
+	local scores = if hasScores then { right = width / 2 + wide / 2, bottom = 42 } else { right = 0, bottom = 0 }
+	local x, y, each = WeaponPick.atTop(count, {
+		width = width,
+		crosshair = crosshair,
+		lines = { right = 130, bottom = 80 },
+		scores = scores,
+		buttons = buttons,
+	})
+	local case = `{count} kinds at the top of {width} by {height}`
+	local right, bottom = x + count * each, y + 63
+	assert(x >= 24 and right <= width - 10, `{case} run off the side`)
+	assert(x >= 130 or y >= 80, `{case} cover the match lines`)
+	assert(not hasScores or y >= 42 or x >= scores.right, `{case} cover the scores`)
+	for _, box in buttons do
+		assert(right <= box.left or bottom <= box.top or box.right <= x or box.bottom <= y, `{case} are under a button`)
+	end
+	return x, y, each, bottom <= crosshair - 66 or x >= width / 2 + 66
+end
+local USUAL, WITH_ABILITY = { "Fire", "Boost", "Repair", "Spot" }, { "Fire", "Boost", "Repair", "Spot", "Ability" }
+for _, screen in { { 685, 280 }, { 667, 317 }, { 750, 323 }, { 832, 326 }, { 932, 372 }, { 402, 760 }, { 1180, 762 } } do
+	for count = 2, most do
+		for _, names in { USUAL, WITH_ABILITY } do
+			atTop(count, screen[1], screen[2], true, names)
+			atTop(count, screen[1], screen[2], false, names)
+		end
+	end
+end
+-- In a playtest on a 750 wide phone the row was above the crosshair and hid the names there. The design has it at the
+-- top right, above Fire.
+for _, screen in { { 667, 317 }, { 750, 323 }, { 832, 326 }, { 932, 372 }, { 1180, 762 } } do
+	local x, y, each, isClear = atTop(3, screen[1], screen[2], true, WITH_ABILITY)
+	assert(x + 3 * each == screen[1] - 10 and y < 10, `Three kinds aren't at the top right of {screen[1]}`)
+	assert(isClear and each >= 50, `Three kinds are too close to the crosshair on {screen[1]}`)
+end
+-- The smallest phone has no room there, so the row stays beside the crosshair.
+local _, _, _, isClear = atTop(3, 685, 280, true, USUAL)
+assert(isClear, "Three kinds are in front of the crosshair on a small phone")
+-- Twelve kinds on a 684 wide window covered the Scrap (HANDOFF D92). They start below the match lines.
+local x, y = atTop(most, 684, 443, true, {})
+assert(x < 130 and y == 80, "Twelve kinds start below the match lines")
 print("ok: weapon switching")
 
 -- A kind keeps its place and its key from fight to fight, also when guns are shot off and repaired: "Kinds come in
