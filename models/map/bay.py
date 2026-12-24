@@ -34,6 +34,9 @@ TURN = math.tan(math.radians(5.25 / 2))
 ASIDE = 20
 FIELD, RIB = 86, 24  # a wall is made of fields between ribs, 110 studs apart
 PITCH = FIELD + RIB
+# A practice arena, as in giant_practice.luau: its front wall and its far wall, half of its width, and the fields of its walls.
+NEAR, FAR, ACROSS, RANGE = WALL + 156, WALL + 1440, 750, 107
+RANGE_FLOOR = "#9c9d9a"
 
 # The plates drawn on the sheet, in pixels: x, y, width, height. A modeled plate takes one of them whole, so no seam gets cut.
 WHITE = [(0, 0, 408, 512), (408, 0, 296, 512), (704, 0, 520, 512), (1224, 0, 328, 512), (1552, 0, 496, 512)]
@@ -219,6 +222,8 @@ class Mesh:
                 continue
             a, b = profile[i], profile[j]
             uv = self.row_uv(rows[i], long, math.dist(a, b), 1.0, u0)
+            if rows[i] in ("white", "graphite", "orange"):
+                uv = [uv[1], uv[0], uv[3], uv[2]]  # These rows have lettering, which reads from the far end to the start.
             self.face([at(a, long), at(a, 0), at(b, 0), at(b, long)], [uv[1], uv[0], uv[3], uv[2]])
         if caps:
             low = [min(p[k] for p in profile) for k in (0, 1)]
@@ -839,6 +844,105 @@ def mark(name, wide):
     return m
 
 
+# ---- a practice arena
+
+
+def range_field(kind):
+    """107 studs of the wall around a practice arena, with a rib on its left. It has the tiers of a wall in the hall, but fewer and
+    larger plates: only what is in the arena sees it, and mostly from far away."""
+    m = Mesh(f"WallRange{kind}")
+    x, w = 14 - RANGE / 2, RANGE - 14
+    m.sweep([(0, 0), (22, 0), (22, 7), (17, 12), (15, 34), (19, 38), (19, 43), (0, 43)], (RANGE / 2, 0, 0), (-1, 0, 0), RANGE, (0, 0, 1), (0, 1, 0), [None, "dark", "plain graphite", "graphite", "plain graphite", "hazard", "grate", None], caps=False)
+    m.plate(x, 43, w, 345, 0, 1.6, face="plain graphite", bevel=0.1)
+    m.packed(x, 45, w, 72, GRAPHITE, (4, 7))
+    m.sweep([(0, 119), (13, 119), (15, 121), (15, 129), (13, 131), (0, 131)], (RANGE / 2, 0, 0), (-1, 0, 0), w, (0, 0, 1), (0, 1, 0), ["dark", "steel", "pipes", "steel", "plain graphite", None], caps=False)
+    m.plate(x + 4, 117, w - 8, 2.4, 3, 9, face="warm", bevel=0.2)
+    if kind == "A":
+        m.packed(x, 133, w, 92, WHITE, (5, 8))
+    elif kind == "B":
+        m.packed(x, 133, w - 34, 92, WHITE, (5, 8))
+        m.plate(x + w - 32, 134, 30, 90, 0, 5, face="graphite", bevel=1.2)
+        m.plate(x + w - 27, 140, 20, 78, 5, 3, face="plain orange", bevel=1.6, cut=4)
+    else:
+        for k in range(2):
+            m.plate(x + 1, 134 + k * 46, w - 2, 44, 1.6, 1.6, face="cell", bevel=0.4, scale=2)
+        q = math.atan2(80, w - 16)
+        for s in (-1, 1):
+            m.slab((x + w / 2, 179, 3), (math.cos(q), s * math.sin(q), 0), (-s * math.sin(q), math.cos(q), 0), 104, 6, 4, "beam", bevel=0.7)
+        m.drum((x + w / 2, 179, 3), (x + w / 2, 179, 9), 8, "plain graphite", 20, "plain white")
+    m.packed(x, 227, w, 28, VENT[:1] + GRAPHITE, (3, 5))
+    m.packed(x, 257, w, 84, WHITE, (5, 8))
+    m.plate(x, 343, w, 42, 1.6, 2, face="cell", bevel=0.4, scale=3)
+    m.tube([(x, 364, 15), (RANGE / 2, 364, 15)], 9, "plain white", 14, caps=False)
+    # The top of the wall leans over the arena, with a strip of light under it.
+    m.sweep([(0, 387), (18, 387), (26, 396), (26, 424), (14, 440), (0, 440)], (RANGE / 2, 0, 0), (-1, 0, 0), RANGE, (0, 0, 1), (0, 1, 0), ["dark", "warm", "beam", "plain graphite", "grate", None], caps=False)
+    m.sweep([(-7, 0), (7, 0), (7, 20), (3, 26), (-3, 26), (-7, 20)], (7 - RANGE / 2, 43, 0), (0, 1, 0), 345, (-1, 0, 0), (0, 0, 1), [None, "beam", "plain white", "cool", "plain white", "beam"], caps=False)
+    m.block((7 - RANGE / 2, 125, 14), (18, 14, 30), "plain orange", 1.2)
+    m.block((7 - RANGE / 2, 241, 14), (18, 14, 30), {"front": "beam", "all": "plain graphite"}, 1.2)
+    return m
+
+
+def range_corner():
+    """The tower in a corner of a practice arena, with a rack of floodlights. Its front looks at the middle of the arena."""
+    m = Mesh("WallRangeCorner")
+    m.sweep([(-58, -42), (58, -42), (24, 26), (-24, 26)], (0, 0, 0), (0, 1, 0), 452, (-1, 0, 0), (0, 0, 1), [None, "graphite", "plain white", "graphite"])
+    m.block((0, 22, 16), (64, 44, 36), {"front": "graphite", "all": "plain graphite"}, 3)
+    m.plate(-26, 8, 52, 12, 34, 1, face="hazard", bevel=0.3)
+    for y in (125, 241, 394):
+        m.block((0, y, 14), (62, 14, 34), "plain orange" if y == 125 else {"front": "beam", "all": "plain graphite"}, 1.6)
+    for y in (60, 146, 262):
+        m.plate(-5, y, 10, 86, 26, 1.6, face="cool", bevel=0.4)
+    # The rack leans down to the floor.
+    q = math.radians(28)
+    tilt = lambda v: (v[0], v[1] * math.cos(q) - v[2] * math.sin(q), v[1] * math.sin(q) + v[2] * math.cos(q))
+    at = lambda x, y, z: add((0, 484, 20), tilt((x, y, z)))
+    m.block(at(0, 0, 0), (150, 56, 8), {"front": "beam", "back": "graphite", "all": "plain graphite"}, 1.4, tilt)
+    for x in (-54, -18, 18, 54):
+        for y in (-13, 13):
+            m.drum(at(x, y, 4), at(x, y, 11), 11, "plain orange", 14, "warm")
+    for s in (-1, 1):
+        m.tube([(s * 20, 446, 0), at(s * 20, 0, -4)], 3, "plain graphite", 10)
+    return m
+
+
+def range_target():
+    """A round target for the far wall of a practice arena, 150 studs wide, on a frame."""
+    m = Mesh("WallRangeTarget")
+    for s in (-1, 1):
+        m.block((s * 50, 200, 30), (12, 330, 10), {"front": "beam", "left": "beam", "right": "beam", "all": "plain graphite"}, 1)
+    for y in (90, 310):
+        m.block((0, y, 32), (130, 12, 8), {"front": "beam", "all": "plain graphite"}, 1)
+    for k, (r, row) in enumerate(((78, "graphite"), (72, "white"), (54, "orange"), (38, "white"), (20, "orange"))):
+        m.drum((0, 200, 36 + 2 * k), (0, 200, 39 + 2 * k), r, "plain graphite", 40, f"plain {row}")
+    return m
+
+
+def range_cover(name, wide, high, deep):
+    """What a mech can hide behind: plates and a cap around the solid block of giant_practice.luau."""
+    m = Mesh(f"WallRange{name}")
+    for turn, long, far in ((0, wide, deep / 2), (90, deep, wide / 2), (180, wide, deep / 2), (270, deep, wide / 2)):
+        side = Mesh(f"{name}{turn}")
+        side.plate(-long / 2, 0, long, 16, 0, 4.4, face="hazard", bevel=0.8)
+        side.packed(-long / 2, 17, long, high * 0.36, GRAPHITE, (2.4, 4))
+        side.plate(-long / 2 + 2, high * 0.36 + 18.5, long - 4, 4, 0, 1.4, face="warm", bevel=0.3)
+        side.packed(-long / 2, high * 0.36 + 24, long, high * 0.64 - 34, WHITE, (2.4, 4))
+        q = math.radians(turn)
+        m.take(side, {"at": (math.sin(q) * far, 0, math.cos(q) * far), "turn": turn})
+    m.block((0, high - 3, 0), (wide + 12, 12, deep + 12), {"top": "grate", "bottom": "plain graphite", "all": "beam"}, 1.6)
+    for x in (-1, 1):
+        for z in (-1, 1):
+            m.block((x * wide / 2, high / 2, z * deep / 2), (9, high - 12, 9), "plain orange", 1.4, skip="topbottom")
+    return m
+
+
+def range_floor():
+    m = Mesh("FloorRange", "floor")
+    m.tint = RANGE_FLOOR
+    corners = [(-ACROSS, FAR), (ACROSS, FAR), (ACROSS, NEAR), (-ACROSS, NEAR)]
+    m.face([(x, 0, z) for x, z in corners], [(x / 128, -z / 128) for x, z in corners], [(0, 1, 0)] * 4)
+    return m
+
+
 # ---- what stands around
 
 
@@ -1247,6 +1351,7 @@ def pieces():
     made = [field_low(k) for k in ("Shutter", "Vents", "Pipes", "Tanks")] + [field_mid(k) for k in "ABC"] + [field_high(k) for k in ("Plain", "Armor")]
     made += [field_glass(), field_shade(), rib(), riser(), way_floor(), way_ceiling(), pier_nose(), pier_side(), shaft_panel(), roof_seam(), door_frame(), door_lintel(), door_leaf("A"), door_leaf("B"), truss(), roof_panel("Skylight"), roof_panel("Ducts"), lamp_bank(), spine(), roof_arm(), trench(), runway(90), runway(134), track(), floor_seam(), stage_light(), floor_ring(True), floor_ring(False), floor_line()]
     made += [floor_piece("FloorLane", DOOR, DOOR + 361, 0.05, LANE), floor_piece("FloorBay", DOOR + 361, WALL, 0.05, APRON)]
+    made += [range_field(k) for k in "ABC"] + [range_corner(), range_target(), range_cover("Block", 130, 200, 60), range_cover("Shield", 40, 140, 160), range_floor()]
     made += [robot_arm(), reach_arm(), gantry(), hauler(), barrier(), screen_frame()] + [cargo(k) for k in ("Crates", "Tanks", "Reel", "Bench")]
     made += [mark(str(i), 60) for i in range(10)] + [mark(k, w) for k, w in SIZES.items()] + [picture(f"Screen{k}", box, 94) for k, box in SCREENS.items()]
     return made + [mirrored(m) for m in made if m.name in ("DoorFrame", "DoorLintel", "PropArm", "PropReach", "RoofArm")]
@@ -1466,6 +1571,54 @@ def way_in():
     return put
 
 
+def practice():
+    """What stands in a practice arena, in the axes of `way_in`."""
+    pick, seen = random.Random("Range"), None
+    put = [{"piece": "FloorRange", "at": (0, 0, 0), "turn": 0}]
+    at = lambda name, x, z, turn=0, y=0.0, **more: put.append({"piece": name, "at": (x, y, z), "turn": turn, **more})
+    middle = (NEAR + FAR) / 2
+
+    def wall(x, z, turn, long, count):
+        """Fields from one end to the other, around the middle of a wall. No two neighbors are the same."""
+        nonlocal seen
+        q, step = math.radians(turn), long / count
+        for k in range(count):
+            off = (k + 0.5) * step - long / 2
+            seen = pick.choice([kind for kind in "ABC" if kind != seen])
+            at(f"WallRange{seen}", x + math.cos(q) * off, z - math.sin(q) * off, turn, wide=step / RANGE)
+
+    front = WIDE / 2 + 38
+    wall(0, FAR, 180, 2 * ACROSS, 14)
+    for s in (-1, 1):
+        wall(s * ACROSS, middle, -s * 90, FAR - NEAR, 12)
+        wall(s * (front + ACROSS) / 2, NEAR, 0, ACROSS - front, 5)
+        for z, turn in ((NEAR, -s * 45), (FAR, -s * 135)):
+            at("WallRangeCorner", s * ACROSS, z, turn)
+        for name in ("DoorFrame", "DoorLintel"):
+            at(name if s > 0 else f"{name}Mirror", s * WIDE / 2, NEAR)
+        at("WallRangeTarget", s * 321, FAR, 180)
+        # The solid blocks of giant_practice.luau.
+        at("WallRangeBlock", s * 625, middle)
+        at("WallRangeShield", s * 187.5, middle + s * 190)
+        for x, z, wide in ((625, middle, 210), (187.5, middle + s * 190, 200)):
+            at("MarkBlob", s * x, z, y=0.1, flat=True, scale=wide)
+        for z in (NEAR + 80, NEAR + 180):
+            at("MarkArrow", s * 60, z, 180, y=0.14, flat=True)
+        for k, z in enumerate((-321, 0, 321)):
+            at(f"Mark{k + 1}", s * 700, middle + z, 180, y=0.14, flat=True, scale=1.2)
+        for x, z, turn in ((90, -210, 20), (330, -120, 70), (420, 260, -30), (120, 330, 10)):
+            at("MarkScuff", s * x, middle + z, turn * s, y=0.12, flat=True, scale=2)
+            at("MarkTracks", s * (x + 60), middle - z, 90 - turn * s, y=0.12, flat=True, scale=1.6)
+    at("WallRangeTarget", 0, FAR, 180)
+    at("MarkCrest", 0, NEAR + 18.6, y=HIGH + 19, scale=0.42)
+    at("MarkCrest", 0, middle, 180, y=0.14, flat=True, scale=2.6)
+    # A line across the floor at each row of spots where mechs appear.
+    for z in (-321, 0, 321):
+        for k in range(12):
+            at("FloorLine", (k - 5.5) * PITCH, middle + z - 60, y=-0.02)
+    return put
+
+
 # At its lowest graphics level Roblox draws nothing whose nearest point is more than 500 studs away (tried in Studio on
 # 2026-12-24), and in a bay most walls are. So all that stands still is joined into large meshes that each reach through the
 # whole bay: the camera is always inside them. The same bays of every hall use the same ones. It also costs far fewer draw calls.
@@ -1477,7 +1630,7 @@ def part_of(item):
     name = item["piece"]
     if name.startswith(("DoorLeaf", "Prop", "Mark#")):
         return None
-    if name in ("FloorLane", "FloorBay", "WayFloor"):
+    if name in ("FloorLane", "FloorBay", "WayFloor", "FloorRange"):
         return name
     # What hangs over the mechs. The game can hide it for a pilot whose mech is too tall for the room.
     if name.startswith(("Roof", "DoorLintel")) or name in ("MarkLift", "MarkPractice", "WayCeiling"):
@@ -1527,6 +1680,11 @@ def joined_way():
     return made
 
 
+@functools.cache
+def joined_practice():
+    return join(practice(), dict.fromkeys(("Walls", "Ground", "Roof"), "Range"))
+
+
 def layout(version):
     """What gets placed in a bay: the large meshes of its version, and the pieces that are not part of them. The bay with the way
     in on its right also places the doorway."""
@@ -1535,7 +1693,7 @@ def layout(version):
         # Half a bay further around the arena, and ASIDE from there.
         q = math.atan(TURN)
         x, z = DOCK * math.sin(q) + ASIDE * math.cos(q), DOCK * math.cos(q) - ASIDE * math.sin(q) - DOCK
-        put += [{"piece": m.name, "at": (x, 0, z), "turn": math.degrees(q)} for m in joined_way()]
+        put += [{"piece": m.name, "at": (x, 0, z), "turn": math.degrees(q)} for m in joined_way() + joined_practice()]
     return put + [item for item in everything(version) if part_of(item) is None]
 
 
@@ -1553,7 +1711,7 @@ def to_blender(m):
 
 def placed():
     """Every mesh that a hangar needs, once."""
-    large = [m for version in VERSIONS for m in joined(version)] + joined_way()
+    large = [m for version in VERSIONS for m in joined(version)] + joined_way() + joined_practice()
     used = {item["piece"] for version in VERSIONS for item in layout(version)} | {f"Mark{digit}" for digit in range(10)}
     return {m.name: m for m in pieces() + large if m.name in used}
 

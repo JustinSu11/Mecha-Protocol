@@ -1,7 +1,7 @@
 --!nocheck
 -- The modeled pieces on all 32 bays, as models/map/bay_look.luau places them by docs/maps/hangar-look.md: every bay shows its own
 -- number, the four leaves of its door come down with the plain ones, one arm on each side waits for the mech unless a way into a
--- practice arena runs there, the ends of each hall are closed, and none of it is solid.
+-- practice arena runs there, the ends of each hall are closed, the practice arenas are dressed, and none of it is solid.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
@@ -61,8 +61,9 @@ for slot = 1, 32 do
 		if digit and at.Y > 200 then
 			table.insert(digits, { digit = digit, x = -at.X })
 		end
-		if string.match(part.Name, "^BayWalls") and part.Name ~= "BayWallsWay" then
-			walls[string.match(part.Name, "^BayWalls(%u%l+)%d*$") or ""] = true
+		local version = string.match(part.Name, "^BayWalls(%u%l+)%d*$")
+		if version and version ~= "Way" and version ~= "Range" then
+			walls[version] = true
 			assert(math.abs(at.X) < 80, `the walls of bay {two} are somewhere else`)
 		end
 		if part:HasTag("ServiceArm") then
@@ -120,5 +121,15 @@ for _, slot in Plan.PRACTICE do
 		math.abs(at.X - 20) < 1 and at.Z > Plan.DOCK,
 		`the doorway after bay {slot} stands {at.X} studs beside its line`
 	)
+end
+
+-- The modeled practice arena stands inside the plain one: its walls reach from one plain wall to the other, and its floor is the
+-- one that shows.
+for index, slot in Plan.PRACTICE do
+	local arena = ring.PracticeArenas[string.format("Practice%02d", index)]
+	local floor = ring[string.format("Look%02d", slot)].BayFloorRangeFloor
+	local gap = arena.Zone.CFrame:PointToObjectSpace(floor.CFrame.Position)
+	assert(math.abs(gap.X) < 1 and math.abs(gap.Z) < 1, `the floor of practice arena {index} lies {gap} beside it`)
+	assert(arena.Slab.Transparency == 1 and arena.Slab.CanCollide, `practice arena {index} shows its plain floor`)
 end
 print("ok: all 32 bays show their number, their door, their arms, their walls and their doorways")

@@ -2,8 +2,9 @@
 -- Puts the modeled pieces of docs/maps/hangar-look.md in front of the plain parts that giant_bay.luau built.
 --
 -- `local dress = require(bay_look)(require(bay_pieces), ids)` loads the meshes and pictures by their uploads in models/assets.json.
--- `dress(yard, slot, practice)` then dresses one bay and its dock. `practice` is "Left" or "Right" if a way into a practice
--- arena runs past the bay there, as in giant_bay.luau. Build the bay and its dock first. Nothing this places is solid.
+-- `dress(yard, slot, practice, ending)` then dresses one bay and its dock. `practice` is "Left" or "Right" if a way into a
+-- practice arena runs past the bay there, and `ending` if its hall ends there, as in giant_bay.luau. "Right" also dresses that
+-- arena. Build the bay, its dock and the arena first. Nothing this places is solid.
 -- Running it again replaces only what it made. A mesh or a look that isn't uploaded yet can come as an Instance, to try it out.
 local AssetService = game:GetService("AssetService")
 
@@ -164,6 +165,16 @@ return function(list, ids)
 			end
 		end
 		look.Parent = ring
+		-- The practice arena behind this bay, if it stands already.
+		for _, arena in if practice == "Right" then ring.PracticeArenas:GetChildren() else {} do
+			for _, part in if arena:GetAttribute("Slot") == slot then arena:GetChildren() else {} do
+				if part.Name == "Slab" then
+					part.Transparency = 1
+				elseif part.Transparency == 0 then
+					part.Color = Color3.fromHex(GROUND.Wall)
+				end
+			end
+		end
 
 		local dressed = 0
 		local dock = ring.Docks:FindFirstChild(`Dock{two}`)
