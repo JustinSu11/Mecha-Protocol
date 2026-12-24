@@ -34,6 +34,7 @@ local services: { [string]: any } = {
 				end,
 			},
 			EffectColor = EffectColor,
+			FxImages = { Glow = "glow" },
 			RailFx = RailFx,
 			Vfx = {},
 		}),
@@ -67,6 +68,9 @@ local Rails = luau.load(fs.readFile("src/client/Rails.luau"), {
 			new = function(class)
 				local made: any = { class = class }
 				world[made] = true
+				function made:SetTextureOffset(offset: number)
+					self.offset = offset
+				end
 				function made:Destroy()
 					world[self] = nil
 					for item in table.clone(world) do
@@ -89,7 +93,7 @@ local Rails = luau.load(fs.readFile("src/client/Rails.luau"), {
 			end,
 		},
 		Random = { new = pair },
-		Enum = { PreferredInput = { Touch = "Touch" } },
+		Enum = { PreferredInput = { Touch = "Touch" }, TextureMode = { Stretch = "Stretch" } },
 		CFrame = CFrame,
 		Vector3 = Vector3,
 		Color3 = { new = pair, fromRGB = pair },
@@ -143,14 +147,26 @@ local function solid(beam: any, share: number): number
 	return 1 - (first + (last - first) * (share * beam.Segments - segment))
 end
 
+-- Whether a strip fades to both of its sides: it shows a thin slice out of the middle of the picture of a round glow.
+local function isSoft(beam: any): boolean
+	return beam.Texture == "glow"
+		and beam.TextureMode == "Stretch"
+		and beam.TextureSpeed == 0
+		and math.abs(beam.offset - 0.5) + beam.TextureLength <= 0.05
+end
+
 -- How solid the shot is `along` studs from the gun, for each strip there from the widest to the thinnest.
-local function across(from: any, along: number): { { wide: number, solid: number } }
+local function across(from: any, along: number): { { wide: number, solid: number, isSoft: boolean } }
 	local found = {}
 	for _, beam in beams() do
 		local first = (beam.Attachment0.Position - from).Magnitude
 		local last = (beam.Attachment1.Position - from).Magnitude
 		if along >= first and along < last then
-			table.insert(found, { wide = beam.Width0, solid = solid(beam, (along - first) / (last - first)) })
+			table.insert(found, {
+				wide = beam.Width0,
+				solid = solid(beam, (along - first) / (last - first)),
+				isSoft = isSoft(beam),
+			})
 		end
 	end
 	table.sort(found, function(a, b)
@@ -173,8 +189,10 @@ for _, distance in { 5, 60, 700, 5000 } do
 		assert(#strips > 0, "The beam has a gap")
 		assert(strips[#strips].solid > 0.9, "The middle of the beam is see-through")
 		assert(strips[1].wide >= RailFx.looks.JunkRailgun.wide, "The beam is thinner than its glow")
-		-- Its glow ended in straight lines along the beam (2026-12-24).
-		assert(strips[1].solid <= 0.1, "The glow of the beam has a hard edge")
+		-- Its glow ended in straight lines along the beam, and after that in stripes (2026-12-24).
+		for index = 1, #strips - 1 do
+			assert(strips[index].isSoft, "The glow of the beam has a hard edge")
+		end
 	end
 	-- It was a flat bar with straight ends (2026-12-24).
 	for _, along in { 0, distance - 0.001 } do

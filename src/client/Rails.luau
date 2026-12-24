@@ -9,6 +9,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Barrel = require(Shared:WaitForChild("Barrel"))
 local Detail = require(Shared:WaitForChild("Detail"))
 local EffectColor = require(Shared:WaitForChild("EffectColor"))
+local FxImages = require(Shared:WaitForChild("FxImages"))
 local RailFx = require(Shared:WaitForChild("RailFx"))
 local Vfx = require(Shared:WaitForChild("Vfx"))
 local Bursts = require(script.Parent:WaitForChild("Bursts"))
@@ -26,21 +27,11 @@ local ARC_CLEAR = 0.45
 -- The thread around the beam: studs between two of its corners, how far it turns there, and how far out it is.
 local THREAD_STEP, THREAD_TURN, THREAD_OUT = 2, 0.9, 2.2
 -- The glow of the beam from its middle to its edge: how wide each strip of it is, as a share of `look.wide`, and how
--- see-through it starts. So many thin steps look like one soft edge. The strips from `DARK` on are dark, so that the beam
--- stands out from a bright sky.
-local GLOWS = {
-	{ 0.55, 0.25 },
-	{ 0.75, 0.45 },
-	{ 0.95, 0.55 },
-	{ 1.2, 0.65 },
-	{ 1.5, 0.75 },
-	{ 1.85, 0.84 },
-	{ 2.2, 0.82 },
-	{ 2.6, 0.87 },
-	{ 3, 0.91 },
-	{ 3.5, 0.94 },
-}
-local DARK = 7
+-- see-through it starts. The last one is dark, so that the beam stands out from a bright sky.
+local GLOWS = { { 1.8, 0 }, { 3.2, 0.2 }, { 5, 0.45 } }
+local DARK = 3
+-- These strips are soft on both sides. They show a slice this thin out of the middle of a round glow.
+local SLICE = 0.01
 -- The beam fades over this many studs at both ends, instead of ending in a straight line. A short one has a third left.
 local FADES = 14
 local WHITE = Color3.new(1, 1, 1)
@@ -66,6 +57,17 @@ local function strip(from: Attachment, to: Attachment, color: Color3, width: num
 	made.LightEmission = if glows then 1 else 0
 	made.Transparency = NumberSequence.new(0)
 	made.Parent = from
+	return made
+end
+
+-- A strip that fades to both of its sides, and not to its ends.
+local function softStrip(from: Attachment, to: Attachment, color: Color3, width: number): Beam
+	local made = strip(from, to, color, width, false)
+	made.Texture = FxImages.Glow or ""
+	made.TextureMode = Enum.TextureMode.Stretch
+	made.TextureLength = SLICE
+	made.TextureSpeed = 0
+	made:SetTextureOffset(0.5)
 	return made
 end
 
@@ -217,7 +219,7 @@ local function beam(look: RailFx.Look, from: Vector3, to: Vector3, isLight: bool
 		local glows = {}
 		for order, glow in GLOWS do
 			local color = if order >= DARK then look.dark else look.color
-			local made = strip(before, after, rgb(color), look.wide * glow[1], false)
+			local made = softStrip(before, after, rgb(color), look.wide * glow[1])
 			made.ZOffset = -0.1 * order
 			table.insert(glows, made)
 		end
