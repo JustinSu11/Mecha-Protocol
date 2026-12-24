@@ -1,7 +1,8 @@
 --!strict
 -- Once the lid of a lift has slid away, nothing but its floor is left between the mech in the shaft and the sky. On
 -- 2026-12-24 a black sheet still lay in the opening, from when the ground wasn't cut open yet. It hid the rider's own mech
--- until it came through. Terrain also stuck through a corner of the shaft's walls then.
+-- until it came through. Terrain also stuck through a corner of the shaft's walls then, and scrap that was strewn there
+-- hung in the air over the open shaft.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
@@ -77,10 +78,28 @@ for _, side in { -1, 1 } do
 	piece(shaft, "Flange", Vector3.new(164, 3, 11), Vector3.new(0, -1.4, 82 * side))
 end
 
+-- Scrap in the arena, measured from the place where the lift comes up.
+local site = CFrame.new(300, 40, -500) * CFrame.Angles(0, 0.6, 0)
+local dressing = add(yard:FindFirstChild("Arena"), "Dressing", "Folder")
+local function strew(name: string, offset: any, size: any): any
+	local item = add(dressing, name, "Part")
+	item.Size, item.CanCollide, item.CanQuery = size, false, false
+	item.CFrame = site * CFrame.new(offset)
+	item.Position = item.CFrame.Position
+	return item
+end
+local SHEET = Vector3.new(40, 12, 24)
+local inOpening = strew("SheetA", Vector3.new(-50, 2, 30), SHEET)
+-- Its middle is beside the lift, but it reaches over the opening.
+local overEdge = strew("Girder", Vector3.new(90, 2, 0), SHEET)
+local beside = strew("Tire", Vector3.new(130, 2, 0), SHEET)
+local above = strew("Barrel", Vector3.new(0, 400, 0), SHEET)
+
 local lifts = Lifts.take(yard)
 assert(#lifts == 1, "The lift was not taken off the map")
-local site = CFrame.new(300, 40, -500) * CFrame.Angles(0, 0.6, 0)
 Lifts.place(yard, lifts[1], site)
+assert(not inOpening.Parent and not overEdge.Parent, "Scrap hangs in the air over the opening of a lift")
+assert(beside.Parent == dressing and above.Parent == dressing, "A lift takes scrap away that isn't in its way")
 
 -- A floor 192 studs down with a mech on it has to come up through here.
 local WAY_HALF, WAY_LOW = 74, -190
@@ -140,5 +159,8 @@ for _, hole in holes do
 		end
 	end
 end
+
+Lifts.remove(lifts[1])
+assert(inOpening.Parent == dressing and overEdge.Parent == dressing, "The scrap doesn't come back when the lift goes")
 
 print("ok: a lift's opening is free, and its shaft stands clear of the ground")

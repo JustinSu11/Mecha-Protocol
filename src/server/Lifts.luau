@@ -5,7 +5,8 @@ local Lifts = {}
 
 -- The terrain a lift dug out where it stands, to put back when it goes.
 type Hole = { corner: Vector3int16, ground: TerrainRegion }
--- `pieces` is everything in the lift, measured from the middle of its raised floor. `half` is half its size.
+-- `pieces` is everything in the lift, measured from the middle of its raised floor. `half` is half its size. `scrap` is
+-- what was strewn over its opening, with the folder it goes back to.
 export type Lift = {
 	model: Model,
 	platform: BasePart,
@@ -13,6 +14,7 @@ export type Lift = {
 	pieces: { [BasePart]: CFrame },
 	half: Vector3,
 	hole: Hole?,
+	scrap: { [BasePart]: Instance },
 }
 
 -- A lift stands this far above the ground, so the ground doesn't flicker through its lid.
@@ -23,6 +25,9 @@ local CELL = 4
 -- Terrain rounds off the corners of a hole, and stuck through the walls of the shaft there. So this far below the ground, in
 -- studs, the hole is this much wider on each side.
 local CRUST, WIDER = 3 * CELL, 2 * CELL
+
+-- The small scrap that is strewn over the arena. Mechs drive through it, and lifts come up under it.
+local litter: { BasePart } = {}
 
 local function part(parent: Instance, name: string): BasePart
 	local found = parent:FindFirstChild(name)
@@ -70,7 +75,7 @@ function Lifts.take(yard: Model): { Lift }
 	local points, arena, ground =
 		yard:FindFirstChild("SpawnPoints"), yard:FindFirstChild("Arena"), yard:FindFirstChild("Foundations")
 	local shafts = arena and arena:FindFirstChild("Shafts")
-	assert(points and shafts and ground, "The yard needs SpawnPoints, Arena.Shafts and Foundations")
+	assert(points and arena and shafts and ground, "The yard needs SpawnPoints, Arena.Shafts and Foundations")
 	local lifts: { Lift } = {}
 	for _, model in points:GetChildren() do
 		assert(model:IsA("Model"), `{model.Name} isn't a lift`)
@@ -90,12 +95,36 @@ function Lifts.take(yard: Model): { Lift }
 		end
 		fillHole(ground, frame, half)
 		model.Parent = nil
-		table.insert(
-			lifts,
-			{ model = model, platform = platform, hatch = hatch, pieces = pieces, half = half, hole = nil }
-		)
+		table.insert(lifts, {
+			model = model,
+			platform = platform,
+			hatch = hatch,
+			pieces = pieces,
+			half = half,
+			hole = nil,
+			scrap = {},
+		})
+	end
+	local dressing = arena:FindFirstChild("Dressing")
+	for _, item in if dressing then dressing:GetDescendants() else {} do
+		if item:IsA("BasePart") and not item.CanCollide and item.Transparency < 1 then
+			table.insert(litter, item)
+		end
 	end
 	return lifts
+end
+
+-- Takes away the scrap over the opening of a lift. It would hang in the air there once the lid is open.
+local function clearOpening(lift: Lift, site: CFrame)
+	for _, item in litter do
+		local offset = site:PointToObjectSpace(item.Position)
+		local reach = (lift.platform.Size.X + item.Size.Magnitude) / 2
+		local folder = item.Parent
+		if folder and math.max(math.abs(offset.X), math.abs(offset.Z)) < reach and math.abs(offset.Y) < lift.half.Y then
+			lift.scrap[item] = folder
+			item.Parent = nil
+		end
+	end
 end
 
 -- Puts a lift in the arena with its lid closed and its floor raised. `site` is the ground it stands on.
@@ -129,6 +158,7 @@ function Lifts.place(yard: Model, lift: Lift, site: CFrame)
 		Vector3.new(half.X * 2 - CELL + WIDER * 2, half.Y - CRUST, half.Z * 2 - CELL + WIDER * 2),
 		Enum.Material.Air
 	)
+	clearOpening(lift, site)
 	for piece, offset in lift.pieces do
 		piece.CFrame = site * CFrame.new(0, ABOVE, 0) * offset
 	end
@@ -144,6 +174,10 @@ function Lifts.remove(lift: Lift)
 		workspace.Terrain:PasteRegion(hole.ground, hole.corner, true)
 		lift.hole = nil
 	end
+	for item, folder in lift.scrap do
+		item.Parent = folder
+	end
+	table.clear(lift.scrap)
 end
 
 return Lifts
