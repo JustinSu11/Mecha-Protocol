@@ -1,0 +1,1011 @@
+===== ROUND 4 (cd0a3273), SERVER: automatic test, then by hand. Times are UTC. No errors
+mech 161 at -2, 52.29999923706055, 4169 trying nil !08:19:32 SLOW 78,R4 227
+SERVER LOG ROUND 4 FINAL
+15:59:32 WARN The archive can't reach its data stores: You must publish this place to the web to access DataStore.
+15:59:32 WARN Clans can't reach their data stores: You must publish this place to the web to access DataStore.
+15:59:33 WARN Studio tester kit: every part, crate and color. It is never saved. Set Workspace TesterKit to false to stop
+15:59:33 WARN Couldn't look up <player>'s weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+15:59:33 YARDTEST PASS the player has a dock after 0.5 s
+15:59:37 WARN ContentId: rbxassetid://115134932731396 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+15:59:37 WARN ContentId: rbxassetid://93628933324185 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+15:59:37 WARN ContentId: rbxassetid://75355545018276 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+15:59:37 WARN ContentId: rbxassetid://131402405520618 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+15:59:37 WARN ContentId: rbxassetid://119946395987867 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+15:59:37 WARN ContentId: rbxassetid://98062665205018 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+15:59:37 WARN ContentId: rbxassetid://124147885145102 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+15:59:37 WARN ContentId: rbxassetid://139075292832531 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+15:59:37 WARN ContentId: rbxassetid://118525144999552 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+15:59:37 WARN ContentId: rbxassetid://79215389122954 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+15:59:37 WARN ContentId: rbxassetid://100486839126555 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+15:59:37 WARN ContentId: rbxassetid://88757158912102 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+15:59:37 WARN ContentId: rbxassetid://79668707617903 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+15:59:37 WARN ContentId: rbxassetid://76566575554849 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+15:59:37 WARN ContentId: rbxassetid://106170659087943 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+15:59:37 WARN ContentId: rbxassetid://81263855969006 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+15:59:40 YARDTEST the player's dock is Dock01
+15:59:40 YARDTEST PASS 8 of 8 practice targets stand in the yard
+15:59:40 YARDTEST PASS no bots in the hangar (0: )
+15:59:40 YARDTEST PASS the match knows that this map has a yard
+15:59:41 YARDTEST PASS from the floor in 0 s
+15:59:46 YARDTEST the spectator sits 1997 studs from their dock
+15:59:46 YARDTEST PASS from a spectator's seat in 0.7 s (seated first: true)
+15:59:51 YARDTEST PASS the player queues and leaves the queue again
+16:00:01 YARDTEST PASS no match takes them along, and their mech stays in its dock
+16:00:38 YARDTEST PASS giant, on foot in the hall: the player isn't in the mech
+16:00:38 YARDTEST PASS giant, on foot in the hall: FIGHT queues the player (no problem)
+16:00:45 YARDTEST PASS giant, on foot in the hall: the match starts 6.8 s after FIGHT
+16:00:45 YARDTEST PASS giant, on foot in the hall: the player is in their mech and in the match
+16:00:45 YARDTEST FAIL giant, on foot in the hall: nobody is queued for the match after it
+16:00:46 YARDTEST FAIL giant, on foot in the hall: the mech moved 18854.6 studs before the loading screen covers it
+16:00:48 YARDTEST PASS giant, on foot in the hall: the loading screen stays 3.8 s
+16:00:49 YARDTEST PASS giant, on foot in the hall: the countdown shows 6 s on the way up
+16:00:49 YARDTEST PASS giant, on foot in the hall, when the screen goes away: 16 mechs, 0 without a lift, feet at most 2 studs off (<player>, hover gap 0), leaning 0 degrees, 0 studs over the edge
+16:00:55 YARDTEST PASS giant, on foot in the hall: up after 5.5 s
+16:00:55 YARDTEST PASS giant, on foot in the hall, when the lift is up: 16 mechs, 0 without a lift, feet at most 1 studs off (Mad Bucket, hover gap 8), leaning 0 degrees, 0 studs over the edge
+16:00:55 YARDTEST PASS giant, on foot in the hall: 16 mechs in the match, bots included, 16 are needed
+16:00:55 YARDTEST giant, on foot in the hall, the player's side at "Loading" (6.9 s): camera 493 studs from the mech, under it Floor 51 studs down, 0 lifts are loaded, the arena's edge not
+16:00:55 YARDTEST giant, on foot in the hall, PASS the loading screen hides the jump to the arena
+16:00:55 YARDTEST giant, on foot in the hall, the player's side sees the mech jump 0.8 s after the start of "Loading"
+16:00:55 YARDTEST giant, on foot in the hall, the player's side at "Launching" (10.7 s): camera 292 studs from the mech, under it Platform 52 studs down, 13 lifts are loaded, the arena's edge too
+16:00:55 YARDTEST giant, on foot in the hall, the player's side at "Raised" (16.7 s): camera 831 studs from the mech, under it Platform 52 studs down, 16 lifts are loaded, the arena's edge too
+16:00:55 YARDTEST giant, on foot in the hall, PASS the loading screen comes 0 s after "Loading"
+16:00:55 YARDTEST giant, on foot in the hall, PASS the loading screen goes away 0 s after "Launching"
+16:00:55 YARDTEST giant, on foot in the hall, the camera is at most 831 studs from the mech on the way up
+16:00:55 YARDTEST giant, on foot in the hall, the longest frame during "Loading" takes 106 ms
+16:00:55 YARDTEST giant, on foot in the hall, the longest frame during "Launching" takes 27 ms
+16:00:55 YARDTEST giant, on foot in the hall, the longest frame during "Raised" takes 67 ms
+16:00:55 YARDTEST giant, on foot in the hall, the longest frame during "Ready" takes 1052 ms
+16:01:01 YARDTEST PASS giant, on foot in the hall: 6 s into the fight the mech is at height 54
+16:01:15 YARDTEST PASS giant, on foot in the hall: the mech is back in its dock (53 studs from its middle)
+16:01:15 YARDTEST PASS giant, on foot in the hall: 0 mechs are left over
+16:01:46 YARDTEST PASS lopsided, falling over the stage: FIGHT queues the player (no problem)
+16:01:52 YARDTEST PASS lopsided, falling over the stage: the match starts 6.4 s after FIGHT
+16:01:52 YARDTEST PASS lopsided, falling over the stage: the player is in their mech and in the match
+16:01:52 YARDTEST FAIL lopsided, falling over the stage: nobody is queued for the match after it
+16:01:53 YARDTEST PASS lopsided, falling over the stage: the mech moved 0 studs before the loading screen covers it
+16:01:56 YARDTEST PASS lopsided, falling over the stage: the loading screen stays 3.8 s
+16:01:57 YARDTEST PASS lopsided, falling over the stage: the countdown shows 6 s on the way up
+16:01:57 YARDTEST PASS lopsided, falling over the stage, when the screen goes away: 16 mechs, 0 without a lift, feet at most 2 studs off (Greasy Wrench, hover gap 0), leaning 0 degrees, 0 studs over the edge
+16:02:02 YARDTEST PASS lopsided, falling over the stage: up after 5.5 s
+16:02:02 YARDTEST PASS lopsided, falling over the stage, when the lift is up: 16 mechs, 0 without a lift, feet at most 1 studs off (Crooked Gasket, hover gap 0), leaning 0 degrees, 0 studs over the edge
+16:02:02 YARDTEST PASS lopsided, falling over the stage: 16 mechs in the match, bots included, 16 are needed
+16:02:02 YARDTEST lopsided, falling over the stage, the player's side at "Loading" (6.5 s): camera 696 studs from the mech, under it StageGuard 51 studs down, 0 lifts are loaded, the arena's edge not
+16:02:02 YARDTEST lopsided, falling over the stage, PASS the loading screen hides the jump to the arena
+16:02:02 YARDTEST lopsided, falling over the stage, the player's side sees the mech jump 0.8 s after the start of "Loading"
+16:02:02 YARDTEST lopsided, falling over the stage, the player's side at "Launching" (10.4 s): camera 317 studs from the mech, under it Platform 52 studs down, 14 lifts are loaded, the arena's edge too
+16:02:02 YARDTEST lopsided, falling over the stage, the player's side at "Raised" (16.4 s): camera 758 studs from the mech, under it Platform 52 studs down, 15 lifts are loaded, the arena's edge too
+16:02:02 YARDTEST lopsided, falling over the stage, PASS the loading screen comes 0 s after "Loading"
+16:02:02 YARDTEST lopsided, falling over the stage, PASS the loading screen goes away 0 s after "Launching"
+16:02:02 YARDTEST lopsided, falling over the stage, the camera is at most 758 studs from the mech on the way up
+16:02:02 YARDTEST lopsided, falling over the stage, the longest frame during "Loading" takes 67 ms
+16:02:02 YARDTEST lopsided, falling over the stage, the longest frame during "Launching" takes 24 ms
+16:02:02 YARDTEST lopsided, falling over the stage, the longest frame during "Raised" takes 56 ms
+16:02:02 YARDTEST lopsided, falling over the stage, the longest frame during "Ready" takes 1010 ms
+16:02:08 YARDTEST PASS lopsided, falling over the stage: 6 s into the fight the mech is at height 57
+16:02:09 WARN The leaderboard missed <player>'s score: You must publish this place to the web to access DataStore.
+16:02:10 YARDTEST PASS again, from the results: FIGHT queues the player (no problem)
+16:02:18 YARDTEST PASS again, from the results: the match starts 8 s after FIGHT
+16:02:18 YARDTEST PASS again, from the results: the player is in their mech and in the match
+16:02:18 YARDTEST FAIL again, from the results: nobody is queued for the match after it
+16:02:19 YARDTEST PASS again, from the results: the mech moved 0 studs before the loading screen covers it
+16:02:22 YARDTEST PASS again, from the results: the loading screen stays 3.9 s
+16:02:22 YARDTEST PASS again, from the results: the countdown shows 6 s on the way up
+16:02:22 YARDTEST PASS again, from the results, when the screen goes away: 8 mechs, 0 without a lift, feet at most 2 studs off (<player>, hover gap 0), leaning 0 degrees, 0 studs over the edge
+16:02:28 YARDTEST PASS again, from the results: up after 5.5 s
+16:02:28 YARDTEST PASS again, from the results, when the lift is up: 8 mechs, 0 without a lift, feet at most 1 studs off (Rusty Walrus, hover gap 0), leaning 0 degrees, 0 studs over the edge
+16:02:28 YARDTEST PASS again, from the results: 8 mechs in the match, bots included, 4 are needed
+16:02:28 YARDTEST again, from the results, FAIL the loading screen comes NEVER
+16:02:28 YARDTEST again, from the results, FAIL the loading screen goes away NEVER
+16:02:28 YARDTEST again, from the results, the camera is at most 0 studs from the mech on the way up
+16:02:28 YARDTEST again, from the results, the longest frame during "Raised" takes 21 ms
+16:02:34 YARDTEST PASS again, from the results: 6 s into the fight the mech is at height 54
+16:02:48 YARDTEST PASS again, from the results: the mech is back in its dock (225 studs from its middle)
+16:02:48 YARDTEST PASS again, from the results: 0 mechs are left over
+16:03:21 YARDTEST PASS small, from a spectator's seat: they sit and watch
+16:03:21 YARDTEST PASS small, from a spectator's seat: FIGHT queues the player (no problem)
+16:03:27 YARDTEST PASS small, from a spectator's seat: the match starts 6.2 s after FIGHT
+16:03:27 YARDTEST PASS small, from a spectator's seat: the player is in their mech and in the match
+16:03:27 YARDTEST FAIL small, from a spectator's seat: nobody is queued for the match after it
+16:03:28 YARDTEST PASS small, from a spectator's seat: the mech moved 0 studs before the loading screen covers it
+16:03:31 YARDTEST PASS small, from a spectator's seat: the loading screen stays 3.8 s
+16:03:31 YARDTEST PASS small, from a spectator's seat: the countdown shows 6 s on the way up
+16:03:31 YARDTEST PASS small, from a spectator's seat, when the screen goes away: 16 mechs, 0 without a lift, feet at most 2 studs off (<player>, hover gap 0), leaning 0 degrees, 0 studs over the edge
+16:03:37 YARDTEST PASS small, from a spectator's seat: up after 5.5 s
+16:03:37 YARDTEST PASS small, from a spectator's seat, when the lift is up: 16 mechs, 0 without a lift, feet at most 1.6 studs off (Dusty Otter, hover gap 8), leaning 0 degrees, 0 studs over the edge
+16:03:37 YARDTEST PASS small, from a spectator's seat: 16 mechs in the match, bots included, 16 are needed
+16:03:37 YARDTEST small, from a spectator's seat, the player's side at "Loading" (6.3 s): camera 258 studs from the mech, under it Floor 51 studs down, 0 lifts are loaded, the arena's edge not
+16:03:37 YARDTEST small, from a spectator's seat, PASS the loading screen hides the jump to the arena
+16:03:37 YARDTEST small, from a spectator's seat, the player's side sees the mech jump 0.8 s after the start of "Loading"
+16:03:37 YARDTEST small, from a spectator's seat, the player's side at "Launching" (10.2 s): camera 223 studs from the mech, under it Platform 52 studs down, 16 lifts are loaded, the arena's edge too
+16:03:37 YARDTEST small, from a spectator's seat, the player's side at "Raised" (16.2 s): camera 258 studs from the mech, under it Platform 52 studs down, 16 lifts are loaded, the arena's edge too
+16:03:37 YARDTEST small, from a spectator's seat, PASS the loading screen comes 0 s after "Loading"
+16:03:37 YARDTEST small, from a spectator's seat, PASS the loading screen goes away 0 s after "Launching"
+16:03:37 YARDTEST small, from a spectator's seat, the camera is at most 258 studs from the mech on the way up
+16:03:37 YARDTEST small, from a spectator's seat, the longest frame during "Loading" takes 167 ms
+16:03:37 YARDTEST small, from a spectator's seat, the longest frame during "Launching" takes 24 ms
+16:03:37 YARDTEST small, from a spectator's seat, the longest frame during "Raised" takes 61 ms
+16:03:37 YARDTEST small, from a spectator's seat, the longest frame during "Ready" takes 930 ms
+16:03:43 YARDTEST PASS small, from a spectator's seat: 6 s into the fight the mech is at height 55
+16:03:57 YARDTEST PASS small, from a spectator's seat: the mech is back in its dock (52 studs from its middle)
+16:03:57 YARDTEST PASS small, from a spectator's seat: 0 mechs are left over
+16:03:57 YARDTEST RESULT done
+16:03:57 YARDTEST ready for pictures
+16:04:14 YARDTEST the mech is out in the yard
+16:04:32 WARN Couldn't look up <player>'s weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+16:04:46 YARDTEST NOTE Queued true
+16:04:53 YARDTEST NOTE LiftState Loading
+16:04:53 YARDTEST NOTE Phase Launch
+16:04:57 YARDTEST NOTE LiftState Launching
+16:05:14 YARDTEST NOTE LiftState Raised
+16:05:14 YARDTEST NOTE Queued nil
+16:05:14 YARDTEST NOTE Phase Fight
+16:05:36 YARDTEST NOTE Phase End
+16:05:46 YARDTEST NOTE Phase Break
+16:05:46 YARDTEST NOTE LiftState Ready
+16:06:15 YARDTEST NOTE Queued true
+16:06:21 YARDTEST NOTE LiftState Loading
+16:06:21 YARDTEST NOTE Phase Launch
+16:06:25 YARDTEST NOTE LiftState Launching
+16:06:43 YARDTEST NOTE LiftState Raised
+16:06:43 YARDTEST NOTE Queued nil
+16:06:43 YARDTEST NOTE Phase Fight
+16:06:46 YARDTEST NOTE Phase End
+16:06:57 YARDTEST NOTE Phase Break
+16:06:57 YARDTEST NOTE LiftState Ready
+16:08:19 YARDTEST NOTE Queued true
+16:08:25 YARDTEST NOTE LiftState Loading
+16:08:25 YARDTEST NOTE Phase Launch
+16:08:29 YARDTEST NOTE LiftState Launching
+16:08:35 YARDTEST NOTE LiftState Raised
+16:08:35 YARDTEST NOTE Queued nil
+16:08:36 YARDTEST NOTE Phase Fight
+16:08:38 YARDTEST NOTE Phase End
+16:08:40 YARDTEST NOTE Queued true
+16:08:40 YARDTEST NOTE Phase Break
+16:08:40 YARDTEST NOTE LiftState Ready
+16:08:48 YARDTEST NOTE LiftState Loading
+16:08:48 YARDTEST NOTE Phase Launch
+16:08:52 YARDTEST NOTE LiftState Launching
+16:09:10 YARDTEST NOTE LiftState Raised
+16:09:10 YARDTEST NOTE Queued nil
+16:09:10 YARDTEST NOTE Phase Fight
+16:09:11 YARDTEST NOTE Phase End
+16:09:21 YARDTEST NOTE Phase Break
+16:09:21 YARDTEST NOTE LiftState Ready
+16:09:23 YARDTEST the mech is out in the yard
+16:09:24 YARDTEST NOTE Queued true
+16:09:30 YARDTEST NOTE LiftState Loading
+16:09:30 YARDTEST NOTE Phase Launch
+16:09:32 WARN Couldn't look up <player>'s weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+16:09:34 YARDTEST NOTE LiftState Launching
+16:09:40 YARDTEST NOTE LiftState Raised
+16:09:40 YARDTEST NOTE Queued nil
+16:09:40 YARDTEST NOTE Phase Fight
+16:10:37 YARDTEST NOTE Phase End
+16:10:48 YARDTEST NOTE Phase Break
+16:10:48 YARDTEST NOTE LiftState Ready
+16:10:57 YARDTEST NOTE Queued true
+16:11:04 YARDTEST NOTE LiftState Loading
+16:11:04 YARDTEST NOTE Phase Launch
+16:11:08 YARDTEST NOTE LiftState Launching
+16:11:14 YARDTEST NOTE LiftState Raised
+16:11:14 YARDTEST NOTE Queued nil
+16:11:14 YARDTEST NOTE Phase Fight
+16:11:49 WARN The leaderboard missed <player>'s score: You must publish this place to the web to access DataStore.
+16:11:49 YARDTEST NOTE Phase End
+16:11:59 YARDTEST NOTE Phase Break
+16:11:59 YARDTEST NOTE LiftState Ready
+16:12:26 YARDTEST NOTE Queued true
+16:12:32 YARDTEST NOTE LiftState Loading
+16:12:32 YARDTEST NOTE Phase Launch
+16:12:36 YARDTEST NOTE LiftState Launching
+16:12:42 YARDTEST NOTE LiftState Raised
+16:12:42 YARDTEST NOTE Queued nil
+16:12:42 YARDTEST NOTE Phase Fight
+16:14:13 YARDTEST NOTE Phase End
+16:14:24 YARDTEST NOTE Phase Break
+16:14:24 YARDTEST NOTE LiftState Ready
+16:14:32 WARN Couldn't look up <player>'s weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+16:15:27 YARDTEST NOTE Queued true
+16:15:27 YARDTEST FIGHT: true
+16:15:33 YARDTEST NOTE LiftState Loading
+16:15:33 YARDTEST NOTE Phase Launch
+16:15:37 YARDTEST NOTE LiftState Launching
+16:15:43 YARDTEST NOTE LiftState Raised
+16:15:43 YARDTEST NOTE Queued nil
+16:15:43 YARDTEST NOTE Phase Fight
+16:15:57 YARDTEST NOTE Phase End
+16:16:08 YARDTEST NOTE Phase Break
+16:16:08 YARDTEST NOTE LiftState Ready
+16:17:38 YARDTEST NOTE Queued true
+16:17:38 YARDTEST FIGHT: true
+16:17:44 YARDTEST NOTE LiftState Loading
+16:17:44 YARDTEST NOTE Phase Launch
+16:17:48 YARDTEST NOTE LiftState Launching
+16:17:54 YARDTEST NOTE LiftState Raised
+16:17:54 YARDTEST NOTE Queued nil
+16:17:54 YARDTEST NOTE Phase Fight
+16:17:56 YARDTEST NOTE Phase End
+16:18:06 YARDTEST NOTE Phase Break
+16:18:06 YARDTEST NOTE LiftState Ready
+--SLOW--
+16:05:36 SLOWSERVER 0.35 a step of 193 ms, Raised
+16:05:36 SLOWSERVER 0.54 a step of 80 ms, Raised
+16:05:46 SLOWSERVER 10.80 state Ready
+16:05:46 SLOWSERVER 10.82 a step of 353 ms, Ready
+16:06:21 SLOWSERVER 45.83 state Loading
+16:06:21 SLOWSERVER 45.88 a step of 1006 ms, Loading
+16:06:22 SLOWSERVER 46.08 a step of 87 ms, Loading
+16:06:25 SLOWSERVER 49.74 state Launching
+16:06:43 SLOWSERVER 67.26 state Raised
+16:06:43 SLOWSERVER 67.51 a step of 82 ms, Raised
+16:06:46 SLOWSERVER 70.85 a step of 218 ms, Raised
+16:06:46 SLOWSERVER 71.05 a step of 94 ms, Raised
+16:06:57 SLOWSERVER 81.35 state Ready
+16:06:57 SLOWSERVER 81.36 a step of 368 ms, Ready
+16:08:25 SLOWSERVER 169.93 state Loading
+16:08:25 SLOWSERVER 169.99 a step of 967 ms, Loading
+16:08:29 SLOWSERVER 173.84 state Launching
+16:08:35 SLOWSERVER 179.86 state Raised
+16:08:36 SLOWSERVER 180.15 a step of 92 ms, Raised
+16:08:38 SLOWSERVER 182.63 a step of 189 ms, Raised
+16:08:38 SLOWSERVER 182.81 a step of 89 ms, Raised
+16:08:40 SLOWSERVER 185.00 state Ready
+16:08:40 SLOWSERVER 185.02 a step of 392 ms, Ready
+16:08:48 SLOWSERVER 192.78 state Loading
+16:08:48 SLOWSERVER 192.81 a step of 288 ms, Loading
+16:08:52 SLOWSERVER 196.77 state Launching
+16:09:10 SLOWSERVER 214.26 state Raised
+16:09:11 SLOWSERVER 215.57 a step of 166 ms, Raised
+16:09:21 SLOWSERVER 225.63 state Ready
+16:09:21 SLOWSERVER 225.63 a step of 95 ms, Ready
+16:09:30 SLOWSERVER 234.15 state Loading
+16:09:30 SLOWSERVER 234.18 a step of 509 ms, Loading
+16:09:34 SLOWSERVER 238.10 state Launching
+16:09:40 SLOWSERVER 244.10 state Raised
+16:10:30 SLOWSERVER 294.84 a step of 84 ms, Raised
+16:10:48 SLOWSERVER 312.09 state Ready
+16:10:48 SLOWSERVER 312.10 a step of 182 ms, Ready
+16:11:04 SLOWSERVER 328.20 state Loading
+16:11:04 SLOWSERVER 328.24 a step of 892 ms, Loading
+16:11:04 SLOWSERVER 328.45 a step of 86 ms, Loading
+16:11:06 SLOWSERVER 330.24 a step of 109 ms, Loading
+16:11:08 SLOWSERVER 332.14 state Launching
+16:11:14 SLOWSERVER 338.15 state Raised
+16:11:29 SLOWSERVER 353.53 a step of 88 ms, Raised
+16:11:49 SLOWSERVER 373.26 a step of 92 ms, Raised
+16:11:49 SLOWSERVER 373.43 a step of 170 ms, Raised
+16:11:49 SLOWSERVER 373.57 a step of 102 ms, Raised
+16:11:59 SLOWSERVER 383.81 state Ready
+16:11:59 SLOWSERVER 383.82 a step of 407 ms, Ready
+16:12:32 SLOWSERVER 416.89 state Loading
+16:12:32 SLOWSERVER 416.94 a step of 928 ms, Loading
+16:12:36 SLOWSERVER 420.81 state Launching
+16:12:42 SLOWSERVER 426.81 state Raised
+16:14:13 SLOWSERVER 517.97 a step of 94 ms, Raised
+16:14:24 SLOWSERVER 528.35 state Ready
+16:14:24 SLOWSERVER 528.36 a step of 338 ms, Ready
+16:14:53 SLOWSERVER 557.56 a step of 198 ms, Ready
+16:15:29 SLOWSERVER 593.61 a step of 84 ms, Ready
+16:15:33 SLOWSERVER 597.49 state Loading
+16:15:33 SLOWSERVER 597.53 a step of 924 ms, Loading
+16:15:37 SLOWSERVER 601.41 state Launching
+16:15:43 SLOWSERVER 607.41 state Raised
+16:15:43 SLOWSERVER 607.71 a step of 98 ms, Raised
+16:16:08 SLOWSERVER 632.61 state Ready
+16:16:08 SLOWSERVER 632.62 a step of 383 ms, Ready
+16:16:22 SLOWSERVER 646.78 a step of 204 ms, Ready
+16:16:38 SLOWSERVER 662.57 a step of 229 ms, Ready
+16:17:44 SLOWSERVER 728.84 state Loading
+16:17:44 SLOWSERVER 728.90 a step of 1134 ms, Loading
+16:17:45 SLOWSERVER 729.13 a step of 109 ms, Loading
+16:17:45 SLOWSERVER 729.95 a step of 85 ms, Loading
+16:17:46 SLOWSERVER 730.11 a step of 111 ms, Loading
+16:17:48 SLOWSERVER 732.73 state Launching
+16:17:54 SLOWSERVER 738.75 state Raised
+16:17:55 SLOWSERVER 739.11 a step of 89 ms, Raised
+16:17:56 SLOWSERVER 740.46 a step of 87 ms, Raised
+16:18:06 SLOWSERVER 751.06 state Ready
+16:18:07 SLOWSERVER 751.07 a step of 418 ms, Ready
+
+===== ROUND 4, CLIENT. My own camera helper threw errors after matches; those lines are left out. The game had no errors
+cam Custom
+CLIENT LOG ROUND 4 FINAL
+15:59:37 WARN ContentId: rbxassetid://115134932731396 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+15:59:37 WARN ContentId: rbxassetid://93628933324185 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+15:59:37 WARN ContentId: rbxassetid://75355545018276 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+15:59:37 WARN ContentId: rbxassetid://131402405520618 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+15:59:37 WARN ContentId: rbxassetid://119946395987867 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+15:59:37 WARN ContentId: rbxassetid://98062665205018 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+15:59:37 WARN ContentId: rbxassetid://124147885145102 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+15:59:37 WARN ContentId: rbxassetid://139075292832531 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+15:59:37 WARN ContentId: rbxassetid://118525144999552 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+15:59:37 WARN ContentId: rbxassetid://79215389122954 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+15:59:37 WARN ContentId: rbxassetid://100486839126555 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+15:59:37 WARN ContentId: rbxassetid://88757158912102 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+15:59:37 WARN ContentId: rbxassetid://79668707617903 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+15:59:37 WARN ContentId: rbxassetid://76566575554849 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+15:59:37 WARN ContentId: rbxassetid://106170659087943 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+15:59:37 WARN ContentId: rbxassetid://81263855969006 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+16:10:41 WARN [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. Resetting from Enum.CameraType.Track back to Enum.CameraType.Custom
+16:11:49 WARN [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. Resetting from Enum.CameraType.Scriptable back to Enum.CameraType.Custom
+16:14:17 WARN [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. Resetting from Enum.CameraType.Track back to Enum.CameraType.Custom
+--SLOW--
+16:05:36 SLOW 0.55 a frame of 200 ms, Raised, 16 mechs
+16:05:36 SLOW 0.69 + <player> (1602 parts)
+16:05:36 SLOW 1.02 + YardTarget8 (208 parts)
+16:05:36 SLOW 1.02 + YardTarget1 (283 parts)
+16:05:36 SLOW 1.10 + YardTarget2 (208 parts)
+16:05:46 SLOW 11.01 state Ready
+16:05:46 SLOW 11.03 a frame of 362 ms, Ready, 4 mechs
+16:06:17 SLOW 41.72 mustering true
+16:06:21 SLOW 46.09 a frame of 1012 ms, Ready, 4 mechs
+16:06:21 SLOW 46.09 state Loading
+16:06:21 SLOW 46.14 mustering nil
+16:06:21 SLOW 46.24 + Sleepy Magpie (308 parts)
+16:06:21 SLOW 46.24 + Quiet Walrus (308 parts)
+16:06:21 SLOW 46.24 + Wired Wrench (187 parts)
+16:06:21 SLOW 46.24 + Greasy Moose (290 parts)
+16:06:21 SLOW 46.24 + Bent Piston (187 parts)
+16:06:21 SLOW 46.24 + Mad Gasket (184 parts)
+16:06:21 SLOW 46.24 + Wired Kettle (311 parts)
+16:06:21 SLOW 46.24 + Sleepy Moose (308 parts)
+16:06:21 SLOW 46.25 + Dusty Ferret (308 parts)
+16:06:21 SLOW 46.25 + Quiet Badger (100 parts)
+16:06:21 SLOW 46.25 + Greasy Goose (184 parts)
+16:06:21 SLOW 46.25 + Wired Pigeon (311 parts)
+16:06:21 SLOW 46.25 + Sleepy Goose (255 parts)
+16:06:21 SLOW 46.25 + Greasy Wrench (255 parts)
+16:06:21 SLOW 46.25 + Scrappy Sprocket (315 parts)
+16:06:22 SLOW 46.27 a frame of 89 ms, Loading, 19 mechs
+16:06:25 SLOW 49.97 state Launching
+16:06:43 SLOW 67.49 state Raised
+16:06:46 SLOW 71.05 a frame of 225 ms, Raised, 16 mechs
+16:06:46 SLOW 71.20 + <player> (1602 parts)
+16:06:46 SLOW 71.24 a frame of 87 ms, Raised, 1 mechs
+16:06:47 SLOW 71.44 + YardTarget8 (208 parts)
+16:06:47 SLOW 71.51 + YardTarget1 (283 parts)
+16:06:47 SLOW 71.58 + YardTarget2 (208 parts)
+16:06:57 SLOW 81.56 a frame of 372 ms, Raised, 4 mechs
+16:06:57 SLOW 81.58 state Ready
+16:08:21 SLOW 165.87 mustering true
+16:08:25 SLOW 170.19 a frame of 970 ms, Ready, 4 mechs
+16:08:25 SLOW 170.20 state Loading
+16:08:25 SLOW 170.22 mustering nil
+16:08:26 SLOW 170.34 + Rusty Toaster (283 parts)
+16:08:26 SLOW 170.35 + Quiet Sprocket (255 parts)
+16:08:26 SLOW 170.35 + Hungry Bucket (308 parts)
+16:08:26 SLOW 170.35 + Salty Kettle (97 parts)
+16:08:26 SLOW 170.35 + Sleepy Wrench (183 parts)
+16:08:26 SLOW 170.35 + Sleepy Piston (335 parts)
+16:08:26 SLOW 170.35 + Grumpy Anvil (184 parts)
+16:08:26 SLOW 170.35 + Bent Sprocket (255 parts)
+16:08:26 SLOW 170.35 + Greasy Goose (184 parts)
+16:08:26 SLOW 170.35 + Crooked Sprocket (290 parts)
+16:08:26 SLOW 170.35 + Quiet Walrus (100 parts)
+16:08:26 SLOW 170.35 + Hungry Badger (184 parts)
+16:08:26 SLOW 170.35 + Loud Kettle (315 parts)
+16:08:26 SLOW 170.35 + Loud Goose (183 parts)
+16:08:26 SLOW 170.35 + Wired Moose (308 parts)
+16:08:29 SLOW 174.07 state Launching
+16:08:35 SLOW 180.07 state Raised
+16:08:38 SLOW 182.83 a frame of 204 ms, Raised, 16 mechs
+16:08:38 SLOW 182.98 + <player> (1602 parts)
+16:08:38 SLOW 183.00 a frame of 89 ms, Raised, 1 mechs
+16:08:39 SLOW 183.28 + YardTarget8 (208 parts)
+16:08:39 SLOW 183.28 + YardTarget1 (283 parts)
+16:08:39 SLOW 183.40 + YardTarget2 (208 parts)
+16:08:40 SLOW 185.23 a frame of 423 ms, Raised, 4 mechs
+16:08:41 SLOW 185.31 state Ready
+16:08:44 SLOW 189.10 mustering true
+16:08:48 SLOW 193.02 a frame of 293 ms, Ready, 4 mechs
+16:08:48 SLOW 193.02 state Loading
+16:08:48 SLOW 193.02 mustering nil
+16:08:48 SLOW 193.06 + Stubborn Kettle (283 parts)
+16:08:48 SLOW 193.08 + Loud Toaster (184 parts)
+16:08:48 SLOW 193.08 + Crooked Anvil (184 parts)
+16:08:48 SLOW 193.09 + Greasy Kettle (184 parts)
+16:08:52 SLOW 197.00 state Launching
+16:09:10 SLOW 214.49 state Raised
+16:09:11 SLOW 215.77 a frame of 163 ms, Raised, 5 mechs
+16:09:11 SLOW 215.91 + <player> (1602 parts)
+16:09:12 SLOW 216.51 + YardTarget8 (208 parts)
+16:09:12 SLOW 216.54 + YardTarget1 (283 parts)
+16:09:12 SLOW 216.94 + YardTarget2 (208 parts)
+16:09:21 SLOW 225.83 a frame of 98 ms, Raised, 4 mechs
+16:09:21 SLOW 225.84 state Ready
+16:09:22 SLOW 226.36 + <player> (158 parts)
+16:09:23 SLOW 227.46 + YardTarget7 (283 parts)
+16:09:23 SLOW 227.50 + YardTarget3 (308 parts)
+16:09:23 SLOW 227.53 + YardTarget6 (308 parts)
+16:09:23 SLOW 227.70 + YardTarget4 (283 parts)
+16:09:23 SLOW 227.75 + YardTarget5 (208 parts)
+16:09:26 SLOW 230.74 mustering true
+16:09:30 SLOW 234.38 a frame of 514 ms, Ready, 9 mechs
+16:09:30 SLOW 234.39 state Loading
+16:09:30 SLOW 234.39 mustering nil
+16:09:30 SLOW 234.45 + Mad Walrus (184 parts)
+16:09:30 SLOW 234.47 + Stubborn Ferret (184 parts)
+16:09:30 SLOW 234.47 + Sleepy Wrench (290 parts)
+16:09:30 SLOW 234.49 + Wired Moose (311 parts)
+16:09:30 SLOW 234.52 + Mad Ferret (311 parts)
+16:09:30 SLOW 234.52 + Salty Magpie (311 parts)
+16:09:30 SLOW 234.52 + Wired Walrus (335 parts)
+16:09:30 SLOW 234.52 + Salty Toaster (180 parts)
+16:09:34 SLOW 238.33 state Launching
+16:09:40 SLOW 244.32 state Raised
+16:10:30 SLOW 295.03 a frame of 90 ms, Raised, 6 mechs
+16:10:37 SLOW 302.04 + YardTarget8 (208 parts)
+16:10:37 SLOW 302.04 + YardTarget1 (283 parts)
+16:10:37 SLOW 302.12 + YardTarget2 (208 parts)
+16:10:40 SLOW 304.91 + <player> (158 parts)
+16:10:48 SLOW 312.30 a frame of 185 ms, Raised, 4 mechs
+16:10:48 SLOW 312.31 state Ready
+16:11:00 SLOW 324.41 mustering true
+16:11:04 SLOW 328.45 a frame of 895 ms, Ready, 4 mechs
+16:11:04 SLOW 328.45 state Loading
+16:11:04 SLOW 328.45 mustering nil
+16:11:04 SLOW 328.55 + Quiet Otter (187 parts)
+16:11:04 SLOW 328.61 + Lucky Ferret (311 parts)
+16:11:04 SLOW 328.61 + Loud Gasket (180 parts)
+16:11:04 SLOW 328.61 + Lucky Wrench (290 parts)
+16:11:04 SLOW 328.61 + Mad Moose (97 parts)
+16:11:04 SLOW 328.61 + Hungry Gasket (335 parts)
+16:11:04 SLOW 328.61 + Loud Toaster (311 parts)
+16:11:04 SLOW 328.62 + Hungry Goose (283 parts)
+16:11:04 SLOW 328.62 + Mad Pigeon (311 parts)
+16:11:04 SLOW 328.62 + Crooked Walrus (208 parts)
+16:11:04 SLOW 328.62 + Lucky Gasket (183 parts)
+16:11:04 SLOW 328.62 + Quiet Moose (255 parts)
+16:11:04 SLOW 328.62 + Rusty Otter (308 parts)
+16:11:04 SLOW 328.62 + Bent Magpie (184 parts)
+16:11:04 SLOW 328.62 + Scrappy Gasket (247 parts)
+16:11:06 SLOW 330.44 a frame of 117 ms, Loading, 16 mechs
+16:11:08 SLOW 332.37 state Launching
+16:11:14 SLOW 338.38 state Raised
+16:11:49 SLOW 373.59 a frame of 215 ms, Raised, 0 mechs
+16:11:49 SLOW 373.75 a frame of 94 ms, Raised, 0 mechs
+16:11:49 SLOW 373.82 + YardTarget8 (208 parts)
+16:11:49 SLOW 373.82 + YardTarget1 (283 parts)
+16:11:49 SLOW 373.82 + YardTarget2 (208 parts)
+16:11:52 SLOW 376.59 + <player> (158 parts)
+16:11:59 SLOW 384.02 a frame of 409 ms, Raised, 4 mechs
+16:11:59 SLOW 384.03 state Ready
+16:12:28 SLOW 413.08 mustering true
+16:12:32 SLOW 417.15 a frame of 932 ms, Ready, 4 mechs
+16:12:32 SLOW 417.15 state Loading
+16:12:32 SLOW 417.15 mustering nil
+16:12:32 SLOW 417.23 + Grumpy Pigeon (283 parts)
+16:12:32 SLOW 417.25 + Stubborn Badger (184 parts)
+16:12:32 SLOW 417.25 + Lucky Piston (335 parts)
+16:12:33 SLOW 417.29 + Hungry Anvil (308 parts)
+16:12:33 SLOW 417.29 + Salty Otter (311 parts)
+16:12:33 SLOW 417.29 + Lucky Goose (335 parts)
+16:12:33 SLOW 417.30 + Quiet Otter (100 parts)
+16:12:33 SLOW 417.30 + Scrappy Sprocket (247 parts)
+16:12:33 SLOW 417.30 + Wired Moose (100 parts)
+16:12:33 SLOW 417.30 + Salty Goose (335 parts)
+16:12:33 SLOW 417.30 + Loud Magpie (255 parts)
+16:12:33 SLOW 417.30 + Quiet Magpie (208 parts)
+16:12:33 SLOW 417.30 + Hungry Ferret (311 parts)
+16:12:33 SLOW 417.30 + Stubborn Bucket (335 parts)
+16:12:33 SLOW 417.30 + Crooked Toaster (100 parts)
+16:12:36 SLOW 421.04 state Launching
+16:12:42 SLOW 427.04 state Raised
+16:12:43 SLOW 427.33 a frame of 83 ms, Raised, 16 mechs
+16:14:13 SLOW 518.16 a frame of 86 ms, Raised, 0 mechs
+16:14:13 SLOW 518.24 + YardTarget8 (208 parts)
+16:14:13 SLOW 518.24 + YardTarget1 (283 parts)
+16:14:14 SLOW 518.36 + YardTarget2 (208 parts)
+16:14:16 SLOW 521.17 + <player> (158 parts)
+16:14:24 SLOW 528.57 a frame of 342 ms, Raised, 4 mechs
+16:14:24 SLOW 528.58 state Ready
+16:14:53 SLOW 557.75 a frame of 199 ms, Ready, 4 mechs
+16:15:29 SLOW 593.68 mustering true
+16:15:29 SLOW 593.80 a frame of 95 ms, Ready, 3 mechs
+16:15:29 SLOW 593.81 + <player> (161 parts)
+16:15:33 SLOW 597.74 a frame of 928 ms, Ready, 4 mechs
+16:15:33 SLOW 597.74 state Loading
+16:15:33 SLOW 597.74 mustering nil
+16:15:33 SLOW 597.82 + Crooked Walrus (183 parts)
+16:15:33 SLOW 597.84 + Scrappy Gasket (100 parts)
+16:15:33 SLOW 597.84 + Mad Anvil (183 parts)
+16:15:33 SLOW 597.84 + Grumpy Badger (100 parts)
+16:15:33 SLOW 597.84 + Grumpy Otter (208 parts)
+16:15:33 SLOW 597.88 + Scrappy Pigeon (180 parts)
+16:15:33 SLOW 597.89 + Loud Sprocket (208 parts)
+16:15:33 SLOW 597.89 + Sleepy Sprocket (335 parts)
+16:15:33 SLOW 597.89 + Sleepy Magpie (255 parts)
+16:15:33 SLOW 597.89 + Loud Goose (308 parts)
+16:15:33 SLOW 597.89 + Lucky Otter (212 parts)
+16:15:33 SLOW 597.89 + Scrappy Walrus (315 parts)
+16:15:33 SLOW 597.89 + Greasy Otter (100 parts)
+16:15:33 SLOW 597.89 + Bent Badger (183 parts)
+16:15:33 SLOW 597.89 + Mad Wrench (335 parts)
+16:15:37 SLOW 601.64 state Launching
+16:15:43 SLOW 607.64 state Raised
+16:15:58 SLOW 622.37 + <player> (161 parts)
+16:15:58 SLOW 622.64 + YardTarget8 (208 parts)
+16:15:58 SLOW 622.69 + YardTarget1 (283 parts)
+16:15:58 SLOW 622.78 + YardTarget2 (208 parts)
+16:16:08 SLOW 632.82 a frame of 387 ms, Raised, 4 mechs
+16:16:08 SLOW 632.83 state Ready
+16:16:22 SLOW 646.97 a frame of 203 ms, Ready, 4 mechs
+16:16:26 SLOW 650.89 + <player> (161 parts)
+16:16:26 SLOW 650.95 + YardTarget7 (283 parts)
+16:16:26 SLOW 650.97 + YardTarget3 (308 parts)
+16:16:26 SLOW 650.99 + YardTarget6 (308 parts)
+16:16:26 SLOW 651.04 + YardTarget4 (283 parts)
+16:16:26 SLOW 651.07 + YardTarget5 (208 parts)
+16:16:38 SLOW 662.50 + <player> (161 parts)
+16:16:38 SLOW 662.76 a frame of 216 ms, Ready, 7 mechs
+16:17:40 SLOW 725.06 mustering true
+16:17:44 SLOW 729.11 a frame of 1139 ms, Ready, 7 mechs
+16:17:44 SLOW 729.12 state Loading
+16:17:44 SLOW 729.12 mustering nil
+16:17:45 SLOW 729.28 + Rusty Wrench (335 parts)
+16:17:45 SLOW 729.28 + Greasy Badger (290 parts)
+16:17:45 SLOW 729.28 + Wired Badger (315 parts)
+16:17:45 SLOW 729.28 + Sleepy Bucket (183 parts)
+16:17:45 SLOW 729.28 + Scrappy Sprocket (335 parts)
+16:17:45 SLOW 729.28 + Wired Anvil (290 parts)
+16:17:45 SLOW 729.28 + Bent Badger (208 parts)
+16:17:45 SLOW 729.28 + Hungry Badger (184 parts)
+16:17:45 SLOW 729.28 + Crooked Bucket (315 parts)
+16:17:45 SLOW 729.28 + Mad Goose (184 parts)
+16:17:45 SLOW 729.28 + Sleepy Magpie (184 parts)
+16:17:45 SLOW 729.29 + Stubborn Magpie (212 parts)
+16:17:45 SLOW 729.29 + Grumpy Piston (308 parts)
+16:17:45 SLOW 729.29 + Wired Gasket (311 parts)
+16:17:45 SLOW 729.29 + Dusty Piston (208 parts)
+16:17:45 SLOW 729.31 a frame of 104 ms, Loading, 22 mechs
+16:17:46 SLOW 730.30 a frame of 124 ms, Loading, 22 mechs
+16:17:48 SLOW 732.96 state Launching
+16:17:54 SLOW 738.98 state Raised
+16:17:56 SLOW 740.66 a frame of 92 ms, Raised, 16 mechs
+16:17:56 SLOW 740.80 + <player> (161 parts)
+16:17:56 SLOW 741.08 + YardTarget8 (208 parts)
+16:17:56 SLOW 741.08 + YardTarget1 (283 parts)
+16:17:56 SLOW 741.19 + YardTarget2 (208 parts)
+16:18:07 SLOW 751.27 a frame of 423 ms, Raised, 4 mechs
+16:18:07 SLOW 751.28 state Ready
+
+===== ROUND 4, CLIENT: camera type after TEST and BACK TO BUILD, second try (T pressed at about 6 and 11 s)
+CAMERA LOG ROUND 4 16:21:23 Custom 210.75645446777344, 9.081374168395996, 3970.077392578125 testing nil
+2.92 Scriptable  <- AssistantCommand:1 | 
+6.06 Custom  <- AssistantCommand:1 | 
+11.16 Scriptable  <- AssistantCommand:1 | 
+11.41 Custom  <- AssistantCommand:1 | 
+11.44 Track  <- AssistantCommand:1 | 
+12.45 Custom  <- AssistantCommand:1 | 
+
+===== ROUND 4, SERVER: closing arena and match start with the builder open (equal lines in a row left out)
+SERVER EXTRA ROUND 4
+--HP2--
+kept Stubborn Bucket 2418.506103515625
+left 134 from middle - r nil PowerLeft 1 hits nil parts 158
+left 120 from middle 1208 r 1411 PowerLeft 1 hits nil parts 158
+left 104 from middle 1208 r 1403 PowerLeft 1 hits nil parts 158
+left 103 from middle 1208 r 1395 PowerLeft 1 hits nil parts 158
+left 102 from middle 1208 r 1387 PowerLeft 1 hits nil parts 158
+left 101 from middle 1208 r 1379 PowerLeft 1 hits nil parts 158
+left 100 from middle 1208 r 1371 PowerLeft 1 hits nil parts 158
+left 99 from middle 1208 r 1363 PowerLeft 1 hits nil parts 158
+left 98 from middle 1208 r 1355 PowerLeft 1 hits nil parts 158
+left 97 from middle 1208 r 1348 PowerLeft 1 hits nil parts 158
+left 96 from middle 1208 r 1340 PowerLeft 1 hits nil parts 158
+left 95 from middle 1208 r 1332 PowerLeft 1 hits nil parts 158
+left 94 from middle 1208 r 1324 PowerLeft 1 hits nil parts 158
+left 93 from middle 1208 r 1316 PowerLeft 1 hits nil parts 158
+left 92 from middle 1208 r 1308 PowerLeft 1 hits nil parts 158
+left 91 from middle 1208 r 1300 PowerLeft 1 hits nil parts 158
+left 90 from middle 1208 r 1292 PowerLeft 1 hits nil parts 158
+left 89 from middle 1208 r 1284 PowerLeft 1 hits nil parts 158
+left 88 from middle 1208 r 1277 PowerLeft 1 hits nil parts 158
+left 87 from middle 1208 r 1269 PowerLeft 1 hits nil parts 158
+left 86 from middle 1208 r 1261 PowerLeft 1 hits nil parts 158
+left 85 from middle 1208 r 1253 PowerLeft 1 hits nil parts 158
+left 84 from middle 1208 r 1245 PowerLeft 1 hits nil parts 158
+left 83 from middle 1208 r 1237 PowerLeft 1 hits nil parts 158
+left 82 from middle 1208 r 1229 PowerLeft 1 hits nil parts 158
+left 81 from middle 1208 r 1221 PowerLeft 1 hits nil parts 158
+left 80 from middle 1208 r 1213 PowerLeft 1 hits nil parts 158
+left 79 from middle 1208 r 1206 PowerLeft 1 hits 1 parts 158
+left 78 from middle 1208 r 1198 PowerLeft 1 hits 2 parts 158
+left 77 from middle 1208 r 1190 PowerLeft 1 hits 3 parts 158
+left 76 from middle 1208 r 1182 PowerLeft 1 hits 4 parts 158
+left 75 from middle 1208 r 1174 PowerLeft 0.8725761772853186 hits 6 parts 155
+left 74 from middle 1208 r 1166 PowerLeft 0.8725761772853186 hits 7 parts 155
+left 73 from middle 1203 r 1158 PowerLeft 0.8725761772853186 hits 8 parts 155
+left 72 from middle 1178 r 1150 PowerLeft 0.8725761772853186 hits 9 parts 155
+left 71 from middle 1154 r 1142 PowerLeft 0.8725761772853186 hits 10 parts 155
+left 70 from middle 1131 r 1135 PowerLeft 0.7451523545706371 hits 12 parts 152
+left 69 from middle 1121 r 1127 PowerLeft 0.7451523545706371 hits 12 parts 152
+left 68 from middle 1121 r 1119 PowerLeft 0.7451523545706371 hits 13 parts 152
+left 67 from middle 1121 r 1111 PowerLeft 0.7451523545706371 hits 14 parts 152
+left 66 from middle 1121 r 1103 PowerLeft 0.7451523545706371 hits 15 parts 152
+left 65 from middle 1121 r 1095 PowerLeft 0.5858725761772853 hits 17 parts 83
+left 64 from middle 1121 r 1087 PowerLeft 0.5858725761772853 hits 18 parts 83
+left 63 from middle 1121 r 1079 PowerLeft 0.5858725761772853 hits 19 parts 83
+left 62 from middle 1121 r 1071 PowerLeft 0.44321329639889195 hits 21 parts 30
+left 61 from middle 1121 r 1063 PowerLeft 0.44321329639889195 hits 22 parts 30
+left 60 from middle 1121 r 1056 PowerLeft 0.44321329639889195 hits 23 parts 30
+left 59 from middle 1121 r 1048 PowerLeft 0.44321329639889195 hits 24 parts 30
+left 58 from middle 1121 r 1040 PowerLeft 0.3878116343490305 hits 26 parts 27
+left 57 from middle 1121 r 1032 PowerLeft 0.3878116343490305 hits 27 parts 27
+left 56 from middle 1121 r 1024 PowerLeft 0.3878116343490305 hits 28 parts 27
+left 55 from middle 1121 r 1016 PowerLeft 0.3878116343490305 hits 29 parts 27
+left 54 from middle 1121 r 1008 PowerLeft 0.33240997229916897 hits 31 parts 24
+left 53 from middle 1121 r 1000 PowerLeft 0.33240997229916897 hits 32 parts 24
+left 52 from middle 1121 r 992 PowerLeft 0.33240997229916897 hits 33 parts 24
+left 51 from middle 1121 r 985 PowerLeft 0.33240997229916897 hits 34 parts 24
+left 50 from middle 1121 r 977 PowerLeft 0.33240997229916897 hits 35 parts 24
+left 48 from middle 1121 r 961 PowerLeft 0.2770083102493075 hits 37 parts 21
+left 48 from middle 1121 r 961 PowerLeft 0.2770083102493075 hits 38 parts 21
+left 47 from middle 1121 r 953 PowerLeft 0.2770083102493075 hits 39 parts 21
+left 46 from middle 1121 r 945 PowerLeft 0.2770083102493075 hits 40 parts 21
+left 10 from middle - r nil PowerLeft 0.2770083102493075 hits 41 parts 0
+--HP--
+left 135 out - r nil parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 133 out - r nil parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hits=2.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 133 out - r nil parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hits=8.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 132 out - r nil parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hits=13.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 131 out - r nil parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hits=19.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 130 out - r nil parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hits=21.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 128 out - r nil parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hits=25.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 127 out - r nil parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hits=35.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 126 out - r nil parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hits=41.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 125 out - r nil parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hits=44.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=192.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 124 out - r nil parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hits=45.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=192.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 121 out - r nil parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hits=46.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=192.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 120 out 742 r 2775 parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hits=48.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=192.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 119 out 684 r 2775 parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hits=49.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=192.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 118 out 593 r 2775 parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hits=53.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=192.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 117 out 505 r 2775 parts 86 Balance=1.00 Climb=0.70 Dealt=10.00 Float=0.00 Fly=0.00 Heft=1.21 Height=50.00 Hits=58.00 Hold=1.00 HoverGap=0.00 Jump=137.50 Kills=0.00 Power=722.00 PowerLeft=0.79 Score=10.00 Scrap=192.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=160.28 Spin=0.00 Squad=1.00 SquadScore=10.00 Stance=0.33 TurnRate=2.00
+left 116 out 392 r 2775 parts 83 Balance=1.00 Climb=0.70 Dealt=10.00 Float=0.00 Fly=0.00 Heft=1.15 Height=50.00 Hits=60.00 Hold=1.00 HoverGap=0.00 Jump=138.66 Kills=0.00 Power=722.00 PowerLeft=0.73 Score=10.00 Scrap=384.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=163.00 Spin=0.00 Squad=1.00 SquadScore=10.00 Stance=0.33 TurnRate=2.00
+left 115 out 324 r 2775 parts 83 Balance=1.00 Climb=0.70 Dealt=10.00 Float=0.00 Fly=0.00 Heft=1.15 Height=50.00 Hits=60.00 Hold=1.00 HoverGap=0.00 Jump=138.66 Kills=0.00 Power=722.00 PowerLeft=0.73 Score=10.00 Scrap=384.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=163.00 Spin=0.00 Squad=1.00 SquadScore=10.00 Stance=0.33 TurnRate=2.00
+left 114 out 333 r 2775 parts 83 Balance=1.00 Climb=0.70 Dealt=10.00 Float=0.00 Fly=0.00 Heft=1.15 Height=50.00 Hits=63.00 Hold=1.00 HoverGap=0.00 Jump=138.66 Kills=0.00 Power=722.00 PowerLeft=0.73 Score=10.00 Scrap=384.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=163.00 Spin=0.00 Squad=1.00 SquadScore=10.00 Stance=0.33 TurnRate=2.00
+left 113 out 412 r 2775 parts 83 Balance=1.00 Climb=0.70 Dealt=10.00 Float=0.00 Fly=0.00 Heft=1.15 Height=50.00 Hits=63.00 Hold=1.00 HoverGap=0.00 Jump=138.66 Kills=0.00 Power=722.00 PowerLeft=0.73 Score=10.00 Scrap=384.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=163.00 Spin=0.00 Squad=1.00 SquadScore=10.00 Stance=0.33 TurnRate=2.00
+left 112 out 531 r 2775 parts 83 Balance=1.00 Climb=0.70 Dealt=10.00 Float=0.00 Fly=0.00 Heft=1.15 Height=50.00 Hits=64.00 Hold=1.00 HoverGap=0.00 Jump=138.66 Kills=0.00 Power=722.00 PowerLeft=0.73 Score=10.00 Scrap=384.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=163.00 Spin=0.00 Squad=1.00 SquadScore=10.00 Stance=0.33 TurnRate=2.00
+left 111 out 669 r 2775 parts 83 Balance=1.00 Climb=0.70 Dealt=27.00 Float=0.00 Fly=0.00 Heft=1.15 Height=50.00 Hits=67.00 Hold=1.00 HoverGap=0.00 Jump=138.66 Kills=0.00 Power=722.00 PowerLeft=0.73 Score=27.00 Scrap=384.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=163.00 Spin=0.00 Squad=1.00 SquadScore=27.00 Stance=0.33 TurnRate=2.00
+left 110 out 818 r 2775 parts 83 Balance=1.00 Climb=0.70 Dealt=32.00 Float=0.00 Fly=0.00 Heft=1.15 Height=50.00 Hits=68.00 Hold=1.00 HoverGap=0.00 Jump=138.66 Kills=0.00 Power=722.00 PowerLeft=0.73 Score=32.00 Scrap=384.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=163.00 Spin=0.00 Squad=1.00 SquadScore=32.00 Stance=0.33 TurnRate=2.00
+left 109 out 973 r 2775 parts 83 Balance=1.00 Climb=0.70 Dealt=36.00 Float=0.00 Fly=0.00 Heft=1.15 Height=50.00 Hits=69.00 Hold=1.00 HoverGap=0.00 Jump=138.66 Kills=0.00 Power=722.00 PowerLeft=0.73 Score=36.00 Scrap=384.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=163.00 Spin=0.00 Squad=1.00 SquadScore=32.00 Stance=0.33 TurnRate=2.00
+left 108 out 1124 r 2775 parts 83 Balance=1.00 Climb=0.70 Dealt=36.00 Float=0.00 Fly=0.00 Heft=1.15 Height=50.00 Hits=69.00 Hold=1.00 HoverGap=0.00 Jump=138.66 Kills=0.00 Power=722.00 PowerLeft=0.73 Score=36.00 Scrap=384.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=163.00 Spin=0.00 Squad=1.00 SquadScore=36.00 Stance=0.33 TurnRate=2.00
+left 107 out 1161 r 2775 parts 77 Balance=1.00 Climb=1.00 Dealt=139.00 Float=0.00 Fly=0.00 Heft=1.00 Height=-0.00 Hits=74.00 Hold=1.00 HoverGap=0.00 Jump=0.00 Kills=0.00 Power=722.00 PowerLeft=0.48 Score=139.00 Scrap=384.00 Shield=0.00 ShieldFull=0.00 Size=68.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=0.00 Spin=0.00 Squad=1.00 SquadScore=139.00 Stance=1.00 TurnRate=0.00
+left 106 out 1166 r 2775 parts 77 Balance=1.00 Climb=1.00 Dealt=151.00 Float=0.00 Fly=0.00 Heft=1.00 Height=-0.00 Hits=76.00 Hold=1.00 HoverGap=0.00 Jump=0.00 Kills=0.00 Power=722.00 PowerLeft=0.48 Score=151.00 Scrap=384.00 Shield=0.00 ShieldFull=0.00 Size=68.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=0.00 Spin=0.00 Squad=1.00 SquadScore=151.00 Stance=1.00 TurnRate=0.00
+left 105 out 1166 r 2775 parts 77 Balance=1.00 Climb=1.00 Dealt=202.00 Float=0.00 Fly=0.00 Heft=1.00 Height=-0.00 Hits=78.00 Hold=1.00 HoverGap=0.00 Jump=0.00 Kills=0.00 Power=722.00 PowerLeft=0.48 Score=202.00 Scrap=384.00 Shield=0.00 ShieldFull=0.00 Size=68.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=0.00 Spin=0.00 Squad=1.00 SquadScore=202.00 Stance=1.00 TurnRate=0.00
+left 104 out 1166 r 2755 parts 77 Balance=1.00 Climb=1.00 Dealt=202.00 Float=0.00 Fly=0.00 Heft=1.00 Height=-0.00 Hits=80.00 Hold=1.00 HoverGap=0.00 Jump=0.00 Kills=0.00 Power=722.00 PowerLeft=0.48 Score=202.00 Scrap=384.00 Shield=0.00 ShieldFull=0.00 Size=68.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=0.00 Spin=0.00 Squad=1.00 SquadScore=202.00 Stance=1.00 TurnRate=0.00
+left 103 out 1166 r 2735 parts 74 Balance=1.00 Climb=1.00 Dealt=224.00 Float=0.00 Fly=0.00 Heft=1.00 Height=-0.00 Hits=87.00 Hold=1.00 HoverGap=0.00 Jump=0.00 Kills=0.00 Power=722.00 PowerLeft=0.42 Score=224.00 Scrap=384.00 Shield=0.00 ShieldFull=0.00 Size=60.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=0.00 Spin=0.00 Squad=1.00 SquadScore=202.00 Stance=1.00 TurnRate=0.00
+left 102 out 1166 r 2715 parts 74 Balance=1.00 Climb=1.00 Dealt=224.00 Float=0.00 Fly=0.00 Heft=1.00 Height=-0.00 Hits=90.00 Hold=1.00 HoverGap=0.00 Jump=0.00 Kills=0.00 Power=722.00 PowerLeft=0.42 Score=224.00 Scrap=384.00 Shield=0.00 ShieldFull=0.00 Size=60.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=0.00 Spin=0.00 Squad=1.00 SquadScore=224.00 Stance=1.00 TurnRate=0.00
+left 101 out 1166 r 2695 parts 74 Balance=1.00 Climb=1.00 Dealt=224.00 Float=0.00 Fly=0.00 Heft=1.00 Height=-0.00 Hits=92.00 Hold=1.00 HoverGap=0.00 Jump=0.00 Kills=0.00 Power=722.00 PowerLeft=0.42 Score=224.00 Scrap=384.00 Shield=0.00 ShieldFull=0.00 Size=60.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=0.00 Spin=0.00 Squad=1.00 SquadScore=224.00 Stance=1.00 TurnRate=0.00
+left 135 out - r nil parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 120 out 1208 r 1411 parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 104 out 1208 r 1403 parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 103 out 1208 r 1395 parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 102 out 1208 r 1387 parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 101 out 1208 r 1379 parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 100 out 1208 r 1371 parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 99 out 1208 r 1363 parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 98 out 1208 r 1355 parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 97 out 1208 r 1348 parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 96 out 1208 r 1340 parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 95 out 1208 r 1332 parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 94 out 1208 r 1324 parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 93 out 1208 r 1316 parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 92 out 1208 r 1308 parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 91 out 1208 r 1300 parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 90 out 1208 r 1292 parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 89 out 1208 r 1284 parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 88 out 1208 r 1277 parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 87 out 1208 r 1269 parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 86 out 1208 r 1261 parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 85 out 1208 r 1253 parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 84 out 1208 r 1245 parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 83 out 1208 r 1237 parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 82 out 1208 r 1229 parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 81 out 1208 r 1221 parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 80 out 1208 r 1213 parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 79 out 1208 r 1206 parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hits=1.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 78 out 1208 r 1198 parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hits=2.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 77 out 1208 r 1190 parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hits=3.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 76 out 1208 r 1182 parts 158 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.35 Height=50.00 Hits=4.00 Hold=1.00 HoverGap=0.00 Jump=110.40 Kills=0.00 Power=722.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=103.32 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.31 TurnRate=1.65
+left 75 out 1208 r 1174 parts 155 Balance=0.88 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.50 Height=50.00 Hits=6.00 Hold=0.88 HoverGap=0.00 Jump=61.07 Kills=0.00 Power=722.00 PowerLeft=0.87 Rebuilding=0.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=31.62 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.20 TurnRate=0.84
+left 74 out 1208 r 1166 parts 155 Balance=0.88 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.50 Height=50.00 Hits=7.00 Hold=0.88 HoverGap=0.00 Jump=61.07 Kills=0.00 Power=722.00 PowerLeft=0.87 Rebuilding=0.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=31.62 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.20 TurnRate=0.84
+left 73 out 1203 r 1158 parts 155 Balance=0.88 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.50 Height=50.00 Hits=8.00 Hold=0.88 HoverGap=0.00 Jump=61.07 Kills=0.00 Power=722.00 PowerLeft=0.87 Rebuilding=0.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=31.62 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.20 TurnRate=0.84
+left 72 out 1178 r 1150 parts 155 Balance=0.88 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.50 Height=50.00 Hits=9.00 Hold=0.88 HoverGap=0.00 Jump=61.07 Kills=0.00 Power=722.00 PowerLeft=0.87 Rebuilding=0.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=31.62 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.20 TurnRate=0.84
+left 71 out 1154 r 1142 parts 155 Balance=0.88 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.50 Height=50.00 Hits=10.00 Hold=0.88 HoverGap=0.00 Jump=61.07 Kills=0.00 Power=722.00 PowerLeft=0.87 Rebuilding=0.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=31.62 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.20 TurnRate=0.84
+left 70 out 1131 r 1135 parts 152 Balance=1.00 Climb=1.00 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.00 Height=-0.00 Hits=12.00 Hold=1.00 HoverGap=0.00 Jump=0.00 Kills=0.00 Power=722.00 PowerLeft=0.75 Rebuilding=0.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=80.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=0.00 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=1.00 TurnRate=0.00
+left 69 out 1121 r 1127 parts 152 Balance=1.00 Climb=1.00 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.00 Height=-0.00 Hits=12.00 Hold=1.00 HoverGap=0.00 Jump=0.00 Kills=0.00 Power=722.00 PowerLeft=0.75 Rebuilding=0.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=80.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=0.00 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=1.00 TurnRate=0.00
+left 68 out 1121 r 1119 parts 152 Balance=1.00 Climb=1.00 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.00 Height=-0.00 Hits=13.00 Hold=1.00 HoverGap=0.00 Jump=0.00 Kills=0.00 Power=722.00 PowerLeft=0.75 Rebuilding=0.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=80.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=0.00 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=1.00 TurnRate=0.00
+left 67 out 1121 r 1111 parts 152 Balance=1.00 Climb=1.00 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.00 Height=-0.00 Hits=14.00 Hold=1.00 HoverGap=0.00 Jump=0.00 Kills=0.00 Power=722.00 PowerLeft=0.75 Rebuilding=0.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=80.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=0.00 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=1.00 TurnRate=0.00
+left 66 out 1121 r 1103 parts 152 Balance=1.00 Climb=1.00 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.00 Height=-0.00 Hits=15.00 Hold=1.00 HoverGap=0.00 Jump=0.00 Kills=0.00 Power=722.00 PowerLeft=0.75 Rebuilding=0.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=80.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=0.00 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=1.00 TurnRate=0.00
+left 65 out 1121 r 1095 parts 83 Balance=1.00 Climb=1.00 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.00 Height=-0.00 Hits=17.00 Hold=1.00 HoverGap=0.00 Jump=0.00 Kills=0.00 Power=722.00 PowerLeft=0.59 Rebuilding=0.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=68.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=0.00 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=1.00 TurnRate=0.00
+left 64 out 1121 r 1087 parts 83 Balance=1.00 Climb=1.00 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.00 Height=-0.00 Hits=18.00 Hold=1.00 HoverGap=0.00 Jump=0.00 Kills=0.00 Power=722.00 PowerLeft=0.59 Rebuilding=0.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=68.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=0.00 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=1.00 TurnRate=0.00
+left 63 out 1121 r 1079 parts 83 Balance=1.00 Climb=1.00 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.00 Height=-0.00 Hits=19.00 Hold=1.00 HoverGap=0.00 Jump=0.00 Kills=0.00 Power=722.00 PowerLeft=0.59 Rebuilding=0.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=68.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=0.00 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=1.00 TurnRate=0.00
+left 62 out 1121 r 1071 parts 30 Balance=1.00 Climb=1.00 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.00 Height=-0.00 Hits=21.00 Hold=1.00 HoverGap=0.00 Jump=0.00 Kills=0.00 Power=722.00 PowerLeft=0.44 Rebuilding=0.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=60.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=0.00 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=1.00 TurnRate=0.00
+left 61 out 1121 r 1063 parts 30 Balance=1.00 Climb=1.00 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.00 Height=-0.00 Hits=22.00 Hold=1.00 HoverGap=0.00 Jump=0.00 Kills=0.00 Power=722.00 PowerLeft=0.44 Rebuilding=0.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=60.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=0.00 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=1.00 TurnRate=0.00
+left 60 out 1121 r 1056 parts 30 Balance=1.00 Climb=1.00 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.00 Height=-0.00 Hits=23.00 Hold=1.00 HoverGap=0.00 Jump=0.00 Kills=0.00 Power=722.00 PowerLeft=0.44 Rebuilding=0.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=60.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=0.00 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=1.00 TurnRate=0.00
+left 59 out 1121 r 1048 parts 30 Balance=1.00 Climb=1.00 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.00 Height=-0.00 Hits=24.00 Hold=1.00 HoverGap=0.00 Jump=0.00 Kills=0.00 Power=722.00 PowerLeft=0.44 Rebuilding=0.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=60.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=0.00 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=1.00 TurnRate=0.00
+left 58 out 1121 r 1040 parts 27 Balance=1.00 Climb=1.00 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.00 Height=-0.00 Hits=26.00 Hold=1.00 HoverGap=0.00 Jump=0.00 Kills=0.00 Power=722.00 PowerLeft=0.39 Rebuilding=0.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=60.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=0.00 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=1.00 TurnRate=0.00
+left 57 out 1121 r 1032 parts 27 Balance=1.00 Climb=1.00 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.00 Height=-0.00 Hits=27.00 Hold=1.00 HoverGap=0.00 Jump=0.00 Kills=0.00 Power=722.00 PowerLeft=0.39 Rebuilding=0.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=60.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=0.00 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=1.00 TurnRate=0.00
+left 56 out 1121 r 1024 parts 27 Balance=1.00 Climb=1.00 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.00 Height=-0.00 Hits=28.00 Hold=1.00 HoverGap=0.00 Jump=0.00 Kills=0.00 Power=722.00 PowerLeft=0.39 Rebuilding=0.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=60.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=0.00 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=1.00 TurnRate=0.00
+left 55 out 1121 r 1016 parts 27 Balance=1.00 Climb=1.00 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.00 Height=-0.00 Hits=29.00 Hold=1.00 HoverGap=0.00 Jump=0.00 Kills=0.00 Power=722.00 PowerLeft=0.39 Rebuilding=0.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=60.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=0.00 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=1.00 TurnRate=0.00
+left 54 out 1121 r 1008 parts 24 Balance=1.00 Climb=1.00 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.00 Height=-0.00 Hits=31.00 Hold=1.00 HoverGap=0.00 Jump=0.00 Kills=0.00 Power=722.00 PowerLeft=0.33 Rebuilding=0.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=60.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=0.00 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=1.00 TurnRate=0.00
+left 53 out 1121 r 1000 parts 24 Balance=1.00 Climb=1.00 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.00 Height=-0.00 Hits=32.00 Hold=1.00 HoverGap=0.00 Jump=0.00 Kills=0.00 Power=722.00 PowerLeft=0.33 Rebuilding=0.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=60.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=0.00 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=1.00 TurnRate=0.00
+left 52 out 1121 r 992 parts 24 Balance=1.00 Climb=1.00 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.00 Height=-0.00 Hits=33.00 Hold=1.00 HoverGap=0.00 Jump=0.00 Kills=0.00 Power=722.00 PowerLeft=0.33 Rebuilding=0.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=60.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=0.00 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=1.00 TurnRate=0.00
+left 51 out 1121 r 985 parts 24 Balance=1.00 Climb=1.00 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.00 Height=-0.00 Hits=34.00 Hold=1.00 HoverGap=0.00 Jump=0.00 Kills=0.00 Power=722.00 PowerLeft=0.33 Rebuilding=0.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=60.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=0.00 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=1.00 TurnRate=0.00
+left 50 out 1121 r 977 parts 24 Balance=1.00 Climb=1.00 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.00 Height=-0.00 Hits=35.00 Hold=1.00 HoverGap=0.00 Jump=0.00 Kills=0.00 Power=722.00 PowerLeft=0.33 Rebuilding=0.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=60.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=0.00 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=1.00 TurnRate=0.00
+left 48 out 1121 r 961 parts 21 Balance=1.00 Climb=1.00 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.00 Height=-0.00 Hits=37.00 Hold=1.00 HoverGap=0.00 Jump=0.00 Kills=0.00 Power=722.00 PowerLeft=0.28 Rebuilding=0.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=60.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=0.00 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=1.00 TurnRate=0.00
+left 48 out 1121 r 961 parts 21 Balance=1.00 Climb=1.00 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.00 Height=-0.00 Hits=38.00 Hold=1.00 HoverGap=0.00 Jump=0.00 Kills=0.00 Power=722.00 PowerLeft=0.28 Rebuilding=0.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=60.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=0.00 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=1.00 TurnRate=0.00
+left 47 out 1121 r 953 parts 21 Balance=1.00 Climb=1.00 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.00 Height=-0.00 Hits=39.00 Hold=1.00 HoverGap=0.00 Jump=0.00 Kills=0.00 Power=722.00 PowerLeft=0.28 Rebuilding=0.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=60.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=0.00 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=1.00 TurnRate=0.00
+left 46 out 1121 r 945 parts 21 Balance=1.00 Climb=1.00 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.00 Height=-0.00 Hits=40.00 Hold=1.00 HoverGap=0.00 Jump=0.00 Kills=0.00 Power=722.00 PowerLeft=0.28 Rebuilding=0.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=60.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=0.00 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=1.00 TurnRate=0.00
+left 360 out - r nil parts 161 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.40 Height=50.00 Hold=1.00 HoverGap=0.00 Jump=102.51 Kills=0.00 Power=762.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=89.09 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.30 TurnRate=1.43
+left 355 out - r nil parts 161 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.40 Height=50.00 Hits=1.00 Hold=1.00 HoverGap=0.00 Jump=102.51 Kills=0.00 Power=762.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=89.09 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.30 TurnRate=1.43
+left 354 out - r nil parts 161 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.40 Height=50.00 Hits=4.00 Hold=1.00 HoverGap=0.00 Jump=102.51 Kills=0.00 Power=762.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=89.09 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.30 TurnRate=1.43
+left 352 out - r nil parts 161 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.40 Height=50.00 Hits=8.00 Hold=1.00 HoverGap=0.00 Jump=102.51 Kills=0.00 Power=762.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=89.09 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.30 TurnRate=1.43
+left 352 out - r nil parts 161 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.40 Height=50.00 Hits=11.00 Hold=1.00 HoverGap=0.00 Jump=102.51 Kills=0.00 Power=762.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=89.09 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.30 TurnRate=1.43
+left 351 out - r nil parts 161 Balance=1.00 Climb=0.70 Dealt=0.00 Float=0.00 Fly=0.00 Heft=1.40 Height=50.00 Hits=15.00 Hold=1.00 HoverGap=0.00 Jump=102.51 Kills=0.00 Power=762.00 PowerLeft=1.00 Score=0.00 Scrap=0.00 Shield=0.00 ShieldFull=0.00 Size=110.00 SkateClimb=0.00 SkateHold=0.00 SkateSpeed=0.00 Speed=89.09 Spin=0.00 Squad=1.00 SquadScore=0.00 Stance=0.30 TurnRate=1.43
+--MU--
+143.89 Queued=true mech 161
+146.16 Mustering=true mech 161
+150.16 Loading mech 161
+150.16 Mustering=nil mech 161
+154.06 Launching mech 161
+160.08 Raised mech 161
+160.08 Queued=nil mech 161
+172.38 Ready mech 161
+
+===== EXTRA ROUND (dfb0bd25), SERVER
+SERVER LOG ROUND 5 FINAL
+16:24:09 SLOWSERVER 41.52 state Loading
+16:24:09 SLOWSERVER 41.54 a step of 942 ms, Loading
+16:24:09 SLOWSERVER 42.34 + Lucky Pigeon
+16:24:10 SLOWSERVER 42.48 + Mad Ferret
+16:24:10 SLOWSERVER 42.63 + Sleepy Sprocket
+16:24:10 SLOWSERVER 42.77 + Sleepy Ferret
+16:24:10 SLOWSERVER 42.93 + Sleepy Bucket
+16:24:10 SLOWSERVER 43.09 + Sleepy Piston
+16:24:10 SLOWSERVER 43.24 + Mad Goose
+16:24:10 SLOWSERVER 43.39 + Salty Gasket
+16:24:11 SLOWSERVER 43.53 + Sleepy Anvil
+16:24:11 SLOWSERVER 43.80 + Crooked Toaster
+16:24:11 SLOWSERVER 43.80 a step of 159 ms, Loading
+16:24:11 SLOWSERVER 43.97 + Loud Bucket
+16:24:11 SLOWSERVER 43.97 a step of 113 ms, Loading
+16:24:11 SLOWSERVER 44.11 + Scrappy Toaster
+16:24:11 SLOWSERVER 44.27 + Bent Otter
+16:24:11 SLOWSERVER 44.41 + Sleepy Toaster
+16:24:12 SLOWSERVER 44.55 + Rusty Ferret
+16:24:12 SLOWSERVER 45.09 a step of 117 ms, Loading
+16:24:12 SLOWSERVER 45.38 state Launching
+16:24:13 SLOWSERVER 45.88 a step of 104 ms, Launching
+LIFT CHECK 16:24:13 24 mechs, 16 platforms
+Sleepy Ferret: 0 studs from its lift's middle, feet 5.0 above the platform, 1 s earlier 5.0
+Lucky Pigeon: 0 studs from its lift's middle, feet 5.0 above the platform, 1 s earlier 5.0
+Rusty Ferret: 0 studs from its lift's middle, feet 5.0 above the platform, 1 s earlier 5.0
+Mad Goose: 0 studs from its lift's middle, feet 5.0 above the platform, 1 s earlier 5.0
+Salty Gasket: 0 studs from its lift's middle, feet 5.0 above the platform, 1 s earlier 5.0
+Sleepy Piston: 0 studs from its lift's middle, feet 5.0 above the platform, 1 s earlier 5.0
+Mad Ferret: 0 studs from its lift's middle, feet 5.0 above the platform, 1 s earlier 5.0
+Loud Bucket: 0 studs from its lift's middle, feet 5.0 above the platform, 1 s earlier 5.0
+YardTarget1: 13630 studs from its lift's middle, feet 354.0 above the platform, 1 s earlier 354.0
+Sleepy Anvil: 0 studs from its lift's middle, feet 5.0 above the platform, 1 s earlier 5.0
+YardTarget6: 15509 studs from its lift's middle, feet 354.0 above the platform, 1 s earlier 354.0
+YardTarget4: 13656 studs from its lift's middle, feet 354.0 above the platform, 1 s earlier 354.0
+<player>: 0 studs from its lift's middle, feet 5.0 above the platform, 1 s earlier 5.0
+Sleepy Toaster: 0 studs from its lift's middle, feet 5.0 above the platform, 1 s earlier 5.0
+Sleepy Sprocket: 0 studs from its lift's middle, feet 5.0 above the platform, 1 s earlier 5.0
+YardTarget8: 14731 studs from its lift's middle, feet 354.0 above the platform, 1 s earlier 354.0
+Crooked Toaster: 0 studs from its lift's middle, feet 5.0 above the platform, 1 s earlier 5.0
+YardTarget3: 12846 studs from its lift's middle, feet 354.0 above the platform, 1 s earlier 354.0
+Sleepy Bucket: 0 studs from its lift's middle, feet 5.0 above the platform, 1 s earlier 5.0
+Scrappy Toaster: 0 studs from its lift's middle, feet 5.0 above the platform, 1 s earlier 5.0
+YardTarget2: 12831 studs from its lift's middle, feet 354.0 above the platform, 1 s earlier 354.0
+YardTarget5: 14757 studs from its lift's middle, feet 354.0 above the platform, 1 s earlier 354.0
+Bent Otter: 0 studs from its lift's middle, feet 5.0 above the platform, 1 s earlier 5.0
+YardTarget7: 15494 studs from its lift's middle, feet 354.0 above the platform, 1 s earlier 354.0
+16:24:18 SLOWSERVER 51.38 state Raised
+16:24:32 SLOWSERVER 64.70 + <player>
+16:24:32 SLOWSERVER 64.78 a step of 130 ms, Raised
+16:24:42 SLOWSERVER 75.42 state Ready
+16:24:42 SLOWSERVER 75.43 a step of 535 ms, Ready
+16:24:44 SLOWSERVER 76.49 + <player>
+16:24:45 YARDTEST the mech is out in the yard
+=== second FIGHT, giant in the yard
+16:25:23 SLOWSERVER 115.99 state Loading
+16:25:23 SLOWSERVER 116.02 a step of 891 ms, Loading
+16:25:24 SLOWSERVER 116.88 + Grumpy Bucket
+16:25:24 SLOWSERVER 117.05 + Bent Magpie
+16:25:24 SLOWSERVER 117.05 a step of 87 ms, Loading
+16:25:24 SLOWSERVER 117.21 + Loud Ferret
+16:25:24 SLOWSERVER 117.21 a step of 81 ms, Loading
+16:25:24 SLOWSERVER 117.36 + Hungry Kettle
+16:25:25 SLOWSERVER 117.50 + Crooked Piston
+16:25:25 SLOWSERVER 117.65 + Quiet Badger
+16:25:25 SLOWSERVER 117.80 + Mad Pigeon
+16:25:25 SLOWSERVER 117.94 + Loud Goose
+16:25:25 SLOWSERVER 118.08 + Greasy Toaster
+16:25:25 SLOWSERVER 118.23 + Grumpy Sprocket
+16:25:25 SLOWSERVER 118.38 + Stubborn Gasket
+16:25:26 SLOWSERVER 118.54 + Scrappy Goose
+16:25:26 SLOWSERVER 118.70 + Mad Magpie
+16:25:26 SLOWSERVER 118.85 + Greasy Wrench
+16:25:26 SLOWSERVER 119.04 + Loud Bucket
+16:25:27 SLOWSERVER 119.93 state Launching
+LIFT CHECK 16:25:28 24 mechs, 16 platforms
+Crooked Piston: 0 studs from its lift's middle, feet 5.0 above the platform, 1 s earlier 5.0
+Quiet Badger: 0 studs from its lift's middle, feet 5.0 above the platform, 1 s earlier 5.0
+Loud Bucket: 0 studs from its lift's middle, feet 5.0 above the platform, 1 s earlier 5.0
+YardTarget1: 13496 studs from its lift's middle, feet 354.0 above the platform, 1 s earlier 354.0
+Grumpy Bucket: 0 studs from its lift's middle, feet 5.0 above the platform, 1 s earlier 5.0
+Loud Ferret: 0 studs from its lift's middle, feet 5.0 above the platform, 1 s earlier 5.0
+YardTarget6: 15272 studs from its lift's middle, feet 354.0 above the platform, 1 s earlier 354.0
+YardTarget4: 13423 studs from its lift's middle, feet 354.0 above the platform, 1 s earlier 354.0
+<player>: 0 studs from its lift's middle, feet 5.0 above the platform, 1 s earlier 5.0
+Bent Magpie: 0 studs from its lift's middle, feet 5.0 above the platform, 1 s earlier 5.0
+YardTarget2: 12642 studs from its lift's middle, feet 354.0 above the platform, 1 s earlier 354.0
+YardTarget8: 14591 studs from its lift's middle, feet 354.0 above the platform, 1 s earlier 354.0
+Mad Magpie: 0 studs from its lift's middle, feet 5.0 above the platform, 1 s earlier 5.0
+YardTarget3: 12609 studs from its lift's middle, feet 354.0 above the platform, 1 s earlier 354.0
+Hungry Kettle: 0 studs from its lift's middle, feet 5.0 above the platform, 1 s earlier 5.0
+Greasy Wrench: 0 studs from its lift's middle, feet 5.0 above the platform, 1 s earlier 5.0
+Grumpy Sprocket: 0 studs from its lift's middle, feet 5.0 above the platform, 1 s earlier 5.0
+Mad Pigeon: 0 studs from its lift's middle, feet 5.0 above the platform, 1 s earlier 5.0
+Greasy Toaster: 0 studs from its lift's middle, feet 5.0 above the platform, 1 s earlier 5.0
+Loud Goose: 0 studs from its lift's middle, feet 5.0 above the platform, 1 s earlier 5.0
+Stubborn Gasket: 0 studs from its lift's middle, feet 5.0 above the platform, 1 s earlier 5.0
+YardTarget5: 14523 studs from its lift's middle, feet 354.0 above the platform, 1 s earlier 354.0
+Scrappy Goose: 0 studs from its lift's middle, feet 5.0 above the platform, 1 s earlier 5.0
+YardTarget7: 15299 studs from its lift's middle, feet 354.0 above the platform, 1 s earlier 354.0
+16:25:33 SLOWSERVER 125.93 state Raised
+16:25:33 SLOWSERVER 126.22 a step of 121 ms, Raised
+16:26:02 SLOWSERVER 155.21 a step of 123 ms, Raised
+16:26:03 SLOWSERVER 155.50 a step of 106 ms, Raised
+16:26:03 SLOWSERVER 155.78 a step of 87 ms, Raised
+16:26:03 SLOWSERVER 156.07 a step of 105 ms, Raised
+16:26:04 SLOWSERVER 156.92 a step of 130 ms, Raised
+16:26:05 SLOWSERVER 157.55 + <player>
+16:26:05 SLOWSERVER 157.62 a step of 189 ms, Raised
+16:26:15 SLOWSERVER 168.15 state Ready
+16:26:15 SLOWSERVER 168.16 a step of 419 ms, Ready
+=== third FIGHT, giant again, for pictures
+16:26:29 SLOWSERVER 181.93 state Loading
+16:26:29 SLOWSERVER 181.97 a step of 1046 ms, Loading
+16:26:30 SLOWSERVER 182.78 + Dusty Ferret
+16:26:30 SLOWSERVER 182.92 + Bent Gasket
+16:26:30 SLOWSERVER 183.08 + Crooked Piston
+16:26:30 SLOWSERVER 183.25 + Dusty Sprocket
+16:26:31 SLOWSERVER 183.43 + Greasy Bucket
+16:26:31 SLOWSERVER 183.52 a step of 97 ms, Loading
+16:26:31 SLOWSERVER 183.62 + Dusty Anvil
+16:26:31 SLOWSERVER 183.62 a step of 95 ms, Loading
+16:26:31 SLOWSERVER 183.79 + Dusty Toaster
+16:26:31 SLOWSERVER 183.93 + Salty Anvil
+16:26:31 SLOWSERVER 184.08 + Sleepy Magpie
+16:26:31 SLOWSERVER 184.26 + Loud Kettle
+16:26:31 SLOWSERVER 184.42 + Salty Wrench
+16:26:32 SLOWSERVER 184.57 + Dusty Wrench
+16:26:32 SLOWSERVER 184.73 + Sleepy Otter
+16:26:32 SLOWSERVER 184.89 + Mad Anvil
+16:26:32 SLOWSERVER 185.03 + Greasy Piston
+16:26:33 SLOWSERVER 185.82 state Launching
+16:26:39 SLOWSERVER 191.83 state Raised
+
+===== EXTRA ROUND, CLIENT, with the camera on the giant's third ride
+VIEW ROUND 5 giant
+0.0 s: camera 177 studs from the mech's middle, 177 above it, mech 330 high, middle at y -182, Custom
+0.5 s: camera 172 studs from the mech's middle, 172 above it, mech 330 high, middle at y -182, Custom
+1.0 s: camera 321 studs from the mech's middle, 244 above it, mech 330 high, middle at y -182, Custom
+1.5 s: camera 429 studs from the mech's middle, 285 above it, mech 330 high, middle at y -182, Custom
+2.0 s: camera 452 studs from the mech's middle, 293 above it, mech 330 high, middle at y -167, Custom
+2.6 s: camera 457 studs from the mech's middle, 294 above it, mech 330 high, middle at y -131, Custom
+3.1 s: camera 458 studs from the mech's middle, 293 above it, mech 330 high, middle at y -80, Custom
+3.6 s: camera 458 studs from the mech's middle, 293 above it, mech 330 high, middle at y -24, Custom
+4.1 s: camera 460 studs from the mech's middle, 297 above it, mech 330 high, middle at y 35, Custom
+4.6 s: camera 472 studs from the mech's middle, 299 above it, mech 330 high, middle at y 91, Custom
+5.1 s: camera 707 studs from the mech's middle, 389 above it, mech 330 high, middle at y 135, Custom
+5.6 s: camera 760 studs from the mech's middle, 408 above it, mech 330 high, middle at y 163, Custom
+6.1 s: camera 772 studs from the mech's middle, 413 above it, mech 330 high, middle at y 170, Custom
+CLIENT LOG ROUND 5 FINAL
+16:24:05 SLOW 17.08 mustering true
+16:24:09 SLOW 20.93 a frame of 946 ms, Ready, 4 mechs
+16:24:09 SLOW 20.94 state Loading
+16:24:09 SLOW 20.94 mustering nil
+16:24:10 SLOW 22.29 + Lucky Pigeon (308 parts)
+16:24:10 SLOW 22.58 + Sleepy Piston (290 parts)
+16:24:10 SLOW 22.66 + Mad Goose (283 parts)
+16:24:10 SLOW 22.84 + Mad Ferret (290 parts)
+16:24:11 SLOW 23.21 a frame of 163 ms, Loading, 5 mechs
+16:24:11 SLOW 23.32 + Crooked Toaster (187 parts)
+16:24:11 SLOW 23.34 a frame of 134 ms, Loading, 6 mechs
+16:24:11 SLOW 23.40 + Salty Gasket (183 parts)
+16:24:11 SLOW 23.63 + Scrappy Toaster (100 parts)
+16:24:11 SLOW 23.63 + Sleepy Sprocket (308 parts)
+16:24:11 SLOW 23.68 + Bent Otter (100 parts)
+16:24:11 SLOW 23.72 + Sleepy Bucket (247 parts)
+16:24:11 SLOW 23.72 + Sleepy Anvil (290 parts)
+16:24:11 SLOW 23.84 + Sleepy Toaster (97 parts)
+16:24:12 SLOW 23.97 + Rusty Ferret (283 parts)
+16:24:12 SLOW 24.46 a frame of 137 ms, Loading, 14 mechs
+16:24:12 SLOW 24.49 + Sleepy Ferret (212 parts)
+16:24:12 SLOW 24.49 + Loud Bucket (208 parts)
+16:24:12 SLOW 24.80 state Launching
+16:24:13 SLOW 25.26 a frame of 104 ms, Launching, 16 mechs
+16:24:18 SLOW 30.78 state Raised
+16:24:32 SLOW 44.17 a frame of 137 ms, Raised, 16 mechs
+16:24:32 SLOW 44.32 + <player> (163 parts)
+16:24:32 SLOW 44.33 a frame of 82 ms, Raised, 1 mechs
+16:24:32 SLOW 44.74 + YardTarget8 (208 parts)
+16:24:32 SLOW 44.75 + YardTarget1 (283 parts)
+16:24:33 SLOW 44.88 + YardTarget2 (208 parts)
+16:24:42 SLOW 54.82 a frame of 540 ms, Raised, 4 mechs
+16:24:42 SLOW 54.83 state Ready
+16:24:44 SLOW 55.94 + <player> (1602 parts)
+16:24:45 SLOW 57.00 + YardTarget7 (283 parts)
+16:24:45 SLOW 57.05 + YardTarget3 (308 parts)
+16:24:45 SLOW 57.07 + YardTarget6 (308 parts)
+16:24:45 SLOW 57.12 + YardTarget4 (283 parts)
+16:24:45 SLOW 57.16 + YardTarget5 (208 parts)
+16:25:19 SLOW 91.14 mustering true
+16:25:23 SLOW 95.41 a frame of 894 ms, Ready, 9 mechs
+16:25:23 SLOW 95.42 state Loading
+16:25:23 SLOW 95.42 mustering nil
+16:25:24 SLOW 96.43 a frame of 85 ms, Loading, 9 mechs
+16:25:24 SLOW 96.63 + Loud Ferret (255 parts)
+16:25:24 SLOW 96.63 + Grumpy Bucket (183 parts)
+16:25:24 SLOW 96.72 + Bent Magpie (290 parts)
+16:25:24 SLOW 96.76 + Hungry Kettle (255 parts)
+16:25:25 SLOW 96.90 + Crooked Piston (255 parts)
+16:25:25 SLOW 97.07 + Quiet Badger (255 parts)
+16:25:25 SLOW 97.35 + Loud Goose (311 parts)
+16:25:25 SLOW 97.64 + Mad Pigeon (208 parts)
+16:25:25 SLOW 97.64 + Grumpy Sprocket (308 parts)
+16:25:25 SLOW 97.80 + Stubborn Gasket (187 parts)
+16:25:26 SLOW 97.93 + Scrappy Goose (335 parts)
+16:25:26 SLOW 98.24 + Mad Magpie (183 parts)
+16:25:26 SLOW 98.27 + Greasy Wrench (311 parts)
+16:25:26 SLOW 98.72 + Greasy Toaster (315 parts)
+16:25:27 SLOW 99.34 state Launching
+16:25:33 SLOW 105.35 state Raised
+16:25:33 SLOW 105.65 a frame of 93 ms, Raised, 15 mechs
+16:25:34 SLOW 106.81 + Loud Bucket (283 parts)
+16:26:02 SLOW 134.59 a frame of 124 ms, Raised, 12 mechs
+16:26:03 SLOW 134.89 a frame of 111 ms, Raised, 12 mechs
+16:26:03 SLOW 135.17 a frame of 90 ms, Raised, 12 mechs
+16:26:03 SLOW 135.45 a frame of 104 ms, Raised, 12 mechs
+16:26:04 SLOW 136.30 a frame of 131 ms, Raised, 12 mechs
+16:26:05 SLOW 137.01 a frame of 195 ms, Raised, 12 mechs
+16:26:05 SLOW 137.13 + <player> (1602 parts)
+16:26:06 SLOW 138.66 + YardTarget8 (208 parts)
+16:26:06 SLOW 138.68 + YardTarget1 (283 parts)
+16:26:07 SLOW 138.96 + YardTarget2 (208 parts)
+16:26:15 SLOW 147.55 a frame of 424 ms, Raised, 4 mechs
+16:26:15 SLOW 147.56 state Ready
+16:26:25 SLOW 156.97 mustering true
+16:26:29 SLOW 161.36 a frame of 1051 ms, Ready, 4 mechs
+16:26:29 SLOW 161.37 state Loading
+16:26:29 SLOW 161.38 mustering nil
+16:26:30 SLOW 162.39 + Bent Gasket (208 parts)
+16:26:30 SLOW 162.52 + Dusty Ferret (183 parts)
+16:26:30 SLOW 162.52 + Crooked Piston (208 parts)
+16:26:30 SLOW 162.67 + Dusty Sprocket (290 parts)
+16:26:31 SLOW 162.90 a frame of 100 ms, Loading, 5 mechs
+16:26:31 SLOW 163.00 a frame of 95 ms, Loading, 5 mechs
+16:26:31 SLOW 163.13 + Dusty Anvil (208 parts)
+16:26:31 SLOW 163.13 + Greasy Bucket (183 parts)
+16:26:31 SLOW 163.22 + Dusty Toaster (311 parts)
+16:26:31 SLOW 163.34 + Salty Anvil (308 parts)
+16:26:31 SLOW 163.53 + Sleepy Magpie (290 parts)
+16:26:31 SLOW 163.68 + Loud Kettle (308 parts)
+16:26:31 SLOW 163.85 + Salty Wrench (308 parts)
+16:26:32 SLOW 164.00 + Dusty Wrench (290 parts)
+16:26:32 SLOW 164.22 + Sleepy Otter (180 parts)
+16:26:32 SLOW 164.32 + Mad Anvil (184 parts)
+16:26:32 SLOW 164.45 + Greasy Piston (283 parts)
+16:26:33 SLOW 165.24 state Launching
+16:26:39 SLOW 171.24 state Raised
+
+===== EXTRA ROUND: what digging one lift's shaft costs
+TIMING ROUND 5 16:26:02, 16 lifts in the arena
+half 221.5908203125, 419.0450439453125, 221.590576171875 parts 127
+per lift, mean of 8: CopyRegion 21.9 ms, FillBlock 41.0 ms, PasteRegion 8.0 ms, moving the parts 0.1 ms
