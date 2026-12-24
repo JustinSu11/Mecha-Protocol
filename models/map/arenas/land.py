@@ -500,7 +500,7 @@ def broken(h, L, draft):
 # stands there: site number -> studs beyond the site.
 ROOMY = dict(
     glacier={0: 160, 1: 160, 2: 160, 3: 160, 4: 160, 5: 160},
-    crevasse={i: 160 for i in range(8)},
+    crevasse={i: 210 for i in range(6)} | {6: 160, 7: 160},
     fairground={0: 160, 2: 160, 4: 160, 5: 160},
     watch_hill={7: 160, 8: 160},
     caldera={1: 160, 2: 160, 3: 160, 5: 160, 6: 160, 7: 160},
@@ -508,7 +508,7 @@ ROOMY = dict(
 
 
 def make(name, draft=False, shut=()):
-    """`shut`: numbers of the lifts that the biggest mech couldn't leave in the last try, because wrecks close the only way."""
+    """`shut`: numbers of the lifts that the biggest mech couldn't leave in earlier tries, because wrecks close the only way."""
     t0 = time.time()
     spec = importlib.import_module(f"specs.{name}")
     out = folders.run(name)
@@ -582,9 +582,9 @@ def make(name, draft=False, shut=()):
     np.save(f"{out}pads.npy", pads)
     np.save(f"{out}lines.npy", np.array(lines, dtype=object), allow_pickle=True)
     closed = [int(i) for i in np.nonzero(~beside(around_wrecks(h, spec), pads))[0]]
-    if closed and not shut:
+    if closed and not set(closed) & set(shut):  # a lift that moved can change the ground around another one
         print("  wrecks can shut in the lifts", pads[closed].tolist(), "- once more, with those elsewhere")
-        return make(name, draft, closed)
+        return make(name, draft, [*shut, *closed])
     assert not closed, f"wrecks can shut in the lifts {pads[closed].tolist()}: move them or a site"
     say("saved. Height", round(float(h[RAD < R].min())), "to", round(float(h[RAD < R].max())))
 
