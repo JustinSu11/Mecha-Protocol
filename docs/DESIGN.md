@@ -364,7 +364,7 @@ Sources: the Robocraft wiki on [maps](https://robocraft.fandom.com/wiki/Map) and
 
 Code only picks, places and turns the wrecks, so adding one should need no code changes.
 
-**Every player's device keeps all wrecks loaded,** because they show where a pilot is from the other end of the arena. In a match that is about 520 meshes and 860,000 triangles, a fifth of them the stadium. The load test decides whether that is too many.
+**Every player's device keeps all wrecks loaded,** because they show where a pilot is from the other end of the arena. In a match that is about 520 meshes and 860,000 triangles, a fifth of them the stadium. With 32 fighting bots it ran at 56 to 60 FPS on Justin's PC on 2026-12-24, where 60 is the cap. No phone is measured yet.
 
 **Weak phones see a simple copy of what is far away.** At its lowest graphics levels Roblox draws no ground and no model whose nearest point is more than 500 to 1,600 studs away, so a player would stand on a small island under an empty sky. `models/map/arena_far.py` makes a backdrop of the whole arena with about 60,000 triangles: the ground, the landmarks, the stadium, and one piece for each wreck, which moves with it. Each piece is a mesh that is as large as the arena, because Roblox always draws a mesh that the camera is inside of. The copy lies a little below the real ground and inside of the real wrecks, so nobody sees it where those are drawn. Mechs still vanish at that distance on such a phone.
 
