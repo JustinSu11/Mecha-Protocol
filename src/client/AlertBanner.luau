@@ -19,6 +19,7 @@ local ServerBoost = require(Shared:WaitForChild("ServerBoost"))
 local TimeRewards = require(Shared:WaitForChild("TimeRewards"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
+local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
@@ -285,7 +286,9 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 		table.clear(levels)
 		local layout = AlertLayout.of(screen.X, screen.Y)
 		local buttonsEnd = EdgeColumn.topRight(screen.X, screen.Y) + BUTTONS_HIGH
-		local top = math.max(buttonsEnd, if layout.isBelow then textEnds else 0, cornerEnds)
+		-- An upright phone has no room for them beside the open menu either.
+		local menuEnds = if screen.X < screen.Y then HangarMenu.foldEnds() else 0
+		local top = math.max(buttonsEnd, if layout.isBelow then textEnds else 0, cornerEnds, menuEnds)
 		corner.Position = UDim2.new(1, -layout.right, 0, top + GAP * 2)
 		corner.Size = UDim2.fromOffset(layout.width, 0)
 		local isAnyOn = false
