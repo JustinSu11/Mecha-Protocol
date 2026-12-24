@@ -276,6 +276,18 @@ local function think(mech: Model, bot: Bot, now: number)
 		end
 	end
 
+	-- TEMPORARY, for the test copy only: what it is up to, for the lines of the fight test.
+	local off, step, way = goal - position, spot - position, bot.direction
+	mech:SetAttribute(
+		"BotDebug",
+		`goal {off.X // 1} {off.Y // 1} {off.Z // 1} ({if body and goal == body.Position then target.Name else "Scrap"}), next spot {step.X // 1} {step.Z // 1}, goes {math.round(
+			way.X * 10
+		) / 10} {math.round(way.Z * 10) / 10}, {if sees
+			then `sees it for {math.round((now - (bot.seenAt or now)) * 10) / 10} s`
+			else "sees nothing"}, range {math.min(rangeOf(mech), 9999) // 1}, {if bot.detour
+			then "detour"
+			else "no detour"}, no loot for {math.max(bot.noLootUntil - now, 0) // 1} s, fires {bot.firing}`
+	)
 	if target and bot.seenAt and now - bot.seenAt >= bot.skill.reaction then
 		shoot(mech, bot, target, distance, now)
 	else
