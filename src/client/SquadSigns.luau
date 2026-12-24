@@ -259,7 +259,7 @@ local function makeBar(playerGui: Instance): (name: string?, ends: number?, mess
 	title.TextTruncate = Enum.TextTruncate.AtEnd
 	local detail = Ui.label(bar, "Solo has no squads, so you two ride up together", 15)
 	detail.TextColor3 = Ui.colors.dim
-	detail.TextWrapped = false
+	detail.TextWrapped = true
 	detail.TextTruncate = Enum.TextTruncate.AtEnd
 	local stay = Ui.button(bar, "Stay")
 	stay:AddTag(Ui.CONTROL)
@@ -280,9 +280,11 @@ local function makeBar(playerGui: Instance): (name: string?, ends: number?, mess
 		local round, edge = if isPhone then 40 else 54, if isPhone then 8 else 14
 		local left = if isRide then edge * 2 + round else edge
 		local right = if isRide then (if isPhone then 76 else 92) + edge * 2 else edge
-		local below, tall = if isPhone then 8 else 18, if isRide then round + edge * 2 else 48
-		bar.Position = UDim2.new(0.5, 0, 1, -below)
 		local wide = math.min(if isPhone then 400 else 520, screen.X - 2 * edge)
+		-- On the smallest phones the second line takes two.
+		local extra = if isRide and wide < 390 then 18 else 0
+		local below, tall = if isPhone then 8 else 18, if isRide then round + edge * 2 + extra else 48
+		bar.Position = UDim2.new(0.5, 0, 1, -below)
 		bar.Size = UDim2.fromOffset(wide, tall)
 		-- An open window ends above the countdown. A message goes away by itself.
 		HangarMenu.setFoot(if isRide then below + tall else 0)
@@ -292,9 +294,9 @@ local function makeBar(playerGui: Instance): (name: string?, ends: number?, mess
 		title.TextSize, detail.TextSize = Ui.text(21, 15), Ui.text(15, 11)
 		title.TextXAlignment = if isRide then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
 		title.Position = UDim2.new(0, left, if isRide then 0.08 else 0, 0)
-		title.Size = UDim2.new(1, -left - right, if isRide then 0.5 else 1, 0)
-		detail.Position = UDim2.new(0, left, 0.58, 0)
-		detail.Size = UDim2.new(1, -left - right, 0.34, 0)
+		title.Size = UDim2.new(1, -left - right, if isRide then 0.5 else 1, if isRide then -extra / 2 else 0)
+		detail.Position = UDim2.new(0, left, 0.58, -extra / 2)
+		detail.Size = UDim2.new(1, -left - right, 0.34, extra / 2 + extra / 4)
 		stay.Position = UDim2.new(1, -edge, 0.5, 0)
 		stay.Size = UDim2.fromOffset(if isPhone then 76 else 92, 44)
 	end
