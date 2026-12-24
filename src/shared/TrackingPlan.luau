@@ -116,7 +116,7 @@ TrackingPlan.events = {
 -- different combinations of the three fields into "Other", so tests/tracking.luau adds these up.
 TrackingPlan.mostDetails = {
 	SessionEnd = 18,
-	LeftFrom = 75,
+	LeftFrom = 78,
 	NewcomerStep = 11,
 	SkippedFirstFight = 6,
 	LeftMidMatch = 6,
@@ -131,7 +131,7 @@ TrackingPlan.mostDetails = {
 	InputUsed = 3,
 	CrateRules = 3,
 	FriendJoined = 2,
-	ScreenOpened = 19,
+	ScreenOpened = 20,
 	CratesOpened = 10,
 	PartsFused = 12,
 	GiftSent = 14,
@@ -151,6 +151,7 @@ TrackingPlan.screens = {
 	"Season",
 	"Inventory",
 	"Achievements",
+	"Borders",
 	"Daily",
 	"Travel",
 	"Invite",

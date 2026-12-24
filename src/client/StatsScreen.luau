@@ -18,6 +18,7 @@ local PilotStats = require(Shared:WaitForChild("PilotStats"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
+local LevelBadge = require(script.Parent:WaitForChild("LevelBadge"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
@@ -382,7 +383,7 @@ function StatsScreen.start()
 		local tall = pick(78, 46)
 		local faceSize = pick(54, 34)
 		face(statsBox, file.id, file.name, pad, UDim.new(0, tall / 2), faceSize)
-		local badge = pick(64, 48)
+		local badge = pick(84, 56)
 		local x, right = pad + faceSize + pick(12, 8), pad + badge + 8
 		local name = text(statsBox, withClan(file.name, file.clan, TAG_COLOR), pick(24, 15), fonts.strong)
 		name.AnchorPoint = Vector2.new(0, 1)
@@ -393,20 +394,10 @@ function StatsScreen.start()
 		clone.TextColor3 = colors.dim
 		clone.Position = UDim2.fromOffset(x, tall / 2 + pick(5, 3))
 		clone.Size = UDim2.new(1, -x - right, 0, pick(20, 15))
-		local level = box(statsBox, 0, 0, UDim.new(0, badge), pick(50, 34), colors.on)
-		level.AnchorPoint = Vector2.new(1, 0.5)
-		level.Position = UDim2.new(1, -pad, 0, tall / 2)
-		for _, part in
-			{
-				{ words = "LEVEL", size = pick(13, 12), font = fonts.title, y = 0, share = 0.42 },
-				{ words = tostring(sheet.level), size = pick(26, 16), font = fonts.number, y = 0.38, share = 0.6 },
-			}
-		do
-			local label = text(level, part.words, part.size, part.font)
-			label.TextColor3 = colors.ink
-			label.TextXAlignment = Enum.TextXAlignment.Center
-			label.Position, label.Size = UDim2.fromScale(0, part.y), UDim2.fromScale(1, part.share)
-		end
+		local level = LevelBadge.create(statsBox, badge)
+		level.frame.AnchorPoint = Vector2.new(1, 0.5)
+		level.frame.Position = UDim2.new(1, -pad, 0, tall / 2)
+		level.show(sheet.level)
 		box(statsBox, 0, tall - 1, UDim.new(1, 0), 1, colors.line)
 
 		local y = tall + pad
