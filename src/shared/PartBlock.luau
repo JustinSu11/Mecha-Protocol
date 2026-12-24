@@ -168,8 +168,9 @@ end
 
 -- What the pieces of a model that turn on their own are marked with, and the name of the link to each one's joint
 -- on the block. `Roller` is a road wheel or sprocket of a track, which Walk rolls with the ground, and `Fan` the fan
--- of a hover pad, the rotor of a drone, or the blades of a rotor or a wing, which it keeps spinning. A piece turns about its own middle. `Belt` is a row of links
--- of the belt around a track, which goes ahead or bends about its pivot.
+-- of a hover pad, the rotor of a drone, or the blades of a rotor or a wing, which it keeps spinning. A piece turns
+-- about its own middle, and everything on a rotor about the middle of the block, because its blades and what glows on
+-- them share one hub. `Belt` is a row of links of the belt around a track, which goes ahead or bends about its pivot.
 local SPINNERS: { [string]: string } = { Roller = "Roller", Fan = "Fan", Belt = "Belt" }
 -- The types whose models can have marked pieces.
 local SPINS: { [string]: boolean } = { Track = true, HoverPad = true, Drone = true, Rotor = true, Wing = true }
@@ -195,6 +196,8 @@ local function freeSpinners(block: BasePart, skin: Model, root: BasePart, job: s
 		end
 	end
 	local counts: { [string]: number } = {}
+	-- The model hangs in the block by the pivot of its root.
+	local hub = root.PivotOffset.Position
 	for _, item in skin:GetDescendants() do
 		if item:IsA("BasePart") and item ~= root then
 			local hold = Instance.new("Weld")
@@ -204,8 +207,13 @@ local function freeSpinners(block: BasePart, skin: Model, root: BasePart, job: s
 			-- Turned to the block's axes about the piece's middle, so a wheel rolls about the block's left to right
 			-- line and a fan spins about its up line, however the piece was turned in the model.
 			local at = root.CFrame:ToObjectSpace(item.CFrame)
-			local isPropeller = job == "Drone" and item:GetAttribute("Fan") == true and item.Size.Z < item.Size.Y
-			hold.C0 = CFrame.new(at.Position) * CFrame.Angles(if isPropeller then math.pi / 2 else 0, 0, 0)
+			local isFan = item:GetAttribute("Fan") == true
+			local isPropeller = job == "Drone" and isFan and item.Size.Z < item.Size.Y
+			local middle = at.Position
+			if job == "Rotor" and isFan then
+				middle = Vector3.new(hub.X, middle.Y, hub.Z)
+			end
+			hold.C0 = CFrame.new(middle) * CFrame.Angles(if isPropeller then math.pi / 2 else 0, 0, 0)
 			hold.C1 = at:ToObjectSpace(hold.C0)
 			if item:GetAttribute("Belt") == true then
 				hold.C0, hold.C1 = at * item.PivotOffset, item.PivotOffset
