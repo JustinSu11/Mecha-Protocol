@@ -587,6 +587,7 @@ function Hud.start()
 		local isTight = (isNarrow or isShort) and isPracticing(player)
 		local isOpening = CrateScene.isPlaying() or RevealScreen.isOpen()
 		local step, prompt = Guide.read()
+		local wait = state:GetAttribute("WaitIfReady")
 		local mates, shownNews = player:GetAttribute("Squadmates"), if isTight then "" else readNews()
 		local winners = if typeof(winner) == "string" then winner else ""
 		-- With keys, the dials show the ability and the boost.
@@ -604,6 +605,8 @@ function Hud.start()
 			needed = number(state, "Needed"),
 			alive = number(state, "Alive"),
 			isReady = player:GetAttribute("Ready") == true,
+			isStarting = state:GetAttribute("Starting") == true,
+			waitIfReady = if typeof(wait) == "number" then wait else nil,
 			airlockTaken = player:GetAttribute("AirlockTaken") == true,
 			powerLimit = if isTight then 0 else number(player, "PowerLimit"),
 			mates = if typeof(mates) == "string" then mates else "",

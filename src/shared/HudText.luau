@@ -55,6 +55,10 @@ export type State = {
 	needed: number,
 	alive: number,
 	isReady: boolean,
+	-- Whether the break ends in a launch, because enough squads are ready, counting bots.
+	isStarting: boolean?,
+	-- The seconds until the launch if their squad got ready now. Nothing if a match couldn't start even then.
+	waitIfReady: number?,
 	-- Whether they stand in an airlock that another squad was in first, or at its door.
 	airlockTaken: boolean?,
 	-- The highest Power allowed here, if the player's mech is above it. 0 otherwise.
@@ -154,17 +158,46 @@ local function addUnlocked(lines: { Line }, xp: number, earned: number)
 end
 
 local function limitLine(state: State): string
-	return `Above the {state.powerLimit} Power limit`
+	return `Take parts off: {UiText.number(state.powerLimit)} Power at most`
+end
+
+-- Whether the time left ends in a launch. With nobody ready, the break just runs out.
+local function isCountingDown(state: State): boolean
+	return state.phase == "Countdown" or (state.phase == "Break" and state.isStarting == true)
+end
+
+-- The first line while squads get ready.
+local function headLine(state: State, time: string): string
+	if isCountingDown(state) then
+		-- Out of time and still here: the arena is looking for places for its lifts, which takes a few seconds.
+		if state.timeLeft == 0 then
+			return "Preparing the arena"
+		end
+		return if state.phase == "Countdown" then `Launching in {time}` else `Next match in {time}`
+	elseif state.isReady then
+		return "Waiting for more players"
+	elseif state.powerLimit > 0 then
+		return "Too much Power to fight"
+	end
+	return "Drive into an airlock to fight"
 end
 
 local function addSquads(lines: { Line }, state: State)
-	add(lines, `{state.ready} ready, {state.needed} needed`)
 	if state.isReady then
+		-- Bots fill the empty places, so the count only matters in the rare case that they can't.
+		if not isCountingDown(state) then
+			add(lines, `{state.ready} of {state.needed} squads ready`)
+		end
 		add(lines, "Your squad is ready", "Good")
 	elseif state.airlockTaken then
 		add(lines, AIRLOCK_TAKEN, "Warn")
-	else
-		add(lines, "Your squad is not ready", "Warn")
+	elseif state.powerLimit == 0 then
+		-- Someone who is too strong can't join like that. The line about Power says what to do.
+		if isCountingDown(state) then
+			add(lines, "Drive into an airlock to join", "Warn")
+		elseif state.waitIfReady then
+			add(lines, `Starts {state.waitIfReady} s after you're in`)
+		end
 	end
 	if state.powerLimit > 0 then
 		add(lines, limitLine(state), "Bad")
@@ -198,22 +231,20 @@ end
 local function describe(state: State): { Line }
 	local lines: { Line } = {}
 	local time = clock(state.timeLeft)
-	-- Out of time and still here: the arena is looking for places for its lifts, which takes a few seconds.
-	local isPreparing = state.timeLeft == 0
 	if state.phase == "Break" then
-		add(lines, if isPreparing then "Preparing the arena" else `Next match in {time}`)
+		add(lines, headLine(state, time))
 		addSquads(lines, state)
 		addStep(lines, state)
 		if not state.showsLevel then
-			add(lines, `Your Scrap: {state.bank}`, "Scrap")
+			add(lines, `Your Scrap: {UiText.number(state.bank)}`, "Scrap")
 		end
 		addProgress(lines, state.xp, state.showsLevel == true)
 	elseif state.phase == "Waiting" then
-		add(lines, "Waiting for more squads")
+		add(lines, headLine(state, time))
 		addSquads(lines, state)
 		addStep(lines, state)
 	elseif state.phase == "Countdown" then
-		add(lines, if isPreparing then "Preparing the arena" else `Launching in {time}`)
+		add(lines, headLine(state, time))
 		addSquads(lines, state)
 	elseif state.phase == "Launch" then
 		add(lines, `Reaching the arena in {time}`)
@@ -312,7 +343,13 @@ end
 -- What the HUD says during a new player's first fight: what is happening and how long is left, then the prompt. A pilot
 -- on a keyboard also reads how to get to the buttons, such as the one that skips it.
 function HudText.guideLines(state: State, prompt: string): { Line }
-	local lines: { Line } = { describe(state)[1] }
+	local first: Line = describe(state)[1]
+	-- The prompt says where to go, so the line above it doesn't send them to an airlock already.
+	local isOpen = state.phase == "Break" or state.phase == "Waiting"
+	if isOpen and not isCountingDown(state) then
+		first.text, first.tone = "Next match waits for you", "Plain"
+	end
+	local lines: { Line } = { first }
 	add(lines, prompt, "Prize")
 	if state.airlockTaken and not state.isReady then
 		add(lines, AIRLOCK_TAKEN, "Warn")
@@ -449,7 +486,8 @@ function HudText.results(state: State): Results?
 	end
 	local won = state.won == true
 	local level = Levels.at(state.xp)
-	local share: number?, text = nil, `Level {level}`
+	-- The card shows the level beside this, so the highest one only says that there is no more.
+	local share: number?, text = nil, "MAX"
 	if level < Levels.HIGHEST then
 		local start, goal = Levels.xpFor(level), Levels.xpFor(level + 1)
 		share, text = (state.xp - start) / (goal - start), `{state.xp - start} / {goal - start} XP`
