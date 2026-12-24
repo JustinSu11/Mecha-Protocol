@@ -127,6 +127,9 @@ local modules: { [string]: any } = {
 		at = function(value)
 			return value
 		end,
+		now = function()
+			return 1
+		end,
 	},
 	UiImages = { icon = function() end },
 	ShopUi = {
