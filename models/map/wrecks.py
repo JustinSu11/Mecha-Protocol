@@ -12,6 +12,7 @@ piece of one. So one set of pictures dresses all wrecks, and each has the paint 
 mechs and shots touch.
 """
 
+import itertools
 import json
 import math
 import os
@@ -2465,9 +2466,12 @@ def middle(places):
 
 
 def main(folder):
+    # It draws with the functions of this file, so this file can't take it at the top.
+    import stadium
+
     bpy.ops.wm.read_factory_settings(use_empty=True)
     listed = []
-    for about, meshes in build():
+    for about, meshes in itertools.chain(build(), stadium.build()):
         size = "small" if about["group"] == "rock" else "large"
         save(os.path.join(folder, "map", size, about["name"] + ".glb"), meshes)
         about["meshes"] = [{"name": m[0], "paint": m[1], "middle": middle(m[2])} for m in meshes]

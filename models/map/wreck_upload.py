@@ -1,11 +1,13 @@
-"""Packs the meshes of the arena's wrecks and rocks for their upload.
+"""Packs the meshes of the arena's wrecks, rocks, wall and far backdrop for their upload.
 
-    python3 wreck_upload.py <plugin.rbxmx>
+    python3 wreck_upload.py <plugin.rbxmx> <far.npz>
 
-writes a Studio plugin that carries every mesh of wrecks.py that has no ID in models/assets.json yet. After changing a
-mesh, take its ID out of there. wreck_upload.luau is what the plugin runs: in the game's place it uploads each mesh once and
-changes nothing there. The IDs go into models/assets.json, next to those of the four pictures of wreck_textures.py, which
-Studio's own image upload takes: WreckColor, WreckNormal, WreckRough and WreckMetal. wreck_assets.luau reads them.
+writes a Studio plugin that carries every mesh of wrecks.py, stadium.py and arena_far.py that has no ID in
+models/assets.json yet. After changing a mesh, take its ID out of there. wreck_upload.luau is what the plugin runs: in the
+game's place it uploads each mesh once and changes nothing there. The IDs go into models/assets.json, next to those of the
+pictures, which Studio's own image upload takes: WreckColor, WreckNormal, WreckRough and WreckMetal of wreck_textures.py,
+StadiumCrowd of stadium_textures.py and StadiumScreen, a picture of the arena, and FarWrecks and FarGround of arena_far.py.
+wreck_assets.luau reads them.
 """
 
 import base64
@@ -19,6 +21,8 @@ import zstandard
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "../kit")]
+import arena_far  # noqa: E402
+import stadium  # noqa: E402
 import wrecks  # noqa: E402
 from plugin import UPLOAD_PLACE, item  # noqa: E402
 
@@ -47,18 +51,28 @@ def packed(name, places, normals, uvs, triangles):
     return raw + b"\0" * (-len(raw) % 4), len(corners), len(triangles)
 
 
-def main(out):
+def shapes(far):
+    """Every mesh that the arena needs: its name, places, normals, uvs and triangles."""
+    for group in (wrecks.build(), stadium.build()):
+        for _, meshes in group:
+            for name, _, *shape in meshes:
+                yield name, *shape
+    kept = np.load(far)
+    for name in dict.fromkeys(key.split(".")[0] for key in kept.files):
+        yield name, *(kept[f"{name}.{key}"].tolist() for key in arena_far.SHAPE)
+
+
+def main(out, far):
     with open(os.path.join(HERE, "../assets.json")) as file:
         known = json.load(file)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     blob, listed = bytearray(), []
-    for _, meshes in wrecks.build():
-        for name, _, *shape in meshes:
-            if name in known:
-                continue
-            raw, corners, triangles = packed(name, *shape)
-            listed.append({"name": name, "at": len(blob), "corners": corners, "triangles": triangles})
-            blob += raw
+    for name, *shape in shapes(far):
+        if name in known:
+            continue
+        raw, corners, triangles = packed(name, *shape)
+        listed.append({"name": name, "at": len(blob), "corners": corners, "triangles": triangles})
+        blob += raw
     text = base64.b64encode(zstandard.ZstdCompressor(level=19).compress(bytes(blob))).decode()
     parts = [json.dumps(listed, separators=(",", ":"))]
     parts += [text[start : start + LETTERS] for start in range(0, len(text), LETTERS)]
@@ -72,4 +86,4 @@ def main(out):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(*sys.argv[1:])
