@@ -210,13 +210,13 @@ local function beam(look: RailFx.Look, from: Vector3, to: Vector3, isLight: bool
 		if index == 1 then
 			continue
 		end
-		local start, finish = spots[index - 1], spots[index]
-		local core = strip(start, finish, WHITE, look.wide / 3, true)
+		local before, after = spots[index - 1], spots[index]
+		local core = strip(before, after, WHITE, look.wide / 3, true)
 		core.ZOffset = 0.1
 		local glows = {}
 		for order, glow in GLOWS do
 			local color = if order >= DARK then look.dark else look.color
-			local made = strip(start, finish, rgb(color), look.wide * glow[1], false)
+			local made = strip(before, after, rgb(color), look.wide * glow[1], false)
 			made.ZOffset = -0.1 * order
 			table.insert(glows, made)
 		end
