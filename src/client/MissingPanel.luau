@@ -21,7 +21,7 @@ local MissingPanel = {}
 -- Sizes on a computer and on a phone, in pixels.
 type Sizes = { width: number, head: number, row: number, button: number, all: number, text: number }
 local BIG: Sizes = { width = 360, head = 34, row = 56, button = 128, all = 46, text = 15 }
-local SMALL: Sizes = { width = 300, head = 30, row = 42, button = 108, all = 38, text = 13 }
+local SMALL: Sizes = { width = 300, head = Ui.tall(30), row = Ui.tall(42), button = 108, all = Ui.tall(38), text = 13 }
 local GAP = 8
 -- Seconds between two purchases of "Get all". The server takes no faster ones.
 local BUY_EVERY = 0.2
@@ -193,7 +193,7 @@ function MissingPanel.new(parent: Instance, changed: (id: string, count: number)
 			row.name.Text = string.upper(`{short.count}x {part.name}`)
 			row.grade.Text = string.upper(Grades.names[part.grade])
 			row.grade.TextColor3 = Ui.gradeColor(part.grade)
-			row.button.Size = UDim2.fromOffset(sizes.button, sizes.row - 14)
+			row.button.Size = UDim2.fromOffset(sizes.button, math.min(Ui.tall(sizes.row - 14), sizes.row))
 			row.button.TextSize = sizes.text
 			if way.kind == "Scrap" then
 				Ui.tintBuy(row.button, way.price)

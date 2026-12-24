@@ -183,7 +183,7 @@ function MechList.new(parent: Instance, isShown: () -> boolean): Page
 	local function placeCard(card: Card, height: number)
 		local pad = if isSmall then 6 else 10
 		local nameTall, partsTall = if isSmall then 24 else 34, if isSmall then 34 else 40
-		local stateTall, buttonTall = if isSmall then 32 else 38, if isSmall then 34 else 44
+		local stateTall, buttonTall = if isSmall then 32 else 38, Ui.tall(if isSmall then 34 else 44)
 		local artTall = height - 2 * pad - nameTall - partsTall - stateTall - buttonTall - 8
 		card.art.Position = UDim2.fromOffset(pad, pad)
 		card.art.Size = UDim2.new(1, -2 * pad, 0, artTall)

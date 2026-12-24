@@ -128,6 +128,9 @@ local shelf: any = nil
 local SIZE = roblox.Vector2.new(844, 280)
 local modules: { [string]: any } = {
 	ShopUi = thing({
+		tall = function(pixels)
+			return math.max(pixels, 44)
+		end,
 		tabs = function(_, names)
 			for _, name in names do
 				tabs[name] = thing()

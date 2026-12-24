@@ -142,7 +142,7 @@ function AfterDeath.create(parent: Instance): (string, HudText.Earned?, boolean,
 			choice.button.Size = UDim2.fromOffset(each, tall)
 			choice.key.Visible = PadKeys.isUsed()
 			choice.key.Position = UDim2.new(0, if isSmall then 4 else 8, 0.5, 0)
-			choice.name.TextSize, choice.detail.TextSize = if isSmall then 15 else 20, if isSmall then 11 else 13
+			choice.name.TextSize, choice.detail.TextSize = if isSmall then 15 else 20, if isSmall then 12 else 13
 			choice.name.Position, choice.name.Size = UDim2.fromScale(0, 0.1), UDim2.fromScale(1, 0.45)
 			choice.detail.Position, choice.detail.Size = UDim2.fromScale(0, 0.54), UDim2.fromScale(1, 0.34)
 		end

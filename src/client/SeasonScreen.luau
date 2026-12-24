@@ -333,7 +333,7 @@ function SeasonScreen.start()
 		page.Position = UDim2.fromOffset(EDGE, around)
 		page.Size = UDim2.new(1, -2 * EDGE, 1, -2 * around)
 		local above = if isShort then 36 else TOP
-		local below = if isShort then 38 else FOOT
+		local below = if isShort then Ui.tall(38) else FOOT
 		local gap = if isShort then GAP / 2 else GAP
 		top.Size = UDim2.new(1, 0, 0, above)
 		tracks.Position = UDim2.fromOffset(0, above + gap)
