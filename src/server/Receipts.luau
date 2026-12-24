@@ -41,7 +41,8 @@ local function process(receipt: Receipt): Enum.ProductPurchaseDecision
 		return Enum.ProductPurchaseDecision.PurchaseGranted
 	end
 	local player = Players:GetPlayerByUserId(receipt.PlayerId)
-	if not player or not PlayerData.wait(player) then
+	-- An admin's visit as a new player is never stored, so Roblox sends the purchase again for their own save.
+	if not player or not PlayerData.wait(player) or PlayerData.isVisiting(player) then
 		return later
 	end
 	local id, productId = receipt.PurchaseId, receipt.ProductId

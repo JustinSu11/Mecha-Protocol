@@ -31,7 +31,7 @@ local function run(player: Player, request: AdminActions.Request): AdminTools.Re
 	elseif request.action == "unban" then
 		return AdminTools.unban(request.target)
 	elseif request.action == "wipe" then
-		return AdminTools.wipe(player, request.target)
+		return AdminTools.wipe(request.target)
 	elseif request.action == "announce" then
 		return AdminTools.announce(player, request.text, request.everywhere)
 	elseif request.action == "match" then
