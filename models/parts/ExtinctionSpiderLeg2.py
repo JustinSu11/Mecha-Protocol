@@ -32,43 +32,45 @@ CORE = [(a * 0.7, b * 0.7) for a, b in SIZES]
 PLATE = [(14, 80), (8, 118), (26, 66)]
 
 
-def crystal(q, t, root, way, long, r, ch="Primary", band=True, sprout=False, turn=0.0):
-    """A six-sided crystal with a frosted point. It stands in an iron socket with a pewter band, and a big one has small
-    crystals that grow out of it."""
+def spar(q, t, root, way, long, r, ch="Primary", seed=0.0):
+    """One spar of ice: six uneven sides that grow thinner, and a point off the middle that goes straight on from them, its
+    frost starting at a slant."""
     root, way = Vector(root), Vector(way).normalized()
     u = way.cross(SIDE)
     u = (u if u.length > 0.1 else way.orthogonal()).normalized()
     w = way.cross(u)
+    dice = random.Random(int(seed * 977) + int(long * 131))
+    wide = [dice.uniform(0.8, 1.2) for _ in range(6)]
+    lean = dice.uniform(0, TAU)
+    off = (u * math.cos(lean) + w * math.sin(lean)) * r * 0.45
 
-    def ring_(h, k):
-        return [tuple(root + way * h * long + (u * math.cos(TAU * i / 6 + turn) + w * math.sin(TAU * i / 6 + turn) * 0.82) * r * k)
-                for i in range(6)]
+    def ring_(h, k, slant=0.0):
+        out = []
+        for i in range(6):
+            a = TAU * i / 6 + seed
+            high = h * long + slant * long * math.cos(a - lean)
+            out.append(root + way * high + (u * math.cos(a) + w * math.sin(a) * 0.8) * r * k * wide[i] + off * (high / long) * 0.4)
+        return out
 
-    q.loft(ch, FLAT, [ring_(0.0, 0.6), ring_(0.14, 0.92), ring_(0.62, 1.04)])
-    q.loft("Ivory", FLAT, [ring_(0.59, 1.14), ring_(0.66, 1.1), ring_(1.0, 0.04)])
-    if band:
-        lathe(q, "Hardware", root - way * 0.4, root + way * long * 0.13, [(0, r * 0.9), (1, r * 1.18)], 6)
-        collar(q, "Gold", root + way * long * 0.15, way, r * 1.2, 0.45, 6)
-        if r > 1.0:  # three iron claws that reach up from the socket
-            for i in range(3):
-                a = TAU * i / 3 + 0.5
-                out = u * math.cos(a) + w * math.sin(a) * 0.82
-                pipe(q, "Hardware", [root + out * r * 1.0, root + way * long * 0.27 + out * r * 1.14, root + way * long * 0.42 + out * r * 0.96],
-                     lambda x: (0.34, 0.3, 0.1)[round(x * 2)], 3, 1)
-    for s in (1, -1):  # a frost vein down each flank
-        a = TAU / 4 * s
-        out = u * math.cos(a) + w * math.sin(a) * 0.82
-        pipe(t, "Ivory", [root + way * long * 0.16 + out * r * 0.98, root + way * long * 0.4 + out * r * 1.0,
-             root + way * long * 0.6 + out * r * 0.86], 0.16, 3, 1)
-        bolt(t, root + way * long * 0.15 + out * r * 1.16, out, 0.24, "Gold")
-    if sprout:
-        for k, at_, s in ((0, 0.3, 1), (1, 0.46, -1)):
-            side = (w * s + u * (0.5 if k else -0.5)).normalized()
-            p = root + way * long * at_ + side * r * 0.7
-            d = (way * 0.8 + side * 0.75).normalized()
-            q.loft("Ivory" if k else ch, FLAT, [
-                [tuple(p + d * h + (d.orthogonal().normalized() * math.cos(TAU * i / 4) + d.cross(d.orthogonal()).normalized() * math.sin(TAU * i / 4)) * rr)
-                 for i in range(4)] for h, rr in ((-0.2, r * 0.3), (long * 0.16, r * 0.34), (long * 0.3, 0.03))])
+    low, mid = ring_(0.0, 1.0), ring_(0.66, 0.72, 0.1)
+    q.loft(ch, FLAT, [[tuple(p) for p in low], [tuple(p) for p in mid]])
+    apex = root + way * long + off
+    q.loft("Ivory", FLAT, [[tuple(p) for p in mid], [tuple(apex.lerp(p, 0.05)) for p in mid]])
+    for k in (1, 4):  # a frost ridge up two of the edges
+        pipe(t, "Ivory", [low[k].lerp(mid[k], 0.3), mid[k], mid[k].lerp(apex, 0.6)], 0.14, 3, 1)
+
+
+def crystal(q, t, root, way, long, r, ch="Primary", small=2, turn=0.0):
+    """A great crystal with smaller ones that grew together with it, each at an angle of its own."""
+    root, way = Vector(root), Vector(way).normalized()
+    u = way.cross(SIDE)
+    u = (u if u.length > 0.1 else way.orthogonal()).normalized()
+    w = way.cross(u)
+    spar(q, t, root, way, long, r, ch, turn)
+    for tall, thick, a, tilt, other in ((0.55, 0.66, 1.9, 0.5, "Ivory"), (0.4, 0.56, 4.4, 0.75, ch), (0.3, 0.46, 0.2, 0.9, "Primary"))[:small]:
+        side = u * math.cos(a + turn) + w * math.sin(a + turn)
+        spar(q, t, root + side * r * 0.75 + way * long * 0.04, way + side * tilt, long * tall, r * thick,
+             ch if other == "Ivory" else other, turn + a)
 
 
 def icicle(q, root, long, r, lean=0.0):
@@ -99,7 +101,8 @@ def plates(q, t, at, t0, t1, sizes, ch="Secondary", thick=0.55):
         on = wing(q, at, t0, t1, s, PLATE, sizes, thick, ch, "Gold", (0.9, 1.08, 1.2), 0.22)
         raised = [(a + thick, b + thick) for a, b in sizes]
         wing(q, at, t0 + span * 0.2, t0 + span * 0.64, s, [(46, 80), (38, 96), (50, 80)], raised, 0.3, "Primary", None, (1.0, 1.05, 1.09))
-        pipe(q if s > 0 else t, "Glow", [on(u, f, 0.06)[0] for u, f in ((0.5, 1.0), (0.66, 0.74), (0.62, 0.55), (0.84, 0.36))], 0.2, 3, 1)
+        pipe(q, "Glow", [on(u, f, -0.04)[0] for u, f in ((0.48, 0.84), (0.55, 0.75), (0.66, 0.7), (0.66, 0.6), (0.68, 0.5), (0.78, 0.45), (0.86, 0.36))],
+             lambda x: 0.08 + 0.14 * math.sin(math.pi * (0.1 + 0.8 * x)), 3, 1)
         for u, f in ((0.14, 0.14), (0.82, 0.74)):
             p, out = on(u, f, -0.05)
             bolt(t, p, out, 0.34, "Gold")
@@ -125,10 +128,10 @@ def thigh(q, t):
     glow_core(q, at, [(a * 0.7, b * 0.75) for a, b in sizes], 0.04, 0.96, (0.34, 0.67), ())
     for t0, t1 in ((0.0, 0.34), (0.33, 0.68), (0.66, 1.0)):
         plates(q, t, at, t0 + 0.01, t1, [(a, b) for a, b in sizes], "Secondary", 0.5)
-    for u, long, r, y in ((0.2, 3.6, 0.95, 1.2), (0.46, 6.6, 1.3, 0.0), (0.5, 4.2, 0.8, 2.6), (0.5, 4.2, 0.8, -2.6), (0.8, 4.6, 0.95, -1.0)):
+    for u, long, r, y in ((0.27, 3.6, 0.95, 1.2), (0.49, 6.2, 1.3, 0.0), (0.5, 4.2, 0.8, 2.6), (0.5, 4.2, 0.8, -2.6), (0.8, 4.6, 0.95, -1.0)):
         c, d, nn = ways(at, u)
         root = c + nn * sized(sizes, u)[1] * 0.8 + SIDE * y * 0.8
-        crystal(q, t, root, nn * 0.9 - d * 0.6 + SIDE * y * 0.12, long, r, "Primary", r > 0.9, r > 1.1, turn=u * 3)
+        crystal(q, t, root, nn * 0.9 - d * 0.6 + SIDE * y * 0.12, long * 1.05, r, "Primary", 3 if r > 1.1 else 2 if r > 0.9 else 1, turn=u * 3)
     for u in (0.25, 0.75):
         saddle(q, t, HIP + WAY * (13.6 * u), at(u)[0], 0.7)
     for k, (u, long) in enumerate(((0.14, 3.0), (0.34, 4.2), (0.56, 3.2), (0.76, 3.8))):
@@ -151,12 +154,12 @@ def shin(q, t):
     for i, (u, long, r, lean) in enumerate(((0.06, 9.4, 1.55, 0.3), (0.26, 8.6, 1.6, 0.46), (0.46, 7.6, 1.5, 0.48), (0.66, 6.6, 1.3, 0.46), (0.84, 5.4, 1.05, 0.46))):
         c, d, nn = ways(BLADE, u)
         half = sized(SIZES, u)[1]
-        crystal(q, t, c + nn * half * 0.75, -d * math.cos(lean) + nn * math.sin(lean), long, r, "Primary", True, i < 2, turn=i)
+        crystal(q, t, c + nn * half * 0.75, -d * math.cos(lean) + nn * math.sin(lean), long, r, "Primary", 3 if i < 2 else 2, turn=i)
         for s in (1, -1):
             c2, d2, n2 = ways(BLADE, u + 0.09)
             way = -d2 * 0.85 + n2 * 0.36 + SIDE * s * 0.3
-            crystal(q if i < 4 else t, t, c2 + n2 * half * 0.35 + SIDE * s * half * 0.95, way, long * 0.56, r * 0.6,
-                    "Secondary" if i % 2 else "Primary", False, turn=i + s)
+            crystal(q, t, c2 + n2 * half * 0.35 + SIDE * s * half * 0.95, way, long * (0.5 if s > 0 else 0.62), r * 0.62,
+                    "Primary", 1, turn=i + s)
     cuff(q, t, "Secondary")
     shards(q)
     inside(q, t)
@@ -180,9 +183,9 @@ def foot(q, t):
         pipe(q, "Gold", [ANKLE + d * 1.0 + way * 1.7, ANKLE + d * 2.8 + way * 2.45, ANKLE + d * 4.9 + way * 1.5], lambda u: (0.42, 0.34, 0.1)[round(u * 2)], 4, 1)
         pipe(t, "Glow", [ANKLE + d * 1.2 + (way + d.cross(way)).normalized() * 2.0, ANKLE + d * 3.0 + (way + d.cross(way)).normalized() * 1.95], 0.2, 3, 1)
     for way, size in ((-out, 1.0), (SIDE, 0.85), (-SIDE, 0.85)):
-        crystal(q, t, ANKLE + d * 1.4 + way * 1.7, d * -0.2 + way, 3.0 * size, 0.7 * size, "Primary", False)
+        crystal(q, t, ANKLE + d * 1.4 + way * 1.7, d * -0.2 + way, 3.0 * size, 0.7 * size, "Primary", 1, turn=size)
     inside(q, t)
 
 
 def build():
-    return make("ExtinctionSpiderLeg2", PAINTS, SHINE, thigh, shin, foot)
+    return make("ExtinctionSpiderLeg2", PAINTS, SHINE, thigh, shin, foot, clean=True)

@@ -125,6 +125,11 @@ def fly(q, at, way, up, size, body="Primary", wings="Ivory"):
                              [tuple(p + lift) for p in (root + way * size * 0.35, a, b, root - way * size * 0.45)]])
 
 
+def band(q, ch, on, u0, u1, fs, high=0.45):
+    """A raised stripe across a curved plate. `on` is what `wing` gives back, `fs` the places across it."""
+    q.loft(ch, FLAT, [[tuple(on(u, f, h)[0]) for u, h in ((u0, -0.2), (u0, high), (u1, high), (u1, -0.2))] for f in fs])
+
+
 def inside(*nodes):
     """Draws in what reaches past the outer side or the top of the block. Without this the whole part would be squeezed, the
     bearing would float off its mount and the joints would move."""
@@ -146,17 +151,21 @@ CORE = [(a * 0.62, b * 0.62) for a, b in SIZES]
 CASE = [(9, 66), (7, 112), (10, 126), (30, 52)]
 
 
-def scarab(q, t, at, sizes, t0, t1, thorn=0.0, k=0):
+def scarab(q, t, at, sizes, t0, t1, thorn=0.0):
     """A great scarab that floats on the core: two wing cases that stand a little open, a neck shield and a head with a horn."""
     span = t1 - t0
+    cases = {}
     for s in (1, -1):
-        on = wing(q, at, t0 + span * 0.24, t1 + span * 0.04, s, CASE, sizes, 0.6, "Primary")
+        on = cases[s] = wing(q, at, t0 + span * 0.24, t1 + span * 0.04, s, CASE, sizes, 0.6, "Primary")
+        # two dark stripes of a bee, so that no case is one bare amber curve
+        for u0, u1 in ((0.19, 0.29), (0.67, 0.76)):
+            band(q, "Secondary", on, u0, u1, (0.0, 0.25, 0.5, 0.75, 1.0))
         # a raised rib down each case, and pits with a green light
         pipe(q if s > 0 else t, "Gold", [on(u, 0.42, 0.02)[0] for u in (0.05, 0.45, 0.8)], lambda u: 0.3 - 0.14 * u, 3, 1)
         plate = [(a_ + 0.55, b_ + 0.55) for a_, b_ in sizes]
         wing(q, at, t0 + span * 0.42, t0 + span * 0.84, s, [(54, 88), (50, 104), (58, 80)], plate, 0.3, "Secondary", None,
              (1.0, 1.05, 1.11))
-        for u, f, r, to in ((0.47, 0.6, 0.56, q), (0.3, 0.2, 0.36, t)):
+        for u, f, r, to in ((0.47, 0.6, 0.66, q), (0.44, 0.17, 0.36, t)):
             p, out = on(u, f, 0.2 if to is q else -0.1)
             lathe(to, "Hardware", p, p + out * 0.36, [(0, r), (1, r * 0.82)], 5)
             lathe(to, "Glow", p + out * 0.3, p + out * 0.52, [(0, r * 0.55), (1, r * 0.3)], 5)
@@ -190,14 +199,19 @@ def scarab(q, t, at, sizes, t0, t1, thorn=0.0, k=0):
         root = head + nn * 0.3 - d * 0.3
         pipe(q, "Ivory", [root, root + way * thorn * 0.55 + nn * thorn * 0.06, root + way * thorn - d * thorn * 0.16],
              lambda u: (0.72, 0.46, 0.06)[round(u * 2)], 5, 1)
-        collar(t, "Hardware", root + way * 0.3, way, 0.98, 0.6, 7)
+        collar(q, "Hardware", root + way * 0.3, way, 0.98, 0.6, 7)
+    return cases
 
 
-def swarm(q):
-    for x, y, z, dx, dz, size in (
-        (9.6, 3.6, 12.6, -0.6, 1.0, 1.3), (12.6, -3.6, 4.6, -0.2, 1.0, 1.3), (-6.2, -3.2, 13.4, 0.9, 0.5, 1.25), (13.0, 3.2, -4.0, 0.0, 1.0, 1.05),
-    ):
-        fly(q, V(x, y, z), V(dx, 0, dz), V(0.5, y, 0.2), size)
+def swarm(q, cases):
+    """Four of the swarm that have settled on the cases."""
+    for i, s, u, f, size in ((0, 1, 0.45, 0.2, 1.2), (1, -1, 0.5, 0.3, 1.25), (2, 1, 0.5, 0.25, 1.1), (3, -1, 0.45, 0.2, 1.0)):
+        p, out = cases[i][s](u, f, 0.3 * size)
+        way = cases[i][s](u - 0.3, f, 0.3 * size)[0] - p
+        fly(q, p, way, out, size, "Hardware")
+        way = way.normalized()
+        for x in (-0.55, 0.05):  # the amber rings of a bee
+            collar(q, "Primary", p + way * x * size, way, 0.62 * size, 0.24 * size, 6)
 
 
 def thigh(q, t):
@@ -209,6 +223,8 @@ def thigh(q, t):
         for s in (1, -1):
             on = wing(q, at, t0 + 0.01, t1 + 0.02, s, CASE, sizes, 0.55, "Primary" if i != 1 else "Secondary")
             pipe(t, "Gold", [on(u, 0.42, 0.02)[0] for u in (0.05, 0.5, 0.85)], lambda u: 0.26 - 0.1 * u, 3, 1)
+            if i != 1:
+                band(q, "Secondary", on, 0.16, 0.25, (0.0, 0.25, 0.5, 0.75, 1.0), 0.35)
             for u, f in ((0.34, 0.74), (0.6, 0.7)):
                 p, out = on(u, f, -0.1)
                 to = q if u < 0.5 else t
@@ -243,7 +259,7 @@ def hive(q, t):
             c = face_ + (V(math.cos(w), 0, math.sin(w)) * 1.45 if i < 6 else V(0, 0, 0))
             lathe(q, "Gold", c - SIDE * s * 0.35, c + SIDE * s * (0.55 if i == 6 else 0.3), [(0, 0.82), (1, 0.74)], 6)
             top = 0.56 if i == 6 else 0.31
-            lathe(q if i % 2 == 0 else t, "Glow" if i % 2 == 0 else "Hardware", c + SIDE * s * top, c + SIDE * s * (top + 0.2), [(0, 0.54), (1, 0.42)], 6)
+            lathe(q, "Glow" if i % 2 == 0 else "Hardware", c + SIDE * s * top, c + SIDE * s * (top + 0.2), [(0, 0.54), (1, 0.42)], 6)
 
 
 def shin(q, t):
@@ -253,13 +269,12 @@ def shin(q, t):
     for a, tt in ((KNEE + V(0.2, 0, 0.6), 0.14), (KNEE + SHIN * 6.5, 0.42), (KNEE + SHIN * 13.0, 0.66)):
         saddle(q, t, a, BLADE(tt)[0], 0.8)
     glow_core(q, BLADE, CORE, 0.01, 0.99, (0.16, 0.34, 0.52, 0.7, 0.86), ())
-    for i, (t0, t1, thorn) in enumerate(((0.0, 0.25, 4.4), (0.23, 0.49, 4.0), (0.47, 0.71, 3.5), (0.69, 0.89, 2.8))):
-        scarab(q, t, BLADE, SIZES, t0, t1, thorn, i)
+    cases = [scarab(q, t, BLADE, SIZES, t0, t1, thorn) for t0, t1, thorn in ((0.0, 0.25, 4.4), (0.23, 0.49, 4.0), (0.47, 0.71, 3.5), (0.69, 0.89, 2.8))]
     # the last one is a small one over the ankle
     for s in (1, -1):
         wing(q, BLADE, 0.9, 1.0, s, CASE, SIZES, 0.5, "Primary")
     cuff(q, t, "Secondary")
-    swarm(q)
+    swarm(q, cases)
     inside(q, t)
 
 
@@ -269,4 +284,4 @@ def foot(q, t):
 
 
 def build():
-    return make("ExtinctionSpiderLeg", PAINTS, SHINE, thigh, shin, foot)
+    return make("ExtinctionSpiderLeg", PAINTS, SHINE, thigh, shin, foot, clean=True)

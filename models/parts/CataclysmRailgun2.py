@@ -174,15 +174,17 @@ def yoke(p, low, ring_, small):
         root = [(-4.4, s * 2.15), (2.0, s * 2.15), (3.4, s * 1.9), (3.9, s * 3.0), (3.2, s * 3.6), (3.6, s * 4.45), (-3.0, s * 4.45), (-4.4, s * 3.6)]
         plate(low, "Primary", -1.75, 1.75, root, 0.24, flip)
         cap = [(-2.6, s * 4.3), (2.6, s * 4.3), (1.8, s * 4.9), (0.2, s * 4.9), (-0.2, s * 4.65), (-1.8, s * 4.9)]
-        plate(low, "Secondary", -1.2, 1.2, cap, 0.12, flip)
+        plate(ring_, "Secondary", -1.2, 1.2, cap, 0.12, flip)
+        # A seam across the cap and a rivet in each corner, clean on the far model too.
+        block(ring_, "Hardware", -1.0, 1.0, -0.18, 0.18, *sorted((s * 4.55, s * 4.92)), 0)
         for x in (-1, 1):
             plate(low, "Hardware", *sorted((x * 1.6, x * 2.1)), [(-2.9, s * 2.5), (1.6, s * 2.5), (2.4, s * 3.2), (1.4, s * 4.0), (-2.9, s * 4.0)], 0.12, flip)
             for y in (-2.2, -0.3, 1.3):
                 block(low, "Accent", *sorted((x * 1.95, x * 2.35)), y - 0.3, y + 0.3, *sorted((s * 2.8, s * 3.7)), 0.1)
                 small.bolt(on_side(x * 2.35, y, s * 3.25, x), 0, 0, 0, 0.17)
-        for y in (-1.9, 1.7):
-            for x in (-0.75, 0.75):
-                small.bolt(frame((x, y, s * 4.88), X, (0, s, 0)), 0, 0, 0, 0.2)
+        for y in (-1.3, 1.3):
+            for x in (-0.65, 0.65):
+                block(ring_, "Detail", x - 0.22, x + 0.22, y - 0.22, y + 0.22, *sorted((s * 4.75, s * 5.0)), 0.06)
     for s in (1, -1):
         side = [(-2.9, -1.5), (-1.9, -2.45), (1.7, -2.45), (2.8, -1.4), (2.8, 1.4), (1.7, 2.45), (-1.9, 2.45), (-2.9, 1.5)]
         plate(low, "Secondary", *sorted((s * 2.35, s * 3.05)), side, 0.2)
@@ -242,7 +244,7 @@ def cells(p, low, body, small, q):
         plate(body, "Glow", *sorted((x * 2.0, x * 3.2)), zig, 0.08)
 
 
-def tail(p, low, small):
+def tail(p, low, small, grid):
     """The end of the breech: four broken blocks of armor around a burning core."""
     spun(low, "Hardware", yv(-22.9), yv(-18.4), [(0, 2.2), (0.15, 2.6), (1, 2.5)], 12)
     spun(low, "Glow", yv(-21.2), yv(-20.2), [(0, 2.5), (0.2, 2.85), (0.8, 2.85), (1, 2.5)], 12)
@@ -264,10 +266,11 @@ def tail(p, low, small):
         for y in (-22.0, -19.0):
             spun(low, "Accent", a * 2.9 + yv(y - 0.22), a * 2.9 + yv(y + 0.22), [(0, 0.4), (0.3, 0.55), (0.7, 0.55), (1, 0.4)], 8)
     spun(low, "Secondary", yv(-23.6), yv(-22.7), [(0, 1.7), (0.4, 2.1), (1, 2.1)], 12)
-    spun(low, "Glow", yv(-23.85), yv(-23.4), [(0, 1.25), (1, 1.25)], 12)
-    for z in (-0.6, 0.0, 0.6):
-        block(low, "Hardware", -1.55, 1.55, -24.0, -23.7, z - 0.15, z + 0.15, 0)
-    spun(p, "Detail", yv(-23.7), yv(-23.3), [(0, 1.75), (0.5, 1.9), (1, 1.75)], 20)
+    # The round grille: ring, fire and three thick bars that stand clear of both, kept whole on the far model.
+    spun(grid, "Glow", yv(-23.75), yv(-23.4), [(0, 1.25), (1, 1.25)], 12)
+    for z in (-0.62, 0.0, 0.62):
+        block(grid, "Hardware", -1.55, 1.55, -24.0, -23.65, z - 0.19, z + 0.19, 0)
+    spun(grid, "Detail", yv(-23.65), yv(-23.3), [(0, 1.75), (0.5, 1.9), (1, 1.75)], 14)
 
 
 def rubble(low):
@@ -303,6 +306,6 @@ def build():
         struts(struts_, body, small, y, i)
     yoke(p, body, b.node("keepyoke", soft=0), small)
     cells(p, b.node("keepcells", soft=0), body, small, rails)
-    tail(p, body, small)
+    tail(p, body, small, b.node("keeptail", soft=0))
     rubble(body)
     return b

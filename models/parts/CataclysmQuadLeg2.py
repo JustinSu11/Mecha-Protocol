@@ -109,6 +109,8 @@ def whorl(p, at, t, r, long, width, angles, out=OUT, flare=1.0, seed=1, swirl=0.
 
     for i, a in enumerate(angles):
         k = (1.3, 0.72, 1.08, 0.9, 0.62)[i % 5] * d_.uniform(0.94, 1.06)
+        if a is None:
+            continue  # a long flame runs here
         root = c + way(a) * r * 0.92
         mid = c - d * long * k * 0.38 + way(a + swirl * 0.2) * (r + 1.0 * flare)
         high = c - d * long * k * 0.72 + way(a + swirl * 0.6) * (r + 0.7 * flare)
@@ -180,7 +182,7 @@ def shin(p):
     core(p, at, 0.24, 0.97, 2.7, 2.6, OUT, (0.3, 0.52, 0.81))
     for i, (t, r, long, width) in enumerate(((0.37, 3.4, 6.2, 2.1), (0.64, 3.8, 11.5, 2.25), (0.93, 3.3, 12.0, 2.1))):
         burner(p, at, t, r, OUT, 6, 0.4 * i)
-        whorl(p, at, t, r, long, width, (1.1, 2.35, -0.1, 3.6, -1.35) if i else (0.2, 2.95, -1.0, 4.1), OUT, 0.5 + 0.25 * i, 20 + i, 0.8)
+        whorl(p, at, t, r, long, width, (None, 2.35, -0.1, 3.6, -1.35) if i == 1 else (1.1, 2.35, -0.1, 3.6, -1.35) if i else (None, 2.95, -1.0, 4.1), OUT, 0.5 + 0.25 * i, 20 + i, 0.8)
 
     def up(t, lift, y):
         c, d = at(t)
@@ -188,7 +190,7 @@ def shin(p):
 
     # The two long flames that run from the shin past the knee and end in a swept point each.
     tongue(p, [up(0.66, 3.0, 0.0), up(0.42, 4.4, 0.0), up(0.22, 3.4, 0.2), up(0.08, 2.2, 0.3), V((-9.0, 0.5, 21.2))], 3.3, 1.05, (0.6, 0, 0.8), broad=True)
-    tongue(p, [up(0.5, 2.0, 2.6), up(0.3, 2.6, 3.3), up(0.12, 0.6, 3.0), V((-7.8, 2.6, 16.2)), V((-9.6, 2.4, 16.8))], 2.3, 0.85, (0.4, 0.6, 0.7), broad=True)
+    tongue(p, [up(0.5, 2.0, 2.6), up(0.3, 2.6, 3.3), up(0.12, 0.6, 3.0), V((-7.4, 2.8, 17.0)), V((-10.4, 2.7, 18.4))], 2.3, 0.85, (0.4, 0.6, 0.7))
     tongue(p, [up(0.5, 1.6, -2.6), up(0.28, 1.0, -3.2), up(0.12, -1.2, -2.8), V((-8.0, -2.4, 13.6)), V((-10.4, -2.6, 13.8))], 1.7, 0.75, (0.3, -0.7, 0.6))
     for t in (0.5, 0.78):
         c, d = at(t)

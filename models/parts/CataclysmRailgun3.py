@@ -162,10 +162,18 @@ def tine(low, body, small, s):
         ridge = [(y0 + 0.9, s * (z - 0.12)), (ym + 1.9, s * (z - 0.12)), (ym + 1.2, s * (z + 0.5)), (y0 + 1.5, s * (z + 0.5))]
         plate(body, "Secondary", -w * 0.55, w * 0.55, ridge, 0.14, flip)
         # Three black slots, on the far model too. The long first slab has two sets.
-        for start in ((y0 + 1.75, y0 + 5.3) if i == 0 else (y0 + 1.75,)):
+        for start in ((y0 + 1.75, y0 + 4.45) if i == 0 else (y0 + 1.75,)):
             for k in range(3):
                 y = start + k * 0.85
                 block(low, "Hardware", -w * 0.42, w * 0.42, y, y + 0.42, *sorted((s * (z + 0.4), s * (z + 0.68))), 0)
+        if i == 0:
+            # The long first slab: a slate hatch with a lamp slot and four rivets in front of its grilles.
+            hatch = [(6.4, s * (z - 0.1)), (9.15, s * (z - 0.1)), (8.85, s * (z + 0.32)), (6.7, s * (z + 0.32))]
+            plate(low, "Secondary", -1.45, 1.45, hatch, 0.1, flip)
+            block(low, "Glow", -0.24, 0.24, 7.05, 8.5, *sorted((s * (z + 0.2), s * (z + 0.5))), 0.03)
+            for x in (-0.9, 0.9):
+                for y in (7.1, 8.45):
+                    block(low, "Detail", x - 0.2, x + 0.2, y - 0.2, y + 0.2, *sorted((s * (z + 0.2), s * (z + 0.5))), 0.05)
         for x in (-1, 1):
             # Green edge bars and a bolted cheek with a slit of light.
             plate(body, "Accent", *sorted((x * (w - 0.2), x * (w + 0.22))), [(y0 + 0.6, s * (z - 0.82)), (ym + 1.6, s * (z - 0.82)), (ym + 2.0, s * (z - 0.25)), (y0 + 0.6, s * (z - 0.25))], 0.08, flip)

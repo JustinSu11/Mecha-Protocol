@@ -118,14 +118,13 @@ def thigh(p):
         for x in (-0.4, 0.4):
             stud(p, o + Xv * wide * x + up * 0.7 + n * 0.55, n, 0.3)
         p.trim.vent(face(o + up * 0.65 + n * 0.62, X, up, n), 1.3, 0.9, 3, "Hardware")
+        if not i:
+            wide = 2.7  # the top roll is narrower: its strip ends on it
         lip = []
         for x, dz, k in ((-wide, -0.7, -0.45), (-wide * 0.55, -1.2, 0.0), (0, -1.6, 0.15), (wide * 0.55, -1.2, 0.0), (wide, -0.7, -0.45)):
             lip.append(o + Xv * x + up * dz + n * (k + 0.2))
-        teeth(p, lip, [n + up * 0.4 + Xv * x for x in (-0.5, -0.2, 0.1, 0.3, 0.55)], 1.1, 0.42)
-    # The curl that rolls over at the front of the hip.
-    for x, k in ((-1.9, 0.85), (0.0, 1.0), (1.9, 0.85)):
-        claw(p, "Accent", [(x, 4.8, 20.7), (x * 1.05, 6.0 * k + 0.2, 22.4), (x * 1.1, 6.6 * k, 23.7 * k + 0.3), (x * 1.1, 7.6 * k, 22.4 * k + 0.6)], [0.85, 0.8, 0.65, 0.34], 5, 1)
-        stud(p, (x, 6.5 * k + 0.15, 22.0), (0, 1, 0.3), 0.3)
+        # The top roll carries the bare strip: horns there stand off the plate like bones.
+        teeth(p, lip, [n + up * 0.4 + Xv * x for x in (-0.5, -0.2, 0.1, 0.3, 0.55)] if i else [], 1.1, 0.42)
     # Waves on the flanks that roll back.
     for s in (-1, 1):
         fin(p, s, [(3.7, 1.8, 10.6, 3.4, 6.2), (4.3, -1.6, 15.0, -0.2, 10.4), (4.4, -3.8, 19.0, -3.4, 15.6), (3.8, -5.8, 21.8, -5.6, 21.2)])
@@ -215,9 +214,10 @@ def foot(p):
         a, b, c = V(root), V(knuckle), V(tip)
         way = V((c.x - a.x, c.y - a.y, 0)).normalized()
         side = way.cross(Zv)
-        claw(p, "Hardware", [a, b, c.lerp(b, 0.55)], [r * 0.8, r * 0.8, r * 0.45], 5, 1)
+        # The sinew under the toe: thin and low, so it never breaks through the blue.
+        claw(p, "Hardware", [q - Zv * r * 0.3 for q in (a, b, c.lerp(b, 0.55))], [r * 0.55, r * 0.55, r * 0.35], 5, 1)
         rings = []
-        for q, w, h in ((a.lerp(b, 0.1), 0.75, 0.6), (a.lerp(b, 0.75), 1.15, 1.05), (b.lerp(c, 0.35), 0.95, 0.9), (b.lerp(c, 0.65), 0.6, 0.55)):
+        for q, w, h in ((a.lerp(b, 0.1), 0.75, 0.6), (a.lerp(b, 0.75), 1.15, 1.05), (b.lerp(c, 0.3), 0.95, 0.9), (b.lerp(c, 0.55), 0.55, 0.5)):
             q = q + Zv * r * 0.25
             rings.append([tuple(q + side * r * w * u + Zv * r * h * v) for u, v in ((-1, 0), (-0.7, 0.75), (0, 1), (0.7, 0.75), (1, 0), (0, -0.2))])
         p.far.loft("Primary", FLAT, rings)

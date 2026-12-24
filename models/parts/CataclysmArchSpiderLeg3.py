@@ -39,8 +39,31 @@ class Round(Way):
         return self.at(t) + SIDE * (si * a * grow) + n * (c * b * grow) + out * lift, out
 
 
-def band(k, m, w, t0, t1, s0, turn, wide, ch, thick=0.5, rows=7, edge="Accent"):
-    """A thick strip that winds `turn` degrees around a way from t0 to t1, thinner at both ends, with a bright lip."""
+def spot(v):
+    return tuple(round(x, 3) for x in v)
+
+
+def curved(part):
+    """The kit keeps every edge over 32 degrees hard, which breaks a twisted band into light and dark triangles. The edges
+    inside a band's two faces are one curved plate, so they are shaded smooth. Its rims stay hard."""
+    part.plates = set()
+    finish = part.finish
+
+    def shaded():
+        made, removed = finish()
+        for o in made:
+            points = o.data.vertices
+            for e in o.data.edges:
+                if frozenset(spot(points[i].co) for i in e.vertices) in part.plates:
+                    e.use_edge_sharp = False
+        return made, removed
+
+    part.finish = shaded
+
+
+def band(k, m, w, t0, t1, s0, turn, wide, ch, thick=0.6, rows=8, edge="Accent", clamp=True):
+    """A thick strip that winds `turn` degrees around a way from t0 to t1, thinner at both ends, with a bright lip, a black
+    clamp plate near its end and bolts along it."""
     bm = k.mesh[ch]
     top, bot, mids = [], [], []
     for i in range(rows):
@@ -56,6 +79,13 @@ def band(k, m, w, t0, t1, s0, turn, wide, ch, thick=0.5, rows=7, edge="Accent"):
         top.append(a)
         bot.append(b)
         mids.append(line)
+    for sheet in (top, bot):  # the edges inside a face: along the middle, and across from row to row
+        for i in range(rows - 1):
+            k.plates.add(frozenset((spot(sheet[i][1].co), spot(sheet[i + 1][1].co))))
+            for j in range(2):
+                for a, b in ((sheet[i][j], sheet[i][j + 1]), (sheet[i][j], sheet[i + 1][j + 1]), (sheet[i + 1][j], sheet[i][j + 1])):
+                    if i or a is not sheet[0][j]:
+                        k.plates.add(frozenset((spot(a.co), spot(b.co))))
     for i in range(rows - 1):
         for j in range(2):
             bm.faces.new((top[i][j], top[i + 1][j], top[i + 1][j + 1], top[i][j + 1]))
@@ -65,7 +95,19 @@ def band(k, m, w, t0, t1, s0, turn, wide, ch, thick=0.5, rows=7, edge="Accent"):
     for j in range(2):
         bm.faces.new((bot[0][j + 1], bot[0][j], top[0][j], top[0][j + 1]))
         bm.faces.new((bot[-1][j], bot[-1][j + 1], top[-1][j + 1], top[-1][j]))
-    pipe(k, edge, [line[2][0] for line in mids], 0.2, 4, 1)
+    pipe(k, edge, [line[2][0] for line in mids], 0.23, 3, 1)
+
+    def on(f, j, lift):
+        half = wide / 2 * (0.3 + 0.7 * math.sin(math.pi * (0.12 + 0.76 * f)))
+        p, out = w.surf(t0 + (t1 - t0) * f, s0 + turn * f + half * j)
+        return p + out * (thick * (1.25 - 0.25 * abs(j)) + lift), out
+
+    if clamp:
+        rings = [[tuple(on(f, j, lift)[0]) for f, lift in ((0.79, -0.1), (0.89, -0.1), (0.89, 0.26), (0.79, 0.26))] for j in (-0.9, 0.0, 0.8)]
+        k.loft("Accent", FLAT, rings)
+        for f, j, up, paint, r in ((0.84, -0.5, 0.26, "Hardware", 0.34), (0.84, 0.4, 0.26, "Hardware", 0.34), (0.3, 0.0, 0.0, "Detail", 0.32), (0.56, 0.0, 0.0, "Detail", 0.32)):
+            p, out = on(f, j, up)
+            bolt(m, p, out, r, paint)
 
 
 def ring_(k, m, at, d, r, ch="Hardware", wide=0.5, studs_=6):
@@ -138,7 +180,7 @@ def shin(k, m):
     pipe(k, "Glow", [SPIRE.at(t) for t in (0.1, 0.35, 0.55, 0.75, 0.96)], lambda u: 0.35 + 1.0 * math.sin(math.pi * min(1, 0.12 + 0.8 * u)), 8, 3)
     for n, (t0, t1) in enumerate(((0.19, 0.42), (0.46, 0.71), (0.75, 0.99))):
         for i in range(3):
-            band(k, m, SPIRE, t0, t1, n * 50 + i * 120, 260, 92, "Secondary" if (i + n) % 3 == 1 else "Primary", 0.45, 7)
+            band(k, m, SPIRE, t0, t1, n * 50 + i * 120, 260, 92, "Secondary" if (i + n) % 3 == 1 else "Primary", 0.55)
         ring_(k, m, SPIRE.at(t0 - 0.015), SPIRE.way(t0), max(SPIRE.size(t0)) * 0.82, "Hardware", 0.45)
     ring_(k, m, SPIRE.at(0.99), SPIRE.way(0.99), 1.6, "Hardware", 0.5)
     # The point of the spire: a twisted horn of cloud with a straw collar.
@@ -170,10 +212,17 @@ def foot(k, m):
     funnel = Round([ANKLE + (TOE - ANKLE) * 0.3, TOE, TOE.lerp(TIP, 0.55)], [(1.9, 1.7), (1.35, 1.2), (0.55, 0.5)], (1, 0, 0.2))
     pipe(k, "Glow", [funnel.at(t) for t in (0.0, 0.4, 0.75)], lambda u: 1.25 - 0.8 * u, 8, 3)
     for i in range(3):
-        band(k, m, funnel, 0.0, 1.0, i * 120, 250, 86, "Secondary" if i == 1 else "Primary", 0.3, 7)
+        band(k, m, funnel, 0.0, 1.0, i * 120, 250, 86, "Secondary" if i == 1 else "Primary", 0.3, 8, clamp=False)
     for s in (-1, 1):
         pipe(k, "Primary", [ANKLE + V((0.2, s * 2.3, 0.4)), ANKLE + V((-1.6, s * 2.8, 0.0)), ANKLE + V((-2.4, s * 2.3, -1.8)), ANKLE + V((-1.4, s * 1.8, -3.0))], lambda u: max(0.05, 0.55 * (1 - u)), 4, 2)
 
 
 def build():
-    return make("CataclysmArchSpiderLeg3", PAINTS, thigh, shin, foot, sparse=True)
+    def plated(piece):
+        def made(k, m):
+            curved(k)
+            piece(k, m)
+
+        return made
+
+    return make("CataclysmArchSpiderLeg3", PAINTS, plated(thigh), plated(shin), plated(foot), sparse=True)

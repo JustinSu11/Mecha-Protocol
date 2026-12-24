@@ -26,7 +26,7 @@ MESHES = {
     "Glow": [("*", ("Glow",))],
 }
 GLOW = "#ff8a1c"
-PLAIN = 10500
+PLAIN = 10700
 V = Vector
 # The outside of the bell along the pipe, as (y, radius).
 BELL = ((-11.4, 2.9), (-9.0, 3.3), (-6.6, 3.75), (-4.4, 4.45), (-2.9, 5.15), (-1.7, 5.75))
@@ -66,6 +66,16 @@ def bell(k, o):
         tube(k, "Accent", [(-11.4, 2.3)] + list(BELL) + [(-1.4, 4.3), (-4.4, 3.8), (-8.6, 2.7), (-11.4, 2.3)], 20)
         mouth_ring(k, o, 6.4, 4.1, 1.9, "Primary", sides=20)
         collar(k, "Accent", -2.3, -1.75, 5.2, 6.15, 20, 0.14)
+        collar(k, "Accent", -1.35, -0.7, 6.2, 6.58, 20, 0.12)
+        for i in range(12):
+            e, t = around(i * 30), around(i * 30 + 90)
+            key = ((4.9, -0.26), (5.75, -0.55), (6.15, 0.0), (5.75, 0.55), (4.9, 0.26))
+            k.loft("Accent", FLAT, [[tuple(e * r + t * w + yv(y)) for r, w in key] for y in (-0.2, 0.2)])
+        # The gold throat behind the shells: a jade band and white ribs.
+        collar(k, "Secondary", -10.75, -10.05, 2.6, 3.4, 16, 0.12)
+        for i in range(8):
+            e, t = around(i * 45 + 22.5), around(i * 45 + 112.5)
+            k.loft("Primary", FLAT, [[tuple(e * r + t * w + yv(y)) for r, w in ((2.6, -0.34), (2.6, 0.34), (h, 0.24), (h, -0.24))] for y, h in ((-11.3, 3.6), (-9.45, 3.8))])
         # Light around the waist of the bell, under white straps.
         collar(k, "Glow", -4.1, -3.2, bell_r(-4.1) - 0.3, bell_r(-3.4) + 0.12, 20, 0.05)
         collar(k, "Primary", -3.35, -2.9, bell_r(-3.35) - 0.2, bell_r(-3.1) + 0.38, 20, 0.12)
@@ -81,7 +91,7 @@ def bell(k, o):
             deg = i * 30
             e, t = around(deg), around(deg + 90)
             k.loft("Primary", FLAT, [[tuple(e * (bell_r(y) + d) + t * (w * s) + yv(y)) for d, s in ((-0.1, -1), (-0.1, 1), (h, 0.7), (h, -0.7))] for y, w, h in ((-6.4, 0.2, 0.3), (-5.5, 0.78, 0.45), (-4.6, 0.55, 0.45))])
-            bar(o, "Secondary", e * (bell_r(-5.4) + 0.2) + yv(-5.4), e * (bell_r(-5.4) + 0.75) + yv(-5.4), 0.34, 6)
+            bar(k, "Secondary", e * (bell_r(-5.4) + 0.2) + yv(-5.4), e * (bell_r(-5.4) + 0.75) + yv(-5.4), 0.34, 6)
         # The magazine ring that carries the shells.
         collar(k, "Hardware", -9.5, -7.7, 3.0, 4.15, 20, 0.2)
         collar(k, "Primary", -8.95, -8.25, 3.9, 4.55, 20, 0.15)
@@ -107,12 +117,12 @@ def rays(k, o):
             a, b = e * 3.9 + yv(-9.1), e * 7.75 + yv(-5.5)
             d = (b - a).normalized()
             p = lambda s: a + d * s
-            drum(k, "Hardware", p(0.1), p(0.9), 0.55, 8, 0.1)
+            bar(k, "Hardware", p(0.1), p(0.9), 0.55, 8)
             drum(k, "Accent", p(0.75), p(1.45), 1.02, 8, 0.12)
-            spun(k, "Primary", p(1.35), p(3.45), [(0, 0.82), (0.1, 0.95), (1, 0.95)], 8)
-            drum(k, "Secondary", p(2.05), p(2.75), 1.04, 8, 0.08)
+            bar(k, "Primary", p(1.35), p(3.45), 0.95, 8)
+            bar(k, "Secondary", p(2.05), p(2.75), 1.04, 8)
             spun(k, "Accent", p(3.4), p(5.3), [(0, 1.02), (0.12, 0.98), (0.55, 0.68), (1, 0.08)], 8)
-            drum(k, "Glow", p(3.38), p(3.66), 1.06, 8, 0.04)
+            bar(k, "Glow", p(3.38), p(3.66), 1.06, 8)
             side_ = d.cross(t).normalized()
             for s in (-1, 1):
                 bolt(o, p(1.1) + t * s * 1.0, t * s, 0.18, "Detail")
@@ -153,16 +163,19 @@ def cradle(k, o):
         for i in range(8):
             a = TAU * i / 8 + TAU / 16
             d = V((0, math.cos(a), math.sin(a)))
-            beam(o, "Accent", [p(6.2) + d * 1.6, p(6.2) + d * 2.45], 0.4, [0.6, 0.08], 0.05)
+            beam(k, "Accent", [p(6.2) + d * 1.6, p(6.2) + d * 2.45], 0.4, [0.6, 0.08], 0.05)
         # A ram that sets the elevation, from the foot to under the bell.
         a, b = V((s * 2.7, 5.6, -7.9)), at(-7.4, -4.1, s * 2.1)
         d = (b - a).normalized()
         drum(k, "Hardware", a, a.lerp(b, 0.56), 0.62, 8, 0.12)
         bar(k, "Detail", a.lerp(b, 0.5), b, 0.4, 8)
         drum(k, "Accent", a.lerp(b, 0.5), a.lerp(b, 0.6), 0.82, 8, 0.1)
-        for c in (a, b):
-            drum(k, "Primary", c - V((0.7, 0, 0)), c + V((0.7, 0, 0)), 0.68, 8, 0.1)
-        block(k, "Hardware", s * 1.9, s * 3.5, 4.8, 6.4, -8.45, -7.5, 0.2)
+        drum(k, "Primary", b - V((0.7, 0, 0)), b + V((0.7, 0, 0)), 0.68, 8, 0.1)
+        drum(k, "Accent", a.lerp(b, 0.1), a.lerp(b, 0.19), 0.84, 8, 0.1)
+        # The shoe stands clear over the floor ring, with the pin of the ram hidden in it.
+        block(k, "Hardware", s * 1.85, s * 3.55, 4.75, 6.45, -8.45, -7.2, 0.25)
+        for x in (1.85, 3.55):
+            bolt(o, (s * x, a.y, a.z), (s * (1 if x > 2 else -1), 0, 0), 0.3, "Accent")
     # The back support: a white swan neck from the foot to the breech, with a gold spine.
     pts = [(0, -4.6, -8.0), (0, -6.7, -6.8), (0, -7.4, -4.6), (0, -6.6, -2.8), at(-11.4, 2.9)]
     beam(k, "Primary", pts, [3.0, 2.3, 1.9, 1.7, 1.5], [1.5, 1.2, 1.1, 1.0, 1.0], 0.3)

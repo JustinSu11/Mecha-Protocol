@@ -31,11 +31,16 @@ BLADE = line([(-1.0, 14.4), (2.6, 12.2), (5.9, 7.0), (8.5, 0.8), (10.3, -5.0), (
 SIZES = [(1.4, 1.5), (1.9, 2.1), (1.9, 2.2), (1.7, 2.0), (1.4, 1.7), (1.0, 1.3)]
 
 
-def boulder(q, t, at, sizes, t0, t1, thick, seed, ch="Primary", crust="Secondary", gap=13, low=132, grow=1.0):
+def vein(q, pts, r=0.34):
+    """A thick burning crack that runs along edges of the rock."""
+    pipe(q, "Glow", pts, lambda w: r * (0.55 + 0.45 * math.sin(math.pi * (0.1 + 0.8 * w))), 4, 1)
+
+
+def boulder(q, t, at, sizes, t0, t1, thick, seed, plate=False, gap=21, low=132):
     """Half a split boulder on each flank: a thick ragged shell of rock that floats off the core, with a gap on the crest where
-    the fire shows, a raised iron crust plate, a burning crack with iron staples across it and a few studs."""
+    the fire shows and two thick burning veins along its edges. With `plate`, one slab of rusted iron crust lies on it."""
     dice = random.Random(seed)
-    humps = (0.2, 0.9, 1.28, 0.95, 0.25)
+    humps = (0.3, 0.9, 1.25, 0.95, 0.35)
     for s in (1, -1):
         grid = []
         for i, hump in enumerate(humps):
@@ -43,13 +48,13 @@ def boulder(q, t, at, sizes, t0, t1, thick, seed, ch="Primary", crust="Secondary
             c, d, nn = ways(at, t0 + (t1 - t0) * u)
             a, b = sized(sizes, t0 + (t1 - t0) * u)
             lo = gap + (0, -5, 4, -4, 10)[i] + dice.uniform(-3, 3)
-            hi = low * (0.7, 0.97, 1.0, 0.93, 0.68)[i] + dice.uniform(-6, 6)
+            hi = low * (0.72, 0.97, 1.0, 0.93, 0.72)[i] + dice.uniform(-6, 6)
             out, back = [], []
             for j in range(5):
                 w = math.radians(lo + (hi - lo) * j / 4)
                 way = nn * math.cos(w) + SIDE * s * math.sin(w)
                 base = c + nn * math.cos(w) * (a + 0.35) + SIDE * s * math.sin(w) * (b + 0.35)
-                much = thick * grow * hump * (1.0 if 0 < j < 4 else 0.55) * dice.uniform(0.82, 1.14)
+                much = thick * hump * (1.0 if 0 < j < 4 else 0.55) * dice.uniform(0.82, 1.14)
                 out.append(base + way * much + d * dice.uniform(-0.35, 0.35))
                 back.append(base)
             grid.append((out, back))
@@ -57,32 +62,71 @@ def boulder(q, t, at, sizes, t0, t1, thick, seed, ch="Primary", crust="Secondary
         for out, back in grid:
             ring_ = out + back[::-1]
             rings.append([tuple(p) for p in (ring_ if s > 0 else ring_[::-1])])
-        q.loft(ch, FLAT, rings)
+        q.loft("Primary", FLAT, rings)
 
-        def on(i, j, more=0.0, grid=grid):
-            """A point on the outer face: station i and step j, both from 0 to 4."""
-            a_, b_ = min(int(i), 3), min(int(j), 3)
-            x, y = i - a_, j - b_
-            p = grid[a_][0][b_].lerp(grid[a_ + 1][0][b_], x).lerp(grid[a_][0][b_ + 1].lerp(grid[a_ + 1][0][b_ + 1], x), y)
-            base = grid[a_][1][b_].lerp(grid[a_ + 1][1][b_], x).lerp(grid[a_][1][b_ + 1].lerp(grid[a_ + 1][1][b_ + 1], x), y)
-            way = (p - base).normalized()
-            return p + way * more, way
+        def out_(i, j, more, grid=grid):
+            p, base = grid[i][0][j], grid[i][1][j]
+            return p + (p - base).normalized() * more
 
-        # the crust plate, riveted on
-        corners = [(0.8, 1.2), (2.2, 0.8), (3.3, 1.5), (2.7, 2.7), (1.3, 2.5)]
-        q.loft(crust, FLAT, [[tuple(on(i, j, h)[0]) for i, j in (corners if s > 0 else corners[::-1])] for h in (-0.3, 0.42)])
-        for i, j in ((1.3, 1.6), (2.8, 1.7)):
-            p, way = on(i, j, 0.4)
-            bolt(q if i < 2 else t, p, way, 0.4, "Gold")
-        # the crack under the plate, and two staples across it
-        pts = [on(i, j, 0.04)[0] for i, j in ((0.2, 3.3), (1.1, 3.05), (1.9, 3.6), (2.7, 3.15), (3.7, 3.45))]
-        pipe(q, "Glow", pts, lambda w: 0.18 + 0.36 * math.sin(math.pi * (0.1 + 0.8 * w)), 3, 1)
-        for i in (1.45, 2.4):
-            a_, b_ = on(i, 2.75, 0.2)[0], on(i, 3.95, 0.2)[0]
-            pipe(q if i < 2 else t, "Detail", [a_, on(i, 3.35, 0.55)[0], b_], 0.24, 4, 1)
-        pipe(q, "Glow", [on(i, j, 0.03)[0] for i, j in ((2.0, 0.0), (2.7, 0.8), (3.5, 0.55))], lambda w: 0.4 - 0.28 * w, 3, 1)
+        vein(q, [out_(i, 4, 0.05) for i in range(5)], 0.4)
+        vein(q, [out_(3, j, 0.05) for j in range(5)], 0.36)
+        if plate:  # one whole plate of rust, riveted on
+            cells = [(1, 1), (2, 1), (2, 2), (2, 3), (1, 3), (1, 2)]
+            mid = (out_(1, 2, 0) + out_(2, 2, 0)) / 2
+            q.loft("Secondary", FLAT, [[tuple(mid.lerp(out_(i, j, h), 0.9)) for i, j in (cells if s > 0 else cells[::-1])] for h in (-0.25, 0.45)])
+            for j in (1, 3):
+                p = mid.lerp(out_(1, j, 0.45), 0.62)
+                bolt(q, p, p - grid[1][1][j], 0.45, "Gold")
         p = at(t0 + (t1 - t0) * 0.5)[0]
-        rod(q, "Detail", p, on(2, 2, -thick * grow * 0.7)[0], 0.4, 5)
+        rod(q, "Detail", p, out_(2, 2, -thick * 0.7), 0.4, 5)
+
+
+def rock(q, centre, way, long, high, wide, seed, veins=True, plate=False):
+    """One whole boulder: an uneven lump of charred rock, `long` to each side along `way`, with three burning veins along its
+    edges."""
+    centre, way = Vector(centre), Vector(way).normalized()
+    up = way.cross(SIDE).normalized()
+    if up.z < 0:
+        up = -up
+    dice = random.Random(seed)
+    grid = []
+    for x, k in ((-1.0, 0.45), (-0.68, 0.9), (0.0, 1.06), (0.64, 0.9), (1.0, 0.45)):
+        ring_ = []
+        for i in range(8):
+            a = TAU * i / 8 + TAU / 16
+            much = k * dice.uniform(0.86, 1.14)
+            ring_.append(centre + way * (x * long + dice.uniform(-0.3, 0.3)) + up * math.sin(a) * high * much + SIDE * math.cos(a) * wide * much)
+        grid.append(ring_)
+    q.loft("Primary", FLAT, [[tuple(p) for p in r_] for r_ in grid])
+    if veins:  # along the two lower flanks, and one over the top
+        for k in (7, 4):
+            vein(q, [grid[i][k] for i in (0, 1, 2, 3, 4)], 0.3)
+        vein(q, [grid[3][i] for i in (7, 0, 1, 2, 3, 4)], 0.3)
+    if plate:  # a slab of rusted iron crust on each upper flank
+        for k in (0, 2):
+            face_ = [grid[1][k], grid[2][k], grid[2][k + 1], grid[1][k + 1]]
+            mid = sum(face_, Vector()) / 4
+            out = (mid - centre).normalized()
+            q.loft("Secondary", FLAT, [[tuple(mid.lerp(p, 0.82) + out * h) for p in (face_)] for h in (-0.3, 0.5)])
+            for p in (face_[0], face_[2]):
+                bolt(q, mid.lerp(p, 0.55) + out * 0.5, out, 0.45, "Gold")
+
+
+def blade(q):
+    """The wide burning blade between the bone and the boulders, with no gap to see through, barred with charred rock."""
+    stations = []
+    for i in range(7):
+        u = i / 6
+        stations.append((KNEE.lerp(ANKLE, 0.04 + 0.8 * u), BLADE(0.04 + 0.92 * u)[0]))
+    for i in range(6):  # in short stretches, so that each cap stays flat
+        q.loft("Glow", FLAT, [[tuple(p) for p in (a + SIDE * 0.92, b + SIDE * 0.92, b - SIDE * 0.92, a - SIDE * 0.92)]
+                              for a, b in (stations[i], stations[i + 1])])
+    for i in range(6):
+        (a0, b0), (a1, b1) = stations[i], stations[i + 1]
+        for s in (1, -1):
+            y = SIDE * s * 1.0
+            pts = [a0.lerp(a1, 0.3), a0.lerp(a1, 0.75), b0.lerp(b1, 0.5), b0.lerp(b1, 0.05)]
+            q.loft("Primary", FLAT, [[tuple(p + y * k) for p in (pts if s > 0 else pts[::-1])] for k in (0.75, 1.25)])
 
 
 def strap(q, t, at, sizes, tt, out=0.4):
@@ -90,9 +134,6 @@ def strap(q, t, at, sizes, tt, out=0.4):
     c, d, nn = ways(at, tt)
     a, b = sized(sizes, tt)
     collar(q, "Hardware", c, d, max(a, b) + out, 0.9, 8)
-    collar(q, "Gold", c, d, max(a, b) + out + 0.22, 0.3, 8)
-    for s in (1, -1):
-        bolt(t, c + SIDE * s * (b + out + 0.2), SIDE * s, 0.42, "Detail")
 
 
 def crater(q, t, at, out, r):
@@ -128,21 +169,13 @@ def meteor(q, at, way, size, seed):
 def thigh(q, t):
     frame_(q, t)
     at = line([HIP + WAY * 2.2 + RISE * 0.9, HIP + WAY * 6.8 + RISE * 1.6, HIP + WAY * 12.0 + RISE * 0.9])
-    sizes = [(1.0, 1.4), (1.6, 2.2), (1.0, 1.4)]
-    glow_core(q, at, [(b * 0.95, a * 1.0) for a, b in sizes], 0.04, 0.96, (), ())
-    for i, (t0, t1) in enumerate(((0.0, 0.33), (0.33, 0.67), (0.66, 1.0))):
-        boulder(q, t, at, sizes, t0, t1, 1.5, 40 + i, "Primary", "Secondary", 16, 124,
-                1.12 if i == 1 else 1.0)
-    for tt in (0.335, 0.665):
-        strap(q, t, at, sizes, tt, 0.35)
+    # one glow line, seen in the dark gaps between three big boulders
+    glow_core(q, at, [(0.9, 0.9), (1.1, 1.1), (0.9, 0.9)], 0.02, 0.98, (), ())
+    for i, (u, long, high, wide) in enumerate(((0.16, 1.75, 2.0, 2.7), (0.5, 1.9, 2.45, 3.3), (0.84, 1.7, 2.1, 2.8))):
+        c, d, nn = ways(at, u)
+        rock(q, c + RISE * 0.5, d, long, high, wide, 40 + i)
     for u in (0.25, 0.75):
         saddle(q, t, HIP + WAY * (13.6 * u), at(u)[0], 0.7)
-    for u in (0.12, 0.34, 0.56, 0.78):  # burnt iron ribs under the thigh
-        c, d, nn = ways(at, u)
-        a = sized(sizes, u)[0]
-        beam(q, "Hardware", c - nn * a - d * 0.4, c - nn * a + d * 0.4, 2.0, 0.4, 0.15)
-        for s in (1, -1):
-            bolt(t, c - nn * a + SIDE * s * 2.0, SIDE * s, 0.34, "Gold")
 
 
 def knee(q, t):
@@ -157,28 +190,21 @@ def shin(q, t):
     shin_rams(q)
     for a, tt in ((KNEE + V(0.2, 0, 0.8), 0.12), (KNEE + SHIN * 6.5, 0.42), (KNEE + SHIN * 13.0, 0.64), (KNEE + SHIN * 19.5, 0.9)):
         saddle(q, t, a, BLADE(tt)[0], 0.8)
-    glow_core(q, BLADE, [(b * 0.95, a * 1.0) for a, b in SIZES], 0.01, 0.99, (), ())
-    # The head over the knee is the biggest stone, then they get smaller toward the point.
-    for i, (t0, t1, thick, low) in enumerate(((0.0, 0.29, 2.5, 140), (0.28, 0.48, 2.0, 132), (0.48, 0.67, 1.85, 132), (0.67, 0.84, 1.65, 130),
-                                              (0.84, 1.0, 1.35, 128))):
-        boulder(q, t, BLADE, SIZES, t0, t1, thick, 7 + i * 3, "Primary", "Secondary", 21, low)
-    for tt in (0.285, 0.48, 0.67, 0.84):
+    glow_core(q, BLADE, [(b * 0.95, a * 1.0) for a, b in SIZES], 0.12, 0.99, (), ())
+    blade(q)
+    # Four split boulders that get smaller toward the point.
+    for i, (t0, t1, thick) in enumerate(((0.22, 0.44, 2.5), (0.43, 0.63, 2.2), (0.62, 0.82, 1.9), (0.81, 1.0, 1.45))):
+        boulder(q, t, BLADE, SIZES, t0, t1, thick, 7 + i * 3, plate=i % 2 == 0)
+    for tt in (0.435, 0.625, 0.815):
         strap(q, t, BLADE, SIZES, tt)
-    for tt in (0.15, 0.385, 0.575, 0.755):  # thin hoops that cross the fire between two straps
-        c, d, nn = ways(BLADE, tt)
-        collar(q, "Hardware", c, d, max(sized(SIZES, tt)) + 0.3, 0.5, 8)
-    c, d, nn = ways(BLADE, 0.14)
-    for s in (1, -1):
-        crater(q, t, c + SIDE * s * 4.45 + nn * 0.4, SIDE * s + nn * 0.12, 1.5)
-    # the two great horns of the head, burnt pale
-    for u, long, lean in ((0.03, 4.4, 0.1), (0.17, 3.6, 0.75)):
-        c, d, nn = ways(BLADE, u)
-        way = (-d * math.cos(lean) + nn * math.sin(lean)).normalized()
-        root = c + nn * (sized(SIZES, u)[0] + 1.3)
-        pipe(q, "Ivory", [root - way * 0.4, root + way * long * 0.55 + nn * 0.25, root + way * long], lambda x: (0.95, 0.6, 0.06)[round(x * 2)], 5, 1)
-        collar(q, "Hardware", root + way * 0.5, way, 1.15, 0.8, 7)
+    # The head is the biggest stone: it hangs over the knee.
+    head = V(0.3, 0, 14.6)
+    rock(q, head, V(1, 0, -0.42), 4.2, 4.3, 3.9, 5, plate=True)
+    rock(q, V(-1.7, 0, 11.6), V(1, 0, 0.25), 2.1, 2.1, 2.7, 9, veins=False)
+    for side in (1, -1):
+        crater(q, t, head + SIDE * side * 4.05 + V(0.2, 0, 0.2), SIDE * side, 1.7)
     cuff(q, t, "Secondary")
-    for i, (x, y, z, size) in enumerate(((-6.4, 3.2, 14.6, 1.0), (9.8, -3.6, 12.0, 1.2), (13.2, 3.4, 4.4, 1.0), (-4.6, -3.8, 17.0, 0.75), (13.6, -3.0, -3.4, 0.8))):
+    for i, (x, y, z, size) in enumerate(((-6.4, 3.2, 14.6, 1.0), (9.8, -3.6, 12.0, 1.2), (13.2, 3.4, 4.4, 1.0))):
         meteor(q, V(x, y, z), V(0.35, 0, -1), size, 11 + i)
     inside(q, t)
 
@@ -211,4 +237,4 @@ def foot(q, t):
 
 
 def build():
-    return make("ExtinctionSpiderLeg3", PAINTS, SHINE, thigh, shin, foot)
+    return make("ExtinctionSpiderLeg3", PAINTS, SHINE, thigh, shin, foot, clean=True)

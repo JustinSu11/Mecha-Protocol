@@ -58,6 +58,30 @@ def cluster(q, at, way, long, r, body="Primary"):
         crystal(q, at + u * s * r * 0.6, at + u * s * r * 0.6 + lean * long * k, r * 0.52, "Secondary", "Primary", 0.9)
 
 
+def crack(q, base, tip, r, turn=0.3, flat=1.0):
+    """A crack with light in it, lying on the face of a crystal that looks to each flank."""
+    base, tip = V(base), V(tip)
+    d = tip - base
+    way = d.normalized()
+    u = way.cross(SIDE).normalized()
+    v = way.cross(u)
+    for face_ in (1, 4):  # the two faces of the six that look sideways
+        a = turn + TAU * (face_ + 0.5) / 6
+        out = u * math.cos(a) + v * math.sin(a) * flat
+        along_ = -u * math.sin(a) + v * math.cos(a) * flat
+        pts = [base + d * f + out * r * (1.0 - 0.42 * (f - 0.14)) * 0.87 + along_ * r * x
+               for f, x in ((0.18, -0.12), (0.34, 0.2), (0.48, -0.16), (0.64, 0.08))]
+        pipe(q, "Glow", pts, lambda w: 0.13 + 0.14 * math.sin(math.pi * w), 4, 1)
+
+
+def frost(q, base, tip, r, f=0.45):
+    """A dark clamp round a crystal."""
+    base, tip = V(base), V(tip)
+    way = (tip - base).normalized()
+    c = base.lerp(tip, f)
+    lathe(q, "Hardware", c - way * 0.32, c + way * 0.32, [(0, r * 1.05), (1, r * 1.0)], 6)
+
+
 # ---------------------------------------------------------------- thigh
 
 ARCH = Way([th(2.9, 0.5), th(8.0, 1.7), th(15.0, 1.9), th(21.4, 0.5)], [(2.1, 1.4), (2.9, 2.1), (2.9, 2.1), (1.8, 1.7)], CROWN)
@@ -74,7 +98,7 @@ def thigh(k, m):
         for u in (-0.62, 0.62):
             crystal(k, top(ARCH, t0 + span * 0.9, u, 0.0)[0], top(ARCH, t0 + span * 0.05, u * 0.9, 0.75)[0], 0.5, "Primary", "Accent", 0.2, 5)
             p, n = top(ARCH, t0 + span * 0.38, u * 0.45, 0.05)
-            bolt(k, p, n, 0.34)
+            bolt(m, p, n, 0.34)
             rivet_(m, *top(ARCH, t0 + span * 0.7, u * 1.45, 0.12), 0.22)
         t = t0 + span * 0.5
         for s in (-1, 1):
@@ -85,13 +109,18 @@ def thigh(k, m):
             at = c + SIDE * s * 2.75 - n * 0.45
             crystal(k, at - d * 2.3 + n * 0.3, at + d * 2.5 - n * 0.9, 1.25, "Primary", "Accent", 0.0, 6, 0.42)
             crystal(k, at - d * 0.9 - n * 0.7, at + d * 0.5 - n * 2.6 + SIDE * s * 0.2, 0.55, "Accent", "Accent", 0.4, 5, 0.7)
-            bolt(k, at - d * 0.3 + SIDE * s * 0.55, SIDE * s, 0.3, "Detail")
+            bolt(m, at - d * 0.3 + SIDE * s * 0.55, SIDE * s, 0.3, "Detail")
             tether(k, c - n * 0.5 + SIDE * s * 0.66, at + n * 0.02, 0.3)
     # the crest: three great crystals that stand up and rake back, the tallest beside the knee
-    for t, tip, r in ((0.24, th(8.2, 9.4), 1.75), (0.5, th(12.4, 11.9), 2.2), (0.78, th(17.6, 11.0), 2.3)):
+    for t, tip, r in ((0.24, th(11.6, 6.6), 1.65), (0.5, th(16.6, 7.7), 1.9), (0.78, th(21.6, 7.1), 1.9)):
         root, n = top(ARCH, t, 0, -0.1)
-        cluster(k, root, tip - root, (tip - root).length, r)
-        for s in (-1, 1):
+        long = (tip - root).length
+        cluster(k, root, tip - root, long, r)
+        crack(k, root, tip, r)
+        back = (tip - root).normalized()
+        back = (back - n * 0.1 - CLIMB * 0.45).normalized()
+        crystal(k, root - CLIMB * r * 0.7, root - CLIMB * r * 0.7 + back * long * 0.58, r * 0.55, "Secondary", "Accent", 0.2, 4)
+        for s in (-1, 1) if t > 0.3 else ():  # the first one has no room for side shards
             p, _ = top(ARCH, t + 0.03, s * 0.7, -0.1)
             crystal(k, p, p.lerp(tip, 0.55) + SIDE * s * 1.3 - CLIMB * 0.8, 0.6, "Primary", "Accent", 0.5, 5, 0.7)
     a, b = th(3.6, -2.7), th(17.2, -3.6)
@@ -130,7 +159,7 @@ def shin(k, m):
         crystal(k, top(FLOW, t + 0.075, 0, -0.1)[0], top(FLOW, t - 0.09, 0, 1.3)[0], 0.75, "Secondary", "Accent", 0.0, 6, 0.9)
         for s in (-1, 1):
             p, o = top(FLOW, t, s * 0.66, 0.08)
-            bolt(k, p, o, 0.34, "Detail")
+            bolt(m, p, o, 0.34, "Detail")
             rivet_(m, *top(FLOW, t + 0.045, s * 0.8, 0.15), 0.2)
             # a shard off each flank of the block, raked back toward the knee
             at = c + SIDE * s * (a + 0.25) - n * 0.3
@@ -156,13 +185,19 @@ def foot(k, m):
     pts = horn(k, "Hardware", [ANKLE, mid, TIP], (1.35, 1.1, 0.05), 6, 4)
     core(k, [ANKLE.lerp(TIP, 0.12) + V((0.85, 0, 0)), ANKLE.lerp(TIP, 0.36) + V((1.05, 0, 0)), ANKLE.lerp(TIP, 0.62) + V((0.55, 0, 0))], (0.7, 1.0, 0.45), 9, 6, False)
     # one long crystal down the front of the point, and a shorter one on each flank
-    crystal(k, ANKLE + V((1.2, 0, -0.4)), ANKLE.lerp(TIP, 0.88) + V((0.9, 0, 0)), 1.35, "Primary", "Accent", 0.0, 6, 0.95)
+    a, b = ANKLE + V((1.2, 0, -0.4)), ANKLE.lerp(TIP, 0.88) + V((0.9, 0, 0))
+    for f0, f1, wide in ((0.0, 0.47, 1.35), (0.3, 0.73, 1.15), (0.58, 1.0, 0.95)):
+        base, tip = a.lerp(b, f0), a.lerp(b, f1) + V((0.3, 0, 0.05)) * (1.0 if f1 < 1 else 0.0)
+        crystal(k, base, tip, wide, "Primary", "Accent", 0.0, 6, 0.95)
+        crack(k, base, tip, wide, 0.0, 0.95)
+        if f0:
+            frost(k, base, tip, wide, 0.14)
     for t, r in ((0.2, 1.55), (0.66, 1.05)):
         band(k, pts, t, r, "Secondary", 0.65, 8)
     for s in (-1, 1):
         at = ANKLE.lerp(TIP, 0.24) + SIDE * s * 1.9
         crystal(k, at + V((-0.6, 0, 2.1)), ANKLE.lerp(TIP, 0.74) + SIDE * s * 0.8, 0.95, "Secondary", "Accent", 0.0, 6, 0.55)
-        bolt(k, at + SIDE * s * 0.45, SIDE * s, 0.3, "Detail")
+        bolt(m, at + SIDE * s * 0.45, SIDE * s, 0.3, "Detail")
         tether(k, ANKLE.lerp(TIP, 0.24), at, 0.3)
         crystal(k, ANKLE + V((-1.0, s * 1.4, -0.5)), ANKLE + V((-2.5, s * 1.3, -4.0)), 0.6, "Primary", "Accent", 0.3, 5)
 

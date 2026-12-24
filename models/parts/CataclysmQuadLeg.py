@@ -343,10 +343,10 @@ def staple(p, a, b, out, ch="Gold"):
     side = out.cross(d).normalized()
     f = face((a + b) / 2 + out * 0.15, d, side, out)
     long = (b - a).length
-    tile(p.far, ch, f, rect(long, 1.25, 0.35), 0.5)
+    tile(p.far, ch, f, rect(long, 1.25), 0.5)
     for s in (-1, 1):
         g = f @ Matrix.Translation((s * (long / 2 - 0.45), 0, -0.17))
-        tile(p.far, "Hardware", g, rect(1.2, 1.9, 0.35), 0.92)
+        tile(p.far, "Hardware", g, rect(1.2, 1.9), 0.92)
         p.trim.bolt(g, 0, 0, 0.92, 0.34, "Detail")
 
 
@@ -381,11 +381,11 @@ def flank(p, at, t0, t1, wide, high, out, shift, seed):
         pts = []
         for i, k in enumerate((-0.42, -0.14, 0.14, 0.42)):
             pts.append(o + d * long * k + n * (high * (0.34 if i % 2 else 0.1) + d_.uniform(-0.2, 0.2)) + Yv * s * 0.08)
-        pipe(p.far, "Glow", pts, 0.38, 4, 1)
+        pipe(p.far, "Glow", pts, 0.38, 3, 1)
         for k, v, r, h in ((0.31, -0.15, 1.0, 0.8),):
             column(p.far, "Primary" if k < 0.35 else "Secondary", o + d * long * k + n * high * v, Yv * s, r, h, d_.random())
         g = face(o + d * long * -0.12 + n * high * -0.22 + Yv * s * 0.3, d, n, Yv * s)
-        tile(p.far, "Gold", g, rect(1.0, 2.0, 0.3), 0.35)
+        tile(p.far, "Gold", g, rect(1.0, 2.0), 0.35)
         p.trim.bolt(g, 0, 0.55, 0.35, 0.26, "Detail")
         p.trim.bolt(g, 0, -0.55, 0.35, 0.26, "Detail")
         for k in range(3):  # pebbles of broken stone along the lower edge
@@ -420,13 +420,59 @@ def slabs(p, at, t0, t1, wide, high, out, shift, seed):
     p.trim.bolt(f, 0, 0, high * 0.1 + 0.55, 0.28, "Detail")
 
 
+def stub(q, ch, base, way, r, long, turn, top=None):
+    """A short broken basalt column from very few triangles, with hard facets."""
+    base, way = V(base), V(way).normalized()
+    u = way.orthogonal().normalized()
+    w = way.cross(u)
+    ring_ = lambda z, k: [tuple(base + way * z + (u * math.cos(TAU * i / 5 + turn) + w * math.sin(TAU * i / 5 + turn)) * k) for i in range(5)]
+    q.loft(ch, FLAT, [ring_(-0.5, r), ring_(long, r * 0.85)])
+    if top:
+        q.loft(top, FLAT, [ring_(long - 0.1, r * 0.4), ring_(long + 0.22, r * 0.4)])
+
+
+def broken_end(p, at, t0, t1, wide, high, out, shift, seed):
+    """The end of a block that looks back at the joint: a row of broken basalt columns over its slope and its corners,
+    and a lava crack behind them."""
+    d_ = random.Random(seed)
+    span = t1 - t0
+    (a, da), (b, db) = at(t0), at(t0 + span * 0.11)
+    low, top = a + normal(da, out) * high * 0.62, b + normal(db, out) * high * 0.95
+    way = (top - low).normalized().cross(Yv).normalized()
+    if way.dot(normal(da, out)) < 0:
+        way = -way
+    mid = low.lerp(top, 0.55) + Yv * shift
+    for k, (y, drop, long, ch) in enumerate(((-0.66, 0.2, 0.5, "Primary"), (-0.22, 0.0, 0.95, "Secondary"), (0.22, 0.0, 0.45, "Primary"), (0.64, 0.16, 0.8, "Primary"))):
+        base = mid + Yv * y * wide - normal(da, out) * high * drop - way * 0.2
+        stub(p.far, ch, base, way - da * 0.15 + Yv * y * 0.2, 0.95, long, d_.random(), "Glow" if k == 2 else None)
+    c, d = at(t0 + span * 0.23)
+    n = normal(d, out)
+    for s in (-1, 1):  # the two upper corners of the block
+        stub(p.far, "Secondary" if s > 0 else "Primary", c + Yv * (s * 0.7 * wide + shift) + n * high * 0.62, Yv * s * 0.62 + n * 0.75 - d * 0.2, 1.0, 0.6, s)
+    pts = [c + Yv * (y * wide + shift) + n * (high * v + 0.12) + d * (0.45 if i % 2 else -0.35)
+           for i, (y, v) in enumerate(((-0.95, 0.5), (-0.55, 0.93), (-0.15, 0.97), (0.25, 0.99), (0.6, 0.89), (0.95, 0.52)))]
+    pipe(p.far, "Glow", pts, 0.28, 3, 1)
+    # The slanted corners between the end and both flanks: a lava crack up each one and a stub of column beside it.
+    for s in (-1, 1):
+        low = a + Yv * (s * 0.72 * wide + shift)
+        side = b + Yv * (s * wide + shift)
+        e = (side - low).normalized()
+        m = e.cross(normal(da, out)).normalized()
+        if m.dot(-da) < 0:
+            m = -m
+        mid, n = low.lerp(side, 0.5), normal(da, out)
+        pts = [mid + n * high * v + e * u + m * 0.22 for u, v in ((-0.7, -0.55), (0.3, -0.34), (-0.4, -0.08), (0.35, 0.18), (-0.3, 0.45))]
+        pipe(p.far, "Glow", pts, 0.3, 3, 1)
+        stub(p.far, "Secondary", mid + n * high * (-0.3 if s < 0 else 0.0) + e * 0.55, m, 0.85, 0.5, s)
+
+
 def teeth(p, at, t, high, out, ch="Primary", gap=1.0):
     """Broken teeth of stone that reach from both sides over the lava in a seam, so it shows only half."""
     c, d = at(t)
     n = normal(d, out)
     for k, (y, v, s) in enumerate(((1.0, 1.0, 1), (-1.3, 0.92, -1), (2.75, 0.4, -1), (-2.75, 0.3, 1), (0.0, -0.75, 1))):
         q = c + Yv * y + n * high * v
-        column(p.far, "Secondary" if k == 0 else ch, q - d * s * gap, d * s + Yv * 0.12 * (k - 2), 1.15, gap * 1.1, k * 0.5)
+        stub(p.far, "Secondary" if k == 0 else ch, q - d * s * gap, d * s + Yv * 0.12 * (k - 2), 1.15, gap * 1.25, k * 0.5)
 
 
 def orbit(p, centre, axis, radius, count, size, seed, start=0.0, arc_=TAU, squash=1.0):
@@ -448,7 +494,7 @@ def orbit(p, centre, axis, radius, count, size, seed, start=0.0, arc_=TAU, squas
             rings.append([tuple(c + way * r * (z + d_.uniform(-0.15, 0.15)) + (e * math.cos(TAU * j / n + z) + f * math.sin(TAU * j / n + z)) * r * k * d_.uniform(0.8, 1.15)) for j in range(n)])
         p.far.loft("Primary" if i % 3 else "Secondary", FLAT, rings)
         g = -out.normalized()
-        column(p.far, "Glow", c + g * r * 0.5, g, r * 0.34, r * 0.34, i)
+        stub(p.far, "Glow", c + g * r * 0.5, g, r * 0.34, r * 0.5, i)
 
 
 def thigh(p):
@@ -462,6 +508,8 @@ def thigh(p):
         rock(p, "Primary", at, t0, t1, wide, high, RISE, 20 + i, shift, 0.4, 1.1)
         flank(p, at, t0, t1, wide, high, RISE, shift, 30 + i)
         slabs(p, at, t0, t1, wide, high, RISE, shift, 40 + i)
+        if i:
+            broken_end(p, at, t0, t1, wide, high, RISE, shift, 110 + i)
         d_ = random.Random(50 + i)
         for k, y, r, h in ((0.3, -2.0, 0.8, 0.2), (0.68, 1.9, 0.75, 0.15)):
             c, d = at(t0 + (t1 - t0) * k)
@@ -483,6 +531,11 @@ def shin(p):
         flank(p, at, t0, t1, wide, high, OUT, shift, 70 + i)
         # A cluster of columns on the outer face of the block.
         slabs(p, at, t0, t1, wide, high, OUT, shift, 90 + i)
+        if i:
+            broken_end(p, at, t0, t1, wide, high, OUT, shift, 100 + i)
+        if i == 1:  # the end that the knee drum leaves in view: one more stone on its open face
+            c, d = at(t0)
+            stub(p.far, "Secondary", c + Yv * (shift - 0.55 * wide) - normal(d, OUT) * high * 0.36, -d, 1.1, 0.55, 0.4)
         d_ = random.Random(80 + i)
         for k, y, r, h in ((0.3, -2.2, 0.85, 0.4), (0.7, 2.1, 0.8, 0.3)):
             c, d = at(t0 + (t1 - t0) * k)

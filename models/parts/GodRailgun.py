@@ -24,7 +24,7 @@ MESHES = {
     "Glow": [("*", ("Glow",))],
 }
 GLOW = "#3aa8ff"
-PLAIN = 9000
+PLAIN = 10700
 
 
 def V(*a):
@@ -40,6 +40,21 @@ def block(q, ch, x0, x1, y0, y1, z0, z1, c=0.1):
     """A closed box with small chamfers on its upright edges."""
     o = [(x0 + c, y0), (x1 - c, y0), (x1, y0 + c), (x1, y1 - c), (x1 - c, y1), (x0 + c, y1), (x0, y1 - c), (x0, y0 + c)]
     q.loft(ch, FLAT, [[(x, y, z) for x, y in o] for z in (min(z0, z1), max(z0, z1))])
+
+
+def brick(q, ch, x0, x1, y0, y1, z0, z1):
+    """A small closed box with square edges: it costs less than half of a chamfered one, so it stays whole far away."""
+    o = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    if (x1 < x0) != (y1 < y0):
+        o = o[::-1]
+    q.loft(ch, FLAT, [[(x, y, z) for x, y in o] for z in (min(z0, z1), max(z0, z1))])
+
+
+def band(q, ch, at, r, ri, long, sides=8):
+    """A ring with square edges around the line along y through `at`."""
+    at = Vector(at)
+    rings = [[tuple(at + Vector((math.cos(TAU * i / sides) * rr, y, math.sin(TAU * i / sides) * rr))) for i in range(sides)] for y, rr in ((-long / 2, ri), (-long / 2, r), (long / 2, r), (long / 2, ri))]
+    q.loft(ch, FLAT, [*rings, rings[0]], caps=False)
 
 
 def yz(q, ch, x0, x1, pts, c=0.1):
@@ -93,7 +108,7 @@ def bearings(q, small):
 def clamp(q, small, y, wide, top, trim="Primary"):
     """One closed frame around both rails: a post on each flank, a bar over the top and under the bottom, and a jewel."""
     for x in (-1, 1):
-        block(q, "Hardware", x * (wide - 0.05), x * (wide + 0.45), y - 0.42, y + 0.42, -top, top)
+        brick(q, "Hardware", x * (wide - 0.05), x * (wide + 0.45), y - 0.42, y + 0.42, -top, top)
         block(q, "Gold", x * (wide + 0.35), x * (wide + 0.65), y - 0.56, y + 0.56, -0.5, 0.5, 0.08)
         spun(q, "Glow", (x * (wide + 0.6), y, 0), (x * (wide + 0.82), y, 0), [(0, 0.34), (1, 0.2)], 6)
         for z in (-top + 0.6, top - 0.6):
@@ -116,12 +131,12 @@ def rail(p, q, small, s):
     # Teeth toward the gap.
     y = 2.6
     while y < 22.0:
-        block(p, "Detail", -0.55, 0.55, y, y + 0.55, s * 0.68, s * 0.95, 0.08)
+        brick(p, "Detail", -0.55, 0.55, y, y + 0.55, s * 0.68, s * 0.95)
         y += 1.35
     # Straps across the light.
     for y in (4.4, 10.0, 16.0, 21.4):
         for x in (-1, 1):
-            block(p, "Gold", x * 0.68, x * 1.0, y - 0.28, y + 0.28, s * 0.95, s * 1.75, 0.06)
+            brick(p, "Gold", x * 0.68, x * 1.0, y - 0.28, y + 0.28, s * 0.95, s * 1.75)
             stud(small, x * 1.0, y, s * 1.5, x, 0.13)
     # Marble on the rail itself, in pieces.
     for i, (y0, y1, w, h) in enumerate(((1.0, 6.2, 1.15, 2.5), (7.8, 12.2, 1.05, 2.3), (13.8, 18.2, 0.95, 2.1), (19.8, 22.4, 0.85, 1.95))):
@@ -130,7 +145,7 @@ def rail(p, q, small, s):
             yz(p, "Gold", x * (w - 0.06), x * (w + 0.16), zz((y0 + 0.5, h - 0.34), (y1 - 1.0, h - 0.34), (y1 - 1.2, h - 0.12), (y0 + 0.7, h - 0.12)), 0.04)
             for y in (y0 + 0.6, y1 - 0.9):
                 stud(small, x * w, y, s * 1.75, x, 0.16)
-        block(p, "Secondary", -0.56, 0.56, y0 + 0.3, y1 - 0.8, s * 1.6, s * (h - 0.15), 0.06)
+        brick(p, "Secondary", -0.56, 0.56, y0 + 0.3, y1 - 0.8, s * 1.6, s * (h - 0.15))
     # The tip: a marble beak with a gold point and light toward the gap.
     for x in (-1, 1):
         yz(q, "Primary", x * 0.25, x * 0.8, zz((21.8, 1.3), (22.8, 0.9), (23.7, 0.92), (22.6, 1.95), (21.8, 2.05)), 0.0)
@@ -148,15 +163,15 @@ def rail(p, q, small, s):
             yz(q, "Gold", x * (w - 0.08), x * (w + 0.2), zz(*zig), 0.0)
             for y in (y0 + 0.75, y1 - 1.3):
                 stud(small, x * w, y, s * (lo + 0.52), x, 0.15)
-        block(q, "Gold", -0.34, 0.34, y0 + 0.2, y1 - 1.0, s * (lo + 0.15), s * (hi - 0.2), 0.08)
-        block(q, "Hardware", -0.6, 0.6, y0 + 1.2, y1 - 1.6, s * (hi - 0.18), s * (hi + 0.12), 0.08)
+        brick(q, "Gold", -0.34, 0.34, y0 + 0.2, y1 - 1.0, s * (lo + 0.15), s * (hi - 0.2))
+        brick(q, "Hardware", -0.6, 0.6, y0 + 1.2, y1 - 1.6, s * (hi - 0.18), s * (hi + 0.12))
         for k in range(3):
             y = y0 + 1.45 + k * (L - 3.3) / 2
-            block(p, "Gold", -0.7, 0.7, y - 0.14, y + 0.14, s * (hi + 0.02), s * (hi + 0.24), 0.04)
+            brick(p, "Gold", -0.7, 0.7, y - 0.14, y + 0.14, s * (hi + 0.02), s * (hi + 0.24))
         # Light that carries the plate over the rail.
         base = (2.45, 2.25, 2.05, 1.9)[i]
         for y in (y0 + 1.1, y1 - 1.5):
-            spun(q, "Glow", (0, y, s * (base - 0.1)), (0, y, s * (lo + 0.1)), [(0, 0.34), (0.5, 0.16), (1, 0.34)], 6)
+            spun(q, "Glow", (0, y, s * (base - 0.1)), (0, y, s * (lo + 0.1)), [(0, 0.3), (1, 0.3)], 4)
     # A floating cheek on each flank beside the root.
     for x in (-1, 1):
         yz(q, "Primary", x * 2.15, x * 2.6, zz((2.4, 1.5), (6.6, 1.5), (8.4, 2.1), (5.6, 2.75), (3.0, 2.75), (2.4, 2.2)), 0.14)
@@ -183,9 +198,12 @@ def hub(p, q, small):
             roof(small, x, -1.55, s * 3.2, s, 0.22)
         for x in (-1.25, 1.25):
             roof(small, x, 1.0, s * 3.0, s, 0.18)
-        spring(p, (0, -7.8, s * 4.55), (0, -2.0, s * 4.55), 0.36, 7, 0.14, "Detail", "Hardware")
+        # The recoil spring: five thick closed rings on a black rod.
+        rod(p, "Hardware", (0, -7.8, s * 4.55), (0, -2.0, s * 4.55), 0.2)
+        for k in range(5):
+            band(p, "Detail", (0, -6.95 + 1.02 * k, s * 4.55), 0.44, 0.15, 0.48, 7)
         for y in (-7.9, -1.9):
-            block(q, "Gold", -0.62, 0.62, y - 0.32, y + 0.32, s * 3.0, s * 4.98, 0.1)
+            brick(q, "Gold", -0.62, 0.62, y - 0.32, y + 0.32, s * 3.0, s * 4.98)
 
 
 def cells(p, q, small):
@@ -198,20 +216,22 @@ def cells(p, q, small):
         c = e * 2.55
         for y0, y1 in ((-18.3, -12.0), (-10.8, -4.5)):
             m = (y0 + y1) / 2
-            spun(q, "Primary", c + yv(y0 + 0.5), c + yv(m - 0.75), [(0, 1.1), (0.15, 1.28), (1, 1.28)], 9)
-            spun(q, "Primary", c + yv(m + 0.75), c + yv(y1 - 0.5), [(0, 1.28), (0.85, 1.28), (1, 1.1)], 9)
-            spun(q, "Glow", c + yv(m - 0.8), c + yv(m + 0.8), [(0, 1.04), (1, 1.04)], 9)
+            spun(q, "Primary", c + yv(y0 + 0.5), c + yv(m - 0.75), [(0, 1.2), (1, 1.28)], 9)
+            spun(q, "Primary", c + yv(m + 0.75), c + yv(y1 - 0.5), [(0, 1.28), (1, 1.2)], 9)
+            spun(q, "Glow", c + yv(m - 0.8), c + yv(m + 0.8), [(0, 1.04), (1, 1.04)], 8)
             for k in range(4):
                 u, _ = across(TAU * (k + 0.5) / 4)
-                rod(p, "Hardware", c + u * 1.14 + yv(m - 0.85), c + u * 1.14 + yv(m + 0.85), 0.17)
+                rod(small, "Hardware", c + u * 1.14 + yv(m - 0.85), c + u * 1.14 + yv(m + 0.85), 0.17)
             for y in (m - 0.82, m + 0.82):
-                spun(q, "Gold", c + yv(y - 0.2), c + yv(y + 0.2), [(0, 1.4), (1, 1.4)], 8)
+                spun(q, "Gold", c + yv(y - 0.2), c + yv(y + 0.2), [(0, 1.4), (1, 1.4)], 7)
             for y in (y0 + 0.3, y1 - 0.3):
-                spun(q, "Hardware", c + yv(y - 0.35), c + yv(y + 0.35), [(0, 0.95), (0.2, 1.38), (0.8, 1.38), (1, 0.95)], 8)
-            for y in (y0 + 1.35, y1 - 1.35):
-                spun(small, "Gold", c + yv(y - 0.09), c + yv(y + 0.09), [(0, 1.28), (0.5, 1.37), (1, 1.28)], 9)
+                spun(q, "Hardware", c + yv(y - 0.35), c + yv(y + 0.35), [(0, 1.38), (1, 1.38)], 7)
+            # One gold band on the outer half of each white cell stays on the far model, the other only shows close up.
+            near, far = (y0 + 1.35, y1 - 1.35) if y0 > -15 else (y1 - 1.35, y0 + 1.35)
+            band(q, "Gold", c + yv(far), 1.4, 1.2, 0.34, 8)
+            band(small, "Gold", c + yv(near), 1.4, 1.2, 0.3, 9)
         # Cables from the cells into the hub.
-        braid(p, [c + yv(-4.3), c * 1.05 + yv(-3.6), e * 2.0 + yv(-2.8)], 0.3, "Gold", "Hardware")
+        braid(small, [c + yv(-4.3), c * 1.05 + yv(-3.6), e * 2.0 + yv(-2.8)], 0.3, "Gold", "Hardware")
     # The shields over the upper and lower cells.
     for s in (1, -1):
         for y0, y1 in ((-17.6, -12.6), (-10.2, -5.4)):
@@ -233,7 +253,7 @@ def seal(p, q, small):
     spun(q, "Gold", yv(-21.9), yv(-21.4), [(0, 1.55), (0.5, 1.85), (1, 1.55)], 12)
     for i in range(4):
         e, t = across(TAU * i / 4 + TAU / 8)
-        p.horn("Primary", [e * 2.3 + yv(-19.6), e * 2.35 + yv(-21.8), e * 0.7 + yv(-23.4)], [0.48, 0.4, 0.16], 6)
+        p.horn("Primary", [e * 2.3 + yv(-19.6), e * 2.35 + yv(-21.8), e * 0.7 + yv(-23.4)], [0.48, 0.4, 0.16], 4)
     for i in range(8):
         e, t = across(TAU * i / 8)
         hexbolt(small, face(e * 2.5 + yv(-18.55), t, e, (0, 1, 0)), 0.2)
@@ -265,7 +285,7 @@ def wings(p, q, small):
             pts = [(y + 1.6, r + 0.1), (y - 1.4, r + 0.25), (y - long, r - 2.0), (y - long + 2.3, r - 2.25), (y - 0.6, r - 1.35)]
             feather(q, "Accent" if k % 2 else "Gold", e, t, pts, 0.34 if k % 2 else 0.5)
             quill = [(y + 0.3, r - 0.35), (y + 0.2, r - 0.7), (y - long + 1.4, r - 1.95), (y - long + 1.5, r - 1.75)]
-            feather(small, "Primary", e, t, quill, 0.82)
+            feather(q, "Primary", e, t, quill, 0.82)
         feather(q, "Gold", e, t, [(-18.0, 6.4), (-23.4, 6.95), (-21.0, 5.9), (-18.6, 5.6)], 0.5)
         feather(p, "Gold", e, t, [(-1.0, 3.2), (-3.2, 4.3), (-9.4, 5.4), (-15.0, 6.0), (-9.6, 4.95), (-3.6, 3.7)], 1.02)
         for y, r in ((-3.3, 4.0), (-7.0, 5.05), (-11.0, 5.65), (-15.0, 6.1)):

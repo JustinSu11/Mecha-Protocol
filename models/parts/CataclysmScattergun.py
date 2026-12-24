@@ -192,7 +192,8 @@ def frame_(p, body, plates, small):
         cheek = [(-11.1, -2.2), (-10.0, -3.9), (-9.45, -3.9), (-9.45, 4.2), (-10.1, 4.2), (-11.1, 2.8)]
         flank(plates, "Primary", 1.9, s, cheek, 0.55, 0.18)
         for k, z in enumerate((-1.7, -0.6, 0.5)):
-            flank(p, "Hardware", 2.4, s, [(-10.8, z), (-9.7, z), (-9.7, z + 0.6), (-10.8, z + 0.6)], 0.28, 0.08)
+            # Kept, and well proud of the cheek: three even slots on the far model too.
+            flank(plates, "Hardware", 2.4, s, [(-10.8, z), (-9.7, z), (-9.7, z + 0.6), (-10.8, z + 0.6)], 0.34, 0)
         flank(p, "Ivory", 2.4, s, [(-10.8, 1.7), (-9.7, 1.7), (-9.7, 3.6), (-10.1, 3.6), (-10.8, 2.6)], 0.28, 0.08)
         flank(p, "Glow", 2.4, s, [(-10.7, -2.45), (-9.75, -3.4), (-9.75, -2.45)], 0.18, 0.03)
         for y, z in ((-9.9, 3.9), (-9.9, -3.5), (-10.8, 1.3)):
@@ -231,7 +232,11 @@ def breech_end(p, mech, small):
         e, t = across(TAU * i / 6)
         small.bolt(face(e * 1.5 + V(0, -11.75, 0), X, Z, (0, -1, 0)), 0, 0, 0, 0.16)
     for x in (-1, 1):
-        hose(p, "Hardware", [V(x * 1.0, -11.2, 3.0), V(x * 1.5, -11.95, 3.9), V(x * 1.3, -10.9, 4.75), V(x * 0.8, -9.8, 4.6)], 0.24)
+        # Kept, so it stays one round line of the same thickness on the far model.
+        pts = [V(x * 1.0, -11.2, 3.0), V(x * 1.45, -11.75, 3.85), V(x * 1.3, -11.0, 4.65), V(x * 0.8, -9.8, 4.6)]
+        line = pipe(mech, "Hardware", pts, 0.27, 6, 2)
+        for a, b in ((line[0], line[1]), (line[-1], line[-2])):
+            rod(mech, "Gold", a, a + (b - a).normalized() * 0.5, 0.42, 6)
 
 
 def under(p, mech, small):

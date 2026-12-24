@@ -35,17 +35,28 @@ def bone(q, ch, pts, radii, sides=5, smooth=3):
     return horn(q, ch, pts, radii, sides, smooth)
 
 
+def lash(q, path, t, r, long, ch="Secondary"):
+    """A lashing round a rib: a plain ring with few faces, so that many of them stay in the far model."""
+    i = min(int(t * (len(path) - 1)), len(path) - 2)
+    d = (path[i + 1] - path[i]).normalized()
+    lathe(q, ch, path[i] - d * long / 2, path[i] + d * long / 2, [(0, r * 1.16), (1, r * 1.16)], 5)
+
+
 def vertebra(k, m, at, along_, up, size):
-    """One bone of the spine: a waisted body with a tall blade on top and a wing to each side."""
+    """One bone of the spine: one clean block with a sea-stained blade on top and a flat wing to each side."""
     at, d, n = V(at), V(along_).normalized(), V(up).normalized()
-    ring_ = [[at + d * x * size + SIDE * u * w * size + n * v * h * size for u, v in ((-1, -0.5), (-0.8, 0.5), (0, 0.8), (0.8, 0.5), (1, -0.5), (0, -0.8))]
-             for x, w, h in ((-0.95, 1.15, 0.9), (-0.55, 0.8, 0.7), (0.45, 0.85, 0.75), (0.85, 1.2, 0.95))]
-    solid(k, "Primary", ring_)
-    solid(k, "Primary", [[at + n * v * size + d * x * size + SIDE * u * size for u, x in ((-0.28, -0.6), (0.28, -0.6), (0.18, 0.55), (-0.18, 0.55))] for v in (0.3, 1.05)])
-    solid(k, "Secondary", [[at + n * v * size + d * (x * w - back) * size + SIDE * u * size * w for u, x in ((-0.24, -0.55), (0.24, -0.55), (0.15, 0.5), (-0.15, 0.5))] for v, w, back in ((0.95, 1.0, 0.0), (1.75, 0.45, 0.55))])
+
+    def spot(x, u, v):
+        return at + d * x * size + SIDE * u * size + n * v * size
+
+    cut = ((-1, -0.45), (-1, 0.5), (-0.65, 0.85), (0.65, 0.85), (1, 0.5), (1, -0.45), (0.65, -0.8), (-0.65, -0.8))
+    solid(k, "Primary", [[spot(x, u * w, v * w) for u, v in cut] for x, w in ((-0.85, 0.82), (-0.6, 1.0), (0.6, 1.0), (0.85, 0.82))])
+    solid(k, "Secondary", [[spot(x * w - back, u * w, v) for u, x in ((-0.25, -0.62), (0.25, -0.62), (0.16, 0.55), (-0.16, 0.55))]
+                           for v, w, back in ((0.7, 1.0, 0.0), (1.75, 0.4, 0.6))])
     for s in (-1, 1):
-        bone(k, "Primary", [at + SIDE * s * size * 0.7, at + SIDE * s * size * 1.65 + n * size * 0.15, at + SIDE * s * size * 2.15 - d * size * 0.5 - n * size * 0.1], (0.42 * size, 0.3 * size, 0.08), 4, 1)
-        rivet_(m, at + SIDE * s * size * 1.1 + n * size * 0.3, n + SIDE * s * 0.4, 0.2)
+        solid(k, "Primary", [[spot(x - back, s * u, v + h) for x, h in ((-wide, -0.16), (wide, -0.16), (wide, 0.16), (-wide, 0.16))]
+                             for u, v, wide, back in ((0.85, 0.62, 0.55, 0.0), (1.55, 0.95, 0.42, 0.2), (2.15, 0.95, 0.1, 0.65))])
+        rivet_(m, spot(0.0, s * 1.25, 0.95), n, 0.22)
 
 
 # ---------------------------------------------------------------- thigh
@@ -68,7 +79,7 @@ def thigh(k, m):
 
     pipe(k, "Hardware", SPINE, 0.55, 4, 2)
     # the spine runs out past the knee in one long stained point
-    path = horn(k, "Secondary", [th(19.6, 5.0), th(22.8, 4.6), th(25.6, 2.4)], (0.8, 0.55, 0.05), 5, 2)
+    horn(k, "Secondary", [th(16.2, 5.3), th(18.0, 5.3), th(19.6, 5.0), th(22.8, 4.6), th(25.6, 2.4)], (0.05, 0.55, 0.8, 0.55, 0.05), 5, 2)
     tether(k, th(21.0, 3.0), th(21.2, 4.95), 0.34)
     sizes = (0.72, 1.0, 1.2, 1.2, 1.13, 1.0)
     for i, size in enumerate(sizes):
@@ -78,10 +89,14 @@ def thigh(k, m):
         t = 3.4 + i * 2.95
         big = (0.86, 1.0, 1.06, 1.04, 0.95, 0.82)[i]
         for s in (-1, 1):
-            pts = [at + SIDE * s * 0.8, th(t - 0.2, 3.5 * big, s * 2.8 * big), th(t - 0.8, 1.2, s * 3.3 * big), th(t - 1.7, -0.9 * big, s * 2.9 * big), th(t - 2.7, -2.3 * big, s * 1.95 * big)]
+            pts = [at + SIDE * s * 1.08 * size - n * size * 0.25, th(max(t - 0.2, 4.2), 3.5 * big, s * 2.8 * big), th(max(t - 0.8, 3.2), 1.2, s * 3.3 * big), th(t - 1.7, -0.9 * big, s * 2.9 * big), th(max(t - 2.7, 1.3), -2.3 * big, s * 1.95 * big)]
             path = bone(k, "Primary", pts, (0.62, 0.72, 0.66, 0.46, 0.08), 5, 2)
-            band(k, path, 0.16, 0.86, "Accent", 0.6, 6)
-            band(m, path, 0.56, 0.68, "Secondary", 0.45, 8)
+            lash(k, path, 0.16, 0.86, 0.6, "Accent")
+            lash(k, path, 0.55, 0.68, 0.6)
+            if i < 4:
+                lash(k, path, 0.36, 0.76, 0.6)
+            if 0 < i < 5:
+                lash(k, path, 0.74, 0.54, 0.55)
     # a sea-stained rail along each flank that the ribs rest on, held by posts out of the light
     for s in (-1, 1):
         rail = [th(2.0, 1.0, s * 2.3), th(7.0, 1.0, s * 2.85), th(12.5, 1.2, s * 2.85), th(17.6, 0.8, s * 2.2)]
@@ -121,7 +136,7 @@ def skull(k, m):
         bone(k, "Secondary", [top(w, t, s * u, 0.15)[0] for t, u in ((0.1, 0.45), (0.3, 0.8), (0.52, 0.72))], (0.25, 0.55, 0.2), 4, 2)
         for t in (0.6, 0.72, 0.84):
             p, n = top(w, t, s * 0.62, 0.1)
-            bolt(k, p, n, 0.3)
+            bolt(m, p, n, 0.3)
     bone(k, "Secondary", [top(w, t, 0, 0.12)[0] for t in (0.14, 0.5, 0.82)], (0.45, 0.35, 0.1), 4, 2)
 
 
@@ -139,20 +154,21 @@ def shin(k, m):
         pipe(k, "Accent", [JAW.at(e) + SIDE * u * JAW.size(e)[0] * 1.09 + JAW.up(e) * (v * JAW.size(e)[1] + 0.48) for u, v in ARC], 0.22, 3, 1)
         for s in (-1, 1):
             p, o = top(JAW, t0 + span * 0.4, s * 0.62, 0.1)
-            bolt(k, p, o, 0.34)
+            bolt(m, p, o, 0.34)
             rivet_(m, *top(JAW, t0 + span * 0.72, s * 0.75, 0.2), 0.22)
     # the two jawbones: long bows on the flanks, from the knee down to the ankle
     for s in (-1, 1):
         path = bone(k, "Primary", [sh(0.6, 1.6, s * 2.9), sh(5.0, 4.0, s * 3.45), sh(11.0, 3.4, s * 3.2), sh(17.0, 1.8, s * 2.6), sh(21.2, 0.4, s * 1.7)], (0.75, 0.95, 0.85, 0.65, 0.2), 5, 3)
         for t, r in ((0.14, 1.08), (0.46, 1.12), (0.78, 0.84)):
-            band(k, path, t, r, "Accent", 0.65, 6)
-        for t in (0.26, 0.54):
-            band(m, path, t, 1.02, "Secondary", 0.8, 8)
+            lash(k, path, t, r, 0.65, "Accent")
+        for t, r in ((0.26, 1.06), (0.36, 1.03), (0.57, 1.0), (0.67, 0.97), (0.9, 0.62)):
+            lash(k, path, t, r, 0.7)
         for s_t, t in ((5.2, 0.26), (11.4, 0.54), (16.6, 0.77)):
             tether(k, sh(s_t, 0.8, s * 0.6), path[int(t * (len(path) - 1))], 0.3)
         # short ribs that hang from the jaw over the back of the shin
         for s_t in (7.2, 10.8, 14.4):
-            bone(k, "Primary", [sh(s_t - 0.6, 2.8, s * 3.1), sh(s_t + 0.3, 0.2, s * 2.95), sh(s_t + 1.6, -1.7, s * 2.0)], (0.48, 0.4, 0.06), 4, 1)
+            path = bone(k, "Primary", [sh(s_t - 0.6, 2.8, s * 3.1), sh(s_t + 0.3, 0.2, s * 2.95), sh(s_t + 1.6, -1.7, s * 2.0)], (0.48, 0.4, 0.06), 4, 2)
+            lash(k, path, 0.5, 0.56, 0.55)
     for s_t, t in ((8.0, 0.31), (13.0, 0.56), (18.0, 0.8)):
         tether(k, sh(s_t), JAW.at(t) + JAW.up(t) * (JAW.size(t)[1] - 0.6), 0.36)
     a, b = sh(2.6, -3.0), sh(16.0, -2.3)
@@ -179,17 +195,19 @@ def foot(k, m):
     p, n = top(guard, 0.68, 0, 0.12)
     bolt(k, p, n, 0.4)
     for t, r in ((0.22, 1.55), (0.64, 1.05)):
-        band(k, pts, t, r, "Accent", 0.65, 8)
+        lash(k, pts, t, r, 0.65, "Accent")
     for s in (-1, 1):
         # a long splinter of chalk on each flank, beside the point
         path = bone(k, "Primary", [ANKLE + V((-0.4, s * 1.9, 0.2)), ANKLE.lerp(TIP, 0.34) + V((0.1, s * 1.95, 0)), ANKLE.lerp(TIP, 0.82) + V((0.1, s * 0.55, 0))], (0.75, 0.62, 0.06), 5, 2)
-        band(k, path, 0.22, 0.95, "Accent", 0.55, 6)
-        band(k, path, 0.52, 0.72, "Secondary", 0.55, 6)
+        lash(k, path, 0.36, 0.86, 0.55, "Accent")
+        lash(k, path, 0.62, 0.64, 0.55)
         tether(k, ANKLE.lerp(TIP, 0.34), ANKLE.lerp(TIP, 0.34) + V((0.1, s * 1.95, 0)), 0.3)
         horn(k, "Secondary", [ANKLE + V((-1.1, s * 1.4, -0.6)), ANKLE + V((-2.3, s * 1.4, -2.0)), ANKLE + V((-2.1, s * 1.1, -4.0))], (0.55, 0.38, 0.04), 5, 2)
 
 
 def build():
     b = make("ExtinctionArchSpiderLeg2", PAINTS, thigh, shin, foot)
+    # The hidden studs of `make` sit inside the hubs here, or they speckle the lit eyes.
+    b.nodes = [(name, part, at - SIDE * 0.3 if name in ("shin", "foot") else at, turn) for name, part, at, turn in b.nodes]
     b.shine = dict(Primary=(0.0, 0.6), Secondary=(0.1, 0.6), Accent=(0.85, 0.32), Hardware=(0.5, 0.35), Detail=(0.85, 0.35))
     return b
