@@ -138,7 +138,7 @@ assert(sheet.LocalTransparencyModifier > 0.8, "the sheet still hides the fight")
 assert(barrel.LocalTransparencyModifier == 0, "a small piece far off fades")
 -- The mech drives on, and the camera with it.
 camera.CFrame = CFrame.new(2093, 82, 1100)
-run(0.5)
+run(1)
 assert(sheet.LocalTransparencyModifier == 0, "the sheet stays see-through behind the camera")
 -- The next match brings other pieces.
 arena.DescendantRemoving.fire(sheet)
@@ -167,11 +167,29 @@ assert(farModel.LocalTransparencyModifier == 1, "a hidden piece shows while its 
 assert(other.LocalTransparencyModifier == 0, "a part that didn't break off a mech fades")
 -- The leg rolls away.
 leg.Position, leg.CFrame = Vector3.new(2293, 82, 1200), CFrame.new(2293, 82, 1200)
-run(0.5)
+run(1)
 assert(model.LocalTransparencyModifier == 0, "the leg stays see-through after it rolled away")
 assert(farModel.LocalTransparencyModifier == 1, "a hidden piece shows after its leg came back")
 world.ChildRemoved.fire(leg)
 world.ChildRemoved.fire(other)
+
+-- In Studio, a pipe at the edge of the view faded, came back and faded again within half a second while the camera turned.
+-- A piece never turns back halfway through a fade like that.
+local pipe = part(Vector3.new(2093, 82, 1200), Vector3.new(40, 40, 4))
+arena.DescendantAdded.fire(pipe)
+run(0.5)
+for _ = 1, 4 do
+	camera.CFrame = CFrame.new(2093, 82, 1190)
+	run(0.25)
+	assert(pipe.LocalTransparencyModifier > 0.8, "a piece at the edge of the view flickers")
+	camera.CFrame = CFrame.new(2093, 82, 1222)
+	run(0.25)
+end
+camera.CFrame = CFrame.new(2093, 82, 1190)
+run(1)
+assert(pipe.LocalTransparencyModifier == 0, "the pipe stays see-through")
+arena.DescendantRemoving.fire(pipe)
+camera.CFrame = CFrame.new(2093, 82, 1222)
 
 -- Small pieces, none of them a tenth of the screen. One at the edge of the mech stays, but not three that hide half of it.
 local over = part(Vector3.new(2093, 85, 1202), Vector3.new(14, 3, 1))

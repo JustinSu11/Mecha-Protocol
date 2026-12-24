@@ -28,9 +28,12 @@ local places: { [BasePart]: { number } } = {}
 local BROKEN = "Wrecks"
 local loose: { [BasePart]: boolean } = {}
 -- For each piece that isn't solid now: how far it is faded, and how see-through each thing in it was before.
+-- A piece stays faded for this many seconds after it was last in the way, so it never flickers while the camera moves.
+-- `inWay` holds the moment on the clock when that ends.
+local STAYS = 0.6
 type Fade = { now: number, before: { [BasePart]: number } }
 local faded: { [BasePart]: Fade } = {}
-local inWay: { [BasePart]: boolean } = {}
+local inWay: { [BasePart]: number } = {}
 -- Whether the pieces that cover the mech together are in the way now.
 local mechHidden = false
 -- The mech's box, counted from its root.
@@ -157,7 +160,7 @@ local function look(camera: Camera, mech: BasePart)
 			item.CFrame,
 			item.Size
 		)
-		now[item] = ViewBlock.hides(share, isMiddle, inWay[item] == true)
+		now[item] = ViewBlock.hides(share, isMiddle, inWay[item] ~= nil)
 	end
 	for _, square in squares(eye, within) do
 		for item in cells[square] or {} do
@@ -179,11 +182,16 @@ local function look(camera: Camera, mech: BasePart)
 			now[item] = true
 		end
 	end
-	table.clear(inWay)
+	local clock = os.clock()
 	for item, isInWay in now do
 		if isInWay then
-			inWay[item] = true
+			inWay[item] = clock + STAYS
 			faded[item] = faded[item] or fadeOf(item)
+		end
+	end
+	for item, ends in inWay do
+		if clock >= ends then
+			inWay[item] = nil
 		end
 	end
 end
