@@ -318,10 +318,11 @@ local function createPanel(parent: Instance): Panel
 	local percentText = text(head, "", 30, Ui.fonts.number, Ui.colors.bone)
 	local name = text(head, "POWER", 14, Ui.fonts.title, Ui.colors.bone)
 	name.Position = UDim2.fromOffset(PERCENT_WIDTH, -4)
-	local limit = text(head, "explodes at 25%", 13, Ui.fonts.strong, Ui.colors.short)
+	local limit = text(head, "explodes at 25%", 13, Ui.fonts.strong, Ui.colors.hazard)
 	limit.Position = UDim2.fromOffset(0, -4)
 	limit.TextXAlignment = Enum.TextXAlignment.Right
-	-- Red alone disappears over the yellow stripes of the launch pads.
+	-- Yellow, as in the design. Red was hard to read on the orange ground, and the outline keeps it apart from the
+	-- yellow stripes of the launch pads.
 	limit.TextStrokeTransparency = 0
 	Ui.stroke(limit, Ui.colors.ink, 1.5).ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
 
@@ -422,8 +423,8 @@ local function createTeams(parent: Instance): Teams
 			Ui.outline(made)
 			return made
 		end
+		-- The name stays white, because the squad's blue is the color of the sky. The bar under it has the squad's color.
 		local name = label(15, Ui.fonts.title, right == 1)
-		name.TextColor3 = color
 		local score = label(20, Ui.fonts.number, right == 0)
 		local track = Instance.new("Frame")
 		track.AnchorPoint = Vector2.new(0, 1)
@@ -432,6 +433,7 @@ local function createTeams(parent: Instance): Teams
 		track.BackgroundColor3 = Ui.colors.ink
 		track.BackgroundTransparency = 0.45
 		track.BorderSizePixel = 0
+		Ui.stroke(track, Ui.colors.ink, 1)
 		track.Parent = holder
 		local fill = Instance.new("Frame")
 		fill.AnchorPoint = Vector2.new(1 - right, 0)
