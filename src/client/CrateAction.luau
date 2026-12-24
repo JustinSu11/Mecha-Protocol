@@ -744,9 +744,11 @@ local function build(
 	end
 
 	-- Where the camera sees all of the mech, from its feet up, and the moon beside it. It comes a little closer from 0 to 1.
-	local function overlook(closer: number): Vector3
-		local far = (0.35 + 0.65 * tall) * (1 - 0.14 * closer)
-		return at(150 * far * outer, 72 * far, 190 * far)
+	-- On an upright phone it stands further back and turns to the mech, or the mech would be out of the picture.
+	local function overlook(closer: number): (Vector3, Vector3)
+		local far = (0.35 + 0.65 * tall) * (1 - 0.14 * closer) * (1.3 - 0.3 * broad)
+		local eye = at(150 * far * outer, 72 * far, 190 * far)
+		return eye, eye + stageWay(V(-(95 - 35 * broad) * outer, 32, -200))
 	end
 
 	-- A point far in front of the mech. `rises` is how steep the barrel looks up.
@@ -768,7 +770,7 @@ local function build(
 			now
 		)
 		local drift = moved(since / lasts)
-		local eye = overlook(0.5 * drift)
+		local eye, to = overlook(0.5 * drift)
 		for step = 0, 2 do
 			once(`step{step}`, since >= PLANTS * step / 2 - 0.02, function()
 				sound("Step", if step == 2 then 1.4 else 1)
@@ -781,7 +783,7 @@ local function build(
 		glowAt(held.muzzle(), eye, 9 * math.min(lifts, 1), 0.7 * math.min(lifts, 1))
 		lamp(1, at(outer * 84, 70 * tall, 60), hex("D8CCFF"), 3)
 		lamp(2, at(outer * 20, 50 * tall, 84), hex("C8C0FF"), 2.5)
-		view(eye, eye + stageWay(V(-60 * outer, 32, -200)), 62, 3 * outer)
+		view(eye, to, 62, 3 * outer)
 	end
 
 	local aimedFrom: Vector3? = nil
@@ -960,9 +962,11 @@ local function build(
 		local drift = moved(since / lasts)
 		local gun = shoulder(face(STANDS + SKIDS * tall, 0)).Position
 		-- Over the shoulder while it shoots, then all of it.
-		local eye = if isWide
-			then overlook(0.5 + 0.5 * drift)
-			else gun + stageWay(V(outer * (30 - 4 * since), 7, 44 - 8 * since))
+		local eye, to = overlook(0.5 + 0.5 * drift)
+		if not isWide then
+			eye = gun + stageWay(V(outer * (30 - 4 * since), 7, 44 - 8 * since))
+			to = eye + (at(MOON.X, MOON.Y, MOON.Z) - eye).Unit * 200 + stageWay(V(-outer * 42, -26, 0))
+		end
 		shoot(tip.Position, moon.hole, grown, 1, now)
 		if grown > 0.01 then
 			glowAt(tip, eye, 26 * grown, grown)
@@ -998,12 +1002,7 @@ local function build(
 		end
 		-- Quiet and a little darker, right before.
 		stops -= 0.9 * smooth(share(breaks - 0.3, breaks, since)) * (if broken < 0 then 1 else 0)
-		if isWide then
-			view(eye, eye + stageWay(V(-60 * outer, 32, -200)), 62 + 5 * early(share(0, 0.5, broken)), 4 * outer)
-		else
-			local middle = at(MOON.X, MOON.Y, MOON.Z)
-			view(eye, eye + (middle - eye).Unit * 200 + stageWay(V(-outer * 42, -26, 0)), 58 - 5 * since, 4 * outer)
-		end
+		view(eye, to, if isWide then 62 + 5 * early(share(0, 0.5, broken)) else 58 - 5 * since, 4 * outer)
 		rush(moon.hole, GOLD, if broken < 0 then 0 else 0.7 * (1 - share(0, 0.35, broken)), now, 1.9)
 		if broken >= 0 then
 			star(moon.hole, WHITE, high * (0.8 + 5 * broken), 35, share(0.05, 0.16, broken))
