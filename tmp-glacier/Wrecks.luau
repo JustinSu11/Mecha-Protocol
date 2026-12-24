@@ -66,7 +66,7 @@ return function(
 		part.Anchored = true
 		part.CastShadow = false
 		part.CanCollide, part.CanQuery, part.CanTouch = false, false, false
-		part.Material = Enum.Material.SmoothPlastic
+		part.Material = Enum.Material.Plastic
 		mesh:Clone().Parent = part
 		return part
 	end
@@ -98,7 +98,7 @@ return function(
 			part.Material = if isRock then Enum.Material.Rock else Enum.Material.Metal
 			part.Color = if isRock then (if list.rock then Color3.fromHex(list.rock) else ROCK) else Color3.new(1, 1, 1)
 			if mesh.colors then
-				part.Material = Enum.Material.SmoothPlastic
+				part.Material = Enum.Material.Plastic
 				part.Color = Color3.fromHex(mesh.colors[tint or 1])
 			end
 			if mesh.paint then

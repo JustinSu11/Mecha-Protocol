@@ -32,7 +32,21 @@ end
 local folder = storage:FindFirstChild("NewArena")
 assert(folder, "this file has no arena")
 for _, name in
-	{ "Ground", "Map", "Look", "Make", "FarTest", "Wrecks", "Data1", "Data2", "Data3", "Data4", "Data5", "Data6" }
+	{
+		"Ground",
+		"Map",
+		"Look",
+		"Make",
+		"FarTest",
+		"Colors",
+		"Wrecks",
+		"Data1",
+		"Data2",
+		"Data3",
+		"Data4",
+		"Data5",
+		"Data6",
+	}
 do
 	add("ModuleScript", name, name .. ".luau", folder)
 end

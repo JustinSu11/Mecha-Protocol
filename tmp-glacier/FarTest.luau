@@ -32,7 +32,7 @@ return function(yard)
 			part.CFrame = at * CFrame.new(item.middle[1], item.middle[2], item.middle[3])
 			part.Anchored, part.CastShadow = true, false
 			part.CanCollide, part.CanQuery, part.CanTouch = false, false, false
-			part.Material, part.Color = Enum.Material.SmoothPlastic, Color3.new(1, 1, 1)
+			part.Material, part.Color = Enum.Material.Plastic, Color3.new(1, 1, 1)
 			part.TextureContent = pictures[item.picture]
 			part.Parent = shown
 			triangles += item.tris

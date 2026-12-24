@@ -663,13 +663,39 @@ workspace:GetAttributeChangedSignal("ArenaStop"):Connect(function()
 	end
 end)
 
--- 5. Speed, only when the PC is quiet: set the attribute ArenaSpeed on Workspace. The bots fight on meanwhile. The player's
--- side measures each view with everything, without the wrecks and without the mechs, three times in turn.
+-- Which mechs a graphics level still draws: ArenaRow = true puts the same mech at these distances from the camera, from left
+-- to right, high over the arena, so that nothing hides them.
+workspace:GetAttributeChangedSignal("ArenaRow"):Connect(function()
+	local from = middle + V(0, 3000, 0)
+	for index, far in { 300, 500, 800, 1000, 1200, 1600, 2000 } do
+		local at = from + V((index - 4) * 0.17 * far, -50, -math.sqrt(1 - ((index - 4) * 0.17) ^ 2) * far)
+		local mech = MechAssembly.create(
+			BotBuilds.painted(BotBuilds.list[usual or 1], BotBuilds.COATS[index % #BotBuilds.COATS + 1]),
+			CFrame.lookAt(at, V(from.X, at.Y, from.Z))
+		)
+		mech.Name = "RowMech" .. far
+		mech:SetAttribute("Squad", 9100 + index)
+		mech.PrimaryPart.Anchored = true
+		mech.Parent = mechs
+		say(
+			`row: {mech.Name} is {round((mech:GetPivot().Position - from).Magnitude)} studs off, number {index} from the left`
+		)
+	end
+	focus.Position = from
+	workspace:SetAttribute("ViewAt", from + V(0, 0, -100))
+	workspace:SetAttribute("ViewWide", 74)
+	workspace:SetAttribute("ViewFrom", from)
+end)
+
+-- 5. Speed, only when the PC is quiet: set the attribute ArenaSpeed on Workspace to the views, such as "low giant". The bots
+-- fight on meanwhile. The player's side measures each view with everything, without the wrecks and without the mechs, three
+-- times in turn.
 workspace:GetAttributeChangedSignal("ArenaSpeed"):Connect(function()
-	if not workspace:GetAttribute("ArenaSpeed") then
+	local views = workspace:GetAttribute("ArenaSpeed")
+	if not views then
 		return
 	end
-	for _, view in { "over", "hero", "play", "air" } do
+	for _, view in string.split(views, " ") do
 		workspace:SetAttribute("ArenaView", view)
 		task.wait(3)
 		for turn = 1, 3 do
