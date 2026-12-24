@@ -135,7 +135,13 @@ return function(yard)
 		Workspace.Terrain:FillBlock(bay * CFrame.new(0, 40, 3388), V(700, 840, 380), Air)
 	end
 	for _, slot in PRACTICE do
-		Workspace.Terrain:FillBlock(axes(slot + 0.5) * CFrame.new(20, 446, 5220), V(1600, 900, 1500), Air)
+		-- In 16 pieces that overlap by 8 studs, because Studio refuses one block this big ("Extents are too large").
+		for across = -600, 600, 400 do
+			for back = -562.5, 562.5, 375 do
+				local piece = axes(slot + 0.5) * CFrame.new(20 + across, 446, 5220 + back)
+				Workspace.Terrain:FillBlock(piece, V(408, 900, 383), Air)
+			end
+		end
 	end
 	return table.concat(said, "\n")
 end
