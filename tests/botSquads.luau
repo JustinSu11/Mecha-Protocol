@@ -304,14 +304,15 @@ assert(world.lent == 0, "A bot took a dock")
 -- One squad fewer. It never was there, so it can't fade away in the yard.
 world.squads.gather(2, world.hangar, 61)
 assert(world.bots[5].gone and world.bots[6].gone and world.faded == 0)
--- The match gets as many as it needs, also when they aren't built yet. They come into the world far under the floor.
+-- The match gets as many as it needs, also when they aren't built yet. They stay out of the world: the launch brings them in one by
+-- one behind the loading screen, because all of them at once stop every device for a moment.
 local boarded = world.squads.board(4, world.hangar)
 assert(#boarded == 4)
 for _, squad in boarded do
 	assert(#squad.mechs == 2)
 	for _, bot in squad.mechs do
-		assert(bot.Parent == "Mechs" and not bot.gone and bot:GetAttribute("InMatch") == true)
-		assert(bot.PrimaryPart.Position.Y < -165, "A bot shows above the yard's floor")
+		assert(bot.Parent == nil, "A bot came into the world before the loading screen covers it")
+		assert(not bot.gone and bot:GetAttribute("InMatch") == true)
 	end
 end
 print(
