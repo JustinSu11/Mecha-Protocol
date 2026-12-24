@@ -72,7 +72,8 @@ local PlayTime = luau.load(fs.readFile("src/server/PlayTime.luau"), {
 		script = {
 			Parent = {
 				PlayerData = {
-					recordTime = function(_, seconds)
+					recordTime = function(player, seconds)
+						assert(player ~= "Broken", "broken save")
 						counted += seconds
 					end,
 				},
@@ -87,6 +88,7 @@ local PlayTime = luau.load(fs.readFile("src/server/PlayTime.luau"), {
 			end,
 		},
 		task = { spawn = function() end },
+		warn = function() end,
 	},
 })()
 PlayTime.start()
@@ -112,5 +114,9 @@ end
 clock += 5000
 wait(10, false)
 assert(counted == 490, "Someone who just joined is there")
+-- One player whose time can't be counted doesn't stop the count for the others.
+here = { "Broken", "Pat" }
+wait(10, true)
+assert(counted == 500, "An error for one player stopped the count for the next one")
 
 print("ok: time played")

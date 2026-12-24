@@ -9,6 +9,7 @@ export type Step = "start" | "skip" | "end"
 -- `enoughFor` is how many seconds of the break there have been enough squads for a match, without a gap.
 export type State = { phase: Phase, timeLeft: number, waited: number, enoughFor: number?, contested: boolean }
 -- `all` and `ready` count the squads of players. `bots` are the squads of bots that would join the ready ones.
+-- `boarded` counts the squads that went up, bots too, and `alive` those that still have a working mech.
 -- While `searching`, the arena still looks for places for its lifts, so a launch has to wait.
 export type Counts = {
 	all: number,
@@ -16,6 +17,7 @@ export type Counts = {
 	bots: number?,
 	needed: number,
 	alive: number,
+	boarded: number?,
 	launched: boolean,
 	searching: boolean?,
 }
@@ -119,7 +121,8 @@ function Clock.step(state: State, seconds: number, counts: Counts): Phase?
 		-- The platforms decide when the launch is over, not the timer.
 		state.timeLeft = math.max(left, 0)
 		if counts.launched then
-			state.contested = counts.alive > 1
+			-- Those who boarded count, because rivals who leave during the ride still lost to whoever is left.
+			state.contested = (counts.boarded or counts.alive) > 1
 			return enter(state, "Fight")
 		end
 	elseif state.phase == "Fight" then

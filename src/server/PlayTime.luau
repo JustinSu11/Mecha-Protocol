@@ -25,7 +25,10 @@ function PlayTime.count(seconds: number)
 		local seen = lastSeen[player] or now
 		lastSeen[player] = seen
 		if now - seen <= AWAY_AFTER then
-			PlayerData.recordTime(player, seconds)
+			-- An error for one player is logged, or the count would stop for everybody.
+			xpcall(PlayerData.recordTime, function(problem)
+				warn(`Counting the time of {player.UserId} failed: {debug.traceback(tostring(problem))}`)
+			end, player, seconds)
 		end
 	end
 end
