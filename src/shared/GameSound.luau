@@ -43,8 +43,6 @@ local REACH: { [string]: Reach } = {
 	Railgun = { farthest = 3500, most = 4 },
 	Cannon = { farthest = 2000, most = 4 },
 	MachineGun = { farthest = 1200, most = 12 },
-	-- The last shot rolls away once a mech's machine guns stop.
-	MachineGunTail = { farthest = 1200, most = 4 },
 	Scattergun = { farthest = 500, most = 4 },
 	Flak = { farthest = 2500, most = 4 },
 	Launcher = { farthest = 1500, most = 4 },
@@ -182,8 +180,7 @@ for id, part in Parts.list do
 		reach.farthest = math.max(reach.farthest or 0, CARRIES * (gun.range + GameSound.NEAR))
 	end
 end
--- The tail is the machine gun's own echo, and whoever hears a cannon fire also hears it hit.
-REACH.MachineGunTail.farthest = REACH.MachineGun.farthest
+-- Whoever hears a cannon fire also hears it hit.
 REACH.CannonHit.farthest, REACH.CannonGround.farthest = REACH.Cannon.farthest, REACH.Cannon.farthest
 
 GameSound.list = {} :: { [string]: Sound }
@@ -233,9 +230,6 @@ local LANDS: { [string]: string } = {
 	Fist = "HeavyHit",
 }
 
--- A fast machine gun fires every 0.15 seconds, so after this many without a shot it has stopped. The slow ones stop
--- after every shot. The file of `MachineGunTail` starts this late in the last shot's echo.
-GameSound.STOPPED = 0.22
 -- Four machine guns on a mech take turns and fire 27 times a second, which blurs into an echo. So one shot of a mech is
 -- heard at most this often, in seconds, and it is louder for the shots in between.
 GameSound.TOGETHER = 0.06

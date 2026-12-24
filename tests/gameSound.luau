@@ -46,7 +46,6 @@ for id, part in Parts.list do
 	local farthest = list[fire or if gun.mend then "RepairBeam" else "Punch"].farthest
 	assert(farthest and farthest >= 1.25 * (gun.range + 320), `{id} hits from out of hearing`)
 end
-assert(list.MachineGunTail.farthest == list.MachineGun.farthest, "The tail is lost before the shots are")
 assert(GameSound.fire("JunkLegs") == nil)
 -- Four machine guns fire every 0.15 seconds each, and a shot lasts 0.37 seconds. None of them cuts another off.
 assert(list.MachineGun.most >= 4 / 0.15 * 0.37)
@@ -339,41 +338,9 @@ assert(heard[1].id ~= first, "The same recording twice in a row")
 -- Out of hearing, nothing plays.
 assert(fire({ gun = gun("JunkMachineGun", Vector3.new(3000, 0, 0)) }) == 0)
 assert(fire({ gun = gun("JunkRailgun", Vector3.new(3000, 0, 0)) }) == 1)
--- The last shot of a mech's machine guns rolls away once, when all of them have stopped, where the last one fired.
 wait(1)
 local mech, enemy = {}, {}
-local left, right = gun("JunkMachineGun", near, mech), gun("JunkMachineGun", Vector3.new(50, 0, 0), mech)
-local function rolls(): { Heard }
-	local found = {}
-	for _, each in heard do
-		if each.name == "MachineGunTail" then
-			table.insert(found, each)
-		end
-	end
-	return found
-end
-for _ = 1, 10 do
-	fire({ gun = left })
-	-- Frames take turns, so a shot can come a little late.
-	wait(0.09)
-	fire({ gun = right })
-	wait(0.09)
-	assert(#rolls() == 0, "It rolls away in the middle of a burst")
-end
-fire({ gun = gun("JunkMachineGun", near, enemy) })
-wait(0.1)
-fire({ gun = gun("JunkMachineGun", near, enemy) })
-wait(0.1)
-assert(#rolls() == 1 and rolls()[1].at == right.Position, "One mech still fires, and the other one stopped")
-table.clear(heard)
-wait(0.3)
-assert(#rolls() == 1 and rolls()[1].at == near)
-table.clear(heard)
-wait(1)
-assert(#heard == 0, "It rolls away again and again")
-assert(fire({ gun = rail }, { gun = gun("JunkCannon") }) == 2)
-wait(1)
-assert(#rolls() == 0, "Only a machine gun has that")
+local left = gun("JunkMachineGun", near, mech)
 
 -- Four machine guns on a mech fire 27 times a second. They are heard as one fast gun, not as an echo, and are louder than
 -- one gun alone. Another mech's gun counts for itself.

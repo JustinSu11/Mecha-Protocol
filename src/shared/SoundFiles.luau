@@ -7,9 +7,8 @@ return {
 	Cannon = { { 0, 0.38 } },
 	CannonHit = { { 0, 0.36 } },
 	CannonGround = { { 0, 0.31 } },
-	-- These two wait for new files. Until then, a railgun's hit sounds like a bullet's.
+	-- Waits for its new file. Until then, a railgun's hit sounds like a bullet's.
 	RailgunHit = { { 0, 0.33 } },
-	MachineGunTail = { { 0, 0.13 } },
 	Railgun = { { 119388955265235, 0.37 } },
 	MachineGun = {
 		{ 121592466083798, 0.19 },
