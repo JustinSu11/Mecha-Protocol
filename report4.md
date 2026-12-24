@@ -125,3 +125,37 @@ In `UserInputService.InputEnded`, right after `fingers[input] = nil`:
 | PC 1280x720, mouse click on two pictures | ab9c77b | PASS, one weapon change each |
 | Outside a match, A06 | ab9c77b | PASS, 8 px between Leave (ends at y 143) and the row (starts at y 151) |
 | Output | both | PASS, nothing from WeaponBar |
+
+## Sixth check: `KeptTouch`, at 8429d0a
+
+Same setup: a local copy, emulated phones, touches sent by script. **All points pass.**
+
+### Galaxy A06 on its side, 3 kinds with Blink
+
+| Touch on a picture | Weapon changes | Studs moved | Camera | Stick at the next touch |
+|---|---|---|---|---|
+| Short tap, 6 px wobble | 1 | 0 | still | works, 77 studs |
+| 30 px up, about 1 s | 1 | 0 | still | works, 66 studs |
+| 30 px right, about 1 s | 1 | 0 | still | works, 64 studs |
+| 150 px down | 1 | 0 | still | works, 68 studs |
+| Held still for 4 s | 1 | 0 | still | works, 63 studs |
+
+- No stick appeared in the slides. In the wobble test its resting circle was still on screen, as it was before the first touch, but the mech didn't move.
+- While the stick is held, a second finger that slides on a picture picks once, and the mech keeps walking.
+- With a finger held on a picture, the stick's action is on again after 2.04 s.
+- **What follows from the 2 seconds:** a finger that rests on a picture for 3 s and then slides 30 px up does start the stick (47 and 50 studs in two tries).
+
+### iPhone 17 Pro and PC
+
+| What | Result |
+|---|---|
+| iPhone 17 Pro on its side: tap, 6 px wobble, 30 px down, 60 px left | PASS, one weapon change each, 0 studs, camera still |
+| PC 1280x720: click on each picture | PASS, one weapon change each |
+| PC: keys 1, 2 and 3 | PASS, one weapon change each |
+| Q on an enemy at about 600 studs | PASS, red tag for 15.0 s |
+| Squadmates | PASS, both have a blue tag all the time |
+| Outlines | PASS, no Highlight in the running game |
+| E | PASS, Blink moved the mech 150 studs |
+| Output | PASS, no errors from our scripts |
+
+The output had one warning, "Infinite yield possible" for `MatchState` from `MatchRewardPopup`. The test mode has no match, and `MatchState` was created by hand after the start, so the warning comes from the test setup.
