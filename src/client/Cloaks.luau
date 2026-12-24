@@ -34,9 +34,11 @@ function Cloaks.start()
 		local changed = mech:GetAttributeChangedSignal("Cloaked"):Connect(function()
 			Cloaks.fade(mech, hiddenNow())
 		end)
-		-- A mech can arrive already cloaked, and its parts can arrive later than the mech.
+		-- A mech can arrive already cloaked, and its parts can arrive later than the mech. What a part gets later, such as a finer
+		-- mesh, is as see-through as the part is by then, because more than a cloak hides parts.
 		local added = mech.DescendantAdded:Connect(function(item)
-			setHidden(item, hiddenNow())
+			local part = item:FindFirstAncestorWhichIsA("BasePart")
+			setHidden(item, if part then part.LocalTransparencyModifier else hiddenNow())
 		end)
 		Cloaks.fade(mech, hiddenNow())
 		-- A part that breaks off can be seen again.
