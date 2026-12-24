@@ -11,7 +11,6 @@ BayRoof1
 BayRoof2
 BayRoof3
 BayRoof4
-BayRoofMarks
 BayRoofMachine1
 BayRoofMachine2
 BayFloorLaneFloor
