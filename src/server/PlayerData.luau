@@ -760,7 +760,8 @@ end
 -- Starts the player over with a new save, stores it and sends them out of the server. Returns whether it was stored.
 function PlayerData.wipe(player: Player, message: string): boolean
 	local _, starter = SaveRecord.open(nil, server, os.time())
-	if not saves[player] or not starter then
+	local old = saves[player]
+	if not old or not starter then
 		return false
 	end
 	saves[player] = starter.save
@@ -770,6 +771,9 @@ function PlayerData.wipe(player: Player, message: string): boolean
 		-- Nothing is written again once they are gone, so the old save can't come back.
 		writable[player] = nil
 		player:Kick(message)
+	else
+		-- They stay and play on, so the next autosave has to write what they had.
+		saves[player] = old
 	end
 	return stored
 end

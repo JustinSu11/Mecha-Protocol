@@ -566,6 +566,12 @@ end
 server = newServer("Wipe")
 player = server.join(40)
 pass(5)
+-- If Roblox fails, nothing changed, as the admin is told.
+failures = 1
+assert(not server.data.wipe(player, "wiped") and player.kicked == nil)
+pass(100)
+assert(#server.data.get(player).builds == 2, "A failed wipe took the save away")
+assert(#stored.player_40.save.builds == 2, "A failed wipe was stored later")
 assert(server.data.wipe(player, "wiped") and player.kicked == "wiped")
 server.leave(player)
 pass(5)
