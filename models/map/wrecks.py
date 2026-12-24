@@ -34,7 +34,7 @@ FITTED = {"facade", "doors", "cars"}
 # Kinds of faces that pick from several cells. Calm ones come up more often, so a busy one stands out.
 KINDS = {
     "armor": ["calm"] * 6 + ["split"] * 3 + ["cross", "patched", "vents"] + ["code"],
-    "shell": ["calm"] * 8 + ["split"] * 2 + ["patched"] * 2,
+    "shell": ["calm"] * 12 + ["split"] * 3 + ["patched"] * 2 + ["cross"],
     "plain": ["calm"],
     "old": ["patched", "calm", "rust", "split"],
     "wall": ["concrete"] * 24 + ["slab"],
@@ -521,17 +521,14 @@ def stack(w, frame, bays, rows, high):
     """Containers side by side and on top of each other. `high(bay, row)` is how many stand in a place. Only faces that can
     be seen are made."""
     long, wide, tall = BOX
-    long, wide = long + 0.25, wide + 0.06
     count = [[max(0, high(i, j)) for j in range(rows)] for i in range(bays)]
     of = lambda i, j: count[i][j] if 0 <= i < bays and 0 <= j < rows else 0
     for i in range(bays):
         for j in range(rows):
             for k in range(count[i][j]):
                 paint = w.random.choice(FREIGHT)
-                x0, x1 = (i - bays / 2) * long + 0.1, (i - bays / 2 + 1) * long - 0.1
-                y0, y1 = (j - rows / 2) * wide, (j - rows / 2 + 1) * wide - 0.06
-                slip = w.random.uniform(-0.12, 0.12)
-                x0, x1, z0, z1 = x0 + slip, x1 + slip, k * tall, (k + 1) * tall - 0.04
+                x0, x1, z0, z1 = (i - bays / 2) * long, (i - bays / 2 + 1) * long, k * tall, (k + 1) * tall
+                y0, y1 = (j - rows / 2) * wide, (j - rows / 2 + 1) * wide
                 at = lambda *points: [frame @ Vector(p) for p in points]
                 look = "ribbed" if paint == "bone" else "corrugated"
                 if of(i, j - 1) <= k:
@@ -551,7 +548,7 @@ def stacked(w, frame, bays, rows, least, most):
     tops = [w.random.randint(least, most) for _ in range(bays)]
     stack(w, frame, bays, rows, lambda i, j: tops[i] - (w.random.random() < 0.3) - (w.random.random() < 0.12) * 2)
     for i, top in enumerate(tops):
-        w.block((BOX[0] + 0.25, rows * 2.5, top * BOX[2]), frame @ move((i - (bays - 1) / 2) * 12.44, 0, top * BOX[2] / 2))
+        w.block((BOX[0], rows * BOX[1], top * BOX[2]), frame @ move((i - (bays - 1) / 2) * BOX[0], 0, top * BOX[2] / 2))
 
 
 def silos(w, frame, across, deep, high, radius=7.0):
@@ -1979,7 +1976,7 @@ def train_wreck():
 
 def fallen_giant():
     """The wreck in the middle: a mech ten times our size that fell across the gully. Its chest is a tunnel."""
-    w = Wreck("FallenGiant", 20, Matrix(), 27)
+    w = Wreck("FallenGiant", 20, Matrix(), 36)
     # Its length runs along X with the head at +X. The arena turns it, and the ground is 92 studs lower at its middle.
     scale = 1.55
     w.base = turn(90) @ move(0, 0, -92) @ Matrix.Scale(scale, 4)

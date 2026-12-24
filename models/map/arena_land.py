@@ -268,18 +268,14 @@ ROADS = [
     # down into the pit, from both ends
     [(1130, 1040, None), (1040, 1170, 20)]
     + pit([(-88, 560, -10), (-50, 540, -50), (-12, 510, -95), (28, 460, -135), (62, 390, -176), (90, 280, -180)]),
-    [(80, 2150, None), (200, 2080, 20)]
-    + pit([(172, 560, -10), (210, 520, -75), (240, 440, -135), (262, 330, -178), (285, 220, -180)]),
+    [(80, 2150, None), (200, 2080, 20)] + pit([(172, 560, -10), (210, 520, -75), (240, 440, -135), (262, 330, -178), (285, 220, -180)]),
 ]
 WIDTH = 150  # `road` is the distance to the middle of a road this wide; see HALF for the real widths
 # Half widths: the biggest mech fits on the main roads, and side roads are shortcuts for smaller ones.
 MAIN, SIDE = 212, 95
 SIDE_I = {4, 7, 9, 14, 21, 24, 25, 26, 28}  # rows of ROADS
 
-HALF = [
-    SIDE if i in SIDE_I else 244 if i in (15, 16, 17, 18, 19, 23) else 196 if i in (20, 22) else MAIN
-    for i in range(len(ROADS))
-]
+HALF = [SIDE if i in SIDE_I else 244 if i in (15, 16, 17, 18, 19, 23) else 196 if i in (20, 22) else MAIN for i in range(len(ROADS))]
 
 
 def roads(h):
@@ -334,11 +330,7 @@ def buttes(h, road, extra):
         t = np.clip((wide - d) / (wide * 0.62), 0, 1) * (u > 0)
         h = np.maximum(
             h,
-            h
-            + high
-            * (0.6 * smooth(t / 0.45) + 0.4 * smooth((t - 0.5) / 0.45))
-            * (0.82 + 0.18 * np.sin(u / 60 + i))
-            * clear,
+            h + high * (0.6 * smooth(t / 0.45) + 0.4 * smooth((t - 0.5) / 0.45)) * (0.82 + 0.18 * np.sin(u / 60 + i)) * clear,
         )
     return h
 
@@ -448,8 +440,7 @@ def fins(h, road, extra, pads, count=100, seed=3):
         """Half length of the longest straight ridge here that stays in free room."""
         n = 0
         while n < most and all(
-            at(free, x + sgn * (n + 15) * np.cos(turn), y + sgn * (n + 15) * np.sin(turn)) > wide * 0.8
-            for sgn in (-1, 1)
+            at(free, x + sgn * (n + 15) * np.cos(turn), y + sgn * (n + 15) * np.sin(turn)) > wide * 0.8 for sgn in (-1, 1)
         ):
             n += 15
         return n
@@ -502,9 +493,7 @@ def fins(h, road, extra, pads, count=100, seed=3):
             x, y = P[i]
             look = far[i]
             best = max(range(8), key=lambda k: min(look[k], 1500) + min(look[k + 8], 1500))
-            h, done = put(
-                h, x, y, best * np.pi / 8 + np.pi / 2, 0.9, 390 if len(placed) % 2 == 0 else g.uniform(170, 290)
-            )
+            h, done = put(h, x, y, best * np.pi / 8 + np.pi / 2, 0.9, 390 if len(placed) % 2 == 0 else g.uniform(170, 290))
             if not done:
                 dead[i] = True
             score[np.hypot(P[:, 0] - x, P[:, 1] - y) < (560 if done else 60)] = -1
@@ -525,12 +514,7 @@ def around_giant(h, road, giant):
         mid = c.mean(0)
         # the two sides that lie down
         flat = sorted((a, b, up), key=lambda v: abs(v[2]) / np.linalg.norm(v))[:2]
-        sd = np.maximum(
-            *[
-                np.abs(((X - mid[0]) * v[0] + (Y - mid[1]) * v[1]) / np.hypot(*v[:2])) - np.hypot(*v[:2]) / 2
-                for v in flat
-            ]
-        )
+        sd = np.maximum(*[np.abs(((X - mid[0]) * v[0] + (Y - mid[1]) * v[1]) / np.hypot(*v[:2])) - np.hypot(*v[:2]) / 2 for v in flat])
         bottom = c[:, 2].min()
         tall = c[:, 2].max() - bottom
         if chest:
@@ -541,6 +525,37 @@ def around_giant(h, road, giant):
     keep = smooth((road - WIDTH) / 40)  # the roads stay as they are
     m = np.minimum(np.maximum(h, low), high)
     return h * (1 - keep) + nd.gaussian_filter(m, 2) * keep
+
+
+LOWEST_ROOF = 60  # a normal mech is 40 high here, and its guns reach higher
+
+
+def underside(giant):
+    """How high the lowest side of the giant's solid boxes is over each spot, infinite where nothing hangs."""
+    found = np.full_like(X, np.inf)
+    for c in giant:
+        # A box is where three numbers between -1 and 1 lead from its middle along its half sides.
+        mid = c.mean(0)
+        turn = np.linalg.inv(np.stack([c[4] - c[0], c[2] - c[0], c[1] - c[0]], 1) / 2)
+        first, last = np.full_like(X, -np.inf), np.full_like(X, np.inf)
+        for a, b, up in turn:
+            flat = a * (X - mid[0]) + b * (Y - mid[1])
+            if abs(up) < 1e-9:
+                first[np.abs(flat) > 1] = np.inf
+                continue
+            ends = (-1 - flat) / up, (1 - flat) / up
+            first, last = np.maximum(first, np.minimum(*ends)), np.minimum(last, np.maximum(*ends))
+        found = np.where(first <= last, np.minimum(found, first + mid[2]), found)
+    return found
+
+
+def fill_under(h, giant):
+    """Where the giant hangs too low for a mech to walk under it, the ground reaches up to it. A slope under a low limb
+    is a wedge that mechs drive into and hang in."""
+    roof = underside(giant)
+    low = (roof > h) & (roof < h + LOWEST_ROOF)
+    away, (row, column) = nd.distance_transform_edt(~low, return_indices=True)
+    return np.maximum(h, (roof + 2)[row, column] - away * CELL * 2.5)
 
 
 def carve(h, lines, half):
@@ -580,11 +595,7 @@ def break_rock(h):
     steep = smooth((np.degrees(np.arctan(np.hypot(gx, gy))) - 33) / 14)
     for size, push in ((74, 17), (34, 7)):
         count = range(int(2 * R / size) + 2)
-        middles = [
-            ((i + g.uniform(-0.45, 0.45)) * size - R, (j + g.uniform(-0.45, 0.45)) * size - R)
-            for i in count
-            for j in count
-        ]
+        middles = [((i + g.uniform(-0.45, 0.45)) * size - R, (j + g.uniform(-0.45, 0.45)) * size - R) for i in count for j in count]
         off = g.uniform(-push, push, (len(middles), 2)).astype(np.float32)
         cell = cKDTree(np.array(middles)).query(np.c_[X.ravel(), Y.ravel()], workers=-1)[1].reshape(N, N)
         columns = np.arange(N)[None, :] + off[cell, 0] / CELL * steep
@@ -658,6 +669,7 @@ def main(giant, out):
     h = fins(h, road, extra, pads)
     h = around_giant(h, road, np.load(giant))
     h = soften(level_wrecks(level_sites(break_rock(h))), pads)
+    h = fill_under(h, np.load(giant))
     gy, gx = np.gradient(h, CELL)
     slope = np.degrees(np.arctan(np.hypot(gx, gy)))
     np.savez_compressed(
@@ -665,9 +677,7 @@ def main(giant, out):
         h=h.astype(np.float32),
         slope=slope.astype(np.float32),
         road=road.astype(np.float32),
-        roads=np.concatenate(
-            [np.c_[line[:, :2], np.full((len(line), 2), (i, i in SIDE_I))] for i, line in enumerate(lines)]
-        ),
+        roads=np.concatenate([np.c_[line[:, :2], np.full((len(line), 2), (i, i in SIDE_I))] for i, line in enumerate(lines)]),
         pads=pads,
         sites=np.array([(*MIDDLES[name], site_height(name, level)) for name, _, _, level, *_ in SITES], float),
     )

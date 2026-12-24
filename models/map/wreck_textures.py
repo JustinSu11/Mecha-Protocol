@@ -156,7 +156,7 @@ def calm(seed):
     c = Cell(seed)
     seams(c)
     c.bolts(46, 46, SIDE - 46, SIDE - 46, 4, 4)
-    return c.finish(0.45)
+    return c.finish(0.2)
 
 
 def split(seed):
