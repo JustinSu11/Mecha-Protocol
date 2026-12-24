@@ -3,12 +3,12 @@
 -- Every height is measured from the arena's floor, in studs.
 local DomeShape = {}
 
-DomeShape.SIDES = 24
+DomeShape.SIDES = 32
 -- The dome starts inside the top of the hangar ring's wall and is this high above that in the middle. The openings of the
 -- airlocks are 350 studs high and the wall is 440 (docs/maps/giant-bay.md), so it starts between the two.
-DomeShape.BASE, DomeShape.HEIGHT = 412, 1270
+DomeShape.BASE, DomeShape.HEIGHT = 412, 3175
 -- How far up the dome each ring starts, in degrees. A flat panel closes the top.
-local RINGS = { 0, 12, 26, 42, 58, 72 }
+local RINGS = { 0, 12, 26, 42, 58, 72, 83 }
 -- A mech may be this far past the dome before it counts as outside.
 local MARGIN = 60
 
