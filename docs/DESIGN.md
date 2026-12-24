@@ -143,7 +143,7 @@ It is one shared, round place in the middle of the hangar, where everyone waits 
 | ------ | ------ | ------------ |
 | Break  | No clock while nobody is queued, then 20 seconds at most | Everyone is free in the hangar and the yard. Pressing FIGHT queues a player for the next match |
 | Launch | 15 seconds | Starts once the arena has found places for the lifts. While only those places are missing, the screen says "Preparing the arena" instead of a clock at 0:00 (Claude's choice). Everyone who goes gets a loading screen, and then every squad is lifted into the arena at a random place at the same moment |
-| Fight  | Up to 6 minutes | Nobody can go back to the hangar until they are destroyed or the match ends |
+| Fight  | Up to 6 minutes | Nobody can go back to the hangar until they are destroyed or the match ends. In the last two minutes [the arena closes in](#the-arena-closes-in) |
 | End    | 10 seconds at most | Survivors return to the hangar and get paid, the win is paid, and the next break starts |
 
 The lengths are starting guesses to tune in playtests.
@@ -234,6 +234,18 @@ Claude chose these details, so they can change:
 **Levels:** each level runs as its own Roblox server, and the elevator ride covers the teleport. That keeps three arenas of mechs from sharing one server, and lets each level run as many copies as it needs. Squads travel together.
 
 **The elevator:** players walk in and one of them picks a level. The others get 10 seconds to step in or out, then the doors shut and everyone inside goes there. Players can only ride on foot, so their mech is docked.
+
+### The arena closes in
+
+Justin approved this on 2026-12-24: "In the last two minutes the safe ground shrinks, so the last squads meet". The model is [Fortnite's storm](https://www.hotspawn.com/fortnite/guide/fortnite-storm-mechanics): players first see where it will end, then it moves. The numbers and details here are Claude's choices, to tune in playtests.
+
+- **When:** with 120 seconds left, and only if at least two squads are still alive and at least one player is among them. A match that ends earlier never sees it.
+- **Where:** around the middle of the smallest circle that holds every mech still fighting, moved toward the arena's middle until the final circle fits inside the arena.
+- **How it moves:** it starts 200 studs outside the farthest mech, but never smaller than 700 studs, so nobody is outside at first. It stands still for 15 seconds as a warning, then shrinks at an even speed until 15 seconds are left.
+- **How small:** 700 studs from middle to edge. The edge never moves faster than 80% of the slowest fighter's walking speed, or 20 studs a second if that is more, so the circle stays larger when it has to.
+- **Outside:** a mech loses 2% of its whole health a second, in a bite once a second. Its shield takes it first, then the parts farthest out, one after the other. Nobody gets a kill or damage score for it, and nothing repairs out there. What counts is the middle of the mech over the ground, so flying doesn't help. An admin's god mode still protects.
+- **Bots** that are outside walk back in before they fight on.
+- **In the code so far:** the server drains the mechs and publishes the circle. The wall and the words on the HUD still have to be designed.
 
 ### HUD
 

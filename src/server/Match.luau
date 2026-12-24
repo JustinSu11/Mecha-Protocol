@@ -7,6 +7,7 @@ local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
 local Scoreboard = require(ReplicatedStorage.Shared.Scoreboard)
 local ArenaLaunch = require(script.Parent.ArenaLaunch)
 local ArenaRotation = require(script.Parent.ArenaRotation)
+local ArenaStorm = require(script.Parent.ArenaStorm)
 local BotPlan = require(script.Parent.BotPlan)
 local BotSquads = require(script.Parent.BotSquads)
 local Docks = require(script.Parent.Docks)
@@ -188,6 +189,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		table.clear(launchedWith)
 		BotSquads.clear()
 		Fights.clear()
+		ArenaStorm.stop()
 		MatchPay.clear()
 		Funnels.newRound()
 		ArenaRotation.prepareBreak(yard)
@@ -339,6 +341,9 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 	end
 
 	local function startFight()
+		guard("Readying the closing circle", function()
+			ArenaStorm.start(yard, published)
+		end)
 		local mechs: { Model } = {}
 		for player, mech in fighters do
 			guard(`Starting the fight for {player.UserId}`, function()
@@ -606,6 +611,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 				launched = false
 				startFight()
 			elseif entered == "End" then
+				guard("Ending the closing circle", ArenaStorm.stop)
 				-- The final scores, for the results table.
 				guard("The final scores", function()
 					published:SetAttribute("Scoreboard", Scoreboard.encode(board()))
@@ -623,6 +629,13 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 				published:SetAttribute("TimeLeft", math.ceil(clock.timeLeft))
 				guard("Starting the break", startBreak)
 			end
+		end
+
+		if clock.phase == "Fight" then
+			guard("The closing circle", function()
+				-- No squad has the number 0, so these are all working mechs.
+				ArenaStorm.step(clock.timeLeft, seconds, alive, hasPlayers, enemiesOf(0))
+			end)
 		end
 
 		if clock.phase == "Break" then

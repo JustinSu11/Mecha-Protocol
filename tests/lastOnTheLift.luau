@@ -177,6 +177,7 @@ local function play(count: number, leaving: number, bots: number, needed: number
 		end,
 	}
 	modules.ArenaRotation = nothing
+	modules.ArenaStorm = nothing
 	modules.Funnels = nothing
 	modules.MechHealth = nothing
 	modules.MoveGuard = nothing

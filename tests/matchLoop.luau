@@ -109,6 +109,8 @@ modules.ArenaLaunch = {
 		launches += 1
 	end,
 }
+-- The closing circle has its own test.
+modules.ArenaStorm = { start = noop, step = noop, stop = noop }
 modules.ArenaRotation = {
 	prepareBreak = function()
 		if published then

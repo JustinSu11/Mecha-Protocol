@@ -249,6 +249,7 @@ local function world(count: number, needed: number?)
 			lift.hatch:SetAttribute("Home", site)
 		end,
 	}
+	modules.ArenaStorm = { start = noop, step = noop, stop = noop }
 	modules.BotSquads = setmetatable({
 		list = function()
 			return {}
