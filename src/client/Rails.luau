@@ -172,7 +172,7 @@ local function spotAt(position: Vector3): Attachment
 end
 
 -- How see-through a strip is from its start to its end, when `first` and `last` of its length fade there.
-local function along(clear: number, first: number, last: number): NumberSequence
+local function fading(clear: number, first: number, last: number): NumberSequence
 	local points = {}
 	if first > 0 then
 		table.insert(points, NumberSequenceKeypoint.new(0, 1))
@@ -241,11 +241,11 @@ local function beam(look: RailFx.Look, from: Vector3, to: Vector3, isLight: bool
 		for _, piece in pieces do
 			local thin = look.wide / 3 * (1 - 0.7 * coreAge)
 			piece.core.Width0, piece.core.Width1 = thin, thin
-			piece.core.Transparency = along(coreAge ^ 2, piece.first, piece.last)
+			piece.core.Transparency = fading(coreAge ^ 2, piece.first, piece.last)
 			for order, glow in GLOWS do
 				local each, width = piece.glows[order], look.wide * glow[1] * (1 - 0.6 * glowAge)
 				each.Width0, each.Width1 = width, width
-				each.Transparency = along(glow[2] + (1 - glow[2]) * glowAge ^ 2, piece.first, piece.last)
+				each.Transparency = fading(glow[2] + (1 - glow[2]) * glowAge ^ 2, piece.first, piece.last)
 			end
 		end
 		for _, each in threads do
