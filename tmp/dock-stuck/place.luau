@@ -45,6 +45,22 @@ builds.Source = fs.readFile(here .. "/builds.luau")
 builds.Parent = test
 test.Parent = map:GetService("ServerScriptService")
 local ring = map:GetService("Workspace"):FindFirstChild("SoloYard"):FindFirstChild("HangarRing")
+-- Dock02 becomes a second new dock: the player gets one, and the test drives in the other.
+local docks = ring:FindFirstChild("Docks")
+local first, second = docks:FindFirstChild("Dock01"), docks:FindFirstChild("Dock02")
+assert(first and first:FindFirstChild("BridgeLeft"), "Dock01 of this map isn't a new dock")
+if not second:FindFirstChild("BridgeLeft") then
+	local from, to = first:FindFirstChild("MechSpot").CFrame, second:FindFirstChild("MechSpot").CFrame
+	local copy = first:Clone()
+	copy.Name = "Dock02"
+	for _, item in copy:GetDescendants() do
+		if item:IsA("BasePart") then
+			item.CFrame = to * from:Inverse() * item.CFrame
+		end
+	end
+	second:Destroy()
+	copy.Parent = docks
+end
 local fresh = 0
 for _, dock in ring:FindFirstChild("Docks"):GetChildren() do
 	fresh += if dock:FindFirstChild("BridgeLeft") then 1 else 0
