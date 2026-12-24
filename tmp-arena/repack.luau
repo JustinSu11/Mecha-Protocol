@@ -30,6 +30,20 @@ for _, file in fs.readDir("pack") do
 	item.Parent = pack
 end
 pack.Parent = folder
+-- The player's side makes the wrecks once more, because what is made in memory doesn't reach it.
+local shared = place:GetService("ReplicatedStorage")
+local old = shared:FindFirstChild("ArenaLooks")
+if old then
+	old:Destroy()
+end
+local looks = roblox.Instance.new("Folder")
+looks.Name = "ArenaLooks"
+for _, name in { "Make", "Wrecks", "Pack" } do
+	folder:FindFirstChild(name):Clone().Parent = looks
+end
+looks.Parent = shared
+local scripts = place:GetService("StarterPlayer"):FindFirstChild("StarterPlayerScripts")
+scripts:FindFirstChild("ArenaPlayClient").Source = fs.readFile("play/client.luau")
 place:GetService("ServerScriptService"):FindFirstChild("ArenaPlayServer").Source = fs.readFile("play/server.luau")
 place:GetService("Workspace"):SetAttribute("ArenaSkip", true)
 fs.writeFile(to, roblox.serializePlace(place))

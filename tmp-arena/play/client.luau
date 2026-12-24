@@ -50,3 +50,48 @@ task.spawn(function()
 		end
 	end
 end)
+-- Pictures and meshes that were made in memory don't reach the player's side, and the wrecks show a checkerboard there.
+-- So this side makes them once more and puts a copy in the place of each one.
+task.spawn(function()
+	local box = game:GetService("ReplicatedStorage"):WaitForChild("ArenaLooks", 30)
+	if not box then
+		return
+	end
+	local ok, made = pcall(function()
+		return require(box.Make)()
+	end)
+	if not ok then
+		print("ARENATEST the player's side can't make the wrecks", made)
+		return
+	end
+	local shown = Instance.new("Folder")
+	shown.Name = "ShownWrecks"
+	shown.Parent = workspace
+	local count = 0
+	local function show(part)
+		local source = part:IsA("MeshPart") and made.meshes[part.Name]
+		if not source then
+			return
+		end
+		local copy = source:Clone()
+		copy.Name = part.Name
+		copy.Anchored = true
+		copy.CanCollide, copy.CanTouch, copy.CanQuery = false, false, false
+		copy.Material, copy.Color = part.Material, part.Color
+		copy.Size, copy.CFrame = part.Size, part.CFrame
+		local paint = made.paints[part.Name]
+		if paint then
+			made.looks[paint]:Clone().Parent = copy
+		end
+		part.Transparency = 1
+		part.CastShadow = false
+		copy.Parent = shown
+		count += 1
+	end
+	local arena = workspace.SoloYard.Arena
+	arena.DescendantAdded:Connect(show)
+	for _, part in arena:GetDescendants() do
+		show(part)
+	end
+	print(`ARENATEST the player's side shows {count} meshes of the wrecks`)
+end)
