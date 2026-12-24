@@ -1,5 +1,6 @@
 --!strict
 -- A see-through forcefield over the arena. Mechs can fly under it, and neither they nor their shots get out.
+local Arenas = require(game:GetService("ReplicatedStorage").Shared.Arenas)
 local DomeShape = require(script.Parent.DomeShape)
 
 local Dome = {}
@@ -15,6 +16,7 @@ local PANEL_CLEAR, RIB_CLEAR = 0.95, 0.7
 
 local middle: CFrame? = nil
 local radius = 0
+local built: Model? = nil
 
 local function add(dome: Model, name: string, size: Vector3, frame: CFrame): Part
 	local part = Instance.new("Part")
@@ -44,9 +46,9 @@ end
 function Dome.build(yard: Model)
 	local apothem = yard:GetAttribute("ArenaApothem")
 	assert(typeof(apothem) == "number", "Missing SoloYard.ArenaApothem")
-	local center = yard:GetPivot()
-	-- Devices can't work this out themselves, because they don't load all of the yard.
-	yard:SetAttribute("Middle", center.Position)
+	local center = Arenas.frame(yard)
+	-- The hangar's middle. Devices can't work it out themselves, because they don't load all of the yard.
+	yard:SetAttribute("Middle", yard:GetPivot().Position)
 	middle, radius = center, apothem + INTO_WALL
 	local dome = Instance.new("Model")
 	dome.Name = "Dome"
@@ -74,6 +76,21 @@ function Dome.build(yard: Model)
 	local top = corners[#corners]
 	add(dome, "Panel", Vector3.new(top.out * 2, THICK, top.out * 2), center * CFrame.new(0, top.y, 0))
 	dome.Parent = yard
+	built = dome
+end
+
+-- Takes the dome to the arena at `frame`, and what counts as under it.
+function Dome.move(frame: CFrame)
+	local dome, from = built, middle
+	if not dome or not from then
+		return
+	end
+	for _, part in dome:GetChildren() do
+		if part:IsA("BasePart") then
+			part.CFrame = frame * from:ToObjectSpace(part.CFrame)
+		end
+	end
+	middle = frame
 end
 
 -- Whether a place is under the dome.

@@ -46,6 +46,7 @@ if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
 		LevelMap.load(yard, name)
 		MapPieces.place(yard)
 		Dome.build(yard)
+		require(script.Parent.ArenaMaps).start(yard)
 		local level = GameConfig.Levels[name]
 		require(script.Parent.Squads).start(level.squadSize)
 		require(script.Parent.Funnels).start(name)

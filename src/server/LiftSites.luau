@@ -1,7 +1,9 @@
 --!strict
 -- Finds every place in the arena where a lift can come up: level ground with nothing on it or above it.
 local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Arenas = require(ReplicatedStorage.Shared.Arenas)
 
 local LiftSites = {}
 
@@ -88,7 +90,7 @@ function LiftSites.find(yard: Model, half: Vector3): { CFrame }
 
 	local room = half + Vector3.new(MARGIN, 0, MARGIN)
 	local reach = apothem - FROM_RING
-	local middle = yard:GetPivot()
+	local middle = Arenas.frame(yard)
 	local random = Random.new()
 	local sites: { CFrame } = {}
 	started = os.clock()

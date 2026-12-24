@@ -1,6 +1,8 @@
 --!strict
 -- The match controller owns readiness and calls launch once with the locked-in roster.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Arenas = require(ReplicatedStorage.Shared.Arenas)
 local LiftSites = require(script.Parent.LiftSites)
 local Lifts = require(script.Parent.Lifts)
 local ReadyCheck = require(script.Parent.ReadyCheck)
@@ -142,7 +144,7 @@ local function choosePlaces(yard: Model, count: number): { CFrame }
 	local found = sites
 	assert(found, "Still looking for places for the lifts")
 	assert(#found >= count, `Found only {#found} places for {count} lifts`)
-	local middle = yard:GetPivot()
+	local middle = Arenas.frame(yard)
 	local spots: { SpawnPlan.Spot } = {}
 	for index, site in found do
 		local offset = middle:PointToObjectSpace(site.Position)
