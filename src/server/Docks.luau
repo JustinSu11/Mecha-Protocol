@@ -4,6 +4,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local DockPlan = require(ReplicatedStorage.Shared.DockPlan)
 local Looks = require(ReplicatedStorage.Shared.Looks)
 local Collisions = require(script.Parent.Collisions)
 local Funnels = require(script.Parent.Funnels)
@@ -342,15 +343,28 @@ local function readDock(model: Instance): Dock
 	assert(rig and rig:IsA("BasePart"), `Missing Rig in {model.Name}`)
 	assert(spot and spot:IsA("BasePart"), `Missing MechSpot in {model.Name}`)
 	assert(buildHere, `Missing BuilderControls.BuildHere in {model.Name}`)
+	for _, item in model:GetDescendants() do
+		if item:IsA("BasePart") and DockPlan.isInTheWay(spot.CFrame:ToObjectSpace(item.CFrame), item.Size) then
+			item.CollisionGroup = MechAssembly.DOCKS
+		end
+	end
 	return { rig = rig, spot = spot, controls = buildHere }
 end
 
 function Docks.start(yard: Model)
 	local ring = yard:FindFirstChild("HangarRing")
 	local folder = ring and ring:FindFirstChild("Docks")
-	assert(folder, "Missing SoloYard.HangarRing.Docks")
+	assert(ring and folder, "Missing SoloYard.HangarRing.Docks")
 	for _, model in folder:GetChildren() do
 		table.insert(free, readDock(model))
+	end
+	-- The number post of each bay stands beside the way out, where it would hook a mech like a post of the dock.
+	local concourse = ring:FindFirstChild("Concourse")
+	for _, bay in if concourse then concourse:GetChildren() else {} do
+		local post = bay:FindFirstChild("Signpost")
+		if post and post:IsA("BasePart") then
+			post.CollisionGroup = MechAssembly.DOCKS
+		end
 	end
 
 	mechs = Instance.new("Folder")
