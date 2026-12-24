@@ -293,7 +293,7 @@ Justin approved the filled offer and the filter row on 2026-12-21, and asked for
 
 #### The sounds of the screens
 
-**With your eyes closed you should still know what happened.** Justin sent a [video](https://www.tiktok.com/@oddblockstudios) on 2026-12-21 and asked to use it for this game. It asks for a sound on everything you can press, one palette that fits the theme, no overlapping sounds, respect for the volume setting, and a reward sound only after the result is confirmed. The sounds themselves and the numbers are Claude's choices.
+**With your eyes closed you should still know what happened.** Justin sent a [video](https://www.tiktok.com/@oddblockstudios) on 2026-12-21 and asked to use it for this game. It asks for a sound on everything you can press, one palette that fits the theme, no overlapping sounds, respect for the volume setting, and a reward sound only after the result is confirmed. The sounds themselves and the numbers are Claude's choices. They are [made again](#what-the-game-sounds-like) too.
 
 | Sound | When | What it is |
 | --- | --- | --- |
@@ -1108,6 +1108,8 @@ Justin asked on 2026-12-20 to start making the effects: "lets start making vfx".
 - The ripple and the sparks of a clash haven't been seen in Studio yet.
 
 ### What the game sounds like
+
+**All sounds are made again.** On 2026-12-24 Justin found them too weak ("Sounds need to be better") and gave all of them to Danny's agent, which starts from zero: no sound we have now is a base or a reference, because "its like training on bad data". [The list of sounds](../sounds/game/README.md) says when each one plays. What this section says about how a sound sounds describes the old ones, until the new ones are in. When, how far and how many at once stays.
 
 Justin heard two versions of four sounds on 2026-12-22 and picked: "I like roblox for cannon and sonniss for everything else." He had asked for free recordings, with Armored Core as the reference. On 2026-12-23 he asked for the rest: "Not just fight sounds, ui sounds too. Anything in the game that needs sound". Everything below that isn't in quotes is Claude's choice, to tune in playtests. The buttons and windows are under [The sounds of the screens](#the-sounds-of-the-screens).
 
