@@ -172,7 +172,8 @@ local function bandOf(look: ShowpieceKit.Band, colors: ShowpieceKit.Colors, hold
 	made.Width0, made.Width1 = look.wide[1], look.wide[2]
 	made.Color = ColorSequence.new(rgb(colors[look.color]))
 	made.Transparency = NumberSequence.new(look.clear[1], look.clear[2])
-	made.Texture, made.TextureMode = if look.solid then "" else PICTURES.Dot, Enum.TextureMode.Stretch
+	made.Texture = if look.solid then "" elseif look.soft then PICTURES.Puff else PICTURES.Dot
+	made.TextureMode = Enum.TextureMode.Stretch
 	made.TextureLength, made.TextureSpeed = look.dots, look.runs
 	made.Brightness, made.LightEmission, made.LightInfluence = look.bright, look.shines, 0
 	made.Segments = 12
