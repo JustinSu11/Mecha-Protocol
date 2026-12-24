@@ -183,7 +183,7 @@ CrushedCars_teal
 CrushedCars_red
 CrushedCars_orange
 Quarry_ochre
-Quarry_slate
+Quarry_stone
 Quarry_red
 Quarry_bone
 Town_teal
