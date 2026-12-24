@@ -9,6 +9,9 @@ local MatchRewards = require(Shared:WaitForChild("MatchRewards"))
 local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
+local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
+local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local MatchRewardPopup = {}
@@ -107,6 +110,18 @@ function MatchRewardPopup.start()
 			:Create(scale, TweenInfo.new(POP_TIME, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 })
 			:Play()
 	end
+	-- A controller starts on Nice!, and B closes the card too. Under a crate's scene or the screen with its parts, the
+	-- controller stays with those.
+	Pad.panel(
+		card,
+		function()
+			return not CrateScene.isPlaying() and not RevealScreen.isOpen()
+		end,
+		hide,
+		function()
+			return nice
+		end
+	)
 	nice.Activated:Connect(hide)
 
 	-- The server sets the match counts of the rewards a match earned at its end, and clears them at the next launch.
