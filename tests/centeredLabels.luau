@@ -178,6 +178,7 @@ local services: { [string]: any } = {
 local modules: { [string]: any } = {
 	Grades = Grades,
 	GridFit = GridFit,
+	TouchSize = require("../src/shared/TouchSize"),
 	Parts = {},
 	HudText = require("../src/shared/HudText"),
 	UiText = require("../src/shared/UiText"),

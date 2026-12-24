@@ -170,6 +170,9 @@ modules.TvScale = {
 local buttons: { [string]: any } = {}
 local windows: { [string]: any } = {}
 modules.ShopUi = thing({
+	tall = function(pixels)
+		return pixels
+	end,
 	button = function(_, text: string)
 		local button = thing()
 		buttons[text] = button

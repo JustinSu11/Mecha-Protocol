@@ -151,9 +151,10 @@ function CrateScreen.start()
 		markLine.Position = UDim2.fromOffset(x, y + nameTall)
 		markLine.Size = UDim2.new(1, -taken, 0, 32)
 		local below = y + nameTall + 32 + 6
-		chooseButton.Position = UDim2.new(1, 0, 0, if isBeside then (MARK_ART - 40) / 2 else below)
-		chooseButton.Size = if isBeside then UDim2.fromOffset(MARK_BUTTON, 40) else UDim2.new(1, 0, 0, 40)
-		chaseRow.Size = UDim2.new(1, 0, 0, if isBeside then MARK_ART else below + 40)
+		local tall = Ui.tall(40)
+		chooseButton.Position = UDim2.new(1, 0, 0, if isBeside then (MARK_ART - tall) / 2 else below)
+		chooseButton.Size = if isBeside then UDim2.fromOffset(MARK_BUTTON, tall) else UDim2.new(1, 0, 0, tall)
+		chaseRow.Size = UDim2.new(1, 0, 0, if isBeside then MARK_ART else below + tall)
 	end
 	chaseRow:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitChase)
 	fitChase()

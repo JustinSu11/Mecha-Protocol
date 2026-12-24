@@ -78,7 +78,7 @@ function InventoryScreen.start()
 	local titles = Ui.button(header, "Titles")
 	titles.AnchorPoint = Vector2.new(1, 0.5)
 	titles.Position = UDim2.new(1, -CLOSE_WIDTH, 0.5, -1)
-	titles.Size = UDim2.fromOffset(TITLES_WIDTH - 8, 36)
+	titles.Size = UDim2.fromOffset(TITLES_WIDTH - 8, Ui.tall(36))
 	titles.TextSize = 16
 	local partCount = Ui.label(header, "", 15)
 	partCount.AnchorPoint = Vector2.new(1, 0)

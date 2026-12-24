@@ -83,13 +83,13 @@ function InviteAlert.create(guiName: string, color: Color3, yes: string): Alert
 			0,
 			math.max(EdgeColumn.topRight(TvScale.size(gui).X, height) + (if isShort then 24 else 52), above + GAP)
 		)
-		card.Size = UDim2.fromOffset(width, if isShort then 90 else 116)
+		local tall = ShopUi.tall(if isShort then 32 else 36)
+		card.Size = UDim2.fromOffset(width, (if isShort then 58 else 80) + tall)
 		from.TextSize, name.TextSize = if isShort then 12 else 14, if isShort then 15 else 19
 		from.Position, from.Size = UDim2.fromOffset(pad, 6), UDim2.new(1, -2 * pad, 0, if isShort then 14 else 18)
 		name.Position = UDim2.fromOffset(pad, if isShort then 20 else 25)
 		name.Size = UDim2.new(1, -2 * pad, 0, if isShort then 20 else 26)
 		left.Position, left.Size = UDim2.fromOffset(pad, if isShort then 44 else 58), UDim2.new(1, -2 * pad, 0, 3)
-		local tall = if isShort then 32 else 36
 		for _, button in { no, join } do
 			button.AnchorPoint = Vector2.new(0, 1)
 			button.TextSize = if isShort then 14 else 16

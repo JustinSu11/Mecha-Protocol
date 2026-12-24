@@ -173,12 +173,12 @@ end
 
 -- A phone on its side, or a small window.
 local function sideways(width: number, height: number, drawer: Drawer?, isPainting: boolean, hasBlocks: boolean): Layout
-	local edge, bar, side, numbers, moreWidth = 8, 42, 108, 160, 84
+	local edge, bar, side, numbers, moreWidth = 8, 46, 108, 160, 84
 	local top = bar + GAP
 	local hotbar = hotbarAt(width, height, edge, 44)
 	local toolsAt, toolsWidth, endsWidth = 56, 4 * 58 + 12, 112
 	local endsAt = width - edge - endsWidth
-	local power, clock = middle(toolsAt + toolsWidth + GAP, endsAt - GAP, 4, 34)
+	local power, clock = middle(toolsAt + toolsWidth + GAP, endsAt - GAP, 6, 34)
 	local free = { x = edge + moreWidth + GAP, y = top + 38, w = 0, h = 0 }
 	free.w = width - edge - numbers - GAP - free.x
 	local tag = { x = free.x, y = hotbar.y - 28, w = free.w, h = 24 }
@@ -188,10 +188,10 @@ local function sideways(width: number, height: number, drawer: Drawer?, isPainti
 		look = false,
 		bar = { x = 0, y = 0, w = width, h = bar },
 		title = { x = edge, y = 0, w = toolsAt - edge, h = bar },
-		tools = { x = toolsAt, y = 4, w = toolsWidth, h = 34 },
+		tools = { x = toolsAt, y = 1, w = toolsWidth, h = 44 },
 		power = power,
 		clock = clock,
-		ends = { x = endsAt, y = 4, w = endsWidth, h = 34 },
+		ends = { x = endsAt, y = 1, w = endsWidth, h = 44 },
 		blockColumns = BuilderLayout.BLOCKS,
 		moreColumns = 1,
 		columns = 2,
@@ -215,7 +215,7 @@ local function sideways(width: number, height: number, drawer: Drawer?, isPainti
 			list.h -= 33
 		end
 		if hasBlocks then
-			addBlocks(layout, list, BuilderLayout.BLOCKS, 42, 5)
+			addBlocks(layout, list, BuilderLayout.BLOCKS, 44, 5)
 		end
 		fillCards(layout, list, 100, 74, 5)
 		layout.detail = { x = right, y = top, w = numbers, h = deep }
@@ -225,7 +225,7 @@ local function sideways(width: number, height: number, drawer: Drawer?, isPainti
 		list.h -= 26
 		return layout
 	end
-	layout.more = { x = edge, y = top, w = moreWidth, h = math.min(deep, 5 * 40 + 16) }
+	layout.more = { x = edge, y = top, w = moreWidth, h = math.min(deep, 5 * 44 + 16) }
 	layout.mech = { x = width - edge - numbers, y = top, w = numbers, h = 112 }
 	if drawer == "Stats" then
 		layout.mech = nil
@@ -247,7 +247,7 @@ end
 
 -- An upright phone or tablet: the bar has two lines, and what is open is a sheet at the bottom.
 local function upright(width: number, height: number, drawer: Drawer?, isPainting: boolean, hasBlocks: boolean): Layout
-	local edge, line = 8, 38
+	local edge, line = 8, 44
 	local bar = 2 * line + 10
 	local across = width - 2 * edge
 	local button = (across - 5 * BuilderLayout.BUTTON_GAP) // 6
@@ -255,7 +255,7 @@ local function upright(width: number, height: number, drawer: Drawer?, isPaintin
 	local endsWidth = 2 * button + BuilderLayout.BUTTON_GAP
 	local power, clock = middle(edge, width - edge, line + 8, line - 4)
 	local top = bar + GAP
-	local chip = { x = edge, y = top, w = across, h = 32 }
+	local chip = { x = edge, y = top, w = across, h = 44 }
 	local more = { x = edge, y = chip.y + chip.h + 4, w = across, h = line }
 	local hint = { x = edge, y = more.y + more.h + 4, w = across, h = 44 }
 	local free = { x = edge, y = hint.y + hint.h, w = across, h = 0 }
@@ -292,11 +292,11 @@ local function upright(width: number, height: number, drawer: Drawer?, isPaintin
 		local deep = detail.y - GAP - top
 		layout.kinds = { x = edge, y = top, w = 100, h = deep }
 		local left = edge + 106
-		local list = { x = left, y = top + 37, w = width - edge - left, h = deep - 37 }
-		layout.search = { x = left, y = top, w = list.w, h = 32 }
+		local list = { x = left, y = top + 49, w = width - edge - left, h = deep - 49 }
+		layout.search = { x = left, y = top, w = list.w, h = 44 }
 		if hasBlocks then
 			-- Four beside each other are too narrow here.
-			addBlocks(layout, list, 2, 80, 5)
+			addBlocks(layout, list, 2, 93, 5)
 		end
 		fillCards(layout, list, 100, 80, 5)
 		return layout
