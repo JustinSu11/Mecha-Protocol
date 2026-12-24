@@ -3,6 +3,8 @@
 -- when the player went on to another part before the answer arrived.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
+local TextPx = require("../src/shared/TextPx")
+local TouchSize = require("../src/shared/TouchSize")
 
 -- A stand-in for anything on the screen. It takes every property and remembers who listens to a press.
 local function thing(): any
@@ -72,6 +74,16 @@ local Ui = {
 	setPrice = function() end,
 	scrap = function()
 		return 0
+	end,
+	-- The sizes of a PC.
+	tall = function(pixels: number)
+		return TouchSize.button(pixels, false)
+	end,
+	pick = function(pc: number)
+		return pc
+	end,
+	text = function(design: number, phone: number?)
+		return TextPx.size(design, false, phone)
 	end,
 }
 local nothing = function() end

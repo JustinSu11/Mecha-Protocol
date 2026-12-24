@@ -1315,7 +1315,7 @@ function AdminScreen.start()
 			avoid(control)
 		end
 		local screen = TvScale.size(gui)
-		local corner = EdgeColumn.admin(screen.X, screen.Y)
+		local corner = EdgeColumn.admin(screen.X, screen.Y, HangarMenu.tall())
 		local home: ScreenFit.Box = { x = corner.x, y = corner.y, width = 96, height = 44 }
 		open.Position = UDim2.fromOffset(ScreenFit.free(home, blockers, screen.X, screen.Y - THUMB, 8))
 	end)

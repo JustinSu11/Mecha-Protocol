@@ -206,7 +206,7 @@ look()
 local function key()
 	keys.Leaderboard("Leaderboard", roblox.Enum.UserInputState.Begin)
 end
-buttons.LEADERBOARD.fire("Activated")
+buttons.Leaderboard.fire("Activated")
 look()
 assert(Tablet.isOpen(), "the LEADERBOARD button doesn't open the Leaderboard")
 

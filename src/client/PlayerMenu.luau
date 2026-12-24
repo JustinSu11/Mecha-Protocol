@@ -8,7 +8,7 @@ local StarterGui = game:GetService("StarterGui")
 local UserInputService = game:GetService("UserInputService")
 local ClanLink = require(script.Parent:WaitForChild("ClanLink"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
-local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
+local PromptPanel = require(script.Parent:WaitForChild("PromptPanel"))
 local StatsLink = require(script.Parent:WaitForChild("StatsLink"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Track = require(script.Parent:WaitForChild("Track"))
@@ -157,9 +157,8 @@ local function addOwn()
 	})
 end
 
--- The prompt's look: the key in white, then what it does.
+-- The prompt beside another pilot.
 local function drawPrompt(prompt: ProximityPrompt, input: Enum.ProximityPromptInputType, root: BasePart): BillboardGui
-	local isTouch = input == Enum.ProximityPromptInputType.Touch
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "InteractPrompt"
 	gui.Adornee = root
@@ -170,57 +169,7 @@ local function drawPrompt(prompt: ProximityPrompt, input: Enum.ProximityPromptIn
 	-- Beside the pilot, not on top of them.
 	gui.StudsOffset = Vector3.new(2, 0, 0)
 	gui.SizeOffset = Vector2.new(0.5, 0)
-	local button = Instance.new("TextButton")
-	button.Text = ""
-	button.AutoButtonColor = false
-	button.BorderSizePixel = 0
-	button.BackgroundColor3 = ShopUi.colors.steel
-	button.BackgroundTransparency = ShopUi.PANEL_FADE
-	button.AutomaticSize = Enum.AutomaticSize.X
-	button.Size = UDim2.fromOffset(0, 46)
-	ShopUi.stroke(button)
-	local row = ShopUi.list(button, 10, true)
-	row.VerticalAlignment = Enum.VerticalAlignment.Center
-	local padding = Instance.new("UIPadding")
-	padding.PaddingLeft, padding.PaddingRight = UDim.new(0, 6), UDim.new(0, 12)
-	padding.Parent = button
-	local keyName = if isTouch
-		then "TAP"
-		elseif input == Enum.ProximityPromptInputType.Gamepad then "▲"
-		else UserInputService:GetStringForKeyCode(KEY)
-	local key = ShopUi.label(button, if keyName ~= "" then keyName else KEY.Name, 18, ShopUi.fonts.number)
-	key.Name = "Key"
-	key.TextColor3 = ShopUi.colors.ink
-	key.TextXAlignment = Enum.TextXAlignment.Center
-	key.BackgroundTransparency = 0
-	key.BackgroundColor3 = ShopUi.colors.on
-	key.TextSize = ShopUi.text(if isTouch then 14 else 18)
-	key.Size = UDim2.fromOffset(34, 34)
-	key.LayoutOrder = 1
-	local words = ShopUi.label(button, "INTERACT", 17, ShopUi.fonts.title)
-	words.Name = "Words"
-	words.TextWrapped = false
-	words.AutomaticSize = Enum.AutomaticSize.X
-	words.Size = UDim2.fromOffset(0, 34)
-	words.LayoutOrder = 2
-	-- A tap on the prompt counts as the key.
-	button.InputBegan:Connect(function(touch)
-		if
-			touch.UserInputType == Enum.UserInputType.Touch
-			or touch.UserInputType == Enum.UserInputType.MouseButton1
-		then
-			prompt:InputHoldBegin()
-		end
-	end)
-	button.InputEnded:Connect(function(touch)
-		if
-			touch.UserInputType == Enum.UserInputType.Touch
-			or touch.UserInputType == Enum.UserInputType.MouseButton1
-		then
-			prompt:InputHoldEnd()
-		end
-	end)
-	button.Parent = gui
+	PromptPanel.create(prompt, input).Parent = gui
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	return gui
 end

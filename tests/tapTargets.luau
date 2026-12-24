@@ -1,10 +1,11 @@
--- On a phone every button a thumb has to hit is at least 44 pixels, and no text is under 12. A PC keeps the design's
--- sizes. Runs the real src/client/Ui.luau and ShopUi.luau against stand-ins for Roblox.
+-- On a phone every button a thumb has to hit is at least 44 pixels, and no letters are under 11, the smallest in the
+-- design's phone frames. A PC keeps the design's sizes. Runs the real src/client/Ui.luau and ShopUi.luau against stand-ins for Roblox.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local BuilderLayout = require("../src/shared/BuilderLayout")
 local GridFit = require("../src/shared/GridFit")
+local TextPx = require("../src/shared/TextPx")
 local TouchSize = require("../src/shared/TouchSize")
 
 assert(TouchSize.button(36, true) == 44, "a button on a phone is too small to hit")
@@ -117,7 +118,7 @@ for _, isTouch in { true, false } do
 		assert(tab.Size.Y.Offset >= 44, "a tab is too low for a thumb")
 		assert(ShopUi.TABS_HEIGHT >= tab.Size.Y.Offset, "a tab sticks out of its row")
 	else
-		assert(close.Size.Y.Offset == 36 and tab.Size.Y.Offset == 34, "a PC lost the design's sizes")
+		assert(close.Size.Y.Offset == 34 and tab.Size.Y.Offset == 34, "a PC lost the design's sizes")
 	end
 end
 
@@ -140,7 +141,10 @@ for _, screen in { { 667, 375 }, { 844, 390 }, { 375, 667 }, { 390, 844 } } do
 	assert(assert(list.cards).h >= list.card.h, `the parts have no room for one card {name}`)
 end
 
--- No text is under 12, on any screen: the small sizes are the ones phones get.
+-- No letters are under 11 pixels, on any screen: the small sizes are the ones phones get. `text` takes the letters' own
+-- size, and Roblox's TextSize is the height of a line, half as much again.
+local LETTERS, LINE = 11, 16
+assert(TextPx.size(18, true, LETTERS) >= LINE and TextPx.size(LETTERS, true) >= LINE, "a phone shrinks small letters")
 for _, file in fs.readDir("src/client") do
 	for number, line in string.split(fs.readFile(`src/client/{file}`), "\n") do
 		local sizes = {}
@@ -161,7 +165,8 @@ for _, file in fs.readDir("src/client") do
 			table.insert(sizes, string.match(set, "^(%d+)$"))
 		end
 		for _, size in sizes do
-			assert(tonumber(size) :: number >= TouchSize.LEAST_TEXT, `text of {size} pixels: {file}:{number}`)
+			local least = if string.find(line, "text%(") then LETTERS else LINE
+			assert(tonumber(size) :: number >= least, `text of {size} pixels: {file}:{number}`)
 		end
 	end
 end

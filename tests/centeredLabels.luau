@@ -7,6 +7,7 @@ local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local Grades = require("../src/shared/Grades")
 local GridFit = require("../src/shared/GridFit")
+local TextPx = require("../src/shared/TextPx")
 
 local Enum = roblox.Enum
 
@@ -179,6 +180,8 @@ local services: { [string]: any } = {
 local modules: { [string]: any } = {
 	Grades = Grades,
 	GridFit = GridFit,
+	TextPx = TextPx,
+	BuyText = require("../src/shared/BuyText"),
 	TouchSize = require("../src/shared/TouchSize"),
 	Parts = {},
 	HudText = require("../src/shared/HudText"),
@@ -203,6 +206,9 @@ local modules: { [string]: any } = {
 		end,
 		size = function()
 			return screen
+		end,
+		isPhone = function()
+			return TextPx.isPhone(screen.X, screen.Y)
 		end,
 	},
 }
@@ -432,9 +438,12 @@ for screenName, size in { PC = { 1920, 1080 }, sideways = { 844, 390 }, upright 
 		assert(key and #words == 2, `a choice has no key or no words on {screenName}`)
 		for _, label in words do
 			local from, to = letters(label, found[label])
-			assert(math.abs((from + to) / 2 - button.Size.X.Offset / 2) <= 2, `{label.Text} is off on {screenName}`)
 			local plate = found[key]
 			assert(from >= plate.x + plate.w, `the key covers {label.Text} on {screenName}`)
+			-- In the middle of the button, or on a narrow one in the middle of what is left beside 28 pixels for a key.
+			local off = (from + to) / 2 - button.Size.X.Offset / 2
+			local isNarrow = button.Size.X.Offset < 130
+			assert(math.abs(off - (if isNarrow then 14 else 0)) <= 2, `{label.Text} is off on {screenName}`)
 		end
 	end
 	assert(choices == 3, `{choices} choices on {screenName}`)

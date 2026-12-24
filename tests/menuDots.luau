@@ -4,6 +4,8 @@ local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local Crates = require("../src/shared/Crates")
+local TextPx = require("../src/shared/TextPx")
+local TouchSize = require("../src/shared/TouchSize")
 
 -- A stand-in for anything on the screen: every field and method is there, and it knows its children by name.
 local function thing(fields: { [string]: any }?, class: string?): any
@@ -80,7 +82,17 @@ local modules: { [string]: any } = {
 	},
 }
 local made: { any } = {}
+-- The sizes are a phone's, as HangarMenu works out places from them.
 modules.ShopUi = thing({
+	tall = function(pixels: number)
+		return TouchSize.button(pixels, true)
+	end,
+	pick = function(_, phone: number)
+		return phone
+	end,
+	text = function(design: number, phone: number?)
+		return TextPx.size(design, true, phone)
+	end,
 	button = function(parent: any, text: string)
 		local button = thing({ Name = text }, "TextButton")
 		button.Parent = parent

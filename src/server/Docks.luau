@@ -319,6 +319,7 @@ local function prompt(
 ): ProximityPrompt
 	local made = Instance.new("ProximityPrompt")
 	made.Name = name
+	made.Style = Enum.ProximityPromptStyle.Custom
 	made.ActionText = action
 	made.KeyboardKeyCode = key
 	made.GamepadKeyCode = pad
@@ -426,7 +427,7 @@ function Docks.start(yard: Model)
 		end
 		bays[player] = {
 			dock = dock,
-			pilotPrompt = prompt(dock.rig, "PilotPrompt", "Pilot", player, Enum.KeyCode.E, Enum.KeyCode.ButtonX),
+			pilotPrompt = prompt(dock.rig, "PilotPrompt", "Climb in", player, Enum.KeyCode.E, Enum.KeyCode.ButtonX),
 			buildPrompt = prompt(dock.controls, "BuildPrompt", "Build", player, Enum.KeyCode.B, Enum.KeyCode.ButtonY),
 			mech = nil,
 			piloting = false,

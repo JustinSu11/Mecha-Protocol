@@ -29,10 +29,12 @@ local LEVEL_NEEDS, PHONE_LEVEL_NEEDS, PHONE_HEIGHT, BELOW_LEVEL, TOP = 900, 640,
 
 export type Place = { x: number, y: number }
 
--- Whether the buttons fold into one: on an upright phone, and where the whole column doesn't fit above the thumb.
+-- Whether the buttons fold into one: on an upright phone, and where the whole column doesn't fit. On a touch screen, whose
+-- buttons are taller than the design's, it has to end above the thumb.
 function EdgeColumn.folds(width: number, height: number, tall: number?): boolean
 	local button = tall or EdgeColumn.BUTTON
-	return width < NARROW or height / 2 + (LAST - MIDDLE) * (button + GAP) + button / 2 > height - THUMB
+	local below = if button > EdgeColumn.BUTTON then THUMB else TOP
+	return width < NARROW or height / 2 + (LAST - MIDDLE) * (button + GAP) + button / 2 > height - below
 end
 
 function EdgeColumn.hasLevel(width: number, height: number): boolean
@@ -69,8 +71,8 @@ end
 
 -- The top left corner of the ADMIN button when nothing is in its way. On a phone it is beside the hamburger button, and
 -- above the grid that opens below it.
-function EdgeColumn.admin(width: number, height: number): Place
-	return if EdgeColumn.folds(width, height)
+function EdgeColumn.admin(width: number, height: number, tall: number?): Place
+	return if EdgeColumn.folds(width, height, tall)
 		then { x = SIDE + EdgeColumn.HEIGHT + 8, y = EDGE }
 		else { x = 12, y = 12 }
 end

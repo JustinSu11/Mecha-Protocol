@@ -262,8 +262,8 @@ function FeaturedScreen.start()
 			paintHero(Ui.gradeColor(part.grade))
 			Ui.dealPlate(heroTag)
 			heroTag.Text = `TODAY'S BEST DEAL  -{off(deal)}%`
-			heroName.Text = part.name
-			heroLine.Text = PartInfo.short(deal.id)
+			heroName.Text = string.upper(part.name)
+			heroLine.Text = `{Grades.names[part.grade]} · {PartInfo.short(deal.id)}`
 			Ui.writePrice(heroPrice, `{UiText.number(deal.price)} SCRAP`, Ui.scrap() >= deal.price, deal.normal)
 			setHero("Buy", BUY_WIDTH)
 			Ui.tintBuy(heroButton, deal.price)
@@ -276,7 +276,7 @@ function FeaturedScreen.start()
 			paintHero(Ui.colors.dim)
 			Ui.countPlate(heroTag)
 			heroTag.Text = "BLACK MARKET"
-			heroName.Text = if #offers > 0 then "You bought every deal" else "Loading deals"
+			heroName.Text = if #offers > 0 then "YOU BOUGHT EVERY DEAL" else "LOADING DEALS"
 			heroLine.Text = "New stock comes every day."
 			Ui.writePrice(heroPrice, "")
 			setHero("See crates", CRATES_WIDTH)

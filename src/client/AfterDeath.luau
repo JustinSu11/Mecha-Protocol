@@ -16,6 +16,8 @@ local SMALL = 600
 local WIDE, HIGH, SMALL_WIDE, SMALL_HIGH = 560, 178, 400, 118
 -- From the bottom of the screen. An upright phone has its thumbstick and jump button there.
 local BOTTOM, SMALL_BOTTOM, ABOVE_THUMBS = 30, 10, 170
+-- What a controller's button takes at the left of a choice on a small screen.
+local KEY_ROOM = 28
 local XP_COLOR = Color3.fromHex("#4fb3ff")
 -- Each has a button of its own on a controller, which is free while the player walks around.
 local CHOICES = {
@@ -30,6 +32,12 @@ local wasShown = false
 -- Whether the player already saw here what their last match paid.
 function AfterDeath.wasShown(): boolean
 	return wasShown
+end
+
+-- How much of the screen's bottom the card takes up now.
+local room = 0
+function AfterDeath.room(): number
+	return room
 end
 
 type Choice = { button: TextButton, name: TextLabel, detail: TextLabel, key: TextLabel }
@@ -111,6 +119,7 @@ function AfterDeath.create(parent: Instance): (string, HudText.Earned?, boolean,
 		card.Visible = earned ~= nil and not isDone and not isBusy and isOnFoot(player)
 		wasShown = wasShown or card.Visible
 		listen(card.Visible)
+		room = 0
 		if not card.Visible or not earned then
 			return
 		end
@@ -119,8 +128,9 @@ function AfterDeath.create(parent: Instance): (string, HudText.Earned?, boolean,
 		local width, height = if isSmall then SMALL_WIDE else WIDE, if isSmall then SMALL_HIGH else HIGH
 		width = math.min(width, screen.X - 20)
 		card.Size = UDim2.fromOffset(width, height)
-		card.Position =
-			UDim2.new(0.5, 0, 1, -(if isNarrow then ABOVE_THUMBS elseif isSmall then SMALL_BOTTOM else BOTTOM))
+		local below = if isNarrow then ABOVE_THUMBS elseif isSmall then SMALL_BOTTOM else BOTTOM
+		card.Position = UDim2.new(0.5, 0, 1, -below)
+		room = below + height
 		local side, gap = if isSmall then 10 else 16, if isSmall then 6 else 8
 		title.TextSize, isIn.TextSize = Ui.text(24, 16), Ui.text(15, 12)
 		title.Position = UDim2.fromOffset(side, if isSmall then 7 else 12)
@@ -142,9 +152,11 @@ function AfterDeath.create(parent: Instance): (string, HudText.Earned?, boolean,
 			choice.button.Size = UDim2.fromOffset(each, tall)
 			choice.key.Visible = PadKeys.isUsed()
 			choice.key.Position = UDim2.new(0, if isSmall then 4 else 8, 0.5, 0)
-			choice.name.TextSize, choice.detail.TextSize = Ui.text(20, 15), Ui.text(13, 12)
-			choice.name.Position, choice.name.Size = UDim2.fromScale(0, 0.1), UDim2.fromScale(1, 0.45)
-			choice.detail.Position, choice.detail.Size = UDim2.fromScale(0, 0.54), UDim2.fromScale(1, 0.34)
+			-- On a small screen the words stand in the middle of what the controller's button leaves free.
+			local left = if isSmall and choice.key.Visible then KEY_ROOM else 0
+			choice.name.TextSize, choice.detail.TextSize = Ui.text(20, 15), Ui.text(13, 11)
+			choice.name.Position, choice.name.Size = UDim2.new(0, left, 0.1, 0), UDim2.new(1, -left, 0.45, 0)
+			choice.detail.Position, choice.detail.Size = UDim2.new(0, left, 0.54, 0), UDim2.new(1, -left, 0.34, 0)
 		end
 	end
 end
