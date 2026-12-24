@@ -421,6 +421,7 @@ local REAL: { [string]: { any } } = {
 	ScreenOpened = { "Shop" },
 	InputUsed = { "Touch" },
 	SelectMech = { 1 },
+	SetPartGoal = { "JunkCannon" },
 	Skate = {},
 	SkipFirstFight = {},
 	SpareParts = {},

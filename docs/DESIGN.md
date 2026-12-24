@@ -2010,6 +2010,16 @@ Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and lef
 - The server picks the stock and checks every price and purchase.
 - **How a Robux deal works** (Claude's choice): Roblox sets the price on the product, so a part on sale needs a second, cheaper product. Only parts with both can come up. A deal shows up only if Roblox reports a lower price for it than for the normal product, so the discount is always real.
 
+### A part to work toward
+
+A player can pick one part to work toward. People work faster for a reward the closer they see it is ([Kivetz, Urminsky and Zheng on the goal gradient](https://business.columbia.edu/faculty/research/goal-gradient-hypothesis-resurrected-purchase-acceleration-illusionary-goal)). All of this is Claude's choice.
+
+- **Only parts Scrap buys in the store,** grades 1 to 6, so the way there is always playing. A part they already own can be picked, to get another copy.
+- **It shows the Scrap still missing and about how many good fights that is,** such as "3,600 Scrap to go, about 3 good fights", then "Ready to buy". A good fight is the decent one in [the pay table](#builder-and-validity-rules), 1,600 Scrap, and at least 1 is said. The bar is their Scrap out of the price.
+- **It ends by itself** once they get another copy, bought or found. Selling or fusing a copy first doesn't stop that.
+- **It never pushes.** No timer and no "almost there", and without a goal nothing shows.
+- **The screen isn't designed or built yet.**
+
 ### Shop plan
 
 Justin approved this plan on 2026-12-22. The research, the sources and the assumptions are in [the plan](https://claude.ai/artifact/NgULdM8nBHBhNqaGbgLgUf), which only Justin can open. The prices are Claude's, from research, because Justin left them to Claude on 2026-12-21. The live prices of RIVALS and Blade Ball were read from Roblox on 2026-12-22.

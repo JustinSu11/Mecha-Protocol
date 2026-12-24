@@ -69,6 +69,7 @@ if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
 		require(script.Parent.Alerts).start()
 		require(script.Parent.Remotes.FuseParts).start()
 		require(script.Parent.Remotes.PartStore).start()
+		require(script.Parent.Remotes.PartGoal).start()
 		require(script.Parent.Remotes.MarketStall).start()
 		require(script.Parent.Remotes.WearTitle).start()
 		require(script.Parent.Remotes.WearLook).start()
