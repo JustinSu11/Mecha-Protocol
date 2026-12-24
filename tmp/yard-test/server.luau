@@ -3,6 +3,8 @@
 -- - Workspace.YardView = number: a view of client.luau, 0 gives the game's own camera back.
 -- - Workspace.YardMech = "small" | "giant" | "lopsided": the player's mech, already out in the yard.
 -- - Workspace.YardStart = true: starts a match. Workspace.YardEnd = true: ends it. Workspace.SlowRise = seconds for the ride up.
+-- - Workspace.YardDock = the same names, or "starter": the player's mech, left in the dock with the player on foot beside it.
+-- - Workspace.YardLose = true: a bot wrecks the player's mech in the arena, and 4 seconds later the match ends.
 -- - Workspace.YardCrowd = true: twelve parked mechs all over the yard, as if other players were there.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -11,6 +13,7 @@ local Server = script.Parent.Server
 local Trial = ReplicatedStorage.YardTrial
 local Builds = require(Trial.builds)
 local Plan = require(Trial.giant_plan)
+Builds.starter = require(ReplicatedStorage.Shared.StarterKit).build
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
 local Docks = require(Server.Docks)
 local Dome = require(Server.Dome)
@@ -588,6 +591,33 @@ workspace:GetAttributeChangedSignal("YardMech"):Connect(function()
 		putOut(Plan.axes(yard, slot) * CFrame.new(0, 180, 2000))
 		say("the mech is out in the yard")
 	end)
+end)
+workspace:GetAttributeChangedSignal("YardDock"):Connect(function()
+	run("another mech", function()
+		give(workspace:GetAttribute("YardDock"))
+		player:SetAttribute("Guide", nil)
+		say("the mech stands in its dock")
+	end)
+end)
+workspace:GetAttributeChangedSignal("YardLose"):Connect(function()
+	if workspace:GetAttribute("YardLose") then
+		workspace:SetAttribute("YardLose", nil)
+		run("another mech", function()
+			local mech = assert(Docks.piloted(player), "the player isn't in the mech")
+			local squad = mech:GetAttribute("Squad")
+			for _, bot in mechs:GetChildren() do
+				if bot ~= mech and bot:GetAttribute("InMatch") and bot:GetAttribute("Squad") ~= squad then
+					for index in PlayerData.get(player).builds[PlayerData.get(player).selected] do
+						MechHealth.hitPart(mech, index, 1e6, bot, "Shot")
+					end
+					break
+				end
+			end
+			task.wait(4)
+			check(Docks.piloted(player) ~= mech, "the player's mech is a wreck")
+			Match.command("end")
+		end)
+	end
 end)
 workspace:GetAttributeChangedSignal("YardStart"):Connect(function()
 	if workspace:GetAttribute("YardStart") then
