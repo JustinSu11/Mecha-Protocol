@@ -1,0 +1,15 @@
+Close-up speed test and fifth look, 24 December 2026, tmp/vfx-fps 92645a00 against dev c5077c01, local copy, one player.
+
+CHECK OF LOAD 36 (before the measuring, other Studio windows were in playtests, so its FPS say nothing)
+New effects: flashes, flying shots, hits and smoke all show. The farthest gun is 464 studs from the camera.
+Effects of dev: many shots and some hits, no flash in three stills. That is how the game of dev behaves: it shows at most
+12 copies of a frequent effect at once and leaves out the rest. So the test compares what each version costs in a heavy
+fight, not the cost of equal amounts of effects.
+19 mechs were loaded for the player, not 32.
+
+LOOKS
+Times in the file names are about right. No errors from the effect scripts.
+The dome's color still ends in a straight line on the ground, fainter than before: the shell's own fill in
+src/client/Round.luau (SHELL_FILL) has no fade, only the solid copy got one.
+
+MEASURING: not done yet, it waits for a quiet PC.
