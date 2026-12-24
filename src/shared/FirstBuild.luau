@@ -117,8 +117,12 @@ function FirstBuild.part(entries: { Inventory.Entry }): Inventory.Entry?
 end
 
 -- Where the first new weapon goes by itself: the free spot closest to the mirror image of a gun the mech has, so a
--- cannon on the right shoulder gets its partner on the left one. Nothing if it fits nowhere.
+-- cannon on the right shoulder gets its partner on the left one. Nothing for any other kind of part, and nothing if the
+-- mech couldn't fight with it anywhere.
 function FirstBuild.spot(build: BuildRules.Build, id: string, owned: { [string]: number }): BuildEdit.Snap?
+	if Parts.list[id].kind ~= "Weapon" then
+		return nil
+	end
 	local spots = MechLayout.place(build)
 	local across: MechLayout.Vec? = nil
 	for index, placed in build do
@@ -148,7 +152,8 @@ function FirstBuild.spot(build: BuildRules.Build, id: string, owned: { [string]:
 				local away = x * x + y * y + z * z
 				-- A gun has to look forward from there.
 				if away < least and not step.blocked and step.spot.back.z > 0.9 then
-					if #MechLayout.problems(BuildEdit.add(build, id, at, step.turn)) == 0 then
+					local with = BuildEdit.add(build, id, at, step.turn)
+					if #MechLayout.problems(with) == 0 and #BuildRules.problems(with, owned) == 0 then
 						best, least = at, away
 					end
 				end
