@@ -21,6 +21,9 @@ local HOLD_VIEW = 0.5
 local ON_FOOT = 14
 -- The server destroys a wrecked mech just before its pilot dies. How long that may take to arrive here, in seconds.
 local DEATH_WAIT = 0.1
+-- The new clone stands at a spawn point until the server has loaded its rig, for 5 seconds at most. How long to wait
+-- for that, in seconds.
+local HOME_WAIT = 6
 -- How much room the camera keeps to a wall.
 local WALL_GAP = 4
 -- Roblox throws an error for a sphere cast of more than 1,024 studs.
@@ -120,14 +123,28 @@ local function guard()
 	-- How high the mech reaches, what the camera makes of that so far, when it was measured, and how high above its middle
 	-- the camera turns.
 	local reaches, top, measuredAt, lift = 0, 0, 0, 0
+	-- The view of the last frame.
+	local last: CFrame? = nil
 	RunService:BindToRenderStep("MechCameraWalls", Enum.RenderPriority.Camera.Value + 1, function(step: number)
 		local camera, root = workspace.CurrentCamera, followed
-		if not camera or not root or not root.Parent or camera.CameraSubject ~= root then
+		if not camera or not root then
 			subject, view = nil, nil
 			return
 		end
 		if camera.CameraType == Enum.CameraType.Scriptable then
 			view = nil
+			return
+		end
+		-- The mech was destroyed, and the next one to watch isn't here yet. Roblox's camera would zoom into the wreck.
+		if not root:IsDescendantOf(workspace) then
+			view = nil
+			if subject == root and last then
+				camera.CFrame = last
+			end
+			return
+		end
+		if camera.CameraSubject ~= root then
+			subject, view = nil, nil
 			return
 		end
 		local middle = root.Position
@@ -189,6 +206,7 @@ local function guard()
 		wanted = math.min(CameraBoom.zoom(wanted, distance, NEAREST, held), FARTHEST)
 		length = CameraBoom.next(length, wanted, clear, ahead, step)
 		camera.CFrame += pivot + way * length - camera.CFrame.Position
+		last = camera.CFrame
 	end)
 end
 
@@ -250,7 +268,7 @@ end
 
 -- Call when the player's own mech is gone. It returns once the camera is back at the pilot. If the mech was wrecked, the
 -- pilot died with it, and the camera would sit inside the body in the rig. So it stays at the wreck then, until they
--- wake up as a new clone.
+-- wake up as a new clone and the server has brought them to their rig.
 function MechCamera.leave()
 	followed = nil
 	local player, camera = Players.LocalPlayer, workspace.CurrentCamera
@@ -273,10 +291,17 @@ function MechCamera.leave()
 				clone:WaitForChild(name, 10)
 			end
 		end
+		ends = os.clock() + HOME_WAIT
+		while clone and not clone:GetAttribute("Home") and not followed and os.clock() < ends do
+			RunService.Heartbeat:Wait()
+		end
 	end
 	RunService:UnbindFromRenderStep("LastView")
 	camera.CameraType = Enum.CameraType.Custom
-	MechCamera.release()
+	-- They can already watch or pilot another mech by now, and then the camera belongs there.
+	if not followed then
+		MechCamera.release()
+	end
 end
 
 return MechCamera

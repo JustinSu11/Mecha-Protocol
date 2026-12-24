@@ -27,6 +27,10 @@ local function newBody(health: number, late: boolean?): any
 	return {
 		humanoid = humanoid,
 		arrived = arrived,
+		home = nil,
+		GetAttribute = function(self, name: string)
+			return if name == "Home" then self.home else nil
+		end,
 		FindFirstChildOfClass = function()
 			return if arrived.Humanoid then humanoid else nil
 		end,
@@ -45,9 +49,11 @@ local services: { [string]: any } = {
 		end,
 	},
 	RunService = {
-		BindToRenderStep = function(_, _, _, step)
-			drawing = step
-			step()
+		BindToRenderStep = function(_, name, _, step)
+			if name == "LastView" then
+				drawing = step
+				step()
+			end
 		end,
 		UnbindFromRenderStep = function()
 			drawing = nil
@@ -75,11 +81,15 @@ local MechCamera = luau.load(luau.compile(fs.readFile("src/client/MechCamera.lua
 		workspace = { CurrentCamera = camera },
 		script = { Parent = { WaitForChild = function() end } },
 		require = function()
-			return {}
+			return {
+				start = function()
+					return 140
+				end,
+			}
 		end,
 		Enum = {
 			CameraType = { Custom = "Custom", Scriptable = "Scriptable" },
-			RenderPriority = { Last = { Value = 2000 } },
+			RenderPriority = { Camera = { Value = 200 }, Last = { Value = 2000 } },
 		},
 		Vector3 = { zAxis = {} },
 		os = {
@@ -87,7 +97,7 @@ local MechCamera = luau.load(luau.compile(fs.readFile("src/client/MechCamera.lua
 				return clock
 			end,
 		},
-		task = { delay = function() end },
+		task = { delay = function() end, spawn = function() end },
 	},
 })()
 
@@ -121,9 +131,18 @@ camera.CameraType, camera.CFrame = "Custom", "somewhere else"
 assert(drawing, "Nothing holds the view at the wreck")
 drawing()
 assert(camera.CFrame == "at the wreck", "Roblox took the view away from the wreck")
-player.Character = newBody(100, true)
+-- The clone stands at a spawn point at first. The server needs up to 5 seconds until its rig has loaded.
+local clone = newBody(100, true)
+local wokeAt = clock
+beat = function()
+	assert(camera.CameraType == "Scriptable", "The spawn point shows before the clone is at its rig")
+	clone.home = if clock > wokeAt + 4.9 then true else nil
+end
+player.Character = clone
 assert(coroutine.resume(added :: thread, player.Character))
 assert(isBack, "It never comes back from the wreck")
+assert(clone.home, "The spawn point shows before the clone is at its rig")
+assert(clock < wokeAt + 5.1, "The view stays at the wreck though the clone is at its rig")
 for _, name in { "Humanoid", "HumanoidRootPart", "Head" } do
 	assert(player.Character.arrived[name], `The camera goes to a clone without its {name}`)
 end
@@ -146,5 +165,38 @@ assert(added == nil and camera.CameraType == "Custom", "It waits for a new clone
 assert(not drawing, "The view is still held after the pilot got out")
 assert(camera.CameraSubject == player.Character.humanoid, "The camera isn't on the pilot who got out")
 assert(frames <= 12, `A pilot who got out waits {frames} frames for the camera`)
+
+-- WATCH and PRACTICE on the card after a death can put the camera on another mech before this is done.
+start(0)
+waiting = coroutine.create(MechCamera.leave)
+assert(coroutine.resume(waiting))
+local watched = { Name = "Root of the mech they watch" }
+MechCamera.follow({}, watched)
+player.Character = newBody(100)
+wokeAt = clock
+assert(coroutine.resume(added :: thread, player.Character))
+assert(clock < wokeAt + 0.1, "The mech they watch only shows once their clone is at its rig")
+assert(coroutine.status(waiting) == "dead" and camera.CameraType == "Custom", "The view stayed at the wreck")
+assert(camera.CameraSubject == watched, "The camera left the mech that the player watches")
+assert(player.CameraMaxZoomDistance > 14, "The camera is as close to the watched mech as to a pilot on foot")
+
+-- If the server never brings them to a rig, the player still gets the camera back.
+start(0)
+waiting = coroutine.create(MechCamera.leave)
+assert(coroutine.resume(waiting))
+player.Character = newBody(100)
+wokeAt = clock
+assert(coroutine.resume(added :: thread, player.Character))
+assert(coroutine.status(waiting) == "dead" and clock < wokeAt + 10, "The view stays at the wreck forever")
+assert(camera.CameraSubject == player.Character.humanoid, "The camera isn't on the clone without a rig")
+
+-- That wait is only a way out. The server has to say so as soon as they are at their rig.
+local docks = fs.readFile("src/server/Docks.luau")
+local wakes = assert(string.find(docks, "local function wakeUp", 1, true))
+local brings = assert(string.find(docks, "Docks.bringHome(player)", wakes, true))
+assert(
+	string.find(docks, 'character:SetAttribute("Home", true)', brings, true),
+	"The server doesn't say that the clone is at its rig"
+)
 
 print("wreckView: ok")
