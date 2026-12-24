@@ -102,7 +102,12 @@ function Practice.start(yard: Model, mechOf: (Player) -> Model?)
 			for _, player in Players:GetPlayers() do
 				local mech = mechOf(player)
 				if mech then
-					update(player, mech)
+					-- An error for one player is logged, or the practice arenas would stop for everybody.
+					xpcall(update, function(problem)
+						warn(
+							`The practice arena check for {player.UserId} failed: {debug.traceback(tostring(problem))}`
+						)
+					end, player, mech)
 				end
 			end
 		end
