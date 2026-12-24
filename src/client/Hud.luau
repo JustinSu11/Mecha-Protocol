@@ -327,7 +327,7 @@ local function createPanel(parent: Instance): Panel
 	local percentText = text(head, "", 30, Ui.fonts.number, Ui.colors.bone)
 	local name = text(head, "POWER", 14, Ui.fonts.title, Ui.colors.bone)
 	name.Position = UDim2.fromOffset(PERCENT_WIDTH, -4)
-	local limit = text(head, "explodes at 25%", 13, Ui.fonts.strong, Ui.colors.scrap)
+	local limit = text(head, "explodes at 25%", 13, Ui.fonts.strong, Ui.colors.warn)
 	limit.Position = UDim2.fromOffset(0, -4)
 	limit.TextXAlignment = Enum.TextXAlignment.Right
 	-- Yellow, as in the design. Red was hard to read on the orange ground, and the outline keeps it apart from the
