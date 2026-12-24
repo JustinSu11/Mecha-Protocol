@@ -13,6 +13,7 @@ local BotWalk = require(script.Parent.BotWalk)
 local Bots = require(script.Parent.Bots)
 local Collisions = require(script.Parent.Collisions)
 local Docks = require(script.Parent.Docks)
+local Dome = require(script.Parent.Dome)
 local Fights = require(script.Parent.Fights)
 local Leaving = require(script.Parent.Leaving)
 local MechAssembly = require(script.Parent.MechAssembly)
@@ -396,6 +397,7 @@ function BotSquads.board(count: number, hangar: Hangar): { { airlock: Model, mec
 				mech:PivotTo(spotIn(squad.airlock, lane, hangar) * member.lift)
 			end
 			mech:SetAttribute("InMatch", true)
+			mech:SetAttribute("Ceiling", Dome.ceiling())
 			fighting[mech] = { squad = squad.number, name = member.name }
 			table.insert(mechs, mech)
 		end
