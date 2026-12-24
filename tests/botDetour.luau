@@ -462,7 +462,11 @@ environment.workspace.Raycast = function(_, from, way)
 	return nil
 end
 -- How far a Junk-Grade Bucket of Bolts and Scrap Cannon reach, from the part list in DESIGN.
-local GUNS = { car = { id = "JunkScattergun", reach = 500 }, tank = { id = "JunkCannon", reach = 2000 } }
+local GUNS = {
+	car = { id = "JunkScattergun", reach = 500 },
+	tank = { id = "JunkCannon", reach = 2000 },
+	strafe = { id = "JunkCannon", reach = 2000 },
+}
 local function duel(steer: string, enemyAt)
 	local gunned = newMech(steer, Vector3.zero, Vector3.new(0, 0, -1))
 	local blocks = {
@@ -520,21 +524,40 @@ for _, steer in { "car", "tank" } do
 	end
 end
 
--- A wall right behind it, with its enemy close in front: it backs into the wall and has to find another way to move.
-for _, steer in { "car", "tank" } do
-	walls = { { at = Vector3.new(0, 0, WIDE + 10), size = Vector3.new(2000, 0, 10) } }
-	local gunned = duel(steer, Vector3.new(0, 0, -120))
+-- The longest that a bot doesn't get `studs` away in 40 seconds of a fight, in seconds.
+local function longestStay(steer: string, enemyAt, studs: number): number
+	local gunned = duel(steer, enemyAt)
 	local from, still, longest = Vector3.zero, 0, 0
 	for _ = 1, 40 / FRAME do
 		run(gunned)
 		still += FRAME
-		if (gunned.PrimaryPart.Position - from).Magnitude > 8 then
+		if (gunned.PrimaryPart.Position - from).Magnitude > studs then
 			from, still = gunned.PrimaryPart.Position, 0
 		end
 		longest = math.max(longest, still)
 	end
-	assert(longest < 4, `A {steer} bot with a wall behind it stood still for {longest // 1} seconds`)
 	gunned.Parent, gunned.PrimaryPart = nil, nil
+	return longest
+end
+-- A wall right behind it, with its enemy close in front: it backs into the wall and has to find another way to move.
+for _, steer in { "car", "tank" } do
+	walls = { { at = Vector3.new(0, 0, WIDE + 10), size = Vector3.new(2000, 0, 10) } }
+	local longest = longestStay(steer, Vector3.new(0, 0, -120), 8)
+	assert(longest < 4, `A {steer} bot with a wall behind it stood still for {longest // 1} seconds`)
+end
+-- Wrecks behind it and on both sides, and its enemy far off in front. In a match on 2026-12-24 a bot on legs stepped to the
+-- side and back between them for 28 seconds, although the way ahead was free. Once it has room to turn, and once it only
+-- just fits.
+for _, gap in { 7, 3 } do
+	for _, steer in { "strafe", "car", "tank" } do
+		walls = {
+			{ at = Vector3.new(0, 0, WIDE + 8), size = Vector3.new(130, 0, 10) },
+			{ at = Vector3.new(-WIDE - gap - 5, 0, 0), size = Vector3.new(10, 0, 100) },
+			{ at = Vector3.new(WIDE + gap + 5, 0, 0), size = Vector3.new(10, 0, 100) },
+		}
+		local longest = longestStay(steer, Vector3.new(0, 0, -1200), 40)
+		assert(longest < 10, `A {steer} bot between three wrecks stood still for {longest // 1} seconds`)
+	end
 end
 
 -- Two bots that hunt each other around a wreck have to find each other and fight ("Bots walk up to enemies, circle and
