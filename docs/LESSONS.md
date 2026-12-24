@@ -601,3 +601,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-23
 - **Check:** by eye: cover the name and tell the grade, see the [part direction guide](references/part-direction/README.md#first-which-grade-is-it)
 - **Repeats:** 0
+
+### L64. Try an animation on the mechs players build, in every way they move
+
+- **Meant:** The spider legs were only tried on our own sample mech, with four legs far apart. On the spider mech Danny built they flickered, while it turned and while it walked. Legs that sit close together do that.
+- **Sure:** yes
+- **Do:** Before calling a movement done, try it on builds at the edge of what the builder allows: many legs, legs right next to each other, and legs far apart. Let each one walk ahead, go sideways, turn on the spot, do both at once, and look left and right quickly. Measure what the eye would see, such as steps a second and how far each piece of a leg turns in one frame, on standing legs too. Don't raise a limit for the case that breaks it: that one is the bug.
+- **From:** Justin, 2026-12-24
+- **Check:** `tests/walk.luau`
+- **Repeats:** 0
