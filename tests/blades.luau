@@ -301,6 +301,25 @@ table.clear(hits)
 pass(10)
 assert(near(#hits, 10 * 10 / 1.38, 5), `Empty blades cut {#hits} times in 10 seconds`)
 
+-- A blade that hangs in the air takes nothing from one that touches: eight blades of which one touches cut as often as a
+-- single blade, and with two that touch as often as two.
+local function rateWith(touching: number, count: number): number
+	clear()
+	local held: { Block }, cubes: { Block } = {}, {}
+	for i = 1, count do
+		table.insert(held, { id = "JunkBlade", at = Vector3.new(i * 20, 0, 0) })
+		table.insert(cubes, { id = "JunkCube", at = Vector3.new(i * 20, 0, if i <= touching then -27 else -40) })
+	end
+	mech(held)
+	mech(cubes)
+	pass(3)
+	return #hits / 3
+end
+assert(near(rateWith(1, 8), 4.48, 0.8), `One of eight blades cuts {#hits / 3} times a second`)
+local two = rateWith(2, 2)
+assert(two > 4.48 and near(rateWith(2, 8), two, 0.8), `Two of eight blades cut {#hits / 3} times a second`)
+assert(near(rateWith(4, 8), 14.2, 1.5), `Four of eight blades cut {#hits / 3} times a second`)
+
 -- What it can't hurt costs it nothing.
 clear()
 saw = mech({ { id = "JunkBlade", at = ZERO } })

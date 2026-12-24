@@ -9,11 +9,11 @@ Saw.ENERGY = 1.38
 Saw.CARRIES = 4
 -- A blade this close to a part touches it, in studs. The mechs of two players are never quite where the server sees them.
 Saw.REACH = 2
--- Cuts a second of all blades of a mech together, by how many it has: Robocraft's last numbers, of November 15, 2023.
+-- Cuts a second of all blades of a mech together, by how many of them touch an enemy: Robocraft's last numbers, of November 15, 2023.
 -- More than twelve add nothing.
 local RATES = { { 1, 4.48 }, { 4, 14.2 }, { 6, 14.9 }, { 12, 29.85 } }
 
--- Seconds between two cuts of the same blade on a mech with `count` blades.
+-- Seconds between two cuts of the same blade while `count` blades of its mech touch an enemy.
 function Saw.every(count: number): number
 	local last = RATES[1]
 	for _, step in RATES do
