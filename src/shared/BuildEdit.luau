@@ -227,6 +227,9 @@ function BuildEdit.mirrorTurn(id: string, at: Snap, turn: number, twin: Snap, li
 	local target = across(first.position, line)
 	local best, bestAt, bestScore = 0, twin, -math.huge
 	for turns = 0, 3 do
+		if MechLayout.turned(id, twin.face, turns) ~= turns then
+			continue
+		end
 		local spot = MechLayout.gridSpot(id, twin.cell, twin.face, turns)
 		local at2 = twin
 		local function shift(axis: number): number
@@ -340,7 +343,7 @@ function BuildEdit.plan(
 	owned: { [string]: number },
 	line: number?
 ): { Step }
-	local turn = BuildEdit.turnOn(id, at.face, turns)
+	local turn = MechLayout.turned(id, at.face, BuildEdit.turnOn(id, at.face, turns))
 	local spot = MechLayout.gridSpot(id, at.cell, at.face, turn)
 	local first: Step = { at = at, turn = turn, spot = spot, blocked = blocked(build, spots, id, at, turn, owned) }
 	local twin = if mirror then BuildEdit.mirrorSnap(at, line) else nil

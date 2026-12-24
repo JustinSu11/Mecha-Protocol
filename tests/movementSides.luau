@@ -157,7 +157,7 @@ for index, placed in flat do
 	assert(placed.id ~= "JunkHoverPad" or MechLayout.place(flat)[index].up.y == 1)
 end
 -- Lying flat it reaches further out. Whatever is already there stays, also when it comes later in the list, and the pad
--- goes back to the player.
+-- moves over to where it has room.
 local crowded: BuildRules.Build = {
 	{ id = "JunkFrame", cell = cell(-1, -1, 0), face = 1, grid = BuildRules.GRID },
 	{ id = "JunkHoverPad", parent = 1, cell = cell(1, 0, 0), face = RIGHT },
@@ -166,11 +166,150 @@ local crowded: BuildRules.Build = {
 	{ id = "JunkCube", parent = 4, cell = cell(2, 0, 0), face = TOP },
 	{ id = "JunkCube", parent = 5, cell = cell(3, 0, 0), face = RIGHT },
 }
-local cubes = 0
-for _, placed in assert(MechLayout.read(crowded)) do
-	assert(placed.id ~= "JunkHoverPad", "Two parts share a cell")
-	cubes += if placed.id == "JunkCube" then 1 else 0
+
+-- How many parts of a build don't move it, and how many do.
+local function counts(build: BuildRules.Build): (number, number)
+	local others, movers = 0, 0
+	for _, placed in build do
+		if Parts.list[placed.id].kind == "Movement" then
+			movers += 1
+		else
+			others += 1
+		end
+	end
+	return others, movers
 end
-assert(cubes == 4, `A pad pushed out {4 - cubes} blocks`)
+local function shareCells(build: BuildRules.Build): boolean
+	local each = MechLayout.cells(build)
+	local taken: { [string]: boolean } = {}
+	for _, cells in each do
+		for _, c in cells do
+			if taken[MechLayout.cellKey(c)] then
+				return true
+			end
+			taken[MechLayout.cellKey(c)] = true
+		end
+	end
+	return false
+end
+local eased = assert(MechLayout.read(crowded))
+assert(#eased == #crowded and not shareCells(eased), "The pad and the blocks don't fit together")
+
+-- The alpha test found these on 2026-12-24. The lower leg was saved tilted. It stands up where it has room, and the
+-- upper one, which was fine all along, isn't the one that goes.
+local stacked = assert(MechLayout.read({
+	{ id = "JunkFrame", cell = cell(-1, -1, 0), face = 1, grid = BuildRules.GRID },
+	{ id = "JunkSpiderLeg", parent = 1, cell = cell(-2, -1, 0), face = LEFT, turn = 1 },
+	{ id = "JunkSpiderLeg2", parent = 1, cell = cell(-2, 0, 0), face = LEFT },
+	{ id = "JunkCannon", parent = 1, cell = cell(0, 1, 0), face = TOP },
+}))
+assert(#stacked == 4 and not shareCells(stacked) and #MechLayout.problems(stacked) == 0)
+for index, spot in MechLayout.place(stacked) do
+	local isLeg = Parts.list[stacked[index].id].kind == "Movement"
+	assert(not isLeg or spot.up.y == 1, "A leg is still tilted though it has room to stand")
+end
+-- Mechs that stand on a tilted leg alone, and can't once it stands up, keep it as it was.
+local propped: BuildRules.Build = {
+	{ id = "JunkFrame", cell = cell(-1, 1, 0), face = 1, grid = BuildRules.GRID },
+	{ id = "JunkLauncher2", parent = 1, cell = cell(0, 2, -2), face = FRONT, turn = 3 },
+	{ id = "JunkQuadLeg", parent = 1, cell = cell(-2, 1, -1), face = LEFT, turn = 3 },
+	{ id = "JunkFrame", parent = 1, cell = cell(-1, 3, -1), face = TOP },
+	{ id = "JunkQuadLeg", parent = 4, cell = cell(1, 4, -2), face = RIGHT, turn = 3 },
+	{ id = "JunkCube", parent = 4, cell = cell(-2, 3, -2), face = LEFT, turn = 1 },
+	{ id = "JunkCube", parent = 6, cell = cell(-2, 3, -3), face = FRONT },
+	{ id = "JunkCube", parent = 1, cell = cell(1, 1, 0), face = RIGHT },
+}
+assert(#MechLayout.problems(propped, true) == 0, "The mech couldn't fight before either")
+local prop = assert(MechLayout.read(propped))
+assert(#prop == #propped and #MechLayout.problems(prop) == 0, MechLayout.problems(prop)[1])
+
+-- Random mechs from before the update, with movement parts on any side and turned any way, on today's grid and on the
+-- 20-stud cells before it. Each one that could fight still can, and no block or gun is ever lost.
+local random = 4242
+local function roll(most: number): number
+	random = random * 48271 % 2147483647
+	return random % most + 1
+end
+local MOVERS: { string } = {}
+for id, part in Parts.list do
+	if part.kind == "Movement" and part.grade == 1 then
+		table.insert(MOVERS, id)
+	end
+end
+table.sort(MOVERS)
+local fought, stoodUp = 0, 0
+for trial = 1, 240 do
+	local isCoarse = trial % 4 == 0
+	local build: BuildRules.Build = { { id = "JunkFrame", cell = cell(-1, -1, 0), face = 1, grid = BuildRules.GRID } }
+	if isCoarse then
+		build[1].cell, build[1].grid = cell(0, 0, 0), nil
+	end
+	local function cellsOf(placed: BuildRules.Placed): { MechLayout.Cell }
+		if isCoarse then
+			return { placed.cell :: MechLayout.Cell }
+		end
+		local _, cells = MechLayout.gridSpot(placed.id, placed.cell :: any, placed.face :: number, placed.turn, true)
+		return cells
+	end
+	local taken: { [string]: number } = {}
+	for _, c in cellsOf(build[1]) do
+		taken[MechLayout.cellKey(c)] = 1
+	end
+	for _ = 1, if isCoarse then 40 else 120 do
+		local kind = roll(10)
+		local id = if kind <= 4 then "JunkFrame" elseif kind <= 9 then MOVERS[roll(#MOVERS)] else "JunkCannon"
+		local from = build[roll(#build)]
+		if not MechLayout.holds(from.id) then
+			continue
+		end
+		local cells = cellsOf(from)
+		local under, face, turns = cells[roll(#cells)], roll(6), roll(4) - 1
+		local out = MechLayout.faceOut(face)
+		local placed: BuildRules.Placed = {
+			id = id,
+			parent = table.find(build, from),
+			cell = cell(under.x + out.x, under.y + out.y, under.z + out.z),
+			face = face,
+			turn = if turns ~= 0 then turns else nil,
+		}
+		local isFree = true
+		for _, c in cellsOf(placed) do
+			isFree = isFree and not taken[MechLayout.cellKey(c)]
+		end
+		if isFree then
+			table.insert(build, placed)
+			for _, c in cellsOf(placed) do
+				taken[MechLayout.cellKey(c)] = #build
+			end
+			if not isCoarse and string.find(MechLayout.problems(build, true)[1] or "", "Too big") then
+				table.remove(build)
+				for _, c in cellsOf(placed) do
+					taken[MechLayout.cellKey(c)] = nil
+				end
+			end
+		end
+	end
+	local was = if isCoarse then MechLayout.fromCoarse(build, true) else MechLayout.tidy(build, true)
+	assert(isCoarse or #was == #build, "The random mech has parts that nothing holds")
+	local now = assert(MechLayout.read(build), "A mech is gone")
+	local others = counts(was)
+	assert(counts(now) >= others, `Mech {trial} lost {others - counts(now)} blocks or guns`)
+	assert(not shareCells(now), `Two parts of mech {trial} share a cell`)
+	if #MechLayout.problems(was, true) == 0 then
+		fought += 1
+		assert(#MechLayout.problems(now) == 0, `Mech {trial} can't fight any more: {MechLayout.problems(now)[1]}`)
+		local isUpright = true
+		for index, spot in MechLayout.place(now) do
+			isUpright = isUpright and (Parts.list[now[index].id].kind ~= "Movement" or spot.up.y == 1)
+		end
+		stoodUp += if isUpright then 1 else 0
+	end
+	for index, spot in MechLayout.place(now) do
+		assert(not Parts.list[now[index].id].hover or spot.up.y == 1, `Mech {trial} has a pad on its edge`)
+	end
+end
+assert(fought > 100, `Only {fought} random mechs could fight`)
+-- These mechs are packed much tighter than anything a player builds, so some can only fight on a tilted leg.
+assert(stoodUp > 0.8 * fought, `Only {stoodUp} of {fought} mechs stand on upright legs now`)
 
 print("ok: movement parts stand upright and only go where they can")
