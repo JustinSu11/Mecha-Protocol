@@ -544,6 +544,7 @@ Mechs tower over pilots the way giant robots do in Power Rangers. A pilot standi
 - **Starting size:** a typical mech is about 100 studs tall, around 20 times a 5-stud pilot. The builder allows up to 120 studs in each direction.
 - **The hangar is built for both sizes.** Every dock fits the largest mech.
 - **The piloting rig is on the ground floor of the dock,** and so are the builder controls. Players never need stairs, lifts or catwalks to pilot or build.
+- **What a pilot uses fits a pilot, not a mech.** Justin said on 2026-12-24 that the pilot rig and the build desk had the wrong scale: they were drawn for someone about 10 studs tall. For a 5-stud pilot, the rig is 8 studs high with about 7 between its arms, and the desk is 11 wide with its worktop at 3 (Claude's numbers). [station.luau](../models/map/station.luau) gives the rig and desk of a dock that size.
 - **Every dock has catwalks around the mech.** They are optional, for getting a close look at the upper parts and showing off the size.
 - **Getting around on foot:** pilots need trams or quick travel between docks, the spectator area, the practice arenas and the elevator. The wider ring makes a full lap on foot impractical. For now, a Travel menu takes players on foot to their own dock or any stop placed in the map.
 - **It has to feel heavy.** Slow, weighty steps, dust and deep sound sell the size more than extra height does. Steps never shake the camera.
