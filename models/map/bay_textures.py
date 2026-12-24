@@ -374,7 +374,8 @@ MARKS |= {
     "fans": (0, 1280, 512, 512),
     "crest": (512, 1280, 512, 512),
     "strip": (1024, 1280, 1024, 128),
-    "load": (1024, 1408, 1024, 192),
+    "shade": (1024, 1408, 768, 192),
+    "blob": (1792, 1408, 256, 192),
     "lift": (1024, 1600, 1024, 192),
     "danger": (0, 1792, 1024, 256),
     "lane": (1024, 1792, 1024, 256),
@@ -411,7 +412,6 @@ def marks(folder):
     draw("keep", keep, yellow)
     draw("bay", lambda d, w, h: d.text((w / 2, h / 2), "BAY", 255, font(280, HEAVY), "mm"), white)
     draw("strip", lambda d, w, h: [d.polygon([(k * 128 - 64, h), (k * 128, h), (k * 128 + 128, 0), (k * 128 + 64, 0)], 255) for k in range(-1, 9)], yellow)
-    draw("load", lambda d, w, h: d.text((w / 2, h / 2), "MAX LOAD 9000 T", 255, font(108, HEAVY), "mm"), white)
     draw("lift", lambda d, w, h: d.text((w / 2, h / 2), "ARENA LIFT", 255, font(150, HEAVY), "mm"), white)
     draw("danger", lambda d, w, h: (d.polygon([(24, h - 24), (134, 30), (244, h - 24)], 255), d.polygon([(134, 80), (120, 170), (148, 170)], 0), d.ellipse([122, 184, 146, 208], 0), d.text((280, h / 2), "MOVING MECHS", 255, font(92, HEAVY), "lm")), yellow)
     draw("lane", lambda d, w, h: d.text((w / 2, h / 2), "MECH LANE", 255, font(150, HEAVY), "mm"), white)
@@ -455,6 +455,10 @@ def marks(folder):
         return 0.5 * np.maximum(band(90), band(w - 90)) * tread * step(0.3, 0.6, fine[at] * 0.4 + big[at] * 0.6) * step(0, 0.12, v / h) * (1 - step(0.86, 1, v / h))
 
     stain("tracks", tracks, color("1b1b1d"))
+    # Soft shadows, because the ambient light in Roblox throws none: one that fades upwards, and one under things that stand.
+    soft = color("14161a")
+    stain("shade", lambda u, v, w, h, at: 0.78 * np.clip((v - 4) / (h - 8), 0, 1) ** 1.7, soft)
+    stain("blob", lambda u, v, w, h, at: 0.72 * (1 - step(0.45, 0.98, np.hypot(u / w - 0.5, v / h - 0.5) * 2)), soft)
     Image.fromarray((np.clip(np.dstack([paint, alpha]), 0, 1) * 255 + 0.5).astype(np.uint8)).save(os.path.join(folder, "marks_color.png"))
 
 

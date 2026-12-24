@@ -22,6 +22,8 @@ DOCK = 4170
 DOOR, WALL, ROOF, BEAMS = 3575 - DOCK, 4480 - DOCK, 440, 394
 WIDE, HIGH = 360, 350
 STAGE = 0.4  # the top of the turntable
+# The floor is one picture in three colors.
+LANE, APRON, WALK = "#6d7479", "#d2d0ca", "#c7682a"
 TURN = math.tan(math.pi / 32)
 FIELD, RIB = 86, 24  # a wall is made of fields between ribs, 110 studs apart
 PITCH = FIELD + RIB
@@ -53,6 +55,7 @@ class Mesh:
         self.name, self.sheet = name, sheet
         self.points, self.faces, self.uvs, self.normals = [], [], [], []
         self.pick = random.Random(name)
+        self.tint = None
 
     def face(self, points, uvs, normals=None):
         """Corners against the clock, seen from outside. With normals, those say where outside is: Roblox hides the back of a face."""
@@ -264,7 +267,7 @@ class Mesh:
         x = x0
         for c in row:
             w = high * c[2] / c[3] * wide / width
-            self.plate(x + gap / 2, y0 + gap / 2, w - gap, high - gap, z, self.pick.uniform(*thick), cell=c, bevel=0.9, cut=cut)
+            self.plate(x + gap / 2, y0 + gap / 2, w - gap, high - gap, z, self.pick.uniform(*thick), cell=c, side="dark", bevel=0.9, cut=cut)
             x += w
 
 
@@ -380,6 +383,61 @@ def field_high(kind):
     return m
 
 
+def field_shade():
+    """The soft shadows of a field: on the floor in front of it, under its ledges and beside its ribs."""
+    m = Mesh("WallShade", "marks")
+    x, y, w, h = MARKS["shade"]
+    u0, u1, light, dark = (x + 4) / N, (x + w - 4) / N, 1 - (y + 2) / N, 1 - (y + h - 2) / N
+
+    def fade(a, b, c, d):
+        """Dark from a to b, clear at c and d, against the clock."""
+        m.face([a, b, c, d], [(u0, dark), (u1, dark), (u1, light), (u0, light)])
+
+    s = FIELD / 2
+    out = s + RIB / 2
+    fade((out, 0.12, 15), (-out, 0.12, 15), (-out, 0.12, 62), (out, 0.12, 62))
+    fade((-s, 43, 2.6), (s, 43, 2.6), (s, 66, 2.6), (-s, 66, 2.6))
+    for top, deep, z in ((119, 34, 2.6), (209.5, 30, 7.4), (356, 40, 7.4)):
+        fade((s, top, z), (-s, top, z), (-s, top - deep, z), (s, top - deep, z))
+    for y0, y1 in ((132, 209), (263, 352)):
+        fade((-s, y1, 7.5), (-s, y0, 7.5), (-s + 16, y0, 7.5), (-s + 16, y1, 7.5))
+        fade((s, y0, 7.5), (s, y1, 7.5), (s - 16, y1, 7.5), (s - 16, y0, 7.5))
+    return m
+
+
+def floor_piece(name, near, far, y, tint):
+    """The floor of one bay between two distances from the arena. Its edges are those of the bay, so 32 of them close the ring."""
+    m = Mesh(name, "floor")
+    m.tint = tint
+    half = lambda z: (z + DOCK) * TURN
+    # The picture is 128 studs wide.
+    corners = [(-half(far), far), (half(far), far), (half(near), near), (-half(near), near)]
+    m.face([(x, y, z) for x, z in corners], [(x / 128, -z / 128) for x, z in corners], [(0, 1, 0)] * 4)
+    return m
+
+
+def floor_ring(lines):
+    """An eighth of the painted walkway around the turntable, or of its two white lines."""
+    m = Mesh("FloorRing" if lines else "FloorWalk", "trim" if lines else "floor")
+    steps = 8
+    at = lambda r, k, y: (r * math.cos(math.pi / 4 * k / steps), y, r * math.sin(math.pi / 4 * k / steps))
+    for near, far, y in ((246, 249, 0.16), (273, 277, 0.16)) if lines else ((248, 274, 0.13),):
+        for k in range(steps):
+            corners = [at(near, k, y), at(near, k + 1, y), at(far, k + 1, y), at(far, k, y)]
+            uv = m.row_uv("plain white", far * math.pi / 4 / steps, far - near, u0=0.13 * k) if lines else [(p[0] / 128, -p[2] / 128) for p in corners]
+            m.face(corners, uv, [(0, 1, 0)] * 4)
+    if not lines:
+        m.tint = WALK
+    return m
+
+
+def floor_line():
+    """110 studs of the striped line along the edge of the lane."""
+    m = Mesh("FloorLine")
+    m.quad((0, 0.14, 0), (1, 0, 0), (0, 0, -1), PITCH, 6, m.row_uv("hazard", PITCH, 6, 1.0, 0.0))
+    return m
+
+
 def rib():
     """The upright between two fields. Its middle is a column of lamps, as on the walls of a star destroyer's hangar."""
     m = Mesh("WallRib")
@@ -420,6 +478,10 @@ def pier_side():
     """The flank of the front pier, 66 wide: whole plates in three sizes and a column of light. 5 studs thick at most."""
     m = Mesh("PierSide")
     m.plate(-33, 48, 66, 346, 0, 1, face="plain graphite", bevel=0.2)
+    # Its foot stands out as far as the solid one behind it, which is 14 studs here.
+    m.block((0, 28.4, 7.8), (72, 56.8, 15.6), {"front": "graphite", "top": "grate", "all": "plain graphite"}, 1.4)
+    m.plate(-34, 5, 68, 12, 15.6, 0.8, face="hazard", bevel=0.2)
+    m.plate(-34, 46, 68, 7, 15.6, 1, face="orange", bevel=0.4)
     m.packed(-33, 60, 50, 46, WHITE, (3, 5))
     m.packed(-33, 106, 50, 30, GRAPHITE, (2, 4))
     m.packed(-33, 136, 50, 62, WHITE, (3, 5))
@@ -736,22 +798,34 @@ def picture(name, box, wide):
 
 
 SCREENS = {"Scan": (0, 0, 0.5, 0.25), "Power": (0.5, 0, 0.5, 0.25), "List": (0, 0.25, 0.5, 0.25), "Ring": (0.5, 0.25, 0.5, 0.25), "Days": (0, 0.75, 0.5, 0.25), "Build": (0.5, 0.75, 0.5, 0.25)}
-SIZES = {"arrow": 60, "tracks": 40, "chevrons": 60, "oil": 34, "leak": 18, "scuff": 60, "keep": 90, "bay": 150, "fans": 40, "crest": 74, "strip": 110, "load": 150, "lift": 190, "danger": 150, "lane": 170}
+SIZES = {"arrow": 60, "tracks": 40, "chevrons": 60, "oil": 34, "leak": 18, "scuff": 60, "keep": 90, "bay": 150, "fans": 40, "crest": 74, "strip": 110, "blob": 1, "lift": 190, "danger": 150, "lane": 170}
+
+
+def mirrored(m):
+    """The same piece for the other side. Its lettering still reads from left to right, because each face keeps its picture."""
+    twin = Mesh(m.name + "Mirror", m.sheet)
+    twin.tint = m.tint
+    for face, uvs, normals in zip(m.faces, m.uvs, m.normals):
+        turn = min(u for u, _ in uvs) + max(u for u, _ in uvs)
+        twin.face([(-m.points[i][0], *m.points[i][1:]) for i in face][::-1], [(turn - u, v) for u, v in uvs][::-1], [(-n[0], *n[1:]) for n in normals][::-1])
+    return twin
 
 
 def pieces():
     made = [field_low(k) for k in ("Shutter", "Vents", "Pipes", "Tanks")] + [field_mid(k) for k in "ABC"] + [field_high(k) for k in ("Plain", "Armor")]
-    made += [field_glass(), rib(), riser(), pier_nose(), pier_side(), shaft_panel(), roof_seam(), door_frame(), door_leaf("A"), door_leaf("B"), truss(), roof_panel("Skylight"), roof_panel("Ducts"), lamp_bank(), trench(), track(), stage_light()]
+    made += [field_glass(), field_shade(), rib(), riser(), pier_nose(), pier_side(), shaft_panel(), roof_seam(), door_frame(), door_leaf("A"), door_leaf("B"), truss(), roof_panel("Skylight"), roof_panel("Ducts"), lamp_bank(), trench(), track(), stage_light(), floor_ring(True), floor_ring(False), floor_line()]
+    made += [floor_piece("FloorLane", DOOR, DOOR + 361, 0.05, LANE), floor_piece("FloorBay", DOOR + 361, WALL, 0.05, APRON)]
     made += [robot_arm(), hauler(), barrier(), screen_frame()] + [cargo(k) for k in ("Crates", "Tanks", "Reel", "Bench")]
     made += [mark(str(i), 60) for i in range(10)] + [mark(k, w) for k, w in SIZES.items()] + [picture(f"Screen{k}", box, 94) for k, box in SCREENS.items()]
-    return made
+    return made + [mirrored(m) for m in made if m.name in ("DoorFrame", "PropArm")]
 
 
 # ---- where everything goes
 
 
 def layout(bay=1):
-    """Every piece of one bay: its name, its place, its turn around y in degrees, and more: scale, mirror, flat, color."""
+    """Every piece of one bay: its name, its place, its turn around y in degrees, and more: scale, wide (stretched along x),
+    flat (lying on the floor) and leaf (of the door)."""
     pick = random.Random(bay)
     put = []
 
@@ -767,7 +841,7 @@ def layout(bay=1):
         low = pick.choice([k for k in lows if k != seen.get((group, "low"))])
         mid = pick.choice([k for k in mids if k != seen.get((group, "mid"))])
         seen[group, "low"], seen[group, "mid"] = low, mid
-        for name in (f"WallLow{low}", f"WallMid{mid}", "WallGlass", f"WallHigh{high or pick.choice(highs)}"):
+        for name in (f"WallLow{low}", f"WallMid{mid}", "WallGlass", "WallShade", f"WallHigh{high or pick.choice(highs)}"):
             at(name, x, 0, z, turn, wide=wide)
 
     # The wall behind the dock faces the arena, so it is turned around. Its seven fields fill the space between the piers.
@@ -800,7 +874,7 @@ def layout(bay=1):
         at("PierSide", x, 0, z, -s * 90 - s * lean)
     # The wall with the door.
     for s in (-1, 1):
-        at("DoorFrame", s * WIDE / 2, 0, DOOR, 0, mirror=s < 0)
+        at("DoorFrame" if s > 0 else "DoorFrameMirror", s * WIDE / 2, 0, DOOR)
         field(s * 268.5, DOOR, 0, f"front{s}", "Armor", 101 / FIELD)
         at("WallRib", s * 331, 0, DOOR)
         for k in range(3):
@@ -823,6 +897,13 @@ def layout(bay=1):
         at("RoofSeam", -half(z), ROOF, z, lean)
         for x in (-250, 0, 250):
             at("RoofLamps", x, BEAMS - 10, z)
+    at("FloorLane", 0, 0, 0)
+    at("FloorBay", 0, 0, 0)
+    for z in (DOOR + 34, DOOR + 357):
+        count = round(2 * half(z) / PITCH)
+        step = 2 * half(z) / count
+        for k in range(count):
+            at("FloorLine", (k + 0.5) * step - half(z), 0, z, wide=step / PITCH)
     # Floor: rails along the lane, a trench in front of the docks, and paint.
     lane = (DOOR + DOOR + 361) / 2
     apron = DOOR + 361 + 36
@@ -846,6 +927,8 @@ def layout(bay=1):
     # The stage: a ring of light around the turntable, and the crest of the yard in its middle, which turns with it.
     for k in range(8):
         at("StageLight", 0, 0, 0, 45 * k)
+        at("FloorRing", 0, 0, 0, 45 * k)
+        at("FloorWalk", 0, 0, 0, 45 * k)
     flat("MarkCrest", 0, 0, 180, STAGE + 0.15, scale=3.6)
     flat("MarkLane", -230, lane, 180, scale=0.9)
     flat("MarkBay", -250, -228 - 60, 180, scale=0.72)
@@ -853,12 +936,16 @@ def layout(bay=1):
         flat(f"Mark{digit}", -322 - i * 46, -228 - 60, 180, scale=0.8)
     # Props stand in the pockets beside the dock and by the walls, never in the lane, the dock or the way to the door.
     for s in (-1, 1):
-        at("PropArm", s * 292, 0, 36, s * 90, mirror=s < 0)
-        at("PropArm", s * 292, 0, 150, s * 74, mirror=s < 0)
+        arm = "PropArm" if s > 0 else "PropArmMirror"
+        at(arm, s * 292, 0, 36, s * 90)
+        at(arm, s * 292, 0, 150, s * 74)
     at("PropHauler", 322, 0, -118, 32)
     at("PropHauler", -300, 0, -160, 96)
+    for x, z, wide in ((-292, 36, 76), (292, 36, 76), (-292, 150, 76), (292, 150, 76), (322, -118, 74), (-300, -160, 74)):
+        flat("MarkBlob", x, z, 0, 0.13, scale=wide)
     for name, x, z, turn in (("Tanks", -330, 84, 90), ("Crates", -336, -20, 78), ("Reel", 330, -44, 200), ("Bench", 366, 50, -90), ("Crates", 330, -190, 12), ("Reel", -330, 180, 60), ("Tanks", 340, 170, 90), ("Bench", -356, -118, 90)):
         at(f"PropCargo{name}", x, 0, z, turn)
+        flat("MarkBlob", x, z, 0, 0.13, scale=70)
     # The pilot's rig and desk stand at x 203, z -211: nothing may come between them and the dock.
     for k in range(3):
         at("PropBarrier", -(228 + k * 44), 0, -214 - 2 * k, -2)
@@ -908,7 +995,7 @@ def main():
         print(f"{name:18} {n:6} triangles, {count.get(name, 0):3} in a bay")
     print("one bay:", sum(count.values()), "pieces,", len(count), "different,", sum(total[k] * n for k, n in count.items()), "triangles; largest", max(total.values()))
     with open(os.path.join(out, "layout.json"), "w") as f:
-        json.dump(layout(), f)
+        json.dump({bay: layout(bay) for bay in range(1, 33)}, f)
 
 
 if __name__ == "__main__":
