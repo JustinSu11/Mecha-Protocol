@@ -921,12 +921,12 @@ local function gridWithoutPlates(build: BuildRules.Build, old: boolean): BuildRu
 	return kept
 end
 
--- An older build with its plates left out. The parts after them move up, and nothing ever hung on a plate.
-local function snapsWithoutPlates(build: BuildRules.Build): BuildRules.Build
+-- The build without the parts `isOut` picks. The parts after them move up. Only for parts that nothing ever hung on.
+local function without(build: BuildRules.Build, isOut: (BuildRules.Placed) -> boolean): BuildRules.Build
 	local kept: BuildRules.Build = {}
 	local newIndex: { [number]: number } = {}
 	for index, placed in build do
-		if not OldPlates.frame(placed.id) then
+		if not isOut(placed) then
 			local part = table.clone(placed)
 			part.parent = if placed.parent then newIndex[placed.parent] else nil
 			table.insert(kept, part)
@@ -934,6 +934,13 @@ local function snapsWithoutPlates(build: BuildRules.Build): BuildRules.Build
 		end
 	end
 	return kept
+end
+
+-- An older build with its plates left out.
+local function snapsWithoutPlates(build: BuildRules.Build): BuildRules.Build
+	return without(build, function(placed)
+		return OldPlates.frame(placed.id) ~= nil
+	end)
 end
 
 -- The build with a frame in place of each plate, for builds where a plate had a frame's whole place to itself.
@@ -1254,6 +1261,133 @@ local function misses(build: BuildRules.Build, other: BuildRules.Build): boolean
 	return false
 end
 
+-- Puts the punching arms of a mech on it, after all its other parts. `arms` are as they were stored. Arms were small fists
+-- until 2026-12-22, so one of those may have no room where it is. Those with room stay. Each other one goes to the side of
+-- the mech nearest to where it was, without lifting the legs off the ground, and back to its owner only if there is no
+-- such side. How is Claude's choice.
+local function rearm(bare: BuildRules.Build, arms: BuildRules.Build): BuildRules.Build
+	local build = table.clone(bare)
+	local spots = MechLayout.place(build)
+	local each, taken = MechLayout.cells(build)
+	local low, high = MechLayout.bounds(build, spots)
+	-- The bottom of the mech's lowest leg, wheel or track, and whether an arm below it would leave the mech in the air.
+	local feet, floats = math.huge, false
+	for index, placed in build do
+		local part = partOf(placed.id)
+		if part.kind == "Movement" and not part.hover then
+			feet = math.min(feet, reach(part, spots[index]).y)
+		end
+		floats = floats or Parts.jobs[placed.id] == "HoverPad"
+	end
+	local ground = if MechLayout.grounded(build, spots) and not floats then low.y else -math.huge
+
+	local count = BuildRules.partCount(build)
+
+	-- Puts the arm at this cell if it can go there and reaches no lower than `floor`.
+	local function put(arm: BuildRules.Placed, cell: Cell, face: number, floor: number): boolean
+		local part, out = partOf(arm.id), MechLayout.faceOut(face)
+		if not sits(part, face) or count >= BuildRules.MAX_PARTS then
+			return false
+		end
+		local spot, cells = MechLayout.gridSpot(arm.id, cell, face, arm.turn)
+		local partLow, partHigh = reach(part, spot)
+		local from = vec(math.min(low.x, partLow.x), math.min(low.y, partLow.y), math.min(low.z, partLow.z))
+		local to = vec(math.max(high.x, partHigh.x), math.max(high.y, partHigh.y), math.max(high.z, partHigh.z))
+		if math.max(to.x - from.x, to.y - from.y, to.z - from.z) > MechLayout.MAX_SIZE or partLow.y < floor - 0.01 then
+			return false
+		end
+		local held = false
+		for _, c in cells do
+			if taken[cellKey(c)] or math.max(math.abs(c.x), math.abs(c.y), math.abs(c.z)) > BuildRules.MAX_CELL then
+				return false
+			end
+			local below = taken[cellKey(shifted(c, vec(-out.x, -out.y, -out.z)))]
+			held = held or (below ~= nil and MechLayout.holdsToward(build, below, out))
+		end
+		if not held then
+			return false
+		end
+		local there = table.clone(arm)
+		there.cell, there.face, there.parent, there.snap, there.grid = cell, face, nil, nil, nil
+		table.insert(build, there)
+		for _, c in cells do
+			taken[cellKey(c)] = #build
+		end
+		low, high = from, to
+		count += part.counts or 1
+		return true
+	end
+
+	local homeless: BuildRules.Build = {}
+	for _, arm in arms do
+		if not (arm.cell and arm.face and put(arm, arm.cell, arm.face, ground)) then
+			table.insert(homeless, arm)
+		end
+	end
+	local floor = if feet < math.huge then feet else ground
+	-- Sizes of arm that no side had room for. Another of that size has none either, and a build can't make the server
+	-- search for hundreds.
+	local full: { [string]: boolean } = {}
+	for _, arm in homeless do
+		local size = table.concat(partOf(arm.id).size, " ")
+		if full[size] then
+			continue
+		end
+		full[size] = true
+		local was = arm.cell or { x = 0, y = 0, z = 0 }
+		type Side = { cell: Cell, face: number, away: number }
+		local sides: { Side } = {}
+		for index, cells in each do
+			for _, c in if MechLayout.holds(bare[index].id) then cells else {} do
+				for face = 1, 6 do
+					local cell = shifted(c, MechLayout.faceOut(face))
+					if sits(partOf(arm.id), face) then
+						local away = (cell.x - was.x) ^ 2 + (cell.y - was.y) ^ 2 + (cell.z - was.z) ^ 2
+						table.insert(sides, { cell = cell, face = face, away = away })
+					end
+				end
+			end
+		end
+		-- Of two as near, the side it was on, then the higher one.
+		table.sort(sides, function(a: Side, b: Side): boolean
+			if a.away ~= b.away then
+				return a.away < b.away
+			elseif (a.face == arm.face) ~= (b.face == arm.face) then
+				return a.face == arm.face
+			elseif a.cell.y ~= b.cell.y then
+				return a.cell.y > b.cell.y
+			elseif a.cell.x ~= b.cell.x then
+				return a.cell.x < b.cell.x
+			end
+			return a.cell.z < b.cell.z
+		end)
+		for _, side in sides do
+			if put(arm, side.cell, side.face, floor) then
+				full[size] = false
+				break
+			end
+		end
+	end
+	return (MechLayout.tidy(build))
+end
+
+-- Moves an older build onto the grid, as `moved` does, and picks the way that keeps the most of it.
+local function onToday(build: BuildRules.Build): BuildRules.Build
+	-- A save doesn't say if it is from before 2026-12-24. Read as a new one, an old one can lose parts or the ground under
+	-- its feet. So then it is also read the old way. That one counts if it has a block or gun that the first one misses, if
+	-- the mech can only fight that way, or if it keeps more legs, in this order.
+	local best = moved(build, false)
+	local isFine = #best > 0 and #MechLayout.problems(best) == 0
+	if #best < #build or not isFine then
+		local other = moved(build, true)
+		local fights = #other > 0 and #MechLayout.problems(other) == 0
+		if misses(best, other) or (fights and not isFine) or (fights == isFine and #other > #best) then
+			best = other
+		end
+	end
+	return best
+end
+
 -- The build without parts that this version doesn't have. A save can hold one from a newer version that was taken back,
 -- and its player must still get in with the rest.
 local function known(build: BuildRules.Build): BuildRules.Build
@@ -1275,7 +1409,8 @@ local function known(build: BuildRules.Build): BuildRules.Build
 end
 
 -- Reads a build like BuildRules.read, and moves an older one onto the grid. If not all of its parts fit there, the ones
--- that don't are left out. CPUs, beams, hinges, arms, tails and plates turn into blocks on the way, see OldParts and OldPlates.
+-- that don't are left out, but an arm moves first, see `rearm`. CPUs, beams, hinges, arms, tails and plates turn into
+-- blocks on the way, see OldParts and OldPlates.
 function MechLayout.read(raw: unknown): BuildRules.Build?
 	local stored = BuildRules.read(raw)
 	if not stored then
@@ -1291,16 +1426,34 @@ function MechLayout.read(raw: unknown): BuildRules.Build?
 			return bare
 		end
 	end
-	-- A save doesn't say if it is from before 2026-12-24. Read as a new one, an old one can lose parts or the ground under
-	-- its feet. So then it is also read the old way. That one counts if it has a block or gun that the first one misses, if
-	-- the mech can only fight that way, or if it keeps more legs, in this order.
-	local best = moved(build, false)
-	local isFine = #best > 0 and #MechLayout.problems(best) == 0
-	if #best < #build or not isFine then
-		local other = moved(build, true)
-		local fights = #other > 0 and #MechLayout.problems(other) == 0
-		if misses(best, other) or (fights and not isFine) or (fights == isFine and #other > #best) then
-			best = other
+	local best = onToday(build)
+
+	local arms: BuildRules.Build = {}
+	for _, placed in build do
+		local part = partOf(placed.id)
+		if part and isArm(part) then
+			local arm = table.clone(placed)
+			-- A cell of the 20-stud grid is two of today's.
+			local cell = arm.cell
+			if cell and build[1].grid ~= BuildRules.GRID then
+				arm.cell = { x = 2 * cell.x, y = 2 * cell.y, z = 2 * cell.z }
+			end
+			table.insert(arms, arm)
+		end
+	end
+	if #arms > 0 then
+		local rest = without(build, function(placed)
+			local part = partOf(placed.id)
+			return part ~= nil and isArm(part)
+		end)
+		local bare = if #rest > 0 then onToday(rest) else rest
+		if #bare > 0 then
+			local armed = rearm(bare, arms)
+			-- Only where that keeps more, or leaves less wrong: a mech whose arms fit stays exactly as it is.
+			local helps = #armed > #best or misses(best, armed)
+			if helps or #MechLayout.problems(armed) < #MechLayout.problems(best) then
+				best = armed
+			end
 		end
 	end
 	return if #best > 0 then MechLayout.center(best) else nil
