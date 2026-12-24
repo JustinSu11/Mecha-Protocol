@@ -1,7 +1,6 @@
 --!nocheck
 -- Builds the yard in the middle of the hangar, where everyone waits together until the match starts: its floor, the stage with the
--- big screens, the road for the train, the practice targets, and the dark basement that mechs sink into at the start. All of it is
--- plain parts at final size. The modeled pieces go in front of them later. docs/maps/giant-bay.md has the reasons, and
+-- big screens, the road for the train and the practice targets. All of it is plain parts at final size. The modeled pieces go in front of them later. docs/maps/giant-bay.md has the reasons, and
 -- giant_plan.luau the distances.
 --
 -- Run it in Studio after the bays: `require(giant_yard)(workspace.SoloYard)`. giant_ring.luau does that. The practice arenas and
@@ -9,14 +8,12 @@
 -- replaces only what it made.
 --
 -- What the code reads:
--- - HangarRing.StageRadius: how far the stage reaches, so no mech sinks into the ground on it.
 -- - HangarRing.YardRadius and HangarRing.YardHeight: weapons work this far from the middle and this high, and hurt no player.
 -- - SoloYard.HangarMiddle: the middle of the yard, on its floor.
 -- - HangarRing.YardTargets: an unseen box for each target mech. The mech stands on the floor below its middle and looks the same
 --   way, and the box is the room it may take up.
 -- - HangarRing.TravelStops.Stage: where pilots on foot arrive on the stage.
--- For the scripts that place the modeled pieces, each part carries the attributes BayPiece, its kind, and Room, which is "Yard" or
--- "Basement". The basement needs no modeled pieces.
+-- For the scripts that place the modeled pieces, each part carries the attributes BayPiece, its kind, and Room, which is "Yard".
 
 local ServerStorage = game:GetService("ServerStorage")
 
@@ -27,21 +24,18 @@ local HALF_TURN = math.rad(Plan.STEP / 2)
 -- The floor starts under the stage.
 local UNDER = Plan.STAGE - 30
 local THICK = 4
--- The top of the basement's ceiling, right under the floor, and how many walls it has.
-local CEILING, WALLS = -5, 12
--- The longest part that Roblox allows.
-local LONGEST = 2048
 
 -- The stage: half of one of its eight sides, the box that carries the screens, and one screen.
 local DECK, SIDE = Plan.STAGE_HIGH, Plan.STAGE * math.tan(math.pi / 8)
 local HEAD, HEAD_LOW, HEAD_HIGH = 270, 233, 551
 local SCREEN, SCREEN_HIGH = 520, 292
+-- How far out the poles with loudspeakers stand, each behind a round target. Between two groups they would close the only way
+-- that is wide enough for the biggest mech.
+local SPEAKERS = 1235
 
 local PLAZA, ROAD, FIELD = Color3.fromHex("#A9AEB0"), Color3.fromHex("#6F777D"), Color3.fromHex("#D8CDB8")
 local CONCRETE, STEEL, DARK, GLASS =
 	Color3.fromHex("#8A857B"), Color3.fromHex("#6A6865"), Color3.fromHex("#3A3C3E"), Color3.fromHex("#101214")
--- The basement, so dark that nobody sees its walls.
-local BLACK = Color3.fromHex("#08090A")
 local ORANGE, WHITE = Color3.fromHex("#E8761E"), Color3.fromHex("#E9E4D6")
 
 return function(yard)
@@ -118,45 +112,6 @@ return function(yard)
 			local name, z0, z1, color = table.unpack(one)
 			local x0, x1 = z0 * math.tan(HALF_TURN), z1 * math.tan(HALF_TURN)
 			plate(name, bay, x0, x1, z0, z1, -THICK, 0, color, Enum.Material.Concrete)
-		end
-	end
-
-	-- The basement. At the start of a match, mechs sink through the floor, and a pilot down there would see the empty sky under the
-	-- yard. All of it is solid, because the camera only stops at solid parts. The ceiling lies right under the floor, in six rows
-	-- that follow the walls, so its corners stay under the floor of the hall. The walls and the floor may reach farther.
-	local wide, deep = Plan.BASEMENT, Plan.BASEMENT_DEEP
-	local function dark(name, frame, x0, y0, z0, x1, y1, z1)
-		local part = block(name, frame, x0, y0, z0, x1, y1, z1, BLACK, Enum.Material.SmoothPlastic)
-		part:SetAttribute("Room", "Basement")
-		part.CastShadow, part.CanTouch = false, false
-	end
-	local side, reach = wide * math.tan(math.pi / WALLS), wide + THICK
-	for index = 1, WALLS do
-		local frame = middle * CFrame.Angles(0, index * 2 * math.pi / WALLS, 0)
-		dark("BasementWall", frame, -side - THICK, -deep, wide, side + THICK, CEILING - THICK, reach)
-	end
-	for x = -2, 1 do
-		for z = -2, 1 do
-			local x0, z0 = x * reach / 2, z * reach / 2
-			dark("BasementFloor", middle, x0, -deep - THICK, z0, x0 + reach / 2, -deep, z0 + reach / 2)
-		end
-	end
-	for row = 0, 2 do
-		-- How far the walls let this row reach to the side, at its edge closer to the middle.
-		local z0, z1 = row * reach / 3, (row + 1) * reach / 3
-		local half = wide
-		for _, turn in { math.pi / 6, math.pi / 3 } do
-			half = math.min(half, (wide - z0 * math.sin(turn)) / math.cos(turn))
-		end
-		half += THICK
-		local pieces = math.ceil(2 * half / LONGEST)
-		local long = 2 * half / pieces
-		for _, turn in { 0, math.pi } do
-			local frame = middle * CFrame.Angles(0, turn, 0)
-			for piece = 0, pieces - 1 do
-				local x0 = piece * long - half
-				dark("BasementCeiling", frame, x0, CEILING - THICK, z0, x0 + long, CEILING, z1)
-			end
 		end
 	end
 
@@ -238,12 +193,35 @@ return function(yard)
 		spot.CFrame = frame * CFrame.new(-180, 60, 30) * CFrame.Angles(0, math.pi, 0)
 		spot.Parent = spots
 	end
+	-- What the modeled pieces of the yard need to be solid (yard_look.luau): the frames of the gates, and between two gates a guard
+	-- tower or a mast with floodlights in turn. Mechs that fly get up there.
+	local function onSeam(slot)
+		return Plan.axes(yard, slot, 0.5) * CFrame.new(0, 0, Plan.ARENA)
+	end
+	for slot = 1, Plan.BAYS do
+		local gate = Plan.axes(yard, slot) * CFrame.new(0, 0, Plan.ARENA)
+		for _, x in { -242, 180 } do
+			block("YardGateFrame", gate, x, 0, -50, x + 62, 440, 0, STEEL)
+		end
+		local seam = onSeam(slot)
+		if slot % 2 == 1 then
+			block("YardTower", seam, -56, 0, -72, 56, 452, 20, CONCRETE)
+			block("YardTower", seam, -68, 452, -108, 68, 547, 22, STEEL)
+		else
+			block("YardMast", seam, -48, 0, -58, 48, 452, 20, CONCRETE)
+			block("YardMast", seam, -33, 452, -18, 33, 614, 4, STEEL)
+			block("YardMast", seam, -100, 614, -46, 100, 716, 0, STEEL)
+		end
+	end
+	for index = 1, 8 do
+		local frame = Plan.axes(yard, 4 * index - 1, 0.5) * CFrame.new(0, 0, SPEAKERS)
+		block("YardSpeaker", frame, -15, 0, -15, 15, 124, 15, DARK)
+	end
 	spots.Parent = ring
 	made.Parent = ring
 
 	ring:SetAttribute("YardRadius", Plan.ARENA)
 	ring:SetAttribute("YardHeight", Plan.YARD_HEIGHT)
-	ring:SetAttribute("StageRadius", Plan.STAGE)
 	yard:SetAttribute("HangarMiddle", middle.Position)
 	return `Yard: {#made:GetChildren()} parts`
 end

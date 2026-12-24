@@ -39,7 +39,7 @@ The table ties each system to the story. These are first ideas to change freely.
 | Match          | A fight announced on every prisoner's screen                                                                    |
 | Squads         | Prisoners who agreed to watch each other's backs                                                                |
 | Hangar ring    | The prison block around the yard, where prisoners live and build                                                |
-| The start | The point of no return. The ground opens under every mech in the yard, shuffles the prisoners and lifts them into the fight |
+| The start | The point of no return. The screen goes to the loading picture, and the prisoners come up on lifts, shuffled, into the fight |
 | Piloting | A prisoner is wired into a rig, and the mech copies their movements |
 | Losing a fight | The mech's death travels back through the rig and kills the pilot |
 | Coming back | A fresh clone of the pilot wakes up in the hangar. Their saved build is untouched and ready to use at full health |
@@ -129,6 +129,7 @@ It is one shared, round place in the middle of the hangar, where everyone waits 
 - Every weapon and ability works there with all its effects.
 - Nothing a player does changes another player's mech: no damage, no lost shield or parts, no EMP, no knocking over, no repair beam and no Scrap. Mechs still bump into each other. Their own weapons don't hurt them either.
 - Practice targets take damage from everyone. The target of a new player's first fight is theirs alone: only they can hurt it, and it can hurt only them.
+- **No bots in the yard.** Justin decided this on 2026-12-24. Only players drive around there, and [bots](#bots) join in the arena. The mech of a new player's first fight still stands there and shoots back at that player (Claude's reading).
 - A yard target is a mech without a pilot, built from Junk-Grade parts. It never moves, never shoots and can't be pushed. Where one stands, the map says. Claude's choice: a small car, a walker and an armored car in turn.
 - A destroyed target explodes like any mech and stands there whole again 8 seconds later. A hurt one is whole again after 20 seconds without a hit. It waits while a mech stands in its place. Both times are Claude's choice.
 - A target pays nothing: no Scrap, XP, kills or anything else that counts, and it leaves no Scrap behind.
@@ -141,7 +142,7 @@ It is one shared, round place in the middle of the hangar, where everyone waits 
 | Phase   | Length                                                              | What happens                                                                                                                                                                                                            |
 | ------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Break | 10 seconds to 5 minutes, shorter as more squads get ready | Everyone is free in the hangar and the yard. Piloting a mech out into the yard marks its squad as ready |
-| Launch | 15 seconds | Starts only once enough squads are ready and the arena has found places for the lifts. While only those places are missing, the screen says "Preparing the arena" instead of a clock at 0:00 (Claude's choice). A hatch opens under every mech in the yard, all of them sink at once, and every squad is lifted into the arena at a random place at the same moment |
+| Launch | 15 seconds | Starts only once enough squads are ready and the arena has found places for the lifts. While only those places are missing, the screen says "Preparing the arena" instead of a clock at 0:00 (Claude's choice). Everyone who goes gets a loading screen, and then every squad is lifted into the arena at a random place at the same moment |
 | Fight   | Up to 6 minutes                                                     | Nobody can go back to the hangar until they are destroyed or the match ends                                                                                                                                             |
 | End     | A few seconds                                                       | Survivors return to the hangar and get paid, the win is paid, and the next break starts                                                                                                                                             |
 
@@ -172,6 +173,8 @@ The more squads are ready, the shorter the break. It is 5 minutes when no squad 
 
 Justin's words, 2026-12-24: "the mechs still sit in the docks and you pilot them out into the yard when ready". Being out there in a mech is all it takes: everyone in the yard in a mech goes into the next match, and players still in their dock or on foot sit it out.
 
+**A FIGHT button replaces this.** Justin asked for it on 2026-12-24 at 11:21 UTC: "what if we removed the ready up thing and just have a fight button that will queue players up for a match". It is being built on its own branch and goes into the game together with the yard. Until it is in, the rules below decide.
+
 - **A squad counts as ready while at least one of its mechs is in the yard.** Anyone who isn't out there when the launch starts sits this match out. Driving back into the dock backs out.
 - **A match needs the minimum number of ready squads** for its level. If the break ends with too few, the match waits. Once enough squads are ready, a 10-second countdown runs and then the launch starts. If squads back out and drop the count below the minimum, the countdown stops.
 - Someone who is still in their [first fight](#the-first-fight) isn't pulled into a match, though the target of it stands in the yard. They count once they opened the Rustbox or skipped the rest (Claude's choice).
@@ -180,15 +183,15 @@ Justin's words, 2026-12-24: "the mechs still sit in the docks and you pilot them
 
 **Entering the arena**
 
-How a mech gets from the yard into the arena is Claude's design, after the plates that lift the tributes into the arena in The Hunger Games, which Justin named for the [arenas](#the-arena):
+Justin's words, 2026-12-24 at 11:30 UTC: "instead of the floor opening up they just get a loading screen and then spawn into a lift bringing them up into the arena". Nothing opens or sinks in the hangar. The seconds are Claude's choice:
 
-1. A dark, round hatch with a glowing orange rim opens on the ground under each mech, wherever it stands. A mech in the air is set down on it first, and one above the stage comes down beside it. Together that takes 3 seconds.
-2. All mechs sink through their hatches at once, in 4 seconds. The floor isn't really cut open, so nobody else can fall in. A dark basement under the yard hides the empty sky below the map.
+1. The loading screen covers the view of everyone who goes into the match, wherever they are in the hangar. It has 1 second for that.
+2. Behind it, the server puts each mech on its lift, upright and with its feet on the platform. The screen stays for at least 3 more seconds and at most 8, until the arena is loaded on every player's device. It goes away for everyone at the same moment.
 3. The server picks a random place in the arena for each squad. Nobody is told where the others are.
-4. All lifts rise at the same moment, and weapons turn on when they lock into place. A squad always comes up together on one lift.
+4. All lifts rise at the same moment, and weapons turn on when they lock into place. A squad always comes up together on one lift. The bots of the match are on theirs already.
 5. The raised platforms stay where they are for the whole match. They show where squads came up, so players can play detective and track each other down.
 
-The yard and the arena are in the same server, so the server simply moves the mechs while they are out of sight. It should load the area around the new spot on each player's device first, so nobody rises into an empty map.
+The yard and the arena are in the same server, so the server simply moves the mechs while the loading screen covers the view.
 
 **A map with airlocks still works as before,** until the new hangar is in the game: a squad is ready while one of its mechs stands in an airlock that no other squad was in first, the door shuts in 2 seconds, and the floor sinks with everyone on it. The code tells the two apart by the `HangarDoor` in the airlock models.
 
@@ -226,8 +229,7 @@ Claude chose these details, so they can change:
 **Names the code looks for in the Studio map**
 
 - `SoloYard.SpawnPoints` holds one lift per squad. Each is a model with two anchored parts: `Platform`, placed where it sits when raised, and `Hatch`, the lid over its shaft. Its shaft is the model under it in `SoloYard.Arena.Shafts`. The server takes the lifts off the map when it starts, closes the holes they leave and puts each one somewhere else every match.
-- `SoloYard.HangarRing.Airlocks` holds one model per squad with an anchored part named `Platform`. In a hangar with a yard that part is an unseen marker on the floor, straight ahead of a dock, where bots wait for the match. In a map with airlocks it is their floor, and a second part named `HangarDoor` closes the airlock off from the hangar. Place that door where it sits when open. The code lowers it by its own height to close it.
-- `SoloYard.HangarRing` has the number attribute `StageRadius` if a stage stands in the middle of the yard, so no hatch opens on it.
+- `SoloYard.HangarRing.Airlocks` holds one model per squad with an anchored part named `Platform`. In a hangar with a yard that part is an unseen marker on the floor, straight ahead of a dock, and new players get led to it. In a map with airlocks it is their floor, and a second part named `HangarDoor` closes the airlock off from the hangar. Place that door where it sits when open. The code lowers it by its own height to close it.
 - `SoloYard.Arena.ModuleSlots` holds one anchored, invisible part in the middle of each slot that gets a new module every match. Their names set their order. Without this folder, only the 4 by 4 grid in the middle changes.
 - A lift's `Platform` is at least as wide and as long as an airlock's. Both face the way the squad should look.
 - `SoloYard.HangarRing.Docks` holds one model per dock, with two anchored parts: `Rig`, where the pilot stands, and `MechSpot`, the floor under the mech. `BuilderControls.BuildHere` is where the pilot opens the builder.
@@ -490,7 +492,7 @@ Six jobs that a new player does once, so there is always something to do next. J
 
 Bots are mechs driven by the server. They fill matches so that new players don't wait and don't meet only veterans. Justin wants them to work the way Fortnite's do. Epic wrote about Fortnite's bots that they ["work in conjunction with the new matchmaking system, and as your skill improves, you'll face fewer Bots"](https://www.fortnite.com/news/fortnite-matchmaking-update-battle-royale?lang=en-US).
 
-- **Bots look like players.** Justin, 2026-12-19: "They should look like players like how fortnite does it." A bot has a pilot in a rig, a name, a painted mech and a squad like anyone else. Nothing on screen marks it as a bot.
+- **Bots look like players.** Justin, 2026-12-19: "They should look like players like how fortnite does it." A bot has a pilot in a rig, a name, a painted mech and a squad like anyone else. Nothing on screen marks it as a bot. In the hangar with [a yard](#the-yard) nobody sees bots before the match, because Justin wants none in the yard. That they don't stand in the docks or sit in rigs there either is Claude's choice, because a mech that never drives out would give them away.
 - **A match always starts.** When fewer squads are ready than a match needs, bots fill the empty places, at any level and in every bracket. One leaves for each squad of players that gets ready. Justin approved this on 2026-12-22. Before that, bots were only in the Rookie bracket, so a player who was alone on a server never got a match.
 - **Rookies meet more of them, and fewer as they level up.** In the Rookie bracket, the share of bots in a match follows the lowest account level among the human players in it. Starting values: up to three quarters of the squads are bots while that level is under 5, up to half under 10, up to a quarter under 15, and from level 15 only the ones a match needs to start.
 - **Bots count as ready squads,** so a match starts even if only one human squad is ready. Bots alone never start one. Bots never take a place a human squad wants.

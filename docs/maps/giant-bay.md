@@ -14,8 +14,7 @@ All numbers are Claude's choice, worked out from a mech of 330 studs that needs 
 | --- | --- | --- |
 | Wall of the yard, where the gates start | 3,202 | 3,202 |
 | Gate, once the airlock's door | 136 wide, 144 high, at 3,356 | 360 wide, 350 high, up to 3,575 |
-| Way to the match | A lift of 136 by 144 in the airlock | A hatch under each mech, wherever it stands in the yard |
-| Basement under the yard | None | 490 deep, with walls at 3,480 |
+| Way to the match | A lift of 136 by 144 in the airlock | None. A loading screen, then a lift in the arena |
 | Lane around the ring | 234 deep | 361 deep, so the biggest mechs can walk around |
 | Middle of the dock | 3,656 | 4,170 |
 | Outer wall | 3,750 | 4,480 |
@@ -63,10 +62,10 @@ What stands in the yard is Claude's choice, and so are all its numbers.
 | 2,300 | 32 waiting places, one straight ahead of each dock. Nothing shows there | 450 apart |
 | 3,202 | The gates to the docks | 360 wide |
 
-- **The way to the match** (Claude's choice): when it starts, a hatch opens under each mech where it stands, and the mech sinks 352 studs, so the tallest one is gone. The code does that. The floor itself has no holes, and the gates always stay open. The four leaves of each door hang over them.
-- **The basement** (Claude's choice) is a dark room under the whole yard, so a pilot who sinks doesn't look into empty sky. Its walls stand past the end of the yard, because a mech of 330 studs at the edge reaches 3,435. It is solid, because the camera only stops at solid parts.
-- **Waiting places:** bots wait there for the match, and new players get led there. Each one is an unseen mark, `Platform` in the model `AirlockNN`. A player can wait anywhere in the yard.
+- **The way to the match** needs nothing in the hangar. Justin on 2026-12-24 at 11:30 UTC: "instead of the floor opening up they just get a loading screen and then spawn into a lift bringing them up into the arena". The floor has no holes, and the gates always stay open.
+- **Waiting places:** new players get led there. Each one is an unseen mark, `Platform` in the model `AirlockNN`. A player can wait anywhere in the yard.
 - **The stage is for pilots on foot.** They get there with the stop "Stage" in the Travel menu. An unseen wall over its rail keeps them on the deck. It goes up to the top of the screens and has a lid, so a mech that flies can't end up between the screens and the edge. Shots at the stage end at it too.
+- **The gates have frames** that stand 50 studs out into the yard. Between two gates stands a guard tower, 547 high, or a mast with floodlights, 716 high, in turn. Behind each round target stands a pole with a loudspeaker. The plain parts here are only what mechs bump into, and the models of the yard's approved look go in front of them.
 - **A forcefield dome keeps flying mechs in.** It closes 1,600 studs up, and [Dome.luau](../../src/server/Dome.luau) builds it when the game starts.
 - **Weapons work up to the top of the dome.** A mech of 330 studs that stands on top of the stage reaches 885.
 - **The target mechs** stand where [giant_yard.luau](../../models/map/giant_yard.luau) puts an unseen box, with room for one of 120 studs to turn. They look at the gates.
@@ -83,7 +82,7 @@ How long the ways take a mech, at 330 studs a second for the fastest and 150 for
 
 On foot, at 16 studs a second, the stage is 4 minutes away. That is why it has a stop in the Travel menu.
 
-[A test](../../tests/giantYard.luau) checks that the floor is whole, that the biggest mech gets from every waiting place to the road and all the way around it, that nothing gets onto the stage, and that the basement is closed for a mech that sinks anywhere. [Another one](../../tests/yardDome.luau) looks for a way out of the yard.
+[A test](../../tests/giantYard.luau) checks that the floor is whole, that the biggest mech gets from every waiting place to the road and all the way around it, and that nothing gets onto the stage. [Another one](../../tests/yardDome.luau) looks for a way out of the yard.
 
 ## All 32 bays
 
@@ -97,7 +96,7 @@ On foot, at 16 studs a second, the stage is 4 minutes away. That is why it has a
 - **Sun:** the roof and the walls cast no shadow, so the hangar's sun reaches the mechs. Only the piers do.
 - **The ground behind the ring** is flat plates. It shows to mechs that fly, and past a mech so tall that its pilot loses the roof.
 - **The roof stays away for the pilot of a tall mech until its camera is out too.** A camera 660 studs behind a mech is still inside when the mech is through the gate.
-- The old ground in the hall, the yard and the basement gets cleared, and nothing outside of the hangar.
+- The old ground in the hall and the yard gets cleared, and nothing outside of the hangar.
 
 [A test](../../tests/giantRing.luau) builds all of it, walks the biggest mech all the way around, and checks that nothing reaches into the arenas.
 
@@ -112,7 +111,6 @@ On foot, at 16 studs a second, the stage is 4 minutes away. That is why it has a
 
 ## Still open
 
-- **The basement in Studio:** nobody has looked at it there yet, with a mech that sinks at the edge of the yard.
 - **The screens** are plain dark boards. A live picture of the fight on them isn't proven in Roblox.
 - **Duos and trios:** two or three of the biggest mechs don't fit side by side on one lift in the arena. Only the Solo ring exists so far.
 - **Triangles:** the dock has about 76,000 without its lift, its two shelves and clamps included. With the walkways it had 395,000. What 32 of them cost in a full hangar isn't measured.
