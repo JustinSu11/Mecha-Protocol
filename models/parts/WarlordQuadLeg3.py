@@ -63,8 +63,9 @@ def spine(p, root, out, back, long, r, sweep=1.0):
         rings.append([tuple(c + n * u * q * 1.25 + Yv * v_ * q * 0.7) for u, v_ in ((1, 0), (0.4, 1), (-0.6, 0.85), (-1, 0), (-0.6, -0.85), (0.4, -1))])
     p.far.loft("Ivory", FLAT, rings)
     d = (pts[1] - pts[0]).normalized()
-    c = pts[0].lerp(pts[1], 0.75)
-    spun(p.trim, "Hardware", c - d * 0.18, c + d * 0.18, [(0, r * 1.05), (1, r * 1.0)], 10)
+    c, n, q = pts[0].lerp(pts[1], 0.72), d.cross(Yv).normalized(), r * 0.87 * 1.14
+    p.far.loft("Hardware", FLAT, [[tuple(c + d * t + n * u * q * 1.25 + Yv * v_ * q * 0.7) for u, v_ in ((1, 0), (0.4, 1), (-0.6, 0.85), (-1, 0), (-0.6, -0.85), (0.4, -1))]
+                                  for t in (-0.24, 0.24)])
 
 
 def rib(p, pts, r, smooth=2):
@@ -82,6 +83,44 @@ def vertebra(p, c, d, out, wide):
         end = c + Yv * s * (wide + 0.45) - out * 0.55 - d * 0.55
         p.far.loft("Ivory", FLAT, [[tuple(q) for q in base], [tuple(end + (q - root) * 0.2) for q in base]])
         p.trim.rivet(face(c + Yv * s * wide * 0.3 + out * 0.58, d, Yv, out), 0, 0, 0.0, 0.26)
+
+
+def hide(p, at, sizes, out, t0, t1, rows=2, facets=(0, 1, 2, 5, 6, 7)):
+    """The skin of one plate of the back: overlapping scales of the lighter green on every facet of its sides, and
+    on the flat inner side a bronze strap on each slope and a vent between them."""
+    long = t1 - t0
+
+    def flare(x):
+        return 1.0 + 0.14 * min(max((x - 0.08) / 0.84, 0), 1)
+
+    def spot(x, k, s, lift):
+        """x along the plate, facet k of BACK, s across the facet, lift out of it."""
+        t = t0 + long * x
+        c, d, m = way_of(at, min(t, 1.0), out)
+        a, b = sized(sizes, t)
+        q = flare(x)
+        (u0, v0), (u1, v1) = BACK[k], BACK[(k + 1) % len(BACK)]
+        p0, p1 = Yv * u0 * a * q + m * v0 * b * q, Yv * u1 * a * q + m * v1 * b * q
+        n = (p1 - p0).cross(d).normalized()
+        if n.dot((p0 + p1) / 2) < 0:
+            n = -n
+        return c + p0.lerp(p1, s) + n * lift, n
+
+    for k in facets:
+        for row in range(rows):
+            x0 = 0.04 + row * 0.92 / rows
+            h = 0.92 / rows
+            for ch, edge, over, up in (("Red", 0.07, 0.3, 0.1),):
+                outline = [(x0 + edge * 0.12, edge, 0.14 + up), (x0 + edge * 0.12, 1 - edge, 0.14 + up), (x0 + h * 0.6, 1 - edge, 0.3 + up),
+                           (min(x0 + h * (1 + over), 1.0), 0.5, 0.48 + up), (x0 + h * 0.6, edge, 0.3 + up)]
+                p.far.loft(ch, FLAT, [[tuple(spot(x, k, s, -0.3)[0]) for x, s, _ in outline], [tuple(spot(x, k, s, z)[0]) for x, s, z in outline]])
+    for k in (8, 10):  # the slopes of the inner side
+        p.far.loft("Gold", FLAT, [[tuple(spot(x, k, s, z)[0]) for x, s in ((0.16, 0.25), (0.84, 0.25), (0.84, 0.75), (0.16, 0.75))] for z in (-0.2, 0.28)])
+        for x in (0.28, 0.72):
+            where, n = spot(x, k, 0.5, 0.28)
+            spun(p.trim, "Detail", where - n * 0.1, where + n * 0.36, [(0, 0.34), (0.7, 0.34), (1, 0.22)], 8)
+    for x0, x1 in ((0.2, 0.44), (0.56, 0.8)):  # the vent in the flat inner side
+        p.far.loft("Detail", FLAT, [[tuple(spot(x, 9, s, z)[0]) for x, s in ((x0, 0.08), (x1, 0.08), (x1, 0.92), (x0, 0.92))] for z in (-0.2, 0.34)])
 
 
 # ---------------------------------------------------------------- thigh
@@ -103,11 +142,9 @@ def thigh(p):
         c, d, m = way_of(at, tm, RISE)
         wide, high = sized(sizes, tm)
         spine(p, c + m * high * 0.92, m - WAY * 0.1, -WAY, 3.9 - 0.25 * i, 0.85, 0.6)
+        hide(p, at, sizes, RISE, t0, t1, 1 if i else 2)
         for s in (-1, 1):
-            for u, v_, k in ((-0.7, 0.1, 1.0), (0.8, 0.05, 0.85)):
-                out = (Yv * s + m * 0.35).normalized()
-                scute(p, c + d * u + Yv * s * wide * 0.96 + m * high * v_, out, d, 1.0 * k, 0.7 * k, 0.65)
-            f = face(c + Yv * s * (wide - 0.05) - m * high * 0.45, d, m, Yv * s)
+            f = face(c + Yv * s * (wide + 0.3) - m * high * 0.45, d, m, Yv * s)
             prism(p.far, "Gold", f, rect((t1 - t0) * 6.0, 0.45), 0.4)
             for x in (-0.6, 0.6):
                 p.trim.bolt(f, x, 0, 0.45, 0.28, "Gold")
@@ -178,23 +215,18 @@ def shin(p):
         for s in (-1, 1):
             side = (Yv * s + m * 0.22).normalized()
             span = (t1 - t0) * 27.0
-            # two rows of scales on the flank
-            for u in (-0.27, 0.23):
-                scute(p, c + d * span * u + Yv * s * wide * 0.95 + m * high * 0.3, side, d, span * 0.27, high * 0.24, 0.75)
-            for u in (-0.02, 0.4):
-                scute(p, c + d * span * u + Yv * s * wide * 0.99 - m * high * 0.14, Yv * s, d, span * 0.22, high * 0.2, 0.55, "Primary")
-            f = face(c + Yv * s * (wide - 0.1) - m * high * 0.46, d, m, Yv * s)
+            f = face(c + Yv * s * (wide + 0.3) - m * high * 0.46, d, m, Yv * s)
             prism(p.far, "Gold", f, rect(span * 0.85, 0.42), 0.45)
             for x in (-0.3, 0.3):
                 p.trim.bolt(f, x * span, 0, 0.45, 0.28, "Gold")
-            scute(p, c - d * span * 0.14 + Yv * s * wide * 0.6 + m * high * 0.81, m + Yv * s * 0.5, d, span * 0.26, 0.65, 0.75)
-            scute(p, c + d * span * 0.2 + Yv * s * wide * 0.83 + m * high * 0.55, m * 0.8 + Yv * s, d, span * 0.24, 0.65, 0.7)
+            scute(p, c - d * span * 0.1 + Yv * s * wide * 0.62 + m * high * 1.0, m + Yv * s * 0.5, d, span * 0.24, 0.6, 0.85, "Primary")
+        hide(p, at, SIZES, FRONT, t0, t1, 2, (0, 1, 2, 3, 4, 5, 6, 7) if i in (1, 2) else (0, 1, 2, 5, 6, 7))
         if i < 4:
             tg = t1 + 0.03
             c, d, m = way_of(at, tg, FRONT)
             wide, high = sized(SIZES, tg)
             for s in (-1, 1):
-                rib(p, [c + m * high * 1.0 + Yv * s * 0.7, c + m * high * 0.66 + Yv * s * wide * 1.02, c - m * high * 0.1 + Yv * s * wide * 1.14, c - m * high * 0.8 + Yv * s * wide * 0.82], 0.5)
+                rib(p, [c + m * high * 1.0 + Yv * s * 0.7, c + m * high * 0.66 + Yv * s * wide * 1.02, c - m * high * 0.1 + Yv * s * wide * 1.14, c - m * high * 0.8 + Yv * s * wide * 0.82], 0.5, 1)
                 q = c - m * high * 0.12 + Yv * s * wide * 1.12
                 spun(p.far, "Gold", q, q + Yv * s * 0.55, [(0, 0.55), (1, 0.4)], 6)
     # The spine of the beast: bone after bone down the ridge of the back, and six great spines on it.

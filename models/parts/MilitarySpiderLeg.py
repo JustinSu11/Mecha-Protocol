@@ -198,12 +198,14 @@ def across_bar(q, ch, c, tan, n, half_y, half_t, half_n):
     q.loft(ch, I4, [[c + YY * y + tan * a + n * b for a, b in o] for y in (-half_y, half_y)])
 
 
-def drum(q, at, half, r, cap="Primary", n=6):
+def drum(q, at, half, r, cap="Primary", n=6, face=True):
     """A joint across the leg: a ribbed black drum, a painted ring and a bare steel cap on both sides."""
     prof = [(0, 0.85), (0.04, 1), (0.22, 1), (0.25, 0.8), (0.75, 0.8), (0.78, 1), (0.96, 1), (1, 0.85)]
     spun(q, "Hardware", at - YY * half, at + YY * half, [(a, b * r) for a, b in prof], 14)
     for s in (-1, 1):
         cyl(q, cap, at + YY * s * (half - 0.15), at + YY * s * (half + 0.3), r * 0.9, 14)
+        if not face:  # a cheek plate hides the rest
+            continue
         cyl(q, "Accent", at + YY * s * (half + 0.2), at + YY * s * (half + 0.45), r * 0.52, 14)
         cyl(q, "Detail", at + YY * s * (half + 0.35), at + YY * s * (half + 0.75), r * 0.34, 8)
         bolt(q, at + YY * s * (half + 0.75), (0, s, 0), r * 0.17, "Hardware")
@@ -318,9 +320,9 @@ def bone(q, a, b, clamps=(0.25, 0.5, 0.75), w=1.15, d=0.9):
             bolt(q, c + YY * s * (w + 0.35), (0, s, 0), 0.34, "Hardware")
 
 
-def shin_works(q):
+def shin_works(q, face=True):
     """The knee drum, the bone and the rams and hoses across the inside of the bend."""
-    drum(q, KNEE, 3.3, 2.35, "Primary")
+    drum(q, KNEE, 3.3, 2.35, "Primary", face=face)
     bone(q, KNEE, P(11.9, -13.0), (0.2, 0.42, 0.64, 0.86))
     a, b = P(-0.5, 3.7), P(7.0, -9.0)
     for s in (-1, 1):
@@ -389,7 +391,7 @@ def thigh(q):
 
 
 def shin(q):
-    shin_works(q)
+    shin_works(q, face=False)
     # the hooked guard over the knee, in two plates
     g1 = Shell([(-4.9, 13.4), (-1.9, 14.25), (0.7, 13.0)], [2.3, 3.5, 4.0], 1.3, (0, 0, 1), 0.0, True)
     g2 = Shell([(0.2, 12.9), (3.9, 10.1), (5.7, 3.9)], [4.1, 4.3, 3.3], 1.3, (1, 0, 0.5), facet=True)
@@ -408,17 +410,21 @@ def shin(q):
         g2.latch(q, 0.06, y)
     eye_(q, g2.ridge(0.5, 0.1)[0], g2.ridge(0.5, 0.1)[1], 0.85)
     for s in (-1, 1):
-        # the guard hangs on two cheek plates from the knee drum
-        cheek(q, "Secondary", [(-3.4, 8.2), (-3.0, 12.6), (1.0, 12.4), (2.0, 9.4), (1.2, 5.6), (-0.9, 5.0)], 4.1, s, 0.7)
-        for x, z in ((-2.5, 11.6), (-2.6, 8.8), (1.0, 8.8), (0.0, 6.0)):
-            bolt(q, (x, s * 4.1, z), (0, s, 0), 0.32)
-        for x, z in ((-2.0, 11.0), (0.6, 7.6)):  # flanges that hold the guard shells
+        # the guard hangs on two cheek plates that stand clear of its shells and cover the knee joint
+        cheek(q, "Secondary", [(-3.6, 8.0), (-3.0, 12.6), (1.0, 12.4), (2.0, 9.4), (1.7, 5.2), (0.3, 3.8), (-2.3, 3.8), (-3.6, 5.2)], 4.95, s, 0.55)
+        for x, z in ((-2.55, 11.95), (0.65, 11.85), (-3.0, 6.0), (1.15, 5.6)):
+            bolt(q, (x, s * 4.95, z), (0, s, 0), 0.32)
+        # one round pin over the joint
+        for y0, y1, r, ch in ((4.85, 5.2, 1.25, "Hardware"), (5.05, 5.45, 0.65, "Accent")):
+            cyl(q, ch, P(KNEE.x, KNEE.z, s * y0), P(KNEE.x, KNEE.z, s * y1), r, 14)
+        for x, z in ((-2.0, 11.0), (0.6, 7.6)):  # flanges that hold the guard shells, and their spacers to the cheek
             bar(q, "Hardware", P(x - 0.8, z, s * 3.3), P(x + 0.8, z - 0.4, s * 3.3), 0.3, 0.5)
+            cyl(q, "Hardware", P(x, z - 0.2, s * 3.2), P(x, z - 0.2, s * 4.5), 0.5, 8)
         # ribs and a port on the inner face of the cheek
-        bar(q, "Primary", P(-2.6, 8.6, s * 3.35), P(-2.4, 12.0, s * 3.35), 0.2, 0.4)
-        bar(q, "Primary", P(-0.8, 5.9, s * 3.35), P(1.0, 9.0, s * 3.35), 0.2, 0.45)
-        cyl(q, "Detail", P(0.2, 11.0, s * 3.45), P(0.2, 11.0, s * 3.1), 0.8, 8)
-        flank_number(q, (-1.0, s * 4.1, 9.7), s, "05", 2.0, (1, 0, -0.1))
+        bar(q, "Primary", P(-2.6, 8.6, s * 4.35), P(-2.4, 12.0, s * 4.35), 0.2, 0.4)
+        bar(q, "Primary", P(-0.8, 5.9, s * 4.35), P(1.0, 9.0, s * 4.35), 0.2, 0.45)
+        cyl(q, "Detail", P(0.2, 11.0, s * 4.45), P(0.2, 11.0, s * 4.1), 0.8, 8)
+        flank_number(q, (-1.0, s * 4.95, 9.7), s, "05", 2.0, (1, 0, -0.1))
     bar(q, "Secondary", KNEE, P(-1.2, 12.3), 1.5, 0.9)
     bar(q, "Secondary", KNEE, P(2.4, 10.0), 1.4, 0.7)
     for x, z in ((-1.1, 10.2), (-1.15, 11.8), (1.0, 8.6)):

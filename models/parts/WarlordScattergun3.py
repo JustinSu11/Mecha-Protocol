@@ -148,17 +148,25 @@ def frame_(k, o):
         k.slab("Hardware", frame((s * 2.22, -0.65, 3.05), (0, s, 0), (0, 0, 1)), [(0, -0.42), (0.14, 0), (0, 0.42), (-0.14, 0)], 0.16, 0.03)
         brow = [(-2.2, 3.85), (-1.5, 4.3), (0.9, 3.95), (1.25, 3.15), (0.35, 3.55)]
         plate(k, "Primary", brow, s * 1.55, s * 2.5, 0.14)
-        for j, (y, z) in enumerate(((-2.0, 3.85), (-1.3, 3.9), (-0.55, 3.8))):
-            pipe(k, "Secondary", [(s * 2.35, y, z + 0.15), (s * 2.6, y - 0.55, z + 0.3), (s * 2.55, y - 1.35, z + 0.15)], lambda t: 0.22 - 0.19 * t, 4, 1)
-            bolt(o, (s * 2.5, y + 0.35, z - 0.1), (s, 0, 0), 0.13, "Accent")
+        # three thorns stand up from the brow, each on a brass foot
+        for y, z in ((-1.35, 4.27), (-0.45, 4.14), (0.45, 4.01)):
+            spun(k, "Accent", (s * 2.05, y, z - 0.25), (s * 2.05, y, z + 0.17), [(0, 0.45), (0.6, 0.45), (1, 0.34)], 8)
+            pipe(k, "Secondary", [(s * 2.05, y, z + 0.05), (s * 2.07, y - 0.12, z + 0.43), (s * 2.1, y - 0.45, z + 0.69)], lambda t: 0.34 - 0.3 * t, 7, 2)
+        for y, z in ((-1.65, 3.8), (-0.9, 3.8), (0.0, 3.7)):
+            bolt(o, (s * 2.5, y, z), (s, 0, 0), 0.13, "Accent")
         hose(o, o, [(s * 1.5, -2.6, -2.3), (s * 2.2, -1.2, -2.9), (s * 1.6, 0.4, -2.7), (s * 0.7, 1.5, -1.6)], 0.2, every=1.1)
         hose(o, o, [(s * 1.4, -1.9, 3.6), (s * 1.3, -0.6, 4.35), (s * 1.0, 0.6, 3.6)], 0.16, every=0.9)
     # fins of fire on the roof and the floor
-    for q, z in ((1, 3.4), (-1, -2.3)):
+    for q, z, deep in ((1, 3.4, 0.6), (-1, -2.3, 0.28)):
         block(k, "Glow", -0.5, 0.5, -1.7, 0.3, z - 0.1 * q, z + 0.2 * q)
         for i in range(4):
             y = -1.6 + i * 0.5
-            block(k, "Accent" if i % 2 else "Detail", -1.0, 1.0, y, y + 0.22, z - 0.1 * q, z + 0.6 * q, 0.08)
+            block(k, "Accent" if i % 2 else "Detail", -1.0, 1.0, y, y + 0.22, z - 0.1 * q, z + deep * q, 0.08)
+    # below, the fins lie in a frame: two rails between the clamps
+    for s in (1, -1):
+        block(k, "Primary", s * 0.95, s * 1.45, -1.8, 0.4, -2.75, -2.15, 0.12)
+        for y in (-1.3, -0.1):
+            bolt(o, (s * 1.2, y, -2.75), (0, 0, -1), 0.14, "Accent")
 
 
 def front(k, o):
@@ -199,7 +207,11 @@ def front(k, o):
         e = V((math.cos(a), 0, math.sin(a)))
         mid = V((0, 10.3, BZ)) + e * (R + 0.4)
         if i % 2:
-            pipe(k, "Secondary", [mid + V((0, 0.2, 0)) + e * 0.05, mid + V((0, 1.0, 0)) + e * 0.25, mid + V((0, 1.65, 0)) - e * 0.15], lambda t: 0.3 - 0.27 * t, 5, 1)
+            # a claw: one even curve out of a round brass socket on the choke
+            c = V((0, 0, BZ)) + e * (R + 0.6)
+            spun(k, "Accent", c + V((0, 10.05, 0)), c + V((0, 10.7, 0)), [(0, 0.36), (0.25, 0.48), (0.8, 0.48), (1, 0.4)], 10)
+            pts = [c + V((0, y, 0)) + e * out for y, out in ((10.4, 0.0), (10.95, 0.14), (11.45, 0.08), (11.85, -0.22))]
+            pipe(k, "Secondary", pts, lambda t: 0.32 - 0.28 * t, 8, 2)
         else:
             rod(k, "Glow", mid - V((0, 0.4, 0)), mid + V((0, 0.4, 0)), 0.18, 6)
         bolt(o, V((0, 9.9, BZ)) + e * (R + 0.46), e, 0.13, "Accent")

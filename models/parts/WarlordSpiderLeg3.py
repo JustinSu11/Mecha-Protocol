@@ -33,43 +33,49 @@ def out_of(t):
 
 
 def feather(q, t, pts, wide, thick=0.55, ch="Primary", every=2.9, shaft="Gold", faces=(1, -1), barbs=None):
-    """A long flat feather through three points: a quill with a brass shaft, grey edges and grey barbs on both faces."""
+    """A long flat feather through three points: a quill with a brass shaft, grey edges and grey barbs on both faces. The
+    edges, the shaft and the barbs follow the blade of the feather, so that none of them leaves its surface."""
     at = line(pts, 10)
-    widths = [wide * 0.45, wide * 0.85, wide, wide * 0.88, wide * 0.55, 0.06]
-    rings, edges = [], ([], [])
-    for i in range(6):
-        u = i / 5
+    widths = [(k,) for k in (wide * 0.45, wide * 0.85, wide, wide * 0.88, wide * 0.55, 0.06)]
+    count = 9
+    rows = []  # the middle, the way across, the half width and the half thickness at every section
+    for i in range(count):
+        u = i / (count - 1)
         c, d = at(u)
-        w = d.cross(SIDE).normalized()
-        a = sized([(k,) for k in widths], u)[0]
-        th = thick * (1 - 0.7 * u)
-        rings.append([tuple(c + w * a * x + SIDE * th * y) for x, y in ((1, 0), (0.55, 1), (-0.55, 1), (-1, 0), (-0.55, -1), (0.55, -1))])
-        edges[0].append(c + w * a)
-        edges[1].append(c - w * a)
-    q.loft(ch, FLAT, rings)
-    for e in edges:
-        pipe(q, "Secondary", [e[i] for i in (0, 1, 3, 4, 5)], lambda u: 0.34 - 0.2 * u, 3, 1)
+        rows.append((c, d.cross(SIDE).normalized(), sized(widths, u)[0], thick * (1 - 0.7 * u)))
+
+    def sec(u):
+        x = min(max(u, 0), 1) * (count - 1)
+        i = min(int(x), count - 2)
+        return [a + (b - a) * (x - i) for a, b in zip(rows[i], rows[i + 1])]
+
+    q.loft(ch, FLAT, [[tuple(c + w * a * x + SIDE * th * y) for x, y in ((1, 0), (0.55, 1), (-0.55, 1), (-1, 0), (-0.55, -1), (0.55, -1))] for c, w, a, th in rows])
+    for side in (1, -1):  # the grey rim, in one piece from the root to the tip
+        pipe(q, "Secondary", [c + w * a * side for c, w, a, _ in rows], lambda u: 0.34 - 0.2 * u, 4, 1)
     for s in (1, -1):
-        pipe(q, shaft, [at(u)[0] + SIDE * s * (thick * (1 - 0.7 * u) + 0.05) for u in (0.02, 0.5, 0.93)], lambda u: 0.3 - 0.2 * u, 3, 1)
-    long = sum((at((i + 1) / 20)[0] - at(i / 20)[0]).length for i in range(20))
+        pipe(q, shaft, [sec(u)[0] + SIDE * s * (sec(u)[3] + 0.05) for u in [0.02 + 0.91 * i / 8 for i in range(9)]], lambda u: 0.3 - 0.2 * u, 3, 1)
+    long = sum((b[0] - a[0]).length for a, b in zip(rows, rows[1:]))
     n = int(long * 0.8 / every)
     for i in range(n):
-        u = 0.08 + 0.76 * (i + 0.5) / n
-        c, d = at(u)
-        w = d.cross(SIDE).normalized()
-        a = sized([(k,) for k in widths], u)[0]
-        th = thick * (1 - 0.7 * u)
+        u = 0.08 + 0.72 * (i + 0.5) / n
+        _, _, _, th = sec(u)
         for s in faces:
-            f = face(c + SIDE * s * (th - 0.06), w, d, SIDE * s)
-            flip = 1 if f.to_3x3().col[0].dot(w) > 0 else -1
-            for k in (1, -1):  # a barb on each side of the shaft, slanting toward the tip
-                o = [(0.2, -0.3), (a * 0.82, 0.55), (a * 0.82, 1.05), (0.2, 0.3)]
-                o = [(x * k * flip, y) for x, y in o]
-                o = o if k * flip > 0 else o[::-1]
-                (barbs or q).loft("Secondary" if i % 2 == 0 else "Detail", f, [[(x, y, z) for x, y in o] for z in (0.0, 0.28)])
+            for k in (1, -1):  # a barb on each side of the shaft, slanting toward the tip and ending inside the rim
+                rings = []
+                for x, y0, y1 in ((0.08, -0.3, 0.3), (0.55, 0.15, 0.75), (0.82, 0.4, 0.95)):
+                    ring_ = []
+                    for y, h in ((y0, -0.12), (y1, -0.12), (y1, 0.18), (y0, 0.18)):
+                        c, w, a, half = sec(u + y / long)
+                        on_it = half if x <= 0.55 else half * (1 - x) / 0.45
+                        ring_.append(c + w * k * x * a + SIDE * s * (on_it + h))
+                    rings.append(ring_)
+                c, w, _, _ = sec(u)
+                if at(u)[1].cross(SIDE * s).dot(w * k) < 0:
+                    rings = [r[::-1] for r in rings]
+                (barbs or q).loft("Secondary" if i % 2 == 0 else "Detail", FLAT, [[tuple(p) for p in r] for r in rings])
         if i % 2:
             for s in (1, -1):
-                bolt(t, c + SIDE * s * (th + 0.2), SIDE * s, 0.24)
+                bolt(t, sec(u)[0] + SIDE * s * (th + 0.2), SIDE * s, 0.24)
     c, d = at(0.06)
     collar(q, "Gold", c, d, wide * 0.55, 0.6, 8)
 
@@ -124,7 +130,7 @@ def head(q, t):
 
 
 def shin(q, t):
-    drum(q, t, KNEE, 3.0, 3.8, "Primary")
+    drum(q, t, KNEE, 3.0, 3.8, "Primary", bands=True)
     for s in (1, -1):  # a ruff of grey feathers round the knee's hub
         for i in range(3):
             a = 2.0 + i * 1.5
@@ -142,7 +148,7 @@ def shin(q, t):
         studs(t, p, t0, t1)
         tm = (t0 + t1) / 2
         for s in (1, -1) if i < 4 else ():  # a grey chevron on each cheek: the tip of one more feather
-            pipe(q, "Secondary", [p(t0 + (t1 - t0) * f, s * u, 0.05)[0] for f, u in ((0.1, 0.78), (0.45, 0.55), (0.82, 0.12))], 0.3, 3, 1)
+            pipe(q, "Secondary", [p(t0 + (t1 - t0) * f, s * u, 0.02)[0] for f, u in ((0.1, 0.78), (0.27, 0.68), (0.45, 0.55), (0.63, 0.36), (0.82, 0.12))], 0.3, 4, 1)
         belly(q, t, p, SIZES, tm)
         c, d = BLADE(t0 + 0.015)
         n = d.cross(SIDE).normalized()
@@ -181,7 +187,7 @@ def thigh(q, t):
         p = shell_(q, "Primary", at, sizes, t0, t1, 1.0, n=2, flip=flip)
         rim(q, p, t1 - (t1 - t0) * 0.08, 1.16, 0.3, "Secondary")
         studs(t, p, t0, t1)
-        vents(q if i else t, t, p, sizes, (t0 + t1) / 2, 2.4, plate="Detail", glow=i == 1)
+        vents(q if i else t, t, p, sizes, (t0 + t1) / 2, 2.4, plate="Detail", glow=i == 1, solid=i > 0)
         spot, out = p(t1 - 0.06, 0, -0.05)
         covert(q, t, spot, -at((t0 + t1) / 2)[1] + out * 0.12, out, 2.3, 3.6, "Primary" if i % 2 == 0 else "Detail")
     for s in (1, -1):  # two feathers on each flank that end in points behind the hip
@@ -194,4 +200,4 @@ def foot(q, t):
 
 
 def build():
-    return make("WarlordSpiderLeg3", PAINTS, SHINE, thigh, shin, foot)
+    return make("WarlordSpiderLeg3", PAINTS, SHINE, thigh, shin, foot, clean=True)

@@ -26,7 +26,7 @@ for node, cap in (("thigh", "Thigh"), ("shin", "Shin"), ("foot", "Foot")):
         ("Primary", ("Primary",)), ("Secondary", ("Secondary",)), ("Accent", ("Gold", "Ivory")),
         ("Detail", ("Detail", "Hardware")), ("Glow", ("Glow",)),
     ):
-        MESHES[f"{channel}.{cap}"] = [(f"keep{node}", holds), (f"trim{node}", holds)]
+        MESHES[f"{channel}.{cap}"] = [(node, holds), (f"keep{node}", holds), (f"trim{node}", holds)]
 
 V = lambda *a: Vector(a)
 SIDE = V(0, 1, 0)
@@ -198,8 +198,9 @@ def studs(t, place, t0, t1, us=(-0.92, -0.45, 0.45, 0.92), ch="Gold"):
             bolt(t, p, out, 0.22, ch)
 
 
-def vents(q, t, place, sizes, tt, long, grow=1.0, plate="Secondary", glow=True):
-    """On each flank a framed hatch with slits: lit ones or dark ones."""
+def vents(q, t, place, sizes, tt, long, grow=1.0, plate="Secondary", glow=True, solid=False):
+    """On each flank a framed hatch with slits: lit ones or dark ones. With `solid` every slat is one closed box that stays
+    in the far model."""
     c, d, n = place.ways(tt)
     a, b = sized(sizes, tt)
     for s in (1, -1):
@@ -207,7 +208,12 @@ def vents(q, t, place, sizes, tt, long, grow=1.0, plate="Secondary", glow=True):
         h = min(b * grow * 0.62, 2.2)
         q.slab(plate, f, box(-long / 2, -h / 2, long / 2, h / 2), 0.34, 0.1)
         for i in (-1, 0, 1):
-            (t if i else q).slab("Glow" if glow and i == 0 else "Detail", f @ Matrix.Translation((i * long * 0.27, 0, 0.3)), box(-long * 0.08, -h * 0.34, long * 0.08, h * 0.34), 0.14, 0.02)
+            ch, at_ = "Glow" if glow and i == 0 else "Detail", f @ Matrix.Translation((i * long * 0.27, 0, 0.3))
+            if solid:
+                w, k = long * 0.08, h * 0.34
+                q.loft(ch, at_, [[(x, y, z) for x, y in ((-w, -k), (w, -k), (w, k), (-w, k))] for z in (-0.05, 0.19)])
+            else:
+                (t if i else q).slab(ch, at_, box(-long * 0.08, -h * 0.34, long * 0.08, h * 0.34), 0.14, 0.02)
         for i in (-1, 1):
             bolt(t, f @ V(i * long * 0.42, h * 0.32, 0.34), SIDE * s, 0.2)
 
@@ -227,12 +233,12 @@ def belly(q, t, place, sizes, tt, grow=1.0):
             bolt(t, f @ V(u, s * w * 0.7, 0.35), -n, 0.22)
 
 
-def drum(q, t, at, r, half, ring="Primary", eye=False):
+def drum(q, t, at, r, half, ring="Primary", eye=False, bands=False):
     """A joint across the leg: a banded black barrel with a brass flange, a hub, and on the knee a war beast's eye."""
     at = Vector(at)
     lathe(q, "Hardware", at - SIDE * half, at + SIDE * half, [(0, r * 0.75), (0.05, r * 0.97), (0.95, r * 0.97), (1, r * 0.75)], 11)
     for s in (-1, 1):
-        for f, ch, to in ((0.3, "Gold", t), (0.56, ring, q), (0.83, "Detail", t)):
+        for f, ch, to in ((0.3, "Gold", t), (0.56, ring, q), (0.83, "Detail", q if bands else t)):
             collar(to, ch, at + SIDE * s * half * f, SIDE, r * 1.08, half * 0.18, 12)
         e = at + SIDE * s * half
         out = SIDE * s
@@ -376,12 +382,19 @@ def point(q, t, ch="Secondary", flank="Primary", trim="Gold", claws="Ivory"):
             pipe(q, claws, [p - way * 0.5, p + way * 0.7, p + way * 1.8 - SIDE * s * 0.5], lambda u: (0.6, 0.45, 0.08)[round(u * 2)], 5, 1)
 
 
-def make(name, paints, shine, thigh, shin, foot):
+def make(name, paints, shine, thigh, shin, foot, clean=False):
     b = Remake(name, (30, 12, 40), paints, MESHES)
     b.shine = shine
     for node, build_it in (("thigh", thigh), ("shin", shin), ("foot", foot)):
         q = b.node(f"keep{node}", soft=0)
         build_it(q, b.node(f"trim{node}", soft=0, ornament=True))
+    # With `clean`, one more bolt of each color on every joint. A mesh with nothing but kept and close-up faces would keep the
+    # close-up ones, torn to shards, in the far model.
+    for node, at, half, r in (("thigh", HIP, 3.7, 2.45), ("shin", KNEE, 3.8, 3.0), ("foot", ANKLE, 3.0, 1.85)) if clean else ():
+        q = b.node(node, soft=0)
+        for i, ch in enumerate(("Primary", "Secondary", "Gold", "Detail", "Glow")):
+            a = TAU * (i + 0.5) / 8
+            bolt(q, at + SIDE * (half + 0.38) + V(math.cos(a), 0, math.sin(a)) * r * 0.69, SIDE, 0.14, ch)
     return b
 
 
@@ -408,31 +421,53 @@ def thigh(q, t):
         rim(q, p, t1 - (t1 - t0) * 0.08)
         studs(t, p, t0, t1)
         keel(q, p, t0 + 0.04, t1 - 0.05, n=2)
-        cheek(q, t, p, t0 + 0.05, t1 - 0.08)
-        vents(q, t, p, sizes, (t0 + t1) / 2, 2.6, glow=i == 1)
+        cheek(q, q, p, t0 + 0.05, t1 - 0.08)
+        vents(q, t, p, sizes, (t0 + t1) / 2, 2.6, glow=i == 1, solid=True)
         spot, out = p((t0 + t1) / 2, 0, 0.1)
         spike(q, "Ivory", spot, out - WAY * 0.5, 1.9, 0.52)
 
 
 def horns(q, t):
-    """The two long brass horns beside the blade, each on a shaft through the spine."""
+    """The two long brass horns beside the blade, each on a shaft through the spine: ringed every 2.2 studs, thinner toward
+    the tip, and seated at the lower end in a dark socket with a pointed brass cap."""
+    radii = [0.06, 0.38, 0.66, 0.92, 1.0]
     for s in (1, -1):
         pts = [V(-9.2, s * 5.2, 12.2), V(-4.4, s * 5.1, 12.0), V(0.6, s * 4.8, 8.8), V(5.4, s * 4.1, 2.2), V(8.6, s * 3.2, -5.6)]
-        path = horn(q, "Gold", pts, [0.08, 0.55, 0.85, 0.95, 0.7], 6, 2)
-        for f, r in ((0.3, 0.95), (0.52, 1.15), (0.74, 1.2), (0.96, 1.0)):
-            i = int(f * (len(path) - 1))
-            collar(q, "Hardware", path[i], path[min(i + 1, len(path) - 1)] - path[i - 1], r, 0.7, 8)
-            collar(t, "Primary", path[i], path[min(i + 1, len(path) - 1)] - path[i - 1], r * 1.1, 0.25, 8)
-        for f in (0.52, 0.97):  # the mounts
-            p = path[int(f * (len(path) - 1))]
+        path = horn(q, "Gold", pts, radii, 6, 3)
+        steps = [(b - a).length for a, b in zip(path, path[1:])]
+        long = sum(steps)
+
+        def spot(far):
+            """The point `far` studs from the tip, the way the horn runs there and how thick it is."""
+            for i, step in enumerate(steps):
+                if far <= step or i == len(steps) - 1:
+                    f = min(far / step, 1.0)
+                    return path[i].lerp(path[i + 1], f), (path[i + 1] - path[i]).normalized(), sized([(r,) for r in radii], (i + f) / len(steps))[0]
+                far -= step
+
+        far, i = 3.0, 0
+        while far < long - 1.6:
+            c, way, r = spot(far)
+            collar(q, "Hardware" if i % 2 else "Gold", c, way, r * 1.3 + 0.08, 0.5 if i % 2 else 0.75, 6)
+            far, i = far + 2.2, i + 1
+        end, way, r = spot(long)
+        lathe(q, "Hardware", end - way * 1.0, end + way * 0.4, [(0, r * 1.25), (0.2, r * 1.55), (1, r * 1.4)], 8)
+        lathe(q, "Gold", end + way * 0.3, end + way * 2.3, [(0, r * 1.05), (0.45, r * 0.7), (1, 0.05)], 6)
+        for k in range(4):
+            u = way.orthogonal().normalized()
+            out = u * math.cos(TAU * k / 4) + way.cross(u) * math.sin(TAU * k / 4)
+            bolt(q, end - way * 0.3 + out * r * 1.42, out, 0.26, "Detail")
+        for f in (0.52, 0.94):  # the mounts
+            p, way, r = spot(long * f)
             foot_ = KNEE + SHIN * max(0.0, (p - KNEE).dot(SHIN))
             rod(q, "Detail", V(foot_.x, s * 0.8, foot_.z), p, 0.45, 6)
             m = V(foot_.x, s * 0.8, foot_.z).lerp(p, 0.55)
             collar(t, "Hardware", m, p - V(foot_.x, s * 0.8, foot_.z), 0.75, 0.7, 8)
+            collar(q, "Primary", p, way, r * 1.45, 0.8, 8)
 
 
 def shin(q, t):
-    drum(q, t, KNEE, 3.0, 3.8, "Primary", eye=True)
+    drum(q, t, KNEE, 3.0, 3.8, "Primary", eye=True, bands=True)
     spine(q, t)
     shin_rams(q)
     core = shell_(q, "Glow", BLADE, SIZES, 0.1, 0.97, 0.6, flare=1.04, n=8)
@@ -446,10 +481,10 @@ def shin(q, t):
         tm = (t0 + t1) / 2
         if i < 5:
             keel(q, p, t0 + 0.015, t1 - 0.02, 0.32, n=2)
-            cheek(q, t, p, t0 + 0.015, t1 - 0.03)
-            vents(q, t, p, SIZES, tm, max(1.7, min(2.8, (t1 - t0) * 17)), glow=i % 2 == 0)
+            cheek(q, q, p, t0 + 0.015, t1 - 0.03)
+            vents(q, t, p, SIZES, tm, max(1.7, min(2.8, (t1 - t0) * 17)), glow=i % 2 == 0, solid=True)
         else:
-            cheek(q, t, p, t0 + 0.01, t1 - 0.02, "Secondary", 0.1, 0.7)
+            cheek(q, q, p, t0 + 0.01, t1 - 0.02, "Secondary", 0.1, 0.7)
         if i:
             belly(q, t, p, SIZES, tm)
         if 0 < i < 4:
@@ -475,4 +510,4 @@ def foot(q, t):
 
 
 def build():
-    return make("WarlordSpiderLeg", PAINTS, SHINE, thigh, shin, foot)
+    return make("WarlordSpiderLeg", PAINTS, SHINE, thigh, shin, foot, clean=True)

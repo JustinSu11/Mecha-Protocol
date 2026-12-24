@@ -38,13 +38,13 @@ def plates(k, m, w, cuts, colors, grow=1.0):
         lip(k, w, t1 - span * 0.08, g * 1.1)
         for u in (-0.82, -0.38, 0.38, 0.82):
             p, n = on(w, t1 - span * 0.26, u, g * 1.07)
-            bolt(k, p, n, 0.27)
+            bolt(m, p, n, 0.27)
         studs(m, w, t0 + span * 0.2, g, 0.0, (-0.82, -0.4, 0.4, 0.82), 0.22)
         for u in (-0.99, 0.99):
             for f in (0.3, 0.45, 0.6, 0.75):
                 studs(m, w, t0 + span * f, g * (1.0 + 0.05 * f), 0.0, (u,), 0.2)
-        for u in (-0.9, 0.9):
-            pipe(m, "Accent", [on(w, t0 + span * f, u, g * (1.03 + 0.08 * f))[0] for f in (0.14, 0.4, 0.66, 0.82)], 0.12, 6, 2)
+        strips(k, w, t0, t1, g)
+        belly_plate(k, w, t0, t1, g, colors[(i + 1) % len(colors)], ((0.32, -0.68), (0.32, 0.68), (0.7, -0.68), (0.7, 0.68)), m)
 
 
 def boar(k, m):
@@ -69,6 +69,28 @@ def boar(k, m):
         plate(k, "Glow", face_ @ Matrix.Translation((s * 0.58, 0, 0.97)), poly(6, 0.4), 0.18, 0.8)
     for x in (2.6, 3.6):  # wrinkle bands on the snout
         solid(k, "Accent", [ring_(x + dx, 2.0 - (x - 2.6) * 0.55 + 0.25, -1.0, 1.45 - (x - 2.6) * 0.5 + 0.25) for dx in (-0.18, 0.18)])
+    # Under the head: a red chin plate with a brass rim and studs, and a row of bristles along each side of it.
+    chin = ((-3.4, -1.8, 1.35), (-1.9, -2.25, 2.0), (-0.7, -2.1, 1.9))
+    solid(k, "Secondary", [[at(x, low + d, y) for y, d in ((-w, 0.2), (w, 0.2), (w * 0.8, -0.45), (-w * 0.8, -0.45))] for x, low, w in chin])
+    for s in (-1, 1):
+        pipe(k, "Accent", [at(x, low - 0.42, s * w * 0.82) for x, low, w in chin], 0.2, 3, 1)
+        for x, low in ((-2.9, -1.95), (-1.3, -2.18)):
+            p = at(x, low - 0.45, s * 0.8)
+            lathe(m, "Accent", p + up * 0.15, p - up * 0.3, [(0, 0.38), (1, 0.26)], 6)
+        for x, low, y in ((-3.0, -1.5, 2.5), (-2.0, -1.7, 3.0), (-1.0, -1.6, 3.0)):
+            horn(m, "Accent", [at(x, low, s * (y - 0.4)), at(x - 0.35, low - 0.8, s * y), at(x - 1.0, low - 1.35, s * (y + 0.1))], (0.42, 0.26, 0.04), 4, 1)
+    pipe(k, "Accent", [at(-1.9, -2.7, -1.6), at(-1.9, -2.75, 1.6)], 0.2, 3, 1)
+    # A red collar with a brass edge and rivets round the back of the head.
+    for ch, x0, x1, grow in (("Secondary", -3.25, -2.3, 0.2), ("Accent", -2.45, -2.15, 0.32)):
+        solid(k, ch, [ring_(x, 1.9 + 0.7 * (x + 3.8) + grow, -1.8 - 0.25 * (x + 3.8) - grow, 1.9 + 0.55 * (x + 3.8) + grow) for x in (x0, x1)])
+    for s in (-1, 1):
+        for u in (-1.2, 0.0, 1.2):
+            rivet_(m, at(-2.85, u, s * 2.75), SIDE * s, 0.24)
+    # The back of the head: a red hatch in a brass ring, with studs.
+    back = face(at(-3.8, 0.05, 0), SIDE, up, -out)
+    plate(k, "Accent", back, poly(6, 1.75, 0.39), 0.3, 0.92)
+    plate(k, "Secondary", back @ Matrix.Translation((0, 0, 0.3)), poly(6, 1.3, 0.39), 0.3, 0.85)
+    lathe(k, "Accent", back @ V((0, 0, 0.5)), back @ V((0, 0, 0.95)), [(0, 0.55), (1, 0.35)], 6)
     # The lower jaw, a light in the mouth and small teeth.
     solid(k, "Glow", [[at(x, v, u) for u, v in ((-1.6, -1.0), (1.6, -1.0), (1.2, -2.0), (-1.2, -2.0))] for x in (0.6, 3.0)])
     solid(k, "Rock", [ring_(x, w, lo, hi) for x, w, lo, hi in ((-0.8, 2.4, -3.6, -1.9), (2.0, 1.8, -3.5, -2.3), (4.3, 0.9, -2.9, -2.1))])
@@ -97,19 +119,29 @@ def boar(k, m):
             rivet_(m, f @ V((x, y, 0.42)), SIDE * s, 0.18)
         for i in range(5):
             rivet_(m, at(-3.0 + i * 0.75, -1.5, s * (2.5 + min(i, 3) * 0.22)), SIDE * s, 0.22)
-        # The tusk: from the corner of the mouth, under the thigh and up past the knee, with brass rings.
+        # The tusk: from the corner of the mouth, under the thigh and up past the knee. Its root sits in a black socket with
+        # brass rims that reaches into the jaw.
         root = at(2.6, -2.0, s * 1.9)
-        pts = horn(k, "Primary", [root, old(11.6, -2.4, s * 3.9), old(15.6, -2.3, s * 4.1), old(20.2, 0.0, s * 3.9), old(24.4, 3.5, s * 3.0)], (1.2, 1.6, 1.45, 0.95, 0.05), 7, 5)
-        band(k, pts, 0.07, 1.75, "Accent", 1.1, 8)
-        for t, r in ((0.34, 1.75), (0.62, 1.35)):
-            band(k, pts, t, r, "Accent", 0.6, 8)
-            band(m, pts, t + 0.05, r - 0.12, "Rock", 0.25, 14)
-        for a in (-1, 1):  # a carved line on the ivory
-            pipe(m, "Accent", [pts[i] + SIDE * a * s * 0.0 + up * (1.42 - i * 0.02) * a for i in range(2, 17, 3)], 0.1, 6, 1)
+        radii = (1.2, 1.6, 1.45, 0.95, 0.05)
+        pts = horn(k, "Primary", [root, old(11.6, -2.4, s * 3.9), old(15.6, -2.3, s * 4.1), old(20.2, 0.0, s * 3.9), old(24.4, 3.5, s * 3.0)], radii, 7, 5)
+        end = pts[int(0.11 * (len(pts) - 1))]
+        d = (end - root).normalized()
+        lathe(k, "Rock", root - d * 0.7, end, [(0, 1.55), (0.15, 1.8), (1, 1.75)], 7)
+        lathe(k, "Accent", end - d * 0.45, end + d * 0.3, [(0, 1.95), (0.7, 1.95), (1, 1.6)], 7)
+
+        def fits(t, long, ch, q, proud):
+            """A band that lies tight on the tusk, `t` of the way along it."""
+            x = t * (len(radii) - 1)
+            i = min(int(x), len(radii) - 2)
+            band(q, pts, t, radii[i] + (radii[i + 1] - radii[i]) * (x - i) + proud, ch, long, 12)
+
+        for t in (0.34, 0.62):
+            fits(t, 0.6, "Accent", k, 0.12)
+            fits(t + 0.05, 0.25, "Rock", m, 0.14)
     # A ridge of black bristles with a brass root down the middle.
     for i, (x, h, long) in enumerate(((1.3, 2.7, 1.4), (0.2, 2.85, 1.9), (-0.9, 2.95, 1.7), (-1.8, 2.7, 1.25), (-2.6, 2.4, 0.9))):
         horn(k, "Rock" if i % 2 else "Secondary", [at(x, h - 0.3, 0), at(x - long * 0.35, h + long * 0.65, 0), at(x - long, h + long * 0.9, 0)], (0.7, 0.4, 0.04), 4, 2)
-        lathe(k, "Accent", at(x, h - 0.2, 0), at(x - 0.1, h + 0.25, 0), [(0, 0.75), (1, 0.6)], 6)
+        lathe(m, "Accent", at(x, h - 0.2, 0), at(x - 0.1, h + 0.25, 0), [(0, 0.75), (1, 0.6)], 6)
 
 
 BONE = Way([old(13.8, 0.8), old(16.6, 1.3), old(19.6, 1.0)], [(1.9, 1.5), (2.1, 1.7), (1.6, 1.3)], CROWN)
@@ -159,7 +191,7 @@ def shin(k, m):
         a, b = GREAVE.size(t)
         for s in (-1, 1):
             p = GREAVE.at(t) + SIDE * s * (a * 0.92)
-            pts = horn(k, "Primary", [p + d * 0.9, p + SIDE * s * 1.5 + n * 0.5 - d * 0.2, p + SIDE * s * 1.6 + n * 1.0 - d * 2.6], (0.75, 0.55, 0.04), 6, 3)
+            pts = horn(k, "Primary", [p + d * 0.9, p + SIDE * s * 1.5 + n * 0.5 - d * 0.2, p + SIDE * s * 1.6 + n * 1.0 - d * 2.6], (0.75, 0.55, 0.04), 6, 2)
             band(k, pts, 0.18, 0.95, "Accent", 0.55, 6)
     for t in (0.085, 0.93):  # an ivory crest stud on the first and the last shell
         p, n = on(GREAVE, t, 0, 0.95)

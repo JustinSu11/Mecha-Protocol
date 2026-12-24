@@ -65,6 +65,12 @@ def rivet_(p, at, way, r=0.28, ch="Accent"):
     spun(p.trim, ch, at - way * 0.25, at + way * r, [(0, r), (0.55, r), (0.72, r * 0.86), (0.86, r * 0.66), (1, r * 0.3)], 10)
 
 
+def stud(p, at, way, r=0.3, ch="Accent"):
+    """A six-sided bolt head that the far model carries too."""
+    at, way = V(at), V(way).normalized()
+    spun(p.far, ch, at - way * 0.25, at + way * r * 0.95, [(0, r), (1, r * 0.66)], 6)
+
+
 def turned(p, ch, a, b, prof, sides=10, fine=None):
     """A lathed piece: `sides` far away, and smooth with a second, slightly fatter skin close up when `fine` is set."""
     spun(p.far, ch, a, b, prof, sides)
@@ -168,6 +174,31 @@ def plate(p, ch, at, up, out, w, h, shape, bend=0.3, thick=0.7, rim="Accent", ri
     return place
 
 
+def inset(p, place, v0, v1, w, thick, ridge, ch="Primary", seam="Accent", lift=0.5, keel="Accent", studs="Accent", shape=(0.3, 1.0, 0.92, 0.6)):
+    """A second, raised plate on a lame, with a bright seam around it. The far model has it too."""
+    def layer(chan, grow, up, sink):
+        rows = (v0 - grow, v0 + (v1 - v0) * 0.3, v1 - (v1 - v0) * 0.14, v1 + grow)
+        rings = []
+        for v, k in zip(rows, shape):
+            a = min(0.78, w * k + grow)
+            side = thick + up + ridge * (1 - a / 0.78)
+            rings.append([tuple(place(u, v, d)) for u, d in ((-a, thick - sink), (-a, side), (0, thick + up + ridge), (a, side), (a, thick - sink), (0, thick - sink))])
+        p.far.loft(chan, FLAT, rings)
+
+    if seam:
+        layer(seam, 0.11, lift * 0.45, 0.35)
+    layer(ch, 0, lift, 0.55)
+    top = thick + lift + ridge
+    if keel:
+        pipe(p.far, keel, [place(0, v0 + (v1 - v0) * t, top + 0.04) for t in (0.14, 0.5, 0.88)], 0.26, 3, 1)
+    if studs:
+        v = v0 + (v1 - v0) * 0.66
+        for s in (-1, 1):
+            u = s * w * 0.56
+            at = place(u, v, thick + lift + ridge * (1 - abs(u) / 0.78))
+            stud(p, at, at - place(u, v, 0), 0.38, studs)
+
+
 def cords(p, place, v0, v1, us=(-0.42, 0.42), thick=0.7, ch="Accent"):
     """Lacing across a lame, as on lacquer armor."""
     for u in us:
@@ -204,7 +235,7 @@ def blade(p, ch, pts, wides, thick, flat, edge="Accent", smooth=2):
 def disc(p, at, way, r, ch="Accent", inner="Hardware", eye=None, bolts=8):
     """A boss on the side of a drum or a plate: a bright ring, a dark dish and a hub, looking along `way`."""
     at, way = V(at), V(way).normalized()
-    spun(p.main, ch, at - way * 0.25, at + way * 0.45, [(0, r), (1, r * 0.92)], 8)
+    spun(p.far, ch, at - way * 0.25, at + way * 0.45, [(0, r), (1, r * 0.92)], 12)
     spun(p.trim, ch, at - way * 0.25, at + way * 0.45, [(0, r * 1.02), (0.55, r * 1.02), (0.65, r * 1.05), (0.9, r * 0.92), (1.005, r * 0.855)], 40)
     spun(p.far, inner, at + way * 0.3, at + way * 0.68, [(0, r * 0.64), (1, r * 0.6)], 6)
     spun(p.trim, inner, at + way * 0.3, at + way * 0.68, [(0, r * 0.67), (0.7, r * 0.67), (1.005, r * 0.57)], 32)
@@ -260,8 +291,8 @@ def core(p, pts, radii, seed, sides=7):
         d = (path[min(i + 1, n)] - path[max(i - 1, 0)]).normalized()
         x = t * (len(radii) - 1)
         k = min(int(x), len(radii) - 2)
-        r = (radii[k] + (radii[k + 1] - radii[k]) * (x - k)) * 1.08
-        spun(p.far, "Hardware", path[i] - d * 0.35, path[i] + d * 0.35, [(0, r), (1, r)], 6)
+        r = (radii[k] + (radii[k + 1] - radii[k]) * (x - k)) * 1.22  # clear of the ember's points, so none pokes through
+        spun(p.far, "Hardware", path[i] - d * 0.3, path[i] + d * 0.3, [(0, r), (1, r)], 8)
 
 
 def mount(p, ch="Accent"):
@@ -302,12 +333,11 @@ def thigh(p):
     ]
     for i, (at, up, w, h, shape) in enumerate(lames):
         out = V((0, up[2], -up[1]))
-        place = plate(p, "Primary", at, up, out, w, h, shape, 0.36, 0.85, rivets=True, ridge=0.35)
-        cords(p, place, 0.45, 0.95, thick=0.85)
-        pipe(p.far, "Accent", [place(0, -0.93, 1.2), place(0, 0, 1.3), place(0, 0.9, 1.2)], 0.3, 3, 1)
+        place = plate(p, "Primary", at, up, out, w, h, shape, 0.36, 0.85, rivets=False, ridge=0.35)
+        inset(p, place, -0.56, 0.6, 0.52, 0.85, 0.35)
         for s in (-1, 1):
-            stud = place(s * 0.42, -0.5, 0.95)
-            spun(p.far, "Accent", stud - out.normalized() * 0.2, stud + out.normalized() * 0.3, [(0, 0.42), (1, 0.26)], 6)
+            for v in (-0.5, 0.5):
+                stud(p, place(s * 0.77, v, 0.82), out, 0.28)
     for z, y in ((17.9, 1.7), (13.6, 2.9), (10.2, 3.2)):  # the axles that the lames hang on
         turned(p, "Hardware", (-2.9, y, z), (2.9, y, z), [(0, 0.45), (0.04, 0.6), (0.96, 0.6), (1, 0.45)], 6, 16)
 
@@ -316,7 +346,7 @@ def thigh(p):
         out = Xv * s
         guard = plate(p, "Primary", (s * 4.0, -0.9, 17.6), Zv, out, 8.6, 10.4, [0.12, 0.6, 0.92, 1.0, 0.72], 0.06, 0.75, "Accent", False, 0.2, 0.45)
         for u, v in ((-0.75, 0.55), (0.75, 0.55), (-0.6, -0.1), (0.6, -0.1), (-0.3, -0.62), (0.3, -0.62), (0, 0.92)):
-            rivet_(p, guard(u, v, 0.7), out, 0.38)
+            stud(p, guard(u, v, 0.7), out, 0.42)
         # Black lames under it, and a gold feather down its middle.
         low = plate(p, "Secondary", (s * 3.9, 0.5, 10.6), Zv + Yv * 0.1, out, 4.6, 5.4, [0.2, 0.75, 1.0, 0.9], 0.1, 0.6, "Accent", True, 0.25, 0.3)
         cords(p, low, 0.3, 0.8, (-0.4, 0.4), 0.6, "Detail")
@@ -363,6 +393,16 @@ def eagle(p):
         head(p)
 
 
+def scale(p, at, out, up, w, long):
+    """A pointed feather scale that lies on the skin: a gold one with a lacquer one on it."""
+    at, out, up = V(at), V(out).normalized(), V(up).normalized()
+    up = (up - out * up.dot(out)).normalized()
+    side = up.cross(out)
+    for ch, k, deep in (("Accent", 1.0, 0.18), ("Primary", 0.68, 0.34)):
+        p.far.loft(ch, FLAT, [[tuple(at + up * v * long / 2 * k + side * u * w * b * k + out * d) for u, d in ((-1, -0.3), (-0.7, deep), (0.7, deep), (1, -0.3))]
+                             for v, b in ((-1, 0.12), (-0.35, 0.85), (0.55, 1.0), (1, 0.6))])
+
+
 def head(p):
     loft_rings(p.far, "Secondary", [(5.6, 1.3, 5.3, 3.9), (4.6, 2.5, 6.3, 3.6), (3.0, 2.9, 6.6, 3.6), (1.2, 2.4, 6.5, 4.0), (-0.4, 1.5, 6.2, 4.4), (-1.6, 0.8, 5.6, 4.6)])
     # The hooked bill: gold, over the shin.
@@ -382,13 +422,22 @@ def head(p):
         # Crest feathers that stream back from the cheek.
         for k, (z, tip) in enumerate(((2.6, (-0.4, 4.6)), (1.0, (-0.2, 2.2)), (-0.4, (0.8, 0.0)))):
             blade(p, "Accent" if k == 1 else "Primary", [(s * 2.3, 4.8, z), (s * (3.1 - k * 0.1), 2.8, z + 0.6), (s * 3.3, tip[0], tip[1])], [0.8, 0.65, 0.05], 0.35, Xv * s, "Accent" if k != 1 else None)
-        for k in range(4):
-            a = V((s * (2.55 - k * 0.3), 5.6 + k * 0.1, 2.0 - k * 0.75))
-            blade(p, "Secondary", [a, a + V((s * 0.1, -0.5, -0.8)), a + V((0, -1.1, -1.5))], [0.34, 0.24, 0.03], 0.2, Xv * s, None)
+        # Two scales on the cheek and two on the crown, each with a gold edge.
+        scale(p, (s * 2.2, 5.3, 0.9), (s * 0.8, 0.6, 0), (0, 0.15, 1), 0.62, 1.7)
+        scale(p, (s * 1.35, 5.95, 4.7), (s * 0.45, 0.75, 0.5), (s * 0.15, -0.55, 0.85), 0.8, 2.0)
+        scale(p, (s * 2.45, 4.6, 4.5), (s * 0.85, 0.3, 0.45), (0, -0.6, 0.8), 0.7, 1.8)
         rivet_(p, (s * 0.85, 7.45, 1.9), (s, 0.4, 0), 0.24, "Hardware")
+        stud(p, (s * 0.62, 7.6, 0.2), (s, 0.5, 0), 0.3, "Hardware")
         rod(p, KNEE + V((s * 1.6, 0, 1.2)), (s * 1.5, 4.4, 3.0), 0.4, clamps=False)
-    for i, (z, y) in enumerate(((5.3, 5.5), (4.4, 6.4), (3.4, 6.65))):
-        rivet_(p, (0, y - 0.1, z), (0, 1, 0.3), 0.34)
+    scale(p, (0, 6.5, 4.3), (0, 0.85, 0.5), (0, -0.5, 0.85), 0.85, 2.3)  # the middle feather of the crown
+    stud(p, (0, 6.95, 4.0), (0, 1, 0.3), 0.36)
+    # The bill: a lacquer saddle with a gold seam, and two dark growth bands.
+    for ch, w0, lift, dz in (("Hardware", 0.66, 0.14, 0.0), ("Primary", 0.48, 0.3, -0.18)):
+        p.far.loft(ch, FLAT, [[(-w * w0, f - 0.45, z), (-w * w0 * 0.7, f - 0.12 + lift, z), (0, f + lift + 0.1, z), (w * w0 * 0.7, f - 0.12 + lift, z),
+                               (w * w0, f - 0.45, z), (0, f - 0.6, z)] for w, f, z in ((w, f, z + dz if i != 1 else z) for i, (w, f, z) in enumerate (((1.3, 7.2, 2.9), (1.25, 7.65, 1.8), (1.0, 7.93, 0.5))))])
+    for z, w, f, deep in ((-0.7, 0.8, 7.88, 0.34), (-2.3, 0.54, 7.54, 0.3)):
+        p.far.loft("Hardware", FLAT, [[(-w - 0.14, f - 0.9, z + d), (-w * 0.6 - 0.12, f - 0.14, z + d), (0, f + 0.16, z + d), (w * 0.6 + 0.12, f - 0.14, z + d),
+                                       (w + 0.14, f - 0.9, z + d), (0, f - 1.0, z + d)] for d in (deep / 2, -deep / 2)])
 
 
 def shin(p):
@@ -409,11 +458,13 @@ def shin(p):
         ((0, 1.2, -13.9), (0, 0.55, 1), 4.8, 4.8, [0.45, 0.8, 1.0, 0.9]),
     )):
         out = V((0, up[2], -up[1]))
-        place = plate(p, "Primary", at, up, out, w, h, shape, 0.42, 0.85, ridge=0.55)
-        cords(p, place, 0.5, 0.95, thick=0.85)
-        pipe(p.far, "Accent", [place(0, -0.95, 1.4), place(0, 0, 1.45), place(0, 0.9, 1.4)], 0.3, 3, 1)
+        place = plate(p, "Primary", at, up, out, w, h, shape, 0.42, 0.85, rivets=False, ridge=0.55)
+        inset(p, place, -0.58, 0.62, 0.52, 0.85, 0.55)
         for s in (-1, 1):
-            rod(p, V(at) + V((s * 1.2, -2.4, 0.4)), place(s * 0.5, 0, 0.1), 0.35, clamps=False)
+            for v in (-0.5, 0.5):
+                stud(p, place(s * 0.77, v, 0.82), out, 0.28)
+        for s in (-1, 1):
+            rod(p, V(at) + V((s * 0.55, -2.4, 0.4)), place(s * 0.22, 0, 0.1), 0.3, clamps=False)  # inside the ember
 
     # The calf: two black lames with a gold edge.
     for at, up, w, h, shape in (
@@ -437,7 +488,7 @@ def shin(p):
             blade(p, "Accent", [r + V((0, 0.6, -0.3)), mid, tip], [1.5 * k, 1.55 * k, 0.05], 0.55, Xv * s, None)
             # A second layer of oxblood feathers on the blade, outboard.
             blade(p, "Primary", [r + V((s * 0.6, 0.3, -0.4)), mid + V((s * 0.55, 0.2, -0.3)), mid.lerp(tip, 0.62) + V((s * 0.45, 0, -0.3))], [0.8 * k, 0.72 * k, 0.05], 0.26, Xv * s, "Accent")
-            blade(p, "Secondary", [r + V((s * 0.2, 0, -1.0)), mid + V((0, 0.8, -1.9)), mid.lerp(tip, 0.55) + V((0, 0, -2.4))], [0.8 * k, 0.6 * k, 0.05], 0.3, Xv * s, "Accent")
+            blade(p, "Secondary", [r + V((s * 0.2, 0, -0.7)), mid + V((0, 0.4, -1.3)), mid.lerp(tip, 0.45) + V((0, 0, -1.2))], [0.75 * k, 0.55 * k, 0.05], 0.3, Xv * s, "Accent")
             disc(p, r + Xv * s * 0.5, Xv * s, 1.35 * k, bolts=8)
             for t in (0.3, 0.5, 0.7):
                 q = (r + V((0, 0.6, -0.3))).lerp(mid, t * 1.3) if t < 0.6 else mid.lerp(tip, t - 0.5)
@@ -481,7 +532,7 @@ def foot(p):
     drum(p, ANKLE, 2.05, 3.3)
     core(p, [(0, -2.0, -20.0), (0, -0.4, -21.4), (0, 1.4, -22.4)], [1.4, 1.9, 1.1], 17)
     p.far.slab("Hardware", face((0, -1.0, -23.6), X, Y, Z), box(-2.3, -2.3, 2.3, 2.2, 0.7), 0.8, 0.15)
-    plate(p, "Primary", (0, 0.4, -20.5), (0, -0.85, 0.55), (0, 0.55, 0.85), 4.6, 3.6, [0.7, 1.0, 0.75], 0.45, 0.65, "Accent", True, 0.35, 0.3)
+    plate(p, "Primary", (0, 0.75, -20.6), (0, -0.85, 0.55), (0, 0.55, 0.85), 4.6, 3.4, [0.7, 1.0, 0.75], 0.45, 0.65, "Accent", True, 0.35, 0.3)
     for s in (-1, 1):
         f = face((s * 2.4, -1.6, -21.6), (0, -s, 0), Z, (s, 0, 0))
         p.main.slab("Secondary", f, [(-2.3, -1.2), (-0.6, -2.0), (1.9, -1.2), (1.3, 1.5), (-0.9, 1.7)], 0.7, 0.18)

@@ -171,10 +171,12 @@ def turntable(k, o, plates, trim, under="Hardware", n=10, r=7.6, gap=0.1):
         u = V((-s, c, 0))
         mid = V((c * (r - 0.85), s * (r - 0.85), 0))
         k.loft(trim, FLAT, [[tuple(mid + u * q * 0.8 + V((c, s, 0)) * p + V((0, 0, z))) for q, p in ((-1, -0.35), (1, -0.35), (1, 0.35), (-1, 0.35))] for z in (-8.35, -7.98)])
-        for q in (-0.45, 0.45):
-            bolt(o, mid + u * q + V((0, 0, -7.98)), (0, 0, 1), 0.17, "Detail")
-        for a in (a0 + 0.07, a1 - 0.07):
-            bolt(o, (math.cos(a) * (r - 0.4), math.sin(a) * (r - 0.4), -8.3), (0, 0, 1), 0.2, "Detail")
+        # One bolt for each spot, and none where a cheek stands on the ring.
+        if abs(mid.x) < 4.8:
+            bolt(o, mid + V((0, 0, -7.98)), (0, 0, 1), 0.2, "Detail")
+        for a in (a0 + 0.09, a1 - 0.09):
+            if abs(math.cos(a)) * (r - 0.5) < 4.8:
+                bolt(o, (math.cos(a) * (r - 0.5), math.sin(a) * (r - 0.5), -8.25), (0, 0, 1), 0.2, "Detail")
 
 
 def bearing(k, o, s, y, z, r, inner, cap="Accent", ring_="Secondary"):
@@ -227,17 +229,21 @@ def cheeks(k, o):
             for i in range(1, n):
                 q = V((0, y0 + (y1 - y0) * i / n, z0 + (z1 - z0) * i / n))
                 q += (mid - q).normalized() * 0.55
+                if any(math.hypot(q.y - y * 0.88, q.z - (z * 0.9 - 0.45)) < 1.0 for y, z in CHEEK):
+                    continue
+                if q.z < -7.8 and any(abs(q.y - f) < 1.0 for f in (-5.0, 0.0, 5.0)):
+                    continue
                 bolt(o, (s * 6.9, q.y, q.z), (s, 0, 0), 0.14, "Detail")
         # The elevating gear in the middle of the cheek.
         cy, cz = pivot.y, pivot.z
         teeth = []
-        for i in range(7):
+        for i in range(6):
             for share, rr_ in ((0.0, 3.9), (0.12, 4.55), (0.48, 4.55), (0.6, 3.9)):
-                a = math.radians(212 + 116 * (i + share) / 6.6)
+                a = math.radians(214 + 92 * (i + share) / 5.6)
                 teeth.append((cy + math.cos(a) * rr_, cz + math.sin(a) * rr_))
-        teeth += [(cy + math.cos(math.radians(a)) * 3.2, cz + math.sin(math.radians(a)) * 3.2) for a in (325, 298, 270, 242, 214)]
+        teeth += [(cy + math.cos(math.radians(a)) * 3.2, cz + math.sin(math.radians(a)) * 3.2) for a in (306, 288, 262, 238, 216)]
         plate(k, "Detail", teeth, s * 6.4, s * 7.1, 0.1)
-        for a in (232, 270, 308):
+        for a in (234, 260, 288):
             bar(k, "Detail", (s * 6.75, cy + math.cos(math.radians(a)) * 1.8, cz + math.sin(math.radians(a)) * 1.8), (s * 6.75, cy + math.cos(math.radians(a)) * 3.4, cz + math.sin(math.radians(a)) * 3.4), 0.34)
         drum(k, "Hardware", (s * 6.3, cy + 0.2, cz - 4.9), (s * 7.25, cy + 0.2, cz - 4.9), 0.95, 10)
         drum(o, "Detail", (s * 7.15, cy + 0.2, cz - 4.9), (s * 7.5, cy + 0.2, cz - 4.9), 0.45, 6, 0.08)
@@ -253,15 +259,25 @@ def cheeks(k, o):
             block(k, "Glow", s * 6.7, s * 6.92, 1.5 + i * 0.75, 1.95 + i * 0.75, -7.15, -6.35)
         for y, z in CHEEK:
             bolt(k, (s * 6.9, y * 0.88, z * 0.9 - 0.45), (s, 0, 0), 0.26)
-        for y in (-3.6, 3.6):
-            bolt(o, (s * 6.9, y, -8.15), (s, 0, 0), 0.22, "Detail")
         bearing(k, o, s, cy, cz, 2.3, 5.2)
+        # A liner on the inner face, under the tube block: red with a gold rim, a vent and rivets.
+        liner = [(-4.0, -8.15), (4.6, -8.15), (4.7, -6.6), (3.15, -2.3), (2.3, -2.6), (0.6, -5.75), (-1.8, -4.95), (-3.2, -4.95)]
+        plate(k, "Primary", liner, s * 5.8, s * 5.4, 0.12)
+        rim(k, "Accent", liner, s * 5.8, s * 5.4, 0.3, 0.22)
+        block(k, "Hardware", s * 5.15, s * 5.5, -2.2, 2.2, -7.5, -6.2, 0.1)
+        for y in (-1.45, -0.25, 0.95):
+            block(k, "Detail", s * 5.0, s * 5.25, y, y + 0.55, -7.3, -6.4)
+        bar(k, "Hardware", (s * 5.25, 1.7, -5.7), (s * 5.25, 3.2, -3.3), 0.3, 6)
+        for y, z in ((-3.1, -5.55), (-3.1, -7.4), (3.0, -5.7), (3.0, -7.5), (3.55, -4.35), (-1.3, -5.6)):
+            bolt(o, (s * 5.4, y, z), (-s, 0, 0), 0.24, "Accent" if z > -6 else "Detail")
         # Feet of the cheek, clamped to the ring.
         for y in (-5.0, 0.0, 5.0):
             block(k, "Hardware", s * 5.3, s * 7.0, y - 0.7, y + 0.7, -8.75, -7.95, 0.2)
     # Cross beams between the cheeks.
     for y, z in ((-4.4, -7.4), (4.4, -7.4)):
         bar(k, "Hardware", (-5.9, y, z), (5.9, y, z), 0.75, 8)
+        for x in (-5.35, 5.35):
+            drum(k, "Hardware", (x - 0.45, y, z), (x + 0.45, y, z), 0.95, 6, 0.15)
         for x in (-3.0, 3.0):
             drum(o, "Secondary", (x - 0.45, y, z), (x + 0.45, y, z), 0.95, 8, 0.12)
 

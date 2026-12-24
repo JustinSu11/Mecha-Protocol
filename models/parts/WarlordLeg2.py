@@ -8,7 +8,7 @@ sole z = -25."""
 
 from kit.remake import *  # noqa: F403
 from parts.WarlordLeg import (ANKLE, HIP, KNEE, MESHES, Xv, Yv, Zv, blade, collar, cords, core, disc, drum, fire, hose, make, plate,
-                              ram, rivet_, rod, turned, STEPS)
+                              ram, rivet_, rod, stud, turned, STEPS)
 
 GRADE = "Warlord"
 PAINTS = dict(
@@ -37,8 +37,22 @@ def fang(p, root, way, long, r, ch="Accent", bend=(0, 0, 0)):
     pipe(p.far, ch, [root, mid, root + way * long + V(bend)], lambda t: max(0.04, r * (1 - t)), 5, 1)
 
 
+def pelt(p, place, u, v, a, b, thick, ridge, lift):
+    """A pointed lock of fur in steel, lying on a lame: a silver one with a midnight one on it. The far model has it too."""
+    def surf(q):
+        return thick + ridge * max(0, 1 - abs(q) / 0.78)
+
+    for ch, grow, up in (("Accent", 0.07, lift * 0.45), ("Primary", 0.0, lift)):
+        rings = []
+        for dv, k in ((-b - grow, 0.06), (-b * 0.15, 1.0), (b + grow, 0.82)):
+            half = a * k + grow
+            rings.append([tuple(place(q, v + dv, d)) for q, d in ((u - half, thick - 0.55), (u - half, surf(u - half) + up), (u, surf(u) + up + 0.12),
+                                                                  (u + half, surf(u + half) + up), (u + half, thick - 0.55))])
+        p.far.loft(ch, FLAT, rings)
+
+
 def thigh(p):
-    drum(p, HIP, 2.5, 4.3)
+    drum(p, HIP, 2.5, 3.2)
     core(p, [(0, 0.3, 17.4), (0, 1.5, 13.0), (0, 2.3, 8.4), (0, 2.6, 4.0)], [1.5, 2.3, 2.2, 1.2], 5)
 
     # The front: a narrow keel of four lames, each with a silver edge along its spine.
@@ -49,9 +63,13 @@ def thigh(p):
         ((0, 4.5, 8.5), (0, 0.04, 1), 4.0, 2.9, [0.35, 0.7, 0.95, 1.0]),
     )):
         out = V((0, up[2], -up[1]))
-        place = plate(p, "Primary", at, up, out, w, h, shape, 0.5, 0.8, ridge=1.0)
+        place = plate(p, "Primary", at, up, out, w, h, shape, 0.5, 0.8, rivets=False, ridge=1.0)
+        for side_ in (-1, 1):
+            pelt(p, place, side_ * 0.47, 0.34, 0.27, 0.46, 0.8, 1.0, 0.55)
+            pelt(p, place, side_ * 0.47, -0.3, 0.23, 0.42, 0.8, 1.0, 0.36)
+            stud(p, place(side_ * 0.47, 0.5, 1.55), out, 0.34)
+            stud(p, place(side_ * 0.82, -0.62, 0.72), out, 0.3)
         blade(p, "Accent", [place(0, -0.98, 1.9), place(0, 0, 2.05), place(0, 0.85, 1.8)], [0.2, 0.42, 0.1], 0.3, Xv, None)
-        cords(p, place, 0.3, 0.9, (-0.5, 0.5), 0.8)
     for z, y in ((18.0, 2.0), (13.9, 3.0), (9.9, 3.2)):
         turned(p, "Hardware", (-2.3, y, z), (2.3, y, z), [(0, 0.45), (0.04, 0.6), (0.96, 0.6), (1, 0.45)], 6, 16)
 
@@ -59,7 +77,9 @@ def thigh(p):
     for s in (-1, 1):
         out = Xv * s
         guard = plate(p, "Primary", (s * 3.5, -0.8, 17.0), Zv - Yv * 0.12, out, 6.4, 9.0, [0.08, 0.45, 0.8, 1.0, 0.7], 0.1, 0.75, "Accent", True, 0.35)
-        disc(p, guard(0, 0.45, 1.0), out, 1.35, bolts=6)
+        disc(p, (s * 4.6, HIP.y, HIP.z), out, 1.5, bolts=6)
+        for u, v in ((-0.72, 0.55), (0.72, 0.55), (-0.45, -0.66), (0.45, -0.66)):
+            stud(p, guard(u, v, 0.72), out, 0.4)
         for u, long in ((-0.5, 2.8), (0.05, 3.8), (0.6, 2.8)):
             top = guard(u, -0.12, 1.15)
             blade(p, "Accent", [top, top + V((0, -0.3, -long * 0.55)), top + V((-s * 0.3, -0.9, -long))], [0.42, 0.36, 0.04], 0.25, out, None)
@@ -121,16 +141,15 @@ def head(p):
         # Ears.
         blade(p, "Primary", [(s * 2.2, 3.6, 4.2), (s * 2.8, 2.8, 6.0), (s * 3.1, 1.6, 8.0)], [1.1, 0.75, 0.04], 0.45, (s * 0.6, 0.8, 0), "Accent", 1)
         # The ruff: locks of steel that stream back from the cheek.
-        for k, (z, tip) in enumerate(((2.8, (0.0, 3.6)), (1.4, (-0.8, 1.2)), (0.2, (0.2, -1.4)))):
+        for k, (z, tip) in enumerate(((3.9, (0.0, 5.0)), (3.2, (-0.9, 3.4)), (-0.9, (0.2, -2.6)))):
             blade(p, "Accent" if k == 1 else "Secondary", [(s * 2.4, 3.8, z), (s * (3.2 - k * 0.1), 2.2, z - 0.1), (s * 3.4, tip[0], tip[1])], [0.75, 0.6, 0.04], 0.35, Xv * s, None)
         # Upper fangs.
-        for y, long in ((7.3, 1.7), (6.5, 0.8), (5.8, 1.2), (4.9, 0.8)):
-            fang(p, (s * (0.75 if y > 7 else 1.0), y, -0.2 if y > 6 else 0.4), (s * 0.12, -0.15, -1), long, 0.34)
+        for y, long in ((7.2, 1.8), (5.6, 1.4)):
+            fang(p, (s * (0.75 if y > 7 else 1.0), y, -0.2 if y > 6 else 0.4), (s * 0.12, -0.15, -1), long, 0.5)
         # The lower jaw and its teeth.
         pipe(p.far, "Secondary", [(s * 2.0, 3.0, 0.6), (s * 1.6, 4.4, -2.0), (s * 1.0, 6.2, -2.9)], lambda t: 0.75 - 0.35 * t, 6, 2)
-        for y, z, long in ((6.0, -2.5, 1.4), (5.1, -2.1, 0.8), (4.3, -1.4, 0.8)):
-            fang(p, (s * 1.15, y, z), (-s * 0.05, 0.1, 1), long, 0.3)
-        disc(p, (s * 2.2, 2.9, 0.4), (s, 0, 0), 0.85, bolts=6)
+        for y, z, long in ((5.8, -2.45, 1.5), (4.4, -1.6, 1.1)):
+            fang(p, (s * 1.15, y, z), (-s * 0.05, 0.1, 1), long, 0.46)
         rod(p, KNEE + V((s * 1.4, 0, 1.0)), (s * 1.6, 3.6, 2.2), 0.45, clamps=False)
     rivet_(p, (0, 4.4, 5.3), (0, 0.3, 1), 0.5)
 
@@ -145,7 +164,16 @@ def shin(p):
     main = [(0, 4.4, -0.6), (0, 6.2, -3.4), (0, 6.45, -7.0), (0, 5.2, -11.4), (0, 2.8, -15.0), (0, 0.2, -17.6)]
     path = blade(p, "Accent", main, [0.7, 1.3, 1.55, 1.35, 0.9, 0.3], 0.6, Xv, None, 3)
     # Its black back edge, and collars where the shin holds it.
-    pipe(p.far, "Secondary", [c + Yv * 0.0 for c in path[2::2]], 0.62, 4, 1)
+    heart, back = V((0, 0.5, -8.0)), []
+    for i in range(2, len(path) - 1, 2):
+        n = Xv.cross(path[i + 1] - path[i - 1]).normalized()
+        if n.dot(heart - path[i]) < 0:
+            n = -n
+        x = i / (len(path) - 1) * 5
+        k = min(int(x), 4)
+        wides = (0.7, 1.3, 1.55, 1.35, 0.9, 0.3)
+        back.append(path[i] + n * (wides[k] + (wides[k + 1] - wides[k]) * (x - k)) * 0.95)
+    pipe(p.far, "Secondary", back, 0.4, 4, 1)
     for z, y in ((-6.6, 6.55), (-12.6, 4.45)):
         turned(p, "Hardware", (-0.95, y, z), (0.95, y, z), [(0, 0.6), (0.1, 0.8), (0.9, 0.8), (1, 0.6)], 8, 20)
         for s in (-1, 1):

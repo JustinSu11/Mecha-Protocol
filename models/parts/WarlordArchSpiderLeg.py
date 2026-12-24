@@ -183,9 +183,37 @@ def segments(k, m, w, cuts, ch, grow=1.0, lift=0.0, rim=True):
             studs(m, w, t0 + span * 0.2, g, lift, (-0.82, -0.4, 0.4, 0.82), 0.22)
             for f in (0.3, 0.45, 0.6):
                 studs(m, w, t0 + span * f, g * (1.0 + 0.05 * f), lift, (-0.99, 0.99), 0.2)
-            for s in (-1, 1):  # an engraved line along each cheek
-                pts = [on(w, t0 + span * f, s * 0.93, g * (1.02 + 0.08 * f), lift)[0] for f in (0.14, 0.4, 0.66, 0.82)]
-                pipe(m, "Accent", pts, 0.12, 6, 2)
+            strips(k, w, t0, t1, g, lift)
+
+
+def strips(k, w, t0, t1, g, lift=0.0):
+    """What a plate keeps in the far model: a raised brass strip along each cheek and three big studs."""
+    span = t1 - t0
+    for s in (-1, 1):
+        pipe(k, "Accent", [on(w, t0 + span * f, s * 0.9, g * (1.02 + 0.08 * f), lift)[0] for f in (0.12, 0.46, 0.8)], 0.22, 3, 1)
+    for u, f in ((-0.6, 0.34), (0.0, 0.5), (0.6, 0.34)):
+        p, n = on(w, t0 + span * f, u, g * (1.02 + 0.07 * f), lift)
+        bolt(k, p, n, 0.42)
+
+
+def belly_plate(k, w, t0, t1, g, ch, studs_=((0.32, -0.68), (0.32, 0.68), (0.7, -0.68), (0.7, 0.68)), m=None):
+    """A second plate with four studs on the floor of a segment, so that the inner side of the leg is not bare."""
+    span = t1 - t0
+    rings = []
+    for f, wide in ((0.14, 0.55), (0.3, 0.82), (0.72, 0.82), (0.88, 0.55)):
+        t = t0 + span * f
+        c, n = w.at(t), w.up(t)
+        a, b = w.size(t)
+        a, b, down = a * g * (1.0 + 0.1 * f), b * g * (1.0 + 0.1 * f), -n
+        floor = [c + SIDE * (u * a * wide) + down * (b * (0.62 - 0.22 * abs(u * wide))) for u in (-1, 0, 1)]
+        rings.append([floor[0] - down * 0.15, floor[1] - down * 0.15, floor[2] - down * 0.15, floor[2] + down * 0.34, floor[1] + down * 0.34, floor[0] + down * 0.34])
+    solid(k, ch, rings)
+    for f, u in studs_:  # outside the rams and hoses, which hide the middle
+            t = t0 + span * f
+            a, b = w.size(t)
+            a, b = a * g * (1.0 + 0.1 * f), b * g * (1.0 + 0.1 * f)
+            at, way = w.at(t) + SIDE * u * a - w.up(t) * (b * (0.62 - 0.22 * abs(u)) + 0.4), -w.up(t)
+            lathe(m or k, "Accent", at - way * 0.15, at + way * 0.3, [(0, 0.42), (1, 0.3)], 6)
 
 
 def hose(k, m, pts, r=0.32, every=3.3, ch="Hardware"):
@@ -225,9 +253,11 @@ def ram(k, m, a, b, r=0.6):
         lathe(k, "Hardware", e - SIDE * r * 1.25, e + SIDE * r * 1.25, [(0, r * 0.75), (0.15, r), (0.85, r), (1, r * 0.75)], 6)
         for s in (-1, 1):
             bolt(m, e + SIDE * s * r * 1.2, SIDE * s, r * 0.55, "Detail")
-    for f in (0.2, 0.3, 0.4):
+    for f in (0.21, 0.39):  # the rings of the cage round the barrel
         c = a + d * f
-        lathe(m, "Detail", c - u * 0.14, c + u * 0.14, [(0, r * 1.02), (0.5, r * 1.16), (1, r * 1.02)], 24)
+        lathe(k, "Detail", c - u * 0.16, c + u * 0.16, [(0, r * 1.18), (1, r * 1.18)], 8)
+    c = a + d * 0.3
+    lathe(m, "Detail", c - u * 0.14, c + u * 0.14, [(0, r * 1.02), (0.5, r * 1.16), (1, r * 1.02)], 24)
     side = u.orthogonal().normalized()
     for s in (-1, 1):
         pipe(m, "Detail", [a + u * 1.0 + side * s * r * 1.15, mid - u * 0.4 + side * s * r * 1.15], 0.12, 6, 1)
@@ -380,7 +410,7 @@ def thigh(k, m):
         band(k, pts, t, r)
     for i in (5, 8, 11, 13):
         p = pts[i]
-        horn(m, "Accent", [p, p + V((-0.9, 0, 0.35)), p + V((-1.4, 0, 1.1))], (0.28, 0.18, 0.03), 6)
+        horn(k, "Accent", [p, p + V((-0.9, 0, 0.35)), p + V((-1.4, 0, 1.1))], (0.34, 0.22, 0.04), 4, 1)  # the comb
     # Two rams on the inside of the bend, a cross bar between them and a feed hose on each flank.
     a, b = th(3.6, -2.7), th(17.2, -3.6)
     for s in (-1, 1):
@@ -490,9 +520,9 @@ def foot(k, m):
     for s in (-1, 1):
         horn(k, "Secondary", [ANKLE + V((-0.2, s * 1.9, -0.6)), ANKLE.lerp(TIP, 0.3) + V((0, s * 1.75, 0)), ANKLE.lerp(TIP, 0.66) + V((0.3, s * 0.5, 0))], (0.75, 0.55, 0.05), 5, 3)
         horn(k, "Accent", [ANKLE + V((-1.4, s * 1.5, -0.4)), ANKLE + V((-2.4, s * 1.5, -1.8)), ANKLE + V((-2.3, s * 1.2, -3.8))], (0.55, 0.4, 0.04), 5, 3)
-        for i in range(4):
+        for i in range(4):  # the hooks along the tip
             p = ANKLE.lerp(TIP, 0.28 + i * 0.1) + V((-1.0, s * 0.4, 0))
-            horn(m, "Hardware", [p, p + V((-0.7, s * 0.3, -0.2)), p + V((-1.0, s * 0.4, -1.0))], (0.2, 0.12, 0.03), 6)
+            horn(k, "Hardware", [p, p + V((-0.7, s * 0.3, -0.2)), p + V((-1.0, s * 0.4, -1.0))], (0.24, 0.15, 0.04), 4, 1)
 
 
 def make(name, paints, thigh_, shin_, foot_):

@@ -197,14 +197,21 @@ def front(k, o):
 def tusks(k, o):
     for s in (1, -1):
         # the long guards under the barrels, and shorter horns above the drums
-        tusk(k, o, [(s * 3.1, -5.0, -3.2), (s * 3.05, -2.0, -3.75), (s * 2.85, 1.6, -3.65), (s * 2.5, 5.4, -3.05), (s * 2.1, 8.4, -2.15), (s * 1.9, 10.6, -0.75)], 0.82)
+        low = tusk(k, o, [(s * 3.1, -5.0, -3.2), (s * 3.05, -2.0, -3.75), (s * 2.85, 1.6, -3.65), (s * 2.5, 5.4, -3.05), (s * 2.1, 8.4, -2.15), (s * 1.9, 10.6, -0.75)], 0.82)
         tusk(k, o, [(s * 3.05, -5.3, 3.15), (s * 2.95, -3.2, 4.1), (s * 2.65, -0.8, 4.3), (s * 2.25, 1.5, 3.85)], 0.62, 6, (0.2, 0.45))
-        # braces that clamp the guards to the barrel blocks
-        for a, b in (((s * 1.2, 2.8, -0.9), (s * 2.73, 2.8, -3.6)), ((s * 1.2, 6.85, -0.9), (s * 2.3, 6.85, -2.65))):
-            rod(k, "Hardware", a, b, 0.3, 6)
-            d = (V(b) - V(a)).normalized()
-            drum(k, "Accent", V(b) - d * 0.55, V(b) + d * 0.3, 0.55, 8, 0.08)
-            drum(k, "Detail", V(a) + d * 0.3, V(a) + d * 0.75, 0.46, 8, 0.07)
+        # braces that clamp the guards to the barrel blocks: a closed brass ring round the tusk, along its way
+        n = len(low) - 1
+        for y, a in ((2.8, (s * 1.2, 2.8, -0.9)), (6.85, (s * 1.2, 6.85, -0.9))):
+            j = min(range(1, n), key=lambda i: abs(low[i].y - y))
+            d = (low[j + 1] - low[j - 1]).normalized()
+            r = 0.82 * (1 - (j / n) ** 1.7) + 0.26
+            spun(k, "Accent", low[j] - d * 0.36, low[j] + d * 0.36, [(0, r - 0.1), (0.2, r), (0.8, r), (1, r - 0.1)], 9)
+            u = (low[j] - V(a)).normalized()
+            rod(k, "Hardware", a, low[j] - u * (r - 0.3), 0.3, 5)
+            drum(k, "Detail", V(a) + u * 0.3, V(a) + u * 0.75, 0.46, 6, 0.07)
+            out = d.cross(u).normalized() * s
+            out = out if out.x * s > 0 else -out
+            bolt(o, low[j] + out * r, out, 0.18, "Hardware")
 
 
 def build():

@@ -63,6 +63,7 @@ def pelt(k, m, w, cuts, edge=True):
         for u in (-0.82, -0.3, 0.3, 0.82):
             p, n = on(w, t0 + (t1 - t0) * 0.2, u, 1.03)
             bolt(k, p, n, 0.28)
+        belly_plate(k, w, t0, t1, 1.0 + 0.03 * (i % 2), "Secondary")
 
 
 def thigh(k, m):
@@ -78,9 +79,10 @@ def thigh(k, m):
         t = 8.0 + i * 4.2
         y = (1.6, 2.5, 3.4 - 0.2, 3.0)[i]
         for s in (-1, 1):
-            root, mid, tip = old(t, 1.4, s * 1.3), old(t - 2.6, 3.6, s * (y + 0.5)), old(t - 5.9 - i * 0.6, 5.4 + i * 0.5, s * y)
+            # The last pair starts beside the knee: it rises over the drum before it spreads, so that the disc stays free.
+            root, mid, tip = old(t, 1.4, s * 1.3), old(t - 2.6, 3.6 if i < 3 else 4.6, s * (y + 0.5 if i < 3 else 2.2)), old(t - 5.9 - i * 0.6, 5.4 + i * 0.5, s * y)
             lock(k, ("Secondary", "Accent", "Secondary", "Accent")[i], root, mid, tip, 0.65, 1.25, CROWN, (0, 1, 0))
-            lock(k, "Primary", old(t - 1.2, 0.8, s * 2.0), old(t - 3.4, 2.0, s * (y + 1.0)), old(t - 6.0, 3.0 + i * 0.35, s * (y + 0.6)), 0.5, 0.8, CROWN)
+            lock(k, "Primary", old(t - 1.2, 0.8, s * 2.0), old(t - 3.4, 2.0, s * (y + 1.0 if i < 3 else 2.1)), old(t - 6.0, 3.0 + i * 0.35, s * (y + 0.6 if i < 3 else 2.8)), 0.5, 0.8, CROWN)
             c = root.lerp(mid, 0.25)
             d = (mid - root).normalized()
             lathe(m, "Gold", c - d * 0.3, c + d * 0.3, [(0, 1.0), (1, 1.0)], 6)
@@ -122,8 +124,14 @@ def lion(k, m):
             rivet_(m, at(3.2, -0.3 - 0.22 * (i % 2), s * (0.45 + i * 0.25)), out, 0.11, "Hardware")
     solid(k, "Hardware", [[at(x, v, u) for u, v in ((-w, 0.55), (w, 0.55), (0, -0.1))] for x, w in ((2.6, 0.75), (3.5, 0.45))])
     # The open mouth: a light in the throat, a dropped jaw and four fangs.
-    solid(k, "Glow", [[at(x, v, u) for u, v in ((-1.0, -1.0), (1.0, -1.0), (0.8, -2.0), (-0.8, -2.0))] for x in (0.2, 1.3)])
+    solid(k, "Glow", [[at(x, v, u) for u, v in ((-1.0, -0.9), (1.0, -0.9), (0.8, -2.0), (-0.8, -2.0))] for x in (-0.6, 0.3)])  # the throat
     solid(k, "Primary", [ring_(-1.2, 1.8, -3.0, -1.2), ring_(0.8, 1.5, -3.3, -2.0), ring_(2.0, 0.9, -3.0, -2.2), ring_(2.5, 0.4, -2.7, -2.3)])
+    # The tongue lies on the jaw, and a cheek plate with a hinge holds the jaw to the head on each side.
+    solid(k, "Glow", [[at(x, v + dv, u) for u, dv in ((-w, 0.0), (w, 0.0), (w * 0.6, 0.42), (-w * 0.6, 0.42))] for x, v, w in ((-0.2, -1.8, 1.0), (1.0, -2.2, 0.85), (2.2, -2.4, 0.4))])
+    for s in (-1, 1):
+        solid(k, "Primary", [[at(x, v, s * y) for x, v in ((-1.5, -0.5), (0.1, -0.5), (0.5, -1.5), (-0.1, -2.6), (-1.4, -2.3))] for y in (1.55, 2.12)])
+        for u, r, ch in ((-0.9, 0.55, "Accent"), (-1.95, 0.42, "Accent")):
+            lathe(k, ch, at(-0.55, u, s * 2.0), at(-0.55, u, s * 2.42), [(0, r * 1.3), (0.6, r * 1.2), (1, r * 0.8)], 8)
     lock(k, "Secondary", at(-0.6, -2.7, 0), at(0.6, -3.7, 0), at(0.9, -5.0, 0), 1.3, 0.55, out, (0, 1, 0))
     for s in (-1, 1):
         horn(k, "Ivory", [at(2.4, -0.8, s * 1.0), at(2.6, -1.5, s * 1.05), at(2.3, -2.2, s * 0.9)], (0.4, 0.28, 0.04), 5, 2)
@@ -150,7 +158,7 @@ def lion(k, m):
         for i in range(n):
             a = TAU * i / n + turn
             cu, sy = math.cos(a), math.sin(a)
-            if cu < -0.75:
+            if cu < -0.75 or (cu > 0.3 and abs(sy) > 0.6):  # where the knee disc sits, the mane leaves it free
                 continue
             long = r1 - (0.9 if cu < -0.2 else 0.0)
             root = at(x, cu * r0, sy * r0)

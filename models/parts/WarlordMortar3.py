@@ -50,16 +50,24 @@ def tile(x, deg, r):
 
 def foot(k, o):
     """A foot shaped as a great cog: black below, olive teeth and green plates."""
-    drum(k, "Hardware", (0, 0, -9.82), (0, 0, -9.2), 7.0, 20, 0.2)
+    drum(k, "Hardware", (0, 0, -9.82), (0, 0, -9.2), 7.0, 18, 0.2)
     drum(k, "Hardware", (0, 0, -10), (0, 0, -9.7), 2.4, 10, 0.08)
-    drum(k, "Glow", (0, 0, -9.35), (0, 0, -9.0), 6.7, 20, 0.04)
-    drum(k, "Secondary", (0, 0, -9.15), (0, 0, FLOOR), 6.55, 24, 0.2)
+    drum(k, "Glow", (0, 0, -9.35), (0, 0, -9.0), 6.7, 18, 0.04)
+    drum(k, "Secondary", (0, 0, -9.15), (0, 0, FLOOR), 6.55, 20, 0.2)
     drum(k, "Hardware", (0, 0, FLOOR - 0.1), (0, 0, -8.2), 4.8, 16, 0.12)
     for i in range(12):
         a = TAU * i / 12 + 0.11
         u, w = V((math.cos(a), math.sin(a), 0)), V((-math.sin(a), math.cos(a), 0))
-        k.loft("Secondary", FLAT, [[tuple(u * d + w * e + V((0, 0, z))) for d, e in ((6.2, -1.05), (7.65, -0.75), (7.65, 0.75), (6.2, 1.05))] for z in (-9.55, -8.35)])
-        bolt(o, u * 7.0 + V((0, 0, -8.35)), (0, 0, 1), 0.3, "Accent")
+        # A clamp over the rim: tapered to the outside, a green cap on top and a dark slot in its nose.
+        rings = []
+        for d, e, lo, hi, c in ((6.2, 1.0, -9.5, -8.3, 0.35), (7.0, 0.9, -9.6, -8.4, 0.4), (7.65, 0.55, -9.4, -8.9, 0.2)):
+            sec = ((-e, lo), (e, lo), (e, hi - c), (e - c, hi), (-e + c, hi), (-e, hi - c))
+            rings.append([tuple(u * d + w * a + V((0, 0, z))) for a, z in sec])
+        k.loft("Secondary", FLAT, rings)
+        cap = ((6.3, 0.55, -8.31), (7.0, 0.5, -8.4), (7.45, 0.32, -8.74))
+        k.loft("Primary", FLAT, [[tuple(u * d + w * a + V((0, 0, z + h))) for a, h in ((-e, -0.1), (e, -0.1), (e - 0.12, 0.18), (-e + 0.12, 0.18))] for d, e, z in cap])
+        k.loft("Hardware", FLAT, [[tuple(u * d + w * a + V((0, 0, z))) for a, z in ((-0.36, -9.27), (0.36, -9.27), (0.36, -9.05), (-0.36, -9.05))] for d in (7.3, 7.73)])
+        bolt(o, u * 6.6 + V((0, 0, -8.12)), (0, 0, 1), 0.22, "Accent")
     for i in range(8):
         a0, a1 = TAU * (i + 0.07) / 8, TAU * (i + 0.93) / 8
         turns = [a0, (a0 + a1) / 2, a1]
@@ -93,11 +101,26 @@ def body(k, o):
         for deg in (180, 240, 320):
             w = 2.3 if x == 0 else 2.5
             k.slab("Primary", tile(x, deg, 3.85), box(-w / 2, -1.5, w / 2, 1.5, 0.35), 0.7, 0.15)
-            k.slab("Secondary" if deg in (240, 320) else "Detail", tile(x, deg, 4.45), box(-w / 4, -0.6, w / 4, 0.6, 0.15), 0.25, 0.07)
+            k.slab("Secondary" if deg in (240, 320) else "Detail", tile(x, deg, 4.45), box(-w / 4, -0.6, w / 4, 0.6), 0.25, 0.07)
             f = tile(x, deg, 4.55)
             for u in (-1, 1):
                 for v in (-1, 1):
                     bolt(o, f @ V((u * (w / 2 - 0.35), v * 0.8, 0)), out(deg), 0.18, "Accent")
+
+
+def scales(k, o):
+    """Overlapping plates with gold trim on the front and the top of the drum, between the bells and the lower plates."""
+    bays = ((0.0, 2.3), (2.78, 1.05), (4.22, 1.05))
+    rows = [(deg, x, w, half, high) for deg, half, high in ((11, 1.2, 4.32), (37, 0.95, 4.52), (118, 1.25, 4.4)) for x, w in bays]
+    for deg, x, w, half, high in rows:
+        for s in (1, -1) if x else (1,):
+            f = tile(s * x, deg, 3.8)
+            # a gold frame and a raised green plate on it, both with few faces for the far model
+            k.loft("Secondary", f, [[(u, v, h) for u, v in box(-w / 2, -half, w / 2, half)] for h in (0, high - 3.92)])
+            k.loft("Primary", tile(s * x, deg, high - 0.2), [[(u, v, h) for u, v in box(-w / 2 + i, -half + i + 0.05, w / 2 - i, half - i - 0.05)] for i, h in ((0.18, 0), (0.3, 0.35))])
+            g = tile(s * x, deg, high + 0.15)
+            for v in (-half + 0.55, half - 0.55):
+                bolt(o, g @ V((0, v, 0)), out(deg), 0.16, "Accent")
 
 
 def bells(k, o):
@@ -137,32 +160,44 @@ def cheeks(k, o):
         for y, z in ((-3.9, -8.2), (-1.3, -8.2), (1.4, -8.2), (4.0, -8.2), (5.4, -8.2), (4.4, -6.0), (-3.0, -6.0)):
             bolt(o, (s * 6.95, y, z), (s, 0, 0), 0.2, "Detail")
         bearing(k, o, s, CY, CZ, 2.2, 5.45, "Accent", "Secondary")
+        # A green liner on the inner face, under the drum, with two dark ribs and rivets.
+        liner = [(-3.0, -8.0), (4.9, -8.0), (4.1, -5.6), (3.9, -3.2), (2.55, -3.85), (1.37, -4.05), (-0.2, -3.75), (-1.3, -3.2), (-2.0, -3.2), (-3.0, -5.6)]
+        plate(k, "Primary", liner, s * 6.0, s * 5.6, 0.12)
+        for y in (-0.55, 1.95):
+            block(k, "Hardware", s * 5.3, s * 5.7, y - 0.4, y + 0.4, -7.75, -4.35, 0.1)
+        for y, z in ((-2.3, -5.6), (0.7, -5.0), (0.7, -6.8), (3.2, -4.6), (3.2, -5.9)):
+            bolt(o, (s * 5.6, y, z), (-s, 0, 0), 0.25, "Accent")
         for y in (-3.6, 1.0, 5.2):
             block(k, "Hardware", s * 5.5, s * 7.2, y - 0.65, y + 0.65, -8.75, -7.95, 0.2)
         ram_horn(k, o, s)
     for y, z in ((-2.6, -7.0), (4.4, -7.0)):
         bar(k, "Hardware", (-6.0, y, z), (6.0, y, z), 0.7, 8)
+        for x in (-5.55, 5.55):
+            drum(k, "Accent", (x - 0.5, y, z), (x + 0.5, y, z), 1.0, 6, 0.15)
         for x in (-3.0, 3.0):
             drum(o, "Secondary", (x - 0.45, y, z), (x + 0.45, y, z), 0.95, 8, 0.12)
 
 
 def ram_horn(k, o, s):
     """A curled horn that grows out of the end of the round body and curls around its bearing."""
-    drum(k, "Hardware", on(s * 5.7, 68, 3.1), on(s * 7.1, 68, 3.1), 1.3, 10, 0.2)
-    drum(k, "Accent", on(s * 7.0, 68, 3.1), on(s * 7.45, 68, 3.1), 0.95, 10, 0.12)
+    drum(k, "Hardware", on(s * 5.7, 68, 3.1), on(s * 6.85, 68, 3.1), 1.25, 10, 0.2)
     turns = [(68, 3.1, 6.8), (105, 3.6, 6.8), (145, 3.85, 6.8), (190, 3.9, 6.8), (235, 3.85, 6.8), (280, 3.75, 7.0), (320, 3.8, 7.15), (350, 4.15, 7.45), (10, 4.7, 7.75)]
-    horn(k, [on(s * x, deg, r) for deg, r, x in turns], [1.0, 0.1], "Ivory", 7, bands=(0.1, 0.22, 0.34), band="Accent", smooth=3)
+    path = horn(k, [on(s * x, deg, r) for deg, r, x in turns], [1.0, 0.1], "Ivory", 7, bands=(0.16, 0.26, 0.36), band="Accent", smooth=2)
+    # the root ends in a round socket that points along the horn, so that no cut face shows
+    d = (path[1] - path[0]).normalized()
+    drum(k, "Hardware", path[0] - d * 0.75, path[0] + d * 0.75, 1.17, 10, 0.3)
+    drum(k, "Accent", path[0] + d * 0.6, path[0] + d * 1.05, 1.2, 10, 0.1)
 
 
 def belt(k, o):
     path = [(-4.6, -7.6), (-6.4, -6.6), (-7.6, -4.8), (-7.9, -2.9), (-7.5, -1.0), (-6.4, 0.6), (-4.8, 1.6), (-3.1, 2.1)]
     for y, z in path:
-        spun(k, "Accent", (-2.5, y, z), (0.6, y, z), [(0, 0.95), (0.08, 0.95), (0.09, 0.7), (0.14, 0.88), (1, 0.88)], 10)
-        spun(k, "Ivory", (0.55, y, z), (2.3, y, z), [(0, 0.82), (0.45, 0.75), (1, 0.3)], 8)
-        drum(k, "Hardware", (-1.55, y, z), (-0.85, y, z), 1.04, 8, 0.1)
+        spun(k, "Accent", (-2.5, y, z), (0.6, y, z), [(0, 0.95), (0.09, 0.95), (0.14, 0.86), (1, 0.88)], 8)
+        spun(k, "Ivory", (0.55, y, z), (2.3, y, z), [(0, 0.82), (0.45, 0.75), (1, 0.3)], 7)
+        bar(k, "Hardware", (-1.55, y, z), (-0.85, y, z), 1.04, 8)
         # A pin through both ends, for the two chains.
-        bar(k, "Hardware", (-3.0, y, z), (-2.4, y, z), 0.42, 6)
-        bar(k, "Hardware", (2.2, y, z), (3.0, y, z), 0.36, 6)
+        bar(k, "Hardware", (-3.0, y, z), (-2.4, y, z), 0.42, 5)
+        bar(k, "Hardware", (2.2, y, z), (3.0, y, z), 0.36, 5)
         for x in (-3.15, 3.15):
             bolt(o, (x * 0.96, y, z), (x, 0, 0), 0.24, "Accent")
     for (y0, z0), (y1, z1) in zip(path, path[1:]):
@@ -193,6 +228,7 @@ def build():
     b, k, o = made("WarlordMortar3", PAINTS)
     foot(k, o)
     body(k, o)
+    scales(k, o)
     bells(k, o)
     cheeks(k, o)
     belt(k, o)

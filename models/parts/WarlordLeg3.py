@@ -8,7 +8,7 @@ y is forward, z is up. Joints: hip (0,0,25), knee (0,2.6,1), ankle (0,-2.6,-18),
 
 from kit.remake import *  # noqa: F403
 from parts.WarlordLeg import (ANKLE, HIP, KNEE, MESHES, Xv, Yv, Zv, blade, collar, cords, core, disc, drum, fire, hose, make, plate,
-                              ram, rivet_, rod, turned)
+                              inset, ram, rivet_, rod, stud, turned)
 
 GRADE = "Warlord"
 PAINTS = dict(
@@ -71,8 +71,16 @@ def streamer(p, x, pts, wides, seed):
             rivet_(p, c + u * w * k + Xv * s * 0.14, Xv * s, 0.2)
 
 
+def emblem(p, place, out, ridge):
+    """A bone-white war badge on a lame, with a brass seam, a crimson stripe like the streamers', and big bolts around it."""
+    inset(p, place, -0.6, 0.66, 0.46, 0.85, ridge, ch="Ivory", keel="Primary", studs=None, shape=(0.16, 1.0, 0.86, 0.42))
+    for s in (-1, 1):
+        for v in (-0.46, 0.5):
+            stud(p, place(s * 0.76, v, 0.82), out, 0.3)
+
+
 def thigh(p):
-    drum(p, HIP, 2.6, 4.7)
+    drum(p, HIP, 2.5, 3.3)
     core(p, [(0, 0.0, 17.6), (0, 1.3, 13.2), (0, 2.2, 8.6), (0, 2.6, 4.2)], [1.7, 2.5, 2.4, 1.3], 7)
     for s in (-1, 1):
         a, b = HIP + V((s * 2.9, 0, -0.8)), KNEE + V((s * 2.9, -0.4, 1.0))
@@ -89,12 +97,8 @@ def thigh(p):
         ((0, 4.6, 7.9), (0, 0.08, 1), 5.4, 3.0, [0.35, 0.8, 1.0, 0.95]),
     )):
         out = V((0, up[2], -up[1]))
-        place = plate(p, "Primary", at, up, out, w, h, shape, 0.4, 0.85, ridge=0.6)
-        cords(p, place, 0.4, 0.92, (-0.46, 0.46), 0.85)
-        pipe(p.far, "Ivory", [place(0, -0.9, 1.5), place(0, 0, 1.6), place(0, 0.88, 1.5)], 0.34, 4, 1)
-        for s in (-1, 1):
-            stud = place(s * 0.45, -0.45, 0.95)
-            spun(p.far, "Accent", stud - out.normalized() * 0.2, stud + out.normalized() * 0.3, [(0, 0.42), (1, 0.26)], 6)
+        place = plate(p, "Primary", at, up, out, w, h, shape, 0.4, 0.85, rivets=False, ridge=0.6)
+        emblem(p, place, out, 0.6)
     for z, y in ((18.0, 1.7), (13.8, 2.7), (9.8, 3.1)):
         turned(p, "Hardware", (-2.7, y, z), (2.7, y, z), [(0, 0.45), (0.04, 0.6), (0.96, 0.6), (1, 0.45)], 6, 16)
 
@@ -108,8 +112,11 @@ def thigh(p):
         )):
             leaf = plate(p, "Secondary" if k == 1 else "Primary", at, up, out, w, h, [0.08, 0.6, 1.0, 0.85], 0.1, 0.7, "Ivory", True, 0.35, 0.35)
             cords(p, leaf, 0.1, 0.7, (-0.45, 0.45), 0.7)
-            pipe(p.far, "Accent", [leaf(0.1, -0.85, 1.05), leaf(0, 0, 1.2), leaf(0, 0.8, 1.1)], 0.24, 3, 1)
-        disc(p, (s * 5.0, -0.5, 19.0), out, 1.2, bolts=8)
+            if k:
+                pipe(p.far, "Accent", [leaf(0.1, -0.85, 1.05), leaf(0, 0, 1.2), leaf(0, 0.8, 1.1)], 0.24, 3, 1)
+            for u, v in ((-0.66, 0.6), (0.66, 0.6), (0, -0.55)):
+                stud(p, leaf(u, v, 0.68), out, 0.34)
+        disc(p, (s * 4.95, HIP.y, HIP.z), out, 1.5, bolts=8)
         rod(p, (s * 2.8, -0.4, 15.0), (s * 4.0, -1.4, 14.6), 0.45, clamps=False)
         rod(p, (s * 2.8, 0.2, 10.4), (s * 3.7, -1.2, 10.2), 0.45, clamps=False)
 
@@ -176,11 +183,10 @@ def shin(p):
         ((0, 1.0, -14.4), (0, 0.55, 1), 4.4, 4.6, [0.45, 0.8, 1.0, 0.9]),
     )):
         out = V((0, up[2], -up[1]))
-        place = plate(p, "Primary", at, up, out, w, h, shape, 0.42, 0.85, ridge=0.55)
-        cords(p, place, 0.4, 0.92, (-0.45, 0.45), 0.85)
-        pipe(p.far, "Ivory", [place(0, -0.95, 1.4), place(0, 0, 1.5), place(0, 0.9, 1.4)], 0.32, 3, 1)
+        place = plate(p, "Primary", at, up, out, w, h, shape, 0.42, 0.85, rivets=False, ridge=0.55)
+        emblem(p, place, out, 0.55)
         for s in (-1, 1):
-            rod(p, V(at) + V((s * 1.2, -2.4, 0.4)), place(s * 0.5, 0, 0.1), 0.35, clamps=False)
+            rod(p, V(at) + V((s * 0.55, -2.4, 0.4)), place(s * 0.22, 0, 0.1), 0.3, clamps=False)  # inside the ember
 
     for s in (-1, 1):
         a, b = KNEE + V((s * 2.5, -0.8, -1.4)), ANKLE + V((s * 2.2, 0.2, 1.4))
@@ -225,24 +231,50 @@ def foot(p):
     drum(p, ANKLE, 2.0, 3.3)
     core(p, [(0, -2.0, -20.0), (0, -0.4, -21.4), (0, 1.4, -22.4)], [1.4, 1.9, 1.1], 29)
     p.far.slab("Hardware", face((0, -1.0, -23.6), X, Y, Z), box(-2.6, -2.3, 2.6, 2.2, 0.7), 0.8, 0.15)
-    plate(p, "Primary", (0, 0.4, -20.5), (0, -0.85, 0.55), (0, 0.55, 0.85), 4.8, 3.6, [0.7, 1.0, 0.75], 0.45, 0.65, "Accent", True, 0.35, 0.3)
-    # Two broad hoofed toes and a heel, shod in brass.
+    plate(p, "Primary", (0, 0.75, -20.6), (0, -0.85, 0.55), (0, 0.55, 0.85), 4.8, 3.4, [0.7, 1.0, 0.75], 0.45, 0.65, "Accent", True, 0.35, 0.3)
+    # Two broad toes and a heel, each with a plate on it and shod with a split brass hoof.
     for x0, y0, x1, y1, w in ((1.3, -0.4, 2.7, 7.3, 2.0), (-1.3, -0.4, -2.7, 7.3, 2.0), (0, -1.8, 0, -7.2, 2.0)):
         a, b = V((x0, y0, -23.0)), V((x1, y1, -24.1))
         way = V((b.x - a.x, b.y - a.y, 0)).normalized()
         side = way.cross(Zv)
-        for ch, t0, t1, wide, high, low in (("Primary", 0.0, 0.66, 1.0, 1.9, -0.6), ("Accent", 0.69, 1.0, 0.9, 1.25, -0.9)):
+
+        def top(t, high):
+            return high * (1.15 - 0.45 * t)
+
+        def slab(node, ch, spots, lo=0.0, hi=1.0):
+            """Rings along the toe: (t, inner u, outer u, height of the top, bottom)."""
             rings = []
-            for t, k in ((t0, 0.85), ((t0 + t1) / 2, 1.0), (t1, 0.78)):
+            for t, u0, u1, z1, z0 in spots:
                 q = a.lerp(b, t)
-                top = high * (1.15 - 0.45 * t)
-                rings.append([tuple(q + side * w * wide * k * u + Zv * v) for u, v in ((-1, low), (-0.8, top * 0.7), (0, top), (0.8, top * 0.7), (1, low))])
-            p.main.loft(ch, FLAT, rings)
-        pipe(p.far, "Ivory", [a.lerp(b, t) + Zv * (1.9 * (1.15 - 0.45 * t) + 0.1) for t in (0.08, 0.6)], 0.28, 3, 1)
+                m = u1 - (u1 - u0) * 0.22
+                rings.append([tuple(q + side * w * u + Zv * v) for u, v in ((u0, z0), (u0, z1 * 0.94), (u0 + (u1 - u0) * 0.3, z1), (m, z1 * 0.82), (u1, z1 * 0.5), (u1, z0))])
+            node.loft(ch, FLAT, rings)
+
+        rings = []
+        for t, k in ((0.0, 0.85), (0.34, 1.0), (0.66, 0.8)):
+            q = a.lerp(b, t)
+            rings.append([tuple(q + side * w * k * u + Zv * v) for u, v in ((-1, -0.6), (-0.8, top(t, 1.9) * 0.7), (0, top(t, 1.9)), (0.8, top(t, 1.9) * 0.7), (1, -0.6))])
+        p.main.loft("Primary", FLAT, rings)
+        # The plate on the toe: brass under crimson, a bone stripe down it, four bolts.
+        for ch, half, lift in (("Accent", 0.66, 0.2), ("Primary", 0.52, 0.42)):
+            p.far.loft(ch, FLAT, [[tuple(a.lerp(b, t) + side * w * half * k * u + Zv * v) for u, v in
+                                   ((-1, top(t, 1.9) - 0.75), (-1, top(t, 1.9) * 0.86 + lift), (0, top(t, 1.9) + lift), (1, top(t, 1.9) * 0.86 + lift), (1, top(t, 1.9) - 0.75))]
+                                  for t, k in ((0.1 + lift * 0.02, 0.8), (0.34, 1.0), (0.6 - lift * 0.03, 0.82))])
+        pipe(p.far, "Ivory", [a.lerp(b, t) + Zv * (top(t, 1.9) + 0.47) for t in (0.16, 0.34, 0.53)], 0.24, 3, 1)
         for s in (-1, 1):
-            rivet_(p, a.lerp(b, 0.3) + side * s * w * 0.9 + Zv * 0.6, side * s + Zv * 0.6, 0.28)
-            rivet_(p, a.lerp(b, 0.55) + side * s * w * 0.86 + Zv * 0.5, side * s + Zv * 0.6, 0.22, "Detail")
-        turned(p, "Hardware", a.lerp(b, 0.67) - side * w * 1.1 - Zv * 0.3, a.lerp(b, 0.67) + side * w * 1.1 - Zv * 0.3, [(0, 0.34), (0.1, 0.48), (0.9, 0.48), (1, 0.34)], 6, 16)
+            for t in (0.2, 0.48):
+                stud(p, a.lerp(b, t) + side * s * w * 0.4 + Zv * (top(t, 1.9) + 0.34), Zv, 0.27)
+            stud(p, a.lerp(b, 0.34) + side * s * w * 0.9 + Zv * 0.55, side * s + Zv * 0.6, 0.3, "Detail")
+        # The hoof: two claws of brass with a dark cleft, each sloping to its own point.
+        for s in (-1, 1):
+            u0, u1 = s * 0.09, s * 0.9
+            spots = [(0.69, u0, u1, top(0.69, 1.35), -0.9), (0.84, u0, u1 * 0.92, top(0.84, 1.25), -0.9), (1.04, s * 0.2, s * 0.6, 0.0, -0.9)]
+            slab(p.main, "Accent", spots)
+            for t in (0.74, 0.86):
+                stud(p, a.lerp(b, t) + side * s * w * 0.46 + Zv * (top(t, 1.3) - 0.04), Zv + side * s * 0.25, 0.24, "Detail")
+        # The dark rim where the hoof starts, and the sole inside the cleft.
+        slab(p.far, "Secondary", [(t, -0.98, 0.98, top(t, 1.62), -0.75) for t in (0.64, 0.725)])
+        slab(p.far, "Hardware", [(0.7, -0.14, 0.14, top(0.7, 0.8), -0.8), (0.95, -0.14, 0.14, 0.0, -0.8)])
     for s in (-1, 1):
         f = face((s * 2.5, -1.6, -21.6), (0, -s, 0), Z, (s, 0, 0))
         p.main.slab("Secondary", f, [(-2.3, -1.2), (-0.6, -2.0), (1.9, -1.2), (1.3, 1.5), (-0.9, 1.7)], 0.7, 0.18)

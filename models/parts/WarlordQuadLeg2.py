@@ -114,6 +114,40 @@ def cable(p, pts, r, spine, every=3.0):
         spun(p.far, "Hardware", end, spine(end), [(0, 0.4), (1, 0.4)], 4)
 
 
+def stud(p, at, way, r=0.36, ch="Gold"):
+    """A six-sided bolt head that the far model carries too."""
+    at, way = V(at), V(way).normalized()
+    spun(p.far, ch, at - way * 0.3, at + way * r * 0.9, [(0, r), (1, r * 0.66)], 6)
+
+
+def overlay(p, at, sizes, out, t0, t1, studs=True):
+    """A raised plate over the ridge and both slopes of a keel's plate: an indigo seam, a midnight plate on it, and on the thigh a
+    gold line along the ridge and two gold bolts."""
+    long = t1 - t0
+
+    def spot(t, u, lift):
+        x = (t - t0) / long
+        q = 1.0 + 0.1 * min(max((x - 0.08) / 0.84, 0), 1)  # the flare of the plate under it
+        c, d, m = way_of(at, t, out)
+        a, b = sized(sizes, t)
+        v_ = 1 - 0.64 * abs(u) if abs(u) <= 0.5 else 0.68 - 0.86 * (abs(u) - 0.5)
+        return c + Yv * u * a * q + m * (v_ * b * q + lift), m
+
+    for ch, wide, lift, x0, x1 in (("Secondary", 0.86, 0.22, 0.12, 0.92), ("Primary", 0.66, 0.46, 0.18, 0.86)):
+        rings = []
+        for x, k in ((x0, 0.62), (x0 + (x1 - x0) * 0.4, 1.0), (x1, 0.78)):
+            t, w = t0 + long * x, wide * k
+            us = (-w, -min(0.5, w * 0.7), 0, min(0.5, w * 0.7), w)
+            rings.append([tuple(spot(t, u, lift)[0]) for u in us] + [tuple(spot(t, u, -0.3)[0]) for u in (w, 0, -w)])
+        p.far.loft(ch, FLAT, rings)
+    if not studs:
+        return
+    pipe(p.far, "Gold", [spot(t0 + long * x, 0, 0.5)[0] for x in (0.28, 0.52, 0.76)], 0.24, 3, 1)
+    for s in (-1, 1):
+        at_, m = spot(t0 + long * 0.55, s * 0.38, 0.46)
+        stud(p, at_, m + Yv * s * 0.45)
+
+
 # ---------------------------------------------------------------- small knives
 
 
@@ -138,10 +172,10 @@ def knife(p, at, out, wide, thick, inlay="Secondary", edge="Gold", n=6):
     for s in (-1, 1):
         for ch, t0, t1, u0, u1, lift, far in ((inlay, 0.1, 0.8, -0.6, 0.3, 0.17, p.far), ("Glow", 0.2, 0.66, -0.3, -0.02, 0.34, p.far)):
             strip = []
-            for i in range(4):
-                t = t0 + (t1 - t0) * i / 3
+            for i in range(3):
+                t = t0 + (t1 - t0) * i / 2
                 c, d, m, w, h = spot(t)
-                q = 0.25 if i in (0, 3) else 1.0
+                q = 0.25 if i in (0, 2) else 1.0
                 mid = (u0 + u1) / 2
                 a, b = c + m * w * (mid + (u0 - mid) * q), c + m * w * (mid + (u1 - mid) * q)
                 y0, y1 = Yv * s * (h - 0.1), Yv * s * (h + lift)
@@ -196,7 +230,7 @@ def thigh(p):
             prism(p.far, "Glow", f @ Matrix.Translation((-long * 0.1, -0.2, 0.34)), rect(long * 0.9, 0.34), 0.2)
             for x in (-long * 0.72, long * 0.55):
                 p.trim.bolt(f, x, -0.3, 0.4, 0.3, "Gold")
-        pipe(p.trim, "Gold", [way_of(at, t, RISE)[0] + way_of(at, t, RISE)[2] * sized(sizes, t)[1] * 1.04 for t in (t0 + 0.03, (t0 + t1) / 2, t1 - 0.02)], 0.26, 6, 3)
+        overlay(p, at, sizes, RISE, t0, t1)
     # Under the thigh: two rams on their brackets, two feed cables and two coolers.
     a, b = HIP + V((3.4, 0, -3.2)), KNEE + V((-2.0, 0, -3.3))
     for s in (-1, 1):
@@ -249,8 +283,8 @@ def eye(p):
             prism(p.far, ch, turn @ Matrix.Translation((0, 0, 0.55)), lid, 0.75)
         for pts in (upper[:5], lower[5:] + lower[:1]):
             pipe(p.far, "Gold", [turn @ V((a, b, 1.34)) for a, b in pts], 0.2, 4, 1)
-        for a, b in ((-1.7, 1.9), (0.2, 2.15), (2.0, 1.6), (-1.3, -1.75), (0.8, -1.8)):
-            p.trim.bolt(turn, a, b, 1.3, 0.28, "Gold")
+        for a, b in ((-1.7, 1.9), (2.0, 1.6), (0.0, -1.8)):
+            stud(p, turn @ V((a, b, 1.3)), turn.to_3x3().col[2], 0.32)
         for a, b in ((-2.3, 2.2), (-0.4, 2.85)):  # lashes: two short blades off the brow
             prism(p.far, "Gold", turn @ Matrix.Translation((0, 0, 0.7)), [(a - 0.3, b - 0.4), (a + 0.6, b - 0.2), (a - 1.1, b + 0.9)], 0.35)
 
@@ -263,7 +297,7 @@ def shin(p):
     cuts = ((0.0, 0.16), (0.2, 0.37), (0.41, 0.59), (0.63, 0.79), (0.83, 1.0))
     for i, (t0, t1) in enumerate(cuts):
         keel(p.far, "Primary", at, SIZES, FRONT, t0, t1, 1.0, 1)
-        pipe(p.far, "Gold", [way_of(at, t, FRONT)[0] + way_of(at, t, FRONT)[2] * sized(SIZES, t)[1] * q for t, q in ((t0 + 0.015, 0.98), ((t0 + t1) / 2, 1.04), (t1, 1.08))], 0.27, 4, 1)
+        pipe(p.far, "Gold", [way_of(at, t, FRONT)[0] + way_of(at, t, FRONT)[2] * (sized(SIZES, t)[1] * q + lift) for t, q, lift in ((t0 + 0.015, 0.98, 0.1), ((t0 + t1) / 2, 1.04, 0.52), (t1, 1.08, 0.1))], 0.27, 4, 1)
         tm = (t0 + t1) / 2
         c, d, m = way_of(at, tm, FRONT)
         wide, high = sized(SIZES, tm)
@@ -281,6 +315,7 @@ def shin(p):
                 prism(p.far, "Glow", f @ Matrix.Translation((-long * 0.1, 0, 0.36)), [(-long * 0.55, -0.2), (long * 0.55, -0.2), (long * 0.7, 0.2), (-long * 0.45, 0.2)], 0.22)
             for x in (-long * 0.78, long * 0.62):
                 p.trim.bolt(f, x, -0.3 * flip, 0.45, 0.3, "Gold")
+        overlay(p, at, SIZES, FRONT, t0, t1, studs=False)
         # a clamp band of black metal in every gap
         if i < 4:
             c, d, m = way_of(at, t1 + 0.02, FRONT)
@@ -396,4 +431,16 @@ def make(name, paints, thigh_, shin_, foot_):
         p.far = b.node(f"keep{node}", soft=0)
         p.trim = b.node(f"trim{node}", ornament=True)
         fn(p)
+    # One tiny chip of each color in every piece, tucked into its machinery. A mesh with nothing but kept and close-up faces
+    # would keep the close-up ones, torn to shards, in the far model.
+    spar = {"thigh": (HIP.lerp(KNEE, 0.5), 1.3), "shin": (KNEE.lerp(ANKLE, 0.5), 1.2)}
+    for node in ("thigh", "shin", "foot"):
+        q = b.node(node, soft=0)
+        for i, ch in enumerate(("Primary", "Secondary", "Gold", "Detail", "Glow")):
+            if node in spar:
+                at, half = spar[node]
+                f = face(at + Yv * (half - 0.06) + V((i * 0.2 - 0.4, 0, 0)), X, Z, Yv)
+            else:  # the top of the ankle's barrel, under the cuff
+                f = face(ANKLE + V((-0.34, 0, 0.94)) * 2.02 + Yv * (i * 0.3 - 0.6), Y, X, V((-0.34, 0, 0.94)))
+            prism(q, ch, f, poly(3, 0.07), 0.07)
     return b
