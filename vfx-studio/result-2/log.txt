@@ -1,0 +1,68 @@
+Second Studio look, commit 70ce72b of tmp/vfx-studio, 23 Dec 2026, local copy only.
+Map: ...\s\290514678917\scratchpad\bay\map.rbxl (23 Dec 2026, 22:54), same bytes as ...\bay\second\map.rbxl (23:18).
+Six other Studio windows were open on the same PC, so FPS is only a rough guide.
+
+STEP 7: GUN WALLS
+Volley 12: 62 to 81 shots a second
+  21 FPS, slowest 949 ms, 913 attachments (164 shots)
+  22 FPS, slowest 486 ms, 1075 (204)
+  26 FPS, slowest 320 ms, 1055 (204)
+  34 FPS, slowest 128 ms, 1061 (204)
+  28 FPS, slowest 273 ms, 1055 (204)
+Volley 36: 196 to 240 shots a second once it was running
+  16 FPS, slowest 532 ms, 2659 attachments (460 shots)
+  24 FPS, slowest 280 ms, 2789 (484)
+  32 FPS, slowest 143 ms, 2778 (484)
+  44 FPS, slowest 63 ms, 2789 (484)
+  29 FPS, slowest 334 ms, 2777 (484)
+Then VfxShow = Cannon: 2811, 2841, 2841, 2841, 2841, 2841 attachments in the next 57 seconds.
+  By name after that: Burst 2267, Shot 484, Sound 89, StepDust 1.
+IT DID NOT FALL BACK WITHIN 45 SECONDS. It stayed at 2751 to 2841 until bots began to shoot in the next step, then
+fell to 793 (Burst 139 at the end). Shot stayed at 484 the whole time and never fell.
+Reason, read in the code: Bursts.luau removes emitters unused for 20 s (IDLE), but clean() is only called at line 507,
+when another effect plays. In silence nothing cleans. Tracers.luau has no removal that I found for the "Shot" strips.
+
+STEP 9: ERRORS
+No error or warning named Bursts, Tracers, Hits, Trigger, Rails, Missiles, Shells, GradeEffects, AbilityEffects, ShotFx,
+Vfx or FxImages, on client or server. No VFX PROBLEM line. Other warnings: data stores can't be reached in an unpublished
+copy (archive, clans, weekly reward), the tester kit notice, and one from the Studio assistant about the camera type.
+
+VFX READY, real ages
+Cannon      0.002 0.001 0.072 0.073 0.135 0.193 0.294 0.486 0.843 1.226
+MachineGun  0.040 0.039 0.056 0.101 0.132 0.175 0.277 0.464 0.823 1.185
+Scattergun  0.001 0.001 0.057 0.057 0.105 0.155 0.261 0.438 0.764 1.187
+Railgun     0.034 0.033 0.035 0.088 0.089 0.121 0.251 0.410 0.817 1.196
+Launcher    0.001 0.002 0.050 0.128 0.083 0.292 0.249 0.785 0.785 1.779
+Mortar      0.017 0.018 0.019 0.112 0.071 0.306 0.249 0.804 0.802 1.754
+Flak        0.021 0.041 0.060 0.134 0.108 0.291 0.265 0.816 0.816 1.781
+Missile     0.002 0.001 0.038 0.074 0.095 0.148 0.243 0.439 0.800 1.162
+Fist        0.019 0.058 0.151 0.445 1.186
+Grind       0.028 0.077 0.173 0.445 1.184
+Wreck       0.002 0.160 0.366 0.833 1.854
+Colors      0.051 0.098 0.051 0.097 0.051 0.096 0.050 0.096 0.050 0.095
+Cannon far  0.019 0.019 0.037 0.069 0.102 0.153 0.244 0.452 0.786 1.186
+Launcher far 0.017 0.034 0.050 0.118 0.101 0.301 0.251 0.802 0.801 1.788
+Cloudy Cannon  0.037 0.036 0.062 0.082 0.109 0.163 0.273 0.476 0.805 1.194
+Cloudy Railgun 0.002 0.001 0.053 0.055 0.090 0.165 0.235 0.440 0.791 1.185
+Cloudy Colors  0.087 0.120 0.086 0.120 0.086 0.119 0.086 0.118 0.085 0.118
+
+STEP 10: ANSWERS
+Sparks: yes, thick bright end first, away from the hit.
+Flames: they point the way the gun shoots, but start behind the muzzle and cover the front of the barrel (cannon, launcher,
+  scattergun, flak, Colors). The mortar's flame comes out of its front side, not the mouth of its raised barrel.
+Cannon far: yes, a flash in columns 1 to 3. Launcher far has one too; parts of its fireball show below the test floor.
+Smoke behind a shot: yes, it fades softly at both ends.
+Sky: bright blue with white clouds, in both settings. Nothing disappears completely, but some things are weak in front of it:
+  the EMP dome near full size (thin pale line; its purple ground ring stays clear), late pale smoke, the smoke line of shots,
+  and the pale God cannon and God railgun flames. Under Cloudy the white shots cross white clouds and only their orange edge helps.
+Also seen: the Junk railgun beam is a flat yellow bar with a hard cut far end, and almost invisible against clouds once it fades.
+
+WHAT DIFFERED FROM THE JOB
+- 16-emp-5, 16-emp-6 and 24-cloudy-emp-2 are not live: a test helper held copies of the wave's balls so they could be
+  photographed. They look angular and lack the ground ring and dark outline. Judge the look by the live stills
+  16-emp-4 and 24-cloudy-emp-1. Only one live still per sky is almost full size.
+- The God railgun of Bolts is above the top edge of the picture, so its beam is in no still.
+- The missile gun is a plain red block: this map copy has no model for it.
+- Bots: Bot1 stood in a pit without a line of sight, so I moved the watched bot to open ground too, not only the others.
+  Only three bots were alive. The stills show small effects at best (machine gun flames, shots, hits); some show none.
+  No still shows a cannon or an explosion between bots.
