@@ -46,8 +46,8 @@ local Ui = {
 	stand = function()
 		return { view = thing(), paint = function() end, turn = function() end }
 	end,
-	card = function()
-		return info, thing()
+	card = function(_, order: number)
+		return if order == 2 then info else thing(), thing()
 	end,
 	stat = function()
 		return { frame = thing(), name = thing(), value = thing(), bar = { set = function() end } }
@@ -101,6 +101,8 @@ local stubs: { [string]: any } = {
 			back = run
 		end,
 	},
+	-- No mech in the dock, so nothing to compare with.
+	LookPage = { load = nothing },
 	PartPreview = { part = nothing, clear = nothing },
 	RevealScreen = {
 		show = function(parts: { string })
@@ -158,6 +160,9 @@ local screen = luau.load(fs.readFile("src/client/StoreScreen.luau"), {
 			return stubs[name] or (require :: any)(`../src/shared/{name}`)
 		end,
 		task = {
+			spawn = function(run)
+				run()
+			end,
 			wait = function()
 				coroutine.yield()
 			end,
