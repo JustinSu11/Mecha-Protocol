@@ -1034,6 +1034,11 @@ def lift_platform():
     return m
 
 
+def lift():
+    """The four pieces of the lift. They belong to the dock: dock.py lists them in dock_meshes.luau and dock.luau places them."""
+    return [lift_tower(), lift_carriage(), lift_arm(), lift_platform()]
+
+
 def gantry():
     """A service gantry of the same white steel, 300 high, with machinery in its foot. Its arms are pieces of their own."""
     m = Mesh("PropGantry")
@@ -1401,8 +1406,9 @@ def main():
     layouts = {bay: layout(bay) for bay in range(1, 33)}
     used = {item["piece"] for items in layouts.values() for item in items}
     total = {}
-    for m in {m.name: m for m in pieces() + [m for kind in range(KINDS) for m in joined(kind)]}.values():
-        if m.name not in used:
+    ride = [m.name for m in lift()]
+    for m in {m.name: m for m in pieces() + [m for kind in range(KINDS) for m in joined(kind)] + lift()}.values():
+        if m.name not in used and m.name not in ride:
             continue
         bpy.ops.wm.read_factory_settings(use_empty=True)
         o = bpy.data.objects.new(m.name, to_blender(m))
@@ -1417,6 +1423,7 @@ def main():
     print("one bay:", sum(count.values()), "pieces,", sum(total[k] * n for k, n in count.items()), "triangles;", len(total), "different meshes in the ring, largest", max(total.values()))
     with open(os.path.join(out, "layout.json"), "w") as f:
         json.dump(layouts, f)
+    print("the lift:", {name: total[name] for name in ride})
 
 
 if __name__ == "__main__":

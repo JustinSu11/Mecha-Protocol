@@ -3,8 +3,9 @@
 --
 -- `require(bay_look)(yard, slot, layout, source, looks)` dresses one bay and its dock. `layout` is the list that bay.py
 -- writes for that bay, `source[name]` holds the MeshPart of a piece, with its look on it and its middle in the attribute
--- Middle, and `looks` the SurfaceAppearance of the pictures "trim" and "floor", for the meshes from dock_skin.py that
--- dock.luau placed. Nothing it places is solid. Running it again replaces only what it made.
+-- Middle, and `looks` the SurfaceAppearances "trim", "machine" (the same pictures, tinted yellow) and "floor", for the
+-- meshes from dock_skin.py and the lift from bay.py that dock.luau placed. Nothing it places is solid. Running it again
+-- replaces only what it made.
 
 local V = Vector3.new
 -- From the middle of the arena to the middle of a dock, where the layout counts from.
@@ -47,9 +48,13 @@ return function(yard, slot, layout, source, looks)
 		end
 		part.CFrame = at * CFrame.new(mesh:GetAttribute("Middle") * stretch)
 		-- The light in the hangar comes from one side through the roof. Only what stands in the hall throws a shadow.
-		part.CastShadow = item.piece == "BayArmor" or string.match(item.piece, "^Prop") ~= nil
+		part.CastShadow = string.match(item.piece, "^Prop") ~= nil
 		if item.leaf then
 			part:SetAttribute("Leaf", item.leaf + 1)
+		end
+		-- The arms that drive up to the mech: 1 on the right, -1 on the left.
+		if item.service then
+			part:SetAttribute("Service", item.service)
 		end
 		-- What hangs over the mechs, so the game can hide it for a pilot whose mech is too tall for the room.
 		if item.leaf or string.match(item.piece, "^BayRoof") then
@@ -76,9 +81,16 @@ return function(yard, slot, layout, source, looks)
 	local dressed = 0
 	local dock = ring.Docks:FindFirstChild(`Dock{two}`)
 	for _, part in if dock then dock:GetDescendants() else {} do
-		if part:IsA("MeshPart") and string.match(part.Name, "^Dock%a+ ") and not string.match(part.Name, "Glow") then
+		local piece = string.match(part.Name, "^(%a+) ")
+		local lift = piece == "DockGate" or piece ~= nil and string.match(piece, "^Lift") ~= nil
+		if
+			part:IsA("MeshPart")
+			and piece
+			and (lift or string.match(piece, "^Dock"))
+			and not string.match(part.Name, "Glow")
+		then
 			local tint = DOCK_FLOOR[part.Name]
-			local skin = (if tint then looks.floor else looks.trim):Clone()
+			local skin = (if tint then looks.floor elseif lift then looks.machine else looks.trim):Clone()
 			if tint then
 				skin.Color = Color3.fromHex(tint)
 			end
