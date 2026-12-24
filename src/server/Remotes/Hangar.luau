@@ -16,6 +16,9 @@ local PlayerData = require(script.Parent.Parent.PlayerData)
 local Hangar = {}
 
 local SHORTEST_GAP = 0.5
+-- Each answer to LoadBuild sends the whole build. A player gets this many seconds' worth at once, and then one every
+-- `LOAD_GAP` seconds.
+local LOAD_GAP, LOAD_AHEAD = 0.2, 2
 
 local function progressOf(data: SaveRecord.Save): ColorLocks.Progress
 	return { level = Levels.at(data.xp), feats = data.feats, extras = data.extras }
@@ -35,7 +38,15 @@ function Hangar.start()
 	selectMech.Name = "SelectMech"
 	selectMech.Parent = ReplicatedStorage
 
+	-- When each player's answers so far are paid off.
+	local loaded: { [Player]: number } = {}
 	load.OnServerInvoke = function(player: Player): ({ [string]: number }?, BuildRules.Build?, { Paint.Coat }?)
+		local now = os.clock()
+		local paid = math.max(loaded[player] or 0, now)
+		if paid - now >= LOAD_AHEAD then
+			return nil, nil, nil
+		end
+		loaded[player] = paid + LOAD_GAP
 		local data = PlayerData.wait(player)
 		if not data then
 			return nil, nil, nil
@@ -48,6 +59,7 @@ function Hangar.start()
 	Players.PlayerRemoving:Connect(function(player)
 		last[player] = nil
 		lastSchemes[player] = nil
+		loaded[player] = nil
 	end)
 	-- Returns what is wrong with the build. An empty list means it was saved.
 	save.OnServerInvoke = function(player: Player, raw: unknown): { string }
@@ -82,20 +94,40 @@ function Hangar.start()
 		end
 		return problems
 	end
-	-- Switches to another saved mech. Returns whether it worked.
-	selectMech.OnServerInvoke = function(player: Player, index: unknown): boolean
+	-- Switches to another saved mech. Returns whether it worked, and why not.
+	selectMech.OnServerInvoke = function(player: Player, index: unknown): (boolean, string?)
 		local now = os.clock()
 		local data = PlayerData.get(player)
 		if not data or type(index) ~= "number" or not data.builds[index] then
-			return false
+			return false, "You don't have that mech"
 		end
-		if now - (last[player] or 0) < SHORTEST_GAP or not Docks.isDocked(player) then
-			return false
+		if now - (last[player] or 0) < SHORTEST_GAP then
+			return false, "Please try again in a moment"
+		end
+		if not Docks.isDocked(player) then
+			return false, "Your mech has to be in its dock"
 		end
 		last[player] = now
 		data.selected = index
 		Docks.dock(player)
-		return true
+		return true, nil
+	end
+	-- Every saved mech for the Mechs page, which one is in the dock, and the player's parts to check them against.
+	local lastList: { [Player]: number } = {}
+	Players.PlayerRemoving:Connect(function(player)
+		lastList[player] = nil
+	end)
+	local listMechs = Instance.new("RemoteFunction")
+	listMechs.Name = "ListMechs"
+	listMechs.Parent = ReplicatedStorage
+	listMechs.OnServerInvoke = function(player: Player): ({ BuildRules.Build }?, number?, { [string]: number }?)
+		local now = os.clock()
+		local data = PlayerData.get(player)
+		if not data or now - (lastList[player] or 0) < SHORTEST_GAP then
+			return nil, nil, nil
+		end
+		lastList[player] = now
+		return data.builds, data.selected, data.owned
 	end
 	-- Replaces all of the player's color schemes. Returns whether it worked.
 	saveSchemes.OnServerInvoke = function(player: Player, raw: unknown): boolean

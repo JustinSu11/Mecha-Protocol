@@ -83,6 +83,14 @@ function HangarMenu.setFoot(pixels: number)
 	end
 end
 
+-- Closes a window that isn't one of these, such as the Leaderboard.
+local closeOther: (() -> ())? = nil
+
+-- Such a window stays beside the edge buttons, so it says here how to close it before one of these opens.
+function HangarMenu.beforeShow(close: () -> ())
+	closeOther = close
+end
+
 -- Closes whichever window is open.
 function HangarMenu.close()
 	local hide = hideOpened
@@ -499,6 +507,9 @@ function HangarMenu.create(
 		end,
 		show = function()
 			if not opened then
+				if closeOther then
+					closeOther()
+				end
 				opened, hideOpened, isShopOpen = frame, hide, shop == true
 				frame.Visible = true
 				Ui.pop(frame)

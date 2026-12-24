@@ -46,6 +46,7 @@ local modules = {
 			return CFrame.new(500, 100, 30)
 		end,
 	},
+	EachChild = require("../src/client/EachChild"),
 	MechLooks = {
 		piecesOf = function()
 			return pieces
@@ -104,6 +105,7 @@ environment.workspace = {
 	WaitForChild = function()
 		return {
 			ChildAdded = { Connect = function() end },
+			ChildRemoved = { Connect = function() end },
 			GetChildren = function()
 				return { mech }
 			end,

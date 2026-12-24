@@ -12,6 +12,7 @@ local MechLayout = require(Shared.MechLayout)
 local MechStats = require(Shared.MechStats)
 local PartBlock = require(Shared.PartBlock)
 local Parts = require(Shared.Parts)
+local WeaponPick = require(Shared.WeaponPick)
 
 local MechAssembly = {}
 
@@ -19,6 +20,10 @@ local MechAssembly = {}
 PhysicsService:RegisterCollisionGroup("Mechs")
 PhysicsService:RegisterCollisionGroup("Wrecks")
 PhysicsService:CollisionGroupSetCollidable("Mechs", "Wrecks", false)
+-- The pieces of a dock carry pilots, but never hold a mech. Neither does a pilot who is plugged into a rig.
+MechAssembly.DOCKS = "Docks"
+PhysicsService:RegisterCollisionGroup(MechAssembly.DOCKS)
+PhysicsService:CollisionGroupSetCollidable("Mechs", MechAssembly.DOCKS, false)
 
 -- Roblox mass for each unit of part weight.
 local MASS = 200
@@ -160,7 +165,7 @@ function MechAssembly.attach(mech: Model, build: BuildRules.Build, index: number
 	assert(root, "The mech has no root")
 	local placed = build[index]
 	local frame = root.CFrame * PartBlock.frame(spot)
-	local block = PartBlock.create(placed.id, index, frame, placed.paint, placed.finish)
+	local block = PartBlock.create(placed.id, index, frame, placed.paint, placed.finish, root.CFrame)
 	-- Legs, wheels and tracks stand on the ground. Walk moves the top of a leg along with the body.
 	if BodyParts.has(placed.id) then
 		ride(root, block)
@@ -330,13 +335,20 @@ function MechAssembly.split(
 	return loose, MechAssembly.join(mech, build, left)
 end
 
--- The caller checks the build first. The middle of the grid ends up `height` studs above `ground`, facing the same way.
+-- The caller checks the build first. The mech stands on `ground`, facing the same way, with as much of it on the left as on
+-- the right and in front as behind. Many builds reach further to one side of the grid's middle than to the other.
 -- Set the mech's Parent to put it in the world.
 function MechAssembly.create(build: BuildRules.Build, ground: CFrame): Model
 	local stats = MechStats.of(build)
 	local mech = Instance.new("Model")
 	mech.Name = "Mech"
 	mech.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+	local ids: { string } = {}
+	for _, placed in build do
+		table.insert(ids, placed.id)
+	end
+	-- The kinds of gun in the order of their keys, which stays when guns are shot off.
+	mech:SetAttribute("Kinds", table.concat(WeaponPick.kinds(ids), " "))
 
 	-- All the weight sits in one hidden part, so a lopsided mech still drives straight.
 	local root = Instance.new("Part")
@@ -384,7 +396,8 @@ function MechAssembly.create(build: BuildRules.Build, ground: CFrame): Model
 
 	local cubes: { number } = {}
 	local onGrid = BuildRules.onGrid(build)
-	for index, spot in MechLayout.place(build) do
+	local spots = MechLayout.place(build)
+	for index, spot in spots do
 		if onGrid and joins(build[index].id) then
 			table.insert(cubes, index)
 		else
@@ -392,7 +405,8 @@ function MechAssembly.create(build: BuildRules.Build, ground: CFrame): Model
 		end
 	end
 	MechAssembly.join(mech, build, cubes)
-	mech:PivotTo(ground * CFrame.new(0, stats.height + 2, 0))
+	local low, high = MechLayout.bounds(build, spots)
+	mech:PivotTo(ground * CFrame.new(-(low.x + high.x) / 2, stats.height + 2, -(low.z + high.z) / 2))
 	return mech
 end
 

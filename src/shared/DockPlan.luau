@@ -16,6 +16,13 @@ DockPlan.FRONT, DockPlan.BACK = -82, 82
 -- along. Closed, the halves meet in front of the mech's face. Open, they point to the airlock.
 DockPlan.HINGE_X, DockPlan.HINGE_Z = 73, -73
 DockPlan.BRIDGE = 64
+
+-- Everything this close to the middle, to each side, belongs to the dock. The shelves beside it start further out.
+DockPlan.SIDE = 150
+
+-- How far the marker of a rig is over what its pilot stands on, in studs. models/map/station.luau puts it there.
+DockPlan.RIG = 3
+
 -- How long the bridge takes to swing, in seconds.
 DockPlan.SWING = 2.5
 
@@ -39,9 +46,27 @@ function DockPlan.isUp(at: Vector3): boolean
 		and at.Z < DockPlan.BACK + 2
 end
 
+-- Whether a mech goes through a solid piece of a dock: its walkways, bridge, posts, stairs, lift and rig, but not the
+-- shelves beside it. A mech turns around its CPU, so one that reaches far to one side swings out of the middle, and any
+-- post there can hook it. Pilots on foot still stand on everything. `frame` is where the middle of the piece is.
+function DockPlan.isInTheWay(frame: CFrame, size: Vector3): boolean
+	local half = (
+		math.abs(frame.RightVector.X) * size.X
+		+ math.abs(frame.UpVector.X) * size.Y
+		+ math.abs(frame.LookVector.X) * size.Z
+	) / 2
+	return math.abs(frame.Position.X) - half < DockPlan.SIDE
+end
+
+-- How far over the marker of the rig the middle of a pilot's body goes, so that their feet stand on its base. Avatars differ
+-- in height: `hips` is the pilot's HipHeight, and `root` the height of their HumanoidRootPart.
+function DockPlan.pilotRise(hips: number, root: number): number
+	return hips + root / 2 - DockPlan.RIG
+end
+
 -- Whether a mech at `at` could be on its way out of the dock, or back in.
 function DockPlan.isNear(at: Vector3): boolean
-	return math.abs(at.X) < 150 and math.abs(at.Z) < 220
+	return math.abs(at.X) < DockPlan.SIDE and math.abs(at.Z) < 220
 end
 
 -- How far a half of the bridge is turned, in radians, around its post. The model stands closed. `side` is 1 for the half

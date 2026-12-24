@@ -3,6 +3,7 @@
 -- them Scrap for one repair and gives them a Rustbox. Their device shows the step from the player's attributes.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Parts = require(ReplicatedStorage.Shared.Parts)
 local StarterKit = require(ReplicatedStorage.Shared.StarterKit)
 local Steps = require(ReplicatedStorage.Shared.FirstFight)
 local BotBrain = require(script.Parent.BotBrain)
@@ -50,6 +51,8 @@ local function addTarget(player: Player, visit: Visit, home: Vector3)
 	mech.Name = `Target{player.UserId}`
 	mech:SetAttribute("Practice", arena)
 	mech:SetAttribute("Armed", true)
+	-- Only this player can damage it, and it only them.
+	mech:SetAttribute("TargetOf", player.UserId)
 	MechHealth.add(mech, build, function()
 		visit.isDestroyed = true
 	end)
@@ -97,6 +100,18 @@ local function show(player: Player, stage: Steps.Stage?, at: Vector3?)
 	player:SetAttribute("GuideAt", at)
 end
 
+-- Whether the mech still has what a valid mech needs: a way to move and a way to deal damage.
+local function canFight(mech: Model): boolean
+	local has: { [string]: boolean } = {}
+	for _, block in mech:GetChildren() do
+		local part = Parts.list[block.Name]
+		if part and block:IsA("BasePart") and block:GetAttribute("Index") ~= nil then
+			has[part.kind] = true
+		end
+	end
+	return has.Movement == true and has.Weapon == true
+end
+
 local function rustboxes(player: Player): number
 	local save = PlayerData.get(player)
 	return if save then save.crates.Rustbox or 0 else 0
@@ -108,6 +123,11 @@ local function step(yard: Model, player: Player, visit: Visit): boolean
 	if mech and mech:GetAttribute("InMatch") == true then
 		-- Whoever is in a real match needs no guide anymore. If they have no Rustbox yet, the match brings it.
 		return false
+	end
+	-- The target can shoot off their only gun or both legs. There is no Scrap in a practice arena to get them back
+	-- with, so the lesson does that at once.
+	if mech and Steps.isFight(visit.stage) and not visit.isDestroyed and not canFight(mech) then
+		MechHealth.repair(mech, 1e5, 1e6)
 	end
 	-- A crate from a match counts too, so opening any of them ends that step.
 	visit.rustboxes = math.max(visit.rustboxes, rustboxes(player))
@@ -211,7 +231,7 @@ function FirstFight.skip(player: Player)
 	if visit then
 		visits[player] = nil
 		Funnels.skippedFirstFight(player, visit.stage)
-		PlayerData.finishFirstFight(player, false)
+		PlayerData.finishFirstFight(player, visit.isDestroyed)
 	end
 end
 

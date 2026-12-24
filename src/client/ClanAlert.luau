@@ -2,6 +2,7 @@
 -- The small alert at the top right when someone invites the player to their clan, with Join, No and the time left.
 -- Built to the "Invite arrives in the hangar" frame in docs/screens/clans.
 local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Clans = require(Shared:WaitForChild("Clans"))
@@ -35,8 +36,10 @@ function ClanAlert.start(tagColor: string, onJoined: () -> ())
 		local invite = ClanLink.invites()[1]
 		local mech = mechs:FindFirstChild(tostring(player.UserId))
 		local inMatch = mech ~= nil and mech:GetAttribute("InMatch") == true
-		-- The clan window has its own list, and nothing covers a match or its results.
-		local wanted = invite ~= nil and not inMatch and not HangarMenu.isOpen() and not HangarMenu.showsResults()
+		-- The clan window has its own list, and nothing covers a match or its results. The prompts are off in the builder
+		-- and while a crate or a reward shows, which the card would cover too.
+		local isBusy = not ProximityPromptService.Enabled or HangarMenu.isOpen() or HangarMenu.showsResults()
+		local wanted = invite ~= nil and not inMatch and not isBusy
 		if not invite or not wanted then
 			card.Visible = false
 			gui:SetAttribute("Bottom", 0)

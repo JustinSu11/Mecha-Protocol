@@ -25,8 +25,9 @@ local PULSE_TIME, PULSE_BRIGHT = 0.3, 2.5
 local LEFT = 40
 -- Seconds between two looks at every dock.
 local EVERY = 0.1
--- How high the harness sits above the rig's floor, in studs. Claude's guess for a standing pilot's chest.
-local HARNESS_UP = 3
+-- How high the harness sits above the rig's marker, in studs. The marker is at the middle of a pilot's body, so this is
+-- the chest.
+local HARNESS_UP = 1
 
 type Clamp = { part: BasePart, lights: { Light }, material: Enum.Material }
 type Cable = { part: BasePart, rest: CFrame, pulled: CFrame }

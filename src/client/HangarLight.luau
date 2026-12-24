@@ -6,34 +6,36 @@
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local IndoorLight = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("IndoorLight"))
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local IndoorLight = require(Shared:WaitForChild("IndoorLight"))
+local Skies = require(Shared:WaitForChild("Skies"))
 
 local HangarLight = {}
 
--- The sky's haze and tint would still color the mech in build mode. This turns them off there, and back on after.
-local function clearAir(thickness: { [Atmosphere]: number }, building: boolean)
+-- The sky's haze and tint would still color the hangar and build mode. `share` is how much of them shows: 1 in the arena
+-- and 0 indoors. Every new sky brings a new haze and a new tint, so what the server set is read from each once.
+local lastAir: Atmosphere?, density = nil, 0
+local lastGrade: ColorCorrectionEffect?, contrast, saturation, tint = nil, 0, 0, Color3.new(1, 1, 1)
+local function showWeather(share: number)
 	local air, grade = Lighting:FindFirstChild("YardAir"), Lighting:FindFirstChild("YardGrade")
-	if grade and grade:IsA("ColorCorrectionEffect") then
-		grade.Enabled = not building
-	end
 	if air and air:IsA("Atmosphere") then
-		if building then
-			thickness[air] = thickness[air] or air.Density
-			air.Density = 0
-		elseif thickness[air] then
-			air.Density = thickness[air]
+		if air ~= lastAir then
+			lastAir, density = air, air.Density
 		end
+		air.Density = density * share
 	end
-	if not building then
-		table.clear(thickness)
+	if grade and grade:IsA("ColorCorrectionEffect") then
+		if grade ~= lastGrade then
+			lastGrade, contrast, saturation, tint = grade, grade.Contrast, grade.Saturation, grade.TintColor
+		end
+		grade.Contrast = contrast * share
+		grade.Saturation = saturation * share
+		grade.TintColor = Color3.new(1, 1, 1):Lerp(tint, share)
 	end
 end
 
 function HangarLight.start()
 	local yard = assert(workspace:WaitForChild("SoloYard", math.huge)) :: Model
-	local arena = assert(yard:WaitForChild("Arena", math.huge))
-	local layout = assert(arena:WaitForChild("Layout", math.huge))
-	local outdoorExposure = Lighting.ExposureCompensation
 	local outdoorAmbient = Lighting.Ambient
 	local outdoorSun = Lighting.Brightness
 	local outdoorSides = Lighting.OutdoorAmbient
@@ -42,7 +44,6 @@ function HangarLight.start()
 	local writtenAmbient, writtenSun = outdoorAmbient, outdoorSun
 	local writtenSides, writtenClock = outdoorSides, outdoorClock
 	local wasBuilding = false
-	local thickness: { [Atmosphere]: number } = {}
 	local blend = 0
 
 	RunService.RenderStepped:Connect(function(seconds)
@@ -72,23 +73,21 @@ function HangarLight.start()
 		local isIndoors =
 			IndoorLight.isIndoorView(camera.CFrame.Position - middle, camera.Focus.Position - middle, apothem)
 		blend = IndoorLight.step(blend, isIndoors, seconds)
-		local sky = layout:GetAttribute("Sky")
-		local stops = if typeof(sky) == "string" then IndoorLight.stops(sky) else 0
 		Lighting.Ambient = outdoorAmbient:Lerp(IndoorLight.AMBIENT, blend)
 		Lighting.Brightness = outdoorSun * (1 - blend)
-		Lighting.ExposureCompensation = outdoorExposure + stops * blend
+		Lighting.ExposureCompensation = Skies.EXPOSURE + IndoorLight.STOPS * blend
 		local building = workspace:FindFirstChild("BuilderStage") ~= nil
 		if building then
 			local light = IndoorLight.WORKSHOP
 			Lighting.Ambient = light.ambient
 			Lighting.Brightness = light.sun
-			Lighting.ExposureCompensation = outdoorExposure + light.stops
+			Lighting.ExposureCompensation = Skies.EXPOSURE + light.stops
 		end
 		if building or wasBuilding then
 			Lighting.OutdoorAmbient = if building then IndoorLight.WORKSHOP.outdoorAmbient else outdoorSides
 			Lighting.ClockTime = if building then IndoorLight.WORKSHOP.clock else outdoorClock
-			clearAir(thickness, building)
 		end
+		showWeather(if building then 0 else 1 - blend)
 		wasBuilding = building
 		writtenAmbient, writtenSun = Lighting.Ambient, Lighting.Brightness
 		writtenSides, writtenClock = Lighting.OutdoorAmbient, Lighting.ClockTime

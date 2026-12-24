@@ -243,7 +243,7 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** `tests/joinedCubes.luau`
 - **Repeats:** 0
 
-### L67. What breaks in a film really breaks
+### L75. What breaks in a film really breaks
 
 - **Meant:** In the crate film, the moon was a painted picture whose cut-out pieces slid apart. Justin saw an image, not an animation. He wants real animation of high quality.
 - **Sure:** yes
@@ -404,7 +404,7 @@ A lesson has a heading with the next free number and these lines:
 - **Sure:** my reading
 - **Do:** Get the grim look from shapes, wear and muted colors, not from low light. Measure the average brightness of a place against its reference, on every sky, before calling it done.
 - **From:** Justin, 2026-12-21
-- **Check:** by eye: Claude, with the table on [the hangar page](maps/hangar.md#how-bright-it-is) on all five skies
+- **Check:** by eye: Claude, with the table on [the hangar page](maps/hangar.md#how-bright-it-is) on every sky
 - **Repeats:** 0
 
 ### L38. A mech that fits through a door isn't a level that makes sense
@@ -436,11 +436,20 @@ A lesson has a heading with the next free number and these lines:
 
 ### L42. Build sounds from real ones
 
-- **Meant:** The first menu sounds were made from pure tones after reading guides about good sound. Justin found them bad and wants real references behind them. Reading about taste isn't a reference: a reference is the thing itself.
+- **Meant:** The first menu sounds were made from pure tones after reading guides about good sound. Justin found them bad and wants real references behind them. Reading about taste isn't a reference: a reference is the thing itself. The fight sounds were then improved by adding layers to our own old ones, which kept what was weak about them.
 - **Sure:** yes
-- **Do:** Before making a sound, get the audio of shipped games like ours and measure it next to yours. Build from recordings of real objects, not from tones. Let him hear ours beside the reference before anything is uploaded.
-- **From:** Justin, 2026-12-22
+- **Do:** Before making a sound, listen to shipped games like ours. Make sounds of real, heavy things, not pure tones. Never use a sound we already have as the base, the reference or the bar. Let Justin hear the new one beside the reference before anything is uploaded.
+- **From:** Justin, 2026-12-24
 - **Check:** by eye: Justin listens to ours beside a real game on one page
+- **Repeats:** 1
+
+### L67. A weapon sounds like its type
+
+- **Meant:** Cannons and machine guns shoot bullets, a railgun shoots energy, and a player should hear that. The type of the weapon says which. When Justin said "names" they meant "the part name like cannon vs railgun", not what a single gun is called, such as Thunderhead.
+- **Sure:** yes
+- **Do:** Decide by type, for sounds and for effects. A machine gun called Thunderhead still sounds like a machine gun. When Justin talks about the names of weapons, read types.
+- **From:** Justin, 2026-12-24
+- **Check:** by eye: play single shots without their names, and ask which weapon it was
 - **Repeats:** 0
 
 ### L43. A weapon belongs on a mech, and every part is its own design
@@ -611,7 +620,34 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** by eye: cover the name and tell the grade, see the [part direction guide](references/part-direction/README.md#first-which-grade-is-it)
 - **Repeats:** 0
 
-### L64. A film fits our game, and never hides what it already showed
+### L64. Try an animation on the mechs players build, in every way they move
+
+- **Meant:** The spider legs were only tried on our own sample mech, with four legs far apart. On the spider mech Danny built they flickered, while it turned and while it walked. Legs that sit close together do that.
+- **Sure:** yes
+- **Do:** Before calling a movement done, try it on builds at the edge of what the builder allows: many legs, legs right next to each other, and legs far apart. Let each one walk ahead, go sideways, turn on the spot, do both at once, and look left and right quickly. Measure what the eye would see, such as steps a second and how far each piece of a leg turns in one frame, on standing legs too. Don't raise a limit for the case that breaks it: that one is the bug.
+- **From:** Justin, 2026-12-24
+- **Check:** `tests/walk.luau`
+- **Repeats:** 0
+
+### L68. What a pilot uses has a pilot's size
+
+- **Meant:** The pilot rig and the build desk were drawn at about twice the size of the player who stands at them. Everything else in the hangar has a mech's size, and nobody put a pilot next to these two.
+- **Sure:** my reading
+- **Do:** Put a 5-stud pilot beside everything a player touches, sits in or reads up close, and look at it from the player's own camera. Worktops come to the hip, grips to the elbow, and what stands around a pilot is at most half as high again as they are. Whatever a pilot stands on is solid.
+- **From:** Justin, 2026-12-24
+- **Check:** `tests/station.luau`
+- **Repeats:** 0
+
+### L72. Bright is part of the fun, a dark arena is not a mood
+
+- **Meant:** We had a night, a green haze and a dim sunset for variety. Justin says a dark sky doesn't feel good to play on. The game should be lit like a casino floor, where everything is bright and lively and people want to stay.
+- **Sure:** yes
+- **Do:** Light every place for how it feels to play in, first of all the ground and the shade that players look at, not only the sky. Compare the average brightness of Studio pictures from cockpit height with the numbers in [The arena](DESIGN.md#the-arena) before showing it. Never add a sky, map or theme that is dark overall.
+- **From:** Justin, 2026-12-24
+- **Check:** `tests/skies.luau`
+- **Repeats:** 0
+
+### L76. A film fits our game, and never hides what it already showed
 
 - **Meant:** Claude's crate cutscenes drove into a garage that our game doesn't have. One of them also showed the weapon in full and then its black outline, as if nobody had seen it yet. Justin wants the story to make sense in our world, and the outline only before the reveal. A film may play in a place of its own, as long as nobody takes it for a part of our map that isn't there.
 - **Sure:** yes

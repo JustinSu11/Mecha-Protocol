@@ -1,0 +1,106 @@
+--!strict
+-- Runs the real way into the builder. It only opens while the mech stands in its dock, because nothing built from the
+-- cockpit can be saved. See "Building only works while the mech is docked" in docs/DESIGN.md.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+
+-- A stand-in for anything: every field is another one, and calling it gives one more.
+local function anything(): any
+	return setmetatable({}, {
+		__index = function(self, key)
+			local made = anything()
+			rawset(self, key, made)
+			return made
+		end,
+		__call = anything,
+	})
+end
+
+local prompts: any = {
+	Enabled = true,
+	PromptTriggered = { Connect = function() end },
+}
+local attributes: { [string]: boolean } = {}
+local mech = {
+	GetAttribute = function(_, name: string)
+		return attributes[name]
+	end,
+}
+local remote = {
+	IsA = function()
+		return true
+	end,
+}
+local sounds = 0
+local modules: { [string]: any } = {
+	UiSounds = {
+		play = function(name: string)
+			sounds += if name == "Open" then 1 else 0
+		end,
+	},
+}
+local function named(): any
+	return {
+		WaitForChild = function(_, name: string)
+			return name
+		end,
+	}
+end
+local services: { [string]: any } = {
+	Players = {
+		LocalPlayer = {
+			UserId = 7,
+			WaitForChild = function() end,
+		},
+	},
+	ProximityPromptService = prompts,
+	ReplicatedStorage = {
+		WaitForChild = function(_, name: string)
+			return if name == "Shared" then named() else remote
+		end,
+	},
+}
+local Builder = luau.load(fs.readFile("src/client/Builder.luau"), {
+	environment = {
+		game = {
+			GetService = function(_, name: string)
+				return services[name] or anything()
+			end,
+		},
+		script = { Parent = named() },
+		require = function(name: string): any
+			return modules[name] or anything()
+		end,
+		workspace = {
+			FindFirstChild = function()
+				return {
+					FindFirstChild = function()
+						return mech
+					end,
+				}
+			end,
+		},
+		Enum = anything(),
+		Instance = { new = anything },
+	},
+})()
+Builder.start()
+
+-- Whether asking for the builder opened it.
+local function opens(): boolean
+	prompts.Enabled = true
+	local before = sounds
+	-- The builder's screen itself can't be drawn here. Its opening sound is as far as this has to get.
+	pcall(Builder.open)
+	return sounds > before
+end
+
+assert(opens(), "The builder doesn't open with the mech in its dock")
+for _, state in { "Piloted", "InMatch" } do
+	attributes = { [state] = true }
+	assert(not opens(), `The builder opens while the mech is {state}`)
+	assert(Builder.refusal() == "Your mech has to be in its dock", "Nobody is told why it stays shut")
+end
+attributes = {}
+assert(Builder.refusal() == nil, "A docked mech is told it can't be built on")
+print("ok: the builder only opens with the mech in its dock")
