@@ -12,7 +12,7 @@ local build: BuildRules.Build = {
 	{ id = "JunkFrame", parent = 1, cell = { x = -1, y = -1, z = 1 }, face = 6 },
 	{ id = "JunkLeg", parent = 2, cell = { x = 2, y = -2, z = 0 }, face = 2 },
 	{ id = "JunkLeg", parent = 3, cell = { x = -3, y = -2, z = 0 }, face = 2 },
-	{ id = "JunkCannon", parent = 4, cell = { x = 1, y = 2, z = 0 }, face = 4 },
+	{ id = "JunkCannon", parent = 4, cell = { x = 1, y = 2, z = 1 }, face = 4 },
 }
 
 local owned: { [string]: number } = {
