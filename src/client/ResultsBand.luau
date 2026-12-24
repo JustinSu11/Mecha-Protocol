@@ -271,8 +271,8 @@ function ResultsBand.create(parent: Instance): Band
 			return
 		end
 		local character = Players.LocalPlayer.Character
-		local head = character and character:FindFirstChild("Head")
-		local tag = head and head:FindFirstChild("PilotTag")
+		local own = character and character:FindFirstChild("Head")
+		local tag = own and own:FindFirstChild("PilotTag")
 		if tag and tag:IsA("BillboardGui") and tag.Enabled then
 			tag.Enabled, hidden = false, tag
 		end
