@@ -31,6 +31,8 @@ local function addLeaveButton(mech: Model): ScreenGui
 	gui.ResetOnSpawn = false
 	-- The first of the buttons at the left edge. The hangar's own make room while this one shows.
 	local button = HangarMenu.edgeButton(gui, "LEAVE MECH (X)")
+	-- The row of weapons finds it by this name to keep clear of it.
+	button.Name = "Leave"
 	KeyNames.follow(button, function()
 		local key = if KeyNames.onPad()
 			then KeyNames.pad(Enum.KeyCode.ButtonY)

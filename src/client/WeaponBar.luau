@@ -81,15 +81,18 @@ function WeaponBar.start()
 		local left = TvScale.at(piece.AbsolutePosition - gui.AbsolutePosition).X
 		return left, left + TvScale.size(piece).X
 	end
-	-- Where a piece of the match's screen ends, to the right and down.
-	local function ends(name: string): { right: number, bottom: number }
-		local hud = playerGui:FindFirstChild("MatchHud")
-		local piece = hud and hud:FindFirstChild(name, true)
-		if not piece or not piece:IsA("GuiObject") or not piece.Visible then
-			return { right = 0, bottom = 0 }
+	-- Where a piece of another screen is. Nothing while it is hidden.
+	local function piece(screen: string, name: string): WeaponPick.Piece
+		local found = playerGui:FindFirstChild(screen)
+		local item = found and found:FindFirstChild(name, true)
+		if not found or not found:IsA("ScreenGui") or not found.Enabled then
+			return { right = 0, top = 0, bottom = 0 }
 		end
-		local corner = TvScale.at(piece.AbsolutePosition - gui.AbsolutePosition) + TvScale.size(piece)
-		return { right = corner.X, bottom = corner.Y }
+		if not item or not item:IsA("GuiObject") or not item.Visible then
+			return { right = 0, top = 0, bottom = 0 }
+		end
+		local at, size = TvScale.at(item.AbsolutePosition - gui.AbsolutePosition), TvScale.size(item)
+		return { right = at.X + size.X, top = at.Y, bottom = at.Y + size.Y }
 	end
 	-- At the bottom, between the Power at the left and the dials at the right. Nothing where the row goes to the top: on
 	-- a low screen, on a touch screen, which has the Power in the middle, and where it has no room between them.
@@ -214,8 +217,9 @@ function WeaponBar.start()
 				width = screen.X,
 				-- It is in the middle of the whole screen, which starts above this one.
 				crosshair = (screen.Y - TvScale.at(GuiService:GetGuiInset()).Y) / 2,
-				lines = ends("MatchPlate"),
-				scores = ends("SquadScores"),
+				lines = piece("MatchHud", "MatchPlate"),
+				scores = piece("MatchHud", "SquadScores"),
+				leave = piece("LeaveMech", "Leave"),
 				buttons = TouchButtons.boxes(gui.AbsolutePosition),
 			})
 			wide = each
