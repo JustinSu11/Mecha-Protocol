@@ -56,17 +56,6 @@ function DockPlan.isNear(at: Vector3, long: number): boolean
 	return math.abs(at.X) < DockPlan.SIDE and math.abs(at.Z) < lift + long / 2
 end
 
--- How far each leaf of the hangar door overlaps the next one, in studs, so no light shines through.
-DockPlan.OVERLAP = 1
-
--- How far a leaf of the hangar door has come down. `leaf` counts from 1 for the one that ends highest to `leaves` for the
--- one that reaches the floor, and `height` is that of one leaf. `shut` goes from 0 to 1. They come down together, and
--- each one stops where it belongs.
-function DockPlan.leafDrop(leaf: number, leaves: number, height: number, shut: number): number
-	local step = if leaves > 1 then height - DockPlan.OVERLAP else height
-	return step * math.min(leaf, leaves * shut)
-end
-
 -- How far the lift goes up, and how far it slides out after that, for a mech made of these blocks.
 function DockPlan.liftStop(blocks: { Block }): (number, number)
 	local top = 0

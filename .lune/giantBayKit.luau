@@ -108,7 +108,7 @@ local tools = {
 
 -- The axes of a bay: x along the ring, z away from the middle of the hangar. `beside` goes that many bays along the ring.
 function GiantBayKit.turn(slot: number, beside: number?): CFrame
-	return CFrame.new(0, 0, 7500) * CFrame.Angles(0, math.rad((slot - 1 + (beside or 0)) * 11.25), 0)
+	return CFrame.Angles(0, math.rad((slot - 1 + (beside or 0)) * 11.25), 0)
 end
 
 -- One bay with a wall at both ends, and the yard. Returns the axes of the bay, the ring of the hangar, the dock and the airlock,

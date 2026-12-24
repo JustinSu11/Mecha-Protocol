@@ -13,9 +13,7 @@
 -- - Side: "Front" (towards the yard), "Back", "Left", "Right", "Top" or "Floor". Left and right are those of a mech in its
 --   dock, which looks at its gate: right is +x.
 -- - Room: "Bay", "Airlock" for the gate, or "Arena" for the wall that the yard sees between two gates
--- - Leaf: for each of the four leaves of the door, 1 for the one closest to the hall. The door always stays open, and nothing in
---   the code looks for it.
--- What hangs over a mech also gets the tag "Overhead", and so do the leaves of the door and the wall over the gate.
+-- What hangs over a mech also gets the tag "Overhead", and so does the wall over the gate.
 -- src/client/Overhead.luau takes that away for the pilot of a mech so tall that its camera doesn't fit under the roof.
 --
 -- The model `AirlockNN` keeps only `Platform`, now an unseen mark on the yard's floor straight ahead of the dock. Bots wait there,
@@ -37,10 +35,6 @@ local ROOF, BEAMS = 440, 394
 local THICK = 16
 -- How wide the mark of a waiting place is, and how far mechs sink into the ground at the start, so the tallest is gone.
 local MARK, SINK = 136, 352
--- The door hangs over its gate in this many leaves, one behind the other, because there is no room for it in one piece.
-local LEAVES = 4
--- How far each leaf overlaps the next one, so no light shines through. DockPlan.OVERLAP is the same.
-local OVERLAP = 1
 
 -- The modeled walls stand this far in front of the plain ones, with a plinth this high.
 local PLINTH, PLINTH_HIGH = 30, 56
@@ -143,8 +137,7 @@ return function(yard, slot, options)
 	plinth("Front", WIDE / 2, DOOR, x, DOOR + PLINTH)
 	block("Wall", "Front", "Bay", -x, 0, DOOR - THICK, -WIDE / 2, ROOF, DOOR, CONCRETE)
 	block("Wall", "Front", "Bay", WIDE / 2, 0, DOOR - THICK, x, ROOF, DOOR, CONCRETE)
-	-- It starts right in front of the top leaf of the door.
-	block("Lintel", "Front", "Bay", -WIDE / 2, HIGH, DOOR - 1.9, WIDE / 2, ROOF, DOOR + 4, CONCRETE)
+	block("Lintel", "Front", "Bay", -WIDE / 2, HIGH, DOOR - THICK, WIDE / 2, ROOF, DOOR + 4, CONCRETE)
 	for z = DOOR + 60, WALL - 40, 120 do
 		block("RoofBeam", "Top", "Bay", -half(z), BEAMS, z - 7, half(z), ROOF, z + 7, DARK)
 	end
@@ -215,16 +208,6 @@ return function(yard, slot, options)
 	block("Roof", "Top", "Airlock", -WIDE / 2, HIGH + 44, ARENA, WIDE / 2, HIGH + 56, DOOR - THICK, DARK)
 	-- Closes what lies between the gates from above. The fence and the power works stand on it (giant_outside.luau).
 	plate("Cap", "Top", "Arena", ARENA, DOOR - THICK, ROOF, ROOF + 12, DARK)
-	-- The leaves of the open door hang one behind the other over the gate, where the modeled ones go. The first is the closest to
-	-- the hall, right behind the lintel, and would end highest if the door closed.
-	local leaf = HIGH / LEAVES + OVERLAP
-	for index = 1, LEAVES do
-		local z = DOOR - THICK + 3.5 * (LEAVES + 1 - index) - 3
-		local part = block("DoorLeaf", "Front", "Airlock", -WIDE / 2, HIGH, z, WIDE / 2, HIGH + leaf, z + 3, STEEL)
-		part:SetAttribute("Leaf", index)
-		part:AddTag("Overhead")
-	end
-
 	shell.Parent = ring
 
 	-- Nobody gets ready in an airlock here, so only its platform stays, as the mark of a waiting place in the yard.

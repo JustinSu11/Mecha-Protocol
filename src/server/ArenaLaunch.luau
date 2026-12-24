@@ -2,7 +2,6 @@
 -- The match controller owns readiness and calls launch once with the locked-in roster.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local DockPlan = require(ReplicatedStorage.Shared.DockPlan)
 local MechSize = require(ReplicatedStorage.Shared.MechSize)
 local Hatch = require(script.Parent.Hatch)
 local LiftSites = require(script.Parent.LiftSites)
@@ -35,7 +34,7 @@ type Passenger = {
 	hatch: Hatch.Hatch?,
 }
 type Trip = {
-	leaves: { BasePart },
+	airlock: Model,
 	source: BasePart,
 	platform: BasePart,
 	hatch: BasePart,
@@ -86,27 +85,11 @@ function Launch.isInYard(airlock: Model): boolean
 	return airlock:FindFirstChild("HangarDoor") == nil
 end
 
--- The leaves of an airlock's door. HangarDoor is the one that reaches the floor.
-local function leavesOf(lock: Model): { BasePart }
-	if Launch.isInYard(lock) then
-		return {}
-	end
-	local leaves = { part(lock, "HangarDoor") }
-	for _, item in lock:GetChildren() do
-		local name: string = item.Name
-		if name == "DoorLeaf" and item:IsA("BasePart") then
-			table.insert(leaves, item)
-		end
-	end
-	return leaves
-end
-
--- `shut` goes from 0, with the way out free, to 1.
-local function moveDoor(leaves: { BasePart }, shut: number)
-	for _, leaf in leaves do
-		local index = leaf:GetAttribute("Leaf")
-		local drop = DockPlan.leafDrop(if type(index) == "number" then index else 1, #leaves, leaf.Size.Y, shut)
-		moveWhole(leaf, home(leaf) - Vector3.yAxis * drop)
+-- `shut` goes from 0, with the way out free, to 1. A place in the yard has no door.
+local function moveDoor(airlock: Model, shut: number)
+	if not Launch.isInYard(airlock) then
+		local door = part(airlock, "HangarDoor")
+		moveWhole(door, home(door) - Vector3.yAxis * door.Size.Y * shut)
 	end
 end
 
@@ -189,7 +172,7 @@ function Launch.reset(yard: Model)
 	for _, lock in group(group(yard, "HangarRing"), "Airlocks"):GetChildren() do
 		local source = part(lock, "Platform")
 		moveWhole(source, home(source))
-		moveDoor(leavesOf(lock :: Model), 0)
+		moveDoor(lock :: Model, 0)
 	end
 	yard:SetAttribute("LiftState", "Ready")
 end
@@ -345,7 +328,7 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 			})
 		end
 		trips[i] = {
-			leaves = leavesOf(lock),
+			airlock = lock,
 			source = source,
 			platform = platform,
 			hatch = lifts[i].hatch,
@@ -383,7 +366,7 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 					return passenger.start:Lerp(passenger.stand or passenger.start, t)
 				end)
 			else
-				moveDoor(trip.leaves, t)
+				moveDoor(trip.airlock, t)
 			end
 		end)
 		sweep()

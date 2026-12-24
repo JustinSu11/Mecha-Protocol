@@ -4,7 +4,6 @@
 -- waiting place in the yard without touching anything, turns around on the way, and always has ground under it.
 local roblox = require("@lune/roblox")
 local GiantBayKit = require("../.lune/giantBayKit")
-local DockPlan = require("../src/shared/DockPlan")
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 
 local MECH = 330
@@ -133,49 +132,8 @@ for _, slot in { 1, 22 } do
 	assert(mark.Anchored and mark.Transparency == 1 and not mark.CastShadow, "The waiting place can be seen")
 	assert(not (mark.CanCollide or mark.CanTouch or mark.CanQuery), "Something can bump into the waiting place")
 
-	-- The dock stands where the mech does. The leaves of the door hang over the open gate, and are as big as the whole of it.
+	-- The dock stands where the mech does.
 	local spot = turn:Inverse() * dock.MechSpot.CFrame.Position
 	assert(math.abs(spot.X) < 0.1 and math.abs(spot.Z - DOCK) < 0.1, "The mech doesn't stand in the middle of its dock")
-	local leaves = {}
-	for _, part in ring[string.format("Shell%02d", slot)]:GetChildren() do
-		if part.Name == "DoorLeaf" then
-			table.insert(leaves, part)
-			assert(part.Size.X >= 360, "A leaf of the door is narrower than the doorway")
-			assert(part.CFrame.Position.Y - part.Size.Y / 2 >= 350 - 0.01, "A leaf hangs in the open doorway")
-			assert(part.CFrame.Position.Y + part.Size.Y / 2 <= 440, "A leaf sticks out of the roof")
-		end
-	end
-	assert(#leaves == 4, `The door has {#leaves} leaves`)
-	local overlaps = 0
-	for y = 0.25, 349.75, 0.5 do
-		local shut = 0
-		for _, part in leaves do
-			local drop = DockPlan.leafDrop(part:GetAttribute("Leaf"), #leaves, part.Size.Y, 1)
-			if math.abs(part.CFrame.Position.Y - drop - y) <= part.Size.Y / 2 then
-				shut += 1
-			end
-			assert(part.CFrame.Position.Y - drop - part.Size.Y / 2 >= -0.01, "A leaf goes into the floor")
-		end
-		assert(shut > 0, `The closed door has a gap at {y} studs`)
-		overlaps += if shut > 1 then 1 else 0
-	end
-	-- Where two leaves only touch, light shines through, as it did in Studio on 2026-12-24.
-	assert(overlaps >= #leaves - 1, "The leaves of the closed door don't overlap")
-	-- From the hangar nobody sees over the top leaf, under the lintel at 350. In Studio there was a dark slot.
-	table.sort(leaves, function(a, b)
-		return a:GetAttribute("Leaf") < b:GetAttribute("Leaf")
-	end)
-	local lintel = nil
-	for _, part in ring:GetDescendants() do
-		lintel = if part.Name == "Lintel" then GiantBayKit.boxOf(turn, part) else lintel
-	end
-	local top = GiantBayKit.boxOf(turn, leaves[1])
-	local edge = top.high.Y - DockPlan.leafDrop(1, #leaves, leaves[1].Size.Y, 1)
-	local between = lintel.low.Z - top.high.Z
-	assert(between >= 0, "The top leaf hangs inside the lintel")
-	for _, away in { 60, 200, 595 } do
-		local over = lintel.low.Y + (lintel.low.Y - 5) / away * between
-		assert(over < edge, `A pilot {away} studs from the closed door sees {over - edge} studs over it`)
-	end
 end
 print("ok: the biggest mech gets from its dock through the gate to its waiting place, with ground under it all the way")

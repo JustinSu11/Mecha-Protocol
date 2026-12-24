@@ -23,7 +23,7 @@ All numbers are Claude's choice, worked out from a mech of 330 studs that needs 
 | Lowest roof beam | 198 | 394, with the crane's bridge at 352 below it |
 | Lift in the arena | 136 | 360 by 360, one size for all |
 
-The middle of the hangar lies 7,500 studs from the middle of the map, and the two arenas on the other side of it. The ground around the hangar ends 5,900 studs from its middle, and nothing of the arenas comes closer than 5,980. [giant_plan.luau](../../models/map/giant_plan.luau) has these numbers for all the scripts.
+The hangar stays in the middle of the map. The arenas stand around it, 16,200 studs from middle to middle. The ground around the hangar ends 5,900 studs from its middle, and nothing of the arenas comes closer than 8,100. [giant_plan.luau](../../models/map/giant_plan.luau) has these numbers for all the scripts.
 
 ## The dock
 
@@ -108,7 +108,6 @@ On foot, at 16 studs a second, the stage is 4 minutes away. That is why it has a
 | [MechWarrior 5's mech bay](https://store.steampowered.com/app/784080), fourth picture, and [a player's clip](https://www.tiktok.com/@jester0228/video/7246160856340385067) | A mech that stands free, the open lift tower beside it, and a platform on an arm |
 | [Splatoon 3's lobby](https://www.nintendo.com/us/whatsnew/ask-the-developer-vol-7-splatoon-3-part-3/) | Players try out weapons and warm up while they wait, and see the others do it |
 | [The LS Car Meet of GTA Online](https://gamesbeat.com/gta-online-gets-a-big-update-with-combat-free-los-santos-tuners-social-space/) | One shared place without fighting to show off what you built, with a track to drive it |
-| [The doors of the same NASA building](https://en.wikipedia.org/wiki/Vehicle_Assembly_Building), made of stacked panels | A door in several leaves |
 | [Gundam's dock in Yokohama](https://www.fun-japan.jp/jp/articles/12704) and [Pacific Rim's Shatterdome](https://www.cgw.com/Publications/CGW/2013/Volume-36-Issue-5-July-August-2013-/Go-Large.aspx) | People level with the head, and small busy things that show the scale |
 
 ## Still open

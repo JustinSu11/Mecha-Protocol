@@ -6,9 +6,8 @@
 -- All distances are in studs from the middle of the hangar, unless a line says otherwise.
 local Plan = {}
 
--- The middle of the hangar, from the pivot of SoloYard. The two arenas have their middles at (-8,100, -4,000) and (8,100, -4,000),
--- and nothing of them comes closer to the middle of the hangar than 5,980.
-Plan.X, Plan.Z = 0, 7500
+-- The middle of the hangar is the pivot of SoloYard. The arenas stand around it, 16,200 studs from middle to middle, and nothing
+-- of them comes closer than 8,100.
 -- The hangar, with the ground around it and the foundry, ends here.
 Plan.FAR = 5900
 
@@ -44,7 +43,7 @@ end
 
 -- The middle of the hangar in a place, on the floor.
 function Plan.middle(yard)
-	return CFrame.new(yard:GetPivot().Position) * CFrame.new(Plan.X, 0, Plan.Z)
+	return CFrame.new(yard:GetPivot().Position)
 end
 
 -- The axes of a bay: x along the ring, y up, z away from the middle.
