@@ -114,6 +114,9 @@ local world = StandIns.server({
 		start = function()
 			return { "Shop" }
 		end,
+		company = function()
+			return {}
+		end,
 	}),
 	["server/PilotFiles"] = watched("PilotFiles", { knows = yes }, { here = { {} }, of = { {} } }),
 	["server/PlayTime"] = watched("PlayTime", {}),
