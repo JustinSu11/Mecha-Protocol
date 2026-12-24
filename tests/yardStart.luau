@@ -664,6 +664,12 @@ end
 for index, bot in w.bots do
 	standsOn(bot, w.lifts[3 + index].platform, `Bot {index}`)
 end
+for index = 1, 5 do
+	-- The ground beside a lift is as thin as 2 studs over its open lid, and from far away the lid showed through it.
+	local lift = w.lifts[index]
+	local lid = lift.platform.CFrame:PointToObjectSpace(lift.hatch.CFrame.Position)
+	assert(math.abs(lid.X) < 1 and math.abs(lid.Z) < 1 and lid.Y < -DEPTH, "An open lid lies beside its lift")
+end
 assert((mates[1].frame.Position - mates[2].frame.Position).Magnitude < 181, "Squadmates came up apart")
 for mech, frame in stayed do
 	assert(mech.frame == frame and not mech.PrimaryPart.Anchored, "The launch moved a mech that isn't going")
