@@ -186,33 +186,78 @@ local function isArm(part: Parts.Part): boolean
 end
 
 -- Whether a part can sit on side number `face` of another. Arms only go on the left and the right, like shoulders.
-function MechLayout.goesOn(id: string, face: number): boolean
+-- Movement parts only go where they can stand on the ground, as in Robocraft (Justin, 2026-12-24): those that join with
+-- their top go underneath, and those that join with their side go around the mech. Hover pads go anywhere.
+local function sits(part: Parts.Part, face: number): boolean
 	local side = BuildRules.FACES[face]
-	return not isArm(partOf(id)) or side == "Left" or side == "Right"
+	if isArm(part) then
+		return side == "Left" or side == "Right"
+	elseif part.kind == "Movement" and not part.hover then
+		return if part.mount == "Top" then side == "Bottom" else side ~= "Top" and side ~= "Bottom"
+	end
+	return true
+end
+
+function MechLayout.goesOn(id: string, face: number): boolean
+	return sits(partOf(id), face)
+end
+
+-- The same with `old` for mechs from before 2026-12-24, when movement parts went on any side.
+local function allows(part: Parts.Part, face: number, old: boolean?): boolean
+	return sits(part, face) or (old == true and part.kind == "Movement")
+end
+
+-- How many quarter turns a part gets when the player turned it `turns` times. A leg on the side of a mech stands upright,
+-- so it only goes up from its cell, or down from it after half a turn. The two turns between tilt it, and only mechs
+-- saved before 2026-12-24 can have those, see `stand`.
+function MechLayout.turned(id: string, face: number, turns: number): number
+	local part = partOf(id)
+	local isTilted = part.kind == "Movement" and part.mount ~= "Top" and not part.hover and turns % 2 == 1
+	return if isTilted and sits(part, face) then 0 else turns
 end
 
 -- Where a part goes on the grid and which cells it takes. It sits on the side of the cell below `cell`, the way `face`
 -- points, turned `turns` quarter turns. Every cell it reaches by more than half is its own, at least one each way.
 -- Across that side, a part wider than one cell grows toward its own right, top or front, so turning it moves it.
+-- A movement part stands upright, so a hover pad blows at the ground from every side of a mech. Turning one spins it about
+-- its up line, except on a side that it joins with its own side, which has to stay against the mech. With `old`, it sits
+-- the way it did before 2026-12-24, when it pointed away from the block like any other part. So does a leg that a mech
+-- from then can't do without, see `stand`.
 local function spotOn(
 	part: Parts.Part,
 	cell: Cell,
 	face: number,
 	turns: number?,
 	size: number,
-	offset: number
+	offset: number,
+	old: boolean?
 ): (Spot, { Cell })
 	assert(part.mount, "Can't lay out a part without a mount")
 	local out = MechLayout.faceOut(face)
 	local from = FACES[part.mount]
 	local to = vec(-out.x, -out.y, -out.z)
-	local right, up, back = turn(FACES.Right, from, to), turn(FACES.Top, from, to), turn(FACES.Back, from, to)
+	local around, spins = out, turns or 0
 	local hangs = isArm(part) and out.y == 0 and out.z == 0
-	-- On the left, half a turn makes its front the front of the mech. Its model stands upright there, see `Barrel.roll`.
-	for _ = 1, if hangs then (if out.x < 0 then 2 else 0) else turns or 0 do
-		right = add(cross(out, right), out, dot(out, right))
-		up = add(cross(out, up), out, dot(out, up))
-		back = add(cross(out, back), out, dot(out, back))
+	local sinks = false
+	if hangs then
+		-- On the left, half a turn makes its front the front of the mech. Its model stands upright there, see
+		-- `Barrel.roll`.
+		spins = if out.x < 0 then 2 else 0
+	elseif part.kind == "Movement" and not old and sits(part, face) then
+		if from.y ~= 0 or out.y ~= 0 then
+			to, around = from, FACES.Bottom
+		elseif part.hover or spins % 2 == 0 then
+			-- Half a turn used to hang it upside down from its cell. It stands up in those same cells instead, so a mech
+			-- that stood on such legs still does.
+			sinks = spins % 4 == 2
+			spins = 0
+		end
+	end
+	local right, up, back = turn(FACES.Right, from, to), turn(FACES.Top, from, to), turn(FACES.Back, from, to)
+	for _ = 1, spins do
+		right = add(cross(around, right), around, dot(around, right))
+		up = add(cross(around, up), around, dot(around, up))
+		back = add(cross(around, back), around, dot(around, back))
 	end
 	local center = vec((cell.x + offset) * size, (cell.y + offset) * size, (cell.z + offset) * size)
 	local position = vec(0, 0, 0)
@@ -237,7 +282,7 @@ local function spotOn(
 			-- Grows toward whichever of the part's own right, top or front lies along this axis, so a long gun reaches
 			-- forward past the cube it sits on.
 			local grow = component(right, axis) + component(up, axis) - component(back, axis)
-			step = if grow < 0 then -1 else 1
+			step = if (grow < 0) ~= sinks then -1 else 1
 			first = component(cell, axis)
 			if hangs then
 				-- Its shoulder is at the cell it was put on, one below its top and one in front of its back.
@@ -268,8 +313,8 @@ local function spotOn(
 	return { position = position, right = right, up = up, back = back }, cells
 end
 
-function MechLayout.gridSpot(id: string, cell: Cell, face: number, turns: number?): (Spot, { Cell })
-	return spotOn(partOf(id), cell, face, turns, MechLayout.CELL, 0.5)
+function MechLayout.gridSpot(id: string, cell: Cell, face: number, turns: number?, old: boolean?): (Spot, { Cell })
+	return spotOn(partOf(id), cell, face, turns, MechLayout.CELL, 0.5, old)
 end
 
 -- Whether a part holds whatever is put on it: blocks and anything else built to carry parts. Guns, legs and
@@ -315,12 +360,13 @@ function MechLayout.holdsToward(build: BuildRules.Build, index: number, toward: 
 	return false
 end
 
--- The cells of every part of a grid build, and which part is in each cell.
-function MechLayout.cells(build: BuildRules.Build): ({ { Cell } }, { [string]: number })
+-- The cells of every part of a grid build, and which part is in each cell. Here and below, `old` is for a mech that is laid
+-- out the way it was before 2026-12-24, see `spotOn`.
+function MechLayout.cells(build: BuildRules.Build, old: boolean?): ({ { Cell } }, { [string]: number })
 	local each: { { Cell } } = {}
 	local taken: { [string]: number } = {}
 	for index, placed in build do
-		local _, cells = MechLayout.gridSpot(placed.id, placed.cell :: Cell, placed.face :: number, placed.turn)
+		local _, cells = MechLayout.gridSpot(placed.id, placed.cell :: Cell, placed.face :: number, placed.turn, old)
 		each[index] = cells
 		for _, c in cells do
 			local key = cellKey(c)
@@ -348,7 +394,7 @@ end
 -- Which parts hold each other. A part is held by what is under the side it sits on, if that part holds things.
 -- Two parts that both hold things are joined wherever they touch, like Robocraft's cubes. An older build is joined
 -- the way it hangs from its snaps.
-function MechLayout.links(build: BuildRules.Build): { { number } }
+function MechLayout.links(build: BuildRules.Build, old: boolean?): { { number } }
 	local links: { { number } } = {}
 	for index in build do
 		links[index] = {}
@@ -367,7 +413,7 @@ function MechLayout.links(build: BuildRules.Build): { { number } }
 		end
 		return links
 	end
-	local each, taken = MechLayout.cells(build)
+	local each, taken = MechLayout.cells(build, old)
 	for index, placed in build do
 		local holds = MechLayout.holds(placed.id)
 		local inward = MechLayout.faceOut(placed.face :: number)
@@ -442,21 +488,23 @@ end
 -- Puts a grid build in order from its first block outward and sets each part's `parent` to a part it hangs from, closer
 -- to that block. Parts that aren't joined to it are left out, and so is a part in a cell another part already takes.
 -- Returns the tidy build and how many parts were left out.
-function MechLayout.tidy(build: BuildRules.Build): (BuildRules.Build, number)
+function MechLayout.tidy(build: BuildRules.Build, old: boolean?): (BuildRules.Build, number)
 	if not BuildRules.onGrid(build) then
 		return build, 0
 	end
-	-- A part in a taken cell goes, earlier parts first, and so does an arm that isn't on a side.
+	-- A part in a taken cell goes, earlier parts first, and so does an arm that isn't on a side. `stand` is what takes off
+	-- legs that aren't where they can stand.
 	local kept: BuildRules.Build = {}
 	local taken: { [string]: boolean } = {}
 	for _, placed in build do
-		if placed.cell and placed.face and partOf(placed.id) and partOf(placed.id).mount then
-			local _, cells = MechLayout.gridSpot(placed.id, placed.cell, placed.face, placed.turn)
+		local part = partOf(placed.id)
+		if placed.cell and placed.face and part and part.mount then
+			local _, cells = MechLayout.gridSpot(placed.id, placed.cell, placed.face, placed.turn, old)
 			local free = true
 			for _, c in cells do
 				free = free and not taken[cellKey(c)]
 			end
-			if free and MechLayout.goesOn(placed.id, placed.face) then
+			if free and allows(part, placed.face, true) then
 				for _, c in cells do
 					taken[cellKey(c)] = true
 				end
@@ -467,7 +515,7 @@ function MechLayout.tidy(build: BuildRules.Build): (BuildRules.Build, number)
 	if #kept == 0 then
 		return kept, #build
 	end
-	local links = MechLayout.links(kept)
+	local links = MechLayout.links(kept, old)
 	local root = rootOf(kept, links)
 	local order: { number }, parentOf: { [number]: number } = { root }, { [root] = 0 }
 	local at = 1
@@ -544,7 +592,7 @@ local OLD_STARTER = {
 -- For each part of today's starter mech, the old part whose paint and finish it takes.
 local OLD_STARTER_PAINT = { 1, 2, 2, 5, 6, 7, 4, 3, 8 }
 
-local function oldStarter(build: BuildRules.Build): BuildRules.Build?
+local function oldStarter(build: BuildRules.Build, old: boolean?): BuildRules.Build?
 	if #build ~= #OLD_STARTER then
 		return nil
 	end
@@ -570,24 +618,24 @@ local function oldStarter(build: BuildRules.Build): BuildRules.Build?
 		{ id = "JunkCannon", parent = 4, cell = { x = 1, y = 1, z = 0 }, face = 4 },
 	}
 	for index, from in OLD_STARTER_PAINT do
-		local old = build[from]
-		starter[index].paint = if old.paint then table.clone(old.paint) else nil
-		starter[index].finish = old.finish
+		local painted = build[from]
+		starter[index].paint = if painted.paint then table.clone(painted.paint) else nil
+		starter[index].finish = painted.finish
 	end
-	return (MechLayout.fromCoarse(starter))
+	return (MechLayout.fromCoarse(starter, old))
 end
 
 -- Moves a build from 20-stud cells onto today's 10-stud cells. Each part keeps its side and turn, and goes in the
 -- finer cell that puts it nearest to where it was, so cubes stay where they were and narrower parts move half a fine
 -- cell at most, 5 studs.
 -- Returns the build and how many parts were left out.
-function MechLayout.fromCoarse(build: BuildRules.Build): (BuildRules.Build, number)
+function MechLayout.fromCoarse(build: BuildRules.Build, old: boolean?): (BuildRules.Build, number)
 	local moved: BuildRules.Build = {}
 	local owner: { [string]: number } = {}
 	for index, placed in build do
 		local cell, face = placed.cell, placed.face
-		if cell and face and partOf(placed.id) and partOf(placed.id).mount and MechLayout.goesOn(placed.id, face) then
-			local old = spotOn(partOf(placed.id), cell, face, placed.turn, COARSE, 0)
+		if cell and face and partOf(placed.id) and partOf(placed.id).mount and allows(partOf(placed.id), face, old) then
+			local before = spotOn(partOf(placed.id), cell, face, placed.turn, COARSE, 0, old)
 			local out = MechLayout.faceOut(face)
 			-- The finer cells near where it was, nearest first. A finer grid shows parts that only just fitted before,
 			-- so the nearest free one that something holds wins.
@@ -597,10 +645,10 @@ function MechLayout.fromCoarse(build: BuildRules.Build): (BuildRules.Build, numb
 				for dy = -2, 1 do
 					for dz = -2, 1 do
 						local fine = vec(2 * cell.x + dx, 2 * cell.y + dy, 2 * cell.z + dz)
-						local spot, cells = MechLayout.gridSpot(placed.id, fine, face, placed.turn)
-						local away = (spot.position.x - old.position.x) ^ 2
-							+ (spot.position.y - old.position.y) ^ 2
-							+ (spot.position.z - old.position.z) ^ 2
+						local spot, cells = MechLayout.gridSpot(placed.id, fine, face, placed.turn, old)
+						local away = (spot.position.x - before.position.x) ^ 2
+							+ (spot.position.y - before.position.y) ^ 2
+							+ (spot.position.z - before.position.z) ^ 2
 						local wide = spot.position.x ^ 2 + spot.position.y ^ 2 + spot.position.z ^ 2
 						table.insert(options, { cell = fine, away = away, wide = wide, cells = cells })
 					end
@@ -633,7 +681,7 @@ function MechLayout.fromCoarse(build: BuildRules.Build): (BuildRules.Build, numb
 			end
 		end
 	end
-	local tidy = MechLayout.tidy(moved)
+	local tidy = MechLayout.tidy(moved, old)
 	return tidy, #build - #tidy
 end
 
@@ -644,11 +692,11 @@ local SEARCH = 4
 -- already on the grid that puts it nearest to where it was, preferring the part it hung from and the way it faced.
 -- Parts with no such side within reach are left out.
 -- Returns the build on the grid and how many parts were left out.
-function MechLayout.toGrid(build: BuildRules.Build): (BuildRules.Build, number)
+function MechLayout.toGrid(build: BuildRules.Build, old: boolean?): (BuildRules.Build, number)
 	if BuildRules.onGrid(build) then
 		return build, 0
 	end
-	local starter = oldStarter(build)
+	local starter = oldStarter(build, old)
 	if starter then
 		return starter, 0
 	end
@@ -657,14 +705,14 @@ function MechLayout.toGrid(build: BuildRules.Build): (BuildRules.Build, number)
 	moved[1].parent, moved[1].snap = nil, nil
 	moved[1].cell, moved[1].face = { x = -1, y = -1, z = 0 }, 1
 	local movedFrom: { [number]: number } = { [1] = 1 }
-	local cellsOf = MechLayout.cells(moved)
+	local cellsOf = MechLayout.cells(moved, old)
 	local taken: { [string]: boolean } = {}
 	for _, c in cellsOf[1] do
 		taken[cellKey(c)] = true
 	end
 	local size = MechLayout.CELL
 	for index = 2, #build do
-		local placed, old = build[index], spots[index]
+		local placed, before = build[index], spots[index]
 		local best: { cell: Cell, face: number, turn: number }? = nil
 		local bestScore = -math.huge
 		local bestCells: { Cell } = {}
@@ -675,29 +723,29 @@ function MechLayout.toGrid(build: BuildRules.Build): (BuildRules.Build, number)
 				for _, under in cells do
 					local middle = MechLayout.cellMiddle(under)
 					local away = math.max(
-						math.abs(middle.x - old.position.x),
-						math.abs(middle.y - old.position.y),
-						math.abs(middle.z - old.position.z)
+						math.abs(middle.x - before.position.x),
+						math.abs(middle.y - before.position.y),
+						math.abs(middle.z - before.position.z)
 					)
 					if away <= (SEARCH + 1) * size then
 						for face = 1, 6 do
 							local out = MechLayout.faceOut(face)
 							local cell = shifted(under, out)
-							if not taken[cellKey(cell)] and MechLayout.goesOn(placed.id, face) then
+							if not taken[cellKey(cell)] and allows(partOf(placed.id), face, old) then
 								for turns = 0, 3 do
-									local spot, need = MechLayout.gridSpot(placed.id, cell, face, turns)
+									local spot, need = MechLayout.gridSpot(placed.id, cell, face, turns, old)
 									local free = true
 									for _, c in need do
 										free = free and not taken[cellKey(c)]
 									end
 									local moves = math.sqrt(
-										(spot.position.x - old.position.x) ^ 2
-											+ (spot.position.y - old.position.y) ^ 2
-											+ (spot.position.z - old.position.z) ^ 2
+										(spot.position.x - before.position.x) ^ 2
+											+ (spot.position.y - before.position.y) ^ 2
+											+ (spot.position.z - before.position.z) ^ 2
 									)
-									local looks = dot(spot.right, old.right)
-										+ dot(spot.up, old.up)
-										+ dot(spot.back, old.back)
+									local looks = dot(spot.right, before.right)
+										+ dot(spot.up, before.up)
+										+ dot(spot.back, before.back)
 									local score = own - moves + looks * COARSE / 4
 									if free and moves <= SEARCH * size and score > bestScore then
 										best, bestScore, bestCells =
@@ -722,7 +770,7 @@ function MechLayout.toGrid(build: BuildRules.Build): (BuildRules.Build, number)
 			end
 		end
 	end
-	local tidy = MechLayout.tidy(moved)
+	local tidy = MechLayout.tidy(moved, old)
 	return tidy, #build - #tidy
 end
 
@@ -742,11 +790,13 @@ function MechLayout.laidOut(build: BuildRules.Build): boolean
 end
 
 -- Only call this with a build that BuildRules accepts.
-function MechLayout.place(build: BuildRules.Build): { Spot }
+function MechLayout.place(build: BuildRules.Build, old: boolean?): { Spot }
 	local spots: { Spot } = { { position = vec(0, 0, 0), right = FACES.Right, up = FACES.Top, back = FACES.Back } }
 	if BuildRules.onGrid(build) then
 		for index, placed in build do
-			spots[index] = (MechLayout.gridSpot(placed.id, placed.cell :: Cell, placed.face :: number, placed.turn))
+			spots[index] = (
+				MechLayout.gridSpot(placed.id, placed.cell :: Cell, placed.face :: number, placed.turn, old)
+			)
 		end
 		return spots
 	end
@@ -804,7 +854,7 @@ end
 -- Takes the plates out of a build on the 10-stud grid. A frame goes where each one was. Where it
 -- doesn't fit, because another part is in the way or the mech would get too big or lose its footing, four cubes
 -- fill the plate's own cells. If those don't fit either, the plate only goes. Nothing ever hung on one.
-local function gridWithoutPlates(build: BuildRules.Build): BuildRules.Build
+local function gridWithoutPlates(build: BuildRules.Build, old: boolean): BuildRules.Build
 	local kept: BuildRules.Build, plates: BuildRules.Build = {}, {}
 	for _, placed in build do
 		table.insert(if OldPlates.frame(placed.id) then plates else kept, placed)
@@ -814,8 +864,8 @@ local function gridWithoutPlates(build: BuildRules.Build): BuildRules.Build
 			return kept
 		end
 	end
-	local _, taken = MechLayout.cells(kept)
-	local low, high = MechLayout.bounds(kept, MechLayout.place(kept))
+	local _, taken = MechLayout.cells(kept, old)
+	local low, high = MechLayout.bounds(kept, MechLayout.place(kept, old))
 	-- Adds the parts if there is room for all of them.
 	local function put(parts: BuildRules.Build): boolean
 		local from, to, need = low, high, {} :: { Cell }
@@ -933,44 +983,6 @@ local function withoutLooks(build: BuildRules.Build): BuildRules.Build
 	return changed
 end
 
--- Reads a build like BuildRules.read, and moves an older one onto the grid. If not all of its parts fit there, the ones
--- that don't are left out. CPUs, beams, hinges, arms, tails and plates turn into blocks on the way, see OldParts and OldPlates.
-function MechLayout.read(raw: unknown): BuildRules.Build?
-	local stored = BuildRules.read(raw)
-	if not stored then
-		return nil
-	end
-	local build = withoutLooks(OldParts.swapCpu(stored))
-	local hasPlates = false
-	for _, placed in build do
-		hasPlates = hasPlates or OldPlates.frame(placed.id) ~= nil
-	end
-	local moved: BuildRules.Build
-	if BuildRules.onGrid(build) then
-		if build[1].grid ~= BuildRules.GRID then
-			-- A plate had a whole 20-stud cell to itself, exactly as big as a frame.
-			moved = MechLayout.fromCoarse(platesToFrames(build))
-			if hasPlates and #MechLayout.problems(moved) > 0 then
-				moved = MechLayout.fromCoarse(snapsWithoutPlates(build))
-			end
-		else
-			moved = MechLayout.tidy(if hasPlates then gridWithoutPlates(build) else build)
-		end
-	else
-		local bare = if hasPlates then snapsWithoutPlates(build) else build
-		if not MechLayout.laidOut(bare) then
-			return bare
-		end
-		local dropped: number
-		moved, dropped = MechLayout.toGrid(platesToFrames(build))
-		if hasPlates and (dropped > 0 or #MechLayout.problems(moved) > #MechLayout.problems(bare)) then
-			moved = MechLayout.toGrid(bare)
-		end
-	end
-	moved = MechLayout.tidy(cubesForOld(moved))
-	return if #moved > 0 then MechLayout.center(moved) else nil
-end
-
 -- Parts may touch, and sink into each other by less than this many studs.
 local SLACK = 0.05
 
@@ -1028,10 +1040,10 @@ function MechLayout.hanging(build: BuildRules.Build, spots: { Spot }): number?
 end
 
 -- What is wrong with the mech's shape. Like BuildRules.problems, an empty list means it is fine.
-function MechLayout.problems(build: BuildRules.Build): { string }
+function MechLayout.problems(build: BuildRules.Build, old: boolean?): { string }
 	local problems: { string } = {}
 	if BuildRules.onGrid(build) then
-		local _, dropped = MechLayout.tidy(build)
+		local _, dropped = MechLayout.tidy(build, old)
 		if dropped > 0 then
 			-- Every part has its own cells and is joined to the rest, as Robocraft's cubes were.
 			return {
@@ -1039,7 +1051,7 @@ function MechLayout.problems(build: BuildRules.Build): { string }
 			}
 		end
 	end
-	local spots = MechLayout.place(build)
+	local spots = MechLayout.place(build, old)
 	local low, high = MechLayout.bounds(build, spots)
 	local sizes: { [string]: number } = { width = high.x - low.x, height = high.y - low.y, length = high.z - low.z }
 	for name, size in sizes do
@@ -1051,6 +1063,222 @@ function MechLayout.problems(build: BuildRules.Build): { string }
 		table.insert(problems, "No movement part reaches the ground")
 	end
 	return problems
+end
+
+-- Puts one movement part of a mech from before 2026-12-24 where it can stand. `options` has the ways it could go, best
+-- first.
+type Option = { cell: Cell, face: number, turn: number, away: number }
+
+local function byAway(a: Option, b: Option): boolean
+	if a.away ~= b.away then
+		return a.away < b.away
+	end
+	return a.turn < b.turn
+end
+
+-- Stands up the movement parts of a mech from before 2026-12-24, when they went on any side and could be tilted. With
+-- `old`, its hover pads still have the cells they took on their edge. Justin wants a mech that could fight before the
+-- update to be able to fight after it. How is Claude's choice:
+-- - Nothing else moves or goes. A leg stands up from its cell or down from it, whichever keeps its foot nearer to where it
+--   was. A pad lies flat on the block it was on. One without room, or on a side where it can't go, goes back to the player.
+-- - If the mech can't fight like that, its pads go to the nearest side of the mech with room for them. If that isn't enough
+--   either, its legs stay exactly as they were.
+local function stand(build: BuildRules.Build, old: boolean): BuildRules.Build
+	local was, wasEach = MechLayout.place(build, old), MechLayout.cells(build, old)
+	local isPad: { [number]: boolean }, moves = {}, false
+	for index, placed in build do
+		local part, face, turns = partOf(placed.id), placed.face :: number, placed.turn or 0
+		if part.kind == "Movement" then
+			local settled = sits(part, face) and MechLayout.turned(placed.id, face, turns) == turns
+			if part.hover and old then
+				local _, cells = MechLayout.gridSpot(placed.id, placed.cell :: Cell, face, turns)
+				local before: { [string]: boolean } = {}
+				for _, c in wasEach[index] do
+					before[cellKey(c)] = true
+				end
+				for _, c in cells do
+					settled = settled and before[cellKey(c)] == true
+				end
+			end
+			if not settled then
+				isPad[index], moves = part.hover == true, true
+			end
+		end
+	end
+	if not moves then
+		return build
+	end
+
+	local function try(padsAnywhere: boolean, legsStay: boolean): BuildRules.Build
+		local taken: { [string]: number } = {}
+		local stays: BuildRules.Build, staySpots: { Spot } = {}, {}
+		for index, placed in build do
+			if isPad[index] == nil or (legsStay and not isPad[index]) then
+				local spot, cells =
+					MechLayout.gridSpot(placed.id, placed.cell :: Cell, placed.face :: number, placed.turn)
+				table.insert(stays, placed)
+				table.insert(staySpots, spot)
+				for _, c in cells do
+					taken[cellKey(c)] = index
+				end
+			end
+		end
+		local low, high = MechLayout.bounds(stays, staySpots)
+		local function isHeld(cell: Cell, face: number): boolean
+			local out = MechLayout.faceOut(face)
+			local below = taken[cellKey(shifted(cell, vec(-out.x, -out.y, -out.z)))]
+			return below ~= nil and MechLayout.holdsToward(build, below, out)
+		end
+		local kept: BuildRules.Build = {}
+		for index, placed in build do
+			if isPad[index] == nil or (legsStay and not isPad[index]) then
+				table.insert(kept, placed)
+				continue
+			end
+			local part, face = partOf(placed.id), placed.face :: number
+			local options: { Option } = {}
+			local function offer(cell: Cell, side: number, turns: number, away: number)
+				table.insert(options, { cell = cell, face = side, turn = turns, away = away })
+			end
+			if not isPad[index] then
+				local foot = reach(part, was[index]).y
+				for _, turns in if sits(part, face) then { 0, 2 } else {} do
+					local spot = MechLayout.gridSpot(placed.id, placed.cell :: Cell, face, turns)
+					offer(placed.cell :: Cell, face, turns, math.abs(reach(part, spot).y - foot))
+				end
+			else
+				local function offerPad(cell: Cell, side: number)
+					if taken[cellKey(cell)] or not isHeld(cell, side) then
+						return
+					end
+					for turns = 0, 3 do
+						local at = MechLayout.gridSpot(placed.id, cell, side, turns).position
+						local from = was[index].position
+						offer(cell, side, turns, (at.x - from.x) ^ 2 + (at.y - from.y) ^ 2 + (at.z - from.z) ^ 2)
+					end
+				end
+				for _, c in wasEach[index] do
+					offerPad(c, face)
+				end
+				if padsAnywhere then
+					for other, cells in wasEach do
+						for _, c in if MechLayout.holds(build[other].id) then cells else {} do
+							for side = 1, 6 do
+								offerPad(shifted(c, MechLayout.faceOut(side)), side)
+							end
+						end
+					end
+				end
+			end
+			table.sort(options, byAway)
+			for _, option in options do
+				local spot, cells = MechLayout.gridSpot(placed.id, option.cell, option.face, option.turn)
+				local partLow, partHigh = reach(part, spot)
+				local from = vec(math.min(low.x, partLow.x), math.min(low.y, partLow.y), math.min(low.z, partLow.z))
+				local to = vec(math.max(high.x, partHigh.x), math.max(high.y, partHigh.y), math.max(high.z, partHigh.z))
+				local fits = math.max(to.x - from.x, to.y - from.y, to.z - from.z) <= MechLayout.MAX_SIZE
+				local cell = option.cell
+				fits = fits and math.max(math.abs(cell.x), math.abs(cell.y), math.abs(cell.z)) <= BuildRules.MAX_CELL
+				for _, c in cells do
+					fits = fits and not taken[cellKey(c)]
+				end
+				if fits then
+					local moved = table.clone(placed)
+					moved.cell, moved.face = cell, option.face
+					moved.turn = if option.turn ~= 0 then option.turn else nil
+					table.insert(kept, moved)
+					for _, c in cells do
+						taken[cellKey(c)] = index
+					end
+					low, high = from, to
+					break
+				end
+			end
+		end
+		return (MechLayout.tidy(kept))
+	end
+
+	local stood = try(false, false)
+	if #MechLayout.problems(build, old) == 0 then
+		for _, way in { { true, false }, { false, true }, { true, true } } do
+			if #MechLayout.problems(stood) == 0 then
+				break
+			end
+			stood = try(way[1], way[2])
+		end
+	end
+	return stood
+end
+
+-- Moves an older build onto today's grid, with its movement parts where they can stand. With `old`, its parts first go
+-- where they were before 2026-12-24.
+local function moved(build: BuildRules.Build, old: boolean): BuildRules.Build
+	local hasPlates = false
+	for _, placed in build do
+		hasPlates = hasPlates or OldPlates.frame(placed.id) ~= nil
+	end
+	local onGrid: BuildRules.Build, dropped: number
+	if not BuildRules.onGrid(build) then
+		local bare = if hasPlates then snapsWithoutPlates(build) else build
+		onGrid, dropped = MechLayout.toGrid(platesToFrames(build), old)
+		if hasPlates and (dropped > 0 or #MechLayout.problems(onGrid, old) > #MechLayout.problems(bare)) then
+			onGrid = MechLayout.toGrid(bare, old)
+		end
+	elseif build[1].grid ~= BuildRules.GRID then
+		-- A plate had a whole 20-stud cell to itself, exactly as big as a frame.
+		onGrid = MechLayout.fromCoarse(platesToFrames(build), old)
+		if hasPlates and #MechLayout.problems(onGrid, old) > 0 then
+			onGrid = MechLayout.fromCoarse(snapsWithoutPlates(build), old)
+		end
+	else
+		onGrid = MechLayout.tidy(if hasPlates then gridWithoutPlates(build, old) else build, old)
+	end
+	onGrid = MechLayout.tidy(cubesForOld(onGrid), old)
+	return if #onGrid > 0 then stand(onGrid, old) else onGrid
+end
+
+-- Whether `build` misses a block, a gun or anything else that doesn't move a mech, and that `other` has.
+local function misses(build: BuildRules.Build, other: BuildRules.Build): boolean
+	local counts: { [string]: number } = {}
+	for _, placed in build do
+		counts[placed.id] = (counts[placed.id] or 0) + 1
+	end
+	for _, placed in other do
+		counts[placed.id] = (counts[placed.id] or 0) - 1
+		if counts[placed.id] < 0 and partOf(placed.id).kind ~= "Movement" then
+			return true
+		end
+	end
+	return false
+end
+
+-- Reads a build like BuildRules.read, and moves an older one onto the grid. If not all of its parts fit there, the ones
+-- that don't are left out. CPUs, beams, hinges, arms, tails and plates turn into blocks on the way, see OldParts and OldPlates.
+function MechLayout.read(raw: unknown): BuildRules.Build?
+	local stored = BuildRules.read(raw)
+	if not stored then
+		return nil
+	end
+	local build = withoutLooks(OldParts.swapCpu(stored))
+	if not BuildRules.onGrid(build) then
+		local bare = snapsWithoutPlates(build)
+		if not MechLayout.laidOut(bare) then
+			return bare
+		end
+	end
+	-- A save doesn't say if it is from before 2026-12-24. Read as a new one, an old one can lose parts or the ground under
+	-- its feet. So then it is also read the old way. That one counts if it has a block or gun that the first one misses, if
+	-- the mech can only fight that way, or if it keeps more legs, in this order.
+	local best = moved(build, false)
+	local isFine = #best > 0 and #MechLayout.problems(best) == 0
+	if #best < #build or not isFine then
+		local other = moved(build, true)
+		local fights = #other > 0 and #MechLayout.problems(other) == 0
+		if misses(best, other) or (fights and not isFine) or (fights == isFine and #other > #best) then
+			best = other
+		end
+	end
+	return if #best > 0 then MechLayout.center(best) else nil
 end
 
 return MechLayout

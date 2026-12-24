@@ -245,6 +245,15 @@ A lesson has a heading with the next free number and these lines:
 
 ## The game
 
+### L66. A part only goes where it can do its job
+
+- **Meant:** A hover pad on the side of a mech blew sideways, and a leg went on top of a block and pointed at the sky. Players shouldn't have to turn a part until it works, and shouldn't be able to put it where it never can.
+- **Sure:** yes
+- **Do:** For each new kind of part, look up which sides Robocraft allowed. Let it start out the way it works on each side, and refuse the sides where it can't work, with a reason that says where it goes.
+- **From:** Justin, 2026-12-24
+- **Check:** `tests/movementSides.luau`
+- **Repeats:** 0
+
 ### L13. Every part is worth choosing
 
 - **Meant:** Another model of the same type has to play differently, and every part in every grade has its own name.
