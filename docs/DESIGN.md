@@ -2228,6 +2228,7 @@ Pilots carry a tablet they can open on foot anywhere in the hangar. It shows the
 
 - **Board:** one board for everyone, across Solo, Duo and Trio, ranking the top 50 players by their own match score this week. It resets every Monday at 00:00 UTC. A player's score is the damage they dealt and the mechs they destroyed, not their squad's total, so all three levels count the same way.
 - **What each row shows:** rank, name, score, and the build they used in their last ranked match, as a 3D preview with its paint. Players can turn the preview around and see the part list.
+- **Your own place:** a line above this week's board always says where you stand: your place, or else your score this week and how much more you need to reach the top 50, such as "You: 4,210. 830 more to reach the top 50." Without a score it says how to get on. No countdown. The words and the spot are Claude's choice.
 - **View only:** a build on the leaderboard can't be copied from there.
 - **The archive link:** if that same build is in the player's archive uploads, the row shows a "Copy from archive" button that opens the archive entry. If they have other uploads, it shows "See their archive" instead. If they have none, there is no button.
 
