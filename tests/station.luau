@@ -77,6 +77,23 @@ local function flat(a: Vector3, b: Vector3): number
 	return ((a - b) * Vector3.new(1, 0, 1)).Magnitude
 end
 
+-- The harness cables end at the pilot's shoulders, which are 0.8 above and 1.5 beside the middle of their body.
+local function harness(dock)
+	local pilot, count = SPOT:PointToObjectSpace(dock.Rig.CFrame.Position), 0
+	for _, part in dock.PilotRig:GetChildren() do
+		if part.Name == "Umbilical" then
+			local place = SPOT:ToObjectSpace(part.CFrame)
+			local along = place.RightVector * part.Size.X / 2
+			local low = place.Position + (if along.Y < 0 then along else -along) - pilot
+			assert(low.Y > 0.8 and low.Y < 1.5, `a harness cable ends {low.Y} studs above the pilot's middle`)
+			local beside = (low * Vector3.new(1, 0, 1)).Magnitude
+			assert(beside > 0.8 and beside < 1.6, `a harness cable ends {beside} studs beside the pilot`)
+			count += 1
+		end
+	end
+	assert(count == 2, "the rig lost a harness cable")
+end
+
 -- The dock of dock.luau.
 do
 	local dock = add("Model", "Dock01")
@@ -123,6 +140,8 @@ do
 	assert(near(soles, high, 0.01), "the pilot sinks into the base of the rig")
 	assert(rig.PlugIn.CFrame == dock.Rig.CFrame, "the plug left the pilot")
 
+	harness(dock)
+
 	local _, top = heights(desk)
 	assert(top < PILOT * 0.85, `the desk is {top} studs high`)
 	local here = controls.BuildHere.CFrame.Position
@@ -165,7 +184,20 @@ do
 		end
 	end
 	local far = flat(dock.Rig.CFrame.Position, controls.BuildHere.CFrame.Position)
+	-- The power cable that clutter.luau lays from the middle of the rig to the wall, in lengths.
+	local clutter = add("Model", "Clutter", dock)
+	local from = SPOT:PointToObjectSpace(dock.Rig.CFrame.Position) * Vector3.new(1, 0, 1)
+	for k = 0, 1 do
+		local cable = add("MeshPart", "Pipe", clutter)
+		cable.Material = roblox.Enum.Material.Rubber
+		cable.Size = Vector3.new(21.5, 2.2, 2.2)
+		cable.CFrame = SPOT * CFrame.new(from + Vector3.new(10 + 20 * k, 0.9, 0))
+	end
 	station(dock)
+	local cable, second = clutter:GetChildren()[1], clutter:GetChildren()[2]
+	local gap = flat(cable.CFrame.Position, dock.Rig.CFrame.Position) - cable.Size.X / 2
+	assert(gap > 3 and gap < 6, `the cable on the floor ends {gap} studs from the pilot`)
+	assert(second.Size.X == 21.5, "a length of the cable that is not at the rig changed")
 
 	local beam = rig.Gantry
 	local low, high = heights(beam)
@@ -178,6 +210,7 @@ do
 	end
 	local between = flat(a.CFrame.Position, b.CFrame.Position) - 2 * 0.72
 	assert(between > 5 and between < 7, `{between} studs between the arms of the rig`)
+	harness(dock)
 	low, high = heights(controls.Keyboard)
 	assert(low > PILOT * 0.4 and high < PILOT * 0.7, `the keyboard is {high} studs high`)
 	low, high = heights(controls["Control ID"])

@@ -14,6 +14,11 @@ local OLDER = { rig = 0.72, desk = 0.85, apart = 0.8 }
 local FLOOR = -0.2
 -- From a pilot's soles to the middle of their body.
 local BODY = 3
+-- Where the harness cables end while nobody is plugged in, from the middle of a pilot's body: just over each shoulder.
+-- The game pulls them the rest of the way (src/client/DockMotion.luau).
+local SHOULDER = Vector3.new(1.2, 1.25, 0)
+-- How far from the pilot the power cable on the floor ends. clutter.luau laid it to the middle of the rig.
+local CLEAR = 5
 -- How high dock.py drew the round base of the rig, and how wide.
 local BASE, WIDE = 1.05, 10.4
 
@@ -86,6 +91,36 @@ return function(dock)
 		base.Parent = dock.Solids
 		local marker = spot:ToObjectSpace(dock.Rig.CFrame)
 		dock.Rig.CFrame = spot * (CFrame.new(rigAt.X, top + BODY, rigAt.Z) * marker.Rotation)
+	end
+	local pilot = spot:PointToObjectSpace(dock.Rig.CFrame.Position)
+	for _, part in rig:GetDescendants() do
+		if part.Name == "Umbilical" then
+			local place = spot:ToObjectSpace(part.CFrame)
+			local along = place.RightVector * part.Size.X / 2
+			local top = place.Position + (if along.Y > 0 then along else -along)
+			-- Each cable stays on the side of the arm that it hangs from, seen from the pilot.
+			local out = Vector3.new(top.X - pilot.X, 0, top.Z - pilot.Z).Unit
+			local to = pilot + out * SHOULDER.X + Vector3.new(0, SHOULDER.Y, 0)
+			part.Size = Vector3.new((to - top).Magnitude, part.Size.Y, part.Size.Z)
+			part.CFrame = spot * CFrame.lookAt((top + to) / 2, to) * CFrame.Angles(0, math.pi / 2, 0)
+		end
+	end
+	local clutter = dock:FindFirstChild("Clutter")
+	for _, part in if clutter then clutter:GetChildren() else {} do
+		if part:IsA("BasePart") and part.Material == Enum.Material.Rubber then
+			local place = spot:ToObjectSpace(part.CFrame)
+			for _, along in { place.RightVector, -place.RightVector } do
+				local tail = place.Position - along * part.Size.X / 2
+				local away = Vector3.new(tail.X - pilot.X, 0, tail.Z - pilot.Z)
+				local far, long = away.Magnitude, part.Size.X
+				-- Only the first length starts at the rig. It keeps its other end.
+				if far > CLEAR and long > far - CLEAR and (away + along * long).Magnitude < CLEAR - 1 then
+					part.Size = Vector3.new(far - CLEAR, part.Size.Y, part.Size.Z)
+					part.CFrame = spot * (CFrame.new(tail + along * (far - CLEAR) / 2) * place.Rotation)
+					break
+				end
+			end
+		end
 	end
 	local plug = rig:FindFirstChild("PlugIn")
 	if plug then
