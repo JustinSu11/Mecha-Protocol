@@ -236,14 +236,23 @@ A lesson has a heading with the next free number and these lines:
 
 ### L65. A mech moves as one body
 
-- **Meant:** On a walking mech, the slopes, the guns and the models bounced with every step, while the plain cubes between them stood still. Gaps opened and closed all over the body. Justin saw it in a film and named it as poor animation.
+- **Meant:** On a walking mech, the slopes, the guns and the models bounced with every step, while the plain cubes between them stood still. Gaps opened and closed all over the body. Justin saw it in a film and named it as poor animation, and then in a match while watching another mech.
 - **Sure:** yes
-- **Do:** Hang everything solid that isn't a leg, wheel or track on the same moving part. Judge motion from pictures in quick succession, about 20 a second, never from a few stills.
+- **Do:** Hang everything solid that isn't a leg, wheel or track on the same moving part, hover pads too. `src/shared/BodyParts.luau` says what belongs to it. Judge motion from pictures in quick succession, about 20 a second, never from a few stills.
 - **From:** Justin, 2026-12-24
 - **Check:** `tests/joinedCubes.luau`
 - **Repeats:** 0
 
 ## The game
+
+### L66. A part only goes where it can do its job
+
+- **Meant:** A hover pad on the side of a mech blew sideways, and a leg went on top of a block and pointed at the sky. Players shouldn't have to turn a part until it works, and shouldn't be able to put it where it never can.
+- **Sure:** yes
+- **Do:** For each new kind of part, look up which sides Robocraft allowed. Let it start out the way it works on each side, and refuse the sides where it can't work, with a reason that says where it goes.
+- **From:** Justin, 2026-12-24
+- **Check:** `tests/movementSides.luau`
+- **Repeats:** 0
 
 ### L13. Every part is worth choosing
 
@@ -418,11 +427,20 @@ A lesson has a heading with the next free number and these lines:
 
 ### L42. Build sounds from real ones
 
-- **Meant:** The first menu sounds were made from pure tones after reading guides about good sound. Justin found them bad and wants real references behind them. Reading about taste isn't a reference: a reference is the thing itself.
+- **Meant:** The first menu sounds were made from pure tones after reading guides about good sound. Justin found them bad and wants real references behind them. Reading about taste isn't a reference: a reference is the thing itself. The fight sounds were then improved by adding layers to our own old ones, which kept what was weak about them.
 - **Sure:** yes
-- **Do:** Before making a sound, get the audio of shipped games like ours and measure it next to yours. Build from recordings of real objects, not from tones. Let him hear ours beside the reference before anything is uploaded.
-- **From:** Justin, 2026-12-22
+- **Do:** Before making a sound, listen to shipped games like ours. Make sounds of real, heavy things, not pure tones. Never use a sound we already have as the base, the reference or the bar. Let Justin hear the new one beside the reference before anything is uploaded.
+- **From:** Justin, 2026-12-24
 - **Check:** by eye: Justin listens to ours beside a real game on one page
+- **Repeats:** 1
+
+### L67. A weapon sounds like its type
+
+- **Meant:** Cannons and machine guns shoot bullets, a railgun shoots energy, and a player should hear that. The type of the weapon says which. When Justin said "names" they meant "the part name like cannon vs railgun", not what a single gun is called, such as Thunderhead.
+- **Sure:** yes
+- **Do:** Decide by type, for sounds and for effects. A machine gun called Thunderhead still sounds like a machine gun. When Justin talks about the names of weapons, read types.
+- **From:** Justin, 2026-12-24
+- **Check:** by eye: play single shots without their names, and ask which weapon it was
 - **Repeats:** 0
 
 ### L43. A weapon belongs on a mech, and every part is its own design
@@ -591,4 +609,13 @@ A lesson has a heading with the next free number and these lines:
 - **Do:** For grades 1 to 6, start from the grade's name, with rich mechanical detail and no theme or effect. When a rule for parts is written, say which grades it covers.
 - **From:** Justin, 2026-12-23
 - **Check:** by eye: cover the name and tell the grade, see the [part direction guide](references/part-direction/README.md#first-which-grade-is-it)
+- **Repeats:** 0
+
+### L64. Try an animation on the mechs players build, in every way they move
+
+- **Meant:** The spider legs were only tried on our own sample mech, with four legs far apart. On the spider mech Danny built they flickered, while it turned and while it walked. Legs that sit close together do that.
+- **Sure:** yes
+- **Do:** Before calling a movement done, try it on builds at the edge of what the builder allows: many legs, legs right next to each other, and legs far apart. Let each one walk ahead, go sideways, turn on the spot, do both at once, and look left and right quickly. Measure what the eye would see, such as steps a second and how far each piece of a leg turns in one frame, on standing legs too. Don't raise a limit for the case that breaks it: that one is the bug.
+- **From:** Justin, 2026-12-24
+- **Check:** `tests/walk.luau`
 - **Repeats:** 0
