@@ -45,18 +45,20 @@ assert(blend == 0, "Outside, the sky's own light is back")
 assert(IndoorLight.step(0.99, true, 1) == 1, "A slow frame doesn't overshoot")
 print("ok: the hangar keeps its light on every sky")
 
--- The ring of bays for mechs of 33 cubes: its doors stand at 3,575 studs from the middle, its roof is 440 high, and a dock
--- is at 4,170, as docs/maps/giant-bay.md says.
-assert(not IndoorLight.isInside(Vector3.new(0, 100, 3500), 3202, true), "The deeper airlocks have the arena's light")
-assert(IndoorLight.isInside(Vector3.new(0, 100, 3600), 3202, true), "Just behind the higher door is inside")
-assert(
-	IndoorLight.isIndoorView(Vector3.new(0, 600, 3700), Vector3.new(0, 160, 4170), 3202, true),
-	"A pilot who looks down at a mech of 33 cubes from above the roof still sees its bay lit"
-)
-assert(
-	not IndoorLight.isIndoorView(Vector3.new(0, 4000, 4170), Vector3.new(0, 4000, 4100), 3202, true),
-	"High above the hangar is outside"
-)
+-- The hangar for mechs of 33 cubes is a ring around an open yard, far from the arenas. Seen from the yard's middle its doors
+-- stand at 3,575 studs, a dock is at 4,170 and the outer wall at 4,480, and its roof is 440 high, as
+-- docs/maps/giant-bay.md says.
+local function sees(cameraAt: number, cameraUp: number, focusAt: number, focusUp: number): boolean
+	return IndoorLight.isGiantView(Vector3.new(0, cameraUp, cameraAt), Vector3.new(0, focusUp, focusAt))
+end
+assert(not sees(300, 200, 0, 100), "The yard has the light of the sky")
+assert(not sees(3500, 200, 3400, 100), "A mech in its airlock looks out into the light of the yard")
+assert(not sees(3700, 200, 3400, 100), "So does one whose camera is still behind the door")
+assert(sees(3600, 20, 3700, 8), "Just behind the door is inside")
+assert(sees(3700, 600, 4170, 160), "A pilot who looks down at a big mech from above the roof sees its bay lit")
+assert(sees(4700, 250, 4170, 160), "So does one whose camera backs out through the outer wall")
+assert(not sees(4170, 4000, 4100, 4000), "High above the hangar is outside")
+assert(not sees(16300, 200, 16200, 100), "An arena far behind the hangar has the light of its sky")
 
 -- Where Roblox puts the sun. The numbers were measured in Studio with Lighting:GetSunDirection() on 2026-12-24.
 local function direction(clock: number, latitude: number)
@@ -76,11 +78,11 @@ do
 	assert((direction(seen[1], seen[2]) - seen[3]).Magnitude < 0.001, `The sun at {seen[1]}, {seen[2]} is elsewhere`)
 end
 
--- The sun stands up, to the side and toward the arena, in every bay alike.
+-- The sun stands up, to the side and toward the yard, in every bay alike.
 for slot = 1, 32 do
 	local angle = math.rad(slot * 360 / 32)
 	local outward = Vector3.new(math.sin(angle), 0, math.cos(angle))
-	-- To the right of someone who looks into the bay from the arena's side is the hall's -x, as in a map CFrame.
+	-- To the right of someone who looks into the bay from the yard is the hall's -x, as in a map CFrame.
 	local along = Vector3.new(0, 1, 0):Cross(outward)
 	local clock, latitude = IndoorLight.sunOver(outward)
 	assert(
@@ -107,14 +109,13 @@ for _ = 1, 60 do
 	share, over = after, place
 end
 assert(moved and share == 1 and over == north, "The bay's own sun shines in the end")
--- The bays stand in 8 halls of 4, 5.25 degrees apart (models/map/giant_plan.luau). No light may change while a player walks
--- or drives through a hall, and every hall gets the sun from its own side.
+-- The 32 bays stand side by side, 11.25 degrees apart. A look into the next bay may not change the light, and the far side
+-- of the ring gets the sun from its own side.
 local function around(degrees: number): Vector3
 	return Vector3.new(math.sin(math.rad(degrees)), 0, math.cos(math.rad(degrees)))
 end
-local LONG = 3 * 5.25
-assert(IndoorLight.moveSun(1, north, around(LONG), 1 / 60) == 1, "The sun moves inside a hall")
-assert(IndoorLight.moveSun(1, north, around(45 - LONG), 1 / 60) < 1, "The next hall has the sun of the one before")
+assert(IndoorLight.moveSun(1, north, around(11.25), 1 / 60) == 1, "The sun moves for the next bay")
+assert(IndoorLight.moveSun(1, north, around(90), 1 / 60) < 1, "A quarter of the ring farther, it stays behind")
 assert(IndoorLight.moveSun(1, north, nil, 1 / 60) < 1, "On the way out, it goes back to the sky")
 print("ok: the bays for mechs of 33 cubes have a sun of their own")
 

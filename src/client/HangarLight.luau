@@ -69,9 +69,14 @@ function HangarLight.start()
 		if Lighting.ClockTime ~= writtenClock then
 			outdoorClock = Lighting.ClockTime
 		end
-		local isGiant = yard:GetAttribute("GiantOutside") == true
-		local focus = camera.Focus.Position - middle
-		local isIndoors = IndoorLight.isIndoorView(camera.CFrame.Position - middle, focus, apothem, isGiant)
+		-- The map sets it once the whole ring has bays for mechs of 33 cubes, to the middle of the yard inside the ring.
+		local yardMiddle = yard:GetAttribute("HangarMiddle")
+		local isGiant = typeof(yardMiddle) == "Vector3"
+		local from = if typeof(yardMiddle) == "Vector3" then yardMiddle else middle
+		local eye, focus = camera.CFrame.Position - from, camera.Focus.Position - from
+		local isIndoors = if isGiant
+			then IndoorLight.isGiantView(eye, focus)
+			else IndoorLight.isIndoorView(eye, focus, apothem)
 		blend = IndoorLight.step(blend, isIndoors, seconds)
 		local isBuilding = workspace:FindFirstChild("BuilderStage") ~= nil
 
