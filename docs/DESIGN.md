@@ -725,6 +725,8 @@ It changes only the reward, not the match score that decides who wins. The limit
 - **Scrap** = 400 + score / 2 + 700 for winning + the Scrap you still hold at the end
 - **XP** = 50 + score / 16 + 100 for winning
 
+**A player who drops out in the middle of a fight** gets what they earned until then, without the win bonus, whether their connection failed or they quit. Justin decided this on 2026-12-24. The Scrap their mech holds stays in the arena for the others (Claude's choice).
+
 Match score is the damage dealt plus 500 for each mech destroyed. Damage only counts up to the health a part had left. For pay, the 500 is multiplied as in the table above. A player who deals no damage only keeps the Scrap they hold, and in their first match gets the XP for level 2.
 
 | Fight, against mechs of equal Power | Score | Scrap, before what you hold | XP |

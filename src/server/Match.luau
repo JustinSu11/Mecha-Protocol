@@ -508,6 +508,13 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			Funnels.leftMatch(player, clock.phase)
 		end
 	end)
+	-- Justin decided on 2026-12-24 that someone who drops out in the middle of a fight gets what they earned until then.
+	PlayerData.beforeLeaving(function(player)
+		local mech = fighters[player]
+		if mech and clock.phase == "Fight" then
+			MatchPay.out(player, mech, launchedWith[player], true)
+		end
+	end)
 
 	guard("The first break", startBreak)
 	-- An admin pressed Start now, so this break launches with the squads that wait, however few.

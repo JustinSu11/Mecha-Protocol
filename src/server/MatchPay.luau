@@ -82,8 +82,9 @@ local function earn(player: Player, scrap: number, xp: number, unboosted: number
 	return counts
 end
 
--- Pays for the whole match. `won` is nothing while the player's squad can still win. `build` is what they launched with.
-local function pay(player: Player, mech: Model, build: BuildRules.Build?, won: boolean?)
+-- Pays for the whole match. `won` is nothing while the player's squad can still win. `build` is what they launched with,
+-- and `held` the Scrap from the arena that they take home.
+local function pay(player: Player, mech: Model, build: BuildRules.Build?, won: boolean?, held: number)
 	local isWin = won == true
 	local normal = Fights.payout(mech, isWin)
 	paid[player] = normal
@@ -91,11 +92,11 @@ local function pay(player: Player, mech: Model, build: BuildRules.Build?, won: b
 	local payout = ServerBoosts.apply(normal)
 	local overtime = PlayerData.useOvertime(player, normal.scrap)
 	local friends = FriendBonus.scrap(normal.scrap, FriendsHere.count(player))
-	local scrap = payout.scrap + overtime + friends + Scavenging.held(mech)
+	local scrap = payout.scrap + overtime + friends + held
 	local save = PlayerData.get(player)
-	local held = if save then save.xp else nil
-	local boosted = if held then Levels.matchXp(held, payout.xp) else payout.xp
-	local unboosted = if held then Levels.matchXp(held, normal.xp) else normal.xp
+	local before = if save then save.xp else nil
+	local boosted = if before then Levels.matchXp(before, payout.xp) else payout.xp
+	local unboosted = if before then Levels.matchXp(before, normal.xp) else normal.xp
 	local xp = earn(player, scrap, boosted, unboosted)
 	player:SetAttribute("EarnedScrap", scrap)
 	player:SetAttribute("EarnedOvertime", overtime)
@@ -166,11 +167,11 @@ local function payRest(player: Player, mech: Model, before: Rewards.Payout, won:
 	end
 end
 
--- Call when a player's mech is destroyed. `isAlone` is whether nobody is left in the squad to win it. Safe to call on
--- every tick.
+-- Call when a player's mech is destroyed, or when they leave the game in the middle of a match. The Scrap they hold stays in
+-- the arena. `isAlone` is whether nobody who is left can win it for them. Safe to call on every tick.
 function MatchPay.out(player: Player, mech: Model, build: BuildRules.Build?, isAlone: boolean)
 	if not paid[player] then
-		pay(player, mech, build, if isAlone then false else nil)
+		pay(player, mech, build, if isAlone then false else nil, 0)
 	end
 end
 
@@ -178,7 +179,7 @@ end
 function MatchPay.finish(player: Player, mech: Model, build: BuildRules.Build?, won: boolean, wasAlone: boolean)
 	local before = paid[player]
 	if not before then
-		pay(player, mech, build, won)
+		pay(player, mech, build, won, Scavenging.held(mech))
 		return
 	end
 	-- They are out, but their last shots and everyone else's numbers went on.

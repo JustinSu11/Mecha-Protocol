@@ -244,6 +244,13 @@ mech.held = 480
 MatchPay.finish(player, mech, nil, true, true)
 has(player, 2780, 300, 1, "Won alive")
 
+-- Someone who leaves in the middle of the fight gets what they earned until then, without the win bonus. Their mech drops
+-- the Scrap it holds for the others, so they don't get that too.
+player, mech = fight("Gone")
+mech.held = 480
+MatchPay.out(player, mech, nil, true)
+has(player, 1600, 200, 0, "Left in the middle of the fight")
+
 -- Someone who sits the next match out doesn't get the last match's card at its end.
 MatchPay.begin({ player, newPlayer("Fighter") })
 assert(player:GetAttribute("EarnedScrap") == nil and player:GetAttribute("Won") == nil, "The old card came back")

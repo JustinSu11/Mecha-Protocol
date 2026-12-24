@@ -194,7 +194,12 @@ modules.FriendsHere = {
 		return 0
 	end,
 }
+-- What runs before the save of someone who leaves is stored.
+local beforeLeaving: (any) -> () = noop
 modules.PlayerData = {
+	beforeLeaving = function(run)
+		beforeLeaving = run
+	end,
 	get = function()
 		return { xp = 1000, feats = {}, builds = { {} }, selected = 1 }
 	end,
@@ -377,6 +382,30 @@ for _, step in { "handOver", "dock" } do
 	warned(`broken {step}`)
 	runUntil("Break")
 end
+
+-- Someone who drops out in the middle of a fight gets what they earned until then: 400 for fighting and half of the 1,000
+-- score for 500 damage and one kill, as the design doc says, and no win bonus. The end of the match doesn't pay them again.
+broken = {}
+launch()
+beforeLeaving(cal)
+assert(paid[cal] == nil, "Someone who left during the launch was paid")
+fight()
+beforeLeaving(cal)
+beforeLeaving(cal)
+assert(paid[cal] == 900, `Someone who dropped out got {paid[cal]} Scrap`)
+cal.Parent, mechs[cal].Parent = nil, nil
+table.remove(players, 3)
+tick()
+Match.command("end")
+runUntil("End")
+assert(paid[cal] == 900 and paid[ada] and paid[bea], `Paid {paid[cal]} after they left`)
+local before = paid[ada]
+beforeLeaving(ada)
+runUntil("Break")
+beforeLeaving(ada)
+assert(paid[ada] == before, `Leaving after the match paid once more: {paid[ada]}`)
+cal.Parent = true
+table.insert(players, cal)
 
 -- What the HUD shows about one player fails. The match goes on.
 broken = { mates = "Ada" }

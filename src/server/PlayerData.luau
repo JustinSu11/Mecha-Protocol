@@ -259,8 +259,22 @@ local function write(store: DataStore, player: Player, leaving: boolean): (boole
 	return ok and stored, not ok
 end
 
+-- Pays out what someone who leaves still gets, before their save is stored for the last time.
+local lastPay: ((Player) -> ())? = nil
+
+-- Sets what runs right before the save of someone who leaves is stored. It must not wait.
+function PlayerData.beforeLeaving(run: (Player) -> ())
+	lastPay = run
+end
+
 -- Stores the save of someone who leaves and hands it back. Roblox sometimes fails once, and nobody saves it later.
 local function release(store: DataStore, player: Player)
+	if lastPay then
+		local ok, problem = pcall(lastPay, player)
+		if not ok then
+			warn(`Paying {player.UserId}, who leaves, failed: {problem}`)
+		end
+	end
 	-- A newer visit already read the store, so this one must not be kept to write later.
 	if writable[player] and newest[player.UserId] == player then
 		unstored[player.UserId] = saves[player]
