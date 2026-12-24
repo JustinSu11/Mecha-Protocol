@@ -1,7 +1,7 @@
 # Upload the pieces of the new hangar
 
 Justin approved the new hangar bay on 2026-12-24 (08:21 UTC, his tap "Yes, use it" on a card that names the upload). This uploads
-103 meshes and 10 pictures from the account that is signed in to Studio. **It changes nothing in any place: no edit, no save, no publish.**
+65 meshes and 10 pictures (the walls, roof and floor follow later, with the wider arena) from the account that is signed in to Studio. **It changes nothing in any place: no edit, no save, no publish.**
 The branch is never merged.
 
 Only go on when this session was told that it is its turn for the shared place.
@@ -17,6 +17,6 @@ Only go on when this session was told that it is its turn for the shared place.
    `upload_image` for each file, one after the other, each exactly once. If one fails without an ID, say so before you try it again. Stop
    the server afterwards. If the tool shrinks pictures (they are 2048 x 2048), say so.
 6. Close your window **without saving**. Write down the version number that Studio shows for the place. Take the plugin out of the folder.
-7. Write `ids.txt`: one line for each, `MESH BayRoof1 123...` and `PICTURE trim_color 123...`. Check that it has 103 and 10 lines and no ID
+7. Write `ids.txt`: one line for each, `MESH DoorLeafA 123...` and `PICTURE trim_color 123...`. Check that it has 65 and 10 lines and no ID
    twice. Commit it alone to a new branch `tmp/bay-upload-ids` and push it. No pull request.
 8. Report the version number, the counts, how long it took, and anything that went wrong.
