@@ -228,6 +228,7 @@ local GRADES = {
 	-- A mech of 361 parts, and one with all its weight on the left.
 	"Huge",
 	"Lopsided",
+	"Gorilla",
 }
 local function runLook()
 	block(Vector3.new(2400, 20, 1200), Vector3.new(920, FLOOR - 10, 0), 0)
@@ -237,7 +238,7 @@ local function runLook()
 		-- They face +z, where the camera stands.
 		local x = if index <= 12 then (index - 1) * 130 else 1430 + (index - 12) * 190
 		local ground = CFrame.new(x, FLOOR + 1, 0) * CFrame.Angles(0, math.pi, 0)
-		local fighter = spawnMech(`Look{grade}`, builds["look" .. grade], ground, true)
+		local fighter = spawnMech(`Look{grade}`, builds["look" .. grade] or builds[string.lower(grade)], ground, true)
 		fighter.mech:SetAttribute("Squad", 1)
 		table.insert(row, fighter.mech)
 	end

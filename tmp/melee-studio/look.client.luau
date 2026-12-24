@@ -21,10 +21,13 @@ RunService:BindToRenderStep("MeleeShot", Enum.RenderPriority.Last.Value + 1, fun
 	camera.CameraType = Enum.CameraType.Scriptable
 	camera.FieldOfView = 50
 	local part = if typeof(shot) == "string" then partOf(shot) else nil
-	local whole = if shot == "Huge" or shot == "Lopsided" then mechs:FindFirstChild("Look" .. shot) else nil
+	local whole = if shot == "Huge" or shot == "Lopsided" or shot == "Gorilla"
+		then mechs:FindFirstChild("Look" .. shot)
+		elseif shot == "GorillaBack" then mechs:FindFirstChild("LookGorilla")
+		else nil
 	if whole and whole:IsA("Model") then
 		local middle = whole:GetPivot().Position
-		camera.CFrame = CFrame.lookAt(middle + Vector3.new(90, 50, 230), middle)
+		camera.CFrame = CFrame.lookAt(middle + Vector3.new(90, 50, if shot == "GorillaBack" then -230 else 230), middle)
 	elseif part then
 		camera.CFrame = CFrame.lookAt(part.Position + Vector3.new(16, 8, 24), part.Position)
 	elseif shot == "row" then
