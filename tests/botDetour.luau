@@ -99,7 +99,7 @@ local services: { [string]: any } = {
 		Shared = {
 			Aim = require("../src/shared/Aim"),
 			MechDrive = MechDrive,
-			Parts = { list = {} },
+			Parts = require("../src/shared/Parts"),
 			WeaponPick = {},
 		},
 	},
@@ -376,4 +376,101 @@ for _ = 1, 40 / FRAME do
 end
 assert(mech.PrimaryPart.Position.Z > 1024, "The bot didn't back far enough out of the dead end for this test")
 
-print("ok: bots on wheels, tracks and legs get around a wall, in the hangar and in a fight")
+mech.Parent, mech.PrimaryPart = nil, nil
+
+-- "Bots walk up to enemies, circle and shoot them" (DESIGN, "Bots"), on wheels and tracks too. A car bot with shotguns and
+-- a tank bot with a cannon fight an enemy that stands in plain sight. Until 2026-12-24 they stopped dead in range, backed
+-- up and stopped again.
+environment.workspace.Raycast = function(_, from, way)
+	if way.X == 0 and way.Z == 0 then
+		return { Position = from * Vector3.new(1, 0, 1) }
+	end
+	for ahead = 0, way.Magnitude, 5 do
+		if blocked(from + way.Unit * ahead, 0) then
+			return {
+				Position = from,
+				Instance = {
+					IsDescendantOf = function()
+						return false
+					end,
+				},
+			}
+		end
+	end
+	return nil
+end
+-- How far a Junk-Grade Bucket of Bolts and Scrap Cannon reach, from the part list in DESIGN.
+local GUNS = { car = { id = "JunkScattergun", reach = 500 }, tank = { id = "JunkCannon", reach = 2000 } }
+local function duel(steer: string, enemyAt)
+	local gunned = newMech(steer, Vector3.zero, Vector3.new(0, 0, -1))
+	local blocks = {
+		{
+			Name = GUNS[steer].id,
+			IsA = function()
+				return false
+			end,
+		},
+	}
+	gunned.GetChildren = function()
+		return blocks
+	end
+	local enemy = newMech(steer, enemyAt, Vector3.new(0, 0, 1))
+	-- It never gets to fire, because this is about how it drives.
+	Bots.add(gunned, { miss = 0, reaction = math.huge, repairsBelow = 0 }, function()
+		return { gunned, enemy }
+	end)
+	return gunned, enemy
+end
+for _, steer in { "car", "tank" } do
+	for _, start in { 200, 700, 1500 } do
+		walls = {}
+		local gunned, enemy = duel(steer, Vector3.new(0, 0, -start))
+		local case = `A {steer} bot that started {start} studs off`
+		for _ = 1, 20 / FRAME do
+			run(gunned)
+		end
+		local still, frames, bearing, around, last = 0, 0, 0, 0, nil
+		for _ = 1, 60 / FRAME do
+			run(gunned)
+			local root = gunned.PrimaryPart
+			local off = (enemy.PrimaryPart.Position - root.Position) * Vector3.new(1, 0, 1)
+			frames += 1
+			still += if (root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude < 3 then 1 else 0
+			assert(off.Magnitude < GUNS[steer].reach, `{case} drove out of its own guns' reach`)
+			assert(off.Magnitude > 50, `{case} drove into its enemy`)
+			-- Past 45 degrees a gun on its side can be blocked by its own mech.
+			local way = (root.CFrame.LookVector * Vector3.new(1, 0, 1)).Unit
+			bearing += if way:Dot(off.Unit) >= math.cos(math.rad(45)) then 1 else 0
+			local angle = math.atan2(off.X, off.Z)
+			if last then
+				local turned = angle - last
+				around += math.atan2(math.sin(turned), math.cos(turned)) * off.Magnitude
+			end
+			last = angle
+		end
+		assert(still < frames * 0.05, `{case} stood still for {still * FRAME // 1} of 60 seconds`)
+		-- At least 10 studs a second to one side, so a shot aimed where it was misses.
+		assert(math.abs(around) > 600, `{case} only got {math.abs(around) // 1} studs around its enemy`)
+		assert(bearing > frames * 0.9, `{case} pointed away from its enemy too much to shoot`)
+		gunned.Parent, gunned.PrimaryPart = nil, nil
+	end
+end
+
+-- A wall right behind it, with its enemy close in front: it backs into the wall and has to find another way to move.
+for _, steer in { "car", "tank" } do
+	walls = { { at = Vector3.new(0, 0, WIDE + 10), size = Vector3.new(2000, 0, 10) } }
+	local gunned = duel(steer, Vector3.new(0, 0, -120))
+	local from, still, longest = Vector3.zero, 0, 0
+	for _ = 1, 40 / FRAME do
+		run(gunned)
+		still += FRAME
+		if (gunned.PrimaryPart.Position - from).Magnitude > 8 then
+			from, still = gunned.PrimaryPart.Position, 0
+		end
+		longest = math.max(longest, still)
+	end
+	assert(longest < 4, `A {steer} bot with a wall behind it stood still for {longest // 1} seconds`)
+	gunned.Parent, gunned.PrimaryPart = nil, nil
+end
+
+print("ok: bots on wheels, tracks and legs get around a wall, in the hangar and in a fight, and vehicles keep moving")

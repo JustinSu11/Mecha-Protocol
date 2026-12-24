@@ -9,6 +9,7 @@ local GameSound = require("../src/shared/GameSound")
 local Parts = require("../src/shared/Parts")
 local Sets = require("../src/shared/Sets")
 local SoundFiles = require("../src/shared/SoundFiles")
+local UiSound = require("../src/shared/UiSound")
 local Vector3 = roblox.Vector3
 
 local list = GameSound.list
@@ -115,6 +116,15 @@ for name in list do
 	if not GameSound.isVoice(name) then
 		assert(string.find(sources, `"{name}"`, 1, true), `Nothing plays {name}`)
 	end
+end
+
+-- Whoever makes the sounds works from this list, so none is missing there.
+local wanted = fs.readFile("sounds/game/README.md")
+for name in list do
+	assert(string.find(wanted, `\`{name}\``, 1, true), `sounds/game/README.md doesn't ask for {name}`)
+end
+for name in UiSound.list do
+	assert(string.find(wanted, `\`Ui{name}\``, 1, true), `sounds/game/README.md doesn't ask for Ui{name}`)
 end
 
 -- Play the client's part without Studio.
