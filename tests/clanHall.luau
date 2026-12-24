@@ -9,6 +9,9 @@ local stores: { [string]: { [string]: any } } = {}
 local updating = false
 -- What another server saves in the middle of the next update of a store, by store name.
 local rivals: { [string]: any } = {}
+-- What goes wrong with the next updates of a store, by store name: "down" stores nothing and fails, "lost" stores it and
+-- fails all the same, and "ok" works.
+local trouble: { [string]: { string } } = {}
 -- How many of the next reads of a store fail, by store name.
 local unreadable: { [string]: number } = {}
 -- What waits for its next try, and how long it wanted to wait.
@@ -44,6 +47,10 @@ local function store(name: string)
 		end,
 		UpdateAsync = function(_, key: string, change: (any) -> any)
 			noWaiting()
+			local goes = table.remove(trouble[name] or {}, 1)
+			if goes == "down" then
+				error("502: API Services rejected the request")
+			end
 			updating = true
 			local result = change(copy(data[key]))
 			if rivals[name] ~= nil then
@@ -53,6 +60,9 @@ local function store(name: string)
 			updating = false
 			if result ~= nil then
 				data[key] = copy(result)
+			end
+			if goes == "lost" then
+				error("504: The answer took too long")
 			end
 		end,
 	}
@@ -212,6 +222,42 @@ stores.Clans[id].roles["4"] = nil
 ClanHall.addScore(member, 1000)
 assert(stores.ClanBoard_7[id] == 240, "A removed pilot scored for the clan")
 
+-- A paid clan stays when the data store saves the purchase's use and reports a failure all the same.
+local unlucky = join(10)
+ClanHall.credit(10, "d")
+trouble.ClanPilots = { "lost" }
+assert(pcall(ClanHall.found, unlucky, "Last Sparks", "SPRK"), "A clan that was stored counts as failed")
+assert(unlucky:GetAttribute("ClanTag") == "SPRK", "The clan they paid for is gone")
+assert(unlucky:GetAttribute("ClanCredits") == 0, "The used purchase still shows")
+assert(stores.Clans[unlucky:GetAttribute("ClanId")] ~= nil and stores.ClanTags.SPRK ~= nil, "The clan was removed")
+
+-- When nothing was saved, the tag is free again and the purchase is still there for the next try.
+local again = join(11)
+ClanHall.credit(11, "e")
+trouble.ClanPilots = { "down" }
+assert(not pcall(ClanHall.found, again, "Cold Welders", "COLD"), "A clan that wasn't stored counts as started")
+assert(stores.ClanTags.COLD == nil, "The tag stayed taken")
+assert(ClanHall.found(again, "Cold Welders", "COLD") == nil, "The purchase was lost")
+
+-- Nobody can tell whether it was saved, and it was: the clan stays theirs, and they pay only once. Trying again shows it.
+local dark = join(12)
+ClanHall.credit(12, "f")
+trouble.ClanPilots = { "lost", "down" }
+assert(not pcall(ClanHall.found, dark, "Night Shift", "DARK"), "The failure wasn't reported")
+local kept = stores.ClanPilots.user_12.clan
+assert(kept and stores.Clans[kept] and stores.ClanTags.DARK == kept, "The clan they paid for was removed")
+assert(ClanHall.found(dark, "Night Shift", "DARK") == "Leave your clan first", "Trying again doesn't find the clan")
+assert(dark:GetAttribute("ClanTag") == "DARK" and dark:GetAttribute("ClanCredits") == 0, "The clan doesn't show")
+local _, isNew = ClanHall.credit(12, "f")
+assert(not isNew and #stores.ClanPilots.user_12.credits == 0, "The same purchase counted twice")
+
+-- Nobody can tell, and it wasn't saved: they still have the purchase and can start a clan with it.
+local faint = join(13)
+ClanHall.credit(13, "g")
+trouble.ClanPilots = { "down", "down" }
+assert(not pcall(ClanHall.found, faint, "Dim Lamps", "DIM"), "The failure wasn't reported")
+assert(#stores.ClanPilots.user_13.credits == 1, "The purchase was used up without a clan")
+assert(ClanHall.found(faint, "Dim Lanterns", "DIM2") == nil, "The purchase can't be used anymore")
 -- A clan that couldn't be loaded on joining is tried again, waiting longer each time, until it shows.
 local function arrive(player: any)
 	assert(coroutine.resume(coroutine.create(joined), player))
