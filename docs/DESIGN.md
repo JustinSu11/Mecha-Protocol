@@ -1052,7 +1052,8 @@ Only one kind of weapon fires at a time, as in Robocraft. Justin chose this on 2
 - **The HUD** shows a tile for each kind, with its name, how many the mech carries and its key: a row at the bottom middle on a PC, and at the top on a phone held sideways, to the left of the fire button. It also goes to the top on a tablet, and in a PC window with no room between the Power at the left and the round dials at the right (Claude's choice). The picked kind is gold and raised, the others dark. It only shows with two kinds or more. When they don't all fit, they move closer together, shrink if they have to, and only the picked kind shows its name (Claude's choice). See the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e).
 - **A mech that loses every gun of its picked kind** fires its first kind left. Once it fires that one, it stays on it, also when a repair brings the old kind back.
 - **Fists, blades and repair beams:** fists and repair beams are kinds like any gun. Blades and rams always work, since they hit by touch.
-- The crosshair and the energy arcs only count the picked kind. Bots pick the first kind that reaches their target.
+- The crosshair and the energy arcs only count the picked kind.
+- **Bots switch too** (Claude's choice). A bot punches when an arm can reach its enemy. Otherwise it takes turns, 5 seconds each, with the guns that reach: flak against a mech in the air, a mortar against one that stands still, and either of those on other mechs only when nothing else reaches. It holds its fire when nothing reaches.
 
 **Weapon energy**
 

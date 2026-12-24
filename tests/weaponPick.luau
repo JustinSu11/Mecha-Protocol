@@ -17,11 +17,22 @@ assert(WeaponPick.step(kinds, "Flak", 1) == "MachineGun", "The D-pad goes round 
 assert(WeaponPick.step(kinds, "MachineGun", -1) == "Flak", "and back to the last")
 assert(WeaponPick.step(kinds, "MachineGun", 1) == "Cannon", "one step at a time")
 
--- Bots pick a kind that reaches: a cannon reaches 2,000 studs, a machine gun 1,200 and flak 2,500.
-assert(WeaponPick.reaching(build, 500) == "MachineGun", "Close up, the first kind reaches")
-assert(WeaponPick.reaching(build, 1500) == "Cannon", "At 1,500 studs, the cannon")
-assert(WeaponPick.reaching(build, 2400) == "Flak", "At 2,400, only flak")
-assert(WeaponPick.reaching(build, 9000) == "MachineGun", "Out of every reach, the first kind")
+-- What bots pick from, with the ranges in DESIGN: a cannon reaches 2,000 studs, a machine gun 1,200 and flak 2,500.
+local function suited(ids: { string }, distance: number, isStill: boolean, isAirborne: boolean): string
+	return table.concat(WeaponPick.suited(ids, distance, isStill, isAirborne), " ")
+end
+assert(suited(build, 500, false, false) == "MachineGun Cannon", "Close up, every gun that reaches, but no flak")
+assert(suited(build, 1500, false, false) == "Cannon", "At 1,500 studs, only the cannon of those")
+assert(suited(build, 2400, false, false) == "Flak", "At 2,400, only flak reaches")
+assert(suited(build, 9000, false, false) == "", "Nothing shoots at what is out of reach")
+assert(suited(build, 500, false, true) == "Flak", "Flak answers a mech in the air")
+-- A mortar lands 2 seconds late, so it is for a mech that stands still.
+local artillery = { "JunkMortar", "JunkMachineGun", "JunkMissile" }
+assert(suited(artillery, 800, true, false) == "Mortar MachineGun Missile")
+assert(suited(artillery, 800, false, false) == "MachineGun Missile", "A mortar walks behind a mech that moves")
+assert(suited(artillery, 2400, false, false) == "Mortar", "unless nothing else reaches")
+-- An arm only punches what it can reach, which `PunchReach` decides.
+assert(suited({ "JunkFist", "JunkCannon" }, 40, false, false) == "Cannon")
 
 assert(WeaponPick.label("MachineGun") == "Machine gun", "Names read as words")
 assert(WeaponPick.label("Cannon") == "Cannon")
@@ -239,8 +250,4 @@ assert(fire() == "MachineGun", "With no cannon left, the next kind fires")
 second.Parent = mech
 assert(row() == "Cannon MachineGun", `A repaired cannon takes its old place, not {row()}`)
 assert(fire() == "MachineGun", "A repair doesn't take the machine gun away from a pilot who is firing it")
-
--- A bot takes the first kind of the build that reaches.
-local bot = Pick.reaching(Pick.ids(mech), 500, Pick.carried(mech))
-assert(bot == "Cannon", `A bot close up takes {bot}`)
 print("ok: weapon kinds keep their order and keys")
