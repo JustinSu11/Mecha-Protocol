@@ -179,7 +179,7 @@ Justin's words, 2026-12-18: "Thrusters should let a mech fly but there should be
 - A forcefield closes the arena from the top of the hangar ring's wall all the way over. Mechs and shots don't get through, and the sky shows through it.
 - Claude's choices: it is about 1,600 studs high in the middle, so mechs can fly over the tallest wrecks. The panels are almost invisible, and thin glowing ribs show where they are. It has the color of the airlock windows. Where a shot hits it, a thin ring spreads from 4 to 24 studs wide and fades.
 - The airlock windows frost over while the arena changes between matches, so nobody watches it empty and fill up. They clear once the new arena stands and has arrived on the player's own device, which can take up to 3 seconds longer on a slow connection.
-- The server makes it when it starts, so every level has it. It also puts a mech back if a cheating player gets past it.
+- The server makes it when it starts, so every level has it. It also puts a mech back if a cheating player gets past it, or sinks more than 300 studs under the arena's floor, where nobody could hit it (the depth is Claude's choice).
 
 **Where the lifts come up**
 
