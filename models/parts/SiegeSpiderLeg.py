@@ -152,21 +152,26 @@ def drum(k, at, half, r, cap="Secondary", n=4):
             rivet(k, e + o * 0.42 + V(math.cos(a), 0, math.sin(a)) * r * 0.62, o, min(0.42, r * 0.16), "Accent")
 
 
-def absorber(k, a, b, R=1.0, turns=4, spring="Accent", sides=10):
-    """A shock absorber of the grade: fat sleeve, bright rod, a heavy coil spring between two seats, an eye at each end."""
+def absorber(k, a, b, R=1.0, turns=4, spring="Accent", sides=10, tail=None):
+    """A shock absorber of the grade: fat sleeve, bright rod, a heavy coil spring between two seats, an eye at each end.
+
+    With no turns the caller adds its own spring rings. With `tail`, the eye at b is that thin and has no rivets, so it can sit under a plate."""
     a, b = Vector(a), Vector(b)
     d = b - a
     long = d.length
     d.normalize()
     lathe(k, "Primary", a + d * long * 0.04, a + d * long * 0.45, [(0, R * 0.6), (0.15, R * 0.75), (1, R * 0.75)], sides)
     lathe(k, "Detail", a + d * long * 0.4, b - d * long * 0.04, [(0, R * 0.48), (1, R * 0.48)], 8)
-    coil(k, spring, a + d * long * 0.2, b - d * long * 0.2, R * 0.96, turns, R * 0.24, 4, 7)
+    if turns:
+        coil(k, spring, a + d * long * 0.2, b - d * long * 0.2, R * 0.96, turns, R * 0.24, 4, 7)
     for t in (0.17, 0.83):
         band(k, "Secondary", a + d * long * t, d, R * 1.32, max(0.55, R * 0.45), sides)
     u = SIDE
     for e in (a, b):
-        lathe(k, "Hardware", e - u * R * 0.95, e + u * R * 0.95, [(0, R * 0.55), (0.2, R * 0.72), (0.8, R * 0.72), (1, R * 0.55)], 8)
-        if R > 1:
+        r = R * 0.72 if tail is None or e is a else tail
+        end = R * 0.55 if r == R * 0.72 else r * 0.76
+        lathe(k, "Hardware", e - u * R * 0.95, e + u * R * 0.95, [(0, end), (0.2, r), (0.8, r), (1, end)], 8)
+        if R > 1 and r == R * 0.72:
             for s in (1, -1):
                 rivet(k, e + u * s * R * 0.9, u * s, R * 0.34, "Detail")
 
@@ -295,7 +300,9 @@ def shin(k):
         spine(k, KNEE, HOOD(t, 0.3), 0.8, 0.9)
     # ---- the great shock absorber between hood and greave
     a, b = V(5.0, 0, 5.6), V(10.4, 0, -3.0)
-    absorber(k, a, b, 2.2, 4, "Accent", 10)
+    absorber(k, a, b, 2.2, 0, "Accent", 10, tail=1.0)
+    for t in (0.23, 0.295, 0.36):  # three whole rings above the collar, where a coil would be cut by it
+        band(k, "Accent", a.lerp(b, t), b - a, 2.62, 0.5, 10)
     spine(k, HOOD(0.9, 0.45), a, 0.9, 0.9)
     spine(k, b, GREAVE(0.25, 0.3), 1.0, 1.0)
     # ---- the greave: thick under-armor, stepped slabs, narrowing to the ankle

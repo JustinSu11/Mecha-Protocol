@@ -67,7 +67,7 @@ def spine(k, o):
     for y in (-2.6, 5.5, 10.5, 15.4):
         bar(k, "Secondary", [(y + p, 0, -3.35, w, h) for p, w, h in ((-1.8, 0.9, 0.2), (-1.1, 1.8, 0.45), (1.0, 1.8, 0.45), (1.8, 0.8, 0.2))])
         for x in (-1, 1):
-            drum(k, "Accent", (x * 1.5, y, -3.35), (x * 2.2, y, -3.35), 0.42, 6, 0.1)
+            rod(k, "Accent", (x * 1.5, y, -3.35), (x * 2.2, y, -3.35), 0.42, 6)
             bolt(o, (x * 0.9, y + 0.3, -3.8), (0, 0, -1), 0.24, "Accent")
     bar(k, "Hardware", [(y, 0, -2.95, 1.2, 0.25) for y in (-4.3, 16.6)])
 
@@ -152,28 +152,26 @@ def breech(k, o):
 
 
 def yoke(k, o):
-    block(k, "Hardware", -1.9, 1.9, -4.3, 2.8, -2.8, 2.8, 0.4)
+    block(k, "Hardware", -1.9, 1.9, -4.3, 1.5, -2.8, 2.8, 0.4)
     for x in (-1, 1):
-        plate(k, "Primary", [(-3.9, -2.4), (1.4, -2.9), (3.8, -1.5), (3.8, 1.5), (1.4, 2.9), (-3.9, 2.4), (-3.0, 0)], x * 1.8, x * 2.7)
-        for y, z in ((-3.3, 1.9), (-3.3, -1.9), (2.8, 1.5), (2.8, -1.5), (1.0, 2.5), (1.0, -2.5)):
+        plate(k, "Primary", [(-3.9, -2.4), (0.2, -2.9), (2.0, -1.6), (2.0, 1.6), (0.2, 2.9), (-3.9, 2.4), (-3.0, 0)], x * 1.8, x * 2.7)
+        for y, z in ((-3.3, 1.9), (-3.3, -1.9), (1.5, 1.6), (1.5, -1.6), (-1.6, 2.5), (-1.6, -2.5)):
             bolt(o, (x * 2.7, y, z), (x, 0, 0), 0.22, "Accent")
-        for z in (-0.6, 0.6):
-            block(k, "Glow", x * 2.6, x * 2.9, 2.6, 3.4, z - 0.2, z + 0.2)
         bearing(k, o, x, 2.4, rim="Accent", cap="Secondary")
 
 
 def rail(k, o, s):
     Z_ = lambda v: s * v
     # The conductor at the gap, its contacts and the dark web behind it.
-    bar(k, "Hardware", [(y, 0, Z_(1.15), 1.15, 0.35) for y in (2.4, 18.4)])
-    bar(k, "Glow", [(y, 0, Z_(1.55), 0.8, 0.16) for y in (3.4, 18.2)])
-    bar(k, "Hardware", [(y, 0, Z_(2.1), 0.85, 0.6) for y in (2.4, 18.4)])
+    bar(k, "Hardware", [(y, 0, Z_(1.15), 1.15, 0.35) for y in (0.9, 18.4)])
+    bar(k, "Glow", [(y, 0, Z_(1.55), 0.8, 0.16) for y in (1.8, 18.2)])
+    bar(k, "Hardware", [(y, 0, Z_(2.1), 0.85, 0.6) for y in (0.9, 18.4)])
     for i in range(5):
         y = 4.2 + i * 2.9
         for x in (-1, 1):
             block(k, "Accent", x * 0.9, x * 1.42, y, y + 0.7, Z_(0.9), Z_(1.45))
             bolt(o, (x * 1.42, y + 0.35, Z_(1.18)), (x, 0, 0), 0.16)
-    for i, (y0, y1, w) in enumerate(((3.4, 7.7, 1.9), (8.6, 12.9, 1.75), (13.8, 17.0, 1.6))):
+    for i, (y0, y1, w) in enumerate(((1.9, 7.7, 1.9), (8.6, 12.9, 1.75), (13.8, 17.0, 1.6))):
         bar(k, "Primary", [(y, 0, Z_(2.45), ww, 0.52) for y, ww in ((y0, w * 0.85), (y0 + 0.5, w), (y1, w * 0.92))])
         for x in (-1, 1):
             pts = [(y0, 2.2), (y0 + 0.9, 1.72), (y1 - 0.8, 1.72), (y1 + 0.3, 2.3), (y1 - 0.2, 2.8), (y0 + 0.4, 2.8)]
@@ -184,7 +182,7 @@ def rail(k, o, s):
             for y in (y0 + 0.6, y1 - 0.4):
                 bolt(o, (x * (w + 0.4), y, Z_(2.35)), (x, 0, 0), 0.2)
     for x in (-1, 1):
-        hose(k, o, [(x * 1.4, 2.9, Z_(1.9)), (x * 2.55, 5.0, Z_(1.45)), (x * 2.6, 10.5, Z_(1.35)), (x * 2.4, 15.0, Z_(1.45)), (x * 1.5, 17.9, Z_(1.9))], 0.26, "Hardware", 2.9, "Accent", 4, 1)
+        hose(k, o, [(x * 1.4, 1.8, Z_(1.9)), (x * 2.55, 4.4, Z_(1.45)), (x * 2.6, 10.5, Z_(1.35)), (x * 2.4, 15.0, Z_(1.45)), (x * 1.5, 17.9, Z_(1.9))], 0.26, "Hardware", 2.9, "Accent", 4, 1)
 
 
 def clamp(k, o, y):
@@ -205,7 +203,7 @@ def hammer(k, o, s):
     block(k, "Hardware", -1.8, 1.8, 16.9, 18.9, Z_(0.8), Z_(3.6), 0.4)
     block(k, "Accent", -2.4, 2.4, 17.4, 18.3, Z_(1.0), Z_(4.1), 0.35)
     rings = []
-    for y, w, z0, z1 in ((18.3, 3.3, 1.1, 4.3), (18.9, 3.95, 0.85, 4.95), (22.4, 3.95, 0.85, 4.95), (22.9, 3.45, 1.1, 4.55)):
+    for y, w, z0, z1 in ((18.3, 3.3, 1.1, 4.15), (18.9, 3.95, 0.85, 4.5), (22.4, 3.95, 0.85, 4.5), (22.9, 3.45, 1.1, 4.3)):
         c = 0.9
         rings.append([(x, y, Z_(z)) for x, z in ((-w + c, z0), (w - c, z0), (w, z0 + c), (w, z1 - c), (w - c, z1), (-w + c, z1), (-w, z1 - c), (-w, z0 + c))])
     k.loft("Primary", FLAT, rings)
@@ -217,18 +215,21 @@ def hammer(k, o, s):
             spun(k, "Accent", (x, 23.4, Z_(z)), (x, 23.98, Z_(z)), [(0, 0.95), (0.5, 0.88), (1, 0.55)], 6)
     for y in (19.45, 21.85):
         block(k, "Accent", -4.2, 4.2, y - 0.35, y + 0.35, Z_(1.8), Z_(4.0), 0.3)
-        block(k, "Accent", -2.6, 2.6, y - 0.35, y + 0.35, Z_(4.7), Z_(4.82), 0.1)
         for x in (-1, 1):
             for z in (2.3, 3.5):
                 bolt(o, (x * 4.2, y, Z_(z)), (x, 0, 0), 0.22)
-        for x in (-1.6, 1.6):
-            bolt(o, (x, y, Z_(4.73)), (0, 0, s), 0.2)
     for x in (-1, 1):
         block(k, "Hardware", x * 3.8, x * 4.1, 20.05, 21.25, Z_(1.9), Z_(3.9), 0.1)
         for z in (2.3, 2.9, 3.5):
             block(k, "Glow", x * 3.95, x * 4.22, 20.2, 21.1, Z_(z - 0.16), Z_(z + 0.16))
         bolt(o, (x * 3.6, 20.65, Z_(1.4)), (x, 0, -s), 0.26)
-    vent(o, (0, 20.65, Z_(4.82)), (0, 0, s), 1.4, 2.0, 3)
+    # The cap on the head's outer face: a dark frame, two thick ribs of the spine's stone and a copper keel between them.
+    block(k, "Hardware", -3.0, 3.0, 19.0, 22.2, Z_(4.35), Z_(4.7), 0.35)
+    for x in (-1, 1):
+        block(k, "Secondary", x * 0.75, x * 2.65, 19.3, 21.9, Z_(4.55), Z_(4.95), 0.3)
+        for y in (19.85, 21.35):
+            bolt(o, (x * 1.7, y, Z_(4.8)), (0, 0, s), 0.16, "Accent")
+    block(k, "Accent", -0.45, 0.45, 19.15, 22.05, Z_(4.55), Z_(4.99), 0.2)
     # The mouth of the gun: a lit lip on each side of the gap.
     block(k, "Glow", -0.9, 0.9, 21.6, 23.2, Z_(0.62), Z_(1.0))
 
@@ -241,6 +242,6 @@ def build():
     for s in (1, -1):
         rail(k, o, s)
         hammer(k, o, s)
-    for y in (8.15, 13.35):
+    for y in (8.15, 13.35, 16.3):
         clamp(k, o, y)
     return b

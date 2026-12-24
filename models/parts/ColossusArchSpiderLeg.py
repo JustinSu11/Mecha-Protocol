@@ -298,6 +298,50 @@ def make(name, paints, thigh_, shin_, foot_):
 
 # ---------------------------------------------------------------- the Crag Walker
 
+
+def boulder(k, at, way, out, long, wide, high, seed, ch="Secondary", sides=5):
+    """A small uneven boulder that sits on a face: `way` is its long way, `out` the way out, and the three sizes are halves."""
+    at, way = V(at), V(way).normalized()
+    out = V(out)
+    out = (out - way * out.dot(way)).normalized()
+    across = way.cross(out)
+    rnd = random.Random(seed)
+    rings = []
+    for h, size in ((-0.5, 0.9), (0.45, 1.0), (1.0, 0.55)):
+        ring = []
+        for i in range(sides):
+            a = TAU * i / sides + rnd.uniform(-0.25, 0.25) + seed
+            c, d = math.cos(a), math.sin(a)
+            r = size * rnd.uniform(0.82, 1.18)
+            ring.append(tuple(at + way * long * r * math.copysign(abs(c) ** 0.7, c) + across * wide * r * math.copysign(abs(d) ** 0.7, d) + out * high * (h + (rnd.uniform(-0.25, 0.25) if h > 0 else 0))))
+        rings.append(ring)
+    k.loft(ch, FLAT, rings)
+
+
+def gem(k, at, way, long, r, sides=5):
+    """One crystal with a dark foot and a bright point."""
+    at, way = V(at), V(way).normalized()
+    u = way.orthogonal().normalized()
+    v = way.cross(u)
+    rings = [[at + way * long * t + (u * math.cos(TAU * i / sides) + v * math.sin(TAU * i / sides)) * r * q for i in range(sides)] for t, q in ((-0.1, 0.75), (0.36, 0.95), (0.72, 0.9))]
+    tip = at + way * long
+    for i in range(sides):
+        j = (i + 1) % sides
+        for ch, pts in (("Primary", (rings[0][i], rings[0][j], rings[1][j], rings[1][i])),
+                        ("Primary" if i == 1 or i == 3 else "Glow", (rings[1][i], rings[1][j], rings[2][j], rings[2][i])),
+                        ("Primary" if i == 3 else "Glow", (rings[2][i], rings[2][j], tip))):
+            bm = k.mesh[ch]
+            bm.faces.new([bm.verts.new(p) for p in pts])
+
+
+def geode(k, at, way, size=1.0, spread=SIDE):
+    """Three or four crystals out of one stone socket."""
+    at, way, spread = V(at), V(way).normalized(), V(spread).normalized()
+    other = way.cross(spread).normalized()
+    k.turned("Secondary", at - way * 0.7, at + way * 0.35, [(0, 1.05 * size), (0.75, 1.3 * size), (1, 0.95 * size)], 6)
+    for a, b, long, r in ((0.0, 0.0, 3.0, 0.6), (0.7, 0.25, 2.2, 0.46), (-0.65, 0.3, 1.9, 0.44), ):
+        gem(k, at + (spread * a + other * b) * size, way + (spread * a + other * b) * 0.5, long * size, r * size)
+
 # the three boulders of the thigh: rings of (t, h, half height, half width)
 CRAGS = (
     [(1.7, 1.2, 2.2, 2.6), (2.9, 2.1, 3.5, 3.9), (5.2, 2.5, 3.9, 4.3), (7.0, 2.2, 3.1, 3.4)],
@@ -312,18 +356,23 @@ def thigh(k, m):
     bar(k, "Hardware", T(0.3, -0.2), T(19.4, -0.2), 1.0, 1.1)
     for i, rings in enumerate(CRAGS):
         made = rock(k, T, rings, 11 + i, jit=0.14)
-        moss(k, T, made[0:3] if i != 1 else made[1:], 21 + i, drop=((2, 2, 1) if i != 1 else (2, 1, 2)))
+        if i:
+            moss(k, T, made[0:3] if i != 1 else made[1:], 21 + i, drop=((2, 2, 1) if i != 1 else (2, 1, 2)))
     band(k, m, T, 4.1, 2.35, 3.75, 4.15, 1.0)
     band(k, m, T, 10.1, 1.9, 3.15, 3.45, 0.95)
     band(k, m, T, 15.4, 1.25, 2.3, 2.55, 0.85)
-    # crystals that burst out of the cracks between the boulders, and on the peak
-    for t, h, size in ((7.45, 4.4, 1.15), (13.0, 3.3, 0.95)):
-        cluster(k, m, T(t, h), T.n + T.u * 0.1, size * 0.9)
-        for s in (1, -1):
-            cluster(k, m, T(t, 1.0, s * 2.1), SIDE * s + T.n * 0.35, size * 0.65, T.n)
-        # the light deep in the crack
-        k.loft("Glow", FLAT, [[tuple(T(t + d, 1.4 + a * (2.6 - (t > 10) * 0.8), b * (2.7 - (t > 10) * 0.7))) for a, b in SHAPE[::2]] for d in ((-0.6, 0.6) if t < 10 else (-0.25, 0.3))])
-    cluster(k, m, T(2.6, 5.3, 1.1), T.n - T.u * 0.35 + SIDE * 0.2, 0.85)
+    # rocks on the first boulder, next to the mount, with moss on their upper edges
+    for n, (t, h, y, long, wide) in enumerate(((3.3, 4.4, -1.9, 1.35, 1.75), (3.4, 4.3, 1.9, 1.5, 1.7), (5.9, 5.8, 1.7, 1.7, 1.9), (6.0, 5.7, -1.9, 1.5, 1.8))):
+        out = T.n + SIDE * (0.32 if y > 0 else -0.32)
+        boulder(k, T(t, h, y), T.u + SIDE * (n - 1.5) * 0.12, out, long, wide, 1.0, n + 3, "Secondary", 6)
+        boulder(k, T(t + long * 0.45, h + 0.8, y * 1.05), T.u, out, long * 0.6, wide * 0.8, 0.42, n + 9, "Primary")
+    # two rocks that break the moss of the middle boulder
+    for t, y, seed in ((9.7, -1.5, 5), (11.4, 1.0, 8)):
+        boulder(k, T(t, 5.0, y), T.u + SIDE * 0.3, T.n + SIDE * y * 0.35, 1.3, 1.45, 0.8, seed)
+    # one group of crystals on each boulder
+    geode(k, T(5.6, 6.0, -0.2), T.n + T.u * 0.3 - SIDE * 0.2, 1.0, T.u)
+    geode(k, T(8.5, 5.4, 1.5), T.n + T.u * 0.1 + SIDE * 0.55, 0.95, T.u)
+    geode(k, T(13.3, 3.9, -1.3), T.n + T.u * 0.1 - SIDE * 0.55, 0.85, T.u)
     # peaks of slate on the two big boulders
     for t, h, r, long in ((5.9, 5.5, 1.3, 1.9), (10.9, 4.3, 1.05, 1.6), (16.5, 2.9, 0.8, 1.3)):
         a = T(t, h - 0.4)
@@ -363,13 +412,24 @@ def shin(k, m):
         made = rock(k, S, rings, 41 + i, "Secondary", 0.07)
         # moss that has settled on the ledge at the top of each slab
         moss(k, S, made[0:2], 51 + i, 1.09, ((2, 1) if i % 2 else (1, 2)))
-        # a slate tile on the outer face, split by a crack full of light
-        a_, b_, ht = rings[1][0] + 0.5, rings[2][0] - 0.2, rings[2][1] + rings[2][2]
-        for s_ in (1, -1):
-            prism(k, "Secondary", S, [(a_, ht - 0.6), (b_, ht - 0.5), (b_ - 0.3, ht + 0.45), (a_ + 0.8, ht + 0.4)], s_ * 0.42, s_ * 2.2, 0.16)
-            bolt(m, S(b_ - 1.0, ht + 0.45, s_ * 1.5), S.n, 0.34, "Accent")
-        zig = [(a_ + 0.2, 0.0), (a_ + 1.2, 0.45), (a_ + 2.0, -0.35), (a_ + 2.9, 0.3), (b_ + 0.3, -0.1)]
-        k.loft("Glow", FLAT, [[tuple(S(t_, ht + h_, y_ + w_)) for w_, h_ in ((-0.45, -0.3), (0.45, -0.3), (0.2, 0.3), (-0.2, 0.3))] for t_, y_ in zig])
+        # uneven boulders over the outer face and round its edges, with moss in the gaps
+        ht = rings[2][1] + rings[2][2]
+        t0, t1, wy = rings[0][0] + 0.9, rings[3][0] - 0.3, rings[1][3]
+        low = i == len(SLATES) - 1
+        s_ = 1 if i % 2 else -1
+        # (along, across, half long, half wide, half high), the last number is how far it sits down the edge
+        sits = ((0.27, s_ * 0.52, 0.3, 0.4, 0.95, 0.6), (0.34, -s_ * 0.22, 0.25, 0.36, 0.75, 0.0), (0.73, s_ * 0.12, 0.27, 0.4, 0.85, 0.0), (0.76, -s_ * 0.6, 0.23, 0.34, 0.8, 0.9), (0.72, s_ * 0.62, 0.22, 0.32, 0.65, 1.0))
+        for j, (u, y, long, wide, high, down) in enumerate(sits):
+            drop_ = -0.55 if low and u > 0.55 else 0.0
+            at = S(t0 + (t1 - t0) * u, ht + drop_ - down * 0.8, y * wy)
+            boulder(k, at, S.u + SIDE * (j % 2 - 0.5) * 0.4, S.n + SIDE * y * 0.9, (t1 - t0) * long, wy * wide, high, i * 3 + j + 17, "Secondary", 5)
+        for u, y in ((0.52, s_ * 0.36), (0.22, -s_ * 0.55)):
+            boulder(k, S(t0 + (t1 - t0) * u, ht + 0.05 - abs(y), y * wy), S.u, S.n + SIDE * y, 1.15, 0.95, 0.7, int(i * 7 + u * 10), "Primary")
+        # one group of crystals on each slab, leaning out over a flank
+        geode(k, S(t0 + (t1 - t0) * (0.55 if not low else 0.45), ht + 0.1, -s_ * 0.5 * wy), S.n * (0.6 if not low else 0.15) - S.u * 0.35 - SIDE * s_ * 0.75, 1.2 if not low else 0.95, S.u)
+        if low:  # over the bare lower edge of the last slab
+            for y in (-0.42, 0.36):
+                boulder(k, S(22.7, 2.75, y * wy), S.u, S.n + SIDE * y * 0.4, 1.2 + y * 0.3, wy * 0.34, 0.6, int(40 + y * 9), "Secondary")
         t0, t1 = rings[1][0], rings[2][0]
         mid, h, hy = (t0 + t1) / 2, rings[2][1], rings[1][3]
         for s in (1, -1):
@@ -378,15 +438,12 @@ def shin(k, m):
             prism(k, "Secondary", S, oct2(t0 + 0.25, t1 - 0.55, h - 1.3, h + 0.4, 0.45), s * (hy + 0.36), s * (hy + 0.82), 0.16)
             at = S(mid - 0.15, h - 0.45, s * (hy + 0.8))
             pin(k, "Accent", at - SIDE * s * 0.1, at + SIDE * s * 0.3, 0.78, 8, 0.08)
-            k.turned("Glow", at + SIDE * s * 0.25, at + SIDE * s * 0.75, [(0, 0.5), (1, 0.15)], 6)
+            m.turned("Detail", at + SIDE * s * 0.25, at + SIDE * s * 0.65, [(0, 0.45), (1, 0.2)], 6)
             for t, dh in ((t0 + 0.75, -0.9), (t1 - 1.0, -0.9), (t0 + 0.75, 0.0), (t1 - 1.0, 0.0)):
-                bolt(k if dh else m, S(t, h + dh - 0.05, s * (hy + 0.82)), SIDE * s, 0.27)
+                bolt(m, S(t, h + dh - 0.05, s * (hy + 0.82)), SIDE * s, 0.27)
         pebbles(m, S, t0, t1, h + 1.3, hy - 0.15, 61 + i, 3)
-    for t, h, hh, hy in ((8.2, 2.55, 2.25, 3.85), (13.35, 2.55, 2.45, 4.35), (18.35, 2.2, 2.55, 4.65)):
+    for t, h, hh, hy in ((8.2, 2.55, 2.25, 3.85), (13.35, 2.55, 2.45, 4.3), (18.35, 2.2, 2.55, 4.45)):
         band(k, m, S, t, h, hh, hy, 0.75)
-        crystal(k, S(t + 0.6, h + hh, 1.3), S.n - S.u * 0.55 + SIDE * 0.25, 1.6, 0.42)
-        crystal(m, S(t + 0.6, h + hh, 0.4), S.n - S.u * 0.4, 1.2, 0.34)
-    cluster(k, m, S(3.6, 4.0, -1.0), S.n - S.u * 0.7 - SIDE * 0.2, 0.8)
     # the ram and the hoses on the inner side
     ram(k, S(2.4, -2.9), S(18.6, -2.5), 0.55)
     for t0, t1, h in ((1.0, 3.8, -3.2), (17.2, 20.0, -2.8)):
@@ -417,7 +474,6 @@ def foot(k, m):
         prism(k, "Primary", F, [(0.6, -1.3), (2.2, -1.9), (4.6, -1.1), (4.6, 1.1), (2.2, 1.9), (0.6, 1.3)], s * 1.55, s * 2.15, 0.2)
         for t in (1.7, 3.4):
             bolt(k, F(t, 0, s * 2.15), SIDE * s, 0.34)
-        crystal(m, F(4.3, 0.0, s * 1.4), F.u + SIDE * s * 0.45, 1.8, 0.45)
         rivet_(m, F(2.55, 1.0, s * 2.15), SIDE * s, 0.26, "Detail")
         rivet_(m, F(2.55, -1.0, s * 2.15), SIDE * s, 0.26, "Detail")
 

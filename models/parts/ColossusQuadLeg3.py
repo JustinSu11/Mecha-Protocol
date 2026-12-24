@@ -85,21 +85,24 @@ def shield(p):
     lam = [(-2.7, -2.3), (-1.3, -2.3), (0.0, 0.8), (1.3, -2.3), (2.7, -2.3), (0.65, 2.8), (-0.65, 2.8)]
     k.slab("Secondary", face(c + n * 3.1, u, w, n), lam, 0.55, 0.12)
     for x, y in ((-2.0, -2.3), (2.0, -2.3), (0, 2.25)):
-        bolt_(k, at(0, 0, 3.6) + u * x + w * (y + 0.05), n, 0.34, "Accent")
+        spun(k, "Accent", at(0, 0, 3.4) + u * x + w * (y + 0.05), at(0, 0, 3.94) + u * x + w * (y + 0.05), [(0, 0.34), (0.6, 0.34), (1, 0.14)], 5)
     # A Greek key in brass all around the blue band.
     key = [(-1.1, -0.8), (1.0, -0.8), (1.0, 0.8), (-0.55, 0.8), (-0.55, -0.02), (0.3, -0.02), (0.3, 0.34), (-0.15, 0.34), (-0.15, 0.45), (0.6, 0.45), (0.6, -0.42), (-1.1, -0.42)]
     for i in range(12):
         k.slab("Accent", flat(TAU * i / 12, 5.15, 2.85), key, 0.3, 0.0)
     for i in range(16):
         a = TAU * (i + 0.5) / 16
-        bolt_(k, at(a, 7.18, 3.25), n, 0.42, "Detail")
+        spun(k, "Detail", at(a, 7.18, 3.05), at(a, 7.18, 3.67), [(0, 0.42), (0.6, 0.42), (1, 0.17)], 5)
     for i in range(16):
         a = TAU * i / 16
         bolt_(p.trim, at(a, 7.18, 3.25), n, 0.24, "Primary")
     # Seen from the side and from behind: clamps around the light, spokes over its back, and a hub with a ring.
     for i in range(8):
         a = TAU * (i + 0.5) / 8
-        k.slab("Detail", flat(a, 7.45, 0.6), rect(1.3, 1.0), 1.75, 0.2)
+        # A tapered hook that reaches from the back over the edge of the rim: how deep, from and to which radius, half width.
+        hook = ((0.45, 6.7, 7.35, 0.75), (1.15, 6.85, 7.95, 0.68), (2.15, 7.45, 8.0, 0.45), (2.7, 7.6, 7.9, 0.2))
+        side = (at(a, 1, 0) - c).cross(n)
+        k.loft("Detail", FLAT, [[tuple(at(a, r, d) + side * x) for r, x in ((r0, -wide), (r0, wide), (r1, wide * 0.8), (r1, -wide * 0.8))] for d, r0, r1, wide in hook])
         bolt_(p.trim, at(a, 7.95, 1.4), at(a, 1, 0) - c, 0.3)
         out = at(a, 1, 0) - c
         k.loft("Accent", FLAT, [[tuple(at(a, r, d) + out.cross(n) * x) for x, d in ((-0.45, 0.55), (0.45, 0.55), (0.45, 1.2), (-0.45, 1.2))] for r in (4.0, 7.3)])
@@ -155,7 +158,15 @@ def shin(p):
     shield(p)
     # Behind the greave: the light, held by black clamps that show in the gaps between the plates.
     a, b = on(4.0, 2.7), on(21.4, 2.2)
-    hexcol(k, "Glow", a, b, 2.9, 0.4)
+
+    def light(t, r):
+        c = a.lerp(b, (t - 4.0) / 17.4)
+        u = (Yv - SHIN * SHIN.y).normalized()
+        v = SHIN.cross(u)
+        return [tuple(c + u * math.cos(TAU * i / 6 + TAU / 12) * r + v * math.sin(TAU * i / 6 + TAU / 12) * r) for i in range(6)]
+
+    # Thinner toward the foot, where the greave gets narrow, so that it stays inside the lowest plate.
+    k.loft("Glow", FLAT, [light(t, r) for t, r in ((4.0, 2.5), (4.4, 2.9), (13.0, 2.9), (15.8, 2.35), (21.0, 1.6), (21.4, 1.2))])
     for t in (5.2, 11.15, 16.15):
         c = a.lerp(b, (t - 4.0) / 17.4)
         hexcol(k, "Hardware", c - SHIN * 0.25, c + SHIN * 0.25, 3.2, 0.1)

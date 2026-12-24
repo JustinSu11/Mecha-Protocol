@@ -15,14 +15,15 @@ PAINTS = {
     "Gold": "#e3a53c",
     "Red": "#c73a2c",
     "Hardware": "#15191e",
-    "Detail": "#8f9ca8",
+    "Detail": "#b9c6d1",
+    "Void": "#414d59",
 }
 MESHES = {
     "Primary": [("*", ("Primary",))],
     "Secondary": [("*", ("Secondary",))],
     "Accent": [("*", ("Accent",))],
     "Hardware": [("*", ("Hardware",))],
-    "Detail": [("*", ("Detail", "Gold", "Red"))],
+    "Detail": [("*", ("Detail", "Gold", "Red", "Void"))],
     "Glow": [("*", ("Glow",))],
 }
 GLOW = "#52c4ff"
@@ -30,7 +31,7 @@ PLAIN = 9600
 
 TOP, LOW = 2.85, 0.35
 # The bow, from the back to its point: (y, half width at the deck, deck, keel).
-HULL = [(-7.0, 2.3, -0.9, -2.5), (-3.5, 2.8, -0.9, -3.8), (1.0, 2.85, -0.9, -4.25), (5.5, 2.4, -0.9, -4.2), (8.4, 1.4, -0.9, -3.0), (10.9, 0.3, -0.9, -1.7)]
+HULL = [(-7.0, 2.3, -0.9, -2.5), (-3.5, 2.8, -0.9, -3.8), (1.0, 2.85, -0.9, -4.25), (5.5, 2.4, -0.9, -4.2), (8.4, 1.4, -0.9, -3.0), (10.0, 0.55, -0.9, -2.1)]
 
 
 def frost(point, _facing):
@@ -79,7 +80,7 @@ def bow(k, p, small):
     k.loft("Primary", FLAT, rings)
     for s in (1, -1):
         # A heavy deck rail, a pale strake under it and a black waterline.
-        strip(k, "Accent", s, -0.03, 0.16, -7.1, 10.9, 0.3, 0.4)
+        strip(k, "Accent", s, -0.03, 0.16, -7.1, 10.0, 0.3, 0.4)
         strip(k, "Secondary", s, 0.19, 0.3, -6.6, 9.6, 0.16)
         strip(k, "Hardware", s, 0.66, 0.77, -6.0, 9.4, 0.16)
         # The cold heart shows through a long crack in the hull, half covered by slanted frames.
@@ -102,10 +103,12 @@ def bow(k, p, small):
                     small.bolt(frame(skin(y, t, s, 0.3), (0, s, 0), (0, 0, 1)), 0, 0, 0, 0.16)
         for y in (-5.0, -2.6, -0.2, 2.2, 4.6, 7.0):
             small.bolt(frame(skin(y, 0.07, s, 0.3), (0, s, 0), (0, 0, 1)), 0, 0, 0, 0.2)
-    # The cutting edge: one long steel blade under the keel that ends in a point far out in front.
-    edge = [(-5.6, -2.6), (-1.6, -5.0), (6.2, -5.0), (12.0, -0.75), (12.0, -0.4), (10.6, -0.55), (8.0, -2.4), (5.2, -3.8), (-1.0, -3.8), (-4.0, -2.9)]
-    k.slab("Secondary", side(-0.6, 1), edge, 1.2, 0.22)
-    for y, z in ((-1.2, -4.4), (1.2, -4.4), (3.6, -4.4), (5.8, -4.3), (7.9, -3.2), (9.8, -2.2)):
+    # The blade: one long plate of dark steel under the keel with a bright cutting edge. It ends behind the lower muzzle's ring.
+    plate = [(-5.6, -2.6), (-1.3, -4.45), (6.0, -4.45), (10.65, -1.22), (10.65, -1.15), (10.2, -1.1), (8.0, -2.4), (5.2, -3.8), (-1.0, -3.8), (-4.0, -2.9)]
+    k.slab("Void", side(-0.6, 1), plate, 1.2, 0.2)
+    edge = [(-5.6, -2.6), (-1.6, -5.0), (6.2, -5.0), (10.8, -1.7), (10.8, -1.15), (6.0, -4.4), (-1.3, -4.4)]
+    k.slab("Detail", side(-0.42, 1), edge, 0.84, 0.16)
+    for y, z in ((-1.2, -4.12), (1.2, -4.12), (3.6, -4.12), (5.8, -4.05), (7.9, -2.9), (9.4, -2.0)):
         for s in (1, -1):
             drum(k, "Hardware", (s * 0.5, y, z), (s * 0.8, y, z), 0.3, 6, 0.06)
     # A dark deck with cleats across it and bollards along both rails.
@@ -177,8 +180,8 @@ def receiver(k, p, small):
         deck(p, "Accent", 4.7, 1, box(-1.7, -7.6 + i * 0.65, 1.7, -7.2 + i * 0.65, 0.1), 0.25, 0.05)
     for s in (1, -1):
         k.horn("Gold", [V(s * 1.5, -5.8, 4.5), V(s * 1.5, -5.0, 4.75), V(s * 1.5, -2.8, 4.75), V(s * 1.5, -1.8, 4.5)], [0.34, 0.34, 0.34], 6)
-        drum(k, "Hardware", (s * 1.5, -4.4, 4.2), (s * 1.5, -3.6, 4.2), 0.55, 8)
-        drum(k, "Hardware", (s * 1.5, -4.2, 4.3), (s * 1.5, -3.8, 4.95), 0.3, 6)
+        # A foot under the middle of the handle.
+        k.slab("Hardware", frame((s * 1.5 - 0.4, -4.3, 4.2), X, Y), box(0, 0, 0.8, 0.7, 0.12), 0.3, 0.08)
     # The stern: a lantern of blue ice in a cage.
     z = 1.5
     drum(k, "Accent", (0, -9.5, z), (0, -8.8, z), 2.5, 14, 0.2)

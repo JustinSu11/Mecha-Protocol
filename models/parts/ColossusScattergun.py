@@ -15,7 +15,7 @@ PAINTS = {
     "Hardware": "#17191c",
     "Detail": "#a7adb5",
     "Red": "#bd3326",
-    "Rock": "#857160",
+    "Rock": "#7d7773",
 }
 MESHES = {
     "Primary": [("*", ("Primary",))],
@@ -85,29 +85,20 @@ def cartridge(p, at, d, r, long, sides=8):
 
 
 def bearing(p, small, x0, y=0.0, z=0.0, r=2.3, rim="Accent"):
-    """A round black bearing on each flank, out to the edge of the block."""
+    """A round bearing on each flank, out to the edge of the block: a thin black band, a metal plate, a silver ring and six bolts.
+    All of it is clean and low, so that the far model keeps it."""
     for s in (1, -1):
         out = lambda x: (s * x, y, z)
-        drum(p, "Hardware", out(x0), out(5.45), r - 0.45, 12)
-        p.turned("Hardware", out(5.0), out(5.75), [(0, r - 0.2), (0.2, r), (0.7, r), (1, r - 0.25)], 14)
-        p.turned(rim, out(4.75), out(5.15), [(0, r - 0.45), (0, r + 0.18), (1, r + 0.18), (1, r - 0.45), (0, r - 0.45)], 14)
-        p.turned(rim, out(5.65), out(5.88), [(0, r * 0.52), (0.6, r * 0.52), (1, r * 0.44)], 14)
-        p.turned("Detail", out(5.8), out(6.0), [(0, r * 0.26), (1, r * 0.19)], 6)
+        drum(p, "Hardware", out(x0), out(5.45), r - 0.45, 10)
+        p.turned("Hardware", out(5.0), out(5.7), [(0, r - 0.2), (0.2, r), (0.7, r), (1, r - 0.2)], 12)
+        p.turned(rim, out(4.75), out(5.15), [(0, r - 0.45), (0, r + 0.18), (1, r + 0.18), (1, r - 0.45), (0, r - 0.45)], 12)
+        p.turned(rim, out(5.55), out(5.85), [(0, r - 0.34), (0.5, r - 0.34), (1, r - 0.46)], 12)
+        p.turned("Detail", out(5.7), out(6.0), [(0, r * 0.38), (0, r * 0.54), (1, r * 0.5), (1, r * 0.38), (0, r * 0.38)], 12)
+        p.turned("Hardware", out(5.65), out(6.0), [(0, r * 0.26), (1, r * 0.2)], 6)
         for i in range(6):
             a = TAU * i / 6 + 0.3
-            small.bolt(frame((s * 5.74, y + math.cos(a) * r * 0.74, z + math.sin(a) * r * 0.74), (0, s, 0), (0, 0, 1)), 0, 0, 0, 0.18)
-
-
-def rock(p, stations, wide, seed, x=0.0):
-    """A long broken block of stone: at each (y, bottom, top) a ragged ring, shaken a bit so that the facets show."""
-    d = random.Random(seed)
-    rings = []
-    for y, lo, hi in stations:
-        w = wide * d.uniform(0.82, 1.05)
-        mid = (lo + hi) / 2 + d.uniform(-0.25, 0.25)
-        pts = [(-w * 0.55, lo), (w * 0.55, lo + d.uniform(0, 0.25)), (w, lo + 0.45), (w * d.uniform(0.75, 1.1), mid), (w, hi - 0.45), (w * 0.45, hi), (-w * 0.55, hi - d.uniform(0, 0.3)), (-w, hi - 0.5), (-w * d.uniform(0.75, 1.1), mid), (-w, lo + 0.45)]
-        rings.append([(x + a, y + d.uniform(-0.18, 0.18), b) for a, b in pts])
-    p.loft("Rock", FLAT, rings)
+            at = V(0, y + math.cos(a) * r * 0.66, z + math.sin(a) * r * 0.66)
+            p.turned("Detail", at + V(s * 5.78, 0, 0), at + V(s * 5.99, 0, 0), [(0, 0.21), (0.7, 0.21), (1, 0.15)], 5)
 
 
 Z0 = 0.8
@@ -120,44 +111,63 @@ def barrels(k, small):
         barrel(k, x, Z0, 0.98, 0.5, end)
         collar(k, "Detail", end - 1.9, end - 1.45, 0.9, 1.14, x, Z0, 8)
         collar(k, "Accent", 1.2, 1.9, 0.9, 1.24, x, Z0, 8)
-        collar(k, "Primary", 4.6, 5.35, 0.9, 1.2, x, Z0, 8)
+        collar(k, "Primary", 5.3, 6.05, 0.9, 1.2, x, Z0, 8)
         collar(k, "Detail", 7.2, 7.55, 0.9, 1.14, x, Z0, 8)
 
 
+def stone(p, ch, x0, x1, q, outline, chamfer=0.2):
+    """A block of cut stone from x0 to x1, drawn from the side as (y, height away from the barrels' axis), counterclockwise for q = 1."""
+    pts = [(y, Z0 + q * h) for y, h in outline]
+    p.slab(ch, side(x0, 1), pts if q > 0 else pts[::-1], x1 - x0, chamfer)
+
+
+# The two blocks of one jaw, and the three stones that the crack leaves on an outer flank.
+NEAR = [(1.95, 0.35), (3.4, 0.65), (3.4, 3.1), (2.35, 3.1), (1.95, 2.65)]
+FAR = [(3.6, 0.75), (5.1, 1.15), (5.1, 2.15), (4.5, 2.8), (3.6, 2.8)]
+JAW = [(1.95, 0.35), (5.05, 1.12), (5.05, 2.15), (4.5, 2.75), (3.6, 2.75), (3.4, 3.05), (2.35, 3.05), (1.95, 2.65)]
+CRACKED = (
+    [(1.95, 0.35), (5.1, 1.15), (5.1, 1.55), (4.45, 1.82), (3.85, 1.55), (3.3, 1.78), (2.65, 1.3), (1.95, 1.38)],
+    [(1.95, 1.62), (2.65, 1.55), (3.28, 2.02), (3.5, 2.55), (3.62, 3.1), (2.35, 3.1), (1.95, 2.65)],
+    [(3.55, 1.95), (4.02, 1.72), (4.55, 2.02), (5.1, 1.72), (5.1, 2.15), (4.5, 2.8), (3.9, 2.8), (3.72, 2.48)],
+)
+
+
 def comb(k, p, small):
-    """The big rock piece: five stone teeth between and beside the barrels. Each splits into two jaws that open toward the front,
-    with the barrels showing in the gap."""
-    for i, (x, wide, far) in enumerate(((0.0, 0.42, 9.9), (2.64, 0.42, 9.0), (-2.64, 0.42, 9.0), (5.24, 0.58, 8.0), (-5.24, 0.58, 8.0))):
+    """The big rock piece: five stone teeth between and beside the barrels, each a jaw of thick blocks above and below that opens a
+    little toward the front. Iron straps hold the blocks, and the melt shows in a branching crack on the outer flanks."""
+    for x, wide in ((0.0, 0.48), (2.64, 0.48), (-2.64, 0.48), (5.24, 0.58), (-5.24, 0.58)):
+        outer = abs(x) > 4
+        s = 1 if x > 0 else -1
         for q in (1, -1):
-            # (y, inner side, outer side), as a height away from the barrels' axis.
-            run = [(1.5, 0.25, 1.75), (2.8, 0.45, 2.35), (4.1, 0.55, 2.05), (5.2, 0.9, 3.0), (6.4, 1.05, 2.65), (far - 1.1, 1.45, 3.4), (far, 1.9, 2.7)]
-            rock(k, [(y, *sorted((Z0 + q * lo, Z0 + q * hi))) for y, lo, hi in run], wide, 7 + i * 5 + q, x)
-            # Iron straps hold the stones, with a copper bolt on each.
-            for y, lo, hi in ((3.2, 0.3, 2.4), (far - 1.9, 1.0, 3.1)):
-                k.slab("Hardware", frame((x - wide - 0.14, y - 0.3, Z0 + q * hi - 0.3), X, Y), box(0, 0, 2 * wide + 0.28, 0.6, 0.12), 0.6, 0.1)
-                if y > 4:
-                    drum(k, "Accent", (x, y, Z0 + q * hi), (x, y, Z0 + q * (hi + 0.55)), 0.27, 6, 0.07)
-                else:
-                    small.bolt(frame((x, y, Z0 + q * (hi + 0.3)), X, (0, q, 0)), 0, 0, 0, 0.2)
-    for s in (1, -1):
-        # Fire in the cracks of the outer stones.
-        for q in (1, -1):
-            pts = [(s * 5.82, y, Z0 + q * h) for y, h in ((3.7, 1.0), (4.5, 1.7), (5.1, 1.35), (6.1, 2.25), (6.7, 1.75))]
-            pipe(k, "Glow", pts, 0.17, 4, 1)
+            if outer:
+                stone(k, "Rock", *sorted((s * 4.66, s * 5.46)), q, JAW)
+                stone(k, "Glow", *sorted((s * 5.4, s * 5.6)), q, [(2.05, 0.8), (4.95, 1.4), (4.95, 2.0), (4.4, 2.65), (3.5, 2.9), (2.05, 2.3)], 0.04)
+                for shape in CRACKED:
+                    stone(k, "Rock", *sorted((s * 5.43, s * 5.94)), q, shape, 0.13)
+            else:
+                stone(k, "Rock", x - wide, x + wide, q, NEAR)
+                stone(k, "Rock", x - wide, x + wide, q, FAR)
+            for y, top in ((2.75, 3.1), (4.05, 2.8)):
+                z = Z0 + q * top
+                x0, x1 = (min(s * 4.56, s * 5.99), max(s * 4.56, s * 5.99)) if outer else (x - wide - 0.14, x + wide + 0.14)
+                if outer:
+                    # On the flank the stone is the wider one: the strap stops at the crack's side.
+                    x0, x1 = sorted((s * 4.52, s * 5.98))
+                k.slab("Hardware", frame((x0, y - 0.3, z - 0.25), X, Y), box(0, 0, x1 - x0, 0.6, 0.12), 0.5, 0.1)
+                mid = (x0 + x1) / 2
+                drum(k, "Accent", (mid, y, z), (mid, y, z + q * 0.42), 0.32, 6, 0.07)
     # Light between the barrels.
     for x in (-2.64, 0, 2.64):
         for q in (1, -1):
-            k.slab("Glow", frame((x - 0.18, 2.4, Z0 + q * 0.3 - 0.15), X, Y), box(0, 0, 0.36, 3.6, 0.1), 0.3, 0.05)
+            k.slab("Glow", frame((x - 0.18, 2.3, Z0 + q * 0.3 - 0.15), X, Y), box(0, 0, 0.36, 2.7, 0.1), 0.3, 0.05)
     # The spine of the comb: two heavy crossbars in green, with steel pins.
     for q in (1, -1):
         z = Z0 + q * 1.85
-        drum(k, "Hardware", (-5.6, 1.5, z), (5.6, 1.5, z), 0.55, 8)
+        drum(k, "Hardware", (-4.9, 1.1, z), (4.9, 1.1, z), 0.55, 8)
         for x, w in ((-4.0, 2.0), (-1.33, 1.9), (1.33, 1.9), (4.0, 2.0)):
-            k.slab("Primary", frame((x - w / 2, 0.55, z + q * 0.45 - 0.35), X, Y), box(0, 0, w, 1.9, 0.35), 0.7, 0.16)
+            k.slab("Primary", frame((x - w / 2, 0.2, z + q * 0.45 - 0.35), X, Y), box(0, 0, w, 1.8, 0.35), 0.7, 0.16)
             for dx in (-0.45, 0.45):
                 small.bolt(frame((x + dx, 1.1, z + q * 0.8), X, (0, q, 0)), 0, 0, 0, 0.18)
-        for s in (1, -1):
-            drum(k, "Accent", (s * 5.5, 1.5, z), (s * 5.95, 1.5, z), 0.72, 8)
 
 
 def receiver(k, p, small):

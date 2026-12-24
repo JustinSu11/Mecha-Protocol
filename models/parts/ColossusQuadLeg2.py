@@ -17,7 +17,7 @@ PAINTS = dict(
     Glow="#ff5a14",
 )
 GLOW = "#ff5a14"
-PLAIN = 9800
+PLAIN = 10500
 MESHES = {}
 for node, cap in (("thigh", "Thigh"), ("shin", "Shin"), ("foot", "Foot")):
     for channel, holds in (
@@ -253,12 +253,44 @@ def hexring(c, d, r):
     return [tuple(c + u * math.cos(TAU * i / 6 + TAU / 12) * r + v * math.sin(TAU * i / 6 + TAU / 12) * r) for i in range(6)]
 
 
-def hexcol(q, ch, a, b, r, c=0.28, r2=None):
-    """A six-sided block with chamfered ends."""
+def hexcol(q, ch, a, b, r, c=0.28, r2=None, chip=None):
+    """A six-sided block with chamfered ends. `chip` knocks off that corner of its far end."""
     a, b = V(a), V(b)
     d = (b - a).normalized()
     r2 = r if r2 is None else r2
-    q.loft(ch, FLAT, [hexring(a, d, r - c), hexring(a + d * c, d, r), hexring(b - d * c, d, r2), hexring(b, d, r2 - c)])
+    rings = [hexring(a, d, r - c), hexring(a + d * c, d, r), hexring(b - d * c, d, r2), hexring(b, d, r2 - c)]
+    if chip is not None:
+        for k, back, inward in ((2, 0.9, 0.0), (3, 0.9, 0.12)):
+            p = Vector(rings[k][chip]) - d * back
+            rings[k][chip] = tuple(p.lerp(b - d * back, inward))
+    q.loft(ch, FLAT, rings)
+
+
+def drums(q, ch, a, b, r, seed):
+    """One stretch of a column. Real basalt splits into drums: every few studs a cracked joint with a small step in width and a
+    knocked-off corner, and at every third joint a thin seam where the lava shows."""
+    d = (b - a).normalized()
+    long = (b - a).length
+    n = max(math.ceil(long / 3.1), 1)
+    rnd = random.Random(seed * 7 + 1)
+    cuts = [0.0] + [long * (j + rnd.uniform(-0.1, 0.1)) / n for j in range(1, n)] + [long]
+    wide = [r * (1.0, 0.94, 1.01, 0.96)[(j + seed) % 4] for j in range(n)]
+    rings = [hexring(a, d, wide[0] - 0.3), hexring(a + d * 0.3, d, wide[0])]
+    for j in range(1, n):
+        c = a + d * cuts[j]
+        end = hexring(c - d * 0.1, d, wide[j - 1])
+        k = (j * 2 + seed) % 6
+        end[k] = tuple(Vector(end[k]).lerp(c - d * 0.1, 0.1) - d * 0.8)
+        rings.append(end)
+        if (j + seed) % 3 == 1:
+            rings.append(hexring(c - d * 0.02, d, wide[j - 1] - 0.1))
+            q.loft(ch, FLAT, rings)
+            rings = [hexring(c + d * 0.12, d, wide[j] - 0.1)]
+        elif abs(wide[j] - wide[j - 1]) < 0.15:  # where the step is too small to see, a groove marks the joint
+            rings.append(hexring(c, d, min(wide[j - 1], wide[j]) - 0.16))
+        rings.append(hexring(c + d * (0.22 if (j + seed) % 3 == 1 else 0.12), d, wide[j]))
+    rings += [hexring(b - d * 0.3, d, wide[-1]), hexring(b, d, wide[-1] - 0.3)]
+    q.loft(ch, FLAT, rings)
 
 
 def column(p, a, b, r, ch, cuts, bands=(), cracks=(), caps=(True, True), seed=0, window=None):
@@ -277,7 +309,8 @@ def column(p, a, b, r, ch, cuts, bands=(), cracks=(), caps=(True, True), seed=0,
     for i, (t0, t1) in enumerate(spans):
         lo = a.lerp(b, t0) + d * (0.55 if i else 0)
         hi = a.lerp(b, t1) - d * (0.55 if i < len(spans) - 1 else 0)
-        hexcol(p.far, ch, lo, hi, r * (1.0, 0.94, 1.03, 0.96, 1.0)[(i + seed) % 5], 0.3)
+        wide = r * (1.0, 0.94, 1.03, 0.96, 1.0)[(i + seed) % 5]
+        drums(p.far, ch, lo, hi, wide, seed + i)
         if window:
             hexcol(p.far, "Glow", lo + d * 0.5, hi - d * 0.5, r * 0.8, 0.05)
             # The broken end: a burning stump.
@@ -295,8 +328,8 @@ def column(p, a, b, r, ch, cuts, bands=(), cracks=(), caps=(True, True), seed=0,
     other = "Secondary" if ch == "Primary" else "Primary"
     for end, way, wanted in ((a, -d, caps[0]), (b, d, caps[1])):
         if wanted:
-            hexcol(p.far, other, end - way * 0.1, end + way * 0.55, r * 0.74, 0.2)
-            spun(p.far, "Accent", end + way * 0.45, end + way * 1.0, [(0, r * 0.34), (1, r * 0.26)], 6)
+            p.far.loft(other, FLAT, [hexring(end - way * 0.1, way, r * 0.74), hexring(end + way * 0.35, way, r * 0.74), hexring(end + way * 0.55, way, r * 0.74 - 0.2)])
+            spun(p.far, "Accent", end + way * 0.45, end + way * 1.0, [(0, r * 0.34), (1, r * 0.26)], 4)
             spun(p.trim, "Detail", end + way * 0.9, end + way * 1.25, [(0, r * 0.16), (1, r * 0.12)], 6)
     for t in bands:
         c = a.lerp(b, t)
@@ -312,7 +345,7 @@ def column(p, a, b, r, ch, cuts, bands=(), cracks=(), caps=(True, True), seed=0,
         out = (out - d * out.dot(d)).normalized()
         c = a.lerp(b, t) + out * r * 0.866 * 0.99
         f = face(c, d, out.cross(d), out)
-        line = [(-1.7, -0.45), (-0.6, -0.05), (-0.1, -0.5), (0.5, 0.15), (1.7, 0.4), (0.6, 0.45), (0.0, -0.05), (-0.6, 0.35)]
+        line = [(-1.7, -0.45), (-0.1, -0.5), (0.5, 0.15), (1.7, 0.4), (0.0, -0.05), (-0.6, 0.35)]
         p.far.slab("Glow", f, line, 0.18, 0.02)
 
 
@@ -343,14 +376,14 @@ def cuff(p, r=3.5):
 
 
 def shin(p):
-    drum(p, KNEE, 2.8, 6.3)
+    drum(p, KNEE, 2.8, 6.3, sides=10)
     inside(p)
     # The frame the columns are clamped to, and the lava in the middle of the bundle.
     a, b = on(-3.0, 3.6), on(20.0, 2.4)
     hexcol(p.far, "Glow", a, b, 2.6, 0.5)
     for t in (0.08, 0.3, 0.52, 0.74, 0.96):
         c = a.lerp(b, t)
-        hexcol(p.far, "Hardware", c - SHIN * 0.45, c + SHIN * 0.45, 3.0, 0.15)
+        p.far.loft("Hardware", FLAT, [hexring(c - SHIN * 0.45, SHIN, 3.0), hexring(c + SHIN * 0.45, SHIN, 3.0)])
         bar(p, on((c - KNEE).dot(SHIN), 0.0), c, 0.75)
     for i, (y, h0, t0, t1, h1, r, ch) in enumerate(COLUMNS):
         a, b = on(t0, h0, y), on(t1, h1, y)
@@ -367,6 +400,13 @@ def shin(p):
         if abs(y) < 3 and len(spans) > 2:
             cracks.append(((spans[1] + spans[2]) / 2, FRONT))
         column(p, a, b, r, ch, cuts, bands, cracks, seed=i, window=window)
+    # A short broken column that stands on the knee and leans on the two peaks behind it, in a copper strap.
+    low_, high_ = on(-1.4, 1.7, -2.3), on(-6.4, 3.3, -2.5)
+    hexcol(p.far, "Secondary", low_, high_, 1.45, 0.25, chip=1)
+    hexcol(p.far, "Glow", high_ - (high_ - low_).normalized() * 0.3, high_ + (high_ - low_).normalized() * 0.15, 0.95, 0.1)
+    c = low_.lerp(high_, 0.62)
+    hexcol(p.far, "Accent", c - (high_ - low_).normalized() * 0.45, c + (high_ - low_).normalized() * 0.45, 1.75, 0.18)
+    bar(p, c, on((c - KNEE).dot(SHIN), 5.2, -3.4), 0.55)
     # Tie rods through the bundle, with a nut outside the outermost column.
     for t, h, wide in ((6.4, 3.4, 7.2), (14.2, 2.8, 7.2)):
         c = on(t, h)
@@ -406,7 +446,7 @@ def thigh(p):
 
 
 def foot(p):
-    drum(p, ANKLE, 2.0, 3.1)
+    drum(p, ANKLE, 2.0, 3.1, sides=10)
     d = (TIP - ANKLE).normalized()
     long = (TIP - ANKLE).length
 

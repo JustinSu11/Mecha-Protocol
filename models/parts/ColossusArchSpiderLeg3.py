@@ -37,23 +37,59 @@ def vein(k, seg, points, half=0.3, high=0.3, ch="Glow"):
                       for t, h, y in points])
 
 
+def stump(k, seg, t, y, h0, h1, r, turn=0.0):
+    """A short basalt column of the shin: six dark sides and a weathered top cut at a slant. Its foot is buried, so it has none."""
+    low, top = ([seg(t + math.cos(a) * r * q, h + math.cos(a) * slant, y + math.sin(a) * r * q) for a in (TAU * i / 6 + turn for i in range(6))]
+                for h, q, slant in ((h0, 1.0, 0.0), (h1, 0.92, 0.32)))
+    bm = k.mesh["Primary"]
+    for i in range(6):
+        j = (i + 1) % 6
+        bm.faces.new([bm.verts.new(p) for p in (low[i], low[j], top[j], top[i])])
+    bm = k.mesh["Secondary"]
+    bm.faces.new([bm.verts.new(p) for p in top])
+
+
 # the volcano: how far out of the thigh, and its radius there
 CONE = ((2.1, 3.3), (3.1, 4.75), (4.5, 3.8), (5.0, 4.15), (6.4, 3.0), (6.9, 3.35), (8.2, 2.7))
 MOUTH = 17.1
 
 
+STREAMS = (1, 4, 6, 9)
+
+
 def cone_point(T, i, h, r, sides=11):
     a = TAU * i / sides
-    f = (1.0, 0.9, 1.04, 0.93, 1.02, 0.88, 1.05, 0.95, 0.9, 1.03, 0.92)[int(i) % sides]
-    f *= 1.0 + 0.11 * math.sin(int(i) * 7.3 + h * 4.1)  # crags, not a turned cone
+    f = (1.04, 0.74, 1.08, 1.03, 0.74, 1.07, 0.74, 1.05, 1.02, 0.74, 1.06)[int(i) % sides]
+    if int(i) % sides not in STREAMS:
+        f *= 1.0 + 0.07 * math.sin(int(i) * 7.3 + h * 4.1)  # crags, not a turned cone
     h += 0.35 * math.sin(int(i) * 3.7 + h * 2.3) if h > 3.5 else 0.0
     return T(MOUTH + math.cos(a) * r * f, h, math.sin(a) * r * f)
+
+
+def cone_radius(h):
+    for (h0, r0), (h1, r1) in zip(CONE, CONE[1:]):
+        if h <= h1:
+            return r0 + (r1 - r0) * (h - h0) / (h1 - h0)
+    return CONE[-1][1]
+
+
+def ledge(k, T, i, h, wide, tall):
+    """A shelf of rock on the slope of the mountain, with a flat top and hard edges."""
+    r = cone_radius(h) + 0.25
+    rings = []
+    for hh, rr, w in ((h, r - 0.45, wide * 0.7), (h + tall * 0.45, r + 0.2, wide), (h + tall, r, wide * 0.8)):
+        ring = []
+        for a, q in ((i - w / 2, -1.6), (i - w / 2, 0.0), (i + w / 2, 0.0), (i + w / 2, -1.6)):
+            ang = TAU * a / 11
+            ring.append(tuple(T(MOUTH + math.cos(ang) * (rr + q), hh, math.sin(ang) * (rr + q))))
+        rings.append(ring)
+    k.loft("Secondary", FLAT, rings)
 
 
 def volcano(k, m):
     T = THIGH
     n = 11
-    top = [cone_point(T, i, CONE[-1][0] + (0.8 if i % 2 else -0.3), CONE[-1][1]) for i in range(n)]
+    top = [cone_point(T, i, CONE[-1][0] + (-0.5 if i in STREAMS else 0.8 if i % 2 else 0.35), CONE[-1][1]) for i in range(n)]
     outer = [[cone_point(T, i, h, r) for i in range(n)] for h, r in CONE[:-1]] + [top]
     inner = [cone_point(T, i, CONE[-1][0] + (0.3 if i % 2 else -0.45), 2.0) for i in range(n)]
     floor = [cone_point(T, i, 5.9, 1.7) for i in range(n)]
@@ -63,19 +99,21 @@ def volcano(k, m):
     k.turned("Glow", T(MOUTH, 8.0), T(MOUTH, 9.2), [(0, 1.3), (0.6, 0.9), (1, 0.25)], 8)
     for t, y in ((0.5, 1.0), (-0.8, -0.6)):
         crystal(k, T(MOUTH + t, 8.2, y), T.n + T.u * t * 0.4 + SIDE * y * 0.3, 1.7, 0.4, 4)
-    # streams of lava that run down the creases of the mountain, half sunk in them
-    for i in (1, 4, 6, 9):
-        way = [cone_point(T, i, h, r - 0.02) for h, r in reversed(CONE[1:])]
-        way[0] = top[i]
-        pipe(k, "Glow", way, lambda u: 0.5 - 0.22 * u, 4, 1)
-    # stumps of basalt columns that stick out of the slopes, as on the thigh
-    for i, h, long in ((0, 4.0, 1.5), (2.5, 5.6, 1.2), (5, 3.9, 1.7), (7.5, 5.4, 1.3), (8.5, 3.8, 1.2), (10, 6.2, 1.0), (3, 3.7, 1.0)):
-        a_ = TAU * i / 11
-        out = T.u * math.cos(a_) + SIDE * math.sin(a_)
-        base = T(MOUTH, h - 1.2) + out * 2.7
-        top_ = T(MOUTH, h) + out * (3.6 + long * 0.45)
-        k.turned("Primary", base, top_, [(0, 1.0), (1, 0.85)], 6)
-        k.turned("Secondary", top_ - (top_ - base).normalized() * 0.1, top_ + (top_ - base).normalized() * 0.35, [(0, 0.62), (1, 0.5)], 6)
+    # streams of lava that lie deep in the creases, with rock standing on both sides, and end under the collar
+    for i in STREAMS:
+        rings = []
+        for n, (h, r) in enumerate(CONE[1:]):
+            last = n == len(CONE) - 2
+            left, mid, right = (cone_point(T, j, h, r) for j in (i - 1, i, i + 1))
+            if last:
+                left, mid, right = top[i - 1], top[i], top[(i + 1) % 11]
+            out = (mid - T(MOUTH, h)).normalized()
+            rings.append([tuple(mid.lerp(left, 0.3)), tuple(mid.lerp(right, 0.3)), tuple(mid - out * 0.3)])
+        k.loft("Glow", FLAT, rings)
+    # ledges of rock on the slopes between the streams
+    for i, h, wide, tall in ((2.5, 3.5, 1.7, 1.3), (2.3, 5.5, 1.3, 1.2), (8.0, 3.6, 1.7, 1.3), (7.7, 5.6, 1.3, 1.2), (0.0, 4.6, 1.1, 1.2), (5.0, 4.4, 1.1, 1.2), (10.3, 5.9, 0.9, 1.0),
+                             (5.1, 6.4, 0.9, 1.0)):
+        ledge(k, T, i, h, wide, tall)
     # an iron collar with bolts holds the mountain, on a saddle over the knee
     k.turned("Accent", T(MOUTH, 2.75), T(MOUTH, 3.45), [(0, 4.55), (0.5, 5.1), (1, 4.75)], 11)
     for i in range(11):
@@ -114,7 +152,7 @@ def thigh(k, m):
         prism(k, "Accent", T, oct2(1.7, 13.4, -0.55, 0.8, 0.3), s * 3.4, s * 4.0, 0.14)
         for t in (2.8, 6.3, 9.8, 12.4):
             prism(k, "Hardware", T, oct2(t - 0.7, t + 0.7, -1.0, 1.3, 0.3), s * 3.75, s * 4.3, 0.1)
-            bolt(k, T(t, 0.15, s * 4.3), SIDE * s, 0.46, "Detail")
+            bolt(m, T(t, 0.15, s * 4.3), SIDE * s, 0.46, "Detail")
         for t in (4.5, 8.1, 11.1):
             vein(k, T, [(t - 0.7, -0.5, s * 3.95), (t, 0.55, s * 3.95), (t + 0.3, -0.05, s * 3.95), (t + 0.9, 0.6, s * 3.95)], 0.22, 0.22)
     volcano(k, m)
@@ -154,10 +192,21 @@ def shin(k, m):
             prism(k, ch, S, [(t0 + 0.1, h + 0.25), (t0 + 1.4, h + 0.15), (t1 - 0.45, h + 0.45), (t1 - 1.0, h + 0.85), (t0 + 0.6, h + 0.8)], s * (hy + 0.3), s * (hy + 0.8), 0.14)
             vein(k, S, [(t0 - 0.1, h - 0.3, s * (hy + 0.45)), (mid - 0.8, h + 0.25, s * (hy + 0.45)), (mid + 0.3, h - 0.15, s * (hy + 0.45)), (t1 - 0.2, h + 0.2, s * (hy + 0.45))], 0.27, 0.22)
             for t, dh in ((t0 + 0.55, -0.8), (t1 - 1.5, -0.8)):
-                bolt(k, S(t, h + dh, s * (hy + 0.8)), SIDE * s, 0.33, "Detail")
-        # short columns along the ridge
-        for j, t in enumerate((mid - 1.25, mid + 0.95)):
-            column(k, m, S, t, 0.55 if j else -0.55, h + hh - 0.7, h + hh + 0.65 + 0.35 * j, 0.95, -0.55)
+                bolt(m, S(t, h + dh, s * (hy + 0.8)), SIDE * s, 0.33, "Detail")
+    # basalt columns of different heights over the whole outer face, down to the lower end, with lava between their feet
+    for i, rings in enumerate(PLATES):
+        (ta, ha, hha, hya), (tb, hb, hhb, hyb) = rings[1], rings[2]
+        h, hy = (ha + hha + hb + hhb) / 2, (hya + hyb) / 2
+        if i < 3:
+            prism(k, "Glow", S, oct2(ta, tb - 0.4, h - 0.7, h + 0.12, 0.2), -hy * 0.42, hy * 0.42, 0.1)
+            spots = ((0.1, -0.66, 0.5), (0.02, 0.0, 1.0), (0.3, 0.64, 0.2), (0.62, -0.62, 0.9), (0.76, 0.04, 0.45), (0.86, 0.68, 0.7))
+        else:
+            spots = ((0.05, -0.55, 0.6), (0.12, 0.4, 0.95), (0.8, -0.05, 0.45), (1.55, 0.1, 0.25))
+        for j, (u, y, high) in enumerate(spots):
+            t = ta + (tb - ta) * u
+            top = h if i < 3 or u < 0.5 else h - (u - 0.5) * 1.7
+            side = abs(y) > 0.3
+            stump(k, S, t, y * hy, top - (2.0 if side else 1.0), top + high - (0.45 if side else 0.0), 1.2 if i < 3 else 0.95, (i + j) * 0.4)
     for t, h, hh, hy in ((8.25, 2.2, 1.95, 2.95), (14.1, 2.35, 2.15, 3.3), (19.2, 2.0, 1.95, 2.95)):
         band(k, m, S, t, h, hh, hy, 0.75)
     for s in (1, -1):
@@ -195,7 +244,7 @@ def foot(k, m):
             k.loft("Glow", FLAT, [[tuple(F(t, s * (h + b), y + a + dy)) for a, b in ((-0.22, -0.3), (0.22, -0.3), (0.12, 0.3), (-0.12, 0.3))]
                                   for t, h, dy in ((3.7, 1.55, 0.0), (5.0, 1.45, 0.14), (6.2, 1.35, -0.12), (8.2, 1.1, 0.1), (9.6, 0.9, 0.0))])
         for a in (-1.7, 0.0, 1.7):
-            bolt(k, F(10.45, s * 1.0, a), way, 0.34, "Detail")
+            bolt(m, F(10.45, s * 1.0, a), way, 0.34, "Detail")
             rivet_(m, F(2.95, s * 1.98, a * 0.8), way, 0.28, "Detail")
 
 

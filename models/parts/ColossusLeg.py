@@ -16,7 +16,7 @@ PAINTS = dict(
     Detail="#8b9096",
     Glow="#ffd650",
 )
-PLAIN = 10300
+PLAIN = 10500
 GLOW = "#ffd650"
 V = Vector
 Xv, Yv, Zv = V(X), V(Y), V(Z)
@@ -105,13 +105,13 @@ def hose(p, pts, r):
     pipe(p.far, "Hardware", pts, r, 5, 2)
 
 
-def drum(p, at, r, half, ring="Accent", cap="Secondary", light=True):
+def drum(p, at, r, half, ring="Accent", cap="Secondary", light=True, sides=12):
     """A joint across the leg: a clean dark drum with raised rings, a flange, a hub and a lit eye on both ends. Close up it has
     cooling ribs, clamp blocks and bolts."""
     at = V(at)
     low = [(0, r * 0.74), (0.06, r), (0.2, r), (0.21, r * 0.84), (0.42, r * 0.84), (0.43, r * 0.97), (0.57, r * 0.97), (0.58, r * 0.84),
            (0.79, r * 0.84), (0.8, r), (0.94, r), (1, r * 0.74)]
-    spun(p.far, "Hardware", at - Xv * half, at + Xv * half, low, 12)
+    spun(p.far, "Hardware", at - Xv * half, at + Xv * half, low, sides)
     for t in (0.25, 0.31, 0.37, 0.62, 0.68, 0.74):
         c = at - Xv * half + Xv * 2 * half * t
         spun(p.trim, "Detail", c - Xv * half * 0.018, c + Xv * half * 0.018, [(0, r * 0.86), (0.2, r * 0.94), (0.8, r * 0.94), (1, r * 0.86)], 24)
@@ -121,7 +121,7 @@ def drum(p, at, r, half, ring="Accent", cap="Secondary", light=True):
         spun(p.trim, ring, at + way * r * 0.9, at + way * (r * 0.97 + 0.3), [(0, 0.45), (0.7, 0.45), (1, 0.3)], 6)
     for s in (-1, 1):
         e = at + Xv * s * half
-        spun(p.far, ring, e - Xv * s * 0.2, e + Xv * s * 0.4, [(0, r * 0.85), (0.6, r * 0.85), (1, r * 0.7)], 12)
+        spun(p.far, ring, e - Xv * s * 0.2, e + Xv * s * 0.4, [(0, r * 0.85), (0.6, r * 0.85), (1, r * 0.7)], sides)
         boltring(p.trim, e + Xv * s * 0.38, Yv, Zv * s, r * 0.63, 10, r * 0.085, 0.2, "Detail")
         spun(p.far, cap, e + Xv * s * 0.3, e + Xv * s * 0.85, [(0, r * 0.47), (0.6, r * 0.47), (1, r * 0.38)], 8)
         if light:
@@ -143,10 +143,10 @@ def core(p, stations, seed=1, sides=16, cuts=4):
     p.loft("Glow", FLAT, rings)
 
 
-def band(p, y, z, rx, ry, r, ch="Accent", studs=8):
+def band(p, y, z, rx, ry, r, ch="Accent", studs=8, n=16, sides=4):
     """A clamp band around the core."""
-    path = [V((math.cos(TAU * i / 16) * rx, y + math.sin(TAU * i / 16) * ry, z)) for i in range(17)]
-    pipe(p.far, ch, path, r, 4, 1)
+    path = [V((math.cos(TAU * i / n) * rx, y + math.sin(TAU * i / n) * ry, z)) for i in range(n + 1)]
+    pipe(p.far, ch, path, r, sides, 1)
     for i in range(studs):
         a = TAU * (i + 0.5) / studs
         way = V((math.cos(a), math.sin(a), 0))
@@ -260,6 +260,34 @@ def make(name, paints, parts, ring="Accent"):
 
 
 # ---------------------------------------------------------------- the Titan Leg
+# The far model is what every mech carries, so the gold edges and the dark slots are clean low shapes that it keeps.
+
+
+def ridge(p, pts, out, w, h, ch="Accent", closed=False):
+    """A raised strip with three sides along the points, its flat side on the plate."""
+    pts, out = [V(a) for a in pts], V(out).normalized()
+    rings = []
+    for i, c in enumerate(pts):
+        last, next_ = (i - 1) % len(pts) if closed else max(i - 1, 0), (i + 1) % len(pts) if closed else min(i + 1, len(pts) - 1)
+        side = (pts[next_] - pts[last]).cross(out).normalized()
+        rings.append([tuple(c + side * w - out * 0.1), tuple(c + out * h), tuple(c - side * w - out * 0.1)])
+    p.far.loft(ch, FLAT, rings, not closed)
+
+
+def edged(p, place, out, thick=0.9, rim="Accent", bolts=6, r=0.3, rimr=0.24):
+    """`trimmed`, with a gold edge that stays on the far model."""
+    trimmed(p, place, out, thick, rim, bolts, r, rimr)
+    if rim:
+        vs, us = (-0.95, -0.4, 0.4, 0.95), (0.0,)
+        uv = [(-0.93, v) for v in vs] + [(u, 0.95) for u in us] + [(0.93, v) for v in reversed(vs)] + [(u, -0.95) for u in reversed(us)]
+        ridge(p, [place(u, v, thick) for u, v in uv], out, rimr * 1.15, rimr * 1.05, rim, True)
+
+
+def slots(p, place, out, u, v, du, n=3, step=0.14, thick=0.9, ch="Hardware"):
+    """`vents`, with slats that stay on the far model."""
+    vents(p, place, out, u, v, du, n, step, thick, ch)
+    for i in range(n):
+        ridge(p, [place(u - du, v - i * step, thick), place(u + du, v - i * step, thick)], out, 0.22, 0.3, ch)
 
 
 def window(p, x, y, z, s, r):
@@ -276,9 +304,9 @@ def window(p, x, y, z, s, r):
 
 
 def thigh(p):
-    drum(p, HIP, 3.0, 4.5)
+    drum(p, HIP, 3.0, 4.5, sides=10)
     bar(p, (0, -0.4, 23.0), HIP, 2.0, ribs=False)
-    core(p, [(0.0, 18.8, 2.2, 2.4), (0.9, 15.5, 3.45, 3.1), (1.3, 11.0, 3.4, 3.1), (1.9, 6.6, 2.9, 2.7), (2.3, 4.2, 1.8, 1.8)], 3)
+    core(p, [(0.0, 18.8, 2.2, 2.4), (0.9, 15.5, 3.45, 3.1), (1.3, 11.0, 3.4, 3.1), (1.9, 6.6, 2.9, 2.7), (2.3, 4.2, 1.8, 1.8)], 3, 12, 2)
 
     # The walls: three bronze plates on each flank, with the light in the joints between them.
     for s in (-1, 1):
@@ -289,12 +317,15 @@ def thigh(p):
             (7.5, 1.6, 8.8, 5.9, 3.75, [0.56, 0.84, 1.0, 1.04]),
         )):
             place = shield(p, "Primary", (s * x, y, z), Zv, out, w, h, shape, 0.13, 1.05)
-            trimmed(p, place, out, 1.05, "Accent", 6, 0.34)
+            edged(p, place, out, 1.05, "Accent", 6, 0.34)
+            for v in (-0.5, 0.0, 0.5):  # ribs inside the front of the wall
+                ridge(p, [place(s * u, v, 0) for u in (0.2, 0.9)], -out, 0.42, 0.45, "Secondary")
+            ridge(p, [place(s * 0.88, v, 0) for v in (-0.85, 0.0, 0.85)], -out, 0.36, 0.5)
             if k == 1:  # a window into the furnace, in a slate frame with bars
                 window(p, s * (x + 0.75), y, z, s, 2.35)
             else:
                 hatch(p, place, out, -0.22 * s if k == 0 else 0.2 * s, 0.08, 3.2, 2.7, "Secondary", 1.05)
-                vents(p, place, out, 0.45 * s if k == 0 else -0.45 * s, 0.35, 0.26, 4, 0.22, 1.05)
+                slots(p, place, out, 0.45 * s if k == 0 else -0.45 * s, 0.35, 0.26, 4, 0.22, 1.05)
         # Hinges that hold one plate to the next, over the light.
         for z, y, x in ((16.9, 0.6, 4.5), (10.6, 1.3, 4.45)):
             for dy in (-2.6, 2.6):
@@ -307,18 +338,18 @@ def thigh(p):
     for k, (z, y, w, h, up) in enumerate(((19.6, 3.75, 4.4, 4.3, (0, -0.22, 1)), (13.8, 4.75, 4.9, 4.7, (0, -0.06, 1)), (8.0, 4.85, 4.0, 4.5, (0, 0.14, 1)))):
         out = V((0, V(up).z, -V(up).y))
         place = shield(p, "Secondary", (0, y - 0.3, z), up, out, w, h, [[0.6, 0.95, 1.0, 0.8], [0.9, 1.0, 1.0, 0.9], [0.55, 0.85, 1.0, 1.0]][k], 0.28, 0.95)
-        trimmed(p, place, out, 0.95, "Accent", 4, 0.28, 0.18)
+        edged(p, place, out, 0.95, "Accent", 4, 0.28, 0.18)
         spine = shield(p, "Primary", V((0, y + 0.55, z)), up, out, w * 0.36, h * 0.74, [0.6, 1.0, 1.0, 0.6], 0.2, 0.5, p.far)
-        vents(p, spine, out, 0, 0.45, 0.6, 3, 0.45, 0.5)
+        slots(p, spine, out, 0, 0.45, 0.6, 3, 0.45, 0.5)
     for z, y, rx, ry in ((16.7, 1.0, 3.55, 3.25), (10.9, 1.35, 3.55, 3.25), (5.6, 2.0, 2.9, 2.9)):
-        band(p, y, z, rx, ry, 0.34)
+        band(p, y, z, rx, ry, 0.34, n=10, sides=3)
 
     # The back: a slate haunch plate high up, and two rams under it.
     out = V((0, -1, 0.14))
     place = shield(p, "Secondary", (0, -2.7, 16.3), (0, 0.14, 1), out, 5.4, 6.6, [0.6, 0.95, 1.0, 0.75], 0.25, 0.9)
-    trimmed(p, place, out, 0.9, "Accent", 4, 0.3, 0.2)
+    edged(p, place, out, 0.9, "Accent", 4, 0.3, 0.2)
     hatch(p, place, out, 0, 0.3, 2.6, 2.2, "Primary")
-    vents(p, place, out, 0, -0.15, 0.6, 3, 0.22)
+    slots(p, place, out, 0, -0.15, 0.6, 3, 0.22)
     bar(p, (0, -2.8, 16.0), (0, 0.5, 16.0), 0.9, ribs=False)
     p.far.slab("Hardware", face((0, -3.0, 12.5), X, Z, (0, -1, 0)), box(-2.6, -0.8, 2.6, 0.8, 0.3), 1.0, 0.15)
     bar(p, (0, -2.6, 12.5), (0, 0.5, 12.5), 0.8, ribs=False)
@@ -334,43 +365,45 @@ def thigh_frame(p):
 
 
 def shin(p):
-    drum(p, KNEE, 2.85, 3.85)
+    drum(p, KNEE, 2.85, 3.85, sides=10)
     # The brass knee guard: two blocks with light in the slot between them, on two arms.
     for z, h, y in ((3.2, 2.9, 5.05), (-0.25, 2.9, 5.15)):
         place = shield(p, "Primary", (0, y, z), Zv, Yv, 7.4 if z > 1 else 7.8, h, [0.9, 1.0, 0.9] if z > 1 else [0.8, 1.0, 0.94], 0.2, 1.25)
-        trimmed(p, place, Yv, 1.25, "Accent", 4, 0.34)
-        vents(p, place, Yv, 0, 0.25 if z > 1 else 0.1, 0.34, 2, 0.45, 1.25, "Hardware")
+        edged(p, place, Yv, 1.25, "Accent", 4, 0.34)
+        slots(p, place, Yv, 0, 0.25 if z > 1 else 0.1, 0.34, 2, 0.45, 1.25, "Hardware")
     p.far.slab("Glow", face((0, 5.4, 1.45), X, Z, Y), box(-2.8, -0.55, 2.8, 0.55), 0.35, 0.05)
     for s in (-1, 1):
         bar(p, KNEE + V((s * 2.0, 0.5, 0.8)), (s * 2.2, 5.3, 3.0), 0.7, ribs=False)
         bar(p, KNEE + V((s * 2.0, 0.5, -1.4)), (s * 2.2, 5.3, -0.6), 0.7, ribs=False)
         # Round brass cheeks outside the drum.
         place = shield(p, "Primary", (s * 4.35, 2.7, 0.6), (0, 0.25, 1), Xv * s, 3.6, 7.6, [0.25, 0.85, 1.0, 0.45], 0.1, 0.65)
-        trimmed(p, place, Xv * s, 0.65, "Accent", 4, 0.26, 0.17)
+        edged(p, place, Xv * s, 0.65, "Accent", 4, 0.26, 0.17)
 
     # The furnace of the shin.
-    core(p, [(1.6, -2.2, 2.4, 2.2), (1.2, -5.0, 3.8, 3.4), (0.2, -10.0, 4.0, 3.5), (-0.8, -14.5, 3.6, 3.0), (-1.6, -17.0, 2.0, 1.8)], 7)
-    for z, y, rx, ry in ((-3.9, 1.35, 3.85, 3.5), (-9.3, 0.35, 4.15, 3.7), (-14.6, -0.85, 3.85, 3.25)):
-        band(p, y, z, rx, ry, 0.42, "Accent", 10)
+    core(p, [(1.6, -2.2, 2.4, 2.2), (0.9, -5.0, 3.8, 4.0), (0.9, -10.0, 4.0, 3.9), (0.1, -14.5, 3.6, 3.5), (-0.9, -17.0, 2.0, 1.9)], 7, 12, 2)
+    for z, y, rx, ry in ((-3.9, 1.0, 3.85, 4.05), (-9.3, 1.0, 4.15, 4.1), (-14.6, 0.1, 3.85, 3.7)):
+        band(p, y, z, rx, ry, 0.42, "Accent", 10, 10, 3)
 
     # The front: four heavy bronze slats that step back toward the ankle.
-    for i, (z, y, w) in enumerate(((-4.3, 4.55, 9.6), (-8.0, 4.05, 10.6), (-11.7, 3.0, 10.4), (-15.4, 1.75, 9.4))):
+    DEEP = 2.1
+    for i, (z, y, w) in enumerate(((-4.3, 4.6, 9.6), (-8.1, 4.8, 10.6), (-12.0, 4.4, 10.4), (-15.9, 3.4, 9.4))):
         up = V((0, 0.22, 1)).normalized()
         out = V((0, up.z, -up.y))
-        place = shield(p, "Primary", (0, y, z), up, out, w, 2.55, [0.9, 1.0, 0.96], 0.3, 1.2)
-        trimmed(p, place, out, 1.2, None, 4, 0.36)
-        pipe(p.trim, "Accent", [place(u, -0.82, 1.2) for u in (-0.93, -0.66, -0.33, 0, 0.33, 0.66, 0.93)], 0.2, 8, 2)
+        place = shield(p, "Primary", (0, y, z), up, out, w, 2.7, [0.9, 1.0, 0.96], 0.3, DEEP)
+        edged(p, place, out, DEEP, None, 4, 0.36)
+        pipe(p.trim, "Accent", [place(u, -0.82, DEEP) for u in (-0.93, -0.66, -0.33, 0, 0.33, 0.66, 0.93)], 0.2, 8, 2)
+        ridge(p, [place(u, -0.82, DEEP) for u in (-0.93, -0.33, 0.33, 0.93)], out, 0.26, 0.24)
         if i % 2:
-            vents(p, place, out, 0, 0.36, 0.3, 3, 0.36, 1.2)
+            slots(p, place, out, 0, 0.36, 0.3, 3, 0.36, DEEP)
         else:
-            hatch(p, place, out, 0, 0.0, 3.6, 1.45, "Secondary", 1.2)
+            hatch(p, place, out, 0, 0.0, 3.6, 1.45, "Secondary", DEEP)
         for u in (-0.55, 0.55):
             a = place(u, -0.8, 0.3)
-            p.far.slab("Hardware", face(a - Zv * 0.45, X, Z, (0, 1, 0)), box(-0.4, -0.7, 0.4, 0.7, 0.15), 0.8, 0.1)
+            p.far.slab("Hardware", face(a - Zv * 0.45 - Yv * 1.6, X, Z, (0, 1, 0)), box(-0.4, -0.7, 0.4, 0.7, 0.15), 2.0, 0.1)
     # Slate posts on the flanks, between the slats and the calf.
     for s in (-1, 1):
         place = shield(p, "Secondary", (s * 4.15, -0.2, -9.6), (0, 0.22, 1), Xv * s, 2.6, 15.4, [0.75, 1.0, 1.0, 0.85], 0.1, 0.85)
-        trimmed(p, place, Xv * s, 0.85, None, 8, 0.28)
+        edged(p, place, Xv * s, 0.85, None, 8, 0.28)
         for v in (-0.45, 0.05, 0.52):
             a, b = place(-0.8, v, 0.95), place(0.8, v, 0.95)
             pipe(p.trim, "Accent", [a, b], 0.26, 8, 1)
@@ -382,7 +415,7 @@ def shin(p):
     # The calf: a slate shell, high at the back, with two bronze coolers.
     out = V((0, -1, 0.05))
     place = shield(p, "Secondary", (0, -3.55, -7.0), (0, 0.06, 1), out, 9.0, 10.4, [0.62, 0.9, 1.0, 0.86], 0.2, 1.3)
-    trimmed(p, place, out, 1.3, "Accent", 6, 0.34)
+    edged(p, place, out, 1.3, "Accent", 6, 0.34)
     hatch(p, place, out, 0, 0.45, 3.4, 2.4, "Primary", 1.3)
     for s in (-1, 1):
         p.far.slab("Primary", face(place(s * 0.42, -0.3, 1.15), X, Z, (0, -1, 0)), box(-1.15, -2.2, 1.15, 2.2, 0.4), 0.7, 0.14)
@@ -394,7 +427,7 @@ def shin(p):
     p.far.slab("Hardware", face((0, -4.5, -11.9), X, Z, (0, -1, 0)), box(-2.6, -0.8, 2.6, 0.8, 0.3), 1.0, 0.15)
     for s in (-1, 1):
         ram(p, (s * 1.45, -5.2, -11.9), (s * 1.45, -4.6, -18.4), 0.7)
-        hose(p, [(s * 2.6, -0.6, -0.8), (s * 3.3, -3.4, -2.2), (s * 3.4, -4.6, -7.0), (s * 2.7, -4.2, -13.4), (s * 1.8, -3.0, -16.0)], 0.32)
+        hose(p, [(s * 2.5, 0.7, -0.1), (s * 3.0, -1.2, -1.0), (s * 3.3, -3.4, -2.4), (s * 3.4, -4.6, -7.0), (s * 2.7, -4.2, -13.4), (s * 1.8, -3.0, -16.0)], 0.32)
     bar(p, (0, -4.6, -18.4), ANKLE + V((0, 0, -0.6)), 0.7, ribs=False)
 
 
@@ -408,7 +441,7 @@ def plate_flat(p, ch, z0, z1, pts, q=None, bevel=0.3):
 
 
 def foot(p):
-    drum(p, ANKLE + V((0, 0, -0.9)), 2.15, 3.55)
+    drum(p, ANKLE + V((0, 0, -0.9)), 2.15, 3.55, sides=10)
     spun(p.far, "Hardware", (0, -2.2, -19.8), (0, -1.0, -23.0), [(0, 2.2), (0.4, 2.7), (0.7, 3.1), (1, 3.3)], 12)
     spun(p.far, "Glow", (0, -1.1, -22.0), (0, -1.0, -22.6), [(0, 3.45), (1, 3.55)], 12)
     # The pad: a dark tread and four bronze corner blocks with deep joints, a slate spine over the middle.

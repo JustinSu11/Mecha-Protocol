@@ -271,7 +271,7 @@ def make(name, paints, thigh, shin, foot):
 # ---------------------------------------------------------------- this leg
 
 CAP = Blade([(-12.4, 3.4), (-9.6, 7.0), (-5.6, 8.9), (-1.8, 8.6)], [(-11.0, 0.8), (-8.4, 2.4), (-5.4, 3.8), (-2.2, 4.8)])
-HOOD = Blade([(-7.4, 10.0), (-5.4, 15.0), (-0.8, 17.6), (4.4, 16.2), (7.6, 10.8)], [(-5.2, 8.6), (-3.2, 12.2), (-0.2, 13.0), (2.4, 11.4), (4.6, 9.0)])
+HOOD = Blade([(-7.4, 10.4), (-5.4, 16.4), (-0.8, 19.0), (4.4, 17.6), (7.6, 11.3)], [(-5.2, 9.0), (-3.2, 13.5), (-0.2, 14.5), (2.4, 12.8), (4.6, 9.5)])
 GREAVE = Blade([(6.2, 7.6), (9.4, 2.4), (12.2, -4.0), (13.4, -11.0)], [(1.8, 4.4), (4.6, -0.8), (7.2, -6.4), (9.6, -11.8)])
 
 
@@ -301,7 +301,7 @@ def stone_shell(k, t, B, t0, t1, w, seed, nu=2, lip=True, grow=0.0):
             cut(k, "Primary", B(t1, 0.56, s * (w + 0.1)), d, B.out(t1), SIDE * s, 0.6, (B(t1, 1.0) - B(t1, 0.12)).length / 2, 0.45)
             stud(k, B(t1, 0.62, s * (w + 0.5)), SIDE * s, 0.55, "Accent")
             bolt(t, B(t1, 0.34, s * (w + 0.55)), SIDE * s, 0.36, "Accent")
-        for y in (-w * 0.62, 0, w * 0.62):
+        for y in (-w * 0.55, w * 0.55) if w > 3.6 else (0.0,):
             stud(k, B(t1, 1.02, y, 0.55), B.out(t1), 0.42, "Accent")
         for y in (-w * 0.31, w * 0.31):
             bolt(t, B(t1, 1.02, y, 0.62), B.out(t1), 0.24)
@@ -313,6 +313,17 @@ def stone_shell(k, t, B, t0, t1, w, seed, nu=2, lip=True, grow=0.0):
             bolt(t, B(tt, 0.02, y, -0.4), -B.out(tt), 0.36)
         for y in (-w * 0.2, w * 0.2):
             bolt(t, B(tt, 0.02, y, -0.4), -B.out(tt), 0.22)
+
+
+def plug(k, B, t, sign, w):
+    """Stone over the cut end of a segment: four slabs with narrow lava seams between them. `sign` 1 is the lower end."""
+    out = B.down(t) * sign
+    e = w - 0.3
+    for ya, yb, ka, kb in ((-e, -e * 0.4, 0.06, 0.92), (-e * 0.4 + 0.3, e * 0.3, 0.06, 0.4), (-e * 0.4 + 0.3, e * 0.3, 0.47, 0.94), (e * 0.3 + 0.3, e, 0.08, 0.9)):
+        face = [B(t, ka, ya), B(t, kb, ya), B(t, kb, yb), B(t, ka, yb)]
+        mid = sum(face, V((0, 0, 0))) / 4
+        deep = 0.62 if ka > 0.2 else 0.45
+        k.loft("Secondary", FLAT, [[p - out * 0.3 for p in face], [p + out * (deep - 0.22) for p in face], [p + (mid - p).normalized() * 0.22 + out * deep for p in face]])
 
 
 def thigh(k, t):
@@ -328,11 +339,13 @@ def shin(k, t):
     # ---- the hood over the knee: the biggest stones of the leg
     for i, (t0, t1, w) in enumerate(((0.0, 0.31, 3.9), (0.34, 0.66, 4.9), (0.69, 1.0, 4.3))):
         stone_shell(k, t, HOOD, t0, t1, w, 31 + i * 5, 2 if i == 1 else 1, i < 2)
+    plug(k, HOOD, 0.012, -1, 3.9)
+    plug(k, HOOD, 0.988, 1, 4.3)
     # three stone spurs on its crown
-    for tt, up, s_ in ((0.2, 0.55, 1.0), (0.5, 0.75, 1.3), (0.79, 0.5, 1.0)):
+    for tt, up, s_ in ((0.2, 0.1, 0.85), (0.79, 0.1, 0.85)):
         o = HOOD.out(tt)
-        rock(k, "Secondary", HOOD(tt, 1.0, 0, up), o, -HOOD.down(tt), 1.15 * s_, 0.85 * s_, 0.85 * s_, int(tt * 90), 0.18, 6)
-        band(k, "Accent", HOOD(tt, 1.0, 0, 0.55), o, 1.05 * s_, 0.45, 7)
+        rock(k, "Secondary", HOOD(tt, 1.0, 0, up), o, -HOOD.down(tt), 1.15 * s_, 0.85 * s_, 0.85 * s_, int(tt * 90), 0.18, 5)
+        band(k, "Accent", HOOD(tt, 1.0, 0, 0.55), o, 1.05 * s_, 0.45, 4)
     for tt in (0.3, 0.72):  # arms that carry the hood
         a, b = KNEE, HOOD(tt, 0.3)
         d = (b - a).normalized()
@@ -342,6 +355,7 @@ def shin(k, t):
     # ---- the blade: four stone segments down to the ankle
     for i, (t0, t1, w) in enumerate(((0.0, 0.25, 3.7), (0.27, 0.52, 3.9), (0.54, 0.78, 3.45), (0.8, 1.0, 2.8))):
         stone_shell(k, t, GREAVE, t0, t1, w, 61 + i * 5, 1, i < 3)
+    plug(k, GREAVE, 0.012, -1, 3.7)
     for tt in (0.15, 0.45, 0.72):
         a = GREAVE(tt, 0.2)
         b = KNEE + SHIN * max((a - KNEE).dot(SHIN) - 1.2, 1.0)

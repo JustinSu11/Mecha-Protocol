@@ -65,6 +65,20 @@ def back(g, plate="Secondary"):
         g.bolt(g.at(36 * i + 18, 3.2, -13.72), (0, -1, 0), 0.28)
 
 
+def bearings(g, r):
+    """The bearings of the kit without their thin silver washer, which the rock plates cut into a shard."""
+    k = g.k
+    for s in (-1, 1):
+        spun(k, "Hardware", (s * r, 0, 0), (s * 5.3, 0, 0), [(0, 2.5), (0.6, 2.2), (1, 2.0)], 12)
+        spun(k, "Hardware", (s * 5.2, 0, 0), (s * 6.7, 0, 0), [(0, 2.3), (0.18, 2.75), (0.85, 2.75), (1, 2.45)], 14)
+        spun(k, "Accent", (s * 6.62, 0, 0), (s * 6.85, 0, 0), [(0, 1.95), (1, 1.85)], 14)
+        spun(k, "Hardware", (s * 6.75, 0, 0), (s * 6.93, 0, 0), [(0, 1.45), (1, 1.4)], 14)
+        spun(k, "Accent", (s * 6.85, 0, 0), (s * 7, 0, 0), [(0, 0.95), (1, 0.75)], 6)
+        for i in range(8):
+            t = TAU * i / 8 + 0.39
+            g.bolt((s * 6.83, math.cos(t) * 2.3, math.sin(t) * 2.3), (s, 0, 0), 0.24)
+
+
 def erupt(g):
     k, m, o = g.k, g.m, g.o
 
@@ -74,8 +88,9 @@ def erupt(g):
     g.ring(k, "Hardware", 10.0, 10.75, 4.5, 3.15, sides=10, c=0.1, turn=0)
     for i in range(10):
         a = 36 * i + 18
-        tip = 14.0 if i % 2 else 13.3
-        block(g, k, "Primary", a, 10.7, tip, 3.9, 5.65, 4.15, 1.3, 0.28, 0.12)
+        # the long teeth reach past the lip; the short ones stay on top of the red collar and end on it
+        tip, low = (14.0, 4.15) if i % 2 else (12.75, 5.15)
+        block(g, k, "Primary", a, 10.7, tip, 3.9, 5.65, low, 1.3, 0.28, 0.12)
         block(g, m, "Accent", 36 * i, 11.2, 12.3, 4.4, 5.05, 5.0, 0.42, 0.35, 0.1)
         g.bolt(g.at(36 * i, 5.03, 11.75), g.out(36 * i), 0.26)
     g.ring(k, "Hardware", -4.2, 13.4, 3.35, 2.95, sides=10, c=0.05, turn=0)
@@ -126,7 +141,7 @@ def erupt(g):
                 g.bolt((math.cos(math.radians(a)) * 5.2, y, z * 0.75), g.out(a), 0.26, "Accent")
     g.ring(k, "Secondary", -4.75, -3.9, 5.5, 3.0, sides=10, c=0.25, turn=0)
     g.ring(o, "Accent", -4.15, -3.75, 5.6, 4.6, sides=10, c=0.1, turn=0)
-    g.bearings(3.6)
+    bearings(g, 3.6)
 
     # ---- the cylinder: five huge grenades between two red plates
     g.lathe(k, "Hardware", [(-12.3, 2.0), (-5.6, 2.0)], 10)

@@ -20,9 +20,9 @@ def pipe_(k, fine):
     """The six-sided pipe: thick dark drums with a plate on each face, light in the gaps, the red mouth and the breech."""
     bore(k, "Hardware", 3.3, 14)
     rod(k, "Hardware", (0, -14.2, 0), (0, -6.3, 0), [(0, 2.95), (1, 2.95)], 12)
-    ring(k, "Glow", -13.6, -2.8, 3.3, 2.85, 6, 0.04)
+    ring(k, "Glow", -13.6, -2.8, 3.35, 3.2, 6, 0.04)
     for y0, y1, r in ((-14.0, -10.3, 4.25), (-9.5, -5.3, 3.95), (-4.5, -3.0, 3.9)):
-        ring(k, "Detail", y0, y1, r, 2.9, 6, 0.3)
+        ring(k, "Detail", y0, y1, r, 3.25, 6, 0.3)
         ring(k, "Accent", y1 - 0.53, y1 - 0.17, r + 0.16, r - 0.4, 6, 0.06)
     # on the faces that no hand covers: a hatch with bolts, or a row of vent slits over the light
     for deg in (60, 120, 240, 300):
@@ -37,8 +37,8 @@ def pipe_(k, fine):
                 for v in (-0.9, 0.9):
                     rivet(fine, at + out * 0.34 + V(0, u, 0) + t * v, out, 0.22, "Accent")
     # the mouth
-    ring(k, "Primary", -2.8, -0.05, 4.7, 2.9, 6, 0.45)
-    ring(k, "Secondary", -3.2, -2.7, 4.4, 3.0, 6, 0.12)
+    ring(k, "Primary", -2.8, -0.05, 4.7, 3.25, 6, 0.45)
+    ring(k, "Secondary", -3.2, -2.7, 4.4, 3.25, 6, 0.12)
     ring(k, "Accent", -1.75, -1.25, 4.85, 4.2, 6, 0.1)
     for i in range(6):
         out = E(60 * i)
@@ -99,6 +99,14 @@ def hand(k, fine, s):
     # the palm, a red guard on its back and the pivot through it
     side(k, "Secondary", s, 3.9, [(-12.4, -0.6), (-11.4, -1.3), (-4.2, -1.3), (-3.55, -0.4), (-3.55, 2.0), (-5.2, 3.1), (-11.0, 3.1), (-12.4, 2.0)], 1.5, 0.4)
     side(k, "Primary", s, 5.3, [(-11.2, 0.9), (-10.4, 0.35), (-5.3, 0.35), (-4.5, 1.0), (-5.6, 2.55), (-10.4, 2.55), (-11.2, 1.8)], 0.5, 0.2)
+    # inside the palm: a red pad for each finger, and a tendon that runs past them
+    for y in (-10.8, -7.9, -5.0):
+        beam(k, "Primary", (s * 3.72, y, 1.6), (s * 3.72, y, 3.0), 0.6, 2.1, 0.6, 1.7, (1, 0, 0), 0.14)
+        beam(fine, "Hardware", (s * 3.4, y - 0.75, 1.95), (s * 3.4, y + 0.75, 1.95), 0.3, 0.3, 0.3, 0.3, (1, 0, 0), 0)
+        rivet(fine, (s * 3.42, y, 2.3), (-s, 0, 0), 0.24, "Accent")
+    pin(k, "Detail", (s * 3.3, -12.1, 2.7), (s * 3.3, -3.8, 2.7), 0.3, 4, 0.04)
+    for y in (-12.0, -9.35, -6.45, -3.9):
+        beam(k, "Accent", (s * 3.1, y, 2.7), (s * 4.0, y, 2.7), 0.45, 0.8, 0.45, 0.8, (0, 1, 0), 0.1)
     pin(k, "Hardware", (s * 5.6, -8.0, 1.35), (s * 6.45, -8.0, 1.35), 1.35, 12, 0.22)
     pin(k, "Accent", (s * 6.35, -8.0, 1.35), (s * 6.85, -8.0, 1.35), 0.95, 12, 0.12)
     pin(k, "Primary", (s * 6.75, -8.0, 1.35), (s * 7.2, -8.0, 1.35), 0.45, 6, 0.1)
@@ -170,6 +178,31 @@ def foot(k, fine):
             rivet(fine, (x, y, -7.75), (0, 0, 1), 0.3, "Accent")
 
 
+def treads(k, fine):
+    """Raised plates with grip bars in two rings round the deck, wherever nothing else stands."""
+    taken = [(sx * 5.9, -3.6, 1.7) for sx in (-1, 1)] + [(sx * 4.3, -6.3, 0.8) for sx in (-1, 1)] + [(-3.4, 6.0, 1.3), (0.0, 6.4, 1.3), (3.4, 6.0, 1.3), (-4.8, 4.6, 0.6), (4.8, 4.6, 0.6)]
+
+    def free(x, y):
+        if abs(x) < 3.05 and -5.5 < y < 2.75:
+            return False
+        return all(math.hypot(x - u, y - v) > q for u, v, q in taken)
+
+    for r0, r1, count, turn in ((5.05, 6.6, 18, 0.0), (3.2, 4.85, 12, TAU / 24)):
+        for i in range(count):
+            a0, a1 = turn + TAU * i / count + 0.025, turn + TAU * (i + 1) / count - 0.025
+            am = (a0 + a1) / 2
+            corners = [(math.cos(a) * q, math.sin(a) * q) for a in (a0, am, a1) for q in (r0, r1)]
+            if not all(free(x, y) for x, y in corners):
+                continue
+            loops = [[(math.cos(a) * q, math.sin(a) * q, z) for a, q, z in ((a0, r0, -8.6), (a1, r0, -8.6), (a1, r1, -8.6), (a0, r1, -8.6))]]
+            loops.append([(math.cos(a) * q, math.sin(a) * q, -8.2) for a, q in ((a0 + 0.02, r0 + 0.14), (a1 - 0.02, r0 + 0.14), (a1 - 0.02, r1 - 0.14), (a0 + 0.02, r1 - 0.14))])
+            k.loft("Secondary" if i % 2 else "Hardware", FLAT, loops)
+            n, t = V(math.cos(am), math.sin(am), 0), V(-math.sin(am), math.cos(am), 0)
+            for q in (r0 + 0.5, r1 - 0.5):
+                wide = q * (a1 - a0) * 0.62
+                beam(k, "Accent" if i % 2 == 0 else "Detail", n * q - t * wide / 2 + V(0, 0, -8.15), n * q + t * wide / 2 + V(0, 0, -8.15), 0.3, 0.3, 0.3, 0.3, n, 0)
+
+
 def rack(k, fine):
     """Three shells in cups in front, held by one bar that stands on two posts."""
     for x in (-3.4, 0.0, 3.4):
@@ -188,6 +221,7 @@ def rack(k, fine):
 def grip(k, fine):
     foot(k, fine)
     rack(k, fine)
+    treads(k, fine)
     with k.placed(TUBE), fine.placed(TUBE):
         pipe_(k, fine)
         for s in (-1, 1):

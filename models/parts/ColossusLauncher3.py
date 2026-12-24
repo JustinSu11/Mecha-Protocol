@@ -9,8 +9,8 @@ from parts.WarlordLauncher2 import Gun
 GRADE = "Colossus"
 MUZZLE = (0, 13.9, -2.0)
 PAINTS = {
-    "Primary": "#9fc4dc",
-    "Secondary": "#1f5f86",
+    "Primary": "#98bdd8",
+    "Secondary": "#2c5a7c",
     "Accent": "#d9602e",
     "Hardware": "#161a20",
     "Detail": "#e4f2fa",
@@ -18,7 +18,7 @@ PAINTS = {
 }
 GLOW = "#48b4ff"
 MESHES = {c: [("*", (c,))] for c in PAINTS}
-PLAIN = 10500
+PLAIN = 9950
 V = Vector
 Z = -2.0  # the bore
 WY = -6.4  # the middle of the wheel
@@ -26,6 +26,7 @@ WZ = 4.55  # the height of its grenades
 SHORT = 0.86  # the wheel is an oval: shorter along the gun than it is wide, as the feed may not take more of its length
 # the shares of a cut block: a square with its corners taken off
 CUT = 0.56
+Z_UP = Vector((0, 0, 1))
 
 
 def octagon(y, w, z=Z):
@@ -54,6 +55,30 @@ def side(g, deg, y, w, z=Z):
     return face(e * w + V((0, y, z)), (-e.z, 0, e.x), Y, e)
 
 
+def slope(g, deg, y, w):
+    """A frame on one of the four cut slopes of a block `w` wide, and half the width of that slope."""
+    return g.face(deg, w * (1 + CUT) / math.sqrt(2) - 0.05, y), w * (1 - CUT) / math.sqrt(2)
+
+
+def facets(g, y0, y1, w):
+    """The darker steel of the four slopes, so that the block reads as cut."""
+    for a in (45, 135, 225, 315):
+        f, half = slope(g, a, (y0 + y1) / 2, w)
+        long = (y1 - y0) / 2 - 0.4
+        g.k.slab("Secondary", f, box(-half + 0.12, -long, half - 0.12, long, 0.2), 0.25, 0.07)
+
+
+def joint(g, y0, y1):
+    """An open joint: a black tube with two ribs and a slit of cold fire, and hoses across it."""
+    k, mid = g.k, (y0 + y1) / 2
+    g.ring(k, "Hardware", y0 - 0.3, y1 + 0.3, 3.82, 2.8, sides=8, c=0.05)
+    for y in (y0 + 0.25, y1 - 0.25):
+        g.ring(k, "Hardware", y - 0.14, y + 0.14, 4.05, 3.6, sides=8, c=0.07)
+    g.ring(k, "Glow", mid - 0.11, mid + 0.11, 3.92, 3.6, sides=8, c=0.04)
+    for a in (22, 112, 202, 292):
+        g.rod(k, "Detail", g.at(a, 3.95, y0 - 0.15), g.at(a, 3.95, y1 + 0.15), 0.21, 5)
+
+
 def barrel(g):
     k, m, o = g.k, g.m, g.o
 
@@ -70,19 +95,28 @@ def barrel(g):
         m.slab("Detail", f @ Matrix.Translation((0, 0, 0.24)), [(0, -0.75), (0.55, 0), (0, 0.75), (-0.55, 0)], 0.2, 0.06)
         for u in (-1.2, 1.2):
             g.bolt(f @ V((u, 0, 0.3)), g.out(a), 0.28, "Accent")
+    facets(g, 10.2, 13.1, 4.65)
+    for a in (45, 135, 225, 315):
+        # a bolted bracket at the root of each slope
+        f, half = slope(g, a, 11.6, 4.65)
+        f = f @ Matrix.Translation((0, 0, 0.2))
+        k.slab("Hardware", f, box(-half + 0.35, -0.85, half - 0.35, 0.85, 0.3), 0.3, 0.07)
+        k.slab("Detail", f @ Matrix.Translation((0, 0, 0.24)), [(0, -0.65), (0.42, 0), (0, 0.65), (-0.42, 0)], 0.22, 0.06)
+        for v in (-0.55, 0.55):
+            for u in (-0.6, 0.6):
+                g.bolt(f @ V((u, v, 0.3)), g.out(a), 0.18, "Accent")
     g.ring(k, "Hardware", -8.6, 13.7, 2.95, 2.68, sides=12, c=0.05, turn=0)
     g.lathe(k, "Hardware", [(3.6, 2.8), (4.1, 2.8)], 12)
     g.round_(g.at(0, 0, 4.0), g.at(0, 0, 9.0), 1.65)
 
     # ---- one block of ice blue steel, cut by three burning grooves
-    g.lathe(k, "Glow", [(-3.2, 3.7), (10.4, 3.7)], 8, 22.5)
-    for y0, y1, w0, w1 in ((-3.0, 2.5, 4.3, 4.3), (3.1, 6.4, 4.15, 4.05), (7.0, 9.7, 4.05, 3.95)):
+    for y0, y1, w0, w1 in ((-3.0, 2.4, 4.3, 4.3), (3.45, 6.05, 4.15, 4.1), (7.1, 9.3, 4.1, 4.0)):
         block(k, "Primary", y0, y1, w0, w1)
-    # the grooves are bridged by dark keys, so the light is half covered
-    for y in (2.8, 6.7, 9.95):
-        for a in (45, 135, 225, 315):
-            m.slab("Hardware", g.face(a, 3.45, y), box(-0.6, -0.55, 0.6, 0.55, 0.2), 0.75, 0.1)
-    for y, w in ((4.75, 4.1), (8.35, 4.0)):
+    facets(g, 3.45, 6.05, 4.12)
+    facets(g, 7.1, 9.3, 4.05)
+    for y0, y1 in ((2.4, 3.45), (6.05, 7.1), (9.3, 10.2)):
+        joint(g, y0, y1)
+    for y, w in ((4.75, 4.1), (8.2, 4.05)):
         for a in (0, 90, 180, 270):
             f = side(g, a, y, w - 0.05)
             m.slab("Secondary", f, box(-1.65, -1.05, 1.65, 1.05, 0.5), 0.35, 0.08)
@@ -98,6 +132,21 @@ def barrel(g):
             crystal(g, m, g.at(a - 9, 3.35, y + 0.3), g.at(a - 15, 4.9, y - 0.8), 0.5)
 
     # ---- the middle that carries the bearings
+    for a in (45, 135, 225, 315):
+        f, half = slope(g, a, -0.3, 4.3)
+        k.slab("Secondary", f, box(-half + 0.08, -2.4, half - 0.08, 2.4, 0.25), 0.25, 0.07)
+        k.slab("Hardware", f @ Matrix.Translation((0, 0, 0.2)), box(-half + 0.34, -2.0, half - 0.34, 2.0, 0.2), 0.16, 0.05)
+        for u in (-0.42, 0.42):
+            spun(k, "Detail", f @ V((u, -2.15, 0.52)), f @ V((u, 2.15, 0.52)), [(0, 0.26), (1, 0.26)], 5)
+        for v in (-1.3, 1.3):
+            o.slab("Accent", f @ Matrix.Translation((0, v, 0.3)), box(-half + 0.28, -0.24, half - 0.28, 0.24, 0.07), 0.62, 0.07)
+    for s in (-1, 1):
+        f = face((s * 4.25, -0.3, -3.55), Y, Z_UP, (s, 0, 0))
+        shape = box(-2.35, -0.78, 2.35, 0.78, 0.35)
+        k.slab("Secondary", f, shape, 0.45, 0.1)
+        k.band("Accent", f, shape, 0.04, 0.3, 0.37, 0.24)
+        for u in (-1.45, 0.0, 1.45):
+            spun(k, "Detail", f @ V((u, 0, 0.4)), f @ V((u, 0, 0.72)), [(0, 0.27), (1, 0.19)], 6)
     for a in (0, 180):
         f = side(g, a, 0.0, 4.25)
         k.slab("Secondary", face((g.out(a).x * 4.2, 0, -0.6), (0, 1, 0), (0, 0, 1), g.out(a)), box(-2.9, -2.6, 2.4, 2.6, 0.8), 0.45, 0.12)

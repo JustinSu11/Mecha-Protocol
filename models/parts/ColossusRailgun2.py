@@ -69,20 +69,20 @@ def column(k, o):
 
 
 def yoke(k, o):
-    block(k, "Hardware", -1.9, 1.9, -4.6, 2.8, -2.8, 2.8, 0.4)
+    block(k, "Hardware", -1.9, 1.9, -4.6, 1.5, -2.8, 2.8, 0.4)
     for s in (-1, 1):
-        bar(k, "Primary", [(y, 0, s * 3.0, w, 0.45) for y, w in ((-4.4, 1.6), (-3.6, 2.2), (1.6, 2.2), (2.8, 1.6))])
+        bar(k, "Primary", [(y, 0, s * 3.0, w, 0.45) for y, w in ((-4.4, 1.6), (-3.6, 2.2), (1.0, 2.2), (2.0, 1.6))])
         block(k, "Accent", -2.4, 2.4, -1.6, -0.6, s * 2.8, s * 3.65, 0.25)
         # A white hatch behind the band and vent slats before it.
         block(k, "Secondary", -1.3, 1.3, -3.7, -2.0, s * 3.35, s * 3.68, 0.3)
-        for y in (0.0, 0.7, 1.4):
+        for y in (-0.3, 0.3, 0.9):
             block(k, "Hardware", -1.4, 1.4, y, y + 0.35, s * 3.35, s * 3.63)
         for x in (-1.3, 1.3):
-            for y in (-3.0, 0.9):
+            for y in (-3.0, 0.7):
                 bolt(o, (x, y, s * 3.45), (0, 0, s), 0.24)
     for x in (-1, 1):
-        plate(k, "Primary", [(-4.5, -2.0), (-3.4, -2.9), (1.4, -2.9), (3.8, -1.5), (3.8, 1.5), (1.4, 2.9), (-3.4, 2.9), (-4.5, 2.0)], x * 1.8, x * 2.7)
-        for y, z in ((-3.6, 1.9), (-3.6, -1.9), (2.8, 1.5), (2.8, -1.5), (0.4, 2.5), (0.4, -2.5)):
+        plate(k, "Primary", [(-4.5, -2.0), (-3.4, -2.9), (0.2, -2.9), (2.0, -1.6), (2.0, 1.6), (0.2, 2.9), (-3.4, 2.9), (-4.5, 2.0)], x * 1.8, x * 2.7)
+        for y, z in ((-3.6, 1.9), (-3.6, -1.9), (1.5, 1.6), (1.5, -1.6), (-1.6, 2.5), (-1.6, -2.5)):
             bolt(o, (x * 2.7, y, z), (x, 0, 0), 0.22, "Accent")
         for z in (-0.8, 0, 0.8):
             block(k, "Glow", x * 2.6, x * 2.9, -4.0, -3.0, z - 0.2, z + 0.2)
@@ -91,14 +91,14 @@ def yoke(k, o):
 
 def rail(k, o, s):
     Z_ = lambda v: s * v
-    bar(k, "Hardware", [(y, 0, Z_(1.15), 1.15, 0.35) for y in (2.4, 15.4)])
-    bar(k, "Glow", [(y, 0, Z_(1.55), 0.8, 0.16) for y in (3.0, 15.0)])
-    bar(k, "Hardware", [(y, 0, Z_(2.1), 0.85, 0.6) for y in (2.4, 15.4)])
+    bar(k, "Hardware", [(y, 0, Z_(1.15), 1.15, 0.35) for y in (0.9, 14.8)])
+    bar(k, "Glow", [(y, 0, Z_(1.55), 0.8, 0.16) for y in (1.8, 14.6)])
+    bar(k, "Hardware", [(y, 0, Z_(2.1), 0.85, 0.6) for y in (0.9, 15.4)])
     for i in range(5):
         y = 3.6 + i * 2.5
         for x in (-1, 1):
             block(k, "Detail", x * 0.9, x * 1.42, y, y + 0.7, Z_(0.9), Z_(1.45))
-    for y0, y1, w in ((3.2, 7.6, 1.95), (9.0, 13.4, 1.75)):
+    for y0, y1, w in ((2.2, 7.6, 1.95), (9.0, 13.4, 1.75)):
         bar(k, "Primary", [(y, 0, Z_(2.75), ww, 0.62) for y, ww in ((y0, w * 0.8), (y0 + 0.6, w), (y1 - 0.4, w * 0.95), (y1, w * 0.8))])
         bar(k, "Secondary", [(y, 0, Z_(3.45), ww, 0.3) for y, ww in ((y0 + 0.6, 0.6), (y0 + 1.1, 1.0), (y1 - 1.1, 0.9), (y1 - 0.7, 0.5))])
         for x in (-1, 1):
@@ -112,7 +112,21 @@ def rail(k, o, s):
         for y in (y0 + 1.6, y1 - 1.6):
             bolt(o, (0, y, Z_(3.75)), (0, 0, s), 0.26, "Accent")
     # The root of the fork: a heavy blue collar that carries both prongs.
-    block(k, "Hardware", -2.6, 2.6, 14.4, 17.4, Z_(0.8), Z_(3.4), 0.4)
+    block(k, "Hardware", -2.6, 2.6, 14.4, 17.4, Z_(1.25), Z_(3.4), 0.4)
+    # Toward the gap: a lit contact plate in a blue frame, with three ribs that run on into the prongs.
+    block(k, "Accent", -2.3, 2.3, 14.8, 17.65, Z_(1.0), Z_(1.4), 0.35)
+    block(k, "Glow", -1.6, 1.6, 15.15, 17.3, Z_(0.8), Z_(1.15), 0.3)
+    for x in (-0.85, 0, 0.85):
+        block(k, "Primary", x - 0.2, x + 0.2, 14.95, 17.9, Z_(0.62), Z_(0.95), 0.08)
+    for x in (-2.0, 2.0):
+        for y in (15.2, 16.9):
+            bolt(o, (x, y, Z_(1.0)), (0, 0, -s), 0.2, "Secondary")
+    # And a plate on its face between the prongs.
+    block(k, "Accent", -1.0, 1.0, 17.25, 17.75, Z_(1.5), Z_(3.2), 0.18)
+    block(k, "Glow", -0.5, 0.5, 17.6, 17.95, Z_(1.9), Z_(2.8), 0.1)
+    for x in (-0.75, 0.75):
+        for z in (1.75, 2.95):
+            bolt(o, (x, 17.75, Z_(z)), (0, 1, 0), 0.17, "Secondary")
     block(k, "Accent", -3.0, 3.0, 15.0, 16.8, Z_(1.1), Z_(4.3), 0.5)
     block(k, "Secondary", -1.5, 1.5, 15.3, 16.5, Z_(4.2), Z_(4.75), 0.3)
     for x in (-1, 1):
@@ -123,7 +137,7 @@ def rail(k, o, s):
         block(k, "Glow", x * 2.8, x * 3.12, 15.5, 16.3, Z_(2.3), Z_(2.9))
         prong(k, o, s, x)
     for x in (-1, 1):
-        hose(k, o, [(x * 1.4, 2.8, Z_(1.9)), (x * 2.5, 5.0, Z_(1.45)), (x * 2.55, 10.0, Z_(1.35)), (x * 2.3, 14.9, Z_(1.6))], 0.26, "Hardware", 2.9, "Accent", 4, 1)
+        hose(k, o, [(x * 1.4, 1.8, Z_(1.9)), (x * 2.5, 4.4, Z_(1.45)), (x * 2.55, 10.0, Z_(1.35)), (x * 2.3, 14.9, Z_(1.6))], 0.26, "Hardware", 2.9, "Accent", 4, 1)
 
 
 def prong(k, o, s, x):
@@ -147,9 +161,9 @@ def clamp(k, o, y):
         for z in (-0.8, 0.8):
             bolt(o, (x * 2.85, y, z), (x, 0, 0), 0.26)
     for s in (-1, 1):
-        block(k, "Hardware", -2.5, 2.5, y - 0.45, y + 0.45, s * 3.1, s * 3.75, 0.16)
+        block(k, "Hardware", -2.5, 2.5, y - 0.45, y + 0.45, s * 3.1, s * 3.92, 0.16)
         for x in (-1.6, 1.6):
-            bolt(o, (x, y, s * 3.75), (0, 0, s), 0.22, "Accent")
+            bolt(o, (x, y, s * 3.92), (0, 0, s), 0.22, "Accent")
 
 
 def build():
@@ -158,7 +172,6 @@ def build():
     yoke(k, o)
     for s in (1, -1):
         rail(k, o, s)
-    for y in (8.3,):
+    for y in (3.4, 8.3, 13.6):
         clamp(k, o, y)
-    clamp(k, o, 3.0)
     return b

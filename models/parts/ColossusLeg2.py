@@ -41,6 +41,22 @@ def belt_(p, ch, a, b, rx, ry, bolts=True, c=0.3):
         way = V((w.y - u.y, u.x - w.x, 0)).normalized()
         for t in (0.14, 0.38, 0.62, 0.86):
             rivet_(p, u.lerp(w, t), way, 0.3, "Detail")
+        for t in (0.14, 0.86):
+            block_(p, "Detail", u.lerp(w, t), way)
+
+
+def block_(p, ch, at, way, half=0.27, high=0.26):
+    """A small flat block that stands for a rivet on the far model."""
+    at, way = V(at), V(way).normalized()
+    u = way.orthogonal().normalized()
+    if abs(way.z) < 0.9:
+        u = Zv.cross(way).normalized()
+    v = way.cross(u)
+
+    def ring_(deep, k):
+        return [tuple(at + way * deep + (u * a + v * b) * k) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+
+    p.far.loft(ch, FLAT, [ring_(-0.1, half), ring_(high, half * 0.8)])
 
 
 def lightning(p, x, y, z, s, high):
@@ -55,14 +71,13 @@ def insulator(p, a, b, r):
     a, b = V(a), V(b)
     d = (b - a).normalized()
     long = (b - a).length
-    spun(p.far, "Hardware", a, b, [(0, r * 0.62), (1, r * 0.62)], 5)
+    spun(p.far, "Secondary", a, b, [(0, r * 0.82), (1, r * 0.82)], 6)
     for t in (0.0, 1.0):
         c = a + d * long * t
-        spun(p.far, "Accent", c - d * 0.35, c + d * 0.35, [(0, r * 1.15), (1, r * 1.15)], 6)
-    n = max(int(long / 0.75), 2)
-    for i in range(1, n):
-        c = a + d * long * i / n
-        spun(p.trim, "Secondary", c - d * 0.22, c + d * 0.22, [(0, r * 0.7), (0.4, r * 1.1), (0.6, r * 1.1), (1, r * 0.7)], 14)
+        spun(p.far, "Accent", c - d * 0.35, c + d * 0.35, [(0, r * 1.3), (1, r * 1.3)], 6)
+    for t in (0.25, 0.5, 0.75):
+        c = a + d * long * t
+        spun(p.far, "Secondary", c - d * 0.24, c + d * 0.24, [(0, r * 0.8), (0.3, r * 1.25), (0.7, r * 1.25), (1, r * 0.8)], 6)
 
 
 def thigh(p):
@@ -70,6 +85,15 @@ def thigh(p):
     bar(p, (0, -0.4, 23.0), HIP, 2.0, ribs=False)
     low, high = V((0, 2.4, 4.6)), V((0, 0.3, 20.5))
     core(p, [(0.2, 20.6, 2.0, 2.0), (0.8, 16.0, 2.9, 2.7), (1.5, 11.0, 2.9, 2.7), (2.2, 6.6, 2.4, 2.3), (2.4, 4.4, 1.5, 1.5)], 5)
+
+    # The neck above the knee: a dark fork down into the drum, with a pewter collar and ribs on both flanks.
+    p.far.loft("Hardware", FLAT, [octa(2.2, 2.2, 2.3, 2.3), octa(2.3, 3.6, 3.0, 2.8), octa(2.35, 4.9, 3.0, 2.8)])
+    p.far.loft("Secondary", FLAT, [octa(2.35, 3.95, 3.15, 2.95), octa(2.35, 4.15, 3.4, 3.2), octa(2.35, 4.5, 3.4, 3.2)])
+    for s in (-1, 1):
+        for dy in (-1.2, 1.2):
+            p.far.slab("Secondary", face((s * 2.55, 2.3 + dy, 3.2), (0, -s, 0), Z, (s, 0, 0)), box(-0.4, -0.9, 0.4, 0.8, 0.15), 0.65, 0.12)
+    # A plate on the ram's upper bracket. It also keeps the far model from holding shreds of rivets.
+    p.slab("Detail", face((0, -4.3, 19.6), X, Z, (0, -1, 0)), box(-1.6, -0.45, 1.6, 0.45, 0.2), 0.45, 0.1)
 
     # Six staves around the lightning, slate and pewter by turns, with blue light in every slot.
     for i in range(6):
@@ -122,6 +146,15 @@ def shin(p):
             bar(p, KNEE + V((s * 1.9, 0.5, (z - 1.3) * 0.5)), (s * 2.0, 5.3, z), 0.6, ribs=False)
 
     top, bottom = V((0, 0.9, -1.8)), V((0, -1.2, -19.0))
+    # The lid behind the knee: a dark socket, a pewter step and bolts.
+    p.far.loft("Hardware", FLAT, [octa(-1.9, -1.95, 2.1, 2.0), octa(-1.9, -1.0, 2.1, 2.0), octa(-1.9, -0.75, 1.8, 1.7)])
+    p.far.loft("Secondary", FLAT, [octa(-2.0, -0.9, 1.4, 1.25), octa(-2.0, -0.4, 1.4, 1.25), octa(-2.0, -0.2, 1.05, 0.95)])
+    p.far.slab("Accent", face((0, -2.0, -0.3), X, Y, Z), box(-0.75, -0.35, 0.75, 0.35, 0.12), 0.4, 0.08)
+    for s in (-1, 1):
+        for y in (-0.9, -2.9):
+            block_(p, "Detail", (s * 1.7, y, -0.8), Zv, 0.3, 0.3)
+        for y in (-0.4, -2.2):
+            block_(p, "Detail", (s * 4.1, y, -1.8), Zv, 0.4, 0.3)
 
     def yz(t):
         q = top.lerp(bottom, t)
