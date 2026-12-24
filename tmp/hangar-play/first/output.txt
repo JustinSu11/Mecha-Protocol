@@ -40,3 +40,24 @@ Flicker: compared single pictures after a camera move of 1.5 studs right and 0.5
 
 TUNE (17510fee), SpawnPoints out of SoloYard, level 21, sky Clear. The counts were the same for all variants:
 YardGroundA 32, YardGroundB 32, YardPlaza 32, YardRoad 32, paint 72, orange 337. Nothing missing.
+
+STEP 9, PLAY, level 21 (stopped 12:21 UTC, after DONE; the account's name is replaced by PILOT)
+Errors and warnings, the console tool gives no colors:
+The archive can't reach its data stores: You must publish this place to the web to access DataStore.
+Clans can't reach their data stores: You must publish this place to the web to access DataStore.
+The first break failed: Server.Lifts:40: No shaft under Workspace.SoloYard.SpawnPoints.Spawn32.Platform (Match:37, Lifts:92 take, ArenaLaunch:145 reset, ArenaRotation:159 prepareBreak, Match:189 startBreak, Main:91)
+Couldn't look up the pilot's weekly reward: Server.Showcase:62: The archive's data stores couldn't be opened
+
+PLAYTEST the pilot stands in bay 1, 3964 studs from the middle
+PLAYTEST own bay: ambient 168/161/151, sun 2.30, exposure 0.50, clock 9.6, biggest change of light in one frame 0 %
+PLAYTEST behind the mech: ambient 168/161/151, sun 2.30, exposure 0.50, clock 9.6, biggest change of light in one frame 0 %
+PLAYTEST out in the yard, 10 s: ambient 200/194/188, sun 3.60, exposure 0.50, clock 9.6, biggest change of light in one frame 1 %
+PLAYTEST back in the bay, 10 s: ambient 168/161/151, sun 2.30, exposure 0.50, clock 9.6, biggest change of light in one frame 1 %
+PLAYTEST in front of a screen: ambient 200/194/188, sun 3.60, exposure 0.50, clock 9.6, biggest change of light in one frame 1 %
+own mech, small and giant, StageScreen 1 to 4 each: "1 | TOP PILOTS | PILOT | K/D 3.9   WINS 38 | MECHS DESTROYED 412", 0 cut off
+own mech: StageScreen 1 a mech of 9 parts, 2, 3 and 4 of 0 parts
+small: StageScreen 1 a mech of 12 parts, 2, 3 and 4 of 0 parts; the longest frame while it was built took 28 ms
+giant: StageScreen 1 a mech of 368 parts, 2, 3 and 4 of 0 parts; the longest frame while it was built took 20 ms
+own mech, small and giant, StageStrip 1 to 4 each: "PRESS FIGHT TO PLAY", 0 cut off
+PLAYTEST DONE.
+Not done yet: the pictures of step 10.
