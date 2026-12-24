@@ -24,7 +24,11 @@ local function make(mesh)
 			{ normalIds[corners[i + 1] + 1], normalIds[corners[i + 3] + 1], normalIds[corners[i + 5] + 1] }
 		)
 	end
-	return AssetService:CreateMeshPartAsync(Content.fromObject(editable), {
+	-- A player's device has little room for editable meshes, so each one becomes fixed content at once.
+	local result, content = AssetService:CreateDataModelContentAsync(Content.fromObject(editable))
+	assert(result == Enum.CreateContentResult.Success, `no fixed mesh: {result}`)
+	editable:Destroy()
+	return AssetService:CreateMeshPartAsync(content, {
 		CollisionFidelity = Enum.CollisionFidelity.Box,
 		RenderFidelity = Enum.RenderFidelity.Precise,
 	})

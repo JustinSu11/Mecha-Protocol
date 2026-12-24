@@ -62,6 +62,12 @@ return function()
 	for path, times in names do
 		say(`moved away: {times}x {path}`)
 	end
+	-- Dock01 has an older dock with one lift stop less, which the new lift code refuses.
+	local oldStops = ring.Docks.Dock01:FindFirstChild("LiftStops")
+	if oldStops and not oldStops:FindFirstChild("4") then
+		oldStops.Parent = away
+		say("moved away: the old LiftStops of Dock01")
+	end
 	local Air, V = Enum.Material.Air, Vector3.new
 	for _, turn in { -1, 0, 1 } do
 		local frame = bay * CFrame.Angles(0, turn * math.pi / 16, 0)

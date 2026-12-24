@@ -148,12 +148,14 @@ local ran, problem = pcall(function()
 			then "closed"
 			else "open"}`
 	)
+	walk(nil, -178, DockPlan.HIGH, 39)
 	walk("front of the upper walkway", -178, DockPlan.HIGH, -140)
 	task.wait(3)
 	walk(nil, -178, DockPlan.HIGH, -178)
 	walk("middle of the bridge", 0, DockPlan.HIGH, -178)
 	walk("other side of the bridge", 178, DockPlan.HIGH, -178)
 	walk("behind the mech", 178, DockPlan.HIGH, 178)
+	walk(nil, 178, DockPlan.HIGH, DockPlan.LIFT_Z)
 	walk("in front of the lift", 192, DockPlan.HIGH, DockPlan.LIFT_Z)
 	-- The lift to every stop.
 	local at = 4
