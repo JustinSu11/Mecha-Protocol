@@ -5,6 +5,7 @@ local roblox = require("@lune/roblox")
 local BotBuilds = require("../src/server/BotBuilds")
 local BotPlan = require("../src/server/BotPlan")
 local Parts = require("../src/shared/Parts")
+local ReadyBuilds = require("../src/shared/ReadyBuilds")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 local FRAME = 1 / 60
@@ -12,9 +13,9 @@ local FRAME = 1 / 60
 local SIZE, DOCK = Vector3.new(136, 4, 136), 371
 -- Two mechs this close touch.
 local TOUCHING = 90
--- The frame of the door reaches this far out from the middle of the platform. The widest bot is 80 studs, so it has 28 on
+-- The frame of the door reaches this far out from the middle of the platform. The widest bot is 108 studs, so it has 14 on
 -- each side.
-local FRAME_DEEP, FREE = 82, 28
+local FRAME_DEEP, FREE = 82, 14
 
 local function load(path: string, modules: { [string]: any }, services: { [string]: any }): any
 	return luau.load(fs.readFile(path), {
@@ -111,7 +112,7 @@ local function open(speed: number, start: any, dockX: number?): World
 		end,
 	}
 	local services: { [string]: any } = {
-		ReplicatedStorage = { Shared = { MechDrive = MechDrive, Parts = Parts } },
+		ReplicatedStorage = { Shared = { MechDrive = MechDrive, Parts = Parts, ReadyBuilds = ReadyBuilds } },
 		RunService = {
 			PreSimulation = {
 				Connect = function(_, run)
