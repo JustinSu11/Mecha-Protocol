@@ -135,7 +135,7 @@ function blinker.SetAttribute(self, name: string, value)
 end
 Abilities.use(blinker)
 assert(leftFrom and leftFrom.Position == Vector3.new(0, 50, 0), "A blink doesn't say where it left")
-assert(math.abs(blinker.pivot.Position.Z + 150) < 1e-3 and blinker:GetAttribute("AbilityReadyAt") == now + 12)
+assert(math.abs(blinker.pivot.Position.Z + 150) < 1e-3 and blinker:GetAttribute("AbilityReadyAt") == now + 26)
 Abilities.use(blinker)
 assert(math.abs(blinker.pivot.Position.Z + 150) < 1e-3, "It blinked again before it was ready")
 -- One that can't, at the edge of a practice arena or right at a wall, doesn't.

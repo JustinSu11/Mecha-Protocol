@@ -13,6 +13,8 @@ local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
 local Guide = require(script.Parent:WaitForChild("Guide"))
 local HangarHead = require(script.Parent:WaitForChild("HangarHead"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
+local MatchRewardPopup = require(script.Parent:WaitForChild("MatchRewardPopup"))
 local MouseLock = require(script.Parent:WaitForChild("MouseLock"))
 local PadKeys = require(script.Parent:WaitForChild("PadKeys"))
 local ResultsBand = require(script.Parent:WaitForChild("ResultsBand"))
@@ -140,6 +142,12 @@ local function readAbility(player: Player): { label: string, wait: number, on: n
 		on = (Ability.cloakLeft(number(mech, "EnergyLeft"), ability.lasts))
 	end
 	return { label = Ability.LABELS[ability.name], wait = wait, on = on }
+end
+
+-- Whether the pilot is alive. After their mech is destroyed they are not, until they wake up as a new clone.
+local function isAwake(player: Player): boolean
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	return humanoid ~= nil and humanoid.Health > 0
 end
 
 -- Whether the player stands in the elevator, where the choices and the countdown need the room.
@@ -324,10 +332,11 @@ local function createPanel(parent: Instance): Panel
 	local percentText = text(head, "", 30, Ui.fonts.number, Ui.colors.bone)
 	local name = text(head, "POWER", 14, Ui.fonts.title, Ui.colors.bone)
 	name.Position = UDim2.fromOffset(PERCENT_WIDTH, -4)
-	local limit = text(head, "explodes at 25%", 13, Ui.fonts.strong, Ui.colors.short)
+	local limit = text(head, "explodes at 25%", 13, Ui.fonts.strong, Ui.colors.scrap)
 	limit.Position = UDim2.fromOffset(0, -4)
 	limit.TextXAlignment = Enum.TextXAlignment.Right
-	-- Red alone disappears over the yellow stripes of the launch pads.
+	-- Yellow, as in the design. Red was hard to read on the orange ground, and the outline keeps it apart from the
+	-- yellow stripes of the launch pads.
 	limit.TextStrokeTransparency = 0
 	Ui.stroke(limit, Ui.colors.ink, 1.5).ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
 
@@ -367,8 +376,11 @@ local function createPanel(parent: Instance): Panel
 			end
 			local percent, tone = HudText.power(fighter.powerLeft)
 			percentText.Text = `{percent}%`
-			-- White while all is well, then the color of how worried the player should be.
-			local color = if tone == "Good" then Ui.colors.bone else TONES[tone]
+			-- White while all is well, then yellow, then red. The orange of other warnings is the color of the ground.
+			local color = if tone == "Good"
+				then Ui.colors.bone
+				elseif tone == "Warn" then Ui.colors.scrap
+				else TONES[tone]
 			percentText.TextColor3 = color
 			local full = math.ceil(fighter.powerLeft * CELLS - 1e-6)
 			for at, cell in cells do
@@ -424,8 +436,8 @@ local function createTeams(parent: Instance): Teams
 			Ui.outline(made)
 			return made
 		end
+		-- The name stays white, because the squad's blue is the color of the sky. The bar under it has the squad's color.
 		local name = label(15, Ui.fonts.title, right == 1)
-		name.TextColor3 = color
 		local score = label(20, Ui.fonts.number, right == 0)
 		local track = Instance.new("Frame")
 		track.AnchorPoint = Vector2.new(0, 1)
@@ -434,6 +446,7 @@ local function createTeams(parent: Instance): Teams
 		track.BackgroundColor3 = Ui.colors.ink
 		track.BackgroundTransparency = 0.45
 		track.BorderSizePixel = 0
+		Ui.stroke(track, Ui.colors.ink, 1)
 		track.Parent = holder
 		local fill = Instance.new("Frame")
 		fill.AnchorPoint = Vector2.new(1 - right, 0)
@@ -621,8 +634,10 @@ function Hud.start()
 		if step then
 			lines = HudText.guideLines(shown, prompt)
 		end
-		-- Prompts are off in scenes and the builder. The first line has the time. The rest would be in the way.
-		if (not ProximityPromptService.Enabled or inElevator) and #lines > 1 then
+		-- Prompts are off in scenes and the builder. The first line has the time. The rest would be in the way, and also
+		-- behind the card for a match reward.
+		local hasReward = MatchRewardPopup.isOpen()
+		if (not ProximityPromptService.Enabled or inElevator or hasReward) and #lines > 1 then
 			lines = { lines[1] }
 		end
 		-- The builder has a place for that line on its own bar.
@@ -660,14 +675,7 @@ function Hud.start()
 		local scoreText = state:GetAttribute("Scoreboard")
 		local board = Scoreboard.decode(if typeof(scoreText) == "string" then scoreText else "")
 		local ownSquad = Scoreboard.squadOf(board, player.UserId)
-		resultsBand.show(
-			if hasCard then results else nil,
-			screen,
-			board,
-			ownSquad,
-			shown.timeLeft,
-			isPracticing(player)
-		)
+		resultsBand.show(if hasCard then results else nil, screen, board, ownSquad, shown.timeLeft)
 		-- The squads' scores show during the player's own fight, above the plate.
 		local ownScore: Scoreboard.Squad? = nil
 		if hasPanel and ownSquad then
@@ -715,7 +723,7 @@ function Hud.start()
 		skip.Position = UDim2.new(0.5, 0, 0.02, below)
 		listenForSkip(skip.Visible)
 		local skipName = if step == "Crate" or step == "Airlock" then "HIDE" else "SKIP"
-		skip.Text = if PadKeys.isUsed() then `HOLD R1 TO {skipName}` else skipName
+		skip.Text = if PadKeys.isUsed() then `HOLD {KeyNames.pad(Enum.KeyCode.ButtonR1)} TO {skipName}` else skipName
 		if skip.Visible then
 			local at, size = plate.frame.AbsolutePosition, plate.frame.AbsoluteSize
 			local button = skip.AbsolutePosition
@@ -730,9 +738,14 @@ function Hud.start()
 		else
 			Guide.keepClear(nil)
 		end
-		-- Windows, the builder and the match results need the room, so alerts wait for them.
+		-- Windows, the builder, the match results and the day's match reward need the room, so alerts wait for them. They
+		-- also wait until a destroyed pilot is awake again, because the results come a moment after the death.
 		local isBusy = step ~= nil or inElevator or isOpening or hasCard or HangarMenu.isOpen() or Tablet.isOpen()
-		local mustWait = isBusy or not ProximityPromptService.Enabled or (isTight and phase == "End")
+		local mustWait = isBusy
+			or hasReward
+			or not isAwake(player)
+			or not ProximityPromptService.Enabled
+			or (isTight and phase == "End")
 		local invite = 0
 		for _, name in { "ClanAlert", "SquadAlert" } do
 			local inviteGui = playerGui:FindFirstChild(name)

@@ -153,8 +153,8 @@ assert(not isOn(mech), "It worked again before 10 s were over")
 clock = ready
 Abilities.use(mech)
 assert(isOn(mech), "It doesn't work again after 10 s")
--- It refills as ever once it is off: from empty, 0.3 s of quiet and then 10 a second.
-assert(math.abs(mech:GetAttribute("EnergyLeft") - 97) < 2, "The pool didn't refill while it waited")
+-- Once it is off the pool refills from empty to full in 10 s, as ever.
+assert(math.abs(mech:GetAttribute("EnergyLeft") - 100) < 1, "The pool didn't refill while it waited")
 Abilities.use(mech)
 
 -- The same key switches it off. Then it waits, and a third press does nothing.

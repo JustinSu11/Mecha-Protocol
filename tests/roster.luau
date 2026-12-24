@@ -56,8 +56,9 @@ local function statsOf(part: Parts.Part): Stats
 	if gun then
 		add("damage", gun.damage)
 		add("range", gun.range)
-		-- What a player notices is the time from one shot to the next, with the charge in it.
-		add("every", gun.cooldown + (gun.charge or 0))
+		-- What a player notices is the time from one shot to the next, with the charge in it. A missile launcher only
+		-- locks once, before its first shot.
+		add("every", gun.cooldown + (if gun.fly then 0 else gun.charge or 0))
 		add("charge", gun.charge)
 		add("pellets", gun.pellets)
 		add("spread", gun.spread)
@@ -136,6 +137,7 @@ local function read(text: string, plain: Stats): { Claim }?
 		{ any = "^takes (%d+)%% longer to work again$", stat = "wait", isUp = true },
 		{ any = "^works again (%d+)%% sooner$", stat = "wait", isUp = false },
 		{ any = "^reloads (%d+)%% slower$", stat = "every", isUp = true },
+		{ any = "^reloads (%d+)%% faster$", stat = "every", isUp = false },
 		{ any = "^each hit is (%d+)%% weaker$", stat = "damage", isUp = false },
 		{ any = "^repairs (%d+)%% more$", stat = "rate", isUp = true },
 		{ any = "^repairs (%d+)%% less$", stat = "rate", isUp = false },
@@ -202,6 +204,7 @@ local function read(text: string, plain: Stats): { Claim }?
 		["hovers twice as long"] = { { stat = "float", times = 2 } },
 		["half the spread"] = { { stat = "spread", times = 0.5 } },
 		["each shot deals 3 times the damage"] = { { stat = "damage", times = 3 } },
+		["fires twice as often"] = { { stat = "every", times = 0.5 } },
 		["fires at a third of the rate"] = { { stat = "every", times = 3 } },
 		["leaves half of a spin"] = { { stat = "steady", is = 0.5 } },
 		["it fires as often as a plain cannon"] = { { stat = "every", times = 1 } },

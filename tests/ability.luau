@@ -5,8 +5,8 @@ local Parts = require("../src/shared/Parts")
 local StarterKit = require("../src/shared/StarterKit")
 
 local blink, emp = Parts.list.JunkBlink.ability, Parts.list.JunkEmp.ability
-assert(blink and blink.name == "Blink" and blink.far == 150 and blink.wait == 12 and not blink.lasts)
-assert(emp and emp.name == "Emp" and emp.far == 200 and emp.wait == 25 and emp.lasts == 3)
+assert(blink and blink.name == "Blink" and blink.far == 150 and blink.wait == 26 and not blink.lasts)
+assert(emp and emp.name == "Emp" and emp.far == 200 and emp.wait == 16 and emp.lasts == 3)
 -- An EMP is ready far less often than it jams, so a mech can't keep another one silent.
 -- A cloak hides for 15.5 s with full energy at grade 1 and 5% longer each grade, times the style, as in Robocraft. It
 -- works again 10 s after it ends, and others see it shimmer within 200 studs, 100 with the style "Deep cloak".
@@ -40,8 +40,8 @@ for id, part in Parts.list do
 end
 -- A higher grade reaches further, and a style changes how often it works: 5% for the grade, and 40% for a long jump.
 local long, quick = Parts.list.SalvageBlink.ability, Parts.list.StreetBlink.ability
-assert(long and math.abs(long.far - 220.5) <= 0.5 and math.abs(long.wait - 15.6) < 1e-9)
-assert(quick and math.abs(quick.wait - 8.4) < 1e-9 and quick.far < blink.far)
+assert(long and math.abs(long.far - 220.5) <= 0.5 and math.abs(long.wait - 33.8) < 1e-9)
+assert(quick and math.abs(quick.wait - 18.2) < 1e-9 and quick.far < blink.far)
 
 assert(Ability.of({ "JunkFrame", "JunkLeg" }) == nil and Ability.of({ "JunkFrame", "JunkEmp", "JunkLeg" }) == emp)
 assert(Ability.isOver(nil, 5) and Ability.isOver(5, 5) and not Ability.isOver(5.1, 5))

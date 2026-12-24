@@ -17,12 +17,16 @@ assert(WeaponPick.step(kinds, "Flak", 1) == "MachineGun", "The D-pad goes round 
 assert(WeaponPick.step(kinds, "MachineGun", -1) == "Flak", "and back to the last")
 assert(WeaponPick.step(kinds, "MachineGun", 1) == "Cannon", "one step at a time")
 
--- What bots pick from, with the ranges in DESIGN: a cannon reaches 2,000 studs, a machine gun 1,200 and flak 2,500.
+-- What bots pick from, with the ranges in DESIGN: a cannon and a machine gun reach 2,260 studs, a scattergun 750, a mortar 2,850 and flak
+-- 3,000.
 local function suited(ids: { string }, distance: number, isStill: boolean, isAirborne: boolean): string
 	return table.concat(WeaponPick.suited(ids, distance, isStill, isAirborne), " ")
 end
 assert(suited(build, 500, false, false) == "MachineGun Cannon", "Close up, every gun that reaches, but no flak")
-assert(suited(build, 1500, false, false) == "Cannon", "At 1,500 studs, only the cannon of those")
+assert(
+	suited({ "JunkScattergun", "JunkCannon" }, 1500, false, false) == "Cannon",
+	"A scattergun doesn't reach 1,500 studs"
+)
 assert(suited(build, 2400, false, false) == "Flak", "At 2,400, only flak reaches")
 assert(suited(build, 9000, false, false) == "", "Nothing shoots at what is out of reach")
 assert(suited(build, 500, false, true) == "Flak", "Flak answers a mech in the air")
@@ -30,7 +34,8 @@ assert(suited(build, 500, false, true) == "Flak", "Flak answers a mech in the ai
 local artillery = { "JunkMortar", "JunkMachineGun", "JunkMissile" }
 assert(suited(artillery, 800, true, false) == "Mortar MachineGun Missile")
 assert(suited(artillery, 800, false, false) == "MachineGun Missile", "A mortar walks behind a mech that moves")
-assert(suited(artillery, 2400, false, false) == "Mortar", "unless nothing else reaches")
+assert(suited(artillery, 2400, false, false) == "Missile", "At 2,400 studs the machine gun is out")
+assert(suited({ "JunkMortar", "JunkMachineGun" }, 2400, false, false) == "Mortar", "unless nothing else reaches")
 -- An arm only punches what it can reach, which `PunchReach` decides.
 assert(suited({ "JunkFist", "JunkCannon" }, 40, false, false) == "Cannon")
 
@@ -251,3 +256,41 @@ second.Parent = mech
 assert(row() == "Cannon MachineGun", `A repaired cannon takes its old place, not {row()}`)
 assert(fire() == "MachineGun", "A repair doesn't take the machine gun away from a pilot who is firing it")
 print("ok: weapon kinds keep their order and keys")
+
+-- A missile launcher locks on for 2.5 seconds once, and then keeps firing for as long as the trigger is held, as in
+-- "Balance from Robocraft" in docs/DESIGN.md.
+local missiles = table.clone(load("src/shared/StarterKit").build)
+table.insert(missiles, { id = "JunkMissile", parent = 4, cell = { x = -3, y = 2, z = 0 }, face = 3 })
+local launcher = MechAssembly.create(missiles, CFrame.identity)
+launcher:SetAttribute("Armed", true)
+launcher:SetAttribute("Weapon", "Missile")
+for _, block in launcher:GetChildren() do
+	if block:IsA("BasePart") then
+		block.Position = block.CFrame.Position
+	end
+end
+-- Holds the trigger for so many seconds, and returns when it fired, in seconds from the start.
+local function hold(seconds: number): { number }
+	press += 1
+	local from, times = now, {}
+	for _ = 0, seconds * 10 do
+		launcher:SetAttribute("EnergyLeft", nil)
+		launcher:SetAttribute("EnergySpentAt", nil)
+		if #Weapons.fire(launcher, Vector3.new(0, 50, -1000), press) > 0 then
+			table.insert(times, now - from)
+		end
+		now += 0.1
+	end
+	return times
+end
+now += 10
+local volleys = hold(6)
+assert(#volleys >= 3, `A held trigger fires {#volleys} times in 6 seconds`)
+assert(math.abs(volleys[1] - 2.5) < 0.11, `The first missile leaves after {volleys[1]} seconds, not 2.5`)
+for index = 2, #volleys do
+	local wait = volleys[index] - volleys[index - 1]
+	assert(wait < 2.4, `The launcher locked on again, for {wait} seconds`)
+end
+now += 10
+assert(math.abs(hold(4)[1] - 2.5) < 0.11, "Letting go gives the lock up")
+print("ok: a missile launcher locks on once")

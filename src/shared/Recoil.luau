@@ -6,7 +6,7 @@ local Parts = require("./Parts")
 local Recoil = {}
 
 -- A shot of this much damage counts as a heavy one, like a Junk-Grade Rebar Rifle.
-local HEAVY = 300
+local HEAVY = 270
 -- How far a gun's model slides back along its barrel, as a share of its length: the least for any shot and the most.
 local LEAST_KICK, MOST_KICK = 0.03, 0.15
 -- How far its muzzle tips up for each share of its length it slid back, in radians.

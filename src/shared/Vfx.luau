@@ -1189,9 +1189,9 @@ function Vfx.hit(gun: Parts.Gun, inAir: boolean, bursts: boolean?): (string?, nu
 		return if inAir then "AirBurst" else "Burst", gun.splash / (if inAir then 60 else 50)
 	elseif inAir then
 		return nil, 1
-	elseif gun.cooldown >= 1 and not gun.pellets then
-		-- One slow, hard shot. A railgun's 300 shows half again as big as a cannon's 120.
-		return "Slug", math.clamp(math.sqrt(gun.damage / 120), 1, 1.6)
+	elseif gun.cooldown >= 0.8 and not gun.pellets then
+		-- One slow, hard shot. A railgun's 270 shows a quarter bigger than a cannon's 168.
+		return "Slug", math.clamp(math.sqrt(gun.damage / 168), 1, 1.6)
 	end
 	return "Hit", 1
 end

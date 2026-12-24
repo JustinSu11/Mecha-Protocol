@@ -64,7 +64,7 @@ for _, velocity in { Vector3.zero, Vector3.new(0, 0, 110), Vector3.new(0, 60, -9
 	end
 end
 -- Near the end of its reach, a mech can outrun it.
-assert(fire(Vector3.new(2100, 0, 0), Vector3.new(110, 0, 0)) == nil, "Nobody can outrun a missile")
+assert(fire(Vector3.new(2900, 0, 0), Vector3.new(110, 0, 0)) == nil, "Nobody can outrun a missile")
 -- Cover that comes between them in time stops it.
 wall = 500
 local stopped = fire(Vector3.new(900, 0, 0), Vector3.zero)

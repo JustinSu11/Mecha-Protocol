@@ -53,12 +53,12 @@ for id, part in Parts.list do
 	end
 end
 assert(GameSound.fire("JunkLegs") == nil)
--- Four machine guns fire every 0.15 seconds each, and a shot lasts 0.34 seconds. None of them cuts another off.
-assert(list.MachineGun.most >= 4 / 0.15 * 0.34)
+-- Four machine guns fire 10 shots a second, and a shot lasts 0.34 seconds. None of them cuts another off.
+assert(list.MachineGun.most >= 10 * 0.34)
 
 -- A harder hit is louder, and one bullet is still heard.
 local hit = GameSound.hit
-assert(hit(300) > hit(120) and hit(120) == 1 and hit(120) > hit(9) and hit(0) > 0 and hit(100000) <= 1.5)
+assert(hit(270) > hit(168) and hit(168) == 1 and hit(168) > hit(24) and hit(0) > 0 and hit(100000) <= 1.5)
 assert(GameSound.clash(200) == 1 and GameSound.clash(20) < 1 and GameSound.clash(1) > 0 and GameSound.clash(9999) == 1)
 -- A small hop is only heard as steps, and a deep fall is louder than a short one.
 assert(GameSound.land(20) == 0 and GameSound.land(70) > 0.5 and GameSound.land(120) > GameSound.land(70))
@@ -315,8 +315,8 @@ local first = heard[1].id
 fire({ gun = rivet })
 assert(heard[1].id ~= first, "The same recording twice in a row")
 -- Out of hearing, nothing plays.
-assert(fire({ gun = gun("JunkMachineGun", Vector3.new(1300, 0, 0)) }) == 0)
-assert(fire({ gun = gun("JunkRailgun", Vector3.new(1300, 0, 0)) }) == 1)
+assert(fire({ gun = gun("JunkMachineGun", Vector3.new(2400, 0, 0)) }) == 0)
+assert(fire({ gun = gun("JunkLauncher", Vector3.new(2400, 0, 0)) }) == 1)
 -- A shot that comes before the last one's echo doesn't get that echo too.
 local cannon = gun("JunkCannon")
 for _ = 1, list.Cannon.most + 1 do

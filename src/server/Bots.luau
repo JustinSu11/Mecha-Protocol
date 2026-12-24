@@ -72,7 +72,7 @@ local CALM_AFTER, STILL = 3, 3
 local bots: { [Model]: Bot } = {}
 local random = Random.new()
 
--- How far every gun on the mech can shoot, so it stands where all of them hit.
+-- How far off to fight: where every gun on the mech hits, and not farther than the bot can aim.
 local function rangeOf(mech: Model): number
 	local range = math.huge
 	for _, block in mech:GetChildren() do
@@ -81,7 +81,7 @@ local function rangeOf(mech: Model): number
 			range = math.min(range, part.gun.range)
 		end
 	end
-	return if range == math.huge then TOUCHING else range
+	return if range == math.huge then TOUCHING else BotBrain.distance(range)
 end
 
 local function canSee(mech: Model, from: Vector3, target: Model, to: Vector3): boolean
