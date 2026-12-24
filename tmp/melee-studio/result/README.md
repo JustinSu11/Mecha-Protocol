@@ -40,7 +40,7 @@ See-through parts: the crosshair was held on the cloaking part and then on a bla
 ## 2. The duels, normal speed
 **The first run doesn't count** (`duels-normal-thin-walls.txt`). Mechs got through the invisible walls and the 20-stud floor of the test. In a fast run with the same floor, 9 of 22 tracked mechs fell. I changed only `test.server.luau` in my folder (`test.server.changed.luau` here): the floor is 400 studs thick, the walls 90 thick and 600 high, and a duel ends as FELL if a mech still gets out. A mech that counts as FELL can also be one that was squeezed deep into a wall.
 
-Second run: all 40 ran, every line is in `duels-normal.txt`. No red errors.
+Second run: all 40 ran, every line is in `duels-normal.txt`. No red errors in the server output. I didn't read the client output in this run.
 
 | Melee mech | Won | Lost | Nobody after 100 s | Left the floor |
 |---|---|---|---|---|
@@ -53,3 +53,26 @@ Second run: all 40 ran, every line is in `duels-normal.txt`. No red errors.
 - Gorilla's cloak runs out before it arrives: after about 15.6 s, 242 to 265 studs away. Its first hit comes at 17.5 to 21.2 s.
 - Gorilla without a cloak never landed a hit in 2 of its 10 duels. Every Gorilla ran out of energy.
 - `duels/gorilla.jpg`: the arms hang from the shoulders. `duels/buzzsaw.jpg`: cutting. `duels/buzzsaw-wedged.jpg`: against the big mech Buzzsaw can end up inside it and stand there, seen for about 5 s in one duel. These pictures are from the first run.
+
+## 2b. The duels, fast version
+All 40 ran on the same changed floor, every line is in `duels-fast.txt`. No red errors in the server output, client output not read.
+
+| Melee mech | Won | Lost | Nobody after 100 s | Left the floor |
+|---|---|---|---|---|
+| Buzzsaw | 7 | 2 | 0 | 1 |
+| Buzzsaw with a cloak | 7 | 2 | 1 | 0 |
+| Gorilla | 2 | 4 | 0 | 4 |
+| Gorilla with a cloak | 1 | 3 | 1 | 5 |
+
+- **Gorilla's fast numbers are weak evidence:** 9 of its 20 duels ended because the other mech left the floor. I don't know whether Gorilla knocks it out or the test's walls still let it through. In the normal run that happened in 3 of 20. One Buzzsaw left the floor in each run.
+- The one win of Gorilla with a cloak (guns, run 2) shows 0% left on both sides, so it is close to a draw.
+- First hit: Buzzsaw 4.7 to 5.5 s, with a cloak 5.5 to 5.8 s, Gorilla 6.5 to 7.2 s, with a cloak 7.3 to 7.7 s.
+- Gorilla's cloak now lasts until it arrives: the first time it is seen again is 69 to 117 studs away, against 242 to 253 at normal speed.
+- With 10 duels for each mech and 2 or 3 for each opponent, a difference of one or two wins says nothing.
+
+## 4. The two look fixes (JOB2, code 12bb614)
+Pictures in `fix/`.
+
+- **Shimmer:** at 150 studs the legs are fainter than before, but still easier to see than the body, because of their fine detail. The same at 60 studs. `Huge` at 150 studs: body and legs about equally faint. One small round piece on the left of its body is clearly darker than the rest (`fix-huge-150-after2.jpg`). I didn't find out which piece.
+- **Extinction, `GLOWS`:** 0.8, 0.5 and 0.2 look almost the same. At 0.2 I read the value in the running game: 15 `Aura` and 6 `Edge` beams had it, so it does arrive. 0.2 is closest by a hair, its green is a little deeper from one side. The particles move, so part of that can be timing.
+- **What is still different from the approved picture** is not that number: there a thick black and green band lies round the hem. In the game it is thin black ribbons and grey smoke with no green to see, and the light above the part is pale against the bright sky.
