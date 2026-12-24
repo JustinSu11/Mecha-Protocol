@@ -120,8 +120,7 @@ type Remotes = { load: RemoteFunction, save: RemoteFunction, saveSchemes: Remote
 type Press = { kind: Enum.UserInputType, input: InputObject, travel: number, last: Vector2, isDrag: boolean }
 
 -- What the boost key will do, so nobody spins by accident.
-local function describeThrust(build: BuildRules.Build): string?
-	local stats = MechStats.of(build)
+local function describeThrust(stats: MechStats.Stats): string?
 	local x, z = math.round(stats.push.x), math.round(stats.push.z)
 	local effects: { string } = {}
 	if z ~= 0 then
@@ -146,8 +145,8 @@ local function describeThrust(build: BuildRules.Build): string?
 end
 
 -- Warns about a mech that is too tall for its feet.
-local function describeBalance(build: BuildRules.Build): string?
-	local balance = MechStats.of(build).balance
+local function describeBalance(stats: MechStats.Stats): string?
+	local balance = stats.balance
 	if balance >= 0.995 then
 		return nil
 	end
@@ -501,15 +500,18 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 			table.move(sources, 1, #sources, #notes + 1, notes)
 		end
 		-- Such a mech may still fight, so this is only a note.
-		local hangs = MechLayout.hanging(whole, MechLayout.place(whole))
+		-- The slow work on a big mech is done once here and handed on.
+		local wholeSpots = if whole == build then spots else MechLayout.place(whole)
+		local stats = MechStats.of(whole, nil, wholeSpots)
+		local hangs = MechLayout.hanging(whole, wholeSpots)
 		if hangs then
 			table.insert(notes, `Uneven legs: one hangs {math.ceil(hangs)} studs above the ground`)
 		end
-		local thrust = describeThrust(whole)
+		local thrust = describeThrust(stats)
 		if thrust then
 			table.insert(notes, thrust)
 		end
-		local balance = describeBalance(whole)
+		local balance = describeBalance(stats)
 		if balance then
 			table.insert(notes, balance)
 		end
@@ -519,7 +521,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 		local entries = Inventory.entries(owned, build, tab, search, block)
 		local first = FirstBuild.part(entries)
 		suggested = if first then first.id else nil
-		local summary = BuildSummary.of(whole, owned)
+		local summary = BuildSummary.of(whole, owned, wholeSpots, stats)
 		local alone = looseText()
 		if alone then
 			summary.ready = false
