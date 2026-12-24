@@ -206,14 +206,17 @@ function ClanHall.found(player: Player, rawName: string, rawTag: string): string
 	elseif not filtered(tag, player.UserId) then
 		return "That tag can't be used"
 	end
-	-- Before the purchase, so nobody pays for a tag they can't have.
-	if reach().tags:GetAsync(tag) ~= nil then
-		return "That tag is taken"
-	end
 	-- Read here, because nothing inside UpdateAsync may wait for another store.
 	local current, before = clanOf(player.UserId)
 	if current then
+		-- They didn't know, so show it. It may be one that was stored although starting it looked failed.
+		wear(player, current)
+		player:SetAttribute("ClanCredits", #before.credits)
 		return "Leave your clan first"
+	end
+	-- Before the purchase, so nobody pays for a tag they can't have.
+	if reach().tags:GetAsync(tag) ~= nil then
+		return "That tag is taken"
 	elseif #before.credits == 0 then
 		return "NeedsPurchase"
 	end
@@ -234,8 +237,10 @@ function ClanHall.found(player: Player, rawName: string, rawTag: string): string
 	local clan = Clans.new(id, name, tag, player.UserId, os.time())
 	local problem: string? = nil
 	local left = 0
+	local recording = false
 	local ok, failure = pcall(function()
 		s.clans:SetAsync(id, clan)
+		recording = true
 		updateRecord(player.UserId, function(record)
 			problem = nil
 			if record.clan ~= before.clan then
@@ -254,6 +259,21 @@ function ClanHall.found(player: Player, rawName: string, rawTag: string): string
 			return record
 		end)
 	end)
+	if not ok and recording then
+		-- Roblox can store a write and still report that it failed, so look before anything is undone. Looked at with an
+		-- update that changes nothing, because GetAsync may answer with what was there before.
+		local landed = false
+		local read = pcall(updateRecord, player.UserId, function(record: Record): Record?
+			landed, left = record.clan == id, #record.credits
+			return nil
+		end)
+		if not read then
+			-- Nobody can tell, so nothing is undone: if the purchase was used the clan is theirs, and if not they still
+			-- have the purchase.
+			error(failure, 0)
+		end
+		ok = landed
+	end
 	if not ok or problem then
 		-- Give the tag back, so it isn't held by a clan nobody is in.
 		pcall(s.clans.RemoveAsync, s.clans, id)
