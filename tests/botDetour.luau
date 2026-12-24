@@ -406,8 +406,8 @@ assert(farthest < 400, `The bot backed {farthest // 1} studs in one go`)
 -- then goes straight to the closer end instead of feeling its way along the rock. The way is about 1,800 studs.
 walls = { { at = Vector3.new(300, 0, -300), size = Vector3.new(2000, 0, 250) } }
 -- Every map of the rotation stands at a place of its own, so the arena says where its middle is. Without that it is the
--- middle of the yard.
-local function survey(yard, middle)
+-- middle of the yard. The next arena is 16,000 studs across, so its squares are wider.
+local function survey(yard, middle, apothem)
 	local arena = {
 		IsDescendantOf = ground.IsDescendantOf,
 		GetAttribute = function(_, name)
@@ -419,15 +419,20 @@ local function survey(yard, middle)
 			return if name == "Arena" then arena else ground
 		end,
 		GetAttribute = function()
-			return 2000
+			return apothem
 		end,
 		GetPivot = function()
 			return CFrame.new(yard)
 		end,
 	})
 end
-for _, place in { { yard = Vector3.zero }, { yard = Vector3.new(-16200, 0, 0), middle = Vector3.zero } } do
-	survey(place.yard, place.middle)
+for _, place in
+	{
+		{ yard = Vector3.zero, apothem = 2000 },
+		{ yard = Vector3.new(-16200, 0, 0), middle = Vector3.zero, apothem = 8000 },
+	}
+do
+	survey(place.yard, place.middle, place.apothem)
 	for _, steer in { "strafe", "car", "tank" } do
 		chase(steer, Vector3.zero, Vector3.new(0, 0, -600), "never got around a ridge of 2,000 studs")
 	end
@@ -480,7 +485,7 @@ local function duel(steer: string, enemyAt)
 end
 -- The ridge is gone, so the bots measure again. Else they still walk around it, and now and then don't get there in time.
 walls = {}
-survey(Vector3.zero)
+survey(Vector3.zero, nil, 2000)
 for _, steer in { "car", "tank" } do
 	for _, start in { 200, 700, 1500 } do
 		local gunned, enemy = duel(steer, Vector3.new(0, 0, -start))

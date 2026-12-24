@@ -7,9 +7,10 @@ local WayGrid = require(script.Parent.WayGrid)
 
 local ArenaWays = {}
 
--- The ground is measured in squares of this many studs. Mechs reach 30 to 60 studs to each side, and many ways between the
--- wrecks are hardly wider, so bigger squares close most of them.
-local CELL = 20
+-- The ground is measured in this many squares from one side to the other. In an arena of 6,400 studs they are 20 studs
+-- wide. Mechs reach 30 to 60 studs to each side, and many ways between the wrecks are hardly wider, so bigger squares close
+-- most of them. A wider arena has wider ways, and more squares would take too long.
+local STEPS = 320
 -- Nothing in the arena is taller than this, its ground ends this far under its floor, and what stands in it reaches no
 -- deeper than the last number.
 local SKY, DEEPEST, ROOTS = 1700, -500, -900
@@ -26,8 +27,6 @@ local HEADROOM = 10
 local LOOK_EVERY, PLAN_AFTER = 0.3, 1
 -- It plans again once its goal moved this many studs, or this share of the way that is left.
 local GOAL_MOVED, GOAL_SHARE = 150, 0.15
--- It is at a spot from this many studs away.
-local THERE = 20
 -- A mech goes on while its new way is planned, so it can be past the first few spots by then.
 local PASSED = 15
 
@@ -60,8 +59,8 @@ local function rays(items: { Instance }): RaycastParams
 end
 
 -- The highest thing in a square around a place, or nothing.
-local function top(at: Vector3, params: RaycastParams): RaycastResult?
-	local box = Vector3.new(CELL, 1, CELL)
+local function top(at: Vector3, params: RaycastParams, cell: number): RaycastResult?
+	local box = Vector3.new(cell, 1, cell)
 	for height = SKY, DEEPEST, -ONE_CAST do
 		local down = Vector3.yAxis * -math.min(ONE_CAST, height - DEEPEST)
 		local hit = workspace:Blockcast(CFrame.new(at + Vector3.yAxis * height), box, down, params)
@@ -73,8 +72,8 @@ local function top(at: Vector3, params: RaycastParams): RaycastResult?
 end
 
 -- The lowest underside in a square around a place. What stands in the ground has it below the ground.
-local function underside(at: Vector3, params: RaycastParams): RaycastResult?
-	local box = Vector3.new(CELL, 1, CELL)
+local function underside(at: Vector3, params: RaycastParams, cell: number): RaycastResult?
+	local box = Vector3.new(cell, 1, cell)
 	for height = ROOTS, SKY, ONE_CAST do
 		local up = Vector3.yAxis * math.min(ONE_CAST, SKY - height)
 		local hit = workspace:Blockcast(CFrame.new(at + Vector3.yAxis * height), box, up, params)
@@ -105,30 +104,30 @@ local function measure(yard: Model, isCurrent: () -> boolean): { WayGrid.Grid }?
 	-- Every map of the rotation stands at a place of its own.
 	local mark = arena:GetAttribute("Middle")
 	local middle = if typeof(mark) == "Vector3" then mark else yard:GetPivot().Position
-	local steps = math.ceil(apothem * 2 / CELL)
-	local x, z = middle.X - steps * CELL / 2, middle.Z - steps * CELL / 2
-	local heights: { number | false } = table.create(steps * steps, false)
-	local roofs = table.create(steps * steps, math.huge)
+	local cell = apothem * 2 / STEPS
+	local x, z = middle.X - apothem, middle.Z - apothem
+	local heights: { number | false } = table.create(STEPS * STEPS, false)
+	local roofs = table.create(STEPS * STEPS, math.huge)
 	local rest = restAfter(MEASURING)
-	for row = 0, steps - 1 do
+	for row = 0, STEPS - 1 do
 		if not isCurrent() then
 			return nil
 		end
-		for column = 0, steps - 1 do
+		for column = 0, STEPS - 1 do
 			rest()
-			local at = Vector3.new(x + (column + 0.5) * CELL, middle.Y, z + (row + 0.5) * CELL)
+			local at = Vector3.new(x + (column + 0.5) * cell, middle.Y, z + (row + 0.5) * cell)
 			if Vector3.new(at.X - middle.X, 0, at.Z - middle.Z).Magnitude > apothem then
 				continue
 			end
-			local hit = top(at, all)
+			local hit = top(at, all, cell)
 			local height: number | false = if hit then hit.Position.Y else false
-			local index = row * steps + column + 1
+			local index = row * STEPS + column + 1
 			if hit and hit.Instance:IsDescendantOf(arena) then
-				local below = top(at, only)
+				local below = top(at, only, cell)
 				height = if below then below.Position.Y else false
 				-- A mech steps over what is low, and else it needs room under the wreck.
 				if below and hit.Position.Y - below.Position.Y > MechDrive.STEP then
-					local roof = underside(at, wrecks)
+					local roof = underside(at, wrecks, cell)
 					roofs[index] = if roof then roof.Position.Y - below.Position.Y - HEADROOM else 0
 				end
 			end
@@ -137,7 +136,7 @@ local function measure(yard: Model, isCurrent: () -> boolean): { WayGrid.Grid }?
 	end
 	local list = {}
 	for _, tall in TALL do
-		table.insert(list, WayGrid.new(steps, CELL, x, z, heights, roofs, tall, rest))
+		table.insert(list, WayGrid.new(STEPS, cell, x, z, heights, roofs, tall, rest))
 	end
 	return if isCurrent() then list else nil
 end
@@ -274,12 +273,12 @@ function ArenaWays.toward(mech: Model, from: Vector3, goal: Vector3, now: number
 	if not way then
 		return nil
 	end
-	-- It cuts every corner that it can. Between two spots it can be up to a square closer to a wreck than on them, so where
-	-- it only just fits, it goes from spot to spot.
+	-- It is at a spot from one square away, and cuts every corner that it can. Between two spots it can be up to a square
+	-- closer to a wreck than on them, so where it only just fits, it goes from spot to spot.
 	local spots = way.spots
 	while way.index < #spots do
 		local here, ahead = spots[way.index], spots[way.index + 1]
-		local isThere = Vector3.new(here.x - from.X, 0, here.z - from.Z).Magnitude < THERE
+		local isThere = Vector3.new(here.x - from.X, 0, here.z - from.Z).Magnitude < map.cell
 		if not isThere and not WayGrid.isStraight(map, from.X, from.Z, ahead.x, ahead.z, room + 1) then
 			break
 		end
