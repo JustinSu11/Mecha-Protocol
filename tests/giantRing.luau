@@ -186,7 +186,7 @@ for slot = 1, 32 do
 end
 
 -- Behind the ring lies flat ground, a little lower than the floors, as far as 5,900 studs out. It starts under the hall, so there is
--- no gap, and stays out of the shafts of the pads. No piece is longer than Roblox allows.
+-- no gap, and doesn't lie under the yard. No piece is longer than Roblox allows.
 local grounds = ring.OuterGround:GetChildren()
 for _, plate in grounds do
 	local size = plate.Size
@@ -321,12 +321,13 @@ for slot = 1, 32 do
 		end
 		assert(not isCleared(axes * Vector3.new(0, 5, HALL + 50)), "The ground outside is gone")
 	end
-	for x = -190, 190, 95 do
-		for y = -372, 0, 93 do
-			for z = 2110, 2490, 95 do
-				local at = GiantBayKit.turn(slot) * Vector3.new(x, y, z)
-				assert(isCleared(at), `Old ground is left in the shaft of bay {slot}`)
-			end
+end
+-- Mechs sink through the floor anywhere in the yard, and at its edge they reach 3,435 studs out. The basement is 490 deep.
+for x = -3435, 3435, 229 do
+	for z = -3435, 3435, 229 do
+		for y = -485, -5, 80 do
+			local at = middle + Vector3.new(x, y, z)
+			assert(farOut(at) > 3435 or isCleared(at), `Old ground is left in the basement at {x}, {y}, {z}`)
 		end
 	end
 end

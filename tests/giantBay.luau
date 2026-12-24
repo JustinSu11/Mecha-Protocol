@@ -1,15 +1,16 @@
 --!nocheck
 -- Builds a bay and the yard the way the scripts in models/map do in Studio, on a stand-in for the place, and checks what
--- docs/maps/giant-bay.md promises: the biggest mech, 330 studs in every direction, gets from its dock through its gate onto its
--- launch pad without touching anything, turns around on the way, and always has ground under it.
+-- docs/maps/giant-bay.md promises: the biggest mech, 330 studs in every direction, gets from its dock through its gate to its
+-- waiting place in the yard without touching anything, turns around on the way, and always has ground under it.
 local roblox = require("@lune/roblox")
 local GiantBayKit = require("../.lune/giantBayKit")
 local DockPlan = require("../src/shared/DockPlan")
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 
 local MECH = 330
--- Distances from the middle of the yard, in studs: the end of the yard, the doorway of the hall, a dock, the outer wall and a pad.
-local ARENA, DOOR, DOCK, WALL, PAD = 3202, 3575, 4170, 4480, 2300
+-- Distances from the middle of the yard, in studs: the end of the yard, the doorway of the hall, a dock, the outer wall and a
+-- waiting place.
+local ARENA, DOOR, DOCK, WALL, WAIT = 3202, 3575, 4170, 4480, 2300
 
 for _, slot in { 1, 22 } do
 	local turn, ring, dock, lock = GiantBayKit.build(slot)
@@ -17,7 +18,7 @@ for _, slot in { 1, 22 } do
 	local function near(forMechs: boolean)
 		local found = {}
 		for _, solid in GiantBayKit.solids(turn, ring, dock, forMechs) do
-			if solid.high.Z > PAD - 250 and solid.low.X < 450 and solid.high.X > -450 then
+			if solid.high.Z > WAIT - 250 and solid.low.X < 450 and solid.high.X > -450 then
 				table.insert(found, solid)
 			end
 		end
@@ -26,7 +27,7 @@ for _, slot in { 1, 22 } do
 	local solids = near(true)
 	assert(#solids > 20, `Only {#solids} solid parts in bay {slot}`)
 
-	-- Nothing stands in the room of the mech, from its dock to the end of its pad.
+	-- Nothing stands in the room of the mech, from its dock to its waiting place.
 	local half = MECH / 2
 	local turning = math.sqrt(2) * half
 	for _, room in
@@ -35,8 +36,8 @@ for _, slot in { 1, 22 } do
 			{ "on its way to the door", -turning, turning, DOOR, DOCK },
 			{ "in the lane", -half * 2, half * 2, DOOR, DOOR + MECH + 20 },
 			{ "through the gate", -half - 5, half + 5, ARENA, DOOR },
-			{ "on its way to its pad", -turning, turning, PAD + 180, ARENA },
-			{ "on its pad", -turning, turning, PAD - turning, PAD + turning },
+			{ "in the yard", -turning, turning, WAIT, ARENA },
+			{ "at its waiting place", -turning, turning, WAIT - turning, WAIT + turning },
 		}
 	do
 		local where, x0, x1, z0, z1 = table.unpack(room)
@@ -51,14 +52,14 @@ for _, slot in { 1, 22 } do
 		end
 	end
 
-	-- There is ground everywhere between the wall behind the dock and the far side of the pad.
+	-- There is ground everywhere between the wall behind the dock and the far side of the waiting place.
 	local floors = {}
 	for _, solid in solids do
 		if math.abs(solid.high.Y) < 0.05 and solid.low.X < 180 and solid.high.X > -180 then
 			table.insert(floors, solid.part)
 		end
 	end
-	for z = PAD - 180 + 2, WALL - 5, 5 do
+	for z = WAIT - 180 + 2, WALL - 5, 5 do
 		for x = -180 + 1, 180 - 1, 10 do
 			local isGround = false
 			for _, part in floors do
@@ -120,15 +121,17 @@ for _, slot in { 1, 22 } do
 		end
 	end
 
-	-- The model of the airlock is a launch pad now: a platform in the yard, straight ahead of the dock, that looks at the middle.
-	-- The code takes an airlock without a door for one, so nothing in it has the name of the door or of the old window.
-	for _, name in { "HangarDoor", "DoorLeaf", "Forcefield" } do
-		assert(not lock:FindFirstChild(name), `The pad of bay {slot} still has a {name}`)
-	end
-	local platform = turn:ToObjectSpace(lock.Platform.CFrame)
-	assert((platform.Position - Vector3.new(0, -3, PAD)).Magnitude < 0.1, `The pad lies at {platform.Position}`)
-	assert(platform.LookVector.Z < -0.999, "The pad doesn't look at the middle of the yard")
-	assert((lock.Platform.Size - Vector3.new(360, 6, 360)).Magnitude < 0.01, "The pad has another size")
+	-- What is left of the airlock is an unseen mark of a waiting place on the yard's floor, straight ahead of the dock. The code
+	-- tells it from an airlock by the missing door, and nothing in the yard may bump into it.
+	local left = lock:GetChildren()
+	assert(#left == 1 and left[1].Name == "Platform", `The airlock of bay {slot} still has {#left} things in it`)
+	local mark = lock.Platform
+	local place = turn:ToObjectSpace(mark.CFrame)
+	assert((place.Position - Vector3.new(0, -3, WAIT)).Magnitude < 0.1, `The waiting place lies at {place.Position}`)
+	assert(place.LookVector.Z < -0.999, "The waiting place doesn't look at the middle of the yard")
+	assert((mark.Size - Vector3.new(136, 6, 136)).Magnitude < 0.01, "The waiting place has another size")
+	assert(mark.Anchored and mark.Transparency == 1 and not mark.CastShadow, "The waiting place can be seen")
+	assert(not (mark.CanCollide or mark.CanTouch or mark.CanQuery), "Something can bump into the waiting place")
 
 	-- The dock stands where the mech does. The leaves of the door hang over the open gate, and are as big as the whole of it.
 	local spot = turn:Inverse() * dock.MechSpot.CFrame.Position
@@ -175,4 +178,4 @@ for _, slot in { 1, 22 } do
 		assert(over < edge, `A pilot {away} studs from the closed door sees {over - edge} studs over it`)
 	end
 end
-print("ok: the biggest mech gets from its dock through the gate onto its pad, with ground under it all the way")
+print("ok: the biggest mech gets from its dock through the gate to its waiting place, with ground under it all the way")

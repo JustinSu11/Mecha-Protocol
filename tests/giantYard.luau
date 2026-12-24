@@ -1,7 +1,7 @@
 --!nocheck
 -- The yard in the middle of the hangar, as models/map/giant_yard.luau builds it (docs/maps/giant-bay.md): the floor is whole, each
--- of the 32 launch pads closes its hole and has room for the biggest mech, that mech gets from every pad to the road and all the way
--- around it, pilots stay on the stage and mechs off it, and the practice targets stand free.
+-- of the 32 waiting places has room for the biggest mech, that mech gets from every one to the road and all the way around it, pilots
+-- stay on the stage and mechs off it, the practice targets stand free, and the basement is closed for a mech that sinks into it.
 local roblox = require("@lune/roblox")
 local GiantBayKit = require("../.lune/giantBayKit")
 local Vector3 = roblox.Vector3
@@ -9,8 +9,8 @@ local Vector3 = roblox.Vector3
 local MECH = 330
 -- As far as the biggest mech reaches when it turns.
 local TURNING = MECH / 2 * math.sqrt(2)
--- From the middle of the yard, in studs: its end, a pad, and the two edges of the road.
-local EDGE, PAD, ROAD, ROAD_END = 3202, 2300, 800, 1160
+-- From the middle of the yard, in studs: its end, a waiting place, and the two edges of the road.
+local EDGE, WAIT, ROAD, ROAD_END = 3202, 2300, 800, 1160
 local DECK = 64
 local BAYS, HALF_TURN = 32, math.rad(11.25 / 2)
 
@@ -28,9 +28,9 @@ local solids, tall = {}, {}
 for _, part in ring:GetDescendants() do
 	if part:IsA("BasePart") and part.CanCollide then
 		table.insert(solids, part)
-		-- What a mech bumps into between the pads and the stage. All of it stands upright.
+		-- What a mech bumps into between the waiting places and the stage. All of it stands upright.
 		local isTall = part.CFrame.Position.Y + part.Size.Y / 2 > 1 and not part:IsA("WedgePart")
-		if isTall and isAround(part, middle, PAD + TURNING) then
+		if isTall and isAround(part, middle, WAIT + TURNING) then
 			table.insert(tall, part)
 		end
 	end
@@ -40,8 +40,8 @@ end
 assert((yard:GetAttribute("HangarMiddle") - Vector3.new(0, 0, 7500)).Magnitude < 0.01, "The middle is somewhere else")
 assert(ring:GetAttribute("YardRadius") == EDGE, "The yard has another size")
 assert(ring:GetAttribute("YardHeight") == 1600, "Weapons stop at another height")
-assert(yard:GetAttribute("Airlocks") == nil or yard:GetAttribute("Airlocks") == BAYS, "Another number of pads")
-assert(yard:GetAttribute("LiftDepth") > MECH, "A pad doesn't go down far enough for the biggest mech")
+assert(yard:GetAttribute("Airlocks") == nil or yard:GetAttribute("Airlocks") == BAYS, "Another number of bays")
+assert(yard:GetAttribute("LiftDepth") > MECH, "The biggest mech doesn't sink far enough")
 assert(ring.Yard.ModelStreamingMode == roblox.Enum.ModelStreamingMode.Persistent, "The far side of the yard is missing")
 -- The yard takes the place of the practice arenas, also in the Travel menu.
 assert(#ring.PracticeArenas:GetChildren() == 0, "A practice arena is left")
@@ -50,7 +50,7 @@ for _, stop in ring.TravelStops:GetChildren() do
 end
 
 -- The floor. Every piece ends at the same height, and together they are as large as the yard, so none lies over another.
-local floors, plates, area = {}, {}, 0
+local floors, area = {}, 0
 for slot = 1, BAYS do
 	floors[slot] = {}
 end
@@ -66,11 +66,15 @@ for _, part in solids do
 	local top = at.Y + (if isWedge then size.X else size.Y) / 2
 	if math.abs(top) < 0.01 then
 		table.insert(floors[math.round(math.atan2(at.X, at.Z) / HALF_TURN / 2) % BAYS + 1], part)
-		plates[part] = (if isWedge then size.X else size.Y) < 5
 		area += if isWedge then size.Y * size.Z / 2 else size.X * size.Z
 	else
-		assert(top > 1 or top < -300, `{part:GetFullName()} makes a step of {top} studs in the yard`)
+		-- The ceiling of the basement stays far enough under the floor that the two don't flicker.
+		assert(top > 1 or top < -4.9, `{part:GetFullName()} makes a step of {top} studs in the yard`)
 	end
+end
+for _, part in ring.Yard:GetChildren() do
+	local long = math.max(part.Size.X, part.Size.Y, part.Size.Z)
+	assert(long <= 2048, `{part.Name} is {long} studs long, and Roblox allows 2,048`)
 end
 -- A ring with 32 sides, and the stage stands on the part of it that is closer than 300.
 local whole = BAYS * math.tan(HALF_TURN) * (EDGE ^ 2 - 300 ^ 2)
@@ -120,27 +124,17 @@ end
 
 local longest = 0
 for slot = 1, BAYS do
-	local axes = GiantBayKit.turn(slot)
-	local platform = ring.Airlocks[string.format("Airlock%02d", slot)].Platform
-	local at = axes * Vector3.new(0, 0, PAD)
-	assert((platform.CFrame.Position - at).Magnitude < 3.1, `The pad of bay {slot} isn't straight ahead of its dock`)
-	-- The biggest mech turns around on its pad without touching anything.
+	local at = GiantBayKit.turn(slot) * Vector3.new(0, 0, WAIT)
+	local mark = ring.Airlocks[string.format("Airlock%02d", slot)].Platform
+	assert(
+		(mark.CFrame.Position - at).Magnitude < 3.1,
+		`Bay {slot} waits somewhere else than straight ahead of its dock`
+	)
+	-- Two mechs beside each other have room, and the biggest one turns around there without touching anything.
+	local beside = GiantBayKit.turn(slot + 1) * Vector3.new(0, 0, WAIT)
+	assert((beside - at).Magnitude >= 360, `The waiting places of bay {slot} and the next one are too close`)
 	for _, part in tall do
-		assert(not isNear(part, at, TURNING), `{part:GetFullName()} is in the way on the pad of bay {slot}`)
-	end
-	-- Below, nothing is in the way of the platform and the mech, as deep as they go. The plates of the floor lie around the pads,
-	-- as their area shows.
-	for _, part in solids do
-		if part ~= platform and not plates[part] and isAround(part, at, 180 * math.sqrt(2)) then
-			local box = GiantBayKit.boxOf(axes, part)
-			local isApart = box.low.X > 179.9
-				or box.high.X < -179.9
-				or box.low.Z > PAD + 179.9
-				or box.high.Z < PAD - 179.9
-				or box.high.Y < -yard:GetAttribute("LiftDepth") - platform.Size.Y
-				or box.low.Y > MECH
-			assert(isApart, `{part:GetFullName()} is in the shaft of bay {slot}`)
-		end
+		assert(not isNear(part, at, TURNING), `{part:GetFullName()} is in the way where bay {slot} waits`)
 	end
 	-- From there it walks around the targets to the road, with one turn on the way.
 	local shortest = math.huge
@@ -157,7 +151,7 @@ for slot = 1, BAYS do
 			end
 		end
 	end
-	assert(shortest < 2000, `The biggest mech walks {shortest} studs from the pad of bay {slot} to the road`)
+	assert(shortest < 2000, `The biggest mech walks {shortest} studs from where bay {slot} waits to the road`)
 	longest = math.max(longest, shortest)
 end
 
@@ -234,7 +228,7 @@ for _, part in ring.Yard:GetChildren() do
 end
 assert(screens == 4, `The stage has {screens} screens`)
 
--- The targets, one in each of the eight groups, each with a clear view of the two closest pads.
+-- The targets, one in each of the eight groups, each with a clear view of the two closest waiting places.
 local targets = ring.YardTargets:GetChildren()
 assert(#targets == 8, `There are {#targets} targets`)
 for _, spot in targets do
@@ -245,27 +239,117 @@ for _, spot in targets do
 	local at = spot.CFrame.Position
 	local out = (at - middle) * Vector3.new(1, 0, 1)
 	assert(out.Magnitude > 1390 and out.Magnitude < 1510, `{spot.Name} stands {out.Magnitude} studs out`)
-	assert(spot.CFrame.LookVector:Dot(out.Unit) > 0.98, `{spot.Name} doesn't look at the pads`)
+	assert(spot.CFrame.LookVector:Dot(out.Unit) > 0.98, `{spot.Name} doesn't look at the gates`)
 	-- A mech of 120 studs in every direction can stand there in any direction, and other mechs don't get wedged beside it.
 	for _, part in tall do
 		assert(not isNear(part, at, 60 * math.sqrt(2) + 5), `{part:GetFullName()} is too close to {spot.Name}`)
 	end
-	local pads = {}
+	local places = {}
 	for slot = 1, BAYS do
-		pads[slot] = GiantBayKit.turn(slot) * Vector3.new(0, at.Y, PAD)
+		places[slot] = GiantBayKit.turn(slot) * Vector3.new(0, at.Y, WAIT)
 	end
-	table.sort(pads, function(a, b)
+	table.sort(places, function(a, b)
 		return (a - at).Magnitude < (b - at).Magnitude
 	end)
 	for index = 1, 2 do
 		for share = 0, 1, 0.01 do
-			local point = at + (pads[index] - at) * share
+			local point = at + (places[index] - at) * share
 			for _, part in tall do
 				assert(not GiantBayKit.holds(part, point), `{part:GetFullName()} covers {spot.Name}`)
 			end
 		end
 	end
 end
+
+-- The basement. A mech sinks where it stands, which can be right at the end of the yard, and only the floor and the ceiling under it
+-- are in its way.
+local SINK = yard:GetAttribute("LiftDepth")
+local basement = {}
+for _, part in solids do
+	local at, half = part.CFrame.Position, part.Size / 2
+	if not part:IsA("WedgePart") and at.Y - half.Y < -4.1 and at.Y + half.Y > -SINK - 10 then
+		local isCeiling = part.Name == "BasementCeiling"
+		assert(
+			isCeiling or not isNear(part, middle, EDGE + TURNING),
+			`{part:GetFullName()} is in the way of a sinking mech`
+		)
+	end
+	if part:GetAttribute("Room") == "Basement" then
+		table.insert(basement, part)
+		assert(part.CanQuery and not part.CanTouch and not part.CastShadow, `{part.Name} is set up wrong`)
+		-- Under the floor of the hall it can't be seen from outside. The ground there starts 4,460 studs out.
+		if at.Y + half.Y > -400 then
+			local far = 0
+			for _, x in { -half.X, half.X } do
+				for _, z in { -half.Z, half.Z } do
+					local corner = part.CFrame * Vector3.new(x, 0, z) - middle
+					far = math.max(far, math.sqrt(corner.X ^ 2 + corner.Z ^ 2))
+				end
+			end
+			assert(far < 4460, `{part.Name} sticks out from under the hall, {far} studs from the middle`)
+		end
+	end
+end
+-- From anywhere in there, every line ends on something solid. The camera stays inside, because it stops at the same parts. Plain
+-- numbers, because reading them from a part is slow.
+local blocks = {}
+local function numbers(vector: Vector3): { number }
+	return { vector.X, vector.Y, vector.Z }
+end
+for _, part in basement do
+	local frame = part.CFrame
+	table.insert(blocks, {
+		at = numbers(frame.Position - middle),
+		axes = { numbers(frame.RightVector), numbers(frame.UpVector), numbers(frame.LookVector) },
+		half = numbers(part.Size / 2),
+	})
+end
+local function meets(block, from: { number }, way: { number }): boolean
+	local near, far = 0, math.huge
+	for index, axis in block.axes do
+		local offset, along = 0, 0
+		for each = 1, 3 do
+			offset += (block.at[each] - from[each]) * axis[each]
+			along += way[each] * axis[each]
+		end
+		if math.abs(along) < 1e-9 then
+			if math.abs(offset) > block.half[index] then
+				return false
+			end
+			continue
+		end
+		local one, other = (offset - block.half[index]) / along, (offset + block.half[index]) / along
+		near, far = math.max(near, math.min(one, other)), math.min(far, math.max(one, other))
+		if near > far then
+			return false
+		end
+	end
+	return true
+end
+for _, out in { 0, 1700, EDGE, EDGE + TURNING - 1 } do
+	for _, turned in { 4, 49, 95, 200 } do
+		for _, y in { -12, -190, -SINK } do
+			local place = { out * math.sin(math.rad(turned)), y, out * math.cos(math.rad(turned)) }
+			for turn = 0, 359, 5 do
+				for pitch = -88, 88, 8 do
+					local flat, up = math.cos(math.rad(pitch)), math.sin(math.rad(pitch))
+					local way = { flat * math.sin(math.rad(turn + 0.7)), up, flat * math.cos(math.rad(turn + 0.7)) }
+					local isShut = false
+					for _, block in blocks do
+						isShut = meets(block, place, way)
+						if isShut then
+							break
+						end
+					end
+					assert(
+						isShut,
+						`The basement is open from {table.concat(place, ", ")}, at {turn} degrees, {pitch} up`
+					)
+				end
+			end
+		end
+	end
+end
 print(
-	`ok: the floor is whole around 32 pads, the biggest mech walks at most {math.round(longest)} studs from its pad to the road and all the way around it, and nothing gets onto the stage`
+	`ok: the floor is whole, the biggest mech walks at most {math.round(longest)} studs from its waiting place to the road and all the way around it, nothing gets onto the stage, and the basement is closed`
 )

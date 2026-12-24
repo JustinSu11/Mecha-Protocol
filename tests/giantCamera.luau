@@ -1,7 +1,6 @@
 --!nocheck
--- What the pilot of a mech sees on the way from its dock through the gate to its launch pad in the yard, with the real camera in
--- the real hangar. A mech can be 330 studs tall
--- since 2026-12-24, and the beams of the roof are at 394. In Studio its pilot barely saw the mech, and after a minute the
+-- What the pilot of a mech sees on the way from its dock through the gate to its waiting place in the yard, with the real camera
+-- in the real hangar. A mech can be 330 studs tall since 2026-12-24, and the beams of the roof are at 394. In Studio its pilot barely saw the mech, and after a minute the
 -- screen was black. Then the back of the bay's number covered most of it.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
@@ -14,8 +13,8 @@ local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 local FRAME = 1 / 20
 -- In studs per second.
 local SPEED = 90
--- Distances from the middle of the yard, in studs: a dock, the middle of its gate and its pad.
-local DOCK, GATE, PAD = 4170, 3390, 2300
+-- Distances from the middle of the yard, in studs: a dock, the middle of its gate and its waiting place.
+local DOCK, GATE, WAIT = 4170, 3390, 2300
 local HALF_VIEW = math.tan(math.rad(70 / 2))
 
 local turn, ring, dock, lock = GiantBayKit.build(1)
@@ -29,7 +28,7 @@ turn = CFrame.new()
 -- Most of the yard is far from this bay.
 local solids = {}
 for _, box in GiantBayKit.solids(turn, ring, dock, false) do
-	if box.high.Z > PAD - 250 and box.low.X < 450 and box.high.X > -450 then
+	if box.high.Z > WAIT - 250 and box.low.X < 450 and box.high.X > -450 then
 		table.insert(solids, box)
 	end
 end
@@ -301,7 +300,7 @@ do
 	local waiting, waitingDown, waitingCover = draw(0)
 	check(waiting, waitingDown, waitingCover, "in its dock")
 	local isOpen = false
-	while at.Z > PAD do
+	while at.Z > WAIT do
 		local eye, down, cover = draw(SPEED)
 		check(eye, down, cover, `{math.floor(DOCK - at.Z)} studs from its dock`)
 		if math.abs(at.Z - GATE) < SPEED * FRAME then
@@ -312,14 +311,14 @@ do
 	end
 	assert(isOpen == (size.Y >= 200), `The roof over a mech of {name} is {if isOpen then "away" else "there"}`)
 
-	-- On its pad nothing is over the mech, so its pilot sees the whole hangar again.
+	-- In the yard nothing is over the mech, so its pilot sees the whole hangar again.
 	for _ = 1, 30 do
 		draw(0)
 	end
 	local eye, down, cover = draw(0)
-	check(eye, down, cover, "on its pad")
+	check(eye, down, cover, "in the yard")
 	for _, part in tagged do
-		assert(isVisible(part), `{part.Name} is still away on the pad, with {name}`)
+		assert(isVisible(part), `{part.Name} is still away in the yard, with {name}`)
 	end
 
 	-- Without a mech to follow, the roof is back.
@@ -331,4 +330,4 @@ do
 		end
 	end
 end
-print("ok: the pilot of a mech of any size sees it from above and behind, all the way from its dock to its pad")
+print("ok: the pilot of a mech of any size sees it from above and behind, all the way from its dock into the yard")

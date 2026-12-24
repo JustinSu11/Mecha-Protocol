@@ -14,7 +14,8 @@ All numbers are Claude's choice, worked out from a mech of 330 studs that needs 
 | --- | --- | --- |
 | Wall of the yard, where the gates start | 3,202 | 3,202 |
 | Gate, once the airlock's door | 136 wide, 144 high, at 3,356 | 360 wide, 350 high, up to 3,575 |
-| Platform of the lift | 136 wide, 144 deep, in the airlock | 360 by 360, out in the yard at 2,300 |
+| Way to the match | A lift of 136 by 144 in the airlock | A hatch under each mech, wherever it stands in the yard |
+| Basement under the yard | None | 490 deep, with walls at 3,480 |
 | Lane around the ring | 234 deep | 361 deep, so the biggest mechs can walk around |
 | Middle of the dock | 3,656 | 4,170 |
 | Outer wall | 3,750 | 4,480 |
@@ -40,42 +41,49 @@ The middle of the hangar lies 7,500 studs from the middle of the map, and the tw
 
 **The spine and the bay number go away on a pilot's own screen** while they are between the mech and its camera, like the roof over a tall one. They carry the tag `BehindMech`. In Studio the black back of the number covered most of a 330-stud mech (Claude's choice).
 
-[dock.py](../../models/map/dock.py) makes its pieces, [giant_bay.luau](../../models/map/giant_bay.luau) builds the hall, the gate and the launch pad, [dock.luau](../../models/map/dock.luau) puts the dock into them, and [DockPlan](../../src/shared/DockPlan.luau) has the numbers they share with the code. The hall is plain parts at final size: they stay as what mechs and pilots bump into, and the modeled walls, roof and floor go in front of them. The modeled walls stand 30 studs in front of the plain ones, so a solid plinth 56 high stops pilots there (`WallFoot`). Mechs go through it, like through a dock. [A test](../../tests/giantBay.luau) runs these scripts and checks that the biggest mech gets from its dock through the gate onto its pad.
+[dock.py](../../models/map/dock.py) makes its pieces, [giant_bay.luau](../../models/map/giant_bay.luau) builds the hall and the gate, [dock.luau](../../models/map/dock.luau) puts the dock into them, and [DockPlan](../../src/shared/DockPlan.luau) has the numbers they share with the code. The hall is plain parts at final size: they stay as what mechs and pilots bump into, and the modeled walls, roof and floor go in front of them. The modeled walls stand 30 studs in front of the plain ones, so a solid plinth 56 high stops pilots there (`WallFoot`). Mechs go through it, like through a dock. [A test](../../tests/giantBay.luau) runs these scripts and checks that the biggest mech gets from its dock through the gate to its waiting place.
 
 ## The yard
 
-![The yard with its stage, road, targets and launch pads](the-yard.jpg)
+![The yard with its stage, road and targets](the-yard.jpg)
 
-**Everyone waits together in one yard.** Justin said on 2026-12-24 at 09:49 UTC: "I want them to be forced together so that the gathering area cant be empty thats why I had them loaded up in the ring so that they hang out where they spawn in and there really is no other place to be until the match starts. The yard will be weapons damage off so they can still shoot and fly and move and test their mechs and weapons but they can also just hangout too in their mechs". So the docks, the way to the match and the place to try out weapons all open to the same yard, and the practice arenas go away. [The design doc](../DESIGN.md) has the rules for weapons there.
+**The picture still shows 32 launch pads.** They are gone, and the floor is whole.
 
-What stands in the yard is Claude's choice, and so are all its numbers. **Justin was asked on 2026-12-24 whether to build it like the picture, and hasn't answered yet.** The plain parts follow it already, because they are easy to change.
+**Everyone waits together in one yard.** Justin said on 2026-12-24 at 09:49 UTC: "I want them to be forced together so that the gathering area cant be empty thats why I had them loaded up in the ring so that they hang out where they spawn in and there really is no other place to be until the match starts. The yard will be weapons damage off so they can still shoot and fly and move and test their mechs and weapons but they can also just hangout too in their mechs". So the docks, the way to the match and the place to try out weapons all open to the same yard, and the practice arenas and airlocks go away. [The design doc](../DESIGN.md) has the rules for weapons there.
+
+**Being out in the yard in a mech means ready.** On the card with this picture, Justin picked "Yes, but get ready in docks" on 2026-12-24 at 10:48 UTC, and explained at 10:51: "Well i meant that the mechs still sit in the docks and you pilot them out into the yard when ready". Asked whether being out in the yard also counts as ready for the match, he said yes. Players who are still in their dock or on foot sit it out.
+
+What stands in the yard is Claude's choice, and so are all its numbers.
 
 | From the middle | What | Size |
 | --- | --- | --- |
 | 0 | The stage: a deck for pilots with a rail, and four big screens above it | 660 wide with eight sides, 64 high. A screen is 520 by 292 |
 | 800 to 1,160 | The road for the Getaway, the train that a mech pulls | 360 wide, so the biggest mech fits on it |
 | 1,400 to 1,500 | Eight groups with a round target, a target mech and two pieces to hide behind | 45 degrees apart |
-| 2,300 | 32 launch pads, one straight ahead of each dock | 360 by 360 |
+| 2,300 | 32 waiting places, one straight ahead of each dock. Nothing shows there | 450 apart |
 | 3,202 | The gates to the docks | 360 wide |
 
-- **The launch pads replace the airlocks.** A mech that stops on one is ready. When the match starts, the pads sink 352 studs with everyone on them, and come back up empty. So nobody waits alone behind a door, and the gates always stay open. The four leaves of each door hang over them.
+- **The way to the match** (Claude's choice): when it starts, a hatch opens under each mech where it stands, and the mech sinks 352 studs, so the tallest one is gone. The code does that. The floor itself has no holes, and the gates always stay open. The four leaves of each door hang over them.
+- **The basement** (Claude's choice) is a dark room under the whole yard, so a pilot who sinks doesn't look into empty sky. Its walls stand past the end of the yard, because a mech of 330 studs at the edge reaches 3,435. It is solid, because the camera only stops at solid parts.
+- **Waiting places:** bots wait there for the match, and new players get led there. Each one is an unseen mark, `Platform` in the model `AirlockNN`. A player can wait anywhere in the yard.
 - **The stage is for pilots on foot.** They get there with the stop "Stage" in the Travel menu. An unseen wall over its rail keeps them on the deck. It goes up to the top of the screens and has a lid, so a mech that flies can't end up between the screens and the edge. Shots at the stage end at it too.
-- **Weapons work up to 1,600 studs high,** where the dome of the arena ended that was here before and as wide. A mech of 330 studs that stands on top of the stage reaches 885.
-- **The target mechs** stand where [giant_yard.luau](../../models/map/giant_yard.luau) puts an unseen box, with room for one of 120 studs to turn. They look at the pads.
+- **A forcefield dome keeps flying mechs in.** It closes 1,600 studs up, and [Dome.luau](../../src/server/Dome.luau) builds it when the game starts.
+- **Weapons work up to the top of the dome.** A mech of 330 studs that stands on top of the stage reaches 885.
+- **The target mechs** stand where [giant_yard.luau](../../models/map/giant_yard.luau) puts an unseen box, with room for one of 120 studs to turn. They look at the gates.
 - **Everything plain is always there** on every device, because the yard is 6,404 studs wide and only 3,328 around a player load.
 
 How long the ways take a mech, at 330 studs a second for the fastest and 150 for the slowest:
 
 | From | To | Studs | Seconds |
 | --- | --- | --- | --- |
-| Dock | Its pad | 1,870 | 6 to 12 |
-| Pad | The middle of the road | 1,320, or up to 1,610 around the targets | 4 to 11 |
+| Dock | Its waiting place | 1,870 | 6 to 12 |
+| Waiting place | The middle of the road | 1,320, or up to 1,610 around the targets | 4 to 11 |
 | Dock | The stage | 3,840 | 12 to 26 |
 | Once around the road | | 6,160 | 19 to 41 |
 
 On foot, at 16 studs a second, the stage is 4 minutes away. That is why it has a stop in the Travel menu.
 
-[A test](../../tests/giantYard.luau) checks that the floor is whole, that the biggest mech gets from every pad to the road and all the way around it, and that nothing gets onto the stage. [Another one](../../tests/giantLaunch.luau) sends it down with its pad.
+[A test](../../tests/giantYard.luau) checks that the floor is whole, that the biggest mech gets from every waiting place to the road and all the way around it, that nothing gets onto the stage, and that the basement is closed for a mech that sinks anywhere. [Another one](../../tests/yardDome.luau) looks for a way out of the yard.
 
 ## All 32 bays
 
@@ -89,7 +97,7 @@ On foot, at 16 studs a second, the stage is 4 minutes away. That is why it has a
 - **Sun:** the roof and the walls cast no shadow, so the hangar's sun reaches the mechs. Only the piers do.
 - **The ground behind the ring** is flat plates. It shows to mechs that fly, and past a mech so tall that its pilot loses the roof.
 - **The roof stays away for the pilot of a tall mech until its camera is out too.** A camera 660 studs behind a mech is still inside when the mech is through the gate.
-- The old ground under the hall, the yard and the pads gets cleared, and nothing outside of the hangar.
+- The old ground in the hall, the yard and the basement gets cleared, and nothing outside of the hangar.
 
 [A test](../../tests/giantRing.luau) builds all of it, walks the biggest mech all the way around, and checks that nothing reaches into the arenas.
 
@@ -105,10 +113,9 @@ On foot, at 16 studs a second, the stage is 4 minutes away. That is why it has a
 
 ## Still open
 
-- **The yard as a whole:** Justin hasn't said yet whether to build it like the picture above.
+- **The basement in Studio:** nobody has looked at it there yet, with a mech that sinks at the edge of the yard.
 - **The screens** are plain dark boards. A live picture of the fight on them isn't proven in Roblox.
-- **Flying out:** nothing stops a mech that flies from leaving over the roof. Its weapons go off at the edge of the yard, but it can fly on towards the arenas.
-- **Duos and trios:** two or three of the biggest mechs don't fit side by side on one platform. Only the Solo ring exists so far.
+- **Duos and trios:** two or three of the biggest mechs don't fit side by side on one lift in the arena. Only the Solo ring exists so far.
 - **Triangles:** the dock has about 76,000 without its lift, its two shelves and clamps included. With the walkways it had 395,000. What 32 of them cost in a full hangar isn't measured.
 - **Speed:** 32 bays with 32 of the biggest mechs are not measured, and now all of them can be in view at once.
 - **The first picture** still shows the walkways, from before Justin asked for the lift.

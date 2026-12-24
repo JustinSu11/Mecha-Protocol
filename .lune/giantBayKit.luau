@@ -112,7 +112,7 @@ function GiantBayKit.turn(slot: number, beside: number?): CFrame
 end
 
 -- One bay with a wall at both ends, and the yard. Returns the axes of the bay, the ring of the hangar, the dock and the airlock,
--- which is the launch pad.
+-- which only marks where its mech waits in the yard.
 function GiantBayKit.build(slot: number)
 	local yard, ring = oldRing({ slot })
 	local two = string.format("%02d", slot)

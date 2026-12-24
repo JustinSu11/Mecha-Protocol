@@ -28,8 +28,11 @@ Plan.STAGE, Plan.STAGE_HIGH = 330, 64
 Plan.ROAD, Plan.ROAD_END = 800, 1160
 -- The practice targets, in eight groups.
 Plan.TARGETS = 1400
--- The middle of a launch pad, straight ahead of its dock, and how wide and deep it is.
-Plan.PAD, Plan.PAD_WIDE = 2300, 360
+-- Where bots wait for the match, straight ahead of their dock. New players get led there too.
+Plan.WAIT = 2300
+-- The dark room under the yard, which mechs sink into at the start of a match: how far its walls stand out, and how deep its floor
+-- lies. A mech of 330 studs at the edge of the yard reaches 3,435. Roblox destroys what falls below -500.
+Plan.BASEMENT, Plan.BASEMENT_DEEP = 3480, 490
 -- How high weapons work. The arena that stood here was as wide, and its dome ended about there.
 Plan.YARD_HEIGHT = 1600
 

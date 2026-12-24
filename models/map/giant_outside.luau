@@ -119,14 +119,21 @@ return function(yard)
 		end
 	end
 
-	-- Studio refuses one block for all of it ("Extents are too large"), so each bay gets its own: the hall, its slice of the yard,
-	-- and the shaft of its pad. None of them reaches the ground outside.
+	-- Studio refuses one block for all of it ("Extents are too large"), so each bay gets its own: the hall and its slice of the yard.
+	-- None of them reaches the ground outside.
 	local Air = Enum.Material.Air
 	for slot = 1, Plan.BAYS do
 		local bay = Plan.axes(yard, slot)
 		for _, out in { 480, 1440, 2400, 3360, Plan.DOCK - 140 } do
 			Workspace.Terrain:FillBlock(bay * CFrame.new(0, 226, out), V(900, 460, 960), Air)
 		end
-		Workspace.Terrain:FillBlock(bay * CFrame.new(0, -190, Plan.PAD), V(420, 420, 420), Air)
+	end
+	-- The basement under the yard. Its corners reach under the ground outside, where nobody sees them.
+	local COLUMNS, ROWS, SIZE = 8, 9, V(904, 492, 808)
+	for column = 1, COLUMNS do
+		for row = 1, ROWS do
+			local x, z = (column - (COLUMNS + 1) / 2) * SIZE.X, (row - (ROWS + 1) / 2) * SIZE.Z
+			Workspace.Terrain:FillBlock(Plan.middle(yard) * CFrame.new(x, -4 - SIZE.Y / 2, z), SIZE, Air)
+		end
 	end
 end

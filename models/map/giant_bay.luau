@@ -1,6 +1,6 @@
 --!nocheck
--- Builds the shell of a bay of docs/maps/giant-bay.md at its final size: its floor, walls and roof, the open gate to the yard, and
--- the launch pad out there with its shaft. dock.luau then puts the dock into it, and giant_yard.luau builds the yard around the pads.
+-- Builds the shell of a bay of docs/maps/giant-bay.md at its final size: its floor, walls and roof, and the open gate to
+-- the yard. dock.luau then puts the dock into it, and giant_yard.luau builds the yard.
 --
 -- Run it in Studio: `require(giant_bay)(workspace.SoloYard, slot, options)`, with the number of the bay from 1 to 32. The old
 -- bay goes to ServerStorage.HangarLeftovers. `options.shell` builds only the shell, for the bays beside a bay that gets
@@ -12,14 +12,14 @@
 -- - Slot: the number of its bay
 -- - Side: "Front" (towards the yard), "Back", "Left", "Right", "Top" or "Floor". Left and right are those of a mech in its
 --   dock, which looks at its gate: right is +x.
--- - Room: "Bay", "Airlock" for the gate, "Arena" for the wall that the yard sees between two gates, or "Pad" for the shaft
+-- - Room: "Bay", "Airlock" for the gate, or "Arena" for the wall that the yard sees between two gates
 -- - Leaf: for each of the four leaves of the door, 1 for the one closest to the hall. The door always stays open, and nothing in
 --   the code looks for it.
 -- What hangs over a mech also gets the tag "Overhead", and so do the leaves of the door and the wall over the gate.
 -- src/client/Overhead.luau takes that away for the pilot of a mech so tall that its camera doesn't fit under the roof.
 --
--- The model `AirlockNN` is the launch pad: its platform, which sinks into the ground with the mechs on it, and `ReadyCenter`. It
--- has no `HangarDoor`, and that is how the code tells a pad in the yard from an airlock.
+-- The model `AirlockNN` keeps only `Platform`, now an unseen mark on the yard's floor straight ahead of the dock. Bots wait there,
+-- and new players get led there. It has no `HangarDoor`, and that is how the code tells a waiting place from an airlock.
 -- Running it again replaces only what it made.
 
 local ServerStorage = game:GetService("ServerStorage")
@@ -35,8 +35,8 @@ local WIDE, HIGH = 360, 350
 -- The plate of the roof, and the lowest edge of the beams under it.
 local ROOF, BEAMS = 440, 394
 local THICK = 16
--- The platform of the pad, and how far it sinks into the ground.
-local PLATFORM, SHAFT = Plan.PAD_WIDE, 352
+-- How wide the mark of a waiting place is, and how far mechs sink into the ground at the start, so the tallest is gone.
+local MARK, SINK = 136, 352
 -- The door hangs over its gate in this many leaves, one behind the other, because there is no room for it in one piece.
 local LEAVES = 4
 -- How far each leaf overlaps the next one, so no light shines through. DockPlan.OVERLAP is the same.
@@ -225,38 +225,28 @@ return function(yard, slot, options)
 		part:AddTag("Overhead")
 	end
 
-	-- The shaft of the launch pad. The top of its walls is a rim around the pad, in the hole that giant_yard.luau leaves in the floor.
-	local pad, low = PLATFORM / 2, -SHAFT - 20
-	for side, s in { Left = -1, Right = 1 } do
-		local x0, x1 = math.min(s * pad, s * (pad + THICK)), math.max(s * pad, s * (pad + THICK))
-		block("ShaftWall", side, "Pad", x0, low, Plan.PAD - pad - THICK, x1, 0, Plan.PAD + pad + THICK, DARK)
-	end
-	for side, s in { Front = -1, Back = 1 } do
-		local z0, z1 = math.min(s * pad, s * (pad + THICK)), math.max(s * pad, s * (pad + THICK))
-		block("ShaftWall", side, "Pad", -pad, low, Plan.PAD + z0, pad, 0, Plan.PAD + z1, DARK)
-	end
-	block("ShaftFloor", "Floor", "Pad", -pad, low - 4, Plan.PAD - pad, pad, low, Plan.PAD + pad, DARK)
 	shell.Parent = ring
 
-	-- The pad keeps what the code needs of the old airlock, and the rest goes.
+	-- Nobody gets ready in an airlock here, so only its platform stays, as the mark of a waiting place in the yard.
 	for _, item in lock:GetChildren() do
-		if item.Name ~= "Platform" and item.Name ~= "ReadyCenter" then
+		if item.Name ~= "Platform" then
 			local old = leftovers:FindFirstChild(`Old {lock.Name}`) or Instance.new("Folder")
 			old.Name = `Old {lock.Name}`
 			old.Parent = leftovers
 			item.Parent = old
 		end
 	end
-	-- Where the game last saw it (src/server/ArenaLaunch.luau).
-	lock.Platform:SetAttribute("Home", nil)
-	-- What rode on the old platform.
-	lock.Platform:ClearAllChildren()
-	lock.Platform.Size = V(PLATFORM, 6, PLATFORM)
+	local wait = lock.Platform
+	-- Where the game last saw it (src/server/ArenaLaunch.luau), and what rode on it.
+	wait:SetAttribute("Home", nil)
+	wait:ClearAllChildren()
+	wait.Anchored, wait.Transparency, wait.CastShadow = true, 1, false
+	wait.CanCollide, wait.CanTouch, wait.CanQuery = false, false, false
+	wait.Size = V(MARK, 6, MARK)
 	-- It looks at the middle of the yard.
-	lock.Platform.CFrame = bay * CFrame.new(0, -3, Plan.PAD)
-	lock.ReadyCenter.CFrame = bay * CFrame.new(0, 60, Plan.PAD)
-	if (yard:GetAttribute("LiftDepth") or 0) < SHAFT then
-		yard:SetAttribute("LiftDepth", SHAFT)
+	wait.CFrame = bay * CFrame.new(0, -3, Plan.WAIT)
+	if (yard:GetAttribute("LiftDepth") or 0) < SINK then
+		yard:SetAttribute("LiftDepth", SINK)
 	end
 
 	if options.shell then
