@@ -97,6 +97,16 @@ task.spawn(function()
 		show(part)
 	end
 	print(`ARENATEST the player's side shows {count} meshes of the wrecks`)
+	-- Far wrecks take a smaller copy of their pictures, like the game does with uploaded ones.
+	local Look = require(box.Look)
+	local last
+	while task.wait(1) do
+		local now = workspace.CurrentCamera.CFrame.Position
+		if not last or (now - last).Magnitude > 60 or count ~= #shown:GetChildren() then
+			last, count = now, #shown:GetChildren()
+			Look.sharp(shown, made)
+		end
+	end
 end)
 -- Speed: how long frames take in a view, with and without the wrecks or the mechs. The first second of each turn is not
 -- counted, because things load then.

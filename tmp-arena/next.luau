@@ -49,7 +49,7 @@ for _, file in fs.readDir("pack") do
 end
 -- The player's side makes the wrecks once more, because what is made in memory doesn't reach it.
 local looks = add("Folder", "ArenaLooks", nil, shared)
-for _, name in { "Make", "Wrecks", "Pack" } do
+for _, name in { "Make", "Wrecks", "Look", "Pack" } do
 	folder:FindFirstChild(name):Clone().Parent = looks
 end
 

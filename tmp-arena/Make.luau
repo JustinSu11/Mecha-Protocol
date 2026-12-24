@@ -7,6 +7,9 @@ local HttpService = game:GetService("HttpService")
 local RunService = game:GetService("RunService")
 local Box = script.Parent
 local SIDE = 1024
+-- Pictures in memory have no mipmaps, so far wrecks would flicker into dots. Each one comes with its smaller copies, down
+-- to 16 pixels, and Look.sharp picks one for each part by how far off it is. Uploaded pictures do that by themselves.
+local LEVELS = 7
 local made
 
 local function text(name)
@@ -22,11 +25,20 @@ local function unpacked(name)
 	return EncodingService:DecompressBuffer(packed, Enum.CompressionAlgorithm.Zstd)
 end
 
-local function picture(name)
-	local image = assert(AssetService:CreateEditableImage({ Size = Vector2.new(SIDE, SIDE) }), "no memory for " .. name)
-	image:WritePixelsBuffer(Vector2.zero, Vector2.new(SIDE, SIDE), unpacked(name))
-	task.wait()
-	return Content.fromObject(image)
+local function pictures(name)
+	local all, at, list = unpacked(name), 0, {}
+	for level = 1, LEVELS do
+		local side = SIDE / 2 ^ (level - 1)
+		local own = buffer.create(side * side * 4)
+		buffer.copy(own, 0, all, at, side * side * 4)
+		at += side * side * 4
+		local image =
+			assert(AssetService:CreateEditableImage({ Size = Vector2.new(side, side) }), "no memory for " .. name)
+		image:WritePixelsBuffer(Vector2.zero, Vector2.new(side, side), own)
+		list[level] = Content.fromObject(image)
+		task.wait()
+	end
+	return list
 end
 
 local function mesh(blob, item, isRock)
@@ -76,24 +88,30 @@ return function()
 	end
 	local began = os.clock()
 	local list = HttpService:JSONDecode(text("list"))
-	local base = AssetService:CreateSurfaceAppearanceAsync({
-		ColorMap = picture("color"),
-		NormalMap = picture("normal"),
-		RoughnessMap = picture("rough"),
-		MetalnessMap = picture("metal"),
-	})
-	-- The picture's alpha says where there is paint. Only that takes the color.
-	base.AlphaMode = Enum.AlphaMode.TintMask
-	local looks = {}
-	for paint, hex in list.paints do
-		local look = base:Clone()
-		look.Color = Color3.fromHex(hex)
-		looks[paint] = look
+	local colors, normals, roughs, metals = pictures("color"), pictures("normal"), pictures("rough"), pictures("metal")
+	local crowds, screens = pictures("crowd"), pictures("screen")
+	local levels = {}
+	for level = 1, LEVELS do
+		local base = AssetService:CreateSurfaceAppearanceAsync({
+			ColorMap = colors[level],
+			NormalMap = normals[level],
+			RoughnessMap = roughs[level],
+			MetalnessMap = metals[level],
+		})
+		-- The picture's alpha says where there is paint. Only that takes the color.
+		base.AlphaMode = Enum.AlphaMode.TintMask
+		local looks = {}
+		for paint, hex in list.paints do
+			local look = base:Clone()
+			look.Color = Color3.fromHex(hex)
+			looks[paint] = look
+		end
+		-- The stadium wall has two pictures of its own: its crowd, and a still on its big screens.
+		looks.crowd = AssetService:CreateSurfaceAppearanceAsync({ ColorMap = crowds[level] })
+		looks.screen = AssetService:CreateSurfaceAppearanceAsync({ ColorMap = screens[level] })
+		levels[level] = looks
 	end
-	-- The stadium wall has two pictures of its own: its crowd, and a still on its big screens.
-	for _, name in { "crowd", "screen" } do
-		looks[name] = AssetService:CreateSurfaceAppearanceAsync({ ColorMap = picture(name) })
-	end
+	local looks = levels[1]
 	local blob = unpacked("meshes")
 	local meshes, count, triangles = {}, 0, 0
 	for _, item in list.models do
@@ -106,6 +124,7 @@ return function()
 	end
 	made = require(Box.Wrecks)(list, meshes, looks)
 	made.looks = looks
+	made.levels = levels
 	made.meshes = meshes
 	made.paints = {}
 	for _, item in list.models do

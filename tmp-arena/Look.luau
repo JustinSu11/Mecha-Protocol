@@ -298,6 +298,42 @@ function Look.at(name)
 	camera.FieldOfView = math.deg(2 * math.atan(math.tan(math.rad(wide / 2)) * size.Y / size.X))
 	camera.CFrame = CFrame.lookAt(from, at)
 	camera.Focus = CFrame.new(at)
+	Look.sharp(workspace.SoloYard, require(script.Parent.Make)())
+end
+
+-- Gives each wreck the copy of its pictures that fits how far it is from the camera, because pictures in memory have no
+-- mipmaps. `root` holds the wrecks that show, and `made` is what Make gave. Uploaded pictures won't need this.
+local PIXELS_PER_STUD = { crowd = 8.9, screen = 1.5 } -- the sheet of the wrecks has 256 pixels on 35 studs
+function Look.sharp(root, made)
+	local camera = workspace.CurrentCamera
+	local from, size = camera.CFrame.Position, camera.ViewportSize
+	local atOne = size.Y / (2 * math.tan(math.rad(camera.FieldOfView / 2))) -- pixels on the screen for a stud, one stud away
+	local changed = 0
+	for _, part in root:GetDescendants() do
+		local paint = part:IsA("MeshPart") and made.paints[part.Name]
+		if paint then
+			local at, half = part.CFrame:PointToObjectSpace(from), part.Size / 2
+			local near = Vector3.new(
+				math.max(math.abs(at.X) - half.X, 0),
+				math.max(math.abs(at.Y) - half.Y, 0),
+				math.max(math.abs(at.Z) - half.Z, 0)
+			).Magnitude
+			-- A quarter into the part, so a long wall isn't all as sharp as its nearest corner.
+			local far = math.max(near + part.Size.Magnitude / 4, 1)
+			local level = math.log((PIXELS_PER_STUD[paint] or 7.3) * far / atOne, 2)
+			local pick = math.clamp(math.round(level) + 1, 1, #made.levels)
+			if part:GetAttribute("Level") ~= pick then
+				part:SetAttribute("Level", pick)
+				local old = part:FindFirstChildOfClass("SurfaceAppearance")
+				if old then
+					old:Destroy()
+				end
+				made.levels[pick][paint]:Clone().Parent = part
+				changed += 1
+			end
+		end
+	end
+	return changed
 end
 
 return Look
