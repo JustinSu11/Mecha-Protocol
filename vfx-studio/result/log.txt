@@ -1,0 +1,96 @@
+Studio test of the weapon effects of draft PR 1190, local copy only, 23 Dec 2026, 22:46 to 23:00 (local time)
+Code: tmp/vfx-studio at 75d19a89. Map: copy of ...\s\104320500373\scratchpad\bay\map.rbxl (23 Dec 2026, 22:20).
+Studio: version-f4c79f07a7ec40d0. Six other Studio windows ran on this PC, so the FPS numbers are only a rough guide.
+
+== Errors and warnings ==
+VFX PROBLEM lines: none.
+Errors or warnings that name Bursts, Tracers, Hits, Trigger, Rails, Missiles, Shells, GradeEffects, AbilityEffects,
+ShotFx, Vfx or FxImages: none. No picture failed to load.
+Other client warnings: one from Studio's own Assistant ("The execute_luau changed camera type. Resetting ...").
+Server warnings, all because this copy is not published:
+  The archive can't reach its data stores: You must publish this place to the web to access DataStore.
+  Clans can't reach their data stores: You must publish this place to the web to access DataStore.
+  Studio tester kit: every part, crate and color. It is never saved. Set Workspace TesterKit to false to stop
+  Couldn't look up the player's weekly reward: ServerScriptService.Server.Showcase:59: The archive's data stores couldn't be opened (twice)
+
+== What differed from JOB.md ==
+- The place was opened by starting Studio with the file, not with open_place.
+- The bots were streamed out on the client. During the playtest the server set the player's ReplicationFocus to the bot.
+- The bots hardly met. During the playtest the server moved the other bots next to the one in view. So how often they
+  shoot, and where they stand, is not what a real match shows.
+- The "far" stills print the same READY name as the near ones: the second Cannon and Launcher lines below are "far".
+- Extra: 18-needle-check, a runtime probe. No file was changed for it.
+- Left out: 5 stills with no effect in view (bot streamed out, camera inside scrap, Bot4 just back after it was destroyed).
+
+== Seen ==
+1. Streaks lie across their flight, not along it. Muzzle sparks stand upright while they fly right (01 to 07), sparks
+   of a hit form a swirl around it instead of rays (01 to 04, 07 to 10, 12), and the muzzle flame stands upright on the
+   barrel (15, 16-bot1-6). In the first column it looks right only because all sparks still start at one point.
+   Probe (18): Needle.png with VelocityParallel flying right. Red is Rotation 0, as in Bursts.luau: across.
+   Green is Rotation 90: along, but with the bright end at the back. So -90 should be right for the needle.
+   Not tried: the Jet pictures, and the change itself.
+2. Cannon far: no muzzle effect at all in any column. Launcher far: only a thin ring at the muzzle.
+3. Bolts: the smoke line of cannon, flak and launcher is one straight bar of even width with a hard cut end. It is
+   brighter here than in a match, since the test fires every 0.13 s and the lines lie on top of each other. In the fight
+   (16-bot1-6) it is a thin pale line behind the shot. No hits show at the end of the bolts in this scene.
+4. The missile gun shows as a plain red block: no model for it in this map copy.
+5. The round bright patches on the dark wall and floor are the lights that the test keeps on.
+
+== What piles up ==
+Attachments on Terrain: 94 at the start, 344 at Bolts, 716 after the bot fights.
+Counted at the end: 761 (Burst 529, Shot 100, the rest sounds) with 397 emitters; 25 s later 775 (Burst 542) with 409.
+The bots were still fighting then. I didn't find out whether it levels off.
+
+== VFX READY and VFX STATS, in order ==
+VFX STATS 15 FPS, slowest picture 332 ms, 94 attachments on Terrain, 4 of them shots
+VFX READY Cannon: real ages 0.004 0.004 0.056 0.057 0.103 0.165 0.242 0.425 0.803 1.165
+VFX STATS 33 FPS, slowest picture 153 ms, 174 attachments on Terrain, 4 of them shots
+VFX STATS 53 FPS, slowest picture 118 ms, 178 attachments on Terrain, 4 of them shots
+VFX READY MachineGun: real ages 0.001 0.000 0.005 0.067 0.099 0.158 0.251 0.441 0.791 1.191
+VFX STATS 56 FPS, slowest picture 64 ms, 160 attachments on Terrain, 4 of them shots
+VFX READY Scattergun: real ages 0.001 0.001 0.083 0.108 0.131 0.131 0.271 0.474 0.825 1.224
+VFX READY Railgun: real ages 0.020 0.019 0.053 0.071 0.107 0.167 0.261 0.459 0.809 1.196
+VFX STATS 52 FPS, slowest picture 113 ms, 189 attachments on Terrain, 4 of them shots
+VFX READY Launcher: real ages 0.016 0.017 0.036 0.118 0.098 0.287 0.253 0.798 0.797 1.783
+VFX STATS 47 FPS, slowest picture 119 ms, 200 attachments on Terrain, 4 of them shots
+VFX STATS 39 FPS, slowest picture 309 ms, 200 attachments on Terrain, 4 of them shots
+VFX READY Mortar: real ages 0.032 0.033 0.050 0.114 0.113 0.303 0.246 0.813 0.812 1.798
+VFX STATS 47 FPS, slowest picture 72 ms, 139 attachments on Terrain, 4 of them shots
+VFX READY Flak: real ages 0.018 0.019 0.037 0.100 0.100 0.295 0.206 0.794 0.793 1.779
+VFX READY Missile: real ages 0.001 0.001 0.043 0.064 0.095 0.162 0.246 0.455 0.793 1.189
+VFX STATS 54 FPS, slowest picture 60 ms, 229 attachments on Terrain, 4 of them shots
+VFX READY Fist: real ages 0.018 0.060 0.152 0.448 1.187
+VFX READY Grind: real ages 0.017 0.080 0.167 0.450 1.194
+VFX STATS 51 FPS, slowest picture 79 ms, 197 attachments on Terrain, 4 of them shots
+VFX STATS 58 FPS, slowest picture 64 ms, 225 attachments on Terrain, 32 of them shots
+VFX READY Wreck: real ages 0.033 0.126 0.310 0.810 1.797
+VFX STATS 55 FPS, slowest picture 125 ms, 280 attachments on Terrain, 64 of them shots
+VFX READY Colors: real ages 0.041 0.083 0.040 0.082 0.040 0.081 0.039 0.081 0.039 0.080
+VFX READY Cannon: real ages 0.018 0.017 0.035 0.069 0.084 0.149 0.234 0.435 0.785 1.178
+VFX STATS 53 FPS, slowest picture 123 ms, 328 attachments on Terrain, 64 of them shots
+VFX READY Launcher: real ages 0.034 0.034 0.050 0.134 0.101 0.300 0.251 0.800 0.799 1.801
+VFX STATS 60 FPS, slowest picture 55 ms, 335 attachments on Terrain, 64 of them shots
+VFX READY Bolts: they fly 330 studs again and again
+VFX STATS 54 FPS, slowest picture 81 ms, 344 attachments on Terrain, 100 of them shots
+VFX READY Bot1: follows it until VfxShow changes
+VFX STATS 45 FPS, slowest picture 79 ms, 305 attachments on Terrain, 100 of them shots
+VFX STATS 47 FPS, slowest picture 87 ms, 305 attachments on Terrain, 100 of them shots
+VFX STATS 49 FPS, slowest picture 76 ms, 305 attachments on Terrain, 100 of them shots
+VFX STATS 52 FPS, slowest picture 40 ms, 305 attachments on Terrain, 100 of them shots
+VFX STATS 20 FPS, slowest picture 354 ms, 329 attachments on Terrain, 100 of them shots
+VFX READY Bot1: follows it until VfxShow changes
+VFX STATS 26 FPS, slowest picture 489 ms, 331 attachments on Terrain, 100 of them shots
+VFX STATS 24 FPS, slowest picture 481 ms, 331 attachments on Terrain, 100 of them shots
+VFX STATS 21 FPS, slowest picture 288 ms, 331 attachments on Terrain, 100 of them shots
+VFX STATS 34 FPS, slowest picture 153 ms, 331 attachments on Terrain, 100 of them shots
+VFX STATS 37 FPS, slowest picture 81 ms, 331 attachments on Terrain, 100 of them shots
+VFX STATS 33 FPS, slowest picture 94 ms, 331 attachments on Terrain, 100 of them shots
+VFX STATS 35 FPS, slowest picture 88 ms, 467 attachments on Terrain, 100 of them shots
+VFX STATS 26 FPS, slowest picture 897 ms, 534 attachments on Terrain, 100 of them shots
+VFX STATS 20 FPS, slowest picture 198 ms, 691 attachments on Terrain, 100 of them shots
+VFX READY Bot4: follows it until VfxShow changes
+VFX STATS 16 FPS, slowest picture 398 ms, 696 attachments on Terrain, 100 of them shots
+VFX STATS 16 FPS, slowest picture 490 ms, 697 attachments on Terrain, 100 of them shots
+VFX STATS 19 FPS, slowest picture 353 ms, 687 attachments on Terrain, 100 of them shots
+VFX STATS 18 FPS, slowest picture 445 ms, 716 attachments on Terrain, 100 of them shots
+VFX STATS 24 FPS, slowest picture 341 ms, 714 attachments on Terrain, 100 of them shots
