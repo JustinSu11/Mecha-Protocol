@@ -40,6 +40,8 @@ local spots = TouchLayout.spots(small)
 assert(spots.Ability.y == -70 and spots.Boost.y == -6 and spots.Repair.y == 58)
 assert(spots.Emote, "The Emote button has no place, so Roblox may put it on Jump")
 assert(spots.Skate.y == -6)
+-- Spot is right beside Boost, as in docs/screens/robocraft/tags.jpg.
+assert(spots.Spot.y == spots.Boost.y and spots.Spot.x + SIZE + 16 == spots.Boost.x)
 -- The design draws Fire at 84 pixels, and Justin approved it on 2026-12-21. A playtest found it at 48, like the rest.
 assert(spots.Fire.size == 84 and spots.Boost.size == 48)
 for _, screen in { { 685, 280 }, { 750, 323 }, { 844, 390 }, { 390, 760 } } do
@@ -51,6 +53,10 @@ end
 
 -- From the narrowest frame seen on an upright phone to a wide one, with each size and place that Roblox gives Jump.
 for width = 100, 400, 5 do
+	-- Roblox's stick takes the left 40% of the screen, and its frame for buttons starts at 70%.
+	local screen = width / 0.3
+	local spot = TouchLayout.spots({ width = width, top = -200, bottom = 140 }).Spot
+	assert(0.7 * screen + spot.x >= 0.4 * screen, `Spot is under the stick on a screen {screen} wide`)
 	for height = 280, 900, 20 do
 		local top = 140 - height
 		check({ width = width, top = top, bottom = 140 }, 0, `{width} by {height} without Jump`)

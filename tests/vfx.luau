@@ -9,7 +9,7 @@ local RailFx = require("../src/shared/RailFx")
 local Vfx = require("../src/shared/Vfx")
 
 local KINDS = { Ball = true, Puffs = true, Ring = true, Line = true, Light = true }
--- The outlines and landing marks that tell friend from foe. No shape of an effect may look like either.
+-- The colors of the landing marks that tell friend from foe. No shape of an effect may look like either.
 local OUTLINES = { friendly = { 70, 150, 255 }, hostile = { 255, 60, 50 } }
 
 local function ends(layer: Vfx.Layer): number
