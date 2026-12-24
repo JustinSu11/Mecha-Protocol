@@ -165,6 +165,11 @@ modules.Funnels = setmetatable({}, {
 })
 modules.MechHealth = { newFight = noop }
 modules.MoveGuard = { pause = noop }
+modules.Dome = {
+	ceiling = function()
+		return 1800
+	end,
+}
 modules.Scavenging = {
 	held = function()
 		return 0

@@ -196,6 +196,7 @@ local function newPlayer(): any
 		GetAttribute = function(_, name)
 			return values[name]
 		end,
+		RequestStreamAroundAsync = function() end,
 	}
 	players[character] = player
 	return player
@@ -277,17 +278,19 @@ local Spectators = load("Spectators", {
 			local made = coroutine.create(run)
 			if player then
 				holding[player] = made
-			else
+			elseif not loop then
 				loop = made
 			end
 			assert(coroutine.resume(made, player, ...))
 		end,
+		delay = function() end,
 	},
 	os = {
 		clock = function()
 			return clock
 		end,
 	},
+	Enum = { ModelStreamingMode = { PersistentPerPlayer = 1 } },
 })
 Spectators.start(yard)
 local function tick()
@@ -304,6 +307,8 @@ table.insert(fighting, {
 	GetAttribute = function()
 		return true
 	end,
+	AddPersistentPlayer = function() end,
+	RemovePersistentPlayer = function() end,
 })
 seats[1]:Sit(walker.humanoid)
 hear()

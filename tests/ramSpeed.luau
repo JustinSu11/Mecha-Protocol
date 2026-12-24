@@ -42,6 +42,9 @@ local modules: { [string]: any } = {
 		isUnder = function()
 			return false
 		end,
+		ceiling = function()
+			return 1800
+		end,
 	},
 }
 local shared = {}

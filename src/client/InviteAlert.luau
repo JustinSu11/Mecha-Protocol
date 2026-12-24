@@ -27,8 +27,8 @@ export type Alert = {
 
 -- Screens lower than this get the phone's sizes, in pixels.
 local SHORT = 500
--- Between two alerts, and between the two buttons.
-local GAP, BUTTON_GAP = 6, 4
+-- Between two alerts, between the two buttons, and from the card to the right edge of the screen.
+local GAP, BUTTON_GAP, EDGE = 6, 4, 16
 -- An open wheel catches every click below it, so the card goes in front of it meanwhile.
 local ORDER, ORDER_OVER_WHEEL = 2, 6
 
@@ -40,6 +40,8 @@ function InviteAlert.create(guiName: string, color: Color3, yes: string): Alert
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = ORDER
 	local card = ShopUi.panel(gui)
+	-- ADMIN looks for it by this name, to keep clear of it.
+	card.Name = "Card"
 	card.AnchorPoint = Vector2.new(1, 0)
 	card.Active = true
 	card.Visible = false
@@ -70,18 +72,38 @@ function InviteAlert.create(guiName: string, color: Color3, yes: string): Alert
 		button:AddTag(ShopUi.CONTROL)
 		Pad.addMenu(button)
 	end
-	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+	gui.Parent = playerGui
+
+	-- How far down the lines of the next match reach, where a card this wide would cover them, or 0. That is on an
+	-- upright phone, an upright tablet or in a small window.
+	local function linesReach(width: number): number
+		local hud = playerGui:FindFirstChild("MatchHud")
+		local lines = hud and hud:FindFirstChild("MatchPlate", true)
+		if not lines or not lines:IsA("GuiObject") or not lines.Visible then
+			return 0
+		end
+		local at, size = TvScale.at(lines.AbsolutePosition - gui.AbsolutePosition), TvScale.size(lines)
+		return if at.X + size.X + GAP > TvScale.size(gui).X - EDGE - width then at.Y + size.Y else 0
+	end
 
 	local above = 0
 	-- Below the hangar's tip and any alert above, where the edge column says the right side starts.
 	local function move()
 		local screen = TvScale.size(gui)
 		local top = EdgeColumn.topRight(screen.X, screen.Y)
-		card.Position = UDim2.new(1, -16, 0, math.max(top, TipEdge.of(gui) + GAP, above + GAP))
+		local lowest = math.max(TipEdge.of(gui), linesReach(card.Size.X.Offset), above)
+		card.Position = UDim2.new(1, -EDGE, 0, math.max(top, lowest + GAP))
 	end
 	local function place()
 		local isShort = TvScale.size(gui).Y < SHORT
 		local width, pad = if isShort then 230 else 280, if isShort then 8 else 12
+		local screen = TvScale.size(gui)
+		if not isShort and EdgeColumn.folds(screen.X, screen.Y) then
+			-- On an upright phone it stands as low as the menu button at the left edge, so it ends beside it.
+			local menu = EdgeColumn.burger(screen.Y, false).x + EdgeColumn.HEIGHT
+			width = math.min(width, screen.X - EDGE - GAP - menu)
+		end
 		local fromText, nameText = if isShort then 12 else 13, if isShort then 14 else 16
 		local fromHigh, nameHigh = ShopUi.text(fromText), ShopUi.text(nameText)
 		local barAt = 6 + fromHigh + nameHigh + 4

@@ -328,6 +328,7 @@ function Docks.unplug(player: Player)
 	-- Its thrusters stop with nobody at the controls.
 	if mech then
 		mech:SetAttribute("Thrusting", nil)
+		mech:SetAttribute("Lifting", nil)
 	end
 	Docks.dock(player)
 end

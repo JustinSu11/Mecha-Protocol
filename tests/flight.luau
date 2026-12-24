@@ -5,13 +5,15 @@ local SpeedLimit = require("../src/server/SpeedLimit")
 
 local GRAVITY, STEP = 196.2, 1 / 240
 
--- Flies with the thrusters on for `burn` seconds out of `seconds`. Returns where the mech ends up, how fast it rises
--- then, its highest point and its fastest fall, and checks every move the way the server does.
+-- Moves at `rise` studs a second for `burn` seconds out of `seconds`, and falls after that. Returns where the mech ends
+-- up, how fast it rises then, its highest point and its fastest fall, and checks every move the way the server does.
 local function fly(start: number, speed: number, rise: number, burn: number, seconds: number)
 	local y, highest, fastest, last = start, start, 0, start
 	local allowance = SpeedLimit.new()
 	for tick = 1, math.round(seconds / STEP) do
-		local goal, pull = Flight.vertical(speed, if tick * STEP <= burn then rise else 0, GRAVITY, STEP)
+		local flies = tick * STEP <= burn
+		local goal = if flies then rise else -Flight.MAX_FALL
+		local pull = Flight.pull(speed, goal, GRAVITY, STEP, flies)
 		speed -= GRAVITY * STEP
 		speed += math.clamp(goal - speed, -pull * STEP, pull * STEP)
 		y += speed * STEP
@@ -24,7 +26,7 @@ local function fly(start: number, speed: number, rise: number, burn: number, sec
 	return y, speed, highest, fastest
 end
 
--- Holding boost keeps a mech climbing, from a standing start, out of a jump and out of a fall.
+-- Thrusters keep a mech climbing, from a standing start, out of a jump and out of a fall.
 for _, rise in { 12, 75, 150 } do
 	for _, speed in { 0, 140, -150 } do
 		local y, last = fly(500, speed, rise, 20, 20)
@@ -32,14 +34,21 @@ for _, rise in { 12, 75, 150 } do
 		assert(y > 500 + rise * 15 - 100, "A flying mech should keep climbing")
 	end
 end
--- Letting go drops it, but never so fast that it could fall through the ground.
+-- They hold it where it is, and take it down at an even speed.
+for _, speed in { 0, 150, -150 } do
+	local y, last = fly(500, speed, 0, 20, 20)
+	assert(last == 0 and y > 400 and y < 525, `A mech that holds its height went from 500 to {y}`)
+end
+local _, down = fly(1500, 75, -150, 8, 8)
+assert(math.abs(down + 150) < 1, `It sinks at {-down}`)
+-- Without anything that carries it a mech falls, but never so fast that it could fall through the ground.
 local _, _, highest, fastest = fly(1500, 0, 150, 2, 12)
 assert(highest < 1950 and fastest > 190 and fastest < 205, `It fell at {fastest}`)
 -- Physics runs in small steps between frames, so a slow device has to brake before the frame that would go too fast.
 for _, frame in { 1 / 60, 1 / 30, 1 / 15 } do
 	local speed, worst = 0, 0
 	for _ = 1, math.round(4 / frame) do
-		local goal, pull = Flight.vertical(speed, 0, GRAVITY, frame)
+		local goal, pull = -200, Flight.pull(speed, -200, GRAVITY, frame)
 		for _ = 1, math.round(frame / STEP) do
 			speed -= GRAVITY * STEP
 			speed += math.clamp(goal - speed, -pull * STEP, pull * STEP)
@@ -48,9 +57,37 @@ for _, frame in { 1 / 60, 1 / 30, 1 / 15 } do
 	end
 	assert(worst > 195 and worst <= 200 + 1e-6, `It fell at {worst} with {1 / frame} frames a second`)
 end
--- Without boost a jump is the same as before.
+-- A jump goes as high as its speed takes it.
 local _, _, jumped = fly(0, 140, 0, 0, 1)
 assert(math.abs(jumped - 140 ^ 2 / (2 * GRAVITY)) < 2, `It jumped {jumped} studs`)
+
+-- DESIGN.md: a mech flies if its thrust is at least 20 times its weight. The starter mech weighs 165, a Junk thruster 10
+-- with a thrust of 5,000, so one is enough for it, and four carry about 1,000. The lift counts 2.5 times as much, like
+-- every speed, so the least one is 50.
+local function lift(thrust: number, weight: number): number
+	return thrust / weight * 2.5
+end
+assert(Flight.canFly(lift(5000, 175)) and Flight.canFly(lift(20000, 1000)) and not Flight.canFly(lift(20000, 1100)))
+local FAR = math.huge
+assert(Flight.aim(75, true, false, FAR) == 75, "Jump lifts it as fast as its thrusters can")
+assert(Flight.aim(75, false, false, FAR) == 0, "It holds its height with no key held")
+assert(Flight.aim(75, false, true, FAR) == -150 and Flight.aim(75, true, true, FAR) == -150, "Sink wins over jump")
+-- One that is too heavy goes down whatever its pilot does, the faster the heavier it is, and slower than it would fall.
+local last = 0
+for _, weak in { 49.9, 40, 25, 10, 1 } do
+	local drop = -Flight.aim(weak, true, false, FAR)
+	assert(drop >= 10 and drop < 200 and drop > last, `With a lift of {weak} it sinks at {drop}`)
+	assert(Flight.aim(weak, false, false, FAR) == -drop and Flight.aim(weak, false, true, FAR) <= -drop)
+	last = drop
+end
+-- Nothing climbs past the highest place to fly, 1,800 studs over the arena, and lift fades on the way there.
+assert(Flight.CEILING == 1800)
+local feet = 1500
+for _ = 1, 120 * 60 do
+	feet += Flight.aim(150, true, false, 1800 - feet) / 60
+end
+assert(feet > 1790 and feet <= 1800, `It climbed to {feet}`)
+assert(Flight.aim(150, false, false, -5) < 0 and Flight.aim(150, true, false, -5) < 0, "Above it, it comes back down")
 
 -- Both domes: the arena is 16,000 studs wide, since Justin picked "2.5 times wider" on 2026-12-24, and the hangar's yard has
 -- walls 3,202 from its middle and a dome that closes 1,600 studs up (docs/maps/giant-bay.md). Each starts 22 further out.
@@ -116,4 +153,6 @@ for name, dome in domes do
 	assert(not DomeShape.holds(radius, height, 3000, -500), "A mech under the outer ground counts as inside")
 	assert(not DomeShape.holds(radius, height, 0, 0 / 0), "A broken height has to fail")
 end
-print("ok: climbing, hovering out of a fall, the fastest fall, jumps, and domes without gaps")
+print(
+	"ok: climbing, holding a height, sinking, too much weight, the highest place to fly, falls, jumps, and both domes"
+)

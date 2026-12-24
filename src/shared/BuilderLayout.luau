@@ -452,6 +452,15 @@ function BuilderLayout.thanksTop(layout: Layout): number
 	return layout.free.y + GAP
 end
 
+-- Where a list `view` high, scrolled to `current`, goes so that what is `size` high at `top` shows. It stays put if that
+-- shows already, and else has it in the middle.
+function BuilderLayout.scrollTo(current: number, view: number, top: number, size: number): number
+	if top >= current and top + size <= current + view then
+		return current
+	end
+	return math.max(top + (size - view) // 2, 0)
+end
+
 -- Whether the Power's number goes below its name on the bar, because the two don't fit side by side into `room`. `most`
 -- is the most Power of the bracket, which the number always says too, and `letters` is how tall the letters are.
 function BuilderLayout.stacksPower(room: number, most: number, letters: number): boolean

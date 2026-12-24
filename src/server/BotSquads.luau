@@ -16,6 +16,7 @@ local BotWalk = require(script.Parent.BotWalk)
 local Bots = require(script.Parent.Bots)
 local Collisions = require(script.Parent.Collisions)
 local Docks = require(script.Parent.Docks)
+local Dome = require(script.Parent.Dome)
 local Fights = require(script.Parent.Fights)
 local Leaving = require(script.Parent.Leaving)
 local MechAssembly = require(script.Parent.MechAssembly)
@@ -439,6 +440,7 @@ function BotSquads.board(count: number, hangar: Hangar): { { airlock: Model, mec
 				mech:PivotTo(spotIn(squad.airlock, lane, hangar) * member.lift)
 			end
 			mech:SetAttribute("InMatch", true)
+			mech:SetAttribute("Ceiling", Dome.ceiling())
 			fighting[mech] = { squad = squad.number, name = member.name }
 			table.insert(mechs, mech)
 		end
@@ -449,7 +451,7 @@ function BotSquads.board(count: number, hangar: Hangar): { { airlock: Model, mec
 end
 
 -- Lets the bots go once the lifts are up. `targets` returns the mechs that a squad may fight. With `isEasy`, none of them
--- aims well.
+-- aims well or flies, because a new player has no flak.
 function BotSquads.start(targets: (squad: number) -> { Model }, isEasy: boolean)
 	for mech, bot in fighting do
 		local root = mech.PrimaryPart
@@ -458,7 +460,7 @@ function BotSquads.start(targets: (squad: number) -> { Model }, isEasy: boolean)
 			local roll = random:NextNumber()
 			Bots.add(mech, if isEasy then BotBrain.easySkill(roll) else BotBrain.skill(roll), function()
 				return targets(bot.squad)
-			end)
+			end, false, isEasy)
 		end
 	end
 end

@@ -2133,6 +2133,56 @@ for name, most in { ["1"] = 60, ["2"] = 21 } do
 end
 pilot, hill = "1", nil
 
+-- A mech that its thrusters carry leans into where it flies, by up to 6 degrees (Claude's choice in DESIGN.md), on
+-- wheels and on legs alike.
+for _, kind in { "wheels", "legs" } do
+	local it, itsRoot, blocks
+	if kind == "wheels" then
+		it, itsRoot, blocks = riderWith("JunkWheel")
+	else
+		it, itsRoot, blocks = mechWith(3)
+	end
+	local lifting = false
+	local attributes = it.GetAttribute
+	it.GetAttribute = function(_, name: string): any
+		return if name == "Lifting" then lifting or nil else attributes(it, name)
+	end
+	-- How far its top leans to the right and backward, in degrees, after flying that way for 3 seconds.
+	local function lean(velocity): (number, number)
+		run(it, itsRoot, blocks, 3, velocity, 0)
+		return tilt(itsRoot)
+	end
+	grounded, lifting = false, true
+	for _, speed in { 150, 350 } do
+		for name, way in
+			{
+				ahead = Vector3.new(0, 0, -1),
+				back = Vector3.new(0, 0, 1),
+				right = Vector3.new(1, 0, 0),
+				left = Vector3.new(-1, 0, 0),
+				aslant = Vector3.new(1, 0, -1).Unit,
+			}
+		do
+			local right, back = lean(way * speed)
+			local into = right * way.X + back * way.Z
+			local total = math.deg(math.acos(math.min(itsRoot.bounce.Transform.UpVector.Y, 1)))
+			assert(into > 3 and total <= 6.01, `On {kind}, flying {name} at {speed} leaned it {right}, {back}`)
+		end
+	end
+	local right, back = lean(Vector3.zero)
+	assert(near(right, 0, 0.1) and near(back, 0, 0.1), `On {kind}, it should be level while it holds still`)
+	-- Without thrusters that carry it, it doesn't lean, in the air or on the ground.
+	lifting = false
+	right, back = lean(Vector3.new(0, 0, -150))
+	assert(near(right, 0, 0.1) and near(back, 0, 0.1), `On {kind}, a fall leaned it {back}`)
+	grounded, lifting = true, true
+	right, back = lean(Vector3.new(150, 0, 0))
+	if kind == "wheels" then
+		assert(near(right, 0, 0.1) and near(back, 0, 0.1), `On the ground it leaned {right}, {back}`)
+	end
+	grounded = true
+end
+
 print(
-	"ok: wheels, skating legs, reverse-joint and quadruped legs, spider legs, feet on slopes, planted feet, whole legs, knees, stomps, a bouncing body, starts and stops, turning, shuffling, uncut models, rest and landings, tanks and hover mechs that sway, rock, land, bob and bank, rolling treads, spinning fans"
+	"ok: wheels, skating legs, reverse-joint and quadruped legs, spider legs, feet on slopes, planted feet, whole legs, knees, stomps, a bouncing body, starts and stops, turning, shuffling, uncut models, rest and landings, tanks and hover mechs that sway, rock, land, bob and bank, rolling treads, spinning fans, leaning in flight"
 )

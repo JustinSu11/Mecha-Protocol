@@ -271,6 +271,12 @@ local function world(count: number, needed: number?)
 		end,
 	}
 	modules.ArenaStorm = { start = noop, step = noop, stop = noop }
+	-- DESIGN.md: nothing flies higher than 1,800 studs over the arena.
+	modules.Dome = {
+		ceiling = function()
+			return MIDDLE.Y + 1800
+		end,
+	}
 	modules.BotSquads = setmetatable({
 		list = function()
 			return {}
@@ -429,6 +435,9 @@ local function world(count: number, needed: number?)
 	function made.piloted(player: number): boolean
 		return mechs[players[player]] ~= nil
 	end
+	function made.mech(player: number): any
+		return mechs[players[player]]
+	end
 	function made.launch()
 		modules.Match.command("start")
 		for _ = 1, 13 do
@@ -547,6 +556,7 @@ assert(w.players[1]:GetAttribute("Mustering") == nil)
 while w.frame() do
 end
 assert(not w.isQueued(1))
+assert(w.mech(1):GetAttribute("Ceiling") == MIDDLE.Y + 1800, "A mech in the match can fly as high as it likes")
 
 -- Leaving the queue in that moment calls it off.
 w = world(2, 1)
