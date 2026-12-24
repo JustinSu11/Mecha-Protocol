@@ -397,7 +397,7 @@ local function target(place: string, ground: any, owner: number?, gun: string?):
 	local mech = newMech(if owner then `Target{owner}` else "Target", ground, gun)
 	mech:SetAttribute("Practice", place)
 	mech:SetAttribute("Armed", true)
-	mech:SetAttribute("Target", owner or true)
+	mech:SetAttribute(if owner then "TargetOf" else "Target", owner or true)
 	return mech
 end
 
@@ -507,7 +507,7 @@ for _, case in { { place = "Yard", at = inYard }, { place = "Practice02", at = i
 	-- Hurt by a target of its own.
 	local own = target(case.place, case.at + Vector3.new(600, 0, 0), 2)
 	if case.place == "Practice02" then
-		own:SetAttribute("Target", nil)
+		own:SetAttribute("TargetOf", nil)
 	end
 	MechHealth.hitPart(other, 2, 50, own, "Shot")
 	local hurt = health(other)

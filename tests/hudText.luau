@@ -92,6 +92,12 @@ local loot = `You earned 110 Scrap and 220 XP\nNew crate: Warden Crate\n{feat}\n
 assert(finish == `Match over\nDana wins\n{loot}`)
 assert(show("End", 5, false, 0) == "Match over\nNobody won")
 assert(HudText.firstLine(pause) == "Next match in 2:35" and HudText.firstLine("") == "")
+-- With everyone ready fast, the time is up before the arena has found places for the lifts (DESIGN.md: the launch waits
+-- for them). A clock that stands at 0:00 for seconds looks stuck, so the line says what goes on.
+assert(HudText.firstLine(show("Break", 0, true, 0)) == "Preparing the arena")
+assert(HudText.firstLine(show("Countdown", 0, true, 0)) == "Preparing the arena")
+assert(HudText.firstLine(show("Break", 1, true, 0)) == "Next match in 0:01")
+assert(HudText.firstLine(show("Fight", 0, true, 2)) == "Time left 0:00")
 
 -- Small screens keep only what matters there. News that the full text leaves out stays out.
 local small: HudText.State = {

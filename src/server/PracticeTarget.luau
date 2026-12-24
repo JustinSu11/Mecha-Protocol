@@ -7,17 +7,15 @@ local MechHealth = require(script.Parent.MechHealth)
 
 local PracticeTarget = {}
 
--- `owner` is the user ID of the one player it belongs to, or true for everybody's. `destroyed` runs after it exploded.
-function PracticeTarget.add(
-	mech: Model,
-	build: BuildRules.Build,
-	place: string,
-	owner: number | boolean,
-	destroyed: () -> ()
-)
+-- Only `owner` can hurt it, and it can hurt only them. Without one it is everybody's. `destroyed` runs after it exploded.
+function PracticeTarget.add(mech: Model, build: BuildRules.Build, place: string, owner: number?, destroyed: () -> ())
 	mech:SetAttribute("Practice", place)
 	mech:SetAttribute("Armed", true)
-	mech:SetAttribute("Target", owner)
+	if owner then
+		mech:SetAttribute("TargetOf", owner)
+	else
+		mech:SetAttribute("Target", true)
+	end
 	MechHealth.add(mech, build, destroyed)
 	Collisions.add(mech)
 	mech.Parent = workspace:FindFirstChild("Mechs")

@@ -73,7 +73,7 @@ local function stand(spot: Spot)
 	mech.Destroying:Once(function()
 		MechDrive.forget(mech)
 	end)
-	PracticeTarget.add(mech, spot.build, MechHealth.YARD, true, function()
+	PracticeTarget.add(mech, spot.build, MechHealth.YARD, nil, function()
 		spot.mech, spot.backAt = nil, os.clock() + BACK_AFTER
 	end)
 end
