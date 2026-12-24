@@ -6,6 +6,8 @@ local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
 local WayGrid = require(script.Parent.WayGrid)
 
 local ArenaWays = {}
+ArenaWays.measured = nil :: any
+ArenaWays.rooms = {} :: { [Model]: string }
 
 -- The ground is measured in squares of this many studs.
 local CELL = 80
@@ -118,6 +120,7 @@ local function measure(yard: Model, isCurrent: () -> boolean): { WayGrid.Grid }?
 			heights[index] = height
 		end
 	end
+	ArenaWays.measured = { steps = steps, cell = CELL, x = x, z = z, heights = heights, roofs = roofs } :: any
 	local list = {}
 	for _, tall in TALL do
 		if os.clock() - started > BUDGET then
@@ -205,6 +208,7 @@ function ArenaWays.toward(mech: Model, from: Vector3, goal: Vector3, now: number
 			spot = nil :: Vector3?,
 		}
 		ways[mech] = way
+		ArenaWays.rooms[mech] = `{room}/{wanted}/{#spots}`
 	end
 	-- It cuts every corner that it can.
 	local spots = way.spots

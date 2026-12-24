@@ -172,7 +172,8 @@ function Scavenging.begin(yard: Model, mechs: { Model })
 	end
 	for _, spot in spots do
 		local amount = math.floor(SCRAP_PER_MECH * #mechs * spot.weight / total + 0.5)
-		if amount > 0 then
+		-- Justin decided on 2026-12-24 that a match has no Scrap to pick up.
+		if amount < 0 then
 			drop(spot.position, amount)
 		end
 	end

@@ -95,6 +95,8 @@ local FLY_LOOK, LOOK_FROM = 300, 300
 local FAR_DOWN, FARTHEST = 4000, 1024
 
 local bots: { [Model]: Bot } = {}
+-- Only for a test in a local copy: what every bot decided last.
+Bots.all = bots :: any
 local random = Random.new()
 
 -- How far every gun on the mech can shoot, so it stands where all of them hit.
@@ -187,7 +189,10 @@ local function shoot(mech: Model, bot: Bot, target: Model, distance: number, now
 		bot.press += 1
 	end
 	mech:SetAttribute("Weapon", kind)
-	Fire.show(Weapons.fire(mech, part.Position + bot.aimOff, bot.press))
+	local shown = Weapons.fire(mech, part.Position + bot.aimOff, bot.press)
+	local noted = bot :: any
+	noted.shots = (noted.shots or 0) + if shown then #shown else 0
+	Fire.show(shown)
 end
 
 -- Stands still and repairs while that makes sense. Returns whether it does.
@@ -321,6 +326,8 @@ local function think(mech: Model, bot: Bot, now: number)
 	end
 
 	local distance = (goal - position).Magnitude
+	local noted = bot :: any
+	noted.hunts, noted.goal = isHunting, goal
 	-- Rock and wrecks can stand between it and its goal, so it goes from one free spot to the next. In a fight it faces its
 	-- target. One in the air flies over all of it.
 	local isFighting = bot.stays or (sees and distance <= rangeOf(mech))
@@ -328,6 +335,7 @@ local function think(mech: Model, bot: Bot, now: number)
 		then goal
 		else ArenaWays.toward(mech, position, goal, now) or goal
 	local far = (spot - position).Magnitude
+	noted.spot = if spot ~= goal then spot else nil
 	local x, z = Aim.toward(spot.X - position.X, spot.Z - position.Z)
 	local toward = if x and z then Vector3.new(x, 0, z) else root.CFrame.LookVector
 	bot.facing = if x then toward else nil
