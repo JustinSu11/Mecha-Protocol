@@ -234,6 +234,15 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** by eye: whoever finishes a map area looks at it from cockpit height and up close, and counts the plain parts that are still visible.
 - **Repeats:** 0
 
+### L65. A mech moves as one body
+
+- **Meant:** On a walking mech, the slopes, the guns and the models bounced with every step, while the plain cubes between them stood still. Gaps opened and closed all over the body. Justin saw it in a film and named it as poor animation.
+- **Sure:** yes
+- **Do:** Hang everything solid that isn't a leg, wheel or track on the same moving part. Judge motion from pictures in quick succession, about 20 a second, never from a few stills.
+- **From:** Justin, 2026-12-24
+- **Check:** `tests/joinedCubes.luau`
+- **Repeats:** 0
+
 ## The game
 
 ### L13. Every part is worth choosing
