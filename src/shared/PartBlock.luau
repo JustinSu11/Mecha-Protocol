@@ -506,11 +506,12 @@ function PartBlock.create(
 	end
 	-- How the part sits on its mech.
 	local own = if middle then middle:ToObjectSpace(frame) else frame
-	local roll = Barrel.roll(id, own)
 	-- Without its mirror image, a gun stays the way its foot holds it.
-	if roll > 0 and (leftOf(id) or not Barrel.isMirrored(id)) then
+	local roll = if leftOf(id) or not Barrel.isMirrored(id) then Barrel.roll(id, own) else 0
+	if roll > 0 then
 		block:SetAttribute("Roll", roll)
 	end
+	block:SetAttribute("Axis", Barrel.axis(id, own, roll))
 	local scene = Upright.of(id, own)
 	if scene then
 		block:SetAttribute(Upright.ATTRIBUTE, scene)
