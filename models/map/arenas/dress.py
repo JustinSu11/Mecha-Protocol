@@ -98,6 +98,8 @@ WALLS = dict(
     plate_wall=(86, 14), giant_hand=(46, 38), scrap_heap=(84, 32), giant_leg=(120, 40)
 )  # half length, half width
 wall_made = {k: getattr(W, k)() for k in WALLS}
+# The biggest mech, 132 studs wide, always gets around a wreck: no wall or boulder comes closer to the middle of a site than this.
+BESIDE = 285 + 132 + 24
 WANT_WALLS = 26
 g0 = np.arange(-2880, 2881, 45.0)
 P = np.array([(x, y) for y in g0 for x in g0])
@@ -108,7 +110,7 @@ ok0 = (
     & (at(road, P[:, 0], P[:, 1]) > 175)
     & (at(steep, P[:, 0], P[:, 1]) < 20)
     & (np.array([lift_gap(*p) for p in P]) > 90)
-    & (np.array([site_far(*p) for p in P]) > 360)
+    & (np.array([site_far(*p) for p in P]) > BESIDE)
 )
 if not DRY:
     ok0 &= at(look, P[:, 0], P[:, 1]) == 0
@@ -144,10 +146,7 @@ def try_wall(kind, x, y, t):
     if min(lift_gap(a, b) for a, b in zip(px.ravel(), py.ravel())) < 60:
         why["lift"] += 1
         return False
-    if (
-        np.hypot(sites[:, 0] - x, sites[:, 1] - y).min() < 300 + hw
-        or min(np.hypot(sites[:, 0] - a, sites[:, 1] - b).min() for a, b in zip(px.ravel(), py.ravel())) < 292
-    ):
+    if min(np.hypot(sites[:, 0] - a, sites[:, 1] - b).min() for a, b in zip(px.ravel(), py.ravel())) < BESIDE:
         why["site"] += 1
         return False
     if not DRY and at(look, px, py).max():
@@ -254,7 +253,7 @@ def rock_ok(x, y, r):
         np.hypot(x, y) + r < 3055
         and lift_gap(x, y) > r + 60
         and TOWN.query((x, y))[0] > r + 14
-        and site_far(x, y) > 300 + r
+        and site_far(x, y) > BESIDE + r
         and at(road, x, y) - 150 > r + 14
         and at(road, x + r * np.cos(a), y + r * np.sin(a)).min() > 158
         and (DRY or not at(look, x, y))
