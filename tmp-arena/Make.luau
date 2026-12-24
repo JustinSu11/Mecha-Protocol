@@ -90,6 +90,10 @@ return function()
 		look.Color = Color3.fromHex(hex)
 		looks[paint] = look
 	end
+	-- The stadium wall has two pictures of its own: its crowd, and a still on its big screens.
+	for _, name in { "crowd", "screen" } do
+		looks[name] = AssetService:CreateSurfaceAppearanceAsync({ ColorMap = picture(name) })
+	end
 	local blob = unpacked("meshes")
 	local meshes, count, triangles = {}, 0, 0
 	for _, item in list.models do

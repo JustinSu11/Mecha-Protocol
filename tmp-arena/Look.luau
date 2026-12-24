@@ -21,6 +21,7 @@ local VIEWS = {
 	ring = { from = Vector3.new(6650, 100, 2750), at = Vector3.new(6400, 200, -750), wide = 66 },
 	pit = { from = Vector3.new(3575, 250, -3325), at = Vector3.new(2250, 60, -4975), wide = 74 },
 	rock = { from = Vector3.new(1500, 95, -1350), at = Vector3.new(2900, 300, -1550), wide = 70 },
+	edge = { from = Vector3.new(5600, 160, 900), at = Vector3.new(7760, 420, 2600), wide = 76 },
 	mechs = { from = Vector3.new(1300, 330, -150), at = Vector3.new(2900, 200, -1500), wide = 70 },
 }
 
