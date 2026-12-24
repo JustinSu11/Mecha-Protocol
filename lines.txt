@@ -1,0 +1,960 @@
+WEAK before: 779 models, 5529 meshes, 19100 descendants
+WEAK moved 100 old models away, now the plugin builds the new ones
+WEAK after: 783 models, 5592 meshes, 19230 descendants
+WEAK ok: 104 of 104 models
+WEAK done: 783 models, 5592 meshes, 19230 descendants
+WEAK JunkLauncher right up 1.00 gap 5.00 model JunkLauncher
+WEAK JunkLauncher roof up 1.00 gap 5.00 model JunkLauncher
+WEAK JunkLauncher left up 1.00 gap 5.00 model JunkLauncher
+WEAK JunkLauncher bottom up 1.00 gap 5.37 model JunkLauncher
+WEAK JunkLauncher2 right up 1.00 gap 5.00 model JunkLauncher2
+WEAK JunkLauncher2 roof up 1.00 gap 5.00 model JunkLauncher2
+WEAK JunkLauncher2 left up 1.00 gap 5.00 model JunkLauncher2
+WEAK JunkLauncher2 bottom up 1.00 gap 6.61 model JunkLauncher2
+WEAK JunkLauncher3 right up 1.00 gap 5.00 model JunkLauncher3
+WEAK JunkLauncher3 roof up 1.00 gap 5.00 model JunkLauncher3
+WEAK JunkLauncher3 left up 1.00 gap 5.00 model JunkLauncher3
+WEAK JunkLauncher3 bottom up 1.00 gap 5.82 model JunkLauncher3
+WEAK JunkRailgun right up 1.00 gap 5.00 model JunkRailgun
+WEAK JunkRailgun roof up 1.00 gap 5.00 model JunkRailgun
+WEAK JunkRailgun left up 1.00 gap 5.00 model JunkRailgun
+WEAK JunkRailgun bottom up 1.00 gap 5.00 model JunkRailgun
+WEAK JunkRailgun2 right up 1.00 gap 5.00 model JunkRailgun2
+WEAK JunkRailgun2 roof up 1.00 gap 5.00 model JunkRailgun2
+WEAK JunkRailgun2 left up 1.00 gap 5.04 model JunkRailgun2
+WEAK JunkRailgun2 bottom up 1.00 gap 5.01 model JunkRailgun2
+WEAK JunkRailgun3 right up 1.00 gap 5.00 model JunkRailgun3
+WEAK JunkRailgun3 roof up 1.00 gap 5.00 model JunkRailgun3
+WEAK JunkRailgun3 left up 1.00 gap 5.00 model JunkRailgun3
+WEAK JunkRailgun3 bottom up 1.00 gap 5.00 model JunkRailgun3
+WEAK JunkScattergun right up 1.00 gap 5.00 model JunkScattergun
+WEAK JunkScattergun roof up 1.00 gap 6.41 model JunkScattergun
+WEAK JunkScattergun left up 1.00 gap 5.00 model JunkScattergun
+WEAK JunkScattergun bottom up 1.00 gap 6.02 model JunkScattergun
+WEAK JunkScattergun2 right up 1.00 gap 5.00 model JunkScattergun2
+WEAK JunkScattergun2 roof up 1.00 gap 6.89 model JunkScattergun2
+WEAK JunkScattergun2 left up 1.00 gap 5.00 model JunkScattergun2
+WEAK JunkScattergun2 bottom up 1.00 gap 6.02 model JunkScattergun2
+WEAK JunkScattergun3 right up 1.00 gap 5.00 model JunkScattergun3
+WEAK JunkScattergun3 roof up 1.00 gap 7.13 model JunkScattergun3
+WEAK JunkScattergun3 left up 1.00 gap 5.00 model JunkScattergun3
+WEAK JunkScattergun3 bottom up 1.00 gap 6.00 model JunkScattergun3
+WEAK JunkMortar right up 0.00 gap 4.97 model JunkMortar
+WEAK JunkMortar roof up 1.00 gap 4.97 model JunkMortar
+WEAK JunkMortar left up 0.00 gap 4.97 model JunkMortar
+WEAK JunkMortar bottom up -1.00 gap 4.97 model JunkMortar
+WEAK JunkMortar2 right up 0.00 gap 5.07 model JunkMortar2
+WEAK JunkMortar2 roof up 1.00 gap 5.07 model JunkMortar2
+WEAK JunkMortar2 left up 0.00 gap 5.07 model JunkMortar2
+WEAK JunkMortar2 bottom up -1.00 gap 5.07 model JunkMortar2
+WEAK JunkMortar3 right up 0.00 gap 5.00 model JunkMortar3
+WEAK JunkMortar3 roof up 1.00 gap 5.00 model JunkMortar3
+WEAK JunkMortar3 left up 0.00 gap 5.00 model JunkMortar3
+WEAK JunkMortar3 bottom up -1.00 gap 5.00 model JunkMortar3
+WEAK JunkLeg right up 0.00 gap 5.03 model JunkLeg
+WEAK JunkLeg roof up -1.00 gap 5.03 model JunkLeg
+WEAK JunkLeg left up 0.00 gap 5.03 model JunkLeg
+WEAK JunkLeg bottom up 1.00 gap 5.03 model JunkLeg
+WEAK JunkLeg2 right up 0.00 gap 5.03 model JunkLeg2
+WEAK JunkLeg2 roof up -1.00 gap 5.03 model JunkLeg2
+WEAK JunkLeg2 left up 0.00 gap 5.03 model JunkLeg2
+WEAK JunkLeg2 bottom up 1.00 gap 5.03 model JunkLeg2
+WEAK JunkLeg3 right up 0.00 gap 5.03 model JunkLeg3
+WEAK JunkLeg3 roof up -1.00 gap 5.03 model JunkLeg3
+WEAK JunkLeg3 left up 0.00 gap 5.03 model JunkLeg3
+WEAK JunkLeg3 bottom up 1.00 gap 5.03 model JunkLeg3
+WEAK JunkQuadLeg right up 1.00 gap 5.00 model JunkQuadLeg
+WEAK JunkQuadLeg roof up 0.00 gap 5.00 model JunkQuadLeg
+WEAK JunkQuadLeg left up 1.00 gap 5.00 model JunkQuadLeg
+WEAK JunkQuadLeg bottom up 0.00 gap 5.00 model JunkQuadLeg
+WEAK JunkQuadLeg2 right up 1.00 gap 5.00 model JunkQuadLeg2
+WEAK JunkQuadLeg2 roof up 0.00 gap 5.00 model JunkQuadLeg2
+WEAK JunkQuadLeg2 left up 1.00 gap 5.00 model JunkQuadLeg2
+WEAK JunkQuadLeg2 bottom up 0.00 gap 5.00 model JunkQuadLeg2
+WEAK JunkQuadLeg3 right up 1.00 gap 5.00 model JunkQuadLeg3
+WEAK JunkQuadLeg3 roof up 0.00 gap 5.00 model JunkQuadLeg3
+WEAK JunkQuadLeg3 left up 1.00 gap 5.00 model JunkQuadLeg3
+WEAK JunkQuadLeg3 bottom up 0.00 gap 5.00 model JunkQuadLeg3
+WEAK JunkSpiderLeg right up 1.00 gap 5.00 model JunkSpiderLeg
+WEAK JunkSpiderLeg roof up 0.00 gap 5.00 model JunkSpiderLeg
+WEAK JunkSpiderLeg left up 1.00 gap 5.00 model JunkSpiderLeg
+WEAK JunkSpiderLeg bottom up 0.00 gap 5.00 model JunkSpiderLeg
+WEAK JunkSpiderLeg2 right up 1.00 gap 5.00 model JunkSpiderLeg2
+WEAK JunkSpiderLeg2 roof up 0.00 gap 5.00 model JunkSpiderLeg2
+WEAK JunkSpiderLeg2 left up 1.00 gap 5.00 model JunkSpiderLeg2
+WEAK JunkSpiderLeg2 bottom up 0.00 gap 5.00 model JunkSpiderLeg2
+WEAK JunkSpiderLeg3 right up 1.00 gap 5.06 model JunkSpiderLeg3
+WEAK JunkSpiderLeg3 roof up 0.00 gap 5.06 model JunkSpiderLeg3
+WEAK JunkSpiderLeg3 left up 1.00 gap 5.06 model JunkSpiderLeg3
+WEAK JunkSpiderLeg3 bottom up 0.00 gap 5.06 model JunkSpiderLeg3
+WEAK JunkArchSpiderLeg right up 1.00 gap 5.04 model JunkArchSpiderLeg
+WEAK JunkArchSpiderLeg roof up 0.00 gap 5.04 model JunkArchSpiderLeg
+WEAK JunkArchSpiderLeg left up 1.00 gap 5.04 model JunkArchSpiderLeg
+WEAK JunkArchSpiderLeg bottom up 0.00 gap 5.04 model JunkArchSpiderLeg
+WEAK JunkArchSpiderLeg2 right up 1.00 gap 5.02 model JunkArchSpiderLeg2
+WEAK JunkArchSpiderLeg2 roof up 0.00 gap 5.02 model JunkArchSpiderLeg2
+WEAK JunkArchSpiderLeg2 left up 1.00 gap 5.02 model JunkArchSpiderLeg2
+WEAK JunkArchSpiderLeg2 bottom up 0.00 gap 5.02 model JunkArchSpiderLeg2
+WEAK JunkArchSpiderLeg3 right up 1.00 gap 5.00 model JunkArchSpiderLeg3
+WEAK JunkArchSpiderLeg3 roof up 0.00 gap 5.00 model JunkArchSpiderLeg3
+WEAK JunkArchSpiderLeg3 left up 1.00 gap 5.00 model JunkArchSpiderLeg3
+WEAK JunkArchSpiderLeg3 bottom up 0.00 gap 5.00 model JunkArchSpiderLeg3
+WEAK SalvageLauncher right up 1.00 gap 5.00 model SalvageLauncher
+WEAK SalvageLauncher roof up 1.00 gap 5.00 model SalvageLauncher
+WEAK SalvageLauncher left up 1.00 gap 5.00 model SalvageLauncher
+WEAK SalvageLauncher bottom up 1.00 gap 5.19 model SalvageLauncher
+WEAK SalvageLauncher2 right up 1.00 gap 5.00 model SalvageLauncher2
+WEAK SalvageLauncher2 roof up 1.00 gap 5.00 model SalvageLauncher2
+WEAK SalvageLauncher2 left up 1.00 gap 5.00 model SalvageLauncher2
+WEAK SalvageLauncher2 bottom up 1.00 gap 5.42 model SalvageLauncher2
+WEAK SalvageLauncher3 right up 1.00 gap 5.00 model SalvageLauncher3
+WEAK SalvageLauncher3 roof up 1.00 gap 6.28 model SalvageLauncher3
+WEAK SalvageLauncher3 left up 1.00 gap 5.00 model SalvageLauncher3
+WEAK SalvageLauncher3 bottom up 1.00 gap 5.00 model SalvageLauncher3
+WEAK SalvageRailgun right up 1.00 gap 5.00 model SalvageRailgun
+WEAK SalvageRailgun roof up 1.00 gap 5.00 model SalvageRailgun
+WEAK SalvageRailgun left up 1.00 gap 5.00 model SalvageRailgun
+WEAK SalvageRailgun bottom up 1.00 gap 5.00 model SalvageRailgun
+WEAK SalvageRailgun2 right up 1.00 gap 5.00 model SalvageRailgun2
+WEAK SalvageRailgun2 roof up 1.00 gap 5.10 model SalvageRailgun2
+WEAK SalvageRailgun2 left up 1.00 gap 5.00 model SalvageRailgun2
+WEAK SalvageRailgun2 bottom up 1.00 gap 5.10 model SalvageRailgun2
+WEAK SalvageRailgun3 right up 1.00 gap 5.00 model SalvageRailgun3
+WEAK SalvageRailgun3 roof up 1.00 gap 5.00 model SalvageRailgun3
+WEAK SalvageRailgun3 left up 1.00 gap 5.00 model SalvageRailgun3
+WEAK SalvageRailgun3 bottom up 1.00 gap 5.00 model SalvageRailgun3
+WEAK SalvageScattergun right up 1.00 gap 5.00 model SalvageScattergun
+WEAK SalvageScattergun roof up 1.00 gap 6.00 model SalvageScattergun
+WEAK SalvageScattergun left up 1.00 gap 5.00 model SalvageScattergun
+WEAK SalvageScattergun bottom up 1.00 gap 6.56 model SalvageScattergun
+WEAK SalvageScattergun2 right up 1.00 gap 5.00 model SalvageScattergun2
+WEAK SalvageScattergun2 roof up 1.00 gap 7.26 model SalvageScattergun2
+WEAK SalvageScattergun2 left up 1.00 gap 5.00 model SalvageScattergun2
+WEAK SalvageScattergun2 bottom up 1.00 gap 6.90 model SalvageScattergun2
+WEAK SalvageScattergun3 right up 1.00 gap 5.00 model SalvageScattergun3
+WEAK SalvageScattergun3 roof up 1.00 gap 6.91 model SalvageScattergun3
+WEAK SalvageScattergun3 left up 1.00 gap 5.00 model SalvageScattergun3
+WEAK SalvageScattergun3 bottom up 1.00 gap 6.95 model SalvageScattergun3
+WEAK SalvageMortar right up 0.00 gap 5.00 model SalvageMortar
+WEAK SalvageMortar roof up 1.00 gap 5.00 model SalvageMortar
+WEAK SalvageMortar left up 0.00 gap 5.00 model SalvageMortar
+WEAK SalvageMortar bottom up -1.00 gap 5.00 model SalvageMortar
+WEAK SalvageMortar2 right up 0.00 gap 5.00 model SalvageMortar2
+WEAK SalvageMortar2 roof up 1.00 gap 5.00 model SalvageMortar2
+WEAK SalvageMortar2 left up 0.00 gap 5.00 model SalvageMortar2
+WEAK SalvageMortar2 bottom up -1.00 gap 5.00 model SalvageMortar2
+WEAK SalvageMortar3 right up 0.00 gap 5.00 model SalvageMortar3
+WEAK SalvageMortar3 roof up 1.00 gap 5.00 model SalvageMortar3
+WEAK SalvageMortar3 left up 0.00 gap 5.00 model SalvageMortar3
+WEAK SalvageMortar3 bottom up -1.00 gap 5.00 model SalvageMortar3
+WEAK SalvageLeg right up 0.00 gap 5.00 model SalvageLeg
+WEAK SalvageLeg roof up -1.00 gap 5.00 model SalvageLeg
+WEAK SalvageLeg left up 0.00 gap 5.00 model SalvageLeg
+WEAK SalvageLeg bottom up 1.00 gap 5.00 model SalvageLeg
+WEAK SalvageLeg2 right up 0.00 gap 5.00 model SalvageLeg2
+WEAK SalvageLeg2 roof up -1.00 gap 5.00 model SalvageLeg2
+WEAK SalvageLeg2 left up 0.00 gap 5.00 model SalvageLeg2
+WEAK SalvageLeg2 bottom up 1.00 gap 5.00 model SalvageLeg2
+WEAK SalvageLeg3 right up 0.00 gap 5.00 model SalvageLeg3
+WEAK SalvageLeg3 roof up -1.00 gap 5.00 model SalvageLeg3
+WEAK SalvageLeg3 left up 0.00 gap 5.00 model SalvageLeg3
+WEAK SalvageLeg3 bottom up 1.00 gap 5.00 model SalvageLeg3
+WEAK SalvageQuadLeg right up 1.00 gap 5.00 model SalvageQuadLeg
+WEAK SalvageQuadLeg roof up 0.00 gap 5.00 model SalvageQuadLeg
+WEAK SalvageQuadLeg left up 1.00 gap 5.00 model SalvageQuadLeg
+WEAK SalvageQuadLeg bottom up 0.00 gap 5.00 model SalvageQuadLeg
+WEAK SalvageQuadLeg2 right up 1.00 gap 5.00 model SalvageQuadLeg2
+WEAK SalvageQuadLeg2 roof up 0.00 gap 5.00 model SalvageQuadLeg2
+WEAK SalvageQuadLeg2 left up 1.00 gap 5.00 model SalvageQuadLeg2
+WEAK SalvageQuadLeg2 bottom up 0.00 gap 5.00 model SalvageQuadLeg2
+WEAK SalvageQuadLeg3 right up 1.00 gap 5.00 model SalvageQuadLeg3
+WEAK SalvageQuadLeg3 roof up 0.00 gap 5.00 model SalvageQuadLeg3
+WEAK SalvageQuadLeg3 left up 1.00 gap 5.00 model SalvageQuadLeg3
+WEAK SalvageQuadLeg3 bottom up 0.00 gap 5.00 model SalvageQuadLeg3
+WEAK SalvageSpiderLeg right up 1.00 gap 4.99 model SalvageSpiderLeg
+WEAK SalvageSpiderLeg roof up 0.00 gap 4.99 model SalvageSpiderLeg
+WEAK SalvageSpiderLeg left up 1.00 gap 4.99 model SalvageSpiderLeg
+WEAK SalvageSpiderLeg bottom up 0.00 gap 4.99 model SalvageSpiderLeg
+WEAK SalvageSpiderLeg2 right up 1.00 gap 4.99 model SalvageSpiderLeg2
+WEAK SalvageSpiderLeg2 roof up 0.00 gap 4.99 model SalvageSpiderLeg2
+WEAK SalvageSpiderLeg2 left up 1.00 gap 4.99 model SalvageSpiderLeg2
+WEAK SalvageSpiderLeg2 bottom up 0.00 gap 4.99 model SalvageSpiderLeg2
+WEAK SalvageSpiderLeg3 right up 1.00 gap 4.98 model SalvageSpiderLeg3
+WEAK SalvageSpiderLeg3 roof up 0.00 gap 4.98 model SalvageSpiderLeg3
+WEAK SalvageSpiderLeg3 left up 1.00 gap 4.98 model SalvageSpiderLeg3
+WEAK SalvageSpiderLeg3 bottom up 0.00 gap 4.98 model SalvageSpiderLeg3
+WEAK SalvageArchSpiderLeg right up 1.00 gap 4.99 model SalvageArchSpiderLeg
+WEAK SalvageArchSpiderLeg roof up 0.00 gap 4.99 model SalvageArchSpiderLeg
+WEAK SalvageArchSpiderLeg left up 1.00 gap 4.99 model SalvageArchSpiderLeg
+WEAK SalvageArchSpiderLeg bottom up 0.00 gap 4.99 model SalvageArchSpiderLeg
+WEAK SalvageArchSpiderLeg2 right up 1.00 gap 5.00 model SalvageArchSpiderLeg2
+WEAK SalvageArchSpiderLeg2 roof up 0.00 gap 5.00 model SalvageArchSpiderLeg2
+WEAK SalvageArchSpiderLeg2 left up 1.00 gap 5.00 model SalvageArchSpiderLeg2
+WEAK SalvageArchSpiderLeg2 bottom up 0.00 gap 5.00 model SalvageArchSpiderLeg2
+WEAK SalvageArchSpiderLeg3 right up 1.00 gap 5.33 model SalvageArchSpiderLeg3
+WEAK SalvageArchSpiderLeg3 roof up 0.00 gap 5.33 model SalvageArchSpiderLeg3
+WEAK SalvageArchSpiderLeg3 left up 1.00 gap 5.33 model SalvageArchSpiderLeg3
+WEAK SalvageArchSpiderLeg3 bottom up 0.00 gap 5.33 model SalvageArchSpiderLeg3
+WEAK StreetLauncher right up 1.00 gap 5.00 model StreetLauncher
+WEAK StreetLauncher roof up 1.00 gap 5.68 model StreetLauncher
+WEAK StreetLauncher left up 1.00 gap 5.00 model StreetLauncher
+WEAK StreetLauncher bottom up 1.00 gap 5.00 model StreetLauncher
+WEAK StreetLauncher2 right up 1.00 gap 5.00 model StreetLauncher2
+WEAK StreetLauncher2 roof up 1.00 gap 5.45 model StreetLauncher2
+WEAK StreetLauncher2 left up 1.00 gap 5.00 model StreetLauncher2
+WEAK StreetLauncher2 bottom up 1.00 gap 5.69 model StreetLauncher2
+WEAK StreetLauncher3 right up 1.00 gap 5.00 model StreetLauncher3
+WEAK StreetLauncher3 roof up 1.00 gap 5.26 model StreetLauncher3
+WEAK StreetLauncher3 left up 1.00 gap 5.00 model StreetLauncher3
+WEAK StreetLauncher3 bottom up 1.00 gap 5.63 model StreetLauncher3
+WEAK StreetRailgun right up 1.00 gap 5.00 model StreetRailgun
+WEAK StreetRailgun roof up 1.00 gap 5.07 model StreetRailgun
+WEAK StreetRailgun left up 1.00 gap 5.00 model StreetRailgun
+WEAK StreetRailgun bottom up 1.00 gap 5.00 model StreetRailgun
+WEAK StreetRailgun2 right up 1.00 gap 5.00 model StreetRailgun2
+WEAK StreetRailgun2 roof up 1.00 gap 5.00 model StreetRailgun2
+WEAK StreetRailgun2 left up 1.00 gap 5.00 model StreetRailgun2
+WEAK StreetRailgun2 bottom up 1.00 gap 5.00 model StreetRailgun2
+WEAK StreetRailgun3 right up 1.00 gap 5.00 model StreetRailgun3
+WEAK StreetRailgun3 roof up 1.00 gap 5.09 model StreetRailgun3
+WEAK StreetRailgun3 left up 1.00 gap 5.00 model StreetRailgun3
+WEAK StreetRailgun3 bottom up 1.00 gap 5.00 model StreetRailgun3
+WEAK StreetScattergun right up 1.00 gap 5.00 model StreetScattergun
+WEAK StreetScattergun roof up 1.00 gap 6.41 model StreetScattergun
+WEAK StreetScattergun left up 1.00 gap 5.00 model StreetScattergun
+WEAK StreetScattergun bottom up 1.00 gap 6.20 model StreetScattergun
+WEAK StreetScattergun2 right up 1.00 gap 5.00 model StreetScattergun2
+WEAK StreetScattergun2 roof up 1.00 gap 6.02 model StreetScattergun2
+WEAK StreetScattergun2 left up 1.00 gap 5.00 model StreetScattergun2
+WEAK StreetScattergun2 bottom up 1.00 gap 6.02 model StreetScattergun2
+WEAK StreetScattergun3 right up 1.00 gap 5.00 model StreetScattergun3
+WEAK StreetScattergun3 roof up 1.00 gap 6.81 model StreetScattergun3
+WEAK StreetScattergun3 left up 1.00 gap 5.00 model StreetScattergun3
+WEAK StreetScattergun3 bottom up 1.00 gap 6.00 model StreetScattergun3
+WEAK StreetMortar right up 0.00 gap 5.00 model StreetMortar
+WEAK StreetMortar roof up 1.00 gap 5.00 model StreetMortar
+WEAK StreetMortar left up 0.00 gap 5.00 model StreetMortar
+WEAK StreetMortar bottom up -1.00 gap 5.00 model StreetMortar
+WEAK StreetMortar2 right up 0.00 gap 5.00 model StreetMortar2
+WEAK StreetMortar2 roof up 1.00 gap 5.00 model StreetMortar2
+WEAK StreetMortar2 left up 0.00 gap 5.00 model StreetMortar2
+WEAK StreetMortar2 bottom up -1.00 gap 5.00 model StreetMortar2
+WEAK StreetMortar3 right up 0.00 gap 5.00 model StreetMortar3
+WEAK StreetMortar3 roof up 1.00 gap 5.00 model StreetMortar3
+WEAK StreetMortar3 left up 0.00 gap 5.00 model StreetMortar3
+WEAK StreetMortar3 bottom up -1.00 gap 5.00 model StreetMortar3
+WEAK StreetLeg right up 0.00 gap 5.00 model StreetLeg
+WEAK StreetLeg roof up -1.00 gap 5.00 model StreetLeg
+WEAK StreetLeg left up 0.00 gap 5.00 model StreetLeg
+WEAK StreetLeg bottom up 1.00 gap 5.00 model StreetLeg
+WEAK StreetLeg2 right up 0.00 gap 5.15 model StreetLeg2
+WEAK StreetLeg2 roof up -1.00 gap 5.15 model StreetLeg2
+WEAK StreetLeg2 left up 0.00 gap 5.15 model StreetLeg2
+WEAK StreetLeg2 bottom up 1.00 gap 5.15 model StreetLeg2
+WEAK StreetLeg3 right up 0.00 gap 5.00 model StreetLeg3
+WEAK StreetLeg3 roof up -1.00 gap 5.00 model StreetLeg3
+WEAK StreetLeg3 left up 0.00 gap 5.00 model StreetLeg3
+WEAK StreetLeg3 bottom up 1.00 gap 5.00 model StreetLeg3
+WEAK StreetQuadLeg right up 1.00 gap 5.00 model StreetQuadLeg
+WEAK StreetQuadLeg roof up 0.00 gap 5.00 model StreetQuadLeg
+WEAK StreetQuadLeg left up 1.00 gap 5.00 model StreetQuadLeg
+WEAK StreetQuadLeg bottom up 0.00 gap 5.00 model StreetQuadLeg
+WEAK StreetQuadLeg2 right up 1.00 gap 5.00 model StreetQuadLeg2
+WEAK StreetQuadLeg2 roof up 0.00 gap 5.00 model StreetQuadLeg2
+WEAK StreetQuadLeg2 left up 1.00 gap 5.00 model StreetQuadLeg2
+WEAK StreetQuadLeg2 bottom up 0.00 gap 5.00 model StreetQuadLeg2
+WEAK StreetQuadLeg3 right up 1.00 gap 5.00 model StreetQuadLeg3
+WEAK StreetQuadLeg3 roof up 0.00 gap 5.00 model StreetQuadLeg3
+WEAK StreetQuadLeg3 left up 1.00 gap 5.00 model StreetQuadLeg3
+WEAK StreetQuadLeg3 bottom up 0.00 gap 5.00 model StreetQuadLeg3
+WEAK StreetSpiderLeg right up 1.00 gap 4.99 model StreetSpiderLeg
+WEAK StreetSpiderLeg roof up 0.00 gap 4.99 model StreetSpiderLeg
+WEAK StreetSpiderLeg left up 1.00 gap 4.99 model StreetSpiderLeg
+WEAK StreetSpiderLeg bottom up 0.00 gap 4.99 model StreetSpiderLeg
+WEAK StreetSpiderLeg2 right up 1.00 gap 4.99 model StreetSpiderLeg2
+WEAK StreetSpiderLeg2 roof up 0.00 gap 4.99 model StreetSpiderLeg2
+WEAK StreetSpiderLeg2 left up 1.00 gap 4.99 model StreetSpiderLeg2
+WEAK StreetSpiderLeg2 bottom up 0.00 gap 4.99 model StreetSpiderLeg2
+WEAK StreetArchSpiderLeg3 right up 1.00 gap 5.00 model StreetArchSpiderLeg3
+WEAK StreetArchSpiderLeg3 roof up 0.00 gap 5.00 model StreetArchSpiderLeg3
+WEAK StreetArchSpiderLeg3 left up 1.00 gap 5.00 model StreetArchSpiderLeg3
+WEAK StreetArchSpiderLeg3 bottom up 0.00 gap 5.00 model StreetArchSpiderLeg3
+WEAK RiotLauncher right up 1.00 gap 5.00 model RiotLauncher
+WEAK RiotLauncher roof up 1.00 gap 5.00 model RiotLauncher
+WEAK RiotLauncher left up 1.00 gap 5.00 model RiotLauncher
+WEAK RiotLauncher bottom up 1.00 gap 5.06 model RiotLauncher
+WEAK RiotLauncher2 right up 1.00 gap 5.00 model RiotLauncher2
+WEAK RiotLauncher2 roof up 1.00 gap 5.30 model RiotLauncher2
+WEAK RiotLauncher2 left up 1.00 gap 5.00 model RiotLauncher2
+WEAK RiotLauncher2 bottom up 1.00 gap 5.38 model RiotLauncher2
+WEAK RiotLauncher3 right up 1.00 gap 5.00 model RiotLauncher3
+WEAK RiotLauncher3 roof up 1.00 gap 6.96 model RiotLauncher3
+WEAK RiotLauncher3 left up 1.00 gap 5.00 model RiotLauncher3
+WEAK RiotLauncher3 bottom up 1.00 gap 5.06 model RiotLauncher3
+WEAK RiotRailgun right up 1.00 gap 5.02 model RiotRailgun
+WEAK RiotRailgun roof up 1.00 gap 5.00 model RiotRailgun
+WEAK RiotRailgun left up 1.00 gap 5.02 model RiotRailgun
+WEAK RiotRailgun bottom up 1.00 gap 5.11 model RiotRailgun
+WEAK RiotRailgun2 right up 1.00 gap 5.02 model RiotRailgun2
+WEAK RiotRailgun2 roof up 1.00 gap 5.00 model RiotRailgun2
+WEAK RiotRailgun2 left up 1.00 gap 5.02 model RiotRailgun2
+WEAK RiotRailgun2 bottom up 1.00 gap 5.13 model RiotRailgun2
+WEAK RiotRailgun3 right up 1.00 gap 5.02 model RiotRailgun3
+WEAK RiotRailgun3 roof up 1.00 gap 5.00 model RiotRailgun3
+WEAK RiotRailgun3 left up 1.00 gap 5.02 model RiotRailgun3
+WEAK RiotRailgun3 bottom up 1.00 gap 5.34 model RiotRailgun3
+WEAK RiotScattergun right up 1.00 gap 5.00 model RiotScattergun
+WEAK RiotScattergun roof up 1.00 gap 6.41 model RiotScattergun
+WEAK RiotScattergun left up 1.00 gap 5.00 model RiotScattergun
+WEAK RiotScattergun bottom up 1.00 gap 6.00 model RiotScattergun
+WEAK RiotScattergun2 right up 1.00 gap 5.00 model RiotScattergun2
+WEAK RiotScattergun2 roof up 1.00 gap 7.56 model RiotScattergun2
+WEAK RiotScattergun2 left up 1.00 gap 5.00 model RiotScattergun2
+WEAK RiotScattergun2 bottom up 1.00 gap 6.04 model RiotScattergun2
+WEAK RiotScattergun3 right up 1.00 gap 5.00 model RiotScattergun3
+WEAK RiotScattergun3 roof up 1.00 gap 6.00 model RiotScattergun3
+WEAK RiotScattergun3 left up 1.00 gap 5.00 model RiotScattergun3
+WEAK RiotScattergun3 bottom up 1.00 gap 6.14 model RiotScattergun3
+WEAK RiotMortar right up 0.00 gap 5.00 model RiotMortar
+WEAK RiotMortar roof up 1.00 gap 5.00 model RiotMortar
+WEAK RiotMortar left up 0.00 gap 5.00 model RiotMortar
+WEAK RiotMortar bottom up -1.00 gap 5.00 model RiotMortar
+WEAK RiotMortar3 right up 0.00 gap 5.00 model RiotMortar3
+WEAK RiotMortar3 roof up 1.00 gap 5.00 model RiotMortar3
+WEAK RiotMortar3 left up 0.00 gap 5.00 model RiotMortar3
+WEAK RiotMortar3 bottom up -1.00 gap 5.00 model RiotMortar3
+WEAK RiotLeg right up 0.00 gap 5.00 model RiotLeg
+WEAK RiotLeg roof up -1.00 gap 5.00 model RiotLeg
+WEAK RiotLeg left up 0.00 gap 5.00 model RiotLeg
+WEAK RiotLeg bottom up 1.00 gap 5.00 model RiotLeg
+WEAK RiotLeg2 right up 0.00 gap 5.00 model RiotLeg2
+WEAK RiotLeg2 roof up -1.00 gap 5.00 model RiotLeg2
+WEAK RiotLeg2 left up 0.00 gap 5.00 model RiotLeg2
+WEAK RiotLeg2 bottom up 1.00 gap 5.00 model RiotLeg2
+WEAK RiotLeg3 right up 0.00 gap 5.00 model RiotLeg3
+WEAK RiotLeg3 roof up -1.00 gap 5.00 model RiotLeg3
+WEAK RiotLeg3 left up 0.00 gap 5.00 model RiotLeg3
+WEAK RiotLeg3 bottom up 1.00 gap 5.00 model RiotLeg3
+WEAK RiotQuadLeg right up 1.00 gap 4.99 model RiotQuadLeg
+WEAK RiotQuadLeg roof up 0.00 gap 4.99 model RiotQuadLeg
+WEAK RiotQuadLeg left up 1.00 gap 4.99 model RiotQuadLeg
+WEAK RiotQuadLeg bottom up 0.00 gap 4.99 model RiotQuadLeg
+WEAK RiotQuadLeg3 right up 1.00 gap 4.99 model RiotQuadLeg3
+WEAK RiotQuadLeg3 roof up 0.00 gap 4.99 model RiotQuadLeg3
+WEAK RiotQuadLeg3 left up 1.00 gap 4.99 model RiotQuadLeg3
+WEAK RiotQuadLeg3 bottom up 0.00 gap 4.99 model RiotQuadLeg3
+WEAK MilitaryLauncher right up 1.00 gap 5.01 model MilitaryLauncher
+WEAK MilitaryLauncher roof up 1.00 gap 5.89 model MilitaryLauncher
+WEAK MilitaryLauncher left up 1.00 gap 5.01 model MilitaryLauncher
+WEAK MilitaryLauncher bottom up 1.00 gap 5.07 model MilitaryLauncher
+WEAK MilitaryRailgun right up 1.00 gap 5.00 model MilitaryRailgun
+WEAK MilitaryRailgun roof up 1.00 gap 5.02 model MilitaryRailgun
+WEAK MilitaryRailgun left up 1.00 gap 5.00 model MilitaryRailgun
+WEAK MilitaryRailgun bottom up 1.00 gap 5.00 model MilitaryRailgun
+WEAK MilitaryRailgun3 right up 1.00 gap 5.00 model MilitaryRailgun3
+WEAK MilitaryRailgun3 roof up 1.00 gap 5.08 model MilitaryRailgun3
+WEAK MilitaryRailgun3 left up 1.00 gap 5.00 model MilitaryRailgun3
+WEAK MilitaryRailgun3 bottom up 1.00 gap 5.00 model MilitaryRailgun3
+WEAK MilitaryMortar2 right up 0.00 gap 5.00 model MilitaryMortar2
+WEAK MilitaryMortar2 roof up 1.00 gap 5.00 model MilitaryMortar2
+WEAK MilitaryMortar2 left up 0.00 gap 5.00 model MilitaryMortar2
+WEAK MilitaryMortar2 bottom up -1.00 gap 5.00 model MilitaryMortar2
+WEAK MilitaryLeg right up 0.00 gap 5.00 model MilitaryLeg
+WEAK MilitaryLeg roof up -1.00 gap 5.00 model MilitaryLeg
+WEAK MilitaryLeg left up 0.00 gap 5.00 model MilitaryLeg
+WEAK MilitaryLeg bottom up 1.00 gap 5.00 model MilitaryLeg
+WEAK MilitaryArchSpiderLeg2 right up 1.00 gap 5.00 model MilitaryArchSpiderLeg2
+WEAK MilitaryArchSpiderLeg2 roof up 0.00 gap 5.00 model MilitaryArchSpiderLeg2
+WEAK MilitaryArchSpiderLeg2 left up 1.00 gap 5.00 model MilitaryArchSpiderLeg2
+WEAK MilitaryArchSpiderLeg2 bottom up 0.00 gap 5.00 model MilitaryArchSpiderLeg2
+WEAK SiegeLauncher right up 1.00 gap 5.00 model SiegeLauncher
+WEAK SiegeLauncher roof up 1.00 gap 5.70 model SiegeLauncher
+WEAK SiegeLauncher left up 1.00 gap 5.00 model SiegeLauncher
+WEAK SiegeLauncher bottom up 1.00 gap 5.69 model SiegeLauncher
+WEAK SiegeRailgun right up 1.00 gap 5.02 model SiegeRailgun
+WEAK SiegeRailgun roof up 1.00 gap 5.08 model SiegeRailgun
+WEAK SiegeRailgun left up 1.00 gap 5.02 model SiegeRailgun
+WEAK SiegeRailgun bottom up 1.00 gap 5.00 model SiegeRailgun
+WEAK SiegeRailgun3 right up 1.00 gap 5.00 model SiegeRailgun3
+WEAK SiegeRailgun3 roof up 1.00 gap 5.00 model SiegeRailgun3
+WEAK SiegeRailgun3 left up 1.00 gap 5.00 model SiegeRailgun3
+WEAK SiegeRailgun3 bottom up 1.00 gap 5.00 model SiegeRailgun3
+WEAK SiegeScattergun2 right up 1.00 gap 5.00 model SiegeScattergun2
+WEAK SiegeScattergun2 roof up 1.00 gap 7.70 model SiegeScattergun2
+WEAK SiegeScattergun2 left up 1.00 gap 5.00 model SiegeScattergun2
+WEAK SiegeScattergun2 bottom up 1.00 gap 6.15 model SiegeScattergun2
+WEAK SiegeScattergun3 right up 1.00 gap 5.00 model SiegeScattergun3
+WEAK SiegeScattergun3 roof up 1.00 gap 6.95 model SiegeScattergun3
+WEAK SiegeScattergun3 left up 1.00 gap 5.00 model SiegeScattergun3
+WEAK SiegeScattergun3 bottom up 1.00 gap 6.15 model SiegeScattergun3
+WEAK WarlordQuadLeg right up 1.00 gap 5.00 model WarlordQuadLegFull
+WEAK WarlordQuadLeg roof up 0.00 gap 5.00 model WarlordQuadLegFull
+WEAK WarlordQuadLeg left up 1.00 gap 5.00 model WarlordQuadLegFull
+WEAK WarlordQuadLeg bottom up 0.00 gap 5.00 model WarlordQuadLegFull
+WEAK CataclysmRailgun right up 1.00 gap 5.00 model CataclysmRailgunFull
+WEAK CataclysmRailgun roof up 1.00 gap 5.00 model CataclysmRailgunFull
+WEAK CataclysmRailgun left up 1.00 gap 5.00 model CataclysmRailgunFull
+WEAK CataclysmRailgun bottom up 1.00 gap 5.00 model CataclysmRailgunFull
+WEAK ExtinctionLeg right up 0.00 gap 5.07 model ExtinctionLegFull
+WEAK ExtinctionLeg roof up -1.00 gap 5.07 model ExtinctionLegFull
+WEAK ExtinctionLeg left up 0.00 gap 5.07 model ExtinctionLegFull
+WEAK ExtinctionLeg bottom up 1.00 gap 5.07 model ExtinctionLegFull
+WEAK GodScattergun right up 1.00 gap 5.03 model GodScattergunFull
+WEAK GodScattergun roof up 1.00 gap 6.34 model GodScattergunFull
+WEAK GodScattergun left up 1.00 gap 5.03 model GodScattergunFull
+WEAK GodScattergun bottom up 1.00 gap 6.00 model GodScattergunFull
+WEAK grid is ready, 9 pages
+PLAY setup is in, start Play now
+PLAY page 1 of 8 is up: 1=JunkRailgun+JunkLeg 2=JunkScattergun+JunkQuadLeg 3=JunkLauncher+JunkArchSpiderLeg 4=JunkMortar+JunkSpiderLeg 5=JunkRailgun2+JunkLeg2 6=JunkScattergun2+JunkQuadLeg2 7=JunkLauncher2+JunkLeg3 8=JunkMortar2+JunkArchSpiderLeg2 9=JunkRailgun3+JunkSpiderLeg2
+PLAY page 1 after 37 s (so far)
+PLAY JunkRailgun left model=JunkRailgun shots=2 mech=1
+PLAY JunkRailgun right model=JunkRailgun shots=2 mech=1
+PLAY JunkRailgun top model=JunkRailgun shots=2 mech=1
+PLAY JunkLeg model=JunkLeg walks=356 tilt=0 foot=1.6 mech=1
+PLAY JunkScattergun left model=JunkScattergun shots=9 muzzle=-0.0 mech=2
+PLAY JunkScattergun right model=JunkScattergun shots=10 muzzle=-0.0 mech=2
+PLAY JunkScattergun top model=JunkScattergun shots=9 muzzle=-0.0 mech=2
+PLAY JunkQuadLeg model=JunkQuadLeg walks=359 tilt=3 foot=2.5 mech=2
+PLAY JunkLauncher left model=JunkLauncher shots=6 mech=3
+PLAY JunkLauncher right model=JunkLauncher shots=6 mech=3
+PLAY JunkLauncher top model=JunkLauncher shots=5 mech=3
+PLAY JunkArchSpiderLeg model=JunkArchSpiderLeg walks=356 tilt=0 foot=0.2 mech=3
+PLAY JunkMortar left model=JunkMortar shots=2 mech=4
+PLAY JunkMortar right model=JunkMortar shots=3 mech=4
+PLAY JunkMortar top model=JunkMortar shots=2 mech=4
+PLAY JunkSpiderLeg model=JunkSpiderLeg walks=355 tilt=0 foot=0.7 mech=4
+PLAY JunkRailgun2 left model=JunkRailgun2 shots=2 mech=5
+PLAY JunkRailgun2 right model=JunkRailgun2 shots=2 mech=5
+PLAY JunkRailgun2 top model=JunkRailgun2 shots=2 mech=5
+PLAY JunkLeg2 model=JunkLeg2 walks=356 tilt=0 foot=1.4 mech=5
+PLAY JunkScattergun2 left model=JunkScattergun2 shots=9 muzzle=-0.2 mech=6
+PLAY JunkScattergun2 right model=JunkScattergun2 shots=10 muzzle=-0.2 mech=6
+PLAY JunkScattergun2 top model=JunkScattergun2 shots=9 muzzle=-0.2 mech=6
+PLAY JunkQuadLeg2 model=JunkQuadLeg2 walks=359 tilt=3 foot=3.4 mech=6
+PLAY JunkLauncher2 left model=JunkLauncher2 shots=6 mech=7
+PLAY JunkLauncher2 right model=JunkLauncher2 shots=6 mech=7
+PLAY JunkLauncher2 top model=JunkLauncher2 shots=5 mech=7
+PLAY JunkLeg3 model=JunkLeg3 walks=357 tilt=0 foot=1.7 mech=7
+PLAY JunkMortar2 left model=JunkMortar2 shots=2 mech=8
+PLAY JunkMortar2 right model=JunkMortar2 shots=3 mech=8
+PLAY JunkMortar2 top model=JunkMortar2 shots=2 mech=8
+PLAY JunkArchSpiderLeg2 model=JunkArchSpiderLeg2 walks=355 tilt=0 foot=0.2 mech=8
+PLAY JunkRailgun3 left model=JunkRailgun3 shots=2 mech=9
+PLAY JunkRailgun3 right model=JunkRailgun3 shots=2 mech=9
+PLAY JunkRailgun3 top model=JunkRailgun3 shots=2 mech=9
+PLAY JunkSpiderLeg2 model=JunkSpiderLeg2 walks=355 tilt=0 foot=0.7 mech=9
+PLAY page 1 is measured
+PLAY page 1 after 144 s
+PLAY JunkRailgun left model=JunkRailgun shots=8 mech=1
+PLAY JunkRailgun right model=JunkRailgun shots=8 mech=1
+PLAY JunkRailgun top model=JunkRailgun shots=8 mech=1
+PLAY JunkLeg model=JunkLeg walks=1171 tilt=0 foot=1.6 mech=1
+PLAY JunkScattergun left model=JunkScattergun shots=36 muzzle=-0.0 mech=2
+PLAY JunkScattergun right model=JunkScattergun shots=40 muzzle=-0.0 mech=2
+PLAY JunkScattergun top model=JunkScattergun shots=36 muzzle=-0.0 mech=2
+PLAY JunkQuadLeg model=JunkQuadLeg walks=1215 tilt=3 foot=2.7 mech=2
+PLAY JunkLauncher left model=JunkLauncher shots=24 mech=3
+PLAY JunkLauncher right model=JunkLauncher shots=24 mech=3
+PLAY JunkLauncher top model=JunkLauncher shots=20 mech=3
+PLAY JunkArchSpiderLeg model=JunkArchSpiderLeg walks=1170 tilt=0 foot=0.2 mech=3
+PLAY JunkMortar left model=JunkMortar shots=8 mech=4
+PLAY JunkMortar right model=JunkMortar shots=12 mech=4
+PLAY JunkMortar top model=JunkMortar shots=8 mech=4
+PLAY JunkSpiderLeg model=JunkSpiderLeg walks=1171 tilt=0 foot=0.7 mech=4
+PLAY JunkRailgun2 left model=JunkRailgun2 shots=8 mech=5
+PLAY JunkRailgun2 right model=JunkRailgun2 shots=8 mech=5
+PLAY JunkRailgun2 top model=JunkRailgun2 shots=8 mech=5
+PLAY JunkLeg2 model=JunkLeg2 walks=1171 tilt=0 foot=1.4 mech=5
+PLAY JunkScattergun2 left model=JunkScattergun2 shots=36 muzzle=-0.2 mech=6
+PLAY JunkScattergun2 right model=JunkScattergun2 shots=40 muzzle=-0.2 mech=6
+PLAY JunkScattergun2 top model=JunkScattergun2 shots=36 muzzle=-0.2 mech=6
+PLAY JunkQuadLeg2 model=JunkQuadLeg2 walks=1211 tilt=3 foot=3.4 mech=6
+PLAY JunkLauncher2 left model=JunkLauncher2 shots=24 mech=7
+PLAY JunkLauncher2 right model=JunkLauncher2 shots=24 mech=7
+PLAY JunkLauncher2 top model=JunkLauncher2 shots=20 mech=7
+PLAY JunkLeg3 model=JunkLeg3 walks=1172 tilt=0 foot=1.7 mech=7
+PLAY JunkMortar2 left model=JunkMortar2 shots=8 mech=8
+PLAY JunkMortar2 right model=JunkMortar2 shots=12 mech=8
+PLAY JunkMortar2 top model=JunkMortar2 shots=8 mech=8
+PLAY JunkArchSpiderLeg2 model=JunkArchSpiderLeg2 walks=1171 tilt=0 foot=0.2 mech=8
+PLAY JunkRailgun3 left model=JunkRailgun3 shots=8 mech=9
+PLAY JunkRailgun3 right model=JunkRailgun3 shots=8 mech=9
+PLAY JunkRailgun3 top model=JunkRailgun3 shots=8 mech=9
+PLAY JunkSpiderLeg2 model=JunkSpiderLeg2 walks=1170 tilt=0 foot=0.7 mech=9
+PLAY page 2 of 8 is up: 1=JunkScattergun3+JunkQuadLeg3 2=JunkLauncher3+SalvageLeg 3=SalvageRailgun+SalvageQuadLeg 4=JunkMortar3+JunkArchSpiderLeg3 5=SalvageScattergun+JunkSpiderLeg3 6=SalvageLauncher+SalvageLeg2 7=SalvageRailgun2+SalvageQuadLeg2 8=SalvageMortar+SalvageLeg3 9=SalvageScattergun2+SalvageArchSpiderLeg
+PLAY page 2 after 37 s (so far)
+PLAY JunkScattergun3 left model=JunkScattergun3 shots=9 muzzle=-0.1 mech=1
+PLAY JunkScattergun3 right model=JunkScattergun3 shots=10 muzzle=-0.1 mech=1
+PLAY JunkScattergun3 top model=JunkScattergun3 shots=9 muzzle=-0.1 mech=1
+PLAY JunkQuadLeg3 model=JunkQuadLeg3 walks=349 tilt=3 foot=1.2 mech=1
+PLAY JunkLauncher3 left model=JunkLauncher3 shots=6 mech=2
+PLAY JunkLauncher3 right model=JunkLauncher3 shots=6 mech=2
+PLAY JunkLauncher3 top model=JunkLauncher3 shots=5 mech=2
+PLAY SalvageLeg model=SalvageLeg walks=337 tilt=0 foot=1.5 mech=2
+PLAY SalvageRailgun left model=SalvageRailgun shots=2 mech=3
+PLAY SalvageRailgun right model=SalvageRailgun shots=2 mech=3
+PLAY SalvageRailgun top model=SalvageRailgun shots=1 mech=3
+PLAY SalvageQuadLeg model=SalvageQuadLeg walks=344 tilt=3 foot=0.5 mech=3
+PLAY JunkMortar3 left model=JunkMortar3 shots=2 mech=4
+PLAY JunkMortar3 right model=JunkMortar3 shots=3 mech=4
+PLAY JunkMortar3 top model=JunkMortar3 shots=2 mech=4
+PLAY JunkArchSpiderLeg3 model=JunkArchSpiderLeg3 walks=342 tilt=0 foot=0.3 mech=4
+PLAY SalvageScattergun left model=SalvageScattergun shots=9 muzzle=-0.1 mech=5
+PLAY SalvageScattergun right model=SalvageScattergun shots=10 muzzle=-0.1 mech=5
+PLAY SalvageScattergun top model=SalvageScattergun shots=9 muzzle=-0.1 mech=5
+PLAY JunkSpiderLeg3 model=JunkSpiderLeg3 walks=344 tilt=0 foot=0.7 mech=5
+PLAY SalvageLauncher left model=SalvageLauncher shots=9 mech=6
+PLAY SalvageLauncher right model=SalvageLauncher shots=10 mech=6
+PLAY SalvageLauncher top model=SalvageLauncher shots=9 mech=6
+PLAY SalvageLeg2 model=SalvageLeg2 walks=337 tilt=0 foot=1.6 mech=6
+PLAY SalvageRailgun2 left model=SalvageRailgun2 shots=2 mech=7
+PLAY SalvageRailgun2 right model=SalvageRailgun2 shots=2 mech=7
+PLAY SalvageRailgun2 top model=SalvageRailgun2 shots=1 mech=7
+PLAY SalvageQuadLeg2 model=SalvageQuadLeg2 walks=347 tilt=3 foot=0.5 mech=7
+PLAY SalvageMortar left model=SalvageMortar shots=2 mech=8
+PLAY SalvageMortar right model=SalvageMortar shots=3 mech=8
+PLAY SalvageMortar top model=SalvageMortar shots=2 mech=8
+PLAY SalvageLeg3 model=SalvageLeg3 walks=336 tilt=0 foot=1.6 mech=8
+PLAY SalvageScattergun2 left model=SalvageScattergun2 shots=9 muzzle=0.0 mech=9
+PLAY SalvageScattergun2 right model=SalvageScattergun2 shots=10 muzzle=0.0 mech=9
+PLAY SalvageScattergun2 top model=SalvageScattergun2 shots=9 muzzle=0.0 mech=9
+PLAY SalvageArchSpiderLeg model=SalvageArchSpiderLeg walks=340 tilt=0 foot=0.2 mech=9
+PLAY page 2 is measured
+PLAY page 2 after 133 s
+PLAY JunkScattergun3 left model=JunkScattergun3 shots=31 muzzle=-0.1 mech=1
+PLAY JunkScattergun3 right model=JunkScattergun3 shots=35 muzzle=-0.1 mech=1
+PLAY JunkScattergun3 top model=JunkScattergun3 shots=31 muzzle=-0.1 mech=1
+PLAY JunkQuadLeg3 model=JunkQuadLeg3 walks=1185 tilt=3 foot=2.1 mech=1
+PLAY JunkLauncher3 left model=JunkLauncher3 shots=21 mech=2
+PLAY JunkLauncher3 right model=JunkLauncher3 shots=21 mech=2
+PLAY JunkLauncher3 top model=JunkLauncher3 shots=17 mech=2
+PLAY SalvageLeg model=SalvageLeg walks=1144 tilt=0 foot=1.5 mech=2
+PLAY SalvageRailgun left model=SalvageRailgun shots=7 mech=3
+PLAY SalvageRailgun right model=SalvageRailgun shots=7 mech=3
+PLAY SalvageRailgun top model=SalvageRailgun shots=6 mech=3
+PLAY SalvageQuadLeg model=SalvageQuadLeg walks=1185 tilt=3 foot=0.5 mech=3
+PLAY JunkMortar3 left model=JunkMortar3 shots=7 mech=4
+PLAY JunkMortar3 right model=JunkMortar3 shots=10 mech=4
+PLAY JunkMortar3 top model=JunkMortar3 shots=7 mech=4
+PLAY JunkArchSpiderLeg3 model=JunkArchSpiderLeg3 walks=1146 tilt=0 foot=0.3 mech=4
+PLAY SalvageScattergun left model=SalvageScattergun shots=31 muzzle=-0.1 mech=5
+PLAY SalvageScattergun right model=SalvageScattergun shots=35 muzzle=-0.1 mech=5
+PLAY SalvageScattergun top model=SalvageScattergun shots=31 muzzle=-0.1 mech=5
+PLAY JunkSpiderLeg3 model=JunkSpiderLeg3 walks=1145 tilt=0 foot=0.7 mech=5
+PLAY SalvageLauncher left model=SalvageLauncher shots=31 mech=6
+PLAY SalvageLauncher right model=SalvageLauncher shots=35 mech=6
+PLAY SalvageLauncher top model=SalvageLauncher shots=31 mech=6
+PLAY SalvageLeg2 model=SalvageLeg2 walks=1144 tilt=0 foot=1.6 mech=6
+PLAY SalvageRailgun2 left model=SalvageRailgun2 shots=7 mech=7
+PLAY SalvageRailgun2 right model=SalvageRailgun2 shots=7 mech=7
+PLAY SalvageRailgun2 top model=SalvageRailgun2 shots=6 mech=7
+PLAY SalvageQuadLeg2 model=SalvageQuadLeg2 walks=1186 tilt=3 foot=0.5 mech=7
+PLAY SalvageMortar left model=SalvageMortar shots=7 mech=8
+PLAY SalvageMortar right model=SalvageMortar shots=10 mech=8
+PLAY SalvageMortar top model=SalvageMortar shots=7 mech=8
+PLAY SalvageLeg3 model=SalvageLeg3 walks=1145 tilt=0 foot=1.6 mech=8
+PLAY SalvageScattergun2 left model=SalvageScattergun2 shots=31 muzzle=0.0 mech=9
+PLAY SalvageScattergun2 right model=SalvageScattergun2 shots=35 muzzle=0.0 mech=9
+PLAY SalvageScattergun2 top model=SalvageScattergun2 shots=31 muzzle=0.0 mech=9
+PLAY SalvageArchSpiderLeg model=SalvageArchSpiderLeg walks=1145 tilt=0 foot=0.2 mech=9
+PLAY page 3 of 8 is up: 1=SalvageLauncher2+SalvageSpiderLeg 2=SalvageRailgun3+SalvageQuadLeg3 3=SalvageScattergun3+StreetLeg 4=SalvageMortar2+StreetLeg2 5=StreetRailgun+StreetQuadLeg 6=SalvageLauncher3+SalvageArchSpiderLeg2 7=StreetScattergun+SalvageSpiderLeg2 8=StreetRailgun2+StreetLeg3
+PLAY page 3 after 37 s (so far)
+PLAY SalvageLauncher2 left model=SalvageLauncher2 shots=9 mech=1
+PLAY SalvageLauncher2 right model=SalvageLauncher2 shots=10 mech=1
+PLAY SalvageLauncher2 top model=SalvageLauncher2 shots=9 mech=1
+PLAY SalvageSpiderLeg model=SalvageSpiderLeg walks=337 tilt=0 foot=0.5 mech=1
+PLAY SalvageRailgun3 left model=SalvageRailgun3 shots=2 mech=2
+PLAY SalvageRailgun3 right model=SalvageRailgun3 shots=2 mech=2
+PLAY SalvageRailgun3 top model=SalvageRailgun3 shots=1 mech=2
+PLAY SalvageQuadLeg3 model=SalvageQuadLeg3 walks=342 tilt=3 foot=0.4 mech=2
+PLAY SalvageScattergun3 left model=SalvageScattergun3 shots=9 muzzle=-0.2 mech=3
+PLAY SalvageScattergun3 right model=SalvageScattergun3 shots=10 muzzle=-0.2 mech=3
+PLAY SalvageScattergun3 top model=SalvageScattergun3 shots=9 muzzle=-0.2 mech=3
+PLAY StreetLeg model=StreetLeg walks=343 tilt=0 foot=1.8 mech=3
+PLAY SalvageMortar2 left model=SalvageMortar2 shots=2 mech=4
+PLAY SalvageMortar2 right model=SalvageMortar2 shots=3 mech=4
+PLAY SalvageMortar2 top model=SalvageMortar2 shots=2 mech=4
+PLAY StreetLeg2 model=StreetLeg2 walks=340 tilt=0 foot=1.5 mech=4
+PLAY StreetRailgun left model=StreetRailgun shots=4 mech=5
+PLAY StreetRailgun right model=StreetRailgun shots=4 mech=5
+PLAY StreetRailgun top model=StreetRailgun shots=2 mech=5
+PLAY StreetQuadLeg model=StreetQuadLeg walks=355 tilt=3 foot=0.7 mech=5
+PLAY SalvageLauncher3 left model=SalvageLauncher3 shots=9 mech=6
+PLAY SalvageLauncher3 right model=SalvageLauncher3 shots=10 mech=6
+PLAY SalvageLauncher3 top model=SalvageLauncher3 shots=9 mech=6
+PLAY SalvageArchSpiderLeg2 model=SalvageArchSpiderLeg2 walks=337 tilt=0 foot=0.2 mech=6
+PLAY StreetScattergun left model=StreetScattergun shots=9 muzzle=-0.1 mech=7
+PLAY StreetScattergun right model=StreetScattergun shots=10 muzzle=-0.1 mech=7
+PLAY StreetScattergun top model=StreetScattergun shots=9 muzzle=-0.1 mech=7
+PLAY SalvageSpiderLeg2 model=SalvageSpiderLeg2 walks=338 tilt=0 foot=0.5 mech=7
+PLAY StreetRailgun2 left model=StreetRailgun2 shots=4 mech=8
+PLAY StreetRailgun2 right model=StreetRailgun2 shots=4 mech=8
+PLAY StreetRailgun2 top model=StreetRailgun2 shots=2 mech=8
+PLAY StreetLeg3 model=StreetLeg3 walks=341 tilt=0 foot=1.8 mech=8
+PLAY page 3 is measured
+PLAY page 3 after 39 s
+PLAY SalvageLauncher2 left model=SalvageLauncher2 shots=9 mech=1
+PLAY SalvageLauncher2 right model=SalvageLauncher2 shots=10 mech=1
+PLAY SalvageLauncher2 top model=SalvageLauncher2 shots=9 mech=1
+PLAY SalvageSpiderLeg model=SalvageSpiderLeg walks=432 tilt=0 foot=0.5 mech=1
+PLAY SalvageRailgun3 left model=SalvageRailgun3 shots=2 mech=2
+PLAY SalvageRailgun3 right model=SalvageRailgun3 shots=2 mech=2
+PLAY SalvageRailgun3 top model=SalvageRailgun3 shots=1 mech=2
+PLAY SalvageQuadLeg3 model=SalvageQuadLeg3 walks=437 tilt=3 foot=0.4 mech=2
+PLAY SalvageScattergun3 left model=SalvageScattergun3 shots=9 muzzle=-0.2 mech=3
+PLAY SalvageScattergun3 right model=SalvageScattergun3 shots=10 muzzle=-0.2 mech=3
+PLAY SalvageScattergun3 top model=SalvageScattergun3 shots=9 muzzle=-0.2 mech=3
+PLAY StreetLeg model=StreetLeg walks=433 tilt=0 foot=1.8 mech=3
+PLAY SalvageMortar2 left model=SalvageMortar2 shots=2 mech=4
+PLAY SalvageMortar2 right model=SalvageMortar2 shots=3 mech=4
+PLAY SalvageMortar2 top model=SalvageMortar2 shots=2 mech=4
+PLAY StreetLeg2 model=StreetLeg2 walks=433 tilt=0 foot=1.5 mech=4
+PLAY StreetRailgun left model=StreetRailgun shots=4 mech=5
+PLAY StreetRailgun right model=StreetRailgun shots=4 mech=5
+PLAY StreetRailgun top model=StreetRailgun shots=2 mech=5
+PLAY StreetQuadLeg model=StreetQuadLeg walks=449 tilt=3 foot=0.7 mech=5
+PLAY SalvageLauncher3 left model=SalvageLauncher3 shots=9 mech=6
+PLAY SalvageLauncher3 right model=SalvageLauncher3 shots=10 mech=6
+PLAY SalvageLauncher3 top model=SalvageLauncher3 shots=9 mech=6
+PLAY SalvageArchSpiderLeg2 model=SalvageArchSpiderLeg2 walks=432 tilt=0 foot=0.2 mech=6
+PLAY StreetScattergun left model=StreetScattergun shots=9 muzzle=-0.1 mech=7
+PLAY StreetScattergun right model=StreetScattergun shots=10 muzzle=-0.1 mech=7
+PLAY StreetScattergun top model=StreetScattergun shots=9 muzzle=-0.1 mech=7
+PLAY SalvageSpiderLeg2 model=SalvageSpiderLeg2 walks=431 tilt=0 foot=0.5 mech=7
+PLAY StreetRailgun2 left model=StreetRailgun2 shots=4 mech=8
+PLAY StreetRailgun2 right model=StreetRailgun2 shots=4 mech=8
+PLAY StreetRailgun2 top model=StreetRailgun2 shots=2 mech=8
+PLAY StreetLeg3 model=StreetLeg3 walks=433 tilt=0 foot=1.8 mech=8
+PLAY page 4 of 8 is up: 1=SalvageMortar3+StreetQuadLeg2 2=StreetLauncher+RiotLeg 3=StreetRailgun3+SalvageArchSpiderLeg3 4=StreetScattergun2+SalvageSpiderLeg3 5=StreetLauncher2+StreetQuadLeg3 6=StreetMortar+RiotLeg2 7=RiotRailgun+RiotQuadLeg 8=StreetScattergun3+StreetArchSpiderLeg3
+PLAY page 4 after 37 s (so far)
+PLAY SalvageMortar3 left model=SalvageMortar3 shots=2 mech=1
+PLAY SalvageMortar3 right model=SalvageMortar3 shots=3 mech=1
+PLAY SalvageMortar3 top model=SalvageMortar3 shots=2 mech=1
+PLAY StreetQuadLeg2 model=StreetQuadLeg2 walks=397 tilt=3 foot=1.7 mech=1
+PLAY StreetLauncher left model=StreetLauncher shots=6 mech=2
+PLAY StreetLauncher right model=StreetLauncher shots=6 mech=2
+PLAY StreetLauncher top model=StreetLauncher shots=5 mech=2
+PLAY RiotLeg model=RiotLeg walks=383 tilt=0 foot=1.6 mech=2
+PLAY StreetRailgun3 left model=StreetRailgun3 shots=4 mech=3
+PLAY StreetRailgun3 right model=StreetRailgun3 shots=4 mech=3
+PLAY StreetRailgun3 top model=StreetRailgun3 shots=2 mech=3
+PLAY SalvageArchSpiderLeg3 model=SalvageArchSpiderLeg3 walks=368 tilt=0 foot=0.2 mech=3
+PLAY StreetScattergun2 left model=StreetScattergun2 shots=9 muzzle=0.1 mech=4
+PLAY StreetScattergun2 right model=StreetScattergun2 shots=10 muzzle=0.1 mech=4
+PLAY StreetScattergun2 top model=StreetScattergun2 shots=9 muzzle=0.1 mech=4
+PLAY SalvageSpiderLeg3 model=SalvageSpiderLeg3 walks=370 tilt=0 foot=0.4 mech=4
+PLAY StreetLauncher2 left model=StreetLauncher2 shots=6 mech=5
+PLAY StreetLauncher2 right model=StreetLauncher2 shots=6 mech=5
+PLAY StreetLauncher2 top model=StreetLauncher2 shots=5 mech=5
+PLAY StreetQuadLeg3 model=StreetQuadLeg3 walks=392 tilt=3 foot=0.6 mech=5
+PLAY StreetMortar left model=StreetMortar shots=2 mech=6
+PLAY StreetMortar right model=StreetMortar shots=3 mech=6
+PLAY StreetMortar top model=StreetMortar shots=2 mech=6
+PLAY RiotLeg2 model=RiotLeg2 walks=363 tilt=0 foot=1.7 mech=6
+PLAY RiotRailgun left model=RiotRailgun shots=2 mech=7
+PLAY RiotRailgun right model=RiotRailgun shots=2 mech=7
+PLAY RiotRailgun top model=RiotRailgun shots=2 mech=7
+PLAY RiotQuadLeg model=RiotQuadLeg walks=370 tilt=3 foot=0.3 mech=7
+PLAY StreetScattergun3 left model=StreetScattergun3 shots=9 muzzle=-0.2 mech=8
+PLAY StreetScattergun3 right model=StreetScattergun3 shots=10 muzzle=-0.2 mech=8
+PLAY StreetScattergun3 top model=StreetScattergun3 shots=9 muzzle=-0.2 mech=8
+PLAY StreetArchSpiderLeg3 model=StreetArchSpiderLeg3 walks=394 tilt=0 foot=0.4 mech=8
+PLAY page 4 is measured
+PLAY page 4 after 73 s
+PLAY SalvageMortar3 left model=SalvageMortar3 shots=4 mech=1
+PLAY SalvageMortar3 right model=SalvageMortar3 shots=6 mech=1
+PLAY SalvageMortar3 top model=SalvageMortar3 shots=4 mech=1
+PLAY StreetQuadLeg2 model=StreetQuadLeg2 walks=692 tilt=3 foot=1.7 mech=1
+PLAY StreetLauncher left model=StreetLauncher shots=12 mech=2
+PLAY StreetLauncher right model=StreetLauncher shots=12 mech=2
+PLAY StreetLauncher top model=StreetLauncher shots=10 mech=2
+PLAY RiotLeg model=RiotLeg walks=669 tilt=0 foot=1.6 mech=2
+PLAY StreetRailgun3 left model=StreetRailgun3 shots=8 mech=3
+PLAY StreetRailgun3 right model=StreetRailgun3 shots=8 mech=3
+PLAY StreetRailgun3 top model=StreetRailgun3 shots=4 mech=3
+PLAY SalvageArchSpiderLeg3 model=SalvageArchSpiderLeg3 walks=652 tilt=0 foot=0.2 mech=3
+PLAY StreetScattergun2 left model=StreetScattergun2 shots=18 muzzle=0.1 mech=4
+PLAY StreetScattergun2 right model=StreetScattergun2 shots=20 muzzle=0.1 mech=4
+PLAY StreetScattergun2 top model=StreetScattergun2 shots=18 muzzle=0.1 mech=4
+PLAY SalvageSpiderLeg3 model=SalvageSpiderLeg3 walks=653 tilt=0 foot=0.4 mech=4
+PLAY StreetLauncher2 left model=StreetLauncher2 shots=12 mech=5
+PLAY StreetLauncher2 right model=StreetLauncher2 shots=12 mech=5
+PLAY StreetLauncher2 top model=StreetLauncher2 shots=10 mech=5
+PLAY StreetQuadLeg3 model=StreetQuadLeg3 walks=688 tilt=3 foot=0.6 mech=5
+PLAY StreetMortar left model=StreetMortar shots=4 mech=6
+PLAY StreetMortar right model=StreetMortar shots=6 mech=6
+PLAY StreetMortar top model=StreetMortar shots=4 mech=6
+PLAY RiotLeg2 model=RiotLeg2 walks=648 tilt=0 foot=1.7 mech=6
+PLAY RiotRailgun left model=RiotRailgun shots=4 mech=7
+PLAY RiotRailgun right model=RiotRailgun shots=4 mech=7
+PLAY RiotRailgun top model=RiotRailgun shots=4 mech=7
+PLAY RiotQuadLeg model=RiotQuadLeg walks=662 tilt=3 foot=0.3 mech=7
+PLAY StreetScattergun3 left model=StreetScattergun3 shots=18 muzzle=-0.2 mech=8
+PLAY StreetScattergun3 right model=StreetScattergun3 shots=20 muzzle=-0.2 mech=8
+PLAY StreetScattergun3 top model=StreetScattergun3 shots=18 muzzle=-0.2 mech=8
+PLAY StreetArchSpiderLeg3 model=StreetArchSpiderLeg3 walks=677 tilt=0 foot=0.4 mech=8
+PLAY page 5 of 8 is up: 1=StreetLauncher3+StreetSpiderLeg 2=RiotRailgun2+RiotLeg3 3=StreetMortar2+RiotQuadLeg3 4=RiotScattergun+MilitaryLeg 5=RiotRailgun3+MilitaryArchSpiderLeg2 6=RiotLauncher+StreetSpiderLeg2 7=RiotScattergun2+WarlordQuadLeg 8=StreetMortar3+ExtinctionLeg
+PLAY page 5 after 37 s (so far)
+PLAY StreetLauncher3 left model=StreetLauncher3 shots=6 mech=1
+PLAY StreetLauncher3 right model=StreetLauncher3 shots=6 mech=1
+PLAY StreetLauncher3 top model=StreetLauncher3 shots=5 mech=1
+PLAY StreetSpiderLeg model=StreetSpiderLeg walks=394 tilt=0 foot=0.7 mech=1
+PLAY RiotRailgun2 left model=RiotRailgun2 shots=2 mech=2
+PLAY RiotRailgun2 right model=RiotRailgun2 shots=2 mech=2
+PLAY RiotRailgun2 top model=RiotRailgun2 shots=2 mech=2
+PLAY RiotLeg3 model=RiotLeg3 walks=374 tilt=0 foot=1.7 mech=2
+PLAY StreetMortar2 left model=StreetMortar2 shots=2 mech=3
+PLAY StreetMortar2 right model=StreetMortar2 shots=3 mech=3
+PLAY StreetMortar2 top model=StreetMortar2 shots=2 mech=3
+PLAY RiotQuadLeg3 model=RiotQuadLeg3 walks=373 tilt=3 foot=0.5 mech=3
+PLAY RiotScattergun left model=RiotScattergun shots=15 muzzle=-0.1 mech=4
+PLAY RiotScattergun right model=RiotScattergun shots=16 muzzle=-0.1 mech=4
+PLAY RiotScattergun top model=RiotScattergun shots=15 muzzle=-0.1 mech=4
+PLAY MilitaryLeg model=MilitaryLeg walks=383 tilt=0 foot=1.5 mech=4
+PLAY RiotRailgun3 left model=RiotRailgun3 shots=2 mech=5
+PLAY RiotRailgun3 right model=RiotRailgun3 shots=2 mech=5
+PLAY RiotRailgun3 top model=RiotRailgun3 shots=2 mech=5
+PLAY MilitaryArchSpiderLeg2 model=MilitaryArchSpiderLeg2 walks=393 tilt=0 foot=0.2 mech=5
+PLAY RiotLauncher left model=RiotLauncher shots=6 mech=6
+PLAY RiotLauncher right model=RiotLauncher shots=6 mech=6
+PLAY RiotLauncher top model=RiotLauncher shots=5 mech=6
+PLAY StreetSpiderLeg2 model=StreetSpiderLeg2 walks=394 tilt=0 foot=0.7 mech=6
+PLAY RiotScattergun2 left model=RiotScattergun2 shots=15 muzzle=-0.1 mech=7
+PLAY RiotScattergun2 right model=RiotScattergun2 shots=16 muzzle=-0.1 mech=7
+PLAY RiotScattergun2 top model=RiotScattergun2 shots=15 muzzle=-0.1 mech=7
+PLAY WarlordQuadLeg model=WarlordQuadLeg walks=373 tilt=3 foot=0.7 mech=7
+PLAY StreetMortar3 left model=StreetMortar3 shots=2 mech=8
+PLAY StreetMortar3 right model=StreetMortar3 shots=3 mech=8
+PLAY StreetMortar3 top model=StreetMortar3 shots=2 mech=8
+PLAY ExtinctionLeg model=ExtinctionLeg walks=367 tilt=0 foot=1.7 mech=8
+PLAY page 5 is measured
+PLAY page 5 after 39 s
+PLAY StreetLauncher3 left model=StreetLauncher3 shots=6 mech=1
+PLAY StreetLauncher3 right model=StreetLauncher3 shots=6 mech=1
+PLAY StreetLauncher3 top model=StreetLauncher3 shots=5 mech=1
+PLAY StreetSpiderLeg model=StreetSpiderLeg walks=433 tilt=0 foot=0.7 mech=1
+PLAY RiotRailgun2 left model=RiotRailgun2 shots=2 mech=2
+PLAY RiotRailgun2 right model=RiotRailgun2 shots=2 mech=2
+PLAY RiotRailgun2 top model=RiotRailgun2 shots=2 mech=2
+PLAY RiotLeg3 model=RiotLeg3 walks=434 tilt=0 foot=1.7 mech=2
+PLAY StreetMortar2 left model=StreetMortar2 shots=2 mech=3
+PLAY StreetMortar2 right model=StreetMortar2 shots=3 mech=3
+PLAY StreetMortar2 top model=StreetMortar2 shots=2 mech=3
+PLAY RiotQuadLeg3 model=RiotQuadLeg3 walks=440 tilt=3 foot=0.5 mech=3
+PLAY RiotScattergun left model=RiotScattergun shots=15 muzzle=-0.1 mech=4
+PLAY RiotScattergun right model=RiotScattergun shots=16 muzzle=-0.1 mech=4
+PLAY RiotScattergun top model=RiotScattergun shots=15 muzzle=-0.1 mech=4
+PLAY MilitaryLeg model=MilitaryLeg walks=432 tilt=0 foot=1.5 mech=4
+PLAY RiotRailgun3 left model=RiotRailgun3 shots=2 mech=5
+PLAY RiotRailgun3 right model=RiotRailgun3 shots=2 mech=5
+PLAY RiotRailgun3 top model=RiotRailgun3 shots=2 mech=5
+PLAY MilitaryArchSpiderLeg2 model=MilitaryArchSpiderLeg2 walks=433 tilt=0 foot=0.2 mech=5
+PLAY RiotLauncher left model=RiotLauncher shots=6 mech=6
+PLAY RiotLauncher right model=RiotLauncher shots=6 mech=6
+PLAY RiotLauncher top model=RiotLauncher shots=5 mech=6
+PLAY StreetSpiderLeg2 model=StreetSpiderLeg2 walks=433 tilt=0 foot=0.7 mech=6
+PLAY RiotScattergun2 left model=RiotScattergun2 shots=15 muzzle=-0.1 mech=7
+PLAY RiotScattergun2 right model=RiotScattergun2 shots=16 muzzle=-0.1 mech=7
+PLAY RiotScattergun2 top model=RiotScattergun2 shots=15 muzzle=-0.1 mech=7
+PLAY WarlordQuadLeg model=WarlordQuadLeg walks=439 tilt=3 foot=0.7 mech=7
+PLAY StreetMortar3 left model=StreetMortar3 shots=2 mech=8
+PLAY StreetMortar3 right model=StreetMortar3 shots=3 mech=8
+PLAY StreetMortar3 top model=StreetMortar3 shots=2 mech=8
+PLAY ExtinctionLeg model=ExtinctionLeg walks=431 tilt=0 foot=1.7 mech=8
+PLAY page 6 of 8 is up: 1=MilitaryRailgun+JunkLeg 2=RiotLauncher2+JunkQuadLeg 3=RiotScattergun3+JunkArchSpiderLeg 4=RiotMortar+JunkSpiderLeg 5=MilitaryRailgun3+JunkLeg2 6=RiotLauncher3+JunkQuadLeg2 7=SiegeScattergun2+JunkLeg3 8=SiegeRailgun+JunkArchSpiderLeg2
+PLAY page 6 after 37 s (so far)
+PLAY MilitaryRailgun left model=MilitaryRailgun shots=4 mech=1
+PLAY MilitaryRailgun right model=MilitaryRailgun shots=4 mech=1
+PLAY MilitaryRailgun top model=MilitaryRailgun shots=2 mech=1
+PLAY JunkLeg model=JunkLeg walks=355 tilt=0 foot=1.6 mech=1
+PLAY RiotLauncher2 left model=RiotLauncher2 shots=6 mech=2
+PLAY RiotLauncher2 right model=RiotLauncher2 shots=6 mech=2
+PLAY RiotLauncher2 top model=RiotLauncher2 shots=5 mech=2
+PLAY JunkQuadLeg model=JunkQuadLeg walks=368 tilt=3 foot=2.3 mech=2
+PLAY RiotScattergun3 left model=RiotScattergun3 shots=15 muzzle=-0.4 mech=3
+PLAY RiotScattergun3 right model=RiotScattergun3 shots=16 muzzle=-0.4 mech=3
+PLAY RiotScattergun3 top model=RiotScattergun3 shots=15 muzzle=-0.4 mech=3
+PLAY JunkArchSpiderLeg model=JunkArchSpiderLeg walks=356 tilt=0 foot=0.2 mech=3
+PLAY RiotMortar left model=RiotMortar shots=2 mech=4
+PLAY RiotMortar right model=RiotMortar shots=2 mech=4
+PLAY RiotMortar top model=RiotMortar shots=2 mech=4
+PLAY JunkSpiderLeg model=JunkSpiderLeg walks=354 tilt=0 foot=0.7 mech=4
+PLAY MilitaryRailgun3 left model=MilitaryRailgun3 shots=4 mech=5
+PLAY MilitaryRailgun3 right model=MilitaryRailgun3 shots=4 mech=5
+PLAY MilitaryRailgun3 top model=MilitaryRailgun3 shots=2 mech=5
+PLAY JunkLeg2 model=JunkLeg2 walks=355 tilt=0 foot=1.4 mech=5
+PLAY RiotLauncher3 left model=RiotLauncher3 shots=6 mech=6
+PLAY RiotLauncher3 right model=RiotLauncher3 shots=6 mech=6
+PLAY RiotLauncher3 top model=RiotLauncher3 shots=5 mech=6
+PLAY JunkQuadLeg2 model=JunkQuadLeg2 walks=368 tilt=3 foot=3.3 mech=6
+PLAY SiegeScattergun2 left model=SiegeScattergun2 shots=9 muzzle=-0.3 mech=7
+PLAY SiegeScattergun2 right model=SiegeScattergun2 shots=10 muzzle=-0.3 mech=7
+PLAY SiegeScattergun2 top model=SiegeScattergun2 shots=9 muzzle=-0.3 mech=7
+PLAY JunkLeg3 model=JunkLeg3 walks=357 tilt=0 foot=1.7 mech=7
+PLAY SiegeRailgun left model=SiegeRailgun shots=2 mech=8
+PLAY SiegeRailgun right model=SiegeRailgun shots=2 mech=8
+PLAY SiegeRailgun top model=SiegeRailgun shots=2 mech=8
+PLAY JunkArchSpiderLeg2 model=JunkArchSpiderLeg2 walks=354 tilt=0 foot=0.2 mech=8
+PLAY page 6 is measured
+PLAY page 6 after 39 s
+PLAY MilitaryRailgun left model=MilitaryRailgun shots=4 mech=1
+PLAY MilitaryRailgun right model=MilitaryRailgun shots=4 mech=1
+PLAY MilitaryRailgun top model=MilitaryRailgun shots=2 mech=1
+PLAY JunkLeg model=JunkLeg walks=433 tilt=0 foot=1.6 mech=1
+PLAY RiotLauncher2 left model=RiotLauncher2 shots=6 mech=2
+PLAY RiotLauncher2 right model=RiotLauncher2 shots=6 mech=2
+PLAY RiotLauncher2 top model=RiotLauncher2 shots=5 mech=2
+PLAY JunkQuadLeg model=JunkQuadLeg walks=450 tilt=3 foot=2.3 mech=2
+PLAY RiotScattergun3 left model=RiotScattergun3 shots=15 muzzle=-0.4 mech=3
+PLAY RiotScattergun3 right model=RiotScattergun3 shots=16 muzzle=-0.4 mech=3
+PLAY RiotScattergun3 top model=RiotScattergun3 shots=15 muzzle=-0.4 mech=3
+PLAY JunkArchSpiderLeg model=JunkArchSpiderLeg walks=431 tilt=0 foot=0.2 mech=3
+PLAY RiotMortar left model=RiotMortar shots=2 mech=4
+PLAY RiotMortar right model=RiotMortar shots=2 mech=4
+PLAY RiotMortar top model=RiotMortar shots=2 mech=4
+PLAY JunkSpiderLeg model=JunkSpiderLeg walks=432 tilt=0 foot=0.7 mech=4
+PLAY MilitaryRailgun3 left model=MilitaryRailgun3 shots=4 mech=5
+PLAY MilitaryRailgun3 right model=MilitaryRailgun3 shots=4 mech=5
+PLAY MilitaryRailgun3 top model=MilitaryRailgun3 shots=2 mech=5
+PLAY JunkLeg2 model=JunkLeg2 walks=433 tilt=0 foot=1.4 mech=5
+PLAY RiotLauncher3 left model=RiotLauncher3 shots=6 mech=6
+PLAY RiotLauncher3 right model=RiotLauncher3 shots=6 mech=6
+PLAY RiotLauncher3 top model=RiotLauncher3 shots=5 mech=6
+PLAY JunkQuadLeg2 model=JunkQuadLeg2 walks=450 tilt=3 foot=3.3 mech=6
+PLAY SiegeScattergun2 left model=SiegeScattergun2 shots=9 muzzle=-0.3 mech=7
+PLAY SiegeScattergun2 right model=SiegeScattergun2 shots=10 muzzle=-0.3 mech=7
+PLAY SiegeScattergun2 top model=SiegeScattergun2 shots=9 muzzle=-0.3 mech=7
+PLAY JunkLeg3 model=JunkLeg3 walks=433 tilt=0 foot=1.7 mech=7
+PLAY SiegeRailgun left model=SiegeRailgun shots=2 mech=8
+PLAY SiegeRailgun right model=SiegeRailgun shots=2 mech=8
+PLAY SiegeRailgun top model=SiegeRailgun shots=2 mech=8
+PLAY JunkArchSpiderLeg2 model=JunkArchSpiderLeg2 walks=432 tilt=0 foot=0.2 mech=8
+PLAY page 7 of 8 is up: 1=RiotMortar3+JunkSpiderLeg2 2=MilitaryLauncher+JunkQuadLeg3 3=SiegeScattergun3+SalvageLeg 4=SiegeRailgun3+SalvageQuadLeg 5=MilitaryMortar2+JunkArchSpiderLeg3 6=SiegeLauncher+JunkSpiderLeg3 7=GodScattergun+SalvageLeg2 8=CataclysmRailgun+SalvageQuadLeg2
+PLAY page 7 after 37 s (so far)
+PLAY RiotMortar3 left model=RiotMortar3 shots=2 mech=1
+PLAY RiotMortar3 right model=RiotMortar3 shots=2 mech=1
+PLAY RiotMortar3 top model=RiotMortar3 shots=2 mech=1
+PLAY JunkSpiderLeg2 model=JunkSpiderLeg2 walks=384 tilt=0 foot=0.7 mech=1
+PLAY MilitaryLauncher left model=MilitaryLauncher shots=6 mech=2
+PLAY MilitaryLauncher right model=MilitaryLauncher shots=6 mech=2
+PLAY MilitaryLauncher top model=MilitaryLauncher shots=5 mech=2
+PLAY JunkQuadLeg3 model=JunkQuadLeg3 walks=404 tilt=3 foot=1.2 mech=2
+PLAY SiegeScattergun3 left model=SiegeScattergun3 shots=9 muzzle=-0.4 mech=3
+PLAY SiegeScattergun3 right model=SiegeScattergun3 shots=10 muzzle=-0.4 mech=3
+PLAY SiegeScattergun3 top model=SiegeScattergun3 shots=9 muzzle=-0.4 mech=3
+PLAY SalvageLeg model=SalvageLeg walks=374 tilt=0 foot=1.5 mech=3
+PLAY SiegeRailgun3 left model=SiegeRailgun3 shots=2 mech=4
+PLAY SiegeRailgun3 right model=SiegeRailgun3 shots=2 mech=4
+PLAY SiegeRailgun3 top model=SiegeRailgun3 shots=2 mech=4
+PLAY SalvageQuadLeg model=SalvageQuadLeg walks=380 tilt=3 foot=0.4 mech=4
+PLAY MilitaryMortar2 left model=MilitaryMortar2 shots=2 mech=5
+PLAY MilitaryMortar2 right model=MilitaryMortar2 shots=2 mech=5
+PLAY MilitaryMortar2 top model=MilitaryMortar2 shots=2 mech=5
+PLAY JunkArchSpiderLeg3 model=JunkArchSpiderLeg3 walks=384 tilt=0 foot=0.3 mech=5
+PLAY SiegeLauncher left model=SiegeLauncher shots=6 mech=6
+PLAY SiegeLauncher right model=SiegeLauncher shots=6 mech=6
+PLAY SiegeLauncher top model=SiegeLauncher shots=5 mech=6
+PLAY JunkSpiderLeg3 model=JunkSpiderLeg3 walks=386 tilt=0 foot=0.7 mech=6
+PLAY GodScattergun left model=GodScattergun shots=9 muzzle=0.1 mech=7
+PLAY GodScattergun right model=GodScattergun shots=10 muzzle=0.1 mech=7
+PLAY GodScattergun top model=GodScattergun shots=9 muzzle=0.1 mech=7
+PLAY SalvageLeg2 model=SalvageLeg2 walks=374 tilt=0 foot=1.6 mech=7
+PLAY CataclysmRailgun left model=CataclysmRailgun shots=2 mech=8
+PLAY CataclysmRailgun right model=CataclysmRailgun shots=2 mech=8
+PLAY CataclysmRailgun top model=CataclysmRailgun shots=2 mech=8
+PLAY SalvageQuadLeg2 model=SalvageQuadLeg2 walks=381 tilt=3 foot=0.4 mech=8
+PLAY page 7 is measured
+PLAY page 7 after 55 s
+PLAY RiotMortar3 left model=RiotMortar3 shots=3 mech=1
+PLAY RiotMortar3 right model=RiotMortar3 shots=3 mech=1
+PLAY RiotMortar3 top model=RiotMortar3 shots=3 mech=1
+PLAY JunkSpiderLeg2 model=JunkSpiderLeg2 walks=432 tilt=0 foot=0.7 mech=1
+PLAY MilitaryLauncher left model=MilitaryLauncher shots=9 mech=2
+PLAY MilitaryLauncher right model=MilitaryLauncher shots=9 mech=2
+PLAY MilitaryLauncher top model=MilitaryLauncher shots=7 mech=2
+PLAY JunkQuadLeg3 model=JunkQuadLeg3 walks=469 tilt=3 foot=1.2 mech=2
+PLAY SiegeScattergun3 left model=SiegeScattergun3 shots=13 muzzle=-0.4 mech=3
+PLAY SiegeScattergun3 right model=SiegeScattergun3 shots=15 muzzle=-0.4 mech=3
+PLAY SiegeScattergun3 top model=SiegeScattergun3 shots=13 muzzle=-0.4 mech=3
+PLAY SalvageLeg model=SalvageLeg walks=432 tilt=0 foot=1.5 mech=3
+PLAY SiegeRailgun3 left model=SiegeRailgun3 shots=3 mech=4
+PLAY SiegeRailgun3 right model=SiegeRailgun3 shots=3 mech=4
+PLAY SiegeRailgun3 top model=SiegeRailgun3 shots=3 mech=4
+PLAY SalvageQuadLeg model=SalvageQuadLeg walks=451 tilt=3 foot=0.4 mech=4
+PLAY MilitaryMortar2 left model=MilitaryMortar2 shots=3 mech=5
+PLAY MilitaryMortar2 right model=MilitaryMortar2 shots=3 mech=5
+PLAY MilitaryMortar2 top model=MilitaryMortar2 shots=3 mech=5
+PLAY JunkArchSpiderLeg3 model=JunkArchSpiderLeg3 walks=432 tilt=0 foot=0.3 mech=5
+PLAY SiegeLauncher left model=SiegeLauncher shots=9 mech=6
+PLAY SiegeLauncher right model=SiegeLauncher shots=9 mech=6
+PLAY SiegeLauncher top model=SiegeLauncher shots=7 mech=6
+PLAY JunkSpiderLeg3 model=JunkSpiderLeg3 walks=432 tilt=0 foot=0.7 mech=6
+PLAY GodScattergun left model=GodScattergun shots=13 muzzle=0.1 mech=7
+PLAY GodScattergun right model=GodScattergun shots=15 muzzle=0.1 mech=7
+PLAY GodScattergun top model=GodScattergun shots=13 muzzle=0.1 mech=7
+PLAY SalvageLeg2 model=SalvageLeg2 walks=432 tilt=0 foot=1.6 mech=7
+PLAY CataclysmRailgun left model=CataclysmRailgun shots=3 mech=8
+PLAY CataclysmRailgun right model=CataclysmRailgun shots=3 mech=8
+PLAY CataclysmRailgun top model=CataclysmRailgun shots=3 mech=8
+PLAY SalvageQuadLeg2 model=SalvageQuadLeg2 walks=451 tilt=3 foot=0.4 mech=8
+PLAY page 6 of 8 is up: 1=MilitaryRailgun+JunkLeg 2=RiotLauncher2+JunkQuadLeg 3=RiotScattergun3+JunkArchSpiderLeg 4=RiotMortar+JunkSpiderLeg 5=MilitaryRailgun3+JunkLeg2 6=RiotLauncher3+JunkQuadLeg2 7=SiegeScattergun2+JunkLeg3 8=SiegeRailgun+JunkArchSpiderLeg2
+PLAY page 6 after 39 s
+PLAY MilitaryRailgun left model=MilitaryRailgun shots=4 mech=1
+PLAY MilitaryRailgun right model=MilitaryRailgun shots=4 mech=1
+PLAY MilitaryRailgun top model=MilitaryRailgun shots=2 mech=1
+PLAY JunkLeg model=JunkLeg walks=434 tilt=0 foot=1.6 mech=1
+PLAY RiotLauncher2 left model=RiotLauncher2 shots=6 mech=2
+PLAY RiotLauncher2 right model=RiotLauncher2 shots=6 mech=2
+PLAY RiotLauncher2 top model=RiotLauncher2 shots=5 mech=2
+PLAY JunkQuadLeg model=JunkQuadLeg walks=447 tilt=3 foot=0.6 mech=2
+PLAY RiotScattergun3 left model=RiotScattergun3 shots=15 muzzle=-0.4 mech=3
+PLAY RiotScattergun3 right model=RiotScattergun3 shots=16 muzzle=-0.4 mech=3
+PLAY RiotScattergun3 top model=RiotScattergun3 shots=15 muzzle=-0.4 mech=3
+PLAY JunkArchSpiderLeg model=JunkArchSpiderLeg walks=431 tilt=0 foot=0.2 mech=3
+PLAY RiotMortar left model=RiotMortar shots=2 mech=4
+PLAY RiotMortar right model=RiotMortar shots=2 mech=4
+PLAY RiotMortar top model=RiotMortar shots=2 mech=4
+PLAY JunkSpiderLeg model=JunkSpiderLeg walks=432 tilt=0 foot=0.7 mech=4
+PLAY MilitaryRailgun3 left model=MilitaryRailgun3 shots=4 mech=5
+PLAY MilitaryRailgun3 right model=MilitaryRailgun3 shots=4 mech=5
+PLAY MilitaryRailgun3 top model=MilitaryRailgun3 shots=2 mech=5
+PLAY JunkLeg2 model=JunkLeg2 walks=434 tilt=0 foot=1.5 mech=5
+PLAY RiotLauncher3 left model=RiotLauncher3 shots=6 mech=6
+PLAY RiotLauncher3 right model=RiotLauncher3 shots=6 mech=6
+PLAY RiotLauncher3 top model=RiotLauncher3 shots=5 mech=6
+PLAY JunkQuadLeg2 model=JunkQuadLeg2 walks=453 tilt=3 foot=0.6 mech=6
+PLAY SiegeScattergun2 left model=SiegeScattergun2 shots=9 muzzle=-0.3 mech=7
+PLAY SiegeScattergun2 right model=SiegeScattergun2 shots=10 muzzle=-0.3 mech=7
+PLAY SiegeScattergun2 top model=SiegeScattergun2 shots=9 muzzle=-0.3 mech=7
+PLAY JunkLeg3 model=JunkLeg3 walks=433 tilt=0 foot=1.7 mech=7
+PLAY SiegeRailgun left model=SiegeRailgun shots=2 mech=8
+PLAY SiegeRailgun right model=SiegeRailgun shots=2 mech=8
+PLAY SiegeRailgun top model=SiegeRailgun shots=2 mech=8
+PLAY JunkArchSpiderLeg2 model=JunkArchSpiderLeg2 walks=432 tilt=0 foot=0.2 mech=8
+PLAY page 8 of 8 is up: 1=JunkRailgun+JunkLeg 2=JunkScattergun+JunkQuadLeg 3=JunkMortar+JunkSpiderLeg 4=JunkLauncher+JunkArchSpiderLeg
+PLAY page 8 after 12 s (so far)
+PLAY JunkRailgun left model=JunkRailgun in dock mech=1
+PLAY JunkRailgun right model=JunkRailgun in dock mech=1
+PLAY JunkRailgun top model=JunkRailgun in dock mech=1
+PLAY JunkLeg model=JunkLeg in dock foot=2.3 mech=1
+PLAY JunkScattergun left model=NONE in dock mech=2 LOOK
+PLAY JunkScattergun right model=NONE in dock mech=2 LOOK
+PLAY JunkScattergun top model=NONE in dock mech=2 LOOK
+PLAY JunkQuadLeg model=NONE in dock mech=2 LOOK
+PLAY JunkMortar left model=NONE in dock mech=3 LOOK
+PLAY JunkMortar right model=NONE in dock mech=3 LOOK
+PLAY JunkMortar top model=NONE in dock mech=3 LOOK
+PLAY JunkSpiderLeg model=NONE in dock mech=3 LOOK
+PLAY JunkLauncher left model=JunkLauncher in dock mech=4
+PLAY JunkLauncher right model=JunkLauncher in dock mech=4
+PLAY JunkLauncher top model=JunkLauncher in dock mech=4
+PLAY JunkArchSpiderLeg model=JunkArchSpiderLeg in dock foot=2.4 mech=4
+PLAY page 8 is measured
+
+check-models.luau during Play, page 7. Server and Client printed the same:
+models without a middle 0, same name 0, meshes without ID or size 0, parts that fail to build 0, parts that show as a plain block 0
+LOOK models much bigger or smaller than their part: 2 | ForbiddenMachineGun 1.7x, ForbiddenRailgun 2.3x
+full models below grade 7: 0, full models without their plain one: 0
+LOOK effects that miss a piece of their model: 1 | ForbiddenRailgun:bone Rubble
+LOOK effects that wait for their full model: 36
+783 models, 101 full, 5592 meshes. Switch HoldPartsWithoutModel = nil, held parts: 0
