@@ -169,12 +169,16 @@ assert(#heavy == BuildRules.MAX_PARTS, "The load test needs a full mech")
 local _, dropped = MechLayout.tidy(heavy)
 assert(dropped == 0, "A part of the load test is inside another or held by nothing")
 local links = MechLayout.links(heavy)
--- Each fight keeps hitting random parts until well past the point where few are left.
-for _ = 1, 20 do
+-- Each fight keeps hitting random parts until well past the point where few are left. In every other one, damage carries on.
+for fight = 1, 20 do
 	state = Damage.new(heavy)
 	local explosions = 0
 	for _ = 1, 4 * #heavy do
-		result = Damage.hit(state, math.random(#heavy), math.random(0, 400))
+		local index, amount = math.random(#heavy), math.random(0, 400)
+		result = if fight % 2 == 0
+			then Damage.carry(state, index, amount, math.random(0, 6))
+			else Damage.hit(state, index, amount)
+		assert(result.dealt <= amount + 1e-6, "A hit dealt more than it had")
 		explosions += if result.exploded then 1 else 0
 		-- Every attached part is joined to every other through attached parts.
 		local first: number? = nil
@@ -252,3 +256,75 @@ for id, part in Parts.list do
 		assert(Parts.jobs[id] == "Railgun", `{id} pierces, but only railguns do`)
 	end
 end
+
+-- What is left of a punch when a part breaks goes on into the parts joined to it. By the design doc a Junk punch deals
+-- 120 damage, into at most four more parts, and a medium cube has 32 health.
+local fist = Parts.list.JunkFist.gun
+assert(fist and fist.damage == 120 and fist.carries == 4, "A Junk punch goes into up to four more parts")
+for id, part in Parts.list do
+	assert((part.gun and part.gun.carries) == (if Parts.jobs[id] == "Fist" then 4 else nil), `{id} carries on wrong`)
+end
+-- A solid block of 3 x 5 x 5 cubes on the right side of a frame.
+local solid: BuildRules.Build = { { id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1 } }
+for x = 1, 3 do
+	for _, z in { 0, 1, 2, -1, -2 } do
+		for _, y in { 0, 1, 2, -1, -2 } do
+			local face = if x > 1 or (y == 0 and z == 0)
+				then 4
+				elseif y ~= 0 then (if y > 0 then 1 else 2)
+				elseif z > 0 then 6
+				else 5
+			table.insert(solid, { id = "JunkCube", cell = { x = x, y = y, z = z }, face = face })
+		end
+	end
+end
+local tidied, loose = MechLayout.tidy(solid)
+assert(loose == 0 and #tidied == 76, "The block of cubes has loose parts")
+solid = tidied
+state = Damage.new(solid)
+local middle = at(solid, "JunkCube", 3, 0, 0)
+result = Damage.carry(state, middle, 120, 4)
+assert(#result.lost == 3 and result.lost[1] == middle, `A punch broke {#result.lost} cubes`)
+assert(near(result.dealt, 120), `Only {result.dealt} of a punch counted`)
+local hurt = 0
+for index, health in state.health do
+	if health < Parts.list[solid[index].id].health then
+		hurt += 1
+		local cell = solid[index].cell :: { x: number, y: number, z: number }
+		assert(math.abs(cell.x - 3) + math.abs(cell.y) + math.abs(cell.z) <= 1, "The hole isn't around the hit")
+	end
+end
+assert(hurt == 4, "The fourth cube takes the last 24")
+result = Damage.carry(Damage.new(solid), middle, 5000, 4)
+assert(#result.lost == 5 and near(result.dealt, 5 * 32), "One hit went into more than four more parts")
+
+-- It never jumps a gap: of a string of cubes, the end that falls off takes nothing, and the rest goes toward the body.
+local string4: BuildRules.Build = { { id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1 } }
+for x = 1, 4 do
+	table.insert(string4, { id = "JunkCube", cell = { x = x, y = 0, z = 0 }, face = 4 })
+end
+state = Damage.new(string4)
+result = Damage.carry(state, 3, 100, 4)
+table.sort(result.lost)
+assert(table.concat(result.lost, " ") == "2 3 4 5" and near(result.dealt, 100), "The string broke in the wrong places")
+assert(near(state.health[1], Parts.list.JunkFrame.health - 36), "The body takes what two cubes left over")
+
+-- A shield soaks up its share first, and only what it lets through goes on.
+state = Damage.new({ shielded[1], shielded[2], shielded[3] })
+result = Damage.carry(state, 2, 300, 4)
+assert(result.soaked == 300 and result.shieldBroke and #result.lost == 0, "A punch got past a shield that held")
+result = Damage.carry(state, 2, 250, 4)
+assert(result.lost[1] == 2 and result.dealt == 250 and near(state.health[1], Parts.list.JunkFrame.health - 50))
+-- A part that is gone passes nothing on, and the hit that makes a mech explode stops there.
+state = Damage.new({
+	{ id = "JunkFrame" },
+	{ id = "JunkFrame", parent = 1, snap = 2 },
+	{ id = "JunkFrame", parent = 1, snap = 3 },
+	{ id = "JunkFrame", parent = 1, snap = 1 },
+})
+Damage.hit(state, 2, 1000)
+assert(Damage.carry(state, 2, 500, 4).dealt == 0, "A hit on a part that is gone hurt others")
+Damage.hit(state, 3, 1000)
+result = Damage.carry(state, 4, 5000, 4)
+assert(result.exploded and #result.lost == 1, "It exploded, and the hit went on")
+assert(state.health[1] == Parts.list.JunkFrame.health, "The last part of a mech that exploded took damage")
