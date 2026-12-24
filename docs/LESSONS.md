@@ -427,11 +427,20 @@ A lesson has a heading with the next free number and these lines:
 
 ### L42. Build sounds from real ones
 
-- **Meant:** The first menu sounds were made from pure tones after reading guides about good sound. Justin found them bad and wants real references behind them. Reading about taste isn't a reference: a reference is the thing itself.
+- **Meant:** The first menu sounds were made from pure tones after reading guides about good sound. Justin found them bad and wants real references behind them. Reading about taste isn't a reference: a reference is the thing itself. The fight sounds were then improved by adding layers to our own old ones, which kept what was weak about them.
 - **Sure:** yes
-- **Do:** Before making a sound, get the audio of shipped games like ours and measure it next to yours. Build from recordings of real objects, not from tones. Let him hear ours beside the reference before anything is uploaded.
-- **From:** Justin, 2026-12-22
+- **Do:** Before making a sound, listen to shipped games like ours. Make sounds of real, heavy things, not pure tones. Never use a sound we already have as the base, the reference or the bar. Let Justin hear the new one beside the reference before anything is uploaded.
+- **From:** Justin, 2026-12-24
 - **Check:** by eye: Justin listens to ours beside a real game on one page
+- **Repeats:** 1
+
+### L67. A weapon sounds like its type
+
+- **Meant:** Cannons and machine guns shoot bullets, a railgun shoots energy, and a player should hear that. The type of the weapon says which. When Justin said "names" they meant "the part name like cannon vs railgun", not what a single gun is called, such as Thunderhead.
+- **Sure:** yes
+- **Do:** Decide by type, for sounds and for effects. A machine gun called Thunderhead still sounds like a machine gun. When Justin talks about the names of weapons, read types.
+- **From:** Justin, 2026-12-24
+- **Check:** by eye: play single shots without their names, and ask which weapon it was
 - **Repeats:** 0
 
 ### L43. A weapon belongs on a mech, and every part is its own design

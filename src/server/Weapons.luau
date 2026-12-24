@@ -66,7 +66,7 @@ local function distanceTo(frame: CFrame, size: Vector3, point: Vector3): number
 end
 
 -- Whether nothing is close under a mech: it flies, or it is high up in a jump.
-local function isAirborne(mech: Model): boolean
+function Weapons.isAirborne(mech: Model): boolean
 	local frame, size = mech:GetBoundingBox()
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
@@ -101,7 +101,7 @@ local function fuse(mech: Model, from: Vector3, path: Vector3, radius: number): 
 		local along = (frame.Position - from):Dot(way)
 		local spot = from + way * math.clamp(along, 0, path.Magnitude)
 		local at = Flak.fuse(along, distanceTo(frame, size, spot), path.Magnitude, radius)
-		if at and (not first or at < first) and isAirborne(other) then
+		if at and (not first or at < first) and Weapons.isAirborne(other) then
 			first = at
 		end
 	end
@@ -400,7 +400,7 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 		end
 	end
 	-- As in Robocraft, a mortar only fires from the ground.
-	local grounded = not isAirborne(mech)
+	local grounded = not Weapons.isAirborne(mech)
 	local punch = if MechHealth.hasPassive(mech, "Follow-through") then Passives.FOLLOW_THROUGH_SHARE else 1
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
@@ -413,7 +413,11 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 	local energy = Energy.of(mech, clock)
 	local spent = false
 	-- Only the picked kind of weapon fires, as in Robocraft.
-	local firing = WeaponPick.firing(WeaponPick.kinds(WeaponPick.ids(mech)), mech:GetAttribute("Weapon"))
+	local firing = WeaponPick.firing(WeaponPick.carried(mech), mech:GetAttribute("Weapon"))
+	-- It stays on this kind, also when a repair brings back one that comes before it.
+	if firing then
+		mech:SetAttribute("Weapon", firing)
+	end
 	-- How far machine-gun shots spread now, from how long they have been firing.
 	local spray = Bloom.of(mech, clock)
 	for _, block in mech:GetChildren() do

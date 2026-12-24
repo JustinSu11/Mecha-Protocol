@@ -17,11 +17,22 @@ assert(WeaponPick.step(kinds, "Flak", 1) == "MachineGun", "The D-pad goes round 
 assert(WeaponPick.step(kinds, "MachineGun", -1) == "Flak", "and back to the last")
 assert(WeaponPick.step(kinds, "MachineGun", 1) == "Cannon", "one step at a time")
 
--- Bots pick a kind that reaches: a cannon reaches 2,000 studs, a machine gun 1,200 and flak 2,500.
-assert(WeaponPick.reaching(build, 500) == "MachineGun", "Close up, the first kind reaches")
-assert(WeaponPick.reaching(build, 1500) == "Cannon", "At 1,500 studs, the cannon")
-assert(WeaponPick.reaching(build, 2400) == "Flak", "At 2,400, only flak")
-assert(WeaponPick.reaching(build, 9000) == "MachineGun", "Out of every reach, the first kind")
+-- What bots pick from, with the ranges in DESIGN: a cannon reaches 2,000 studs, a machine gun 1,200 and flak 2,500.
+local function suited(ids: { string }, distance: number, isStill: boolean, isAirborne: boolean): string
+	return table.concat(WeaponPick.suited(ids, distance, isStill, isAirborne), " ")
+end
+assert(suited(build, 500, false, false) == "MachineGun Cannon", "Close up, every gun that reaches, but no flak")
+assert(suited(build, 1500, false, false) == "Cannon", "At 1,500 studs, only the cannon of those")
+assert(suited(build, 2400, false, false) == "Flak", "At 2,400, only flak reaches")
+assert(suited(build, 9000, false, false) == "", "Nothing shoots at what is out of reach")
+assert(suited(build, 500, false, true) == "Flak", "Flak answers a mech in the air")
+-- A mortar lands 2 seconds late, so it is for a mech that stands still.
+local artillery = { "JunkMortar", "JunkMachineGun", "JunkMissile" }
+assert(suited(artillery, 800, true, false) == "Mortar MachineGun Missile")
+assert(suited(artillery, 800, false, false) == "MachineGun Missile", "A mortar walks behind a mech that moves")
+assert(suited(artillery, 2400, false, false) == "Mortar", "unless nothing else reaches")
+-- An arm only punches what it can reach, which `PunchReach` decides.
+assert(suited({ "JunkFist", "JunkCannon" }, 40, false, false) == "Cannon")
 
 assert(WeaponPick.label("MachineGun") == "Machine gun", "Names read as words")
 assert(WeaponPick.label("Cannon") == "Cannon")
@@ -71,3 +82,172 @@ assert(WeaponPick.below(62, 24, 130, 72) == 72, "The row starts below the lines 
 assert(WeaponPick.below(62, 440, 130, 72) == 62, "and keeps its height where it doesn't reach them")
 assert(WeaponPick.below(62, 24, 130, 50) == 62, "or where they end above it")
 print("ok: weapon switching")
+
+-- A kind keeps its place and its key from fight to fight, also when guns are shot off and repaired: "Kinds come in
+-- build order" in docs/DESIGN.md. The server's real code builds the mech and fires it. Only Roblox is a stand-in.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local roblox = require("@lune/roblox")
+local CFrame, Instance, Vector3 = roblox.CFrame, roblox.Instance, roblox.Vector3
+local function nothing() end
+
+roblox.implementMethod("Model", "PivotTo", nothing)
+roblox.implementMethod("Model", "GetBoundingBox", function(model)
+	return model.PrimaryPart.CFrame, Vector3.new(60, 100, 40)
+end)
+roblox.implementProperty("Instance", "Destroying", function()
+	return { Once = nothing }
+end, nothing)
+
+local function folder(path: string)
+	return setmetatable({ FindFirstChild = nothing }, {
+		__index = function(_, name: string)
+			return { path = `{path}/{name}` }
+		end,
+	})
+end
+local services: { [string]: any } = {
+	ReplicatedStorage = { Shared = folder("src/shared"), FindFirstChild = nothing },
+	PhysicsService = { RegisterCollisionGroup = nothing, CollisionGroupSetCollidable = nothing },
+	RunService = {},
+}
+-- Shots fly into empty air, and the ground is right under every mech.
+local world = {
+	Raycast = function(_, _, ray)
+		return if ray.Unit.Y < -0.99 then {} else nil
+	end,
+	GetServerTimeNow = function()
+		return 0
+	end,
+}
+local now = 100
+local loaded: { [string]: any } = {
+	["src/server/MechHealth"] = {
+		hasPassive = function()
+			return false
+		end,
+		enemiesOf = function()
+			return {}
+		end,
+	},
+	["src/server/Practice"] = {
+		limit = function(_, _, path)
+			return path
+		end,
+	},
+}
+local function load(path: string): any
+	if loaded[path] == nil then
+		local environment: { [string]: any } = {
+			game = {
+				GetService = function(_, name: string)
+					return services[name]
+				end,
+			},
+			script = { Parent = folder("src/server") },
+			workspace = world,
+			os = {
+				clock = function()
+					return now
+				end,
+			},
+			task = { spawn = nothing, delay = nothing },
+			RaycastParams = {
+				new = function()
+					return {}
+				end,
+			},
+			Random = {
+				new = function()
+					return {
+						NextNumber = function()
+							return 0.5
+						end,
+					}
+				end,
+			},
+			require = function(module: any)
+				return load(if type(module) == "string" then `src/shared/{string.sub(module, 3)}` else module.path)
+			end,
+		}
+		for _, name in { "CFrame", "Vector3", "Vector2", "Color3", "Enum", "Instance", "PhysicalProperties" } do
+			environment[name] = roblox[name]
+		end
+		environment.Instance = {
+			new = function(class: string)
+				return Instance.new(class)
+			end,
+		}
+		loaded[path] = luau.load(fs.readFile(`{path}.luau`), {
+			debugName = path,
+			environment = setmetatable(environment, { __index = getfenv() }),
+		})()
+	end
+	return loaded[path]
+end
+
+local MechAssembly, Weapons = load("src/server/MechAssembly"), load("src/server/Weapons")
+local Pick = load("src/shared/WeaponPick")
+
+-- A cannon, a machine gun and a second cannon, built in this order.
+local built = table.clone(load("src/shared/StarterKit").build)
+table.insert(built, { id = "JunkMachineGun", parent = 4, cell = { x = -3, y = 2, z = 0 }, face = 3 })
+table.insert(built, { id = "JunkCannon", parent = 4, cell = { x = -1, y = 3, z = 0 }, face = 1 })
+local mech = MechAssembly.create(built, CFrame.identity)
+mech:SetAttribute("Armed", true)
+-- Lune doesn't work the position out from the frame, as Roblox does.
+for _, block in mech:GetChildren() do
+	if block:IsA("BasePart") then
+		block.Position = block.CFrame.Position
+	end
+end
+
+local function gunsOf(id: string): { any }
+	local found = {}
+	for _, block in mech:GetChildren() do
+		if block.Name == id then
+			table.insert(found, block)
+		end
+	end
+	table.sort(found, function(a, b)
+		return a:GetAttribute("Index") < b:GetAttribute("Index")
+	end)
+	return found
+end
+-- Holds the trigger after every gun has reloaded, and returns the kinds of gun that fired.
+local press = 0
+local function fire(): string
+	now += 10
+	press += 1
+	mech:SetAttribute("EnergyLeft", nil)
+	mech:SetAttribute("EnergySpentAt", nil)
+	local fired: { string } = {}
+	for _, shot in Weapons.fire(mech, Vector3.new(0, 50, -1000), press) do
+		local kind = Pick.kindOf(shot.gun.Name)
+		if not table.find(fired, kind) then
+			table.insert(fired, kind)
+		end
+	end
+	return table.concat(fired, " and ")
+end
+local function row(): string
+	return table.concat(Pick.carried(mech), " ")
+end
+
+assert(row() == "Cannon MachineGun", `A fresh mech has its kinds in build order, not {row()}`)
+assert(fire() == "Cannon", "A fresh mech fires its first kind")
+local first, second = gunsOf("JunkCannon")[1], gunsOf("JunkCannon")[2]
+first.Parent = nil
+assert(row() == "Cannon MachineGun", `Losing one of two cannons swapped the keys: {row()}`)
+local fired = fire()
+assert(fired == "Cannon", `One cannon is left, but {fired} fires`)
+
+second.Parent = nil
+assert(row() == "MachineGun", "A kind with no gun left drops out")
+assert(table.find(Pick.all(mech), "MachineGun") == 2, "The machine gun stays on key 2 when the cannons are gone")
+assert(fire() == "MachineGun", "With no cannon left, the next kind fires")
+
+second.Parent = mech
+assert(row() == "Cannon MachineGun", `A repaired cannon takes its old place, not {row()}`)
+assert(fire() == "MachineGun", "A repair doesn't take the machine gun away from a pilot who is firing it")
+print("ok: weapon kinds keep their order and keys")
