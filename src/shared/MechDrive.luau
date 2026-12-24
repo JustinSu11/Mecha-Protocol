@@ -73,7 +73,7 @@ local HANG_STILL = 1
 -- A mech that sinks slower than this share of the speed it should sink at is held by something under its body. It can bob
 -- up on it at HELD_BOB studs a second. One that rises faster just came over the top of a hill or got rammed.
 -- One that sinks at HELD_SINK already isn't held: a fast mech comes over the edge of a slope, and its legs hold on to it.
-local HELD_SHARE, HELD_BOB, HELD_SINK = 0.25, 5, 6
+local HELD_SHARE, HELD_BOB, HELD_SINK = 0.25, 5, 3
 
 -- How far each mech's body has dropped from crouching, in studs.
 local crouches: { [Model]: number } = {}
