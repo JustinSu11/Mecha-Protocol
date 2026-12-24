@@ -30,16 +30,39 @@ X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 HIP, KNEE, ANKLE = Vector((0, 0, 18.4)), Vector((0, -8, 3)), Vector((0, 4, -17))
 STEEL = share("#5d5a52", COLORS[1])
 FOLDS = 11
+# The folds of the trunk with a brass band. The drum of the ankle would cut one on the last fold.
+GILDED = (1, 4, 7, 9)
 
 
-def on_tusk(x, y, z):
-    return y > 3.7 and 4 < z < 12.8 and abs(x) > 2.2
+# The tusk on the right: it starts inside the face, comes out of a collar beside the trunk, sweeps down and out and curls up again.
+TUSK = [Vector(q) for q in ((3.12, 6.88, 10.3), (3.27, 7.18, 9.7), (3.7, 7.6, 8.4), (4.3, 8.0, 6.95), (4.4, 8.75, 6.0), (4.0, 9.42, 6.45), (3.45, 9.72, 8.3))]
+THICK = [1.05, 1.05, 0.98, 0.84, 0.64, 0.4, 0.05]
+
+
+def along_tusk(t):
+    """The middle of the tusk and its radius at a share of its points."""
+    line = _curve(TUSK, 12)
+    x = min(max(t, 0), 1) * (len(line) - 1)
+    i = min(int(x), len(line) - 2)
+    return line[i].lerp(line[i + 1], x - i), float(np.interp(t * (len(THICK) - 1), range(len(THICK)), THICK))
+
+
+LINE = [along_tusk(i / 72) for i in range(73)]
+MIDDLES, RADII = np.array([tuple(q) for q, _ in LINE]), np.array([r for _, r in LINE])
+
+
+def on_tusk(points):
+    """Which of these points lie on a tusk. The steel plates near its root don't."""
+    points = np.array(points, float).reshape(-1, 3)
+    points[:, 0] = np.abs(points[:, 0])
+    away = np.linalg.norm(points[:, None] - MIDDLES[None], axis=2) - RADII
+    return (np.abs(away).min(axis=1) < 0.12) & (away.min(axis=1) > -0.2)
 
 
 def bone_and_steel(point, _facing):
     """The tusks are ivory and get browner toward the root. Everything else in this channel is steel."""
-    if on_tusk(*point):
-        old = max(0, min(1, (6.8 - point.y) / 3)) * 0.4 + 0.25 * wander(Vector((point.x * 4, point.z * 0.6, point.y * 0.6)), 1)
+    if on_tusk(point)[0]:
+        old = max(0, min(1, (point.z - 7.4) / 3)) * 0.4 + 0.25 * wander(Vector((point.x * 4, point.z * 0.6, point.y * 0.6)), 1)
         return 1 - 0.35 * old, 1 - 0.55 * old, 1 - 0.8 * old
     worn = 0.7 + 0.5 * wander(point, 0.9)
     return tuple(min(1, c * worn) for c in STEEL)
@@ -59,7 +82,7 @@ TONES = {"Secondary": bone_and_steel, "Accent": brass}
 
 def fine_ivory(points, _facing, base):
     """Brown stains on the tusks, and tiles that are worn."""
-    tusk = (points[:, 1] > 3.7) & (points[:, 2] > 4) & (points[:, 2] < 12.8) & (np.abs(points[:, 0]) > 2.2)
+    tusk = np.concatenate([on_tusk(some) for some in np.array_split(points, 20)])
     old = blend((1, 1, 1), share("#6b4a22", COLORS[1]), stains(points, 0.5) * 0.8)
     return np.where(tusk[:, None], old, base * (0.75 + 0.4 * grain(points, 4))[:, None])
 
@@ -113,6 +136,12 @@ class Low(Part):
         made, removed = super().finish()
         for o in made:
             tone(o)
+            if o.name == "Secondary.Thigh":
+                # The tusks look round, although they have few sides.
+                ivory = on_tusk([v.co for v in o.data.vertices])
+                for e in o.data.edges:
+                    if all(ivory[v] for v in e.vertices):
+                        e.use_edge_sharp = False
         return made, removed
 
     def exact(self, channel, a, b, profile, sides):
@@ -135,7 +164,7 @@ class Low(Part):
     def horn(self, channel, points, radii, sides=12, flat=1.0, wide=None):
         r = max(radii)
         path = [Vector(q) for q in points]
-        path = path if r < 0.3 else _curve(path, 3 if channel == "Secondary" else 2)
+        path = path if r < 0.3 else _curve(path, 2)
         sides = min(sides, 3 if r < 0.16 else 4 if r < 0.4 else 6 if r < 0.9 else 8 if r < 1.7 else 10)
         rings, last, end = [], None, len(path) - 1
         for i, q in enumerate(path):
@@ -159,6 +188,9 @@ def lug(p, a, b, r, bolts="Detail"):
     if not p.low:
         return scratch.lug(p, a, b, r, bolts=bolts)
     drum = [(0, 0.78), (0.05, 1), (0.2, 1), (0.23, 0.88), (0.77, 0.88), (0.8, 1), (0.95, 1), (1, 0.78)]
+    if r > 2.5:
+        # The hide covers the middle of the hip's drum.
+        drum = [drum[0], drum[1], drum[-2], drum[-1]]
     p.exact("Hardware", a, b, [(t, r * w) for t, w in drum], 14)
     way = (b - a).normalized()
     for end, out in ((a, -way), (b, way)):
@@ -190,12 +222,12 @@ def flank(p, s):
     for i in range(0 if p.low else 10):
         nail = boss + 1.72 * (Y * math.cos(TAU * i / 10) + Z * math.sin(TAU * i / 10))
         p.turned("Detail", nail, nail + X * s * 0.3, [(0, 0.2), (0.6, 0.17), (1, 0.06)], 8)
-    # The tusk leaves the face high up, beside the trunk, sweeps down and forward and curls up again.
-    tusk = [Vector((s * x, y, z)) for x, y, z in ((3.0, 4.6, 12.3), (3.55, 7.2, 9.3), (4.1, 8.15, 6.7), (3.95, 9.2, 6.1), (3.7, 9.75, 8.5))]
-    p.horn("Secondary", tusk, [1.15, 1.02, 0.76, 0.5, 0.07], 14)
-    for a, b, t, wide in ((tusk[0], tusk[1], 0.62, 1.4), (tusk[1], tusk[2], 0.12, 1.22), (tusk[2], tusk[3], 0.05, 0.88))[: 2 if p.low else 3]:
-        at, way = a.lerp(b, t), (b - a).normalized()
-        p.turned("Accent", at - way * 0.4, at + way * 0.4, ring(wide), 18)
+    flip = Vector((s, 1, 1))
+    p.horn("Secondary", [q * flip for q in TUSK], THICK, 14)
+    # A collar where it leaves the face, and two bands.
+    for t, half, more in ((0.1, 0.85, 0.36), (0.4, 0.3, 0.2), (0.57, 0.28, 0.18)):
+        (at, wide), way = along_tusk(t), (along_tusk(t + 0.03)[0] - along_tusk(t - 0.03)[0]).normalized()
+        p.turned("Accent", (at - way * half) * flip, (at + way * half) * flip, ring(wide + more), 18)
 
 
 def cloth(p, s):
@@ -208,7 +240,7 @@ def cloth(p, s):
         p.slab("Accent", side(at + X * s * 0.08, Y, Z, X * s), hem, 0.16, 0.04)
         end = at - Z * (long - 0.1)
         bell = [(0, 0.1), (0.15, 0.24), (0.5, 0.36), (0.85, 0.48), (1, 0.4)]
-        p.turned("Accent", end, end - Z * 1.2, bell[::2] if p.low else bell, 14)
+        p.turned("Accent", end, end - Z * 1.2, bell[::2] if p.low else bell, 5 if p.low else 14)
 
 
 def lamp(p, s):
@@ -218,7 +250,9 @@ def lamp(p, s):
     with p.turns("LampA" if s > 0 else "LampB", "Accent"):
         for j in range(4):
             wide = (Y if j % 2 else X) * 0.22
-            links = [top - Z * (0.35 + 0.62 * j) + wide * math.cos(TAU * m / 10) + Z * 0.42 * math.sin(TAU * m / 10) for m in range(10)]
+            links = [top - Z * (0.35 + 0.62 * j) + wide * math.cos(TAU * m / 8) + Z * 0.42 * math.sin(TAU * m / 8) for m in range(8)] if p.low else [
+                top - Z * (0.35 + 0.62 * j) + wide * math.cos(TAU * m / 10) + Z * 0.42 * math.sin(TAU * m / 10) for m in range(10)
+            ]
             p.loop("Accent", links, 0.075, 6)
         bowl = [(0, 0.1), (0.1, 0.42), (0.18, 0.2), (0.35, 0.8), (0.7, 1.0), (0.9, 0.95), (1, 0.8)]
         bowl = [(0, 0.35), (0.18, 0.25), (0.5, 0.95), (1, 0.9)] if p.low else bowl
@@ -504,12 +538,12 @@ def shin(p):
         if p.low:
             band("Primary", [(t + step * u, k) for u, k in ((0.0, 0.9), (0.14, 1.02), (0.78, 1.0))])
             band("Secondary", [(t + step * u, k) for u, k in ((0.7, 0.94), (1.04, 0.92))])
-            if i % 3 == 1:
+            if i in GILDED:
                 band("Accent", [(t + step * u, k) for u, k in ((0.4, 1.08), (0.68, 1.08))])
             continue
         band("Primary", [(t + step * u, k) for u, k in ((0.0, 0.86), (0.1, 0.99), (0.6, 1.02), (0.76, 0.97), (0.8, 0.86))])
         band("Secondary", [(t + step * u, k) for u, k in ((0.7, 0.8), (0.76, 0.93), (0.98, 0.91), (1.06, 0.8))])
-        if i % 3 != 1:
+        if i not in GILDED:
             continue
         band("Accent", [(t + step * u, k) for u, k in ((0.42, 0.98), (0.47, 1.06), (0.65, 1.06), (0.7, 0.97))])
         c, out, w, front, back = section(t + step * 0.25)

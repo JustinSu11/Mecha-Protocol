@@ -9,7 +9,7 @@ https://en.wikipedia.org/wiki/Strongbox). The joints are those of src/shared/Leg
 import math
 
 from kit import remake
-from kit.remake import TAU, Matrix, Remake, Vector, _curve, bpy, frame, noise
+from kit.remake import TAU, Matrix, Remake, Vector, _curve, bmesh, bpy, frame, noise
 
 GRADE = "Warlord"
 # The Night Raid's indigo, black rope, iron, stolen wood, gold and the amber of its coins.
@@ -86,6 +86,22 @@ class Low:
         """A round piece with just as many sides as it asks for."""
         self.part.turned(color, *rest)
 
+    def soft(self, color, rings, caps=True):
+        """A rope: `smoothed` rounds its few sides, and only its grooves stay sharp."""
+        mesh = self.part.mesh[color]
+        mark = mesh.verts.layers.int.get("rope") or mesh.verts.layers.int.new("rope")
+        made = [[mesh.verts.new(q) for q in ring] for ring in rings]
+        for v in [v for ring in made for v in ring]:
+            v[mark] = 1
+        for one, two in zip(made, made[1:] + ([] if caps else made[:1])):
+            for a, b, c, d in zip(one, one[1:] + one[:1], two[1:] + two[:1], two):
+                # Cut along the short way across, or a strand that turns fast gets teeth.
+                for corners in ((a, b, c), (a, c, d)) if (a.co - c.co).length < (b.co - d.co).length else ((a, b, d), (b, c, d)):
+                    mesh.faces.new(corners)
+        if caps:
+            mesh.faces.new(made[0][::-1])
+            mesh.faces.new(made[-1])
+
     def slab(self, color, place, outline, depth, chamfer=0.22, both=False):
         self.part.slab(color, place, outline, depth, chamfer, both)
 
@@ -96,6 +112,21 @@ class Low:
 
 def low(p):
     return getattr(p, "low", False)
+
+
+def smoothed(o):
+    """Shades the ropes of the simple model round, although they have few sides."""
+    if "rope" not in o.data.attributes:
+        return
+    made = bmesh.new()
+    made.from_mesh(o.data)
+    mark = made.verts.layers.int["rope"]
+    for e in made.edges:
+        if all(v[mark] for v in e.verts) and len(e.link_faces) == 2:
+            e.smooth = -0.4 < e.calc_face_angle_signed(0) < 1.4
+    made.verts.layers.int.remove(mark)
+    made.to_mesh(o.data)
+    made.free()
 
 
 def pipe(p, color, pts, r, sides=8, smooth=3):
@@ -112,7 +143,8 @@ def coil(p, color, a, b, wide, turns, r, sides=6, per=16):
         return remake.coil(p, color, a, b, wide, turns, r, sides, per)
     if wide < 0.6:
         return p.turned(color, a, b, [(0, wide + r), (1, wide + r)], 6)
-    p.exact(color, a, b, [(i / 4, wide + r * (1.1 if i % 2 else 0.2)) for i in range(5)], 12)
+    # A closed band with two shallow grooves. The grooves stay clear of the rope inside.
+    p.exact(color, a, b, [(t, wide * 1.08 + r * w) for t, w in ((0, 0.1), (0.08, 0.9), (0.28, 0.9), (0.36, 0.1), (0.4, 0.9), (0.6, 0.9), (0.64, 0.1), (0.72, 0.9), (0.92, 0.9), (1, 0.1))], 14)
 
 
 def lug(p, a, b, r):
@@ -133,8 +165,8 @@ def lug(p, a, b, r):
 
 def hoop(p, color, at, u, v, r):
     """A round wire of radius r around a point: the eye of a rope or a link of a chain. u and v are its two half axes."""
-    n = 7 if low(p) else 12
-    (remake.pipe if low(p) else pipe)(p, color, [at + u * math.cos(TAU * k / n) + v * math.sin(TAU * k / n) for k in range(n + 1)], r, 3 if low(p) else 6, 1)
+    n = 8 if low(p) else 12
+    (remake.pipe if low(p) else pipe)(p, color, [at + u * math.cos(TAU * k / n) + v * math.sin(TAU * k / n) for k in range(n + 1)], r, 4 if low(p) else 6, 1)
 
 
 def on(t, out=0.0, side=0.0):
@@ -225,17 +257,21 @@ def rope(p, pts, thick, ties):
         u = (u - ahead * u.dot(ahead)).normalized()
         frames.append((c, ahead, u, ahead.cross(u)))
     if low(p):
-        # One closed skin with three strands that run round it.
-        rings, step = [], 0.88
-        for n in range(int(long[-1] / step) + 1):
-            i = min(range(len(line)), key=lambda i: abs(long[i] - n * step * long[-1] / (int(long[-1] / step) * step)))
-            c, _, u, v = frames[i]
+        # One closed skin with three strands that turn at an even step, as fast as the real ones.
+        count, rings, i = round(long[-1] / 0.72), [], 0
+        for n in range(count + 1):
+            here = long[-1] * n / count
+            while i < len(long) - 2 and long[i + 1] < here:
+                i += 1
+            q = (here - long[i]) / (long[i + 1] - long[i])
+            c, u, v = (frames[i][k].lerp(frames[i + 1][k], q) for k in (0, 2, 3))
             ring = []
-            for k in range(9):
-                a = TAU * (k / 9 + long[i] / 10.5)
-                ring.append(tuple(c + (u * math.cos(a) + v * math.sin(a)) * thick(long[i] / long[-1]) * (0.66 if k % 3 == 0 else 1.0)))
+            for k in range(3):
+                for around, out in ((0, 0.64), (0.07, 0.92), (1 / 6, 1.02), (1 / 3 - 0.07, 0.92)):
+                    a = TAU * (k / 3 + around + here / 6.5)
+                    ring.append(tuple(c + (u * math.cos(a) + v * math.sin(a)) * thick(n / count) * out))
             rings.append(ring)
-        p.loft("Primary", I, rings)
+        p.soft("Primary", rings)
     for k in range(0 if low(p) else 3):
         strand = []
         for i, (c, _, u, v) in enumerate(frames):
@@ -257,7 +293,7 @@ def rope(p, pts, thick, ties):
             p.turned("Hardware", knob - side * 0.7, knob + side * 0.7, [(0, 0.2), (0.3, 0.55), (0.7, 0.55), (1, 0.2)], 10)
         elif kind == "buckle":
             if low(p):
-                p.exact("Hardware", c - ahead * 0.5, c + ahead * 0.5, [(0, r * 1.07), (1, r * 1.07)], 12)
+                p.exact("Hardware", c - ahead * 0.5, c + ahead * 0.5, [(0, r * 1.1), (1, r * 1.1)], 14)
             else:
                 p.turned("Hardware", c - ahead * 0.5, c + ahead * 0.5, [(0, r), (0.2, r * 1.07), (0.8, r * 1.07), (1, r)], 16)
             mid = c + out * r * 1.08
@@ -266,7 +302,7 @@ def rope(p, pts, thick, ties):
             pipe(p, "Gold", [mid - ahead * 0.85, mid + ahead * 0.6 + out * 0.15], 0.17, 6, 1)
         else:
             if low(p):
-                p.exact("Gold", c - ahead * 0.85, c + ahead * 0.85, [(0, r * 1.06), (1, r * 1.06)], 12)
+                p.exact("Gold", c - ahead * 0.85, c + ahead * 0.85, [(0, r * 1.1), (1, r * 1.1)], 14)
             else:
                 p.turned("Gold", c - ahead * 0.85, c + ahead * 0.85, [(0, r), (0.12, r * 1.08), (0.88, r * 1.08), (1, r)], 8)
             for a in (-0.45, 0.45):
@@ -473,10 +509,16 @@ def band_round(p, t0, t1, centre, deep, turns=4):
         return on(t, centre + y * (deep + more), x * (2.6 + more))
 
     if low(p):
-        # A sleeve with a groove between every two turns.
-        half = (t1 - t0) / turns
-        rows = [(t0 + half * (i + q), more) for i in range(turns) for q, more in ((0.0, 0.1), (0.27, 0.42), (0.73, 0.42))] + [(t1, 0.1)]
-        return p.loft("Hardware", I, [[tuple(spot(t, TAU * (k + 0.5) / 10, more)) for k in range(10)] for t, more in rows])
+        # A closed loop for each turn, with a gap between every two.
+        for i in range(turns):
+            t, rings = t0 + (t1 - t0) * (i + 0.5) / turns, []
+            for k in range(12):
+                a = TAU * (k + 0.5) / 12
+                c = spot(t, a)
+                out = (spot(t, a, 1.0) - c).normalized()
+                rings.append([tuple(c + out * math.cos(b) * 0.42 + WAY * math.sin(b) * 0.35) for b in (TAU * (j + 0.5) / 6 for j in range(6))])
+            p.soft("Hardware", rings, False)
+        return
     per = 16
     n = turns * per
     pipe(p, "Hardware", [spot(t0 + (t1 - t0) * i / n, TAU * i / per) for i in range(n + 1)], 0.42, 5, 1)
@@ -499,13 +541,14 @@ def shin(p, loot, keep, studs):
     for t in (0.41, 0.59):
         for s in (1, -1):
             dome(studs, "Detail", on(t, 3.7, s * 0.8), FRONT, 0.3)
-    for rows, spots in ((FACE, (0.11, 0.19, 0.66, 0.93)), (CALF, (0.57, 0.66, 0.9))):
+    for rows, spots in ((FACE, (0.11, 0.66, 0.93)), (CALF, (0.57, 0.66, 0.9))):
         for t in spots:
             out, wide = skin_at(rows, t)
             for s in (1, -1):
                 dome(studs, "Detail", on(t, out - math.copysign(0.04, out), s * (wide - 1.05)), FRONT * math.copysign(1, out), 0.3)
     # Rope in two places only.
-    band_round(keep, 0.15, 0.32, 0.8, 2.85)
+    # The upper one lies close to the core at the back, so that the chain of the small chest shows above it.
+    band_round(keep, 0.2, 0.36, 1.25, 2.4)
     band_round(keep, 0.71, 0.86, 0.0, 3.6)
     # A piston on each side, set wide of the plates and pinned to the core at both ends.
     for s in (1, -1):
@@ -520,12 +563,14 @@ def shin(p, loot, keep, studs):
         for t in (0.07, 0.94):
             keep.turned("Hardware", on(t, 0.1, s * 0.8), on(t, 0.1, s * 3.95), [(0, 0.6), (0.9, 0.6), (1, 0.45)], 10)
     # The arm that holds the chain, and the stolen strongbox swinging behind the shin.
-    pipe(p, "Detail", [on(0.1, -1.2), HOOK + Y * -3.8 + Z * 1.0, HOOK + Y * -5.9 + Z * 0.2], 0.6, 10, 5)
+    pipe(p, "Detail", [on(0.1, 0.4), on(0.11, -1.0), Vector((0, -7.95, 0.12))], 0.42, 10, 3)
     top = HOOK + Y * -5.9
+    fall = Vector((0, 0.2, -0.9))
     for i in range(4):
-        c = top - Z * (0.55 + i * 0.95)
-        u = X if i % 2 else Y
-        hoop(loot, "Detail", c, u * 0.42, Z * 0.68, 0.2)
+        c = Vector((0, -7.62, -0.3)) + fall * i
+        hoop(loot, "Detail", c, (Y if i % 2 else X) * 0.42, fall.normalized() * 0.68, 0.2)
+    lid = Vector((0, -7.0, -3.55))
+    loot.turned("Detail", lid, lid + Vector((0, -0.14, 0.5)), [(0, 0.85), (0.6, 0.8), (1, 0.55)], 10)
     chest(loot, Matrix.Translation(top + Z * -8.3), 3.0, 2.1, 3.0, 1.2)
     for s in (1, -1):
         pipe(loot, "Hardware", [top - Z * 4.1, top + X * s * 2.2 - Z * 5.9], 0.25, 6, 1)
@@ -601,6 +646,9 @@ class Paint:
     def exact(self, color, *rest):
         self.part.exact(self._to(color), *rest)
 
+    def soft(self, color, *rest):
+        self.part.soft(self._to(color), *rest)
+
     def loft(self, color, *rest):
         self.part.loft(self._to(color), *rest)
 
@@ -649,4 +697,5 @@ def light(objects):
     for o in made:
         paint, o["channel"], o["material"] = looks[o.name]
         o.data.materials.append(paint)
+        smoothed(o)
     return made

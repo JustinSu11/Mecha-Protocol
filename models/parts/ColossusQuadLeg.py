@@ -373,49 +373,6 @@ def cut_beds(p, path):
             v.co.y = s * min(s * v.co.y, limit)
     bmesh.ops.recalc_face_normals(rock, faces=rock.faces)
     rock.normal_update()
-    # Pines that stood where the water runs now.
-    wood = p.mesh["Detail"]
-    gone = []
-    for f in wood.faces:
-        c = f.calc_center_median()
-        s = 1 if c.y > 0 else -1
-        d, where = nearest(path, c.x, c.z)
-        if d < at_(widths, where) / 2 + 0.7 and s * c.y > at_(floors[s], where) - 0.6:
-            gone.append(f)
-    seen, islands = set(), []
-    for f in gone:
-        if f in seen:
-            continue
-        piece = [f]
-        seen.add(f)
-        for g in piece:
-            for other in (h for e in g.edges for h in e.link_faces):
-                if other not in seen:
-                    seen.add(other)
-                    piece.append(other)
-        islands += piece
-    bmesh.ops.delete(wood, geom=islands, context="FACES")
-    # A pine whose rock went with the bed goes too.
-    bmesh.ops.recalc_face_normals(rock, faces=rock.faces)
-    tree = BVHTree.FromBMesh(rock)
-    seen, floating = set(), []
-    for f in wood.faces:
-        if f in seen:
-            continue
-        piece = [f]
-        seen.add(f)
-        for g in piece:
-            for other in (h for e in g.edges for h in e.link_faces):
-                if other not in seen:
-                    seen.add(other)
-                    piece.append(other)
-        corners = {v for g in piece for v in g.verts}
-        low = min(v.co.z for v in corners)
-        middle = sum((v.co for v in corners), Vector()) / len(corners)
-        middle.z = low + 0.1
-        if tree.find_nearest(middle)[3] > 0.45:
-            floating += piece
-    bmesh.ops.delete(wood, geom=floating, context="FACES")
     return floors
 
 
@@ -540,17 +497,91 @@ def foam(p, path, floors):
                 p.boulder("Secondary", at, (0.8, 0.7, 0.45))
 
 
-def snowy_shin(p):
+def mountain(p):
     crag(p, (-1.2, 0, 5.0), (12.6, 0, -13.6), 5.4, 2.3, 2, 0.95, 24, 50)
     for base, top, wide, seed in PEAKS:
         crag(p, base, top, wide, 0.22, seed)
-    pines(p)
+
+
+def pine_spots():
+    """Where `pines` puts each pine on the bare rock, and how high it is."""
+    bare = Part("bare", (40, 18, 43))
+    mountain(bare)
+    pines(bare)
+    corners = [v.co.copy() for v in bare.mesh["Detail"].verts]
+    found = []
+    # Three skirts of three rings of eight.
+    for i in range(0, len(corners), 72):
+        high = (corners[i + 71].z - corners[i].z) / 0.96
+        middle = sum(corners[i : i + 8], Vector()) / 8
+        found.append((middle - Vector((0, 0, 0.1 * high)), high))
+    return found
+
+
+def planted(p):
+    """The same pines on the rock, the snow and the ledges that are there now, as (foot, height): each one next to its old spot,
+    where it stands free of the rock and the water."""
+    ground, wet = BVHTree.FromBMesh(p.mesh["Secondary"]), BVHTree.FromBMesh(p.mesh["Glow"])
+
+    def surface(x, y):
+        hit = ground.ray_cast(Vector((x, y, 40)), Vector((0, 0, -1)))[0]
+        high = hit.z if hit else -99
+        # Some have always stood on the drum of the knee, or beside its cap.
+        for r, half in ((2.9, 4.5), (1.6, 4.8)):
+            if abs(y) < half and abs(x - KNEE.x) < r:
+                high = max(high, KNEE.z + math.sqrt(r * r - (x - KNEE.x) ** 2))
+        return high
+
+    done = []
+    for spot, high in pine_spots():
+        best = None
+        for reach in (0, 0.25, 0.5, 0.75, 1.0, 1.3, 1.6, 2.0, 2.4, 3.0):
+            for k in range(12 if reach else 1):
+                x, y = spot.x + math.cos(TAU * k / 12) * reach, spot.y + math.sin(TAU * k / 12) * reach
+                z = surface(x, y)
+                at = Vector((x, y, z))
+                if abs(z - spot.z) > 3.4 or any((at - other).length < 0.75 for other, _ in done):
+                    continue
+                if wet.find_nearest(at + Vector((0, 0, 0.4 * high)))[3] < 0.36 * high + 0.1:
+                    continue
+                # Not in the drum of the ankle.
+                if abs(y) < 3.2 and math.hypot(x - ANKLE.x, z - ANKLE.z) < 1.9:
+                    continue
+                around = [surface(x + math.cos(TAU * i / 12) * 0.36 * high, y + math.sin(TAU * i / 12) * 0.36 * high) for i in range(12)]
+                for lift in (0, 0.12, 0.24, 0.36):
+                    sunk = sum(max(0, min(1, (g - z - lift - 0.15 * high) / 0.3)) for g in around)
+                    cost = reach + 0.35 * abs(z - spot.z) + 0.8 * lift + 0.5 * sunk
+                    if best is None or cost < best[0]:
+                        best = (cost, at + Vector((0, 0, lift)), z)
+        if best is None:
+            print("KIT no room for the pine at", [round(c, 1) for c in spot])
+            continue
+        done.append((best[1], high))
+    return done
+
+
+def forest(p):
+    """Three ragged skirts on a stem that stands on the ground."""
+    for at, high in planted(p):
+        p.turned("Hardware", at - Vector((0, 0, 0.6)), at + Vector((0, 0, 0.4 * high)), [(0, 0.13), (1, 0.09)], 6)
+        for k in range(3):
+            z, r = at.z + high * (0.14 + 0.27 * k), high * (0.34 - 0.09 * k)
+            rings = []
+            for share, up in ((1, 0), (0.5, 0.2), (0.02 / r, 0.42)):
+                ragged = [r * share * (1.18 if i % 2 else 0.82) for i in range(8)]
+                rings.append([(at.x + math.cos(TAU * i / 8 + k) * q, at.y + math.sin(TAU * i / 8 + k) * q, z + high * up) for i, q in enumerate(ragged)])
+            p.loft("Detail", Matrix.Identity(4), rings)
+
+
+def snowy_shin(p):
+    mountain(p)
     path = falls_path()
     floors = cut_beds(p, path)
     snow(p)
     lug(p, ANKLE - Y * 2.9, ANKLE + Y * 2.9, 1.8)
     water(p, path, floors)
     foam(p, path, floors)
+    forest(p)
 
 
 def on_snow(at):
@@ -937,10 +968,19 @@ def far_water(p, tree):
         p.loft("Glow", Matrix.Identity(4), rings)
         # The banks: rock that stands a little higher than the water on both sides.
         for side in (-1, 1):
-            rings = []
+            rings, stations = [], []
             for (x, z, wide, ahead, _), out in list(zip(found, outs))[3::2]:
-                near, far_ = wide * 0.5 - 0.06, wide * 0.5 + dice.uniform(0.55, 0.95)
-                ring = [(near, -1.2), (near + 0.1, dice.uniform(0.2, 0.4)), (far_, -1.2)]
+                here = (x, z, wide, ahead, out, dice.uniform(0.55, 0.95), dice.uniform(0.2, 0.4))
+                if stations and math.hypot(x - stations[-1][0], z - stations[-1][1]) > 3:
+                    # A long fall has a ledge halfway: the bank below it stands further out.
+                    last = stations[-1]
+                    for t, more, up in ((0.44, last[5], last[6]), (0.5, 1.35, 0.55)):
+                        x2, z2, wide2, out2 = (a + (b - a) * t for a, b in zip((last[0], last[1], last[2], last[4]), (x, z, wide, out)))
+                        stations.append((x2, z2, wide2, ahead, out2, more, up))
+                stations.append(here)
+            for x, z, wide, ahead, out, more, up in stations:
+                near, far_ = wide * 0.5 - 0.06, wide * 0.5 + more
+                ring = [(near, -1.2), (near + 0.1, up), (far_, -1.2)]
                 points = [Vector((x - ahead.y * u * side, s * (out + h), z + ahead.x * u * side)) for u, h in ring]
                 for q in points:
                     FAR_PAINT[key_of(q)] = dice.uniform(0.62, 0.8)
@@ -960,43 +1000,19 @@ def far_water(p, tree):
             p.loft("Glow", place, rings)
 
 
-def pines_of(objects):
-    """Where the pines of the whole model stand, and how high they are."""
-    wood = bmesh.new()
-    wood.from_mesh(next(o for o in objects if o.name == "Detail.Shin").data)
-    seen, skirts = set(), {}
-    for start in wood.verts:
-        if start in seen:
-            continue
-        piece = [start]
-        seen.add(start)
-        for v in piece:
-            for other in (e.other_vert(v) for e in v.link_edges):
-                if other not in seen:
-                    seen.add(other)
-                    piece.append(other)
-        tip = max(piece, key=lambda v: v.co.z).co
-        # Not a bolt of the ankle.
-        if len(piece) == 24 and (tip - ANKLE).length > 3.5:
-            skirts.setdefault((round(tip.x, 1), round(tip.y, 1)), []).extend(v.co.copy() for v in piece)
-    wood.free()
-    return [(Vector((x, y, min(q.z for q in points))), max(q.z for q in points) - min(q.z for q in points)) for (x, y), points in skirts.items()]
-
-
-def far_pines(p, trees, tree):
+def far_pines(p):
+    """The same pines as two simple cones each."""
     bm = p.mesh["Detail"]
-    for at, high in trees:
-        hit = tree.ray_cast(at + Vector((0, 0, 1.6)), Vector((0, 0, -1)))[0]
-        ground = hit if hit and abs(hit.z - at.z) < 1.6 else at
-        for low, top, r in ((-0.15, 0.68, 0.36), (0.34, 1.05, 0.26)):
-            ring = [bm.verts.new((at.x + math.cos(TAU * k / 5 + low) * r * high, at.y + math.sin(TAU * k / 5 + low) * r * high, ground.z + low * high)) for k in range(5)]
-            tip = bm.verts.new((at.x, at.y, ground.z + top * high))
+    for at, high in planted(p):
+        for low, top, r in ((0.04, 0.74, 0.38), (0.42, 1.1, 0.27)):
+            ring = [bm.verts.new((at.x + math.cos(TAU * k / 5 + low) * r * high, at.y + math.sin(TAU * k / 5 + low) * r * high, at.z + low * high)) for k in range(5)]
+            tip = bm.verts.new((at.x, at.y, at.z + top * high))
             for k in range(5):
                 bm.faces.new((ring[k], ring[(k + 1) % 5], tip))
             bm.faces.new(ring[::-1])
 
 
-def far_shin(p, trees):
+def far_shin(p):
     terraces(p, (-1.2, 0, 5.0), (12.6, 0, -13.6), 5.4, 2.3, 2, 0.95, 16, 11, True)
     main, *others = [terraces(p, base, top, wide, 0.22, seed, 1.0, 16 if i == 0 else 10, 9 if i == 0 else 5, slim=True) for i, (base, top, wide, seed) in enumerate(PEAKS)]
     rock = p.mesh["Secondary"]
@@ -1011,8 +1027,8 @@ def far_shin(p, trees):
     snow_cap(p, main, tongues(32, 4.2, 8.8, 6, 5), windows)
     for i, long, short, waves in ((1, 5.2, 7.6, 4), (2, 6.4, 8.2, 3), (6, 3.4, 6.4, 4), (7, 3.6, 6.6, 4)):
         snow_cap(p, others[i - 1], tongues(20, long, short, waves, i), thick=0.26)
-    far_pines(p, trees, tree)
-    low_lug(p, ANKLE - Y * 2.9, ANKLE + Y * 2.9, 1.8)
+    far_pines(p)
+    low_lug(p, ANKLE - Y * 2.9, ANKLE + Y * 2.9, 1.8, 14)
 
 
 def far_foot(p):
@@ -1035,11 +1051,10 @@ def far_rock(point, facing):
 
 def light(objects):
     """What every mech carries."""
-    trees = pines_of(objects)
     p = Part("ColossusQuadLeg", (40, 18, 43), seed=5)
     # The faces are big, so also the big ones that nobody sees have to go, and it has to look harder for them.
     p.rays, p.keeps = 3000, 4.0
-    for name, make in (("Thigh", far_thigh), ("Shin", lambda p: far_shin(p, trees)), ("Foot", far_foot)):
+    for name, make in (("Thigh", far_thigh), ("Shin", far_shin), ("Foot", far_foot)):
         with p.piece(name):
             make(p)
     return instead(objects, p, {"Secondary": far_rock, "Glow": water_paint})
