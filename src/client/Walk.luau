@@ -179,6 +179,10 @@ local HOVER_BANK, MOST_BANK = 0.002, math.rad(6)
 -- A mech that its thrusters carry leans the way it flies, like a helicopter: by this much for each stud per second, up
 -- to MOST_BANK, and this quickly. Claude's choice.
 local FLY_LEAN, FLY_EASE = math.rad(0.1), 4
+-- A mech on wings also points up as it climbs and down as it dives, along its way, all of it from `PLANE_SPEED` studs per
+-- second forward. It banks into its turns by `PLANE_BANK` for each stud per second squared it is pushed sideways. Then
+-- the most it points up or down and the most it banks. Claude's choices.
+local PLANE_SPEED, PLANE_BANK, MOST_PLANE_PITCH, MOST_PLANE_BANK = 40, 0.005, math.rad(25), math.rad(30)
 -- A mech without legs that lands this fast, in studs per second, drops its body as far as a walking step would on legs
 -- half its height. Slower landings drop it less, and faster ones more, up to `HARDEST` times.
 local LANDING_SHARE = 0.5
@@ -456,14 +460,44 @@ local function bounce(pace: Pace, hips: number, seconds: number, heft: number): 
 	return CFrame.new(0, pace.dip + hips, 0) * tip * CFrame.new(0, -hips, 0)
 end
 
--- Leans the body of a mech that its thrusters carry the way it flies, and into its turns. `hips` is how high it turns
--- around.
-local function glide(mech: Model, pace: Pace, went: Vector3, hips: number, seconds: number, grounded: boolean): CFrame
+-- Whether a mech flies on rotors or wings, or would.
+local function hasAirSpeed(mech: Model): boolean
+	local speed = mech:GetAttribute("AirSpeed")
+	return typeof(speed) == "number" and speed > 0
+end
+
+-- Leans the body of a mech that its thrusters, rotors or wings carry the way it flies, and into its turns. `hips` is how
+-- high it turns around. `floats` says that it is on nothing but rotors and wings, which also bank into their
+-- turns while they don't fly.
+local function glide(
+	mech: Model,
+	root: BasePart,
+	pace: Pace,
+	went: Vector3,
+	hips: number,
+	seconds: number,
+	grounded: boolean,
+	floats: boolean?
+): CFrame
 	local goal = Vector3.zero
+	-- Turning left leans it to its left.
+	local turning = pace.turn * went.Magnitude
 	if not grounded and mech:GetAttribute("Lifting") == true then
-		-- Turning left leans it to its left.
-		goal = went * FLY_LEAN - Vector3.xAxis * pace.turn * went.Magnitude * HOVER_BANK
+		goal = went * FLY_LEAN - Vector3.xAxis * turning * HOVER_BANK
 		goal = if goal.Magnitude > MOST_BANK then goal.Unit * MOST_BANK else goal
+		if mech:GetAttribute("Glides") == true then
+			local ahead = -went.Z
+			local path = 0
+			if ahead > 0 then
+				local along = math.atan2(root.AssemblyLinearVelocity.Y, ahead) * math.min(ahead / PLANE_SPEED, 1)
+				path = math.clamp(along, -MOST_PLANE_PITCH, MOST_PLANE_PITCH)
+			end
+			local bank = math.clamp(went.X * FLY_LEAN - turning * PLANE_BANK, -MOST_PLANE_BANK, MOST_PLANE_BANK)
+			-- The nose-down lean of flying forward fades out as it climbs or dives.
+			goal = Vector3.new(bank, 0, path + goal.Z * (1 - math.abs(path) / MOST_PLANE_PITCH))
+		end
+	elseif floats then
+		goal = -Vector3.xAxis * math.clamp(turning * HOVER_BANK, -MOST_BANK, MOST_BANK)
 	end
 	pace.glide = goal + (pace.glide - goal) * math.exp(-FLY_EASE * seconds)
 	local angle = pace.glide.Magnitude
@@ -475,8 +509,11 @@ local function glide(mech: Model, pace: Pace, went: Vector3, hips: number, secon
 end
 
 -- Raises a body that would dip or lean below the soles of its mech. Its blocks are solid, so on a mech that rides low
--- they would hit the ground with every step and stop it.
-local function offGround(mech: Model, moved: CFrame): CFrame
+-- they would hit the ground with every step and stop it. One in the air on rotors or wings has room to bank and dive.
+local function offGround(mech: Model, moved: CFrame, grounded: boolean): CFrame
+	if not grounded and hasAirSpeed(mech) then
+		return moved
+	end
 	local low, high = mech:GetAttribute("BodyLow"), mech:GetAttribute("BodyHigh")
 	local height = mech:GetAttribute("Height")
 	if typeof(low) ~= "Vector3" or typeof(high) ~= "Vector3" or typeof(height) ~= "number" then
@@ -864,7 +901,12 @@ local function spin(pace: Pace, root: BasePart, block: BasePart, job: string, we
 				local across = if typeof(given) == "number" then given else math.max(size.X, size.Y, size.Z)
 				move(hold, rest * CFrame.Angles(-Gait.wheelAngle(gone, across), 0, 0))
 			else
-				move(hold, rest * CFrame.Angles(0, if BLADES[job] then pace.blades else pace.whirl, 0))
+				local angle = if BLADES[job] then pace.blades else pace.whirl
+				-- The blades of a wing on the left turn the other way, as in a mirror.
+				if job == "Wing" and block:GetAttribute("Roll") == 180 then
+					angle = -angle
+				end
+				move(hold, rest * CFrame.Angles(0, angle, 0))
 			end
 		end
 		index += 1
@@ -923,25 +965,29 @@ local function ride(
 		pace.fall = 0
 	end
 	local placed = bounce(pace, ground, seconds, heft)
+	local flies = hasAirSpeed(mech)
 	local bouncing = pace.dip ~= 0 or pace.dipSpeed ~= 0 or pace.lean ~= Vector3.zero or pace.leanSpeed ~= Vector3.zero
 	if isHover then
 		pace.hum += seconds
 		local bob = math.sin(pace.hum / HOVER_BOB_TIME * 2 * math.pi) * HOVER_BOB
 		local sway = math.sin(pace.hum / HOVER_ROLL_TIME * 2 * math.pi) * HOVER_ROLL
 		-- Turning left pushes it to the left, so it banks left, like a hovercraft leaning into the turn.
-		local bank = math.clamp(pace.turn * went.Magnitude * HOVER_BANK, -MOST_BANK, MOST_BANK)
+		-- With rotors or wings, `glide` does that, and leans it the way it flies.
+		local bank = if flies then 0 else math.clamp(pace.turn * went.Magnitude * HOVER_BANK, -MOST_BANK, MOST_BANK)
 		placed = CFrame.new(0, bob, 0)
 			* CFrame.new(0, ground, 0)
 			* CFrame.Angles(0, 0, sway + bank)
 			* CFrame.new(0, -ground, 0)
 			* placed
-	else
-		placed = glide(mech, pace, root.CFrame:VectorToObjectSpace(went), 0, seconds, grounded) * placed
+	end
+	if flies or not isHover then
+		local seen = root.CFrame:VectorToObjectSpace(went)
+		placed = glide(mech, root, pace, seen, 0, seconds, stands, isHover) * placed
 	end
 	-- The body settles onto its wheels and tracks.
 	pace.sink = if grounded and pace.least < math.huge then math.max(pace.least, 0) else 0
 	pace.sag = approach(pace.sag, pace.sink, SETTLE, seconds)
-	placed = offGround(mech, CFrame.new(0, -pace.sag, 0) * placed)
+	placed = offGround(mech, CFrame.new(0, -pace.sag, 0) * placed, stands)
 	local moves = body.Transform ~= placed
 	if moves then
 		body.Transform = placed
@@ -1272,8 +1318,8 @@ local function step(mech: Model, root: BasePart, seconds: number)
 	if pace.sag ~= 0 then
 		bounced = CFrame.new(0, pace.sag, 0) * bounced
 	end
-	bounced = glide(mech, pace, root.CFrame:VectorToObjectSpace(went), hips, seconds, grounded) * bounced
-	bounced = offGround(mech, bounced)
+	bounced = glide(mech, root, pace, root.CFrame:VectorToObjectSpace(went), hips, seconds, grounded) * bounced
+	bounced = offGround(mech, bounced, grounded)
 	if body and body.Transform ~= bounced then
 		body.Transform = bounced
 	end

@@ -2165,6 +2165,116 @@ for _, kind in { "wheels", "legs" } do
 	grounded = true
 end
 
+-- Rotors and wings lean into where they fly, too. Wings also point up as they climb and down as they dive, by up to 25
+-- degrees, and bank into turns by up to 30. The camera and the blocks stay as they are.
+do
+	local function flyerWith(name: string, glides: boolean, legs: boolean?)
+		local it, itsRoot, blocks
+		if legs then
+			it, itsRoot, blocks = mechWith(3)
+		else
+			it, itsRoot, blocks = riderWith(name)
+		end
+		local state = { lifting = true }
+		local attributes = it.GetAttribute
+		it.GetAttribute = function(_, asked: string): any
+			if asked == "Lifting" then
+				return state.lifting or nil
+			elseif asked == "Glides" then
+				return glides
+			elseif asked == "AirSpeed" then
+				return 115
+			elseif asked == "BodyLow" then
+				return Vector3.new(-165, -HEIGHT, -20)
+			elseif asked == "BodyHigh" then
+				return Vector3.new(165, 20 - HEIGHT, 20)
+			end
+			return attributes(it, asked)
+		end
+		-- Flies that way for 3 seconds. Returns how far its top leans right and backward, in degrees, and the most that
+		-- changed in one frame.
+		local function lean(velocity, turn: number?): (number, number, number)
+			local most, last = 0, itsRoot.bounce.Transform.UpVector
+			run(it, itsRoot, blocks, 3, velocity, turn or 0, function()
+				local up = itsRoot.bounce.Transform.UpVector
+				most, last = math.max(most, math.deg(math.acos(math.clamp(up:Dot(last), -1, 1)))), up
+			end)
+			local right, back = tilt(itsRoot)
+			return right, back, most
+		end
+		return lean, state, itsRoot
+	end
+	grounded = false
+	for _, legs in { false, true } do
+		local lean, _, itsRoot = flyerWith("JunkWing", true, legs)
+		local kind = if legs then "A winged walker" else "A plane"
+		local right, back, most = lean(Vector3.new(0, 0, -115))
+		assert(back < -3 and back >= -6.01 and near(right, 0, 1), `{kind} leaned {right}, {back} flying level`)
+		assert(most < 1, `{kind} leaned {most} degrees in one frame`)
+		right, back, most = lean(Vector3.new(0, 60, -60))
+		assert(near(back, 25, 0.5), `{kind} pointed {back} degrees up in a steep climb`)
+		assert(most < 3, `{kind} pitched up {most} degrees in one frame`)
+		right, back = lean(Vector3.new(0, 12, -115))
+		assert(back > -1 and back < 8, `{kind} pointed {back} degrees up in a gentle climb`)
+		right, back = lean(Vector3.new(0, -120, -60))
+		assert(near(back, -25, 0.5), `{kind} pointed {back} degrees down in a dive`)
+		for _, turn in { 1.5, -1.5 } do
+			right, back = lean(Vector3.new(0, 0, -115), turn)
+			local side = -math.sign(turn)
+			assert(right * side > 24 and right * side < 31.5, `{kind} banked {right} degrees, turning {turn}`)
+		end
+		-- In the air there is room for it, so a wide body isn't pushed up out of its bank.
+		assert(
+			itsRoot.bounce.Transform.Position.Y < 3,
+			`{kind} rose {itsRoot.bounce.Transform.Position.Y} as it banked`
+		)
+		-- Straight up, and standing still, it stays level.
+		for _, velocity in { Vector3.new(0, 40, 0), Vector3.zero } do
+			right, back = lean(velocity)
+			assert(near(right, 0, 1) and near(back, 0, 1), `{kind} leaned {right}, {back} with no way ahead`)
+		end
+	end
+	-- A rotor mech leans like a thruster flyer: by up to 6 degrees, and level as it climbs.
+	local lean, state, itsRoot = flyerWith("JunkRotor", false)
+	local right, back = lean(Vector3.new(0, 0, -88))
+	assert(back < -3 and back >= -6.01, `A rotor mech leaned {back} degrees flying ahead`)
+	right, back = lean(Vector3.new(88, 0, 0))
+	assert(right > 3 and right <= 6.9, `A rotor mech leaned {right} degrees flying right`)
+	right, back = lean(Vector3.new(0, 60, -60))
+	assert(back < 0, `A rotor mech pointed {back} degrees up in a climb`)
+	-- Standing still in the air it bobs.
+	lean(Vector3.zero)
+	local highest, lowest = -math.huge, math.huge
+	for _ = 1, 30 do
+		lean(Vector3.zero)
+		local y = itsRoot.bounce.Transform.Position.Y
+		highest, lowest = math.max(highest, y), math.min(lowest, y)
+	end
+	assert(highest - lowest > 0.5 and highest < 1 and lowest > -1, `It bobbed from {lowest} to {highest}`)
+	-- Afloat over the ground it banks into its turns as before.
+	grounded, state.lifting = true, false
+	right = lean(Vector3.new(0, 0, -88), 1)
+	assert(right < -3 and right > -7, `Afloat it banked {right} degrees into a left turn`)
+	grounded = true
+end
+
+-- The blades of a wing on the left turn the other way, as in a mirror.
+do
+	local function swept(roll: number?): number
+		local it, itsRoot, blocks, fans = spinningRider("JunkWing", "Fan")
+		for _, block in blocks do
+			block.GetAttribute = function(_, name: string): any
+				return if name == "Roll" then roll else nil
+			end
+		end
+		run(it, itsRoot, blocks, FRAME, Vector3.zero, 0)
+		local from = fans[1].C0.LookVector
+		run(it, itsRoot, blocks, FRAME, Vector3.zero, 0)
+		return from:Cross(fans[1].C0.LookVector).Y
+	end
+	assert(swept(nil) * swept(180) < 0, "The blades of both wings turn the same way")
+end
+
 print(
-	"ok: wheels, skating legs, reverse-joint and quadruped legs, spider legs, feet on slopes, planted feet, whole legs, knees, stomps, a bouncing body, starts and stops, turning, shuffling, uncut models, rest and landings, tanks and hover mechs that sway, rock, land, bob and bank, rolling treads, spinning fans, leaning in flight"
+	"ok: wheels, skating legs, reverse-joint and quadruped legs, spider legs, feet on slopes, planted feet, whole legs, knees, stomps, a bouncing body, starts and stops, turning, shuffling, uncut models, rest and landings, tanks and hover mechs that sway, rock, land, bob and bank, rolling treads, spinning fans, leaning, pitching and banking in flight"
 )

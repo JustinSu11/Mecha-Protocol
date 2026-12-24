@@ -254,7 +254,9 @@ local function spotOn(
 			-- Half a turn used to hang it upside down from its cell. It stands up in those same cells instead, so a mech
 			-- that stood on such legs still does.
 			sinks = spins % 4 == 2
-			spins = 0
+			-- A wing on the left gets the half turn that a gun does there: its front stays ahead, and `Barrel.roll` stands
+			-- its mirror image upright.
+			spins = if part.lifts and out.x < 0 then 2 else 0
 		end
 	end
 	local right, up, back = turn(FACES.Right, from, to), turn(FACES.Top, from, to), turn(FACES.Back, from, to)
