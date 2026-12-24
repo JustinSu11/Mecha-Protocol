@@ -43,6 +43,8 @@ type Person = { uploads: { Archive.Upload }, shown: BuildRules.Build?, week: num
 
 -- Lists and records are read again after this many seconds, to stay inside Roblox's data store limits.
 local KEEP_FOR = 300
+-- The most records that are kept at once, so looking up one ID after another can't fill the memory.
+local MOST_KEPT = 500
 -- Seconds to wait before each new try to repair the sorted lists or to note down a scored week.
 local REPAIR_AFTER = { 5, 30, 120 }
 
@@ -52,6 +54,7 @@ local stores: {
 	newest: OrderedDataStore,
 }? = nil
 local people: { [number]: { time: number, person: Person } } = {}
+local keptCount = 0
 local names: { [number]: string } = {}
 local lists: { [string]: { time: number, value: { unknown } } } = {}
 
@@ -82,14 +85,30 @@ local function readPerson(raw: unknown): Person
 end
 
 local function remember(owner: number, person: Person)
+	if not people[owner] then
+		if keptCount >= MOST_KEPT then
+			table.clear(people)
+			keptCount = 0
+		end
+		keptCount += 1
+	end
 	people[owner] = { time = os.clock(), person = person }
+end
+
+local function isFresh(owner: number): boolean
+	local cached = people[owner]
+	return cached ~= nil and os.clock() - cached.time < KEEP_FOR
+end
+
+-- Whether this player's uploads can be shown without reading the data store.
+function Showcase.knows(owner: number): boolean
+	return isFresh(owner)
 end
 
 -- Throws if the data store can't be reached. Callers wrap it in pcall.
 local function personOf(owner: number): Person
-	local cached = people[owner]
-	if cached and os.clock() - cached.time < KEEP_FOR then
-		return cached.person
+	if isFresh(owner) then
+		return people[owner].person
 	end
 	local raw = reach().people:GetAsync(keyOf(owner))
 	local person = readPerson(raw)

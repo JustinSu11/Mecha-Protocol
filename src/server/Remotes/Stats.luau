@@ -3,6 +3,7 @@
 -- everyone's, and it is only to look at.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local LookupBudget = require(script.Parent.Parent.LookupBudget)
 local PilotFiles = require(script.Parent.Parent.PilotFiles)
 
 local Stats = {}
@@ -42,6 +43,8 @@ function Stats.start()
 		-- The made-up players of a Studio test have negative IDs, and no save to read.
 		elseif id < 0 and not Players:GetPlayerByUserId(id) then
 			return false, "They left"
+		elseif not PilotFiles.knows(id) and not LookupBudget.take(player) then
+			return false, "Please wait a moment"
 		end
 		busy[player] = true
 		local ok, answer = pcall(PilotFiles.of, id)
