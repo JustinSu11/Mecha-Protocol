@@ -359,8 +359,14 @@ function BuilderPaint.new(
 		-- A frame later the list is laid out.
 		task.wait()
 		local swatch = colorButtons[color]
-		local top = (swatch.AbsolutePosition.Y - scroll.AbsolutePosition.Y) / TvScale.now() + scroll.CanvasPosition.Y
-		local at = BuilderLayout.scrollTo(scroll.CanvasPosition.Y, TvScale.size(scroll).Y, top, SWATCH)
+		-- All in real pixels: a list's scroll is too, also where a TV draws the screens bigger.
+		local top = swatch.AbsolutePosition.Y - scroll.AbsolutePosition.Y + scroll.CanvasPosition.Y
+		local at = BuilderLayout.scrollTo(
+			scroll.CanvasPosition.Y,
+			scroll.AbsoluteSize.Y,
+			math.round(top),
+			math.round(swatch.AbsoluteSize.Y)
+		)
 		scroll.CanvasPosition = Vector2.new(0, at)
 	end)
 

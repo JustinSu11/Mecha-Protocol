@@ -81,6 +81,7 @@ local modules: { [string]: any } = {
 		scroll = function()
 			list = thing("ScrollingFrame")
 			list.AbsolutePosition = roblox.Vector2.new(0, LIST_TOP)
+			list.AbsoluteSize = roblox.Vector2.new(250, VIEW) * scale
 			return list
 		end,
 		grid = function()
@@ -110,8 +111,8 @@ local modules: { [string]: any } = {
 		now = function()
 			return scale
 		end,
-		size = function(item)
-			return if item == list then roblox.Vector2.new(250, VIEW) else roblox.Vector2.new(250, 400)
+		size = function()
+			return roblox.Vector2.new(250, 400)
 		end,
 	},
 }
@@ -149,13 +150,16 @@ local BuilderPaint = luau.load(fs.readFile("src/client/BuilderPaint.luau"), {
 				if kind ~= "TextButton" then
 					return item
 				end
-				-- A swatch is where the grid puts it, less what the list has scrolled, in real pixels.
+				-- A swatch is where the grid puts it, drawn bigger on a TV, less what the list has scrolled. That is in real
+				-- pixels: in Studio, at TV size, 100 of CanvasPosition moved the list by 100 real pixels.
 				return setmetatable({}, {
 					__index = function(_, key)
 						if key == "AbsolutePosition" then
 							local row = item.LayoutOrder // COLUMNS
-							local y = LIST_TOP + (ABOVE + row * STEP - list.CanvasPosition.Y) * scale
+							local y = LIST_TOP + (ABOVE + row * STEP) * scale - list.CanvasPosition.Y
 							return roblox.Vector2.new(0, y)
+						elseif key == "AbsoluteSize" then
+							return roblox.Vector2.new(SWATCH, SWATCH) * scale
 						end
 						return item[key]
 					end,
@@ -202,11 +206,12 @@ local function show(visible: boolean)
 end
 
 local function inView(at: number): boolean
-	local top = (swatches[at].AbsolutePosition.Y - LIST_TOP) / scale
-	return top >= 0 and top + SWATCH <= VIEW
+	local top = swatches[at].AbsolutePosition.Y - LIST_TOP
+	return top >= 0 and top + SWATCH * scale <= VIEW * scale
 end
 
-for _, tv in { 1, 1.5 } do
+-- 1.73 is how much bigger a TV with 1080 lines draws the screens.
+for _, tv in { 1, 1.73 } do
 	scale = tv
 	make()
 	local far = #Paint.palette
