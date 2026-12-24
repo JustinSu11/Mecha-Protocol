@@ -9,12 +9,18 @@ local ArenaWays = {}
 
 -- The ground is measured in squares of this many studs.
 local CELL = 80
--- Nothing in the arena is taller than this, and it ends this far under its floor.
-local SKY, DEEPEST = 1700, -500
+-- Nothing in the arena is taller than this, its ground ends this far under its floor, and what stands in it reaches no
+-- deeper than the last number.
+local SKY, DEEPEST, ROOTS = 1700, -500, -900
 -- A box can't be cast farther than 1,024 studs at once, so there are several casts.
 local ONE_CAST = 1000
 -- How long to measure in one frame, in seconds.
 local BUDGET = 0.002
+-- A wreck that hangs high enough is a way through. There is a map for mechs up to each of these heights in studs, the last
+-- one for the tallest that can be built.
+local TALL = { 110, 220, 330 }
+-- What a mech needs over its head, in studs.
+local HEADROOM = 10
 -- Seconds until a mech looks where to go next, and until it plans its way again.
 local LOOK_EVERY, PLAN_EVERY = 0.3, 3
 -- It also plans again once its goal moved this many studs.
@@ -31,7 +37,8 @@ type Way = {
 	spot: Vector3?,
 }
 
-local grid: WayGrid.Grid? = nil
+-- One for each of the heights in TALL, or nothing while the arena is being measured.
+local grids: { WayGrid.Grid }? = nil
 local surveys = 0
 local ways: { [Model]: Way } = {}
 
@@ -56,15 +63,30 @@ local function top(at: Vector3, params: RaycastParams): RaycastResult?
 	return nil
 end
 
-local function measure(yard: Model, isCurrent: () -> boolean): WayGrid.Grid?
+-- The lowest underside in a square around a place. What stands in the ground has it below the ground.
+local function underside(at: Vector3, params: RaycastParams): RaycastResult?
+	local box = Vector3.new(CELL, 1, CELL)
+	for height = ROOTS, SKY, ONE_CAST do
+		local up = Vector3.yAxis * math.min(ONE_CAST, SKY - height)
+		local hit = workspace:Blockcast(CFrame.new(at + Vector3.yAxis * height), box, up, params)
+		if hit then
+			return hit
+		end
+	end
+	return nil
+end
+
+local function measure(yard: Model, isCurrent: () -> boolean): { WayGrid.Grid }?
 	local arena, ground = yard:FindFirstChild("Arena"), yard:FindFirstChild("Foundations")
 	local apothem = yard:GetAttribute("ArenaApothem")
 	assert(arena and ground and typeof(apothem) == "number", "The yard needs Arena, Foundations and ArenaApothem")
 	local all, only = rays({ arena, ground, workspace.Terrain }), rays({ ground, workspace.Terrain })
+	local wrecks = rays({ arena })
 	local middle = yard:GetPivot().Position
 	local steps = math.ceil(apothem * 2 / CELL)
 	local x, z = middle.X - steps * CELL / 2, middle.Z - steps * CELL / 2
 	local heights: { number | false } = table.create(steps * steps, false)
+	local roofs = table.create(steps * steps, math.huge)
 	local started = os.clock()
 	for row = 0, steps - 1 do
 		for column = 0, steps - 1 do
@@ -81,24 +103,35 @@ local function measure(yard: Model, isCurrent: () -> boolean): WayGrid.Grid?
 			end
 			local hit = top(at, all)
 			local height: number | false = if hit then hit.Position.Y else false
-			-- A wreck closes the square, unless a mech steps over what is there.
+			local index = row * steps + column + 1
 			if hit and hit.Instance:IsDescendantOf(arena) then
 				local below = top(at, only)
-				height = if below and hit.Position.Y - below.Position.Y <= MechDrive.STEP
-					then below.Position.Y
-					else false
+				height = if below then below.Position.Y else false
+				-- A mech steps over what is low, and else it needs room under the wreck.
+				if below and hit.Position.Y - below.Position.Y > MechDrive.STEP then
+					local roof = underside(at, wrecks)
+					roofs[index] = if roof then roof.Position.Y - below.Position.Y - HEADROOM else 0
+				end
 			end
-			heights[row * steps + column + 1] = height
+			heights[index] = height
 		end
 	end
-	return WayGrid.new(steps, CELL, x, z, heights)
+	local list = {}
+	for _, tall in TALL do
+		if os.clock() - started > BUDGET then
+			RunService.Heartbeat:Wait()
+			started = os.clock()
+		end
+		table.insert(list, WayGrid.new(steps, CELL, x, z, heights, roofs, tall))
+	end
+	return if isCurrent() then list else nil
 end
 
 -- Measures the arena that stands now. Takes a few seconds, spread over many frames. Until then mechs go straight.
 function ArenaWays.survey(yard: Model)
 	surveys += 1
 	local mine = surveys
-	grid = nil
+	grids = nil
 	table.clear(ways)
 	task.spawn(function()
 		local ok, found = pcall(measure, yard, function(): boolean
@@ -107,7 +140,7 @@ function ArenaWays.survey(yard: Model)
 		if not ok then
 			warn(`Bots can't plan their ways: {found}`)
 		elseif mine == surveys then
-			grid = found
+			grids = found
 		end
 	end)
 end
@@ -116,23 +149,32 @@ function ArenaWays.forget(mech: Model)
 	ways[mech] = nil
 end
 
--- How far a mech reaches to each side, whichever way it turns, in studs.
-local function halfOf(mech: Model): number
-	local size = mech:GetExtentsSize()
-	return math.max(size.X, size.Z) / 2
+-- The map for a mech of this size.
+local function mapFor(size: Vector3): WayGrid.Grid?
+	if not grids then
+		return nil
+	end
+	for index, tall in TALL do
+		if size.Y <= tall then
+			return grids[index]
+		end
+	end
+	return grids[#TALL]
 end
 
 -- The next spot on the way to `goal`, or nothing when the mech can go straight there or nobody knows a way.
 function ArenaWays.toward(mech: Model, from: Vector3, goal: Vector3, now: number): Vector3?
-	local map = grid
-	if not map or not WayGrid.isInside(map, from.X, from.Z) or not WayGrid.isInside(map, goal.X, goal.Z) then
-		return nil
-	end
 	local old = ways[mech]
 	if old and now < old.lookAt then
 		return old.spot
 	end
-	local half = halfOf(mech)
+	local size = mech:GetExtentsSize()
+	local map = mapFor(size)
+	if not map or not WayGrid.isInside(map, from.X, from.Z) or not WayGrid.isInside(map, goal.X, goal.Z) then
+		return nil
+	end
+	-- How far it reaches to each side, whichever way it turns, in studs.
+	local half = math.max(size.X, size.Z) / 2
 	if WayGrid.isStraight(map, from.X, from.Z, goal.X, goal.Z, half) then
 		ways[mech] = nil
 		return nil
